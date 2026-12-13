@@ -96,6 +96,13 @@ import { lichaamVan, startPlek, isKoploos } from './net/koploos.js'; // een gast
 import { heistRolGebruik, heistGastTik } from './heistrollen.js'; // de rolstap van de inbraak in Samen spelen (#438)
 import { activeStage, getMissionDefs } from './missionquery.js'; // de lopende stap van de opdracht (#438)
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
+import { impactAudience, blastStrength, klapBody, blastBody, klapFromNet, klapDue, rijbonusFromNet, rijbonusDue, makeGuestDriveFeel, guestDriveFeelTick, uitslagMoment } from './multiplayerfeel.js'; // game feel per speler: klap, landing, rakelings en sprong van een gast (13-12)
+import { nearText, jumpText } from './rakelings.js';
+import { vehicleContacts, feelImpact } from './vehicleimpact.js';
+import { chipPopup } from './stunthud.js';
+import { showBigMoment, momentVanBanner } from './bigmoment.js'; // de uitslag van een gezamenlijke opdracht als moment bij elke meespeler
+import { hapticEvent } from './haptics.js';
+import { recordStat, setStatMax } from './achievements.js';
 import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './combatfeel.js'; // raakbevestiging voor de kogel van een gast (#1290)
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
 import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
@@ -306,7 +313,7 @@ function endCoop(world) {
   world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
-  world.coopMeld = null; world.coopVliegNaar = null; world.coopVliegVraag = null; world.coopDienstNaar = null; world.coopDienstVraag = null; world.coopFlits = null; world.coopOmver = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; world.coopBijbaanStemmers = null; // (#291, #434)
+  world.coopMeld = null; world.coopVliegNaar = null; world.coopVliegVraag = null; world.coopDienstNaar = null; world.coopDienstVraag = null; world.coopFlits = null; world.coopOmver = null; world.coopKlap = null; world.coopKnal = null; world.coopLandKlap = null; world.coopRaak = null; world.coopDeel = null; world.coopOpenLoon = null; world.coopBoerOpen = null; world.coopBijbaanStart = null; world.coopBijbaanBeloning = null; world.coopBijbaanEind = null; world.coopBijbaanHostMee = null; world.coopHelpers = null; world.coopBijbaanHelpers = null; world.coopSideJobs = null; world.coopBijbaanStop = null; world.coopUitslag = null; world.coopPingMarks = []; world.coopSpelers = []; world.coopGebruik = false; world.coopWielSlot = null; world.coopWielVraag = null; world.coopWiel = false; world.coopInVoertuig = false; world.coopBestuurder = false; world.coopRadioGroep = null; world.coopBijbaanStemmers = null; // (#291, #434)
   world.coopTreinMeld = null; world.coopTreinHud = null; world.coopTreinHudView = null; world.coopTrein = null; world.coopTreinDeur = false; world.coopTreinWaak = false; world.coopTreinWalk = null; world.coopTreinWalkMeld = null; // de treinpassagier-haak, -stand, de deuren/waak en de looppositie van de conducteur horen bij de sessie (#492)
   world.coopVraag = null; world.coopStem = null; world.coopStemBeantwoord = null; world.coopKeuze = null; world.coopMoeilijkheidVoorstel = null; world.coopVerzoek = null; world.coopCheatsOk = false; // gezamenlijke keuzes (#452, #686, #1169)
   world.coopBezit = null; world.coopBezitVraag = null; // eigen voertuigen meenemen en delen (#449)
@@ -449,6 +456,12 @@ export function startHost(world, info, opts = {}) {
   world.coopFlits = (slot, ev) => hub.announce({ k: 'flits', w: ev && ev.soort === 'waarschuwing' ? 1 : 0, kmh: ev.kmh | 0, lim: ev.lim | 0 }, slot); // G14: de flitspaal zag een gast (flitspaalrules.js flitsGastenTik); hij betaalt zelf
   world.coopDienstNaar = (slot, body) => hub.announce({ k: 'dienstvan', ...body }, slot); // #1568: de dienst van een gast (vluchtdienst, kadedienst) meldt hem bord, doel en uitslag
   world.coopVliegNaar = (slot, body) => hub.announce({ k: 'vliegvan', ...body }, slot); // #1568: de vliegschool van de gastheer meldt een gast het bord, de baan en de uitslag van zijn les
+  // Game feel per speler (13-12, multiplayerfeel.js): de klap van een voertuig gaat naar wie erin zit (schudden, hit-stop en trilling op
+  // zijn eigen scherm); het antwoord zegt of de speler van dit apparaat hem ook voelt. Een ontploffing voelt elke gast op zijn eigen afstand.
+  const klapLaatst = new Map(), klapWie = { host: false, slots: [] };
+  const klapNaar = (slot, body, sterkte) => { if (!body || !klapDue(klapLaatst.get(slot), world.time, sterkte)) return; klapLaatst.set(slot, { t: world.time, s: sterkte }); hub.announce(body, slot); };
+  world.coopKlap = (sterkte, a, b) => { const ik = hoofdspeler(world); const wie = impactAudience(a, b, ik && ik.inVehicle, gastLichamen(world), klapWie); for (const slot of wie.slots) klapNaar(slot, klapBody(sterkte), sterkte); return wie.host; };
+  world.coopKnal = (x, y) => { for (const [slot, l] of gastLichamen(world)) { const s = blastStrength(Math.hypot(x - l.x, y - l.y)); if (s > 0) klapNaar(slot, blastBody(s), s); } };
   world.coopOmver = (slot, geld) => hub.announce({ k: 'omver', geld: geld | 0 }, slot); // G14: een gast reed straatmeubilair om (omverrijden.js): zijn geld
   world.coopOpenLoon = (slot, geld, xp) => meldOpenLoon(world, slot, geld, xp); // wat een gast op de akker reed en nog niet kreeg (G11): bij wegvallen van de host boekt hij het zelf
   world.coopBijbaanStart = (id, label, starter, owner) => bijbaanStart(world, id, label, starter, owner); // een bijbaan met samen-regels: uitnodiging, doel en volledige beloning voor elke meespeler (#452, coopbijbaan.js); owner = de speler van wie de baan is (#492)
@@ -1469,6 +1482,7 @@ export function tickCoopNet(world, dt) {
   werkFoci(world, dt); // spelers uit elkaar: de foci van dit moment, voor de band, de tegels en de bevolking (#429)
   stepFigures(world, dt);
   bestuurTick(world, dt); // gasten die een voertuig besturen (#434)
+  guestDriveFeelTick(n.rijFeel || (n.rijFeel = makeGuestDriveFeel()), world.time, world.coopRijders, world.vehicles, vehicleContacts, (slot, body) => n.hub.announce(body, slot)); // rakelings, sprongbonus en de landing van een gast die rijdt (multiplayerfeel.js)
   tikRijders(world, dt); // een gast die zelf een trein bestuurt: zijn dienst, cabine en toetsen (#1584)
   treinTick(world); // een gast die als conducteur of passagier meerijdt hangt aan een wagen van de trein (#492)
   wapenTick(world, dt); // gasten met een wapen slaan en schieten (#434)
@@ -1796,6 +1810,11 @@ export function handleEvent(world, body, van = 0) {
       // gestopt (#390): de gastheer stopte de missie uit het pauzemenu, voor iedereen; het is geen mislukking
       const tekst = body.gestopt ? `${naam} heeft ${body.label} gestopt, voor iedereen. ${naam} kan hem opnieuw starten.` : body.ok ? `${body.label} gelukt! ${naam} en jij hebben het samen gedaan.${deel > 0 ? ` Jouw deel: €${deel.toLocaleString('nl-NL')}.` : ''}` : `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} probeert het misschien opnieuw.`;
       if (world.addMessage) world.addMessage(tekst.slice(0, 160), 5);
+      // 13-12: wie meedeed krijgt hetzelfde moment als wie het spel opende (het grote moment met zijn eigen deel als oplopende beloning
+      // en de tik in de hand), niet alleen een regel tekst. Wie toekeek zonder antwoord deed niet mee en krijgt geen moment.
+      const deedMee = !!(world.coopGroep && world.coopGroep.deelnemer === true) || deel > 0; // J gezegd (gastMeedoen), een verplichte opdracht, of een deel gekregen
+      const um = uitslagMoment({ ok: body.ok, gestopt: !!body.gestopt, label: body.label, reden: body.reden, deel, meedoenNee: !deedMee });
+      if (um) { try { hapticEvent(um.kind); showBigMoment({ ...momentVanBanner(um), gast: true, gezamenlijk: true, deelnemer: true }); } catch (e) { devWarn('coopnet.uitslagmoment', e); } }
       return true;
     }
     case 'scene': { // wat de host op het scherm heeft: filmpje, regel, keuze (alleen kijken)
@@ -1945,6 +1964,27 @@ export function handleEvent(world, body, van = 0) {
       world.money = (world.money || 0) + geld;
       world.coopVerdiend = (world.coopVerdiend || 0) + geld; // savegame.js zet dit in de eigen save van de gast
       if (world.addMessage) world.addMessage(OMVER_GAST_TEKST(geld), 2);
+      return true;
+    }
+    case 'klap': { // 13-12: het voertuig waar je in zit botste of landde hard bij de gastheer (of er ontplofte iets bij je): schudden, hit-stop en trilling op je eigen scherm
+      if (!n || n.role !== 'client') return false;
+      const kl = klapFromNet(body); if (!kl) return false;
+      const ik = hoofdspeler(world);
+      if (kl.land > 0) world.coopLandKlap = kl; // fx3d.js guestLanding speelt elk nieuw object een keer
+      else feelImpact(world, kl.strength, ik ? ik.x : 0, ik ? ik.y : 0, kl.blast);
+      return true;
+    }
+    case 'rijbonus': { // 13-12: je reed rakelings langs het verkeer of maakte een sprong in het spel van de gastheer: je eigen teller, je eigen geld
+      if (!n || n.role !== 'client') return false;
+      const rb = rijbonusFromNet(body); if (!rb || !rijbonusDue(n.rijbonusT, world.time)) return false;
+      n.rijbonusT = world.time;
+      if (rb.kind === 'near') { for (let i = 0; i < rb.counted; i++) recordStat(world, 'nearMiss'); if (rb.geld > 0) setStatMax(world, 'nearMissReeks', rb.n); }
+      if (!(rb.geld > 0)) return true;
+      noteMoney('Rijden');
+      world.money = (world.money || 0) + rb.geld;
+      world.coopVerdiend = (world.coopVerdiend || 0) + rb.geld; // savegame.js zet dit in de eigen save van de gast
+      const chip = rb.kind === 'near' ? nearText(rb.geld, rb.n) : jumpText(rb.geld, rb.dist);
+      try { chipPopup(chip); } catch (e) { if (world.addMessage) world.addMessage(chip, 2); } // dezelfde chip als bij wie het spel opende; zonder HUD (een test) een regel
       return true;
     }
     case 'raak': { // #1290: jouw kogel raakte iets bij de gastheer: de streepjes op die plek, alleen op jouw scherm

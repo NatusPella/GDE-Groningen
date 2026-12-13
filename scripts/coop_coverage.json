@@ -105,6 +105,7 @@
     "reputation*",
     "unlockgate*",
     "storymultiplayer",
+    "crossingblock",
     "fatbikedodge",
     "fatbikeplanner",
     "fatbikerider",
@@ -1606,6 +1607,30 @@
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "**Gewicht te voet en schietgevoel"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "gamefeelperspeler",
+   "naam": "Game feel per speler: klap, landing, rakelings en sprong",
+   "groep": "Wereld",
+   "modules": [
+    "multiplayerfeel",
+    "rakelings"
+   ],
+   "eigenaar": "speler",
+   "gast": "Wie in een voertuig zit (bestuurder of passagier, gastheer of gast) voelt de klap van dat voertuig op zijn eigen scherm en controller: schermschudden en de trilling; niemand anders. De korte hit-stop (een vertraging van de klok) is in een sessie uit voor iedereen, omdat de klok van de host van alle spelers is. De host stuurt een gast het bericht 'klap' (botsing, ontploffing op zijn eigen afstand, harde landing). Tot 13-12 schudde het beeld van de gastheer als een gast botste en voelde de gast niets. Schermschudden uit en Beweging beperken gelden lokaal bij wie het voelt.",
+   "beloning": "Rakelings (met de reeks) en de sprongbonus zijn van wie stuurt, in zijn eigen geld en zijn eigen tellers; de host rekent ze voor een gast uit met dezelfde regels (rakelings.js) en stuurt het bericht 'rijbonus'. De gast begrenst het bedrag zelf (hoogstens 45 euro per rakelings en 30 per sprong, hoogstens een bericht per 0,4 s). Wie meerijdt krijgt niets.",
+   "wegval": "Niets te herstellen: de stand per gast (kandidaten, afkoeling, reeks) leeft alleen bij de host zolang hij rijdt; bij uitstappen, wegvallen of hostwissel begint hij leeg. Een gemist bericht is een gemiste schok of een gemiste paar euro. Een oude host stuurt de berichten niet en een oude gast negeert ze.",
+   "test": [
+    "scripts/multiplayerfeel_test.mjs",
+    "scripts/multiplayerfeel_net_test.mjs",
+    "scripts/rakelings_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "**Game feel per speler"
    },
    "status": "OK",
    "prio": "-"

@@ -85,10 +85,10 @@ ok(fovTarget(60, RM) === 0, 'FOV uit bij bewegingsreductie');
   ok(nearMissBonus(makeNearMiss(), 1, { ...city, speed: kmh(50), gap: 0 }) === 0 && nearMissBonus(makeNearMiss(), 1, { ...city, speed: kmh(50), gap: -0.8 }) === 0, 'een botsing telt niet');
 }
 
-// #502: de detectie in achievementtracker.js zelf -- ruimer dan 0,9 m, en geen 12 m-binnen-3 s-regel meer
+// #502: de detectie zelf (sinds 13-12 in rakelings.js, gedeeld door de tracker en multiplayerfeel.js) -- ruimer dan 0,9 m, en geen 12 m-binnen-3 s-regel meer
 {
   const fs = await import('node:fs');
-  const tr = fs.readFileSync(new URL('../game/js/achievementtracker.js', import.meta.url), 'utf8');
+  const tr = fs.readFileSync(new URL('../game/js/rakelings.js', import.meta.url), 'utf8');
   const gap = Number((tr.match(/const NEAR_MISS_GAP = ([0-9.]+)/) || [])[1]);
   const speed = Number((tr.match(/const NEAR_MISS_SPEED = ([0-9.]+)/) || [])[1]);
   ok(gap >= 1.8 && gap <= 2.0, 'detectie: ruimte past bij een stadsweg', gap);
@@ -132,5 +132,16 @@ ok(fovTarget(60, RM) === 0, 'FOV uit bij bewegingsreductie');
   ok(airStep(k, 2, null) === null && airStep(k, 3, { airborne: false, x: 50, y: 0 }) === null, 'sprong: uitstappen midden in de sprong geeft geen landing');
 }
 
+// Samen spelen (13-12): de dip vertraagt de klok van de simulatie; in een gedeelde sessie is die van iedereen, dus dan geen dip
+{
+  const d = makeDip();
+  ok(triggerDip(d, 10, { strength: 1 }) > 0 && dipScale(d, 10.01) === DIP_SCALE, 'alleen: de dip vertraagt');
+  ok(dipScale(d, 10.01, true) === 1, 'gedeelde sessie: niemands klap vertraagt de wereld van de anderen');
+  ok(dipScale(d, 11, false) === 1, 'na de dip weer gewoon');
+  const { sharedSession } = await import('../game/js/gamefeel.js');
+  ok(!sharedSession({}) && !sharedSession(null) && !sharedSession({ coopNet: {}, coopRoster: [{ slot: 0 }] }), 'alleen, of een sessie van één: niet gedeeld');
+  ok(sharedSession({ coopNet: {}, coopRoster: [{ slot: 0 }, { slot: 1 }] }) && !sharedSession({ coopRoster: [{ slot: 0 }, { slot: 1 }] }), 'twee spelers in een lopende sessie: gedeeld');
+  ok(/dipScale\(feelDip, nowS, sharedSession\(world\)\)/.test((await import('node:fs')).readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8')), 'main.js geeft de sessie mee');
+}
 console.log(`gamefeel_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

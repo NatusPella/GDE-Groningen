@@ -589,7 +589,11 @@ function footFx(world, dt) {
 function vehicleLanding(v, world, paved, small, vz) {
   const hit = v.landHit;
   v.landHit = 0;
-  const fx = v.driver === 'player' ? feelFx() : undefined;
+  // Samen spelen: a vehicle that a guest drives also has driver 'player' (coopbestuur.js); its thump is his (multiplayerfeel.js sends it),
+  // and the local player only feels it when he sits in it himself
+  const hp = hoofdspeler(world);
+  const mine = v.driver === 'player' && (!(v.coopBestuurder > 0) || !!(hp && hp.inVehicle === v));
+  const fx = mine ? feelFx() : undefined;
   const r = vehicleLandFx(hit, paved, small, fx, landOut);
   if (!r) return;
   dustLook(paved ? 'asfalt' : 'gras', _dust);
@@ -605,10 +609,27 @@ function vehicleLanding(v, world, paved, small, vz) {
     const side = k % 2 ? 1 : -1, ang = rand(0, Math.PI * 2);
     spawnSpark(v.x - ca * hl * 0.6 + side * -sa * hw, vz + 0.1, v.y - sa * hl * 0.6 + side * ca * hw, Math.cos(ang) * rand(1, 3), rand(1.5, 3.5), Math.sin(ang) * rand(1, 3), rand(0.25, 0.5));
   }
-  if (v.driver === 'player') {
+  if (mine) {
     camDip(world, r.dip);
     hapticEvent('land', r.haptic);
   }
+}
+
+// Samen spelen: the hard landing of the vehicle a guest sits in, sent by the host (coopnet.js 'klap', world.coopLandKlap). The
+// vehicle itself is drawn from the snapshot and has no landHit here: the camera dip, the thump in the hand and a dust ring at his
+// own position.
+let landKlapSeen = null;
+function guestLanding(world) {
+  const k = world.coopLandKlap;
+  landKlapSeen = k; // each message once (coopnet.js owns the field)
+  const p = hoofdspeler(world);
+  if (!k || !p) return;
+  const r = vehicleLandFx(k.land, true, k.small, feelFx(), landOut);
+  if (!r) return;
+  dustLook('asfalt', _dust);
+  dustRing(p.x, (p.gz || 0) + 0.15, p.y, r.puffs, 2.4, 1, _dust[3] + 0.12, _dust);
+  camDip(world, r.dip);
+  hapticEvent('land', r.haptic);
 }
 
 function vehicleFx(v, world, dt) {
@@ -958,6 +979,7 @@ export function updateFx3D(dt, world, scene) {
   if (dt > 0) {
     consumeContacts(world);
     footFx(world, dt);
+    if (world.coopLandKlap && world.coopLandKlap !== landKlapSeen) guestLanding(world);
     const vs = world.vehicles;
     for (let i = 0; i < vs.length; i++) {
       const v = vs[i];

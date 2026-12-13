@@ -1362,6 +1362,7 @@ export function explodeVehicle(v, world) {
   const p = hoofdspeler(world);
   const pd = Math.hypot(v.x - p.x, v.y - p.y);
   if (pd < 60) world.lastImpact = { strength: clamp(1.25 - pd / 45, 0.15, 1), time: world.time, x: v.x, y: v.y, blast: true, own: !!v.wreckedByPlayer || v.driver === 'player' || v === p.inVehicle || !!v.playerOwned };
+  if (world.coopKnal) world.coopKnal(v.x, v.y); // Samen spelen: every guest near the blast feels it by his own distance (multiplayerfeel.js)
   world.lastBlast = { x: v.x, y: v.y, z: v.z || 0, time: world.time };
 }
 
@@ -1372,7 +1373,7 @@ export function vehicleHitBody(v, x, y, keep, dmg, world) {
   v.speed *= keep;
   v.driftX *= keep; v.driftY *= keep;
   const lost = before * (1 - keep);
-  if (lost > IMPACT_EVENT_SPEED) reportImpact(world, x, y, lost, v.driver === 'player');
+  if (lost > IMPACT_EVENT_SPEED) reportImpact(world, x, y, lost, v.driver === 'player', null, v);
   if (dmg > 0) applyImpactDamage(v, dmg, false, world);
 }
 
@@ -1386,7 +1387,7 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
     const p = v.pendingImpact;
     if (!p) continue;
     v.pendingImpact = null;
-    reportImpact(world, p.x, p.y, p.speed, v.driver === 'player');
+    reportImpact(world, p.x, p.y, p.speed, v.driver === 'player', null, v);
     if (p.speed > HARD_HIT_CLOSING_SPEED) {
       v.hitThisFrame = true; v.hitX = p.x; v.hitY = p.y; v.hitImpactSpeed = p.speed;
     }
@@ -1445,7 +1446,7 @@ export function resolveVehicleVehicleCollisions(vehicles, world = null) {
       if (relN < IMPACT_EVENT_SPEED) continue;
       // Only the player's own driving should ever count as a player wreck.
       const playerInvolved = a.driver === 'player' || b.driver === 'player';
-      reportImpact(world, hx, hy, relN, playerInvolved, a.driver === 'player' ? b : a);
+      reportImpact(world, hx, hy, relN, playerInvolved, a.driver === 'player' ? b : a, a, b);
       if (relN > HARD_HIT_CLOSING_SPEED) {
         // #934: de pure impactregels (impactbalance.js) bepalen de schade; een tik
         // onder de drempel doet niets en een harde klap blijft voelen.
@@ -1490,7 +1491,7 @@ function resolveTrailerContacts(a, vehicles, world) {
     if (relN < IMPACT_EVENT_SPEED) continue;
     recordContact(b, a, hx, hy, -nx, -ny, relN, 0);
     const playerInvolved = a.driver === 'player' || b.driver === 'player';
-    reportImpact(world, hx, hy, relN, playerInvolved);
+    reportImpact(world, hx, hy, relN, playerInvolved, null, a, b);
     if (relN > HARD_HIT_CLOSING_SPEED) {
       const dmg = vehicleImpactDamage(relN);
       applyImpactDamage(b, dmg, playerInvolved, world);
@@ -1893,7 +1894,7 @@ export function resolveBoomCollisions(v, world) {
       vehicleHooks.snapBoom(b);
       v.speed *= 0.85;
       applyImpactDamage(v, 6, v.driver === 'player', world);
-      reportImpact(world, q.p2x, q.p2y, closing, v.driver === 'player');
+      reportImpact(world, q.p2x, q.p2y, closing, v.driver === 'player', null, v);
       const q2 = world.audioEvents || (world.audioEvents = []);
       q2.push({ kind: 'prop_hit', x: q.p2x, y: q.p2y, strength: 1, material: 'wood' });
       continue;
@@ -1901,7 +1902,7 @@ export function resolveBoomCollisions(v, world) {
     v.x -= nx * (min - d);
     v.y -= ny * (min - d);
     const vn = contactImpulse(v, null, q.p2x, q.p2y, nx, ny, WALL_FRICTION);
-    if (vn >= IMPACT_EVENT_SPEED) reportImpact(world, q.p2x, q.p2y, vn, v.driver === 'player');
+    if (vn >= IMPACT_EVENT_SPEED) reportImpact(world, q.p2x, q.p2y, vn, v.driver === 'player', null, v);
   }
 }
 

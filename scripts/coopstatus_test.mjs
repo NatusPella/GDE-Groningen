@@ -126,13 +126,16 @@ t('elke stap die missions.js kent heeft een status; goto, hold, board, escape en
   for (const k of gebruikt) assert.ok(S.samenStatus('stap', k), 'stap zonder status: ' + k);
   for (const k of ['goto', 'hold', 'board', 'escape', 'chase']) assert.equal(S.samenStatus('stap', k), 'werkt', k);
   for (const k of ['laser', 'crack', 'vault', 'plan']) assert.equal(S.samenStatus('stap', k), 'werkt', k);
-  assert.equal(S.samenStatus('stap', 'train'), 'nee');
+  assert.equal(S.samenStatus('stap', 'train'), 'werkt', 'de overweg blokkeren kan elke meespeler (crossingblock.js, 13-12)');
+  assert.ok(/groepsActeurs\(world\)/.test(lees('fjordtrain.js')) && /crossingBlock\(actors/.test(lees('fjordtrain.js')), 'fjordtrain.js leest de groep');
+  for (const k of gebruikt) assert.notEqual(S.samenStatus('stap', k), 'nee', 'geen missiestap is nog alleen voor wie het spel opende: ' + k);
 });
 
 t('een missie krijgt de slechtste status van zijn stappen', () => {
   assert.equal(S.missieStatus({ type: 'stages', stages: [{ kind: 'goto' }, { kind: 'hold' }, { kind: 'chase' }] }), 'werkt');
   assert.equal(S.missieStatus({ type: 'stages', stages: [{ kind: 'goto' }, { kind: 'crack' }] }), 'werkt');
-  assert.equal(S.missieStatus({ type: 'stages', stages: [{ kind: 'crack' }, { kind: 'train' }, { kind: 'goto' }] }), 'nee');
+  assert.equal(S.missieStatus({ type: 'stages', stages: [{ kind: 'crack' }, { kind: 'train' }, { kind: 'goto' }] }), 'werkt');
+  assert.equal(S.missieStatus({ type: 'stages', stages: [{ kind: 'crack' }, { kind: 'blast' }, { kind: 'goto' }] }), 'deels');
   assert.equal(S.missieStatus({ type: 'stages', stages: [{ kind: 'iets-nieuws' }] }), 'deels', 'een onbekende stap telt als deels');
   assert.equal(S.missieStatus({ type: 'boat' }), 'deels');
   assert.equal(S.missieStatus({ type: 'checkpoint' }), 'werkt', 'sinds #525 leest de motor de groep: elke meespeler haalt zelf de controlepunten');
@@ -161,7 +164,7 @@ t('onbekende onderdelen: geen status en geen waarschuwing', () => {
 t('eenspeler: nooit een waarschuwing, ook niet bij een nee-onderdeel', () => {
   const w = wereld(0);
   assert.equal(S.meerdereSpelers(w), false);
-  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['stap', 'train'], ['stap', 'train']]) {
+  for (const [soort, id] of [['activiteit', 'skatepark'], ['bijbaan', 'vismarktkoerier'], ['missie', 'boat'], ['bijbaan', 'bestaatniet']]) {
     assert.equal(S.samenWaarschuwing(w, soort, id), null, id);
     assert.equal(S.waarschuwVoorStart(w, soort, id), null, id);
   }
@@ -187,9 +190,9 @@ t('#683: elke deels-activiteit heeft een bewuste keuze en het groeipad noemt ech
   assert.equal(S.deelsKeuzeVan('telefoon'), null, 'telefoon werkt: geen deels-keuze meer');
   // F3q (#1460): de radio werkt samen (de bestuurder kiest, radiogroup.js; radiocard_test, radiogroup_test)
   assert.equal(S.samenStatus('activiteit', 'radio'), 'werkt', 'de radio staat in het register');
-  // vliegen en de duif werken voor een gast sinds #525; alleen de trein besturen nog niet
+  // vliegen en de duif werken voor een gast sinds #525; de overweg blokkeren sinds 13-12
   for (const k of ['plane', 'airgates', 'landplane', 'heli', 'pigeon']) assert.equal(S.samenStatus('stap', k), 'werkt', 'stap ' + k);
-  assert.equal(S.samenStatus('stap', 'train'), 'nee');
+  assert.equal(S.samenStatus('stap', 'train'), 'werkt');
   assert.equal(S.deelsKeuzeVan('discgolf'), null, 'een werkende activiteit heeft geen deels-keuze');
   assert.equal(S.deelsKeuzeVan('bestaatniet'), null);
   assert.equal(S.deelsKeuzeVan(null), null);
@@ -211,7 +214,7 @@ t('twee of meer spelers: nee grijs, deels met markering, werkt niets; de start m
   for (const extra of [1, 2, 3]) {
     const w = wereld(extra);
     assert.equal(S.meerdereSpelers(w), true, 'spelers ' + (extra + 1));
-    const nee = S.samenWaarschuwing(w, 'stap', 'train');
+    const nee = S.samenWaarschuwing(w, 'missie', 'boat');
     assert.deepEqual([nee.status, nee.grijs, nee.deels, nee.tekst], ['nee', true, false, 'Dit kan alleen in je eigen spel; samen kan hengelen, boeren en de beiaard.']);
     const deels = S.samenWaarschuwing(w, 'activiteit', 'safehuis');
     assert.deepEqual([deels.status, deels.grijs, deels.deels, deels.tekst], ['deels', false, true, 'Dit werkt nog maar deels samen.']);
@@ -231,10 +234,10 @@ t('een gast ziet hetzelfde: alleen de host-partner telt als tweede speler', () =
   const w = { player: { x: 0, y: 0 }, coopPartners: [{ slot: 0, x: 3, y: 3, naam: 'Host' }], meldingen: [], addMessage(t) { this.meldingen.push(t); } };
   ververs(w, 1);
   assert.equal(S.meerdereSpelers(w), true);
-  assert.equal(S.samenWaarschuwing(w, 'stap', 'train').status, 'nee');
+  assert.equal(S.samenWaarschuwing(w, 'missie', 'boat').status, 'nee');
   w.coopPartners = []; // de host viel weg: weer een sessie van één
   assert.equal(S.meerdereSpelers(w), false);
-  assert.equal(S.samenWaarschuwing(w, 'stap', 'train'), null);
+  assert.equal(S.samenWaarschuwing(w, 'missie', 'boat'), null);
 });
 
 console.log(`coopstatus_test: ${n} groepen ok`);

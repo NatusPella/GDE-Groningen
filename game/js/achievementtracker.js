@@ -22,7 +22,7 @@ import { getMissionList, payMedalBonus } from './missionquery.js';
 import { getSettings } from './settings.js';
 import { cleanDifficulty, scaleTarget, difficultyFactors } from './difficulty.js'; // #800: medailledrempels per stand
 import { getScene } from './scene3d.js';
-import { makeNearMiss, countsForNearMiss, nearMissBonus, nearMissStreak, breakNearStreak, makeAirTrack, airStep, airBonus } from './gamefeel.js';
+import { makeDriveFeel, driveFeelHit, driveFeelJump, driveFeelNear, nearText, jumpText } from './rakelings.js'; // rakelings and the jump bonus: one rule set for every driver (multiplayerfeel.js runs it for guests)
 import { chipPopup } from './stunthud.js';
 import { noteMoney } from './finance.js';
 import { initVisboek } from './visboeklive.js';
@@ -34,17 +34,6 @@ import { maakBron } from './gebiedenbronnen.js';
 import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 import { ontdekkingen, albumStand, melding } from './herkenningsalbum.js';
 
-const NEAR_MISS_SPEED = 12; // m/s: 50 km/u is 13,9 m/s, dus een gewone stadsweg valt binnen bereik
-// Dit is de vrije ruimte tussen de carrosserieen (gap hieronder), niet die tussen rijstrookmiddens.
-// Op een stadsweg liggen de hartlijnen 3,0-3,5 m uit elkaar en is een auto ~1,7-2,0 m breed: de
-// echte ruimte is dus ~1,2-1,7 m. De oude 0,9 m kwam daar nooit bij in de buurt, waardoor er op
-// zo'n weg nooit een kandidaat ontstond (en de prestatie bijna_10/bijna_50 onbereikbaar bleef).
-const NEAR_MISS_GAP = 1.9;
-// Het paar telt zodra het verder uit elkaar staat dan op het moment van de kandidaat. De 25 cm
-// speling vangt frame-ruis op: een auto die met dezelfde snelheid naast je blijft hangen haalt dat niet.
-const NEAR_MISS_PASS = 0.25;
-// Buiten dit bereik (hart op hart) is het paar echt weg en mag dezelfde auto opnieuw beginnen.
-const NEAR_MISS_CLEAR = 11;
 const WIJK_DWELL = 2;
 const LANDMARK_RADIUS = 70;
 const TRAIN_SEEN_RADIUS = 70;
@@ -57,10 +46,7 @@ let world = null;
 let lastVehicle = null;
 const entered = new Set();
 let contactCursor = 0;
-const nearCand = new Map();
-const nearMiss = makeNearMiss();
-const airTrack = makeAirTrack();
-const lastHitWith = new Map();
+const driveFeel = makeDriveFeel();
 const seenKiss = new WeakSet();
 let lastPos = null;
 let prevWater = null;
@@ -206,8 +192,7 @@ function processContacts(w, pv) {
     const c = vc.list[contactCursor % vc.cap];
     if (pv && (c.a === pv || c.b === pv)) {
       const o = c.a === pv ? c.b : c.a;
-      if (o) lastHitWith.set(o.id, w.time);
-      breakNearStreak(nearMiss); // een botsing breekt de rakelings-reeks
+      driveFeelHit(driveFeel, o ? o.id : null, w.time); // een botsing breekt de rakelings-reeks
       if (run && o) {
         run.carTouches++;
         if (o.isRacer || o.racer || o.rival) run.rivalTouches++;
@@ -236,63 +221,18 @@ function trackVehicle(dt, w, pv) {
   if (lastWrecks != null && wr > lastWrecks && wr - lastWrecks < 5) recordStat(w, 'wrecks', wr - lastWrecks);
   lastWrecks = wr;
 
-  // sprongbonus: een echte sprong (oprit, dijk) met een nette landing levert een kleine bonus met afstand
-  {
-    const land = airStep(airTrack, w.time, pv && !pv.isBoat && !pv.isHeli && !pv.isPlane ? pv : null);
-    const jb = airBonus(airTrack, w.time, land, { wrecked: !!(pv && pv.wrecked) });
-    if (jb > 0) { noteMoney('Rijden'); w.money += jb; chipPopup(`+€${jb} Sprong van ${Math.round(land.dist)} m`); }
-  }
-  if (!pv || pv.isBoat || pv.wrecked) { nearCand.clear(); return; }
-  setStatMax(w, 'topSpeed', Math.round(Math.abs(pv.speed) * 3.6));
-
-  const small = pv.isBike || pv.isScooter;
-  if (!small && Math.abs(pv.speed) > NEAR_MISS_SPEED) {
-    const c = Math.cos(pv.angle), s = Math.sin(pv.angle);
-    for (const o of w.vehicles) {
-      if (o === pv || o.wrecked || o.isBoat || nearCand.has(o.id)) continue;
-      if (!countsForNearMiss(o)) continue; // geparkeerd of stilstaand is geen verkeer (#1347)
-      const dx = o.x - pv.x, dy = o.y - pv.y;
-      if (dx * dx + dy * dy > 100) continue;
-      const lx = dx * c + dy * s, ly = -dx * s + dy * c;
-      // gap <= 0 is een botsing; die telt nooit als rakelings
-      const gap = Math.abs(ly) - (pv.halfWid + o.halfWid);
-      if (Math.abs(lx) < pv.halfLen + o.halfLen && gap > 0 && gap < NEAR_MISS_GAP) {
-        nearCand.set(o.id, {
-          o, t: w.time, gap,
-          dist: Math.hypot(dx, dy), // onderlinge afstand op het moment van de kandidaat
-          sameDir: Math.cos(pv.angle - o.angle) * (Math.sign(pv.speed) || 1) * (Math.sign(o.speed) || 1),
-        });
-      }
-    }
-  }
-  for (const [id, cand] of nearCand) {
-    const o = cand.o;
-    const dist = Math.hypot(o.x - pv.x, o.y - pv.y);
-    // Opruimen: buiten 11 m kan dit paar niet opnieuw naast elkaar staan, dus dan mag dezelfde
-    // auto later een nieuwe kandidaat worden. Een wrak telt sowieso niet.
-    if (dist > NEAR_MISS_CLEAR || o.wrecked) { nearCand.delete(id); continue; }
-    if (cand.done) continue;
-    // Vroeger moest het paar binnen 3 s verder dan 12 m uit elkaar staan. Op een stadsweg haal je
-    // dat met file, kruisend verkeer of een korte inhaalactie bijna nooit, dus er telde niets.
-    // Nu telt elke echte toename van de afstand: je bent er langs en laat hem achter.
-    // Stilstaand telt niet, ook niet als de ander wegrijdt.
-    if (!(Math.abs(pv.speed) > 1)) continue;
-    if (!(dist > cand.dist + NEAR_MISS_PASS)) continue;
-    cand.done = true;
-    if ((lastHitWith.get(id) ?? -99) < cand.t - 0.5) {
-      recordStat(w, 'nearMiss');
-      // kleine bonus met een chip (#216); geen beloning tegen het verkeer in, afkoeling per paar
-      const bonus = nearMissBonus(nearMiss, w.time, { pair: pv.id + '-' + id, speed: pv.speed, gap: cand.gap, sameDir: cand.sameDir });
-      if (bonus > 0) {
-        // reeks: elke volgende rakelings binnen 9 s telt zwaarder (x1,5, x2 ... tot x3)
-        const st = nearMissStreak(nearMiss, w.time, bonus);
-        setStatMax(w, 'nearMissReeks', st.n);
-        noteMoney('Rijden'); w.money += st.bonus;
-        chipPopup(st.n > 1 ? `+€${st.bonus} Rakelings x${st.n}` : `+€${st.bonus} Rakelings`);
-      }
-    }
-  }
+  // Sprongbonus en rakelings (rakelings.js). Alleen wie zelf stuurt: rijdt de speler mee in het voertuig van een gast
+  // (v.coopBestuurder, coopbestuur.js), dan is de bonus van die gast (multiplayerfeel.js).
+  const own = pv && !(pv.coopBestuurder > 0) ? pv : null;
+  const jump = driveFeelJump(driveFeel, w.time, own);
+  if (jump) { noteMoney('Rijden'); w.money += jump.bonus; chipPopup(jumpText(jump.bonus, jump.dist)); }
+  if (own && !own.isBoat && !own.wrecked) setStatMax(w, 'topSpeed', Math.round(Math.abs(own.speed) * 3.6));
+  driveFeelNear(driveFeel, w.time, own, w.vehicles, nearHooks);
 }
+const nearHooks = {
+  near() { recordStat(world, 'nearMiss'); },
+  bonus(amount, n) { setStatMax(world, 'nearMissReeks', n); noteMoney('Rijden'); world.money += amount; chipPopup(nearText(amount, n)); },
+};
 
 function trackMovement(dt, w, p, pv) {
   if (lastPos) {

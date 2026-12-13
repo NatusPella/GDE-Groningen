@@ -1,4 +1,6 @@
 import { hoofdspeler } from './players.js';
+import { groepsActeurs } from './stagegroep.js'; // Samen spelen: every participant of the mission can block the crossing
+import { crossingBlock, riderOf } from './crossingblock.js';
 // H16 "Iedereen heeft een rode auto gezien": the goods train to Leeuwarden that Durk and Douwe
 // load Tessa's Fjord onto. It waits on the line west of the Hoofdstation;
 // the fleeing Fjord drives up onto the last flat (or is already on it when
@@ -18,7 +20,6 @@ const LOAD_SPEED = 6;
 const RAMP = 5;
 const DEPART_AFTER = 2.5;
 const VMAX = 12, VMIN = 4.5;
-const BLOCK_RADIUS = 10;
 const STOP_SHORT = 14;         // the nose stops this far before the crossing
 
 let ft = null;
@@ -104,9 +105,9 @@ function release(world, v, spot) {
   }
 }
 
-// A drivable street spot by the crossing, on the player's side of the track.
+// A drivable street spot by the crossing, on the side of the track of whoever stopped the train.
 function unloadSpot(world) {
-  const p = hoofdspeler(world), c = ft.cross;
+  const p = ft.by || hoofdspeler(world), c = ft.cross;
   const t = ft.t;
   const [ax, ay] = routePoint(t.route, c.s - 3), [bx, by] = routePoint(t.route, c.s + 3);
   const ux = (bx - ax) / 6, uy = (by - ay) / 6;
@@ -174,11 +175,15 @@ export function loadFjordNow(world, v) {
 // Per frame while the mission runs. Returns 'caught' (the train stood still
 // for the player; the Fjord is back on the street), 'taken' (the player got
 // into the Fjord on the train), 'lost' (it went over the crossing) or null.
+const blockOut = { nearest: Infinity, blocker: null };
 export function updateFjordTrain(dt, world) {
   if (!ft) return null;
-  const t = ft.t, v = ft.fjord, p = hoofdspeler(world);
-  if (v && v.onTrain && p.inVehicle === v) {
-    // Tessa got in up there: down off the flat, beside the train
+  const t = ft.t, v = ft.fjord;
+  const actors = groepsActeurs(world);
+  const rider = v && v.onTrain ? riderOf(actors, v) : null;
+  if (rider) {
+    // Tessa (or any participant) got in up there: down off the flat, beside the train
+    const p = rider;
     const car = rearFlat();
     const nx = -Math.sin(car.angle), ny = Math.cos(car.angle);
     const side = Math.sign((p.x - car.x) * nx + (p.y - car.y) * ny) || 1;
@@ -202,13 +207,13 @@ export function updateFjordTrain(dt, world) {
   const toCross = c.s - nose;
   if (!ft.blocked) {
     // it never runs away from a player on the way: the pace leaves time to get there
-    const pd = Math.hypot(p.x - c.x, p.y - c.y);
+    const cb = crossingBlock(actors, c, blockOut);
+    const pd = Number.isFinite(cb.nearest) ? cb.nearest : 0;
     const eta = pd / 15 + 6;
     t.ctl.vWant = Math.max(VMIN, Math.min(VMAX, (toCross - STOP_SHORT) / eta));
-    const pv = p.inVehicle;
-    const still = pv ? Math.abs(pv.speed) < 3 : true;
-    if (pd < BLOCK_RADIUS && still && toCross > 2) {
+    if (cb.blocker && toCross > 2) {
       ft.blocked = true;
+      ft.by = { x: cb.blocker.x, y: cb.blocker.y, inVehicle: cb.blocker.inVehicle }; // where he stood: the Fjord comes down on his side
       ft.phase = 'braking';
       const room = Math.max(1, toCross - 5);
       t.ctl.stopAt = c.s - Math.min(STOP_SHORT, room - 1);

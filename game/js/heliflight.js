@@ -368,7 +368,7 @@ export function flyHeli(v, dt, w) {
     vx *= -0.3; vy *= -0.3;
     if (impact > 2.5 && w.time - (v.hitAt || -9) > 0.35) {
       v.hitAt = w.time;
-      reportImpact(w, v.x, v.y, impact * (rotorHit ? 1.2 : 1), true);
+      reportImpact(w, v.x, v.y, impact * (rotorHit ? 1.2 : 1), true, null, v);
       hurt(v, (impact - 2.5) * (rotorHit ? 4 : 2.6), w);
       if (rotorHit) say('rotor', treeHit ? 'Au! De rotor slaat door de kruin' : 'Au! De rotor tikt het gebouw', 2, 'gevaar', 3);
       else if (treeHit) say('tree', 'Botsing met een boom: je vliegt te laag tussen de kruinen', 2.5, 'gevaar', 4);
@@ -399,7 +399,7 @@ export function flyHeli(v, dt, w) {
     // stuitert wel, maar kost geen gezondheid
     if ((impactV > 1.5 || hspeed0 > 3) && w.time - (v.hitAt || -9) > 0.35) {
       v.hitAt = w.time;
-      reportImpact(w, nx, ny, Math.min(14, 4 + impactV), true);
+      reportImpact(w, nx, ny, Math.min(14, 4 + impactV), true, null, v);
       hurt(v, impactV * 2 + hspeed0, w);
       rustle(w, nx, ny, impactV / 10);
     }
@@ -430,7 +430,7 @@ export function flyHeli(v, dt, w) {
       if (surf.kind === 'water') {
         vz = Math.min(vz, 0);
       } else if (impactV > CRASH_VZ || hs > CRASH_H) {
-        reportImpact(w, nx, ny, 14, true);
+        reportImpact(w, nx, ny, 14, true, null, v);
         hurt(v, 70 + impactV * 3, w);
         vz = Math.max(1.5, impactV * 0.25);
         vx *= 0.3; vy *= 0.3;
@@ -442,7 +442,7 @@ export function flyHeli(v, dt, w) {
         if (impactV > 1.5 || hs > 3) hurt(v, impactV * 2 + hs, w);
         say('flat', surf.kind === 'roof' && !surf.flat ? 'Op een schuin dak kun je niet landen' : 'Hier kun je niet landen: niet vlak genoeg', 2.5, 'tip', 4);
       } else if (impactV > LAND_VZ || hs > LAND_H) {
-        reportImpact(w, nx, ny, 6 + impactV, true);
+        reportImpact(w, nx, ny, 6 + impactV, true, null, v);
         hurt(v, Math.max(0, impactV - LAND_VZ) * 7 + Math.max(0, hs - LAND_H) * 3, w);
         vz = impactV * 0.3;
         vx *= 0.4; vy *= 0.4;

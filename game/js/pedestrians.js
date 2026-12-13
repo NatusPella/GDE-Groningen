@@ -1277,7 +1277,7 @@ function checkVehicleImpact(ped, world) {
     ped.x = push.x;
     ped.y = push.y;
     v.speed *= light ? 0.6 : 0.94;
-    reportImpact(world, ped.x, ped.y, Math.abs(v.speed) * 0.5, v.driver === 'player');
+    reportImpact(world, ped.x, ped.y, Math.abs(v.speed) * 0.5, v.driver === 'player', null, v);
     releaseFromScene(ped);
     setPedPose(ped, null);
     // slow cars and bikes floor you, fast cars kill
