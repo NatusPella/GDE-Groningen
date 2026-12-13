@@ -9,6 +9,7 @@ import { zetRoer } from './crewroles.js'; // het roer van het gezelschap (ADR 00
 import { figures } from './coopclient.js';
 import { kanUitstappen, wielInvoer, recenteDruk, onthoudDruk, vergeetDruk } from './coopgast.js';
 import { driveTaps } from './multiplayerdrivebuttons.js';
+import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9): een geparkeerde auto zit voor een gast net zo op slot
 import { seatedOf } from './occupants.js'; // wie er op de stoelen zit (AI-passagiers)
 import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan alleen buiten de passieve stand (#447)
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
@@ -182,7 +183,8 @@ function kraakKlaar(world, slot, prop) {
   kraak.delete(slot);
   return true;
 }
-export function wisKraak() { kraak.clear(); }
+export function wisKraak() { kraak.clear(); autoslot.clear(); }
+const autoslot = new Map(); // per gast zijn eigen morrelstand bij een geparkeerde auto (autoslot.js)
 
 export function bestuurInstappen(world, slot) {
   const l = lichaamVan(world, slot); if (!l || !haken.vind || !haken.enter) return { gedaan: false };
@@ -205,6 +207,12 @@ export function bestuurInstappen(world, slot) {
     const gedeeld = haken.vind(l.x, l.y, alle.filter((q) => q.coopBezit && !magGebruiken(q.coopBezit.recht, slot, q.coopBezit.slot)));
     if (gedeeld) { stoot(world, slot, BESTUUR_TEKST.gedeeld); return { gedaan: true }; }
     return { gedaan: false };
+  }
+  if (slotNodig(v, !!(v.isHeroCar || v.playerOwned || v.missionCar))) { // dezelfde wachttijd en kans op alarm als voor de gastheer
+    const st = autoslot.get(slot) || autoslot.set(slot, {}).get(slot);
+    const r = slotStap(st, v, world.time || 0);
+    if (r !== 'open') { stoot(world, slot, r === 'morrel' ? ALARM_TEKST.morrel : ALARM_TEKST.bezig); return { gedaan: true }; }
+    if (rolAlarm(v, world.time || 0)) { stoot(world, slot, ALARM_TEKST.alarm); if (haken.misdaad) haken.misdaad(world, slot, 'inbraakLawaai'); }
   }
   return stapIn(world, slot, l, v);
 }

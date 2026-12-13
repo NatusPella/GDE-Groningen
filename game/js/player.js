@@ -49,6 +49,7 @@ import { driveTaps } from './multiplayerdrivebuttons.js';
 import { buildingAt } from './tileplace.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
+import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9)
 import { seatedOf } from './occupants.js';
 import { instapDeurRuim, heeftInstapdeur, uitstapPunt, deurBijSpeler, deurNaam, openDeurVoor, openDeurVoorRol, trekPunt, TREK_BEREIK, TREK_SPEED } from './vehicledoors.js';
 import { ejectPassenger } from './pedestrians.js';
@@ -964,7 +965,7 @@ export class Player {
       else this.takeProp(world, pr.prop);
       return;
     }
-    if (v && this.deurVrij(v, world)) { this.enterVehicle(v, world); return; }
+    if (v && this.deurVrij(v, world)) { if (this.slotDicht(v, world)) return; this.enterVehicle(v, world); return; }
     // 29-11: een voertuig dat niet kan zegt waarom (Bezet, Kapot, Rijdt te hard) in plaats van te zwijgen
     if (!v && !this.passagierBijDeur(world)) {
       const bl = findBlockedVehicle(this.x, this.y, this.sameLevel(world.vehicles));
@@ -973,6 +974,20 @@ export class Player {
     // een bezette auto is niet instapbaar: bij een open passagiersdeur trek je de
     // passagier eruit (#459)
     this.trekPassagier(world);
+  }
+
+  // golf4-g1 (B9): een geparkeerde auto die niet van jou is zit op slot: E morrelt, een tweede E na 1,2 s opent hem, soms met alarm
+  // (autoslot.js). True: de auto is nog dicht. Een gast doet hetzelfde met zijn eigen toestand (coopbestuur.js).
+  slotDicht(v, world) {
+    if (!world || !slotNodig(v, !!(v.isHeroCar || v.playerOwned || v.missionCar || isMissieVoertuig(world, v, !!v.road || !!v.countryDrive)))) return false;
+    const r = slotStap(this.autoslot || (this.autoslot = {}), v, world.time || 0);
+    if (r !== 'open') { world.addMessage(r === 'morrel' ? ALARM_TEKST.morrel : ALARM_TEKST.bezig, 2, { kind: 'tip', key: 'autoslot' }); return true; }
+    if (rolAlarm(v, world.time || 0)) {
+      world.addMessage(ALARM_TEKST.alarm, 3, { key: 'autoalarm' });
+      world.addMessage(ALARM_TEKST.buurman, 4, { key: 'autoburen' });
+      try { reportCrime(world, 'inbraakLawaai', { seen: false }); } catch (e) { /* de misdaadmeter mag het instappen niet breken */ }
+    }
+    return false;
   }
 
   // Een passagier uit een open deur trekken (#459): staan bij de bijrijders- of

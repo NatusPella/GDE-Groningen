@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { updateCarAlarms } from './autoslot.js'; // golf4-g1 (B9): the alarm of a broken-into parked car
 import { toggleHighBeam, HIGH_BEAM_TEXT } from './highbeam.js'; // golf4-g1 (B6, B14): L is the high beam in a vehicle without a siren
 // Lights and sirens. Ambulances in the traffic get a call now and then and
 // race to it with the siren on; a police car or ambulance the player drives
@@ -101,6 +102,7 @@ function hospitalAmbulances(world, dt) {
 }
 
 export function updateEmergency(dt, world) {
+  updateCarAlarms(world);
   hospitalAmbulances(world, dt);
   const p = hoofdspeler(world);
   const pv = p.inVehicle;
