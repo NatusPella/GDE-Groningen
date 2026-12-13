@@ -144,6 +144,61 @@ await t('een gast vraagt een brug open voor zijn eigen skûtsje: de host draait 
   lijst.length = 0;
 });
 
+await t('het skûtsje van een gast vaart voor de anderen: de host en de medegast zien hem varen, hij telt als boot voor de brug, en hij is weg bij stoppen', async () => {
+  const V = await import('../../game/js/coopduelvoertuig.js');
+  assert.equal(typeof g1.coopDuelPose, 'function');
+  const hp = hw.player || (hw.players && hw.players[0]);
+  const bx = (hp && Number.isFinite(hp.x) ? hp.x : 0) + 20, by = (hp && Number.isFinite(hp.y) ? hp.y : 0) + 5;
+  assert.ok(Array.isArray(hw.vehicles), 'de host heeft een voertuigenlijst');
+  const voor = hw.vehicles.length;
+  g1.coopDuelPose(V.duelPoseEvent('skutsje', bx, by, 0.5, 6));
+  assert.ok(await step(4, () => hw.vehicles.some((v) => v.coopDuelVolger)), 'de host heeft een volger');
+  const v = hw.vehicles.find((q) => q.coopDuelVolger);
+  assert.equal(v.coopDuelVolger, g1.coopNet.session.slot); assert.equal(v.isBoat, true); assert.equal(v.driver, 'moored');
+  assert.equal(hw.vehicles.length, voor + 1);
+  // hij beweegt: de volgende pose verschuift dezelfde volger, er komt geen tweede
+  g1.coopDuelPose(V.duelPoseEvent('skutsje', bx + 8, by, 0.5, 6));
+  assert.ok(await step(4, () => Math.abs(v.x - (bx + 8)) < 0.2), 'de volger vaart mee');
+  assert.equal(hw.vehicles.filter((q) => q.coopDuelVolger).length, 1);
+  // de andere gast ziet een boot in de snapshot van de host
+  assert.ok(await step(5, () => g2.coopHost && g2.coopHost.voertuigen.some((q) => q.soort === 'boot' && Math.abs(q.x - (bx + 8)) < 3)), 'de medegast ziet het skûtsje');
+  // een brug die dichtgaat wacht op hem zoals op elke boot van de host (hullUnderSpan kijkt in de voertuigenlijst van de host)
+  const brug = { x: bx + 8, y: by, len: 20, half: 4, ux: 1, uy: 0, ax: bx - 2, ay: by, state: 'open', t: MB.AUTO.MIN_OPEN_S + 1, flash: 0, cool: 0, boom: 0, open: 1, requests: 0, manual: false, boats: new Map(), still: new Map(), passed: new Set(), r: { _open: true } };
+  MB.stepBridge(brug, 0.1, hw);
+  assert.equal(brug.state, 'open', 'het skûtsje van de gast ligt onder het dek: de brug blijft open');
+  g1.coopDuelPose(V.duelPoseEvent('skutsje', bx + 300, by, 0.5, 6));
+  assert.ok(await step(4, () => Math.abs(v.x - (bx + 300)) < 0.2), 'hij is voorbij de brug');
+  MB.stepBridge(brug, 0.1, hw);
+  assert.equal(brug.state, 'closing', 'zonder boot onder het dek gaat de brug dicht');
+  // stopt hij: weg bij de host
+  g1.coopDuelPose(V.duelPoseEvent(null));
+  assert.ok(await step(4, () => !hw.vehicles.some((q) => q.coopDuelVolger)), 'de volger is weg');
+  assert.equal(hw.vehicles.length, voor);
+  // valt hij stil weg (geen pose meer): de host ruimt hem na een paar seconden zelf op
+  g1.coopDuelPose(V.duelPoseEvent('moped', bx, by, 0, 3));
+  assert.ok(await step(4, () => hw.vehicles.some((q) => q.coopDuelVolger && q.isScooter)), 'een brommer is ook een volger');
+  assert.ok(await step(V.POSE_TTL_S + 4, () => !hw.vehicles.some((q) => q.coopDuelVolger)), 'zonder pose gaat hij weg');
+});
+
+await t('pure: ongeldige poses worden niet gelezen, het eigen exemplaar wordt niet dubbel getekend en een skûtsje van de host bij de kade telt als dezelfde boot', async () => {
+  const V = await import('../../game/js/coopduelvoertuig.js');
+  assert.equal(V.leesDuelPose({ k: 'duelpose', s: 'tank', x: 1, y: 1, a: 0 }), null);
+  assert.equal(V.leesDuelPose({ k: 'duelpose', s: 'skutsje', x: NaN, y: 1, a: 0 }), null);
+  assert.equal(V.leesDuelPose({ k: 'duelpose', s: 'skutsje', x: 1e9, y: 1, a: 0 }), null);
+  assert.deepEqual(V.leesDuelPose({ k: 'duelpose', s: 0 }), { weg: true });
+  assert.equal(V.leesDuelPose({ k: 'anders' }), null);
+  assert.equal(V.leesDuelPose({ k: 'duelpose', s: 'moped', x: 1, y: 2, a: 0, v: 999 }).v, 60, 'snelheid begrensd');
+  const eigen = { x: 100, y: 100, isBoat: true };
+  const lijst = [{ soort: 'boot', x: 101, y: 100 }, { soort: 'boot', x: 140, y: 100 }, { soort: 'auto', x: 100, y: 101 }];
+  const rest = V.zonderEigenVolger(lijst, eigen);
+  assert.equal(rest.length, 2); assert.ok(rest.some((q) => q.x === 140) && rest.some((q) => q.soort === 'auto'), 'alleen de eigen boot valt weg');
+  assert.equal(V.zonderEigenVolger(lijst, null), lijst);
+  assert.equal(V.hostSkutsjeBij([{ soort: 'boot', x: 10, y: 10 }], 12, 12), true);
+  assert.equal(V.hostSkutsjeBij([{ soort: 'boot', x: 500, y: 10 }], 12, 12), false);
+  assert.equal(V.hostSkutsjeBij([{ soort: 'auto', x: 10, y: 10 }], 12, 12), false);
+  assert.equal(V.hostSkutsjeBij(null, 0, 0), false);
+});
+
 await t('een gast die de sessie verlaat midden in een duel: het duel stopt, zijn boot of brommer is weg en de vlag is uit (hij speelt weer in zijn eigen spel)', async () => {
   let gestopt = 0; g2.postgameActions = { stop: () => { gestopt++; return true; } };
   D.zetLokaalDuel(g2); assert.equal(D.duelLokaal(g2), true);

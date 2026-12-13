@@ -45,6 +45,7 @@ import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds 
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
 import { duelLokaal, wisLokaalDuel, brugVraagEvent, leesBrugVraag, brugVraagMag, kiesBrug } from './coopduel.js'; // de duels van Jelle bij een gast (golf2 p22b)
 import { getMovableBridges, requestOpening } from './movablebridges.js';
+import { duelPoseHost, duelVolgerWeg, duelVolgersOpruim, zonderEigenVolger } from './coopduelvoertuig.js'; // het skûtsje of de brommer van een gast voor de anderen (golf2 p22b)
 import { WEER_EVERY, weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { loopbaanGast } from './loopbaanlive.js';
 import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
@@ -250,6 +251,7 @@ export function hostSim(world, roster, opt = {}) {
       const body = (b, slot) => spelerRecord(world, b, slot);
       const players = koploos || !p ? [] : [body(p, 0)];
       for (const s of roster().spelers) if (s.slot >= 1) { const f = lichaamVan(world, s.slot, true); const r = f && body(f, s.slot); if (r) players.push(r); }
+      duelVolgersOpruim(world, now(world)); // een gast die niet meer vaart of rijdt laat zijn volger niet achter
       const ents = verzamelEntiteiten(world, players.filter(Boolean), { treinen: hostTreinen() });
       return {
         players: players.filter(Boolean),
@@ -390,7 +392,7 @@ export function startHost(world, info, opts = {}) {
       // een gast die zelf "Spel verlaten" kiest, verdween stil uit de wereld; de host zegt het nu.
       // De naam komt van de hub: die is al uit de lijst weg als dit draait.
       if (slot >= 1 && world.addMessage) world.addMessage(`${naam || gastNaam(world, slot)} heeft het spel verlaten.`, 3.5);
-      bestuurLos(world, slot); treinUit(world, slot); bezigWeg(world, slot); wapenWeg(world, slot); passiefWeg(world, slot); bijbaanWeg(world, slot);
+      bestuurLos(world, slot); treinUit(world, slot); duelVolgerWeg(world, slot); bezigWeg(world, slot); wapenWeg(world, slot); passiefWeg(world, slot); bijbaanWeg(world, slot);
       tuneLeft(world, slot); // zijn radiostem en keuze gaan mee; het voertuig houdt zijn zender
       if (slot >= 1 && world.coopNet) { const nn = world.coopNet; if (nn.meedoen) meedoenVergeet(nn.meedoen, slot); if (nn.phraseRelay) forgetSender(nn.phraseRelay, slot); if (nn.pingRelay) vergeetPings(nn.pingRelay, slot); } // de volgende gast op deze plek erft zijn Meedoen-antwoord niet (hij werd anders niet gevraagd)
       try { bezitLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims verdwijnen
@@ -404,7 +406,7 @@ export function startHost(world, info, opts = {}) {
     },
     onLost: (slot) => {
       tuneLeft(world, slot);
-      bestuurLos(world, slot); treinUit(world, slot); bezigWeg(world, slot); bijbaanWeg(world, slot);
+      bestuurLos(world, slot); treinUit(world, slot); duelVolgerWeg(world, slot); bezigWeg(world, slot); bijbaanWeg(world, slot);
       const f = slot >= 1 ? lichaamVan(world, slot, true) : null; if (f) f.input = null;
       // pauze per speler (#452): de rest speelt door; alleen als de lopende opdracht deze speler echt nodig heeft pauzeert het spel
       const nn = world.coopNet, regel = world.coopStapRegel ? world.coopStapRegel() : null;
@@ -570,6 +572,7 @@ export function startClient(world, transport, info, opts = {}) {
   };
   // de beloningen die al in zijn eigen save staan (#429): een bericht dat nog eens langskomt geeft nooit twee keer geld
   world.coopBoek = maakBoekhouding([...(world.coopBoek ? world.coopBoek.ids() : []), ...gastBoekIds()]);
+  world.coopDuelPose = (ev) => { try { return !!session.sendEvent(ev); } catch (e) { return false; } }; // de pose van zijn eigen skûtsje of brommer naar de host (coopduelvoertuig.js)
   world.coopBrugVraag = (brug) => gastBrugVraag(world, brug); // een gast in zijn eigen skûtsje vraagt de brug open (pg_skutsje.js, coopduel.js)
   world.coopBezitVraag = (g) => bezorgVraag(world, g); // je eigen voertuig bij de gastheer laten bezorgen (#449, ownedvehicles.js)
   return session;
@@ -1323,6 +1326,7 @@ export function tickCoopNet(world, dt) {
       world.coopBestuurder = !!(ik && ik.inVeh && ik.driver); // je zit zelf achter het stuur van een voertuig bij de host (#434): Spatie is de handrem
       if (!world.coopInVoertuig) world.coopWiel = false;
       world.coopHost = sample ? leesEntiteiten(sample.entities) : { voertuigen: [], doelen: [], voetgangers: [], treinen: [] };
+      if (duelLokaal(world)) { const hp = hoofdspeler(world); world.coopHost.voertuigen = zonderEigenVolger(world.coopHost.voertuigen, hp && hp.inVehicle); } // zijn eigen boot of brommer is geen tweede voertuig van de host
       const mijnVoertuig = ik && ik.inVeh && ik.vehicle != null ? world.coopHost.voertuigen.find((q) => q.id === ik.vehicle) : null; // het voertuig van de host waar de gast in zit
       world.coopZit = mijnVoertuig ? mijnVoertuig.soort : null; // de soort, voor het geluid in de cabine (sfx/ambience.js, #434)
       world.coopBoot = mijnVoertuig && mijnVoertuig.soort === 'boot' ? { x: mijnVoertuig.x, y: mijnVoertuig.y, speed: Math.abs(mijnVoertuig.snelheid || 0) } : null; // zit hij in een boot, dan kan hij vanaf het water hengelen (hengelen.js, #434)
@@ -1467,6 +1471,7 @@ export function handleEvent(world, body, van = 0) {
       return gastSchade(world, Math.max(0, Math.min(max, body.n)), (b) => n.session && n.session.sendEvent && n.session.sendEvent(b));
     }
     case 'bezig': return !!n && n.role === 'host' && van >= 1 && bezigMelden(world, n, van, body.a); // een gast hengelt, bakt of speelt de beiaard: de anderen zien het (#429)
+    case 'duelpose': return !!n && n.role === 'host' && van >= 1 && !!duelPoseHost(world, van, body, now(world)); // de pose van het eigen skûtsje of de brommer van een gast (coopduelvoertuig.js)
     case 'brug': return !!n && n.role === 'host' && van >= 1 && brugHost(world, n, van, body); // een gast zeilt zijn eigen skûtsje en vraagt de brug open te gaan (coopduel.js)
     case 'bezigvan': { // van de host: een andere gast is bezig (of niet meer)
       const b = leesBezigVan(body); if (!n || n.role !== 'client' || !b) return false;

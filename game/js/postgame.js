@@ -43,6 +43,8 @@ import { escapeHtml as esc } from './htmlescape.js';
 import { noteMoney } from './finance.js';
 import { isDuel, duelBezigId, hubOpenVoorSpeler, zetLokaalDuel, wisLokaalDuel } from './coopduel.js'; // Samen spelen: de duels van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585)
 import { devWarn } from './devwarn.js';
+import { duelPoseEvent, POSE_EVERY_S } from './coopduelvoertuig.js'; // zijn eigen skûtsje of brommer voor de anderen (golf2 p22b)
+import { updateBridgeHits } from './bridgehitworld.js';
 
 // The post-game: once the story's ending card has played (story.js, read
 // only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels
@@ -448,6 +450,7 @@ function stopRun() {
 // (zijn lichaam bij de host stond de hele tijd stil), en de lokale vlag uit zodat de snapshot hem weer volgt.
 function gastOpruimen(r) {
   const w = world, p = hoofdspeler(w);
+  poseWeg(w);
   if (p) {
     const v = p.inVehicle;
     if (v) {
@@ -893,6 +896,24 @@ function meldHost(w) {
   try { if (typeof w.coopHostBezig === 'function') w.coopHostBezig(id); } catch (e) { devWarn('postgame.meld', e); }
 }
 
+// Zijn eigen skûtsje of brommer voor de anderen (coopduelvoertuig.js): de pose naar de host, hoogstens POSE_EVERY_S, en één keer 'weg'.
+let poseT = 0, poseAan = false;
+function poseMeld(w, p, dt) {
+  const v = p.inVehicle;
+  const soort = v && v.isBoat ? 'skutsje' : v && v.isScooter ? 'moped' : null;
+  if (!soort || typeof w.coopDuelPose !== 'function') { if (poseAan) poseWeg(w); return; }
+  poseT -= dt;
+  if (poseT > 0) return;
+  poseT = POSE_EVERY_S;
+  poseAan = true;
+  try { w.coopDuelPose(duelPoseEvent(soort, v.x, v.y, v.angle, v.speed || 0)); } catch (e) { devWarn('postgame.pose', e); }
+}
+function poseWeg(w) {
+  if (!poseAan) return;
+  poseAan = false; poseT = 0;
+  try { if (typeof w.coopDuelPose === 'function') w.coopDuelPose(duelPoseEvent(null)); } catch (e) { devWarn('postgame.pose', e); }
+}
+
 // Een gast in een duel: elk beeld zijn lichaam lokaal (coopduel.js) en zijn eigen voertuig of voeten laten bewegen. Niet tijdens het introfilmpje
 // en niet als het duel zijn lichaam vasthoudt (de fierljeppers lopen over hun eigen mesh).
 function gastStap(dt, w) {
@@ -905,6 +926,8 @@ function gastStap(dt, w) {
   if (m && !p.inVehicle) { m.dx = 0; m.dy = 0; }
   try { p.update(dt, w); } catch (e) { devWarn('postgame.gast', e); }
   if (m) { m.dx = dx; m.dy = dy; }
+  if (p.inVehicle && p.inVehicle.isBoat) { try { updateBridgeHits(dt, w); } catch (e) { devWarn('postgame.brughit', e); } } // een dichte brug raakt zijn skûtsje zoals dat van de host (updateGameplay draait bij een gast niet)
+  poseMeld(w, p, dt);
 }
 
 // Elk beeld in de gastlus (coopgastlokaal.js): de toetsen van het lopende duel, en welk duel het is (voor het bezig-bericht aan de host).

@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { Vehicle, boatInTheWay } from './vehicle.js';
+import { hostSkutsjeBij } from './coopduelvoertuig.js';
 import { getVehicleMesh, animateSkutsjeRig } from './models3d_vehicles.js';
 import { buildPersonMesh, seatPerson, seatedY } from './models3d_people.js';
 import { BOAT_KINDS, boatSeats } from './boattypes.js';
@@ -428,7 +429,8 @@ export const SKUTSJE = {
 // Jelle's two skûtsjes lie at the start while you're near and no race runs.
 function idleMoored(w) {
   const p = hoofdspeler(w);
-  const near = startSpot && w.postgame && !w.challenge && !leftover && Math.hypot(p.x - startSpot.x, p.y - startSpot.y) < (moored ? MOOR_FAR : MOOR_NEAR);
+  const hostBoot = w.coopRole === 'client' && startSpot && hostSkutsjeBij(w.coopHost && w.coopHost.voertuigen, startSpot.x, startSpot.y); // de host ligt al aan de kade: dezelfde boten, één keer (coopduelvoertuig.js)
+  const near = startSpot && !hostBoot && w.postgame && !w.challenge && !leftover && Math.hypot(p.x - startSpot.x, p.y - startSpot.y) < (moored ? MOOR_FAR : MOOR_NEAR);
   if (!near) { unmoor(w); return; }
   if (!moored) {
     prepareDiepenringRoute(w.map);
