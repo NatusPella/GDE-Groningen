@@ -152,3 +152,17 @@ export function guestDriveFeelTick(gf, now, riders, vehicles, contacts, send) {
   if (gf.bySlot.size > Object.keys(riders).length) for (const slot of gf.bySlot.keys()) if (!riders[slot]) gf.bySlot.delete(slot);
   return sent;
 }
+
+// --- the result of a joint mission on a guest's screen ---------------------------------------------------
+// The host gets the result card (cinematics.js showBanner: the big moment with the counting reward, and a thump in the hand).
+// A guest who took part only got one line of text. Same moment for everybody who took part: the options for bigmoment.js
+// showBigMoment (gezamenlijk and deelnemer: mayMomentTonen lets it through on a guest's screen), or null when there is none:
+// he said no (meedoenNee), the host stopped it for everybody (no result), or the message has no name.
+export function uitslagMoment({ ok, gestopt = false, label = '', reden = '', deel = 0, meedoenNee = false } = {}) {
+  if (meedoenNee || gestopt) return null;
+  const naam = String(label || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!naam) return null;
+  if (ok) return { kind: 'pass', reward: Math.max(0, Math.floor(Number(deel)) || 0), missie: naam, reason: '' };
+  if (ok === false) return { kind: 'fail', reward: 0, missie: naam, reason: String(reden || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
+  return null;
+}

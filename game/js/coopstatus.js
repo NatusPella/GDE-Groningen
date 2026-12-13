@@ -25,7 +25,7 @@ export const START_TEKST = {
 };
 
 // De stappen van een missie (missions.js, stage.kind). Wat alleen bij wie het spel opende staat (rekwisieten, voertuigen, kluis) is 'deels';
-// de trein besturen doet een gast nog niet ('nee'). Vliegen (plane, airgates, landplane, heli) en de duif werken sinds #525: een gast
+// de stap train (de overweg blokkeren voor de trein met de Escapade) werkt sinds 13-12: elke meespeler kan de trein laten stoppen (crossingblock.js). Vliegen (plane, airgates, landplane, heli) en de duif werken sinds #525: een gast
 // bestuurt een vrij toestel zelf of stuurt de duif mee (zie VOERTUIG en docs/COOP-GAST.md).
 // choice staat op 'werkt' sinds #525 en is sinds #686 een keuze van de groep: een gast leest de vraag en de
 // opties mee (coopscene.js, "Jullie kiezen samen"), zijn cijfertoets gaat als 'paneel'-bericht naar de
@@ -56,7 +56,7 @@ const STAP = {
   // bake staat op 'werkt' sinds #525: een gast bij het fornuis of de kraam telt mee (doelStand), ziet de
   // ingrediënten en de voortgang van de bakronde en zijn toets 1-6 gaat als de zijne naar de gastheer.
   bake: WERKT,
-  train: NEE, plane: WERKT, airgates: WERKT, landplane: WERKT, heli: WERKT, pigeon: WERKT,
+  train: WERKT, plane: WERKT, airgates: WERKT, landplane: WERKT, heli: WERKT, pigeon: WERKT,
 };
 // Een missie zonder stappen (missions.js, def.type): de soort zelf telt
 // checkpoint staat op 'werkt' sinds #525: de motor leest de groep, dus elke meespeler haalt zelf de
@@ -166,7 +166,7 @@ export const REGISTER = {
 export const TOELICHTING = {
   'activiteit/vaardienst': 'Elke speler kan de Kadedienst varen in een rondvaartboot bij de haven (G); de klaarliggende dienstboot verschijnt alleen bij wie het spel opende.',
   'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',
-  'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
+  'voertuig/trein': 'Elke speler start zijn eigen dienst als machinist bij de kaartautomaat; in de trein van een ander rijd je mee.',
   'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',

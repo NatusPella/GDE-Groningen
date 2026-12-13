@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import {
   impactAudience, blastStrength, BLAST_RANGE, klapBody, blastBody, landBody, klapFromNet, klapDue, KLAP_GAP_S,
-  nearBody, jumpBody, rijbonusFromNet, rijbonusDue, RIJBONUS_MAX_NEAR, RIJBONUS_MAX_JUMP, makeGuestDriveFeel, guestDriveFeelTick,
+  uitslagMoment, nearBody, jumpBody, rijbonusFromNet, rijbonusDue, RIJBONUS_MAX_NEAR, RIJBONUS_MAX_JUMP, makeGuestDriveFeel, guestDriveFeelTick,
 } from '../game/js/multiplayerfeel.js';
 import { reportImpact } from '../game/js/vehicleimpact.js';
 import { vehicleLandFx, VEHICLE_LAND_MIN } from '../game/js/landfeel.js';
@@ -177,6 +177,29 @@ const car = (id, x, y, speed, extra = {}) => ({ id, x, y, angle: 0, speed, halfL
   ok(/if \(world\.coopKnal\) world\.coopKnal\(v\.x, v\.y\)/.test(veh), 'een ontploffing meldt zich aan elke gast');
   ok(/function guestLanding/.test(fx) && /if \(world\.coopLandKlap\) guestLanding\(world\)/.test(fx), 'fx3d.js speelt de landing van een gast');
   ok(/const mine = v\.driver === 'player' && \(!\(v\.coopBestuurder > 0\)/.test(fx), 'de landing van een gast zakt de camera van de gastheer niet in');
+}
+
+// --- 7. de uitslag van een gezamenlijke opdracht als moment bij elke meespeler ---------------------------------
+{
+  const { momentVanBanner, mayMomentTonen } = await import('../game/js/bigmoment.js').catch(() => ({}));
+  const g = uitslagMoment({ ok: true, label: 'De pinautomaat', deel: 600.9 });
+  ok(g && g.kind === 'pass' && g.reward === 600 && g.missie === 'De pinautomaat', 'gelukt: het moment met je eigen deel', JSON.stringify(g));
+  const m = uitslagMoment({ ok: false, label: 'De pinautomaat', reden: 'de Escapade is foetsie' });
+  ok(m && m.kind === 'fail' && m.reward === 0 && m.reason === 'de Escapade is foetsie', 'mislukt: het moment zonder beloning');
+  ok(uitslagMoment({ ok: true, label: 'X', deel: 5, meedoenNee: true }) === null, 'wie niet meedeed krijgt geen moment');
+  ok(uitslagMoment({ ok: false, gestopt: true, label: 'X' }) === null, 'gestopt voor iedereen is geen uitslag');
+  ok(uitslagMoment({ ok: true, label: '   ' }) === null && uitslagMoment({ ok: true }) === null && uitslagMoment() === null, 'zonder naam geen moment');
+  ok(uitslagMoment({ ok: true, label: 'X', deel: -50 }).reward === 0 && uitslagMoment({ ok: true, label: 'X', deel: 'veel' }).reward === 0, 'een onzinbedrag wordt nul');
+  ok(uitslagMoment({ ok: true, label: 'a'.repeat(500) }).missie.length === 80, 'de naam is begrensd');
+  if (momentVanBanner && mayMomentTonen) {
+    const mv = momentVanBanner(g);
+    ok(mv.soort === 'geslaagd' && mv.titel === 'De pinautomaat' && mv.beloning === 600, 'bigmoment maakt er dezelfde kaart van als bij de gastheer', JSON.stringify(mv));
+    ok(momentVanBanner(m).soort === 'mislukt' && momentVanBanner(m).beloning === 0, 'een mislukte opdracht toont geen beloning');
+    ok(mayMomentTonen({ gast: true, gezamenlijk: true, deelnemer: true }) === true && mayMomentTonen({ gast: true, gezamenlijk: true, deelnemer: false }) === false, 'een gast ziet het moment alleen als meespeler');
+  } else ok(false, 'bigmoment.js laadt in Node');
+  const net = src('coopnet.js');
+  ok(/showBigMoment\(\{ \.\.\.momentVanBanner\(um\), gast: true, gezamenlijk: true, deelnemer: true \}\)/.test(net) && /hapticEvent\(um\.kind\)/.test(net), 'coopnet.js toont het moment en geeft de tik bij de uitslag');
+  ok(/const deedMee = /.test(net), 'alleen wie meedeed');
 }
 
 console.log(`multiplayerfeel_test: ${n - fails}/${n} ok`);

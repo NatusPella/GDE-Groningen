@@ -891,7 +891,7 @@ function checkTriggers(dt, w) {
   const imp = w.lastImpact;
   if (imp && imp !== lastImpactSeen) {
     lastImpactSeen = imp;
-    if (imp.strength > 0.8 && (!imp.blast || imp.own)) tryCrashReplay(w, imp.x, imp.y);
+    if (imp.strength > 0.8 && (!imp.blast || imp.own) && !imp.net) tryCrashReplay(w, imp.x, imp.y); // imp.net: the klap of a guest (coopnet.js 'klap'): shake and rumble, no replay camera yet
   }
 
   checkWijk(dt, w);

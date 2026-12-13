@@ -93,10 +93,12 @@ import { lichaamVan, startPlek, isKoploos } from './net/koploos.js'; // een gast
 import { heistRolGebruik, heistGastTik } from './heistrollen.js'; // de rolstap van de inbraak in Samen spelen (#438)
 import { activeStage, getMissionDefs } from './missionquery.js'; // de lopende stap van de opdracht (#438)
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
-import { impactAudience, blastStrength, klapBody, blastBody, klapFromNet, klapDue, rijbonusFromNet, rijbonusDue, makeGuestDriveFeel, guestDriveFeelTick } from './multiplayerfeel.js'; // game feel per speler: klap, landing, rakelings en sprong van een gast (13-12)
+import { impactAudience, blastStrength, klapBody, blastBody, klapFromNet, klapDue, rijbonusFromNet, rijbonusDue, makeGuestDriveFeel, guestDriveFeelTick, uitslagMoment } from './multiplayerfeel.js'; // game feel per speler: klap, landing, rakelings en sprong van een gast (13-12)
 import { nearText, jumpText } from './rakelings.js';
 import { vehicleContacts } from './vehicleimpact.js';
 import { chipPopup } from './stunthud.js';
+import { showBigMoment, momentVanBanner } from './bigmoment.js'; // de uitslag van een gezamenlijke opdracht als moment bij elke meespeler
+import { hapticEvent } from './haptics.js';
 import { recordStat, setStatMax } from './achievements.js';
 import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './combatfeel.js'; // raakbevestiging voor de kogel van een gast (#1290)
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
@@ -1774,6 +1776,11 @@ export function handleEvent(world, body, van = 0) {
       // gestopt (#390): de gastheer stopte de missie uit het pauzemenu, voor iedereen; het is geen mislukking
       const tekst = body.gestopt ? `${naam} heeft ${body.label} gestopt, voor iedereen. ${naam} kan hem opnieuw starten.` : body.ok ? `${body.label} gelukt! ${naam} en jij hebben het samen gedaan.${deel > 0 ? ` Jouw deel: €${deel.toLocaleString('nl-NL')}.` : ''}` : `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} probeert het misschien opnieuw.`;
       if (world.addMessage) world.addMessage(tekst.slice(0, 160), 5);
+      // 13-12: wie meedeed krijgt hetzelfde moment als wie het spel opende (het grote moment met zijn eigen deel als oplopende beloning
+      // en de tik in de hand), niet alleen een regel tekst. Wie toekeek zonder antwoord deed niet mee en krijgt geen moment.
+      const deedMee = !!(world.coopGroep && world.coopGroep.deelnemer === true) || deel > 0; // J gezegd (gastMeedoen), een verplichte opdracht, of een deel gekregen
+      const um = uitslagMoment({ ok: body.ok, gestopt: !!body.gestopt, label: body.label, reden: body.reden, deel, meedoenNee: !deedMee });
+      if (um) { try { hapticEvent(um.kind); showBigMoment({ ...momentVanBanner(um), gast: true, gezamenlijk: true, deelnemer: true }); } catch (e) { devWarn('coopnet.uitslagmoment', e); } }
       return true;
     }
     case 'scene': { // wat de host op het scherm heeft: filmpje, regel, keuze (alleen kijken)
@@ -1929,7 +1936,7 @@ export function handleEvent(world, body, van = 0) {
       const kl = klapFromNet(body); if (!kl) return false;
       const ik = hoofdspeler(world);
       if (kl.land > 0) world.coopLandKlap = kl; // fx3d.js guestLanding
-      else world.lastImpact = { strength: kl.strength, time: world.time, x: ik ? ik.x : 0, y: ik ? ik.y : 0, blast: kl.blast, own: false };
+      else world.lastImpact = { strength: kl.strength, time: world.time, x: ik ? ik.x : 0, y: ik ? ik.y : 0, blast: kl.blast, own: false, net: true };
       return true;
     }
     case 'rijbonus': { // 13-12: je reed rakelings langs het verkeer of maakte een sprong in het spel van de gastheer: je eigen teller, je eigen geld
