@@ -253,12 +253,14 @@ export function heliRingTik(w, dt) {
   const G = w.coopWedGast;
   const B = G && G.baan && G.baan.id === 'heli' ? G.baan : null;
   if (!B) { if (tekening && tekening.sleutel !== 'host') wisTekening(); return; }
-  const d = dek(w);
-  const plan = d ? makePlan('ballonjacht', { umcg: { id: 'umcg', x: d.x, y: d.y, deck: d.deck } }) : null;
-  const leg = plan && plan.legs.find((l) => l.kind === 'rings');
-  const ringen = leg ? leesRingen(leg.rings, B.v, { x: d.x, y: d.y }) : null;
-  if (!ringen) return;
-  zetTekening(`gast:${B.v}`, ringen);
+  if (!(tekening && tekening.sleutel === `gast:${B.v}`)) { // dezelfde ringen staan er al: geen nieuw plan elk beeld (audit 13-12)
+    const d = dek(w);
+    const plan = d ? makePlan('ballonjacht', { umcg: { id: 'umcg', x: d.x, y: d.y, deck: d.deck } }) : null;
+    const leg = plan && plan.legs.find((l) => l.kind === 'rings');
+    const ringen = leg ? leesRingen(leg.rings, B.v, { x: d.x, y: d.y }) : null;
+    if (!ringen) return;
+    zetTekening(`gast:${B.v}`, ringen);
+  }
   const mijn = w.coopNet && w.coopNet.session ? w.coopNet.session.slot : -1;
   const rij = (B.stand || []).find((x) => x.slot === mijn);
   kleurRingen(rij ? rij.banen | 0 : 0);
