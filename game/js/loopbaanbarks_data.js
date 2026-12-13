@@ -2126,7 +2126,7 @@ export const BARKS = {
       "Na twee uur lopen voel ik mijn kuiten gloeien.",
       "Fooi in de pot, een euro is een euro.",
       "De afwas stapelt zich op, dus ik ben aardig voor de afwasser.",
-      "Frisdrank zonder ijs vergeet ik niet meer.",
+      "Frisdrank zonder rietje vergeet ik niet meer.",
       "Mijn handschrift op de bonnetjes wordt leesbaar, voor de kok althans.",
       "Als ze twee keer zwaaien, kom ik meteen.",
       "Een volle zaterdag overleefd zonder één bord te breken.",
