@@ -58,9 +58,9 @@ async function laad() {
   const klassen = new Set(['game-started']);
   document.body.classList = { contains: (c) => klassen.has(c), add: (...c) => c.forEach((x) => klassen.add(x)), remove: (...c) => c.forEach((x) => klassen.delete(x)), toggle: (c, aan) => ((aan === undefined ? !klassen.has(c) : aan) ? klassen.add(c) : klassen.delete(c)) };
   const imp = (f) => import(new URL('../../../game/js/' + f, import.meta.url).href);
-  const [mapdata, player, input, world, vehicle, safety, cinematics, savegame, home, sidejobs, busy, inv] = await Promise.all(
-    ['mapdata.js', 'player.js', 'input.js', 'world.js', 'vehicle.js', 'safety.js', 'cinematics.js', 'savegame.js', 'home.js', 'sidejobs.js', 'busy.js', 'invariantswatch.js'].map(imp));
-  M = { mapdata, player, input, world, vehicle, safety, cinematics, savegame, home, sidejobs, busy, inv };
+  const [mapdata, player, input, world, vehicle, safety, cinematics, savegame, home, sidejobs, busy, inv, betekenisM] = await Promise.all(
+    ['mapdata.js', 'player.js', 'input.js', 'world.js', 'vehicle.js', 'safety.js', 'cinematics.js', 'savegame.js', 'home.js', 'sidejobs.js', 'busy.js', 'invariantswatch.js', 'invariants.js'].map(imp));
+  M = { mapdata, player, input, world, vehicle, safety, cinematics, savegame, home, sidejobs, busy, inv, betekenis: betekenisM };
   return M;
 }
 
@@ -77,7 +77,7 @@ async function opwarmen() {
 // -> een verse kern. opt: { seed, mutant }
 export async function maakSoloKern(opt = {}) {
   if (!opt.koud) await (warm || (warm = opwarmen()));
-  const { mapdata, player: PL, input: IN, world: WO, vehicle: V, safety: S, cinematics: C, savegame: SG, home: HOME, sidejobs: SJ, busy: B, inv: I } = await laad();
+  const { mapdata, player: PL, input: IN, world: WO, vehicle: V, safety: S, cinematics: C, savegame: SG, home: HOME, sidejobs: SJ, busy: B, inv: I, betekenis } = await laad();
   const echt = { random: Math.random, now: performance.now.bind(performance), error: console.error, warn: console.warn, log: console.log };
   Math.random = mulberry((opt.seed | 0) ^ 0x9e3779b9);
   const stil = () => {}; console.error = stil; console.warn = stil; console.log = stil; // het spel meldt zijn eigen herstel; de keuring is de uitslag
@@ -118,6 +118,8 @@ export async function maakSoloKern(opt = {}) {
     if (p.ragdoll) bereikt.add('liggen');
     if (p.vault || p.climb) bereikt.add('klimmen');
     for (const v of watch.check(w, ctx(), dt)) if (!uit.some((u) => u.id === v.id)) uit.push(v);
+    // de betekenisregels van golf3-p30 (invariants.js: geld zonder dief, pauze zonder houder, ...) naast de regels over tijd en getallen
+    for (const b of betekenis.brokenNow(w, { cinematic: C.isCinematicActive(), screens: { pauzemenu: menu } })) if (!uit.some((u) => u.id === b.id)) uit.push({ id: b.id, ernst: 'fout', tekst: b.detail });
     S.updateSafety(dt, w);
     C.updateCinematics(dt, w);
     input.endFrame();

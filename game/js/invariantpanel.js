@@ -5,6 +5,7 @@
 // Samen spelen: local per device; a guest checks his own world (the host's world arrives over the net and is checked there
 // too, as the guest sees it). Nothing is sent, no progress, no host right.
 import { createInvariantWatch } from './invariantswatch.js';
+import { createInvariantChecker } from './invariants.js'; // de betekenisregels op holds en state-machines (golf3-p30), naast de regels over tijd en getallen
 import { initRunSummary, panelLines } from './runsummary.js';
 import { playerBusy } from './busy.js';
 import { isCinematicActive } from './cinematics.js';
@@ -18,7 +19,7 @@ import { AUTOPLAY, STORY_TEST, FLAGS } from './devflags.js';
 const TICK_MS = 500;
 // no badge in automated runs (bot, story test, trailer and clip shots): it would end up in their screenshots; the summary still runs
 const BADGE = !(AUTOPLAY || STORY_TEST || FLAGS.trailer || FLAGS.stil);
-let world = null, panel = null, badge = null, open = false, watch = null, summary = null, lastLoad = null, lastRole = null, current = [];
+let world = null, panel = null, badge = null, open = false, watch = null, meaning = null, summary = null, lastLoad = null, lastRole = null, current = [];
 
 function draw() {
   const totals = watch.totals();
@@ -37,6 +38,7 @@ function tick() {
     const rol = world.coopRole || null;
     if (world.loadCount !== lastLoad || rol !== lastRole) { lastLoad = world.loadCount; lastRole = rol; watch.noteLoad(); }
     current = watch.check(world, { busy: playerBusy(world).busy, cinematic: isCinematicActive(), menuOpen: isPauseMenuOpen() || isMapOpen() }, TICK_MS / 1000);
+    for (const b of meaning.check(world, { cinematic: isCinematicActive(), screens: { pauzemenu: isPauseMenuOpen(), kaart: isMapOpen() } })) if (!current.some((u) => u.id === b.id)) current.push({ id: b.id, ernst: 'fout', tekst: b.detail });
     draw();
     summary.tick();
   } catch (e) { return; }
@@ -51,6 +53,7 @@ function toon(aan) {
 export function initInvariantPanel(w) {
   world = w;
   watch = createInvariantWatch();
+  meaning = createInvariantChecker();
   const stijl = { position: 'fixed', left: '8px', bottom: '8px', zIndex: 9999, pointerEvents: 'none', font: '12px/1.45 var(--ds-font-zeef-tekst)', color: 'var(--ds-c-papier)', borderRadius: '6px', padding: '6px 10px', display: 'none' };
   panel = document.createElement('pre');
   Object.assign(panel.style, stijl, { background: 'var(--ds-c-inkt)', opacity: '0.92', maxWidth: '720px', maxHeight: '50vh', overflow: 'hidden', whiteSpace: 'pre-wrap', margin: '0' });
