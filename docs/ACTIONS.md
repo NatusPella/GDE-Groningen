@@ -14,6 +14,7 @@ De repo is publiek, dus Actions-minuten zijn gratis en onbeperkt (besluit eigena
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
 | `beeld.yml` | met de hand; push naar `ci/**` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
+| `samen-vensters.yml` | met de hand; push naar `ci/samen-**` | de Samen-spelen-testbank (`scripts/coop/testbank.mjs`) met een host en 1 of 2 gasten als echte Electron-vensters onder Xvfb, per suite een keuring en beelden, artifact `samen-vensters` (zie Samen spelen in vensters) | nog niet gemeten |
 | `release.yml` (Release) | een tag `vX.Y.Z` (echt), `vX.Y.Z-proef.N` (proef), een push naar `ci/release-proef` (droogloop), of met de hand | de hele release: controles, gate-bewijs, tests, wereld, vier platformbuilds, notities, pre-release, updatebestand, comment op #116, Pages | zie "Release" |
 | `zware-audits.yml` (Zware audits) | push naar `main` en met de hand | `drive_audit`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit` en de Electron-verhaaltest onder Xvfb, niet-blokkerend | zie "Zware audits" |
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
@@ -84,6 +85,10 @@ Starten: `gh workflow run world-build.yml --ref main -R NatusPella/GDE-Groningen
 Windows-runner: haalt `gde-world.tgz` (nieuwste release, invoer `tag`, of de artifact van een world-build-run via `wereld_run`), `npm ci`, `npm run stage`, en start Electron uit `desktop/` met `GDE_DEV=1`, een wegwerpprofiel in `$RUNNER_TEMP` (`GDE_TEST_PROFILE`) en `--smoke-test` (devtools.js): wacht tot het laadscherm weg is ("Klaar, Grunn staat te wachten"), controleert `window.__debug`, canvas en `started`, bewaart `smoke.png` en het log (artifact `rooktest-windows`) en sluit af. Geen installer: op de runner staat niets dat de geïnstalleerde app of poort 9000 raakt. De installer en de portable (electron-builder) zitten in `windows-release.yml`.
 
 Starten: `gh workflow run smoke-windows.yml --ref main -R NatusPella/GDE-Groningen [-f tag=v0.70.0] [-f wereld_run=<run-id>]`.
+
+## Samen spelen in vensters (`samen-vensters.yml`, #1061, #1502, #1159)
+
+Dezelfde aanpak als de beeldservice, maar met een host en gasten in aparte Electron-vensters (route direct, wegwerpprofielen, alleen 127.0.0.1, `GDE_COOP_WINDOW=960x540`). Start: `gh workflow run samen-vensters.yml --ref ci/samen-<naam> -f suites=venster,filmpjewissel,figuurkeuze,alles -f gasten=2 -R NatusPella/GDE-Groningen`. Elke suite draait na elkaar; de samenvatting toont per suite de afsluitcode en het eind van het logboek, en de artifact `samen-vensters` bevat per suite beelden, `events.jsonl` en `result.json`. Een suite die faalt, laat de job rood worden maar de andere suites draaien door. Wat zonder Electron kan (netsessie over TCP of geheugen) staat in `scripts/coop/*_test.mjs` en draait al in `test.yml`; de vensters zijn voor wat beeld of een echte pagina nodig heeft (HUD, kaart, wachtkamer, Besloten spelen).
 
 ## Beeldservice (`beeld.yml`, #1300, #1301, #1505)
 

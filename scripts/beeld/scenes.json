@@ -300,6 +300,46 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "samen-ping-kaart",
+      "titel": "Samen spelen: pings van twee medespelers op de kaart (#1159, nagebootst, alleen de weergave)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "eval": "const w = window.__debug.world, p = w.player; w.coopPingMarks = [{ id: 'beeld-1', x: p.x + 24, y: p.y - 10, soort: 'doel', kleur: '#5bd6a0', vorm: 'driehoek', naam: 'Sanne', tekst: 'Kijk daar', rest: 30 }, { id: 'beeld-2', x: p.x - 30, y: p.y + 18, soort: 'hier', kleur: '#f2b134', vorm: 'cirkel', naam: 'Rik', tekst: 'Kom hier', rest: 30 }];"
+        }
+      ]
+    },
+    {
+      "id": "samen-ping-wereld",
+      "titel": "Samen spelen: de bakens van twee pings in de wereld (#1159, nagebootst, alleen de weergave)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -14,
+        -12,
+        9
+      ],
+      "kijk": [
+        10,
+        -4,
+        2
+      ],
+      "acties": [
+        {
+          "eval": "const w = window.__debug.world, p = w.player; w.coopPingMarks = [{ id: 'beeld-1', x: p.x + 24, y: p.y - 10, soort: 'doel', kleur: '#5bd6a0', vorm: 'driehoek', naam: 'Sanne', tekst: 'Kijk daar', rest: 30 }, { id: 'beeld-2', x: p.x - 30, y: p.y + 18, soort: 'hier', kleur: '#f2b134', vorm: 'cirkel', naam: 'Rik', tekst: 'Kom hier', rest: 30 }];"
+        },
+        {
+          "wacht": 30
+        }
+      ]
     }
   ]
 }

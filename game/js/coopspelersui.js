@@ -20,7 +20,9 @@ import { isSoloHost } from './coopsolo.js';
 import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
 import { VORM_TEKEN, kanEruitZetten, kanOverdragen, overdragenKnopTekst, eruitKnopTekst, eruitGezetTekst, veiligeKleur, SPELERS_KNOP } from './coopspelers.js';
-import { removeGuest } from './coopnet.js';
+import { removeGuest, requestFigure } from './coopnet.js';
+import { figureChoices } from './multiplayerfigure.js';
+import { ownSlot } from './coopclient.js';
 import { biedOver } from './coophostwisselnet.js';
 import { setUserWaypoint } from './routing.js';
 import { getSettings, setSetting } from './settings.js';
@@ -113,6 +115,7 @@ const CSS = `
 .cs-profiel-label { display: flex; gap: var(--ds-s-3); align-items: center; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); }
 .cs-profiel-naam { min-width: 0; min-height: var(--ds-doel-aanraken); max-width: 260px; padding: 0 var(--ds-s-3); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); font-size: var(--ds-t-body); }
 .cs-kleuren { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.cs-figuren button[disabled] { opacity: .55; cursor: not-allowed; }
 .cs-profiel-fout { color: var(--ds-c-rood-tx); }
 .cs-profiel-hint { font-size: var(--ds-t-hulp); }
 /* #873: de Spelers-lijst in het pauzemenu op een smal scherm: minder kolommen, de
@@ -263,15 +266,27 @@ let timer = null, bevestig = null, profielFout = '', gekozen = null, startGevraa
 // Je online-avatar (#455): de naam en kleur die anderen van je zien. Bewaard in de
 // gewone instellingen (settings.js), dus per apparaat; de volgende keer dat je
 // meedoet gaan ze mee in de kennismaking en ziet iedereen ze bij je figuur.
+// G48: je figuur in Samen spelen: Tammo, Tessa of je eigen figuur (je online-avatar). In een sessie is een figuur van een
+// ander uitgeschakeld met de reden erbij; buiten een sessie is het je voorkeur voor de volgende keer (multiplayerfigure.js).
+function figuurKeuzeHtml(world, s) {
+  const sessie = echteSessie(world);
+  const keuzes = sessie
+    ? figureChoices(world.coopRoster || [], ownSlot(world))
+    : figureChoices([{ slot: 0, avatar: { fig: s.onlineFiguur || (hoofdspeler(world) && hoofdspeler(world).character) || 'tammo' } }], 0);
+  const knoppen = keuzes.map((k) => `<button type="button" data-figuur="${k.fig}" aria-pressed="${k.chosen}"${k.free ? '' : ` disabled aria-disabled="true" title="${esc(k.reason)}"`}>${esc(k.name)}</button>`).join('');
+  const bezet = keuzes.filter((k) => !k.free).map((k) => `<p class="cs-profiel-hint">${esc(k.reason)}</p>`).join('');
+  return `<h4>Je figuur</h4><div class="cs-kleuren cs-figuren" role="group" aria-label="Je figuur">${knoppen}</div>${bezet}`;
+}
 function profielHtml(world) {
   const s = getSettings();
   const kleur = profielKleur(s.onlineKleur);
   return `<div class="cs-profiel"><h4>Je online-avatar</h4><p>${esc(profielTekst({ naam: s.onlineNaam, kleur }))}</p>` +
     `<label class="cs-profiel-label">Online naam <input type="text" class="cs-profiel-naam" data-osk="naam" data-osk-check="online-naam" data-osk-label="Online naam" maxlength="${ONLINE_NAAM_MAX}" spellcheck="false" autocomplete="off" placeholder="Je figuur" value="${esc(s.onlineNaam)}">${oskKnop('online naam')}</label>` +
     `<div class="cs-kleuren" role="group" aria-label="Kleur">${PROFIEL_KLEUREN.map((c) => `<button type="button" data-kleur="${c.hex}" aria-pressed="${c.hex === kleur}"><span style="color:${c.hex}" aria-hidden="true">●</span> ${esc(c.naam)}</button>`).join('')}</div>` +
+    figuurKeuzeHtml(world, s) +
     meedoenSchakelaarHtml(s) +
     (profielFout ? `<p class="cs-profiel-fout" role="alert">${esc(profielFout)}</p>` : '') +
-    `<details class="cs-info"><summary>Meer info</summary><p>Je speelt lokaal je eigen verhaal (Tammo of Tessa); zo zien de anderen je, ook in deze lijst.</p><p class="cs-profiel-hint">Je staat standaard op passief: medespelers kunnen je geen schade doen, en alleen als jij en de ander die stand allebei uitzetten, kunnen jullie elkaar raken. ${echteSessie(world) ? 'Je nieuwe naam en kleur gelden zodra je opnieuw meedoet.' : 'Het spel bewaart je naam en kleur op dit apparaat.'}</p></details></div>`;
+    `<details class="cs-info"><summary>Meer info</summary><p>Je kiest zelf wie je bent: Tammo, Tessa of je eigen figuur. Iedere figuur staat maar één keer in beeld. Tijdens een missie wissel je niet.</p><p class="cs-profiel-hint">Je staat standaard op passief: medespelers kunnen je geen schade doen, en alleen als jij en de ander die stand allebei uitzetten, kunnen jullie elkaar raken. ${echteSessie(world) ? 'Je nieuwe naam en kleur gelden zodra je opnieuw meedoet.' : 'Het spel bewaart je naam en kleur op dit apparaat.'}</p></details></div>`;
 }
 export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
   if (!root) return;
@@ -292,7 +307,7 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
     const rol = echteSessie(world) && world.coopNet.role;
     const prof = getSettings();
     const ctx0 = { wachtkamer: gateOn() };
-    const key = JSON.stringify([bevestig, kanPassiefKiezen(world), passiefStandVan(world), prof.onlineNaam, prof.onlineKleur, prof.onlineMeedoen, profielFout, ctx0.wachtkamer, ...rijen.map((r) => [r.slot, r.doet, r.verbinding, r.ms, r.afstandTekst, r.richting && r.richting.woord, r.passief, r.pvpInSpel, r.groep, r.leidt])]);
+    const key = JSON.stringify([bevestig, kanPassiefKiezen(world), passiefStandVan(world), prof.onlineNaam, prof.onlineKleur, prof.onlineFiguur, (world.coopRoster || []).map((x) => x && x.avatar && x.avatar.fig), prof.onlineMeedoen, profielFout, ctx0.wachtkamer, ...rijen.map((r) => [r.slot, r.doet, r.verbinding, r.ms, r.afstandTekst, r.richting && r.richting.woord, r.passief, r.pvpInSpel, r.groep, r.leidt])]);
     if (root.dataset.key === key && root.dataset.klaar) return;
     if (zittend && root.dataset.klaar) return; // de focus op een knop of in het naamveld blijft staan
     const naamInvoer = schermNaam && document.activeElement === schermNaam ? schermNaam.value : prof.onlineNaam;
@@ -332,6 +347,12 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
       if (knop) { e.preventDefault(); knop.click(); }
     });
     root.addEventListener('click', (e) => {
+      const fk = e.target.closest('[data-figuur]');
+      if (fk && !fk.disabled) { // G48: een andere figuur; in een sessie beslist wie het spel opende (een bezette figuur kan niet)
+        const fig = fk.getAttribute('data-figuur'), r = requestFigure(world, fig);
+        if (r.ok) setSetting('onlineFiguur', fig);
+        root.dataset.klaar = ''; teken(); return;
+      }
       const kk = e.target.closest('[data-kleur]');
       if (kk) { profielFout = ''; setSetting('onlineKleur', profielKleur(kk.getAttribute('data-kleur'))); root.dataset.klaar = ''; teken(); return; }
       const p = e.target.closest('[data-ping]');

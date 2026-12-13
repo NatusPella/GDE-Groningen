@@ -1,0 +1,121 @@
+# Samen spelen in echte vensters (#1061, #1502, #1159): de testbank (scripts/coop/testbank.mjs) start per suite een host en gasten als echte
+# Electron-vensters onder Xvfb op een Linux-runner (route direct, wegwerpprofielen, alleen 127.0.0.1) en keurt de uitkomst. Zo hoeft geen
+# agent of eigenaar twee vensters op zijn eigen pc te draaien. Uitvoer: artifact `samen-vensters` (per suite de beelden, events.jsonl en
+# result.json) en een samenvatting per suite. Uitleg: docs/ACTIONS.md, sectie "Samen spelen in vensters".
+#
+# De wereld komt uit een eerdere bouw (zoals beeld.yml): standaard het asset gde-world.tgz van de nieuwste release, of de artifact gde-world
+# van een world-build-run (`wereld_run`). Software-GL: voor wat er staat, niet voor fps.
+name: samen-vensters
+
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: 'Testbank-suites, komma-gescheiden (venster = Fatbikes, penaltyserie, duivenspot, plaatsbord en Besloten; filmpjewissel; figuurkeuze; ping/waypoint zitten in alles)'
+        required: false
+        default: 'venster,filmpjewissel,figuurkeuze,alles'
+        type: string
+      gasten:
+        description: 'Aantal Electron-gasten naast de host (1 of 2)'
+        required: false
+        default: '2'
+        type: string
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world); leeg = het asset van de nieuwste release'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: ['ci/samen-**']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: samen-vensters-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vensters:
+    if: github.repository == 'NatusPella/GDE-Groningen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SUITES: ${{ inputs.suites || 'venster,filmpjewissel,figuurkeuze,alles' }}
+      GASTEN: ${{ inputs.gasten || '2' }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Xvfb en bibliotheken voor Electron
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+
+      - name: Keuring van de testbank zelf (zonder vensters)
+        run: |
+          node scripts/coop/testbank_check_test.mjs
+          node scripts/coop/vensterstappen_test.mjs
+          node scripts/coop/samen_check_test.mjs
+
+      - name: De wereld
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          if [ -n "$WERELD_RUN" ]; then
+            gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          else
+            TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' --repo "$GITHUB_REPOSITORY")
+            gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          fi
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+          echo "GDE_PREBUILT_WORLD=$RUNNER_TEMP/gde-world/world" >> "$GITHUB_ENV"
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci
+
+      - name: npm run stage
+        working-directory: desktop
+        run: npm run stage
+
+      - name: Suites in Electron onder Xvfb
+        working-directory: desktop
+        env:
+          GDE_DEV: '1'
+          CI: 'true'
+          GDE_LOCKS: ${{ runner.temp }}/gde-locks
+          GDE_COOP_WINDOW: 960x540
+          GDE_COOP_PROFILE_DIR: ${{ runner.temp }}/gde-profielen
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          mkdir -p "$GITHUB_WORKSPACE/samen-uit" "$GDE_LOCKS" "$GDE_COOP_PROFILE_DIR"
+          export ELECTRON_EXE="$GITHUB_WORKSPACE/desktop/node_modules/electron/dist/electron"
+          totaal=0
+          echo '## Samen spelen in vensters' >> "$GITHUB_STEP_SUMMARY"
+          for s in $(echo "$SUITES" | tr ',' ' '); do
+            set +e
+            xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/coop/testbank.mjs --stage="$GITHUB_WORKSPACE/desktop/build/game" --suite="$s" --gasten="$GASTEN" --out="$GITHUB_WORKSPACE/samen-uit/$s" > "$GITHUB_WORKSPACE/samen-uit/$s.log" 2>&1
+            code=$?
+            set -e
+            echo "suite $s: afsluitcode $code"
+            [ "$code" = 0 ] || totaal=1
+            { echo; echo "### $s (afsluitcode $code)"; echo '```'; tail -25 "$GITHUB_WORKSPACE/samen-uit/$s.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $totaal
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: samen-vensters
+          path: samen-uit/**
+          if-no-files-found: warn
+          retention-days: 14

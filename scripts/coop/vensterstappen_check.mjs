@@ -133,6 +133,29 @@ export function keurBesloten(E) {
   return f;
 }
 
+// Wie speel je (G48, #1502): nooit twee keer dezelfde verhaalfiguur in de lijst van wie dan ook; een bezette figuur kan niet (met reden); na het vrijgeven wel, en het lichaam volgt.
+export function keurFiguur(E) {
+  const f = [];
+  const dubbel = (roster) => { const x = (roster || []).map((r) => r[1]).filter((g) => g === 'tammo' || g === 'anita'); return new Set(x).size !== x.length; };
+  for (const n of ['host', ...gasten(E)]) {
+    const st = alle(E, n, 'figuur-stand').concat(alle(E, n, 'figuur-eind'));
+    if (!st.length) { f.push(`figuurkeuze: ${n} logde de lijst met figuren niet`); continue; }
+    if (st.some((e) => dubbel(e.roster))) f.push(`figuurkeuze: ${n} ziet twee keer dezelfde verhaalfiguur: ${JSON.stringify(st.find((e) => dubbel(e.roster)).roster)}`);
+  }
+  const h0 = eerste(E, 'host', 'figuur-stand');
+  if (h0 && !(h0.roster || []).some((r) => r[0] === 0 && r[1] === 'tammo')) f.push('figuurkeuze: de host was niet Tammo bij het begin (de test bewijst dan niets)');
+  const bezet = eerste(E, 'gast', 'figuur-vraag-bezet');
+  if (!bezet) f.push('figuurkeuze: de gast vroeg de bezette figuur niet');
+  else if (bezet.ok !== false || !/al van/.test(String(bezet.reden))) f.push('figuurkeuze: een bezette figuur werd niet geweigerd met een reden: ' + JSON.stringify(bezet));
+  if (!eerste(E, 'host', 'figuur-host-eigen', (e) => e.ok === true)) f.push('figuurkeuze: de host kon zijn eigen figuur niet kiezen');
+  const vrij = eerste(E, 'gast', 'figuur-vraag-vrij');
+  if (!vrij || !(vrij.ok === true || vrij.pending)) f.push('figuurkeuze: de vrijgekomen figuur kon de gast niet kiezen: ' + JSON.stringify(vrij));
+  const eind = eerste(E, 'gast', 'figuur-eind');
+  if (eind && !(eind.roster || []).some((r) => r[1] === 'tammo')) f.push('figuurkeuze: aan het eind is niemand Tammo (de gast kreeg de vrijgekomen figuur niet)');
+  if (eind && eind.lichaam !== 'tammo') f.push('figuurkeuze: het lichaam van de gast volgde zijn figuur niet: ' + eind.lichaam);
+  return f;
+}
+
 export const VENSTER_SUITES = { fatbikes: keurFatbikes, penaltyserie: keurPenalty, duivenspot: keurDuif, plaatsbord: keurBord, filmpjewissel: keurFilmpjeWissel, besloten: keurBesloten };
 // de suite 'venster' draait alle stappen na elkaar
-export const keurVenster = (suite, E) => (suite === 'venster' ? Object.values(VENSTER_SUITES).flatMap((k) => k(E)) : VENSTER_SUITES[suite] ? VENSTER_SUITES[suite](E) : []);
+export const keurVenster = (suite, E) => (suite === 'figuurkeuze' ? keurFiguur(E) : suite === 'venster' ? Object.values(VENSTER_SUITES).flatMap((k) => k(E)) : VENSTER_SUITES[suite] ? VENSTER_SUITES[suite](E) : []);
