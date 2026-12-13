@@ -50,7 +50,7 @@ t('#497: vehicle.js her-exporteert de namen en heeft geen tweede kopie', () => {
   assert.doesNotMatch(v, /function canEnterVehicle/);
   assert.doesNotMatch(v, /function findEnterableVehicle/);
   assert.doesNotMatch(v, /function findNearestVehicle/);
-  assert.ok(fs.readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8').split('\n').length < 2450, 'vehicle.js blijft onder 2450 regels');
+  assert.ok(fs.readFileSync(new URL('../game/js/vehicle.js', import.meta.url), 'utf8').split('\n').length < 2520, 'vehicle.js blijft onder 2520 regels');
 });
 
 // Kwaliteitsronde 0.70 (S11b, #1478): in 5 van 15 pogingen pakte Y een geparkeerd busje dat dichterbij

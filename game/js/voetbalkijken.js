@@ -6,6 +6,7 @@
 import { makeMatch, tikWedstrijd } from './voetbalmatch.js';
 import { TEAMS } from './voetbalrules.js';
 import { speelMinuut } from './voetbalextrarules.js';
+import { escapeHtml } from './htmlescape.js';
 
 export const KIJK_SLOT_S = 330;                 // een blok: de wedstrijd (ruim 4 minuten met rust, herhalingen en samenvatting) plus een korte pauze tot de volgende
 export const KIJK_STAP = 1 / 30;                // de vaste stap van de sim bij het kijken: zo loopt de wedstrijd bij iedereen gelijk, ook bij een andere framerate
@@ -89,7 +90,7 @@ export const makeBalken = () => ({ lijst: [], t: 0 });
 // Een nieuwe regel erbij (de oudste valt weg boven BALK_MAX); balkTik zet de klok door en geeft de regels die nog te zien zijn, nieuwste onderaan.
 export function balkVoeg(b, item) { if (item) { b.lijst.push({ ...item, tot: b.t + BALK_ZICHTBAAR_S }); while (b.lijst.length > BALK_MAX) b.lijst.shift(); } return b; }
 export function balkTik(b, dt) { b.t += dt; b.lijst = b.lijst.filter((x) => x.tot > b.t); return b.lijst; }
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const esc = escapeHtml;
 const KAART_WOORD = { geel: 'Geel', rood: 'Rood' };
 export function balkHtml(lijst) {
   if (!lijst || !lijst.length) return null;
