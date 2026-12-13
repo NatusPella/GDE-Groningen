@@ -300,6 +300,42 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "cast-kleding-1",
+      "titel": "Cast in eigen kleding (boer, tante, notaris, accountmanager)",
+      "soort": "figuren",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "figuren": [
+        "boer_hindrik",
+        "tante_aaltje",
+        "notaris",
+        "accountmanager",
+        "sander",
+        "hayo",
+        "dries",
+        "jochem"
+      ]
+    },
+    {
+      "id": "cast-kleding-2",
+      "titel": "Cast in eigen kleding (Mem, Beppe, Jelle, Durk, Douwe)",
+      "soort": "figuren",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "figuren": [
+        "mem",
+        "beppe",
+        "jelle",
+        "durk",
+        "douwe",
+        "veldkamp",
+        "jaap",
+        "hilda"
+      ]
     }
   ]
 }
