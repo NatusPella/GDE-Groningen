@@ -55,6 +55,12 @@ export function reroute(w, id, consignee) {
   L.markeer();
   return r;
 }
+// A carrier refuses an incoming leg-1 offer, or a consignee a leg-2 offer: nothing moved, the other side is told.
+export function refuse(w, id) {
+  const r = HD.weigerInkomend(incoming, id);
+  if (r.ok) send({ ...r.bericht, to: r.to });
+  return r.ok ? { ok: true, text: 'Aanbod afgewezen.' } : { ok: false, text: 'Dat aanbod is er niet meer.' };
+}
 // ---- as consignee ----
 export function takeDelivery(w, id) {
   const r = booked(w, van(w), (P) => HD.accepteer(P, incoming, id, SN.FARM_STOCK_MAX));

@@ -28,6 +28,8 @@ const DONE_MAX = 40;
 export const legId = (id, n) => `${id}-${n}`;
 const whole = (x, max) => (Number.isFinite(Number(x)) ? Math.max(0, Math.min(max, Math.floor(Number(x)))) : 0);
 export const valueOf = (good, amount) => (isGood(good) ? Math.round(whole(amount, 1e6) * UNIT_VALUE[GOODS[good].unit]) : 0);
+// What a haul pays the carrier when the screen proposes it: a flat part and a fifth of the value, never more than MAX_FEE (the contract of the career may set another fee).
+export const feeFor = (value) => Math.min(MAX_FEE, 10 + Math.round(whole(value, 1e6) * 0.2));
 const slotOk = (s) => Number.isInteger(s) && s >= 0 && s <= 63;
 
 // ---- the store of a carrier: the hold, the chains and the open trades (goes in the save, bezit.x.chain) ----

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Vracht tussen spelers (#1379): in het Snackwagen-tabblad staat een blok om een lading te laten brengen, een aanbod aan te nemen (met vrachtloon) of af te wijzen, de keten te volgen en je ruim te zien. Elke speler ziet hetzelfde blok en doet het in zijn eigen spel.
 - Ballon (#1377): wie als eerste in een lege mand stapt bedient de brander, ook een medespeler; de brander van een gast werkt met zijn eigen spatie en shift. Stapt de piloot uit, dan neemt de passagier de brander over. Samen spelen: geen hostrecht meer; iedereen krijgt zijn eigen loon.
 - Schepen van dichtbij (#1376): het niveau van detail van een boot telt vanaf de rand van de romp en niet vanaf het midden, zodat de boeg van een binnenvaartschip op 20 meter nog volledig getekend is.
 - Bemanning, wagenpark en luchtploeg (#1375 #1376 #1377): elke rol heeft een taak, een stoel en een regel bij de kaart van het vak ("Jij bent stuurman: ..."); het roer gaat naar wie het krijgt, ook een gast, en valt de bestuurder weg dan ligt het schip voor anker, staat de wagen veilig stil of landt het toestel rustig. Een vaste lijndienst met rooster verdeelt de teambonus per rit naar inzet. Samen spelen: elke speler krijgt zijn eigen deel; niemand hoeft de host te zijn.
