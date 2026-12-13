@@ -93,3 +93,49 @@ export function seinBeeld({ vakken = [], punten = [], treinen = [], c = 0, halfL
   const bezetter = vakBezet(punten[idx] || [], treinen, marge);
   return { sein: dir > 0 ? vakken[idx].van : vakken[idx].tot, afstand, rood: !!bezetter, bezetter, vak: vakken[idx] };
 }
+
+// #1632 (G5): het geel sein. Het eerstvolgende sein staat op groen, maar het vak daarachter is bezet: het sein daarna is dus rood. Geel
+// zegt "rem af, het volgende sein staat op rood". Rood blijft rood; zonder sein voor de neus is er geen kleur. Zelfde invoer als seinBeeld.
+export function seinKleur(args = {}) {
+  const b = seinBeeld(args);
+  if (b.sein == null) return { ...b, kleur: null, volgendeBezetter: null };
+  if (b.rood) return { ...b, kleur: 'rood', volgendeBezetter: null };
+  const { vakken = [], punten = [], treinen = [], dir = 1, marge = SEIN_MARGE } = args;
+  const idx = vakken.indexOf(b.vak);
+  const volgende = idx >= 0 ? vakBezet(punten[idx + (dir > 0 ? 1 : -1)] || [], treinen, marge) : null;
+  return { ...b, kleur: volgende ? 'geel' : 'groen', volgendeBezetter: volgende };
+}
+
+// #1632 (G4, G6): waar de seinpalen en de stopmarkers langs de baan staan. Puur: routePoint(at) geeft [x, y] (railway.js). Een paal staat
+// naast het spoor aan de kant van de rijrichting (rechts), voor een rit omhoog bij vak.van en voor een rit terug bij vak.tot. hoek is de
+// richting van het spoor op die plek, zodat de paal haaks op de baan kan staan.
+export const SEIN_OPZIJ = 3.4;  // m naast het spoor
+export function spoorHoek(routePoint, at, d = 2) {
+  const a = routePoint(at - d), b = routePoint(at + d);
+  return Math.atan2(b[1] - a[1], b[0] - a[0]);
+}
+function naastSpoor(routePoint, at, dir, opzij) {
+  const hoek = spoorHoek(routePoint, at);
+  const [x, y] = routePoint(at);
+  // rechts van de rijrichting: de normaal van de rijrichting, een kwartslag met de klok mee
+  const rx = Math.sin(hoek) * dir, ry = -Math.cos(hoek) * dir;
+  return { at, x: x + rx * opzij, y: y + ry * opzij, hoek };
+}
+export function seinPalen(vakken = [], routePoint, opzij = SEIN_OPZIJ) {
+  const uit = [];
+  for (const v of vakken) {
+    uit.push({ ...naastSpoor(routePoint, v.van, 1, opzij), dir: 1, vak: v });
+    uit.push({ ...naastSpoor(routePoint, v.tot, -1, opzij), dir: -1, vak: v });
+  }
+  return uit;
+}
+// De stopmarker op het perron: de neus van de trein hoort bij st.s te staan (machinistrules.js: toStop = (st.s - neus) * dir). De marker
+// staat naast het spoor op die plek, voor een rit omhoog en voor een rit terug aan de eigen kant.
+export function stopMarkers(stops = [], routePoint, opzij = SEIN_OPZIJ) {
+  const uit = [];
+  for (const st of stops) {
+    if (!st || !Number.isFinite(st.s)) continue;
+    for (const dir of [1, -1]) uit.push({ ...naastSpoor(routePoint, st.s, dir, opzij), dir, name: st.name });
+  }
+  return uit;
+}

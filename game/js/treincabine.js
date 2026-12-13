@@ -80,10 +80,23 @@ export function stepBewaking(cab, dt, v, limit) {
   return ev;
 }
 
+// #1632 (G8): de remkracht bouwt op. Een rem die op het moment van de hendel vol staat voelt als een knop; echte remmen hebben
+// een seconde of twee nodig en laten sneller los. De bewakingsrem en de noodrem (spatie, waakzaamheid) staan meteen vol.
+export const REM_OPBOUW_S = 1.5; // s van niets tot vol
+export const REM_LOS_S = 0.5;    // s van vol tot niets
+export function stepRemopbouw(cab, dt) {
+  const doel = leverCtl(cab.lever).brakeF;
+  const nu = Number.isFinite(cab.remF) ? cab.remF : 0;
+  const d = Math.max(0, dt) / (doel > nu ? REM_OPBOUW_S : REM_LOS_S);
+  cab.remF = doel > nu ? Math.min(doel, nu + d) : Math.max(doel, nu - d);
+  return cab.remF;
+}
+
 // Wat de trein van de cabine krijgt: { power, brakeF, emergency }.
 export function cabCtl(cab, emergencyKey) {
   const c = leverCtl(cab.lever);
-  return { power: cab.brake || cab.bewRem ? 0 : c.power, brakeF: cab.bewRem ? 1 : c.brakeF, emergency: !!emergencyKey || cab.brake };
+  const rem = Number.isFinite(cab.remF) ? cab.remF : c.brakeF; // zonder opbouw-stap (een oude test of een gast) geldt de hendel direct
+  return { power: cab.brake || cab.bewRem ? 0 : c.power, brakeF: cab.bewRem ? 1 : rem, emergency: !!emergencyKey || cab.brake };
 }
 
 // Seconden tot de waakzaamheid ingrijpt (alleen als er gevraagd wordt).
