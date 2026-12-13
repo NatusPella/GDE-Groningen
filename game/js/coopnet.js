@@ -37,7 +37,7 @@ import { verhaalRol, openerNaam, charInfo } from './coopplayers.js';
 import { KLOK_EVERY, klokEvent, leesKlokEvent, KlokVolger } from './net/speelklok.js';
 import { HASH_EVERY, viewOf, hashEvent, leesHashEvent, DesyncMonitor } from './net/desync.js';
 import { PING_TOETSEN, PING_TEKST, pingPlek, pingMarkers, pingRegel, afzender as pingSender } from './coopping.js';
-import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL } from './multiplayerphrases.js';
+import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL, emoteGebaar, EMOTE_DUUR } from './multiplayerphrases.js';
 import { readTune, tuneEvent, tuneRecipients, createRadioGroup, tunePace, receiveTune, groupLeave, groupChannel, groupFootReset, tuneAfterBoarding } from './radiogroup.js';
 import { goalEvent, readGoal, receiveGoal, answerGoal, openGoal, createGoalState, recipients as doelOntvangers, defaultReach, roleInVehicle, occupancyOf, goalPace } from './multiplayergoal.js';
 import { spelersRijen, groepenVoor, wegMelding } from './coopspelers.js'; import { stapGastZwem, GAST_ZWEMTEMPO } from './coopzwem.js'; // een gast zwemt en duikt (#1579)
@@ -1617,6 +1617,7 @@ export function handleEvent(world, body, van = 0) {
       const r = receivePhrase(phraseStateOf(world), body, a, now(world), phrasesEnabled());
       if (!r.toon) return false;
       if (world.addMessage) world.addMessage(r.regel, PHRASE_TTL);
+      const gebaar = emoteGebaar(r.zin.id); if (gebaar && Number.isInteger(afz)) (world.coopEmotes || (world.coopEmotes = {}))[afz] = { gebaar, tot: now(world) + EMOTE_DUUR }; // het gebaar op de figuur van de afzender (coopfigures3d.js)
       return true;
     }
     case 'doel': { // een gedeeld navigatiedoel (multiplayergoal.js): de host stuurt het naar de juiste spelers, de ontvanger kiest zelf (J of N)

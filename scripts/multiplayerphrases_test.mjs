@@ -15,7 +15,7 @@ const staat = Z.createPhraseState;
 t('de lijst: Nederlandse vaste zinnen, geen merken, elk id uniek, acht per pagina', () => {
   const ids = Z.PHRASES.map((z) => z.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const p of Z.RADIAL_PAGES) assert.ok(Z.makeRadial(p).length <= Z.RADIAL_SLOTS && Z.makeRadial(p).length >= 6, p);
+  for (const p of Z.RADIAL_PAGES) assert.ok(Z.makeRadial(p).length <= Z.RADIAL_SLOTS && Z.makeRadial(p).length >= 1, p);
   for (const z of Z.PHRASES) assert.ok(z.tekst.length > 3 && z.tekst.length <= 30, z.id);
   assert.ok(Z.PHRASES.some((z) => z.soort === 'emote') && Z.PHRASES.some((z) => z.soort === 'zin'));
 });
@@ -87,7 +87,7 @@ t('het wiel: acht plekken, toets 1 t/m 8 in de knop, de stick kiest op richting'
   assert.equal(Z.radialFromStick('zinnen', -1, 0).id, w[6].id, 'links is plek 7');
   assert.equal(Z.radialFromStick('zinnen', 0.1, 0.1), null, 'binnen de dode zone niets');
   assert.equal(Z.radialFromStick('zinnen', NaN, 1), null);
-  assert.equal(Z.nextPage('zinnen'), 'emotes'); assert.equal(Z.nextPage('emotes'), 'zinnen');
+  assert.equal(Z.nextPage('zinnen'), 'emotes'); assert.equal(Z.nextPage('emotes'), 'groet'); assert.equal(Z.nextPage('groet'), 'zinnen');
   assert.ok(Z.makeRadial('emotes').some((x) => x.soort === 'doel'), 'doel delen en pingen staan op de tweede pagina');
 });
 t('de knoppen: toets in de knop en controller in de bron van het wiel; geen vrij invoerveld', () => {
@@ -163,4 +163,14 @@ t('de host begrenst wat hij doorstuurt: een gast die spamt bereikt de anderen ni
 });
 
 console.log(`multiplayerphrases_test: ${n} ok`);
+{ // G1/G2 (golf4): de groet Moi en emotes als gebaar
+  assert.equal(Z.readPhrase({ k: 'zin', z: 'moi' }).id, 'moi', 'Moi is een bekende emote');
+  assert.equal(Z.phraseLine(Z.readPhrase({ k: 'zin', z: 'moi' }), 'Tessa'), 'Tessa zegt Moi.');
+  assert.equal(Z.emoteGebaar('moi'), 'wave'); assert.equal(Z.emoteGebaar('zwaai'), 'wave'); assert.equal(Z.emoteGebaar('hallo'), null);
+  for (const z of Z.PHRASES.filter((x) => x.soort === 'emote')) assert.ok(Z.emoteGebaar(z.id), z.id + ' heeft een gebaar');
+  assert.ok(Z.emoteActief({ tot: 5 }, 4) && !Z.emoteActief({ tot: 5 }, 6) && !Z.emoteActief(null, 0), 'het gebaar loopt tot zijn eind');
+  assert.ok(fs.readFileSync('game/js/coopnet.js', 'utf8').includes('(world.coopEmotes = {}))[afz]'), 'coopnet zet het gebaar van de afzender');
+  assert.ok(fs.readFileSync('game/js/coopfigures3d.js', 'utf8').includes('world.coopEmotes[f.slot]'), 'de figuur speelt het gebaar');
+  console.log('golf4 groet en gebaren ok');
+}
 process.exit(0);

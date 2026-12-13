@@ -25,18 +25,27 @@ export const PHRASES = [
   { id: 'klap', soort: 'emote', pagina: 'emotes', tekst: 'klapt', icoon: 'hand' },
   { id: 'schouder', soort: 'emote', pagina: 'emotes', tekst: 'haalt de schouders op', icoon: 'vraag' },
   { id: 'buig', soort: 'emote', pagina: 'emotes', tekst: 'maakt een buiging', icoon: 'hart' },
+  { id: 'moi', soort: 'emote', pagina: 'groet', tekst: 'zegt Moi', icoon: 'hand' },
   { id: 'doel-deel', soort: 'doel', pagina: 'emotes', tekst: 'Deel mijn doel', icoon: 'doel' },
   { id: 'doel-ping', soort: 'doel', pagina: 'emotes', tekst: 'Ping mijn doel', icoon: 'doel' },
 ];
 const PER_ID = new Map(PHRASES.map((z) => [z.id, z]));
-export const RADIAL_PAGES = ['zinnen', 'emotes'];
-export const PAGE_TITLE = { zinnen: 'Zinnen', emotes: 'Emotes en doel' };
+export const RADIAL_PAGES = ['zinnen', 'emotes', 'groet'];
+export const PAGE_TITLE = { zinnen: 'Zinnen', emotes: 'Emotes en doel', groet: 'Groet' };
 
 // Ontvangstregels (de host past ze toe voor hij doorstuurt; elke ontvanger nog eens)
 export const PHRASE_COOLDOWN = 1.5;  // s tussen twee zinnen van dezelfde speler
 export const PHRASE_SPAN = 15;    // s
 export const PHRASE_BURST = 5; // zinnen per speler binnen dat venster
 export const PHRASE_TTL = 4;         // s dat de regel of bel zichtbaar blijft
+
+// Welk bovenlijfgebaar hoort bij een emote (animstate.js UPPER): de ontvanger speelt het lokaal af op de figuur van de afzender,
+// er gaat geen nieuw veld over het net. Zinnen hebben geen gebaar. EMOTE_DUUR = hoe lang het gebaar loopt (s).
+export const EMOTE_GEBAAR = { zwaai: 'wave', moi: 'wave', duim: 'gesture', lach: 'gesture', klap: 'gesture', schouder: 'gesture', buig: 'gesture' };
+export const EMOTE_DUUR = 1.6;
+export const emoteGebaar = (id) => (Object.hasOwn(EMOTE_GEBAAR, id) ? EMOTE_GEBAAR[id] : null);
+
+export const emoteActief = (em, nu) => !!em && nu <= em.tot;
 
 export const phraseEvent = (id) => ({ k: PHRASE_KIND, z: id });
 
