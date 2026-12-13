@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Prestatie, geheugen: het naamlabel van de gastheer bij een gast lekte zijn canvaskaart bij elke wissel van metgezel; materiaalkaarten die een mesh zelf bezit gaan nu mee bij het opruimen (#1593). Samen spelen: lokaal bij de gast.
 - Prestatie, Samen spelen: de snapshot wordt voor alle gasten één keer gecodeerd (elke gast krijgt zijn eigen kop), een vol datakanaal laat snapshots vervallen in plaats van op te stapelen, en de Meedoen-kaart en de scène van de gastheer maken geen JSON-tekst meer per beeld (#1592). Voor iedereen gelijk: de gasten krijgen dezelfde bytes als voorheen, de host heeft geen extra rechten.
 - Prestatie, huisdieren en verkeer: de dierenhoek-opslag wordt maar opnieuw ontleed als hij veranderd is, het wegwerken van dubbele voertuigen werkt met een raster in plaats van elk paar en draait alleen als de lijst groeit (#1591). Samen spelen: lokaal bij wie het spel opende, de gast merkt er niets van.
 - Prestatie, geparkeerde auto's: de laag loopt niet meer elk beeld over alle slapende auto's als de speler stilstaat en er niets te bakken is, en maakt geen nieuwe Set per beeld meer (#1590). Samen spelen: lokaal per speler, de lijst van de host verandert er niet door.
