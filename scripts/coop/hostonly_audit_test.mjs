@@ -30,14 +30,14 @@ t('geen nieuw host-only pad sinds de baseline', () => {
 });
 
 t('het gegenereerde blok in docs/COOP-HOSTONLY-AUDIT.md klopt met de code', () => {
-  const d = fs.readFileSync(S.DOC, 'utf8');
+  const d = fs.readFileSync(S.DOC, 'utf8').replaceAll(String.fromCharCode(13), '');
   const a = d.indexOf(S.MARK_BEGIN), b = d.indexOf(S.MARK_END);
   assert.ok(a >= 0 && b > a, 'het document heeft het blok');
   assert.equal(d.slice(a, b + S.MARK_END.length), S.blok(nu), 'draai node scripts/coop/hostonly_scan.mjs --schrijf');
 });
 
 t('elk host-only-onderdeel in het register heeft een regel met een issue in het document', () => {
-  const d = fs.readFileSync(S.DOC, 'utf8');
+  const d = fs.readFileSync(S.DOC, 'utf8').replaceAll(String.fromCharCode(13), '');
   const kaal = Object.entries(nu.registers).filter(([, st]) => /host-only/.test(st)).map(([k]) => k.split('/').slice(1).join('/'));
   const mist = kaal.filter((id) => !new RegExp('\\b' + id + '\\b').test(d.replace(/<!-- hostonly:begin[\s\S]*hostonly:end -->/, '')));
   assert.deepEqual(mist, [], 'host-only-onderdelen zonder bevinding in het document: ' + mist.join(', '));

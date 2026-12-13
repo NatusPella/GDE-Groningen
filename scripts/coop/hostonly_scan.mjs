@@ -90,7 +90,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (process.argv.includes('--schrijf')) {
     fs.writeFileSync(BASELINE, JSON.stringify(nu, null, 1) + '\n');
     if (fs.existsSync(DOC)) {
-      let d = fs.readFileSync(DOC, 'utf8');
+      let d = fs.readFileSync(DOC, 'utf8').replaceAll(String.fromCharCode(13), '');
       const a = d.indexOf(MARK_BEGIN), b = d.indexOf(MARK_END);
       if (a >= 0 && b > a) d = d.slice(0, a) + blok(nu) + d.slice(b + MARK_END.length);
       else d = d.trimEnd() + '\n\n' + blok(nu) + '\n';
