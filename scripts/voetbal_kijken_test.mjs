@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { tikWedstrijd } from '../game/js/voetbalmatch.js';
 import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, kijkDoel, kijkTotVolgende, tijdTekst, kijkTik, kijkAfgelopen, balkVan, makeBalken, balkVoeg, balkTik, balkHtml, kijkKop, kijkToetsActie, kijkPromptRegel, kijkOverzicht, KIJK_TOETS } from '../game/js/voetbalkijken.js';
 import * as D from '../game/js/voetbalcommentaardata.js';
+import { makeMatch, snapVoetbal, makeFootballMirror, voerInVoetbal } from '../game/js/voetbalmatch.js';
+import { guestEvents, guestState } from '../game/js/voetbalpresentatie.js';
 import * as F from '../game/js/footballkickoffflow.js';
 
 let n = 0;
@@ -140,6 +142,26 @@ t('eigen aanloop: de uitzending heeft een eigen soort en de aftrap kiest die all
   assert.match(fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8'), /uitzending: !!g\.kijk/);
   const jobs = JSON.parse(fs.readFileSync(new URL('./tts_jobs_golf10-voetbaltv.json', import.meta.url), 'utf8'));
   assert.equal(jobs.length, D.COMMENTAAR.uitzending.h.length + D.COMMENTAAR.uitzending.r.length, 'elke vaste regel heeft een opdracht (geen opname)');
+});
+
+t('een gast ziet kaarten en wissels ook in de balk: bits in de momentopname, geen langere momentopname', () => {
+  const host = makeMatch([{ slot: 0, naam: 'Tammo', char: 'tammo' }, { slot: 1, naam: 'Tessa', char: 'anita' }], { duur: 'kort', seed: 7 });
+  const gast = makeFootballMirror({ deeln: [{ slot: 0, naam: 'Tammo', char: 'tammo' }, { slot: 1, naam: 'Tessa', char: 'anita' }] }, 1, { duur: 'kort' });
+  const geef = (seq) => { const sn = snapVoetbal(host, seq); assert.ok(voerInVoetbal(gast, { f: 'lv', n: sn.n, d: sn.d, x: '' })); return sn; };
+  const s0 = geef(1), lengte = s0.d.length;
+  const prev = guestState(gast);
+  host.spelers[3].geel = 1; host.spelers[7].rood = true; host.spelers[2].gewisseld = 1;
+  const s1 = geef(2);
+  assert.equal(s1.d.length, lengte, 'dezelfde lengte');
+  assert.ok(s1.d.every(Number.isFinite));
+  const ev = guestEvents(prev, guestState(gast));
+  assert.ok(ev.some((e) => e.type === 'kaart' && e.kleur === 'geel' && e.speler === 3));
+  assert.ok(ev.some((e) => e.type === 'kaart' && e.kleur === 'rood' && e.speler === 7));
+  assert.ok(ev.some((e) => e.type === 'wisselspeler' && e.team === host.spelers[2].team));
+  assert.ok(balkVan(ev.find((e) => e.type === 'kaart'), gast).tekst.includes('kaart'));
+  assert.equal(guestEvents(guestState(gast), guestState(gast)).length, 0, 'geen herhaling bij dezelfde stand');
+  const hoek = host.spelers[3].face;
+  assert.ok(Math.abs(((gast.spelers[3].face - hoek + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) < 0.11, 'de hoek blijft kloppen naast de kaartbits');
 });
 
 console.log(`voetbal_kijken_test: ${n} groepen, 0 fouten`);

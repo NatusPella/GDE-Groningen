@@ -525,7 +525,7 @@ function gastTik(w, dt) {
   const toest = guestState(game.sim);
   game.evs = guestEvents(game.gastPrev, toest);       // commentaar en regie zijn lokaal: ze lezen het verschil tussen twee momentopnamen
   game.gastPrev = toest;
-  for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); }
+  for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); balkVoeg(game.balken, balkVan(e, game.sim)); }   // ook de gast ziet kaarten, wissels en doelpunten in de balk (uit de bits van de momentopname)
   opnameTik(game.op, game.sim, dt);   // elke speler neemt zijn eigen herhaling lokaal op (de spiegel is zijn eigen weergave van de wedstrijd)
   for (const e of game.evs) {
     const hh = planHerhaling(game.op, e, { klok: game.sim.klok, laatste: game.lastKans });

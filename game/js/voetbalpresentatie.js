@@ -162,11 +162,17 @@ export function guestEvents(prev, nu) {
     if (nu.fase === 'rust') ev.push({ type: 'fluit', helft: 1 });
     if (nu.fase === 'eind') ev.push({ type: 'einde', winnaar: nu.score[0] > nu.score[1] ? 0 : nu.score[1] > nu.score[0] ? 1 : -1 });
   }
+  (nu.spelers || []).forEach((s, i) => {   // kaarten en wissels uit de bits van de momentopname (voetbalmatch.js kaartBits)
+    const v = prev.spelers && prev.spelers[i];
+    if (!v) return;
+    if (s.kaart > v.kaart) ev.push({ type: 'kaart', kleur: s.kaart >= 2 ? 'rood' : 'geel', team: s.team, speler: i });
+    if (s.wissel > v.wissel) ev.push({ type: 'wisselspeler', team: s.team, in: 'een wisselspeler', uit: s.naam, reden: 'wissel' });
+  });
   for (const t of [0, 1]) if (nu.score[t] > prev.score[t]) ev.push({ type: 'goal', team: t, speler: -1, eigen: false, stand: nu.score.slice() });
   if (nu.hervatKind && nu.hervatKind !== prev.hervatKind && nu.fase === 'hervat') ev.push({ type: 'hervat', kind: nu.hervatKind, team: 0 });
   return ev;
 }
-export const guestState = (sim) => ({ fase: sim.fase, score: sim.score.slice(), hervatKind: sim.hervat ? sim.hervat.kind : null });
+export const guestState = (sim) => ({ fase: sim.fase, score: sim.score.slice(), hervatKind: sim.hervat ? sim.hervat.kind : null, spelers: (sim.spelers || []).map((p) => ({ team: p.team, naam: p.naam, kaart: p.kaartSnap | 0, wissel: p.wisselSnap | 0 })) });
 
 // Overslaan van een kaart of de herhaling met F of spatie kan pas na een korte leestijd: wie net de knoppen indrukte voor een pass of schot slaat het eindverslag niet per ongeluk over.
 export const MIN_LEEST = { intro: 0.4, rust: 1.6, eind: 1.6, herhaling: 0.9 };
