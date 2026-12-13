@@ -18,7 +18,6 @@ import { reducedMotion } from './motion.js';
 import { optionOf, DEFAULT_CUSTOM_COLOR, FIELD_LABELS, KIND_LABELS, cleanColor, cleanPlate, isStock, PRESETS_PER_VEHICLE } from './vehiclelook.js';
 import { garageLevel, dealLines, MAX_LEVEL } from './tuningoffer.js';
 import { alleGarages, dichtstbijGroteGarage, isGroteGarageSlot, groteGarageRegel } from './grotegarage.js'; // het slotje wijst naar de grote garage
-import { setUserWaypoint } from './routing.js';
 import {
   changeField, changePart, applyBuild, quote, canInstall, tabsFor, tabChanges, groupsFor, changedEffectRows, summaryText, sameState, showiness,
 } from './tuningdraft.js';
@@ -340,7 +339,8 @@ function slotTekst(reden) {
   const hit = dichtstbijGroteGarage(alleGarages(), veh.x, veh.y);
   if (!hit) return reden;
   if (slotWijst === hit.site) {
-    setUserWaypoint(hit.site.x, hit.site.y, hit.site.name || 'Grote garage');
+    const site = hit.site; // lazy: routing.js importeert garages.js, dat deze module laadt (anders een importkring)
+    import('./routing.js').then((m) => m.setUserWaypoint(site.x, site.y, site.name || 'Grote garage'));
     return `${hit.site.name || 'De grote garage'} staat op je kaart.`;
   }
   slotWijst = hit.site;

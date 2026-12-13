@@ -2351,6 +2351,22 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "flitsrecord",
+   "reden": "Golf 5 H3: pure regels voor het flitsrecord per paal; het record staat per speler in de eigen uitdagingsrecords van dit apparaat, niets over het net (een gast boekt nog geen record: vervolgstap)."
+  },
+  {
+   "glob": "grotegarage",
+   "reden": "Golf 5 H3: zoekt de dichtstbijzijnde grote garage vanaf de eigen plek en zet een eigen waypoint; lokaal per speler, geen spelstaat."
+  },
+  {
+   "glob": "herkansing",
+   "reden": "Golf 5 H3: pure regels voor Enter op de uitslagkaart voor wie zelf reed; de wedstrijd met gasten heeft zijn eigen rematch, geen hostrecht."
+  },
+  {
+   "glob": "sterren",
+   "reden": "Golf 5 H3: pure regels voor de sterren op je auto (flashiness) en hun drempelbeloningen; per speler uit de eigen tuning, niets over het net."
+  },
+  {
    "glob": "voiceprewarm",
    "reden": "Golf 5 H2: laadt de eerstvolgende stemclips vooraf in het eigen geluidsgeheugen van dit apparaat; geen spelstaat, opslag of netwerk, geen hostrecht."
   },
