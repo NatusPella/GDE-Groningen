@@ -600,7 +600,9 @@
     "scripts/parcelcare_test.mjs",
     "scripts/bezitzorg_test.mjs",
     "scripts/bezit_perf_test.mjs",
-    "scripts/multiplayer_pandclaim_test.mjs"
+    "scripts/multiplayer_pandclaim_test.mjs",
+    "scripts/snackcatering_test.mjs",
+    "scripts/coop/snackhandel_net_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -2125,7 +2127,11 @@
    "issue": "#1499"
   }
  ],
- "nietCoopRelevant": [
+  "nietCoopRelevant": [
+  {
+   "glob": "shoreitems",
+   "reden": "Oeveritems voor de shoreBatcher (scene3d.js): alleen tekenwerk van het waterbeeld, geen spelstaat, opslag of netwerk."
+  },
   {
    "glob": "entrancecheck",
    "reden": "Ingangsregels voor de audit en de test (#1554): pure rekenhulp zonder spelstaat, opslag of netwerk; het spel draait hem niet."

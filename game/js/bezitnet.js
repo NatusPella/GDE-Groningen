@@ -78,6 +78,63 @@ function handleSnackWork(world, body, van, o, transport) {
   workHandler({ ...m, from: Number.isInteger(body.from) ? body.from : 0 }, world);
 }
 
+// ---- handel in ingrediënten en de kermiswedstrijd (#1378, S8): { k: 'bezit', a: 'snack-handel' | 'snack-kermis', ... } ----
+// 'snack-handel' is gericht: { op: 'voorstel' | 'ja' | 'nee' | 'levering', id, good, kg, prijs, to } gaat via de host naar het slot 'to' (0 = de host zelf), met 'from' = de afzender. Er gaat alleen
+// iets over na een voorstel dat de ander accepteert (snackhandel.js); elke speler past alleen zijn eigen voorraad en geld aan. 'snack-kermis' ({ dag, score }) gaat naar alle anderen.
+// Een oude client kent de berichten niet en negeert ze (handleBezit geeft true, doet niets).
+let handelHandler = () => {};
+let kermisHandler = () => {};
+export const setSnackHandelHandler = (fn) => { handelHandler = typeof fn === 'function' ? fn : () => {}; };
+export const setSnackKermisHandler = (fn) => { kermisHandler = typeof fn === 'function' ? fn : () => {}; };
+const HANDEL_OPS = ['voorstel', 'ja', 'nee', 'levering'];
+const HANDEL_ID = /^[A-Za-z0-9:_-]{1,40}$/;
+const cleanHandel = (m) => (m && HANDEL_OPS.includes(m.op) && HANDEL_ID.test(String(m.id)) && typeof m.good === 'string' && m.good.length <= 16 && Number.isFinite(Number(m.kg)) && Number.isFinite(Number(m.prijs))
+  ? { op: m.op, id: String(m.id), good: m.good, kg: Math.round(Number(m.kg)), prijs: Math.round(Number(m.prijs)) } : null);
+const cleanKermis = (m) => (m && Number.isFinite(Number(m.dag)) && Number.isFinite(Number(m.score)) ? { dag: Math.max(0, Math.round(Number(m.dag))), score: Math.max(0, Math.min(1e5, Math.round(Number(m.score)))) } : null);
+// De zender: msg = { op, id, good, kg, prijs, to }. Geeft true als er iets verstuurd is.
+export function sendSnackHandel(world, msg, transport = (world && world.bezitNet && world.bezitNet.transport) || sessionTransport(world)) {
+  const m = cleanHandel(msg), to = msg && msg.to;
+  if (!m || !transport || !Number.isInteger(to) || to < 0) return false;
+  const o = ensureBezitNet(world, transport);
+  if (o.isHost) { if (to === 0 || !transport.guests().includes(to)) return false; transport.toGuest(to, { k: 'bezit', a: 'snack-handel', ...m, from: 0 }); return true; }
+  transport.toHost({ k: 'bezit', a: 'snack-handel', ...m, to });
+  return true;
+}
+export function sendSnackKermis(world, msg, transport = (world && world.bezitNet && world.bezitNet.transport) || sessionTransport(world)) {
+  const m = cleanKermis(msg);
+  if (!m || !transport) return false;
+  const o = ensureBezitNet(world, transport);
+  if (o.isHost) { for (const s of transport.guests()) transport.toGuest(s, { k: 'bezit', a: 'snack-kermis', ...m, from: 0 }); return true; }
+  transport.toHost({ k: 'bezit', a: 'snack-kermis', ...m });
+  return true;
+}
+function handleSnackHandel(world, body, van, o, transport) {
+  const m = cleanHandel(body);
+  if (!m) return;
+  const from = o.isHost ? van : (Number.isInteger(body.from) ? body.from : 0);
+  if (o.isHost) {
+    const to = Number.isInteger(body.to) ? body.to : null;
+    if (to === null || !(van >= 1)) return;
+    if (to === 0) { handelHandler({ ...m, from, naam: nameOf(world, from) }, world); return; }
+    if (to === van || !transport.guests().includes(to)) return;
+    transport.toGuest(to, { k: 'bezit', a: 'snack-handel', ...m, from: van });
+    return;
+  }
+  handelHandler({ ...m, from, naam: nameOf(world, from) }, world);
+}
+function handleSnackKermis(world, body, van, o, transport) {
+  const m = cleanKermis(body);
+  if (!m) return;
+  if (o.isHost) {
+    if (!(van >= 1)) return;
+    for (const s of transport.guests()) if (s !== van) transport.toGuest(s, { k: 'bezit', a: 'snack-kermis', ...m, from: van });
+    kermisHandler({ ...m, from: van, naam: nameOf(world, van) }, world);
+    return;
+  }
+  const from = Number.isInteger(body.from) ? body.from : 0;
+  kermisHandler({ ...m, from, naam: nameOf(world, from) }, world);
+}
+
 const pdChunks = (list) => { const out = []; for (let i = 0; i < list.length; i += PD_CHUNK) out.push(list.slice(i, i + PD_CHUNK)); return out; };
 const chunks = (ids) => { const out = []; for (let i = 0; i < ids.length; i += SYNC_CHUNK) out.push(ids.slice(i, i + SYNC_CHUNK)); return out; };
 
@@ -108,6 +165,8 @@ export function handleBezit(world, body, van, transport) {
       return true;
     }
     if (body.a === 'snack-work') { handleSnackWork(world, body, van, o, transport); return true; }
+    if (body.a === 'snack-handel') { handleSnackHandel(world, body, van, o, transport); return true; }
+    if (body.a === 'snack-kermis') { handleSnackKermis(world, body, van, o, transport); return true; }
     if (body.a === 'pd-hello') {
       // de panden die een gast al had (G4): de host stempelt de tijd; alleen wat echt van hem werd gaat door naar de anderen (het quotum PER_PLAYER_BUILDINGS geldt)
       const t = stamp(o), list = decodeBuildings(body.ids, PD_CHUNK);
@@ -131,6 +190,8 @@ export function handleBezit(world, body, van, transport) {
   if (body.a === 'pd-sync') { if (typeof body.from === 'string') net.claims.adoptBuildings(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
   if (body.a === 'drop') { if (typeof body.from === 'string') net.claims.drop(body.from); return true; }
   if (body.a === 'snack-work') { handleSnackWork(world, body, 0, o, transport); return true; }
+  if (body.a === 'snack-handel') { handleSnackHandel(world, body, 0, o, transport); return true; }
+  if (body.a === 'snack-kermis') { handleSnackKermis(world, body, 0, o, transport); return true; }
   if (body.a !== 'claim' && body.a !== 'release') return true;
   if (typeof body.id !== 'string' || !ID_RE.test(body.id) || typeof body.from !== 'string') return true;
   net.receive(world, { id: body.id, action: body.a, from: body.from, name: body.name, color: body.color, t: Number.isFinite(body.t) ? body.t : 0 });

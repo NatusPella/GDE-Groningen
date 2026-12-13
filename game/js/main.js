@@ -263,9 +263,9 @@ import { updateArena3D } from './arenacrowd3d.js';   // publiek, scorebord en vu
 import { updateSnackVans } from './snackvans3d.js';
 import { updateChainTrucks } from './chaintrucks3d.js';
 import { setSnackFlagProvider } from './snackstory.js';
-import { setSnackWorkSend, setSnackRankSend, receiveWork as snackReceiveWork } from './snacklive.js';
+import { setSnackWorkSend, setSnackRankSend, receiveWork as snackReceiveWork, setSnackHandelSend, handelOntvang, setSnackKermisSend, kermisOntvang } from './snacklive.js';
 import { rankHook, loopbaanVerdien } from './loopbaanlive.js';
-import { sendSnackWork, setSnackWorkHandler } from './bezitnet.js';
+import { sendSnackWork, setSnackWorkHandler, sendSnackHandel, setSnackHandelHandler, sendSnackKermis, setSnackKermisHandler } from './bezitnet.js';
 import { updateHerds } from './herdview3d.js';
 import { updatePets } from './pets.js'; // je kat of hond loopt met je mee (V10, #1463)
 import { setGateProgress } from './bezitgate.js';
@@ -1129,6 +1129,10 @@ window.__debug = { player, map, input, world, frameStats };
   setSnackFlagProvider(() => { const p = storyGateProgress(); return { flags: storyBridgeView().flags, gate: p.gate, ended: p.ended, dev: p.dev }; });
   // meewerken in de snackwagen van een medespeler (bezitnet.js: gast -> host -> eigenaar)
   setSnackWorkSend((m) => sendSnackWork(world, m));
+  setSnackHandelSend((m) => sendSnackHandel(world, m));
+  setSnackHandelHandler((m, w) => handelOntvang(m, w || world));
+  setSnackKermisSend((m) => sendSnackKermis(world, m));
+  setSnackKermisHandler((m) => kermisOntvang(m));
   setSnackRankSend((o) => rankHook.omhoog(world, o));       // een rang van de snackwagen speelt zijn verhaalmoment via de gedeelde haak (snackrankscenes.js, lokaal per speler)
   setSnackWorkHandler((m) => snackReceiveWork(m));
   initBoerderij();
