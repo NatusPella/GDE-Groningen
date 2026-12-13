@@ -1,7 +1,7 @@
 // Werkkleding bij een dienst (golf4-g2-npc): aan bij het begin, de eigen kleren terug bij het einde, nooit in de save.
 import fs from 'node:fs';
 import { WERKKLEDING, heeftWerkkleding, werkWornVoor, werkkledingAan, werkkledingUit, draagtWerkkleding } from '../game/js/werkkleding.js';
-import { resetClothing, effectiveWorn, wornPieces, setKit, kitActive, getClothingSave, localOutfitCode, decodeOutfit, onKitChange } from '../game/js/clothing.js';
+import { cleanOutfitCode, encodeOutfit, resetClothing, effectiveWorn, wornPieces, setKit, kitActive, getClothingSave, localOutfitCode, decodeOutfit, onKitChange } from '../game/js/clothing.js';
 import { BAAN_IDS, vakVanBaan } from '../game/js/loopbaan.js';
 import { parsePiece, pieceSlot } from '../game/js/clothingdata.js';
 let n = 0, fails = 0;
@@ -48,6 +48,14 @@ ok(werkkledingAan('tammo', 'cabaret') === null && !kitActive('tammo'), 'een baan
 ok(werkkledingAan(null, 'lijn') === null && werkkledingAan('tammo', 'bestaatniet') !== undefined, 'rommel breekt niets');
 werkkledingUit('tammo'); setKit('tammo', null);
 ok(werkWornVoor('lijn', () => null).worn && Object.keys(werkWornVoor('lijn', () => null).worn).length === 0, 'een onbekend stuk valt weg');
+
+// een medespeler ziet het: elk werkpak past in de outfitcode die over het net gaat (coopplayers.js cleanOutfitCode: hoogstens 80 tekens)
+const BAAN_VAN_VAK = { bus: 'lijn', taxi: 'taxi', bezorg: 'bezorger', vracht: 'vracht', water: 'rondvaart', handhaving: 'boa', kantoor: 'loket', horeca: 'snackwagen', landbouw: 'boerderij', klus: 'tjalke' };
+for (const vak of Object.keys(WERKKLEDING)) {
+  const worn = werkWornVoor(BAAN_VAN_VAK[vak], (p) => pieceSlot(p));
+  const code = encodeOutfit({ hair: 'kort.zwart', body: 'normaal', ...worn.worn });
+  ok(typeof code === 'string' && code.length <= 80 && cleanOutfitCode(code) === code, `${vak}: de outfitcode past op de lijn (${code && code.length} tekens)`);
+}
 
 // de bedrading
 const src = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
