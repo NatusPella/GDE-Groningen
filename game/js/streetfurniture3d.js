@@ -594,7 +594,7 @@ function streamFurnitureProps(world, px, py) {
 }
 
 // the tumbling copy of a knocked-out piece (null: nothing drawn here for that kind)
-const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack' };
+const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack', bollard: 'bollard', abri: 'shelter' };
 let bordPieceGeo = null;
 let lampPieceGeo = null;
 function furniturePiece(c) {

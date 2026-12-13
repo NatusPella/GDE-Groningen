@@ -31,8 +31,8 @@ t('de oude tabellen lezen uit de module', async () => {
   assert.deepEqual(defaultsOf('prop'), OUD.prop);
   assert.deepEqual(defaultsOf('clutter'), OUD.clutter);
   const { PROP_DEFAULTS } = await import('../game/js/breakables.js');
-  assert.deepEqual(PROP_DEFAULTS, OUD.prop);
-  assert.match(bron('breakables.js'), /PROP_DEFAULTS = defaultsOf\('prop'\)/);
+  assert.deepEqual(PROP_DEFAULTS, { ...OUD.prop, ...OUD.clutter }, 'makeProp kent alle soorten');
+  assert.match(bron('breakables.js'), /PROP_DEFAULTS = defaultsOf\(\)/);
   assert.match(bron('streetclutter.js'), /CLUTTER_PROPS = defaultsOf\('clutter'\)/);
 });
 
@@ -67,6 +67,33 @@ t('volwassen bomen boven 8 m houden stand, lagere breken nog', async () => {
   }
   assert.ok(treeBreakSpeed(3, 0) < treeBreakSpeed(8, 0), 'een jonge boom geeft eerder mee');
   assert.match(bron('treeprops.js'), /makeMesh: d\.h > TREE_SOLID_H \? null/, 'een vaste boom heeft geen losse kopie');
+});
+
+t('het gemapte paaltje en bushokje zijn dezelfde breekbare soorten als in de stad, met een losse kopie', async () => {
+  const { furnitureColliders } = await import('../game/js/streetfurniture.js');
+  const cs = furnitureColliders([
+    { k: 'bollard', x: 1, y: 2, a: 0, s: 1, key: 'bollard@10,20' },
+    { k: 'shelter', x: 5, y: 6, a: 0.5, s: 1, key: 'shelter@50,60' },
+  ]);
+  assert.equal(cs.length, 2);
+  for (const c of cs) {
+    assert.ok(!c.static, c.kind + ' is niet meer vast');
+    assert.ok(KIND_CLASS[c.kind] && KIND_CLASS[c.kind].klasse === 'M', c.kind + ' komt uit de tabel als klasse M');
+  }
+  assert.deepEqual(cs.map((c) => c.kind), ['bollard', 'abri']);
+  const pieces = bron('streetfurniture3d.js').match(/const PIECE_GEO = \{[^}]*\}/)[0];
+  assert.match(pieces, /bollard: 'bollard'/); assert.match(pieces, /abri: 'shelter'/);
+});
+
+t('elke soort die breekt gaat in de kapotlijst naar de gasten (Samen spelen)', async () => {
+  const { KAPOT_SOORTEN } = await import('../game/js/coopextra.js');
+  // de lijst gaat op de sleutelnaam (soort@x,y): 'bord' heet in de kaartdata placesign en wegwijzer; kaartstukken met een andere sleutelnaam dan hun soort staan er ook in
+  const sleutelnaam = { bord: 'placesign', rail: 'bikerack', vangrail: 'guardrail', hek: 'fence', abri: 'shelter' };
+  for (const [k, e] of Object.entries(KIND_CLASS)) if (e.klasse !== 'Z') { assert.ok(KAPOT_SOORTEN.includes(k) || KAPOT_SOORTEN.includes(sleutelnaam[k]), k + ' ontbreekt in KAPOT_SOORTEN'); }
+  for (const nm of Object.values(sleutelnaam)) assert.ok(KAPOT_SOORTEN.includes(nm), nm);
+  assert.ok(KAPOT_SOORTEN.includes('wegwijzer'));
+  assert.equal(new Set(KAPOT_SOORTEN).size, KAPOT_SOORTEN.length, 'geen soort twee keer (de index gaat over de draad)');
+  assert.deepEqual(KAPOT_SOORTEN.slice(0, 16), ['bench', 'bin', 'chair', 'table', 'parasol', 'bike', 'rail', 'stall', 'lamp', 'trafficlight', 'flitspaal', 'tree', 'vangrail', 'hek', 'placesign', 'wegwijzer'], 'de oude indexen blijven');
 });
 
 await Promise.all(lopend);

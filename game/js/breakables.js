@@ -33,7 +33,7 @@ const MAX_DRIFT = 8;
 const MAX_SPIN = 3.5;
 
 // De waarden staan in impactclasses.js (de ene tabel van botsklassen).
-export const PROP_DEFAULTS = defaultsOf('prop');
+export const PROP_DEFAULTS = defaultsOf();
 
 const grid = new SpatialGrid(GRID);
 let propCount = 0;

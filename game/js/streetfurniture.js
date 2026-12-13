@@ -605,9 +605,9 @@ export function furnitureColliders(items) {
       case 'bench': out.push({ kind: 'bench', x: it.x, y: it.y, r: 0.32, half: 0.7, angle: it.a, key: it.key }); break;
       case 'bin': out.push({ kind: 'bin', x: it.x, y: it.y, r: 0.3, key: it.key }); break;
       case 'bikerack': out.push({ kind: 'rail', x: it.x, y: it.y, r: 0.14, half: 1, angle: it.a, key: it.key }); break;
-      case 'bollard': out.push({ kind: 'paal', x: it.x, y: it.y, r: 0.12, key: it.key, static: true, top: 1 }); break;
+      case 'bollard': out.push({ kind: 'bollard', x: it.x, y: it.y, r: 0.1, key: it.key }); break; // net als het paaltje in de stad: vast onder 3,5 m/s, erboven knikt hij om
       case 'lamp': out.push({ kind: 'lamp', x: it.x, y: it.y, r: 0.17, key: it.key }); break;
-      case 'shelter': out.push({ kind: 'abri', x: it.x, y: it.y, r: 0.2, half: 1.6, angle: it.a, key: it.key, static: true, top: 2.5 }); break;
+      case 'shelter': out.push({ kind: 'abri', x: it.x, y: it.y, r: 0.62, half: 1.25, angle: it.a, key: it.key }); break; // net als het bushokje in de stad: glas en schade vanaf 7 m/s
       default: break;
     }
   }

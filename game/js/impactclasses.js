@@ -63,10 +63,11 @@ export function propDefaults(kind) {
   return out;
 }
 export const kindClass = (kind) => (KIND_CLASS[kind] ? KIND_CLASS[kind].klasse : null);
-// alle standaardwaarden van één bron, in tabelvolgorde ('prop' voor breakables.js, 'clutter' voor streetclutter.js)
+// alle standaardwaarden van één bron, in tabelvolgorde ('prop' voor het straatmeubilair van breakables.js, 'clutter' voor streetclutter.js);
+// zonder bron alle soorten (makeProp kent zo ook het paaltje en het bushokje uit de kaartdata van streetfurniture.js)
 export function defaultsOf(bron) {
   const out = {};
-  for (const kind of Object.keys(KIND_CLASS)) if (KIND_CLASS[kind].bron === bron) out[kind] = propDefaults(kind);
+  for (const kind of Object.keys(KIND_CLASS)) if (!bron || KIND_CLASS[kind].bron === bron) out[kind] = propDefaults(kind);
   return out;
 }
 

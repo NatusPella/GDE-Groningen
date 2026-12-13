@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het paaltje en het bushokje uit de kaartdata gedragen zich nu als in de stad: een auto rijdt ze omver (paaltje vanaf 3,5 m/s, bushokje vanaf 7 m/s met glas en schade) in plaats van tegen een onverwoestbare paal te stoppen. Samen spelen: ook de kapotte rommel van de stad (kliko, scooter, container, plantenbak, reclamezuil, kabelkast, bord, nietje, brugleuning) en het kaartmeubilair (fietsenrek, vangrail, hek, bushokje, paaltje) gaat nu naar gasten; tot nu toe kregen ze alleen een deel van de lijst.
 - Een lantaarn uit de kaart valt nu echt om als paal met kap (hij verdween eerst zonder beeld), en heeft hij twee eigenaars (straatmeubilair en nachtverlichting), dan breekt de tweede mee en komt ook weer terug: geen onzichtbare paal meer. Samen spelen: de sleutel van de lantaarn gaat naar gasten zoals bij elke prop; een gast ziet dezelfde val.
 - Volwassen bomen (hoger dan 8 m) houden stand: een auto, hoe hard ook, knakt ze niet meer; lagere bomen breken nog, jonge het eerst. Samen spelen: de boomhoogte komt uit de kaart en is voor elke speler gelijk.
 - Wereldfysica, botsklassen: elke prop heeft nu één klasse (decor, remt, licht, middel, zwaar) in één tabel, en de oude tabellen van straatmeubilair en straatrommel lezen daaruit. Deze stap verandert nog niets aan wat je raakt. Samen spelen: de tabel is voor elke speler gelijk; wat breekt rekent het spel voor elk voertuig, ook dat van een gast.
