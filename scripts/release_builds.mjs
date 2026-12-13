@@ -94,7 +94,7 @@ export function applyBlock(body, sections, hasDmg) {
   return `${b}\n\n${BLOCK_START}\n${fresh.join('\n\n')}\n${BLOCK_END}\n`;
 }
 
-// Gebruikte Actions-minuten: per job naar boven afgerond, vermenigvuldigd met de runnerfactor.
+// Gebruikte Actions-minuten (alleen informatief, de repo is publiek): per job naar boven afgerond, vermenigvuldigd met de runnerfactor.
 export function billable(jobs, factor) {
   const raw = jobs.reduce((a, j) => a + (j.startedAt && j.completedAt ? Math.max(0, (Date.parse(j.completedAt) - Date.parse(j.startedAt)) / 1000) : 0), 0);
   const minutes = jobs.reduce((a, j) => a + (j.startedAt && j.completedAt ? Math.ceil(Math.max(0, Date.parse(j.completedAt) - Date.parse(j.startedAt)) / 60000) : 0), 0);
@@ -223,7 +223,7 @@ export async function main({ argv = process.argv.slice(2), exec = null, log = co
         const used = billable(r.jobs, b.factor);
         if (r.conclusion === 'skipped') logErr(`${b.label}: overgeslagen - alleen de eigenaar mag publiceren (owner-guard en environment release, #558)`);
         results[key] = { id, conclusion: r.conclusion, attempt, ...used };
-        log(`${b.label}: ${r.conclusion} - ${Math.round(used.seconds / 60 * 10) / 10} min, ${used.minutes} ${b.runner}-min = ${used.free} gratis minuten`);
+        log(`${b.label}: ${r.conclusion} - ${Math.round(used.seconds / 60 * 10) / 10} min, ${used.minutes} ${b.runner}-min = ${used.free} factor-minuten (informatief: standaard runners zijn gratis op een publieke repo)`);
         if (r.conclusion === 'cancelled' && attempt < 2) { log(`${b.label}: geannuleerd (runner?), nog één keer`); continue; }
         break;
       }
@@ -247,7 +247,7 @@ export async function main({ argv = process.argv.slice(2), exec = null, log = co
   // update/latest.json (ADR 0058): de nieuwe bijlagen (macOS, Linux, Android) komen erbij in de links die het spel toont
   if (!dry) { try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'update_manifest.mjs'), tag, '--push'], { cwd: ROOT, stdio: 'inherit' }); } catch (e) { logErr('update/latest.json bijwerken mislukt: ' + e.message); } }
   const total = Object.values(results).reduce((a, r) => a + r.free, 0);
-  if (Object.keys(results).length) log(`Samen ${total} gratis minuten (van 2000 per maand).`);
+  if (Object.keys(results).length) log(`Samen ${total} factor-minuten (informatief; geen maandlimiet op een publieke repo, wel max 20 gelijktijdige jobs, 5 macOS).`);
   const failed = Object.entries(results).filter(([, r]) => r.conclusion !== 'success');
   if (failed.length) {
     logErr('Mislukt: ' + failed.map(([k, r]) => `${BUILDS[k].label} (${r.conclusion}, run ${r.id})`).join(', '));
