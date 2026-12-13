@@ -8,6 +8,7 @@
 // built story the last step's character stays.
 
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
+import { getSettings } from './settings.js'; // Leestijd (Instellingen) geldt ook voor verhaalregels zonder stem
 import { MISSION_IDS, STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART, ELECTIVE_FLAG, electiveMigrate, openElectives, setElectiveMode } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
@@ -726,7 +727,7 @@ function playHomeWait(scene, night) {
   const lines = ((scene && scene.lines) || []).map(([k, text]) => {
     const speaker = SPEAKERS[k] || who(k);
     const v = lineVoiceFor(speaker, text);
-    const dur = !v ? readingTime(text) : Math.max(v ? v.dur + 0.3 : 0, 1.6, Math.min(5, 0.8 + text.length * 0.055));
+    const dur = !v ? readingTime(text, getSettings().readingTime) : Math.max(v ? v.dur + 0.3 : 0, 1.6, Math.min(5, 0.8 + text.length * 0.055));
     const l = { speaker, text, at, dur };
     at += dur + 0.25;
     return l;
@@ -767,7 +768,7 @@ function playOpening(b) {
   let at = 1.2;
   for (const id of ['C00.1', 'C00.2', 'C00.3']) {
     for (const l of talkLines(id)) {
-      const dur = l.voice ? Math.max(readingTime(l.text) * 0.6, l.voice.dur + 0.35) : readingTime(l.text);
+      const dur = l.voice ? Math.max(readingTime(l.text, getSettings().readingTime) * 0.6, l.voice.dur + 0.35) : readingTime(l.text, getSettings().readingTime);
       lines.push({ speaker: l.speaker, text: l.text, at, dur, ...(l.voice ? { voice: l.voice.src } : {}), ...(l.channel === 'radio' ? { radio: true } : {}) });
       at += dur + 0.12;
     }
@@ -1123,7 +1124,7 @@ function timedScene(id, at = 2.6) {
   if (!sc) return null;
   const lines = sc.lines.filter((l) => l.channel !== 'app-stil').map((l) => {
     const v = lineVoiceFor(l.speaker, l.text);
-    const dur = !v ? readingTime(l.text) : Math.max(v.dur + 0.3, 1.6);
+    const dur = !v ? readingTime(l.text, getSettings().readingTime) : Math.max(v.dur + 0.3, 1.6);
     const out = { speaker: l.manner ? `${l.speaker} (${l.manner})` : l.speaker, text: l.text, at, dur };
     at += dur + 0.3;
     return out;
