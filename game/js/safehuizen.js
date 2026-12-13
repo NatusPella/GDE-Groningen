@@ -15,7 +15,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';
-import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu, replacementFee } from './shops.js';
+import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu, replacementFee, koopBezorg } from './shops.js';
 import { noteMoney } from './finance.js';
 import { openShopMenu, closeShopMenu, isShopOpen } from './shopui.js';
 import { respawnFade } from './respawn.js';
@@ -339,6 +339,23 @@ function kamerGebruik(p) {
   return best;
 }
 
+// #1561: een gast draait updateGameplay niet; in de kamer beweegt zijn eigen lichaam hier (WASD t.o.v. de camera), de snapshot zet het niet terug (coopLichaamLokaal).
+const GAST_LOOP = 3.0, GAST_REN = 6.0;
+function gastKamerLoop(dt, w, p) {
+  const input = w.input;
+  if (!input) return;
+  input.stil = 2; // de host laat zijn lichaam bij de deur staan
+  w.coopLichaamLokaal = (w.time || 0) + 0.5;
+  const [ax, ay] = input.axis ? input.axis() : [0, 0];
+  if (!ax && !ay) return;
+  const yaw = Number.isFinite(w.camYaw) ? w.camYaw : p.angle || 0;
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const mx = c * -ay - s * ax, my = s * -ay + c * ax, len = Math.hypot(mx, my) || 1;
+  const v = input.isDown && input.isDown('shift') ? GAST_REN : GAST_LOOP;
+  p.x += (mx / len) * v * dt; p.y += (my / len) * v * dt;
+  p.angle = Math.atan2(my, mx);
+}
+
 function kamerPrompt(w) {
   if (bezig) return null;
   const u = kamerGebruik(hoofdspeler(w));
@@ -363,6 +380,19 @@ function kamerCamera(x, y, z) {
 export const brengPrijs = (o) => (o && o.lost ? replacementFee(o) : 0);
 // Boten en heli's horen niet voor een voordeur: die komen via de jachthaven of het platform.
 export const brengbaar = (o) => !!o && !!o.spec && o.spec.kind !== 'boat' && o.spec.kind !== 'heli' && !(o.v && o.v.driver === 'player');
+
+// #1560/#1561: een gast laat zijn eigen voertuig bij zich neerzetten: de host zet een kopie naast hem (coopbezit.js), niets in de opslag van de host.
+function laatBrengenGast(w) {
+  return getOwnedEntries().filter(brengbaar).slice(0, 24).map((o, i) => ({
+    id: 'gveh-' + i, label: o.spec.name || o.spec.label || 'Voertuig', desc: 'Wie het spel opende zet een kopie naast je neer; hooguit twee tegelijk',
+    verb: 'Laten brengen', price: 0, keepFocus: true,
+    preview: { kind: o.spec.kind, model: o.spec.model, color: o.color, nameIdx: o.spec.nameIdx, flags: o.spec.flags || null },
+    buy() {
+      const res = koopBezorg(w, o.key);
+      return res && res.ok ? res.text : null;
+    },
+  }));
+}
 
 function laatBrengen(w, h) {
   const d = deur(h);
@@ -488,7 +518,7 @@ function menu(w, h) {
       { title: 'Kledingkast', note: 'Alles wat je ooit kocht, in de kast bij de deur', items: [{
         id: 'kast', label: 'Kleren aantrekken', desc: 'Zelfde kast als thuis', verb: 'Openen', price: 0, plain: true, preview: { kind: 'product', product: 'bed' },
         buy() { setTimeout(() => openShopMenu(w, wardrobeMenu(w)), 0); return 'Kast open'; } }] },
-      { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: isGast(w) ? [] : laatBrengen(w, h) }, // een gast zet geen voertuig in de wereld van een ander
+      { title: 'Garage', note: h.pand ? 'Geen eigen garage in dit pand: je voertuigen komen voor de deur te staan' : 'Je voertuigen komen hier voor de deur te staan', items: isGast(w) ? laatBrengenGast(w) : laatBrengen(w, h) },
       { title: 'Snelreisanker', note: 'Vanuit Veroverd in het pauzemenu kom je hier meteen terecht', items: [{ id: 'anker', label: 'Snelreisanker', desc: 'Pauzemenu › Veroverd › Reis erheen', verb: 'Bekijken', price: 0, disabled: 'Via Veroverd', preview: { kind: 'product', product: 'bed' }, buy: () => 'Jouw huis staat op de kaart' }] },
       stappen,
     ].filter((s) => s.items.length),
@@ -508,7 +538,7 @@ function dichtbij(w) {
   }
   return best;
 }
-const isGast = (w) => !!w && w.coopRole === 'client'; // #1561: een gast gebruikt de deur op zijn eigen scherm, zonder kamer en garage
+const isGast = (w) => !!w && w.coopRole === 'client'; // #1561: een gast gebruikt de deur en de kamer op zijn eigen scherm
 const kanNiet = (w) => {
   const p = hoofdspeler(w);
   if (!wereld || bezig || isShopOpen() || w.pigeonMode || w.heliRun || p.inVehicle || p.swimming) return 'x';
@@ -555,8 +585,8 @@ export const SAFEHUIS = {
     const eigen = heeftHuisLive(h.id), d = deur(h);
     if (policeWatching(w)) return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: 'Safehouse', sub: 'Deur op slot: politie op je hielen', ring: true, dim: true };
     if (eigen) {
-      const pand = h.soort === 'pand' && h.pand && !isGast(w);
-      return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: pand ? 'Naar binnen' : h.naam, sub: pand ? `${h.naam}: slapen, kleren, onderduiken en je voertuigen` : isGast(w) ? `${h.adres}: slapen, kleren, onderduiken` : `${h.adres}: slapen, kleren, garage, onderduiken`, ring: true };
+      const pand = h.soort === 'pand' && h.pand;
+      return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: pand ? 'Naar binnen' : h.naam, sub: pand ? `${h.naam}: slapen, kleren, onderduiken en je voertuigen` : `${h.adres}: slapen, kleren, garage, onderduiken`, ring: true };
     }
     const prijs = G.huisPrijs(getProfiel(), getIndeling(), h.id);
     return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `${h.naam} bekijken`, sub: `${h.adres} · €${prijs.toLocaleString('nl-NL')}`, ring: true };
@@ -589,7 +619,7 @@ export const SAFEHUIS = {
     if (k) { w.addMessage(k, 3); return true; }
     if (policeWatching(w)) { w.addMessage('Deur op slot: eerst de politie kwijt', 3); return true; }
     // je eigen pand: de kamer in (#458); te koop of een los huisje: het menu bij de deur
-    if (heeftHuisLive(h.id) && h.soort === 'pand' && h.pand && !isGast(w)) { binnen(w, h); return true; }
+    if (heeftHuisLive(h.id) && h.soort === 'pand' && h.pand) { binnen(w, h); return true; }
     huisMenuOpen = true;
     openShopMenu(w, menu(w, h));
     return true;
@@ -603,6 +633,7 @@ export const SAFEHUIS = {
     const p = hoofdspeler(w);
     // binnen in de kamer: de muren en de meubels houden je tegen, en wie er
     // buiten raakt (een sprong, een teleport, een respawn) is weer buiten
+    if (kamer && isGast(w)) gastKamerLoop(dt, w, p); // #1561: een gast loopt in de kamer op zijn eigen scherm (zijn lichaam bij de host staat stil bij de deur)
     if (kamer) {
       const q = naarLokaal(kamer, p.x, p.y);
       const weg = p.inVehicle || w.pigeonMode || q.lx < -2 || q.lx > kamer.w + 2 || q.lz < -2 || q.lz > kamer.d + 2 || Math.abs((p.gz || 0) - kamer.floorY) > 2.5;

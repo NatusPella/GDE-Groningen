@@ -2019,6 +2019,7 @@ function deliveryPoint(map, shop, car) {
 // #1560: een gast koopt voor zijn eigen bezit; het voertuig komt niet in zijn eigen (dunne) wereld maar als kopie bij de host (coopbezit.js).
 let koopBezorger = null;
 export function setKoopBezorger(fn) { koopBezorger = typeof fn === 'function' ? fn : null; }
+export const koopBezorg = (world, key) => (koopBezorger ? koopBezorger(world, key) : { ok: false, text: '' });
 export const GAST_KOOP = { gast: true, tekst: '' };
 function deliver(world, key, color, shop) {
   const o = { key, spec: VEHICLE_STOCK[key], color, upgrades: [], v: null, lost: false };
