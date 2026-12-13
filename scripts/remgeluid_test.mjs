@@ -1,7 +1,7 @@
 // Remgeluid volgt de rem (#1528): een korte remtik geeft een kort geluid (release ca. 0,1 s), geen langspelende clip.
 //   node scripts/remgeluid_test.mjs
 import fs from 'node:fs';
-import { BRAKE_ATTACK_S, BRAKE_RELEASE_S, brakeEnvelope, brakeFollow, brakeSoundOn, brakeReleaseTimes } from '../game/js/sfx/remgeluid.js';
+import { BRAKE_ATTACK_S, BRAKE_RELEASE_S, brakeEnvelope, brakeFollow, brakeSoundOn, brakeReleaseTimes, squealLevelStep, SQUEAL_HOLD_S, SQUEAL_FADE_TAU, SQUEAL_STOP_AFTER_S } from '../game/js/sfx/remgeluid.js';
 
 let bad = 0;
 const check = (name, ok, info = '') => { if (!ok) { bad++; console.log('FAIL', name, info); } };
@@ -35,6 +35,20 @@ check('stoptijd direct na de release-ramp', r.rampEnd - 10 <= 0.1 + 1e-9 && r.st
 const src = fs.readFileSync(new URL('../game/js/audio.js', import.meta.url), 'utf8');
 check('audio.js laat remmen_grind de rem volgen', /playSample\('remmen_grind'[^)]*onVoice/.test(src) && /releaseBrakeVoice\(v\._grindVoice\)/.test(src));
 check('audio.js laat handrem_bocht de rem volgen', /playSample\('handrem_bocht'[^)]*onVoice/.test(src) && /releaseBrakeVoice\(v\._hbVoice\)/.test(src));
+
+const src2 = src;
+
+// Bandenpiep (synth): omhoog zacht, na het loslaten binnen ca. 0,1 s stil, ook vanaf het hoogste niveau (0,34).
+{
+  let lv = 0.34, tt = 0;
+  for (; tt < 1 && lv > 0.002; tt += dt) lv = squealLevelStep(lv, 0, dt);
+  check('synthpiep is binnen 0,1 s stil na loslaten', tt <= BRAKE_RELEASE_S + 2 * dt, tt.toFixed(3));
+  let up = 0; for (let i = 0; i < 6; i++) up = squealLevelStep(up, 0.34, dt);
+  check('synthpiep komt omhoog zonder sprong', up > 0.05 && up < 0.34, String(up));
+  check('squealLevelStep verdraagt NaN-dt', squealLevelStep(0.2, 0, NaN) === 0.2);
+  check('piep-staart: hold + fade + stop onder 0,25 s', SQUEAL_HOLD_S + SQUEAL_FADE_TAU * 4 <= 0.2 && SQUEAL_STOP_AFTER_S <= 0.2);
+  check('audio.js gebruikt squealLevelStep en de korte staart', /squealLevelStep\(voice\.level/.test(src2) && /SQUEAL_FADE_TAU/.test(src2) && !/const SQUEAL_MIN_S = 0\.08, SQUEAL_HOLD_S/.test(src2));
+}
 
 console.log(bad ? `${bad} mislukt` : 'remgeluid_test: alles goed');
 process.exit(bad ? 1 : 0);
