@@ -52,3 +52,12 @@ export function roomTone(kind, sub = null) {
 
 // het laagdoorlaatfilter (Hz) van de muziek terwijl je in dit pand staat (buiten: open)
 export const roomMusicHz = (kind, sub = null) => (kind ? roomTone(kind, sub).musicHz : OUTDOOR_MUSIC_HZ);
+
+// Het filter van de muziekbus (audit 13-12): alleen de radio klinkt door de muur of op een smalle zender (diegetisch);
+// missie-, race- en thuismuziek is de partituur van de scène en blijft helder, ook in een woning of kerk.
+// hz is de stand van de rest (dronken, menu, onder water); geeft de uiteindelijke Hz.
+export function musicLowpassFor(hz, { diegetic = true, insideKind = null, insideSub = null, narrowStation = false } = {}) {
+  if (!diegetic) return hz;
+  const room = insideKind ? Math.min(hz, roomMusicHz(insideKind, insideSub)) : hz;
+  return narrowStation ? Math.min(room, 3400) : room;
+}

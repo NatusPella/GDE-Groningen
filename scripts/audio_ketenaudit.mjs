@@ -89,7 +89,7 @@ export function checkBypass(file, src) {
     f.push({ check: 'bypass', file, line: l, msg: 'verbinding rechtstreeks met destination, langs de limiter' });
   }
   if (file === 'game/js/audio.js') {
-    // in audio.js mag alleen de laatste schakel (limiter, clip, musicLp) aan output() hangen
+    // in audio.js mag alleen de laatste schakel (limiter, clip, musicLp, scenarioLp) aan output() hangen
     const re2 = /(\w+)\.connect\(\s*(?:limiter\s*\|\|\s*)?output\(\)\s*\)|\.connect\(\s*output\(\)\s*\)/g;
     while ((m = re2.exec(s))) {
       const l = lineOf(s, m.index);

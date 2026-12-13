@@ -9,6 +9,7 @@ import {
 import { CAT_CAPS, capVoor, createStemTeller, declick, FADE_IN_S, FADE_UIT_S } from '../game/js/sfx/stemlimiet.js';
 import { CATEGORIES, musicDuckGain, musicDuckStep, MUSIC_DUCK_KEEP } from '../game/js/sfx/mixplan.js';
 import { SAMPLE_INFO } from '../game/js/sfx/samples.js';
+import { musicLowpassFor, roomMusicHz } from '../game/js/sfx/binnenklank.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -118,6 +119,13 @@ ok(musicDuckGain(0) === 1 && Math.abs(musicDuckGain(1) - MUSIC_DUCK_KEEP) < 1e-9
 // audit 13-12 (pakket A1): een gesprek buiten een cutscene dempt de muziek minstens 12 dB, radio en scenario even diep
 ok(20 * Math.log10(musicDuckGain(1)) <= -12 + 1e-9, 'duck: een gesprek dempt minstens 12 dB', (20 * Math.log10(musicDuckGain(1))).toFixed(1));
 ok(musicDuckGain(0.4) > 0.65, 'duck: een bubbel of radioregel (0,4) blijft licht', musicDuckGain(0.4).toFixed(2));
+// pakket A4: het binnenfilter (woning 3.800 Hz, kerk 900 Hz) en de smalle zender raken alleen de radio, niet de missiemuziek
+ok(musicLowpassFor(20000, { diegetic: true, insideKind: 'kerk' }) === roomMusicHz('kerk') && roomMusicHz('kerk') < 2000, 'radio: kerk dempt het filter');
+ok(musicLowpassFor(20000, { diegetic: false, insideKind: 'kerk', narrowStation: true }) === 20000, 'scenariomuziek: kerk en Nachtstreek laten het filter open');
+ok(musicLowpassFor(900, { diegetic: false, insideKind: 'woning' }) === 900, 'scenariomuziek: dronken, menu en onder water blijven gelden');
+ok(musicLowpassFor(20000, { narrowStation: true }) === 3400, 'radio: Nachtstreek blijft 3.400 Hz');
+const audioSrc = src('../game/js/audio.js');
+ok(/musicOut: \(\) => scenarioOut/.test(audioSrc) && /scenarioOut\.connect\(scenarioLp\)/.test(audioSrc) && /musicLowpassHz\(world, false\)/.test(audioSrc), 'audio.js: scenariomuziek heeft een eigen uitgang en filter zonder binnenmuur');
 const radioSrc = src('../game/js/audio/radio.js');
 ok(/GMUSIC_VOLUME \* musicDuckGain\(duck\)/.test(radioSrc) && !/GMUSIC_DUCK_VOLUME/.test(radioSrc), 'radio volgt dezelfde dempregel als de scenariomuziek');
 ok(musicDuckGain(NaN) === 1 && musicDuckGain(7) === MUSIC_DUCK_KEEP, 'duck: NaN en buiten bereik');
