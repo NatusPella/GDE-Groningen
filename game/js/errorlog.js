@@ -9,6 +9,7 @@
 // Repeats of the same message count up on one entry.
 import { VERSION } from './version.js';
 import { KEYS } from './storagekeys.js';
+import { recoveredCounts } from './devwarn.js'; // #1653: opgevangen fouten per plek in het rapport
 
 const STORE_KEY = KEYS.errorLog;
 const MAX = 40;
@@ -124,6 +125,8 @@ export function clearErrorLog() {
 export function errorReport() {
   let ctx = {};
   try { ctx = context() || {}; } catch (e) { /* ignore */ }
+  let recovered = [];
+  try { recovered = recoveredCounts(); } catch (e) { /* het rapport blijft werken */ }
   const head = [
     `GDE Groningen ${VERSION} · foutrapport ${new Date().toISOString()}`,
     `Platform: ${typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? 'desktop (' + window.gdeDesktop.platform + ')' : 'browser'}`,
@@ -131,6 +134,7 @@ export function errorReport() {
     ctx.settings ? `Instellingen: ${ctx.settings}` : '',
     ctx.gpu ? `GPU-klasse: ${ctx.gpu}` : '',
     ...[reportExtra, ...extraMeer].flatMap((fn) => { try { return fn() || []; } catch (e) { return []; } }),
+    recovered.length ? `Opgevangen fouten per plek: ${recovered.slice(0, 12).map(([k, n]) => `${k} ${n}x`).join(', ')}${recovered.length > 12 ? ` (+${recovered.length - 12} plekken)` : ''}` : '',
     `${entries.length} meldingen`,
   ].filter(Boolean);
   const body = entries.slice().reverse().map((e) => [

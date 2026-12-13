@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Foutrapport (#1653): opgevangen fouten tellen nu altijd per plek, ook als het spel ze niet meldt, en het foutrapport toont die telling. Elke speler heeft zijn eigen rapport; er gaat niets naar buiten.
 - Geluid, verstaanbaar gesprek (#1649): onder een gesprek of ondertitelde scène zakt de muziek nu 12 dB in plaats van 6, zodat je Tammo en Tessa verstaat zonder de ondertitel. Elke speler hoort dit in zijn eigen mix; de luistersessie van de eigenaar stelt de waarde bij.
 - Toegankelijkheid, Meer tijd (#1655): de hulpoptie Meer tijd rekt nu elke tijdslimiet van bijbanen en minigames, niet alleen die van missies; wedstrijden tegen andere spelers blijven voor iedereen even lang. Samen spelen: de instelling is van elke speler zelf; een gezamenlijke wedstrijdronde rekt niet mee.
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).
