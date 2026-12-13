@@ -613,6 +613,8 @@ export function furnitureColliders(items) {
       case 'lattenhek': out.push({ kind: 'lattenhek', x: it.x, y: it.y, r: 0.06, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'schutting': out.push({ kind: 'schutting', x: it.x, y: it.y, r: 0.08, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'kabelkast': out.push({ kind: 'elecbox', x: it.x, y: it.y, r: 0.3, half: 0.3, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'laadpaal': out.push({ kind: 'elecbox', x: it.x, y: it.y, r: 0.2, half: 0.15, angle: it.a, key: it.key, pieceGeo: it.k }); break; // #1663: een laadpaal is een zuil met stroom: net als de kabelkast
+      case 'parkeerautomaat': out.push({ kind: 'elecbox', x: it.x, y: it.y, r: 0.22, half: 0.18, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'plantenbak': out.push({ kind: 'planter', x: it.x, y: it.y, r: 0.42, half: 0.5, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'afvalzuil': out.push({ kind: 'container', x: it.x, y: it.y, r: 0.38, key: it.key, pieceGeo: it.k }); break;
       case 'bord30': case 'voorrangsbord': out.push({ kind: 'signpost', x: it.x, y: it.y, r: 0.08, key: it.key, pieceGeo: it.k }); break;

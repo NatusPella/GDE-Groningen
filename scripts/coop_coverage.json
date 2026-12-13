@@ -2465,6 +2465,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "papi",
+   "reden": "Golf 7 #1635: pure PAPI-lampenlogica (te hoog of te laag aanvliegen) uit de eigen positie en hoek; elke speler berekent zijn eigen glijpad, niets over het net."
+  },
+  {
+   "glob": "homevoordeel",
+   "reden": "Golf 7 #1671: pure keuze van één voordeel per woning bij het wakker worden; per speler en lokaal, een gast past alleen zijn eigen pantser aan, geen hostrecht."
+  },
+  {
    "glob": "wegdekklank",
    "reden": "Golf 7 #1651: pure keuze van het wegdekgeluid (klinkers, grind) uit het wegdek onder je eigen voertuig; elke speler hoort zijn eigen weg, niets over het net."
   },
