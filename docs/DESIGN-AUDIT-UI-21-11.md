@@ -89,7 +89,7 @@ Deze lijst komt uit dezelfde telling als de ratel en `node scripts/ds3_dekkingli
 
 <!-- ds3-dekkinglijst:begin -->
 
-Totaal nog te doen: kleur 1, glas 111, oud 1, font 11, klein 1, lus 0, lang 0, emoji 0, svg 31 in 55 bestanden (bewust buiten de telling: 22).
+Totaal nog te doen: kleur 1, glas 111, oud 0, font 11, klein 1, lus 0, lang 0, emoji 0, svg 31 in 54 bestanden (bewust buiten de telling: 22).
 
 | bestand | kleur | glas | oud | font | klein | lus | lang | emoji | svg |
 |---|---|---|---|---|---|---|---|---|---|
@@ -115,7 +115,6 @@ Totaal nog te doen: kleur 1, glas 111, oud 1, font 11, klein 1, lus 0, lang 0, e
 | `game/js/reisrit.js` |  |  |  | 1 | 1 |  |  |  |  |
 | `game/js/sfx/menunav.js` |  | 2 |  |  |  |  |  |  |  |
 | `game/js/storycontact.js` |  | 2 |  |  |  |  |  |  |  |
-| `game/js/a11y.css` |  |  | 1 |  |  |  |  |  |  |
 | `game/js/achievementicons.js` |  |  |  |  |  |  |  |  | 1 |
 | `game/js/achievements.js` |  |  |  |  |  |  |  |  | 1 |
 | `game/js/achievementsui.js` |  |  |  |  |  |  |  |  | 1 |
