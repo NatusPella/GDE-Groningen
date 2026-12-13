@@ -62,5 +62,8 @@ const gw = { money: 300, health: 100, addMessage: () => {} };
 ok(gastVerkeersboete(gw, 'bestaatniet') === 0 && gw.money === 300, 'an unknown kind costs nothing');
 const paid = gastVerkeersboete(gw, 'roodLicht');
 ok(paid > 0 && gw.money < 300, 'the guest pays from his own money');
+import { readFileSync } from 'node:fs';
+const hud = readFileSync(new URL('../game/js/hud_panel.js', import.meta.url), 'utf8');
+ok(hud.includes('limitSign(') && /sp-limiet/.test(hud), 'the HUD shows the limit sign beside the meter (source scan)');
 console.log(`speedlimit_offences_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Maximumsnelheid naast de snelheidsmeter (audit voertuigen, B3): een rond bordje met de limiet van de weg onder je wielen; geel boven de limiet, rood als je over de marge bent waar een agent of flitspaal beboet. Alleen in een auto of bromfiets; de trein, boot, heli en fiets hebben geen bord. Per speler op zijn eigen scherm, ook voor een gast aan het stuur. Nog niet in beeld bekeken.
 - Samen spelen, achter het stuur (audit voertuigen, B1): een gast die zelf rijdt of het stuur kreeg, kan nu ook toeteren (H), knipperen ([ ] en P), handmatig schakelen (. en , als hij zelf op handmatig staat) en fietstrucs doen (Ctrl). Dat gaat mee in het bestaande invoerbericht, zonder nieuw bericht; een gast rijdt niet meer op de schakelstand van wie het spel opende. Geen hostrecht: iedereen heeft dezelfde knoppen. Nog niet in beeld bekeken.
 - Samen spelen, op bezoek (#1561): je ziet welke veilige huizen van medespelers zijn en kunt bij een huis dat een medespeler openstelt de kamer in (E bij de deur). Zijn bed, kast en garage blijven van hem; in het menu van je eigen huis kies je of bezoek mag. Een eigen politieauto bestuur je ook in andermans sessie, en bij de rondvaart kan een meespeler de schipper zijn (#1565). Nog niet in beeld bekeken.
 - Samen spelen, rondvlucht en Kadedienst (#1563, #1568): een gast vliegt of vaart zijn eigen dienst; zie de regel bij #1568. Nog niet in beeld bekeken.
