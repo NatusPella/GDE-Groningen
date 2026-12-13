@@ -58,7 +58,7 @@ export function previewVehicle(spec) {
     isBike: spec.kind === 'bike', isScooter: spec.kind === 'scooter', isBoat: spec.kind === 'boat', isHeli: spec.kind === 'heli',
     ...(spec.flags || {}),
     ...(spec.tune ? { look: spec.tune } : {}), // de uiterlijk-tuning (vehiclelook.js)
-    health: 100,
+    health: 100, pristine: true, // een voorbeeld in garage of winkel is schoon: geen vuil, roest of plakker (vehiclewear.js)
   };
 }
 

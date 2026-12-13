@@ -77,7 +77,7 @@ Reserve (als een scherm niet haalbaar is): Samen spelen met vier vensters (spele
 
 - [ ] `gh` op het PATH (`export PATH="$PATH:/c/Program Files/GitHub CLI"`), anders stopt `release.sh` na tag en push met exit 127.
 - [ ] `cd desktop && npm run release -- minor --world`: nieuwe functies, dus een minor (0.65.0). Lokaal komen de Windows-exe en de wereld; het script zet de medewerkers alleen in een comment op issue #116.
-- [ ] Actions-builds na de release: `node scripts/release_builds.mjs v0.65.0` (macOS-dmg, Linux AppImage en tar.gz, Android-debug-APK via `workflow_dispatch`; ca. 65 tot 115 van de 2000 gratis minuten, zie [RELEASEN.md](RELEASEN.md)). De workflows moeten op `main` staan.
+- [ ] Actions-builds na de release: `node scripts/release_builds.mjs v0.65.0` (macOS-dmg, Linux AppImage en tar.gz, Android-debug-APK via `workflow_dispatch`; gratis op een publieke repo; max 20 gelijktijdige jobs, zie [RELEASEN.md](RELEASEN.md)). De workflows moeten op `main` staan.
 - [ ] Installatietest op een schone map: exe starten, nieuw spel, opening overslaan met Spatie, hoofdmenu toont 0.65.0.
 - [ ] Samen-spelen-rooktest met host en twee of drie gasten ([SPEELGIDS-VIER-SPELERS.md](SPEELGIDS-VIER-SPELERS.md)).
 - [ ] Pages (apart besluit, ADR 0046): na de release de workflow `pages-deploy.yml` starten; de wereld komt uit `gde-world.tgz` van de release.

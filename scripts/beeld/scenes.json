@@ -340,6 +340,7 @@
           "wacht": 30
         }
       ]
-    }
+    },
+    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
   ]
 }

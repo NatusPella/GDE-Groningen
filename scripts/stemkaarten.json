@@ -1,8 +1,8 @@
 {
   "_noot": "Stemkaarten en proefzinnen per personageblad (#1367). Bron: docs/verhaal/bijbel-28-11/01-verhaal-en-personages.md §2; afleiding en regels: scripts/lib/stemkaart.mjs en scripts/stemkaarten_test.mjs. Alleen data: er is niets opgenomen en niets beluisterd. 'opname' is de spreker zoals hij in de tts.json van de clips staat (dan moet de stem kloppen met de opgenomen clips); zonder 'opname' is de stem een voorstel ('voorstel': true) en vraagt 'onderscheid' hoe hij zich van de deelstem onderscheidt. Gronings en Fries in de proefzinnen zijn concept tot een kenner ze nalas (docs/verhaal/GRONINGS-20-SPREEKTEKSTEN.md).",
   "bladen": [
-    { "id": "tammo", "naam": "Tammo Wierenga", "opname": "Tammo", "leeftijd": 24, "geslacht": "m", "dialect": "2", "rol": "hoofdfiguur, droog en deadpan", "stijl": ["droog", "kort", "deadpan"], "stem": "Orus", "eerst": "H1",
-      "proef": [{ "tekst": "Moi. Kon minder.", "ondertitel": "Hoi. Het kon minder." }, { "tekst": "Ik zeg niks. Dat is ook een antwoord." }] },
+    { "id": "tammo", "naam": "Tammo Wierenga", "opname": "Tammo", "leeftijd": 24, "geslacht": "m", "dialect": "0", "rol": "hoofdfiguur, droog en deadpan", "stijl": ["droog", "kort", "deadpan"], "stem": "Orus", "eerst": "H1",
+      "proef": [{ "tekst": "Hoi. Dat had beter gekund." }, { "tekst": "Ik zeg niks. Dat is ook een antwoord." }] },
     { "id": "tessa", "naam": "Tessa Mulder", "opname": "Anita", "leeftijd": 24, "geslacht": "v", "dialect": "0", "rol": "hoofdfiguur, de slimme leider", "stijl": ["snel", "ad rem", "lacherig"], "stem": "Callirrhoe", "eerst": "H1",
       "proef": [{ "tekst": "Tammo. Tám-mo. Rijden, niet praten." }, { "tekst": "Dat regel ik wel even." }] },
     { "id": "beppe", "naam": "Beppe, Hinke Wiersma", "opname": "Beppe", "leeftijd": 88, "geslacht": "v", "dialect": "F2", "rol": "Tammo's Friese oma", "stijl": ["zacht", "nuchter", "vragend"], "stem": "Aoede", "eerst": "H1",

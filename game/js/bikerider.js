@@ -50,7 +50,7 @@ export function requestRiderOff(v, ca, sa, weapon, opts = {}) {
 //   zwaar   (7 - 12,5): bloedspatten en een grote plas, lange val, ernstige schade
 //   dood    (>= 12,5): kan sterven; het lichaam blijft heel (geen uiteenspatten bij een val van de fiets) en bloedt uit
 // Kinderen krijgen nooit bloed (isMinor), het bloed zelf volgt de instelling 'gore' (gore3d.js). Puur.
-export const RIDER_TIERS = Object.freeze({ schram: 0, letsel: 4, zwaar: 7, dood: 12.5 });
+const RIDER_TIERS = Object.freeze({ schram: 0, letsel: 4, zwaar: 7, dood: 12.5 });
 export function riderInjury({ bikeSpeed = 0, closing = 0, melee = false, isMinor = false } = {}) {
   const f = (v) => (Number.isFinite(v) ? Math.abs(v) : 0);
   const impact = f(bikeSpeed) + f(closing) * (melee ? 0.9 : 0.6);
