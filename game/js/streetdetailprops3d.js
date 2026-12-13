@@ -283,6 +283,18 @@ function brievenbus() {
   return B.build();
 }
 
+// Huisnummerpaaltje naast de voordeur (#1353): een blauw geëmailleerd bordje met een witte rand en twee lichte cijferbalken op een
+// laag paaltje. Voorkant +x. Geen leesbaar cijfer: het is low-poly, het leest als nummer.
+function huisnummer() {
+  const B = new GeoBuilder(1);
+  B.box(-0.02, 0.5, 0, 0.05, 1.0, 0.05, IJZER);                               // paaltje naast de deur
+  B.box(0, 1.1, 0, 0.02, 0.17, 0.26, 0xf1efe6);                               // rand
+  B.box(0.012, 1.1, 0, 0.012, 0.13, 0.22, 0x2a4f8a);                          // blauw veld
+  B.box(0.02, 1.1, -0.045, 0.01, 0.08, 0.035, 0xf1efe6);                      // eerste cijfer
+  B.box(0.02, 1.1, 0.045, 0.01, 0.08, 0.035, 0xf1efe6);                       // tweede cijfer
+  return B.build();
+}
+
 // Een carport naast een woonhuis (#1353): vier stalen palen, een licht hellend dak met dakgoot en een tegelvloer. De lange kant
 // langs +x (de auto rijdt in +x), 5,4 m lang en 3,0 m breed.
 function carport() {
@@ -337,5 +349,5 @@ export const STREETDETAIL_MAKERS = {
   fietszwart: () => fiets(0x25282b, true),
   fietsrood: () => fiets(0x9c2f27, false),
   fietsblauw: () => fiets(0x2c4f7c, false),
-  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel,
+  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer,
 };

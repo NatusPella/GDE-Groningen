@@ -24,7 +24,7 @@ import { boxOf } from './tileplace.js';
 import { pointInPolygon, polygonBounds } from './util.js';
 import { mulberry32 } from './rng.js';
 
-export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel'];
+export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer'];
 export const DETAIL_RULES = {
   houseMin: 25, houseMax: 450, houseLevels: 3, flatMin: 450, yardMin: 180, yardMax: 1500,
   sidewalk: 1.7,            // m tussen het hekje en de rand van de weg
@@ -240,6 +240,11 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
     const doorU = Math.round((rnd() - 0.5) * halfT * 0.9 * 2 * 2) / 2;
     const gd = Math.min(space - R.sidewalk, R.gardenMax);
     const style = rnd();
+    // huisnummerbord naast de voordeur, tegen de gevel (een laag paaltje, alleen waar ruimte is)
+    if (halfT >= 2 && rnd() < 0.85) {
+      const u = doorU + (doorU > 0 ? -0.8 : 0.8), [x, y] = at(u, 0.5);
+      if (Math.abs(u) < halfT - 0.2 && rowOk(u, 0.5, { house: 0.2, road: 0.4 }) && !taken(x, y, 0.6)) { put({ k: 'huisnummer', x, y, a: faceA }); claim(x, y); }
+    }
     if (gd >= 1.5 && halfT >= 2) {
       // voortuin: de haag of het hekje op gd van de gevel, over de hele breedte met een opening bij het tuinpad
       const u0 = -halfT - 0.1, u1 = halfT + 0.1, gate = 0.65;

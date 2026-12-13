@@ -271,6 +271,10 @@ export const PROP_REGISTER = {
     nl: 'Brievenbus op een paal', bouwer: 'brievenbus', gebruik: ['buiten'],
     norm: { tris: [60, 130], kleuren: 5, maat: [0.32, 1.3, 0.44], eisen: ['stalen paal met voet', 'rode bus met gebogen dak', 'gleuf en klep', 'naambordje'] },
   },
+  huisnummer: {
+    nl: 'Huisnummerpaaltje', bouwer: 'huisnummer', gebruik: ['buiten'],
+    norm: { tris: [50, 110], kleuren: 3, maat: [0.07, 1.19, 0.26], eisen: ['laag stalen paaltje', 'blauw veld met witte rand', 'twee cijferbalken'] },
+  },
   carport: {
     nl: 'Carport', bouwer: 'carport', gebruik: ['buiten'],
     norm: { tris: [110, 220], kleuren: 5, maat: [5.4, 2.5, 3.0], eisen: ['vier stalen palen', 'licht hellend dak', 'balken en een dakgoot', 'tegelvloer met voegen'] },

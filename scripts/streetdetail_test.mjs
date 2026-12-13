@@ -136,6 +136,7 @@ ok(items.filter((it) => it.k === 'bermpaal' && it.y > 190 && it.y < 215).length 
   const d = detailForTile({ x0: 0, y0: 0, size: 1000, roads, buildings, water: [], rails: [] });
   const c = kinds(d);
   ok((c.brievenbus || 0) >= 2, 'voortuinen krijgen brievenbussen', JSON.stringify(c));
+  ok((c.huisnummer || 0) >= 3, 'huizen krijgen een huisnummerpaaltje naast de deur', JSON.stringify(c));
   ok((c.carport || 0) >= 1, 'een ruim huis krijgt soms een carport', JSON.stringify(c));
   ok((c.pallets || 0) >= 1, 'een bedrijfsterrein krijgt pallets', JSON.stringify(c));
   ok((c.speeltoestel || 0) >= 1, 'een flat met gras krijgt een speeltoestel', JSON.stringify(c));

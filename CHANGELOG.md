@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Woonhuizen hebben een huisnummerpaaltje naast de voordeur (#1353): een blauw bordje met witte rand op een laag paaltje. Samen spelen: het komt uit de kaartgegevens en staat voor iedereen op dezelfde plek.
 - De wallen van Vesting Bourtange hebben geen vangrail meer langs de kruin: het zijn aarden wallen met grashelling (#1221). Samen spelen: gelijk voor iedereen, het zit in de wereldgegevens.
 - Op parken spelen soms voetballers op een veldje (#1316): vier paaltjes als doel, een spits, verdediger, keeper en een wisselspeler die mopperen of bellen. Samen spelen: de scène kan bij elke speler beginnen en iedereen ziet de paaltjes en de spelers.
 - Appingedam is het tweede erfgoedgebied (#1221): de oude kern langs het Damsterdiep krijgt klinkers, historische gevels, geen auto en geen bushokjes, met een warme sfeer en dorpsgeluid. Samen spelen: de regels zijn vast en gelijk voor iedereen.
