@@ -165,8 +165,8 @@ const shade = (hex, k) => { const r = (hex >> 16 & 255) * k, g = (hex >> 8 & 255
 // fit = carBodyFit(v) voor personenauto's; anders een schatting uit de afmetingen (frietwagen, bus, boot).
 function fitOf(v, fit, H) {
   const L = v.model.len || 4;
-  if (fit) return { ...fit, deck: fit.deck ?? fit.belt, hood: fit.hood ?? fit.belt - 0.1, fw: fit.fw ?? L / 2 - 0.85, rw: fit.rw ?? -L / 2 + 0.95, car: true };
-  return { belt: H * 0.55, roof: H, hood: H * 0.55, deck: H * 0.55, xA: L / 2 - 0.5, xB: L / 4, xC: -L / 4, xD: -L / 2 + 0.3, fw: L / 2 - 0.9, rw: -L / 2 + 1.0, car: false };
+  if (fit) return { ...fit, deck: fit.deck ?? fit.belt, hood: fit.hood ?? fit.belt - 0.1, fw: fit.fw ?? L / 2 - 0.85, rw: fit.rw ?? -L / 2 + 0.95, wr: fit.wr ?? 0.32, car: true };
+  return { wr: 0.32, belt: H * 0.55, roof: H, hood: H * 0.55, deck: H * 0.55, xA: L / 2 - 0.5, xB: L / 4, xC: -L / 4, xD: -L / 2 + 0.3, fw: L / 2 - 0.9, rw: -L / 2 + 1.0, car: false };
 }
 
 // De bouwstenen van één look; geeft een Acc met dozen en stickers (alles in lokale voertuigcoördinaten, +x vooruit).
@@ -203,26 +203,40 @@ export function buildAddons(look, kind, v, fit, H = 1.6) {
     if (cell !== undefined) { const w = Math.min(1.7, L * 0.4); for (const s of kind === 'snackwagen' ? [-1] : [1, -1]) A.decal(-L * 0.05, f.belt * 0.62, s * (hw + 0.012), w, w * CELL_H / CELL_W, s, cell); }
   }
   if (f.car && has('spoiler')) {
-    const y = f.deck, x = -hl + 0.2;
-    if (look.spoiler === 'lip') A.box(-hl + 0.08, y + 0.05, 0, 0.16, 0.05, W * 0.78, accent);
-    else if (look.spoiler === 'duck') A.rotBox(-hl + 0.1, y + 0.07, 0, 0.12, 0.1, W * 0.84, accent, 0.5);
-    else {
-      const h = look.spoiler === 'gt' ? 0.42 : 0.26;
-      for (const z of [-W * 0.3, W * 0.3]) A.box(x, y + h / 2, z, 0.06, h, 0.06, DARK);
-      A.box(x, y + h + 0.02, 0, 0.34, 0.05, W * 0.92, accent);
-      if (look.spoiler === 'gt') for (const z of [-W * 0.46, W * 0.46]) A.box(x, y + h, z, 0.34, 0.14, 0.03, accent);
+    // De kont van de romp loopt vanaf xD omlaag (deck - 0.05 op -hl + 0.08); de spoiler zit op het dek zelf, niet erboven.
+    // Bij een achterruit die schuin tot vlak voor de kont loopt (hatch, SUV) staat hij helemaal achteraan, anders snijdt de
+    // voorkant van de vleugel door het glas (#1549).
+    const y = f.deck, x = -hl + (f.xD + hl > 0.5 ? 0.2 : 0.13);
+    // een bestelbus heeft zijn dek op het dak (2 m): daar past alleen een lip aan de dakrand, geen vleugel op stokken
+    if (look.spoiler === 'lip' || y > 1.8) A.box(x, y + 0.02, 0, 0.2, 0.07, W * 0.78, accent);
+    else if (look.spoiler === 'duck') {
+      A.box(x + 0.03, y, 0, 0.22, 0.05, W * 0.8, DARK); // de voet, op de kofferklep
+      A.rotBox(x - 0.04, y + 0.05, 0, 0.3, 0.045, W * 0.8, accent, -0.32); // de opgewipte achterkant
+    } else {
+      // stationwagen en SUV: de achterruit staat bijna rechtop tot aan de kont, dus de vleugel staat op de achterrand van het dak
+      const onRoof = f.xC + hl < 0.4, y0 = onRoof ? f.roof : y, x0 = onRoof ? f.xC - 0.1 : x;
+      const h = (look.spoiler === 'gt' ? 0.42 : 0.26) * (onRoof ? 0.6 : 1);
+      for (const z of [-W * 0.3, W * 0.3]) A.box(x0, y0 + h / 2 - 0.03, z, 0.06, h + 0.06, 0.06, DARK);
+      A.rotBox(x0, y0 + h + 0.02, 0, 0.34, 0.045, W * 0.9, accent, -0.1); // de achterrand wat omhoog, zoals een echte vleugel
+      if (look.spoiler === 'gt') for (const z of [-W * 0.45, W * 0.45]) A.box(x0, y0 + h + 0.03, z, 0.36, 0.17, 0.03, accent);
     }
   }
   if (f.car && has('kit')) {
+    // Alle delen overlappen de romp (geen zwevende planken) en laten de wielen vrij (#1549).
+    const R = f.wr + 0.09, wheels = [f.fw, f.rw];
+    const kit = look.kit === 'wide' ? shade(body, 0.85) : accent;
+    A.box(hl - 0.02, 0.3, 0, 0.22, 0.2, W * 0.94, DARK); // de lip voor: sluit op de onderkant van de neus aan
+    const gap = Math.max(0.3, (f.fw - f.rw) - 2 * R - (look.kit === 'wide' ? 0.3 : 0.1));
+    for (const s of [1, -1]) A.box((f.fw + f.rw) / 2, 0.31, s * (hw - 0.005), gap, 0.2, 0.1, kit); // drempel: onderrand van de flank
+    if (look.kit === 'wide') for (const s of [1, -1]) for (const x of wheels) A.archBand(x, f.wr, R, R + 0.1, hw - 0.01, hw + 0.06, s, kit);
     if (look.kit === 'rally') {
-      for (const s of [1, -1]) for (const x of [f.fw, f.rw]) A.box(x, 0.3, s * (hw + 0.03), 0.5, 0.3, 0.04, DARK);
+      for (const s of [1, -1]) for (const x of wheels) {
+        A.archBand(x, f.wr, R, R + 0.05, hw - 0.01, hw + 0.03, s, DARK); // zwarte wielkastrand
+        A.box(x - R - 0.02, 0.22, s * (hw - 0.16), 0.03, 0.24, 0.24, DARK); // modderflap achter het wiel
+      }
       for (const z of [-0.3, 0.3]) A.box(hl + 0.04, 0.45, z, 0.05, 0.5, 0.05, CHROME);
       A.box(hl + 0.04, 0.68, 0, 0.05, 0.05, 0.72, CHROME);
     }
-    const kit = look.kit === 'wide' ? body : accent;
-    A.box(hl - 0.04, 0.2, 0, 0.3, 0.08, W * 0.96, DARK);
-    for (const s of [1, -1]) A.box((f.fw + f.rw) / 2, 0.22, s * (hw + 0.012), (f.fw - f.rw) - 0.9, 0.12, 0.05, kit);
-    if (look.kit === 'wide') for (const s of [1, -1]) for (const x of [f.fw, f.rw]) A.box(x, 0.56, s * (hw + 0.04), 1.05, 0.2, 0.1, shade(body, 0.85));
   }
   if (f.car && has('diffuser') && look.diffuser === 'on') {
     A.box(-hl + 0.12, 0.17, 0, 0.5, 0.05, W * 0.7, DARK);
@@ -353,6 +367,18 @@ function cylinderAcc(A, r, w, hex, seg) { // schijf met de as langs z, naar deze
     A.tri([0, 0, z0], [p1[0], p1[1], z0], [p0[0], p0[1], z0], [0, 0, -1], col, [WHITE_UV[0], WHITE_UV[1]], [WHITE_UV[0], WHITE_UV[1]], [WHITE_UV[0], WHITE_UV[1]]);
   }
 }
+// een boog boven een wielas (een wielkastrand of verbreder): een band tussen rIn en rOut met een voorvlak op zOut en een
+// buitenwand op rOut tot de romp (zIn); side +1 = rechterflank (z positief), -1 = linker
+Acc.prototype.archBand = function archBand(cx, cy, rIn, rOut, zIn, zOut, side, hex, a0 = 0.14, a1 = Math.PI - 0.14, n = 7) {
+  const col = hexRgb(hex), pt = (r, a, z) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r, side * z];
+  for (let i = 0; i < n; i++) {
+    const t0 = a0 + ((a1 - a0) * i) / n, t1 = a0 + ((a1 - a0) * (i + 1)) / n, tm = (t0 + t1) / 2;
+    const i0 = pt(rIn, t0, zOut), i1 = pt(rIn, t1, zOut), o0 = pt(rOut, t0, zOut), o1 = pt(rOut, t1, zOut);
+    if (side > 0) this.quad(i1, i0, o0, o1, [0, 0, 1], col, WHITE_UV); else this.quad(i0, i1, o1, o0, [0, 0, -1], col, WHITE_UV);
+    const b0 = pt(rOut, t0, zIn), b1 = pt(rOut, t1, zIn), nrm = [Math.cos(tm), Math.sin(tm), 0];
+    if (side > 0) this.quad(b0, b1, o1, o0, nrm, col, WHITE_UV); else this.quad(b1, b0, o0, o1, nrm, col, WHITE_UV);
+  }
+};
 // een doos gedraaid om z (voor spaken), lokaal langs x gelegd
 Acc.prototype.rotBox = function rotBox(cx, cy, cz, sx, sy, sz, hex, a, axis = 'z') {
   const col = hexRgb(hex), ca = Math.cos(a), sa = Math.sin(a), hx = sx / 2, hy = sy / 2, hz = sz / 2;
@@ -496,7 +522,8 @@ export function applyVehicleLook(group, v, fit = null) {
     applyFinish(group, look);
     applyRims(group, look, kind);
     const key = ['ov', kind, v.model.name || '', v.model.len, v.model.wid, v.model.color, look.finish ? '' : '', lookSig(look)].join('|');
-    const geo = cached(key, () => buildAddons(look, kind, v, fit, H).geometry());
+    const fit2 = fit && ud.wheelRadius ? { ...fit, wr: ud.wheelRadius } : fit; // de wielkasten volgen de wielmaat van dit model
+    const geo = cached(key, () => buildAddons(look, kind, v, fit2, H).geometry());
     if (geo.attributes.position.count) {
       const mesh = new THREE.Mesh(geo, addonMaterial());
       mesh.name = 'lookOverlay';
