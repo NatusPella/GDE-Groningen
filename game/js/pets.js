@@ -15,14 +15,14 @@ import { getScene, disposeObject } from './scene3d.js';
 import { hoofdspeler } from './players.js';
 import { buildAnimalModel } from './animalmodels.js';
 import { buildCatMesh3D, animateWildlifeMesh3D } from './wildlife.js';
-import { loadBezit, saveBezit, dagVerval, volgt, aai } from './dierenbezit.js';
+import { loadBezit, loadBezitCached, saveBezit, dagVerval, volgt, aai } from './dierenbezit.js';
 import { KEYS } from './storagekeys.js';
 import { nieuwVolger, volgStap } from './petfollow.js';
 import { isInsideHome } from './home.js';
 import { insideInterior } from './interiors.js';
 import { devWarn } from './devwarn.js';
 
-const S = { dieren: new Map(), sig: '', t: 0, last: null, aaiDag: new Map() };
+const S = { dieren: new Map(), sig: '', t: 0, last: null, aaiDag: new Map(), cache: { raw: null, b: null } };
 const store = () => (typeof localStorage !== 'undefined' ? localStorage : null);
 const ground = (w, x, y) => (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(x, y, 0) || 0 : 0);
 const vandaag = (w) => { const d = w && w.calendar && w.calendar.day; return Number.isFinite(d) && d >= 1 ? Math.floor(d) : 0; };
@@ -78,7 +78,7 @@ export function updatePets(w, dt) {
   if (S.t >= 1 || !S.sig) {
     S.t = 0;
     const st = store();
-    let b = loadBezit(st, KEYS.dieren);
+    let b = loadBezitCached(st, KEYS.dieren, S.cache); // #1591: alleen ontleden als de opslag veranderd is
     const r = dagVerval(b, vandaag(w));
     if (r.bezit !== b) { b = r.bezit; saveBezit(st, KEYS.dieren, b); }
     if (r.dagen && b.dieren.some((x) => !volgt(x) && x.verzorgd + 10 * r.dagen >= 25)) w.addMessage && w.addMessage('Je huisdier is verwaarloosd en blijft thuis. Verzorg het in de Avondwinkel.', 5, { key: 'huisdier-thuis' });
