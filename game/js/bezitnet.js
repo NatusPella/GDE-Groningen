@@ -6,6 +6,7 @@
 
 import { attachCoop, setCoopEnsure } from './bezitlive.js';
 import { encodeIds, decodeIds, ID_RE, SPOT_RE, PER_PLAYER_PARCELS, encodeBuildings, decodeBuildings } from './bezitcoop.js';
+import { devWarn } from './devwarn.js';
 
 export const RATE_BURST = 40;                        // bezit-berichten die een gast achter elkaar mag sturen (review 22-11, B3) ...
 export const RATE_PER_S = 8;                         // ... en daarna per seconde (token bucket per slot, aan de kant van de host)
@@ -154,7 +155,7 @@ export function handleBezit(world, body, van, transport) {
     if (body.a === 'hello') {
       if (o.helloVan.has(van)) return true;                                // een hello per verbinding: opnieuw sturen vult de laag niet
       o.helloVan.add(van);
-      try { handelJoin(van, world); } catch (e) { /* de handel is bonus */ }
+      try { handelJoin(van, world); } catch (e) { devWarn('bezitnet', e); }
       const t = stamp(o);                                                  // de host stempelt de tijd zelf: wat de gast zegt over t telt niet (review 22-11, B2)
       const ids = decodeIds(body.ids, PER_PLAYER_PARCELS);
       for (const c of chunks(ids)) net.claims.adopt(from, name, color, encodeIds(c), t);
@@ -193,7 +194,7 @@ export function handleBezit(world, body, van, transport) {
   // client: een bericht van de host
   if (body.a === 'sync') { if (typeof body.from === 'string') net.claims.adopt(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
   if (body.a === 'pd-sync') { if (typeof body.from === 'string') net.claims.adoptBuildings(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
-  if (body.a === 'drop') { if (typeof body.from === 'string') { net.claims.drop(body.from); const sl = slotOfId(body.from); if (sl !== null) { try { handelLeave(sl, world); } catch (e) { /* idem */ } } } return true; }
+  if (body.a === 'drop') { if (typeof body.from === 'string') { net.claims.drop(body.from); const sl = slotOfId(body.from); if (sl !== null) { try { handelLeave(sl, world); } catch (e) { devWarn('bezitnet', e); } } } return true; }
   if (body.a === 'snack-work') { handleSnackWork(world, body, 0, o, transport); return true; }
   if (body.a === 'snack-handel') { handleSnackHandel(world, body, 0, o, transport); return true; }
   if (body.a === 'snack-kermis') { handleSnackKermis(world, body, 0, o, transport); return true; }
@@ -224,7 +225,7 @@ export function dropSlot(world, slot, transport) {
   if (!o || !o.isHost) return 0;
   const from = slotId(slot);
   const n = o.net.claims.drop(from);
-  try { handelLeave(slot, world); } catch (e) { /* idem */ }
+  try { handelLeave(slot, world); } catch (e) { devWarn('bezitnet', e); }
   o.helloVan.delete(slot); o.rate.delete(slot);                            // een nieuwe gast op deze plek mag weer een hello sturen
   for (const s of transport.guests()) if (s !== slot) transport.toGuest(s, { k: 'bezit', a: 'drop', from });
   return n;
@@ -238,10 +239,10 @@ export function transportOf(world) {
   const n = world && world.coopNet;
   if (!n) return null;
   if (n.role === 'host' && n.hub) {
-    return { role: 'host', toGuest: (slot, body) => { try { n.hub.announce(body, slot); } catch (e) { /* gast weg */ } },
+    return { role: 'host', toGuest: (slot, body) => { try { n.hub.announce(body, slot); } catch (e) { devWarn('bezitnet', e); } },
       guests: () => n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding !== 'lost').map((s) => s.slot) };
   }
-  if (n.role === 'client' && n.session) return { role: 'client', toHost: (body) => { try { n.session.sendEvent(body); } catch (e) { /* geen verbinding */ } }, guests: () => [] };
+  if (n.role === 'client' && n.session) return { role: 'client', toHost: (body) => { try { n.session.sendEvent(body); } catch (e) { devWarn('bezitnet', e); } }, guests: () => [] };
   return null;
 }
 // Een transport per sessie: dezelfde sessie geeft hetzelfde object terug zodat ensureBezitNet niet steeds opnieuw begint.

@@ -5,6 +5,7 @@
 
 import { createClubSessie } from './voetbalclubsessie.js';
 import * as CL from './voetbalcarrierelive.js';
+import { devWarn } from './devwarn.js';
 
 export const MAX_SLOT = 15;
 const SLEUTELS = new Set(['t', 'v', 'id', 'yes', 'club', 'player', 'amount', 'fout', 'home', 'away', 'gf', 'ga', 'ok']);
@@ -128,9 +129,9 @@ export function clubEvent(world, body, van = 0) {
 // Een speler is weg: zijn open voorstellen vervallen (er gebeurt nooit iets zonder ja).
 export function clubLeave(world, slot) {
   const sw = world && world.clubSessie, n = world && world.coopNet;
-  if (sw && sw.sessie && slot >= 1) { try { sw.sessie.valtWeg(slotNaarId(slot)); } catch (e) { /* de sessie is al weg */ } }
+  if (sw && sw.sessie && slot >= 1) { try { sw.sessie.valtWeg(slotNaarId(slot)); } catch (e) { devWarn('voetbalclubnet', e); } }
   // de host meldt het vertrek aan de anderen (m.t 'x'), zodat ook zij zijn open voorstellen laten vallen
-  if (n && n.role === 'host' && n.hub && slot >= 1) for (const sp of n.hub.roster.spelers) if (sp.slot >= 1 && sp.slot !== slot && sp.verbinding !== 'lost') { try { n.hub.announce({ k: 'club', to: sp.slot, from: slot, m: { t: 'x' } }, sp.slot); } catch (e) { /* die gast is ook weg */ } }
+  if (n && n.role === 'host' && n.hub && slot >= 1) for (const sp of n.hub.roster.spelers) if (sp.slot >= 1 && sp.slot !== slot && sp.verbinding !== 'lost') { try { n.hub.announce({ k: 'club', to: sp.slot, from: slot, m: { t: 'x' } }, sp.slot); } catch (e) { devWarn('voetbalclubnet', e); } }
 }
 export function clubStop(world) { if (world) world.clubSessie = null; }
 

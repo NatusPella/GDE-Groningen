@@ -5,6 +5,7 @@ import { probe } from './hitchprobe.js';
 import { makeLatch, tapActions } from './holdlatch.js';
 import { notePadArrow } from './inputdevice.js';
 import { lookAllowed } from './menugate.js';
+import { devWarn } from './devwarn.js';
 
 // With Shift held e.key is '!' etc., so digits are also tracked via e.code.
 function digitFromCode(code) {
@@ -139,7 +140,7 @@ export class Input {
         this.mouse.dy += e.movementY || 0;
       }
     });
-    document.addEventListener('pointerlockerror', () => { if (this._lockAsked != null && this._lockReden === 'terug' && !this.mouse.locked && this.onLockHint) { try { this.onLockHint(); } catch (e) { /* zie tryLock */ } } this._lockAsked = null; });
+    document.addEventListener('pointerlockerror', () => { if (this._lockAsked != null && this._lockReden === 'terug' && !this.mouse.locked && this.onLockHint) { try { this.onLockHint(); } catch (e) { devWarn('input', e); } } this._lockAsked = null; });
     document.addEventListener('pointerlockchange', () => {
       this.mouse.locked = !!document.pointerLockElement;
       this.mouse.dx = 0; this.mouse.dy = 0; // #1553: wat zich opstapelde rond het verliezen of terugkrijgen van de lock is geen draai
@@ -250,7 +251,7 @@ export class Input {
     this._lockReden = reden;
     const failed = () => {
       this._lockAsked = null;
-      if (reden === 'terug' && !this.mouse.locked && this.onLockHint) { try { this.onLockHint(); } catch (e) { /* een hint mag het spel nooit stoppen */ } } // #1526: de muis terugvragen na het menu mislukte: zeg wat de speler doet
+      if (reden === 'terug' && !this.mouse.locked && this.onLockHint) { try { this.onLockHint(); } catch (e) { devWarn('input', e); } } // #1526: de muis terugvragen na het menu mislukte: zeg wat de speler doet
       if (!gesture || this.mouse.locked) return;
       if (now - (this._lockFailedAt ?? -Infinity) < LOCK_FAIL_GAP_MS) return; // one refusal per gap
       this._lockFailedAt = now;
