@@ -13,7 +13,7 @@ import { machineUitOverdracht } from './boerderijwereld.js';
 
 const KAPOT_POGINGEN = 12;   // een kapot ding kan pas kapot als de prop is ingeladen: elke 3 s opnieuw, hoogstens zo vaak
 const KAPOT_WACHT_MS = 3000;
-const KEY_RE = /^([a-z]+)@(-?\d+),(-?\d+)$/;
+const KEY_RE = /^([a-z][a-z0-9]*)@(-?\d+),(-?\d+)$/;
 const MAX_VOERTUIGEN = 16;
 // het model van een voertuig uit de momentopname en de kleuren die erbij horen (#452)
 const MODEL_EXTRA = [POLICE_MODEL, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, ...Object.values(MACHINE_MODELLEN)];

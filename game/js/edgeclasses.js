@@ -25,7 +25,8 @@ export const EDGE_CLASSES = Object.freeze({
     source: Object.freeze({ section: 'FURNITURE', k: 'hedge', osm: ['barrier=hedge'] }),
     height: 1.4, // m, als OSM er geen height bij geeft
     visual: Object.freeze({ bodyH: 1, depth: 0.9, capH: 0.2, capDepth: 0.7, body: 0x3f6a30, cap: 0x4a7838, rol: 'groen' }),
-    collider: Object.freeze({ kind: 'heg', r: 0.4, static: true }), // top = de hoogte van het stuk
+    // top = de hoogte van het stuk; tot softMaxH (1,2 m) is het een rem (soft, klasse R van impactclasses.js), erboven een breekbaar stuk (kind 'heg', klasse M)
+    collider: Object.freeze({ kind: 'heg', r: 0.4, static: true, softMaxH: 1.2 }),
   }),
   // Hek (barrier=fence): dun hek, breekt bij een flinke klap (breakables.js 'hek'), een stuk dat stuk is blijft weg tot het terugkomt.
   fence: Object.freeze({
@@ -49,7 +50,12 @@ export const EDGE_CLASSES = Object.freeze({
 export function edgeCollider(cls, it) {
   const c = EDGE_CLASSES[cls].collider;
   const out = { kind: c.kind, x: it.x, y: it.y, r: c.r, half: it.s / 2, angle: it.a, key: it.key };
-  if (c.static) { out.static = true; out.top = it.h !== undefined ? it.h : EDGE_CLASSES[cls].height; }
+  if (c.static) {
+    const top = it.h !== undefined ? it.h : EDGE_CLASSES[cls].height;
+    out.top = top;
+    if (c.softMaxH && top > c.softMaxH) out.breakable = true; // een hoge heg is geen vaste muur: hij breekt (klasse M)
+    else { out.static = true; if (c.softMaxH) out.soft = true; }
+  }
   return out;
 }
 

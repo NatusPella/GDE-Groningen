@@ -50,6 +50,12 @@ export function wallImpactDamage(closing) {
   return clamp((closing - IMPACT.wallSpeed) * IMPACT.wallPerMps, 0, IMPACT.wallMax);
 }
 
+// Eén klap tegen vast spul op het land: de zwaarste klap (muur, gebouw, vast prop) volgt de muurformule; raakte de auto ook een
+// boomstam, dan telt die met de propformule en de boomfactor, dezelfde drempel als een boom in de stad (6 m/s). De zwaarste van de twee.
+export function solidImpactDamage(worst, treeClosing = 0) {
+  return Math.max(wallImpactDamage(worst), propImpactDamage(treeClosing, { tree: true }));
+}
+
 // Neerkomen na een sprong of van een rand: de neerwaartse snelheid op het moment
 // van de landing.
 export function landingImpactDamage(hit) {

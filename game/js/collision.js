@@ -6,7 +6,7 @@ import { buildingAt } from './tileplace.js';
 import { resolveWalkerProps } from './breakables.js';
 import { countryWeight } from './countryfield.js';
 import { pushOutOfPlan } from './countryplan.js';
-import { pushOutOfTrunks, pushOutOfWalls, pushOutOfSolids } from './countrywalls.js';
+import { pushOutOfTrunks, pushOutOfSolids } from './countrywalls.js';
 import { pushOutOfRails, COUNTRY_RAIL_H } from './countryrails.js';
 import { resolveRailings } from './bridgerails.js';
 import { resolveElevWalls } from './elevation.js';
@@ -133,8 +133,6 @@ export function resolveBuildingCollisions(x, y, radius, map, hop = 0, walls = fa
     if (atStreet && pushOutOfSolids(o, radius, hop)) { x = o.x; y = o.y; }
     o.x = x; o.y = y;
     if (atStreet && hop < COUNTRY_RAIL_H && pushOutOfRails(o, radius)) { x = o.x; y = o.y; }
-    o.x = x; o.y = y;
-    if (atStreet && walls && hop < 0.5 && pushOutOfWalls(o, radius)) { x = o.x; y = o.y; }
   }
   return [x, y];
 }

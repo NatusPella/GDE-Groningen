@@ -11,6 +11,7 @@ import { exempt } from './trafficlaw.js';
 import { beleidBoetekorting } from './beleidswinkel.js';
 import { euro } from './geldtekst.js';
 import { hash3 } from './rng.js';
+import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
 
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
@@ -128,9 +129,10 @@ export function updateFlitspaal(dt, world) {
   }
 }
 
-export function streamFlitspaalProps(world, px, py) {
+export function streamFlitspaalProps(world, px, py, points) {
+  const pts = streamPointsOf(points, px, py);
   for (const cam of world.flitspaalen || []) {
-    const near = Math.abs(cam.px - px) < PROP_RADIUS && Math.abs(cam.py - py) < PROP_RADIUS;
+    const near = nearAnyPlayer(pts, cam.px, cam.py, PROP_RADIUS);
     if (!near || cam.broken) {
       if (cam.prop) { removeProp(cam.prop); cam.prop = null; }
       continue;

@@ -1,4 +1,5 @@
-import { hoofdspeler } from './players.js';
+import { hoofdspeler, elkeSpeler } from './players.js';
+import { reachPoints, withinAnyPlayer } from './playerreach.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import { probe } from './hitchprobe.js';
@@ -12,6 +13,8 @@ import { rand as rnd } from './rng.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { touchesProp } from './flightrules.js';
 import { buildingAt } from './tileplace.js';
+import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, WALK_KICK_MASS, bodyBudget, BODY_BUDGET } from './impactclasses.js';
+import { getSettings } from './settings.js';
 
 // Breakable street props. Owning modules register colliders near the player
 // (addProp/removeProp); vehicles test against them each frame. Below a prop's
@@ -21,7 +24,7 @@ import { buildingAt } from './tileplace.js';
 
 const GRID = 8;
 const VEHICLE_RANGE = 60;
-const MAX_BODIES = 40;
+const budget = () => bodyBudget(getSettings().quality); // lichamen, deeltjes en schaduw per kwaliteitsniveau (impactclasses.js BODY_BUDGET)
 const BODY_LIFE = 26;
 const FADE_TIME = 1.2;
 const RESPAWN_AFTER = 180;
@@ -32,27 +35,8 @@ const CAR_KG_PER_M2 = 190;
 const MAX_DRIFT = 8;
 const MAX_SPIN = 3.5;
 
-export const PROP_DEFAULTS = {
-  bench: { r: 0.32, half: 0.7, h: 0.9, mass: 60, material: 'wood', breakSpeed: 2.5, breakCost: 0.8 },
-  bin: { r: 0.3, h: 0.9, mass: 10, material: 'metal', breakSpeed: 0.3, breakCost: 0.1, burst: 'litter' },
-  chair: { r: 0.26, h: 0.9, mass: 5, material: 'plastic', breakSpeed: 0.2, breakCost: 0 },
-  table: { r: 0.38, h: 0.8, mass: 14, material: 'metal', breakSpeed: 0.4, breakCost: 0.2 },
-  parasol: { r: 0.3, h: 2.4, mass: 12, material: 'plastic', breakSpeed: 0.6, breakCost: 0.2 },
-  bike: { r: 0.26, half: 0.42, h: 1.05, mass: 18, material: 'metal', breakSpeed: 0.3, breakCost: 0.1 },
-  rail: { r: 0.14, half: 1, h: 0.45, mass: 35, material: 'metal', breakSpeed: 3, breakCost: 0.6 },
-  stall: { r: 0.95, half: 0.55, h: 2.3, mass: 110, material: 'wood', breakSpeed: 3, breakCost: 1.5, burst: 'produce' },
-  // plaatsnaamborden en wegwijzers (streetfurniture.js): een dunne stalen paal met een bord; vanaf ~13 km/u klapt hij om
-  bord: { r: 0.1, h: 2.2, mass: 30, material: 'metal', breakSpeed: 3.6, breakCost: 0.3, topple: true },
-  lamp: { r: 0.17, h: 5.6, mass: 320, material: 'metal', breakSpeed: 5.5, breakCost: 3, topple: true, burst: 'glass' },
-  trafficlight: { r: 0.16, h: 3.7, mass: 260, material: 'metal', breakSpeed: 5, breakCost: 2.5, topple: true, burst: 'signal' },
-  flitspaal: { r: 0.3, h: 3.5, mass: 420, material: 'metal', breakSpeed: 6.5, breakCost: 3.5, topple: true, burst: 'sparks', wanted: true },
-  tree: { r: 0.28, h: 6, mass: 600, material: 'foliage', breakSpeed: 10, breakCost: 4, topple: true, burst: 'leaves' },
-  // the ring's steel crash barriers and the fences along its cuttings
-  // (elevation.js wall pieces): like a bridge railing, a car at speed or
-  // scraping along hard knocks a section out
-  vangrail: { r: 0.14, half: 1, h: 0.8, mass: 90, material: 'metal', breakSpeed: 4.5, breakCost: 1.2, glance: 0.25, minBreakKg: 500 },
-  hek: { r: 0.08, half: 1, h: 1.1, mass: 40, material: 'metal', breakSpeed: 3.4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 },
-};
+// De waarden staan in impactclasses.js (de ene tabel van botsklassen).
+export const PROP_DEFAULTS = defaultsOf();
 
 const grid = new SpatialGrid(GRID);
 let propCount = 0;
@@ -77,14 +61,14 @@ export function isPropBroken(key) {
 
 // Samen spelen (#428, coopextra.js): wat bij de gastheer kapot is. De sleutel van een gewone prop is soort@x10,y10 (propKey);
 // props van een opdracht of de stuntavond hebben een eigen sleutel en gaan niet mee.
-const KEY_RE = /^([a-z]+)@(-?\d+),(-?\d+)$/;
+const KEY_RE = /^([a-z][a-z0-9]*)@(-?\d+),(-?\d+)$/; // (bord30 en voorrangsbord van het straatdetail hebben een cijfer in de naam)
 export function brokenKeysNear(points, r) {
   const out = [];
   for (const [key, b] of broken) {
     const m = KEY_RE.exec(key); if (!m) continue;
     let near = false;
     for (const q of points) if (Math.hypot(b.x - q.x, b.y - q.y) <= r) { near = true; break; }
-    if (near) out.push({ key, kind: m[1], x10: +m[2], y10: +m[3] });
+    if (near) out.push({ key, kind: m[1], x10: +m[2], y10: +m[3], nx: b.nx, ny: b.ny, speed: b.speed, age: world ? world.time - b.t : 99 });
   }
   return out;
 }
@@ -95,12 +79,13 @@ export function brokenKeysAll(max = 400) {
   return out;
 }
 // Een gast breekt hetzelfde ding dat bij de gastheer kapot is (de prop moet bij hem ingeladen zijn; anders volgt dat bij de volgende melding).
-export function breakPropByKey(key, x, y, dx = 0, dy = 1) {
+export function breakPropByKey(key, x, y, dx = 0, dy = 1, speed = 3) {
   if (broken.has(key) || !world) return false;
   const p = propsNear(x, y, 0.6, []).find((q) => q.key === key);
   if (!p) return false;
   const n = Math.hypot(dx, dy) || 1;
-  breakProp(p, { vx: dx / n * 3, vy: dy / n * 3, nx: dx / n, ny: dy / n, speed: 3, lift: 0.5, byPlayer: false });
+  const sp = Number.isFinite(speed) && speed > 0 ? speed : 3;
+  breakProp(p, { vx: dx / n * sp, vy: dy / n * sp, nx: dx / n, ny: dy / n, speed: sp, lift: 0.5, byPlayer: false });
   return true;
 }
 // De gastheer heeft het weer heel gemaakt (of ruimt het op): de gast ook.
@@ -168,7 +153,8 @@ export function buildBodyWarm(p) {
   let mesh = null;
   try { mesh = p.makeMesh(p); } catch (e) { mesh = null; }
   if (!mesh) return null;
-  mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const schaduw = budget().bodyShadow; // dezelfde stand als spawnBody, zodat het opgewarmde programma het echte is
+  mesh.traverse((o) => { if (o.isMesh) o.castShadow = schaduw; });
   const g = new THREE.Group();
   g.add(mesh);
   return g;
@@ -300,12 +286,12 @@ export function releaseFromProps(v) {
 export function resolvePropCollisions(vehicles, w) {
   world = w;
   const pl = hoofdspeler(w);
+  const punten = reachPoints(elkeSpeler(w), pl); // een voertuig is 'ver' als het bij niemand van de sessie in de buurt is
   for (const v of vehicles) {
     if (v.wrecked || v.sinking || (v.isHeli && !v.onGround)) continue;
     const mine = v.driver === 'player';
     if (!mine && (v.isBike || v.isScooter)) continue;
-    const dx = v.x - pl.x, dy = v.y - pl.y;
-    const far = dx * dx + dy * dy > VEHICLE_RANGE * VEHICLE_RANGE;
+    const far = !withinAnyPlayer(punten, v.x, v.y, VEHICLE_RANGE);
     let prev = prevPos.get(v);
     if (!prev) prevPos.set(v, prev = { x: v.x, y: v.y, a: v.angle });
     const moving = Math.abs(v.speed) > 0.15 || Math.abs(v.driftX) + Math.abs(v.driftY) > 0.15;
@@ -340,6 +326,7 @@ function collideVehicle(v, prev, near) {
         continue;
       }
       if (!hit) continue;
+      if (p.soft) { hitSoftProp(v, p); break; }
       // (#970) Kop op de wand: de capsule raakt met zijn punt en de terugduw-N werd
       // de rijrichting zelf, waardoor de neus in (en bij snelheid door) de muur werd
       // geduwd. Reken de echte indringing langs de wandnormaal: de hele neus moet er
@@ -361,6 +348,18 @@ function collideVehicle(v, prev, near) {
       hitProp(v, p, hit);
       break;
     }
+  }
+}
+
+// Klasse R (impactclasses.js): een lage heg remt en stopt niet. Bij binnenkomst 30% minder snelheid, daarna houdt vehicle.js (hedgeT) de auto
+// stapvoets zolang hij erin zit; bladeren, geen schade, geen terugduw.
+function hitSoftProp(v, p) {
+  if (!(v.hedgeT > 0)) { v.speed = hedgeEntrySpeed(v.speed); }
+  v.hedgeT = HEDGE_BRAKE.hold;
+  const t = world ? world.time : 0;
+  if (!(t - (v._hedgeLeafT || -9) < 0.3)) {
+    v._hedgeLeafT = t;
+    burstLeaves(p, 6, Math.cos(v.angle) * v.speed, Math.sin(v.angle) * v.speed, null, 0, 0.9);
   }
 }
 
@@ -438,11 +437,25 @@ export function onPropBreak(fn) {
   return () => breakListeners.delete(fn);
 }
 
+// Dezelfde sleutel is hetzelfde ding op één plek: een gemapte lantaarn heeft een collider van het straatmeubilair én een van de nachtverlichting.
+// Breekt de ene, dan gaat de andere weg en verbergt zijn eigen eigenaar het staande exemplaar; anders bleef er een onzichtbare paal staan.
+const _twins = [];
+function dropTwins(p) {
+  for (const q of propsNear(p.x, p.y, 0.06, _twins).slice()) {
+    if (q === p || q.key !== p.key) continue;
+    removeProp(q);
+    if (q.onBreak) q.onBreak(q);
+    const b = broken.get(p.key);
+    if (b && q.onRestore) { const eerste = b.restore; b.restore = () => { if (eerste) eerste(); q.onRestore(); }; }
+  }
+}
+
 export function breakProp(p, hit) {
   if (broken.has(p.key)) return;
   removeProp(p);
-  broken.set(p.key, { t: world.time, x: p.x, y: p.y, restore: p.onRestore || null });
+  broken.set(p.key, { t: world.time, x: p.x, y: p.y, restore: p.onRestore || null, nx: hit.nx, ny: hit.ny, speed: hit.speed }); // richting en snelheid gaan mee naar gasten (kapotrichting.js)
   if (p.onBreak) p.onBreak(p);
+  dropTwins(p);
   for (const f of breakListeners) { try { f(p, hit); } catch (e) { console.warn(e); } }
   audio(p.x, p.y, 0.25 + hit.speed / 18 * clamp(p.mass / 150, 0.3, 1), p.material);
   spawnBody(p, hit);
@@ -494,8 +507,9 @@ function spawnBody(p, hit) {
   if (!root || !p.makeMesh) return;
   const mesh = p.makeMesh(p);
   if (!mesh) return;
-  while (bodies.length >= MAX_BODIES) removeBody(bodies[0]);
-  mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const bud = budget();
+  while (bodies.length >= bud.maxBodies) removeBody(bodies[0]);
+  mesh.traverse((o) => { if (o.isMesh) o.castShadow = bud.bodyShadow; });
   const inner = new THREE.Group();
   inner.add(mesh);
   inner.updateMatrixWorld(true);
@@ -742,7 +756,7 @@ function kickBodies() {
 
 // --- particles --------------------------------------------------------------
 
-const PART_MAX = 260;
+const PART_MAX = BODY_BUDGET.hoog.partMax; // de pool is zo groot als de zwaarste stand; spawnParticle gebruikt hooguit het deel van het kwaliteitsniveau
 function makePool(material, max) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, max);
   mesh.frustumCulled = false;
@@ -774,8 +788,10 @@ const _c = new THREE.Color();
 
 function spawnParticle(pool, x, y, z, vx, vy, vz, size, color, life, drag = 0, flat = 0) {
   if (!pool) return;
+  const lim = Math.max(1, Math.min(pool.max, pool === debris ? budget().partMax : pool.max));
+  if (pool.next >= lim) pool.next = 0;
   const i = pool.next;
-  pool.next = (pool.next + 1) % pool.max;
+  pool.next = (pool.next + 1) % lim;
   if (pool.n < pool.max) pool.n++;
   pool.p[i * 3] = x; pool.p[i * 3 + 1] = y; pool.p[i * 3 + 2] = z;
   pool.v[i * 3] = vx; pool.v[i * 3 + 1] = vy; pool.v[i * 3 + 2] = vz;
@@ -834,8 +850,8 @@ const SIGNAL = [0xe74c3c, 0xf1c40f, 0x2ecc40, 0x1b1d1f];
 
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-function burstLeaves(p, n, vx = 0, vy = 0, axis = null, len = 0) {
-  let x = p.x, z = p.y, y = 4;
+function burstLeaves(p, n, vx = 0, vy = 0, axis = null, len = 0, y0 = 4) {
+  let x = p.x, z = p.y, y = y0;
   if (axis) {
     x = p.x - axis.z * len * 0.7;
     z = p.y + axis.x * len * 0.7;
@@ -902,7 +918,7 @@ function footKicks() {
   const sp = Math.hypot(vx, vy);
   if (sp < 1.8 || sp > 15) return;
   for (const p of propsNear(pl.x, pl.y, 1.5, _near)) {
-    if (p.mass > 20) continue;
+    if (p.mass > WALK_KICK_MASS) continue;
     if (world.pigeonMode && !touchesProp((world.pigeonAlt || 0) - (p.z || 0), p.h || 1)) continue; // a pigeon flying over it
     const c = closestPointOnSegment(pl.x, pl.y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
     const rr = p.r + 0.35;
@@ -940,8 +956,9 @@ export function updateBreakables(dt, w, sc) {
   if (streamTimer <= 0) {
     streamTimer = STREAM_INTERVAL;
     const { x, y } = hoofdspeler(w).inVehicle || hoofdspeler(w);
+    const punten = reachPoints(elkeSpeler(w), { x, y }); // props rond elke speler van de sessie (x, y blijft het punt van de hoofdspeler)
     probe.mark('br-stream-start');
-    for (const fn of streamers) fn(w, x, y);
+    for (const fn of streamers) fn(w, x, y, punten);
     probe.mark('br-stream');
   }
   stepBodyWarm(dt);
@@ -959,8 +976,8 @@ export function updateBreakables(dt, w, sc) {
   updatePool(sparks, dt);
 }
 
-// Other owners of streamed props (streetfurniture3d.js): fn(world, x, y)
-// every STREAM_INTERVAL, like the trees and the traffic lights.
+// Other owners of streamed props (streetfurniture3d.js): fn(world, x, y, points)
+// every STREAM_INTERVAL, like the trees and the traffic lights. points: een punt per speler van de sessie (playerreach.js).
 const streamers = [];
 export function addPropStreamer(fn) {
   if (!streamers.includes(fn)) streamers.push(fn);
@@ -977,7 +994,6 @@ export function breakablesStats() {
 
 // --- walkers (player, companion, pedestrians, animals) --------------------------
 
-const WALK_KICK_MASS = 20;
 const WALK_KICK_SPEED = 1.8;
 const SEAT_KINDS = new Set(['bench', 'chair', 'table']);
 // low street clutter that AI walkers weave through: their routes follow the
@@ -998,7 +1014,7 @@ export function resolveWalkerProps(x, y, radius, vx = 0, vy = 0, opts = null, ho
   const kick = world && (!opts || opts.kick !== false);
   const sp = Math.hypot(vx, vy);
   for (const p of near) {
-    if (!p.cell || (opts && ((opts.skipSeats && SEAT_KINDS.has(p.kind)) || (opts.ped && PED_PASSABLE.has(p.kind))))) continue;
+    if (!p.cell || p.soft || (opts && ((opts.skipSeats && SEAT_KINDS.has(p.kind)) || (opts.ped && PED_PASSABLE.has(p.kind))))) continue;
     if (hop > 0 && hop > (p.h || 1) - HOP_MARGIN) continue;
     if (p.top != null && z > p.top - 0.3) continue;
     const c = closestPointOnSegment(x, y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
@@ -1050,6 +1066,8 @@ export function propOnBulletPath(x0, y0, x1, y1, z) {
 // shotHp give way after that many hits, the rest only take the dent. Returns true when the prop gave way.
 export function shootProp(p, dx, dy, byPlayer, weight = 1) {
   if (!p.cell || !world) return false;
+  // een kogel dooft een lantaarn en laat glas spatten, de paal blijft staan (nightlights3d.js zet onShot); de tweede kogel op een donkere lamp is een tik
+  if (p.onShot && p.onShot(p, weight) === true) { burst(p, { vx: dx, vy: dy, speed: 3 }); audio(p.x, p.y, 0.3, p.material); return false; }
   const light = p.mass <= 40 && p.breakSpeed <= 3.5;
   const glassy = p.burst === 'glass' && !p.topple;
   if (p.shotHp && !light && !glassy) {
@@ -1076,7 +1094,7 @@ export function propAhead(x, y, dx, dy, reach, radius = 0.3) {
   const near = propsNear(x + dx * reach * 0.5, y + dy * reach * 0.5, reach * 0.5 + 1.5, _ahead);
   let best = null;
   for (const p of near) {
-    if (!p.cell || p.water || (p.breakSpeed === Infinity && p.top == null)) continue;
+    if (!p.cell || p.water || p.soft || (p.breakSpeed === Infinity && p.top == null)) continue;
     for (let s = 0; s <= reach; s += 0.1) {
       const c = closestPointOnSegment(x + dx * s, y + dy * s, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
       const rr = p.r + radius;

@@ -186,6 +186,9 @@ function barrier(k, x, half) {
     const z0 = -half + (i + 0.5) * (2 * half / n);
     k.box(x, 0.95, z0, 0.08, 0.22, 2 * half / n, i % 2 ? WHITE : RED);
   }
+  // het rood-witte hek over de weg bij een wereldeinde stopt je ook echt: een rij cirkels over de hele breedte (voorheen reed je er dwars doorheen)
+  const m = Math.max(2, Math.ceil(2 * half / 0.8));
+  for (let i = 0; i <= m; i++) k.solid(x, -half + (2 * half) * i / m, 0.4);
 }
 
 function cone(k, x, z) {

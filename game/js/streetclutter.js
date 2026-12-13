@@ -7,6 +7,7 @@ import { railingItems, hasRailings, RAIL_KIND, RAIL_HALF } from './bridgerails.j
 import { yieldArms } from './junctions.js';
 import { roadSignSpots } from './roadsignrules.js';
 import { SIGNPOST_MAX_D, signpostSetFor } from './signblades.js';
+import { defaultsOf } from './impactclasses.js';
 
 // Groningen street clutter for cityprops' per-cell meshes: bikes against
 // facades and bridge railings, kliko's, underground waste containers,
@@ -17,23 +18,8 @@ import { SIGNPOST_MAX_D, signpostSetFor } from './signblades.js';
 
 const ATLAS_W = 1024, ATLAS_H = 512;
 
-const CLUTTER_PROPS = {
-  scooter: { r: 0.3, half: 0.5, h: 1.15, mass: 95, material: 'metal', breakSpeed: 1.5, breakCost: 0.4 },
-  kliko: { r: 0.36, h: 1.1, mass: 25, material: 'plastic', breakSpeed: 0.3, breakCost: 0.1, burst: 'litter' },
-  container: { r: 0.38, h: 1.3, mass: 450, material: 'metal', breakSpeed: 4, breakCost: 1.2, slide: true, burst: 'litter' },
-  bollard: { r: 0.1, h: 1, mass: 45, material: 'metal', breakSpeed: 3.5, breakCost: 0.5 },
-  planter: { r: 0.42, half: 0.5, h: 0.8, mass: 700, material: 'wood', breakSpeed: 7, breakCost: 1.8, slide: true },
-  zuil: { r: 0.66, h: 3.1, mass: 480, material: 'metal', breakSpeed: 7, breakCost: 1.5, topple: true, burst: 'posters', shotHp: 6 },
-  abri: { r: 0.62, half: 1.25, h: 2.5, mass: 450, material: 'metal', breakSpeed: 7, breakCost: 2, burst: 'glass' },
-  elecbox: { r: 0.3, half: 0.3, h: 1.3, mass: 200, material: 'metal', breakSpeed: 6, breakCost: 1.5, burst: 'sparks' },
-  signpost: { r: 0.08, h: 2.8, mass: 30, material: 'metal', breakSpeed: 2, breakCost: 0.3, topple: true },
-  stoepbord: { r: 0.3, h: 1, mass: 8, material: 'wood', breakSpeed: 0.2, breakCost: 0 },
-  kiosk: { r: 1.15, half: 0.25, h: 2.7, mass: 2500, material: 'wood', breakSpeed: 99, breakCost: 0 },
-  nietje: { r: 0.08, half: 0.35, h: 0.75, mass: 25, material: 'metal', breakSpeed: 3, breakCost: 0.4 },
-  // a bridge railing section: holds walkers, bikes and crawling cars; a car at
-  // moderate speed, even at a shallow angle, knocks it off
-  bridgerail: { r: 0.12, half: 1, h: 1.05, mass: 70, material: 'metal', breakSpeed: 3.4, breakCost: 0.8, glance: 0.25, minBreakKg: 500 },
-};
+// De waarden staan in impactclasses.js (de ene tabel van botsklassen).
+const CLUTTER_PROPS = defaultsOf('clutter');
 
 // --- atlas ------------------------------------------------------------------
 
@@ -48,7 +34,7 @@ const R = {
 const BLADE_NAMES = ['Centrum', 'Hoofdstation', 'Zernike', 'Haren', 'Noorderplantsoen', 'Hoogkerk'];
 const CHALK_LINES = [
   ['Koffie &', 'appeltaart', '€ 4,50'],
-  ['Vandaag:', 'verse', 'snert!'],
+  ['Vandaag:', 'verse', 'aardbeien!'],
   ['Borrel', 'vanaf', '16:00 uur'],
 ];
 BLADE_NAMES.forEach((_, i) => {
@@ -504,7 +490,12 @@ function buildSignpost(names) {
   return finish(B, T);
 }
 
-function buildPoleSign(region, w, h, top = 2.5) {
+// Alle verkeersborden op één hoogte: de onderrand van elke plaat zit op SIGN_BOTTOM_Y (2,2 m), dus het midden op 2,2 + de halve plaathoogte.
+// Voorheen zat de onderrand tussen 1,77 m en 2,45 m, dus twee borden naast elkaar hingen scheef.
+export const SIGN_BOTTOM_Y = 2.2;
+export const signCentreY = (h) => SIGN_BOTTOM_Y + h / 2;
+
+function buildPoleSign(region, w, h, top = signCentreY(h)) {
   const B = new GeoBuilder(1), T = new GeoBuilder(1);
   tube(B, [0, 0, 0], [0, top + h / 2, 0], 0.035, STEEL, 5);
   B.box(0.03, top, 0, 0.02, h + 0.02, w + 0.02, 0x9a9a98);
@@ -664,25 +655,25 @@ export function initClutter() {
     signposts: [[0, 3], [1, 2, 0], [4, 1], [5, 0, 2], [2, 1], [0, 4, 1]].map(buildSignpost),
     // buiten de stad alleen de echte plaatsen: Haren en Hoogkerk (#436)
     signpostsTown: [[3, 5], [5, 3], [3, 5, 3]].map(buildSignpost),
-    fietsstraat: buildPoleSign('fietsstraat', 0.6, 0.4, 2.2),
-    parkeren: buildPoleSign('parkeren', 0.42, 0.42, 2.2),
+    fietsstraat: buildPoleSign('fietsstraat', 0.6, 0.4, signCentreY(0.4)),
+    parkeren: buildPoleSign('parkeren', 0.42, 0.42, signCentreY(0.42)),
     stoepborden: CHALK_LINES.map((_, i) => buildStoepbord(i)),
     kiosk: buildKiosk(),
     nietje: buildNietje(),
     railing: buildRailing(),
-    b6: buildShapedSign('b6', TRI_DOWN, 0.75, 0.66, 2.1),
-    d1: buildShapedSign('d1', OCTAGON, 0.6, 0.6, 2.75),
-    b1: buildShapedSign('b1', DIAMOND, 0.7, 0.7, 2.3),
-    speed30: buildShapedSign('speed30', OCTAGON, 0.6, 0.6, 2.3),
-    speed50: buildShapedSign('speed50', OCTAGON, 0.6, 0.6, 2.3),
-    speed60: buildShapedSign('speed60', OCTAGON, 0.6, 0.6, 2.3),
-    speed80: buildShapedSign('speed80', OCTAGON, 0.6, 0.6, 2.3),
-    speed100: buildShapedSign('speed100', OCTAGON, 0.6, 0.6, 2.3),
-    noentry: buildShapedSign('noentry', OCTAGON, 0.6, 0.6, 2.3),
-    stop: buildShapedSign('stop', STOP8, 0.7, 0.7, 2.3),
-    zebra: buildPoleSign('zebra', 0.6, 0.6, 2.3),
-    oneway: buildPoleSign('oneway', 0.5, 0.62, 2.3),
-    busSign: buildPoleSign('bus', 0.5, 0.5, 2.3),
+    b6: buildShapedSign('b6', TRI_DOWN, 0.75, 0.66, signCentreY(0.66)),
+    d1: buildShapedSign('d1', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    b1: buildShapedSign('b1', DIAMOND, 0.7, 0.7, signCentreY(0.7)),
+    speed30: buildShapedSign('speed30', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed50: buildShapedSign('speed50', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed60: buildShapedSign('speed60', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed80: buildShapedSign('speed80', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed100: buildShapedSign('speed100', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    noentry: buildShapedSign('noentry', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    stop: buildShapedSign('stop', STOP8, 0.7, 0.7, signCentreY(0.7)),
+    zebra: buildPoleSign('zebra', 0.6, 0.6, signCentreY(0.6)),
+    oneway: buildPoleSign('oneway', 0.5, 0.62, signCentreY(0.62)),
+    busSign: buildPoleSign('bus', 0.5, 0.5, signCentreY(0.5)),
     butts: [3, 5, 8, 12].map((n, i) => buildButts(n, i + 1)),
     cans: [0x2f7a3a, 0xb9bcbf, 0xb3211c, 0xd9b21b, 0x2a4f8a].flatMap((c) => [buildCan(c, true), buildCan(c, false)]),
     cup: buildCup(),

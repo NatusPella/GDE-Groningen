@@ -19,6 +19,7 @@ import { worldSignPlaces, worldTownSigns } from './worldplaces.js';
 import { boardQuads, bordTekst, paneelTekst, bordHeeftTekst } from './boardquad.js';
 import { mergeGeometries, tint } from './geomerge.js';
 import { makeProp, addProp, removeProp, isPropBroken, addStaticCollider, addPropStreamer } from './breakables.js';
+import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
 import { TILE_M, GRID_X0, GRID_Y0, tileIndexOf } from './gdt.js';
 import { markInstancesDirty } from './util.js';
 import { gridItems } from './spatialgrid.js';
@@ -139,7 +140,7 @@ export const furnitureModels = () => Object.keys(GEOS).map((k) => [k, GEOS[k](),
 // de LOD-soort: klein meubilair verdwijnt op 150 m, wat je van ver ziet (een portaal op 650 m, een geluidsscherm) houdt zijn eigen tekenafstand
 export const furnitureLodKind = (k) => ((LOD[k === 'beam' ? 'gantry' : k] || 0) > 150 ? 'propfar' : 'prop');
 // kinds whose instance is hidden once the collider is knocked out (breakables.js owns the tumbling copy)
-const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer']);
+const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer', 'bollard', 'shelter', 'hedge', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'lattenhek', 'schutting', 'kabelkast', 'plantenbak', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'brievenbus', 'pallets']);
 const MAT = applyInteriorCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.15 })); // geen meubilair in een binnenruimte (interiorisolation.js)
 
 // 23-11 (centraal LOD-systeem, lodkit3d.js): per soort een set InstancedMeshes, één per niveau, met een dither-crossfade ertussen en
@@ -562,23 +563,28 @@ export function updateStreetFurniture3D(px, py, force = false) {
 // (br-stream-piek 261 ms). Per beurt hoogstens twee nieuwe tegels; de rest
 // volgt de volgende 0,25 s-beurt. Bestaande tegels blijven gewoon stromen.
 const PROP_NEW_TILES_PER_CALL = 2;
-function streamFurnitureProps(world, px, py) {
+function streamFurnitureProps(world, px, py, points) {
   if (!map) return;
   const want = new Set();
   let newTiles = 0;
-  const [i0, j0] = tileIndexOf(px - PROP_REACH, py - PROP_REACH), [i1, j1] = tileIndexOf(px + PROP_REACH, py + PROP_REACH);
+  const pts = streamPointsOf(points, px, py);
+  const seenTile = new Set();
+  for (const q of pts) {
+  const [i0, j0] = tileIndexOf(q.x - PROP_REACH, q.y - PROP_REACH), [i1, j1] = tileIndexOf(q.x + PROP_REACH, q.y + PROP_REACH);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    if (seenTile.has(`${i},${j}`)) continue; // twee spelers bij elkaar: elke tegel één keer
+    seenTile.add(`${i},${j}`);
     const wasNew = !tiles.has(`${i},${j}`);
     if (wasNew && newTiles >= PROP_NEW_TILES_PER_CALL) continue;
     if (wasNew) newTiles++;
     const t = tileEntry(i, j); // #1534: een tegel is een taak; zijn botsingen komen zodra hij klaar is
     if (!t) continue;
     for (const c of t.colliders) {
-      if (Math.abs(c.x - px) > PROP_REACH || Math.abs(c.y - py) > PROP_REACH) continue;
+      if (!nearAnyPlayer(pts, c.x, c.y, PROP_REACH)) continue;
       want.add(c.key);
       if (liveProps.has(c.key)) continue;
       let p;
-      if (c.static) p = addStaticCollider(c.kind, c.x, c.y, c.r, c.half || 0, c.angle || 0, false, c.top ?? null);
+      if (c.static) { p = addStaticCollider(c.kind, c.x, c.y, c.r, c.half || 0, c.angle || 0, false, c.top ?? null); if (c.soft) p.soft = true; }
       else {
         p = makeProp(c.kind, c.x, c.y, {
           r: c.r, half: c.half || 0, angle: c.angle || 0, key: c.key,
@@ -590,21 +596,29 @@ function streamFurnitureProps(world, px, py) {
       liveProps.set(c.key, p);
     }
   }
+  }
   for (const [k, p] of liveProps) if (!want.has(k)) { removeProp(p); liveProps.delete(k); }
 }
 
 // the tumbling copy of a knocked-out piece (null: nothing drawn here for that kind)
-const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack' };
+const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack', bollard: 'bollard', abri: 'shelter', heg: 'hedge' };
+// straatdetail: de losse kopie is het model van het stuk zelf (collider.pieceGeo, streetfurniture.js furnitureColliders)
 let bordPieceGeo = null;
+let lampPieceGeo = null;
 function furniturePiece(c) {
   let geo;
   if (c.kind === 'bord') {
     // the post with a small board on top (the textured panel itself is drawn by rebuildBoards and goes with the instance)
     geo = bordPieceGeo || (bordPieceGeo = mergeGeometries([tint(new THREE.BoxGeometry(0.08, 2.2, 0.08).translate(0, 1.1, 0), 0x8a9196), tint(new THREE.BoxGeometry(0.9, 0.5, 0.05).translate(0, 1.9, 0), 0xdfe3e6)]));
-  } else if (PIECE_GEO[c.kind]) geo = GEOS[PIECE_GEO[c.kind]]();
+  } else if (c.kind === 'lamp') {
+    // een gemapte lantaarn valt als paal met een kap om (voorheen verdween hij zonder beeld)
+    geo = lampPieceGeo || (lampPieceGeo = mergeGeometries([tint(new THREE.BoxGeometry(0.12, 5.6, 0.12).translate(0, 2.8, 0), 0x6b7278), tint(new THREE.BoxGeometry(0.5, 0.12, 0.25).translate(0.2, 5.6, 0), 0x4f565b)]));
+  } else if (c.pieceGeo && GEOS[c.pieceGeo]) geo = GEOS[c.pieceGeo]();
+  else if (PIECE_GEO[c.kind]) geo = GEOS[PIECE_GEO[c.kind]]();
   else return null;
   const m = new THREE.Mesh(geo, MAT);
-  if (c.kind === 'hek' || c.kind === 'vangrail') m.scale.set((c.half || 0.5) * 2, 1, 1);
+  if (c.kind === 'hek' || c.kind === 'vangrail' || c.kind === 'lattenhek' || c.kind === 'schutting') m.scale.set((c.half || 0.5) * 2, 1, 1);
+  if (c.kind === 'heg') m.scale.set((c.half || 0.5) * 2, Math.max(0.3, (c.top || 1.4) / HEDGE_TOP), 1);
   if (c.half) m.rotation.y = -(c.angle || 0);
   const g = new THREE.Group();
   g.add(m);

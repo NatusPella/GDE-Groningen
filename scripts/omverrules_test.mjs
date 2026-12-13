@@ -11,9 +11,9 @@ let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
 
 t('elke soort met stuntpunten bestaat als prop (of is een eigen stuntprop), met een woord en punten', () => {
-  const defaults = bron('breakables.js').match(/export const PROP_DEFAULTS = \{([\s\S]*?)\n\};/)[1];
+  const defaults = bron('impactclasses.js');
   for (const [kind, s] of Object.entries(R.STUNT_PUNTEN)) {
-    assert.ok(defaults.split('\n').some((l) => l.trim().startsWith(kind + ':')) || kind === 'stoepbord', `${kind} is geen prop`);
+    assert.ok(defaults.split('\n').some((l) => l.trim().startsWith(kind + ': E(')) || kind === 'stoepbord', `${kind} is geen prop`);
     assert.ok(Number.isInteger(s.pts) && s.pts >= 20 && s.pts <= 200 && /^[a-zé]+$/.test(s.label), kind);
   }
   for (const kind of ['bin', 'bike', 'bench', 'table', 'chair', 'parasol', 'stoepbord']) assert.ok(R.stuntPunten(kind), `${kind} geeft punten`);

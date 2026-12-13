@@ -1972,6 +1972,8 @@
     "coopplayers",
     "coopdeel",
     "coopextra*",
+    "kapotrichting",
+    "playerreach",
     "coopfigures*",
     "coopentities3d",
     "coopbronnen",
@@ -2815,6 +2817,10 @@
   {
    "glob": "launchcompile",
    "reden": "Laadscherm-compilatie op dit apparaat; geen spelstaat."
+  },
+  {
+   "glob": "impactclasses",
+   "reden": "Tabel (data) van botsklassen per propsoort; bij elke speler identiek, het breken rekent de host en gasten krijgen de sleutels (kapotlijst)."
   },
   {
    "glob": "edgeclasses",

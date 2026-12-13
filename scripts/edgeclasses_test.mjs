@@ -32,15 +32,18 @@ const fence = { k: 'fence', x: 3, y: 4, a: 0, s: 3, key: 'f1' };
 const col = SF.furnitureColliders([hedge, hedgeZonder, fence]);
 ok(col.length === 3, 'een heg en een hek geven elk een collider');
 ok(JSON.stringify(col[0]) === JSON.stringify(EC.edgeCollider('hedge', hedge)), 'de heg-collider is die van de tabel');
-ok(col[0].kind === 'heg' && col[0].static === true && col[0].r === 0.4 && col[0].top === 1.4, 'een heg is vast en 1,4 m hoog');
+ok(col[0].kind === 'heg' && !col[0].static && col[0].breakable === true && col[0].r === 0.4 && col[0].top === 1.4, 'een heg van 1,4 m breekt (klasse M, boven 1,2 m)');
+const laag = EC.edgeCollider('hedge', { ...hedge, h: 0.9, key: 'h3' });
+ok(laag.kind === 'heg' && laag.static === true && laag.soft === true && laag.top === 0.9 && !laag.breakable, 'een heg tot 1,2 m remt (klasse R): zacht, geen vaste muur');
+ok(EC.edgeCollider('hedge', { ...hedge, h: 1.2, key: 'h4' }).soft === true && !EC.edgeCollider('hedge', { ...hedge, h: 1.21, key: 'h5' }).soft, 'de grens ligt bij 1,2 m');
 ok(col[1].top === EC.EDGE_CLASSES.hedge.height, 'een heg zonder hoogte krijgt de klassehoogte');
 ok(JSON.stringify(col[2]) === JSON.stringify(EC.edgeCollider('fence', fence)), 'de hek-collider is die van de tabel');
 ok(col[2].kind === 'hek' && !col[2].static && col[2].r === 0.08, 'een hek is dun en breekt');
 ok(EC.edgeHeight('hedge', 2.2) === 2.2 && EC.edgeHeight('hedge', 0) === 1.4 && EC.edgeHeight('hedge', NaN) === 1.4, 'de heghoogte: OSM-hoogte, anders de klasse');
 
 // 3. de collisionprofielen van de tabel zijn die van de breekbare props (breakables.js)
-const br = read('game/js/breakables.js');
-const propR = (kind) => { const m = new RegExp('\\n  ' + kind + ': \\{ r: ([0-9.]+)').exec(br); return m ? Number(m[1]) : null; };
+const br = read('game/js/impactclasses.js'); // de ene botsklassentabel (impactclasses.js) heeft de straal van elke prop
+const propR = (kind) => { const m = new RegExp("\\n\\s*" + kind + ": E\\('[A-Z]', 'prop', \\{ r: ([0-9.]+)").exec(br); return m ? Number(m[1]) : null; };
 ok(propR('hek') === EC.EDGE_CLASSES.fence.collider.r, 'hek: dezelfde straal in breakables.js en de tabel', String(propR('hek')));
 ok(propR('tree') === EC.EDGE_CLASSES.treerow.collider.r, 'boom: dezelfde stamstraal in breakables.js en de tabel', String(propR('tree')));
 

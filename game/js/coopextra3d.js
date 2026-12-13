@@ -11,7 +11,7 @@ import { buildWildlifeMesh3D, animateWildlifeMesh3D } from './wildlife.js';
 import { buildAnimalModel } from './animalmodels.js';
 import { getTrafficControllers, updateTrafficLights } from './trafficlights.js';
 import { breakPropByKey, restorePropByKey, isPropBroken } from './breakables.js';
-import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger, standBallonnen } from './coopextra.js';
+import { isHuisdierHond, DIER_MAX_SCHAAL, veiligeDierSchaal, VOGEL_HOOGTE, SEAL_STATES, WOLF_STATES_NET, V_GROET, V_FEEST, V_WAPEN, V_AANVAL, V_GERAAKT, V_LIGT, lichtVerschil, standVers, standKapotslag, MISC_KERMIS, MISC_STUNT, MISC_PUNTEN, MISC_PEDS, MISC_WERELD, MISC_SPREKERS, leesStunt, leesPunten, leesPeds, leesWereld, leesSprekers, WERELD_BRUG, WERELD_SLUIS, WERELD_GARAGE, standRekwisieten, standDuif, standAanhanger, standBallonnen } from './coopextra.js';
 import { buildAtmTrailer } from './introkitchen3d.js';
 import { SPIKE_SPAN, SPIKE_DEPTH } from './roadshards.js';
 import { getMovableBridges, BRIDGE_TIMING } from './movablebridges.js';
@@ -235,11 +235,13 @@ export function syncGastKapot(world, dt) {
   const stand = world.coopExtra; if (!stand || !standVers(stand, world.time)) return;
   kapotT -= dt; if (kapotT > 0) return; kapotT = 0.5;
   const nu = new Set();
+  const slagen = standKapotslag(stand, world.time);
   for (const b of stand.kapot) {
     nu.add(b.key);
     if (isPropBroken(b.key)) { mijnKapot.add(b.key); continue; }
     const h = (b.x10 * 73856093 ^ b.y10 * 19349663) >>> 0, hoek = (h % 628) / 100;
-    if (breakPropByKey(b.key, b.x10 / 10, b.y10 / 10, Math.cos(hoek), Math.sin(hoek))) mijnKapot.add(b.key);
+    const r = slagen && slagen.get(b.key); // de richting en snelheid van de host (golf5-h1); zonder die de vaste hash-richting en 3 m/s
+    if (breakPropByKey(b.key, b.x10 / 10, b.y10 / 10, r ? r.nx : Math.cos(hoek), r ? r.ny : Math.sin(hoek), r ? r.speed : 3)) mijnKapot.add(b.key);
   }
   for (const key of [...mijnKapot]) if (!nu.has(key)) { restorePropByKey(key); mijnKapot.delete(key); }
 }

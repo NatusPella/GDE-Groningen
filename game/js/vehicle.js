@@ -14,7 +14,7 @@ import { resolvePropCollisions } from './breakables.js';
 import { shardPuncture } from './roadshards.js';
 import { CRASH_DAMAGE_SCALE, PLAYER_CRASH_DAMAGE, vehicleContacts, recordContact, reportImpact } from './vehicleimpact.js';
 export { CRASH_DAMAGE_SCALE, vehicleContacts, recordContact, reportImpact } from './vehicleimpact.js';
-import { vehicleImpactDamage, wallImpactDamage, landingImpactDamage, flatTirePossible } from './impactbalance.js';
+import { vehicleImpactDamage, solidImpactDamage, landingImpactDamage, flatTirePossible } from './impactbalance.js';
 import { EDGE, shoreBlocks, lastDryDistance, edgeBackOff } from './wateredge.js';
 import { markWreckedByPlayer, syncPlayerWrecks, disableVehicle, restWreck } from './vehiclewreck.js';
 export { markWreckedByPlayer, syncPlayerWrecks, disableVehicle, restWreck } from './vehiclewreck.js';
@@ -72,6 +72,7 @@ import { hoofdspeler } from './players.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { steerFollowRate } from './pedalfeel.js';
 import { BIKE_ACCEL_FLOOR, BIKE_STEER_RATE, BIKE_STEER_RETURN } from './bikefeel.js';
+import { hedgeDragSpeed } from './impactclasses.js';
 export { MOTORBIKE_MODELS, GEARED_MOPED_MODEL, MOPED_LEGAL_SPEED } from './motomodels.js';
 
 // every traffic model, for warming their meshes before they first spawn
@@ -377,6 +378,7 @@ export class Vehicle {
     // de aanhangerhoek loopt mee in hetzelfde ritme als de trail: elke stap
     // waarin de bus beweegt of stilstaat, zodat hij niet uit de pas raakt
     if (this.isBus) { pushBusTrail(this); stepBusTrailerAngle(this, dt); }
+    if (this.hedgeT > 0) { this.hedgeT -= dt; this.speed = hedgeDragSpeed(this.speed, dt); } // klasse R: in een lage heg (breakables.js hitSoftProp)
     if (groundMap && !this.isBoat && !this.isHeli && !this.sinking && !this.wrecked && !this.countryDrive && dt > 0) offroadDrag(this, dt);
   }
 }
@@ -1730,7 +1732,7 @@ export function resolveVehicleBuildingCollision(v, map, dt) {
   // (F3v: een tegenstander op papier, offstagerun.js, botst niet met gebouwen en heeft geen grond onder zich)
   if (v.isHeli || v.offstage || (v.parked && !v.speed && !v.driftX && !v.driftY && !v.yawVel)) return false;
   settleVehicleHeight(v, map, dt);
-  let hit = false, worst = 0, hx = 0, hy = 0;
+  let hit = false, worst = 0, hx = 0, hy = 0, treeVn = 0;
   const light = v.isBike || v.isScooter;
   const count = probeCount(v);
   // up on a viaduct or down in the cutting nothing at street level is in the way
@@ -1790,6 +1792,7 @@ export function resolveVehicleBuildingCollision(v, map, dt) {
         const vn = contactImpulse(v, null, c[0], c[1], -nx, -ny, WALL_FRICTION);
         if (vn >= IMPACT_EVENT_SPEED || slide > SCRAPE_SPEED) recordContact(v, null, _cp.x, _cp.y, -nx, -ny, vn, slide);
         if (vn > worst) { worst = vn; hx = _cp.x; hy = _cp.y; }
+        if (onTrunk && !inPlan && !onSolid && vn > treeVn) treeVn = vn; // een boomstam telt als boom (solidImpactDamage)
         hit = true;
       }
     }
@@ -1865,7 +1868,7 @@ export function resolveVehicleBuildingCollision(v, map, dt) {
     v.pendingImpact = { x: hx, y: hy, speed: worst };
   }
   // #934: een muur of gebouw doet pas vanaf 9 m/s iets, en dan nog gematigd.
-  applyImpactDamage(v, wallImpactDamage(worst), v.driver === 'player', null);
+  applyImpactDamage(v, solidImpactDamage(worst, treeVn), v.driver === 'player', null);
   return hit;
 }
 

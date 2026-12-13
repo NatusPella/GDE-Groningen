@@ -594,7 +594,7 @@ export function furnitureColliders(items) {
       // hek en heg: de ene regelset van edgeclasses.js (zelfde tabel als wat streetfurniture3d.js tekent)
       case 'fence': out.push(edgeCollider('fence', it)); break;
       case 'hedge': out.push(edgeCollider('hedge', it)); break;
-      case 'tuinhaag': out.push(edgeCollider('hedge', { ...it, s: it.s * 2, h: it.h })); break; // de voortuinhaag botst als de heg (streetdetail.js)
+      case 'tuinhaag': out.push(edgeCollider('hedge', { ...it, s: it.s * 2, h: it.h !== undefined ? it.h : 0.9 })); break; // de voortuinhaag botst als de heg (streetdetail.js)
       case 'noise': out.push({ kind: 'wall', x: it.x, y: it.y, r: 0.15, half: it.s / 2, angle: it.a, key: it.key, static: true, top: it.h }); break;
       case 'gantry': {
         const nx = Math.sin(it.a), ny = -Math.cos(it.a);
@@ -605,9 +605,22 @@ export function furnitureColliders(items) {
       case 'bench': out.push({ kind: 'bench', x: it.x, y: it.y, r: 0.32, half: 0.7, angle: it.a, key: it.key }); break;
       case 'bin': out.push({ kind: 'bin', x: it.x, y: it.y, r: 0.3, key: it.key }); break;
       case 'bikerack': out.push({ kind: 'rail', x: it.x, y: it.y, r: 0.14, half: 1, angle: it.a, key: it.key }); break;
-      case 'bollard': out.push({ kind: 'paal', x: it.x, y: it.y, r: 0.12, key: it.key, static: true, top: 1 }); break;
+      case 'bollard': out.push({ kind: 'bollard', x: it.x, y: it.y, r: 0.1, key: it.key }); break; // net als het paaltje in de stad: vast onder 3,5 m/s, erboven knikt hij om
       case 'lamp': out.push({ kind: 'lamp', x: it.x, y: it.y, r: 0.17, key: it.key }); break;
-      case 'shelter': out.push({ kind: 'abri', x: it.x, y: it.y, r: 0.2, half: 1.6, angle: it.a, key: it.key, static: true, top: 2.5 }); break;
+      // straatdetail (streetdetail.js): dezelfde breekbare soorten als de stadse varianten; pieceGeo = het model van de losse kopie
+      case 'klikogrijs': case 'klikogroen': case 'klikoblauw': out.push({ kind: 'kliko', x: it.x, y: it.y, r: 0.36, key: it.key, pieceGeo: it.k }); break;
+      case 'fietszwart': case 'fietsrood': case 'fietsblauw': out.push({ kind: 'bike', x: it.x, y: it.y, r: 0.26, half: 0.42, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'lattenhek': out.push({ kind: 'lattenhek', x: it.x, y: it.y, r: 0.06, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'schutting': out.push({ kind: 'schutting', x: it.x, y: it.y, r: 0.08, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'kabelkast': out.push({ kind: 'elecbox', x: it.x, y: it.y, r: 0.3, half: 0.3, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'plantenbak': out.push({ kind: 'planter', x: it.x, y: it.y, r: 0.42, half: 0.5, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'afvalzuil': out.push({ kind: 'container', x: it.x, y: it.y, r: 0.38, key: it.key, pieceGeo: it.k }); break;
+      case 'bord30': case 'voorrangsbord': out.push({ kind: 'signpost', x: it.x, y: it.y, r: 0.08, key: it.key, pieceGeo: it.k }); break;
+      case 'bermpaal': out.push({ kind: 'bermpaal', x: it.x, y: it.y, r: 0.06, key: it.key, pieceGeo: it.k }); break;
+      case 'brievenbus': out.push({ kind: 'brievenbus', x: it.x, y: it.y, r: 0.1, key: it.key, pieceGeo: it.k }); break;
+      case 'pallets': out.push({ kind: 'pallets', x: it.x, y: it.y, r: 0.5, half: 0.6, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'speeltoestel': out.push({ kind: 'wall', x: it.x, y: it.y, r: 0.8, key: it.key, static: true, top: 1.7 }); break; // toren met glijbaan: vast (klasse zwaar)
+      case 'shelter': out.push({ kind: 'abri', x: it.x, y: it.y, r: 0.62, half: 1.25, angle: it.a, key: it.key }); break; // net als het bushokje in de stad: glas en schade vanaf 7 m/s
       default: break;
     }
   }

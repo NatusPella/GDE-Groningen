@@ -77,5 +77,27 @@ check('aankomsttekst noemt de naam', L.arrivalText(ev).includes(ev.naam));
   check('gastheer: gewoon verkeer in de afsluiting gaat weg', host.w.vehicles.length === 1 && host.w.vehicles[0].id === 2, host.w.vehicles.map((v) => v.id).join());
   check('gastheer: ook evenementen en geluid', host.w.eventsNow.some((e) => e.id === host.ev.id) && !!host.w.eventSound);
 }
+
+// golf5-h1: de props van de evenementen hebben botsers (eventCollider): licht spul uit de klassentabel breekt, podium, wagen en draaimolen zijn vast,
+// vlaggetjes, lampjes en de finishboog zijn decor. Elke prop van elke soort evenement is beoordeeld.
+{
+  const { KIND_CLASS } = await import('../game/js/impactclasses.js');
+  const { KAPOT_SOORTEN } = await import('../game/js/coopextra.js');
+  const decor = new Set(['vlaggetjes', 'lampjes', 'finishboog']);
+  for (const [soort, k] of Object.entries(KINDS)) for (const prop of k.props) {
+    const c = L.eventCollider(prop, 0.5);
+    if (decor.has(prop)) { check(`${soort}/${prop}: decor, geen botser`, c === null); continue; }
+    check(`${soort}/${prop}: heeft een botser`, !!c);
+    if (!c) continue;
+    if (c.static) check(`${soort}/${prop}: vast met een straal`, c.r > 0);
+    else {
+      check(`${soort}/${prop}: soort ${c.kind} staat in de klassentabel`, !!KIND_CLASS[c.kind]);
+      check(`${soort}/${prop}: gaat kapot mee naar gasten`, KAPOT_SOORTEN.includes(c.kind));
+    }
+  }
+  check('een dranghek is licht (klasse L)', KIND_CLASS.dranghek.klasse === 'L' && KIND_CLASS.dranghek.mass <= 25);
+  check('de capsule loopt de andere kant op dan de rotatie', L.eventCollider('dranghek', 0.7).angle === -0.7);
+  check('onbekend is geen botser', L.eventCollider('onbekend') === null);
+}
 console.log(`evenementenlive_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

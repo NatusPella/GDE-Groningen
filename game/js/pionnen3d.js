@@ -2,7 +2,7 @@
 // buitelen weg. Alleen plastic: geen schade aan de auto (breakCost 0), geen mensen in de buurt. Zelfde patroon als de stuntavond (stuntavond.js):
 // een mesh in een groep in de scène en een prop in het raster; sneuvelt de prop, dan verdwijnt de mesh en buitelt een kopie weg (makeMesh).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { makeProp, addProp, removeProp, onPropBreak } from './breakables.js';
+import { makeProp, addProp, removeProp, onPropBreak, propKey } from './breakables.js';
 import { getScene } from './scene3d.js';
 
 let run = null;
@@ -11,6 +11,9 @@ let seq = 0;
 const ORANJE = new THREE.MeshLambertMaterial({ color: 0xe8661c });
 const WIT = new THREE.MeshLambertMaterial({ color: 0xf0ede4 });
 const ZWART = new THREE.MeshLambertMaterial({ color: 0x2a2a2a });
+
+// de sleutel van een pion: dezelfde vorm als elke prop (propKey), met de eigen soort 'pion' (KAPOT_SOORTEN in coopextra.js)
+export const pionKey = (x, y) => propKey('pion', x, y);
 
 function pionMesh() {
   const g = new THREE.Group();
@@ -41,14 +44,14 @@ export function plaatsPionnen(world, spots, ground, onTik) {
     group.add(mesh);
     const prop = makeProp('chair', p.x, p.y, {
       r: 0.2, h: 0.7, mass: 3, material: 'plastic', breakSpeed: 0.3, breakCost: 0,
-      key: `pion${id}-${k}`,
+      key: pionKey(p.x, p.y), // soort@x10,y10: de enige vorm die naar gasten gaat (breakables.js KEY_RE)
       makeMesh: () => pionMesh(),
       disposeMesh: (m) => m.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }),
       onBreak: () => { mesh.visible = false; },
     });
     if (addProp(prop)) props.push(prop); else group.remove(mesh);
   });
-  const stop = onPropBreak((prop) => { if (run && String(prop.key).startsWith(`pion${id}-`)) { run.omgetikt++; if (onTik) onTik(prop); } });
+  const stop = onPropBreak((prop) => { if (run && run.id === id && props.includes(prop)) { run.omgetikt++; if (onTik) onTik(prop); } });
   run = { id, group, props, omgetikt: 0, stop };
   return props.length;
 }
