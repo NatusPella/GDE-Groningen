@@ -245,7 +245,9 @@ export function hostSim(world, roster, opt = {}) {
       const groepenNu = world.coopGroepen ? groepLijst(world.coopGroepen) : [];
       // alle bronnen uit main.js gaan door, ook de duif (#525), de aanhanger (#1342) en de rekwisieten; een ontbrekende liet het stukje bij de gast stil
       const deps = { controllers: d.controllers ? d.controllers() : [], gebroken: d.gebroken, misc: d.misc, wereld: d.wereld, sprekers: d.sprekers, duif: d.duif, aanhanger: d.aanhanger, rekwisieten: d.rekwisieten, ...(groepenNu.length ? { doelen: () => groepDoelenVoor(world.coopGroepen, slot) } : null) };
-      return codeerExtra(verzamelExtra(world, bij, g, deps), oorsprong);
+      const extra = verzamelExtra(world, bij, g, deps), bytes = codeerExtra(extra, oorsprong);
+      if (extra.overgeslagen && g.misc) for (const tag of extra.overgeslagen) g.misc.delete(tag); // paste niet in dit bericht: volgende ronde opnieuw proberen, niet pas na MISC_EVERY (audit 13-12)
+      return bytes;
     },
     applyInput(slot, input) {
       if (!world.coop || slot < 1) return;
