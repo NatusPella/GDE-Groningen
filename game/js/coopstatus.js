@@ -130,10 +130,10 @@ const ACTIVITEIT = {
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
-  // G17 (#1460): racers, kermis, heli en de duels van Jelle (fierljep, koe, skûtsje) blijven nee met reden (COOP-GAST, Open activiteiten):
-  // de racers en het skûtsje vragen een eigen voertuig per speler; fierljeppen, de koe en de heli-uitdaging draaien in postgame.js/heli op de
-  // wereld van wie het spel opende (Jelle, de koeien, de heli), en een gast heeft die hub niet. Klein genoeg voor lokaal was geen van alle.
-  racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: NEE, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
+  // G17 (#1460): racers, kermis en heli blijven nee met reden (COOP-GAST, Open activiteiten): ze vragen een eigen voertuig per speler.
+  // De duels van Jelle (fierljep, koe, skûtsje) werken sinds golf2 p22b (#1583, #1585): de hub van postgame.js draait bij elke speler zelf,
+  // met een eigen voertuig en physics op zijn eigen scherm (coopduel.js); de anderen zien hem bezig (coopbezig.js).
+  racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: NEE, pg_fierljep: WERKT, pg_foodtruck: DEELS, pg_koe: WERKT, pg_skutsje: WERKT, // #675: de Fjord is lokaal (eigen wagen/omzet)
   heli: NEE,
   // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
   // camera blijven bij de eigenaar. Dat is deels, geen nee (de pigeon-stap van een missie werkt; G2, #1460).
@@ -231,6 +231,7 @@ const SAMEN_KAN = [
   ['bijbaan', 'studentenfeest', 'het studentenfeest'], ['bijbaan', 'marktkraam', 'de boerenmarktkraam'], ['bijbaan', 'toeristengids', 'de toeristengids'],
   ['activiteit', 'hengelen', 'hengelen'], ['activiteit', 'pannenkoek', 'pannenkoeken bakken'],
   ['activiteit', 'carillon', 'de beiaard'], ['activiteit', 'boeren', 'boeren'], ['activiteit', 'zwembad', 'zwemmen'], ['activiteit', 'hoogvlieger', 'het reuzenrad'],
+  ['minigame', 'pg_fierljep', 'fierljeppen'], ['minigame', 'pg_koe', 'de koe-uitdaging'], ['minigame', 'pg_skutsje', 'de skûtsje-sprint'],
   ['minigame', 'padel', 'padel'], ['activiteit', 'kartbaan', 'karten'], ['activiteit', 'pitchputt', 'golf'],
   ['activiteit', 'discgolf', 'discgolf'], ['activiteit', 'klimtoren', 'klimmen'],
   ['activiteit', 'skatepark', 'skaten'], ['activiteit', 'penalty', 'penalty’s schieten'], ['activiteit', 'voetbal', 'voetballen'], ['activiteit', 'ringrace', 'de ringrace'],

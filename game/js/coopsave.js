@@ -67,7 +67,7 @@ export function clearSession(storage) { ipGeheugen = ''; try { storage.removeIte
 // Uitzondering (#566): `shops.hero` is de heldenauto van de gastheer in diens wereld; die schade blijft van de gastheer.
 // #1464: ook wat hij verkende (de wijken en landmarks; het album zit in prestaties), anders was dat weg na een sessie die hij afsloot.
 // G38: ook zijn eigen maag (honger): die is van de speler, niet van de wereld.
-export const GAST_VELDEN = ['money', 'health', 'armor', 'weapon', 'ammo', 'stats', 'shops', 'meubels', 'financien', 'prestaties', 'wijken', 'visitedLandmarks', 'honger'];
+export const GAST_VELDEN = ['money', 'health', 'armor', 'weapon', 'ammo', 'stats', 'shops', 'meubels', 'financien', 'prestaties', 'wijken', 'visitedLandmarks', 'honger', 'postgame'];
 // data = de save in de slot, mine = de toestand van de gast nu (savegame.js serialize), earned = verdiend in deze sessie,
 // ids = de gebeurtenis-ids die hij in deze sessie kreeg (coopbeloning.js): ze gaan mee zijn eigen save in (#429).
 // Geeft de nieuwe save, of null als er niets te bewaren is. Het geld blijft een geheel getal en nooit negatief.

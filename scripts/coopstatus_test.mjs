@@ -93,7 +93,7 @@ t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de w
   ids.push(...diensten);
   assert.ok(ids.length >= 18, 'de activiteiten zijn gevonden: ' + ids.join());
   for (const id of ids) assert.ok(S.samenStatus('activiteit', id), 'activiteit zonder status: ' + id);
-  for (const id of GAST_ACTIVITEITEN) assert.equal(S.samenStatus('activiteit', id), 'werkt', id);
+  for (const id of GAST_ACTIVITEITEN) assert.equal(S.samenStatus('activiteit', id) || S.samenStatus('minigame', id), 'werkt', id); // de duels van Jelle (pg_*) zijn minigames (golf2 p22b)
   // elke coöp-wedstrijd (registreerWedstrijd) werkt samen
   const wed = new Set();
   for (const f of alleJs) for (const m of lees(f).matchAll(/registreerWedstrijd\('([a-z]+)'/g)) wed.add(m[1]);
