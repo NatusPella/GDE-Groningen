@@ -291,6 +291,14 @@ export function applyRemoteAnimState(sm, bytes) {
   return true;
 }
 
+// Parameters die de speler zelf aanzet (#1310): bukken en E/F stilstaand (hand naar deur of ding, 0,9 s). Alleen de stijgende rand van E/F telt.
+export function zetHandelingParams(qp, crouching, eDown, time, paused) {
+  qp.crouch = !!crouching;
+  if (eDown && !qp._eWas && !paused) qp._interactUntil = time + 0.9;
+  qp._eWas = !!eDown;
+  qp.interact = time < (qp._interactUntil || 0) ? 'open' : null;
+}
+
 // Bovenlijfactie over het netwerk (Samen spelen): één byte, het id uit UPPER (0 = geen). De zender zet hem in de ongebruikte
 // stoelbyte van de speler te voet (net/codec.js, bit 0x80); een oudere ontvanger leest de stoel alleen bij een speler in een voertuig.
 export const encodeUpper = (sm) => (sm.upper > 0 && sm.upper < UPPER.length ? sm.upper : 0);
