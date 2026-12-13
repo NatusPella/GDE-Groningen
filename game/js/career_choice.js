@@ -5,7 +5,7 @@
 // career_choice_data.js heeft de koppeltabel.
 
 import { getMomentsForStep, getMomentsForCareer, getMoment } from './career_choice_data.js';
-import { VAKKEN, vakInfo, niveauVan } from './loopbaan.js';
+import { VAKKEN, vakInfo, niveauVan, startVan } from './loopbaan.js';
 import { chainOfVak } from './career_chains_data.js';
 
 // Het echte profiel (loopbaanlive.js getProfiel) bewaart een vak onder `vakken` ({ xp, n, uniek }) en kent geen veld `niveau`
@@ -74,6 +74,37 @@ export function careerIntroNote(moment) {
     titel: `${info.naam} staat open`,
     tekst: `${info.naam}: ${wat}. Probeer het wanneer je wilt; het verhaal wacht op je. Je vindt het bij Overzicht, Loopbanen.`,
   };
+}
+
+// #1531 (besluit eigenaar 13-12: kaarten PLUS eerst een natuurlijke hint in de wereld): de eerste hint komt van iemand die je kent (de partner),
+// als telefoonbericht, met de plek in de wereld waar je begint en wat je daar doet. Pas daarna is er de kaart in Overzicht, Loopbanen. Eén zin
+// voor de plek, één voor de eerste klus: korte zinnen. `wie` is de naam van de partner van de speler ('tammo' hoort bij Anita en omgekeerd).
+export function careerIntroHint(moment, char = 'tammo') {
+  const info = moment && vakInfo(moment.loopbaan);
+  const start = moment && startVan(moment.loopbaan);
+  if (!info || !start) return null;
+  const wat = String(info.wat || '').replace(/\.$/, '');
+  const plek = String(start.plek || '').replace(/^Bij de klus$/i, '').replace(/\.$/, '');
+  const waar = plek ? `Begin ${plek.charAt(0).toLowerCase()}${plek.slice(1)}.` : 'Je vindt het bij Overzicht, Loopbanen.';
+  const klus = String(start.klus || '').replace(/\.$/, '');
+  return {
+    wie: char === 'tammo' ? 'Anita' : 'Tammo',
+    vak: moment.loopbaan,
+    plek: plek || null,
+    tekst: `${info.naam} is iets voor ons: ${wat}. ${waar} Eerste klus: ${klus}. Geen haast, je kunt altijd stoppen.`,
+  };
+}
+
+// De opties van een keuzekaart (#1531): twee echte keuzes in plaats van drie. 'dieper' is de hoofdkeuze, 'later' de rustige tweede; 'verder'
+// (door met het verhaal) valt samen met 'later': het verhaal en de loopbaan lopen naast elkaar, dus beide keuzes laten het kaartje staan.
+// Puur, zodat een test de zinnen kan tellen (leestest) en de kaart en het overzicht dezelfde woorden gebruiken.
+export function careerChoiceOptions(moment, uitlegDieper = '') {
+  const info = moment && vakInfo(moment.loopbaan);
+  if (!info) return [];
+  return [
+    { keuze: 'dieper', hotkey: '1', primair: true, label: `Nu beginnen met ${info.naam}`, uitleg: uitlegDieper },
+    { keuze: 'later', hotkey: '2', primair: false, label: 'Straks, ik ga door met het verhaal', uitleg: 'Het verhaal wacht. Het kaartje blijft in Overzicht, Loopbanen.' },
+  ];
 }
 
 // Unieke sleutel voor een moment (voor opslag)
