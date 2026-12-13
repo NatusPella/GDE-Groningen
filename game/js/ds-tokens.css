@@ -199,6 +199,7 @@
 
 /* Glas: dezelfde rollen op donker groen glas. */
 .ds-glas {
+  --ds-focus-pad: var(--ds-c-creme); /* de focusring volgt het oppervlak: crème op donker glas */
   --ds-bg: var(--ds-c-glas-2);
   --ds-bg-2: var(--ds-c-glas-3);
   --ds-tx: var(--ds-c-creme);
