@@ -13,6 +13,7 @@ const fsSync = require('fs');
 const { argValue, hasFlag } = require('./args.cjs');
 const { steamSwitches } = require('./steamflags.cjs');
 const { gpuSwitches } = require('./gpuflags.cjs');
+const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./testvisible.cjs');
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
 const { devtoolsShortcut, insideDir } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
@@ -80,6 +81,9 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 // the GPU path (#1039, gpuflags.cjs): no software fallback on a new GPU, no occlusion tracking; ANGLE/D3D11 and vsync stay as they are
 for (const [name, value] of gpuSwitches()) app.commandLine.appendSwitch(name, value);
+// GDE_TEST_VISIBLE=1 (testvisible.cjs, only with the debug harness): a test run the owner can watch, so no throttling of a covered window
+const TEST_VISIBLE = visibleTestMode(process.env, !!devtools);
+if (TEST_VISIBLE) for (const [name, value] of visibleSwitches()) app.commandLine.appendSwitch(name, value);
 // the Steam overlay (only with --steam-overlay in the launch option, steamflags.cjs)
 for (const [name, value] of steamSwitches()) app.commandLine.appendSwitch(name, value);
 
@@ -151,7 +155,7 @@ function buildMenu() {
 // webPreferences: context isolation on, Node off and the sandbox on
 function pageWebPreferences() {
   // #656: een geminimaliseerd/achtergrondvenster niet op volle snelheid laten doorrenderen (GDE_NO_THROTTLE=1: alleen testruns met beeldbewijs)
-  return { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE, preload: path.join(__dirname, 'preload.js') };
+  return { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE && !TEST_VISIBLE, preload: path.join(__dirname, 'preload.js') };
 }
 
 // #587: the page never chooses what the OS opens. An http(s) link goes to the
@@ -197,9 +201,13 @@ function createWindow() {
     // --clip (trailer clips): no frame, so the page is exactly the requested size (a frame costs 16 x 39 px)
     ...(devtools && devtools.clipMode ? { frame: false, x: 0, y: 0 } : {}),
     show: false,
-    fullscreen: !rec && !hasFlag('--windowed') && loadWindowState().fullscreen,
+    // GDE_TEST_VISIBLE=1: shown at once, top left, windowed, on top (a hidden window never got 'ready-to-show' under --in-process-gpu)
+    ...(TEST_VISIBLE ? visibleWindowOptions({ sized: !!(rec && rec[0] > 0 && rec[1] > 0), frameless: !!(devtools && devtools.clipMode) }) : {}),
+    fullscreen: !TEST_VISIBLE && !rec && !hasFlag('--windowed') && loadWindowState().fullscreen,
     webPreferences: pageWebPreferences(),
   });
+  // GDE_TEST_VISIBLE=1: a minimised test window is not drawn and not watchable; put it back (test runs only)
+  if (TEST_VISIBLE) win.on('minimize', () => setTimeout(() => { if (!win.isDestroyed() && win.isMinimized()) win.restore(); }, 300));
   win.once('ready-to-show', () => {
     if (devtools && devtools.clipMode && rec) win.setBounds({ x: 0, y: 0, width: Math.round(rec[0] / recScale), height: Math.round(rec[1] / recScale) });
     win.show();

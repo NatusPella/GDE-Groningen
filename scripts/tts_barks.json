@@ -1,411 +1,411 @@
 [
  {
-  "file": "voicelines/tammo/wapen_opgepakt.wav",
+  "file": "voicelines/tammo/wapen_opgepakt.ogg",
   "speaker": "Tammo",
   "text": "Oh, dat werkt wel.",
   "tag": "droog, tevreden",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, tevreden."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, tevreden."
  },
  {
-  "file": "voicelines/tammo/wapen_opgepakt_v1.wav",
+  "file": "voicelines/tammo/wapen_opgepakt_v1.ogg",
   "speaker": "Tammo",
   "text": "Mooi, die kan ik gebruiken.",
   "tag": "droog, tevreden",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, tevreden."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, tevreden."
  },
  {
-  "file": "voicelines/tammo/wapen_opgepakt_v2.wav",
+  "file": "voicelines/tammo/wapen_opgepakt_v2.ogg",
   "speaker": "Tammo",
   "text": "Precies wat ik zocht.",
   "tag": "droog, tevreden",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, tevreden."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, tevreden."
  },
  {
-  "file": "voicelines/tammo/geld_opgepakt.wav",
+  "file": "voicelines/tammo/geld_opgepakt.ogg",
   "speaker": "Tammo",
   "text": "Kassa. Mooi zo.",
   "tag": "droog, stiekem blij",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem blij."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem blij."
  },
  {
-  "file": "voicelines/tammo/geld_opgepakt_v1.wav",
+  "file": "voicelines/tammo/geld_opgepakt_v1.ogg",
   "speaker": "Tammo",
   "text": "Ach, dat komt altijd van pas.",
   "tag": "droog, stiekem blij",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem blij."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem blij."
  },
  {
-  "file": "voicelines/tammo/geld_opgepakt_v2.wav",
+  "file": "voicelines/tammo/geld_opgepakt_v2.ogg",
   "speaker": "Tammo",
   "text": "Weer een paar euro rijker.",
   "tag": "droog, stiekem blij",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem blij."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem blij."
  },
  {
-  "file": "voicelines/tammo/auto_gejat.wav",
+  "file": "voicelines/tammo/auto_gejat.ogg",
   "speaker": "Tammo",
   "text": "Hij staat los. Kom op.",
   "tag": "laconiek, haastig",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, haastig."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, haastig."
  },
  {
-  "file": "voicelines/tammo/auto_gejat_v1.wav",
+  "file": "voicelines/tammo/auto_gejat_v1.ogg",
   "speaker": "Tammo",
   "text": "Nou, die lenen we effe.",
   "tag": "laconiek, haastig",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, haastig."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, haastig."
  },
  {
-  "file": "voicelines/tammo/auto_gejat_v2.wav",
+  "file": "voicelines/tammo/auto_gejat_v2.ogg",
   "speaker": "Tammo",
   "text": "Instappen dan maar.",
   "tag": "laconiek, haastig",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: laconiek, haastig."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: laconiek, haastig."
  },
  {
-  "file": "voicelines/tammo/missie_gestart.wav",
+  "file": "voicelines/tammo/missie_gestart.ogg",
   "speaker": "Tammo",
   "text": "Nou, daar gaan we weer.",
   "tag": "berustend, droog",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: berustend, droog."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: berustend, droog."
  },
  {
-  "file": "voicelines/tammo/missie_gestart_v1.wav",
+  "file": "voicelines/tammo/missie_gestart_v1.ogg",
   "speaker": "Tammo",
   "text": "Hup, aan de slag dan.",
   "tag": "berustend, droog",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: berustend, droog."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: berustend, droog."
  },
  {
-  "file": "voicelines/tammo/missie_gestart_v2.wav",
+  "file": "voicelines/tammo/missie_gestart_v2.ogg",
   "speaker": "Tammo",
   "text": "Alweer een klusje.",
   "tag": "berustend, droog",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: berustend, droog."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: berustend, droog."
  },
  {
-  "file": "voicelines/tammo/missie_gelukt.wav",
+  "file": "voicelines/tammo/missie_gelukt.ogg",
   "speaker": "Tammo",
   "text": "Klaar is Kees.",
   "tag": "droog, stiekem trots",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
  },
  {
-  "file": "voicelines/tammo/missie_gelukt_v1.wav",
+  "file": "voicelines/tammo/missie_gelukt_v1.ogg",
   "speaker": "Tammo",
   "text": "Nou, dat is dat dan.",
   "tag": "droog, stiekem trots",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
  },
  {
-  "file": "voicelines/tammo/missie_gelukt_v2.wav",
+  "file": "voicelines/tammo/missie_gelukt_v2.ogg",
   "speaker": "Tammo",
   "text": "Kon minder.",
   "tag": "droog, stiekem trots",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: droog, stiekem trots."
  },
  {
-  "file": "voicelines/tammo/missie_mislukt.wav",
+  "file": "voicelines/tammo/missie_mislukt.ogg",
   "speaker": "Tammo",
   "text": "Ach, goed. Opnieuw dan.",
   "tag": "zuchtend, laconiek",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zuchtend, laconiek."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zuchtend, laconiek."
  },
  {
-  "file": "voicelines/tammo/missie_mislukt_v1.wav",
+  "file": "voicelines/tammo/missie_mislukt_v1.ogg",
   "speaker": "Tammo",
   "text": "Nou, dat ging even niet.",
   "tag": "zuchtend, laconiek",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zuchtend, laconiek."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zuchtend, laconiek."
  },
  {
-  "file": "voicelines/tammo/missie_mislukt_v2.wav",
+  "file": "voicelines/tammo/missie_mislukt_v2.ogg",
   "speaker": "Tammo",
   "text": "Dat is niks geworden.",
   "tag": "zuchtend, laconiek",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: zuchtend, laconiek."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: zuchtend, laconiek."
  },
  {
-  "file": "voicelines/tammo/opgepakt.wav",
+  "file": "voicelines/tammo/opgepakt.ogg",
   "speaker": "Tammo",
   "text": "Nee toch. Niet weer de bak in.",
   "tag": "berustend, mopperend",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: berustend, mopperend."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: berustend, mopperend."
  },
  {
-  "file": "voicelines/tammo/opgepakt_v1.wav",
+  "file": "voicelines/tammo/opgepakt_v1.ogg",
   "speaker": "Tammo",
   "text": "Daar hebben we hem weer.",
   "tag": "berustend, mopperend",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: berustend, mopperend."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: berustend, mopperend."
  },
  {
-  "file": "voicelines/tammo/opgepakt_v2.wav",
+  "file": "voicelines/tammo/opgepakt_v2.ogg",
   "speaker": "Tammo",
   "text": "Kon beter, denk ik.",
   "tag": "berustend, mopperend",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: berustend, mopperend."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: berustend, mopperend."
  },
  {
-  "file": "voicelines/tammo/water_panic.wav",
+  "file": "voicelines/tammo/water_panic.ogg",
   "speaker": "Tammo",
   "text": "Water! Water!",
   "tag": "in paniek, proestend, feller dan normaal",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: in paniek, proestend, feller dan normaal."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: in paniek, proestend, feller dan normaal."
  },
  {
-  "file": "voicelines/tammo/water_panic_v1.wav",
+  "file": "voicelines/tammo/water_panic_v1.ogg",
   "speaker": "Tammo",
   "text": "Nat. Weer nat.",
   "tag": "in paniek, proestend, feller dan normaal",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: in paniek, proestend, feller dan normaal."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: in paniek, proestend, feller dan normaal."
  },
  {
-  "file": "voicelines/tammo/water_panic_v2.wav",
+  "file": "voicelines/tammo/water_panic_v2.ogg",
   "speaker": "Tammo",
   "text": "Ik zwem echt niet graag, hè!",
   "tag": "in paniek, proestend, feller dan normaal",
   "voice": "Orus",
-  "lang": "gro",
-  "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: in paniek, proestend, feller dan normaal."
+  "lang": "own",
+  "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: in paniek, proestend, feller dan normaal."
  },
  {
-  "file": "voicelines/anita/wapen_opgepakt.wav",
+  "file": "voicelines/anita/wapen_opgepakt.ogg",
   "speaker": "Anita",
   "text": "Precies wat ik nodig had.",
   "tag": "zelfverzekerd, tevreden",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: zelfverzekerd, tevreden."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zelfverzekerd, tevreden."
  },
  {
-  "file": "voicelines/anita/wapen_opgepakt_v1.wav",
+  "file": "voicelines/anita/wapen_opgepakt_v1.ogg",
   "speaker": "Anita",
   "text": "Handig, dat kan ik gebruiken.",
   "tag": "zelfverzekerd, tevreden",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: zelfverzekerd, tevreden."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zelfverzekerd, tevreden."
  },
  {
-  "file": "voicelines/anita/wapen_opgepakt_v2.wav",
+  "file": "voicelines/anita/wapen_opgepakt_v2.ogg",
   "speaker": "Anita",
   "text": "Die ziet er gevaarlijk uit. Mooi!",
   "tag": "zelfverzekerd, tevreden",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: zelfverzekerd, tevreden."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: zelfverzekerd, tevreden."
  },
  {
-  "file": "voicelines/anita/geld_opgepakt.wav",
+  "file": "voicelines/anita/geld_opgepakt.ogg",
   "speaker": "Anita",
   "text": "Mooi! Komt goed van pas!",
   "tag": "enthousiast, snel",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, snel."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel."
  },
  {
-  "file": "voicelines/anita/geld_opgepakt_v1.wav",
+  "file": "voicelines/anita/geld_opgepakt_v1.ogg",
   "speaker": "Anita",
   "text": "Mooi! Weer wat extra!",
   "tag": "enthousiast, snel",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, snel."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel."
  },
  {
-  "file": "voicelines/anita/geld_opgepakt_v2.wav",
+  "file": "voicelines/anita/geld_opgepakt_v2.ogg",
   "speaker": "Anita",
   "text": "Kassa, zullen we maar zeggen.",
   "tag": "enthousiast, snel",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, snel."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, snel."
  },
  {
-  "file": "voicelines/anita/missie_gestart.wav",
+  "file": "voicelines/anita/missie_gestart.ogg",
   "speaker": "Anita",
   "text": "Here we go again.",
   "tag": "enthousiast, plagend",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
  },
  {
-  "file": "voicelines/anita/missie_gestart_v1.wav",
+  "file": "voicelines/anita/missie_gestart_v1.ogg",
   "speaker": "Anita",
   "text": "En daar gaan we dan weer.",
   "tag": "enthousiast, plagend",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
  },
  {
-  "file": "voicelines/anita/missie_gestart_v2.wav",
+  "file": "voicelines/anita/missie_gestart_v2.ogg",
   "speaker": "Anita",
   "text": "Alweer iets te doen.",
   "tag": "enthousiast, plagend",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: enthousiast, plagend."
  },
  {
-  "file": "voicelines/anita/missie_gelukt.wav",
+  "file": "voicelines/anita/missie_gelukt.ogg",
   "speaker": "Anita",
   "text": "Zo moet het!",
   "tag": "triomfantelijk, lacherig",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: triomfantelijk, lacherig."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: triomfantelijk, lacherig."
  },
  {
-  "file": "voicelines/anita/missie_gelukt_v1.wav",
+  "file": "voicelines/anita/missie_gelukt_v1.ogg",
   "speaker": "Anita",
   "text": "Nou, dat is geregeld!",
   "tag": "triomfantelijk, lacherig",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: triomfantelijk, lacherig."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: triomfantelijk, lacherig."
  },
  {
-  "file": "voicelines/anita/missie_gelukt_v2.wav",
+  "file": "voicelines/anita/missie_gelukt_v2.ogg",
   "speaker": "Anita",
   "text": "Die is weer af!",
   "tag": "triomfantelijk, lacherig",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: triomfantelijk, lacherig."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: triomfantelijk, lacherig."
  },
  {
-  "file": "voicelines/anita/missie_mislukt.wav",
+  "file": "voicelines/anita/missie_mislukt.ogg",
   "speaker": "Anita",
   "text": "Had beter gekund.",
   "tag": "geërgerd, ad rem",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: geërgerd, ad rem."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: geërgerd, ad rem."
  },
  {
-  "file": "voicelines/anita/missie_mislukt_v1.wav",
+  "file": "voicelines/anita/missie_mislukt_v1.ogg",
   "speaker": "Anita",
   "text": "Dat liep niet zoals gepland.",
   "tag": "geërgerd, ad rem",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: geërgerd, ad rem."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: geërgerd, ad rem."
  },
  {
-  "file": "voicelines/anita/missie_mislukt_v2.wav",
+  "file": "voicelines/anita/missie_mislukt_v2.ogg",
   "speaker": "Anita",
   "text": "Nou, dat werd niks.",
   "tag": "geërgerd, ad rem",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: geërgerd, ad rem."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: geërgerd, ad rem."
  },
  {
-  "file": "voicelines/anita/opgepakt.wav",
+  "file": "voicelines/anita/opgepakt.ogg",
   "speaker": "Anita",
   "text": "Serieus, Tammo.",
   "tag": "ongelovig, verwijtend",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: ongelovig, verwijtend."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, verwijtend."
  },
  {
-  "file": "voicelines/anita/opgepakt_v1.wav",
+  "file": "voicelines/anita/opgepakt_v1.ogg",
   "speaker": "Anita",
   "text": "Alweer, Tammo!",
   "tag": "ongelovig, verwijtend",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: ongelovig, verwijtend."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, verwijtend."
  },
  {
-  "file": "voicelines/anita/opgepakt_v2.wav",
+  "file": "voicelines/anita/opgepakt_v2.ogg",
   "speaker": "Anita",
   "text": "Dit wordt een gewoonte!",
   "tag": "ongelovig, verwijtend",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: ongelovig, verwijtend."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongelovig, verwijtend."
  },
  {
-  "file": "voicelines/anita/kus.wav",
+  "file": "voicelines/anita/kus.ogg",
   "speaker": "Anita",
   "text": "Doe voorzichtig, ja!",
   "tag": "warm, plagend, zacht",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: warm, plagend, zacht."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, plagend, zacht."
  },
  {
-  "file": "voicelines/anita/kus_v1.wav",
+  "file": "voicelines/anita/kus_v1.ogg",
   "speaker": "Anita",
   "text": "Let een beetje op jezelf.",
   "tag": "warm, plagend, zacht",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: warm, plagend, zacht."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, plagend, zacht."
  },
  {
-  "file": "voicelines/anita/kus_v2.wav",
+  "file": "voicelines/anita/kus_v2.ogg",
   "speaker": "Anita",
   "text": "Doe rustig aan, mien jong!",
   "tag": "warm, plagend, zacht",
   "voice": "Callirrhoe",
   "lang": "own",
-  "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: warm, plagend, zacht."
+  "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, plagend, zacht."
  },
  {
-  "file": "npc/phrase_0_v0.wav",
+  "file": "npc/phrase_0_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Moi!",
   "say": "Moi!",
@@ -415,7 +415,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_0_v1.wav",
+  "file": "npc/phrase_0_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Moi!",
   "say": "Moi!",
@@ -425,7 +425,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_0_v2.wav",
+  "file": "npc/phrase_0_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Moi!",
   "say": "Moi!",
@@ -435,7 +435,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_1_v0.wav",
+  "file": "npc/phrase_1_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Hoi, alles goud?",
   "say": "Hoi, alles goud?",
@@ -445,7 +445,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_1_v1.wav",
+  "file": "npc/phrase_1_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Hoi, alles goud?",
   "say": "Hoi, alles goud?",
@@ -455,7 +455,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_1_v2.wav",
+  "file": "npc/phrase_1_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Hoi, alles goud?",
   "say": "Hoi, alles goud?",
@@ -465,37 +465,37 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_2_v0.wav",
+  "file": "npc/phrase_2_v0.ogg",
   "speaker": "Stadjer (man)",
-  "text": "t Is mooi weer vandoag, net?",
-  "say": "t Is mooi weer vandoag, net?",
+  "text": "t Is mooi weer vandoag, nait?",
+  "say": "t Is mooi weer vandoag, nait?",
   "tag": "vriendelijk, terloops, in het voorbijgaan",
   "voice": "Sadaltager",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_2_v1.wav",
+  "file": "npc/phrase_2_v1.ogg",
   "speaker": "Stadjer (vrouw)",
-  "text": "t Is mooi weer vandoag, net?",
-  "say": "t Is mooi weer vandoag, net?",
+  "text": "t Is mooi weer vandoag, nait?",
+  "say": "t Is mooi weer vandoag, nait?",
   "tag": "vriendelijk, terloops, in het voorbijgaan",
   "voice": "Despina",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_2_v2.wav",
+  "file": "npc/phrase_2_v2.ogg",
   "speaker": "Stadjer (oud)",
-  "text": "t Is mooi weer vandoag, net?",
-  "say": "t Is mooi weer vandoag, net?",
+  "text": "t Is mooi weer vandoag, nait?",
+  "say": "t Is mooi weer vandoag, nait?",
   "tag": "vriendelijk, terloops, in het voorbijgaan",
   "voice": "Enceladus",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_3_v0.wav",
+  "file": "npc/phrase_3_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Kom, we goan derhen.",
   "say": "Kom, we goan derhen.",
@@ -505,7 +505,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_3_v1.wav",
+  "file": "npc/phrase_3_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Kom, we goan derhen.",
   "say": "Kom, we goan derhen.",
@@ -515,7 +515,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_3_v2.wav",
+  "file": "npc/phrase_3_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Kom, we goan derhen.",
   "say": "Kom, we goan derhen.",
@@ -525,7 +525,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_4_v0.wav",
+  "file": "npc/phrase_4_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Wat bin je aan het doun?",
   "say": "Wat bin je aan het doun?",
@@ -535,7 +535,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_4_v1.wav",
+  "file": "npc/phrase_4_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Wat bin je aan het doun?",
   "say": "Wat bin je aan het doun?",
@@ -545,7 +545,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_4_v2.wav",
+  "file": "npc/phrase_4_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Wat bin je aan het doun?",
   "say": "Wat bin je aan het doun?",
@@ -555,7 +555,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_5_v0.wav",
+  "file": "npc/phrase_5_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Doe mor gewoon.",
   "say": "Doe mor gewoon.",
@@ -565,7 +565,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_5_v1.wav",
+  "file": "npc/phrase_5_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Doe mor gewoon.",
   "say": "Doe mor gewoon.",
@@ -575,7 +575,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_5_v2.wav",
+  "file": "npc/phrase_5_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Doe mor gewoon.",
   "say": "Doe mor gewoon.",
@@ -585,7 +585,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_6_v0.wav",
+  "file": "npc/phrase_6_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Lekker bakkie doen?",
   "say": "Lekker bakkie doen?",
@@ -595,7 +595,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_6_v1.wav",
+  "file": "npc/phrase_6_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Lekker bakkie doen?",
   "say": "Lekker bakkie doen?",
@@ -605,7 +605,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_6_v2.wav",
+  "file": "npc/phrase_6_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Lekker bakkie doen?",
   "say": "Lekker bakkie doen?",
@@ -615,7 +615,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_7_v0.wav",
+  "file": "npc/phrase_7_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Nou, mag nait klagen, hoor.",
   "say": "Nou, mag nait klagen, hoor.",
@@ -625,7 +625,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_7_v1.wav",
+  "file": "npc/phrase_7_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Nou, mag nait klagen, hoor.",
   "say": "Nou, mag nait klagen, hoor.",
@@ -635,7 +635,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_7_v2.wav",
+  "file": "npc/phrase_7_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Nou, mag nait klagen, hoor.",
   "say": "Nou, mag nait klagen, hoor.",
@@ -645,7 +645,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_8_v0.wav",
+  "file": "npc/phrase_8_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Ligt aan die kolde wind, geleuf ik.",
   "say": "Ligt aan die kolde wind, geleuf ik.",
@@ -655,7 +655,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_8_v1.wav",
+  "file": "npc/phrase_8_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Ligt aan die kolde wind, geleuf ik.",
   "say": "Ligt aan die kolde wind, geleuf ik.",
@@ -665,7 +665,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_8_v2.wav",
+  "file": "npc/phrase_8_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Ligt aan die kolde wind, geleuf ik.",
   "say": "Ligt aan die kolde wind, geleuf ik.",
@@ -675,7 +675,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_9_v0.wav",
+  "file": "npc/phrase_9_v0.ogg",
   "speaker": "Stadjer (man)",
   "text": "Tot straks, moi!",
   "say": "Tot straks, moi!",
@@ -685,7 +685,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_9_v1.wav",
+  "file": "npc/phrase_9_v1.ogg",
   "speaker": "Stadjer (vrouw)",
   "text": "Tot straks, moi!",
   "say": "Tot straks, moi!",
@@ -695,7 +695,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "npc/phrase_9_v2.wav",
+  "file": "npc/phrase_9_v2.ogg",
   "speaker": "Stadjer (oud)",
   "text": "Tot straks, moi!",
   "say": "Tot straks, moi!",
@@ -705,7 +705,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan."
  },
  {
-  "file": "police/stop_politie_v0.wav",
+  "file": "police/stop_politie_v0.ogg",
   "speaker": "Agent",
   "text": "Stop! Politie!",
   "say": "Stop! Politie!",
@@ -715,7 +715,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagent, streng en kortaf. Tone: luid roepend, streng."
  },
  {
-  "file": "police/stop_politie_v1.wav",
+  "file": "police/stop_politie_v1.ogg",
   "speaker": "Agente",
   "text": "Stop! Politie!",
   "say": "Stop! Politie!",
@@ -725,7 +725,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagente, kordaat en zakelijk. Tone: luid roepend, streng."
  },
  {
-  "file": "police/zet_kant_v0.wav",
+  "file": "police/zet_kant_v0.ogg",
   "speaker": "Agent",
   "text": "Zet de auto aan de kant!",
   "say": "Zet de auto aan de kant!",
@@ -735,7 +735,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagent, streng en kortaf. Tone: bevelend, door een megafoon."
  },
  {
-  "file": "police/zet_kant_v1.wav",
+  "file": "police/zet_kant_v1.ogg",
   "speaker": "Agente",
   "text": "Zet de auto aan de kant!",
   "say": "Zet de auto aan de kant!",
@@ -745,7 +745,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagente, kordaat en zakelijk. Tone: bevelend, door een megafoon."
  },
  {
-  "file": "police/verdachte_voertuig_v0.wav",
+  "file": "police/verdachte_voertuig_v0.ogg",
   "speaker": "Agent",
   "text": "Verdacht voertuig, alle eenheden.",
   "say": "Verdacht voertuig, alle eenheden.",
@@ -755,7 +755,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagent, streng en kortaf. Tone: zakelijk, over de portofoon."
  },
  {
-  "file": "police/verdachte_voertuig_v1.wav",
+  "file": "police/verdachte_voertuig_v1.ogg",
   "speaker": "Agente",
   "text": "Verdacht voertuig, alle eenheden.",
   "say": "Verdacht voertuig, alle eenheden.",
@@ -765,7 +765,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagente, kordaat en zakelijk. Tone: zakelijk, over de portofoon."
  },
  {
-  "file": "police/handen_omhoog_v0.wav",
+  "file": "police/handen_omhoog_v0.ogg",
   "speaker": "Agent",
   "text": "Sta stil! Handen omhoog!",
   "say": "Sta stil! Handen omhoog!",
@@ -775,7 +775,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagent, streng en kortaf. Tone: schreeuwend, bevelend."
  },
  {
-  "file": "police/handen_omhoog_v1.wav",
+  "file": "police/handen_omhoog_v1.ogg",
   "speaker": "Agente",
   "text": "Sta stil! Handen omhoog!",
   "say": "Sta stil! Handen omhoog!",
@@ -785,7 +785,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagente, kordaat en zakelijk. Tone: schreeuwend, bevelend."
  },
  {
-  "file": "police/achtervolging_v0.wav",
+  "file": "police/achtervolging_v0.ogg",
   "speaker": "Agent",
   "text": "Achtervolging gaande, richting centrum.",
   "say": "Achtervolging gaande, richting centrum.",
@@ -795,7 +795,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagent, streng en kortaf. Tone: gehaast, over de portofoon."
  },
  {
-  "file": "police/achtervolging_v1.wav",
+  "file": "police/achtervolging_v1.ogg",
   "speaker": "Agente",
   "text": "Achtervolging gaande, richting centrum.",
   "say": "Achtervolging gaande, richting centrum.",
@@ -805,7 +805,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagente, kordaat en zakelijk. Tone: gehaast, over de portofoon."
  },
  {
-  "file": "police/aangehouden_v0.wav",
+  "file": "police/aangehouden_v0.ogg",
   "speaker": "Agent",
   "text": "Verdachte aangehouden.",
   "say": "Verdachte aangehouden.",
@@ -815,7 +815,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagent, streng en kortaf. Tone: zakelijk, opgelucht, over de portofoon."
  },
  {
-  "file": "police/aangehouden_v1.wav",
+  "file": "police/aangehouden_v1.ogg",
   "speaker": "Agente",
   "text": "Verdachte aangehouden.",
   "say": "Verdachte aangehouden.",
@@ -825,7 +825,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse politieagente, kordaat en zakelijk. Tone: zakelijk, opgelucht, over de portofoon."
  },
  {
-  "file": "nieuws/wanted_up_1_v0.wav",
+  "file": "nieuws/wanted_up_1_v0.ogg",
   "speaker": "Kiekdoar-redactie",
   "text": "KIEKDOAR MELDT: onrust in Grunn, politie massaal op pad",
   "say": "Onrust in Grunn, politie massaal op pad.",
@@ -835,7 +835,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wanted_up_1_v1.wav",
+  "file": "nieuws/wanted_up_1_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
   "text": "KIEKDOAR MELDT: onrust in Grunn, politie massaal op pad",
   "say": "Onrust in Grunn, politie massaal op pad.",
@@ -845,7 +845,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wanted_up_2_v0.wav",
+  "file": "nieuws/wanted_up_2_v0.ogg",
   "speaker": "Kiekdoar-redactie",
   "text": "KIEKDOAR: gierende sirenes in het centrum, politie zit iemand op de hielen",
   "say": "Gierende sirenes in het centrum, politie zit iemand op de hielen.",
@@ -855,7 +855,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wanted_up_2_v1.wav",
+  "file": "nieuws/wanted_up_2_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
   "text": "KIEKDOAR: gierende sirenes in het centrum, politie zit iemand op de hielen",
   "say": "Gierende sirenes in het centrum, politie zit iemand op de hielen.",
@@ -865,87 +865,87 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wrecked_up_1_v0.wav",
+  "file": "nieuws/wrecked_up_1_v0.ogg",
   "speaker": "Kiekdoar-redactie",
-  "text": "KIEKDOAR: auto total loss in het centrum, buurtbewoners verbijsterd",
-  "say": "Auto total loss in het centrum, buurtbewoners verbijsterd.",
+  "text": "KIEKDOAR: auto afgeschreven in het centrum, buurtbewoners verbijsterd",
+  "say": "Auto afgeschreven in het centrum, buurtbewoners verbijsterd.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Achernar",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wrecked_up_1_v1.wav",
+  "file": "nieuws/wrecked_up_1_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
-  "text": "KIEKDOAR: auto total loss in het centrum, buurtbewoners verbijsterd",
-  "say": "Auto total loss in het centrum, buurtbewoners verbijsterd.",
+  "text": "KIEKDOAR: auto afgeschreven in het centrum, buurtbewoners verbijsterd",
+  "say": "Auto afgeschreven in het centrum, buurtbewoners verbijsterd.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Umbriel",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wrecked_up_2_v0.wav",
+  "file": "nieuws/wrecked_up_2_v0.ogg",
   "speaker": "Kiekdoar-redactie",
-  "text": "KIEKDOAR: wéér total loss in Groningen, garages wrijven in hun handen",
-  "say": "Wéér total loss in Groningen, garages wrijven in hun handen.",
+  "text": "KIEKDOAR: wéér een auto afgeschreven in Groningen, garages wrijven in hun handen",
+  "say": "Wéér een auto afgeschreven in Groningen, garages wrijven in hun handen.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Achernar",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/wrecked_up_2_v1.wav",
+  "file": "nieuws/wrecked_up_2_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
-  "text": "KIEKDOAR: wéér total loss in Groningen, garages wrijven in hun handen",
-  "say": "Wéér total loss in Groningen, garages wrijven in hun handen.",
+  "text": "KIEKDOAR: wéér een auto afgeschreven in Groningen, garages wrijven in hun handen",
+  "say": "Wéér een auto afgeschreven in Groningen, garages wrijven in hun handen.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Umbriel",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/copkill_up_v0.wav",
+  "file": "nieuws/copkill_up_v0.ogg",
   "speaker": "Kiekdoar-redactie",
-  "text": "KIEKDOAR: agent gewond geraakt tijdens dienst, korps in rep en roer",
-  "say": "Agent gewond geraakt tijdens dienst, korps in rep en roer.",
+  "text": "KIEKDOAR: agent flink geschrokken tijdens dienst, korps in rep en roer",
+  "say": "Agent flink geschrokken tijdens dienst, korps in rep en roer.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Achernar",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/copkill_up_v1.wav",
+  "file": "nieuws/copkill_up_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
-  "text": "KIEKDOAR: agent gewond geraakt tijdens dienst, korps in rep en roer",
-  "say": "Agent gewond geraakt tijdens dienst, korps in rep en roer.",
+  "text": "KIEKDOAR: agent flink geschrokken tijdens dienst, korps in rep en roer",
+  "say": "Agent flink geschrokken tijdens dienst, korps in rep en roer.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Umbriel",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/pedkill_up_v0.wav",
+  "file": "nieuws/pedkill_up_v0.ogg",
   "speaker": "Kiekdoar-redactie",
-  "text": "KIEKDOAR: voetganger gewond, buurtapp ontploft van de reacties",
-  "say": "Voetganger gewond, buurtapp ontploft van de reacties.",
+  "text": "KIEKDOAR: voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties",
+  "say": "Voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Achernar",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/pedkill_up_v1.wav",
+  "file": "nieuws/pedkill_up_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
-  "text": "KIEKDOAR: voetganger gewond, buurtapp ontploft van de reacties",
-  "say": "Voetganger gewond, buurtapp ontploft van de reacties.",
+  "text": "KIEKDOAR: voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties",
+  "say": "Voetganger met de schrik vrijgekomen, buurtapp ontploft van de reacties.",
   "tag": "als een regionale nieuwslezer, droog, licht ironisch",
   "voice": "Umbriel",
   "lang": "gro",
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/kill_up_v0.wav",
+  "file": "nieuws/kill_up_v0.ogg",
   "speaker": "Kiekdoar-redactie",
   "text": "KIEKDOAR: opnieuw onrust in de straten, politie tast in het duister",
   "say": "Opnieuw onrust in de straten, politie tast in het duister.",
@@ -955,7 +955,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/kill_up_v1.wav",
+  "file": "nieuws/kill_up_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
   "text": "KIEKDOAR: opnieuw onrust in de straten, politie tast in het duister",
   "say": "Opnieuw onrust in de straten, politie tast in het duister.",
@@ -965,7 +965,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/mission_up_v0.wav",
+  "file": "nieuws/mission_up_v0.ogg",
   "speaker": "Kiekdoar-redactie",
   "text": "KIEKDOAR: mysterieuze klusjesman weer aan het werk in Groningen",
   "say": "Mysterieuze klusjesman weer aan het werk in Groningen.",
@@ -975,7 +975,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/mission_up_v1.wav",
+  "file": "nieuws/mission_up_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
   "text": "KIEKDOAR: mysterieuze klusjesman weer aan het werk in Groningen",
   "say": "Mysterieuze klusjesman weer aan het werk in Groningen.",
@@ -985,7 +985,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/weather_storm_start_v0.wav",
+  "file": "nieuws/weather_storm_start_v0.ogg",
   "speaker": "Kiekdoar-redactie",
   "text": "KIEKDOAR: code rood, storm raast over Grunn",
   "say": "Code rood, storm raast over Grunn.",
@@ -995,7 +995,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/weather_storm_start_v1.wav",
+  "file": "nieuws/weather_storm_start_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
   "text": "KIEKDOAR: code rood, storm raast over Grunn",
   "say": "Code rood, storm raast over Grunn.",
@@ -1005,7 +1005,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/weather_storm_end_v0.wav",
+  "file": "nieuws/weather_storm_end_v0.ogg",
   "speaker": "Kiekdoar-redactie",
   "text": "KIEKDOAR: storm trekt weg, Groningen droogt weer op",
   "say": "Storm trekt weg, Groningen droogt weer op.",
@@ -1015,7 +1015,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezeres van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "nieuws/weather_storm_end_v1.wav",
+  "file": "nieuws/weather_storm_end_v1.ogg",
   "speaker": "Kiekdoar-redactie (2)",
   "text": "KIEKDOAR: storm trekt weg, Groningen droogt weer op",
   "say": "Storm trekt weg, Groningen droogt weer op.",
@@ -1025,7 +1025,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse nieuwslezer van nieuwssite Kiekdoar, leest een pushbericht voor. Tone: als een regionale nieuwslezer, droog, licht ironisch."
  },
  {
-  "file": "gmusic/jingles/station_id.wav",
+  "file": "gmusic/jingles/station_id.ogg",
   "speaker": "G-Music",
   "text": "Dit is G-Music, de soundtrack van Grunn.",
   "say": "Dit is G-Music, de soundtrack van Grunn.",
@@ -1035,7 +1035,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; enthousiaste Groningse radio-dj, de jinglestem van zender G-Music. Tone: vlot en trots, als een radiojingle."
  },
  {
-  "file": "gmusic/jingles/nummerovergang.wav",
+  "file": "gmusic/jingles/nummerovergang.ogg",
   "speaker": "G-Music",
   "text": "Nog meer bangers zo. Blijf luisteren.",
   "say": "Nog meer bangers zo. Blijf luisteren.",
@@ -1045,7 +1045,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; enthousiaste Groningse radio-dj, de jinglestem van zender G-Music. Tone: opgewekt, snel, als een radiojingle."
  },
  {
-  "file": "gmusic/jingles/rij_knipoog.wav",
+  "file": "gmusic/jingles/rij_knipoog.ogg",
   "speaker": "G-Music",
   "text": "Rustig aan met die snelheid. Grapje, gas erop!",
   "say": "Rustig aan met die snelheid. Grapje, gas erop!",
@@ -1055,7 +1055,7 @@
   "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; enthousiaste Groningse radio-dj, de jinglestem van zender G-Music. Tone: met een knipoog, eerst rustig dan uitgelaten, als een radiojingle."
  },
  {
-  "file": "gmusic/jingles/hoge_wanted.wav",
+  "file": "gmusic/jingles/hoge_wanted.ogg",
   "speaker": "G-Music",
   "text": "Het is weer druk in Grunn vanavond, hoor ik.",
   "say": "Het is weer druk in Grunn vanavond, hoor ik.",

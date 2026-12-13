@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
   FOOTBALL_TRACKS, FOOTBALL_KEYS, FOOTBALL_AVAILABLE, pickAvailable, footballMusicOn, footballMusicVolume, isFinalPhase,
-  ownTeamOf, outcomeFor, matchPhaseKey, footballDucking, footballMusicKey, DUCK_GOAL, DUCK_WHISTLE,
+  ownTeamOf, outcomeFor, matchPhaseKey, footballDucking, footballMusicKey, stadionIdleKey, setStadionRadio, stadionAan, footballContext, STADION_CHANNEL, DUCK_GOAL, DUCK_WHISTLE,
 } from '../game/js/footballmusic.js';
 import { ACTIVITY_KEYS, activityMusicKey } from '../game/js/scenariomusic.js';
 
@@ -54,24 +54,34 @@ assert.equal(pickAvailable('voetbal_sting_winst', ['voetbal_club']), 'voetbal_cl
 assert.equal(pickAvailable('voetbal_tempo', []), null);
 assert.equal(pickAvailable(null, ALLES), null);
 
-// de hoofdvraag: met alles, met een lege lijst (veilig terugvallen op de radio), uit, penalty, training, clubscherm
-const s = { footballMusic: true };
-assert.equal(footballMusicKey(wereld(sim({ fase: 'intro' })), s, { list: ALLES }), 'voetbal_opkomst');
-assert.equal(footballMusicKey(wereld(sim()), s, { list: [] }), null, 'lege lijst: geen muziek, geen fout');
-assert.equal(footballMusicKey(wereld(sim()), { footballMusic: false }, { list: ALLES }), null, 'uitgezet in Instellingen');
-assert.equal(footballMusicKey({ activityGame: 'penalty' }, s, { list: ALLES }), 'voetbal_rustig');
-assert.equal(footballMusicKey({ activityGame: 'voetbaltraining' }, s, { list: ALLES }), 'voetbal_rustig');
-assert.equal(footballMusicKey({}, s, { clubScreen: true, list: ALLES }), 'voetbal_ambient');
-assert.equal(footballMusicKey({}, s, { list: ALLES }), null, 'buiten het voetbal niets');
-assert.equal(footballMusicKey(null, s, { list: ALLES }), null);
+// de hoofdvraag (#1496: alleen als de radio aan staat op Stadion FM): met alles, met een lege lijst (veilig terugvallen op de radio), op een andere zender, radio uit, penalty, training, clubscherm
+const s = {};
+const R = { channel: STADION_CHANNEL, on: true };
+assert.equal(footballMusicKey(wereld(sim({ fase: 'intro' })), s, { list: ALLES, radio: R }), 'voetbal_opkomst');
+assert.equal(footballMusicKey(wereld(sim()), s, { list: [], radio: R }), null, 'lege lijst: geen muziek, geen fout');
+assert.equal(footballMusicKey(wereld(sim()), s, { list: ALLES, radio: { channel: 'gmusic', on: true } }), null, 'een andere zender: de radio blijft');
+assert.equal(footballMusicKey(wereld(sim()), s, { list: ALLES, radio: { channel: STADION_CHANNEL, on: false } }), null, 'radio uit: stilte, geen voetbalmuziek');
+assert.equal(footballMusicKey(wereld(sim()), s, { list: ALLES }), null, 'zonder gemelde radiostand niets');
+assert.equal(footballMusicKey({ activityGame: 'penalty' }, s, { list: ALLES, radio: R }), 'voetbal_rustig');
+assert.equal(footballMusicKey({ activityGame: 'voetbaltraining' }, s, { list: ALLES, radio: R }), 'voetbal_rustig');
+assert.equal(footballMusicKey({}, s, { clubScreen: true, list: ALLES, radio: R }), 'voetbal_ambient');
+assert.equal(footballMusicKey({}, s, { list: ALLES, radio: R }), null, 'buiten het voetbal geen fasemuziek');
+assert.equal(footballMusicKey(null, s, { list: ALLES, radio: R }), null);
+assert.equal(stadionIdleKey({ list: ALLES, radio: R }), 'voetbal_rustig', 'Stadion FM buiten het voetbal: de rustige lus');
+assert.equal(stadionIdleKey({ list: ALLES, radio: { channel: 'gmusic', on: true } }), null);
+assert.equal(stadionIdleKey({ list: [], radio: R }), null);
+// de gemelde radiostand
+setStadionRadio('gmusic', true); assert.equal(stadionAan(), false);
+setStadionRadio(STADION_CHANNEL, true); assert.equal(stadionAan(), true);
+setStadionRadio(STADION_CHANNEL, false); assert.equal(stadionAan(), false);
+assert.equal(footballContext(wereld(sim())), 'wedstrijd');
+assert.equal(footballContext({}), null);
 // zonder bestanden (de standaardlijst) is het hele pad veilig
 assert.doesNotThrow(() => activityMusicKey(wereld(sim()), s));
 if (!FOOTBALL_AVAILABLE.length) assert.equal(activityMusicKey(wereld(sim()), s), null);
 
 // instellingen
-assert.equal(footballMusicOn(undefined), true);
-assert.equal(footballMusicOn({}), true);
-assert.equal(footballMusicOn({ footballMusic: false }), false);
+assert.equal(footballMusicOn(), false, 'zonder Stadion FM geen voetbalmuziek (de instelling bestaat niet meer)');
 assert.equal(footballMusicVolume({}), 0.8);
 assert.equal(footballMusicVolume({ footballMusicVolume: 0.3 }), 0.3);
 assert.equal(footballMusicVolume({ footballMusicVolume: 7 }), 1);

@@ -36,6 +36,8 @@ function handVerts(m, side) {
 const near = (pts, p) => { let d = 1e9; for (const q of pts) d = Math.min(d, q.distanceTo(p)); return d; };
 const meshDir = (m, x, y, z) => V().set(x, y, z).transformDirection(m.matrixWorld);
 const palm = (m, side) => M.modularHandPoint(m, side, V());
+// het midden van de vuist: een handlengte van de pols langs de vingers (de hand staat niet altijd in het verlengde van de onderarm, bijvoorbeeld om een loop)
+const fist = (m, side) => { const x = V(), y = V(), z = V(); M.modularHandAxes(m, side, x, y, z); return bw(m, 'Wrist' + side).addScaledVector(y, -M.HAND_PALM * m.scale.y); };
 const segDist = (p, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
 
 // ---- 1. handhouders links en rechts -----------------------------------------------------------------------------------------------
@@ -82,9 +84,17 @@ for (const [rig, female, seed] of [['man', false, 1001], ['vrouw', true, 4242]])
       ok(d < 0.06, `${rig} ${key} ${mode}: het wapen zit in de rechterhand (${(d * 100).toFixed(1)} cm)`);
       ok(dir.length() > 0.9, 'richting eindig');
       if (TWO.includes(key)) {
-        const dl = segDist(palm(m, 'L'), gp, tp);
+        const dl = segDist(fist(m, 'L'), gp, tp);
         ok(dl < 0.07, `${rig} ${key} ${mode}: de linkerhand ligt aan de loop (${(dl * 100).toFixed(1)} cm van de as)`);
-        ok(palm(m, 'L').sub(palm(m, 'R')).dot(tp.clone().sub(gp).normalize()) > -0.04, `${rig} ${key} ${mode}: de linkerhand ligt voor de rechterhand op het wapen`);
+        // #1403: de steunhand ligt van onderen om de loop: de knokkellijn langs de loop, de handpalm omhoog (was een rechtopstaande vuist boven de loop)
+        const bx = V(), by = V(), bz = V(); M.modularHandAxes(m, 'L', bx, by, bz);
+        const barrel = tp.clone().sub(gp).normalize();
+        ok(Math.abs(bx.dot(barrel)) > 0.9, `${rig} ${key} ${mode}: de vuist ligt langs de loop (${bx.dot(barrel).toFixed(2)})`);
+        ok(bz.y > 0.7, `${rig} ${key} ${mode}: de handpalm kijkt omhoog naar de loop (${bz.y.toFixed(2)})`);
+        ok(dl < 0.04, `${rig} ${key} ${mode}: het midden van de vuist ligt aan de loop (${(dl * 100).toFixed(1)} cm)`);
+        const arm = (a, b) => bw(m, a).distanceTo(bw(m, b));
+        ok(Math.abs(arm('UpperArmL', 'LowerArmL') - arm('LowerArmL', 'WristL')) < 0.12, `${rig} ${key} ${mode}: de arm is niet uitgerekt of dichtgeklapt`);
+        ok(fist(m, 'L').sub(palm(m, 'R')).dot(tp.clone().sub(gp).normalize()) > -0.04, `${rig} ${key} ${mode}: de linkerhand ligt voor de rechterhand op het wapen`);
       }
     }
   }
@@ -100,8 +110,8 @@ for (const [rig, female, seed] of [['man', false, 1001], ['vrouw', true, 4242]])
   for (const u of [0.05, 0.15]) {
     P.applyAttackPose(m, { type: 'melee', swing: 'thrust', start: 5 }, 5 + u * 0.9, null);
     const gp = ud.guns.polsstok.getWorldPosition(V()), tp = ud.muzzle.getWorldPosition(V());
-    const dl = segDist(palm(m, 'L'), gp, tp);
-    ok(dl < 0.08 || near([palm(m, 'L')], idleL) < 0.02, `polsstok (stoot ${u}): de linkerhand op de stok of vrij (${(dl * 100).toFixed(1)} cm van de as)`);
+    const dl = segDist(fist(m, 'L'), gp, tp);
+    ok(dl < 0.08 || near([fist(m, 'L')], idleL) < 0.02, `polsstok (stoot ${u}): de linkerhand op de stok of vrij (${(dl * 100).toFixed(1)} cm van de as)`);
   }
 }
 
@@ -206,6 +216,21 @@ for (const act of ['drink', 'eat', 'bag']) {
   ok(pr.getWorldPosition(V()).distanceTo(palm(m, 'R')) < 0.16, `lopen + ${act}: het voorwerp zit bij de hand (${(pr.getWorldPosition(V()).distanceTo(palm(m, 'R')) * 100).toFixed(0)} cm)`);
   if (act !== 'bag') ok(atMouth > 1.25, `${act}: de hand komt naar de mond (hoogste pols ${atMouth.toFixed(2)})`);
   ok(worst < 0.08, `lopen + ${act}: geen sprong (max ${(worst * 100).toFixed(1)} cm per beeld)`);
+}
+{
+  // #1532: het glas in de hand blijft rechtop (opening omhoog) bij staan en lopen; het kantelt alleen tijdens het nippen bij de mond, nooit voorbij 60 graden
+  for (const speed of [0, 1.4]) {
+    const m = M.buildModularPerson(3141, { female: true });
+    let outside = 0, sip = 0;
+    frame(m, 300, speed, (f) => {
+      M.modularUpper(m, 'drink'); m.updateMatrixWorld(true);
+      const pr = m.userData.qProps && m.userData.qProps['up-drink']; if (!pr || !pr.visible) return;
+      const a = Math.acos(Math.max(-1, Math.min(1, V().set(0, 1, 0).transformDirection(pr.matrixWorld).y))) * 57.3, c = (f / 60) % 4;
+      if (c < 0.7 || c > 2.4) outside = Math.max(outside, a); else sip = Math.max(sip, a);
+    });
+    ok(outside < 6, `glas bij ${speed ? 'lopen' : 'staan'}: rechtop buiten het nippen (${outside.toFixed(1)} graden)`);
+    ok(sip < 60, `glas bij ${speed ? 'lopen' : 'staan'}: tijdens het nippen hooguit 60 graden gekanteld (${sip.toFixed(0)})`);
+  }
 }
 {
   // linkshandig (1 op 10): telefoon in de linkerhand

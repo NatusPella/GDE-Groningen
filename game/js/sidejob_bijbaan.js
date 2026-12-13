@@ -138,7 +138,7 @@ function maak(id, glyph, kleur, baas) {
         }
       }
       // #1544: de soepkoerier ziet hoe de soep ervoor staat (gedeeld missiefeedback-component); alleen de eigen speler, een gast ziet zijn eigen strook
-      if (id === 'fietssoep' && !c.owner) simHudTik(0, soepHudModel(s, { knoeiNu: (c.world.time || 0) - (d.knoeiT ?? -99) < 1.5 }));
+      if (id === 'fietssoep' && !c.owner) simHudTik(0, soepHudModel(s, { knoeiNu: (c.world.time || 0) - (d.knoeiT ?? -99) < 1.5, tijd: c.timeLeft != null && c.timeBudget > 0 ? { restS: c.timeLeft, totaalS: c.timeBudget } : null }));
       try { if (W().tik) W().tik(c, d, dt); } catch (e) { console.error(e); }
     },
 

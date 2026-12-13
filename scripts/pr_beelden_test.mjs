@@ -1,0 +1,25 @@
+// Test van scripts/ci/pr_beelden_check.mjs (#1304) en van het PR-sjabloon en de workflow die erbij horen.
+import fs from 'node:fs';
+import { checkPrBody, raaktBeeld } from './ci/pr_beelden_check.mjs';
+let fails = 0;
+const ok = (c, m, e) => { if (!c) { fails++; console.error('FAIL', m, e === undefined ? '' : JSON.stringify(e)); } };
+const vis = ['game/js/hud.js'], tekst = ['docs/X.md', 'scripts/foo_test.mjs'];
+ok(raaktBeeld(vis) && !raaktBeeld(tekst), 'zichtbaar tegenover alleen docs en tests');
+ok(!raaktBeeld(['game/audio/sfx/a.mp3', 'game/js/audio.js']), 'geluid is geen beeld');
+ok(checkPrBody('', tekst).ok, 'docs-PR heeft niets nodig');
+ok(!checkPrBody('', vis).ok, 'zichtbare PR zonder iets wordt afgekeurd');
+ok(checkPrBody('- [x] Geen visuele wijzigingen', vis).ok, 'expliciet geen visuele wijzigingen');
+ok(!checkPrBody('- [ ] Geen visuele wijzigingen\n- [ ] Beelden gecontroleerd', vis).ok, 'niet aangevinkt telt niet');
+ok(!checkPrBody('- [x] Beelden gecontroleerd', vis).ok, 'aangevinkt zonder bewijs wordt afgekeurd');
+ok(!checkPrBody('- [x] Beelden gecontroleerd\n<!-- ![x](a.png) -->', vis).ok, 'bewijs in een commentaarblok telt niet');
+ok(checkPrBody('- [x] Beelden gecontroleerd\n\n![hud](https://github.com/user-attachments/assets/1)', vis).ok, 'afbeelding');
+ok(checkPrBody('- [x] Beelden gecontroleerd\nzie https://github.com/NatusPella/GDE-Groningen/actions/runs/123456', vis).ok, 'run van de beeldservice');
+ok(checkPrBody('- [x] Beelden gecontroleerd\nvideo: https://youtu.be/abc', vis).ok, 'video');
+const t = fs.readFileSync('.github/PULL_REQUEST_TEMPLATE.md', 'utf8');
+ok(/\[ \] Beelden gecontroleerd/.test(t) && /\[ \] Geen visuele wijzigingen/.test(t), 'sjabloon heeft beide vakjes');
+const wf = fs.readFileSync('.github/workflows/pr-beelden.yml', 'utf8');
+ok(/pull_request:/.test(wf) && /pr_beelden_check\.mjs/.test(wf) && /contents: read/.test(wf) && !/pull_request_target/.test(wf), 'workflow: pull_request, leesrechten, geen pull_request_target');
+ok(!/run:[^\n]*\$\{\{ github\.event/.test(wf) && /PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}/.test(wf), 'PR-tekst gaat via env, niet in een shellregel');
+ok(/geen branch zonder bekeken beelden/i.test(fs.readFileSync('CONTRIBUTING.md', 'utf8')), 'CONTRIBUTING.md noemt de regel');
+console.log(fails ? `pr_beelden_test: ${fails} FOUT` : 'pr_beelden_test: ok');
+process.exit(fails ? 1 : 0);

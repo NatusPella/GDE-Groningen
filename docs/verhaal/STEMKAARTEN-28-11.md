@@ -26,10 +26,9 @@ Sander Poelman (Puck), Omroeper Hayo Prins (Algenib), Tante Aaltje (Achernar), D
 (Despina), Jochem Luiken (Rasalgethi), Hilda Wolthuis (Kore), Joost Ensing (Sadachbia), Tjeerd Bolhuis (Umbriel). Veldkamp
 houdt Alnilam (stemkeuze 22-11, `docs/TTS-ROND3-22-11.md`).
 
-## Open voor de eigenaar of een kenner
+## Besloten en open (13-12)
 
-- **Beppe** staat in de bijbel als "stem nieuw", maar er zijn al 9 clips in Aoede. De kaart houdt Aoede (zachter, langzamer,
-  Fries-getint, onderscheiden van Willemien en Boerin Geesje); een andere stem betekent die clips opnieuw opnemen.
-- De Gronings en Friese proefzinnen (Trijntje, Hindrik, Wiebe, Beppe, Mem, Aaltje) zijn concept en niet door een kenner
-  nagelezen; zie `docs/verhaal/GRONINGS-20-SPREEKTEKSTEN.md`.
-- Er is niets beluisterd en niets opgenomen: alles is op papier gekozen uit de beschrijving van de Gemini-stemmen.
+- **Beppe houdt Aoede** (besluit 13-12, agent op eigen maatstaf: 9 clips bestaan, de stem is zacht, oud en onderscheiden van Willemien en Boerin Geesje). De bijbel zegt niet meer "stem nieuw".
+- De negen voorstellen delen een bestaande stem op papier; de test dwingt af dat ze verschillen in leeftijdsklasse, tempo of dialect. Pas bij de opnameronde blijkt of dat ook te horen is.
+- De proefzinnen staan klaar als opnamelijst in `docs/verhaal/TTS-PROEFZINNEN-13-12.md` (108 zinnen, ca. 4000 tekens); de coördinator draait de TTS binnen het budget. Tot dan is er niets beluisterd.
+- De Gronings en Friese proefzinnen (Trijntje, Hindrik, Wiebe, Beppe, Mem, Aaltje) zijn concept en niet door een kenner nagelezen; zie `docs/verhaal/GRONINGS-20-SPREEKTEKSTEN.md`.

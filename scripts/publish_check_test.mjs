@@ -50,6 +50,9 @@ ok(scanRequired(['licenses/a.txt'], '.env\n.claude/\ngame/world/\r\n').every((x)
 
 ok(scanWorkflow('w.yml', 'uses: actions/deploy-pages@v4').length === 1, 'workflow met Pages-deploy');
 ok(scanWorkflow('w.yml', 'permissions:\n  contents: read\n# deploy-pages').length === 0, 'alleen-lezen workflow en commentaar');
+ok(scanWorkflow('w.yml', 'on:\n  push:\njobs:\n  t:\n    steps:\n      - uses: actions/upload-artifact@v4\n').length === 0, 'upload-artifact is geen publicatie');
+ok(scanWorkflow('w.yml', 'on:\n  push:\njobs:\n  p:\n    if: github.actor == github.repository_owner\n    environment: release\n    steps:\n      - run: gh release upload v1 x.tgz\n').every((x) => x.level !== 'FAIL'), 'release-upload met environment en owner-guard is WARN');
+ok(scanWorkflow('w.yml', 'on:\n  push:\njobs:\n  p:\n    steps:\n      - run: gh release upload v1 x.tgz\n').some((x) => x.level === 'FAIL'), 'release-upload zonder guard blijft FAIL');
 
 const manualWf = 'name: x\non:\n  workflow_dispatch:\n    inputs:\n      tag:\n        type: string\npermissions:\n  contents: write\n';
 ok(isManualOnly(manualWf), 'workflow_dispatch alleen is handmatig');
