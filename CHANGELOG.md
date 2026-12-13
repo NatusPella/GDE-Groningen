@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Ook in Samen spelen kan iedere speler waterskiën bij het Grunopark (#1568): op de steiger druk je E en ski je je eigen ronde op je eigen scherm, met eigen score, medaille en record in je eigen spel. De anderen zien dat je bezig bent.
+
 - Ook in Samen spelen kan iedere speler de driftzone doen (#1568): in je eigen getunede auto op de rotondes, met eigen bord, uitslag, record en prijs in je eigen spel. Een rit van een ander loopt los van de jouwe, ook als jullie tegelijk in dezelfde zone driften.
 
 - De vluchtdienst en de kadedienst (#1568) zijn er ook voor wie niet het spel opende: in een eigen toestel of rondvaartboot bij het veld of de haven start je zelf je dienst (E bij de vlucht, G bij de kadedienst), met eigen bord, doel en uitslag. Samen spelen: de dienst van elke speler loopt los van die van een ander; Backspace stopt hem.

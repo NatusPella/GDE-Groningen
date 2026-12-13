@@ -21,8 +21,8 @@ export const ALLEEN_EIGEN_SPEL = 'Dat kan alleen in je eigen spel.';
 // Zwemmen in het zwembad en een ritje in het reuzenrad Hoogvlieger (G11, 11-12) ook: ze zetten het lichaam van de gast alleen op ZIJN eigen scherm in het
 // water of in een gondel (LICHAAM_LOKAAL: de host-snapshot verplaatst zijn eigen lichaam dan niet terug, coopclient.js); bij de host staat hij stil bij
 // de instap. Records zijn van hem, het ritje van €2 betaalt hij uit zijn eigen geld; het rad draait bij een gast al mee (coopextra3d.js syncGastKermis).
-export const GAST_ACTIVITEITEN = new Set(['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid', 'zwembad', 'hoogvlieger', 'vliegschool']); // vliegschool (#1568): het menu en de uitslag zijn van de gast, de gastheer zet het toestel neer en rekent
-export const LICHAAM_LOKAAL = new Set(['zwembad', 'hoogvlieger']);
+export const GAST_ACTIVITEITEN = new Set(['hengelen', 'pannenkoek', 'carillon', 'boeren', 'carbid', 'zwembad', 'hoogvlieger', 'vliegschool', 'waterski']); // vliegschool (#1568): het menu en de uitslag zijn van de gast, de gastheer zet het toestel neer en rekent
+export const LICHAAM_LOKAAL = new Set(['zwembad', 'hoogvlieger', 'waterski']);
 export const activiteitMagLokaal = (id) => GAST_ACTIVITEITEN.has(id);
 // Wat een gast aan de host meldt als hij zo'n activiteit speelt (alleen bij een wisseling; een oudere host negeert het bericht)
 export const bezigEvent = (id) => ({ k: 'bezig', a: GAST_ACTIVITEITEN.has(id) ? id : null });

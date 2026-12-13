@@ -119,7 +119,7 @@ const ACTIVITEIT = {
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
   // G17 (#1460): kermis (botsauto's), drift en waterski blijven nee met reden: alle drie zetten een eigen voertuig met physics (botsauto,
   // driftauto, de trekkende boot) in de wereld van wie het spel opende, en een gast bestuurt nog geen eigen voertuig (COOP-GAST).
-  kermis: NEE, drift: WERKT, skatepark: WERKT, waterski: NEE, // #1568: drift loopt per speler in een eigen auto (driftzone.js); kermis en waterski volgen
+  kermis: NEE, drift: WERKT, skatepark: WERKT, waterski: WERKT, // #1568: drift loopt per speler in een eigen auto (driftzone.js), waterski is een eigen run op het eigen scherm (GAST_ACTIVITEITEN, lichaam lokaal); kermis volgt
   // G11 (11-12): iedereen lokaal (GAST_ACTIVITEITEN, LICHAAM_LOKAAL): zwemmen en het reuzenrad op je eigen scherm, je eigen records en je eigen €2
   zwembad: WERKT, hoogvlieger: WERKT,
   // G11: de lessen vliegen een eigen toestel (Vehicle) in de wereld van wie het spel opende; een gast heeft geen eigen vlieg-physics (hij draait
