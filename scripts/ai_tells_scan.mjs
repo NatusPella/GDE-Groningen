@@ -13,6 +13,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectTexts, isProse, jsStrings, REPO, voicedLookup } from './text_audit.mjs';
 
+// Strip tags repeatedly until stable so nested fragments cannot survive.
+function stripTagsStable(s, rep = '') { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, rep); } while (o !== p); return o; }
+
+
 const BASELINE_FILE = path.join(REPO, 'scripts', 'ai_tells_baseline.json');
 
 const L = '\\p{L}';
@@ -130,7 +134,7 @@ export function collectPubliek() {
   const rel = (f) => path.relative(REPO, f).split(path.sep).join('/');
   const blokken = (file, line, html) => {
     for (const seg of html.split(/<\/?(?:p|li|h[1-6]|div|section|span|strong|a|td|th|figcaption|button|header|footer|nav|ul|ol)\b[^>]*>/i)) {
-      const t = seg.replace(/<[^<>]*>/g, '').replace(/\s+/g, ' ').trim();
+      const t = stripTagsStable(seg).replace(/\s+/g, ' ').trim();
       if (t) items.push({ file, line, text: t, kind: 'publiek' });
     }
   };

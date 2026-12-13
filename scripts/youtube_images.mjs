@@ -26,7 +26,7 @@ async function captureVitrine(c) {
   await viewport(c, 1920, 1080, 2);
   await goto(c, `http://127.0.0.1:${PORT}/?trailer&stil`);
   await waitFor(c, '!!window.__trailer', 240000);
-  await evaluate(c, `(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(CLEAN_TRAILER_CSS)}; document.head.appendChild(s); return true; })()`);
+  await evaluate(c, `(() => { const s = document.createElement('style'); s.textContent = ${jsLit(CLEAN_TRAILER_CSS)}; document.head.appendChild(s); return true; })()`);
   const shot = await evaluate(c, `window.__trailer.list().findIndex((l) => l.includes('vitrine')) + 1`);
   if (!shot) throw new Error('no vitrine shot in the trailer');
   const t = Number(process.env.VITRINE_T || 2.0);
@@ -192,4 +192,9 @@ try {
 } finally {
   c.close();
   kill();
+}
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }

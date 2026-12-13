@@ -150,7 +150,7 @@ async function captureTrailer(c) {
   await viewport(c, 1920, 1080, 1);
   await goto(c, `http://127.0.0.1:${PORT}/?trailer&stil`);
   await waitFor(c, '!!window.__trailer', 240000);
-  await evaluate(c, `(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(CLEAN_TRAILER_CSS)}; document.head.appendChild(s); return true; })()`);
+  await evaluate(c, `(() => { const s = document.createElement('style'); s.textContent = ${jsLit(CLEAN_TRAILER_CSS)}; document.head.appendChild(s); return true; })()`);
   for (const s of list) {
     for (const pass of s.only === 'key' ? ['key'] : s.key ? ['shot', 'key'] : ['shot']) {
       await viewport(c, 1920, 1080, pass === 'key' ? 2 : 1);
@@ -378,4 +378,9 @@ if (IS_MAIN) {
   }
   const total = execFileSync('du', ['-sk', OUT]).toString().split('\t')[0];
   console.log(`done, docs/steam/beelden: ${(Number(total) / 1024).toFixed(1)} MB`);
+}
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }

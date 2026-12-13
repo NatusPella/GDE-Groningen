@@ -93,7 +93,7 @@ const vlag = (rec, prev) => tripwires(rec, prev).map((f) => f.vlag);
   ok(JSON.parse(JSON.stringify(idx)).tellingen.totaal === 3, 'index is JSON');
   const html = galerijHtml(idx);
   ok(html.startsWith('<!doctype html>') && html.includes('f-soort') && html.includes('f-vd') && html.includes('0001_verhaal_M01-begin.jpg'), 'galerij bevat filters en de beelden');
-  ok(!html.includes('</script><script') && (html.match(/<script>/g) || []).length === 1, 'galerij is één pagina met één script');
+  ok(!html.includes('</script><script') && (html.match(/<script[\s>]/gi) || []).length === 1, 'galerij is één pagina met één script');
   const lastig = galerijHtml({ seed: 2, beelden: [{ naam: 'x', bestand: 'x.jpg', soort: 'a', tekst: '</script><b>' }] });
   ok(!lastig.includes('</script><b>'), 'tekst kan de galerij niet breken');
 }

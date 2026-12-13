@@ -64,7 +64,7 @@ ok(klassen.length >= 30, 'de catalogus heeft minstens 30 klassen', String(klasse
 for (const k of klassen) ok(ds.includes(k), `${k} staat in DESIGN_SYSTEM.md`);
 ok(/#{2,3} Microanimaties \(DS3\)/.test(ds), 'DESIGN_SYSTEM.md heeft de sectie Microanimaties (DS3)');
 ok(/#{2,3} Microanimaties \(DS3\)/.test(taal), 'ui-taal.md heeft de sectie Microanimaties (DS3)');
-for (const t of ['--ds-m-kort', '--ds-m-midden', '--ds-m-lang', '--ds-m-staffel', '--ds-m-uit', '--ds-m-inuit', '--ds-m-stempel', '--ds-moment-stap', '--ds-moment-max']) ok(ds.includes(t) && taal.includes(t.replace(/^--/, '--')), `${t} staat in beide documenten`);
+for (const t of ['--ds-m-kort', '--ds-m-midden', '--ds-m-lang', '--ds-m-staffel', '--ds-m-uit', '--ds-m-inuit', '--ds-m-stempel', '--ds-moment-stap', '--ds-moment-max']) ok(ds.includes(t) && taal.includes(t), `${t} staat in beide documenten`);
 ok(/moment/i.test(taal) && /1,6 s/.test(taal) && /Beweging beperken/.test(taal) && /Rustig drukwerk/.test(taal) && /Samen spelen/.test(taal), 'ui-taal.md noemt het moment (1,6 s), de twee rustige standen en Samen spelen');
 ok(/<link rel="stylesheet" href="js\/ds-micro\.css">/.test(lees('game/index.html')), 'game/index.html laadt ds-micro.css');
 ok(/ds-micro\.css/.test(lees('game/ds-galerij.html')), 'de galerij laadt ds-micro.css');

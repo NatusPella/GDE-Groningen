@@ -158,9 +158,9 @@ function shadowTdz(parsed) {
   }
   void depthAt; void openLine; void depth;
   for (const name of locals) {
-    const decl = new RegExp(`(?<![\\w$.])(?:const|let|class)\\s+${name.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
+    const decl = new RegExp(`(?<![\\w$.])(?:const|let|class)\\s+${name.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![\\w$])`, 'g');
     const declOne = new RegExp(decl.source);
-    const use = new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$])`);
+    const use = new RegExp(`(?<![\\w$.])${name.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![\\w$])`);
     for (let li = 0; li < lines.length; li++) {
       const L = lines[li];
       let m;
@@ -171,7 +171,7 @@ function shadowTdz(parsed) {
         const own = blockOf[li];
         // zelfverwijzing in dezelfde instructie: const x = x(...)
         const rest = L.slice(m.index + m[0].length);
-        const self = new RegExp(`^\\s*=\\s*[!(\\s]*${name.replace(/\$/g, '\\$')}(?![\\w$:])\\s*[(.[]`).test(rest);
+        const self = new RegExp(`^\\s*=\\s*[!(\\s]*${name.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![\\w$:])\\s*[(.[]`).test(rest);
         if (self) { found.push({ line: li + 1, name, why: 'leest zichzelf in zijn initializer' }); continue; }
         // eerdere lezing in hetzelfde blok (zelfde diepte of dieper, binnen dit blok)
         const start = own < 0 ? 0 : own + 1;

@@ -155,7 +155,7 @@ t('tonen is alleen tekst: addMessage, geen audio; de staat blijft klein en wordt
 });
 t('alle regels staan los van de gesproken lijst (alleen tekst)', () => {
   const lijst = fs.existsSync('scripts/tts_lines.json') ? fs.readFileSync('scripts/tts_lines.json', 'utf8') : '';
-  for (const r of Object.values(T.TESSA_LINES)) for (const z of r.regels) assert.ok(!lijst.includes(z.replace(/"/g, '\\"')), z);
+  for (const r of Object.values(T.TESSA_LINES)) for (const z of r.regels) assert.ok(!lijst.includes(z.replace(/\\/g, '\\\\').replace(/"/g, '\\"')), z);
 });
 
 console.log(`herdview_test: ${n - fails}/${n} ok`);

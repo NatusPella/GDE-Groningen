@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GAME_JS = path.join(ROOT, 'game', 'js');
 const BUDGET_FILE = path.join(ROOT, 'scripts', 'empty_catch_budget.json');
 
-const EMPTY_CATCH_RE = /catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\n\s*)*\}/g;
+const EMPTY_CATCH_RE = /catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\*(?:[^*]|\*(?!\/))*\*\/\s*|\/\/[^\n]*\n\s*)*\}/g;
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

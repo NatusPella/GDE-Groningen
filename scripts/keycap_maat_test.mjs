@@ -13,6 +13,10 @@ import { keyTextHtml } from '../game/js/keycap.js';
 import { INPUT_GLYPHS } from '../game/js/inputglyphs_data.js';
 import { rulesOf, scanKeycapPx, scanSkipHints } from './ui/keycap_maat.mjs';
 
+// Strip tags repeatedly until stable so nested fragments cannot survive.
+function stripTagsStable(s, rep = '') { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, rep); } while (o !== p); return o; }
+
+
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const rd = (p) => readFileSync(ROOT + p, 'utf8');
 let fails = 0, n = 0;
@@ -134,7 +138,7 @@ for (const s of SENT) {
   const h = keyTextHtml(s);
   ok(!/\sstyle=|\swidth=|\sheight=/.test(h.replace(/<svg[^>]*>/g, '')), `markup zonder style/width/height: ${s}`);
   ok(!/\d\s?px\b/.test(h), `markup zonder px: ${s}`);
-  ok(!/[{}]/.test(h.replace(/<[^>]*>/g, '')), `geen losse accolades over: ${s}`);
+  ok(!/[{}]/.test(stripTagsStable(h)), `geen losse accolades over: ${s}`);
   ok(!/[\u0001\u0002]/.test(h), `geen markers over: ${s}`);
   const open = (h.match(/<span/g) || []).length, close = (h.match(/<\/span>/g) || []).length;
   ok(open === close, `evenveel <span> als </span>: ${s}`);

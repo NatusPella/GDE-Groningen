@@ -28,7 +28,7 @@ ok(/transition: opacity var\(--ds-m-lang\) var\(--ds-m-uit\)/.test(css), 'in en 
 ok(/\.ds-sub\.on, #cine\.has-sub \.ds-sub \{ opacity: 1; \}/.test(css), 'zichtbaar via opacity 1 (inline, .on of #cine.has-sub)');
 
 // 2. de stijl is DS3: geen losse kleur, geen eigen lettertype of lettergrootte buiten de tokens
-const blok = (sel) => { const m = css.match(new RegExp('(?:^|\\n)' + sel.replace(/[.#]/g, '\\$&') + ' \\{([^}]*)\\}')); return m ? m[1] : ''; };
+const blok = (sel) => { const m = css.match(new RegExp('(?:^|\\n)' + sel.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&') + ' \\{([^}]*)\\}')); return m ? m[1] : ''; };
 const kaart = blok('.ds-sub');
 ok(kaart.length > 0, 'het .ds-sub-blok staat in subtitle.css');
 ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'subtitle.css heeft geen losse kleur (hex, rgb of hsl): alleen tokens');

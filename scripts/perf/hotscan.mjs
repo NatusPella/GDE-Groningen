@@ -1,17 +1,18 @@
 // Statische scan op per-frame-allocaties (21-11, inefficientie C): zoekt update-/tick-/frame-
 // functies in game/js en telt daarin patronen die elk frame afval maken of de DOM raken.
-//   node scripts/perf/hotscan.mjs [--top=40] [--file=regex] [--json]
+//   node scripts/perf/hotscan.mjs [--top=40] [--file=tekst] [--json]
 // Heuristiek (geen parser): functienaam begint met update/tick/frame/step/animate/render/draw/
 // sync/refresh, lichaam via accolade-telling (strings en regex tellen mee: kleine ruis). Het is
 // een zoeklicht, geen oordeel: kijk of de functie echt elk frame draait voor je iets wijzigt.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textMatcher } from '../lib/text_match.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || d;
 const TOP = +arg('top', 40);
-const FILE = new RegExp(arg('file', '.'));
+const FILE = textMatcher(arg('file', ''));
 const asJson = process.argv.includes('--json');
 
 const PATTERNS = [

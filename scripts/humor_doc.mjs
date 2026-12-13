@@ -9,7 +9,7 @@ const beats = [];
 for (const f of fs.readdirSync(dataDir).filter((x) => /^humor(\.[a-z0-9]+)?\.json$/.test(x)).sort()) beats.push(...JSON.parse(fs.readFileSync(new URL(f, dataDir), 'utf8')).beats);
 const text = (b, k) => (k === 'neutral' ? b.neutral : b.variants[k]);
 const naam = (k) => (k === 'neutral' ? 'neutraal' : `variant ${k + 1}`);
-const esc = (s) => String(s).replace(/\|/g, '\\|');
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
 const split = (b) => b.panel && new Set(b.panel.votes).size === 3;
 const risk = beats.filter((b) => b.sensitive || (split(b) && b.panel.certainty === 'laag'));

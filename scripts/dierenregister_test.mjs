@@ -166,7 +166,7 @@ const cutDieren = [...props].filter((k) => DIERWOORDEN.includes(k));
 check('cutscenes bevatten dieren', cutDieren.length >= 2, cutDieren.join());
 for (const k of cutDieren) check(`cutscene-dier ${k} staat in het register`, R.DIEREN.some((d) => d.cutscene === k), k);
 const host = read('game/js/cutscenehost.js');
-for (const w of DIERWOORDEN) check(`cutscenehost heeft geen eigen kistjesversie van ${w}`, !new RegExp(`^\s*${w}:\s*\(\)\s*=>`, 'm').test(host));
+for (const w of DIERWOORDEN) check(`cutscenehost heeft geen eigen kistjesversie van ${w}`, !new RegExp(String.raw`^\s*${w}:\s*\(\)\s*=>`, 'm').test(host));
 const CM = await import('../game/js/cutscenemodels.js');
 for (const d of R.DIEREN.filter((x) => x.cutscene)) {
   const src = CM.propSource(d.cutscene);

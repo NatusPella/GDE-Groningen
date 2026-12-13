@@ -61,7 +61,7 @@ const state = async () => JSON.parse(await ev(`(() => { const w = window.__debug
   })()`));
 
 // --- aanrakingen ---
-const btnId = (re) => ev(`(() => { const e = [...document.querySelectorAll('#touch-ui .t-btn, #touch-ui .t-panel .t-btn')].find((e) => ${re}.test(e.textContent)); if (!e) return false; e.id = 'tb-' + ${JSON.stringify(re.source.replace(/\W/g, ''))}; return e.id; })()`);
+const btnId = (re) => ev(`(() => { const e = [...document.querySelectorAll('#touch-ui .t-btn, #touch-ui .t-panel .t-btn')].find((e) => ${re}.test(e.textContent)); if (!e) return false; e.id = 'tb-' + ${jsLit(re.source.replace(/\W/g, ''))}; return e.id; })()`);
 let stickAt = 0;
 let UI = { on: [], ring: false }; // knoppen die 'on' zijn en de stickring, uit het laatste full()
 let origin = { x: 150, y: 215 }, lastPos = { ...origin }, stickDown = false;
@@ -402,3 +402,8 @@ await d.ev('1'); // houdt de verbinding warm
 fs.writeFileSync(path.join(DIR, 'verslag.txt'), report.join('\n') + '\n');
 d.close();
 console.log(report.some((l) => l.startsWith('FOUT')) ? 'ritje met fouten' : 'ritje geslaagd');
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}

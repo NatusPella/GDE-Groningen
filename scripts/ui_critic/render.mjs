@@ -1,10 +1,11 @@
 // UI-kritiekharnas: rendert elk scherm uit de catalogus headless (eigen Chrome/Edge) op 1280x720, 1920x1080 en
 // ui-schaal 1,5 naar JPEG (kwaliteit 80), draait de tripwires en schrijft index.json.
-// Gebruik: node scripts/ui_critic/render.mjs [--out=<map>] [--only=id,id] [--cat=menu|kaarten|hud|winkels] [--match=regex] [--skip=regex]
+// Gebruik: node scripts/ui_critic/render.mjs [--out=<map>] [--only=id,id] [--cat=menu|kaarten|hud|winkels] [--match=tekst] [--skip=tekst]
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textMatcher } from '../lib/text_match.mjs';
 import { SCREENS, PRELUDE, RESOLUTIONS } from './catalogus.mjs';
 import { startBrowser } from './chrome.mjs';
 import { collect } from './collector.mjs';
@@ -17,8 +18,8 @@ const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n
 const outDir = resolve(arg('out', join(here, '..', '..', '.scr', 'ui-critic')));
 const only = arg('only', '') ? arg('only').split(',') : null;
 const cat = arg('cat', '');
-const match = arg('match', '') ? new RegExp(arg('match')) : null;
-const skip = arg('skip', '') ? new RegExp(arg('skip')) : null;
+const match = arg('match', '') ? textMatcher(arg('match')) : null;
+const skip = arg('skip', '') ? textMatcher(arg('skip')) : null;
 const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.html': 'text/html', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 
 function startServer() {

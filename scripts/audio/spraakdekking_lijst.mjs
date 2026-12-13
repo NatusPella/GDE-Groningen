@@ -22,7 +22,7 @@ const JS = path.join(REPO, 'game', 'js');
 const tagOf = (r, i) => {
   if (r.file.endsWith('banterlines.js')) {
     const s = fs.readFileSync(path.join(JS, 'banterlines.js'), 'utf8');
-    const at = s.indexOf(JSON.stringify(r.text).slice(1, -1)) >= 0 ? s.indexOf(r.text) : s.indexOf(r.text.replace(/'/g, "\\'"));
+    const at = s.indexOf(JSON.stringify(r.text).slice(1, -1)) >= 0 ? s.indexOf(r.text) : s.indexOf(r.text.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
     const m = at >= 0 ? /,\s*'([^']+)'\s*\]/.exec(s.slice(at, at + r.text.length + 40)) : null;
     if (m && BANTER_TAG[m[1]]) return BANTER_TAG[m[1]];
   }

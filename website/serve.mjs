@@ -44,10 +44,12 @@ const server = http.createServer((req, res) => {
     return stuur(res, 400, 'Ongeldige URL.');
   }
   const bestand = path.resolve(ROOT, '.' + pad);
+  // Containment check on the resolved path; the root itself maps to its index.html.
   if (bestand !== ROOT && !bestand.startsWith(ROOT + path.sep)) return stuur(res, 403, 'Buiten _site.');
-  const doel = fs.existsSync(bestand) && fs.statSync(bestand).isDirectory()
-    ? path.join(bestand, 'index.html')
-    : bestand;
+  let doel = bestand === ROOT ? path.join(ROOT, 'index.html') : bestand;
+  if (!doel.startsWith(ROOT + path.sep)) return stuur(res, 403, 'Buiten _site.');
+  if (fs.existsSync(doel) && fs.statSync(doel).isDirectory()) doel = path.join(doel, 'index.html');
+  if (!doel.startsWith(ROOT + path.sep)) return stuur(res, 403, 'Buiten _site.');
   if (!fs.existsSync(doel) || !fs.statSync(doel).isFile()) return stuur(res, 404, 'Niet gevonden: ' + pad);
   const type = TYPES[path.extname(doel).toLowerCase()] || 'application/octet-stream';
   if (req.method === 'HEAD') return stuur(res, 200, '', type);

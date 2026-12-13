@@ -121,7 +121,10 @@ const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/sheet.html') { res.setHeader('content-type', 'text/html'); res.end(PAGE); return; }
   if (u === '/wind.html') { res.setHeader('content-type', 'text/html'); res.end(WIND_PAGE); return; }
-  const f = u === '/vendor/three.module.js' ? THREE : u.startsWith('/vendor/addons/') ? path.join(path.dirname(THREE), '../examples/jsm', u.slice(15)) : path.join(ROOT, 'game', u);
+  const f0 = u === '/vendor/three.module.js' ? THREE : u.startsWith('/vendor/addons/') ? path.join(path.dirname(THREE), '../examples/jsm', u.slice(15)) : path.join(ROOT, 'game', u);
+  // Resolve and keep the request inside the repo root (or the three.js vendor files).
+  const f = path.resolve(f0);
+  if (f !== THREE && !f.startsWith(path.resolve(ROOT) + path.sep) && !f.startsWith(path.resolve(path.dirname(THREE), '..') + path.sep)) { res.statusCode = 403; res.end(); return; }
   fs.readFile(f, (e, b) => {
     if (e) { console.log('404', u); res.statusCode = 404; res.end(); return; }
     res.setHeader('content-type', f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream');

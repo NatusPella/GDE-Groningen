@@ -11,7 +11,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const a = args.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const clips = path.resolve(opt('clips', '.')), out = path.resolve(opt('out', '.'));
 fs.mkdirSync(out, { recursive: true });
-const FONT = path.resolve(HERE, '..', '..', 'game', 'fonts', 'BarlowCondensed-ExtraBold.ttf').replace(/\\/g, '/').replace(/:/g, '\\:');
+const FONT = path.resolve(HERE, '..', '..', 'game', 'fonts', 'BarlowCondensed-ExtraBold.ttf').replace(/\\/g, '/').replace(/\\/g, '\\\\').replace(/:/g, '\\:');
 const make = (src, dst, lines) => {
   const f = [`drawbox=x=0:y=ih-270:w=iw:h=270:color=black@1.0:t=fill`];
   lines.forEach((t, i) => f.push(`drawtext=fontfile='${FONT}':text='${t}':fontsize=116:fontcolor=0xf3ead3:shadowcolor=0xe8505b:shadowx=6:shadowy=6:x=(w-text_w)/2:y=h-${255 - i * 125}`));

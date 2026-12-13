@@ -46,9 +46,14 @@ await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceSc
 await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/index.html` });
 await new Promise((r) => setTimeout(r, 4000));
 const SC = SCENES.split('setTimeout(res, ms)').join(`setTimeout(res, ms * ${TRAAG})`);
-const code = `(async () => { window.__dsOnly = ${JSON.stringify(ONLY)}; window.__shotsOnly = ${JSON.stringify(ONLY.join(','))};\n${SC}\n})()`;
+const code = `(async () => { window.__dsOnly = ${jsLit(ONLY)}; window.__shotsOnly = ${jsLit(ONLY.join(','))};\n${SC}\n})()`;
 const t0 = Date.now();
 const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, timeout: 1500000 });
 await bezig;
 console.log(SIZE, 'klaar', Math.round((Date.now() - t0) / 1000) + 's', shots, 'beelden', JSON.stringify(r && r.result ? r.result.value : r).slice(0, 300));
 stop(); process.exit(0);
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}

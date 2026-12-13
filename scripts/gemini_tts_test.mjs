@@ -11,7 +11,7 @@ for (const exe of ['python', 'python3', 'py']) {
   const r = spawnSync(exe, ['-I', py, dir], { encoding: 'utf8' });
   if (r.error) continue;
   if (r.status !== 0) { console.log(`FAIL ${r.stderr || r.stdout}`); process.exit(1); }
-  console.log(r.stdout.trim().replace('gemini_tts_test', 'gemini_tts_test'));
+  console.log(r.stdout.trim());
   process.exit(0);
 }
 console.log('SKIP gemini_tts_test: geen Python gevonden');

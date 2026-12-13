@@ -24,7 +24,7 @@ const declared = (src, name) => new RegExp(`(?:const|let|var|function)\\s+${name
 for (const name of ['TREE_NEAR_R', 'TREE_FAR_MAT', 'VEH_KEEP_EXTRA']) ok(declared(scene, name), `${name} is gedeclareerd in scene3d.js`);
 ok(declared(read('game/js/grass.js'), 'GRASS_PREBUILD'), 'GRASS_PREBUILD is gedeclareerd in grass.js');
 for (const [name, from] of [['applyEdgeFade', './edgefade3d.js'], ['edgeFadeClone', './edgefade3d.js'], ['fadeBand', './popinrules.js'], ['loadRadius', './popinrules.js']]) {
-  ok(new RegExp(`import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*'${from.replace(/\./g, '\\.')}'`).test(scene), `${name} wordt uit ${from} geïmporteerd`);
+  ok(new RegExp(`import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*'${from.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}'`).test(scene), `${name} wordt uit ${from} geïmporteerd`);
 }
 
 // 3. de omvangsgrens van scene3d.js (#497) blijft gehaald

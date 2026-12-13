@@ -6,6 +6,10 @@
 import './node3d.mjs';
 import { rideBoardModel, rideBoardHtml, RIDE_BOARD_CSS, mountRideBoard } from '../game/js/trainrideboard.js';
 
+// Strip tags repeatedly until stable so nested fragments cannot survive.
+function stripTagsStable(s, rep = '') { let o = String(s); let p; do { p = o; o = o.replace(/<[^>]*>/g, rep); } while (o !== p); return o; }
+
+
 let n = 0, fails = 0;
 const ok = (c, m, i = '') => { n++; if (!c) { fails++; console.log('FAIL', m, i); } };
 
@@ -19,7 +23,7 @@ ok(/ingedrukt houden: uitstappen bij Delfzijl/.test(m.action) && /Houd spatie in
 
 // 2. de HTML: de toets is een keycap en er staat geen accolade meer op het scherm
 const h = rideBoardHtml(m);
-const zichtbaar = h.replace(/<[^>]*>/g, '');
+const zichtbaar = stripTagsStable(h);
 ok(!/[{}]/.test(zichtbaar), 'geen {SPACE} als tekst op het scherm', zichtbaar);
 ok(/hud-key|ds-kc|data-gk="SPACE"/.test(h), 'de uitstaptoets staat als keycap in de regel');
 ok(/<svg class="ic[^"]*"/.test(h) && !/vraag/i.test(h), 'het treinpictogram is een echt pictogram (geen vraagteken)');

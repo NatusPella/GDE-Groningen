@@ -43,7 +43,7 @@ function presence(d) { // declared presence (first to last step) for the silent 
   return (act) => (a && z && act >= a && act <= z);
 }
 
-const esc = (s) => String(s).replace(/\|/g, '\\|');
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 const val = (v) => (Array.isArray(v) ? v.join('; ') : v && typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k === 'all' ? 'altijd' : k}: ${x}`).join('; ') : String(v));
 const mark = (d, k) => (d.canon.includes(k) ? '' : (B.isNA(d[k]) ? '' : ' *(voorstel)*'));
 

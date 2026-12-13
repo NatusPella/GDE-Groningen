@@ -16,7 +16,7 @@ const w = (name, body) => { const f = path.join(out, name); fs.writeFileSync(f, 
 const add = (args.find((x) => x.startsWith('--url-add=')) || '').slice(10);
 // ?menutest=1: de QA-haak houdt het oude startscherm vast; deze REPL heeft het menu nodig om __menuStart te kunnen gebruiken
 const extra = ['menutest=1', add].filter(Boolean).join('&');
-const reload = `location.href = location.href.split('#')[0] + (location.search ? '&' : '?') + ${JSON.stringify(extra)}`;
+const reload = `location.href = location.href.split('#')[0] + (location.search ? '&' : '?') + ${jsLit(extra)}`;
 const r0 = send(w('_boot0.js', `(window.__clipState ? window.__clipState.rt.setTimeout : setTimeout)(() => { ${reload}; }, 50); return "herladen";`), 20);
 console.log(r0.stdout.trim() || r0.stderr.trim());
 // 2. wachten tot het spel er weer is
@@ -37,3 +37,8 @@ const lib = fs.readFileSync(path.join(HERE, 'lib', 'clip.page.js'), 'utf8');
 const r3 = send(w('_boot2.js', `${boot}\n${lib}\nawait prepare();\nreturn 'spel opnieuw gestart';\n`), 400);
 console.log(r3.stdout.trim() || r3.stderr.trim());
 process.exit(r3.status ?? 1);
+
+// JSON literal that is safe to embed in evaluated JS source (escapes <, U+2028 and U+2029).
+function jsLit(v) {
+  return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}

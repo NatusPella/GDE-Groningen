@@ -54,7 +54,7 @@ export function behoeftenUitRun(run) {
 export function renderDoc(tests) {
   const namen = Object.keys(tests).sort();
   const o = ['| Test | Reden zonder wereld |', '|---|---|'];
-  for (const n of namen) o.push(`| \`${n}\` | ${String(tests[n].reden || '').replace(/\|/g, '\\|')} |`);
+  for (const n of namen) o.push(`| \`${n}\` | ${String(tests[n].reden || '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |`);
   return o.join('\n');
 }
 

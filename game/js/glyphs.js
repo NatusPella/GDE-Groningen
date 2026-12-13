@@ -83,7 +83,7 @@ export function padGlyphInner(slot, family = padState().family) {
 function tokenOf(el) {
   if (el.dataset.gk) return el.dataset.gk;
   const t = (orig.get(el) ?? el.textContent).trim();
-  return t ? t.replace(/<[^>]*>/g, '') : '';
+  return t ? stripTags(t) : '';
 }
 
 function ctxOf(el) {
@@ -148,7 +148,11 @@ function render(el) {
 }
 
 function stripTags(s) {
-  return String(s).replace(/<[^>]*>/g, '');
+  // Repeat until stable so nested fragments like <<b>b> cannot survive.
+  let out = String(s);
+  let prev;
+  do { prev = out; out = out.replace(/<[^>]*>/g, ''); } while (out !== prev);
+  return out;
 }
 
 // Safety net: a {TOKEN} that reaches the screen through textContent, aria-label or title still becomes a key icon (text) or the key name (attribute).

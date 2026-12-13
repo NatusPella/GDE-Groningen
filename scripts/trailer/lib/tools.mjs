@@ -28,5 +28,5 @@ export function probe(file) {
 // een lettertype voor drawtext in ffmpeg (alleen voor labels in contactbladen en controlebeelden), met ontsnapte ':' voor het filter
 export function fontFile() {
   const f = process.platform === 'win32' ? 'C:/Windows/Fonts/arialbd.ttf' : '/System/Library/Fonts/Supplemental/Arial Bold.ttf';
-  return f.replace(/:/g, '\\:');
+  return f.replace(/\\/g, '\\\\').replace(/:/g, '\\:');
 }
