@@ -34,7 +34,7 @@ ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], cam: [1, 2] }] }).l
 ok(validateScenes({ ...basis, scenes: [{ id: 'm', titel: 'M', soort: 'menu', plek: 'thuis' }] }).length > 0, 'menu zonder tab');
 ok(validateScenes({ ...basis, scenes: [{ ...basis.scenes[0], acties: [{ kapot: 1 }] }] }).length > 0, 'onbekende actie');
 ok(validateScenes({ ...basis, scenes: [{ id: 'w', titel: 'W', soort: 'winkel', winkel: 0 }] }).length === 0, 'winkel heeft geen plek nodig');
-ok(SOORTEN.length === 5, 'vijf soorten');
+ok(SOORTEN.length === 6, 'zes soorten');
 
 // selectie
 ok(selectScenes(cfg, 'alles').length === cfg.scenes.length, 'alles');
