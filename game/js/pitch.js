@@ -12,6 +12,7 @@
 import { wgsToWorld } from './rdnew.js';
 import { hashUnit, clamp, finite } from './bezithash.js';
 import { difficultyFactor } from './bezitprijs.js';
+import { day as calDay } from './calendar.js';
 
 export const SPOTS = [
   { id: 'markt', name: 'Hoek van de Grote Markt', place: 'Groningen', lat: 53.2194, lon: 6.5665, foot: 1.60, week: [0.93, 1.18], profile: 'dag', comp: 0.30, cluster: 'stad', region: 'overig', tier: 5, short: 'Grote Markt' },
@@ -87,6 +88,21 @@ export function matchDay(calendarDay) {
   const d = Math.floor(finite(calendarDay, 0));
   return d >= 2 && d % MATCH_PERIOD === 2;       // dag 1 is een vrijdag (zie bezitlive weekendDay), dus dag 2 is de eerste zaterdag
 }
+// Seizoenspieken (#1378, S6): drie feesten op vaste speldagen (dezelfde kalenderdagen als de agenda van evenementen.js) maken bepaalde plekken drukker.
+// Dag van de Vaart (tewaterlating in Zoutkamp en feest aan het water: de haven- en kustplekken), Oogstfeest (de boerenmarkt: de dorpen en het zuiden)
+// en de Zomerkermis (alle plekken een beetje). Het is een vermenigvuldiger op de vraag; wie niet op een piekdag staat merkt niets.
+export const SEIZOENSPIEKEN = [
+  { id: 'vaart', naam: 'Dag van de Vaart', van: calDay(8, 23), tot: calDay(8, 23), mult: 1.5, plekken: ['reitdiep', 'park', 'zoutkamp', 'kust', 'eemshaven', 'delfzijl'] },
+  { id: 'oogst', naam: 'Oogstfeest', van: calDay(9, 12), tot: calDay(9, 12), mult: 1.35, plekken: ['dorp', 'leek', 'haren', 'veendam', 'markt'] },
+  { id: 'zomerkermis', naam: 'Zomerkermis', van: calDay(8, 21), tot: calDay(8, 23), mult: 1.15, plekken: null },
+];
+// De piek op deze plek en dag: { id, naam, mult } of null; bij twee tegelijk telt de sterkste.
+export function seasonPeak(id, calendarDay) {
+  const d = Math.floor(finite(calendarDay, 0));
+  let best = null;
+  for (const p of SEIZOENSPIEKEN) if (d >= p.van && d <= p.tot && (!p.plekken || p.plekken.includes(id)) && (!best || p.mult > best.mult)) best = { id: p.id, naam: p.naam, mult: p.mult };
+  return best;
+}
 export function eventMult(spot, ctx = {}) {
   if (spot.event === 'kermis') return ctx.kermis ? 3.2 : 0.3;
   if (spot.event === 'wedstrijd') return ctx.matchDay ? 1.0 : 0.55;
@@ -112,8 +128,9 @@ export function demandAt(id, ctx = {}) {
   const dens = ctx.shops === undefined ? 1 : densityFactor(ctx.shops);
   const wk = weekMult(s, weekend);
   const day = 0.94 + 0.12 * hashUnit('standdag', id, Math.floor(finite(ctx.day, 0)));         // vaste ruis per plek en dag: 0,94 tot 1,06
-  const parts = { druk: s.foot, week: wk, gebeurtenis: ev, venster: win, winkels: dens, dag: Math.round(day * 1000) / 1000 };
-  return { demand: BASE_DEMAND * s.foot * wk * ev * win * dens * day, parts };
+  const pk = seasonPeak(id, ctx.day);
+  const parts = { druk: s.foot, week: wk, gebeurtenis: ev, venster: win, winkels: dens, dag: Math.round(day * 1000) / 1000, ...(pk ? { piek: pk.mult } : {}) };
+  return { demand: BASE_DEMAND * s.foot * wk * ev * win * dens * day * (pk ? pk.mult : 1), parts, ...(pk ? { piek: pk } : {}) };
 }
 
 // ---- concurrentie op de plek ----
