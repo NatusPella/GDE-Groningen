@@ -87,7 +87,7 @@ ok(/fastTravelSection\(world, 'bus'/.test(halte) && /title: 'Meerijden'/.test(ha
 ok(/fastTravelSection\(world, 'taxi'/.test(rank), 'de standplaats biedt de taxi');
 ok(/FAC\.byKind\.get\('taxi'\)/.test(rank), 'de standplaatsen zijn de echte taxistandplaatsen (facilities.js)');
 ok(/taxiRankPrompt\(world\)/.test(prompts) && /registerActivityKind\(taxiRankKind\)/.test(main), 'prompt en kind zijn aangemeld');
-ok(/coopRole === 'client'\) return null/.test(rank), 'een gast drukt geen E bij de standplaats (hij reist via de kaart)');
+ok(!/coopRole === 'client'\) return null/.test(rank), 'een gast drukt ook E bij de standplaats (besluit 13-12: geen hostrecht; scripts/coop/ov_gast_test.mjs)');
 const st = src('stationtravel.js');
 ok(/w\.wanted > 0/.test(st) && /gateWhy\(w, 'ov'\)/.test(st), 'de trein (kaartautomaat) heeft dezelfde regels: geen sterren, geen missie');
 

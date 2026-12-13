@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: een gast reist nu zelfstandig, net als wie het spel opende: bij de bushalte, de taxistandplaats en de kaartautomaat van het station heeft hij dezelfde prompt en hetzelfde menu Meerijden, met zijn eigen geld; zijn voertuig rijdt ook niet meer door een trein. Alleen zelf een bus- of treindienst rijden blijft bij de wereld (pakket 12, besluit 13-12).
 - Een auto, motor of fiets rijdt niet meer door een trein heen: bij korte wagens duwde de trein je lengteswaarts in de buurwagen, waar je bleef staan, en bij een verhoogd spoor werd een voertuig op dezelfde hoogte niet geraakt (#1558). Nieuwe test op de echte spoorlijnen van de wereld (voertuigen op elke wagen en geen twee treinen in elkaar, op werkdag, zaterdag en zondag). Samen spelen: de trein is van de wereld; elke speler en elk voertuig botst met dezelfde stand.
 - De vaarroutelijn op het water ligt nu boven de golftoppen in plaats van er half doorheen te steken (#1037). Samen spelen: de lijn is per speler.
 - Een trein die op station Eemshaven begint stond niet op het perron op de tijd van het vertrekbord: het eindstation lag 2 meter voorbij het spoor. Nu staat hij er, op elke dag van de week (#1085). Samen spelen: de treinen volgen voor iedereen dezelfde klok en hetzelfde rooster.

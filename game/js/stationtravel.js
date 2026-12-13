@@ -705,6 +705,13 @@ function menuFor(w, here) {
           buy() {
             if (w.money < info.price) return null;
             closeShopMenu();
+            // een gast reist ook zelf (alleen de korte scène in zijn eigen spel; de host zet zijn lichaam neer, multiplayerreis.js): de treinen en de wereld blijven van de host
+            if (w.coopRole === 'client') {
+              const optie = ticketRitOptie(legs, info);
+              if (!optie) return 'Deze reis lukt nu niet';
+              import('./reisrit.js').then((m) => m.startMeerijden(w, optie, { x: dest.x, y: dest.y, name: dest.name })).catch((e) => console.warn('stationtravel: gast reist', e));
+              return 'Instappen, deuren sluiten';
+            }
             if (!startTrip3d(w, here, dest, legs, info)) startTrip(w, here, dest, legs, info, board); // #926: de echte rit; lukt die niet, dan de korte film
             return 'Instappen, deuren sluiten';
           },

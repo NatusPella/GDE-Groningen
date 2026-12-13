@@ -91,7 +91,6 @@ function tik(dt, world) {
 }
 
 function rankBijSpeler(world) {
-  if (world.coopRole === 'client') return null;
   const p = hoofdspeler(world);
   if (p.inVehicle || world.pigeonMode || world.trainDriving || p.swimming || p.water) return null;
   let best = null, bd = RANK_PROMPT_R;
