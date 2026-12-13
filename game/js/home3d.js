@@ -438,19 +438,25 @@ export function buildFlat3D(flat, skip = new Set()) {
   // bell beside it, a lamp over it, and the doormat. The lift stays behind it in the corridor.
   const fd = flat.spots.door, FD = FRONT_DOOR;
   const dz = fd.z + 0.02;
-  box(g, M.doorFrame, fd.x - FD.w / 2 - 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
-  box(g, M.doorFrame, fd.x + FD.w / 2 + 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
-  box(g, M.doorFrame, fd.x, FD.h + 0.05, dz, FD.w + 0.2, 0.1, 0.2);
-  g.add(interiorProp('deur', { x: fd.x, y: 0, z: dz - 0.02, rot: Math.PI / 2, fit: { h: FD.h - 0.05, d: FD.w - 0.06 }, kleuren: { White: 0xa23b2e } }));
+  // the door, its frame, plate, bell and lamp sink with the back wall while that wall is cut (setFlatWalls): the door leaf, 2,1 m high, stood
+  // full height in the cut wall and hid the player in the hall when the camera hung behind it (#1343, hal)
+  const doorG = new THREE.Group();
+  doorG.name = 'voordeur';
+  g.add(doorG);
+  box(doorG, M.doorFrame, fd.x - FD.w / 2 - 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
+  box(doorG, M.doorFrame, fd.x + FD.w / 2 + 0.05, FD.h / 2, dz, 0.1, FD.h, 0.2);
+  box(doorG, M.doorFrame, fd.x, FD.h + 0.05, dz, FD.w + 0.2, 0.1, 0.2);
+  doorG.add(interiorProp('deur', { x: fd.x, y: 0, z: dz - 0.02, rot: Math.PI / 2, fit: { h: FD.h - 0.05, d: FD.w - 0.06 }, kleuren: { White: 0xa23b2e } }));
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), new THREE.MeshBasicMaterial({ map: signTexture('11.03', '') }));
   plate.position.set(fd.x + FD.w / 2 + 0.3, 1.55, dz - 0.115);
   plate.rotation.y = Math.PI;
-  g.add(plate);
-  box(g, M.brass, fd.x + FD.w / 2 + 0.3, 1.25, dz - 0.1, 0.07, 0.07, 0.04);
-  box(g, M.lampOn, fd.x, FD.h + 0.3, dz - 0.18, 0.3, 0.1, 0.1);
+  doorG.add(plate);
+  box(doorG, M.brass, fd.x + FD.w / 2 + 0.3, 1.25, dz - 0.1, 0.07, 0.07, 0.04);
+  box(doorG, M.lampOn, fd.x, FD.h + 0.3, dz - 0.18, 0.3, 0.1, 0.1);
   const doorLamp = adoptSetLight(new THREE.PointLight(0xffdcb0, 3, 4.5, 1.5));
   doorLamp.position.set(fd.x, FD.h + 0.2, dz - 0.5);
-  g.add(doorLamp);
+  doorG.add(doorLamp);
+  g.userData.doorCut = { grp: doorG, wall: flat.walls.findIndex((w) => w[1] === w[3] && w[1] >= flat.d - 0.01) };
   box(g, M.steel, fd.x, CUT_H / 2, D + cor - 0.35, 1.6, CUT_H, 0.5);
   box(g, M.rug, fd.x, 0.025, fd.z - 0.6, 1.1, 0.01, 0.7);
   // the door to the roof stairs on the hall's side wall, with its sign
@@ -514,6 +520,9 @@ export function setFlatWalls(root, cam, player, dt) {
     e.m.scale.y = WALL_H * e.m.userData.cur;
     e.m.position.y = e.m.scale.y / 2;
   }
+  // the front door follows the back wall it stands in (#1343)
+  const dc = root.userData.doorCut, bw = dc && (root.userData.wallList || [])[dc.wall];
+  if (bw) dc.grp.scale.y = Math.max(0.01, bw.m.userData.cur);
 }
 
 // k 0..1: the glass facade from full height down to the cutaway walls.
