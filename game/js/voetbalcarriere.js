@@ -371,6 +371,11 @@ export function sellClubShare(c, clubId) {
   const r = B.sell(c, clubId);
   return r.ok ? { career: r.career, ok: true, price: r.price } : { career: c, ok: false, reason: r.reason };
 }
+// Een tribune bouwen (#1113): de verbouwing van het stadionpand van je club, alleen met minstens 51% van de club.
+export function buildClubTribune(c, clubId, id, money, opts = {}) {
+  if (!c || !c.started) return { career: c, ok: false, reason: 'Geen carrière' };
+  return B.buildTribune(c, clubId, id, money, opts);
+}
 export const clubSharesOf = (c) => Object.entries((c && c.bezit && c.bezit.clubs) || {}).map(([club, h]) => ({ club, ...h }));
 // De duurste hele club kost nooit meer dan de Kroonklasse-waarde met de volle schaalopslag: een bewerkte save (prijs 1e9) keert geen miljoenen dividend uit (#1116).
 const CLUB_PRICE_MAX = B.priceOf('kroon', 1, B.SCALE_CAP);
@@ -383,6 +388,8 @@ function normClubBezit(raw) {
     const frac = Math.round(Number(h.aandeel) * 100) / 100;
     if (!(frac > 0 && frac <= 1)) continue;
     out.clubs[id] = { aandeel: frac, sinds: Math.max(0, Math.min(1e6, Math.round(Number(h.sinds)) || 0)), prijs: Math.max(0, Math.min(CLUB_PRICE_MAX, Math.round(Number(h.prijs)) || 0)) };
+    const tribunes = B.cleanTribunes(h.tribunes);
+    if (tribunes.length && frac >= B.TRIBUNE_MIN_SHARE - 1e-9) out.clubs[id].tribunes = tribunes;   // een bewerkte save kan geen tribune zonder meerderheid krijgen
   }
   return out;
 }
