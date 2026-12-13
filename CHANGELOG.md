@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een kogel dooft een lantaarn: het lampje gaat uit en er spat glas, de paal blijft staan; na twee minuten brandt hij weer. Samen spelen: dit is het beeld van wie schoot (het uit zijn van een lamp gaat niet mee naar andere spelers; de paal zelf breekt voor iedereen gelijk).
 - Omgevallen rommel kost op een zwakke machine minder: op Laag vliegen er hooguit 12 losse stukken en 80 deeltjes rond, op Midden 24 en 160, op Hoog 40 en 260 (de oude grens), en alleen op Hoog werpen ze schaduw. Nog niet gemeten op een echte machine. Samen spelen: elke speler gebruikt zijn eigen kwaliteitsniveau; wat er breekt blijft voor iedereen gelijk.
 - Straatdetail in wijken en dorpen is niet meer van lucht: klikos, fietsen, lattenhekken, schuttingen, kabelkasten, plantenbakken, afvalzuilen, zone-30- en voorrangsborden, bermpalen, brievenbussen en pallets botsen en vallen om of schuiven weg zoals hun stadse varianten (licht zet je niet stil), het speeltoestel is vast. Samen spelen: elk kapot stuk gaat mee naar gasten, ook de borden met een cijfer in de naam; carport en hooibaal volgen nog.
 - Samen spelen: een prop die bij de host kapotgaat valt bij de gast dezelfde kant op en even hard als bij de host (richting en snelheid gaan mee in een nieuw EXTRA-stukje); een oudere host of gast blijft werken met de vaste richting.

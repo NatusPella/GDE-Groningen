@@ -99,4 +99,18 @@ t('dode botscode is weg en blijft weg (muurtegels van het land, de muurduw in co
   assert.ok(!/pushOutOfWalls/.test(bron('collision.js')), 'collision.js duwt niet meer uit lege muurtegels');
 });
 
+t('een kogel dooft een lantaarn (onShot) en laat de paal staan; een donkere lamp krijgt alleen een tik', () => {
+  const world = { player: { x: 700, y: 700 }, time: 9, vehicles: [], particles: [], audioEvents: [], addMessage() {} };
+  B.resolvePropCollisions([], world);
+  let aan = true, aanroepen = 0;
+  const lamp = B.makeProp('lamp', 700, 700, { key: 'lamp@7000,7000', onShot: () => { aanroepen++; if (!aan) return false; aan = false; return true; } });
+  B.addProp(lamp);
+  assert.equal(B.shootProp(lamp, 1, 0, true), false, 'de paal valt niet om');
+  assert.ok(!B.isPropBroken(lamp.key) && lamp.cell, 'de lantaarn blijft staan');
+  assert.equal(aanroepen, 1); assert.equal(aan, false, 'de lamp is uit');
+  assert.equal(B.shootProp(lamp, 1, 0, true), false);
+  assert.equal(aanroepen, 2); assert.ok(!B.isPropBroken(lamp.key));
+  assert.match(bron('nightlights3d.js'), /onShot:/, 'nightlights3d.js zet de haak op de lampprop');
+});
+
 console.log('propgedrag_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));

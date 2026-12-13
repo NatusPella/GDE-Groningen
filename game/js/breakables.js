@@ -1064,6 +1064,8 @@ export function propOnBulletPath(x0, y0, x1, y1, z) {
 // shotHp give way after that many hits, the rest only take the dent. Returns true when the prop gave way.
 export function shootProp(p, dx, dy, byPlayer, weight = 1) {
   if (!p.cell || !world) return false;
+  // een kogel dooft een lantaarn en laat glas spatten, de paal blijft staan (nightlights3d.js zet onShot); de tweede kogel op een donkere lamp is een tik
+  if (p.onShot && p.onShot(p, weight) === true) { burst(p, { vx: dx, vy: dy, speed: 3 }); audio(p.x, p.y, 0.3, p.material); return false; }
   const light = p.mass <= 40 && p.breakSpeed <= 3.5;
   const glassy = p.burst === 'glass' && !p.topple;
   if (p.shotHp && !light && !glassy) {

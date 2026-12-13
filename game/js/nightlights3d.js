@@ -413,6 +413,8 @@ function lampProp(l) {
       key: l.key,
       onBreak: () => breakLamp(l),
       onRestore: () => { l.broken = false; lastBuildX = Infinity; },
+      // een kogel dooft de lamp (de paal blijft staan, breakables.js shootProp); na LAMP_DARK_MS (echte tijd) brandt hij weer
+      onShot: () => { if (l.dark || l.on <= 0.01) return false; l.dark = performance.now(); l.on = 0; return true; },
       makeMesh: () => {
         const m = new THREE.Mesh(poleMesh.geometry, poleMesh.material);
         m.rotation.y = -l.angle;
@@ -494,13 +496,15 @@ function setLampColor(i, l, poolK, fade) {
   poolMesh.setColorAt(i, _c);
 }
 
+const LAMP_DARK_MS = 120000; // een stukgeschoten lamp brandt na twee minuten (echte tijd) weer: een monteur was er
 function updateLampColors(night, wet) {
   const poolK = 0.3 * (1 + wet * 0.8);
   curPoolK = poolK;
   for (let i = 0; i < visible.length; i++) {
     const l = visible[i];
     if (l.broken) continue;
-    l.on = smoothstep(l.threshold, l.threshold + 0.06, night);
+    if (l.dark && performance.now() - l.dark > LAMP_DARK_MS) l.dark = 0;
+    l.on = l.dark ? 0 : smoothstep(l.threshold, l.threshold + 0.06, night);
     setLampColor(i, l, poolK, l.edge ? lampEdgeFade(Math.max(Math.abs(l.x - curPx), Math.abs(l.y - curPy))) : 1);
   }
   if (headMesh.instanceColor) headMesh.instanceColor.needsUpdate = true;
