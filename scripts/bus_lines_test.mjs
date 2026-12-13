@@ -17,6 +17,14 @@ ok(!/Echte/.test(line.name) && /^Lijn 61 /.test(line.name), `verzonnen naam: ${l
 ok(B.lineName('61') === B.lineName('61'), 'naam stabiel');
 ok(B.prepareLine({ pts: [[0, 0], [50, 0]] }) === null, 'te korte lijn valt af');
 
+// doorgaande touringcars naar het buitenland zijn geen lijnen (#1495)
+const lang = (extra) => ({ id: 9, ref: 'N819', pts: [[0, 0], [1000, 0]], stops: [], ...extra });
+ok(B.prepareLine(lang({})) !== null, 'een gewone korte lijn blijft');
+ok(B.prepareLine(lang({ name: 'Flixbus N819: Calais centre => Hamburg ZOB' })) === null, 'langeafstandscar op naam valt af');
+ok(B.prepareLine(lang({ from: 'Hamburg ZOB' })) === null, 'ZOB als begin- of eindpunt valt af');
+ok(B.prepareLine(lang({ pts: [[0, 0], [B.MAX_LENGTH + 1000, 0]] })) === null, 'een lijn langer dan de provincie valt af');
+ok(B.prepareLine(lang({ pts: [[0, 0], [B.MAX_LENGTH - 1000, 0]] })) !== null, 'een lange streeklijn onder de grens blijft');
+
 // de rit: rijdt, houdt stil bij haltes, keert aan het eind om
 const r = B.makeRunner(line, 0, 1);
 let x = 0, hold = 0, served = 0, turned = false;
@@ -54,6 +62,11 @@ if (fs.existsSync(real)) {
   const all = B.prepareLines(j.bus);
   ok(j.bus.length >= 200, `${j.bus.length} lijnen in de data`);
   ok(all.length >= 200, `${all.length} bruikbare lijnen`);
+  // #1495: geen enkele lijn of bestemming buiten de provincie (Calais, Hamburg, Berlijn, Brussel, Amsterdam, Munchen)
+  const buiten = /calais|hamburg|berlin|bruxelles|brussel|m.nchen|sloterdijk|\bzob\b|zentrum/i;
+  const rest = all.filter((l) => buiten.test(`${l.from} ${l.to}`) || l.length > B.MAX_LENGTH);
+  ok(rest.length === 0, `lijnen met een bestemming buiten de provincie: ${rest.map((l) => l.ref + ' ' + l.to).join(', ')}`);
+  ok(j.bus.filter((r) => B.isDoorgaandeBus(r)).length >= 1 && all.length < j.bus.length, 'de doorgaande touringcars zijn uit de data gefilterd');
   const names = new Set(all.map((l) => l.name));
   ok(all.every((l) => l.name.startsWith('Lijn ') && l.stops.length >= 2 && l.length >= B.MIN_LENGTH), 'elke lijn heeft naam, haltes, lengte');
   ok(names.size > 5, 'lijnnamen verschillen');
