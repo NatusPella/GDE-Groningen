@@ -32,7 +32,7 @@ for (const id of W) {
 }
 const sprekers = (id) => new Set(scenes.get(id).lines.map((l) => l.speaker));
 ok(sprekers('W1').size === 2 && sprekers('W2').has('Durk') && sprekers('W2').has('Douwe'), 'W1 alleen Tammo en Tessa, W2 met Durk en Douwe (geen nieuwe personages)');
-ok(scenes.get('W1').lines.some((l) => /thuis met wielen/i.test(l.text)) && scenes.get('W1').lines.some((l) => /Jij bakt/.test(l.text)), 'W1: het motief, Tessa bakt en Tammo rijdt');
+ok(scenes.get('W1').lines.some((l) => /Jij bakt/.test(l.text)), 'W1: Tessa bakt en Tammo proeft (de wagen komt pas in F1, canonbesluit 14)');
 ok(scenes.get('W2').lines.some((l) => /Jelle koopt, wij beheren/.test(l.text)) && scenes.get('W2').lines.some((l) => /drievoud/.test(l.text)), 'W2: Jelle koopt het pand, het formulier in drievoud is zijn eigen wapen');
 
 const OUD = oudeVolgorde(STEPS).filter((s) => !W.includes(s.id));
