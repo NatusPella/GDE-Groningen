@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
@@ -1351,28 +1352,6 @@ let waterMaterial = null;
 // Water polygons in the scene that do not wear the shared material (#181): {total, shared, stray}
 export function auditWater() { return auditWaterMeshes(scene, waterMaterial); }
 // the shore meshes of the water in the scene, for the shore batcher (item { mesh, bounds } -> mesh)
-const shoreItems = new Map();
-const shoreOfPoly = new Map();
-function registerShoreItems(poly, shore) {
-  if (shoreOfPoly.has(poly)) return;
-  const items = [];
-  for (const m of shore.children) {
-    if (m.userData.noBatch || !m.geometry.attributes.position) continue;
-    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-    const bb = m.geometry.boundingBox;
-    const it = { mesh: m, bounds: [bb.min.x, bb.min.z, bb.max.x, bb.max.z] };
-    // the item's holder stays visible while its mesh is merged (the batcher hides the mesh itself)
-    shoreItems.set(it, { mesh: m, parent: shore, visible: true, userData: {} });
-    items.push(it);
-  }
-  shoreOfPoly.set(poly, items);
-}
-function dropShoreItems(poly) {
-  const items = shoreOfPoly.get(poly);
-  if (!items) return;
-  for (const it of items) shoreItems.delete(it);
-  shoreOfPoly.delete(poly);
-}
 function buildWaterMesh(poly, y, map) {
   if (!poly._geoWater) poly._geoWater = buildWaterGeometry(poly, getWaterIndex(map, poly), null);
   const group = new THREE.Group();
