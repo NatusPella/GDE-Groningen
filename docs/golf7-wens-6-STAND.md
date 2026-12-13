@@ -16,3 +16,5 @@ Per issue: status, commit, test, wat niet gezien is.
 | #1621 | wacht op: schrijfwerk (omkering, hart, tekst zonder stem of TTS-ronde: eigenaarsbesluit) en p29-merge | n.v.t. | alles |
 | #1626 | gedeeltelijk: afleverprijs naar afstand bij het safehuis | scripts/afleverprijs_test.mjs, safehuis_garage_test | beeld; telefoondiensten (contacten), boot en heli laten brengen, foto als speldoel (na Fotomodus), omstanders filmen open; kan botsen met golf4-g1-voertuigen (afleveren) |
 | #1633 | niet gebouwd: cruise control raakt gamepad.js na golf4-g1; stof, werkgeluid, gidslijn en akkerrand zijn beeld | n.v.t. | alles |
+
+Vervolgissues: #1681 (1619), #1682 (1620), #1683 (1623), #1684 (1624), #1685 (1626), #1686 (1629), #1687 (1630), #1688 (1634), #1689 (1637), #1690 (1638). #1621 en #1633 hebben een onderzoekscomment en blijven open. Geen enkel issue is af: alles staat met Refs, niets met Closes.
