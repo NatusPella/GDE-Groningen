@@ -23,6 +23,7 @@ import { isRoadClosed } from '../roadclosures.js';
 import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
+import { instapVast } from '../instapketen.js'; // #1533: wachten op een instappende NPC
 
 // Wat dit blok uit vehicle.js nodig heeft, komt van buiten: vehicle.js geeft het hier bij het laden
 // door met setTrafficHost. Zo importeert deze module niets terug en blijft de modulecyclus op 0.
@@ -1176,6 +1177,7 @@ function offstageHost(v, map, world) {
 export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = null) {
   // Ommeland traffic placed by countrylife.js until someone takes it over
   if (v.wrecked || v.countryDrive) return;
+  if (instapVast(v)) { v.speed = 0; return; } // wacht op een zichtbaar instappende NPC (instapketen.js, #1533)
   // F3v (#1460): een tegenstander met een doel (aiOpts.offstage) rijdt ver van iedere speler op papier verder langs het wegennet van
   // de provincie (offstagerun.js): buiten de geladen tegels houdt zijn weg op, en de racer van M14 reed daar heen en weer
   if ((v.offstage || (v.aiOpts && v.aiOpts.offstage)) && offstageTick(v, dt, offstageHost(v, map, world))) return;

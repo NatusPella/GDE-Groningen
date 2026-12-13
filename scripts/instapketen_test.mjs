@@ -2,6 +2,7 @@
 // carrosserie tot de deur) en het EXTRA-bericht voor Samen spelen.
 //   node scripts/instapketen_test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as K from '../game/js/instapketen.js';
 import { DEUR_DEFS, GEEN_DEUR } from '../game/js/vehicledoors.js';
 
@@ -157,5 +158,24 @@ t('MISC_INSTAP: de host verzamelt, de gast leest en opent precies de deur van de
   assert.deepEqual(CE.verzamelInstappers({}), []);
 });
 t('MISC_INSTAP heeft een eigen vaste tag achter MISC_DRESSING', () => assert.equal(CE.MISC_INSTAP, CE.MISC_DRESSING + 1));
+
+// wachten op de instapper (#1533): het voertuig staat vast zolang de keten loopt en komt daarna vanzelf vrij
+t('een voertuig wacht zolang een instapper bezig is en is daarna vrij', () => {
+  const v = {};
+  assert.equal(K.instapVast(v, 1000), false, 'zonder keten is niets vast');
+  K.houdVast(v, 1000);
+  assert.equal(K.instapVast(v, 1100), true, 'tijdens de keten staat hij vast');
+  assert.equal(K.instapVast(v, 1000 + K.INSTAP_HOUD_MS + 1), false, 'zonder verlenging valt de wacht weg: de keten is klaar of afgebroken');
+  assert.equal(K.instapVast(null), false);
+  const keten = K.bouwKeten({ naderT: 0.3, zitT: 0.3, deur: true });
+  assert.equal(K.kanOptrekken(keten, 0.05), false, 'midden in de keten kan hij niet optrekken');
+  assert.equal(K.kanOptrekken(keten, keten.duur + 1), true, 'na de keten wel');
+});
+t('de speler en het verkeer lezen die wacht', () => {
+  const lees = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+  assert.ok(/instapVast\(v\)/.test(lees('player.js')), 'de speler trekt niet op voor de deur dicht is');
+  assert.ok(/instapVast\(v\)/.test(lees('vehicle/traffic.js')), 'het verkeer wacht op een instapper');
+  assert.ok(/houdVast\(a\.v\)/.test(lees('seating3d.js')), 'de keten houdt het voertuig vast');
+});
 
 console.log(`instapketen_test: ${n} controles ok`);
