@@ -827,6 +827,87 @@
           ]
         }
       ]
+    },
+    {
+      "id": "leven-vismarkt",
+      "titel": "Wereld levend: Vismarkt (#1181)",
+      "soort": "wereld",
+      "plek": {
+        "x": 21.21,
+        "y": 245.59
+      },
+      "cam": [
+        -20,
+        14,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 13
+        },
+        {
+          "wacht": 200
+        }
+      ]
+    },
+    {
+      "id": "leven-kermis",
+      "titel": "Wereld levend: kermis Nieuwe Markt (#1181)",
+      "soort": "wereld",
+      "plek": {
+        "x": 290,
+        "y": 74
+      },
+      "cam": [
+        -18,
+        12,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 20
+        },
+        {
+          "wacht": 200
+        }
+      ]
+    },
+    {
+      "id": "leven-plantsoen",
+      "titel": "Wereld levend: Noorderplantsoen (#1181)",
+      "soort": "wereld",
+      "plek": {
+        "x": 120.88,
+        "y": -725.14
+      },
+      "cam": [
+        -24,
+        16,
+        6
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "acties": [
+        {
+          "klok": 11
+        },
+        {
+          "wacht": 200
+        }
+      ]
     }
   ]
 }
