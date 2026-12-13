@@ -12,13 +12,14 @@ import { unlockAchievement, recordChallengeResult, getChallengeRecord, recordSta
 import { showCard } from './hudcards.js';
 import { banterAfter } from './banter.js';
 import { pointInPolygon, isInWater, clamp, nearestOnRoadList } from './util.js';
-import { currentStep } from './storyquery.js';
+import { currentStep, storyStepBase } from './storyquery.js';
+import { bezetRegel, deelKlaarTekst, voortgangTekst } from './missiefeedback.js';
 import { PADEL_PAIR, PADEL_TWINS } from './padellines.js';
 import { bubbleVoiceFor } from './linevoice.js';
 import { playLineVoice } from './audio.js';
 import { rand } from './rng.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
-import { padelHudModel, puntPop, UITLEG_ID } from './padelstatus.js';
+import { padelHudModel, puntPop, UITLEG_ID, isPadelStap, padelStapVoortgang, baanRest, kiesBaan } from './padelstatus.js';
 import { SET_GAMES, scorePoint, pointCall, judgeServeHit, serveInBox, serveFault, wallKind, judgeWall } from './padelrules.js';
 import { mgThema, sfeerVlakHtml } from './minigamekit.js';
 import { sfeerVan } from './activiteitensfeer.js';
@@ -407,6 +408,11 @@ export function getPadelSpotsForRender() {
   return sites;
 }
 
+// #1546: de baan waar de navigatie naartoe wijst: de dichtstbijzijnde die nu bruikbaar is (in een stap met potjes is elke baan dat), anders die met de kortste wachttijd.
+export function getPadelNavBaan(from, nu) {
+  return kiesBaan(sites, from, { nu, stapActief: !!padelStap() });
+}
+
 export function getPadelMatchCount() {
   return matches;
 }
@@ -491,8 +497,21 @@ function blockReason(w, s) {
   if (isMissionActive() || getActiveRace()) return 'Niet nu: maak eerst je missie af';
   if (w.sideJob && w.sideJob.active) return 'Niet nu: je bent aan het werk';
   if (w.challenge) return 'Niet nu: eerst die uitdaging';
-  if (s && w.time < s.nextAt && !storyTwins()) return `Baan bezet: nog ${Math.ceil((s.nextAt - w.time) / 60)} min`;
+  const rest = s ? baanRest({ nextAt: s.nextAt, nu: w.time, stapActief: !!padelStap() }) : 0;
+  if (rest > 0) return bezetRegel('Baan', rest);
   return null;
+}
+
+// #1546: de verhaalstap met potjes (Speel 2 potjes): de cooldown van de baan blokkeert hem niet en de navigatie wijst naar een baan die nu kan.
+function padelStap() {
+  try { const st = currentStep(); return isPadelStap(st) ? st : null; } catch (e) { return null; }
+}
+
+// De voortgang van die stap voor de melding en de strook: { n, van } of null.
+function stapVoortgang() {
+  const st = padelStap();
+  if (!st) return null;
+  try { return padelStapVoortgang(st, storyStepBase(st.id), matches); } catch (e) { return null; }
 }
 
 function storyTwins() {
@@ -515,7 +534,8 @@ export function padelPrompt(w) {
   if (!s) return null;
   const why = blockReason(w, s);
   const rec = getChallengeRecord('padel');
-  const sub = why || (storyTwins() ? 'Durk en Douwe staan al klaar' : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : 'Potje padel tegen Hinderk en Grietje');
+  const sv = why ? null : stapVoortgang();
+  const sub = why || (sv && sv.van > 1 ? `${voortgangTekst(sv.n, sv.van, 'potjes')} · potje ${sv.n + 1} kan nu` : storyTwins() ? 'Durk en Douwe staan al klaar' : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : 'Potje padel tegen Hinderk en Grietje');
   return { id: s.id, x: s.x, y: s.y, h: 2.4, key: 'E', label: 'Padel spelen', sub, ring: true, dim: !!why };
 }
 
@@ -1115,6 +1135,9 @@ function endMatch(w, { quit = false } = {}) {
     list.push(sp);
   }
   banterAfter(`after:padel:${win ? 'pass' : 'fail'}`);
+  // #1546: een opdracht met meer potjes zegt hoeveel er nog komen en dat de baan niet wacht (de cooldown telt niet voor de stap)
+  const sv = stapVoortgang();
+  if (sv && sv.van > 1 && !sv.klaar) w.addMessage(deelKlaarTekst({ n: sv.n, van: sv.van }), 6, { kind: 'missie', key: 'padel-stap' });
 }
 
 export function updatePadel(dt, w) {
@@ -1327,7 +1350,7 @@ registreerWedstrijd('padel', {
     uitnodigSite = best;
     return true;
   },
-  blok: (w) => (uitnodigSite && w.time < uitnodigSite.nextAt && !storyTwins() ? `Baan bezet: nog ${Math.ceil((uitnodigSite.nextAt - w.time) / 60)} min` : null),
+  blok: (w) => { const rest = uitnodigSite ? baanRest({ nextAt: uitnodigSite.nextAt, nu: w.time, stapActief: !!padelStap() }) : 0; return rest > 0 ? bezetRegel('Baan', rest) : null; },
 });
 zetWedGastHaken('padel', {
   dichtbij: (w) => !!nearestSpot(w),
@@ -1402,7 +1425,11 @@ function updateHud(w) {
   const gp = (callOf(g, 0) === 'GP' || callOf(g, 1) === 'GP') && g.phase !== 'intro' ? ' · GP = gouden punt: de volgende punt is de game' : '';
   const help = `${clock} · ${k('A')}${k('D')}${k('W')}${k('S')} lopen · ${k('SPATIE')} slaan · ${k('BACKSPACE')} opgeven${gp}`;
   // #985: de strook (simhud.js) onderin zegt wat je nu doet; het bord bovenin houdt de stand
-  simHudTik(0, padelHudModel({ fase: g.phase, serveer: g.server === 0, phaseT: g.phaseT, games: g.games, punten: [callOf(g, 0), callOf(g, 1)], rally: g.rally, beste: g.bestRally, winnaar: g.lastWinner, capped: g.capped, gp: gp !== '', inBereik: !!g.hot, uitleg: !uitlegGezien(UITLEG_ID) }));
+  // #1546: een stap met meer potjes zegt welk potje dit is ("Potje 2 van 2"); één keer per potje bepaald
+  if (g.stapPlek === undefined) { const sv = stapVoortgang(); g.stapPlek = sv && sv.van > 1 ? `Potje ${Math.min(sv.n + 1, sv.van)} van ${sv.van}` : ''; }
+  const hudModel = padelHudModel({ fase: g.phase, serveer: g.server === 0, phaseT: g.phaseT, games: g.games, punten: [callOf(g, 0), callOf(g, 1)], rally: g.rally, beste: g.bestRally, winnaar: g.lastWinner, capped: g.capped, gp: gp !== '', inBereik: !!g.hot, uitleg: !uitlegGezien(UITLEG_ID) });
+  if (hudModel && g.stapPlek) hudModel.plek = hudModel.plek ? `${g.stapPlek} · ${hudModel.plek}` : g.stapPlek;
+  simHudTik(0, hudModel);
   const teams = `<span>${us}${serve(0)}</span><b>${g.games[0]}</b><i>${callOf(g, 0)}</i><span>${them}${serve(1)}</span><b>${g.games[1]}</b><i>${callOf(g, 1)}</i>`;
   const flashThem = !!(g.flash && g.lastWinner === 1 && !g.flash.small);
   if (hud.teamsHtml !== teams) { hud.teamsHtml = teams; hud.teams.innerHTML = teams; }

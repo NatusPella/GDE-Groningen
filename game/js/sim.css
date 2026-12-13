@@ -30,6 +30,7 @@
 .sh-meter { grid-row: 3; }
 .sh-meter--laag .ds-z-balk__vul { background: var(--ds-probleem); }
 .sh-meter--goed .ds-z-balk__vul { background: var(--ds-succes); }
+.sh-meter--let-op .ds-z-balk__vul { background: var(--ds-waarschuwing); }   /* missiefeedback.js: groen, oranje, rood; het label zegt het ook in woorden */
 .sh-meter .ds-z-balk__label { font-size: var(--ds-t-hulp); }
 /* 4. wat nu: de enige zin die opvalt, één regel; bij een probleem op het probleemvlak (kleur plus woorden, nooit kleur alleen) */
 .sh-nu { grid-row: 4; margin: 0; font-size: var(--ds-t-label); line-height: var(--ds-lh-tekst); font-weight: 600; color: var(--ds-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
