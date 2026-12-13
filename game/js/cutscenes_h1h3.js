@@ -99,7 +99,7 @@ S.N1 = {
   wide: WIDE([-4.8, 4.6, 3.2], [-2.8, 3.4, 2.5], 'mid:sjabbe,pui@1.2'),
 };
 
-// --- H1 Soep bij Beppe: het huisje, de laarsjes bij de deur, de soepketel in de tuin ---------------------------------------
+// --- H1 Soep bij Beppe: Beppe en de soepketel; het huis is het echte huis van de wereld (geen tweede huisje ernaast, #1524) ---------------------------------------
 // Op de berm van de Zijlvesterweg, de weg achter ons, kijkend het weiland in (geen gevel binnen 100 m); het huisje staat er in de scène bij, want de kaart heeft er geen.
 S.N3 = {
   fx: [{ t: 1.0, fx: 'naam', text: 'Beppe', dur: 2.8 }],
@@ -113,7 +113,6 @@ S.N3 = {
     beppe: { key: 'beppe', at: [6.4, 0.1], face: 180, anim: 'idle', gest: ['talk', 'point', 'hips', 'talk', 'shrug'] },
   },
   props: {
-    huis: { kind: 'boerenhuisje', at: [9.2, 0, 0], face: 180 },
     ketel: { kind: 'soepketel', at: [4.4, -2.6, 0], face: 180 },
     hek: { kind: 'hek', at: [5.2, 4.2, 0], face: 90 },
   },
@@ -137,7 +136,7 @@ S.N3 = {
   ],
   // de laatste regel is kort: zijn beeld begint een fractie eerder, zodat het slotbeeld hem niet na een seconde wegmaait
   shots: [{ on: 10, dt: -0.3, shot: 'ots', from: 'beppe', target: 'tammo', dist: 1.7, side: -0.55, fov: 34 }],
-  wide: WIDE([-2.2, 5.6, 3.1], [0.6, 4.6, 2.5], 'mid:beppe,huis@1.4', 52),
+  wide: WIDE([-2.2, 5.6, 3.1], [0.6, 4.6, 2.5], 'mid:beppe,ketel@1.4', 52),
 };
 
 // --- H2 Scooters op de stoep: de forecourt van het flatgebouw aan de Pleiadenlaan -----------------------------------
