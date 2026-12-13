@@ -596,11 +596,15 @@ function streamFurnitureProps(world, px, py) {
 // the tumbling copy of a knocked-out piece (null: nothing drawn here for that kind)
 const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack' };
 let bordPieceGeo = null;
+let lampPieceGeo = null;
 function furniturePiece(c) {
   let geo;
   if (c.kind === 'bord') {
     // the post with a small board on top (the textured panel itself is drawn by rebuildBoards and goes with the instance)
     geo = bordPieceGeo || (bordPieceGeo = mergeGeometries([tint(new THREE.BoxGeometry(0.08, 2.2, 0.08).translate(0, 1.1, 0), 0x8a9196), tint(new THREE.BoxGeometry(0.9, 0.5, 0.05).translate(0, 1.9, 0), 0xdfe3e6)]));
+  } else if (c.kind === 'lamp') {
+    // een gemapte lantaarn valt als paal met een kap om (voorheen verdween hij zonder beeld)
+    geo = lampPieceGeo || (lampPieceGeo = mergeGeometries([tint(new THREE.BoxGeometry(0.12, 5.6, 0.12).translate(0, 2.8, 0), 0x6b7278), tint(new THREE.BoxGeometry(0.5, 0.12, 0.25).translate(0.2, 5.6, 0), 0x4f565b)]));
   } else if (PIECE_GEO[c.kind]) geo = GEOS[PIECE_GEO[c.kind]]();
   else return null;
   const m = new THREE.Mesh(geo, MAT);

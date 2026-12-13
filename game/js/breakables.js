@@ -419,11 +419,25 @@ export function onPropBreak(fn) {
   return () => breakListeners.delete(fn);
 }
 
+// Dezelfde sleutel is hetzelfde ding op één plek: een gemapte lantaarn heeft een collider van het straatmeubilair én een van de nachtverlichting.
+// Breekt de ene, dan gaat de andere weg en verbergt zijn eigen eigenaar het staande exemplaar; anders bleef er een onzichtbare paal staan.
+const _twins = [];
+function dropTwins(p) {
+  for (const q of propsNear(p.x, p.y, 0.06, _twins).slice()) {
+    if (q === p || q.key !== p.key) continue;
+    removeProp(q);
+    if (q.onBreak) q.onBreak(q);
+    const b = broken.get(p.key);
+    if (b && q.onRestore) { const eerste = b.restore; b.restore = () => { if (eerste) eerste(); q.onRestore(); }; }
+  }
+}
+
 export function breakProp(p, hit) {
   if (broken.has(p.key)) return;
   removeProp(p);
   broken.set(p.key, { t: world.time, x: p.x, y: p.y, restore: p.onRestore || null });
   if (p.onBreak) p.onBreak(p);
+  dropTwins(p);
   for (const f of breakListeners) { try { f(p, hit); } catch (e) { console.warn(e); } }
   audio(p.x, p.y, 0.25 + hit.speed / 18 * clamp(p.mass / 150, 0.3, 1), p.material);
   spawnBody(p, hit);
