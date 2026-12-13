@@ -46,6 +46,9 @@ const LOCK_FAIL_GAP_MS = 2000;
 // open staat dat de muis zelf losliet (afspeelvooruit, hulpaanbod): anders lag het menu er nog over (#435: Escape meerdere keren).
 export function lockVerlorenOpentMenu({ gestart, menuOpen, vraagOpen }) { return !!gestart && !menuOpen && !vraagOpen; }
 
+// De rauwe aanvraag werd door het systeem niet ondersteund (geen weigering van de speler): dan is de gewone aanvraag de terugval.
+export const lockRauwGeweigerd = (err) => !!err && (err.name === 'NotSupportedError' || err.name === 'TypeError');
+
 export class Input {
   constructor(target = window) {
     this.keys = new Set();
@@ -257,10 +260,16 @@ export class Input {
       this._lockFailedAt = now;
       if (++this._lockFails >= LOCK_FAILS) this.lookFallback = true;
     };
+    // A009: rauwe muisbeweging, zonder de versnelling van het besturingssysteem, zodat richten op elke pc gelijk voelt. Weigert het systeem dat
+    // (NotSupportedError: Linux, oudere Chromium), dan vragen we gewoon opnieuw zonder en onthouden we dat voor de rest van de sessie.
+    const vraag = (rauw) => {
+      const req = rauw ? canvas.requestPointerLock({ unadjustedMovement: true }) : canvas.requestPointerLock();
+      if (req && req.catch) req.catch((err) => { if (rauw && lockRauwGeweigerd(err)) { this._lockRauwUit = true; try { vraag(false); } catch (e2) { failed(); } } else failed(); });
+    };
     try {
-      const req = canvas.requestPointerLock();
-      if (req && req.catch) req.catch(failed);
+      vraag(!this._lockRauwUit);
     } catch (err) {
+      if (!this._lockRauwUit && lockRauwGeweigerd(err)) { this._lockRauwUit = true; try { vraag(false); return true; } catch (e2) { /* hieronder */ } }
       failed();
     }
     return true;
