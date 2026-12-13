@@ -813,9 +813,18 @@ function buildShots(w, film = false) {
   // flash: the black trekker-limo on Ring Zuid
   const ring = smoothPath(RING_ROUTE.slice(0, 16));
   let ringZ = null;
+  // #1201: de limo rijdt tegen de zon in (19,6 uur): zonder vullicht is hij een zwart silhouet. Een warm vullicht uit de lucht en de grond tilt de schaduwkant op.
+  const duskFill = (L) => {
+    L.hemiI *= 1.55;
+    L.hemiSky.lerp(new THREE.Color(0xc4b2a0), 0.5);
+    L.hemiGnd.lerp(new THREE.Color(0x85705c), 0.5);
+    L.shadowTint.lerp(new THREE.Color(0x5a4a44), 0.4);
+  };
   const limo = {
     minDur: 1.5, clock: 19.6, focus: ring.at(30),
+    exit(r) { if (r.w.lightMood === duskFill) r.w.lightMood = null; },
     enter(r, s) {
+      r.w.lightMood = duskFill;
       clearRoadNear(r, ring, 8);
       ringZ = ringZ || pathHeights(map, ring, map.spawnZ ? map.spawnZ(RING_ROUTE[0][0], RING_ROUTE[0][1]) : 0);
       s.d = 10;

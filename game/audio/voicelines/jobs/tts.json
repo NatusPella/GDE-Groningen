@@ -341,7 +341,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Ah, mijn gids. Mijn rug doet nog steeds pijn, dus jij vaart.": {
+"Schipper Lubbert|Ah, mijn gids. Mijn rug doet nog steeds pijn, dus jij vaart.": {
 "src": "rondvaart/greet_0.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
@@ -351,7 +351,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Au. Nee, niet mijn rug. Mijn boot! Wat heb je gedaan?": {
+"Schipper Lubbert|Au. Nee, niet mijn rug. Mijn boot! Wat heb je gedaan?": {
 "src": "rondvaart/fail_0.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
@@ -361,7 +361,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Die toeristen gaan dit thuis nog jaren vertellen.": {
+"Schipper Lubbert|Die toeristen gaan dit thuis nog jaren vertellen.": {
 "src": "rondvaart/done_1.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
@@ -371,7 +371,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Jij kent het water beter dan ik. En ik vaar hier al veertig jaar.": {
+"Schipper Lubbert|Jij kent het water beter dan ik. En ik vaar hier al veertig jaar.": {
 "src": "rondvaart/level_0.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
@@ -381,17 +381,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Moi, ik ben Geert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.": {
-"src": "rondvaart/intro_0.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
-"voice": "Algieba",
-"input": "Moi, ik ben Geert. Mien rug dut t nait meer, dus doe bist vandoage de gids.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse schipper met rugpijn, bromstem. Tone: groaning, apologetic.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
-},
-"Schipper Geert|Mooi verteld. Ze hingen aan je lippen.": {
+"Schipper Lubbert|Mooi verteld. Ze hingen aan je lippen.": {
 "src": "rondvaart/done_0.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
@@ -401,7 +391,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Te hard langs? Dan missen ze het. En toeristen die iets missen, geven geen fooi.": {
+"Schipper Lubbert|Te hard langs? Dan missen ze het. En toeristen die iets missen, geven geen fooi.": {
 "src": "rondvaart/intro_2.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",
@@ -411,7 +401,7 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
-"Schipper Geert|Vaar van steiger naar steiger. Bij elk mooi plekje: gas eraf, dan vertel ik het verhaal via de speaker.": {
+"Schipper Lubbert|Vaar van steiger naar steiger. Bij elk mooi plekje: gas eraf, dan vertel ik het verhaal via de speaker.": {
 "src": "rondvaart/intro_1.mp3",
 "model": "google/gemini-3.8-flash-tts",
 "lang": "gro",

@@ -16,6 +16,7 @@ export const EMBLEMS = Object.freeze({
   tokkie: { shape: 'ster', bg: '#ff5fb4', fg: INK, accent: '#f9c80e', glyph: 'bliksem', mono: 'TB' },
   ruis: { shape: 'rond', bg: '#55524c', fg: '#d8d4c8', accent: '#3fc97a', glyph: 'ruis' },
   noordkust: { shape: 'rond', bg: '#2c7790', fg: '#f3ead3', accent: '#f9c80e', glyph: 'kust' },
+  stadion: { shape: 'rond', bg: '#f9c80e', fg: '#f3ead3', accent: '#0e6b3c', glyph: 'bal' },
   veenvuur: { shape: 'schild', bg: INK, fg: '#f9c80e', accent: '#ff5a3c', glyph: 'vlam' },
   __uit: { shape: 'rond', bg: '#4d483c', fg: '#d8d4c8', accent: '#e8505b', glyph: 'uit' },
 });
@@ -57,6 +58,7 @@ function glyphSvg(e) {
     case 'ruis': return `<path d="M11 33l5-8 5 14 5-18 5 20 5-15 5 11 5-7 5 3" stroke="${accent}" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 47h34M19 52h26" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>`;
     case 'kust': return `<circle cx="32" cy="29" r="10" fill="${accent}" stroke="${INK}" stroke-width="2"/><path d="M9 41q5.75-5 11.5 0t11.5 0 11.5 0 11.5 0" stroke="${fg}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M13 49q4.75-4 9.5 0t9.5 0 9.5 0 9.5 0" stroke="${fg}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     case 'vlam': return `<path d="M32 10C38 21 47 26 45 39C44 49 37 55 32 55C25 55 18 49 18 40C18 31 25 28 27 20C30 27 31 30 35 31C36 24 34 17 32 10Z" fill="${accent}" stroke="${INK}" stroke-width="2.2"/><path d="M32 30C35 37 40 40 39 46C38 51 35 53 32 53C28 53 25 50 25 46C25 41 29 40 30 35C31 38 32 39 33 39C34 36 33 33 32 30Z" fill="${fg}"/>`;
+    case 'bal': return `<circle cx="32" cy="32" r="15" fill="${fg}" stroke="${INK}" stroke-width="2.2"/><path d="M32 24l7 5-2.7 8h-8.6L25 29z" fill="${INK}"/><path d="M32 24V17M39 29l6-3M37.3 37l4 6M28.7 37l-4 6M25 29l-6-3" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M10 51h44" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>`;
     case 'uit': return `<path d="M15 27h8l11-9v28l-11-9h-8z" fill="${fg}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M41 25l11 14M52 25 41 39" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>`;
     default: return '';
   }

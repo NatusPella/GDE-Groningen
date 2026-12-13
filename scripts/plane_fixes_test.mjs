@@ -14,14 +14,15 @@ const { Vehicle, manageTrafficPopulation } = await import('../game/js/vehicle.js
 let n = 0, fails = 0;
 const ok = (c, name, extra = '') => { n++; if (!c) { fails++; console.log('FAIL', name, extra); } };
 const near = (a, b, m = 1e-6) => Math.abs(a - b) <= m;
-const boxOf = (o) => new THREE.Box3().setFromObject(o);
+const boxOf = (o) => { o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o); };
 
 // --- #851 en #853: het model ------------------------------------------------
 const kist = buildPlaneMesh({ model: { color: '#e9e4d3' } });
 kist.updateMatrixWorld(true);
 const parts = kist.children.filter((m) => m.geometry);
-const wing = parts.find((m) => m.geometry.type === 'BoxGeometry' && m.geometry.parameters.depth === 10.6);
-const canopy = parts.find((m) => m.material && m.material.transparent);
+const wing = new THREE.Group(); // de vleugel (#1419: twee helften met profiel) als één doos
+for (const m of kist.userData.parts.whole.slice(0, 2)) wing.add(m.clone());
+const canopy = parts.find((m) => m.material && m.material.transparent && m.material.opacity > 0.3);
 ok(!!wing, '#851: de vleugel bestaat');
 ok(!!canopy, '#851: de glazen kap bestaat');
 if (wing && canopy) {

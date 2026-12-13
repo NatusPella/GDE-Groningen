@@ -51,6 +51,18 @@ for (const type of Object.keys(S.SHOP_TYPES)) {
   const items = S.shopMenuFor(world, { type: 'kleding', name: 'Garderobe & Stijl', x: 12, y: 34, tagline: 't' }).sections().flatMap((s) => s.items || []);
   ok(items.filter((i) => i.price > 0).length >= 10, 'kleding: een ruim assortiment met prijs', String(items.length));
 }
+// 3b. echt kopen (#1525): een artikel uit het kledingmenu en uit het kapselmenu rekent af (het geld daalt) en geeft een antwoord terug
+for (const type of ['kleding', 'snack', 'super', 'wapens', 'tabak', 'eikea']) {
+  const w = { ...world, money: 5000, addMessage() {} };
+  const items = S.shopMenuFor(w, { type, name: 'Test', x: 1, y: 2, tagline: 't' }).sections().flatMap((s) => s.items || []);
+  const it = items.find((i) => i.price > 0 && !i.disabled && typeof i.buy === 'function');
+  ok(!!it, `${type}: een koopbaar artikel zonder blokkade`);
+  if (it) {
+    const voor = w.money;
+    let res; try { res = it.buy(); } catch (e) { res = 'FOUT ' + e.message; }
+    ok(res !== undefined && !/^FOUT/.test(String(res)) && w.money < voor, `${type}: kopen rekent af`, `${voor} -> ${w.money} ${String(res).slice(0, 60)}`);
+  }
+}
 ok(typeof S.openClothingCounter === 'function' && typeof S.openHairCounter === 'function' && typeof S.openFittingRoom === 'function', 'de kassa, de kapperstoel en het pashokje van een pand hebben een opener');
 
 console.log(`winkel_audit_test: ${n - fails}/${n} ok`);

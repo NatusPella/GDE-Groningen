@@ -17,6 +17,9 @@ import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { zetGarageKorting } from './economy.js';
+import { barkNaKlus, nieuweBarkState } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
+import { playerBusy } from './busy.js';
+import { hoofdspeler } from './players.js';
 import * as L from './loopbaan.js';
 import { makeRankHook } from './rankmoments.js';
 import { gebiedenOpUniek, gebiedenOpStat } from './gebiedenlive.js';
@@ -182,6 +185,17 @@ function meldOmhoog(w, o) {
   if (kan) w.addMessage(`${kan.titel}: ${kan.wat}`, 6.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-kan-' + o.vak });
 }
 
+// #1389: na een klus mompelt de speler soms een zin die bij zijn vak en niveau past (loopbaanbarks.js). Lokaal per speler,
+// geen opslag: alleen een kaartje met de ondertitel. Niet bij een niveau omhoog (dat heeft zijn eigen kaartje) en niet in een film.
+const barkState = nieuweBarkState();
+function barkNaKlusMelden(w, vak) {
+  if (!w || !w.addMessage || w.paused || !Number.isFinite(w.time)) return;
+  const tekst = barkNaKlus(barkState, vak, L.niveauVoorVak(getProfiel(), vak), w.time, { bezig: playerBusy(w, ['cinematic']).busy });
+  if (!tekst) return;
+  const ik = hoofdspeler(w);
+  w.addMessage(`${ik && ik.character === 'anita' ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
+}
+
 // Tel een gebeurtenis in een vak: teller (n), punten en een nieuwe plek. Geeft de punten terug (voor de gasten).
 export function loopbaanTel(w, vak, opties = {}) {
   if (geblokkeerd()) return { xp: 0, omhoog: null };
@@ -191,6 +205,7 @@ export function loopbaanTel(w, vak, opties = {}) {
   if (r.xp > 0 || (opties.n || 0) > 0 || begonnen) markeer();
   if (r.xp > 0 || (opties.n || 0) > 0) eersteKlussenBijwerken(w); // #846: de teller, de prestatie en eenmalig €2.000
   if (r.omhoog) meldOmhoog(w, r.omhoog);
+  else if (r.xp > 0 || (opties.n || 0) > 0) barkNaKlusMelden(w, vak);
   if (typeof opties.uniek === 'string' && opties.uniek) gebiedenOpUniek(w, opties.uniek); // gebieden veroveren (#414)
   return r;
 }

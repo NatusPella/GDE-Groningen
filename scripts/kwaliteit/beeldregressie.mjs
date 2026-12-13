@@ -32,6 +32,8 @@ export const ROOT = path.resolve(HERE, '..', '..');
 export const PUNTEN_BESTAND = path.join(HERE, 'camerapunten.json');
 export const laadPunten = (f = PUNTEN_BESTAND) => JSON.parse(fs.readFileSync(f, 'utf8'));
 export const MANIFEST_BESTAND = path.join(HERE, 'referenties.json');
+// GDE_BEELDMANIFEST=geen (workflow meetmachine.yml): referenties van een runner met software-GL zijn nooit de goedgekeurde van de GPU-machine; dan telt het manifest niet en schrijft --ververs het niet
+const GEEN_MANIFEST = process.env.GDE_BEELDMANIFEST === 'geen';
 export const laadManifest = (f = MANIFEST_BESTAND) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 export const refMap = (cfg, ref = null) => path.resolve(ref || process.env.GDE_BEELDREF || path.join(os.homedir(), 'gde-beeldreferentie', 'camerapunten', cfg.formaat || '1920x1080'));
@@ -102,7 +104,7 @@ export function vergelijkEnRapporteer({ out, cfg, refDir }) {
   let paginaUit = null;
   try { paginaUit = JSON.parse(fs.readFileSync(path.join(nieuwMap, 'camerapunten.json'), 'utf8')); } catch (e) { /* geen paginaverslag */ }
   for (const d of ['diff', 'ref']) fs.rmSync(path.join(out, d), { recursive: true, force: true });
-  const v = vergelijkRun({ cfg, nieuwMap, refDir, diffMap: path.join(out, 'diff'), paginaUit, manifest: laadManifest() });
+  const v = vergelijkRun({ cfg, nieuwMap, refDir, diffMap: path.join(out, 'diff'), paginaUit, manifest: GEEN_MANIFEST ? null : laadManifest() });
   fs.mkdirSync(path.join(out, 'ref'), { recursive: true });
   for (const p of cfg.punten) { const f = path.join(refDir, `${p.id}.png`); if (fs.existsSync(f)) fs.copyFileSync(f, path.join(out, 'ref', `${p.id}.png`)); }
   let refBron = null;
@@ -182,7 +184,7 @@ async function main(argv) {
     const man = laadManifest() || { schema: 1, beschrijving: 'Goedgekeurde referentiebeelden van de beeldregressie (scripts/kwaliteit/beeldregressie.mjs): sha256 per punt. De beelden zelf staan buiten git (~/gde-beeldreferentie/camerapunten/<formaat>/); --ververs werkt dit bestand bij.', formaat: cfg.formaat, punten: {} };
     for (const id of gezet) man.punten[id] = { sha256: sha256(fs.readFileSync(path.join(refDir, `${id}.png`))), datum: new Date().toISOString().slice(0, 10), commit: gitCommit() };
     man.punten = Object.fromEntries(Object.entries(man.punten).sort(([a], [b]) => a.localeCompare(b)));
-    fs.writeFileSync(MANIFEST_BESTAND, JSON.stringify(man, null, 1) + '\n');
+    if (!GEEN_MANIFEST) fs.writeFileSync(MANIFEST_BESTAND, JSON.stringify(man, null, 1) + '\n');
     console.log(`${gezet.length} referentie(s) gezet in ${refDir}: ${gezet.join(', ')}; hashes in ${path.relative(ROOT, MANIFEST_BESTAND)} (commit dit bestand)`);
     return gezet.length ? 0 : 1;
   }

@@ -236,6 +236,15 @@ t('de eindscore: aandeel, wagens, ketens, naam en het beste plekje; 0 tot 100', 
   assert.ok(sc.share > 0.9 && sc.score >= 90 && sc.score <= 100, JSON.stringify(sc));
   assert.equal(SN.empireScore(S, 5, { chains: 9 }).parts.ketens, 10);
 });
+t('Kroketkoning telt mee in de eindscore (#1378 S7): drie bars zijn een keten, hoogstens twee, binnen het plafond van tien', () => {
+  const S = SN.newSnack();
+  assert.equal(SN.empireScore(S, 5, { bars: 2 }).parts.ketens, 0, 'twee bars zijn nog geen keten');
+  assert.equal(SN.empireScore(S, 5, { bars: 3 }).parts.ketens, 3);
+  assert.equal(SN.empireScore(S, 5, { bars: 6 }).parts.ketens, 7);
+  assert.equal(SN.empireScore(S, 5, { bars: 60 }).parts.ketens, 7, 'hoogstens twee ketens erbij');
+  assert.equal(SN.empireScore(S, 5, { chains: 2, bars: 9 }).parts.ketens, 10, 'het plafond van tien blijft');
+  assert.equal(SN.empireScore(S, 5, { chains: 1 }).parts.ketens, SN.empireScore(S, 5, { chains: 1, bars: 0 }).parts.ketens, 'zonder bars verandert niets');
+});
 t('doelen: Us Mem klein gekregen vraagt acht plekken en 75% aandeel; tien plekken is de prestatie', () => {
   const S = SN.newSnack(); give(S, SP.SPOT_IDS.slice(0, 10)); S.rival.spots = ['stadion'];
   const g = Object.fromEntries(SN.goalStatus(S, { day: 5 }).map((x) => [x.id, x.done]));

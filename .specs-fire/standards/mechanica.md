@@ -19,7 +19,7 @@ staat in zijn eigen `gde-*`-sleutel, nooit in een savegame.
 **Regels.** Negentien vakken in drie groepen (`game/js/loopbaan.js:39`), niveau 1 tot 6 met drempels
 0/50/140/300/560/950 (`:15`) en loonfactor 1,00 tot 1,30 (`:18`). Een nieuwe plek geeft 8 punten
 (`:20`); `STAT_VAK` hangt prestatietellers aan een vak met €10 tot €20 premie (`:198`). Elke
-uitbetaling loopt via `loopbaanVerdien` (`game/js/loopbaanlive.js:198`) of `loopbaanTel`; nooit
+uitbetaling loopt via `loopbaanVerdien` (`game/js/loopbaanlive.js:255`) of `loopbaanTel`; nooit
 `w.money +=` naast een haak, en een nieuwe haak komt in `haken` van `loopbaan_balans_test.mjs`. De
 eerste klus staat in `START` (`:129`, #431). Opslag `gde-loopbaan-v1`
 (`game/js/storagekeys.js:77`). Samen spelen: de gastheer deelt `{ vak, basis, xp }` vóór zijn eigen

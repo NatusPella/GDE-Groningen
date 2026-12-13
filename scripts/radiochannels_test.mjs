@@ -24,7 +24,7 @@ ok(new Set(CHANNELS.map((c) => c.id)).size === CHANNELS.length, 'elke zender hee
 ok(channelById(DEFAULT_CHANNEL) && channelById(DEFAULT_CHANNEL).schedule, 'G-Music is de standaard en volgt het dagprogramma');
 for (const c of CHANNELS) {
   ok(c.name && c.dj && c.ident && c.sub && c.frequency, `${c.id}: naam, DJ, ident, subtitel en frequentie`);
-  ok(c.minPool >= MIN_POOL && c.minMinutes > 0, `${c.id}: minimale pool en minutenregel`);
+  ok(c.scenario ? c.minPool >= 1 : (c.minPool >= MIN_POOL && c.minMinutes > 0), `${c.id}: minimale pool en minutenregel`);
   ok(c.schedule || (c.programme && c.programme.talk.length && c.programme.every >= 1), `${c.id}: een eigen programma met praatsoorten`);
   ok(c.schedule || !c.programme.talk.includes('dj') || (c.lines && c.lines.length), `${c.id}: een programma met DJ-regels heeft ook regels`);
   const text = [c.name, c.dj, c.ident, c.sub, ...(c.lines || [])].join(' ');
@@ -88,15 +88,15 @@ ok(!/(Metallica|Slayer|Iron Maiden|Black Sabbath|Rammstein|Sabaton)/i.test([vv.n
 const open0 = openChannels(tracks, { found: [] });
 ok(open0.includes('noordkust') && !open0.includes('ruis'), 'verborgen is niet te kiezen, Noordkust wel');
 ok(listChannels(tracks, { found: [] }).every((s) => s.status === 'open') && !listChannels(tracks, { found: [] }).some((s) => s.id === 'ruis'), 'de lijst toont alleen echte zenders, nooit een geheime zender die nog niet gevonden is');
-ok(listChannels(tracks.slice(0, 3), { found: ['ufo'] }).map((s) => s.id).join() === '', 'met te weinig nummers staat er niets in de lijst: geen Binnenkort-regel');
+ok(listChannels(tracks.slice(0, 3), { found: ['ufo'] }).filter((s) => s.id !== 'stadion').map((s) => s.id).join() === '', 'met te weinig nummers staat er niets in de lijst: geen Binnenkort-regel');
 // stijl bepaalt de pool: volks naar de streekzender, hiphop niet; ballad naar de avond
 const poolWierde = new Set(channelTracks(channelById('wierde'), tracks).map((t) => t.id));
 ok(poolWierde.has('Klompendans_bij_de_Sloot') && poolWierde.has('Zon_en_tractor_goud') && !poolWierde.has('Hart_van_Beton') && !poolWierde.has('Kasseien_bij_Middernacht'), 'volksnummers staan op Wierde Radio, hiphop en ballads niet');
 const poolNight = new Set(channelTracks(channelById('nachtstreek'), tracks).map((t) => t.id));
 ok(poolNight.has('Kleur_in_de_Wind') && poolNight.has('Goud_in_de_Nacht') && !poolNight.has('Vismarkt_Sprint'), 'ballads staan op Nachtstreek, hiphop niet');
 // een zender zonder genoeg nummers wordt nooit aangevuld met leningen
-ok(channelStatus(tracks.slice(0, 3), { found: ['ufo'] }).filter((s) => s.id !== 'gmusic').every((s) => s.status === 'closed'), 'met te weinig nummers bestaat een zender niet, niet aangevuld');
-ok(channelStatus([], {}).every((s) => s.status !== 'open'), 'een leeg manifest heeft geen te kiezen zender');
+ok(channelStatus(tracks.slice(0, 3), { found: ['ufo'] }).filter((s) => s.id !== 'gmusic' && s.id !== 'stadion').every((s) => s.status === 'closed'), 'met te weinig nummers bestaat een zender niet, niet aangevuld');
+ok(channelStatus([], {}).filter((s) => s.id !== 'stadion').every((s) => s.status !== 'open'), 'een leeg manifest heeft geen te kiezen zender (Stadion FM heeft zijn eigen bestanden, #1496)');
 
 // 3. ontgrendelen
 const ruis = channelById('ruis');

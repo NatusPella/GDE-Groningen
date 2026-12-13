@@ -6,6 +6,7 @@ export const TAXIBORD = { voor: -0.25, hoogte: 1.55, kleur: 0xf2b705 }; // de pl
 const lopend = new Set();
 export const taxiAan = (c) => { if (c) lopend.add(c); };
 export const taxiUit = (c) => { lopend.delete(c); };
+export const lopendeTaxiRitten = () => lopend; // taxipassagier3d.js: de klant op de achterbank gaat op dezelfde manier mee (#1535)
 // [{ soort: 'taxibord', id, x, y, z, hoek }] voor elke lopende taxirit met een auto; ids per speler zodat twee taxi's elkaar niet raken.
 export function taxiBordRekwisieten() {
   const uit = [];

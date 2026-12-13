@@ -47,3 +47,38 @@ Het uiterlijk van gras na de chunkbouw in stappen (zelfde geometrie, wel later z
 verschijnt dan een paar beelden later, binnen de voorbouwmarge van 30 m) en geparkeerde auto's zonder lod-kopieen zijn niet vóór en na
 vergeleken met een beeldvergelijking: de lab-route `parkedlab` (PERF_ONLY=parkedlab) levert beelden, maar de camera keek niet gericht
 naar een auto. De driehoekentelling (`parkedProtoTris`) en de pure tests (greensplit, tilesteps, parkedlod) bewijzen de gelijke vorm.
+
+## Vervolg golf 1 (13-12, squad golf1-p16)
+
+Gedaan: de drie restpunten hierboven, plus een bundelstap (#1072, ADR 0066).
+
+- **Gras-sublagen** (`assignSubLayers`): de nieuwe vlakken van een tegelwissel komen in een wachtrij (`subQueue`) en worden in `syncChunks` met het
+  grondbudget (minimaal 1 ms) afgewerkt, in dezelfde volgorde en met dezelfde toets (`subLayerOf`), dus dezelfde uitkomst. Een chunk met een vlak
+  dat nog in de rij staat wordt niet gebouwd en verschijnt een paar beelden later (binnen de voorbouwmarge van 30 m). Bij een kleine wissel
+  is de rij in hetzelfde beeld leeg.
+- **Interieurplan** (`findHall`, `interiorframe.js`): het profiel (`.scr`-script over de 400 grootste panden van 160 tegels) liet zien dat 70 % van het
+  plan in `findHall` zat: `free()` mat de afstand tot ELKE rand met `Math.hypot` en deed een punt-in-polygoontoets met destructuring. Nu
+  stopt de afstandstoets bij de eerste rand die te dichtbij is (met een omhullende-doos-afwijzing per rand) en loopt de polygoontoets over
+  platte `Float64Array`s. Bewezen gelijk: `scripts/findhall_test.mjs` (180 gevallen tegen de oude functie). Meting in node, 400 grootste
+  panden: som 10.946 ms naar 4.085 ms, langste plan 596 ms naar 84 ms.
+- **Geparkeerde auto wekken** (`scene3d.js` `prebuildParkedActors`): in de ruimte van het actorbudget wordt per 6 beelden hoogstens één slapende auto
+  binnen 16 m voorgebouwd (buiten de scene); `syncVehicleMeshes` pakt dat model bij het wekken. Hoogstens 4 tegelijk, vrijgegeven buiten 30 m.
+  Het beeld verandert niet (zelfde `buildVehicleActor`).
+
+Meting in Electron (hitchlog, routes foot en ring, 30 s, Hoog, `run.mjs --hitch`; main = origin/main 2bc3167c8 tegen deze tak; twee gepaarde
+runs per kant; de machine draaide op 100 % CPU door andere squads, dus fps en gemiddelde frametijd zijn ruis):
+
+| Run | Route | Beelden >= 250 ms | Langste beeld | Zwaarste `wildlife`-blok |
+|---|---|---|---|---|
+| main 1 | foot | 9 | 1 800 ms | 440 ms |
+| main 1 | ring | 8 | 1 404 ms | 1 355 ms |
+| main 2 | foot | 13 | 1 900 ms | 186 ms |
+| main 2 | ring | 22 | 1 323 ms | 1 265 ms |
+| tak 1 | foot | 15 | 383 ms | 23 ms |
+| tak 1 | ring | 17 | 1 583 ms (tegelwerk 206 ms + hud 167 ms, niet de bewerkte code) | geen |
+| tak 2 | foot | 6 | 350 ms | geen |
+| tak 2 | ring | 5 | 636 ms | geen |
+
+Wat dit zegt: het `wildlife`-blok (waar `activiteit interieur` en dus `planOf` in zit) van 0,2 tot 1,4 s is op de tak in vier van vier routes weg;
+de seconde-hangs van main (1 800, 1 900 ms) zijn op de tak niet teruggekomen. Wat het niet zegt: de aantallen beelden >= 250 ms schommelen
+met de belasting en zijn niet eerlijk te vergelijken; er is geen stille run gedraaid (coördinator).

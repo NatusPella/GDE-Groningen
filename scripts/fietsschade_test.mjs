@@ -1,6 +1,7 @@
 // Fietsschade (#1018): een beschadigde tweewieler rijdt trager (proportioneel), een fiets zonder rijder valt om bij een
 // flinke klap en ligt tot hij rechtgezet wordt. Pure regels uit vehicledamage.js.
 //   node scripts/fietsschade_test.mjs
+import './node3d.mjs';
 import assert from 'node:assert/strict';
 import { schadeSnelheidFactor, valtOm, valOm, zetRecht, SCHADE_MIN_FACTOR, OMVAL_SCHADE } from '../game/js/vehicledamage.js';
 
@@ -39,6 +40,21 @@ ok(() => {
   assert.equal(v.fallen, false);
   assert.equal(v.roll, 0);
 }, 'omvallen en rechtzetten');
+
+await (async () => {
+  // #1018 ('een omver geduwde fiets rijdt nog gewoon'): een omgevallen fiets blijft staan, ook met gas, tot hij rechtgezet is
+  const { makeTwoWheeler } = await import('../game/js/vehicle.js');
+  ok(() => {
+    const v = makeTwoWheeler('bike', 10, 10, 0);
+    valOm(v);
+    assert.equal(v.fallen, true);
+    for (let i = 0; i < 120; i++) v.applyControls(1 / 60, 1, 0, 0);
+    assert.equal(v.speed, 0, 'geen snelheid');
+    zetRecht(v);
+    for (let i = 0; i < 60; i++) v.applyControls(1 / 60, 1, 0, 0);
+    assert.ok(v.speed > 1, 'rechtgezet rijdt hij weer');
+  }, 'een omgevallen fiets rijdt niet met gas, een rechtgezette wel');
+})();
 
 console.log(`fietsschade_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

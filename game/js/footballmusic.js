@@ -38,9 +38,17 @@ export function pickAvailable(key, list = FOOTBALL_AVAILABLE) {
   return null;
 }
 
-// Aan of uit via Instellingen (standaard aan).
-export const footballMusicOn = (settings) => !settings || settings.footballMusic !== false;
-// Het volume van de voetbalmuziek (0 tot 1, standaard 0,8); ligt onder de gewone muziekschuif.
+// Stadion FM (#1496): de voetbalmuziek is een verzonnen radiozender in de gewone zenderlijst en het radiowiel, geen aparte instelling meer.
+// radio.js meldt elk beeld welke zender er staat en of de radio aan is (setStadionRadio); de muziek klinkt alleen als de radio aan staat op Stadion FM.
+// Bij een wedstrijd, training, penalty's of het clubscherm schakelt de radio vanzelf naar die zender (footballradio.js); kiest de speler
+// een andere zender of zet hij de radio uit, dan blijft dat zo de rest van de wedstrijd. Lokaal per speler: er gaat niets over het net.
+export const STADION_CHANNEL = 'stadion';
+const radioState = { channel: null, on: false };
+export function setStadionRadio(channel, on) { radioState.channel = channel || null; radioState.on = !!on; }
+export const stadionAan = () => radioState.on && radioState.channel === STADION_CHANNEL;
+// Voor oude aanroepers: aan als de radio op Stadion FM staat (de instelling Voetbalmuziek bestaat niet meer).
+export const footballMusicOn = () => stadionAan();
+// Het volume van de voetbalmuziek (0 tot 1, standaard 0,8); ligt onder de gewone muziekschuif. De aparte schuif is vervallen (#1496): alleen een oude bewaarde waarde telt nog.
 export function footballMusicVolume(settings) {
   const v = settings && Number(settings.footballMusicVolume);
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.8;
@@ -96,13 +104,29 @@ export function footballDucking(world) {
   return 1;
 }
 
-// De hoofdvraag: welke voetbal-sleutel hoort nu, of null. `clubScreen` = het pauzemenu staat open op het voetbal- of clubtabblad.
-export function footballMusicKey(world, settings, { clubScreen = false, list = FOOTBALL_AVAILABLE } = {}) {
-  if (!world || !footballMusicOn(settings) || !list.length) return null;
+// Is de speler nu bij het voetbal? 'wedstrijd', 'penalty', 'training', 'club' of null. `clubScreen` = het pauzemenu staat open op het voetbal- of clubtabblad.
+export function footballContext(world, { clubScreen = false } = {}) {
+  if (!world) return null;
   const g = world.voetbalGame;
-  if (g && g.sim) return pickAvailable(matchPhaseKey(g.sim), list);
-  if (world.activityGame === 'penalty') return pickAvailable('voetbal_rustig', list);          // rustig en spannend
-  if (world.activityGame === 'voetbaltraining') return pickAvailable('voetbal_rustig', list);
-  if (clubScreen) return pickAvailable('voetbal_ambient', list);
+  if (g && g.sim) return 'wedstrijd';
+  if (world.activityGame === 'penalty') return 'penalty';
+  if (world.activityGame === 'voetbaltraining') return 'training';
+  return clubScreen ? 'club' : null;
+}
+
+// De hoofdvraag: welke voetbal-sleutel hoort nu, of null. Alleen als de radio aan staat op Stadion FM; `radio` ({ channel, on }) vervangt de gemelde stand (tests).
+export function footballMusicKey(world, settings, { clubScreen = false, list = FOOTBALL_AVAILABLE, radio = null } = {}) {
+  const r = radio || radioState;
+  if (!world || !(r.on && r.channel === STADION_CHANNEL) || !list.length) return null;
+  const ctx = footballContext(world, { clubScreen });
+  if (ctx === 'wedstrijd') return pickAvailable(matchPhaseKey(world.voetbalGame.sim), list);
+  if (ctx === 'penalty' || ctx === 'training') return pickAvailable('voetbal_rustig', list);   // rustig en spannend
+  if (ctx === 'club') return pickAvailable('voetbal_ambient', list);
   return null;
+}
+
+// Stadion FM buiten het voetbal: de rustige lus is de zender zelf (de programmering van de wedstrijdfasen komt erbij zodra het voetbal begint).
+export function stadionIdleKey({ list = FOOTBALL_AVAILABLE, radio = null } = {}) {
+  const r = radio || radioState;
+  return r.on && r.channel === STADION_CHANNEL ? pickAvailable('voetbal_rustig', list) : null;
 }

@@ -258,9 +258,20 @@ t('dezelfde achternaam alleen binnen één familie (een keten van familierelatie
   for (const d of individuals()) { const { last } = personName(d); if (last) byLast.set(last, [...(byLast.get(last) || []), d.id]); }
   for (const [last, ids] of byLast) if (ids.length > 1) assert.equal(new Set(ids.map(find)).size, 1, `achternaam ${last} bij personen die geen familie zijn (${ids.join(', ')}): kies een andere achternaam of leg de familierelatie vast`);
 });
+t('gereserveerde registernamen zonder dossier botsen niet met de cast (voor- en achternaam)', () => {
+  // namen die in bijbel 01/02 zijn gekozen maar nog geen scène hebben (#1398); zodra ze een dossier krijgen, valt de uitzondering weg
+  const reserved = [{ first: 'Okko', last: 'Brinks' }, { first: 'Rieneke', last: '' }];
+  const cast = individuals().map(personName);
+  for (const r of reserved) {
+    assert.ok(!cast.some((c) => c.first === r.first && c.first !== ''), `${r.first} is gereserveerd maar staat al als voornaam in de cast: kies een andere`);
+    if (r.last) assert.ok(!cast.some((c) => c.last === r.last), `${r.last} is gereserveerd maar staat al als achternaam in de cast`);
+  }
+});
 t('de vervallen namen uit het register staan nergens meer als personage', () => {
   const all = D.DOSSIERS.map((d) => d.name + ' ' + d.nick).join(' | ');
   for (const gone of ['Marit Hoogland', 'Tante Gesina', 'Harm Veldkamp', 'Schipper Okke', 'Schipper Geert', 'Albert Bos', 'Wubbo Hoekstra', 'Pieter Luiken']) assert.ok(!all.includes(gone), `${gone} is vervallen (namenregister)`);
+  // #1362: ook de bijbaanbaas heet niet Geert (botst met Geert Hulshof, de kroegbaas van de Poelestraat)
+  assert.ok(!/Geert/.test(read('game/js/sidejob_rondvaart.js')), 'de baas van de rondvaartbijbaan heet Schipper Lubbert, niet Geert');
   assert.ok(!D.dossierOf('marit'), 'Marit is vervallen: Femke is de keeper');
   assert.match(D.dossierOf('femke').work, /keeper/, 'Femke is de keeper en vriendin van Tessa');
 });

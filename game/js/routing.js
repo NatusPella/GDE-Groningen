@@ -870,7 +870,9 @@ export function clearLead(map, pts, p) {
     for (let k = i === 1 ? 1 : 0; k <= n; k++) {
       const x = ax + (bx - ax) * (k / n), y = ay + (by - ay) * (k / n);
       if (Math.hypot(x - p.x, y - p.y) <= 6) continue;
-      if (!insideBuilding(map, x, y) && !lineHitsBuilding(map, p.x, p.y, x, y)) return [[p.x, p.y], [x, y], ...pts.slice(k >= n ? i + 1 : i)];
+      // en het rest van dit stuk (tot het volgende routepunt) mag ook geen gevel raken: het eerste stuk is vaak de rechte lijn van de speler
+      // naar de weg (de Markt, 59 m door een pand); een punt halverwege op die lijn zag de speler wel, maar de lijn liep daarna alsnog door het pand (#1178, G24)
+      if (!insideBuilding(map, x, y) && !lineHitsBuilding(map, p.x, p.y, x, y) && (k >= n || !lineHitsBuilding(map, x, y, bx, by))) return [[p.x, p.y], [x, y], ...pts.slice(k >= n ? i + 1 : i)];
     }
     run += len;
   }

@@ -203,6 +203,7 @@ function context() {
   // voertuigindeling, want daar rijdt de speler.
   if (w.minigameUntil > w.time) return 'minigame';
   if (hengelHint()) return 'hengelen';
+  if (hoofdspeler(w) && hoofdspeler(w).zit && !hoofdspeler(w).zit.remote) return 'zit';   // een bankje of stoel (#1400): LB is T
   return 'foot';
 }
 

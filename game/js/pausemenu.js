@@ -802,8 +802,6 @@ function settingsHtml() {
     ${tab('sound', `
       ${slider('masterVolume', 'Hoofdvolume')}
       ${slider('musicVolume', 'Muziek')}
-      ${toggle('footballMusic', 'Voetbalmuziek', 'Eigen muziek bij de wedstrijd, de training, de penalty’s en het clubscherm, in plaats van de radio. Uit: de radio blijft spelen. Je hoort je eigen muziek; er gaat niets over het netwerk')}
-      ${slider('footballMusicVolume', 'Voetbalmuziek, volume')}
       ${slider('sfxVolume', 'Effecten')}
       ${slider('voiceVolume', 'Stemmen')}
       <p class="pm-note pm-silence" data-silence role="status" hidden></p>

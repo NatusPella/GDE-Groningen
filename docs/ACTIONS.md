@@ -13,6 +13,7 @@ De repo is publiek, dus Actions-minuten zijn gratis en onbeperkt (besluit eigena
 | `test.yml` (Tests) | elke push naar elke branch, fork-PR's, met de hand | de volledige testsuite in 4 delen + rapport | zie onder |
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
+| `beeld.yml` | met de hand; push naar `ci/**` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
 | `release.yml` (Release) | een tag `vX.Y.Z` (echt), `vX.Y.Z-proef.N` (proef), een push naar `ci/release-proef` (droogloop), of met de hand | de hele release: controles, gate-bewijs, tests, wereld, vier platformbuilds, notities, pre-release, updatebestand, comment op #116, Pages | zie "Release" |
 | `zware-audits.yml` (Zware audits) | push naar `main` en met de hand | `drive_audit`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit` en de Electron-verhaaltest onder Xvfb, niet-blokkerend | zie "Zware audits" |
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
@@ -83,6 +84,44 @@ Starten: `gh workflow run world-build.yml --ref main -R NatusPella/GDE-Groningen
 Windows-runner: haalt `gde-world.tgz` (nieuwste release, invoer `tag`, of de artifact van een world-build-run via `wereld_run`), `npm ci`, `npm run stage`, en start Electron uit `desktop/` met `GDE_DEV=1`, een wegwerpprofiel in `$RUNNER_TEMP` (`GDE_TEST_PROFILE`) en `--smoke-test` (devtools.js): wacht tot het laadscherm weg is ("Klaar, Grunn staat te wachten"), controleert `window.__debug`, canvas en `started`, bewaart `smoke.png` en het log (artifact `rooktest-windows`) en sluit af. Geen installer: op de runner staat niets dat de geïnstalleerde app of poort 9000 raakt. De installer en de portable (electron-builder) zitten in `windows-release.yml`.
 
 Starten: `gh workflow run smoke-windows.yml --ref main -R NatusPella/GDE-Groningen [-f tag=v0.70.0] [-f wereld_run=<run-id>]`.
+
+## Beeldservice (`beeld.yml`, #1300, #1301, #1505)
+
+Een gedeelde machine die beelden maakt, zodat geen squad zelf een Electron hoeft te starten (één Electron tegelijk, schijf en slot). De workflow draait Electron onder Xvfb op een Linux-runner (`GDE_DEV=1`, wegwerpprofiel in de uitvoermap, `--no-sandbox --in-process-gpu`, software-GL), speelt de scenes uit [`scripts/beeld/scenes.json`](../scripts/beeld/scenes.json) af en bewaart per scene een screenshot, `overzicht.html` (één raster met titel en eventuele fout per beeld) en `uitslag.json` als artifact `beeld` (14 dagen), plus `beeld-logs` (run.log, electron.log).
+
+**Gebruik door een agent** (een agent pusht niet: de coördinator zet je branch als `ci/<naam>` op de remote; een push naar `ci/**` start de workflow vanzelf met alle scenes):
+
+```
+node scripts/beeld/run.mjs --lijst                                   # welke scenes zijn er
+node scripts/beeld/run.mjs --ref=ci/<naam> --scenes=appartement,winkeldeur   # start, wacht, download naar .scr/beeld/<tijd>
+node scripts/beeld/run.mjs --run=<id>                                # alleen wachten op en downloaden van een bestaande run
+```
+
+De CLI start `gh workflow run beeld.yml`, wacht (elke 30 s, standaard hooguit 90 min; `--wacht-min=`) en zet de beelden in `.scr/beeld/<tijd>/` (of `--out=`); open daar `overzicht.html`. Exit 0: alle scenes in beeld; 1: een scene faalde of ontbreekt (de beelden die er zijn staan er wel); 3: de run mislukte of kwam niet op. `--wereld-run=<id>` of `--wereld-tag=<tag>` kiest een andere wereld dan het asset `gde-world.tgz` van de nieuwste release (de wereld hoort bij de JS: zit je wijziging in de wereldbouw, geef dan de artifact van een eigen world-build-run).
+
+**Handmatig:** `gh workflow run beeld.yml --ref ci/<naam> -f scenes=appartement,hud-rijden [-f wereld_run=<id>] -R NatusPella/GDE-Groningen`. Lokaal (met een eigen slot en een gestagede game): `node scripts/beeld/run_scenes.mjs --out=<map in je worktree> --scenes=alles --game-dir=<gestagede game>`.
+
+**Een scene toevoegen** is een object in `scripts/beeld/scenes.json`, zonder code: `id` (bestandsnaam), `titel`, `soort` (`wereld`, `menu`, `rijden`, `winkel`, `cutscene`), `plek` (`thuis`, `{landmark:"Grote Markt"}` of `{x,y}` in spelmeters), `cam` en `kijk` als `[dx,dy,dz]` ten opzichte van de plek, en `acties`: `{toets:"e"}`, `{wacht:30}` (beelden), `{klok:20}`, `{weer:"regen"}`, `{eval:"..."}` (alleen in dev-runs; de hulpfuncties staan op `window.__clip`). `node scripts/beeld_test.mjs` keurt de lijst; de workflow draait die test eerst. Voor een eigen soort scene: `scripts/beeld/scenes.page.js` (gebouwd op `scripts/trailer/lib/clip.page.js`, dezelfde helpers als de beeldregressie).
+
+**Een scene aanvragen of toevoegen als squad.** Zet een object in scripts/beeld/scenes.json op je eigen branch (kopieer een bestaande scene van dezelfde soort; plek en cam zijn de enige verplichte velden, 
+ode scripts/beeld_test.mjs keurt het, ook de preset: quality is laag, middel of hoog, een onbekende waarde liet het pauzemenu crashen). Laat de coördinator de branch als ci/<naam> pushen en draai dan 
+ode scripts/beeld/run.mjs --ref=ci/<naam> --scenes=<jouw-id>. Voor een scene die een eigen handeling nodig heeft: cties (toets, wacht, klok, weer, eval) of een nieuwe soort in scripts/beeld/scenes.page.js. Looptijd: ca. 30 tot 80 s per scene op de runner; 
+aSettle en settle bovenaan scenes.json bepalen hoeveel beelden na het laden worden afgewacht.
+
+**Wat het wel en niet is.** Software-GL op een runner: de beelden laten zien wat er staat (plek, camera, HUD, menu, auto, winkeldeur), maar zijn niet bruikbaar voor pixelvergelijking met beelden van een echte GPU, en fps is er niet te meten. Een scene die omvalt houdt de rest niet tegen; zijn fout staat in het overzicht. De openingsfilm en de lange cutscenes zitten er niet in (`cutscene` toont de missie-intro); de beeldregressie op vaste camerapunten (`scripts/kwaliteit/beeldregressie.mjs`) blijft de plek voor vergelijken met referenties.
+
+## Meetmachine (`meetmachine.yml`, #1300, #1301, #1302, #1284)
+
+De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Linux-runner, Electron onder Xvfb, elk onderdeel als eigen leg van een matrix en elk met een eigen artifact (`meetmachine-<onderdeel>`, 14 dagen). Alleen met de hand te starten door de eigenaar: `gh workflow run meetmachine.yml --ref <branch> -f onderdelen=fps,regressie [-f wereld_run=<id>] -R NatusPella/GDE-Groningen`.
+
+| Onderdeel | Script | Uitvoer |
+|---|---|---|
+| `fps` | `scripts/perf/stille_meting.mjs` (`--profiel=software`) | `stille-meting.json` en `.md`: per fase fps, p5, p1, frametijden, draw calls en de laadtijd; exit 1 onder de drempels van `stille_meting_drempels.json`, 3 als niets gemeten is. De samenvatting staat in de job-summary. Lokaal met `--profiel=gpu` en `--basislijn=<eerdere json>` voor een daling van meer dan 20% |
+| `regressie` | `scripts/kwaliteit/beeldregressie.mjs` | `rapport.html`, `afwijkingen.html`, beelden en diffs. Referenties van een eerdere run (`-f referentie_run=<id>`); een eerste referentie maak je met `-f ververs=true` (artifact `meetmachine-referentie`, 90 dagen). `GDE_BEELDMANIFEST=geen` zorgt dat de goedgekeurde hashes van de GPU-machine hier niet meetellen |
+| `videoqa` | `scripts/videoqa/run.mjs --minuten=10` | `rapport.html`, `samenvatting.json`, contactvellen (de video's zelf gaan niet mee: de runner heeft weinig schijf) |
+| `jacht` | `scripts/screenshotjacht.mjs --seed=1` | `galerij.html`, `index.json`, de beelden, `crashes.md`: de galerij staat zo buiten een worktree die verdwijnt (#1284) |
+
+**Wat het niet bewijst.** Software-GL: fps van de runner zeggen iets over "loopt het en niet instorten", niet over de snelheid op een echte GPU; pixelvergelijking is alleen zinvol tegen een referentie van dezelfde runner. De fps-meting blijft exclusief op de eigen machine voor echte cijfers (AGENTS.md). Of dit in Actions groen draait is bewezen zodra de workflow op een `ci/*`-branch of `main` staat en gestart is; tot dan is alleen de statische test (`scripts/beeld_test.mjs`) en de pure kern (`scripts/stille_meting_test.mjs`) gedraaid.
 
 ## Minuten
 

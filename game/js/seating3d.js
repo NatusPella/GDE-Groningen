@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { seatPose, SEAT_CONTACT, SEAT_CAR, blendSeatPose, standBehindPose, supPose, waveOverlay, carryOverlay, animatePersonWalk, buildPersonMesh, PERSON_RIG } from './models3d_people.js';
 import { boatSeats, boatCrewCount, boatKind } from './boattypes.js';
-import { busInterieur, midibusInterieur, coopPlek, VLOER } from './businterieur.js';
+import { busInterieur, midibusInterieur, coopPlek, coopPlekVol, VLOER } from './businterieur.js';
 import { WATER_Y } from './util.js';
 import { tractorCab, motorbikeRide } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY, bikeSaddleTop, bikeGripSpec, bikeBack, BIKE_BB } from './vehicle_bike.js';
@@ -23,6 +23,7 @@ function wheelCtx(v, seat, toWorld) {
 }
 import { hash2 as hash } from './rng.js';
 import { deurVoorStoel, instapKant, doorsFor, stapAnimatieAan } from './vehicledoors.js';
+import { bouwKeten, faseOp, onderbreking, heeftDeurFase, instapSoort, DEUR_OPEN_S, DEUR_DICHT_S } from './instapketen.js';
 import { getSettings } from './settings.js';
 
 // Where people sit in and on vehicles, and the short enter/exit animations
@@ -197,7 +198,7 @@ export function vehicleSeatAt(v, stoel = 0) {
   }
   if (v.isBus && v.model) { // in de passagiersruimte, op een stoel of een staanplaats (businterieur.js)
     const layout = v.model.name === 'midibus' ? midibusInterieur(v.model.len, v.model.wid) : busInterieur(v.model.len, v.model.wid, { trailer: v.model.trailer || 0 });
-    const p = coopPlek(layout, n), s = vehicleSeat(v, false);
+    const p = coopPlek(layout, n) || coopPlekVol(layout, n), s = vehicleSeat(v, false);
     if (p) return p.soort === 'zit' ? { ...s, x: p.x, y: VLOER + 0.31, z: p.z, stand: false, role: 'achter' } : { ...s, x: p.x, y: VLOER, z: p.z, stand: true, pose: undefined, role: 'achter' };
     return { ...s, role: 'achter' }; // een volle bus: naast de bijrijder
   }
@@ -415,17 +416,30 @@ export function trackSeat(tr, actor, dt, isPlayer) {
   const a = tr.anim;
   if (a) {
     a.t += dt;
-    const done = a.init && a.t >= a.walkT + (a.jack ? 0.25 : 0) + a.sitT + (a.slideT || 0);
+    const done = a.init && a.t >= a.walkT + (a.jack ? 0.25 : 0) + a.sitT + (a.slideT || 0) + (a.openT || 0) + (a.closeT || 0);
     const skip = a.kind === 'enter'
       ? Math.abs(a.v.speed) > 0.8 || a.v.wrecked || actor.inVehicle !== a.v
       : Math.hypot(actor.vx || 0, actor.vy || 0) > 0.3 || !!actor.water || !!actor.ragdoll || !!actor.inVehicle;
-    if (done || skip) tr.anim = null;
+    // de keten (instapketen.js): fase en voortgang voor de gasten (MISC_INSTAP) en de afbreekregel bij wegrijden
+    a.keten = a.init ? bouwKeten({ uit: a.kind === 'exit', naderT: a.walkT, zitT: a.sitT, slideT: a.slideT, jack: a.jack, deur: (a.openT || 0) > 0 }) : null;
+    if (a.keten && a.kind === 'enter' && onderbreking(a.keten, a.t, { speed: a.v.speed, wrecked: a.v.wrecked, sinking: a.v.sinking })) a.afgebroken = true;
+    if (done || skip || a.afgebroken) tr.anim = null;
   }
+  tr.fase = tr.anim && tr.anim.keten ? ketenFase(tr.anim) : null;
   if (!v && !tr.anim) {
     const f = tr.foot || (tr.foot = { x: 0, y: 0, z: 0, angle: 0 });
     f.x = actor.x; f.y = actor.y; f.z = (actor.gz || 0) + Math.max(0, actor.z || 0); f.angle = actor.angle;
   }
   return tr.anim;
+}
+
+// Fase en voortgang van de lopende keten voor het EXTRA-bericht (coopextra.js MISC_INSTAP).
+function ketenFase(a) {
+  const f = a.keten && a.keten.fasen.find((x) => a.t >= x.van && a.t < x.tot);
+  if (!f) return null;
+  const defs = doorsFor(a.v), id = a.kind === 'enter' && a.instap && a.instap.deur ? a.instap.deur.id : null;
+  const stoel = a.kind === 'enter' && a.instap ? (a.instap.rol === 'bestuurder' ? 0 : a.instap.rol === 'bijrijder' ? 1 : 2) : 0;
+  return { v: a.v, uit: a.kind === 'exit', fase: f.fase, p: (a.t - f.van) / Math.max(1e-6, f.tot - f.van), deur: id ? defs.findIndex((d) => d.id === id) : -1, stoel };
 }
 
 function smooth(u) {
@@ -456,11 +470,13 @@ export function drawTransition(a, mesh, vehMesh, actor, seat, dt, time) {
   const hop = v.isBoat || v.isBike || v.isScooter;
   if (!a.init) {
     a.init = true;
+    a.openT = heeftDeurFase(v) ? DEUR_OPEN_S : 0;   // de deurfasen van de keten (instapketen.js): bij de open deur staan, en na het zitten dicht
+    a.closeT = a.openT ? DEUR_DICHT_S : 0;
     if (a.kind === 'enter') {
       const d = Math.hypot(_door.x - a.from.x, _door.z - a.from.y);
       a.walkT = hop && v.isBoat ? 0 : d > MAX_WALK ? 0 : Math.min(0.4, Math.max(0.1, d / 4.5));
-      a.sitT = v.isBoat ? 0.5 : v.isBike || v.isScooter ? 0.34 : 0.42;
-      if (d > 12) { a.walkT = 0; a.sitT = 0.01; a.jack = false; a.slideT = 0; }
+      a.sitT = v.isBoat ? 0.5 : v.isBike || v.isScooter ? 0.34 : instapSoort(v) === 'klim' ? 0.55 : 0.42;   // een cabine met opstap: klimmen duurt langer
+      if (d > 12) { a.walkT = 0; a.sitT = 0.01; a.jack = false; a.slideT = 0; a.openT = 0; a.closeT = 0; }
       if (v.isBoat || a.walkT === 0) { _door.set(a.from.x, a.from.z, a.from.y); a.doorFixed = { x: a.from.x, y: a.from.z, z: a.from.y }; }
       if (inStoel === seat) a.slideT = 0;
     }
@@ -490,11 +506,19 @@ export function drawTransition(a, mesh, vehMesh, actor, seat, dt, time) {
       mesh.userData.chest.rotation.z += 0.35 * Math.sin(k * Math.PI);
       return true;
     }
-    u = smooth((a.t - a.walkT - yank) / a.sitT);
-    if (a.slideT && a.t >= a.walkT + yank + a.sitT) {
+    if (a.openT && a.t < a.walkT + yank + a.openT) {
+      // de deur is open: staan bij de klink, de hand omhoog, voor hij instapt
+      mesh.position.copy(_door);
+      mesh.quaternion.copy(_qs).multiply(_qa.setFromAxisAngle(_up, inStoel.z < 0 ? -Math.PI / 2 : Math.PI / 2));
+      animatePersonWalk(mesh, 0, dt);
+      return true;
+    }
+    const te = a.t - (a.openT || 0);
+    u = smooth((te - a.walkT - yank) / a.sitT);
+    if (a.slideT && te >= a.walkT + yank + a.sitT) {
       // aan de bijrijderskant ingestapt: één been over en achter het stuur schuiven,
       // want de speler rijdt altijd zelf (#459)
-      const k = smooth((a.t - a.walkT - yank - a.sitT) / a.slideT);
+      const k = smooth((te - a.walkT - yank - a.sitT) / a.slideT);
       localToWorld(vehMesh, v, seat.x, seat.stand ? seat.y : seat.y - SEAT_CONTACT * sy, seat.z, _seat2);
       mesh.position.lerpVectors(_seat, _seat2, k);
       mesh.quaternion.copy(_qs);
@@ -503,9 +527,10 @@ export function drawTransition(a, mesh, vehMesh, actor, seat, dt, time) {
       return true;
     }
   } else {
-    u = 1 - smooth(a.t / a.sitT);
-    if (a.t >= a.sitT) {
-      const k = Math.min(1, (a.t - a.sitT) / a.walkT);
+    const te = Math.max(0, a.t - (a.openT || 0));   // eerst de deur open (op de stoel), dan eruit
+    u = 1 - smooth(te / a.sitT);
+    if (te >= a.sitT) {
+      const k = Math.min(1, (te - a.sitT) / a.walkT);
       mesh.position.set(_door.x + (actor.x - _door.x) * k, ground, _door.z + (actor.y - _door.z) * k);
       mesh.quaternion.setFromAxisAngle(_up, -actor.angle);
       animatePersonWalk(mesh, 1.6, dt);
@@ -515,6 +540,7 @@ export function drawTransition(a, mesh, vehMesh, actor, seat, dt, time) {
   // door -> seat: slide in and sit down (or hop over the gunwale / swing a leg over the saddle)
   mesh.position.lerpVectors(_door, _seat, u);
   if (hop) mesh.position.y += Math.sin(u * Math.PI) * (v.isBoat ? 0.28 : v._mount === 'horse' ? 0.35 : 0.12);
+  else if (instapSoort(v) === 'klim') mesh.position.y += Math.sin(u * Math.PI) * 0.22;   // de opstap van een cabine: een stap omhoog
   const startQ = _qa.setFromAxisAngle(_up, a.kind === 'enter' ? -Math.atan2(_seat.z - _door.z, _seat.x - _door.x) : -actor.angle);
   mesh.quaternion.slerpQuaternions(startQ, _qs, a.kind === 'enter' ? Math.min(1, u * 1.6) : u);
   animatePersonWalk(mesh, 0, dt);

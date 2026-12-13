@@ -154,5 +154,38 @@ for (const field of ['stripe', 'rimStyle', 'spoiler', 'kit', 'roof', 'lamps', 'e
 }
 for (const id of ['twist', 'dish']) { const g = L3.buildRimGeometry(0.35, 0.22, { rimStyle: id }); ok(finite(g) && g.attributes.position.count / 3 > 40, 'nieuwe velgstijl heeft vorm', id); }
 
+// #1549: spoilers en bodykits zien er goed uit: geen zwevende of wiel-bedekkende delen, geen vleugel door de achterruit
+{
+  const { carBodyFit } = await import('../game/js/models3d_vehicles.js');
+  const verts = (g, keep) => { const p = g.attributes.position; const o = []; for (let i = 0; i < p.count; i++) if (keep(p.getX(i), p.getY(i), p.getZ(i))) o.push([p.getX(i), p.getY(i), p.getZ(i)]); return o; };
+  for (const [name, len, wid] of [['hatch', 3.9, 1.7], ['sedan', 4.6, 1.8], ['wagon', 4.8, 1.8], ['sport', 4.2, 1.85], ['suv', 4.7, 1.95]]) {
+    const fit = carBodyFit(car(name, len, wid, { kit: 'sport' })), hw = wid / 2; // met look: de eigen romp, niet de hybride
+    for (const kit of ['sport', 'wide', 'rally']) {
+      const m = buildVehicleMesh(car(name, len, wid, { kit }));
+      const ov = m.userData.lookOverlay, wr = m.userData.wheelRadius;
+      ok(!!ov, 'kit heeft een overlay', `${kit} ${name}`);
+      if (!ov) continue;
+      // de wielen blijven zichtbaar: geen punt van het kit op de flank binnen de wielschijf
+      for (const wx of [fit.fw, fit.rw]) {
+        const inWheel = verts(ov.geometry, (x, y, z) => Math.abs(z) > hw - 0.02 && Math.hypot(x - wx, y - wr) < wr - 0.02);
+        ok(inWheel.length === 0, 'kit bedekt het wiel niet', `${kit} ${name} ${inWheel.length}`);
+      }
+      // de drempel hangt niet los onder de romp: zijn bovenkant overlapt de onderkant van het plaatwerk (0,3 m)
+      const skirt = verts(ov.geometry, (x, y, z) => Math.abs(z) > hw - 0.08 && Math.abs(z) < hw + 0.05 && y < 0.5 && x > fit.rw + wr + 0.12 && x < fit.fw - wr - 0.12);
+      ok(skirt.length > 0 && Math.max(...skirt.map((q) => q[1])) >= 0.38 && Math.min(...skirt.map((q) => q[1])) >= 0.08, 'drempel sluit aan op de romp', `${kit} ${name}`);
+      if (kit === 'wide') ok(verts(ov.geometry, (x, y, z) => Math.abs(z) > hw + 0.04 && y > wr + 0.3).length > 20, 'brede kit heeft verbrede wielkasten (boog)', name);
+    }
+    // de vleugel snijdt niet door de achterruit (de ruitlijn loopt van het dak xC naar de raamlijn xD)
+    for (const spoiler of ['wing', 'gt']) {
+      const m = buildVehicleMesh(car(name, len, wid, { spoiler }));
+      const ov = m.userData.lookOverlay;
+      const glassY = (x) => (x <= fit.xD ? -1 : x < fit.xC ? fit.belt + ((x - fit.xD) / (fit.xC - fit.xD)) * (fit.roof - fit.belt) : fit.roof);
+      const high = verts(ov.geometry, (x, y) => y > fit.deck + 0.15);
+      ok(high.length > 0 && high.every(([x, y]) => y >= glassY(x) - 0.02), 'vleugel steekt niet door de achterruit', `${spoiler} ${name}`);
+      ok(high.every(([x]) => x > -len / 2 - 0.1), 'vleugel zit op de kont', `${spoiler} ${name}`);
+    }
+  }
+}
+
 console.log(`vehiclelook3d_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

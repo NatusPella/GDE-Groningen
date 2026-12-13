@@ -1,0 +1,5 @@
+{
+  "_uitleg": "Drempels van scripts/perf/stille_meting.mjs. Profiel 'software' is voor een CI-runner zonder GPU (Mesa onder Xvfb): alleen de grove ondergrens, om een spel te vangen dat vastloopt of nauwelijks tekent; de fps zijn daar niet vergelijkbaar met een echte GPU. Profiel 'gpu' is voor een eigen machine met GPU en een stille machine. Een eigen profiel is hier een nieuw blok.",
+  "software": { "standaard": { "minFps": 1, "maxMs": 30000, "maxLaadMs": 600000 } },
+  "gpu": { "standaard": { "minFps": 45, "minP5": 30, "maxMs": 250, "maxOver100": 5, "maxLaadMs": 60000 } }
+}
