@@ -8,6 +8,7 @@
 import { T, encodeInput, decodeInput, encodeSnapshot, decodeSnapshot, encodeJson, decodeJson, encodeSimple, readHeader, encodeExtra, decodeExtra } from './codec.js';
 import { volgTijd, schatTempo, mixPositie, mixEntiteiten, lerp, INTERP_DELAY } from './interp.js';
 import { PROTO, Reliable, checkHandshake, seqNewer, seqDiff } from './protocol.js';
+import { snapHz } from './snaprem.js';
 
 export const SNAP_HZ = 20;
 export const INPUT_HZ = 30;
@@ -262,8 +263,9 @@ export class HostSession extends Base {
     }
     if (this.status === 'lost') return;
     this.snapAcc += dt;
-    while (this.snapAcc >= 1 / SNAP_HZ) {
-      this.snapAcc -= 1 / SNAP_HZ;
+    const snapHzNu = snapHz(SNAP_HZ, { status: this.status, vol, kentSnaptijd: this.caps.includes('snaptijd') }); // de rem bij een trage gast (snaprem.js)
+    while (this.snapAcc >= 1 / snapHzNu) {
+      this.snapAcc -= 1 / snapHzNu;
       this.snapSeq = (this.snapSeq + 1) & 0xffff;
       // de kop draagt de tijd van dit moment (ms van de klok van de host) als de gast dat kent: dan weet hij precies wanneer de toestand gold, ook als de host
       // een beeld te laat is (een gast die het niet kent rekent met seq / SNAP_HZ en hoort bij een oudere host de teller)
