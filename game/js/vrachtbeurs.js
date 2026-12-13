@@ -26,7 +26,7 @@ const DAMAGE_CUT = 0.6;                     // damage in % of the cargo costs th
 export const CARGOS = Object.freeze([
   { id: 'groente', name: 'diepvriesgroente', client: 'Supermarkt Driekwart', kind: 'cold', trailer: 'koel', t: [8, 18], rank: 1 },
   { id: 'kaas', name: 'kaas, veel kaas', client: 'Kaasboerderij Oldambt', kind: 'cold', trailer: 'koel', t: [10, 20], rank: 1 },
-  { id: 'ijs', name: 'roomijs, mits de koeling blijft draaien', client: 'IJssalon Zomerzoet', kind: 'cold', trailer: 'koel', t: [4, 12], rank: 2 },
+  { id: 'roomijs', name: 'roomijs, mits de koeling blijft draaien', client: 'IJssalon Zomerzoet', kind: 'cold', trailer: 'koel', t: [4, 12], rank: 2 },
   { id: 'cement', name: 'pallets cementzakken', client: 'Bouwmarkt De Spijker', kind: 'normal', trailer: 'zeil', t: [14, 24], rank: 1 },
   { id: 'kasten', name: 'tweehonderd Zweedse boekenkasten', client: 'Meubelhal Het Hoge Noorden', kind: 'normal', trailer: 'zeil', t: [6, 14], rank: 1 },
   { id: 'kratten', name: 'kratten en een verdwaalde fiets', client: 'Groothandel Damsterdiep', kind: 'normal', trailer: 'zeil', t: [5, 16], rank: 1 },
