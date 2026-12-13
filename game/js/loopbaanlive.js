@@ -17,7 +17,7 @@ import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { zetGarageKorting } from './economy.js';
-import { barkNaKlus, nieuweBarkState, isGesproken } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
+import { barkNaKlus, nieuweBarkState, isGesproken, spreekBark } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
 import { playerBusy } from './busy.js';
 import { hoofdspeler } from './players.js';
 import * as L from './loopbaan.js';
@@ -198,10 +198,7 @@ function barkNaKlusMelden(w, vak) {
   w.addMessage(`${anita ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
   // de eerste zes zinnen per set hebben een opname in de lines-manifest ("Tammo|<zin>", "Anita|<zin>"); zonder opname blijft het de ondertitel
   if (isGesproken(vak, niveau, tekst)) {
-    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => {
-      const v = lv.lineVoiceFor(anita ? 'Anita' : 'Tammo', tekst);
-      if (v) au.playLineVoice(v.src, v.dur, 'react');
-    }).catch(() => {});
+    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => spreekBark({ anita, vak, niveau, tekst, lookup: lv.lineVoiceFor, speel: au.playLineVoice })).catch(() => {});
   }
 }
 
