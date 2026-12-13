@@ -90,7 +90,24 @@ async function bsMain() {
         placePlayer(d.x, d.y);
         hud(true);
         await rustig();
-        if (s.scene) { // een geregisseerde stapscène (storyfun.js playStepScene): scene = { id, lines: [[wie, tekst], ...] }
+        if (s.missie) { // de echte intro van een missie (missionstory.js playStoryIntro): missie = id uit storyarc MISSION_IDS, bv. 'bakkiestunt' (M01)
+          const SA = await import('/js/storyarc.js');
+          const MS = await import('/js/missionstory.js');
+          const i = SA.MISSION_IDS.indexOf(s.missie);
+          if (i < 0) throw new Error('missie onbekend: ' + s.missie);
+          if (!MS.playStoryIntro(world, i)) throw new Error('intro niet gestart: ' + s.missie);
+        } else if (s.film) { // de openingsmontage (intromontage.js): film 'trailer' (C00.1) of 'montage' (de hele oude montage); seekShot springt naar dat shot (bv. 7 = de limo, #1201)
+          const IM = await import('/js/intromontage.js');
+          const ok = s.film === 'trailer' ? IM.playTrailerMontage(world, {}) : IM.playIntroMontage(world, {});
+          if (!ok) throw new Error('montage niet gestart');
+          if (Number.isFinite(s.seekShot)) {
+            await wacht(10);
+            const tl = IM.introTimeline();
+            const sh = tl && tl[s.seekShot];
+            if (!sh) throw new Error('shot ' + s.seekShot + ' niet in de montage');
+            IM.introSeek(sh.start + (s.seekPlus || 1.5));
+          }
+        } else if (s.scene) {// een geregisseerde stapscène (storyfun.js playStepScene): scene = { id, lines: [[wie, tekst], ...] }
           const SF = await import('/js/storyfun.js');
           if (!SF.playStepScene(world, s.scene.id, s.scene.lines)) throw new Error('scene niet gestart: ' + s.scene.id);
         } else M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
