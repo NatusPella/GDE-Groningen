@@ -12,7 +12,7 @@ import { updatePlaneGear } from './planegear.js';
 import { uiterlijkSpec, gokUiterlijk } from './coopworld.js';
 import { doorsFor, ensureDoors, wantDoor } from './vehicledoors.js';
 import { syncVehicleDoors } from './vehicledoors3d.js';
-import { standVers, MISC_DEUREN, leesDeuren, gastDoelen } from './coopextra.js';
+import { standVers, MISC_DEUREN, MISC_INSTAP, leesDeuren, leesInstappers, instapDeurMasker, gastDoelen } from './coopextra.js';
 import { doelMarker } from './coopmissie.js';
 import { buildWorldMarker3D, setWorldMarkerKind, updateWorldMarker3D, disposeWorldMarker3D } from './worldmarker3d.js';
 import { markerBaseY } from './beacon_base.js';
@@ -160,9 +160,10 @@ function pasSchadeToe(m, look) {
 }
 // Open deuren van de host (MISC_DEUREN): de gast vraagt precies die deuren open en laat ze met dezelfde regels (vehicledoors.js) bewegen
 let deurenOpen = 0;
+let instapMasker = new Map();
 function zetDeuren(m, spec, dt, deuren) {
   const defs = doorsFor(spec); if (!defs.length) return;
-  const mask = deuren ? deuren.get(spec.id) || 0 : 0;
+  const mask = (deuren ? deuren.get(spec.id) || 0 : 0) | (instapMasker.get(spec.id) || 0); // wie instapt houdt zijn deur open (MISC_INSTAP)
   if (mask || spec.doors) {
     const st = ensureDoors(spec);
     defs.forEach((d, i) => { if (mask & (1 << i)) wantDoor(st, d.id, true, 0); else if (st.want[d.id]) wantDoor(st, d.id, false); });
@@ -235,6 +236,10 @@ export function syncHostEntities(world, dt = 1 / 60) {
   const deuren = md ? (md.kaart || (md.kaart = leesDeuren(md.data) || new Map())) : null;
   const sirenes = [];
   const eigenId = kiesEigenBoot(world.coopBoot, host.voertuigen, hoofdspeler(world)); // de boot waar deze gast zelf op zit
+  const mi = stand && standVers(stand, world.time) ? stand.misc.get(MISC_INSTAP) : null;
+  const instappers = mi ? (mi.lijst || (mi.lijst = leesInstappers(mi.data) || [])) : [];
+  instapMasker = instapDeurMasker(instappers);
+  world.coopInstappers = instappers;   // voor de tekening van wie instapt (fase en voortgang van de host)
   deurenOpen = 0;
   for (const v of host.voertuigen) {
     seen.add(v.id);

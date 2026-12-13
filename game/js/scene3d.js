@@ -3478,6 +3478,7 @@ export function update3D(dt, world) {
   let playerMeshPlaced = false;
   const pAnim = trackSeat(playerSeatTr, player, animDt, true);
   doorAsk.clear();
+  world.instapFasen = playerSeatTr.fase ? [playerSeatTr.fase] : [];   // de lopende instapketen voor Samen spelen (coopextra.js MISC_INSTAP, #1533)
   if (pAnim) doorAsk.set(pAnim.v, vraagVoorAnim(pAnim, 'bestuurder'));
   syncPlayerRider(pv, pvMesh, hideFigure || (pAnim && pAnim.kind === 'enter'), world.time);
   if (pAnim && !hideFigure) {
@@ -3579,6 +3580,7 @@ export function update3D(dt, world) {
     const cv = comp.coopBestuurt ? null : comp.inVehicle; // een gast die zelf stuurt: coopzitten3d.js zet hem op stoel 0 (#434)
     const cAnim = comp.coopBestuurt ? null : trackSeat(companionSeatTr, comp, animDt, false);
     if (cAnim && !doorAsk.has(cAnim.v)) doorAsk.set(cAnim.v, vraagVoorAnim(cAnim, 'bijrijder'));
+    if (companionSeatTr.fase) world.instapFasen.push(companionSeatTr.fase);
     if (cAnim && !hidePlayers) {
       drawTransition(cAnim, companionMesh, vehicleMeshes.get(cAnim.v.id), comp, vehicleSeat(cAnim.v, false), animDt, world.time);
     } else if (cv) {
