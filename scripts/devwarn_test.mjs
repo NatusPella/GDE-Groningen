@@ -2,7 +2,7 @@
 // waarschuwt onder dev, en ontdubbelt herhaalde meldingen per scope+bericht.
 //   node scripts/devwarn_test.mjs
 import assert from 'node:assert/strict';
-import { devWarn } from '../game/js/devwarn.js';
+import { devWarn, recoveredCounts, resetRecoveredCounts } from '../game/js/devwarn.js';
 
 let n = 0;
 const ok = (cond, msg) => {
@@ -32,6 +32,14 @@ try {
   const callsAfterFill = calls.length;
   ok(devWarn('test:fifo', new Error('msg-190'), true) === false, 'recente sleutel blijft gededupliceerd na FIFO-eviction');
   ok(calls.length === callsAfterFill, 'geen extra console.warn voor recente sleutel');
+  // #1653: de teller per scope loopt ook als devWarn stil is
+  resetRecoveredCounts();
+  devWarn('tel:a', new Error('x'), false); devWarn('tel:a', new Error('y'), false); devWarn('tel:b', new Error('x'), false);
+  const tel = Object.fromEntries(recoveredCounts());
+  ok(tel['tel:a'] === 2 && tel['tel:b'] === 1, 'opgevangen fouten tellen per scope, ook stil');
+  ok(recoveredCounts()[0][0] === 'tel:a', 'meest voorkomende scope eerst');
+  for (let i = 0; i < 300; i++) devWarn('tel:veel' + i, 'x', false);
+  ok(recoveredCounts().length <= 120, 'het aantal scopes is begrensd');
 } finally {
   console.warn = origWarn;
 }

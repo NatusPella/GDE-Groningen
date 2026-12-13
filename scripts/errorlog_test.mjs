@@ -17,6 +17,7 @@ store.set('gde-foutlog', JSON.stringify([
   { t: '2026-10-25T11:00:00.000Z', level: 'warn', msg: 'melding uit deze versie', stack: '', version: VERSION, step: 'M00', count: 1 },
 ]));
 
+const { devWarn } = await import('../game/js/devwarn.js');
 const { getErrorLog, logError, errorReport } = await import('../game/js/errorlog.js');
 
 let n = 0;
@@ -40,6 +41,11 @@ t('het rapport noemt de oude versies niet meer', () => {
   assert.match(r, /melding uit deze versie/);
   assert.match(r, /nieuwe fout/);
   assert.match(r, /2 meldingen/);
+});
+
+t('het rapport telt opgevangen fouten per plek (#1653)', () => {
+  devWarn('rapport:proef', new Error('stil'), false); devWarn('rapport:proef', new Error('stil'), false);
+  assert.match(errorReport(), /Opgevangen fouten per plek: .*rapport:proef 2x/);
 });
 
 console.log(`errorlog_test: ${n}/${n} ok`);
