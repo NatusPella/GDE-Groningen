@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Lijnbus: bij elke halte krijg je een oordeel (Netjes gehalteerd, Op tijd, Te vroeg, Ruim te laat) uit je aankomsttijd, de voordeur en de lage instap, en de drukte volgt de dag: spits 's ochtends en aan het eind van de middag, een lege bus 's nachts (#1631). Samen spelen: het oordeel is van de chauffeur, het hulpje houdt deuren en kaartjes; per speler in de eigen rit. Niet in beeld gezien.
 - Leesbaarheid: de kleine kaartlabels van 11 en 12 px (voortgangsstrook, clustertelling) zijn minstens 12 px en volgen nu de Tekstgrootte, zoals de rest van de menu's (#1617). Niet in beeld gezien.
 - Toegankelijkheid: nieuwe schakelaar Mono-geluid onder Instellingen, Geluid (links en rechts samen op beide luidsprekers), en de lettertypen Atkinson Hyperlegible en Barlow Condensed staan nu in de credits en in NOTICE met hun licentietekst (#1617). Samen spelen: lokaal per speler.
 - Prestatie, geheugen: het naamlabel van de gastheer bij een gast lekte zijn canvaskaart bij elke wissel van metgezel; materiaalkaarten die een mesh zelf bezit gaan nu mee bij het opruimen (#1593). Samen spelen: lokaal bij de gast.

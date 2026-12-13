@@ -5,7 +5,7 @@
 
 import { STOP_RADIUS, DWELL } from './busroutes.js';
 import { HALTE } from './busstop.js';
-import { buildTimetable, punctuality, holdSeconds, stopExchange, tripScore, CAPACITY, CRUISE } from './busservice.js';
+import { buildTimetable, punctuality, holdSeconds, stopExchange, tripScore, halteOordeel, CAPACITY, CRUISE } from './busservice.js';
 import { makeTevredenheid, stepTevredenheid, stoot, deurenOpen, deurenDicht } from './busbestuur.js';
 import { uitslagUitPunten } from './simdienst.js';
 
@@ -51,7 +51,7 @@ export function makeRide(line, { dir = 1, rng = Math.random, demand = 1, first =
     t: 0, phase: 'drive', dwellLeft: 0, onBoard: 0, passengers: 0,
     deltas: [], hardBrakes: 0, prevSpeed: 0, earlyFlag: false, done: false, failed: null,
     tevreden: makeTevredenheid(), nextEx: null, request: false, requestT: 0, // de volgende halte vooraf geworpen en de halteknop (#444)
-    doorsOpened: false, pendingEx: null, boardLeft: 0, final: false, skipped: 0,
+    doorsOpened: false, pendingEx: null, boardLeft: 0, final: false, skipped: 0, oordelen: [],
   };
 }
 
@@ -179,7 +179,9 @@ export function updateRide(ride, bus, dt) {
         const fout = voordeurFout(bus, stopPos(ride, row));
         const voordeur = fout != null && fout <= VOORDEUR_MARGE_M;
         if (voordeur) stoot(ride.tevreden, VOORDEUR_BONUS);
-        ev.push({ type: 'doorsopen', stop: row, board: ex.board, alight: ex.alight, last: ride.final, kneel, voordeur });
+        const oordeel = halteOordeel({ delta: ride.deltas.length ? ride.deltas[ride.deltas.length - 1] : 0, voordeur, kneel }); // #1631 G2: het oordeel van deze halte
+        ride.oordelen.push(oordeel.cijfer);
+        ev.push({ type: 'doorsopen', stop: row, board: ex.board, alight: ex.alight, last: ride.final, kneel, voordeur, oordeel });
         if (ride.final) {
           ride.done = true;
           ride.score = tripScore({ passengers: ride.passengers, deltas: ride.deltas, hardBrakes: ride.hardBrakes, satisfaction: ride.tevreden.sat });
@@ -252,7 +254,7 @@ export function busUitslag(ride) {
     naam: 'Lijndienst', gehaald: ride.done ? ride.table.length - 1 : ride.next - 1, totaal: ride.table.length - 1,
     punctueel: Math.round(s.share * 100), veilig: Math.round(s.smooth * 100),
     tevredenheid: s.satisfaction, loon: s.pay, perfect: !!s.perfect,
-    gemist: ride.skipped || 0, klaar: !!ride.done, mislukt: ride.failed || null, afgebroken: false,
+    haltecijfers: ride.oordelen ? [...ride.oordelen] : [], gemist: ride.skipped || 0, klaar: !!ride.done, mislukt: ride.failed || null, afgebroken: false,
   });
 }
 
