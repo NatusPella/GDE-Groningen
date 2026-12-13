@@ -325,6 +325,106 @@
           "wacht": 20
         }
       ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "heist-gezien-meter",
+      "titel": "Heist: de gezien-meter (oog, bijna gezien) (#989)",
+      "acties": [
+        {
+          "eval": "const U = await import('/js/heistui.js'); U.gezienMeter(0.75);"
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "bijbaan-bieten",
+      "titel": "Bietenoogst: rooisnelheid-meter (#989)",
+      "acties": [
+        {
+          "eval": "const sj = world.sideJob || (world.sideJob = {}); const J = await import('/js/jobregels.js'); Object.assign(sj, { active: true, id: 'bijbaan-bieten', label: 'Bietenoogst: rooisnelheid-meter (#989)', progress: 'Bietenoogst · rij 2/6 · geoogst 30%', goal: {\"label\":\"Rooi de rij tot het eind\",\"desc\":\"Rij recht door met 2 tot 6 meter per seconde\"}, regels: J.bietenRegels({ phase: 'rooien', vMax: 6.2, kwaliteit: 90 }, 5.6, 2) }); "
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "bijbaan-vracht",
+      "titel": "Vrachtrit: vier stappen en ladingmeter (#989)",
+      "acties": [
+        {
+          "eval": "const sj = world.sideJob || (world.sideJob = {}); const J = await import('/js/jobregels.js'); Object.assign(sj, { active: true, id: 'bijbaan-vracht', label: 'Vrachtrit: vier stappen en ladingmeter (#989)', progress: 'Rit 1 · laden 4 s · lading 80% heel', goal: {\"label\":\"Laden bij de oplegger\",\"desc\":\"blijf staan, de laadploeg is bezig\"}, regels: J.vrachtRegels('load', 80) }); "
+        },
+        {
+          "wacht": 25
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "duif-toetsen",
+      "titel": "Duif-modus: kernregels (#989)",
+      "acties": [
+        {
+          "eval": "const P = await import('/js/pigeonmode.js'); P.startPigeonMode(world);"
+        },
+        {
+          "wacht": 40
+        }
+      ]
     }
   ]
 }
