@@ -22,7 +22,7 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   zelf. Sluit hij dat scherm zonder sessie, dan zoekt de automatische terugval alsnog een
   passende sessie en host anders zelf **besloten** (#556): geen aankondiging en geen plek
   in de openbare lijst. Openbaar maken doet de speler die de sessie host zelf in de lobby, met de
-  #438-melding (`hub.zetOpenbaar`); dat hoort bij het hosten en is geen gameplayrecht (ADR [0069](adr/0069-geen-hostrechten-behalve-kicken.md)); het bootpad gaat nooit ongevraagd naar buiten. De
+  #438-melding (`hub.zetOpenbaar`); dat hoort bij het hosten (uitvoering of serverinstelling) en is geen recht (ADR [0069](adr/0069-geen-hostrechten.md)); het bootpad gaat nooit ongevraagd naar buiten. De
   volgorde staat in ADR [0026](adr/0026-bootorde.md).
   **Nee** → een besloten sessie van één: niets naar buiten, niets in een lijst,
   niemand komt binnen.
@@ -71,11 +71,22 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   `coopRole === 'client'`.
 - **Lokaal is iedereen de hoofdpersoon** van zijn eigen verhaal en ziet de anderen
   als online-avatar; geen rol per plek (#455).
-- **Enige extra recht: kicken** (ADR [0069](adr/0069-geen-hostrechten-behalve-kicken.md)). Niets in de gameplay kan alleen de host: gezocht-niveau, voortgang en
+- **Geen enkel extra recht, ook kicken niet** (ADR [0069](adr/0069-geen-hostrechten.md)). Niets kan alleen de host: gezocht-niveau, voortgang en
   beloning zijn per speler, de wereldtoestand synchroniseert voor iedereen gelijk, en tijd, reizen, slapen, laden, cheats, pauzeren
-  en een filmpje overslaan zijn eigen of gezamenlijke keuzes. Wat alleen bij de host ligt is het hosten zelf: de sessie openbaar
+  en een filmpje overslaan zijn eigen of gezamenlijke keuzes. Wat bij het hosten hoort is uitvoering of serverinstelling, geen recht: de sessie openbaar
   maken in de lobby en de wachtkamer openen. **Een uitvoeringsrol is geen recht:** taken die één speler per sessie doet (de
   wereldsimulatie, de opvraag van live OV, ADR 0063 en 0067) gaan bij een hostwissel vanzelf over met dezelfde toestand.
+- **Kicken is een stemming van de anderen (ADR [0069](adr/0069-geen-hostrechten.md), 13-12).** Elke speler kan een kickvoorstel doen;
+  de overige spelers stemmen J of N (zelfde mechaniek als de groepsstemmingen: 10 seconden, geen antwoord is nee, wie wegvalt telt niet
+  mee). **De speler om wie het gaat stemt niet mee en telt niet mee in de noemer.** Een strikte meerderheid van de overigen beslist en het
+  voorstel telt als de J van de voorsteller (twee spelers: de ander beslist alleen; drie: twee van twee; vier: twee van drie).
+  Misbruikbeperking: één kickvoorstel per speler per 3 minuten (ook na een mislukt voorstel) en een gekickte speler kan 10 minuten niet
+  terug in dezelfde sessie (token op de verbodenlijst, kamercode rouleert; per token, niet per persoon, zonder IP-opslag). Het werkt
+  zonder host-speler, dus ook op een dedicated server (`nodehost.mjs`); de uitvoering (verbinding verbreken) doet wie de sessie draait
+  zonder eigen akkoord. De beheerder van een dedicated server houdt `kick` en `verbied` in de serverconsole als technische uitweg
+  buiten het spel om: geen spelersrecht en niet zichtbaar in het spel. Tests (te schrijven, zie #1569):
+  `scripts/coop/` met twee, drie en vier spelers, cooldown en sessieverbod. Constanten: `KICK_COOLDOWN_MS` (3 min) en
+  `KICK_VERBOD_MS` (10 min).
 - **Pauzeren is voor jezelf (#687).** Het pauzemenu, de kaart en een winkel zetten
   alleen de invoer van wie ze opent stil; de wereld (en dus de klok en de andere
   spelers) loopt door (`coopnet.js` `coopWereldDoorloop`, `main.js`). Een film die
@@ -217,7 +228,7 @@ zetten, een heli of vliegtuig van wie het spel opende besturen, een filmpje voor
 snelreizen via de kaart (het safehouse-anker wel), de tijd verzetten, cheats of
 testmenu, en de hostrol.
 Dit is de lijst van wat de gastkant nog niet kan (een bouwstand), geen lijst van hostrechten: ADR 0069 zegt dat de gast hier
-uiteindelijk niets minder mag dan de host, behalve kicken.
+uiteindelijk niets minder mag dan de host.
 
 Een "nee" is geen dood spoor (#684): de melding noemt wat wél kan ("Dit kan alleen in je
 eigen spel; samen kan hengelen, boeren en de beiaard."), de wachtkamer en het samen-scherm tonen de

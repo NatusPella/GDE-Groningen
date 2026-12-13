@@ -445,6 +445,246 @@
           "wacht": 90
         }
       ]
+    },
+    {
+      "id": "benchmark-keuze",
+      "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen",
+      "soort": "benchmark",
+      "plek": "thuis"
+    },
+    {
+      "id": "p07-800-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529) 1280x800",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1280x800"
+    },
+    {
+      "id": "p07-1080-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529) 1920x1080",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1920x1080"
+    },
+    {
+      "id": "p07-4k-eindkaart-missie",
+      "titel": "Eindkaart van een missie met cijfertegels (#1529) 3840x2160",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "3840x2160"
+    },
+    {
+      "id": "p07-800-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529) 1280x800",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1280x800"
+    },
+    {
+      "id": "p07-1080-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529) 1920x1080",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1920x1080"
+    },
+    {
+      "id": "p07-4k-eindkaart-mislukt",
+      "titel": "Eindkaart mislukt met cijfertegels (#1529) 3840x2160",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "3840x2160"
+    },
+    {
+      "id": "p07-800-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286) 1280x800",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1280x800"
+    },
+    {
+      "id": "p07-1080-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286) 1920x1080",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "1920x1080"
+    },
+    {
+      "id": "p07-4k-dienstkaart",
+      "titel": "Dienstkaart met slotregel (#1286) 3840x2160",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+        },
+        {
+          "wacht": 140
+        }
+      ],
+      "formaat": "3840x2160"
     }
   ]
 }
