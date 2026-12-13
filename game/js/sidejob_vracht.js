@@ -28,6 +28,12 @@ import { settle, KIND_NAMES } from './vrachtbeurs.js';
 import { newDriver, refuel, addFine, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
+import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
+import { truckStats } from './vrachtbedrijf.js';
+import { routeBetween } from './vrachtroute.js';
+import { follow, needsReroute, announceLevel } from './vrachtnav.js';
+import { reverseAdvice, ASSIST } from './vrachtgedrag.js';
+import { konvooiBonusVoorRit, konvooiRitEinde } from './vrachtkonvooinet.js';
 
 const TRACTOR = { name: 'truck', len: 6.6, wid: 2.5, maxSpeed: 24, accel: 3.6, brake: 12, turnRate: 1.5, color: '#2f5c8a' };
 const KP_BACK = 1.6;
@@ -104,8 +110,33 @@ function kanHelpen(c) {
 
 // De weg per beeld (#1573): de tachograaf en de tank van deze dienst, een boete voor een flitser en een lege tank. Alles komt uit vrachtrit.js;
 // hier worden alleen het voertuig en het geld bijgewerkt.
+// De navigatie (#1574): de route over het wegennet naar de bestemming, de aanwijzing en een nieuwe route als je er drie seconden naast zit.
+function navStap(dt, c) {
+  const d = c.data, v = c.vehicle;
+  if (!d.nav) { d.nav = routeBetween(v.x, v.y, d.dest.x, d.dest.y); d.navS = 0; d.navText = ''; return; }
+  const st = follow(d.nav.route, { x: v.x, y: v.y }, { speed: Math.abs(v.speed), lastS: d.navS });
+  if (st.ok) d.navS = st.s;
+  d.navText = st.text || '';
+  d.offS = st.offRoute ? d.offS + dt : 0;
+  if (needsReroute(st, d.offS)) { d.nav = routeBetween(v.x, v.y, d.dest.x, d.dest.y); d.navS = 0; d.offS = 0; d.announce = 0; c.msg('Nieuwe route berekend.', 2); return; }
+  const lvl = st.next ? announceLevel(st.next.dist) : 0;
+  if (lvl > d.announce) { d.announce = lvl; if (lvl >= 1) c.msg(st.text, 2.4); } else if (!st.next || lvl === 0) d.announce = 0;
+}
+
+// De achteruithulp (#1572): bij de laaddeur van de klant stuurt de hulp mee zolang je achteruit rijdt; met "tips" alleen de tekst (de stand in vrachtstaat.js, assist).
+function assistStap(dt, c) {
+  const d = c.data, v = c.vehicle, tr = d.tr, level = vracht().assist;
+  d.hulpTekst = '';
+  if (!d.dock || !tr || level < ASSIST.hints || Math.hypot(v.x - d.dock.x, v.y - d.dock.y) > 45) return;
+  const a = reverseAdvice(v, tr, d.dock, level);
+  d.hulpTekst = a.text;
+  if (level >= ASSIST.steer && v.speed < -0.3 && !a.done) v.angle += (v.speed / 4) * Math.tan(0.55 * a.steer) * dt * 0.7; // de hulp is een zetje bovenop jouw stuur
+}
+
 function wegStap(dt, c) {
   const { world } = c, d = c.data, v = c.vehicle;
+  navStap(dt, c);
+  assistStap(dt, c);
   const placeXY = (name) => { const p = worldPlaceNamed(name); return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null; };
   const out = roadStep(d.road, { dt, speed: v.speed, x: v.x, y: v.y, placeXY, own: !!c.ownVehicle });
   for (const e of out.events) {
@@ -163,7 +194,15 @@ export default {
     if (!v._vrachtBase) v._vrachtBase = { maxSpeed: v.model.maxSpeed, accel: v.model.accel, brake: v.model.brake, turnRate: v.model.turnRate };
     Object.assign(v.model, v._vrachtBase); // een eerdere rit met oplegger mag de eigen truck niet traag achterlaten (#492)
     c.data.base = { ...v._vrachtBase };
-    c.data.driver = newDriver(); // de tachograaf en de tank van deze dienst (vrachtrijden.js)
+    // de tachograaf en de tank horen bij de speler en staan in de save (vrachtstaat.js); de onderdelen van zijn eerste truck uit het wagenpark
+    // (vrachtbedrijf.js) tellen mee voor optrekken, remmen, tank en rust
+    const staat = vracht();
+    c.data.driver = staat.driver;
+    const stats = truckStats(staat.fleet.trucks[0], c.data.base, 400);
+    Object.assign(c.data.base, stats.handling);
+    Object.assign(v.model, c.data.base);
+    c.data.driver.tankL = stats.tankL; c.data.driver.restFactor = stats.restFactor;
+    if (c.data.driver.fuelL > stats.tankL) c.data.driver.fuelL = stats.tankL;
     return true;
   },
 
@@ -176,8 +215,13 @@ export default {
     // een straatpunt in de buurt met een opnieuw berekende opdracht (vrachtrit.js planRun).
     const rank = Math.max(1, Math.min(6, rangHook.haal(c.world) || 1));
     const placeXY = (name) => { const p = worldPlaceNamed(name); return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null; };
+    // een opdracht uit het beursscherm of een oplegger die een andere speler aan je overdroeg gaat voor het bord; de overname betaalt wat er van de prijs over is
+    const overname = takeTakeover();
+    const forced = overname ? { ...overname.order, price: overname.priceLeft } : takeChosen();
+    d.overname = overname || null;
     const plan = planRun({
-      seed: (c.round + 1) * 7919 + Math.round(v.x / 50) * 31 + Math.round(v.y / 50), rank, round: c.round, x: v.x, y: v.y,
+      seed: (vracht().boardSeed + c.round) * 7919 + Math.round(v.x / 50) * 31 + Math.round(v.y / 50), rank, round: c.round, x: v.x, y: v.y,
+      forced,
       w: {
         placeAt: (x, y) => { const q = worldPlaceAt(x, y); return q && q.place ? q.place.name || q.place : null; },
         placeXY,
@@ -193,7 +237,8 @@ export default {
     d.bruto = order.price;
     d.startT = c.world.time;
     d.fines = 0;
-    if (!d.driver) d.driver = newDriver();
+    if (!d.driver) d.driver = vracht().driver;
+    d.nav = null; d.navT = 0; d.offS = 0; d.announce = 0;
     d.road = { driver: d.driver, order, t: 0, lastSpeed: null }; // de toestand van de weg (vrachtrit.js roadStep)
     d.tNow = 0;
     // Elke rit kost tol en een APK/onderhoudsdeel (#492); de brandstof zit er niet meer bij: die tank je zelf bij een truckstop (vrachtrijden.js).
@@ -324,6 +369,13 @@ export default {
       }
       d.prevSpeed = v.speed;
     } else d.prevSpeed = null;
+    // een andere speler nam je oplegger over (vrachtkonvooinet.js): jouw deel is al geboekt; de rit eindigt hier zonder verdere betaling
+    if (world.vrachtOverdragen && d.order && world.vrachtOverdragen.orderId === d.order.id) {
+      world.vrachtOverdragen = null;
+      uncouple(tr);
+      c.complete({ base: 0, tip: 0, text: 'Je oplegger is overgedragen.', flawless: false });
+      return;
+    }
     if (d.cargo <= 0) { c.fail('de lading is verloren'); return; }
     // Laden na het koppelen en lossen bij de afnemer: alleen terwijl de trekker stilstaat.
     // Rijd je weg, dan pauzeert de ploeg en verlies je niets; de klok loopt wel door, maar
@@ -334,6 +386,7 @@ export default {
         d.loadLeft -= dt;
         if (d.loadLeft <= 0) {
           d.phase = 'haul';
+          d.navFrom = { x: v.x, y: v.y };
           c.msg(`Geladen: ${d.contract.vracht}. Naar ${d.contract.klant}, ${d.dest.street}. Rustig in de bocht.`, 3.5);
         }
       } else if (!d.wachtHint) {
@@ -369,7 +422,11 @@ export default {
           // Het loon komt uit het contract (vrachtmarkt.js); laadschade kort hetzelfde deel af als voorheen.
           // Vrachtbeurs (#1571): prijs min een deel voor te laat en voor schade; een controle na afloop kijkt naar je tachograaf (vrachtrijden.js inspect).
           const uitslag = settle(d.order, { timeS: d.road.t, damagePct: 100 - d.cargo });
-          const base = uitslag.pay;
+          const kbonus = konvooiBonusVoorRit(world, uitslag.pay, d.order.id); // een konvooi met een medespeler betaalt extra, per speler en één keer (vrachtkonvooinet.js)
+          if (kbonus > 0) c.msg(`Konvooibonus: €${kbonus}.`, 3);
+          const base = uitslag.pay + kbonus;
+          vracht().runs++;
+          konvooiRitEinde(world);
           const controle = inspect(d.driver, { payloadT: d.order.tons });
           for (const f of controle) { betaalBanenUitgave(world, f.euro, 'Overige uitgaven', noteMoney); addFine(d.driver, f.euro); c.msg(`Controle: ${f.text}. Boete €${f.euro}.`, 4); }
           if (uitslag.late > 0) c.msg(`${uitslag.late} min te laat: €${uitslag.lateCut} korting.`, 3.5);
@@ -403,9 +460,9 @@ export default {
     }
     if (d.dock && Math.hypot(v0(c).x - d.dock.x, v0(c).y - d.dock.y) < 45) {
       const h = dockHulp(tr, d.dock);
-      return { help, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
+      return { help, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${d.hulpTekst || h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
     }
-    return { help, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.order.what} · ${d.order.tons} t · tank ${Math.round((d.driver.fuelL / d.driver.tankL) * 100)}% · moe ${Math.round(fatigue(d.driver) * 100)}%`, goal: { label: `Naar ${d.contract.klant}`, desc: `${signLabel(d.dest.street, Math.hypot(v0(c).x - d.dest.x, v0(c).y - d.dest.y))} · ${d.contract.vracht}. Geen inklappers!` } };
+    return { help, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.order.what} · ${d.order.tons} t · tank ${Math.round((d.driver.fuelL / d.driver.tankL) * 100)}% · moe ${Math.round(fatigue(d.driver) * 100)}%`, goal: { label: `Naar ${d.contract.klant}`, desc: `${signLabel(d.dest.street, d.nav && d.nav.route ? Math.max(0, d.nav.route.length - (d.navS || 0)) : Math.hypot(v0(c).x - d.dest.x, v0(c).y - d.dest.y))} · ${d.navText || d.contract.vracht}` } };
   },
 
   stop(c) {

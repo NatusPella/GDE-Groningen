@@ -76,7 +76,7 @@ export function tick(d, dt, { speed = 0, spot = null } = {}) {
   }
   if (!spot) return ev; // standing in the road does not count as a break
   d.restS += step;
-  const need = spot === 'rest' ? FULL_REST_S : BREAK_S;
+  const need = (spot === 'rest' ? FULL_REST_S : BREAK_S) * clamp(getal(d.restFactor) || 1, 0.4, 1.5); // een slaapcabine met radio verkort de rust (vrachtbedrijf.js)
   if (d.restS >= need && (d.driveS > 0 || d.dayS > 0 && spot === 'rest')) {
     d.driveS = 0; d.warned = false; d.forced = false; d.breaks++; ev.push('break');
     if (spot === 'rest') { d.dayS = 0; d.dayOverSeen = false; d.fullRests++; ev.push('fullrest'); }

@@ -81,4 +81,11 @@ t('klap: de snelheidsval wordt gemeld', () => {
   V.roadStep(st, { dt: 0.1, speed: 15, x: 1e5, y: 1e5, placeXY: xy });
   assert.ok(V.roadStep(st, { dt: 0.1, speed: 2, x: 1e5, y: 1e5, placeXY: xy }).shock > 10);
 });
+t('een gekozen opdracht gaat voor het bord en houdt zijn prijs, ook met terugval', () => {
+  const k = { id: 'x9', cargo: 'kaas', from: 'groningen', to: 'assen', cls: 'regional', tons: 10, km: 33, loadS: 14, unloadS: 10, deadlineS: 2800, price: 777 };
+  const p = V.planRun({ seed: 3, rank: 3, round: 0, x: 0, y: 0, w: wereld, forced: k });
+  assert.equal(p.order.id, 'x9'); assert.equal(p.dest.name, 'Assen'); assert.equal(p.real, true);
+  const q = V.planRun({ seed: 3, rank: 3, forced: k, w: { fallback: () => ({ x: 900, y: 0, name: 'Hereweg' }) } });
+  assert.equal(q.real, false); assert.equal(q.order.id, 'x9'); assert.equal(q.order.price, 777);
+});
 console.log(`vrachtrit_test: ${n} tests`);

@@ -63,4 +63,26 @@ t('bordtekst', () => {
   assert.equal(N.signLabel('Assen', 32000), 'Assen 32 km');
   assert.equal(N.signLabel('Haren', 800), 'Haren 800 m');
 });
+// De route over het wegennet (vrachtroute.js): een klein net met een afslag, daarna volgen met vrachtnav.
+import * as RG from '../game/js/roadgraph.js';
+import { routeBetween } from '../game/js/vrachtroute.js';
+t('zonder wegennet: een rechte lijn', () => {
+  const r = routeBetween(0, 0, 500, 0);
+  assert.equal(r.real, false); assert.equal(r.route.length, 500);
+});
+t('met een wegennet: de route volgt de weg om de hoek en vrachtnav ziet de afslag', () => {
+  // een L-vormig net: 600 m naar het oosten, daarna 400 m naar het noorden (y omhoog)
+  RG.setRoadNet([{ pts: [[0, 0], [600, 0]], kind: 5, w: 6 }, { pts: [[600, 0], [600, 400]], kind: 5, w: 6 }]);
+  const r = routeBetween(5, 3, 598, 395);
+  assert.equal(r.real, true);
+  assert.ok(r.route.length > 950 && r.route.length < 1100, String(r.route.length));
+  const tn = N.turnsOf(r.route);
+  assert.equal(tn.length >= 1 && tn[0].dir, 'links');
+  assert.match(N.follow(r.route, { x: 300, y: 1 }).text, /linksaf/);
+  assert.equal(N.follow(r.route, { x: 598, y: 394 }).arrived, true);
+});
+t('een punt ver van elke weg: terugval op de rechte lijn', () => {
+  const r = routeBetween(5, 3, 90000, 90000);
+  assert.equal(r.real, false);
+});
 console.log(`vrachtnav_test: ${n} tests`);

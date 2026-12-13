@@ -18,11 +18,13 @@ export const STOP_R = 260;   // m: within this distance of a truck stop's place 
 // or null, fallback() -> { x, y, name } (a nearby street point). `round` picks one order from the board. The result is { order, dest, real, board }:
 // `real` is true when the order's own destination was found in the world; otherwise the run goes to the fallback point and the order is recalculated
 // for the real distance, so the price and the deadline always match what the player drives.
-export function planRun({ seed = 0, rank = 1, round = 0, x = 0, y = 0, w = {} }) {
+export function planRun({ seed = 0, rank = 1, round = 0, x = 0, y = 0, w = {}, forced = null }) {
   const here = placeIdByName(w.placeAt && w.placeAt(x, y)) || 'groningen';
   const board = makeBoard(seed, rank, here).filter((o) => eligibility(o, rank).ok);
-  if (board.length) {
-    const order = board[Math.abs(Math.floor(getal(round))) % board.length];
+  // een gekozen opdracht van het beursscherm of een overgenomen oplegger gaat voor het bord (forced: een geldige opdracht)
+  const pick = forced && readOrder(forced);
+  if (pick || board.length) {
+    const order = pick || board[Math.abs(Math.floor(getal(round))) % board.length];
     const to = placeById(order.to);
     const xy = w.placeXY && to ? w.placeXY(to.name) : null;
     const snapped = xy && w.snap ? w.snap(xy.x, xy.y) : null;
@@ -30,10 +32,10 @@ export function planRun({ seed = 0, rank = 1, round = 0, x = 0, y = 0, w = {} })
   }
   const fb = w.fallback ? w.fallback() : { x: x + 600, y, name: 'de weg' };
   const km = Math.max(0.3, Math.hypot(fb.x - x, fb.y - y) / 1000);
-  const base = board[0] || readOrder({ cargo: 'cement', from: here, to: here === 'groningen' ? 'haren' : 'groningen' });
+  const base = pick || board[0] || readOrder({ cargo: 'cement', from: here, to: here === 'groningen' ? 'haren' : 'groningen' });
   const cls = classOf(km < 2 ? 2 : km);
   const lo = loadSeconds(base.tons), un = unloadSeconds(base.tons);
-  const order = { ...base, cls: km >= 14 ? cls : 'short', km: Math.round(km * 10) / 10, loadS: lo, unloadS: un, deadlineS: deadlineFor(km, km >= 14 ? cls : 'short', lo, un), price: priceFor(km, base.tons, base.kind, km >= 14 ? cls : 'short') };
+  const order = { ...base, ...(pick ? { id: base.id } : {}), cls: km >= 14 ? cls : 'short', km: Math.round(km * 10) / 10, loadS: lo, unloadS: un, deadlineS: deadlineFor(km, km >= 14 ? cls : 'short', lo, un), price: pick ? base.price : priceFor(km, base.tons, base.kind, km >= 14 ? cls : 'short') };
   return { order, dest: { x: fb.x, y: fb.y, name: fb.name || 'de weg' }, real: false, board };
 }
 
