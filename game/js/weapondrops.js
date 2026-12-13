@@ -75,6 +75,8 @@ function usePickup(world) {
   if (!plan.ok) { world.addMessage(plan.msg, 3); return true; }
   world.weaponDrops.splice(world.weaponDrops.indexOf(d), 1);
   world.addMessage(plan.msg, 4);
+  const me = hoofdspeler(world);
+  if (me) me.pickupUntil = (world.time || 0) + 1.1; // de pak-animatie van alleen deze speler (animstate.js zetHandelingParams, #1310)
   // een politiewapen meenemen is een misdrijf: een ster erbij op je eigen niveau, met de reden op de kaart (besluit eigenaar 11-12)
   if (isPoliceDrop(d)) { zetWantedVan(world, 0, policePickupWanted(world.wanted)); noteWantedWhy(world, POLICE_PICKUP_WHY); }
   sfxEvent(world, 'ui_item_pickup');   // SFX ronde 6: het voorwerp gaat mee (UI-bus, alleen jij hoort het)

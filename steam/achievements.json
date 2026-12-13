@@ -68,7 +68,7 @@
     {
       "id": "m3_extra",
       "titel": "Achterlichten",
-      "omschrijving": "Win de KEI-weekrace met minstens een minuut voorsprong op de klok",
+      "omschrijving": "Win de Kiezelweekrace met minstens een minuut voorsprong op de klok",
       "verborgen": false,
       "voorstelApiNaam": "ACH_M3_EXTRA",
       "steamApiNaam": ""
@@ -1527,6 +1527,14 @@
       "omschrijving": "Heb alle stukken van een kledingset in je kast",
       "verborgen": false,
       "voorstelApiNaam": "ACH_KLEDING_SET",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "wereld_levend",
+      "titel": "Er is altijd wat te doen",
+      "omschrijving": "Zie vijf verschillende evenementen in de stad: markt, artiest, kermis, studentenfeest, wandelgroep, hardlopers of toeristen",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_WERELD_LEVEND",
       "steamApiNaam": ""
     },
     {

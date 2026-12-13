@@ -6,6 +6,7 @@
 // drawn, never a stand-in. The look follows the actor's seed, so every client sees the same person.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { LIFE_LIMITS, lifeRoster, lifePose, lifeSpeakers } from './worldlife.js';
+import { tickLifeSeen } from './worldlifeachievement.js'; // de prestatie voor wie de evenementen ziet (#1181)
 import { pigeonMerged } from './pigeonmodel.js';
 import { bakeModularPose, modularReady } from './modularpeople.js';
 import { vcMaterial } from './pixelart3d.js';
@@ -98,6 +99,7 @@ export function updateWorldLife(scene, world, px, py, dt) {
   const hour = typeof world.clock === 'number' ? world.clock : 12;
   tSec += dt;
   sinceBuild += dt;
+  tickLifeSeen(world, day, hour, px, py, dt);
   const key = `${day}|${Math.floor(hour * 6)}`;
   if (key !== rosterKey || (sinceBuild > REBUILD_S && Math.hypot(px - rosterAt.x, py - rosterAt.y) > MOVE_REBUILD_M)) {
     roster = lifeRoster(day, hour, { x: px, y: py, r: LIFE_LIMITS.nearM });

@@ -32,7 +32,7 @@ agent kon doen is gedaan en gemeten; er is niets gepost, geüpload of ingediend.
 | `node scripts/secrets_scan.mjs` | 0 treffers (werkboom en 12.779 commits) |
 | `node scripts/text_audit.mjs` / `merkenregister_check.mjs` | 0 bevindingen / 47 rijen, 0 afwijkingen |
 | `node scripts/steam_test.mjs` / `release_builds_test.mjs` | 126/126 / 37/37 ok |
-| `node steam/make-steam-files.mjs --check` | actueel: 261 prestaties (23 verborgen), gelijk aan `game/js/achievements.js` |
+| `node steam/make-steam-files.mjs --check` | actueel: 265 prestaties (23 verborgen), gelijk aan `game/js/achievements.js` |
 | `node scripts/spec_check.mjs` | 77 verwijzingen, 24 tellers, 0 fouten |
 | `node scripts/audio_herkomst.mjs` | 20 stemclips zonder `tts.json`-regel (`voicelines/atc/atc_ballon*`): geen publicatieblokkade, wel herkomst die de TTS-werkstroom nog moet loggen |
 

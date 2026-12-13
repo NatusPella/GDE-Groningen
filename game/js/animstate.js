@@ -292,11 +292,12 @@ export function applyRemoteAnimState(sm, bytes) {
 }
 
 // Parameters die de speler zelf aanzet (#1310): bukken en E/F stilstaand (hand naar deur of ding, 0,9 s). Alleen de stijgende rand van E/F telt.
-export function zetHandelingParams(qp, crouching, eDown, time, paused) {
+export function zetHandelingParams(qp, crouching, eDown, time, paused, pickupUntil = 0) {
   qp.crouch = !!crouching;
   if (eDown && !qp._eWas && !paused) qp._interactUntil = time + 0.9;
   qp._eWas = !!eDown;
-  qp.interact = time < (qp._interactUntil || 0) ? 'open' : null;
+  // een voorwerp dat net is opgeraapt (weapondrops.js zet p.pickupUntil) wint van 'open': de hand gaat naar de grond (pakken, 1,1 s)
+  qp.interact = time < (pickupUntil || 0) ? 'pickup' : time < (qp._interactUntil || 0) ? 'open' : null;
 }
 
 // Bovenlijfactie over het netwerk (Samen spelen): één byte, het id uit UPPER (0 = geen). De zender zet hem in de ongebruikte
