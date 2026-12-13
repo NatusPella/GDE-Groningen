@@ -326,5 +326,26 @@ if (!fs.existsSync(new URL('index-provincie.json', root))) {
   console.log(`  aankleding op de tegels: ${fit.length} van ${items.length} onderdelen: ${JSON.stringify(Object.fromEntries([...new Set(fit.map((o) => o.kind))].map((k) => [k, aantal(k)])))}`);
 }
 
+// --- #1221: botsvormen van kanonnen, tonnen en kogels, en het warmere papier in de weerlaag -------------------------------------
+{
+  const src = (p) => fs.readFileSync(new URL('../game/js/' + p, import.meta.url), 'utf8');
+  const d3 = src('monumentdecor3d.js'), wr = src('weather.js');
+  ok(/MONUMENT_BOTS = \{ kanon: [\d.]+, ton: [\d.]+, kogels: [\d.]+ \}/.test(d3), 'kanon, ton en kogels hebben een botsstraal');
+  ok(/addStaticCollider\('monument-' \+ it\.kind/.test(d3) && /removeProp\(p\)/.test(d3), 'de botsvormen worden gezet en weer opgeruimd');
+  ok(/dropColliders\(e\);\s*live\.delete/.test(d3) && /dropFloor\(e\); dropColliders\(e\)/.test(d3), 'ze gaan mee weg met de aankleding en bij opruimen');
+  ok(/monumentTintAt\(px, py\)/.test(wr) && /_moodTint\.setRGB\(_mood\.tint\[0\] \* \(1 \+ warm\)/.test(wr), 'weather.js geeft een monumentgebied een warmer papier');
+  ok(Z.monumentTintAt(...bz.at) > 0.04 && Z.monumentTintAt(0, 0) === 0, 'het papier is warmer in Bourtange en elders ongemoeid', String(Z.monumentTintAt(...bz.at)));
+  const w0 = Z.monumentTintAt(bz.at[0] + bz.radius + bz.rim * 0.5, bz.at[1]);
+  ok(w0 > 0 && w0 < Z.monumentTintAt(...bz.at), 'uitdoven aan de rand, geen harde grens', String(w0));
+}
+
+// tweede erfgoedgebied (#1221): Appingedam als data-regel, milder dan Bourtange
+{
+  const a = Z.heritageAreaById('appingedam');
+  ok(a && a.traffic && a.traffic.cars === false && a.traffic.bikes === true, 'Appingedam: geen auto, wel fietsen');
+  ok(a && a.decor === false, 'Appingedam: geen vestingaankleding');
+  ok(Z.heritageAreaById('bourtange') && Z.heritageAreaById('bourtange') !== a, 'Bourtange blijft er naast bestaan');
+}
+
 console.log(bad ? `monumentzone_test: ${bad} van ${n} controles mislukt` : `monumentzone_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);

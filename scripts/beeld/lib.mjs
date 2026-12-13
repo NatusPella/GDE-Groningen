@@ -31,7 +31,7 @@ export function validateScenes(cfg) {
     if (s.soort === 'regiescene' && !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(s.regie || '')) fouten.push(`${w}: regiescene heeft een regie (scene-id uit cutpreview) nodig`);
     if (s.soort === 'boot' && (typeof s.model !== 'string' || !Number.isFinite(s.afstand))) fouten.push(`${w}: boot heeft een model en een afstand nodig`);
     if (s.soort === 'menu' && typeof s.tab !== 'string') fouten.push(`${w}: menu heeft een tab nodig`);
-    if (s.acties !== undefined && !(Array.isArray(s.acties) && s.acties.every((a) => a && typeof a === 'object' && ['toets', 'wacht', 'klok', 'weer', 'eval', 'bezitOpen', 'bezitKoop', 'bezitKaart', 'bezitNaarPerceel', 'fietserOmver', 'klim', 'zit', 'gezicht', 'instap', 'camRel', 'werkplaats', 'bezitVee', 'bezitKeten', 'bezitScroll', 'bezitPand'].some((k) => k in a)))) fouten.push(`${w}: acties moeten {toets|wacht|klok|weer|eval} zijn`);
+    if (s.acties !== undefined && !(Array.isArray(s.acties) && s.acties.every((a) => a && typeof a === 'object' && ['toets', 'wacht', 'klok', 'weer', 'eval', 'bezitOpen', 'bezitKoop', 'bezitKaart', 'bezitNaarPerceel', 'fietserOmver', 'klim', 'zit', 'gezicht', 'instap', 'camRel', 'werkplaats', 'bezitVee', 'bezitKeten', 'bezitScroll', 'bezitPand', 'straatEvent'].some((k) => k in a)))) fouten.push(`${w}: acties moeten {toets|wacht|klok|weer|eval} zijn`);
   }
   return fouten;
 }

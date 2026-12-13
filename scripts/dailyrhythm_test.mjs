@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {
   DAY_PARTS, DEST_KINDS, NIGHTLIFE_SPOTS, dayPartOf, isWeekend, effectiveWeekday, weekdayOfGameDay, readClock,
   destWeights, pickDestKind, paceFor, terraceShare, nightlifeScale, arrivalPlan, talkChance, topKinds, walkingUpper,
-  destRange, DEST_NEAR, DEST_FAR, NEAR_SHARE, routeStop, ROUTE_STOP_EVERY_S, dayGroupShare,
+  destRange, DEST_NEAR, DEST_FAR, NEAR_SHARE, routeStop, ROUTE_STOP_EVERY_S, dayGroupShare, isMarketTime, MARKET_DAYS,
 } from '../game/js/dailyrhythm.js';
 
 let n = 0, fails = 0;
@@ -188,6 +188,8 @@ ok(NIGHTLIFE_SPOTS.length === 3 && NIGHTLIFE_SPOTS.every((s) => Number.isFinite(
   ok(maxDur <= 16, 'een stop duurt kort (hooguit 16 s)', maxDur.toFixed(1));
   ok(routeStop(14, 1, 0, [0, 0, 0]) === null && routeStop(14, 1, NaN, [0, 0, 0]) === null, 'zonder tijd geen stop, onzin geeft geen fout');
   ok(dayGroupShare(13, 1) > 0.1 && dayGroupShare(3, 1) === 0 && dayGroupShare(23, 1) === 0, 'groepjes tussen de middag, niet s nachts');
+  ok(isMarketTime(11, 2) && isMarketTime(11, 5) && isMarketTime(11, 6) && !isMarketTime(11, 3) && !isMarketTime(7, 5) && !isMarketTime(18, 5) && !isMarketTime(1, 5) && MARKET_DAYS.length === 3, 'marktdag: di, vr en za overdag');
+  ok(dayGroupShare(12, 5) > dayGroupShare(12, 4) * 1.5 && dayGroupShare(12, 4) > 0, 'op marktdag meer groepjes dan op een gewone dag');
   ok(dayGroupShare(13, 6) > dayGroupShare(13, 1) && dayGroupShare(13, 1, 1) < dayGroupShare(13, 1) * 0.2, 'zaterdag meer, regen bijna niets');
 }
 

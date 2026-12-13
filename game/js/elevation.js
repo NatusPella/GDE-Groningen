@@ -926,6 +926,8 @@ function buildWalls(elev, map, segs = elev.segs) {
           kind: cut ? 'cut' : 'barrier', seg: s,
           low: !joined, fence: false, covered: s.covered,
         };
+        // an earth rampart of a heritage area (Vesting Bourtange, #1221) is a grass slope, not a viaduct: no crash barrier along its crown
+        if (!cut && s.r && s.r.rampart) piece.low = false;
         // a crash barrier on a ramp that runs under the edge of a higher deck (a slip road leaving a viaduct, still inside its footprint for
         // a while): whoever drives on that deck is above it, however near the 2 m window of wallSide it is
         if (!cut && !s.rail) {

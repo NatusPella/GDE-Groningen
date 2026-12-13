@@ -2,6 +2,7 @@
 // (kanonnen, lindebomen, lantaarns, figuranten via missiedecor.js) en ruimt het op als hij ver weg is. 's Avonds branden de
 // lantaarns warm. Elke speler bouwt het zelf uit dezelfde data: niets over het net.
 import { hoofdspeler } from './players.js';
+import { addStaticCollider, removeProp } from './breakables.js';
 import { dayState } from './daynight.js';
 import { registreerAankleding, buildMissionDressing, updateMissionDressing, disposeMissionDressing } from './missiedecor.js';
 import { monumentDecorPlan, monumentDecorItems, fitMonumentDecor } from './monumentdecor.js';
@@ -57,11 +58,26 @@ const live = new Map(); // gebied-id -> { set }
 // Het plan wordt één keer bij missiedecor aangemeld (een bestaande naam blijft staan).
 const kindOf = (id) => 'monument-' + id;
 const registered = new Set();
+// Botsvormen (#1221): een kanon, een ton en een stapel kogels zijn massief; je loopt er niet doorheen en rijdt er niet doorheen.
+// Straal per soort in meters; ze staan er zolang de aankleding er staat en gaan er samen mee weg.
+export const MONUMENT_BOTS = { kanon: 0.85, ton: 0.45, kogels: 0.5 };
+const fitted = new Map(); // gebied-id -> de onderdelen die op de kaart passen (fitMonumentDecor)
+function addColliders(area) {
+  const out = [];
+  for (const it of fitted.get(area.id) || []) {
+    const r = MONUMENT_BOTS[it.kind];
+    if (r) out.push(addStaticCollider('monument-' + it.kind, it.x, it.y, r, 0, 0, false, 1.1));
+  }
+  return out;
+}
+
 function ensureRegistered(area, map) {
   if (registered.has(area.id)) return true;
   // wacht tot de tegels van het gebied er zijn: de plekken worden op de kaart gelegd (water, gebouwen, wegen)
   try { if (!map || !map.roadsNear || !map.roadsNear(area.at[0], area.at[1], 40).length) return false; } catch (e) { return false; }
-  const plan = monumentDecorPlan(area.id, fitMonumentDecor(map, monumentDecorItems(area.id)));
+  const items = fitMonumentDecor(map, monumentDecorItems(area.id));
+  fitted.set(area.id, items);
+  const plan = monumentDecorPlan(area.id, items);
   if (!plan) return false;
   registreerAankleding(kindOf(area.id), plan);
   registered.add(area.id);
@@ -84,12 +100,13 @@ export function updateMonumentDecor(dt, world, scene) {
       if (set) {
         const vloer = buildPleinFloor(area, world.map);
         if (vloer) scene.add(vloer);
-        live.set(area.id, e = { set, on: null, vloer });
+        live.set(area.id, e = { set, on: null, vloer, bots: addColliders(area) });
       }
     }
     if (e && d > area.radius + DROP_R) {
       disposeMissionDressing(e.set);
       dropFloor(e);
+      dropColliders(e);
       live.delete(area.id);
       continue;
     }
@@ -101,6 +118,12 @@ export function updateMonumentDecor(dt, world, scene) {
   }
 }
 
+function dropColliders(e) {
+  if (!e || !e.bots) return;
+  for (const p of e.bots) removeProp(p);
+  e.bots = null;
+}
+
 function dropFloor(e) {
   if (!e || !e.vloer) return;
   if (e.vloer.parent) e.vloer.parent.remove(e.vloer);
@@ -110,7 +133,7 @@ function dropFloor(e) {
 }
 
 function disposeMonumentDecor() {
-  for (const e of live.values()) { disposeMissionDressing(e.set); dropFloor(e); }
+  for (const e of live.values()) { disposeMissionDressing(e.set); dropFloor(e); dropColliders(e); }
   live.clear();
 }
 

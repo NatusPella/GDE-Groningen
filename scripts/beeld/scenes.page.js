@@ -185,6 +185,14 @@ async function bsMain() {
       else if (a.bezitKaart) await bezit.kaart();
       else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); let d = bezit.eerste; if (a.paal) { const r = (await import('/js/bezitlive.js')).getBezit().parcels[bezit.eerste.id]; const c = r && (r.c || r.a); if (c) d = { x: c[0], y: c[1] }; } placePlayer(d.x, d.y); await rustig(); if (a.cam) camOp(d, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
       else if (a.werkplaats) { const TW = await import('/js/tuningworkshopui.js'); if (!TW.openTuningWorkshop(world, player.inVehicle, {})) throw new Error('werkplaats opent niet (geen eigen voertuig?)'); await wacht(a.beelden || 30); }
+      else if (a.straatEvent) {   // #1316, #1381-#1384: een straatscene van soort id bij de speler zetten en de camera erop richten
+        const SE = await import('/js/streeteventlive.js');
+        const ev = SE.forceStreetEvent(world, a.straatEvent);
+        if (!ev) throw new Error('geen plek voor straatscene ' + a.straatEvent);
+        await wacht(a.beelden || 60);
+        camOp({ x: ev.x, y: ev.y }, { cam: a.cam || [-6, 5, 2.2], kijk: a.kijk || [0, 0, 1.2], fov: a.fov || 55 });
+        await wacht(15);
+      }
       else if (a.toets) await press(a.toets, a.beelden || 2);
       else if (a.wacht) await wacht(a.wacht);
       else if (a.klok != null) clock(a.klok);
@@ -417,7 +425,11 @@ async function bsMain() {
         await acties(s.acties);
         await wacht(5);
       } else throw new Error('onbekende soort: ' + s.soort);
+      // een foutmelding van het spel (fouttoast.js) in beeld: de tekst in de uitslag zetten en de kaart weghalen, zodat de volgende scene schoon is
+      const fe = document.querySelector('.frame-error');
+      if (fe) { const pre = fe.querySelector('pre'); extra.paginafout = pre ? pre.textContent.slice(0, 400) : 'foutmelding'; }
       await png(s.id);
+      if (fe && fe.parentNode) fe.parentNode.removeChild(fe);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }
     { const fe = document.querySelector('.frame-error pre'); if (fe && fe.textContent && !uit.frameError) { uit.frameError = fe.textContent; uit.frameErrorBij = s.id; logc('FOUTKAART bij ' + s.id + ': ' + fe.textContent); } } // de foutkaart van het spel (fouttoast.js): welke fout en bij welke scene
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MOOD_AREAS, MOOD_IDS, MOOD_LOOK, MOOD_HAZE_MAX, MOOD_EASE_S, areaMoodWeights, areaMoodId, areaMoodLook } from '../game/js/areamood.js';
+import { sunGlow } from '../game/js/weatherlook.js';
 import { wgsToWorld } from '../game/js/rdnew.js';
 import { easeTo } from '../game/js/weersmooth.js';
 
@@ -152,6 +153,30 @@ ok(Object.keys(MOOD_AREAS).join() === MOOD_IDS.join() && Object.keys(MOOD_LOOK).
   const wad = areaMoodLook({ wad: 1 }, 2), veen = areaMoodLook({ veen: 1 }, 2);
   const zen = (l) => l.tint.map((t) => 1 + (t - 1) * k);
   ok(Math.abs(zen(wad)[2] - zen(veen)[2]) > 0.05, 'de avondlucht aan de Waddenkust is blauwer dan in de Veenkoloniën', JSON.stringify([zen(wad), zen(veen)]));
+}
+
+// #1291: de avondlucht aan de horizon (zon net onder de rand, 21.00) is per streek herkenbaar anders, zoals weather.js hem opbouwt:
+// horizon = basis x tint, daarna een stuk richting de gloed (kleur x glowTint). Elk paar verschilt minstens 0,06 in RGB-afstand.
+{
+  const src = fs.readFileSync(path.join(ROOT, 'game/js/weather.js'), 'utf8');
+  ok(src.includes('glow.color[0] * gt[0]') && src.includes('_mood.glowTint'), 'weather.js geeft de gloed de streekkleur');
+  const base = [0.78, 0.56, 0.62];
+  const dusk = (w, elev) => {
+    const l = areaMoodLook(w, elev, {});
+    const h = base.map((c, i) => c * l.tint[i]);
+    const g = sunGlow(elev, 0), k = Math.min(0.5, g.strength * 0.35 * l.glow);
+    return h.map((c, i) => c + (Math.min(1, g.color[i] * l.glowTint[i]) - c) * k);
+  };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  for (const elev of [4, 0, -3]) {
+    const set = { stad: dusk({}, elev), wad: dusk(alleen('wad'), elev), lauwers: dusk(alleen('lauwers'), elev), veen: dusk(alleen('veen'), elev) };
+    const ids = Object.keys(set);
+    let min = 9;
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) min = Math.min(min, dist(set[ids[i]], set[ids[j]]));
+    ok(min >= 0.06, `zon ${elev} graden: elke streek heeft een eigen avondlucht`, min.toFixed(3));
+    if (elev === 0) console.log('  avondhorizon bij zon 0 graden:', JSON.stringify(Object.fromEntries(ids.map((k) => [k, set[k].map((v) => +v.toFixed(2))]))), 'kleinste verschil', min.toFixed(3));
+  }
+  for (const id of MOOD_IDS) { const g = MOOD_LOOK[id].glowTint; ok(g.length === 3 && g.every((v) => v > 0.4 && v < 1.4), `${id}: glowTint begrensd`); }
 }
 
 console.log(`areamood_test: ${n - fails}/${n} ok`);
