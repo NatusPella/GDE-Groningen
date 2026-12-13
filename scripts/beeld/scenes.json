@@ -452,6 +452,88 @@
           "bezitPand": true
         }
       ]
+    },
+    {
+      "id": "land-weide-niet-gekocht",
+      "titel": "Landelijkheid: een niet gekochte weide met kavels, vee en hooibalen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "cam": [
+        -45,
+        -45,
+        10
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "land-akker-niet-gekocht",
+      "titel": "Landelijkheid: een niet gekochte akker met gewassen (#1438)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "cam": [
+        60,
+        -40,
+        14
+      ],
+      "kijk": [
+        0,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "wacht": 120
+        }
+      ]
+    },
+    {
+      "id": "boer-akker-wereld",
+      "titel": "Boerderij: een gekochte akker in de wereld met veldmarkering (#1005)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "a"
+        },
+        {
+          "bezitNaarPerceel": true,
+          "cam": [
+            -30,
+            -30,
+            12
+          ],
+          "kijk": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wacht": 120
+        }
+      ]
     }
   ]
 }
