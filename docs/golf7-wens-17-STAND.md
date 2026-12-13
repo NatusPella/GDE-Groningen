@@ -5,3 +5,4 @@ Branch `golf7-wens-17` (van integratie-0.73). Per issue: status, commit, test, w
 | Issue | Status | Commit | Test | Niet gezien |
 |---|---|---|---|---|
 | #1654 | gedeeltelijk (seededRandom verhuisd) | zie git log | scripts/seededrandom_test.mjs | geen laadtijd of heap gemeten |
+| #1670 | gedeeltelijk (verkeer, voetgangers en dieren schalen al mee in integratie-0.73 via worldDensity, simload en TOTAL_BUDGET; nu ook rook, vonken en losse lichamen per stand) | zie git log | scripts/fx_laag_test.mjs | geen meting op een zwakke pc; kleine allocaties per beeld niet gedaan |

@@ -7,6 +7,7 @@ import { hoofdspeler } from './players.js';
 import { hapticEvent } from './haptics.js';
 import { effectsFor } from './a11ylogic.js';
 import { getSettings } from './settings.js';
+import { fxCap } from './qualityladder.js';
 import { reducedMotion } from './motion.js';
 import { makeFootFx, tickFootFx, dustLook, footLandPuffs, footLandSpeed, footLandSize, footLandDip, vehicleLandFx } from './landfeel.js';
 
@@ -224,7 +225,7 @@ function initSmoke(scene) {
 // r,g,b 0..1 (sRGB); s0 -> s1 is the diameter over life (metres); lift is upward accel.
 function spawnSmoke(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, drag = 1.5, lift = 0.3, glow = 0) {
   const i = smoke.next;
-  smoke.next = (i + 1) % SMOKE_MAX;
+  smoke.next = (i + 1) % fxCap(SMOKE_MAX, getSettings().quality); // #1670: Laag houdt minder rook levend
   smoke.x[i] = x; smoke.y[i] = y; smoke.z[i] = z;
   // never below the surface it came from (a car down in the sunken ring
   // smokes down there, not at street level)
@@ -334,7 +335,7 @@ function dropFloor(x, z, floor) {
 
 function spawnSpark(x, y, z, vx, vy, vz, life, floor = floorUnder(x, y, z)) {
   const i = spark.next;
-  spark.next = (i + 1) % SPARK_MAX;
+  spark.next = (i + 1) % fxCap(SPARK_MAX, getSettings().quality);
   spark.x[i] = x; spark.y[i] = y; spark.z[i] = z; spark.floor[i] = floor;
   spark.vx[i] = vx; spark.vy[i] = vy; spark.vz[i] = vz;
   spark.age[i] = 0; spark.life[i] = life;

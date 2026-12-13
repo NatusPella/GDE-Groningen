@@ -1,4 +1,6 @@
 import { hoofdspeler } from './players.js';
+import { getSettings } from './settings.js';
+import { bodyCap } from './qualityladder.js'; // #1670
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import { probe } from './hitchprobe.js';
@@ -494,7 +496,7 @@ function spawnBody(p, hit) {
   if (!root || !p.makeMesh) return;
   const mesh = p.makeMesh(p);
   if (!mesh) return;
-  while (bodies.length >= MAX_BODIES) removeBody(bodies[0]);
+  while (bodies.length >= Math.min(MAX_BODIES, bodyCap(getSettings().quality))) removeBody(bodies[0]);
   mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   const inner = new THREE.Group();
   inner.add(mesh);
