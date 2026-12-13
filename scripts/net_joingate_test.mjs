@@ -282,5 +282,30 @@ await t('zonder host geeft vraagKamer een fout, en de antwoorden in het postvak 
   gate.stop();
 });
 
+// ----- audit 13-12: een sessie met wachtwoord geeft alleen een kamer aan wie het al in het verzoek meestuurt
+await t('een sessie met wachtwoord: zonder of met een fout wachtwoord komt er geen kamer; met het juiste wel', async () => {
+  const hub = nepBroker(), kamers = [];
+  const gate = bedienKamer({ id: ID, hostKeyPair: HOST, maakSignaler: hub.signaler, onKamer: async (room) => { kamers.push(room); }, wachtwoord: () => 'geheim1' });
+  await tick(30);
+  for (const ww of ['', 'verkeerd']) {
+    let fout = '';
+    try { await wachtOp(vraagKamer({ id: ID, hostKey: HOST_KEY, maakSignaler: hub.signaler, wacht: 400, wachtwoord: ww }), hub); } catch (e) { fout = e.message; }
+    assert.match(fout, /antwoordt niet/, 'geen kamer voor wachtwoord "' + ww + '"');
+  }
+  assert.equal(kamers.length, 0, 'de host heeft geen enkele kamer geopend (en dus geen IP-adres in een aanbod gezet)');
+  const room = await wachtOp(vraagKamer({ id: ID, hostKey: HOST_KEY, maakSignaler: hub.signaler, wacht: 3000, wachtwoord: 'geheim1' }), hub);
+  assert.match(room, ROOM_RE); assert.equal(kamers.length, 1, 'met het juiste wachtwoord komt er precies één kamer');
+  gate.stop();
+});
+await t('een sessie zonder wachtwoord blijft werken zoals voorheen, en het wachtwoord staat niet leesbaar in het verzoek', async () => {
+  const hub = nepBroker(), kamers = [];
+  const gate = bedienKamer({ id: ID, hostKeyPair: HOST, maakSignaler: hub.signaler, onKamer: async (room) => { kamers.push(room); } });
+  await tick(30);
+  const room = await wachtOp(vraagKamer({ id: ID, hostKey: HOST_KEY, maakSignaler: hub.signaler, wacht: 3000, wachtwoord: 'nietleesbaar' }), hub);
+  assert.match(room, ROOM_RE);
+  assert.ok(!hub.publishes.some((x) => x.includes('nietleesbaar')), 'het wachtwoord gaat nooit leesbaar over de brokers');
+  gate.stop();
+});
+
 console.log(`net_joingate_test: ${n}/${n} ok`);
 process.exit(0);
