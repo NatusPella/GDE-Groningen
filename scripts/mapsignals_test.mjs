@@ -75,7 +75,7 @@ t('de eerste-keer-uitleg komt één keer en daarna nooit meer; per speler (de ui
   assert.ok(js.includes('uitlegNietMeer(id)') && js.includes('zetUitlegNietMeer(id)'), 'de bestaande uitleg-opslag; "Uitleg opnieuw tonen" wist hem');
 });
 
-t('Beweging beperken: de gele rand blijft staan zonder animatie, de tekst blijft', () => {
+t('Minder beweging: de gele rand blijft staan zonder animatie, de tekst blijft', () => {
   const css = lees('game/js/hud_panel.css');
   assert.ok(/prefers-reduced-motion: reduce\) \{ #hud \.hud-minimap-wrap\.ontdek \{ animation: none/.test(css));
   assert.ok(/html\.reduce-motion #hud \.hud-minimap-wrap\.ontdek \{ animation: none/.test(css));
@@ -89,7 +89,7 @@ t('de legenda: elk signaal een rij met titel, uitleg, plek en geluid in woorden;
     assert.ok(html.includes(s.titel.replace(/&/g, '&amp;')), `${s.id}: titel`);
   }
   assert.ok(html.includes('Geen geluid') && html.includes('Geluid: zacht pling'), 'ook het geluid in woorden');
-  assert.ok(html.includes('Beweging beperken'), 'de legenda zegt wat Beweging beperken doet');
+  assert.ok(html.includes('Minder beweging'), 'de legenda zegt wat Minder beweging doet');
   assert.ok(!/undefined|NaN/.test(html));
   const pm = lees('game/js/pausemenu.js');
   assert.ok(pm.includes('data-kaartsignalen') && pm.includes('legendHtml('), 'pausemenu: Hints & uitleg > Kaartsignalen');

@@ -19,7 +19,7 @@ ok(uitnodigingVorm(null) === null, 'zonder uitnodiging niets');
 ok(MEEDOEN_KNOPPEN.every((k) => /^[a-z]$/.test(k.toets)), 'de toetsen zijn kleine letters, zoals inp.wasPressed ze kent');
 
 const hud = rd('game/js/coophud.js');
-ok(/ds-z-knop cp-meedoen-knop/.test(hud) && /ds-z-toets/.test(hud), 'coophud tekent een knop met een toetsplaatje erin');
+ok(/ds-z-knop cp-meedoen-knop/.test(hud) && /ds-z-knop__toets/.test(hud), 'coophud tekent een knop met een toetsplaatje erin');
 ok(/sendKey\('keydown', k\.dataset\.k, 'touch'\); sendKey\('keyup', k\.dataset\.k, 'touch'\)/.test(hud), 'de knop stuurt keydown en keyup, nooit een los keydown');
 const css = rd('game/js/samenspelen.css');
 ok(/\.cp-meedoen \{ pointer-events: auto;/.test(css), 'de bon laat klikken toe (menu.css zet pointer-events uit)');

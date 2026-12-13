@@ -240,7 +240,7 @@ export const FY = {
   // akte 5 (WP6): de vergunning in drievoud en de jas van Mem
   'Zijn vergunning voor morgen. Evenement "Foar Mem", Oude Boteringestraat, vanaf half drie. Gesloten voor verkeer.': 'Zijn vergunning voor morgen. Evenement "Voor oma", Oude Boteringestraat, vanaf half drie. Gesloten voor verkeer.',
   'Mem zegt elke zomer jas. Het enige wat hetzelfde bleef.': 'Mem (zo noemt heel Fryslân haar) zegt elke zomer jas. Het enige wat hetzelfde bleef.',
-  'Mem zegt elke zomer jas. Ook toen ik niets meer van me liet horen.': 'Mem (zo noemt heel Fryslân haar) zegt elke zomer jas. Ook toen ik niets meer van me liet horen.',
+  'Mem zegt elke zomer jas. Ook toen ik niets meer van me liet horen.': 'Mem (zo noemt Fryslân haar) zegt elke zomer jas. Ook toen ik niets meer van me liet horen.',
   'Mem weer?': 'Mem (zo noemt heel Fryslân haar) weer?',
   'Wie is Mem?': 'Wie is Mem?',
 };
