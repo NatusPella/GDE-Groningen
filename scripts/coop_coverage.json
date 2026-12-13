@@ -2420,6 +2420,10 @@
    "reden": "Pure regel voor het rangmoment aan het eind van een dienst-stap (story.js): een verhaalstap is per speler (#429), de rangscene speelt lokaal voor wie de dienst deed en wacht tot het kalm is; geen state over het net, geen bericht."
   },
   {
+   "glob": "landinggrade",
+   "reden": "Pure rekenregel voor het landingscijfer (planeflight.js toont de kaart): het cijfer en het record zijn van de speler die vloog; de host rekent de kist van een gast met dezelfde regels en stuurt hem het cijfer als korte melding (world.coopMeld), zijn record blijft in zijn eigen save en niets is een hostrecht; valt iemand weg, dan is er geen kaart en geen verlies."
+  },
+  {
    "glob": "planecockpit",
    "reden": "Alleen weergave: het minimale vliegpaneel tekent de data van planeassist.js voor de eigen speler; geen toestand, beloning of bericht over het net."
   },

@@ -14,7 +14,11 @@ import { isInWater } from './util.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { levelShadow } from './shadowlevel.js';
 import { attachPlane, flyPlaneVehicle, idlePlane, makeStrip, planeStatus } from './planecontrol.js';
-import { veldBaan } from './arcadeplane.js';
+import { veldBaan, PLANE } from './arcadeplane.js';
+import { gradeLanding, landingKaart, landingRegel, landingRecordId, terugblikPose, TERUGBLIK_DUUR } from './landinggrade.js';
+import { showCard as toonKaart } from './hudcards.js';
+import { recordChallengeResult } from './achievements.js';
+import { startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.js';
 import { DEALER, EELDE_STRIP } from './planeclear.js';
 import { instrumentData, maakPaneel, zomerWind, windRichting, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
 import { getDifficultyLevel } from './difficulty.js';
@@ -210,6 +214,37 @@ export function updatePlaneShadow(mesh, v, groundZ) {
   return sh;
 }
 
+// De landingskaart (golf 4, g4): het cijfer van de landing op een baan, met het record van dat veld en een korte terugblik van opzij.
+// De lessen van de vliegschool hebben hun eigen medaille (schoolKist), een landing naast een baan geeft geen kaart.
+function landingBeoordeel(w, v) {
+  const p = v.plane;
+  const veld = (w.planeVelden || []).find((f) => f.strip && f.strip.contains(p.x, p.y));
+  if (!veld || !p.landData || v.schoolKist) return null;
+  const cijfer = gradeLanding({ ...p.landData, stall: PLANE.stall, strip: veld.strip, x: p.x, y: p.y });
+  return cijfer ? { veld, cijfer } : null;
+}
+
+let terugblik = null;   // { t, touch, v, heading } zolang de terugblik loopt
+function landingKaartToon(w, v) {
+  const r = landingBeoordeel(w, v);
+  if (!r) return false;
+  const rec = recordChallengeResult(w, landingRecordId(r.veld.id), { value: r.cijfer.cijfer, medal: r.cijfer.medaille });
+  const kaart = landingKaart(r.cijfer, r.veld.naam, rec);
+  if (!kaart) return false;
+  toonKaart(w, { kind: r.cijfer.medaille ? 'prestatie' : 'tip', kicker: kaart.kicker, title: kaart.title, body: kaart.body, duration: 6, key: 'landing', voice: false });
+  if (!terugblik && !r.cijfer.hard && !cameraTakeActive()) {
+    const p = v.plane;
+    const touch = { x: p.x, y: p.y, z: v.groundZ ?? p.z };
+    if (startCameraTake('landing', (t) => terugblikPose(touch, { x: v.x, y: v.y, z: v.z ?? p.z }, p.heading, t), { letterbox: false })) terugblik = { t: 0 };
+  }
+  return true;
+}
+function terugblikTik(w, dt, pv) {
+  if (!terugblik) return;
+  terugblik.t += dt;
+  if (terugblik.t >= TERUGBLIK_DUUR || !pv || !pv.isPlane) { stopCameraTake('landing'); terugblik = null; }
+}
+
 function updatePlanes(dt, w) {
   if (!dt) return;
   const gh = groundOf(w.map);
@@ -235,7 +270,15 @@ function updatePlanes(dt, w) {
   }
   if (pv && pv.isPlane && pv.plane && pv.plane.landing && w.time - msgAt > 3) {
     msgAt = w.time;
-    w.addMessage(pv.plane.landing === 'zacht' ? 'Zachte landing!' : 'Harde landing, maar heel', 3, { kind: 'tip' });
+    if (!landingKaartToon(w, pv)) w.addMessage(pv.plane.landing === 'zacht' ? 'Zachte landing!' : 'Harde landing, maar heel', 3, { kind: 'tip' });
+  }
+  terugblikTik(w, dt, pv);
+  // een gast die de Kist van de host bestuurt: het cijfer als korte melding (zijn record blijft bij de host staan)
+  for (const v of w.vehicles) {
+    if (!v.isPlane || v === pv || !v.plane || !v.plane.landing || !(v.coopBestuurder > 0) || !w.coopMeld || (w.time - (v._landMeldAt || -9)) < 3) continue;
+    v._landMeldAt = w.time;
+    const r = landingBeoordeel(w, v);
+    if (r) w.coopMeld(v.coopBestuurder, landingRegel(r.cijfer));
   }
   // uitleg bij het instappen: een keer per sessie per toestel, in tekst
   if (pv && pv.isPlane && pv !== uitgelegd) { uitgelegd = pv; w.addMessage(assistVoor(pv) ? UITLEG_ONTSPANNEN : UITLEG_INSTAPPEN, 9, { kind: 'tip' }); }

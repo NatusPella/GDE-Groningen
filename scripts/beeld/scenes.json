@@ -5851,6 +5851,21 @@
           "wacht": 20
         }
       ]
+    },
+    {
+      "id": "g4-landingskaart",
+      "titel": "Landingskaart met cijfer en record (g4)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const g=await import('./js/landinggrade.js'); const c=await import('./js/hudcards.js'); const r=g.gradeLanding({sink:1.4,speed:27,stall:22,strip:{x:0,y:0,heading:0,length:520,width:34},x:96,y:3}); const k=g.landingKaart(r,'Eelde',{newBest:true,prevBest:6.2}); c.showCard(window.__world||window.world||null,{kind:'prestatie',kicker:k.kicker,title:k.title,body:k.body,duration:8,key:'landing',voice:false}); await new Promise(r=>setTimeout(r,600));"
+        },
+        {
+          "wacht": 20
+        }
+      ]
     }
   ]
 }

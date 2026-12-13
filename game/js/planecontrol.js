@@ -81,6 +81,7 @@ export function flyPlaneVehicle(v, dt, isDown, groundAt, onRunway, wind = null, 
   stepPlane(p, inp, dt, groundAt, onRunway, specFor(v, PLANE));
   // de hulp mag het gas zelf hebben opgevoerd: de balk en de gashendel volgen dat
   if (assist && !p.onGround && v.planeCtl && p.throttle > v.planeCtl.thr) v.planeCtl.thr = p.throttle;
+  if (p.landing && !was) p.landData = { sink: -vz0, speed: sp0, hard: p.landing === 'hard' }; // voor de landingskaart (landinggrade.js)
   if (p.landing === 'hard' && !was) hitAir(v, landingHit(-vz0, sp0, PLANE), 'gestel'); // een harde landing kost het gestel een stuk
   if (p.crashed) { crashAir(v, Math.min(1, 0.55 + Math.max(0, -vz0) / 20), roll0, pitch0); v.health = 0; v.wrecked = true; }
   syncToVehicle(v);
