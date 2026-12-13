@@ -504,6 +504,11 @@ export function setStatListener(fn) {
   statListener = typeof fn === 'function' ? fn : null;
 }
 // gebiedenlive.js (#414) hears every new unique (a find, a secret) too.
+// speellijstenlive.js (#1672) hears every unlocked achievement.
+let unlockListener = null;
+export function setUnlockListener(fn) {
+  unlockListener = typeof fn === 'function' ? fn : null;
+}
 let uniekListener = null;
 export function setUniekListener(fn) {
   uniekListener = typeof fn === 'function' ? fn : null;
@@ -650,6 +655,7 @@ export function unlockAchievement(w, id, { silent = false } = {}) {
   }
   checkGoals((x) => !!x.count);
   checkMilestones(a.cat, silent);
+  if (unlockListener && !silent) unlockListener(world, id);
   return true;
 }
 

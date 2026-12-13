@@ -11,7 +11,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import {
   initAchievements, recordStat, setStatMax, recordUnique, unlockAchievement, recordMissionResult,
   getSaveSet, addToSaveSet, isUnlocked, hasUnique, MISSION_GOALS, GOLD_DAMAGE, SILVER_DAMAGE, MEDALS, EIERBAL_TOTAL, formatMissionTime,
-  ACHIEVEMENTS, getAchievementSummary, setStatListener, setUniekListener, achievementsGated, lifetimeSnapshot,
+  ACHIEVEMENTS, getAchievementSummary, setStatListener, setUniekListener, setUnlockListener, achievementsGated, lifetimeSnapshot,
   setGebiedStand,
 } from './achievements.js';
 import { vehicleContacts } from './vehicle.js';
@@ -25,6 +25,7 @@ import { getScene } from './scene3d.js';
 import { makeDriveFeel, driveFeelHit, driveFeelJump, driveFeelNear, nearText, jumpText } from './rakelings.js'; // rakelings and the jump bonus: one rule set for every driver (multiplayerfeel.js runs it for guests)
 import { chipPopup } from './stunthud.js';
 import { noteMoney } from './finance.js';
+import { speellijstOpPrestatie } from './speellijstenlive.js';
 import { initVisboek } from './visboeklive.js';
 import { initLoopbaan, loopbaanOpStat, loopbaanKm, loopbaanTel, getProfiel } from './loopbaanlive.js';
 import { initGebieden, updateGebieden, gebiedenOpVondst, getOverzicht, bezoekPlek } from './gebiedenlive.js';
@@ -113,6 +114,7 @@ export function initAchievementTracker(w) {
   setStatListener(loopbaanOpStat);
   initGebieden({ gate: achievementsGated, bron: maakBron(w) }); // gebieden veroveren (#414)
   setUniekListener(gebiedenOpVondst);
+  setUnlockListener(speellijstOpPrestatie); // #1672: de speellijsten van het zomerprogramma
   setGebiedStand(gebiedStand); // de ringen bij de prestaties van buurt tot provincie (#435)
   contactCursor = vehicleContacts.head;
   w.onRespawn.push((ww, { busted }) => {

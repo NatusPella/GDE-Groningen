@@ -2349,6 +2349,18 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "seededrandom",
+   "reden": "Golf 7 #1654: pure seed-functie (mulberry32), dezelfde reeks bij dezelfde seed voor elke speler; geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "onehandpresets",
+   "reden": "Golf 7 #1656: pure voorinstellingen voor de toetsindeling van dit apparaat (setting keyBinds); lokaal per speler, niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "speellijsten*",
+   "reden": "Golf 7 #1672: speellijsten van eigen prestaties (per apparaat, zoals de prestaties) met een eenmalige beloning in de eigen portemonnee; een gast telt zijn eigen uitdagingen, niets in de snapshot, geen hostrecht."
+  },
+  {
    "glob": "sportplekken",
    "reden": "Golf 3 F8: pure kaartdata van echte sport- en vrijetijdsplekken (zelfde bestand bij elke speler, geen spelstaat, opslag of netwerk); elke speler leest dezelfde plekken, geen hostrecht."
   },
