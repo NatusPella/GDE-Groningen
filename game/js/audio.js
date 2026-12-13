@@ -48,6 +48,7 @@ import { stingNoten, stingDuur, createStingGate } from './stings.js';
 import { GMUSIC_VOLUME, masterGain, musicVolume, musicBusGain, volumeValue } from './sfx/volume.js';
 import { dempMelding, stemNiveau } from './coopgeluid.js';
 import { hoofdspeler } from './players.js';
+import { onReset } from './lifecycle.js';
 import { setVehicleVoices, buildEngineVoice, buildHeliVoice, buildEarlyReflections, buildSquealVoice, buildRumbleVoice, buildScrapeVoice } from './audio/vehiclevoices.js';
 import { setWaterHost, updateSailing, updatePaddling, noMotor, sailPowered } from './audio/water.js';
 // De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die
@@ -3355,8 +3356,14 @@ export function updateAudio(dt, world) {
   if (!menuAudio) guarded('gmusic', () => updateGMusic(dt, world));
 }
 
+// A loaded save changes health, money and armour at once: the change detectors start again from the loaded values, so a save
+// with less health gives no cry of pain and one with more money no cash chime (audit state machines 13-12, nr. 39).
+let reprime = false;
+onReset('load', 'audio-detectors', () => { reprime = true; });
+
 function updateWorldAudio(dt, world) {
   updateListener(world);
+  if (reprime) { reprime = false; primeWorld(world); }
   updateWorldEvents(world);
   const pickupOut = () => { const p = hoofdspeler(world); return spatialAt(p.x, p.y); };
   if (world.health < prev.health) playPlayerHurt();

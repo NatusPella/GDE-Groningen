@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
@@ -632,7 +633,7 @@ function end(w, { quit = false } = {}) {
   if (!g) return;
   game = null;
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w, 'kermis');
   document.body.classList.remove('kermis-on');
   simHudTik(0, null);
   if (built.kolom) { getScene().remove(built.kolom); built.kolom.geometry.dispose(); built.kolom.material.dispose(); built.kolom = null; } // de scène is na de rit weer zoals ervoor
@@ -755,7 +756,7 @@ function camera(w) {
   // per seconde, niet per beeld (#436): dezelfde tijd is dezelfde beweging, ook op een traag scherm
   const f = easeStep(0.1, g.dt), fa = easeStep(0.18, g.dt);
   for (const key of ['x', 'y', 'z']) { g.cam.pos[key] += (pos[key] - g.cam.pos[key]) * f; g.cam.at[key] += (at[key] - g.cam.at[key]) * fa; }
-  w.cameraOverride = { position: { ...g.cam.pos }, lookAt: { ...g.cam.at }, fov: 62, cut: true };
+  claimCamera(w, 'kermis', { position: { ...g.cam.pos }, lookAt: { ...g.cam.at }, fov: 62, cut: true });
 }
 
 // --- HUD -------------------------------------------------------------------------------------
@@ -907,7 +908,7 @@ function endOnline(w, { quit = false, extern = false } = {}) {
   const mijnScore = (g.sim.autos[g.mine] || {}).score | 0;
   if (g.online === 'host' && !extern) res = wedHostLiveEind(w, g.sim, { gestopt: quit });
   w.cinematicHidePlayers = false;
-  w.cameraOverride = null;
+  releaseCamera(w, 'kermis');
   document.body.classList.remove('kermis-on');
   simHudTik(0, null);
   if (built) {

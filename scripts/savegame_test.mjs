@@ -289,7 +289,7 @@ const startNewSlot = (scope) => new Function('scope', `with (scope) {
 
 ok(() => {
   const calls = [];
-  const scope = { newSlotName: () => 'Spel van 19 nov', takenNames: () => [], createSlot: (ls, name, want, fresh) => { calls.push(['create', ls, want, fresh]); return 4; }, bindSlot: () => calls.push(['bind']), clearSafe: () => calls.push(['clear']), legacyCardSeen: false, spelId: '', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
+  const scope = { newSlotName: () => 'Spel van 19 nov', takenNames: () => [], createSlot: (ls, name, want, fresh) => { calls.push(['create', ls, want, fresh]); return 4; }, bindSlot: () => calls.push(['bind']), clearSafe: () => calls.push(['clear']), liftBootBlock: () => {}, legacyCardSeen: false, spelId: '', speelbeurt: '', nieuwSpelId: () => 'sp-nieuw01' };
   assert.equal(startNewSlot(scope)(), true);
   assert.deepEqual(calls, [['create', null, 0, true], ['clear'], ['bind']], 'een nieuw spel maakt een lege plek, leegt laatsteGoed en bindt die');
   assert.equal(scope.spelId, 'sp-nieuw01', '11-12: een nieuw spel krijgt een eigen spel-id (eigen automatische en eigen saves)');

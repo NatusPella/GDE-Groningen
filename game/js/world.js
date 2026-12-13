@@ -7,6 +7,7 @@ import { scaleFine } from './difficulty.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { isMissionActive } from './missionquery.js';
 import { missionFailFine } from './missioncheckpoint.js';
+import { runReset } from './lifecycle.js';
 import { placeNear, herplaats } from './placenear.js'; // P28: plaatsing die op de tegels wacht
 
 export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0, inbraken: 0, inbraakBuit: 0 };
@@ -143,4 +144,5 @@ export function respawnPlayer(world, { busted = false, moneyPenalty = 0, announc
   if (!announced) world.addMessage(busted ? 'OPGEPAKT' : NEER_MELDING, 3.5);
   if (pick.name) world.addMessage(at && at.message ? at.message : `Je respawnt bij ${pick.name}`, 4);
   for (const fn of world.onRespawn) fn(world, { busted });
+  runReset('respawn', world, { busted }); // what modules registered themselves (lifecycle.js): the photo mode, the wheels
 }

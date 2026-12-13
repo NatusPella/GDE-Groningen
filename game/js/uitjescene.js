@@ -2,6 +2,7 @@
 // eigen regie hadden, krijgen een korte onthulling (3-5 s) met dezelfde
 // vlaggen, skip-ervaring en opruiming als de dorpsuitjes (dorpsuitjes.js
 // `scene()`). Geen nieuwe scènetaal: dit is playCinematic met één standaard.
+import { releaseCamera } from './camerahouder.js';
 import { playCinematic } from './cinematics.js';
 
 // Bouwt de standaard-cinematic. `lines` is [{ speaker, text }] of [who, text].
@@ -20,7 +21,7 @@ export function uitjeScene(w, {
     },
     onEnd(skipped, replaced) {
       if (hide) { w.cinematicHidePlayers = false; w.cinematicHideNav = false; }
-      w.cameraOverride = null;
+      releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
       if (onEnd) onEnd(skipped, replaced);
     },
   });

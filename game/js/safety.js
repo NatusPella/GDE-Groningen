@@ -26,6 +26,7 @@ import { quitTrainDrive } from './traindrive.js';
 import { quitRunningActivities } from './busy.js';
 import { abortPostgameChallenge } from './postgame.js';
 import { skipStoryContact } from './storycontact.js';
+import { runReset } from './lifecycle.js';
 
 const RESPAWN_MAX_S = 25;
 const FALL_LIMIT = -16; // the deepest road (the aqueduct) is at -11 m
@@ -96,6 +97,7 @@ export function resetWalker(a, x, y, gz) {
   a.vx = 0; a.vy = 0;
   a.z = 0; a.vz = 0;
   if ('gz' in a) a.gz = gz;
+  if (a.water && a.leaveWater) a.leaveWater(); // also the dive state (depth, air): it survived "Vastgelopen" (audit state machines 13-12, nr. 34)
   a.water = null; a.swimming = false; a.swimTilt = 0;
   a.climb = null; a.climbSpot = null; a.canClimbOut = false; a.waterTime = 0;
   a.vault = null;
@@ -169,6 +171,7 @@ export function releaseAll(w = world) {
   run('shop', () => { if (isShopOpen()) closeShopMenu({ save: false }); });
   run('train', () => quitTrainDrive(w));
   run('contact', () => skipStoryContact());
+  runReset('stuck', w); // what modules registered themselves (lifecycle.js): the photo mode, the wheels
   w.minigameUntil = 0;
   return true;
 }

@@ -55,6 +55,7 @@ import { farmWageHook } from './latehooks.js'; // het open loon van een gast op 
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd, erfGezocht } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
+import { runReset } from './lifecycle.js';
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, keuzeStemSec, schoneHelptijd, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
@@ -320,6 +321,8 @@ function endCoop(world) {
   world.coopTreinMeld = null; world.coopTreinHud = null; world.coopTreinHudView = null; world.coopTrein = null; world.coopTreinDeur = false; world.coopTreinWaak = false; world.coopTreinWalk = null; world.coopTreinWalkMeld = null; // de treinpassagier-haak, -stand, de deuren/waak en de looppositie van de conducteur horen bij de sessie (#492)
   world.coopVraag = null; world.coopStem = null; world.coopStemBeantwoord = null; world.coopKeuze = null; world.coopMoeilijkheidVoorstel = null; world.coopVerzoek = null; world.coopCheatsOk = false; // gezamenlijke keuzes (#452, #686, #1169)
   world.coopBezit = null; world.coopBezitVraag = null; // eigen voertuigen meenemen en delen (#449)
+  world.coopWachtOp = null; world.coopGastVraag = null; world.coopStemSoort = null; world.coopStemDoel = null; // de kaart "Wachten op ..." en een open vraag horen bij de sessie (audit 13-12, nr. 28)
+  runReset('sessionEnd', world); // wat modules zelf aanmelden voor het einde van de sessie (lifecycle.js)
   if (world.companion) { world.companion.coopUit = false; world.companion.coopBestuurt = false; world.companion.coopTrein = false; }
 }
 // Per meespeler (wie ja zei of verplicht meedoet, en verbonden is): staat hij nog? (slotNeer)
@@ -1477,6 +1480,10 @@ export function tickCoopNet(world, dt) {
   // gast is. Zo kost Alleen spelen geen netwerk- of snapshotwerk per frame.
   if (n.stopOver > 0 && (n.stopOver -= dt) <= 0) { n.stopOver = 0; stopCoopNet(world); return; } // laden of een weggestemde host (#1569; ook als de gasten al weg zijn): de uitslag is eerst naar de gasten gegaan
   if (!n.hub.roster.spelers.some((x) => x.slot >= 1)) {
+    // audit toestandsmachines 13-12, nr. 3: de laatste gast vertrok midden in een stemming. Zonder deze tik bleef de stemming voorgoed staan
+    // (de host kon niet meer slapen of onderduiken); nu vervallen de stemmen van wie weg is en volgt de uitslag.
+    if (n.stem) stemTikHost(world, n, dt);
+    if (n.kick) kickTikHost(world, n, dt);
     n.tKlok += dt; n.tWeer += dt; n.tHash += dt; n.tScene += dt;
     if (n.tHash >= HASH_EVERY) n.tHash = 0;
     if (n.tScene >= 0.25) n.tScene = 0;
@@ -1727,7 +1734,7 @@ export function handleEvent(world, body, van = 0) {
       }
       world.coopStemDoel = Number.isInteger(q.doel) ? q.doel : null; // een kickstemming tegen de host (doel 0) wordt bij ja een hostwissel (#1569)
       if (q.ik) { world.coopStem = null; world.coopStemBeantwoord = q.id; if (world.coopVerzoek) world.coopVerzoek.gezien = true; return true; } // mijn eigen voorstel: ik tel als ja
-      if (isAfwezig(world)) return !!n.session.sendEvent(stemAntwoordEvent(q.id, false, null, true)); // ik laad of zit in een scène: ik tel niet mee
+      if (isAfwezig(world)) { world.coopStemBeantwoord = q.id; world.coopStemSoort = q.soort; return !!n.session.sendEvent(stemAntwoordEvent(q.id, false, null, true)); } // ik laad of zit in een scène: ik tel niet mee, maar de uitslag geldt ook voor mij (audit 13-12, nr. 4: anders miste ik de overname na een weggestemde host)
       world.coopStem = q; world.coopUitnodiging = null;
       if (world.addMessage) world.addMessage(stemVraagTekst(q.tekst), Math.min(30, q.rest));
       return true;

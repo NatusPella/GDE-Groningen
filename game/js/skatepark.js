@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { toonStartkaart } from './startkaart.js';
 import { getSettings } from './settings.js';
@@ -419,7 +420,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'skatepark');
   const p = hoofdspeler(w);
   p.z = 0;
   if (board) board.hide();
@@ -488,7 +489,7 @@ function camera(w) {
   const pos = { x: q.x - Math.cos(h) * 7.5, y: q.y - Math.sin(h) * 7.5, z: 3.4 + Math.max(0, b.z) * 0.6 };
   const at = { x: q.x + Math.cos(h) * 4, y: q.y + Math.sin(h) * 4, z: 0.9 + b.z * 0.7 };
   const c = easeCamera(g, pos, at, 0.08);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 62, cut: true };
+  claimCamera(w, 'skatepark', { position: c.position, lookAt: c.lookAt, fov: 62, cut: true });
 }
 
 function ensureBoard() {

@@ -379,6 +379,7 @@ let eventSeq = 0;
 let screamsThisEvent = 0;
 let filmLineAt = -Infinity;
 let activeCall = null;
+const CALL_STALE_S = 2; // a witness still in 'call' this long after his call should have ended has no call any more
 const seenWrecks = new WeakSet();
 const seenParticles = new WeakSet();
 const seenBullets = new WeakSet();
@@ -848,8 +849,11 @@ function rijdtDienst(world, car) {
 function updateWitnessCall(world) {
   if (!activeCall) return;
   const { ped } = activeCall;
-  if (activeCall.kind === 'theft' && rijdtDienst(world, hoofdspeler(world).inVehicle)) { activeCall = null; return; }
-  if (ped.state === 'dead' || !world.pedestrians.includes(ped) || world.wanted > 0) { activeCall = null; return; }
+  // the call is dropped (a star came another way, the theft was a service): the witness puts the phone away. He stayed in 'call' for good,
+  // deaf to shots (audit state machines 13-12, nr. 24).
+  const drop = () => { activeCall = null; if (ped.state === 'call') setState(ped, 'wander'); };
+  if (activeCall.kind === 'theft' && rijdtDienst(world, hoofdspeler(world).inVehicle)) { drop(); return; }
+  if (ped.state === 'dead' || !world.pedestrians.includes(ped) || world.wanted > 0) { drop(); return; }
   if (ped.state !== 'call') { activeCall = null; return; }
   if (world.time < ped.stateUntil) return;
   if (!witnessCallStands(activeCall, world)) { activeCall = null; setState(ped, 'wander'); return; }
@@ -1628,6 +1632,7 @@ export function updatePedestrians(dt, world) {
       }
       case 'call':
         moving = false;
+        if (world.time > ped.stateUntil + CALL_STALE_S) { setState(ped, 'wander'); break; } // the way out of the state itself: a call nobody ends (nr. 24)
         if (ped.fleeFrom) faceToward(ped, ped.fleeFrom.x, ped.fleeFrom.y);
         if (dPlayer < 4) startFlee(ped, world, player.x, player.y, true);
         break;

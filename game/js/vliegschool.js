@@ -1,3 +1,4 @@
+import { releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, prewarmStreamAt } from './scene3d.js';
 import { Vehicle } from './vehicle.js';
@@ -448,7 +449,7 @@ function opruimen(w, { naarSchool = true } = {}) {
     w.camYaw = p.angle;
   }
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   w.input.reset();
   g.v = null; g.marks = null; g.les = null; g.baan = null; g.st = null;
 }

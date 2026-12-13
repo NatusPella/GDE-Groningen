@@ -99,7 +99,8 @@ export class Input {
         return;
       }
       if (k !== 'escape') this.tryLock();
-      if (!this.keys.has(k) && !this.padKeys.has(k)) { this._justPressed.add(k); this._tikDruk(k); }
+      // na een reset (focus kwijt) telt een herhaling van een nog vastgehouden toets niet als verse druk (audit 13-12 nr. 40)
+      if (!e.repeat && !this.keys.has(k) && !this.padKeys.has(k)) { this._justPressed.add(k); this._tikDruk(k); }
       this.keys.add(k);
       if (e.code) this._byCode.set(e.code, k);
       const digit = digitFromCode(e.code);
@@ -297,6 +298,7 @@ export class Input {
   consume(k) { this._justPressed.delete(k); }
 
   reset() {
+    this._tikWis(); // de tikstanden (rennen, richten) blijven niet staan na een reset (nr. 40)
     this.keys.clear();
     this._byCode.clear();
     this._remapByCode.clear();

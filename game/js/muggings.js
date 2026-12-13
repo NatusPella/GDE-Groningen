@@ -14,6 +14,8 @@ import { MUG, MUG_TEXT, mayMug, riskLevel, hazard, warnsOn, riskWhy, stolenAmoun
 import { getProfiel, getIndeling } from './gebiedenlive.js';
 import { veroverdOp } from './gebieden.js';
 import { playerBusy } from './busy.js';
+import { defineMachine } from './statemachine.js';
+import { onReset } from './lifecycle.js';
 
 // #888: een veroverde wijk is niet gevaarlijk meer. De vraag kost een
 // punt-in-polygoon en de takenlijst, dus het antwoord blijft een paar seconden
@@ -38,7 +40,26 @@ function isConquered(w) {
 // violence anywhere, and you get it back by running the thief down. A card
 // warns when you walk into such a wijk at night. Text only, nothing saved.
 // `window.__muggings` debug.
-const S = { phase: null, ped: null, lost: 0, t: 0, since: 1e9, approach: 0, warned: new Set() };
+// The phases as a table (statemachine.js): rust -> approach -> chase -> rust. Each phase has a limit as a safety net on
+// top of the rules (approachMax, giveUpAfter), and leaving a phase always clears what belongs to it: the thief, the
+// marker on the map and the money in flight. A chase can therefore never end with world.walletInFlight still set.
+const M = defineMachine({
+  name: 'beroving', initial: 'rust', track: true,
+  states: {
+    rust: { waitsForPlayer: true },
+    approach: { maxS: MUG.approachMax + 10, onTimeout: 'rust', exit: (w, to) => { if (to === 'rust') clearChase(w); } },
+    chase: { maxS: MUG.giveUpAfter + 30, onTimeout: 'rust', exit: (w) => clearChase(w) },
+  },
+  transitions: [
+    ['rust', 'start', 'approach'], ['approach', 'snatch', 'chase'], ['approach', 'abort', 'rust'],
+    ['chase', 'caught', 'rust'], ['chase', 'escaped', 'rust'], ['chase', 'abort', 'rust'], ['*', 'reset', 'rust'],
+  ],
+});
+const S = { get phase() { return M.state === 'rust' ? null : M.state; }, ped: null, lost: 0, t: 0, since: 1e9, approach: 0, warned: new Set() };
+function clearChase(w) {
+  S.ped = null;
+  if (w) { w.muggerChase = null; w.walletInFlight = 0; }
+}
 // Samen spelen (#1160): a guest does not run the simulation, so he is mugged on his own screen against his own
 // money (w.money is his own wallet): no thief body, the wallet lies at a spot on the map (w.muggerChase).
 const G = { spot: null, lost: 0, t: 0, age: 0 };
@@ -48,7 +69,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export function initMuggings(w) {
   world = w;
-  S.phase = null; S.ped = null; S.since = 1e9; S.warned.clear();
+  M.reset(w); S.ped = null; S.since = 1e9; S.warned.clear();
   G.spot = null; G.lost = 0; G.t = 0; G.age = 0;
   conquered = { wijk: null, at: -1e9, val: false };
   window.__muggings = {
@@ -77,10 +98,24 @@ function abort(w, silent = false) {
     if (S.phase === 'approach') w.pedestrians.splice(w.pedestrians.indexOf(S.ped), 1);
     else { S.ped.state = 'wander'; S.ped.mugger = false; S.ped.walletThiefUntil = w.time + 1; }
   }
-  S.phase = null; S.ped = null;
-  w.muggerChase = null; w.walletInFlight = 0;
+  if (S.phase) M.send('abort', w); else clearChase(w);
   if (!silent) S.since = 0;
 }
+
+// A loaded save (lifecycle.js, savegame.js applySaveRaw): the chase belongs to the state before the load. The save
+// holds the stolen money already (money + walletInFlight, #1296), so the thief and the money in flight must go;
+// without this every F5/F9 round during a chase paid the stolen amount once more (audit state machines 13-12, nr. 1).
+// Samen spelen: a guest cannot load during a session; his own wallet spot (G) is cleared here for the load after it.
+export function resetMuggings(w) {
+  const ped = S.ped, ran = !!S.phase || !!G.spot;
+  if (ped && w && Array.isArray(w.pedestrians)) { const i = w.pedestrians.indexOf(ped); if (i >= 0) w.pedestrians.splice(i, 1); }
+  M.reset(w);
+  clearChase(w);
+  S.lost = 0; S.t = 0; S.approach = 0;
+  G.spot = null; G.lost = 0; G.t = 0;
+  if (ran) S.since = 0;
+}
+onReset('load', 'muggings', resetMuggings);
 
 function spawnThief(w) {
   const p = hoofdspeler(w), map = w.map;
@@ -106,7 +141,7 @@ function start(w, force = false) {
   if (S.phase) return false;
   const ped = spawnThief(w);
   if (!ped) return false;
-  S.phase = 'approach';
+  M.send('start', w);
   S.ped = ped;
   S.approach = 0;
   S.t = 0;
@@ -121,7 +156,7 @@ function snatch(w) {
   w.money -= lost;
   w.walletInFlight = lost; // a save during the chase keeps this money (savegame.js): closing the game is not an escape (#1296)
   S.lost = lost;
-  S.phase = 'chase';
+  M.send('snatch', w);
   S.t = 0;
   const ped = S.ped;
   ped.guard = null;
@@ -151,6 +186,14 @@ export function updateMuggings(dt, w) {
   world = w;
   if (G.spot) { noteMoney('Beroofd'); w.money += G.lost; G.spot = null; w.muggerChase = null; w.walletInFlight = 0; } // a guest who became the opener (host change) gets his wallet back
   S.since += dt;
+  // the safety net of the table: a phase that outlived its limit ends like a thief who got away
+  const thief = S.ped;
+  if (M.tick(dt, w)) {
+    const i = thief ? w.pedestrians.indexOf(thief) : -1;
+    if (i >= 0) w.pedestrians.splice(i, 1);
+    S.since = 0;
+    return;
+  }
   const p = hoofdspeler(w);
   const hour = hourOf(w);
   const wijk = wijkOf(w);
@@ -169,7 +212,7 @@ export function updateMuggings(dt, w) {
   if (S.phase === 'chase') {
     const ped = S.ped;
     S.t += dt;
-    if (!ped || !w.pedestrians.includes(ped)) { w.addMessage(MUG_TEXT.gone(S.lost), 5); S.phase = null; S.ped = null; S.since = 0; w.muggerChase = null; w.walletInFlight = 0; return; }
+    if (!ped || !w.pedestrians.includes(ped)) { w.addMessage(MUG_TEXT.gone(S.lost), 5); M.send('escaped', w); S.since = 0; return; }
     w.muggerChase = { x: ped.x, y: ped.y };
     const d = dist(p, ped);
     if (ped.state === 'dead' || caught(d, S.t)) {
@@ -178,14 +221,14 @@ export function updateMuggings(dt, w) {
       w.addMessage(MUG_TEXT.back(S.lost), 5, { kind: 'geld', key: 'beroving-terug' });
       ped.walletThiefUntil = w.time + 1; // the blow that stopped him is seen a frame later (pedestrians.js)
       if (ped.state !== 'dead') { ped.state = 'wander'; ped.mugger = false; ped.speechText = 'Au! Hier, pak maar.'; ped.speechUntil = w.time + 2.4; }
-      S.phase = null; S.ped = null; S.since = 0; w.muggerChase = null; w.walletInFlight = 0;
+      M.send('caught', w); S.since = 0;
       return;
     }
     if (escaped(d, S.t)) {
       const i = w.pedestrians.indexOf(ped);
       if (i >= 0) w.pedestrians.splice(i, 1);
       w.addMessage(MUG_TEXT.gone(S.lost), 5);
-      S.phase = null; S.ped = null; S.since = 0; w.muggerChase = null; w.walletInFlight = 0;
+      M.send('escaped', w); S.since = 0;
     }
     return;
   }

@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { toonStartkaart } from './startkaart.js';
 import { getSettings } from './settings.js';
@@ -802,7 +803,7 @@ function camera(w) {
   const pose = boxPose(stepCam(g.camState, cv, g.dt || 1 / 60, shot, !g.camState.init), stadiumBox(sim));
   g.camFwd = forwardOf(pose);
   const wp = (q) => { const t = toWorld(q.x, q.y); return { x: t.x, y: t.y, z: ground + q.z }; };
-  w.cameraOverride = { position: wp(pose.pos), lookAt: wp(pose.at), fov: pose.fov, cut: true };
+  claimCamera(w, 'voetbal', { position: wp(pose.pos), lookAt: wp(pose.at), fov: pose.fov, cut: true });
   if (typeof window !== 'undefined' && window.__vbQaCam) w.cameraOverride = window.__vbQaCam;   // beeldcontrole (QA 29-11): een scène zet hier een vaste camera
 }
 
@@ -855,7 +856,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   w.coopKnoppenHaak = null;
   w.coopAxisHaak = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'voetbal');
   w.cinematicHidePlayers = false;
   const p = hoofdspeler(w);
   p.z = 0; p.moving = false; p.speed = 0; p.vx = 0; p.vy = 0;

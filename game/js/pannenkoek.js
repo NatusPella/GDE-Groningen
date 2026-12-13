@@ -1,3 +1,4 @@
+import { releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { haakFx } from './sfx/haken.js'; // ronde 4: balie-bel bij een geserveerde pannenkoek
 import { volgendeTredeRij } from './medalrules.js';
@@ -44,7 +45,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
     if (g.online === 'host') wedHostPunt(w, 0, Math.max(0, Math.round(g.s.points))); else wedGastPunt(w, 0, Math.max(0, Math.round(g.s.points)));
   }
   game = null;
-  w.cameraOverride = null;
+  releaseCamera(w); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)
   if (board) board.hide();
   clearBubbles(w, 'pannenkoek');
   if (g.online) { eindeOnline(w, g, quit, extern, uitslag); return; }

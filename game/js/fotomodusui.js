@@ -6,6 +6,7 @@
 // Spatie/Ctrl omhoog/omlaag, Shift sneller, F filter, G raster, T weer,
 // , en . tijd, [ en ] zoom, C en V kantelen, H terug bij Tammo, Z en X
 // scherptediepte, Enter/klik foto, Esc of F8 terug.
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { icoon } from './icons.js';
 import * as F from './fotomodus.js';
 import { glyphHtml, keyLabelHtml, braceKeysHtml } from './keycap.js';
@@ -19,6 +20,8 @@ import { calmState } from './dsmicro.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { setPhotoModeOpen, isCineHudHidden } from './pausestate.js';
 import { keepFocus } from './focusbehoud.js';
+import { setLoadHold } from './loadlogic.js';
+import { onReset } from './lifecycle.js';
 
 let photo = null;
 let saved = null;
@@ -34,6 +37,8 @@ const keysDown = new Set();
 
 const store = () => { try { return window.localStorage; } catch (e) { return null; } };
 export const isPhotoMode = () => !!photo;
+// a loaded save, a respawn and "Vastgelopen" end the photo mode: its pause and its camera do not outlive them (lifecycle.js)
+onReset(['load', 'respawn', 'stuck'], 'fotomodus', () => { if (photo) stopPhotoMode(photo.world); });
 registerMusicProbe('foto', () => !!photo); // de eigen muziek van de fotomodus (thuis_loop)
 
 function placeName(world) {
@@ -92,6 +97,10 @@ function startPhotoMode(world) {
   photo = { p, world, sessie: meerSpelers(world) }; // met meer spelers loopt de wereld door: tijd en weer zijn van iedereen en blijven staan (#452)
   saved = { clock: world.clock, weather: world.weather ? { ...world.weather } : null, uiPaused: !!world.uiPaused };
   world.uiPaused = true;
+  // phone.js refreshPause recomputes uiPaused every frame and does not know the photo mode: without this hold the pause lasted one
+  // frame, the world ran on and WASD moved Tammo and the camera together (audit state machines 13-12, nr. 7; the fix of #1292).
+  // Samen spelen: with more players the pause is a soft one (zachtePauze): the world runs on, only your own input stands still.
+  setLoadHold(world, 'fotomodus', true);
   setPhotoModeOpen(true);
   zachtePauze(world, 'fotomodus', true);
   document.body.classList.add('cine-hide-hud', 'foto-actief');
@@ -105,8 +114,9 @@ function stopPhotoMode(world) {
   if (!photo) return;
   const w = photo.world || world;
   for (const t of ['keydown', 'keyup']) window.removeEventListener(t, onKey, true);
-  w.cameraOverride = null;
+  releaseCamera(w, 'fotomodus');
   w.uiPaused = saved.uiPaused;
+  setLoadHold(w, 'fotomodus', false);
   setPhotoModeOpen(false);
   zachtePauze(w, 'fotomodus', false);
   if (!photo.sessie && typeof saved.clock === 'number') { w.clock = saved.clock; w.klokGezet = true; }
@@ -229,7 +239,7 @@ export function updatePhotoMode(dt, world) {
     const g = w.map && w.map.groundHeightAt ? w.map.groundHeightAt(p.cam.x, p.cam.y, 0) : 0;
     if (Number.isFinite(g) && p.cam.z < g + 0.8) p.cam.z = g + 0.8;
   } catch (e) { /* zonder hoogte blijft de laagste stand van clampPhoto */ }
-  w.cameraOverride = pose(p);
+  claimCamera(w, 'fotomodus', pose(p));
   const r = getRenderer();
   if (r) { r.domElement.style.filter = F.filterCss(p); r.domElement.style.transform = rollCss(p); }
   if (noteT > 0) noteT -= dt;

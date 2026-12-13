@@ -211,4 +211,43 @@ t('twee verbindingen met hetzelfde token zijn één stem (kiezers per token)', (
   const kz = Object.keys(nn.kick.st.keuze).map(Number);
   assert.ok(kz.includes(a) && !kz.includes(b), 'de twee verbindingen met één token tellen één keer: ' + kz.join(','));
 });
+// audit toestandsmachines 13-12, nr. 4: een gast die laadt of in een scène zit telt niet mee, maar de uitslag geldt ook voor hem
+t('de host wordt weggestemd terwijl een gast laadt: ook die gast hoort de uitslag en maakt de overgang mee (geen stille val uit de sessie)', () => {
+  const s = sessie(3); stap(s, 1);
+  const laadt = s.gs[2].gw; laadt.coopLaadt = true;
+  assert.equal(N.kickVoorstel(s.gs[0].gw, 0), true); stap(s, 0.5);
+  const st = s.hw.coopNet.kick.st;
+  assert.ok(!(3 in st.keuze), 'wie laadt telt niet mee');
+  assert.equal(laadt.coopStemBeantwoord, st.id, 'maar hij onthoudt de stemming'); assert.equal(laadt.coopStemDoel, 0); assert.ok(!laadt.coopStem, 'zonder J/N-vraag');
+  assert.equal(N.gastStem(s.gs[1].gw, true), true); stap(s, 3);
+  assert.ok(tekstIn(laadt, /Er is geen opvolger bereikbaar|weggestemd/), laadt.messages.join(' | '));
+  assert.equal(laadt.coopStemBeantwoord, null, 'de stemming is afgehandeld');
+});
+// audit nr. 3: de laatste gast vertrekt midden in een stemming; de host tikte de stemming dan niet meer
+t('de laatste gast vertrekt midden in een stemming: de stemming loopt af, de vraag verdwijnt en een nieuwe stemming kan weer', () => {
+  const s = sessie(1); stap(s, 1);
+  let ja = 0, nee = 0;
+  assert.equal(s.hw.coopVraag('slapen', 'Tammo wil slapen.', () => ja++, () => nee++), true);
+  assert.ok(s.hw.coopNet.stem, 'de stemming loopt');
+  N.stopCoopNet(s.gs[0].gw); stap(s, 2); // hij verlaat het spel zelf: zijn plek is meteen vrij
+  assert.deepEqual(roster(s), [0]);
+  assert.equal(s.hw.coopNet.stem, null, 'de stemming is voorbij'); assert.equal(ja + nee, 1, 'met een uitslag');
+  assert.ok(!s.hw.coopStem, 'geen vraag meer in beeld');
+  let alleen = 0; assert.equal(s.hw.coopVraag('slapen', 'x', () => alleen++, null), true); assert.equal(alleen, 1, 'wie alleen is beslist zelf');
+});
+t('de laatste gasten vertrekken midden in een kickstemming: ook die blijft niet staan', () => {
+  const s = sessie(2); stap(s, 1);
+  N.kickVoorstel(s.hw, 2); stap(s, 0.5);
+  assert.ok(s.hw.coopNet.kick, 'de kickstemming loopt');
+  N.stopCoopNet(s.gs[0].gw); N.stopCoopNet(s.gs[1].gw); stap(s, 2);
+  assert.deepEqual(roster(s), [0]);
+  assert.equal(s.hw.coopNet.kick, null);
+});
+// audit nr. 28: wat bij de sessie hoort gaat met de sessie weg
+t('het einde van de sessie wist de kaart "Wachten op" en een open vraag van een gast', () => {
+  const s = sessie(1); stap(s, 1);
+  Object.assign(s.hw, { coopWachtOp: { slot: 1, naam: 'x' }, coopGastVraag: { soort: 'slapen' }, coopStemSoort: 'kick', coopStemDoel: 0 });
+  N.stopCoopNet(s.hw);
+  for (const k of ['coopWachtOp', 'coopGastVraag', 'coopStemSoort', 'coopStemDoel']) assert.equal(s.hw[k], null, k);
+});
 console.log(`kickstem_test: ${n}/${n} ok`);

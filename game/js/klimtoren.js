@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -201,7 +202,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'klimtoren');
   const p = hoofdspeler(w);
   p.z = 0; p.vx = p.vy = 0; p.speed = 0; p.moving = false;
   if (board) board.hide();
@@ -257,7 +258,7 @@ function camera(w) {
   const pos = { x: p.x + 8.5, y: p.y, z: Math.max(2.6, h * 0.55 + 1.6) };
   const at = { x: p.x - 1, y: p.y, z: h };
   const c = easeCamera(g, pos, at, 0.08);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: 55, cut: true };
+  claimCamera(w, 'klimtoren', { position: c.position, lookAt: c.lookAt, fov: 55, cut: true });
 }
 
 function ensureBoard() {

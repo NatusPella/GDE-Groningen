@@ -9,15 +9,16 @@
 // lobby neemt het over. Stoppen kan altijd met stopSoloHost().
 
 import { handshakeInfo, startHost, stopCoopNet } from './coopnet.js';
+import { wisselBezig } from './coophostwissel.js';
 
 const SOLO_MAX = 1;
 
 export const isSoloHost = (world) => !!(world && world.coopSolo && world.coopNet && world.coopRole === 'host');
 
-// Start de sessie van één. Bestaat er al een sessie (of een hostwissel), dan
+// Start de sessie van één. Bestaat er al een sessie (of loopt er een hostwissel), dan
 // doet deze niets en geeft hij null terug.
 export function startSoloHost(world, opts = {}) {
-  if (!world || world.coopNet || world.coopWissel) return null;
+  if (!world || world.coopNet || wisselBezig(world.coopWissel)) return null;
   const info = opts.info || handshakeInfo({ tiles: opts.tiles || '-', story: opts.story || 'nieuw' });
   startHost(world, info, { seed: opts.seed ?? 1, max: SOLO_MAX, solo: true, ...(opts.host || {}) });
   world.coopSolo = true;

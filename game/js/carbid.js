@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { getSettings } from './settings.js';
@@ -560,7 +561,7 @@ function end(w, { quit = false } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'carbid');
   document.body.classList.remove('carbid-on');
   if (board) board.hide();
   if (built) { built.ring.visible = false; placeLid(null); }
@@ -665,7 +666,7 @@ function camera(w) {
   if (!g.cam) g.cam = { pos: { ...pos }, at: { ...at } };
   const k = g.phase === 'flight' ? 0.2 : 0.12;
   for (const key of ['x', 'y', 'z']) { g.cam.pos[key] += (pos[key] - g.cam.pos[key]) * k; g.cam.at[key] += (at[key] - g.cam.at[key]) * k; }
-  w.cameraOverride = { position: { ...g.cam.pos }, lookAt: { ...g.cam.at }, fov: 58, cut: true };
+  claimCamera(w, 'carbid', { position: { ...g.cam.pos }, lookAt: { ...g.cam.at }, fov: 58, cut: true });
 }
 
 // --- HUD -------------------------------------------------------------------------------------

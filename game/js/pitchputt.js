@@ -1,3 +1,4 @@
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { volgendeTredeRij } from './medalrules.js';
 import { toonStartkaart } from './startkaart.js';
@@ -573,7 +574,7 @@ function end(w, { quit = false, extern = false, uitslag = null } = {}) {
   if (!g) return;
   game = null;
   w.companionHold = null;
-  w.cameraOverride = null;
+  releaseCamera(w, 'pitchputt');
   if (board) board.hide();
   simHudTik(0, null);
   if (built && built.kolom) built.kolom.visible = false;
@@ -774,7 +775,7 @@ function camera(w) {
     at = { x: to.x, y: to.y, z: putting ? 0.2 : 1.5 };
   }
   const c = easeCamera(g, pos, at, g.phase === 'ball' ? 0.2 : 0.1);
-  w.cameraOverride = { position: c.position, lookAt: c.lookAt, fov: putting ? 50 : 58, cut: true };
+  claimCamera(w, 'pitchputt', { position: c.position, lookAt: c.lookAt, fov: putting ? 50 : 58, cut: true });
 }
 
 function ensureBoard() {

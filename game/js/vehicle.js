@@ -1,4 +1,5 @@
 import { getekendeMaat } from './propregister.js';
+import { requestRespawn } from './world.js';
 import { identityModel } from './vehicle_identity.js';
 import { airSmokes, airBurns } from './aircraftdamage.js';
 import { minAfstand } from './coopfoci.js';
@@ -2375,6 +2376,8 @@ function updateSinking(v, dt, world) {
       if (s.small) { hoofdspeler(world).ejectIntoWater(v, world); world.addMessage('Nat geworden!', 3); }
       else world.addMessage('Plons! Je auto zinkt - {E} om uit te stappen', 3.5);
       world.health = Math.max(0, world.health - (s.small ? 5 : 10));
+      // audit toestandsmachines 13-12, nr. 11: met weinig gezondheid was dit acht seconden "dood zonder dood" (geen scène, het vangnet van safety.js)
+      if (world.health <= 0) requestRespawn(world);
     }
     return;
   }

@@ -30,6 +30,7 @@ import { getDifficultyProfile, setActiveDifficulty, profileFromSave } from './di
 import { migrateSave, SAVE_VERSION, savedArc, plausiblePos } from './savemigrate.js';
 import { getCheatSave, applyCheatSave } from './cheats.js';
 import { laadMetTerugval, BEWAREN_UIT_TEKST } from './loadrollback.js'; // #1073
+import { runReset } from './lifecycle.js';
 import { noteRestore } from './placementurgency.js'; // #1052: vensters na een lading zijn urgent
 import { closeShopMenu } from './shopui.js';
 import { quitTrainDrive } from './traindrive.js';
@@ -245,8 +246,11 @@ export function startNewSlot(name) {
   spelId = nieuwSpelId();
   speelbeurt = nieuwSpelId();
   bindSlot();
+  // the save that did not open at the start stays in its own slot; this new game has a slot of its own and is saved again
+  liftBootBlock();
   return true;
 }
+function liftBootBlock() { if (bewarenUit && bewarenUitTekst === BOOT_LADEN_MISLUKT_TEKST) { bewarenUit = false; bewarenUitTekst = BEWAREN_UIT_TEKST; } }
 
 // #562: de boot ziet dat de speler bewust een nieuw spel is begonnen en opent een lege wereld in plaats
 // van de save die het laatst geschreven is. finishFreshStart() ruimt de vlag op nu het spel loopt.
@@ -404,7 +408,7 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   laatsteSave = null;
   // #1073: na een mislukte lading met een kapotte terugval bewaart niets; de vorige slot blijft heel
   if (bewarenUit) {
-    if (manual && w.addMessage) w.addMessage(BEWAREN_UIT_TEKST, 8, { key: 'laden-mislukt' });
+    if (manual && w.addMessage) w.addMessage(bewarenUitTekst, 8, { key: 'laden-mislukt' });
     return !manual;
   }
   // coöp (#95): de host bewaart zoals altijd; een gast bewaart het verhaal van de host niet,
@@ -762,6 +766,7 @@ function placeAt(w, x, y) {
   p.z = 0;
   p.vz = 0;
   p.gz = 0;
+  if (p.water && p.leaveWater) p.leaveWater(); // also the dive state (depth, air): it survived a load (audit state machines 13-12, nr. 34)
   p.water = null; p.swimming = false; p.swimTilt = 0; p.waterTime = 0;
   p.climb = null; p.climbSpot = null; p.canClimbOut = false;
   p.vault = null; p.perch = null; p.crack = null; p.crouching = false; p.airPose = 0;
@@ -800,6 +805,9 @@ export const coopSessieLoopt = (w) => !!(w && w.coopNet && !w.coopSolo);
 // meer tot een volgende lading slaagt: de autosave schreef anders de gemengde stand over de vorige slot.
 let bewarenUit = false;
 export const bewarenGeblokkeerd = () => bewarenUit;
+// what the player reads when he saves by hand while saving is off: the half-loaded world, or the save that did not open at the start
+let bewarenUitTekst = BEWAREN_UIT_TEKST;
+export const BOOT_LADEN_MISLUKT_TEKST = 'Je opgeslagen spel kon niet worden geopend. Je speelt nu een nieuw spel dat niet wordt bewaard: je opgeslagen spel blijft heel. Open Spel, Laden om het opnieuw te proberen, of start het spel opnieuw.';
 
 export function applySave(w, d) {
   if (!w || !d) return false;
@@ -812,6 +820,7 @@ export function applySave(w, d) {
   const r = laadMetTerugval((x) => applySaveRaw(w, x), d, voor, (t, e) => console.error(t, e));
   // #1295: pas na een gelukte lading weg met de laatste goede waarden (de terugvalkopie hierboven vulde ze met de oude
   // stand); anders kwam bij een struikelend onderdeel het veld van de vorige plek in de save van deze
+  if (r.ok) bewarenUitTekst = BEWAREN_UIT_TEKST;
   if (r.ok) { bewarenUit = false; clearSafe(); noteRestore(); return true; }
   // niet geladen: de schrijfplek blijft die van vóór de poging (de terugval bindt de net gekozen slot
   // anders aan de stand van de oude), en de bewaartimers staan terug of, bij een kapotte wereld, uit
@@ -827,6 +836,7 @@ export function applySave(w, d) {
   }
   if (r.kapot) {
     bewarenUit = true;
+    bewarenUitTekst = BEWAREN_UIT_TEKST;
     if (w.addMessage) w.addMessage(BEWAREN_UIT_TEKST, 12, { key: 'laden-mislukt' });
   }
   return false;
@@ -835,6 +845,10 @@ export function applySave(w, d) {
 // Gooit bij een fout in een stap; applySave beslist dan over de terugval.
 function applySaveRaw(w, d) {
   {
+    // what the modules registered themselves for a load (lifecycle.js; audit state machines 13-12): a mugging in progress
+    // (before the money is set below), the balloon ride, the speech queue. Each in its own try/catch, a failure is logged.
+    runReset('load', w);
+    missionSaveIn = -1; // a "save in a moment" that was planned for the state before the load (audit nr. 39)
     // a running scene (train trip, intro) would otherwise finish against the loaded state
     skipAllCinematics();
     if (w.pigeonMode && w.pigeonActions) w.pigeonActions.stop();
@@ -941,7 +955,18 @@ export function loadLatestSave(w = world) {
 // recovery copy instead of its own save (#590).
 export function loadBootSave(w = world) {
   const info = readSaveInfo();
-  if (!info.data || !applySave(w, info.data)) return false;
+  if (!info.data) return false;
+  if (!applySave(w, info.data)) {
+    // Audit state machines 13-12, nr. 2: the save is there but did not load. The world is then the fresh game the boot
+    // built (the rollback put it back), and the write slot is still the slot of that save: the first autosave or closing
+    // the window wrote a new game over it. Nothing is saved until a load succeeds (applySave turns it on again).
+    if (!coopSessieLoopt(w)) {
+      bewarenUit = true;
+      bewarenUitTekst = BOOT_LADEN_MISLUKT_TEKST;
+      if (w && w.addMessage) w.addMessage(BOOT_LADEN_MISLUKT_TEKST, 20, { key: 'laden-mislukt' });
+    }
+    return false;
+  }
   afterLoad(w, info);
   return true;
 }

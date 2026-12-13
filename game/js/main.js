@@ -60,7 +60,7 @@ import { ensureCountryEdge } from './countryplan.js';
 import { warmCountryMaps } from './countrymap.js';
 import { Input, lockVerlorenOpentMenu } from './input.js';
 import { menuGate, lockLossMayOpen, noteMenuOpened } from './menugate.js';
-import { radialIsOpen } from './actionradial.js';
+import { radialIsOpen, closeRadial } from './actionradial.js';
 import { initGamepad } from './gamepad.js';
 import { initOnscreenKeyboard } from './onscreenkeyboard.js';
 import { initTextFields } from './textfield.js';
@@ -174,6 +174,9 @@ import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, 
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
+import { modalOpen, radialMoetDicht } from './holds.js';
+import { wisselBezig } from './coophostwissel.js';
+import { invariantTick } from './invariantslive.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
 import { aandeel, tegelFoci, nietBijFoci } from './coopfoci.js';
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
@@ -1104,7 +1107,7 @@ async function boot() {
   await yieldToPaint();
   // mouse-look: clicking the game captures the mouse; Esc releases it (the
   // browser swallows that Esc keypress), which opens the pause menu instead
-  const menuOpen = () => isPauseMenuOpen() || isMapOpen() || isPhoneOpen() || isShopOpen() || isTechInfoOpen() || !!world.devPanelOpen;
+  const menuOpen = () => modalOpen(world, { pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), telefoon: isPhoneOpen(), winkel: isShopOpen(), techinfo: isTechInfoOpen() }); // holds.js: ook het wachtscherm van Samen spelen (world.coopHold)
   input.canLock = () => document.body.classList.contains('game-started') && !menuOpen() && !world.uiPaused;
   input.onLockHint = () => world.addMessage('Klik in het spel om je muis weer te vangen.', 4); // #1526
   // tik in plaats van ingedrukt houden (holdlatch.js): een tikstand blijft alleen te voet en zonder menu of pauze staan
@@ -1362,7 +1365,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     const onlineNu = magOnline() && getLaunchMode() !== 'alleen'; // Alleen spelen houdt het netwerk dicht (launchchoice.js)
     soloWachtS = onlineNu ? soloWachtS + dt : 0;
     const soloKlaar = !onlineNu || sessionBootDone(world) || (soloWachtS > 12 && !sessionBootBezig(world));
-    if (!world.coopNet && !world.coopWissel && !wantsOpenSamen() && !isPauseMenuOpen() && !document.getElementById('load-screen') && document.body.classList.contains('game-started')
+    if (!world.coopNet && !wisselBezig(world.coopWissel) && !wantsOpenSamen() && !isPauseMenuOpen() && !document.getElementById('load-screen') && document.body.classList.contains('game-started')
       && !FLAGS.coop && soloKlaar
       && !FLAGS.storytest && !FLAGS.trailer && !FLAGS.perf && !FLAGS.benchmark && !FLAGS.spotsonly && !FLAGS.autoplay && !FLAGS.preview && !FLAGS.menutest) {
       startSoloHost(world, { seed: world.seed ?? 1 });
@@ -1386,7 +1389,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     if (!wantsOpenSamen() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
     fg('updateMapView', () => updateMapView(dt, world));
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
-    if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen())) document.exitPointerLock();
+    if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen() || world.coopHold)) document.exitPointerLock(); // coopHold: het wachtscherm heeft knoppen, de muis moet vrij
+    if (radialIsOpen() && radialMoetDicht({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: !!world.coopHold })) closeRadial(); // een wiel blijft niet open onder een menu of de kaart (audit 13-12, nr. 21)
     input.menuStand(menuOpen()); // een gesloten menu vraagt de muis meteen weer (#435)
     // world.timeScale: slow-motion for cinematic moments (1 = normal)
     // hit-stop (#216): 60-90 ms dip bij een zware klap of een melee-raak
@@ -1546,11 +1550,14 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     const cover = isMapOpen() ? 2 : Math.max(pauseMenuCover(), isShopOpen() ? 1 : 0);
     setMenuCover(cover);
     menuDt += world.paused ? dt : gameDt;
+    // de fotocamera vóór het tekenen: cinematics.js wist world.cameraOverride elk beeld (updatePhone hierboven), dus een stand die
+    // pas na update3D werd gezet was bij het volgende tekenen al weer weg (audit toestandsmachines 13-12, nr. 7, open punt)
+    fg('updatePhotoMode', () => updatePhotoMode(dt, world));
     if (!cover || menuDt >= MENU_FRAME_S[cover]) {
       frameGuard.run('update3D', update3D, Math.min(0.1, menuDt), world);
       menuDt = 0;
     }
-    fg('updatePhotoMode', () => updatePhotoMode(dt, world));
+    if (DEV) frameGuard.run('invariants', invariantTick, dt, world, () => ({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: isHoldOpen(), wiel: radialIsOpen() })); // dev-modus: de invarianten van invariants.js, hoogstens één regel per seconde per regel
     frameGuard.run('updateHud', updateHud, dt, world);
     // a long jump (fast travel, teleport): the load screen while the city streams in
     if (world.devJumpLoad) { world.devJumpLoad = false; resetJumpWatch(); startLoadScreen(world, { kind: 'travel', x: hoofdspeler(world).x, y: hoofdspeler(world).y, mission: world.loadMission }); }
@@ -1668,7 +1675,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateSnackMachines();
       if (!updateTrainDriving(dt, world)) {
         // a post-game minigame (the fierljep duel) holds the player in place
-        if (!world.challengeHoldPlayer) player.update(dt, world);
+        // neer of opgepakt: tijdens het shot stuurt, remt en stapt de speler niet meer (audit toestandsmachines 13-12, nr. 18); de fysica loopt door
+        if (!world.challengeHoldPlayer) { const was = input.blocked; if (world.pendingRespawn) input.blocked = true; try { player.update(dt, world); } finally { input.blocked = was; } }
     updateSkatefiets(world, dt);
         updateCompanion(dt, world);
       }

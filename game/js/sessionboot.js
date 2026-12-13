@@ -24,6 +24,7 @@ import { hostRoom, joinRoom, rtcSupported } from './net/rtcroom.js';
 import { makeRoom, formatRoom, topicFor } from './net/sigcrypto.js';
 import { JOIN, vraagKamer, onthoudBron } from './net/joingate.js';
 import { PROTO } from './net/protocol.js';
+import { wisselBezig } from './coophostwissel.js';
 import { KEYS } from './storagekeys.js';
 import { VERSION } from './version.js';
 import { isPauseMenuOpen, isMapOpen } from './pausestate.js';
@@ -70,10 +71,10 @@ function hiddenIds() {
 export function sessionBootBezig(world) { const st = world ? stand.get(world) : null; return !!(st && st.bezig); }
 // De startzoektocht is klaar (gelukt of opgegeven) of er loopt al een sessie: vanaf dan
 // mag de sessie van één beginnen (#554).
-export function sessionBootDone(world) { const st = world ? stand.get(world) : null; return !!(world && (world.coopNet || world.coopWissel || (st && st.uit))); }
+export function sessionBootDone(world) { const st = world ? stand.get(world) : null; return !!(world && (world.coopNet || wisselBezig(world.coopWissel) || (st && st.uit))); }
 export function canBootSession(world) {
   const st = world ? stand.get(world) : null;
-  if (!world || world.coopNet || world.coopWissel) return false;
+  if (!world || world.coopNet || wisselBezig(world.coopWissel)) return false; // wisselBezig: het object coopWissel bestaat voorgoed, alleen een lopende overdracht telt (audit 13-12, nr. 9)
   if (st && (st.bezig || st.uit)) return false; // one attempt at a time, and no second one after a session
   if (!magOnline()) return false; // no consent: no contact at all
   if (!rtcSupported() || !hasSocket()) return false;

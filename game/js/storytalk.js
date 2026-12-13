@@ -18,6 +18,7 @@ import { readingTime, talkLines } from './storytext.js';
 import { getSettings } from './settings.js';
 import { lineSchedule } from './dialogueform.js';
 import { createTalkHold, rewindHeldLine } from './talkhold.js';
+import { onReset } from './lifecycle.js';
 
 const LINE_GAP = 0.25;
 const TAIL = 0.35;
@@ -65,11 +66,19 @@ if (typeof window !== 'undefined') {
 }
 export const talkState = () => ({ cur: cur ? { id: cur.id, i: cur.i, line: cur.lines[cur.i] && cur.lines[cur.i].text } : null, queued: queue.map((q) => q.id) });
 
+// Drops everything. A talk that was cut off still ends for whoever waits for it: its onDone is called with
+// { aborted: true } (audit state machines 13-12, nr. 5: a bridge scene cut off by a mission start stayed "playing"
+// for the rest of the session, because only onDone cleared it). The queue is emptied first, so an onDone that
+// starts a new talk does not get it dropped again.
 export function stopTalk() {
+  const open = [cur, ...queue].filter((q) => q && typeof q.onDone === 'function');
   queue = [];
   cur = null;
   show(null);
+  for (const q of open) { try { q.onDone({ aborted: true }); } catch (e) { console.error('[storytalk] onDone', e); } }
 }
+// A loaded save is another moment in the story: the talk that was running stops, whoever started it (audit state machines 13-12, nr. 15).
+onReset('load', 'verhaalpraat', () => stopTalk());
 
 function nextLine(world) {
   cur.i++;

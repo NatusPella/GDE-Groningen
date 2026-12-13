@@ -11,6 +11,7 @@
 //
 // Samen spelen: de brander draait bij wie het spel opende. Een gast zit mee als passagier (vehicle_balloon.js stapIn met gast) en krijgt zijn eigen
 // loon en punten via loopbaanVerdien (deel: true). Valt de piloot weg (pilotWeg), dan landt de ballon zacht met de gast aan boord.
+import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { playerBusy } from './busy.js';
 import { isInWater } from './util.js';
@@ -20,6 +21,7 @@ import { nearestClearSpot } from './missionplace.js';
 import { gastBallonPrompt, pilootInvoer } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
 
 import { devWarn } from './devwarn.js';
+import { onReset } from './lifecycle.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
 export const DESPAWN_R = 1100;   // m: een lege mand op de grond verdwijnt weer
 export const PROMPT_R = 14;      // m: vanaf hier toont het spel "E: Ballon"
@@ -154,7 +156,7 @@ function startRide(w, c) {
   const p = hoofdspeler(w);
   w.balloonRide = { craft: c, t: 0, camYaw: null, flown: 0, prevHide: !!w.cinematicHidePlayers, rewarded: false };
   w.cinematicHidePlayers = true; // de speler en zijn metgezel zitten in de mand (balloonride3d.js tekent ze daar)
-  w.cameraOverride = null;
+  releaseCamera(w, 'ballon');
   if (p) { p.vx = 0; p.vy = 0; p.inVehicle = null; }
   c.maxZ = c.flight.z; c.startX = c.x; c.startY = c.y; c.airT = 0;
   // Een mand die met een lege tank landde bleef leeg: tankOp werd nergens aangeroepen, dus opnieuw instappen gaf een brander die niets
@@ -272,7 +274,7 @@ export function updateBalloonRide(dt, w) {
   handleEvents(w, c, ev);
   syncBodies(w, c);
   for (const o of w.balloonCrafts) if (o !== c && (!o.onGround)) handleEvents(w, o, stepCraft(w, o, dt, { burn: false, vent: false }));
-  w.cameraOverride = rideCamera(r, c, dt);
+  claimCamera(w, 'ballon', rideCamera(r, c, dt));
   // E (of F, net als bij het instappen) stapt uit op de grond; op het water brengt de grondploeg je naar de kant. Met een lege tank
   // op het water was er anders geen uitweg dan het vangnet (kwaliteitsronde 0.70, S11).
   if (c.onGround && (w.input.wasPressed('e') || w.input.wasPressed('f'))) { w.input.consume('e'); w.input.consume('f'); stopBalloonRide(w); }
@@ -285,6 +287,9 @@ export function oeverPlek(map, x, y) {
 }
 
 // Uitstappen: alleen op de grond (vehicle_balloon.js stapUit), naast de mand op open grond.
+// A loaded save ends the ride (audit state machines 13-12, nr. 14): money and story were of the save, the player still hung in the basket above the old place.
+onReset('load', 'ballon', (w) => { if (w && w.balloonRide) stopBalloonRide(w, { force: true }); });
+
 export function stopBalloonRide(w, { force = false } = {}) {
   const r = w.balloonRide;
   if (!r) return false;
@@ -304,7 +309,7 @@ export function stopBalloonRide(w, { force = false } = {}) {
   const comp = w.companion;
   if (comp) { comp.x = sp.x + 1.1; comp.y = sp.y + 0.4; comp.vx = 0; comp.vy = 0; comp.z = 0; comp.gz = p ? p.gz : 0; }
   w.cinematicHidePlayers = r.prevHide;
-  if (w.cameraOverride && w.cameraOverride.bron === 'ballon') w.cameraOverride = null;
+  if (w.cameraOverride && w.cameraOverride.bron === 'ballon') releaseCamera(w, 'ballon');
   w.balloonRide = null;
   // op het water: de grondploeg haalt de mand op (hij verschijnt weer bij zijn lanceerplek) en zet jou aan de kant
   if (oever) {

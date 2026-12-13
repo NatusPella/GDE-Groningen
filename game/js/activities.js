@@ -623,6 +623,9 @@ export function updateActivityGame(dt, w) {
   w.activityGame = a.id;
   w.minigameUntil = w.time + 0.25;
   a.update(dt, w);
+  // Neer of opgepakt midden in een minigame: wie dat niet zelf afhandelt (hengelen, zwembad, klimtoren, waterski, carillon, pannenkoek,
+  // ringrace) liep bij het ziekenhuis gewoon door tot de stoptoets (audit toestandsmachines 13-12, nr. 13). Samen spelen: lokaal per speler.
+  if (w.pendingRespawn && a.active() && a.quit) a.quit(w);
 }
 
 // main.js: every frame, minigame or not

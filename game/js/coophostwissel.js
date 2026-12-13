@@ -298,6 +298,12 @@ export class HerstelOntvanger {
 }
 
 // ---- teksten voor de spelers (zonder rolnaam, met namen) ---------------------------------------------------------------------
+// Loopt er nu een overdracht of overname? `w` is world.coopWissel. Dat object bestaat voorgoed zodra het paneel Samen spelen één keer open
+// was; wie wilde weten of er iets liep las het bestaan ervan en startte daarna de sessie van één nooit meer (audit toestandsmachines 13-12, nr. 9).
+export function wisselBezig(w) {
+  return !!(w && ((w.oud && w.oud.bezig) || w.oudKlaar || w.oudBezigMetVerlaten || (w.nieuw && w.nieuw.bezig) || w.overname || w.verbindt || w.val || w.aansluit || w.pauze || w.meldAan));
+}
+
 export const vraagWachtTekst = (naam) => `Je vroeg ${naam || 'de ander'} het spel over te nemen. Wachten op het antwoord.`;
 export const bodTekst = (naam) => `${naam || 'De ander'} wil het spel overdragen: {J} = ja, {N} = nee.`;
 export const pauzeTekst = (naam) => `${naam || 'De ander'} neemt het spel over. Even wachten, het duurt een paar seconden.`;
