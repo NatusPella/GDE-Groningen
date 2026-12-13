@@ -20,6 +20,31 @@ on:
         default: false
         type: boolean
 
+  # Aanroep vanuit release.yml (#1505): bouwt uit de run en zet het resultaat als artifact in plaats van op een release.
+  # `tag` is dan de versietag (vX.Y.Z, voor de bestandsnamen), `ref` de echte ref (ook een proeftag of branch).
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      ref:
+        required: false
+        default: ''
+        type: string
+      alleen_artifact:
+        required: false
+        default: false
+        type: boolean
+      wereld_artifact:
+        description: 'Naam van een artifact in deze run met gde-world.tgz (leeg = het asset van de release)'
+        required: false
+        default: ''
+        type: string
+      arm64:
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: write
 
@@ -34,7 +59,8 @@ jobs:
     # environment 'release' hoort daarnaast een verplichte beoordelaar (de eigenaar) te hebben; dat is
     # een eenmalige instelling in GitHub (docs/RELEASEN.md).
     if: github.actor == github.repository_owner
-    environment: release
+    # losse aanroep: environment release (verplichte beoordelaar); vanuit release.yml bouwt hij alleen een artifact en publiceert hij niets
+    environment: ${{ inputs.alleen_artifact && 'build' || 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -43,7 +69,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.ref || inputs.tag }}
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -52,10 +79,24 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
 
       - name: De gestagede wereld van de release
+        if: ${{ inputs.wereld_artifact == '' }}
         run: |
           mkdir -p "$RUNNER_TEMP/gde-world"
           gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" \
             || { echo "Geen gde-world.tgz bij $TAG: maak hem met 'npm run release -- ... --world' of upload hem met gh release upload."; exit 1; }
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+
+      - name: De gestagede wereld van de run
+        if: ${{ inputs.wereld_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.wereld_artifact }}
+          path: ${{ runner.temp }}/gde-world
+
+      - name: Wereld uitpakken (uit de run)
+        if: ${{ inputs.wereld_artifact != '' }}
+        run: |
           tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
           test -f "$RUNNER_TEMP/gde-world/world/index.json"
 
@@ -113,6 +154,7 @@ jobs:
           objcopy -O binary --only-section=.upd_info "$APPIMAGE" /dev/stdout | tr -d '\0' | grep -q '^gh-releases-zsync|'
 
       - name: Naar de release
+        if: ${{ !inputs.alleen_artifact }}
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
@@ -122,3 +164,15 @@ jobs:
             test -s "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz"
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-aarch64.AppImage" "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz" --clobber
           fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.alleen_artifact }}
+        with:
+          name: build-linux
+          path: |
+            desktop/dist/GDE-Groningen-*-x86_64.AppImage
+            desktop/dist/GDE-Groningen-*-x86_64.AppImage.zsync
+            desktop/dist/GDE-Groningen-*-linux.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
