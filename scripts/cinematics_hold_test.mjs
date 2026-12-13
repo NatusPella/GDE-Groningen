@@ -63,7 +63,7 @@ C.updateCinematics(0.016, w);
   reset();
   C.playCinematic(scene('a')); C.playCinematic(scene('b', { queue: true })); C.playCinematic(scene('c', { queue: true }));
   tik(1);
-  key('keydown'); tik(0.2);
+  key('keydown'); tik(0.9);
   ok(eindes.get('a') === 'overgeslagen', 'één verse druk slaat de eerste scène direct over', String(eindes.get('a')));
   ok(C.isCinematicActive('b') && !eindes.has('b'), 'de tweede scène blijft staan');
   key('keyup'); tik(1);
@@ -75,14 +75,14 @@ for (const markeer of [true, false]) {
   reset();
   C.playCinematic(scene('a')); C.playCinematic(scene('b', { queue: true })); C.playCinematic(scene('c', { queue: true }));
   tik(1);
-  key('keydown'); tik(0.2); // de verse druk: a weg
+  key('keydown'); tik(0.9); // de verse druk: a weg
   houd(8, { markeer }); // daarna vasthouden, met of zonder repeat-vlag
   const naam = markeer ? 'met repeat:true' : 'herhalingen zonder keyup';
   ok(eindes.get('a') === 'overgeslagen', `a is door de verse druk overgeslagen (${naam})`);
   ok(C.isCinematicActive('b') && !eindes.has('b') && !eindes.has('c'), `vasthouden slaat b en c niet over (${naam})`);
   key('keyup'); tik(0.3);
   ok(C.isCinematicActive('b'), 'na het loslaten is b er nog');
-  key('keydown'); tik(0.2); key('keyup');
+  key('keydown'); tik(0.9); key('keyup');
   ok(eindes.get('b') === 'overgeslagen' && C.isCinematicActive('c'), `een nieuwe druk slaat b over, c blijft (${naam})`);
 }
 
@@ -90,14 +90,14 @@ for (const markeer of [true, false]) {
 {
   reset();
   C.playCinematic(scene('a')); tik(1);
-  key('keydown'); tik(0.2);
+  key('keydown'); tik(0.9);
   C.playCinematic(scene('b')); // los gestart terwijl de spatie nog omlaag is
   tik(1); key('keydown', { repeat: true }); houd(5);
   ok(C.isCinematicActive('b') && !eindes.has('b'), 'een scène die later begint wordt niet overgeslagen terwijl de toets omlaag is');
   key('keydown'); tik(0.3); // een tweede keydown zonder keyup ertussen (repeat-vlag kwijt) telt niet
   ok(C.isCinematicActive('b') && !eindes.has('b'), 'een tweede keydown zonder keyup telt niet als verse druk');
   key('keyup'); tik(0.2);
-  key('keydown'); tik(0.2); key('keyup');
+  key('keydown'); tik(0.9); key('keyup');
   ok(eindes.get('b') === 'overgeslagen', 'na loslaten en opnieuw drukken wel');
 }
 
@@ -110,7 +110,7 @@ for (const markeer of [true, false]) {
   houd(4);
   ok(C.isCinematicActive('a') && !eindes.has('a'), 'een toets van vóór de scène slaat niets over');
   key('keyup'); tik(0.2);
-  key('keydown'); tik(0.2); key('keyup');
+  key('keydown'); tik(0.9); key('keyup');
   ok(eindes.get('a') === 'overgeslagen', 'na loslaten werkt een verse druk');
 }
 
@@ -118,19 +118,28 @@ for (const markeer of [true, false]) {
 {
   reset();
   C.playCinematic(scene('a')); tik(1);
-  key('keydown'); tik(0.2);
+  key('keydown'); tik(0.9);
   C.playCinematic(scene('b', { priority: 5 }));
   houd(4);
   ok(C.isCinematicActive('b') && !eindes.has('b'), 'een vervangende scène blijft staan onder dezelfde toets');
   key('keyup');
 }
 
-// 6. een druk in de eerste kwart seconde slaat niet over (de scène moet eerst even zichtbaar zijn)
+// 6. #1551: een korte druk doet niets, ook niet in de eerste kwart seconde; pas vasthouden (SKIP_HOLD_MS) slaat over
 {
   reset();
   C.playCinematic(scene('a'));
   key('keydown'); tik(0.1);
   ok(C.isCinematicActive('a'), 'een druk in de eerste 0,25 s slaat niet over');
+  key('keyup');
+  reset();
+  C.playCinematic(scene('b')); tik(1);
+  key('keydown'); tik(0.3); key('keyup'); tik(1);
+  ok(C.isCinematicActive('b') && !eindes.has('b'), '#1551: een korte tik slaat niet over');
+  key('keydown'); tik(0.5); key('keyup'); tik(0.2);
+  ok(C.isCinematicActive('b') && !eindes.has('b'), '#1551: loslaten voor het vol is annuleert het overslaan');
+  key('keydown'); tik(0.9);
+  ok(eindes.get('b') === 'overgeslagen', '#1551: vasthouden slaat wel over');
   key('keyup');
 }
 
