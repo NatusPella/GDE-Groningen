@@ -15,7 +15,7 @@
 - **Altijd zomer.** Geen winter, sneeuw of natuurijs.
 - **Geheimen blijven geheim**: nooit `.env` lezen, printen of committen.
 - **Geen persoonsgegevens** in de repo, speltekst of tests; niets naar externe
-  diensten behalve de uitzonderingen die AGENTS.md noemt.
+  diensten behalve de uitzonderingen die AGENTS.md noemt. Het OPHALEN van openbare gegevens (live bussen en treinen, besluit eigenaar 24-10 en 13-12, ADR 0067) mag alleen als gewone leesopvraag zonder spelergegevens, met een uitzetter in Instellingen en een terugval op de eigen dienstregeling.
 - **Saves blijven werken.** Wie de vorm van een save wijzigt, voegt een migratie
   toe in `game/js/savemigrate.js` plus een fixture in `scripts/fixtures/saves/`.
 - **Opslagsleutels** heten `gde-*` en staan in `game/js/storagekeys.js`.

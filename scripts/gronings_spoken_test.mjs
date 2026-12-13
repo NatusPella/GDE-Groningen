@@ -31,7 +31,10 @@ function* logs(dir) {
     else if (e.name === 'tts.json') yield p;
   }
 }
-let clips = 0, own = 0;
+// #1510: Tammo en Tessa (Anita) spreken Nederlands (besluit eigenaar 29-11b: geen Gronings voor hen). Hun oude Gronings-opnames staan nog
+// in de logs tot de TTS-ronde ze opnieuw opneemt; hun invoer staat niet meer in de tabel en telt als 'wacht op heropname', niet als fout.
+const DUO = /^(Tammo|Anita)( \(|\||$)/;
+let clips = 0, own = 0, wacht = 0;
 for (const f of logs(path.join(REPO, 'game', 'audio'))) {
   const log = JSON.parse(fs.readFileSync(f, 'utf8'));
   const rel = path.relative(REPO, f);
@@ -40,9 +43,10 @@ for (const f of logs(path.join(REPO, 'game', 'audio'))) {
     if (!TTS_MODELS.includes(e.model)) fail(`${rel}: ${key} has model ${e.model}`);
     else if (e.lang === 'own' || e.lang === 'nl') own++; // 'nl' is de bijnaam van 'own' (gemini_tts.py, 29-11): standaard Nederlands, zoals geschreven (verkeersleider, reclamestem)
     else if (e.lang !== TTS_LANG) fail(`${rel}: ${key} was not recorded in Gronings (lang ${e.lang})`);
+    else if (!spokenValues.has(e.input) && (DUO.test(key) || /Wubbo/.test(e.input))) wacht++; // ook: de brugwachter heet nu Edzo (G29), de oude clips wachten op heropname
     else if (!spokenValues.has(e.input)) fail(`${rel}: ${key} input is not in gronings_spoken.json: ${e.input}`);
   }
 }
-console.log(`${clips} clips logged, ${clips - own} Gronings, ${own} in their own language (Frisian characters, tourists)`);
+console.log(`${clips} clips logged, ${clips - own} Gronings, ${own} in their own language (Frisian characters, tourists), ${wacht} oude Gronings-clips van Tammo en Tessa die wachten op heropname (#1510)`);
 if (bad) { console.log(bad, 'problems'); process.exit(1); }
 console.log('ok');

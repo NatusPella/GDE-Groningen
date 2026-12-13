@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { formatRest, voortgangTekst, wachtRegel, bezetRegel, maatStaat, MAAT_DREMPELS, deelKlaarTekst, missieFeedbackModel } from '../game/js/missiefeedback.js';
 import { isPadelStap, padelStapVoortgang, baanRest, kiesBaan } from '../game/js/padelstatus.js';
-import { soepHudModel, soepOordeel } from '../game/js/soepstatus.js';
+import { soepHudModel, soepOordeel, soepMaat } from '../game/js/soepstatus.js';
 import { simHudHtml } from '../game/js/simhud.js';
 
 // tijd en tekst
@@ -72,5 +72,12 @@ assert.match(soepHudModel(s0, { knoeiNu: true }).nu, /Gemorst!/); assert.ok(soep
 assert.equal(soepHudModel(null), null);
 assert.match(soepOordeel(s0), /Geen druppel/); assert.match(soepOordeel({ ...s0, spill: 2 }), /50% van de soep gemorst/);
 assert.match(simHudHtml(m1), /Soep in de pan/);
+// de gecombineerde maat (eigenaar 12-12): de slechtste van soep en tijd, met de naam van wat nu weegt
+assert.deepEqual(soepMaat(0.9, null), { fractie: 0.9, naam: 'Soep in de pan' }, 'zonder klok telt alleen de soep');
+assert.deepEqual(soepMaat(0.9, { restS: 20, totaalS: 100 }), { fractie: 0.2, naam: 'Tijd' }, 'de tijd weegt zwaarder dan de soep');
+assert.deepEqual(soepMaat(0.4, { restS: 80, totaalS: 100 }), { fractie: 0.4, naam: 'Soep in de pan' }, 'de soep weegt zwaarder');
+const mt = soepHudModel(s0, { tijd: { restS: 10, totaalS: 100 } });
+assert.equal(mt.meter.staat, 'laag'); assert.equal(mt.meter.naam, 'Tijd'); assert.ok(mt.slecht); assert.match(mt.nu, /klok loopt bijna af/);
+assert.equal(soepHudModel(s0, { tijd: { restS: 90, totaalS: 100 } }).meter.staat, 'goed', 'ruim op tijd en geen morsen: goed');
 
 console.log('missiefeedback_test: OK');

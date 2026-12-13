@@ -46,11 +46,15 @@ jobs:
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
-      SCENES: ${{ inputs.scenes || 'alles' }}
+      SCENES_INVOER: ${{ inputs.scenes }}
+      EVENT: ${{ github.event_name }}
+      REF_NAME: ${{ github.ref_name }}
       WERELD_RUN: ${{ inputs.wereld_run }}
       WERELD_TAG: ${{ inputs.wereld_tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -62,6 +66,15 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+
+      # slim (scripts/beeld/select.mjs): bij een push alleen de nieuwe of gewijzigde scenes van deze branch ten opzichte van ci/integratie plus de rooktest (appartement, hud-lopen); 
+      # alles bij een handmatige start zonder invoer en op ci/integratie zelf; een handmatige start met scenes-invoer doet precies die scenes
+      - name: Welke scenes?
+        run: |
+          git fetch origin ci/integratie:refs/remotes/origin/ci/integratie --no-tags 2>/dev/null || true
+          SCENES=$(node scripts/beeld/select.mjs --event="$EVENT" --ref="$REF_NAME" --invoer="$SCENES_INVOER")
+          echo "SCENES=$SCENES" >> "$GITHUB_ENV"
+          echo "scenes: $SCENES"
 
       - name: Scenes controleren
         run: node scripts/beeld_test.mjs
