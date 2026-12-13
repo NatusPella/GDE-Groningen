@@ -251,6 +251,8 @@ export const PAD_MAPS = {
   // de bijbaan- en tekstpanelen (stagechoice, rechtbank, boa, snackbar: #151) lezen de cijfers 1-4, Tab en
   // Backspace: de D-pad kiest het antwoord, B stopt, de rest blijft de voetindeling
   minigame: { ...FOOT, b: 'backspace', x: 'f', lt: '@aim', rt: '@fire', up: '1', right: '2', down: '3', left: '4', stick: 'move' },
+  // wie zit (#1400): LB houdt T vast (de tijd gaat sneller, alleen als je alleen zit), Y is Opstaan (E) en A (Spatie) staat ook op. Het wapenwiel is dan niet nodig.
+  zit: { ...FOOT, lb: 't', rb: null },
   // Samen spelen (#151): een vraag of uitslag op het scherm leest J en N (wedstrijd, opdracht, overname,
   // stemming). A is ja, B is nee; de rest blijft de voetindeling zodat je ondertussen kunt doorlopen. De
   // D-pad doet hier niets: N op de D-pad omhoog zou de radio aanzetten.
