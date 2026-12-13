@@ -856,7 +856,7 @@ function showBootFailure(msg) {
   knop.className = 'ds-z-knop';
   knop.textContent = 'Opnieuw laden';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
-  box.appendChild(knop);
+  (box.querySelector('.bt-load') || box).appendChild(knop); // onder de foutregel, boven de schermvullende laag
   if (knop.focus) knop.focus();
 }
 

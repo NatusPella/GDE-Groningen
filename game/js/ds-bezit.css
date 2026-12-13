@@ -215,7 +215,8 @@ html.reduce-motion .bz-vasthoud::before, html.rustig-drukwerk .bz-vasthoud::befo
 .bd-pane:has(> .bz-md) { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
 .m-main.bd-main:has(.bz-md) { padding-left: 0; }
 /* de kop van Spullen en Garage past in het paneel */
-.pm-inner > .bz-kop { padding-right: var(--ds-s-5); margin-bottom: var(--ds-s-2); }
+/* beeld 13-12 (menu-spullen): bij Spullen hangt de kop direct in het paneel, zonder deze marge stak het plaatje "contant" door de rechterrand van het blad */
+.pm-inner > .bz-kop, #pause-menu [data-panel="spullen"] > .bz-kop { padding-right: var(--ds-s-5); margin-bottom: var(--ds-s-2); }
 
 /* Velden: geen inspringing meer; de keuzeblokken onder elkaar zodat een segment ruimte heeft */
 .m-main.bd-main:has(.bz-md), .m-main.bd-main:has(.bz-md) > .bd-pane { margin: 0; padding: 0; border: 0; width: auto; max-width: none; }

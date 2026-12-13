@@ -123,5 +123,20 @@ for (const f of ['scripts/perf/stille_meting.mjs', 'scripts/kwaliteit/beeldregre
 const doc = read('docs/ACTIONS.md');
 ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.json/.test(doc), 'docs/ACTIONS.md legt de beeldservice uit');
 
+// de ui-*-scenes (elk scherm en HUD-element, docs/SCHERMEN-INVENTARIS-13-12.md) komen uit scripts/beeld/ui_scenes.mjs: scenes.json loopt daarmee gelijk,
+// elke ui-scene ruimt zichzelf op (na) en de belangrijkste schermen staan er op 1920x1080, 3440x1440 en 1280x800
+{
+  const { uiScenes, metUiScenes, FORMATEN } = await import('./beeld/ui_scenes.mjs');
+  const tekst = read('scripts/beeld/scenes.json');
+  ok(metUiScenes(tekst) === tekst, 'scenes.json loopt gelijk met scripts/beeld/ui_scenes.mjs (draai node scripts/beeld/ui_scenes.mjs)');
+  const ui = uiScenes();
+  ok(ui.length >= 200 && ui.every((s) => /^ui-/.test(s.id) && Array.isArray(s.na) && s.na.length), 'elke ui-scene heeft een id ui-* en ruimt op');
+  ok(validateScenes({ schema: 1, formaat: '1280x720', scenes: ui }).length === 0, 'de ui-scenes zijn geldige scenes');
+  for (const [maat, formaat] of Object.entries(FORMATEN)) ok(ui.some((s) => s.id === `ui-${maat}-hoofdmenu` && s.formaat === formaat) && ui.some((s) => s.id === `ui-${maat}-menu-pauze`), `hoofdmenu en pauzemenu staan er op ${formaat}`);
+  ok(ui.some((s) => /-pad$/.test(s.id)) && ui.some((s) => s.id === 'ui-hud-minder-beweging'), 'er zijn controller-varianten en een variant met Minder beweging');
+  const pagina = read('scripts/beeld/scenes.page.js');
+  ok(pagina.includes('await acties(s.na)'),'het paginascript draait de na-acties van een scene');
+}
+
 console.log(fails ? `beeld_test: ${fails} FOUT` : 'beeld_test: ok');
 process.exit(fails ? 1 : 0);

@@ -208,7 +208,7 @@ async function bsMain() {
   let bsCat = null;
   for (const s of B.scenes) {
     const t0 = rt.now();
-    let ok = true, fout = null, extra = {};
+    let ok = true, fout = null, extra = {}, naGedaan = false;
     try {
       try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
       // per scene een eigen kwaliteit en zichtafstand (scenes.json: quality, zicht), anders die van de preset
@@ -441,7 +441,9 @@ async function bsMain() {
       if (fe) { const pre = fe.querySelector('pre'); extra.paginafout = pre ? pre.textContent.slice(0, 400) : 'foutmelding'; }
       await png(s.id);
       if (fe && fe.parentNode) fe.parentNode.removeChild(fe);
+      naGedaan = true; await acties(s.na);   // opruimen na het beeld (ui-scenes: kaarten en panelen weg, instellingen terug)
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }
+    if (!naGedaan && s.na) { try { await acties(s.na); } catch (e) { logc('opruimen na ' + s.id + ' mislukte: ' + (e && e.message || e)); } }
     { const fe = document.querySelector('.frame-error pre'); if (fe && fe.textContent && !uit.frameError) { uit.frameError = fe.textContent; uit.frameErrorBij = s.id; logc('FOUTKAART bij ' + s.id + ': ' + fe.textContent); } } // de foutkaart van het spel (fouttoast.js): welke fout en bij welke scene
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };
   }
