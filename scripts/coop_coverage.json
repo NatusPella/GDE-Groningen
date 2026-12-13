@@ -2261,6 +2261,18 @@
  ],
   "nietCoopRelevant": [
   {
+   "glob": "invariants",
+   "reden": "QA (13-12): pure regels over de spelstaat (NaN, exclusieve modi, tellers), zonder spelstaat, opslag of netwerk; elke speler keurt zijn eigen wereld, geen hostrecht."
+  },
+  {
+   "glob": "invariantpanel",
+   "reden": "QA (13-12): het paneel (F7) dat de invarianten toont, alleen met ?dev en lokaal per apparaat; een gast keurt zijn eigen wereld, niets gaat over het net."
+  },
+  {
+   "glob": "runsummary",
+   "reden": "QA (13-12): de samenvatting van een dev-run (fouten, systemen, invarianten) per apparaat; blijft lokaal, geen spelstaat, opslag of netwerk."
+  },
+  {
    "glob": "poolwater",
    "reden": "Zwembadwater (#1580): canvastexturen, offsets en ringen voor het eigen beeld per speler, zonder spelstaat, opslag of netwerk; het zwemmen zelf staat onder zijn eigen systeem."
   },
