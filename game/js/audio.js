@@ -31,7 +31,7 @@ import { bouwSireneVoice, maakHoornWave, sireneToon } from './audiosirene.js';
 import { createParamMemo } from './audio/paramwrite.js';
 import { audioDiag, kiesLatencyHint, leesVorige } from './audiodiag.js';
 import { createNoiseRegistry } from './audio/ruisbronnen.js';
-import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, listenerPos, listenerVel, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
+import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, listenerPos, listenerVel, listenerFwd, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
 import { MIN_TRACK_S } from './musicpick.js';
 import * as speech from './speech.js';
 import { drunkLevel } from './drunk.js';
@@ -43,7 +43,7 @@ import { rammelInterval } from './studentenfiets.js';
 import { PRESTATIE_GELUID, notenVoor, ruisVoor } from './achievementgeluid.js'; // #840: eigen prestatiegeluid
 import { KEYS } from './storagekeys.js';
 import { loadMuted, createMuteController } from './audiomute.js';
-import { noteSound } from './soundcaptions.js';
+import { noteSound, richtingPijl } from './soundcaptions.js';
 import { stingNoten, stingDuur, createStingGate } from './stings.js';
 import { GMUSIC_VOLUME, masterGain, musicVolume, musicBusGain, volumeValue } from './sfx/volume.js';
 import { dempMelding, stemNiveau } from './coopgeluid.js';
@@ -601,7 +601,7 @@ function playRicochet(x, y) {
 }
 
 function playExplosion(x, y) {
-  noteSound('explosion', { dist: Math.hypot(x - listenerPos.x, y - listenerPos.z) });
+  noteSound('explosion', { dist: Math.hypot(x - listenerPos.x, y - listenerPos.z), dir: richtingPijl(x - listenerPos.x, y - listenerPos.z, listenerFwd.x, listenerFwd.z) });
   const out = spatialOut(x, y, { ref: 10, rolloff: 0.7, prio: 2 });
   if (!out) return;
   duckAmbience(0.75, 1.6);
@@ -2746,7 +2746,7 @@ function playAudioEvents(world) {
     const e = q[i];
     const speler = hoofdspeler(world);
     const x = e.x ?? speler.x, y = e.y ?? speler.y;
-    noteSound(e.kind, { sub: e.kind === 'weapon' ? e.sub : e.kind === 'fx' ? e.name : e.kind === 'sample' ? e.key : '', dist: Math.hypot(x - speler.x, y - speler.y) });
+    noteSound(e.kind, { sub: e.kind === 'weapon' ? e.sub : e.kind === 'fx' ? e.name : e.kind === 'sample' ? e.key : '', dist: Math.hypot(x - speler.x, y - speler.y), dir: richtingPijl(x - listenerPos.x, y - listenerPos.z, listenerFwd.x, listenerFwd.z) });
     switch (e.kind) {
       case 'bell': playBell(x, y); break;
       case 'busker': playBusker(x, y, e); break;   // #1316: straatmuzikant en duo

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Toegankelijkheid, geluidsondertitels met richting (#1656): bij een geluidsondertitel staat nu een pijl die laat zien waar het geluid vandaan komt ten opzichte van waar je kijkt, bijvoorbeeld [sirene ←] of [explosie ↗]; dichterbij dan 3 m geen pijl. Lokaal per speler, niets in de snapshot. Niet getest met een schermlezer.
 - Wereld, één bouwlaaghoogte (#1662, eerste stap): de 3,1 m per bouwlaag stond zesmaal los in de code (heli, vliegprofiel, huis, gebouwen, scene, luchtprops) en staat nu op één plek. Geen verandering in het spel. Gras, tint(), borden en navigatiegeel zijn niet aangeraakt: dat moet in beeld beoordeeld worden.
 - Cutscenes, dekking (#1659, eerste stap): de lint meet nu ook of een gesprek gefilmd lijkt door iemand die kijkt, met vijf nieuwe regels (alleen over de schouder, altijd dezelfde lens, elke snede op een regelbegin, geen totaalshot, geen reactiebeeld). Het zijn nits zonder baseline: ze tellen mee in de score maar blokkeren niets. Alleen de lintkant, geen cutscene aangepast en niets in beeld bekeken. Geen gedrag in het spel.
 - Zomerprogramma, speellijsten (#1672, eerste stap): vier lijsten van bestaande uitdagingen (Gas en rubber, Op het water, Hoog in de lucht, Dorp en kermis) met een verzonnen omroeper: een regel bij de eerste en de halve lijst, en bij een afgeronde lijst eenmalig 400 euro. Per apparaat, zoals de prestaties; een gast telt zijn eigen uitdagingen. Nog niet in beeld bekeken; er is nog geen scherm dat de lijsten laat zien.
