@@ -270,8 +270,8 @@ export const STORY_STEPS = [
   s("h15y-uitnodigingen", 15, "stad", "Bezorg drie rondes uitnodigingen voor het feest.", "Alle uitnodigingen moeten vandaag rond.", null, "Iedereen is uitgenodigd.", {}),
   s("h15y-nachttaxi", 15, "stad", "Rij drie nachtritten met de taxi na het feest.", "Niemand mag rijden; iedereen komt veilig thuis.", null, "Het feest eindigt veilig.", {}),
   s('F2', 15, 'westerkwartier', 'Maak de eerste bak in de loods in Hoogkerk.', 'Alles uit de loopbanen komt terug.', null, 'De wagen is van hen; de standplaats nog niet.', keep),
-  s("d15x-eerstebak", 15, "stad", "Doe drie rondes bij de snackbar met Oma's beslag.", "Speelblok: bakken, serveren en de rij rustig houden (bijbaan Snackbar).", null, "Alles uit de loopbanen komt terug in de eerste bak.", {}),
-  s("d15x-proefdag", 15, "stad", "Bedien vier rondes met de proefwagen.", "Speelblok: een proefdag met de wagen (bijbaan Studentenfeest).", null, "Henk kijkt, en zegt niks.", {}),
+  s("d15x-eerstebak", 15, "stad", "Bak drie klanten goudbruin achter het luik met Oma's beslag.", "Speelblok: bakken en uitserveren aan het luik (bijbaan Snackwagen).", null, "Alles uit de loopbanen komt terug in de eerste bak.", {}),
+  s("d15x-proefdag", 15, "stad", "Bedien vier klanten achter het luik van de proefwagen.", "Speelblok: een proefdag met de wagen (bijbaan Snackwagen).", null, "Henk kijkt, en zegt niks.", {}),
 
   // ---- H16 Het Ontzet (de actie, het feest met Jelles ontknoping uit zijn eigen verordening, de stille scène, het afscheid; daarna de aftiteling)
   s('M23', 16, 'stad', 'Leid de colonne naar de stad.', 'Iedereen die ze hielpen komt terug met een voertuig of hulp.', null, 'Iedereen helpt mee.', keep),

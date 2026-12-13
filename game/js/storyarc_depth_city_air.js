@@ -54,8 +54,8 @@ export const DIEPTE_BLOKKEN = {
       lead: ['A', 'Alle vijf de dingen zijn binnen. Oma Trijntje wil ons spreken, aan de kade. Ze zegt dat ze iets moet uitleggen over wie het recept straks houdt.'] }),
   ],
   'h11y-serveren': [
-    S('d11x-bak', 'romp', 'De proefbak voor de buurt', dienstStil(NOORDERHAVEN, { job: 'snackoverlast', rounds: 3 }), { mootAfter: 'M11', scenes: [],
-      lead: ['T', 'Oma wil dat de hele straat proeft. Drie rondes bakken en uitserveren aan de Noorderhaven, met een rij die niet wil wachten.'] }),
+    S('d11x-bak', 'romp', 'De proefbak voor de buurt', dienstStil(NOORDERHAVEN, { job: 'snackwagen', rounds: 3 }), { mootAfter: 'M11', scenes: [],
+      lead: ['T', 'Oma wil dat de hele straat proeft. Drie klanten bakken en uitserveren, met een rij die niet wil wachten.'] }),
   ],
   // H16 Het Ontzet: de route vrij, de gasten naar de stad en de koeienbel
   'd15x-proefdag': [

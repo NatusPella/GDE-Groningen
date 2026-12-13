@@ -74,8 +74,8 @@ export const LOOPBAAN_BLOKKEN = {
       lead: ['T', 'Er liggen balen op het erf bij Siddeburen die naar de schuur moeten. Drie ritten met de trekker.'] }),
     D('h10x-boerderij', 'staart', 'Een dag op het erf', G(ERF, 'h10x-boerderij', { job: 'boerderij', rounds: 3 }), {
       lead: ['A', 'Mijn moeder wil zien wat jij kunt op het erf. Drie rondes boerenwerk, en zij kijkt vanuit het keukenraam.'] }),
-    D('h10x-stand', 'staart', 'De stand naast de Euroborg', G(EUROBORG, 'h10x-stand', { job: 'snackoverlast', rounds: 3 }), {
-      lead: ['T', 'Sander wil een stand naast de Euroborg en Jelle heeft een bord gehangen. Drie rondes de rij in goede banen leiden.'] }),
+    D('h10x-stand', 'staart', 'De stand naast de Euroborg', G(EUROBORG, 'h10x-stand', { job: 'snackwagen', rounds: 3 }), {
+      lead: ['T', 'Sander wil een stand naast de Euroborg en Jelle heeft een bord gehangen. Bak drie klanten goudbruin achter het luik.'] }),
     D('h10x-feest', 'staart', 'Het stadsfeest', G(EUROBORG, 'h10x-feest', { job: 'studentenfeest', rounds: 3 }), {
       lead: ['A', 'Het stadsfeest begint en de studenten zoeken schenkers. Drie rondes. Sander noemt het netwerken.'] }),
   ],

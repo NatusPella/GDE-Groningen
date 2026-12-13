@@ -29,7 +29,7 @@ export const PLAN_BLOKKEN = {
     p('h10x-bieten', 10, 'veenkolonien', 'Rooi drie rondes bieten voor Tante Aaltje.', 'Tante Aaltje zet thee klaar; Tammo is de man van de thee.', 'Het erf werkt met zijn eigen klok.'),
     p('h10x-balen', 10, 'veenkolonien', 'Rijd drie ritten balen naar de schuur.', 'De balen moeten droog, ook als het niet regent.', 'Een trekker is een middel, geen doel.'),
     p('h10x-boerderij', 10, 'veenkolonien', 'Doe drie rondes boerenwerk op het erf bij Siddeburen.', "Tessa's moeder kijkt vanuit het keukenraam en knikt.", 'De ouders van Tessa kijken mee en knikken.'),
-    p('h10x-stand', 10, 'stad', 'Leid drie rondes de rij bij de stand naast de Euroborg.', 'Jelle meet de rij en vindt hem binnen de vergunning.', 'Een stand is een loopbaan en een rij.'),
+    p('h10x-stand', 10, 'stad', 'Bak drie klanten goudbruin bij de stand naast de Euroborg.', 'Jelle meet de rij en vindt hem binnen de vergunning.', 'Een stand is een loopbaan en een rij.'),
     p('h10x-feest', 10, 'stad', 'Schenk drie rondes op het stadsfeest.', 'Sander noemt het netwerken; Hilbrand schrijft het op.', 'De stad feest met hen mee.'),
   ],
 };

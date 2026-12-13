@@ -8159,7 +8159,8 @@
      "text": "Dat regel ik met papieren. Eén ding tegelijk.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Oom Hindrik",
@@ -8822,7 +8823,8 @@
      "text": "De centrale zegt hetzelfde. Die belt me morgen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",

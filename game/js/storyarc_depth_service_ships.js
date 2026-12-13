@@ -76,12 +76,12 @@ export const DIEPTE_BLOKKEN = {
       lead: ['A', 'Henk wil weten hoe de wagen heet voordat hij de kwast pakt. Naar de loods in Hoogkerk.'] }),
   ],
   F2: [
-    A('d15x-eerstebak', 'ontzet', 'De eerste bak', job('snackoverlast', 3), {
-      lead: ['A', 'Het beslag van Oma, de friteuse van Henk en een rij die niet wil wachten. Drie rondes bij de snackbar: bak, serveer en houd de rij rustig.'],
+    A('d15x-eerstebak', 'ontzet', 'De eerste bak', job('snackwagen', 3), {
+      lead: ['A', 'Het beslag van Oma, de friteuse van Henk en een rij die niet wil wachten. Achter het luik van de wagen op de Grote Markt: bak drie klanten goudbruin.'],
       done: ['T', 'Drie rondes gebakken. De eerste bak is gelukt, al ruiken we er een uur naar.'] }),
-    A('d15x-proefdag', 'ontzet', 'Een proefdag met de wagen', job('studentenfeest', 4), {
-      lead: ['T', 'Henk wil een proefdag met de wagen: vier rondes bedienen met alles wat uit de loopbanen kwam. Hij kijkt, en zegt niks.'],
-      done: ['A', 'Vier rondes bediend, en niemand klaagde. Henk zei dat het een goede dag was. Voor Henk is dat een toespraak.'] }),
+    A('d15x-proefdag', 'ontzet', 'Een proefdag met de wagen', job('snackwagen', 4), {
+      lead: ['T', 'Henk wil een proefdag met de wagen: vier klanten bedienen achter het luik, met alles wat uit de loopbanen kwam. Hij kijkt, en zegt niks.'],
+      done: ['A', 'Vier klanten bediend, en niemand klaagde. Henk zei dat het een goede dag was. Voor Henk is dat een toespraak.'] }),
   ],
 };
 
