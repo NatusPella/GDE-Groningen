@@ -79,19 +79,23 @@ function handleSnackWork(world, body, van, o, transport) {
 }
 
 // ---- handel in ingrediënten en de kermiswedstrijd (#1378, S8): { k: 'bezit', a: 'snack-handel' | 'snack-kermis', ... } ----
-// 'snack-handel' is gericht: { op: 'voorstel' | 'ja' | 'nee' | 'levering', id, good, kg, prijs, to } gaat via de host naar het slot 'to' (0 = de host zelf), met 'from' = de afzender. Er gaat alleen
+// 'snack-handel' is gericht: { op: 'aanbod' | 'neem' | 'levering' | 'betaald' | 'bevestig' | 'weiger', id, goed, aantal, prijs, to } (het protocol van loopbaanhandel.js) gaat via de host naar het slot 'to' (0 = de host zelf), met 'from' = de afzender. Er gaat alleen
 // iets over na een voorstel dat de ander accepteert (snackhandel.js); elke speler past alleen zijn eigen voorraad en geld aan. 'snack-kermis' ({ dag, score }) gaat naar alle anderen.
 // Een oude client kent de berichten niet en negeert ze (handleBezit geeft true, doet niets).
 let handelHandler = () => {};
 let kermisHandler = () => {};
+// Wegvallen en aansluiten van een medespeler voor de handel (loopbaanhandel.weggevallen en heropen): de reservering gaat terug, een onbevestigde betaling wordt herhaald.
+let handelLeave = () => {}, handelJoin = () => {};
+export const setSnackHandelPresence = (leave, join) => { handelLeave = typeof leave === 'function' ? leave : () => {}; handelJoin = typeof join === 'function' ? join : () => {}; };
 export const setSnackHandelHandler = (fn) => { handelHandler = typeof fn === 'function' ? fn : () => {}; };
 export const setSnackKermisHandler = (fn) => { kermisHandler = typeof fn === 'function' ? fn : () => {}; };
-const HANDEL_OPS = ['voorstel', 'ja', 'nee', 'levering'];
+const HANDEL_OPS = ['aanbod', 'neem', 'levering', 'betaald', 'bevestig', 'weiger'];
 const HANDEL_ID = /^[A-Za-z0-9:_-]{1,40}$/;
-const cleanHandel = (m) => (m && HANDEL_OPS.includes(m.op) && HANDEL_ID.test(String(m.id)) && typeof m.good === 'string' && m.good.length <= 16 && Number.isFinite(Number(m.kg)) && Number.isFinite(Number(m.prijs))
-  ? { op: m.op, id: String(m.id), good: m.good, kg: Math.round(Number(m.kg)), prijs: Math.round(Number(m.prijs)) } : null);
+const num = (x) => (Number.isFinite(Number(x)) ? Math.round(Number(x)) : undefined);
+const cleanHandel = (m) => (m && HANDEL_OPS.includes(m.op) && HANDEL_ID.test(String(m.id)) && (m.goed === undefined || (typeof m.goed === 'string' && /^[a-z][a-z0-9-]{1,23}$/.test(m.goed)))
+  ? { op: m.op, id: String(m.id), goed: m.goed, aantal: num(m.aantal), prijs: num(m.prijs) } : null);
 const cleanKermis = (m) => (m && Number.isFinite(Number(m.dag)) && Number.isFinite(Number(m.score)) ? { dag: Math.max(0, Math.round(Number(m.dag))), score: Math.max(0, Math.min(1e5, Math.round(Number(m.score)))) } : null);
-// De zender: msg = { op, id, good, kg, prijs, to }. Geeft true als er iets verstuurd is.
+// De zender: msg = { op, id, goed, aantal, prijs, to }. Geeft true als er iets verstuurd is.
 export function sendSnackHandel(world, msg, transport = (world && world.bezitNet && world.bezitNet.transport) || sessionTransport(world)) {
   const m = cleanHandel(msg), to = msg && msg.to;
   if (!m || !transport || !Number.isInteger(to) || to < 0) return false;
@@ -150,6 +154,7 @@ export function handleBezit(world, body, van, transport) {
     if (body.a === 'hello') {
       if (o.helloVan.has(van)) return true;                                // een hello per verbinding: opnieuw sturen vult de laag niet
       o.helloVan.add(van);
+      try { handelJoin(van, world); } catch (e) { /* de handel is bonus */ }
       const t = stamp(o);                                                  // de host stempelt de tijd zelf: wat de gast zegt over t telt niet (review 22-11, B2)
       const ids = decodeIds(body.ids, PER_PLAYER_PARCELS);
       for (const c of chunks(ids)) net.claims.adopt(from, name, color, encodeIds(c), t);
@@ -188,7 +193,7 @@ export function handleBezit(world, body, van, transport) {
   // client: een bericht van de host
   if (body.a === 'sync') { if (typeof body.from === 'string') net.claims.adopt(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
   if (body.a === 'pd-sync') { if (typeof body.from === 'string') net.claims.adoptBuildings(body.from, String(body.name || 'Medespeler'), body.color || null, body.ids, 0); return true; }
-  if (body.a === 'drop') { if (typeof body.from === 'string') net.claims.drop(body.from); return true; }
+  if (body.a === 'drop') { if (typeof body.from === 'string') { net.claims.drop(body.from); const sl = slotOfId(body.from); if (sl !== null) { try { handelLeave(sl, world); } catch (e) { /* idem */ } } } return true; }
   if (body.a === 'snack-work') { handleSnackWork(world, body, 0, o, transport); return true; }
   if (body.a === 'snack-handel') { handleSnackHandel(world, body, 0, o, transport); return true; }
   if (body.a === 'snack-kermis') { handleSnackKermis(world, body, 0, o, transport); return true; }
@@ -219,6 +224,7 @@ export function dropSlot(world, slot, transport) {
   if (!o || !o.isHost) return 0;
   const from = slotId(slot);
   const n = o.net.claims.drop(from);
+  try { handelLeave(slot, world); } catch (e) { /* idem */ }
   o.helloVan.delete(slot); o.rate.delete(slot);                            // een nieuwe gast op deze plek mag weer een hello sturen
   for (const s of transport.guests()) if (s !== slot) transport.toGuest(s, { k: 'bezit', a: 'drop', from });
   return n;

@@ -64,31 +64,46 @@ t('bakronde: perfecte slagen geven het maximum, gemiste slagen niets, ontbrekend
   const m = BK.beoordeel([0, 150, 150, 300, 800]);
   assert.ok(m.score > 0 && m.score < 100); assert.equal(BK.maat().length, BK.SLAGEN);
 });
-t('handel: niets gaat over zonder ja; een ja levert en betaalt; een nee of een ontbrekende voorraad geeft de borg terug', () => {
-  const goed = ['aardappelen', 'graan'];
-  const v = HD.schoon({ id: 'h1', good: 'graan', kg: 50, prijs: 120 }, goed);
-  assert.ok(v); assert.equal(HD.schoon({ id: 'h1', good: 'koper', kg: 5, prijs: 1 }, goed), null); assert.equal(HD.schoon({ id: 'h1', good: 'graan', kg: 5, prijs: 5000 }, goed), null, 'te duur per kilo');
-  const verk = { own: { stock: { graan: 80 } } }, kop = { own: { stock: {} } };
-  const vOpen = [], kOpen = [];
-  assert.equal(HD.doeVoorstel(vOpen, { own: { stock: { graan: 10 } } }, v, 5, 2).why, 'te-weinig');
-  assert.equal(HD.doeVoorstel(vOpen, verk, v, 5, 2).ok, true);
-  assert.equal(verk.own.stock.graan, 80, 'een voorstel verandert de voorraad niet');
-  assert.equal(HD.ontvangVoorstel(kOpen, v, 5, 1).ok, true);
-  assert.equal(HD.accepteer(kOpen, kop, 'h1', 50, 2000).why, 'te-weinig-geld');
-  const acc = HD.accepteer(kOpen, kop, 'h1', 500, 2000);
-  assert.equal(acc.ok, true); assert.equal(acc.borg, 120); assert.equal(HD.accepteer(kOpen, kop, 'h1', 500, 2000).why, 'al-gedaan');
-  const ja = HD.verwerkJa(vOpen, verk, 'h1');
-  assert.equal(ja.ok, true); assert.equal(ja.prijs, 120); assert.equal(verk.own.stock.graan, 30);
-  assert.equal(HD.verwerkJa(vOpen, verk, 'h1').why, 'onbekend', 'een tweede ja levert niets');
-  const lev = HD.ontvangLevering(kOpen, kop, 'h1', 2000);
-  assert.equal(lev.ok, true); assert.equal(kop.own.stock.graan, 50); assert.equal(HD.ontvangLevering(kOpen, kop, 'h1', 2000).why, 'onbekend');
-  // een levering zonder eigen ja doet niets
-  const k2 = []; HD.ontvangVoorstel(k2, v, 5, 1); assert.equal(HD.ontvangLevering(k2, kop, 'h1', 2000).why, 'onbekend'); assert.equal(kop.own.stock.graan, 50);
-  // nee van de verkoper: borg terug
-  HD.accepteer(k2, kop, 'h1', 500, 2000); assert.deepEqual(HD.ontvangNee(k2, 'h1'), { ok: true, terug: 120 });
-  // verlopen: een koper met borg krijgt hem terug, een verkoper niet
-  const k3 = []; HD.ontvangVoorstel(k3, v, 5, 1); HD.accepteer(k3, kop, 'h1', 500, 2000);
-  assert.equal(HD.verval(k3, 5 + HD.VOORSTEL_DAGEN), 0); assert.equal(HD.verval(k3, 5 + HD.VOORSTEL_DAGEN + 1), 120); assert.equal(k3.length, 0);
+t('handel (op loopbaanhandel.js): niets gaat over zonder ja; een ja levert en betaalt; weigeren, weggaan en geen voorraad laten alles zoals het was', () => {
+  const mk = (stock, geld) => { const S = { own: { stock: { ...stock } } }; const hd = HD.nieuwHd(); return { S, hd, inkomend: {}, P: HD.speler(hd, S, geld) }; };
+  const V = mk({ graan: 80 }, 100), K = mk({}, 500);
+  assert.equal(HD.bied(V.P, { id: 'h1', goed: 'graan', aantal: 500, prijs: 1 }).ok, false);
+  assert.equal(HD.bied(V.P, { id: 'h1', goed: 'graan', aantal: 50, prijs: 5000 }).ok, false, 'te duur per kilo');
+  assert.equal(HD.bied(mk({ graan: 10 }, 0).P, { id: 'h1', goed: 'graan', aantal: 50, prijs: 100 }).why, 'te-weinig');
+  const b = HD.bied(V.P, { id: 'h1', goed: 'graan', aantal: 50, prijs: 120 });
+  assert.equal(b.ok, true); assert.equal(V.S.own.stock.graan, 80, 'een voorstel verandert de voorraad niet');
+  const r1 = HD.verwerk(K.P, K.inkomend, b.bericht, 1); assert.equal(r1.tekst, 'aanbod'); assert.deepEqual(r1.uit, []);
+  assert.equal(HD.accepteer(mk({}, 10).P, K.inkomend, 'h1', 2000).why, 'te-weinig-geld');
+  assert.equal(HD.accepteer(K.P, K.inkomend, 'h1', 40).why, 'vol');
+  const acc = HD.accepteer(K.P, K.inkomend, 'h1', 2000); assert.equal(acc.ok, true); assert.equal(K.P.money, 500, 'ja betaalt nog niet');
+  const r2 = HD.verwerk(V.P, V.inkomend, acc.bericht, 2); assert.equal(r2.uit[0].bericht.op, 'levering'); assert.equal(V.S.own.stock.graan, 30, 'gereserveerd');
+  const r3 = HD.verwerk(K.P, K.inkomend, r2.uit[0].bericht, 1); assert.equal(r3.uit[0].bericht.op, 'betaald'); assert.equal(K.P.money, 380); assert.equal(K.S.own.stock.graan, 50);
+  const r4 = HD.verwerk(V.P, V.inkomend, r3.uit[0].bericht, 2); assert.equal(r4.uit[0].bericht.op, 'bevestig'); assert.equal(V.P.money, 220);
+  assert.equal(HD.verwerk(V.P, V.inkomend, r3.uit[0].bericht, 2).uit[0].bericht.op, 'bevestig'); assert.equal(V.P.money, 220, 'een herhaalde betaling boekt een keer');
+  assert.equal(HD.verwerk(K.P, K.inkomend, r4.uit[0].bericht, 1).tekst, 'klaar');
+  // weigeren
+  const V2 = mk({ graan: 20 }, 0), K2 = mk({}, 100);
+  const b2 = HD.bied(V2.P, { id: 'h2', goed: 'graan', aantal: 20, prijs: 40 }); HD.verwerk(K2.P, K2.inkomend, b2.bericht, 1);
+  const w = HD.weigerInkomend(K2.inkomend, 'h2'); assert.equal(w.bericht.op, 'weiger');
+  HD.verwerk(V2.P, V2.inkomend, w.bericht, 2); assert.deepEqual(V2.S.own.stock, { graan: 20 }); assert.equal(Object.keys(V2.hd.aanbod).length, 0);
+  // wegvallen na het neem maar voor de betaling: de verkoper krijgt zijn reservering terug
+  const V3 = mk({ graan: 20 }, 0), K3 = mk({}, 100);
+  const b3 = HD.bied(V3.P, { id: 'h3', goed: 'graan', aantal: 20, prijs: 40 }); HD.verwerk(K3.P, K3.inkomend, b3.bericht, 1);
+  const a3 = HD.accepteer(K3.P, K3.inkomend, 'h3', 2000); HD.verwerk(V3.P, V3.inkomend, a3.bericht, 2);
+  assert.equal(V3.S.own.stock.graan || 0, 0); HD.wegGevallen(V3.P, V3.inkomend, 2); assert.equal(V3.S.own.stock.graan, 20, 'reservering terug');
+  // een levering zonder eigen neem doet niets
+  const K4 = mk({}, 100); assert.deepEqual(HD.verwerk(K4.P, K4.inkomend, { op: 'levering', id: 'x', goed: 'graan', aantal: 5, prijs: 1 }, 1).uit.map((u) => u.bericht.op), ['weiger']); assert.equal(K4.P.money, 100);
+  // een onbevestigde betaling wordt herhaald
+  const V5 = mk({ graan: 10 }, 0), K5 = mk({}, 100);
+  const b5 = HD.bied(V5.P, { id: 'h5', goed: 'graan', aantal: 10, prijs: 30 }); HD.verwerk(K5.P, K5.inkomend, b5.bericht, 1);
+  const a5 = HD.accepteer(K5.P, K5.inkomend, 'h5', 2000); const l5 = HD.verwerk(V5.P, V5.inkomend, a5.bericht, 2); HD.verwerk(K5.P, K5.inkomend, l5.uit[0].bericht, 1);
+  assert.deepEqual(HD.heropen(K5.P, 1).map((m) => m.op), ['betaald']); assert.equal(HD.heropen(K5.P, 3).length, 0);
+});
+t('handel: de openstaande handel overleeft opslaan en laden, en een oude save krijgt hem leeg', () => {
+  const S = SN.normalizeSnack({ v: 1 }); assert.deepEqual(S.hd, HD.nieuwHd());
+  S.own.stock.graan = 30; const P = HD.speler(S.hd, S, 0); HD.bied(P, { id: 'h9', goed: 'graan', aantal: 10, prijs: 20 });
+  const B = SN.normalizeSnack(JSON.parse(JSON.stringify(S))); assert.deepEqual(B.hd.aanbod.h9, S.hd.aanbod.h9);
+  assert.deepEqual(HD.normaliseerHd({ aanbod: { 'x y': { goed: 'graan', aantal: 5, fase: 'open' } }, journaal: { j: { rol: 'dief', fase: 'klaar', goed: 'graan' } } }), HD.nieuwHd());
 });
 t('kermiswedstrijd: de beste wint, prijzen per plek, Us Mem doet mee', () => {
   const u = HD.kermisUitslag([{ id: 'a', naam: 'A', score: 90 }, { id: 'b', naam: 'B', score: 140 }, { id: 'c', naam: 'C', score: 90 }, { id: 'd', naam: 'D', score: 10 }, { id: 'x', score: NaN }]);
@@ -124,21 +139,22 @@ t('live: catering aannemen en leveren met geld en voorraad; de bakronde eenmaal 
   const b = SL.bakRonde(w, [0, 5, -5, 20, 0]);
   assert.equal(b.ok, true); assert.equal(b.score, 100); assert.equal(SL.bakRonde(w, [0, 0, 0, 0, 0]).why, 'al-gedaan');
 });
-t('live: een handelsbericht werkt alleen na het ja; zonder verbinding komt er niets in de wagen of van de rekening', () => {
+t('live: een handelsbericht werkt alleen na het ja; geld en voorraad kloppen aan de koperskant, ook als de verbinding wegvalt', () => {
   reset(); const w = wereld(1000, 200);
   const sent = [];
   SL.setSnackHandelSend((m) => { sent.push(m); return true; });
-  SL.handelOntvang({ op: 'voorstel', id: 'h9', good: 'graan', kg: 20, prijs: 60, from: 1, naam: 'Lotte' }, w);
-  assert.equal(SL.handelOpenVoorstellen().length, 1);
-  assert.equal(L.snackState().own.stock.graan || 0, 0);
-  SL.handelOntvang({ op: 'levering', id: 'h9', good: 'graan', kg: 20, prijs: 60, from: 1 }, w);
-  assert.equal(L.snackState().own.stock.graan || 0, 0, 'een levering zonder ja telt niet');
-  assert.equal(SL.handelAccepteer(w, 'h9').ok, true); assert.equal(w.money, 940); assert.equal(sent[0].op, 'ja'); assert.equal(sent[0].to, 1);
-  SL.handelOntvang({ op: 'levering', id: 'h9', good: 'graan', kg: 20, prijs: 60, from: 1 }, w);
-  assert.equal(L.snackState().own.stock.graan, 20);
-  // een voorstel dat je weigert
-  SL.handelOntvang({ op: 'voorstel', id: 'h10', good: 'graan', kg: 5, prijs: 10, from: 2, naam: 'Zoe' }, w);
-  assert.equal(SL.handelWeiger(w, 'h10').ok, true); assert.equal(sent.at(-1).op, 'nee'); assert.equal(w.money, 940);
+  SL.handelOntvang({ op: 'aanbod', id: 'h9', goed: 'graan', aantal: 20, prijs: 60, from: 1, naam: 'Lotte' }, w);
+  assert.equal(SL.handelOpenVoorstellen().inkomend.length, 1); assert.equal(L.snackState().own.stock.graan || 0, 0);
+  SL.handelOntvang({ op: 'levering', id: 'h9', goed: 'graan', aantal: 20, prijs: 60, from: 1 }, w);
+  assert.equal(L.snackState().own.stock.graan || 0, 0, 'een levering zonder eigen neem telt niet'); assert.equal(w.money, 1000);
+  assert.equal(SL.handelAccepteer(w, 'h9').ok, true); assert.equal(sent.at(-1).op, 'neem'); assert.equal(sent.at(-1).to, 1); assert.equal(w.money, 1000);
+  SL.handelOntvang({ op: 'levering', id: 'h9', goed: 'graan', aantal: 20, prijs: 60, from: 1 }, w);
+  assert.equal(w.money, 940); assert.equal(L.snackState().own.stock.graan, 20); assert.equal(sent.at(-1).op, 'betaald');
+  SL.handelOntvang({ op: 'bevestig', id: 'h9', from: 1 }, w);
+  SL.handelOntvang({ op: 'aanbod', id: 'h10', goed: 'graan', aantal: 5, prijs: 10, from: 2, naam: 'Zoe' }, w);
+  assert.equal(SL.handelWeiger(w, 'h10').ok, true); assert.equal(sent.at(-1).op, 'weiger'); assert.equal(w.money, 940);
+  SL.setSnackHandelSend(() => false);
+  assert.equal(SL.handelVoorstel(w, 2, 'graan', 10, 15).why, 'geen-verbinding'); assert.equal(Object.keys(L.snackState().hd.aanbod).length, 0);
   SL.setSnackHandelSend(null);
 });
 t('live: kermiswedstrijd: alleen op een kermisdag, eenmaal per dag, met een wagen', () => {

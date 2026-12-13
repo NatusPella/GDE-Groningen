@@ -28,89 +28,96 @@ function netwerk(order) {
       for (const m of ordered) N.handleBezit(worlds.get(m.to), m.body, m.from, tr.get(m.to));
     }
   };
-  return { worlds, tr, add, flush };
+  return { worlds, tr, add, flush, queue };
 }
 
-// Drie spelers met elk een eigen wagen (voorraad) en geld; de handler per slot doet wat snacklive.handelOntvang doet, met de pure regels van snackhandel.js.
+// Drie spelers met elk een eigen wagen (voorraad) en geld; de handler per slot doet wat snacklive.handelOntvang doet, met snackhandel.js op loopbaanhandel.js.
 function sessie(order = 'fifo') {
   const net = netwerk(order);
   const sp = new Map();
   for (const [slot, role] of [[0, 'host'], [1, 'client'], [2, 'client']]) {
     const w = net.add(slot, role); N.ensureBezitNet(w, net.tr.get(slot));
-    sp.set(slot, { w, open: [], S: { own: { stock: {} } }, geld: 1000 });
+    const S = { own: { stock: {} } }, hd = HD.nieuwHd();
+    sp.set(slot, { w, S, hd, inkomend: {}, geld: 1000, P: null });
+    sp.get(slot).P = HD.speler(hd, S, 1000);
   }
   net.flush();
-  const stuur = (van, m) => N.sendSnackHandel(sp.get(van).w, m);
+  const stuur = (van, b, to) => N.sendSnackHandel(sp.get(van).w, { ...b, to });
   N.setSnackHandelHandler((m, w) => {
     const slot = [...sp.entries()].find(([, v]) => v.w === w)[0], me = sp.get(slot);
-    if (m.op === 'voorstel') { const r = HD.ontvangVoorstel(me.open, HD.schoon(m, GOED), 1, m.from); if (!r.ok) stuur(slot, { op: 'nee', id: m.id, good: m.good, kg: m.kg, prijs: m.prijs, to: m.from }); }
-    else if (m.op === 'ja') { const r = HD.verwerkJa(me.open, me.S, m.id); if (r.ok) { me.geld += r.prijs; stuur(slot, { op: 'levering', id: m.id, good: r.good, kg: r.kg, prijs: r.prijs, to: m.from }); } else stuur(slot, { op: 'nee', id: m.id, good: m.good, kg: m.kg, prijs: m.prijs, to: m.from }); }
-    else if (m.op === 'levering') HD.ontvangLevering(me.open, me.S, m.id, 2000);
-    else if (m.op === 'nee') { const r = HD.ontvangNee(me.open, m.id); if (r.ok) me.geld += r.terug; else { const i = me.open.findIndex((x) => x.id === m.id && x.rol === 'verkoper'); if (i >= 0) me.open.splice(i, 1); } }
+    const r = HD.verwerk(me.P, me.inkomend, m, m.from);
+    for (const u of r.uit) stuur(slot, u.bericht, u.to);
   });
-  const voorstel = (van, to, v) => { const me = sp.get(van); const r = HD.doeVoorstel(me.open, me.S, HD.schoon(v, GOED), 1, to); assert.equal(r.ok, true); assert.equal(stuur(van, { op: 'voorstel', ...v, to }), true); };
-  const accepteer = (wie, id) => { const me = sp.get(wie), r = HD.accepteer(me.open, me.S, id, me.geld, 2000); assert.equal(r.ok, true); me.geld -= r.borg; const v = r.voorstel; stuur(wie, { op: 'ja', id, good: v.good, kg: v.kg, prijs: v.prijs, to: v.from }); };
+  const voorstel = (van, to, v) => { const me = sp.get(van); const r = HD.bied(me.P, v); assert.equal(r.ok, true); assert.equal(stuur(van, r.bericht, to), true); };
+  const accepteer = (wie, id) => { const me = sp.get(wie); const r = HD.accepteer(me.P, me.inkomend, id, 2000); assert.equal(r.ok, true); stuur(wie, r.bericht, r.to); };
   return { net, sp, stuur, voorstel, accepteer };
 }
+const geld = (z, k) => z.sp.get(k).P.money, stock = (z, k) => z.sp.get(k).S.own.stock;
 
 for (const order of ['fifo', 'omgekeerd', 'husselen']) {
   t(`handel (${order}): gast verkoopt aan gast na een ja: voorraad en geld kloppen aan beide kanten, de host ziet niets`, () => {
     const z = sessie(order);
-    z.sp.get(1).S.own.stock.graan = 80;
-    z.voorstel(1, 2, { id: 'h1', good: 'graan', kg: 50, prijs: 120 }); z.net.flush();
-    assert.equal(z.sp.get(2).open.length, 1, 'de koper heeft het voorstel');
-    assert.equal(z.sp.get(1).S.own.stock.graan, 80, 'zonder ja verandert er niets');
-    assert.equal(z.sp.get(2).geld, 1000);
+    stock(z, 1).graan = 80;
+    z.voorstel(1, 2, { id: 'h1', goed: 'graan', aantal: 50, prijs: 120 }); z.net.flush();
+    assert.equal(Object.keys(z.sp.get(2).inkomend).length, 1, 'de koper heeft het voorstel');
+    assert.equal(stock(z, 1).graan, 80, 'zonder ja verandert er niets'); assert.equal(geld(z, 2), 1000);
     z.accepteer(2, 'h1'); z.net.flush();
-    assert.equal(z.sp.get(1).S.own.stock.graan, 30); assert.equal(z.sp.get(1).geld, 1120);
-    assert.equal(z.sp.get(2).S.own.stock.graan, 50); assert.equal(z.sp.get(2).geld, 880);
-    assert.equal(z.sp.get(0).open.length, 0); assert.equal(z.sp.get(0).geld, 1000); assert.deepEqual(z.sp.get(0).S.own.stock, {});
+    assert.equal(stock(z, 1).graan, 30); assert.equal(geld(z, 1), 1120);
+    assert.equal(stock(z, 2).graan, 50); assert.equal(geld(z, 2), 880);
+    assert.equal(geld(z, 0), 1000); assert.deepEqual(stock(z, 0), {}); assert.equal(Object.keys(z.sp.get(0).hd.journaal).length, 0);
   });
 }
 t('handel: de host kan als verkoper en als koper meedoen', () => {
   const z = sessie('husselen');
-  z.sp.get(0).S.own.stock.aardappelen = 100;
-  z.voorstel(0, 1, { id: 'h2', good: 'aardappelen', kg: 40, prijs: 70 }); z.net.flush(); z.accepteer(1, 'h2'); z.net.flush();
-  assert.equal(z.sp.get(0).S.own.stock.aardappelen, 60); assert.equal(z.sp.get(0).geld, 1070); assert.equal(z.sp.get(1).S.own.stock.aardappelen, 40); assert.equal(z.sp.get(1).geld, 930);
-  z.sp.get(2).S.own.stock.graan = 20;
-  z.voorstel(2, 0, { id: 'h3', good: 'graan', kg: 20, prijs: 30 }); z.net.flush(); z.accepteer(0, 'h3'); z.net.flush();
-  assert.equal(z.sp.get(0).S.own.stock.graan, 20); assert.equal(z.sp.get(2).geld, 1030);
+  stock(z, 0).aardappelen = 100;
+  z.voorstel(0, 1, { id: 'h2', goed: 'aardappelen', aantal: 40, prijs: 70 }); z.net.flush(); z.accepteer(1, 'h2'); z.net.flush();
+  assert.equal(stock(z, 0).aardappelen, 60); assert.equal(geld(z, 0), 1070); assert.equal(stock(z, 1).aardappelen, 40); assert.equal(geld(z, 1), 930);
+  stock(z, 2).graan = 20;
+  z.voorstel(2, 0, { id: 'h3', goed: 'graan', aantal: 20, prijs: 30 }); z.net.flush(); z.accepteer(0, 'h3'); z.net.flush();
+  assert.equal(stock(z, 0).graan, 20); assert.equal(geld(z, 2), 1030);
 });
-t('handel: een nee, een verkoper zonder voorraad en een vals ja leveren niets en kosten niets', () => {
+t('handel: een weigering, een verkoper zonder voorraad en een vals bericht leveren niets en kosten niets', () => {
   const z = sessie('fifo');
-  z.sp.get(1).S.own.stock.graan = 50;
-  z.voorstel(1, 2, { id: 'h4', good: 'graan', kg: 50, prijs: 90 }); z.net.flush();
-  z.stuur(2, { op: 'nee', id: 'h4', good: 'graan', kg: 50, prijs: 90, to: 1 }); HD.weiger(z.sp.get(2).open, 'h4'); z.net.flush();
-  assert.equal(z.sp.get(1).open.length, 0, 'het afgewezen voorstel is weg'); assert.equal(z.sp.get(1).S.own.stock.graan, 50);
-  // de voorraad is intussen weg: de koper krijgt zijn borg terug
-  z.voorstel(1, 2, { id: 'h5', good: 'graan', kg: 50, prijs: 90 }); z.net.flush();
-  z.sp.get(1).S.own.stock.graan = 5;
-  z.accepteer(2, 'h5'); assert.equal(z.sp.get(2).geld, 910); z.net.flush();
-  assert.equal(z.sp.get(2).geld, 1000, 'borg terug'); assert.equal(z.sp.get(2).S.own.stock.graan || 0, 0); assert.equal(z.sp.get(1).geld, 1000);
-  // een ja voor een voorstel dat nooit gedaan is
-  z.stuur(2, { op: 'ja', id: 'verzonnen', good: 'graan', kg: 10, prijs: 1, to: 1 }); z.net.flush(); assert.equal(z.sp.get(1).geld, 1000);
+  stock(z, 1).graan = 50;
+  z.voorstel(1, 2, { id: 'h4', goed: 'graan', aantal: 50, prijs: 90 }); z.net.flush();
+  const w = HD.weigerInkomend(z.sp.get(2).inkomend, 'h4'); z.stuur(2, w.bericht, w.to); z.net.flush();
+  assert.equal(Object.keys(z.sp.get(1).hd.aanbod).length, 0, 'het afgewezen voorstel is weg'); assert.equal(stock(z, 1).graan, 50);
+  // de voorraad is intussen weg: de koper krijgt niets en betaalt niets
+  z.voorstel(1, 2, { id: 'h5', goed: 'graan', aantal: 50, prijs: 90 }); z.net.flush();
+  stock(z, 1).graan = 5;
+  z.accepteer(2, 'h5'); z.net.flush();
+  assert.equal(geld(z, 2), 1000); assert.equal(stock(z, 2).graan || 0, 0); assert.equal(geld(z, 1), 1000);
+  // een betaling voor een aanbod dat nooit gedaan is
+  z.stuur(2, { op: 'betaald', id: 'verzonnen', goed: 'graan', aantal: 10, prijs: 1 }, 1); z.net.flush(); assert.equal(geld(z, 1), 1000);
 });
 t('handel: berichten met rommel, een onbekende ontvanger of een vervalste afzender komen niet aan', () => {
   const z = sessie('fifo'); const got = [];
   N.setSnackHandelHandler((m) => got.push(m));
-  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { op: 'weg', id: 'x', good: 'graan', kg: 1, prijs: 1, to: 2 }), false);
-  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { op: 'voorstel', id: 'x y', good: 'graan', kg: 1, prijs: 1, to: 2 }), false, 'id met spatie');
-  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { op: 'voorstel', id: 'x', good: 'graan', kg: 1, prijs: 1, to: 9 }), true);   // de host houdt een onbekend slot tegen
-  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { op: 'voorstel', id: 'x', good: 'graan', kg: 1, prijs: 1 }), false, 'zonder ontvanger');
+  const base = { id: 'x', goed: 'graan', aantal: 1, prijs: 1 };
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, op: 'weg', to: 2 }), false);
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, op: 'aanbod', id: 'x y', to: 2 }), false, 'id met spatie');
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, op: 'aanbod', goed: 'Koper!', to: 2 }), false, 'goed met rommel');
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, op: 'aanbod', to: 9 }), true);   // de host houdt een onbekend slot tegen
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, op: 'aanbod' }), false, 'zonder ontvanger');
   z.net.flush(); assert.equal(got.length, 0);
-  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { op: 'voorstel', id: 'x', good: 'graan', kg: 1, prijs: 1, to: 1 }), true);   // aan jezelf: de host houdt het tegen
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, op: 'aanbod', to: 1 }), true);   // aan jezelf: de host houdt het tegen
   z.net.flush(); assert.equal(got.length, 0);
-  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { op: 'voorstel', id: 'y', good: 'graan', kg: 3, prijs: 4, to: 2 }), true); z.net.flush();
+  assert.equal(N.sendSnackHandel(z.sp.get(1).w, { ...base, id: 'y', op: 'aanbod', aantal: 3, prijs: 4, to: 2 }), true); z.net.flush();
   assert.equal(got.length, 1); assert.equal(got[0].from, 1); assert.equal(got[0].naam, 'Lotte');
-  assert.equal(N.bezitEvent({}, { k: 'bezit', a: 'snack-handel', op: 'voorstel', id: 'z', good: 'graan', kg: 1, prijs: 1, to: 0 }, 1), false, 'een oude client zonder sessie');
+  assert.equal(N.bezitEvent({}, { k: 'bezit', a: 'snack-handel', op: 'aanbod', id: 'z', goed: 'graan', aantal: 1, prijs: 1, to: 0 }, 1), false, 'een oude client zonder sessie');
 });
-t('verlopen: een gast die wegvalt na zijn ja kost de koper niets (borg terug bij het verlopen)', () => {
-  const z = sessie('fifo');
-  z.sp.get(1).S.own.stock.graan = 10;
-  z.voorstel(1, 2, { id: 'h6', good: 'graan', kg: 10, prijs: 40 }); z.net.flush();
-  const me = z.sp.get(2); const r = HD.accepteer(me.open, me.S, 'h6', me.geld, 2000); me.geld -= r.borg;   // het ja komt nooit aan
-  me.geld += HD.verval(me.open, 1 + HD.VOORSTEL_DAGEN + 1);
-  assert.equal(me.geld, 1000);
+t('wegvallen: een gast die weggaat voor de betaling geeft de reservering terug; de host meldt het via setSnackHandelPresence', () => {
+  const z = sessie('fifo'); const weg = [];
+  N.setSnackHandelPresence((slot) => weg.push(slot));
+  stock(z, 1).graan = 10;
+  z.voorstel(1, 2, { id: 'h6', goed: 'graan', aantal: 10, prijs: 40 }); z.net.flush(); z.accepteer(2, 'h6');
+  // alleen het neem komt aan; de koper valt weg voor hij betaalt
+  for (let hop = 0; hop < 2; hop++) { const q = z.net.queue.splice(0, z.net.queue.length); for (const m of q) N.handleBezit(z.net.worlds.get(m.to), m.body, m.from, z.net.tr.get(m.to)); }
+  z.net.queue.length = 0;
+  assert.equal(stock(z, 1).graan || 0, 0, 'gereserveerd');
+  const w1 = z.sp.get(1); HD.wegGevallen(w1.P, w1.inkomend, 2); assert.equal(stock(z, 1).graan, 10, 'reservering terug');
+  N.dropSlot(z.net.worlds.get(0), 2, z.net.tr.get(0)); assert.deepEqual(weg, [2]);
+  N.setSnackHandelPresence(null, null);
 });
 t('kermis: scores van medespelers komen bij iedereen aan, ook gehusseld, met de naam', () => {
   for (const order of ['fifo', 'omgekeerd', 'husselen']) {

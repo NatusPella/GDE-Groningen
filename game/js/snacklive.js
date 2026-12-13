@@ -25,6 +25,7 @@ import { devWarn } from './devwarn.js';
 import * as SC from './snackcatering.js';
 import * as BK from './snackbakronde.js';
 import * as HD from './snackhandel.js';
+import * as LH from './loopbaanhandel.js';
 import './snackrankscenes.js';                       // meldt de rangmomenten aan bij de gedeelde haak (rankmoments.js)
 
 export const snackOpen = () => branchOpen('snack');
@@ -258,71 +259,62 @@ export function bakRonde(w, slagen) {
 }
 
 
-// ---- handel in ingrediënten en de kermiswedstrijd (#1378, S8) ----
-// Handel alleen na een voorstel dat de ander accepteert (snackhandel.js, besluit eigenaar 13-12). De berichten gaan met setSnackHandelSend(fn) (main.js, bezitnet.sendSnackHandel); fn krijgt
-// { op, id, good, kg, prijs, to }. De openstaande voorstellen horen bij deze sessie en staan niet in de save: wat nog niet geaccepteerd is vervalt met de sessie.
-const handelOpen = [];
+// ---- handel in ingrediënten (#1378, S8; #1379) ----
+// Handel alleen na een voorstel dat de ander accepteert (snackhandel.js op loopbaanhandel.js, besluit eigenaar 13-12). De berichten gaan met setSnackHandelSend(fn) (main.js, bezitnet.sendSnackHandel);
+// fn krijgt { op, id, goed, aantal, prijs, to }. De openstaande handel staat in snack.hd (save); de voorstellen die je nog niet nam staan alleen in deze sessie.
+const handelInkomend = {};
 let handelSend = () => false;
 export const setSnackHandelSend = (fn) => { handelSend = typeof fn === 'function' ? fn : () => false; };
-export const handelOpenVoorstellen = () => handelOpen.map((x) => ({ ...x }));
-const GOEDEREN = () => SN.FARM_GOODS;
-export function handelVoorstel(w, to, good, kg, prijs) {
+// Een handelsstap met het geld van de speler: de handelaar rekent met een kopie van het geld; het verschil gaat via earn of spend op de echte portemonnee.
+function metHandel(w, fn) {
+  const S = L.snackState(), voor = money(w), P = HD.speler(S.hd, S, voor);
+  const r = fn(P);
+  const delta = P.money - voor;
+  if (delta > 0) earn(w, delta); else if (delta < 0) spend(w, -delta, 'Winkels');
+  L.markeer();
+  return r;
+}
+export const handelOpenVoorstellen = () => HD.overzicht(HD.speler(L.snackState().hd, L.snackState(), 0), handelInkomend);
+const verstuur = (b, to) => handelSend({ ...b, to });
+export function handelVoorstel(w, to, goed, kg, prijs) {
   const c = closed(); if (c) return c;
-  const S = L.snackState(), v = HD.schoon({ id: `h${L.calToday()}-${Math.floor(Math.abs(Number(kg) * 31 + Number(prijs) * 7 + to * 131)) % 99991}-${handelOpen.length}`, good, kg, prijs }, GOEDEREN());
-  const r = HD.doeVoorstel(handelOpen, S, v, L.calToday(), to);
+  const id = `h${L.calToday()}-${Math.abs(Math.floor(Number(kg) * 31 + Number(prijs) * 7 + to * 131)) % 99991}-${Object.keys(L.snackState().hd.journaal).length}`;
+  const r = metHandel(w, (P) => HD.bied(P, { id, goed, aantal: kg, prijs }));
   if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig' ? 'Zo veel heb je niet in de wagen.' : r.why === 'vol' ? 'Je hebt al genoeg voorstellen open staan.' : 'Dat voorstel kan niet.' };
-  if (!handelSend({ op: 'voorstel', id: v.id, good: v.good, kg: v.kg, prijs: v.prijs, to })) { handelOpen.pop(); return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet.' }; }
-  return { ok: true, id: v.id, text: `Voorstel verstuurd: ${v.kg} kilo ${DL.GOODS[v.good].label.toLowerCase()} voor ${euro(v.prijs)}. Het gaat pas door als de ander ja zegt.` };
+  if (!verstuur(r.bericht, to)) { const S = L.snackState(); delete S.hd.aanbod[id]; return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet.' }; }
+  return { ok: true, id, text: `Voorstel verstuurd: ${r.bericht.aantal} kilo ${DL.GOODS[goed].label.toLowerCase()} voor ${euro(r.bericht.prijs)}. Het gaat pas door als de ander ja zegt.` };
 }
 export function handelAccepteer(w, id) {
   const c = closed(); if (c) return c;
-  const S = L.snackState(), r = HD.accepteer(handelOpen, S, id, money(w), SN.FARM_STOCK_MAX);
+  const r = metHandel(w, (P) => HD.accepteer(P, handelInkomend, id, SN.FARM_STOCK_MAX));
   if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig-geld' ? `Je mist nog ${euro(r.tekort)}.` : r.why === 'vol' ? 'Zo veel past er niet meer in je wagen.' : 'Dat voorstel is er niet meer.' };
-  spend(w, r.borg, 'Winkels');
-  const v = r.voorstel;
-  if (!handelSend({ op: 'ja', id: v.id, good: v.good, kg: v.kg, prijs: v.prijs, to: v.from })) { earn(w, r.borg); handelOpen.splice(handelOpen.findIndex((x) => x.id === id), 1); return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet meer.' }; }
-  return { ok: true, text: `Je hebt ja gezegd. Zodra ${v.naam || 'de ander'} levert, staat het in je wagen.` };
+  if (!verstuur(r.bericht, r.to)) { const S = L.snackState(); LH.geefOp(HD.speler(S.hd, S, 0), id); return { ok: false, why: 'geen-verbinding', text: 'Die speler is er niet meer.' }; }
+  return { ok: true, text: 'Je hebt ja gezegd. Zodra de ander levert, betaal je en staat het in je wagen.' };
 }
 export function handelWeiger(w, id) {
-  const v = handelOpen.find((x) => x.id === id && x.rol === 'koper');
-  const r = HD.weiger(handelOpen, id);
-  if (r.ok && v) handelSend({ op: 'nee', id, good: v.good, kg: v.kg, prijs: v.prijs, to: v.from });
+  const r = HD.weigerInkomend(handelInkomend, id);
+  if (r.ok) verstuur(r.bericht, r.to);
   return r.ok ? { ok: true, text: 'Voorstel afgewezen.' } : { ok: false, text: 'Dat voorstel is er niet meer.' };
 }
-// Een bericht van de ander (bezitnet.setSnackHandelHandler): msg = { op, id, good, kg, prijs, from, naam }.
+// Een bericht van de ander (bezitnet.setSnackHandelHandler): msg = { op, id, goed, aantal, prijs, from, naam }.
 export function handelOntvang(msg, w) {
-  if (!msg || !snackOpen()) return { ok: false, why: 'dicht' };
-  const S = L.snackState(), day = L.calToday();
+  if (!msg || !snackOpen() || !HD.OPS.includes(msg.op)) return { ok: false, why: 'dicht' };
   const tell = (t) => { if (w && typeof w.addMessage === 'function') w.addMessage(t, 6, { kind: 'tip', key: 'snack-handel-' + msg.id }); };
-  if (msg.op === 'voorstel') {
-    const v = HD.schoon(msg, GOEDEREN());
-    const r = HD.ontvangVoorstel(handelOpen, v, day, msg.from);
-    if (!r.ok) { handelSend({ op: 'nee', id: msg.id, good: msg.good, kg: msg.kg, prijs: msg.prijs, to: msg.from }); return r; }
-    handelOpen[handelOpen.length - 1].naam = String(msg.naam || 'Een medespeler').slice(0, 24);
-    tell(`${msg.naam || 'Een medespeler'} wil je ${v.kg} kilo ${DL.GOODS[v.good].label.toLowerCase()} verkopen voor ${euro(v.prijs)}. Kijk in je snackmenu bij Handel.`);
-    return { ok: true };
-  }
-  if (msg.op === 'ja') {
-    const r = HD.verwerkJa(handelOpen, S, msg.id);
-    if (r.ok) { earn(w, r.prijs); L.markeer(); handelSend({ op: 'levering', id: msg.id, good: r.good, kg: r.kg, prijs: r.prijs, to: msg.from }); tell(`Geleverd: ${r.kg} kilo, ${euro(r.prijs)} erbij.`); }
-    else handelSend({ op: 'nee', id: msg.id, good: msg.good, kg: msg.kg, prijs: msg.prijs, to: msg.from });
-    return r;
-  }
-  if (msg.op === 'levering') {
-    const r = HD.ontvangLevering(handelOpen, S, msg.id, SN.FARM_STOCK_MAX);
-    if (r.ok) { L.markeer(); tell(`Je kreeg ${r.kg} kilo ${DL.GOODS[r.good].label.toLowerCase()} in de wagen.`); }
-    return r;
-  }
-  if (msg.op === 'nee') {
-    const kop = handelOpen.find((x) => x.id === msg.id && x.rol === 'koper' && x.borg);
-    if (kop) { const r = HD.ontvangNee(handelOpen, msg.id); if (r.ok) { earn(w, r.terug); tell('De ander kon niet leveren. Je geld is terug.'); } return r; }
-    const i = handelOpen.findIndex((x) => x.id === msg.id && x.rol === 'verkoper');   // de koper wees het voorstel af
-    if (i >= 0) { handelOpen.splice(i, 1); tell('Je voorstel is afgewezen.'); return { ok: true }; }
-  }
-  return { ok: false, why: 'onbekend' };
+  const r = metHandel(w, (P) => HD.verwerk(P, handelInkomend, msg, msg.from));
+  for (const u of r.uit) verstuur(u.bericht, u.to);
+  const wie = msg.naam || 'Een medespeler', soort = (DL.GOODS[msg.goed] || { label: msg.goed || '' }).label.toLowerCase();
+  if (r.tekst === 'aanbod' && handelInkomend[msg.id]) handelInkomend[msg.id].naam = String(wie).slice(0, 24);
+  if (r.tekst === 'aanbod') tell(`${wie} wil je ${msg.aantal} kilo ${soort} verkopen voor ${euro(msg.prijs)}. Kijk in je snackmenu bij Handel.`);
+  else if (r.tekst === 'klaar') tell('De handel is rond: je kreeg de goederen in de wagen.');
+  else if (r.tekst === 'afgewezen') tell('De handel gaat niet door. Alles staat weer zoals het was.');
+  else if (r.tekst === 'geld') tell('Je had niet genoeg geld voor de handel. Er is niets afgeschreven.');
+  return { ok: true, tekst: r.tekst };
 }
-// Elke speldag: verlopen voorstellen vallen weg en een koper met borg krijgt die terug.
-export function handelVerval(w) { const terug = HD.verval(handelOpen, L.calToday()); if (terug > 0) earn(w, terug); return terug; }
+// Een medespeler valt weg of sluit aan (main.js, via het rooster): reserveringen terug, of een onbevestigde betaling opnieuw sturen.
+export function handelWeggevallen(w, slot) { return metHandel(w, (P) => HD.wegGevallen(P, handelInkomend, slot)); }
+export function handelOpnieuw(w, slot) { const S = L.snackState(); for (const b of HD.heropen(HD.speler(S.hd, S, 0), slot)) verstuur(b, slot); }
+// Elke speldag: wat nog openstaat blijft staan (een betaling wordt herhaald bij de volgende ontmoeting); er valt niets stilletjes weg.
+export const handelVerval = () => 0;
 
 // De kermiswedstrijd: op een kermisdag vergelijken wagens hun verwachte verkoop (forecastOwn). Tegen Us Mem Snacks en tegen medespelers die hun score stuurden; eenmaal per speldag een prijs.
 const kermisScores = new Map();            // slot -> { dag, score, naam }, alleen van deze sessie
@@ -354,8 +346,11 @@ export function handelPartners(w) {
   return me === null || !Array.isArray(w.coopRoster) ? [] : w.coopRoster.filter((s) => s && Number.isInteger(s.slot) && s.slot !== me && s.verbinding !== 'lost').map((s) => ({ slot: s.slot, naam: String(s.naam || s.name || `Speler ${s.slot}`).slice(0, 24) }));
 }
 export function handelView(w) {
-  const S = L.snackState();
-  return { partners: handelPartners(w), open: handelOpenVoorstellen().map((x) => ({ id: x.id, rol: x.rol, good: x.good, label: DL.GOODS[x.good] ? DL.GOODS[x.good].label : x.good, kg: x.kg, prijs: x.prijs, naam: x.naam || '', borg: !!x.borg })),
+  const S = L.snackState(), o = handelOpenVoorstellen(), lbl = (g) => (DL.GOODS[g] ? DL.GOODS[g].label : g);
+  return { partners: handelPartners(w),
+    open: [...o.inkomend.map((x) => ({ id: x.id, rol: 'koper', good: x.goed, label: lbl(x.goed), kg: x.aantal, prijs: x.prijs, naam: x.naam || '', borg: false })),
+      ...o.bezig.map((x) => ({ id: x.id, rol: x.rol === 'koper' ? 'bezig-koper' : 'verkoper', good: x.goed, label: lbl(x.goed), kg: x.aantal, prijs: x.prijs, naam: '', borg: true })),
+      ...o.uit.map((x) => ({ id: x.id, rol: 'verkoper', good: x.goed, label: lbl(x.goed), kg: x.aantal, prijs: x.prijs, naam: '', borg: false }))],
     voorraad: SN.FARM_GOODS.map((g) => ({ id: g, label: DL.GOODS[g].label, kg: S.own.stock[g] || 0 })) };
 }
 export function kermisView(S, day) { return { vandaag: !!L.kermisAtOn(day), gedaan: !!(S.kermis && S.kermis.dag === day), plek: S.kermis && S.kermis.dag === day ? S.kermis.plek : 0, bak: !!(S.bak && S.bak.dag === day) }; }

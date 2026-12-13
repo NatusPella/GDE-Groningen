@@ -21,7 +21,8 @@ import { ACTS as BOSS_ACTS, jelleOffer, trickText } from './jellebaas.js';
 import * as GW from './goodwill.js';
 import { difficultyFactor } from './bezitprijs.js';
 import { rankOf, MAX_RANG } from './snackrang.js';
-import * as SC from './snackcatering.js';   // #1378: de cateringopdrachten van de wagen
+import * as SC from './snackcatering.js';
+import { nieuwHd, normaliseerHd } from './snackhandel.js';   // #1378/#1379: de openstaande handel tussen spelers (loopbaanhandel.js)   // #1378: de cateringopdrachten van de wagen
 
 // ---- wagens, upgrades en menu ----
 export const TIERS = {
@@ -81,7 +82,7 @@ export const staffWage = (skill, pct = 0) => Math.round(((90 + 0.6 * clamp(finit
 export const newSnack = () => ({
   v: 1, permits: {}, up: [], rep: 50, lastDay: 0, offerPart: '', recipes: [], rang: 1,
   own: { spot: null, tier: 'klein', from: 11, hours: 10, pr: 1, menu: [...DEFAULT_OFFERINGS], stockDays: 0, stock: {} },
-  fleet: [], received: {}, rival: RV.newRival(), cat: SC.leeg(0), bak: null, kermis: null,
+  fleet: [], received: {}, rival: RV.newRival(), cat: SC.leeg(0), bak: null, kermis: null, hd: nieuwHd(),
   ev: { pending: null, mods: [], war: null, seq: 0 }, gw: GW.newGw(),
   stats: { days: 0, revenue: 0, net: 0, sold: 0, best: 0, takeovers: 0, refused: 0, answered: 0, had: {} },
 });
@@ -103,6 +104,7 @@ export function normalizeSnack(raw) {
   S.received = cleanReceived(raw.received);
   S.bak = raw.bak && typeof raw.bak === 'object' ? { dag: Math.round(clamp(finite(raw.bak.dag, 0), 0, 1e7)), score: Math.round(clamp(finite(raw.bak.score, 0), 0, 100)) } : null;
   S.kermis = raw.kermis && typeof raw.kermis === 'object' ? { dag: Math.round(clamp(finite(raw.kermis.dag, 0), 0, 1e7)), plek: Math.round(clamp(finite(raw.kermis.plek, 0), 0, 99)) } : null;
+  S.hd = normaliseerHd(raw.hd);
   S.cat = SC.normaliseer(raw.cat, S.lastDay);   // een oude save zonder catering krijgt hem leeg
   S.fleet = (Array.isArray(raw.fleet) ? raw.fleet : []).slice(0, MAX_FLEET).filter((w) => w && FLEET_ID.test(String(w.id))).map((w) => ({
     id: w.id, spot: SP.isSpot(w.spot) ? w.spot : null, tier: TIERS[w.tier] ? w.tier : 'klein', mode: w.mode === 'aandeel' ? 'aandeel' : 'loon',
