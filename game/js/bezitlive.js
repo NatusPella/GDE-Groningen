@@ -21,6 +21,7 @@ import { streekAt } from './regioleven.js';
 import { branchOpen, branchClosedText } from './bezitgate.js';
 import { unlockAchievement, setStatMax } from './achievements.js';
 import * as H from './holdingsmodel.js';
+import { getMarkt, setMarkt, tikHuur } from './woningmarkt.js';
 import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js';
 import { jelleOfferPhone } from './jellebaas.js'; // #1460: de offerte per akte als appje
 import * as BZ from './business.js';
@@ -704,9 +705,18 @@ function hasHoldings(b) {
   if (b.mobile) for (const id in b.mobile) return true;
   return SN.isActive(snackState());
 }
+// De huur van de gehuurde woningen (#1409, woningmarkt.js): per speler en los van het bezit, dus ook als je geen land of pand hebt. Een contract dat je niet kunt betalen vervalt zonder schuld.
+export function woningHuurTik(w, day) {
+  const r = tikHuur(getMarkt(), Number.isFinite(w && w.money) ? w.money : 0, day);
+  setMarkt(r.state);
+  if (r.betaald > 0) { noteMoney('Overige uitgaven'); w.money = r.money; }
+  if (r.vervallen.length && w && typeof w.addMessage === 'function') w.addMessage(r.vervallen.length > 1 ? 'Je kon de huur van een paar woningen niet betalen: die contracten zijn vervallen, zonder boete.' : 'Je kon de huur niet betalen: het huurcontract is vervallen, zonder boete of schuld.', 5, { kind: 'tip', key: 'woning-huur-vervallen' });
+  return r;
+}
 export function dayTick(w) {
   const b = getBezit(), farm = getBoerderij();
   announceUnlocks(w);
+  woningHuurTik(w, Math.floor(farm.uren / 24));
   if (dagHaak) { try { dagHaak(w); } catch (e) { devWarn('bezitlive', e); } }
   payReconcileRefund(w);
   try { schenkWagenBijVerhaal(w); } catch (e) { devWarn('bezitlive', e); }

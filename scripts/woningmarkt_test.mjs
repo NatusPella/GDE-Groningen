@@ -88,5 +88,34 @@ t('bronscan: de save schrijft en leest het veld woningmarkt', () => {
   assert.ok(/woningmarkt: veilig\('woningmarkt'/.test(src) && /loadMarkt\(d\.woningmarkt\)/.test(src));
 });
 
+t('dagtik: huur per speldag sinds de laatste tik, de tekendag telt niet dubbel, de stand slaat de dag op', () => {
+  const a = M.huur(null, huurAanbod, 500, 3);
+  const r = M.tikHuur(a.state, a.money, 6);
+  assert.equal(r.betaald, 120); assert.equal(r.money, 460 - 120); assert.equal(r.state.dag, 6); assert.deepEqual(r.vervallen, []);
+  const nog = M.tikHuur(r.state, r.money, 6);
+  assert.equal(nog.betaald, 0); assert.equal(nog.dagen, 0);
+});
+t('dagtik: te weinig geld laat het contract vervallen zonder schuld; het geld blijft niet negatief', () => {
+  const a = M.huur(null, huurAanbod, 50, 0);                 // 10 over
+  const r = M.tikHuur(a.state, a.money, 2);
+  assert.deepEqual(r.vervallen, ['h1']); assert.ok(r.money >= 0); assert.equal(r.state.woon, null); assert.equal(M.heeftWoning(r.state, 'h1'), false);
+});
+t('dagtik: inhalen is begrensd en een lege markt kost niets', () => {
+  const a = M.huur(null, huurAanbod, 1e6, 0);
+  assert.equal(M.tikHuur(a.state, a.money, 500).dagen, M.MAX_INHAAL_DAGEN);
+  assert.equal(M.tikHuur(null, 77, 9).money, 77);
+});
+t('dag overleeft de opslag en een kapotte dag wordt genegeerd', () => {
+  const a = M.huur(null, huurAanbod, 500, 3);
+  const r = M.tikHuur(a.state, a.money, 6);
+  assert.equal(M.readMarkt(M.marktSave(r.state)).dag, 6);
+  assert.equal(M.readMarkt({ ...M.marktSave(r.state), dag: 'x' }).dag, null);
+});
+t('bronscan: dayTick roept de huurtik aan, ook zonder bezit', () => {
+  const src = readFileSync(new URL('../game/js/bezitlive.js', import.meta.url), 'utf8');
+  const i = src.indexOf('export function dayTick'), j = src.indexOf('if (!hasHoldings(b))', i);
+  assert.ok(i > 0 && j > i && src.slice(i, j).includes('woningHuurTik('));
+});
+
 console.log(fails ? `${fails} van ${n} mislukt` : `OK ${n}/${n}`);
 process.exit(fails ? 1 : 0);

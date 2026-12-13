@@ -7,7 +7,7 @@
 export const MARKT_VERSIE = 1;
 export const MAX_CONTRACTEN = 40;
 
-const leeg = () => ({ v: MARKT_VERSIE, huur: {}, koop: {}, woon: null });
+const leeg = () => ({ v: MARKT_VERSIE, huur: {}, koop: {}, woon: null, dag: null });
 const sleutelOk = (k) => typeof k === 'string' && k.length > 0 && k.length <= 40;
 const getal = (v, d = 0) => (Number.isFinite(v) ? v : d);
 
@@ -28,6 +28,7 @@ export function readMarkt(raw) {
   };
   neem(s.huur, uit.huur, ['perDag']);
   neem(s.koop, uit.koop, ['prijs']);
+  if (Number.isFinite(s.dag) && s.dag >= 0) uit.dag = Math.floor(s.dag);
   if (sleutelOk(s.woon) && (uit.huur[s.woon] || uit.koop[s.woon])) uit.woon = s.woon;
   return uit;
 }
@@ -48,6 +49,7 @@ export function huur(state, offer, money, dag = 0) {
   const perDag = Math.max(1, Math.round(offer.huurPerDag));
   if (getal(money) < perDag) return { ok: false, reden: 'geld', state: st, money };
   st.huur[k] = { sinds: Math.max(0, Math.floor(dag)), perDag };
+  if (st.dag === null) st.dag = Math.max(0, Math.floor(dag));
   if (!st.woon) st.woon = k;
   return { ok: true, state: st, money: money - perDag };
 }
@@ -104,10 +106,33 @@ export function dagHuur(state, money, dagen = 1) {
   return { state: st, money: m, betaald, vervallen };
 }
 
+// De dagtik (#1409): de huur van elke speldag sinds de laatste tik (hoogstens MAX_INHAAL_DAGEN), per contract vanaf zijn tekendag. De eerste dag betaalde je bij het
+// tekenen. Geeft { state, money, betaald, vervallen: [id], dagen }; een niet te betalen contract vervalt zonder schuld. dagNu: de speldag van nu.
+export const MAX_INHAAL_DAGEN = 30;
+export function tikHuur(state, money, dagNu) {
+  const st = readMarkt(state);
+  const nu = Math.max(0, Math.floor(getal(dagNu)));
+  const van = st.dag === null ? nu : Math.min(st.dag, nu);
+  let m = getal(money), betaald = 0;
+  const vervallen = [];
+  const keys = Object.keys(st.huur).sort((a, b) => st.huur[a].sinds - st.huur[b].sinds || (a < b ? -1 : 1));
+  const dagen = Math.min(MAX_INHAAL_DAGEN, nu - van);
+  for (let d = 1; d <= dagen; d++) {
+    const dag = nu - dagen + d;
+    for (const k of keys) {
+      const c = st.huur[k];
+      if (!c || c.sinds >= dag) continue;                         // de tekendag zelf is al betaald
+      if (m >= c.perDag) { m -= c.perDag; betaald += c.perDag; } else { delete st.huur[k]; vervallen.push(k); if (st.woon === k) st.woon = Object.keys(st.koop)[0] || Object.keys(st.huur)[0] || null; }
+    }
+  }
+  st.dag = nu;
+  return { state: st, money: m, betaald, vervallen, dagen };
+}
+
 export function marktSave(state) {
   const st = readMarkt(state);
   if (!aantal(st)) return undefined;                         // een speler die niets deed houdt een save zonder veld, zoals vroeger
-  return { v: st.v, huur: st.huur, koop: st.koop, woon: st.woon };
+  return { v: st.v, huur: st.huur, koop: st.koop, woon: st.woon, ...(st.dag !== null ? { dag: st.dag } : {}) };
 }
 
 let stand = leeg();
