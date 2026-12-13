@@ -338,6 +338,14 @@ export async function cutGastSpeel(w, p) {
   if (!ok) klaar();
   return ok;
 }
+// Besluit eigenaar 13-12: overslaan is geen hostrecht. Slaat de gastheer zijn weergave over, dan speelt de scène bij een gast gewoon door op zijn eigen klok
+// (zonder de tijdberichten van de gastheer te volgen); wie niet wil kijken, houdt zelf Spatie vast. false als er niets doorspeelt.
+export function cutGastDoorspelen(w, id) {
+  if (!w || w.coopCutBezig == null || (id != null && w.coopCutBezig !== id)) return false;
+  w.coopCutHost = null;
+  cutSpoor(w, 'gast-doorspelen', id);
+  return true;
+}
 // de gastheer slaat over (of het samen spelen stopt): het filmpje stopt ook bij de gast
 export async function cutGastStop(w, id, overgeslagen) {
   cutSpoor(w, 'gast-einde-bericht', id, !!overgeslagen, w.coopCutBezig);

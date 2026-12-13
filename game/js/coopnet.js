@@ -23,7 +23,7 @@ import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
 import { gateOn, setGate, hekBericht } from './coopgate.js';
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
-import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
+import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
 import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO, KNOP_SPRING } from './coopspeler.js'; import { figureSit, stepSit, sitRecord } from './sitspots.js'; // zitten op stoelen, banken en bankjes (#1400)
@@ -1846,6 +1846,7 @@ export function handleEvent(world, body, van = 0) {
     case 'cutend': { // de gastheer is klaar of slaat over
       if (!n || n.role !== 'client' || !Number.isInteger(body.id)) return false;
       if (n.cutVerzamelaar) n.cutVerzamelaar.reset();
+      if (body.skip && cutGastDoorspelen(world, body.id)) return true; // overslaan is geen hostrecht (13-12): de gast speelt zijn scène uit, tenzij hij zelf overslaat
       cutGastStop(world, body.id, !!body.skip);
       return true;
     }

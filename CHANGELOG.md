@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Overslaan van een scène is geen hostrecht meer: slaat de gastheer een gedeelde scène over, dan spelen de medespelers hem gewoon uit op hun eigen klok; wie niet wil kijken, houdt zelf Spatie vast. Samen spelen: elke speler beslist alleen over zijn eigen weergave.
 - Openingscènes lopen door (#1522): een scène die binnen 2,5 seconde na een andere begint, op dezelfde plek (de drie delen van de opening, een scène direct na een scène), duikt niet meer naar zwart en krijgt geen wachtpoort ertussen, zodat het einde van het ene deel niet als een echt einde voelt. Samen spelen: de opening hoort bij wie het spel opende; gasten zien haar niet opnieuw.
 - Soep bij Beppe (#1524): in de scène staat geen tweede huisje meer naast het echte huis van Beppe; het echte huis is de achtergrond. Samen spelen: een filmscène hoort bij wie de stap speelt, de gasten zien het huis zoals het in de wereld staat.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.

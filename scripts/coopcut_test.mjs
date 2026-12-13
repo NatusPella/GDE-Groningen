@@ -1,7 +1,7 @@
 // Samen spelen (#95): cutscenes samen bekijken (coopcut.js): de scène gaat in stukjes naar de gasten en komt heel aan.
 import './node3d.mjs'; // three uit de vendor-cache, zodat de test ook de echte gastheer (cutscenehost.js) kan aanroepen
 import assert from 'node:assert/strict';
-import { gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
+import { cutGastDoorspelen, gastCine, cutPakket, cutPakketMaat, cutStukken, cutEinde, nieuwCutVerzamelaar, leesCutPakket, cutHostStart, cutHostEnd, cutHostId, cutHostTik, cutGastTempo, cutGastTik, leesCutTijd, cutTijd, cutsceneScene, cutsceneVerdeling, acteurRol, cutsceneSpeelt, cutsceneKlaar, cutGastBezet, cutGastWacht, cutGastWachtTik, cutGastStop, CUT_HOLD, CUT_CHUNK, CUT_MAX_CHARS, CUT_MAX_CHUNKS, CUT_BYTES, pakDef, ontpakDef } from '../game/js/coopcut.js';
 import { openingActs, END_CARD } from '../game/js/cutscenes.js';
 import { encodeJson, decodeJson, T } from '../game/js/net/codec.js';
 import { Reliable } from '../game/js/net/protocol.js';
@@ -327,6 +327,14 @@ for (const [i, act] of acts.entries()) {
   ok(st.every((x) => new TextEncoder().encode(JSON.stringify(x)).length <= CUT_BYTES), 'elk stukbericht blijft onder CUT_BYTES bytes');
   const v = nieuwCutVerzamelaar(); let uit = null; for (const x of st) uit = v.voegToe(decodeJson(encodeJson(T.EVENT, 1, 0, 0, x)).body) || uit;
   ok(uit && uit.def.lang === accenten.def.lang, 'en komt heel aan door de echte codec');
+}
+
+// besluit eigenaar 13-12: overslaan is geen hostrecht; de gast speelt zijn scène uit op zijn eigen klok
+{
+  const w = { coopCutBezig: 5, coopCutHost: { id: 5, t: 2, at: 0 }, coopSpoor: [] };
+  ok(cutGastDoorspelen(w, 5) === true && w.coopCutHost === null && w.coopCutBezig === 5, 'host slaat over: de gast speelt door zonder de tijd van de host');
+  ok(cutGastTik(w, 5, 1, { tijd() { throw new Error('geen tijd'); }, tempo() { throw new Error('geen tempo'); } }) === null, 'zonder host-tijd stuurt niets het tempo van de gast');
+  ok(cutGastDoorspelen({ coopCutBezig: null }, 5) === false && cutGastDoorspelen({ coopCutBezig: 4 }, 5) === false, 'geen scène of een andere scène: niets om door te spelen');
 }
 
 console.log(`coopcut_test: ${n} ok`);
