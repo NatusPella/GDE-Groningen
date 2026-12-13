@@ -102,8 +102,8 @@ const BIJBAAN = {
 const ACTIVITEIT = {
   discgolf: WERKT, pitchputt: WERKT, penalty: WERKT, voetbal: WERKT, kartbaan: WERKT, klimtoren: WERKT, hengelen: WERKT, pannenkoek: WERKT, carillon: WERKT, boeren: WERKT, regatta: WERKT, bruggenrace: WERKT, ringrace: WERKT,
   dijkrace: WERKT, // de straatrace van M14 (De dijk): iedereen dezelfde auto, één gezamenlijke start (#443)
-  vluchtdienst: DEELS, // de rondvlucht is host-only; als passagier meerijden mag (#492)
-  vaardienst: DEELS, // #1460: de rondvaart langs drie kades (activities.js) is host-only; een gast vaart mee als passagier (voertuig boot)
+  vluchtdienst: WERKT, // #1563: elke speler vliegt zijn eigen rondvlucht in zijn Kist (G, coopdienst.js); de dienst en het loon zijn die van hem
+  vaardienst: WERKT, // #1563: elke speler vaart zijn eigen Kadedienst in een rondvaartboot (G, coopdienst.js)
   safehuis: DEELS, thuis: DEELS, geheimen: DEELS, wandeling: DEELS, snackketen: DEELS, evenementen: DEELS,
   pvparena: WERKT, // #454: de gastenkant is er (eigen bord uit de meldingen, eigen respawn, zelf starten met E, beloning per team; docs/COOP-GAST.md)
   voetbaltraining: DEELS, // de trainingsoefening (#1109) is lokaal per speler; een gast krijgt de snelle training zonder oefening
@@ -167,8 +167,6 @@ export const REGISTER = {
 // De sleutel is `soort/id`; zonder toelichting blijft het bij de gewone tekst.
 export const TOELICHTING = {
   'activiteit/vliegschool': 'De lessen zijn voor wie het spel opende; meerijden mag, besturen niet.',
-  'activiteit/vluchtdienst': 'De rondvlucht is voor wie het spel opende; als passagier meerijden mag, besturen niet.',
-  'activiteit/vaardienst': 'De Kadedienst in de rondvaartboot (G) is van wie het spel opende; een gast vaart mee als passagier.',
   'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',
   'voertuig/trein': 'Als passagier meerijden in de trein van de ander mag; zelf de trein besturen niet.',
   'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedien je samen (Spatie omhoog, Shift omlaag).',
@@ -184,8 +182,6 @@ export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHT
 // volgende sessie wat er nog moet gebeuren.
 export const DEELS_ROUTES = ['lokaal', 'wedstrijd', 'host-only'];
 export const DEELS_KEUZE = {
-  vluchtdienst: { route: 'host-only', rol: 'passagier', reden: 'De rondvlucht is van wie het spel opende; als passagier meerijden mag, besturen niet.', kandidaat: 'wedstrijd', nodig: 'Een gedeelde rondvlucht met een eigen toestel per speler.' },
-  vaardienst: { route: 'host-only', rol: 'passagier', reden: 'De rondvaart langs de kades draait op het bord van wie het spel opende; een gast vaart mee als passagier.', kandidaat: 'lokaal', nodig: 'Een eigen dienst per speler met een eigen boot en bord, zoals hengelen.' },
   // #1561: de deur is voor elke speler: kopen met je eigen geld, kleren, slapen en onderduiken (via de stemming van de groep) op je eigen scherm,
   // met je eigen sleutel uit je eigen profiel. De kamer erachter en de garage blijven voor een gast uit: voertuigen laten brengen zet ze in de wereld van een ander.
   safehuis: { route: 'lokaal', rol: 'eigen sleutel', reden: 'De deur van een veilig huis gebruikt elke speler op zijn eigen scherm met zijn eigen sleutel: kopen, kleren, slapen en onderduiken (de klok na akkoord van de groep). De kamer erachter loopt een gast op zijn eigen scherm en de garage laat zijn eigen voertuigen bij hem neerzetten (bezorg-route). Op bezoek bij het huis van een medespeler kan nog niet.', kandidaat: 'lokaal', nodig: 'Het huis van een medespeler: zijn bezit uitzenden (eigenaar per speler) en een toestemming van de eigenaar voor bezoek.' },

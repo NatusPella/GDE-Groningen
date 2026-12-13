@@ -262,6 +262,13 @@ export function loopbaanDeel(vak, basis, xp = 0) {
 // Verdien geld in een vak: het basisbedrag keer de loonfactor gaat in de portemonnee, de punten in het vak, en de gasten
 // krijgen hun deel (met hun eigen factor). Geeft het uitbetaalde bedrag terug.
 export function loopbaanVerdien(w, vak, basis, { xp = 0, n = 0, uniek = null, rubriek = null, deel = true } = {}) {
+  // #1563: een dienst of baan van een gast draait op een schaduwwereld bij de host; het loon en de punten gaan als bericht naar zijn eigen kas
+  // en loopbaan (zijn eigen factor), en raken het geld en de loopbaan van de host niet.
+  if (w && w.gastWereld && (w.sideJobOwner | 0) > 0) {
+    const basisBedrag = Math.max(0, Math.floor(basis || 0));
+    if (basisBedrag > 0 && typeof w.coopDeel === 'function') w.coopDeel(basisBedrag, { ...loopbaanDeel(vak, basisBedrag, xp), slots: [w.sideJobOwner | 0] });
+    return basisBedrag;
+  }
   const betaald = loopbaanLoon(vak, basis);
   if (betaald > 0) {
     // audit werk-kader 09-12: 'Overig inkomsten' (of geen rubriek) boekt in het kasboek op de naam van het vak (Landbouw, Vissen, ...), zodat de boer ziet wat zijn land oplevert

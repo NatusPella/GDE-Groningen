@@ -88,7 +88,7 @@ t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de w
   const ids = [];
   for (const f of bestanden) { const m = lees(f + '.js').match(/^ {2}id: '([a-z]+)',/m); if (m) ids.push(m[1]); }
   // de diensten staan in activities.js zelf (dienstActiviteit): vluchtdienst en vaardienst (#1460: de vaardienst ontbrak)
-  const diensten = [...bron.matchAll(/dienstActiviteit\(\{\s*id: '([a-z]+)'/g)].map((m) => m[1]);
+  const diensten = [...bron.matchAll(/dienstActiviteit\((?:DIENST_CFG\.[a-z]+ = )?\{\s*id: '([a-z]+)'/g)].map((m) => m[1]);
   assert.ok(diensten.length >= 2, 'de diensten zijn gevonden: ' + diensten.join());
   ids.push(...diensten);
   assert.ok(ids.length >= 18, 'de activiteiten zijn gevonden: ' + ids.join());

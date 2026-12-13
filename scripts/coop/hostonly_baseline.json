@@ -7,9 +7,7 @@
   "activiteit/safehuis": "deels (lokaal)",
   "activiteit/snackketen": "deels (host-only)",
   "activiteit/thuis": "deels (lokaal)",
-  "activiteit/vaardienst": "deels (host-only)",
   "activiteit/vliegschool": "nee",
-  "activiteit/vluchtdienst": "deels (host-only)",
   "activiteit/voetbaltraining": "deels (lokaal)",
   "activiteit/wandeling": "deels (host-only)",
   "activiteit/waterski": "nee",
@@ -213,7 +211,7 @@
   "coopstatus.js": {
    "rol": 0,
    "zin": 1,
-   "host": 11
+   "host": 7
   },
   "cutpreview.js": {
    "rol": 0,

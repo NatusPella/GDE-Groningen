@@ -46,9 +46,7 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | activiteit | safehuis | deels (lokaal) |
 | activiteit | snackketen | deels (host-only) |
 | activiteit | thuis | deels (lokaal) |
-| activiteit | vaardienst | deels (host-only) |
 | activiteit | vliegschool | nee |
-| activiteit | vluchtdienst | deels (host-only) |
 | activiteit | voetbaltraining | deels (lokaal) |
 | activiteit | wandeling | deels (host-only) |
 | activiteit | waterski | nee |
@@ -68,6 +66,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 107 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (157 rolcontroles, 34 zinnen, 49 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 107 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (157 rolcontroles, 34 zinnen, 45 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
