@@ -1569,6 +1569,7 @@ function currentChar(world) {
 function clothingCtx(world, shopKey = null) {
   const ch = currentChar(world);
   const app = () => (ch === 'anita' ? ANITA_APPEARANCE : TAMMO_APPEARANCE);
+  const jasDicht = (piece) => { const x = parsePiece(piece); if (x && x.item.slot === 'outer') sfxEvent(world, 'zipper_pull'); }; // SFX ronde 6: een jas gaat dicht
   return {
     ch, name: ch === 'anita' ? 'Tessa' : 'Tammo', shopKey, hexCss,
     day: world && world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : 1, // calendarday.js: world.calendar.day
@@ -1590,10 +1591,10 @@ function clothingCtx(world, shopKey = null) {
     },
     // the kraak's black is bought for both of them, and both wear it at once
     onSet: (set) => { if (set.key === 'incognito') for (const c of ['tammo', 'anita']) for (const q of setKeyFor(c, 'incognito').pieces) givePiece(c, q); },
-    onWear: (piece) => { recordUnique(world, 'kledingStukken', piece); noteClothingAchievements(world); const x = parsePiece(piece); if (x && x.item.slot === 'outer') sfxEvent(world, 'zipper_pull'); },   // SFX ronde 6: een jas gaat dicht
+    onWear: (piece) => { recordUnique(world, 'kledingStukken', piece); noteClothingAchievements(world); jasDicht(piece); },
     // besluit 12 (13-12): een kledingaankoop draait binnen 60 s terug (clothingpanel.js); de prestaties (wearRecord) tellen pas daarna
     undoMs: UNDO_MS_LANG, terug: terugHouder, snapshot: wardrobeSnapshot, restore: wardrobeRestore,
-    wearSfx: (piece) => { const x = parsePiece(piece); if (x && x.item.slot === 'outer') sfxEvent(world, 'zipper_pull'); },
+    wearSfx: jasDicht,
     wearRecord: (piece) => { recordUnique(world, 'kledingStukken', piece); noteClothingAchievements(world); },
   };
 }
