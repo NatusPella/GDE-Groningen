@@ -178,7 +178,7 @@ function handle(w, b) {
     case 'nodig': { // someone asks: ride in my convoy?
       if (typeof b.cv !== 'string' || w.vkAsk || w.vkJoined) return true;
       w.vkAsk = { cv: b.cv.slice(0, 30), owner: from, since: now };
-      say(w, `${nameOf(w, from)} vraagt: meerijden in zijn konvooi? J of N.`, ASK_S);
+      say(w, `${nameOf(w, from)} vraagt: meerijden in zijn konvooi? {J} of {N}.`, ASK_S);
       return true;
     }
     case 'antwoord': { // only the owner of this convoy listens
@@ -200,7 +200,7 @@ function handle(w, b) {
       const order = readOrder(b.o);
       if (!order || w.vkOffer) return true;
       w.vkOffer = { order, left: Math.max(0, Math.min(order.price, Math.round(Number(b.left)) || order.price)), leg: Math.max(0, Math.min(9, b.leg | 0)), from, since: now };
-      say(w, `${nameOf(w, from)} biedt je een oplegger aan (${order.what}, nog €${w.vkOffer.left}). J of N.`, ASK_S);
+      say(w, `${nameOf(w, from)} biedt je een oplegger aan (${order.what}, nog €${w.vkOffer.left}). {J} of {N}.`, ASK_S);
       return true;
     }
     case 'handja': { // my offer was accepted: I book my share once and stop hauling that order
