@@ -1386,6 +1386,14 @@
       "steamApiNaam": ""
     },
     {
+      "id": "straatscenes_3",
+      "titel": "Erbij geweest",
+      "omschrijving": "Sta erbij als er iets zeldzaams op straat gebeurt (3 verschillende scènes)",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_STRAATSCENES_3",
+      "steamApiNaam": ""
+    },
+    {
       "id": "personages_half",
       "titel": "Bekende gezichten",
       "omschrijving": "Ontmoet 12 mensen uit het verhaal",
