@@ -44,7 +44,7 @@ ok('F7 opent het paneel met de regels; de badge gaat dan weg', () => {
   assert.equal(panel.style.display, 'block'); assert.equal(badge.style.display, 'none');
   assert.match(panel.textContent, /Nu geschonden: 1/); assert.match(panel.textContent, /FOUT {2}nan-geld/);
   w.money = 50; api.tick();
-  assert.match(panel.textContent, /Nu geschonden: niets/); assert.match(panel.textContent, /Eerder in deze run:/);
+  assert.match(panel.textContent, /Nu geschonden: niets/); assert.match(panel.textContent, /Eerder in deze sessie:/);
   f7({ key: 'F7', preventDefault() {} });
   assert.equal(panel.style.display, 'none');
 });

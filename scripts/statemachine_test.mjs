@@ -24,7 +24,7 @@ t('een gezonde tabel heeft geen bevindingen', () => assert.deepEqual(validateMac
 
 t('een toestand zonder uitweg wordt afgekeurd (maxS met onTimeout, of waitsForPlayer)', () => {
   const d = BEROVING(); d.states.chase = {};
-  assert.ok(validateMachine(d).some((p) => /chase.*no way out/.test(p)), validateMachine(d).join(' | '));
+  assert.ok(validateMachine(d).some((p) => /chase.*geen uitweg/.test(p)), validateMachine(d).join(' | '));
   d.states.chase = { waitsForPlayer: true };
   assert.deepEqual(validateMachine(d), []);
 });
@@ -35,7 +35,7 @@ t('maxS zonder geldige onTimeout, en andersom, wordt afgekeurd', () => {
   const e = BEROVING(); e.states.chase = { onTimeout: 'rust', waitsForPlayer: true };
   assert.ok(validateMachine(e).some((p) => /onTimeout without a maxS/.test(p)));
   const f = BEROVING(); f.states.chase = { maxS: -1, onTimeout: 'rust' };
-  assert.ok(validateMachine(f).some((p) => /not a positive number/.test(p)));
+  assert.ok(validateMachine(f).some((p) => /geen positief getal/.test(p)));
 });
 
 t('bereikbaarheid: een toestand waar niets naartoe gaat wordt gemeld', () => {
@@ -47,7 +47,7 @@ t('geen weg terug naar rust: een toestand die alleen naar zichzelf of verder kan
   // de vorm van audit nr. 33 (animstate 'enter' zonder uitweg als het voertuig wegvalt): er is wel een uitgaande regel, maar geen pad terug
   const d = { name: 'instap', initial: 'idle', states: { idle: { waitsForPlayer: true }, enter: { waitsForPlayer: true }, drive: { waitsForPlayer: true } }, transitions: [['idle', 'in', 'enter'], ['enter', 'zit', 'drive'], ['drive', 'door', 'enter']] };
   const p = validateMachine(d);
-  assert.ok(p.some((x) => /'enter' has no path back to 'idle'/.test(x)) && p.some((x) => /'drive' has no path back/.test(x)), p.join(' | '));
+  assert.ok(p.some((x) => /'enter' heeft geen weg terug naar 'idle'/.test(x)) && p.some((x) => /'drive' heeft geen weg terug/.test(x)), p.join(' | '));
   d.transitions.push(['*', 'reset', 'idle']);
   assert.deepEqual(validateMachine(d), [], 'een reset-regel voor elke toestand lost het op');
 });

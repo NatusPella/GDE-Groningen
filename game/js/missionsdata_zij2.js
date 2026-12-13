@@ -140,7 +140,7 @@ export const ZIJ2_BRON = [
     mid: 'zernikeusb', label: 'De usb-stick van Zernike', plek: at('zernikeusb'),
     intro: ['Op Zernike zoekt een studente van de studievereniging De Rekenlinde haar usb-stick. Die hangt tussen tweehonderd fietsen aan een sleutelhanger van een flamingo.', 'Doel: zoek haar fiets in de stalling, kies de juiste fiets en haal de stick op het goede moment uit het mandje.'],
     outro: 'De stick zit in de tas, het proefschrift in de stick. De studente belooft de volgende keer een back-up te maken, en een hartje op de flamingo.',
-    timeUp: 'de deadline is verstreken en de flamingo niet', costRow: ['Teruggevonden', 'Een usb-stick met een flamingo'], reward: 130,
+    timeUp: 'de tijdslimiet is verstreken en de flamingo niet', costRow: ['Teruggevonden', 'Een usb-stick met een flamingo'], reward: 130,
     tagRows: { 'usb-snel': ['De stick', 'In één keer teruggevonden'], 'usb-omweg': ['De stick', 'Na drie verkeerde fietsen, maar gevonden'] },
     say: 'Zernike, een fietsenstalling en een flamingo aan een sleutelhanger.',
     stages: [

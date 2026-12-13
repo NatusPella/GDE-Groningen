@@ -53,7 +53,7 @@ export function panelLines(nu, totals) {
   r.push(nu.length ? `Nu geschonden: ${nu.length}` : 'Nu geschonden: niets');
   for (const v of nu) r.push(`${v.ernst === 'fout' ? 'FOUT' : 'let op'}  ${v.id}: ${v.tekst}`);
   const eerder = (totals.list || []).filter((t) => !nu.some((v) => v.id === t.id));
-  if (eerder.length) { r.push('', 'Eerder in deze run:'); for (const t of eerder) r.push(`${t.ernst === 'fout' ? 'FOUT' : 'let op'}  ${t.id}: ${t.n}x, eerst${t.bij != null ? ` na ${t.bij} s` : ''}: ${t.eerst}`); }
+  if (eerder.length) { r.push('', 'Eerder in deze sessie:'); for (const t of eerder) r.push(`${t.ernst === 'fout' ? 'FOUT' : 'let op'}  ${t.id}: ${t.n}x, eerst${t.bij != null ? ` na ${t.bij} s` : ''}: ${t.eerst}`); }
   r.push('', `${totals.checks || 0} keuringen.`);
   return r;
 }

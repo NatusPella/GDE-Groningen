@@ -59,12 +59,12 @@ export function validateMachine(def) {
   };
   for (const id of ids) {
     const s = states[id] || {};
-    if (s.maxS !== undefined && !(Number.isFinite(s.maxS) && s.maxS > 0)) out.push(`${name}: state '${id}' has a maxS that is not a positive number`);
+    if (s.maxS !== undefined && !(Number.isFinite(s.maxS) && s.maxS > 0)) out.push(`${name}: state '${id}' heeft een maxS die geen positief getal is`);
     if (s.maxS !== undefined && !ids.includes(s.onTimeout)) out.push(`${name}: state '${id}' has a maxS without a valid onTimeout`);
     if (s.onTimeout !== undefined && s.maxS === undefined) out.push(`${name}: state '${id}' has an onTimeout without a maxS`);
     if (s.final) continue;
     // the way out: a time limit, or the player can always act
-    if (s.maxS === undefined && !s.waitsForPlayer) out.push(`${name}: state '${id}' has no way out (maxS with onTimeout, or waitsForPlayer)`);
+    if (s.maxS === undefined && !s.waitsForPlayer) out.push(`${name}: state '${id}' heeft geen uitweg (maxS met onTimeout, of waitsForPlayer)`);
     if (!next(id).some((x) => x !== id)) out.push(`${name}: state '${id}' has no transition to another state`);
   }
   const reach = (start) => {
@@ -77,7 +77,7 @@ export function validateMachine(def) {
     const fromStart = reach(def.initial);
     for (const id of ids) if (!fromStart.has(id)) out.push(`${name}: state '${id}' is unreachable`);
     // "everything back to rest": from every non-final state the initial state can be reached again
-    for (const id of ids) if (!(states[id] || {}).final && id !== def.initial && fromStart.has(id) && !reach(id).has(def.initial)) out.push(`${name}: state '${id}' has no path back to '${def.initial}'`);
+    for (const id of ids) if (!(states[id] || {}).final && id !== def.initial && fromStart.has(id) && !reach(id).has(def.initial)) out.push(`${name}: state '${id}' heeft geen weg terug naar '${def.initial}'`);
   }
   return out;
 }

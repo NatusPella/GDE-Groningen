@@ -89,7 +89,7 @@ export function createInvariantWatch(limits = {}) {
       const h3 = hold('pauze', !!w.paused && ctx.menuOpen === false && !ctx.cinematic, d);
       if (h3 > L.hangS) add('pauze-hangt', `het spel staat al ${Math.round(h3)} s op pauze zonder menu`, 'waarschuwing');
       const h4 = hold('respawn', !!w.pendingRespawn, d);
-      if (h4 > L.respawnS) add('respawn-hangt', `een respawn wacht al ${Math.round(h4)} s`);
+      if (h4 > L.respawnS) add('respawn-hangt', `een herstart wacht al ${Math.round(h4)} s`);
       const h5 = hold('vast', !!w.challengeHoldPlayer && !w.challenge && !ctx.busy, d);
       if (h5 > L.hangS) add('speler-vastgehouden', `de speler wordt al ${Math.round(h5)} s vastgehouden zonder uitdaging`, 'waarschuwing');
       prev = { time: w.time, money: w.money, stats: w.stats ? { ...w.stats } : null, progress };

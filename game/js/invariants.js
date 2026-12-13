@@ -130,7 +130,7 @@ export const INVARIANTS = Object.freeze([
     grace: 3,
     test(w) {
       const n = w.coopNet, q = w.coopStem;
-      return q && q.host && !(n && (n.stem || n.kick)) ? 'de stemvraag van de host staat er zonder stemming' : '';
+      return q && q.host && !(n && (n.stem || n.kick)) ? 'de stemvraag van wie het spel opende staat er zonder stemming' : '';
     },
   },
   {

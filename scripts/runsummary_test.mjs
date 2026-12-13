@@ -60,7 +60,7 @@ ok('de regels van het paneel: nu geschonden, eerder gezien, en niets als alles k
   assert.equal(r1[0], 'Nu geschonden: 2'); assert.ok(r1.some((l) => /^FOUT {2}nan-geld/.test(l)));
   const later = w.check({ money: 5, wanted: 0 }, {}, 1);
   const r2 = panelLines(later, w.totals());
-  assert.equal(r2[0], 'Nu geschonden: niets'); assert.ok(r2.includes('Eerder in deze run:')); assert.ok(r2.some((l) => /nan-geld: 1x/.test(l)));
+  assert.equal(r2[0], 'Nu geschonden: niets'); assert.ok(r2.includes('Eerder in deze sessie:')); assert.ok(r2.some((l) => /nan-geld: 1x/.test(l)));
 });
 
 console.log(`${n - fails}/${n} runsummary`);

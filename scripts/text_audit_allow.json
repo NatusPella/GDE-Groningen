@@ -566,26 +566,6 @@
       "term": "run",
       "ctx": "Ik run niks",
       "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen) (de lijn \"Ik run niks\" van de schipper)"
-    },
-    {
-      "rule": "inclusief",
-      "term": "jongens",
-      "file": "truckcareer.js",
-      "ctx": "Rustig in de bocht, jongens",
-      "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen) (de lijn van de vrachtwagenchauffeur)"
-    },
-    {
-      "rule": "inclusief",
-      "term": "jongens",
-      "file": "voetbalcommentaaromroep.js",
-      "ctx": "de grootste jongens",
-      "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen) (de commentator over spelers op het veld)"
-    },
-    {
-      "rule": "inclusief",
-      "term": "Stuurman",
-      "file": "loopbaansamen.js",
-      "why": "rolnaam op de bemanning (maritiem beroep); de naam is de sleutel in bewaarde bemanningen (crewroles.js, loopbaansamen_test), hernoemen breekt saves"
     }
   ]
 }

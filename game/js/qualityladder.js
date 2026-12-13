@@ -38,7 +38,7 @@ export const LEVEL_LABELS = { laag: 'Laag', middel: 'Midden', vlot: 'Hoog', hoog
 //  - igpu: an integrated GPU of a laptop or mini-pc: Laag's cost with a normal view (the haze wall at 150 m is what makes Laag
 //    look poor) paid for by a lower render scale, which is what an iGPU is short of (fill rate), not geometry.
 export const DEVICE_PROFILES = {
-  steamdeck: { label: 'Steam Deck', base: 'middel', settings: { quality: 'middel', shadows: true, drawDistance: 'normaal', resolution: 0.85, autoResolution: true, worldDensity: 'normaal' } },
+  steamdeck: { label: 'Draagbare spelcomputer', base: 'middel', settings: { quality: 'middel', shadows: true, drawDistance: 'normaal', resolution: 0.85, autoResolution: true, worldDensity: 'normaal' } },
   igpu: { label: 'Ingebouwde videokaart', base: 'laag', settings: { quality: 'laag', shadows: false, drawDistance: 'normaal', resolution: 0.6, autoResolution: true, worldDensity: 'rustig' } },
 };
 export const PROFILE_ORDER = ['igpu', 'steamdeck'];
@@ -90,7 +90,7 @@ export const BUDGETS = {
   middel: { machine: 'instapvideokaart of sterke ingebouwde, 1080p', frameMs: 16.7, cpuMs: 14, gpuMs: 10, drawCalls: 500, triangles: 1300000, textures: 290, texMB: 72, shadowMap: 2048, viewDist: 350, vehicles: 56, peds: 58, postfx: 'kleur, vignet, lichte gloed', measured: 'counts' },
   vlot: { machine: 'gangbare videokaart, 1080p of 1440p', frameMs: 16.7, cpuMs: 14, gpuMs: 12, drawCalls: 500, triangles: 1400000, textures: 290, texMB: 72, shadowMap: 4096, viewDist: 350, vehicles: 66, peds: 66, postfx: 'volledige keten: gloed, kleur, korrel', measured: 'counts' },
   hoog: { machine: 'sterke videokaart, 1440p of hoger', frameMs: 16.7, cpuMs: 15, gpuMs: 14, drawCalls: 720, triangles: 1700000, textures: 300, texMB: 76, shadowMap: 4096, viewDist: 900, vehicles: 66, peds: 66, postfx: 'volledige keten: gloed, kleur, korrel', measured: 'counts' },
-  steamdeck: { machine: 'Steam Deck, 1280x800, 40 Hz', frameMs: 25, cpuMs: 18, gpuMs: 16, drawCalls: 550, triangles: 1450000, textures: 290, texMB: 72, shadowMap: 2048, viewDist: 350, vehicles: 56, peds: 58, postfx: 'kleur, vignet, lichte gloed', measured: 'counts', ownHardware: false },
+  steamdeck: { machine: 'Draagbare spelcomputer, 1280x800, 40 Hz', frameMs: 25, cpuMs: 18, gpuMs: 16, drawCalls: 550, triangles: 1450000, textures: 290, texMB: 72, shadowMap: 2048, viewDist: 350, vehicles: 56, peds: 58, postfx: 'kleur, vignet, lichte gloed', measured: 'counts', ownHardware: false },
   igpu: { machine: 'ingebouwde videokaart, 1080p op 60%', frameMs: 33.3, cpuMs: 20, gpuMs: 24, drawCalls: 480, triangles: 1400000, textures: 290, texMB: 72, shadowMap: 0, viewDist: 350, vehicles: 46, peds: 50, postfx: 'alleen kleur en vignet', measured: 'counts', ownHardware: false },
 };
 // the keys the checker compares: counts always, times only on a quiet machine
