@@ -5,8 +5,8 @@
 //
 // Samen spelen: lokaal per speler. Wie het spel opende praat met de voorbijgangers van zijn eigen wereld; een gast praat met de
 // voorbijgangers uit de snapshot van de host, met zijn eigen naam, tellers en geld, en zet het antwoord als los tekstballonnetje.
-// Het "Sorry" van een getuige kost geld van de speler zelf; alleen de host kan de getuige echt van zijn telefoon halen (een gast
-// ziet een melding dat het niet lukt: de getuige is van de wereld van de host).
+// Het "Sorry" van een getuige kost geld van de speler zelf. De getuige is van de wereld van de host, dus een gast vraagt de host hem te sussen
+// (multiplayersorry.js, #1692): de host rekent met de plek, het geld en de sterren van die gast en betaalt niets; de gast betaalt zelf bij het antwoord.
 import { GREET_LINES } from './pedgreet.js';
 import { residentGreeting } from './residents.js';
 import { outfitLine } from './outfitreact.js';
@@ -86,6 +86,5 @@ export const SORRY_TEXT = {
   arm: (fee) => `Je hebt geen €${fee} bij je om het goed te maken.`,
   ver: () => 'Ga bij de bellende getuige staan om sorry te zeggen.',
   telaat: () => 'Te laat: de politie is al onderweg.',
-  gast: () => 'Die getuige belt in de wereld van de host: daar kun je als gast niets aan doen.',
 };
 export const sorryReply = (roll) => pick(SORRY_REPLIES, roll);

@@ -2324,6 +2324,7 @@
     "gastnaam",
     "praatterug",
     "praatteruglive",
+    "multiplayersorry",
     "disguise",
     "werkkleding",
     "bellenreactie"
@@ -2337,6 +2338,7 @@
     "scripts/outfitreact_test.mjs",
     "scripts/sterrenplekken_test.mjs",
     "scripts/praatterug_test.mjs",
+    "scripts/coop/sorry_gast_test.mjs",
     "scripts/vermomming_test.mjs",
     "scripts/werkkleding_test.mjs",
     "scripts/bellenreactie_test.mjs"

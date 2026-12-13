@@ -979,12 +979,23 @@ export function witnessSorry(world) {
   if (!plan.ok) return plan;
   noteMoney('Goedmaken');
   world.money = (world.money || 0) - plan.fee;
+  calmWitness(world);
+  return plan;
+}
+// #1692: een gast zegt sorry. De getuige is van de wereld van de host, het geld van de gast (hij betaalt zelf zodra de host antwoordt, multiplayersorry.js):
+// hier telt de plek, het geld en het gezocht-niveau van die gast; de host betaalt niets. Geeft het plan of null als er niemand belt.
+export function witnessSorryGast(world, speler, money, sterren) {
+  if (!activeCall || !activeCall.ped || activeCall.ped.state !== 'call') return null;
+  const plan = sorryPlan(activeCall, speler, money || 0, sterren || 0);
+  if (plan.ok) calmWitness(world);
+  return plan;
+}
+function calmWitness(world) {
   const ped = activeCall.ped;
   setState(ped, 'wander');
   ped._talkedAt = world.time; ped._greetedAt = world.time;
   say(ped, world, sorryReply(Math.random()), 3.2, null);
   activeCall = null;
-  return plan;
 }
 
 // golf4-g2: een vaste bewoner (residents.js) groet met zijn naam en wat hij doet; kent hij je (op drie verschillende dagen ontmoet,

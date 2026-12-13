@@ -27,6 +27,7 @@ import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndru
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { jnAntwoord } from './jnvraag.js';
 import { inbraakEvent, verwerkInbraak, wisInbraak } from './multiplayerinbraak.js';
+import { sorryEvent, sorryHost, sorryAntwoord } from './multiplayersorry.js'; // #1692: een gast zegt sorry tegen een bellende getuige
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
 import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO, KNOP_SPRING } from './coopspeler.js'; import { figureSit, stepSit, sitRecord } from './sitspots.js'; // zitten op stoelen, banken en bankjes (#1400)
@@ -312,7 +313,7 @@ function endCoop(world) {
   if (arenaLoopt(world) && world.addMessage) world.addMessage(ARENA_TEKST.gestopt, 6); // (#1474) niet stil: zeg dat de ronde stopt
   pvpArenaReset(world); // de PvP-minigame stopt met de sessie: geen bord en geen ronde meer (#454)
   world.coopBezigVan = {}; world.coopHudWanted = 0; // wie bezig is en de sterren in het scherm van de host (#429, #434)
-  world.coopInbraakStuur = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
+  world.coopInbraakStuur = null; world.coopSorryStuur = null; world.coopSorryPraat = null; world.coopWanted = null; world.coopHeat = null; world.coopDoelwit = 0; world.coopWantedMeld = null; world.coopGepakt = null; world.coopStil = false; // (#434)
   world.coopVermom = null; world.coopPolitiedruk = null; world.coopDisguiseAt = null; world.coopDrukStand = null; // G45: kleren, lak en politiedruk van een gast (multiplayerwanted.js)
   if (world.companion) world.companion.coopWacht = false;
   world.coopOpdrachtDoor = null; world.coopMeespelers = null; // (#452)
@@ -577,6 +578,7 @@ export function startClient(world, transport, info, opts = {}) {
   const session = new ClientSession(transport, { info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s) => gastInbraak(world, a, s); // #1401
+  world.coopSorryStuur = (geld) => gastSorry(world, geld); // #1692
   const p = hoofdspeler(world);
   // eigen toestand bewaren: bij vertrek komt de gast hier weer terug
   const stash = { x: p.x, y: p.y, angle: p.angle, wanted: world.wanted | 0, character: p.character, coopChar: p.coopChar, companion: world.companion ? { x: world.companion.x, y: world.companion.y, character: world.companion.character } : null, prevLocal: world.coop.local !== false };
@@ -715,6 +717,11 @@ function figUit(world, fig) {
 export function gastInbraak(world, a, seed) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
   return n.session.sendEvent(inbraakEvent(a, seed));
+}
+// #1692: een gast vraagt de host de bellende getuige te sussen ('sorry' met zijn eigen geld); het antwoord 'sorryant' laat hem betalen of gewoon praten.
+export function gastSorry(world, geld) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent(sorryEvent(geld)) !== false;
 }
 // De gast vraagt de gastheer om te gaan zitten ('zit') of op te staan ('op'): sitplay.js gastZitKeuze kiest wat E nu betekent (#1400).
 export function gastZit(world, a) {
@@ -1876,6 +1883,16 @@ export function handleEvent(world, body, van = 0) {
       return figureSit(world, fig, body.a === 'op' ? 'op' : 'zit', { isFree: (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true), meld: (t) => { if (world.coopMeld) world.coopMeld(van, t); } });
     }
     case 'inbraak': return !!n && n.role === 'host' && verwerkInbraak(world, van, body, { zetWantedVan, wantedVan }); // #1401: een gast brak in; een nieuw bericht, een oude gastheer negeert het
+    case 'sorry': { // #1692: een gast zegt sorry tegen de bellende getuige van de host; plek, geld en sterren zijn die van de gast, de host betaalt niets
+      if (!n || n.role !== 'host' || van < 1) return false;
+      return !!sorryHost(world, van, body, { lichaam: figures(world)[van], wantedVan: (w, s) => wantedVan(w, s), sust: typeof world.coopGetuigeSust === 'function' ? world.coopGetuigeSust : null, stuur: (s, b) => { try { n.hub.announce(b, s); } catch (e) { devWarn('coopnet', e); /* gast weg */ } } });
+    }
+    case 'sorryant': { // #1692: de host antwoordde: betalen en melden, of (geen telefoontje) gewoon praten
+      if (!n || n.role !== 'client') return false;
+      const r = sorryAntwoord(world, body);
+      if (r.praat && typeof world.coopSorryPraat === 'function') world.coopSorryPraat();
+      return r.gedaan || r.praat;
+    }
     case 'bus': return !!n && n.role === 'host' && van >= 1 && (body.a === 'deur' || body.a === 'valideer') && busCoopActie(world, van, body.a); // O en E van een medespeler in de bus (#444)
     case 'beppe': return !!n && n.role === 'host' && van >= 1 && (body.a === 'in' || body.a === 'uit') && typeof world.beppeDeurGast === 'function' && world.beppeDeurGast(figures(world)[van], body.a); // F4j: een gast gaat door de voordeur van Beppe; de kamer is lokaal bij hem, de gastheer zet alleen het lichaam (beppe_binnen.js); een nieuw bericht, een oude gastheer negeert het
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
