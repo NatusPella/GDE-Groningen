@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Wereld levend: nieuwe prestatie "Er is altijd wat te doen" voor wie vijf verschillende evenementen van de stad ziet (markt, artiest, kermis, studentenfeest, wandelgroep, hardlopers, toeristen); je telt ze zodra je binnen kijkafstand van de plek komt (#1181). Samen spelen: elke speler telt voor zichzelf in zijn eigen voortgang; host en gast rekenen met dezelfde dag en klok, er gaat niets over het net en niemand krijgt iets via de ander.
 - UI-harnas: de loopbaankeuzekaart staat in de schermencatalogus (#1236); de rest van de harnaspunten (inline-CSS, ui-schaal, naamkaart, prestatiekaarten) stond er al. Lokaal per speler, niets over het net.
 - Animatie: wie een wapen of voorwerp van de grond rapt, bukt nu zichtbaar met de hand naar beneden (pak-animatie van 1,1 s) in plaats van gewoon door te lopen (#1310). Samen spelen: het is jouw eigen animatie op jouw eigen figuur, per speler; de ander ziet je grondstand zoals altijd, er gaat geen extra bericht over het net.
 - UI-harnas: kapper, kledingkast, pashokje, tuning-werkplaats en het vertrekbord staan nu in de schermencatalogus (voor de beeldronde), met een test die de exports controleert (#1260). Samen spelen: geen verandering, het zijn lokale schermen per speler.
