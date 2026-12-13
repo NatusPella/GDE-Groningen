@@ -16,7 +16,7 @@ import { countryFacilities, countryDoor, poiLayerPlaces } from './facilities.js'
 import { edgeDistance } from './countryfield.js';
 import { getScene, refreshCharacterMeshes, addNavBadgeHider } from './scene3d.js';
 import { voegAnkersToe } from './vehicle/boatspots.js';
-import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed } from './vehicle.js';
+import { spawnVehicleOnRoad, spawnBoatOnWater, HERO_CAR_MODEL, playerTopSpeed, spawnHeroCarNear } from './vehicle.js';
 import { SHOP_TYPES, VEHICLE_STOCK } from './shopdata.js';
 import * as TUIG from './hengeltuig.js';
 import { getTuig, zetTuig } from './hengeltuiglive.js';
@@ -658,6 +658,11 @@ const isCar = (v) => paintableVehicle(v) && !v.isBike && !v.isScooter;
 
 // Stopped in the right vehicle at a fietsenmaker / tuning shop.
 function workshopFor(world) {
+  // Samen spelen (besluit eigenaar 13-12): een gast heeft geen eigen voertuig in deze wereld; hij loopt de werkplaats in en tunet wat in zijn eigen collectie staat
+  if (world.coopRole === 'client' && !hoofdspeler(world).inVehicle) {
+    for (const s of shops) if ((s.type === 'tuning' || s.type === 'fietsenmaker') && dist(hoofdspeler(world).x, hoofdspeler(world).y, s.x, s.y) < WORKSHOP_RADIUS) return s;
+    return null;
+  }
   const v = hoofdspeler(world).inVehicle;
   if (!v || Math.abs(v.speed) > 2) return null;
   const type = isTwoWheeler(v) ? 'fietsenmaker' : isCar(v) ? 'tuning' : v.isBoat && !v.wrecked ? 'boot' : null;
@@ -715,7 +720,6 @@ export function tryShopInteract(world) {
   if (input.wasPressed('r')) {
     const g = garageForPaint(world);
     const ws = g ? null : workshopFor(world);
-    if ((g || ws) && world.coopRole === 'client') { input.consume('r'); world.addMessage(MELDING_WINKEL(ws ? ws.name : 'Spuit & Klaar'), 3.5); return true; } // samen spelen (#291): voertuigen en tuning alleen in je eigen spel
     if (g || ws) {
       input.consume('r');
       if (ws) { noteerBezoek(world, ws.type); prepareStoryShop(); }
@@ -860,7 +864,6 @@ let tuningOpener = null;
 export function setTuningOpener(fn) { tuningOpener = fn; }
 export function pimpEntryItem(world, v, site) {
   if (!tuningOpener || !v || !(v.isHeroCar || v.playerOwned) || !lookKind(v)) return null;
-  if (world.coopRole === 'client') return null; // samen spelen: voertuigen en tuning alleen in je eigen spel
   const spec = { ...vehiclePreviewOf(v), ...(v.look ? { tune: v.look } : {}) };
   return {
     id: 'u-pimp', label: 'Pimp-werkplaats', price: 0, plain: true, preview: spec,
@@ -1021,9 +1024,12 @@ function upgradeTarget(world, shop, twoWheel) {
   return best;
 }
 
+// het bezit bij een voertuig: het echte voertuig in de wereld of de showroom-tweeling van een gast (gastTweelingen)
+export const ownedOf = (v) => state.vehicles.find((x) => x.v === v || x.twin === v);
+
 function rememberUpgrades(v) {
   if (v.isHeroCar) state.heroUpgrades = [...v.upgrades];
-  const o = state.vehicles.find((x) => x.v === v);
+  const o = ownedOf(v);
   if (o) o.upgrades = [...v.upgrades];
 }
 
@@ -1060,8 +1066,43 @@ export function paintItems(world, v) {
   return paintShop(world).sections()[0].items;
 }
 
+// Samen spelen: de werkplaats van een gast werkt op zijn eigen collectie. Elk voertuig dat hier past krijgt een tweeling (een voertuig dat
+// niet in de wereld staat, alleen voor het voorbeeld en de opslag); tuning, lak en onderdelen komen in zijn eigen save en reizen bij
+// de volgende bezorging mee naar de wereld van de host (coopbezit.js).
+export function gastTweelingen(world, shop, twoWheel) {
+  if (world.coopRole !== 'client' || twoWheel === 'boat') return [];
+  const pv = hoofdspeler(world), out = [];
+  const fits = (sp) => sp && (twoWheel ? sp.kind === 'bike' || sp.kind === 'scooter' : sp.kind === 'car');
+  const make = (o) => {
+    if (o.twin) return o.twin;
+    const v = spawnOwnedRaw(world, o, pv.x, pv.y);
+    if (!v) return null;
+    removeFromWorld(world, v);
+    v.stockKey = o.key;
+    o.twin = v;
+    return v;
+  };
+  if (!twoWheel) {
+    if (!state.heroTwin) {
+      const h = spawnHeroCarNear(world.map, pv.x, pv.y);
+      if (h) { h.upgrades = [...(state.heroUpgrades || [])]; state.heroTwin = h; }
+    }
+    if (state.heroTwin) out.push(state.heroTwin);
+  }
+  for (const o of state.vehicles) { if (!o.lost && fits(o.spec)) { const v = make(o); if (v) out.push(v); } }
+  return out;
+}
+
 function workshopSections(world, shop, twoWheel) {
-  const v = upgradeTarget(world, shop, twoWheel);
+  if (world.coopRole === 'client' && twoWheel !== 'boat') {
+    const tw = gastTweelingen(world, shop, twoWheel);
+    if (!tw.length) return [{ title: 'Werkplaats', note: 'Je hebt nog niets om te tunen. Koop een voertuig bij een dealer: het staat in je eigen garage', items: [] }];
+    return tw.flatMap((x) => workshopSectionsFor(world, shop, twoWheel, x));
+  }
+  return workshopSectionsFor(world, shop, twoWheel, upgradeTarget(world, shop, twoWheel));
+}
+
+function workshopSectionsFor(world, shop, twoWheel, v) {
   const boat = twoWheel === 'boat';
   const what = boat ? 'boot' : twoWheel ? 'fiets of e-step' : 'auto';
   if (!v) return [{ title: boat ? 'Werf' : 'Werkplaats', note: boat ? 'Vaar je eigen boot naar de steiger en druk R' : `Kom erop of erin aanrijden en druk R, of zet je eigen ${what} voor de deur`, items: [] }];
@@ -1107,7 +1148,7 @@ function workshopSections(world, shop, twoWheel) {
 }
 
 function vehicleName(v) {
-  const o = state.vehicles.find((x) => x.v === v);
+  const o = ownedOf(v);
   if (o) return o.spec.label;
   return v._mount === 'horse' ? 'paard' : v.isScooter ? 'e-step' : v.isBike ? (v.model.fat ? 'fatbike' : 'fiets') : 'bak';
 }
@@ -1595,7 +1636,7 @@ function hairSections(world) {
 }
 
 const STOCK_GROUPS = {
-  auto: [['Occasions', ['Hatchback', 'Barrel', 'Sedan', 'Stationwagen', 'SUV', 'Sportwagen', 'Taxi']], ['Bedrijfswagens', ['Bestelbus', 'Vrachtwagen', 'Midibus', 'Stadsbus']], ['Bijzondere voertuigen', null]],
+  auto: [['Occasions', ['Hatchback', 'Barrel', 'Sedan', 'Stationwagen', 'SUV', 'Sportwagen', 'Taxi', 'Pick-up']], ['Bedrijfswagens', ['Bestelbus', 'Bestelbusje', 'Vrachtwagen', 'Midibus', 'Stadsbus']], ['Bijzondere voertuigen', null]],
   fietsen: [['Tweewielers', null]],
   boot: [['Boten te koop', null]],
   heli: [['Helikopters', null]],
@@ -1614,6 +1655,7 @@ function stockItem(world, key, sp, shop) {
       buy() {
         if (state.vehicles.some((o) => o.key === key) || !unlockMet(sp)) return null;
         const v = deliver(world, key, sp.color, shop);
+        if (v && world.coopRole === 'client') return `${sp.label} staat in je garage. Laat hem bezorgen via je telefoon`;
         return v ? `${sp.label} staat voor de deur. Verdiend, niet gekocht` : 'Bezorging mislukt, probeer het straks nog eens';
       },
     };
@@ -1628,6 +1670,7 @@ function stockItem(world, key, sp, shop) {
       if (state.vehicles.some((o) => o.key === key) || !pay(world, prijs)) return null;
       const v = deliver(world, key, sp.color, shop);
       if (!v) { world.money += prijs; return 'Bezorging mislukt, geld terug'; }
+      if (world.coopRole === 'client') return `${sp.label} is van jou en staat in je garage. Laat hem bezorgen via je telefoon: de gastheer zet hem neer`;
       if (sp.kind === 'heli') return `${sp.label} staat op het platform achter de kiosk. Stap in en vlieg hem naar het helidek op jullie flat`;
       return `${sp.label} ${sp.kind === 'boat' ? 'ligt aan de steiger' : 'staat voor de deur'}. Van jou, voorgoed: via je telefoon laat je hem overal afleveren`;
     },
@@ -2017,6 +2060,8 @@ function deliveryPoint(map, shop, car) {
 
 function deliver(world, key, color, shop) {
   const o = { key, spec: VEHICLE_STOCK[key], color, upgrades: [], v: null, lost: false };
+  // Samen spelen: een gast koopt voor zijn eigen collectie; hij staat in zijn garage en komt in de wereld via de bezorging (ownedvehicles.js bezorgInSessie)
+  if (world.coopRole === 'client') { state.vehicles.push(o); return true; }
   const heli = o.spec.kind === 'heli' && shop.pad;
   const at = heli ? { ...shop.pad, z: PAD_DECK } : o.spec.kind === 'boat' && shop.water ? shop.water : deliveryPoint(world.map, shop, o.spec.kind === 'car');
   o.v = heli ? spawnOwned(world, o, at.x, at.y, at.angle, at.z) : spawnOwned(world, o, at.x, at.y);
@@ -2031,7 +2076,7 @@ function repaint(world, v, color) {
   // in the new colour; +600000 keeps id % 6 and with it the display name
   v.id += 600000;
   if (v.isHeroCar) state.heroColor = color;
-  const o = state.vehicles.find((x) => x.v === v);
+  const o = ownedOf(v);
   if (o) o.color = color;
 }
 

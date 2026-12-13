@@ -20,7 +20,7 @@ const store = () => (typeof localStorage !== 'undefined' ? localStorage : null);
 export function tuneId(v) {
   if (!v) return null;
   if (v.isHeroCar) return 'hero';
-  const o = getOwnedEntries().find((e) => e.v === v);
+  const o = getOwnedEntries().find((e) => e.v === v || e.twin === v); // twin: de showroom-tweeling van een gast (shops.js gastTweelingen)
   return o ? o.key : null;
 }
 export const tuneKind = (v) => lookKind(v);
