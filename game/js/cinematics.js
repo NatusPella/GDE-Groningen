@@ -52,7 +52,7 @@ import { cinematicHang, poseIsFinite } from './cinelimit.js';
 import { reducedMotion } from './motion.js';
 import { fitCamera } from './cutscript.js';
 import { WARM, createJumpRunner } from './cutscenewarm.js';
-import { markVehiclesInShot, clearVehicleHiding } from './cinehide.js';
+import { markVehiclesInShot, markSightline, clearSightline, clearVehicleHiding } from './cinehide.js';
 import { setLensPose } from './cinelens.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { naSceneEinde } from './scenevehicle.js';
@@ -90,6 +90,7 @@ let els = null;
 let active = null;
 // #964: het gewone verkeer dat nu voor de scène uit wordt gehouden
 const shotVehicles = new Set();
+const sightState = { hidden: new Set(), shot: null, last: null }; // #1514: voertuigen tussen camera en kijkpunt (cinehide.js markSightline)
 // De wereld van de lopende sessie, voor de intocht die vanuit een menu wordt teruggekeken (#708).
 export const cinematicWorld = () => world;
 let queue = [];
@@ -164,6 +165,7 @@ export function initCinematics(w) {
     '<span class="hud-key">SPATIE</span> <span>om over te slaan</span></div>' +
     '<div class="cine-banner" hidden><div class="cb-col"><span class="cb-bar"></span><div class="cb-title"></div>' +
     '<div class="cb-reason"></div><div class="cb-fact"><span>Beloning</span><div class="cb-reward"></div></div><div class="cb-stats"></div></div></div>' +
+    '<div class="cine-call" aria-hidden="true"><span class="cc-ring"></span><span class="cc-name"></span><span class="cc-how"></span></div>' +
     '<div class="cine-chip"></div>';
   document.body.appendChild(root);
   const sub = root.querySelector('.cine-sub');
@@ -182,6 +184,7 @@ export function initCinematics(w) {
     bReward: root.querySelector('.cb-reward'),
     bStats: root.querySelector('.cb-stats'),
     chip: root.querySelector('.cine-chip'),
+    call: root.querySelector('.cine-call'),
     skip: root.querySelector('.cine-skip'),
     lineIndex: -1,
   };
@@ -269,6 +272,18 @@ export function setNameCard(text) {
   if (!els || !els.name) return;
   if (text) els.name.textContent = text;
   els.name.classList.toggle('visible', !!text);
+}
+
+// #1515 (epic #1539): een stem zonder figuur in beeld krijgt een zichtbare bron: een kleine bel-kaart met de naam en hoe hij klinkt
+// ('aan de telefoon', 'op de radio'). cutscenehost.js zet hem als de spreker niet in het shot staat; zonder naam is hij weg.
+let callKey = '';
+export function setCallCard(name, how = '') {
+  if (!els || !els.call) return;
+  const key = name ? name + '|' + how : '';
+  if (key === callKey) return;
+  callKey = key;
+  if (name) { els.call.querySelector('.cc-name').textContent = name; els.call.querySelector('.cc-how').textContent = how; }
+  els.call.classList.toggle('visible', !!name);
 }
 
 // spec.prewarm: [{ x, y }] map points the scene will show, built ahead
@@ -601,6 +616,7 @@ function finish(skipped, replaced = false) {
   if (!isPhotoModeOpen()) document.body.classList.remove('cine-hide-hud');
   if (world) world.cameraOverride = null;
   clearVehicleHiding(shotVehicles); // #964: het verkeer mag weer gezien worden
+  clearSightline(sightState); // #1514: en ook wat in de zichtlijn stond
   setLensPose(null); // #1426: het straatmeubilair staat er weer
   if (a && a.voiced) { setStoryScene(false, 'cine'); endCutMusic(); }
   // a story or mission scene counts against the attention budget too: no
@@ -639,6 +655,7 @@ function clearCinematicUi() {
   els.chip.classList.remove('visible');
   chipTimer = 0;
   setNameCard(null);
+  setCallCard(null);
   if (world) {
     world.timeScale = 1;
     world.cinematicHidePlayers = false;
@@ -809,8 +826,12 @@ export function updateCinematics(dt, w) {
   w.cameraOverride = pose;
   // #964: laat geen gewoon verkeer door de opname rijden. Alleen rijdende
   // voertuigen dicht bij de filmcamera; de auto van de speler en de cast blijven.
-  if (active && pose && pose.position) markVehiclesInShot(w.vehicles, pose.position, shotVehicles, { playerVehicle: lichaam.inVehicle });
-  else if (!active) clearVehicleHiding(shotVehicles);
+  if (active && pose && pose.position) {
+    markVehiclesInShot(w.vehicles, pose.position, shotVehicles, { playerVehicle: lichaam.inVehicle });
+    // #1514: geparkeerd of rijdend, een voertuig tussen camera en kijkpunt gaat uit beeld; per shot opnieuw bepaald, binnen een shot alleen erbij
+    markSightline(w.vehicles, pose, sightState, { playerVehicle: lichaam.inVehicle });
+  }
+  else if (!active) { clearVehicleHiding(shotVehicles); clearSightline(sightState); }
   // #1426 (S8b): de zichtlijn van de filmcamera voor het straatmeubilair en de lantaarnpalen (cinelens.js); zonder film geen stand
   setLensPose(active && pose ? pose : null);
 

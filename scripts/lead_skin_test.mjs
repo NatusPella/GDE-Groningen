@@ -46,6 +46,14 @@ ok(lums.tessa > lum(P.TAMMO_APPEARANCE.skin) - 0.001, 'Tessa is niet donkerder d
 // Samen spelen: de huid van de eigen Tessa en die van de gast zijn dezelfde tint (coopplayers.js kiest 0xe0b48a voor beide leads)
 ok(P.ANITA_APPEARANCE.skin === P.TESSA_SKIN && P.TESSA_SKIN === 0xe0b48a, 'Tessa en haar Samen-spelen-figuur delen één huidtint');
 
+// #1516: Tammo heeft één huidtint (castskin.js) in de wereld, de scènes en bij Samen spelen, en is niet de houtkleur woodLight (0xb8956a)
+const CS = await import('../game/js/castskin.js');
+const CP = await import('../game/js/coopplayers.js');
+ok(P.TAMMO_APPEARANCE.skin === CS.TAMMO_SKIN && P.TAMMO_SKIN === CS.TAMMO_SKIN, 'Tammo gebruikt TAMMO_SKIN als huid in de wereld en de scènes');
+ok(CP.figuurLook('tammo').skin === CS.TAMMO_SKIN && CP.figuurLook('anita').skin === CS.TESSA_SKIN, 'Tammo en Tessa gebruiken bij Samen spelen dezelfde constanten');
+ok(P.TAMMO_APPEARANCE.skin !== HABBO_PALETTE.woodLight, 'Tammo heeft niet de houtkleur woodLight als huid');
+ok(Math.abs(lums.tammo - median) <= 0.1, `Tammo (${lums.tammo.toFixed(3)}) ligt binnen 0,1 van de mediaan van de verhaalcast (${median.toFixed(3)})`);
+
 // het gebouwde mens: een gezicht uit de modulaire bouwer komt zonder gat in kleur uit (de huid gaat door tot in de geometrie)
 const mesh = M.buildModularFromAppearance({ ...P.ANITA_APPEARANCE });
 ok(!!mesh, 'Tessa wordt als modulaire mens gebouwd');

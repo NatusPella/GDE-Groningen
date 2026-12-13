@@ -30,6 +30,7 @@ export function setLensPose(pose) {
 }
 export const lensVersion = () => versie;
 export const lensActive = () => !!stand;
+export const lensStand = () => stand; // { cx, cy, tx, ty } of null: voor wie per cel eerst wil weten of de film in de buurt is (cityprops.js)
 
 // Staat een ding op (x, y) met straal r (m) in de weg van de lens? Alleen in de kaart (2D): een paal of bord is hoger dan de camera.
 export function lensBlocks(x, y, r = 0.3, s = stand) {

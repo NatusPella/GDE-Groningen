@@ -1,3 +1,4 @@
+import { vehiclesOnSightline } from './sightline.js';
 // #964: auto's en boten die door een cutscene heen rijden. De scène filmt een
 // paar meter om zich heen; het gewone verkeer dat daar net langs komt is geen
 // decor en rijdt dwars door de opname. Deze regel kiest ze: alleen rijdende
@@ -42,4 +43,26 @@ export function duplicateOfProps(vehicles, anchor, propModelNames, { radius = 30
   return vehicles.filter((v) => v && v.missionCar && !v.driver && !v.wrecked && !v.sinking
     && v.model && propModelNames.includes(v.model.name)
     && Math.hypot((v.x || 0) - anchor.x, (v.y || 0) - anchor.y) <= radius);
+}
+
+// #1514 (epic #1539): geen voertuig tussen camera en kijkpunt, ook geen geparkeerd of stilstaand voertuig (de bus, de auto en de trekker
+// voor het gezicht van wie praat). Per shot bepalen we opnieuw welke voertuigen in de weg staan (een nieuw shot = een nieuwe stand, de
+// snede verbergt het verschijnen); binnen een shot komen er alleen voertuigen bij, zodat niets midden in een dolly terugpopt.
+// state: { hidden: Set, shot, last } wordt door de aanroeper bewaard; clearSightline() zet alles terug.
+export function markSightline(vehicles, pose, state, opts = {}) {
+  if (!pose || !pose.position) return [];
+  const p = pose.position;
+  const jump = state.last ? Math.hypot(p.x - state.last.x, p.y - state.last.y, (p.z || 0) - (state.last.z || 0)) : 0;
+  state.last = { x: p.x, y: p.y, z: p.z || 0 };
+  const nieuw = state.shot !== (pose.shotIndex ?? null) || jump > 5 || pose.cut === true;
+  state.shot = pose.shotIndex ?? null;
+  if (nieuw) clearSightline(state);
+  for (const v of vehiclesOnSightline(vehicles, pose, opts)) state.hidden.add(v);
+  for (const v of state.hidden) v.hideInScene = true;
+  return [...state.hidden];
+}
+
+export function clearSightline(state) {
+  for (const v of state.hidden) v.hideInScene = false;
+  state.hidden.clear();
 }

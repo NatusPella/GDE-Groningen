@@ -53,7 +53,7 @@ export function buildAkte5Defs({ map, walk, drive }) {
       say: 'Blijf bij de wagen: Henk bouwt het luik in.',
       stages: [
         {
-          kind: 'hold', dressing: 'schuur', target: { at: SCHUUR, snap: 'walk', label: 'Tinus\' schuur' }, radius: 16, time: 6, mode: 'any',
+          kind: 'hold', dressing: 'schuur', target: { at: SCHUUR, snap: 'walk', label: 'Tinus\' schuur' }, radius: 10, time: 6, mode: 'any',
           label: 'Laat Henk het luik inbouwen: blijf bij de wagen', say: 'Henk zaagt een gat in de zijkant. Blijf bij de wagen tot het luik erin zit.',
           ticks: ['Henk zaagt een gat in de zijkant.', 'Het luik past. Het is blauw.'],
         },

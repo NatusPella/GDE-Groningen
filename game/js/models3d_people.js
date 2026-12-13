@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 import { HABBO_PALETTE, SkinBuilder, loftGeometry, composeMatrix, vcMaterial, markShared, tubeGeometry } from './pixelart3d.js';
 import { hash2 } from './rng.js';
 import { weaponLayers } from './models3d_weapons.js';
@@ -45,11 +46,11 @@ const tag = (B, name) => { if (B.layers) B.layers.push([B.groups[0].p.length / 9
 
 export const PERSON_RIG = { HIP_Y, KNEE_Y, ANKLE_Y, THIGH_LEN, SHIN_LEN, CHEST_Y, SHOULDER_Y, UPPER_ARM, FOREARM, NECK_Y, HEAD_Y };
 
-export const TAMMO_APPEARANCE = { shirt: 0x3f6ea8, skin: HABBO_PALETTE.woodLight, hair: HABBO_PALETTE.woodDark, variant: 'male', character: 'tammo', cap: DEFAULT_CAP, pants: 0x2f3b52, shoes: 0xd8d4cc, hairStyle: 'short', seed: 11 };
+export const TAMMO_APPEARANCE = { shirt: 0x3f6ea8, skin: TAMMO_SKIN, hair: HABBO_PALETTE.woodDark, variant: 'male', character: 'tammo', cap: DEFAULT_CAP, pants: 0x2f3b52, shoes: 0xd8d4cc, hairStyle: 'short', seed: 11 };
 // Tessa is blank (bijbel 28-11, 29-11 melding eigenaar: haar gezicht leek te donker). Haar huid was HABBO_PALETTE.woodMid (0x8a6440, een houtkleur uit
 // het gebouwenpalet: onder daglicht en tonemapping bijna bruin). 0xe0b48a is dezelfde huidtint als haar Samen-spelen-uiterlijk (coopplayers.js)
 // en ligt in het bereik van de rest van de verhaalcast (storycast.js: 0xe2b48e tot 0xecc8a8).
-export const TESSA_SKIN = 0xe0b48a;
+export { TAMMO_SKIN, TESSA_SKIN }; // castskin.js: één bron voor de huid van Tammo en Tessa (#1516)
 export const ANITA_APPEARANCE = { shirt: 0x9e3027, skin: TESSA_SKIN, hair: 0x1b1716, variant: 'female', character: 'anita', pants: 0x26262a, shoes: 0x2a1d14, hairStyle: 'long', seed: 23 };
 
 const HAIR_COLORS = [0x2a1d14, 0x3b2a1e, 0x5a3d26, 0x7a5636, 0xb08f5c, 0xcdb485, 0x93462a, 0x1b1b1d, 0x2a1d14];

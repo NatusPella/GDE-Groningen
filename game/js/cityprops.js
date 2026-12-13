@@ -24,6 +24,7 @@ import { registerTerraceSlots, unregisterTerraceSlots, claimLive, zitterLive } f
 import { registerOutdoorSeats, unregisterOutdoorSeats, seatsOfCell } from './sitspots.js'; // de bankjes en terrasstoelen als zitplek voor de speler (#1400)
 import { applyInteriorCut } from './interiorcut3d.js';
 import { terraceChairGeometry, terraceTableGeometry, terraceParasolGeometry, addStallWares } from './marketprops.js'; // terrasstel en marktwaren met de vorm die je op 3 m verwacht (29-11)
+import { lensActive, lensBlocks, lensStand, lensVersion } from './cinelens.js';
 import { propGeometry, fietsenrekGeometry } from './propmodels3d.js'; // bank, afvalbak en fietsenrek: het ene register (propregister.js)
 
 // Ambient city life: benches, bins, bike racks, café terraces, market stalls,
@@ -644,6 +645,61 @@ function collapseItem(mesh, it) {
   pos.needsUpdate = true;
 }
 
+// #1514/#1515 (epic #1539): tijdens een film gaat een hoog stadsrekwisiet (een glascontainer, een kraam, een bord) dat tussen de camera en het
+// onderwerp staat uit beeld, zoals het straatmeubilair al deed (cinelens.js): de container op de Grote Markt voor Tammo en Jelmer. De
+// hoekpunten van het item vallen op één punt (net als collapseItem bij een gebroken prop) en komen na de film terug uit een kopie.
+// Alleen beeld, lokaal per speler; de botsvorm en de wereldstand veranderen niet. Lijnen (hekken, vangrails) blijven staan.
+const LENS_MIN_H = 1.0; // m: lager dan dit staat in niemands zichtlijn naar een gezicht (een bank, een afvalbak, een fietsenrek)
+const LENS_LIJNEN = new Set(['hek', 'fence', 'guardrail', 'vangrail']);
+let lensSeen = 0;
+let lensHidden = new Set();
+function itemBounds(it) {
+  if (it._lb) return it._lb;
+  const g = it.geo;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const bb = g.boundingBox;
+  const e = it.m.elements;
+  it._lb = { x: e[12], y: e[14], h: bb.max.y * Math.hypot(e[4], e[5], e[6]), r: Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2 };
+  return it._lb;
+}
+function hideItem(mesh, it, on) {
+  const pos = mesh.geometry.attributes.position, a = pos.array, o = it.v0 * 3, n = it.vn * 3;
+  if (on) {
+    if (it._saved) return;
+    it._saved = a.slice(o, o + n);
+    for (let i = 3; i < n; i += 3) { a[o + i] = a[o]; a[o + i + 1] = a[o + 1]; a[o + i + 2] = a[o + 2]; }
+    lensHidden.add(it);
+  } else {
+    if (!it._saved) return;
+    const d = it.prop && isPropBroken(propKey(it.prop.kind, it.prop.x, it.prop.y));
+    if (!d) a.set(it._saved, o); // een prop die tijdens de film brak blijft gebroken (zijn hoekpunten vallen al samen)
+    it._saved = null;
+    lensHidden.delete(it);
+  }
+  pos.needsUpdate = true;
+}
+function lensPass(activeCells) {
+  const v = lensVersion();
+  if (v === lensSeen) return;
+  lensSeen = v;
+  const on = lensActive();
+  if (!on && !lensHidden.size) return;
+  if (!on) { for (const it of [...lensHidden]) hideItem(it._mesh, it, false); return; }
+  const st = lensStand();
+  for (const cell of activeCells) {
+    if (Math.hypot((cell.cx + 0.5) * CELL - st.cx, (cell.cy + 0.5) * CELL - st.cy) > CELL * 1.6 + 40) continue; // de film is ver weg: niets in de zichtlijn
+    for (const [list, mesh] of [[cell.items, cell.mesh], [cell.market, cell.marketMesh]]) {
+      if (!mesh || !list) continue;
+      for (const it of list) {
+        if (it.v0 === undefined || !it.m || !it.geo || (it.prop && LENS_LIJNEN.has(it.prop.kind))) continue;
+        const b = itemBounds(it);
+        const blocked = b.h >= LENS_MIN_H && lensBlocks(b.x, b.y, b.r);
+        if (blocked) { it._mesh = mesh; hideItem(mesh, it, true); } else hideItem(mesh, it, false);
+      }
+    }
+  }
+}
+
 function registerItems(cell, list, mesh) {
   for (const it of list) {
     const d = it.prop;
@@ -971,6 +1027,7 @@ export function updateCityProps(dt, w, scene) {
   probe.mark('cp-break-start');
   updateBreakables(dt, w, scene);
   probe.mark('cp-breakables');
+  lensPass(activeCells); // #1514: een film houdt hoge stadsrekwisieten uit de zichtlijn
   if (w.paused) return;
   slotTimer -= dt;
   if (slotTimer <= 0) {

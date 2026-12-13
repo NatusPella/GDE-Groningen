@@ -68,7 +68,7 @@ export function buildAkte6Defs() {
       say: 'Willemiens huis in Loppersum. Boeken in kleine dozen, breekbaar in de krant, en de kat is het moeilijkst.',
       stages: [
         { kind: 'hold', target: loppersumAt('huis', 'De boekenkast'), mode: 'foot', radius: 16, time: 9, ticks: ['Boeken in kleine dozen, anders krijg je ze niet getild.', 'De laatste plank.'], label: 'Pak de boeken in kleine dozen', say: 'Boeken in kleine dozen. Blijf bij de kast staan tot hij leeg is.' },
-        { kind: 'hold', target: loppersumAt('huis', 'De keuken'), mode: 'foot', radius: 16, time: 9, ticks: ['Het servies in de krant.', 'De laatste kop.'], label: 'Pak het servies in de krant', say: 'Breekbaar in de krant. Blijf in de keuken staan tot de kasten leeg zijn.' },
+        { kind: 'hold', target: loppersumAt('huis', 'De keuken'), mode: 'foot', radius: 8, time: 9, ticks: ['Het servies in de krant.', 'De laatste kop.'], label: 'Pak het servies in de krant', say: 'Breekbaar in de krant. Blijf in de keuken staan tot de kasten leeg zijn.' },
         { kind: 'scene', target: loppersumAt('huis', 'De la'), label: 'Een foto in de la', kicker: 'Loppersum', script: { ids: ['M27.2'] }, cast: [{ key: 'willemien', pose: 'hips', at: [2.4, 0.8] }] },
         // V3c (#1460, aanbeveling eigenaar): licht spel in Deel 4. De kat is drie rondes op de maat; een misser kost alleen
         // een regel op de uitslag (geen failAt), het verhaal gaat altijd door.

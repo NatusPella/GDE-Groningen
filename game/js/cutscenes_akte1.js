@@ -221,9 +221,9 @@ Object.assign(SPECS, SPECS_AKTE2);
       // staat hun pad hier als rechte lijn in het ankerframe.
       trekker: { kind: 'trekker', at: [8.4, 3.4, 0], face: 0, road: true },
       automaat: { kind: 'pinautomaat', at: [5.2, 3.4, 0], face: 90 },
-      paal: { kind: 'bord', at: [5.9, 2.2, 0], face: 0 },
+      paal: { kind: 'bord', at: [6.2, 0.7, 0], face: 0 }, // #1514: van 5,9 / 2,2: stond in de zichtlijn naar de wegrijdende trekker
       escapade: { kind: 'auto', at: [-3.2, -4.4, 0], face: 80 },
-      politie: { kind: 'politie', at: [-60, -6, 0], face: 0, road: true },
+      politie: { kind: 'politie', at: [-60, -7.6, 0], face: 0, road: true }, // #1514: een baan verder (was -6: dwars door de Escapade)
       ...life.props,
     },
     open: [
@@ -251,7 +251,7 @@ Object.assign(SPECS, SPECS_AKTE2);
       { on: 'Ik ken Sjabbe', actor: 'tessa', face: 'actor:tammo' },
       { on: 'Ze trokken hem', actor: 'tessa', face: 'actor:tammo' },
       // the police car comes round the corner: get in
-      { on: 'Er komt een politie', dt: -1.4, prop: 'politie', path: [[-60, -6], [-3, -6], [-3, -6]], speed: 11 },
+      { on: 'Er komt een politie', dt: -1.4, prop: 'politie', path: [[-60, -7.6], [-3, -7.6], [-3, -7.6]], speed: 11 },
       { on: 'Er komt een politie', actor: 'tammo', face: 'prop:politie' },
       { on: 'Er komt een politie', dt: 0.3, actor: 'tammo', anim: 'point' },
       { on: 'Ik rij', actor: 'tammo', walk: [[-3.0, -3.0]], speed: 3.2 },
