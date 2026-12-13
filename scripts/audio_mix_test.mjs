@@ -115,6 +115,7 @@ ok(/declick\(buffer\.duration/.test(aud) && /linearRampToValueAtTime\(level, t0 
 
 // 8. muziek onder dialoog
 ok(musicDuckGain(0) === 1 && Math.abs(musicDuckGain(1) - MUSIC_DUCK_KEEP) < 1e-9, 'duck: 0 laat staan, 1 tot de helft');
+ok(20 * Math.log10(MUSIC_DUCK_KEEP) <= -11.9, 'duck: een gesprek zakt de muziek minstens 12 dB (#1649)', MUSIC_DUCK_KEEP);
 ok(musicDuckGain(NaN) === 1 && musicDuckGain(7) === MUSIC_DUCK_KEEP, 'duck: NaN en buiten bereik');
 {
   let l = 0;

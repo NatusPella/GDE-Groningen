@@ -90,7 +90,7 @@ export function plan(info, d, seed = 0) {
 // speech.musicDuck() (0 tot 1: 0,4 voor een bubbel of radioregel, 1 voor een gesprek of ondertitelde scène) dempt de radio
 // (audio/radio.js); de scenariomuziek (race, achtervolging, missie, thuis) deed dat nog niet en liep dus door onder een gesprek.
 // Beide volgen nu dezelfde regel: de muziek zakt tot MUSIC_DUCK_KEEP van haar niveau, zacht in (0,25 s) en trager uit (1,2 s).
-export const MUSIC_DUCK_KEEP = 0.5;
+export const MUSIC_DUCK_KEEP = 0.25; // #1649: 12 dB onder een gesprek (was 6 dB: de stem verdronk in muziek); de luistersessie van de eigenaar stelt dit bij
 export function musicDuckGain(level) {
   const l = Math.max(0, Math.min(1, Number.isFinite(level) ? level : 0));
   return 1 - (1 - MUSIC_DUCK_KEEP) * l;

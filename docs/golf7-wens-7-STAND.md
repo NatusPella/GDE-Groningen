@@ -3,3 +3,4 @@
 | Issue | Status | Commit | Test | Niet gezien |
 |---|---|---|---|---|
 | #1655 | gedeeltelijk: Meer tijd in scaleTimeLimit (bijbanen, minigames); tikstand en leestijd open | zie git log | scripts/meertijd_test.mjs | niet in beeld of in het spel gespeeld |
+| #1649 | gedeeltelijk: gespreksduck naar 12 dB (MUSIC_DUCK_KEEP 0,25); binnenfilter, galm, voorladen, muziek per ster open; luistersessie eigenaar nodig | zie git log | scripts/audio_mix_test.mjs | niets beluisterd |
