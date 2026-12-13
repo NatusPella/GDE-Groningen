@@ -12,6 +12,8 @@ import { beleidBoetekorting } from './beleidswinkel.js';
 import { euro } from './geldtekst.js';
 import { hash3 } from './rng.js';
 import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
+import { getChallengeRecord, recordChallengeResult } from './achievements.js'; // het flitsrecord per paal
+import { flitsSleutel, flitsRecordUitslag, flitsRecordTekst } from './flitsrecord.js';
 
 const TARGET_COUNT = 12;
 const MIN_COUNT = 8;
@@ -98,6 +100,18 @@ export function initFlitspaal(world) {
   });
 }
 
+// Het flitsrecord van deze paal bijwerken en melden bij een nieuw record. De melding volgt op de waarschuwing of de boete.
+function noteFlitsRecord(world, cam, speedKmh) {
+  const sleutel = flitsSleutel(cam);
+  if (!sleutel) return;
+  const oud = getChallengeRecord(sleutel);
+  const u = flitsRecordUitslag(oud ? oud.best : null, speedKmh);
+  if (!u.nieuw) return;
+  recordChallengeResult(world, sleutel, { value: u.kmh, medal: 0 });
+  const tekst = flitsRecordTekst(u, oud ? oud.best : null);
+  if (tekst && world.addMessage) world.addMessage(tekst, 5);
+}
+
 export function updateFlitspaal(dt, world) {
   const cams = world.flitspaalen;
   if (!cams || !cams.length) return;
@@ -118,6 +132,7 @@ export function updateFlitspaal(dt, world) {
     if (outcome.kind === 'warning') {
       cam.warned = true;
       world.addMessage(FLITS_TEKST.waarschuwing(speedKmh, limitKmh), 4);
+      noteFlitsRecord(world, cam, speedKmh); // de trofee: je hoogste snelheid langs deze paal (de boete blijft)
       continue;
     }
     cam.warned = true;
@@ -126,6 +141,7 @@ export function updateFlitspaal(dt, world) {
     noteMoney('Boetes');
     world.money = Math.max(0, world.money - fine);
     world.addMessage(FLITS_TEKST.boete(euro(fine), speedKmh, limitKmh), 4);
+    noteFlitsRecord(world, cam, speedKmh);
   }
 }
 

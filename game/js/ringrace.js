@@ -26,6 +26,7 @@ import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 import { CP_TOTAAL, stapPoort, meters, klaar as baanKlaar, gridRij, medailleVoorPlek, prijsVoorPlek, xpVoorPlek } from './ringbaan.js';
 import { medailleBedrag, volgendePlek } from './medalrules.js';
+import { ringHerkansing } from './herkansing.js'; // Enter op de uitslagkaart: nog een keer
 import { escapeHtml as esc } from './htmlescape.js';
 
 // De identiteitskleur staat in de ene accenttabel (#453, #618): geen eigen rood meer.
@@ -264,9 +265,18 @@ function finish(w, { quit = false, extern = false, teLang = false, uitslag = nul
     kind: medal ? 'pass' : 'fail',
     title: medal === 3 ? 'WINNAAR VAN DE RINGRACE' : medal ? 'OP HET PODIUM' : 'DE RING IS LANG',
     reason: teLang ? 'Te lang onderweg: de ringweg wint altijd van de klok.' : medal ? 'Eén rondje ringweg, met de eerlijke auto van iedereen' : 'Je haalde de finish, maar niet op het podium',
-    reward: premie, stats,
+    reward: premie, stats, onOpnieuw: () => herkansing(w),
   });
   return true;
+}
+
+// Herkansing met één toets (Enter op de uitslagkaart): dezelfde route als E bij de start; zijn er gasten, dan loopt het via Meedoen?.
+function herkansing(w) {
+  const b = ringHerkansing({ lopend: !!run, gast: w.coopRole === 'client', bijStart: bijStart(w), geblokkeerd: activityBlock(w) });
+  if (!b.ok) { if (b.tekst) w.addMessage(b.tekst, 3); return; }
+  const uit = wedNodigUit(w, 'ringrace');
+  if (uit.ok) { if (uit.reden === 'wacht') wedNuStarten(w); return; }
+  start(w);
 }
 
 // De uitslag van de wedstrijdlaag: de host ziet de stand, krijgt zijn eigen

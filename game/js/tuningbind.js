@@ -8,7 +8,8 @@ import { loadLooks, saveLooks, withLook, lookOf, buildsOf, withBuild, withoutBui
 import { loadTuning, saveTuning, tuningEffects, tuningKind, sanitizeTuning } from './tuningplan.js';
 import { makeState, canInstall } from './tuningdraft.js';
 import { noteMoney } from './finance.js';
-import { recordStat } from './achievements.js';
+import { recordStat, getStat, setStatMax } from './achievements.js';
+import { sterrenVanLook, sterBeloningen, sterTekst } from './sterren.js'; // sterren op je auto: een kleine eenmalige beloning per volle ster
 import { markDirty } from './savehook.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
@@ -69,7 +70,16 @@ export function installState(w, v, st, ctx) {
   recordStat(w, 'tuneParts', check.quote.changed);
   if (Object.keys(l).length >= FULL_BUILD) recordStat(w, 'tuneFullBuild'); // 'Hele show'
   markDirty('tuning');
-  return { ok: true, text: check.quote.total > 0 ? 'Klaar! Henk veegt zijn handen af. Dat zijn ze weer' : 'Klaar! Terug naar standaard', tone: 'win', quote: check.quote };
+  // sterren op je auto: de hoogste stand die deze speler ooit haalde bepaalt de eenmalige beloning (eigen levensstatistiek, per speler)
+  const sterren = sterrenVanLook(l);
+  const bel = sterBeloningen(getStat('tuneSterMax'), sterren);
+  let sterRegel = '';
+  if (bel.ster.length) {
+    setStatMax(w, 'tuneSterMax', bel.hoogste);
+    if (getStat('tuneSterMax') >= bel.hoogste && bel.geld > 0) { noteMoney('Sterren op je auto'); w.money += bel.geld; sterRegel = ` Je auto heeft ${sterTekst(sterren)}: €${bel.geld} van de club.`; }
+  }
+  const basis = check.quote.total > 0 ? 'Klaar! Henk veegt zijn handen af. Dat zijn ze weer' : 'Klaar! Terug naar standaard';
+  return { ok: true, text: basis + sterRegel, tone: 'win', quote: check.quote };
 }
 
 // builds: opslaan op een plek, wissen

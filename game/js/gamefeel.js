@@ -11,11 +11,16 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const FOV_MAX_BONUS = 8;       // graden
 // de auto's halen 24-33 m/s (arcade): de toeslag moet daar al zichtbaar zijn, vliegtuigen zitten er ver boven
 const FOV_FROM = 12, FOV_TO = 36; // m/s
+// golf5-h3-racen: boven 130 km/u (36 m/s) loopt de toeslag door met een vlakkere tweede helling tot 60 m/s (216 km/u), zodat opvoeren ook in beeld iets oplevert
+export const FOV_EXTRA_BONUS = 3;   // graden erbovenop
+const FOV_TO2 = 60;                 // m/s
+export const FOV_TOP_BONUS = FOV_MAX_BONUS + FOV_EXTRA_BONUS;
 const FOV_RATE = 2.2;           // per seconde naar het doel toe
 
 export function fovTarget(speed, fx = { cameraSway: 1 }) {
   if (!fx.cameraSway) return 0;
-  return FOV_MAX_BONUS * clamp((Math.abs(speed) - FOV_FROM) / (FOV_TO - FOV_FROM), 0, 1);
+  const s = Math.abs(speed);
+  return FOV_MAX_BONUS * clamp((s - FOV_FROM) / (FOV_TO - FOV_FROM), 0, 1) + FOV_EXTRA_BONUS * clamp((s - FOV_TO) / (FOV_TO2 - FOV_TO), 0, 1);
 }
 
 // Gedempte stap naar het doel; schiet er nooit voorbij.

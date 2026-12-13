@@ -1,5 +1,5 @@
 // Game feel (game/js/gamefeel.js, #216): snelheids-FOV, timescale-dip, sprongbuffer, rakelings.
-import { fovTarget, stepFov, FOV_MAX_BONUS, makeDip, triggerDip, dipScale, DIP_SCALE, makeJumpAssist, jumpStep, JUMP_BUFFER_S, COYOTE_S, makeNearMiss, nearMissBonus, NEAR_COOLDOWN_S, nearMissStreak, breakNearStreak, STREAK_WINDOW_S, STREAK_MAX_MULT, makeAirTrack, airStep, airBonus, JUMP_MIN_AIR_S, JUMP_MIN_DIST, JUMP_COOLDOWN_S } from '../game/js/gamefeel.js';
+import { fovTarget, stepFov, FOV_MAX_BONUS, FOV_TOP_BONUS, FOV_EXTRA_BONUS, makeDip, triggerDip, dipScale, DIP_SCALE, makeJumpAssist, jumpStep, JUMP_BUFFER_S, COYOTE_S, makeNearMiss, nearMissBonus, NEAR_COOLDOWN_S, nearMissStreak, breakNearStreak, STREAK_WINDOW_S, STREAK_MAX_MULT, makeAirTrack, airStep, airBonus, JUMP_MIN_AIR_S, JUMP_MIN_DIST, JUMP_COOLDOWN_S } from '../game/js/gamefeel.js';
 import { effectsFor } from '../game/js/a11ylogic.js';
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
@@ -7,7 +7,9 @@ const FX = effectsFor({}), RM = effectsFor({ reduceMotion: true });
 
 // FOV: 0 onder 12 m/s, maximaal 8 graden vanaf 36 m/s, monotoon, uit bij bewegingsreductie
 ok(fovTarget(0, FX) === 0 && fovTarget(12, FX) === 0, 'geen toeslag stilstaand');
-ok(fovTarget(36, FX) === FOV_MAX_BONUS && fovTarget(120, FX) === FOV_MAX_BONUS, 'maximaal 8 graden');
+ok(fovTarget(36, FX) === FOV_MAX_BONUS && fovTarget(60, FX) === FOV_TOP_BONUS && fovTarget(120, FX) === FOV_TOP_BONUS, '8 graden bij 130 km/u, 11 vanaf 216 km/u');
+ok(fovTarget(48, FX) > FOV_MAX_BONUS && fovTarget(48, FX) < FOV_TOP_BONUS, 'boven 130 km/u groeit de toeslag nog door (golf5-h3-racen)');
+ok(FOV_EXTRA_BONUS / (60 - 36) < FOV_MAX_BONUS / (36 - 12), 'de tweede helling is vlakker dan de eerste');
 ok(fovTarget(-50, FX) === fovTarget(50, FX), 'achteruit telt ook');
 let prev = -1;
 for (let v = 0; v <= 80; v += 2) { const t = fovTarget(v, FX); ok(t >= prev, 'monotoon', v); prev = t; }
