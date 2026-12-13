@@ -4,7 +4,7 @@
 #
 # De wereld bouwt hier niet opnieuw: world-build.yml doet dat al bij elke wijziging aan de wereldbouw op main (en test dan
 # province_test en ring_probe op die wereld). Deze workflow neemt de nieuwste geslaagde world-build-run (artifacts gde-world en
-# gde-province-cache, 30 dagen) of het asset van de nieuwste release (scripts/ci/fetch_world.sh) en draait daarop:
+# gde-province-cache, 7 dagen) of het asset van de nieuwste release (scripts/ci/fetch_world.sh) en draait daarop:
 #   drive_audit, network_drive_test, ring_probe, province_test, junction_sim_test, seat_audit en de verhaaltest.
 # Geen geheimen, alleen GITHUB_TOKEN met leesrechten.
 name: Zware audits
