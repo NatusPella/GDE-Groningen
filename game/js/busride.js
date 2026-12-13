@@ -5,7 +5,7 @@
 
 import { STOP_RADIUS, DWELL } from './busroutes.js';
 import { HALTE } from './busstop.js';
-import { buildTimetable, punctuality, holdSeconds, stopExchange, tripScore, CAPACITY, CRUISE } from './busservice.js';
+import { buildTimetable, punctuality, holdSeconds, stopExchange, tripScore, halteOordeel, CAPACITY, CRUISE } from './busservice.js';
 import { makeTevredenheid, stepTevredenheid, stoot, deurenOpen, deurenDicht } from './busbestuur.js';
 import { uitslagUitPunten } from './simdienst.js';
 
@@ -49,7 +49,7 @@ export function makeRide(line, { dir = 1, rng = Math.random, demand = 1, first =
     table: sliceTable(buildTimetable(line, { dir }), first, max),
     next: 1,              // index in table van de volgende halte
     t: 0, phase: 'drive', dwellLeft: 0, onBoard: 0, passengers: 0,
-    deltas: [], hardBrakes: 0, prevSpeed: 0, earlyFlag: false, done: false, failed: null,
+    deltas: [], hardBrakes: 0, halte: null, oordelen: [], prevSpeed: 0, earlyFlag: false, done: false, failed: null,
     tevreden: makeTevredenheid(), nextEx: null, request: false, requestT: 0, // de volgende halte vooraf geworpen en de halteknop (#444)
     doorsOpened: false, pendingEx: null, boardLeft: 0, final: false, skipped: 0,
   };
@@ -116,6 +116,16 @@ function planNext(ride) {
 // Eén beeld. bus = { x, y, speed, doors?, tailgate? }. Met doors (de bediening van busbestuur.js) bedient de speler de
 // deuren zelf: in- en uitstappen gebeurt pas als ze open staan en de bus vertrekt pas als ze dicht zijn (#444).
 // Zonder doors (de oude, automatische deuren) blijft alles zoals het was. Geeft een lijst gebeurtenissen.
+// #1631 (G2): het oordeel over de halte die je net verliet (harde remmen sinds de aankomst tellen mee); een halte zonder gegevens (overgenomen dienst) geeft null
+function sluitHalte(ride) {
+  const h = ride.halte;
+  if (!h) return null;
+  ride.halte = null;
+  const o = halteOordeel({ state: h.state, voordeur: h.voordeur, kneel: h.kneel, hardeRem: Math.max(0, ride.hardBrakes - h.rem0) });
+  ride.oordelen.push(o.punten);
+  return o;
+}
+
 export function updateRide(ride, bus, dt) {
   const ev = [];
   if (ride.done || ride.failed) return ev;
@@ -139,6 +149,7 @@ export function updateRide(ride, bus, dt) {
       ride.nextEx = null;
       ride.request = false;
       const pun = punctuality(delta);
+      ride.halte = { state: pun.state, voordeur: false, kneel: false, hardeRem: 0, rem0: ride.hardBrakes }; // #1631 (G2): wat je bij deze halte deed
       ev.push({ type: 'arrive', stop: row, delta, state: pun.state, board: ex.board, alight: ex.alight, last, manual });
       if (delta > LATE_FAIL) { ride.failed = 'laat'; ev.push({ type: 'fail', why: 'te laat' }); return ev; }
       if (manual) {
@@ -178,6 +189,7 @@ export function updateRide(ride, bus, dt) {
         if (kneel) stoot(ride.tevreden, 3); // een lage instap is prettig
         const fout = voordeurFout(bus, stopPos(ride, row));
         const voordeur = fout != null && fout <= VOORDEUR_MARGE_M;
+        if (ride.halte) { ride.halte.voordeur = voordeur; ride.halte.kneel = kneel; }
         if (voordeur) stoot(ride.tevreden, VOORDEUR_BONUS);
         ev.push({ type: 'doorsopen', stop: row, board: ex.board, alight: ex.alight, last: ride.final, kneel, voordeur });
         if (ride.final) {
@@ -210,7 +222,7 @@ export function updateRide(ride, bus, dt) {
       ev.push({ type: 'early', stop: row });
     }
     if (sp > 3 || (ride.dwellLeft <= 0 && ride.boardLeft <= 0 && deurenDicht(bus.doors))) ride.phase = 'drive';
-    if (ride.phase === 'drive' && !ride.earlyFlag) ev.push({ type: 'depart', stop: row, next: rideStop(ride) });
+    if (ride.phase === 'drive' && !ride.earlyFlag) ev.push({ type: 'depart', stop: row, next: rideStop(ride), oordeel: sluitHalte(ride) });
     return ev;
   }
   if (sp > 3 && ride.dwellLeft > 0 && !ride.earlyFlag) {

@@ -15,12 +15,16 @@ import { nieuweHalte, zieVertrek } from './buscoop.js';
 import { makeBediening, voorligger, kleeft, stoot, waardering, tevredenWoord, ritPunten, teVroegTekst } from './busbestuur.js';
 import { lijnBasis, lijnPrestatie } from './lijnloon.js';
 import { unlockAchievement } from './achievements.js';
+import { drukteVoorUur } from './busservice.js';
+import { weekdayOf } from './calendar.js';
 
 const COACH = { name: 'bus', len: 11.5, wid: 2.55, maxSpeed: 22, accel: 2.6, brake: 9, turnRate: 1.1, color: '#2e8b6a' };
 
 // De rit hangt aan de bediening voor het HUD (halteknop, tevredenheid), maar niet in een save of momentopname.
 const koppelRit = (b, ride) => Object.defineProperty(b, 'ride', { value: ride, writable: true, configurable: true, enumerable: false });
 
+// #1631 (G12): de drukte van dit uur en deze dag; de bus is van wie hem rijdt, elke speler start zijn eigen dienst
+const drukteNu = (w) => drukteVoorUur(w && w.clock, [0, 6].includes(weekdayOf(w && w.calendar && Number.isFinite(w.calendar.day) ? w.calendar.day : 1)));
 const MAX_STOPS = 8; // haltes per rit: een lijn van 40 km hoeft niet in één keer
 
 const WORDS = {
@@ -69,7 +73,7 @@ export default {
     }
     if (tk) {
       const s = project(tk.line, tk.vehicle.x, tk.vehicle.y).s;
-      const dienst = takeOverService(tk.line, { dir: tk.dir, s, max: MAX_STOPS });
+      const dienst = takeOverService(tk.line, { dir: tk.dir, s, max: MAX_STOPS, demand: drukteNu(c.world) });
       if (!dienst) return 'Deze bus staat bij de eindhalte: hier begint geen dienst meer';
       if (dienst.keer) {
         // aan het eind van de lijn: de bus keert om en rijdt de dienst terug (#424, #396). De bus-AI (en dus het bord en
@@ -114,7 +118,7 @@ export default {
     }
     const plan = d.halte ? { dir: d.halte.dir, first: d.halte.eerst } : planRide(d.line, c.vehicle.x, c.vehicle.y);
     d.halte = null; // alleen de eerste ronde begint op de gekozen halte; daarna plant de rit weer vanaf de plek van de bus
-    d.ride = makeRide(d.line, { ...plan, max: MAX_STOPS });
+    d.ride = makeRide(d.line, { ...plan, max: MAX_STOPS, demand: drukteNu(c.world) });
     c.vehicle.busBediend = c.vehicle.busBediend || makeBediening(); // deuren (O) en kneel (K) bedien je zelf (#444)
     c.vehicle.rideLine = { line: d.line, dir: d.ride.dir }; // het bord en het HUD-kaartje volgen de rit (busboard3d.js, #386)
     koppelRit(c.vehicle.busBediend, d.ride); // voor het HUD: halteknop en tevredenheid (busbestuurhud.js)
@@ -154,6 +158,7 @@ export default {
           c.msg(`${e.stop.name}: ${txt}. ${e.alight} uit, ${e.board} in.`, 3);
         }
       } else if (e.type === 'depart') { if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, d.ride.tevreden.sat); bc.laatste = null; }
+        if (e.oordeel) c.msg(`${e.stop.name}: ${e.oordeel.tekst}`, 2.4); // #1631 (G2)
       } else if (e.type === 'doorsopen') {
         if (bc) { nieuweHalte(bc, e.board); bc.laatste = { board: e.board, alight: e.alight }; }
         queueHalte(c.world, v, e);
