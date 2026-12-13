@@ -9,6 +9,9 @@ import { gastVrijgesteld } from './flitspaalrules.js';
 import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
 import { updateParkeerbon, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
+import { stapSchadevrij, resetSchadevrij, preekStap, ROOK_GEZONDHEID, SCHADEVRIJ_TEKST } from './schadevrij.js'; // #1628: vijf schadevrije kilometers in je eigen voertuig leveren een kleine uitkering
+import { isEigen } from './parkeerbon.js';
+import { noteMoney } from './finance.js';
 import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
 import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
@@ -115,6 +118,22 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
   return paid;
 }
 
+// #1628: de teller van de schadevrije kilometers van de hoofdspeler in zijn eigen voertuig; elke andere bestuurder begint opnieuw.
+const schadevrij = {};
+function schadevrijTik(dt, world, v) {
+  if (!v || !isEigen(v) || v.wrecked) { resetSchadevrij(schadevrij); schadevrij.voertuig = null; return; }
+  if (schadevrij.voertuig !== v) { resetSchadevrij(schadevrij); schadevrij.voertuig = v; }
+  const preek = (schadevrij.preek || (schadevrij.preek = {}));
+  const woord = preekStap(preek, world.time || 0, { health: v.health, agentKijkt: v.health <= ROOK_GEZONDHEID && (world.time || 0) >= (preek.tot || 0) && agentWatching(world, v.x, v.y, WATCH_M) });
+  if (woord) world.addMessage(woord, 5, { kind: 'politie', key: 'rookpreek' }); // geen boete, geen ster
+  const euro = stapSchadevrij(schadevrij, dt, { speed: v.speed, health: v.health });
+  if (euro > 0) {
+    noteMoney('Verzekering');
+    world.money = (world.money || 0) + euro;
+    world.addMessage(`${SCHADEVRIJ_TEKST}: +${euro} euro`, 4, { kind: 'tip', key: 'schadevrij' });
+  }
+}
+
 // Every frame. probes: { signalsNear(x, y) -> heads, phaseFor(head, angle) -> 'red'|... }
 export function updateOffences(dt, world, probes = {}) {
   if (!dt) return 0;
@@ -122,6 +141,7 @@ export function updateOffences(dt, world, probes = {}) {
   // the note under the wiper: the host's own vehicle pays with his money, a guest's vehicle sends him the fine (coopVerkeersboete)
   updateParkeerbon(dt, world, (slot) => { if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, 'parkeerbon'); } else settle(world, 'parkeerbon'); });
   const p = hoofdspeler(world), v = p && p.inVehicle;
+  schadevrijTik(dt, world, v);
   if (!v || v.isHeli || v.isBoat || v.wrecked || exempt(world, v)) { idle(st); return 0; }
   const mode = travelModeOf(world);
   if (mode !== 'auto' && mode !== 'fiets') { idle(st); return 0; }
