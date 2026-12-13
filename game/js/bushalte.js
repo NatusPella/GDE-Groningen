@@ -23,6 +23,7 @@ import { zetHalteBron } from './boarding.js';
 import { haltePlek, rijbaanSpeling } from './haltepos.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
+import { bijbaanGastStartHalte } from './coopbijbaan.js';
 import { fastTravelSection } from './fasttravellive.js'; // G49: meerijden naar een bestemming vanaf de halte
 
 const POOL = 48;            // palen tegelijk in beeld
@@ -172,7 +173,7 @@ export function bushaltePrompt(world) {
   const pr = haltePrompt(h, bezig.ok ? null : bezig.reden);
   if (pr) {
     const pl = plaats(h); pr.x = pl.x; pr.y = pl.y;
-    if (bezig.ok) pr.sub = world.coopRole === 'client' ? 'Meerijden naar een bestemming' : 'Meerijden naar een bestemming, of zelf een busdienst rijden';
+    if (bezig.ok) pr.sub = 'Meerijden naar een bestemming, of zelf een busdienst rijden';
   }
   return pr;
 }
@@ -188,7 +189,6 @@ function menuVoor(world, h) {
     sections() {
       const rijden = busShiftBlock(world);
       reis = reis || fastTravelSection(world, 'bus', { title: 'Meerijden', color: KLEUR, note: 'Kies waar je heen wilt: een korte rit met de bus, je betaalt bij aankomst.' });
-      if (world.coopRole === 'client') return [reis]; // de busdienst zelf rijden is een voertuig van de wereld: bij de gast alleen meerijden (reizen is van iedereen)
       return [reis, {
         title: 'Een busdienst rijden',
         note: 'Een bus staat bij de halte klaar. Je rijdt de lijn halte na halte: halteren, de deuren met {O}, op de tijd wachten, niet te vroeg weg. Betaald per rit.',
@@ -196,7 +196,12 @@ function menuVoor(world, h) {
           id: 'bus-' + o.key, label: o.tekst,
           desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte`,
           cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: [KLEUR], disabled: rijden || undefined,
-          buy() { closeShopMenu(); startBusDienstBijHalte(world, o); return 'De bus staat klaar'; },
+          buy() {
+            closeShopMenu();
+            // een gast vraagt de host de dienst voor hem te starten (coopbijbaan.js); de bus staat dan bij hem klaar en hij rijdt zelf
+            if (world.coopRole === 'client') return bijbaanGastStartHalte(world, o) || 'Dat lukt nu niet';
+            startBusDienstBijHalte(world, o); return 'De bus staat klaar';
+          },
         })),
       }].filter((s) => s.items.length);
     },

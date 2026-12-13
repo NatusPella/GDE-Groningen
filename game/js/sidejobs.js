@@ -63,6 +63,8 @@ import { jobFactorNow, recordJobDone } from './reputationlive.js'; // G38: je re
 import { registerBusyProbe } from './busy.js';
 import { gateWhy, registerGateStop } from './playergate.js';
 import { lichaamVan, invoerVan, bestuurLos } from './coopbestuur.js';
+import { dichtsteHalte, halteOpties } from './ovmissie.js';
+import { getBusLines } from './vehicle/buspop.js';
 import { waarschuwVoorStart } from './coopstatus.js';
 import { jobBonusHook } from './latehooks.js';
 import { startKaart, toonRegelkaart } from './regelkaart.js'; // AAA bijbanen: de regelkaart bij de eerste diensten
@@ -279,7 +281,7 @@ export function initSideJobs(w) {
     vehicle: () => (ctx ? ctx.vehicle : null),
     stop: () => { const G = eigenGastBaan(w); if (G) return !!(w.coopBijbaanStop && w.coopBijbaanStop()); return quitSideJob(); },
     // samen spelen (#452, coopbijbaan.js): een gast vraagt een baan te starten, helpt in de baan, en ziet bij welk startpunt hij staat
-    startVoor: (id, slot) => startOpVerzoek(id, slot),
+    startVoor: (id, slot, halte) => startOpVerzoek(id, slot, halte),
     helperActie: (slot, x, y, owner = 0, snelheid = 0) => helperActie(slot, x, y, owner, snelheid),
     spotBij: (x, y) => spotBij(x, y),
     // per speler (#492): heeft deze plek een eigen dienst, welk doel hoort erbij, en stoppen
@@ -374,7 +376,7 @@ function makeCtx(job, spot, owner = 0, cw = null) {
 // de baan draait op de wereld van de host, maar met de eigen wereldstaat van de gast (#492): eigen voertuig, doel, ronde en loon.
 // De gast doet mee via coopbijbaan.js (Meedoen? J of N, volledige beloning per ronde); de andere spelers kunnen gewoon hun eigen baan doen.
 let verzoekVan = null;
-function startOpVerzoek(id, slot) {
+function startOpVerzoek(id, slot, halte = null) {
   const job = BY_ID.get(id);
   if (!job || !world) return { ok: false, reden: 'Die bijbaan kennen we niet.' };
   if (!(slot >= 1)) return { ok: false, reden: 'Alleen een gast kan een eigen baan starten.' };
@@ -382,7 +384,16 @@ function startOpVerzoek(id, slot) {
   if (why) return { ok: false, reden: why };
   verzoekVan = slot;
   let ok = false;
-  try { ok = startJob(job, null, slot, gastWereld(world, slot)); } finally { verzoekVan = null; }
+  // een busdienst vanaf een halte (een gast kiest hem bij de paal): de host zoekt de optie zelf bij de plek van die gast en neemt geen lijn op gezag van het bericht
+  let takeover = null;
+  if (halte && id === 'lijn') {
+    const l = lichaamVan(world, slot);
+    const h = l && dichtsteHalte(getBusLines(), l.x, l.y, 9);
+    const o = h && halteOpties(h).find((q) => q.line.id === halte.lijn && q.dir === halte.dir);
+    if (!o) return { ok: false, reden: 'Daar vertrekt deze lijn niet.' };
+    takeover = { halte: { line: o.line, dir: o.dir, index: o.index, eerst: o.eerst } };
+  }
+  try { ok = startJob(job, takeover, slot, gastWereld(world, slot)); } finally { verzoekVan = null; }
   return { ok, reden: ok ? '' : `${job.name} kan nu niet beginnen` };
 }
 // Een hulpactie van een gast in een lopende baan (een krant gooien vanaf zijn plek); de baan beslist of dat kan.
