@@ -71,6 +71,7 @@ import { hoofdspeler } from './players.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { steerFollowRate } from './pedalfeel.js';
 import { BIKE_ACCEL_FLOOR, BIKE_STEER_RATE, BIKE_STEER_RETURN } from './bikefeel.js';
+import { hedgeDragSpeed } from './impactclasses.js';
 export { MOTORBIKE_MODELS, GEARED_MOPED_MODEL, MOPED_LEGAL_SPEED } from './motomodels.js';
 
 // every traffic model, for warming their meshes before they first spawn
@@ -376,6 +377,7 @@ export class Vehicle {
     // de aanhangerhoek loopt mee in hetzelfde ritme als de trail: elke stap
     // waarin de bus beweegt of stilstaat, zodat hij niet uit de pas raakt
     if (this.isBus) { pushBusTrail(this); stepBusTrailerAngle(this, dt); }
+    if (this.hedgeT > 0) { this.hedgeT -= dt; this.speed = hedgeDragSpeed(this.speed, dt); } // klasse R: in een lage heg (breakables.js hitSoftProp)
     if (groundMap && !this.isBoat && !this.isHeli && !this.sinking && !this.wrecked && !this.countryDrive && dt > 0) offroadDrag(this, dt);
   }
 }

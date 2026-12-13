@@ -39,4 +39,45 @@ t('breekt de ene helft van een lantaarn, dan breekt de andere mee (zelfde sleute
   assert.equal(aanRestore + bRestore, 2, 'bij het terugkomen herstelt ook de tweede eigenaar');
 });
 
+// --- klasse R: een lage heg remt en stopt niet; een hoge heg breekt ---
+const { Vehicle } = await import('../game/js/vehicle.js');
+const { hedgeEntrySpeed, hedgeDragSpeed, HEDGE_BRAKE } = await import('../game/js/impactclasses.js');
+const model = { name: 'auto', len: 4.2, wid: 1.8, maxSpeed: 50, accel: 10, brake: 20, turnRate: 2.5 };
+function rijHeg(speed, soft, tag, y) {
+  const key = `${tag}@0,${y * 10}`;
+  const p = soft ? B.addStaticCollider('heg', 0, y, 0.4, 1.5, Math.PI / 2, false, 0.9) : B.makeProp('heg', 0, y, { half: 1.5, angle: Math.PI / 2, key });
+  if (soft) p.soft = true; else B.addProp(p);
+  const v = new Vehicle(-3, y, 0, model);
+  v.speed = speed;
+  const world = { player: { x: 0, y }, time: 1, vehicles: [v], particles: [], audioEvents: [], addMessage() {} };
+  for (let i = 0; i < 30; i++) { v.x += Math.cos(v.angle) * v.speed * 0.05; B.resolvePropCollisions([v], world); }
+  return { v, p, key };
+}
+t('een lage heg remt de auto en stopt hem niet', () => {
+  const r = rijHeg(12, true, 'hedge', 40);
+  assert.ok(r.v.x > 1, 'de auto rijdt erdoorheen, x=' + r.v.x.toFixed(2));
+  assert.ok(r.v.hedgeT > 0, 'de rem staat aan voor vehicle.js');
+  assert.ok(r.v.speed < 12 * 0.75, 'hij verloor snelheid bij binnenkomst: ' + r.v.speed.toFixed(2));
+  assert.ok(!B.isPropBroken(r.key), 'een lage heg breekt niet');
+  assert.ok(r.p.cell, 'en blijft staan');
+});
+t('een lopende speler loopt door een lage heg', () => {
+  const p = B.addStaticCollider('heg', 100, 100, 0.4, 1.5, 0, false, 0.9); p.soft = true;
+  const [x, y] = B.resolveWalkerProps(100, 100.1, 0.3, 0, 0);
+  assert.ok(Math.hypot(x - 100, y - 100.1) < 1e-9, 'niet weggeduwd');
+});
+t('een hoge heg (klasse M) breekt boven 4 m/s en stopt eronder', () => {
+  const hard = rijHeg(9, false, 'hedge', 80);
+  assert.ok(B.isPropBroken(hard.key) && hard.v.x > 1, 'op 9 m/s breekt hij en rijdt de auto door');
+  const zacht = rijHeg(2, false, 'hedge', 120);
+  assert.ok(!B.isPropBroken(zacht.key) && zacht.v.x < 0, 'op 2 m/s stopt de auto');
+});
+t('de heg-remfuncties en de haak in vehicle.js', () => {
+  assert.equal(hedgeEntrySpeed(10), 7);
+  assert.equal(hedgeDragSpeed(3, 1), 3, 'onder stapvoets blijft staan');
+  assert.equal(hedgeDragSpeed(20, 0.5), 20 - HEDGE_BRAKE.drag * 0.5);
+  assert.equal(hedgeDragSpeed(-8, 1), -HEDGE_BRAKE.top, 'achteruit werkt ook');
+  assert.match(bron('vehicle.js'), /hedgeDragSpeed\(this\.speed, dt\)/);
+});
+
 console.log('propgedrag_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));

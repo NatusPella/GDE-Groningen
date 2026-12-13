@@ -139,7 +139,7 @@ export const furnitureModels = () => Object.keys(GEOS).map((k) => [k, GEOS[k](),
 // de LOD-soort: klein meubilair verdwijnt op 150 m, wat je van ver ziet (een portaal op 650 m, een geluidsscherm) houdt zijn eigen tekenafstand
 export const furnitureLodKind = (k) => ((LOD[k === 'beam' ? 'gantry' : k] || 0) > 150 ? 'propfar' : 'prop');
 // kinds whose instance is hidden once the collider is knocked out (breakables.js owns the tumbling copy)
-const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer']);
+const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer', 'bollard', 'shelter', 'hedge']);
 const MAT = applyInteriorCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.15 })); // geen meubilair in een binnenruimte (interiorisolation.js)
 
 // 23-11 (centraal LOD-systeem, lodkit3d.js): per soort een set InstancedMeshes, één per niveau, met een dither-crossfade ertussen en
@@ -578,7 +578,7 @@ function streamFurnitureProps(world, px, py) {
       want.add(c.key);
       if (liveProps.has(c.key)) continue;
       let p;
-      if (c.static) p = addStaticCollider(c.kind, c.x, c.y, c.r, c.half || 0, c.angle || 0, false, c.top ?? null);
+      if (c.static) { p = addStaticCollider(c.kind, c.x, c.y, c.r, c.half || 0, c.angle || 0, false, c.top ?? null); if (c.soft) p.soft = true; }
       else {
         p = makeProp(c.kind, c.x, c.y, {
           r: c.r, half: c.half || 0, angle: c.angle || 0, key: c.key,
@@ -594,7 +594,7 @@ function streamFurnitureProps(world, px, py) {
 }
 
 // the tumbling copy of a knocked-out piece (null: nothing drawn here for that kind)
-const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack', bollard: 'bollard', abri: 'shelter' };
+const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack', bollard: 'bollard', abri: 'shelter', heg: 'hedge' };
 let bordPieceGeo = null;
 let lampPieceGeo = null;
 function furniturePiece(c) {
@@ -609,6 +609,7 @@ function furniturePiece(c) {
   else return null;
   const m = new THREE.Mesh(geo, MAT);
   if (c.kind === 'hek' || c.kind === 'vangrail') m.scale.set((c.half || 0.5) * 2, 1, 1);
+  if (c.kind === 'heg') m.scale.set((c.half || 0.5) * 2, Math.max(0.3, (c.top || 1.4) / HEDGE_TOP), 1);
   if (c.half) m.rotation.y = -(c.angle || 0);
   const g = new THREE.Group();
   g.add(m);

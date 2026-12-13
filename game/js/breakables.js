@@ -11,7 +11,7 @@ import { rand as rnd } from './rng.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { touchesProp } from './flightrules.js';
 import { buildingAt } from './tileplace.js';
-import { defaultsOf } from './impactclasses.js';
+import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE } from './impactclasses.js';
 
 // Breakable street props. Owning modules register colliders near the player
 // (addProp/removeProp); vehicles test against them each frame. Below a prop's
@@ -321,6 +321,7 @@ function collideVehicle(v, prev, near) {
         continue;
       }
       if (!hit) continue;
+      if (p.soft) { hitSoftProp(v, p); break; }
       // (#970) Kop op de wand: de capsule raakt met zijn punt en de terugduw-N werd
       // de rijrichting zelf, waardoor de neus in (en bij snelheid door) de muur werd
       // geduwd. Reken de echte indringing langs de wandnormaal: de hele neus moet er
@@ -342,6 +343,18 @@ function collideVehicle(v, prev, near) {
       hitProp(v, p, hit);
       break;
     }
+  }
+}
+
+// Klasse R (impactclasses.js): een lage heg remt en stopt niet. Bij binnenkomst 30% minder snelheid, daarna houdt vehicle.js (hedgeT) de auto
+// stapvoets zolang hij erin zit; bladeren, geen schade, geen terugduw.
+function hitSoftProp(v, p) {
+  if (!(v.hedgeT > 0)) { v.speed = hedgeEntrySpeed(v.speed); }
+  v.hedgeT = HEDGE_BRAKE.hold;
+  const t = world ? world.time : 0;
+  if (!(t - (v._hedgeLeafT || -9) < 0.3)) {
+    v._hedgeLeafT = t;
+    burstLeaves(p, 6, Math.cos(v.angle) * v.speed, Math.sin(v.angle) * v.speed, null, 0, 0.9);
   }
 }
 
@@ -828,8 +841,8 @@ const SIGNAL = [0xe74c3c, 0xf1c40f, 0x2ecc40, 0x1b1d1f];
 
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-function burstLeaves(p, n, vx = 0, vy = 0, axis = null, len = 0) {
-  let x = p.x, z = p.y, y = 4;
+function burstLeaves(p, n, vx = 0, vy = 0, axis = null, len = 0, y0 = 4) {
+  let x = p.x, z = p.y, y = y0;
   if (axis) {
     x = p.x - axis.z * len * 0.7;
     z = p.y + axis.x * len * 0.7;
@@ -992,7 +1005,7 @@ export function resolveWalkerProps(x, y, radius, vx = 0, vy = 0, opts = null, ho
   const kick = world && (!opts || opts.kick !== false);
   const sp = Math.hypot(vx, vy);
   for (const p of near) {
-    if (!p.cell || (opts && ((opts.skipSeats && SEAT_KINDS.has(p.kind)) || (opts.ped && PED_PASSABLE.has(p.kind))))) continue;
+    if (!p.cell || p.soft || (opts && ((opts.skipSeats && SEAT_KINDS.has(p.kind)) || (opts.ped && PED_PASSABLE.has(p.kind))))) continue;
     if (hop > 0 && hop > (p.h || 1) - HOP_MARGIN) continue;
     if (p.top != null && z > p.top - 0.3) continue;
     const c = closestPointOnSegment(x, y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
@@ -1070,7 +1083,7 @@ export function propAhead(x, y, dx, dy, reach, radius = 0.3) {
   const near = propsNear(x + dx * reach * 0.5, y + dy * reach * 0.5, reach * 0.5 + 1.5, _ahead);
   let best = null;
   for (const p of near) {
-    if (!p.cell || p.water || (p.breakSpeed === Infinity && p.top == null)) continue;
+    if (!p.cell || p.water || p.soft || (p.breakSpeed === Infinity && p.top == null)) continue;
     for (let s = 0; s <= reach; s += 0.1) {
       const c = closestPointOnSegment(x + dx * s, y + dy * s, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
       const rr = p.r + radius;

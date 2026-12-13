@@ -36,6 +36,8 @@ export const KIND_CLASS = Object.freeze({
   flitspaal: E('M', 'prop', { r: 0.3, h: 3.5, mass: 420, material: 'metal', breakSpeed: 6.5, breakCost: 3.5, topple: true, burst: 'sparks', wanted: true }),
   tree: E('M', 'prop', { r: 0.28, h: 6, mass: 600, material: 'foliage', breakSpeed: 10, breakCost: 4, topple: true, burst: 'leaves' }),
   vangrail: E('M', 'prop', { r: 0.14, half: 1, h: 0.8, mass: 90, material: 'metal', breakSpeed: 4.5, breakCost: 1.2, glance: 0.25, minBreakKg: 500 }),
+  // een heg boven 1,2 m (edgeclasses.js, stuk van 3 m): breekt als een hek; tot 1,2 m is hij klasse R (hedgeBrake), geen botser
+  heg: E('M', 'prop', { r: 0.4, h: 1.4, mass: 80, material: 'foliage', breakSpeed: 4, breakCost: 1.2, burst: 'leaves', glance: 0.25, minBreakKg: 400 }),
   hek: E('M', 'prop', { r: 0.08, half: 1, h: 1.1, mass: 40, material: 'metal', breakSpeed: 3.4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 }),
 
   scooter: E('M', 'clutter', { r: 0.3, half: 0.5, h: 1.15, mass: 95, material: 'metal', breakSpeed: 1.5, breakCost: 0.4 }),
@@ -52,6 +54,17 @@ export const KIND_CLASS = Object.freeze({
   nietje: E('M', 'clutter', { r: 0.08, half: 0.35, h: 0.75, mass: 25, material: 'metal', breakSpeed: 3, breakCost: 0.4 }),
   bridgerail: E('M', 'clutter', { r: 0.12, half: 1, h: 1.05, mass: 70, material: 'metal', breakSpeed: 3.4, breakCost: 0.8, glance: 0.25, minBreakKg: 500 }),
 });
+
+// Klasse R: een lage heg (tot 1,2 m) is geen botser maar een rem. Wie erin rijdt verliest bij binnenkomst 30% van zijn snelheid en wordt
+// daarna tot stapvoets gebracht zolang hij erin zit; bladeren vliegen op, schade is er niet.
+export const HEDGE_SOFT_H = 1.2;
+export const HEDGE_BRAKE = Object.freeze({ entry: 0.7, top: 6, drag: 14, hold: 0.2 });
+export const hedgeEntrySpeed = (speed) => speed * HEDGE_BRAKE.entry;
+export function hedgeDragSpeed(speed, dt) {
+  const sp = Math.abs(speed);
+  if (sp <= HEDGE_BRAKE.top) return speed;
+  return Math.sign(speed) * Math.max(HEDGE_BRAKE.top, sp - HEDGE_BRAKE.drag * dt);
+}
 
 const META = new Set(['klasse', 'bron']);
 // de standaardwaarden van een soort (zonder klasse en bron), of undefined als de soort niet bestaat

@@ -24,14 +24,14 @@ t('propDefaults geeft voor elke oude soort exact de oude waarde', () => {
       assert.equal(KIND_CLASS[kind].bron, bronNaam, kind + ' bron');
     }
   }
-  assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length, 'geen extra of verloren soort');
+  assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length + 1, 'geen extra of verloren soort (heg is de enige nieuwe)');
 });
 
 t('de oude tabellen lezen uit de module', async () => {
-  assert.deepEqual(defaultsOf('prop'), OUD.prop);
+  assert.deepEqual(defaultsOf('prop'), { ...OUD.prop, heg: propDefaults('heg') });
   assert.deepEqual(defaultsOf('clutter'), OUD.clutter);
   const { PROP_DEFAULTS } = await import('../game/js/breakables.js');
-  assert.deepEqual(PROP_DEFAULTS, { ...OUD.prop, ...OUD.clutter }, 'makeProp kent alle soorten');
+  assert.deepEqual(PROP_DEFAULTS, { ...OUD.prop, heg: propDefaults('heg'), ...OUD.clutter }, 'makeProp kent alle soorten');
   assert.match(bron('breakables.js'), /PROP_DEFAULTS = defaultsOf\(\)/);
   assert.match(bron('streetclutter.js'), /CLUTTER_PROPS = defaultsOf\('clutter'\)/);
 });
@@ -88,7 +88,7 @@ t('het gemapte paaltje en bushokje zijn dezelfde breekbare soorten als in de sta
 t('elke soort die breekt gaat in de kapotlijst naar de gasten (Samen spelen)', async () => {
   const { KAPOT_SOORTEN } = await import('../game/js/coopextra.js');
   // de lijst gaat op de sleutelnaam (soort@x,y): 'bord' heet in de kaartdata placesign en wegwijzer; kaartstukken met een andere sleutelnaam dan hun soort staan er ook in
-  const sleutelnaam = { bord: 'placesign', rail: 'bikerack', vangrail: 'guardrail', hek: 'fence', abri: 'shelter' };
+  const sleutelnaam = { bord: 'placesign', rail: 'bikerack', vangrail: 'guardrail', hek: 'fence', abri: 'shelter', heg: 'hedge' };
   for (const [k, e] of Object.entries(KIND_CLASS)) if (e.klasse !== 'Z') { assert.ok(KAPOT_SOORTEN.includes(k) || KAPOT_SOORTEN.includes(sleutelnaam[k]), k + ' ontbreekt in KAPOT_SOORTEN'); }
   for (const nm of Object.values(sleutelnaam)) assert.ok(KAPOT_SOORTEN.includes(nm), nm);
   assert.ok(KAPOT_SOORTEN.includes('wegwijzer'));
