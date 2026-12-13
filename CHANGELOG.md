@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- De vliegschool (#1568) is er voor elke speler: wie niet het spel opende kiest zijn les in zijn eigen menu bij de balie, krijgt een eigen lesvliegtuig of leshelikopter, ziet zijn eigen ringen, bord en uitslag, en houdt medaille, record, geld en loopbaanpunten in zijn eigen spel. Samen spelen: wie het spel opende zet het toestel neer en rekent de les per speler (meerdere lessen tegelijk), met stoppen via Backspace of uitstappen; elke speler kan zelf een les starten.
+- Ook in Samen spelen kan elke speler de vliegschool doen (#1568): wie niet het spel opende kiest zijn les in zijn eigen menu bij de balie, krijgt een eigen lesvliegtuig of leshelikopter, ziet zijn eigen ringen, bord en uitslag, en houdt medaille, record, geld en loopbaanpunten in zijn eigen spel. Samen spelen: wie het spel opende zet het toestel neer en rekent de les per speler (meerdere lessen tegelijk), met stoppen via Backspace of uitstappen; elke speler kan zelf een les starten.
 
 - Bloed en uiteenspatten zijn nu voor iedereen zichtbaar (#944): een fietser die van zijn fiets valt, een klap of een aanrijding spat ook op het scherm van een medespeler, met zijn eigen instelling "Geweld en bloed tonen" (uit geeft geen bloed). Samen spelen: wie het spel opende meldt de spatten, plassen en het uiteenspatten in het EXTRA-bericht (goresync.js); een gast die een fietser omver slaat of rijdt laat dezelfde val en hetzelfde bloed zien aan iedereen, en kinderen krijgen nooit bloed. Ook de deur van een voertuig waar een gast in of uit stapt gaat voor iedereen open en dicht.
 

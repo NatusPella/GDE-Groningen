@@ -824,7 +824,7 @@ function updateGastVlucht(w, dt) {
   const g = game;
   if (g.fase === 'wacht') { // de gastheer antwoordt met 'start' of 'nee'; zonder antwoord terug naar het menu
     g.wachtT -= dt;
-    if (g.wachtT <= 0 || stopPressed(w.input)) { g.fase = 'menu'; g.melding = g.wachtT <= 0 ? 'De gastheer antwoordt niet' : ''; g.meldingT = 3; }
+    if (g.wachtT <= 0 || stopPressed(w.input)) { g.fase = 'menu'; g.melding = g.wachtT <= 0 ? 'Geen antwoord, probeer het opnieuw' : ''; g.meldingT = 3; }
     return;
   }
   if (stopPressed(w.input) && w.coopVliegVraag) w.coopVliegVraag({ a: 'stop' });
