@@ -12,6 +12,8 @@ import { makeBirds, updateBirds } from './birds.js';
 import { playStoryVoice, stopStoryVoice, setStoryScene, playClueSting, playGlassClink, playTextMumble } from './audio.js';
 import { buildVehicleMesh, updateVehicleWheelSpin, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { JELLE_LOOK, DURK_LOOK, DOUWE_LOOK, RIKUS_LOOK, MEM_LOOK, BEPPE_LOOK, ROTOR_LOOK, ROELF_LOOK, HILJE_LOOK } from './storycast.js';
+import { applyCastOutfits } from './castoutfits.js';
+import { DOSSIERS } from './characterdossiers.js';
 import { showLiveFrame } from './storycontact.js';
 import { storyLineVoice } from './linevoice.js';
 import { showNameCard } from './namecard.js';
@@ -184,6 +186,7 @@ export const NPC = {
   jaap: { name: 'Jaap Roorda', shirt: 0xe8e6e0, skin: SKIN.woodMid, variant: 'male', seed: 6157, look: { build: 'heavy' } },
   devries: { name: 'Mevrouw De Vries-Jansen', shirt: 0x5a3a6e, skin: SKIN.woodLight, variant: 'female', seed: 6158, hairStyle: 'bun' },
 };
+applyCastOutfits(NPC, DOSSIERS);   // #1366: de kleding van elk figuur volgt het personageblad (castoutfits.js); wat met de hand is gekozen blijft
 
 // Display name for a story speaker key (T, A, V or an NPC key); missions.js
 // uses it for its stage scenes, so voices are looked up under the right name.
