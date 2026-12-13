@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Controller in het vliegtuig (besluit 10, #1664): Y is nu uitstappen (zodra je stilstaat) en het roer blijft op de D-pad links en rechts, zodat een roertik de kist niet meer kan verlaten. Elke speler heeft dezelfde indeling.
 - Samen spelen, kicken bij een afwezige host (besluit 9, #1607, ADR 0069): er komt geen aparte hostregel; de resterende spelers stemmen zoals altijd (minimaal drie spelers, of beiden langer dan twee minuten). Een host in een scene of lading telt niet mee als kiezer.
 - Samen spelen, sterren per speler (besluit 8, #1608): een gast die een opdracht of wedstrijd vraagt, wordt alleen tegengehouden door zijn eigen sterren, nooit meer door de sterren van wie het spel opende (en andersom). Elke speler is gelijk; de gastheer beslist alleen of de vrager zelf gezocht wordt.
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).

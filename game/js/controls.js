@@ -243,9 +243,10 @@ export const PAD_MAPS = {
   // lucht geen roer zijn. Die twee zijn naar de rechtopstaande D-pad verhuisd: omhoog slaat een verhaalstap over,
   // omlaag stopt de vluchtdienst (de dienst zelf noemt Backspace als stoptoets, activities.js). De filmcamera (V) stond
   // op de D-pad omlaag terwijl de balk hem in de kist juist verbergt (labelFor 'plane', 'v'); die plek is nu van het
-  // stoppen. Y doet niets meer: het roer rechts zit net als het roer links op de D-pad, zodat het ene niet zonder het
-  // andere kan (twee knoppen, twee richtingen, geen dubbele toets in deze indeling).
-  plane: { a: ' ', b: 'control', x: 'g', y: 'l', lb: 'k', rb: 'shift', lt: 'control', rt: ' ', ls: 'shift', rs: null, up: 'o', down: 'backspace', left: 'q', right: 'e', view: 'm', start: 'escape', stick: 'move' },
+  // stoppen. Het roer links en rechts zit op de D-pad (Q en E). Y is uitstappen (besluit 10, #1664): F is de tweede gebruikstoets die
+  // player.js ook leest, zodat het uitstappen niet meer op E (het roer rechts) hoeft te zitten en je bij elke roertik
+  // niet per ongeluk de kist verlaat of een melding krijgt; uitstappen blijft pas mogelijk als je stilstaat (planeExitBlock).
+  plane: { a: ' ', b: 'control', x: 'g', y: 'f', lb: 'k', rb: 'shift', lt: 'control', rt: ' ', ls: 'shift', rs: null, up: 'o', down: 'backspace', left: 'q', right: 'e', view: 'm', start: 'escape', stick: 'move' },
   pigeon: { a: ' ', b: 'control', x: 'f', y: 'e', lb: 'c', rb: 'q', lt: 'shift', rt: '@fire', ls: 'shift', rs: null, up: null, down: 'x', left: 'o', right: null, view: 'm', start: 'escape', stick: 'move' },
   train: { a: ' ', b: 'backspace', x: 'h', y: 'e', lb: 'k', rb: 'g', lt: 's', rt: 'w', ls: 'c', rs: null, up: null, down: 't', left: 'o', right: null, view: 'm', start: 'escape', stick: 'move' },
   // carbid, botsauto's, padel and the other games on foot: B stops the game

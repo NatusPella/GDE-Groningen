@@ -196,6 +196,8 @@ ok(druk('left').includes('q'), 'vliegtuig: D-pad links is het roer links (Q)', s
 ok(druk('right').includes('e'), 'vliegtuig: D-pad rechts is het roer rechts (E)', seen);
 ok(druk('up').includes('o'), 'vliegtuig: D-pad omhoog slaat een verhaalstap over (O)', seen);
 ok(druk('down').includes('Backspace'), 'vliegtuig: D-pad omlaag stopt de vlucht (Backspace)', seen);
+ok(druk('y').includes('f') && !druk('y').includes('e'), 'vliegtuig (besluit 10, #1664): Y is uitstappen (F), niet het roer (E)', seen);
+ok(PAD_MAPS.plane.y === 'f' && PAD_MAPS.plane.left === 'q' && PAD_MAPS.plane.right === 'e', 'vliegtuig: Y uitstappen, roer op de D-pad');
 
 ok(threw === null, 'de hele run zonder uitzondering', threw && String(threw));
 if (fails) { console.log(`${fails} mislukt`); process.exit(1); }

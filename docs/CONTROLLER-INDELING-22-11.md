@@ -227,7 +227,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | A | Neus omhoog | SPATIE |  |
 | B | Neus omlaag | CTRL |  |
 | X | Vliegtuig: landingsgestel | G |  |
-| Y | Zwaailicht en sirene | L |  |
+| Y | Tweede gebruikstoets (uitstappen) | F |  |
 | LB | Vliegtuig: kleppen | K |  |
 | RB | Remmen op de baan | SHIFT |  |
 | LT | Neus omlaag | CTRL |  |
@@ -475,7 +475,7 @@ Een streepje: de actie bestaat in die situatie niet. Wiel: houd Overzicht. Knopp
 | Bewegen | Koppeling indrukken | J | - | - | - | L3 | - | - | - | - | - | - | - |
 | Bewegen | Achterom kijken | Q | - | - | R3 | R3 | R3 | - | R3 | - | - | - | - |
 | Acties | Instappen, praten, gebruiken | E | Y | Y | Y | Y | Y | Y | Y | Y | - | Y | Y |
-| Acties | Tweede gebruikstoets (uitstappen) | F | X | Y | - | - | - | - | - | - | - | - | - |
+| Acties | Tweede gebruikstoets (uitstappen) | F | X | Y | - | - | - | - | - | - | Y | - | - |
 | Acties | Kusje | K | D-pad ↓ | D-pad ↓ | - | - | - | - | - | - | - | - | - |
 | Acties | Andere kleren (toets 6) | 6 | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | Wiel | - | - | - | - |
 | Acties | Hengelen | I | - | X | D-pad ↓ | D-pad ↓ | - | D-pad ↓ | - | - | - | - | - |
