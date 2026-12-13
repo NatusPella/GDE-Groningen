@@ -131,10 +131,10 @@ const ACTIVITEIT = {
 // Minigames (cooproles.js, registerCoop('minigame')) en wat verder een eigen plek op de kaart heeft (de heli, de duif)
 const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
-  // G17 (#1460): racers, kermis, heli en de duels van Jelle (fierljep, koe, skûtsje) blijven nee met reden (COOP-GAST, Open activiteiten):
-  // de racers en het skûtsje vragen een eigen voertuig per speler; fierljeppen, de koe en de heli-uitdaging draaien in postgame.js/heli op de
+  // G17 (#1460): heli en de duels van Jelle (fierljep, koe, skûtsje) blijven nee met reden (COOP-GAST, Open activiteiten):
+  // het skûtsje vraagt een eigen voertuig per speler; fierljeppen, de koe en de heli-uitdaging draaien in postgame.js/heli op de
   // wereld van wie het spel opende (Jelle, de koeien, de heli), en een gast heeft die hub niet. Klein genoeg voor lokaal was geen van alle.
-  racers: NEE, pg_bruggenrace: WERKT, carbid: WERKT, kermis: WERKT, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
+  racers: WERKT, pg_bruggenrace: WERKT, carbid: WERKT, kermis: WERKT, pg_fierljep: NEE, pg_foodtruck: DEELS, pg_koe: NEE, pg_skutsje: NEE, // #675: de Fjord is lokaal (eigen wagen/omzet)
   heli: NEE,
   // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
   // camera blijven bij de eigenaar. Dat is deels, geen nee (de pigeon-stap van een missie werkt; G2, #1460).

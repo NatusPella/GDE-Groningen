@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, straatracers (#1582): de ringrace en de dijkrace waren al een race tegen elkaar met een eigen racewagen per speler; nu is dat getest met een gast die de race zelf start (E bij de start), met zijn eigen wagen, eigen plek, eigen prijs in zijn eigen portemonnee en niets voor wie wegvalt (scripts/coop/racers_gast_tcp_test.mjs), en staat het register niet meer op nee. Per speler: wagen, plek, prijs; van de wereld: de baan en de poorten. De AI-racers rijden alleen mee in het ritje alleen.
+
 - Samen spelen, kermis (#1581): de botsauto's zijn er nu voor iedereen. Elke speler start het ritje zelf met E bij de kassa (ook een gast), de anderen krijgen "Meedoen?" (J of N) en wie ja zegt rijdt zijn eigen botsauto in de tent, met de AI voor de lege plekken. Eigen punten per speler, een prijs naar je eigen medaille in je eigen portemonnee en loopbaan (gratis voor de groep, plus een bonus voor de winnaar); wie wegvalt of stopt krijgt niets en de rest rijdt door; zegt wie het spel opende nee, dan loopt het ritje zonder hem door. Per speler: punten, prijs en loopbaan; van de wereld: de tent en de AI-auto's.
 
 - Samen spelen, handel (#1380): twee spelers kunnen goederen tegen geld ruilen via een aanbod (J = kopen, N = laten, geen antwoord is nee na 20 s); beide kassen worden geboekt, niemand betaalt dubbel en wie wegvalt verliest niets. Per speler: ieder boekt zijn eigen geld en goederen. Nog zonder eigen scherm en nog niet aan de boerderijvoorraad gekoppeld.

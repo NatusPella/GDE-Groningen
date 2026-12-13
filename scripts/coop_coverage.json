@@ -434,6 +434,7 @@
     "scripts/coopwedstrijd_padel_test.mjs",
     "scripts/coopwedstrijd_botsauto_test.mjs",
     "scripts/coop/kermis_gast_tcp_test.mjs",
+    "scripts/coop/racers_gast_tcp_test.mjs",
     "scripts/coopbezig_test.mjs",
     "scripts/coopstatus_test.mjs",
     "scripts/simhud_layout_test.mjs",

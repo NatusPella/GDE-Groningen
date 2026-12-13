@@ -58,7 +58,6 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | minigame | pg_foodtruck | deels |
 | minigame | pg_koe | nee |
 | minigame | pg_skutsje | nee |
-| minigame | racers | nee |
 | missie | boat | nee |
 | missie | stunt | deels |
 | regel | bijbanen | deels |
