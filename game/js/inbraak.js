@@ -54,7 +54,7 @@ export function inbraakPrompt(w, ls, dd, inside) {
   const h = huizen.get(ls.b);
   const p = hoofdspeler(w);
   const weapon = !!(p && w.inbraakGun);
-  const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick });
+  const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick, gebroken: !!(h && h.pickGebroken) });
   const fr = ls.plan.frame;
   return { id: 'interieur-inbraak', x: fr.ox, y: fr.oy, h: 2.5, key: 'E', label: t.label, sub: t.sub, ring: false };
 }
