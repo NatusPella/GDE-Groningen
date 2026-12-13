@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Aankoop terugdraaien voor kapper, kleding en wapens (besluit 12 en 13): een nieuw kapsel, een gekocht kledingstuk of een gekochte set, en een wapen of munitie draait binnen 60 seconden terug en je krijgt je geld terug (Z, of X op de controller). Wat zo'n aankoop in de prestaties zet (kapsels, kledingstukken, sets) telt pas als het terugdraaien niet meer kan, dus je kunt niet alles kopen en terugkrijgen. Munitie die je al hebt gebruikt kan niet meer terug. Elke speler doet dit in zijn eigen spel met zijn eigen geld.
 - Samen spelen, verhaalstap overslaan (besluit 11): ook een verhaalstap overslaan met O is een voorstel aan de groep (ja of nee, 20 seconden) dat elke speler kan doen, in plaats van een recht van wie het spel opende. De groepsbonus van 1+1=3 mag boven de geldnorm uitkomen, voor elke speler even veel.
 - Samen spelen, voertuigen (besluit 11): elke speler bestuurt een politieauto, bus of ambulance die vrij staat, niet alleen wie het spel opende; wat het verkeer of de politie zelf bestuurt blijft bezet.
 - Controller in het vliegtuig (besluit 10, #1664): Y is nu uitstappen (zodra je stilstaat) en het roer blijft op de D-pad links en rechts, zodat een roertik de kist niet meer kan verlaten. Elke speler heeft dezelfde indeling.
