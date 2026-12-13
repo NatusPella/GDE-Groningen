@@ -68,6 +68,20 @@ ok(M.landingsplek(doel, [{ x: NaN, y: 2 }, null, { x: 1001, y: 2001 }]).x === 10
 ok(M.landingsplek(null, []) === null && M.landingsplek({ x: NaN }, []) === null, 'zonder doel geen plek');
 ok(M.LANDING_DRIFT_M <= 100 && M.BOAT_DRIFT_M < M.LANDING_DRIFT_M, 'de landingsmarge is kort en de boot nog korter');
 
+// #1506: een rit naar de Euroborg of een voetbalveld zet je bij de ingang, niet op het gras
+const eb = M.buitenHetVeld({ x: 1797.54, y: 1457.51 });
+ok(eb.ingang && Math.hypot(eb.x - 1797.3, eb.y - 1554) < 1 && eb.y > 1520, 'Euroborg: je stapt uit bij de spelerspoort, niet op de middenstip', JSON.stringify(eb));
+const veld = { x: 500, y: 500, L: 100, B: 60, a: 0 };
+const opVeld = M.buitenHetVeld({ x: 545, y: 502 }, { velden: [veld], stadions: [] });
+ok(opVeld.ingang && Math.abs(opVeld.x - 500) >= 50 + M.VELD_MARGE_M, 'veld: naar de dichtstbijzijnde korte kant geduwd', JSON.stringify(opVeld));
+const zijkant = M.buitenHetVeld({ x: 500, y: 520 }, { velden: [veld], stadions: [] });
+ok(zijkant.ingang && Math.abs(zijkant.y - 500) >= 30 + M.VELD_MARGE_M, 'veld: naar de lange kant als die dichterbij is', JSON.stringify(zijkant));
+const gedraaid = M.buitenHetVeld({ x: 700, y: 700 }, { velden: [{ x: 700, y: 700, L: 100, B: 60, a: 1 }], stadions: [] });
+ok(Math.hypot(gedraaid.x - 700, gedraaid.y - 700) > 30, 'gedraaid veld: de middenstip is nooit een landing', JSON.stringify(gedraaid));
+const buiten = { x: 900, y: 900 };
+ok(M.buitenHetVeld(buiten, { velden: [veld] }) === buiten, 'een plek buiten elk veld blijft zoals hij was');
+ok(M.buitenHetVeld(null) === null && M.buitenHetVeld({ x: NaN, y: 1 }).y === 1, 'kapotte invoer blijft heel');
+
 // ondertitels
 const r3 = M.startRit(plan);
 ok(/Instappen bij Grunn/.test(M.ondertitel(r3)), 'subtitle: boarding', M.ondertitel(r3));

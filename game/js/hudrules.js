@@ -84,6 +84,11 @@ export const CEILING = 6;
 // tijdens het rijden, behalve op een speciale dag of bij een tijdsdoel. De eerste minuut na de start: één uitleg tegelijk
 // (geen radiokaart, geen tip naast een ondertitel, geen plaatsnaam naast een lopende uitleg).
 export const VEH_CEILING = 5;
+// #1552 (playtest 0.70.0, 12-12): tijdens een missie wil de speler het doel, de route en het gevaar zien en niets anders. Missiefocus
+// (alleen in Slim en Minimaal; wie Alles kiest, krijgt alles): geen radio- of prestatiekaart (E), geen plaatsnaam, de klok alleen als de
+// tijd ertoe doet, geld alleen als het van je afgaat, het wapen alleen in een gevecht, en een lager plafond (4 in een voertuig, 5 te voet).
+export const MISSION_CEILING = 5;
+export const MISSION_VEH_CEILING = 4;
 export const EARLY_S = 60;
 export const GPS_NEAR = 400;
 
@@ -235,7 +240,7 @@ export function bubbleTransform(x, y) {
 //   wanted, wantedAgo, peekAgo, moneyAgo, moneySign (+1/-1), nearShop, moneyHeld,
 //   armed, fighting, weaponAgo, hpFull, hpAgo, hpLow, stamFull, stamAgo,
 //   inVehicle, vehFull, vehAgo,
-//   timer, gps, place, specialDay, timeGoal,
+//   timer, gps, place, specialDay, timeGoal, mission (a mission or side job is running: #1552),
 //   objective, subtitle, cardA (its P or null), cardE (P or null), keys (count)
 // Returns { show: { id: bool }, big: { clock }, dimObjective, dimAll, count }.
 export function decideHud(s = {}) {
@@ -326,13 +331,22 @@ export function decideHud(s = {}) {
     if (show.place && (show.subtitle || show.cardA)) show.place = false;
   }
 
+  // #1552: missiefocus; het doel, de route en het gevaar gaan voor alles wat een speler tijdens een missie niet vraagt
+  if (!all && s.mission) {
+    show.cardE = false;
+    show.place = false;
+    if (!s.specialDay && !s.timeGoal) show.clock = false;
+    if (!(show.money && (s.moneySign ?? 1) < 0 && (s.moneyAgo ?? Infinity) < MONEY_SHOW)) show.money = false;
+    if (!s.fighting && (s.weaponAgo ?? Infinity) >= WEAPON_SHOW) show.weapon = false;
+  }
+
   // what talks: at most two of a message, the radio or an achievement, and a subtitle
   if (!all && show.cardA && show.cardE && show.subtitle) {
     if ((s.cardE ?? P3) >= (s.cardA ?? P3)) show.cardE = false; else show.cardA = false;
   }
   // the ceiling: P3 first, then the clock, then the money
   if (!all) {
-    const ceiling = s.inVehicle ? VEH_CEILING : CEILING;
+    const ceiling = s.mission ? (s.inVehicle ? MISSION_VEH_CEILING : MISSION_CEILING) : (s.inVehicle ? VEH_CEILING : CEILING);
     const drops = [['place', 'cardE', 'cardA3'], ['clock'], ['money'], ['keys'], ['weapon']];
     for (const group of drops) {
       if (countShown(show) <= ceiling) break;

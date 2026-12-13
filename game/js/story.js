@@ -42,7 +42,7 @@ import { remindDue, remindText } from './storyremind.js';
 import { stepDoel, doelInZin } from './stepdoel.js'; import { warpGasten } from './groepwarp.js';
 import { isLoopbaanGestart, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
 import { maybeCareerCards } from './loopbaankaarten.js';
-import { shouldShowCareerChoice, handleCareerChoice, momentKey, isCalmCareerMoment, careerIntroNote } from './career_choice.js';
+import { shouldShowCareerChoice, handleCareerChoice, momentKey, isCalmCareerMoment, careerIntroNote, careerIntroHint } from './career_choice.js';
 import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
@@ -107,7 +107,7 @@ import { DOSSIERS } from './characterdossiers.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
 import { progressFrom, newGate, stampGate, gateHint, worldOpen } from './unlockgate.js';
-import { makeReisGoals, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
+import { makeReisGoals, sceneTriggerR, reisPlace } from './storyreis.js'; import { getVoetbalTelling } from './football_count.js';
 import { plakjesState } from './plakjes.js';
 import { registerStoryQueries } from './storyquery.js';
 import { isLastMissionOfDay } from './calendar.js';
@@ -354,7 +354,7 @@ const GOALS = {
       if (b.phase === 'reis') {
         const p = sp.inVehicle || sp;
         const d = reisPlace(st);
-        if (Math.hypot(p.x - d.x, p.y - d.y) > (g.r || 300)) return false;
+        if (Math.hypot(p.x - d.x, p.y - d.y) > sceneTriggerR(st)) return false; // #1523: de scène begint bij het doel, niet binnen de ruime aankomststraal
         b.phase = 'werk'; b.base = dienstTelling(st);
         if (g.scene) dienstScene(g.scene);
         return false;
@@ -1753,7 +1753,10 @@ export function updateStory(dt, w) {
     // #1531: een kennismaking is een rustige melding, geen keuzescherm dat het spel stopt; het kaartje blijft in Overzicht > Loopbanen staan
     const note = isCalmCareerMoment(moment) ? careerIntroNote(moment) : null;
     if (note) {
-      w.addMessage(note.tekst, 9, { kind: 'loopbaan', key: `career-intro:${moment.loopbaan}` });
+      // besluit eigenaar 13-12: eerst een natuurlijke hint in de wereld: de partner stuurt een bericht met de plek en de eerste klus; de melding blijft als reserve
+      const hint = careerIntroHint(moment, hoofdspeler(w).character === 'tammo' ? 'tammo' : 'anita');
+      if (hint) phone(hint.wie, hint.tekst, 9, undefined, true);
+      else w.addMessage(note.tekst, 9, { kind: 'loopbaan', key: `career-intro:${moment.loopbaan}` });
       recordChoice(careerChoiceProfile, moment, 'later');
       saveCareerChoiceProfile(careerChoiceProfile);
     } else showCareerChoiceCard(moment, {

@@ -56,7 +56,18 @@ def encode(wav, dst):
     m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
     ln = f"loudnorm=I={LUFS}:TP={TP}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', trimmed, '-af', ln + ',asetnsamples=n=1152:p=0', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst], check=True)
+    # de mp3-encoder schiet soms over de grens van loudnorm heen (G31: 3 van 24 Tammo-clips op -0,4 tot 0 dBTP):
+    # boven -1 dBTP gaat de laatste stap opnieuw, met precies zoveel minder versterking
+    tp = true_peak(dst)
+    if tp > -1.0:
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', trimmed, '-af', ln + f',volume={-1.5 - tp:.2f}dB,asetnsamples=n=1152:p=0', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst], check=True)
     os.remove(trimmed)
+
+
+def true_peak(path):
+    out = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    m = re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS', out)
+    return float(m[-1]) if m and m[-1] != '-inf' else -99.0
 
 
 def job(l):

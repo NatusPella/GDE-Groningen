@@ -16,6 +16,9 @@
 // De host blijft leidend; een gast leest alleen. Posities van dieren staan als i16 in 0,05 m ten opzichte van het lichaam
 // van de gast (bereik 1,6 km: wat verder weg is, gaat niet mee).
 import { pedId, kiesVoetgangers, voertuigId } from './coopworld.js';
+import { codeerInstappers, leesInstappers } from './instapketen.js';
+
+export { codeerInstappers, leesInstappers };
 import { doorsFor } from './vehicledoors.js';
 import { DIER_MAX_SCHAAL, veiligeDierSchaal } from './dierschaal.js';
 import { devWarn } from './devwarn.js';
@@ -84,6 +87,8 @@ export const MISC_BUSSEN = 18;
 // G46 (#1499): de stadsdressing van de gastheer (citystate.js: welke posters, borden, kramen, bloembakken en het buurtfeest er staan;
 // multiplayerdressing.js, een bitmasker). Een gast bouwt dezelfde props zelf (citydressing3d.js). Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_DRESSING = 19;
+// wie instapt of uitstapt (instapketen.js, #1533): voertuig, stoel, deur, fase en voortgang van de host, zodat een gast iemand de deur ziet openen
+export const MISC_INSTAP = 20;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -212,6 +217,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   // de bussen van de gastheer (#922): lijn, richting en live of rooster; een leeg stukje ruimt ze bij de gast op
   const bu = verzamelBussen(world, bij, getLiveBussen());
   st(MISC_BUSSEN, codeerBussen(bu), !bu.length);
+  // wie nu instapt of uitstapt (#1533): scene3d.js zet de lopende ketens van de speler en Tessa op world.instapFasen
+  const ib = verzamelInstappers(world); st(MISC_INSTAP, codeerInstappers(ib), !ib.length);
   // de stadsdressing van de gastheer (G46): de hele stad, niet alleen dichtbij (een paar bytes); een leeg stukje ruimt hem bij de gast op
   st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
   geheugen.n++;
@@ -476,6 +483,21 @@ export function leesPeds(b) {
 
 // Open deuren: voor elk voertuig in de buurt met een open deur het id en een masker (bit i = deur i van doorsFor(voertuig), open of gevraagd)
 export const MAX_DEUREN = 24;
+export function verzamelInstappers(world) {
+  const uit = [];
+  for (const f of (world && world.instapFasen) || []) {
+    if (!f || !f.v) continue;
+    const id = voertuigId(f.v, 0); if (id == null) continue;
+    uit.push({ id, stoel: f.stoel, uit: f.uit, deur: f.deur, fase: f.fase, p: f.p });
+  }
+  return uit;
+}
+// De deuren die bij een instapper open horen te staan: id van het voertuig -> bitmasker (deurindex van doorsFor), zoals deurMasker.
+export function instapDeurMasker(lijst) {
+  const m = new Map();
+  for (const x of lijst || []) if (x.deur != null && x.deur >= 0 && x.deur < 8 && x.fase !== 'naderen' && x.fase !== 'zitten') m.set(x.id, (m.get(x.id) || 0) | (1 << x.deur));
+  return m;
+}
 export function deurMasker(world, bij, radius = 150) {
   const uit = [];
   for (const v of world.vehicles || []) {
@@ -596,7 +618,7 @@ export function maakMisc(bronnen, geheugen, now) {
 // Modules melden wat ze tijdelijk in de wereld zetten met registreerRekwisieten(naam, (bij) => [{ x, y, z, hoek, staat, klein, kleur, id, soort }]);
 // die modules zelf blijven zoals ze zijn. De host kiest per gast de MAX_REKWISIETEN dichtstbijzijnde binnen REKW_RADIUS van wie dan ook (de
 // foci van coopfoci.js zitten al in bij: de lichamen van alle spelers) en pakt ze in twee stukken van hoogstens 255 bytes.
-export const REKW_SOORTEN = ['laser', 'zekering', 'kluis', 'vlag', 'carbid', 'raket', 'wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan', 'taxibord']; // achteraan toevoegen: de index gaat over de draad (kraampje-gitaarkoffer: straatgebeurtenissen, streeteventlive.js; balenwagen-soeppan: de ritten van sidejob_rideworld.js, #1481; taxibord: taxibord.js, S4b). Hooguit 32 soorten (5 bits).
+export const REKW_SOORTEN = ['laser', 'zekering', 'kluis', 'vlag', 'carbid', 'raket', 'wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'balenwagen', 'hooibaal', 'melkbus', 'schoolkind', 'soeppan', 'taxibord', 'taxiklant']; // achteraan toevoegen: de index gaat over de draad (kraampje-gitaarkoffer: straatgebeurtenissen, streeteventlive.js; balenwagen-soeppan: de ritten van sidejob_rideworld.js, #1481; taxibord: taxibord.js, S4b; taxiklant: taxipassagier3d.js, #1535). Hooguit 32 soorten (5 bits).
 export const MAX_REKWISIETEN = 40;
 export const REKW_RADIUS = 200;
 const REKW_KOP = 9, REKW_ITEM = 11, REKW_MAX_BYTES = 255;

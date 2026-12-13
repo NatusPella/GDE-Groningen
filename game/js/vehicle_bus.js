@@ -283,6 +283,19 @@ export function busSection(B, x0, x1, W, opts) {
     }
     chamfBox(B, x0 - 0.05, 0.42, 0, 0.04, 0.1, 0.52, 0.02, PLATE);
     if (!simple) for (let k = 0; k < 6; k++) B.box(x0 - 0.045, 1.05 + k * 0.05, 0, 0.03, 0.025, 1.0, DARK);
+    if (!simple) {
+      // #1422 (de achterkant was kaal): het lijnnummer boven de achterruit, de naden van de motorklep rond de roosters,
+      // een groene band over de achterwand en twee reflectoren
+      const xn = x0 + shiftAt(REAR_LV, 2.5) - 0.02;
+      B.box(xn, 2.5, 0, 0.03, 0.17, 0.62, 0x1a1b1d);
+      for (let k = 0; k < 3; k++) B.box(xn - 0.02, 2.5, (k - 1) * 0.16, 0.02, 0.11, 0.09, 0xffb52e, G_LAMP);
+      B.box(x0 - 0.062, 1.6, 0, 0.012, 0.014, 1.5, TRIM);
+      B.box(x0 - 0.062, 0.99, 0, 0.012, 0.014, 1.5, TRIM);
+      for (const s of [1, -1]) B.box(x0 - 0.062, 1.295, s * 0.75, 0.012, 0.62, 0.014, TRIM);
+      B.box(x0 - 0.04, 0.72, 0, 0.02, 0.1, W - 0.4, GREEN);
+      B.box(x0 - 0.045, 0.64, 0, 0.02, 0.03, W - 0.4, LIME);
+      for (const s of [1, -1]) B.box(x0 - 0.05, 0.3, s * (hw - 0.12), 0.02, 0.1, 0.1, 0xd93f3f, G_LAMP);
+    }
   }
 
   // --- wielkasten, onderstel en de lijn van groen en limoen op de flanken

@@ -1660,6 +1660,71 @@ export function modularReachWorld(mesh, side, world, w = 1, pole = [0, -1, 0.6])
   _c0.copy(world);
   return reachFromC0(mesh, side, w, pole);
 }
+// Een hand om een staaf (de voorste greep van een geweer, een polsstok), #1403: de palm op `world`, de vuist met zijn knokkellijn (x van de
+// handhouder, de duim naar voren) langs de staaf `rod` en de handpalm (z voor de linkerhand) naar `palmUp`, bijvoorbeeld omhoog: de hand ligt
+// dan van onderen om de loop. Zonder dit stond de steunhand als een rechtopstaande vuist boven de loop (kwaliteitsronde G23). De hand
+// draait mee met de pols; de arm komt met IK op de plek (een paar rondes, want de arm draait de hand weer mee).
+const _hr = new THREE.Vector3(), _hu = new THREE.Vector3(), _hy = new THREE.Vector3(), _hm = new THREE.Matrix4(), _hq = new THREE.Quaternion(), _hw = new THREE.Quaternion(), _ho = new THREE.Quaternion(), _hf = new THREE.Vector3();
+const _hRoll = new THREE.Quaternion(), _hf4 = new THREE.Quaternion(), _hd = new THREE.Quaternion(), _hu2 = new THREE.Vector3(), TWIST_SHARE = 0.75;
+// Van het bot van de pols naar het assenstelsel van de handhouder (modularHandSocket: de houder zit op de onderarm, gedraaid om x (links) of z (rechts)).
+function handFrameOffset(ud, side, out) {
+  const rest = ud.qRig.man.bones[ud.qIdxBy['Wrist' + side]].quat;
+  return out.set(rest[0], rest[1], rest[2], rest[3]).invert().multiply(side === 'L' ? _hRoll.set(1, 0, 0, 0) : _hRoll.set(0, 0, 1, 0));   // een draai van pi om x of z
+}
+// De assen van de hand zoals de handhouder ze heeft (x voor/duim, y naar de handrug of -y naar de vingers, z handpalm bij links), in de wereld.
+export function modularHandAxes(mesh, side, ox, oy, oz) {
+  const ud = mesh && mesh.userData;
+  if (!ud || !ud.qRig) return false;
+  const wr = ud.qBones[ud.qIdxBy['Wrist' + side]];
+  mesh.updateMatrixWorld(true);
+  wr.getWorldQuaternion(_hq).multiply(handFrameOffset(ud, side, _ho));
+  ox.set(1, 0, 0).applyQuaternion(_hq); oy.set(0, 1, 0).applyQuaternion(_hq); oz.set(0, 0, 1).applyQuaternion(_hq);
+  return true;
+}
+export function modularHandOnRod(mesh, side, world, rod, palmUp, w = 1, pole = [0, -1, 0.6]) {
+  const ud = mesh && mesh.userData;
+  if (!ud || !ud.qRig || !(w > 0)) return false;
+  const B = ud.qBones, bn = (n) => B[ud.qIdxBy[n]], left = side === 'L', k = left ? -1 : 1;
+  const up = bn('UpperArm' + side), lo = bn('LowerArm' + side), wr = bn('Wrist' + side);
+  handFrameOffset(ud, side, _ho);
+  _hr.copy(rod).normalize();
+  _hu.copy(palmUp).addScaledVector(_hr, -palmUp.dot(_hr));
+  if (_hu.lengthSq() < 1e-6) return false;
+  _hu.normalize();
+  if (!left) _hu.negate();
+  // x = staaf, z = handpalm (de handrug voor rechts), y = z x x
+  _hy.crossVectors(_hu, _hr);
+  _hm.makeBasis(_hr, _hy, _hu);
+  _hq.setFromRotationMatrix(_hm);   // doel van het assenstelsel van de houder
+  _hw.copy(_hq).multiply(_ho.clone().invert());   // doel van de pols in de wereld
+  const scale = mesh.scale.y || 1;
+  const orient = (twist) => {
+    if (twist) {
+      // een pols draait niet 110 graden: het meeste van de draai om de lengteas van de onderarm (van onder naar boven) komt in de onderarm
+      lo.getWorldPosition(_hf); wr.getWorldPosition(_hu2).sub(_hf).normalize();
+      wr.getWorldQuaternion(_hf4); _hd.copy(_hw).multiply(_hf4.invert());
+      const ang = 2 * Math.atan2(_hd.x * _hu2.x + _hd.y * _hu2.y + _hd.z * _hu2.z, _hd.w);
+      const turn = Math.atan2(Math.sin(ang), Math.cos(ang));
+      rotateWorld(lo, _hf4.setFromAxisAngle(_hu2, turn * TWIST_SHARE * w));
+    }
+    wr.parent.getWorldQuaternion(_hRoll);
+    if (w < 1) { wr.getWorldQuaternion(_hf4).slerp(_hw, w); wr.quaternion.copy(_hRoll.invert().multiply(_hf4)); }
+    else wr.quaternion.copy(_hRoll.invert().multiply(_hw));
+    wr.updateMatrixWorld(true);
+  };
+  for (let it = 0; it < 3; it++) {
+    orient(true);
+    // de vingers (-y van de houder) wijzen van de pols naar de palm: pols = palm - vingerrichting * HAND_PALM
+    _hf.set(0, -1, 0).applyQuaternion(_hq);
+    _tg.copy(world).addScaledVector(_hf, -HAND_PALM * scale);
+    wr.getWorldPosition(_ft);
+    ikTo(up, lo, _ft, _tg);
+    poleTo(mesh, up, lo, _tg, pole[0], pole[1], k * Math.abs(pole[2]), w);
+  }
+  orient();
+  mesh.updateMatrixWorld(true);
+  return true;
+}
 function reachFromC0(mesh, side, w, pole) {
   const ud = mesh.userData;
   const B = ud.qBones, bn = (n) => B[ud.qIdxBy[n]];

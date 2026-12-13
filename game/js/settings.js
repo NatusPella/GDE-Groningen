@@ -37,8 +37,6 @@ const BASE_DEFAULTS = {
   ritCamera: 'cabine', // de camera van de taxi- en treinrit (C of Y tijdens de rit): cabine, achter, zij of boven; lokaal per speler (ritpad.js)
   masterVolume: 1,
   musicVolume: 1,
-  footballMusic: true,       // de fasemuziek tijdens voetbal (footballmusic.js); lokaal per speler
-  footballMusicVolume: 0.8,
   footballCameraCuts: FOOTBALL_CUTS_DEFAULT, // camerawisselingen in de voetbalwedstrijd (footballcam.js): uit, bij een dode bal of tv-uitzending; lokaal per speler
   sfxVolume: 0.75,
   voiceVolume: 1,

@@ -1,0 +1,208 @@
+# Meetmachine in Actions (#1300, #1301, #1302, #1284, #1505): de kwaliteitsmachine van docs/KWALITEITSMACHINE.md op een Linux-runner,
+# Electron onder Xvfb, uitvoer als artifact. Onderdelen (invoer `onderdelen`, komma-gescheiden of "alles"):
+#   fps        scripts/perf/stille_meting.mjs  fps, frametijden en draw calls per fase naar JSON, exit 1 onder de drempel (#1300)
+#   regressie  scripts/kwaliteit/beeldregressie.mjs  beeldregressie op vaste camerapunten tegen referenties van een eerdere run (#1301)
+#   videoqa    scripts/videoqa/run.mjs  video-QA met frame-analyse, standaard 10 minuten (#1302)
+#   jacht      scripts/screenshotjacht.mjs  screenshotjacht met vaste seed, galerij als artifact (#1284)
+# Software-GL (Mesa) op een runner: fps en pixels zijn niet vergelijkbaar met een echte GPU. Daarom bewaart `regressie` zijn eigen
+# referenties (artifact meetmachine-referentie, bij `ververs`) en vergelijkt hij alleen tegen referenties van een eerdere run van deze
+# workflow (invoer `referentie_run`), nooit tegen de goedgekeurde beelden van de GPU-machine (GDE_BEELDMANIFEST=geen).
+# De wereld komt uit een eerdere bouw (zoals beeld.yml): invoer `wereld_run` of `wereld_tag`, anders de nieuwste release.
+name: meetmachine
+
+on:
+  workflow_dispatch:
+    inputs:
+      onderdelen:
+        description: 'fps, regressie, videoqa, jacht (komma-gescheiden) of alles'
+        required: false
+        default: 'fps'
+        type: string
+      wereld_run:
+        description: 'Run-ID van een world-build-run: neem daarvan de artifact gde-world (gaat voor op wereld_tag)'
+        required: false
+        default: ''
+        type: string
+      wereld_tag:
+        description: 'Release waarvan gde-world.tgz de wereld levert; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+      referentie_run:
+        description: 'regressie: run-ID van een eerdere meetmachine-run met artifact meetmachine-referentie'
+        required: false
+        default: ''
+        type: string
+      ververs:
+        description: 'regressie: bewaar de beelden van deze run als nieuwe referentie (artifact meetmachine-referentie)'
+        required: false
+        default: false
+        type: boolean
+      videoqa_minuten:
+        description: 'videoqa: minuten spel (de runner heeft weinig schijf: houd het kort)'
+        required: false
+        default: '10'
+        type: string
+      jacht_minuten:
+        description: 'jacht: minuten'
+        required: false
+        default: '30'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: meetmachine-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meten:
+    if: github.repository == 'NatusPella/GDE-Groningen' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        onderdeel: [fps, regressie, videoqa, jacht]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ONDERDELEN: ${{ inputs.onderdelen }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+      WERELD_TAG: ${{ inputs.wereld_tag }}
+      REFERENTIE_RUN: ${{ inputs.referentie_run }}
+      VERVERS: ${{ inputs.ververs }}
+      VIDEOQA_MIN: ${{ inputs.videoqa_minuten }}
+      JACHT_MIN: ${{ inputs.jacht_minuten }}
+      ONDERDEEL: ${{ matrix.onderdeel }}
+    steps:
+      - name: Staat dit onderdeel aan?
+        id: aan
+        run: |
+          case ",$ONDERDELEN," in *",alles,"*|*",$ONDERDEEL,"*) echo "aan=ja" >> "$GITHUB_OUTPUT" ;; *) echo "aan=nee" >> "$GITHUB_OUTPUT"; echo "onderdeel $ONDERDEEL staat uit" ;; esac
+
+      - uses: actions/checkout@v4
+        if: steps.aan.outputs.aan == 'ja'
+
+      - uses: actions/setup-node@v4
+        if: steps.aan.outputs.aan == 'ja'
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Xvfb en bibliotheken voor Electron
+        if: steps.aan.outputs.aan == 'ja'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+
+      - name: De wereld
+        if: steps.aan.outputs.aan == 'ja'
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          if [ -n "$WERELD_RUN" ]; then
+            gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          else
+            TAG="$WERELD_TAG"
+            [ -n "$TAG" ] || TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' --repo "$GITHUB_REPOSITORY")
+            echo "wereld uit release $TAG"
+            gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          fi
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+          echo "GDE_PREBUILT_WORLD=$RUNNER_TEMP/gde-world/world" >> "$GITHUB_ENV"
+
+      - name: npm ci en stage
+        if: steps.aan.outputs.aan == 'ja'
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run stage
+
+      - name: fps (stille meting)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'fps'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          set +e
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/stille_meting.mjs --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --out="$GITHUB_WORKSPACE/meetmachine-uit/fps" --profiel=software --rounds=1 --dur=8000
+          code=$?
+          set -e
+          cat "$GITHUB_WORKSPACE/meetmachine-uit/fps/stille-meting.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          exit $code
+
+      - name: regressie (referenties van een eerdere run ophalen)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'regressie' && inputs.referentie_run != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/referentie"
+          gh run download "$REFERENTIE_RUN" --name meetmachine-referentie --dir "$RUNNER_TEMP/referentie" --repo "$GITHUB_REPOSITORY"
+          ls "$RUNNER_TEMP/referentie" | head
+
+      - name: regressie (beeldregressie op vaste camerapunten)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'regressie'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true', GDE_BEELDMANIFEST: geen }
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          mkdir -p "$RUNNER_TEMP/referentie"
+          set +e
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/kwaliteit/beeldregressie.mjs --run --out="$GITHUB_WORKSPACE/meetmachine-uit/regressie" --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --ref="$RUNNER_TEMP/referentie" --limiet-min=90
+          code=$?
+          if [ "$VERVERS" = "true" ]; then
+            node ../scripts/kwaliteit/beeldregressie.mjs --ververs --out="$GITHUB_WORKSPACE/meetmachine-uit/regressie" --ref="$RUNNER_TEMP/referentie"
+            mkdir -p "$GITHUB_WORKSPACE/meetmachine-uit/referentie" && cp -r "$RUNNER_TEMP/referentie/." "$GITHUB_WORKSPACE/meetmachine-uit/referentie/"
+          fi
+          set -e
+          echo "afsluitcode beeldregressie: $code (zonder referentie_run: alleen 'geen-referentie'; gebruik ververs voor een eerste referentie)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # zonder referenties is exit 1 niet te vermijden; met ververs is dit een referentie-run en geen keuring
+          [ "$VERVERS" = "true" ] && exit 0
+          exit $code
+
+      - name: videoqa (video-QA met frame-analyse)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'videoqa'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          set +e
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/videoqa/run.mjs --minuten="$VIDEOQA_MIN" --out="$GITHUB_WORKSPACE/meetmachine-uit/videoqa" --game-dir="$GITHUB_WORKSPACE/desktop/build/game" --min-vrij-gb=3
+          code=$?
+          set -e
+          [ -f "$GITHUB_WORKSPACE/meetmachine-uit/videoqa/samenvatting.json" ] && { echo '## Video-QA'; echo '```'; head -c 4000 "$GITHUB_WORKSPACE/meetmachine-uit/videoqa/samenvatting.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - name: jacht (screenshotjacht)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'jacht'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          set +e
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/screenshotjacht.mjs --game="$GITHUB_WORKSPACE/desktop/build/game" --seed=1 --tijd="$JACHT_MIN" --doel=150 --out="$GITHUB_WORKSPACE/meetmachine-uit/jacht"
+          code=$?
+          set -e
+          exit $code
+
+      # de videobeelden van videoqa zijn groot: alleen rapport, analyse en contactvellen mee
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.aan.outputs.aan == 'ja'
+        with:
+          name: meetmachine-${{ matrix.onderdeel }}
+          path: |
+            meetmachine-uit/${{ matrix.onderdeel }}/**
+            !meetmachine-uit/${{ matrix.onderdeel }}/**/*.mp4
+            !meetmachine-uit/${{ matrix.onderdeel }}/**/*.webm
+            !meetmachine-uit/${{ matrix.onderdeel }}/**/profiel-*/**
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'regressie' && inputs.ververs
+        with:
+          name: meetmachine-referentie
+          path: meetmachine-uit/referentie/*
+          if-no-files-found: error
+          retention-days: 90

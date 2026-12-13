@@ -121,5 +121,18 @@ for (const naam of Object.keys(AUTO)) {
   clearZitters();
 }
 
+// #1349: een volle bus (meer medespelers dan zit- en staanplaatsen): wie er niet meer bij past staat op de vloer tussen de anderen, niet in een zitpose zonder stoel
+for (const [naam, model] of [['bus', { name: 'bus', len: 12, wid: 2.5 }], ['midibus', { name: 'midibus', len: 8, wid: 2.4 }], ['gelede bus', { name: 'bus', len: 18, wid: 2.5, trailer: 6 }]]) {
+  const v = { id: 1, x: 0, y: 0, z: 0, angle: 0, isBus: true, model };
+  let zwevend = 0, buiten = 0;
+  for (let stoel = 2; stoel < 60; stoel++) {
+    const st = vehicleSeatAt(v, stoel);
+    if (!st.stand && st.y > VLOER + 0.9) zwevend++;      // een zitpose op cabinehoogte: de plek naast de bijrijder
+    if (Math.abs(st.z) > model.wid / 2 - 0.1) buiten++;
+  }
+  check('volle ' + naam + ': niemand zweeft in een zitpose zonder stoel', zwevend === 0, String(zwevend));
+  check('volle ' + naam + ': iedereen blijft binnen de wanden', buiten === 0, String(buiten));
+}
+
 console.log(bad ? `${bad} van ${n} mislukt` : `coopzitten_test: alles goed (${n} controles)`);
 process.exit(bad ? 1 : 0);

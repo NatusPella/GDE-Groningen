@@ -3,6 +3,65 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+
+// --- vormgeving (#1419): een afgeronde romp, een glaskap die op de rand van de cabine staat, een vleugel met profiel,
+// een staart met schuine kiel en een propeller met neuskegel en schijf. Alleen THREE, ruim 1.500 driehoeken.
+// Een doorsnede is een afgeronde rechthoek (superellips); een romp is een reeks doorsneden langs x.
+function ringPoints(w, yb, yt, n, half = false, e = 2.6) {
+  const pts = [], yc = (yb + yt) / 2, h = (yt - yb) / 2;
+  const a0 = half ? 0 : 0, a1 = half ? Math.PI : Math.PI * 2, steps = half ? n / 2 : n;
+  for (let i = 0; i <= steps; i++) {
+    if (!half && i === steps) break;
+    const a = a0 + ((a1 - a0) * i) / steps, c = Math.cos(a), s = Math.sin(a);
+    const z = w * Math.sign(c) * Math.pow(Math.abs(c), 2 / e);
+    const y = half ? yb + (yt - yb) * Math.pow(Math.abs(s), 2 / e) : yc + h * Math.sign(s) * Math.pow(Math.abs(s), 2 / e);
+    pts.push([z, y]);
+  }
+  return pts;
+}
+// secties: [{ x, w, yb, yt }]; half = alleen de bovenste helft (een open kap); caps = voor- en achterkant dichten
+function loft(secs, { n = 12, half = false, e = 2.6, caps = true } = {}) {
+  const pos = [], rings = secs.map((s) => ringPoints(s.w, s.yb, s.yt, n, half, e));
+  const m = rings[0].length;
+  const P = (si, pi) => { const r = rings[si][pi % m]; return [secs[si].x, r[1], r[0]]; };
+  const tri = (a, b, c) => pos.push(...a, ...b, ...c);
+  for (let si = 0; si < secs.length - 1; si++) {
+    const lim = half ? m - 1 : m;
+    for (let pi = 0; pi < lim; pi++) {
+      const a = P(si, pi), b = P(si, pi + 1), c = P(si + 1, pi + 1), d = P(si + 1, pi);
+      tri(a, c, d); tri(a, b, c); // naar buiten gericht
+    }
+  }
+  if (caps && !half) {
+    for (const [si, flip] of [[0, true], [secs.length - 1, false]]) {
+      const c = [secs[si].x, (secs[si].yb + secs[si].yt) / 2, 0];
+      for (let pi = 0; pi < m; pi++) { const a = P(si, pi), b = P(si, pi + 1); flip ? tri(c, b, a) : tri(c, a, b); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+// Een vleugelsegment van z0 tot z1 (met teken): profiel van 8 punten, koorde loopt lineair van c0 naar c1, voorrand op x0 + sweep.
+function wingSeg(z0, z1, c0, c1, thick, xOff = 0, yOff = 0, zOff = 0) {
+  const prof = [[0, 0], [0.12, 0.55], [0.4, 0.5], [0.75, 0.26], [1, 0.02], [0.75, -0.2], [0.4, -0.3], [0.12, -0.28]]; // 0 = voorrand, 1 = achterrand
+  const at = (z, c) => prof.map(([u, v]) => [xOff + (0.5 - u) * c, yOff + v * thick, z - zOff]); // x vooruit: voorrand voor
+  const A = at(z0, c0), B = at(z1, c1), pos = [], n = prof.length;
+  const tri = (a, b, c) => pos.push(...a, ...b, ...c);
+  const out = z1 > z0 ? 1 : -1;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    if (out > 0) { tri(A[i], B[j], B[i]); tri(A[i], A[j], B[j]); } else { tri(A[i], B[i], B[j]); tri(A[i], B[j], A[j]); }
+  }
+  const cap = (R, flip) => { for (let i = 1; i < n - 1; i++) flip ? tri(R[0], R[i + 1], R[i]) : tri(R[0], R[i], R[i + 1]); };
+  cap(A, out < 0); cap(B, out > 0);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 export function buildPlaneMesh(v) {
   const wrecked = !!v.wrecked;
   const paint = new THREE.Color((v.model && v.model.color) || '#e9e4d3');
@@ -22,62 +81,100 @@ export function buildPlaneMesh(v) {
     g.add(m);
     return m;
   };
-  // Cabine (#847): de romp is onder de cabine dicht (y 0,8-1,65), daarboven alleen de
-  // zijwanden en het dakvlak buiten de cockpitopening, zodat de cockpit onder de glaskap
-  // zichtbaar is. De opening loopt van x -1,1 tot 1,55 (de glaskap staat op x 0,7 ± 0,75).
-  add(new THREE.BoxGeometry(6.8, 0.85, 1.3), body, 0, 1.225, 0);
-  for (const s of [1, -1]) add(new THREE.BoxGeometry(6.8, 0.45, 0.06), body, 0, 1.875, s * 0.62);
-  add(new THREE.BoxGeometry(1.85, 0.06, 1.3), body, 2.475, 2.07, 0);
-  add(new THREE.BoxGeometry(2.3, 0.06, 1.3), body, -2.25, 2.07, 0);
-  // #851: the old accent box sat fully inside the fuselage (1.28 wide in a 1.3 m body) and was
-  // invisible. This band is 6 cm wider than the fuselage, so it shows as a red nose band.
-  add(new THREE.BoxGeometry(1.5, 0.45, 1.36), accent, 2.5, 1.02, 0);
-  add(new THREE.BoxGeometry(1.5, 0.6, 1.1), glass, 0.7, 2.2, 0);
-  // 1-12: van opzij was het toestel een platte plank (een rechthoek met een streepje vleugel, zie de trailer-bevindingen). Een
-  // taps toelopende staartromp, een donkere motorkap en zijramen geven de zijkant een silhouet.
-  const tailCone = new THREE.CylinderGeometry(0.25, 0.9, 1.5, 4, 1);
-  tailCone.rotateY(Math.PI / 4);
-  add(tailCone, body, -4.15, 1.45, 0, 0, 0, Math.PI / 2);
-  add(new THREE.CylinderGeometry(0.62, 0.7, 0.5, 10), dark, 3.55, 1.25, 0, 0, 0, Math.PI / 2);
+  // Romp (#1419): afgeronde doorsneden. Onder de cabine is hij dicht tot y 1,65 (de cockpitvloer, #847); de zijkanten van
+  // de cabine staan als lage rand erop en de glaskap staat op die rand, dus hij zweeft niet meer. De opening loopt van
+  // x -1,1 tot 1,5.
+  const fus = [
+    { x: 3.35, w: 0.5, yb: 1.0, yt: 1.78 }, { x: 3.0, w: 0.57, yb: 0.94, yt: 1.87 }, { x: 2.6, w: 0.62, yb: 0.88, yt: 1.95 }, { x: 2.1, w: 0.65, yb: 0.83, yt: 2.01 }, { x: 1.6, w: 0.66, yb: 0.8, yt: 2.06 },
+    { x: 1.5, w: 0.66, yb: 0.8, yt: 1.65 }, { x: -1.1, w: 0.66, yb: 0.8, yt: 1.65 },
+    { x: -1.15, w: 0.62, yb: 0.82, yt: 2.0 }, { x: -1.7, w: 0.56, yb: 0.86, yt: 1.98 }, { x: -2.2, w: 0.5, yb: 0.92, yt: 1.94 }, { x: -2.8, w: 0.41, yb: 1.0, yt: 1.86 }, { x: -3.4, w: 0.32, yb: 1.1, yt: 1.78 }, { x: -4.1, w: 0.22, yb: 1.22, yt: 1.7 }, { x: -4.9, w: 0.12, yb: 1.36, yt: 1.62 },
+  ];
+  add(loft(fus, { n: 16 }), body, 0, 0, 0);
+  // een band van lak in de kleur van de neus rond de motorkap en een donkere motorkap met neuskegel
+  add(new THREE.CylinderGeometry(0.5, 0.58, 0.35, 12), accent, 3.38, 1.38, 0, 0, 0, Math.PI / 2);
+  add(new THREE.CylinderGeometry(0.46, 0.5, 0.2, 12), dark, 3.62, 1.38, 0, 0, 0, Math.PI / 2);
+  // de rand van de cabine en de ruiten (zijramen in de romp, achter de kap)
   for (const s of [1, -1]) {
-    add(new THREE.BoxGeometry(1.4, 0.3, 0.04), dark, 0.9, 1.9, s * 0.66);
-    add(new THREE.BoxGeometry(0.9, 0.26, 0.04), dark, -1.6, 1.9, s * 0.66);
+    add(new THREE.BoxGeometry(2.55, 0.34, 0.05), body, 0.2, 1.82, s * 0.61);
+    add(new THREE.BoxGeometry(0.9, 0.22, 0.04), dark, -1.7, 1.85, s * 0.58);
   }
-  // #851: the wing was a plate straight through the canopy (wing y 1.94-2.06, canopy 1.90-2.50).
-  // A high wing resting on the canopy keeps the Cessna-like look: bottom 2.51 is 1 cm above the
-  // glass top, so the two no longer intersect anywhere.
-  // Luchtschade (29-11): de vleugel is een middenstuk met twee vleugeltippen op een scharnier, het staartvlak twee
-  // helften en het gestel losse poten, zodat aircraftfx3d.js ze kan laten doorbuigen of afbreken. Zelfde maten en plek.
+  add(new THREE.BoxGeometry(0.06, 0.34, 1.22), body, -1.08, 1.82, 0); // schot achter de stoelen
+  // De glaskap: een open halve doorsnede op de rand van de cabine, met drie donkere ribben die hem op zijn plek houden
+  const kap = [
+    { x: 1.5, w: 0.58, yb: 1.98, yt: 2.12 }, { x: 1.1, w: 0.58, yb: 1.98, yt: 2.38 }, { x: 0.2, w: 0.58, yb: 1.98, yt: 2.52 },
+    { x: -0.7, w: 0.57, yb: 1.98, yt: 2.44 }, { x: -1.1, w: 0.52, yb: 1.98, yt: 2.2 },
+  ];
+  add(loft(kap, { n: 16, half: true, e: 2.2 }), glass, 0, 0, 0);
+  for (const kx of [1.1, 0.2, -0.7]) {
+    const rib = kap.find((q) => q.x === kx);
+    for (const [pz, py] of ringPoints(rib.w + 0.01, rib.yb, rib.yt + 0.01, 12, true, 2.2)) add(new THREE.BoxGeometry(0.05, 0.05, 0.05), dark, kx, py, pz);
+  }
+  add(new THREE.BoxGeometry(0.06, 0.06, 1.2), dark, 1.5, 2.12, 0); // de voorrand van de ruit
+  // taps toelopende staart is nu onderdeel van de romp; de neuskap hierboven geeft de zijkant silhouet
   const parts = g.userData.parts = {};
   // Het heel toestel tekent de oorspronkelijke vleugel, staart en poten (parts.whole); zodra er schade is wisselt
   // aircraftfx3d.js naar de gesplitste delen hieronder, die op dezelfde plek staan.
+  // vleugel met profiel: de koorde loopt van 1,5 m aan de wortel naar 1,1 m aan de tip; de tip hangt aan een scharnier
+  const WING_Y = 2.6, chord = (z) => 1.5 - 0.4 * (Math.abs(z) / 5.3);
+  const wing = (z0, z1) => wingSeg(z0, z1, chord(z0), chord(z1), 0.2, 0, 0, 0);
   parts.whole = [
-    add(new THREE.BoxGeometry(1.5, 0.12, 10.6), body, 0.5, 2.57, 0),
-    add(new THREE.BoxGeometry(1.0, 0.1, 3.8), body, -3.2, 1.7, 0),
+    add(wing(-5.3, 0), body, 0.5, WING_Y, 0), add(wing(0, 5.3), body, 0.5, WING_Y, 0),
+    add(wingSeg(-1.9, 0, 0.95, 1.0, 0.12), body, -3.2, 1.72, 0), add(wingSeg(0, 1.9, 1.0, 0.95, 0.12), body, -3.2, 1.72, 0),
   ];
   parts.split = [];
-  parts.split.push(add(new THREE.BoxGeometry(1.5, 0.12, 6.6), body, 0.5, 2.57, 0));
+  parts.split.push(add(wing(-3.3, 0), body, 0.5, WING_Y, 0), add(wing(0, 3.3), body, 0.5, WING_Y, 0));
   for (const [name, s] of [['tipL', 1], ['tipR', -1]]) {
     const hinge = new THREE.Group();
-    hinge.position.set(0.5, 2.57, s * 3.3);
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 4.0), body);
-    tip.position.set(0, 0, s * 2.0);
+    hinge.position.set(0.5, WING_Y, s * 3.3);
+    const tip = new THREE.Mesh(s > 0 ? wingSeg(0, 2.0, chord(3.3), chord(5.3), 0.2, 0, 0, 0) : wingSeg(0, -2.0, chord(3.3), chord(5.3), 0.2, 0, 0, 0), body);
     hinge.add(tip);
     g.add(hinge);
     parts[name] = hinge;
     parts.split.push(hinge);
   }
+  // een hoge vleugel hangt aan twee steunen (een schuine stang van de romp naar het midden van de vleugel)
+  const mkStrut = (s) => {
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.88, 0.05), dark);
+    strut.position.set(0.55, 2.12, s * 1.47);
+    strut.rotation.x = s * 1.1; // van de romp (z 0,62, y 1,7) schuin omhoog naar de vleugel (z 2,3, y 2,55)
+    g.add(strut);
+  };
+  mkStrut(1); mkStrut(-1);
   for (const [name, s] of [['stabL', 1], ['stabR', -1]]) {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 1.9), body);
-    st.position.set(-3.2, 1.7, s * 0.95);
+    const st = new THREE.Mesh(wingSeg(0, s * 1.9, 1.0, 0.7, 0.1), body);
+    st.position.set(-3.2, 1.72, 0);
     g.add(st);
     parts[name] = st;
     parts.split.push(st);
   }
-  parts.fin = add(new THREE.BoxGeometry(1.0, 1.3, 0.12), accent, -3.2, 2.4, 0);
+  // de kiel: een schuine trapezium met een rode kleur (accent), dikte 0,1
+  const finShape = new THREE.Shape();
+  finShape.moveTo(0.6, 0); finShape.lineTo(-0.5, 0); finShape.lineTo(-0.2, 1.3); finShape.lineTo(0.2, 1.3); finShape.closePath();
+  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.1, bevelEnabled: false });
+  finGeo.translate(0, 0, -0.05);
+  parts.fin = add(finGeo, accent, -3.2, 1.75, 0);
   const prop = new THREE.Group();
-  prop.position.set(3.55, 1.45, 0);
-  prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2, 0.2), dark));
+  prop.position.set(3.8, 1.38, 0);
+  // child 0 = de bladen (aircraftfx3d.js verbergt hem bij een afgebroken propeller), dan de neuskegel en de schijf
+  const blades = new THREE.Group();
+  const mkBlade = (s) => {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 0.17), dark);
+    blade.position.set(0, s * 0.62, 0);
+    blade.rotation.x = s * 0.12; // een beetje verdraaid
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.18, 0.17), accent);
+    tip.position.set(0, s * 1.1, 0);
+    tip.rotation.x = s * 0.12;
+    blades.add(blade, tip);
+  };
+  mkBlade(1); mkBlade(-1);
+  prop.add(blades);
+  const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 10), accent);
+  spinner.rotation.z = -Math.PI / 2; // de punt wijst naar voren (+x)
+  spinner.position.set(0.16, 0, 0);
+  prop.add(spinner);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 18), new THREE.MeshBasicMaterial({ color: 0xdfe6ea, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }));
+  disc.rotation.y = Math.PI / 2;
+  prop.add(disc);
   g.add(prop);
   g.userData.prop = prop;
   parts.prop = prop;
@@ -96,7 +193,7 @@ export function buildPlaneMesh(v) {
     leg.position.set(0, -legLen / 2, 0);
     const spin = new THREE.Group();
     spin.position.set(0, -legLen - (kind === 'tail' ? 0.02 : 0), wheelZ); // het staartwiel hangt 2 cm onder de poot (zoals voorheen)
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 8), dark);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 12), dark);
     w.rotation.x = Math.PI / 2;
     spin.add(w);
     inner.add(leg, spin);

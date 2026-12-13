@@ -204,7 +204,8 @@ function viewTraining(c) {
   const oef = dr ? `<p class="ds-z-kaart__tekst">Oefening: ${esc(dr.naam)}. ${esc(dr.kort)}</p>` : '';
   const hoofd = dsButtonKey({ label: `Train: ${dr ? dr.naam : O.FOCUS_NAMES[c.focus]}`, toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="train"${reden ? ` aria-disabled="true" title="${esc(reden)}"` : ''}` });
   return `<p class="vb-feiten-regel"><span class="vb-feit"><small>Per speldag</small><b>1 training</b></span><span class="vb-feit"><small>Kost</small><b>15% energie</b></span><span class="vb-feit"><small>Energie nu</small><b>${O.energy(c.fatigue)}%</b></span></p>${tussen('Kies je focus')}<div class="vb-foci on">${focusCards}</div>${oef}<p class="vb-acties">${hoofd} ${knop('train:snel', 'Snel trainen (zonder oefening)', { ghost: true, uit: reden })}</p>` +
-    `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>`;
+    `<p class="vb-tip">Een wedstrijd telt als de training van die dag. Hoe dichter bij je plafond, hoe langzamer het gaat. Een goede oefening geeft meer groei dan snel trainen.</p>` +
+    `${tussen('Blessures')}<p class="vb-acties">${knop('blessures', c.settings && c.settings.injuries === false ? 'Blessures zijn uit: zet aan' : 'Blessures zijn aan: zet uit', { ghost: true })}</p><p class="vb-tip">Hoogstens drie speldagen rust, nooit blijvend.</p>`;
 }
 
 // ---- Tactiek: het formatieveld, de vorming en de speelstijl als segment, de bank met kandidaten ----
@@ -248,7 +249,10 @@ function viewTransfers(c, env) {
   const eigen = C.squadOf(c, c.club, env.getClub).filter((q) => !q.protagonist).map((q, i) => `<li class="ds-z-rij ds-m-rij" ${rij(i)}><span class="ds-z-rij__naam">${esc(q.name)}</span><span class="ds-z-rij__sub">${esc(ROLE_NAMES[q.role])} · rating ${playerRating(q)}${q.contract != null ? ` · contract nog ${q.contract} seizoen${q.contract === 1 ? '' : 'en'}` : ''}</span><span class="ds-z-rij__waarde">${euro(T.sellPrice(q))} ${q.contract != null && q.contract < T.CONTRACT_MAX ? knop(`renew:${q.id}`, `Verleng (${euro(T.salaryOf(q))})`, { ghost: true, uit: dicht(gastUit, venster ? '' : 'Alleen in de pauze tussen de seizoenen') }) : ''} ${knop(`sell:${q.id}`, 'Verkoop', { uit: dicht(gastUit, venster ? '' : 'Alleen in de pauze tussen de seizoenen') })}</span></li>`).join('');
   const tip = C.managerAdvice(c, env.getClub);
   const tammo = tip ? `<article class="ds-z-kaart ds-z-kaart--bord ds-m-binnen on"><h3 class="ds-z-kaart__titel">Tammo, je zaakwaarnemer</h3><p class="ds-z-kaart__tekst">${esc(`Jullie zijn zwak op de plek van ${ROLE_NAMES[tip.role].toLowerCase()}. ${tip.player.name} (rating ${playerRating(tip.player)}) is transfervrij voor ${euro(tip.price)} en maakt je team ${tip.better} punten sterker daar.`)}</p></article>` : '';
-  return `${tammo}<p class="vb-feiten-regel"><span class="vb-feit"><small>Clubkas</small><b>${euro(cash)}</b></span><span class="vb-feit"><small>Transferperiode</small><b>${venster ? 'nu' : 'in de pauze'}</b></span><span class="vb-tip">De kas is van de club, niet van jou.</span></p>` +
+  // het budget en de jeugdacademie (#1111): wat de kas dit seizoen verwacht te doen, en een knop voor het volgende niveau van de academie
+  const bud = C.managerBudget(c, env.getClub);
+  const budget = bud ? `${tussen('Budget en jeugdacademie')}<p class="vb-feiten-regel"><span class="vb-feit"><small>Omzet per seizoen</small><b>${euro(bud.revenue)}</b></span><span class="vb-feit"><small>Salarissen</small><b>${euro(bud.salaries)}</b></span><span class="vb-feit"><small>Academie</small><b>${euro(bud.academy)}</b></span><span class="vb-feit"><small>Per saldo</small><b>${bud.net < 0 ? '-' : ''}${euro(Math.abs(bud.net))}</b></span></p><p class="vb-tip">${esc(bud.net < 0 ? `De kas loopt leeg over ${bud.seasonsLeft} ${bud.seasonsLeft === 1 ? 'seizoen' : 'seizoenen'} als dit zo blijft.` : 'De kas groeit dit seizoen.')}${bud.expiring ? esc(` ${bud.expiring} ${bud.expiring === 1 ? 'contract loopt' : 'contracten lopen'} dit seizoen af.`) : ''}</p><p class="vb-acties"><span class="vb-feit"><small>Jeugdacademie</small><b>niveau ${bud.academyLevel} van ${T.ACADEMY_MAX}</b></span> ${bud.nextAcademy != null ? knop('academy', `Verbeter (${euro(bud.nextAcademy)})`, { uit: dicht(gastUit, venster ? (bud.nextAcademy > cash ? 'De clubkas is te klein' : '') : 'Alleen in de pauze tussen de seizoenen') }) : ''}</p><p class="vb-tip">Elk seizoen komen er jeugdspelers bij (zoveel als het niveau), met een contract van drie seizoenen. Uit de kas, niet uit je eigen geld.</p>` : '';
+  return `${tammo}${budget}<p class="vb-feiten-regel"><span class="vb-feit"><small>Clubkas</small><b>${euro(cash)}</b></span><span class="vb-feit"><small>Transferperiode</small><b>${venster ? 'nu' : 'in de pauze'}</b></span><span class="vb-tip">De kas is van de club, niet van jou.</span></p>` +
     `${tussen('Transfervrije spelers')}${marketRows ? `<ul class="ds-z-lijst vb-selectie on">${marketRows}</ul>` : '<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Niemand op de markt</p><p class="ds-z-leeg__tekst">Na elk seizoen komen er nieuwe spelers vrij.</p></div>'}` +
     `${tussen('Jouw selectie')}<ul class="ds-z-lijst vb-selectie on">${eigen}</ul><p class="vb-tip">Verkopen levert hooguit 80% min 10% belasting op: een koop en verkoop kost altijd geld.</p>`;
 }
@@ -332,6 +336,7 @@ export function actieBericht(a, r) {
   if (a.startsWith('buy:') && r.ok) return `Gekocht voor ${euro(r.price)}`;
   if (a.startsWith('sell:') && r.ok) return `Verkocht voor ${euro(r.price)}`;
   if (a.startsWith('renew:') && r.ok) return `Contract verlengd tot ${r.contract} ${r.contract === 1 ? 'seizoen' : 'seizoenen'}`;
+  if (a === 'academy' && r.ok) return `Jeugdacademie niveau ${r.level} voor ${euro(r.cost)}`;
   if (a === 'offer:accept' && r.ok) return 'Nieuw contract getekend';
   return null;
 }
@@ -352,6 +357,7 @@ function act(a) {
   else if (a.startsWith('liga:')) ui.liga = a.slice(5);
   else if (a.startsWith('deel:')) ui.deel = a.slice(5) === 'transfers' ? 'transfers' : 'selectie';
   else if (a === 'train') { if (trainer && trainer(wereld, c.focus)) { if (sluit) sluit(); return; } melding(a, V.trainNow(wereld, c.focus, 0.8)); }
+  else if (a === 'blessures') { V.applyInjuries(!(c.settings && c.settings.injuries === false)); ui.slot = null; }
   else if (a === 'train:snel') melding(a, V.trainNow(wereld, c.focus, 0.8));
   else if (a === 'sim') melding(a, V.finishMatch(wereld, null));
   else if (a.startsWith('tactic:')) { const [, k, v] = a.split(':'); V.replaceCareer(C.withTactic(c, k === 'formation' ? { formation: v } : { style: v })); ui.slot = null; }
@@ -363,6 +369,7 @@ function act(a) {
   else if (a.startsWith('buy:')) { const r = C.managerBuy(c, a.slice(4), V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a.startsWith('renew:')) { const r = C.managerRenew(c, a.slice(6), V.getClub, 1); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a.startsWith('sell:')) { const r = C.managerSell(c, a.slice(5), V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
+  else if (a === 'academy') { const r = C.managerAcademy(c, V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a === 'play') { if (launcher && launcher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
   else if (a === 'coach') { if (coachLauncher && coachLauncher(wereld)) { if (sluit) sluit(); return; } melding(a, { ok: false, reason: 'De wedstrijd kan nu niet beginnen' }); }
   renderVoetbalPanel(host);
