@@ -2,7 +2,7 @@
 // binnengaan-bordje en de deur-cue), de afstand tot de plek van de zaak, de voorkant van de deur, de kant van de straat, overlap met
 // andere deuren en props in de deurzone. De regels staan in game/js/entrancecheck.js (zelfde getallen als de test).
 //   node scripts/interior_entrance_audit.mjs [--world=<map met index-provincie.json>] [--sample=15] [--tiles=<max>] [--json] [--strict]
-//                                            [--max-marker=8] [--rapport=<bestand.md>]
+//                                            [--max-marker=8] [--rapport=<bestand.md>] [--all]
 // Alle panden met een winkel of voorziening erin worden volledig gemeten; de rest steekproefsgewijs (elk N-de pand). --strict: afsluitcode 1
 // als er een bevinding van de harde soorten is (marker-ver, voorkant-geblokkeerd, deur-binnenwaarts, overlap). Zonder game/world: SKIP.
 import fs from 'node:fs';
@@ -128,7 +128,7 @@ else {
   const L = [];
   L.push(`${res.ingangen} ingangen gemeten (${res.panden} panden gezien; alle panden met een zaak erin, de rest 1 op ${SAMPLE}); ${res.seconden} s`);
   L.push(`bevindingen: ${res.bevindingen} ` + Object.entries(res.perCode).map(([k, v]) => `${k} ${v}`).join(', '));
-  for (const [code, list] of Object.entries(byCode)) { L.push(`\n## ${code} (${list.length})`); for (const f of list.slice(0, 15)) L.push(`- ${f.id} [${f.kind}] op ${f.at.join(',')}: ${f.text}`); }
+  for (const [code, list] of Object.entries(byCode)) { L.push(`\n## ${code} (${list.length})`); for (const f of list.slice(0, process.argv.includes('--all') ? 1e9 : 15)) L.push(`- ${f.id} [${f.kind}] op ${f.at.join(',')}: ${f.text}`); }
   console.log(L.join('\n'));
   if (arg('rapport')) fs.writeFileSync(arg('rapport'), L.join('\n') + '\n');
 }
