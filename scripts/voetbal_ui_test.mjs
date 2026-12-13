@@ -143,6 +143,8 @@ t('Kalender en Training: zeven rondes, vijf oefeningen met aria-pressed, een tra
   assert.equal((tr.match(/data-vb="focus:/g) || []).length, 5); assert.match(tr, /aria-pressed="true"/);
   assert.match(tr, /data-vb="train"[^>]*data-key="ENTER"/); assert.match(tr, /ds-z-knop__toets/); assert.deepEqual(buttonsWithoutGlyph(tr), []);
   assert.match(tr, /Oefening: /); assert.match(tr, /data-vb="train:snel"/);
+  assert.match(tr, /data-vb="blessures"[^>]*>[^<]*Blessures zijn aan: zet uit/, 'blessures uit te zetten (#1109)');
+  assert.match(viewHtml({ ...c, settings: { ...c.settings, injuries: false } }, 'training', env), /Blessures zijn uit: zet aan/);
   assert.ok(wordCount(tekst(tr)) <= 140, `Training telt ${wordCount(tekst(tr))} woorden`);
   const getraind = C.train(c, 'pace').career;
   assert.match(viewHtml(getraind, 'training', env), /data-vb="train"[^>]*aria-disabled="true"[^>]*title="Vandaag al getraind/);
@@ -183,7 +185,8 @@ t('Manager: het segment Transfers staat er alleen met de rol, en alleen met wat 
   assert.match(h, /data-vb="deel:transfers"/); assert.equal((h.match(/role="tab"/g) || []).length, 7);
   ui.deel = 'transfers'; h = viewHtml(mg, 'selectie', env);
   assert.match(h, /Clubkas<[/]small><b>€/); assert.match(h, /ds-z-leeg/); assert.match(h, /data-vb="sell:/); assert.match(h, /title="Alleen in de pauze/);
-  assert.ok(!/jeugdacademie|budgetscherm|bieding/i.test(h), 'niets wat niet bestaat');
+  assert.match(h, /Budget en jeugdacademie/); assert.match(h, /Omzet per seizoen/); assert.match(h, /data-vb="academy"/, 'de academie en het budget bestaan sinds #1111');
+  assert.ok(!/bieding/i.test(h), 'geen biedingen in het scherm: die lopen tussen de AI-clubs');
   const bod = viewHtml({ ...c, offer: { club: c.world.terp[0], seasons: 2, salaryBonus: 90 } }, 'overzicht', env);
   assert.match(bod, /data-vb="offer:accept"/); assert.match(bod, /2 seizoenen/); assert.match(bod, /geen druk/);
 });

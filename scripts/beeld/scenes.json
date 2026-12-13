@@ -3,9 +3,11 @@
   "beschrijving": "Scenes van de gedeelde beeldservice (workflow beeld.yml, docs/ACTIONS.md). Een scene is: een plek, een camera, een paar acties, een wachttijd en een screenshot. Voeg een scene toe door een object onder 'scenes' te zetten; geen code nodig. Velden: id (bestandsnaam, a-z0-9-), titel, soort, plek, cam, kijk, acties, wacht (beelden na het streamen, standaard 30). Soorten: wereld, menu, rijden, winkel, cutscene. Plek: 'thuis', {landmark:'Grote Markt'} of {x,y} in spelmeters. cam en kijk zijn [dx,dy,dz] ten opzichte van de plek (dz boven de grond). acties: {toets:'e'}, {wacht:30}, {klok:20}, {weer:'regen'}, {eval:'js'} (alleen in dev-runs, GDE_DEV=1).",
   "formaat": "1280x720",
   "seed": 7,
+  "naSettle": 10,
+  "settle": 30,
   "klok": 13,
   "weer": "helder",
-  "preset": "quality:midden,shadows:true,drawDistance:ver,resolution:1,autoResolution:false",
+  "preset": "quality:laag,shadows:true,drawDistance:normaal,resolution:1,autoResolution:false",
   "scenes": [
     {
       "id": "appartement",

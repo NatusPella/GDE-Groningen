@@ -182,6 +182,19 @@ t('verhuurlus: huren verhuren is nooit winst: pacht (0,9%) ligt onder huur (1,2%
   assert.ok(r.net < r.revenue * 0.2 + 1, `${r.net} van ${r.revenue}`);
   assert.ok(owned === 100);
 });
+t('horeca als pand (#1378 S5): een café en een restaurant uit de kaartdata, met een terras dat meetelt in de omzet', () => {
+  const c = (type) => Bz.classifyBuilding({ type, m2: 80, h: 6 });
+  assert.deepEqual(c('cafe'), { cls: 'shop', type: 'cafe' });
+  assert.deepEqual(c('pub'), { cls: 'shop', type: 'cafe' });
+  assert.deepEqual(c('restaurant'), { cls: 'shop', type: 'restaurant' });
+  for (const type of ['cafe', 'restaurant']) {
+    assert.ok(Bz.SHOP_TYPES[type].terras > 1 && Bz.SHOP_TYPES[type].terras <= 1.1, `${type}: een bescheiden terrasbonus`);
+    const b = fullStaff(mkShop(type)); assert.ok(b.p > 0 && b.cls === 'shop', `${type}: heeft een prijs`);
+    const r = Bz.stepDay({ ...b, q: 100 }, ctxOf(3)).report;
+    assert.ok(r.factors.terras === Bz.SHOP_TYPES[type].terras && r.revenue > 0, `${type}: het terras staat in het dagrapport`);
+  }
+  assert.equal(Bz.stepDay({ ...fullStaff(mkShop('bakker')), q: 100 }, ctxOf(3)).report.factors.terras, undefined, 'een bakker heeft geen terras');
+});
 t('geen enkele omzetinstelling geeft meer dan 1% van de prijs per dag (netto minder dan 0,6%)', () => {
   for (const type of Bz.SHOP_TYPE_IDS) {
     let best = 0;

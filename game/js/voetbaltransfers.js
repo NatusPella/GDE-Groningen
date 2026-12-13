@@ -16,7 +16,7 @@ export const priceOf = (p) => { const r = playerRating(p); return Math.round(((r
 export const salaryOf = (p) => Math.round(priceOf(p) * SALARY_RATE);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
-export const emptyMarket = () => ({ cash: {}, imports: {}, gone: {}, pool: [], sinks: 0, nr: 0 });
+export const emptyMarket = () => ({ cash: {}, imports: {}, gone: {}, pool: [], sinks: 0, nr: 0, academy: {} });
 // De transfervrije spelers van dit seizoen: deterministisch uit het zaad, rating 30 tot 75, verspreid over de rollen.
 export function freeAgents(seed, nr, n = MARKET_SIZE) {
   const rng = makeRng(hashSeed('agents', seed, nr));
@@ -52,7 +52,9 @@ export function weakestRole(roster) {
 }
 
 // De transfers van de AI-clubs in een pauze. clubs = de AI-clubs (zonder jouw club), baseOf(clubId) geeft hun basisselectie. Geeft een nieuwe markt en een log. De volgorde is vast: (kas, id).
-export function aiRound(market, clubs, baseOf, seed) {
+export function aiRound(market, clubs, baseOf0, seed) {
+  const baseCache = new Map();   // een basisselectie wordt per ronde maar een keer gebouwd (de biedingen hieronder gebruiken hem ook)
+  const baseOf = (id) => { let b = baseCache.get(id); if (!b) { b = baseOf0(id); baseCache.set(id, b); } return b; };
   const m = clone(market);
   const nr = m.nr + 1;
   const agents = freeAgents(seed, nr);
@@ -76,8 +78,60 @@ export function aiRound(market, clubs, baseOf, seed) {
     if (worst) (m.gone[club.id] = m.gone[club.id] || []).push(worst.id);        // de zwakste van de rol vertrekt zonder opbrengst (naar de amateurs)
     log.push({ club: club.id, bought: p.id, role, price });
   }
+  bidRound(m, order, baseOf, log);
   m.nr = nr;
   return { market: m, log };
+}
+// Biedingen tussen clubs onderling (#1111): een club met een zwakste positie biedt op de beste speler van een rivaal.
+// Een verkoper houdt altijd de volle selectie of één speler minder op die positie (de volgende pauze koopt hij bij). Elke club koopt hooguit één keer en verkoopt hooguit één keer per pauze, op vaste volgorde (kas, id); de verkoper krijgt de prijs min 10% belasting (de belasting is een put),
+// de speler zit daarna in precies één selectie. Een koper betaalt hooguit een kwart van zijn kas. Jouw club doet hier niet aan mee (clubs = alleen AI-clubs).
+export const BID_PREMIUM = 1.1;
+function bidRound(m, order, baseOf, log) {
+  const sold = new Set(), cache = new Map(), rate = new Map();   // selecties en ratings worden onthouden en alleen bij een overdracht vernieuwd (goedkoop: geen n kwadraat)
+  const rating = (p) => { let r = rate.get(p.id); if (r == null) { r = playerRating(p); rate.set(p.id, r); } return r; };
+  const infoOf = (id) => {
+    let e = cache.get(id);
+    if (!e) {
+      const roster = rosterOf(m, id, baseOf(id)), star = {}, count = {};
+      for (const p of roster) {
+        count[p.role] = (count[p.role] || 0) + 1;
+        const k = star[p.role];
+        if (!k || rating(p) > rating(k) || (rating(p) === rating(k) && p.id < k.id)) star[p.role] = p;
+      }
+      e = { roster, star, count };
+      cache.set(id, e);
+    }
+    return e;
+  };
+  for (const buyer of order) {
+    const { roster } = infoOf(buyer.id);
+    const role = weakestRole(roster);
+    const cash = cashOf(m, buyer);
+    let worst = null;
+    for (const p of roster) if (p.role === role && (!worst || rating(p) < rating(worst))) worst = p;
+    let best = null;
+    for (const seller of order) {
+      if (seller.id === buyer.id || sold.has(seller.id)) continue;
+      const e = infoOf(seller.id), star = e.star[role];
+      if (!star || e.count[role] < SQUAD_SHAPE[role]) continue;                           // een club die al een plek mist verkoopt niet nog een speler
+      const price = Math.round(priceOf(star) * BID_PREMIUM);
+      if (price > cash * 0.25 || (worst && rating(worst) >= rating(star))) continue;
+      if (!best || rating(star) > rating(best.star) || (rating(star) === rating(best.star) && seller.id < best.seller.id)) best = { seller, star, price };
+    }
+    if (!best) continue;
+    const { seller, star, price } = best;
+    sold.add(seller.id);
+    const net = Math.round(price * (1 - TAX));
+    m.cash[buyer.id] = cash - price;
+    m.cash[seller.id] = cashOf(m, seller) + net;
+    m.sinks += price - net;
+    if ((m.imports[seller.id] || []).some((x) => x.id === star.id)) m.imports[seller.id] = m.imports[seller.id].filter((x) => x.id !== star.id);
+    else (m.gone[seller.id] = m.gone[seller.id] || []).push(star.id);
+    (m.imports[buyer.id] = m.imports[buyer.id] || []).push({ ...star, club: buyer.id, boughtFor: price });
+    if (worst) (m.gone[buyer.id] = m.gone[buyer.id] || []).push(worst.id);
+    cache.delete(buyer.id); cache.delete(seller.id);
+    log.push({ club: buyer.id, from: seller.id, bought: star.id, role, price, bid: true });
+  }
 }
 // De boekhouding van het seizoen: omzet erbij en salarissen eraf voor elke club (jouw club inbegrepen). Geeft de nieuwe markt en per club { revenue, salaries }.
 export function settleSeason(market, clubs, rosterFor) {
@@ -87,8 +141,10 @@ export function settleSeason(market, clubs, rosterFor) {
     const cash = cashOf(m, club);
     const revenue = Math.round(club.budget * REVENUE_RATE);
     const salaries = Math.round(rosterFor(club.id).reduce((s, p) => s + salaryOf(p), 0) * 0.25);
-    m.cash[club.id] = Math.max(0, cash + revenue - salaries);
-    rep[club.id] = { revenue, salaries, paid: cash + revenue - salaries >= 0 };
+    const academy = academyRunning((m.academy || {})[club.id] | 0);
+    m.cash[club.id] = Math.max(0, cash + revenue - salaries - academy);
+    if (academy) m.sinks += Math.min(academy, cash + revenue - salaries > 0 ? academy : 0);
+    rep[club.id] = { revenue, salaries, academy, paid: cash + revenue - salaries - academy >= 0 };
   }
   return { market: m, report: rep };
 }
@@ -165,4 +221,46 @@ export function agentAdvice(market, club, roster) {
   const pick = (market.pool || []).filter((p) => p.role === role && !p.club && priceOf(p) <= cash * 0.25).sort((a, b) => playerRating(b) - playerRating(a) || (a.id < b.id ? -1 : 1))[0];
   if (!pick || (worst && playerRating(worst) >= playerRating(pick))) return null;
   return { role, player: pick, price: priceOf(pick), better: worst ? playerRating(pick) - playerRating(worst) : playerRating(pick) };
+}
+
+// ---- de jeugdacademie (#1111): de manager betaalt uit de clubkas; elk seizoen komen er jeugdspelers bij, hoe hoger het niveau hoe beter ----
+export const ACADEMY_MAX = 3;
+export const academyLevel = (m, clubId) => Math.max(0, Math.min(ACADEMY_MAX, ((m && m.academy) || {})[clubId] | 0));
+export const academyCost = (level) => [600, 1500, 3500][Math.max(0, Math.min(ACADEMY_MAX - 1, level))];   // de prijs van het volgende niveau
+export const academyRunning = (level) => [0, 150, 350, 700][Math.max(0, Math.min(ACADEMY_MAX, level | 0))];     // de kosten per seizoen
+export function upgradeAcademy(market, club) {
+  const lvl = academyLevel(market, club.id), cash = cashOf(market, club);
+  if (lvl >= ACADEMY_MAX) return { ok: false, reason: 'De jeugdacademie is al op het hoogste niveau' };
+  const cost = academyCost(lvl);
+  if (cost > cash) return { ok: false, reason: 'De clubkas is te klein' };
+  const m = clone(market);
+  m.academy = m.academy || {};
+  m.academy[club.id] = lvl + 1; m.cash[club.id] = cash - cost; m.sinks += cost;
+  return { ok: true, market: m, cost, level: lvl + 1 };
+}
+// De lichting van het seizoen: een tot drie jeugdspelers (rating 22 tot 38 plus 5 per niveau, vaak een talent) met een contract van drie seizoenen, hooguit zo veel als er plek is (selectie van 22).
+export function academyIntake(market, club, roster, seed, nr) {
+  const lvl = academyLevel(market, club.id);
+  if (!lvl) return { market, added: [] };
+  const rng = makeRng(hashSeed('academy', seed, nr, club.id));
+  const room = Math.max(0, 22 - roster.length), n = Math.min(room, lvl);
+  const m = clone(market), added = [];
+  for (let i = 0; i < n; i++) {
+    const role = i % 4 === 3 ? 'keeper' : ROLES[1 + Math.floor(rng() * 3)] || 'middenvelder';
+    const p = makePlayer(rng, { club: club.id, role, level: 22 + lvl * 5 + Math.floor(rng() * 12), name: inventName(rng), talentChance: 0.3 + lvl * 0.12 });
+    p.id = `ja${nr}:${club.id}:${i}`; p.contract = CONTRACT_MAX; p.youth = true;
+    (m.imports[club.id] = m.imports[club.id] || []).push(p); added.push(p);
+  }
+  return { market: m, added };
+}
+
+// ---- het budget (#1111): wat de kas dit seizoen verwacht te doen, voor het budgetscherm ----
+export function budgetOverview(market, club, roster) {
+  const cash = cashOf(market, club), lvl = academyLevel(market, club.id);
+  const revenue = Math.round(club.budget * REVENUE_RATE);
+  const salaries = Math.round(roster.reduce((a, p) => a + salaryOf(p), 0) * 0.25);
+  const academy = academyRunning(lvl);
+  const net = revenue - salaries - academy;
+  const expiring = roster.filter((p) => p.contract === 1).length;
+  return { cash, revenue, salaries, academy, net, academyLevel: lvl, nextAcademy: lvl < ACADEMY_MAX ? academyCost(lvl) : null, expiring, seasonsLeft: net >= 0 ? null : Math.floor(cash / Math.abs(net)) };
 }

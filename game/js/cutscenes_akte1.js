@@ -113,10 +113,12 @@ Object.assign(SPECS, SPECS_AKTE2);
       // akte 1 op eindniveau (23-11, cutscene-lint CS-C06): Berends antwoord aan Tessa blijft aan haar kant van de as, en de terrasgast
       // (Jelmer) wordt gefilmd van dezelfde kant als Tammo en Tessa (de oude L18/L21 vielen na het nieuwe script buiten de regels)
       { t: 'L9', shot: 'ots', from: 'tessa', target: 'berend', dist: 1.7, side: 0.5, fov: 34 },
-      { t: 'L15', shot: 'cut', at: [4.4, 2.3, 1.7], look: 'mid:tammo,tessa@1.3', fov: 40 },
-      { t: 'L15+4.05', shot: 'cut', at: [3.6, 2.9, 1.9], look: 'mid:tammo,tessa@1.3', fov: 40 },
-      { t: 'L16', shot: 'cut', at: [4.8, 2.2, 1.8], look: 'mid:tammo,tessa@1.3', fov: 40 }, // integratie 0.66: aan dezelfde kant als L15 en L17 (4.6/1.6 sprong over de as)
-      { t: 'L19', shot: 'cut', at: [3.6, 2.9, 1.7], look: 'mid:tammo,tessa@1.3', fov: 40 },
+      // #1426: de reactieshots op Jelmers stem (hij is een telefoonbel, geen figuur) hingen als vaste standpunten tegen de gevel van het Martinikerkhof
+      // (cut op [3.6, 2.9] stond voor een grijze muur); als schouderbeeld van Tammo over Tessa volgen ze het paar, waar de scène ook staat, aan dezelfde kant van de as
+      { t: 'L15', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: 0.5, fov: 36 },
+      { t: 'L15+4.05', shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.5, side: 0.5, fov: 30 },
+      { t: 'L16', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: 0.5, fov: 36 },
+      { t: 'L19', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: 0.5, fov: 36 },
     ],
     // #1426: het Martinikerkhof is smal (gevel op 4 m): de scène draait of schuift naar vrije grond als een camera tegen een gevel zou staan
     fit: { radii: [3, 5, 8], margin: 0.6 },
@@ -204,7 +206,11 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M02.intro'] = {
     // akte 1 op eindniveau (23-11, CS-C06): het eerste beeld van Tammo en Tessa samen hangt boven de straat, zodat de schouder-shots
     // daarna aan één kant van het duo blijven
-    shotFix: [{ t: 'L5', shot: 'dolly', look: 'speaker', fov: 44, from: [4.6, 2.6, 3.4], to: [4.13, 2.33, 3.35] }],
+    shotFix: [{ t: 'L5', shot: 'dolly', look: 'speaker', fov: 44, from: [4.6, 2.6, 3.4], to: [4.13, 2.33, 3.35] },
+      // #1514: tijdens het gesprek op ooghoogte (de gegenereerde snee hing op 2,8 m), het openingsshot zakt binnen 5 s onder de 3 m
+      { t: 0, shot: 'dolly', from: [-6, 6, 3.0], to: [-3, 4.4, 2.2], look: 'mid:tessa,automaat@1', fov: 50 },
+      { t: 'L7', shot: 'cut', at: [5.2, 0.4, 1.7], look: 'speaker', fov: 44 }, // aan dezelfde kant van de as als L8 en L10 (CS-C06); 1 m naast het bord, de audit toetst de zichtlijn
+      { t: 'L8+5.17', shot: 'cut', at: [3.7, -1.1, 1.7], look: 'speaker', fov: 44 }],
     // #955: de intro staat waar de speler vandaan komt (na M01 vaak onder de bomen langs het
     // Boterdiep). De scène zoekt vrije grond als een camera in een kroon of tegen een stam
     // zou beginnen; de camera's stappen zelf ook uit de boom (cutscript.js, greenery.js).
@@ -544,7 +550,8 @@ Object.assign(SPECS, SPECS_AKTE2);
     coverage: 'ots',
     // fase 3 (akte1_regie_test): de lange regel van Tessa (het plan) gaf twee gelijke wijde ots-shots (een jump cut, CS-C07) en de
     // ondertitel over haar gezicht (CS-R04); nu eerst wat wijder (de regel ervoor is al dichtbij), dan weer dichtbij
-    shotFix: [{ t: 'L2', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: -0.8, fov: 38 }, { t: 'L2+4.05', shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 }],
+    shotFix: [{ t: 'L2', shot: 'ots', from: 'tammo', target: 'tessa', dist: 2.4, side: -0.8, fov: 38 }, { t: 'L2+4.05', shot: 'ots', from: 'tammo', target: 'tessa', dist: 1.7, side: -0.55, fov: 34 },
+      { t: 0, shot: 'dolly', from: [-5.2, 4.2, 3.0], to: [-3.4, 3, 2.3], look: 'mid:tammo,tessa@1.2', fov: 52 }], // #1514: het openingsshot blijft onder de 3 m zodra er gepraat wordt
     cast: {},
     props: { radio: { kind: 'radio', at: [-2.4, -2.6, 0.5], face: 40 }, escapade: { kind: 'auto', at: [-4.4, -4.8, 0], face: 80 } },
     open: [{ prop: 'radio', bob: 0.01 }, { actor: 'tammo', anim: 'look' }, { actor: 'tessa', anim: 'idle' }],
@@ -578,7 +585,10 @@ Object.assign(SPECS, SPECS_AKTE2);
   SPECS['M01.3'] = {
     // akte 1 op eindniveau (23-11, CS-C06): het beeld van het terras bij de regel van Jelmer is een hoog overzicht, geen gespreksshot
     // aan de verkeerde kant van Jelmer en Tammo
-    shotFix: [{ t: 'L5+0.3', shot: 'cut', at: [1, 3.4, 3.4], look: 'mid:jelmer,gast1@1.3', fov: 46 }],
+    shotFix: [{ t: 'L5+0.3', shot: 'cut', at: [1, 3.4, 3.4], look: 'mid:jelmer,gast1@1.3', fov: 46 },
+      // #1514: de twee vaste snedes van 2,8 m op ooghoogte (Tammo en Tessa gaan zelf over de Grote Markt in beeld)
+      { t: 'L0+3.75', shot: 'cut', at: [4.6, 2.6, 1.7], look: 'speaker', fov: 44 },
+      { t: 'L4', shot: 'cut', at: [4.6, 2.6, 1.7], look: 'speaker', fov: 44 }],
     cast: { jelmer: { key: 'jelmer', at: [3.4, 1.2], face: 195, anim: 'phone', gest: ['cheer', 'point', 'talk', 'wave'] }, ...terras.cast },
     props: { statief: { kind: 'statief', at: [2.4, 0.2, 0], face: 180 }, ...terras.props },
     open: [{ actor: 'jelmer', gaze: 'camera' }, ...terras.cues],
@@ -625,6 +635,7 @@ Object.assign(SPECS, SPECS_AKTE2);
 
   // M03.2: Jelle buys the queue, the Bewaarder stamps
   SPECS['M03.2'] = {
+    shotFix: [{ t: 'L10', shot: 'follow', target: 'jelle', dist: 3.2, side: 0.8, h: 1.9, fov: 40 }], // #1514: Jelle loopt weg op ooghoogte (h was 3,4 m)
     // aaa30 (28-11): de spreker van voren, over de schouder van wie hij aanspreekt, aan één kant van de as (geen achterhoofd, geen as-sprong)
     coverage: 'ots',
     set: 'loket',

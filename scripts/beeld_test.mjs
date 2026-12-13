@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { kiesScenes, gewijzigdeScenes, ROOKTEST } from './beeld/select.mjs';
 import { validateScenes, selectScenes, overviewHtml, workflowArgs, SOORTEN } from './beeld/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,6 +21,8 @@ for (const id of ['appartement', 'winkeldeur', 'hud-rijden', 'menu-pauze', 'inst
 // validatie vangt fouten
 const basis = { schema: 1, formaat: '1280x720', scenes: [{ id: 'a', titel: 'A', soort: 'wereld', plek: 'thuis' }] };
 ok(validateScenes(basis).length === 0, 'minimale lijst is goed');
+ok(validateScenes({ ...basis, preset: 'quality:midden' }).length > 0, 'onbekende kwaliteit in de preset (de fout van menu-pauze)');
+ok(validateScenes({ ...basis, preset: 'quality:laag,drawDistance:normaal' }).length === 0, 'geldige preset');
 ok(validateScenes({ ...basis, schema: 2 }).length > 0, 'verkeerd schema');
 ok(validateScenes({ ...basis, formaat: 'groot' }).length > 0, 'verkeerd formaat');
 ok(validateScenes({ ...basis, scenes: [] }).length > 0, 'geen scenes');
@@ -67,6 +70,24 @@ ok(!/gh release (create|upload)|contents:\s*write/.test(wf), 'de workflow public
 ok(/permissions:\s*\n\s+contents: read/.test(wf), 'alleen leesrechten');
 ok(/\$\{\{ inputs\.scenes/.test(wf) && !/run:[^\n]*\$\{\{ inputs\./.test(wf), 'invoer gaat via env, niet in een shellregel');
 
+// slimme selectie bij een push (select.mjs)
+const sc = (id, extra = {}) => ({ id, titel: id, soort: 'wereld', plek: 'thuis', ...extra });
+const B = { schema: 1, formaat: '1280x720', preset: 'a', scenes: ['appartement', 'hud-lopen', 'x', 'y', 'z'].map((i) => sc(i)) };
+const N = (scenes, kop = {}) => ({ ...B, ...kop, scenes });
+ok(gewijzigdeScenes(B, B).length === 0, 'niets veranderd');
+ok(gewijzigdeScenes(B, N([...B.scenes, sc('nieuw')])).join() === 'nieuw', 'een nieuwe scene');
+ok(gewijzigdeScenes(B, N(B.scenes.map((s) => (s.id === 'x' ? sc('x', { cam: [1, 2, 3] }) : s)))).join() === 'x', 'een gewijzigde scene');
+ok(gewijzigdeScenes(B, N(B.scenes, { preset: 'b' })).length === 5, 'een andere preset raakt alles');
+ok(gewijzigdeScenes(null, B).length === 5, 'zonder basis is alles nieuw');
+ok(gewijzigdeScenes(B, N([...B.scenes].reverse())).length === 0, 'alleen de volgorde veranderen telt niet');
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: B }) === ROOKTEST.join(), 'push zonder nieuws: alleen de twee rooktest-scenes', kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: B }));
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([...B.scenes, sc('nieuw')]) }) === 'appartement,hud-lopen,nieuw', 'push met een nieuwe scene: rooktest plus nieuw');
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N(B.scenes.map((s) => (s.id === 'hud-lopen' ? sc('hud-lopen', { cam: [0, 0, 5] }) : s))) }) === 'appartement,hud-lopen', 'gewijzigde rooktest-scene komt niet dubbel');
+ok(kiesScenes({ event: 'push', ref: 'ci/integratie', basis: B, nieuw: B }) === 'alles', 'ci/integratie zelf: alles');
+ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: '', basis: B, nieuw: B }) === 'alles', 'handmatig zonder invoer: alles');
+ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: 'x,y', basis: B, nieuw: B }) === 'x,y', 'handmatig met invoer: precies die scenes');
+ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([sc('appartement'), sc('hud-lopen')]) }) === 'alles', 'als de selectie alle scenes is, is het alles');
+ok(/select\.mjs/.test(read('.github/workflows/beeld.yml')) && /fetch-depth: 0/.test(read('.github/workflows/beeld.yml')), 'workflow kiest slim en haalt de basis op');
 // de meetmachine-workflow (fps, regressie, videoqa, jacht)
 const mm = read('.github/workflows/meetmachine.yml');
 for (const o of ['fps', 'regressie', 'videoqa', 'jacht']) ok(new RegExp(`onderdeel: \\[[^\\]]*\\b${o}\\b`).test(mm), 'meetmachine heeft onderdeel ' + o);

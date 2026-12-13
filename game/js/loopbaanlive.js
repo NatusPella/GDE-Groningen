@@ -17,6 +17,9 @@ import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
 import { zetGarageKorting } from './economy.js';
+import { barkNaKlus, nieuweBarkState, isGesproken } from './loopbaanbarks.js'; // #1389: een zin per vak en rang na een klus
+import { playerBusy } from './busy.js';
+import { hoofdspeler } from './players.js';
 import * as L from './loopbaan.js';
 import { makeRankHook } from './rankmoments.js';
 import { gebiedenOpUniek, gebiedenOpStat } from './gebiedenlive.js';
@@ -182,6 +185,26 @@ function meldOmhoog(w, o) {
   if (kan) w.addMessage(`${kan.titel}: ${kan.wat}`, 6.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-kan-' + o.vak });
 }
 
+// #1389: na een klus mompelt de speler soms een zin die bij zijn vak en niveau past (loopbaanbarks.js). Lokaal per speler,
+// geen opslag: alleen een kaartje met de ondertitel. Niet bij een niveau omhoog (dat heeft zijn eigen kaartje) en niet in een film.
+const barkState = nieuweBarkState();
+function barkNaKlusMelden(w, vak) {
+  if (!w || !w.addMessage || w.paused || !Number.isFinite(w.time)) return;
+  const niveau = L.niveauVoorVak(getProfiel(), vak);
+  const tekst = barkNaKlus(barkState, vak, niveau, w.time, { bezig: playerBusy(w, ['cinematic']).busy });
+  if (!tekst) return;
+  const ik = hoofdspeler(w);
+  const anita = !!(ik && ik.character === 'anita');
+  w.addMessage(`${anita ? 'Tessa' : 'Tammo'}: ${tekst}`, 3.5, { kind: 'tip', kicker: 'Loopbaan', key: 'loopbaan-bark' });
+  // de eerste zes zinnen per set hebben een opname in de lines-manifest ("Tammo|<zin>", "Anita|<zin>"); zonder opname blijft het de ondertitel
+  if (isGesproken(vak, niveau, tekst)) {
+    Promise.all([import('./linevoice.js'), import('./audio.js')]).then(([lv, au]) => {
+      const v = lv.lineVoiceFor(anita ? 'Anita' : 'Tammo', tekst);
+      if (v) au.playLineVoice(v.src, v.dur, 'react');
+    }).catch(() => {});
+  }
+}
+
 // Tel een gebeurtenis in een vak: teller (n), punten en een nieuwe plek. Geeft de punten terug (voor de gasten).
 export function loopbaanTel(w, vak, opties = {}) {
   if (geblokkeerd()) return { xp: 0, omhoog: null };
@@ -191,6 +214,7 @@ export function loopbaanTel(w, vak, opties = {}) {
   if (r.xp > 0 || (opties.n || 0) > 0 || begonnen) markeer();
   if (r.xp > 0 || (opties.n || 0) > 0) eersteKlussenBijwerken(w); // #846: de teller, de prestatie en eenmalig €2.000
   if (r.omhoog) meldOmhoog(w, r.omhoog);
+  else if (r.xp > 0 || (opties.n || 0) > 0) barkNaKlusMelden(w, vak);
   if (typeof opties.uniek === 'string' && opties.uniek) gebiedenOpUniek(w, opties.uniek); // gebieden veroveren (#414)
   return r;
 }

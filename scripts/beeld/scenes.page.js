@@ -20,7 +20,7 @@ async function bsMain() {
     if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return { x: p.x, y: p.y };
     throw new Error('geen plek');
   };
-  const rustig = async () => { const s = await settle({ frames: 45, max: 2400 }); for (let k = 0; k < NA; k++) await advance({ capture: false }); return s; };
+  const rustig = async () => { const s = await settle({ frames: B.settle || 45, max: 2400 }); for (let k = 0; k < NA; k++) await advance({ capture: false }); return s; };
   const wacht = async (n) => { for (let k = 0; k < n; k++) { await advance({ capture: false }); if (k % 10 === 9) await sleep(20); } };
   const camOp = (d, s) => {
     const c = s.cam || [-40, 30, 20], k = s.kijk || [0, 0, 1];

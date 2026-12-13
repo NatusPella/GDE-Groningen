@@ -31,6 +31,8 @@ export const ALLOW = {
   'M01.outro|zichtlijn-geblokkeerd': 'Berend loopt zijn ronde om de bakkie (1,3 s staat de bakkie tussen camera en hem); de runtime verbergt alleen wereldvoertuigen, de bakkie is het onderwerp van de scène',
   'M26.5|spreker-buiten-beeld': 'Tammo zegt een korte regel over het reactieshot van Jelle (1 s)',
   'missions_akte2.js|trigger-te-ruim': 'M11: de boot vaart in de baai van de zandplaat (boot, 45 m is de aanlegkom, geen voetgangersdoel)',
+  'M01.3|camera-te-hoog': 'het hoge overzicht van het terras (3,4 m, 4 s) is bewust: lager springt de camera over de as tussen Jelmer en Tammo (CS-C06)',
+  'L2|camera-te-hoog': 'de luchtballon kijkt bewust omlaag naar het schaap op de landingsplek (regel 7: "Dat schaap staat op onze landingsplek")',
   'story-opening-keuken|spreker-buiten-beeld': 'Anita antwoordt over het shot van Tammo aan tafel (1,5 s)',
 };
 // waarschuwingen: komen in het rapport en tellen niet mee voor --strict (de eigenaar wil ooghoogte, maar de data laat soms een hoger shot toe)
