@@ -95,5 +95,16 @@ ok(mv.includes('legendaHintHtml') && mv.includes('legendaHintHtml({ gast })'), '
 ok(mv.includes('data-card="close"') && mv.includes("act === 'goal'") && mv.includes("act === 'clear'"), 'kaart: de data-card-namen blijven');
 ok(read('game/js/storagekeys.js').includes("hudSeen: 'gde-hud-gezien'"), 'opslagsleutel gde-hud-gezien blijft (de uitleg onthoudt zijn eerste keer daar)');
 
+// Samen spelen (#1159): een ping op een gekozen kaartpunt. Alleen met een sessie een vierde actie, solo blijft het bij drie.
+{
+  const s = K.actieModel({ spot, speler, waypoint: null, opts, samen: true });
+  ok(s.acties.map((a) => a.id).join() === 'waypoint,reis,info,ping', 'met Samen spelen komt Ping hier erbij', s.acties.map((a) => a.id));
+  const p = s.acties[3];
+  ok(p.label === 'Ping hier' && p.toets === '4' && p.icoon && p.sub, 'Ping hier heeft label, cijfertoets 4, icoon en tekst');
+  ok(K.actieModel({ spot, speler, waypoint: null, opts, samen: false }).acties.length === 3, 'solo blijft bij drie acties');
+  const mv = (await import('node:fs')).readFileSync(new URL('../game/js/mapview.js', import.meta.url), 'utf8');
+  ok(/act === 'ping'[^\n]*pingGoal\(world/.test(mv) && /samen: !!world\.coopNet/.test(mv), 'de kaart stuurt de ping via pingGoal en toont de actie alleen met een sessie');
+}
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
