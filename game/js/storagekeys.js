@@ -109,6 +109,8 @@ export const BASE_KEYS = {
   // de voetbalcarrière van deze speler (voetbalcarriere.js, #1110, ADR 0042): per speler, nooit in een savegame (iedereen heeft zijn eigen, ook bij Samen spelen); gde-voetbal-v1 blijft voor de voorkeur en de vriendschappelijke competitie
   voetbalCarriere: 'gde-voetbalcarriere-v1',
   terugkeer: 'gde-terugkeer-v1',
+  // the home apartment of this player in the residential tower (flatnav.js, #1556): per player, never part of a savegame, never over the net
+  flat: 'gde-flat-v1',
   // the recap card 'Waar waren we?' after Doorgaan (recapkaartrun.js): the last step it was shown for and when; per device, never part of a savegame
   recap: 'gde-recap-v1',
   // de lichte reputatie van deze speler (reputation.js, #1135): per speler, nooit in een savegame en nooit over het net; een gast heeft zijn eigen

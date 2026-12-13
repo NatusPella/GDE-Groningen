@@ -10,6 +10,7 @@ import { BUILD_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
+  'flatnav.js': 'woontorens (#1556): trap, lift, bezoeken en de eigen woning als pure logica; de koppeling met home.js, de opening en de interieurbouw volgt (docs/FLATS-ONTWERP.md)',
   'samenhub.js': 'oude Samen-hub (stappen en overzicht): de nieuwe wizard (multiplayerwizard.js, samen-flow-ux 22-11) neemt zijn plaats in; opruimen volgt zodra de hub nergens meer naar verwijst',
   'samenhubui.js': 'oude Samen-hub (scherm): zie samenhub.js; opruimen volgt met de wizard',
   'storymultiplayer.js': 'Samen-regels per verhaaltussenstap (samen-verdiepen, #1159): data voor docs en tests; de koppeling met het Meedoen-venster volgt',

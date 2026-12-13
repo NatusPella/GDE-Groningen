@@ -76,6 +76,7 @@ import { puntInGebied } from './grenzen.js';
 import { hoofdspeler } from './players.js';
 import { registerSignKeepOut } from './streetfurniture.js';
 import { laadtOpOpslagplek } from './saveplek.js'; // #984: laden op de plek van de save
+import { HOUSE_FOOTPRINT } from './flatbuilding.js'; // #1556: one footprint source for every LOD
 
 const NEAR_M = 200;
 const FAR_M = 260;
@@ -104,8 +105,8 @@ const PAD_R = 7.5;
 const PAD_DECK = 1.2;
 
 // OSM (House of Groningen, way 749915414): the tower and its parking plinth.
-const TOWER = [[-1303.66, -1090.58], [-1291.84, -1097.21], [-1285.79, -1100.63], [-1272.27, -1076.59], [-1290.35, -1066.43]];
-const PLINTH = [[-1319.65, -1081.66], [-1303.66, -1090.58], [-1290.35, -1066.43], [-1292.23, -1065.4], [-1293.33, -1064.77], [-1291.22, -1058.16], [-1290.79, -1056.76], [-1309.84, -1051.02]];
+const TOWER = HOUSE_FOOTPRINT.tower;
+const PLINTH = HOUSE_FOOTPRINT.plinth;
 // Pleiadenlaan kerb in front of the tower (long vehicles), the canal bank behind it (planting only; the boats lie at MOORING)
 const KERB = [[-1294.68, -1111.66], [-1333.42, -1090.4], [-1365.2, -1072.78]];
 // "Jouw steiger" (boot-flat-22-11): the water behind the tower is a dead end (no vaarnet edge within 690 m, no route out, the old mooring
