@@ -7,6 +7,7 @@ import { railingItems, hasRailings, RAIL_KIND, RAIL_HALF } from './bridgerails.j
 import { yieldArms } from './junctions.js';
 import { roadSignSpots } from './roadsignrules.js';
 import { SIGNPOST_MAX_D, signpostSetFor } from './signblades.js';
+import { defaultsOf } from './impactclasses.js';
 
 // Groningen street clutter for cityprops' per-cell meshes: bikes against
 // facades and bridge railings, kliko's, underground waste containers,
@@ -17,23 +18,8 @@ import { SIGNPOST_MAX_D, signpostSetFor } from './signblades.js';
 
 const ATLAS_W = 1024, ATLAS_H = 512;
 
-const CLUTTER_PROPS = {
-  scooter: { r: 0.3, half: 0.5, h: 1.15, mass: 95, material: 'metal', breakSpeed: 1.5, breakCost: 0.4 },
-  kliko: { r: 0.36, h: 1.1, mass: 25, material: 'plastic', breakSpeed: 0.3, breakCost: 0.1, burst: 'litter' },
-  container: { r: 0.38, h: 1.3, mass: 450, material: 'metal', breakSpeed: 4, breakCost: 1.2, slide: true, burst: 'litter' },
-  bollard: { r: 0.1, h: 1, mass: 45, material: 'metal', breakSpeed: 3.5, breakCost: 0.5 },
-  planter: { r: 0.42, half: 0.5, h: 0.8, mass: 700, material: 'wood', breakSpeed: 7, breakCost: 1.8, slide: true },
-  zuil: { r: 0.66, h: 3.1, mass: 480, material: 'metal', breakSpeed: 7, breakCost: 1.5, topple: true, burst: 'posters', shotHp: 6 },
-  abri: { r: 0.62, half: 1.25, h: 2.5, mass: 450, material: 'metal', breakSpeed: 7, breakCost: 2, burst: 'glass' },
-  elecbox: { r: 0.3, half: 0.3, h: 1.3, mass: 200, material: 'metal', breakSpeed: 6, breakCost: 1.5, burst: 'sparks' },
-  signpost: { r: 0.08, h: 2.8, mass: 30, material: 'metal', breakSpeed: 2, breakCost: 0.3, topple: true },
-  stoepbord: { r: 0.3, h: 1, mass: 8, material: 'wood', breakSpeed: 0.2, breakCost: 0 },
-  kiosk: { r: 1.15, half: 0.25, h: 2.7, mass: 2500, material: 'wood', breakSpeed: 99, breakCost: 0 },
-  nietje: { r: 0.08, half: 0.35, h: 0.75, mass: 25, material: 'metal', breakSpeed: 3, breakCost: 0.4 },
-  // a bridge railing section: holds walkers, bikes and crawling cars; a car at
-  // moderate speed, even at a shallow angle, knocks it off
-  bridgerail: { r: 0.12, half: 1, h: 1.05, mass: 70, material: 'metal', breakSpeed: 3.4, breakCost: 0.8, glance: 0.25, minBreakKg: 500 },
-};
+// De waarden staan in impactclasses.js (de ene tabel van botsklassen).
+const CLUTTER_PROPS = defaultsOf('clutter');
 
 // --- atlas ------------------------------------------------------------------
 

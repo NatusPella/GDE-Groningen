@@ -1,0 +1,57 @@
+// De ene tabel van botsklassen (impactclasses.js): de oude tabellen van breakables.js en streetclutter.js lezen eruit en gedragen
+// zich gelijk, elke soort heeft precies één klasse, en de klassen houden hun eigen regels.
+//   node scripts/impactclasses_test.mjs
+import './node3d.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { IMPACT_CLASSES, KIND_CLASS, propDefaults, kindClass, defaultsOf, impactClassProblems } from '../game/js/impactclasses.js';
+
+const JS = fileURLToPath(new URL('../game/js/', import.meta.url));
+const bron = (f) => fs.readFileSync(JS + f, 'utf8');
+let n = 0;
+const t = (naam, f) => { n++; try { f(); } catch (e) { console.log('FAIL', naam, '\n  ', String(e.message).split('\n')[0]); process.exitCode = 1; } };
+
+// de waarden van vóór de tabel (breakables.js PROP_DEFAULTS en streetclutter.js CLUTTER_PROPS), vastgezet: deze stap veranderde geen gedrag
+const OUD = {"prop":{"bench":{"r":0.32,"half":0.7,"h":0.9,"mass":60,"material":"wood","breakSpeed":2.5,"breakCost":0.8},"bin":{"r":0.3,"h":0.9,"mass":10,"material":"metal","breakSpeed":0.3,"breakCost":0.1,"burst":"litter"},"chair":{"r":0.26,"h":0.9,"mass":5,"material":"plastic","breakSpeed":0.2,"breakCost":0},"table":{"r":0.38,"h":0.8,"mass":14,"material":"metal","breakSpeed":0.4,"breakCost":0.2},"parasol":{"r":0.3,"h":2.4,"mass":12,"material":"plastic","breakSpeed":0.6,"breakCost":0.2},"bike":{"r":0.26,"half":0.42,"h":1.05,"mass":18,"material":"metal","breakSpeed":0.3,"breakCost":0.1},"rail":{"r":0.14,"half":1,"h":0.45,"mass":35,"material":"metal","breakSpeed":3,"breakCost":0.6},"stall":{"r":0.95,"half":0.55,"h":2.3,"mass":110,"material":"wood","breakSpeed":3,"breakCost":1.5,"burst":"produce"},"bord":{"r":0.1,"h":2.2,"mass":30,"material":"metal","breakSpeed":3.6,"breakCost":0.3,"topple":true},"lamp":{"r":0.17,"h":5.6,"mass":320,"material":"metal","breakSpeed":5.5,"breakCost":3,"topple":true,"burst":"glass"},"trafficlight":{"r":0.16,"h":3.7,"mass":260,"material":"metal","breakSpeed":5,"breakCost":2.5,"topple":true,"burst":"signal"},"flitspaal":{"r":0.3,"h":3.5,"mass":420,"material":"metal","breakSpeed":6.5,"breakCost":3.5,"topple":true,"burst":"sparks","wanted":true},"tree":{"r":0.28,"h":6,"mass":600,"material":"foliage","breakSpeed":10,"breakCost":4,"topple":true,"burst":"leaves"},"vangrail":{"r":0.14,"half":1,"h":0.8,"mass":90,"material":"metal","breakSpeed":4.5,"breakCost":1.2,"glance":0.25,"minBreakKg":500},"hek":{"r":0.08,"half":1,"h":1.1,"mass":40,"material":"metal","breakSpeed":3.4,"breakCost":0.6,"glance":0.25,"minBreakKg":400}},"clutter":{"scooter":{"r":0.3,"half":0.5,"h":1.15,"mass":95,"material":"metal","breakSpeed":1.5,"breakCost":0.4},"kliko":{"r":0.36,"h":1.1,"mass":25,"material":"plastic","breakSpeed":0.3,"breakCost":0.1,"burst":"litter"},"container":{"r":0.38,"h":1.3,"mass":450,"material":"metal","breakSpeed":4,"breakCost":1.2,"slide":true,"burst":"litter"},"bollard":{"r":0.1,"h":1,"mass":45,"material":"metal","breakSpeed":3.5,"breakCost":0.5},"planter":{"r":0.42,"half":0.5,"h":0.8,"mass":700,"material":"wood","breakSpeed":7,"breakCost":1.8,"slide":true},"zuil":{"r":0.66,"h":3.1,"mass":480,"material":"metal","breakSpeed":7,"breakCost":1.5,"topple":true,"burst":"posters","shotHp":6},"abri":{"r":0.62,"half":1.25,"h":2.5,"mass":450,"material":"metal","breakSpeed":7,"breakCost":2,"burst":"glass"},"elecbox":{"r":0.3,"half":0.3,"h":1.3,"mass":200,"material":"metal","breakSpeed":6,"breakCost":1.5,"burst":"sparks"},"signpost":{"r":0.08,"h":2.8,"mass":30,"material":"metal","breakSpeed":2,"breakCost":0.3,"topple":true},"stoepbord":{"r":0.3,"h":1,"mass":8,"material":"wood","breakSpeed":0.2,"breakCost":0},"kiosk":{"r":1.15,"half":0.25,"h":2.7,"mass":2500,"material":"wood","breakSpeed":99,"breakCost":0},"nietje":{"r":0.08,"half":0.35,"h":0.75,"mass":25,"material":"metal","breakSpeed":3,"breakCost":0.4},"bridgerail":{"r":0.12,"half":1,"h":1.05,"mass":70,"material":"metal","breakSpeed":3.4,"breakCost":0.8,"glance":0.25,"minBreakKg":500}}};
+
+t('propDefaults geeft voor elke oude soort exact de oude waarde', () => {
+  for (const [bronNaam, tabel] of Object.entries(OUD)) {
+    for (const [kind, d] of Object.entries(tabel)) {
+      assert.deepEqual(propDefaults(kind), d, kind);
+      assert.equal(KIND_CLASS[kind].bron, bronNaam, kind + ' bron');
+    }
+  }
+  assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length, 'geen extra of verloren soort');
+});
+
+t('de oude tabellen lezen uit de module', async () => {
+  assert.deepEqual(defaultsOf('prop'), OUD.prop);
+  assert.deepEqual(defaultsOf('clutter'), OUD.clutter);
+  const { PROP_DEFAULTS } = await import('../game/js/breakables.js');
+  assert.deepEqual(PROP_DEFAULTS, OUD.prop);
+  assert.match(bron('breakables.js'), /PROP_DEFAULTS = defaultsOf\('prop'\)/);
+  assert.match(bron('streetclutter.js'), /CLUTTER_PROPS = defaultsOf\('clutter'\)/);
+});
+
+t('elke soort heeft één bestaande klasse, en geen soort heeft er twee', () => {
+  for (const k of Object.keys(KIND_CLASS)) assert.ok(IMPACT_CLASSES[kindClass(k)], k);
+  const src = bron('impactclasses.js');
+  for (const k of Object.keys(KIND_CLASS)) assert.equal(src.split('\n').filter((l) => l.trim().startsWith(k + ': E(')).length, 1, k + ' staat precies één keer in de tabel');
+});
+
+t('klasse L: tot 25 kg en breekt vanaf een tik; klasse Z is vast', () => {
+  for (const [k, e] of Object.entries(KIND_CLASS)) {
+    if (e.klasse === 'L') { assert.ok(e.mass <= 25 && e.breakSpeed <= 1, k); assert.ok(!e.topple && !e.slide || e.mass <= 25, k); }
+    if (e.klasse === 'Z') assert.ok(e.breakSpeed >= 99, k);
+    if (e.klasse === 'M') assert.ok(e.breakSpeed < 99 && e.breakSpeed > 1, k);
+  }
+});
+
+t('impactClassProblems is leeg en vangt een fout', () => {
+  assert.deepEqual(impactClassProblems(), []);
+  assert.ok(impactClassProblems({ x: { klasse: 'L', r: 1, h: 1, mass: 100, breakSpeed: 0.2 } }).length > 0, 'te zware lichte prop');
+  assert.ok(impactClassProblems({ x: { klasse: 'Q', r: 1, h: 1, mass: 1, breakSpeed: 1 } }).length > 0, 'onbekende klasse');
+});
+
+console.log('impactclasses_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));

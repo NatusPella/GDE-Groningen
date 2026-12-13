@@ -11,6 +11,7 @@ import { rand as rnd } from './rng.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { touchesProp } from './flightrules.js';
 import { buildingAt } from './tileplace.js';
+import { defaultsOf } from './impactclasses.js';
 
 // Breakable street props. Owning modules register colliders near the player
 // (addProp/removeProp); vehicles test against them each frame. Below a prop's
@@ -31,27 +32,8 @@ const CAR_KG_PER_M2 = 190;
 const MAX_DRIFT = 8;
 const MAX_SPIN = 3.5;
 
-export const PROP_DEFAULTS = {
-  bench: { r: 0.32, half: 0.7, h: 0.9, mass: 60, material: 'wood', breakSpeed: 2.5, breakCost: 0.8 },
-  bin: { r: 0.3, h: 0.9, mass: 10, material: 'metal', breakSpeed: 0.3, breakCost: 0.1, burst: 'litter' },
-  chair: { r: 0.26, h: 0.9, mass: 5, material: 'plastic', breakSpeed: 0.2, breakCost: 0 },
-  table: { r: 0.38, h: 0.8, mass: 14, material: 'metal', breakSpeed: 0.4, breakCost: 0.2 },
-  parasol: { r: 0.3, h: 2.4, mass: 12, material: 'plastic', breakSpeed: 0.6, breakCost: 0.2 },
-  bike: { r: 0.26, half: 0.42, h: 1.05, mass: 18, material: 'metal', breakSpeed: 0.3, breakCost: 0.1 },
-  rail: { r: 0.14, half: 1, h: 0.45, mass: 35, material: 'metal', breakSpeed: 3, breakCost: 0.6 },
-  stall: { r: 0.95, half: 0.55, h: 2.3, mass: 110, material: 'wood', breakSpeed: 3, breakCost: 1.5, burst: 'produce' },
-  // plaatsnaamborden en wegwijzers (streetfurniture.js): een dunne stalen paal met een bord; vanaf ~13 km/u klapt hij om
-  bord: { r: 0.1, h: 2.2, mass: 30, material: 'metal', breakSpeed: 3.6, breakCost: 0.3, topple: true },
-  lamp: { r: 0.17, h: 5.6, mass: 320, material: 'metal', breakSpeed: 5.5, breakCost: 3, topple: true, burst: 'glass' },
-  trafficlight: { r: 0.16, h: 3.7, mass: 260, material: 'metal', breakSpeed: 5, breakCost: 2.5, topple: true, burst: 'signal' },
-  flitspaal: { r: 0.3, h: 3.5, mass: 420, material: 'metal', breakSpeed: 6.5, breakCost: 3.5, topple: true, burst: 'sparks', wanted: true },
-  tree: { r: 0.28, h: 6, mass: 600, material: 'foliage', breakSpeed: 10, breakCost: 4, topple: true, burst: 'leaves' },
-  // the ring's steel crash barriers and the fences along its cuttings
-  // (elevation.js wall pieces): like a bridge railing, a car at speed or
-  // scraping along hard knocks a section out
-  vangrail: { r: 0.14, half: 1, h: 0.8, mass: 90, material: 'metal', breakSpeed: 4.5, breakCost: 1.2, glance: 0.25, minBreakKg: 500 },
-  hek: { r: 0.08, half: 1, h: 1.1, mass: 40, material: 'metal', breakSpeed: 3.4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 },
-};
+// De waarden staan in impactclasses.js (de ene tabel van botsklassen).
+export const PROP_DEFAULTS = defaultsOf('prop');
 
 const grid = new SpatialGrid(GRID);
 let propCount = 0;
