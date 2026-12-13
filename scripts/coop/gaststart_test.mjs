@@ -137,9 +137,9 @@ const uitSlots = (log) => log.filter(([, b]) => b.f === 'uit').map(([s]) => s).s
 }
 {
   const { world } = nepWereld();
-  world.wanted = 2;
+  world.wanted = 0; world.coopWanted = { 1: 2 }; // gezocht is per speler (audit B5): de vrager telt
   check('politie op de hielen: duidelijke melding', !vraag(world, 1, 'kartbaan') && /politie/.test(world.meldingen[0][1]), JSON.stringify(world.meldingen));
-  world.wanted = 0; world.meldingen.length = 0;
+  world.wanted = 0; world.coopWanted = {}; world.meldingen.length = 0;
   let missie = true;
   registerBusyProbe('mission', () => missie);
   check('een opdracht loopt: Er loopt al een opdracht. Wacht of doe mee.', !vraag(world, 1, 'kartbaan') && world.meldingen[0][1] === 'Er loopt al een opdracht. Wacht of doe mee.', JSON.stringify(world.meldingen));
