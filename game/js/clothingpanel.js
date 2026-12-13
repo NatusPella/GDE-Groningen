@@ -6,6 +6,7 @@
 // vijf outfits, en de sets die compleet zijn.
 import { SLOTS, SLOT_IDS, SPORT_IDS, PROFILES, RARITY, SETS, LOOKS, setsFor, parsePiece, pieceLabel, pieceSlot, colorHex, colorName } from './clothingdata.js';
 import { soundForSlot } from './clothingsfx.js';
+import { disguiseStars, pieceDisguises, DISGUISE_TEXT } from './disguise.js'; // golf4-g2: alleen een ander bovenstuk of een hele set haalt een ster weg
 import {
   ownsPiece, ownedPieces, givePiece, effectiveWorn, wornPieces, wearPiece, takeOffSlot, takeOffBlock, wearSet, setPriceFor, missingOf, setBonus,
   presetsOf, presetCode, savePreset, wearPreset, getBody, setBody, shopStock, shopProfiles, shopPrice, saleOn, wornMatches, ownsAll, clothingStats,
@@ -97,9 +98,9 @@ function wardrobeItem(ctx, piece) {
       }
       const r = wearPiece(ch, piece);
       if (!r.ok) return null;
-      const lost = ctx.apply(1);
+      const lost = ctx.apply(pieceDisguises(x.item.slot) ? 1 : 0);
       wore(ctx, piece);
-      return `${x.item.label} aan${lost ? '. De politie herkent je niet meer zo goed!' : ''}`;
+      return `${x.item.label} aan${lost ? '. ' + DISGUISE_TEXT : ''}`;
     },
   };
 }
@@ -163,7 +164,7 @@ export function wardrobeSections(ctx) {
         tag: presetIsWorn(ch, i) ? 'Aan' : '',
         preview: ctx.previewOf({ ...p.worn }),
         disabled: presetIsWorn(ch, i) ? 'Heb je al aan' : '',
-        buy() { const r = wearPreset(ch, i); if (!r.ok) return null; ctx.apply(1); ctx.sound && ctx.sound('clothes_rustle'); return outfitMessageFor(p.name, r.missing); },
+        buy() { const voor = wornPieces(ch); const r = wearPreset(ch, i); if (!r.ok) return null; ctx.apply(disguiseStars(voor, wornPieces(ch), { ch, stealth: setBonus(ch).stealth })); ctx.sound && ctx.sound('clothes_rustle'); return outfitMessageFor(p.name, r.missing); },
       } : null)).filter(Boolean),
     });
   }
@@ -239,9 +240,9 @@ function shopItem(ctx, piece, shopKey) {
       }
       const r = wearPiece(ch, piece);
       if (!r.ok) return null;
-      const lost = ctx.apply(1);
+      const lost = ctx.apply(pieceDisguises(x.item.slot) ? 1 : 0);
       wore(ctx, piece);
-      return (owned ? `${x.item.label} aangetrokken` : `${x.item.label} gekocht en meteen aan`) + (lost ? '. De politie herkent je niet meer zo goed!' : '');
+      return (owned ? `${x.item.label} aangetrokken` : `${x.item.label} gekocht en meteen aan`) + (lost ? '. ' + DISGUISE_TEXT : '');
     },
   };
 }

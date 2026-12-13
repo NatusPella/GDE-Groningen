@@ -1,4 +1,6 @@
 import { hoofdspeler } from './players.js';
+import { effectiveWorn } from './clothing.js'; // golf4-g2: te voet kent de politie je bovenstuk
+import { outfitSignature } from './disguise.js';
 // Signalement (#43, steps 4 and 5): what the police are told about you. A
 // witness' call (pedestrians.js) or a seen crime notes the vehicle you are in
 // (which one, what colour) or, on foot, that you are on foot. When you are
@@ -7,10 +9,15 @@ import { hoofdspeler } from './players.js';
 // faster. Pure logic; police.js applies the factor.
 export const MISMATCH_DECAY = 2.5;
 
+// golf4-g2: het bovenstuk (jas en shirt) dat je aan had toen de politie je zag; te voet telt het mee in het signalement
+function outfitOf(world) {
+  try { const p = hoofdspeler(world); return outfitSignature(effectiveWorn(p && p.character)); } catch (e) { return ''; }
+}
+
 export function profileOf(world) {
   const v = world && hoofdspeler(world) && hoofdspeler(world).inVehicle;
-  if (!v) return { vehicle: null, color: null };
-  return { vehicle: v.id ?? v.uid ?? v.name ?? (v.model && v.model.name) ?? 'voertuig', color: v.color || (v.model && v.model.color) || null, ref: v };
+  if (!v) return { vehicle: null, color: null, outfit: outfitOf(world) };
+  return { vehicle: v.id ?? v.uid ?? v.name ?? (v.model && v.model.name) ?? 'voertuig', color: v.color || (v.model && v.model.color) || null, ref: v, outfit: outfitOf(world) };
 }
 
 // Does what you are in now still fit the description? No description: it fits.
@@ -19,6 +26,8 @@ export function fitsProfile(profile, world) {
   const now = profileOf(world);
   if (profile.ref && now.ref && profile.ref !== now.ref) return false;
   if ((profile.vehicle === null) !== (now.vehicle === null)) return false;
+  // golf4-g2: te voet (en zonder voertuig in het signalement) zoekt de politie iemand in deze jas en dit shirt
+  if (profile.vehicle === null && typeof profile.outfit === 'string' && profile.outfit !== now.outfit) return false;
   return profile.color === now.color;
 }
 
@@ -36,10 +45,13 @@ export function decayFactor(profile, world) {
 // description (HUD feedback, #43 step 7): says what the police are looking for.
 export const MISMATCH_HINT = 'De politie zoekt je oude voertuig. Dit is een andere: blijf uit het zicht.';
 export const ON_FOOT_HINT = 'De politie zoekt je voertuig. Te voet ben je moeilijker te vinden: blijf uit het zicht.';
+export const OUTFIT_HINT = 'De politie zoekt iemand in andere kleren. Blijf uit het zicht, dan vergeten ze je sneller.'; // golf4-g2
 export function hintFor(profile, world, hinted) {
   if (!profile || hinted) return null;
   if (fitsProfile(profile, world)) return null;
-  return profileOf(world).vehicle === null ? ON_FOOT_HINT : MISMATCH_HINT;
+  const nu = profileOf(world);
+  if (profile.vehicle === null && nu.vehicle === null) return OUTFIT_HINT;   // golf4-g2: je bent nog steeds te voet, maar anders gekleed
+  return nu.vehicle === null ? ON_FOOT_HINT : MISMATCH_HINT;
 }
 
 

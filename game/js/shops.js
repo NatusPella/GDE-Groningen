@@ -48,6 +48,7 @@ import { makeHeli, registerHelipad } from './heliflight.js';
 import { buildHelipadMesh, buildHeliMesh } from './heli3d.js';
 import { noteMoney, quotumNeem, quotumVandaag } from './finance.js';
 import { PAWN_RESALE, PAWN_PER_DAY, paintCost } from './economy.js';
+import { disguiseStars, pieceDisguises } from './disguise.js'; // golf4-g2: alleen een ander bovenstuk of een hele set haalt een ster weg
 import { repairPriceOf } from './reparatieprijs.js';
 import { euro } from './geldtekst.js';
 import { winkelMagVoorGast, MELDING_WINKEL } from './coopgast.js';
@@ -1593,22 +1594,24 @@ function cycleOutfit(world, dir = 1) {
   if (storyLookKey()) { world.addMessage('Het verhaal bepaalt nu wat je aanhebt', 3); return false; }
   if (kitActive(currentChar(world))) { world.addMessage('Je draagt het clubtenue; na de wedstrijd krijg je je eigen kleren terug', 3); return false; }
   const ch = currentChar(world);
+  const voor = wornPieces(ch);
   const r = cyclePreset(ch, dir);
   if (!r.ok) { world.addMessage(r.reason, 3.5); return false; }
   if (!syncHeistOutfit()) applyLooks();
   clothesRustle(world);
-  shakeWanted(world, 1);
+  shakeWanted(world, disguiseStars(voor, wornPieces(ch), { ch, stealth: setBonus(ch).stealth })); // golf4-g2: alleen een ander bovenstuk of een hele set telt
   clothingSfx(world, 'clothes_rustle');
   world.addMessage(outfitMessageFor(r.name, r.missing || []), 2.5);
   return true;
 }
 
-export function wearClothing(world, ch, piece) {
+export function wearClothing(world, ch, piece, { heleSet = false } = {}) {
   const r = wearPiece(ch, piece);
   if (!r.ok) return r.reason;
   if (!syncHeistOutfit()) applyLooks();
   clothesRustle(world);
-  shakeWanted(world, 1);
+  const px = parsePiece(piece);
+  shakeWanted(world, heleSet ? Math.max(1, setBonus(ch).stealth) : px && pieceDisguises(px.item.slot) ? 1 : 0); // golf4-g2: een bandje of bril is geen vermomming
   return `${(parsePiece(piece) || { item: { label: 'Kleding' } }).item.label} aan`;
 }
 export function takeOffClothing(ch, slot) {
@@ -1672,6 +1675,7 @@ export function openHairCounter(world, name = 'Kapsalon') {
 }
 
 function shakeWanted(world, stars) {
+  if (!(stars > 0)) return false;   // golf4-g2: geen ander bovenstuk, geen vermomming: ook geen afkoeltijd en geen vraag aan de host
   // Samen spelen (G45): de sterren van een gast staan bij de host (coopgezocht.js); hij vraagt het daar, de host beslist met dezelfde regels
   if (world.coopRole === 'client') return typeof world.coopVermom === 'function' ? !!world.coopVermom(stars) : false;
   if (world.wanted <= 0 || policeWatching(world) || cooldownBusy(world.time, state.lastStealthAt, OUTFIT_WANTED_COOLDOWN)) return false;
