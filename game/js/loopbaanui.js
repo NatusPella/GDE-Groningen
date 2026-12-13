@@ -10,6 +10,7 @@ import { vervoerGids } from './vervoer.js';
 import { luchtGids } from './airstory.js';
 import { waterGids } from './boatcareer.js';
 import { truckGuide } from './truckcareer.js';
+import { vrachtPaneelHtml, vrachtOogst, bindVrachtPaneel } from './vrachtui.js'; // de beurs, het wagenpark en het konvooi van de vrachtloopbaan (#1570)
 import { getProfiel, startLoopbaan } from './loopbaanlive.js';
 import { SIDE_JOBS } from './sidejobs.js';
 import { fillBars } from './motion.js';
@@ -443,6 +444,7 @@ function detailHtml(profiel, id, w = null) {
     (gestartNu ? start : '') +
     bezigheden +
     (vaardigheid || kaartjes || dienst ? `<div class="lb-blok">${vaardigheid}${kaartjes}${dienst}</div>` : '') +
+    (id === 'vracht' && gestartNu ? vrachtBlok(d.niveau) : '') +
     landbouwGidsHtml(id) + vervoerGidsHtml(id, d.niveau) + '</div></div>';
 }
 
@@ -462,6 +464,11 @@ function bezighedenHtml(id, v, banen) {
     `<button type="button" class="m-bt lb-doel" data-goto="${link.id}">${esc(link.knop)}</button></li>`);
   if (!rijen.length) return '<h3 class="m-eb">Bezigheden</h3><p class="mut lb-leeg">Geen aparte bijbaan: je verdient hier met het spel zelf.</p>';
   return `<h3 class="m-eb">Bezigheden</h3><ul class="lb-banen">${rijen.join('')}</ul>`;
+}
+
+// De vrachtschermen (vrachtui.js) onder het vak Vrachtwagen: eerst de afgeronde ritten van ingehuurde chauffeurs in de portemonnee, dan tekenen.
+function vrachtBlok(niveau) {
+  try { vrachtOogst(wereld); return vrachtPaneelHtml(wereld, niveau); } catch (e) { console.error(e); return ''; }
 }
 
 let wereld = null;
@@ -520,6 +527,8 @@ export function renderLoopbaanPanel(el, sluit = null, w = null) {
       const b = e.target.closest('[data-vak]');
       if (b) kies(b.dataset.vak);
     });
+    // de schermen van de vrachtloopbaan: een eigen klik-afhandelaar; na een actie tekent het hele paneel opnieuw (de stand staat in vrachtstaat.js)
+    bindVrachtPaneel(el, wereld, () => L.niveauVoorVak(getProfiel(), 'vracht'), () => { const f = document.activeElement && document.activeElement.dataset ? { a: document.activeElement.dataset.vrAct, d: document.activeElement.dataset.vrData, t: document.activeElement.dataset.vrTab } : {}; renderLoopbaanPanel(el, sluit, wereld); const sel = f.t ? `[data-vr-tab="${f.t}"]` : f.a ? `[data-vr-act="${f.a}"]${f.d !== undefined ? `[data-vr-data="${f.d}"]` : ''}` : ''; const h = sel && el.querySelector(sel); if (h && h.focus) h.focus(); });
     el.addEventListener('focusin', (e) => {
       const b = e.target.closest && e.target.closest('[data-vak]');
       if (b) kies(b.dataset.vak);

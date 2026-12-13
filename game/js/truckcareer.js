@@ -91,7 +91,17 @@ const INTRO = [
   ['Planner Reinder', 'Eerst koppelen: achteruit eronder tot hij klikt. Dan laden, rijden en lossen. Geen inklappers, dan zijn we vrienden.'],
 ];
 const talk = (regels) => regels.map(([speaker, text]) => ({ speaker, text, voice: null, channel: 'stem', textOnly: true }));
-export function introTalk(vak, { seen = false } = {}) { return seen || vak !== TRUCK_VAK ? [] : talk(INTRO); }
+// Na het Loket (het eerste echte baantje van Tammo en Tessa, vak Kantoor): een vrije keuze voor een verzonnen bedrijf; zij kiezen Hunze Vrachtvervoer. Wie het Loket
+// niet deed hoort alleen Reinder. Vier korte regels, nooit een eis.
+const NA_LOKET = [
+  ['Anita', 'Een jaar stempels was genoeg. Dit is een jaar weg.'],
+  ['Tammo', 'Ik had liever een bank met stuur. Dit komt dichtbij.'],
+  ['Planner Reinder', 'Hunze Vrachtvervoer, Reinder. De dame van het Loket belde: twee mensen, een oplegger, een planning. Jullie dus.'],
+];
+export function introTalk(vak, { seen = false, naLoket = false } = {}) {
+  if (seen || vak !== TRUCK_VAK) return [];
+  return talk(naLoket ? [...NA_LOKET, ...INTRO] : INTRO);
+}
 
 // --- rank moments (rank 2 to 6) ---------------------------------------------------------------------------------------------------------------------
 // 'Anita' is the speech key of Tessa (on screen Tessa). Every line at most 25 words, three to five lines.

@@ -47,4 +47,10 @@ t('introductie alleen voor wie hem niet zag', () => {
   assert.deepEqual(T.introTalk('vracht', { seen: true }), []);
   assert.deepEqual(T.introTalk('bus'), []);
 });
+t('na het Loket komt een verwijzing van Tessa en Tammo mee, zonder Loket niet', () => {
+  const met = T.introTalk('vracht', { naLoket: true }), zonder = T.introTalk('vracht');
+  assert.equal(met.length, zonder.length + 3); assert.match(met[0].text, /stempels/);
+  assert.deepEqual(T.introTalk('vracht', { naLoket: true, seen: true }), []);
+  for (const r of met) assert.ok(r.text.split(/\s+/).length <= 25);
+});
 console.log(`truckcareer_test: ${n} tests`);

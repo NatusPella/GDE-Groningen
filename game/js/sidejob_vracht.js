@@ -351,6 +351,8 @@ export default {
     } else d.prev = { x: v.x, y: v.y, angle: v.angle, kx: tr.kx, ky: tr.ky, ta: tr.angle, jack: tr.jackknifed };
     poseTrailer(tr, v);
     d.road.t += dt;
+    // wat de schermen en de overdracht van een oplegger (vrachtkonvooinet.js) van deze rit moeten weten
+    world.vrachtJob = { order: d.order, doneFrac: d.nav && d.nav.route && d.nav.route.length > 0 ? Math.min(1, (d.navS || 0) / d.nav.route.length) : 0, leg: d.overname ? d.overname.leg : 0, priceLeft: d.order.price, speed: Math.abs(v.speed), phase: d.phase };
     if (d.phase === 'haul') wegStap(dt, c); // de weg: rijtijden, diesel, flitser (vrachtrit.js roadStep)
     if (tr.jackknifed && !d.jack) {
       d.jack = true;
@@ -466,6 +468,7 @@ export default {
   },
 
   stop(c) {
+    if (c.world && c.world.vrachtJob) c.world.vrachtJob = null;
     if (c.vehicle && c.data.base) Object.assign(c.vehicle.model, c.data.base); // de eigen truck houdt zijn eigen prestaties (#492)
     clearTrailer(c);
   },
