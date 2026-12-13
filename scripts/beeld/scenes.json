@@ -437,6 +437,40 @@
           "eval": "const WL = await import('/js/waterlevels.js');\nconst poly = WL.waterPolyAt(world.map, -1468, 734, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst bt = M.veh.spawnBoatOnWater(world.map, poly, Math.random);\nif (!bt) throw new Error('geen boot gemaakt');\nbt.perfTemp = true; bt.x = -1468; bt.y = 734; if (!world.vehicles.includes(bt)) world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(-1268, 657, 'Doel op het water');\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute');\ncam({ x: bt.x - 25, y: bt.y - 25, z: groundZ(bt.x, bt.y) + 16 }, { x: bt.x + 40, y: bt.y - 20, z: groundZ(bt.x, bt.y) }, 60);\nfor (let k = 0; k < 30; k++) await advance({ capture: false });"
         }
       ]
+    },
+    {
+      "id": "p12-gast-cabine",
+      "titel": "Gast als machinist: het eigen cabine-HUD met hendel, snelheid en volgende halte (#1584)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 10.0
+        },
+        {
+          "eval": "const TC = await import('/js/treincabine.js');\nconst GC = await import('/js/gastcabine.js');\nconst cab = TC.newCab(); cab.lever = 3;\nconst bv = { name: 'Groningen Hoofdstation', toStop: 1800, dueIn: 95, depIn: null, delay: '0:00', tooFast: false, brakeFrac: 0.2, stopIndex: 1, stopCount: 5, delayS: 0, limitKmh: 100, doors: false, faults: 0, storing: null, done: false };\nworld.coopTreinHudView = TC.cabView(cab, 22, bv, 31.9);\nfor (let k = 0; k < 10; k++) { GC.gastCabineTik(world); await advance({ capture: false }); }"
+        }
+      ]
+    },
+    {
+      "id": "p12-gast-meerijden",
+      "titel": "Trein van een gast met een conducteur aan boord, en de HUD van de gast (#1584)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 10.0
+        },
+        {
+          "eval": "const ST = await import('/js/stationtravel.js');\nconst R = await import('/js/treinrijders.js');\nconst CT = await import('/js/cooptrein.js');\nconst GC = await import('/js/gastcabine.js');\nconst stn = ST.getStationsForRender().find((q) => /Hoofdstation/.test(q.name)) || ST.getStationsForRender()[0];\nif (!stn) throw new Error('geen station bekend');\nplacePlayer(stn.x, stn.y);\nawait settle({ frames: 60, max: 2400 });\nconst hier = ST.stationOptiesBij(stn.x, stn.y);\nif (!hier || !hier.opties.length) throw new Error('geen dienst bij dit station');\nconst lijf = (x, y) => ({ x, y, z: 0, gz: 0, vx: 0, vy: 0, vz: 0, angle: 0, radius: 0.35, state: 'alive', health: 100, inVeh: null, input: { mx: 0, my: 0, buttons: 0, yaw: 0 } });\nworld.coopFigures = { 1: lijf(stn.x, stn.y), 2: lijf(stn.x + 1, stn.y + 1) };\nworld.coopMeld = world.coopMeld || (() => {}); world.coopTreinMeld = world.coopTreinMeld || (() => {});\nconst r = R.gastStartDienst(world, 1, hier.opties[0].key);\nif (!r.ok) throw new Error('de dienst startte niet: ' + r.reden);\nconst t = r.trein;\nR.gastToetsen(world, 1, { d: [], p: ['backspace'] });\nfor (let k = 0; k < 6; k++) { R.tikRijders(world, 1 / 30); await advance({ capture: false }); }\nt.v = 0; t.pv = 0;\nconst wg = t.cars[t.cars.length >> 1];\nObject.assign(world.coopFigures[2], { x: wg.x + 3, y: wg.y + 3 });\nCT.treinGebruik(world, 2);\nfor (let k = 0; k < 6; k++) { R.tikRijders(world, 1 / 30); CT.treinTick(world); await advance({ capture: false }); }\nconst ctx = R.rijderVan(world, 1);\nworld.coopTreinHudView = ctx && ctx.wereld.treinHudView;\nGC.gastCabineTik(world);\nconst c0 = t.cars[t.cars.length >> 1];\ncam({ x: c0.x + 14, y: c0.y - 14, z: groundZ(c0.x, c0.y) + 4 }, { x: c0.x, y: c0.y, z: groundZ(c0.x, c0.y) + 1.6 }, 62);\nfor (let k = 0; k < 20; k++) await advance({ capture: false });"
+        }
+      ]
     }
   ]
 }

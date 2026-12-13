@@ -13,6 +13,7 @@ await import('../../game/js/treindienststart.js'); // zet de haken van treinrijd
 const R = await import('../../game/js/treinrijders.js');
 const M = await import('../../game/js/machinist.js');
 const TD = await import('../../game/js/traindrive.js');
+const CT = await import('../../game/js/cooptrein.js');
 const { stationOpties } = await import('../../game/js/ovmissie.js');
 
 let n = 0, fails = 0;
@@ -38,7 +39,7 @@ const stationVan = (k) => ({ name: k.r.stops[k.idx].name, short: 'T', x: 0, y: 0
 const opties = kies.map((k) => stationOpties(stationVan(k)).find((o) => o.dir === 1));
 ok(opties.every(Boolean), 'elke lijn heeft een dienst vooruit');
 
-const meldingen = [], delen = [], tekens = [];
+const meldingen = [], delen = [], tekens = [], huds = [];
 const lijf = (x, y) => ({ x, y, z: 0, gz: 0, vx: 0, vy: 0, vz: 0, angle: 0, radius: 0.35, state: 'alive', health: 100, inVeh: null, input: { mx: 0, my: 0, buttons: 0, yaw: 0 } });
 const host = {
   map: K.map, vehicles: [], pedestrians: [], companion: null, time: 0, clock: 10, money: 500, wanted: 0, calendar: { day: 1 },
@@ -47,7 +48,8 @@ const host = {
   coopMeld(slot, t) { meldingen.push([slot, t]); },
   coopDeel(bedrag, info) { delen.push({ bedrag, info }); return 1; },
   coopTreinMeld(slot, aan, rol, t) { tekens.push({ slot, aan, rol, route: t && t.route && t.route.name }); },
-  coopFigures: { 1: lijf(5000, 5000), 2: lijf(5000, 5010) },
+  coopTreinHud(slot, v) { huds.push({ slot, v }); },
+  coopFigures: { 1: lijf(5000, 5000), 2: lijf(5000, 5010), 3: lijf(5000, 5020) },
   input: { wasPressed: () => false, consume() {}, isDown: () => false, mouse: { dx: 0, dy: 0 }, reset() {} },
 };
 host.input.reset = () => {};
@@ -103,6 +105,52 @@ ok(Math.abs(t2.c - c20) < 5, 'de trein van gast 2 staat stil: zijn toetsen zijn 
 const auto = Math.hypot(host.coopFigures[1].x - t1.cars[t1.cab > 0 ? 0 : t1.cars.length - 1].x, host.coopFigures[1].y - t1.cars[t1.cab > 0 ? 0 : t1.cars.length - 1].y);
 ok(auto < 15, `het lichaam van gast 1 zit in de cabine van zijn trein (${auto.toFixed(1)} m)`);
 ok(Math.hypot(host.coopFigures[2].x - t2.cars[t2.cab > 0 ? 0 : t2.cars.length - 1].x, host.coopFigures[2].y - t2.cars[t2.cab > 0 ? 0 : t2.cars.length - 1].y) < 15, 'het lichaam van gast 2 zit in zijn eigen cabine');
+
+
+// 4b. het cabine-HUD van de gast: de host stuurt de afbeelding naar zijn eigen scherm (niets op het scherm van de host)
+const h1 = huds.filter((x) => x.slot === 1 && x.v);
+ok(h1.length > 10, `gast 1 krijgt zijn cabine-HUD als bericht (${h1.length}x)`);
+const hl = h1.map((x) => x.v).find((q) => q.lever > 0 && q.kmh > 0) || h1[0].v; // de waakzaamheidsrem greep na een minuut zonder K (echt gedrag): zoek een frame onderweg
+ok(Number.isFinite(hl.kmh) && hl.lever > 0 && hl.service === true && hl.next && typeof hl.next.name === 'string', 'het HUD toont snelheid, hendelstand, dienst en volgende halte');
+ok(!huds.some((x) => x.slot === 2 && x.v && x.v.lever > 0), 'het HUD van gast 2 toont zijn eigen hendel (nul), niet die van gast 1');
+ok(h1.every((x) => x.slot === 1) && !huds.some((x) => x.slot === 0), 'er gaat niets naar de host');
+
+// 4c. geen toetsen meer (menu open, verbinding weg): de hendel blijft niet hangen
+R.gastToetsen(host, 1, { d: ['w'], p: [] });
+for (let i = 0; i < 40; i++) { host.time += 1 / 30; R.tikRijders(host, 1 / 30); RW.updateRailway(1 / 30, host); }
+ok(R.rijderVan(host, 1).toets.size === 0, 'zonder toetsbericht vervallen de vastgehouden toetsen na een seconde');
+
+// 4d. meerijders: de dienst stoppen (Backspace), dan stapt gast 3 in de trein van gast 1 en gast 1 rijdt door
+R.gastToetsen(host, 1, { d: [], p: ['backspace'] });
+for (let i = 0; i < 5; i++) { host.time += 1 / 30; R.tikRijders(host, 1 / 30); RW.updateRailway(1 / 30, host); }
+t1.v = 0; t1.pv = 0;
+const wagen = t1.cars[t1.cars.length >> 1];
+Object.assign(host.coopFigures[3], { x: wagen.x + 3, y: wagen.y + 3 });
+const g = CT.treinGebruik(host, 3);
+ok(g.gedaan && g.rol === 'conducteur', 'gast 3 stapt in de trein van gast 1 als conducteur: ' + JSON.stringify(g));
+ok(t1.crew.machinist === 1 && t1.crew.conducteur === 3, 'gast 1 blijft de machinist, gast 3 is zijn conducteur');
+ok(tekens.some((x) => x.slot === 3 && x.aan && x.route === t1.route.name), 'gast 3 hoort van welke trein hij meerijdt (die van gast 1)');
+R.tikRijders(host, 1 / 30); CT.treinTick(host);
+const ontbreekt = Math.hypot(host.coopFigures[3].x - wagen.x, host.coopFigures[3].y - wagen.y);
+ok(ontbreekt < 12, `gast 3 staat op een wagen van de trein van gast 1 (${ontbreekt.toFixed(1)} m)`);
+CT.treinGebruik(host, 3); // opnieuw E: uitstappen bij stilstand
+ok(!t1.crew || t1.crew.conducteur !== 3, 'gast 3 stapt weer uit');
+ok(!CT.treinVanSlot(host, 3), 'en zit niet meer in een trein');
+CT.treinGebruik(host, 3);
+// de deurvlag van de conducteur komt bij de rijder van gast 1 aan, niet bij de wereld van de host
+CT.zetDeurWaak ? 0 : 0;
+R.zetDeurWaak(host, t1, 'deur');
+ok(R.rijderVan(host, 1).wereld.coopTreinDeur === true && !host.coopTreinDeur, 'O van de conducteur gaat naar de machinist-gast, niet naar de host');
+// het loon gaat naar de machinist en zijn meerijder, niet naar de host
+delen.length = 0;
+M.dienstBeloning(R.rijderVan(host, 1).wereld, 40, 10);
+ok(delen.length === 1 && delen[0].info.slots.includes(1) && delen[0].info.slots.includes(3) && !delen[0].info.slots.includes(0), 'het loon gaat naar machinist en conducteur (1 en 3), niet naar de host');
+CT.treinGebruik(host, 3); // uitstappen voor de rest van de test
+if (t1.crew && t1.crew.conducteur === 3) CT.treinGebruik(host, 3);
+
+// 4e. de uitstap-E hangt niet aan het scherm van de host (winkel of filmpje): de rijder stapt op zijn eigen toets uit
+const bron = fs.readFileSync(new URL('../../game/js/treinrijders.js', import.meta.url), 'utf8');
+ok(!/shopui|cinematics|isShopOpen|isCinematicActive/.test(bron), 'treinrijders.js leest geen winkel- of filmstatus van de host');
 
 // 5. de beloning is van de gast die reed, niet van de host
 const geldVoor = host.money;

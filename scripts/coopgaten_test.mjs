@@ -284,7 +284,7 @@ t('#492: de machinist betaalt elk crewlid één keer; de conducteur bedient O en
   assert.match(cg, /gastTrein\(world, 'waak'\)/);
   const cn = bron('coopnet.js');
   assert.match(cn, /treinMay\(crew, van, body\.a === 'deur' \? 'deuren' : 'waak'\)/, 'de host controleert de rol');
-  assert.match(cn, /world\.coopTreinDeur = true/, 'en zet de deurvlag');
+  assert.match(cn, /zetDeurWaak\(world, treinVanGast/, 'en zet de deurvlag (op de trein van de gast, #1584)');
 });
 
 // ------------------------------------------------------------------ #367

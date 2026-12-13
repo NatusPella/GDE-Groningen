@@ -13,6 +13,7 @@ import { guestDropNear } from './weapondrops.js';
 import { pickupPlan } from './roadragerules.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
+import { gastCabineTik } from './gastcabine.js'; // het eigen cabine-HUD van een gast die zelf een trein bestuurt (#1584)
 import { isShopOpen } from './shopui.js';
 import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets, keuzePaneel } from './coopgast.js';
 import { gastWapenTik } from './coopwapen.js';
@@ -138,6 +139,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (input.wasPressed('o') && world.coopHostMissie && world.coopHostMissie.actief) world.addMessage(`${openerNaam(world.coopRoster, true)} bepaalt of de verhaalstap wordt overgeslagen.`, 3); // een verhaalstap overslaan kan alleen wie het spel opende (#434)
   if (input.wasPressed('o') && world.coopInVoertuig && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastBus(world, 'deur'); } // de deuren van de bus: alleen het hulpje of de chauffeur (coopbus.js, #444)
   const inTrein = !!(world.coopTrein && world.coopTrein.aan); // je rijdt mee in de trein van de gastheer (#492)
+  gastCabineTik(world);
   if (inTrein && world.coopTrein.rol === 'machinist') gastRijToetsen(world, input, dt); // je bestuurt zelf een trein (#1584): de host rijdt hem met jouw toetsen
   if (input.wasPressed('o') && inTrein && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastTrein(world, 'deur'); } // de deuren: de conducteur (#492)
   if (input.wasPressed('k') && inTrein) { input.consume('k'); gastTrein(world, 'waak'); } // de waakzaamheidsknop: de conducteur (#492)

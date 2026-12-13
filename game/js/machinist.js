@@ -35,12 +35,19 @@ let hud = null;
 export const neemDienstStaat = () => ({ svc, board, hud });
 export function zetDienstStaat(st) { svc = st ? st.svc || null : null; board = st ? st.board || null : null; hud = st ? st.hud || null : null; }
 // Een gast heeft op het scherm van de host geen bord en geen cabine-HUD: zijn meldingen gaan naar hem (gastWereld).
+// Wel een afbeelding van wat het HUD zou tonen, op de schaduwwereld van de gast: treinrijders.js stuurt die naar zijn eigen scherm.
+const maakGastHud = (world) => ({
+  show() {}, hide() { world.treinHudView = null; world.treinHudUitslag = null; },
+  set(v) { world.treinHudView = v; world.treinHudUitslag = null; }, intro() {},
+  result(r, pay, abandoned) { world.treinHudUitslag = { r, pay, abandoned: !!abandoned }; },
+});
 const STIL = { show() {}, hide() {}, set() {}, intro() {}, result() {} };
 const isGastRijder = (world) => !!(world && world.gastWereld && world.sideJobOwner > 0);
 
 const HELP_METER = 'Balk: remweg tegenover de afstand tot de halte (rood: nu remmen)';
-const HELP_CAB = `${key('W')}${key('S')} hendel &middot; ${key('K')} waak &middot; ${key('O')} deuren &middot; ${key('G')} dienst &middot; ${key('BACKSPACE')} stoppen`; // #625: de kern; de rest staat in Besturing > Hulp
+export const HELP_CAB = `${key('W')}${key('S')} hendel &middot; ${key('K')} waak &middot; ${key('O')} deuren &middot; ${key('G')} dienst &middot; ${key('BACKSPACE')} stoppen`; // #625: de kern; de rest staat in Besturing > Hulp
 // #625: de intro blijft binnen het HUD-kaartbudget; de volledige bediening staat in HELP_CAB en Besturing > Hulp.
+export const HULP_UITSLAG = `${key('G')} nieuwe dienst &middot; ${key('Backspace')} sluiten`; // de regel onder de uitslag, ook voor het scherm van een gast
 const INTRO = `<b>TREIN BESTUREN</b>${key('W')} tractie, ${key('S')} rem, ${key('Spatie')} noodrem. ${key('K')} waakzaamheid, ${key('O')} deuren, ${key('G')} dienst.`;
 
 // The service as the map layer reads it (missionmaplive.js, #180): the halten
@@ -168,9 +175,11 @@ function deuren(world, t) {
 export function dienstBeloning(world, pay, xp = 0) {
   if (isGastRijder(world)) { // #1584: de gast die zelf rijdt krijgt het volle bedrag en de XP in zijn eigen spel; de host niets
     const slot = world.sideJobOwner | 0;
-    const bonus = metGroepsbonus(pay, 1);
+    const crew = world.trainDriving && world.trainDriving.crew;
+    const slots = [...new Set([slot, ...(crew ? Object.keys(splitReward(crew, pay)).map(Number).filter((q) => q > 0) : [])])]; // de gast en zijn meerijders
+    const bonus = metGroepsbonus(pay, slots.length);
     if (!(bonus > 0) || !world.coopDeel) return 0;
-    world.coopDeel(bonus, { ...loopbaanDeel('trein', bonus, xp), slots: [slot] });
+    world.coopDeel(bonus, { ...loopbaanDeel('trein', bonus, xp), slots });
     return bonus;
   }
   const crew = world && world.trainDriving && world.trainDriving.crew;
@@ -198,7 +207,7 @@ export function updateMachinist(dt, world, t, cab) {
     }
   }
   if (!board) board = isGastRijder(world) ? STIL : createBoard('machinist');
-  if (!hud) hud = isGastRijder(world) ? STIL : createCabHud();
+  if (!hud) hud = isGastRijder(world) ? maakGastHud(world) : createCabHud();
   const vmaxV = t.cfg.vmax * LINE_SPEED_K;
   if (input.wasPressed('g')) {
     input.consume('g');

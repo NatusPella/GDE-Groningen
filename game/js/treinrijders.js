@@ -16,9 +16,14 @@ export function zetRijderHaken(x) { h = { ...h, ...(x || {}) }; }
 const VRIJ_S = 300; // s: zo lang houdt de dienstregeling afstand van het stuk waar de gast begint (zoals treindienststart.js)
 const TOETSEN = new Set(['w', 's', 'a', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'k', 'o', 'g', 'h', 'c', 't', 'e', 'backspace', '1', '2']);
 const MAX_TOETSEN = 24;
+const TOETS_STIL_S = 1; // s zonder toetsbericht: de vastgehouden toetsen vervallen
+const HUD_S = 0.2;      // s tussen twee HUD-berichten naar de gast
 
 
-export const rijders = (world) => world.treinRijders || (world.treinRijders = {});
+export const rijders = (world) => {
+  if (!world.coopRijderTreinen) world.coopRijderTreinen = () => Object.values(world.treinRijders || {}).map((c) => c.wereld.trainDriving).filter(Boolean); // meerijden in elke trein die een speler bestuurt (cooptrein.js)
+  return world.treinRijders || (world.treinRijders = {});
+};
 export const rijderVan = (world, slot) => (world && world.treinRijders ? world.treinRijders[slot] || null : null);
 export const isRijder = (world, slot) => !!rijderVan(world, slot);
 
@@ -42,7 +47,7 @@ function meldAan(w, slot, tekst, s = 3) {
 }
 
 function maakCtx(w, slot) {
-  const ctx = { slot, toets: new Set(), druk: new Set(), dienst: null, cab: { cab: h.newCab(), insideCam: false, hornAt: -Infinity }, wereld: null };
+  const ctx = { slot, laatst: 0, hudSig: '', hudT: 0, toets: new Set(), druk: new Set(), dienst: null, cab: { cab: h.newCab(), insideCam: false, hornAt: -Infinity }, wereld: null };
   const schaduw = Object.create(w);
   schaduw.sideJobOwner = slot;
   schaduw.player = spelerBeeld(lichaamVan(w, slot)); schaduw.lokaalLichaam = schaduw.player; // hoofdspeler(world) is in deze stap de gast
@@ -108,6 +113,7 @@ export function gastToetsen(world, slot, body) {
   const ctx = rijderVan(world, slot);
   if (!ctx || !body) return false;
   const lees = (a) => (Array.isArray(a) ? a.slice(0, MAX_TOETSEN).map((k) => String(k).toLowerCase()).filter((k) => TOETSEN.has(k)) : []);
+  ctx.laatst = world.time || 0;
   ctx.toets = new Set(lees(body.d));
   for (const k of lees(body.p)) ctx.druk.add(k);
   ctx.wereld.input.reset = () => { ctx.toets.clear(); ctx.druk.clear(); };
@@ -122,6 +128,7 @@ export function ruimRijderOp(world, slot, { buiten = true } = {}) {
   const l = lichaamVan(world, slot); if (l) l.coopTrein = false;
   delete world.treinRijders[slot];
   if (world.coopTreinMeld) world.coopTreinMeld(slot, false, null);
+  if (world.coopTreinHud) world.coopTreinHud(slot, null);
   return true;
 }
 export function ruimAlleRijdersOp(world) { for (const s of Object.keys((world && world.treinRijders) || {})) ruimRijderOp(world, Number(s)); }
@@ -134,6 +141,7 @@ export function tikRijders(world, dt) {
   for (const s of Object.keys(lijst)) {
     const slot = Number(s), ctx = lijst[s], l = lichaamVan(world, slot);
     if (!l || l.state === 'dead' || l.health <= 0) { ruimRijderOp(world, slot); continue; }
+    if ((world.time || 0) - ctx.laatst > TOETS_STIL_S && ctx.toets.size) ctx.toets.clear(); // geen bericht meer (menu, wegvallende verbinding): de hendel blijft niet hangen
     const klaar = !metStaat(ctx, () => { if (ctx.druk.has('e')) h.rijderGebruik(ctx.wereld); return ctx.wereld.trainDriving ? h.updateTrainDriving(dt, ctx.wereld) : false; });
     ctx.druk.clear();
     if (klaar) { // updateTrainDriving stopte zelf (uitgestapt met E, de trein is weg): alleen de registratie opruimen
@@ -141,11 +149,32 @@ export function tikRijders(world, dt) {
       l.coopTrein = false;
       delete lijst[s];
       if (world.coopTreinMeld) world.coopTreinMeld(slot, false, null);
+      if (world.coopTreinHud) world.coopTreinHud(slot, null);
       continue;
     }
+    stuurHud(world, ctx, dt);
     n++;
   }
   return n;
+}
+
+// Het cabine-HUD van de rijder naar zijn eigen scherm: hendel, snelheid, volgende halte en de uitslag (machinist.js zet de
+// afbeelding op zijn schaduwwereld; de host tekent niets). Alleen bij een wijziging, hoogstens 5 keer per seconde.
+function stuurHud(world, ctx, dt, nu = false) {
+  ctx.hudT += dt;
+  const w = ctx.wereld, v = w.treinHudView || null, u = w.treinHudUitslag || null;
+  const sig = JSON.stringify([v, u]);
+  if (sig === ctx.hudSig || (!nu && ctx.hudT < HUD_S)) return;
+  ctx.hudSig = sig; ctx.hudT = 0;
+  if (world.coopTreinHud) world.coopTreinHud(ctx.slot, v ? { ...v, uitslag: u } : null);
+}
+
+// O (deuren) of K (waak) van een conducteur: in de trein van de host op de wereld, in de trein van een gast op diens schaduwwereld
+// (machinist.js en traindrive.js lezen de vlag op de wereld van hun rijder).
+export function zetDeurWaak(world, t, wat) {
+  const ctx = Object.values((world && world.treinRijders) || {}).find((c) => c.wereld.trainDriving === t);
+  const doel = ctx ? ctx.wereld : world;
+  if (wat === 'deur') doel.coopTreinDeur = true; else doel.coopTreinWaak = true;
 }
 
 // De dienst van een rijdende gast, alleen lezen (tests, HUD-melding).
