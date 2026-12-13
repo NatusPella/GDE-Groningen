@@ -94,5 +94,33 @@ const tmp = {}; const t0 = performance.now();
 for (let i = 0; i < 20000; i++) Z.summerLayer(7 + (i % 40), (i % 96) / 4, tmp);
 const us = (performance.now() - t0) / 20;
 ok(us < 40, 'summerLayer kost minder dan 40 microseconden per beeld', `${us.toFixed(1)} us`);
+// --- #1180 bewijs: alle zeven verschijnselen van de opdracht komen voor, als een weerstand zoals het spel hem krijgt ------------
+// hitte, bewolkt, bui met onweer, mist, regenboog, kustbries en een warme avond; elk op een eigen dag en uur, zonder winter.
+{
+  const dagen = []; for (let d = 1; d <= 120; d++) dagen.push(d);
+  const eerste = (f) => { for (const d of dagen) { const r = f(d); if (r) return { d, ...r }; } return null; };
+  const hitte = eerste((d) => { const k = Z.summerLayer(d, 15); return k.kind === 'hitte' && k.heat > 0.7 && k.tempC >= 30 ? { t: k.tempC } : null; });
+  const bewolkt = eerste((d) => { const k = Z.summerLayer(d, 14); return k.kind === 'bewolkt' && k.overcast > 0.4 && k.rain === 0 ? {} : null; });
+  const onweer = eerste((d) => { const b = Z.summerDay(d); if (!b.thunderDay) return null; const k = Z.summerLayer(d, b.showerStart + b.showerLen / 2); return k.thunder && k.rain >= 0.75 ? { uur: b.showerStart } : null; });
+  const mist = eerste((d) => { let m = 0; for (let u = 3; u < 10; u += 0.25) m = Math.max(m, Z.summerLayer(d, u).mist); return m > 0.2 ? { m } : null; });
+  const regenboog = eerste((d) => { const b = Z.summerDay(d); if (b.kind !== 'bui') return null; for (let u = b.showerStart + b.showerLen; u < b.showerStart + b.showerLen + 0.8; u += 0.05) { const k = Z.summerLayer(d, u); if (k.rainbow > 0.3) return { uur: u }; } return null; });
+  const bries = eerste((d) => { const k = Z.summerLayer(d, 14); return k.kind === 'bries' && k.wind >= 0.65 ? { w: k.wind } : null; });
+  const avond = eerste((d) => { const k = Z.summerLayer(d, 21); return k.glow > 0.2 && k.flies > 0 && k.rain === 0 ? { g: k.glow } : null; });
+  const namen = { hitte, bewolkt, onweer, mist, regenboog, bries, avond };
+  for (const [naam, r] of Object.entries(namen)) ok(!!r, `de ${naam} komt voor in de eerste 120 dagen`);
+  console.log('  eerste dag per verschijnsel:', JSON.stringify(Object.fromEntries(Object.entries(namen).map(([k, v]) => [k, v ? v.d : null]))));
+  // de kustbries is aan de kust sterker dan in de stad (combineSummer), en de mist aan de kust dichter (weatherlook mistK)
+  const k = Z.summerLayer(bries.d, 14);
+  const basis = { rain: 0, overcast: 0, mist: 0, thunder: false, windAngle: 0 };
+  ok(Z.combineSummer(basis, k, 'noord').windStrength > Z.combineSummer(basis, k, 'stad').windStrength, 'kustbries: aan zee harder dan in de stad');
+  const ml = lees('../game/js/weatherlook.js');
+  ok(/noord: \{ mistK: 1\.25/.test(ml) && /stad: \{ mistK: 1,/.test(ml), 'ochtendmist: aan de kust dichter dan in de stad');
+  // een bui geeft in combineSummer echt regen en onweer, en na de bui verdwijnt hij
+  const b = Z.summerDay(onweer.d), mid = Z.summerLayer(onweer.d, b.showerStart + b.showerLen / 2);
+  const st = Z.combineSummer(basis, mid, 'stad');
+  ok(st.kind === 'onweer' && st.thunder && st.rain >= 0.75, 'de bui met onweer komt als onweer in de weerstand', st.kind);
+  ok(Z.combineSummer(basis, Z.summerLayer(onweer.d, b.showerStart + b.showerLen + 2), 'stad').kind !== 'onweer', 'na de bui is het onweer weg');
+}
+
 console.log(fails ? `${fails} van ${n} mislukt` : `summerday_test: ${n} checks ok`);
 process.exit(fails ? 1 : 0);

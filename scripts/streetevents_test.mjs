@@ -152,5 +152,12 @@ ok(endReason({ until: 100 }, 50, EVENT.despawnDist + 1) === 'weg', 'weggereden: 
   ok(AREA.every((id) => !/sneeuw|winter|\bijs\b|vorst/i.test(JSON.stringify(EVENT_LINES[id]))), 'altijd zomer in de regels');
 }
 
+// geluid (#1316): de ijscokar belt via het bestaande belgeluid, met een pauze; geen nieuw sample nodig
+{
+  const live = fs.readFileSync(new URL('../game/js/streeteventlive.js', import.meta.url), 'utf8');
+  ok(live.includes("ev.id === 'ijscokar' && dPlayer < 60") && live.includes("pushAudioEvent(world, { kind: 'bell'"), 'de ijscokar belt zo nu en dan');
+  ok(live.includes('ev.bellAt = now + 14'), 'met een pauze tussen twee belletjes');
+}
+
 console.log(fails ? `streetevents_test: ${fails} van ${n} mislukt` : `streetevents_test: ok (${n} controles)`);
 process.exit(fails ? 1 : 0);

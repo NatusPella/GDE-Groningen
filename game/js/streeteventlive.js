@@ -15,7 +15,7 @@
 import { hoofdspeler } from './players.js';
 import { dist, isInWater } from './util.js';
 import { Pedestrian, CITY_CENTRE, isSpawnHidden, walkerSpotClear, releaseFromScene } from './pedestrians.js';
-import { setPedPose, isOnRoad, isInsideBuilding, CAR_ROAD_CATS } from './pedgeom.js';
+import { setPedPose, isOnRoad, isInsideBuilding, CAR_ROAD_CATS, pushAudioEvent } from './pedgeom.js';
 import { findProps, isPropBroken } from './breakables.js';
 import { playerBusy } from './busy.js';
 import { setLeashHolder } from './models3d_people.js';
@@ -226,6 +226,11 @@ function stepActive(world, ev, dt, p) {
   // wie wegrende (een schot, een auto op de stoep) is geen speler meer van de scène
   for (const a of ev.rollen) if (a.ped && !a.ped.scripted && !actorAlive(world, a)) { a.ped.eventActor = null; a.ped = null; }
   if (ev.dog) stepDog(world, ev, dt);
+  // geluid (#1316): het belletje van de ijscokar, af en toe, alleen als de speler dichtbij genoeg is om het te horen (bestaande fietsbel)
+  if (ev.id === 'ijscokar' && dPlayer < 60 && now >= (ev.bellAt || 0)) {
+    ev.bellAt = now + 14 + Math.random() * 10;
+    pushAudioEvent(world, { kind: 'bell', x: ev.x, y: ev.y });
+  }
   // om de beurt een regel in een tekstballon, alleen als de speler dichtbij genoeg is om hem te lezen
   const line = nextLine(ev.id, ev, now, Math.random(), dPlayer);
   if (line) {
