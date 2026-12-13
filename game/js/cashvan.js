@@ -9,6 +9,7 @@ import { euro } from './geldtekst.js';
 import { reportCrime, cashVanBlownOpts, cashVanHasCulprit } from './crime.js';
 import { showCard } from './hudcards.js';
 import { cashVanLoot, CASHVAN_PER_DAY } from './economy.js';
+import { noteBuit } from './gepaktinzet.js';
 import { noteMoney, quotumNeem, quotumVandaag } from './finance.js';
 import { spelers } from './spelersregister.js';
 import { wantedVan } from './coopgezocht.js';
@@ -65,6 +66,7 @@ export function updateCashVan(dt, w) {
     if (g.lokaal) {
       noteMoney('Misdaad');
       w.money += pay;
+      noteBuit(w, pay); // golf 3 (p29): bij een arrestatie gaat deze verse buit in beslag (gepaktinzet.js)
       showCard(w, { kind: 'prestatie', kicker: 'Geldwagen', title: 'Geldzak binnen', body: `+${euro(pay)} · de politie zit je op de hielen`, duration: 5, key: 'cashvan-loot-' + now, voice: false });
     } else if (w.coopDeel) {
       // the guest's own wallet: coopDeel pays exactly the listed slot (coopnet.js deelMetGasten, info.slots)

@@ -13,6 +13,7 @@ import { noteWantedWhy, WANTED_OWN_CARD } from './wantedwhy.js';
 import { devWarn } from './devwarn.js';
 import { plekVan, wantedVan, zetWantedVan, getuigeDichtbij } from './coopgezocht.js';
 import { heatFactorNow, recordStar } from './reputationlive.js'; // G38: met een slechte naam let de politie beter op
+import { bekendFactor } from './gepaktinzet.js';
 import { guestPressure } from './multiplayerwanted.js'; // G45: een gast neemt de politiedruk van zijn eigen reputatie mee
 
 // G40 (besluit eigenaar 11-12, niet te snel politie): de drempel lag op 100, zodat één geziene botsing met een politiewagen
@@ -74,6 +75,7 @@ export function reportCrime(world, kind, opts = {}) {
   // (gastMisdaad) telt met de factor van zijn eigen reputatie, die hij zelf meldt (G45).
   let watch = 1;
   try { watch = heatFactorNow(); } catch (e) { watch = 1; }
+  watch *= bekendFactor(world, now); // golf 3 (p29): na een arrestatie kent de politie je een tijd (gepaktinzet.js)
   h.heat += severityOf(kind, opts) * (seen ? 2 : 1) * watch;
   const serious = h.heat >= STAR_HEAT;
   const p = hoofdspeler(world);

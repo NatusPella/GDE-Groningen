@@ -5,6 +5,8 @@
 //   - beloningen (collectrewardslive.js): na het laden stil tellen (de kast krijgt terug wat al verdiend was), daarna een kaartje per nieuwe.
 import { noteReputationDay, recordMissionDone, recordBusted } from './reputationlive.js';
 import { devWarn } from './devwarn.js';
+import { pasGepaktToe } from './gepaktinzet.js';
+import { isMissionActive } from './missionquery.js';
 import { syncCollectRewards, resetCollectRewards } from './collectrewardslive.js';
 import { today } from './calendarday.js';
 
@@ -15,7 +17,7 @@ function wire(w) {
   wired = w;
   missions = null;
   loads = null;
-  if (Array.isArray(w.onRespawn)) w.onRespawn.push((world, info) => { try { if (info && info.busted) recordBusted(world); } catch (e) { devWarn('g38', e); /* opgepakt staat al */ } });
+  if (Array.isArray(w.onRespawn)) w.onRespawn.push((world, info) => { try { if (info && info.busted) { recordBusted(world); const m = pasGepaktToe(world, { inMissie: isMissionActive() }); if (m) world.addMessage(m, 5); } } catch (e) { devWarn('g38', e); /* opgepakt staat al */ } });
 }
 
 export function updateProgression(dt, w) {
