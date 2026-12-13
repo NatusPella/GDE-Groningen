@@ -178,3 +178,6 @@
 
 /* de andere bladen van Land en bedrijf (Overzicht, Bedrijven, Te koop, Snackwagen, Club) scrollen zelf: zonder dit knipte het menublad een lange lijst af */
 #pause-menu .pm-vsub.pm-bezit-sub { min-height: 0; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 var(--ds-s-2) var(--ds-s-4) 0; }
+/* beeld 13-12 (menu-boerderij-snack): elk .pm-vsub is een flexkolom (verhaalui.js), dus een sectiekaart (overflow: hidden) kromp op Snackwagen tot een
+   groene balk met een afgeknipte kop, net als #1274 bij Boerderij. De blokken houden hun eigen hoogte; het blad scrolt. */
+#pause-menu .pm-vsub.pm-bezit-sub > * { flex-shrink: 0; }

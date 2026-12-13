@@ -83,6 +83,8 @@
 #shop-menu .sm-empty .sm-ic { width: var(--ds-s-6); height: var(--ds-s-6); }
 #shop-menu .sm-empty .ds-z-leeg__beeld { display: grid; place-items: center; }
 #shop-menu .m-foot .sm-close { display: inline-flex; }
+/* beeld 13-12: de voetregel van de winkel is dezelfde kaart als die van het pauzemenu (afgeronde hoek, zelfde hoogte en tussenruimte), geen kale strook */
+#shop-menu.gm-zeef .m-foot, #shop-menu .gm-zeef .m-foot { min-height: var(--ds-s-7); gap: var(--ds-s-5); border-radius: var(--ds-r); }
 @media (max-height: 820px) {
   #shop-menu .sm-pricebig { font-size: var(--ds-t-kop); }
   #shop-menu .sm-list { width: 500px; }

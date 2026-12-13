@@ -193,7 +193,8 @@ body #hud.hud-ach-yield .ach-toast {
 /* onder een ondertitel blijft het doel leesbaar: 0.35 maakte het onleesbaar
    (playtest 27-10), 0.7 houdt het zichtbaar zonder de ondertitel te overschreeuwen */
 #hud .hud-mission.dim { opacity: 0.7; }
-body.shop-open #hud .hud-mission { visibility: hidden; }
+/* beeld 13-12 (ui-winkel-wapens): ook de minimap en de wijkkaart; ze staken gedimd onder het winkelblad uit */
+body.shop-open #hud :is(.hud-mission, .hud-minimap-wrap, .hud-location) { visibility: hidden; }
 body.pigeon-mode #hud .hud-mission.in-mission:not([hidden]) { display: flex !important; }
 #hud .hud-mission[data-kind="mission"] { --obj: var(--ds-c-ink-geel); }
 #hud .hud-mission[data-kind="job"] { --obj: var(--mk-job, var(--ds-c-id-4)); } /* status uit de kleurenblindrollen (#479) */

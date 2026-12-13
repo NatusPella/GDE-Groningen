@@ -37,7 +37,9 @@
 
 #hud .pf-head { gap: var(--ds-s-2); justify-content: flex-start; }
 #hud .pf-card .pf-body.ds-z-kaart__tekst { font-size: var(--ds-t-kaart-body); line-height: var(--ds-lh-kaart-tekst); }
-#hud .pf-card .pf-from.ds-z-kaart__titel { font-size: var(--ds-t-kaart-eyebrow); line-height: var(--ds-lh-kaart-kop); letter-spacing: var(--ds-ls-kaart-eyebrow); }
+/* beeld 13-12 (hud-lopen, hud-rijden): de afzender is 13 px; de roze misdruk eronder (van .ds-z-kaart__titel) las als een doorgestreepte naam.
+   Misdruk hoort alleen onder displayletters en cijfers (DESIGN_SYSTEM.md, Print effects): hier dus niet. */
+#hud .pf-card .pf-from.ds-z-kaart__titel { font-size: var(--ds-t-kaart-eyebrow); line-height: var(--ds-lh-kaart-kop); letter-spacing: var(--ds-ls-kaart-eyebrow); text-shadow: none; }
 #hud .pf-app { display: grid; place-items: center; flex: none; width: var(--ds-s-5); height: var(--ds-s-5); }
 #hud .pf-app svg { width: var(--ds-s-4); height: var(--ds-s-4); }
 #hud .pf-from { font-size: var(--ds-t-kaart-eyebrow); letter-spacing: var(--ds-ls-kaart-eyebrow); display: flex; flex-direction: column; min-width: 0; line-height: 1.05; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

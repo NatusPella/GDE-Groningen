@@ -100,13 +100,15 @@
 
 /* ===== Tab en segment: glijdende onderstreping, zachte wissel van de inhoud ===== */
 /* Het JS (dsmicro.js, tabLine) zet --ds-m-tab-x (px) en --ds-m-tab-w (px, een getal zonder eenheid) op .ds-m-tabs;
-   de lijn is 1 px breed en schaalt, zodat er geen layout verandert. */
+   de lijn is 100 px breed en schaalt (breedte / 100), zodat er geen layout verandert. Geen 1 px: onder de zoom van het menu (--mz-fit, 0,667 op
+   1280x720 en 1280x800) rondt de browser 0,667 px af naar één hele schermpixel en werd de streep anderhalf keer te breed, tot onder de
+   volgende tab (beeld 13-12: menu-settings-a11y, menu-verhaal-personages); boven 1920x1080 werd hij juist te smal. */
 .ds-m-tabs { position: relative; }
 .ds-m-tabs__lijn {
-  position: absolute; left: 0; bottom: 0; width: 1px; height: var(--ds-m-lijn-h, var(--ds-lijn-dik, 2px));
+  position: absolute; left: 0; bottom: 0; width: 100px; height: var(--ds-m-lijn-h, var(--ds-lijn-dik, 2px));
   background: var(--ds-m-lijn-kleur, var(--ds-c-ink-bord));
   transform-origin: left center;
-  transform: translateX(var(--ds-m-tab-x, 0px)) scaleX(var(--ds-m-tab-w, 0));
+  transform: translateX(var(--ds-m-tab-x, 0px)) scaleX(calc(var(--ds-m-tab-w, 0) / 100));
   transition: transform var(--ds-m-midden) var(--ds-m-inuit);
   pointer-events: none;
   opacity: 0;
