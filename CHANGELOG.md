@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen, handel (#1380): twee spelers kunnen goederen tegen geld ruilen via een aanbod (J = kopen, N = laten, geen antwoord is nee na 20 s); beide kassen worden geboekt, niemand betaalt dubbel en wie wegvalt verliest niets. Per speler: ieder boekt zijn eigen geld en goederen. Nog zonder eigen scherm en nog niet aan de boerderijvoorraad gekoppeld.
+
 - Samen spelen: je figuur (Tammo, Tessa of je eigen figuur) blijft van jou bij een hostwissel; voorheen kregen spelers bij de nieuwe host een andere figuur dan ze hadden. Per speler, ook voor wie later aansluit; test scripts/coop/figuur_net_test.mjs over TCP en met hostwissel (#1502).
 
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.

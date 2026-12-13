@@ -495,7 +495,7 @@
    "groep": "Werk en vermaak",
    "modules": [
     "loopbaansamen*",
-    "loopbaanhandel"
+    "loopbaanhandel*"
    ],
    "eigenaar": "speler",
    "gast": "De eigenaar van een club of erf is een speler en nodigt medespelers uit (Meedoen in mijn club of op mijn erf? J of N, geen antwoord is nee); een gast doet vanaf de volgende ronde mee. Bericht k crew over het bestaande gebeurtenissenkanaal.",
@@ -504,6 +504,7 @@
    "test": [
     "scripts/loopbaansamen_test.mjs",
     "scripts/loopbaanhandel_test.mjs",
+    "scripts/coop/loopbaanhandel_net_test.mjs",
     "scripts/loopbaan_voortgang_samen_test.mjs"
    ],
    "regel": {
