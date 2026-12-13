@@ -46,7 +46,7 @@ const stap = (secs) => {
 stap(3);
 ok(g1.coopNet && g1.coopNet.joined && g2.coopNet && g2.coopNet.joined, 'beide gasten zijn binnen');
 
-const pak = { def: { id: 'gast-scene', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
+const pak = { def: { id: 'A1.1', beats: [] }, lines: [{ speaker: 'Tessa', text: 'Hoi', at: 0, dur: 2 }], duration: 4, anchor: { x: 1, y: 2, facing: 0, z: 0 }, cine: {} };
 
 // 1. gast 1 start een scène
 ok(C.cutGastStartDeel(g1, pak) === true, 'gast 1 deelt zijn scène');
