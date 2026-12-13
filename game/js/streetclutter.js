@@ -34,7 +34,7 @@ const R = {
 const BLADE_NAMES = ['Centrum', 'Hoofdstation', 'Zernike', 'Haren', 'Noorderplantsoen', 'Hoogkerk'];
 const CHALK_LINES = [
   ['Koffie &', 'appeltaart', '€ 4,50'],
-  ['Vandaag:', 'verse', 'snert!'],
+  ['Vandaag:', 'verse', 'aardbeien!'],
   ['Borrel', 'vanaf', '16:00 uur'],
 ];
 BLADE_NAMES.forEach((_, i) => {
@@ -490,7 +490,12 @@ function buildSignpost(names) {
   return finish(B, T);
 }
 
-function buildPoleSign(region, w, h, top = 2.5) {
+// Alle verkeersborden op één hoogte: de onderrand van elke plaat zit op SIGN_BOTTOM_Y (2,2 m), dus het midden op 2,2 + de halve plaathoogte.
+// Voorheen zat de onderrand tussen 1,77 m en 2,45 m, dus twee borden naast elkaar hingen scheef.
+export const SIGN_BOTTOM_Y = 2.2;
+export const signCentreY = (h) => SIGN_BOTTOM_Y + h / 2;
+
+function buildPoleSign(region, w, h, top = signCentreY(h)) {
   const B = new GeoBuilder(1), T = new GeoBuilder(1);
   tube(B, [0, 0, 0], [0, top + h / 2, 0], 0.035, STEEL, 5);
   B.box(0.03, top, 0, 0.02, h + 0.02, w + 0.02, 0x9a9a98);
@@ -650,25 +655,25 @@ export function initClutter() {
     signposts: [[0, 3], [1, 2, 0], [4, 1], [5, 0, 2], [2, 1], [0, 4, 1]].map(buildSignpost),
     // buiten de stad alleen de echte plaatsen: Haren en Hoogkerk (#436)
     signpostsTown: [[3, 5], [5, 3], [3, 5, 3]].map(buildSignpost),
-    fietsstraat: buildPoleSign('fietsstraat', 0.6, 0.4, 2.2),
-    parkeren: buildPoleSign('parkeren', 0.42, 0.42, 2.2),
+    fietsstraat: buildPoleSign('fietsstraat', 0.6, 0.4, signCentreY(0.4)),
+    parkeren: buildPoleSign('parkeren', 0.42, 0.42, signCentreY(0.42)),
     stoepborden: CHALK_LINES.map((_, i) => buildStoepbord(i)),
     kiosk: buildKiosk(),
     nietje: buildNietje(),
     railing: buildRailing(),
-    b6: buildShapedSign('b6', TRI_DOWN, 0.75, 0.66, 2.1),
-    d1: buildShapedSign('d1', OCTAGON, 0.6, 0.6, 2.75),
-    b1: buildShapedSign('b1', DIAMOND, 0.7, 0.7, 2.3),
-    speed30: buildShapedSign('speed30', OCTAGON, 0.6, 0.6, 2.3),
-    speed50: buildShapedSign('speed50', OCTAGON, 0.6, 0.6, 2.3),
-    speed60: buildShapedSign('speed60', OCTAGON, 0.6, 0.6, 2.3),
-    speed80: buildShapedSign('speed80', OCTAGON, 0.6, 0.6, 2.3),
-    speed100: buildShapedSign('speed100', OCTAGON, 0.6, 0.6, 2.3),
-    noentry: buildShapedSign('noentry', OCTAGON, 0.6, 0.6, 2.3),
-    stop: buildShapedSign('stop', STOP8, 0.7, 0.7, 2.3),
-    zebra: buildPoleSign('zebra', 0.6, 0.6, 2.3),
-    oneway: buildPoleSign('oneway', 0.5, 0.62, 2.3),
-    busSign: buildPoleSign('bus', 0.5, 0.5, 2.3),
+    b6: buildShapedSign('b6', TRI_DOWN, 0.75, 0.66, signCentreY(0.66)),
+    d1: buildShapedSign('d1', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    b1: buildShapedSign('b1', DIAMOND, 0.7, 0.7, signCentreY(0.7)),
+    speed30: buildShapedSign('speed30', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed50: buildShapedSign('speed50', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed60: buildShapedSign('speed60', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed80: buildShapedSign('speed80', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    speed100: buildShapedSign('speed100', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    noentry: buildShapedSign('noentry', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
+    stop: buildShapedSign('stop', STOP8, 0.7, 0.7, signCentreY(0.7)),
+    zebra: buildPoleSign('zebra', 0.6, 0.6, signCentreY(0.6)),
+    oneway: buildPoleSign('oneway', 0.5, 0.62, signCentreY(0.62)),
+    busSign: buildPoleSign('bus', 0.5, 0.5, signCentreY(0.5)),
     butts: [3, 5, 8, 12].map((n, i) => buildButts(n, i + 1)),
     cans: [0x2f7a3a, 0xb9bcbf, 0xb3211c, 0xd9b21b, 0x2a4f8a].flatMap((c) => [buildCan(c, true), buildCan(c, false)]),
     cup: buildCup(),

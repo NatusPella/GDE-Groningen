@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Straatbeeld: op het krijtbord staat nu "verse aardbeien!" in plaats van snert (altijd zomer), en alle verkeersborden hangen met hun onderrand op dezelfde hoogte (2,2 m) in plaats van elk op een eigen hoogte. Samen spelen: gelijk voor elke speler, het is kaart- en atlasdata.
 - Het rood-witte hek over de weg bij een wereldeinde (doodlopende weg, Friese grens, bouwwerk) stopt je nu echt: je reed er voorheen dwars doorheen. Samen spelen: het hek hoort bij de plek op de kaart en is voor elke speler gelijk.
 - Een kogel dooft een lantaarn: het lampje gaat uit en er spat glas, de paal blijft staan; na twee minuten brandt hij weer. Samen spelen: dit is het beeld van wie schoot (het uit zijn van een lamp gaat niet mee naar andere spelers; de paal zelf breekt voor iedereen gelijk).
 - Omgevallen rommel kost op een zwakke machine minder: op Laag vliegen er hooguit 12 losse stukken en 80 deeltjes rond, op Midden 24 en 160, op Hoog 40 en 260 (de oude grens), en alleen op Hoog werpen ze schaduw. Nog niet gemeten op een echte machine. Samen spelen: elke speler gebruikt zijn eigen kwaliteitsniveau; wat er breekt blijft voor iedereen gelijk.
