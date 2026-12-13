@@ -4,6 +4,7 @@
 // (world.coopHost.voetgangers). De host blijft leidend: de gast leest alleen. Alleen three.js en bestaande bouwers.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
+import { hoofdspeler } from './players.js';
 import { buildPersonMesh, animatePersonWalk, waveOverlay, juichOverlay, setHeldWeapon, applyAttackPose, applyHitReaction } from './models3d_people.js';
 import { attachCarry, carryPose } from './streetlife3d.js';
 import { juichHoek } from './vrijgezellen.js';
@@ -385,6 +386,19 @@ function propRekwisiet(id) {
 }
 const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'taxibord', ...RIT_REKW]); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
 const rekw = new Map(); // soort|id -> { groep, soort }
+// Geluid van straatscènes bij de gast (#1316): de host stuurt geen geluid, maar de rekwisieten van de scène komen wel mee. De gast speelt zelf,
+// lokaal, het muziekje bij een gitaarkoffer en het belletje bij een ijscokar, met dezelfde pauzes als bij wie het spel opende. Zo is er niets
+// wat alleen de eerste speler hoort.
+const gastKlank = new Map();
+function gastStraatgeluid(world, r, nu) {
+  if (r.soort !== 'gitaarkoffer' && r.soort !== 'ijscokar') return;
+  const me = hoofdspeler(world); if (!me) return;
+  const sleutel = r.soort + '|' + r.id;
+  if (Math.hypot(r.x - me.x, r.y - me.y) > (r.soort === 'ijscokar' ? 60 : 40) || nu < (gastKlank.get(sleutel) || 0)) return;
+  const q = world.audioEvents || (world.audioEvents = []);
+  if (r.soort === 'gitaarkoffer') { gastKlank.set(sleutel, nu + 7 + Math.random() * 6); q.push({ kind: 'busker', x: r.x, y: r.y, pat: Math.floor(Math.random() * 3), duo: false }); }
+  else { gastKlank.set(sleutel, nu + 14 + Math.random() * 18); q.push({ kind: 'bell', x: r.x, y: r.y }); }
+}
 export function syncGastRekwisieten(world) {
   const scene = getScene(); if (!scene) return 0;
   const stand = world.coopExtra, nu = world.time || 0;
@@ -398,6 +412,7 @@ export function syncGastRekwisieten(world) {
       if (!g) continue;
       scene.add(g); e = { groep: g, soort: r.soort, laser: r.soort === 'laser' ? r.staat & 3 : 0 }; rekw.set(sleutel, e);
     } else if (r.soort === 'laser' && e.laser !== (r.staat & 3)) { scene.remove(e.groep); rekw.delete(sleutel); continue; }
+    gastStraatgeluid(world, r, nu);
     const g = e.groep;
     g.position.set(r.x, (REKW_OP_GROND.has(r.soort) ? grond(world, r.x, r.y) + (r.soort === 'wapendrop' ? 0.5 : 0.03) : 0) + r.z, r.y);
     g.rotation.y = -r.hoek;

@@ -171,5 +171,14 @@ ok(endReason({ until: 100 }, 50, EVENT.despawnDist + 1) === 'weg', 'weggereden: 
   ok(lijst.includes("kind: 'busker'") && lijst.includes("kind: 'marktgeroezemoes'"), 'in de geluidenlijst voor de luistertest');
 }
 
+// gelijkwaardig (besluit 13-12): de scène begint bij een willekeurige speler en de gast hoort het geluid zelf
+{
+  const live = fs.readFileSync(new URL('../game/js/streeteventlive.js', import.meta.url), 'utf8');
+  const c3 = fs.readFileSync(new URL('../game/js/coopextra3d.js', import.meta.url), 'utf8');
+  ok(live.includes('medespelers') && live.includes('plekken[Math.floor(Math.random() * plekken.length)]'), 'een scène kan bij elke speler beginnen');
+  ok(live.includes('dichtstbij(plekken, st.active.x, st.active.y)'), 'de scène blijft zolang iemand dichtbij is');
+  ok(c3.includes('gastStraatgeluid(world, r, nu)') && c3.includes("kind: 'busker'") && c3.includes("kind: 'bell'"), 'de gast speelt muziek en ijscobel lokaal');
+}
+
 console.log(fails ? `streetevents_test: ${fails} van ${n} mislukt` : `streetevents_test: ok (${n} controles)`);
 process.exit(fails ? 1 : 0);

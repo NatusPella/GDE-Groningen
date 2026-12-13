@@ -12,7 +12,7 @@
 // draait). Een gast ziet de figuren in de snapshot, de hond in de dierenlijst en de props als tijdelijke rekwisieten
 // (coopextra.js registreerRekwisieten 'straatevent'). Geen beloning, geen voortgang; wegvallen of later aansluiten
 // verandert niets (een gast die later komt ziet de lopende scène gewoon).
-import { hoofdspeler } from './players.js';
+import { hoofdspeler, medespelers } from './players.js';
 import { dist, isInWater } from './util.js';
 import { Pedestrian, CITY_CENTRE, isSpawnHidden, walkerSpotClear, releaseFromScene } from './pedestrians.js';
 import { setPedPose, isOnRoad, isInsideBuilding, CAR_ROAD_CATS, pushAudioEvent } from './pedgeom.js';
@@ -287,17 +287,32 @@ function stepDog(world, ev, dt) {
   }
 }
 
+// Elke speler is gelijkwaardig (besluit 13-12): een scène hoeft niet bij wie het spel opende te beginnen. De plek komt bij een willekeurige
+// speler van de sessie (zonder meespelers: de eigen speler), en de scène blijft zolang er IEMAND dichtbij is (de dichtstbijzijnde telt).
+function spelersPlekken(world) {
+  const eigen = hoofdspeler(world);
+  const lijst = [eigen];
+  for (const r of medespelers(world)) { const b = r && (r.partner || r); if (b && Number.isFinite(b.x) && Number.isFinite(b.y)) lijst.push(b); }
+  return lijst;
+}
+function dichtstbij(lijst, x, y) {
+  let best = lijst[0], bd = Infinity;
+  for (const b of lijst) { const d = dist(x, y, b.x, b.y); if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+
 export function updateStreetEvents(dt, world) {
   if (!world || !world.map || !world.pedestrians || world.paused) return;
   const t0 = performance.now();
   const p = hoofdspeler(world);
+  const plekken = spelersPlekken(world);
   readClock(world, clock);
-  if (st.active) stepActive(world, st.active, dt, p);
+  if (st.active) stepActive(world, st.active, dt, dichtstbij(plekken, st.active.x, st.active.y));
   else if (world.time >= st.checkAt) {
     st.checkAt = world.time + EVENT.checkEvery;
     const pv = p.inVehicle;
     const busy = playerBusy(world, BUSY).busy || !!world.interiorActive;
-    if (mayStart(st, world.time, { playerSpeed: pv ? Math.abs(pv.speed || 0) : 0, busy }) && rollsStart(Math.random())) start(world, p);
+    if (mayStart(st, world.time, { playerSpeed: pv ? Math.abs(pv.speed || 0) : 0, busy }) && rollsStart(Math.random())) start(world, plekken[Math.floor(Math.random() * plekken.length)]);
   }
   const ms = performance.now() - t0;
   stats.msLast = ms;
