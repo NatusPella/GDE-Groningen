@@ -419,7 +419,7 @@ export function startHost(world, info, opts = {}) {
   hub.onchange = (roster) => { world.coopRoster = lijst(roster); figuurToepassen(world); if (onChange) onChange(roster); };
   zetKetenSleutel(world, hub.id); // #523: de missieketen van de gastheer hangt vanaf nu aan deze sessie
   // je eigen online-avatar in de lijst voor de anderen (#455), met je figuur (G48): de instelling, anders wie je nu speelt
-  zetAvatar(hub.roster, 0, { ...((info && info.avatar) || {}), fig: figureWish({ setting: figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character }) });
+  zetAvatar(hub.roster, 0, { ...((info && info.avatar) || {}), fig: figureWish({ setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character }) });
   if (!solo) { setFixedCharacters(world, 0); if (world.coop) world.coop.leash = Infinity; } // geen harde lijn van 38 m om Tessa: ze kon niet verder dan dat van de gastheer, en hij kon niet weten waarom (#388); bandMetgezel doet het werk
   world.coopRole = 'host';
   world.coopRoster = lijst(hub.roster);
@@ -530,7 +530,7 @@ export function startClient(world, transport, info, opts = {}) {
   const { onHold = null, fade = null, route = null, wens = null, code = '', wachtwoord = '' } = opts;
   const ww = schoonWachtwoord(wachtwoord);
   // G48: de figuur die deze speler wil (de lobby, de instelling of wie hij nu speelt); de gastheer geeft een vrije als die bezet is
-  const figWens = figureWish({ lobbyWish: wens, setting: figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character });
+  const figWens = figureWish({ lobbyWish: wens, setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character });
   const charWens = wens && !cleanFigure(wens) ? wens : undefined; // Tammo of Tessa is geen figuur uit de vaste lijst van plekken
   const session = new ClientSession(transport, { info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
@@ -2382,6 +2382,13 @@ export function stuurOutfit(world) {
 }
 // ---- G48: je eigen figuur (Tammo, Tessa of je eigen figuur, multiplayerfigure.js)
 // De keuze van dit apparaat (Pauzemenu > Spelers), '' = wie je nu speelt.
+// Wie al in een sessie speelde (hostwissel: opnieuw verbinden) houdt zijn figuur; anders kreeg wie 'eigen figuur' was bij de nieuwe host de verhaalrol van zijn save.
+function huidigeFiguur(world) {
+  const ik = hoofdspeler(world); if (!ik) return '';
+  if (ik.coopFig) return cleanFigure(ik.coopFig) || '';
+  const l = world.coopFigLaatst; // net uit een sessie (hostwissel: stoppen en meteen opnieuw verbinden): niet langer dan twee minuten geleden
+  return l && Math.abs((world.time || 0) - l.t) < 120 ? cleanFigure(l.fig) || '' : '';
+}
 function figuurInstelling() {
   try { return getSettings().onlineFiguur || ''; } catch (e) { return ''; }
 }
@@ -2468,7 +2475,7 @@ export function stopCoopNet(world) {
     if (n.fade && n.joined) n.fade('uit');
   }
   zetKetenSleutel(world, null); // #523: de keten gaat terug naar de eigen wereld; de volgende sessie erft niets
-  { const ik = hoofdspeler(world); if (ik) ik.coopFig = null; } // G48: buiten een sessie is er geen figuurkeuze; het lichaam blijft de verhaalrol
+  { const ik = hoofdspeler(world); if (ik) { if (ik.coopFig) world.coopFigLaatst = { fig: ik.coopFig, t: world.time || 0 }; ik.coopFig = null; } } // G48: buiten een sessie is er geen figuurkeuze; het lichaam blijft de verhaalrol
   endCoop(world);
   world.coopRole = null; // eigen save mag weer (gast: met zijn eigen voortgang)
 }
