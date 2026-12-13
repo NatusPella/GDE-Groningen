@@ -326,7 +326,9 @@
           },
           "wacht": 40
         }
-      ]
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
     },
     {
       "id": "wereldkleur-subtiel",
@@ -353,7 +355,9 @@
           },
           "wacht": 40
         }
-      ]
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
     },
     {
       "id": "wereldkleur-drukwerk",
@@ -380,7 +384,9 @@
           },
           "wacht": 40
         }
-      ]
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
     },
     {
       "id": "horizon-oost",
@@ -398,7 +404,9 @@
         9000,
         0,
         50
-      ]
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
     },
     {
       "id": "horizon-noord",
@@ -416,7 +424,96 @@
         0,
         9000,
         50
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "wereldkleur-ultra-drukwerk",
+      "titel": "Wereldkleur Drukwerk op Ultra (hoog, heel ver): Grote Markt",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "quality": "hoog",
+      "zicht": "heelver",
+      "acties": [
+        {
+          "instelling": {
+            "sleutel": "worldColor",
+            "waarde": "drukwerk"
+          },
+          "wacht": 40
+        }
       ]
+    },
+    {
+      "id": "parkeer-straat",
+      "titel": "Geparkeerde auto's langs de straat (gebakken laag met zachte intrede, #1423)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -30,
+        -22,
+        2.5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "gebakken-licht-markt",
+      "titel": "Gebakken licht: contactschaduw tegen gevels, Grote Markt (alleen zinvol na een wereldbouw met GDE_BAKE_AO=1, #1319)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -38,
+        30,
+        34
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
+    },
+    {
+      "id": "gebakken-licht-straat",
+      "titel": "Gebakken licht: smalle straat op ooghoogte (alleen na GDE_BAKE_AO=1, #1319)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "cam": [
+        -60,
+        10,
+        2.2
+      ],
+      "kijk": [
+        -20,
+        10,
+        2
+      ],
+      "quality": "hoog",
+      "zicht": "ver"
     }
   ]
 }

@@ -24,6 +24,8 @@ export function validateScenes(cfg) {
     if (!SOORTEN.includes(s.soort)) fouten.push(`${w}: soort moet een van ${SOORTEN.join(', ')} zijn`);
     if (typeof s.titel !== 'string' || !s.titel) fouten.push(`${w}: titel ontbreekt`);
     if (s.soort !== 'winkel' && !isPlek(s.plek)) fouten.push(`${w}: plek moet 'thuis', {landmark} of {x,y} zijn`);
+    if (s.quality !== undefined && !['laag', 'middel', 'hoog'].includes(s.quality)) fouten.push(`${w}: quality moet laag, middel of hoog zijn`);
+    if (s.zicht !== undefined && !['kort', 'normaal', 'ver', 'heelver'].includes(s.zicht)) fouten.push(`${w}: zicht moet kort, normaal, ver of heelver zijn`);
     if (s.cam !== undefined && !isVec(s.cam)) fouten.push(`${w}: cam moet [dx,dy,dz] zijn`);
     if (s.kijk !== undefined && !isVec(s.kijk)) fouten.push(`${w}: kijk moet [dx,dy,dz] zijn`);
     if (s.soort === 'menu' && typeof s.tab !== 'string') fouten.push(`${w}: menu heeft een tab nodig`);

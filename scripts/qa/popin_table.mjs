@@ -14,6 +14,7 @@ const cols = [
   ['slechtste upload ms', (r) => r.gl && r.gl.worstUpMs], ['nieuwe programma\'s', (r) => r.gl && r.gl.programsNew], ['linkms', (r) => r.gl && r.gl.linkMs],
   ['frames gemeten', (r) => r.frames], ['frame p50', (r) => r.frameMs && r.frameMs.p50], ['p95', (r) => r.frameMs && r.frameMs.p95], ['max', (r) => r.frameMs && r.frameMs.max],
   ['LOD dekking <140 m %', (r) => { const b = r.lod && r.lod.bands; if (!b) return null; const n = b[0].n + b[1].n, ok = b[0].n * (b[0].okPct || 0) / 100 + b[1].n * (b[1].okPct || 0) / 100; return n ? 100 * ok / n : null; }],
+  ['geparkeerd zichtbaar', (r) => r.cats && r.cats['parked-cars'] && r.cats['parked-cars'].vis], ['geparkeerd <60 m', (r) => r.cats && r.cats['parked-cars'] && r.cats['parked-cars'].near],
   ['LOD gaten', (r) => r.lod && r.lod.holes], ['laat detail', (r) => r.lod && r.lod.lateDetail], ['LOD-wissels', (r) => r.lod && r.lod.swaps],
 ];
 for (const route of routes) {

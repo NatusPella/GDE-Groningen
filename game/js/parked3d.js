@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { UNLIT_LAMP } from './nightlights3d.js';
 import { lookCode } from './vehiclelook.js';
+import { perfOff } from './devflags.js';
 import { bornTime, patchParkedFade, PARKED_ALWAYS } from './parkedfade.js'; // #1423: auto's dithert in
 
 // Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static
@@ -242,7 +243,7 @@ export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
     let c = chunks.get(key);
     if (!c) chunks.set(key, c = { cars: new Set(), meshes: [], ranges: null, job: null, dirty: true });
     if (!c.cars.has(v)) { c.cars.add(v); c.dirty = true; c.job = null; }
-    if (v._born === undefined) v._born = bornTime(Math.hypot(v.x - player.x, v.y - player.y), nowS, fadeSince); // #1423: nu = laat inzetten
+    if (v._born === undefined) v._born = perfOff('parkedfade') ? PARKED_ALWAYS : bornTime(Math.hypot(v.x - player.x, v.y - player.y), nowS, fadeSince); // #1423: nu = laat inzetten
   }
   for (const [key, c] of chunks) {
     for (const v of c.cars) {

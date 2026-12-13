@@ -80,6 +80,13 @@ async function bsMain() {
     const t0 = rt.now();
     let ok = true, fout = null, extra = {};
     try {
+      // per scene een eigen kwaliteit en zichtafstand (scenes.json: quality, zicht), anders die van de preset
+      for (const [sleutel, veld] of [['quality', 'quality'], ['drawDistance', 'zicht']]) {
+        const basis = new RegExp('(?:^|,)' + sleutel + ':([^,]+)').exec(B.preset || '');
+        const w = s[veld] || (basis && basis[1]);
+        if (w) { try { M.set.setSetting(sleutel, w); } catch (e) { /* onbekende instelling */ } }
+      }
+      await wacht(10);
       await resetUi();
       releaseCam();
       leave();

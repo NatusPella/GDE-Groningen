@@ -9,10 +9,11 @@
 // het programma wordt gedeeld (zelfde programmasleutel), dus een LOD kost geen extra shaders per voertuig.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { lodChoice, lodDither, lodSpecAtSpeed } from './lodlevels.js';
+import { perfOff } from './devflags.js';
 
 // De snelheid van de camera of het aandachtspunt (m/s), door de spellus gezet: bij snelheid wisselen de niveaus eerder en zachter (#1423).
 let viewSpeed = 0;
-export function setLodViewSpeed(v) { viewSpeed = Number.isFinite(v) ? Math.abs(v) : 0; }
+export function setLodViewSpeed(v) { viewSpeed = Number.isFinite(v) && !perfOff('lodsnelheid') ? Math.abs(v) : 0; } // ?perfoff=lodsnelheid: de A/B-stand "voor"
 
 const KEY = '|loddither';
 
