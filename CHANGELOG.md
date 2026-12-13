@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Haperingen vastleggen (#1534): het spel noteert op jouw apparaat elk beeld dat een kwart seconde of langer duurt, met de plek, het geheugen en wat er net werd geladen of opgeslagen. Onder Over > Problemen bewaart Hapering melden de laatste metingen en kopieert ze om in je melding te plakken; de regels staan ook in het foutrapport. Aan of uit onder Instellingen > Spel; er wordt niets verstuurd. Samen spelen: lokaal per speler, elke speler houdt een eigen log.
 ## [0.70.0] - 2026-12-11
 
 - Over deze versie: de kwaliteitsronde van 0.70 (verhaaleinde, bijbanen, politie, reputatie, levende wereld, fietsen en snelreizen, opslaan en moeilijkheid). De volledige releasegate met AI-codereview is met akkoord van de eigenaar overgeslagen; wat wel en niet is gedraaid staat in docs/RELEASEGATE-0.70-11-12.md.

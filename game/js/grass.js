@@ -11,6 +11,7 @@ import { dsWereld } from './worldpalette.js';
 import { streamPlanner } from './streamplanner.js';
 import { createCooler } from './lodstable.js';
 import { monumentPleinAt } from './heritagearea.js';
+import { hitchlog } from './hitchlog.js';
 
 // Green areas: merged per-chunk lawn surfaces with a procedural world-space
 // grass shader, translucent kerb/path wear strips along their borders, and
@@ -1047,6 +1048,7 @@ function applyGreenDelta() {
 }
 function buildGrassChunks() {
   if (chunks && chunksMap === map && map._greenDelta) return applyGreenDelta();
+  const bouwT0 = performance.now(); // #1534: een volledige herbouw van de chunks (alle groenvlakken) in de haperingenlog
   chunksMap = map;
   map._greenDelta = [];
   const old = chunks;
@@ -1073,6 +1075,7 @@ function buildGrassChunks() {
     for (const o of old.values()) if (o.group) { disposeChunk(o); chunkStats.disposed++; }
   }
   chunksGreenVer = greenVerOf(map);
+  hitchlog.note('gras: volledige chunkbouw', performance.now() - bouwT0);
 }
 
 // Een chunk die uit beeld raakt blijft DISPOSE_DELAY_MS staan (verborgen) en komt terug als de speler omdraait: heen en weer lopen
@@ -1168,7 +1171,10 @@ function syncTufts(cam, dt) {
     const c = cells.get(k);
     if (c && (c.full || !w.full)) { w.cell = c; continue; }
     if (performance.now() - t0 > 2.5 && w.d > 12) { pending = true; continue; }
+    const celT0 = performance.now();
     w.cell = generateCell(map, w.i, w.j, Q, w.full);
+    const celMs = performance.now() - celT0;
+    if (celMs >= 25) hitchlog.note(`gras: cel ${w.i},${w.j} d=${Math.round(w.d)}`, celMs); // #1534: een cel dichtbij (d <= 12) blijft buiten het budget
     cells.set(k, w.cell);
     dirty = true;
   }
@@ -1224,8 +1230,12 @@ function updatePushers(world) {
 export function updateGrass(dt, world, cam, drawDist) {
   if (!chunks) return;
   const p = world.streamFocus || hoofdspeler(world);
+  const gT0 = performance.now();
   syncChunks(p.x, p.y, drawDist);
+  const gT1 = performance.now();
   syncTufts(cam, dt);
+  if (gT1 - gT0 >= 25) hitchlog.note('gras: chunks syncen', gT1 - gT0);
+  if (performance.now() - gT1 >= 25) hitchlog.note('gras: plukjes syncen', performance.now() - gT1);
   time = world.time || time + dt;
   const storm = world.weather ? Math.min(1, Math.max(0, world.weather.intensity)) : 0;
   tuftUniforms.uGTime.value = time;

@@ -8,7 +8,7 @@
 export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'soundCaptions', 'footballMusic', 'footballMusicVolume'],
-  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle'],
+  spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'startBinnen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['mouseSensitivity', 'invertY', 'padLayout', 'padLookSensitivity', 'rumble', 'rumbleStrength', 'touchControls', 'steerSensitivity'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog'],
@@ -123,6 +123,7 @@ export const SYNONYMS = {
   fov: 'beeldhoek zicht fov gezichtsveld',
   showHints: 'hints toetsen tips aanwijzingen',
   zuinig: 'batterij warm zuinig stroom 30 fps',
+  haperlog: 'haperen hapering hang vastlopen vastlegging log lag',
   drawDistance: 'zichtafstand ver kijken mist',
   brightness: 'helderheid licht donker',
 };

@@ -72,6 +72,9 @@ const BASE_DEFAULTS = {
   // Nieuwe versie melden (updatecheck.js, ADR 0058): één leesopvraag per start naar update/latest.json op GitHub (versie en downloadlinks, niets van de speler); standaard aan,
   // uit te zetten onder Instellingen > Spel. Alleen in de app en op Android, niet in de webversie. Een oud bestand zonder de sleutel valt op deze standaard terug.
   updateControle: true,
+  // Haperingen vastleggen (hitchlog.js, #1534): beelden van 250 ms of meer komen met plek en geheugen in een lokale ringbuffer, zodat Hapering melden ze kan bewaren.
+  // Niets wordt verstuurd; kost per beeld een handvol tijdmetingen. Een oud bestand zonder de sleutel valt op deze standaard terug.
+  haperlog: true,
   // Start binnen (thuis) (spawnbinnen.js, 22-11): verschijn je bij je thuis (laden van een save bij het huis, Naar huis), dan sta je binnen in de woning
   // in plaats van voor de deur; uit = zoals voorheen voor de deur. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
   startBinnen: true,

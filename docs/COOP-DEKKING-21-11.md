@@ -162,6 +162,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | `radioTalk` | apparaat | Radiopraat. |
 | `fog` | apparaat | Mistvoorkeur. |
 | `errorLog` | apparaat | Foutlog. |
+| `hitchLog` | apparaat | Haperingmetingen (frametijden, plek, geheugen); lokaal, nooit verstuurd. |
 | `snapshots` | apparaat | Cache. |
 | `placeshots` | apparaat | Cache. |
 | `ghosts` | speler | Eigen spookritten. |

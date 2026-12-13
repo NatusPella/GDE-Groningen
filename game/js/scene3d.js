@@ -203,6 +203,7 @@ import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
 import { probe } from './hitchprobe.js';
+import { hitchlog } from './hitchlog.js';
 import { applyDrunkCamera } from './drunk.js';
 // #833: de eerste-persoonstand, de camera en het interieur staan in firstpersoncam.js
 import { fpSync, fpCamera, FP_VIEW, FP_HIDE, FP_CUT, FP_INCABIN, FP_TOGGLE } from './firstpersoncam.js';
@@ -887,7 +888,7 @@ function pinShaderPrograms(r) {
   const programs = r.info.programs;
   const push = programs.push;
   programs.push = function (...added) {
-    for (const p of added) { p.usedTimes++; probe.program(p); programWatch.note(p); if (!perfOff('linkuitstel')) guardFirstUse(p); programsThisFrame++; }
+    for (const p of added) { p.usedTimes++; probe.program(p); programWatch.note(p); hitchlog.note('shader ' + (p.type || '?')); if (!perfOff('linkuitstel')) guardFirstUse(p); programsThisFrame++; }
     return push.apply(this, added);
   };
 }
