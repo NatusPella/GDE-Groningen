@@ -25,7 +25,7 @@ import { coopStep, missieGastVerzoek } from './coopglue.js';
 import { gateOn, setGate, hekBericht } from './coopgate.js';
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
-import { inbraakEvent, verwerkInbraak } from './multiplayerinbraak.js';
+import { inbraakEvent, verwerkInbraak, wisInbraak } from './multiplayerinbraak.js';
 import { verzamelExtra, codeerExtra, leesExtra, nieuwGeheugen, nieuweStand, pasExtraToe, doelenVan } from './coopextra.js';
 import { maakGroepen, begin as groepBegin, zetStand as groepZet, beeindig as groepBeeindig, ruimOp as groepRuimOp, groepen as groepLijst, doelenVoor as groepDoelenVoor, groep as groepRecord, leiderVan as groepLeider, groepVan as groepVanSlot } from './coopmissie.js';
 import { wapenCode, aanvalCode, volgendeStoel, stapSprong, BUK_TEMPO, KNOP_SPRING } from './coopspeler.js'; import { figureSit, stepSit, sitRecord } from './sitspots.js'; // zitten op stoelen, banken en bankjes (#1400)
@@ -2631,6 +2631,7 @@ export function stopCoopNet(world) {
   if (n.role === 'host') bezorgAllesWeg(world, (s) => bestuurLos(world, s)); // de eigen voertuigen van de gasten gaan mee terug (#449)
   if (n.role === 'host') { try { n.hub.announce({ k: 'weg', reden: 'spel gestopt' }); n.hub.closeAll(); } catch (e) { devWarn('coopnet', e); } } else { try { if (n.session.status !== 'geweigerd' && n.session.status !== 'verbroken') n.session.leave(); } catch (e) { devWarn('coopnet', e); } }
   world.coopNet = null;
+  wisInbraak(world); // de open woningen van deze sessie vallen weg: een gast neemt ze niet mee naar zijn eigen spel (audit 13-12)
   convoyReset(world); // een konvooi bestaat alleen in een sessie; elke betaling is per sleutel geboekt, dus niets gaat verloren (#1576)
   handelReset(world); // wat nog gereserveerd was komt terug bij de verkoper (#1380)
   crewReset(world); // een gezelschap bestaat alleen in een sessie; alles is per gebeurtenis geboekt, dus niemand verliest iets (#1380)

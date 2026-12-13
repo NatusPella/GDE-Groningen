@@ -24,5 +24,5 @@ console.log('#655 meting: gast-save na een fout: 1 poging per 5 s i.p.v. 60/s (e
 // - regel 82: na succes gaat een nieuwe verdienste meteen mee (= teller is gereset naar 0)
 // Dit dekt de oude bronregex-checks: savegame gebruikt guestRetryDue en reset de teller bij succes.
 console.log('GEDEKT: bronregex-checks vervangen door guestsave_behavior_test.mjs (regel 59-82: backoff + reset)');
-console.log(`${n}/${n} guestsave`);
-process.exit(0);
+console.log(`${n - fails}/${n} guestsave`);
+process.exit(fails ? 1 : 0);
