@@ -103,7 +103,7 @@ assert.deepEqual(vrijePlekken(null, null, 3, rnd), []);
 // de teksten: Nederlands, de gast krijgt geen knoppen
 assert.match(deurPrompt({ heeftWapen: false }).sub, /E dietrich · F schoppen/); assert.doesNotMatch(deurPrompt({ heeftWapen: false }).sub, /schiet/);
 assert.match(deurPrompt({ heeftWapen: true }).sub, /schiet op het slot/);
-assert.match(deurPrompt({ gast: true }).sub, /opende/); assert.match(deurPrompt({ pick: { kapot: true } }).sub, /^F schoppen/);
+assert.match(deurPrompt({ pick: { kapot: true } }).sub, /^F schoppen/);
 assert.match(INBRAAK_TEKST.buit('een horloge', 55), /€55/);
 const woorden = JSON.stringify(INBRAAK_TEKST);
 assert.doesNotMatch(woorden, /burglar|steal|police/i, 'alleen Nederlands');
@@ -114,7 +114,11 @@ assert.match(bron('interiors.js'), /inbraakOpen\(ls\.b\)/, 'doorState krijgt de 
 assert.match(bron('interiors.js'), /inbraakTik\(w, ls, dt/, 'de tik loopt per pand');
 assert.match(bron('interiors.js'), /hit\.s\.id === 'buit'/, 'de buit is een gebruiksplek');
 assert.match(bron('wantedwhy.js'), /inbraakBewoner/); assert.match(bron('crime.js'), /inbraakLawaai/);
-assert.match(bron('inbraak.js'), /isGast\(w\)/, 'een gast krijgt geen inbreekknoppen (eerste versie)');
+assert.doesNotMatch(bron('inbraak.js'), /gast\)? ?(=|:) ?true|alleen de host/i, 'elke speler kan inbreken');
+assert.match(bron('inbraak.js'), /coopInbraakStuur/, 'een gast meldt zijn inbraak aan de host');
+assert.match(bron('coopnet.js'), /case 'inbraak'/, 'de host verwerkt het event');
+assert.match(bron('coopextra.js'), /MISC_INBRAAK/, 'de open woningen gaan mee in het EXTRA-bericht');
 assert.match(bron('inbraak.js'), /w\.wanted = Math\.max\(w\.wanted \|\| 0, GEZOCHT_BIJ_BELLEN\)/, 'het telefoontje zet het gezocht-niveau');
+assert.match(bron('inbraak.js'), /deel\(w, 'politie'/, 'een gast krijgt zijn eigen niveau via de host');
 
 console.log('inbraak_test: OK');

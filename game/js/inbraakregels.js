@@ -6,8 +6,8 @@
 // bewoner die wakker is en je ziet, belt de politie (hoog gezocht-niveau), tenzij je hem neerslaat of -schiet: dat mag met getoond geweld
 // (constitution 6, ADR 0068). Elke woning is deterministisch uit het pandzaad: wie er thuis is, of hij slaapt, en wat er te halen valt.
 //
-// Samen spelen: een inbraak is van de host (de wereld) en van de speler die hem pleegt; een gast ziet het slot, zonder inbraakknoppen (eerste
-// versie, zie docs/INBREKEN.md). De buit en de voortgang zijn van de speler zelf.
+// Samen spelen: elke speler kan inbreken; de open woning en de neergeslagen bewoner zijn wereldtoestand (multiplayerinbraak.js), het gezocht-niveau
+// is per speler en de buit en de voortgang zijn van de speler zelf.
 
 // Een kleine, snelle hash naar 0..1, zodat een woning altijd dezelfde bewoner en buit heeft (geen Math.random).
 export function hash01(seed, k = 0) {
@@ -167,8 +167,7 @@ export function vrijePlekken(grid, reach, n, rnd, cel = 0.5, uit = []) {
 }
 
 // De regel bij de deur van een woning op slot, per situatie (alleen Nederlands). schiet: heeft de speler een vuurwapen met kogels in de hand.
-export function deurPrompt({ heeftWapen = false, pick = null, gast = false } = {}) {
-  if (gast) return { label: 'Op slot', sub: 'Inbreken kan alleen in het spel van wie de sessie opende' };
+export function deurPrompt({ heeftWapen = false, pick = null } = {}) {
   const sub = pick && pick.kapot ? 'F schoppen' + (heeftWapen ? ' · of schiet op het slot' : '')
     : 'E dietrich · F schoppen' + (heeftWapen ? ' · of schiet op het slot' : '');
   return { label: 'Inbreken', sub };

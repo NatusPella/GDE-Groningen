@@ -16,7 +16,7 @@
 3. Getoond geweld tegen de wakkere bewoner is toegestaan, met dezelfde grenzen als ADR 0057: alleen verzonnen volwassen NPC's (een bewoner is nooit een kind), nooit een echte persoon of naam, met de uitzetter "Geweld en bloed tonen", het spel blijft 18+, geen blijvend verlies (NPC en bloed ruimen op). Een bewoner die neerligt belt niet meer.
 4. Ziet een wakkere bewoner je (binnen 11 m, vrije lijn) en grijp je niet in, dan belt hij na ruim een seconde en na vier seconden is de politie gebeld: gezocht-niveau 3 (hoog) en de kaart zegt waarom. Schoppen en schieten maken lawaai: de bewoner wordt eerder wakker, buren horen het soms (overlast bij de politie, een ster alleen met een getuige in de buurt). Sluipen (Control) en een dietrich zijn stil.
 5. Berovingen van de speler blijven zoals ze waren: een deel van het geld, zonder getoond geweld. Dit besluit betreft alleen de speler als inbreker.
-6. Samen spelen: de woning en de bewoner zijn wereld van de speler die het spel opende (de host); een gast ziet het slot en de regel "alleen in het spel van wie de sessie opende" (eerste versie). De buit gaat in de portemonnee van wie hem pakt (#429); er gaat niets over het net.
+6. Samen spelen: elke speler is gelijkwaardig, dus host en gast kunnen allebei inbreken. De open woning en de neergeslagen bewoner zijn wereldtoestand: een gast meldt ze met het event inbraak, de host stuurt de lijst mee in het EXTRA-bericht (MISC_INBRAAK) en twee spelers mogen in dezelfde woning zijn. Het gezocht-niveau is per speler (de speler die inbrak krijgt de politie, de rest niet). De buit en de voortgang zijn van de speler zelf (#429).
 
 ## Afgewezen
 

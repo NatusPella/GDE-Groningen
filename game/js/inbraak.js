@@ -3,9 +3,12 @@
 // de speler (Control); de bewoner is een echte voetganger, dus hij is te slaan en neer te schieten, met getoond geweld (constitution 6 sinds
 // 13-12). Wakker en ziet hij je, dan belt hij de politie: gezocht-niveau 3. De buit is klein en komt uit het pandzaad.
 //
-// Samen spelen: inbreken doet de host (de wereld, het gezocht-niveau van de host); een gast ziet het slot en de regel "alleen in het spel van de
-// host". De buit gaat in de eigen portemonnee van wie hem pakt. Niets over het net.
+// Samen spelen: elke speler (host en gast) kan inbreken. De open woning en de neergeslagen bewoner zijn wereldtoestand (multiplayerinbraak.js: een
+// gast meldt ze met het event 'inbraak', de host stuurt de lijst als MISC_INBRAAK mee in het EXTRA-bericht); het gezocht-niveau is per speler; de buit
+// gaat in de eigen portemonnee van wie hem pakt. Twee spelers mogen tegelijk in dezelfde woning zijn.
 import { hoofdspeler, isGast } from './players.js';
+import { standInbraak } from './coopextra.js';
+import { zetInbraak, inbraakMap, I_OPEN, I_NEER } from './multiplayerinbraak.js';
 import { toWorld } from './interiorframe.js';
 import { Pedestrian, setPedPose } from './pedestrians.js';
 import { reportCrime } from './crime.js';
@@ -31,6 +34,15 @@ export const inbraakOpen = (b) => { const h = huizen.get(b); return !!(h && h.op
 // de bewoner van een woning waar ingebroken is is echt (een voetganger): de losse figuranten uit de indeling blijven dan weg (interiors.js addNpcs)
 export const inbraakBewoond = (b) => { const h = huizen.get(b); return !!(h && h.open); };
 
+// Samen spelen: een gast meldt aan de host (coopnet.js zet w.coopInbraakStuur); de host en een alleenspeler zetten het in de eigen wereld.
+function deel(w, a, seed) {
+  if (a === 'open') zetInbraak(w, seed, I_OPEN); else if (a === 'neer') zetInbraak(w, seed, I_NEER);
+  if (isGast(w) && typeof w.coopInbraakStuur === 'function') { try { w.coopInbraakStuur(a, seed); } catch (e) { /* het net mag de inbraak niet breken */ } }
+}
+function gezocht(w, ls) {
+  if (isGast(w)) deel(w, 'politie', ls.plan.seed); // de host zet het niveau van deze gast (coopgezocht.js)
+  else { w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN); w.wantedDecayTimer = 0; }
+}
 function meld(w, tekst, s = 3.4) { if (w.addMessage) w.addMessage(tekst, s, { kind: 'tip' }); }
 function geluid(w, naam, x, y) { try { sfxEvent(w, naam, x, y); } catch (e) { /* geluid is bijzaak */ } }
 
@@ -40,9 +52,9 @@ export function inbraakPrompt(w, ls, dd, inside) {
   const h = huizen.get(ls.b);
   const p = hoofdspeler(w);
   const weapon = !!(p && w.inbraakGun);
-  const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick, gast: isGast(w) });
+  const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick });
   const fr = ls.plan.frame;
-  return { id: 'interieur-inbraak', x: fr.ox, y: fr.oy, h: 2.5, key: isGast(w) ? '' : 'E', label: t.label, sub: t.sub, ring: false };
+  return { id: 'interieur-inbraak', x: fr.ox, y: fr.oy, h: 2.5, key: 'E', label: t.label, sub: t.sub, ring: false };
 }
 
 // Het geluid van de actie: de bewoner hoort het (de slaapmeter loopt op), de buren soms ook (overlast, een ster alleen met een getuige in de buurt).
@@ -58,6 +70,7 @@ function openMaken(w, ls, h, hoe) {
   meld(w, tekst);
   geluid(w, hoe === 'schot' ? 'door_wood_close' : 'key_lock_turn', fr.ox, fr.oy);
   w.stats = w.stats || {}; w.stats.inbraken = (w.stats.inbraken || 0) + 1;
+  deel(w, 'open', ls.plan.seed);
 }
 
 // Wie is de bewoner nu: een echte voetganger op een vrije plek, met de fase uit de regels (slapend, wakker, weg).
@@ -88,10 +101,14 @@ export function inbraakTik(w, ls, dt, ctx) {
   const fr = ls.plan.frame;
   const h = huisVan(ls, ctx.uur);
   w.inbraakGun = gunActief(w, ctx.combat);
-  const gast = isGast(w);
-  const bijDeur = ctx.onFoot && !ctx.inside && ctx.dd < REIKWIJDTE && !h.open && !gast && ctx.ready;
+  // wat een andere speler al deed: de open woning en de neergeslagen bewoner (host: de eigen lijst; gast: het EXTRA-bericht van de host)
+  if (isGast(w)) { const l = standInbraak(w.coopExtra, w.time || 0); if (l) for (const [s, t] of l) zetInbraak(w, s, t); }
+  const gedeeld = inbraakMap(w).get(ls.plan.seed >>> 0) || 0;
+  if (gedeeld >= I_OPEN && !h.open) { h.open = true; h.pick = null; }
+  if (gedeeld >= I_NEER && h.bewoner.fase !== 'neer') { bewonerNeer(h.bewoner); if (h.ped) { h.ped.health = 0; } }
+  const bijDeur = ctx.onFoot && !ctx.inside && ctx.dd < REIKWIJDTE && !h.open && ctx.ready;
   // ---- de deur openmaken --------------------------------------------------------------------------------------------------------
-  if (!h.open && !gast) {
+  if (!h.open) {
     // een schot op het slot: met een vuurwapen in de hand, dichtbij, richting de deur
     if (ctx.onFoot && ctx.dd < SCHOT_R && w.inbraakGun && Array.isArray(w.bullets)) {
       for (const b of w.bullets) {
@@ -138,7 +155,7 @@ export function inbraakTik(w, ls, dt, ctx) {
   if (ped) {
     // geraakt? een bewoner die op de grond ligt of dood is, belt niet meer
     if (ped.state === 'dead' || ped.ragdoll || ped.health < (h.hp0 || 30) - 10) {
-      if (bewonerNeer(b) && !h.gemeld) { h.gemeld = true; meld(w, INBRAAK_TEKST.neer); }
+      if (bewonerNeer(b) && !h.gemeld) { h.gemeld = true; meld(w, INBRAAK_TEKST.neer); deel(w, 'neer', ls.plan.seed); }
     }
     // wat een klap of schot binnen betekent aan lawaai
     if (ped.health < (h.hp0 || 30) && !h.geraaktT) { h.geraaktT = 1; impuls = Math.max(impuls, LAWAAI.slaan); }
@@ -158,8 +175,7 @@ export function inbraakTik(w, ls, dt, ctx) {
       else if (e === 'belt') meld(w, INBRAAK_TEKST.belt, 3.6);
       else if (e === 'politie') {
         meld(w, INBRAAK_TEKST.politie, 4);
-        w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN);
-        w.wantedDecayTimer = 0;
+        gezocht(w, ls);
         noteWantedWhy(w, 'inbraakBewoner');
       }
     }

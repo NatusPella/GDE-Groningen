@@ -2004,14 +2004,16 @@
    "groep": "Wereld",
    "modules": [
     "inbraak",
-    "inbraakregels"
+    "inbraakregels",
+    "multiplayerinbraak"
    ],
    "eigenaar": "wereld",
-   "gast": "Eerste versie: inbreken doet alleen wie het spel opende (de host). Een gast ziet het slot en de regel dat inbreken alleen in het spel van wie de sessie opende kan; er zijn geen inbreekknoppen en er gaat niets over het net.",
-   "beloning": "De buit gaat in de portemonnee van wie hem pakt (per speler, #429). Het gezocht-niveau na een telefoontje van de bewoner is dat van de host.",
-   "wegval": "De bewoner en het slot zijn lokale toestand van de host (per pand, niet bewaard): na een herstart is de woning weer dicht. Een gast die wegvalt of later aansluit mist niets.",
+   "gast": "Elke speler kan inbreken. Een gast meldt zijn inbraak met het event inbraak (open, neer, politie); de host houdt world.inbraakGeopend bij en stuurt hem als MISC_INBRAAK mee in het EXTRA-bericht, zodat elke speler de woning open en de bewoner neer ziet. Twee spelers mogen in dezelfde woning zijn.",
+   "beloning": "De buit gaat in de portemonnee van wie hem pakt (per speler, #429). Het gezocht-niveau is per speler: alleen de speler die inbrak krijgt de politie (coopgezocht.js).",
+   "wegval": "De lijst met open woningen staat bij de host en gaat elke seconde mee in het EXTRA-bericht: een gast die later aansluit leest hem direct, een gast die wegvalt laat niets achter. Een hostwissel neemt de lijst niet mee (de woningen zijn dan weer dicht). Niet bewaard in een save.",
    "test": [
-    "scripts/inbraak_test.mjs"
+    "scripts/inbraak_test.mjs",
+    "scripts/coop/inbraak_coop_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
