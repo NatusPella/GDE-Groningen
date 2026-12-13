@@ -12,7 +12,8 @@ import { respawnPlayer } from './world.js';
 import { stopBalloonRide } from './balloonride.js';
 import { respawnFade } from './respawn.js';
 import { playerBusy } from './busy.js';
-import { REST_S, hangendeTeken, restMelding, telRest } from './scenerest.js';
+import { isActivityActive } from './activities.js';
+import { REST_S, hangendeTeken, restMelding, telRest, CAMERA_REST_S, hangendeCamera } from './scenerest.js';
 import { cinematicLimit } from './cinelimit.js';
 import { nieuwVast, stapVast, vastHint, VAST_TOETSEN } from './vastlopen.js';
 import { getDevice } from './inputdevice.js';
@@ -32,6 +33,7 @@ const FALL_LIMIT = -16; // the deepest road (the aqueduct) is at -11 m
 let world = null;
 let cineSeen = null;
 let cineT = 0;
+let camT = 0; // P28 (B3): seconden dat een cameraOverride zonder eigenaar staat
 let sceneT = 0;    // hoeveel de scène zelf heeft afgespeeld (cinematics.js t), los van de wandklok
 let sceneAt = 0;
 let respawnSeen = null;
@@ -227,6 +229,9 @@ function watchCinematic(dt, w) {
       hideNav: !!w.cinematicHideNav,
       hud: document.body.classList.contains('cine-hide-hud'),
     });
+    // P28 (B3): een cameraOverride waarvan niemand meer de eigenaar is (een minigame die met een fout stopte) wordt na CAMERA_REST_S losgelaten
+    camT = hangendeCamera({ override: w.cameraOverride, cinematic: false, bezig: owned || playerBusy(w).busy || !!w.pigeonMode || !!w.padelGame || isActivityActive() || !!w.trainDriving, gepauzeerd: !!w.paused || isPauseMenuOpen() || isMapOpen(), trein: !!w.trainCam }) ? camT + dt : 0;
+    if (camT > CAMERA_REST_S) { console.warn('[safety] cameraOverride zonder eigenaar losgelaten'); logError('warn', '[safety] cameraOverride zonder eigenaar losgelaten'); w.cameraOverride = null; camT = 0; }
     cineT = !owned && teken.length ? cineT + dt : 0;
     if (cineT > REST_S) {
       // één regel per teken per sessie: elf keer dezelfde waarschuwing zegt niets (#435)
