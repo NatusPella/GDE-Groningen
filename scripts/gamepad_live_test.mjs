@@ -67,7 +67,7 @@ const situaties = {
   // in het pauzemenu bladeren LB en RB door de tabbladen; elders doen ze niets
   menu: () => { hooks.open = true; hooks.pause = true; },
   foot: () => {},
-  vehicle: () => { world.player.inVehicle = { speed: 0 }; },
+  vehicle: () => { world.player.inVehicle = { speed: 0, model: { name: 'tractor' } }; // een losse trekker houdt LB als hef; een andere auto krijgt de radio op LB (controls.js padOverride); },
   vehicleManual: () => { world.player.inVehicle = { speed: 0, gb: {} }; setSetting('shiftMode', 'manual'); },
   skutsje: () => { world.player.inVehicle = { speed: 0 }; world.noLookBack = true; },
   heli: () => { world.player.inVehicle = { speed: 0, isHeli: true }; },

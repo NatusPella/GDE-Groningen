@@ -293,9 +293,13 @@ export const PAD_MAPS = {
 // hints, the radio wheel, the touch layer and the audits key on the situations above; only this one button differs, per vehicle.
 export const PAD_VOERTUIG_B = Object.freeze({ fiets: 'control', motor: 'shift' });
 export function padVoertuigSoort(v) { return !v ? null : v.model && v.model.motorbike ? 'motor' : v.isBike ? 'fiets' : null; }
+// Radio on LB (audit B6): LB was the hef of a tractor, and a loose tractor keeps it; every other vehicle in the automatic layout gets the
+// next channel there (N; held, it opens the channel wheel as on the keyboard). Manual shifting keeps its bumpers for the gears.
 export function padOverride(ctx, v) {
   const soort = (ctx === 'vehicle' || ctx === 'vehicleManual') ? padVoertuigSoort(v) : null;
-  return soort ? { b: PAD_VOERTUIG_B[soort] } : null;
+  if (soort) return { b: PAD_VOERTUIG_B[soort] };
+  if (ctx === 'vehicle' && v && !(v.model && v.model.name === 'tractor')) return { lb: 'n' };
+  return null;
 }
 
 // Samen spelen: in een voertuig is D-pad omhoog het stuur geven, terugnemen of erom vragen (Y op het toetsenbord, #291);
