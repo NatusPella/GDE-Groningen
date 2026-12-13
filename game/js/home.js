@@ -69,6 +69,7 @@ import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
 import { eierbalPlan } from './eierbal_rules.js';
 import { hungerAte, hungerSlept, isPeckish } from './hungerlive.js'; // G38: eten en slapen zetten de maag op nul
+import { applyHomePerk } from './homevoordeel.js';
 import { deliverFurniture, furnitureSkip, attachFurniture3D, leaveFurniture, furnitureSolids, furnitureStockSolids, furnitureBedUses, furnitureUses, furnitureFocus, furniturePrompt, useFurniture, updateFurniture, updateFurnitureInside, companionSeat, furnitureSlept, fridgeCooldown, fridgePerk, fridgeArmorPlan, bedVraagtWekker, openSleepMenu } from './furniture.js';
 import { playerBusy } from './busy.js';
 import { lobbyRadiusFor, doorGoesFirst } from './lobby_door.js';
@@ -1119,10 +1120,12 @@ function sleepNu(w, wake, wakeMsg) {
     w.health = 100;
     hungerSlept(w);
     furnitureSlept(w, hour, w.clock);
+    const perkMsg = applyHomePerk(w, (huidigThuis() || {}).id); // #1671: elk huis geeft één voordeel bij het wakker worden
     noteSleep(w, hour, w.clock); // a nap until the next morning moves the date too (calendarday.js, #1299)
     clearDrunk(w);
     recordStat(w, 'slept');
     saveGame(w, { toast: true, autoPunt: true }); // 11-12: slapen maakt een nieuwe automatische save (een van de drie bij Laden)
+    if (perkMsg) w.addMessage(perkMsg, 4, { kind: 'tip' });
     if (wakeMsg) w.addMessage(wakeMsg, 4, { kind: 'tip' });
     else w.addMessage(needNight && !isNight(w) ? 'Uitgeslapen tot de avond. Tijd voor actie' : hour > MORNING && hour < 20 ? 'Middagdutje tot de volgende ochtend. Goeiemorgen, Grunn!' : 'Goeiemorgen, Grunn! Uitgeslapen en opgeslagen', 4, { kind: 'tip' });
   }, 900);
