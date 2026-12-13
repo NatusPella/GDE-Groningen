@@ -23,5 +23,14 @@ Samen spelen bij elke regel: zie [COOP-GAST.md](COOP-GAST.md), sectie "Audit 13-
 | Kickstemming misbruik | `multiplayerkick.js`, `coopnet.js` | minimaal 3 spelers of 2 minuten, afkoeling per token en plek, ontdubbelen | `multiplayerkick_test.mjs`, `coop/kickstem_test.mjs` |
 | Electron geeft elke toestemming | `desktop/guards.cjs`, `desktop/main.js` | alleen volledig scherm en pointerlock; kapot %-teken is een 400 | `scripts/desktop_guards_test.mjs` |
 | Gast-heliringen elk beeld herbouwd; HUD-JSON elk beeld | `heliringwedstrijd.js`, `treinrijders.js` | cache en tijdcontrole eerst | `heliringrules_test.mjs` (alleen regressie) |
+| Hostwissel: gezochtniveau van ALLE spelers verhuist mee (#1599) | `coophostwisselnet.js` (`erfGezocht`), `coopnet.js` onJoin | een aansluitende speler krijgt zijn niveau op zijn nieuwe plek terug, op naam en alleen eenduidig | `scripts/coop/hostwissel_wanted_test.mjs` |
+| cutdeel: register van deelbare scenes (#1598) | `cutregister.js` (gegenereerd), `scripts/cutregister_gen.mjs`, `coopcut.js` | een gedeelde scene moet in het register of een bekende variant zijn | `scripts/cutregister_test.mjs`, `coopcut_test.mjs` |
+| Testrunner: echte fout als SKIP (bug 11, #1600) | `scripts/lib/testloop.mjs`, `run_tests.mjs`, `test_all.mjs` | SKIP alleen als er geen echte fout in de uitvoer staat | `scripts/testloop_skipfail_test.mjs` |
+| Heli-ringtocht: bezette heli's blijven (bug 21) | `heliringrules.js`, `heliringwedstrijd.js` | opruimvlag, weg zodra leeg | `scripts/heliringrules_test.mjs` |
+| Inbraak: dietrich gebroken, prompt blijft dietrich tonen (bug 18) | `inbraakregels.js`, `inbraak.js` | prompt biedt dan alleen schoppen of schieten | `scripts/inbraak_test.mjs` |
+| EXTRA: stukjes die niet passen vallen stil weg (bug 25) | `coopextra.js`, `coopnet.js` | overgeslagen tags worden gemeld en opnieuw geprobeerd | `scripts/coopextra_test.mjs` |
+| Geen frequentiegrens op berichten van een gast (veiligheid 10) | `net/session.js` | token bucket per gast, resync hoogstens per seconde | `scripts/net_hostmodel_test.mjs` |
+| Padel: Backspace van de host stopt voor iedereen | `padel.js`, `multiplayerwedstrijd.js` (`wedHostLiveStopRegel`) | stopt alleen de eigen stoel zolang gasten meespelen | `scripts/coop/wedstop_test.mjs` |
 
 Niet getest: echte netwerken en Electron-vensters; CSP is alleen een kop, niet in een echte browser bekeken.
+Bewust niet gewijzigd: bug 22 (`__heliring` is net als alle andere `window.__*`-haken ongegated; er is geen DEV-vlag), bug 26 (de dier-id's zijn 16 bit in het codec), bug 14, 15 en 24 (onderzoek of dode code zonder echte meting), veiligheid 11, 12, 13, 14, 15, 16 tot 19, 20, 22, 23 en 25 (zie het issue).

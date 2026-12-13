@@ -29,7 +29,7 @@ import { tilesIn, withTiles } from './tileplace.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { figuurLook } from './coopplayers.js';
 import { maakPadel, maakPadelSpiegel, voerInPadel, tikPadelSpiegel, livePadel, stapSnelheid } from './padelmatch.js';
-import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
+import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveStopRegel, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './players.js';
 import { registerLocalMap } from './localmap.js';
 import { maakPadelKaart } from './localmapvelden.js';
@@ -1221,8 +1221,12 @@ function updateOnlineHost(w, dt) {
   w.minigameUntil = w.time + 0.25; // Space and the movement keys belong to the match (player.js: no jump meanwhile)
   g.t += dt;
   if (!n || !n.wed || n.wed.lv !== sim) { endOnline(w, { quit: true, extern: true }); return; } // the session is gone
-  if (w.input.wasPressed('backspace')) { w.input.consume('backspace'); endOnline(w, { quit: true }); return; }
-  const ev = wedLiveTik(w, sim, dt, () => hostInvoer(w.input));
+  if (!g.hostWeg && w.input.wasPressed('backspace')) {
+    w.input.consume('backspace');
+    if (wedHostLiveStopRegel(w, sim) === 'allen') { endOnline(w, { quit: true }); return; }
+    g.hostWeg = true; w.addMessage('Je doet niet meer mee met de padelwedstrijd. De anderen spelen door.', 3); // geen hostrecht om iedereen te stoppen (ADR 0069)
+  }
+  const ev = wedLiveTik(w, sim, dt, g.hostWeg ? null : () => hostInvoer(w.input));
   let klaar = false;
   for (const e of ev) {
     if (e.type === 'pala') pushAudioEvent(w, { kind: 'pala', strength: 0.35 + e.q * 0.4 });

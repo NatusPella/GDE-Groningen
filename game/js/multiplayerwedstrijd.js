@@ -746,6 +746,14 @@ export function wedHostStopRegel(world, hostMee) {
   return anderenActief(W.sc, 0) ? 'zelf' : 'allen';
 }
 export function wedHostVerlaat(world) { const n = world.coopNet, W = n && n.wed; return !!W && !!W.sc && soortVan(W.sc).verlaat(W.sc, 0); }
+// Backspace van de host in een live wedstrijd (padel): doen er nog gasten mee, dan geeft hij alleen zijn eigen stoel op (de computer neemt hem over)
+// en loopt de wedstrijd door; is hij de laatste mens, dan stopt de wedstrijd. 'zelf' | 'allen' (ADR 0069, audit 13-12).
+export function wedHostLiveStopRegel(world, sim) {
+  const n = world.coopNet, W = n && n.wed, regel = W && WEDSTRIJDEN.get(W.id), L = regel && regel.live;
+  if (!L || !W || W.lv !== sim) return 'allen';
+  if (!(W.deeln || []).some((d) => d.slot > 0 && L.meedoen(sim, d.slot))) return 'allen';
+  return L.verlaat(sim, 0) ? 'zelf' : 'allen';
+}
 // De host stopt de ronde (Backspace): iedereen hoort dat en niemand krijgt een beloning.
 export function wedScoreStop(world) { const n = world.coopNet, W = n && n.wed; if (!n || !W || !W.sc) return false; scoreEind(world, n, W, true); return true; }
 // De stand voor het bord, voor wie de ronde speelt: [{ slot, naam, banen, slagen, rel, weg }] van de beste naar de slechtste.
