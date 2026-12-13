@@ -27,6 +27,7 @@ import { verzamelBallonnen, codeerBallonnen, leesBallonnen } from './multiplayer
 import { verzamelBussen, codeerBussen, leesBussen } from './multiplayerbussen.js';
 import { getLiveBussen } from './vehicle/buspop.js';
 import { codeerDressing, leesDressing, telDressing } from './multiplayerdressing.js';
+import { codeerInbraak, leesInbraak } from './multiplayerinbraak.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
 export const EXTRA_VERSIE = 1;
@@ -93,6 +94,8 @@ export const MISC_INSTAP = 20;
 // bloed en gore (goresync.js, #944): spatten, plassen en uiteenspatten van de host; elke speler tekent ze met zijn eigen instelling gore. Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_GORE = 21;
 export { leesGore, nieuweGore };
+// #1401: de woningen waar ingebroken is (pandzaad en of de bewoner neerligt; multiplayerinbraak.js): elke speler ziet ze open. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_INBRAAK = 22;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -226,6 +229,8 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   const gl = verzamelGore(world); st(MISC_GORE, codeerGore(gl), !gl.length);
   // de stadsdressing van de gastheer (G46): de hele stad, niet alleen dichtbij (een paar bytes); een leeg stukje ruimt hem bij de gast op
   st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
+  // de woningen waar ingebroken is (#1401): een leeg stukje ruimt bij de gast op (de lijst valt weg)
+  const ibk = world.inbraakGeopend instanceof Map ? world.inbraakGeopend : null; st(MISC_INBRAAK, codeerInbraak(ibk), !ibk || !ibk.size);
   geheugen.n++;
   return uit;
 }
@@ -963,6 +968,12 @@ export function standDressing(stand, nu) {
   const m = versStuk(stand, MISC_DRESSING, nu);
   if (!m) return null;
   return m.dressing !== undefined ? m.dressing : (m.dressing = leesDressing(m.data));
+}
+// De woningen waar ingebroken is (#1401): Map pandzaad -> toestand, of null zonder vers stukje (dan houdt de gast wat hij had)
+export function standInbraak(stand, nu) {
+  const m = versStuk(stand, MISC_INBRAAK, nu);
+  if (!m) return null;
+  return m.inbraak !== undefined ? m.inbraak : (m.inbraak = leesInbraak(m.data));
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {

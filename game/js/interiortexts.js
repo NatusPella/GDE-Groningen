@@ -2,6 +2,7 @@
 // counter say, the closed-door lines. Text only, Dutch, invented names; nothing is voiced. Code in interiors.js reads these.
 import { euro } from './geldtekst.js';
 export const PROMPT = {
+  buit: { label: 'Meenemen', sub: 'Stil, dan merkt niemand het' },
   kopen: { label: 'Kopen', sub: 'Bij de kassa' },
   bestellen: { label: 'Bestellen', sub: 'Aan de bar' },
   kappen: { label: 'Plaatsnemen', sub: 'In de kappersstoel' },

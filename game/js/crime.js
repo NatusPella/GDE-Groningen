@@ -21,7 +21,7 @@ import { guestPressure } from './multiplayerwanted.js'; // G45: een gast neemt d
 export const STAR_HEAT = 130;
 export const RAMPAGE_HEAT = 220;
 const COOL_PER_S = 7;
-const SEVERITY = { pedHit: 45, pedKill: 130, copBump: 60, copHit: 100, drunkDriving: 40, tunedMoped: 30, cashVanBlown: 120, cashVanLoot: 60, autoDiefstal: 130 };
+const SEVERITY = { pedHit: 45, pedKill: 130, copBump: 60, copHit: 100, drunkDriving: 40, tunedMoped: 30, cashVanBlown: 120, cashVanLoot: 60, autoDiefstal: 130, inbraakLawaai: 45 };
 
 // Heat lives on the world (world.crimeHeat), not in this module: another save or a new game starts clean and
 // respawnPlayer (world.js) can clear it. Cooling only counts elapsed time: when world.time jumps back (state
