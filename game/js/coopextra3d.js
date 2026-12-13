@@ -4,7 +4,6 @@
 // (world.coopHost.voetgangers). De host blijft leidend: de gast leest alleen. Alleen three.js en bestaande bouwers.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
-import { hoofdspeler } from './players.js';
 import { buildPersonMesh, animatePersonWalk, waveOverlay, juichOverlay, setHeldWeapon, applyAttackPose, applyHitReaction } from './models3d_people.js';
 import { attachCarry, carryPose } from './streetlife3d.js';
 import { juichHoek } from './vrijgezellen.js';
