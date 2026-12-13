@@ -18,6 +18,7 @@ w.devInvuln = true;
 D.input.canLock = () => false;
 if (document.pointerLockElement) document.exitPointerLock();
 const out = { kandidaat: null, near: null, beelden: [] };
+try {
 await sleep((window.__tq && window.__tq.settle) || 8000);
 const waitStream = async () => { let n = 0; while (SC.streamPending().roads > 0 && n++ < 10) await sleep(500); for (let k = 0; k < 10 && document.getElementById('load-screen'); k++) await sleep(500); };
 await waitStream();
@@ -64,5 +65,7 @@ if (pick) {
 }
 cur = null;
 try { FPm.setFirstPerson(w, false); } catch (e) { /* weg */ }
+clearInterval(skipper);
+} catch (e) { out.fout = String((e && e.stack) || e).slice(0, 600); }
 clearInterval(skipper);
 return JSON.stringify(out);
