@@ -843,13 +843,15 @@ function stopBootWatchdog() {
 
 function showBootFailure(msg) {
   showLoadError(msg);
-  const box = document.getElementById('loading');
+  const box = document.querySelector('#loading .bt-load') || document.getElementById('loading');
   if (!box || document.getElementById('boot-reload')) return;
+  // P28: een echte knop van het ontwerpsysteem, onder de foutregel in het laadblok (de eerdere witte knop stond bovenaan
+  // het scherm, onder de schermvullende .bt-laag en was wit op papier)
   const knop = document.createElement('button');
   knop.id = 'boot-reload';
   knop.type = 'button';
+  knop.className = 'ds-z-knop';
   knop.textContent = 'Opnieuw laden';
-  knop.style.cssText = 'display:block;margin:18px auto 0;padding:10px 22px;font:inherit;cursor:pointer;border:1px solid color-mix(in srgb, var(--ds-c-wit) 40%, transparent);border-radius:6px;background:color-mix(in srgb, var(--ds-c-wit) 13%, transparent);color:var(--ds-c-wit)';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
   box.appendChild(knop);
   if (knop.focus) knop.focus();

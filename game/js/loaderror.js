@@ -9,3 +9,10 @@ export function bootErrorText(err) {
   const msg = String((err && err.message) || err || '');
   return /webgl/i.test(msg) ? WEBGL_MESSAGE : msg;
 }
+
+// P28: de foutregel op het laadscherm noemt de oorzaak en de vervolgstap (DESIGN_SYSTEM.md, Tone: een weigering zegt waarom)
+export function loadErrorLine(msg) {
+  const oorzaak = String(msg || 'er ging iets mis bij het starten.').trim();
+  const punt = /[.!?]$/.test(oorzaak) ? oorzaak : oorzaak + '.';
+  return `Het laden is mislukt: ${punt} Opnieuw laden lost het meestal op. Blijft het misgaan, meld het dan met deze tekst erbij.`;
+}
