@@ -400,24 +400,10 @@
     {
       "id": "p10-nepinterieur-6",
       "titel": "Nepinterieurs in de ramen op 6 m, eerste persoon (#1076)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "cam": [
-        -6,
-        2,
-        1.7
-      ],
-      "kijk": [
-        0,
-        0,
-        4
-      ],
+      "soort": "winkelfp",
+      "winkel": 1,
+      "afstand": 6,
       "acties": [
-        {
-          "eval": "const FP = await import('/js/firstperson.js'); FP.setFirstPerson(window.__debug.world, true);"
-        },
         {
           "wacht": 60
         }
@@ -426,24 +412,10 @@
     {
       "id": "p10-nepinterieur-90",
       "titel": "Nepinterieurs in de ramen op 90 m, eerste persoon (#1076)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "cam": [
-        -90,
-        30,
-        1.7
-      ],
-      "kijk": [
-        0,
-        0,
-        6
-      ],
+      "soort": "winkelfp",
+      "winkel": 1,
+      "afstand": 90,
       "acties": [
-        {
-          "eval": "const FP = await import('/js/firstperson.js'); FP.setFirstPerson(window.__debug.world, true);"
-        },
         {
           "wacht": 60
         }
@@ -452,24 +424,10 @@
     {
       "id": "p10-nepinterieur-140",
       "titel": "Nepinterieurs in de ramen op 140 m, eerste persoon (#1076)",
-      "soort": "wereld",
-      "plek": {
-        "landmark": "Grote Markt"
-      },
-      "cam": [
-        -140,
-        45,
-        1.7
-      ],
-      "kijk": [
-        0,
-        0,
-        6
-      ],
+      "soort": "winkelfp",
+      "winkel": 1,
+      "afstand": 140,
       "acties": [
-        {
-          "eval": "const FP = await import('/js/firstperson.js'); FP.setFirstPerson(window.__debug.world, true);"
-        },
         {
           "wacht": 60
         }
