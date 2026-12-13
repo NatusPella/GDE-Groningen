@@ -1,4 +1,5 @@
 import { normalizeAngle, isInWater, WATER_Y, closestPointOnSegment, frameDecay } from './util.js';
+import { noteKnal } from './knal.js'; // #1627: dieren horen een schot
 import { requestRespawn } from './world.js';
 import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import { damageTakenFactor } from './difficulty.js'; // #1169
@@ -364,6 +365,7 @@ function fireGun(world, angle, weapon, scoped = false, ctx = null, key = world.w
   // the shot is its own audio event: a bullet that hits on its first step
   // (a wall in front, a near target) is gone before audio.js sees it
   weaponSound(world, { sub: 'shot', weapon: key, x: p.x, y: p.y });
+  noteKnal(world, p.x, p.y); // de dieren in de buurt rennen weg, voor elke schutter
   // a revolver keeps its casings in the cylinder; the dubbelloops drops its two when it is broken open (sfx/foley.js)
   gunShotFx({ x: p.x + Math.cos(angle) * 0.7 + rx, y: p.y + Math.sin(angle) * 0.7 + ry, z: muzzleZ, angle, weapon: key, owner: 'player', casing: !v && key !== 'revolver' && key !== 'dubbelloops' });
   reportGunfire(world, weapon, ctx ? ctx.dader | 0 : 0);

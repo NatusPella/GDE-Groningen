@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Dieren horen een knal: een schot jaagt reeën, vossen, hazen, koeien, schapen en reigers in de buurt weg, zonder schade en zonder getoond geweld (#1627). Samen spelen: elk schot telt, ook dat van een gast, dus de dieren rennen voor wie dan ook weg. Niet in beeld gezien.
 - Schadevrije kilometers: wie een kilometer rijdt zonder deuk krijgt een grappige melding van de verzekering, de teller begint opnieuw na schade (#1628). Samen spelen: per speler en per voertuig, een gast achter het stuur hoort zijn eigen kilometers. Niet in beeld gezien.
 - Politie en rokende auto's: een agent in de buurt van een rokende auto die jij bestuurt houdt een korte preek (geen ster, geen boete), een keer per rookpluim (#1628). Samen spelen: elke speler krijgt de preek voor zijn eigen auto, ook een gast achter het stuur. Niet in beeld gezien.
 - Toetsen in meldingen: Snel laden en opslaan ({F5}, {F9}), duiken, het voorstel om een filmpje over te slaan en de vraag om mee te rijden in een konvooi tonen hun toets nu als toetsplaatje in plaats van als losse letter (#1597).

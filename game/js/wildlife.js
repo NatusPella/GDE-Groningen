@@ -1,4 +1,5 @@
 import { probe } from './hitchprobe.js';
+import { knalVlucht } from './knal.js'; // #1627
 import { aandeel, minAfstand } from './coopfoci.js';
 import { hoofdspeler, naasteSpeler, voorElkeSpeler } from './spelersregister.js';
 import { dist, angleLerp, pointInPolygon, SeededRng, isInWater, WATER_Y } from './util.js';
@@ -428,7 +429,8 @@ function naasteLichaam(world, x, y) {
 // Koe en schaap: stappen weg van een speler of voertuig dat te dichtbij komt, geen paniek.
 export function updateHerd(a, dt, world) {
   if (!(a.fleeT > 0)) {
-    const f = fleeFrom(a.kind === 'cow' ? 'koe' : 'schaap', a.x, a.y, moverOf(naasteLichaam(world, a.x, a.y)));
+    const soort = a.kind === 'cow' ? 'koe' : 'schaap';
+    const f = fleeFrom(soort, a.x, a.y, moverOf(naasteLichaam(world, a.x, a.y))) || knalVlucht(world, soort, a.x, a.y);
     if (f) { a.fleeT = 2.5; a.wanderTarget = { x: a.x + f.ux * 12, y: a.y + f.uy * 12 }; a.fleeSpeed = f.speed; }
   }
   if (a.fleeT > 0) {
@@ -443,7 +445,7 @@ export function updateHerd(a, dt, world) {
 // Reiger: staat roerloos aan de waterkant; schrikt hij, dan vliegt hij weg en is hij na een tijd uit beeld.
 function updateReiger(a, dt, world) {
   if (a.state === 'stand') {
-    const f = fleeFrom('reiger', a.x, a.y, moverOf(naasteLichaam(world, a.x, a.y)));
+    const f = fleeFrom('reiger', a.x, a.y, moverOf(naasteLichaam(world, a.x, a.y))) || knalVlucht(world, 'reiger', a.x, a.y);
     if (f) {
       a.state = 'fly'; a.flyT = 0; a.angle = Math.atan2(f.uy, f.ux) + (Math.random() - 0.5) * 0.6; a.speed = f.speed + 1.5;
       return;

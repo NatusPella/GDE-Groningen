@@ -1503,7 +1503,8 @@
    "groep": "Wereld",
    "modules": [
     "provinceanimals",
-    "animalmodels"
+    "animalmodels",
+    "knal"
    ],
    "eigenaar": "wereld",
    "gast": "Ree, vos, erfdieren en de wolf leven in de wereld van de host en komen bij de gast uit de dierenlijst van de snapshot; de stand van de wolf gaat mee in het aux-veld en een gast neemt een beet in zijn eigen spel.",
@@ -1511,6 +1512,7 @@
    "wegval": "De dieren blijven in de wereld van de host; een oudere gast ziet de wolf maar krijgt geen beet.",
    "test": [
     "scripts/provinciedieren_test.mjs",
+    "scripts/knal_test.mjs",
     "scripts/coopextra_test.mjs"
    ],
    "regel": {
