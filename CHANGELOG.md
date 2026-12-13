@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Stoplichtsprint, de regels: drag over 400 meter tegen een rivaal op de handbak, met reactietijd vanaf groen, een valse start (een seconde erbij), perfecte schakelmomenten en prijzengeld. De rivaal wordt sneller met meer tuning, en de sprint vraagt tuningniveau 1. De route en de lichten in de wereld komen later (Samen spelen: twee spelers naast elkaar, elk in de eigen auto, #1155)
 - Nitro Bruis: in een auto zet Shift een nitrobalk aan die je vult met lef: rakelings langs verkeer en driften. Vol geeft drie seconden extra trek en top. Een gast drukt zijn eigen Shift en rijdt dus ook met Bruis; de balk is van het voertuig en wie erin rijdt (Samen spelen, #1155)
 - Snelheidsgevoel: de beeldhoek (FOV) groeit nu door boven 130 km/u, met een vlakkere tweede helling tot 216 km/u (3 graden extra), zodat opvoeren ook in beeld iets oplevert. Uit bij bewegingsreductie, zoals de rest. Samen spelen: lokaal in je eigen camera. Nog niet in beeld bekeken en niet gemeten op fps.
 - Tuning, het slotje wijst de weg: klik je in de werkplaats op een onderdeel dat "Alleen bij een grote garage" is, dan noemt Henk de dichtstbijzijnde grote garage en hoe ver die is; een tweede klik zet hem op je kaart. Samen spelen: lokaal, vanaf je eigen plek. Nog niet in beeld bekeken.

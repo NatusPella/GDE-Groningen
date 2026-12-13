@@ -2281,6 +2281,27 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "stoplichtsprint",
+   "naam": "Stoplichtsprint: drag op de handbak",
+   "groep": "Rijden",
+   "modules": [
+    "stoplichtsprint"
+   ],
+   "eigenaar": "wedstrijd",
+   "gast": "Twee spelers rijden naast elkaar elk in de eigen auto en handbak; iedereen mag starten (Meedoen? J of N). Een gast ziet lichten, rivaal en uitslag.",
+   "beloning": "Prijzengeld per plek in ieders eigen geld, record per speler.",
+   "wegval": "Wie wegvalt verliest op forfait; niets blijvend verloren. De bedrading met de wedstrijdlaag is nog niet gedaan.",
+   "test": [
+    "scripts/stoplichtsprint_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Stoplichtsprint (#1155)"
+   },
+   "status": "deels",
+   "prio": "middel"
   }
  ],
  "nietCoopRelevant": [

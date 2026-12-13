@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 64 systemen: 60 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 65 systemen: 60 OK, 0 gat, 4 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -120,12 +120,14 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Startwoning: welk appartement Tammo en Tessa huren | per speler | Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal. | Geen: de keuze is eenmalig en per speler. | Niets te herstellen: de keuze staat in de eigen save (veld startwoning); wie later aansluit leest zijn eigen save, geen dubbele keuze. | nee | `startwoning_test` | OK |
 | **Rijden** | | | | | | | |
 | Nitro Bruis: lef wordt snelheid | per speler | Een gast drukt zijn eigen Shift; zijn lichaam bij de host rijdt door dezelfde driveVehicle-stap, dus de boost werkt zonder nieuw bericht. De balk is van het voertuig en wie erin rijdt. | Geen: er wordt niets bewaard of betaald. | De balk verdwijnt met het voertuig; niets te herstellen. | nee | `nitro_test` | OK |
+| Stoplichtsprint: drag op de handbak | wedstrijd | Twee spelers rijden naast elkaar elk in de eigen auto en handbak; iedereen mag starten (Meedoen? J of N). Een gast ziet lichten, rivaal en uitslag. | Prijzengeld per plek in ieders eigen geld, record per speler. | Wie wegvalt verliest op forfait; niets blijvend verloren. De bedrading met de wedstrijdlaag is nog niet gedaan. | nee | `stoplichtsprint_test` | **deels**, middel, lead undefined |
 
 ### Gaten
 
 - **Samen in een club of op een erf, en handel** (hoog, #1380): Samen in een club of op een erf draait over de echte netcode (pure test), maar is nog niet gekoppeld aan het clubhuis en het erf in de wereld (geen E-prompt, geen eigen HUD voor de vraag, de clubkas zit nog niet in de clubrekening) en is niet met twee echte instanties bekeken; handel is alleen pure logica.
 - **Bezit: percelen, panden, productieketen (epic Bezit)** (hoog, lead Bezit): Pure en geheugentests zijn groen (claims, aansluiten, wegvallen, hostwissel, rate limit in bezitnet_test, verzekering en bestrijding per speler). Alleen met echte vensters te bewijzen: een gast die op andermans perceel meewerkt met een echte trekker, wat een gast na een hostwissel in beeld ziet, en een late aansluiter die de bestaande percelen op de kaart ziet (nog niet bekeken).
 - **Voetbalcarrière (team, tegenstanders, rollen)** (middel, #1157): Ratings van een gast reizen mee en worden geklemd, de gastbeloning is per speler (voetbal_samen_test, samenwedstrijd_tcp_test). Sponsorpanden lopen via de Bezit-pandindex (voetbal_bezit_test), de uitwedstrijd als reis is er (voetbalreis.js, alleen de reiziger reist; voetbal_reis_test), een hostwissel midden in een wedstrijd wacht tot hij voorbij is (scripts/coop/hostwissel_test.mjs, wed.lv) en handel of een vriendschappelijke tussen clubs gaat alleen na een ja van de ander (voetbal_clubsessie_test). De clubberichten (k club: voorstel, antwoord, overdracht, bevestiging, vertrek) lopen over coopnet.js met de host als doorgever (voetbalclubnet.js, scripts/coop/voetbalclub_tcp_test.mjs: gast met gast, gast met host, weigeren, nagemaakte berichten, wegvallen). Een gast speelt zijn eigen competitieronde, coacht, traint, scout en doet de sportdag in zijn eigen spel (GAST_ACTIVITEITEN voetbal en voetbaltraining), en ziet net als de host een eigen herhaling en dezelfde statistieken (balbezit en doelpunten). Niemand heeft een hostrecht. Niet in een venster bekeken.
+- **Stoplichtsprint: drag op de handbak** (middel, lead undefined): 
 
 ### Gefixt in deze ronde
 

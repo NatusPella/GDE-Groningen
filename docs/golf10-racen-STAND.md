@@ -2,12 +2,13 @@
 
 ## GEDAAN
 1. Nitro Bruis: `game/js/vehicle/nitro.js` (pure), factor in `playerTune` (`vehicle/tuning.js`), tik in `player.js` (Shift in een auto, ook voor het lichaam van een gast), rakelings vult in `achievementtracker.js`. Test: `scripts/nitro_test.mjs`.
+2. Stoplichtsprint, alleen de pure regels: `game/js/stoplichtsprint.js`, eis in `tuningpurpose.js`, test `scripts/stoplichtsprint_test.mjs`.
 
 ## BEZIG
 -
 
 ## VOLGENDE STAPPEN
-1. Stoplichtsprint (drag): pure regels `game/js/stoplichtsprint.js`, test, Samen-regel.
+1. Stoplichtsprint bedraden: rechte route (tegels nodig, `ringcheck.js`-achtige controle), lichten in de wereld, `activitykit.js` en `registreerWedstrijd`, tik met gas, afstand en `gb.shiftLight` uit player.js, prijs via economy.
 2. Zomeravondreeks: pure tabel `game/js/zomeravondreeks.js` (routes, tune-eisen, prijzengeld per trede), TUNE_REQUIREMENTS uitbreiden, test.
 3. Nitro: HUD-balk, driftbank-vulling (drift.js `banked`), zuiging achter rivaal, werkplaatsonderdeel "Bruisfles" (nu alleen `tuning.bruisfles` als vlag), fluit in motorlaag, FOV-stoot bij actief.
 
