@@ -389,8 +389,9 @@ jobs:
     needs: [plan, notities]
     # !cancelled() en de expliciete uitslag: een overgeslagen voorouder (wereld-bouwen) zou anders ook deze taak overslaan
     if: github.actor == github.repository_owner && !cancelled() && needs.notities.result == 'success' && needs.plan.outputs.publiceren == 'true'
-    # Publicatieregel (constitutie 8, #558): alleen de eigenaar publiceert; het environment 'release' kan daarnaast een verplichte beoordelaar hebben.
-    environment: release
+    # Publicatieregel (constitutie 8, #558): alleen de eigenaar publiceert; het environment 'release' heeft daarnaast een verplichte beoordelaar.
+    # een echte release hangt aan environment release (verplichte beoordelaar: de eigenaar); een proef (PROEF-pre-release zonder updatebestand, comment of Pages) niet
+    environment: ${{ needs.plan.outputs.soort == 'echt' && 'release' || 'build' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

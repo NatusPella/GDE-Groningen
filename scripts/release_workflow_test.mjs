@@ -28,7 +28,7 @@ ok(/^permissions:\n  contents: read\n/m.test(wf), 'rechten op topniveau: alleen 
 ok(!/pull_request/.test(code) && !/schedule:/.test(code), 'geen pull_request of schedule');
 ok(jobNames.length >= 12, `taken aanwezig (${jobNames.length})`);
 for (const j of jobNames) ok(new RegExp('^    if: github\\.actor == github\\.repository_owner', 'm').test(jobBlock(j)), `owner-guard op taak ${j}`);
-ok(/environment: release/.test(jobBlock('publiceren')), 'publiceren hangt aan environment release');
+ok(/environment: \$\{\{ needs\.plan\.outputs\.soort == 'echt' && 'release' \|\| 'build' \}\}/.test(jobBlock('publiceren')), 'een echte release hangt aan environment release, een proef niet');
 ok(/contents: write\n      issues: write/.test(jobBlock('publiceren')) && !/contents: write/.test(jobBlock('plan') + jobBlock('bewijs') + jobBlock('notities') + jobBlock('wereld')), 'schrijfrechten alleen waar nodig (publiceren)');
 ok(/pages: write\n      id-token: write/.test(jobBlock('pages')), 'pages-taak met pages en id-token');
 ok(/needs: \[plan, publiceren\]/.test(jobBlock('pages')) && /soort == 'echt'/.test(jobBlock('pages')), 'Pages pas na een geslaagde echte release');
