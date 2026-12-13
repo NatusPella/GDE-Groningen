@@ -1,4 +1,4 @@
-# 0065 - Live treinen en bussen: een openbare leesopvraag, met uitzetter en terugval (constitutie 4)
+# 0067 - Live treinen en bussen: een openbare leesopvraag, met uitzetter en terugval (constitutie 4)
 
 - **Status:** besloten
 - **Datum:** 2026-12-13
@@ -19,8 +19,9 @@ De eigenaar besliste op 13-12: live treinen en bussen als leesopvraag, met een u
 - In Instellingen staat een uitzetter voor live OV. Uit betekent: geen enkele opvraag.
 - Terugval: is de bron niet bereikbaar (fout, time-out, leeg, geblokkeerd, geweigerd) dan rijdt alles de eigen dienstregeling van het
   spel, zonder melding aan de speler en zonder dat iets uit beeld verdwijnt of springt.
-- Samen spelen: alleen de host vraagt op (ADR 0063); de uitkomst gaat met de snapshot of het EXTRA-bericht naar de gasten. Een gast
-  benadert de bron niet.
+- Samen spelen: één speler per sessie vraagt op (nu de host), overdraagbaar bij een hostwissel (ADR 0063; uitvoering en geen hostrecht, ADR
+  [0069](0069-geen-hostrechten-behalve-kicken.md)); de uitkomst gaat met de snapshot of het EXTRA-bericht naar de gasten. De anderen
+  benaderen de bron niet.
 - Een bron mag alleen via de uitvoering in de repo (het main-proces van Electron of een gewone leesopvraag in de webversie). Een
   nieuwe bron noemt de uitvoerder in het issue en volgt deze regels; zoals bij elke bron: zonder IP-adressen of gegevens van de speler op te slaan.
 - Wat een speler te zien krijgt (lijnnummers, bestemmingen, plaatsnamen van haltes) blijft data van de bron, geen merk. Namen van

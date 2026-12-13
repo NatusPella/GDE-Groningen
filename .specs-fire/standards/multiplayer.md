@@ -21,8 +21,8 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
 - **Ja** → het spel opent de expliciete lijst met openbare sessies; de speler kiest daar
   zelf. Sluit hij dat scherm zonder sessie, dan zoekt de automatische terugval alsnog een
   passende sessie en host anders zelf **besloten** (#556): geen aankondiging en geen plek
-  in de openbare lijst. Openbaar maken doet alleen de host zelf in de lobby, met de
-  #438-melding (`hub.zetOpenbaar`); het bootpad gaat nooit ongevraagd naar buiten. De
+  in de openbare lijst. Openbaar maken doet de speler die de sessie host zelf in de lobby, met de
+  #438-melding (`hub.zetOpenbaar`); dat hoort bij het hosten en is geen gameplayrecht (ADR [0069](adr/0069-geen-hostrechten-behalve-kicken.md)); het bootpad gaat nooit ongevraagd naar buiten. De
   volgorde staat in ADR [0026](adr/0026-bootorde.md).
   **Nee** → een besloten sessie van één: niets naar buiten, niets in een lijst,
   niemand komt binnen.
@@ -71,7 +71,11 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   `coopRole === 'client'`.
 - **Lokaal is iedereen de hoofdpersoon** van zijn eigen verhaal en ziet de anderen
   als online-avatar; geen rol per plek (#455).
-- **Enige extra recht:** kicken en de wachtkamer van zijn sessie.
+- **Enige extra recht: kicken** (ADR [0069](adr/0069-geen-hostrechten-behalve-kicken.md)). Niets in de gameplay kan alleen de host: gezocht-niveau, voortgang en
+  beloning zijn per speler, de wereldtoestand synchroniseert voor iedereen gelijk, en tijd, reizen, slapen, laden, cheats, pauzeren
+  en een filmpje overslaan zijn eigen of gezamenlijke keuzes. Wat alleen bij de host ligt is het hosten zelf: de sessie openbaar
+  maken in de lobby en de wachtkamer openen. **Een uitvoeringsrol is geen recht:** taken die één speler per sessie doet (de
+  wereldsimulatie, de opvraag van live OV, ADR 0063 en 0067) gaan bij een hostwissel vanzelf over met dezelfde toestand.
 - **Pauzeren is voor jezelf (#687).** Het pauzemenu, de kaart en een winkel zetten
   alleen de invoer van wie ze opent stil; de wereld (en dus de klok en de andere
   spelers) loopt door (`coopnet.js` `coopWereldDoorloop`, `main.js`). Een film die
@@ -80,8 +84,9 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   (een gast vraagt het de opener: `vraagStart`/`startverzoek`) en elke speler mag
   "iedereen stoppen" voorstellen; de opener legt dat als stemming aan de groep
   voor (`vraagStop`/`stopverzoek`, J/N, net als de tijd). Een filmpje voor
-  iedereen overslaan blijft de gedocumenteerde uitzondering van de opener; een
-  gast slaat zijn eigen weergave over (ADR 0007).
+  iedereen overslaan is ook een voorstel met J/N van de groep (ADR 0069, vervangt
+  de uitzondering in ADR 0007; de code volgt: nu doet de opener het nog zelf);
+  een gast slaat zijn eigen weergave altijd over.
 - **De moeilijkheid van de wereld is gezamenlijk (#1169).** Politie en verkeer
   wijzigen vraagt akkoord van de groep. Ook een gast stelt het voor
   (`vraagMoeilijkheid`/`moeilijkheidverzoek`, alleen de wereldopties); de opener
@@ -102,7 +107,7 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
 - Elke opdracht heeft een id (`<index>|<label>`); stand en deelnemers staan per id
   in `coopmissie.js`, zodat groepen elkaar niet overschrijven. De host stuurt de id
   mee in `missie`; een gast kent alleen zijn eigen id en keuze.
-- Een groep heeft een `leider`: de starter, anders de eerste deelnemer. De host kan
+- Een groep heeft een `leider`: de starter, anders de eerste deelnemer (een rol binnen de groep, geen hostrecht). De host kan
   groepen ook buiten de missie boekhouden (`coopGroepStart`/`coopGroepZet`/`coopGroepEind`),
   maar **een groep ontstaat pas bij de start van een activiteit**: zonder activiteit of
   zonder deelnemer maakt de host geen groep, en na afloop verdwijnt ze. De host simuleert,
@@ -211,6 +216,8 @@ personages, spuiten en gooien, minigames die een lichaam of voertuig in de werel
 zetten, een heli of vliegtuig van wie het spel opende besturen, een filmpje voor iedereen overslaan (wel de eigen weergave),
 snelreizen via de kaart (het safehouse-anker wel), de tijd verzetten, cheats of
 testmenu, en de hostrol.
+Dit is de lijst van wat de gastkant nog niet kan (een bouwstand), geen lijst van hostrechten: ADR 0069 zegt dat de gast hier
+uiteindelijk niets minder mag dan de host, behalve kicken.
 
 Een "nee" is geen dood spoor (#684): de melding noemt wat wél kan ("Dit kan alleen in je
 eigen spel; samen kan hengelen, boeren en de beiaard."), de wachtkamer en het samen-scherm tonen de
@@ -264,8 +271,8 @@ bij de gastheer en boot) staat in `coopbestuurflow_test`. Electron
 
 1. **Opgelost (#642):** starten kan elke speler (een gast vraagt het de opener;
    `vraagStart`) en "iedereen stoppen" is een stemming over de groep
-   (`vraagStop`). Een filmpje voor iedereen overslaan blijft als uitzondering bij
-   de opener (ADR 0007); een gast slaat zijn eigen weergave over.
+   (`vraagStop`). Een filmpje voor iedereen overslaan wordt een groepsvoorstel
+   (ADR 0069, code volgt; nu nog bij de opener); een gast slaat zijn eigen weergave over.
 2. Opdrachtstand per groep gaat nog niet mee bij overdracht (#452); bloed in PvP:
    regel zegt mag, code niet.
 3. Chat/voice (#451) en dedicated servers (#450) staan open; de gastenkant van de arena is er (#454, register `werkt` sinds 09-12).
