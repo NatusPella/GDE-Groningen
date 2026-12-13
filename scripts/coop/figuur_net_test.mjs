@@ -88,7 +88,7 @@ await t('hostwissel: een laat bericht van de verlaten sessie raakt de nieuwe ver
   N.startClient(g, link.b, s.INFO, { wens: 'bram' });
   const nieuw = g.coopNet.session;
   assert.notEqual(nieuw, oud);
-  assert.equal(oud.onevent({ k: 'weg', reden: 'spel gestopt' }), false, 'de oude sessie heeft hier niets meer te zeggen');
+  assert.ok(!oud.onevent({ k: 'weg', reden: 'spel gestopt' }), 'de oude sessie heeft hier niets meer te zeggen');
   assert.ok(g.coopNet && g.coopNet.session === nieuw, 'de nieuwe verbinding staat nog');
   assert.ok(await s.step(10, () => g.coopNet && g.coopNet.joined && s.host.coopRoster.length === 2), 'en de gast komt gewoon binnen');
   assert.ok(!g.messages.some((m) => /gestopt/.test(m)), 'geen melding dat het spel gestopt is: ' + JSON.stringify(g.messages));
