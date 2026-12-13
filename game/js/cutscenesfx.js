@@ -290,7 +290,7 @@ S['story-M11.outro'] = {
   amb: 'haven',
   cues: [
     // Dijkstra calls Tammo
-    { on: 'Dijkstra, van het UMCG', dt: -1.3, id: 'sfx:phone_ringtone' },
+    { on: 'Dijkstra, van Traumaheli', dt: -1.3, id: 'sfx:phone_ringtone' },
     { on: 'Dat zout is van Oma', dt: 0.4, id: 'stap:wood', n: 3, every: 0.7, at: [2.2, 0.2] },
   ],
 };
@@ -344,7 +344,7 @@ S['story-M18.outro'] = {
   amb: 'binnen:kantoor',
   cues: [
     // Mem calls Tessa
-    { on: 'Famke. Dinsdag', dt: -1.3, id: 'sfx:phone_ringtone' },
+    { on: 'Famke. Morgen naar', dt: -1.3, id: 'sfx:phone_ringtone' },
   ],
 };
 S['story-M18.2'] = { amb: 'binnen:kantoor', cues: [] };

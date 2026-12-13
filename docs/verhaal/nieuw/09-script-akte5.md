@@ -244,7 +244,7 @@ TESSA: Je biedt geld voor iets wat geen geld is. En je oma wil iets anders. [NIE
 JELLE: Wat dan? [BEHOUDEN]
 TESSA: Dat iemand één keer zegt dat ze de beste was. Dat koop je niet, Jelle. [BEHOUDEN]
 (regie: Jelle zwijgt. Dat is voor het eerst.)
-JELLE: …We bakken op het Ontzet. Wie wint, krijgt de bal. [BEHOUDEN]
+JELLE: …We bakken op het Ontzet. Wie wint, krijgt zijn naam bij de bal. [NIEUW]
 
 ## [M25.4] Het bod viel tegen: outro – Stad, Oma's keuken – te voet
 OMA TRIJNTJE: Eieren heel? Dan komt het goud. [BEHOUDEN]
@@ -294,12 +294,12 @@ TESSA: Je doet alles onder druk. Daarom werkt het. [BEHOUDEN]
 
 ## [M26.2] Ontzet, net als in 1672: de regels – Stad, Grote Markt, de jurytafel – te voet
 (regie: Tessa legt het geprinte logboek van Wiebelwerk op de jurytafel. Berend staat op en klopt met zijn bisschopsstaf.)
-BEREND: Voor iedereen. De beste eierbal wint de standplaats. [NIEUW]
-TESSA: En de Gouden Eierbal? [NIEUW]
-BEREND: Die gaat terug naar het museum. Twee aparte dingen. [NIEUW]
+BEREND: Voor iedereen. De beste eierbal wint de Snackprijs: een naam op het bordje bij de bal. [NIEUW]
+TESSA: En de standplaats? [NIEUW]
+BEREND: Die staat in het reglement van 1953. Twee aparte dingen. [NIEUW]
 TESSA: Berend, dit is het logboek van Wiebelwerk. {ov=0.3} [NIEUW]
 BEREND: Wat staat erin? [NIEUW]
-TESSA: Twaalf augustus. Jelle nam de bal vijf dagen vóór ons. [NIEUW]
+TESSA: Twaalf augustus. Jelle nam de bal tien dagen vóór ons. [NIEUW]
 BEREND: Regel een: wie partij is, zit niet voor. Dat is Jelle. [NIEUW]
 RIKUS (radio): Mevrouw Hoving, de bewaarder, zit nog in de trein. Met volpension. [NIEUW]
 BEREND: Regel twee: zonder bewaarder zit het oudste jurylid voor. [NIEUW]
@@ -462,7 +462,7 @@ OMA TRIJNTJE: Tam & Tes mag erop staan. Op onze plek. [NIEUW]
 TESSA: Dan weet ik wat er op de kaart komt. Oma's recept. En De Gerda, de eierbal van Mem Terpstra. [NIEUW]
 MEM: De bal gaat terug naar het museum. Dat is zijn plek. [NIEUW]
 BEREND: En na afloop ga ik naar de politie, over het museum. Ik was belegeraar, geen getuige. Nu wel. [NIEUW]
-JELLE: De standplaatsen houd ik. Dat is juridisch dichtgetimmerd. De molen ook. De rest geef ik terug. [NIEUW]
+JELLE: Wat ik kocht, geef ik terug. Maar ik blijf bakken. Dat is juridisch dichtgetimmerd. [NIEUW]
 MEM: Dat is mijn kleinzoon. [NIEUW]
 JELLE: Ja, mem. [NIEUW]
 
@@ -484,7 +484,7 @@ RIKUS (radio): Peiling gesloten. [BEHOUDEN]
 JELLE (telefoon): Moai dien, Grinzers. Volgend jaar weer? Dan mogen jullie naar Ljouwert komen. [BEHOUDEN]
 TESSA (telefoon): Wij komen. Met de frituur. [NIEUW]
 JELLE (telefoon): Dan stuur ik een rekening. Voor het parkeren. [NIEUW]
-APP TAMMO→JELLE (stil): Wij tweeën vóór Grunn. Kon minder, hè? [BEHOUDEN]
+APP TAMMO→JELLE (stil): Wij tweeën vóór Grunn. Tot volgend jaar. [NIEUW]
 
 ## [M26.9] Ontzet, net als in 1672: herhaling – Stad, Grote Markt – te voet
 BEREND: Elk jaar hetzelfde Ontzet. Ik verlies graag. [NIEUW]
@@ -500,8 +500,6 @@ TESSA: Het is tweeëntwintig graden. [NIEUW]
 TAMMO: Het is Grunn. [BEHOUDEN]
 TESSA: Spijt van de zomer? [BEHOUDEN]
 TAMMO: Nee. Van de volgende ook niet. Alvast. [NIEUW]
-TESSA: De mevrouw uit Loppersum staat weer vooraan. Haar oma kende Oma Trijntje. [NIEUW]
-TAMMO: Vaste klant. Uitverkocht voor vieren. [NIEUW]
 TESSA: Berend heeft de foto laten inlijsten. [NIEUW]
 TAMMO: Op de achterkant staat: straks. Met een vinkje. [NIEUW]
 (regie: Tessa breekt een eierbal doormidden en geeft Tammo de helft. Ze blijft naast hem staan, haar schouder tegen de zijne.)
@@ -517,9 +515,8 @@ RIKUS (radio): In Paddepoel, op de elfde verdieping, brandt 's avonds nog maar i
 TESSA: Hij zegt niks. [NIEUW]
 TAMMO: Dat zegt hij heel hard. [NIEUW]
 RIKUS (radio): Berend stuurde een brief: hij wil volgend jaar weer de bisschop zijn. Omdat hij zo goed kan verliezen. [BEHOUDEN]
-RIKUS (radio): Jelle gaf bijna alles terug, helemaal vrijwillig. De standplaatsen en de molen hield hij. Hij zei dat hij het gezellig vond. [NIEUW]
-RIKUS (radio): Oldenhuis Bakt sluit alle eenenveertig snackbars. De eigenaar blijkt Jelle te zijn. Nu weet ik wie dat at: niemand. [NIEUW]
-RIKUS (radio): Jelle kocht vanochtend een pand aan de Hereweg. Hij noemt het een hobby. [NIEUW]
+RIKUS (radio): Jelle gaf alles terug, helemaal vrijwillig. Hij zei dat hij het gezellig vond. [NIEUW]
+RIKUS (radio): Vanochtend kocht hij een frituurpan. Eén. Hij noemt het een begin. [NIEUW]
 TESSA: Hij koopt door. [NIEUW]
 TAMMO: Wij bakken door. [NIEUW]
 RIKUS (radio): Mevrouw Hoving stapt na bijna vier weken volpension in Wildervank uit de trein. [NIEUW]
@@ -528,7 +525,7 @@ RIKUS (radio): De Krolbrug staat nu open. Niemand weet waarom. Dat is verdacht. 
 ## [E3] Slot: de laatste regels – Stad, Nachtstreek – radio
 (regie: Rikus schuift het bakje friet naar de microfoon. In de snackwagen draait Tessa de radio zachter.)
 RIKUS (radio): De politie sloot de zaak van de twee Stadjers in het zwart. Op de camerabeelden is vooral bewaker twee te zien, met een koekje. [NIEUW]
-RIKUS (radio): Sjabbe bracht een horloge terug naar de Vismarkt. Hij vroeg niets. [NIEUW]
+RIKUS (radio): Sander Poelman wacht nog op veertig eierballen. Hij noemt het een pre-order. Tessa noemt het: bovenaan de lijst. [NIEUW]
 RIKUS (radio): De loketbediende van Loket B stond vooraan. Ze zei dat Tessa haar bij haar naam had gegroet. Dat doet niemand. [NIEUW]
 RIKUS (radio): Een oude vrouw met een rollator kreeg de eerste eierbal. Tammo had op het perron op haar gewacht. [NIEUW]
 RIKUS (radio): Het jongetje van het bankje stond er ook. Hij deelde zijn snack met een duif. [NIEUW]
@@ -553,7 +550,7 @@ TAMMO: Dan naar de trekhaak. [NIEUW]
 (regie: Tessa lacht, voor het eerst sinds Bourtange. Ze legt het viltje op het luik. Tammo kijkt naar de trekhaak en dan naar de Escapade.)
 TESSA: Een snackwagen. Geen wagen die je koopt: een wagen die wij maken. [NIEUW]
 TAMMO: Met deze aanhanger? [NIEUW]
-TESSA: Met zo'n luik. In de Escapade. Bel Henk, hij had een luik. [NIEUW]
+TESSA: Met zo'n luik. Ik wil een wagen, Tammo. Bel Henk, hij had een luik. [NIEUW]
 
 ## [F2] De eerste bak – Stad, Hoogkerk, een loods – snackwagen
 (regie: donderdag 27 augustus, vroeg. Een loods in Hoogkerk, buiten ruikt het naar suiker. De wagen staat op blokken. Tammo ligt eronder met een zaklamp, Tessa staat bij de friteuse met Oma's schort.)
@@ -574,24 +571,13 @@ TAMMO: Sinds de Escapade. [NIEUW]
 ## [F3] Het recept op papier – Stad, Noorderhaven, Oma's keuken – te voet
 (regie: middag, de dag na het Ontzet. Oma's keuken aan de Noorderhaven. Op tafel ligt een schrift met een kaft van bruin pakpapier, een pen en een oude stempel. Mem zit aan tafel met een kop koffie en de pot mosterd. Durk en Douwe staan in de deuropening en passen er net niet in.)
 OMA TRIJNTJE: Dit is mijn keuken. [BEHOUDEN]
-OMA TRIJNTJE: Ga zitten. Vandaag gaat het officieel. [NIEUW]
 TESSA: Oma, wat is dat voor schrift? [NIEUW]
 OMA TRIJNTJE: Het recept van 1953. Ik heb het opgeschreven. Voor het eerst. [NIEUW]
-TAMMO: Het stond nergens? [NIEUW]
-OMA TRIJNTJE: Het stond in mijn hoofd. Dat wordt ook oud. [NIEUW]
-MEM: Ze heeft het drie keer overgeschreven. Ik heb gekeken of het klopte. [NIEUW]
-OMA TRIJNTJE: Vet, eieren, zout, grof meel, mosterd. En geduld. Dat staat er niet bij. [NIEUW]
 (regie: Oma schuift het schrift over de tafel naar Tessa en Tammo. Onderaan de laatste bladzijde staan twee lege regels.)
 OMA TRIJNTJE: Hier tekenen. Allebei. Dan is het van jullie. [NIEUW]
-TESSA: Een recept hoeft niet getekend te worden. [NIEUW]
-OMA TRIJNTJE: Bij mij wel. Ik schrijf het één keer op. Dan is het waar. [NIEUW]
 DOUWE: Mogen wij ook soep? [BEHOUDEN]
-DURK: Wij passen er niet in. [BEHOUDEN]
 MEM: Dan eet je in de gang. Op een Friese mat. [BEHOUDEN]
-DURK: Mogen wij dan getuige zijn? [NIEUW]
-MEM: Ze mogen. Ze schrijven netjes. [NIEUW]
-(regie: Tessa tekent. Tammo tekent eronder, iets te groot. Durk en Douwe zetten hun naam in de kantlijn. Oma drukt er een oude stempel naast: een eierbal met een kroontje.)
-TAMMO: Dus de wagen is nu een zaak. [NIEUW]
+(regie: Tessa tekent. Tammo tekent eronder, iets te groot. Durk en Douwe kijken toe vanuit de gang. Oma drukt er een oude stempel naast: een eierbal met een kroontje.)
 OMA TRIJNTJE: De wagen is van jullie. Het recept ook. Mijn pan blijft hier. [NIEUW]
 TESSA: En een tweede eierbal op de kaart van de wagen: De Gerda, naar Mem Terpstra. [BEHOUDEN]
 MEM: Dat heb ik jou geleerd, famke. In Ljouwert, naast mijn fornuis. [BEHOUDEN]
@@ -615,7 +601,7 @@ JELLE: En uw vergunning voor de Vismarkt. Ik heb hem zelf gestempeld. [NIEUW]
 TESSA: Een euro vijftig. Dat is de prijs. [BEHOUDEN]
 JELLE: ...Ik heb nog nooit de vraagprijs betaald. [BEHOUDEN]
 (regie: hij betaalt toch, gepast. Dan wijst hij naar de overkant van de Vismarkt, waar Durk en Douwe een kraam van Us Mem Snacks opzetten. Mem knikt naar Tammo: dat is mijn kleinzoon.)
-JELLE: Volgende zomer sta ik daar. Met een betere bal. Eerlijk. [NIEUW]
+JELLE: Vanaf morgen sta ik daar. Met een betere bal. Eerlijk. [NIEUW]
 TAMMO: Dan bakken wij harder. [NIEUW]
 
 ## [F5] Een avond voor twee – Stad, Noorderhaven, de kade – te voet

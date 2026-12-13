@@ -103,7 +103,7 @@ EPPO: Ja, goed zo. [NIEUW]
 HARMKE: Eppo bedoelt: twee fris. En een sap voor de ster. [NIEUW]
 TAMMO: Voor haar het sap. [NIEUW]
 (regie: Harmke schenkt in en schuift een bierviltje over de tap. Op het viltje staat met pen: DORPSVOETBALTOERNOOI, ZATERDAG. Ze tikt erop met haar vinger.)
-HARMKE: Zaterdag het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord. [NIEUW]
+HARMKE: Straks het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord. [NIEUW]
 TESSA: Wie heeft ons opgegeven? [NIEUW]
 HARMKE: Ik. Dat doe ik altijd. Daar betalen ze mij voor. [NIEUW]
 ALBERT: Ze betaalt niets. Ze doet het gewoon. [NIEUW]
@@ -146,7 +146,7 @@ JURRIEN: Neem de lange weg. De korte heeft een bruggetje dat niet gelooft in vra
 
 ## [h14-terapel] Kartonnen kanonnen – Westerwolde, Ter Apel, het dorpsveld – te voet
 (regie: avond. Op het groene dorpsveld bij Ter Apel staan vijftien kartonnen kanonnen in een rij, veertig mensen in oude kostuums en een gele bus. Naamkaart: GEA, terreinbeheerder van het veld, bij haar eerste regel. Berend staat met een klembord voor de kanonnen. Gea veegt een lijn met een handmaaier en kijkt Berend aan.)
-BEREND: Goidag. Dit is Gea. Zij heeft de sleutel van het veld en een mening. [NIEUW]
+BEREND: Goidag. Dit is Gea. Zij heeft de sleutel van het veld en het laatste woord. [NIEUW]
 GEA: Mijn veld. Mijn gras. Jullie kanonnen staan op de middenstip. [NIEUW]
 BEREND: Een kanon heeft een middenstip nodig. [NIEUW]
 GEA: Een kanon heeft een rode kaart nodig. [NIEUW]

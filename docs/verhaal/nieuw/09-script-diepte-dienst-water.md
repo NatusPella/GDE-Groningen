@@ -97,7 +97,7 @@ HENK: De wagen heeft een naam nodig. Anders staat hij op de kaart als Aanhanger.
 TESSA: Wat staat er nu? [NIEUW]
 HENK: Tam. Dat is Tammo. Het blijft een rommelig begin. [NIEUW]
 TAMMO: En Tes? [NIEUW]
-HENK: Tes is Tessa. Tam en Tes. Ik zeg niks. [NIEUW]
+HENK: Tes is Tessa. Tam en Tes. Het past precies op het bord. [NIEUW]
 (regie: Henk tikt met de kwast op het bord. Tessa en Tammo kijken elkaar aan en dan weg.)
 HENK: Eén koekje. [NIEUW]
 TESSA: Wat bedoel je daarmee? [NIEUW]

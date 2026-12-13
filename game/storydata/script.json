@@ -3698,11 +3698,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt. Ik zeg niks.",
+     "text": "Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Jelle Terpstra",
@@ -4007,11 +4006,10 @@
     {
      "speaker": "Koos Zijlema",
      "key": "koos",
-     "text": "Ik zeg niks. Dat is acht euro, met de haring.",
+     "text": "Dat is acht euro, met de haring.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -6939,58 +6937,6 @@
    ]
   },
   {
-   "id": "R2.0",
-   "title": "Nachtstreek, dinsdagochtend",
-   "act": 2,
-   "region": "Stad",
-   "vehicle": "radio",
-   "step": "W1",
-   "kind": "radio",
-   "anchor": {
-    "at": "after",
-    "step": "W1"
-   },
-   "regie": [],
-   "lines": [
-    {
-     "speaker": "Rikus",
-     "key": "rikus",
-     "text": "Kiekdoar meldt dat er geen vet meer te koop is in heel Grunn. Een luisteraar uit de Oosterpoort belt.",
-     "tag": "NIEUW",
-     "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Snackbarhouder",
-     "key": "snackbar",
-     "text": "Rikus. Mijn pannen zijn leeg. Ik ben veertig jaar open en mijn pannen zijn leeg.",
-     "tag": "BEHOUDEN",
-     "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Rikus",
-     "key": "rikus",
-     "text": "Dit is erger dan de fietstunnel.",
-     "tag": "BEHOUDEN",
-     "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Rikus",
-     "key": "rikus",
-     "text": "Storingsbericht: de Krolbrug is in storing.",
-     "tag": "BEHOUDEN",
-     "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
-    }
-   ]
-  },
-  {
    "id": "M07.1",
    "title": "Al het vet van Grunn: intro",
    "act": 2,
@@ -7080,6 +7026,58 @@
      "textOnly": false,
      "rec": "lines",
      "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "R2.0",
+   "title": "Nachtstreek, dinsdagochtend",
+   "act": 2,
+   "region": "Stad",
+   "vehicle": "radio",
+   "step": "M07",
+   "kind": "radio",
+   "anchor": {
+    "at": "start",
+    "step": "M07"
+   },
+   "regie": [],
+   "lines": [
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Kiekdoar meldt dat er geen vet meer te koop is in heel Grunn. Een luisteraar uit de Oosterpoort belt.",
+     "tag": "NIEUW",
+     "channel": "radio",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Snackbarhouder",
+     "key": "snackbar",
+     "text": "Rikus. Mijn pannen zijn leeg. Ik ben veertig jaar open en mijn pannen zijn leeg.",
+     "tag": "BEHOUDEN",
+     "channel": "radio",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Dit is erger dan de fietstunnel.",
+     "tag": "BEHOUDEN",
+     "channel": "radio",
+     "textOnly": false,
+     "rec": "lines"
+    },
+    {
+     "speaker": "Rikus",
+     "key": "rikus",
+     "text": "Storingsbericht: de Krolbrug is in storing.",
+     "tag": "BEHOUDEN",
+     "channel": "radio",
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },
@@ -9416,11 +9414,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "In Grunn kijkt niemand omhoog. Dit is een wierde, Tammo. Mensen bouwden hem zelf, tegen het water.",
+     "text": "In Stad kijkt niemand omhoog. Dit is een wierde, Tammo. Mensen bouwden hem zelf, tegen het water.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -10986,11 +10983,10 @@
     {
      "speaker": "Dokter Dijkstra",
      "key": "dijkstra",
-     "text": "Dijkstra, van het UMCG, het ziekenhuis. Trijntje kookte vroeger voor mijn afdeling, dus ik help.",
+     "text": "Dijkstra, van Traumaheli Noord. Trijntje kookte vroeger voor mijn afdeling, dus ik help.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Dokter Dijkstra",
@@ -12275,11 +12271,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Vrijdag 21 augustus. Een beller meldt dat hij vanmiddag opstijgt. Ik kijk alvast omhoog.",
+     "text": "Een beller meldt dat hij vanmiddag opstijgt. Ik kijk alvast omhoog.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Jelle Terpstra",
@@ -14377,11 +14372,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Nee. Waar hij heen gaat, gaat de bal heen. Durk en Douwe weten waar. Ze zitten bij Geert.",
+     "text": "Nee. Waar hij heen gaat, gaat die koffer heen. Durk en Douwe weten waar. Ze zitten bij Geert.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]
@@ -14976,21 +14970,19 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Waar gaat Jelle maandag heen?",
+     "text": "Waar gaat Jelle hierna heen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
      "speaker": "Durk",
      "key": "durk",
-     "text": "Baas rijdt maandag naar Veendam, voor de mosterd.",
+     "text": "Baas rijdt naar Veendam, voor de mosterd.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Douwe",
@@ -15023,11 +15015,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Maandag. Veendam.",
+     "text": "Veendam. Mosterd.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -15245,11 +15236,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Zondag. Het is stil in Winschoten. Dat is ook een kermis.",
+     "text": "Het is stil in Winschoten. Dat is ook een kermis.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Rikus",
@@ -15942,11 +15932,10 @@
     {
      "speaker": "Gerlof Hamminga",
      "key": "gerlof",
-     "text": "Landen doe je zacht. De grond heeft ook een mening.",
+     "text": "Landen doe je zacht. De grond geeft niet mee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -16453,11 +16442,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Maandag 24 augustus. In de chat zeggen ze dat twee Stadjers het museum leegroofden. Ik lees het alleen voor.",
+     "text": "In de chat zeggen ze dat twee Stadjers het museum leegroofden. Ik lees het alleen voor.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Jelle Terpstra",
@@ -17228,11 +17216,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "De koepel hing sinds woensdag onder een doek. Woensdag was twaalf augustus. Dat logboek wil ik zien.",
+     "text": "De koepel hing al onder een doek voor de Kiezelweek begon. Dat logboek wil ik zien.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -17663,11 +17650,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Een melding van bewaker twee, 16 augustus: duif op het dak, twee Stadjers kijken mee.",
+     "text": "Een melding van bewaker twee: duif op het dak, twee Stadjers kijken mee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -17691,11 +17677,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Zodat zij niets merkte. Dat is vijf dagen vóór onze kraak. Hij had hem toen al.",
+     "text": "Zodat zij niets merkte. Dat is tien dagen vóór onze kraak. Hij had hem toen al.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -17800,11 +17785,10 @@
     {
      "speaker": "Mem Terpstra",
      "key": "mem",
-     "text": "Famke. Dinsdag naar Bourtange, naar het Beleg van Berend. Jelle komt ook.",
+     "text": "Famke. Morgen naar Bourtange, naar het Beleg van Berend. Jelle komt ook.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -19737,11 +19721,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Henks zender piept: onze auto staat al op een trein. Zonder auto geen snackwagen.",
+     "text": "Henks zender piept: onze auto staat al op een trein. Zonder auto komen we nergens.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -20063,11 +20046,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Zonder wagen kunnen we niet bakken. Dan wint Jelle zonder wedstrijd.",
+     "text": "Zonder auto halen we het Ontzet niet. Dan wint Jelle zonder wedstrijd.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -20144,11 +20126,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Zonder wagen kunnen we niet bakken. Dan wint Jelle zonder wedstrijd.",
+     "text": "Zonder auto halen we het Ontzet niet. Dan wint Jelle zonder wedstrijd.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -20272,11 +20253,10 @@
     {
      "speaker": "Tinus",
      "key": "tinus",
-     "text": "Mijn schuur is leeg, maar Henk komt met een luik. Voor jou en je ruzie.",
+     "text": "Mijn schuur is leeg, maar Henk komt eraan. Voor jou en je ruzie.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -22776,11 +22756,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "…We bakken op het Ontzet. Wie wint, krijgt de bal.",
-     "tag": "BEHOUDEN",
+     "text": "…We bakken op het Ontzet. Wie wint, krijgt zijn naam bij de bal.",
+     "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -23179,30 +23158,27 @@
     {
      "speaker": "Berend Bos",
      "key": "berend",
-     "text": "Voor iedereen. De beste eierbal wint de standplaats.",
+     "text": "Voor iedereen. De beste eierbal wint de Snackprijs: een naam op het bordje bij de bal.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "En de Gouden Eierbal?",
+     "text": "En de standplaats?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
      "speaker": "Berend Bos",
      "key": "berend",
-     "text": "Die gaat terug naar het museum. Twee aparte dingen.",
+     "text": "Die staat in het reglement van 1953. Twee aparte dingen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -23229,11 +23205,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Twaalf augustus. Jelle nam de bal vijf dagen vóór ons.",
+     "text": "Twaalf augustus. Jelle nam de bal tien dagen vóór ons.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -24473,11 +24448,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "De standplaatsen houd ik. Dat is juridisch dichtgetimmerd. De molen ook. De rest geef ik terug.",
+     "text": "Wat ik kocht, geef ik terug. Maar ik blijf bakken. Dat is juridisch dichtgetimmerd.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Mem Terpstra",
@@ -24644,8 +24618,8 @@
      "speaker": "Tammo",
      "from": "TAMMO",
      "to": "JELLE",
-     "text": "Wij tweeën vóór Grunn. Kon minder, hè?",
-     "tag": "BEHOUDEN",
+     "text": "Wij tweeën vóór Grunn. Tot volgend jaar.",
+     "tag": "NIEUW",
      "channel": "app-stil",
      "textOnly": true,
      "silent": true
@@ -24764,25 +24738,6 @@
      "speaker": "Tammo",
      "key": "T",
      "text": "Nee. Van de volgende ook niet. Alvast.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "De mevrouw uit Loppersum staat weer vooraan. Haar oma kende Oma Trijntje.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Vaste klant. Uitverkocht voor vieren.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -24910,29 +24865,18 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Jelle gaf bijna alles terug, helemaal vrijwillig. De standplaatsen en de molen hield hij. Hij zei dat hij het gezellig vond.",
+     "text": "Jelle gaf alles terug, helemaal vrijwillig. Hij zei dat hij het gezellig vond.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Oldenhuis Bakt sluit alle eenenveertig snackbars. De eigenaar blijkt Jelle te zijn. Nu weet ik wie dat at: niemand.",
+     "text": "Vanochtend kocht hij een frituurpan. Eén. Hij noemt het een begin.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Rikus",
-     "key": "rikus",
-     "text": "Jelle kocht vanochtend een pand aan de Hereweg. Hij noemt het een hobby.",
-     "tag": "NIEUW",
-     "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -24998,11 +24942,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Sjabbe bracht een horloge terug naar de Vismarkt. Hij vroeg niets.",
+     "text": "Sander Poelman wacht nog op veertig eierballen. Hij noemt het een pre-order. Tessa noemt het: bovenaan de lijst.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Rikus",
@@ -25201,11 +25144,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Met zo'n luik. In de Escapade. Bel Henk, hij had een luik.",
+     "text": "Met zo'n luik. Ik wil een wagen, Tammo. Bel Henk, hij had een luik.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     }
    ]
@@ -25351,7 +25293,7 @@
    "regie": [
     "middag, de dag na het Ontzet. Oma's keuken aan de Noorderhaven. Op tafel ligt een schrift met een kaft van bruin pakpapier, een pen en een oude stempel. Mem zit aan tafel met een kop koffie en de pot mosterd. Durk en Douwe staan in de deuropening en passen er net niet in.",
     "Oma schuift het schrift over de tafel naar Tessa en Tammo. Onderaan de laatste bladzijde staan twee lege regels.",
-    "Tessa tekent. Tammo tekent eronder, iets te groot. Durk en Douwe zetten hun naam in de kantlijn. Oma drukt er een oude stempel naast: een eierbal met een kroontje."
+    "Tessa tekent. Tammo tekent eronder, iets te groot. Durk en Douwe kijken toe vanuit de gang. Oma drukt er een oude stempel naast: een eierbal met een kroontje."
    ],
    "lines": [
     {
@@ -25359,15 +25301,6 @@
      "key": "trijntje",
      "text": "Dit is mijn keuken.",
      "tag": "BEHOUDEN",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Ga zitten. Vandaag gaat het officieel.",
-     "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25392,64 +25325,9 @@
      "rec": "lines"
     },
     {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Het stond nergens?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Het stond in mijn hoofd. Dat wordt ook oud.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Mem Terpstra",
-     "key": "mem",
-     "text": "Ze heeft het drie keer overgeschreven. Ik heb gekeken of het klopte.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Vet, eieren, zout, grof meel, mosterd. En geduld. Dat staat er niet bij.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
      "speaker": "Oma Trijntje",
      "key": "trijntje",
      "text": "Hier tekenen. Allebei. Dan is het van jullie.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Een recept hoeft niet getekend te worden.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
-    },
-    {
-     "speaker": "Oma Trijntje",
-     "key": "trijntje",
-     "text": "Bij mij wel. Ik schrijf het één keer op. Dan is het waar.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -25465,46 +25343,10 @@
      "rec": "lines"
     },
     {
-     "speaker": "Durk",
-     "key": "durk",
-     "text": "Wij passen er niet in.",
-     "tag": "BEHOUDEN",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
      "speaker": "Mem Terpstra",
      "key": "mem",
      "text": "Dan eet je in de gang. Op een Friese mat.",
      "tag": "BEHOUDEN",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Durk",
-     "key": "durk",
-     "text": "Mogen wij dan getuige zijn?",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Mem Terpstra",
-     "key": "mem",
-     "text": "Ze mogen. Ze schrijven netjes.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "Dus de wagen is nu een zaak.",
-     "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
      "rec": "lines"
@@ -25680,11 +25522,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "Volgende zomer sta ik daar. Met een betere bal. Eerlijk.",
+     "text": "Vanaf morgen sta ik daar. Met een betere bal. Eerlijk.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -26314,11 +26155,10 @@
     {
      "speaker": "Jelle Terpstra",
      "key": "jelle",
-     "text": "Mijn assistent haalt hem. Ik betaal contant.",
+     "text": "Ik haal hem zelf. Ik betaal contant.",
      "tag": "NIEUW",
      "channel": "telefoon",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -27391,21 +27231,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Kon minder.",
+     "text": "Zes is veel. Voor mij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Kon veel minder.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
+     "textOnly": true
     }
    ]
   },
@@ -27489,11 +27318,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Een pand, de bieten, Veendam. Een tweede wagen voor Willemien. Jelle koopt ze ook op.",
+     "text": "Een pand, de bieten, Veendam. Een tweede wagen voor Willemien. Jelle wil ze ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -27618,11 +27446,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Het is half tien. Het luik is open, de kaart ligt klaar. Ik zeg niks. Ik reken wel.",
+     "text": "Het is half tien. Het luik is open, de kaart ligt klaar. Ik reken wel.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -29329,11 +29156,10 @@
     {
      "speaker": "Henk",
      "key": "henk",
-     "text": "Tes is Tessa. Tam en Tes. Ik zeg niks.",
+     "text": "Tes is Tessa. Tam en Tes. Het past precies op het bord.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Henk",
@@ -30845,17 +30671,16 @@
    "kind": "key",
    "regie": [
     "ochtend. Voor het portiek aan de Pleiadenlaan staat een dienstauto met een open deur en een thermosfles op het dak. Naamkaart: TJEERD BOLHUIS, wijkagent, bij zijn eerste regel. Hij leunt tegen de auto in een openstaande jas.",
-    "Hij schenkt koffie in het dopje van de thermosfles, kijkt langs Tammo's zwarte jas en neemt een slok."
+    "Hij schenkt koffie in het dopje van de thermosfles, kijkt naar Tammo's ene blote enkel en neemt een slok."
    ],
    "lines": [
     {
      "speaker": "Wijkagent Bolhuis",
      "key": "tjeerd",
-     "text": "Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers in het zwart.",
+     "text": "Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers met een oud busje.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -30869,11 +30694,10 @@
     {
      "speaker": "Wijkagent Bolhuis",
      "key": "tjeerd",
-     "text": "Ze waren bij een dijk, zegt de meldkamer. Ver weg van hier.",
+     "text": "Ze stonden vannacht op een dijk, zegt de meldkamer. Een boer mist een schaap. Het schaap mist niks.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -31956,30 +31780,27 @@
     {
      "speaker": "Loketbediende",
      "key": "loketbediende",
-     "text": "Inschrijving voor de Noordelijke Snackprijs. Eén eierbal, één formulier, één wagen.",
+     "text": "Inschrijving voor de Noordelijke Snackprijs. Eén eierbal, één formulier, één kraam.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Een wagen hebben we nog niet.",
+     "text": "Een kraam hebben we nog niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
      "speaker": "Loketbediende",
      "key": "loketbediende",
-     "text": "Zonder wagen vervalt uw inschrijving. Dat staat onderaan, klein.",
+     "text": "Zonder kraam vervalt uw inschrijving. Dat staat onderaan, klein.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -32048,31 +31869,19 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Wij zijn ingeschreven. Nu nog een wagen.",
+     "text": "Wij zijn ingeschreven. Nu nog een kraam.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "We hebben een auto.",
+     "text": "We hebben een pannetje.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tessa",
-     "key": "A",
-     "text": "Zonder luik.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
-     "voice": "Anita"
+     "textOnly": true
     }
    ]
   },
@@ -32677,11 +32486,10 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Kon minder.",
+     "text": "Schrijven kan hij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -32908,11 +32716,10 @@
     {
      "speaker": "Henk",
      "key": "henk",
-     "text": "Het luik piept. Ik zeg niks.",
+     "text": "Het luik piept.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -33026,15 +32833,6 @@
      "speaker": "Tammo",
      "key": "T",
      "text": "Dag, beppe. Twee eierballen, van Tessa.",
-     "tag": "NIEUW",
-     "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
-    },
-    {
-     "speaker": "Tammo",
-     "key": "T",
-     "text": "We zijn samen. Je wist het al.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
@@ -33403,11 +33201,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Zaterdag brengen we de eieren van de hoeve naar de markt, met de rode auto.",
+     "text": "Straks brengen we de eieren van de hoeve naar de markt, met de rode auto.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -34122,11 +33919,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Moi, Nachtstreek. Een duif vloog naar de verkeerde, Grunn. Hij kwam terug. Ik zeg niks.",
+     "text": "Moi, Nachtstreek. Een duif vloog naar de verkeerde, Grunn. Hij kwam terug.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -35246,11 +35042,10 @@
     {
      "speaker": "Harmke",
      "key": "harmke",
-     "text": "Zaterdag het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord.",
+     "text": "Straks het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -35579,11 +35374,10 @@
     {
      "speaker": "Berend Bos",
      "key": "berend",
-     "text": "Goidag. Dit is Gea. Zij heeft de sleutel van het veld en een mening.",
+     "text": "Goidag. Dit is Gea. Zij heeft de sleutel van het veld en het laatste woord.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Gea",
@@ -39138,7 +38932,7 @@
    "id": "h10x-bieten",
    "title": "Bieten voor Tante Aaltje",
    "act": 2,
-   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "region": "Hogeland, hoeve Zeldenrust bij Warffum",
    "vehicle": "trekker",
    "step": "h10x-bieten",
    "kind": "key",
@@ -39218,7 +39012,7 @@
    "id": "h10x-bieten.2",
    "title": "Bieten voor Tante Aaltje: afrekening",
    "act": 2,
-   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "region": "Hogeland, hoeve Zeldenrust bij Warffum",
    "vehicle": "trekker",
    "step": "h10x-bieten",
    "kind": "key",
@@ -39278,7 +39072,7 @@
    "id": "h10x-balen",
    "title": "Balen op de wagen",
    "act": 2,
-   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "region": "Hogeland, hoeve Zeldenrust bij Warffum",
    "vehicle": "trekker",
    "step": "h10x-balen",
    "kind": "key",
@@ -39349,7 +39143,7 @@
    "id": "h10x-balen.2",
    "title": "Balen op de wagen: afrekening",
    "act": 2,
-   "region": "Veenkoloniën, het erf bij Siddeburen",
+   "region": "Hogeland, hoeve Zeldenrust bij Warffum",
    "vehicle": "trekker",
    "step": "h10x-balen",
    "kind": "key",
@@ -39415,36 +39209,33 @@
    "kind": "key",
    "gameplay": "drie rondes boerenwerk.",
    "regie": [
-    "middag. Tessa's moeder staat achter het keukenraam met een kop thee. Op het erf wacht het werk: koeien, kippen, een kar. Tante Aaltje staat met haar handen in haar zij. Gameplay: drie rondes boerenwerk."
+    "middag, het erf van Tessa's ouders bij Siddeburen. Anneke, Tessa's moeder, staat in de keukendeur met een kop thee. Op het erf wacht het werk: koeien, kippen, een kar. Naamkaart: ANNEKE bij haar eerste regel. Gameplay: drie rondes boerenwerk."
    ],
    "lines": [
     {
-     "speaker": "Tante Aaltje",
-     "key": "tante_aaltje",
-     "text": "Je moeder wil zien wat jij kunt op het erf.",
+     "speaker": "Anneke",
+     "key": "anneke",
+     "text": "Ik wil zien wat hij kan op een erf.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Ze kijkt al.",
+     "text": "Je kijkt al.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
-     "speaker": "Tante Aaltje",
-     "key": "tante_aaltje",
-     "text": "Ze kijkt altijd. Dat is haar werk.",
+     "speaker": "Anneke",
+     "key": "anneke",
+     "text": "Ik kijk altijd. Dat is mijn werk.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tammo",
@@ -39456,13 +39247,12 @@
      "rec": "lines"
     },
     {
-     "speaker": "Tante Aaltje",
-     "key": "tante_aaltje",
+     "speaker": "Anneke",
+     "key": "anneke",
      "text": "Drie rondes. Melken, voeren, de kippen. Niet door elkaar.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -39475,13 +39265,12 @@
      "voice": "Anita"
     },
     {
-     "speaker": "Tante Aaltje",
-     "key": "tante_aaltje",
+     "speaker": "Anneke",
+     "key": "anneke",
      "text": "Doe het nu met de ogen open.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     }
    ]
   },
@@ -39494,26 +39283,24 @@
    "step": "h10x-boerderij",
    "kind": "key",
    "regie": [
-    "het erf bij het keukenraam. Tessa's moeder heft haar kop thee een stukje op."
+    "het erf bij de keukendeur. Anneke heft haar kop thee een stukje op."
    ],
    "lines": [
     {
-     "speaker": "Tante Aaltje",
-     "key": "tante_aaltje",
-     "text": "Je moeder knikte. Dat is meer dan bij je vader.",
+     "speaker": "Anneke",
+     "key": "anneke",
+     "text": "Ik knikte. Dat krijgt je vader niet elke week.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Ze knikte naar Tammo.",
+     "text": "Je knikte naar Tammo.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -39526,13 +39313,12 @@
      "rec": "lines"
     },
     {
-     "speaker": "Tante Aaltje",
-     "key": "tante_aaltje",
+     "speaker": "Anneke",
+     "key": "anneke",
      "text": "Naar de emmer die je droeg. Maar dat telt ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",
@@ -39548,25 +39334,24 @@
   },
   {
    "id": "h10x-stand",
-   "title": "De stand naast de Euroborg",
+   "title": "De stand bij het stadion",
    "act": 2,
-   "region": "Stad, de Euroborg",
+   "region": "Stad, het stadion",
    "vehicle": "snackstand",
    "step": "h10x-stand",
    "kind": "key",
    "gameplay": "drie rondes de rij in goede banen leiden.",
    "regie": [
-    "middag, hete zon. Naast de Euroborg staat een rij mensen voor een stand met een bord: Us Mem Snacks, bureaucratisch gestempeld. Sander staat achter de balie, Jelle ernaast met zijn zonnebril en klembord. Gameplay: drie rondes de rij in goede banen leiden."
+    "middag, hete zon. Bij het stadion staat een rij mensen voor een stand met een bord: Us Mem Snacks, bureaucratisch gestempeld. Sander staat achter de balie, Jelle ernaast met zijn zonnebril en klembord. Gameplay: drie rondes de rij in goede banen leiden."
    ],
    "lines": [
     {
      "speaker": "Sander Poelman",
      "key": "sander",
-     "text": "Een stand naast de Euroborg. Mijn eerste.",
+     "text": "Jelle huurt mij per uur. Een stand bij het stadion. Mijn eerste.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Jelle Terpstra",
@@ -39618,9 +39403,9 @@
   },
   {
    "id": "h10x-stand.2",
-   "title": "De stand naast de Euroborg: afrekening",
+   "title": "De stand bij het stadion: afrekening",
    "act": 2,
-   "region": "Stad, de Euroborg",
+   "region": "Stad, het stadion",
    "vehicle": "snackstand",
    "step": "h10x-stand",
    "kind": "key",
@@ -41493,11 +41278,10 @@
     {
      "speaker": "Rikus",
      "key": "rikus",
-     "text": "Moi, Nachtstreek. Aan de rand van het land is het vannacht heel stil. Ik zeg niks.",
+     "text": "Moi, Nachtstreek. Aan de rand van het land is het vannacht heel stil.",
      "tag": "NIEUW",
      "channel": "radio",
-     "textOnly": false,
-     "rec": "lines"
+     "textOnly": true
     },
     {
      "speaker": "Tessa",

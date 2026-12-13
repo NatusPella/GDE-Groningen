@@ -422,7 +422,7 @@ TESSA: Dan bewaren we het geld. Nu de Grote Markt: daar hoor je wat de stad doet
 LOKETBEDIENDE: Weer bij ons? Loket B is nog steeds Loket C. [NIEUW]
 
 ## [R1.1] Nachtstreek, zaterdagavond – Stad – radio
-RIKUS (radio): Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt. Ik zeg niks. [NIEUW]
+RIKUS (radio): Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt. [NIEUW]
 JELLE (radio): Jelle Terpstra, Us Mem Snacks. Mijn methode heet plakjes, als salami: elke dag één, tot alles van mij is. [NIEUW]
 RIKUS (radio): Dat is een duidelijk plan. Ik draai een plaat. [NIEUW]
 
@@ -466,7 +466,7 @@ KOOS: Een antwoord kost meer. [NIEUW]
 (regie: hij tilt zijn weegschaal op. Eronder ligt een brief van de Commissie Standplaatsen Noord, met een stempel.)
 KOOS: Mijn kraam staat er ook in. Elke brief heeft dezelfde stempel. [NIEUW]
 TAMMO: Eén stempel, één man. [NIEUW]
-KOOS: Ik zeg niks. Dat is acht euro, met de haring. [NIEUW]
+KOOS: Dat is acht euro, met de haring. [NIEUW]
 TESSA: Dat is duur voor niks. [NIEUW]
 KOOS: Niks is mijn beste product. [NIEUW]
 

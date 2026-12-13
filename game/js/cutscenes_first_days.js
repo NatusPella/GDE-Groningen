@@ -140,7 +140,7 @@ S['h2x-duif'] = {
   wide: WIDE([-3.0, -4.4, 3.0], [-1.0, -3.4, 2.5], 'mid:veldkamp,tessa@1.4'),
 };
 
-// --- h2x-loket: voor het Loket aan de Grote Markt, de rij, Jelle met zijn stempels ---
+// --- h2x-loket: voor het Loket aan de Grote Markt, de rij, de loketbediende met haar stempels ---
 S['h2x-loket'] = {
   noEnd: true,
   place: { at: [53.21788, 6.56614], facing: 129 }, // zelfde plek als h3-omroeper
@@ -148,26 +148,26 @@ S['h2x-loket'] = {
   fit: FIT,
   light: 'ochtend',
   duo: DUO,
-  cast: { jelle: npc('jelle', [3.6, 0.2], 180) },
+  cast: { loketbediende: npc('loketbediende', [3.6, 0.2], 180) },
   props: {
     balie: { kind: 'balie', at: [3.0, 0.2, 0], face: 180 },
     stempel: { kind: 'stempel', at: [3.2, 0.7, 1.07] },
     briefje: { kind: 'briefje', at: [2.9, -0.3, 1.08] },
   },
-  open: [{ actor: 'jelle', face: 'actor:tessa' }],
+  open: [{ actor: 'loketbediende', face: 'actor:tessa' }],
   beats: [
-    { on: 'Volgende. Formulier', actor: 'jelle', anim: 'point' },
+    { on: 'Volgende. Formulier', actor: 'loketbediende', anim: 'point' },
     { on: 'Wij hebben een werkbewijs', actor: 'tessa', anim: 'talk' },
-    { on: 'Dan hebben jullie drie dingen', actor: 'jelle', anim: 'point' },
+    { on: 'Dan hebben jullie drie dingen', actor: 'loketbediende', anim: 'point' },
     { on: 'Hoeveel geduld', actor: 'tammo', anim: 'shrug' },
-    { on: 'Zes weken. Dat is de regel', actor: 'jelle', anim: 'shrug' },
+    { on: 'Zes weken. Dat is de regel', actor: 'loketbediende', anim: 'shrug' },
     { on: 'Wie dan wel', actor: 'tessa', anim: 'shrug' },
-    { on: 'Iemand die hier vroeger', actor: 'jelle', anim: 'hips' },
-    { on: 'Tekenen jullie links', actor: 'jelle', anim: 'talk' },
-    { on: 'Of morgen', actor: 'jelle', anim: 'nod' },
+    { on: 'De nieuwe voorzitter', actor: 'loketbediende', anim: 'hips' },
+    { on: 'Tekenen jullie links', actor: 'loketbediende', anim: 'talk' },
+    { on: 'Of morgen', actor: 'loketbediende', anim: 'nod' },
   ],
-  shots: [CLOSE('Zes weken. Dat is de regel', 'jelle', { dist: 1.3, side: 0.4 })],
-  wide: WIDE([-4.2, -3.0, 2.3], [-3.2, -2.2, 2.0], 'mid:tessa,jelle@1.3'),
+  shots: [CLOSE('Zes weken. Dat is de regel', 'loketbediende', { dist: 1.3, side: 0.4 })],
+  wide: WIDE([-4.2, -3.0, 2.3], [-3.2, -2.2, 2.0], 'mid:tessa,loketbediende@1.3'),
 };
 
 // --- h4x-melken: het erf van Zeldenrust, Oom Hindrik op een melkkrukje, een koe, de melkbus; Tammo stapt achteruit ---
@@ -255,7 +255,7 @@ S['h4x-bel'] = {
     { on: 'Beloof niets', actor: 'hindrik', anim: 'point' },
     { on: 'De bel?', actor: 'tammo', anim: 'look' },
     { on: 'Als je ver weg bent', actor: 'hindrik', anim: 'talk' },
-    { on: 'Dat is de eerste keer', actor: 'aaltje', anim: 'point' },
+    { on: 'Die bel gaf hij', actor: 'aaltje', anim: 'point' },
     { on: 'Dank u wel', actor: 'tessa', anim: 'nod' },
     { on: 'Zeg het maar niet', actor: 'hindrik', anim: 'wave' },
   ],

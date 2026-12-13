@@ -37,7 +37,7 @@ S['M27.2'] = {
     { on: 'De kat wil niet', actor: 'tammo', anim: 'shrug' },
     { on: 'Hij wil nergens in', actor: 'willemien', anim: 'shake' },
     { on: 'Willemien. Een foto', actor: 'tessa', anim: 'point' },
-    { on: 'Mijn oma. En Trijntje', actor: 'willemien', anim: 'look' },
+    { on: 'Mijn moeder. En Trijntje', actor: 'willemien', anim: 'look' },
     { on: 'Dat is een eind', actor: 'tammo', anim: 'nod' },
     { on: 'Tegen de wind in', actor: 'willemien', anim: 'hips' },
     // the cat (poseclips.js): it sits and refuses, Tammo kneels to it, it grooms and then rubs against his legs and purrs
@@ -318,8 +318,7 @@ S['M30.outro'] = {
     { on: 'Elke zomer één ronde', actor: 'tessa', anim: 'talk' },
     { on: 'Thuis is waar de kar staat', actor: 'tammo', anim: 'hips' },
     { on: 'Zes.', actor: 'tessa', anim: 'laugh' },
-    { on: 'Kon minder.', actor: 'tammo', anim: 'shrug' },
-    { on: 'Kon veel minder', actor: 'tessa', anim: 'cheer' },
+    { on: 'Zes is veel', actor: 'tammo', anim: 'shrug' },
   ],
   // het slot: Geesje opent van voren; de laatste beurten van het paar komen uit de ots-dekking (van voren, over de schouder van de ander)
   shots: [{ on: 'De bieten staan', shot: 'close', target: 'geesje', dist: 2.6, side: 0.5, fov: 34 }],

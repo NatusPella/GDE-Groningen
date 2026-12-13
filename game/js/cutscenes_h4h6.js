@@ -77,7 +77,7 @@ S['h4-aaltje'] = {
     { on: 'Dat leek me gezellig', actor: 'aaltje', anim: 'wave' },
     { on: 'We zijn collega', actor: 'tammo', anim: 'shrug' },
     { on: 'Natuurlijk', actor: 'aaltje', anim: 'nod' },
-    { on: 'De bel hangt', actor: 'tessa', anim: 'point' },
+    { on: 'De emmers staan', actor: 'tessa', anim: 'point' },
     // Aaltje gaat naar de keuken om thee bij te vullen, Tessa loopt achter haar aan; Tammo blijft met de telefoon
     { on: 'Hindrik zei dat jij', dt: 1.0, actor: 'aaltje', walk: [[1.2, -8.5]], speed: 1.1 },
     { on: 'Hindrik zei dat jij', dt: 1.6, actor: 'tessa', sit: false },
@@ -252,7 +252,7 @@ S.N5 = {
     { on: 'Geef me je hand', dt: 0.2, actor: 'tessa', anim: 'point' },
     { on: 'Hij is zacht', actor: 'tammo', anim: 'nod' },
     { on: 'Ik zei het toch', actor: 'tessa', anim: 'laugh' },
-    { on: 'Ze was acht', actor: 'hindrik', anim: 'point' },
+    { on: 'Kijk haar staan', actor: 'hindrik', anim: 'point' },
     // Hindrik wijst naar de dijk: achter het erf is alleen water
     { on: 'Doar achter is niks meer', dt: 0.3, actor: 'hindrik', anim: 'point' },
     { on: 'Het is groot. Hoeveel', actor: 'tammo', anim: 'hips' },
@@ -263,7 +263,7 @@ S.N5 = {
     { on: 'En wie doet de koeien', actor: 'tessa', anim: 'shrug' },
     { on: 'Dat regel ik met papieren', actor: 'aaltje', anim: 'point' },
     // Hindrik stapt achterin en zwaait
-    { on: 'Pas goed op de bel', actor: 'hindrik', walk: [[8.4, -3.2], [10.2, -5.4]], speed: 0.9 },
+    { on: 'Morgen om zes uur', actor: 'hindrik', walk: [[8.4, -3.2], [10.2, -5.4]], speed: 0.9 },
     { on: 'Hij zwaait', actor: 'tessa', anim: 'wave' },
     { on: 'Zwaaien we terug', actor: 'tammo', anim: 'wave' },
     { on: 'Altijd', actor: 'tessa', anim: 'wave' },

@@ -19,9 +19,9 @@ TESSA: De rest zeg ik morgen. Of overmorgen. [NIEUW]
 
 ## [h11-inschrijving] De Snackprijs: inschrijven – Stad, het Loket bij de Grote Markt – te voet
 (regie: ochtend. Het Loket. Boven het glas hangt een nieuw bord: INSCHRIJVING NOORDELIJKE SNACKPRIJS. De loketbediende zit achter het glas, naast haar op een te grote stoel Jelle met zijn zonnebril. Hij houdt een stempel boven het kussen.)
-LOKETBEDIENDE: Inschrijving voor de Noordelijke Snackprijs. Eén eierbal, één formulier, één wagen. [NIEUW]
-TESSA: Een wagen hebben we nog niet. [NIEUW]
-LOKETBEDIENDE: Zonder wagen vervalt uw inschrijving. Dat staat onderaan, klein. [NIEUW]
+LOKETBEDIENDE: Inschrijving voor de Noordelijke Snackprijs. Eén eierbal, één formulier, één kraam. [NIEUW]
+TESSA: Een kraam hebben we nog niet. [NIEUW]
+LOKETBEDIENDE: Zonder kraam vervalt uw inschrijving. Dat staat onderaan, klein. [NIEUW]
 TAMMO: Klein gedrukt telt ook. [NIEUW]
 JELLE: De voorzitter van de Commissie stempelt de inschrijvingen zelf. Het is een eer. [NIEUW]
 (regie: Jelle zucht, een lange zucht. Hij stempelt, de stempel doet klap en hij kijkt even naar de klok.)
@@ -30,9 +30,8 @@ TESSA: Hij zucht. [NIEUW]
 TAMMO: Dat deed hij nog niet. [NIEUW]
 JELLE: Bezwaar tegen uw inschrijving kan. Het formulier ligt in een andere stad. [NIEUW]
 LOKETBEDIENDE: Gefeliciteerd. U doet mee aan de Snackprijs. [NIEUW]
-TESSA: Wij zijn ingeschreven. Nu nog een wagen. [NIEUW]
-TAMMO: We hebben een auto. [NIEUW]
-TESSA: Zonder luik. [NIEUW]
+TESSA: Wij zijn ingeschreven. Nu nog een kraam. [NIEUW]
+TAMMO: We hebben een pannetje. [NIEUW]
 
 ## [h12-hoving] De bal onder het doek – Stad, Groninger Museum – te voet
 (regie: avond, de hal van het museum is gesloten voor het publiek. Op een voetstuk staat een glazen koepel met een doek eromheen. Mevrouw Hoving, klein en oud, met hoed en gouden speldje, sluit een koffer. Naamkaart: MEVROUW HOVING, bewaarder.)
@@ -112,7 +111,7 @@ TESSA: "Aan de heer en mevrouw Wierenga-Mulder." [NIEUW]
 TESSA: "Uw wagen staat zonder vergunning op een plek zonder naam. Bezwaartermijn: zes weken. Helaas drie dagen." [NIEUW]
 TAMMO: Hij denkt dat wij getrouwd zijn. [NIEUW]
 TESSA: Het is netjes geschreven. [NIEUW]
-TAMMO: Kon minder. [NIEUW]
+TAMMO: Schrijven kan hij. [NIEUW]
 (regie: Tessa kijkt hem even aan. Ze zegt niets en vouwt de brief dicht.)
 
 ## [h16-oudwoude] Afscheid van Beppe – Oudwoude, de begraafplaats – geen voertuig
@@ -146,7 +145,7 @@ TAMMO: Het was al open. [NIEUW]
 (regie: Berend staat vooraan, zonder bisschopsmantel, in zijn bruine jack.)
 BEREND: Eén. Met mosterd. Ik proef niet meer, ik eet. [NIEUW]
 (regie: Henk schuift aan met een koekje in zijn hand en kijkt naar het luik.)
-HENK: Het luik piept. Ik zeg niks. [NIEUW]
+HENK: Het luik piept. [NIEUW]
 TAMMO: Hij piept al een week. [NIEUW]
 HENK: Dan is hij ingereden. Eén koekje. [NIEUW]
 (regie: Meneer Veldkamp loopt langs met een duif op zijn schouder. De duif vliegt naar Tammo en gaat op de rand van het luik zitten.)
@@ -165,7 +164,6 @@ TAMMO: Dan wordt het een mooie zomer. [NIEUW]
 ## [h16-bankje] Het laatste bankje – Westerkwartier, de westgrens bij Beppe's huis – te voet
 (regie: de late middag van dezelfde dag. Het laatste bankje van Grunn, met het koperen plaatje. Tammo zit alleen, met een bakje eierballen naast zich. Een duif landt op de leuning.)
 TAMMO: Dag, beppe. Twee eierballen, van Tessa. [NIEUW]
-TAMMO: We zijn samen. Je wist het al. [NIEUW]
 (regie: hij legt één eierbal op het bankje, naast het plaatje, voor de duif. Zijn telefoon zoemt.)
 APP TESSA→TAMMO (stil): Heeft ze hem op? [NIEUW]
 APP TAMMO→TESSA (stil): De duif. Dat telt ook. [NIEUW]

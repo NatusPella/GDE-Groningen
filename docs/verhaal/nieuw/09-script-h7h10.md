@@ -54,7 +54,7 @@ TAMMO: Dat is de bedoeling. [NIEUW]
 
 ## [h10-lamp] Een lamp ophangen – Stad, Paddepoel, de flat – flat
 (regie: avond. De woonkamer is nog kaal. Tessa staat op een krukje en schroeft een lamp aan het plafond, Tammo reikt de schroeven aan. De radio staat aan. Aan de koelkast hangt het kaartje van de eerste Kiezelweek, en nieuw: een foto uit Beppe's keuken, met hen allebei erop.)
-RIKUS (radio): Moi, Nachtstreek. Een duif vloog naar de verkeerde, Grunn. Hij kwam terug. Ik zeg niks. [NIEUW]
+RIKUS (radio): Moi, Nachtstreek. Een duif vloog naar de verkeerde, Grunn. Hij kwam terug. [NIEUW]
 TESSA: De schroef. [NIEUW]
 TAMMO: Hier. [NIEUW]
 TESSA: Links is de andere kant, Tammo. [NIEUW]

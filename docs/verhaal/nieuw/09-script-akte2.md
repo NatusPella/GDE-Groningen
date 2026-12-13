@@ -2,12 +2,6 @@
 
 > Formaat zoals in [09-script-akte1.md](09-script-akte1.md): kopregel `## [ID] Titel – regio/plaats – voertuig`, `(regie: ...)` (met dagdeel en `Gameplay:`), dialoog `SPREKER: tekst [BEHOUDEN|NIEUW]`, kanalen `(radio)` alleen wereld, `(telefoon)` voor briefings en hints, appjes `APP VAN→NAAR (stil): ...`. Hoort bij [02-akte2.md](02-akte2.md). Missie-id's: M07-M11 (M11 is de samengevoegde kustmissie: skûtsje en laag water).
 
-## [R2.0] Nachtstreek, dinsdagochtend – Stad – radio
-RIKUS (radio): Kiekdoar meldt dat er geen vet meer te koop is in heel Grunn. Een luisteraar uit de Oosterpoort belt. [NIEUW]
-SNACKBARHOUDER (radio): Rikus. Mijn pannen zijn leeg. Ik ben veertig jaar open en mijn pannen zijn leeg. [BEHOUDEN]
-RIKUS (radio): Dit is erger dan de fietstunnel. [BEHOUDEN]
-RIKUS (radio): Storingsbericht: de Krolbrug is in storing. [BEHOUDEN]
-
 ## [M07.1] Al het vet van Grunn: intro – Stad, Bornholmstraat – tankwagen
 (regie: dinsdag 18 augustus, ochtend. Tessa en Tammo schuilen achter een muur. Op het terrein staat de tankwagen "Us Mem Vet" tussen twee bewakingswagens. Op de snackbars in de buurt hangen gele stickers: US MEM SNACKS, EXCLUSIEF LEVERANCIER. De hele stad staat in de rij met lege pannen. Gameplay: banden van de bewakingswagens doorsteken, de tankwagen kapen en naar de Oosterpoort rijden. Tessa's telefoon gaat: Jelle weet dat ze er zijn, ze staan op zijn camera.)
 JELLE (telefoon): Mevrouw. Het vet van Grunn is van mij. Ik koop het voor één klomp. [NIEUW]
@@ -18,6 +12,12 @@ TESSA: Die staat onder een doek in het museum. Het vet niet. [NIEUW]
 TESSA: Banden stuk, tankwagen pakken, naar de Oosterpoort. [BEHOUDEN]
 TAMMO: En de Krolbrug? [BEHOUDEN]
 TESSA: Zie je. Daar kun je op rekenen. [BEHOUDEN]
+
+## [R2.0] Nachtstreek, dinsdagochtend – Stad – radio
+RIKUS (radio): Kiekdoar meldt dat er geen vet meer te koop is in heel Grunn. Een luisteraar uit de Oosterpoort belt. [NIEUW]
+SNACKBARHOUDER (radio): Rikus. Mijn pannen zijn leeg. Ik ben veertig jaar open en mijn pannen zijn leeg. [BEHOUDEN]
+RIKUS (radio): Dit is erger dan de fietstunnel. [BEHOUDEN]
+RIKUS (radio): Storingsbericht: de Krolbrug is in storing. [BEHOUDEN]
 
 ## [M07.2] Al het vet van Grunn: onderweg – Stad, naar de Oosterpoort – tankwagen
 (regie: halverwege staat de Europaweg vol hekken. Een bord: EVENEMENT, WEG AFGESLOTEN.)
@@ -311,7 +311,7 @@ TESSA: Koeien kieken altijd. Dat is hun hobby. [NIEUW]
 TAMMO: Altied. [NIEUW]
 TESSA: Altied. Dat is hun hobby. [NIEUW]
 TAMMO: In Grunn kijkt niemand zo lang. [NIEUW]
-TESSA: In Grunn kijkt niemand omhoog. Dit is een wierde, Tammo. Mensen bouwden hem zelf, tegen het water. [NIEUW]
+TESSA: In Stad kijkt niemand omhoog. Dit is een wierde, Tammo. Mensen bouwden hem zelf, tegen het water. [NIEUW]
 TAMMO: Zelf gebouwd? Met de hand? [NIEUW]
 TESSA: Met de hand en tweeduizend jaar geduld. [NIEUW]
 TAMMO: Ik kan geen kast in elkaar zetten. [NIEUW]
@@ -499,7 +499,7 @@ TESSA: Rennen, Tammo. [NIEUW]
 ## [M11.8] Geleend van de Friezen: outro – Waddenkust, Lauwersoog – rubberboot
 (regie: de rubberboot ligt weer aan de steiger. Plakje vier, het zout, is van hen.)
 KAPITEIN KLAAS: Dat zout is van Oma. Jelle kocht al het zout, maar de zee is niet te koop. Nog niet. [NIEUW]
-DOKTER DIJKSTRA (telefoon): Dijkstra, van het UMCG, het ziekenhuis. Trijntje kookte vroeger voor mijn afdeling, dus ik help. [NIEUW]
+DOKTER DIJKSTRA (telefoon): Dijkstra, van Traumaheli Noord. Trijntje kookte vroeger voor mijn afdeling, dus ik help. [NIEUW]
 DOKTER DIJKSTRA (telefoon): Morgen vliegt Jelle met zijn koopboek in een ballon boven de Dollard. Hij boekte de ballon via mijn zwager. [NIEUW]
 DOKTER DIJKSTRA (telefoon): Ik heb een heli en ik haal jullie op. Dit stond niet in het rooster. [NIEUW]
 TESSA: Een koopboek met alles wat hij wil kopen. Dat moeten we hebben. [NIEUW]

@@ -36,7 +36,7 @@ S['d10x-tjeerd'] = {
   beats: [
     { on: 'Moi. Bolhuis', actor: 'tjeerd', anim: 'talk' },
     { on: 'Moi.', actor: 'tammo', anim: 'nod' },
-    { on: 'Ze waren bij een dijk', actor: 'tjeerd', anim: 'point' },
+    { on: 'Ze stonden vannacht', actor: 'tjeerd', anim: 'point' },
     { on: 'Het is rustig geweest', actor: 'tjeerd', anim: 'shrug' },
     { on: 'Ik zag het wel', actor: 'tjeerd', face: 'actor:tammo' },
     { on: 'En wat gaat u nu doen', actor: 'tessa', anim: 'look' },

@@ -100,11 +100,11 @@ S['h6d-handschoen'] = spec('V2', ['femke'], [
 
 // --- H12 de bal ---
 S['h12d-joost'] = spec('h2-bon', ['hilda', 'joost'], [
-  ['Agent Ensing. Het alarm', 'hilda', 'point'], ['Sorry, sorry! Ik meen', 'joost', 'wave'], ['Het alarm gaat altijd', 'hilda', 'talk'],
+  ['Agent Ensing. De camera', 'hilda', 'point'], ['Sorry, sorry! Ik stond', 'joost', 'wave'], ['Elke nacht om twaalf', 'hilda', 'talk'],
   ['Wilt u een koekje', 'joost', 'hips'], ['Dat mag. Maar Joost', 'hilda', 'nod'], ['Dat is een compliment', 'joost', 'shrug'],
 ], 'Drie minuten te laat');
 S['h12d-plattegrond'] = spec('h12-henk', ['henk'], [
-  ['Dit is de plattegrond', 'henk', 'point'], ['De camera kijkt toch', 'tessa', 'look'], ['De camera draait', 'henk', 'talk'],
+  ['Dit is de plattegrond', 'henk', 'point'], ['De camera kijkt toch', 'tessa', 'look'], ['Om twaalf uur kijkt', 'henk', 'talk'],
   ['Ik houd de ladder', 'tammo', 'nod'], ['Hier is de hoek', 'tessa', 'point'], ['Een koekje. Dat is', 'henk', 'hips'],
 ], 'De plattegrond');
 S['h12d-avond'] = spec('h2-scooters', ['veldkamp'], [
