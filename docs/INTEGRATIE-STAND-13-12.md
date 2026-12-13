@@ -139,3 +139,28 @@ Opgelost met een echte oorzaak: controller (vliegtuig-Y is uitstappen sinds #166
 Blijft rood: `cutscene_lint` (5 regievondsten: C13 in h11-inschrijving en M30.outro, C14 in M16.outro, M20.outro en N5; vraagt montage-aanpassing met timing uit de stemduur, niet blind te doen), `audio_peaks_test` (timeout, niet bekeken), wereldtests (`trafficpath`, `taxirit_clipping`, `residents_wereld`, `verkeer_wereld`, `garage_kopen`: horen bij de world-build-job), `mutatie_lijst_test` (saveslots-patronen), `mapstyle_test` (hud_panel.js:3433 losse kleur), `overlap_fixes_test` (toerenbalk), `ai_tells_scan_test` (tellers boven de baseline, mogen alleen dalen), `akte4_test`, `cine_pause_test`, `cutgast_test`, `cutmix_test`, `cutscene_engine_docs_test`, `dialect_woorden_test` (gebaren, CHANGELOG:129), `dialogue_rhythm_test`, `download_page_test`, `faalkaart_opnieuw_test`, `kaartjescontrole_test`, `loopbaanbarks_test`, `loopbaandienst_*`, `personagekaart_bron_test`, `storymigratie_w_test`, `streekuitdaging_test`, `tekst_kwaliteit_audit_test`, `verhaalcanon_test`, `workflow_inputs_test`, `creditsstats_test`, `sfx_round5_test`, `lens_wereld_test`, `binnenwanden_test`. Niet onderzocht: tijd op. Het wapengeval (2,6 tot 2,8 cm door de onderarm) slaagt lokaal (slechtste 2,5 cm, grens 2,5).
 
 Nog niet bekeken: de volledige lokale `run_tests` is afgebroken (zware akte-tests lopen op de limiet bij vier tegelijk); CI van de nieuwste tip is niet afgewacht.
+
+### Stand na de triage (ronde 4, triage-agent)
+
+Uitgangspunt: de CI van de tip van ronde 3 (run 49161088870, Tests). Elke oorzaak is lokaal met de gerichte test nagelopen.
+
+Opgelost met een echte oorzaak:
+- `mutatie_lijst`: de patronen volgen de teruglezing met `verify` en `recoveryDue` in saveslots.js.
+- `mapstyle` en `overlap_fixes`: de politiewaaier staat als `policeCone` in de inktabel; de toerenbalktest laat `sp-limiet` toe.
+- `ai_tells_scan`: nieuwe teksten herschreven (contrastformule, opsomming van drie, emoji, Engelse restanten in statemachine.js, drie puntjes, identieke zinnen); baseline niet aangeraakt. Drie ingesproken loopbaanzinnen zijn teruggezet naar hun opname (de herschrijving had `loopbaanbarks_test` gebroken), de telling is elders gedaald.
+- `akte4` (M18: tien dagen vóór de kraak), `verhaalcanon` en `personagekaart_bron` (canonbesluit 2: Tessa van een erf bij Siddeburen; verouderde bekende afwijkingen weg), `storymigratie_w` (W1 zonder wagenmotief), `creditsstats` (Kon minder minstens twee keer): de tests volgen de canonbesluiten van 13-12.
+- `cine_pause`, `binnenwanden`, `lens_wereld`, `audio_peaks`: de ankers in main.js staan nu in `fg(...)`.
+- `cutgast` (stemVeilig laat alleen de stemmenmap toe), `cutmix` (stembus, telefoon via de droge bus), `cutscene_engine_docs` (ADR 0069), `faalkaart_opnieuw` (eigen Opnieuw-haak), `download_page` (async blok, `_headers`), `dialogue_rhythm` (--write).
+- `dialect_woorden` en `tekst_kwaliteit_audit`: changelogregels 110, 129 en 130 herschreven.
+- `loopbaandienst` (snackwagen in het speelduurmodel), `loopbaandienst_regie` (bieten en balen spelen op Zeldenrust, J3 is nu het erf bij Siddeburen), `loopbaanbarks` (opnames weer gelijk).
+- `streekuitdaging`: de startkaart van de Hogelandrit noemde de oude prijzen; nu 200, 300 en 400.
+- `workflow_inputs`: echte injectieruimte dicht in mergecontrole.yml (env in plaats van expressie) en een owner-guard op mergecontrole.yml en nacht.yml.
+- `sfx_round5` (één `jasDicht`-helper), `vehicleenter` (grens 2520), `htmlescape` (voetbalkijken), `desktop_packaging` (fotomap.cjs hoort in de verpakking: de app zou anders niet starten), `botanalysis` en `personages` (zonder het dode-code-budget te verhogen; blijft 4).
+- `cutscene_lint`: slotbeeld van M16.outro, M20.outro, N5, h11-inschrijving en M30.outro komt ruim na de slotregel (`closeGap`), Tammo's slotregel in het loket van voren; de baseline is niet verhoogd.
+
+Blijft rood (niet onderzocht of buiten bereik):
+- `controller_overlays` (J in de voetbalhint), `key_literals` en `icon_sweep` (vier spelerteksten met een losse toets of Esc: voetbal.js:939, voetbalkijken.js:65, inbraakgesprek.js:40, onehandpresets.js:17; vraagt `{TOKEN}` en controle dat de weergave tokens uitwerkt), `todo_ui` (knop naar Loopbanen en het spaardoel), `voice_lookup_audit` (#924: gesproken regels zonder opname, vraagt een TTS-ronde), `toestand_fuzz` (mutant samen-nan), `ds_versies`, `woonwarenhuis`, `coopmissie_audit` (lokaal groen, CI rood: nog te bekijken), `coopmeerijden`.
+- Wereldtests (horen bij de world-build-job).
+- Issue #1698 (label eigenaar): Klaas woont volgens T2 in Zoutkamp en volgens het dossier aan de Noorderhaven; de naamkaart zegt nu alleen "Schipper van het water".
+
+Nog niet bekeken: geen volledige run_tests lokaal; de CI van deze tip is niet afgewacht.
