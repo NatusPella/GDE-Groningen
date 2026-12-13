@@ -125,6 +125,15 @@ De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Lin
 
 **Wat het niet bewijst.** Software-GL: fps van de runner zeggen iets over "loopt het en niet instorten", niet over de snelheid op een echte GPU; pixelvergelijking is alleen zinvol tegen een referentie van dezelfde runner. De fps-meting blijft exclusief op de eigen machine voor echte cijfers (AGENTS.md). Of dit in Actions groen draait is bewezen zodra de workflow op een `ci/*`-branch of `main` staat en gestart is; tot dan is alleen de statische test (`scripts/beeld_test.mjs`) en de pure kern (`scripts/stille_meting_test.mjs`) gedraaid.
 
+## Testplan PR-regel #1304 (wegwerpbranch)
+
+De coordinator maakt de test-PR's; elke stap is klein en laat zich terugdraaien. De PR-check (`pr-beelden.yml`) is adviserend: een afkeuring staat als MISLUKT in de samenvatting en als waarschuwing, de job blijft groen.
+
+1. Branch `ci/test-pr-beelden` vanaf `ci/integratie`. Pas een regel (alleen een commentaarregel) in `game/js/hud.js` aan, commit, push. Open een PR naar `ci/integratie` met een lege beschrijving. Verwacht: waarschuwing "geen beeldregel" en MISLUKT in de samenvatting van `pr-beelden`, job groen.
+2. Bewerk de beschrijving: vink "Beelden gecontroleerd" aan en zet er een link naar een beeld-run bij (`gh run list --workflow beeld.yml`). Verwacht: geen MISLUKT.
+3. Bewerk de beschrijving: alleen "Geen visuele wijzigingen" aangevinkt bij een wijziging in `game/js/`. Verwacht: akkoord (de regel vertrouwt de ontwikkelaar), staat zo in de samenvatting.
+4. Tweede PR met alleen een wijziging in `docs/`. Verwacht: niets nodig, geen waarschuwing.
+5. Sluit beide PR's zonder merge en verwijder de branch. Meld in #1304 de run-links; sluit #1304 pas als stap 1, 2 en 4 het verwachte gaven.
 ## Formaat per scene en selectie op voorvoegsel (#1529)
 
 - **`formaat` per scene:** een scene in `scenes.json` mag `"formaat": "1920x1080"` (of `1280x800`, `3840x2160`) krijgen; zonder veld geldt het `formaat` van de lijst. `run_scenes.mjs` groepeert de gekozen scenes per formaat en start per groep een eigen Electron met dat venster (geen globale instelling). Ongeldige waarden (niet `BxH`) keurt `validateScenes` af. In `uitslag.json` en `overzicht.html` staat het formaat per scene. Xvfb in `beeld.yml` is 3840x2160 groot, zodat 4K past. 4K is op software-GL traag: zet 4K-scenes bij voorkeur in een eigen run (`scenes=<prefix>-*`); de limiet per groep is bij 4K dubbel.

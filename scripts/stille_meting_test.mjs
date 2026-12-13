@@ -14,8 +14,8 @@ ok(keur(compact([{ phases: { a: { error: 'boem' } } }]), {}).uitslag === 'niets-
 const D = JSON.parse(fs.readFileSync('scripts/perf/stille_meting_drempels.json', 'utf8'));
 ok(keur(res, D.gpu).uitslag === 'onder-drempel' && keur(res, D.gpu).fouten.some((f) => /binnen|stad-dag/.test(f)) === true || keur(res, D.gpu).uitslag === 'goed', 'gpu-profiel keurt');
 ok(keur(res, D.software).uitslag === 'goed', 'software-profiel laat 50 fps door', keur(res, D.software));
-const traag = compact([run(2000)]);
-ok(keur(traag, D.software).uitslag === 'onder-drempel', 'een fase onder 1 fps faalt ook op software', keur(traag, D.software));
+const traag = compact([run(8000)]);
+ok(keur(traag, D.software).uitslag === 'onder-drempel', 'een fase onder 0,2 fps faalt ook op software', keur(traag, D.software));
 ok(keur(res, { standaard: { maxCalls: 500 } }).fouten.some((f) => /stad-dag.*draw calls/.test(f)), 'maxCalls');
 ok(keur(res, { standaard: { minFps: 60 }, fases: { 'stad-dag': { minFps: 10 } } }).fouten.every((f) => !/^stad-dag/.test(f)), 'drempel per fase overschrijft de standaard');
 const traagBinnen = compact([{ bootMs: 1, phases: { a: fase(10), b: { error: 'geen set' } } }]);
