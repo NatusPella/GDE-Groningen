@@ -22,7 +22,8 @@ export function ownerOf(osm, claimName = null) {
   const mine = L.getBezit().buildings.has(osm);
   return { mine, label: mine ? 'Van jou' : claimName ? `Van ${claimName}` : '' };
 }
-export const canManage = (w, osm) => !(w && w.coopRole === 'client') && L.getBezit().buildings.has(osm);
+// Elke speler is gelijkwaardig (besluit eigenaar 13-12): wie het pand bezit beheert het, host of gast. Het bezit is per speler (#429), dus `buildings` is altijd het eigen bezit.
+export const canManage = (w, osm) => L.getBezit().buildings.has(osm);
 
 export function manageView(osm, w = null) {
   const m = L.myBusinesses().find((x) => x.osm === osm);
