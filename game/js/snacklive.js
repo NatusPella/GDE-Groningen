@@ -26,6 +26,7 @@ import * as SC from './snackcatering.js';
 import * as BK from './snackbakronde.js';
 import * as HD from './snackhandel.js';
 import * as LH from './loopbaanhandel.js';
+import * as FL from './freightlive.js';                  // #1379: goederen tussen loopbanen (afzender, vervoerder, ontvanger)
 import './snackrankscenes.js';                       // meldt de rangmomenten aan bij de gedeelde haak (rankmoments.js)
 
 export const snackOpen = () => branchOpen('snack');
@@ -264,7 +265,7 @@ export function bakRonde(w, slagen) {
 // fn krijgt { op, id, goed, aantal, prijs, to }. De openstaande handel staat in snack.hd (save); de voorstellen die je nog niet nam staan alleen in deze sessie.
 const handelInkomend = {};
 let handelSend = () => false;
-export const setSnackHandelSend = (fn) => { handelSend = typeof fn === 'function' ? fn : () => false; };
+export const setSnackHandelSend = (fn) => { handelSend = typeof fn === 'function' ? fn : () => false; FL.setSend(fn); };
 // Een handelsstap met het geld van de speler: de handelaar rekent met een kopie van het geld; het verschil gaat via earn of spend op de echte portemonnee.
 function metHandel(w, fn) {
   const S = L.snackState(), voor = money(w), P = HD.speler(S.hd, S, voor);
@@ -298,6 +299,7 @@ export function handelWeiger(w, id) {
 }
 // Een bericht van de ander (bezitnet.setSnackHandelHandler): msg = { op, id, goed, aantal, prijs, from, naam }.
 export function handelOntvang(msg, w) {
+  if (msg && FL.isChainId(msg.id)) return FL.receive(msg, w);   // een keten tussen loopbanen (k-...), niet de snackhandel
   if (!msg || !snackOpen() || !HD.OPS.includes(msg.op)) return { ok: false, why: 'dicht' };
   const tell = (t) => { if (w && typeof w.addMessage === 'function') w.addMessage(t, 6, { kind: 'tip', key: 'snack-handel-' + msg.id }); };
   const r = metHandel(w, (P) => HD.verwerk(P, handelInkomend, msg, msg.from));
@@ -311,8 +313,8 @@ export function handelOntvang(msg, w) {
   return { ok: true, tekst: r.tekst };
 }
 // Een medespeler valt weg of sluit aan (main.js, via het rooster): reserveringen terug, of een onbevestigde betaling opnieuw sturen.
-export function handelWeggevallen(w, slot) { return metHandel(w, (P) => HD.wegGevallen(P, handelInkomend, slot)); }
-export function handelOpnieuw(w, slot) { const S = L.snackState(); for (const b of HD.heropen(HD.speler(S.hd, S, 0), slot)) verstuur(b, slot); }
+export function handelWeggevallen(w, slot) { FL.dropout(w, slot); return metHandel(w, (P) => HD.wegGevallen(P, handelInkomend, slot)); }
+export function handelOpnieuw(w, slot) { FL.rejoin(w, slot); const S = L.snackState(); for (const b of HD.heropen(HD.speler(S.hd, S, 0), slot)) verstuur(b, slot); }
 // Elke speldag: wat nog openstaat blijft staan (een betaling wordt herhaald bij de volgende ontmoeting); er valt niets stilletjes weg.
 export const handelVerval = () => 0;
 

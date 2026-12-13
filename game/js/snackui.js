@@ -8,6 +8,7 @@ import * as BK from './snackbakronde.js';
 import { PERMIT_DAYS } from './pitch.js';
 import { euro } from './geldtekst.js';
 import { icoon } from './icons.js';
+import { vrachtHtml, vrachtKlik } from './freightui.js';
 import { sectionCard, missReason, holdingButton } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
@@ -198,7 +199,7 @@ export function renderSnackPanel(el, world, rerender) {
   const draw = () => {
     const cur = refs.get(el) || { world, rerender };
     const restore = keepFocus(el);
-    el.innerHTML = snackHtml(SL.snackView(cur.world));
+    el.innerHTML = snackHtml(SL.snackView(cur.world)) + vrachtHtml(cur.world);
     restore();
   };
   draw();
@@ -216,7 +217,8 @@ function act(world, d) {
   const a = d.sn, id = d.id, ok = d.ok === '1';
   const ask = (name) => { if (!ok) { sui.confirm = key(name, id); sui.msg = ''; return true; } sui.confirm = null; return false; };
   const say = (r) => { sui.msg = r.text || ''; if (r.ok && world.addMessage && r.cost) world.addMessage(r.text, 3); };
-  if (a === 'annuleer') sui.confirm = null;
+  if (a === 'vracht') say(vrachtKlik(world, d));
+  else if (a === 'annuleer') sui.confirm = null;
   else if (a === 'koop-wagen') { if (!ask(a)) { const r = SL.buyVan(world); say(r); if (r.ok) sui.msg += ' Koop nu een vergunning bij Standplaatsen en zet je wagen erheen.'; } }
   else if (a === 'vergunning') { if (!ask(a)) say(SL.koopVergunning(world, id)); }
   else if (a === 'neem-over') { if (!ask(a)) say(SL.acquireRivalSpot(world, id)); }

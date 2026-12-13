@@ -17,7 +17,7 @@ export const KINDS = {
   station:     { label: 'Stationshal', minW: 6, minD: 6, h: [4, 6], open: null, ambience: 'station', roles: ['loketmedewerker', 'reiziger'] },
   bibliotheek: { label: 'Bibliotheek', minW: 6, minD: 6, h: [3, 4], open: null, ambience: 'bibliotheek', roles: ['bibliothecaris', 'lezer'] },
   garage:      { label: 'Garage', minW: 5, minD: 6, h: [3.2, 4.5], open: null, ambience: 'garage', roles: ['monteur', 'boer', 'molenaar'] },
-  publiek:     { label: 'Publiek gebouw', minW: 5, minD: 5, h: [2.8, 3.6], open: null, ambience: 'kantoor', roles: ['baliemedewerker', 'medewerker', 'bezoeker', 'sporter', 'trainer', 'arts', 'leraar', 'leerling', 'suppoost', 'museumbezoeker', 'filmbezoeker', 'agent', 'apotheker', 'hotelgast', 'student'] },
+  publiek:     { label: 'Publiek gebouw', minW: 5, minD: 5, h: [2.8, 3.6], open: null, ambience: 'kantoor', roles: ['brandweerman', 'baliemedewerker', 'medewerker', 'bezoeker', 'sporter', 'trainer', 'arts', 'leraar', 'leerling', 'suppoost', 'museumbezoeker', 'filmbezoeker', 'agent', 'apotheker', 'hotelgast', 'student'] },
 };
 export const KIND_IDS = Object.keys(KINDS);
 
@@ -49,8 +49,8 @@ export const BIJGEBOUW_SUBS = ['schuur', 'box', 'stal', 'kas'];
 const BIJGEBOUW_LABELS = { schuur: 'Schuur', box: 'Garagebox', stal: 'Stal', kas: 'Kas' };
 
 // publiek variants (a counter hall with its own props)
-export const PUBLIEK_VARIANTS = ['gemeente', 'politie', 'apotheek', 'ziekenhuis', 'school', 'hotel', 'sportschool', 'museum', 'bioscoop', 'aula', 'raadhuis', 'borg'];
-export const PUBLIEK_LABELS = { gemeente: 'Gemeentehuis', politie: 'Politiebureau', apotheek: 'Apotheek', ziekenhuis: 'Ziekenhuis', school: 'School', hotel: 'Hotel', sportschool: 'Sportschool', museum: 'Museum', bioscoop: 'Bioscoop', aula: PLACE_LABELS.aula, raadhuis: PLACE_LABELS.raadhuis, borg: PLACE_LABELS.borg };
+export const PUBLIEK_VARIANTS = ['gemeente', 'politie', 'brandweer', 'apotheek', 'ziekenhuis', 'school', 'hotel', 'sportschool', 'museum', 'bioscoop', 'aula', 'raadhuis', 'borg'];
+export const PUBLIEK_LABELS = { gemeente: 'Gemeentehuis', politie: 'Politiebureau', brandweer: 'Brandweerkazerne', apotheek: 'Apotheek', ziekenhuis: 'Ziekenhuis', school: 'School', hotel: 'Hotel', sportschool: 'Sportschool', museum: 'Museum', bioscoop: 'Bioscoop', aula: PLACE_LABELS.aula, raadhuis: PLACE_LABELS.raadhuis, borg: PLACE_LABELS.borg };
 
 // Owner decision (21-11): shops, cafes, offices and every other business are ALWAYS open. Only the homes of other people are shut.
 export const HORECA_TYPES = ['cafe', 'kroeg', 'restaurant'];
@@ -101,6 +101,7 @@ export function kindOfFacility(f) {
   if (wk && SHOP_KINDS.includes(wk) && wk !== 'kermiskraam') return { kind: 'winkel', sub: wk };
   switch (f.kind) {
     case 'police': return { kind: 'publiek', sub: 'politie' };
+    case 'fire': return { kind: 'publiek', sub: 'brandweer' };
     case 'pharmacy': return { kind: 'publiek', sub: 'apotheek' };
     case 'hospital': case 'doctors': case 'gppost': case 'ambulance': return { kind: 'publiek', sub: 'ziekenhuis' };
     case 'car_repair': case 'car': case 'tyres': case 'car_parts': return { kind: 'garage', sub: 'werkplaats' };

@@ -25,6 +25,7 @@ import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js
 import { jelleOfferPhone } from './jellebaas.js'; // #1460: de offerte per akte als appje
 import * as BZ from './business.js';
 import * as SN from './snackvan.js';
+import { normalizeStore as normalizeChain } from './freightchain.js'; // #1379: het ruim en de ketens van de vervoerder
 import { currentStep, storyFlag } from './storyquery.js';
 import { STEPS, PARTS } from './storyarc.js';
 import * as SPT from './pitch.js';
@@ -765,6 +766,13 @@ export function snackState() {
   // G38: de wagennaam (S.rep) is de ene reputatie van deze speler; wat de wagen sinds de vorige keer verdiende telt daarin mee
   try { mirrorSnack(b.x.snack); } catch (e) { devWarn('bezitlive', e); }
   return b.x.snack;
+}
+// #1379: het ruim, de ketens en de openstaande handel van een vervoerder (water of vracht) zitten in bezit.x.chain, per speler; een oude save heeft ze niet en krijgt ze leeg.
+const chainDone = new WeakSet();
+export function chainState() {
+  const b = getBezit();
+  if (!b.x.chain || !chainDone.has(b.x.chain)) { b.x.chain = normalizeChain(b.x.chain); chainDone.add(b.x.chain); }
+  return b.x.chain;
 }
 // Hoeveel van wat in het menu zit uit je eigen keten komt (0 tot 1): friet en kaas als de verwerker van jou is en de bron levert (elk de helft), melk uit de bron van de kaasketen.
 // Vlees heeft geen eigen keten in het spel (geen vleesvee): altijd 0.

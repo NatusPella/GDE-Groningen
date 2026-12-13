@@ -33,16 +33,24 @@ const plek = (x) => (Number.isInteger(x) && x >= 0 && x < 64 ? x : null);
 // Een nieuw gezelschap. id: een korte sleutel van de eigenaar (zijn plek en een teller); naam: de naam van de club of het erf (verzonnen, door de speler of het spel).
 export function maakCrew({ id, soort = 'club', eigenaar = 0, naam = '' } = {}) {
   if (!SOORTEN[soort] || plek(eigenaar) === null || typeof id !== 'string' || !id) return null;
-  return { v: 1, id: id.slice(0, 24), soort, eigenaar, naam: String(naam || '').slice(0, 40), leden: { [eigenaar]: { status: 'mee', sinds: 0 } }, ronde: null, open: {}, kasTotaal: 0, geboekt: [] };
+  return { v: 1, id: id.slice(0, 24), soort, eigenaar, naam: String(naam || '').slice(0, 40), leden: { [eigenaar]: { status: 'mee', sinds: 0 } }, roer: eigenaar, ronde: null, open: {}, kasTotaal: 0, geboekt: [] };
 }
 // De rol van een lid (#1376): de eigenaar is de eerste rol van de soort (kapitein, lijnchauffeur, piloot), de rest volgt op volgorde van aansluiten. Een soort zonder rollen (club, erf) geeft null.
 // Alleen een weergave: een rol geeft geen extra rechten of geld (alle spelers zijn gelijkwaardig); het is wat het scherm en het verhaal noemen.
 export function rolVan(c, slot) {
   const def = c && SOORTEN[c.soort], rollen = def && def.rollen;
   if (!rollen || !isLid(c, slot)) return null;
-  const volgorde = [c.eigenaar, ...meeLeden(c).filter((x) => x !== c.eigenaar).sort((a, b) => (c.leden[a].sinds - c.leden[b].sinds) || (a - b))];
+  const eerst = isLid(c, c.roer) ? c.roer : c.eigenaar;   // wie aan het roer zit heeft de eerste rol (kapitein, lijnchauffeur, piloot), niet per se de eigenaar
+  const volgorde = [eerst, ...meeLeden(c).filter((x) => x !== eerst).sort((a, b) => (a === c.eigenaar ? -1 : b === c.eigenaar ? 1 : 0) || (c.leden[a].sinds - c.leden[b].sinds) || (a - b))];
   const i = volgorde.indexOf(slot);
   return i < 0 ? null : rollen[i % rollen.length];
+}
+// Het roer (#1375, #1376, #1377): wie het schip, de wagen of het toestel bestuurt. Standaard de eigenaar, maar elke speler is gelijkwaardig en de eigenaar hoeft niet de host te zijn: de bestuurder geeft het roer
+// door aan een ander lid dat meedoet (geefRoer). Valt wie aan het roer zit weg, dan gaat het roer terug naar de eigenaar (die is er altijd, anders is het gezelschap al opgeheven).
+export function geefRoer(c, van, naar) {
+  if (!c || isOpgeheven(c) || van !== c.roer || !isLid(c, naar) || naar === van) return false;
+  c.roer = naar;
+  return true;
 }
 export const meeLeden = (c) => (c ? Object.keys(c.leden).map(Number).filter((s) => c.leden[s].status === 'mee').sort((a, b) => a - b) : []);
 export const isLid = (c, slot) => !!c && !!c.leden[slot] && c.leden[slot].status === 'mee';
@@ -82,6 +90,7 @@ export function verlaat(c, slot) {
   if (!c || !c.leden[slot]) return false;
   if (slot === c.eigenaar) { c.leden = {}; c.ronde = null; c.open = {}; return true; }
   c.leden[slot] = { status: 'weg', sinds: c.leden[slot].sinds };
+  if (c.roer === slot) c.roer = c.eigenaar;
   delete c.open[slot];
   if (c.ronde) c.ronde.leden = c.ronde.leden.filter((s) => s !== slot);
   return false;

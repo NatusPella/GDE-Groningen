@@ -1643,6 +1643,168 @@
           "bezitOpen": true
         }
       ]
+    },
+    {
+      "id": "p06-boot-sloep-5m",
+      "titel": "Boot sloep (5,5 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-sloep-20m",
+      "titel": "Boot sloep (5,5 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-sloep-60m",
+      "titel": "Boot sloep (5,5 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "sloep",
+      "afstand": 60
+    },
+    {
+      "id": "p06-boot-spits-5m",
+      "titel": "Boot spits (38,5 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-spits-20m",
+      "titel": "Boot spits (38,5 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-spits-60m",
+      "titel": "Boot spits (38,5 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "spits",
+      "afstand": 60
+    },
+    {
+      "id": "p06-boot-zeevracht-5m",
+      "titel": "Boot kustvaarder (86 m) op 5 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 5
+    },
+    {
+      "id": "p06-boot-zeevracht-20m",
+      "titel": "Boot kustvaarder (86 m) op 20 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 20
+    },
+    {
+      "id": "p06-boot-zeevracht-60m",
+      "titel": "Boot kustvaarder (86 m) op 60 m van de rand van de romp (LOD, #1376)",
+      "soort": "boot",
+      "model": "zeeVracht",
+      "afstand": 60
+    },
+    {
+      "id": "p19-dienstkaart",
+      "titel": "Vrachtwagenchauffeur: Dienstkaart in het Loopbanen-paneel",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('beurs'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-beurs",
+      "titel": "Vrachtbeurs met opdrachten, hulp voor achteruit",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('beurs'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-wagenpark",
+      "titel": "Wagenpark: trucks, onderdelen, chauffeurs",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('park'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-konvooi",
+      "titel": "Konvooischerm (alleen in Samen spelen met medespelers, anders de lege staat)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis",
+      "voor": [
+        {
+          "eval": "import('./js/vrachtui.js').then(m=>m.zetTab('konvooi'))"
+        },
+        {
+          "wacht": 10
+        }
+      ],
+      "beelden": 150
+    },
+    {
+      "id": "p19-truck-op-weg",
+      "titel": "Vrachtwagen op weg, stilstaand op de weg, HUD",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      }
+    },
+    {
+      "id": "p19-overmaats",
+      "titel": "Overmaatse lading, de truck van opzij (voertuig truck)",
+      "soort": "rijden",
+      "plek": {
+        "landmark": "Grote Markt"
+      }
+    },
+    {
+      "id": "p19-truckstop",
+      "titel": "Truckstop (bij Groningen, De Zwaaikom): geparkeerde truck",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "cam": [
+        -30,
+        20,
+        10
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ]
     }
   ]
 }

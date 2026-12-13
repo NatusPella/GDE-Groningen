@@ -40,6 +40,7 @@ export const SCRIPTS = {
   koster: [S('opruimen', 'candle', 'crouch', 4, 8), S('rondkijken', 'board', null, 3, 6), S('slenteren', 'wander', null, 1, 3)],
   lezer: [S('lezen', 'seat', 'phone', 25, 55), S('zoeken', 'shelf', null, 5, 10), S('terugzetten', 'shelf', 'crouch', 2, 4), S('slenteren', 'wander', null, 1, 2)],
   reiziger: [S('wachten', 'seat', 'sit', 12, 28), S('vertrektijden', 'board', null, 4, 9), S('kaartje', 'machine', null, 4, 7), S('slenteren', 'wander', null, 1, 2)],
+  brandweerman: [S('materiaal nakijken', 'work', 'crouch', 6, 12), S('koffie', 'seat', 'phone', 8, 18), S('rondkijken', 'board', null, 3, 6), S('slenteren', 'wander', null, 1, 3)],
   monteur: [S('sleutelen', 'work', 'crouch', 8, 15), S('gereedschap', 'work', null, 3, 6), S('onder de auto', 'work', 'crouch', 8, 14), S('slenteren', 'wander', null, 1, 2)],
   bewoner: [S('tv kijken', 'seat', 'sit', 20, 45, AN), S('koken', 'work', 'vendor', 10, 20, DN), S('lezen', 'seat', 'phone', 15, 30), S('slenteren', 'wander', null, 1, 3)],
   oma: [S('in de stoel', 'seat', 'sit', 30, 70), S('theedrinken', 'seat', 'phone', 10, 25), S('kijken', 'seat', 'sit', 10, 25)],

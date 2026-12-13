@@ -9,6 +9,9 @@ import * as L from './loopbaan.js';
 import { vervoerGids } from './vervoer.js';
 import { luchtGids } from './airstory.js';
 import { waterGids } from './boatcareer.js';
+import { truckGuide } from './truckcareer.js';
+import { vrachtHtml, bindVrachtKnoppen } from './freightui.js'; // #1379: lading tussen spelers bij Binnenvaart en Vrachtwagen
+import { vrachtPaneelHtml, vrachtOogst, bindVrachtPaneel } from './vrachtui.js'; // de beurs, het wagenpark en het konvooi van de vrachtloopbaan (#1570)
 import { getProfiel, startLoopbaan } from './loopbaanlive.js';
 import { SIDE_JOBS } from './sidejobs.js';
 import { fillBars } from './motion.js';
@@ -343,13 +346,26 @@ function landbouwGidsHtml(id) {
 }
 
 // De Dienstkaart van vervoer (vervoer.js) en de Vaarkaart van water (boatcareer.js): de kernlus en wat je rang nu is en straks wordt. Alleen bij bus, taxi, trein en water.
+// #1375 #1376 #1377: wie in een bemanning, wagenpark of luchtploeg zit leest zijn rol bij de kaart van het vak (main.js zet de bron; zonder bron staat er niets).
+let rolBron = () => null;
+export const setRolBron = (fn) => { rolBron = typeof fn === 'function' ? fn : () => null; };
+const ROL_SOORT = { water: 'bemanning', bus: 'wagenpark', taxi: 'wagenpark', trein: 'wagenpark', lucht: 'luchtploeg' };
+function rolRegel(vak) {
+  const r = rolBron();
+  return r && r.soort === ROL_SOORT[vak] ? `<p class="lb-kan"><b>In je ploeg:</b> ${esc(r.text)}${r.steers ? '' : ' Het roer geeft de eigenaar door.'}</p>` : '';
+}
 function vervoerGidsHtml(id, niveau) {
-  const g = vervoerGids(id, niveau) || luchtGids(id, niveau) || waterGids(id, niveau); // ook de Dienstkaart van Lucht (airstory.js)
+  const g = vervoerGids(id, niveau) || luchtGids(id, niveau) || waterGids(id, niveau) || truckGuide(id, niveau); // ook de Dienstkaart van Lucht (airstory.js) en van Vrachtwagen (truckcareer.js)
   if (!g) return '';
   return `<div class="lb-blok lb-gids"><h3 class="m-eb">${esc(g.titel)}</h3>` +
     `<ol class="lb-gids-lijst">${g.stappen.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` +
     `<p class="lb-kan"><b>${esc(g.nu.titel)}:</b> ${esc(g.nu.wat)}</p>` +
-    (g.volgende ? `<p class="mut">Volgende rang, ${esc(g.volgende.titel)}: ${esc(g.volgende.wat)}</p>` : '') + '</div>';
+    (g.volgende ? `<p class="mut">Volgende rang, ${esc(g.volgende.titel)}: ${esc(g.volgende.wat)}</p>` : '') + rolRegel(id) + '</div>' + ketenBlok(id);
+}
+// #1379: het blok Vracht tussen spelers bij de vakken die lading vervoeren (water: schip, vracht: vrachtwagen).
+function ketenBlok(id) {
+  if (!wereld || (id !== 'water' && id !== 'vracht')) return '';
+  try { return vrachtHtml(wereld, id === 'water' ? 'water' : 'truck'); } catch (e) { return ''; }
 }
 
 // De ladder van dit vak als zichtbare trap: elk niveau staat een stap verder naar rechts, het huidige niveau heeft een
@@ -442,6 +458,7 @@ function detailHtml(profiel, id, w = null) {
     (gestartNu ? start : '') +
     bezigheden +
     (vaardigheid || kaartjes || dienst ? `<div class="lb-blok">${vaardigheid}${kaartjes}${dienst}</div>` : '') +
+    (id === 'vracht' && gestartNu ? vrachtBlok(d.niveau) : '') +
     landbouwGidsHtml(id) + vervoerGidsHtml(id, d.niveau) + '</div></div>';
 }
 
@@ -461,6 +478,11 @@ function bezighedenHtml(id, v, banen) {
     `<button type="button" class="m-bt lb-doel" data-goto="${link.id}">${esc(link.knop)}</button></li>`);
   if (!rijen.length) return '<h3 class="m-eb">Bezigheden</h3><p class="mut lb-leeg">Geen aparte bijbaan: je verdient hier met het spel zelf.</p>';
   return `<h3 class="m-eb">Bezigheden</h3><ul class="lb-banen">${rijen.join('')}</ul>`;
+}
+
+// De vrachtschermen (vrachtui.js) onder het vak Vrachtwagen: eerst de afgeronde ritten van ingehuurde chauffeurs in de portemonnee, dan tekenen.
+function vrachtBlok(niveau) {
+  try { vrachtOogst(wereld); return vrachtPaneelHtml(wereld, niveau); } catch (e) { console.error(e); return ''; }
 }
 
 let wereld = null;
@@ -519,6 +541,9 @@ export function renderLoopbaanPanel(el, sluit = null, w = null) {
       const b = e.target.closest('[data-vak]');
       if (b) kies(b.dataset.vak);
     });
+    // de schermen van de vrachtloopbaan: een eigen klik-afhandelaar; na een actie tekent het hele paneel opnieuw (de stand staat in vrachtstaat.js)
+    bindVrachtKnoppen(el, () => wereld, () => renderLoopbaanPanel(el, sluit, wereld));
+    bindVrachtPaneel(el, wereld, () => L.niveauVoorVak(getProfiel(), 'vracht'), () => { const f = document.activeElement && document.activeElement.dataset ? { a: document.activeElement.dataset.vrAct, d: document.activeElement.dataset.vrData, t: document.activeElement.dataset.vrTab } : {}; renderLoopbaanPanel(el, sluit, wereld); const sel = f.t ? `[data-vr-tab="${f.t}"]` : f.a ? `[data-vr-act="${f.a}"]${f.d !== undefined ? `[data-vr-data="${f.d}"]` : ''}` : ''; const h = sel && el.querySelector(sel); if (h && h.focus) h.focus(); });
     el.addEventListener('focusin', (e) => {
       const b = e.target.closest && e.target.closest('[data-vak]');
       if (b) kies(b.dataset.vak);

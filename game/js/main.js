@@ -264,6 +264,8 @@ import { updateArena3D } from './arenacrowd3d.js';   // publiek, scorebord en vu
 import { updateSnackVans } from './snackvans3d.js';
 import { updateChainTrucks } from './chaintrucks3d.js';
 import { setSnackFlagProvider } from './snackstory.js';
+import { setRolBron } from './loopbaanui.js'; // #1375 #1376 #1377: je rol in de bemanning, het wagenpark of de luchtploeg bij de kaart van het vak
+import { crewMijnRol } from './loopbaansamennet.js';
 import { setSnackWorkSend, setSnackRankSend, receiveWork as snackReceiveWork, setSnackHandelSend, handelOntvang, handelWeggevallen, handelOpnieuw, setSnackKermisSend, kermisOntvang } from './snacklive.js';
 import { rankHook, loopbaanVerdien, setEvenementDag } from './loopbaanlive.js';
 import { sendSnackWork, setSnackWorkHandler, sendSnackHandel, setSnackHandelHandler, setSnackHandelPresence, sendSnackKermis, setSnackKermisHandler } from './bezitnet.js';
@@ -1136,6 +1138,7 @@ window.__debug = { player, map, input, world, frameStats };
   setEvenementDag(() => calendarToday(world));   // #1379: de gezamenlijke evenementen betalen het werk dat erbij hoort 15 procent meer
   setSnackWorkSend((m) => sendSnackWork(world, m));
   setSnackHandelSend((m) => sendSnackHandel(world, m));
+  setRolBron(() => crewMijnRol(world));
   setSnackHandelHandler((m, w) => handelOntvang(m, w || world));
   setSnackHandelPresence((slot, w) => handelWeggevallen(w || world, slot), (slot, w) => handelOpnieuw(w || world, slot));
   setSnackKermisSend((m) => sendSnackKermis(world, m));

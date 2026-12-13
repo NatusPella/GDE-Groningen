@@ -628,7 +628,7 @@ function publicRecipe(p, sub) {
   if (sub === 'borg') return borgRecipe(p, sub);
   const H = p.hall, W = p.W, D = p.D;
   const n = Math.max(1, Math.min(3, Math.floor((W - 1) / 2.6)));
-  const clerk = sub === 'apotheek' ? 'apotheker' : 'baliemedewerker';
+  const clerk = sub === 'apotheek' ? 'apotheker' : sub === 'brandweer' ? 'brandweerman' : 'baliemedewerker';
   for (let i = 0; i < n; i++) {
     const u = H.u0 + (i + 0.5) * W / n;
     const c = p.add('counter', u, H.v1 - 2.0, Math.min(2.2, W / n - 0.5), 0.7, FACE.DOOR, { h: 1.1, glass: sub === 'politie', color: sub === 'politie' ? 0x2a3f6a : sub === 'apotheek' ? 0x2e9a5a : 0x6a5a48 }, H);
@@ -642,10 +642,11 @@ function publicRecipe(p, sub) {
   }
   if (sub === 'school') p.run(H, 'left', 'locker', 0.5, 0.5, H.v0 + 2, H.v1 - 3, { h: 1.9 }, 0.02);
   if (sub === 'hotel') { const sf = p.add('sofa', H.u0 + 1.4, H.v0 + 3.4, 1.8, 0.9, FACE.E, { h: 0.85 }); p.add('plant', H.u1 - 0.5, H.v0 + 1.4, 0.6, 0.6, FACE.W, { h: 1.2 }); if (sf) p.npcAt('hotelgast', H.u0 + 1.4, H.v0 + 3.4, FACE.E, 'sit'); }
+  if (sub === 'brandweer') { p.add('locker', H.u1 - 0.5, H.v0 + 1.6, 0.5, 0.5, FACE.W, { h: 1.9 }); p.npcAt('brandweerman', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   if (sub === 'politie') { p.add('flag', H.u1 - 0.4, H.v1 - 0.5, 0.2, 0.2, FACE.W, { h: 2.4 }); p.npcAt('agent', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
   scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 40)), 'sit');
-  p.palette = { wall: sub === 'politie' ? 0xdfe6ee : 0xe8e4da, floor: 0x8a8e92, floorPattern: 1, accent: sub === 'politie' ? 0x2a3f6a : 0x6a5a48, ceil: 0xf4f4f2 };
+  p.palette = { wall: sub === 'politie' ? 0xdfe6ee : 0xe8e4da, floor: 0x8a8e92, floorPattern: 1, accent: sub === 'politie' ? 0x2a3f6a : sub === 'brandweer' ? 0xb8322a : 0x6a5a48, ceil: 0xf4f4f2 };
 }
 
 // A cross-wall with a doorway when the hall is deep and wide enough and no stair stands in the way; the back zone is returned (or null).

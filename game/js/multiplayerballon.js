@@ -17,6 +17,7 @@ import { hoofdspeler } from './players.js';
 
 export const BALLON_GAST_TEKST = Object.freeze({
   in: 'Je staat in de mand. Met {E} stap je uit als de ballon op de grond staat.',
+  piloot: 'Jij bedient de brander: spatie brandt, shift opent de klep.',
   uit: 'Je stapt uit de mand.',
   weg: 'De mand is leeg: je staat weer op de grond.',
 });
@@ -32,6 +33,15 @@ function dichtsteMand(world, x, y, r = INSTAP_AFSTAND) {
   let best = null, bd = r;
   for (const c of manden(world)) { const d = Math.hypot(c.x - x, c.y - y); if (d <= bd) { best = c; bd = d; } }
   return best;
+}
+
+// De invoer van de piloot van een mand: { burn, vent }. Is de piloot een gast, dan komt die van zijn eigen plek (spatie = brander, shift = klep, zoals bij een stuur
+// dat een gast kreeg); is het de speler van deze machine, dan geeft de aanroeper zijn eigen toetsen. Zonder gast als piloot: null.
+export function pilootInvoer(world, c) {
+  const d = c && c.driver;
+  if (!d || !d.gast) return null;
+  const l = (world && world.coopFigures || {})[d.slot], bits = (l && l.input && l.input.buttons) | 0;   // dezelfde knoppen als wielInvoer (coopgast.js): bit 1 = spatie, bit 0 = shift
+  return { burn: !!(bits & 2), vent: !!(bits & 1) };
 }
 
 // Het lichaam van de gast naast de mand. Op het water (de grondploeg haalde de mand op) bij wie het spel opende: die staat al aan de kant.
@@ -63,6 +73,7 @@ export function ballonGebruik(world, slot, l, meld = () => {}) {
   if (!r.ok) { meld(r.tekst); return { gedaan: true }; }
   l.inVeh = c; l.coopVoertuig = true; l.stoel = r.plaats; l.vx = 0; l.vy = 0; l.x = c.x; l.y = c.y;
   meld(BALLON_GAST_TEKST.in);
+  if (r.rol === 'piloot') meld(BALLON_GAST_TEKST.piloot);
   return { gedaan: true, voertuig: c };
 }
 

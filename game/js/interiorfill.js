@@ -42,6 +42,7 @@ const KITS = {
   kantoor: { passes: [{ stamp: SERVERS, wall: 'left', skip: 0 }, { stamp: PRINTERS, wall: 'right' }, { stamp: CABINETS, wall: 'right' }, { stamp: DESK, pu: 2.4, pv: 2.6 }, { stamp: PLANT, wall: 'right' }] },
   'publiek:gemeente': { passes: [{ stamp: CABINETS, wall: 'right' }, { stamp: PRINTERS, wall: 'left' }, { stamp: DESK, pu: 2.6, pv: 2.8 }, { stamp: WAITING, pu: 3.4, pv: 3.0 }, { stamp: PLANT, wall: 'right' }] },
   'publiek:politie': { passes: [{ stamp: CABINETS, wall: 'right' }, { stamp: PRINTERS, wall: 'left' }, { stamp: DESK, pu: 2.6, pv: 2.8 }, { stamp: PLANT, wall: 'right' }] },
+  'publiek:brandweer': { passes: [{ stamp: CABINETS, wall: 'right' }, { stamp: DESK, pu: 2.6, pv: 2.8 }, { stamp: PLANT, wall: 'right' }] },
   'publiek:apotheek': { passes: [{ stamp: GONDOLA, pu: 3.6, pv: 2.8 }, { stamp: WAITING, pu: 3.4, pv: 3.2 }, { stamp: PLANT, wall: 'right' }] },
   'publiek:hotel': { passes: [{ stamp: WAITING, pu: 3.4, pv: 3.0 }, { stamp: PLANT, wall: 'right' }, { stamp: SHOWCASE, pu: 3.2, pv: 3.2 }] },
   'publiek:ziekenhuis': { passes: [{ stamp: BEDS, pu: 3.2, pv: 3.0 }, { stamp: WAITING, pu: 3.4, pv: 3.2 }, { stamp: PLANT, wall: 'right' }] },

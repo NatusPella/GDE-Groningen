@@ -4013,6 +4013,7 @@ function buildBoatMesh(v) {
     group.userData.policeLamps = lamps;
   }
   // centraal LOD-systeem (lodkit3d.js, 23-11): romp, tuig en lampen krijgen lichtere niveaus en verdwijnen voorbij de cull-afstand van 'boat'
+  group.userData.lodRadius = Math.max(0, len / 2 - 3);   // de LOD-afstand telt vanaf de rand van de romp (lodkit3d.js); de eerste 3 m houden het niveau van een gewone boot
   makeLodObject('boat', 'boot:' + kind, group);
   return group;
 }

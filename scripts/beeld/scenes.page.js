@@ -306,6 +306,24 @@ async function bsMain() {
         extra.duur = Math.round(e.duur || e.duration || 0);
         await wacht(s.beelden || 240);
         await acties(s.acties);
+      } else if (s.soort === 'boot') {
+        // #1376: een bootmodel op 5, 20 of 60 m van de rand van de romp (de LOD-afstand telt vanaf de rand). s.model = sleutel in BOAT_KINDS, s.afstand = m vanaf de rand.
+        const BT = await import('/js/boattypes.js'), SG = await import('/js/spatialgrid.js');
+        const model = BT.BOAT_KINDS[s.model];
+        if (!model) throw new Error('onbekend bootmodel: ' + s.model);
+        const polys = SG.gridItems(world.map.waterGrid).filter((q) => q.bounds).sort((p, q) => (q.bounds[2] - q.bounds[0]) * (q.bounds[3] - q.bounds[1]) - (p.bounds[2] - p.bounds[0]) * (p.bounds[3] - p.bounds[1]));
+        let v = null;
+        for (const poly of polys.slice(0, 40)) { v = M.veh.spawnBoatOnWater(world.map, poly, () => 0.5, { model, plek: false }); if (v) break; }
+        if (!v) throw new Error('geen water waar ' + s.model + ' past');
+        v.speed = 0; v.parked = false; world.vehicles.push(v);
+        extra.boot = s.model; extra.afstand = s.afstand;
+        placePlayer(v.x, v.y);
+        hud(false);
+        await rustig();
+        const rand = (model.wid || 2) / 2 + (s.afstand || 5), h = v.angle + Math.PI / 2;   // dwars op de romp
+        camOp({ x: v.x, y: v.y }, { cam: [Math.cos(h) * rand, Math.sin(h) * rand, Math.max(1.6, (model.len || 5) * 0.08)], kijk: [0, 0, 1.5], fov: s.fov || 55 });
+        await acties(s.acties);
+        await wacht(5);
       } else throw new Error('onbekende soort: ' + s.soort);
       await png(s.id);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }

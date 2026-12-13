@@ -592,7 +592,12 @@
     "chaintrucks*",
     "sponsorpanden",
     "parcelcare",
-    "parceloutline"
+    "parceloutline",
+    "freightchain",
+    "freightlive",
+    "freightui",
+    "crewroles",
+    "scheduledline"
    ],
    "eigenaar": "speler",
    "gast": "Eigen bezit in de eigen progress; medespelers zien jouw percelen als gekleurde omtrek met naam (ID-verzameling); een gast kan op andermans perceel meewerken voor loon.",
@@ -607,7 +612,11 @@
     "scripts/bezit_perf_test.mjs",
     "scripts/multiplayer_pandclaim_test.mjs",
     "scripts/snackcatering_test.mjs",
-    "scripts/coop/snackhandel_net_test.mjs"
+    "scripts/coop/snackhandel_net_test.mjs",
+    "scripts/freightchain_test.mjs",
+    "scripts/coop/freightchain_net_test.mjs",
+    "scripts/crewroles_test.mjs",
+    "scripts/loopbaansamen_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -755,7 +764,21 @@
     "marktgebouwen",
     "beleid*",
     "vrachtmarkt",
-    "vrachtkosten"
+    "vrachtkosten",
+    "vrachtbeurs",
+    "vrachtplaces",
+    "vrachtgedrag",
+    "vrachtrijden",
+    "vrachtnav",
+    "vrachtbedrijf",
+    "vrachtkonvooi",
+    "vrachtkonvooinet",
+    "vrachtstaat",
+    "vrachtui",
+    "vrachtmodel",
+    "truckpathing",
+    "vrachtrit",
+    "truckcareer"
    ],
    "eigenaar": "speler",
    "gast": "Winkels met spullen voor jezelf (kleding, kapper, avondwinkel, horeca) draaien op je eigen scherm met je eigen geld; voertuigen en tuning kopen kan alleen in je eigen spel.",
