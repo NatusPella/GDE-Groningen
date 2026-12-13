@@ -6,6 +6,11 @@ import { makeRng } from '../game/js/net/memtransport.js';
 let n = 0;
 const t = (name, f) => { f(); n++; };
 
+t('audit 13-12: de sleutel komt uit crypto, niet uit Math.random', () => {
+  const echt = Math.random; Math.random = () => { throw new Error('Math.random mag niet voor een sleutel'); };
+  try { const sleutels = new Set(); for (let i = 0; i < 300; i++) { const k = P.makeKey(); assert.match(k, /^[A-Z2-9]{8}$/); sleutels.add(k); } assert.ok(sleutels.size > 295, 'willekeurig: ' + sleutels.size); }
+  finally { Math.random = echt; }
+});
 t('code rondreis, ook met spaties en kleine letters', () => {
   const key = P.makeKey(makeRng(5));
   assert.match(key, /^[A-Z2-9]{8}$/);
