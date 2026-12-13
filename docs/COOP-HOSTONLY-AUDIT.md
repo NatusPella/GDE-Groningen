@@ -57,11 +57,10 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | regel | moeilijkheid | deels |
 | regel | sturen | deels |
 | stap | blast | deels |
-| stap | train | nee |
 | voertuig | ballon | deels |
 | voertuig | politie | deels |
 | voertuig | trein | deels |
 
-Code: 113 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (173 rolcontroles, 34 zinnen, 54 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 115 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (173 rolcontroles, 36 zinnen, 54 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->

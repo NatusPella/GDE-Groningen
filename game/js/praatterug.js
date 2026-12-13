@@ -5,7 +5,7 @@
 //
 // Samen spelen: lokaal per speler. Wie het spel opende praat met de voorbijgangers van zijn eigen wereld; een gast praat met de
 // voorbijgangers uit de snapshot van de host, met zijn eigen naam, tellers en geld, en zet het antwoord als los tekstballonnetje.
-// Het "Sorry" van een getuige kost geld van de speler zelf; alleen de host kan de getuige echt van zijn telefoon halen (een gast
+// Het "Sorry" van een getuige kost geld van de speler zelf; alleen wie het spel opende kan de getuige echt van zijn telefoon halen (een gast
 // ziet een melding dat het niet lukt: de getuige is van de wereld van de host).
 import { GREET_LINES } from './pedgreet.js';
 import { residentGreeting } from './residents.js';

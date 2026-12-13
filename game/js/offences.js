@@ -130,7 +130,7 @@ export function updateOffences(dt, world, probes = {}) {
 
 // --- Samen spelen (golf4-g1, audit 3 B2; geld per speler, #429) -------------------------------------------------------------------
 // Een gast rijdt in de simulatie van wie het spel opende (coopbestuur.js world.coopRijders), dus daar staan ook de agenten en de
-// verkeerslichten. Eerst betaalde alleen de host voor door rood, spookrijden en te hard; een gast in dezelfde straat nooit. Nu ziet
+// verkeerslichten. Eerst betaalde alleen wie het spel opende voor door rood, spookrijden en te hard; een gast in dezelfde straat nooit. Nu ziet
 // de host de overtreding van elke rijdende gast met dezelfde regels (een agent kijkt, een pauze per soort, per gast zijn eigen
 // tellers) en meldt hij hem alleen aan die gast (world.coopVerkeersboete -> bericht 'verkeersboete'). De gast betaalt zelf, uit
 // zijn eigen geld en met zijn eigen boetebeleid (gastVerkeersboete): de host kent dat geld niet. Geen hostrecht: zelfde boete, zelfde kans.
