@@ -32,6 +32,20 @@ on:
         required: false
         default: true
         type: boolean
+  # Aanroep vanuit release.yml (#1505), pas na een geslaagde release: dezelfde invoer, dezelfde owner-guard en hetzelfde environment.
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      tag:
+        required: false
+        default: ''
+        type: string
+      opus_only:
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read

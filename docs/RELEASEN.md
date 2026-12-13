@@ -4,6 +4,10 @@
 
 Een release is een pre-release in de privé-repo (AGENTS.md, "Releases"). De coördinator maakt hem; agents pushen, taggen en releasen niet.
 
+## Release in Actions (#1505)
+
+De gewone route is sinds #1505 een tag: `release.yml` controleert, test, bouwt de wereld (of hergebruikt die van de vorige release), bouwt Windows, macOS, Linux en Android parallel, maakt de pre-release met de volledige changelog in de notities en zet Pages en `update/latest.json`. De AI-review en het bewijs (`release/gate-bewijs.json`) blijven lokaal. Alles staat in [ACTIONS.md](ACTIONS.md), "Release". Wat hieronder staat (`release.sh`, `release_builds.mjs`) is de terugval, en beschrijft de onderdelen die `release.yml` hergebruikt.
+
 ## Stappen
 
 Sinds ADR [0034](../.specs-fire/standards/adr/0034-ai-releasegate-met-bewijs.md)

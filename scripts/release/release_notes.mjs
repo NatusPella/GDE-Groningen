@@ -1,0 +1,200 @@
+// Releasenotities bouwen (#1505): één bron voor release.yml (Actions) en desktop/release.sh (terugval).
+// De notities bevatten, in deze volgorde: een korte samenvatting, de installatieregels, de teststand en
+// de stand van de releasegate (wat wel en niet getest is), de downloads met sha256 en de VOLLEDIGE
+// `## [X.Y.Z]`-sectie uit CHANGELOG.md. GitHub weigert notities boven 125000 tekens (HTTP 422); is de
+// sectie daarvoor te lang, dan wordt hij op een regelgrens ingekort met een verwijzing naar de volledige
+// log, die dan als bijlage CHANGELOG-X.Y.Z.md op de release staat (`--log-uit`).
+// Geen namen of @-vermeldingen: de testers worden alleen in een comment op #116 genoemd.
+//
+//   node scripts/release/release_notes.mjs --tag=v0.71.0 --dist=<map met bijlagen> --out=notes.md
+//        [--bestanden=a,b,c (in plaats van --dist)] [--gate=release/gate-bewijs.json] [--tests=<tekst>|--rapport=<map met run_tests-json>]
+//        [--opmerking=<extra regel bij de gate>] [--sums-uit=SHA256SUMS.txt] [--log-uit=<map>] [--changelog=CHANGELOG.md]
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { notesFor } from '../release_builds.mjs';
+import { leesRapporten } from '../ci/test_summary.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const MAX_NOTES = 120000; // GitHub: 125000; marge voor de kop en de verwijzing
+
+/** De sectie van één versie uit de changelog (zonder kopregel); leeg als hij ontbreekt. */
+export function changelogSection(text, version) {
+  const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+  const from = lines.findIndex((l) => l.startsWith(`## [${version}]`));
+  if (from < 0) return '';
+  let to = lines.findIndex((l, i) => i > from && l.startsWith('## ['));
+  if (to < 0) to = lines.length;
+  return lines.slice(from + 1, to).join('\n').trim();
+}
+
+/** Korte samenvatting: een openingsalinea van de sectie, anders de eerste kopjes en punten. */
+export function summarize(section, max = 6) {
+  const lines = String(section).split('\n');
+  const intro = [];
+  for (const l of lines) {
+    if (/^(#|[-*] |\d+\. )/.test(l.trim())) break;
+    if (!l.trim() && intro.length) break;
+    if (l.trim()) intro.push(l.trim());
+  }
+  const bullets = lines.filter((l) => /^[-*] /.test(l)).length;
+  const kop = intro.length ? intro.join(' ') : '';
+  const top = lines.filter((l) => /^[-*] /.test(l)).slice(0, max).map((l) => {
+    const t = l.replace(/^[-*]\s+/, '').replace(/\*\*/g, '');
+    return `- ${t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, '') + '...' : t}`;
+  });
+  const uit = [];
+  if (kop) uit.push(kop);
+  if (!kop && top.length) uit.push(`Deze versie heeft ${bullets} punten in de log; de eerste ${top.length}:`, '', ...top);
+  else if (kop) uit.push('', `(${bullets} punten in de log hieronder.)`);
+  return uit.join('\n').trim() || 'Zie de log hieronder.';
+}
+
+/** Kort de sectie op een regelgrens in zodat hij in `budget` tekens past. -> { tekst, ingekort } */
+export function fitSection(section, budget) {
+  if (section.length <= budget) return { tekst: section, ingekort: false };
+  const slice = section.slice(0, Math.max(0, budget));
+  // liefst voor een kopje of een punt van het eerste niveau, anders op de laatste regelgrens
+  const cut = Math.max(slice.lastIndexOf('\n- '), slice.lastIndexOf('\n#'));
+  const tekst = slice.slice(0, cut > slice.length / 2 ? cut : Math.max(0, slice.lastIndexOf('\n'))).replace(/\s+$/, '');
+  return { tekst, ingekort: true };
+}
+
+export function sha256File(file) {
+  const h = createHash('sha256');
+  h.update(fs.readFileSync(file));
+  return h.digest('hex');
+}
+
+const fmtMB = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} kB`);
+
+/** Gate-stand als regels. Een ontbrekend bewijs wordt eerlijk als ontbrekend gemeld. */
+export function gateRegels(gate) {
+  if (!gate || typeof gate !== 'object') return ['- Releasegate: **geen bewijs bij deze versie** (niet vastgelegd; GDE_RELEASE_SKIP_GATE of een lokale release).'];
+  const out = [];
+  const v = gate.verdict || {};
+  out.push(`- Releasegate: **${v.status || 'onbekend'}** op commit \`${String(gate.commit || '').slice(0, 10)}\`.`);
+  const st = gate.stages || {};
+  const namen = Object.keys(st);
+  if (namen.length) {
+    const gedraaid = namen.filter((n) => st[n] && st[n].status === 'PASS');
+    const overgeslagen = namen.filter((n) => st[n] && st[n].status !== 'PASS');
+    if (gedraaid.length) out.push(`  - Groen: ${gedraaid.join(', ')}.`);
+    for (const n of overgeslagen) out.push(`  - **Niet groen of niet gedraaid:** ${n}: ${st[n].status}${st[n].detail ? ` (${String(st[n].detail).slice(0, 160)})` : ''}.`);
+  }
+  const r = gate.review;
+  if (r) out.push(`- AI-code-review: **${r.status}**${r.blocking != null ? `; blokkerend ${r.blocking}, belangrijk ${r.belangrijk ?? 0}, nits ${r.nits ?? 0}` : ''}.`);
+  for (const rd of (v.redenen || []).slice(0, 4)) out.push(`  - ${rd}`);
+  return out;
+}
+
+/** Teststand uit de run_tests-rapporten (map) of uit een vrije tekst. */
+export function testRegels({ rapportMap, tekst } = {}) {
+  if (tekst) return [`- Tests: ${tekst}`];
+  if (rapportMap && fs.existsSync(rapportMap)) {
+    const r = leesRapporten([rapportMap]);
+    const alle = r.flatMap((x) => x.resultaten || []);
+    if (alle.length) {
+      const telt = (s) => alle.filter((x) => x.status === s).length;
+      const fouten = telt('FAIL') + telt('TIMEOUT');
+      return [`- Tests in Actions (Linux en Windows): **${telt('PASS')}** geslaagd, **${fouten}** mislukt, ${telt('SKIP')} overgeslagen (${r.length} deelrapporten).${fouten ? ' Zie de run voor de details.' : ''}`];
+    }
+  }
+  return ['- Tests: niet vastgelegd in deze notities.'];
+}
+
+export const NIET_GETEST = [
+  'De builds voor macOS, Linux en Android zijn in Actions gebouwd en op bestandsvorm gecontroleerd, maar **niet op echte hardware gespeeld**.',
+  'Alle builds zijn **niet ondertekend** (geen betaalde Apple- of Microsoft-certificaten).',
+  'De zware wereldaudits (`drive_audit`, `network_drive_test`, `ring_probe`, `province_test`) en de Electron-verhaaltest lopen op `main` in Actions en blokkeren de release niet; kijk bij de run voor de stand.',
+  'Wat een mens niet heeft gespeeld staat niet als gespeeld in deze lijst: de playtest-meldingen staan in issue #116.',
+];
+
+export function windowsRegels(version) {
+  return `**Windows** (64-bit), kies er één:
+- **Installer (aanbevolen):** \`GDE-Groningen-${version}-windows-setup.exe\`. Dubbelklik: hij installeert het spel alleen voor jou
+  (geen beheerdersrechten nodig), zet een snelkoppeling op het bureaublad en in Start en start het spel. Verwijderen kan via
+  Instellingen > Apps; je saves blijven dan staan.
+- **Zip, zonder installatie:** \`GDE-Groningen-${version}-windows.zip\`. Rechtsklik > **Alles uitpakken**, open de map en start
+  \`GDE Groningen.exe\`.
+- **Portable:** \`GDE-Groningen-${version}-windows-portable.exe\`. Eén bestand, maar dat pakt zich bij elke start opnieuw uit:
+  het starten duurt daardoor minuten. Neem liever de installer of de zip.
+
+Zegt Windows "Windows heeft uw pc beveiligd"? Klik op **Meer info** en dan **Toch uitvoeren**.`;
+}
+
+/**
+ * Bouwt de notities. `assets`: [{ naam, bytes, sha256 }]. Geeft { notes, ingekort, log } terug; `log` is de volledige sectie.
+ */
+export function buildNotes({ tag, version, section, assets = [], gate = null, tests = {}, proef = false, repo = '', opmerking = '' }) {
+  const names = assets.map((a) => a.naam);
+  const installs = notesFor(version, names);
+  const kop = `## GDE Groningen – Zomer vol misdaad ${version}${proef ? ' (PROEF, geen echte release)' : ''}`;
+  const samenvatting = summarize(section);
+  const hash = assets.length
+    ? ['| bestand | grootte | sha256 |', '|---|---:|---|', ...assets.map((a) => `| \`${a.naam}\` | ${fmtMB(a.bytes)} | \`${a.sha256}\` |`)]
+    : ['Er zijn bij deze versie geen bijlagen om te tonen.'];
+  const voor = [
+    kop, '', samenvatting, '',
+    '## Installeren', '',
+    '> **Let op: deze bestanden zijn niet ondertekend.** GDE Groningen is een gratis hobbyproject zonder betaalde Apple- of Microsoft-certificaten. Daarom waarschuwen Windows en macOS de eerste keer; de stappen hieronder laten zien hoe je hem toch opent.', '',
+    windowsRegels(version), '',
+    ...installs.flatMap((s) => [s, '']),
+    'Speelde je al een eerdere versie? Je saves en instellingen blijven gewoon staan.', '',
+    '## Wat is getest en wat niet', '',
+    ...gateRegels(gate), ...(opmerking ? [`- **${opmerking}**`] : []), ...testRegels(tests), '',
+    '**Niet getest of niet bewezen:**', ...NIET_GETEST.map((x) => `- ${x}`), '',
+    '## Downloads en controlesommen', '',
+    ...hash, '',
+    'Controleer met `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`).', '',
+  ];
+  const logKop = '## Wijzigingen in deze versie (volledige log)';
+  const rest = voor.join('\n').length + logKop.length + 400;
+  const fit = fitSection(section, MAX_NOTES - rest);
+  const log = [logKop, ''];
+  if (fit.ingekort) {
+    const link = repo ? ` en [in de repo](https://github.com/${repo}/blob/${tag}/CHANGELOG.md)` : '';
+    log.push(`> Deze log is hier ingekort omdat GitHub notities boven 125.000 tekens weigert. De **volledige log** staat als bijlage \`CHANGELOG-${version}.md\` bij deze release${link}.`, '');
+  }
+  log.push(fit.tekst, '');
+  return { notes: [...voor, ...log].join('\n'), ingekort: fit.ingekort, log: section };
+}
+
+function arg(argv, k, d = '') {
+  const a = argv.find((x) => x.startsWith(`--${k}=`));
+  return a ? a.slice(k.length + 3) : d;
+}
+
+export function main(argv = process.argv.slice(2)) {
+  const tag = arg(argv, 'tag');
+  if (!/^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(tag)) { console.error('--tag=vX.Y.Z[-proef.N] is verplicht'); return 2; }
+  const version = tag.slice(1).replace(/-.*$/, '');
+  const proef = /-/.test(tag);
+  const changelog = path.resolve(arg(argv, 'changelog', path.join(ROOT, 'CHANGELOG.md')));
+  const section = changelogSection(fs.readFileSync(changelog, 'utf8'), version);
+  if (!section) { console.error(`CHANGELOG.md heeft geen (gevulde) sectie "## [${version}]"`); return 1; }
+  const dist = arg(argv, 'dist');
+  const assets = [];
+  const lijst = arg(argv, 'bestanden').split(',').filter(Boolean);
+  if (!lijst.length && dist && fs.existsSync(dist)) {
+    for (const naam of fs.readdirSync(dist).sort()) {
+      if (fs.statSync(path.join(dist, naam)).isFile() && !/^(SHA256SUMS.*|CHANGELOG-.*|releasenotities.*)$/.test(naam)) lijst.push(path.join(dist, naam));
+    }
+  }
+  for (const p of lijst) assets.push({ naam: path.basename(p), bytes: fs.statSync(p).size, sha256: sha256File(p) });
+  let gate = null;
+  const gatePad = arg(argv, 'gate');
+  if (gatePad && fs.existsSync(gatePad)) { try { gate = JSON.parse(fs.readFileSync(gatePad, 'utf8')); } catch { /* onleesbaar: telt als geen bewijs */ } }
+  const r = buildNotes({ tag, version, section, assets, gate, proef, repo: arg(argv, 'repo'), opmerking: arg(argv, 'opmerking'), tests: { tekst: arg(argv, 'tests'), rapportMap: arg(argv, 'rapport') } });
+  const out = arg(argv, 'out');
+  if (!out) { process.stdout.write(r.notes); } else fs.writeFileSync(out, r.notes);
+  const sums = arg(argv, 'sums-uit');
+  if (sums) fs.writeFileSync(sums, assets.map((a) => `${a.sha256}  ${a.naam}`).join('\n') + '\n');
+  const logUit = arg(argv, 'log-uit');
+  if (logUit) { fs.mkdirSync(logUit, { recursive: true }); fs.writeFileSync(path.join(logUit, `CHANGELOG-${version}.md`), `# Wijzigingen in GDE Groningen ${version}\n\n${section}\n`); }
+  console.error(`notities: ${r.notes.length} tekens, ${assets.length} bijlagen${r.ingekort ? ', log ingekort (volledige log als bijlage)' : ', volledige log erin'}`);
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main();

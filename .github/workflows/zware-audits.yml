@@ -1,0 +1,232 @@
+# Zware audits op main (#1505): de wereldchecks die niet in test.yml zitten, plus de Electron-verhaaltest onder Xvfb.
+# Niet-blokkerend: elke job is `continue-on-error`, de run blijft groen en het rapport (samenvatting op de runpagina en
+# artifact auditrapport) laat zien wat rood is. Releases hangen er niet van af; de release-poort is release.yml.
+#
+# De wereld bouwt hier niet opnieuw: world-build.yml doet dat al bij elke wijziging aan de wereldbouw op main (en test dan
+# province_test en ring_probe op die wereld). Deze workflow neemt de nieuwste geslaagde world-build-run (artifacts gde-world en
+# gde-province-cache, 30 dagen) of het asset van de nieuwste release (scripts/ci/fetch_world.sh) en draait daarop:
+#   drive_audit, network_drive_test, ring_probe, province_test, junction_sim_test, seat_audit en de verhaaltest.
+# Geen geheimen, alleen GITHUB_TOKEN met leesrechten.
+name: Zware audits
+
+on:
+  push:
+    # ci/zware-audits: de proefbranch (een nieuwe workflow is pas met de hand te starten als hij op main staat)
+    branches: [main, 'ci/zware-audits']
+  workflow_dispatch:
+    inputs:
+      wereld_run:
+        description: 'Run-ID van een world-build-run waarvan de artifacts worden gebruikt (leeg = de nieuwste geslaagde)'
+        required: false
+        default: ''
+        type: string
+      alleen:
+        description: 'Alleen deze taak (drive_audit, network_drive_test, ring_probe, province_test, junction_sim_test, seat_audit, verhaaltest); leeg = alles'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: zware-audits-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_OPTIONS: --max-old-space-size=12288
+
+jobs:
+  audits:
+    name: ${{ matrix.taak }}
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    # niet-blokkerend: een rode audit maakt de run niet rood
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - taak: drive_audit
+            cmd: node scripts/world/drive_audit.mjs --strict --json=rapport/drive_audit.json
+          - taak: network_drive_test
+            cmd: node scripts/network_drive_test.mjs
+          - taak: ring_probe
+            cmd: node scripts/ring_probe.mjs
+            ruw: true
+          - taak: province_test
+            cmd: node scripts/province_test.mjs
+            ruw: true
+          - taak: junction_sim_test
+            cmd: node scripts/junction_sim_test.mjs
+          - taak: seat_audit
+            cmd: node scripts/seat_audit.mjs
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+      ALLEEN: ${{ inputs.alleen }}
+      TAAK: ${{ matrix.taak }}
+      CMD: ${{ matrix.cmd }}
+      RUW: ${{ matrix.ruw }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: npm ci en stage (three.js, zonder wereld)
+        if: ${{ inputs.alleen == '' || inputs.alleen == matrix.taak }}
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
+      - name: De nieuwste wereld
+        if: ${{ inputs.alleen == '' || inputs.alleen == matrix.taak }}
+        run: |
+          sh scripts/ci/fetch_world.sh "$RUNNER_TEMP/invoer" "$WERELD_RUN"
+          mkdir -p data/cache desktop/build/game
+          tar xzf "$RUNNER_TEMP/invoer/gde-world.tgz" -C desktop/build/game
+          test -f desktop/build/game/world/index.json
+          if [ -s "$RUNNER_TEMP/invoer/gde-province-cache.tgz" ]; then tar xzf "$RUNNER_TEMP/invoer/gde-province-cache.tgz" -C data/cache; fi
+          echo "wereld uit: $(cat "$RUNNER_TEMP/invoer/bron.txt")" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Audit draaien
+        if: ${{ inputs.alleen == '' || inputs.alleen == matrix.taak }}
+        run: |
+          mkdir -p rapport
+          if [ "$RUW" = "true" ] && [ ! -d data/cache/province ]; then
+            echo "SKIP geen ruwe data (verlopen artifact): $TAAK kan niet draaien" | tee rapport/status.txt
+            exit 0
+          fi
+          export GDE_PROVINCE_SRC="$GITHUB_WORKSPACE/data/cache/province"
+          set +e
+          start=$(date +%s)
+          sh -c "$CMD" 2>&1 | tee "rapport/$TAAK.log"
+          code=${PIPESTATUS[0]}
+          echo "$([ "$code" = 0 ] && echo PASS || echo FAIL) $TAAK afsluitcode $code, $(( $(date +%s) - start )) s" | tee rapport/status.txt
+          [ "$code" = 0 ]
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditrapport-${{ matrix.taak }}
+          path: rapport/*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # De Electron-verhaaltest (--story-test) onder Xvfb op Linux: software-GL, geen GPU. Zie docs/ACTIONS.md voor wat dit wel en niet bewijst.
+  verhaaltest:
+    name: verhaaltest (Electron onder Xvfb)
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Xvfb en bibliotheken voor Electron
+        if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+
+      - name: De nieuwste wereld
+        if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
+        run: |
+          sh scripts/ci/fetch_world.sh "$RUNNER_TEMP/invoer" "$WERELD_RUN"
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          tar xzf "$RUNNER_TEMP/invoer/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+          echo "wereld uit: $(cat "$RUNNER_TEMP/invoer/bron.txt")" >> "$GITHUB_STEP_SUMMARY"
+
+      # met scripts: Electron haalt zijn binary hier op
+      - name: npm ci en stage
+        if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
+        working-directory: desktop
+        env:
+          GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
+        run: |
+          npm ci
+          npm run stage
+
+      - name: Verhaaltest (--story-test)
+        if: ${{ inputs.alleen == '' || inputs.alleen == 'verhaaltest' }}
+        working-directory: desktop
+        env:
+          GDE_STORY_WERELDCONTROLES: '0'
+          GDE_STORY_TIMEOUT_MIN: '60'
+        run: |
+          mkdir -p "$RUNNER_TEMP/story"
+          export GDE_TEST_PROFILE="$RUNNER_TEMP/profiel"
+          # de binary van Electron zelf ophalen als de postinstall hem miste (zoals smoke-windows.yml)
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          EXE="$(node -p "require('electron')")"
+          test -x "$EXE" || { echo "Electron-binary ontbreekt: $EXE"; exit 1; }
+          # --no-sandbox --in-process-gpu: zoals scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb
+          set +e
+          timeout 4800 xvfb-run -a -s "-screen 0 1280x800x24" "$EXE" . --no-sandbox --in-process-gpu --windowed --stil --force-device-scale-factor=1 --window-size=1280x720 \
+            --story-test="$RUNNER_TEMP/story" 2>&1 | tee "$RUNNER_TEMP/story/run.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "afsluitcode: $code"
+          grep -F '[story-test]' "$RUNNER_TEMP/story/run.log" | tail -20 || true
+          { echo '## Verhaaltest onder Xvfb'; echo; echo "afsluitcode $code"; echo '```'; grep -F '[story-test]' "$RUNNER_TEMP/story/run.log" | tail -25 || echo 'geen [story-test]-regel: het spel kwam niet tot de test'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -qE '\[story-test\] PASS' "$RUNNER_TEMP/story/run.log" || { echo 'geen PASS van de verhaaltest'; exit 1; }
+          if grep -q 'computeBoundingSphere' "$RUNNER_TEMP/story/run.log"; then echo 'NaN-waarschuwingen in geometrie'; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditrapport-verhaaltest
+          path: ${{ runner.temp }}/story/*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  rapport:
+    name: Rapport
+    needs: [audits, verhaaltest]
+    if: github.actor == github.repository_owner && always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: auditrapport-*
+          path: rapport
+
+      - name: Samenvatting
+        run: |
+          {
+            echo "## Zware audits (niet-blokkerend)"
+            echo
+            echo "| taak | uitslag |"
+            echo "|---|---|"
+            for d in rapport/auditrapport-*; do
+              n="${d#rapport/auditrapport-}"
+              if [ -f "$d/status.txt" ]; then s="$(head -1 "$d/status.txt")"; elif grep -qF '[story-test] PASS' "$d/run.log" 2>/dev/null; then s="PASS verhaaltest"; elif [ -f "$d/run.log" ]; then s="FAIL verhaaltest, zie het log"; else s="geen uitslag"; fi
+              echo "| $n | $s |"
+            done
+            echo
+            echo "Blokkeert niets: de release-poort is release.yml. Logs: artifacts auditrapport-*."
+          } | tee -a "$GITHUB_STEP_SUMMARY"

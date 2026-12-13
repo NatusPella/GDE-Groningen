@@ -163,7 +163,7 @@ export function mergeVerdict(uitslagen, opts = {}) {
 // --allow-release-commit) na de gate-run mogen veranderen: het gate-rapportdocument, de
 // bewijsbestanden van de eigenaar-review en van de beeldregressie, en de changelog. Geen
 // code, geen data en geen versies. Zo kan de coordinator het rapport committen zonder de gate te herhalen.
-const GATE_NEUTRAL = /^(docs\/RELEASEGATE-[^/]+\.md|release\/owner-review\.json|release\/beeldregressie-bekeken\.json|CHANGELOG\.md)$/;
+const GATE_NEUTRAL = /^(docs\/RELEASEGATE-[^/]+\.md|release\/owner-review\.json|release\/gate-bewijs\.json|release\/beeldregressie-bekeken\.json|CHANGELOG\.md)$/;
 const RELEASE_METADATA = /^(CHANGELOG\.md|desktop\/package\.json|desktop\/package-lock\.json|android\/package\.json|android\/package-lock\.json)$/;
 
 /**
