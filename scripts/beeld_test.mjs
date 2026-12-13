@@ -89,6 +89,16 @@ ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: '', basis: B,
 ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: 'x,y', basis: B, nieuw: B }) === 'x,y', 'handmatig met invoer: precies die scenes');
 ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([sc('appartement'), sc('hud-lopen')]) }) === 'alles', 'als de selectie alle scenes is, is het alles');
 ok(/select\.mjs/.test(read('.github/workflows/beeld.yml')) && /fetch-depth: 0/.test(read('.github/workflows/beeld.yml')), 'workflow kiest slim en haalt de basis op');
+// #1529: formaat per scene en voorvoegsel-selectie
+const cfgF = { schema: 1, formaat: '1280x720', scenes: [{ id: 'gebouwen-a', titel: 'a', soort: 'wereld', plek: 'thuis', formaat: '3840x2160' }, { id: 'gebouwen-b', titel: 'b', soort: 'wereld', plek: 'thuis' }, { id: 'hud', titel: 'h', soort: 'wereld', plek: 'thuis' }] };
+ok(validateScenes(cfgF).length === 0, 'formaat per scene is geldig');
+ok(validateScenes({ ...cfgF, scenes: [{ ...cfgF.scenes[0], formaat: '4k' }] }).some((f) => /formaat/.test(f)), 'ongeldig scene-formaat wordt afgekeurd');
+ok(selectScenes(cfgF, 'gebouwen-*').map((s) => s.id).join() === 'gebouwen-a,gebouwen-b', 'voorvoegsel gebouwen-* kiest beide');
+ok(selectScenes(cfgF, 'hud,gebouwen-a').length === 2, 'voorvoegsel en id naast elkaar');
+let pfout = ''; try { selectScenes(cfgF, 'nergens-*'); } catch (e) { pfout = e.message; }
+ok(/onbekende scenes: nergens-\*/.test(pfout), 'voorvoegsel zonder treffer is een fout');
+ok(/groepen/.test(read('scripts/beeld/run_scenes.mjs')) && /3840x2160/.test(read('.github/workflows/beeld.yml')), 'run_scenes groepeert per formaat, Xvfb is 4K-groot');
+
 // scene- en meetfouten maken de run niet rood (besluit 13-12, geen mails): MISLUKT in de samenvatting
 ok(mislukt({ mist: ['a'], faalde: ['b: boem'] }) === 'MISLUKT: a ontbreekt; b: boem', 'mislukt() noemt wat ontbreekt en faalde');
 ok(mislukt({ mist: [], faalde: [] }) === '' && /geen uitslag/.test(mislukt(null)), 'mislukt(): leeg bij alles in beeld, melding zonder uitslag');

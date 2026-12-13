@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: 'Scene-ids uit scripts/beeld/scenes.json, komma-gescheiden; "alles" = alle'
+        description: 'Scene-ids uit scripts/beeld/scenes.json, komma-gescheiden, ook voorvoegsel met * (gebouwen-*); "alles" = alle'
         required: false
         default: 'alles'
         type: string
@@ -115,7 +115,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/beeld-uit"
           set +e
           # --no-sandbox staat standaard in scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb
-          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
+          xvfb-run -a -s "-screen 0 3840x2160x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
           code=$?
           set -e
           echo "afsluitcode run_scenes: $code"

@@ -2,6 +2,7 @@
 // wegwerpprofiel loopt de scenes uit scripts/beeld/scenes.json af en maakt per scene een screenshot, plus overzicht.html en uitslag.json.
 //   node scripts/beeld/run_scenes.mjs --out=<map> [--scenes=appartement,hud-rijden|alles] [--scenes-file=<json>] [--game-dir=<gestagede game>]
 //     [--limiet-min=40]
+// Per scene mag ormaat (BxH) staan: dan draait die scene in een eigen Electron met dat venster (#1529).
 // Exit 0: alle gevraagde scenes hebben een beeld. 1: een scene mist of faalde. 2: verkeerd gebruik. 4: Electron niet te starten.
 // Niets schrijft naar echte opslag: wegwerpprofiel in <out>, --autoplay houdt de opslag in het geheugen. De agent-kant (gh) is run.mjs.
 import fs from 'node:fs';
@@ -35,30 +36,39 @@ async function main() {
   const nieuwMap = path.join(out, 'beelden');
   fs.rmSync(nieuwMap, { recursive: true, force: true }); fs.mkdirSync(nieuwMap, { recursive: true });
 
-  const bs = { scenes, klok: cfg.klok, weer: cfg.weer, naSettle: cfg.naSettle, settle: cfg.settle };
+  // #1529: een scene mag een eigen `formaat` hebben (BxH); Electron krijgt het venster per run, dus de scenes gaan per formaat in groepen
+  // (volgorde van eerste voorkomen), elk met een eigen Electron en wegwerpprofiel. Zonder `formaat` geldt dat van de lijst.
+  const groepen = new Map();
+  for (const s of scenes) { const k = s.formaat || cfg.formaat; if (!groepen.has(k)) groepen.set(k, []); groepen.get(k).push(s); }
   const lib = fs.readFileSync(path.join(ROOT, 'scripts', 'trailer', 'lib', 'clip.page.js'), 'utf8');
   const page = fs.readFileSync(path.join(HERE, 'scenes.page.js'), 'utf8');
-  const script = path.join(out, '_page.js');
-  fs.writeFileSync(script, `window.__bs = ${JSON.stringify(bs)};\n${lib}\n${page}\nreturn await bsMain();\n`);
   // --in-process-gpu: zoals beeldregressie.mjs (zonder start Electron niet overal); GDE_ELECTRON_FLAGS geeft er vlaggen bij
   const extra = ['--in-process-gpu', ...(process.env.GDE_ELECTRON_FLAGS || '').split(' ').filter(Boolean)].filter((v, i, a) => a.indexOf(v) === i);
-  const args = ['.', ...extra, `--smoke-test=${path.join(out, '_smoke.png')}`, `--perf-script=${script}`, `--autoplay=${cfg.seed || 7}`, '--stil',
-    '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
-    `--clip=${nieuwMap}`, `--clip-size=${cfg.formaat}`, `--preset=${cfg.preset}`, '--url-flags=dynvast'];
-  const env = R.electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir, extra: { GDE_NIEUW_VERHAAL: '1', GDE_DEV: '1', GDE_SMOKE_WAIT_S: process.env.GDE_SMOKE_WAIT_S || '600' } }); // wachten tot het laadscherm weg is: op een drukke of softwarematige machine duurt het laden minuten
-  delete env.GDE_MENU_TEST;
-  log(`beeldservice: ${scenes.length} scenes (${scenes.map((s) => s.id).join(', ')}), ${cfg.formaat}`);
-  let pagina = null;
-  try {
-    const r = await R.runElectron({ electron, args, cwd: path.join(ROOT, 'desktop'), env, out, log, slot: process.env.CI ? false : { label: 'beeldservice', maxOthers: 1, waitMin: 120 },
-      timeoutMin: Number(opt('limiet-min', 40)), status: () => `${fs.readdirSync(nieuwMap).filter((f) => f.endsWith('.png')).length}/${scenes.length} beelden` });
-    R.removeProfile(dirs.profile);
-    pagina = r.perfScript || null;
-    log(`pagina: ${pagina ? pagina.slice(0, 200) : 'geen resultaat'}; Electron-afsluitcode ${r.code}`);
-  } catch (e) { log('fout: ' + e.message); if (e.code === 'START') return 4; }
-
+  log(`beeldservice: ${scenes.length} scenes (${scenes.map((s) => s.id).join(', ')}), formaten ${[...groepen.keys()].join(', ')}`);
+  const paginas = [];
+  let nr = 0;
+  for (const [formaat, groep] of groepen) {
+    nr++;
+    const bs = { scenes: groep, klok: cfg.klok, weer: cfg.weer, naSettle: cfg.naSettle, settle: cfg.settle };
+    const script = path.join(out, `_page${nr}.js`);
+    fs.writeFileSync(script, `window.__bs = ${JSON.stringify(bs)};\n${lib}\n${page}\nreturn await bsMain();\n`);
+    const gdirs = R.prepareRunDir(out);
+    const args = ['.', ...extra, `--smoke-test=${path.join(out, `_smoke${nr}.png`)}`, `--perf-script=${script}`, `--autoplay=${cfg.seed || 7}`, '--stil',
+      '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
+      `--clip=${nieuwMap}`, `--clip-size=${formaat}`, `--preset=${cfg.preset}`, '--url-flags=dynvast'];
+    const env = R.electronEnv({ profile: gdirs.profile, tmp: gdirs.tmp, gameDir, extra: { GDE_NIEUW_VERHAAL: '1', GDE_DEV: '1', GDE_SMOKE_WAIT_S: process.env.GDE_SMOKE_WAIT_S || '600' } }); // wachten tot het laadscherm weg is: op een drukke of softwarematige machine duurt het laden minuten
+    delete env.GDE_MENU_TEST;
+    log(`groep ${nr}/${groepen.size}: ${formaat}, ${groep.length} scenes`);
+    try {
+      const r = await R.runElectron({ electron, args, cwd: path.join(ROOT, 'desktop'), env, out, log, slot: process.env.CI ? false : { label: 'beeldservice', maxOthers: 1, waitMin: 120 },
+        timeoutMin: Number(opt('limiet-min', 40)) * (/^(\d+)x/.test(formaat) && Number(RegExp.$1) >= 3000 ? 2 : 1), status: () => `${fs.readdirSync(nieuwMap).filter((f) => f.endsWith('.png')).length}/${scenes.length} beelden` });
+      R.removeProfile(gdirs.profile);
+      if (r.perfScript) paginas.push(r.perfScript);
+      log(`pagina ${nr}: ${r.perfScript ? r.perfScript.slice(0, 200) : 'geen resultaat'}; Electron-afsluitcode ${r.code}`);
+    } catch (e) { log('fout: ' + e.message); if (e.code === 'START') return 4; }
+  }
   let uitslag = {};
-  try { const p = JSON.parse(pagina); uitslag = p.scenes || {}; } catch (e) { /* geen paginaverslag: dan telt alleen wat er op schijf staat */ }
+  for (const pg of paginas) { try { Object.assign(uitslag, JSON.parse(pg).scenes || {}); } catch (e) { /* geen paginaverslag: dan telt alleen wat er op schijf staat */ } }
   const bestanden = new Set(fs.readdirSync(nieuwMap).filter((f) => f.endsWith('.png')));
   const commit = (() => { const r = spawnSync('git', ['rev-parse', '--short=10', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }); return r.status === 0 ? r.stdout.trim() : ''; })();
   const meta = { ref: process.env.GITHUB_REF_NAME || '', commit, formaat: cfg.formaat, wereld: path.basename(path.dirname(gameDir)), datum: new Date().toISOString().slice(0, 16).replace('T', ' ') };
