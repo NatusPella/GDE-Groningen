@@ -791,9 +791,10 @@ export function updateCinematics(dt, w) {
     updateSkipHold();
     if (started) checkTriggers(dt, w);
     updateBanner(dt);
-    if (banner && banner.opnieuw && opnieuwHaak && w && w.input && w.input.wasPressed('enter')) {
+    if (banner && banner.opnieuw && (banner.onOpnieuw ? banner.out < 0 : opnieuwHaak) && w && w.input && w.input.wasPressed('enter')) {
       w.input.consume('enter');
-      try { opnieuwHaak(); } catch (e) { /* een nieuwe poging mag de scène nooit breken */ }
+      const eigen = banner.onOpnieuw;
+      try { if (eigen) { eigen(); if (banner && banner.out < 0) { banner.out = banner.t; els.banner.classList.add('out'); } } else opnieuwHaak(); } catch (e) { /* een nieuwe poging mag de scène nooit breken */ }
     }
     if (chipTimer > 0 && (chipTimer -= dt) <= 0) els.chip.classList.remove('visible');
   } else if (gastKopie && !hold && menuOpen) {
@@ -1592,13 +1593,16 @@ function cinemaCamPose(w) {
 // #996: the result is a big moment (bigmoment.js). eigen / gezamenlijk / deelnemer say whose result it is
 // for a guest (Samen spelen): a guest's own activity is eigen (the default), a result of a joint mission
 // is gezamenlijk and shows only to a guest who joined (deelnemer). klein: the small label above the title (default "Missie geslaagd" / "Missie mislukt"); a match or minigame passes its own.
-export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stats = [], eigen = true, gezamenlijk = false, deelnemer = false, opnieuw = false, missie = '', klein = '', dienst = false }) {
+export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stats = [], eigen = true, gezamenlijk = false, deelnemer = false, opnieuw = false, onOpnieuw = null, missie = '', klein = '', dienst = false }) {
   if (!els) return;
   const b = els.banner;
   // the same result already up (scene start, then a fallback): once is enough
   if (banner && !b.hidden && b.dataset.kind === kind && els.bTitle.textContent === title) return;
   hapticEvent(kind === 'pass' ? 'pass' : 'fail');
-  const moment = showBigMoment({ ...momentVanBanner({ kind, title, reason, reward, missie, dienst }), ...(klein ? { klein } : null), gast: isGast(world), eigen: eigen && !gezamenlijk, gezamenlijk, deelnemer, opnieuwToets: opnieuw && kind === 'fail' ? keyTextHtml('{ENTER}') : '' });
+  // herkansing met één toets: een mislukte missie gebruikt de gedeelde haak, een activiteit geeft zijn eigen onOpnieuw mee (ook na een medaille: nog een keer)
+  const eigenOpnieuw = typeof onOpnieuw === 'function' ? onOpnieuw : null;
+  const magOpnieuw = !!eigenOpnieuw || (!!opnieuw && kind === 'fail');
+  const moment = showBigMoment({ ...momentVanBanner({ kind, title, reason, reward, missie, dienst }), ...(klein ? { klein } : null), gast: isGast(world), eigen: eigen && !gezamenlijk, gezamenlijk, deelnemer, opnieuwToets: magOpnieuw ? keyTextHtml('{ENTER}') : '' });
   b.classList.toggle('bm-vervangen', !!moment);
   b.classList.toggle('bm-geen-cijfers', !!moment && !(stats && stats.length));
   b.dataset.kind = kind;
@@ -1616,7 +1620,7 @@ export function showBanner({ kind = 'pass', title, reason = '', reward = 0, stat
   void b.offsetWidth;
   b.classList.add('in');
   // one banner at a time: a new one replaces whatever was up
-  banner = { t: 0, time: kind === 'fail' ? FAIL_BANNER_TIME : BANNER_TIME, out: -1, rewardDoel, rewardGetoond: 0, opnieuw: !!opnieuw && kind === 'fail' };
+  banner = { t: 0, time: kind === 'fail' ? FAIL_BANNER_TIME : BANNER_TIME, out: -1, rewardDoel, rewardGetoond: 0, opnieuw: magOpnieuw, onOpnieuw: eigenOpnieuw };
 }
 
 const MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];

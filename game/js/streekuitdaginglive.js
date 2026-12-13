@@ -11,7 +11,7 @@ import { setUserWaypoint, clearUserWaypoint } from './routing.js';
 import { recordChallengeResult, getChallengeRecord } from './achievements.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
-import { STREEKUITDAGING, startBij, doelBij, checkpoints, medailleVoor, hogelandHudModel, hogelandResult, isOverTime, clock, TIME_LIMIT_S } from './streekuitdaging.js';
+import { STREEKUITDAGING, startpunt, startBij, doelBij, checkpoints, medailleVoor, hogelandHudModel, hogelandResult, isOverTime, clock, TIME_LIMIT_S } from './streekuitdaging.js';
 import { showBanner } from './cinematics.js';
 import { simHudTik } from './simhud.js';
 import { stopPressed } from './minigamekit.js';
@@ -19,6 +19,8 @@ import { toonStartkaart } from './startkaart.js';
 import { HOGELAND_PRIZE } from './economy.js';
 import { tuneCheck } from './tuningpurpose.js'; // G38: de Hogelandrit vraagt een getunede auto
 import { DIENST_API } from './activitykit.js';
+import { verplaatsStil } from './cheats.js'; // herkansing: de auto terug naar Warffum
+import { ritHerkansing, herkansWacht } from './herkansing.js';
 import { lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): de rit van een gast in zijn eigen auto
 
 let run = null;
@@ -35,12 +37,29 @@ export function tryStreekuitdaging(world) {
   if (world.coopRole === 'client') { inp.consume?.('e'); world.addMessage?.(ALLEEN_EIGEN_SPEL, 3); return false; }
   const tune = tuneCheck('hogelandrit', p.inVehicle);
   if (!tune.ok) { inp.consume?.('e'); world.addMessage(tune.text, 5, { kind: 'tip' }); return false; }
-  run = { t: 0, index: 0 };
   inp.consume?.('e');
+  beginRit(world);
+  return true;
+}
+
+function beginRit(world) {
+  run = { t: 0, index: 0 };
   setUserWaypoint(checkpoints()[0].x, checkpoints()[0].y, checkpoints()[0].naam);
   const rec = getChallengeRecord(STREEKUITDAGING.id);
   toonStartkaart(world, 'hogelandrit', { record: rec && rec.best != null ? clock(rec.best) : null });
-  return true;
+}
+
+// Herkansing met één toets (Enter op de uitslagkaart): staat de auto niet bij de start, dan gaat hij terug naar Warffum en begint de rit zodra
+// de plek er is (hoogstens HERKANS_WACHT_MAX seconden). Lokaal: alleen voor wie zelf reed; een gast start met E bij de start (via de gastheer).
+let herstartWacht = null;
+function herstart(world) {
+  const p = hoofdspeler(world), v = p && p.inVehicle;
+  const tune = v ? tuneCheck('hogelandrit', v) : { ok: true, text: '' };
+  const b = ritHerkansing({ lopend: !!run || !!herstartWacht, gast: world.coopRole === 'client', inVoertuig: !!v, bijStart: !!p && startBij(p.x, p.y), tuneOk: tune.ok, tuneTekst: tune.text });
+  if (!b.ok) { if (b.tekst) world.addMessage(b.tekst, 4, { kind: 'tip' }); return; }
+  if (b.actie === 'start') { beginRit(world); return; }
+  const s = startpunt();
+  if (verplaatsStil(world, s.x, s.y)) herstartWacht = { t: 0 };
 }
 
 
@@ -52,6 +71,14 @@ function stopRit(world, tekst) {
 }
 
 export function updateStreekuitdaging(world, dt) {
+  if (herstartWacht && world) {
+    const q = hoofdspeler(world);
+    const w = herkansWacht(herstartWacht, dt, { opStart: !!q && !!q.inVehicle && startBij(q.x, q.y) });
+    herstartWacht.t = w.t;
+    if (w.stand === 'start') { herstartWacht = null; beginRit(world); }
+    else if (w.stand === 'verlopen') { herstartWacht = null; world.addMessage('De nieuwe poging kon niet starten: rij naar de start en druk E.', 4, { kind: 'tip' }); }
+    return;
+  }
   if (!run || !world) return;
   const p = hoofdspeler(world);
   if (world.input && stopPressed(world.input)) { stopRit(world, 'Hogelandrit gestopt'); return; }
@@ -71,7 +98,7 @@ export function updateStreekuitdaging(world, dt) {
     recordChallengeResult(world, STREEKUITDAGING.id, { value: Math.round(t), medal, lower: true });
     // S1 (#1475): alleen een medaille betaalt (€100/150/200); een rit zonder medaille, hoe traag ook, betaalde altijd €200
     const geld = loopbaanVerdien(world, vakVanUitdaging(STREEKUITDAGING.id), HOGELAND_PRIZE[medal] || 0, { n: 1, uniek: STREEKUITDAGING.id, deel: false }); // telt ook zonder medaille in de loopbaan, met €0
-    showBanner({ ...hogelandResult(Math.round(t), medal, geld, { prev }) });
+    showBanner({ ...hogelandResult(Math.round(t), medal, geld, { prev }), onOpnieuw: () => herstart(world) });
     return;
   }
   setUserWaypoint(checkpoints()[run.index].x, checkpoints()[run.index].y, checkpoints()[run.index].naam);
