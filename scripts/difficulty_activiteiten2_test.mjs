@@ -31,7 +31,7 @@ t('kermis en carbid: puntenmedailles schuiven mee, standaard blijft gelijk', () 
     assert.match(src, /difficultyRecordKey\((gm|mode), '(botsauto|carbid)'\)/, `${f}: record per stand`);
     assert.match(src, /scaleTarget\(v, mode, false\)/, `${f}: medailledrempels via de stand`);
   }
-  assert.match(lees('game/js/kermis.js'), /rideS: scaleTimeLimit\(RIDE_S, mode\)/, 'kermis: 75 s schaalt');
+  assert.match(lees('game/js/kermis.js'), /rideS: scaleTimeLimitHelp\(RIDE_S, mode, getSettings\(\)\)/, 'kermis: 75 s schaalt');
 });
 
 t('driftzone: puntenmedailles per zone, standaard gelijk', () => {

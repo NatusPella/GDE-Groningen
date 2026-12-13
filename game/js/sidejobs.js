@@ -82,6 +82,7 @@ import { jobLevel as niveauVanRondes, titelVanNiveau, rondeWaarde, sidejobProfie
 import { bewaakGastWereld, spelerBeeld } from './sidejobwereld.js';
 import { tempoBonus, tempoTekst, reeksNaTegenslag, aanrijdingReeksTekst } from './sidejobfeel.js'; // game feel 22-11: tempo bonus and a streak that survives bad luck
 import { hoofdspeler } from './spelersregister.js';
+import { klokFactorVan, klokDt } from './bijbaanklok.js'; // Meer tijd voor de bijbaanklok, per speler
 import { shiftLengthFor, shiftState, shiftTail } from './shiftlength.js'; // G42 (#1460): een dienst duurt 3-6 minuten, stoppen mag altijd, verdiend blijft verdiend // de speler achter dit scherm doet de dienst (#446); een gast heeft zijn eigen wereldstaat (contexts, #492) en ziet die via coopbijbaan.js
 
 export const SIDE_JOBS = [bezorger, nachtbezorger, snackwagen, krantenwijk, taxi, bus, rondvaart, fietsdepot, verhuizing, rondvaarttour, boa, rechtbank, cabaret, vracht, loket, studiestaat, vigilantia, promotie, kamerkoning, wolkenhal, helix, niemeyer, bernard, energielabel, tjalke, lijn, ...BIJBAAN_JOBS, veerdienst, zeeschipLauwersoog, zeeschipEemshaven, binnenvaart, ...PANEEL_JOBS, ...STAD_JOBS, ...PACK_SIDE_JOBS, ...FARM_CHORE_JOBS, bietenoogst, boerderij, snackoverlast];
@@ -736,7 +737,7 @@ function updateContext(dt, w, c) {
     if (!checkVehicle(dt, c)) return;
     if (c.timeLeft != null) {
       if (!(c.timeBudget >= c.timeLeft)) c.timeBudget = c.timeLeft; // the longest timer of this round: the measure for the tempo bonus
-      c.timeLeft -= dt;
+      c.timeLeft -= klokDt(dt, klokFactorVan(w, c.owner)); // Meer tijd: de klok van de speler zelf loopt trager
       if (c.timeLeft <= 0) {
         c.timeLeft = 0;
         endShift('fail', c.job.timeout ? c.job.timeout(c) : 'tijd op', c);

@@ -2,6 +2,8 @@
 // een nieuw spel (startscreen.js) en in Instellingen > Moeilijkheid. Missies, activiteiten, politie,
 // verkeer en schade lezen hun factor hier. De standaardstand is exact het gedrag van vóór dit systeem.
 
+import { scaleTime } from './assist.js';
+
 export const DIFFICULTY_MODES = ['ontspannen', 'standaard', 'uitdagend'];
 export const DIFFICULTY_DEFAULT = 'standaard';
 
@@ -34,6 +36,13 @@ export function difficultyFactors(mode) {
 export function scaleTimeLimit(secs, mode) {
   if (!Number.isFinite(secs) || !(secs > 0)) return secs;
   return Math.round(secs * difficultyFactors(mode).time);
+}
+
+// Zoals scaleTimeLimit, maar met de hulpoptie Meer tijd (assist.js scaleTime) eerst erin: de volgorde van missions.js
+// (scaleTimeLimit(assistTime(x))). Alleen voor wat je alleen speelt: een wedstrijd tegen andere spelers houdt voor
+// iedereen dezelfde klok, dus daar geef je geen `settings` mee. Zonder `settings` is dit gewoon scaleTimeLimit.
+export function scaleTimeLimitHelp(secs, mode, settings) {
+  return scaleTimeLimit(settings ? scaleTime(secs, settings) : secs, mode);
 }
 
 // Een medailledrempel of doelwaarde. lowerBetter: tijd, slagen, afstand.

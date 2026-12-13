@@ -18,6 +18,7 @@ import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js';
 import { lichaamVan } from './coopbestuur.js';
 import { verbondenGasten, spelerNaam } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './spelersregister.js';
+import { klokFactorVan, klokDt } from './bijbaanklok.js'; // Meer tijd: ook de klok die de gast zelf toont
 
 export const UITNODIGING_S = 20;   // seconden om J of N te zeggen (20 s, kwaliteitsronde 0.70: gelijk aan Meedoen bij een opdracht, coopmeedoen.js)
 export const ACTIE_WACHT_S = 0.35; // een gast mag hooguit zo vaak een hulpactie (een worp) doen
@@ -717,6 +718,6 @@ export function bijbaanGastTik(world, dt) {
     else if (toets('n')) bijbaanGastStuur(world, 'nee');
   }
   const sj = world.sideJob;
-  if (G.id && sj && sj.active && Number.isFinite(sj.timeLeft)) sj.timeLeft = Math.max(0, sj.timeLeft - dt);
+  if (G.id && sj && sj.active && Number.isFinite(sj.timeLeft)) sj.timeLeft = Math.max(0, sj.timeLeft - klokDt(dt, klokFactorVan(world, 0)));
   return true;
 }
