@@ -43,7 +43,7 @@ ok(EC.edgeHeight('hedge', 2.2) === 2.2 && EC.edgeHeight('hedge', 0) === 1.4 && E
 
 // 3. de collisionprofielen van de tabel zijn die van de breekbare props (breakables.js)
 const br = read('game/js/impactclasses.js'); // de ene botsklassentabel (impactclasses.js) heeft de straal van elke prop
-const propR = (kind) => { const m = new RegExp(kind + ": E\\('[A-Z]', 'prop', \\{ r: ([0-9.]+)").exec(br); return m ? Number(m[1]) : null; };
+const propR = (kind) => { const m = new RegExp("\\n\\s*" + kind + ": E\\('[A-Z]', 'prop', \\{ r: ([0-9.]+)").exec(br); return m ? Number(m[1]) : null; };
 ok(propR('hek') === EC.EDGE_CLASSES.fence.collider.r, 'hek: dezelfde straal in breakables.js en de tabel', String(propR('hek')));
 ok(propR('tree') === EC.EDGE_CLASSES.treerow.collider.r, 'boom: dezelfde stamstraal in breakables.js en de tabel', String(propR('tree')));
 

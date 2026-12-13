@@ -140,7 +140,7 @@ export const furnitureModels = () => Object.keys(GEOS).map((k) => [k, GEOS[k](),
 // de LOD-soort: klein meubilair verdwijnt op 150 m, wat je van ver ziet (een portaal op 650 m, een geluidsscherm) houdt zijn eigen tekenafstand
 export const furnitureLodKind = (k) => ((LOD[k === 'beam' ? 'gantry' : k] || 0) > 150 ? 'propfar' : 'prop');
 // kinds whose instance is hidden once the collider is knocked out (breakables.js owns the tumbling copy)
-const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer', 'bollard', 'shelter', 'hedge']);
+const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer', 'bollard', 'shelter', 'hedge', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'lattenhek', 'schutting', 'kabelkast', 'plantenbak', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'brievenbus', 'pallets']);
 const MAT = applyInteriorCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.15 })); // geen meubilair in een binnenruimte (interiorisolation.js)
 
 // 23-11 (centraal LOD-systeem, lodkit3d.js): per soort een set InstancedMeshes, één per niveau, met een dither-crossfade ertussen en
@@ -602,6 +602,7 @@ function streamFurnitureProps(world, px, py, points) {
 
 // the tumbling copy of a knocked-out piece (null: nothing drawn here for that kind)
 const PIECE_GEO = { hek: 'fence', vangrail: 'guardrail', bench: 'bench', bin: 'bin', rail: 'bikerack', bollard: 'bollard', abri: 'shelter', heg: 'hedge' };
+// straatdetail: de losse kopie is het model van het stuk zelf (collider.pieceGeo, streetfurniture.js furnitureColliders)
 let bordPieceGeo = null;
 let lampPieceGeo = null;
 function furniturePiece(c) {
@@ -612,10 +613,11 @@ function furniturePiece(c) {
   } else if (c.kind === 'lamp') {
     // een gemapte lantaarn valt als paal met een kap om (voorheen verdween hij zonder beeld)
     geo = lampPieceGeo || (lampPieceGeo = mergeGeometries([tint(new THREE.BoxGeometry(0.12, 5.6, 0.12).translate(0, 2.8, 0), 0x6b7278), tint(new THREE.BoxGeometry(0.5, 0.12, 0.25).translate(0.2, 5.6, 0), 0x4f565b)]));
-  } else if (PIECE_GEO[c.kind]) geo = GEOS[PIECE_GEO[c.kind]]();
+  } else if (c.pieceGeo && GEOS[c.pieceGeo]) geo = GEOS[c.pieceGeo]();
+  else if (PIECE_GEO[c.kind]) geo = GEOS[PIECE_GEO[c.kind]]();
   else return null;
   const m = new THREE.Mesh(geo, MAT);
-  if (c.kind === 'hek' || c.kind === 'vangrail') m.scale.set((c.half || 0.5) * 2, 1, 1);
+  if (c.kind === 'hek' || c.kind === 'vangrail' || c.kind === 'lattenhek' || c.kind === 'schutting') m.scale.set((c.half || 0.5) * 2, 1, 1);
   if (c.kind === 'heg') m.scale.set((c.half || 0.5) * 2, Math.max(0.3, (c.top || 1.4) / HEDGE_TOP), 1);
   if (c.half) m.rotation.y = -(c.angle || 0);
   const g = new THREE.Group();

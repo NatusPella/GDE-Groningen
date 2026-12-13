@@ -24,14 +24,17 @@ t('propDefaults geeft voor elke oude soort exact de oude waarde', () => {
       assert.equal(KIND_CLASS[kind].bron, bronNaam, kind + ' bron');
     }
   }
-  assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length + 1, 'geen extra of verloren soort (heg is de enige nieuwe)');
+  const nieuw = ['heg', 'lattenhek', 'schutting', 'bermpaal', 'brievenbus', 'pallets'];
+  assert.equal(Object.keys(KIND_CLASS).length, Object.keys(OUD.prop).length + Object.keys(OUD.clutter).length + nieuw.length, 'geen extra of verloren soort');
+  for (const k of nieuw) assert.ok(KIND_CLASS[k] && !OUD.prop[k] && !OUD.clutter[k], k + ' is nieuw');
 });
 
 t('de oude tabellen lezen uit de module', async () => {
-  assert.deepEqual(defaultsOf('prop'), { ...OUD.prop, heg: propDefaults('heg') });
+  for (const k of Object.keys(OUD.prop)) assert.deepEqual(defaultsOf('prop')[k], OUD.prop[k], k);
   assert.deepEqual(defaultsOf('clutter'), OUD.clutter);
   const { PROP_DEFAULTS } = await import('../game/js/breakables.js');
-  assert.deepEqual(PROP_DEFAULTS, { ...OUD.prop, heg: propDefaults('heg'), ...OUD.clutter }, 'makeProp kent alle soorten');
+  for (const k of Object.keys({ ...OUD.prop, ...OUD.clutter })) assert.deepEqual(PROP_DEFAULTS[k], { ...OUD.prop, ...OUD.clutter }[k], k);
+  assert.deepEqual(Object.keys(PROP_DEFAULTS).sort(), Object.keys(KIND_CLASS).sort(), 'makeProp kent alle soorten');
   assert.match(bron('breakables.js'), /PROP_DEFAULTS = defaultsOf\(\)/);
   assert.match(bron('streetclutter.js'), /CLUTTER_PROPS = defaultsOf\('clutter'\)/);
 });
@@ -88,9 +91,11 @@ t('het gemapte paaltje en bushokje zijn dezelfde breekbare soorten als in de sta
 t('elke soort die breekt gaat in de kapotlijst naar de gasten (Samen spelen)', async () => {
   const { KAPOT_SOORTEN } = await import('../game/js/coopextra.js');
   // de lijst gaat op de sleutelnaam (soort@x,y): 'bord' heet in de kaartdata placesign en wegwijzer; kaartstukken met een andere sleutelnaam dan hun soort staan er ook in
-  const sleutelnaam = { bord: 'placesign', rail: 'bikerack', vangrail: 'guardrail', hek: 'fence', abri: 'shelter', heg: 'hedge' };
-  for (const [k, e] of Object.entries(KIND_CLASS)) if (e.klasse !== 'Z') { assert.ok(KAPOT_SOORTEN.includes(k) || KAPOT_SOORTEN.includes(sleutelnaam[k]), k + ' ontbreekt in KAPOT_SOORTEN'); }
-  for (const nm of Object.values(sleutelnaam)) assert.ok(KAPOT_SOORTEN.includes(nm), nm);
+  const sleutelnaam = { bord: ['placesign', 'wegwijzer'], rail: ['bikerack'], vangrail: ['guardrail'], hek: ['fence'], abri: ['shelter'], heg: ['hedge'],
+    kliko: ['klikogrijs', 'klikogroen', 'klikoblauw'], bike: ['fietszwart', 'fietsrood', 'fietsblauw'], elecbox: ['kabelkast'], planter: ['plantenbak'], container: ['afvalzuil'], signpost: ['bord30', 'voorrangsbord'] };
+  for (const [k, e] of Object.entries(KIND_CLASS)) if (e.klasse !== 'Z') { assert.ok(KAPOT_SOORTEN.includes(k) || (sleutelnaam[k] || []).every((nm) => KAPOT_SOORTEN.includes(nm)) && (sleutelnaam[k] || []).length, k + ' ontbreekt in KAPOT_SOORTEN'); }
+  for (const nm of Object.values(sleutelnaam).flat()) assert.ok(KAPOT_SOORTEN.includes(nm), nm);
+  assert.ok(KAPOT_SOORTEN.length < 256, 'de index is één byte');
   assert.ok(KAPOT_SOORTEN.includes('wegwijzer'));
   assert.equal(new Set(KAPOT_SOORTEN).size, KAPOT_SOORTEN.length, 'geen soort twee keer (de index gaat over de draad)');
   assert.deepEqual(KAPOT_SOORTEN.slice(0, 16), ['bench', 'bin', 'chair', 'table', 'parasol', 'bike', 'rail', 'stall', 'lamp', 'trafficlight', 'flitspaal', 'tree', 'vangrail', 'hek', 'placesign', 'wegwijzer'], 'de oude indexen blijven');

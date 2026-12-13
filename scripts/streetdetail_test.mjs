@@ -159,5 +159,21 @@ ok(items.length / huizen <= 14, 'hoogstens 14 items per woonhuis gemiddeld', (it
 ok(detailForTile({ x0: 5000, y0: 5000 }).length === 0, 'een lege tegel geeft niets');
 ok(run({ roads: [], buildings: m.buildings, water: [], rails: [] }).filter((it) => !it.k.startsWith('hooi')).length === 0, 'zonder straten geen voortuinen');
 
+// golf5-h1: straatdetail heeft botsers. Elke soort uit DETAIL_KINDS behalve wat plat of zacht is geeft een collider, met de sleutel van het stuk.
+{
+  const SF = await import('../game/js/streetfurniture.js');
+  const { KIND_CLASS } = await import('../game/js/impactclasses.js');
+  const { DETAIL_KINDS } = await import('../game/js/streetdetail.js');
+  const zonder = new Set(['tuinpad', 'boomspiegel', 'rietpol', 'huisnummer', 'carport', 'hooibaal', 'hedge', 'fence', 'tuinhaag']); // plat, zacht of een eigen regel (heg en hek: edgeclasses.js); carport en hooibaal volgen nog
+  const nep = DETAIL_KINDS.filter((k) => !zonder.has(k)).map((k, i) => ({ k, x: 10 + i * 5, y: 20, a: 0.3, s: 2, key: `${k}@${(10 + i * 5) * 10},200` }));
+  const cols = SF.furnitureColliders(nep);
+  for (const it of nep) {
+    const c = cols.find((q) => q.key === it.key);
+    ok(!!c, `${it.k} heeft een botser`);
+    if (c && !c.static) ok(!!KIND_CLASS[c.kind], `${it.k}: soort ${c.kind} staat in de klassentabel`);
+  }
+  ok(cols.find((q) => q.key.startsWith('lattenhek@')).half === 1 && cols.find((q) => q.key.startsWith('schutting@')).half === 1, 'een hekstuk van 2 m heeft half 1');
+}
+
 console.log(fails ? `streetdetail_test: ${fails} van ${n} mislukt` : `streetdetail_test: ${n} ok`);
 process.exit(fails ? 1 : 0);

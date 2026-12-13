@@ -59,7 +59,7 @@ export function isPropBroken(key) {
 
 // Samen spelen (#428, coopextra.js): wat bij de gastheer kapot is. De sleutel van een gewone prop is soort@x10,y10 (propKey);
 // props van een opdracht of de stuntavond hebben een eigen sleutel en gaan niet mee.
-const KEY_RE = /^([a-z]+)@(-?\d+),(-?\d+)$/;
+const KEY_RE = /^([a-z][a-z0-9]*)@(-?\d+),(-?\d+)$/; // (bord30 en voorrangsbord van het straatdetail hebben een cijfer in de naam)
 export function brokenKeysNear(points, r) {
   const out = [];
   for (const [key, b] of broken) {

@@ -38,6 +38,12 @@ export const KIND_CLASS = Object.freeze({
   vangrail: E('M', 'prop', { r: 0.14, half: 1, h: 0.8, mass: 90, material: 'metal', breakSpeed: 4.5, breakCost: 1.2, glance: 0.25, minBreakKg: 500 }),
   // een heg boven 1,2 m (edgeclasses.js, stuk van 3 m): breekt als een hek; tot 1,2 m is hij klasse R (hedgeBrake), geen botser
   heg: E('M', 'prop', { r: 0.4, h: 1.4, mass: 80, material: 'foliage', breakSpeed: 4, breakCost: 1.2, burst: 'leaves', glance: 0.25, minBreakKg: 400 }),
+  // straatdetail uit de kaartdata (streetdetail.js, wijken en dorpen): voorheen getekend zonder botser, nu dezelfde klassen als de stadse varianten
+  lattenhek: E('L', 'prop', { r: 0.06, half: 1, h: 1, mass: 20, material: 'wood', breakSpeed: 0.5, breakCost: 0 }),
+  schutting: E('M', 'prop', { r: 0.08, half: 1, h: 1.8, mass: 60, material: 'wood', breakSpeed: 4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 }),
+  bermpaal: E('L', 'prop', { r: 0.06, h: 1, mass: 6, material: 'plastic', breakSpeed: 0.6, breakCost: 0, topple: true }),
+  brievenbus: E('L', 'prop', { r: 0.1, h: 1.2, mass: 8, material: 'metal', breakSpeed: 0.5, breakCost: 0, topple: true }),
+  pallets: E('M', 'prop', { r: 0.5, half: 0.6, h: 0.6, mass: 80, material: 'wood', breakSpeed: 3, breakCost: 0.2, slide: true }),
   hek: E('M', 'prop', { r: 0.08, half: 1, h: 1.1, mass: 40, material: 'metal', breakSpeed: 3.4, breakCost: 0.6, glance: 0.25, minBreakKg: 400 }),
 
   scooter: E('M', 'clutter', { r: 0.3, half: 0.5, h: 1.15, mass: 95, material: 'metal', breakSpeed: 1.5, breakCost: 0.4 }),
