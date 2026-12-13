@@ -2191,7 +2191,8 @@
    "naam": "Startwoning: welk appartement Tammo en Tessa huren",
    "groep": "Wereld",
    "modules": [
-    "startwoning"
+    "startwoning",
+    "startwoningui"
    ],
    "eigenaar": "speler",
    "gast": "Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal.",
