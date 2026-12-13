@@ -31,6 +31,7 @@ export function packsAround(x, y, r) {
 }
 
 const polyArea = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length]; a += x0 * y1 - x1 * y0; } return Math.abs(a / 2); };
+const bagClassOf = (r) => (r.ug !== undefined || r.vo !== undefined ? classFromBag({ ug: r.ug || 0, vo: r.vo || 0 }, { floors: r._fl || 1, a: polyArea(r.pts) }) : null);
 const centre = (P) => P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]);
 
 // het resultaat per wijk: { name, n, withBag, before: { off, share }, after, ... }
@@ -57,7 +58,7 @@ export function auditPlace(pl, { src, urbanAt, bag3d, monument }) {
     const byClass = {};
     for (const r of rows) {
       if (!inside(r)) continue;
-      const bc = r.ug !== undefined || r.vo !== undefined ? classFromBag({ ug: r.ug || 0, vo: r.vo || 0 }, { floors: r._fl || 1, a: polyArea(r.pts) }) : null;
+      const bc = bagClassOf(r);
       if (!bc) continue;
       n++;
       const gc = classFromType(r.type, r.h);
@@ -75,8 +76,14 @@ export function auditPlace(pl, { src, urbanAt, bag3d, monument }) {
     eras[eraOf(r.year)] = (eras[eraOf(r.year)] || 0) + 1;
     if (r.mon) mon++;
   }
+  // de panden binnen 200 m van het midden, voor de vergelijkpagina: voetafdruk, soort voor en na, de BAG-klasse, bouwjaar, monument
   const bIn = before.filter(inside);
-  const sample = after.filter(inside).map((r, i) => ({ pts: r.pts.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]), t0: bIn[i] && bIn[i].type, t: r.type, bk: r.bk, y: r.year, mon: r.mon }));
+  const sample = [];
+  after.filter(inside).forEach((r, i) => {
+    const c = centre(r.pts);
+    if (Math.abs(c[0] - x) > 200 || Math.abs(c[1] - y) > 200) return;
+    sample.push({ pts: r.pts.map((p) => [Math.round((p[0] - x) * 10) / 10, Math.round((p[1] - y) * 10) / 10]), t0: bIn[i] && bIn[i].type, t: r.type, bk: r.bk, y: r.year, mon: r.mon, bc: bagClassOf(r) });
+  });
   return { name: pl.name, lat: pl.lat, lon: pl.lon, r: pl.r, x, y, playtester: !!pl.playtester, buildings: inP, bagMatched: sa.n, before: sb, after: sa, types, eras, monuments: mon, sample };
 }
 

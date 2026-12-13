@@ -300,6 +300,348 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "gebouwen-binnenstad",
+      "titel": "Gebouwen (#1504): Binnenstad (Grote Markt), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 100,
+        "y": 10
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-binnenstad-straat",
+      "titel": "Gebouwen (#1504): Binnenstad (Grote Markt), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": 100,
+        "y": 10
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-helpman",
+      "titel": "Gebouwen (#1504): Helpman (jaren 30), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -582,
+        "y": 1234
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-helpman-straat",
+      "titel": "Gebouwen (#1504): Helpman (jaren 30), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": -582,
+        "y": 1234
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-noordwest-flatwijk",
+      "titel": "Gebouwen (#1504): Noordwest-flatwijk (1955-75), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -2647,
+        "y": -859
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-noordwest-flatwijk-straat",
+      "titel": "Gebouwen (#1504): Noordwest-flatwijk (1955-75), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": -2647,
+        "y": -859
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-zuid-flatwijk",
+      "titel": "Gebouwen (#1504): Zuid-flatwijk (1955-75), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 338,
+        "y": 2711
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-beijum",
+      "titel": "Gebouwen (#1504): Beijum (bloemkool), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 2771,
+        "y": -1994
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-lewenborg",
+      "titel": "Gebouwen (#1504): Lewenborg (bloemkool), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 4893,
+        "y": 975
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-meerstad",
+      "titel": "Gebouwen (#1504): Meerstad (Vinex), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 4524,
+        "y": -1022
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-meerstad-straat",
+      "titel": "Gebouwen (#1504): Meerstad (Vinex), op straat",
+      "soort": "wereld",
+      "plek": {
+        "x": 4524,
+        "y": -1022
+      },
+      "cam": [
+        -16,
+        -16,
+        2.4
+      ],
+      "kijk": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "gebouwen-hoogkerk",
+      "titel": "Gebouwen (#1504): Hoogkerk (dorp), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -6948,
+        "y": 53
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-zuidhorn",
+      "titel": "Gebouwen (#1504): Zuidhorn (dorp), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -10931,
+        "y": -2894
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-winschoten",
+      "titel": "Gebouwen (#1504): Winschoten (stad), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 31581,
+        "y": 7785
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-veendam",
+      "titel": "Gebouwen (#1504): Veendam (stad), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 21163,
+        "y": 12131
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-delfzijl",
+      "titel": "Gebouwen (#1504): Delfzijl (haven), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 23447,
+        "y": -12742
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-appingedam",
+      "titel": "Gebouwen (#1504): Appingedam (oud), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": 19340,
+        "y": -11543
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "id": "gebouwen-warffum",
+      "titel": "Gebouwen (#1504): Warffum (platteland), overzicht",
+      "soort": "wereld",
+      "plek": {
+        "x": -581,
+        "y": -19192
+      },
+      "cam": [
+        -70,
+        -70,
+        45
+      ],
+      "kijk": [
+        0,
+        0,
+        6
+      ]
     }
   ]
 }
