@@ -2349,6 +2349,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "voorspelling",
+   "reden": "Golf 7 #1669: pure kern voor de eigen voorspelling van een gast en de snapshotrem; nog niet aan het net gekoppeld (komt in een vervolgissue met de beeldlus en echte metingen), dus nu geen spelstaat, opslag of netwerk."
+  },
+  {
    "glob": "zeilbeeld",
    "reden": "Golf 7 #1636: pure rol (helling en omslaan) uit de bestaande velden van de boot; elke speler tekent de boten uit dezelfde momentopname, geen nieuw veld, geen hostrecht."
   },
