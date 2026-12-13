@@ -9,8 +9,11 @@ import { getMissionDefs, unmetRequirement, requirementMet, requirementPlace, act
 import { VEHICLE_STOCK, SHOP_TYPES } from './shopdata.js';
 import { STEPS } from './storyarc.js';
 import { displayName } from './speakers.js';
+import { SETS } from './clothingdata.js';
 
 const GUNS = new Set(['pistol', 'uzi', 'shotgun', 'jachtgeweer', 'revolver', 'karabijn', 'mitrailleur', 'dubbelloops']);
+// The kleding shop sells the black set as 'cs-<set id>' (once per character); 'p-' in the fitting room.
+const INCOGNITO_IDS = new Set(SETS.filter((x) => x.key === 'incognito').flatMap((x) => ['cs-' + x.id, 'p-cs-' + x.id]));
 const stockOf = (id) => (id && id.startsWith('v-') ? VEHICLE_STOCK[id.slice(2)] : null);
 
 // A story requirement (missions.js REQUIREMENTS) as something to buy;
@@ -21,7 +24,7 @@ const REQ_BUY = {
   racecar: { shops: ['tuning', 'auto'], what: 'een snelle auto', act: 'voer de Escapade op of koop een sportwagen', prefer: 'u-motor', ok: (id) => id === 'u-motor' || id === 'u-turbo' || (() => { const sp = stockOf(id); return !!sp && sp.kind === 'car' && (sp.model.name === 'sport' || sp.model.maxSpeed >= 200 / 3.6); })() },
   car: { shops: ['auto'], what: 'een auto', prefer: 'v-mug', ok: (id) => { const sp = stockOf(id); return !!sp && sp.kind === 'car' && !sp.unlock; } },
   boat: { shops: ['boot'], what: 'een huurboot', act: 'huur een boot', prefer: 'r-sloep', ok: (id) => id.startsWith('r-') },
-  heist: { shops: ['kleding', 'boot'], what: 'zwart incognito of een huurboot', act: 'koop zwart incognito of huur een boot', prefer: 'r-sloep', ok: (id) => id === 'o-incognito' || id.startsWith('r-') },
+  heist: { shops: ['kleding', 'boot'], what: 'zwart incognito of een huurboot', act: 'koop zwart incognito of huur een boot', prefer: 'r-sloep', ok: (id) => INCOGNITO_IDS.has(id) || id.startsWith('r-') },
 };
 
 const WHY_NOT = {
