@@ -20,6 +20,8 @@ for (const id of ['appartement', 'winkeldeur', 'hud-rijden', 'menu-pauze', 'inst
 // validatie vangt fouten
 const basis = { schema: 1, formaat: '1280x720', scenes: [{ id: 'a', titel: 'A', soort: 'wereld', plek: 'thuis' }] };
 ok(validateScenes(basis).length === 0, 'minimale lijst is goed');
+ok(validateScenes({ ...basis, preset: 'quality:midden' }).length > 0, 'onbekende kwaliteit in de preset (de fout van menu-pauze)');
+ok(validateScenes({ ...basis, preset: 'quality:laag,drawDistance:normaal' }).length === 0, 'geldige preset');
 ok(validateScenes({ ...basis, schema: 2 }).length > 0, 'verkeerd schema');
 ok(validateScenes({ ...basis, formaat: 'groot' }).length > 0, 'verkeerd formaat');
 ok(validateScenes({ ...basis, scenes: [] }).length > 0, 'geen scenes');

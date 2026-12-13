@@ -11,6 +11,10 @@ export function validateScenes(cfg) {
   if (!cfg || cfg.schema !== 1) fouten.push('schema moet 1 zijn');
   if (!cfg || !Array.isArray(cfg.scenes) || !cfg.scenes.length) { fouten.push('geen scenes'); return fouten; }
   if (!/^\d{3,4}x\d{3,4}$/.test(cfg.formaat || '')) fouten.push('formaat moet BxH zijn, bv. 1280x720');
+  const q = /(?:^|,)quality:([^,]+)/.exec(cfg.preset || '');
+  if (q && !['laag', 'middel', 'hoog'].includes(q[1])) fouten.push('preset: quality moet laag, middel of hoog zijn (niet ' + q[1] + ')');
+  const dd = /(?:^|,)drawDistance:([^,]+)/.exec(cfg.preset || '');
+  if (dd && !['kort', 'normaal', 'ver', 'heelver'].includes(dd[1])) fouten.push('preset: drawDistance moet kort, normaal, ver of heelver zijn (niet ' + dd[1] + ')');
   const ids = new Set();
   for (const [i, s] of cfg.scenes.entries()) {
     const w = `scene ${i + 1}${s && s.id ? ` (${s.id})` : ''}`;

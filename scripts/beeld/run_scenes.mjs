@@ -35,7 +35,7 @@ async function main() {
   const nieuwMap = path.join(out, 'beelden');
   fs.rmSync(nieuwMap, { recursive: true, force: true }); fs.mkdirSync(nieuwMap, { recursive: true });
 
-  const bs = { scenes, klok: cfg.klok, weer: cfg.weer, naSettle: cfg.naSettle };
+  const bs = { scenes, klok: cfg.klok, weer: cfg.weer, naSettle: cfg.naSettle, settle: cfg.settle };
   const lib = fs.readFileSync(path.join(ROOT, 'scripts', 'trailer', 'lib', 'clip.page.js'), 'utf8');
   const page = fs.readFileSync(path.join(HERE, 'scenes.page.js'), 'utf8');
   const script = path.join(out, '_page.js');
