@@ -10,15 +10,16 @@ import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { pointInPolygon } from './util.js';
 import { MUSEUM_ROOMS, MUSEUM_CASE, rectDist } from './museumplan.js';
 import { registerPortalBoxes, registerInterior } from './portalcut3d.js';
+import { dsWereld } from './worldpalette.js';
 
 export const G_SOLID = 0, G_LAMP = 1;
 const SHOW_RADIUS = 95;
 export const PARAPET = 1.1; // m: the rail of a roofed room with open sides
 
 export const interiorMat = vcMaterial({ side: THREE.DoubleSide, emissive: 0x2e2a24, emissiveIntensity: 1 });
-export const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1d6 });
-const glassMat = new THREE.MeshStandardMaterial({ color: 0xd6ecff, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.1, depthWrite: false });
-const goldMat = new THREE.MeshStandardMaterial({ color: 0xf0c24e, roughness: 0.25, metalness: 0.85, emissive: 0x3a2800 });
+export const lampMat = new THREE.MeshBasicMaterial({ color: dsWereld(0xfff1d6) });
+const glassMat = new THREE.MeshStandardMaterial({ color: dsWereld(0xd6ecff), transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.1, depthWrite: false });
+const goldMat = new THREE.MeshStandardMaterial({ color: dsWereld(0xf0c24e), roughness: 0.25, metalness: 0.85, emissive: 0x3a2800 });
 for (const m of [interiorMat, lampMat, glassMat, goldMat]) m.userData.shared = true;
 
 const STYLE = {
@@ -197,10 +198,10 @@ export function setMuseumCaseHidden(v) {
 function buildCase(group) {
   const g = new THREE.Group();
   g.position.set(MUSEUM_CASE.x, 0, MUSEUM_CASE.y);
-  const plinthM = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), new THREE.MeshStandardMaterial({ color: 0xd9d4c7 }));
+  const plinthM = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), new THREE.MeshStandardMaterial({ color: dsWereld(0xd9d4c7) }));
   plinthM.position.y = 0.5;
   g.add(plinthM);
-  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.46), new THREE.MeshStandardMaterial({ color: 0x9c1628, emissive: 0x4a0010 }));
+  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.46), new THREE.MeshStandardMaterial({ color: dsWereld(0x9c1628), emissive: 0x4a0010 }));
   cushion.position.y = 1.04;
   g.add(cushion);
   caseBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 2), goldMat);
@@ -209,10 +210,10 @@ function buildCase(group) {
   const glass = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), glassMat);
   glass.position.y = 1.38;
   g.add(glass);
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.05, 0.94), new THREE.MeshStandardMaterial({ color: 0xb8a36a }));
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.05, 0.94), new THREE.MeshStandardMaterial({ color: dsWereld(0xb8a36a) }));
   lid.position.y = 1.77;
   g.add(lid);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.8, 2.9, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.8, 2.9, 16, 1, true), new THREE.MeshBasicMaterial({ color: dsWereld(0xfff2d0), transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   beam.position.y = 3.3;
   g.add(beam);
   caseGroup = g;
