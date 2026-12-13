@@ -49,6 +49,8 @@ import { driveTaps } from './multiplayerdrivebuttons.js';
 import { buildingAt } from './tileplace.js';
 import { isMissieVoertuig } from './missievoertuig.js';
 import { bedienTrekker } from './voertuigbediening.js';
+import { roadUnder as roadUnderForHold } from './trafficlaw.js';
+import { toggleHold, holdThrottle, limitHold } from './snelheidhouden.js'; // golf4-g1 (vracht 7, boerderij 1): snelheid vasthouden op 0
 import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // golf4-g1 (B9)
 import { seatedOf } from './occupants.js';
 import { instapDeurRuim, heeftInstapdeur, uitstapPunt, deurBijSpeler, deurNaam, openDeurVoor, openDeurVoorRol, trekPunt, TREK_BEREIK, TREK_SPEED } from './vehicledoors.js';
@@ -1196,8 +1198,17 @@ export class Player {
     // engine idles, handbrake on, no creeping over the line
     const held = !!v.shiftParked || (!!world && world.startLockUntil > world.time) || instapVast(v); // ook: een instapper is nog niet klaar (#1533)
     // a key gives 1 or -1 as before; an analog trigger feathers the gas and the brake (pedalfeel.js)
-    const throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
+    let throttle = v.disabled || held ? 0 : pedalThrottle(ay, v.speed, speedCap(v));
     const brake = held || input.isDown(' ');
+    // snelheid vasthouden (0): een zachte gas houdt de snelheid, meer gas of de rem laat los (snelheidhouden.js); alleen een rijdend voertuig op de grond
+    if ((v.hold || (input.wasPressed && input.wasPressed('0'))) && map && !v.isBoat && (v._limitT = (v._limitT || 0) - dt) <= 0) { v._limitT = 0.25; const rw = roadUnderForHold(map, v); v.limitMs = rw && rw.speed > 0 && !v.farm ? rw.speed : 0; } // de limiet van de weg: de begrenzer van het vasthouden (speedlimit.js)
+    if (input.wasPressed && input.wasPressed('0') && !v.isBoat && !v.disabled) { const t = toggleHold(v, v.limitMs || 0); if (t && world) world.addMessage(t, 2, { kind: 'tip', key: 'snelheidhouden' }); }
+    if (v.hold) {
+      limitHold(v, v.limitMs || 0);
+      const h = holdThrottle(v, throttle, { brake });
+      throttle = h.throttle;
+      if (h.released && world) world.addMessage('Snelheid vasthouden los', 1.8, { key: 'snelheidhouden' });
+    }
     if (held) { v.speed = 0; v.driftX = 0; v.driftY = 0; }
     v.handbrake = brake;
     v.throttle = throttle;
