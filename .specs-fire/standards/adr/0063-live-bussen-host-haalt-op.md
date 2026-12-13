@@ -31,7 +31,7 @@ dichtstbijzijnde lijn. De bron weigert ook snel (429): al bij één opvraag per 
   zijn eigen dienst verder vanaf waar hij is. Een enkele 429 houdt de gegevens en wacht langer. Bij herstel neemt een live bus een
   dienstbus van dezelfde lijn en richting over (niets verdwijnt of verschijnt in beeld). Ritme 90 s +-15%.
 - **Samen spelen: één speler per sessie vraagt op (nu de host), overdraagbaar.** Dat is een uitvoeringsdetail en geen hostrecht (ADR
-  [0069](0069-geen-hostrechten-behalve-kicken.md)): bij een hostwissel neemt de nieuwe uitvoerder de opvraag over met de lopende toestand
+  [0069](0069-geen-hostrechten.md)): bij een hostwissel neemt de nieuwe uitvoerder de opvraag over met de lopende toestand
   (de bussen springen niet), en elke speler ziet dezelfde bussen. De bussen in de wereld zijn al van de uitvoerder en gaan met de snapshot naar elke gast; de
   kaart van een gast krijgt per bus de lijn, richting en live of rooster via een eigen stukje in het EXTRA-bericht (`MISC_BUSSEN`).
 - **Knippen in het main-proces:** het hele bestand (0,5 MB, 3500 voertuigen) gaat in Electron niet naar de renderer; het main-proces

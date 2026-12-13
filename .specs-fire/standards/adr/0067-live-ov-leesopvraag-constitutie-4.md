@@ -20,7 +20,7 @@ De eigenaar besliste op 13-12: live treinen en bussen als leesopvraag, met een u
 - Terugval: is de bron niet bereikbaar (fout, time-out, leeg, geblokkeerd, geweigerd) dan rijdt alles de eigen dienstregeling van het
   spel, zonder melding aan de speler en zonder dat iets uit beeld verdwijnt of springt.
 - Samen spelen: één speler per sessie vraagt op (nu de host), overdraagbaar bij een hostwissel (ADR 0063; uitvoering en geen hostrecht, ADR
-  [0069](0069-geen-hostrechten-behalve-kicken.md)); de uitkomst gaat met de snapshot of het EXTRA-bericht naar de gasten. De anderen
+  [0069](0069-geen-hostrechten.md)); de uitkomst gaat met de snapshot of het EXTRA-bericht naar de gasten. De anderen
   benaderen de bron niet.
 - Een bron mag alleen via de uitvoering in de repo (het main-proces van Electron of een gewone leesopvraag in de webversie). Een
   nieuwe bron noemt de uitvoerder in het issue en volgt deze regels; zoals bij elke bron: zonder IP-adressen of gegevens van de speler op te slaan.
