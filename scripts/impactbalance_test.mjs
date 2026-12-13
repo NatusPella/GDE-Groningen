@@ -3,7 +3,7 @@
 // een echte kop-staart- en frontale botsing na met de voertuigphysics.
 //   node scripts/impactbalance_test.mjs
 import './node3d.mjs';
-import { IMPACT, vehicleImpactDamage, wallImpactDamage, landingImpactDamage, propImpactDamage, propBreakDamage, flatTirePossible } from '../game/js/impactbalance.js';
+import { IMPACT, vehicleImpactDamage, wallImpactDamage, landingImpactDamage, propImpactDamage, propBreakDamage, flatTirePossible, solidImpactDamage } from '../game/js/impactbalance.js';
 
 let n = 0, bad = 0;
 const ok = (name, c, info = '') => { n++; if (!c) { bad++; console.log('FAIL', name, info); } };
@@ -61,6 +61,13 @@ ok('de eigen auto krijgt twee keer de schade van een AI-auto in dezelfde klap', 
 const hard = crash(25, 15); // kop-op-kop: 40 m/s
 ok('een harde klap van 40 m/s kost meer dan een stadsaanrijding', 100 - hard.p.health > 100 - stads.p.health, `${100 - hard.p.health} vs ${100 - stads.p.health}`);
 ok('ook een harde klap sloopt de auto niet in één keer', hard.p.health > 80, String(hard.p.health));
+
+// --- een boomstam op het land telt als boom: dezelfde drempel en factor als een boom in de stad ---
+ok('een muur onder 9 m/s en geen stam: niets', solidImpactDamage(8, 0) === 0);
+ok('een stam van 7 m/s doet iets, een muur van 7 m/s niet', solidImpactDamage(7, 7) > 0 && wallImpactDamage(7) === 0, String(solidImpactDamage(7, 7)));
+ok('een stam geeft precies de boomschade van de stad', near(solidImpactDamage(7, 7), propImpactDamage(7, { tree: true })));
+ok('zonder stam is het de muurformule', solidImpactDamage(12, 0) === wallImpactDamage(12));
+ok('de zwaarste van de twee telt', solidImpactDamage(20, 7) === Math.max(wallImpactDamage(20), propImpactDamage(7, { tree: true })));
 
 console.log(`impactbalance_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

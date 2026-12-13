@@ -415,6 +415,18 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Tests.** `vehicle_steal_test.mjs`, `vehicle_wreck_test.mjs`, `garage_schade_test.mjs`, `flitspaal_test.mjs`, `offences_test.mjs`, `economie_bronnen_test.mjs`.
 
+## Botsklassen van props (golf5-h1, #1460)
+
+**Doel.** Wat je raakt gedraagt zich volgens een klasse, niet volgens een los getal per soort: licht zet je nooit stil, zwaar houdt stand, daartussen breekt het.
+
+**Regels.** `impactclasses.js` is de ene tabel: `decor` (geen botser), `remt` (R: lage heg tot 1,2 m, geen botser, wel 30% minder snelheid bij binnenkomst en stapvoets erin, `hedgeEntrySpeed`, `hedgeDragSpeed`), `licht` (L: tot 25 kg, breekt vanaf een tik, schopbaar tot `WALK_KICK_MASS`), `middel` (M: vast onder de drempel, erboven knikt, valt of schuift het) en `zwaar` (Z: nooit). `PROP_DEFAULTS` (`breakables.js`) en `CLUTTER_PROPS` (`streetclutter.js`) lezen eruit; een nieuwe soort komt eerst in `KIND_CLASS` en in `KAPOT_SOORTEN` (`coopextra.js`, achteraan). Bomen boven 8 m zijn Z (`treeBreakSpeed`). Een prop met dezelfde sleutel op dezelfde plek breekt samen (`dropTwins`). Eén schadedrempel: een boomstam telt als boom (`solidImpactDamage`, `impactbalance.js`).
+
+**Samen spelen.** De tabel en de props komen uit kaartdata en zijn voor elke speler gelijk; wat breekt rekent het spel van de host voor elk voertuig, ook dat van een gast, en gasten krijgen de sleutel (`brokenKeysNear`, lijst in `KAPOT_SOORTEN`). Geld en ster gaan naar wie reed (`hit.gast`).
+
+**Bestanden.** `impactclasses.js`, `breakables.js`, `streetclutter.js`, `streetfurniture.js`, `streetfurniture3d.js`, `edgeclasses.js`, `treeprops.js`, `coopextra.js`.
+
+**Tests.** `impactclasses_test.mjs`, `propgedrag_test.mjs`, `edgeclasses_test.mjs`, `impactbalance_test.mjs`, `omverrules_test.mjs`.
+
 ## Bus: twee banen
 
 **Regels.** Er zijn twee busbanen in het vak Bus (`loopbaan.js`). Stadsbus lijn 3 (`sidejob_bus.js`, id `bus`): een vaste route met zes haltes, de deuren gaan vanzelf, het loon is 11 per halte plus 5 per halte op tijd plus een fooi voor comfort. De streekbus (`sidejob_lijn.js`, id `lijn`): een echte lijn uit `busroutes.js`, ook over te nemen vanuit een bus of vanaf een halte, met de deuren met O en knielen met K (`busbestuurhud.js`).

@@ -80,4 +80,23 @@ t('de heg-remfuncties en de haak in vehicle.js', () => {
   assert.match(bron('vehicle.js'), /hedgeDragSpeed\(this\.speed, dt\)/);
 });
 
+// --- schoppen: één grens voor wie loopt ---
+t('lichte rommel (klasse L) schop je weg terwijl je loopt, zwaarder spul niet', () => {
+  assert.ok(!/p\.mass > 20/.test(bron('breakables.js')) && !/WALK_KICK_MASS = \d/.test(bron('breakables.js')), 'geen eigen getal meer in breakables.js');
+  const world = { player: { x: 300, y: 300 }, time: 5, vehicles: [], particles: [], audioEvents: [], addMessage() {} };
+  B.resolvePropCollisions([], world);
+  const kliko = B.makeProp('kliko', 300, 300, {}); B.addProp(kliko);
+  const bank = B.makeProp('bench', 310, 300, { half: 0.7 }); B.addProp(bank);
+  try { B.resolveWalkerProps(300 - 0.2, 300, 0.3, 3, 0, { byPlayer: true }); } catch (e) { /* spawnBody zonder scène */ }
+  assert.ok(B.isPropBroken(kliko.key), 'een kliko van 25 kg vliegt weg');
+  const [x] = B.resolveWalkerProps(310 - 0.2, 300, 0.3, 3, 0, { byPlayer: true });
+  assert.ok(!B.isPropBroken(bank.key) && x < 310, 'een bank van 60 kg blijft staan en houdt je tegen');
+});
+
+t('dode botscode is weg en blijft weg (muurtegels van het land, de muurduw in collision.js)', () => {
+  const walls = bron('countrywalls.js');
+  for (const naam of ['setTileWalls', 'clearTileWalls', 'wallTileCount']) assert.ok(!walls.includes('function ' + naam), naam + ' bestaat nog');
+  assert.ok(!/pushOutOfWalls/.test(bron('collision.js')), 'collision.js duwt niet meer uit lege muurtegels');
+});
+
 console.log('propgedrag_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));

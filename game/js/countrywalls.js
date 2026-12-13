@@ -11,16 +11,7 @@ const wallTiles = new Map();
 const tiles = wallTiles;
 const tkey = (tx, ty) => tx * 100003 + ty;
 
-export function setTileWalls(tx, ty, walls) {
-  if (walls && walls.length) tiles.set(tkey(tx, ty), walls);
-  else tiles.delete(tkey(tx, ty));
-}
-export function clearTileWalls(tx, ty) {
-  tiles.delete(tkey(tx, ty));
-}
-export function wallTileCount() {
-  return tiles.size;
-}
+// (de muurtegels worden niet meer gevuld, sinds de randen uit de kaartdata komen; setTileWalls, clearTileWalls en wallTileCount hadden geen aanroeper meer)
 
 // Tree trunks of the loaded tiles (poplar lanes, road oaks, willows) as
 // zero-length walls [x, y, x, y, h, radius, ...]: solid for everything that

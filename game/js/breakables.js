@@ -11,7 +11,7 @@ import { rand as rnd } from './rng.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { touchesProp } from './flightrules.js';
 import { buildingAt } from './tileplace.js';
-import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE } from './impactclasses.js';
+import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, WALK_KICK_MASS } from './impactclasses.js';
 
 // Breakable street props. Owning modules register colliders near the player
 // (addProp/removeProp); vehicles test against them each frame. Below a prop's
@@ -909,7 +909,7 @@ function footKicks() {
   const sp = Math.hypot(vx, vy);
   if (sp < 1.8 || sp > 15) return;
   for (const p of propsNear(pl.x, pl.y, 1.5, _near)) {
-    if (p.mass > 20) continue;
+    if (p.mass > WALK_KICK_MASS) continue;
     if (world.pigeonMode && !touchesProp((world.pigeonAlt || 0) - (p.z || 0), p.h || 1)) continue; // a pigeon flying over it
     const c = closestPointOnSegment(pl.x, pl.y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
     const rr = p.r + 0.35;
@@ -984,7 +984,6 @@ export function breakablesStats() {
 
 // --- walkers (player, companion, pedestrians, animals) --------------------------
 
-const WALK_KICK_MASS = 20;
 const WALK_KICK_SPEED = 1.8;
 const SEAT_KINDS = new Set(['bench', 'chair', 'table']);
 // low street clutter that AI walkers weave through: their routes follow the

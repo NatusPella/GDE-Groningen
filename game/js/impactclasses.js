@@ -57,6 +57,10 @@ export const KIND_CLASS = Object.freeze({
 
 // Klasse R: een lage heg (tot 1,2 m) is geen botser maar een rem. Wie erin rijdt verliest bij binnenkomst 30% van zijn snelheid en wordt
 // daarna tot stapvoets gebracht zolang hij erin zit; bladeren vliegen op, schade is er niet.
+// Wat een lopende speler wegschopt: alles van klasse L (tot 25 kg), één grens voor beide plekken in breakables.js
+// (voorheen 20 kg bij het wandelen over een prop en 20 kg in resolveWalkerProps: één getal, geen verrassing)
+export const WALK_KICK_MASS = IMPACT_CLASSES.L.maxMass;
+
 export const HEDGE_SOFT_H = 1.2;
 export const HEDGE_BRAKE = Object.freeze({ entry: 0.7, top: 6, drag: 14, hold: 0.2 });
 export const hedgeEntrySpeed = (speed) => speed * HEDGE_BRAKE.entry;
