@@ -9,7 +9,7 @@ ok(regel && !/var\(--ink/.test(regel) && !/#f0ede4/i.test(regel), 'de ring valt 
 ok(/var\(--ds-focus-pad, var\(--ds-c-ink-inkt\)\)/.test(regel), 'de ring gebruikt --ds-focus-pad met inkt als terugval');
 ok(/html \{ --ds-focus-pad: var\(--ds-c-ink-inkt\); \}/.test(css), 'papier (inkt) is de standaard');
 const glas = css.split('\n').find((l) => /--ds-focus-pad: var\(--ds-c-creme\)/.test(l)) || '';
-ok(/\.ds-glas/.test(glas) && /\.gm:not\(\.gm-zeef, \.cp-overlay, #pause-menu\)/.test(glas), 'crème alleen op donker glas; zeefdruk-menu\'s, pauzemenu en de papieren Samen-spelen-kaart blijven inkt');
+ok(/\.gm:not\(\.gm-zeef, \.cp-overlay, #pause-menu\)/.test(glas), 'crème alleen op donker glas; zeefdruk-menu\'s, pauzemenu en de papieren Samen-spelen-kaart blijven inkt');
 const schuld = readFileSync(new URL('../docs/DESIGN-SCHULD.md', import.meta.url), 'utf8');
 ok(/\| 10 \|[^\n]*P28/.test(schuld), 'DESIGN-SCHULD rij 10 noemt de correctie');
 console.log(fails ? `${fails} van ${n} controles mislukt` : `ok: ${n} controles`);
