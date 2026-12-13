@@ -174,7 +174,7 @@ export const STARTKAART_EXTRA = {
   },
   hogelandrit: {
     titel: 'Hogelandrit', doel: 'Met een voertuig van Warffum via Usquert naar Uithuizen',
-    medailles: ['binnen 5:30', 'binnen 4:00', 'binnen 3:00'], beloning: '€100, €150 of €200 per medaille, plus loopbaanpunten',
+    medailles: ['binnen 5:30', 'binnen 4:00', 'binnen 3:00'], beloning: '€200, €300 of €400 per medaille, plus loopbaanpunten',
     kern: 'Volg de vlag op de kaart · {BACKSPACE} stopt',
   },
 };
