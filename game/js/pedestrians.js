@@ -63,6 +63,8 @@ import { takeRiderOff, riderInjury } from './bikerider.js'; // een fietser van d
 import { makeHornState, hornTarget, hornLine, markHorned, HORN_SCAN_S, HORN_ANGRY_S } from './pedhorn.js'; // passanten mopperen terug op de claxon (22-11)
 import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runPastShock, SPRINT_PASS_LINES, greetOrStare, STARE_S } from './pedgreet.js'; // passanten groeten de speler te voet (22-11)
 import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
+import { effectiveWorn } from './clothing.js'; // golf4-g2: de straat reageert op wat je draagt
+import { outfitLine, outfitStare, outfitSpeaks } from './outfitreact.js';
 import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
@@ -967,6 +969,9 @@ function greetWalkingPlayer(world) {
   // G38: je reputatie (reputationlive.js): een goede naam geeft vaker een groet, een slechte laat mensen stilstaan en je nakijken
   let rep = { greetMul: 1, stare: 0 };
   try { rep = { greetMul: greetFactorNow(), stare: stareChanceNow() }; } catch (e) { devWarn('g38', e); /* zonder reputatie: groeten zoals vroeger */ }
+  // golf4-g2: wat je draagt telt mee: zwart incognito 's nachts wordt nagekeken, een hele set of look krijgt soms een zin over de kleren
+  let worn = null;
+  try { worn = effectiveWorn(pl.character); rep.stare = Math.max(rep.stare, outfitStare(worn, dayState(world).hour, pl.character)); } catch (e) { devWarn('g2outfit', e); }
   for (const p of world.pedestrians) {
     if (!canGreet(greetState, world.time, p, view, { wanted: world.wanted, armed, roll: 0 })) continue;
     const kind = greetOrStare(Math.random(), rep);
@@ -980,7 +985,9 @@ function greetWalkingPlayer(world) {
     }
     const o = greetOutcome(world.time, Math.random(), Math.random());
     p.greetUntil = o.until;
-    if (o.line) say(p, world, o.line, 2.2, null);
+    const kleren = worn && outfitSpeaks(Math.random()) ? outfitLine(worn, Math.random(), pl.character) : null;
+    if (kleren) say(p, world, kleren, 2.8, null);
+    else if (o.line) say(p, world, o.line, 2.2, null);
     break;
   }
 }
