@@ -133,3 +133,20 @@ volledige suite gedraaid; spec_check en voice_coverage zijn na de laatste commit
 
 Alle 15 besluiten zitten in de speltekst en de verhaaldata, met twee lezingen die de eigenaar moet bevestigen (10 en 11). Niet
 af: de TTS-lijst, de canon-docs, de changelog en alles van #1597.
+
+## STAND NA OVERNAME (volgende sessie)
+
+Gedaan: (1) dit bestand in docs; (2) `scripts/tts_jobs_verhaal_p29.json` met 133 jobs (128 verhaalregels die nu `textOnly` zijn en in
+76f6b1d1e een opname hadden of nog niet bestonden, plus 5 bijbaanjobs met Kiezelweek), `docs/verhaal/TTS-RONDE-P29.md` bijgewerkt,
+`--dry-run` geeft ca. 633 s en $0,095; 5 regels wachten op een Groningse spreektekst (D1, M09.1, M18.9 x3, zie `tts_waiting.json`);
+`voice_coverage --quiet`: nieuw verhaal 3465/3465 ok, 211 alleen tekst, totaal 5555/5583 (28 zonder stem bestonden al: boerenrangen en hints).
+(3) canon-docs (00-OVERZICHT, 01, 02, 03, 04, 05, personages.md, verhaal.md-feitenblad) gelijkgezet; `spec_check` 0 fouten.
+(4) CHANGELOG-regels onder [Unreleased], tekstaudit terug op 24 bevindingen. Open vragen voor de eigenaar: #1645 (besluit 10) en #1646 (besluit 11).
+
+Zes rode tests, gemeten op basis 76f6b1d1e en op de tip: alle zes waren al rood op de basis (cutscene_sfx_test 4/1576 met M18.8 en M18.9,
+loopbaandienst_test h10x-stand, playtime_table_test tellers prestaties, text_audit (24 bevindingen op beide, toegestaan 366 maar exit 1),
+tekst_kwaliteit_audit_test (sidejob_vracht.js, snackui.js), docs_index_test: op de tip drie docs van anderen, op de basis ook CANON-BESLUITEN). Niet van p29.
+
+#1597 is kosten-L (reisstap-handelingen, Bezit-ontgrendelingen met nieuwe mechaniek, gepakt voor een gast, eerste-uurbesluit, pittig-punten):
+niet klein en niet gedaan; begin bij `coopgastneer.js` (gepakt per gast, ADR 0069) en bij de balanstest voor Bezit-ontgrendelingen.
+Nog niet bekeken: niets in beeld of geluid; de bestandsnamen van de TTS-lijst volgen de bestaande hashing en zijn niet opgenomen.
