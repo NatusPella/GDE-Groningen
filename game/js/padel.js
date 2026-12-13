@@ -20,7 +20,7 @@ import { palaToon, hitStop, cameraStoot, slagTrilling } from './balgevoel.js';
 import { hapticEvent } from './haptics.js';
 import { getDifficultyLevel } from './difficulty.js';
 import { effectsFor } from './a11ylogic.js';
-import { reducedMotion } from './a11y.js';
+import { reducedMotion } from './motion.js';
 import { bubbleVoiceFor } from './linevoice.js';
 import { playLineVoice } from './audio.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
