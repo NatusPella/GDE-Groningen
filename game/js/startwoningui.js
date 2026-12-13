@@ -6,6 +6,7 @@ import { keyLabelHtml } from './keycap.js';
 import { trapTabInCard } from './listnav.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keuzeKaarten, kiesStartwoningNu, resetStartwoning, STANDAARD } from './startwoning.js';
+import { devWarn } from './devwarn.js';
 
 export const KAART_TEKST = { eyebrow: 'Nieuw spel', titel: 'Waar wonen jullie?', hulp: 'Het verhaal blijft hetzelfde: alleen je woning en je huur verschillen.' };
 
@@ -49,7 +50,7 @@ export function openStartwoningKaart({ overMenu = false } = {}) {
   const items = () => [...el.querySelectorAll('[data-i]')];
   const zet = (i) => { const b = items()[i]; if (b) b.focus(); };
   const huidig = () => Math.max(0, items().indexOf(document.activeElement));
-  const sluit = (id) => { window.removeEventListener('keydown', onKey, true); open = null; try { el.remove(); } catch (e) { /* al weg */ } klaar(id); };
+  const sluit = (id) => { window.removeEventListener('keydown', onKey, true); open = null; try { el.remove(); } catch (e) { devWarn('startwoningui', e); /* al weg */ } klaar(id); };
   const kies = (i) => { const b = items()[i]; if (!b) return; const r = kiesStartwoningNu(b.dataset.woning); sluit(r.ok ? b.dataset.woning : STANDAARD); };
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

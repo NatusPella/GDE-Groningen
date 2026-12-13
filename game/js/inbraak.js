@@ -15,6 +15,7 @@ import { reportCrime } from './crime.js';
 import { noteWantedWhy } from './wantedwhy.js';
 import { noteMoney } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
+import { devWarn } from './devwarn.js';
 import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
   buitVan, vrijePlekken, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
@@ -37,14 +38,14 @@ export const inbraakBewoond = (b) => { const h = huizen.get(b); return !!(h && h
 // Samen spelen: een gast meldt aan de host (coopnet.js zet w.coopInbraakStuur); de host en een alleenspeler zetten het in de eigen wereld.
 function deel(w, a, seed) {
   if (a === 'open') zetInbraak(w, seed, I_OPEN); else if (a === 'neer') zetInbraak(w, seed, I_NEER);
-  if (isGast(w) && typeof w.coopInbraakStuur === 'function') { try { w.coopInbraakStuur(a, seed); } catch (e) { /* het net mag de inbraak niet breken */ } }
+  if (isGast(w) && typeof w.coopInbraakStuur === 'function') { try { w.coopInbraakStuur(a, seed); } catch (e) { devWarn('inbraak', e); /* het net mag de inbraak niet breken */ } }
 }
 function gezocht(w, ls) {
   if (isGast(w)) deel(w, 'politie', ls.plan.seed); // de host zet het niveau van deze gast (coopgezocht.js)
   else { w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN); w.wantedDecayTimer = 0; }
 }
 function meld(w, tekst, s = 3.4) { if (w.addMessage) w.addMessage(tekst, s, { kind: 'tip' }); }
-function geluid(w, naam, x, y) { try { sfxEvent(w, naam, x, y); } catch (e) { /* geluid is bijzaak */ } }
+function geluid(w, naam, x, y) { try { sfxEvent(w, naam, x, y); } catch (e) { devWarn('inbraak', e); /* geluid is bijzaak */ } }
 
 // De deurregel voor doorPrompt (interiors.js): alleen bij een woning op slot, dichtbij, te voet, voor wie het mag.
 export function inbraakPrompt(w, ls, dd, inside) {
@@ -60,7 +61,7 @@ export function inbraakPrompt(w, ls, dd, inside) {
 // Het geluid van de actie: de bewoner hoort het (de slaapmeter loopt op), de buren soms ook (overlast, een ster alleen met een getuige in de buurt).
 function lawaai(w, ls, h, soort, x, y, methode) {
   h.lawaai = Math.max(h.lawaai, LAWAAI[soort]);
-  if (methode && burenHoren(methode, hash01(ls.plan.seed, 500 + h.pogingen))) { try { reportCrime(w, 'inbraakLawaai', { seen: false }); } catch (e) { /* de misdaadmeter mag de inbraak niet breken */ } }
+  if (methode && burenHoren(methode, hash01(ls.plan.seed, 500 + h.pogingen))) { try { reportCrime(w, 'inbraakLawaai', { seen: false }); } catch (e) { devWarn('inbraak', e); /* de misdaadmeter mag de inbraak niet breken */ } }
 }
 
 function openMaken(w, ls, h, hoe) {
@@ -224,7 +225,7 @@ export function inbraakBuitNeem(w, ls, spot) {
   const item = h.buit[spot.k];
   if (!item) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
   h.genomen.add(spot.k);
-  try { noteMoney('Inbraak'); } catch (e) { /* kasboek is bijzaak */ }
+  try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
   w.money = (w.money || 0) + item.waarde;
   meld(w, INBRAAK_TEKST.buit(item.naam, item.waarde), 3.6);
   w.stats = w.stats || {}; w.stats.inbraakBuit = (w.stats.inbraakBuit || 0) + item.waarde;
