@@ -7,6 +7,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { arcPoint, LINE_W } from './footballpitch.js';
 import { makeSpring, springHit, springStep, netBulge } from './footballball.js';
 import { makeRng } from './minigamekit.js';
+import { dsWereld } from './worldpalette.js';
 
 const share = (o) => { if (o && o.userData) o.userData.shared = true; return o; };
 const hex = (c) => `#${(c >>> 0).toString(16).padStart(6, '0').slice(-6)}`;
@@ -108,15 +109,15 @@ let shared = null;
 function sharedMats() {
   if (shared) return shared;
   shared = {
-    paal: share(new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.45, metalness: 0.25 })),
+    paal: share(new THREE.MeshStandardMaterial({ color: dsWereld(0xf4f1e8), roughness: 0.45, metalness: 0.25 })),
     net: share(new THREE.MeshBasicMaterial({ map: netTexture(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })),
-    lijn: share(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })),
-    hout: share(new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.9 })),
-    staal: share(new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 0.6, metalness: 0.4 })),
-    glas: share(new THREE.MeshStandardMaterial({ color: 0xcfe6f0, roughness: 0.2, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })),
-    dak: share(new THREE.MeshStandardMaterial({ color: 0x2c4a6e, roughness: 0.8 })),
-    vlagGeel: share(new THREE.MeshBasicMaterial({ color: 0xf6c82a, side: THREE.DoubleSide })),
-    camera: share(new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.5, metalness: 0.3 })),
+    lijn: share(new THREE.MeshBasicMaterial({ color: dsWereld(0xffffff), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })),
+    hout: share(new THREE.MeshStandardMaterial({ color: dsWereld(0x8a6a45), roughness: 0.9 })),
+    staal: share(new THREE.MeshStandardMaterial({ color: dsWereld(0x3a4048), roughness: 0.6, metalness: 0.4 })),
+    glas: share(new THREE.MeshStandardMaterial({ color: dsWereld(0xcfe6f0), roughness: 0.2, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })),
+    dak: share(new THREE.MeshStandardMaterial({ color: dsWereld(0x2c4a6e), roughness: 0.8 })),
+    vlagGeel: share(new THREE.MeshBasicMaterial({ color: dsWereld(0xf6c82a), side: THREE.DoubleSide })),
+    camera: share(new THREE.MeshStandardMaterial({ color: dsWereld(0x20242a), roughness: 0.5, metalness: 0.3 })),
   };
   return shared;
 }
