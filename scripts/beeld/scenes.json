@@ -1598,6 +1598,51 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "p06-snack-feesten",
+      "titel": "Snackwagen: feesten, bakronde, kermis en handel (#1378)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "snack"
+      },
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "p06-loopbanen",
+      "titel": "Loopbanen: de kaarten met een plek en een eerste klus, en hoeveel er begonnen zijn (#846, #1531)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
+    },
+    {
+      "id": "p06-veroverd",
+      "titel": "Veroverd: gebieden en wat meetelt, ook in het Ommeland (#1482)",
+      "soort": "menu",
+      "tab": "veroverd",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "voor": [
+        {
+          "bezitOpen": true
+        }
+      ]
     }
   ]
 }

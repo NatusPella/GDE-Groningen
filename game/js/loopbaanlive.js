@@ -13,6 +13,7 @@ import { luchtTerugblikTalk, BALLON_VLAG } from './airstory.js'; // ook: meldt d
 import { terugblikTalk as waterTerugblik, WATER_VLAG } from './boatcareer.js'; // idem voor het vak Water (rondvaart en binnenvaart)
 import { storyWorldOpen, storyGateHint, storyFlag, storyEarlyPay } from './storyquery.js';
 import { KEYS } from './storagekeys.js';
+import { loonFactor as evenementFactor } from './evenementtaken.js';   // #1379: een taak bij een gezamenlijk evenement betaalt iets meer
 import { LATER_IN_VERHAAL } from './sidejobgate.js';
 import { euro } from './geldtekst.js';
 import { noteMoney } from './finance.js';
@@ -158,11 +159,19 @@ function eersteKlussenBijwerken(w) {
   return bedrag;
 }
 
+// De kalenderdag van het spel voor de evenementen (main.js zet hem; zonder spel is het dag 0 en is er geen evenement). Een haak, zodat dit bestand de kalender niet hoeft te importeren.
+let kalenderDag = () => 0;
+export const setEvenementDag = (fn) => { kalenderDag = typeof fn === 'function' ? fn : () => 0; };
+
 // Het loon voor een bedrag in dit vak, met de factor van het niveau van deze speler.
 export function loopbaanLoon(vak, basis) {
   const loon = L.loon(getProfiel(), vak, basis);
   const f = storyEarlyPay(vak);   // een vroeg gestarte loopbaan betaalt 75 procent tot het verhaal de wereld zelf opent (career_early.js)
-  return f < 1 && loon > 0 ? Math.max(1, Math.round(loon * f)) : loon;
+  const betaald = f < 1 && loon > 0 ? Math.max(1, Math.round(loon * f)) : loon;
+  // #1379: bij een gezamenlijk evenement (Oogstfeest, Dag van de Vaart, kermis, ...) betaalt het werk dat erbij hoort 15 procent meer; per speler, via de eigen loopbaan
+  let ev = 1;
+  try { ev = evenementFactor(vak, kalenderDag()); } catch (e) { ev = 1; }
+  return ev > 1 && betaald > 0 ? Math.max(1, Math.round(betaald * ev)) : betaald;
 }
 
 // Een prijs die je zelf betaalt (een treinkaartje): vaste reizigers krijgen korting, omgekeerd evenredig met de loonfactor.

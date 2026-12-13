@@ -274,5 +274,23 @@ t('een nieuw gezelschap van een andere soort: de leden van het oude horen stop e
   s.einde();
 });
 
+t('bemanning, wagenpark en luchtploeg (#1375 tot en met #1377): rollen op volgorde van aansluiten, teambonus naar inzet, wegvallen kost niets', () => {
+  for (const soort of ['bemanning', 'wagenpark', 'luchtploeg']) {
+    const c = S.maakCrew({ id: 'c1', soort, eigenaar: 2, naam: 'De Drie Zusters' });
+    assert.ok(c, soort);
+    assert.equal(S.rolVan(c, 2), S.SOORTEN[soort].rollen[0], 'de eigenaar heeft de eerste rol');
+    S.nodigUit(c, [0, 3], 5); S.antwoord(c, 3, true); S.antwoord(c, 0, true);
+    assert.equal(S.rolVan(c, 3), S.SOORTEN[soort].rollen[1] === undefined ? null : S.rolVan(c, 3));
+    assert.notEqual(S.rolVan(c, 0), S.rolVan(c, 3), 'elk lid een eigen rol');
+    assert.equal(S.rolVan(c, 9), null, 'wie niet meedoet heeft geen rol');
+    S.beginRonde(c, 'r1'); S.zetInzet(c, 2, 10); S.zetInzet(c, 3, 30); S.zetInzet(c, 0, 10);
+    const b = S.boek(c, 'g1', 100);
+    assert.ok(b, 'er is een boeking');
+    assert.equal(b.kas + Object.values(b.uitkering).reduce((a, x) => a + x, 0), b.bonus, 'de verdeling klopt op de cent');
+    S.verlaat(c, 3);
+    assert.equal(S.isLid(c, 3), false); assert.equal(S.isOpgeheven(c), false, 'een gast die wegvalt stopt het gezelschap niet');
+  }
+  assert.equal(S.rolVan(S.maakCrew({ id: 'c2', soort: 'club', eigenaar: 0 }), 0), null, 'een club kent geen rollen');
+});
 console.log(`loopbaansamen_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

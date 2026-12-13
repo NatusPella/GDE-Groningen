@@ -15,6 +15,10 @@
 export const SOORTEN = Object.freeze({
   club: { naam: 'club', vraag: 'Meedoen in mijn club?', kasAandeel: 0.4, inzet: 'minuten' },
   erf: { naam: 'erf', vraag: 'Meedoen op mijn erf?', kasAandeel: 0, inzet: 'hectares' },
+  // #1375, #1376, #1377: samen op een boot, in een wagenpark en in de lucht. Dezelfde regels (eigenaar, teambonus naar inzet, niemand verliest iets bij wegvallen); elke soort heeft rollen.
+  bemanning: { naam: 'bemanning', vraag: 'Meevaren op mijn schip?', kasAandeel: 0.2, inzet: 'zeemijlen', rollen: ['Kapitein', 'Stuurman', 'Dekhulp', 'Machinist'] },
+  wagenpark: { naam: 'wagenpark', vraag: 'Meedoen in mijn wagenpark?', kasAandeel: 0.3, inzet: 'haltes', rollen: ['Lijnchauffeur', 'Invalchauffeur', 'Dispatcher', 'Controleur'] },
+  luchtploeg: { naam: 'luchtploeg', vraag: 'Meevliegen in mijn ploeg?', kasAandeel: 0, inzet: 'minuten', rollen: ['Piloot', 'Navigator', 'Brander', 'Grondploeg'] },
 });
 export const MAX_LEDEN = 4;            // de eigenaar meegeteld (zoals MAX_PER_TEAM bij voetbal)
 export const UITNODIGING_S = 20;       // zo lang staat de vraag open; geen antwoord is nee
@@ -30,6 +34,15 @@ const plek = (x) => (Number.isInteger(x) && x >= 0 && x < 64 ? x : null);
 export function maakCrew({ id, soort = 'club', eigenaar = 0, naam = '' } = {}) {
   if (!SOORTEN[soort] || plek(eigenaar) === null || typeof id !== 'string' || !id) return null;
   return { v: 1, id: id.slice(0, 24), soort, eigenaar, naam: String(naam || '').slice(0, 40), leden: { [eigenaar]: { status: 'mee', sinds: 0 } }, ronde: null, open: {}, kasTotaal: 0, geboekt: [] };
+}
+// De rol van een lid (#1376): de eigenaar is de eerste rol van de soort (kapitein, lijnchauffeur, piloot), de rest volgt op volgorde van aansluiten. Een soort zonder rollen (club, erf) geeft null.
+// Alleen een weergave: een rol geeft geen extra rechten of geld (alle spelers zijn gelijkwaardig); het is wat het scherm en het verhaal noemen.
+export function rolVan(c, slot) {
+  const def = c && SOORTEN[c.soort], rollen = def && def.rollen;
+  if (!rollen || !isLid(c, slot)) return null;
+  const volgorde = [c.eigenaar, ...meeLeden(c).filter((x) => x !== c.eigenaar).sort((a, b) => (c.leden[a].sinds - c.leden[b].sinds) || (a - b))];
+  const i = volgorde.indexOf(slot);
+  return i < 0 ? null : rollen[i % rollen.length];
 }
 export const meeLeden = (c) => (c ? Object.keys(c.leden).map(Number).filter((s) => c.leden[s].status === 'mee').sort((a, b) => a - b) : []);
 export const isLid = (c, slot) => !!c && !!c.leden[slot] && c.leden[slot].status === 'mee';

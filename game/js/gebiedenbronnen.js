@@ -14,10 +14,11 @@ import { lifetimeSnapshot } from './achievements.js';
 import { getProfiel as getLoopbaan } from './loopbaanlive.js';
 import { VAK_IDS } from './loopbaan.js';
 import { SPEL_SLEUTELS } from './gebieden.js';
+import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 
 const pos = (o) => ({ x: Number(o.x), y: Number(o.y) });
 
-function verzamelTaken() {
+export function verzamelTaken() {
   const taken = [];
   for (const m of getMissionList()) {
     taken.push({ id: 'm:' + m.id, soort: 'missie', naam: m.label || m.id, ...pos(m.start), sleutels: ['m:' + m.id] });
@@ -53,6 +54,9 @@ function bekendeSleutels() {
   return s;
 }
 
+// De herkenbare plekken als reservetaak (#1482): gebieden zonder iets te doen krijgen ze (gebieden.js bouwIndeling). Het id is het plekid met p:.
+export const reservePlekken = () => HERKENNINGSPUNTEN.map((h) => ({ id: 'p:' + h.id, soort: 'plek', naam: h.naam, ...pos(h), sleutels: ['p:' + h.id] }));
+
 // De echte grenzen (game/grenzen.json, scripts/world/grenzen.mjs): eenmaal geladen, op dezelfde manier als de andere gegevensbestanden
 // naast index.html. Mislukt het laden, dan zijn er geen gebieden en blijven de taken bewaard.
 let grenzen = null;
@@ -76,6 +80,6 @@ export function maakBron() {
     const taken = verzamelTaken();
     // wachten op de grenzen, en tot de missies en bijbanen er zijn, anders zaait een nieuwe sleutel op een halve lijst
     if (!grenzenKlaar || !taken.some((t) => t.soort === 'missie') || !taken.some((t) => t.soort === 'baan')) return null;
-    return { grenzen, taken, bekend: bekendeSleutels };
+    return { grenzen, taken, reserve: reservePlekken(), bekend: bekendeSleutels };
   };
 }

@@ -16,7 +16,8 @@ import { grensVan } from './grenzen.js';
 import { ankerVan } from './ankerpunten.js';
 
 export const SLEUTEL_VERSIE = 2;     // 2: de indeling is de echte (v1 was wijkpunten, plaatsen en streken): oude beloningen en huizen vervallen
-export const MIN_TAKEN = 2;          // een gebied met minder dan twee dingen te doen is niet te veroveren
+export const MIN_TAKEN = 2;
+export const PLEK_STRAAL = 30;      // m: zo dichtbij telt een herkenbare plek als bezocht          // een gebied met minder dan twee dingen te doen is niet te veroveren
 const MAX_GEDAAN = 2000;
 const MAX_BEZOEKT = 1200;            // de buurten waar je geweest bent (#435); de provincie heeft er ruim 600
 const MAX_ID = 80;
@@ -27,6 +28,8 @@ export const SOORTEN = [
   { id: 'spel', naam: 'Minigames', enkel: 'minigame', meer: 'minigames' },
   { id: 'vondst', naam: 'Vondsten', enkel: 'vondst', meer: 'vondsten' },
   { id: 'geheim', naam: 'Geheimen', enkel: 'geheim', meer: 'geheimen' },
+  // #1482: een herkenbare plek (kerk, molen, kasteel, station) die je bezoekt; alleen een reservetaak voor gebieden die anders niets te doen hebben
+  { id: 'plek', naam: 'Plekken', enkel: 'plek', meer: 'plekken' },
 ];
 const SOORT_IDS = new Set(SOORTEN.map((s) => s.id));
 export const soortInfo = (id) => SOORTEN.find((s) => s.id === id) || null;
@@ -170,6 +173,26 @@ export function bouwIndeling(invoer) {
     for (const sl of taak.sleutels) {
       const arr = ind.perSleutel.get(sl);
       if (arr) arr.push(taak.id); else ind.perSleutel.set(sl, [taak.id]);
+    }
+  }
+  // #1482 (Veroveren in het Ommeland): een gebied met te weinig te doen (Pekela, Stadskanaal en de rest van het Ommeland hadden er nul) krijgt de herkenbare
+  // plekken erin als reservetaken. Een gebied dat al veroverbaar is verandert niet, dus een eerder veroverde buurt blijft veroverd.
+  const reserve = Array.isArray(invoer && invoer.reserve) ? invoer.reserve : [];
+  ind.plekken = [];
+  if (reserve.length && grenzen) {
+    const arm = new Set(ind.gebieden.filter((g) => g.taken.length < MIN_TAKEN).map((g) => g.id));
+    for (const t of reserve) {
+      if (!t || !naamOk(t.id) || t.soort !== 'plek' || !getal(t.x) || !getal(t.y) || ind.taak.has(t.id)) continue;
+      const van = gebiedenVan(ind, t.x, t.y);
+      const lijst = NIVEAUS.map((n) => van[n.id]).filter((id) => id && ind.gebied.has(id));
+      const kleinste = lijst[lijst.length - 1];
+      if (!kleinste || !arm.has(kleinste)) continue;
+      const taak = { id: t.id, soort: 'plek', naam: String(t.naam || t.id).slice(0, 80), x: t.x, y: t.y, sleutels: [t.id] };
+      ind.taak.set(taak.id, taak);
+      ind.perTaak.set(taak.id, lijst);
+      for (const id of lijst) ind.gebied.get(id).taken.push(taak.id);
+      ind.perSleutel.set(t.id, [taak.id]);
+      ind.plekken.push(taak);
     }
   }
   for (const g of ind.gebieden) g.veroverbaar = g.taken.length >= MIN_TAKEN;

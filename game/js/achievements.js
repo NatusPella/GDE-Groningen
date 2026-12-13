@@ -216,6 +216,9 @@ export const ACHIEVEMENTS = [
   { id: 'ski_sprong', cat: 'verkennen', title: 'Hoog en schoon', desc: 'Land een sprong met een draai en een grab', hidden: true },
   { id: 'geheimen_alle', cat: 'verkennen', title: 'Stadjer met geheimen', desc: 'Vind alle 8 geheimpjes van Grunn in één spel', save: 'geheimen', goal: 8, hidden: true },
   { id: 'streek_verzameld', cat: 'verzamelen', title: 'Streekverzamelaar', desc: 'Vind alle vierentwintig streekvondsten van de provincie', set: 'streekverzamel', goal: 24 },
+  // #1482: album-mijlpalen als prestatie (de beloningen in collectrewards.js zitten op 50, 150 en 300; de prestaties op 100 en op het hele album)
+  { id: 'album_100', cat: 'verzamelen', title: 'Stadsgids', desc: 'Zie honderd herkenbare plekken van de provincie en zet ze in je album', set: 'herkenningspunten', goal: 100 },
+  { id: 'album_alles', cat: 'verzamelen', title: 'Het volledige album', desc: 'Zie alle 574 herkenbare plekken van de provincie en zet ze in je album', set: 'herkenningspunten', goal: 574 },
   { id: 'onderdelen_5', cat: 'verzamelen', title: 'Eigen Maaksel', desc: 'Vind alle vijf onderdelen voor de Knutselwagen', set: 'autodelen', goal: 5 },
   { id: 'wrakduiken_3', cat: 'verzamelen', title: 'Waddengeheimen', desc: 'Duik bij alle drie de wrakken in de Wadden en het Lauwersmeer', set: 'wrakvondsten', goal: 3 },
   { id: 'dierenboek', cat: 'verzamelen', title: 'Dierenvriend', desc: 'Zie alle twintig dieren van de provincie en schrijf ze op in je dierenboek', set: 'dierenboek', goal: 20 },

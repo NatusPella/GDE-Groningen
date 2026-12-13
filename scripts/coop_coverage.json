@@ -499,6 +499,7 @@
    "groep": "Werk en vermaak",
    "modules": [
     "loopbaansamen*",
+    "evenementtaken",
     "loopbaanhandel"
    ],
    "eigenaar": "speler",
@@ -604,7 +605,9 @@
     "scripts/parcelcare_test.mjs",
     "scripts/bezitzorg_test.mjs",
     "scripts/bezit_perf_test.mjs",
-    "scripts/multiplayer_pandclaim_test.mjs"
+    "scripts/multiplayer_pandclaim_test.mjs",
+    "scripts/snackcatering_test.mjs",
+    "scripts/coop/snackhandel_net_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -2137,7 +2140,11 @@
    "issue": "#1499"
   }
  ],
- "nietCoopRelevant": [
+  "nietCoopRelevant": [
+  {
+   "glob": "shoreitems",
+   "reden": "Oeveritems voor de shoreBatcher (scene3d.js): alleen tekenwerk van het waterbeeld, geen spelstaat, opslag of netwerk."
+  },
   {
    "glob": "castoutfits",
    "reden": "Kleding van de verhaalcast, afgeleid uit het personageblad (#1366): pure regels op vaste data zonder spelstaat, opslag of netwerk; elke speler leidt dezelfde outfit lokaal af uit hetzelfde blad."

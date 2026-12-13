@@ -21,6 +21,8 @@ import { ACTS as BOSS_ACTS, jelleOffer, trickText } from './jellebaas.js';
 import * as GW from './goodwill.js';
 import { difficultyFactor } from './bezitprijs.js';
 import { rankOf, MAX_RANG } from './snackrang.js';
+import * as SC from './snackcatering.js';
+import { nieuwHd, normaliseerHd } from './snackhandel.js';   // #1378/#1379: de openstaande handel tussen spelers (loopbaanhandel.js)   // #1378: de cateringopdrachten van de wagen
 
 // ---- wagens, upgrades en menu ----
 export const TIERS = {
@@ -80,7 +82,7 @@ export const staffWage = (skill, pct = 0) => Math.round(((90 + 0.6 * clamp(finit
 export const newSnack = () => ({
   v: 1, permits: {}, up: [], rep: 50, lastDay: 0, offerPart: '', recipes: [], rang: 1,
   own: { spot: null, tier: 'klein', from: 11, hours: 10, pr: 1, menu: [...DEFAULT_OFFERINGS], stockDays: 0, stock: {} },
-  fleet: [], received: {}, rival: RV.newRival(),
+  fleet: [], received: {}, rival: RV.newRival(), cat: SC.leeg(0), bak: null, kermis: null, hd: nieuwHd(),
   ev: { pending: null, mods: [], war: null, seq: 0 }, gw: GW.newGw(),
   stats: { days: 0, revenue: 0, net: 0, sold: 0, best: 0, takeovers: 0, refused: 0, answered: 0, had: {} },
 });
@@ -100,6 +102,10 @@ export function normalizeSnack(raw) {
   S.own = { spot: SP.isSpot(o.spot) ? o.spot : null, tier: TIERS[o.tier] ? o.tier : 'klein', from: Math.round(clamp(finite(o.from, 11), 0, 23)), hours: Math.round(clamp(finite(o.hours, 10), 4, 14)),
     pr: Math.round(clamp(finite(o.pr, 1), 0.7, 1.4) * 20) / 20, menu: cleanOfferings(o.menu, S, o.tier), stockDays: Math.round(clamp(finite(o.stockDays, 0), 0, STOCK_MAX)), stock: cleanFarmStock(o.stock, o.pantry) };
   S.received = cleanReceived(raw.received);
+  S.bak = raw.bak && typeof raw.bak === 'object' ? { dag: Math.round(clamp(finite(raw.bak.dag, 0), 0, 1e7)), score: Math.round(clamp(finite(raw.bak.score, 0), 0, 100)) } : null;
+  S.kermis = raw.kermis && typeof raw.kermis === 'object' ? { dag: Math.round(clamp(finite(raw.kermis.dag, 0), 0, 1e7)), plek: Math.round(clamp(finite(raw.kermis.plek, 0), 0, 99)) } : null;
+  S.hd = normaliseerHd(raw.hd);
+  S.cat = SC.normaliseer(raw.cat, S.lastDay);   // een oude save zonder catering krijgt hem leeg
   S.fleet = (Array.isArray(raw.fleet) ? raw.fleet : []).slice(0, MAX_FLEET).filter((w) => w && FLEET_ID.test(String(w.id))).map((w) => ({
     id: w.id, spot: SP.isSpot(w.spot) ? w.spot : null, tier: TIERS[w.tier] ? w.tier : 'klein', mode: w.mode === 'aandeel' ? 'aandeel' : 'loon',
     staff: { id: String((w.staff && w.staff.id) || w.id).slice(0, 24), name: String((w.staff && w.staff.name) || 'Medewerker').slice(0, 24), skill: Math.round(clamp(finite(w.staff && w.staff.skill, 50), 0, 100)) },
@@ -566,16 +572,23 @@ export function helpNeighbourhood(S, spot, kind, day, money) {
 }
 // Een medespeler werkt mee achter het luik van jouw wagen op een plek (de eigenaarskant van bezitcoop.snackShare): jouw wagen verkoopt die dag 8% meer, je naam groeit een tikje
 // en de gast krijgt zijn loon uit nieuw geld (niet van jou af). Hoogstens eenmaal per speldag per plek. Geeft { ok } of { ok: false, why }.
-export function receiveHelper(S, spot, hours, day) {
+export function receiveHelper(S, spot, hours, day, from) {
   const d = Math.floor(finite(day, 0));
   if (!SP.permitHeld(S.permits, spot, d)) return { ok: false, why: 'geen-vergunning' };
   const wagon = S.own.spot === spot ? 'own' : (S.fleet.find((w) => w.spot === spot) || {}).id;
   if (!wagon) return { ok: false, why: 'geen-wagen' };
-  if (finite(S.gw.work[spot], -1) >= d) return { ok: false, why: 'al-gedaan' };
+  // S8 (#1378): samen in één wagen. Een tweede medespeler (een ander slot, `from`) mag dezelfde dag ook meewerken: de wagen verkoopt dan nog een tikje meer. Hoogstens twee helpers
+  // per plek per dag; wie al meewerkte, of een bericht zonder afzender, valt onder de oude regel (één keer per plek per dag). De telling is van vandaag en hoeft niet in de save.
+  const eerste = finite(S.gw.work[spot], -1) < d;
+  const duo = S.duo && S.duo.dag === d && S.duo.spot === spot ? S.duo : null;
+  const slot = Number.isInteger(from) ? from : null;
+  if (!eerste && !(slot !== null && duo && duo.froms.length === 1 && !duo.froms.includes(slot))) return { ok: false, why: 'al-gedaan' };
+  const bonus = eerste ? 0.08 : 0.06;
   S.gw.work[spot] = d;
-  S.ev.mods.push({ k: 'omzet', wagon, until: d, mult: 1 + 0.08 * clamp(finite(hours, 0) / 8, 0, 1), d: 0, ev: 0 });
-  S.rep = Math.round(clamp(S.rep + 0.3, 0, 100) * 10) / 10;
-  return { ok: true };
+  S.duo = eerste ? { dag: d, spot, froms: slot !== null ? [slot] : [] } : { dag: d, spot, froms: [...duo.froms, slot] };
+  S.ev.mods.push({ k: 'omzet', wagon, until: d, mult: 1 + bonus * clamp(finite(hours, 0) / 8, 0, 1), d: 0, ev: 0 });
+  S.rep = Math.round(clamp(S.rep + (eerste ? 0.3 : 0.2), 0, 100) * 10) / 10;
+  return { ok: true, duo: !eerste };
 }
 
 // ---- doelen, mijlpalen en de eindscore ----

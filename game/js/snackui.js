@@ -4,6 +4,7 @@
 
 import * as SL from './snacklive.js';
 import * as SN from './snackvan.js';
+import * as BK from './snackbakronde.js';
 import { PERMIT_DAYS } from './pitch.js';
 import { euro } from './geldtekst.js';
 import { icoon } from './icons.js';
@@ -11,7 +12,7 @@ import { sectionCard, missReason, holdingButton } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
 
-export const sui = { msg: '', confirm: null };
+export const sui = { msg: '', confirm: null, bak: null };
 const STATUS_TEXT = { jij: 'van jou', usmem: 'van Us Mem Snacks', medespeler: 'van een medespeler', vrij: 'vrij' };
 // Kopen is de gele hoofdknop, de rest omlijnd: zonder eigen vorm leken ze lichtgrijze tekst of uitgeschakeld (#1248).
 const HOOFD = new Set(['koop-wagen']);   // één gele knop per scherm: de eerste vergunning zonder standplaats wordt geel in spotsHtml (24-11)
@@ -103,6 +104,19 @@ export function rangHtml(v) {
   return sectionCard('rang', 'vlag', 'Rang en voorraad', `<p data-rang="${r.rang}"><b>${esc(r.titel)}</b> <span class="ds-z-status">rang ${r.rang} van ${r.van}</span></p>${volgende}${goed}`);
 }
 
+// Feesten, bakronde, kermis en handel tussen spelers (#1378). Alles wat een speler hier doet, doet elke speler zelfstandig (host of gast).
+export function feestHtml(v) {
+  if (!v.catering) return '';
+  const c = v.catering, k = v.kermis || {}, h = v.handel || { partners: [], open: [], voorraad: [] };
+  const aanbod = c.aanbod.map((a) => `<div class="bz-rij-tussen" data-feest="${esc(a.id)}"><span><b>${esc(a.label)}</b> ${a.kg} kg in ${a.dagen} speldagen, ${euro(a.bedrag)}</span>${btn('feest-aan', 'Aannemen', ` data-id="${esc(a.id)}"`, c.actief.length >= c.max ? 'Je hebt genoeg feesten lopen' : false)}</div>`).join('') || '<p class="bz-hulp">Vandaag vraagt niemand om catering.</p>';
+  const actief = c.actief.map((a) => `<div class="bz-rij-tussen" data-feest-actief="${esc(a.id)}"><span><b>${esc(a.label)}</b> ${a.kgInWagen} van ${a.kg} kg in de wagen, nog ${a.dagenOver} dagen</span>${btn('feest-lever', 'Leveren', ` data-id="${esc(a.id)}"`, a.kgInWagen < a.kg ? 'Je hebt nog niet genoeg in de wagen' : false)}</div>`).join('');
+  const bak = `<div class="bz-rij-tussen" data-bak><span><b>Bakronde</b> vijf keer op de maat, ongeveer elke zeven tienden van een seconde${sui.bak ? `: slag ${sui.bak.slagen.length + 1} van ${BK.SLAGEN}` : ''}</span>${sui.bak ? btn('bak-slag', 'Nu!') : btn('bak-start', 'Start', '', k.bak ? 'Vandaag al gedaan' : false)}</div>`;
+  const kermis = `<div class="bz-rij-tussen" data-kermis><span><b>Kermiswedstrijd</b> ${k.gedaan ? `vandaag plek ${k.plek}` : k.vandaag ? 'vandaag is het kermis' : 'alleen op een kermisdag'}</span>${btn('kermis', 'Doe mee', '', k.gedaan ? 'Je deed al mee' : !k.vandaag ? 'Er is vandaag geen kermis' : false)}</div>`;
+  const open = h.open.map((o) => `<div class="bz-rij-tussen" data-handel="${esc(o.id)}"><span>${o.rol === 'koper' ? `${esc(o.naam || 'Een medespeler')} biedt ${o.kg} kg ${esc(o.label.toLowerCase())} voor ${euro(o.prijs)}` : o.rol === 'bezig-koper' ? `Je koopt ${o.kg} kg ${esc(o.label.toLowerCase())} voor ${euro(o.prijs)}` : `Jij bood ${o.kg} kg ${esc(o.label.toLowerCase())} voor ${euro(o.prijs)} aan`}${o.borg ? ' (loopt)' : ''}</span>${o.rol === 'koper' && !o.borg ? btn('handel-ja', 'Accepteren', ` data-id="${esc(o.id)}"`) + btn('handel-nee', 'Weigeren', ` data-id="${esc(o.id)}"`) : ''}</div>`).join('');
+  const bied = h.partners.length ? h.partners.map((p) => h.voorraad.filter((g) => g.kg >= 10).map((g) => `<div class="bz-rij-tussen" data-bied="${p.slot}"><span>Bied ${esc(p.naam)} 10 kg ${esc(g.label.toLowerCase())} aan voor ${euro(15)}</span>${btn('handel-bied', 'Bied aan', ` data-id="${esc(g.id)}" data-slot="${p.slot}"`)}</div>`).join('')).join('') : '<p class="bz-hulp">Handelen kan zodra je met anderen speelt. Een voorstel gaat pas door als de ander ja zegt.</p>';
+  return sectionCard('feest', 'vlag', 'Feesten en kermis, en handel', `${aanbod}${actief}${bak}${kermis}<h4 class="m-h3">Handel met medespelers</h4>${open}${bied}`);
+}
+
 // Het pictogram van een standplaats uit zijn naam: een stadion, een station, een markt, een strand of een park; anders een plek.
 export function spotIcon(s) {
   const n = String((s && (s.name || s.short)) || '').toLowerCase();
@@ -172,7 +186,7 @@ export function snackHtml(v) {
   return `${imperium}` +
     // #1249 (hertest 24-11): één korte regel; de standplaatsen staan al in de tegel
     `<p class="mut">${esc(v.rival.name)}: ${v.rival.pand} panden, keten niveau ${v.rival.chain}. Jouw aandeel ${Math.round(v.score.share * 100)}%.</p>${war}${eventHtml(v)}` +
-    (v.own.hasWagon ? ownNieuw(v) : ownHtml(v)) + rangHtml(v) + fleetHtml(v) + spotsHtml(v) + neighbourhoodHtml(v) + sectionCard('doelen', 'vlag', 'Doelen', goals, { count: `${v.goals.filter((g) => g.done).length} van ${v.goals.length}` }) + `<p class="bd-melding" aria-live="polite">${esc(sui.msg)}</p>`;
+    (v.own.hasWagon ? ownNieuw(v) : ownHtml(v)) + rangHtml(v) + feestHtml(v) + fleetHtml(v) + spotsHtml(v) + neighbourhoodHtml(v) + sectionCard('doelen', 'vlag', 'Doelen', goals, { count: `${v.goals.filter((g) => g.done).length} van ${v.goals.length}` }) + `<p class="bd-melding" aria-live="polite">${esc(sui.msg)}</p>`;
 }
 
 // ---- binden ----
@@ -216,6 +230,18 @@ function act(world, d) {
   else if (a === 'uitschuur') say(SL.vulUitSchuur(world, id));
   else if (a === 'help') { if (!ask(a)) say(SL.helpNeighbourhood(world, d.spot, d.kind)); }
   else if (a === 'meewerken') say(SL.workAlong(world, id, 6));
+  else if (a === 'feest-aan') say(SL.neemCateringAan(world, id));
+  else if (a === 'feest-lever') say(SL.leverCatering(world, id));
+  else if (a === 'bak-start') { sui.bak = { t0: performance.now(), slagen: [] }; sui.msg = 'Druk op Nu! op de maat.'; }
+  else if (a === 'bak-slag' && sui.bak) {
+    const i = sui.bak.slagen.length;
+    sui.bak.slagen.push(performance.now() - sui.bak.t0 - BK.maat()[i]);
+    if (sui.bak.slagen.length >= BK.SLAGEN) { const r = SL.bakRonde(world, sui.bak.slagen); sui.bak = null; say(r); }
+  }
+  else if (a === 'kermis') say(SL.kermisDoeMee(world));
+  else if (a === 'handel-ja') say(SL.handelAccepteer(world, id));
+  else if (a === 'handel-nee') say(SL.handelWeiger(world, id));
+  else if (a === 'handel-bied') say(SL.handelVoorstel(world, Number(d.slot), id, 10, 15));
   else if (a === 'menu') say(SL.offeringButton(id));
   else if (a === 'modus') say(SL.zetModus(id, d.mode));
   else if (a === 'antwoord') say(SL.answerEvent(world, d.choice));
