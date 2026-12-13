@@ -4,7 +4,7 @@
 // not a retarder: the engine brake is a number of the gearbox and a key for it is for later. Per vehicle (v.hold), per player;
 // a guest at the wheel does not have it yet (his button byte is full): open point, see the changelog.
 export const HOLD_MIN_MS = 2.5;   // m/s: below this there is nothing to hold (walking pace)
-export const HOLD_BAND = 0.6;     // m/s under the target: full gas; above: nothing; in between feathered
+const HOLD_BAND = 0.6;     // m/s under the target: full gas; above: nothing; in between feathered
 export const HOLD_TEXT = { aan: 'Snelheid vasthouden aan', uit: 'Snelheid vasthouden uit', los: 'Snelheid vasthouden los', geen: 'Te langzaam om vast te houden' };
 
 // The key: on at the current speed, or off. limitMs: the limit of the road (m/s, 0 unknown); the hold never goes above it.

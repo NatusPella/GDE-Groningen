@@ -41,12 +41,25 @@ export function createCaptions() {
 }
 
 // Meld een geluid op afstand dist (m) op tijd now (s). Geeft de nieuwe tekst of null.
-export function pushCaption(state, kind, { sub = '', dist = 0, now = 0 } = {}) {
+// De richting van een geluid ten opzichte van waar je kijkt (#1656), als pijl: boven is recht vooruit. (dx, dz) is het geluid min de
+// luisteraar in kaartvlak, (fx, fz) de kijkrichting van de luisteraar (camera). Dichterbij dan 3 m: geen pijl, het is "hier".
+// De rechterkant is (-fz, fx), zoals bij de camera in three.js met y omhoog.
+const PIJLEN = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+export function richtingPijl(dx, dz, fx, fz) {
+  if (![dx, dz, fx, fz].every(Number.isFinite) || Math.hypot(dx, dz) < 3) return '';
+  const fl = Math.hypot(fx, fz);
+  if (fl < 1e-6) return '';
+  const voor = (dx * fx + dz * fz) / fl, rechts = (dx * -fz + dz * fx) / fl;
+  const hoek = Math.atan2(rechts, voor); // 0 = recht vooruit, positief = naar rechts
+  return PIJLEN[((Math.round(hoek / (Math.PI / 4)) % 8) + 8) % 8];
+}
+
+export function pushCaption(state, kind, { sub = '', dist = 0, now = 0, dir = '' } = {}) {
   const label = labelFor(kind, sub);
   if (!label || dist > HEARD_M) return null;
   if (now - (state.last[label] ?? -1e9) < COOLDOWN_S) return null;
   state.last[label] = now;
-  const text = `[${label}${dist > FAR_M ? ', in de verte' : ''}]`;
+  const text = `[${label}${dir ? ' ' + dir : ''}${dist > FAR_M ? ', in de verte' : ''}]`;
   state.entries = state.entries.filter((e) => e.until > now);
   state.entries.push({ text, until: now + LIFE_S });
   while (state.entries.length > MAX_SHOWN) state.entries.shift();

@@ -7,7 +7,7 @@
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lin = (v, goed, slecht) => clamp(1 - (v - goed) / (slecht - goed), 0, 1); // 1 bij `goed` of beter, 0 bij `slecht` of erger
 
-export const LAND = {
+const LAND = {
   sinkGoed: 1.0, sinkSlecht: 7,       // m/s daalsnelheid bij de grond
   afstandGoed: 25, afstandSlecht: 250, // m van het mikpunt
   lijnGoed: 2, lijnSlecht: 15,         // m naast de middenlijn
@@ -26,7 +26,7 @@ export function stripPositie(strip, x, y) {
 
 export const mikpuntVan = (strip) => Math.min(LAND.mikpunt, (strip && strip.length ? strip.length : 520) * 0.2);
 
-export const woordVoor = (cijfer) => (cijfer >= 9 ? 'boterzacht' : cijfer >= 8 ? 'mooi' : cijfer >= 6.5 ? 'netjes' : cijfer >= 4.5 ? 'kan beter' : 'ruw');
+const woordVoor = (cijfer) => (cijfer >= 9 ? 'boterzacht' : cijfer >= 8 ? 'mooi' : cijfer >= 6.5 ? 'netjes' : cijfer >= 4.5 ? 'kan beter' : 'ruw');
 export const medailleVoor = (cijfer) => (cijfer >= 9 ? 3 : cijfer >= 7.5 ? 2 : cijfer >= 6 ? 1 : 0);
 
 // d: { sink m/s (positief omlaag), speed m/s, stall m/s, strip, x, y, hard }. Geeft null zonder getallen.

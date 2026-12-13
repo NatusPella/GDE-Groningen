@@ -46,13 +46,17 @@ const edges = new Map(); // consumer -> Set(game modules) (alle soorten)
 // Modules in submappen van game/js (vehicle/, audio/, scene3d/, ...) krijgen geen eigen rapportregel, maar
 // tellen wel mee in de grafiek: anders is een module die alleen via vehicle/traffic.js in het spel komt
 // (offstagerun.js, busstop.js) ten onrechte 'bouw-only' en valt hij uit de build.
-const gameSubFiles = new Set(walk(GAMEJS).filter((f) => f.endsWith('.js')));
+const gameSubFiles = new Set(walk(GAMEJS).filter((f) => f.endsWith('.js') && !gameSet.has(f)));
+// #1654: ook de submodules houden bij wie welke export gebruikt, voor `--sub` (alleen een rapport; de drempel telt alleen de modules in game/js zelf)
+const subUses = new Map([...gameSubFiles].map((f) => [f, new Map()]));
 function note(consumer, target, names) {
   if (target === consumer) return;
   if (!gameSet.has(target)) {
     if (!gameSubFiles.has(target)) return;
     if (!edges.has(consumer)) edges.set(consumer, new Set());
     edges.get(consumer).add(target);
+    const sm = subUses.get(target), sc = sm.get(consumer);
+    if (names === '*' || sc === '*') sm.set(consumer, '*'); else sm.set(consumer, new Set([...(sc || []), ...names]));
     return;
   }
   const m = uses.get(target);
@@ -152,6 +156,23 @@ for (const f of gameFiles) {
     return { name: n, state: occ > 1 ? 'intern' : 'dood' };
   });
   report.push({ file: rel(f), kind, users: external.map(rel).sort(), exports: ex.length, unused, namespaceUsed: star });
+}
+
+// --sub: dezelfde meting voor de submodules (vehicle/, audio/, scene3d/, ...): ongebruikte exports per submodule, alleen ter info.
+const subReport = [...gameSubFiles].map((f) => {
+  const cons = subUses.get(f);
+  const src = srcOf.get(f) || fs.readFileSync(f, 'utf8');
+  const ex = exportsOf(src);
+  const star = [...cons.values()].some((v) => v === '*');
+  const usedNames = new Set();
+  for (const v of cons.values()) if (v !== '*') for (const n of v) usedNames.add(n);
+  const unused = star ? [] : ex.filter((n) => !usedNames.has(n));
+  return { file: rel(f), exports: ex.length, users: [...cons.keys()].length, unused };
+}).filter((r) => r.unused.length).sort((a, b) => b.unused.length - a.unused.length);
+if (process.argv.includes('--sub')) {
+  console.log(`game/js submodules: ${gameSubFiles.size} modules, ${subReport.reduce((a, r) => a + r.unused.length, 0)} ongebruikte exports in ${subReport.length} modules (alleen ter info, telt niet mee voor de drempel)`);
+  for (const r of subReport) console.log(`  ${String(r.unused.length).padStart(3)}  ${r.file}: ${r.unused.join(', ')}`);
+  process.exit(0);
 }
 
 // --json=<pad> schrijft het rapport naar een bestand in plaats van naar stdout. Nodig voor de CI:

@@ -30,7 +30,7 @@ export function stapVan(fase, haal) {
 }
 
 const kgTekst = (v) => v.toFixed(v < 1 ? 2 : 1).replace('.', ',') + ' kg';
-const euro = (v) => '€' + Math.round(v).toLocaleString('nl-NL');
+import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 
 // De zin onderin: wat moet je nu doen? De beet is de enige waarbij haast is.
 function watNu(fase, haal, flashSlecht) {

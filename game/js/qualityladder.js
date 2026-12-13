@@ -23,6 +23,12 @@ export const LEVEL_SETTINGS = {
   vlot: { quality: 'hoog', shadows: true, drawDistance: 'normaal', resolution: 1, autoResolution: true, worldDensity: 'druk' },
   hoog: { quality: 'hoog', shadows: true, drawDistance: 'heelver', resolution: 1, autoResolution: true, worldDensity: 'druk' },
 };
+// Effects per quality (#1670): Laag also lightens what the CPU simulates, not only what the GPU draws.
+// fx3d.js (smoke, sparks) keeps fewer live particles; the loose bodies follow BODY_BUDGET (impactclasses.js); local per player, never in the snapshot.
+const FX_SHARE = { laag: 0.5, middel: 0.75, hoog: 1 };
+export const fxShare = (quality) => FX_SHARE[quality] ?? 1;
+export const fxCap = (max, quality) => Math.max(8, Math.round(max * fxShare(quality)));
+
 export const LEVEL_LABELS = { laag: 'Laag', middel: 'Midden', vlot: 'Hoog', hoog: 'Ultra' };
 
 // Device profiles: a level tuned for one kind of machine. They are not steps of the slider; the first start picks one when it

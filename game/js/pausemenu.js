@@ -73,6 +73,7 @@ import { radioIsOn, setRadio, channelList, selectChannel, stepChannel, onChannel
 import { channelPickerHtml } from './radiokeuze.js';
 import { isMuted, toggleMute } from './audio.js';
 import { glyphHtml, resetHintUses } from './prompts.js';
+import { ONE_HAND_PRESETS, ONE_HAND_ORDER, applyOneHandPreset } from './onehandpresets.js';
 import { KEY_ACTIONS, KEY_GROUPS, PAD_REMAPPABLE, PAD_SLOT_NAMES, bindKey, bindButton, physicalKey, defaultKey, physicalButton, isBindableKey, keyName, slotUses, slotUseParts } from './controls.js';
 import { capturePadButton, isPadActive, onPadChange } from './gamepad.js';
 import { mapControlList, stepMapControls, toggleMapControls } from './padmapnav.js';
@@ -1923,12 +1924,17 @@ let bindMsg = '';
 // de speler niets doet).
 let resetBackup = null;
 
+// #1656: voorinstellingen voor één hand (onehandpresets.js); per speler, lokaal
+function onehandRow() {
+  return `<div class="m-acts td-acts pm-onehand">${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(ONE_HAND_PRESETS[n].uitleg)}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
+}
+
 function bindPane(kind, note, extra = '') {
   const titel = kind === 'keys' ? 'Toets wijzigen' : 'Knop wijzigen';
   const kop = kind === 'keys' ? 'Toetsenbord en muis' : 'Controller';
   return `<aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">${kop}</span><h2 class="m-h2 td-h2">${titel}</h2></div>` +
     `<p>${braceKeysHtml(note)}</p>${kind === 'keys' ? '<div class="pm-bind-ook" data-bind-ook hidden><b class="pm-bind-ook-kop"></b><ul></ul></div>' : ''}<p class="pm-status pm-bindmsg g" role="status">${braceKeysHtml(esc(bindMsg))}</p><span class="m-grow"></span>` +
-    `<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
+    `${kind === 'keys' ? onehandRow() : ''}<div class="m-acts td-acts"><button type="button" class="m-bg" data-action="binds-reset-${kind === 'keys' ? 'keys' : 'pad'}">${icon('restart')}Standaard herstellen</button></div>${extra}</aside>`;
 }
 
 // Een actie heeft vaak een hoofdgedaante en daarna varianten per voertuig of minigame
@@ -2632,6 +2638,11 @@ function runAction(a) {
     root.querySelector('[data-reset-undo]').hidden = true;
     const b = root.querySelector('[data-action="reset"]');
     if (b) b.focus();
+  } else if (a === 'binds-preset-rechts' || a === 'binds-preset-links') {
+    const naam = a.slice('binds-preset-'.length);
+    setSetting('keyBinds', applyOneHandPreset(getSettings().keyBinds, naam));
+    setBindMsg(`${ONE_HAND_PRESETS[naam].label}: ${ONE_HAND_PRESETS[naam].uitleg}`);
+    renderBinds();
   } else if (a === 'binds-reset-keys' || a === 'binds-reset-pad') {
     setSetting(a === 'binds-reset-keys' ? 'keyBinds' : 'padBinds', {});
     setBindMsg('Alles staat weer op de standaard.');

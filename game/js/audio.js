@@ -29,11 +29,11 @@ import { updateSkySfx } from './sfx/sky.js';
 import { keysReady, PLANE_KEYS, BOAT_KEYS } from './sfx/aircraft.js';
 import { setScenarioHost, updateScenarioMusic, scenarioPlaying, scenarioKey, scenarioBytes } from './audio/scenario.js';
 import { registerMemSource } from './memwatch.js';
-import { bouwSireneVoice, maakHoornWave } from './audiosirene.js';
+import { bouwSireneVoice, maakHoornWave, sireneToon } from './audiosirene.js';
 import { createParamMemo } from './audio/paramwrite.js';
 import { audioDiag, kiesLatencyHint, leesVorige } from './audiodiag.js';
 import { createNoiseRegistry } from './audio/ruisbronnen.js';
-import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, listenerPos, listenerVel, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
+import { setSpatialHost, makePanner, setPannerPos, distToListener, inverseGain, spatialOut, updateListener, listenerPos, listenerVel, listenerFwd, MAX_DISTANCE, SOURCE_HEIGHT, HRTF_NEAR } from './audio/spatial.js';
 import { MIN_TRACK_S } from './musicpick.js';
 import * as speech from './speech.js';
 import { drunkLevel } from './drunk.js';
@@ -45,7 +45,8 @@ import { rammelInterval } from './studentenfiets.js';
 import { PRESTATIE_GELUID, notenVoor, ruisVoor } from './achievementgeluid.js'; // #840: eigen prestatiegeluid
 import { KEYS } from './storagekeys.js';
 import { loadMuted, createMuteController } from './audiomute.js';
-import { noteSound } from './soundcaptions.js';
+import { noteSound, richtingPijl } from './soundcaptions.js';
+import { PAK_NOTEN } from './lokgeluid.js';
 import { stingNoten, stingDuur, createStingGate } from './stings.js';
 import { GMUSIC_VOLUME, masterGain, musicVolume, musicBusGain, volumeValue } from './sfx/volume.js';
 import { dempMelding, stemNiveau } from './coopgeluid.js';
@@ -71,7 +72,6 @@ const ENGINE_RANGE = 70;
 const SIREN_VOICES = 3;
 const SPEECH_RANGE = 45;
 const SIREN_LOW_FREQ = 440;
-const SIREN_HIGH_FREQ = 587;
 const SIREN_HOLD_MIN = 0.5;
 const SIREN_HOLD_MAX = 0.7;
 
@@ -625,7 +625,7 @@ function playRicochet(x, y) {
 }
 
 function playExplosion(x, y) {
-  noteSound('explosion', { dist: Math.hypot(x - listenerPos.x, y - listenerPos.z) });
+  noteSound('explosion', { dist: Math.hypot(x - listenerPos.x, y - listenerPos.z), dir: richtingPijl(x - listenerPos.x, y - listenerPos.z, listenerFwd.x, listenerFwd.z) });
   const out = spatialOut(x, y, { ref: 10, rolloff: 0.7, prio: 2 });
   if (!out) return;
   duckAmbience(0.75, 1.6);
@@ -2669,6 +2669,7 @@ const RUMBLE = {
   asfalt: { freq: 140, q: 0.6, rate: 1.2, depth: 0.08, gain: 0.005, max: 0.12 },
   fietspad: { freq: 160, q: 0.6, rate: 1.5, depth: 0.12, gain: 0.006, max: 0.13 },
   gras: { freq: 320, q: 0.5, rate: 1.6, depth: 0.55, gain: 0.011, max: 0.26 },
+  grind: { freq: 420, q: 0.7, rate: 2.4, depth: 0.7, gain: 0.012, max: 0.28 },   // zandweg en erf (#1651): knerpend, hoger dan gras
 };
 
 // AudioParam-events only on change (audio/paramwrite.js); paramMemo.stats is the counter for a measuring run
@@ -2789,7 +2790,7 @@ function playAudioEvents(world) {
     const e = q[i];
     const speler = hoofdspeler(world);
     const x = e.x ?? speler.x, y = e.y ?? speler.y;
-    noteSound(e.kind, { sub: e.kind === 'weapon' ? e.sub : e.kind === 'fx' ? e.name : e.kind === 'sample' ? e.key : '', dist: Math.hypot(x - speler.x, y - speler.y) });
+    noteSound(e.kind, { sub: e.kind === 'weapon' ? e.sub : e.kind === 'fx' ? e.name : e.kind === 'sample' ? e.key : '', dist: Math.hypot(x - speler.x, y - speler.y), dir: richtingPijl(x - listenerPos.x, y - listenerPos.z, listenerFwd.x, listenerFwd.z) });
     switch (e.kind) {
       case 'bell': playBell(x, y); break;
       case 'busker': playBusker(x, y, e); break;   // #1316: straatmuzikant en duo
@@ -2890,6 +2891,14 @@ function playAudioEvents(world) {
         if (out) for (let j = 0; j < 6; j++) playTone({ freq: j % 2 ? 900 : 1300, type: 'square', duration: 0.22, gain: 0.07, delay: j * 0.24, out });
         break;
       }
+      case 'lok': {   // #1641: een vondst tinkelt zacht, hoger en luider naarmate je dichterbij komt (lokgeluid.js)
+        const out = spatialOut(x, y, { ref: 6, rolloff: 0.8, range: 60 });
+        if (out) playTone({ freq: clamp(e.freq ?? 1175, 800, 2400), type: 'sine', duration: 0.35, gain: 0.03 + 0.06 * clamp(e.strength ?? 0.3, 0, 1), out });
+        break;
+      }
+      case 'lokpak':   // #1641: het pakken van een vondst, drie noten omhoog
+        for (const n of PAK_NOTEN) playTone({ freq: n.freq, type: 'sine', duration: 0.22, gain: 0.1, delay: n.delay, bus: uiBus, prio: 2 });
+        break;
       case 'notify':
         playTone({ freq: 1568, type: 'sine', duration: 0.3, gain: 0.12, bus: uiBus, prio: 2 });
         playTone({ freq: 2093, type: 'sine', duration: 0.25, gain: 0.09, delay: 0.08, bus: uiBus, prio: 2 });
@@ -3086,8 +3095,9 @@ function updateSiren(dt, world) {
     }
     if (voice.level > 0 && t >= voice.nextToggle) {
       voice.toneHigh = !voice.toneHigh;
-      voice.osc.frequency.setTargetAtTime(voice.toneHigh ? SIREN_HIGH_FREQ : SIREN_LOW_FREQ, t, 0.012);
-      voice.nextToggle = t + hold;
+      const toon = sireneToon(voice.target);
+      voice.osc.frequency.setTargetAtTime(voice.toneHigh ? toon.high : toon.low, t, 0.012);
+      voice.nextToggle = t + hold * toon.hold;
     }
   }
   sirenAudible = sirenState.gain * audible;

@@ -20,8 +20,8 @@ export const TALK_KEY = '0';
 
 export const FEAR_LINES = ['Alsjeblieft, ik wil geen gedoe.', 'Ik heb niks gezien!', 'Blijf bij me uit de buurt, hè?'];
 export const COLD_LINES = ['Wat moet je van mij?', 'Loop maar door, hè.', 'Ik heb weinig met je te maken.'];
-export const COLD_BELOW = 30;           // reputatie waaronder mensen kortaf zijn
-export const WARM_FROM = 60;            // en vanaf hier vriendelijk
+const COLD_BELOW = 30;           // reputatie waaronder mensen kortaf zijn
+const WARM_FROM = 60;            // en vanaf hier vriendelijk
 export const WARM_LINES = ['Fijn dat je even stilstaat.', 'Jou ken ik van de krant, toch? Goeie dingen.', 'Mooi dat je er bent, hoor!'];
 
 const pick = (list, roll) => list[Math.floor(Math.max(0, Math.min(0.999999, Number.isFinite(roll) ? roll : 0)) * list.length)];

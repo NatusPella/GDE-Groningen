@@ -95,7 +95,7 @@ function build() {
 }
 
 // --- open en dicht --------------------------------------------------------------------------------------------------
-export function openTuningWorkshop(w, v, s = {}) { // ook voor de beeldservice (scripts/beeld/scenes.page.js)
+function openTuningWorkshop(w, v, s = {}) { // ook voor de beeldservice (scripts/beeld/scenes.page.js)
   if (!tuneId(v) || !tuneKind(v)) return false;
   world = w; veh = v; site = s;
   if (!root) build();

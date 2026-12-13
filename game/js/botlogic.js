@@ -1,22 +1,13 @@
 // Pure logic of the Spelbot (issue #186): the status schema, the goal
 // follower's steering, stuck detection, the replay format and the run report.
-// No imports and no DOM, so scripts/botlogic_test.mjs runs it in plain Node;
+// Only the seededrandom.js re-export, no DOM, so scripts/botlogic_test.mjs runs it in plain Node;
 // playerapi.js (the page side) and scripts/bot/ (the Node driver) share it.
 
 export const STATUS_VERSION = 1;
 export const REPLAY_VERSION = 1;
 
-// --- seeded random (a fixed seed for the run, mulberry32) ---------------------
-export function seededRandom(seed = 1) {
-  let a = (Number(seed) || 1) >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+// --- seeded random: woont in seededrandom.js (devflags laadt de botlogica niet meer, #1654) ---
+export { seededRandom } from './seededrandom.js';
 
 // --- geometry ---------------------------------------------------------------
 // World angles: atan2(dy, dx) with y to the south; +90 degrees is the right-hand side.

@@ -30,8 +30,8 @@ const tr = { speed: 12 }; toggleHold(tr, 8); ok(tr.hold === 8, 'switching on abo
 tr.hold = 12; limitHold(tr, 6); ok(tr.hold === 6, 'a lower limit pulls the hold down');
 limitHold(tr, 20); ok(tr.hold === 6, 'a higher limit never pushes it up');
 ok(HOLD_MIN_MS > 0 && toggleHold(null) === null, 'no vehicle: nothing');
-ok(C.KEY_ACTIONS.some((k) => k[0] === '0') && C.wheelItemsFor('trekker').flatMap((p) => p.items).some((i) => i.key === '0'), 'the key has a line in Besturing and a place in the wheel');
+ok(C.KEY_ACTIONS.some((k) => k[0] === '-') && C.wheelItemsFor('trekker').flatMap((p) => p.items).some((i) => i.key === '-'), 'the key has a line in Besturing and a place in the wheel');
 const pl = readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8');
-ok(pl.includes("input.wasPressed('0')") && pl.includes('holdThrottle(v, throttle'), 'driveVehicle uses it (source scan)');
+ok(pl.includes("input.wasPressed('-')") && pl.includes('holdThrottle(v, throttle'), 'driveVehicle uses it (source scan)');
 console.log(`snelheidhouden_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

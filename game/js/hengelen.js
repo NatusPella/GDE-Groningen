@@ -56,7 +56,7 @@ function say(w, kind, ttl = 0) {
   if (list) bubble(w, { x: STAND.x, y: STAND.y, name: HENGEL_LINES.who, text: pick(list), h: 2.3, tag: 'hengelen', ttl });
 }
 
-const euro = (v) => '€' + Math.round(v).toLocaleString('nl-NL');
+import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 const kgTekst = (v) => v.toFixed(v < 1 ? 2 : 1).replace('.', ',') + ' kg';
 
 // De hengelhouding van de speler (#437): het lichaam gaat mee met de fase van het hengelen. De houdingen staan in

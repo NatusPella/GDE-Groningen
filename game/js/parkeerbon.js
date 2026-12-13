@@ -8,8 +8,8 @@ import { roadAllowed } from './roadaccess.js';
 
 export const BON_BEDRAG = 25;
 export const BON_NA_S = 60;       // a game hour
-export const BON_STAP_S = 1;      // checked once a second
-export const BON_WEG_M = 12;      // the owner is out of sight: further than this from the vehicle
+const BON_STAP_S = 1;      // checked once a second
+const BON_WEG_M = 12;      // the owner is out of sight: further than this from the vehicle
 export const BON_TEKST = 'Parkeerbon van Hoofdagent Wolthuis: artikel 5, lid 2, geparkeerd op het fietspad';
 
 export const isEigen = (v) => !!v && !!(v.isHeroCar || v.playerOwned) && !v.isBike && !v.isScooter && !v.isBoat && !v.isHeli && !v.isPlane && !v.farm;

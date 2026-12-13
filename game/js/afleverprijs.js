@@ -4,8 +4,8 @@
 // Per player: the fee is paid from the money of whoever asks. Pure.
 export const AFLEVER_MIN = 10;
 export const AFLEVER_MAX = 60;
-export const AFLEVER_VANAF_M = 300;
-export const AFLEVER_VOL_M = 3000;
+const AFLEVER_VANAF_M = 300;
+const AFLEVER_VOL_M = 3000;
 export function afleverPrijs(afstandM) {
   const d = Number.isFinite(afstandM) ? afstandM : 0;
   if (d <= AFLEVER_VANAF_M) return AFLEVER_MIN;

@@ -12,6 +12,7 @@ const DUST = {
   klinkers: [0.74, 0.72, 0.68, 0.22],
   asfalt: [0.7, 0.7, 0.68, 0.2],
   fietspad: [0.7, 0.68, 0.64, 0.2],
+  grind: [0.66, 0.6, 0.48, 0.3],
 };
 export function dustLook(surface, out = [0, 0, 0, 0]) {
   const d = DUST[surface] || DUST.klinkers;

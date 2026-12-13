@@ -3,10 +3,10 @@
 //  - an agent who sees you take a sharp turn without a signal says so (a warning, no money, no star);
 //  - traffic keeps more room behind a vehicle with its hazard lights on (HAZARD_ROOM, used by vehicle/traffic.js).
 // Pure: a driver's state in, a verdict out; no world, no DOM. The state is the driver's own (host and every guest at the wheel).
-export const TURN_WINDOW_S = 2.5;   // the turn is measured over this stretch (an exponential window)
-export const TURN_RAD = 0.9;        // about 50 degrees, over the window: a junction turn, not a bend in the road
-export const SIGNAL_GRACE_S = 4;    // a signal that went out less than this long ago still counts for the turn
-export const MIN_SPEED_MS = 2.5;
+const TURN_WINDOW_S = 2.5;   // the turn is measured over this stretch (an exponential window)
+const TURN_RAD = 0.9;        // about 50 degrees, over the window: a junction turn, not a bend in the road
+const SIGNAL_GRACE_S = 4;    // a signal that went out less than this long ago still counts for the turn
+const MIN_SPEED_MS = 2.5;
 export const HAZARD_ROOM = 1.6;     // the following gap behind a vehicle with its hazard lights on is 60% wider
 
 const turnOf = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };

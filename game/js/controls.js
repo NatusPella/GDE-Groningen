@@ -30,7 +30,7 @@ export const KEY_ACTIONS = [
   ['t', 'Samen spelen: het wiel met snelle zinnen, emotes en doel delen (controller: X); trekker: hef omhoog of omlaag', 'actie'],
   ['q', 'Achterom kijken; skûtsje: zeil aanhalen; vliegtuig: roer links', 'actie'],
   ['z', 'Skûtsje: zeil vieren', 'actie'],
-  ['0', 'Snelheid vasthouden aan of uit (gas of rem laat los); op de trekker en in de truck een rustig stuk rijden', 'actie'],
+  ['-', 'Snelheid vasthouden aan of uit (gas of rem laat los); op de trekker en in de truck een rustig stuk rijden', 'actie'],
   ['h', 'Toeteren; te voet in een sessie bij een inbraak van een medespeler: de bewoner afleiden (met Shift: de inbreker waarschuwen)', 'actie'],
   ['l', 'Zwaailicht en sirene', 'actie'],
   ['[', 'Richtingaanwijzer links (nog eens: uit)', 'actie'],
@@ -548,7 +548,7 @@ export const WHEEL_ITEMS = Object.freeze([
   { id: 'kadedienst', key: 'g', label: 'Kadedienst starten', group: 'spelen', ctx: ['vehicle'], rondvaartboot: true },
   // een losse trekker (voertuigbediening.js, golf4-g1 B5): T (hef) zit op LB, de aftakas (G) staat in het wiel
   { id: 'aftakas', key: 'g', label: 'Aftakas van de trekker', group: 'spelen', ctx: ['vehicle', 'vehicleManual'], trekker: true },
-  { id: 'vasthouden', key: '0', label: 'Snelheid vasthouden', group: 'spelen', ctx: ['vehicle', 'vehicleManual', 'bus', 'trekker'] },
+  { id: 'vasthouden', key: '-', label: 'Snelheid vasthouden', group: 'spelen', ctx: ['vehicle', 'vehicleManual', 'bus', 'trekker'] },
   { id: 'cabinecamera', key: 'c', label: 'Cabinecamera', group: 'spelen', ctx: ['train'] },
   { id: 'slaan', key: '1', label: 'Slaan', group: 'wapens', ctx: WV },
   { id: 'pistool', key: '2', label: 'Pistool', group: 'wapens', ctx: WV },

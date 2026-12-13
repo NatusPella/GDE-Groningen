@@ -74,5 +74,14 @@ t('#497: audio.js gebruikt de module en heeft geen tweede golf meer', () => {
   assert.doesNotMatch(a, /let brassWave = null;/);
 });
 
+t('#1651: politie, ambulance en eigen sirene hebben elk een eigen toon, en de ambulance wisselt trager', () => {
+  const p = A.sireneToon({ isPolice: true }), a = A.sireneToon({ isAmbulance: true }), e = A.sireneToon({ sirenOn: true });
+  assert.notEqual(p.low, a.low); assert.notEqual(p.low, e.low); assert.notEqual(a.high, e.high);
+  assert.ok(a.hold > p.hold && e.hold < p.hold);
+  assert.ok(a.low > p.low && p.low > e.low, 'ambulance hoger, eigen lager');
+  assert.equal(A.sireneToon(null), A.SIRENE_TONEN.politie);
+  assert.match(bron('audio.js'), /sireneToon\(voice\.target\)/, 'audio.js kiest de toon per eenheid');
+});
+
 console.log(`audiosirene_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

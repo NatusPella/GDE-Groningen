@@ -6,7 +6,7 @@
 // Pure apart from the alarm tick, which works on the vehicles of a world. Host and every guest use the same functions: a guest has
 // his own jiggle state per slot and the same time.
 export const KRAAK_S = 1.2;       // the jiggling before a car opens
-export const KRAAK_GELDIG_S = 6;  // after this long without the second press the jiggling starts over
+const KRAAK_GELDIG_S = 6;  // after this long without the second press the jiggling starts over
 export const ALARM_S = 8;
 export const ALARM_TEKST = {
   morrel: 'Je morrelt aan het slot. Nog een keer {E}.',

@@ -47,3 +47,18 @@ export function bouwSireneVoice({ ctx, bestemming, maakPanner, laagFrequentie })
 
   return { osc, gain, panner, target: null, level: 0, toneHigh: false, nextToggle: Math.random() * 0.6 };
 }
+
+// Drie sirenes die je uit elkaar hoort (#1651): de politie het bekende paar, de ambulance een hoger en trager paar,
+// een door de speler aangezet zwaailicht lager en sneller. low/high in Hz, hold = factor op de wisseltijd.
+// Het type van een eenheid staat in de snapshot (isPolice, isAmbulance), dus een gast hoort bij anderen dezelfde toon.
+export const SIRENE_TONEN = {
+  politie: { low: 440, high: 587, hold: 1 },
+  ambulance: { low: 523, high: 698, hold: 1.35 },
+  eigen: { low: 392, high: 523, hold: 0.8 },
+};
+export function sireneToon(v) {
+  if (!v) return SIRENE_TONEN.politie;
+  if (v && v.isAmbulance) return SIRENE_TONEN.ambulance;
+  if (v && v.isPolice) return SIRENE_TONEN.politie;
+  return SIRENE_TONEN.eigen;
+}

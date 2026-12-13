@@ -140,7 +140,7 @@ const VIEWER_GROUP = 'garage-viewer';
 // how far one arrow press turns the model (rad); the drag follows the pointer
 const TURN_STEP = 0.4;
 
-const euro = (n) => `€${Number(n).toLocaleString('nl-NL')}`;
+import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 const shownList = (list) => garageShown(list, view);
 
 // the card's status line: where it is, its price, or the lock

@@ -15,6 +15,7 @@
 // (humorCandidates) voor het humorpanel, en tellen niet mee in de score.
 
 import { simulateRecords, analyseRecords } from './cutscene_measure.mjs';
+import { DEKKING_REGELS, checkDekking } from './cutscene_dekking.mjs';
 
 export const ERNST ={ blokkerend: 'blokkerend', belangrijk: 'belangrijk', nit: 'nit' };
 const GEWICHT = { blokkerend: 25, belangrijk: 8, nit: 1 };
@@ -65,6 +66,12 @@ export const RULES = {
   'CS-C17': { categorie: 'camera', ernst: 'belangrijk', laag: 'lint', titel: 'Camera door of vlak langs een object', uitleg: 'Langs het hele camerapad (0,1 s) zit de camera niet in een prop of voertuig van de scène, gaat hij er tussen twee beelden niet doorheen en komt hij er niet binnen de nabije-clip (0,35 m) van; de wereld (gebouwen, bomen, geparkeerde voertuigen) toetst scripts/qa/cutscene_wereld_audit.mjs.' },
   'CS-T11': { categorie: 'tekst', ernst: 'belangrijk', laag: 'lint', titel: 'Ondertitel te kort in beeld', uitleg: 'De werkelijke tijd van een ondertitel (tot de volgende regel begint) geeft hooguit 20 tekens per seconde.' },
   'CS-V06': { categorie: 'visueel', ernst: 'belangrijk', laag: 'lint', titel: 'Loopt door een object', uitleg: 'Een lopend personage loopt niet door een prop of door een ander personage heen.' },
+  // --- dekking (#1659, lib/cutscene_dekking.mjs): structuur van de shotlijst, alleen nits
+  'CS-C18': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C18'].titel, uitleg: DEKKING_REGELS['CS-C18'].uitleg },
+  'CS-C19': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C19'].titel, uitleg: DEKKING_REGELS['CS-C19'].uitleg },
+  'CS-C20': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C20'].titel, uitleg: DEKKING_REGELS['CS-C20'].uitleg },
+  'CS-C21': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C21'].titel, uitleg: DEKKING_REGELS['CS-C21'].uitleg },
+  'CS-C22': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C22'].titel, uitleg: DEKKING_REGELS['CS-C22'].uitleg },
   // --- smaak (nooit een oordeel; alleen structuur en labels)
   'CS-H01': { categorie: 'smaak', ernst: 'nit', laag: 'lint', titel: 'Grap uitgelegd', uitleg: 'Een regel legt een voorgaande grap uit ("dat was een grap", "haha, snap je") en doodt hem; structuur, geen smaakoordeel.' },
   'CS-H02': { categorie: 'smaak', ernst: 'nit', laag: 'lint', titel: 'Geen ruimte na de punch', uitleg: 'Na een kort punch-antwoord komt de volgende regel binnen 0,2 s zonder reactie in beeld (geen stilte, geen reactieshot).' },
@@ -807,6 +814,7 @@ export function lintUnit(unit, ctx = {}) {
   try { v.push(...checkCamera(unit)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'bemonsteren faalde: ' + String(e.message || e).slice(0, 120))); }
   try { v.push(...projectieVondsten(unit, v)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'projectiemeting faalde: ' + String(e.message || e).slice(0, 120))); }
   try { v.push(...checkVisual(unit)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'visuele controle faalde: ' + String(e.message || e).slice(0, 120))); }
+  try { v.push(...checkDekking(unit, { tijdVan, sampleScene, shotsVan, shotType }).map((d) => vondst(unit, d.regel, d.bericht))); } catch (e) { v.push(vondst(unit, 'CS-C08', 'dekkingscontrole faalde: ' + String(e.message || e).slice(0, 120))); }
   try { v.push(...checkRegie(unit), ...checkLeestijd(unit)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'regiecontrole faalde: ' + String(e.message || e).slice(0, 120))); }
   return v;
 }

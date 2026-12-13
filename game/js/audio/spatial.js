@@ -17,6 +17,7 @@ export function setSpatialHost(h) { host = h; }
 // kroegmuziek, de fietsspeakers en de Doppler van sirenes rekenden alsof de luisteraar in de oorsprong stond).
 export const listenerPos = { x: 0, y: 0, z: 0 };
 export const listenerVel = { x: 0, y: 0 };
+export const listenerFwd = { x: 1, z: 0 }; // kijkrichting van de luisteraar in het kaartvlak (x en z van de camera), voor de pijl in de geluidsondertitels (#1656)
 
 export function makePanner({ ref = 5, rolloff = 1, model = 'HRTF', maxDist = MAX_DISTANCE } = {}) {
   const p = host.ctx().createPanner();
@@ -113,6 +114,7 @@ export function updateListener(world) {
     upScratch[0] = 0; upScratch[1] = 1; upScratch[2] = 0;
     fwd = fwdScratch; up = upScratch;
   }
+  listenerFwd.x = fwd[0]; listenerFwd.z = fwd[2];
   const v = p.inVehicle;
   listenerVel.x = v ? Math.cos(v.angle) * v.speed : (p.vx || 0);
   listenerVel.y = v ? Math.sin(v.angle) * v.speed : (p.vy || 0);

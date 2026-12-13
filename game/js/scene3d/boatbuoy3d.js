@@ -3,6 +3,7 @@
 // namen, dezelfde volgorde, dezelfde commentaren. Pure functie van (mesh, v, world, dt),
 // geen import terug naar scene3d.js.
 import { boatHullProfile } from '../models3d_vehicles.js';
+import { zeilRol } from '../zeilbeeld.js';
 import { waterIndexAt } from '../waterindex.js';
 import { waterSwellAt, waterSwellAmp } from '../water3d.js';
 import { golfWip } from '../golven.js';
@@ -54,7 +55,7 @@ export function animateBoat(mesh, v, world, dt) {
   const heel = Math.max(-0.08, Math.min(0.08, st.yaw * Math.abs(v.speed) * 0.025 * planing * resp));
   const wip = golfWip(v, time);
   const pitchT = Math.atan2(hB - hS, 2 * xb) * resp + trim + Math.sin(time * 1.1 + seed) * 0.006 + wip.pitch;
-  const rollT = Math.atan2(hP - hR, W) * Math.min(1, resp * 1.4) * 0.8 + heel + Math.sin(time * 1.4 + seed * 0.7) * 0.008 + wip.roll;
+  const rollT = Math.atan2(hP - hR, W) * Math.min(1, resp * 1.4) * 0.8 + heel + Math.sin(time * 1.4 + seed * 0.7) * 0.008 + wip.roll + zeilRol(v); // #1636: de helling en het omslaan van de zeilboot
   const heaveT = (hB + hS + hP + hR + h0 * 2) / 6 * (0.6 + 0.4 * resp) + (BOAT_LIFT[kind] || 0) + (BOAT_PLANE[kind] || 0) * speedT * speedT;
   st.pitch += (pitchT - st.pitch) * k;
   st.roll += (rollT - st.roll) * k;

@@ -2465,6 +2465,18 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "wegdekklank",
+   "reden": "Golf 7 #1651: pure keuze van het wegdekgeluid (klinkers, grind) uit het wegdek onder je eigen voertuig; elke speler hoort zijn eigen weg, niets over het net."
+  },
+  {
+   "glob": "snaprem",
+   "reden": "Golf 7 #1669: pure regel die de snapshotfrequentie van de verbinding naar een trage gast verlaagt; draait aan de kant die de snapshot verstuurt, geen spelstaat of opslag, geen hostrecht over spelers."
+  },
+  {
+   "glob": "lokgeluid",
+   "reden": "Golf 7 #1641: pure klankkeuze van het lokgeluid (eierbal) uit de eigen verzamelingen; elke speler hoort zijn eigen klank, niets in de snapshot, geen hostrecht."
+  },
+  {
    "glob": "ochtendkaart",
    "reden": "Ochtendkaart (#1623): pure regels voor een kaartje per speler uit de eigen kalender; niets bewaard of verstuurd (golf7-wens-6)."
   },
@@ -2523,6 +2535,30 @@
   {
    "glob": "dedupeguard",
    "reden": "Golf 7 (#1591): pure teller die bepaalt wanneer dubbele voertuigen worden weggewerkt; draait bij wie de wereld simuleert, geen spelstaat of netwerk, geen hostrecht."
+  },
+  {
+   "glob": "voorspelling",
+   "reden": "Golf 7 #1669: pure kern voor de eigen voorspelling van een gast en de snapshotrem; nog niet aan het net gekoppeld (komt in een vervolgissue met de beeldlus en echte metingen), dus nu geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "zeilbeeld",
+   "reden": "Golf 7 #1636: pure rol (helling en omslaan) uit de bestaande velden van de boot; elke speler tekent de boten uit dezelfde momentopname, geen nieuw veld, geen hostrecht."
+  },
+  {
+   "glob": "bewegingsbonus",
+   "reden": "Golf 7 #1641: de bewegingsbonus van de eigen verzamelingen (adem, loopsnelheid), per speler en lokaal berekend uit de eigen save; niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "seededrandom",
+   "reden": "Golf 7 #1654: pure seed-functie (mulberry32), dezelfde reeks bij dezelfde seed voor elke speler; geen spelstaat, opslag of netwerk."
+  },
+  {
+   "glob": "onehandpresets",
+   "reden": "Golf 7 #1656: pure voorinstellingen voor de toetsindeling van dit apparaat (setting keyBinds); lokaal per speler, niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "speellijsten*",
+   "reden": "Golf 7 #1672: speellijsten van eigen prestaties (per apparaat, zoals de prestaties) met een eenmalige beloning in de eigen portemonnee; een gast telt zijn eigen uitdagingen, niets in de snapshot, geen hostrecht."
   },
   {
    "glob": "sportplekken",

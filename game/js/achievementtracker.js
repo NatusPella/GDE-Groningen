@@ -1,3 +1,4 @@
+import { lokTick, maakLokStaat } from './lokgeluid.js';
 import { hoofdspeler } from './players.js';
 // Polling detectors for achievements.js: reads world state every frame, so
 // the other systems only need hooks for things that leave no trace (shops,
@@ -11,7 +12,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import {
   initAchievements, recordStat, setStatMax, recordUnique, unlockAchievement, recordMissionResult,
   getSaveSet, addToSaveSet, isUnlocked, hasUnique, MISSION_GOALS, GOLD_DAMAGE, SILVER_DAMAGE, MEDALS, EIERBAL_TOTAL, formatMissionTime,
-  ACHIEVEMENTS, getAchievementSummary, setStatListener, setUniekListener, achievementsGated, lifetimeSnapshot,
+  ACHIEVEMENTS, getAchievementSummary, setStatListener, setUniekListener, setUnlockListener, achievementsGated, lifetimeSnapshot,
   setGebiedStand,
 } from './achievements.js';
 import { vehicleContacts } from './vehicle.js';
@@ -26,6 +27,7 @@ import { nitroFill } from './vehicle/nitro.js'; // Bruis: rakelings vult de nitr
 import { makeDriveFeel, driveFeelHit, driveFeelJump, driveFeelNear, nearText, jumpText } from './rakelings.js'; // rakelings and the jump bonus: one rule set for every driver (multiplayerfeel.js runs it for guests)
 import { chipPopup } from './stunthud.js';
 import { noteMoney } from './finance.js';
+import { speellijstOpPrestatie } from './speellijstenlive.js';
 import { initVisboek } from './visboeklive.js';
 import { initLoopbaan, loopbaanOpStat, loopbaanKm, loopbaanTel, getProfiel } from './loopbaanlive.js';
 import { initGebieden, updateGebieden, gebiedenOpVondst, getOverzicht, bezoekPlek } from './gebiedenlive.js';
@@ -114,6 +116,7 @@ export function initAchievementTracker(w) {
   setStatListener(loopbaanOpStat);
   initGebieden({ gate: achievementsGated, bron: maakBron(w) }); // gebieden veroveren (#414)
   setUniekListener(gebiedenOpVondst);
+  setUnlockListener(speellijstOpPrestatie); // #1672: de speellijsten van het zomerprogramma
   setGebiedStand(gebiedStand); // de ringen bij de prestaties van buurt tot provincie (#435)
   contactCursor = vehicleContacts.head;
   w.onRespawn.push((ww, { busted }) => {
@@ -505,8 +508,10 @@ function initEierballen(w) {
   scene.add(eggGroup);
 }
 
+const lokStaat = maakLokStaat();
 function updateEierballen(dt, w, p, pv) {
   const found = getSaveSet('eierballen');
+  let dichtst = Infinity, dichtstE = null;   // #1641: de dichtstbijzijnde nog niet gevonden eierbal, voor het lokgeluid
   for (const e of eggs) {
     const has = found.has(e.id);
     const d = Math.hypot(e.x - p.x, e.y - p.y);
@@ -518,6 +523,7 @@ function updateEierballen(dt, w, p, pv) {
         b.position.y = 0.75 + Math.sin(w.time * 2.2 + e.phase) * 0.12;
       }
     }
+    if (!has && d < dichtst) { dichtst = d; dichtstE = e; }
     if (has || d > (pv ? EIERBAL_REACH_VEHICLE : EIERBAL_REACH)) continue;
     if (pv && pv.isBoat) continue;
     addToSaveSet(w, 'eierballen', e.id);
@@ -530,7 +536,9 @@ function updateEierballen(dt, w, p, pv) {
     if (all) w.addMessage(`Alle ${EIERBAL_TOTAL} eierballen gevonden! Smakelijk.`, 3);
     showCard(w, { kind: 'prestatie', kicker: card.kicker, title: card.title, body: card.body, duration: 7, key: 'eierbal-' + e.id, voice: false });
     const q = w.audioEvents || (w.audioEvents = []);
-    if (q.length < 64) q.push({ kind: 'notify', x: e.x, y: e.y });
+    if (q.length < 64) q.push({ kind: 'lokpak', x: e.x, y: e.y });
   }
+  const lok = lokTick(lokStaat, dt, dichtst, { voet: !pv });
+  if (lok && dichtstE && w.audioEvents && w.audioEvents.length < 64) w.audioEvents.push({ kind: 'lok', x: dichtstE.x, y: dichtstE.y, strength: lok.strength, freq: lok.freq });
 }
 

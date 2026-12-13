@@ -89,7 +89,7 @@ Wiel, Samen spelen: Snelle zinnen (T, alleen Samen spelen).
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (0).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 
@@ -115,7 +115,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (0).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Lak of garagemenu (R), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -141,7 +141,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Busdienst overnemen (G), Snelheid vasthouden (0).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Busdienst overnemen (G), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen), Snelle zinnen (T, alleen Samen spelen).
 
@@ -193,7 +193,7 @@ Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen sp
 | D-pad ← | Richtingaanwijzer links | [ |  |
 | D-pad → | Richtingaanwijzer rechts | ] |  |
 
-Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Snelheid vasthouden (0).
+Wiel, Spelen: Kaart (M), Andere kleren (6), Filmcamera (V), Eerste persoon (C), Routepunt naar je doel (5), Alarmlichten (P), Verhaalstap overslaan (O), Snelheid vasthouden (-).
 Wiel, Radio: Radio aan of uit (Shift + N), Volgende zender (N), Vorige zender (Alt + N), Zenders kiezen (N vasthouden).
 Wiel, Samen spelen: Kom hier (7, alleen Samen spelen), Help! (8, alleen Samen spelen), Kijk daar (9, alleen Samen spelen).
 

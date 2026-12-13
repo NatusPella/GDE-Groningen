@@ -464,7 +464,8 @@ export function kaartSoort(s) {
   return s.kunKopen ? 'perceel-koop' : 'perceel-huur';
 }
 
-export const euro = (n) => `€${Math.round(n).toLocaleString('nl-NL')}`;
+import { euro } from './geldtekst.js';
+export { euro };
 export function kaartOnderschrift(s) {
   const d = s.def;
   const basis = `${d.soort === 'akker' ? 'Akker' : d.soort === 'boomgaard' ? 'Boomgaard' : 'Weiland'}, ${String(d.ha).replace('.', ',')} ha, bodem ${bodemNaam(d.bodem)}`;

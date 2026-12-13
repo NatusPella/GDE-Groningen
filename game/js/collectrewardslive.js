@@ -5,7 +5,8 @@
 import { getSaveSet, uniqueCount } from './achievements.js';
 import { devWarn } from './devwarn.js';
 import { givePiece } from './clothing.js';
-import { earnedRewards, newlyEarned, rewardText, lookLock, paintLock, souvenirsOf, rewardSummary } from './collectrewards.js';
+import { setBewegingsBonus, getBewegingsBonus } from './bewegingsbonus.js';
+import { bewegingsBonus, bewegingsTekst, earnedRewards, newlyEarned, rewardText, lookLock, paintLock, souvenirsOf, rewardSummary } from './collectrewards.js';
 import { collectHook } from './latehooks.js';
 import { wijkenVol } from './cityfinds.js';
 import { getOverzicht as gebiedenOverzicht } from './gebiedenlive.js';
@@ -41,6 +42,10 @@ export function syncCollectRewards(w, { force = false } = {}) {
   const sig = signature(have);
   if (!force && sig === lastSig) return [];
   lastSig = sig;
+  const bb = bewegingsBonus(have); // #1641: een trede ademt langer en loopt een tikje sneller
+  const vorige = getBewegingsBonus().trede;
+  setBewegingsBonus(bb);
+  if (bb.trede > vorige && vorige >= 0 && seen !== null && w && typeof w.addMessage === 'function') w.addMessage(bewegingsTekst(bb), 6, { kind: 'prestatie', kicker: 'Beloning', key: 'beweging-' + bb.trede });
   for (const r of earnedRewards(have)) if (r.kind === 'kleding') { givePiece('tammo', r.piece); givePiece('anita', r.piece); }
   const souv = souvenirsOf(have).join(',');
   const souvChanged = souv !== souvenirSig;
