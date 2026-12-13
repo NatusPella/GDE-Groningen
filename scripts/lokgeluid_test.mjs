@@ -1,0 +1,21 @@
+// Het lokgeluid van een vondst (#1641): node scripts/lokgeluid_test.mjs
+import fs from 'node:fs';
+import { lokPlan, lokTick, maakLokStaat, LOK_R, LOK_MIN, PAK_NOTEN } from '../game/js/lokgeluid.js';
+let fails = 0;
+const ok = (c, n) => { if (!c) { fails++; console.log('FAIL ' + n); } };
+ok(lokPlan(LOK_R + 1) === null && lokPlan(LOK_MIN - 0.1) === null && lokPlan(NaN) === null && lokPlan(Infinity) === null, 'buiten bereik of vlakbij: stil');
+const ver = lokPlan(38), dicht = lokPlan(5);
+ok(ver && dicht && dicht.interval < ver.interval && dicht.strength > ver.strength && dicht.freq > ver.freq, 'dichterbij: vaker, luider, hoger');
+ok(ver.interval <= 3.6 && dicht.interval >= 0.9 && ver.strength >= 0.2 && dicht.strength <= 1, 'binnen de grenzen');
+const st = maakLokStaat();
+let pings = 0;
+for (let i = 0; i < 600; i++) if (lokTick(st, 1 / 60, 20)) pings++;
+ok(pings >= 4 && pings <= 8, 'op 20 m binnen tien seconden een paar tikken: ' + pings);
+ok(lokTick(st, 1, 20, { voet: false }) === null && st.t === 0, 'in een voertuig tinkelt er niets');
+ok(lokTick(maakLokStaat(), 0.01, 100) === null, 'te ver: niets');
+ok(PAK_NOTEN.length === 3 && PAK_NOTEN[0].freq < PAK_NOTEN[2].freq, 'het pakken gaat omhoog');
+const bron = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
+ok(/kind: 'lokpak'/.test(bron('achievementtracker.js')) && /kind: 'lok'/.test(bron('achievementtracker.js')), 'de eierbal geeft lok en pak door');
+ok(/case 'lok':/.test(bron('audio.js')) && /case 'lokpak':/.test(bron('audio.js')), 'audio.js speelt ze af');
+console.log(fails ? `${fails} gefaald` : 'lokgeluid_test OK');
+process.exit(fails ? 1 : 0);

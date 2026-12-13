@@ -44,6 +44,7 @@ import { PRESTATIE_GELUID, notenVoor, ruisVoor } from './achievementgeluid.js'; 
 import { KEYS } from './storagekeys.js';
 import { loadMuted, createMuteController } from './audiomute.js';
 import { noteSound, richtingPijl } from './soundcaptions.js';
+import { PAK_NOTEN } from './lokgeluid.js';
 import { stingNoten, stingDuur, createStingGate } from './stings.js';
 import { GMUSIC_VOLUME, masterGain, musicVolume, musicBusGain, volumeValue } from './sfx/volume.js';
 import { dempMelding, stemNiveau } from './coopgeluid.js';
@@ -2847,6 +2848,14 @@ function playAudioEvents(world) {
         if (out) for (let j = 0; j < 6; j++) playTone({ freq: j % 2 ? 900 : 1300, type: 'square', duration: 0.22, gain: 0.07, delay: j * 0.24, out });
         break;
       }
+      case 'lok': {   // #1641: een vondst tinkelt zacht, hoger en luider naarmate je dichterbij komt (lokgeluid.js)
+        const out = spatialOut(x, y, { ref: 6, rolloff: 0.8, range: 60 });
+        if (out) playTone({ freq: clamp(e.freq ?? 1175, 800, 2400), type: 'sine', duration: 0.35, gain: 0.03 + 0.06 * clamp(e.strength ?? 0.3, 0, 1), out });
+        break;
+      }
+      case 'lokpak':   // #1641: het pakken van een vondst, drie noten omhoog
+        for (const n of PAK_NOTEN) playTone({ freq: n.freq, type: 'sine', duration: 0.22, gain: 0.1, delay: n.delay, bus: uiBus, prio: 2 });
+        break;
       case 'notify':
         playTone({ freq: 1568, type: 'sine', duration: 0.3, gain: 0.12, bus: uiBus, prio: 2 });
         playTone({ freq: 2093, type: 'sine', duration: 0.25, gain: 0.09, delay: 0.08, bus: uiBus, prio: 2 });
