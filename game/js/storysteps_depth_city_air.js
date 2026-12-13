@@ -4,7 +4,7 @@
 const p = (after, id, ch, area, goal, fn, figure, knows) => ({ after, step: { id, ch, area, goal, fn, figure, knows } });
 
 export const DIEPTE_PLAN = [
-  p('N9', 'd10x-tjeerd', 10, 'stad', 'Praat met wijkagent Tjeerd Bolhuis bij de flat in Paddepoel.', 'Tjeerd Bolhuis zoekt twee Stadjers in het zwart, herkent ze, en zag niets.', null, 'De wijkagent kijkt de andere kant op omdat hij ze aardig vindt.'),
+  p('N9', 'd10x-tjeerd', 10, 'stad', 'Praat met wijkagent Tjeerd Bolhuis bij de flat in Paddepoel.', 'Tjeerd Bolhuis zoekt twee Stadjers met een oud busje, herkent ze, en zag niets.', null, 'De wijkagent kijkt de andere kant op omdat hij ze aardig vindt.'),
   p('d10x-tjeerd', 'd10x-wijkronde', 10, 'stad', 'Doe drie rondes BOA voor een dag in de wijk.', 'Tammo en Tessa lopen een ochtend mee met de wijkagent: boetes waar het moet, een praatje waar het kan.', null, 'Handhaven is vooral kijken naar wie er woont.'),
   p('N12', 'd10x-koelkast', 10, 'stad', 'Lees de nieuwe kolom op de lijst op de koelkast.', 'Tessa tekent een kolom bij de lijst WIE KAN WAT: SAMEN.', null, 'De lijst heeft nu een kolom voor wat ze samen kunnen.'),
   p('h10-euroborg', 'd10x-avond', 10, 'stad', 'Speel de thuiswedstrijd bij de Euroborg.', 'Tessa speelt de wedstrijd uit; Tammo regelt jassen, water en een plek voor Hilbrand.', null, 'Tessa en Tammo doen het werk samen: zij speelt, hij regelt.'),

@@ -61,7 +61,7 @@ export const CATEGORIES = [
 export const MISSION_GOALS = [
   { name: 'Berend telt de krassen', gold: 55, silver: 77, wanted: 1, extra: ['Geen schampje', 'Lever Berends bakkie af zonder ook maar één tikje'] },
   { name: 'Iets met de Grote Markt', gold: 28, silver: 39, wanted: 5, extra: ['Kijkcijferrecord', 'Haal de uitzending binnen 20 seconden: Jelmer breekt alle records'] },
-  { name: 'Wind tegen, beide kanten op', gold: 248, silver: 297, wanted: 1, extra: ['Achterlichten', 'Win de KEI-weekrace met minstens een minuut voorsprong op de klok'] },
+  { name: 'Wind tegen, beide kanten op', gold: 248, silver: 297, wanted: 1, extra: ['Achterlichten', 'Win de Kiezelweekrace met minstens een minuut voorsprong op de klok'] },
   { name: 'Heel aankomen is ook een kunst', gold: 115, silver: 137, wanted: 1, extra: ['Decor in één stuk', 'Bezorg het Noorderzon-decor zonder één harde klap'] },
   { name: 'Ring Zuid, laatste fase', gold: 150, silver: 190, wanted: 5, byPlace: true, extra: ['Netjes ingehaald', 'Win de ringweg-race zonder een rivaal te raken'] },
   { name: 'Nog eentje dan', gold: 110, silver: 138, wanted: 0, extra: ['Laatste ronde', 'Haal alle vier de kroegen met nog een volle minuut op de klok'] },

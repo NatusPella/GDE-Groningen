@@ -109,10 +109,10 @@ const ROWS = [
   ['water', 'h9y-binnen', K, 'binnenvaarder door de sluis'],
   ['water', 'h9y-rondvaart', K, 'de laatste zomerrondvaart'],
   // H10 de stad reageert
-  ['boer', 'h10x-bieten', K, 'bieten op het erf bij Siddeburen'],
+  ['boer', 'h10x-bieten', K, 'bieten op hoeve Zeldenrust'],
   ['boer', 'h10x-balen', K, 'balen op de wagen'],
   ['bedrijven', 'h10x-boerderij', K, 'een dag op het erf runnen'],
-  ['bedrijven', 'h10x-stand', H, 'de stand naast de Euroborg: de snackwagen zonder wagen, Sander en Jelle'],
+  ['bedrijven', 'h10x-stand', H, 'de stand bij het stadion: de snackwagen zonder wagen, Sander en Jelle'],
   ['horeca', 'h10x-feest', K, 'het stadsfeest: schenken en serveren'],
   // H11 het recept (de snackwagen opbouwen)
   ['bedrijven', 'h11y-plan', H, 'Oma Trijntje en het ingrediëntenplan: het recept is het verhaal'],

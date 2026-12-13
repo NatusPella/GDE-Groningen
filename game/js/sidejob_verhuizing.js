@@ -31,7 +31,7 @@ const STUFF = [
   { name: 'een doos "KEUKEN??"', frag: 0.9, size: [0.5, 0.4, 0.4], color: 0xb8925f },
   { name: 'een gamestoel met racestrepen', frag: 0.7, size: [0.6, 0.8, 0.6], color: 0x1c1c1e },
   { name: 'een collectie bierviltjes', frag: 0.3, size: [0.3, 0.2, 0.3], color: 0xb8925f },
-  { name: 'de ingelijste poster van de KEI-week', frag: 1.3, size: [0.7, 0.5, 0.06], color: 0x2f5c8a },
+  { name: 'de ingelijste poster van de Kiezelweek', frag: 1.3, size: [0.7, 0.5, 0.06], color: 0x2f5c8a },
   { name: 'een wasrek', frag: 0.5, size: [0.6, 0.7, 0.12], color: 0xc7c9cc },
   { name: 'een waterkoker vol kalk', frag: 0.8, size: [0.25, 0.3, 0.25], color: 0xe8e6e0 },
   { name: 'een bureaulamp in de vorm van een koe', frag: 1.2, size: [0.3, 0.45, 0.3], color: 0xf2ede0 },
@@ -76,7 +76,7 @@ function stackMesh(item) {
 
 export default {
   id: 'verhuizing',
-  name: 'KEI-week verhuizer',
+  name: 'Kiezelweekverhuizer',
   color: accentVan('verhuizing'),
   glyph: 'verhuizing',
   boss: 'Verhuisbedrijf Van Kamer naar Kamer',
@@ -84,7 +84,7 @@ export default {
   blurb: 'Studenten verhuizen, zonder breuk',
   tagline: 'Sjouwen, voorzichtig rijden, alles heel afleveren.',
   intro: [
-    'Het is KEI-week: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.',
+    'Het is Kiezelweek: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.',
     'Sjouw de spullen van de oude kamer naar het busje, rij voorzichtig naar het nieuwe adres en zet alles voor de deur.',
     'Elke klap in het busje kost je. Plant Henk heeft al genoeg meegemaakt.',
   ],

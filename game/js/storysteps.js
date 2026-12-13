@@ -191,7 +191,7 @@ export const STORY_STEPS = [
   s("h9y-rondvaart", 9, "stad", "Vaar drie rondvaarten met gasten.", "De gasten kunnen de zandbank niet zien, maar de rondvaart wel.", null, "Een rondvaart heeft een verhaal nodig.", {}),
   // ---- H10 De stad reageert
   s('J4', 10, 'veenkolonien', 'Ga op een dubbele date in Veendam.', 'Femke en Rikus; dubbele friet.', null, 'Rikus en Femke horen bij hen.', move),
-  s('N9', 10, 'hogeland', 'Rij door de nacht over een dijk.', 'De politie zoekt twee Stadjers in het zwart; Wijkagent Bolhuis kijkt de andere kant op.', 'Tjeerd Bolhuis', 'De wijkagent kijkt de andere kant op.', move),
+  s('N9', 10, 'hogeland', 'Rij door de nacht over een dijk.', 'Rikus leent zijn oude busje; de volgende ochtend kijkt Wijkagent Bolhuis de andere kant op.', 'Tjeerd Bolhuis', 'De wijkagent kijkt de andere kant op.', move),
   s('A2', 10, 'stad', 'Rij de kermisrit in de stad.', 'De stadskermis.', null, 'De stad viert feest.', move),
   s('h10-lamp', 10, 'stad', 'Hang met Tessa een lamp op in de kale flat.', 'Het eerste wij-moment: Rikus op de radio (een duif vloog naar de verkeerde), Veldkamp ziet het licht, de foto uit de keuken van Beppe hangt naast het kaartje van de Kiezelweek.', null, 'De flat voelt voor het eerst als thuis.', { note: 'nieuw live (28-11, #1372 en #1385): staat in de live volgorde voor N12' }),
   s('N12', 10, 'stad', 'Lees de lijst op de koelkast: WIE KAN WAT.', 'De lege regel SAMEN.', null, 'Ze raakten vijf loopbanen en missen alleen iets samen.', move),
@@ -209,7 +209,7 @@ export const STORY_STEPS = [
   s("h11y-zout", 11, "waddenkust", "Vaar twee keer met het veer voor het zout van Klaas.", "Speelblok: op tijd overvaren en netjes aanleggen (bijbaan Veerdienst Lauwers).", null, "Het zout van Klaas is binnen.", {}),
   s("h11y-mosterd", 11, "westerkwartier", "Vaar twee keer met het binnenvaartschip voor de mosterd.", "Speelblok: een schip van kade naar kade brengen (bijbaan De Drie Zusters).", null, "Alle vijf de ingrediënten zijn binnen, de mosterd over water.", {}),
   s("h11y-proef", 11, "stad", "Ga naar Beppe voor de proefbak.", "Een blinde proeverij: Beppe, Oma en Geesje proeven vier schaaltjes eierballen.", null, "Oefenen tot je smaakt wat je bedoelt.", {}),
-  s("h11y-koken", 11, "stad", "Werk twee rondes bij de robotkok van Niemeyer.", "Speelblok: een robotkok door zijn recept leiden (bijbaan Robotkok Niemeyer).", null, "Een recept volgen is geen eierbal maken.", {}),
+  s("h11y-koken", 11, "stad", "Werk twee rondes bij de robotkok in de oude tabaksfabriek.", "Speelblok: een robotkok door zijn recept leiden (bijbaan Robotkok Pannenkoek 3000).", null, "Een recept volgen is geen eierbal maken.", {}),
   s("h11y-serveren", 11, "stad", "Bedien drie rondes op het studentenfeest.", "Speelblok: de juiste drankjes schenken voor de gast ongeduldig wordt (bijbaan Bediening op het studentenfeest).", null, "De bediening telt mee bij de jury.", {}),
   s("h11y-jury", 11, "stad", "Ga naar het Loket voor de jurylijst.", "Mevrouw Hoving en een jurylid leggen uit wat de jury beoordeelt: smaak, korst, vulling, bediening, uitstraling.", null, "De jury van de Snackprijs geeft vijf cijfers.", {}),
   s("h11y-brief", 11, "stad", "Luister naar de omroeper op de Grote Markt.", "Hayo leest Jelles brief voor: bakken in de open lucht kost een vergunning, formulier veertien-B, drie stempels.", null, "Jelle blokkeert bakkers met vergunningen.", {}),

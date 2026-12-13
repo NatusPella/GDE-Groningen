@@ -21270,7 +21270,7 @@
     {
      "speaker": "Tammo",
      "key": "T",
-     "text": "Dat verklaart waarom je famke zegt als je denkt dat ik niet luister.",
+     "text": "Dat verklaart waarom je in je slaap Fries praat.",
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": true
@@ -32839,6 +32839,14 @@
      "rec": "lines"
     },
     {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "De wagen draait. Tessa telt het wisselgeld twee keer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
      "speaker": "Tessa",
      "from": "TESSA",
      "to": "TAMMO",
@@ -36321,7 +36329,7 @@
    "step": "h3x-soep",
    "kind": "key",
    "regie": [
-    "overdag. Beppe, Tessa's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {

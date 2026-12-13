@@ -26,7 +26,7 @@ const BIKE_COLORS = [0x1c1c1c, 0x2b2b2b, 0x7a1f1f, 0x2e4a34, 0x1f3a52, 0xc9a227,
 const PROTEST_LINES = [
   'Hé! Dat is mijn fiets! Ik stond er maar vijf minuutjes!',
   'Nee! Mijn tentamen begint over tien minuten!',
-  'Die fiets heb ik al sinds de KEI-week!',
+  'Die fiets heb ik al sinds de Kiezelweek!',
   'Waar moet ik dan parkeren? In het Diep?',
   'Die staat daar al drie jaar, dat is toch traditie?',
 ];

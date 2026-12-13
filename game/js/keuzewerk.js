@@ -231,21 +231,21 @@ export const KEUZE_JOBS = {
 
   niemeyer: {
     id: 'niemeyer',
-    name: 'Robotkok Niemeyer',
+    name: 'Robotkok Pannenkoek 3000',
     boss: 'Kamerbeheerder Chip',
-    building: 'Niemeyer',
+    building: 'De oude tabaksfabriek',
     wgs: [53.2149, 6.5798],
     color: '#58b0a0',
-    blurb: 'Leid de verzonnen robotkok in de AI-kamer van het Niemeyer-gebouw door zijn recept',
+    blurb: 'Leid de verzonnen robotkok in de AI-kamer van de oude tabaksfabriek door zijn recept',
     tagline: 'Drie vragen aan de robotkok. Hij kookt altijd netjes, behalve met woorden.',
     intro: [
-      'In het Niemeyer-gebouw staat een verzonnen AI-kamer met een robotkok, "Pannenkoek 3000".',
+      'In de oude tabaksfabriek staat een verzonnen AI-kamer met een robotkok, "Pannenkoek 3000".',
       'Kamerbeheerder Chip wil dat jij hem vragen stelt. Kies de zin die hij begrijpt.',
     ],
     say: {
       arrive: 'De robotkok draait zijn hoofd en piept. Kamerbeheerder Chip fluistert: "Praat langzaam, hij leest van links naar rechts."',
       quit: 'Je zet de spatel terug en loopt de gang uit. Achter je zingt de robotkok een toonladder.',
-      deskTitle: 'NIEMEYER · AI-KAMER',
+      deskTitle: 'TABAKSFABRIEK · AI-KAMER',
     },
     cases: [
       C('De robotkok vraagt wat je wilt eten. Wat zeg je?', '"Een pannenkoek met stroop, graag."', ['"Iets met een gat erin, maar niet te groot."', '"Maak maar wat, ik kijk wel."']),

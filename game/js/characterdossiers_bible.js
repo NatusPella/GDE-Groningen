@@ -292,7 +292,7 @@ export const BIBLE = [
   card({
     ...NEW, speakerKey: 'loods', id: 'loods', tier: 'cameo', name: "Loods van Lauwersoog", nick: "de loods van Lauwersoog", aliases: ["de loods", "de loods van Lauwersoog"], age: 48, pronoun: 'hij',
     homePlace: "Lauwersoog", homeAddress: "n.v.t. (alleen een stem op de marifoon)", household: "n.v.t.", homeByAct: stays("altijd de marifoon"),
-    origin: "Waddenkust", work: "loods bij Lauwersoog: alleen een stem op de marifoon", employer: "Loodswezen Wadden (verzonnen)",
+    origin: "Waddenkust", work: "loods bij Lauwersoog: alleen een stem op de marifoon", employer: "Loodsdienst Wadden (verzonnen)",
     hobbies: ["wachten op het tij", "marifoon"], traits: ["kalm", "beleefd", "alleen een stem"], tagline: "Hier de loods van Lauwersoog.",
     want: "dat elk schip veilig binnenkomt", need: "n.v.t.", fear: "mist", habits: ["groet nieuwe schippers over de marifoon"],
     dialect: "standaard Nederlands (niveau 0)", rhythm: "kalm", phrases: ["Hier de loods van Lauwersoog."],
@@ -328,7 +328,7 @@ export const BIBLE = [
     want: "een rustige wijk", need: "n.v.t.", fear: "papierwerk", habits: ["slaapt in de dienstauto", "kijkt de andere kant op"],
     dialect: "Gronings (niveau 2)", rhythm: "traag, rustig", phrases: ["Ik heb niks gezien. Ik zag het wel."],
     voiceTag: "oudere, rustige wijkagent, droog en goedmoedig", look: "uniform met openstaande jas, thermosfles", outfitRole: NA, outfitByAct: stays("vast: uniform"),
-    firstStep: 'd10x-tjeerd', lastStep: 'M23', introducedBy: "zoekt in H10 (N9) twee Stadjers in het zwart", storyRole: "komisch en warm: herkent Tammo en Tessa en kijkt de andere kant op; houdt in H16 de route vrij voor de colonne",
+    firstStep: 'd10x-tjeerd', lastStep: 'M23', introducedBy: "zoekt in H10 (na N9) twee Stadjers met een oud busje", storyRole: "komisch en warm: herkent Tammo en Tessa en kijkt de andere kant op; houdt in H16 de route vrij voor de colonne",
     mapLink: "Paddepoel, Politiebureau", canonNotes: "Bijbel 28-11 (01 §2.2): nieuw, voorstel. Nooit getoond geweld.", sensitive: "satire, geen leed", canon: [] }),
   // ---- gebied stad (#1383, 29-11): gewone dagen in de stad ----
   card({

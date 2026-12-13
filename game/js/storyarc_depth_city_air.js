@@ -32,7 +32,7 @@ export const DIEPTE_BLOKKEN = {
   // H10 De stad reageert: de wijkagent, de lijst op de koelkast en de Euroborg-avond
   N9: [
     S('d10x-tjeerd', 'staart', 'De wijkagent met de thermosfles', reis(PADDEPOEL, 'd10x-tjeerd'), {
-      lead: ['T', 'Rikus zegt dat de wijkagent van Paddepoel naar twee Stadjers in het zwart zoekt. Hij staat met zijn dienstauto bij onze flat. Rustig blijven.'] }),
+      lead: ['T', 'De wijkagent van Paddepoel staat met zijn dienstauto bij onze flat. Hij zoekt een oud busje dat op een dijk stond. Rustig blijven.'] }),
     S('d10x-wijkronde', 'staart', 'Een ronde met de wijkagent', dienst(PADDEPOEL, 'd10x-wijkronde', { job: 'boa', rounds: 3 }), {
       lead: ['A', 'Wijkagent Bolhuis wil dat wij een ochtend meelopen als BOA voor een dag: drie rondes in de wijk, boetes uitschrijven waar het moet en een praatje waar het kan.'] }),
   ],

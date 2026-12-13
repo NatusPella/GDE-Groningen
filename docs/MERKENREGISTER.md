@@ -139,6 +139,11 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Wadden | automerk | `game/js/vehiclenames.js` | gebied; geen merk | ok |
 | Reitdiep | automerk | `game/js/vehiclenames.js` | rivier; geen merk | ok |
 | Oldambt | automerk | `game/js/vehiclenames.js` | gebied; geen merk | ok |
+| Lauwers | automerk | `game/js/vehiclenames.js` | gebied (Lauwersmeer); geen merk | ok |
+| Traumaheli Noord | verzonnen dienst, werkgever van Dokter Dijkstra (canonbesluit 13, 13-12; was "het UMCG") | `game/js/characters.js` | niets; het helidek van het UMCG blijft decor | ok |
+| Loodsdienst Wadden | verzonnen dienst, de loodsen bij Lauwersoog en de Eems (canonbesluit 13; was "Loodswezen") | `game/js/characterdossiers_bible.js` | niets | ok |
+| De oude tabaksfabriek | verzonnen gebouwnaam, de AI-kamer van de bijbaan Robotkok (canonbesluit 13; was "Niemeyer-gebouw") | `game/js/keuzewerk.js` | niets | ok |
+| Robotkok Pannenkoek 3000 | bijbaan | `game/js/keuzewerk.js` | niets | ok |
 | Eemshaven | automerk | `game/js/vehiclenames.js` | haven; geen merk | ok |
 | Tweetakt | brommermerk | `game/js/vehiclenames.js` | beschrijvend woord | ok |
 | Albert Hijgt | supermarktbord in Paddepoel | `game/js/paddepoel3d.js` | sterke klankgelijkenis met de grootste supermarktketen van het land | let op |
@@ -169,5 +174,6 @@ de tekstaudit toetst ze mee.
 
 | Naam | Waar | Waarom toegestaan |
 |---|---|---|
-| UMCG | `game/js/facilities.js`, `game/js/characters.js`, `cutscenes_akte2.js` (telefoonregel), `achievements.js` (heli-landing) | openbaar ziekenhuis, echte plek als decor; geen merkuiting, geen aanbeveling |
+| UMCG | `game/js/facilities.js`, `achievements.js` (heli-landing), `storyarc_depth_city_air.js` (het helidek als vertrekplek) | openbaar ziekenhuis, echte plek als decor; geen werkgever meer (canonbesluit 13: de dienst heet Traumaheli Noord); geen merkuiting, geen aanbeveling |
+| Euroborg | `game/js/storyarc_nieuw.js`, `storyarc_depth_city_air.js` (de wedstrijden) | openbaar stadion, echte plek als decor; de eigen stand heet "de stand bij het stadion" (canonbesluit 13) |
 | House of Groningen | `game/js/home.js`, `intromontage.js`, `ownedvehicles.js`, `banterlines.js` | openbare woontoren in Paddepoel, de woning van de personages; decor, geen bedrijf |
