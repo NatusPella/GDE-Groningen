@@ -114,12 +114,18 @@ export async function joinRoom(room, env) {
   onstate('wacht');
   try { pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed' && !ended) { ended = true; clearTimeout(timer); onstate('fout', 'De verbinding lukte niet.'); failedNu({ tekst: 'De verbinding lukte niet.' }); try { signaler.close(); } catch (e) { devWarn('rtcroom', e); } try { pc.close(); } catch (e) { devWarn('rtcroom', e); } } }); } catch (e) { devWarn('rtcroom', e); }
   signaler.join(await topicFor(room), async (blob, reply) => {
-    if (ended) return;
+    if (ended) return true;
     let txt = null; try { txt = await decryptBlob(room, blob); } catch (e) { txt = null; }
     const verh = txt && leesVerhuisd(txt); // #1059: de opvolger woont in een andere kamer (verhuisd-naar)
-    if (verh) { ended = true; clearTimeout(timer); try { signaler.close(); } catch (e) { devWarn('rtcroom', e); } try { pc.close(); } catch (e) { devWarn('rtcroom', e); } failedNu({ tekst: 'verhuisd', verhuisd: verh }); return; }
+    if (verh) { ended = true; clearTimeout(timer); try { signaler.close(); } catch (e) { devWarn('rtcroom', e); } try { pc.close(); } catch (e) { devWarn('rtcroom', e); } failedNu({ tekst: 'verhuisd', verhuisd: verh }); return true; }
     const off = txt && readSdp(txt, 'offer');
-    if (!off) { fail('De kamercode klopt niet, of het bericht is beschadigd.'); return; }
+    // Een bericht dat niet te lezen is komt van een vreemde (het onderwerp is openbaar): negeren en blijven wachten op het echte aanbod, zoals de host
+    // met een onleesbaar antwoord doet. De time-out meldt dan alsnog dat er geen verbinding kwam (audit 13-12).
+    if (!off) return false;
+    verwerkAanbod(off, reply);
+    return true;
+  });
+  async function verwerkAanbod(off, reply) {
     try {
       onstate('verbinden');
       await pc.setRemoteDescription({ type: 'offer', sdp: off.sdp });
@@ -127,7 +133,7 @@ export async function joinRoom(room, env) {
       await waitGathered(pc, timeouts.gather);
       reply(await encryptBlob(room, JSON.stringify({ type: 'answer', sdp: pc.localDescription.sdp })));
     } catch (e) { fail('Het aanbod klopte niet.'); }
-  });
+  }
   return { opened, cancel, failed };
 }
 

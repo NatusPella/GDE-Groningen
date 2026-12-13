@@ -9,6 +9,7 @@ import { sessionTransport } from './bezitnet.js';
 import { maakBoekhouding } from './coopbeloning.js';
 import * as S from './loopbaansamen.js';
 import { rolVoorSpeler, bestuurder, infoVoor } from './crewroles.js';   // #1375 #1376 #1377: rollen op het scherm en aan het roer
+import { jnAntwoord } from './jnvraag.js';
 
 export const RATE_BURST = 20;
 export const RATE_PER_S = 2;
@@ -132,7 +133,7 @@ export function crewTik(w, dt = 0) {
   if (nu - u.sinds >= S.UITNODIGING_S) { w.crewUitnodiging = null; return; }   // geen antwoord is nee: de eigenaar laat de vraag zelf ook verlopen
   const inp = w.input;
   if (w.paused || w.uiPaused || w.coopUitnodiging || !inp || typeof inp.wasPressed !== 'function') return;
-  if (inp.wasPressed('j')) crewAntwoord(w, true); else if (inp.wasPressed('n')) crewAntwoord(w, false);
+  { const a = jnAntwoord(w, 'crew'); if (a) crewAntwoord(w, a === 'j'); }
 }
 
 // ---- berichten ----
@@ -151,7 +152,7 @@ export function crewEvent(w, body, van) {
   if (!t) return false;
   if (t.role === 'host') {
     if (!(van >= 1)) return true;
-    if (!rateOk(w, van, klok(w) || Date.now() / 1000)) return true;
+    if (!rateOk(w, van, klok(w))) return true;
     const to = Number.isInteger(body.to) ? body.to : null;
     if (to === null) return true;
     const kopie = { ...body }; delete kopie.to;

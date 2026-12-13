@@ -31,6 +31,7 @@
     },
     "files": [
       "main.js",
+      "csp.cjs",
       "args.cjs",
       "steamflags.cjs",
       "gpuflags.cjs",

@@ -467,6 +467,7 @@ export function mountLobby(root, hooks, opts = {}) {
         return !!(p && p.spelers < p.max) && gateHandles.length + gateBusy < GATE_MAX_OFFERS;
       },
       onKamer: (room) => openGateKamer(room),
+      wachtwoord: () => (hub && hub.cfg && typeof hub.cfg.wachtwoord === 'string' ? hub.cfg.wachtwoord : ''), // een sessie met wachtwoord geeft alleen een kamer aan wie het meestuurt (audit 13-12)
     });
     if (g) gate = g;
   }
@@ -659,8 +660,8 @@ export function mountLobby(root, hooks, opts = {}) {
       // en vraagt hij niets aan (net/joingate.js geeft dan meteen een fout).
       const hostKey = rij && typeof rij.hostKey === 'string' ? rij.hostKey : '';
       if (hostKey) bron = { id, hostKey, naam: expected.naam };
-      try { kamer = await (opts.haalKamer ? opts.haalKamer(id, hostKey) : vraagKamer({ id, maakSignaler: () => newLijstSignaler(JOIN.interval), hostKey })); }
-      catch (e) { set({ t: 'kies', rol: ROLES.GAST }); return set({ t: 'fout', msg: 'Deze sessie antwoordt niet. Kies opnieuw uit de lijst of vraag de kamercode.' }); }
+      try { kamer = await (opts.haalKamer ? opts.haalKamer(id, hostKey) : vraagKamer({ id, maakSignaler: () => newLijstSignaler(JOIN.interval), hostKey, wachtwoord: state.wachtwoord || '' })); }
+      catch (e) { set({ t: 'kies', rol: ROLES.GAST }); return set({ t: 'fout', msg: 'Deze sessie antwoordt niet. Staat er een wachtwoord op? Vul dat dan eerst in. Of kies opnieuw uit de lijst of vraag de kamercode.' }); }
       if (!kamer) { set({ t: 'kies', rol: ROLES.GAST }); return set({ t: 'fout', msg: 'Deze sessie antwoordt niet. Kies opnieuw uit de lijst of vraag de kamercode.' }); }
     }
     // #983: sluiten twee gasten tegelijk aan met dezelfde kamercode, dan krijgen ze hetzelfde aanbod en wint er één; de ander
@@ -707,7 +708,7 @@ export function mountLobby(root, hooks, opts = {}) {
     const mislukt = (msg) => { if (!geannuleerd() && state.step === 'verbinden') set({ t: 'bron-mislukt', msg }); return false; };
     let h = null;
     try {
-      const kamer = await (opts.haalKamer ? opts.haalKamer(bron.id, bron.hostKey) : vraagKamer({ id: bron.id, maakSignaler: () => newLijstSignaler(JOIN.interval), hostKey: bron.hostKey }));
+      const kamer = await (opts.haalKamer ? opts.haalKamer(bron.id, bron.hostKey) : vraagKamer({ id: bron.id, maakSignaler: () => newLijstSignaler(JOIN.interval), hostKey: bron.hostKey, wachtwoord: state.wachtwoord || '' }));
       if (geannuleerd()) return false;
       if (!kamer) return mislukt('Deze sessie antwoordt niet. Probeer het nog eens.');
       h = await joinKamer(kamer, {

@@ -8,7 +8,7 @@ import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { isMissionActive } from './missionquery.js';
 import { missionFailFine } from './missioncheckpoint.js';
 
-export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0 };
+export const STAT_DEFAULTS = { kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0, inbraken: 0, inbraakBuit: 0 };
 
 // The counters a loaded save gives: the defaults, then the save's own values; a
 // counter the save lacks is 0, not whatever this session had reached.

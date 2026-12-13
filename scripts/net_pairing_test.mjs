@@ -1,11 +1,27 @@
 // Coöp online (#95): koppelcode en framing (game/js/net/pairing.js).
 import assert from 'node:assert/strict';
 import * as P from '../game/js/net/pairing.js';
+import { makeToken } from '../game/js/net/session.js';
+import { maakId } from '../game/js/net/serverlijst.js';
 import { makeRng } from '../game/js/net/memtransport.js';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
 
+t('audit 13-12: de sleutel komt uit crypto, niet uit Math.random', () => {
+  const echt = Math.random; Math.random = () => { throw new Error('Math.random mag niet voor een sleutel'); };
+  try { const sleutels = new Set(); for (let i = 0; i < 300; i++) { const k = P.makeKey(); assert.match(k, /^[A-Z2-9]{8}$/); sleutels.add(k); } assert.ok(sleutels.size > 295, 'willekeurig: ' + sleutels.size); }
+  finally { Math.random = echt; }
+});
+t('audit 13-12: hervattoken en sessie-id komen standaard uit crypto; een eigen generator (tests) blijft werken', () => {
+  const echt = Math.random; Math.random = () => { throw new Error('Math.random mag niet voor een token'); };
+  try {
+    const tokens = new Set(); for (let i = 0; i < 300; i++) { const k = makeToken(); assert.match(k, /^[a-z0-9]{12}$/); tokens.add(k); }
+    assert.ok(tokens.size === 300, 'tokens zijn uniek');
+    assert.match(maakId(), /^[a-z0-9]{10}$/); assert.match(makeToken(echt), /^[a-z0-9]{12}$/, 'ook als de oude standaard wordt meegegeven');
+  } finally { Math.random = echt; }
+  assert.equal(makeToken(makeRng(3)), makeToken(makeRng(3)), 'een eigen generator geeft voorspelbare uitvoer voor tests');
+});
 t('code rondreis, ook met spaties en kleine letters', () => {
   const key = P.makeKey(makeRng(5));
   assert.match(key, /^[A-Z2-9]{8}$/);

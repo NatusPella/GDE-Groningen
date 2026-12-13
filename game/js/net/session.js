@@ -26,10 +26,17 @@ const PING_EVERY = 1;
 export const SLUIT_NA_MS = 250;      // ms: na het afscheid nog even de tijd om te versturen
 export const REJECTED_MAX = 16;      // host: zoveel weigeringsredenen onthouden we, niet meer (het is een diagnoselijst)
 export const BAD_HELLO_MAX = 5;      // host: zoveel mislukte kennismakingen op één verbinding, dan gaat hij dicht
+export const INB_PER_S = 240;        // host: zoveel berichten per seconde van één gast worden verwerkt (invoer 60/s, ack, ping en gebeurtenissen blijven er ruim onder)
+export const INB_BURST = 360;        // en zoveel in één golf (een verbinding die even stil lag); wat daarboven komt, wordt weggegooid (audit 13-12, veiligheid 10)
+export const RESYNC_MIN_S = 1;       // een nieuwe volledige toestand hoogstens elke seconde: elk verzoek rekent een heel beeld uit
 export const OVERFLOW_MAX_S = 5;     // s dat de betrouwbare wachtrij vol zit voordat de host de gast laat gaan
 
-export function makeToken(rand = Math.random) {
-  let s = ''; for (let i = 0; i < 12; i++) s += Math.floor(rand() * 36).toString(36); return s;
+// Een hervattoken is een toonderbewijs voor een plek en de sleutel van verbod en afkoeling: zonder eigen generator (de standaard) komt hij uit crypto
+// in plaats van uit Math.random (audit 13-12). Tests geven een eigen, voorspelbare generator mee.
+export const cryptoRand = () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+export function makeToken(rand = null) {
+  const r = !rand || rand === Math.random ? cryptoRand : rand;
+  let s = ''; for (let i = 0; i < 12; i++) s += Math.floor(r() * 36).toString(36); return s;
 }
 
 class Base {
@@ -115,6 +122,7 @@ export class HostSession extends Base {
     const h = readHeader(buf); if (!h) return;
     if (h.type === T.HELLO) return this._hello(buf);
     if (!this.guest) return; // eerst een geldige hello
+    if (h.type !== T.BYE && !this._inkomendOk(h.type)) return; // een aangepaste client kan de host niet met berichten bedelven
     if (this.status === 'lost') {
       if (h.type === T.BYE) { this._release('weg'); return; }
       // alleen een hello met token hervat, of invoer van de gast zelf: de gast merkte de stilte niet (hij hoorde de pings van de host nog),
@@ -197,6 +205,15 @@ export class HostSession extends Base {
     g.lastInputSeq = m.seq; g.lastInputAt = this.now;
     g.input = { mx: m.mx, my: m.my, buttons: m.buttons, yaw: m.yaw };
     this.cfg.sim.applyInput(this.slot, g.input, m.seq);
+  }
+  // Een token bucket per gast (audit 13-12): niet meer dan INB_PER_S berichten per seconde en een RESYNC hoogstens per RESYNC_MIN_S.
+  _inkomendOk(type) {
+    const nu = Number.isFinite(this.now) ? this.now : 0;
+    const b = this._inb || (this._inb = { t: nu, n: INB_BURST, resync: -Infinity, weg: 0 });
+    b.n = Math.min(INB_BURST, b.n + Math.max(0, nu - b.t) * INB_PER_S); b.t = nu;
+    if (type === T.RESYNC) { if (nu - b.resync < RESYNC_MIN_S) { b.weg++; return false; } b.resync = nu; }
+    if (b.n < 1) { b.weg++; return false; }
+    b.n -= 1; return true;
   }
   _sendResync() { this.sendEvent({ k: 'resync', state: this.cfg.sim.fullState() }); }
   _release(why) {

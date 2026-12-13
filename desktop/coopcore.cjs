@@ -10,7 +10,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const PORT_MIN = 41000, PORT_MAX = 41999;
-const KEY_TIMEOUT_MS = 5000;
+const KEY_TIMEOUT_MS = 2500;      // wie na zoveel tijd de sleutel niet stuurde, wordt losgelaten (audit 13-12: was 5 s)
+const MAX_PENDING = 6;            // verbindingen die de sleutel nog niet stuurden, in totaal
+const MAX_PENDING_PER_ADRES = 3;  // en per adres: een poortscanner kan de plekken niet bezetten zonder de sleutel te kennen
 
 function lanIp() {
   for (const list of Object.values(os.networkInterfaces())) {
@@ -79,7 +81,8 @@ function realIo(localIp) {
 function createCoopCore(opts) {
   const emit = opts.emit || (() => {});
   let mods = null, server = null, mapping = null, key = null, hostSide = false, nextId = 1, max = 8;
-  const socks = new Map(); // id -> socket
+  const socks = new Map(); // id -> socket (alleen verbindingen die de sleutel kenden; die tellen voor de plekken)
+  const pending = new Map(); // id -> { s, addr }: net verbonden, de sleutel is nog niet gecontroleerd (telt niet voor de plekken)
   const seen = new Map();  // id -> laatste keer dat er iets binnenkwam (een dode verbinding zonder FIN blijft anders staan en neemt een plek in)
   const STALE_MS = opts.staleMs || 8000;
 
@@ -91,7 +94,8 @@ function createCoopCore(opts) {
   }
 
   function attach(id, s, needKey) {
-    socks.set(id, s); seen.set(id, Date.now()); s.setNoDelay(true);
+    if (needKey) pending.set(id, { s, addr: String(s.remoteAddress || '') }); else socks.set(id, s);
+    seen.set(id, Date.now()); s.setNoDelay(true);
     const decoder = new mods.pairing.FrameDecoder();
     let authed = !needKey;
     const timer = needKey ? setTimeout(() => { if (!authed) s.destroy(); }, KEY_TIMEOUT_MS) : null;
@@ -99,12 +103,17 @@ function createCoopCore(opts) {
       seen.set(id, Date.now());
       for (const f of decoder.push(new Uint8Array(chunk))) {
         if (!authed) {
-          if (mods.pairing.checkKeyFrame(f, key)) { authed = true; clearTimeout(timer); if (process.env.GDE_COOP_TEST) console.log('[coop] verbinding', id, 'van poort', s.remotePort); emit('conn', { id }); emit('state', { id, state: 'open' }); } else { s.destroy(); return; }
+          if (mods.pairing.checkKeyFrame(f, key)) {
+            // pas nu, met de juiste sleutel, neemt de verbinding een plek in (audit 13-12); is het vol, dan gaat een stille verbinding eruit of deze eraf
+            pending.delete(id);
+            if (socks.size >= max - 1 && !freeStale()) { clearTimeout(timer); s.destroy(); return; }
+            socks.set(id, s);
+            authed = true; clearTimeout(timer); if (process.env.GDE_COOP_TEST) console.log('[coop] verbinding', id, 'van poort', s.remotePort); emit('conn', { id }); emit('state', { id, state: 'open' }); } else { s.destroy(); return; }
         } else emit('msg', { id, data: f });
       }
       if (decoder.broken) s.destroy();
     });
-    s.on('close', () => { clearTimeout(timer); if (socks.get(id) === s) { socks.delete(id); seen.delete(id); if (authed) emit('state', { id, state: 'closed' }); } });
+    s.on('close', () => { clearTimeout(timer); if (pending.has(id) && pending.get(id).s === s) { pending.delete(id); seen.delete(id); } if (socks.get(id) === s) { socks.delete(id); seen.delete(id); if (authed) emit('state', { id, state: 'closed' }); } });
     s.on('error', () => { /* close volgt */ });
   }
 
@@ -131,7 +140,10 @@ function createCoopCore(opts) {
     let port = 0;
     const vast = Number(o.port) | 0;
     server = net.createServer((s) => {
-      if (socks.size >= max - 1 && !freeStale()) { s.destroy(); return; } // vol, en geen stille verbinding om te vervangen
+      // zonder sleutel nog geen plek: een poortscanner houdt echte gasten niet buiten (audit 13-12)
+      const addr = String(s.remoteAddress || ''); let wacht = 0, perAdres = 0;
+      for (const p of pending.values()) { wacht++; if (p.addr === addr) perAdres++; }
+      if (wacht >= MAX_PENDING || perAdres >= MAX_PENDING_PER_ADRES) { s.destroy(); return; }
       attach(nextId++, s, true);
     });
     if (vast) {
@@ -187,7 +199,8 @@ function createCoopCore(opts) {
 
   async function stop() {
     for (const s of [...socks.values()]) sluit(s);
-    socks.clear();
+    for (const p of [...pending.values()]) { try { p.s.destroy(); } catch (e) { /* weg */ } }
+    socks.clear(); pending.clear();
     if (server) { try { server.close(); } catch (e) { /* weg */ } server = null; }
     if (mapping) { const mp = mapping; mapping = null; try { await mp.close(); } catch (e) { /* router weg */ } }
   }

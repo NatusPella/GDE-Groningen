@@ -167,8 +167,9 @@ export function vrijePlekken(grid, reach, n, rnd, cel = 0.5, uit = []) {
 }
 
 // De regel bij de deur van een woning op slot, per situatie (alleen Nederlands). schiet: heeft de speler een vuurwapen met kogels in de hand.
-export function deurPrompt({ heeftWapen = false, pick = null } = {}) {
-  const sub = pick && pick.kapot ? 'F schoppen' + (heeftWapen ? ' · of schiet op het slot' : '')
+// gebroken: de dietrich van deze deur brak al (inbraak.js laat E dan niets meer doen): de regel biedt dan alleen schoppen of schieten aan (audit 13-12, bug 18).
+export function deurPrompt({ heeftWapen = false, pick = null, gebroken = false } = {}) {
+  const sub = gebroken || (pick && pick.kapot) ? 'F schoppen' + (heeftWapen ? ' · of schiet op het slot' : '')
     : 'E dietrich · F schoppen' + (heeftWapen ? ' · of schiet op het slot' : '');
   return { label: 'Inbreken', sub };
 }

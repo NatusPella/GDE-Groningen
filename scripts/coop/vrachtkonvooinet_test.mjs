@@ -112,5 +112,50 @@ t('een bericht met rommel crasht niets', () => {
   assert.equal(s.hw.vkOffer || null, null);
   s.einde();
 });
+t('audit 13-12: dezelfde opdracht in een volgende rit betaalt de konvooibonus weer (sleutel per rit)', () => {
+  const s = sessie(1); const g1 = s.gw[0]; VS.resetVracht();
+  VN.convoyInvite(s.hw); s.stap(1); g1.input.s.add('j'); s.stap(1);
+  for (const w of [s.hw]) w.players = [{ slot: 0, lokaal: true, x: 0, y: 0 }, { slot: slotVan(g1), lokaal: false, x: 0, y: 20 }];
+  const rij = () => { for (let i = 0; i < 100; i++) { s.hw.players[0].x += 15; s.hw.players[1].x += 15; VN.convoyTick(s.hw, 1); } };
+  rij(); const b1 = VN.konvooiBonusVoorRit(s.hw, 1000, 'zelfde-opdracht'); assert.ok(b1 > 0);
+  VS.vracht().runs++; VN.konvooiRitEinde(s.hw); // de rit is af (sidejob_vracht.js)
+  rij(); const b2 = VN.konvooiBonusVoorRit(s.hw, 1000, 'zelfde-opdracht');
+  assert.ok(b2 > 0, 'de tweede rit van dezelfde opdracht krijgt zijn bonus: ' + b2);
+  s.einde();
+});
+t('audit 13-12: een verlopen aanbod en een tweede aanbod geven de gever een nee en laten zijn staat schoon', () => {
+  const s = sessie(2); const [g1, g2] = s.gw; VS.resetVracht();
+  const o = makeOrder(6, 'groningen', 'regional', 5), o2 = makeOrder(7, 'groningen', 'regional', 6);
+  s.hw.players = [{ slot: 0, lokaal: true, x: 0, y: 0 }, { slot: slotVan(g1), lokaal: false, x: 5, y: 0 }, { slot: slotVan(g2), lokaal: false, x: 6, y: 0 }];
+  const rij = { order: o, doneFrac: 0.5, leg: 0, speed: 0 };
+  assert.equal(VN.trailerOffer(s.hw, slotVan(g1), rij), true);
+  assert.equal(VN.trailerOffer(s.hw, slotVan(g2), { ...rij, order: o2 }), false, 'een tweede aanbod zolang er één openstaat wordt niet verstuurd');
+  s.stap(VN.ASK_S + 2);
+  assert.equal(g1.vkOffer || null, null, 'het aanbod verliep bij de ontvanger');
+  assert.equal(s.hw.vkGiven || null, null, 'de gever hoorde het nee en zijn staat is schoon');
+  assert.ok(s.hw.messages.some((m) => /neemt de oplegger niet over/.test(m)), 'melding bij de gever');
+  assert.equal(VS.vracht().overname, null, 'niemand nam de oplegger over');
+  // een bezette ontvanger: het nieuwe aanbod krijgt een nee
+  assert.equal(VN.trailerOffer(s.hw, slotVan(g1), rij), true); s.stap(1);
+  g1.vkOffer.since = g1.time; // blijft open
+  const h2 = { k: 'vk', a: 'hand', o: o2, left: 100, leg: 0, to: slotVan(g1) };
+  s.hw.vkGiven = null;
+  s.gw[1].coopNet.session.sendEvent(h2); s.stap(1);
+  assert.equal(g1.vkOffer.order.id, o.id, 'het eerste aanbod blijft staan');
+  s.einde();
+});
+t('audit 13-12: een konvooi-id van plek 1 teller 12 en plek 11 teller 2 botsen niet', () => {
+  const s = sessie(1);
+  s.hw.vkCount = 11; const cv = VN.convoyInvite(s.hw, []);
+  assert.match(cv.id, /^k0-12$/); s.einde();
+});
+t('audit 13-12: bij world.time 0 vult de rem nog bij (één klok, geen Date.now)', () => {
+  const s = sessie(1); const g1 = s.gw[0]; s.hw.time = 0;
+  for (let i = 0; i < VN.RATE_BURST + 4; i++) g1.coopNet.session.sendEvent({ k: 'vk', a: 'nodig', cv: 'x', to: 0 });
+  s.stap(0.2);
+  s.hw.time = 100; s.hw.vkAsk = null; g1.time = 100; g1.coopNet.session.sendEvent({ k: 'vk', a: 'nodig', cv: 'y', to: 0 }); s.stap(1);
+  assert.ok(s.hw.vkAsk && s.hw.vkAsk.cv === 'y', 'een bericht na de tijd komt weer door');
+  s.einde();
+});
 console.log(`vrachtkonvooinet_test (coop): ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

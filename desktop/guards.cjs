@@ -19,4 +19,9 @@ function insideDir(dir, file) {
   return rel === '' || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel));
 }
 
-module.exports = { devtoolsShortcut, insideDir };
+// Toestemmingsvragen van de pagina (audit 13-12): Electron keurt anders alles goed (microfoon, camera, locatie, meldingen). Het spel heeft
+// alleen volledig scherm en de muisaanwijzer vast nodig; voicechat komt later en krijgt dan zijn eigen, opt-in regel (#451).
+const TOEGESTANE_RECHTEN = new Set(['fullscreen', 'pointerLock', 'keyboardLock']);
+const rechtToegestaan = (naam) => TOEGESTANE_RECHTEN.has(String(naam));
+
+module.exports = { devtoolsShortcut, insideDir, rechtToegestaan };

@@ -15,6 +15,7 @@
 // lopende groep houdt zijn stand: een verzoek voegt alleen een deelnemer toe en overschrijft stap, doelen of keuzes nooit.
 import { playerBusy, gastSideJob } from './busy.js';
 import { standVan, antwoord as meedoenAntwoord, erfHost } from './coopmeedoen.js';
+import { jnAntwoord } from './jnvraag.js';
 export const MAX_GROEPEN = 8;  // meer gelijktijdige opdrachten dan dit kent het spel niet (zoals FOCI_MAX bij de foci)
 const ID_MAX = 48, LABEL_MAX = 80, STAP_MAX = 90, MAX_DOELEN = 12;
 
@@ -261,10 +262,9 @@ export function gastheerVraagTik(world, dt) {
   if (!n || n.role !== 'host' || !n.meedoen || !v) return false;
   const inp = world.input;
   v.rest -= dt;
-  const ja = !!(inp && inp.wasPressed && inp.wasPressed('j'));
-  const nee = !!(inp && inp.wasPressed && inp.wasPressed('n'));
+  const a = jnAntwoord(world, 'gastvraag');
+  const ja = a === 'j', nee = a === 'n';
   if (!ja && !nee && v.rest > 0) return false;
-  if (inp && inp.consume) { if (ja) inp.consume('j'); if (nee) inp.consume('n'); }
   const antwoord = ja && v.rest > 0;
   world.coopGastVraag = null;
   if (!meedoenAntwoord(n.meedoen, 0, antwoord, v.id || undefined)) return false; // de opdracht is al voorbij

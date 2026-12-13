@@ -53,6 +53,7 @@ export const hasConsent = (s) => !!(s && (s.consented || s.consentSaved));
 export const OPENBAAR_TEXT = [
   'Een openbare sessie staat in de lijst Openbare sessies, die iedereen kan zien die dit spel heeft. Zo kunnen spelers aansluiten zonder dat je ze een kamercode geeft.',
   'Dit wordt openbaar: de naam van je sessie, het aantal spelers en het maximum, de versie van het spel, een willekeurig sessie-id en een publieke sleutel van jouw sessie. Die sleutel is niet geheim: een gast herkent daaraan het antwoord van jouw sessie, zodat een ander hem geen eigen kamer kan geven. Je IP-adres, een wachtwoord en je kamercode staan er niet bij; wie via de lijst aansluit, krijgt een eenmalige kamercode die alleen voor hem is versleuteld. De naam wordt gecontroleerd op scheldwoorden en echte merken en namen.',
+  'Let op: wie je sessie in de lijst ziet, kan een kamer voor zichzelf laten openen en ziet daarmee je IP-adres, ook zonder echt mee te doen. Zet je een wachtwoord op je sessie, dan krijgt alleen wie dat wachtwoord kent een kamer.',
   'Dit gaat elke 15 seconden naar dezelfde openbare servers als de kamercode, en die zien het onversleuteld. Uitzetten kan altijd: kies Sessie weer privé maken. Dan stopt het, je sessie verdwijnt binnen een minuut uit de lijsten en je krijgt een nieuwe kamercode, zodat de oude niet meer werkt.',
 ];
 // De lijst en de test (#526) leggen alleen nog uit wat zij zelf doen: de uitleg over het IP-adres staat al

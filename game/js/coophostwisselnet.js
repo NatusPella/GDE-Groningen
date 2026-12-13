@@ -12,6 +12,8 @@ import { hoofdspeler } from './players.js';
 // coopnet.js geeft zijn functies door met zetCoopNet (een vaste import terug maakte een kring met coopnet.js)
 let N = {};
 export function zetCoopNet(api) { N = api; }
+import { jnAntwoord } from './jnvraag.js';
+import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
   HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
 import { vraagOverdrachtVerstuurd, vraagOverdrachtBinnen } from './coopspelers.js';
@@ -60,7 +62,7 @@ export function verzamelMomentopname(world, d = {}) {
   const spelers = hub.roster.spelers.map((r) => {
     const b = lichaam(r.slot); if (!b) return null;
     const q = posOf(b) || {}, ci = charInfo(r.char) || {};
-    return { slot: r.slot, naam: ci.naam || '', char: r.char, geld: r.slot === 0 ? world.money : (d.gastGeld ? d.gastGeld(r.slot) : 0), health: b && Number.isFinite(b.health) ? b.health : 100, x: q.x, y: q.y, z: (b && b.z) || 0, voertuig: b && (b.inVehicle || b.inVeh) ? String((b.inVehicle || b.inVeh).id ?? 'v') : null, wie: namen.get(r.slot) || '', mee: meeVan(r.slot) };
+    return { slot: r.slot, naam: ci.naam || '', char: r.char, geld: r.slot === 0 ? world.money : (d.gastGeld ? d.gastGeld(r.slot) : 0), health: b && Number.isFinite(b.health) ? b.health : 100, x: q.x, y: q.y, z: (b && b.z) || 0, voertuig: b && (b.inVehicle || b.inVeh) ? String((b.inVehicle || b.inVeh).id ?? 'v') : null, wie: namen.get(r.slot) || '', mee: meeVan(r.slot), wanted: wantedVan(world, r.slot) };
   }).filter(Boolean);
   const m = world.mission, o = d.leesOpdracht ? d.leesOpdracht(world) : (m && m.phase === 'active' ? { id: m.label || m.type || 'opdracht', stap: m.index, deel: m.wpIndex | 0, tijd: Number.isFinite(m.timeLeft) ? m.timeLeft : null, staat: m.phase, t: m.t } : null);
   let voertuigen;
@@ -90,8 +92,11 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
     if (w) { world.weatherState = pasWeerToe(world.weatherState, w); uit.weer = true; }
   }
   if (world.calendar && Number.isFinite(m.tijd.dag) && m.tijd.dag > 0) world.calendar.day = m.tijd.dag;
-  world.wanted = m.wanted.niveau;
-  if (world.police && m.wanted.hitte) world.police.heat = m.wanted.hitte;
+  // Het gezocht-niveau is per speler: wordt een gast host, dan houdt hij zijn eigen sterren en erft hij die van de oude host niet; de hitte
+  // was die van het doelwit van de oude host en gaat dan niet mee (audit 13-12). Bij een overname zonder eigen plek geldt het niveau van de host.
+  const eigen = opt.slot > 0 ? m.spelers.find((s) => s.slot === opt.slot) : null;
+  world.wanted = eigen ? eigen.wanted | 0 : m.wanted.niveau;
+  if (world.police) world.police.heat = eigen ? 0 : (m.wanted.hitte || 0);
   const erf = world.coopOverdracht = { opdracht: m.opdracht, kapot: m.kapot, voertuigen: m.voertuigen, spelers: m.spelers, zaad: m.zaad };
   // de plek waar het spel stond: de nieuwe host komt daar (bij een overname op zijn eigen plek in de lijst), de anderen volgen via de band.
   // Een lopende opdracht zet hem zelf bij haar start (zetOpdracht), dus dan geen tweede verplaatsing. Wordt een gast host, dan blijft hij
@@ -128,6 +133,20 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
   import('./cinematics.js').then((c) => { if (c.isCinematicActive('intro') || c.isCinematicActive('start')) c.skipCinematic(); }).catch(() => {});
   erf.klaar = true;
   return uit;
+}
+
+// Het gezocht-niveau van de ANDERE spelers verhuist mee (audit 13-12, ADR 0069): de nieuwe host kent ze uit de momentopname op naam
+// (`wie`; plekken zijn bij de nieuwe sessie opnieuw uitgedeeld). Een speler die aansluit krijgt zijn oude niveau terug; is de naam niet
+// eenduidig (twee spelers met dezelfde naam) of al opgehaald, dan blijft het bij nul: liever te mild dan het niveau van een ander.
+export function erfGezocht(world, slot, naam) {
+  const erf = world && world.coopOverdracht;
+  if (!erf || !Array.isArray(erf.spelers) || !(slot > 0) || !naam) return 0;
+  const gelijk = erf.spelers.filter((s) => s.wie === naam);
+  if (gelijk.length !== 1 || gelijk[0].erfd) return 0;
+  gelijk[0].erfd = true;
+  const n = gelijk[0].wanted | 0;
+  if (n > 0) zetWantedVan(world, slot, n, true);
+  return n;
 }
 
 // (#452, #1474) De meedoen-stand van de hervatte opdracht gaat mee: de nieuwe gastheer speelt hem alleen voor zichzelf mee als hij als gast
@@ -647,7 +666,7 @@ export function wisselTik(world, dt) {
     if (x.fase === 'gevraagd') {
       const u = ui(world).vraag; if (u) u.rest = Math.max(0, Math.ceil(TIJD.bod - (w.nu - x.sinds)));
       const inp = world.input;
-      if (inp && inp.wasPressed && !world.coopUitnodiging) { if (inp.wasPressed('j')) antwoordVraag(world, true); else if (inp.wasPressed('n')) antwoordVraag(world, false); }
+      if (inp && inp.wasPressed && !world.coopUitnodiging) { const a = jnAntwoord(world, 'wissel', Date.now(), 1); if (a) antwoordVraag(world, a === 'j'); }
     }
     const ov = w.overname;
     // F3i (#1474): de oude host verlaat zijn hub zodra hw-draait binnen is. Met maar één gast wacht hij op niemand (geen rest om te

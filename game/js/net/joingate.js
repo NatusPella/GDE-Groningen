@@ -6,6 +6,11 @@
 // voor precies die gast (ECDH P-256 → AES-GCM, net/sigcrypto.js). Daarna loopt het bestaande pad:
 // de gast vraagt het aanbod op onder de kamercode (net/rtcroom.js) en antwoordt versleuteld.
 //
+// Eerlijk over het IP-adres (audit 13-12): wie de lijst leest en zelf een verzoek stuurt, krijgt een kamer, kan het aanbod ophalen en ziet
+// daarin het IP-adres van de host, ook zonder ooit echt mee te doen. Een sessie zonder wachtwoord kan dat niet voorkomen; de toestemmingstekst
+// (lobby.js OPENBAAR_TEXT, onlineconsent.js) zegt het. Heeft de sessie een wachtwoord, dan zit het al in het verzoek (versleuteld met de
+// gedeelde sleutel van host en gast, veld w) en maakt de host zonder het juiste wachtwoord geen kamer: wie het niet kent, ziet niets.
+//
 // Waarom dit veilig is: wie alleen de lijst leest, ziet geen sleutel, geen kamercode en geen
 // onderwerp van de kamer. Zonder kamercode kan hij het aanbod niet vinden (het onderwerp volgt uit
 // de code) en niet ontsleutelen (de sleutel volgt uit de code); in het aanbod staan de ICE-kandidaten,
@@ -55,14 +60,17 @@ export function maakNonce(rand = Math.random) {
   return s;
 }
 
+// vergelijk twee teksten zonder af te breken bij het eerste verschil
+function gelijk(a, b) { let d = a.length ^ b.length; const n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 const geldigTijd = (t, nu) => Number.isFinite(t) && Number.isFinite(nu) && Math.abs(nu - t) <= JOIN.scheef;
 
 // ---------------------------------------------------------------- het verzoek van de gast
 // { v, i (sessie-id), n (nonce), p (publieke sleutel), t }. Geen kamer, geen sleutel van de host:
 // alles in dit bericht mag de hele wereld zien.
-export function maakVraag({ id, nonce, pub, nu }) {
+export function maakVraag({ id, nonce, pub, nu, w = null }) {
+  if (w != null && (typeof w !== 'string' || w.length > 400)) return null;
   if (!ID_RE.test(String(id)) || !NONCE_RE.test(String(nonce)) || !PUB_RE.test(String(pub)) || !Number.isFinite(nu)) return null;
-  const tekst = JSON.stringify({ v: JOIN.formaat, i: String(id), n: String(nonce), p: String(pub), t: Math.floor(nu) });
+  const tekst = JSON.stringify({ v: JOIN.formaat, i: String(id), n: String(nonce), p: String(pub), t: Math.floor(nu), ...(w ? { w } : {}) });
   return tekst.length <= JOIN.maxBytes ? tekst : null;
 }
 
@@ -73,7 +81,8 @@ export function leesVraag(tekst, { id, nu } = {}) {
   if (o.v !== JOIN.formaat || typeof o.i !== 'string' || typeof o.n !== 'string' || typeof o.p !== 'string') return { ok: false, reason: 'velden' };
   if (!ID_RE.test(o.i) || !NONCE_RE.test(o.n) || !PUB_RE.test(o.p) || !geldigTijd(o.t, nu)) return { ok: false, reason: 'velden' };
   if (id != null && o.i !== String(id)) return { ok: false, reason: 'ander-id' };
-  return { ok: true, a: { id: o.i, nonce: o.n, pub: o.p, t: o.t } };
+  if (o.w != null && (typeof o.w !== 'string' || o.w.length > 400)) return { ok: false, reason: 'velden' };
+  return { ok: true, a: { id: o.i, nonce: o.n, pub: o.p, t: o.t, w: typeof o.w === 'string' ? o.w : '' } };
 }
 
 // ---------------------------------------------------------------- het postvak van de host
@@ -114,7 +123,7 @@ export function leesPostvak(tekst, nu) {
 //         (net/brokers.js LijstSignaler), onKamer(room) -> Promise (zet de kamer klaar: hostRoom + addGuest),
 //         mag() -> bool (is er nog plek?), nu(), rand }.
 // Geeft { stop(), antwoorden, tekst() } of null als er niets te bedienen valt (zonder hostsleutel geen poort).
-export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () => true, nu = () => Date.now(), rand = null } = {}) {
+export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () => true, nu = () => Date.now(), rand = null, wachtwoord = () => '' } = {}) {
   if (typeof maakSignaler !== 'function' || !ID_RE.test(String(id)) || !hostKeyPair) return null;
   const antwoorden = new Map(), gezien = new Map();
   let gestopt = false, laatste = 0, luis = null, zender = null, hostKeyText = '';
@@ -148,6 +157,11 @@ export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () =
       // alleen deze host kan het maken en de gast herkent hem aan de sleutel uit de aankondiging.
       const peer = await sleutelVanTekst(r.a.pub);
       const sleutel = await gedeeldeSleutel(hostKeyPair, peer);
+      const ww = String(typeof wachtwoord === 'function' ? wachtwoord() || '' : wachtwoord || '');
+      if (ww) { // een sessie met wachtwoord geeft alleen een kamer aan wie het al in het verzoek meestuurt
+        const gegeven = r.a.w ? await ontsleutelVoor(sleutel, r.a.w, nonce + ':w') : null;
+        if (typeof gegeven !== 'string' || !gelijk(gegeven, ww)) { gezien.delete(nonce); return; }
+      }
       const room = rand ? makeRoom(rand) : makeRoom(); // een nieuwe, eenmalige kamer per gast
       const blob = await versleutelVoor(sleutel, JSON.stringify({ room, id: String(id) }), nonce);
       if (gestopt) return;
@@ -186,16 +200,17 @@ export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () =
 // Alleen een antwoord dat met de hostsleutel van de rij is versleuteld, ontsleutelt hier: een postvak van een
 // niet-host valt af vóór er verbonden wordt (#777). Zonder hostsleutel kan er niets gecontroleerd worden en
 // gaat de functie meteen met een fout terug.
-export async function vraagKamer({ id, hostKey, maakSignaler, wacht = JOIN.wacht, nu = () => Date.now(), rand = null } = {}) {
+export async function vraagKamer({ id, hostKey, maakSignaler, wacht = JOIN.wacht, nu = () => Date.now(), rand = null, wachtwoord = '' } = {}) {
   if (typeof maakSignaler !== 'function' || !ID_RE.test(String(id))) throw new Error('Onbekende sessie.');
   if (!PUB_RE.test(String(hostKey))) throw new Error('Deze sessie is niet bereikbaar.');
   const paar = await maakSleutelpaar();
   const pub = await sleutelTekst(paar);
   const nonce = maakNonce(rand || Math.random);
-  const vraag = maakVraag({ id, nonce, pub, nu: nu() });
-  if (!vraag) throw new Error('Deze sessie is niet bereikbaar.');
-  // De gedeelde sleutel met de host uit de aankondiging: alleen de host kan het antwoord daarmee maken.
+  // De gedeelde sleutel met de host uit de aankondiging: alleen de host kan het antwoord daarmee maken (en het wachtwoord lezen).
   const sleutel = await gedeeldeSleutel(paar, await sleutelVanTekst(String(hostKey)));
+  const w = wachtwoord ? await versleutelVoor(sleutel, String(wachtwoord).slice(0, 64), nonce + ':w') : null;
+  const vraag = maakVraag({ id, nonce, pub, nu: nu(), w });
+  if (!vraag) throw new Error('Deze sessie is niet bereikbaar.');
   const [tv, ta] = await Promise.all([joinTopic(id), antwoordTopic(id)]);
   return new Promise((resolve, reject) => {
     let klaar = false, timer = null, luis = null, zender = null;

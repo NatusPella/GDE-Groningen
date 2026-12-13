@@ -36,7 +36,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSyntax } from './lib/syntaxcheck.mjs';
 import { foutUittreksel } from './lib/testrapport.mjs';
-import { SERIE, KNOWN_FLAKES, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, dataCacheAanwezig } from './lib/testloop.mjs';
+import { SERIE, KNOWN_FLAKES, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, skipToegestaan, dataCacheAanwezig } from './lib/testloop.mjs';
 import { findWorld, isWorldSkipText } from './lib/worldlocator.mjs';
 import { heeftVendorCache } from './lib/vendorcache.mjs';
 
@@ -121,7 +121,7 @@ export function classify(res) {
   if (res.timedOut) return 'TIMEOUT';
   // Een test die zelf meldt dat hij niets kon meten (SKIP-regel, exit 0) telt niet als geslaagd (zoals test_all).
   if (res.code === 0) return /^SKIP\b/m.test(res.out || '') ? 'SKIP' : 'PASS';
-  if (MISSING_DATA.test(res.out) || NIET_NODIG.test(res.out)) return 'SKIP';
+  if ((MISSING_DATA.test(res.out) || NIET_NODIG.test(res.out)) && skipToegestaan(res.out)) return 'SKIP'; // alleen als de ontbrekende data de oorzaak is (audit 13-12)
   return 'FAIL';
 }
 

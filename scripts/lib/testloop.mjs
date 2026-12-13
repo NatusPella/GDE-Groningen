@@ -21,6 +21,11 @@ export const KNOWN_FLAKES = {
   'country_vehicles_test.mjs': { issue: 1094, retries: 1, reden: 'plaatsing van landvoertuigen: een enkele run valt soms op een steekproef (#1094)' },
 };
 
+// Audit 13-12 (bug 11): een mislukte test mag alleen een SKIP zijn als de ontbrekende wereld, data of three.js de OORZAAK is. Staat er in de uitvoer
+// ook een mislukte controle (een AssertionError, een FAIL-regel, een gewone fout), dan is het een FAIL, ook als er toevallig een pad
+// 'vendor/three' of 'game/world' in de melding staat.
+export const ECHTE_FOUT = /AssertionError|^\s*FAIL\b|^\s*not ok\b|(?:TypeError|ReferenceError|SyntaxError|RangeError):/m;
+export function skipToegestaan(out) { return !ECHTE_FOUT.test(String(out || '')); }
 export const flakeInfo = (naam, tabel = KNOWN_FLAKES) => (Object.prototype.hasOwnProperty.call(tabel, naam) ? tabel[naam] : null);
 
 // ---------------------------------------------------------------- processen
