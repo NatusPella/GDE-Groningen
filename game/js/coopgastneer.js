@@ -19,6 +19,7 @@ import { missionFailFine } from './missioncheckpoint.js';
 import { scaleFine } from './difficulty.js';
 import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
+import { pasGepaktToe } from './gepaktinzet.js'; // #1597: de buit en de bekendheid van de gast zelf
 
 export const NEER_S = 4;              // s dat een neergegane gast ligt voor hij bij de groep opstaat
 export const TERUGVAL_S = 10;         // s: hoort de gast niets van de host, dan staat hij zelf op (oude host)
@@ -159,6 +160,9 @@ export function gastGepaktBoete(world, body) {
   const boete = missionFailFine(Math.floor(scaleFine(bustFineIn(sterren, world.money || 0, null))), inMissie);
   if (boete > 0) { noteMoney('Boetes'); world.money = Math.max(0, (world.money || 0) - boete); }
   if (world.addMessage) world.addMessage(boete > 0 ? GEPAKT_TEKST.boete(boete) : GEPAKT_TEKST.missie, 5);
+  // #1597: net als bij wie het spel opende gaat de verse buit van de gast zelf in beslag en staat hij een tijd bekend bij de politie (per speler,
+  // in zijn eigen wereldstand; tijdens een missie kost het niets). Een gast die geen buit had, merkt alleen de bekendheid.
+  try { const m = pasGepaktToe(world, { inMissie }); if (m && world.addMessage) world.addMessage(m, 5); } catch (e) { devWarn('gastgepakt', e); }
   return boete;
 }
 
