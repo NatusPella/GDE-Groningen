@@ -239,7 +239,7 @@ Het is een **spel**, geen vijandschap. Groningers plagen Friezen (*pompeblêd*),
 | **Trainer Meester Klaas** | Kapitein Klaas Brouwer; mijn eerste opzet "Dolf" vervalt | **Meester Eppo Rozema** |
 | **Bakker Wubbo Hoekstra** | Wubbo Zijlstra (brugwachter), Bert Hoekstra | **Bakker Jaap Roorda** |
 | **Brugwachter Wubbo Zijlstra** | de helikopter Wieken Wubbo (Rotor Roelf) | **Edzo Zijlstra** (besluit eigenaar 11-12; de heli houdt zijn naam, de interne sleutel blijft `wubbo` zodat saves heel blijven) |
-| **Jan Kleibijter**, **Notarisklerk Rieneke** | (geen) | Behouden |
+| **Jan Kleibijter**, **Notarisklerk Rieneke** | Jan Kleibijter botst met de club De Kleibijters; Rieneke komt in geen script voor | Jan Kleibijter vervalt: **mevrouw De Vries-Jansen** (de scout, dossier `devries_jansen`) neemt zijn plek. Notarisklerk Rieneke blijft een behouden naam zonder dossier tot ze optreedt (de notaris in N5.2 heeft geen klerk met een naam) |
 | **Verslaggever Hilbrand** | = Hilbrand Kuipers (bestaand) | Zelfde figuur, behouden |
 | **"Lammert (kade)"** | Lammert Visser en Lammert Veenstra | Altijd met achternaam; kade = Visser |
 | **"Beppe (het recept)"** | Het recept is van Oma Trijntje | Het recept is van **Oma Trijntje**; Beppe is soep en zorg |
