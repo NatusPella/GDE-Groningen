@@ -22,7 +22,7 @@ import {
   buitVan, vrijePlekken, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
-import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVan, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
+import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVoor, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
 const huizen = new WeakMap(); // pand -> { open, pick, pogingen, bewoner, ped, buit, genomen, lawaai, kickT, gezien }
 const REIKWIJDTE = 2.4;       // m van de deur waar de inbreekknoppen werken
@@ -186,7 +186,7 @@ export function inbraakTik(w, ls, dt, ctx) {
       try { noteMoney('Leges inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
       w.money = Math.max(0, (w.money || 0) - r.kosten);
       w.stats = w.stats || {}; w.stats.inbraakGesprek = (w.stats.inbraakGesprek || 0) + 1;
-      try { changeReputation(REPUTATIE_GESPREK, w); } catch (e) { devWarn('inbraak', e); /* een fout in de naam mag het gesprek niet breken */ }
+      try { if (r.rep) changeReputation(Number.isFinite(r.rep) ? r.rep : REPUTATIE_GESPREK, w); } catch (e) { devWarn('inbraak', e); /* een fout in de naam mag het gesprek niet breken */ }
       if (ped) setPedPose(ped, null);
     }
   }
@@ -205,7 +205,7 @@ export function inbraakTik(w, ls, dt, ctx) {
     for (const e of ev) {
       if (e === 'wakker') meld(w, INBRAAK_TEKST.wakker);
       else if (e === 'ziet') meld(w, INBRAAK_TEKST.ziet);
-      else if (e === 'belt') meld(w, INBRAAK_TEKST.belt + ' ' + GESPREK_TEKST.aanbod(boeteVan(ls.plan.seed, h.genomenWaarde || 0)), 3.8);
+      else if (e === 'belt') meld(w, INBRAAK_TEKST.belt + ' ' + GESPREK_TEKST.aanbod(boeteVoor(ls.plan.seed, h.genomenWaarde || 0)), 3.8);
       else if (e === 'politie') {
         meld(w, INBRAAK_TEKST.politie, 4);
         gezocht(w, ls);

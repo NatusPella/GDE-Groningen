@@ -20,6 +20,21 @@ export function boeteVan(seed, genomenWaarde = 0) {
   return basis + Math.round(Math.max(0, Number(genomenWaarde) || 0) * BOETE_BUITDEEL);
 }
 
+// Ongemakkelijke bewoners (golf10): niet iedereen is dezelfde. Het type volgt het pandzaad (dus voor elke speler gelijk: het is wereld, het gesprek zelf
+// blijft per speler). gewoon: de leges van altijd. schuchter: durft je nauwelijks aan te kijken, vraagt zelf excuses en rekent weinig. buurtapp: beheert
+// de buurtapp van de straat, wil een melding schrijven en rekent meer, met een grotere deuk in je naam.
+export const TYPES = ['gewoon', 'schuchter', 'buurtapp'];
+export const TYPE_KANS = { schuchter: 0.2, buurtapp: 0.15 };
+export const TYPE_BOETE = { gewoon: 1, schuchter: 0.6, buurtapp: 1.5 };
+export const TYPE_REP = { gewoon: REPUTATIE_GESPREK, schuchter: 0, buurtapp: -2 };
+export const BOETE_MIN = 20;
+export function typeVan(seed) {
+  const r = hash01(seed, 920);
+  return r < TYPE_KANS.schuchter ? 'schuchter' : r < TYPE_KANS.schuchter + TYPE_KANS.buurtapp ? 'buurtapp' : 'gewoon';
+}
+// De leges voor deze bewoner (boeteVan, naar zijn type); nooit onder BOETE_MIN.
+export const boeteVoor = (seed, genomenWaarde = 0) => Math.max(BOETE_MIN, Math.round(boeteVan(seed, genomenWaarde) * TYPE_BOETE[typeVan(seed)]));
+
 // De regels voor in beeld. Verzonnen formulieren en loketten, geen echte instanties of merken.
 export const GESPREK_TEKST = {
   aanbod: (boete) => `G: praat je eruit (leges €${boete})`,
@@ -34,16 +49,29 @@ export const GESPREK_TEKST = {
   afspraak: 'De bewoner kijkt je streng aan. De afspraak was dat je vertrok.',
 };
 
-// Eén van de gênante afloopregels, vast per woning en boete (zelfde woning geeft dezelfde regel).
-export const uitTekst = (seed, boete) => GESPREK_TEKST.uit[Math.floor(hash01(seed, 910) * GESPREK_TEKST.uit.length) % GESPREK_TEKST.uit.length](boete);
+// Eén van de gênante afloopregels, vast per woning en boete (zelfde woning geeft dezelfde regel). De schuchtere en de buurtapp-beheerder hebben eigen regels.
+export const TYPE_UIT = {
+  schuchter: [
+    (boete) => `"Sorry, sorry, ik wil geen gedoe." Hij durft €${boete} nauwelijks aan te nemen. Jullie bedanken elkaar drie keer.`,
+    (boete) => `Hij kijkt naar zijn sokken, fluistert iets over een formulier en vraagt €${boete}. Excuses van allebei, en de telefoon gaat weg.`,
+  ],
+  buurtapp: [
+    (boete) => `"Dit meld ik in de buurtapp." €${boete} leges later typt hij toch een berichtje: "Verdacht persoon, maar wel beleefd".`,
+    (boete) => `Hij maakt eerst een schermafbeelding. €${boete} leges, een duimpje van de straat en een melding met jouw naam erin.`,
+  ],
+};
+export const uitTekst = (seed, boete) => {
+  const lijst = TYPE_UIT[typeVan(seed)] || GESPREK_TEKST.uit;
+  return lijst[Math.floor(hash01(seed, 910) * lijst.length) % lijst.length](boete);
+};
 
 // Praat je eruit: de bewoner wordt gesust (fase 'gesust') en belt niet meer. Zonder genoeg geld lukt het niet. Geeft { ok, kosten, tekst }.
 export function praatJeEruit(b, geld, seed, genomenWaarde = 0) {
-  const boete = boeteVan(seed, genomenWaarde);
+  const boete = boeteVoor(seed, genomenWaarde);
   if (!kanPraten(b)) return { ok: false, kosten: 0, tekst: '' };
   if ((Number(geld) || 0) < boete) return { ok: false, kosten: 0, tekst: GESPREK_TEKST.tekort(boete, geld) };
   b.fase = 'gesust'; b.belT = 0; b.zietT = 0; b.alert = 0;
-  return { ok: true, kosten: boete, tekst: uitTekst(seed, boete) };
+  return { ok: true, kosten: boete, tekst: uitTekst(seed, boete), rep: TYPE_REP[typeVan(seed)] };
 }
 
 // Na het gesprek is de buit klaar: de afspraak was dat je vertrok.

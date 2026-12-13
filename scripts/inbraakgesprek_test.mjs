@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { maakBewoner, bewonerTik, REACTIE_S } from '../game/js/inbraakregels.js';
-import { kanPraten, boeteVan, praatJeEruit, afgesproken, uitTekst, GESPREK_TEKST, BOETE_BASIS, GESPREK_TOETS } from '../game/js/inbraakgesprek.js';
+import { kanPraten, boeteVan, boeteVoor, typeVan, TYPES, TYPE_UIT, TYPE_REP, TYPE_BOETE, BOETE_MIN, praatJeEruit, afgesproken, uitTekst, GESPREK_TEKST, BOETE_BASIS, GESPREK_TOETS } from '../game/js/inbraakgesprek.js';
 
 // een wakkere bewoner die je ziet, belt na REACTIE_S; praten kan tot hij gebeld heeft
 const wakker = () => { const b = maakBewoner(11, 12); Object.assign(b, { thuis: true, slaapt: false, fase: 'wakker', slaap: 1 }); return b; };
@@ -26,7 +26,7 @@ assert.equal(boeteVan(7, -50), boeteVan(7, 0), 'negatieve buit telt niet');
 let r = praatJeEruit(b, 5, 11, 0);
 assert.equal(r.ok, false); assert.equal(r.kosten, 0); assert.match(r.tekst, /telefoon/); assert.equal(b.fase, 'belt');
 // genoeg geld: hij wordt gesust en belt nooit meer, ook niet na lang wachten
-const boete = boeteVan(11, 40);
+const boete = boeteVoor(11, 40);
 r = praatJeEruit(b, boete, 11, 40);
 assert.equal(r.ok, true); assert.equal(r.kosten, boete); assert.equal(b.fase, 'gesust'); assert.equal(afgesproken(b), true);
 assert.deepEqual(bewonerTik(b, ziet, 30), [], 'een gesuste bewoner belt niet meer');
@@ -46,9 +46,30 @@ assert.equal(GESPREK_TOETS, 'g');
 const bron = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
 assert.match(bron('inbraak.js'), /praatJeEruit\(b, w\.money/, 'G praat je eruit');
 assert.match(bron('inbraak.js'), /w\.money = Math\.max\(0, \(w\.money \|\| 0\) - r\.kosten\)/, 'de leges gaan van het eigen geld');
-assert.match(bron('inbraak.js'), /changeReputation\(REPUTATIE_GESPREK/, 'een kleine deuk in de eigen naam');
+assert.match(bron('inbraak.js'), /changeReputation\(Number\.isFinite\(r\.rep\) \? r\.rep : REPUTATIE_GESPREK/, 'een deuk in de eigen naam, naar het type bewoner');
 assert.match(bron('inbraak.js'), /afgesproken\(h\.bewoner\)/, 'na het gesprek blijft de buit liggen');
 assert.match(bron('inbraakregels.js'), /b\.fase === 'gesust'\) return ev/, 'een gesuste bewoner doet niets meer');
 assert.match(bron('world.js'), /inbraakGesprek: 0/);
 assert.doesNotMatch(bron('inbraakgesprek.js'), /Math\.random/, 'deterministisch');
+
+// ongemakkelijke bewoners (golf10): het type volgt het pandzaad, elk type heeft eigen regels, geld en naam
+const typen = { gewoon: 0, schuchter: 0, buurtapp: 0 };
+for (let sd = 1; sd <= 3000; sd++) { const t = typeVan(sd * 31); typen[t]++; assert.equal(typeVan(sd * 31), t, 'deterministisch'); }
+assert.ok(typen.schuchter > 400 && typen.schuchter < 800 && typen.buurtapp > 300 && typen.buurtapp < 600 && typen.gewoon > 1500, JSON.stringify(typen));
+assert.deepEqual(TYPES.slice().sort(), Object.keys(TYPE_BOETE).sort());
+const vind = (type) => { for (let sd = 1; sd < 5000; sd++) if (typeVan(sd) === type) return sd; throw new Error(type); };
+for (const type of TYPES) {
+  const sd = vind(type), nodig = boeteVoor(sd, 0);
+  assert.ok(nodig >= BOETE_MIN, 'nooit onder de ondergrens');
+  if (type === 'gewoon') assert.equal(nodig, boeteVan(sd, 0), 'de gewone bewoner rekent zoals altijd');
+  const bw = wakker(); bewonerTik(bw, ziet, 0.2);
+  const res = praatJeEruit(bw, 9999, sd, 0);
+  assert.equal(res.ok, true); assert.equal(res.kosten, nodig); assert.equal(res.rep, TYPE_REP[type]);
+  assert.match(res.tekst, new RegExp('€' + nodig), type + ': de boete staat in de regel');
+}
+assert.ok(boeteVoor(vind('schuchter'), 100) < boeteVan(vind('schuchter'), 100), 'de schuchtere rekent minder');
+assert.ok(boeteVoor(vind('buurtapp'), 100) > boeteVan(vind('buurtapp'), 100), 'de buurtapp rekent meer');
+assert.ok(TYPE_REP.buurtapp < TYPE_REP.gewoon && TYPE_REP.schuchter >= TYPE_REP.gewoon, 'de buurtapp kost de meeste naam, de schuchtere geen');
+for (const l of [...TYPE_UIT.schuchter, ...TYPE_UIT.buurtapp]) { const t = l(42); assert.match(t, /€42/); assert.doesNotMatch(t, /Facebook|WhatsApp|Nextdoor|bloed|dood|slaan|winter|sneeuw/i, 'geen merken, geen geweld'); }
+assert.match(bron('inbraak.js'), /boeteVoor\(ls\.plan\.seed/, 'het aanbod noemt de leges van dit type');
 console.log('inbraakgesprek_test: OK');
