@@ -303,7 +303,7 @@
     },
     {"id": "scene-n3-soep", "titel": "Soep bij Beppe (N3), zonder tweede huisje (#1524)", "soort": "cutscene", "wgs": [53.240486, 6.494661], "plek": "thuis", "scene": {"id": "N3", "lines": [["beppe", "Goedemiddag, jongens. De soep staat al te pruttelen."], ["tammo", "Dat ruik ik tot op de weg."], ["beppe", "Die ketel is van mijn moeder geweest."], ["tessa", "Hij is prachtig."], ["tammo", "En die gaat straks mee?"], ["beppe", "Eerst eten, dan praten."], ["tessa", "Dat is een goed plan."], ["beppe", "Neem maar een bord."], ["tessa", "Graag, beppe."], ["beppe", "Zout zit in het kastje."], ["tammo", "Ik pak het wel."], ["beppe", "Goed zo."]]}, "beelden": 240},
     {"id": "opening-trailer", "titel": "Opening C00.1: de trailer in de straat (#1522)", "soort": "cutscene", "plek": "thuis", "film": "trailer", "beelden": 300},
-    {"id": "opening-limo", "titel": "Introlimo met vullicht (#1201)", "soort": "cutscene", "plek": "thuis", "film": "montage", "seekShot": 7, "seekPlus": 2, "beelden": 120},
+    {"id": "opening-limo", "titel": "Introlimo met vullicht (#1201)", "soort": "cutscene", "plek": "thuis", "film": "montage", "seekShot": 7, "seekPlus": 0.8, "beelden": 15},
     {"id": "m01-intro", "titel": "M01.intro: Tammo en Tessa bij de Grote Markt (#1515, #1514)", "soort": "cutscene", "plek": {"landmark": "Grote Markt"}, "missie": "bakkiestunt", "beelden": 300}
   ]
 }
