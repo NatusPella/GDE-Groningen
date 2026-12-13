@@ -1155,6 +1155,7 @@ window.__debug = { player, map, input, world, frameStats };
   if (FLAGS.autoplay) import('./playerapi.js').then((m) => m.initPlayerApi(world, input)).catch((e) => console.error('playerapi', e));
   if (FLAGS.testmenu) import('./testmenu.js').then((m) => m.initTestMenu(world)).catch((e) => console.error('testmenu', e));
   if (DEV) import('./profileoverlay.js').then((m) => m.initProfileOverlay(world)).catch((e) => console.error('profileoverlay', e));
+  if (DEV) import('./invariantoverlay.js').then((m) => m.initInvariantOverlay(world)).catch((e) => console.error('invariantoverlay', e)); // F7: de invarianten van de spelstaat en de run-samenvatting (QA 13-12)
   if (STORY_TEST) import('./storytest.js').then((m) => m.runStoryTest(world)).catch((e) => console.error('storytest', e));
   markLoad('systems');
   // the first tiles round the save build while the boot screen is still up; boot loads the

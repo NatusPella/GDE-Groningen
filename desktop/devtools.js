@@ -89,6 +89,19 @@ function queryParts() {
 // hooks on the window; main.js calls this right before win.loadURL
 function attach(win, { gameDir }) {
   const trailerFrames = argValue('--trailer-frames');
+  // --run-summary=<file>: the page's run summary (game/js/runsummary.js, only with ?dev) as <file> (json) and <file>.md; the page
+  // logs a line "[run-samenvatting] <json>" whenever something new went wrong and when it closes, the last one wins
+  const runSummary = argValue('--run-summary');
+  if (runSummary) {
+    win.webContents.on('console-message', (e, legacyLevel, legacyMessage) => {
+      const message = String(e.message !== undefined ? e.message : legacyMessage);
+      if (!message.startsWith('[run-samenvatting] ')) return;
+      try {
+        fsSync.writeFileSync(runSummary, message.slice(19));
+        import(require('node:url').pathToFileURL(path.join(gameDir, 'js', 'runsummary.js')).href).then((m) => fsSync.writeFileSync(runSummary + '.md', m.summaryMarkdown(JSON.parse(message.slice(19))))).catch(() => {});
+      } catch (err) { console.log('[run-samenvatting]', err.message); }
+    });
+  }
   // --profile-load[=ms]: a CPU profile of the page load (default 20 s from navigation)
   if (hasFlag('--profile-load')) {
     win.webContents.once('did-navigate', () => runProfile(win, Number(argValue('--profile-load')) || 20000).catch((err) => console.log('[profile]', err.message)));
