@@ -843,7 +843,7 @@ function showBootFailure(msg) {
   knop.id = 'boot-reload';
   knop.type = 'button';
   knop.textContent = 'Opnieuw laden';
-  knop.style.cssText = 'display:block;margin:18px auto 0;padding:10px 22px;font:inherit;cursor:pointer;border:1px solid #ffffff66;border-radius:6px;background:#ffffff22;color:var(--ds-c-wit)';
+  knop.style.cssText = 'display:block;margin:18px auto 0;padding:10px 22px;font:inherit;cursor:pointer;border:1px solid color-mix(in srgb, var(--ds-c-wit) 40%, transparent);border-radius:6px;background:color-mix(in srgb, var(--ds-c-wit) 13%, transparent);color:var(--ds-c-wit)';
   knop.addEventListener('click', () => { try { location.reload(); } catch (e) { devWarn('main', e); } });
   box.appendChild(knop);
   if (knop.focus) knop.focus();
