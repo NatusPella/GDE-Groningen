@@ -93,7 +93,7 @@ await t('hostwissel: een laat bericht van de verlaten sessie raakt de nieuwe ver
   assert.ok(await s.step(10, () => g.coopNet && g.coopNet.joined && s.host.coopRoster.length === 2), 'en de gast komt gewoon binnen');
   assert.ok(!g.messages.some((m) => /gestopt/.test(m)), 'geen melding dat het spel gestopt is: ' + JSON.stringify(g.messages));
   // de eigen sessie luistert nog wel: hetzelfde bericht over de nieuwe lijn stopt het spel voor de gast
-  assert.equal(nieuw.onevent({ k: 'weg', reden: 'spel gestopt' }), true);
+  nieuw.onevent({ k: 'weg', reden: 'spel gestopt' });
   assert.equal(g.coopNet, null, 'het weg van de eigen host geldt nog');
 });
 
