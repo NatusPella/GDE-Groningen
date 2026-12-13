@@ -814,6 +814,7 @@ function settingsHtml() {
       ${slider('musicVolume', 'Muziek')}
       ${slider('sfxVolume', 'Effecten')}
       ${slider('voiceVolume', 'Stemmen')}
+      ${toggle('monoAudio', 'Mono-geluid', 'Links en rechts samen op beide luidsprekers: handig als je op één oor doof bent of één luidspreker hebt')}
       <p class="pm-note pm-silence" data-silence role="status" hidden></p>
       <label class="m-li pm-row pm-mute">${rowName('Geluid in één keer uit', 'Zet alle geluid uit, ook met {U}; de luidspreker linksboven zet het weer aan')}<input type="checkbox" class="m-sw" data-mute-switch></label>
       <label class="m-li pm-row">${rowName('Radio', 'Aan of uit met {SHIFT}+{N}, te voet en in elk voertuig. {N} is de volgende zender, {N} vasthouden het zenderwiel. Zender kiezen met een controller: houd Overzicht en kies Zenders kiezen. Op een aanraakscherm: Meer › Zenders')}<input type="checkbox" class="m-sw" data-radio-switch></label>

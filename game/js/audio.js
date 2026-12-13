@@ -4,6 +4,7 @@ import { setStoryRadioCue } from './storyradio.js';
 import { clamp } from './util.js';
 import { FLAGS, perfOff } from './devflags.js';
 import { getSettings, onSettingsChange } from './settings.js';
+import { zetMono } from './monoaudio.js';
 import { refreshThemeVolume } from './theme.js';
 import { vehicleContacts } from './vehicle.js';
 import { gearboxReadout } from './gearbox.js';
@@ -290,6 +291,7 @@ export function setMenuAudio(on) {
 onSettingsChange((st) => {
   if (!ctx) return;
   const t = ctx.currentTime;
+  if (monoStage) zetMono(monoStage, st.monoAudio);
   if (master && !muted) master.gain.setTargetAtTime(masterLevel(), t, 0.05);
   if (musicOut && !muted) musicOut.gain.setTargetAtTime(masterLevel(), t, 0.05);
   if (worldBus) worldBus.gain.setTargetAtTime(volumeValue(st.sfxVolume, 0.75), t, 0.05);
@@ -1867,9 +1869,15 @@ function unlockAudio() {
 const GRAPH_TEST = FLAGS.audiograf;
 const SILENT_MODE = FLAGS.stil && !GRAPH_TEST;
 let outNode = null;
+let monoStage = null;
 function output() {
   if (!outNode) {
-    if (GRAPH_TEST) { outNode = ctx.createGain(); outNode.gain.value = 0; outNode.connect(ctx.destination); } else outNode = ctx.destination;
+    let eind;
+    if (GRAPH_TEST) { eind = ctx.createGain(); eind.gain.value = 0; eind.connect(ctx.destination); } else eind = ctx.destination;
+    monoStage = ctx.createGain(); // #1617: de laatste trap, optioneel mono (monoaudio.js)
+    zetMono(monoStage, getSettings().monoAudio);
+    monoStage.connect(eind);
+    outNode = monoStage;
   }
   return outNode;
 }
