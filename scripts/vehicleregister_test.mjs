@@ -41,7 +41,8 @@ for (const naam of REGISTER_NAMEN) {
   ok(r.bestuur === 'gast' || r.bestuur === 'nee', `${naam}: bestuur gast of nee`, r.bestuur);
 }
 ok(coopVoertuig('bike').stoelen === 1 && coopVoertuig('bike').passagiers === 0, 'fiets: één plek');
-ok(coopVoertuig('bus').passagiers === 6 && coopVoertuig('bus').bestuur === 'nee', 'bus: zes passagiers, geen gast aan het stuur');
+ok(coopVoertuig('bus').passagiers === 6 && coopVoertuig('bus').bestuur === 'gast', 'bus: zes passagiers, ook een gast mag sturen (besluit 11)');
+ok(coopVoertuig('police').bestuur === 'gast' && coopVoertuig('ambulance').bestuur === 'gast' && coopVoertuig('midibus').bestuur === 'gast', 'politieauto, ambulance en midibus: elke speler mag sturen (besluit 11)');
 ok(coopVoertuig('heli').bestuur === 'gast' && coopVoertuig('plane').bestuur === 'gast', 'helikopter en vliegtuig: de groep mag besturen (#525)');
 ok(coopVoertuig('train').bestuur === 'nee' && coopVoertuig('trein') === null, 'trein: openbaar vervoer, geen gast aan het stuur');
 ok(coopVoertuig('taxi').bestuur === 'gast', 'taxi: een gast mag sturen');
