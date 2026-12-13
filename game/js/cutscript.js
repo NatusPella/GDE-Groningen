@@ -47,7 +47,10 @@ export const PROP_KINDS = [
   'vitrinedoek', 'zakhorloge', 'handschoen', 'koeienbel', 'theekop', 'ladder', 'krijtbord', 'pandkraam', 'stoptrein', // regie H11 tot H16
   ...CUTSCENE_PROPS, // de gedeelde props van het register (propregister.js)
 ];
-const VERBS = ['walk', 'anim', 'face', 'gaze', 'carry', 'drop', 'move', 'path', 'spin', 'bob', 'show', 'hide', 'sit'];
+const VERBS = ['walk', 'anim', 'face', 'gaze', 'carry', 'drop', 'move', 'path', 'spin', 'bob', 'show', 'hide', 'sit', 'mood'];
+// De stemmingen van een gezicht (#1311): blij, verdrietig, boos, verbaasd en neutraal. De host zet ze om naar de mond en de wenkbrauwen van de acteur.
+export const CUE_MOODS = Object.freeze(['neutraal', 'blij', 'verdrietig', 'boos', 'verbaasd']);
+export const GEZICHT_VAN_MOOD = Object.freeze({ neutraal: 'neutraal', blij: 'vrolijk', verdrietig: 'verdrietig', boos: 'mokkend', verbaasd: 'verbaasd' });
 export const SHOTS = ['cut', 'dolly', 'orbit', 'follow', 'close', 'reaction', 'ots', 'insert', 'tracking', 'crane', 'handheld', 'push'];
 // The host can scale or remove camera shake (a11y.js: Beweging beperken).
 let shakeFilter = (a) => a;
@@ -134,6 +137,8 @@ export function validateScene(def, opts = {}) {
     if (c.mirror !== undefined && typeof c.mirror !== 'boolean') err(`${what}: mirror is true of false`);
     if (c.anim !== undefined && c.dur !== undefined && !(isNum(c.dur) && c.dur > 0)) err(`${what}: dur moet > 0 zijn`);
     if (c.sit !== undefined && !c.actor) err(`${what}: sit hoort bij een acteur`);
+    if (c.mood !== undefined && !c.actor) err(`${what}: mood hoort bij een acteur`);
+    if (c.mood !== undefined && !CUE_MOODS.includes(c.mood)) err(`${what}: onbekende mood ${c.mood} (${CUE_MOODS.join('/')})`);
     if (c.sit !== undefined && typeof c.sit !== 'boolean' && !(isNum(c.sit) && c.sit > 0)) err(`${what}: sit is true, false of een zithoogte`);
     if (typeof c.face === 'string' && !refOk(c.face, actors, props)) err(`${what}: face verwijst nergens heen: ${c.face}`);
     if (typeof c.gaze === 'string' && !['speaker', 'camera'].includes(c.gaze) && !refOk(c.gaze, actors, props)) err(`${what}: gaze verwijst nergens heen: ${c.gaze}`);
@@ -219,7 +224,7 @@ export function compileScene(def, opts = {}) {
   // per actor: movement segments [{t0, t1, pts}], anim/gaze/face/carry events
   const track = {};
   for (const [id, a] of Object.entries(actors)) {
-    track[id] = { pos0: [a.at[0], a.at[1]], face0: a.face, segs: [], anims: [{ t: 0, v: a.anim || 'idle' }], gazes: [{ t: 0, v: a.gaze ?? null }], faces: [], carries: [], vis: [], sits: [{ t: 0, v: a.sit || 0 }], clips: [] };
+    track[id] = { pos0: [a.at[0], a.at[1]], face0: a.face, segs: [], anims: [{ t: 0, v: a.anim || 'idle' }], gazes: [{ t: 0, v: a.gaze ?? null }], moods: [{ t: 0, v: a.mood || 'neutraal' }], faces: [], carries: [], vis: [], sits: [{ t: 0, v: a.sit || 0 }], clips: [] };
   }
   const drops = [];
   const ptrack = {};
@@ -243,6 +248,7 @@ export function compileScene(def, opts = {}) {
       if (c.walk || (c.sit !== undefined && c.sit !== false)) k.clips.push({ t0: c.t, name: null });
       if (c.gaze !== undefined) k.gazes.push({ t: c.t, v: c.gaze });
       if (c.face !== undefined) k.faces.push({ t: c.t, v: c.face });
+      if (c.mood !== undefined) k.moods.push({ t: c.t, v: c.mood });
       if (c.carry !== undefined) k.carries.push({ t: c.t, v: c.carry });
       // show/hide: someone gets into a vehicle (still tracked, so the camera can follow the cab)
       if (c.sit !== undefined) k.sits.push({ t: c.t, v: c.sit === true ? (actors[c.actor].sit || 0.46) : c.sit || 0 });
@@ -670,7 +676,7 @@ export function compileScene(def, opts = {}) {
         const o = pointOf(gt, t);
         gaze = Math.max(-1.0, Math.min(1.0, angDiff(actorFacing(id, t), Math.atan2(o.s - p.s, o.f - p.f))));
       }
-      outA[id] = { x: w.x, y: w.y, h: anchor.z || 0, a, anim, speed: p.moving ? p.moving.speed : 0, gaze, look: actors[id].look, speaking: id === speakId, carrying, sit: p.moving ? 0 : last(k.sits, t).v, visible: last([{ t: 0, v: true }, ...k.vis], t).v, clips: clipLayers(k.clips, t) };
+      outA[id] = { x: w.x, y: w.y, h: anchor.z || 0, a, anim, speed: p.moving ? p.moving.speed : 0, gaze, look: actors[id].look, speaking: id === speakId, mood: last(k.moods, t).v, carrying, sit: p.moving ? 0 : last(k.sits, t).v, visible: last([{ t: 0, v: true }, ...k.vis], t).v, clips: clipLayers(k.clips, t) };
     }
     for (const id of Object.keys(ptrack)) {
       const s = propState(id, t);
