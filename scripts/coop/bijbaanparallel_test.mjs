@@ -288,7 +288,7 @@ t('de haken in de bron: een register per eigenaar in sidejobs.js, een eigen were
   assert.match(sj, /contexts\.zet\(c\)/); assert.match(sj, /contexts\.wis\(c\)/); assert.match(sj, /for \(const c of lijst\) \{/, 'elke context per frame');
   assert.match(sj, /function makeCtx\(job, spot, owner = 0, cw = null\)/);
   assert.match(sj, /function startJob\(job, takeover = null, owner = 0, cw = null\)/);
-  assert.match(sj, /startJob\(job, null, slot, gastWereld\(world, slot\)\)/, 'een gast start zijn eigen baan');
+  assert.match(sj, /startJob\(job, null, owner, gastWereld\(world, owner\)\)/, 'een gast start zijn eigen baan'); // p12: startBaanVoor(owner)
   assert.match(sj, /const cw = Object\.create\(w\)/); assert.match(sj, /cw\.player = spelerBeeld\(lichaamVan\(w, slot\)\)/); assert.match(sj, /cw\.input = invoerVoor\(w, slot\)/);
   assert.match(sj, /world\.coopSideJobs/, 'de stand van een gastenbaan gaat naar coopbijbaan.js');
   assert.match(sj, /stopVoor: \(slot\) => quitSideJob\(slot\)/);

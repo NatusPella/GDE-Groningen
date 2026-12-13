@@ -30,7 +30,8 @@ import { setPostgameHost } from './pghost.js';
 import { FJORD_DAY_HOUR, fjordPayDue, revanchePrize } from './economy.js';
 import { getOwnedEntries, spawnOwnedEntry } from './shops.js';
 import { findParkingSpot } from './ownedvehicles.js';
-import { Vehicle } from './vehicle.js';
+import { Vehicle, makeTwoWheeler } from './vehicle.js';
+import { BOAT_KINDS } from './boattypes.js';
 import { playerBusy } from './busy.js';
 import { gateWhy } from './playergate.js';
 import { waarschuwVoorStart } from './coopstatus.js';
@@ -43,7 +44,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 import { noteMoney } from './finance.js';
 import { isDuel, duelBezigId, hubOpenVoorSpeler, zetLokaalDuel, wisLokaalDuel } from './coopduel.js'; // Samen spelen: de duels van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585)
 import { devWarn } from './devwarn.js';
-import { duelPoseEvent, POSE_EVERY_S } from './coopduelvoertuig.js'; // zijn eigen skûtsje of brommer voor de anderen (golf2 p22b)
+import { duelPoseEvent, POSE_EVERY_S, zetVolgerMaker } from './coopduelvoertuig.js'; // zijn eigen skûtsje of brommer voor de anderen (golf2 p22b)
 import { updateBridgeHits } from './bridgehitworld.js';
 
 // The post-game: once the story's ending card has played (story.js, read
@@ -896,6 +897,10 @@ function meldHost(w) {
   try { if (typeof w.coopHostBezig === 'function') w.coopHostBezig(id); } catch (e) { devWarn('postgame.meld', e); }
 }
 
+zetVolgerMaker((soort, x, y, a) => { // de volger van een gast: een echt voertuig bij de host (coopduelvoertuig.js blijft zonder three.js)
+  if (soort === 'moped') return makeTwoWheeler('moped', x, y, a);
+  const v = new Vehicle(x, y, a, { ...BOAT_KINDS.skutsje, color: '#1b1d1f' }); v.isBoat = true; return v;
+});
 // Zijn eigen skûtsje of brommer voor de anderen (coopduelvoertuig.js): de pose naar de host, hoogstens POSE_EVERY_S, en één keer 'weg'.
 let poseT = 0, poseAan = false;
 function poseMeld(w, p, dt) {
