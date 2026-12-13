@@ -71,7 +71,7 @@ export function underwaterLook(camBelow, waterDepth = 3) {
 }
 
 // De bodem per soort water (zand in zee en meren, slib in kanalen en havens, modder in vijvers): [r, g, b] 0..255.
-export const BED_COLOR = { zee: [196, 178, 130], meer: [176, 164, 120], kanaal: [96, 94, 70], diep: [92, 98, 72], vaart: [88, 96, 66], vijver: [78, 96, 60], sloot: [84, 92, 58] };
+const BED_COLOR = { zee: [196, 178, 130], meer: [176, 164, 120], kanaal: [96, 94, 70], diep: [92, 98, 72], vaart: [88, 96, 66], vijver: [78, 96, 60], sloot: [84, 92, 58] };
 export const bedColor = (kind) => BED_COLOR[kind] || BED_COLOR.diep;
 // Wat er leeft en groeit: diepte bepaalt het. Geeft aantallen voor de tekenlaag (zuinig bij lage kwaliteit).
 export function lifeCounts(waterDepth, quality = 2) {

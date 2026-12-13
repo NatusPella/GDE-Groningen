@@ -72,10 +72,10 @@ export function pickDruk(st) {
 
 // ---- de bewoner -----------------------------------------------------------------------------------------------------------------
 
-export const ZICHT_M = 11;          // m: verder dan dit ziet een wakkere bewoner je niet (binnen één hal)
+const ZICHT_M = 11;          // m: verder dan dit ziet een wakkere bewoner je niet (binnen één hal)
 export const REACTIE_S = 1.1;       // s van "daar staat iemand" tot hij pakt de telefoon
 export const BEL_S = 4;             // s bellen: wie hem dan neerslaat, voorkomt het telefoontje
-export const WAKKER_DREMPEL = 1;    // de slaapmeter: bij 1 wordt hij wakker
+const WAKKER_DREMPEL = 1;    // de slaapmeter: bij 1 wordt hij wakker
 export const GEZOCHT_BIJ_BELLEN = 3;// ster: hoog, een bewoner die belt is een echte melding (besluit eigenaar 13-12)
 
 export function maakBewoner(seed, uur) {
@@ -120,7 +120,7 @@ export function bewonerNeer(b) { if (b.fase !== 'gebeld') b.fase = 'neer'; retur
 
 // ---- de buit --------------------------------------------------------------------------------------------------------------------
 
-export const BUIT_SOORTEN = [
+const BUIT_SOORTEN = [
   { id: 'spaarpot', naam: 'een spaarpot', min: 15, max: 40 },
   { id: 'horloge', naam: 'een horloge', min: 30, max: 80 },
   { id: 'laptop', naam: 'een laptop', min: 50, max: 120 },

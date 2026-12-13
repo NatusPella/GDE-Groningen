@@ -572,10 +572,10 @@ function camRaycastObject(o, rc) {
 }
 
 // de laagste camerahoogte voor een zwemmer op (x, z): laag boven open water, op straathoogte boven land en vlak bij een kade (swimcam.js)
-function swimFloorAt(map, x, z, w) {
+function swimFloorAt(map, x, z, w, dive = 0) {
   const clearance = waterClearance(map, x, z, 4);
   const ground = map.groundHeightAt ? map.groundHeightAt(x, z, 1.5) : 0;
-  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6, dive: player.diveDepth || 0 });
+  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6, dive });
 }
 function camNearestHit(targets) {
   _camHits.length = 0;
@@ -3741,7 +3741,7 @@ export function update3D(dt, world) {
       const ceil = Math.min(world.map.ceilingAt(desiredX, desiredZ, baseH + 0.5), world.map.ceilingAt(player.x, player.y, baseH + 0.5));
       if (ceil < Infinity) desiredY = Math.min(desiredY, ceil - 0.45);
     } else desiredY = Math.max(desiredY, 0.6);
-    if (swimW > 0.001) desiredY = Math.max(desiredY, swimFloorAt(world.map, desiredX, desiredZ, swimW)); // boven het water, boven een kade op straathoogte
+    if (swimW > 0.001) desiredY = Math.max(desiredY, swimFloorAt(world.map, desiredX, desiredZ, swimW, player.diveDepth || 0)); // boven het water, boven een kade op straathoogte
     // voertuigen zitten niet in de gebouwraycast: nooit in een auto of bus erachter, ga boven het dak
     for (const v of world.vehicles) {
       if (v === player.inVehicle || v.isBoat) continue;
@@ -3811,7 +3811,7 @@ export function update3D(dt, world) {
       const gBase = world.map.groundHeightAt(camBase.x, camBase.z, baseH + 1.5);
       camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : Math.min(gBase, baseH + 3) + 0.6);
     } else camBase.y = Math.max(camBase.y, swimW > 0.001 ? -1e9 : 0.6);
-    if (swimW > 0.001) camBase.y = Math.max(camBase.y, swimFloorAt(world.map, camBase.x, camBase.z, swimW));
+    if (swimW > 0.001) camBase.y = Math.max(camBase.y, swimFloorAt(world.map, camBase.x, camBase.z, swimW, player.diveDepth || 0));
     // #1449: een camera die laag in een gevel zit terwijl de speler buiten staat (zonder interieur) schuift naar buiten
     if (!noCollide && !world.insideBuilding && !world.cameraOverride) {
       const q = pullOutOfFacade((x, y) => insideBuilding(world.map, x, y), camBase, { x: eyeX, y: eyeY, z: eyeZ }, baseH);

@@ -169,6 +169,27 @@
   },
   "uitzonderingen": [
     {
+      "veld": "audioEvents",
+      "bestand": "game/js/coopextra3d.js",
+      "max": 1,
+      "reden": "een gast draait de straatscenes niet zelf (geen updateGameplay): voor de gitaarkoffer en de ijscokar meldt hij het geluid zelf in dezelfde rij, en maakt die aan als hij er nog niet is",
+      "issue": "#1316"
+    },
+    {
+      "veld": "vehicles",
+      "bestand": "game/js/coopduelvoertuig.js",
+      "max": 2,
+      "reden": "de volger van de boot of brommer van een gast in een duel van Jelle komt in de gedeelde voertuigenlijst en gaat er weer uit; de lijst heeft nog geen API",
+      "issue": "#1583"
+    },
+    {
+      "veld": "vehicles",
+      "bestand": "game/js/eigenslaap.js",
+      "max": 2,
+      "reden": "een eigen voertuig ver van elke speler gaat uit de gedeelde lijst (slaap) en komt terug bij een speler dichtbij; de lijst heeft nog geen API",
+      "issue": "#1043"
+    },
+    {
       "veld": "balloons",
       "bestand": "game/js/multiplayerballon.js",
       "max": 1,
@@ -542,7 +563,7 @@
     {
       "veld": "coopTreinDeur",
       "bestand": "game/js/coopnet.js",
-      "max": 2,
+      "max": 1,
       "reden": "bedient de treindeur in de coop-modus",
       "issue": "#498"
     },
@@ -976,8 +997,8 @@
     {
       "veld": "particles",
       "bestand": "game/js/player.js",
-      "max": 2,
-      "reden": "voegt een deeltje toe of laat het opruimen door de hoofdlus",
+      "max": 3,
+      "reden": "voegt een deeltje toe of laat het opruimen door de hoofdlus; de derde is de plons bij het onderduiken (vrij duiken, #1578)",
       "issue": "#498"
     },
     {
@@ -1165,8 +1186,8 @@
     {
       "veld": "vehicles",
       "bestand": "game/js/coopbezit.js",
-      "max": 1,
-      "reden": "maakt of verwijdert een voertuig in de gedeelde lijst; de lijst heeft nog geen API",
+      "max": 2,
+      "reden": "maakt of verwijdert een voertuig in de gedeelde lijst; de lijst heeft nog geen API; de tweede haalt de kopieën van een vertrokken gast weer weg (#1560)",
       "issue": "#498"
     },
     {

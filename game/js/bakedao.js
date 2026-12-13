@@ -6,7 +6,7 @@
 import { tileOrigin, TILE_M } from './gdt.js';
 
 export const AO_NAME = 'ao1';          // de naam van de BLOB in de tegel
-export const AO_VERSION = 1;           // in index.json: global.bakedAo, zodat een wereld zonder dit blijkt
+const AO_VERSION = 1;           // in index.json: global.bakedAo, zodat een wereld zonder dit blijkt
 export const AO_CELL = 8;              // m per cel van het opgeslagen raster
 export const AO_N = TILE_M / AO_CELL;  // 125 cellen per tegelzijde
 export const AO_WINDOW = 512;          // cellen per zijde van het venster in het spel (4096 m): 4 x 4 tegels, wrap-around
@@ -18,7 +18,7 @@ const STEPS = 8;                       // stappen van RCELL m per richting (32 m
 const DIRS = 8;
 
 // Hoogte (m) van een gebouwrij; zonder cijfer drie verdiepingen.
-export const buildingHeight = (b) => (Number.isFinite(b.h) && b.h > 0 ? b.h : Number.isFinite(b.hm) && b.hm > 0 ? b.hm : 9);
+const buildingHeight = (b) => (Number.isFinite(b.h) && b.h > 0 ? b.h : Number.isFinite(b.hm) && b.hm > 0 ? b.hm : 9);
 
 // buildings: [{ pts: [[x, y], ...] (wereldmeters), h }]. Geeft een Uint8Array(AO_N * AO_N), rij = y van zuid naar noord, of null als
 // niets in deze tegel schaduw geeft (dan staat er niets in de tegel).

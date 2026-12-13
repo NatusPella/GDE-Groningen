@@ -6,11 +6,12 @@
 import { createClubSessie } from './voetbalclubsessie.js';
 import * as CL from './voetbalcarrierelive.js';
 import { devWarn } from './devwarn.js';
+import { betaal } from './economy.js';
 
-export const MAX_SLOT = 15;
+const MAX_SLOT = 15;
 const SLEUTELS = new Set(['t', 'v', 'id', 'yes', 'club', 'player', 'amount', 'fout', 'home', 'away', 'gf', 'ga', 'ok']);
-export const slotNaarId = (slot) => `s${slot | 0}`;
-export const idNaarSlot = (id) => { const m = /^s(\d{1,2})$/.exec(String(id)); return m ? +m[1] : -1; };
+const slotNaarId = (slot) => `s${slot | 0}`;
+const idNaarSlot = (id) => { const m = /^s(\d{1,2})$/.exec(String(id)); return m ? +m[1] : -1; };
 
 const kortTekst = (s, n) => (typeof s === 'string' && s.length <= n ? s : null);
 // Een eenvoudige waarde: tekst (hooguit 200), een eindig getal of een boolean. Alles anders valt weg.
@@ -21,7 +22,7 @@ function eenvoud(v) {
   return null;
 }
 // De inhoud van een clubbericht strikt lezen: alleen bekende sleutels, soort t uit v/a/o/b, een speler als plat object van eenvoudige waarden (hooguit 24 velden, niet dieper).
-export function leesClubM(m) {
+function leesClubM(m) {
   if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
   if (m.t !== 'v' && m.t !== 'a' && m.t !== 'o' && m.t !== 'b' && m.t !== 'x') return null;
   const uit = {};
@@ -86,7 +87,7 @@ export function clubSessieVan(world) {
     selfId,
     getCareer: o.getCareer || (() => CL.getCareer()), setCareer: o.setCareer || ((c) => CL.replaceCareer(c)), getClub: o.getClub || ((id) => CL.getClub(id)),
     send: (naarId, m) => stuur(world, idNaarSlot(naarId), m),
-    pay: (bedrag) => { const te = Math.round(bedrag); return te > 0 && (world.money || 0) >= te && (world.money -= te, true); },
+    pay: (bedrag) => betaal(world, bedrag), // economy.js is de eigenaar van het saldo (#492)
     note: (tekst) => { if (world.addMessage) world.addMessage(tekst, 4); },
     now: () => (Number.isFinite(world.time) ? world.time : 0),
   });
@@ -95,7 +96,7 @@ export function clubSessieVan(world) {
 }
 
 // Een bericht naar een andere speler (slot): een gast stuurt het naar de host, die het doorgeeft; de host stuurt het rechtstreeks.
-export function stuur(world, naarSlot, m) {
+function stuur(world, naarSlot, m) {
   const t = transport(world), n = world && world.coopNet;
   if (!t || !(naarSlot >= 0) || naarSlot === t.slot) return false;
   const geldig = leesClubM(m);

@@ -238,7 +238,7 @@ export function inbraakBuitNeem(w, ls, spot) {
 export const inbraakSpotLeeg = (spot) => !!(spot && spot.id === 'buit' && spot.leeg);
 
 // De bewoner en zijn staat voor de beeldtests en de tester (alleen lezen).
-export function inbraakStand(b) {
+function inbraakStand(b) {
   const h = huizen.get(b);
   return h ? { open: h.open, fase: h.bewoner.fase, pogingen: h.pogingen, genomen: h.genomen.size, buit: h.buit.length, pick: h.pick ? { pen: h.pick.pen, missers: h.pick.missers } : null, ped: !!h.ped } : null;
 }
@@ -253,10 +253,9 @@ export function inbraakForceer(w, ls, hoe = 'lockpick') {
 }
 
 // Het lockpickbalkje (DOM, tekening in inbraak.css): de tikker, de groene zone en de pennen. null zolang er niet gepickt wordt.
-export function pickModel(ls) {
+function pickModel(ls) {
   const h = ls && huizen.get(ls.b);
   if (!h || !h.pick) return null;
   const z = pickZone(h.pick);
   return { pos: h.pick.pos, zone: [z.midden - z.breed / 2, z.midden + z.breed / 2], pen: h.pick.pen, pennen: PICK.pennen, missers: h.pick.missers, kapot: h.pick.kapot, tekst: h.pick.melding || 'Druk E als de tikker in het groen staat' };
 }
-export { bewonerVan };

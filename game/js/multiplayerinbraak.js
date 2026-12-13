@@ -43,7 +43,7 @@ export function leesInbraak(b) {
 export const inbraakEvent = (a, seed) => ({ k: 'inbraak', a: a === 'neer' ? 'neer' : a === 'politie' ? 'politie' : 'open', s: seed >>> 0 });
 
 // De host verwerkt het event van gast `van` (plek 1 en hoger). deps: { zetWantedVan, wantedVan }. Geeft true als het bericht klopte.
-export const POLITIE_NIVEAU = 3;
+const POLITIE_NIVEAU = 3;
 export function verwerkInbraak(world, van, body, deps = {}) {
   if (!body || !(van >= 1) || !Number.isFinite(body.s)) return false;
   if (body.a === 'open') { zetInbraak(world, body.s, I_OPEN); return true; }

@@ -20,14 +20,14 @@ export function fadeProgress(nowS, born) {
 }
 
 // GLSL: aBorn (hoekpunt) naar de fragmentshader, en de dither op de voortgang.
-export const FADE_VERT_DECL = 'attribute float aBorn;\nvarying float vBorn;\n';
-export const FADE_VERT_MAIN = 'vBorn = aBorn;\n';
-export const FADE_FRAG_DECL = `uniform float uParkedNow;
+const FADE_VERT_DECL = 'attribute float aBorn;\nvarying float vBorn;\n';
+const FADE_VERT_MAIN = 'vBorn = aBorn;\n';
+const FADE_FRAG_DECL = `uniform float uParkedNow;
 varying float vBorn;
 float pfBayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float pfBayer4(vec2 a) { return pfBayer2(0.5 * a) * 0.25 + pfBayer2(a); }
 `;
-export const FADE_FRAG_MAIN = `{ float pfP = clamp((uParkedNow - vBorn) / ${PARKED_FADE_S.toFixed(2)}, 0.0, 1.0); if (pfP < 1.0 && pfBayer4(gl_FragCoord.xy) >= pfP) discard; }
+const FADE_FRAG_MAIN = `{ float pfP = clamp((uParkedNow - vBorn) / ${PARKED_FADE_S.toFixed(2)}, 0.0, 1.0); if (pfP < 1.0 && pfBayer4(gl_FragCoord.xy) >= pfP) discard; }
 `;
 
 // Patcht een materiaal (een kopie voor de geparkeerde laag) met de dither; uniform = { value: seconden }.

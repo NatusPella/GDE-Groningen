@@ -211,7 +211,7 @@ const DAY_GROUP = { nacht: 0, vroeg: 0, ochtendspits: 0.03, ochtend: 0.08, lunch
 // Marktdag (kwaliteitsronde 0.70, #1483): op dinsdag, vrijdag en zaterdag is de markt op de Grote Markt van 8.30 tot 17.00. Dan staan
 // er meer groepjes, vooral op de pleinen, binnen het gewone aantal wandelaars (dus geen extra mensen en geen extra kosten).
 export const MARKET_DAYS = [2, 5, 6];
-export const MARKET_BOOST = 1.7;
+const MARKET_BOOST = 1.7;
 export function isMarketTime(hour, weekday) {
   const h = normHour(hour);
   return h >= 8.5 && h < 17 && MARKET_DAYS.includes(effectiveWeekday(hour, weekday));

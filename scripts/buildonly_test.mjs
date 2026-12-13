@@ -35,6 +35,8 @@ const KEEP = {
   'chaptermilestones.js': 'mijlpaal per hoofdstuk als data (bijbel 28-11, 29-11): docs en tests lezen hem; de koppeling met het hoofdstukscherm volgt',
   'hintregistry.js': 'hintregistratie per scherm (29-11, controllerhints): de tests dekken hem; de koppeling met de hintlaag volgt',
   'storysteps_depth_city_air.js': 'plan van de verdieping H10, H11, H16 en Lucht (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
+  'scheduledline.js': 'wagenpark (#1375): de vaste lijndienst van een crew als pure logica (scripts/crewroles_test.mjs); de koppeling met de busdienst en het net volgt',
+  'woonpalet.js': 'woning (#1424): zomerse kleurpaletten per sfeer als gegevens (scripts/woonpalet_test.mjs); de koppeling met startwoning.js en de interieurbouwer volgt',
   'storysteps_loopbanen.js': 'plan van de twintig loopbaandiensten (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
 };
 

@@ -10,8 +10,8 @@ const read = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url),
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
 
-for (const t of ['auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']) ok(G.winkelMagVoorGast(t), 'een gast mag in winkel ' + t);
-ok(!G.winkelMagVoorGast('wapens'), 'wapens blijven eigen spel');
+for (const t of ['wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']) ok(G.winkelMagVoorGast(t), 'een gast mag in winkel ' + t);
+ok(!G.winkelMagVoorGast('bank'), 'een winkel buiten de lijst blijft eigen spel'); // #1560: wapens koopt een gast nu voor zijn eigen bezit
 
 const meldingen = [];
 const gast = { coopRole: 'client', money: 5000, vehicles: [], addMessage: (t) => meldingen.push(t), time: 0, stats: {} };

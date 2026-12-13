@@ -2,7 +2,7 @@
 // De regels komen bij bestaande soorten (voetbalcommentaardata.js voegt ze erbij, dezelfde zakken, hetzelfde geheugen, dezelfde tests). Een regel zonder accolade is vast en kan ingesproken
 // worden (stem `Hilbrand|tekst` of `Roelie|tekst`); een regel met {speler}, {team}, {ander} of {stand} blijft ondertitel. Alleen Nederlands, verzonnen omroep, geen echte merken, clubs of personen,
 // altijd zomer en nooit getoond leed (constitutie 2, 3 en 6). De humor is droog en nooit gemeen; elke regel hoogstens 22 woorden.
-export const OMROEP = { naam: 'Terpzender Sport', slogan: 'Terpzender Sport: vanaf de zijlijn, met de voeten in het gras.' };
+const OMROEP = { naam: 'Terpzender Sport', slogan: 'Terpzender Sport: vanaf de zijlijn, met de voeten in het gras.' };
 
 export const COMMENTAAR_OMROEP = {
   start: {
