@@ -1088,7 +1088,8 @@ results.routes.r46 = await safe('r46', async () => {
     SPEED = set.has('stand') ? 0 : window.__perfAbMove === 9 ? 0 : 3;
     // set:<setting>:<value>: that setting for this window only (set:resolution:0.5, set:quality:laag, set:drawDistance:kort)
     if (undoSet) { undoSet(); undoSet = null; }
-    const sets = {}; for (const t of set) if (t.startsWith('set:')) { const [, k, v] = t.split(':'); sets[k] = v; }
+    // the value gets the type of the setting's default: 'false' as a string would count as on, and a preset compares with ===
+    const sets = {}; const defs = SETm.defaultSettings ? SETm.defaultSettings() : {}; for (const t of set) if (t.startsWith('set:')) { const [, k, v] = t.split(':'); sets[k] = typeof defs[k] === 'boolean' ? v === 'true' : typeof defs[k] === 'number' ? Number(v) : v; }
     if (Object.keys(sets).length) undoSet = SETm.withTempSettings(sets);
     if (set.has('gltime') && !glT) glOn();
     if (set.has('disposewho') && !dispWho) dispOn();
@@ -1097,6 +1098,8 @@ results.routes.r46 = await safe('r46', async () => {
     pfx.render = set.has('nopostfx') ? () => {} : pfxRender;
     r.shadowMap.render = set.has('noshadow') ? () => {} : shOrig;
     w.coopHold = set.has('pauzesim');
+    // sim:<0-3>: the load-adaptive simulation level (simload.js) forced for this window; without it the game's own level
+    { const simT = [...set].find((t) => t.startsWith('sim:')); if (window.__simLoad) window.__simLoad.force(simT ? Number(simT.slice(4)) : (window.__perfSim !== undefined && window.__perfSim !== '' ? Number(window.__perfSim) : null)); }
     if (hud) hud.style.display = set.has('hudoff') ? 'none' : '';
   };
   const out = [];
@@ -1104,7 +1107,10 @@ results.routes.r46 = await safe('r46', async () => {
     const order = round % 2 ? [...VAR].reverse() : VAR;
     for (const name of order) {
       apply(name);
-      await sleep(1500); fixWorld();
+      // PERF_AB_PRE=<ms>: wait that long after the switch and then until the streaming is empty (a level with another view distance streams first)
+      await sleep(1500);
+      if (window.__perfAbPre > 0) { await sleep(window.__perfAbPre); for (let i = 0; i < 60; i++) { const pend = SP && SP.streamPending ? SP.streamPending() : null; if ((!pend || pend.buildings + pend.roads === 0) && (!map.tileQueue || map.tileQueue.size === 0)) break; await sleep(250); } }
+      fixWorld();
       if (window.__hitch) window.__hitch.reset();
       const prof = round === 0 && (window.__perfProfile || '').split(',').includes(name === 'base' ? 'r46' : 'r46:' + name);
       H.start();
@@ -1114,6 +1120,7 @@ results.routes.r46 = await safe('r46', async () => {
       if (round === 0 && name === 'base' && (window.__perfProfile || '').split(',').includes('r46trace')) console.log('[trace] ' + Math.min(WIN - 1500, 6000));
       const frames0 = H.frames.length;
       const cc0 = calls, tr0 = tris, rn0 = renders, rt0 = { ...rt };
+      void tr0;
       const batchNow = () => Object.fromEntries(Object.entries(sc.batches()).filter(([, v]) => v && v.ms !== undefined).map(([k, v]) => [k, [v.ms, v.frames, v.builds, v.dropped]]));
       const bs0 = batchNow();
       // heap per frame (with --enable-precise-memory-info): what rises between two frames is what the frame allocated, a fall is a GC
@@ -1138,6 +1145,12 @@ results.routes.r46 = await safe('r46', async () => {
       if (dw) row.dispose = [...dw].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, n]) => [k, +(n / Math.max(1, res.frames)).toFixed(3)]);
       const gt = glOff();
       if (gt) { const f = Math.max(1, res.frames); const rows = [...gt].filter(([, e]) => e.n).map(([k, e]) => [k, +(e.ms / f).toFixed(3), +(e.n / f).toFixed(1)]).sort((a, b) => b[1] - a[1]); row.gl = { totalMs: +rows.reduce((q, x) => q + x[1], 0).toFixed(2), totalCalls: +rows.reduce((q, x) => q + x[2], 0).toFixed(0), top: rows.slice(0, 30) }; }
+      // the ladder (scripts/perf/ladder.mjs): what a level draws and simulates, and the 1% low of the window
+      { const srt = [...dts].sort((x, y) => y - x), n1 = Math.max(1, Math.ceil(srt.length / 100)); const worst = srt.slice(0, n1).reduce((q, x) => q + x, 0) / n1;
+        row.trisPerFrame = Math.round((tris - tr0) / Math.max(1, res.frames)); row.textures = r.info.memory.textures; row.geometries = r.info.memory.geometries; row.programs = r.info.programs.length;
+        row.vehicles = w.vehicles.length; row.peds = w.pedestrians.length; row.simLevel = window.__simLoad ? window.__simLoad.level() : null; row.dyn = window.__gfxDyn || null;
+        row.low1Fps = worst > 0 ? +(1000 / worst).toFixed(1) : null; row.heapMB = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null;
+        const cv = r.domElement; row.pixels = [cv.width, cv.height]; const d = sc.dists ? sc.dists() : null; row.viewDist = d ? [Math.round(d.DRAW_DIST), Math.round(d.viewDist || 0)] : null; }
       out.push(row);
     }
   }
