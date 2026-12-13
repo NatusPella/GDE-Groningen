@@ -34,6 +34,7 @@ dichtstbijzijnde lijn. De bron weigert ook snel (429): al bij één opvraag per 
   [0069](0069-geen-hostrechten.md)): bij een hostwissel neemt de nieuwe uitvoerder de opvraag over met de lopende toestand
   (de bussen springen niet), en elke speler ziet dezelfde bussen. De bussen in de wereld zijn al van de uitvoerder en gaan met de snapshot naar elke gast; de
   kaart van een gast krijgt per bus de lijn, richting en live of rooster via een eigen stukje in het EXTRA-bericht (`MISC_BUSSEN`).
+- **Bij een hostwissel (#439, besluit eigenaar 13-12) gaat het opvragen vanzelf over:** per sessie vraagt precies één speler op, wie de wereld draait (de opvraag zit in updateGameplay, dat een gast niet draait). Wisselt de host, dan vraagt de oude niets meer en begint de nieuwe bij zijn eerste beeld; de bron krijgt niet vaker aan te kloppen dan eens per interval, en een enkele 429 bij de wissel wordt zacht opgevangen. Test: scripts/coop/livebussen_hostwissel_test.mjs.
 - **Knippen in het main-proces:** het hele bestand (0,5 MB, 3500 voertuigen) gaat in Electron niet naar de renderer; het main-proces
   geeft alleen de voertuigen in het gebied door (25 kB). Koppelen kost daarna 1 tot 4 ms per opvraag, per beeld 0,03 tot 0,06 ms.
 

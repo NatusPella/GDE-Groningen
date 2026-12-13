@@ -38,6 +38,7 @@ const CELL = 6;
 const BOAT_PAD_M = 500;
 // closer to the shore than this is no way for a hull; closer than SHORE_COST_M costs extra
 const SHORE_SHUT_M = 0.5;
+const EDGE_STEP_M = 1.5;   // de stap waarmee een stuk vaarlijn op een romp of kade wordt gecontroleerd (een woonboot is 3 m breed of meer)
 const SHORE_COST_M = 4;
 const SHORE_SNAP_M = 160;
 
@@ -85,10 +86,28 @@ export function boatTrip(ctx, a, b, opts = {}) {
     const extra = nr.etaS - nr.length / (opts.speed || 5);
     return { mode: 'boot', pts, length, etaS: Math.max(etaSeconds(length, 'boot'), length / (opts.speed || 5) + Math.max(0, extra)), legs: [{ kind: 'boat', pts, length, label: 'Varen' }], dock: dist(sb, b) > 1 ? sb : null, net: true };
   };
-  if (nr && nr.pts && nr.pts.length > 1 && nr.length > NET_MIN_M) return viaNet();
+  if (nr && nr.pts && nr.pts.length > 1 && nr.length > NET_MIN_M) {
+    const via = viaNet();
+    // het vaarnet verbindt het begin en het eind met rechte stukken: loopt er een door een romp (een woonboot) of over de kade, dan is het eigen raster beter (#1037)
+    if (lijnRaaktRomp(ctx, via.pts)) { const local = boatRoute(ctx, a, b, opts); if (local && !lijnRaaktRomp(ctx, local.pts)) return local; }
+    return via;
+  }
   // a short net hop (a narrow canal the 6 m grid slips past) is better than no route at all
   const local = boatRoute(ctx, a, b, opts);
   return local || (nr && nr.pts && nr.pts.length > 1 ? viaNet() : null);
+}
+
+// Raakt een stuk van de lijn een romp of de wal (minder dan SHORE_SHUT_M vrij)? Om de 1,5 m bekeken.
+function lijnRaaktRomp(ctx, pts) {
+  if (!ctx.clearance) return false;
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], q = pts[i], n = Math.max(1, Math.ceil(dist(p, q) / EDGE_STEP_M));
+    for (let s = 0; s <= n; s++) {
+      const x = p[0] + (q[0] - p[0]) * s / n, y = p[1] + (q[1] - p[1]) * s / n;
+      if (ctx.clearance(x, y) < SHORE_SHUT_M) return true;
+    }
+  }
+  return false;
 }
 
 // A boat route over open water. ctx: { isWater(x, y), clearance?(x, y) (m to
@@ -121,14 +140,23 @@ export function boatRoute(ctx, a, b, opts = {}) {
     }
     return open[k] === 1;
   };
+  // een stap van cel naar cel (6 m) kan dwars door een smalle romp lopen (een woonboot van 4 m breed tussen twee open cellen): ook onderweg bekijken (#1037)
+  const edgeOpen = (p, q) => {
+    const n = Math.ceil(dist(p, q) / EDGE_STEP_M);
+    for (let s = 1; s < n; s++) {
+      const x = p[0] + (q[0] - p[0]) * s / n, y = p[1] + (q[1] - p[1]) * s / n;
+      if (ctx.clearance && ctx.clearance(x, y) < SHORE_SHUT_M) return false;
+    }
+    return true;
+  };
   const [si, sj] = cellOf(sa), [gi, gj] = cellOf(sb);
   // the snapped ends can sit on a shore cell the grid rounds to land: nudge to an open neighbour
-  const nearOpen = (i, j) => {
-    if (isOpen(i, j)) return [i, j];
-    for (let r = 1; r <= 3; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) if (isOpen(i + di, j + dj)) return [i + di, j + dj];
+  // de eerste en laatste cel moeten vrij zicht hebben op het eigen eind: anders loopt het eerste stuk van de lijn door een romp (#1037)
+  const nearOpen = (i, j, p) => {
+    for (let r = 0; r <= 3; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) if (Math.max(Math.abs(di), Math.abs(dj)) === r && isOpen(i + di, j + dj) && edgeOpen(p, at(i + di, j + dj))) return [i + di, j + dj];
     return null;
   };
-  const S = nearOpen(si, sj), G = nearOpen(gi, gj);
+  const S = nearOpen(si, sj, sa), G = nearOpen(gi, gj, sb);
   if (!S || !G) return null;
   const g = new Float32Array(W * H).fill(Infinity), prev = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H);
   const heap = [];
@@ -152,6 +180,7 @@ export function boatRoute(ctx, a, b, opts = {}) {
       const nk = nj * W + ni;
       if (done[nk]) continue;
       const [nx, ny] = at(ni, nj);
+      if (!edgeOpen(at(i, j), [nx, ny])) continue;
       const near = ctx.clearance ? ctx.clearance(nx, ny) : 99;
       const step = (di && dj ? 1.4142 : 1) * CELL * (near < SHORE_COST_M ? 1 + (SHORE_COST_M - near) * 0.5 : 1);
       const ng = g[k] + step;
@@ -164,7 +193,7 @@ export function boatRoute(ctx, a, b, opts = {}) {
   cells.reverse();
   // pull the string: keep a point only when the straight line to the next one leaves the water
   const clear = (p, q) => {
-    const n = Math.ceil(dist(p, q) / 4);
+    const n = Math.ceil(dist(p, q) / EDGE_STEP_M);
     for (let t = 1; t < n; t++) {
       const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n;
       if (!water(x, y) || (ctx.clearance && ctx.clearance(x, y) < SHORE_SHUT_M)) return false;

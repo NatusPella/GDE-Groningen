@@ -3325,6 +3325,177 @@
           "wacht": 30
         }
       ]
+    },
+    {
+      "id": "p12-routelijn-markt",
+      "titel": "Routelijn vanaf de noordwesthoek van de Grote Markt: begint niet door het pand (#1178). Faalt de scene als de eerste 100 m een gevel raken.",
+      "soort": "wereld",
+      "plek": {
+        "x": 147,
+        "y": 48
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const v = spawn('hero', 147, 48); enter(v); v.x = 147; v.y = 48; player.x = 147; player.y = 48; v.speed = 0;\nM.route.setUserWaypoint(-22.92, -491.56, 'het Boterdiep');\nfor (let k = 0; k < 150; k++) { v.speed = 0; await advance({ capture: false }); }\nconst r = M.route.getActiveRoute();\nif (!r || r.pts.length < 2) throw new Error('geen route');\nlet L = 0; for (let i = 1; i < r.pts.length && L < 100; i++) { L += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]); if (M.route.lineHitsBuilding(world.map, r.pts[i - 1][0], r.pts[i - 1][1], r.pts[i][0], r.pts[i][1])) throw new Error('stuk ' + i + ' van de routelijn raakt een gevel');}\ncam({ x: 118, y: 72, z: groundZ(118, 72) + 42 }, { x: 138, y: 22, z: groundZ(138, 22) }, 62);\nfor (let k = 0; k < 40; k++) await advance({ capture: false });"
+        }
+      ]
+    },
+    {
+      "id": "p12-vertrekbord",
+      "titel": "Vertrekbord met de eerstvolgende treinen als tijdlijn, op het perron van het Hoofdstation (#1143, #1085)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 8.5
+        },
+        {
+          "eval": "const SL = await import('/js/stationlife.js');\nlet st = SL.allStations().find((s) => /Hoofdstation/.test(s.name)) || SL.allStations()[0];\nif (!st) throw new Error('geen station bekend');\nplacePlayer(st.x, st.y);\nawait settle({ frames: 60, max: 2400 });\nfor (let k = 0; k < 160; k++) await advance({ capture: false });\nconst el = document.querySelector('.stl');\nif (!el || !el.getBoundingClientRect().width) throw new Error('geen vertrekbord in beeld');"
+        }
+      ]
+    },
+    {
+      "id": "p12-perron-reizigers",
+      "titel": "Perron met wachtende reizigers en het bord (#1313)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": false,
+      "acties": [
+        {
+          "klok": 17.5
+        },
+        {
+          "eval": "const SL = await import('/js/stationlife.js');\nlet st = SL.allStations().find((s) => /Hoofdstation/.test(s.name)) || SL.allStations()[0];\nif (!st) throw new Error('geen station bekend');\nplacePlayer(st.x, st.y);\nawait settle({ frames: 60, max: 2400 });\nfor (let k = 0; k < 160; k++) await advance({ capture: false });\ncam({ x: player.x - 6, y: player.y - 6, z: groundZ(player.x, player.y) + 2.4 }, { x: player.x + 10, y: player.y + 10, z: groundZ(player.x, player.y) + 1.4 }, 62);\nfor (let k = 0; k < 20; k++) await advance({ capture: false });"
+        }
+      ]
+    },
+    {
+      "id": "p12-bushalte",
+      "titel": "Bushalte met paal, abri en wachtenden, dichtstbijzijnde halte bij de Grote Markt (#1313)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": false,
+      "acties": [
+        {
+          "klok": 8.2
+        },
+        {
+          "eval": "const BH = await import('/js/bushalte.js');\nconst h = BH.haltesVoorKaart({ x: player.x, y: player.y })[0];\nif (!h) throw new Error('geen halte bekend');\nplacePlayer(h.x, h.y);\nawait settle({ frames: 60, max: 2400 });\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\ncam({ x: h.x - 7, y: h.y - 7, z: groundZ(h.x, h.y) + 2.6 }, { x: h.x, y: h.y, z: groundZ(h.x, h.y) + 1.3 }, 60);\nfor (let k = 0; k < 20; k++) await advance({ capture: false });"
+        }
+      ]
+    },
+    {
+      "id": "p12-luchtroute",
+      "titel": "Luchtroute in een helikopter in de lucht: een rechte lijn naar het doel, met kaart en hoogteadvies (#1038)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const HF = await import('/js/heliflight.js');\nconst gz = groundZ(player.x, player.y);\nconst v = HF.makeHeli(player.x, player.y, gz, 0.6); v.perfTemp = true; world.vehicles.push(v); player.enterVehicle(v, world);\nconst Z = gz + 90;\nM.route.setUserWaypoint(v.x + 900, v.y + 700, 'Doel in de lucht');\nfor (let k = 0; k < 200; k++) { v.z = Z; v.onGround = false; v.airborne = true; v.rotor = 1; v.vx = 0; v.vy = 0; v.vz = 0; await advance({ capture: false }); }\nconst r = M.route.getActiveRoute();\nif (!r || !r.fly) throw new Error('de route is geen luchtroute: ' + JSON.stringify(r && { mode: r.mode, fly: r.fly }));"
+        }
+      ]
+    },
+    {
+      "id": "p12-vaarlijn",
+      "titel": "Vaarroutelijn op het water in een boot, geen boeien (#1037)",
+      "soort": "wereld",
+      "plek": {
+        "x": -874,
+        "y": 566
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const WL = await import('/js/waterlevels.js');\nconst poly = WL.waterPolyAt(world.map, -874, 566, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst bt = M.veh.spawnBoatOnWater(world.map, poly, Math.random);\nif (!bt) throw new Error('geen boot gemaakt');\nbt.perfTemp = true; if (!world.vehicles.includes(bt)) world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(bt.x + 500, bt.y - 300, 'Doel op het water');\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute: ' + JSON.stringify(r && { mode: r.mode }));"
+        }
+      ]
+    },
+    {
+      "id": "p12-kaart-bussen",
+      "titel": "Kaart met de bussen in de buurt: Live of Rooster, met lijn en richting (#922)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "beelden": 300
+    },
+    {
+      "id": "p12-auto-tegen-trein",
+      "titel": "Een auto rijdt tegen een trein en gaat er niet doorheen; twee treinen staan niet in elkaar (#1558)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 9
+        },
+        {
+          "eval": "const RW = await import('/js/railway.js');\nlet t = null;\nfor (let k = 0; k < 900 && !t; k++) { await advance({ capture: false }); t = RW.getTrains().find((q) => q.cars && q.cars.length > 1 && q.v < 0.5 && q.state === 'dwell') || null; if (!t && k % 60 === 59) { const q = RW.getTrains().find((x) => x.cars && x.cars.length > 1); if (q) { const c = q.cars[0]; placePlayer(c.x + 20, c.y + 20); await settle({ frames: 20, max: 1200 }); } } }\nif (!t) throw new Error('geen stilstaande trein gevonden');\nconst car = t.cars[t.cars.length >> 1];\nconst nx = -Math.sin(car.angle), ny = Math.cos(car.angle);\nconst v = spawn('hero', car.x + nx * 9, car.y + ny * 9, car.angle + Math.PI / 2, { onRoad: false });\nv.x = car.x + nx * 9; v.y = car.y + ny * 9; v.angle = Math.atan2(-ny, -nx);\nplacePlayer(v.x, v.y); enter(v);\ncam({ x: car.x + nx * 16 + Math.cos(car.angle) * 10, y: car.y + ny * 16 + Math.sin(car.angle) * 10, z: groundZ(car.x, car.y) + 5 }, { x: car.x, y: car.y, z: groundZ(car.x, car.y) + 1.5 }, 60);\nfor (let k = 0; k < 90; k++) { v.speed = 14; v.vx = Math.cos(v.angle) * 14; v.vy = Math.sin(v.angle) * 14; await advance({ capture: false }); }\nconst dx = v.x - car.x, dy = v.y - car.y, lx = dx * Math.cos(car.angle) + dy * Math.sin(car.angle), ly = -dx * Math.sin(car.angle) + dy * Math.cos(car.angle);\nif (Math.abs(lx) < car.len / 2 - 0.1 && Math.abs(ly) < 1.35) throw new Error('de auto staat in de trein');"
+        }
+      ]
+    },
+    {
+      "id": "p12-vaarlijn-woonboten",
+      "titel": "Vaarroutelijn langs de afgemeerde woonboten bij de Spilsluizen: de lijn loopt om de boten heen, niet erdoorheen (#1037)",
+      "soort": "wereld",
+      "plek": {
+        "x": -1468,
+        "y": 734
+      },
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const WL = await import('/js/waterlevels.js');\nconst poly = WL.waterPolyAt(world.map, -1468, 734, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst bt = M.veh.spawnBoatOnWater(world.map, poly, Math.random);\nif (!bt) throw new Error('geen boot gemaakt');\nbt.perfTemp = true; bt.x = -1468; bt.y = 734; if (!world.vehicles.includes(bt)) world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(-1268, 657, 'Doel op het water');\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute');\ncam({ x: bt.x - 25, y: bt.y - 25, z: groundZ(bt.x, bt.y) + 16 }, { x: bt.x + 40, y: bt.y - 20, z: groundZ(bt.x, bt.y) }, 60);\nfor (let k = 0; k < 30; k++) await advance({ capture: false });"
+        }
+      ]
+    },
+    {
+      "id": "p12-gast-cabine",
+      "titel": "Gast als machinist: het eigen cabine-HUD met hendel, snelheid en volgende halte (#1584)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 10
+        },
+        {
+          "eval": "const TC = await import('/js/treincabine.js');\nconst GC = await import('/js/gastcabine.js');\nconst cab = TC.newCab(); cab.lever = 3;\nconst bv = { name: 'Groningen Hoofdstation', toStop: 1800, dueIn: 95, depIn: null, delay: '0:00', tooFast: false, brakeFrac: 0.2, stopIndex: 1, stopCount: 5, delayS: 0, limitKmh: 100, doors: false, faults: 0, storing: null, done: false };\nworld.coopTreinHudView = TC.cabView(cab, 22, bv, 31.9);\nfor (let k = 0; k < 10; k++) { GC.gastCabineTik(world); await advance({ capture: false }); }"
+        }
+      ]
+    },
+    {
+      "id": "p12-gast-meerijden",
+      "titel": "Trein van een gast met een conducteur aan boord, en de HUD van de gast (#1584)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "hud": true,
+      "acties": [
+        {
+          "klok": 10
+        },
+        {
+          "eval": "const ST = await import('/js/stationtravel.js');\nconst R = await import('/js/treinrijders.js');\nconst CT = await import('/js/cooptrein.js');\nconst GC = await import('/js/gastcabine.js');\nconst stn = ST.getStationsForRender().find((q) => /Hoofdstation/.test(q.name)) || ST.getStationsForRender()[0];\nif (!stn) throw new Error('geen station bekend');\nplacePlayer(stn.x, stn.y);\nawait settle({ frames: 60, max: 2400 });\nconst hier = ST.stationOptiesBij(stn.x, stn.y);\nif (!hier || !hier.opties.length) throw new Error('geen dienst bij dit station');\nconst lijf = (x, y) => ({ x, y, z: 0, gz: 0, vx: 0, vy: 0, vz: 0, angle: 0, radius: 0.35, state: 'alive', health: 100, inVeh: null, input: { mx: 0, my: 0, buttons: 0, yaw: 0 } });\nworld.coopFigures = { 1: lijf(stn.x, stn.y), 2: lijf(stn.x + 1, stn.y + 1) };\nworld.coopMeld = world.coopMeld || (() => {}); world.coopTreinMeld = world.coopTreinMeld || (() => {});\nconst r = R.gastStartDienst(world, 1, hier.opties[0].key);\nif (!r.ok) throw new Error('de dienst startte niet: ' + r.reden);\nconst t = r.trein;\nR.gastToetsen(world, 1, { d: [], p: ['backspace'] });\nfor (let k = 0; k < 6; k++) { R.tikRijders(world, 1 / 30); await advance({ capture: false }); }\nt.v = 0; t.pv = 0;\nconst wg = t.cars[t.cars.length >> 1];\nObject.assign(world.coopFigures[2], { x: wg.x + 3, y: wg.y + 3 });\nCT.treinGebruik(world, 2);\nfor (let k = 0; k < 6; k++) { R.tikRijders(world, 1 / 30); CT.treinTick(world); await advance({ capture: false }); }\nconst ctx = R.rijderVan(world, 1);\nworld.coopTreinHudView = ctx && ctx.wereld.treinHudView;\nGC.gastCabineTik(world);\nconst c0 = t.cars[t.cars.length >> 1];\ncam({ x: c0.x + 14, y: c0.y - 14, z: groundZ(c0.x, c0.y) + 4 }, { x: c0.x, y: c0.y, z: groundZ(c0.x, c0.y) + 1.6 }, 62);\nfor (let k = 0; k < 20; k++) await advance({ capture: false });"
+        }
+      ]
     }
   ]
 }

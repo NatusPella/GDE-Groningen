@@ -30,13 +30,14 @@ export const BUSCOOP_TEKST = {
 export function busCoopInstap(world, bus) {
   const bc = bus && bus.busBediend && bus.busBediend.coop;
   if (!bc) return [];
-  const nieuw = instapVoorVertrek(bc, aanBoord(world, bus).filter((s) => magMee(world, s)));
+  const nieuw = instapVoorVertrek(bc, aanBoord(world, bus).filter((s) => magMee(world, s, bc.eigenaar | 0)));
   for (const s of nieuw) if (s > 0) meld(world, s, BUSCOOP_TEKST.mee(rolVan(bc, s)));
   return nieuw;
 }
 
 // Alleen wie J zei op Meedoen? doet mee (S13): een gast die N zei en toch instapt, rijdt mee als reiziger zonder loon per halte.
-const magMee = (world, slot) => slot === 0 || zeiJaBijbaan(world, slot, 0);
+// owner: wiens dienst het is (0 = de host, een gast die de dienst startte is zelf altijd mee; de anderen zeggen J of N bij zijn baan)
+const magMee = (world, slot, owner = 0) => (slot === 0 && owner === 0) || zeiJaBijbaan(world, slot, owner);
 
 const BREMS = 6; // m/s^2 waarmee de bus afremt als de chauffeur wegvalt
 
@@ -60,14 +61,17 @@ export function aanBoord(world, bus) {
 const meld = (world, slot, tekst) => { if (slot === 0) { if (world.addMessage) world.addMessage(tekst, 2.6); } else if (world.coopMeld) world.coopMeld(slot, tekst); };
 
 // De bijbaan Streekbus begint: zet de coöp-toestand aan de bediening van de bus (niet in een save). chauffeur: slot dat rijdt (standaard de gastheer).
-export function busCoopStart(world, bus, eerstInstappers = 0) {
+// eigenaar: de speler (slot) wiens dienst het is; een gast die de dienst startte is de chauffeur en staat in de deelnemers, ook voor hij is ingestapt (#985).
+export function busCoopStart(world, bus, eerstInstappers = 0, eigenaar = 0) {
   const bed = bus && bus.busBediend; if (!bed) return null;
   const n = world.coopNet;
   const bc = maakBusCoop(n && n.sessieId ? n.sessieId : 's');
-  const boord = aanBoord(world, bus).filter((s) => magMee(world, s));
+  const boord = aanBoord(world, bus).filter((s) => magMee(world, s, eigenaar));
+  if (eigenaar > 0 && !boord.includes(eigenaar)) boord.push(eigenaar);
   const hp = hoofdspeler(world);
-  const chauffeur = hp && hp.inVehicle === bus ? 0 : (boord.find((s) => s !== 0) ?? 0);
+  const chauffeur = eigenaar > 0 ? eigenaar : hp && hp.inVehicle === bus ? 0 : (boord.find((s) => s !== 0) ?? 0);
   startDienst(bc, { chauffeur, aanboord: boord });
+  bc.eigenaar = eigenaar | 0;
   nieuweHalte(bc, eerstInstappers);
   Object.defineProperty(bed, 'coop', { value: bc, writable: true, configurable: true, enumerable: false });
   return bc;
@@ -119,7 +123,7 @@ export function busCoopBetaal(world, bus, uitw, sat) {
   if (!bc || !bc.begonnen || bc.deelnemers.length < 2 || !world.coopDeel) return 0;
   const bedrag = haltebedrag({ board: uitw.board, alight: uitw.alight, sat, gevalideerd: bc.gevalideerd });
   if (!bedrag) return 0;
-  const boord = aanBoord(world, bus).filter((s) => doetMee(bc, s) && magMee(world, s));
+  const boord = aanBoord(world, bus).filter((s) => doetMee(bc, s) && magMee(world, s, bc.eigenaar | 0));
   const slots = bc.deelnemers.filter((s) => s === 0 || boord.includes(s) || s === bc.chauffeur);
   if (slots.length < 2) return 0;
   noteMoney('Bus');

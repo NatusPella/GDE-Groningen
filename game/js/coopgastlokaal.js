@@ -7,12 +7,13 @@ import { hoofdspeler } from './players.js';
 import { tryShopInteract } from './shops.js';
 import { tryMachineInteract } from './snackautomaat.js';
 import { tryHorecaInteract } from './horeca.js';
-import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit } from './coopnet.js';
+import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit, gastTreinToetsen } from './coopnet.js';
 import { guestGarageAt } from './garages.js';
 import { guestDropNear } from './weapondrops.js';
 import { pickupPlan } from './roadragerules.js';
 import { gastZitKeuze } from './sitactions.js'; // zitten (#1400)
 import { gastTreinTik } from './cooptrein.js';
+import { gastCabineTik } from './gastcabine.js'; // het eigen cabine-HUD van een gast die zelf een trein bestuurt (#1584)
 import { isShopOpen } from './shopui.js';
 import { gastKijkHoek, gastKijkHoogte, bezigEvent, paneelEvent, paneelToets, keuzePaneel } from './coopgast.js';
 import { gastWapenTik } from './coopwapen.js';
@@ -76,6 +77,22 @@ function meldBezig(world, id) {
 // #1465: een nieuw spel zet bij de opening (story.js, stap M00) 'opening-wacht' op de body: de HUD blijft weg tot de film begint.
 // Een gast die meedoet draait het eigen verhaal niet meer (updateGameplay stopt voor hem), dus niets haalde de klasse weg en de
 // gast speelde de hele sessie zonder HUD. Een gast heeft geen eigen opening; de film van de gastheer verbergt de HUD zelf (cine-hide-hud).
+// De toetsen van een gast die zelf een trein bestuurt (#1584): hendel, noodrem, waak, deuren, dienst en uitstappen gaan naar de
+// host (die de trein en de dienst bijhoudt); alleen bij een wijziging, een aangetikte toets of elke 0,2 s, en de toetsen worden
+// verbruikt zodat de rest van de gastlus ze niet nog eens leest. De camera (C) en het kijken blijven bij de gast zelf.
+const RIJ_TOETSEN = ['w', 's', 'arrowup', 'arrowdown', ' ', 'k', 'o', 'g', 'h', 'e', 'backspace', '1', '2'];
+export function gastRijToetsen(world, input, dt = 1 / 60) {
+  const d = RIJ_TOETSEN.filter((k) => input.isDown(k));
+  const p = RIJ_TOETSEN.filter((k) => input.wasPressed(k));
+  const st = world.coopTreinRijStand || (world.coopTreinRijStand = { sleutel: '', t: 0 });
+  st.t += dt;
+  const sleutel = d.join(',');
+  if (p.length || sleutel !== st.sleutel || st.t >= 0.2) { st.sleutel = sleutel; st.t = 0; gastTreinToetsen(world, d, p); }
+  for (const k of p) input.consume(k);
+  if (input.consume) { input.consume('f'); }
+  return p.length > 0 || d.length > 0;
+}
+
 export function gastZonderOpeningWacht(doc = typeof document !== 'undefined' ? document : null) {
   const cl = doc && doc.body && doc.body.classList;
   if (!cl || !cl.contains('opening-wacht')) return false;
@@ -122,6 +139,8 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   if (input.wasPressed('o') && world.coopHostMissie && world.coopHostMissie.actief) world.addMessage(`${openerNaam(world.coopRoster, true)} bepaalt of de verhaalstap wordt overgeslagen.`, 3); // een verhaalstap overslaan kan alleen wie het spel opende (#434)
   if (input.wasPressed('o') && world.coopInVoertuig && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastBus(world, 'deur'); } // de deuren van de bus: alleen het hulpje of de chauffeur (coopbus.js, #444)
   const inTrein = !!(world.coopTrein && world.coopTrein.aan); // je rijdt mee in de trein van de gastheer (#492)
+  gastCabineTik(world);
+  if (inTrein && world.coopTrein.rol === 'machinist') gastRijToetsen(world, input, dt); // je bestuurt zelf een trein (#1584): de host rijdt hem met jouw toetsen
   if (input.wasPressed('o') && inTrein && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastTrein(world, 'deur'); } // de deuren: de conducteur (#492)
   if (input.wasPressed('k') && inTrein) { input.consume('k'); gastTrein(world, 'waak'); } // de waakzaamheidsknop: de conducteur (#492)
   if ((inTrein || world.trainWalk) && gastTreinTik(world, dt)) return true; // T: lopen door de trein, E: een kaartje controleren (#492)

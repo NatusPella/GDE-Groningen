@@ -105,7 +105,7 @@ export default {
       c.vehicle.rideLine = { line: d.line, dir: d.ride.dir };
       c.vehicle.busBediend = c.vehicle.busBediend || makeBediening(); // deuren (O) en kneel (K) bedien je zelf (#444)
       koppelRit(c.vehicle.busBediend, d.ride);
-      busCoopStart(c.world, c.vehicle, 0); // samen rijden: wie er aan boord zit doet mee (coopbus.js, #444)
+      busCoopStart(c.world, c.vehicle, 0, c.owner | 0); // samen rijden: wie er aan boord zit doet mee (coopbus.js, #444)
       const nu = rideStop(d.ride), last = d.ride.table[d.ride.table.length - 1];
       const mee = d.ride.onBoard; // reizigers die al in de bus zaten (#396): ze blijven zitten en tellen niet voor het loon
       c.timeLeft = last.arrive - d.ride.t + 120;
@@ -119,7 +119,7 @@ export default {
     c.vehicle.rideLine = { line: d.line, dir: d.ride.dir }; // het bord en het HUD-kaartje volgen de rit (busboard3d.js, #386)
     koppelRit(c.vehicle.busBediend, d.ride); // voor het HUD: halteknop en tevredenheid (busbestuurhud.js)
     const first = startRide(d.ride);
-    busCoopStart(c.world, c.vehicle, first[0].board); // samen rijden: wie er aan boord zit doet mee, later instappers niet (coopbus.js, #444)
+    busCoopStart(c.world, c.vehicle, first[0].board, c.owner | 0); // samen rijden: wie er aan boord zit doet mee, later instappers niet (coopbus.js, #444)
     queueHalte(c.world, c.vehicle, { board: first[0].board, alight: 0 });
     const last = d.ride.table[d.ride.table.length - 1];
     c.timeLeft = last.arrive + 120;

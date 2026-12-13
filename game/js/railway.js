@@ -364,7 +364,8 @@ export function gastOverwegen(dt, world) {
 // geen schade, want het lichaam van de gast is van de host (die de klap in resolveContacts al afhandelt).
 export function gastTreinContact(world) {
   const p = world && hoofdspeler(world);
-  if (!p || p.inVehicle || world.trainDriving || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return 0;
+  if (!p || world.trainDriving || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return 0;
+  if (p.inVehicle) return gastVoertuigContact(world, p.inVehicle);   // ook zijn auto, fiets of motor rijdt niet door de trein (#1558)
   if (world.coopTrein && world.coopTrein.aan) { world.coopTreinDuw = 0; return 0; } // je rijdt als passagier mee in deze trein (#492): de wagen is je plek
   const z = (p.gz || 0) + (p.z || 0);
   let n = 0;
@@ -379,6 +380,30 @@ export function gastTreinContact(world) {
     }
   }
   if (world) world.coopTreinDuw = n; // voor de testbank
+  return n;
+}
+
+// Het voertuig van een gast tegen de wagens van de trein: dezelfde vormen en hoogteregel als resolveContacts bij de host; het voertuig wordt
+// eruit gezet en staat stil, de schade en het wegslingeren blijven bij de host (zijn voertuig is van hemzelf).
+function gastVoertuigContact(world, v) {
+  if (v.isBoat || v.sinking || v.onTrain || v.isPlane || v.isHeli || !Number.isFinite(v.x)) return 0;
+  if (world.coopTrein && world.coopTrein.aan) { world.coopTreinDuw = 0; return 0; }
+  let n = 0;
+  for (const t of trains) {
+    if (t.gastWeg !== false) continue;
+    for (let i = 0; i < t.cars.length; i++) {
+      const car = t.cars[i], hl = car.len / 2, reach = hl + 4;
+      car._vm = i > 0; car._vp = i < t.cars.length - 1;
+      if (Math.abs(v.x - car.x) > reach + v.halfLen || Math.abs(v.y - car.y) > reach + v.halfLen) continue;
+      if (Math.abs((v.z || 0) - (car.z || 0)) > 2.5) continue;
+      const fx = Math.cos(v.angle), fy = Math.sin(v.angle), r = v.halfWid, off = Math.max(0, v.halfLen - r);
+      for (const k of [0, 1, -1]) {
+        const push = pushOut(car, hl, v.x + fx * off * k, v.y + fy * off * k, r);
+        if (push) { v.x += push.nx * push.depth; v.y += push.ny * push.depth; v.speed = 0; v.vx = 0; v.vy = 0; n++; break; }
+      }
+    }
+  }
+  world.coopTreinDuw = n;
   return n;
 }
 
@@ -956,7 +981,9 @@ function pushOut(car, hl, x, y, r) {
   const px = hl + r - Math.abs(lx), py = HALF_WIDTH + r - Math.abs(ly);
   if (px <= 0 || py <= 0) return null;
   const ca = Math.cos(car.angle), sa = Math.sin(car.angle);
-  if (py < px) {
+  // aan een kant waar de volgende wagen aansluit gaat het zijwaarts: lengteswaarts duwen zette een voertuig in de buurwagen en liet het erin staan (#1558)
+  const gekoppeld = lx >= 0 ? car._vp : car._vm;
+  if (py < px || gekoppeld) {
     const s = ly >= 0 ? 1 : -1;
     return { nx: -sa * s, ny: ca * s, depth: py };
   }
@@ -1066,8 +1093,9 @@ function resolveContacts(world) {
       // a car up on an embankment hits only whoever stands up there too (a platform: #436), not what is under it
       const high = car.z > 2.2;
       const hl = car.len / 2;
+      car._vm = car !== t.cars[0]; car._vp = car !== t.cars[t.cars.length - 1];
       const reach = hl + 4;
-      for (const v of high ? [] : world.vehicles) {
+      for (const v of world.vehicles) { // ook bij een verhoogd spoor: de hoogteregel hieronder houdt wat eronder rijdt heel (#1558)
         if (v.isBoat || v.sinking || v.onTrain) continue;
         if (Math.abs(v.x - car.x) > reach + v.halfLen || Math.abs(v.y - car.y) > reach + v.halfLen) continue;
         if (Math.abs((v.z || 0) - (car.z || 0)) > 2.5) continue; // een viaduct erboven (of een spoordijk): de zone van een brug hielp ook wie eronder op het spoor stond, een auto reed dwars door de trein (#436)

@@ -51,11 +51,23 @@ export const treinVan = (world) => {
   return t && t.state === 'player' ? t : null;
 };
 
+// Alle treinen die een speler bestuurt (#1584): die van de host en die van elke gast die zelf rijdt (treinrijders.js zet
+// world.coopRijderTreinen). Meerijden kan in elk daarvan; de trein is van niemand alleen.
+export function alleTreinen(world) {
+  const lijst = [];
+  const t = treinVan(world);
+  if (t) lijst.push(t);
+  if (world && typeof world.coopRijderTreinen === 'function') for (const q of world.coopRijderTreinen()) if (q && q.state === 'player' && !lijst.includes(q)) lijst.push(q);
+  return lijst;
+}
+// De trein waar deze speler aan boord van is (machinist, conducteur of passagier), of null.
+export const treinVanSlot = (world, slot) => alleTreinen(world).find((t) => t.crew && roleOf(t.crew, slot)) || null;
+
 // Waar de gast op de trein staat: elke gast een eigen wagen (plek 1 de eerste wagen, plek 2 de tweede; elke gast is een
 // figuur, #502), in het midden van de vloer. Geeft { car, x, y, angle, z, lx, lz } of null. Ook voor de tests en de
 // tekenaar: niets wordt bewaard.
 export function lichaamPlek(world, slot) {
-  const t = treinVan(world);
+  const t = treinVanSlot(world, slot) || treinVan(world);
   return t ? plekOpTrein(t, slot) : null;
 }
 
@@ -419,7 +431,7 @@ export function gastControleer(world) {
 // leden van de crew, en alleen op een plek waar je kunt staan; een ongeldige plek laat het lichaam waar het is.
 export function treinLoopPlek(world, slot, m) {
   if (!world || !(slot > 0) || !m) return false;
-  const t = treinVan(world), crew = t && t.crew;
+  const t = treinVanSlot(world, slot), crew = t && t.crew;
   if (!crew || !roleOf(crew, slot)) return false;
   const walk = treinWalkPlek(t, m);
   if (!walk) return false;
@@ -453,6 +465,13 @@ function loopPlek(world, t, slot) {
   return { car: walk.car, x: p.x, y: p.y, angle: (car.angle || 0) + walk.yaw, z: car.z || 0, lx: walk.lx, lz: walk.lz, vloer: cl ? cl.floorY : 0 };
 }
 
+// De dichtstbijzijnde trein met een bestuurder binnen instapbereik van dit lichaam (de gastheer of een gast die rijdt).
+function nabijeTrein(world, l) {
+  let best = null, bd = TREIN_INSTAP_M;
+  for (const t of alleTreinen(world)) { const d = afstandTotTrein(t, l); if (d <= bd) { bd = d; best = t; } }
+  return best;
+}
+
 // De afstand van een lichaam tot de zijkant van de dichtstbijzijnde wagen (0 = ernaast).
 function afstandTotTrein(t, l) {
   let best = Infinity;
@@ -473,9 +492,9 @@ function stoot(world, slot, tekst) {
   if (world.addMessage) world.addMessage(tekst, 3); // de gast zelf (een gast heeft geen coopMeld-haak)
 }
 // Het bericht naar de gast: { k: 'trein', aan, rol } (coopnet.js). Alleen voor zijn eigen contact-check en de rol.
-function meld(world, slot, aan, rol) {
+function meld(world, slot, aan, rol, t = null) {
   const f = world && world.coopTreinMeld;
-  if (typeof f === 'function') f(slot, !!aan, aan ? rol || 'passagier' : null);
+  if (typeof f === 'function') f(slot, !!aan, aan ? rol || 'passagier' : null, t);
 }
 
 function zetOpWagen(l, plek) {
@@ -494,9 +513,10 @@ export function treinGebruik(world, slot) {
   if (!(slot > 0)) return { gedaan: false };
   const l = lichaamVan(world, slot);
   if (!l) return { gedaan: false };
-  const t = treinVan(world);
+  const eigenTrein = treinVanSlot(world, slot);
+  const t = eigenTrein || nabijeTrein(world, l);
   const crew = t && t.crew;
-  const aanBoord = !!(crew && roleOf(crew, slot));
+  const aanBoord = !!eigenTrein;
   if (aanBoord) { // uitstappen: alleen bij bijna stilstand
     if (t.v >= TREIN_STIL_V) { stoot(world, slot, TREIN_TEKST.wacht); return { gedaan: true }; }
     const rol = roleOf(crew, slot);
@@ -505,7 +525,7 @@ export function treinGebruik(world, slot) {
     stoot(world, slot, TREIN_TEKST.uit);
     return { gedaan: true, rol };
   }
-  if (!t) return { gedaan: false }; // de gastheer rijdt niet: de trein is van niemand
+  if (!t) return { gedaan: false }; // niemand rijdt: de trein is van niemand
   if (l.inVehicle || l.inVeh || l.water || l.state === 'dead') return { gedaan: false };
   // eerst kijken of hij bij de trein staat: anders is E voor een auto of een ander voertuig, ook als de trein rijdt
   if (afstandTotTrein(t, l) > TREIN_INSTAP_M) return { gedaan: false };
@@ -514,18 +534,18 @@ export function treinGebruik(world, slot) {
   // is (#492), board() geeft een volgende gast vanzelf de rol passagier
   if (!t.crew) t.crew = newCrew();
   t.crew.service = !!(t.service || t.crew.service); // loopt de dienst al, dan weigert board() de late gast (#492)
-  const eigen = board(t.crew, 0).ok ? board(t.crew, slot, 'conducteur') : { ok: false };
+  const eigen = (t !== treinVan(world) || board(t.crew, 0).ok) ? board(t.crew, slot, 'conducteur') : { ok: false }; // de gastheer is de machinist van zijn eigen trein; in de trein van een gast is de gast dat al
   if (!eigen.ok) { stoot(world, slot, TREIN_TEKST.dienst); return { gedaan: true }; } // late instap: board() weigert
   const plek = plekOpTrein(t, slot);
   if (plek) zetOpWagen(l, plek);
   onthoudDruk(world, slot);
-  meld(world, slot, true, eigen.role);
+  meld(world, slot, true, eigen.role, t);
   stoot(world, slot, eigen.role === 'conducteur' ? TREIN_TEKST.conducteur : TREIN_TEKST.in);
   return { gedaan: true, rol: eigen.role };
 }
 
 // De gast stapt uit (of valt weg): uit de crew en met zijn lichaam naast de wagen op een droge, vrije plek.
-export function treinUit(world, slot, t = treinVan(world)) {
+export function treinUit(world, slot, t = treinVanSlot(world, slot) || treinVan(world)) {
   const crew = t && t.crew;
   if (!crew || !(slot > 0) || !roleOf(crew, slot)) return false;
   const plek = plekOpTrein(t, slot);
@@ -548,12 +568,16 @@ export function treinUit(world, slot, t = treinVan(world)) {
 // Elke frame bij de gastheer (coopnet.js host-tick, na bestuurTick): het lichaam van elke gast op zijn wagen, zodat het
 // met de trein meebeweegt. De gastheer zelf zit al in de cabine (traindrive.js syncRider). Geeft het aantal meerijders.
 export function treinTick(world) {
-  const t = treinVan(world);
+  let n = 0;
+  for (const t of alleTreinen(world)) n += treinTickVan(world, t);
+  return n;
+}
+function treinTickVan(world, t) {
   const crew = t && t.crew;
   if (!crew) return 0;
   let n = 0;
   for (const slot of members(crew)) {
-    if (slot === 0) continue; // de machinist: traindrive.js zet zijn lichaam
+    if (slot === 0 || slot === crew.machinist) continue; // de machinist: traindrive.js zet zijn lichaam
     const l = lichaamVan(world, slot);
     const plek = l ? (loopPlek(world, t, slot) || plekOpTrein(t, slot)) : null;
     if (!plek) continue; // zijn lichaam is er even niet (nog niet aangemeld): niets aan de hand, onLeave ruimt hem op
