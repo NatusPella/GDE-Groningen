@@ -89,4 +89,18 @@ t('de pandindex heeft geen woningen: bezitui voedt het bord uit de kaart, niet u
   const src = fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8');
   assert.ok(src.includes('kaartRijen(world && world.map'));
 });
+t('verkopen via het bord: geld erbij, knop alleen bij een gekochte woning', () => {
+  const koopO = bordAanbod(rows, 100, 50, base.wijkVan).find((o) => o.modus === 'koop');
+  const k = woningActie({ wb: 'koop', id: koopO.id }, { ...base, st: readMarkt(null), money: 1e7 });
+  const v = woningActie({ wb: 'verkoop', id: koopO.id }, { ...base, st: k.state, money: k.money });
+  assert.equal(v.ok, true); assert.equal(v.money, k.money + Math.round(koopO.prijs * 0.9));
+  assert.match(woningenSectie({ ...base, st: k.state, money: 5, sel: koopO.id }), /data-wb="verkoop"/);
+  assert.doesNotMatch(woningenSectie({ ...base, st: readMarkt(null), money: 5, sel: koopO.id }), /data-wb="verkoop"/);
+  assert.equal(woningActie({ wb: 'verkoop', id: koopO.id }, { ...base, st: readMarkt(null), money: 5 }).ok, false);
+});
+t('bronscan: dayTick geeft de huur door aan het dagrapport en het rapport kent huur', () => {
+  const live = fs.readFileSync(new URL('../game/js/bezitlive.js', import.meta.url), 'utf8');
+  assert.ok(live.includes('huurInRapport(rep, tik, dag)'));
+  assert.ok(fs.readFileSync(new URL('../game/js/holdingreport.js', import.meta.url), 'utf8').includes("['huur', 'huur']"));
+});
 console.log(`${n} tests`);

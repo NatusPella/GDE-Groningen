@@ -117,5 +117,28 @@ t('bronscan: dayTick roept de huurtik aan, ook zonder bezit', () => {
   assert.ok(i > 0 && j > i && src.slice(i, j).includes('woningHuurTik('));
 });
 
+t('plek van de woning blijft bewaard in het contract en een oud contract zonder plek blijft geldig', () => {
+  const r = M.huur(null, { ...huurAanbod, x: 12.34, y: -5.6 }, 100, 1);
+  assert.equal(M.readMarkt(M.marktSave(r.state)).huur.h1.x, 12.3);
+  const oud = M.readMarkt({ huur: { h1: { sinds: 1, perDag: 40 } } });
+  assert.equal(oud.huur.h1.x, undefined); assert.equal(oud.huur.h1.perDag, 40);
+});
+t('verkopen: 90% van de koopprijs terug, de hoofdwoning schuift door, een huur of vreemde woning kan niet', () => {
+  const a = M.koop(null, koopAanbod, 20000, 1);
+  const v = M.verkoop(a.state, 'k1', a.money);
+  assert.ok(v.ok); assert.equal(v.opbrengst, 8100); assert.equal(v.money, a.money + 8100); assert.equal(v.state.woon, null); assert.equal(M.heeftWoning(v.state, 'k1'), false);
+  const h = M.huur(null, huurAanbod, 100, 0);
+  assert.equal(M.verkoop(h.state, 'h1', 5).reden, 'niet-van-jou'); assert.equal(M.verkoop(null, 'zzz', 5).money, 5);
+});
+t('dagrapport: huur staat erin, met of zonder bestaand rapport, en niets bij geen huur', () => {
+  const tik = { betaald: 120, dagen: 3 };
+  const r = M.huurInRapport({ net: 50, days: 3, from: 4, to: 6 }, tik, 6);
+  assert.equal(r.huur, -120); assert.equal(r.net, -70);
+  const los = M.huurInRapport(null, tik, 6);
+  assert.deepEqual([los.from, los.to, los.days, los.huur, los.net], [4, 6, 3, -120, -120]);
+  assert.equal(M.huurInRapport(null, { betaald: 0 }, 6), null);
+  const rep = { net: 5 }; assert.equal(M.huurInRapport(rep, { betaald: 0 }, 1), rep);
+});
+
 console.log(fails ? `${fails} van ${n} mislukt` : `OK ${n}/${n}`);
 process.exit(fails ? 1 : 0);

@@ -4,7 +4,7 @@
 // Samen spelen: iedere speler ziet hetzelfde aanbod (alles volgt uit de id) maar koopt en huurt met zijn eigen geld en in zijn eigen markt; geen hostrecht.
 import { bordRond, isWoning } from './woningaanbod.js';
 import { bordHtml, redenTekst } from './woningbord.js';
-import { huur, koop, zegOp, verhuis, readMarkt } from './woningmarkt.js';
+import { huur, koop, zegOp, verhuis, verkoop, readMarkt } from './woningmarkt.js';
 import { euro } from './geldtekst.js';
 
 // De markeringen voor de woningen van deze speler, op de plek die het contract onthoudt. Alleen eigen contracten; het aanbod van anderen krijgt geen paal.
@@ -62,6 +62,7 @@ export function woningActie(d, ctx = {}) {
   const id = String(d && d.id);
   const res = (r, text) => ({ ok: !!r.ok, state: r.state || st, money: Number.isFinite(r.money) ? r.money : money, text, sel: id });
   if (!d || d.wb === 'kies') return { ok: true, state: st, money, text: '', sel: id };
+  if (d.wb === 'verkoop') { const r = verkoop(st, id, money); return res(r, r.ok ? `Verkocht voor ${euro(r.opbrengst)}.` : redenTekst('niet-van-jou')); }
   const o = bordAanbod(ctx.rows, ctx.x, ctx.y, ctx.wijkVan).find((a) => String(a.id) === id);
   if (d.wb === 'huur' || d.wb === 'koop') {
     const r = (d.wb === 'huur' ? huur : koop)(st, o, money, dag);

@@ -82,6 +82,20 @@ export function zegOp(state, id) {
   return { ok: true, state: st };
 }
 
+// Verkopen van een gekochte woning (alleen een koop uit het woningbord; gesynthetiseerde woningen verkoop je via Bezit): je krijgt VERKOOP_DEEL van wat je betaalde.
+// Geen schuld en geen boete; een huur kun je alleen opzeggen. Geeft { ok, state, money, opbrengst } of { ok: false, reden: 'niet-van-jou' }.
+export const VERKOOP_DEEL = 0.9;
+export const verkoopWaarde = (c) => Math.round(getal(c && c.prijs) * VERKOOP_DEEL);
+export function verkoop(state, id, money) {
+  const st = readMarkt(state);
+  const k = sleutel(id);
+  if (!st.koop[k]) return { ok: false, reden: 'niet-van-jou', state: st, money: getal(money) };
+  const opbrengst = verkoopWaarde(st.koop[k]);
+  delete st.koop[k];
+  if (st.woon === k) st.woon = Object.keys(st.koop)[0] || Object.keys(st.huur)[0] || null;
+  return { ok: true, state: st, money: getal(money) + opbrengst, opbrengst };
+}
+
 // Je hoofdwoning: een woning die jij huurt of bezit.
 export function verhuis(state, id) {
   const st = readMarkt(state);
@@ -106,6 +120,16 @@ export function dagHuur(state, money, dagen = 1) {
     }
   }
   return { state: st, money: m, betaald, vervallen };
+}
+
+// De huur in het dagrapport van Bezit: voegt { huur: -betaald } toe en telt het van net af; zonder rapport (een speler zonder land of pand) maakt het een eigen
+// rapport van de dagen die zijn betaald. Geen huur betaald: het rapport blijft zoals het was.
+export function huurInRapport(rep, tik, dagNu = 0) {
+  const b = tik && Number.isFinite(tik.betaald) ? Math.round(tik.betaald) : 0;
+  if (b <= 0) return rep || null;
+  if (rep && typeof rep === 'object') return { ...rep, huur: -b, net: (Number.isFinite(rep.net) ? rep.net : 0) - b };
+  const dagen = Math.max(1, Math.floor(getal(tik.dagen, 1)));
+  return { from: Math.max(0, Math.floor(getal(dagNu)) - dagen + 1), to: Math.floor(getal(dagNu)), days: dagen, huur: -b, net: -b };
 }
 
 // De dagtik (#1409): de huur van elke speldag sinds de laatste tik (hoogstens MAX_INHAAL_DAGEN), per contract vanaf zijn tekendag. De eerste dag betaalde je bij het

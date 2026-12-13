@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een woning die je via het woningbord kocht, kun je verkopen voor 90 procent van de prijs. De huur die je betaalt staat nu ook in je dagrapport (ook als je geen land of panden hebt).
 - Het woningbord toont nu echte woningen uit de kaart in je buurt (eerder kwamen ze uit de pandindex, waar gewone woningen niet in staan). De woning die je huurt of koopt en als hoofdwoning kiest, wordt een thuis in het thuisregister; het bed en de opslag in een eigen woning volgen later, de flat in Paddepoel blijft voorlopig je thuis.
 - Je gehuurde en gekochte woningen krijgen in de wereld een paal met een bord: Hoofdwoning, Huurwoning of Jouw woning. Anderen zien alleen hun eigen woningen; het aanbod van de buurt blijft in het woningbord.
 - Huur voor een gehuurde woning gaat elke speldag van je eigen geld af (ook als je geen land of pand hebt). Kun je de huur niet betalen, dan zegt een melding dat het contract vervallen is, zonder boete of schuld.

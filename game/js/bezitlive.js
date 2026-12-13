@@ -21,7 +21,7 @@ import { streekAt } from './regioleven.js';
 import { branchOpen, branchClosedText } from './bezitgate.js';
 import { unlockAchievement, setStatMax } from './achievements.js';
 import * as H from './holdingsmodel.js';
-import { getMarkt, setMarkt, tikHuur } from './woningmarkt.js';
+import { getMarkt, setMarkt, tikHuur, huurInRapport } from './woningmarkt.js';
 import { syncWoonThuis } from './woonthuis.js';
 import { onParcelBought, onWorkerHired, deliverLine } from './bezitworldhooks.js';
 import { jelleOfferPhone } from './jellebaas.js'; // #1460: de offerte per akte als appje
@@ -713,9 +713,14 @@ export function woningHuurTik(w, day) {
   return r;
 }
 export function dayTick(w) {
+  const dag = Math.floor(getBoerderij().uren / 24);
+  const tik = woningHuurTik(w, dag);
+  const rep = dayTickBezit(w);
+  return huurInRapport(rep, tik, dag);                       // de huur staat ook in het dagrapport, met of zonder land en panden
+}
+function dayTickBezit(w) {
   const b = getBezit(), farm = getBoerderij();
   announceUnlocks(w);
-  woningHuurTik(w, Math.floor(farm.uren / 24));
   if (dagHaak) { try { dagHaak(w); } catch (e) { devWarn('bezitlive', e); } }
   payReconcileRefund(w);
   try { schenkWagenBijVerhaal(w); } catch (e) { devWarn('bezitlive', e); }
