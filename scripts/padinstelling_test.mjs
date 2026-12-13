@@ -16,7 +16,7 @@ const st = read('game/js/settings.js');
 ok(/padDeadzone: 0\.2,/.test(st) && DEAD === 0.2, 'de standaard dode zone is de oude 0,2');
 ok(/padSteerCurve: 0\.45,/.test(st), 'de standaard stuurcurve is de oude 0,45');
 const gp = read('game/js/gamepad.js');
-ok(/radialDeadzone\(x, y, stickDead\(\)\)/.test(gp) && /stickSteerCurve\(lx, getSettings\(\)\.padSteerCurve\)/.test(gp), 'gamepad.js leest beide instellingen');
+ok(/radialDeadzone\(x, y, stickDead\(\)(, OUTER_DEAD)?\)/.test(gp) && /stickSteerCurve\(lx, getSettings\(\)\.padSteerCurve\)/.test(gp), 'gamepad.js leest beide instellingen');
 const pm = read('game/js/pausemenu.js');
 ok(/slider\('padDeadzone'/.test(pm) && /slider\('padSteerCurve'/.test(pm), 'Instellingen > Besturing heeft beide schuifregelaars');
 
