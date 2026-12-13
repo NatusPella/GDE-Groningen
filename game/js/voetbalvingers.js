@@ -31,7 +31,7 @@ export function voordeelStap(v, { balTeam, dt }) {
   if (t >= VOORDEEL_S) return { v: null, uitkomst: 'doorspelen' };
   return { v: { ...v, t }, uitkomst: null };
 }
-export const zwaarGenoegVoorVoordeel = (soortKaart) => !soortKaart;                 // een kaart wordt nooit weggelaten: dan altijd direct fluiten
+const zwaarGenoegVoorVoordeel = (soortKaart) => !soortKaart;                 // een kaart wordt nooit weggelaten: dan altijd direct fluiten
 
 // Eerste aanraking met richting: wie bij het aannemen al in de richting van de volgende actie loopt, houdt de bal strak; wie omdraait laat hem iets wegspringen.
 export function eersteAanraking(snelheidHoek, stickHoek, stickSterkte) {

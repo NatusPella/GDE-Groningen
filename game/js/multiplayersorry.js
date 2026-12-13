@@ -10,8 +10,8 @@ import { SORRY_TEXT } from './praatterug.js';
 
 export const SORRY_WACHT_S = 1.5;      // een gast zonder antwoord praat daarna gewoon terug (een oude host)
 export const SORRY_EMMER_S = 0.8;      // de host beantwoordt een gast hoogstens zo vaak
-export const SORRY_MAX_GELD = 1e7;
-export const SORRY_WHY = ['ok', 'geen', 'arm', 'telaat', 'ver'];
+const SORRY_MAX_GELD = 1e7;
+const SORRY_WHY = ['ok', 'geen', 'arm', 'telaat', 'ver'];
 
 export const sorryEvent = (geld) => ({ k: 'sorry', g: Math.max(0, Math.min(SORRY_MAX_GELD, Math.floor(Number(geld) || 0))) });
 const antwoord = (w, fee) => ({ k: 'sorryant', w: SORRY_WHY.includes(w) ? w : 'geen', ...(w === 'ok' || w === 'arm' ? { fee: Math.max(0, Math.min(SORRY_MAX_GELD, Math.floor(Number(fee) || 0))) } : null) });

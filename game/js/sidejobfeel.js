@@ -61,7 +61,7 @@ export function rapportcijfer({ rondes = 0, soepel = 0, aanrijdingen = 0, kind =
   return Math.round(Math.max(1, Math.min(10, c)) * 10) / 10;
 }
 
-export const cijferTekst = (c) => (c == null ? '' : String(c.toFixed(1)).replace('.', ','));
+const cijferTekst = (c) => (c == null ? '' : String(c.toFixed(1)).replace('.', ','));
 
 // De regel die de speler na de dienst leest; leeg zonder cijfer.
 export function rapportRegel({ rondes = 0, soepel = 0, aanrijdingen = 0, kind = 'quit' } = {}) {

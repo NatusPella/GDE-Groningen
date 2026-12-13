@@ -6,11 +6,11 @@
 // (de gewone propsleutel), dus een gast breekt hem lokaal op bericht van de host en wie later aansluit krijgt hem in de lijst van kapotte sleutels.
 
 export const RUIT_BREAK_SPEED = 5;   // m/s: vanaf hier breekt een voertuig de ruit (ook in impactclasses.js)
-export const RUIT_MIN_W = 0.8;       // smaller is een deurruit of kozijn: geen etalage
-export const RUIT_MIN_H = 0.8;
-export const RUIT_MIN_Y0 = 0.3;      // de lage ruit van de deur zelf (y0 0,05) telt niet
-export const RUIT_OFFSET = 0.25;     // m voor de gevel: de botser staat daar, zodat de auto hem raakt vóór de muur
-export const RUIT_GAP_OFFSET = 0.075; // m voor de gevel: het gat ligt net voor het glas van de pui (0,055)
+const RUIT_MIN_W = 0.8;       // smaller is een deurruit of kozijn: geen etalage
+const RUIT_MIN_H = 0.8;
+const RUIT_MIN_Y0 = 0.3;      // de lage ruit van de deur zelf (y0 0,05) telt niet
+const RUIT_OFFSET = 0.25;     // m voor de gevel: de botser staat daar, zodat de auto hem raakt vóór de muur
+const RUIT_GAP_OFFSET = 0.075; // m voor de gevel: het gat ligt net voor het glas van de pui (0,055)
 
 // Welke ruiten van een pui zijn etalage? `entrance` is b.entrance (models3d_buildings.js); alleen een winkelpui telt.
 export function etalagePanes(entrance) {

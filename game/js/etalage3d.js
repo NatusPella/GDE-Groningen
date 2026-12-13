@@ -81,4 +81,4 @@ export function initEtalage3D(sceneRef, mapRef) {
   addPropStreamer(stream);
 }
 
-export const etalageStats = () => ({ ruiten: live.size, kapot: [...live.values()].filter((e) => e.group).length });
+const etalageStats = () => ({ ruiten: live.size, kapot: [...live.values()].filter((e) => e.group).length });

@@ -8,7 +8,7 @@ import { hash01 } from './inbraakregels.js';
 
 export const GESPREK_TOETS = 'g';
 export const BOETE_BASIS = [30, 60];   // euro: vaste leges uit het pandzaad (30 tot 60)
-export const BOETE_BUITDEEL = 0.5;     // de helft van wat je al meenam komt erbij
+const BOETE_BUITDEEL = 0.5;     // de helft van wat je al meenam komt erbij
 export const REPUTATIE_GESPREK = -1;   // gênant, maar je blijft vrij: een kleine deuk in je naam
 
 // Mag er nu gepraat worden: alleen als de bewoner je zag en bijna belt. Slapend, weg, neer of al gebeld: niets te praten.
@@ -24,7 +24,7 @@ export function boeteVan(seed, genomenWaarde = 0) {
 // blijft per speler). gewoon: de leges van altijd. schuchter: durft je nauwelijks aan te kijken, vraagt zelf excuses en rekent weinig. buurtapp: beheert
 // de buurtapp van de straat, wil een melding schrijven en rekent meer, met een grotere deuk in je naam.
 export const TYPES = ['gewoon', 'schuchter', 'buurtapp'];
-export const TYPE_KANS = { schuchter: 0.2, buurtapp: 0.15 };
+const TYPE_KANS = { schuchter: 0.2, buurtapp: 0.15 };
 export const TYPE_BOETE = { gewoon: 1, schuchter: 0.6, buurtapp: 1.5 };
 export const TYPE_REP = { gewoon: REPUTATIE_GESPREK, schuchter: 0, buurtapp: -2 };
 export const BOETE_MIN = 20;

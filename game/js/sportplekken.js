@@ -33,7 +33,7 @@ export function maakSportplekken(data) {
   };
 }
 
-export async function laadSportplekken(base) {
+async function laadSportplekken(base) {
   const res = await fetch(new URL('data/sportplekken.json', base || (typeof location !== 'undefined' ? location.href : 'file:///')).href);
   if (!res.ok) throw new Error('sportplekken.json niet te laden');
   return maakSportplekken(await res.json());

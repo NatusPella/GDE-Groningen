@@ -95,7 +95,7 @@ export const chaseMusicKey = (key, wanted) => (key === 'chase' && wanted >= CHAS
 // en gedecodeerd (een tel stilte na de eerste ster). Die drie houden hun gecomprimeerde bytes (ca. 2,7 MB per stuk) vast, en
 // beginnen op een willekeurige maat (raster van 2 s, een maat op 120 bpm) in de eerste 70 procent van de lus.
 export const RANDOM_START_KEYS = ['race', 'chase', 'chase_vlucht'];
-export const KEEP_BYTES_KEYS = RANDOM_START_KEYS;
+const KEEP_BYTES_KEYS = RANDOM_START_KEYS;
 export const START_BAR_S = 2;
 export const scenarioKeepsBytes = (key) => KEEP_BYTES_KEYS.includes(key);
 // de startplek (s) in een lus { start, end }; rand() levert 0 tot 1; andere sleutels beginnen aan het begin van de lus

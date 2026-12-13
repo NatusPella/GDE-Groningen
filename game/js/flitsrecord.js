@@ -16,7 +16,7 @@ export function flitsRecordUitslag(vorige, kmh) {
   return { nieuw: !heeft || rond > Math.round(v), kmh: rond, eerste: !heeft };
 }
 
-export const FLITSRECORD_TEKST = {
+const FLITSRECORD_TEKST = {
   eerste: (kmh) => `Flitsrecord op deze paal: ${kmh} km/u. De gemeente bedankt u.`,
   beter: (kmh, vorige) => `Nieuw flitsrecord op deze paal: ${kmh} km/u (was ${Math.round(vorige)}). De gemeente bedankt u.`,
 };

@@ -44,8 +44,8 @@ export function kaartRijen(map, x, y, r = 900, max = 400) {
   return uit.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y) || a.osm - b.osm).slice(0, max);
 }
 
-export const BORD_STRAAL = 800;   // meter rond de speler
-export const BORD_MAX = 12;
+const BORD_STRAAL = 800;   // meter rond de speler
+const BORD_MAX = 12;
 
 export const bordAanbod = (rows, x, y, wijkVan) => bordRond(rows, x, y, { straal: BORD_STRAAL, max: BORD_MAX, wijkVan });
 

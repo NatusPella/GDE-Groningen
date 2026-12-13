@@ -1,7 +1,7 @@
 // PAPI (#1635): vier lampen naast de baan laten zien of je te hoog of te laag aanvliegt. Zuivere functies; de lampen in beeld volgen later.
 // Een lamp is wit als je boven zijn hoek zit en rood als je eronder zit. Op de juiste glijhoek zijn er twee wit en twee rood.
-export const PAPI_GLIDE_DEG = 3;
-export const PAPI_SPREAD_DEG = 0.33;
+const PAPI_GLIDE_DEG = 3;
+const PAPI_SPREAD_DEG = 0.33;
 
 // hoek (graden) van het vliegtuig boven de drempel: hoogte boven de baan en horizontale afstand tot de drempel
 export function approachAngleDeg(height, dist) {

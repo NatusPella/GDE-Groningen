@@ -365,7 +365,7 @@ await t('main.js: dezelfde testvlaggen slaan de kaart over; Alleen houdt de sess
   assert.match(m, /launchPlan\(getSettings\(\), \{ testmodus, vlag: FLAGS\.startkeuze, benchmark: /);
   assert.match(m, /const vraagOnline = !skipStartChoice\(FLAGS, /);
   for (const f of ['noattract', 'storytest', 'stil', 'trailer', 'preview', 'benchmark', 'perf', 'spotsonly', 'autoplay', 'menutest']) assert.ok(K.AUTOMATION_FLAGS.includes(f), `${f} slaat de kaart over`);
-  assert.match(m, /getLaunchMode\(\) !== 'alleen'\) sessionBootTick/);
+  assert.match(m, /getLaunchMode\(\) !== 'alleen'\) fg\('sessionBootTick', \(\) => sessionBootTick/); // frameBody roept elke systeemaanroep via fg aan
   assert.match(m, /magOnline\(\) && getLaunchMode\(\) !== 'alleen'/);
   assert.match(m, /FLAGS\.startkeuze === 'alleen' \|\| benchStart\) applyLaunchMode\('alleen'\)/);
 });

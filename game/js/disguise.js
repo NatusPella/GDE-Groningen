@@ -32,4 +32,4 @@ export function disguiseStars(before, after, { ch = null, stealth = 0 } = {}) {
 // Eén stuk dat je aantrekt of uitdoet: telt alleen als het een bovenstuk is.
 export const pieceDisguises = (slot) => COVER_SLOTS.includes(slot);
 export const DISGUISE_TEXT = 'De politie herkent je niet meer zo goed!';
-export const NO_DISGUISE_TEXT = 'Maar dit valt de politie niet op: dat is geen ander bovenstuk.';
+const NO_DISGUISE_TEXT = 'Maar dit valt de politie niet op: dat is geen ander bovenstuk.';

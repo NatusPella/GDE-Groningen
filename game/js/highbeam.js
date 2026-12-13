@@ -17,5 +17,5 @@ export function toggleHighBeam(v) {
 export const highBeamReach = (v) => (v && v.highBeam ? HIGH_BEAM_REACH : 1);
 export const highBeamLight = (v) => (v && v.highBeam ? HIGH_BEAM_LIGHT : 1);
 // The high beam ends with the ride: whoever steps out leaves the lamps on dipped (the next driver starts clean)
-export function clearHighBeam(v) { if (v) v.highBeam = false; }
+function clearHighBeam(v) { if (v) v.highBeam = false; }
 export const HIGH_BEAM_TEXT = { aan: 'Grootlicht aan', uit: 'Grootlicht uit' };

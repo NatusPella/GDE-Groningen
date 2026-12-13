@@ -360,7 +360,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | convoyrules.js | 192 | De afstandsregels van de colonne (puur, geen imports: scripts/convoy_test.mjs). |
 | coop.js | 120 | Mini-coöp (#95): lokaal, één scherm, één machine. |
 | coopbeloning.js | 93 | Samen spelen (#448): beloningen per gebeurtenis. |
-| coopbestuur.js | 414 | Samen spelen (#434): een gast bestuurt zelf een voertuig. |
+| coopbestuur.js | 417 | Samen spelen (#434): een gast bestuurt zelf een voertuig. |
 | coopbezig.js | 50 | Samen spelen (#429): wie bezig is met een eigen activiteit (hengelen, boeren, pannenkoeken bakken, de beiaard) is zichtbaar voor de anderen. |
 | coopbezig3d.js | 82 | Samen spelen (#429): wie van de andere spelers hengelt, pannenkoeken bakt of de beiaard speelt, staat in beeld met zijn hengel, pan of klepels in de hand. |
 | coopbezit.js | 323 | Samen spelen (#449): je eigen voertuig of pand meenemen naar de wereld van een ander ("bezorgen en delen"). |
@@ -829,7 +829,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | inputglyphs_ink.js | 4 | Gegenereerd door scripts/input_glyph_ink.mjs (niet met de hand wijzigen): inkthoogte in fonteenheden (van 2048) per glyph waarvan de inkt niet 983 is (de sta... |
 | inputglyphs.js | 115 | Input glyphs (keyboard, mouse, controller, touch) from the Kenney Input Prompts fonts (CC0, game/fonts/input). |
 | inrichting.js | 213 | De flat inrichten (#206, #359): sommige meubels van furniture.js (lamp, plant, kast, tv, bureau, bank en bedden) kunnen op een andere plek staan. |
-| instapketen.js | 204 | De instapketen (#1533): niemand stapt "magisch" in. |
+| instapketen.js | 214 | De instapketen (#1533): niemand stapt "magisch" in. |
 | instrumenten.js | 184 | Instrumentenpaneel voor het vliegtuig (#444, #397): hoogte, snelheid, kompas, kunstmatige horizon, gas, kleppen en landingsgestel, wind en de toetsen. |
 | interieur3d.js | 137 | Draws the ground floors of interieurplan.js (Forum, Martinikerk, Der Aa-kerk, Korenbeurs) as one vertex-coloured mesh per building, shelled like the Groninge... |
 | interieurplan.js | 380 | Walkable ground floors of the Forum, the Martinikerk, the Der Aa-kerk, the Korenbeurs, the station hall, the Sint-Jozefkathedraal, the Stadsschouwburg, the R... |
@@ -875,9 +875,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | intromontage.js | 1953 | Recorded montage dialogue: the story manifest ("<speaker>/<text>"), then the lines manifest (linevoice.js) for the newer lines. |
 | introwater.js | 29 | Water for the intro montage (#1338): the canal route is a rough centre line that on the Diepenring lies a few metres on the quay, so a boat put on it sat on ... |
 | invariantpanel.js | 71 | Invariant panel (?dev, desktop --dev; F7): checks the rules of invariantswatch.js twice a second on the running game and shows what is broken, so a NaN, two ... |
-| invariants.js | 193 | Invariants of the game state (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md and docs/INVARIANTEN-FUZZ-13-12.md). |
+| invariants.js | 194 | Invariants of the game state (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md and docs/INVARIANTEN-FUZZ-13-12.md). |
 | invariantslive.js | 40 | The dev checker for the invariants of invariants.js (audit state machines 13-12): once per frame in dev mode, a broken rule gives one console line per second... |
-| invariantswatch.js | 104 | Invariants of the game state (QA, 13-12): the rules that must hold at every frame, whatever the player did. |
+| invariantswatch.js | 105 | Invariants of the game state (QA, 13-12): the rules that must hold at every frame, whatever the player did. |
 | itemthumbblank.js | 18 | Is the thumbnail blank (fully transparent)? Only in a browser with canvas; elsewhere the picture stays. |
 | jellebaas.js | 62 | Jelle als eindbaas (#1139, WP16 van de verhaal-epic): per akte een offerte aan het begin, een zichtbare handlanger bij zijn streken en (Bezit, rival.js) het ... |
 | jnvraag.js | 34 | Eén J/N-druk beantwoordt hoogstens één vraag (audit 13-12, bevinding 5). |
@@ -1245,7 +1245,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | parkedfade.js | 47 | Zachte intrede van geparkeerde auto's (#1423). |
 | parkedprebuild.js | 39 | Geparkeerde auto's voorbouwen in idle-tijd (#1534). |
 | parkedsyncguard.js | 16 | Idle-guard voor syncParkedLayer (#1590): staat de speler stil, is de lijst slapende auto's even groot en staat er niets te bakken, dan hoeft de lus over alle... |
-| parkeerbon.js | 56 | The yellow note under the wiper (golf4-g1, audit voertuigen B10). |
+| parkeerbon.js | 57 | The yellow note under the wiper (golf4-g1, audit voertuigen B10). |
 | parkeergarage.js | 599 | Parkeergarages (#418): ondergrondse garages op de plekken waar ze in de kaart staan (het Forum, de Ossenmarkt), met een poort op straat. |
 | parkinglots.js | 192 | Parking at the real places (facilities.js): the bays of every mapped parking lot (amenity=parking surface areas, street-side bays) laid out in rows on its re... |
 | parkinglots3d.js | 102 | The real parking lots near the player (parkinglots.js): out in the Ommelanden the asphalt on the lot's real outline, everywhere the white lines of its bays. |

@@ -13,7 +13,7 @@ const WIT = new THREE.MeshLambertMaterial({ color: 0xf0ede4 });
 const ZWART = new THREE.MeshLambertMaterial({ color: 0x2a2a2a });
 
 // de sleutel van een pion: dezelfde vorm als elke prop (propKey), met de eigen soort 'pion' (KAPOT_SOORTEN in coopextra.js)
-export const pionKey = (x, y) => propKey('pion', x, y);
+const pionKey = (x, y) => propKey('pion', x, y);
 
 function pionMesh() {
   const g = new THREE.Group();

@@ -51,7 +51,7 @@ export function stepSprint(d, { dt = 0, throttle = 0, s = 0 } = {}) {
   return d;
 }
 
-export function sprintUitslag(d) {
+function sprintUitslag(d) {
   const rival = d.rivalDone != null ? d.rivalDone : rivalTime(d.level) + 0.25;
   return { won: d.time < rival, time: d.time, rival, margin: rival - d.time, reaction: d.reaction, perfect: d.perfect, falseStart: d.falseStart };
 }

@@ -9,7 +9,7 @@ import { UITKIJK_TOETS, UITKIJK_TEKST } from './inbraakuitkijk.js';
 import { devWarn } from './devwarn.js';
 
 // Het effect van een seintje bij wie inbreekt: de volgende tik van de woning past het toe (inbraak.js).
-export function bindUitkijk(world) {
+function bindUitkijk(world) {
   if (!world.coopUitkijkOntvang) world.coopUitkijkOntvang = (seed, a) => inbraakUitkijkOntvang(seed, a, Number(world.time) || 0);
 }
 

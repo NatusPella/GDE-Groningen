@@ -3,7 +3,7 @@
 // - etappes: een lange rit in stukken van hooguit 35 minuten echte tijd (vergelijk-vracht 5): zo duurt een landelijke rit nooit uren achter elkaar.
 // Samen spelen: alles per speler en lokaal; een bijrijder ziet de regel van de chauffeur via de bestaande snapshot, het rekent niets bij de host.
 // Test: scripts/freighthud_test.mjs.
-export const KRAP_VANAF = 0.2;     // deel van de deadline dat nog over is waaronder het "krap" heet
+const KRAP_VANAF = 0.2;     // deel van de deadline dat nog over is waaronder het "krap" heet
 export const ETAPPE_MAX_S = 35 * 60;
 export const ETAPPE_MIN_S = 25 * 60;
 

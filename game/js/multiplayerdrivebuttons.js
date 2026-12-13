@@ -56,7 +56,7 @@ export function driveTaps(keep, buttons, { manual = false } = {}) {
   return taps;
 }
 // The held keys of the byte, for wielInvoer (coopgast.js); null: not a key of the byte
-export const driveKeyDown = (buttons, k) => {
+const driveKeyDown = (buttons, k) => {
   const b = buttons | 0;
   return k === ' ' ? !!(b & DRIVE_HANDBRAKE) : k === 'shift' ? !!(b & DRIVE_SHIFT) : k === 'control' ? !!(b & DRIVE_TRICK) : k === 'h' ? !!(b & DRIVE_HORN) : null;
 };

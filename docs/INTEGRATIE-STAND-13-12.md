@@ -88,3 +88,46 @@ Valkuilen deze ronde:
 - `rules_audit` meldt drie 'belangrijk' (bestandsnaam `bijbaanklok.js`; 'Xbox'/'Switch' als sleutel in de padindeling-picker van h4): niet blokkerend, niet aangepast.
 - B058 (J en N tellen pas 400 ms na het openen van een vraag, `jnvraag.js`): testbank en tests die direct antwoorden moeten `zetInloop(0)` aanroepen; `scripts/coop/netsessie.mjs` en `viersp_hostwissel_test.mjs` doen dat nu (`muggings_net_test`, `figuur_net_test` en `viersp_hostwissel_test` waren rood sinds de merge van golf5-h4).
 - `hostonly_baseline.json` en `COOP-HOSTONLY-AUDIT.md` opnieuw geschreven: de vijf nieuwe meldingen zijn rolcontroles voor een gast (invariants, ringrace, streekuitdaginglive, voertuigwissel) en een commentaarregel ("niets host-only") in bijbaanklok.js, geen nieuw hostrecht. Let op: `voertuigwissel.js` (LT + Y) doet niets voor een gast ("een gast stapt via de haken van de host"): of dat past bij "elke speler gelijk" is aan de coördinator.
+
+## MERGEROUTINE RONDE 3 (13-12, derde merge-agent)
+
+Alle merges in integratie-0.73, elke merge-commit eindigt op de Co-Authored-By-regel. Vaste controles na een merge: `import_check`, `import_cycles_test`, `coop_coverage_audit_test`, `hostonly_audit_test`, `empty_catch_test` (389), `spec_check`, `ui_scenes --check`, `scene3d.js` (4489 regels, grens 4500) en de tests die de branch meebracht.
+
+| Branch | Gemerged | Conflicten en oplossing | Reparaties na de merge |
+|---|---|---|---|
+| golf11-hostonly-gelijk | ja | `coopstatus.js` (de vier host-only-regels geheimen, wandeling, snackketen, evenementen vervallen: ze zijn WERKT), dekkings- en hostonly-doc opnieuw gegenereerd | `hostonly_scan --schrijf`: tellers |
+| golf10-inbreken (met golf9-inbreken) | ja | `praatterug.js` (commentaar van de branch), `multiplayer.md` (regelverwijzing) | `hostonly_baseline` opnieuw: rolcontrole `coopRole === 'client'` in `praatteruglive.js` en een bijhoudcommentaar in `inbraakuitkijk.js`, geen hostrecht |
+| golf10-voetbaltv (met golf9) | ja | geen | groen |
+| golf10-huizen (met golf9-huizen-huren) | ja | `scenes.json` (union per id), dekkingsdoc opnieuw | groen |
+| golf10-wereldpalet | ja | `scenes.json` (union per id) | `mechanica.md` verwijzing naar de bewolkingsregel in `scene3d.js` (4376) |
+| golf10-racen | ja | `achievementtracker.js` (de rakelings-code is in main verhuisd naar `rakelings.js`: de nitro-vulling hangt nu in `nearHooks.bonus`), `coop_coverage.json` en `COOP-GAST.md` (union) | `stoplichtsprint` en `zomeravondreeks` kregen issue #1155 en een `gat` (de audit eist dat bij status deels); hostonly-baseline voor een commentaarregel in `nitro.js` |
+| golf7-wens-1 | ja (diff gecontroleerd: 19 bestanden, geen onbedoelde terugdraaiingen, geen verwijderde bestanden) | `inbraak.js` (schone-klus-bonus van de branch plus `genomenWaarde` van main) | groen |
+| golf7-wens-2 | deels | golfwind, golfslag, pitchputt, puttinglogic en golfphysics zijn dubbel werk met golf 4 in main (#1666): main-versie behouden, de golf-regel uit de changelog gehaald; J/N-tokens (loopbaanhandel, vrachtkonvooi) volgen de formulering van main | `jn_tokens_test` volgt die formulering; `multiplayergoal_test` zet de J/N-inloop op 0 (B058, was al rood op main) |
+| golf7-wens-3 | ja | `cutscenesfx.js`: main heeft de rijkere M18.8/M18.9-cues, die blijven | groen |
+| golf7-wens-4 | ja | geen | groen |
+| golf7-wens-5 | deels | aanvalsbuffer, `combat.js`, `input.js` (rauwe muis) en `gamepad.js` zijn dubbel werk met A023 in main: main-versie behouden, `rawmouse.js` en zijn test vervallen; wel overgenomen: buitenste dode zone, `invertPadY` (ook in `settingsrules.js`), stappenklok, mergecontrole, onboarding, lichtwaarschuwing | `besturing_klein_test` ingekort; `stappenklok` in `coop_coverage.json`; `invertPadY` in `spelmenu_test` |
+| golf7-wens-6 | deels | snelheids-FOV (`gamefeel.js`), gedeelde snelheidsmarge (`snelheidsmarge.js` tegen `speedlimit.js`, 35 tegen 20 km/u) en afleverprijs (`afleverprijs.js`) bestaan al in main (golf4/golf5): main behouden, de drie changelogregels eruit, `safehuizen.js` onaangeraakt; `settings.js`, `settingsrules.js`, `player.js` (`ademVoor`, `{CTRL}`-tokens van main) samengevoegd | `avondoverzicht`, `duikstatus`, `freighthud`, `ochtendkaart` in `coop_coverage.json`; `spelmenu_test` kent `voetbalIndeling` |
+| golf7-wens-7 | deels | Meer tijd in elke limiet, Leestijd voor verhaalregels en muziekduck 12 dB staan al in main (`mixplan.js`, `difficulty.js`, `story.js`, `settings.js`): main behouden; overgenomen: foutrapport per scope (#1653) en adempauze (#1658) | lege catch in `errorlog.js` meldt via `devWarn` (budget 389) |
+| golf7-wens-8 | ja | `a11y.css` (HEAD-regel zonder `.ds-glas`) | `focusring_pad_test` eiste nog `.ds-glas` (uitgefaseerd sinds p31): test bijgewerkt |
+| golf7-wens-9, -10 | ja | geen | groen |
+| golf7-wens-11 | ja | tellers prestaties in Steam-docs en `playtime_extra.mjs` | prestaties zijn nu 266 (wens-6 en wens-11 elk een erbij): `make-steam-files.mjs` opnieuw, docs op 266; `openTuningWorkshop` weer geexporteerd (de dode-code-ronde van p31 haalde `export` weg, `ui_critic_test` en de beeldservice laden hem) |
+| golf7-wens-12, -13, -15 | ja | geen | groen |
+| golf7-wens-16 | ja | `vehicle.js` (beide imports), `coop_coverage.json` (union) | `camerahouder_baseline` verkleind met `--write` (andere squads zetten de kale `cameraOverride` al om) |
+| golf7-wens-16b | deels | schadevrije kilometers en rookpreek (#1628) en bus-drukte (#1631) zijn dubbel met wens-16: die versie blijft; de treinwerk-delen (#1632: geel sein, remopbouw, seinpalen) zijn overgenomen | groen |
+| golf7-wens-17 | ja | 12 bestanden: `LEVEL_HEIGHT` blijft in `worldscale.js` (golf10), `levelheight.js` en zijn test vervallen; `breakables.js` houdt `BODY_BUDGET` (`bodyCap` vervalt, `fx_laag_test` volgt); `session.js`: snapshotrem van de branch met de buffer-guard van main (#1592); `controls.js`: Snelheid vasthouden op het minteken (toets 0 is Praat terug), de `h`-regel van main; `player.js`: `sprintPace` met de bewegingsbonus; imports in `vehicle.js` en `coop_coverage.json` (union) | de dode-code-poort van de branch had exports weggehaald die main gebruikt (`DRIVE_*` in `multiplayerdrivebuttons.js`, `SORRY_REACH`): hersteld, `import_check` groen; `lokgeluid`, `snaprem`, `wegdekklank` in `coop_coverage.json`; `MODULES.md` opnieuw |
+| golf7-wens-18, -19 | ja | geen | `laadpaal` en `parkeerautomaat` kregen een botser in `streetfurniture.js` (golf5-h1 eist er een per straatdetail); `homevoordeel` en `papi` in `coop_coverage.json` |
+| golf7-wens-14 | ja | geen | groen |
+
+Valkuilen deze ronde:
+- Backslashes in `.cjs`-bestanden die via een heredoc in Bash worden geschreven worden gehalveerd (`\s` wordt `\s` in de JS-string): schrijf scripts met regexen met de Write-tool.
+- Meerdere agents losten dezelfde wens onafhankelijk op (golf, aanvalsbuffer, snelheidsmarge, afleverprijs, Meer tijd, `LEVEL_HEIGHT`, lichamenbudget). Bij een add/add-conflict op een pure module: eerst `git log` op main, de versie die al in main staat behouden, de dubbele changelogregel verwijderen en de test van de branch alleen behouden als hij iets anders dekt.
+- `import_check.mjs` vangt een export die een dode-code-ronde heeft weggehaald terwijl een andere tak hem inmiddels gebruikt; draai hem na elke merge van een branch die `export` weghaalt.
+- De regelverwijzingen in `mechanica.md` naar `achievements.js` (recordStat en gate) schuiven bij elke merge die prestaties toevoegt: 586 en 501.
+
+### Stand na de reparaties (ronde 3, einde)
+
+Opgelost met een echte oorzaak: dode-code-budget (42 naar 4; 28 exports niet meer geexporteerd, vier her-exports die main gebruikt), `world_eigenaar` (vijf velden kregen een schrijver erbij: uitzonderingen met reden, basislijn), `player_singleton_audit` (vier bestanden lezen nu `hoofdspeler()`), regiebaseline (CS-C18 tot en met CS-C22, de dekkingsregels van #1659, krijgen een baseline die alleen mag dalen; `akte1_regie_test` groen), `coopgast_test`, `samenplan_test`, `multiplayer_activiteiten_test`, `startkaart_test` (golf11 maakte snackketen, geheimen, wandeling en evenementen WERKT), `coopbestuur_crash_test` (instapwacht van de gast, #1533), `controls`/`launchchoice`/`radiogroup`-tests.
+
+Blijft rood (gemeten ook op de basis 4b4f63d6c, dus niet door deze merges): `cutscene_lint` (5 regievondsten C13/C14 boven de baseline, twee `cutscene_lint_test`-controles), `text_audit` (rood op de basis met 54, nu 73 bevindingen: de nieuwe zijn Engelse woorden in dev-tooling, "elke speler ... zijn" in changelogregels en Steam Deck), `audio_peaks_test` (timeout), `trafficpath_test`, `taxirit_clipping_test`, `residents_wereld_test`, `verkeer_wereld_test`, `garage_kopen_test` (de laatste ook rood op de basis; de gastlabel-test eist "Alleen eigen spel" bij een loket).
+
+Nog niet bekeken: de volledige `run_tests`-suite is niet in een keer groen gedraaid; de Electron-verhaaltest, `province_test` en de zware wereldaudits zijn niet gedraaid. Er is geen beeld gezien.

@@ -19,8 +19,8 @@ export const REEKS = [
 // Elke trede is een eigen eis in TUNE_REQUIREMENTS (zelfde mechaniek als de driftzone).
 for (const r of REEKS) TUNE_REQUIREMENTS['reeks-' + r.id] = { level: r.level, label: r.naam };
 
-export const reeksTrede = (id) => REEKS.findIndex((r) => r.id === id);
-export const reeksRace = (id) => REEKS.find((r) => r.id === id) || null;
+const reeksTrede = (id) => REEKS.findIndex((r) => r.id === id);
+const reeksRace = (id) => REEKS.find((r) => r.id === id) || null;
 
 // Een trede is open als de vorige gewonnen of op het podium is gehaald (plek 1 tot 3) en de route bestaat.
 export function reeksOpen(voortgang, id) {

@@ -16,10 +16,11 @@
 // consecutive checks it must fail before it is reported. The checker keeps those counters; the predicates are pure.
 // Samen spelen: every rule is about this device's own world object. On a guest the vehicles and the vote live with
 // the host, so the rules that need them say nothing there.
+import { hoofdspeler } from './players.js';
 import { pauseHolders } from './holds.js';
 import { trackedMachines, overLimit } from './statemachine.js';
 
-const playerOf = (w, ctx) => (ctx && ctx.player) || (w && w.player) || null;
+const playerOf = (w, ctx) => (ctx && ctx.player) || hoofdspeler(w);
 const isGuest = (w) => !!(w && w.coopNet && w.coopNet.role === 'client') || (w && w.coopRole === 'client');
 const guests = (n) => (n && n.hub && n.hub.roster && Array.isArray(n.hub.roster.spelers) ? n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding !== 'lost') : []);
 // a handover that is switching sessions: the pause stands while there is no session for a moment (coophostwissel.js wisselBezig)

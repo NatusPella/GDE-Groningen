@@ -220,7 +220,7 @@ const S_nu = (w) => w.time || 0;
 
 // ---- het lockpickbalkje (DOM) ---------------------------------------------------------------------------------------------------
 let balk = null, cssGeladen = false;
-function toonPick(m) {
+export function toonPick(m) {
   if (typeof document === 'undefined' || !document.body || !document.createElement) return;
   if (!m) { if (balk) balk.hidden = true; return; }
   if (!cssGeladen) { cssGeladen = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./inbraak.css', import.meta.url).href; document.head.appendChild(l); }

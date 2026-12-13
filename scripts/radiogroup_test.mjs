@@ -187,6 +187,6 @@ t('de haken: radio.js en main.js kennen de groep, het net kent het bericht', () 
   assert.match(lees('radio.js'), /w\.time < groupAt && !w\.radioGroepNu/);
   // een open J/N-vraag (ook een die deze frame beantwoord wordt) laat de N van de radio met rust
   assert.match(lees('radio.js'), /\|\| !!w\.radioJnBlock \|\| jnOpen\(w\)/);
-  assert.match(lees('main.js'), /world\.radioJnBlock = jnOpen\(world\);[^\n]*\n\s*if \(world\.coopNet \|\| world\.coopWissel\) tickCoopNet/);
+  assert.match(lees('main.js'), /world\.radioJnBlock = jnOpen\(world\);[^\n]*\n\s*if \(world\.coopNet \|\| world\.coopWissel\) fg\('tickCoopNet', \(\) => tickCoopNet/);
 });
 console.log(`radiogroup_test: ${n}/${n} ok`);

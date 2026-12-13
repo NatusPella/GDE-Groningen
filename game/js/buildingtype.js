@@ -106,7 +106,7 @@ export function classFromType(type, h = 2) {
   }
 }
 // winkel, kantoor en winkelpand vallen in de audit samen: een winkelpand is een winkel met een flat of woning boven
-export const auditClass = (c) => (c === 'winkelpand' ? 'winkel' : c);
+const auditClass = (c) => (c === 'winkelpand' ? 'winkel' : c);
 
 // --- buren: gedeelde muren geven rij-, hoek-, twee-onder-een-kap- of vrijstaand ---------------------------------
 

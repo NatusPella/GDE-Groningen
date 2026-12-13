@@ -7,7 +7,7 @@
 import { registerHome, homes, unregisterHome, pinHome, readHomeState } from './homebase.js';
 import { readMarkt } from './woningmarkt.js';
 
-export const WONING_THUIS_PREFIX = 'woning:';
+const WONING_THUIS_PREFIX = 'woning:';
 export const woningThuisId = (key) => `${WONING_THUIS_PREFIX}${key}`;
 export const isWoningThuis = (id) => typeof id === 'string' && id.startsWith(WONING_THUIS_PREFIX);
 

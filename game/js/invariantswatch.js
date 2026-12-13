@@ -1,5 +1,5 @@
 // Invariants of the game state (QA, 13-12): the rules that must hold at every frame, whatever the player did.
-// Pure and without imports, so the same rules run in the state fuzz (scripts/toestand_fuzz.mjs), the dev overlay
+// Pure (no DOM, no THREE; it only reads the player through players.js), so the same rules run in the state fuzz (scripts/toestand_fuzz.mjs), the dev overlay
 // (invariantoverlay.js), the run summary (runsummary.js) and the bot. A rule is { id, ernst, tekst }: 'fout' is a broken
 // state (NaN, two exclusive modes, a counter that went back), 'waarschuwing' is a state that lasts too long without an
 // owner (a camera override nobody holds, input blocked without a menu).
@@ -8,6 +8,7 @@
 //   const list = watch.check(world, { busy, cinematic, menuOpen, progress }, dt);   // [] when everything holds
 //   watch.noteLoad();   // after a load, a new game or joining a session: counters may start lower
 
+import { hoofdspeler } from './players.js';
 export const MODES = Object.freeze(['pigeonMode', 'heliRun', 'balloonRide', 'padelGame', 'activityGame', 'trainDriving']);
 export const LIMITS = Object.freeze({
   hangS: 20,        // s: a camera override, blocked input or a pause without an owner
@@ -25,7 +26,7 @@ const numOrMissing = (v) => v === undefined || v === null || fin(v);
 export function checkState(w, ctx = {}, out = []) {
   const add = (id, tekst, ernst = 'fout') => { out.push({ id, ernst, tekst }); };
   if (!w) return out;
-  const p = w.player;
+  const p = hoofdspeler(w);
   if (p) {
     for (const k of ['x', 'y', 'angle']) if (!fin(p[k])) add('nan-speler', `speler.${k} is ${p[k]}`);
     for (const k of ['z', 'vx', 'vy', 'vz']) if (!numOrMissing(p[k])) add('nan-speler', `speler.${k} is ${p[k]}`);

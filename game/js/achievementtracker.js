@@ -236,7 +236,7 @@ function trackVehicle(dt, w, pv) {
 const nearHooks = {
   near() { recordStat(world, 'nearMiss'); },
   bonus(amount, n) { setStatMax(world, 'nearMissReeks', n);
-    const rijder = world.player && world.player.inVehicle;
+    const eigen = hoofdspeler(world), rijder = eigen && eigen.inVehicle;
     if (rijder && rijder.nitro) nitroFill(rijder.nitro, 'nearMiss', n);
     noteMoney('Rijden'); world.money += amount; chipPopup(nearText(amount, n)); },
 };

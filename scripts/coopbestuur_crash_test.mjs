@@ -137,6 +137,7 @@ t('een motor die zijn gast afgooit: exitVehicle binnen driveVehicle ruimt de reg
   const motor = new Vehicle(20, 20, 0, { ...TRAFFIC_MODELS().find((m) => m.name === 'scooter'), motorbike: 'naked' });
   const w = mkWorld(motor);
   assert.equal(B.bestuurGebruik(w, 1).gedaan, true, 'de gast stapt op');
+  w.time = (w.time || 0) + 5; // de instapwacht van de gast (#1533, gastInstapWacht) is voorbij: de motor houdt zijn snelheid en gooit hem er daarna af
   motor.speed = 20; motor.crashed = true;
   assert.doesNotThrow(() => B.bestuurTick(w, 1 / 60), 'de geneste exit-aanroep op de proxy');
   assert.equal(B.bestuurderVan(w, 1), null, 'de regel is opgeruimd');

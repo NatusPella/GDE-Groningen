@@ -5,6 +5,7 @@
 // guest is a copy at the host, v.coopBezit.slot): he pays from his own money, with the 'parkeerbon' fine of offences.js.
 // Pure apart from the tick over the vehicles of a world; the road test is injected so a test needs no map.
 import { roadAllowed } from './roadaccess.js';
+import { hoofdspeler } from './players.js';
 
 export const BON_BEDRAG = 25;
 export const BON_NA_S = 60;       // a game hour
@@ -38,7 +39,7 @@ export function updateParkeerbon(dt, world, pay) {
   if (world._bonT < BON_STAP_S) return 0;
   const stap = world._bonT; world._bonT = 0;
   const lichamen = [];
-  const hs = world.player; if (hs) lichamen.push([0, hs]);
+  const hs = hoofdspeler(world); if (hs) lichamen.push([0, hs]);
   for (const f of Object.values(world.coopFigures || {})) if (f) lichamen.push([f.slot | 0, f]);
   let n = 0;
   for (const v of world.vehicles) {

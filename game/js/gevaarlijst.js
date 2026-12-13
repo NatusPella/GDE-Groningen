@@ -12,7 +12,7 @@ import { KNOP_AANVAL } from './coopspeler.js';
 import { gastLichamen, invoerVan } from './coopbestuur.js';
 import { hoofdspeler } from './players.js';
 
-export const SCHOT_BEREIK = 42;    // m: zo ver horen voetgangers een schot (zoals het schot van de speler zelf)
+const SCHOT_BEREIK = 42;    // m: zo ver horen voetgangers een schot (zoals het schot van de speler zelf)
 export const RICHT_BEREIK = 9;     // m: zo dichtbij een richtend wapen laat een voetganger vluchten (FLEE_TRIGGER_RADIUS)
 
 // Alle spelers als bronnen: { slot, x, y, lichaam, wapen, richt, voet }. De speler zelf (slot 0) richt als hij een afstandswapen vasthoudt

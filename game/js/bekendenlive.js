@@ -4,7 +4,7 @@ import { loadBekenden, saveBekenden, noteMet, metCount } from './bekenden.js';
 import { KEYS } from './storagekeys.js';
 
 let injected = null, cache = null, cacheFor = null;
-export const setBekendenStorage = (s) => { injected = s; cache = null; cacheFor = null; };   // voor tests
+const setBekendenStorage = (s) => { injected = s; cache = null; cacheFor = null; };   // voor tests
 const store = () => {
   if (injected) return injected;
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; }
@@ -15,7 +15,7 @@ function current() {
   cache = loadBekenden(st, KEYS.bekenden); cacheFor = st;
   return cache;
 }
-export const bekendCount = (soort, key) => metCount(current(), soort, key);
+const bekendCount = (soort, key) => metCount(current(), soort, key);
 // Telt een ontmoeting (één per dag) en geeft het aantal VOOR deze ontmoeting terug.
 export function noteBekend(soort, key, day) {
   const before = current();

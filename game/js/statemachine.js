@@ -13,7 +13,7 @@
 // validateMachine(def) is the check for tests: every state reachable, every non-final state with a way out and a path
 // back to the initial state. Samen spelen: a machine is local data; who owns it decides what goes over the net.
 
-export const RESET_EVENT = 'reset';
+const RESET_EVENT = 'reset';
 
 function table(def) {
   const by = new Map(); // state -> Map(event -> target)

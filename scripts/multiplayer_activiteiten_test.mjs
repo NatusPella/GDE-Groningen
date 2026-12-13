@@ -18,7 +18,7 @@ const sectie = doc.slice(doc.indexOf(kop), doc.indexOf('\n## ', doc.indexOf(kop)
 // de open punten uit de kwaliteitsronde (open-punten-10-12, sectie 2): elk onderdeel heeft een rij
 const OPEN = ['carbid', 'fietsdepot', 'boa', 'strandpost', 'kermisdraai', 'brugdienst', 'telefoonrave', 'stemKeuze', 'kermis', 'hoogvlieger', 'drift', 'pg_fierljep', 'pg_koe', 'pg_skutsje',
   'zwembad', 'waterski', 'vliegschool', 'wrakduik', 'hogelandrit', 'wandeling', 'racers', 'duif', 'dorpsuitjes.js', 'home', 'safehuis'];
-const ZINNEN = ['Fotomodus', 'Te doen', 'Fietsronde', 'Perronronde', 'Stadsbus lijn 3', 'Vluchtdienst en Kadedienst', 'Evenementen en geheimen', 'Een pand kopen', 'Reizen via de kaart'];
+const ZINNEN = ['Fotomodus', 'Te doen', 'Fietsronde', 'Perronronde', 'Stadsbus lijn 3', 'Vluchtdienst en Kadedienst', 'Evenementen, geheimen en snackketen', 'Een pand kopen', 'Reizen via de kaart'];
 
 t('de sectie bestaat en heeft een rij per open onderdeel, met doel en stand', () => {
   assert.ok(doc.includes(kop), 'de sectie staat in COOP-GAST.md');

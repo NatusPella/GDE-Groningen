@@ -23,7 +23,7 @@ export const UITKIJK_TEKST = {
 };
 
 // Wie opende wanneer welke woning (alleen de host houdt dit bij; geen opslag, een nieuwe sessie begint leeg)
-export const MAX_INBREKERS = 8;
+const MAX_INBREKERS = 8;
 export function noteInbreker(world, slot, seed, nu) {
   if (!(slot >= 0) || !Number.isFinite(seed)) return;
   const m = world.inbraakDoor instanceof Map ? world.inbraakDoor : (world.inbraakDoor = new Map());

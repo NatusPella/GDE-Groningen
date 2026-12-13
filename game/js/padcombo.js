@@ -8,14 +8,14 @@
 // Samen spelen: elke speler heeft dezelfde combinaties op zijn eigen controller. Het herhalen is lokaal (dezelfde toets als een gewone druk,
 // dus ook bij een gast); wisselen loopt via de eigen instap- en uitstaphaken van de speler. Puur: geen DOM, geen wereld, geen klok.
 
-export const COMBO_TRIGGER = 'lt';
+const COMBO_TRIGGER = 'lt';
 export const COMBO_SLOTS = Object.freeze({ a: 'herhaal', y: 'wissel' });
 export const COMBO_CTX = Object.freeze(['foot', 'vehicle', 'vehicleManual', 'bus', 'trekker']);
 export const STIL_TOT = 1.5;          // m/s: tot deze snelheid telt een voertuig als stilstaand voor een combinatie
 export const WISSEL_AFSTAND = 14;     // m van de romp van het huidige voertuig tot de romp van het volgende
 
 // Losse actietoetsen die herhaald mogen worden. Geen beweging (spatie, shift, control), geen menu's (escape, tab, m), geen @-acties.
-export const ACTIE_TOETSEN = Object.freeze(['e', 'f', 'h', 'i', 'k', 'l', 'n', 'o', 'p', 'r', 't', 'g', 'v', 'x']);
+const ACTIE_TOETSEN = Object.freeze(['e', 'f', 'h', 'i', 'k', 'l', 'n', 'o', 'p', 'r', 't', 'g', 'v', 'x']);
 export const isActieToets = (key) => typeof key === 'string' && ACTIE_TOETSEN.includes(key.toLowerCase());
 
 export const COMBO_TEKST = Object.freeze({
