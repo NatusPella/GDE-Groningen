@@ -40,11 +40,12 @@ export function swimMeshPose(z, tilt, clip, water) {
 // Een zwemmer van een ander (Samen spelen): alleen z en de plek komen binnen, de kanteling en de zwemstand rekent de ontvanger zelf uit.
 // Een zwemmer staat op de waterlijn (swimDepth, onder de straat), een wadende op -0,32 en een springer erboven.
 export const REMOTE_SWIM_Z = -0.6;
-export function stepRemoteSwim(b, { z, inWater, speed = 0, dt = 0 }) {
+export function stepRemoteSwim(b, { z, inWater, speed = 0, dt = 0, surface = null }) {
   const swimming = !!inWater && Number.isFinite(z) && z < REMOTE_SWIM_Z;
   const was = b.swimming === true;
   b.swimming = swimming;
-  if (!swimming) { b.swimTilt = 0; return false; }
+  if (!swimming) { b.swimTilt = 0; b.diveDepth = 0; if (b.water === 'swim') b.water = null; return false; }
+  b.water = 'swim'; b.diveDepth = Number.isFinite(surface) ? Math.max(0, Math.round((surface - z) * 10) / 10 - 0.1) : 0; // hoe diep hij hangt (camera en onderwaterbeeld van wie zelf duikt)
   const cur = was && Number.isFinite(b.swimTilt) ? b.swimTilt : SWIM_TILT_REST, target = speed > 0.3 ? SWIM_TILT_MOVE : SWIM_TILT_REST;
   b.swimTilt = cur + (target - cur) * Math.min(1, Math.max(0, dt) * 4);
   return swimming;
