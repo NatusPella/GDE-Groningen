@@ -179,7 +179,10 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/story"
           export GDE_TEST_PROFILE="$RUNNER_TEMP/profiel"
+          # de binary van Electron zelf ophalen als de postinstall hem miste (zoals smoke-windows.yml)
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           EXE="$(node -p "require('electron')")"
+          test -x "$EXE" || { echo "Electron-binary ontbreekt: $EXE"; exit 1; }
           # --no-sandbox --in-process-gpu: zoals scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb
           set +e
           timeout 4800 xvfb-run -a -s "-screen 0 1280x800x24" "$EXE" . --no-sandbox --in-process-gpu --windowed --stil --force-device-scale-factor=1 --window-size=1280x720 \
