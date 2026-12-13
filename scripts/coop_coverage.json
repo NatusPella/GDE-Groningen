@@ -2351,6 +2351,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "gevaarlijst",
+   "reden": "Golf 5 H5: pure lijst van wie op deze wereld een gevaar vormt (elke speler te voet of in een voertuig, met wapen, richten en schoten), voor iedereen gelijk; de wereld van wie het spel opende rekent de straatreactie, geen eigen staat, opslag of netwerk, geen hostrecht."
+  },
+  {
    "glob": "flitsrecord",
    "reden": "Golf 5 H3: pure regels voor het flitsrecord per paal; het record staat per speler in de eigen uitdagingsrecords van dit apparaat, niets over het net (een gast boekt nog geen record: vervolgstap)."
   },
