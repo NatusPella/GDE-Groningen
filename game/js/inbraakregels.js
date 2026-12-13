@@ -88,7 +88,7 @@ export function maakBewoner(seed, uur) {
 // Een bewoner die neerligt of weg is doet niets meer ('neer').
 export function bewonerTik(b, inp, dt) {
   const ev = [];
-  if (b.fase === 'weg' || b.fase === 'neer' || b.fase === 'gebeld') return ev;
+  if (b.fase === 'weg' || b.fase === 'neer' || b.fase === 'gebeld' || b.fase === 'gesust') return ev; // gesust: je praatte je eruit (inbraakgesprek.js)
   const afstand = Math.max(0, inp.afstand ?? 99);
   // het lawaai dat hij hoort neemt af met de afstand (een klap hoor je binnen 18 m); je voetstappen tellen ook, sluipend nauwelijks
   const hoor = Math.max(0, 1 - afstand / 18);

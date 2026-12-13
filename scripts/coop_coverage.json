@@ -2144,15 +2144,17 @@
    "modules": [
     "inbraak",
     "inbraakregels",
+    "inbraakgesprek",
     "multiplayerinbraak"
    ],
    "eigenaar": "wereld",
-   "gast": "Elke speler kan inbreken. Een gast meldt zijn inbraak met het event inbraak (open, neer, politie); de host houdt world.inbraakGeopend bij en stuurt hem als MISC_INBRAAK mee in het EXTRA-bericht, zodat elke speler de woning open en de bewoner neer ziet. Twee spelers mogen in dezelfde woning zijn.",
+   "gast": "Elke speler kan inbreken. Een gast meldt zijn inbraak met het event inbraak (open, neer, politie); de host houdt world.inbraakGeopend bij en stuurt hem als MISC_INBRAAK mee in het EXTRA-bericht, zodat elke speler de woning open en de bewoner neer ziet. Twee spelers mogen in dezelfde woning zijn. Een bewoner die belt kun je ook aanspreken (G): de leges zijn van het eigen geld en de eigen reputatie van die speler, de bewoner in het eigen spel wordt gesust.",
    "beloning": "De buit gaat in de portemonnee van wie hem pakt (per speler, #429). Het gezocht-niveau is per speler: alleen de speler die inbrak krijgt de politie (coopgezocht.js).",
    "wegval": "De lijst met open woningen staat bij de host en gaat elke seconde mee in het EXTRA-bericht: een gast die later aansluit leest hem direct, een gast die wegvalt laat niets achter. Een hostwissel neemt de lijst niet mee (de woningen zijn dan weer dicht). Niet bewaard in een save.",
    "test": [
     "scripts/inbraak_test.mjs",
-    "scripts/coop/inbraak_coop_test.mjs"
+    "scripts/coop/inbraak_coop_test.mjs",
+    "scripts/inbraakgesprek_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

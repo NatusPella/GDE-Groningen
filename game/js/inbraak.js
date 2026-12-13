@@ -16,11 +16,12 @@ import { noteWantedWhy } from './wantedwhy.js';
 import { noteMoney } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
 import { devWarn } from './devwarn.js';
-import { recordStarSafe } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
+import { recordStarSafe, changeReputation } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
   buitVan, vrijePlekken, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
 } from './inbraakregels.js';
+import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVan, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
 const huizen = new WeakMap(); // pand -> { open, pick, pogingen, bewoner, ped, buit, genomen, lawaai, kickT, gezien }
 const REIKWIJDTE = 2.4;       // m van de deur waar de inbreekknoppen werken
@@ -170,7 +171,20 @@ export function inbraakTik(w, ls, dt, ctx) {
     // wat een klap of schot binnen betekent aan lawaai
     if (ped.health < (h.hp0 || 30) && !h.geraaktT) { h.geraaktT = 1; impuls = Math.max(impuls, LAWAAI.slaan); }
   }
-  if (b.fase !== 'weg' && b.fase !== 'neer' && b.fase !== 'gebeld') {
+  // de geweldloze uitweg (#1401): G terwijl hij belt = je praat je eruit en betaalt leges, per speler (eigen geld, eigen naam)
+  if (ctx.inside && kanPraten(b) && w.input && w.input.wasPressed(GESPREK_TOETS)) {
+    w.input.consume(GESPREK_TOETS);
+    const r = praatJeEruit(b, w.money || 0, ls.plan.seed, h.genomenWaarde || 0);
+    if (r.tekst) meld(w, r.tekst, 4.2);
+    if (r.ok) {
+      try { noteMoney('Leges inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
+      w.money = Math.max(0, (w.money || 0) - r.kosten);
+      w.stats = w.stats || {}; w.stats.inbraakGesprek = (w.stats.inbraakGesprek || 0) + 1;
+      try { changeReputation(REPUTATIE_GESPREK, w); } catch (e) { devWarn('inbraak', e); /* een fout in de naam mag het gesprek niet breken */ }
+      if (ped) setPedPose(ped, null);
+    }
+  }
+  if (b.fase !== 'weg' && b.fase !== 'neer' && b.fase !== 'gebeld' && b.fase !== 'gesust') {
     const dx = ped ? p.x - ped.x : p.x - fr.ox, dy = ped ? p.y - ped.y : p.y - fr.oy;
     const afstand = Math.hypot(dx, dy);
     const zicht = !!ped && ctx.inside && afstand < 14;
@@ -182,7 +196,7 @@ export function inbraakTik(w, ls, dt, ctx) {
     for (const e of ev) {
       if (e === 'wakker') meld(w, INBRAAK_TEKST.wakker);
       else if (e === 'ziet') meld(w, INBRAAK_TEKST.ziet);
-      else if (e === 'belt') meld(w, INBRAAK_TEKST.belt, 3.6);
+      else if (e === 'belt') meld(w, INBRAAK_TEKST.belt + ' ' + GESPREK_TEKST.aanbod(boeteVan(ls.plan.seed, h.genomenWaarde || 0)), 3.8);
       else if (e === 'politie') {
         meld(w, INBRAAK_TEKST.politie, 4);
         gezocht(w, ls);
@@ -228,9 +242,10 @@ export function inbraakBuitNeem(w, ls, spot) {
   if (!h || spot.k == null || h.genomen.has(spot.k)) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
   const item = h.buit[spot.k];
   if (!item) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
+  if (afgesproken(h.bewoner)) { meld(w, GESPREK_TEKST.afspraak, 3); return true; } // je kocht je los: de buit blijft liggen
   h.genomen.add(spot.k);
   try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
-  w.money = (w.money || 0) + item.waarde;
+  w.money = (w.money || 0) + item.waarde; h.genomenWaarde = (h.genomenWaarde || 0) + item.waarde;
   meld(w, INBRAAK_TEKST.buit(item.naam, item.waarde), 3.6);
   w.stats = w.stats || {}; w.stats.inbraakBuit = (w.stats.inbraakBuit || 0) + item.waarde;
   // de zak met buit is weg uit de woning: de plek is leeg
