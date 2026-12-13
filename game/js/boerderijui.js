@@ -26,7 +26,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 import { keepFocus } from './focusbehoud.js';
 import { bewaarScroll, houInBeeld } from './scrollbehoud.js';
 
-const euro = (n) => `€${Math.round(n).toLocaleString('nl-NL')}`;
+import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 const cent = (n) => `€${n.toFixed(2).replace('.', ',')}`;   // een prijs per kilo: twee decimalen met een komma
 const nl = (n) => Math.round(n).toLocaleString('nl-NL');
 

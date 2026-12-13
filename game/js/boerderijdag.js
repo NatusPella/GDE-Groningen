@@ -6,7 +6,7 @@ import { dagVan, dagprijs } from './gewasmarkt.js';
 import { PERCEEL_IDS, perceelDef } from './percelen.js';
 import { openAanbod } from './boerderijcontracten.js';
 
-const euro = (n) => '€' + Math.round(Number(n) || 0).toLocaleString('nl-NL');
+import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 
 // De keuze van vandaag: percelen met gewas, dagprijs en verwachte winst; het beste open contract; de volgende
 // taak met de machine die erbij hoort; en de verwachte opbrengst bij elkaar.

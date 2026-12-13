@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bedragen overal gelijk (#1654, eerste stap): zeven schermen (afleverstaat na de vracht, boerderij, garage, hengelen, percelen) gebruiken dezelfde euro-functie uit geldtekst.js; de afleverstaat toont nu 12.500 in plaats van 12500 en de garage rondt af en toont nooit NaN. Per speler lokaal.
 - Bouwers: node scripts/tests_voor.mjs laat bij een wijziging zien welke tests erbij horen (via de importgrafiek; met --direct alleen tests die het bestand zelf laden, met --run draait hij ze) (#1654). Geen gedrag in het spel.
 - Code lichter (#1654, eerste stap): seededRandom woont in een eigen klein bestand, zodat devflags.js de spelbot-logica (82 kB) niet meer voor elke speler laadt; bots en tests importeren hem nog uit botlogic.js. Samen spelen: geen gedragsverandering, dezelfde seed geeft dezelfde reeks voor alle spelers.
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).

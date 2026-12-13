@@ -1,7 +1,7 @@
 // The delivery statement (golf4-g1, audit vracht #8 and #2): after unloading, one card with the lines of settle() instead of a stream of
 // separate messages: the price, late, damage, bonus, convoy, fines and the net. Pure: the result of vrachtbeurs settle() and the extras in,
 // rows and one sentence out; the side job shows it as one message block and the board screen can show the same rows.
-const euro = (n) => '€' + Math.round(n);
+import { euro } from './geldtekst.js'; // #1654: één eurofunctie
 
 // uitslag: settle() { pay, late, lateCut, damageCut, bonus, fines, net }; extra: { prijs, kbonus, controle (euro), schadePct, urgentie }
 export function afleverStaat(uitslag, { prijs = 0, kbonus = 0, controle = 0, schadePct = 0, urgentie = 'gewoon' } = {}) {
