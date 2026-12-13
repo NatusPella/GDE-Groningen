@@ -70,8 +70,8 @@ function bindKeys() {
     if (!playing || e.repeat || talkHeld()) return; // Backspace in Beppe's conversation skips her visit, not this scene
     if (e.key !== 'Backspace' && e.key !== 'Escape') return;
     const { id, flags } = playing;
+    finish(id, flags); // eerst afronden: overslaan telt als gezien, stopTalk meldt daarna alleen nog "afgekapt"
     stopTalk();
-    finish(id, flags);
   });
 }
 
@@ -84,7 +84,9 @@ function launchBridgeRun(w, view, b) {
   waitingId = null;
   w.addMessage(`${KICKERS[b.via] || KICKERS.car}. {BACKSPACE} slaat over.`, 4);
   cueStoryRadio(b.scene); // O2: Rikus draait zijn plaat (muzieklijst C06)
-  playTalk(lines, { id: 'bridge:' + b.id, delay: 1.2, onDone: () => { if (playing && playing.id === b.id) finish(b.id, view.flags); } });
+  // afgekapt (stopTalk bij een missiestart of een lading): de scène is niet gezien, dus geen vlag; ze komt terug zodra het weer kalm is.
+  // Zonder deze tak bleef `playing` staan en kwam er de hele sessie geen recap, mijlpaalkaart of rangmoment meer (audit 13-12, nr. 5).
+  playTalk(lines, { id: 'bridge:' + b.id, delay: 1.2, onDone: (r) => { if (!playing || playing.id !== b.id) return; if (r && r.aborted) playing = null; else finish(b.id, view.flags); } });
 }
 
 // `view`: story.js storyBridgeView() { done, flags, currentId }; `menuOpen`: main.js geeft mee of een menu open staat.

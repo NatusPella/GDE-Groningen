@@ -20,6 +20,7 @@ import { nearestClearSpot } from './missionplace.js';
 import { gastBallonPrompt, pilootInvoer } from './multiplayerballon.js'; // G19: een gast ziet de manden van de gastheer
 
 import { devWarn } from './devwarn.js';
+import { onReset } from './lifecycle.js';
 export const SPAWN_R = 450;      // m: een mand verschijnt als de speler zo dichtbij komt
 export const DESPAWN_R = 1100;   // m: een lege mand op de grond verdwijnt weer
 export const PROMPT_R = 14;      // m: vanaf hier toont het spel "E: Ballon"
@@ -285,6 +286,9 @@ export function oeverPlek(map, x, y) {
 }
 
 // Uitstappen: alleen op de grond (vehicle_balloon.js stapUit), naast de mand op open grond.
+// A loaded save ends the ride (audit state machines 13-12, nr. 14): money and story were of the save, the player still hung in the basket above the old place.
+onReset('load', 'ballon', (w) => { if (w && w.balloonRide) stopBalloonRide(w, { force: true }); });
+
 export function stopBalloonRide(w, { force = false } = {}) {
   const r = w.balloonRide;
   if (!r) return false;

@@ -791,6 +791,10 @@ export function setMissionProgress(world, prog) {
     clearStoryProps();
     if (chainState().defs[chainState().index] && chainState().defs[chainState().index].heist) setStoryOutfit(null);
   }
+  // a save loaded in the middle of a choice or timing step: the panel and the mission talk go with the mission (audit state machines 13-12, nr. 15)
+  stopTalk();
+  closeChoice();
+  closeTiming();
   releaseMissionVehicle(world);
   chainState().afoot = false;
   chainState().handBack = null;

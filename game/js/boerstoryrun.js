@@ -52,7 +52,7 @@ export function updateBoerStory(dt, w, view, menuOpen) {
   playing = true;
   bindKeys(w, view);
   w.addMessage('Bij de notaris in Warffum. {BACKSPACE} slaat over.', 4);
-  playTalk(lines, { id: 'boer:' + SCHENKING_SCENE, delay: 1.2, onDone: () => { if (playing) afronden(w, view.flags, false); } });
+  playTalk(lines, { id: 'boer:' + SCHENKING_SCENE, delay: 1.2, onDone: (r) => { if (!playing) return; if (r && r.aborted) { playing = false; return; } afronden(w, view.flags, false); } }); // afgekapt (missiestart, lading): niet gezien en niets bijgeschreven, de akte komt terug (audit 13-12, nr. 5)
 }
 
 // De testbank en de verhaaltest: speel de akte zonder te wachten (alleen via window.__boerstory).

@@ -41,6 +41,7 @@ import { interiorEyePose } from './carinterior.js';
 import { toggleFirstPerson, setFirstPerson } from './firstperson.js';
 import { playerBusy } from './busy.js';
 import { hoofdspeler, isGast } from './players.js';
+import { onReset } from './lifecycle.js';
 import { districtAt } from './districtat.js';
 import { keyTextHtml } from './keycap.js';
 import { NEER_TITEL } from './economy.js'; // de titel bij neergaan: flauwgevallen, niet dood (constitutie 6)
@@ -99,6 +100,9 @@ let queue = [];
 let scale = 1;
 let started = false;
 let camMode = 0;
+// A load, a respawn and "Vastgelopen" take the player out of his vehicle: the film camera goes off first. Otherwise the BINNENIN stand (5)
+// saw "no vehicle any more" and switched first person on for good (audit state machines 13-12, nr. 35).
+onReset(['load', 'respawn', 'stuck'], 'filmcamera', () => { camMode = 0; });
 let chipTimer = 0;
 let banner = null;
 // 23-11 (akte 1 op eindniveau, beelden M01-M06): de faalkaart zegt 'Opnieuw proberen [Enter]', maar zolang hij (onder een filmpje) in beeld
