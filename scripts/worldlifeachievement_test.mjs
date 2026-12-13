@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const store = new Map(); // tests schrijven nooit naar echte opslag
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-const { eventsInReach, tickLifeSeen, resetLifeSeen, LIFE_SEEN_SET, LIFE_SEEN_MARGIN_M } = await import('../game/js/worldlifeprestatie.js');
+const { eventsInReach, tickLifeSeen, resetLifeSeen, LIFE_SEEN_SET, LIFE_SEEN_MARGIN_M } = await import('../game/js/worldlifeachievement.js');
 const { LIFE_PLACES, LIFE_EVENTS, lifeEvents } = await import('../game/js/worldlife.js');
 const { ACHIEVEMENTS } = await import('../game/js/achievements.js');
 
@@ -34,4 +34,4 @@ assert.deepEqual(tickLifeSeen(w, day, hour, vm.x, vm.y, 2), [], 'niet dubbel');
 // bronscan: de tekenkant roept de tikker aan, met dezelfde dag en klok voor host en gast (lifeDay)
 const src = readFileSync(new URL('../game/js/worldlife3d.js', import.meta.url), 'utf8');
 assert.ok(/tickLifeSeen\(world, day, hour, px, py, dt\)/.test(src), 'updateWorldLife roept tickLifeSeen aan');
-console.log('worldlifeprestatie_test: ok');
+console.log('worldlifeachievement_test: ok');
