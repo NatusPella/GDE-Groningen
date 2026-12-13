@@ -31,13 +31,13 @@ function table(def) {
 // Every problem in a definition, as readable strings; an empty list means the machine is sound.
 export function validateMachine(def) {
   const out = [];
-  if (!def || typeof def !== 'object') return ['no definition'];
+  if (!def || typeof def !== 'object') return ['geen definitie'];
   const name = def.name || '?';
   const states = def.states && typeof def.states === 'object' ? def.states : null;
-  if (!states || !Object.keys(states).length) return [`${name}: no states`];
+  if (!states || !Object.keys(states).length) return [`${name}: geen toestanden`];
   const ids = Object.keys(states);
   if (!ids.includes(def.initial)) out.push(`${name}: initial state '${def.initial}' does not exist`);
-  if (!Array.isArray(def.transitions)) out.push(`${name}: no transition table`);
+  if (!Array.isArray(def.transitions)) out.push(`${name}: geen overgangstabel`);
   const seen = new Set();
   for (const t of def.transitions || []) {
     if (!Array.isArray(t) || t.length !== 3) { out.push(`${name}: a transition is not [from, event, to]`); continue; }

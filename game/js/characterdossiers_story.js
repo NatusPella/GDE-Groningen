@@ -226,7 +226,7 @@ export const STORY = [
     name: "Dokter Pieter Dijkstra", nick: "Dokter Dijkstra", age: 52, pronoun: 'hij',
     homePlace: "Grunn, UMCG-kant", homeAddress: "een appartement op de zesde verdieping bij het ziekenhuis (verzonnen adres), met uitzicht op het helidek",
     household: "alleen, met een nachtdienstrooster", homeByAct: stays("altijd bij het ziekenhuis"),
-    origin: "Stad", education: "geneeskunde, daarna traumachirurgie en een vliegbrevet", work: "traumaarts en heli-piloot; leent niks uit maar vliegt wel mee", employer: "Traumaheli Noord (verzonnen dienst; het helidek van het UMCG is decor)",
+    origin: "Stad", education: "geneeskunde en traumachirurgie, daarna een vliegbrevet", work: "traumaarts en heli-piloot; leent niks uit maar vliegt wel mee", employer: "Traumaheli Noord (verzonnen dienst; het helidek van het UMCG is decor)",
     hobbies: ["vliegen", "koffie", "rust"],
     traits: ["nuchter", "droog", "zakelijk", "stiekem geamuseerd"],
     tagline: "Traumaheli Noord. Het staat niet in het rooster.",

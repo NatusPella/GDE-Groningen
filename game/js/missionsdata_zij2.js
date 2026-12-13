@@ -75,7 +75,7 @@ export const ZIJ2_BRON = [
     mid: 'schansbeleg', label: 'Het beleg van Bourtange', plek: at('schansbeleg'),
     intro: ['Stichting Gelukkig Beleg wil vandaag de schans van Bourtange "innemen", in kostuum, met een picknickmand en een trompet. Ze hebben alleen de verkeerde richting gekozen.', 'Doel: ga naar de schans, kies de juiste ingang voor de belegeraars en blaas het signaal op de maat zodat ze tevreden binnenkomen.'],
     outro: 'De schans is ingenomen, met zelfgebakken cake. De commandant van de stichting noemt het de zachtste overwinning in jaren.',
-    timeUp: 'de picknick is begonnen zonder beleg', costRow: ['Ingenomen', 'De schans, met cake en trompet'], reward: 130,
+    timeUp: 'de picknick is begonnen zonder beleg', costRow: ['Ingenomen', 'De schans met cake en trompet'], reward: 130,
     tagRows: { 'beleg-maat': ['Het signaal', 'Op de maat: de poort ging open'], 'beleg-scheef': ['Het signaal', 'Scheef, maar ze waren al binnen'] },
     say: 'Bourtange, een schans, een trompet en een picknickmand.',
     stages: [
@@ -101,11 +101,11 @@ export const ZIJ2_BRON = [
     mid: 'kanoinhaven', label: 'Een kano in de haven', plek: at('kanoinhaven'),
     intro: ['In de haven van Zoutkamp drijft een gehuurde kano zonder kanovaarder. Die zit op het terras en vraagt of iemand even wil kijken of de kano nog bestaat.', 'Doel: zoek de kano langs de kade, grijp hem bij het touw en breng hem terug naar de steiger.'],
     outro: 'De kano ligt weer aan de steiger. De kanovaarder bestelt een tweede kop koffie en vraagt of er ook een kano voor het terras bestaat.',
-    timeUp: 'de kano ligt nu ergens in het wad, in zijn eigen vakantie', costRow: ['Opgehaald', 'Eén kano, droog en vastgelegd'], reward: 120,
+    timeUp: 'de kano ligt nu ergens in het wad, in zijn eigen vakantie', costRow: ['Opgehaald', 'De kano, droog en vastgelegd'], reward: 120,
     tagRows: { 'kano-vast': ['De kano', 'Vast met een knoop die iedereen respecteerde'], 'kano-los': ['De kano', 'Vast met een knoop die er niet mocht staan'] },
     say: 'Zoutkamp, de haven en een kano die denkt dat vakantie vrijheid is.',
     stages: [
-      { kind: 'goto', target: at('kanoinhaven'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar de kade in Zoutkamp', say: 'Op het terras zit de kanovaarder. De kano ligt ergens langs de kade.' },
+      { kind: 'goto', target: at('kanoinhaven'), mode: 'foot', radius: 12, stop: 1, label: 'Loop naar de kade van Zoutkamp', say: 'Op het terras zit de kanovaarder. De kano ligt ergens langs de kade.' },
       { kind: 'timing', kicker: 'De kano', help: 'grijp het touw op de tel', goodAt: 2, tagGood: 'kano-vast', tagLow: 'kano-los', label: 'Grijp het touw van de kano', say: 'Het touw drijft langs de kade. Pak het op het goede moment.', rounds: rondes([['De kano draait langzaam rond.', 'Je hebt het touw.', 'Net mis. Hij draait verder.'], ['Een eend laat hem schuiven.', 'Je hebt hem bij de kop.', 'Nog een keer.'], ['De kano raakt de kade.', 'Je hebt hem.', 'Je hebt hem toch.']]) },
       { kind: 'hold', target: at('kanoinhaven', [0.0003, 0.0004]), radius: 12, time: 5, mode: 'foot', ticks: ['Je legt de knoop. Hij houdt.', 'De kanovaarder kijkt vanaf het terras en steekt zijn duim op.'], label: 'Leg de kano vast aan de steiger', say: 'Een goede knoop is geduld.' },
     ],
@@ -119,7 +119,7 @@ export const ZIJ2_BRON = [
     say: 'Delfzijl, de haven, een toerist en een meeuw met een plan.',
     stages: [
       { kind: 'goto', target: at('havenmeeuw'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar de toerist op de kade in Delfzijl', say: 'De man met de lege hand en het schuldige gezicht.' },
-      { ...keuze('De toerist', 'Wat biedt je een meeuw voor een frikandel?', [['Een zakje friet', 'Hij proeft, kijkt je aan en weegt af. Een goede ruil.'], ['Een visje van de kade', 'Dat is een compliment. Hij laat de frikandel liggen.'], ['Een paar nette woorden', 'Hij kijkt je aan en krijst. Dan toch maar friet.']]), kicker: 'De ruil', label: 'Kies wat je de meeuw biedt', say: 'Een meeuw is niet te vertrouwen, maar wel te overtuigen.' },
+      { ...keuze('De toerist', 'Wat biedt je een meeuw voor een frikandel?', [['Een zakje friet', 'Hij proeft, kijkt je aan en weegt af. Een goede ruil.'], ['Een visje van de kade', 'Dat is een compliment. Hij laat de frikandel liggen.'], ['Een paar nette woorden', 'Hij kijkt je aan en krijst. Dan toch maar friet.']]), kicker: 'De ruil', label: 'Kies wat je de meeuw biedt', say: 'Een meeuw is te overtuigen, vertrouwen hoeft niet.' },
       { kind: 'timing', kicker: 'De meeuw', help: 'pak de frikandel op de tel', goodAt: 2, tagGood: 'meeuw-ruil', tagLow: 'meeuw-krijs', label: 'Pak de frikandel terug op het goede moment', say: 'Pas als de meeuw zijn snavel opent.', rounds: rondes([['De meeuw draait zijn kop.', 'De frikandel schuift.', 'Hij houdt vast.'], ['De meeuw doet een stap.', 'De frikandel valt bijna.', 'Hij pikt nog een keer.'], ['De meeuw kijkt naar de friet.', 'Hij laat los.', 'Hij laat uiteindelijk los.']]) },
     ],
   }),
@@ -127,7 +127,7 @@ export const ZIJ2_BRON = [
     mid: 'veenwagen', label: 'De wagen in de Hoofdstraat', plek: at('veenwagen'),
     intro: ['In de Hoofdstraat van Veendam staat een kermiswagen van Familie Kempenaar veel te lang voor de bocht. De chauffeur durft niet verder en de bakker voor de deur is al drie keer naar buiten gekomen.', 'Doel: help de chauffeur, kies de route om het plein heen en geef hem op de tel de ruimte om te keren.'],
     outro: 'De wagen staat weer in de goede richting. De bakker deelt een puntzak uit en vraagt of de volgende wagen wat korter kan.',
-    timeUp: 'de bakker heeft de politie niet gebeld, maar hij overweegt het', costRow: ['Gekeerd', 'Eén wagen en een bakker met een puntzak'], reward: 130,
+    timeUp: 'de bakker overweegt de politie te bellen', costRow: ['Gekeerd', 'Eén wagen en een bakker met een puntzak'], reward: 130,
     tagRows: { 'wagen-soepel': ['De bocht', 'In één keer rond, met een zwaai van de chauffeur'], 'wagen-krap': ['De bocht', 'In vijf keer rond, met zeer veel handgebaren'] },
     say: 'Veendam, de Hoofdstraat en een wagen die langer is dan de straat.',
     stages: [
@@ -153,7 +153,7 @@ export const ZIJ2_BRON = [
     mid: 'stationskoffer', label: 'Een koffer bij het station', plek: lm('Hoofdstation Groningen', [0, 40]),
     intro: ['Bij het station staat een reiziger met een cellokoffer, een tas met taart en een trein over vier minuten. Zijn koffer is nu al breder dan de poortjes.', 'Doel: help de reiziger bij de ingang, kies hoe de koffer door de poortjes gaat en loop op de tel mee naar het perron.'],
     outro: 'De trein vertrekt met cello, taart en een reiziger die door het raam zwaait. De conducteur noemt het een zeldzaam geslaagd dagje.',
-    timeUp: 'de trein is weg en de taart blijft', costRow: ['Gehaald', 'Eén trein, één cello en één taart'], reward: 130,
+    timeUp: 'de trein is weg en de taart blijft', costRow: ['Gehaald', 'Eén trein met cello en taart'], reward: 130,
     tagRows: { 'koffer-vlot': ['De trein', 'Gehaald met de deuren al dicht, bijna'], 'koffer-net': ['De trein', 'Gehaald op de laatste seconde, met taart'] },
     say: 'Het station, een cellokoffer en een trein over vier minuten.',
     stages: [
@@ -179,7 +179,7 @@ export const ZIJ2_BRON = [
     mid: 'koefietspad', label: 'Een koe op het fietspad', plek: at('koefietspad'),
     intro: ['Op het fietspad langs het kanaal bij Hoogkerk staat koe Bertha, uit haar weiland gestapt om te zien hoe de buren het doen. Ze blokkeert vier racefietsers en één bakfiets.', 'Doel: ga naar Bertha, kies hoe je haar vriendelijk terugdraait en loop op de maat met haar terug naar het weiland.'],
     outro: 'Bertha staat weer in het weiland en kijkt uit over het fietspad alsof er niets gebeurd is. De racefietsers vragen of ze dit vaker doet.',
-    timeUp: 'de racefietsers hebben besloten dat ze toch wel pauze nodig hadden', costRow: ['Teruggebracht', 'Eén koe, vriendelijk en zonder file'], reward: 130,
+    timeUp: 'de racefietsers hebben besloten dat ze toch wel pauze nodig hadden', costRow: ['Teruggebracht', 'Eén vriendelijke koe zonder file'], reward: 130,
     tagRows: { 'koe-maat': ['Bertha', 'Op haar eigen tempo, met de bel mee'], 'koe-traag': ['Bertha', 'Op haar eigen tempo, dat langzaam is'] },
     say: 'Hoogkerk, het kanaal, een fietspad en een koe met belangstelling.',
     stages: [
@@ -191,7 +191,7 @@ export const ZIJ2_BRON = [
   zij({
     mid: 'aakerkklok', label: 'De sleutel van het klokkenspel', plek: lm('Der Aa-kerk', [0, 15]),
     intro: ['De koster van de Der Aa-kerk is de sleutel van het klokkenspel kwijt, vlak voor het middaguur. Hij weet nog dat hij hem bij een bakfiets heeft neergelegd.', 'Doel: zoek de sleutel in de buurt van de kerk, kies waar je kijkt en geef hem op tijd door voor de klokken beginnen.'],
-    outro: 'Op de slag van twaalf klinkt een walsje over de binnenstad. De koster weet niet meer of dat zijn bedoeling was, maar het klinkt prachtig.',
+    outro: 'Op de slag van twaalf klinkt een walsje over de binnenstad. De koster weet niet meer of dat zijn bedoeling was. Het klinkt prachtig.',
     timeUp: 'de klokken blijven stil, de duiven vinden het prima', costRow: ['Teruggevonden', 'Eén sleutel en een walsje om twaalf uur'], reward: 130,
     tagRows: { 'sleutel-op-tijd': ['De sleutel', 'Op tijd, de klokken begonnen op de seconde'], 'sleutel-laat': ['De sleutel', 'Net te laat, de klokken begonnen een tel later'] },
     say: 'De Der Aa-kerk, een kwijtgeraakte sleutel en een klokkenspel dat niet wil wachten.',

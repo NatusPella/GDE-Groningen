@@ -21,7 +21,7 @@ const GELIEFD = {
   buddy: 'Joh, je bent echt de held van de buurt. Het begint irritant te worden.',
   berend: 'Mensen spreken goed over je. Dat helpt als je zaken doet.',
   garage: 'Ik hoor mooie dingen over je. Voor jou doe ik de bezorging met een knipoog.',
-  jelle: 'Ze noemen je Grunn zijn beste, hear. Ik hoor dat niet graag, maar het klopt.',
+  jelle: 'Ze noemen je Grunn zijn beste, hear. Ik hoor dat liever niet, en toch klopt het.',
 };
 const NACHT = {
   mam: 'Weet je wel hoe laat het is? Ik lag al in bed.',

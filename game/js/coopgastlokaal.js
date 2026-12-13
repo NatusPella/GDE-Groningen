@@ -146,7 +146,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
     gastKijkHoogte(world, input.mouse.dy, getSettings().mouseSensitivity * scoped * omgekeerd); // omhoog en omlaag kijken (#434)
   }
   if (input.wasPressed('o') && world.coopCutBezig != null) { input.consume('o'); if (!groepAkkoord(world, 'overslaan', null, () => {}, null)) world.addMessage('Voorstel niet verstuurd. Je kunt het filmpje zelf overslaan met {SPACE} vasthouden.', 4); } // #1565: een filmpje voor iedereen overslaan stel je voor, het is geen recht van wie het spel opende
-  if (input.wasPressed('o') && world.coopHostMissie && world.coopHostMissie.actief) { input.consume('o'); if (!groepAkkoord(world, 'verhaalstap', null, () => {}, null)) world.addMessage('Het voorstel is niet verstuurd. Probeer het zo nog eens.', 4); } // besluit 11 (13-12): een verhaalstap overslaan is een voorstel van elke speler, geen recht van wie het spel opende
+  if (input.wasPressed('o') && world.coopHostMissie && world.coopHostMissie.actief) { input.consume('o'); if (!groepAkkoord(world, 'verhaalstap', null, () => {}, null)) world.addMessage('Het voorstel is niet aangekomen. Probeer het zo nog eens.', 4); } // besluit 11 (13-12): een verhaalstap overslaan is een voorstel van elke speler, geen recht van wie het spel opende
   if (input.wasPressed('o') && world.coopInVoertuig && !(world.coopHostMissie && world.coopHostMissie.actief)) { input.consume('o'); gastBus(world, 'deur'); } // de deuren van de bus: alleen het hulpje of de chauffeur (coopbus.js, #444)
   const inTrein = !!(world.coopTrein && world.coopTrein.aan); // je rijdt mee in de trein van de gastheer (#492)
   gastCabineTik(world);

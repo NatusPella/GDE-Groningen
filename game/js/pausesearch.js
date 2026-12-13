@@ -21,7 +21,7 @@ export function todoRegels(items) {
     const stand = it.status === 'nu' ? 'kan nu' : it.status === 'klaar' ? 'klaar gedaan' : '';
     uit.push(maakRegel({
       id: 't-' + it.key, soort: it.activiteit ? 'activiteit' : 'opdracht', label: String(it.title),
-      plek: it.activiteit ? (it.groupLabel || 'Activiteiten') : 'Verhaal > Opdrachten', zoek: `${it.meta || ''} ${it.group || ''} ${stand}`,
+      plek: it.activiteit ? (it.groupLabel || 'Activiteiten') : 'Verhaal > opdrachten', zoek: `${it.meta || ''} ${it.group || ''} ${stand}`,
       ic: it.activiteit ? 'todo' : 'verhaal', todo: it.key, activiteit: !!it.activiteit,
     }));
   }

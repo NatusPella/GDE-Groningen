@@ -10,7 +10,7 @@ const KRAAK_GELDIG_S = 6;  // after this long without the second press the jiggl
 export const ALARM_S = 8;
 export const ALARM_TEKST = {
   morrel: 'Je morrelt aan het slot. Nog een keer {E}.',
-  bezig: 'Nog even morrelen aan het slot...',
+  bezig: 'Nog even morrelen aan het slot',
   open: 'Het slot geeft mee.',
   alarm: 'Het alarm gaat af!',
   buurman: 'Een buurman roept uit het raam: Zet dat ding uit!',

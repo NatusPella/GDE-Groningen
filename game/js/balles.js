@@ -8,7 +8,7 @@
 import { slagSoort, slagKwaliteit } from './padelmatch.js';
 
 export const LES = Object.freeze([
-  { id: 'recht', naam: 'Rechte bal', z: 1.05, vNet: 3, naStuit: false, nodig: '', tip: 'Druk E als de bal in het groene vak is' },
+  { id: 'recht', naam: 'Rechte bal', z: 1.05, vNet: 3, naStuit: false, nodig: '', tip: 'Druk E zodra de bal in het groene vak zit' },
   { id: 'laag', naam: 'Lage bal', z: 0.45, vNet: 3, naStuit: false, nodig: '', tip: 'Een lage bal wacht je iets langer af' },
   { id: 'stuit', naam: 'Bal na de stuit', z: 0.95, vNet: 3, naStuit: true, nodig: '', tip: 'Laat hem stuiteren en sla hem daarna' },
   { id: 'smash', naam: 'Hoge bal voor het net: smash', z: 2.2, vNet: 3, naStuit: false, nodig: 'smash', tip: 'Boven je hoofd, voor de servicelijn: dat is een smash' },

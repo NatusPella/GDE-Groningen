@@ -47,7 +47,7 @@ export const INVARIANTS = Object.freeze([
   {
     id: 'voertuig-en-zwemmen',
     grace: 2,
-    test(w, ctx) { const p = playerOf(w, ctx); return p && p.inVehicle && p.swimming ? 'de speler zit in een voertuig en zwemt tegelijk' : ''; },
+    test(w, ctx) { const p = playerOf(w, ctx); return p && p.inVehicle && p.swimming ? 'de speler zit in een voertuig en zwemt' : ''; },
   },
   {
     // a minigame does not go on while the player is down (finding 13)
