@@ -3,7 +3,7 @@
 - **Status:** besloten (eigenaar, 13-12-2026)
 - **Datum:** 2026-12-13
 - **Spec:** `AGENTS.md` constitution 6, `.specs-fire/standards/constitution.md`, `.specs-fire/standards/mechanica.md`; uitvoering in `game/js/inbraakregels.js` (puur) en `game/js/inbraak.js`; test `scripts/inbraak_test.mjs`; uitleg in `docs/INBREKEN.md`
-- **Verwant:** ADR 0057 (geweld en bloed buiten PvP), ADR 0065 (fietser met letsel naar snelheid), #1401, #60 (18+)
+- **Verwant:** ADR 0069 (geen hostrechten), ADR 0057 (geweld en bloed buiten PvP), ADR 0065 (fietser met letsel naar snelheid), #1401, #60 (18+)
 
 ## Context
 
@@ -16,7 +16,7 @@
 3. Getoond geweld tegen de wakkere bewoner is toegestaan, met dezelfde grenzen als ADR 0057: alleen verzonnen volwassen NPC's (een bewoner is nooit een kind), nooit een echte persoon of naam, met de uitzetter "Geweld en bloed tonen", het spel blijft 18+, geen blijvend verlies (NPC en bloed ruimen op). Een bewoner die neerligt belt niet meer.
 4. Ziet een wakkere bewoner je (binnen 11 m, vrije lijn) en grijp je niet in, dan belt hij na ruim een seconde en na vier seconden is de politie gebeld: gezocht-niveau 3 (hoog) en de kaart zegt waarom. Schoppen en schieten maken lawaai: de bewoner wordt eerder wakker, buren horen het soms (overlast bij de politie, een ster alleen met een getuige in de buurt). Sluipen (Control) en een dietrich zijn stil.
 5. Berovingen van de speler blijven zoals ze waren: een deel van het geld, zonder getoond geweld. Dit besluit betreft alleen de speler als inbreker.
-6. Samen spelen: elke speler is gelijkwaardig, dus host en gast kunnen allebei inbreken. De open woning en de neergeslagen bewoner zijn wereldtoestand: een gast meldt ze met het event inbraak, de host stuurt de lijst mee in het EXTRA-bericht (MISC_INBRAAK) en twee spelers mogen in dezelfde woning zijn. Het gezocht-niveau is per speler (de speler die inbrak krijgt de politie, de rest niet). De buit en de voortgang zijn van de speler zelf (#429).
+6. Samen spelen (ADR 0069, geen hostrechten): elke speler kan inbreken, host en gast; het slot en de bewoner zijn gedeelde wereldtoestand (een gast meldt het met het event inbraak, de uitvoering loopt via de host, de stand gaat als MISC_INBRAAK in het EXTRA-bericht naar iedereen) en twee spelers mogen in dezelfde woning zijn. Het gezocht-niveau is per speler: alleen wie inbrak krijgt de politie. De buit en de voortgang zijn van de speler zelf (#429).
 
 ## Afgewezen
 

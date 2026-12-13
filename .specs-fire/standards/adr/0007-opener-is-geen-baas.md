@@ -16,7 +16,8 @@ en dat is niet het spel dat we willen: het is één wereld, niet iemands wereld.
 Iedereen is gelijkwaardig. Wie het spel opende draait de wereld (tijd, weer,
 verkeer, politie, opdrachten), maar tijd, reizen, slapen, laden, cheats en pauzeren
 zijn gezamenlijke keuzes, en de rol kan wisselen (#439). Het enige extra recht is
-spelers uit de eigen sessie verwijderen (kicken) en de wachtkamer beheren.
+spelers uit de eigen sessie verwijderen (kicken); de wachtkamer openen en de sessie openbaar maken is het hosten zelf
+(ADR [0069](0069-geen-hostrechten-behalve-kicken.md)).
 
 ## Afgewezen
 
@@ -43,7 +44,7 @@ nooit "host"; ze zegt "de ander" of de naam van de speler.
   stemming met J/N, net als bij de tijd (`coopgroep.js` `STEM_SOORTEN`), en pas
   als iedereen akkoord is, stopt de sessie. Tests: `scripts/coop/groep_test.mjs`
   en `scripts/lobby_test.mjs`.
-- **Een filmpje voor iedereen overslaan blijft bij de opener.** Dat is de
+- **Een filmpje voor iedereen overslaan blijft bij de opener (vervangen door ADR [0069](0069-geen-hostrechten-behalve-kicken.md): overslaan voor iedereen is een voorstel met J/N van de groep; de opener voert alleen uit).** Dat was de
   uitzondering die #642 toestaat: de scène en de klok van de sessie hangen aan de
   wereld van de opener, dus overslaan is geen losse spelerkeuze maar een ingreep
   in andermans film. Een gast slaat wel zijn eigen weergave over (Space); de
