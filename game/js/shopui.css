@@ -75,6 +75,8 @@
 #shop-menu .sm-bon:empty { display: none; }
 #shop-menu .sm-bon-mist b { color: var(--ds-c-rood-tx); }
 #shop-menu .sm-status { min-height: var(--ds-s-6); font-size: var(--ds-t-body); color: var(--ds-c-inkt-zacht); flex: none; }
+#shop-menu .sm-undorow { flex: none; display: flex; justify-content: flex-end; }
+#shop-menu .sm-undorow[hidden] { display: none; }
 #shop-menu .sm-status[data-tone="win"] { color: var(--ds-c-groen-tx); font-weight: var(--ds-gewicht-vet); }
 #shop-menu .sm-status[data-tone="no"] { color: var(--ds-c-rood-tx); }
 #shop-menu .sm-status[data-tone="jackpot"] { color: var(--ds-zeef-tx); background: var(--ds-zeef-primair); padding: 0 var(--ds-s-3); font-weight: var(--ds-gewicht-vet); }

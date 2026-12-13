@@ -7,7 +7,7 @@ import { openShopMenu, isShopOpen } from './shopui.js';
 import { isCinematicActive } from './cinematics.js';
 import { tuningKind, optionsFor, PARTS, PART_LABELS, tuningEffects, installPrice, withOption, loadTuning, saveTuning, optionById } from './tuningplan.js';
 import { KEYS } from './storagekeys.js';
-import { pimpEntryItem, openShopFromInterior } from './shops.js';
+import { pimpEntryItem, openShopFromInterior, refundPurchase } from './shops.js';
 import { areaFromProfile } from './tuningoffer.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import './tuningworkshopui.js'; // meldt zijn opener aan bij shops.js (epic Autotuning, #1155)
@@ -537,7 +537,7 @@ function garageMenu(w, site) {
     return out;
   };
   // Auto's hebben geen brandstof (alleen trekker, ballon en de vrachtritkosten): de pomp belooft dus geen tanken, maar Henk en zijn werkplaats.
-  return { name: site.name, type: 'tuning', tagline: site.kind === 'pomp' ? 'Een sponsje over de ruit en Henk aan de sleutel' : 'Sleutelen en spuiten. Nait zeuren', color: GARAGE_COLOR, sections };
+  return { name: site.name, type: 'tuning', tagline: site.kind === 'pomp' ? 'Een sponsje over de ruit en Henk aan de sleutel' : 'Sleutelen en spuiten. Nait zeuren', color: GARAGE_COLOR, sections, refund: (paid) => refundPurchase(w, paid) }; // golf 3: een misklik op lak of tuning kan kort terug (purchaseundo.js)
 }
 
 export function tryGarageInteract(w) {

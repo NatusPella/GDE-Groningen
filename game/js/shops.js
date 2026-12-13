@@ -832,6 +832,17 @@ function pay(world, listPrice) {
   return true;
 }
 
+// golf 3: een teruggedraaide aankoop (purchaseundo.js) geeft terug wat er echt betaald is en haalt hem uit de tellers, zodat
+// kopen en terugdraaien geen prestatie (aankopen, uitgegeven) volpompt. Per speler: het is je eigen geld in je eigen spel.
+export function refundPurchase(world, paid) {
+  if (!world || !Number.isFinite(paid) || paid <= 0) return;
+  noteMoney('Winkels');
+  world.money += paid;
+  recordStat(world, 'purchases', -1);
+  recordStat(world, 'spent', -paid);
+  verkoopGeluid(world);
+}
+
 // Een verkoop klinkt als biljetten tellen (alleen bij jou); onder de 40 euro deed het geld-geluid van de UI niets, dus de kleine verkopen bleven stil.
 function verkoopGeluid(world) { sfxEvent(world, 'shop_sell_bills'); }
 
@@ -933,7 +944,7 @@ function shopMenu(world, s, werf = false) {
     heli: (w) => vehicleSections(w, 'heli', s),
   }[s.type];
   const view = () => markStoryItems(world, s.type, metNaamKorting(build(world)));
-  return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: (werf ? 'Sneller over het water' : s.tagline) + naamKortingRegel(), color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id) };
+  return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: (werf ? 'Sneller over het water' : s.tagline) + naamKortingRegel(), color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id), refund: (paid) => refundPurchase(world, paid) };
 }
 
 // The menu of a shop of the game (or of a counter that stands for one, garages.js): tests and the garage dealer ask it here.
@@ -1041,6 +1052,17 @@ function foodSections(world, title, list) {
 
 const PERF_KEYS = ['maxSpeed', 'accel', 'brake', 'turnRate'];
 
+// golf 3: een upgrade er weer af (aankoop terugdraaien). Geeft false als het voertuig er niet meer is of de upgrade er niet op zit.
+function removeUpgrade(v, id) {
+  if (!v || v.wrecked || !(v.upgrades || []).includes(id)) return false;
+  v.upgrades = v.upgrades.filter((x) => x !== id);
+  // applyUpgrades slaat een lege lijst over: zet dan zelf de basiswaarden terug
+  if (!v.upgrades.length && v._baseModel) { const m = { ...v.model }; for (const k of PERF_KEYS) m[k] = v._baseModel[k]; v.model = m; }
+  applyUpgrades(v);
+  rememberUpgrades(v);
+  return true;
+}
+
 function applyUpgrades(v) {
   if (!v.upgrades || !v.upgrades.length) return;
   if (!v._baseModel) v._baseModel = { ...v.model };
@@ -1095,6 +1117,7 @@ export function vehicleUpgradeItems(world, v) {
       rememberUpgrades(v);
       return `${u.label} erop. Je ${name} gaat als een speer!`;
     },
+    undo: () => removeUpgrade(v, u.id), // golf 3: misklik? De monteur haalt hem er weer af
   }));
 }
 
@@ -1185,6 +1208,7 @@ function workshopSectionsFor(world, shop, twoWheel, v) {
       rememberUpgrades(v);
       return `${u.label} erop. Je ${name} gaat als een speer!`;
     },
+    undo: () => removeUpgrade(v, u.id), // golf 3: misklik? De monteur haalt hem er weer af
   }));
   const pimp = pimpEntryItem(world, v, { id: shop.id ?? shop.name, name: shop.name, kind: boat ? 'werf' : twoWheel ? 'fietsenmaker' : 'tuning', region: shop.region });
   if (pimp) items.unshift(pimp);
@@ -1944,6 +1968,7 @@ function eikeaSections(world) {
 function paintShop(world) {
   return {
     name: 'Spuit & Klaar', type: 'spuit', tagline: 'Nieuwe kleur, nieuwe kans. Klaar terwijl je wacht', color: SHOP_TYPES.spuit.color,
+    refund: (paid) => refundPurchase(world, paid),
     sections: () => {
       const v = hoofdspeler(world).inVehicle;
       if (!v) return [];
@@ -1960,6 +1985,8 @@ function paintShop(world) {
           // selecting a colour shows your own vehicle in it before you pay
           preview: vehiclePreviewOf(v, p.color),
           disabled: (p.reward && collectHook.paintLock(p.id)) || (cur === p.color ? 'Heeft deze kleur al' : kijkt ? 'Niet met de politie erbij' : koel > 0 ? `Even wachten: ${Math.ceil(koel)} s` : broke(world, PAINT_PRICE)),
+          // golf 3: een verkeerde kleur gaat er weer af, behalve als de spuitbeurt de politie afschudde (dat is waar je voor betaalde)
+          ...(world.wanted > 0 || !cur ? {} : { undo() { if (v.wrecked || (v.model.color || '').toLowerCase() !== p.color) return false; repaint(world, v, cur); return true; } }),
           buy() {
             if ((p.reward && collectHook.paintLock(p.id)) || policeWatching(world) || !pay(world, PAINT_PRICE)) return null;
             repaint(world, v, p.color);
