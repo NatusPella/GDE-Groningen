@@ -300,6 +300,101 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "voetbal-euroborg-ingang",
+      "titel": "Euroborg, ingang (landing van Reis erheen, #1506, #1117)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.3,
+        "y": 1554
+      },
+      "cam": [
+        -24,
+        -18,
+        6
+      ],
+      "kijk": [
+        0,
+        40,
+        8
+      ]
+    },
+    {
+      "id": "voetbal-euroborg-gevel",
+      "titel": "Euroborg van buiten, gevel en borden (#1118)",
+      "soort": "wereld",
+      "plek": {
+        "x": 1797.54,
+        "y": 1457.51
+      },
+      "cam": [
+        -110,
+        -150,
+        40
+      ],
+      "kijk": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "voetbal-veld-zijlijn",
+      "titel": "Voetbalveld in de provincie, vanaf de zijlijn (publiek en borden, #1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -30,
+        -45,
+        5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ]
+    },
+    {
+      "id": "voetbal-veld-hoog",
+      "titel": "Voetbalveld van boven (shirtkleuren en lijnen, #1115)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -20,
+        -70,
+        55
+      ],
+      "kijk": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "voetbal-menu-club",
+      "titel": "Pauzemenu, Club met Stadion en tribunes (#1113; vraagt een carrière, dev-run)",
+      "soort": "menu",
+      "tab": "boerderij",
+      "opts": {
+        "sub": "club"
+      },
+      "plek": "thuis",
+      "voor": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "eval": "const V = await import('/js/voetbalcarrierelive.js'); if (!V.getCareer().started) { V.createNew(null, 'tammo', 0); }"
+        }
+      ],
+      "beelden": 150
     }
   ]
 }
