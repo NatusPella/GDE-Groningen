@@ -625,6 +625,7 @@ export function updateActivityGame(dt, w) {
 // main.js: every frame, minigame or not
 // Samen spelen (#434): een gast draait de wereld niet, maar bouwt wel wat de host ook bouwt en waar zijn lichaam tegenaan botst (een safehouse: gastTick)
 export function tickActivitiesGast(dt, w) {
+  for (const a of DIENST_API.values()) if (a.gastTick) { try { a.gastTick(w, dt); } catch (e) { console.error('dienst', e); } }
   for (const a of LIST) {
     if (!a.gastTick && !(GAST_ACTIVITEITEN.has(a.id) && (a.active() || !w.coopInVoertuig || (a.id === 'hengelen' && w.coopBoot)))) continue; // hengelen, pannenkoek, beiaard: ook bij een gast (#429)
     try { a.tick(dt, w); } catch (e) { console.error('activity', a.id, e); }
@@ -665,6 +666,7 @@ export function tryActivityInteractGast(w) {
 }
 
 export function updateActivitiesWorld(dt, w) {
+  for (const a of DIENST_API.values()) if (a.hostTick) { try { a.hostTick(dt, w); } catch (e) { console.error('dienst', e); } } // de rit van een gast (hogelandrit)
   zetDienstHaken(w); // Samen spelen (#1568): de haken voor de diensten van gasten staan ook als de speler zelf ver van elke dienst is
   // #654: alleen activiteiten die actief zijn of een spot dichtbij hebben
   const rel = relevantActivities(LIST, hoofdspeler(w));

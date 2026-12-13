@@ -115,7 +115,7 @@ const ACTIVITEIT = {
   wrakduik: WERKT, // G17 (#1460): iedereen lokaal: een gast duikt op zijn eigen scherm (coopgastlokaal.js), de vondst gaat in zijn eigen album
   // G17 (#1460): blijft nee met reden (COOP-GAST, Open activiteiten): een rit met een eigen voertuig per speler vraagt dat een gast zelf
   // een voertuig bestuurt met eigen physics; dat kan hij nog niet (hij draait updateGameplay niet). Doel: een wedstrijd via multiplayerwedstrijd.js.
-  hogelandrit: NEE,
+  hogelandrit: WERKT, // #1568: elke speler rijdt zijn eigen rit in zijn eigen auto; de gastheer houdt de klok per speler, record en prijs in de eigen save
   carbid: WERKT, // G4 (10-12): iedereen lokaal (GAST_ACTIVITEITEN): een gast schiet op zijn eigen scherm, met zijn eigen prijs; de klok springt niet
   // G17 (#1460): kermis (botsauto's), drift en waterski blijven nee met reden: alle drie zetten een eigen voertuig met physics (botsauto,
   // driftauto, de trekkende boot) in de wereld van wie het spel opende, en een gast bestuurt nog geen eigen voertuig (COOP-GAST).

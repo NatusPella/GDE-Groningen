@@ -123,6 +123,51 @@ t('ver van een veld start E geen dienst', () => {
   ok(!gw.dienstDoel, 'ver van elk veld start E geen dienst: het is gewoon uitstappen, zoals solo');
 });
 
+// ---- de Hogelandrit van een gast (streekuitdaginglive.js) ----
+await import('../../game/js/streekuitdaginglive.js');
+const { DIENST_API } = await import('../../game/js/activitykit.js');
+const hogeBer = [];
+{ const api = DIENST_API.get('hogelandrit'); const echt = api.bericht; api.bericht = (w, b) => { hogeBer.push(b); return echt(w, b); }; }
+const START = { x: -638.9, y: -19173.8 }, ETAPPE1 = { x: 2779.1, y: -20401.5 }, ETAPPE2 = { x: 6946.3, y: -21282.8 };
+const wagen = new V.Vehicle(START.x, START.y, 0, V.TRAFFIC_MODELS().find((m) => m.name === 'sedan'));
+wagen.tuning = { grip: 1.1 }; // één prestatie-onderdeel: genoeg voor de Hogelandrit
+host.vehicles.push(wagen);
+
+t('een gast start zijn Hogelandrit met E in zijn auto bij Warffum', () => {
+  B.bestuurLos(host, 1);
+  const f = host.coopFigures[1]; f.x = START.x - 2; f.y = START.y;
+  const r = B.bestuurInstappenIn(host, 1, wagen);
+  ok(r && r.gedaan, 'de gast zit in de wagen');
+  eq(B.bestuurUitstappen(host, 1), true, 'E start de rit in plaats van uit te stappen');
+  eq(wagen.coopBestuurder, 1, 'hij zit nog in zijn auto');
+  stap(0.6);
+  ok(hogeBer.some((b) => b.a === 'start'), 'de gast kreeg de start');
+});
+
+t('de gastheer houdt de etappes per speler bij en de gast krijgt zijn stand', () => {
+  stap(1);
+  ok(hogeBer.some((b) => b.a === 'hud' && b.index === 0), 'stand onderweg');
+  wagen.x = ETAPPE1.x; wagen.y = ETAPPE1.y;
+  stap(0.6);
+  ok(hogeBer.some((b) => b.a === 'hud' && b.index === 1), 'de volgende etappe');
+});
+
+t('de finish geeft de gast zijn uitslag; de gastheer ziet hem niet', () => {
+  wagen.x = ETAPPE2.x; wagen.y = ETAPPE2.y;
+  stap(0.6);
+  const eind = hogeBer.find((b) => b.a === 'eind');
+  ok(eind && eind.t >= 0 && eind.medal === 3, 'uitslag met goud (de tijd is kort): ' + JSON.stringify(eind));
+  ok(!host.messages.some((x) => /Hogeland/i.test(x)), 'geen uitslag bij de gastheer');
+});
+
+t('een ongetunede auto start de rit niet en de gast leest waarom', () => {
+  wagen.tuning = {}; wagen.x = START.x; wagen.y = START.y;
+  const voor = hogeBer.length;
+  eq(B.bestuurUitstappen(host, 1), true, 'E is afgehandeld');
+  stap(0.6);
+  ok(hogeBer.slice(voor).some((b) => b.a === 'nee' && /tunen|getunede/i.test(b.tekst)), 'de gast hoort waarom');
+});
+
 const beschermd = opslagSchrijfsels.filter((k) => /^gde-(save-v1|settings|prestaties-v1)$/.test(k));
 eq(beschermd.length, 0, 'de suite schrijft nooit naar de save, de instellingen of de prestaties');
 console.log(`\ncoop/dienst_test: ${groepen} stromen, ${checks} controles ok`);

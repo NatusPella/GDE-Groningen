@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Ook in Samen spelen kan iedere speler de Hogelandrit rijden (#1568): met een getunede auto bij Warffum druk je E, onderweg staat jouw klok en volgende etappe in beeld, en de uitslag, het record en het prijzengeld komen in je eigen spel. Een rit van een ander loopt los van de jouwe; Backspace of uitstappen stopt hem.
+
 - Ook in Samen spelen kan iedere speler waterskiën bij het Grunopark (#1568): op de steiger druk je E en ski je je eigen ronde op je eigen scherm, met eigen score, medaille en record in je eigen spel. De anderen zien dat je bezig bent.
 
 - Ook in Samen spelen kan iedere speler de driftzone doen (#1568): in je eigen getunede auto op de rotondes, met eigen bord, uitslag, record en prijs in je eigen spel. Een rit van een ander loopt los van de jouwe, ook als jullie tegelijk in dezelfde zone driften.
