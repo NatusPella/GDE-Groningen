@@ -397,7 +397,7 @@ function hitProp(v, p, hit) {
   if (!resting) v.yawVel = clamp(v.yawVel + (rx * jy - ry * jx) / I, -MAX_SPIN, MAX_SPIN);
   if (vn < 1.2) return;
   recordContact(v, hit.cx, hit.cy, nx, ny, vn, slide);
-  reportImpact(world, hit.cx, hit.cy, vn, mine);
+  reportImpact(world, hit.cx, hit.cy, vn, mine, null, v);
   audio(hit.cx, hit.cy, vn / 14, p.material);
   // #934: straatmeubilair doet pas vanaf 6 m/s iets, en dan nog gematigd.
   damageCar(v, propImpactDamage(vn, { tree: p.kind === 'tree' }));
@@ -414,7 +414,7 @@ function breakByVehicle(v, p, hit, vx, vy, vn) {
   // #934: een paaltje of heg voelt lichter dan vroeger; een zware prop blijft voelen.
   damageCar(v, propBreakDamage(vn, mp));
   if (mp >= 40 && eff > 1.5) recordContact(v, hit.cx, hit.cy, nx, ny, eff, 0);
-  if (eff > 2) reportImpact(world, hit.cx, hit.cy, eff, mine);
+  if (eff > 2) reportImpact(world, hit.cx, hit.cy, eff, mine, null, v);
   const kick = 0.1 + 0.95 * mc / (mc + mp);
   const tvx = vx - nx * (vx * nx + vy * ny), tvy = vy - ny * (vx * nx + vy * ny);
   breakProp(p, {

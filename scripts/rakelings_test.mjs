@@ -1,62 +1,30 @@
-// Rakelings (#502): de detectie uit game/js/achievementtracker.js nagebootst.
+// Rakelings (#502): de detectie uit game/js/rakelings.js, de echte regels (tot 13-12 een nabootsing van
+// achievementtracker.js; de regels staan nu in een pure module die de tracker en multiplayerfeel.js delen).
 //   node scripts/rakelings_test.mjs
 //
-// achievementtracker.js is niet in Node te laden (three.js van de CDN, en het is een lus over de
-// wereld), dus dit testbestand doet twee dingen:
-//   1. het leest de echte drempels (NEAR_MISS_GAP, NEAR_MISS_SPEED, NEAR_MISS_PASS,
-//      NEAR_MISS_CLEAR) uit de bron, zodat de nabootsing niet stil kan afdrijven;
-//   2. het herhaalt de twee lussen van trackVehicle() stap voor stap: kandidaat maken bij
-//      langszij komen, en tellen zodra het paar verder uit elkaar staat dan op dat moment.
-// Zo bewijst de test dat een echte inhaalactie op een stadsweg precies één keer telt en dat een
-// auto die blijft hangen, een botsing of stilstand nooit telt.
+// De test bewijst dat een echte inhaalactie op een stadsweg precies één keer telt en dat een auto die
+// blijft hangen, een botsing of stilstand nooit telt; en dat botsing, bonus, reeks en sprong per
+// bestuurder los van elkaar lopen (een gast en de gastheer delen geen afkoeling of reeks).
 import fs from 'node:fs';
-import { countsForNearMiss } from '../game/js/gamefeel.js';
+import { NEAR_MISS_GAP as GAP, NEAR_MISS_SPEED as SPEED, NEAR_MISS_PASS as PASS, NEAR_MISS_CLEAR as CLEAR, makeDriveFeel, driveFeelHit, driveFeelJump, driveFeelNear, nearText, jumpText } from '../game/js/rakelings.js';
 
-const SRC = fs.readFileSync(new URL('../game/js/achievementtracker.js', import.meta.url), 'utf8');
-const GAP = Number((SRC.match(/const NEAR_MISS_GAP = ([0-9.]+)/) || [])[1]);
-const SPEED = Number((SRC.match(/const NEAR_MISS_SPEED = ([0-9.]+)/) || [])[1]);
-const PASS = Number((SRC.match(/const NEAR_MISS_PASS = ([0-9.]+)/) || [])[1]);
-const CLEAR = Number((SRC.match(/const NEAR_MISS_CLEAR = ([0-9.]+)/) || [])[1]);
+const SRC = fs.readFileSync(new URL('../game/js/rakelings.js', import.meta.url), 'utf8');
+const TRACKER = fs.readFileSync(new URL('../game/js/achievementtracker.js', import.meta.url), 'utf8');
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
 
-// --- de nabootsing van trackVehicle (alleen het rakelingsdeel) ------------------------------
 function makeDetectie() {
-  const nearCand = new Map();
-  const lastHitWith = new Map();
-  let geteld = 0;
+  const st = makeDriveFeel();
+  let geteld = 0, bonus = 0, reeks = 0;
+  const on = { near() { geteld++; }, bonus(b, k) { bonus += b; reeks = k; } };
   return {
+    st,
     get geteld() { return geteld; },
-    get kandidaten() { return nearCand.size; },
-    step(w, pv) {
-      if (!pv || pv.isBoat || pv.wrecked) { nearCand.clear(); return; }
-      const small = pv.isBike || pv.isScooter;
-      if (!small && Math.abs(pv.speed) > SPEED) {
-        const c = Math.cos(pv.angle), s = Math.sin(pv.angle);
-        for (const o of w.vehicles) {
-          if (o === pv || o.wrecked || o.isBoat || nearCand.has(o.id)) continue;
-          if (!countsForNearMiss(o)) continue;
-          const dx = o.x - pv.x, dy = o.y - pv.y;
-          if (dx * dx + dy * dy > 100) continue;
-          const lx = dx * c + dy * s, ly = -dx * s + dy * c;
-          const gap = Math.abs(ly) - (pv.halfWid + o.halfWid);
-          if (Math.abs(lx) < pv.halfLen + o.halfLen && gap > 0 && gap < GAP) {
-            nearCand.set(o.id, { o, t: w.time, gap, dist: Math.hypot(dx, dy), sameDir: 1 });
-          }
-        }
-      }
-      for (const [id, cand] of nearCand) {
-        const o = cand.o;
-        const dist = Math.hypot(o.x - pv.x, o.y - pv.y);
-        if (dist > CLEAR || o.wrecked) { nearCand.delete(id); continue; }
-        if (cand.done) continue;
-        if (!(Math.abs(pv.speed) > 1)) continue;
-        if (!(dist > cand.dist + PASS)) continue;
-        cand.done = true;
-        if ((lastHitWith.get(id) ?? -99) < cand.t - 0.5) geteld++;
-      }
-    },
+    get bonus() { return bonus; },
+    get reeks() { return reeks; },
+    get kandidaten() { return st.cand.size; },
+    step(w, pv) { driveFeelNear(st, w.time, pv, w.vehicles, on); },
   };
 }
 
@@ -183,7 +151,62 @@ for (const [naam, extra, v] of [
   drive(d, w, pv, o, 14, (t, a, b) => { a.x = (50 / 3.6) * t; b.x = 9 + (40 / 3.6) * t; });
   ok(d.geteld === 1, 'een rijdende auto geeft wel rakelings', d.geteld);
 }
-ok(/countsForNearMiss\(o\)/.test(SRC), 'de tracker filtert met countsForNearMiss');
+ok(/countsForNearMiss\(o\)/.test(SRC), 'de regels filteren met countsForNearMiss');
+ok(/driveFeelNear\(driveFeel/.test(TRACKER) && !/const nearCand/.test(TRACKER), 'de tracker gebruikt de gedeelde regels, geen eigen kopie');
+ok(/pv\.coopBestuurder > 0/.test(TRACKER), 'wie meerijdt bij een gast krijgt diens bonus niet');
+
+// --- 8. bonus, botsing en reeks -------------------------------------------------------------
+{
+  const d = makeDetectie();
+  const pv = car('pv', 0, 0, 50 / 3.6);
+  const o = car('o', 9, 2.9, 40 / 3.6); // 1,1 m vrije ruimte: binnen de 1,2 m van de bonus
+  const w = { time: 0, vehicles: [pv, o] };
+  drive(d, w, pv, o, 14, (t, a, b) => { a.x = (50 / 3.6) * t; b.x = 9 + (40 / 3.6) * t; });
+  ok(d.bonus >= 5 && d.bonus <= 15 && d.reeks === 1, 'een rakelings in de rijrichting betaalt €5 tot €15', d.bonus);
+  ok(nearText(7, 1) === '+€7 Rakelings' && nearText(14, 2) === '+€14 Rakelings x2', 'de chiptekst');
+}
+{
+  // een botsing met dezelfde auto vlak na de kandidaat: geen rakelings
+  const d = makeDetectie();
+  const pv = car('pv', 0, 0, 50 / 3.6);
+  const o = car('o', 9, 3.4, 40 / 3.6);
+  const w = { time: 0, vehicles: [pv, o] };
+  let geraakt = false;
+  drive(d, w, pv, o, 14, (t, a, b) => {
+    a.x = (50 / 3.6) * t; b.x = 9 + (40 / 3.6) * t;
+    if (!geraakt && d.kandidaten === 1) { geraakt = true; driveFeelHit(d.st, 'o', t); }
+  });
+  ok(geraakt && d.geteld === 0, 'na een botsing met die auto telt de pass niet', d.geteld);
+}
+{
+  // twee bestuurders (de gastheer en een gast) langs dezelfde auto: elk zijn eigen telling en afkoeling
+  const a = makeDetectie(), b = makeDetectie();
+  const pa = car('pa', 0, 0, 50 / 3.6), pb = car('pb', -30, 0, 50 / 3.6);
+  const o = car('o', 9, 2.9, 40 / 3.6);
+  const w = { time: 0, vehicles: [pa, pb, o] };
+  const dt = 1 / 60;
+  for (let i = 1; i <= 30 * 60; i++) {
+    w.time = i * dt;
+    pa.x = (50 / 3.6) * w.time; pb.x = -30 + (50 / 3.6) * w.time; o.x = 9 + (40 / 3.6) * w.time;
+    a.step(w, pa); b.step(w, pb);
+  }
+  ok(a.geteld === 1 && b.geteld === 1 && a.bonus > 0 && b.bonus > 0, 'twee bestuurders krijgen elk hun eigen rakelings', `${a.geteld}/${b.geteld}`);
+}
+
+// --- 9. de sprongbonus -----------------------------------------------------------------------
+{
+  const st = makeDriveFeel();
+  const pv = car('pv', 0, 0, 20, { airborne: false });
+  ok(driveFeelJump(st, 0, pv) === null, 'op de grond: niets');
+  pv.airborne = true; driveFeelJump(st, 1, pv);
+  pv.x = 24; pv.airborne = false;
+  const j = driveFeelJump(st, 2.2, pv);
+  ok(j && j.bonus === 13 && Math.round(j.dist) === 24, 'een sprong van 24 m in 1,2 s betaalt €13', JSON.stringify(j));
+  ok(jumpText(13, 24.2) === '+€13 Sprong van 24 m', 'de chiptekst van de sprong');
+  pv.airborne = true; driveFeelJump(st, 3, pv); pv.x = 60; pv.airborne = false;
+  ok(driveFeelJump(st, 4, pv) === null, 'stuiteren binnen de afkoeling betaalt niet');
+  ok(driveFeelJump(st, 5, null) === null, 'uitgestapt: niets');
+}
 
 console.log(`rakelings_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

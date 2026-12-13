@@ -85,10 +85,10 @@ ok(fovTarget(60, RM) === 0, 'FOV uit bij bewegingsreductie');
   ok(nearMissBonus(makeNearMiss(), 1, { ...city, speed: kmh(50), gap: 0 }) === 0 && nearMissBonus(makeNearMiss(), 1, { ...city, speed: kmh(50), gap: -0.8 }) === 0, 'een botsing telt niet');
 }
 
-// #502: de detectie in achievementtracker.js zelf -- ruimer dan 0,9 m, en geen 12 m-binnen-3 s-regel meer
+// #502: de detectie zelf (sinds 13-12 in rakelings.js, gedeeld door de tracker en multiplayerfeel.js) -- ruimer dan 0,9 m, en geen 12 m-binnen-3 s-regel meer
 {
   const fs = await import('node:fs');
-  const tr = fs.readFileSync(new URL('../game/js/achievementtracker.js', import.meta.url), 'utf8');
+  const tr = fs.readFileSync(new URL('../game/js/rakelings.js', import.meta.url), 'utf8');
   const gap = Number((tr.match(/const NEAR_MISS_GAP = ([0-9.]+)/) || [])[1]);
   const speed = Number((tr.match(/const NEAR_MISS_SPEED = ([0-9.]+)/) || [])[1]);
   ok(gap >= 1.8 && gap <= 2.0, 'detectie: ruimte past bij een stadsweg', gap);

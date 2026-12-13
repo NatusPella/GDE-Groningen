@@ -27,10 +27,14 @@ export function recordContact(a, b, x, y, nx, ny, impact, slide) {
 
 // Feedback hook: an 'impact' particle for effects, and world.lastImpact for
 // camera shake when the player is involved. strength is 0..1.
-export function reportImpact(world, x, y, closingSpeed, playerInvolved, other = null) {
+// Samen spelen: `v.driver === 'player'` is also true for a vehicle that a guest drives in this simulation (coopbestuur.js). With
+// the vehicles a and b given, world.coopKlap (coopnet.js, multiplayerfeel.js) sends the impact to every guest who sits in one of
+// them and says whether the local player feels it too. Without a session the hook is absent and nothing changes.
+export function reportImpact(world, x, y, closingSpeed, playerInvolved, other = null, a = null, b = null) {
   if (!world) return;
   const strength = clamp(closingSpeed / 14, 0, 1);
   world.particles.push({ kind: 'impact', x, y, strength, until: world.time + 0.4 });
+  if (playerInvolved && world.coopKlap && (a || b)) playerInvolved = world.coopKlap(strength, a, b);
   // other: the vehicle that was hit (a car against a car), so that pedestrians.js knows whether it was a police car (#391)
   if (playerInvolved) world.lastImpact = { strength, time: world.time, x, y, other };
 }
