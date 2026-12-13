@@ -1682,6 +1682,14 @@ function kissUnlockedNow() {
 // #654: throttle voor de per-frame herberekening
 const storyTick = makeTick(200);
 let curCache = null, storyDoneSize = -1;
+// Het vangnet voor een stap die vastzit (softlock.js) en de vraag "Zit je vast?": een eigen tik, los van updateStory, zodat een fout
+// vóór het einde van updateStory (currentStep, enter, updateSkipUi) het vangnet niet meeneemt (robuustheidsaudit B5).
+export function updateSoftlock(dt, w) {
+  if (!document.body.classList.contains('game-started')) return;
+  softlockTick(dt, w, rt.cur);
+  updateStuckUi();
+}
+
 export function updateStory(dt, w) {
   if (!ready) return;
   world = w;
@@ -1717,8 +1725,7 @@ export function updateStory(dt, w) {
   const step = rt.cur;
   rt.runT = step && !step.end && step.kind === 'mission' && activeMissionIndex() === missionIdx(step) ? (rt.runT || 0) + dt : 0;
   updateSkipUi();
-  softlockTick(dt, w, step);
-  updateStuckUi();
+  // P28 (B5): het softlockvangnet draait los van updateStory (updateSoftlock, door main.js in een eigen frameGuard): een fout hierboven zet het niet stil
   if (rt.helpOffer && w.time > rt.helpOffer.at && !isCinematicActive() && !isBannerUp() && !w.paused) {
     const o = rt.helpOffer;
     rt.helpOffer = null;

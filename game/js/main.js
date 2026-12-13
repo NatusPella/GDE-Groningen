@@ -88,8 +88,10 @@ import { updatePolice } from './police.js';
 import { updateTrafficLaw } from './trafficlaw.js';
 import { updateOffences } from './offences.js';
 import { updateMotorPolice } from './motorpolice.js';
-import { initMissions, updateMissions, setMissionHooks } from './missions.js';
-import { initStory, updateStory, currentStep, storyBridgeView, storyGateProgress } from './story.js';
+import { initMissions, updateMissions, cancelActiveMission, setMissionHooks } from './missions.js';
+import { frameEscalatieTekst, FRAME_ESCALATE_AFTER } from './framesafetekst.js';
+import { SOFTLOCK_TEXT } from './softlock.js';
+import { initStory, updateStory, updateSoftlock, currentStep, storyBridgeView, storyGateProgress } from './story.js';
 import { updateStoryBridge } from './storybridgerun.js';
 import { updateCareerDebuts } from './careerdebutrun.js';
 import { updateRankMoments } from './rankmomentsrun.js';
@@ -1327,8 +1329,16 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
 
   const feelDip = makeDip(), dipSeen = { imp: null, mh: null };
   let sweepTick = 0;
-  const frameGuard = createFrameGuard({ onFirst: showFrameError, log: (naam, err, n) => console.error(`[framesafe] ${naam} (${n}x):`, err && err.stack ? err.stack : err) });
+  const frameGuard = createFrameGuard({ onFirst: showFrameError, escalate: { after: FRAME_ESCALATE_AFTER, fn: (naam) => escaleerFrameFout(naam) }, log: (naam, err, n) => console.error(`[framesafe] ${naam} (${n}x):`, err && err.stack ? err.stack : err) });
   if (typeof window !== 'undefined') window.__frameGuard = frameGuard; // technische info (gpudiag.js)
+  // P28 (B5): een systeem dat elk beeld faalt (FRAME_ESCALATE_AFTER achter elkaar) stopt een lopende missie (updateMissions) of zegt eerlijk dat het
+  // onderdeel gestopt is, met de weg naar Bewaren en herstarten (framesafe.js escalate). Eén keer per naam.
+  const escaleerFrameFout = (naam) => {
+    try {
+      if (naam === 'updateMissions' && cancelActiveMission(world)) { world.addMessage(SOFTLOCK_TEXT.missionStopped, 10); return; }
+      world.addMessage(frameEscalatieTekst(naam), 12);
+    } catch (e) { devWarn('main', e); }
+  };
   let samenSince = null, gateMenu = false;
   // P28 (B4): elke aanroep op het hoogste niveau van frameBody loopt via fg: een fout in een systeem laat de rest van het beeld doorlopen
   // (anders ving de buitenste try in frame() hem en bleven update3D en updateHud weg: stilstaand beeld, geluid loopt door)
@@ -1776,6 +1786,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       frameGuard.run('updateAtc', updateAtc, dt, world);
     } else updateMissions(dt, world);
     frameGuard.run('updateStory', updateStory, dt, world);
+    frameGuard.run('softlock', updateSoftlock, dt, world); // P28 (B5): eigen tik, los van updateStory
     updateGoal(dt, world);
     updateOnboarding(dt, world);
     updateContextHints(dt, world);
