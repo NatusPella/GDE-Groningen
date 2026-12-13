@@ -17,10 +17,7 @@
   "minigame/duif": "deels",
   "minigame/heli": "nee",
   "minigame/kermis": "nee",
-  "minigame/pg_fierljep": "nee",
   "minigame/pg_foodtruck": "deels",
-  "minigame/pg_koe": "nee",
-  "minigame/pg_skutsje": "nee",
   "minigame/racers": "nee",
   "missie/boat": "nee",
   "missie/stunt": "deels",
@@ -409,6 +406,11 @@
    "zin": 0,
    "host": 0
   },
+  "pg_skutsje.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
   "phone.js": {
    "rol": 2,
    "zin": 0,
@@ -423,6 +425,11 @@
    "rol": 1,
    "zin": 0,
    "host": 0
+  },
+  "postgame.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 1
   },
   "radio.js": {
    "rol": 1,
