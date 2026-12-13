@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Leesbaarheid: de kleine kaartlabels van 11 en 12 px (voortgangsstrook, clustertelling) zijn minstens 12 px en volgen nu de Tekstgrootte, zoals de rest van de menu's (#1617). Niet in beeld gezien.
 - Toegankelijkheid: nieuwe schakelaar Mono-geluid onder Instellingen, Geluid (links en rechts samen op beide luidsprekers), en de lettertypen Atkinson Hyperlegible en Barlow Condensed staan nu in de credits en in NOTICE met hun licentietekst (#1617). Samen spelen: lokaal per speler.
 - Prestatie, geheugen: het naamlabel van de gastheer bij een gast lekte zijn canvaskaart bij elke wissel van metgezel; materiaalkaarten die een mesh zelf bezit gaan nu mee bij het opruimen (#1593). Samen spelen: lokaal bij de gast.
 - Prestatie, Samen spelen: de snapshot wordt voor alle gasten één keer gecodeerd (elke gast krijgt zijn eigen kop), een vol datakanaal laat snapshots vervallen in plaats van op te stapelen, en de Meedoen-kaart en de scène van de gastheer maken geen JSON-tekst meer per beeld (#1592). Voor iedereen gelijk: de gasten krijgen dezelfde bytes als voorheen, de host heeft geen extra rechten.

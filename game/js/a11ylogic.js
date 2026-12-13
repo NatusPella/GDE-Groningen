@@ -137,6 +137,13 @@ export function textScale(size) {
   return Object.prototype.hasOwnProperty.call(TEXT_SIZES, size) ? TEXT_SIZES[size] : 1;
 }
 
+// Een lettergrootte voor tekst op een canvas (kaartlabels, #1617): nooit kleiner dan `min` px (12) en gelijk met de Tekstgrootte van de
+// speler (Normaal, Groot, Extra groot) mee omhoog, zoals de css-tekst dat via --menu-min doet.
+export function canvasPx(px, size, min = 12) {
+  const p = Number.isFinite(px) ? px : min;
+  return Math.round(Math.max(p, min) * textScale(size));
+}
+
 // What the two comfort settings turn off. `reduceMotion` also covers the OS setting (passed in by the caller).
 // Minder beweging (besluit eigenaar 11-12) zet camera-schudden, de zwaai, de bewegingsonscherpte (de snelheidsstrepen, landfeel.js
 // streakAmount volgt cameraSway) en de schermflitsen uit; Flitsen beperken blijft daarnaast voor wie alleen de flitsen weg wil.
