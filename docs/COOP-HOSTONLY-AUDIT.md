@@ -17,6 +17,11 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken` = nee) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
 | Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen (host-only); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
+| Kermis, drift, waterski, hogelandrit | botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende (onderdeel van #1564, #1559) | #1581 |
+| Racers (De Fjord) | een eigen voertuig per speler | #1582 |
+| Fierljeppen en koe-uitdaging | postgame.js draait alleen in de lus van wie het spel opende | #1583 |
+| Skûtsje-duel | een eigen boot per speler | #1585 |
+| Heli-uitdaging en vliegschool | een eigen toestel en eigen uitdagingsstaat per speler | #1586 |
 | Missiestappen en voertuigrollen | trein en boot (nee), blast en stunt (deels), politieauto, trein, ballonbrander, bus- en lijndienst, een opdracht via de telefoon, filmpje overslaan | #1565 |
 | Interface voor laden, overdragen en bewaren | een laad-stemming starten (`pausemenu.js`, `saveslotsui.js`: alleen host), overdragen aanbieden (`coophostwisselnet.js`: "Alleen wie het spel opende kan het overdragen") | #1566 |
 
