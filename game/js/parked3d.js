@@ -3,6 +3,7 @@ import { UNLIT_LAMP } from './nightlights3d.js';
 import { lookCode } from './vehiclelook.js';
 import { perfOff } from './devflags.js';
 import { bornTime, patchParkedFade, PARKED_ALWAYS } from './parkedfade.js'; // #1423: auto's dithert in
+import { parkedSyncNeeded } from './parkedsyncguard.js'; // #1590: idle-guard
 
 // Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static
 // meshes: every 64 m chunk bakes its cars into one geometry per material
@@ -230,12 +231,17 @@ export function parkedProtoTris() {
 // #1354: hoeveel brokken geparkeerde auto's nog gebakken moeten worden (een chunk met auto's zonder gebakken mesh)
 export function parkedPending() { let n = 0; for (const c of chunks.values()) if (c.dirty) n++; return n; }
 
+const seenCars = new Set(); // #1590: hergebruikt, geen nieuwe Set per beeld
+let lastSync = null;
+
 export function syncParkedLayer(scene, sleeping, buildActor, player, drawDist) {
   if (!root) { root = new THREE.Group(); root.name = 'parked-cars'; root.matrixAutoUpdate = false; scene.add(root); }
-  const seen = new Set();
   const nowS = performance.now() / 1000;
-  fadeNow.value = nowS;
+  fadeNow.value = nowS; // elk beeld, ook als de lus hieronder wordt overgeslagen: de dither loopt op deze klok
   if (fadeSince < 0) fadeSince = nowS;
+  if (!parkedSyncNeeded(lastSync, { x: player.x, y: player.y, size: sleeping.size, open: parkedPending() })) { lastSync.frames++; return; }
+  lastSync = { x: player.x, y: player.y, size: sleeping.size, frames: 0 };
+  const seen = seenCars; seen.clear();
   for (const v of sleeping) {
     if (Math.abs(v.x - player.x) > drawDist || Math.abs(v.y - player.y) > drawDist) continue;
     const key = v._chunkKey || (v._chunkKey = keyOf(v));
