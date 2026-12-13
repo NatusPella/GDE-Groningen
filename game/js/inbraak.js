@@ -243,7 +243,13 @@ export function inbraakStand(b) {
 }
 
 // De hand van de beeldrun en de tester: open een woning zonder spel (alleen bij GDE_DEV, nooit in het gewone spel).
-export function inbraakForceer(w, ls, hoe = 'lockpick') { const h = huisVan(ls, ((w.clock % 24) + 24) % 24); if (!METHODES.includes(hoe)) return false; openMaken(w, ls, h, hoe === 'schiet' ? 'schot' : hoe); return true; }
+export function inbraakForceer(w, ls, hoe = 'lockpick') {
+  const h = huisVan(ls, ((w.clock % 24) + 24) % 24);
+  if (hoe === 'bewoner') { Object.assign(h.bewoner, { thuis: true, slaapt: false, fase: 'wakker', slaap: 1 }); return true; } // altijd een wakkere bewoner thuis
+  if (hoe === 'neer') { bewonerNeer(h.bewoner); legNeer(w, h.ped); deel(w, 'neer', ls.plan.seed); return true; }
+  if (!METHODES.includes(hoe)) return false;
+  openMaken(w, ls, h, hoe === 'schiet' ? 'schot' : hoe); return true;
+}
 
 // Het lockpickbalkje (DOM, tekening in inbraak.css): de tikker, de groene zone en de pennen. null zolang er niet gepickt wordt.
 export function pickModel(ls) {
