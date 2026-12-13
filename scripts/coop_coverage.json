@@ -2459,6 +2459,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "stappenklok",
+   "reden": "Een lokale stappenklok in het geheugen (world.stappenklok) die speelseconden en pogingen per missie telt voor pacingmetingen; niets bewaard of verstuurd, per speler (golf7-wens-5, #1613)."
+  },
+  {
    "glob": "padcombo",
    "reden": "Besluit 14 (13-12): controllercombinaties (LT + A herhaalt je laatste actie, LT + Y wisselt van voertuig); pure invoerregels op het eigen apparaat, geen spelstaat, opslag of netwerk."
   },
