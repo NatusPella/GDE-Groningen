@@ -54,7 +54,7 @@ export function defaultReach(van, bezetting) {
 
 // ---- het voorstel bij de ontvanger: één tegelijk (het nieuwste wint), twintig seconden, J of N
 export function createGoalState() { return { voorstel: null, laatste: {} }; }
-export const goalLine = (naam, rol) => `${naam || 'Een speler'}${rol ? ` (${ROLE_WORD[rol] || rol})` : ''} deelt een doel: J = volgen, N = negeren.`;
+export const goalLine = (naam, rol) => `${naam || 'Een speler'}${rol ? ` (${ROLE_WORD[rol] || rol})` : ''} deelt een doel: {J} = volgen, {N} = negeren.`;
 
 // afz: { slot, naam }; rol: wat de afzender in het voertuig is (of null); mag: gedempt of geblokkeerd is false.
 export function receiveGoal(staat, body, afz, nu, { mag = true, aan = true, rol = null } = {}) {

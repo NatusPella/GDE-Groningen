@@ -59,8 +59,8 @@ function uitslagModel(rijen, jij, rol, wie, kanOpnieuw, gevraagd = false) {
   let eigen = '';
   if (jij) eigen = jij.weg ? 'Je reed niet uit.' : jij.fin ? `Jij werd ${ORDINAAL[jij.plek] || jij.plek + 'e'}${jij.geld > 0 ? `: beloning €${jij.geld.toLocaleString('nl-NL')}` : ''}.` : rijen.some((x) => /boven/.test(x.tekst || '')) ? 'Je kwam niet boven.' : rijen.some((x) => x.tekst) ? 'Je had niet alle banen af.' : 'Je haalde de finish niet.';
   const opnieuw = rol === 'host'
-    ? (kanOpnieuw ? `J = nog een keer${wie.length ? ` (${wie.join(', ')} wil${wie.length > 1 ? 'len' : ''} ook)` : ''}, N = sluiten` : 'N = sluiten')
-    : (!kanOpnieuw ? 'N = sluiten' : gevraagd ? 'Je wilt nog een keer: wacht tot de race opnieuw begint. N = sluiten' : 'J = ik wil nog een keer, N = sluiten');
+    ? (kanOpnieuw ? `{J} = nog een keer${wie.length ? ` (${wie.join(', ')} wil${wie.length > 1 ? 'len' : ''} ook)` : ''}, {N} = sluiten` : '{N} = sluiten')
+    : (!kanOpnieuw ? '{N} = sluiten' : gevraagd ? 'Je wilt nog een keer: wacht tot de race opnieuw begint. {N} = sluiten' : '{J} = ik wil nog een keer, {N} = sluiten');
   return { soort: 'uitslag', titel: 'Uitslag', regels: eigen ? [...regels, eigen] : regels, voet: opnieuw };
 }
 
