@@ -13,7 +13,8 @@ import { PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwa
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
 import { playerBusy } from './busy.js';
-import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
+import { markPress } from './attackbuffer.js';
+import { padWegPauzeert, PAD_WEG_TEKST, radialDeadzone, OUTER_DEAD, pickPad, spatialNext, nextSelectIndex, isPadTextField, DEAD } from './padlogic.js';
 import { stickSteerCurve, pedalAxis } from './pedalfeel.js';
 import { noteDevice, onDeviceChange, notePadActivity } from './inputdevice.js';
 import { createSituationFilter, ctxAlive, padSignal } from './controlsituation.js';
@@ -279,7 +280,7 @@ function press(slot) {
   if (a == null) return;
   if (ctx === 'menu' && ((slot === 'ls' && mapKnop('wissel')) || (a === 'escape' && slot === 'b' && mapKnop('terug')))) return; // #1545
   heldAction[slot] = a;
-  if (a === '@fire') { input.mouse.down = true; return; }
+  if (a === '@fire') { input.mouse.down = true; markPress(input.mouse, (typeof performance !== 'undefined' ? performance.now() : Date.now())); return; }
   if (a === '@aim') { input.setAim ? input.setAim(true) : (input.mouse.rightDown = true); return; }
   if (a === '@wheel+' || a === '@wheel-') { input.mouse.wheel += a === '@wheel+' ? WHEEL_TICK : -WHEEL_TICK; return; }
   if (a === '@gas' || a === '@brake') return; // analog, in sticks()
@@ -403,7 +404,7 @@ function leaveTextField(el) {
   if (document.activeElement === el) el.blur();
 }
 
-const dz = (x, y) => radialDeadzone(x, y, stickDead()); // #1288: de dode zone is een instelling
+const dz = (x, y) => radialDeadzone(x, y, stickDead(), OUTER_DEAD); // #1288: de dode zone is een instelling
 function stickDead() { const d = getSettings().padDeadzone; return d >= 0.05 && d <= 0.35 ? d : DEAD; }
 
 function holdStick(k, on) {

@@ -1,3 +1,4 @@
+import { pressWanted, clearPress } from './attackbuffer.js'; // #1616
 import { normalizeAngle, isInWater, WATER_Y, closestPointOnSegment, frameDecay } from './util.js';
 import { requestRespawn } from './world.js';
 import { damageTakenFactor } from './difficulty.js'; // #1169
@@ -137,7 +138,8 @@ export function updateCombat(dt, world) {
     meleeHit(world, s.angle, s.weapon, s.key);
   }
 
-  if (!input.mouse.down || fireTimer > 0 || !usable || !hasWeapon(world, world.weapon)) return;
+  const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (!pressWanted(input.mouse, nowMs) || fireTimer > 0 || !usable || !hasWeapon(world, world.weapon)) return;
   if (!hasAmmo(world, world.weapon)) {
     // leeg: alleen het klikje, het wapen blijft in je hand en in je bezit
     fireTimer = 0.5;
@@ -148,6 +150,7 @@ export function updateCombat(dt, world) {
   // aim = current facing: on foot player.js turns the body to the camera
   // heading while the mouse button is held; driving, the car's heading
   let angle = p.inVehicle ? p.inVehicle.angle : p.angle;
+  clearPress(input.mouse); // #1616: de gebufferde tik is gebruikt
   fireTimer = shotCooldown(world, world.weapon); // G47: the dubbelloops reloads after its second barrel
 
   if (weapon.kind === 'melee') {

@@ -1,4 +1,6 @@
 import { blurForGameKey } from './spacegate.js';
+import { markPress } from './attackbuffer.js';
+import { requestRawLock } from './rawmouse.js';
 import { keyTranslation } from './controls.js';
 import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
@@ -153,7 +155,7 @@ export class Input {
       const onUi = e.target && e.target.closest && e.target.closest('button, input, select, a, #pause-menu, #start-screen, .phone, [role="dialog"]');
       if (e.button === 1 && !onUi) e.preventDefault(); // no autoscroll: middle button looks back
       if (!onUi && this.tryLock()) return;
-      if (e.button === 0) this.mouse.down = true;
+      if (e.button === 0) { this.mouse.down = true; markPress(this.mouse, (typeof performance !== 'undefined' ? performance.now() : Date.now())); }
       if (e.button === 1) this.mouse.middleDown = true;
       if (e.button === 2) this.setAim(true);
     });
@@ -258,7 +260,7 @@ export class Input {
       if (++this._lockFails >= LOCK_FAILS) this.lookFallback = true;
     };
     try {
-      const req = canvas.requestPointerLock();
+      const req = requestRawLock(canvas); // #1616: rauwe muis, met terugval op de gewone lock
       if (req && req.catch) req.catch(failed);
     } catch (err) {
       failed();
