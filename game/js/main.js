@@ -219,7 +219,7 @@ import { initSikkomFeed, updateSikkomFeed } from './sikkomfeed.js';
 import { initPhoneFeed, updatePhoneFeed } from './phonefeed.js';
 import { watchJumps, resetJumpWatch, startLoadScreen } from './loadscreen.js';
 import { loadHeld, warmGate } from './loadlogic.js';
-import { bootErrorText } from './loaderror.js';
+import { bootErrorText, wereldOntbreekt, WERELD_ONTBREEKT_TEKST } from './loaderror.js';
 import { initLoading, setBootPlan, setBootStep, finishLoading, showLoadError, runStartScreen, yieldToPaint, planMenuStart, setLoadingStatus, newGameDifficultyPlan } from './startscreen.js';
 import { towState } from './towtrailer.js'; // #1342: de aanhanger van 'Even pinnen' gaat naar de gasten
 import { initPigeonMode, updatePigeonMode, updatePigeonCamera, updatePigeonAfterglow, getPigeonPosition } from './pigeonmode.js';
@@ -938,6 +938,7 @@ async function boot() {
   // the baked ground comes with the tiles (world/terrain.bin); without that file
   // the geometry worker builds it as before
   const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, terrain: FLAGS.terrain, terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
+  if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
   if (tiles && FLAGS.terrain) tiles.world.terrainOn = true;
   if (tiles && FLAGS.vlakbruggen) tiles.world.streamProfiles = false;

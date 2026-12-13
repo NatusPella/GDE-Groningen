@@ -1,7 +1,7 @@
 // P28: het opstartfoutscherm: oorzaak en vervolgstap in de regel, een echte knop onder de regel, geen witte knop.
 //   node scripts/laadfout_test.mjs
 import { readFileSync } from 'node:fs';
-import { loadErrorLine } from '../game/js/loaderror.js';
+import { loadErrorLine, wereldOntbreekt, WERELD_ONTBREEKT_TEKST } from '../game/js/loaderror.js';
 let n = 0, fails = 0;
 const ok = (c, m, i = '') => { n++; if (!c) { fails++; console.log('FAIL ' + m + (i !== '' ? ' (' + JSON.stringify(i) + ')' : '')); } };
 const r = (p) => readFileSync(new URL('../game/' + p, import.meta.url), 'utf8');
@@ -20,5 +20,10 @@ const html = r('index.html');
 ok(!/#loading\.ready \.ld-bar, #loading\.ready \.ld-status/.test(html), 'statusregel wordt niet meer op 55% gedimd');
 ok(/\.ld-status\.error \{[^}]*line-clamp: unset/.test(html), 'een foutregel wordt niet op twee regels afgekapt');
 
+// P28 (B11): een verpakte bouw zonder wereld is een bootfout; de dev-server houdt zijn terugval
+ok(wereldOntbreekt({ tiles: null, version: '0.73.0' }) === true, 'release-bouw zonder tegels: bootfout');
+ok(wereldOntbreekt({ tiles: null, version: 'dev' }) === false && wereldOntbreekt({ tiles: {}, version: '0.73.0' }) === false, 'dev-server of een geladen wereld: geen bootfout');
+ok(/Installeer het spel opnieuw/.test(WERELD_ONTBREEKT_TEKST) && /wereldbestanden/.test(WERELD_ONTBREEKT_TEKST), 'Nederlandse tekst met vervolgstap');
+ok(/wereldOntbreekt\(\{ tiles, version: SPEL_VERSIE \}\)\) throw new Error\(WERELD_ONTBREEKT_TEKST\)/.test(main), 'main.js gooit de bootfout direct na het laden van de tegels');
 console.log(fails ? `${fails} van ${n} controles mislukt` : `ok: ${n} controles`);
 process.exit(fails ? 1 : 0);

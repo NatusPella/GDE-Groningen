@@ -16,3 +16,9 @@ export function loadErrorLine(msg) {
   const punt = /[.!?]$/.test(oorzaak) ? oorzaak : oorzaak + '.';
   return `Het laden is mislukt: ${punt} Opnieuw laden lost het meestal op. Blijft het misgaan, meld het dan met deze tekst erbij.`;
 }
+
+// P28 (B11): een release-bouw (version.js is dan door desktop/build.mjs overschreven: VERSION is niet 'dev') zonder leesbare tegelwereld is een
+// kapotte installatie (onvolledige update, antivirus, volle schijf). Dat is een bootfout met een Nederlandse tekst, geen stille halve wereld
+// met de ontwikkelkaart. De dev-server en een bouw zonder wereld houden de terugval op stad.json.
+export const WERELD_ONTBREEKT_TEKST = 'De wereldbestanden ontbreken of zijn beschadigd. Installeer het spel opnieuw.';
+export const wereldOntbreekt = ({ tiles, version }) => !tiles && !!version && version !== 'dev';
