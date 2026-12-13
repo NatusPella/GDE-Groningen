@@ -482,6 +482,14 @@
       "steamApiNaam": ""
     },
     {
+      "id": "kaart_75",
+      "titel": "Driekwart verkend",
+      "omschrijving": "Bezoek driekwart van alle buurten van de provincie",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_KAART_75",
+      "steamApiNaam": ""
+    },
+    {
       "id": "kaart_alle",
       "titel": "De hele kaart verkend",
       "omschrijving": "Bezoek elk deelgebied van de provincie, tot in de uiterste hoek",

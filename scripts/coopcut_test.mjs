@@ -136,6 +136,10 @@ for (const [i, act] of acts.entries()) {
   ok(w2.coopCutWacht.length === 1 && w2.coopCutWacht[0].id === 8, 'het einde ruimt alleen de eigen wachtende scène op');
   ok((await stop) === false, 'een wachtende scène was niet bezig, dus er valt niets te stoppen');
   ok(w2.coopCutSpoor.some((r) => r.includes('gast-einde-bericht')), 'het spoor meldt het einde');
+  // 13-12: overslaan is geen hostrecht: slaat de opener over, dan kijkt een gast die nog speelt zijn kopie uit
+  const w4 = { coopCutSpoor: [], coopCutBezig: 9 };
+  ok((await cutGastStop(w4, 9, true)) === false && w4.coopCutBezig === 9, 'een overslaan door de opener stopt de lopende kopie van een gast niet');
+  ok(w4.coopCutSpoor.some((r) => r.includes('gast-kijkt-door')), 'het spoor meldt dat de gast doorkijkt');
   // een nieuwere scène verdringt een oudere wachtende (hij heeft die toch gemist)
   const w3 = { paused: true, coopCutSpoor: [] };
   for (let i = 1; i <= 6; i++) cutGastWacht(w3, { id: i });

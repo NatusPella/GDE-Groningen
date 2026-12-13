@@ -66,7 +66,7 @@ function stepSetting(k) {
   else if (k === 'z') p.dof -= 0.1; else if (k === 'x') p.dof += 0.1;
   else return;
   F.clampPhoto(p);
-  if (k === ',' || k === '.') photo.world.clock = p.hour;
+  if (k === ',' || k === '.') { photo.world.clock = p.hour; photo.world.klokGezet = true; }
 }
 
 function applyWeather() {
@@ -109,7 +109,7 @@ function stopPhotoMode(world) {
   w.uiPaused = saved.uiPaused;
   setPhotoModeOpen(false);
   zachtePauze(w, 'fotomodus', false);
-  if (!photo.sessie && typeof saved.clock === 'number') w.clock = saved.clock;
+  if (!photo.sessie && typeof saved.clock === 'number') { w.clock = saved.clock; w.klokGezet = true; }
   if (!photo.sessie && w.weather && saved.weather) Object.assign(w.weather, saved.weather);
   document.body.classList.remove('foto-actief');
   if (!isCineHudHidden()) document.body.classList.remove('cine-hide-hud');

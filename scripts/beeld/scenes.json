@@ -301,6 +301,100 @@
         }
       ]
     },
-    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
+    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" },
+    {
+      "id": "p01-menu-loopbaan",
+      "titel": "Pauzemenu, Loopbanen (#1010)",
+      "soort": "menu",
+      "tab": "loopbaan",
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-activiteiten",
+      "titel": "Pauzemenu, Activiteiten met de soortchips in één rij (#1010)",
+      "soort": "menu",
+      "tab": "todo",
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-besturing",
+      "titel": "Pauzemenu, Besturing als eigen onderdeel in de rail (#1010 punt 7)",
+      "soort": "menu",
+      "tab": "controls",
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-instellingen-besturing",
+      "titel": "Pauzemenu, Instellingen > Besturing met dode zone en stuurcurve (#1288)",
+      "soort": "menu",
+      "tab": "settings",
+      "opts": {
+        "sub": "besturing"
+      },
+      "plek": "thuis"
+    },
+    {
+      "id": "p01-menu-spullen",
+      "titel": "Pauzemenu, Spullen met plaatjes (#1010)",
+      "soort": "menu",
+      "tab": "spullen",
+      "plek": "thuis",
+      "beelden": 300
+    },
+    {
+      "id": "p01-menu-niveau-scherm",
+      "titel": "Pauzemenu, focus in het scherm: sidebar gedempt, B-label terug naar de lijst (#1547)",
+      "soort": "menu",
+      "tab": "settings",
+      "plek": "thuis",
+      "acties": [
+        {
+          "toets": "arrowright",
+          "beelden": 3
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p01-kaart-pad",
+      "titel": "Kaart met de controllerhint onderin (#1545)",
+      "soort": "menu",
+      "tab": "map",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "eval": "document.documentElement.classList.add('pad-active')"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "p01-skip-ring",
+      "titel": "Cutscene: Spatie vasthouden vult de ring (#1551)",
+      "soort": "cutscene",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "intro": {
+        "title": "Vasthouden",
+        "kicker": "Proef",
+        "lines": [
+          "Houd Spatie vast om over te slaan."
+        ],
+        "objective": "Zie de ring"
+      },
+      "beelden": 60,
+      "acties": [
+        {
+          "eval": "window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); await new Promise(r=>setTimeout(r,380));"
+        }
+      ]
+    }
   ]
 }

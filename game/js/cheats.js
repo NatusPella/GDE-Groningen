@@ -167,7 +167,7 @@ export function updateCheats(dt, w) {
   MODS.mirror = live('spiegelstad');
   mirrorCanvas(MODS.mirror);
 
-  for (const [id, hour] of Object.entries(CLOCK)) if (live(id)) w.clock = hour;
+  for (const [id, hour] of Object.entries(CLOCK)) if (live(id)) { w.clock = hour; w.klokGezet = true; }
   if (live('snelletijd')) updateDayNight(dt * FAST_CLOCK, w);
   storm(w, live('storm'));
   if (live('geenpolitie') && w.wanted) { w.wanted = 0; w.wantedDecayTimer = 0; }

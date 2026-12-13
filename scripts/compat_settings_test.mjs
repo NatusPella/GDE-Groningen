@@ -89,6 +89,8 @@ const buiten = {
   mouseSensitivity: [0, -2, 1e6],
   steerSensitivity: [0, 9],
   padLookSensitivity: [0, 99],
+  padDeadzone: [0, 0.9, -1],
+  padSteerCurve: [-1, 5],
   minimapZoom: [0, 99],
   hudMode: ['bestaat-niet', 5],
   difficulty: ['onmogelijk', 5, null],
@@ -116,6 +118,8 @@ for (const [k, lijst] of Object.entries(buiten)) {
         case 'mouseSensitivity': assert.ok(s[k] >= 0.3 && s[k] <= 2.5, `${s[k]}`); break;
         case 'steerSensitivity': assert.ok(s[k] >= 0.5 && s[k] <= 1.5); break;
         case 'padLookSensitivity': assert.ok(s[k] >= 0.3 && s[k] <= 2.5); break;
+        case 'padDeadzone': assert.ok(s[k] >= 0.05 && s[k] <= 0.35); break;
+        case 'padSteerCurve': assert.ok(s[k] >= 0 && s[k] <= 1); break;
         case 'minimapZoom': assert.ok(s[k] >= 0.6 && s[k] <= 1.6); break;
         case 'hudMode': assert.ok(['slim', 'alles', 'minimaal'].includes(s.hudMode)); break;
         case 'difficulty': assert.ok(['ontspannen', 'standaard', 'uitdagend'].includes(s.difficulty)); break;

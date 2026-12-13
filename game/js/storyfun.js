@@ -284,7 +284,7 @@ function playDoneScene(w, st) {
   const at = carbid || st.goal.type === 'kermis' ? (carbid ? CARBID : KERMIS).spots()[0] : { x: hoofdspeler(w).x, y: hoofdspeler(w).y };
   if (!sc || !at || Math.hypot(hoofdspeler(w).x - at.x, hoofdspeler(w).y - at.y) > SCENE_R) return true;
   // a scene at an hour of its own (the sunset at the Hoge der A)
-  if (sc.clock != null && Math.abs(((w.clock - sc.clock + 36) % 24) - 12) > 0.5) { w.clock = sc.clock; refreshDayNight(w); }
+  if (sc.clock != null && Math.abs(((w.clock - sc.clock + 36) % 24) - 12) > 0.5) { w.clock = sc.clock; w.klokGezet = true; refreshDayNight(w); }
   const lookTo = sc.look ? { x: at.x + sc.look[0], y: at.y + sc.look[1] } : null;
   let banged = false;
   const update = sc.knal ? (t, dt, cur) => {

@@ -11,7 +11,7 @@ const kies = (a) => a[Math.floor(rnd() * a.length)];
 const rommel = ['a<b>\n\u0001x  y', null, true, false, 0, -1, 1e9, -1e9, 0.5, 'tekst', '', 'toString', '__proto__', [], {}, [1, 2], { a: 1 }, '1.5', 'NaN', 1e-9, 7];
 let n = 0, fails = 0;
 const ok = (c, m, i = '') => { n++; if (!c) { fails++; if (fails < 15) console.log('FAIL', m, i); } };
-const BEREIK = { brightness: [0.6, 1.6], uiScale: [0.8, 1.5], fov: [50, 90], cameraDistance: [0.8, 1.6], mouseSensitivity: [0.3, 2.5], resolution: [0.5, 1], minimapZoom: [0.6, 1.6], steerSensitivity: [0.5, 1.5], padLookSensitivity: [0.3, 2.5], rumbleStrength: [0.25, 1.5], masterVolume: [0, 1], musicVolume: [0, 1], sfxVolume: [0, 1], voiceVolume: [0, 1] };
+const BEREIK = { brightness: [0.6, 1.6], uiScale: [0.8, 1.5], fov: [50, 90], cameraDistance: [0.8, 1.6], mouseSensitivity: [0.3, 2.5], resolution: [0.5, 1], minimapZoom: [0.6, 1.6], steerSensitivity: [0.5, 1.5], padLookSensitivity: [0.3, 2.5], padDeadzone: [0.05, 0.35], padSteerCurve: [0, 1], rumbleStrength: [0.25, 1.5], masterVolume: [0, 1], musicVolume: [0, 1], sfxVolume: [0, 1], voiceVolume: [0, 1] };
 const NULLABLE = new Set(['onlineMeedoen', 'startKeuze']);
 for (let i = 0; i < 300; i++) {
   const o = {};

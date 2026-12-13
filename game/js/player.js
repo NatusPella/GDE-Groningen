@@ -1,5 +1,6 @@
 import { swimDepth } from './swimcam.js';
 import { lookTurn, turnAngle } from './cammotion.js';
+import { camJumpLog } from './camjumplog.js';
 import { closestPointOnSegment, normalizeAngle, pointInPolygon, isInWater, inMapWater, WATER_Y, clamp } from './util.js';
 import { heeftAutoPortier } from './sfx/samples.js';
 import { wallAhead, solidAhead } from './countrywalls.js';
@@ -150,6 +151,7 @@ export class Player {
     if (!this.inVehicle && input.lookActive()) {
       world.camYaw = turnAngle(world.camYaw, lookTurn(input.mouse.dx, MOUSE_TURN_PER_PX, getSettings().mouseSensitivity, world.scoped ? 0.3 : 1)); // #1553: een glitch-delta draait de camera nooit in één frame ver weg
     }
+    if (!this.inVehicle && !world.cameraOverride && !world.paused) camJumpLog.track(world.camYaw, { mouseDx: input.mouse.dx, locked: input.mouse.locked, dt }, 'voet'); else camJumpLog.reset(); // #1553: een sprong boven 30 graden per beeld wordt lokaal genoteerd
     tickSinkingVehicles(world);
     if (this.ragdoll) {
       this.vault = null;

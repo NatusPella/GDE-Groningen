@@ -174,7 +174,7 @@ export function speelCarbidIntro(ctx) {
     const lh = S.look === 'deksel' ? L[1] : L[2];
     // licht per shot (de klok verschuift alleen als de data dat zegt)
     const kl = (S.licht && S.licht.klok) ?? D.licht.klok;
-    if (kl !== klok) { klok = kl; w.clock = kl; refreshDayNight(w); }
+    if (kl !== klok) { klok = kl; w.clock = kl; w.klokGezet = true; refreshDayNight(w); }
     return { position: { x: pw.x + n(53), y: pw.y + n(41), z: ctx.ground(pw.x, pw.y) + P[2] + n(67) * 0.7 }, lookAt: { x: lw.x, y: lw.y, z: ctx.ground(lw.x, lw.y) + lh }, fov: S.fov, cut: true };
   };
   const opruimen = () => {

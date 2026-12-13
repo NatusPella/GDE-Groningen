@@ -1587,7 +1587,7 @@ function startMission(world, def) {
   // F3c (#1485): een nachtmissie (def.night: het uur) begint in het donker. Is het nog licht, dan springt de klok vooruit naar dat uur,
   // zoals de scènes van M11 (clockTo) en de split van M16 dat doen; is het al donker, dan blijft de klok staan. Overdag is altijd vóór
   // het uur van dezelfde nacht, dus de klok gaat nooit terug.
-  if (def.night != null && typeof world.clock === 'number' && !isNight(world)) { world.clock = def.night; refreshDayNight(world); }
+  if (def.night != null && typeof world.clock === 'number' && !isNight(world)) { world.clock = def.night; world.klokGezet = true; refreshDayNight(world); }
   if (def.solo) {
     // the companion stays where the mission starts (H16: Tammo with the klomp)
     const p0 = hoofdspeler(world);
@@ -3006,7 +3006,7 @@ function warpPlayer(world, spec) {
     c.x = t.x + 1.6; c.y = t.y + 0.6; c.vx = 0; c.vy = 0; c.water = null; c.swimming = false;
   }
   warpGasten(world, t); // de gasten van de sessie gaan mee (groepwarp.js)
-  if (spec.clock != null && typeof world.clock === 'number') world.clock = spec.clock;
+  if (spec.clock != null && typeof world.clock === 'number') { world.clock = spec.clock; world.klokGezet = true; }
 }
 
 // --- M10: a limo on your tail (goto stage `pursuer`) -------------------------------
@@ -3868,7 +3868,7 @@ function updateStages(dt, world, def) {
         if (isCinematicActive()) break;
         S.started = true;
         // the hour of the scene (M11: dusk, then night on the sandbank), set before the shot is made
-        if (st.clockTo != null && typeof world.clock === 'number') world.clock = st.clockTo;
+        if (st.clockTo != null && typeof world.clock === 'number') { world.clock = st.clockTo; world.klokGezet = true; }
         if (!playStageScene(world, st, S)) { if (st.big) world.addMessage(st.big, 4); if (st.warp) warpPlayer(world, st.warp); nextStage(world, def); }
       } else if (!isCinematicActive('mission-scene')) { if (st.warp) warpPlayer(world, st.warp); nextStage(world, def); }
       break;

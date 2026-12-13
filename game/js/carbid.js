@@ -263,7 +263,7 @@ function start(w, { revealed = false } = {}) {
   const h = ((w.clock % 24) + 24) % 24;
   // Samen spelen (G4): de klok is van iedereen; met meer spelers springt hij niet (je schiet dan bij daglicht), alleen spring je er niet om
   if (h >= 8 && h < DUSK && klokSprongMag(w)) {
-    w.clock = DUSK;
+    w.clock = DUSK; w.klokGezet = true; // #1297: een scène zet de klok, geen nacht
     refreshDayNight(w);
     // De klok sprong acht uur vooruit zonder dat de speler het wist (de oude `waited`-vlag werd
     // gezet en nooit gelezen). Zeg het één keer, met de reden uit het verhaal.

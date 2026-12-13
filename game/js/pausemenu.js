@@ -63,6 +63,7 @@ import { renderGaragePanel, selectGarageVehicle, disposeGarageViewer, garageNaar
 import { deliverOwnedVehicle, locateOwnedVehicle, getGarageList, verkoopVoertuig, actieBevestiging } from './ownedvehicles.js';
 import { isShopOpen, closeShopMenu } from './shopui.js';
 import { benchmarkViaReload } from './trailerstate.js';
+import { focusNiveau, escapeActie, terugLabel } from './menuniveau.js';
 import { markStay, readThumb } from './saveslots.js';
 import { dsButtonKey } from './dsbutton.js';
 import { prepareBenchmarkReload, BENCH_RELOAD_FAIL_TEXT, BENCH_SAVE_FIRST_TEXT, BENCH_COOP_TEXT } from './benchmarkreturn.js'; // de benchmark laat je save en voortgang met rust
@@ -426,11 +427,11 @@ const RAIL_GROUPS = [
   ['doen', 'Doen', ['verhaal', 'todo', 'loopbaan', 'map']],
   ['bezit', 'Bezit', ['spullen', 'garage', 'boerderij']],
   ['voortgang', 'Voortgang', ['veroverd', 'prestaties', 'fotos']],
-  ['systeem', 'Systeem', ['settings', 'streken']],
+  ['systeem', 'Systeem', ['settings', 'controls', 'streken']],
 ];
 // Onderdelen zonder eigen plek in de rail die onder een ander onderdeel hangen (#430): Vissen en Farmen horen bij Loopbaan
 // (de tegels Bezigheden), de toetsen en knoppen bij Instellingen > Besturing. De rail markeert de ouder; Terug gaat naar de ouder.
-const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan', controls: 'settings' };
+const CHILD = { visboek: 'loopbaan', voetbal: 'loopbaan' }; // #1010: Besturing staat sinds 13-12 als eigen onderdeel in de rail (Systeem)
 const SUBTABS = {
   verhaal: [['opdrachten', 'Opdrachten'], ['personages', 'Personages'], ['dagboek', 'Dagboek']],
   // #890/#897: Spel gaat over je spel zelf (overzicht, samen spelen, opslaan en stoppen).
@@ -850,6 +851,8 @@ function settingsHtml() {
       <div class="m-gh"><span>Controller</span></div>
       ${picker('padLayout', 'Controllerindeling', [['auto', 'Automatisch'], ['xbox', 'Onderste knop bevestigt (A B X Y)'], ['switch', 'Rechterknop bevestigt (A en B, X en Y omgewisseld)'], ['ps', 'Vormknoppen'], ['deck', 'Handheld']], 'Automatisch kiest wat er aangesloten is. Meldt je controller zich anders dan hij is (bijvoorbeeld via een koppelprogramma), kies dan zelf; knoppen en hints volgen je keuze')}
       ${slider('padLookSensitivity', 'Camera met de rechterstick', 0.3, 2.5, 0.05, '', 'keer')}
+      ${slider('padDeadzone', 'Dode zone van de sticks', 0.05, 0.35, 0.01, 'Hoeveel een stick moet bewegen voor hij iets doet; hoger tegen een stick die zelf drift')}
+      ${slider('padSteerCurve', 'Stuurcurve van de stick', 0, 1, 0.05, 'Links is de uitslag evenredig, rechts stuurt een kleine uitslag fijner')}
       ${toggle('rumble', 'Trillen', 'Bij klappen, schoten en botsingen, als je controller dat kan')}
       ${slider('rumbleStrength', 'Sterkte van het trillen', 0.25, 1.5, 0.05, 'Alles wat trilt, zachter of sterker (heli en vliegtuig trillen extra zacht); uit bij Beweging beperken', 'keer')}
       <div class="m-li pm-row">${rowName('Knoppen indelen', 'Elke knop een andere functie geven')}<button type="button" class="m-bg" data-goto-sub="controls:knoppen">Indelen</button></div>
@@ -1290,6 +1293,9 @@ export function initPauseMenu(w) {
     }
     const p = activePanel();
     if (p && p.contains(e.target)) lastFocus[tab] = e.target;
+    // #1547: het niveau van de focus (sidebar of scherm) staat op het menu: de sidebar-markering dempt in het scherm en het B-label volgt
+    const niveau = menuNiveau();
+    if (niveau && root.dataset.niveau !== niveau) { root.dataset.niveau = niveau; syncFooter(); }
     if (tab === 'todo' && p) todoFocus(p, world, e.target);
     if (tab === 'verhaal' && p && pref.sub.verhaal === 'opdrachten') todoFocus(root.querySelector('[data-of="verhaal"][data-sub="opdrachten"]'), world, e.target);
     if (tab === 'spullen' && p) spullenFocus(p, e.target);
@@ -1778,14 +1784,27 @@ function goBack() {
       focusEl(root.querySelector('[data-of="spel"][data-subtab="overzicht"]'));
       return;
     }
-    if (tab !== 'spel') {
-      const from = tab;
-      showTab(HOME);
-      focusEl(root.querySelector(`.pm-game [data-goto="${from}"]`));
-      return;
-    }
+  }
+  // #1547: vanuit het scherm gaat Escape of B eerst naar de sidebar (het onderdeel dat je koos), nooit direct het menu uit;
+  // pas een tweede keer, vanuit de sidebar, sluit het menu (of gaat het naar het hoofdmenu)
+  if (tab !== 'map' && (prestart || origin === 'home') && escapeActie({ niveau: menuNiveau() }) === 'naar-sidebar') {
+    naarSidebar();
+    return;
   }
   setOpen(false);
+}
+
+// #1547: waar staat de focus, in de sidebar (de rail) of in het scherm (het blad)?
+function menuNiveau() {
+  const a = root && document.activeElement;
+  const rail = root && root.querySelector('.pm-game');
+  const blad = root && root.querySelector('.pm-sheet');
+  return focusNiveau({ inSidebar: !!(a && rail && rail.contains(a)), inScherm: !!(a && blad && blad.contains(a)) });
+}
+function naarSidebar() {
+  const rail = root.querySelector('.pm-game');
+  const nu = rail.querySelector(`[data-goto="${CHILD[tab] || tab}"]`) || rail.querySelector('[aria-current="true"]');
+  focusEl(nu || visibleFocusables(rail)[0]);
 }
 
 function cycleSection(dir) {
@@ -3079,7 +3098,8 @@ function hintHtml([keys, label, action], pad, back) {
 function syncFooter() {
   if (!root) return;
   const pad = isPadActive();
-  const back = prestart ? 'terug naar het hoofdmenu' : origin !== 'home' ? 'doorgaan' : 'terug';
+  const back = tab === 'map' ? (prestart ? 'terug naar het hoofdmenu' : origin !== 'home' ? 'doorgaan' : 'terug')
+    : terugLabel({ niveau: root.dataset.niveau, prestart, direct: !prestart && origin !== 'home' }); // #1547: het B-label volgt het niveau
   let hints = HINTS[atHome() ? 'overzicht' : tab] || HINTS.overzicht;
   // Spel > Samen spelen has a second tab row: name the outcome of Q/E there (#601)
   if (prestart) hints = hints.map(([k, l, a]) => [k, l, a === 'resume' ? 'back' : a]);
@@ -3265,6 +3285,7 @@ function setOpen(value, name = HOME, how = 'direct') {
     origin = 'home';
   }
   open = value;
+  delete root.dataset.niveau; // #1547: een nieuwe opening begint zonder niveau; de eerste focus zet het
   setPauseMenuOpen(value);
   if (open) renderMissedNotices();
   if (open && isShopOpen()) closeShopMenu();

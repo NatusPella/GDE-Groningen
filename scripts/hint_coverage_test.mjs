@@ -115,7 +115,7 @@ const creme = hex('ds-c-creme'), inkt = hex('ds-c-ink-inkt');
 ok(creme && inkt && contrast(creme, inkt) >= 4.5, 'creme op inkt haalt AA (4.5:1)', creme && inkt ? contrast(creme, inkt).toFixed(2) : 'tokens niet gevonden');
 
 // 7. de skip-tekst van de cutscene gebruikt een toets (.hud-key), zodat glyphs.js hem per invoersoort omzet
-ok(/<span class="hud-key">SPATIE<\/span> <span>om over te slaan<\/span>/.test(cine), 'cinematics.js: skip-hint is een .hud-key (glyphs.js zet hem om naar A op het pad en Overslaan op aanraking)');
+ok(/<span class="hud-key">SPATIE<\/span> <span>vast om over te slaan<\/span>/.test(cine), 'cinematics.js: skip-hint is een .hud-key (glyphs.js zet hem om naar A op het pad en Overslaan op aanraking)');
 
 console.log(fails ? `${fails} van ${n} controles mislukt` : `ok: ${n} controles`);
 process.exit(fails ? 1 : 0);
