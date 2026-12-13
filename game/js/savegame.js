@@ -710,7 +710,7 @@ export function markDirty() {
 function markDirtyCash() {
   if (dirtyIn < 0) dirtyIn = CASH_DEBOUNCE;
 }
-const coreOfSig = (sig) => { const i = typeof sig === 'string' ? sig.lastIndexOf('') : -1; return i < 0 ? sig : sig.slice(0, i); };
+const coreOfSig = (sig) => { const i = typeof sig === 'string' ? sig.lastIndexOf('\x01') : -1; return i < 0 ? sig : sig.slice(0, i); };
 
 // Everything that should survive a reload, without positions and other
 // values that change all the time. Money and its ledger are in here (#585):
@@ -732,7 +732,7 @@ function stateSignature(w) {
       // a new calendar day and a changed difficulty are in the save too; alone they never made the autosave dirty (#1295)
       getCalendarSave(w), getDifficultyProfile()])
       // geld en grootboek apart (golf3-p27): een wijziging die alleen dit raakt krijgt een langere debounce
-      + '' + JSON.stringify([w.money, w.walletInFlight || 0, getFinanceSave()]); // walletInFlight: the money in a save changes when a thief gets away (#1296)
+      + '\x01' + JSON.stringify([w.money, w.walletInFlight || 0, getFinanceSave()]); // walletInFlight: the money in a save changes when a thief gets away (#1296)
   } catch (e) {
     return lastSig;
   }

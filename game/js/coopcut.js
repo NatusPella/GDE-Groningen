@@ -145,7 +145,7 @@ export function stemVeilig(src) {
   if (rest === null) return false;
   return rest.length <= 160 && STEM_REST.test(rest) && !rest.includes('..') && !rest.includes('//');
 }
-const schoon = (s, n) => tekst(s, n).replace(/[ -<>]/g, '');
+const schoon = (s, n) => tekst(s, n).replace(/[\x00-\x1f<>]/g, '');
 const VREEMDE_URL = /^(?:(?:https?|file|app|data|blob|ftp|javascript|ws|wss):|\/\/)/i;
 export function defVeilig(v, diepte = 0) {
   if (diepte > 40) return false;
