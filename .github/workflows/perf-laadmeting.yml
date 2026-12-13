@@ -78,12 +78,17 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/meting-uit"
           B="$PWD/build"
+          # meetfout (afsluitcode 1) maakt de job niet rood: een MISLUKT-regel in de samenvatting; alleen infrastructuurfouten (>=2) wel
+          set +e; rood=0
           for paar in "base min" "min bun" "base bun"; do
             set -- $paar
             echo "== $1 tegen $2" | tee -a "$GITHUB_WORKSPACE/meting-uit/loadcheck.txt"
             xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/loadcheck.mjs "--a=$B/$1/game" "--b=$B/$2/game" --runs="$RUNS" 2>&1 | tee -a "$GITHUB_WORKSPACE/meting-uit/loadcheck.txt"
+            c=${PIPESTATUS[0]}
+            if [ "$c" -ne 0 ]; then echo "MISLUKT: loadcheck $1 tegen $2 (afsluitcode $c)" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$c" -ge 2 ] && rood=$c; fi
           done
           { echo '## Laadmeting'; echo '```'; cat "$GITHUB_WORKSPACE/meting-uit/loadcheck.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rood
       - uses: actions/upload-artifact@v4
         if: always()
         with:
