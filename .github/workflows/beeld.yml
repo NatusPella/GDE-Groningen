@@ -28,7 +28,7 @@ on:
         default: ''
         type: string
   push:
-    branches: ['ci/**']
+    branches: ['ci/beeld-*', 'ci/integratie']
 
 permissions:
   contents: read

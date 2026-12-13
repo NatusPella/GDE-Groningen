@@ -51,7 +51,7 @@ on:
         type: string
 
   push:
-    branches: ['ci/**']
+    branches: ['ci/meting-*']
     paths:
       - '.github/workflows/meetmachine.yml'
       - 'scripts/meetmachine_alles.txt'
