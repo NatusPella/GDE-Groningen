@@ -18,7 +18,8 @@ import { createLinkups } from './sfx/linkups.js';
 import { brakeSoundOn, brakeFollow, brakeReleaseTimes, squealLevelStep, SQUEAL_HOLD_S, SQUEAL_FADE_TAU, SQUEAL_STOP_AFTER_S } from './sfx/remgeluid.js';
 import { createSamples, SAMPLE_INFO, vervangSleutel, variatie, autoDeurPlan, slipLoopNiveau, slipLoopRate, grindNodig, DRIFT_SLIP, driftLoopNiveau, driftLoopRate, HANDREM_MIN_V, SLIPSTOOT_SLIP } from './sfx/samples.js';
 import { initAmbience, updateAmbience, ambienceStats, getPlace, playAnimalCall } from './sfx/ambience.js';
-import { roomMusicHz } from './sfx/binnenklank.js';
+import { musicLowpassFor } from './sfx/binnenklank.js';
+import { createVoicePreloader } from './voiceprewarm.js';
 import { initFoley, updateFoley, propHit, foleyStats } from './sfx/foley.js';
 import { speel as speelMissieSting, stingVanEvent, medailleSting } from './sfx/stingen.js';
 import { isSfxEvent, eventCoolOk } from './sfx/sfxmap.js';
@@ -135,6 +136,7 @@ let sfxBus = null;
 let worldBus = null;
 let worldIn = null;
 let voiceBus = null;
+let voiceDry = null;
 let voiceMeter = null, voiceMeterBuf = null, voiceMeterT = -1, voiceMeterV = null;
 // Het niveau (RMS, 0..1) van wat er nu gesproken wordt, of null als er geen stem klinkt of er geen geluid is (gedempt, geen context).
 // Eén meting per audioframe, ook als meerdere acteurs het vragen; geen allocaties. Voor de kaak in cutscenes (actoranim.js setVoiceLevelSource).
@@ -155,6 +157,8 @@ let sirenBus = null;
 let musicBus = null;
 let musicOut = null;
 let musicLp = null; // drunk.js muffles the music
+let scenarioOut = null; // scenario-, missie- en thuismuziek: eigen uitgang en filter, zonder de binnenmuur van de radio (audit 13-12)
+let scenarioLp = null;
 let trafficBus = null;
 let ambBus = null;
 let uiBus = null;
@@ -209,20 +213,34 @@ function buildReverb() {
   canyon.buffer = buildImpulse(ctx, 1.1, { decay: 3.2, damp: 0.25, seed: 7, early: [[0.011, 0.5], [0.019, 0.4], [0.031, 0.35], [0.047, 0.25]] });
   const open = ctx.createConvolver();
   open.buffer = buildImpulse(ctx, 2.2, { decay: 2.2, damp: 0.45, seed: 11, early: [[0.06, 0.2], [0.11, 0.12]] });
+  // binnen (audit 13-12): een kleine kamer en een hal of kerk in plaats van de straatgalm
+  const room = ctx.createConvolver();
+  room.buffer = buildImpulse(ctx, 0.45, { decay: 3.6, damp: 0.3, seed: 19, early: [[0.004, 0.6], [0.009, 0.45], [0.015, 0.3]] });
+  const hall = ctx.createConvolver();
+  hall.buffer = buildImpulse(ctx, 2.6, { decay: 2.4, damp: 0.35, seed: 23, early: [[0.02, 0.35], [0.045, 0.3], [0.08, 0.2]] });
+  const roomGain = ctx.createGain();
+  roomGain.gain.value = 0;
+  const hallGain = ctx.createGain();
+  hallGain.gain.value = 0;
+  send.connect(room).connect(roomGain).connect(worldIn);
+  send.connect(hall).connect(hallGain).connect(worldIn);
   const canyonGain = ctx.createGain();
   canyonGain.gain.value = 0.3;
   const openGain = ctx.createGain();
   openGain.gain.value = 0.15;
   send.connect(canyon).connect(canyonGain).connect(worldIn);
   send.connect(open).connect(openGain).connect(worldIn);
-  return { send, canyonGain, openGain };
+  return { send, canyonGain, openGain, roomGain, hallGain };
 }
 
-function setReverb(density, openness, closedCabin) {
+function setReverb(density, openness, closedCabin, inside = null) {
   if (!reverb) return;
   const t = ctx.currentTime;
-  reverb.canyonGain.gain.setTargetAtTime(0.08 + density * 0.55, t, 0.5);
-  reverb.openGain.gain.setTargetAtTime(0.05 + openness * 0.4 + (1 - density) * 0.05, t, 0.5);
+  const out = inside ? inside.outside : 1; // binnen: geen straatgalm, wel die van de kamer of hal
+  reverb.canyonGain.gain.setTargetAtTime((0.08 + density * 0.55) * out, t, 0.5);
+  reverb.openGain.gain.setTargetAtTime((0.05 + openness * 0.4 + (1 - density) * 0.05) * out, t, 0.5);
+  reverb.roomGain.gain.setTargetAtTime(inside ? inside.room : 0, t, 0.5);
+  reverb.hallGain.gain.setTargetAtTime(inside ? inside.hall : 0, t, 0.5);
   reverb.send.gain.setTargetAtTime(closedCabin ? 0.05 : 0.2, t, 0.3);
 }
 
@@ -293,8 +311,10 @@ onSettingsChange((st) => {
   const t = ctx.currentTime;
   if (master && !muted) master.gain.setTargetAtTime(masterLevel(), t, 0.05);
   if (musicOut && !muted) musicOut.gain.setTargetAtTime(masterLevel(), t, 0.05);
+  if (scenarioOut && !muted) scenarioOut.gain.setTargetAtTime(masterLevel(), t, 0.05);
   if (worldBus) worldBus.gain.setTargetAtTime(volumeValue(st.sfxVolume, 0.75), t, 0.05);
   if (voiceBus) voiceBus.gain.setTargetAtTime(volumeValue(st.voiceVolume), t, 0.05);
+  if (voiceDry) voiceDry.gain.setTargetAtTime(volumeValue(st.voiceVolume), t, 0.05);
   // the music slider lands at once, also while no game runs (title screen) or
   // the theme song owns the music and updateGMusic does not touch the bus
   if (musicBus) musicBus.gain.setTargetAtTime(musicBusGain(st, musicState.gain) * stingDuckMul(0), t, 0.05);
@@ -1252,6 +1272,12 @@ function newVoiceEl(src) {
   el.gdeLive = true;
   return el;
 }
+// de eerstvolgende stemmen van een scène alvast binnenhalen (voiceprewarm.js); stil, kost niets als er geen geluid is
+const voicePreloader = createVoicePreloader((src) => { const el = new Audio(); el.preload = 'auto'; el.src = src; return el; }, (el) => { try { el.removeAttribute('src'); el.load(); } catch (e) { devWarn('audio', e); } });
+export function preloadVoices(srcs) {
+  if (!ctx || muted) return 0;
+  return voicePreloader.preload(srcs);
+}
 function releaseEl(el) {
   if (!el || !el.gdeLive) return;
   el.gdeLive = false;
@@ -1386,8 +1412,8 @@ function playExclusive(src, { cls, owner, radio = false, duck, strict, get, set,
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 240;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4600;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1900; pk.Q.value = 0.8; pk.gain.value = 3;
-      v.node.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(voiceBus);
-    } else v.node.connect(voiceBus);
+      v.node.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(voiceDry || voiceBus);
+    } else v.node.connect(cls === 'call' ? voiceDry || voiceBus : voiceBus);
   } catch (e) { devWarn('audio', e); }
   set(v);
   const done = () => { if (get() === v) stop(); };
@@ -1829,7 +1855,7 @@ function softResume() {
   if (!ctx) return;
   const t = ctx.currentTime;
   softUntil = t + 0.5;
-  for (const node of [master, musicOut]) {
+  for (const node of [master, musicOut, scenarioOut]) {
     if (!node) continue;
     node.gain.cancelScheduledValues(t);
     node.gain.setValueAtTime(0, t);
@@ -1919,6 +1945,7 @@ function rebuildLimiter() {
   try { old.disconnect(); } catch (e) { devWarn('audio', e); }
   clipStage.connect(limiter);
   musicLp.connect(limiter);
+  if (scenarioLp) scenarioLp.connect(limiter);
   limiter.connect(output());
   if (meterOut) limiter.connect(meterOut);
   audioDiag.setLimiter(limiter);
@@ -1956,6 +1983,11 @@ function buildGraph() {
   voiceMeter.fftSize = 512;
   voiceMeter.smoothingTimeConstant = 0;
   voiceBus.connect(voiceMeter);
+  // telefoon- en radiostemmen horen niet in de ruimte om je heen: droog, zonder zijn naar de galm (audit 13-12), met dezelfde schuif
+  voiceDry = ctx.createGain();
+  voiceDry.gain.value = voiceBus.gain.value;
+  voiceDry.connect(master);
+  voiceDry.connect(voiceMeter);
   voiceMeterBuf = new Float32Array(voiceMeter.fftSize);
 
   sfxBus = ctx.createGain();
@@ -1972,7 +2004,7 @@ function buildGraph() {
 
   // Music bypasses the SFX soft-clip so loud world sounds never squash it.
   musicOut = ctx.createGain();
-  setScenarioHost({ ctx: () => ctx, musicOut: () => musicOut, getSettings, musicVolume, radioOn: () => radioOn, stingDuck });
+  setScenarioHost({ ctx: () => ctx, musicOut: () => scenarioOut, getSettings, musicVolume, radioOn: () => radioOn, stingDuck });
   setSpatialHost({ ctx: () => ctx, muted: () => muted, voiceOk: (p) => voiceOk(p), sfxBus: () => sfxBus, getCamera: () => getCamera() });
   musicOut.gain.value = muted ? 0 : masterLevel();
   musicLp = ctx.createBiquadFilter();
@@ -1980,6 +2012,13 @@ function buildGraph() {
   musicLp.frequency.value = 20000;
   musicOut.connect(musicLp);
   musicLp.connect(limiter || output());
+  scenarioOut = ctx.createGain();
+  scenarioOut.gain.value = muted ? 0 : masterLevel();
+  scenarioLp = ctx.createBiquadFilter();
+  scenarioLp.type = 'lowpass';
+  scenarioLp.frequency.value = 20000;
+  scenarioOut.connect(scenarioLp);
+  scenarioLp.connect(limiter || output());
   if (limiter) { meterOut = ctx.createAnalyser(); meterOut.fftSize = 2048; limiter.connect(meterOut); }
   musicBus = ctx.createGain();
   // from the saved music slider, not just the bare base level: the very first
@@ -3342,6 +3381,8 @@ export function updateAudio(dt, world) {
   }
   const lpHz = musicLowpassHz(world);
   if (musicLp && Math.abs(musicLp.frequency.value - lpHz) > 50) musicLp.frequency.setTargetAtTime(lpHz, ctx.currentTime, 0.4);
+  const scnHz = musicLowpassHz(world, false);
+  if (scenarioLp && Math.abs(scenarioLp.frequency.value - scnHz) > 50) scenarioLp.frequency.setTargetAtTime(scnHz, ctx.currentTime, 0.4);
   // one failing subsystem (a NaN into an AudioParam throws) must not stop
   // the music and ducking updates further down
   guarded('world', () => updateWorldAudio(dt, world));
@@ -3468,19 +3509,19 @@ function guarded(name, fn) {
 const MENU_MUFFLE_HZ = 750;
 const MENU_MUSIC_HZ = 1400;
 
-function musicLowpassHz(world) {
+function musicLowpassHz(world, diegetic = true) {
   const lvl = world.drunk > 0 ? drunkLevel() : 0;
   let hz = Number.isFinite(lvl) ? 20000 * Math.pow(0.045, clamp(lvl, 0, 1)) : 20000;
   // G-Music keeps playing, softly, behind the unfolded phone
   if (world.menuMuffle) hz = Math.min(hz, MENU_MUSIC_HZ);
   if (world.underwaterHz < 19999) hz = Math.min(hz, world.underwaterHz * 1.5); // onder water ook de muziek
-  if (world.insideKind) hz = Math.min(hz, roomMusicHz(world.insideKind, world.insideSub)); // in a pand: the music through the walls, per kind (#1164)
-  return radioProg.music === 'nachtstreek' ? Math.min(hz, 3400) : hz;
+  // in a pand: the radio through the walls, per kind (#1164); scenario music stays clear (audit 13-12)
+  return musicLowpassFor(hz, { diegetic, insideKind: world.insideKind, insideSub: world.insideSub, narrowStation: radioProg.music === 'nachtstreek' });
 }
 
 function applyOutputGains(tc) {
   const t = ctx.currentTime;
-  for (const node of [master, musicOut]) {
+  for (const node of [master, musicOut, scenarioOut]) {
     if (!node) continue;
     node.gain.cancelScheduledValues(t);
     node.gain.setTargetAtTime(muted ? 0 : masterLevel(), t, tc);

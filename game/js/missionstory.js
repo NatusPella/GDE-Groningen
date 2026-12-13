@@ -9,7 +9,8 @@ import { wgsToWorld } from './rdnew.js';
 import { refreshDayNight } from './daynight.js';
 import { spawnFxPuff, spawnFxSpark } from './fx3d.js';
 import { makeBirds, updateBirds } from './birds.js';
-import { playStoryVoice, stopStoryVoice, setStoryScene, playClueSting, playGlassClink, playTextMumble } from './audio.js';
+import { upcomingVoiceSrcs } from './voiceprewarm.js';
+import { preloadVoices, playStoryVoice, stopStoryVoice, setStoryScene, playClueSting, playGlassClink, playTextMumble } from './audio.js';
 import { buildVehicleMesh, updateVehicleWheelSpin, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { JELLE_LOOK, DURK_LOOK, DOUWE_LOOK, RIKUS_LOOK, MEM_LOOK, BEPPE_LOOK, ROTOR_LOOK, ROELF_LOOK, HILJE_LOOK } from './storycast.js';
 import { applyCastOutfits } from './castoutfits.js';
@@ -1260,6 +1261,9 @@ function pushIn(p, k) {
   return { ...p, position: P(lerp(p.position.x, p.lookAt.x, q), lerp(p.position.y, p.lookAt.y, q), lerp(p.position.z, p.lookAt.z, q)), fov: p.fov * (1 - 0.1 * k) };
 }
 
+// het bestand van een regel met opname, voor het vooraf laden (voiceprewarm.js)
+const voiceSrcOf = (l) => (l && l.voice && l.voice.src ? VOICE_DIR + l.voice.src : null);
+
 // own: the scene plays the voices itself (its shot callback), so cinematics.js must not look them up and start them a second time (#326)
 const cineLines = (lines) => lines.map((l) => ({ speaker: l.speaker, text: l.text, at: l.at, dur: l.dur, vdur: l.voice && l.voice.dur > 0 ? l.voice.dur : undefined, clue: l.clue || undefined, card: l.card || undefined, own: true }));
 
@@ -1268,6 +1272,7 @@ const cineLines = (lines) => lines.map((l) => ({ speaker: l.speaker, text: l.tex
 function runScene(r, tl, { id, kicker = '', title = '', cardFor = 3, camera, poses = () => ({}), update = null, banner, bannerAfter, live = null, keep = false, onDone = null }) {
   const lines = tl.lines;
   run = r;
+  preloadVoices(upcomingVoiceSrcs(lines, 0, 2, voiceSrcOf)); // de eerste opnames klaar vóór de eerste regel
   const ok = playCinematic({
     id, priority: 3, duration: tl.total, pause: true, letterbox: !live, skippable: true, hideHud: true, hidePlayers: true,
     kicker, title, cardFor,
@@ -1278,6 +1283,7 @@ function runScene(r, tl, { id, kicker = '', title = '', cardFor = 3, camera, pos
       const cur = lines.find((l) => t >= l.at && t < l.at + l.dur);
       if (cur && cur !== r.voiced) {
         r.voiced = cur;
+        preloadVoices(upcomingVoiceSrcs(lines, lines.indexOf(cur) + 1, 2, voiceSrcOf));
         // Rikus is always on the radio: his voice in the broadcast band
         if (cur.voice) playStoryVoice(VOICE_DIR + cur.voice.src, { radio: cur.who === 'V' || cur.who === 'rikus' || cur.radio });
         else { stopStoryVoice(); playTextMumble(cur.who, cur.text, cur.dur); }
@@ -1390,6 +1396,7 @@ function playStaged(w, key, tl, { anchor, facing, kicker = '', title = '', cardF
     if (fit.radii && !fit.ground) fit.ground = (x, y) => roofAt(w.map, x, y) === 0 && !isInWater(w.map, x, y);
   }
   const lines = tl.lines;
+  preloadVoices(upcomingVoiceSrcs(lines, 0, 2, voiceSrcOf));
   let voiced = null;
   let peds = [];
   const ok = playScript(w, def, {
@@ -1407,6 +1414,7 @@ function playStaged(w, key, tl, { anchor, facing, kicker = '', title = '', cardF
         if (update) update(t, dt, cur);
         if (!cur || cur === voiced) return;
         voiced = cur;
+        preloadVoices(upcomingVoiceSrcs(lines, lines.indexOf(cur) + 1, 2, voiceSrcOf));
         if (cur.voice) playStoryVoice(VOICE_DIR + cur.voice.src, { radio: cur.who === 'V' || cur.who === 'rikus' || cur.radio });
         else { stopStoryVoice(); playTextMumble(cur.who, cur.text, cur.dur); }
         if (cur.clue) playClueSting();

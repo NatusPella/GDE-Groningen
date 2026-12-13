@@ -351,9 +351,20 @@ S['story-M18.2'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.3'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.6'] = { amb: 'binnen:kantoor', cues: [] };
 S['story-M18.7'] = { amb: 'binnen:kantoor', cues: [] };
-// #962: the hallway to the server room (M18.8 unseen, M18.9 with the manager): the same office bed
-S['story-M18.8'] = { amb: 'binnen:kantoor', cues: [] };
-S['story-M18.9'] = { amb: 'binnen:kantoor', cues: [] };
+// #962: de gang langs de camera's; de scanner piept zacht bij elke camera en de serverdeur gaat open op het laatste sein
+S['story-M18.8'] = {
+  amb: 'binnen:kantoor',
+  cues: [
+    { on: 'Camera twee draait', dt: -0.2, id: 'sfx:shop_scanner_beep', gain: 0.4, at: [-2.5, 2.8] },
+    { on: 'Eén, twee, binnen', dt: 0.6, id: 'sfx:door_interior_open', at: [0.2, 0.0] },
+  ],
+};
+S['story-M18.9'] = {
+  amb: 'binnen:kantoor',
+  cues: [
+    { on: 'Camera één piept', dt: -0.2, id: 'sfx:shop_scanner_beep', gain: 0.5, at: [-2.5, 2.8] },
+  ],
+};
 S['story-M19.intro'] = {
   amb: 'stad',
   cues: [

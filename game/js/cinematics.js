@@ -13,7 +13,8 @@ import { getSettings } from './settings.js';
 import { isPauseMenuOpen, isMapOpen, setCineHudHidden, isPhotoModeOpen } from './pausestate.js';
 import { respawnPlayer } from './world.js';
 import { V, W, clamp01, easeInOut, easeOut, pathShot, roofAt, clearKeys, buildingReach, groundLift } from './camerapath.js';
-import { playEindkaartGeluid, playStoryVoice, setStoryScene, setStoryProbe, playTextMumble, pauseStoryVoice, resumeStoryVoice } from './audio.js';
+import { upcomingVoiceSrcs } from './voiceprewarm.js';
+import { playEindkaartGeluid, preloadVoices, playStoryVoice, setStoryScene, setStoryProbe, playTextMumble, pauseStoryVoice, resumeStoryVoice } from './audio.js';
 import { isIntroPlaying } from './trailerstate.js';
 import { logoHtml, GAME_NAME, SUBTITLE } from './logo.js';
 import { mayInterrupt, noteMoment } from './attention.js';
@@ -567,6 +568,7 @@ function begin(spec) {
   active.timeScale = Number.isFinite(active.timeScale) ? Math.max(0.05, Math.min(1, active.timeScale)) : 1;
   // lege of kapotte regels (null) lieten begin() halverwege falen met een scène die half bestond: weg ermee
   if (Array.isArray(active.lines)) active.lines = active.lines.filter((l) => l && typeof l === 'object');
+  preloadVoices(upcomingVoiceSrcs(active.lines, 0, 2)); // de eerste opnames klaar vóór de eerste ondertitel
   resetSkip();
   const tiles = holdShotTiles(spec.prewarm);
   active._jumps = Array.isArray(spec.jumps) && spec.jumps.length ? createJumpRunner(spec.jumps, jumpEnv(), { skipGate: spec.cutId != null }) : null;
@@ -719,6 +721,7 @@ function updateSubtitles() {
   const idx = subtitleIndex(lines, active.t, active.duration, els.lineIndex);
   if (idx === els.lineIndex) return;
   els.lineIndex = idx;
+  preloadVoices(upcomingVoiceSrcs(lines, idx + 1, 2)); // de volgende twee opnames alvast
   const l = lines[idx];
   els.root.classList.toggle('has-sub', !!l);
   // het vak vervaagt met de laatste tekst erin: een direct gewist vak was een leeg randje dat even bleef staan

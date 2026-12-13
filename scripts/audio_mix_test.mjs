@@ -9,6 +9,7 @@ import {
 import { CAT_CAPS, capVoor, createStemTeller, declick, FADE_IN_S, FADE_UIT_S } from '../game/js/sfx/stemlimiet.js';
 import { CATEGORIES, musicDuckGain, musicDuckStep, MUSIC_DUCK_KEEP } from '../game/js/sfx/mixplan.js';
 import { SAMPLE_INFO } from '../game/js/sfx/samples.js';
+import { musicLowpassFor, roomMusicHz, roomReverb } from '../game/js/sfx/binnenklank.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -114,7 +115,29 @@ ok((aud.match(/cat: info\.cat/g) || []).length >= 2, 'playFx en playSample geven
 ok(/declick\(buffer\.duration/.test(aud) && /linearRampToValueAtTime\(level, t0 \+ dk\.fadeIn\)/.test(aud), 'audio.js playBuf past declick toe');
 
 // 8. muziek onder dialoog
-ok(musicDuckGain(0) === 1 && Math.abs(musicDuckGain(1) - MUSIC_DUCK_KEEP) < 1e-9, 'duck: 0 laat staan, 1 tot de helft');
+ok(musicDuckGain(0) === 1 && Math.abs(musicDuckGain(1) - MUSIC_DUCK_KEEP) < 1e-9, 'duck: 0 laat staan, 1 tot MUSIC_DUCK_KEEP');
+// audit 13-12 (pakket A1): een gesprek buiten een cutscene dempt de muziek minstens 12 dB, radio en scenario even diep
+ok(20 * Math.log10(musicDuckGain(1)) <= -12 + 1e-9, 'duck: een gesprek dempt minstens 12 dB', (20 * Math.log10(musicDuckGain(1))).toFixed(1));
+ok(musicDuckGain(0.4) > 0.65, 'duck: een bubbel of radioregel (0,4) blijft licht', musicDuckGain(0.4).toFixed(2));
+// pakket A4: het binnenfilter (woning 3.800 Hz, kerk 900 Hz) en de smalle zender raken alleen de radio, niet de missiemuziek
+ok(musicLowpassFor(20000, { diegetic: true, insideKind: 'kerk' }) === roomMusicHz('kerk') && roomMusicHz('kerk') < 2000, 'radio: kerk dempt het filter');
+ok(musicLowpassFor(20000, { diegetic: false, insideKind: 'kerk', narrowStation: true }) === 20000, 'scenariomuziek: kerk en Nachtstreek laten het filter open');
+ok(musicLowpassFor(900, { diegetic: false, insideKind: 'woning' }) === 900, 'scenariomuziek: dronken, menu en onder water blijven gelden');
+ok(musicLowpassFor(20000, { narrowStation: true }) === 3400, 'radio: Nachtstreek blijft 3.400 Hz');
+const audioSrc = src('../game/js/audio.js');
+ok(/musicOut: \(\) => scenarioOut/.test(audioSrc) && /scenarioOut\.connect\(scenarioLp\)/.test(audioSrc) && /musicLowpassHz\(world, false\)/.test(audioSrc), 'audio.js: scenariomuziek heeft een eigen uitgang en filter zonder binnenmuur');
+// pakket A9: binnen een eigen galm (kamer, hal of kerk) in plaats van de straatgalm; telefoon en radiostem droog
+const buiten = roomReverb(null), kerkV = roomReverb('kerk'), woningV = roomReverb('woning');
+ok(buiten.outside === 1 && buiten.room === 0 && buiten.hall === 0, 'galm: buiten blijft de straatgalm');
+ok(kerkV.outside === 0 && kerkV.hall > 0.4 && kerkV.hall > kerkV.room, 'galm: een kerk krijgt de hal');
+ok(woningV.outside === 0 && woningV.room > 0.2 && woningV.hall === 0, 'galm: een woning krijgt de kleine kamer');
+ok(roomReverb('woning', 'kapel').hall > 0.4, 'galm: een kapel is een hal ook al is het een woning');
+ok(roomReverb('bestaat_niet').outside === 0 && roomReverb('bestaat_niet').room > 0, 'galm: een onbekend pand krijgt de kamer, nooit de straat');
+ok(/roomReverb\(world\.insideKind, world\.insideSub\)/.test(src('../game/js/sfx/ambience.js')), 'ambience.js geeft de ruimte van het pand door aan setReverb');
+ok(/cls === 'call' \? voiceDry \|\| voiceBus/.test(audioSrc) && /lp\.connect\(voiceDry \|\| voiceBus\)/.test(audioSrc) && /voiceDry\.connect\(master\)/.test(audioSrc) && !/voiceDry\.connect\([^)]*send/i.test(audioSrc), 'telefoon- en radiostemmen gaan droog langs de galm');
+ok(/voiceDry\.gain\.setTargetAtTime\(volumeValue\(st\.voiceVolume\)/.test(audioSrc), 'de droge stembus volgt de schuif Stemmen');
+const radioSrc = src('../game/js/audio/radio.js');
+ok(/GMUSIC_VOLUME \* musicDuckGain\(duck\)/.test(radioSrc) && !/GMUSIC_DUCK_VOLUME/.test(radioSrc), 'radio volgt dezelfde dempregel als de scenariomuziek');
 ok(musicDuckGain(NaN) === 1 && musicDuckGain(7) === MUSIC_DUCK_KEEP, 'duck: NaN en buiten bereik');
 {
   let l = 0;

@@ -91,6 +91,24 @@ export function activityMusicKey(world, settings = null) {
 export const CHASE_FLIGHT_STARS = 3;
 export const chaseMusicKey = (key, wanted) => (key === 'chase' && wanted >= CHASE_FLIGHT_STARS ? 'chase_vlucht' : key);
 
+// Audit 13-12: race en achtervolging hebben elk een enkel stuk dat steeds bij maat 1 begon, en bij elke wissel opnieuw werd opgehaald
+// en gedecodeerd (een tel stilte na de eerste ster). Die drie houden hun gecomprimeerde bytes (ca. 2,7 MB per stuk) vast, en
+// beginnen op een willekeurige maat (raster van 2 s, een maat op 120 bpm) in de eerste 70 procent van de lus.
+export const RANDOM_START_KEYS = ['race', 'chase', 'chase_vlucht'];
+export const KEEP_BYTES_KEYS = RANDOM_START_KEYS;
+export const START_BAR_S = 2;
+export const scenarioKeepsBytes = (key) => KEEP_BYTES_KEYS.includes(key);
+// de startplek (s) in een lus { start, end }; rand() levert 0 tot 1; andere sleutels beginnen aan het begin van de lus
+export function scenarioStartOffset(key, loop, rand = Math.random) {
+  if (!loop || !Number.isFinite(loop.start) || !Number.isFinite(loop.end)) return 0;
+  if (!RANDOM_START_KEYS.includes(key)) return Math.max(0, loop.start);
+  const len = loop.end - loop.start;
+  const bars = Math.floor((len * 0.7) / START_BAR_S);
+  if (!(bars >= 1)) return loop.start;
+  const r = Math.min(0.999999, Math.max(0, Number(rand()) || 0));
+  return loop.start + Math.floor(r * bars) * START_BAR_S;
+}
+
 export function createScenarioDirector() {
   let chaseOn = false;
   let chasingFor = 0;

@@ -52,3 +52,31 @@ export function roomTone(kind, sub = null) {
 
 // het laagdoorlaatfilter (Hz) van de muziek terwijl je in dit pand staat (buiten: open)
 export const roomMusicHz = (kind, sub = null) => (kind ? roomTone(kind, sub).musicHz : OUTDOOR_MUSIC_HZ);
+
+// Het filter van de muziekbus (audit 13-12): alleen de radio klinkt door de muur of op een smalle zender (diegetisch);
+// missie-, race- en thuismuziek is de partituur van de scène en blijft helder, ook in een woning of kerk.
+// hz is de stand van de rest (dronken, menu, onder water); geeft de uiteindelijke Hz.
+export function musicLowpassFor(hz, { diegetic = true, insideKind = null, insideSub = null, narrowStation = false } = {}) {
+  if (!diegetic) return hz;
+  const room = insideKind ? Math.min(hz, roomMusicHz(insideKind, insideSub)) : hz;
+  return narrowStation ? Math.min(room, 3400) : room;
+}
+
+// De galm binnen (audit 13-12): buiten twee impulsresponsen (straatkloof, open plein), binnen een kleine kamer of een hal/kerk.
+// Gewichten 0 tot 1 voor de kamer- en de halgalm; `outside` is wat er van de straatgalm overblijft (buiten 1, binnen 0).
+// Puur en lokaal, zoals de rest van dit bestand: iedere speler hoort zijn eigen ruimte.
+const ROOM_VERB = {
+  winkel: { room: 0.3, hall: 0 }, horeca: { room: 0.35, hall: 0.05 }, kantoor: { room: 0.28, hall: 0 }, woning: { room: 0.3, hall: 0 },
+  kerk: { room: 0, hall: 0.65 }, station: { room: 0.05, hall: 0.4 }, bibliotheek: { room: 0.25, hall: 0.1 }, garage: { room: 0.1, hall: 0.45 },
+};
+const SUB_VERB = {
+  kapel: { room: 0.05, hall: 0.5 }, gebedshuis: { room: 0, hall: 0.6 }, museum: { room: 0.1, hall: 0.45 }, aula: { room: 0.1, hall: 0.5 },
+  borg: { room: 0.1, hall: 0.5 }, sportschool: { room: 0.1, hall: 0.4 }, magazijn: { room: 0.05, hall: 0.5 }, bioscoop: { room: 0.3, hall: 0.1 },
+};
+const OUTSIDE_VERB = { room: 0, hall: 0, outside: 1 };
+export function roomReverb(kind, sub = null) {
+  if (!kind) return OUTSIDE_VERB;
+  const base = ROOM_VERB[ambienceOf(kind)] || { room: 0.3, hall: 0 };
+  const v = sub && SUB_VERB[sub] ? SUB_VERB[sub] : base;
+  return { room: v.room, hall: v.hall, outside: 0 };
+}

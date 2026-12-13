@@ -13,7 +13,7 @@ import { stepContext } from './steps.js';
 import { SFX_MAP, sfxClips } from './sfxmap.js';
 import { havenNiveau, HAVEN_PEAK, HAVEN_LP, spoorNiveau, treinHoornPauze, verkeerDagNiveau, scheepshoornPauze, occlusie, bedWobble, bedStartRate } from './lagenplan.js';
 import { RAIN_KEYS, rainTargets, summerTargets, thunderPick } from './weermap.js';
-import { roomTone, ROOM_TONES } from './binnenklank.js';
+import { roomTone, ROOM_TONES, roomReverb } from './binnenklank.js';
 import { breezeTargets } from './sfxfeel.js';
 import { monumentAudioScale } from '../heritagearea.js';
 
@@ -307,7 +307,7 @@ function scan(world) {
 
   const v = rijdtIn(world);
   const closed = !!v && !v.isBike && !v.isScooter && !v.isBoat;
-  K.setReverb(place.density, place.open, closed);
+  K.setReverb(place.density, place.open, closed, roomReverb(world.insideKind, world.insideSub));
 }
 
 // Out in the Ommeland the city's green and trees are gone: the meadows all
