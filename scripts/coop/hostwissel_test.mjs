@@ -385,6 +385,7 @@ await t('host weggestemd met 3 spelers: de twee gasten stemmen, de beste verbind
 await t('host weggestemd met 2 spelers: de gast beslist alleen en neemt het spel over', async () => {
   const s = avond({ gasten: 1 }); const [g1] = s.gs;
   await s.step(14);
+  { const nn = s.hw.coopNet; nn.hubTijd = 1000; for (const k of Object.keys(nn.sindsTijd || {})) nn.sindsTijd[k] = 0; } // twee spelers mogen elkaar pas na twee minuten wegstemmen (audit 13-12)
   assert.equal(N.kickVoorstel(g1, 0), true);
   assert.ok(await s.step(40, () => rol(g1) === 'host' && geen(g1)), 'de gast is host: ' + gastRol(g1));
   await s.step(3);
