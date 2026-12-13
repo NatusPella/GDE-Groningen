@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Zwart incognito uit de kledingwinkel telt nu voor de missiestap die het vraagt (golf4-g2); eerder werd de aankoop niet herkend. Samen spelen: per speler, eigen aankopen. Nog niet in beeld bekeken.
 - Outfits (golf4-g2): in de kast kun je een bewaarde outfit weer weggooien (de stukken blijven in je kast); wisselen kan al met toets 6. Samen spelen: lokaal per speler, de anderen zien de nieuwe kleren via je outfitcode. Nog niet in beeld bekeken.
 - Werkkleding (golf4-g2): bij het begin van een bijbaan trek je automatisch de kleren van het vak aan (dienstkleding, boerenkleding, werkpak, horecakleding en meer) en bij het einde heb je je eigen kleren terug; wat je in de kast hebt verandert niet. Samen spelen: de medespelers zien je werkpak via je outfitcode; een gast die zelf een dienst start krijgt zijn werkkleding nog niet. Nog niet in beeld bekeken.
 - Vermomming telt (golf4-g2): een ster eraf door je om te kleden krijg je alleen bij een ander bovenstuk (shirt of jas) of een hele set of look, niet meer bij een polsbandje, bril of schoenen; zwart incognito houdt zijn twee sterren. De politie onthoudt je jas en shirt: wie te voet in andere kleren rondloopt wordt sneller vergeten, met een melding. Samen spelen: de regel is voor iedereen gelijk en gaat voor een gast via de host zoals eerst; de kleren zijn die van de speler zelf. Nog niet in beeld bekeken.
