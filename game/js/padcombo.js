@@ -49,13 +49,14 @@ export const isEigenVoertuig = (v) => !!v && (v.playerOwned === true || v.isHero
 // Het voertuig waar je naartoe wisselt: het dichtstbijzijnde vrije eigen voertuig binnen WISSEL_AFSTAND van het huidige (romp tot romp bij
 // benadering: middelpunten min de halve lengtes), niet het huidige zelf, niet in de lucht of op het water, zonder bestuurder en niet kapot.
 // canEnter: de instapregel van het spel (vehicle/enter.js canEnterVehicle).
-export function volgendVoertuig(vehicles, huidig, canEnter, maxAfstand = WISSEL_AFSTAND) {
+// eigen: wat voor deze speler een eigen voertuig is (de host en solo: isEigenVoertuig; een gast in Samen spelen: wat hij meenam, zie coopbestuur.js bestuurWissel).
+export function volgendVoertuig(vehicles, huidig, canEnter, maxAfstand = WISSEL_AFSTAND, eigen = isEigenVoertuig) {
   if (!huidig || !Array.isArray(vehicles) || typeof canEnter !== 'function') return null;
   const luchtOfWater = (v) => !!(v.isHeli || v.isPlane || v.isBoat || v.isBalloon || v.isTrain);
   if (luchtOfWater(huidig)) return null;
   let best = null, bestD = Infinity;
   for (const v of vehicles) {
-    if (!v || v === huidig || !isEigenVoertuig(v) || v.driver || luchtOfWater(v) || !canEnter(v)) continue;
+    if (!v || v === huidig || !eigen(v) || v.driver || luchtOfWater(v) || !canEnter(v)) continue;
     if (Math.abs((v.z || 0) - (huidig.z || 0)) > 2) continue; // een viaduct erboven is een andere weg
     const d = Math.max(0, Math.hypot(v.x - huidig.x, v.y - huidig.y) - (v.halfLen || 0) - (huidig.halfLen || 0));
     if (d > maxAfstand || d >= bestD) continue;

@@ -16,7 +16,7 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401) | #1561 |
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken` = nee) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
-| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen (host-only); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
+| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen: opgelost in golf11 (`GAST_ACTIVITEITEN`, `hostonly_gelijk_test.mjs`); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
 | Kermis, drift, waterski, hogelandrit | botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende (onderdeel van #1564, #1559) | #1581 |
 | Racers (De Fjord) | een eigen voertuig per speler | #1582 |
 | Fierljeppen en koe-uitdaging | opgelost (golf2 p22b): de hub draait per speler (`gastTick`), zie COOP-GAST.md | #1583 |

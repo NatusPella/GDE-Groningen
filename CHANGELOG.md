@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: geen activiteit is meer alleen voor wie het spel opende. De geheimen (het kamertje, de eierbalautomaat, de badeendjesrace), de wandeling bij Winsum, je snackbarketen en de evenementen doet elke speler op zijn eigen scherm, met eigen vondsten, records, kassa's en teller; de markeringen van de evenementen volgen de dag van de gastheer. Het safehuis was al voor iedereen.
+- Controller: LT + Y wisselt nu ook voor een gast die zelf rijdt snel naar zijn andere meegenomen voertuig; zonder zo'n voertuig in de buurt krijgt hij een melding en blijft hij zitten.
 - Padelparken zonder ingetekende baan hebben nu twee banen van 20 bij 10 meter (besluit 18), en de golfbanen van Eelde en Losdorp negen korte holes (besluit 19). Beide zijn schattingen en staan in de data als geschat gemarkeerd, het zijn geen opgemeten aantallen.
 - Kartbaan bij Zernike (besluit 17): op het open terrein achter Zernike ligt een zelf getekende kartbaan van ongeveer 530 meter. Het is geen echte baan en wordt ook niet zo genoemd; de echte baan van Ulrum blijft zoals hij was.
 - Racebeloningen verdubbeld (besluit 15): een ringrace levert 500 euro op voor de winnaar (plek twee tot en met vier: 300, 160 en 60), de Hogelandrit 200, 300 of 400 euro voor brons, zilver of goud, en een driftzone 50, 120 of 240 euro voor de drie medailles. De prijzen van tuning en winkels zijn niet verlaagd. Het geld is voor elke speler, ook voor een gast in Samen spelen, in zijn eigen geld.

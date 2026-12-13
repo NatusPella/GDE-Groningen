@@ -72,4 +72,13 @@ t('de bedrading: gamepad.js en main.js kennen de combinaties', () => {
   assert.ok(/comboVoor\(\{ ctx, slot, ltHeld: !!slotsNu\.lt/.test(lees('gamepad.js')) && /if \(padCombo\(slot\)\) return;/.test(lees('gamepad.js')));
   assert.ok(/voertuigWissel: \(\) => wisselVoertuig\(world, world\.map\)/.test(lees('main.js')));
 });
+t('golf11: een gast achter het stuur stuurt LT + Y als bericht naar de host; als passagier of te voet blijft Y gewoon Y', () => {
+  const verstuurd = [];
+  const w = { coopRole: 'client', coopBestuurder: true, coopInVoertuig: true, coopZitId: 7, coopHost: { voertuigen: [{ id: 7, x: 1, y: 2, angle: 0 }] }, coopNet: { joined: true, session: { sendEvent: (e) => { verstuurd.push(e); return true; } } }, player: { inVehicle: null }, vehicles: [] };
+  assert.equal(wisselVoertuig(w, null), true);
+  assert.deepEqual(verstuurd, [{ k: 'wissel' }], 'het bericht naar de host');
+  w.coopBestuurder = false; assert.equal(wisselVoertuig(w, null), false, 'passagier: Y blijft Y');
+  w.coopBestuurder = true; w.coopInVoertuig = false; assert.equal(wisselVoertuig(w, null), false, 'te voet: Y blijft Y');
+  assert.equal(verstuurd.length, 1);
+});
 console.log(`padcombo_test: ${n}/${n} ok`);

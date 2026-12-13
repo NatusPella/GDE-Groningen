@@ -82,7 +82,7 @@ import { maakPvp, wisselPassief, zetPassiefStand, verwijderSpeler, passiefEvent,
 import { arenaLoopt, ARENA_TEKST } from './pvparena.js';
 import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, pvpArenaGastTik, pvpArenaAntwoord, pvpArenaReset } from './multiplayerpvpwereld.js';
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
-import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
+import { zetBestuurHaken, bestuurWissel, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
 import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
 import { gastStartDienst, gastToetsen, ruimRijderOp, ruimAlleRijdersOp, tikRijders, zetDeurWaak } from './treinrijders.js'; // een gast die zelf een trein bestuurt (#1584)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, treinVanSlot, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
@@ -1855,6 +1855,7 @@ export function handleEvent(world, body, van = 0) {
       return true;
     }
     case 'paneel': return !!n && n.role === 'host' && van >= 1 && paneelGast(world, van, body.a, body); // een gast drukt mee op de keuze of timing van de gastheer (#525)
+    case 'wissel': return !!n && n.role === 'host' && van >= 1 && bestuurWissel(world, van).gedaan; // LT + Y van een gast: snel naar een ander eigen voertuig (padcombo.js, golf11); een oudere host negeert het bericht
     case 'trek': { // E van een gast (#459): eerst iemand uit een voertuig trekken, anders gewoon in- of uitstappen
       if (!n || n.role !== 'host' || van < 1) return false;
       // #492: speelt deze gast zijn eigen opdracht, dan is zijn E voor die opdracht (en niet voor het

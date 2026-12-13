@@ -13,6 +13,7 @@ import { slotNodig, slotStap, rolAlarm, ALARM_TEKST } from './autoslot.js'; // g
 import { seatedOf } from './occupants.js'; // wie er op de stoelen zit (AI-passagiers)
 import { isPassief } from './cooppvp.js'; // een medespeler eruit trekken kan alleen buiten de passieve stand (#447)
 import { trekKandidaat, openDeurVoor, openDeurVoorRol, trekPunt, deurNaam } from './vehicledoors.js'; // deur, bereik en stilstand (#459)
+import { volgendVoertuig, COMBO_TEKST, WISSEL_AFSTAND } from './padcombo.js'; // LT + Y van een gast (golf11)
 import { coopVanModel } from './vehicleregister.js'; // de coöp-regel per voertuigmodel (#452, punt 14/23/24)
 import { ballonGebruik, ballonLos } from './multiplayerballon.js'; // de ballonmanden staan in world.balloonCrafts, niet in world.vehicles (G19)
 // De rechten op een eigen voertuig van een medespeler (#449) staan hier: coopbezit.js wijst naar dit bestand, niet
@@ -259,6 +260,19 @@ function klaar(world, slot, r, l) {
   l.gz = r.proxy.gz || l.gz || 0; l.vx = 0; l.vy = 0;
 }
 function zetStil(v) { if (!v) return; v.speed = 0; v.driftX = 0; v.driftY = 0; v.rollingFree = false; v.throttle = 0; v.handbrake = true; }
+
+// Samen spelen (besluit 14, golf11): LT + Y van een gast. Hij stapt uit en in het dichtstbijzijnde andere voertuig dat hij zelf meenam (coopBezit van zijn slot);
+// de host rekent, met dezelfde uit- en instapregels als E (stilstaan, vrij, mag besturen). Zonder doel krijgt de gast een melding en blijft zitten.
+export const WISSEL_GEBLOKKEERD = (v) => !!(v && (v.isHeli || v.isPlane || v.isBoat || v.isBalloon || v.isTrain || v.missionCar || v.storyCar || v.scripted || v.raceCar || Number.isInteger(v.jobOwner)));
+export function bestuurWissel(world, slot) {
+  const r = rijders(world)[slot]; if (!r || !r.v) return { gedaan: false };
+  if (WISSEL_GEBLOKKEERD(r.v)) { stoot(world, slot, COMBO_TEKST.nietHier); return { gedaan: true }; }
+  const eigen = (q) => !!q.coopBezit && q.coopBezit.slot === slot;
+  const volgend = volgendVoertuig(world.vehicles || [], r.v, (q) => !q.wrecked && !q.sinking && !q.passenger && !WISSEL_GEBLOKKEERD(q) && magBesturen(q, slot), WISSEL_AFSTAND, eigen);
+  if (!volgend) { stoot(world, slot, COMBO_TEKST.geenVoertuig); return { gedaan: true }; }
+  if (!bestuurUitstappen(world, slot) || rijders(world)[slot]) return { gedaan: true }; // te snel, of E startte een dienst: niets wisselen
+  return { gedaan: true, voertuig: bestuurInstappenIn(world, slot, volgend).voertuig || null };
+}
 
 export function bestuurUitstappen(world, slot) {
   const r = rijders(world)[slot], l = lichaamVan(world, slot); if (!r) return false;
