@@ -13,14 +13,14 @@ const { OPTIONS } = await import('../../game/js/vehiclelook.js');
 const field = process.argv[2] || 'spoiler', out = process.argv[3] || 'contactvel.png';
 const TYPES = { hatch: [3.9, 1.7], sedan: [4.6, 1.8], wagon: [4.8, 1.8], sport: [4.2, 1.85], suv: [4.7, 1.95], van: [5.2, 2.0] };
 const types = (process.argv[4] || 'hatch,sedan,sport,suv').split(',');
-const TW = 320, TH = 190, SKY = [200, 215, 230];
+const TW = field === 'plane' ? 640 : 320, TH = field === 'plane' ? 380 : 190, SKY = [200, 215, 230];
 
 function render(mesh, az, el, W, Hh) {
   mesh.updateMatrixWorld(true);
   const buf = new Uint8Array(W * Hh * 3), zb = new Float32Array(W * Hh).fill(Infinity);
   for (let i = 0; i < W * Hh; i++) { buf[i * 3] = SKY[0]; buf[i * 3 + 1] = SKY[1]; buf[i * 3 + 2] = SKY[2]; }
   const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
-  const scale = Math.min(W, Hh * 1.9) / 5.2;
+  const scale = Math.min(W, Hh * 1.9) / (field === 'plane' ? 12 : 5.2);
   const P = (x, y, z) => { // wereld naar scherm: draai om y (az), kantel (el)
     const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
     const y1 = y * ce - z1 * se, d = x * sa * ce - y * se - z * ca * ce; // d kleiner = dichterbij
@@ -69,7 +69,7 @@ function render(mesh, az, el, W, Hh) {
   return buf;
 }
 
-const opts = field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
+const opts = field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
 const cols = types.length * 2, rows = opts.length;
 const SW = cols * TW, SH = rows * TH;
 const sheet = new Uint8Array(SW * SH * 3);
@@ -77,11 +77,12 @@ let r = 0;
 for (const o of opts) {
   let c = 0;
   for (const t of types) {
-    const [len, wid] = TYPES[t];
+    const [len, wid] = TYPES[t] || [4, 2];
     const veh = { id: 7, model: { name: t, len, wid, color: '#2e5f9e', maxSpeed: 20, accel: 5, brake: 9 }, health: 100, look: field === 'wear' ? undefined : { [field]: o.id, color2: '#f9c80e' } };
     if (field === 'wear') veh.id = o.id;
+    if (field === 'plane') { veh.isPlane = true; veh.model = { name: 'plane', color: '#e9e4d3', len: 7, wid: 11 }; delete veh.look; }
     const m = buildVehicleMesh(veh);
-    for (const [az, el] of (field === 'wear' ? [[Math.PI * 1.72, 0.3], [Math.PI * 0.72, 0.3]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
+    for (const [az, el] of (field === 'wear' || field === 'plane' ? [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.03]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
       const tile = render(m, az, el, TW, TH);
       for (let y = 0; y < TH; y++) sheet.set(tile.subarray(y * TW * 3, (y + 1) * TW * 3), ((r * TH + y) * SW + c * TW) * 3);
       c++;
