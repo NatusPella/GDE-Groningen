@@ -391,7 +391,7 @@ function writeSettingsNow() {
     if (!schrijfFoutGemeld) {
       schrijfFoutGemeld = true; console.warn("Instellingen: bewaren mislukt (" + ((e && e.name) || "fout") + ")");
       // P28: ook de speler hoort het (het pauzemenu toont de regel): na een herstart waren de instellingen anders stil weg
-      try { if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('gde-instellingen-niet-bewaard', { detail: INSTELLINGEN_NIET_BEWAARD })); } catch (e2) { /* geen melding mogelijk */ }
+      try { if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('instellingen-niet-bewaard', { detail: INSTELLINGEN_NIET_BEWAARD })); } catch (e2) { /* geen melding mogelijk */ }
     }
   }
 }

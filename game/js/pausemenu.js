@@ -1372,7 +1372,7 @@ export function initPauseMenu(w) {
   window.addEventListener('keydown', onKey, true);
   // ?stil marks an automated test session, whose tab is often hidden
   if (!FLAGS.stil) {
-    window.addEventListener('gde-instellingen-niet-bewaard', (e) => { try { status(String((e && e.detail) || '')); } catch (err) { /* menu nog niet gebouwd */ } });
+    window.addEventListener('instellingen-niet-bewaard', (e) => { try { status(String((e && e.detail) || '')); } catch (err) { /* menu nog niet gebouwd */ } });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && started() && !isShopOpen() && !isSaveSlotsOpen() && !isPhotoMode() && !document.getElementById('load-screen')) setOpen(true, HOME);
     });

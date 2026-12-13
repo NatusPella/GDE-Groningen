@@ -21,12 +21,12 @@ const { setSetting, INSTELLINGEN_NIET_BEWAARD, flushSettings } = await import('.
 setSetting('uiScale', 1.1);
 if (typeof flushSettings === 'function') flushSettings();
 await new Promise((r) => setTimeout(r, 400));
-const ev = gebeurtenissen.find((e) => e.type === 'gde-instellingen-niet-bewaard');
+const ev = gebeurtenissen.find((e) => e.type === 'instellingen-niet-bewaard');
 ok(ev && ev.detail === INSTELLINGEN_NIET_BEWAARD && /vol of geblokkeerd/.test(ev.detail), 'een mislukte schrijfactie van de instellingen meldt zich aan de speler', gebeurtenissen.map((e) => e.type));
-ok(gebeurtenissen.filter((e) => e.type === 'gde-instellingen-niet-bewaard').length === 1, 'maar één keer');
+ok(gebeurtenissen.filter((e) => e.type === 'instellingen-niet-bewaard').length === 1, 'maar één keer');
 
 const pm = readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-ok(/gde-instellingen-niet-bewaard/.test(pm) && /status\(String\(\(e && e\.detail\)/.test(pm), 'het pauzemenu toont de regel');
+ok(/instellingen-niet-bewaard/.test(pm) && /status\(String\(\(e && e\.detail\)/.test(pm), 'het pauzemenu toont de regel');
 const ui = readFileSync(new URL('../game/js/saveslotsui.js', import.meta.url), 'utf8');
 ok(!/say\('Opslaan mislukt\.'\)/.test(ui), 'saveslotsui: geen kale melding meer');
 const ft = readFileSync(new URL('../game/js/fouttoast.js', import.meta.url), 'utf8');
