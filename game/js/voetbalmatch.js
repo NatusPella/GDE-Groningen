@@ -662,6 +662,9 @@ const SPOT_X = 40, SPOT_Y = 60, STAP = 20;
 const packSpot = (x, y) => Math.round(kl(x + SPOT_X, 0, 2 * SPOT_X - 0.05) * STAP) * 4096 + Math.round(kl(y + SPOT_Y, 0, 2 * SPOT_Y - 0.05) * STAP);
 const unpackSpot = (v) => ({ x: Math.floor(v / 4096) / STAP - SPOT_X, y: (v % 4096) / STAP - SPOT_Y });
 const packHoek = (a) => ((Math.round((((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * 64) % 64) * 512);
+// Kaart en wissel van een speler boven de hoek en de vlaggen (#1179): 2 bits kaart (1 geel, 2 rood) en 2 bits aantal wissels; zo ziet een gast ze ook in de balk, zonder nieuw bericht en zonder langere momentopname.
+const HOEK_VLAG = 32768, WISSEL_ST = 131072;
+export const kaartBits = (p) => (p.rood ? 2 : p.geel > 0 ? 1 : 0) * HOEK_VLAG + Math.min(3, p.gewisseld | 0) * WISSEL_ST;
 export const snapLengte = (formaat) => 20 + 2 * 2 * FORMATEN[cleanFormaat(formaat)].n;
 export function snapVoetbal(m, seq = 0) {
   const b = m.bal;
@@ -670,7 +673,7 @@ export function snapVoetbal(m, seq = 0) {
   for (let k = 0; k < 4; k++) { const mm = m.mensen[k]; d.push(mm && !mm.weg ? mm.ctl : -1); }
   for (const p of m.spelers) {
     const flags = Math.min(15, Math.round(p.speed / 0.6)) + (p.tackleT > 0 ? 16 : 0) + (p.stun > 0 ? 32 : 0) + (p.duikT > 0 ? 64 : 0) + (p.vier > 0 ? 128 : 0) + (p.moe ? 256 : 0);
-    d.push(packSpot(p.x, p.y), packHoek(p.face) + flags);
+    d.push(packSpot(p.x, p.y), packHoek(p.face) + flags + kaartBits(p));
   }
   return { k: 'wed', f: 'lv', n: seq | 0, d, x: m.flash ? String(m.flash.tekst).slice(0, 60) : '' };
 }
@@ -705,7 +708,7 @@ export function voerInVoetbal(sp, st) {
   sp.mijnId = eigen && !eigen.weg ? eigen.ctl : -1;
   sp.spelers.forEach((p, i) => {
     const o = 20 + i * 2, pl = unpackSpot(d[o]), hv = d[o + 1] | 0, flags = hv % 512;
-    p.tx = pl.x; p.ty = pl.y; p.face = Math.floor(hv / 512) / 64 * 2 * Math.PI;
+    p.tx = pl.x; p.ty = pl.y; p.face = Math.floor((hv % HOEK_VLAG) / 512) / 64 * 2 * Math.PI; p.kaartSnap = Math.floor(hv / HOEK_VLAG) % 4; p.wisselSnap = Math.floor(hv / WISSEL_ST) % 4;
     p.snelheidSnap = (flags & 15) * 0.6; p.tackleT = flags & 16 ? 0.3 : 0; p.stun = flags & 32 ? 0.3 : 0; p.duikT = flags & 64 ? 0.3 : 0; p.vier = flags & 128 ? 1 : 0; p.moe = !!(flags & 256);
     if (sp.nSnap === 0) { p.x = p.tx; p.y = p.ty; }
     p.slot = null;

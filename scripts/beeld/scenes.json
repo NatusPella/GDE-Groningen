@@ -2963,6 +2963,25 @@
       ]
     },
     {
+      "id": "golf9-uitzending-zijlijn",
+      "titel": "Terpzender Sport: de uitzending vanaf de zijlijn met de balk voor kaarten, wissels en doelpunten (#1179; start via window.__voetbal.kijk, nog niet in beeld bekeken)",
+      "soort": "wereld",
+      "plek": {
+        "x": 2520.1,
+        "y": -2473.3
+      },
+      "cam": [
+        -42,
+        8,
+        3.5
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ]
+    },
+    {
       "id": "voetbal-veld-hoog",
       "titel": "Voetbalveld van boven (shirtkleuren en lijnen, #1115)",
       "soort": "wereld",

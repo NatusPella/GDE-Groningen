@@ -119,7 +119,7 @@ export function commentaarVoor(c, e, ctx = {}) {
     case 'aftrap': {
       if (!c.flags.start && (!ctx.helft || ctx.helft === 1)) {
         c.flags.start = true;
-        zeg('start');
+        zeg(ctx.uitzending ? 'uitzending' : 'start');   // de uitzending kijken (#1179) heeft een eigen aanloop
         if (ctx.derby) { const d = plan(c, 'derby', 'h', varsVan(c, ctx), 6.5); if (d) uit.push(d); }
         if (ctx.carriere) seasonLines(c, ctx, uit);
       } else if (ctx.helft === 2 && !c.flags.tweede) { c.flags.tweede = true; zeg('tweedeHelft'); }
