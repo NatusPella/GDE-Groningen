@@ -908,6 +908,8 @@ function withDeadline(p, ms, wat, onTimeout = null) {
 }
 
 async function boot() {
+  window.__gdeBoot = true; // P28: de wachter in index.html ziet dat de modules geladen zijn
+  if (typeof window.__gdeBootGezien === 'function') window.__gdeBootGezien();
   markLoad('boot');
   // opdracht 21-11: the bar knows every step of the start from the first moment; it is full only when the last one is done
   setBootPlan({ warm: BOOT_WARM_ROUTE, openings: !!FLAGS.warmfilm, geluid: !(FLAGS.stil && !FLAGS.audiograf) });

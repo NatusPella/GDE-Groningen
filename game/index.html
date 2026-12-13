@@ -217,6 +217,30 @@
   }
 }
 </script>
-<script type="module" src="js/main.js"></script>
+<!-- P28: de wachter vóór de modules. Laadt js/main.js (of een van zijn imports, bijvoorbeeld three via het CDN) niet, dan draait er
+     geen regel van het spel en bleef het laadscherm eeuwig staan. Dit kleine script zegt het dan zelf: direct bij een mislukte
+     modulegrafiek, anders na BOOT_SEC zonder dat main.js startte (window.__gdeBoot, gezet door boot()). Zodra main.js draait
+     neemt zijn eigen wachter het over (main.js armBootWatchdog) en haalt deze regel weg. -->
+<script>
+(function () {
+  var BOOT_SEC = 45, done = false;
+  function toon(wat) {
+    if (done || window.__gdeBoot) return;
+    done = true;
+    var st = document.querySelector('#loading .ld-status'), box = document.querySelector('#loading .bt-load');
+    if (st) { st.textContent = wat + ' Opnieuw laden lost het meestal op. Blijft het misgaan, controleer je verbinding of meld het.'; st.className += ' error'; }
+    if (box && !document.getElementById('boot-reload')) {
+      var k = document.createElement('button');
+      k.id = 'boot-reload'; k.type = 'button'; k.className = 'ds-z-knop'; k.textContent = 'Opnieuw laden';
+      k.onclick = function () { location.reload(); };
+      box.appendChild(k); if (k.focus) k.focus();
+    }
+  }
+  window.__gdeModuleFout = function () { toon('Het spel kon niet worden geladen (een bestand ontbreekt of de verbinding viel weg).'); };
+  var t = setTimeout(function () { toon('Het laden duurt te lang of is mislukt.'); }, BOOT_SEC * 1000);
+  window.__gdeBootGezien = function () { clearTimeout(t); done = true; };
+})();
+</script>
+<script type="module" src="js/main.js" onerror="window.__gdeModuleFout()"></script>
 </body>
 </html>
