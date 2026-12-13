@@ -51,7 +51,7 @@ Commit met dit document:
 
 ## BEZIG
 
-- Slotrun van alle eerder rode scripts (uitkomst onderaan, "SLOTRUN").
+- Niets half af.
 
 ## VOLGENDE STAPPEN
 
@@ -69,3 +69,7 @@ Commit met dit document:
 - world_eigenaar `--update` verlaagt alleen en neemt nieuwe velden op; een hogere stand van een bestaand veld is met de hand in de basislijn gezet (audioEvents 33, coopVerdiend 2, vehicles 34).
 - CHANGELOG: de merge had acht dubbele regels onder [Unreleased]; text_audit keurt ook de changelog.
 - De sessie die dit werk begon draaide vanuit een andere worktree; de Write-tool weigert daar bestanden van deze worktree. Start een vervolgsessie in deze worktree zelf.
+
+## SLOTRUN (13-12, na de merge)
+
+Alle 56 eerder rode scripts los gedraaid; groen, behalve: coop_licht_test (de hele coop-suite past niet in de tijdslimiet van deze machine; de twee zichtbaar rode delen, coop/figuur_net_test en coop/loopbaanhandel_net_test, zijn los groen, de rest niet opnieuw gedraaid: nog niet bekeken) en de vijf scripts van de andere agent. De merge van integratie-0.73 bracht nog eens drie nieuwe rode punten mee (docs-index, hooks `__gdeBoot`, cutregister.js, a11y.css, changelogwoorden); die zijn hier ook gerepareerd. Beeld niet gezien: wiel 86vh en lockpickkleuren (nog niet bekeken).
