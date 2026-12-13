@@ -1,6 +1,6 @@
 {
  "game/index.html": {
-  "kleur": 1,
+  "kleur": 0,
   "glas": 5,
   "oud": 0,
   "font": 0,
@@ -318,17 +318,6 @@
   "emoji": 0,
   "svg": 0
  },
- "game/js/main.js": {
-  "kleur": 2,
-  "glas": 0,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/menu.css": {
   "kleur": 0,
   "glas": 34,
@@ -561,7 +550,7 @@
   "svg": 0
  },
  "game/js/trailer.js": {
-  "kleur": 1,
+  "kleur": 0,
   "glas": 2,
   "oud": 0,
   "font": 2,

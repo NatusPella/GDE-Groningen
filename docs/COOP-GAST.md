@@ -558,7 +558,7 @@ De camera tijdens een rit (cabine, achter, filmisch, van boven; C of Y) is **lok
 
 ## De klant in de taxi (#1535)
 
-De taxi-bijbaan is van wie het spel opende (de host). De klant achterin (`taxipassagier3d.js`, een persoonsmodel op de achterbank rechts, dezelfde stoel als een medespeler op stoel 3) is beeld van dat spel: de host ziet hem; een gast ziet hem **nog niet**. Vervolg: een EXTRA-bericht met voertuig en zitplaats (en later de deur en fase van het in- en uitstappen, #1533), zodat elke speler de klant en een medespeler als passagier op een eigen plek ziet. De rit, de fooi en de voortgang hangen er niet van af. Een medespeler die zelf als passagier meerijdt, zit al op zijn eigen stoel (`coopzitten3d.js`).
+De taxi-bijbaan is van wie het spel opende (de host). De klant achterin (`taxipassagier3d.js`, een persoonsmodel op de achterbank rechts, dezelfde stoel als een medespeler op stoel 3) is beeld van dat spel: de host ziet hem en een gast ziet hem ook: de klant gaat als rekwisiet (soort `taxiklant`, id uit de klantnaam, stoelhoogte in `staat`, plek en hoek van de stoel in de wereld) mee in het EXTRA-bericht (`taxiKlantRekwisieten`, coopbronnen.js) en de gast bouwt hetzelfde figuur zittend (`bouwKlantFiguur`, coopextra3d.js). Ook de klant van de nachttaxi (`sidejob_rideworld.js`) zit zichtbaar achterin. Vervolg (#1533): de deur en fase van het in- en uitstappen. De rit, de fooi en de voortgang hangen er niet van af. Een medespeler die zelf als passagier meerijdt, zit al op zijn eigen stoel (`coopzitten3d.js`).
 
 ## De kaart en de vier gebiedstoestanden (20-11)
 

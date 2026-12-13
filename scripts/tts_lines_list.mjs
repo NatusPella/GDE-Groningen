@@ -268,8 +268,12 @@ if (fs.existsSync(scriptFile)) {
       const lang = langOf(accent);
       const have = l.textOnly ? null : recorded(key);
       // a take in the other language is wrong even when its model is current: Tessa's old
-      // Gronings takes stayed "current" and kept playing (#924)
-      if (have?.fresh && have.lang === lang) continue;
+      // Gronings takes stayed "current" and kept playing (#924). Without a Gronings spoken text the job is
+      // voiced in standard Dutch (the fallback below), so a take in that language ('own', logged 'nl' by older
+      // runs) is the best there is: it is not a re-recording until the spoken text exists (#1388)
+      const fallback = lang === TTS_LANG && !(l.text in spoken);
+      const wantLang = fallback ? 'own' : lang;
+      if (have?.fresh && (have.lang === wantLang || (fallback && have.lang === 'nl'))) continue;
       if (!c) { waiting.cast.push(`${sp} (${l.text})`); wacht.push({ reason: 'stemkeuze', speaker: sp, text: l.text, scene: sc.id }); continue; }
       // Dialect fallback (29-11): when Gronings spoken text is missing, create job with standard Dutch (lang='own')
       // marked for later re-recording with proper Gronings. gemini_tts.py will mark it as dialect-nog-te-doen.

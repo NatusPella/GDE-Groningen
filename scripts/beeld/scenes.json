@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "beschrijving": "Scenes van de gedeelde beeldservice (workflow beeld.yml, docs/ACTIONS.md). Een scene is: een plek, een camera, een paar acties, een wachttijd en een screenshot. Voeg een scene toe door een object onder 'scenes' te zetten; geen code nodig. Velden: id (bestandsnaam, a-z0-9-), titel, soort, plek, cam, kijk, acties, wacht (beelden na het streamen, standaard 30). Soorten: wereld, menu, rijden, winkel, cutscene. Plek: 'thuis', {landmark:'Grote Markt'} of {x,y} in spelmeters. cam en kijk zijn [dx,dy,dz] ten opzichte van de plek (dz boven de grond). acties: {toets:'e'}, {wacht:30}, {klok:20}, {weer:'regen'}, {eval:'js'} (alleen in dev-runs, GDE_DEV=1).",
+  "formaat": "1280x720",
+  "seed": 7,
+  "klok": 13,
+  "weer": "helder",
+  "preset": "quality:midden,shadows:true,drawDistance:ver,resolution:1,autoResolution:false",
+  "scenes": [
+    { "id": "appartement", "titel": "Appartement van Tammo en Tessa (buitenkant, Paddepoel)", "soort": "wereld", "plek": "thuis", "cam": [-70, -55, 22], "kijk": [0, 0, 28] },
+    { "id": "appartement-straat", "titel": "Bij de voordeur op ooghoogte", "soort": "wereld", "plek": "thuis", "cam": [-8, -6, 2.2], "kijk": [0, 0, 2] },
+    { "id": "camera-markt", "titel": "Grote Markt, schuin van boven", "soort": "wereld", "plek": { "landmark": "Grote Markt" }, "cam": [-38, 30, 34], "kijk": [0, 0, 0] },
+    { "id": "camera-toren", "titel": "Martinitoren vanaf het plein", "soort": "wereld", "plek": { "landmark": "Martinitoren" }, "cam": [-130, 95, 25], "kijk": [0, 0, 45] },
+    { "id": "winkeldeur", "titel": "De deur van de eerste winkel op de kaart", "soort": "winkel", "winkel": 0, "cam": [5, -6, 2] },
+    { "id": "hud-lopen", "titel": "HUD te voet", "soort": "wereld", "plek": "thuis", "hud": true },
+    { "id": "hud-rijden", "titel": "HUD tijdens het rijden (Escapade, stilstaand)", "soort": "rijden", "plek": { "x": 101, "y": 77 } },
+    { "id": "menu-pauze", "titel": "Pauzemenu, overzicht", "soort": "menu", "tab": "overzicht", "plek": "thuis" },
+    { "id": "menu-garage", "titel": "Pauzemenu, garage", "soort": "menu", "tab": "garage", "plek": "thuis" },
+    { "id": "menu-kaart", "titel": "Pauzemenu, kaart", "soort": "menu", "tab": "map", "plek": { "landmark": "Martinitoren" } },
+    { "id": "instappen", "titel": "Auto instappen: de speler zit in de wagen", "soort": "rijden", "plek": { "x": 101, "y": 77 }, "acties": [{ "wacht": 20 }] },
+    { "id": "cutscene-intro", "titel": "Missie-intro (kaart met titel) op de Grote Markt", "soort": "cutscene", "plek": { "landmark": "Grote Markt" }, "intro": { "title": "Beeldservice", "kicker": "Proef", "lines": ["Een scene uit scripts/beeld/scenes.json."], "objective": "Kijk even mee." } }
+  ]
+}

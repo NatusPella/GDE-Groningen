@@ -21,6 +21,7 @@ import { buildingStops, farmChain, nearestOfType, FARM_TYPES, SCHOOL_TYPES, FACT
 import { animatePersonWalk } from './models3d_people.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
+import { zetKlantAanBoord, ruimKlantOp } from './taxipassagier3d.js'; // #1535: de klant van de nachttaxi zit zichtbaar achterin
 import { devWarn } from './devwarn.js';
 
 const grond = (map, x, y) => { try { return (map.groundHeightAt && map.groundHeightAt(x, y, 0)) || 0; } catch (e) { return 0; } };
@@ -102,8 +103,9 @@ const taxinacht = {
     taxiAan(c); // het dakbord ook bij de gasten (taxibord.js, S4b); ritUit meldt hem af
   },
   gebeurtenis(c, d, e) {
-    if (e.type === 'ingestapt') { if (d.klant) removePed(c.world, d.klant); d.klant = null; }
+    if (e.type === 'ingestapt') { if (d.klant) removePed(c.world, d.klant); d.klant = null; d.aanBoord = true; }
     if (e.type === 'done') {
+      d.aanBoord = false; zetKlantAanBoord(c, false);
       const s = stoep(c, d.doelen[1]);
       const ped = c.track(spawnPed(c.world, s.x, s.y, s.hoek + Math.PI, { bag: true }));
       say(c.world, ped, 'Bedankt, fijne avond nog!', 2.5);
@@ -113,6 +115,7 @@ const taxinacht = {
   tik(c, d) {
     if (c.vehicle) decorateVehicle(c.vehicle, 'sign', taxiBord);
     const v = c.vehicle;
+    zetKlantAanBoord(c, !!d.aanBoord); // #1535: tussen instappen en uitstappen zit de klant achterin
     if (d.klant && pedAlive(c.world, d.klant) && v) {
       holdPed(d.klant, v.x, v.y);
       if (!d.gezwaaid && Math.hypot(v.x - d.klant.x, v.y - d.klant.y) < 40) { d.gezwaaid = true; say(c.world, d.klant, 'Taxi! Hier!', 2.5); }
@@ -342,6 +345,7 @@ export function ritAan(c) { lopend.add(c); }
 export function ritUit(c) {
   lopend.delete(c);
   taxiUit(c);
+  ruimKlantOp(c);
   const d = c.data || {};
   const W = RIT_WERELD[c.job && c.job.id];
   if (W && W.stop) { try { W.stop(c, d); } catch (e) { /* tidy-up only */ devWarn('sidejob_rideworld', e); } }

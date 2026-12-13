@@ -5,7 +5,7 @@ import { hash2 } from './rng.js';
 import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
-import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld } from './modularpeople.js';
+import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld, modularHandOnRod } from './modularpeople.js';
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
 import { buildHairStyle } from './models3d_hair.js';
@@ -2229,7 +2229,7 @@ export function applyAttackPose(mesh, fx, now, aiming = null) {
 // Richten is een bovenlijflaag (prio 5, animstate.js): de pistoolhouding mengt in 0,12 s over lopen, rennen of stilstaan en uit in 0,2 s.
 // Een schot en een slag zijn korte clips over die laag. Daarna: de tweede hand naar de voorste greep van een tweehandig wapen en de loop
 // waterpas bij het richten (de clip houdt het pistool net te hoog).
-const _gw = new THREE.Vector3(), _gt = new THREE.Vector3(), _gl = new THREE.Vector3(), _gi = new THREE.Matrix4();
+const _gw = new THREE.Vector3(), _gt = new THREE.Vector3(), _gl = new THREE.Vector3(), _gi = new THREE.Matrix4(), _gUp = new THREE.Vector3(0, 1, 0);
 const FOREGRIP = 0.45, ARM_REACH = 0.46;   // deel van de afstand greep-loopmond waar de steunhand komt, en hoe ver de linkerhand kan reiken vanaf de schouder (m, gemeten)
 // De voorste greep: op 45% van de loop, maar niet verder dan de linkerhand van de schouder reikt (een uitgestrekte rechterarm houdt het wapen
 // ver weg): dan het verste punt dat nog binnen bereik ligt. Wereldpunt in out.
@@ -2285,7 +2285,10 @@ export function modularAttack(mesh, ud, fx, now, aiming) {
   }
   // tweehandig (jachtgeweer, uzi, polsstok): de andere hand naar de voorste greep, zolang het wapen omhoog is of zwaait
   if (spec.two && (level || swinging || spec.melee)) {
-    if (foregripPoint(mesh, ud, gun, _gw)) modularReachWorld(mesh, 'L', _gw, 1, [0, -1, 0.6]);
+    if (foregripPoint(mesh, ud, gun, _gw)) { // de hand van onderen om de loop (#1403): de knokkellijn langs de loop, de handpalm omhoog
+      ud.muzzle.getWorldPosition(_gt); gun.getWorldPosition(_gl);
+      modularHandOnRod(mesh, 'L', _gw, _gt.sub(_gl), _gUp, 1, [0, -1, 0.6]);
+    }
   }
 }
 

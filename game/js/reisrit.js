@@ -5,11 +5,12 @@ import { hoofdspeler } from './players.js';
 // verplaatsing, zoals een respawn) en toont main.js het laadscherm voor de sprong.
 import { zachtePauze, klokSprongMag, meerSpelers } from './coopgroep.js';
 import { afzetpunt, afzetStraat } from './mapgoal.js';
-import { ritPlan, startRit, stepRit, aankomst, aankomstNaRit, skipHint, ondertitel, voortgang, shotAt, SKIP_KEY, landingsplek, LANDING_DRIFT_M, BOAT_DRIFT_M } from './meerijden.js';
+import { ritPlan, startRit, stepRit, aankomst, aankomstNaRit, skipHint, ondertitel, voortgang, shotAt, SKIP_KEY, landingsplek, buitenHetVeld, LANDING_DRIFT_M, BOAT_DRIFT_M } from './meerijden.js';
 import { padButtonIndex, playerPad } from './glyphs.js';
 import { treinReis } from './trainride.js';
 import { start3dRit } from './reisrit3d.js';
 import { perronZAt } from './perrons.js';
+import { voetbalveldenLijst } from './soccerfield3d.js';
 import { noteOvGebruikt } from './ovhintlive.js';
 import { setLoadHold } from './loadlogic.js';
 import { gastReist, reisVerzoek } from './multiplayerreis.js';
@@ -271,6 +272,8 @@ function landNaRit(world, rit, a, perron = null) {
   // open grond bij het doel zelf (openSpotNear), dan pas een straat binnen de korte
   // landingsmarge; de oude 400 m bracht een taxi soms in een ander buitengebied.
   const boot = rit.plan.mode === 'boot';
+  // #1506: een voetbalveld of de Euroborg is een bestemming, maar je stapt uit bij de ingang, niet op het gras
+  if (!perron && !boot) { const b = buitenHetVeld(a, { velden: voetbalveldenLijst() }); if (b !== a) a = { ...a, x: b.x, y: b.y }; }
   const kandidaten = [];
   if (world.map.openSpotNear) {
     try { const o = world.map.openSpotNear(a.x, a.y); if (o) kandidaten.push(o); } catch (e) { /* kaart zonder open plekken */ }

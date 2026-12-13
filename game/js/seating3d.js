@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { seatPose, SEAT_CONTACT, SEAT_CAR, blendSeatPose, standBehindPose, supPose, waveOverlay, carryOverlay, animatePersonWalk, buildPersonMesh, PERSON_RIG } from './models3d_people.js';
 import { boatSeats, boatCrewCount, boatKind } from './boattypes.js';
-import { busInterieur, midibusInterieur, coopPlek, VLOER } from './businterieur.js';
+import { busInterieur, midibusInterieur, coopPlek, coopPlekVol, VLOER } from './businterieur.js';
 import { WATER_Y } from './util.js';
 import { tractorCab, motorbikeRide } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY, bikeSaddleTop, bikeGripSpec, bikeBack, BIKE_BB } from './vehicle_bike.js';
@@ -197,7 +197,7 @@ export function vehicleSeatAt(v, stoel = 0) {
   }
   if (v.isBus && v.model) { // in de passagiersruimte, op een stoel of een staanplaats (businterieur.js)
     const layout = v.model.name === 'midibus' ? midibusInterieur(v.model.len, v.model.wid) : busInterieur(v.model.len, v.model.wid, { trailer: v.model.trailer || 0 });
-    const p = coopPlek(layout, n), s = vehicleSeat(v, false);
+    const p = coopPlek(layout, n) || coopPlekVol(layout, n), s = vehicleSeat(v, false);
     if (p) return p.soort === 'zit' ? { ...s, x: p.x, y: VLOER + 0.31, z: p.z, stand: false, role: 'achter' } : { ...s, x: p.x, y: VLOER, z: p.z, stand: true, pose: undefined, role: 'achter' };
     return { ...s, role: 'achter' }; // een volle bus: naast de bijrijder
   }
