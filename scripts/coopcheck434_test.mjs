@@ -117,6 +117,7 @@ punt('een gast ziet de missiemarker en kan zelf een opdracht starten', () => {
   assert.equal(M.startReden({ verzoek, def, eigen: { index: 4 }, lichaam: { x: 12, y: 10 } }), null, 'dichtbij: het verzoek mag');
   assert.ok(M.startReden({ verzoek, def, eigen: { index: 4 }, lichaam: { x: 200, y: 10 } }), 'ver weg: een melding');
   assert.ok(M.verzoekBlok({ wanted: 2 }), 'niet tijdens een achtervolging');
+  assert.equal(M.verzoekBlok({ wanted: 2 }, 1), null, 'besluit 8: de sterren van de gastheer houden een gast niet tegen');
   assert.match(lees('../game/js/coopglue.js'), /missieGastE/, 'E bij het startpunt vraagt de opdracht aan');
 });
 

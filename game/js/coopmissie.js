@@ -189,9 +189,12 @@ export function wedstrijdLoopt(world) {
 
 // Waarom deze wereld nu geen opdracht van een gast kan beginnen, of null. Dezelfde poort als elke andere start (busy.js): een
 // gastheer die zelf in een opdracht, bijbaan, wedstrijd of filmpje zit, houdt de wereld bezet.
-export function verzoekBlok(world) {
+// Sterren zijn per speler (besluit 8, #1608): `slot` is wie het vraagt. Een gast (slot >= 1) wordt alleen door zijn eigen sterren
+// (world.coopWanted[slot]) geblokkeerd, nooit door world.wanted van de gastheer; slot null slaat de sterrencheck over (de gast
+// zelf kent zijn niveau niet zeker: de gastheer beslist); slot 0 (standaard) is de gastheer zelf.
+export function verzoekBlok(world, slot = 0) {
   if (!world) return MISSIE_TEKST.wacht;
-  if (world.wanted > 0) return MISSIE_TEKST.politie;
+  if (slot !== null && ((slot >= 1 ? (world.coopWanted || {})[slot] : world.wanted) | 0) > 0) return MISSIE_TEKST.politie;
   if (wedstrijdLoopt(world)) return MISSIE_TEKST.wedstrijd;
   if (playerBusy(world, ['cinematic']).busy) return MISSIE_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return MISSIE_TEKST.bezig;

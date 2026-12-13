@@ -385,7 +385,10 @@ t('de poort voor een verzoek is dezelfde playerBusy als elke start (#452)', () =
   assert.equal(G.verzoekBlok({ mission: { phase: 'active' } }), G.MISSIE_TEKST.bezig, 'de gastheer speelt zelf een opdracht');
   assert.equal(G.verzoekBlok({ sideJob: { active: true } }), G.MISSIE_TEKST.bijbaan);
   assert.equal(G.verzoekBlok({ padelGame: {} }), G.MISSIE_TEKST.activiteit);
-  assert.equal(G.verzoekBlok({ wanted: 2 }), G.MISSIE_TEKST.politie);
+  assert.equal(G.verzoekBlok({ wanted: 2 }), G.MISSIE_TEKST.politie, 'de gastheer met sterren houdt zijn eigen start tegen');
+  assert.equal(G.verzoekBlok({ wanted: 2 }, 2), null, 'besluit 8: de sterren van de gastheer blokkeren een gast niet');
+  assert.equal(G.verzoekBlok({ wanted: 0, coopWanted: { 2: 3 } }, 2), G.MISSIE_TEKST.politie, 'wel zijn eigen sterren');
+  assert.equal(G.verzoekBlok({ wanted: 0, coopWanted: { 2: 3 } }, 3), null, 'de sterren van gast 2 houden gast 3 niet tegen');
   assert.equal(G.verzoekBlok({ pendingRespawn: {} }), G.MISSIE_TEKST.wacht);
   assert.equal(G.verzoekBlok({ coopNet: { wed: { r: {} } } }), G.MISSIE_TEKST.wedstrijd, 'er loopt een wedstrijd');
   assert.equal(G.verzoekBlok(null), G.MISSIE_TEKST.wacht);

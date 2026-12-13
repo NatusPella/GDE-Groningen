@@ -72,9 +72,10 @@ export const WED_TEKST = {
   tekort: (label, min) => `${label} heeft minstens ${min} spelers nodig: de wedstrijd gaat niet door.`,
 };
 // Waarom de host een verzoek van een gast nu niet kan uitvoeren, of null. Puur: alleen wat de wereld van de host weet (busy.js).
-export function verzoekBlok(world) {
+// Sterren zijn per speler (besluit 8, #1608): zie coopmissie.js verzoekBlok; slot >= 1 telt alleen de sterren van die gast.
+export function verzoekBlok(world, slot = 0) {
   if (!world) return WED_TEKST.wacht;
-  if (world.wanted > 0) return WED_TEKST.politie;
+  if (slot !== null && ((slot >= 1 ? (world.coopWanted || {})[slot] : world.wanted) | 0) > 0) return WED_TEKST.politie;
   if (playerBusy(world, ['cinematic']).busy) return WED_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return WED_TEKST.opdracht;
   if (playerBusy(world, ['sideJob']).busy || gastSideJob(world)) return WED_TEKST.bijbaan;
@@ -484,7 +485,7 @@ export function wedVraagStart(world, van, id, { plekControle = true } = {}) {
   if (W.r || W.sc || W.lv) return nee(regel.lateInstap === true ? WED_TEKST.bezig : WED_TEKST.loopt(regel.naam)); // na de start geen instap: hij kijkt mee en doet de volgende ronde mee
   if (W.u) return nee(WED_TEKST.uitnodiging);
   if (n.bijbaan && n.bijbaan.id) return nee(WED_TEKST.bijbaan);
-  const blok = verzoekBlok(world);
+  const blok = verzoekBlok(world, van);
   if (blok) return nee(blok);
   if (plekControle && regel.gastPlek) { const l = lichaamVan(world, van); if (!l || !regel.gastPlek(world, l.x, l.y)) return nee(WED_TEKST.plek); }
   const blok2 = regel.blok ? regel.blok(world) : null; // de regel van de wedstrijd zelf (padel: de baan is nog bezet), na de plek van de gast
