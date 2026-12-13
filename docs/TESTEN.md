@@ -423,6 +423,13 @@ Eén runnerbibliotheek voor alle beeldscripts (`scripts/lib/electronrunner.cjs`:
 
 - **Testbank en exitcode 3:** `scripts/coop/testbank.mjs` start Electron sinds 24-11 standaard met `--no-sandbox`; zonder die vlag stopt Electron in de agentomgeving direct met exitcode 3 en lege logs. Zet voor de run ook `GDE_COOP_PROFILE_DIR` en `TEMP` onder `.claude/worktrees` (buiten die map geeft Electron EPERM) en `ELECTRON_EXE` als de worktree geen `node_modules` heeft.
 
+## Stille meetmachine, beeldservice en PR-regel (#1300, #1304, #1505)
+
+- **`node scripts/perf/stille_meting.mjs --game-dir=<gestagede game> --out=<map> [--profiel=software|gpu] [--basislijn=<json>]`** meet fps, p5, p1, frametijden, draw calls en laadtijd per fase (het meten zelf is `scripts/perf/fpslaad.mjs`: stad dag en nacht, platteland, water, binnenset) en schrijft `stille-meting.json` en `.md`. Exit 0 binnen de drempels van `scripts/perf/stille_meting_drempels.json`, 1 eronder of meer dan 20% langzamer dan de basislijn, 3 als niets gemeten is (nooit een stille groene run). Onder Xvfb is er geen venster; lokaal opent Electron er wel een, dus alleen op een stille machine (`--exclusief`). Test: `scripts/stille_meting_test.mjs` (puur).
+- **Beeldservice:** `node scripts/beeld/run.mjs --ref=ci/<naam> --scenes=...` laat Actions de scenes uit `scripts/beeld/scenes.json` fotograferen en downloadt ze naar je `.scr`; geen eigen Electron nodig. Zie [ACTIONS.md](ACTIONS.md) (Beeldservice). Test: `scripts/beeld_test.mjs`.
+- **PR-regel "geen branch zonder bekeken beelden":** het PR-sjabloon heeft de vakjes "Beelden gecontroleerd" en "Geen visuele wijzigingen"; de workflow `pr-beelden.yml` (`scripts/ci/pr_beelden_check.mjs`) keurt een PR die iets zichtbaars raakt zonder bewijs af. Test: `scripts/pr_beelden_test.mjs`.
+- **Meetmachine in Actions** (fps, beeldregressie, video-QA, screenshotjacht onder Xvfb): [ACTIONS.md](ACTIONS.md) (Meetmachine).
+
 ## Audits die in geen suite draaiden (G2, #1460)
 
 - **Nu in `test_all --fase=zwaar`** (en zo in de wereldfase van de releasegate): `world/gaten_paden_audit.mjs --max=0` (geen watergat over een fiets- of voetpad, F3y), `cutscene_sets_audit.mjs --world --strict` (de binnensets op de echte tegels; vindt de wereld nu ook via `GAME_WORLD` en de gestagede wereld) en `world/vaarnet_na_wereld.mjs --check` (`vaarnet_fixes.json` en `vaarnet.json` horen bij de wereld; zonder `data/cache/province` SKIP). De akte-4-plekken op de kaart (`akte4_plekken_test.mjs`) draaien al in `licht` en slaan alleen zonder provinciewereld over.

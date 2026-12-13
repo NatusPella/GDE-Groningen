@@ -1,0 +1,37 @@
+# Regel "geen branch zonder bekeken beelden" (#1304): een pull request die iets zichtbaars raakt, bewijst in zijn beschrijving dat de
+# beelden zijn bekeken (vakje + beeld, video of link naar de beeldservice-run), of vinkt "Geen visuele wijzigingen" aan.
+# Alleen lezen: de beschrijving en de bestandslijst komen via env en bestanden, niet in een shellregel.
+name: pr-beelden
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-beelden-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  beelden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      PR_NUMMER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Beschrijving en gewijzigde bestanden
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMMER/files" --jq '.[].filename' > "$RUNNER_TEMP/files.txt"
+          wc -l < "$RUNNER_TEMP/files.txt"
+      - name: Beelden gecontroleerd?
+        run: node scripts/ci/pr_beelden_check.mjs --body="$RUNNER_TEMP/body.md" --files="$RUNNER_TEMP/files.txt" | tee -a "$GITHUB_STEP_SUMMARY"
