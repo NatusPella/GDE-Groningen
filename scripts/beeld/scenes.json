@@ -2184,6 +2184,56 @@
         }
       ],
       "formaat": "3840x2160"
+    },
+    {
+      "id": "p07b-eindkaart-missie",
+      "titel": "Eindkaart met impact: geslaagd, beloning en tegels (#1081)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+        },
+        {
+          "wacht": 70
+        }
+      ]
+    },
+    {
+      "id": "p07b-eindkaart-mislukt",
+      "titel": "Eindkaart met impact: mislukt, Opnieuw proberen rechts (#1081)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "cam": [
+        -8,
+        -6,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        2
+      ],
+      "hud": true,
+      "acties": [
+        {
+          "eval": "const c=await import('/js/cinematics.js'); c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+        },
+        {
+          "wacht": 70
+        }
+      ]
     }
   ]
 }

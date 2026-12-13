@@ -20,12 +20,39 @@ export const WEAPONS = {
   jachtgeweer: { kind: 'gun', slot: 3, damage: 95, range: 110, cooldown: 1.5, speed: 140, scope: true },
   carbidbus: { kind: 'throw', slot: 4, range: 9, cooldown: 1.2, speed: 8 },
   vuurwerk: { kind: 'rocket', slot: 4, range: 45, cooldown: 0.9, speed: 24 },
+  // G47 (besluiten eigenaar 11-12): new keys go at the END only. Samen spelen sends the weapon in your hand as its index in
+  // WEAPON_KEYS (coopspeler.js wapenCode), so a key in the middle would show the others the wrong weapon.
+  // pan: the flat whack of a fryer scoop (audio.js: a pan's clang and a short sizzle from the snack bar's fryer).
+  frituurschep: { kind: 'melee', slot: 1, damage: 16, range: 1.5, cooldown: 0.5, windup: 0.1, swing: 'slap', knock: 0.7, push: 3.4, prop: 1.5, sound: 'pan', cone: 1.1 },
+  // The rare guns (the jachtwinkel and the garagebox, shops.js WEAPON_STOCK). heat: how much a burst counts for the police
+  // next to a pistol (gunfirerules.js); pair + reload: two barrels, two quick shots and then a reload (combat.js).
+  revolver: { kind: 'gun', slot: 2, damage: 45, range: 30, cooldown: 0.62, speed: 60, heat: 1.1 },
+  karabijn: { kind: 'gun', slot: 3, damage: 16, range: 48, cooldown: 0.12, speed: 90, heat: 1.3 },
+  mitrailleur: { kind: 'gun', slot: 3, damage: 13, range: 40, cooldown: 0.075, speed: 80, spread: 0.07, heat: 1.5 },
+  dubbelloops: { kind: 'gun', slot: 3, damage: 17, range: 13, cooldown: 0.3, speed: 50, pellets: 7, spread: 0.26, pair: 2, reload: 1.8 },
 };
 
 export const WEAPON_KEYS = Object.keys(WEAPONS);
+
+// G47: where a weapon and its rounds are sold, as a shop type of shopdata.js; everything else is Pang & Zo ('wapens').
+// The legal hunting guns at the jachtwinkel in Baflo, the rest of the rare guns at the garagebox in Selwerd.
+export const WEAPON_SHOP = { jachtgeweer: 'jacht', dubbelloops: 'jacht', revolver: 'garagebox', karabijn: 'garagebox', mitrailleur: 'garagebox' };
+export const weaponShop = (key) => WEAPON_SHOP[key] || 'wapens';
 export const SLOTS = 4;
 
 export function isMeleeWeapon(key) { return !!WEAPONS[key] && WEAPONS[key].kind === 'melee'; }
 // aimed and fired (guns, water, explosives): right mouse aims these
 export function isRangedWeapon(key) { return !!WEAPONS[key] && WEAPONS[key].kind !== 'melee'; }
 export function isGunWeapon(key) { return !!WEAPONS[key] && WEAPONS[key].kind === 'gun'; }
+
+// The wait after a shot or swing (G47): a gun with `pair` (the dubbelloops) fires two quick shots and then takes `reload`.
+// state: any object that lives as long as the shooter (the world for this player, the attack clock for a guest); it keeps
+// the count per weapon in state.pairShots, so switching weapons does not reset a half-fired pair.
+export function shotCooldown(state, key) {
+  const w = WEAPONS[key];
+  if (!w) return 0;
+  if (!w.pair || !state) return w.cooldown;
+  const n = state.pairShots || (state.pairShots = {});
+  n[key] = ((n[key] | 0) + 1) % w.pair;
+  return n[key] === 0 ? w.reload : w.cooldown;
+}

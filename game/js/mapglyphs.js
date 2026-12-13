@@ -156,6 +156,7 @@ export const PH_KIND = {
 export const PH_SHOP = {
   wapens: 'doel', pand: 'gebouw', kleding: 'kleding', kapper: 'schaar', tabak: 'sigaret', super: 'kar', snack: 'burger', fietsen: 'fiets',
   fietsenmaker: 'gereedschap', auto: 'auto', tuning: 'tandwiel', boot: 'boot', spuit: 'spuit', eikea: 'stoel', heli: 'helikopter',
+  jacht: 'verrekijker', garagebox: 'garage', // G47
 };
 export const PH_JOB = {
   bezorger: 'pakket', taxi: 'taxi', bus: 'bus', rondvaart: 'boot', fietsdepot: 'fiets', vracht: 'oplegger', verhuizing: 'vrachtwagen',

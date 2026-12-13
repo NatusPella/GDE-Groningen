@@ -296,7 +296,7 @@ function combat(dt, world) {
   if (world.weapon !== weap.weapon) {
     weap.weapon = world.weapon;
     weap.shots = 0;
-    if (firearm && ammo > 0) at(world.weapon === 'shotgun' || world.weapon === 'jachtgeweer' ? 'pump' : 'slide', p.x, p.y, { h: 1.2, gain: 0.26, delay: 0.08 });
+    if (firearm && ammo > 0) at(world.weapon === 'shotgun' || world.weapon === 'jachtgeweer' || world.weapon === 'dubbelloops' ? 'pump' : 'slide', p.x, p.y, { h: 1.2, gain: 0.26, delay: 0.08 });
   } else if (firearm && ammo < weap.ammo) {
     const fired = weap.ammo - ammo;
     weap.shots += fired;
@@ -304,6 +304,9 @@ function combat(dt, world) {
   }
   weap.ammo = ammo;
 }
+
+// rounds per magazine: after that the change of magazine is heard (G47: the karabijn and the mitrailleur)
+const MAG = { uzi: 32, karabijn: 30, mitrailleur: 100 };
 
 function onShot(world, fired) {
   const p = hoofdspeler(world);
@@ -316,15 +319,37 @@ function onShot(world, fired) {
     if (!p.inVehicle) later(0.9, () => at('casing_' + Math.floor(Math.random() * 3), cx, cy, { h: 0, gain: 0.1, rate: 0.7, prio: 0 }));
     return;
   }
+  // G47: the dubbelloops breaks open after its second barrel (combat.js pair): the lever, two shells out, two in, shut
+  if (w === 'dubbelloops') {
+    if (world.pairShots && world.pairShots.dubbelloops === 0) {
+      later(0.3, () => at('mag_out', src.x, src.y, { h: 1.2, gain: 0.26, rate: 0.8 }));
+      if (!p.inVehicle) for (const d of [0.55, 0.62]) later(d, () => at('casing_' + Math.floor(Math.random() * 3), cx, cy, { h: 0, gain: 0.1, rate: 0.55, prio: 0 }));
+      later(1.1, () => at('mag_in', src.x, src.y, { h: 1.2, gain: 0.24, rate: 0.85 }));
+      later(1.55, () => at('pump', src.x, src.y, { h: 1.2, gain: 0.26, rate: 1.25 }));
+    }
+    return;
+  }
+  // G47: a revolver cocks its hammer for the next shot and keeps its casings; after six the cylinder swings out
+  if (w === 'revolver') {
+    later(0.2, () => at('dry_click', src.x, src.y, { h: 1.2, gain: 0.16, rate: 0.7 }));
+    if (weap.shots >= 6 && (world.ammo[w] || 0) > 0) {
+      weap.shots = 0;
+      later(0.4, () => at('mag_out', src.x, src.y, { h: 1.2, gain: 0.22, rate: 1.2 }));
+      if (!p.inVehicle) for (const d of [0.6, 0.64, 0.68]) later(d, () => at('casing_' + Math.floor(Math.random() * 3), cx, cy, { h: 0, gain: 0.08, rate: 1.1, prio: 0 }));
+      later(1.0, () => at('mag_in', src.x, src.y, { h: 1.2, gain: 0.24, rate: 1.2 }));
+    }
+    return;
+  }
   if (w === 'shotgun') {
     later(0.28, () => at('pump', src.x, src.y, { h: 1.2, gain: 0.26 }));
     if (!p.inVehicle) later(0.75, () => at('casing_' + Math.floor(Math.random() * 3), cx, cy, { h: 0, gain: 0.1, rate: 0.55, prio: 0 }));
     return;
   }
-  if (!p.inVehicle && (w !== 'uzi' || weap.shots % 2 === 0)) {
-    later(rnd(0.35, 0.6), () => at('casing_' + Math.floor(Math.random() * 3), cx, cy, { h: 0, gain: w === 'uzi' ? 0.07 : 0.1, rate: rnd(0.95, 1.1), prio: 0 }));
+  const rapid = w === 'uzi' || w === 'karabijn' || w === 'mitrailleur';
+  if (!p.inVehicle && (!rapid || weap.shots % 2 === 0)) {
+    later(rnd(0.35, 0.6), () => at('casing_' + Math.floor(Math.random() * 3), cx, cy, { h: 0, gain: rapid ? 0.07 : 0.1, rate: rnd(0.95, 1.1) * (w === 'mitrailleur' ? 0.85 : 1), prio: 0 }));
   }
-  const mag = w === 'uzi' ? 32 : 12;
+  const mag = MAG[w] || 12;
   if (weap.shots >= mag && (world.ammo[w] || 0) > 0) {
     weap.shots = 0;
     later(0.25, () => at('mag_out', src.x, src.y, { h: 1.2, gain: 0.24 }));
