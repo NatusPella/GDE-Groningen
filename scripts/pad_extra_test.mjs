@@ -4,6 +4,7 @@
 import { PAD_MAPS, PAD_BUTTONS, padSlotFor } from '../game/js/controls.js';
 import { padCan } from '../game/js/padscreens.js';
 import { SETTLE_MS } from '../game/js/controlsituation.js';
+import { VRAAG_INLOOP_MS } from '../game/js/controls.js';
 
 let fails = 0, n = 0;
 const ok = (c, name, extra) => { n++; if (!c) { fails++; console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
@@ -121,6 +122,7 @@ const zet = (patch) => {
   // een nieuwe situatie telt pas na SETTLE_MS (controlsituation.js, ontdendering van 29-11): geef hem de tijd
   frame(2);
   frame(Math.ceil(SETTLE_MS / 16) + 2);
+  frame(Math.ceil(VRAAG_INLOOP_MS / 16) + 2); // een antwoord telt pas na de inlooptijd van de vraag (P28)
   ok(threw === null, `geen uitzondering in de pollronde (${ctx()})`, threw && String(threw));
 };
 
@@ -151,6 +153,13 @@ zet({ coopNet: { role: 'host', wed: { uitslag: {} } } });
 ok(ctx() === 'coopvraag', 'de uitslag met rematch kiest de coopvraag-indeling', ctx());
 zet({ pvpArenaUitn: { keuze: ['wacht'] } });
 ok(ctx() === 'coopvraag', 'de PvP-arena-vraag kiest de coopvraag-indeling', ctx());
+// P28: in een voertuig blijft de rij-indeling staan; D-pad rechts is ja, links is nee, A blijft de handrem
+world.player.inVehicle = { speed: 5 };
+zet({ coopStem: { rest: 12 } }); world.player.inVehicle = { speed: 5 }; frame(Math.ceil(SETTLE_MS / 16) + 2);
+ok(ctx() === 'vehicle', 'een stemming in een auto laat de rij-indeling staan', ctx());
+ok(druk('right').includes('j') && druk('left').includes('n'), 'in de auto: D-pad rechts is ja en links is nee', seen);
+ok(!druk('a').includes('j') && druk('a').includes(' '), 'in de auto: A blijft de handrem', seen);
+world.player.inVehicle = null;
 
 // 3. het wachtscherm als een speler wegvalt: de menu-indeling
 zet({ coopHold: true, coopNet: { role: 'host' } });
