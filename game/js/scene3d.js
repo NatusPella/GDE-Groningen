@@ -204,7 +204,7 @@ import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
 import { lookTurn, lookEventPx, followLerpStep } from './cammotion.js'; // #1553: de camerabeweging
-import { interiorArmFactor, clearCamera } from './interiorcam.js'; // #1517: een binnenruimte heeft een kortere arm en meubels in de straal
+import { interiorArmFactor, guardInterior } from './interiorcam.js'; // #1517: een binnenruimte heeft een kortere arm en meubels in de straal
 import { probe } from './hitchprobe.js';
 import { hitchlog } from './hitchlog.js';
 import { applyDrunkCamera } from './drunk.js';
@@ -2989,11 +2989,6 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
 }
 
 let lastUpdateWorld = null; // de wereld van het laatste beeld (de herstelsluier van gpuherstel.js vraagt daarvan readyCounts)
-// #1517: de camera uit de meubels van een binnenruimte: de eigen guard van de ruimte (de flat rekent in zijn gedraaide assen), anders de dozen
-function guardInterior(ci, eye, cam) {
-  return ci.guard ? ci.guard(eye, cam) : clearCamera(eye, cam, ci.boxes, { maxY: ci.maxY, minY: ci.minY });
-}
-
 export function update3D(dt, world) {
   lastUpdateWorld = world;
   drainCompileQueue(); // perf-r3: de teller nieuwe programma's per beeld terug en een deel van de compilewachtrij
@@ -3815,8 +3810,7 @@ export function update3D(dt, world) {
     camAnchorPrev = camVeh ? { x: eyeX, y: eyeY, z: eyeZ } : null;
     if (snap) { camBase.set(desiredX, desiredY, desiredZ); camBaseInit = true; }
     else {
-      // #1553: een begrensde stap en nooit door het hoofd van de speler (cammotion.js); een voertuig volgt met anchorCarry
-      const st = followLerpStep(camBase, { x: desiredX, y: desiredY, z: desiredZ }, { x: eyeX, y: eyeY, z: eyeZ }, lerpT, dt, camVeh ? { maxSpeed: Infinity, minArm: 0 } : undefined);
+      const st = followLerpStep(camBase, { x: desiredX, y: desiredY, z: desiredZ }, { x: eyeX, y: eyeY, z: eyeZ }, lerpT, dt, camVeh ? { maxSpeed: Infinity, minArm: 0 } : undefined); // #1553: begrensde stap, nooit door het hoofd (cammotion.js)
       camBase.set(st.x, st.y, st.z);
     }
     // (#463) de getekende stand is de geïnterpoleerde stand: bij snelheid loopt de camera achter
@@ -3832,10 +3826,7 @@ export function update3D(dt, world) {
       }
     }
     // #1517: ook de getekende stand (na de lerp en de muurtrek) blijft uit de meubels van een binnenruimte, met de terugval dichtbij de speler
-    if (world.camInterior && world.camInterior.boxes && world.camInterior.boxes.length && !camVeh && !noCollide) {
-      const q = guardInterior(world.camInterior, [eyeX, eyeY, eyeZ], [camBase.x, camBase.y, camBase.z]);
-      camBase.set(q[0], q[1], q[2]);
-    }
+    if (world.camInterior && world.camInterior.boxes && world.camInterior.boxes.length && !camVeh && !noCollide) camBase.fromArray(guardInterior(world.camInterior, [eyeX, eyeY, eyeZ], [camBase.x, camBase.y, camBase.z]));
     // nooit in de eigen auto of bus, ook niet als een muur hem naar binnen trok
     if (veh && veh.model && !veh.isBoat && !veh.isHeli) {
       const q = camClearOfVehicle(camBase.x, camBase.y, camBase.z, veh);

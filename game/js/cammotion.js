@@ -10,7 +10,7 @@
 import { normalizeAngle } from './util.js';
 
 export const MAX_LOOK_TURN_RAD = 0.5; // een draai per frame boven deze hoek (ruim 28 graden) is een glitch, geen hand
-export const MAX_EVENT_PX = 1500; // een enkele muisbeweging groter dan dit bestaat niet (1500 px in een event = foutieve movementX)
+const MAX_EVENT_PX = 1500; // een enkele muisbeweging groter dan dit bestaat niet (1500 px in een event = foutieve movementX)
 export const MIN_ARM_M = 1.3; // de camera blijft minstens zo ver van het oog (gelijk aan CAM_MIN_DIST in scene3d.js)
 export const MAX_CAM_SPEED = 30; // m/s: sneller beweegt de volgcamera op de grond niet door de lerp (een snee is iets anders)
 

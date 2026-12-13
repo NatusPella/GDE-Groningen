@@ -106,6 +106,11 @@ export function safeCameraSpot(eye, cam, boxes, { pad = CAM_BOX_PAD, maxY = Infi
   return [ex, Math.max(minY, Math.min(maxY, ey + 0.5)), ez]; // vlak boven het oog: de kleine eerstepersoonsterugval
 }
 
+/** De camera uit de meubels van een binnenruimte (world.camInterior): de eigen guard van de ruimte (de flat rekent in zijn gedraaide assen), anders de dozen. */
+export function guardInterior(ci, eye, cam) {
+  return ci.guard ? ci.guard(eye, cam) : clearCamera(eye, cam, ci.boxes, { maxY: ci.maxY, minY: ci.minY });
+}
+
 /** De dozen van de meubels van een indeling (`items` met u, v, w, d, h, y0, solid), in wereldassen: toWorld(u, v) -> [x, z]. */
 export function furnitureBoxes(items, rectOfItem, toWorld, ground = 0, lift = 0) {
   const out = [];
