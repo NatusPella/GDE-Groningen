@@ -758,6 +758,82 @@
           "wacht": 25
         }
       ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-wanted-achtervolging",
+      "titel": "HUD: drie sterren, achtervolging (#995, #1213)",
+      "acties": [
+        {
+          "eval": "world.wanted = 3;"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-wanted-zoeken",
+      "titel": "HUD: zoeken, teller en zoekbalk, minimap met zoekcirkel (#995, #989, #1213)",
+      "acties": [
+        {
+          "eval": "const p = world.player; world.wanted = 2; const o = world.police; o.searching = true; o.searchCenter = { x: p.x + 20, y: p.y }; o.searchRadius = 150;"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "cam": [
+        -6,
+        -8,
+        3
+      ],
+      "kijk": [
+        0,
+        0,
+        1.5
+      ],
+      "id": "hud-nacht-rijden",
+      "titel": "HUD bij schemer (#993)",
+      "klok": 19.5,
+      "acties": [
+        {
+          "klok": 19.5
+        },
+        {
+          "wacht": 20
+        }
+      ]
     }
   ]
 }
