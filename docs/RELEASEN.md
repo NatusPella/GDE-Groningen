@@ -70,7 +70,7 @@ Wat dit niet afdekt, en dus een eigenaarsbesluit is (hier niet gedaan): `desktop
   verplichte AI-code-review) en schrijft één rapport. `desktop/release.sh` verifieert
   dat rapport vóór de build met `--verify`; zonder groen bewijs geen release. Zie
   [docs/RELEASEGATE.md](RELEASEGATE.md).
-- **CI op main.** De Tests-workflow draait sinds #576 ook bij een push naar `main`; op een push alleen de Linux-run (de Windows-run kost dubbele gratis minuten en draait al op elke PR). Zo staat er een groene meting op de commit waaruit getagd wordt.
+- **CI op main.** De Tests-workflow draait sinds #576 ook bij een push naar `main`; op een push alleen de Linux-run (de Windows-run draait alleen op `main`, bij een fork-PR en met de hand; zie docs/ACTIONS.md "Limieten en beleid"). Zo staat er een groene meting op de commit waaruit getagd wordt.
 - **Lokaal vóór de tag.** `desktop/release.sh` draait vóór de versiebump `node scripts/run_tests.mjs` (dezelfde selectie als CI) en stopt bij rood. Nooduitgang voor een hotfix: `GDE_RELEASE_SKIP_TESTS=1`; de uitvoer zegt dan expliciet dat de suite niet gedraaid is.
 - **Tagvalidatie.** `scripts/release_builds.mjs` weigert een tag die niet `^v\d+\.\d+\.\d+$` is (de release 0.55.0 staat zonder `v`; zo'n tag valt niet stil terug op `desktop/package.json` meer).
 - **Hashes.** De Windows-workflow regenereert `SHA256SUMS.txt` na zijn `--clobber`-upload, zodat de hash bij de nieuwe exe hoort en de regel van `gde-world.tgz` blijft staan.
@@ -135,13 +135,15 @@ Bekende valkuilen:
   `gaten_paden_audit.mjs --max=0`) en commit `game/vaarnet_fixes.json` en `game/vaarnet.json`; de wereldfase van de gate
   controleert het met `--check` (zie RELEASEGATE.md, stap 0).
 
-## Kosten (gratis minuten)
+## Kosten en limieten
+
+Op een publieke repo zijn standaard runners gratis; de grens is het aantal gelijktijdige jobs (Free: 20, waarvan 5 macOS; de rest wacht in de wachtrij) en het beleid staat in [ACTIONS.md](ACTIONS.md) "Limieten en beleid". Een release start Windows, macOS, Linux en Android parallel: plan hem niet naast zware beeldruns. De telling hieronder is **historie** van de privé-repo en alleen als maat voor de duur bruikbaar.
 
 Een privé-repo op het Free-plan krijgt **2000 minuten per maand**; Linux telt 1x, Windows 2x, macOS 10x (jobs worden per job naar boven op hele minuten afgerond).
 
 Gemeten (v0.38.1, 21 oktober):
 
-| Workflow | Duur | Afgerond | Factor | Gratis minuten |
+| Workflow | Duur | Afgerond | Factor | Minuten (toen gerekend) |
 |---|---|---|---|---|
 | `linux-release.yml` | 6,1 min | 7 | 1 | 7 |
 | `android-release.yml` (koude cache) | 6,6 min | 7 | 1 | 7 |
@@ -151,9 +153,9 @@ Gemeten (v0.38.1, 21 oktober):
 
 Die 3 tot 6% geldt bij één release per keer; op 9 november stapelden meerdere releases op één dag op en was het budget daarna op. macOS is bijna al het verbruik: draai die dus niet voor proefjes (`--only linux,android`). Een mislukte stage-stap (Android, eerste poging: 4,5 min) telt ook mee.
 
-**Stand 13 november 2026:** de repo is publiek en Actions is gratis, dus dit is geen beperking meer. Alle releases v0.60.1 t/m v0.60.7 hebben de vier platformbijlagen. De oude teller hieronder (2000 gratis minuten, platformbijlagen alleen op v0.60.0) is historie van vóór de publicatie.
+**Stand 13 november 2026:** de repo is publiek en Actions is gratis, dus dit is geen beperking meer. Alle releases v0.60.1 t/m v0.60.7 hebben de vier platformbijlagen. De oude teller hierboven (2000 minuten, platformbijlagen alleen op v0.60.0) is historie van vóór de publicatie.
 
-Waarom niet alles in Actions? Windows lokaal blijft de snelste en goedkoopste keus: de exe bouwt hier in een paar minuten uit de kaart die toch al op deze machine staat, en in Actions kost hij 2x (10 gratis minuten). `windows-release.yml` is de reserve en de weg naar een Windows-build zonder deze pc (op een andere computer: `release.sh` hoeft er dan niet te draaien, alleen `gh workflow run`). De provinciebouw (ca. 15 min en veel RAM, uit `data/cache`) kan niet op een runner. Dus: **Windows en de wereld lokaal (Windows in Actions als reserve), macOS, Linux en Android in Actions** — zolang er minuten zijn. Nu de limiet op is: alleen Windows lokaal, en de platformbijlagen na de reset of aankoop. Een Linux-build lokaal kan nog steeds: `npm run release -- current --linux`, bijvoorbeeld als de Actions-minuten op zijn (`gh api /repos/NatusPella/GDE-Groningen/actions/runs` toont het verbruik; Instellingen > Billing de rest).
+Waarom niet alles in Actions? Windows lokaal blijft de snelste en goedkoopste keus: de exe bouwt hier in een paar minuten uit de kaart die toch al op deze machine staat, en in Actions duurt hij langer en telt hij op een privé-repo 2x. `windows-release.yml` is de reserve en de weg naar een Windows-build zonder deze pc (op een andere computer: `release.sh` hoeft er dan niet te draaien, alleen `gh workflow run`). De provinciebouw (ca. 15 min en veel RAM, uit `data/cache`) kan niet op een runner. Dus: **Windows en de wereld lokaal (Windows in Actions als reserve), macOS, Linux en Android in Actions** — zolang er minuten zijn. Nu de limiet op is: alleen Windows lokaal, en de platformbijlagen na de reset of aankoop. Een Linux-build lokaal kan nog steeds: `npm run release -- current --linux`, bijvoorbeeld als de Actions-minuten op zijn (`gh api /repos/NatusPella/GDE-Groningen/actions/runs` toont het verbruik; Instellingen > Billing de rest).
 
 ## ARM64 later aanzetten
 
@@ -162,7 +164,7 @@ Nu bouwen we alleen x64 (Windows en Linux), macOS universal (arm64 en x64 in é�
 - `windows-release.yml`: `electron-builder --win portable --arm64` (cross-build op `windows-latest`, alleen de portable) geeft `GDE-Groningen-<v>-windows-arm64-portable.exe`;
 - `linux-release.yml`: `electron-builder --linux --arm64` (cross-build op `ubuntu-latest`) geeft `GDE-Groningen-<v>-aarch64.AppImage` en `.tar.gz`;
 - aanzetten: `node scripts/release_builds.mjs --arm64` (of `gh workflow run windows-release.yml -f tag=vX.Y.Z -f arm64=true`). Het script zet de uitleg welke variant je nodig hebt (x64 voor een gewone pc, ARM64 voor Snapdragon of een Raspberry Pi) alleen in de notities als de bijlagen er echt staan.
-- Extra kosten per release: Windows-ARM ca. 5 min x 2 = 10, Linux-ARM ca. 6 min x 1 = 6 gratis minuten (geschat uit de x64-runs).
+- Extra kosten per release: Windows-ARM ca. 5 min x 2 = 10, Linux-ARM ca. 6 min x 1 = 6 factor-minuten, op de publieke repo gratis (geschat uit de x64-runs).
 
 **De ARM-paden zijn niet getest**: niet op Electron 44 gebouwd in een run en niet op echte ARM-hardware gestart. Controleer bij het eerste gebruik dat de build slaagt en dat de bestandsnamen kloppen (`--config.portable.artifactName` bij Windows, `--config.linux.artifactName` bij Linux).
 

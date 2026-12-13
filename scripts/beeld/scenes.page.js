@@ -132,6 +132,23 @@ async function bsMain() {
         M.cine.playMissionIntro(world, s.intro || { title: s.titel, kicker: '', lines: [], objective: '' });
         await wacht(s.beelden || 90);
         await acties(s.acties);
+      } else if (s.soort === 'benchmark') {
+        // #1173: het keuzescherm van de prestatietest, met het scherm eroverheen zoals het pauzemenu dat doet 
+        const d = plek(s.plek);
+        placePlayer(d.x, d.y);
+        hud(true);
+        await rustig();
+        const BU = await import('/js/benchmarkui.js');
+        const p = BU.showBenchmarkChoice({ preset: 'hoog', presetLabel: 'Hoog' });
+        await wacht(s.beelden || 40);
+        extra.paneel = !!document.querySelector('#bench-choice:not([hidden]) .bm-paneel');
+        extra.gekozen = [...document.querySelectorAll('#bench-choice .is-gekozen')].map((e) => e.dataset.groep + ':' + e.dataset.id);
+        extra.chips = [...document.querySelectorAll('#bench-choice .bm-keuze')].filter((e) => e.querySelector('.bm-meta')).length + '/' + document.querySelectorAll('#bench-choice .bm-keuze').length;
+        await png(s.id);
+        const c = document.querySelector('#bench-choice [data-act="cancel"]'); if (c) c.click();
+        await Promise.race([p, sleep(1500)]);
+        uit.scenes[s.id] = { ok: true, ms: Math.round(rt.now() - t0), ...extra };
+        continue;
       } else throw new Error('onbekende soort: ' + s.soort);
       await png(s.id);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }

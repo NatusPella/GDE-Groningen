@@ -15,7 +15,7 @@
 #   2. bouwen       npm run stage, gde-world.tgz (zoals desktop/release.sh --world) en SHA256SUMS.
 #   3. testen       province_test, world_eigenaar, prop_conflict_audit --strict, ring_probe en de
 #                   wereldtests van run_tests.mjs op die wereld.
-# Gratis en onbeperkt op een publieke repo (besluit eigenaar, 12-12). Een job mag 6 uur duren.
+# Gratis op een publieke repo (besluit eigenaar, 12-12); de grens is het aantal gelijktijdige jobs (docs/ACTIONS.md). Een job mag 6 uur duren.
 name: world-build
 
 on:
@@ -68,7 +68,7 @@ on:
   # bij een wijziging aan de wereldbouw op main (niet bij elke commit: dit kost een paar uur)
   push:
     # ci/actions: de proefbranch waarop deze workflow wordt beproefd (een nieuwe workflow is pas met de hand te starten als hij op main staat)
-    branches: [main, 'ci/**']
+    branches: [main, 'ci/integratie', 'ci/actions']
     paths:
       - 'game/js/worldbuilder.js'
       - 'game/js/gdt.js'
@@ -154,7 +154,7 @@ jobs:
         with:
           name: gde-province-cache
           path: uit/*
-          retention-days: 30
+          retention-days: 7
 
   bouwen:
     name: Wereld bouwen
@@ -216,7 +216,7 @@ jobs:
         with:
           name: gde-world
           path: uit/*
-          retention-days: 30
+          retention-days: 7
           compression-level: 0
 
   testen:
@@ -317,7 +317,7 @@ jobs:
         with:
           name: wereldrapport-${{ strategy.job-index }}
           path: rapport/*.json
-          retention-days: 14
+          retention-days: 7
 
   # Alleen de eigenaar publiceert (constitutie 8): hetzelfde environment als de release-workflows.
   publiceren:

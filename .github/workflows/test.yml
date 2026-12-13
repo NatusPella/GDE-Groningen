@@ -3,7 +3,7 @@
 # (run_tests.mjs --shard=i/4: de statische poorten en de syntaxcheck zitten in deel 1, de tests
 # worden om de beurt verdeeld, trage eerst). Elk deel schrijft een JSON-rapport; de laatste job
 # (rapport) voegt ze samen tot één samenvatting op de runpagina en een artifact "testrapport".
-# De repo is publiek: Actions-minuten zijn gratis en onbeperkt (besluit eigenaar, 12-12).
+# De repo is publiek: standaard runners zijn gratis (besluit eigenaar, 12-12); de grens is het aantal gelijktijdige jobs (max 20, docs/ACTIONS.md).
 # Geen geheimen of externe diensten; alleen de standaard Actions. De stage-stap
 # haalt three.js en lettertypen op bij jsDelivr/Google Fonts (zoals elke build).
 # Lokaal: node scripts/run_tests.mjs   (zie docs/ACTIONS.md)
@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows kost evenveel gratis minuten, maar alleen op main, bij een fork-PR en met de hand: een gewone
+        # Windows draait alleen op main, bij een fork-PR en met de hand: een gewone
         # branchpush dekt Linux (de Windows-run vangt padverschillen en hoeft niet bij elke commit).
         os: ${{ (github.ref == 'refs/heads/main' || github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')) && fromJSON('["ubuntu-latest","windows-latest"]') || fromJSON('["ubuntu-latest"]') }}
         shard: [1, 2, 3, 4]
@@ -122,7 +122,7 @@ jobs:
           name: testrapport-${{ matrix.os }}-deel${{ matrix.shard }}
           path: rapport/*.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
   # Eén samenvatting over alle delen, en één poort die rood is als een deel rood is.
   rapport:
@@ -153,4 +153,4 @@ jobs:
         with:
           name: testrapport
           path: rapport
-          retention-days: 30
+          retention-days: 7

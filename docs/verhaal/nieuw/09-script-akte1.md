@@ -692,6 +692,7 @@ TESSA: Wat krijg je van ons? [NIEUW]
 HIDDE: Niks. Het fietsendepot bij het station zoekt handen. Oranje label is weg ermee. [NIEUW]
 
 ## [M06.0] Thuis wachten tot middernacht – Stad, Paddepoel – te voet
+(regie: Naamkaart: HENK, Garage Knalpot, bij zijn eerste regel.)
 (regie: zondag 16 augustus, bijna twaalf uur 's nachts. De flat, de lift, de bank.)
 TESSA: Nog een kwartier. [NIEUW]
 TESSA: Wachten is het ergste deel van een kraak. [BEHOUDEN]

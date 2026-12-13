@@ -394,6 +394,7 @@
           "eval": "window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); await new Promise(r=>setTimeout(r,380));"
         }
       ]
-    }
+    },
+    { "id": "benchmark-keuze", "titel": "Prestatietest, keuzescherm (#1173): chips bij Volledig en Kort, geen tweede geselecteerde kaart, geen hint erdoorheen", "soort": "benchmark", "plek": "thuis" }
   ]
 }

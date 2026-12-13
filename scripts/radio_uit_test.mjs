@@ -24,6 +24,7 @@ import { programmeAt, normalizeRadio, STATION_NAME } from '../game/js/musicpick.
 import { radioDialPages, radioDialRow, radioDialResult, createNKey, radioPassenger, PASSENGER_TEXT } from '../game/js/radiocontrol.js';
 import { outsideState, enterVehicle, exitVehicle, rememberChoice, cleanRemembered, radioNotice, hudName } from '../game/js/radiovehicle.js';
 import { channelById, channelStatus, listChannels, openChannels, nextChannel, validChannel, programmeFor, isUnlocked, DEFAULT_CHANNEL } from '../game/js/radiochannels.js';
+import { createStadionAuto } from '../game/js/footballradio.js';
 import { cardModel, createSettle, tapAction, wheelSlowStep, IDENT_SETTLE_S, SHARE_SETTLE_S } from '../game/js/radiocard.js';
 
 const AUDIO = new URL('../game/js/audio/scenario.js', import.meta.url);
@@ -230,6 +231,8 @@ function loadRadio({ document: doc } = {}) {
     normalizeRadio,
     createManifestStore: () => ({ ensure: () => {}, tracks: () => [], onReady: () => {} }),
     STATION_NAME,
+    // Stadion FM bij het voetbal (#1496): de echte automatische keuze; het voetbal zelf en het pauzemenu zijn nep (hier wordt niet gevoetbald)
+    createStadionAuto, setStadionRadio: () => {}, footballContext: () => false, isPauseMenuOpen: () => false, getPauseMenuTab: () => null,
   };
   const names = Object.keys(stubs);
   const factory = new Function(...names, body + '\nreturn { updateRadio, radioKeyBlocked, setRadio, radioIsOn, radioPlaying: () => playing };');

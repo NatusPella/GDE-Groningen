@@ -33,14 +33,14 @@ import { storedLookOf } from './vehiclelookstore.js';
 import { applyCarry } from './cutscenegrip.js';
 import { DECOR_MAKERS, shadowDisc } from './storyprops.js';
 import { facadeSnapDef } from './facadesnap.js';
-import { compileScene, fitAnchor, resolveTime, shotPoints, roadPathDef } from './cutscript.js';
+import { compileScene, fitAnchor, resolveTime, shotPoints, roadPathDef, GEZICHT_VAN_MOOD } from './cutscript.js';
 import { posesFromScene } from './cutsceneready.js'; // #1354: de camerastanden en acteursplekken voor de poort van tegel-klaar
 import { jumpsFromScene } from './cutscenewarm.js';
 import { sceneSamples, isRealSet } from './realsets.js';
 import { roofAt } from './camerapath.js';
 import { createCamGuard, nudgeFromWalls } from './camguard.js';
 import { animateActor, beginSceneActors, setVoiceLevelSource, primeActorPose } from './actoranim.js';
-import { buildModularFromAppearance, modularReady, mensenFase, modularSeatContact } from './modularpeople.js';
+import { buildModularFromAppearance, modularReady, setModularMood, mensenFase, modularSeatContact } from './modularpeople.js';
 import { FLAGS } from './devflags.js';
 import { voiceLevel } from './audio.js';
 
@@ -355,7 +355,9 @@ function buildScriptRun(def, scene, anchor, env = null, w = null, noKit = false)
         m.rotation.set(0, -st.a, 0);
         if (m.userData.shadow) m.userData.shadow.visible = !st.sit;
         if (st.sit) seatedFrame(m, st, t);
-        else animateActor(m, { anim: onceAnim(gestureState, id, st.anim, t, !!st.speaking), speed: st.speed, gaze: st.gaze, t, dt, rol: rolVan(id), voiced: st.speaking !== false });
+        else animateActor(m, { anim: onceAnim(gestureState, id, st.anim, t, !!st.speaking), speed: st.speed, gaze: st.gaze, t, dt, rol: rolVan(id), speaking: !!st.speaking, voiced: st.speaking !== false });   // speaking: de mond beweegt bij elke stemregel, ook als het lichaam een gebaar speelt (#1311, #1515)
+        // de stemming van het gezicht (#1311): mond en wenkbrauwen van de modulaire mens volgen de mood-cue; zonder cue blijft het basisgezicht
+        if (m.userData.qRig && m.userData.qLod === 0) { const want = st.mood && st.mood !== 'neutraal' ? GEZICHT_VAN_MOOD[st.mood] : (m.userData.qMoodBase || m.userData.qLook.mood || 'neutraal'); if (want && setModularMood(m, want)) m.userData.qMoodCue = true; }
         // pose-clips (poseclips.js): a function of the scene time, on top of the base pose; moving, seated or carrying people only use their upper body
         if (st.clips && st.clips.length) applyClipsHuman(m.userData, st.clips, { upper: !!st.sit || st.speed > 0.05 || !!st.carrying });
       }

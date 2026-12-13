@@ -155,6 +155,7 @@ TAMMO: Zwaaien we terug? [NIEUW]
 TESSA: Altijd. [NIEUW]
 
 ## [N5.2] De akte bij de notaris – Hogeland, Warffum – notariskantoor
+(regie: Naamkaart: DE NOTARIS bij zijn eerste regel.)
 (regie: middag, een paar dagen later. Een notariskantoor in Warffum met een lange tafel en een klok die te hard tikt. Tante Aaltje zit met haar map ZEKER; de notaris zet zijn bril op. Tammo en Tessa zitten naast elkaar.)
 NOTARIS: Dan de akte. Hindrik de Jong schenkt hoeve Zeldenrust aan zijn neef Tammo en aan Tessa, die zijn koeien begreep. [NIEUW]
 TAMMO: Aan ons? [NIEUW]

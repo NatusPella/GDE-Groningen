@@ -2,7 +2,7 @@
 
 > **Naslag** (#1505). De regels voor releasen staan in [`.specs-fire/standards/publicatie.md`](../.specs-fire/standards/publicatie.md) en [RELEASEN.md](RELEASEN.md); dit document zegt welke workflows er zijn en hoe je ze start.
 
-De repo is publiek, dus Actions-minuten zijn gratis en onbeperkt (besluit eigenaar, 12-12). Het uitgangspunt: wat de pc tijd, schijf of tokens kost, draait in Actions. Elke job heeft een tijdslimiet (maximaal 6 uur), een `concurrency`-groep die een oudere run van dezelfde branch annuleert, en npm-caching (`actions/setup-node` met `cache: npm`).
+De repo is publiek (sinds 21-11), dus de standaard GitHub-hosted runners (Linux, Windows, macOS) zijn gratis; minuten tellen niet tegen een maandbudget (besluit eigenaar, 12-12). Wat wél beperkt is, staat onder "Limieten en beleid". Het uitgangspunt: wat de pc tijd, schijf of tokens kost, draait in Actions. Elke job heeft een tijdslimiet (maximaal 6 uur), een `concurrency`-groep die een oudere run van dezelfde branch annuleert, en npm-caching (`actions/setup-node` met `cache: npm`).
 
 `gh` staat op Windows op `"/c/Program Files/GitHub CLI/gh.exe"`. Een nieuwe workflow is pas met `gh workflow run` te starten als hij op `main` staat; daarvoor hebben `world-build` en `smoke-windows` een push-trigger op de proefbranch `ci/actions` (`git push origin <branch>:refs/heads/ci/actions`; die branch blijft staan).
 
@@ -10,14 +10,46 @@ De repo is publiek, dus Actions-minuten zijn gratis en onbeperkt (besluit eigena
 
 | Workflow | Start | Doet | Duur (gemeten) |
 |---|---|---|---|
-| `test.yml` (Tests) | elke push naar elke branch, fork-PR's, met de hand | de volledige testsuite in 4 delen + rapport | zie onder |
+| `test.yml` (Tests) | beleid: push naar `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits`; fork-PR's; met de hand | de volledige testsuite in 4 delen + rapport | zie onder |
 | `world-build.yml` | met de hand; push naar `main` die de wereldbouw raakt | ruwe OSM-data, wereld bouwen, wereldtests, `gde-world.tgz` | zie onder |
 | `smoke-windows.yml` | met de hand | gestagede build met een wereld starten in Electron op Windows (`GDE_DEV=1`, wegwerpprofiel) | ca. 2,5 min |
-| `beeld.yml` | met de hand; push naar `ci/**` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
+| `beeld.yml` | met de hand; beleid: push naar `ci/beeld-*` en `ci/integratie` | scenes uit `scripts/beeld/scenes.json` in Electron onder Xvfb naar screenshots, artifact `beeld` (zie Beeldservice) | nog niet gemeten |
 | `release.yml` (Release) | een tag `vX.Y.Z` (echt), `vX.Y.Z-proef.N` (proef), een push naar `ci/release-proef` (droogloop), of met de hand | de hele release: controles, gate-bewijs, tests, wereld, vier platformbuilds, notities, pre-release, updatebestand, comment op #116, Pages | zie "Release" |
 | `zware-audits.yml` (Zware audits) | push naar `main` en met de hand | `drive_audit`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit` en de Electron-verhaaltest onder Xvfb, niet-blokkerend | zie "Zware audits" |
 | `windows-release.yml`, `mac-release.yml`, `linux-release.yml`, `android-release.yml` | met de hand (terugval via `scripts/release_builds.mjs`) of aangeroepen door `release.yml` | de platformbuilds van een bestaande release, of (aangeroepen) als artifact in de run | zie RELEASEN.md |
 | `pages-deploy.yml`, `pages.yml`, `android-branch.yml` | met de hand; `pages-deploy.yml` ook aangeroepen door `release.yml` | publicatie van de webversie en de Android-branchbouw | zie RELEASEN.md |
+
+## Limieten en beleid
+
+Gelezen op docs.github.com (13-12; de getallen kunnen veranderen, lees de bron opnieuw voor je erop bouwt): [Actions limits](https://docs.github.com/en/actions/reference/limits) en [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+**Kosten.** Op een publieke repo zijn de standaard runners (`ubuntu-latest`, `windows-latest`, `macos-latest`) gratis; de oude telling van 2000 minuten per maand met factoren (Linux 1x, Windows 2x, macOS 10x) gold voor de privé-repo en is historie. *Larger runners* worden altijd betaald en gebruiken we niet: zet nooit een `runs-on` met een groot-runnerlabel in een workflow.
+
+**Limieten die wel tellen (Free-plan).**
+
+| Limiet | Waarde | Gevolg voor ons |
+|---|---|---|
+| Gelijktijdige jobs | 20, waarvan hooguit 5 macOS | Wat erboven komt staat in de wachtrij (`queued`); dat gaf uren wachten. Dit is de echte beperking |
+| Duur van een job | 6 uur | `world-build` (ca. 1 uur 55 min klokduur) past ruim |
+| Duur van een run | 35 dagen | geen probleem |
+| Matrix | 256 jobs per run | `test.yml` gebruikt 4 of 8 |
+| Re-runs van een run | 50 | niet opnieuw proberen in een lus |
+| Nieuwe workflow-runs | 500 per 10 s per repo | geen scripts die tientallen runs tegelijk starten |
+| Artifact-opslag | 500 MB op Free | **Onzeker of dit voor publieke repo's geldt**; we staan op ca. 51 GB (13-12) zonder dat dit tot nu toe een weigering gaf. Behandel het als een mogelijke grens en houd artifacts klein en kort |
+| Cache | 10 GB per repo | We zaten op 10,8 GB: GitHub verwijdert dan de oudste caches, ook de ruwe-data-cache van `world-build` (die bouwt dan opnieuw uit Geofabrik of het vastgepinde release-asset). Ook de cache heeft rate limits |
+
+**Beleid (vanaf 13-12).**
+
+1. **Wanneer wat draait.** `test.yml` alleen op `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits` (en fork-PR's en met de hand); `beeld.yml` alleen op `ci/beeld-*` en `ci/integratie`; de meetmachine (en perf) alleen op `ci/meting-*`; `world-build.yml` alleen op `main`, `ci/integratie` en `ci/actions`. Squadbranches draaien dus geen volledige suite: dat doet de coördinator op `ci/integratie`. De triggers in de `.yml`-bestanden volgen dit beleid; wijkt een bestand af, dan is het bestand de stand van nu en dit beleid het doel.
+2. **Pushen in batches.** De coördinator pusht squadbranches niet allemaal tegelijk. Voor een batch: `node scripts/ci/actions_slots.mjs --max=14` (telt de lopende en wachtende jobs; exit 0 = ruimte, 1 = vol; `--repo=owner/naam` en `GH=<pad naar gh>` kunnen). Een push naar dezelfde ref annuleert zijn lopende run (`concurrency`): push dus niet terwijl een run van die branch loopt, anders gaat het werk van die run verloren.
+3. **Weinig parallelle jobs.** Elke workflow houdt zijn aantal gelijktijdige jobs laag: geen grotere matrix dan nodig, en de goedkope controles eerst (`needs:`), zodat een rode statische poort de dure jobs niet start.
+4. **Artifacts en caches kort.** `retention-days`: grote artifacts (wereld, ruwe-data-cache) 7 dagen, `testrapport` en `beeld` 7, `meetmachine-*` 7 en de referentie 30; releasebijlagen in een run (de platformbuilds) blijven 14 dagen. Ruim oude artifacts en caches op (`gh api -X DELETE repos/NatusPella/GDE-Groningen/actions/artifacts/<id>`, `gh cache list` en `gh cache delete`); de wereld voor de gate en de zware audits komt dan uit het release-asset (`scripts/ci/fetch_world.sh` valt daarop terug).
+5. **Een release start alles tegelijk.** Een tag draait Windows, macOS, Linux en Android parallel (na `tests` en `wereld`). macOS mag maar 5 jobs tegelijk: plan een release dus niet naast zware beeldruns of een batch pushes, en start ook geen tweede release.
+6. **Een mislukte run mailt de eigenaar.** Houd runs daarom niet onnodig rood: een meetfout of een niet-blokkerende audit maakt de run niet rood (zie "Wanneer een run rood wordt"). Branches die geen volledige suite draaien mailen ook niet.
+
+### Wanneer een run rood wordt
+
+GitHub mailt de eigenaar bij elke mislukte run. Beleid: rood betekent dat er iets stuk is, niet dat een meting of audit een slecht cijfer gaf. Rood: een falende test in `test.yml` (op de branches waar hij draait), een mislukte bouw of publicatie in een release, een workflowfout. Niet rood: de zware audits (`continue-on-error`, de uitslag staat in het rapport), de zachte wereldtests van `world-build.yml` (`zacht: true`) en de meetmachine (fps onder een drempel, afwijkingen in de beeldregressie: de uitslag staat in de samenvatting en het artifact, de run blijft groen). Meet een onderdeel niets, dan is dat wel een fout. Wie een workflow toevoegt, volgt dit; de bestaande workflows volgen het beleid waar ze de uitslag niet al zo melden (de meetmachine-stap meldt een drempeloverschrijding nu nog met exit 1, tot de coördinator dat omzet).
 
 ## Release (`release.yml`)
 
@@ -53,16 +85,16 @@ De coördinator zet alleen een tag; Actions doet de rest (#1505). Voor een echte
 
 ## Zware audits (`zware-audits.yml`)
 
-Bij een push naar `main` (en met de hand) draaien de wereldchecks die niet in `test.yml` zitten, elk als eigen job met `continue-on-error` (niet-blokkerend): `drive_audit --strict`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit`, en de Electron-verhaaltest. Ze bouwen de wereld niet opnieuw (dat doet `world-build.yml` bij een wijziging aan de wereldbouw): `scripts/ci/fetch_world.sh` neemt de nieuwste geslaagde `world-build`-run (artifacts `gde-world` en `gde-province-cache`, 30 dagen) of het asset van de nieuwste release; zonder ruwe data melden `ring_probe` en `province_test` "SKIP". De taak `Rapport` zet de uitslag per taak in de samenvatting; logs staan in de artifacts `auditrapport-<taak>`. Handmatig: `gh workflow run zware-audits.yml --ref main -f alleen=drive_audit -f wereld_run=<id>`.
+Bij een push naar `main` (en met de hand) draaien de wereldchecks die niet in `test.yml` zitten, elk als eigen job met `continue-on-error` (niet-blokkerend): `drive_audit --strict`, `network_drive_test`, `ring_probe`, `province_test`, `junction_sim_test`, `seat_audit`, en de Electron-verhaaltest. Ze bouwen de wereld niet opnieuw (dat doet `world-build.yml` bij een wijziging aan de wereldbouw): `scripts/ci/fetch_world.sh` neemt de nieuwste geslaagde `world-build`-run (artifacts `gde-world` en `gde-province-cache`, 7 dagen) of het asset van de nieuwste release; zonder ruwe data melden `ring_probe` en `province_test` "SKIP". De taak `Rapport` zet de uitslag per taak in de samenvatting; logs staan in de artifacts `auditrapport-<taak>`. Handmatig: `gh workflow run zware-audits.yml --ref main -f alleen=drive_audit -f wereld_run=<id>`.
 
 **Verhaaltest onder Xvfb.** Linux-runner, Electron uit `npm ci`, `xvfb-run` met software-GL (`--no-sandbox --in-process-gpu`), `--story-test` met `GDE_STORY_WERELDCONTROLES=0` zoals `test_all.mjs`. Een PASS bewijst dat het verhaal doorloopt en geen NaN-geometrie geeft; het bewijst niets over framesnelheid of echte GPU's.
 
 ## Tests (`test.yml`)
 
 - Draait `node scripts/run_tests.mjs --shard=<i>/4` in een matrix van vier delen. Deel 1 doet de statische poorten (syntaxcheck van alle JS, `voice_coverage`, `spec_check`, `rules_audit`, ...), de geheimenscan en de Python-tests; de ruim 2100 `*_test.mjs` zijn om de beurt verdeeld, de trage eerst. Zonder `--shard` doet `run_tests` alles, zoals lokaal en in `release.sh`.
-- Linux bij elke push. Windows (zelfde vier delen) alleen op `main`, bij fork-PR's en met `workflow_dispatch`.
+- Beleid: alleen op `main`, `ci/integratie`, `ci/release-proef` en `ci/zware-audits` (zie "Limieten en beleid"). Linux altijd (vier delen); Windows (zelfde vier delen) alleen op `main`, bij fork-PR's en met `workflow_dispatch`, samen dus hooguit 8 gelijktijdige jobs.
 - Stage zonder wereld (`npm run stage -- --no-world`): de wereldtests slaan zichzelf over (`SKIP needs-world`); die draaien in `world-build.yml`.
-- Rapport: elk deel schrijft een JSON (`--json`) en een Markdown-samenvatting in de job-summary (`scripts/ci/test_summary.mjs`: totalen, mislukte tests met uittreksel, flaky, traagste). De job `Rapport` voegt alle delen samen (summary en artifact `testrapport`, 30 dagen) en is rood als een deel rood is.
+- Rapport: elk deel schrijft een JSON (`--json`) en een Markdown-samenvatting in de job-summary (`scripts/ci/test_summary.mjs`: totalen, mislukte tests met uittreksel, flaky, traagste). De job `Rapport` voegt alle delen samen (summary en artifact `testrapport`, 7 dagen) en is rood als een deel rood is.
 - Handmatig: `gh workflow run test.yml --ref <branch> -R NatusPella/GDE-Groningen`.
 
 ## Wereld bouwen (`world-build.yml`)
@@ -70,7 +102,7 @@ Bij een push naar `main` (en met de hand) draaien de wereldchecks die niet in `t
 De wereld (`game/world`, niet in git) komt uit `data/cache/province` en `data/cache/province-drenthe`, de pakketten van `scripts/world/extract_province.py` uit de Geofabrik-extracten van Groningen en Drenthe (ODbL, openbare leesbare data; docs/PROVINCIE-PLAN.md). Drie jobs:
 
 1. **Ruwe data.** Bron in deze volgorde: de Actions-cache `province-cache-<ruwe_sleutel>`; een vastgepind release-asset `gde-province-cache.tgz` (invoer `ruwe_release` = tag); anders vers uit Geofabrik (alleen bij een koude cache; `-latest` verandert per dag). De afgeleide pakketten staan daarna als artifact `gde-province-cache` (met sha256), zodat een bouw te herhalen is.
-2. **Bouwen.** Dezelfde stap als lokaal, `npm run stage` (zonder `--no-world`), daarna `gde-world.tgz` met `tar czf -C desktop/build/game world` (zoals `release.sh --world`), `SHA256SUMS-wereld.txt` en `SHA256SUMS-bestanden.txt` (sha256 per tegelbestand, om twee bouwen bit-voor-bit te vergelijken). Artifact `gde-world` (30 dagen).
+2. **Bouwen.** Dezelfde stap als lokaal, `npm run stage` (zonder `--no-world`), daarna `gde-world.tgz` met `tar czf -C desktop/build/game world` (zoals `release.sh --world`), `SHA256SUMS-wereld.txt` en `SHA256SUMS-bestanden.txt` (sha256 per tegelbestand, om twee bouwen bit-voor-bit te vergelijken). Artifact `gde-world` (7 dagen).
 3. **Testen** (invoer `testen`, standaard aan): `province_test`, `world_eigenaar` + `prop_conflict_audit --strict` + `prop_conflict_audit_test`, `ring_probe` en de wereldtests van `run_tests.mjs` (3 delen), elk als eigen job tegen de gebouwde wereld, met `GDE_PROVINCE_SRC`.
 
 Starten: `gh workflow run world-build.yml --ref main -R NatusPella/GDE-Groningen [-f ruwe_sleutel=v2] [-f ruwe_release=<tag>] [-f testen=false]`. Een nieuwe `ruwe_sleutel` haalt de extracten opnieuw op. Een gebouwde wereld hergebruiken: `gh run download <run-id> -n gde-world`.
@@ -87,7 +119,7 @@ Starten: `gh workflow run smoke-windows.yml --ref main -R NatusPella/GDE-Groning
 
 ## Beeldservice (`beeld.yml`, #1300, #1301, #1505)
 
-Een gedeelde machine die beelden maakt, zodat geen squad zelf een Electron hoeft te starten (één Electron tegelijk, schijf en slot). De workflow draait Electron onder Xvfb op een Linux-runner (`GDE_DEV=1`, wegwerpprofiel in de uitvoermap, `--no-sandbox --in-process-gpu`, software-GL), speelt de scenes uit [`scripts/beeld/scenes.json`](../scripts/beeld/scenes.json) af en bewaart per scene een screenshot, `overzicht.html` (één raster met titel en eventuele fout per beeld) en `uitslag.json` als artifact `beeld` (14 dagen), plus `beeld-logs` (run.log, electron.log).
+Een gedeelde machine die beelden maakt, zodat geen squad zelf een Electron hoeft te starten (één Electron tegelijk, schijf en slot). De workflow draait Electron onder Xvfb op een Linux-runner (`GDE_DEV=1`, wegwerpprofiel in de uitvoermap, `--no-sandbox --in-process-gpu`, software-GL), speelt de scenes uit [`scripts/beeld/scenes.json`](../scripts/beeld/scenes.json) af en bewaart per scene een screenshot, `overzicht.html` (één raster met titel en eventuele fout per beeld) en `uitslag.json` als artifact `beeld` (7 dagen), plus `beeld-logs` (run.log, electron.log).
 
 **Gebruik door een agent** (een agent pusht niet: de coördinator zet je branch als `ci/<naam>` op de remote; een push naar `ci/**` start de workflow vanzelf met alle scenes):
 
@@ -103,6 +135,8 @@ De CLI start `gh workflow run beeld.yml`, wacht (elke 30 s, standaard hooguit 90
 
 **Een scene toevoegen** is een object in `scripts/beeld/scenes.json`, zonder code: `id` (bestandsnaam), `titel`, `soort` (`wereld`, `menu`, `rijden`, `winkel`, `cutscene`), `plek` (`thuis`, `{landmark:"Grote Markt"}` of `{x,y}` in spelmeters), `cam` en `kijk` als `[dx,dy,dz]` ten opzichte van de plek, en `acties`: `{toets:"e"}`, `{wacht:30}` (beelden), `{klok:20}`, `{weer:"regen"}`, `{eval:"..."}` (alleen in dev-runs; de hulpfuncties staan op `window.__clip`). `node scripts/beeld_test.mjs` keurt de lijst; de workflow draait die test eerst. Voor een eigen soort scene: `scripts/beeld/scenes.page.js` (gebouwd op `scripts/trailer/lib/clip.page.js`, dezelfde helpers als de beeldregressie).
 
+**Wat een push draait (slim).** Een push naar ci/** draait niet alle scenes: scripts/beeld/select.mjs vergelijkt scripts/beeld/scenes.json met de merge-base met origin/ci/integratie en kiest (a) de scenes die jouw branch nieuw maakte of wijzigde, plus (b) twee vaste rooktest-scenes (ppartement, hud-lopen); is er niets nieuw, dan alleen de twee. Een wijziging aan de algemene velden (preset, ormaat, klok, weer) telt als alles. Alles draait op ci/integratie zelf en bij een handmatige start zonder scenes-invoer; een handmatige start met scenes=a,b doet precies die scenes. Wil je een bestaande scene tóch zien, start dan met de hand of pas die scene aan (een gewijzigde scene telt als nieuw). Test: scripts/beeld_test.mjs.
+
 **Een scene aanvragen of toevoegen als squad.** Zet een object in scripts/beeld/scenes.json op je eigen branch (kopieer een bestaande scene van dezelfde soort; plek en cam zijn de enige verplichte velden, 
 ode scripts/beeld_test.mjs keurt het, ook de preset: quality is laag, middel of hoog, een onbekende waarde liet het pauzemenu crashen). Laat de coördinator de branch als ci/<naam> pushen en draai dan 
 ode scripts/beeld/run.mjs --ref=ci/<naam> --scenes=<jouw-id>. Voor een scene die een eigen handeling nodig heeft: cties (toets, wacht, klok, weer, eval) of een nieuwe soort in scripts/beeld/scenes.page.js. Looptijd: ca. 30 tot 80 s per scene op de runner; 
@@ -112,20 +146,29 @@ aSettle en settle bovenaan scenes.json bepalen hoeveel beelden na het laden word
 
 ## Meetmachine (`meetmachine.yml`, #1300, #1301, #1302, #1284)
 
-De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Linux-runner, Electron onder Xvfb, elk onderdeel als eigen leg van een matrix en elk met een eigen artifact (`meetmachine-<onderdeel>`, 14 dagen). Alleen met de hand te starten door de eigenaar: `gh workflow run meetmachine.yml --ref <branch> -f onderdelen=fps,regressie [-f wereld_run=<id>] -R NatusPella/GDE-Groningen`.
+De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Linux-runner, Electron onder Xvfb, elk onderdeel als eigen leg van een matrix en elk met een eigen artifact (`meetmachine-<onderdeel>`, 7 dagen). Alleen met de hand te starten door de eigenaar: `gh workflow run meetmachine.yml --ref <branch> -f onderdelen=fps,regressie [-f wereld_run=<id>] -R NatusPella/GDE-Groningen`.
 
 | Onderdeel | Script | Uitvoer |
 |---|---|---|
 | `fps` | `scripts/perf/stille_meting.mjs` (`--profiel=software`) | `stille-meting.json` en `.md`: per fase fps, p5, p1, frametijden, draw calls en de laadtijd; exit 1 onder de drempels van `stille_meting_drempels.json`, 3 als niets gemeten is. De samenvatting staat in de job-summary. Lokaal met `--profiel=gpu` en `--basislijn=<eerdere json>` voor een daling van meer dan 20% |
-| `regressie` | `scripts/kwaliteit/beeldregressie.mjs` | `rapport.html`, `afwijkingen.html`, beelden en diffs. Referenties van een eerdere run (`-f referentie_run=<id>`); een eerste referentie maak je met `-f ververs=true` (artifact `meetmachine-referentie`, 90 dagen). `GDE_BEELDMANIFEST=geen` zorgt dat de goedgekeurde hashes van de GPU-machine hier niet meetellen |
+| `regressie` | `scripts/kwaliteit/beeldregressie.mjs` | `rapport.html`, `afwijkingen.html`, beelden en diffs. Referenties van een eerdere run (`-f referentie_run=<id>`); een eerste referentie maak je met `-f ververs=true` (artifact `meetmachine-referentie`, 30 dagen). `GDE_BEELDMANIFEST=geen` zorgt dat de goedgekeurde hashes van de GPU-machine hier niet meetellen |
 | `videoqa` | `scripts/videoqa/run.mjs --minuten=10` | `rapport.html`, `samenvatting.json`, contactvellen (de video's zelf gaan niet mee: de runner heeft weinig schijf) |
 | `jacht` | `scripts/screenshotjacht.mjs --seed=1` | `galerij.html`, `index.json`, de beelden, `crashes.md`: de galerij staat zo buiten een worktree die verdwijnt (#1284) |
 
 **Wat het niet bewijst.** Software-GL: fps van de runner zeggen iets over "loopt het en niet instorten", niet over de snelheid op een echte GPU; pixelvergelijking is alleen zinvol tegen een referentie van dezelfde runner. De fps-meting blijft exclusief op de eigen machine voor echte cijfers (AGENTS.md). Of dit in Actions groen draait is bewezen zodra de workflow op een `ci/*`-branch of `main` staat en gestart is; tot dan is alleen de statische test (`scripts/beeld_test.mjs`) en de pure kern (`scripts/stille_meting_test.mjs`) gedraaid.
 
+## Formaat per scene en selectie op voorvoegsel (#1529)
+
+- **`formaat` per scene:** een scene in `scenes.json` mag `"formaat": "1920x1080"` (of `1280x800`, `3840x2160`) krijgen; zonder veld geldt het `formaat` van de lijst. `run_scenes.mjs` groepeert de gekozen scenes per formaat en start per groep een eigen Electron met dat venster (geen globale instelling). Ongeldige waarden (niet `BxH`) keurt `validateScenes` af. In `uitslag.json` en `overzicht.html` staat het formaat per scene. Xvfb in `beeld.yml` is 3840x2160 groot, zodat 4K past. 4K is op software-GL traag: zet 4K-scenes bij voorkeur in een eigen run (`scenes=<prefix>-*`); de limiet per groep is bij 4K dubbel.
+- **Selectie op voorvoegsel:** in de invoer `scenes` van `beeld.yml` (en `--scenes=` van `run.mjs` en `run_scenes.mjs`) kan een id eindigen op `*`: `gebouwen-*` kiest alle scenes waarvan het id zo begint, ook naast gewone ids (`hud-lopen,gebouwen-*`). Een voorvoegsel zonder treffer is een fout. Test: `scripts/beeld_test.mjs`.
+
+## Wanneer een run rood wordt (en dus een mail geeft)
+
+Besluit 13-12: een mislukte scene of meting mag geen rode run en dus geen mail geven. In `beeld.yml` en `meetmachine.yml` eindigt de run-stap daarom met exit 0 als het script met 0 of 1 stopt (1 = een scene, drempel of beeld faalde); de fout staat dan als **MISLUKT: ...** in de step summary, als waarschuwing bij de run en in `uitslag.json` (`scripts/beeld/mislukt.mjs` maakt de regel). Alleen een infrastructuurfout laat de job falen: exit 2 of hoger (verkeerd gebruik, geen gestagede game, Electron niet te starten, geen slot, niets gemeten), een ontbrekende wereld of een mislukte upload. Een regressie-run met `ververs` zonder één beeld blijft rood. `pr-beelden.yml` is adviserend: een afkeuring staat als MISLUKT in de samenvatting en als waarschuwing, de job blijft groen. Geannuleerde runs (concurrency) blijven zoals ze zijn. Lees dus na een run altijd de samenvatting of `uitslag.json`: een groene run zegt niet dat alle scenes in beeld zijn. Test: `scripts/beeld_test.mjs`. De workflows `perf-laadmeting.yml` en `perf-metingen.yml` zitten niet op deze branch: pas dezelfde regel daar toe.
+
 ## Minuten
 
-Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een limiet.
+Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een maandlimiet. De grens is het aantal gelijktijdige jobs (zie "Limieten en beleid").
 
 ## Niet gedaan
 
@@ -137,7 +180,7 @@ Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een limiet.
 | Onderdeel | Duur | Opmerking |
 |---|---|---|
 | Tests, Linux, deel 2 tot 4 | 3,5 tot 4,5 min | per deel; deel 1 (statische poorten, geheimenscan, Python) ca. 9 min |
-| Tests, totaal per run | ca. 9,5 min | vier delen parallel, ca. 25 runner-minuten (groen: run 49038310199) |
+| Tests, totaal per run | ca. 9,5 min | vier delen parallel, ca. 25 runner-minuten, dus 4 gelijktijdige jobs (groen: run 49038310199) |
 | Ruwe data, koud (Geofabrik-download plus `extract_province.py`, Groningen en Drenthe) | 4 min 13 s | 54,5 MB afgeleide pakketten; met een cachehit 32 s |
 | `npm run stage` met wereld (bouwen) | 43 tot 55 min | de enige lange stap (eerste run 55 min, tweede 43 min); past ruim in de 6 uur, geen opdeling per tegelgebied nodig |
 | `gde-world.tgz` | 66,6 MB | de lokale bouw van v0.70.0 is 66,3 MB: bijna gelijk, maar niet bit-voor-bit (andere Geofabrik-datum) |

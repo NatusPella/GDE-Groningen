@@ -1,0 +1,95 @@
+# 0069 - Geen hostrechten: kicken is een stemming van de anderen
+
+- **Status:** besloten
+- **Datum:** 2026-12-13 (aangescherpt dezelfde dag: kicken is een stemming)
+- **Spec:** `.specs-fire/standards/multiplayer.md` (Rollen), `.specs-fire/standards/ui-taal.md` (wachtkamer), AGENTS.md ("Multiplayer bij ontwerp", constitution 10), `docs/MULTIPLAYER-VISIE.md`; bouwt voort op [0007](0007-opener-is-geen-baas.md)
+
+## Context
+
+ADR 0007 zei al dat wie het spel opent geen baas is, maar liet drie gaten: "het enige extra recht is kicken en de wachtkamer beheren",
+"een filmpje voor iedereen overslaan blijft bij de opener" en "de opener draait de wereld". In de praktijk lekte dat door: nieuwe
+functies kregen een "alleen de host" (live bussen, ADR 0063; het overslaan van een scène; het starten in de wachtkamer) en elke
+keer moest iemand opnieuw uitleggen waarom dat wel of niet mocht. De eigenaar besliste op 13-12: in Samen spelen mag niets alleen de host
+kunnen. Eerst bleef kicken als enige hostrecht staan; later die dag haalde de eigenaar ook dat weg. Op een dedicated server (#450) is er
+geen host-speler om te kicken, en een recht dat daar niet bestaat is geen goed recht: wie zich misdraagt moet door de spelers zelf
+verwijderd kunnen worden, ongeacht wie of wat de sessie draait.
+
+## Besluit
+
+- **Er is geen enkel hostrecht.** Elke speler is gelijkwaardig. De host is alleen wie de sessie host, en dat kan wisselen (#439).
+  Op een dedicated server is er geen host-speler en werkt alles hetzelfde.
+- **Een speler uit de sessie verwijderen (kicken) is een stemming van de andere spelers.** Elke speler kan een kickvoorstel doen
+  ("Stem om te verwijderen" in de spelerlijst). De spelers die niet de beoogde speler zijn stemmen J of N (zelfde mechaniek als de
+  groepsstemmingen: tien seconden, geen antwoord is nee, wie wegvalt telt niet mee). **De speler om wie het gaat stemt niet mee en
+  telt niet mee in de noemer.** Een strikte meerderheid van de overige spelers beslist en het voorstel
+  telt als de J van de voorsteller. Twee spelers: de ander (de voorsteller) beslist alleen. Drie spelers: twee van de twee overigen,
+  dus de voorsteller en de derde. Vier spelers: twee van de drie overigen, dus de voorsteller en minstens een van de twee anderen.
+De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij verliest niets (constitution 6, ADR 0007).
+- **Misbruikbeperking.** Een speler kan hooguit **één kickvoorstel per 3 minuten** doen, ook als het voorstel niet slaagde. Een
+  gekickte speler kan in **dezelfde sessie 10 minuten niet terug** (het token gaat op de verbodenlijst zoals nu; de kamercode
+  rouleert). De waarden staan als constanten in de code en kunnen na een playtest bijgesteld worden zonder nieuwe ADR; de regel
+  (een cooldown op voorstellen, een tijdelijk sessieverbod) is het besluit. Een sessie van één speler heeft niets te kicken.
+- **Dedicated server: de beheerder houdt een uitweg buiten het spel om.** Wie de server draait (serverconsole, de CLI van
+  `scripts/coop/nodehost.mjs`, het wachtwoord, het afsluiten van het proces) kan altijd iemand weren. Dat is een technische
+  beheeruitweg, geen spelersrecht en geen onderdeel van Samen spelen: het staat nooit in het spel, de spelerlijst of het protocol
+  als een recht, en een spelregel mag er niet van afhangen. Op een server zonder beheerder in de buurt beslist de stemming.
+- **Gameplay is nooit een hostrecht.** Tijd, weer, reizen, slapen, laden, cheats, pauzeren, het overslaan van een filmpje voor
+  iedereen, winkels, missies, bijbanen en de moeilijkheid zijn eigen keuzes of gezamenlijke keuzes (voorstel, dan J/N van de groep,
+  zoals bij de tijd). Het gezocht-niveau (wanted) is per speler. Voortgang en beloning zijn per speler (#429). De wereldtoestand
+  (trein, deur, bewoner) synchroniseert voor iedereen gelijk.
+- **Uitvoering is geen recht.** Sommige taken draait precies één speler per sessie, omdat twee uitvoerders tegenstrijdige uitkomsten
+  geven: de wereldsimulatie, het openen van het hek, één opvraag per sessie van live OV (ADR 0063, 0067). Dat is een uitvoeringsdetail
+  van het hosten. Het geeft de uitvoerder geen zeggenschap: de uitkomst is voor iedereen gelijk en elke speler kan het initiatief
+  nemen (een gast vraagt, de uitvoerder voert uit zonder eigen akkoord). Een uitvoeringsrol moet bij een hostwissel
+  vanzelf overgaan, met dezelfde toestand, en geen ander recht meebrengen. Ook het uitvoeren van een geslaagde kickstemming is
+  uitvoering: wie de sessie draait verbreekt de verbinding, zonder eigen akkoord en zonder de uitslag te kunnen tegenhouden.
+- **Wat bij het hosten hoort blijft uitvoering of serverinstelling, geen recht:**
+  - de sessie openbaar maken in de lobby (de #438-melding; privé blijft de standaard). De sessie is van wie hem host: zijn
+    verbinding en naam staan in de lijst. Op een dedicated server is dit een serverinstelling (`--openbaar`);
+  - de wachtkamer openen en het hek openen bij het starten (Spel starten). Iedere speler in de wachtkamer kan het starten voorstellen;
+    de host voert uit en bevestigt alleen het hosten (sessie, verbinding), niet of het spel mag beginnen. Een dedicated server start
+    bij het eerste voorstel van een speler volgens zijn instelling.
+  Het onderscheid: een host-handeling raakt de sessie (wie erin zit, waar hij te vinden is, wanneer hij opent) en is uitvoering of
+  instelling; een gameplay-handeling raakt de wereld of de voortgang van spelers en is nooit van één speler.
+
+## Afgewezen
+
+- **De host als beheerder (tijd, reizen, winkels, missies):** één speler bepaalt het tempo van de anderen; precies de klacht die #439
+  en ADR 0007 oplosten. Verdwijnt de host, dan stopt het spel voor iedereen.
+- **De host beslist over tijd, reizen en missies, de anderen mogen vragen:** dezelfde macht met een beleefder gezicht, en elke nieuwe
+  functie moet opnieuw bepalen wat de host mag.
+- **Kicken blijft een recht van de host (de eerste vorm van dit besluit):** werkt niet op een dedicated server, waar geen host-speler
+  is, en geeft één speler macht over de rest: een host kan de speler wegsturen die hem tegenspreekt. Het is ook een hostrecht dat
+  bij elke nieuwe functie opnieuw als precedent wordt aangehaald ("de host mag dit ook").
+- **Een enkel kickrecht voor de host, verder alles gelijk:** is hetzelfde als de vorige. De uitzondering was het probleem.
+- **Kicken zonder stemming, door elke speler alleen:** iedereen kan iedereen verwijderen; één kwaadwillende speler zet de hele
+  sessie leeg. Een stemming vraagt een meerderheid.
+- **Unanieme stemming van de overigen:** één medespeler (of een vriend van de speler om wie het gaat) kan elk kickvoorstel blokkeren,
+  zodat een echt probleemgeval niet weggaat. De meerderheid is de maat van de groepsstemmingen en van gewone verenigingen.
+- **Stemrecht voor de gekickte (hij stemt mee, of heeft een veto):** met drie spelers wordt dat 1 tegen 1 of een patstelling, en
+  de twee overigen kunnen hem nooit meer wegkrijgen als hij op nee stemt. Een stemming over iemand waarin hij zelf meetelt, beslist
+  niets.
+- **Een beheerdersrol in het spel voor de serverbeheerder:** een nieuwe rol (en dus een recht) met een eigen UI en eigen misbruik.
+  De uitweg buiten het spel (serverconsole, afsluiten) heeft dat niet nodig.
+- **Een kickstemming zonder cooldown:** voorstellen kunnen elkaar blijven opvolgen tot de stemming slaagt; een nieuw voorstel direct
+  na een mislukte kost niets en kan als pesterij gebruikt worden. De cooldown houdt het een besluit in plaats van een middel.
+- **Stemmen over alles, ook over starten en openbaar maken:** gezamenlijke gameplaykeuzes (tijd, scène overslaan) en kicken stemmen
+  we wel. Het openen van de eigen verbinding of een openbare vermelding hoort bij wie hem host; daar over stemmen is een extra stap
+  die niets oplost, en de privacyregel (constitution 10) vraagt juist dat een openbare vermelding een bewuste keuze van de hostende
+  speler is.
+- **Een ander hostrecht naast kicken (bijvoorbeeld stopzetten voor iedereen):** stoppen is een voorstel met J/N van de groep (#642).
+
+## Gevolgen
+
+- AGENTS.md ("Multiplayer bij ontwerp", constitution 10), `multiplayer.md`, `ui-taal.md`, `MULTIPLAYER-VISIE.md`, `docs/COOP-GAST.md`
+  en de ADR's 0007, 0063 en 0067 noemen dit besluit; "alleen de host vraagt op" heet daar "één speler per sessie vraagt op (nu de host), overdraagbaar".
+- Het aanvullende besluit in ADR 0007 ("een filmpje voor iedereen overslaan blijft bij de opener") is vervangen: overslaan voor
+  iedereen wordt een voorstel met J/N van de groep, net als de tijd. De uitvoering (de scène en de klok hangen aan de wereld van de
+  opener) blijft bij de opener, maar zonder eigen akkoord. De code volgt dit nog: tot dan doet de opener het zelf (open punt).
+- Elke nieuwe functie krijgt bij "Samen spelen" de vraag: wat is hier uitvoering en gaat dat bij een hostwissel vanzelf over? Een
+  "alleen de host" in een regel, test of tekst is een fout, tenzij het uitvoering of een serverinstelling is zoals hierboven beschreven. Ook een "alleen de host mag kicken" is nu een fout.
+- **De code volgt nog** (zie #1569): het huidige pad (`removeGuest` in `coopnet.js`, de knop "Uit het spel zetten" in
+  `coopspelersui.js`, `kick` en `verbied` in `nodehost.mjs`) is een hostrecht en wordt vervangen door een stemming (nieuwe soort in
+  `STEM_SOORTEN`, berichten `stem`, `stemantwoord`, `stemuitslag`), met de cooldowns en het sessieverbod. Tot dan blijft het oude pad
+  werken (open punt). `kick` en `verbied` in de CLI van een dedicated server blijven bestaan als beheeruitweg buiten het spel.
+- Het kickvoorstel en de uitslag staan zonder IP-adressen en zonder opslag (constitution 10); de verbodenlijst leeft alleen zolang de sessie.

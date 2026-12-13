@@ -1,4 +1,4 @@
-# 0063 - Live bussen: koppelen op lijnnummer, alleen de host vraagt op, terugval meteen
+# 0063 - Live bussen: koppelen op lijnnummer, één speler per sessie vraagt op (nu de host), terugval meteen
 
 - **Status:** voorgesteld
 - **Datum:** 2026-12-11
@@ -30,7 +30,9 @@ dichtstbijzijnde lijn. De bron weigert ook snel (429): al bij één opvraag per 
 - **Terugval meteen:** fout, time-out (6 s), leeg of geblokkeerd (ook CORS in de webversie): alle live gegevens weg, elke bus rijdt
   zijn eigen dienst verder vanaf waar hij is. Een enkele 429 houdt de gegevens en wacht langer. Bij herstel neemt een live bus een
   dienstbus van dezelfde lijn en richting over (niets verdwijnt of verschijnt in beeld). Ritme 90 s +-15%.
-- **Samen spelen: alleen de host vraagt op.** De bussen in de wereld zijn al van de host en gaan met de snapshot naar elke gast; de
+- **Samen spelen: één speler per sessie vraagt op (nu de host), overdraagbaar.** Dat is een uitvoeringsdetail en geen hostrecht (ADR
+  [0069](0069-geen-hostrechten.md)): bij een hostwissel neemt de nieuwe uitvoerder de opvraag over met de lopende toestand
+  (de bussen springen niet), en elke speler ziet dezelfde bussen. De bussen in de wereld zijn al van de uitvoerder en gaan met de snapshot naar elke gast; de
   kaart van een gast krijgt per bus de lijn, richting en live of rooster via een eigen stukje in het EXTRA-bericht (`MISC_BUSSEN`).
 - **Knippen in het main-proces:** het hele bestand (0,5 MB, 3500 voertuigen) gaat in Electron niet naar de renderer; het main-proces
   geeft alleen de voertuigen in het gebied door (25 kB). Koppelen kost daarna 1 tot 4 ms per opvraag, per beeld 0,03 tot 0,06 ms.
@@ -38,7 +40,7 @@ dichtstbijzijnde lijn. De bron weigert ook snel (429): al bij één opvraag per 
 ## Afgewezen
 
 - **Elke speler vraagt zelf op (deterministisch gelijk):** twee spelers zien dan verschillende bussen zodra hun opvragen op een
-  ander moment of met een ander resultaat komen (een 429 bij de een, niet bij de ander), en de wereldbussen zijn toch van de host.
+  ander moment of met een ander resultaat komen (een 429 bij de een, niet bij de ander), en de wereldbussen zijn toch van de uitvoerder van de wereld.
   Het verdubbelt ook de opvragen bij een bron die snel weigert. Een gast zonder netwerk naar de bron zou een andere stad zien.
 - **De statische dienstregeling (GTFS, 200 MB) meeleveren of ophalen** voor route_id naar lijnnummer: te groot, verandert wekelijks,
   en het planlijnnummer in het rit-id geeft hetzelfde nummer zonder extra opvraag.

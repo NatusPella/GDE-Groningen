@@ -36,6 +36,10 @@ const m = choiceModel(DEFAULT_CHOICE, { preset: 'vlot', presetLabel: 'Hoog' });
 assert.equal(m.courses.length, 2);
 assert.equal(m.courses.filter((r) => r.selected).length, 1);
 assert.equal(m.lengths.filter((r) => r.selected).length, 1);
+// #1173: Volledig en Kort tonen net als de routes hun scènes en seconden; de klassieke route heeft één lengte en dus geen chip
+assert.ok(m.lengths.every((l) => /^\d+ scènes · \d+ s$/.test(l.meta)), 'lengtekaarten hebben een scènes- en secondenchip');
+assert.ok(m.lengths.find((l) => l.id === 'kort').meta !== m.lengths.find((l) => l.id === 'volledig').meta, 'Kort is korter dan Volledig');
+assert.ok(choiceModel({ course: 'classic' }).lengths.every((l) => !l.meta), 'klassiek: geen chip bij de lengtes');
 assert.equal(m.seconds, Math.round(filmSec));
 assert.ok(choiceModel({ course: 'classic' }).lengths.find((l) => l.id === 'kort').disabled && choiceModel({ course: 'classic' }).lengthLocked);
 assert.equal(choiceModel({ course: 'classic' }).commentary.available, false);
