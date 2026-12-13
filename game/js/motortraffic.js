@@ -10,11 +10,11 @@ import { MOTORBIKE_MODELS, GEARED_MOPED_MODEL, MOPED_LEGAL_SPEED } from './motom
 
 // Per wijk profile (trafficfleet.js): weights of what rides there.
 const MIX = {
-  standaard: { moped: 3, naked: 1.5, old: 1, sport: 0.6 },
-  student: { moped: 5, old: 1.6, naked: 0.8, sport: 0.3 },
-  chic: { sport: 2.2, naked: 2, moped: 0.8, old: 0.4 },
+  standaard: { moped: 3, naked: 1.5, old: 1, sport: 0.6, enduro: 0.5, toer: 0.5 },
+  student: { moped: 5, old: 1.6, naked: 0.8, sport: 0.3, enduro: 0.6 },
+  chic: { sport: 2.2, naked: 2, moped: 0.8, old: 0.4, toer: 0.9 },
   bakfiets: { moped: 2, naked: 1, old: 1, sport: 0.3 },
-  industrie: { old: 2.2, naked: 1.4, moped: 1.6, sport: 0.4 },
+  industrie: { old: 2.2, naked: 1.4, moped: 1.6, sport: 0.4, enduro: 0.8, toer: 0.5 },
   centrum: { moped: 4, naked: 1.2, sport: 0.7, old: 0.6 },
 };
 

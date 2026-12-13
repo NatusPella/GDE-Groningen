@@ -23,6 +23,7 @@ const beheer = (bestand, zoek) => ({ soort: 'beheer', bestand, zoek });
 
 export const VOERTUIGEN = {
   hatch: { klasse: 'auto', spawn: [wijk('hatch', 'roestbak', 'elektrisch', 'tokkie')], winkel: ['mug', 'knakker', 'pienter', 'roestbak'], tuning: 'auto', cutscene: true },
+  pickup: { klasse: 'auto', spawn: [wijk('pickup')], winkel: ['laadbak', 'akkerbaas'], tuning: 'auto', cutscene: true },
   sedan: { klasse: 'auto', spawn: [wijk('sedan')], winkel: ['statig', 'kanselier', 'regent'], tuning: 'auto', cutscene: true },
   wagon: { klasse: 'auto', spawn: [wijk('wagon')], winkel: ['koopman', 'stationair'], tuning: 'auto', cutscene: true },
   suv: { klasse: 'auto', spawn: [wijk('suv')], winkel: ['landjonker', 'borgheer'], tuning: 'auto', cutscene: true },
@@ -44,7 +45,7 @@ export const VOERTUIGEN = {
   quad: { klasse: 'auto', spawn: [beheer('countrylife.js', 'QUAD_MODEL')], winkel: ['quad'], tuning: 'auto', cutscene: true },
   bike: { klasse: 'tweewieler', spawn: [beheer('vehicle.js', 'manageBikePopulation')], winkel: ['omafiets', 'stadsfiets', 'fatbike', 'transportfiets', 'barrel', 'bakfiets'], tuning: 'tweewieler', cutscene: true },
   scooter: { klasse: 'tweewieler', spawn: [beheer('vehicle.js', 'SCOOTER_MODELS')], winkel: ['brommer', 'deelstep', 'snorscooter', 'pruttelaar'], tuning: 'tweewieler', cutscene: true },
-  motor: { klasse: 'tweewieler', spawn: [beheer('motortraffic.js', 'motor')], winkel: ['stormvogel', 'knetter', 'klassieker'], tuning: 'tweewieler', cutscene: true },
+  motor: { klasse: 'tweewieler', spawn: [beheer('motortraffic.js', 'motor')], winkel: ['stormvogel', 'knetter', 'klassieker', 'dwarsligger', 'landloper'], tuning: 'tweewieler', cutscene: true },
   boat: { klasse: 'boot', spawn: [beheer('vehicle.js', 'spawnBoatOnWater')], winkel: ['kano', 'kajak', 'waterfiets', 'bijboot', 'rubberboot', 'sloep', 'speedboot', 'roeiboot', 'zeilboot', 'rondvaartboot', 'politieboot'], tuning: 'boot', cutscene: true },
   heli: { klasse: 'lucht', spawn: [beheer('police.js', 'policeHeli')], winkel: ['wiekenwubbo'], tuning: 'lucht', cutscene: true },
   // --- uitzonderingen: niet te koop of te verzamelen, met reden ---

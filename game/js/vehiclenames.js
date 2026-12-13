@@ -10,6 +10,7 @@ const NAMES = {
   police: [['Politie', 'Achtervolger']],
   bus: [['Stadsbus', 'Diepenrinkel']],
   midibus: [['Stadsbus', 'Wijkhopper']],
+  pickup: [['Lauwers', 'Laadbak'], ['Oldambt', 'Akkerbaas']],
   suv: [['Wadden', 'Landjonker'], ['Hunze', 'Borgheer']],
   taxi: [['Taxi', 'Stadstaxi 050'], ['Taxi', 'Nachtbraker']],
   cashvan: [['Poen Express', 'Kluiswagen']],

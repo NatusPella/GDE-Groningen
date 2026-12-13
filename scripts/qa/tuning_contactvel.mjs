@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 const THREE = await import('three');
 const { buildVehicleMesh } = await import('../../game/js/models3d_vehicles.js');
+const { MOTORBIKE_MODELS } = await import('../../game/js/motomodels.js');
 const { OPTIONS } = await import('../../game/js/vehiclelook.js');
 
 const field = process.argv[2] || 'spoiler', out = process.argv[3] || 'contactvel.png';
@@ -69,7 +70,7 @@ function render(mesh, az, el, W, Hh, sc = 0) {
   return buf;
 }
 
-const opts = field === 'variant' ? ['hatch', 'ev', 'tokkie', 'rust', 'bus'].map((id) => ({ id })) : field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
+const opts = field === 'kinds' ? ['pickup', 'enduro', 'toer'].map((id) => ({ id })) : field === 'variant' ? ['hatch', 'ev', 'tokkie', 'rust', 'bus'].map((id) => ({ id })) : field === 'plane' ? [{ id: 'plane' }] : field === 'wear' ? [3, 17, 29, 41, 58, 64].map((n) => ({ id: n })) : OPTIONS[field]; // 'wear': slijtage per voertuig-id (#1421)
 const cols = types.length * 2, rows = opts.length;
 const SW = cols * TW, SH = rows * TH;
 const sheet = new Uint8Array(SW * SH * 3);
@@ -85,9 +86,14 @@ for (const o of opts) {
       if (o.id === 'ev') veh.model.electric = true; else if (o.id === 'tokkie') veh.model.tokkie = true; else if (o.id === 'rust') veh.model.rusty = true;
       if (o.id === 'bus') { veh.isBus = true; veh.model = { name: 'bus', len: 11.5, wid: 2.5, color: '#2e5f9e' }; }
     }
+    if (field === 'kinds') {
+      delete veh.look; veh.id = 9;
+      if (o.id === 'pickup') veh.model = { name: 'pickup', len: 5.2, wid: 1.95, color: '#c9541e', maxSpeed: 30, accel: 8, brake: 20 };
+      else { veh.isScooter = true; veh.model = { ...MOTORBIKE_MODELS[o.id] }; }
+    }
     if (field === 'plane') { veh.isPlane = true; veh.model = { name: 'plane', color: '#e9e4d3', len: 7, wid: 11 }; delete veh.look; }
     const m = buildVehicleMesh(veh);
-    for (const [az, el] of (field === 'wear' || field === 'plane' || field === 'variant' ? [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.03]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
+    for (const [az, el] of (field === 'wear' || field === 'plane' || field === 'variant' || field === 'kinds' ? [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.03]] : [[Math.PI * 1.72, 0.3], [Math.PI * 1.0, 0.04]])) {
       const isBus = field === 'variant' && o.id === 'bus';
       const tile = render(m, isBus ? Math.PI * (c % 2 ? 0.25 : 1.25) : az, isBus ? 0.12 : el, TW, TH, isBus ? 15 : 0);
       for (let y = 0; y < TH; y++) sheet.set(tile.subarray(y * TW * 3, (y + 1) * TW * 3), ((r * TH + y) * SW + c * TW) * 3);
