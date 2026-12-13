@@ -158,4 +158,28 @@ t('MISC_INSTAP: de host verzamelt, de gast leest en opent precies de deur van de
 });
 t('MISC_INSTAP heeft een eigen vaste tag achter MISC_DRESSING', () => assert.equal(CE.MISC_INSTAP, CE.MISC_DRESSING + 1));
 
-console.log(`instapketen_test: ${n} controles ok`);
+t('een gast die instapt of uitstapt laat ook de deur zien (geen hostrecht)', () => {
+  const v = { model: { name: 'sedan', len: 4.3, wid: 1.8 }, id: 'g1', x: 0, y: 0, doors: null };
+  assert.equal(K.gastKetenFase(null, 0), null);
+  const fasen = [0.05, 0.2, 0.4, 0.55].map((a) => K.gastKetenFase({ v, uit: false, t0: 10 }, 10 + a).fase);
+  assert.deepEqual(fasen, ['deur-open', 'instappen', 'zitten', 'deur-dicht']);
+  assert.equal(K.gastKetenFase({ v, uit: false, t0: 10 }, 10.7), null);
+  assert.deepEqual([0.05, 0.3, 0.5].map((a) => K.gastKetenFase({ v, uit: true, t0: 0 }, a).fase), ['deur-open', 'uitstappen', 'deur-dicht']);
+  const f = K.gastKetenFase({ v, uit: false, t0: 0 }, 0.05);
+  assert.ok(f.p >= 0 && f.p <= 1 && f.deur >= 0);
+});
+
+t('een figuur die instapt loopt van de deur naar zijn stoel (zichtbaar voor medespelers)', () => {
+  const ap = { x: 0.4, z: -1.5 }, eind = { x: 0.2, y: 0.5, z: -0.4 };
+  assert.deepEqual(K.instapStandLokaal('naderen', 0, ap, eind), { x: 0.4, y: 0, z: -1.5 });
+  assert.deepEqual(K.instapStandLokaal('deur-open', 0.5, ap, eind), { x: 0.4, y: 0, z: -1.5 });
+  const m = K.instapStandLokaal('instappen', 0.5, ap, eind);
+  assert.ok(m.z > -1.5 && m.z < -0.4 && m.y > 0 && m.y < 0.5);
+  const e1 = K.instapStandLokaal('instappen', 1, ap, eind);
+  assert.ok(Math.abs(e1.x - eind.x) < 1e-9 && Math.abs(e1.y - eind.y) < 1e-9 && Math.abs(e1.z - eind.z) < 1e-9);
+  assert.equal(K.instapStandLokaal('zitten', 0, ap, eind), null);
+  assert.equal(K.instapStandLokaal('uitstappen', 0, ap, eind), null);
+  assert.equal(K.instapStandLokaal('instappen', 0, null, eind), null);
+});
+
+console.log(`instapketen_test:${n} controles ok`);

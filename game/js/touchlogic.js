@@ -388,6 +388,7 @@ export function touchContext(w, { started = true, menuOpen = false, shiftMode = 
   // cijfers 1-4, Tab en Backspace: de minigame-indeling zet die op de D-pad, dus achter "Meer" (#151)
   if (w.minigameUntil > w.time) return 'minigame';
   if (hengel) return 'hengelen';
+  if (hoofdspeler(w) && hoofdspeler(w).zit && !hoofdspeler(w).zit.remote) return 'zit';   // een bankje of stoel (#1400): dezelfde indeling als op het pad
   return 'foot';
 }
 

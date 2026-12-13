@@ -222,6 +222,7 @@ function stapIn(world, slot, l, v) {
   l.inVeh = v; l.coopVoertuig = true; l.stoel = 0; // elke gast is een figuur (#502): ook plek 1 zit in inVeh
   l.coopBestuurt = true; l.vx = 0; l.vy = 0;
   rijders(world)[slot] = { slot, v, proxy, buiten: 0, sinds: world.time || 0 };
+  (world.instapGasten || (world.instapGasten = [])).push({ v, uit: false, t0: world.time || 0 }); // de deur gaat voor iedereen open (instapketen.js gastKetenFase)
   onthoudDruk(world, slot); // een tweede E vlak hierna is dezelfde druk (F3w)
   stoot(world, slot, BESTUUR_TEKST.in);
   if (geparkeerd && world.addMessage) world.addMessage(`${gastNaam(world, slot)} stapt in een geparkeerde auto.`, 4); // geen verrassing voor de gastheer
@@ -247,7 +248,9 @@ function zetStil(v) { if (!v) return; v.speed = 0; v.driftX = 0; v.driftY = 0; v
 
 export function bestuurUitstappen(world, slot) {
   const r = rijders(world)[slot], l = lichaamVan(world, slot); if (!r) return false;
+  if (world.coopDienstE && world.coopDienstE(slot)) return true; // E in een toestel of boot bij de startplek van een dienst start hem (activities.js, #1568), net als bij de speler zelf
   if (!kanUitstappen(r.v)) { stoot(world, slot, BESTUUR_TEKST.uit); return false; }
+  (world.instapGasten || (world.instapGasten = [])).push({ v: r.v, uit: true, t0: world.time || 0 });
   if (haken.exit) haken.exit(r.proxy, world.map, world);
   klaar(world, slot, r, l);
   return true;

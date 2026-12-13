@@ -169,3 +169,28 @@ export function leesInstappers(b) {
   }
   return uit;
 }
+
+// Een gast die instapt of uitstapt (coopbestuur.js) is voor de host een stap in een tel; de andere spelers zien toch de deur opengaan en
+// dichtvallen (MISC_INSTAP), net als bij wie het spel opende. Gebeurtenis: { v, uit, t0 }; levert de keten-fase voor verzamelInstappers.
+// De plek van een figuur die instapt, voor wie hem van buiten ziet (coopzitten3d.js): voertuig-lokaal, van het loopdoel bij de deur naar de
+// stoel (eind). Alleen tijdens naderen, deur-open en instappen; daarna of bij een andere fase null (de figuur zit al op zijn stoel).
+export function instapStandLokaal(fase, p, approach, eind) {
+  if (!approach || !eind) return null;
+  let t;
+  if (fase === 'naderen' || fase === 'deur-open') t = 0;
+  else if (fase === 'instappen') { const k = Math.max(0, Math.min(1, p || 0)); t = k * k * (3 - 2 * k); }
+  else return null;
+  return { x: approach.x + (eind.x - approach.x) * t, y: eind.y * t, z: approach.z + (eind.z - approach.z) * t };
+}
+export const GAST_KETEN_S = 0.6;
+export function gastKetenFase(ev, nu) {
+  if (!ev || !ev.v) return null;
+  const a = nu - ev.t0;
+  if (!(a >= 0) || a >= GAST_KETEN_S) return null;
+  const defs = doorsFor(ev.v), pt = instapPunten(ev.v, 'bestuurder');
+  const deur = pt.deurId ? defs.findIndex((d) => d.id === pt.deurId) : -1;
+  const grens = ev.uit ? [[0.15, 'deur-open'], [0.4, 'uitstappen'], [GAST_KETEN_S, 'deur-dicht']] : [[0.12, 'deur-open'], [0.3, 'instappen'], [0.45, 'zitten'], [GAST_KETEN_S, 'deur-dicht']];
+  let van = 0;
+  for (const [tot, fase] of grens) { if (a < tot) return { v: ev.v, stoel: 0, uit: !!ev.uit, deur, fase, p: (a - van) / (tot - van) }; van = tot; }
+  return null;
+}

@@ -12,7 +12,7 @@ const ANCHOR = { x: 500, y: -300, facing: 1.1, z: 0 };
 const args = process.argv.slice(2);
 // Bekend en nog niet opgelost: de opening laat Tessa en Tammo aan het eind in de Escapade verdwijnen; de loop naar de deur moet met beeld
 // worden afgesteld (beeldservice, pakket 18).
-const BEKEND = new Set(['story-opening-verhuisdag']);
+const BEKEND = new Set();
 const DEUR_RING = 3.2, VOOR = 0.6, STEP = 0.1;
 
 const cat = buildCatalog({ script, npcSource }).filter((e) => e.scene && e.duration > 0);

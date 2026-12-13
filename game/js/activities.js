@@ -65,7 +65,8 @@ import { showCard } from './hudcards.js';
 import { gameUi, mgThema, createBoard, key, stopPressed } from './minigamekit.js';
 import { toonStartkaart, startkaartRegel } from './startkaart.js';
 import { standaardTodo } from './activitytodo.js';
-import { activityBlock, iconDisc, dienstVoertuigVrij } from './activitykit.js';
+import { activityBlock, iconDisc, dienstVoertuigVrij, DIENST_API } from './activitykit.js';
+import { lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): de dienst van een gast in zijn eigen voertuig
 import { registerBusyProbe, registerQuitHook } from './busy.js';
 import { hoofdspeler } from './players.js';
 import { getSettings } from './settings.js';
@@ -89,8 +90,8 @@ function laadHavens() {
 }
 
 // The nearest marina within the jetties (as the regatta does, regattaplas.js kiesPlek).
-function havenBij(w) {
-  const p = hoofdspeler(w), v = p.inVehicle;
+function havenBij(w, vk = null) { // vk: het voertuig van een gast (Samen spelen, #1568); zonder: dat van de speler
+  const p = hoofdspeler(w), v = vk || p.inVehicle;
   const x = v ? v.x : p.x, y = v ? v.y : p.y;
   let best = null;
   for (const m of havens || []) {
@@ -118,13 +119,20 @@ function dienstStats(u) {
   return stats;
 }
 
+// De diensten per id, voor de haken van coopnet.js (een verzoek van een gast, een bericht van de gastheer, E van een gast in zijn voertuig).
+function zetDienstHaken(w) {
+  w.coopDienstVerzoek = (slot, b) => { const a = b && DIENST_API.get(b.id); return !!a && a.verzoek(w, slot, b); };
+  w.coopDienstBericht = (b) => { const a = b && DIENST_API.get(b.id); return !!a && a.bericht(w, b); };
+  w.coopDienstE = (slot) => { for (const a of DIENST_API.values()) if (a.e && a.e(w, slot)) return true; return false; };
+}
+
 // One service as an activity: the start, the board and the result. cfg supplies the vehicle.
 function dienstActiviteit(cfg) {
   let worldRef = null;
   let run = null;
   let board = null;
 
-  const plek = (w) => { try { return cfg.plek(w); } catch (e) { return null; } };
+  const plek = (w, vk = null) => { try { return cfg.plek(w, vk); } catch (e) { return null; } };
 
   // The vehicle for this service: the one the player is in, or a free one standing at the start
   // spot (the Kist on the field, a boat at the jetty) so E can board it.
@@ -173,7 +181,10 @@ function dienstActiviteit(cfg) {
     if (board) board.hide();
     if (afgebroken) { w.addMessage('Dienst gestopt', 2.5); return; }
     // #800: de uitslag en de medaille van deze dienst komen uit de stand van de speler
-    const u = cfg.uitslag(r.d, r.mode);
+    toonUitslag(w, cfg.uitslag(r.d, r.mode), r);
+  }
+
+  function toonUitslag(w, u, r) {
     // een dienst met een beloning (#492) betaalt pas na een geslaagde dienst; de dienst zelf
     // bepaalt het bedrag (cfg.beloning) en betaalt nooit via world.money
     const geld = cfg.beloning ? cfg.beloning(w, u, r) : 0;
@@ -187,7 +198,7 @@ function dienstActiviteit(cfg) {
     });
   }
 
-  function meld(e) {
+  function meld(e, run) {
     run.bad = false;
     if (e.soort === 'halte') {
       run.flash = e.opTijd ? `${e.halte.naam}: gehaald, op tijd` : `${e.halte.naam}: gehaald, ${Math.round(e.late)} s te laat`;
@@ -204,14 +215,14 @@ function dienstActiviteit(cfg) {
     }
   }
 
-  function teken(v) {
-    if (!board || !run) return;
+  // wat het bord toont (het bord zelf, of voor een gast het bericht van de gastheer)
+  function bordArgs(v, run) {
     const d = run.d, stand = cfg.stand(d);
     const rows = dienstBordRij(stand, { klok: run.klok, ...(cfg.extra ? cfg.extra(v) : {}) });
     // #623: de toren krijgt een eigen vertrek- en naderingsblok, los van de cijferrijen.
     const toren = cfg.rijen ? cfg.rijen(run.d, v) : [];
     const naar = run.d.naarNaam ? `<span>Naar <b>${run.d.naarNaam}</b></span>` : '';
-    board.set({
+    return {
       row: naar + rows.map(([k, val]) => `<span>${k} <b>${val}</b></span>`).join(''),
       extra: toren.length ? `<div style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font:13px var(--ds-font-tekst);margin:4px 0 2px">${toren.map(([k, val]) => `<b style="color:var(--mk-mission,#e8c93a);font-weight:normal">${k}</b><span>${val}</span>`).join('')}</div>` : undefined,
       cells: d.halten.map((h, i) => ({ t: `${i + 1}`, cls: i < d.i ? (d.gemist.some((g) => g.index === i) ? 'bad' : 'good') : i === d.i ? 'on' : '' })),
@@ -219,7 +230,11 @@ function dienstActiviteit(cfg) {
       flash: run.flash,
       bad: run.bad,
       help: cfg.help,
-    });
+    };
+  }
+  function teken(v) {
+    if (!board || !run) return;
+    board.set(bordArgs(v, run));
   }
 
   // Een dienst met een eigen starttoets (cfg.startToets, de kadedienst): E blijft in- en uitstappen, de dienst start pas met die
@@ -237,8 +252,104 @@ function dienstActiviteit(cfg) {
     start(w);
   }
 
+  // ---- Samen spelen (#1568): elke speler kan een dienst doen --------------------------------------------------------------
+  // Een gast zit in een vrij toestel of een rondvaartboot dat hij zelf bestuurt (coopbestuur.js). Zijn dienst loopt bij wie het spel opende, per
+  // speler (gastRuns): die rekent met dezelfde regels als solo (cfg.stap) en stuurt het bord; de uitslag en de beloning zijn van de gast zelf.
+  const gastRuns = new Map(); // gastheer: plek -> run
+  let gastMeldt = false;      // gast: een dienst loopt (de gastheer rekent)
+  let gastStandGemeld = null; // gast: de stand die de gastheer al kent
+  const naarGast = (w, slot, body) => { if (w.coopDienstNaar) w.coopDienstNaar(slot, { id: cfg.id, ...body }); };
+
+  function gastStart(w, slot, stand) {
+    const f = lichaamVan(w, slot), v = f && f.inVeh;
+    const nee = (tekst) => { naarGast(w, slot, { a: 'nee', tekst }); return false; };
+    if (!f || gastRuns.has(slot)) return false;
+    if (!cfg.inVoertuig(v)) return nee(cfg.stapIn);
+    const s = plek(w, v);
+    if (!s || Math.hypot(v.x - s.x, v.y - s.y) > cfg.reik || (cfg.mag && !cfg.mag(w, v))) return nee(cfg.geenPlek);
+    const mode = cleanDifficulty(stand);
+    const d = cfg.maak(w, v, s, mode);
+    if (!d) return nee(cfg.geenRoute);
+    gastRuns.set(slot, { d, v, mode, flash: '', flashT: 0, bad: false, klok: 0, zend: 0 });
+    naarGast(w, slot, { a: 'start' });
+    return true;
+  }
+  function gastEind(w, slot, afgebroken) {
+    const r = gastRuns.get(slot);
+    if (!r) return;
+    gastRuns.delete(slot);
+    naarGast(w, slot, { a: 'eind', afgebroken: !!afgebroken, uit: afgebroken ? null : JSON.parse(JSON.stringify(cfg.uitslag(r.d, r.mode))) });
+  }
+  function gastHostTick(dt, w) {
+    for (const [slot, r] of [...gastRuns]) {
+      const f = lichaamVan(w, slot), v = f && f.inVeh;
+      if (!v || v !== r.v || !cfg.inVoertuig(v)) { gastEind(w, slot, true); continue; }
+      if (r.flashT > 0 && (r.flashT -= dt) <= 0) { r.flash = ''; r.bad = false; }
+      r.klok += dt;
+      for (const e of cfg.stap(r.d, v, dt)) meld(e, r);
+      if (r.d.klaar || r.d.mislukt) { gastEind(w, slot, false); continue; }
+      r.zend -= dt;
+      if (r.zend <= 0) {
+        r.zend = 0.25;
+        const h = r.d.halten && r.d.halten[r.d.i];
+        naarGast(w, slot, { a: 'hud', b: bordArgs(v, r), doel: h && Number.isFinite(h.x) && Number.isFinite(h.y) ? { x: h.x, y: h.y, name: h.naam || cfg.label } : null });
+      }
+    }
+  }
+  // De gastheer: een verzoek van een gast ({ a: 'start' | 'stop' | 'stand' }, coopnet.js 'dienst').
+  function gastVerzoek(w, slot, b) {
+    if (!b || !(slot > 0)) return false;
+    if (b.a === 'stand') { (w.dienstStand || (w.dienstStand = {}))[slot] = b.d; return true; }
+    if (b.a === 'start') return gastStart(w, slot, b.d !== undefined ? b.d : (w.dienstStand || {})[slot]);
+    if (b.a === 'stop') { if (gastRuns.has(slot)) gastEind(w, slot, true); return true; }
+    return false;
+  }
+  // De gastheer: E van een gast in zijn voertuig bij de plek start de dienst (zoals bij de speler zelf); anders is het gewoon uitstappen.
+  function gastE(w, slot) {
+    if (cfg.startToets || gastRuns.has(slot)) return false;
+    const f = lichaamVan(w, slot), v = f && f.inVeh;
+    if (!cfg.inVoertuig(v) || v.schoolKist) return false; // een lesvliegtuig van de vliegschool (#1568) is geen dienstvoertuig
+    const s = plek(w, v);
+    if (!s || Math.hypot(v.x - s.x, v.y - s.y) > cfg.reik || (cfg.mag && !cfg.mag(w, v))) return false;
+    return gastStart(w, slot, (w.dienstStand || {})[slot]);
+  }
+  // De gast: wat de gastheer meldt.
+  function gastBericht(w, b) {
+    if (!b) return false;
+    if (b.a === 'nee') { w.addMessage(String(b.tekst || '').slice(0, 80), 3); return true; }
+    if (b.a === 'start') {
+      gastMeldt = true;
+      if (!board) board = createBoard(mgThema(cfg.id) ? cfg.id : cfg.titel, cfg.accent);
+      board.show();
+      toonStartkaart(w, cfg.id);
+      return true;
+    }
+    if (!gastMeldt) return false;
+    if (b.a === 'hud') { if (board && b.b) board.set(b.b); w.dienstDoel = b.doel ? { id: cfg.id, ...b.doel } : null; return true; }
+    if (b.a === 'eind') {
+      gastMeldt = false;
+      if (w.dienstDoel && w.dienstDoel.id === cfg.id) w.dienstDoel = null;
+      if (board) board.hide();
+      if (b.afgebroken || !b.uit) w.addMessage('Dienst gestopt', 2.5); else toonUitslag(w, b.uit, {});
+      return true;
+    }
+    return false;
+  }
+  // De gast, elk beeld: zijn stand (eenmalig) en de starttoets of stoptoets.
+  function gastClientTick(w) {
+    const stand = cleanDifficulty(getSettings().difficulty);
+    if (stand !== gastStandGemeld && w.coopDienstVraag && w.coopDienstVraag({ id: cfg.id, a: 'stand', d: stand })) gastStandGemeld = stand;
+    if (!w.coopInVoertuig || !w.input || !w.coopDienstVraag) return;
+    if (cfg.startToets && !gastMeldt && w.input.wasPressed(cfg.startToets)) { w.input.consume(cfg.startToets); w.coopDienstVraag({ id: cfg.id, a: 'start', d: stand }); }
+    if (gastMeldt && stopPressed(w.input)) w.coopDienstVraag({ id: cfg.id, a: 'stop' });
+  }
+  DIENST_API.set(cfg.id, { verzoek: gastVerzoek, bericht: gastBericht, e: gastE });
+
   function tick(dt, w) {
     worldRef = w;
+    zetDienstHaken(w);
+    if (w.coopRole === 'client') { gastClientTick(w); return; }
+    if (gastRuns.size) gastHostTick(dt, w);
     if (!run && cfg.dienstVoertuig) { try { cfg.dienstVoertuig(w, plek(w)); } catch (e) { console.error('activity', cfg.id, e); } }
     if (!run && cfg.startToets) startMetToets(w);
     if (!run) return;
@@ -247,7 +358,7 @@ function dienstActiviteit(cfg) {
     const v = hoofdspeler(w).inVehicle;
     if (!cfg.inVoertuig(v) || v !== run.v) { stop(w, { afgebroken: true }); return; }
     run.klok += dt;
-    for (const e of cfg.stap(run.d, v, dt)) meld(e);
+    for (const e of cfg.stap(run.d, v, dt)) meld(e, run);
     // de route (routing.js busyTarget) wijst naar de volgende halte van de dienst, niet naar het verhaal op het land: anders zocht
     // de boot een vaarroute naar een doel op het land en kwam er "Geen vaarroute gevonden" (S13, #1478)
     const h = run.d.halten && run.d.halten[run.d.i];
@@ -262,6 +373,7 @@ function dienstActiviteit(cfg) {
     legend: { kind: 'act-' + cfg.id, label: cfg.label, note: cfg.note },
     init(w) {
       worldRef = w;
+      zetDienstHaken(w);
       window['__' + cfg.id] = {
         spot: () => plek(w),
         start: () => start(w),
@@ -315,6 +427,8 @@ function dienstActiviteit(cfg) {
       hoofdspeler(w).enterVehicle(doel, w);
       return start(w);
     },
+    get tickAlways() { return gastRuns.size > 0; }, // de dienst van een gast loopt ook als de speler zelf ver weg is
+    gastTick: true, // ook bij een gast: zijn eigen dienst in zijn eigen voertuig (#1568)
     active: () => false, // the player keeps the controls
     quit: (w) => { if (run) stop(w, { afgebroken: true }); },
     update: () => {},
@@ -338,8 +452,8 @@ const VLUCHTDIENST = dienstActiviteit({
   // De startplek is het veld waar de Kist staat: Eelde of een van de gemeten velden
   // (w.planeVelden uit planeflight.js, gevuld uit game/vliegplekken.json). Zo kun je na de
   // landing op het tweede veld meteen aan de terugvlucht beginnen.
-  plek: (w) => {
-    const p = hoofdspeler(w).inVehicle || hoofdspeler(w);
+  plek: (w, vk = null) => {
+    const p = vk || hoofdspeler(w).inVehicle || hoofdspeler(w);
     const veld = dichtstbijVeld(w.planeVelden || [], p.x, p.y);
     if (!veld || !veld.strip) return null;
     const q = puntOpStrip(veld.strip, p.x, p.y);
@@ -420,7 +534,7 @@ const VAARDIENST = dienstActiviteit({
   accent: mgThema('vaardienst').accent, // één bron voor het HUD-thema: minigamekit.js (#453)
   mode: 'boat',
   inVoertuig: isRondvaartboot,
-  plek: (w) => { laadHavens(); return havenBij(w); },
+  plek: (w, vk = null) => { laadHavens(); return havenBij(w, vk); },
   reik: 200,
   instap: 12,
   stapIn: 'Stap in de rondvaartboot en druk {G}',
@@ -511,6 +625,7 @@ export function updateActivityGame(dt, w) {
 // main.js: every frame, minigame or not
 // Samen spelen (#434): een gast draait de wereld niet, maar bouwt wel wat de host ook bouwt en waar zijn lichaam tegenaan botst (een safehouse: gastTick)
 export function tickActivitiesGast(dt, w) {
+  for (const a of DIENST_API.values()) if (a.gastTick) { try { a.gastTick(w, dt); } catch (e) { console.error('dienst', e); } }
   for (const a of LIST) {
     if (!a.gastTick && !(GAST_ACTIVITEITEN.has(a.id) && (a.active() || !w.coopInVoertuig || (a.id === 'hengelen' && w.coopBoot)))) continue; // hengelen, pannenkoek, beiaard: ook bij een gast (#429)
     try { a.tick(dt, w); } catch (e) { console.error('activity', a.id, e); }
@@ -522,10 +637,11 @@ export function tickActivitiesGast(dt, w) {
 export function updateActivitiesGast(dt, w) {
   const a = current();
   if (!a || !GAST_ACTIVITEITEN.has(a.id)) return null;
-  if (w.input) w.input.stil = 2;
+  const bestuurt = !!(a.gastBestuurt && a.gastBestuurt()); // een les in een eigen toestel (vliegschool, #1568): de invoer is voor het toestel
+  if (w.input && !bestuurt) w.input.stil = 2;
   if (LICHAAM_LOKAAL.has(a.id)) w.coopLichaamLokaal = (w.time || 0) + 0.5; // G11: zwembad en reuzenrad zetten je lichaam op je eigen scherm (coopclient.js)
   w.activityGame = a.id;
-  w.minigameUntil = w.time + 0.25;
+  if (!bestuurt) w.minigameUntil = w.time + 0.25;
   a.update(dt, w);
   return a.id;
 }
@@ -550,6 +666,8 @@ export function tryActivityInteractGast(w) {
 }
 
 export function updateActivitiesWorld(dt, w) {
+  for (const a of DIENST_API.values()) if (a.hostTick) { try { a.hostTick(dt, w); } catch (e) { console.error('dienst', e); } } // de rit van een gast (hogelandrit)
+  zetDienstHaken(w); // Samen spelen (#1568): de haken voor de diensten van gasten staan ook als de speler zelf ver van elke dienst is
   // #654: alleen activiteiten die actief zijn of een spot dichtbij hebben
   const rel = relevantActivities(LIST, hoofdspeler(w));
   for (const a of rel) {

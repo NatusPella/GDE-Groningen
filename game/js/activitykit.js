@@ -3,6 +3,10 @@
 // them without an import cycle.
 import { gateWhy } from './playergate.js';
 
+// Samen spelen (#1568): de activiteiten die een gast in zijn eigen voertuig laten spelen (diensten, driftzone, waterski) melden zich hier aan.
+// coopnet.js kent ze via de haken van activities.js (zetDienstHaken): { verzoek(w, slot, b) host, bericht(w, b) gast, e(w, slot) host (optioneel) }.
+export const DIENST_API = new Map();
+
 // Why a minigame can't start now, or null.
 export function activityBlock(w) {
   if (w.wanted > 0) return 'Niet nu: eerst de politie kwijt';

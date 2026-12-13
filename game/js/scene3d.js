@@ -136,7 +136,7 @@ import { lifeTier } from './actorlife.js';
 import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js';
 import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper } from './modularpeople.js';
 import { walkingUpper } from './dailyrhythm.js';
-import { encodeUpper } from './animstate.js';
+import { encodeUpper, zetHandelingParams } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
@@ -3508,6 +3508,7 @@ export function update3D(dt, world) {
       if (playerMesh.userData.qRig) { // de parameters van de state-machine (ADR 0051): water, in de lucht, op de bank
         const qp = playerMesh.userData.qPlayerP || (playerMesh.userData.qPlayerP = {});
         qp.water = !!player.swimming; qp.grounded = !(player.z > 0.25) && !player.vault; qp.vy = player.vz || 0; qp.jump = player.z > 0.05 && player.vz > 0; qp.seated = player.sofaSeat != null; qp.climbing = player.water === 'climb';
+        zetHandelingParams(qp, player.crouching, world.input.isDown('e') || world.input.isDown('f'), world.time, world.paused);   // bukken en E/F (#1310)
         playerMesh.userData.qParams = qp;
       }
       playerMesh.userData.air = player.vault ? player.airPose || 0 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
