@@ -862,6 +862,32 @@ function playBell(x, y) {
   }
 }
 
+// Straatgeluiden van de straatscènes (#1316, streeteventlive.js), allemaal procedureel (geen sample): een straatmuzikant tokkelt een
+// korte pentatonische frase op een gitaar (driehoeksgolf met snel wegvallend filter), een duo voegt een tweede, hogere stem toe die
+// de hoofdstem een terts hoger volgt, en een rommelmarkt geeft het geroezemoes van kramen: ruis door een bandfilter en af en toe een
+// kassabelletje of een muntje. De frases zijn kort (hooguit 3 s) en worden door de aanroeper met pauzes gestuurd.
+const BUSKER_SCALE = [0, 2, 4, 7, 9];   // majeur pentatonisch
+const BUSKER_PATTERNS = [[0, 2, 3, 2, 4, 3, 2, 0], [2, 4, 3, 2, 0, 2, 1, 0], [0, 1, 2, 4, 3, 2, 1, 2]];
+export function busk(note, octave) { return 196 * Math.pow(2, (BUSKER_SCALE[((note % 5) + 5) % 5] + 12 * (octave + Math.floor(note / 5))) / 12); }
+function playBusker(x, y, e) {
+  const out = spatialOut(x, y, { ref: 4, rolloff: 1.1, range: 40, h: 1.2 });
+  if (!out) return;
+  const pat = BUSKER_PATTERNS[(e.pat | 0) % BUSKER_PATTERNS.length], step = 0.26 + (e.pat % 3) * 0.04;
+  pat.forEach((n, i) => {
+    const fr = busk(n, 0);
+    playTone({ freq: fr, type: 'triangle', duration: 0.5, gain: 0.07, delay: i * step, filterFreq: 1900, out, prio: 0 });
+    playTone({ freq: fr * 2, type: 'sine', duration: 0.22, gain: 0.025, delay: i * step, out, prio: 0 });
+    playNoiseBurst({ duration: 0.012, freq: 3200, q: 1.2, gain: 0.03, type: 'bandpass', delay: i * step, out, prio: 0 });
+  });
+  if (e.duo) pat.forEach((n, i) => { if (i % 2 === 0) playTone({ freq: busk(n + 2, 1), type: 'sine', duration: 0.6, gain: 0.05, delay: i * step + 0.02, filterFreq: 2400, out, prio: 0 }); });
+}
+function playMarktGeroezemoes(x, y) {
+  const out = spatialOut(x, y, { ref: 5, rolloff: 1.1, range: 38, h: 1.3 });
+  if (!out) return;
+  for (let k = 0; k < 6; k++) playNoiseBurst({ duration: 0.22 + Math.random() * 0.25, freq: 500 + Math.random() * 700, q: 1.6, gain: 0.05, type: 'bandpass', delay: k * 0.4 + Math.random() * 0.2, out, prio: 0 });
+  if (Math.random() < 0.6) { const f = 2300 + Math.random() * 400; playTone({ freq: f, type: 'sine', duration: 0.35, gain: 0.04, delay: 0.3 + Math.random() * 1.5, out, prio: 0 }); playTone({ freq: f * 1.5, type: 'sine', duration: 0.2, gain: 0.02, delay: 0.3, out, prio: 0 }); }
+}
+
 // De reclametaxi (#404, reklametaxi3d.js): een noot van het goedkope deuntje op de plek van de taxi, met afstandsdemping
 // (spatialOut) en Doppler (dopplerCents) op de snelheid van de taxi; stem 'hat' is een tikje ruis. De taxi speelt zelf
 // geen opname: alles is een korte toon of ruisstoot.
@@ -2710,6 +2736,8 @@ function playAudioEvents(world) {
     noteSound(e.kind, { sub: e.kind === 'weapon' ? e.sub : e.kind === 'fx' ? e.name : e.kind === 'sample' ? e.key : '', dist: Math.hypot(x - speler.x, y - speler.y) });
     switch (e.kind) {
       case 'bell': playBell(x, y); break;
+      case 'busker': playBusker(x, y, e); break;   // #1316: straatmuzikant en duo
+      case 'marktgeroezemoes': playMarktGeroezemoes(x, y); break;   // #1316: rommelmarkt
       case 'crossing_bell': playCrossingBell(x, y); break;
       case 'train_horn': playTrainHorn(x, y, !!e.steam); break;
       case 'train_clack': playTrainClack(x, y, clamp(e.strength ?? 0.5, 0, 1)); break;

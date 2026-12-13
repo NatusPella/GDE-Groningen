@@ -227,6 +227,15 @@ function stepActive(world, ev, dt, p) {
   for (const a of ev.rollen) if (a.ped && !a.ped.scripted && !actorAlive(world, a)) { a.ped.eventActor = null; a.ped = null; }
   if (ev.dog) stepDog(world, ev, dt);
   // geluid (#1316): het belletje van de ijscokar, af en toe, alleen als de speler dichtbij genoeg is om het te horen (bestaande fietsbel)
+  // het muziekje van de straatmuzikant en het duo, en het geroezemoes van de rommelmarkt: procedureel (audio.js), met pauzes
+  if ((ev.id === 'muzikant' || ev.id === 'duo') && dPlayer < 40 && now >= (ev.musicAt || 0)) {
+    ev.musicAt = now + 7 + Math.random() * 6;
+    pushAudioEvent(world, { kind: 'busker', x: ev.x, y: ev.y, pat: Math.floor(Math.random() * 3), duo: ev.id === 'duo' });
+  }
+  if (ev.id === 'rommelmarkt' && dPlayer < 40 && now >= (ev.marktAt || 0)) {
+    ev.marktAt = now + 4 + Math.random() * 4;
+    pushAudioEvent(world, { kind: 'marktgeroezemoes', x: ev.x, y: ev.y });
+  }
   if (ev.id === 'ijscokar' && dPlayer < 60 && now >= (ev.bellAt || 0)) {
     ev.bellAt = now + 14 + Math.random() * 10;
     pushAudioEvent(world, { kind: 'bell', x: ev.x, y: ev.y });

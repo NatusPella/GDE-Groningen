@@ -159,5 +159,17 @@ ok(endReason({ until: 100 }, 50, EVENT.despawnDist + 1) === 'weg', 'weggereden: 
   ok(live.includes('ev.bellAt = now + 14'), 'met een pauze tussen twee belletjes');
 }
 
+// geluid (#1316): muzikant, duo en rommelmarkt hebben een eigen procedureel geluid (audio.js), met pauzes; zonder sample
+{
+  const live = fs.readFileSync(new URL('../game/js/streeteventlive.js', import.meta.url), 'utf8');
+  const au = fs.readFileSync(new URL('../game/js/audio.js', import.meta.url), 'utf8');
+  const lijst = fs.readFileSync(new URL('../game/js/sfx/sfxlist.js', import.meta.url), 'utf8');
+  ok(live.includes("(ev.id === 'muzikant' || ev.id === 'duo')") && live.includes("kind: 'busker'") && live.includes('ev.musicAt = now + 7'), 'muzikant en duo spelen met pauzes');
+  ok(live.includes("ev.id === 'rommelmarkt'") && live.includes("kind: 'marktgeroezemoes'") && live.includes('ev.marktAt = now + 4'), 'rommelmarkt geroezemoes met pauzes');
+  ok(au.includes("case 'busker': playBusker") && au.includes("case 'marktgeroezemoes': playMarktGeroezemoes"), 'audio.js speelt beide gebeurtenissen');
+  ok(!/\.(mp3|ogg|wav)/.test(au.slice(au.indexOf('function playBusker'), au.indexOf('// De reclametaxi'))), 'procedureel: geen sample');
+  ok(lijst.includes("kind: 'busker'") && lijst.includes("kind: 'marktgeroezemoes'"), 'in de geluidenlijst voor de luistertest');
+}
+
 console.log(fails ? `streetevents_test: ${fails} van ${n} mislukt` : `streetevents_test: ok (${n} controles)`);
 process.exit(fails ? 1 : 0);
