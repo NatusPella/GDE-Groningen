@@ -1,0 +1,158 @@
+# Metingen voor pakket 16 in Actions (Prestaties en stabiliteit): wat lokaal niet stil te meten is. Linux-runner, Electron onder Xvfb, software-GL.
+# Absolute fps en ms zijn niet vergelijkbaar met een echte GPU; wel het verloop (heap, tellers, programma's, pop-in) en A/B op dezelfde runner.
+# Invoer `onderdelen` (komma-gescheiden of "alles"):
+#   soak      scripts/perf/leak_soak.mjs  duurtest op lekken: heap en tellers per cyclus, oordeel (#1065, #1040, #1074)
+#   haperen   scripts/perf/run.mjs foot,ring --hitch  hitchlog per route (#1534, #804, #1039, #1067)
+#   shaders   scripts/qa/tester_bugs.mjs --check=shaders  programma's die na de opwarm bijkomen (#1046, #1008, #1428)
+#   popin     scripts/qa/popin.mjs  pop-in-telling (#1016)
+#   verkeer   scripts/verkeer_alloc_test.mjs  allocatie van de verkeers-AI op de echte wereld (#1048)
+#   bench     scripts/perf/ultrabench.mjs  benchmark van de trailerroute (#1015)
+# Start bij een push op ci/** die dit bestand wijzigt (dan alleen `verkeer` en `shaders`, de korte onderdelen) of met workflow_dispatch.
+name: perf-metingen
+
+on:
+  push:
+    branches: ['ci/**']
+    paths: ['.github/workflows/perf-metingen.yml']
+  workflow_dispatch:
+    inputs:
+      onderdelen:
+        description: 'soak, haperen, shaders, popin, verkeer, bench (komma-gescheiden) of alles'
+        required: false
+        default: 'verkeer,shaders'
+        type: string
+      soak_minuten:
+        description: 'soak: minuten (60 voor #1065)'
+        required: false
+        default: '60'
+        type: string
+      wereld_run:
+        description: 'Run-ID van een world-build-run (artifact gde-world); leeg = nieuwste release'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  meten:
+    if: github.repository == 'NatusPella/GDE-Groningen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        onderdeel: [soak, haperen, shaders, popin, verkeer, bench]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ONDERDELEN: ${{ inputs.onderdelen || 'verkeer,shaders' }}
+      SOAK_MIN: ${{ inputs.soak_minuten || '60' }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+      ONDERDEEL: ${{ matrix.onderdeel }}
+    steps:
+      - name: Staat dit onderdeel aan?
+        id: aan
+        run: |
+          case ",$ONDERDELEN," in *",alles,"*|*",$ONDERDEEL,"*) echo "aan=ja" >> "$GITHUB_OUTPUT" ;; *) echo "aan=nee" >> "$GITHUB_OUTPUT"; echo "onderdeel $ONDERDEEL staat uit" ;; esac
+      - uses: actions/checkout@v4
+        if: steps.aan.outputs.aan == 'ja'
+      - uses: actions/setup-node@v4
+        if: steps.aan.outputs.aan == 'ja'
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Xvfb en bibliotheken voor Electron
+        if: steps.aan.outputs.aan == 'ja'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
+      - name: De wereld
+        if: steps.aan.outputs.aan == 'ja'
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          if [ -n "$WERELD_RUN" ]; then
+            gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          else
+            TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' --repo "$GITHUB_REPOSITORY")
+            echo "wereld uit release $TAG"
+            gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          fi
+          tar xzf "$RUNNER_TEMP/gde-world/gde-world.tgz" -C "$RUNNER_TEMP/gde-world"
+          test -f "$RUNNER_TEMP/gde-world/world/index.json"
+          echo "GDE_PREBUILT_WORLD=$RUNNER_TEMP/gde-world/world" >> "$GITHUB_ENV"
+          # de Node-tests (verkeer) lezen game/world
+          mkdir -p game && ln -sfn "$RUNNER_TEMP/gde-world/world" game/world
+      - name: npm ci en stage
+        if: steps.aan.outputs.aan == 'ja'
+        working-directory: desktop
+        run: |
+          npm ci
+          [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
+          npm run stage
+
+      - name: verkeer (allocatie van de verkeers-AI, #1048)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'verkeer'
+        run: |
+          mkdir -p meting-uit/verkeer
+          node scripts/verkeer_alloc_test.mjs 2>&1 | tee meting-uit/verkeer/verkeer_alloc.txt
+          GDE_ALLOC_PROFILE=1 node scripts/verkeer_alloc_test.mjs 2>&1 | tail -40 | tee meting-uit/verkeer/verkeer_alloc_profiel.txt
+          { echo '## verkeer_alloc_test'; echo '```'; cat meting-uit/verkeer/verkeer_alloc.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: shaders (programma's na de opwarm, #1046 #1008 #1428)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'shaders'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meting-uit/shaders"
+          xvfb-run -a -s "-screen 0 1920x1080x24" GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" node ../scripts/qa/tester_bugs.mjs --check=shaders --geen-slot --out="$GITHUB_WORKSPACE/meting-uit/shaders" 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/shaders/shaders.txt"
+
+      - name: soak (duurtest op lekken, #1065 #1040 #1074)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'soak'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true', PERF_DIAG: '1' }
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meting-uit/soak"
+          set +e
+          PERF_OUT="$GITHUB_WORKSPACE/meting-uit/soak" GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/leak_soak.mjs --min="$SOAK_MIN" 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/soak/soak.txt"
+          code=${PIPESTATUS[0]}
+          { echo '## soak'; echo '```'; tail -60 "$GITHUB_WORKSPACE/meting-uit/soak/soak.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - name: haperen (hitchlog foot en ring, #1534 #804 #1039 #1067)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'haperen'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true', PERF_ONLY: 'foot,ring', PERF_DUR: '30000' }
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meting-uit/haperen"
+          for stand in laag midden hoog; do
+            PERF_OUT="$GITHUB_WORKSPACE/meting-uit/haperen" GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/run.mjs "$stand" --hitch --preset="quality:$stand" 2>&1 | tail -20 | tee -a "$GITHUB_WORKSPACE/meting-uit/haperen/samenvatting.txt"
+          done
+
+      - name: popin (pop-in-telling, #1016)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'popin'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meting-uit/popin"
+          xvfb-run -a -s "-screen 0 1920x1080x24" GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" node ../scripts/qa/popin.mjs --tag=actions --out="$GITHUB_WORKSPACE/meting-uit/popin" 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/popin/popin.txt"
+
+      - name: bench (benchmark van de trailerroute, #1015)
+        if: steps.aan.outputs.aan == 'ja' && matrix.onderdeel == 'bench'
+        working-directory: desktop
+        env: { GDE_DEV: '1', CI: 'true' }
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/meting-uit/bench"
+          xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/ultrabench.mjs --builds="stage:$GITHUB_WORKSPACE/desktop/build/game" --rounds=2 --out="$GITHUB_WORKSPACE/meting-uit/bench" --onder-last 2>&1 | tee "$GITHUB_WORKSPACE/meting-uit/bench/bench.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.aan.outputs.aan == 'ja'
+        with:
+          name: perf-metingen-${{ matrix.onderdeel }}
+          path: |
+            meting-uit/${{ matrix.onderdeel }}/**
+            !meting-uit/${{ matrix.onderdeel }}/**/profiel-*/**
+          if-no-files-found: warn
+          retention-days: 14
