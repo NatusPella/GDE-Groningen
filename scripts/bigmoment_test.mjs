@@ -204,6 +204,9 @@ ok(/\.bm-band > \.bm-klein \{ margin-bottom: var\(--ds-s-2\); \}/.test(css), 'he
 }
 // ---- kwaliteitsronde 0.70 (S6): bijbaan-einde zonder "Missie mislukt", geen eindkaart over het laadscherm ----
 {
+  // #1286: een lange reden drukt de slotregel van een dienst niet weg
+  const slot = momentVanBanner({ kind: 'pass', title: 'DIENST ZIT EROP', reason: 'Soepkoerier Zoep: Je hebt de dienst er zelf op zitten. Vier rondes, de pan bleef warm: Zoep is trots.', dienst: true });
+  ok(/pan bleef warm/.test(slot.regelNl) && !/zelf op zitten/.test(slot.regelNl), 'de kaart van een afgeronde dienst toont de slotregel', slot.regelNl);
   const d = momentVanBanner({ kind: 'fail', title: 'KLUS MISLUKT', reason: 'Fietskoerier: de tijd is op', dienst: true });
   ok(d.soort === 'dienst' && d.titel === 'Klus mislukt' && d.beloning === 0, 'een bijbaandienst wordt een dienstkaart met de eigen titel', JSON.stringify(d));
   const m = bouwMoment(d);
