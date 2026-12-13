@@ -34,4 +34,11 @@ jobs:
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMMER/files" --jq '.[].filename' > "$RUNNER_TEMP/files.txt"
           wc -l < "$RUNNER_TEMP/files.txt"
       - name: Beelden gecontroleerd?
-        run: node scripts/ci/pr_beelden_check.mjs --body="$RUNNER_TEMP/body.md" --files="$RUNNER_TEMP/files.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+        # adviserend (besluit 13-12, geen mails van rode runs): een afkeuring staat als MISLUKT in de samenvatting en als waarschuwing bij de PR, de job blijft groen
+        run: |
+          if node scripts/ci/pr_beelden_check.mjs --body="$RUNNER_TEMP/body.md" --files="$RUNNER_TEMP/files.txt" > "$RUNNER_TEMP/uit.txt"; then
+            cat "$RUNNER_TEMP/uit.txt" >> "$GITHUB_STEP_SUMMARY"
+          else
+            { echo "**MISLUKT: $(cat "$RUNNER_TEMP/uit.txt")**"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::pr-beelden MISLUKT: $(cat "$RUNNER_TEMP/uit.txt")"
+          fi

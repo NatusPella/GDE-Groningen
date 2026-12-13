@@ -125,6 +125,10 @@ De kwaliteitsmachine van [KWALITEITSMACHINE.md](KWALITEITSMACHINE.md) op een Lin
 
 **Wat het niet bewijst.** Software-GL: fps van de runner zeggen iets over "loopt het en niet instorten", niet over de snelheid op een echte GPU; pixelvergelijking is alleen zinvol tegen een referentie van dezelfde runner. De fps-meting blijft exclusief op de eigen machine voor echte cijfers (AGENTS.md). Of dit in Actions groen draait is bewezen zodra de workflow op een `ci/*`-branch of `main` staat en gestart is; tot dan is alleen de statische test (`scripts/beeld_test.mjs`) en de pure kern (`scripts/stille_meting_test.mjs`) gedraaid.
 
+## Wanneer een run rood wordt (en dus een mail geeft)
+
+Besluit 13-12: een mislukte scene of meting mag geen rode run en dus geen mail geven. In `beeld.yml` en `meetmachine.yml` eindigt de run-stap daarom met exit 0 als het script met 0 of 1 stopt (1 = een scene, drempel of beeld faalde); de fout staat dan als **MISLUKT: ...** in de step summary, als waarschuwing bij de run en in `uitslag.json` (`scripts/beeld/mislukt.mjs` maakt de regel). Alleen een infrastructuurfout laat de job falen: exit 2 of hoger (verkeerd gebruik, geen gestagede game, Electron niet te starten, geen slot, niets gemeten), een ontbrekende wereld of een mislukte upload. Een regressie-run met `ververs` zonder één beeld blijft rood. `pr-beelden.yml` is adviserend: een afkeuring staat als MISLUKT in de samenvatting en als waarschuwing, de job blijft groen. Geannuleerde runs (concurrency) blijven zoals ze zijn. Lees dus na een run altijd de samenvatting of `uitslag.json`: een groene run zegt niet dat alle scenes in beeld zijn. Test: `scripts/beeld_test.mjs`. De workflows `perf-laadmeting.yml` en `perf-metingen.yml` zitten niet op deze branch: pas dezelfde regel daar toe.
+
 ## Minuten
 
 Zie "Gemeten" onderaan; op een publieke repo tellen ze niet mee voor een limiet.

@@ -1,0 +1,2 @@
+# Onderdelen van meetmachine.yml bij een push naar ci/** (wijzig dit bestand om een run te starten): fps, regressie, videoqa, jacht of alles.
+onderdelen=alles

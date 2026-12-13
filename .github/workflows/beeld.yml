@@ -126,6 +126,13 @@ jobs:
             echo 'De beelden en `overzicht.html` zitten in de artifact `beeld`.'; echo
             echo '```'; tail -20 "$GITHUB_WORKSPACE/beeld-uit/run.log" 2>/dev/null; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # scene- en meetfouten (exit 1) maken de run niet rood (geen mail): ze staan als MISLUKT in de samenvatting en in uitslag.json;
+          # alleen een infrastructuurfout (verkeerd gebruik, geen game, Electron niet te starten: exit 2 of hoger) laat de job falen
+          if [ "$code" != 0 ]; then
+            { echo; echo "**$(node ../scripts/beeld/mislukt.mjs "$GITHUB_WORKSPACE/beeld-uit/beelden" || echo MISLUKT: zie run.log)**"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::beeldservice MISLUKT (afsluitcode $code), zie de samenvatting"
+          fi
+          [ "$code" -le 1 ] && exit 0
           exit $code
 
       - uses: actions/upload-artifact@v4
