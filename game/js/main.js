@@ -940,7 +940,7 @@ async function boot() {
   // tegel-time-outs staan tijdens de boot uit (#582), dus deze stap krijgt zijn eigen grens.
   // the baked ground comes with the tiles (world/terrain.bin); without that file
   // the geometry worker builds it as before
-  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, terrain: FLAGS.terrain, terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
+  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), terrain: FLAGS.terrain, terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
   if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
   if (tiles && FLAGS.terrain) tiles.world.terrainOn = true;
@@ -1451,7 +1451,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       const tegelMs = cine && !wachtpoort ? 0.4 : planner.grant('tile', wachtpoort ? 12 * planner.coverScale : 3);
       const tegelT0 = performance.now();
       fg('map.follow', () => world.map.follow(tf.x, tf.y, tf.opts, tegelMs));
-      planner.spend('tile', performance.now() - tegelT0);
+      planner.spend('tile', performance.now() - tegelT0 + (world.map.partMs || 0)); // partMs: de tegeldelen die sinds het vorige beeld uit de decoder kwamen (tileparts.js)
     };
       // the open sea as water rows round the player (#233)
       if (tf && world.map.addWaterPatches) fg('ensureSeaRows', () => ensureSeaRows(world.map, hoofdspeler(world).x, hoofdspeler(world).y));
