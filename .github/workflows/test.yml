@@ -1,37 +1,45 @@
-# Tests (#140): node --check, voice_coverage, alle scripts/*_test.mjs en de
-# Python-tests, op Linux en Windows. Lokaal: node scripts/run_tests.mjs
+# Tests (#140, #1505): node --check, voice_coverage, alle scripts/*_test.mjs en de Python-tests.
+# Sinds #1505 draait dit bij elke push naar elke branch, verdeeld over een matrix van vier delen
+# (run_tests.mjs --shard=i/4: de statische poorten en de syntaxcheck zitten in deel 1, de tests
+# worden om de beurt verdeeld, trage eerst). Elk deel schrijft een JSON-rapport; de laatste job
+# (rapport) voegt ze samen tot één samenvatting op de runpagina en een artifact "testrapport".
+# De repo is publiek: Actions-minuten zijn gratis en onbeperkt (besluit eigenaar, 12-12).
 # Geen geheimen of externe diensten; alleen de standaard Actions. De stage-stap
 # haalt three.js en lettertypen op bij jsDelivr/Google Fonts (zoals elke build).
+# Lokaal: node scripts/run_tests.mjs   (zie docs/ACTIONS.md)
 name: Tests
 
 on:
-  pull_request:
-  # sinds #576: ook op main, zodat een tag niet op een ongeteste commit kan staan.
-  # Op een push draait alleen de Linux-run (zie de matrix): de Windows-run kost dubbele
-  # gratis minuten en de PR-run dekt Windows al.
   push:
-    branches: [main]
+    branches: ['**']
+  # alleen voor PR's van een fork: een PR uit deze repo draait al via de push-run van zijn branch
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# een nieuwe push naar dezelfde branch of PR annuleert de run die nog loopt
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: ${{ matrix.os }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    name: ${{ matrix.os }} deel ${{ matrix.shard }}/4
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        # Windows kost evenveel gratis minuten, maar alleen op main, bij een fork-PR en met de hand: een gewone
+        # branchpush dekt Linux (de Windows-run vangt padverschillen en hoeft niet bij elke commit).
+        os: ${{ (github.ref == 'refs/heads/main' || github.event_name != 'push') && fromJSON('["ubuntu-latest","windows-latest"]') || fromJSON('["ubuntu-latest"]') }}
+        shard: [1, 2, 3, 4]
     steps:
-      # volledige geschiedenis: de geheimenscan leest alle commits (#593 punt 4); een
-      # shallow checkout van diepte 1 maakt die scan in de praktijk leeg.
+      # volledige geschiedenis: de geheimenscan en de regelscontrole lezen alle commits (#593 punt 4);
+      # een shallow checkout van diepte 1 maakt die scan in de praktijk leeg.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -43,6 +51,7 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
 
       - uses: actions/setup-python@v5
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         with:
           python-version: '3.x'
 
@@ -51,31 +60,90 @@ jobs:
         working-directory: desktop
         run: npm ci --ignore-scripts
 
+      # three.js en de lettertypen: vastgepind door vendor-cache.lock.json (sha256), dus een cache is veilig.
+      - uses: actions/cache@v4
+        with:
+          path: desktop/vendor-cache
+          key: vendor-${{ runner.os }}-${{ hashFiles('desktop/vendor-cache.lock.json') }}
+
       # Haalt three.js en de lettertypen binnen voor de 3D-tests. De wereld wordt hier bewust
       # overgeslagen: data/cache/province (Geofabrik) staat niet in git, en de tests die een
-      # wereld nodig hebben slaan zichzelf over. Zonder deze vlag faalde de hele run hier al.
+      # wereld nodig hebben slaan zichzelf over (die draaien in world-build.yml, #1505).
       - name: npm run stage (zonder wereld)
         working-directory: desktop
         run: npm run stage -- --no-world
 
-      - name: Node-tests
+      - name: Node-tests (deel ${{ matrix.shard }}/4)
         env:
           # Regels- en designcontrole op precies deze wijziging (releasegate, ADR 0034):
-          # de PR-basis of de vorige main-commit. De releasegate doet dezelfde controle
-          # bij een release op de diff sinds de vorige tag.
-          GDE_RULES_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
-        run: node scripts/run_tests.mjs
+          # de PR-basis of de vorige commit van de branch. Een nieuwe branch (before = nullen) valt
+          # in run_tests terug op de merge-base met origin/main.
+          GDE_RULES_BASE: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || '' }}
+        shell: bash
+        run: |
+          mkdir -p rapport
+          node scripts/run_tests.mjs --shard=${{ matrix.shard }}/4 --json=rapport/${{ matrix.os }}-deel${{ matrix.shard }}.json
 
-      # Een geheim dat één keer in een commit staat, staat voor altijd in de geschiedenis: de repo is
-      # privé en de eigenaar zit op Free, dus GitHub's push protection staat hier niet aan (die vraagt
-      # GitHub Pro of een publieke repo). Deze scan is dan het vangnet achter de pre-commit-haak.
+      # Een geheim dat één keer in een commit staat, staat voor altijd in de geschiedenis: een repo
+      # kan push protection missen, dus deze scan is het vangnet achter de pre-commit-haak.
       - name: Geheimenscan (werkboom en geschiedenis)
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && matrix.shard == 1 && runner.os == 'Linux' }}
         run: node scripts/secrets_scan.mjs --require-history
 
       - name: Python-tests
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         shell: bash
         run: |
           python -I scripts/world/rdnew_test.py
           python -I scripts/world/extract_province_test.py
           python -I scripts/world/fetch_ahn_test.py
+
+      # ook als een test faalde: het rapport van dit deel hoort erbij
+      - name: Rapport van dit deel
+        if: always()
+        shell: bash
+        run: |
+          if [ -d rapport ] && ls rapport/*.json >/dev/null 2>&1; then
+            node scripts/ci/test_summary.mjs rapport --titel="${{ matrix.os }} deel ${{ matrix.shard }}/4" >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            echo "Geen rapport: dit deel is afgebroken voor het klaar was." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testrapport-${{ matrix.os }}-deel${{ matrix.shard }}
+          path: rapport/*.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Eén samenvatting over alle delen, en één poort die rood is als een deel rood is.
+  rapport:
+    name: Rapport
+    needs: test
+    if: always() && needs.test.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: testrapport-*
+          path: rapport
+          merge-multiple: true
+
+      - name: Samenvatting
+        run: |
+          node scripts/ci/test_summary.mjs rapport --titel="Testrapport (alle delen)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "${{ needs.test.result }}" = success
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testrapport
+          path: rapport
+          retention-days: 30

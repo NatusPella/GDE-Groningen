@@ -1,0 +1,119 @@
+# Rooktest op een Windows-runner (#1505): de gestagede build (npm run stage, met een echte wereld) start in Electron met
+# GDE_DEV=1 en een wegwerpprofiel, laadt tot het spel er is (window.__debug, canvas), maakt een screenshot en sluit weer.
+# Dat is `--smoke-test` uit desktop/devtools.js: dezelfde check die test_all.mjs lokaal als eerste Electron-stap doet.
+# Geen installer en geen portable: de build loopt rechtstreeks uit desktop/ (Electron uit node_modules); op een runner
+# staat niets dat de geïnstalleerde app of poort 9000 raakt. Het profiel zit in $RUNNER_TEMP en verdwijnt met de runner.
+#
+# De wereld komt uit een eerdere bouw, nooit uit een live-opvraag: standaard het asset gde-world.tgz van de nieuwste
+# release, of de artifact gde-world van een world-build-run (invoer `wereld_run`, een run-ID).
+# Alleen met de hand te starten (workflow_dispatch), of bij een wijziging van deze workflow op de proefbranch ci/actions.
+name: smoke-windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release waarvan gde-world.tgz de wereld levert; leeg = de nieuwste release'
+        required: false
+        default: ''
+        type: string
+      wereld_run:
+        description: 'Run-ID van een world-build-run: neem daarvan de artifact gde-world (gaat voor op tag)'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: ['ci/actions']
+    paths:
+      - '.github/workflows/smoke-windows.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: smoke-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    if: github.actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WERELD_RUN: ${{ inputs.wereld_run }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: De wereld
+        run: |
+          mkdir -p "$RUNNER_TEMP/gde-world"
+          if [ -n "$WERELD_RUN" ]; then
+            gh run download "$WERELD_RUN" --name gde-world --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          else
+            [ -n "$TAG" ] || TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' --repo "$GITHUB_REPOSITORY")
+            echo "wereld uit release $TAG"
+            gh release download "$TAG" --pattern gde-world.tgz --dir "$RUNNER_TEMP/gde-world" --repo "$GITHUB_REPOSITORY"
+          fi
+          # tar op Windows leest "D:..." als een andere computer: eerst naar de map
+          cd "$RUNNER_TEMP/gde-world"
+          tar xzf gde-world.tgz
+          test -f world/index.json
+          echo "GDE_PREBUILT_WORLD=$(cygpath -w "$RUNNER_TEMP/gde-world/world")" >> "$GITHUB_ENV"
+
+      # met scripts: Electron haalt zijn binary hier op
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci
+
+      - name: npm run stage
+        working-directory: desktop
+        run: npm run stage
+
+      - name: Rooktest (GDE_DEV=1, wegwerpprofiel)
+        working-directory: desktop
+        env:
+          GDE_DEV: '1'
+          GDE_SMOKE_WAIT_S: '240'
+        run: |
+          mkdir -p "$RUNNER_TEMP/uit"
+          export GDE_TEST_PROFILE="$(cygpath -w "$RUNNER_TEMP/profiel")"
+          # de binary van Electron zelf ophalen als de postinstall hem miste; het pad komt uit het pakket
+          [ -f node_modules/electron/dist/electron.exe ] || node node_modules/electron/install.js
+          ls node_modules/electron/dist | head -5
+          EXE="$(node -p "require('electron')")"
+          # --no-sandbox --in-process-gpu: zoals scripts/lib/electronrunner.cjs; een runner heeft geen echte GPU (software-GL)
+          set +e
+          timeout 900 "$EXE" . --no-sandbox --in-process-gpu --windowed --stil --force-device-scale-factor=1 --window-size=1280x720 \
+            --smoke-eval="new Promise((r)=>{const t=Date.now();const i=setInterval(()=>{if(!document.querySelector('#loading:not(.done)')||Date.now()-t>240000){clearInterval(i);r(1)}},500)})" \
+            --smoke-test="$(cygpath -w "$RUNNER_TEMP/uit/smoke.png")" 2>&1 | tee "$RUNNER_TEMP/uit/smoke.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "afsluitcode: $code"
+          grep -F '[smoke]' "$RUNNER_TEMP/uit/smoke.log" || { echo 'Geen [smoke]-regel: het spel kwam niet op'; exit 1; }
+          INFO=$(grep -F '[smoke]' "$RUNNER_TEMP/uit/smoke.log" | tail -1)
+          echo "$INFO" | grep -q '"ready":true' || { echo 'window.__debug ontbreekt: het spel is niet gestart'; exit 1; }
+          echo "$INFO" | grep -q '"canvas":true' || { echo 'geen canvas'; exit 1; }
+          # het laadscherm is weg (de status stond op: Klaar, Grunn staat te wachten) en het spel draait
+          echo "$INFO" | grep -q '"started":true,"loading":false' || { echo 'laadscherm blijft staan of het spel is niet gestart'; exit 1; }
+          test -s "$RUNNER_TEMP/uit/smoke.png" || { echo 'geen screenshot'; exit 1; }
+          [ "$code" = 0 ] || { echo "Electron sloot met code $code"; exit 1; }
+          { echo '## Rooktest Windows'; echo; echo '```'; echo "$INFO"; { grep -F '[renderer]' "$RUNNER_TEMP/uit/smoke.log" || true; } | head -20; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rooktest-windows
+          path: ${{ runner.temp }}/uit/*
+          retention-days: 14

@@ -4,6 +4,8 @@
 //   --timeout=<sec>  per test (standaard 120, bij --quick 30)
 //   --only=<tekst>   alleen tests waarvan de naam de tekst bevat
 //   --list           toon wat er zou draaien
+//   --shard=<i>/<n>  alleen deel i van n (CI-matrix, #1505): de tests worden verdeeld (trage eerst, om de beurt); de statische
+//                    poorten en de syntaxcheck draaien alleen in deel 1. Zonder --shard draait alles.
 //   --jobs=<n>       tests tegelijk (standaard 2; tests in SERIE en de losse poorten draaien altijd één voor één)
 //   --json=<bestand> schrijf de uitkomst per test als JSON (voor het testrapport en de behoeftenmeting)
 //   --gate           releasegate (F4d, #1460): een SKIP omdat de wereld ontbreekt telt als FAIL. Zonder --gate blijft
@@ -48,6 +50,9 @@ const only = opt('only');
 const jobs = Math.max(1, Number(opt('jobs')) || 2);
 const jsonOut = opt('json');
 const gate = flag('gate');
+const [shardIdx, shardTotaal] = (opt('shard') || '1/1').split('/').map(Number);
+if (!(shardTotaal >= 1 && shardIdx >= 1 && shardIdx <= shardTotaal)) { console.error('--shard=<i>/<n> verwacht, bijvoorbeeld --shard=2/4'); process.exit(2); }
+const statisch = shardIdx === 1;
 
 // Nooit in de standaardrun: hebben de provinciedata of minuten nodig.
 // scripts/perf en scripts/ui en scripts/weer zijn CDP-snippets (top-level await/return): die
@@ -220,11 +225,14 @@ async function main() {
   const tests = readdirSync(join(ROOT, 'scripts'))
     .filter((n) => /_test\.mjs$/.test(n) && !EXCLUDED.has(n) && !(quick && SLOW.has(n)))
     .filter((n) => !only || n.includes(only))
-    .sort();
+    .sort()
+    // deel i van n (#1505): trage tests eerst, dan om de beurt, zodat elk deel ongeveer evenveel trage tests krijgt
+    .sort((a, b) => (SLOW.has(b) ? 1 : 0) - (SLOW.has(a) ? 1 : 0))
+    .filter((_, i) => i % shardTotaal === shardIdx - 1);
 
   if (flag('list')) { console.log(tests.join('\n')); return 0; }
 
-  if (!quick && !only) {
+  if (!quick && !only && statisch) {
     const files = ['game', 'scripts', 'desktop', 'web']
       .filter((d) => existsSync(join(ROOT, d)))
       .flatMap((d) => listFiles(join(ROOT, d), /\.(js|mjs|cjs)$/))
@@ -242,7 +250,7 @@ async function main() {
     console.log(`${bad ? 'FAIL   ' : 'PASS   '} node --check op ${files.length} bestanden, ${bad} fout`);
   }
 
-  if (!only) {
+  if (!only && statisch) {
     const v = await losse('voice_coverage.mjs --quiet', ['scripts/voice_coverage.mjs', '--quiet']);
     note('voice_coverage.mjs --quiet', v, classify(v));
     const ic = await losse('import_check.mjs', ['scripts/import_check.mjs']);

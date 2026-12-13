@@ -1,0 +1,321 @@
+# De wereld bouwen in Actions (#1505): game/world (de tegels van de stad en de provincie) uit de
+# ruwe OSM-gegevens, met de wereld- en provinciatests, en gde-world.tgz plus SHA256SUMS als artifact.
+# Tot nu toe bouwde release.sh --world dit lokaal op de Windows-pc; de release-workflows (windows, mac,
+# linux, android, pages) nemen gde-world.tgz van een release. Deze workflow is de reproduceerbare route
+# zonder pc: dezelfde stap als lokaal (`npm run stage` in desktop/, zonder --no-world).
+#
+# Drie stappen:
+#   1. ruwe-data    De OSM-caches (data/cache/province en province-drenthe, uit de Geofabrik-extracten van
+#                   Groningen en Drenthe via scripts/world/extract_province.py). Bron, in volgorde:
+#                   a) de Actions-cache (sleutel province-cache-<sleutel>), b) een release-asset
+#                   gde-province-cache.tgz als `ruwe_release` is ingevuld (vastgepind, bit-voor-bit),
+#                   c) vers uit Geofabrik. Het resultaat staat ook als artifact gde-province-cache, zodat de
+#                   eigenaar het als release-asset kan vastpinnen (zie docs/ACTIONS.md). De bouwstappen
+#                   halen niets live op: alleen stap 1c gaat naar het netwerk, en alleen bij een koude cache.
+#   2. bouwen       npm run stage, gde-world.tgz (zoals desktop/release.sh --world) en SHA256SUMS.
+#   3. testen       province_test, world_eigenaar, prop_conflict_audit --strict, ring_probe en de
+#                   wereldtests van run_tests.mjs op die wereld.
+# Gratis en onbeperkt op een publieke repo (besluit eigenaar, 12-12). Een job mag 6 uur duren.
+name: world-build
+
+on:
+  workflow_dispatch:
+    inputs:
+      ruwe_sleutel:
+        description: 'Sleutel van de ruwe-data-cache; een nieuwe waarde haalt de extracten opnieuw bij Geofabrik'
+        required: false
+        default: 'v1'
+        type: string
+      ruwe_release:
+        description: 'Tag van een release met gde-province-cache.tgz (vastgepinde ruwe data); leeg = cache of Geofabrik'
+        required: false
+        default: ''
+        type: string
+      testen:
+        description: 'Ook de wereld- en provinciatests draaien'
+        required: false
+        default: true
+        type: boolean
+      wereld_run:
+        description: 'Run-ID van een eerdere world-build-run: sla het bouwen over en test de wereld (artifact gde-world) van die run'
+        required: false
+        default: ''
+        type: string
+      publiceer_tag:
+        description: 'Alleen de eigenaar: tag van een bestaande release waaraan gde-world.tgz en SHA256SUMS-wereld.txt komen (leeg = niet publiceren)'
+        required: false
+        default: ''
+        type: string
+  # bij een wijziging aan de wereldbouw op main (niet bij elke commit: dit kost een paar uur)
+  push:
+    # ci/actions: de proefbranch waarop deze workflow wordt beproefd (een nieuwe workflow is pas met de hand te starten als hij op main staat)
+    branches: [main, 'ci/**']
+    paths:
+      - 'game/js/worldbuilder.js'
+      - 'game/js/gdt.js'
+      - 'game/js/derive.js'
+      - 'game/js/mapdata.js'
+      - 'game/js/elevation.js'
+      - 'game/stad.json'
+      - 'game/mapextras.json'
+      - 'scripts/world/**'
+      - 'desktop/build.mjs'
+      - 'data/world/**'
+      - '.github/workflows/world-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # de stadsbouw en de tegelbouw houden veel in het geheugen (runner: 16 GB)
+  NODE_OPTIONS: --max-old-space-size=12288
+
+jobs:
+  ruwe-data:
+    name: Ruwe data (OSM-caches)
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SLEUTEL: ${{ inputs.ruwe_sleutel || 'v1' }}
+      RUWE_RELEASE: ${{ inputs.ruwe_release }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache van de ruwe data
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/cache/province
+            data/cache/province-drenthe
+          key: province-cache-${{ env.SLEUTEL }}
+
+      - name: Vastgepinde release-asset (gde-province-cache.tgz)
+        if: steps.cache.outputs.cache-hit != 'true' && inputs.ruwe_release != ''
+        run: |
+          mkdir -p data/cache
+          gh release download "$RUWE_RELEASE" --pattern gde-province-cache.tgz --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP/gde-province-cache.tgz" -C data/cache
+
+      - name: Vers uit Geofabrik (alleen bij een koude cache)
+        if: steps.cache.outputs.cache-hit != 'true' && inputs.ruwe_release == ''
+        run: |
+          mkdir -p data/cache
+          python3 -m venv data/cache/venv
+          data/cache/venv/bin/pip install --quiet osmium
+          UA='GDE-Groningen-mapbuilder/1.0'
+          curl -fL --retry 3 -A "$UA" -o data/cache/groningen-latest.osm.pbf https://download.geofabrik.de/europe/netherlands/groningen-latest.osm.pbf
+          curl -fL --retry 3 -A "$UA" -o data/cache/drenthe-latest.osm.pbf https://download.geofabrik.de/europe/netherlands/drenthe-latest.osm.pbf
+          sha256sum data/cache/*.osm.pbf | tee "$RUNNER_TEMP/pbf-sha256.txt"
+          ls -l data/cache/*.osm.pbf
+          time data/cache/venv/bin/python scripts/world/extract_province.py
+          # de rand van Drenthe tegen het gat bij de provinciegrens (docs/PROVINCIE-PLAN.md)
+          time data/cache/venv/bin/python scripts/world/extract_province.py \
+            --pbf data/cache/drenthe-latest.osm.pbf --bbox 53.100,6.440,53.170,6.620 \
+            --out data/cache/province-drenthe
+          # de ruwe extracten blijven buiten de cache: alleen de afgeleide pakketten tellen
+          rm -f data/cache/*.osm.pbf
+
+      - name: Samenvatting van de ruwe data
+        run: |
+          test -f data/cache/province/province.json.gz
+          du -sh data/cache/province data/cache/province-drenthe | tee -a "$GITHUB_STEP_SUMMARY"
+          tar czf "$RUNNER_TEMP/gde-province-cache.tgz" -C data/cache province province-drenthe
+          (cd "$RUNNER_TEMP" && sha256sum gde-province-cache.tgz) | tee "$RUNNER_TEMP/gde-province-cache.sha256"
+          { echo; echo '```'; cat "$RUNNER_TEMP/gde-province-cache.sha256"; [ -f "$RUNNER_TEMP/pbf-sha256.txt" ] && cat "$RUNNER_TEMP/pbf-sha256.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p uit && cp "$RUNNER_TEMP/gde-province-cache.tgz" "$RUNNER_TEMP/gde-province-cache.sha256" uit/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gde-province-cache
+          path: uit/*
+          retention-days: 30
+
+  bouwen:
+    name: Wereld bouwen
+    needs: ruwe-data
+    if: github.actor == github.repository_owner && inputs.wereld_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: De ruwe data
+        uses: actions/download-artifact@v4
+        with:
+          name: gde-province-cache
+          path: ${{ runner.temp }}/ruw
+
+      - name: Uitpakken naar data/cache
+        run: |
+          mkdir -p data/cache
+          (cd "$RUNNER_TEMP/ruw" && sha256sum -c gde-province-cache.sha256)
+          tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
+
+      - name: npm ci
+        working-directory: desktop
+        run: npm ci --ignore-scripts
+
+      # Dezelfde stap als desktop/release.sh --world: de wereld uit data/cache, de tegels, het terrein.
+      - name: npm run stage (met wereld)
+        id: stage
+        working-directory: desktop
+        run: |
+          start=$(date +%s)
+          npm run stage
+          echo "seconden=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+          df -h . | tail -1
+
+      - name: gde-world.tgz en SHA256SUMS
+        run: |
+          mkdir -p uit
+          tar czf uit/gde-world.tgz -C desktop/build/game world
+          (cd uit && sha256sum gde-world.tgz > SHA256SUMS-wereld.txt)
+          # per bestand, voor een bit-voor-bit vergelijking met een andere bouw (diff op deze lijst)
+          (cd desktop/build/game/world && find . -type f | sort | xargs sha256sum) > uit/SHA256SUMS-bestanden.txt
+          {
+            echo "## Wereld gebouwd"
+            echo
+            echo "- bouwtijd van \`npm run stage\`: **${{ steps.stage.outputs.seconden }} s** (ca. $(( ${{ steps.stage.outputs.seconden }} / 60 )) min)"
+            echo "- \`gde-world.tgz\`: $(du -h uit/gde-world.tgz | cut -f1); wereldmap: $(du -sh desktop/build/game/world | cut -f1), $(wc -l < uit/SHA256SUMS-bestanden.txt) bestanden"
+            echo '```'; cat uit/SHA256SUMS-wereld.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gde-world
+          path: uit/*
+          retention-days: 30
+          compression-level: 0
+
+  testen:
+    name: ${{ matrix.taak }}
+    needs: [ruwe-data, bouwen]
+    # bouwen mag overgeslagen zijn (invoer wereld_run): dan test deze job de wereld van die eerdere run
+    if: github.actor == github.repository_owner && !cancelled() && needs.ruwe-data.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.bouwen.result) && (github.event_name != 'workflow_dispatch' || inputs.testen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    # de wereldtests van run_tests melden alleen (zacht): op de verse Geofabrik-extract van vandaag wijken ca. 14
+    # dataafhankelijke controles af van de lokale bouw (een pand of weg die niet in de nieuwe extract zit). Zodra de ruwe
+    # data is vastgepind (release-asset) en de basislijnen daarop staan, haal je 'zacht' weg. Het rapport laat ze wel zien.
+    continue-on-error: ${{ matrix.zacht == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - taak: province_test
+            cmd: node scripts/province_test.mjs
+          - taak: world_eigenaar en prop_conflict_audit
+            cmd: node scripts/world_eigenaar.mjs && node scripts/world/prop_conflict_audit.mjs --strict && node scripts/prop_conflict_audit_test.mjs
+          - taak: ring_probe
+            cmd: node scripts/ring_probe.mjs
+          - taak: wereldtests deel 1
+            zacht: true
+            cmd: node scripts/run_tests.mjs --shard=1/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-1.json
+          - taak: wereldtests deel 2
+            zacht: true
+            cmd: node scripts/run_tests.mjs --shard=2/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-2.json
+          - taak: wereldtests deel 3
+            zacht: true
+            cmd: node scripts/run_tests.mjs --shard=3/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-3.json
+          - taak: wereldtests deel 4
+            zacht: true
+            cmd: node scripts/run_tests.mjs --shard=4/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-4.json
+          - taak: wereldtests deel 5
+            zacht: true
+            cmd: node scripts/run_tests.mjs --shard=5/5 --jobs=2 --timeout=240 --json=rapport/wereldtests-5.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: npm ci en stage (three.js, zonder wereld)
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run stage -- --no-world
+
+      - name: De ruwe data
+        uses: actions/download-artifact@v4
+        with:
+          name: gde-province-cache
+          path: ${{ runner.temp }}/ruw
+
+      - name: De gebouwde wereld
+        uses: actions/download-artifact@v4
+        with:
+          name: gde-world
+          path: ${{ runner.temp }}/wereld
+          run-id: ${{ inputs.wereld_run || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Uitpakken
+        run: |
+          mkdir -p data/cache
+          tar xzf "$RUNNER_TEMP/ruw/gde-province-cache.tgz" -C data/cache
+          (cd "$RUNNER_TEMP/wereld" && sha256sum -c SHA256SUMS-wereld.txt)
+          tar xzf "$RUNNER_TEMP/wereld/gde-world.tgz" -C desktop/build/game
+          test -f desktop/build/game/world/index-provincie.json
+
+      # de stadsbouw-cache (os.tmpdir()/gde-stad-cache) kost bij een koude start ca. 5 min en laat drie tegelijk gestarte
+      # tests alle drie de bouw doen en op de tijdslimiet stukgaan (eerste proefrun): eerst een keer vullen, dan pas parallel
+      - name: Stadscache opwarmen
+        if: startsWith(matrix.taak, 'wereldtests')
+        continue-on-error: true
+        run: node scripts/stad_test.mjs
+
+      - name: ${{ matrix.taak }}
+        env:
+          GDE_PROVINCE_SRC: ${{ github.workspace }}/data/cache/province
+        run: |
+          mkdir -p rapport
+          ${{ matrix.cmd }}
+
+      - name: Rapport
+        if: always() && hashFiles('rapport/*.json') != ''
+        run: node scripts/ci/test_summary.mjs rapport --titel="${{ matrix.taak }}" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('rapport/*.json') != ''
+        with:
+          name: wereldrapport-${{ strategy.job-index }}
+          path: rapport/*.json
+          retention-days: 14
+
+  # Alleen de eigenaar publiceert (constitutie 8): hetzelfde environment als de release-workflows.
+  publiceren:
+    name: gde-world.tgz aan een release hangen
+    needs: [bouwen]
+    if: github.actor == github.repository_owner && inputs.publiceer_tag != ''
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUBLICEER_TAG: ${{ inputs.publiceer_tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gde-world
+          path: uit
+      - name: Uploaden
+        run: gh release upload "$PUBLICEER_TAG" uit/gde-world.tgz uit/SHA256SUMS-wereld.txt --clobber --repo "$GITHUB_REPOSITORY"
