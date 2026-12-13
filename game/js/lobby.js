@@ -19,9 +19,13 @@ import { parseRoom } from './net/sigcrypto.js';
 import { parseCode } from './net/pairing.js';
 import { wereldTekst, schoonNaam, filterEnSorteer, leeftijdTekst, leeftijdLang, LIJST, SORTERINGEN, SORTERING_LABEL } from './net/serverlijst.js';
 import { PROFIEL_KLEUREN, STANDAARD_KLEUR, isProfielKleur } from './coopidentiteit.js';
-import { EXTRA_CHARS, DEFAULT_MAX, MIN_MAX, ABS_MAX, advies, openerNaam } from './coopplayers.js';
+import { EXTRA_CHARS, MAIN_CHARS, DEFAULT_MAX, MIN_MAX, ABS_MAX, advies, openerNaam } from './coopplayers.js';
 import { SAMEN_KAN_REGEL } from './coopstatus.js'; // (#684) de positieve "samen kan"-lijst in de wachtkamer
 import { GROEPSBONUS_KORT } from './groepsbonus.js'; // (#811) 1+1=3 vóór de start
+
+// G48: de figuur die een gast kiest: Tammo, Tessa, of een eigen figuur uit de vaste lijst (zijn online-avatar).
+// Is Tammo of Tessa al van een ander, dan geeft wie het spel opende een vrije figuur (multiplayerfigure.js freeFigure).
+export const FIGUUR_WENSEN = [...MAIN_CHARS, ...EXTRA_CHARS];
 
 export const ROLES = { HOST: 'host', GAST: 'gast' };
 export const ROUTES = { KAMER: 'kamer', DIRECT: 'direct' };
@@ -305,7 +309,7 @@ export function reduce(s, ev) {
     }
     case 'lijst-terug': if (s.step !== 'lijst' && s.step !== 'lijst-vraag') return s; n.step = s.terugNaar || 'start'; n.consentRemember = vinkTerug(s); return n;
     case 'wens': // alleen gast: de figuur die hij het liefst heeft (die van zijn online-avatar)
-      n.wens = EXTRA_CHARS.some((c) => c.id === ev.char) ? ev.char : null; return n;
+      n.wens = FIGUUR_WENSEN.some((c) => c.id === ev.char) ? ev.char : null; return n; // G48: ook Tammo of Tessa
     case 'profiel': { // de online-avatar invullen (#455); de naam wordt pas bij profiel-klaar gefilterd
       const naam = typeof ev.naam === 'string' ? ev.naam.slice(0, ONLINE_NAAM_MAX) : s.profiel.naam;
       return { ...n, profiel: { naam, kleur: ev.kleur ? profielKleur(ev.kleur) : s.profiel.kleur }, profielFout: '' };
@@ -411,7 +415,12 @@ export const GAST_BEWAREN = (naam, opener = 'de ander') => `Je speelt mee in het
 export function jijRegel(s, lijst, ik) {
   const p = (lijst || []).find((x) => x && x.slot === ik);
   if (!p || !p.naam) return '';
-  const wens = s.wens && EXTRA_CHARS.find((c) => c.id === s.wens);
+  const wens = s.wens && FIGUUR_WENSEN.find((c) => c.id === s.wens);
+  if (wens && MAIN_CHARS.some((m) => m.id === wens.id)) { // G48: Tammo of Tessa: kreeg je die figuur, of een vrije?
+    const kreeg = p.avatar && p.avatar.fig;
+    if (!kreeg || kreeg === wens.id) return '';
+    return `Je koos ${wens.naam}, maar die was al bezet: je speelt als ${kreeg === 'tammo' ? 'Tammo' : kreeg === 'anita' ? 'Tessa' : 'je eigen figuur'}.`;
+  }
   if (!wens || wens.id === p.char) return '';
   return `Je koos ${wens.naam}, maar die was al bezet: je kreeg ${p.naam}.`;
 }
@@ -454,7 +463,7 @@ export function view(s) {
       // #1223: één regel; de rest staat onder Meer uitleg (kern: 1), zodat het begin geen tekstmuur is
       return V({
         kern: 1,
-        lines: ['Speel samen in de open wereld; je houdt je eigen voortgang.', 'Opdrachten, minigames en het verhaal: je speelt lokaal je eigen verhaal, als Tammo of Tessa, net wat jouw verhaal vraagt. De wereld is van wie het spel opent.', 'Je online naam en kleur zijn hoe de anderen je zien, ook als jij lokaal Tammo of Tessa bent.',
+        lines: ['Speel samen in de open wereld; je houdt je eigen voortgang.', 'Iedereen kiest een eigen figuur: Tammo, Tessa of een eigen figuur. Elke figuur staat maar één keer in beeld. De wereld is van wie het spel opent.', 'Je online naam en kleur staan bij je figuur, zo herkennen de anderen je.',
           // (#526) dit apparaat koos "Niet meer vragen": zeg het hier, zodat de keuze niet vastzit
           ...(s.consentSaved ? ['Dit apparaat gaf eerder toestemming voor samen spelen en vraagt het daarom niet meer. Wil je het toch elke keer zien? Kies Toestemming intrekken.'] : [])],
         profiel,
@@ -499,11 +508,11 @@ export function view(s) {
     }
     case 'gast-typt':
       return V({
-        title: 'Aansluiten', lines: ['Voer de kamercode of de koppelcode in die je kreeg. Je speelt lokaal je eigen verhaal (Tammo of Tessa, wat jouw opdracht vraagt) en de anderen zien je als je online-avatar. Kies hieronder je naam, kleur en figuur: je naam en kleur zijn wat de anderen bij je figuur zien.', GAST_BEWAREN(s.caps.spelNaam)],
+        title: 'Aansluiten', lines: ['Voer de kamercode of de koppelcode in die je kreeg. Kies hieronder je naam, kleur en figuur: Tammo, Tessa of een eigen figuur. Is jouw keuze al van een ander, dan krijg je een vrije figuur.', GAST_BEWAREN(s.caps.spelNaam)],
         profiel,
         wachtwoord: wachtwoordVeld(),
         input: { osk: 'code', placeholder: 'Kamercode of GDE2-…', value: invoerWaarde(s), maxLength: INVOER_MAX, label: 'Kamercode of koppelcode' },
-        wensen: EXTRA_CHARS.map((c) => ({ act: 'wens-' + c.id, id: c.id, naam: c.naam, kleur: c.kleur, gekozen: s.wens === c.id })),
+        wensen: FIGUUR_WENSEN.map((c) => ({ act: 'wens-' + c.id, id: c.id, naam: c.naam, kleur: c.kleur, gekozen: s.wens === c.id })),
         buttons: [{ act: 'koppel', label: 'Verder', primary: true }, ...(s.caps.rtc ? [{ act: 'lijst', label: 'Openbare sessies' }] : []), { act: 'diag', label: 'Verbinding testen' }, { act: 'terug', label: 'Terug' }],
       });
     case 'verbinden':

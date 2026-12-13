@@ -13,7 +13,7 @@ import { keurSuite, SAMEN_SUITES } from './samen_check.mjs';
 import { keurTestbank, TESTBANK_SUITES } from './testbank_check.mjs';
 
 export const FIXTURE_SCHEMA = 1;
-export const VENSTERS = ['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten', 'venster'];
+export const VENSTERS = ['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten', 'venster', 'figuurkeuze'];
 
 /** De keuring zoals testbank.mjs hem na de run doet. Puur: alleen de events en de context. */
 export function keurRun({ suite, gasten = 1, E, ctx }) {

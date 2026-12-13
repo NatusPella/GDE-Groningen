@@ -2,7 +2,7 @@
 // coop.page.js en de suites in testbank.mjs worden tegen de bron gecontroleerd (de haken waar de stappen op leunen bestaan echt).
 //   node scripts/coop/vensterstappen_test.mjs
 import fs from 'node:fs';
-import { keurFatbikes, keurPenalty, keurDuif, keurBord, keurFilmpjeWissel, keurBesloten, keurVenster, VENSTER_SUITES } from './vensterstappen_check.mjs';
+import { keurFatbikes, keurPenalty, keurDuif, keurBord, keurFilmpjeWissel, keurBesloten, keurFiguur, keurVenster, VENSTER_SUITES } from './vensterstappen_check.mjs';
 
 let n = 0, bad = 0;
 const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAIL', name, info); } };
@@ -70,6 +70,23 @@ check('besloten: een afgekapte titel', stuk((E) => { E.host.find((e) => e.type =
 check('besloten: een kaart buiten het scherm', stuk((E) => { E.host.find((e) => e.type === 'besloten-hub').kaarten[0].binnen = false; }, keurBesloten).length > 0);
 check('besloten: nog in een sessie telt als niet in beeld', stuk((E) => { E.host.push({ type: 'besloten-in-sessie' }); }, keurBesloten).length > 0);
 check('lege logboeken geven fouten (geen stil groen)', ['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten'].every((k) => VENSTER_SUITES[k]({ host: [] }).length > 0));
+
+// ---- wie speel je (G48, #1502)
+const figGoed = {
+  host: [{ type: 'figuur-stand', roster: [[0, 'tammo'], [1, 'anita']] }, { type: 'figuur-host-eigen', ok: true }, { type: 'figuur-eind', roster: [[0, 'own'], [1, 'tammo']], lichaam: 'tammo' }],
+  gast: [{ type: 'figuur-stand', roster: [[0, 'tammo'], [1, 'anita']] }, { type: 'figuur-vraag-bezet', ok: false, reden: 'Tammo is al van Mo. Kies een andere figuur.' }, { type: 'figuur-vraag-vrij', ok: false, pending: true }, { type: 'figuur-eind', roster: [[0, 'own'], [1, 'tammo']], lichaam: 'tammo' }],
+};
+check('figuurkeuze: een goede run geeft nul fouten', keurFiguur(figGoed).length === 0, keurFiguur(figGoed).join(' | '));
+check('figuurkeuze: via keurVenster', keurVenster('figuurkeuze', figGoed).length === 0 && keurVenster('venster', goed).length === 0);
+const figStuk = (mut) => { const E = kloon(figGoed); mut(E); return keurFiguur(E); };
+check('figuurkeuze: twee keer Tessa in een lijst', figStuk((E) => { E.gast[0].roster = [[0, 'anita'], [1, 'anita']]; }).some((m) => /twee keer dezelfde/.test(m)));
+check('figuurkeuze: een bezette figuur werd niet geweigerd', figStuk((E) => { E.gast[1].ok = true; }).length > 0);
+check('figuurkeuze: een weigering zonder reden', figStuk((E) => { E.gast[1].reden = ''; }).length > 0);
+check('figuurkeuze: de host kan zijn eigen figuur niet kiezen', figStuk((E) => { E.host[1].ok = false; }).length > 0);
+check('figuurkeuze: de gast krijgt de vrijgekomen figuur niet', figStuk((E) => { E.gast[2].ok = false; E.gast[2].pending = false; }).length > 0);
+check('figuurkeuze: het lichaam volgt de figuur niet', figStuk((E) => { E.gast[3].lichaam = 'anita'; }).length > 0);
+check('figuurkeuze: lege logboeken geven fouten', keurFiguur({ host: [] }).length > 0);
+check('figuurkeuze: stap en suite staan in de bron', page.includes('async figuurkeuze(') && bank.includes(' figuurkeuze: Object'));
 
 // ---- de bron: stappen, suites en de haken waar ze op leunen
 for (const f of ['fatbikes', 'penaltyserie', 'duivenspot', 'plaatsbord', 'filmpjewissel', 'besloten']) {
