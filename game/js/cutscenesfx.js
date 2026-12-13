@@ -167,6 +167,8 @@ S['story-h2-scooters'] = {
   cues: [
     // Sander loopt naar de laatste scooter (beat on 10)
     { on: 10, dt: 0.2, id: 'stap:klinkers', n: 3, every: 0.55, at: [5, 1] },
+    // hij rijdt weg (beat on 11): het motor-aan van de game zelf, zachter (#1327: een scooter heeft buiten een bestuurd voertuig geen eigen geluid)
+    { on: 11, dt: 0.6, id: 'ev:engine_start', gain: 0.5, at: [6.7, 2.6] },
   ],
 };
 S['story-h3-omroeper'] = {
@@ -219,6 +221,8 @@ S['story-M06.intro'] = {
   amb: 'water',
   cues: [
     // "Voor de grip": hand in hand, slowly to the museum
+    // de radio op de kade (#1327): het afstemgekraak uit de foley van de game (radio_2), zacht, bij het voorwerp
+    { t: 'L0+0.5', id: 'fx:radio_2', gain: 0.35, at: [-2.4, -2.6] },
     { on: 'Voor de grip', dt: 1.4, id: 'stap:klinkers', n: 4, every: 0.7, at: [0.7, 0] },
   ],
 };
@@ -530,8 +534,6 @@ S['story-card'] = { amb: 'stad', cues: [] };
 
 // What the game has no sound for (so a scene stays silent there): noted for the next sound round, never filled with a made-up source.
 export const GATEN = [
-  { scene: 'story-h2-scooters', wat: 'Sander rijdt weg op een scooter (geen scooterpassage in de sfx; het motorgeluid van een scooter bestaat alleen als werklet onder een bestuurd voertuig)' },
-  { scene: 'story-M06.intro', wat: 'de radio op de kade (geen radio-als-voorwerp-geluid; G-Music is muziek, geen sfx)' },
 ];
 
 // --- resolving a cue's time against the scene's lines (the same rules as the specs: cutscenes_akte1.js resolveOn) ---
