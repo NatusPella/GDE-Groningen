@@ -53,7 +53,7 @@ import { farmWageHook } from './latehooks.js'; // het open loon van een gast op 
 import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
-import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
+import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, keuzeStemSec, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval, gastGepaktBoete, missieGroep } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
@@ -1226,7 +1226,7 @@ function keuzeStemStart(world, opties, tekst, fallback = -1, opts = null) {
   const alleen = opts && Array.isArray(opts.slots) ? new Set(opts.slots) : null; // G17: alleen de deelnemers van een bijbaan
   const gasten = verbondenGasten(n).filter((s) => !alleen || alleen.has(s));
   if (!gasten.length) return null; // alleen: de keuze is gewoon van de opener, stagechoice kiest direct
-  const sec = opts && Number.isFinite(opts.sec) ? Math.max(1, Math.min(30, opts.sec)) : undefined;
+  const sec = keuzeStemSec(opts && opts.sec, getSettings()); // P28: standaard 14 s, opgerekt door Meer tijd
   const st = stemKeuzeBegin((n.keuzeTeller = (n.keuzeTeller | 0) + 1), opties, [0, ...gasten], { fallback, tekst, ...(sec ? { sec } : {}) });
   if (!st.opties.length) return null;
   n.keuzeStem = st;

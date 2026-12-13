@@ -209,6 +209,16 @@ t('cheats en testmenu: uit in een sessie met meer spelers, aan met één speler'
   assert.match(G.CHEATS_UIT_TEKST, /Samen spelen/);
 });
 
+// P28: zes seconden was te kort om te lezen en te stemmen; de hulpinstelling Meer tijd rekt de stemming op
+t('P28: de keuzestemming duurt 12 tot 15 s en rekt op met Meer tijd (grens 30 s)', () => {
+  assert.ok(G.KEUZE_SEC >= 12 && G.KEUZE_SEC <= 15, 'standaardtijd ' + G.KEUZE_SEC);
+  assert.equal(G.keuzeStemSec(undefined, {}), G.KEUZE_SEC);
+  assert.equal(G.keuzeStemSec(undefined, { helpTime: 'ruim' }), Math.round(G.KEUZE_SEC * 1.5));
+  assert.equal(G.keuzeStemSec(undefined, { helpTime: 'heel ruim' }), Math.min(30, G.KEUZE_SEC * 2));
+  assert.equal(G.keuzeStemSec(25, { helpTime: 'heel ruim' }), 30, 'de grens van 30 s blijft');
+  assert.equal(G.keuzeStemSec(25, {}), 25, 'een bijbaanvraag houdt zijn eigen tijd');
+});
+
 // #686: de groep stemt over een verhaal-keuze: meerderheid wint, gelijkspel beslist de opener, geen antwoord telt niet
 t('#686: de keuzestemming is puur: meerderheid, gelijkspel → opener, geen antwoord telt niet', () => {
   let st = G.stemKeuzeBegin(1, ['A', 'B', 'C'], [0, 1, 2], { fallback: 2 });
