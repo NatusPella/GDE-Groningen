@@ -480,6 +480,28 @@ const SHOW_FIRST = 4;
 // eigen klikgedrag. Elke rij opent het detail, waar je hem ook aanklikt.
 export function setTodoFilter(near) { ui.near = !!near; }
 
+// golf 3: de lijst voor de zoeker van het menu (pausesearch.js todoRegels): alleen wat de zoeker nodig heeft
+export function todoZoekItems(world) {
+  if (!world) return [];
+  refresh(world);
+  const naam = new Map(GROUPS.map(([g, label]) => [g, label]));
+  return items.map((it) => ({ key: it.key, title: it.title, meta: it.meta, group: it.group, groupLabel: naam.get(it.group) || '', status: it.status || '', activiteit: isActiviteit(it) }));
+}
+
+// De zoeker koos dit item: het wordt het gekozen item en de filters gaan zo dat zijn rij ook echt in de lijst staat
+// (geen Dichtbij, de soort op Alles als hij in een andere soort zit, en zijn groep uitgeklapt). Geeft false als het item weg is.
+export function toonTodo(key) {
+  const it = byKey.get(key);
+  if (!it) return false;
+  ui.sel = key;
+  if (isActiviteit(it)) {
+    ui.near = false;
+    if (ui.kind !== 'alles' && ui.kind !== it.group) ui.kind = 'alles';
+    ui.more.add('g:' + it.group);
+  }
+  return true;
+}
+
 // De kop van Activiteiten (#907): in één oogopslag hoeveel er te doen is en hoeveel daarvan
 // een plek op de kaart heeft. Dezelfde tellingen als de filters eronder, dus geen tweede waarheid.
 // Wat "dichtbij" heet: één grens voor de hero, de filterchip en de ondertitel van het scherm,

@@ -4,8 +4,29 @@
 import { woordenVan } from './zoektekst.js';
 
 // de soorten, in de volgorde waarin ze bij gelijke score komen: eerst wat je doet, dan waar je heen gaat
-export const SOORTEN = { actie: 'Doen', scherm: 'Scherm', onderdeel: 'Onderdeel', instelling: 'Instelling' };
-const VOLGORDE = ['actie', 'scherm', 'onderdeel', 'instelling'];
+export const SOORTEN = { actie: 'Doen', scherm: 'Scherm', onderdeel: 'Onderdeel', instelling: 'Instelling', opdracht: 'Opdracht', activiteit: 'Activiteit' };
+const VOLGORDE = ['actie', 'scherm', 'opdracht', 'activiteit', 'onderdeel', 'instelling'];
+
+// golf 3: de opdrachten en activiteiten doen mee in dezelfde zoeker ("padel", "taxi", de naam van een missie), zodat je niet
+// door acht groepen hoeft te bladeren. `items` is de lijst van todoui.js (todoZoekItems): { key, title, meta, group, groupLabel,
+// status, activiteit }. Van het verhaal doet alleen mee wat je al kent (nu te spelen of al gedaan): de zoeker verklapt geen
+// titel van een missie die nog op slot zit. Een activiteit op slot staat ook gewoon in de lijst van Activiteiten en mag dus mee.
+export function todoRegels(items) {
+  const uit = [];
+  const gezien = new Set();
+  for (const it of Array.isArray(items) ? items : []) {
+    if (!it || !it.key || !it.title || gezien.has(it.key)) continue;
+    if (!it.activiteit && it.status !== 'nu' && it.status !== 'klaar') continue;
+    gezien.add(it.key);
+    const stand = it.status === 'nu' ? 'kan nu' : it.status === 'klaar' ? 'klaar gedaan' : '';
+    uit.push(maakRegel({
+      id: 't-' + it.key, soort: it.activiteit ? 'activiteit' : 'opdracht', label: String(it.title),
+      plek: it.activiteit ? (it.groupLabel || 'Activiteiten') : 'Verhaal > Opdrachten', zoek: `${it.meta || ''} ${it.group || ''} ${stand}`,
+      ic: it.activiteit ? 'todo' : 'verhaal', todo: it.key, activiteit: !!it.activiteit,
+    }));
+  }
+  return uit;
+}
 
 // Een regel: { id, soort, label, plek, zoek, ... de rest is voor de aanroeper }.
 // `zoek` is extra tekst om op te vinden (synoniemen), `plek` wat rechts staat ("Instellingen > Geluid").

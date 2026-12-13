@@ -18,6 +18,7 @@ import {
   itemIcon, itemStatus, refusalMessage, needsConfirm as needsConfirmFor, buyLabel as buyLabelFor, shopTabs, tabSections, stepTab, keepTab,
   flatItems, keepItem, shortPerk, toonStatus, bevestigRegel, escActie, bevestigGeldig, thumbSpec,
 } from './shoplist.js';
+import { createUndo, undoValid, undoLabel, runUndo, UNDO_MS } from './purchaseundo.js';
 
 let root = null;
 let world = null;
@@ -30,6 +31,8 @@ let storyDone = false;
 // button (or Enter on it), expensive items ask once more
 let sel = null;
 let armed = null;
+// golf 3: de laatste aankoop die terug te draaien is (purchaseundo.js); vervalt na UNDO_MS, bij een volgende aankoop en bij sluiten
+let lastUndo = null;
 let tab = 'alles';
 const ARM_TIME = 4000;
 
@@ -92,6 +95,7 @@ export function initShopUi(w) {
             <div class="sm-risico" hidden></div>
           </div>
           <div class="sm-status" role="status" aria-live="polite"></div>
+          <div class="sm-undorow" hidden><button type="button" class="ds-z-knop ds-z-knop--secundair sm-undo"></button></div>
         </aside>
       </div>
     </section>
@@ -118,6 +122,7 @@ export function openShopMenu(w, s) {
   storyDone = false;
   sel = null;
   armed = null;
+  lastUndo = null;
   tab = '';
   if (document.pointerLockElement) document.exitPointerLock();
   if (world.input) world.input.reset();
@@ -139,6 +144,8 @@ export function openShopMenu(w, s) {
 export function closeShopMenu({ save = true } = {}) {
   if (!open) return;
   open = false;
+  lastUndo = null;
+  syncUndo();
   finishScratch(true);
   setPreview(null);
   cancelSnapshots(THUMB_GROUP); // wat nog niet getekend is vervalt; de klare plaatjes blijven in de cache voor de volgende keer
@@ -165,9 +172,10 @@ function hint(caps, label, cls = '') {
 function syncFooter() {
   const pad = isPadActive();
   const tabs = !root.querySelector('.sm-tabs').hidden;
+  const terug = undoValid(lastUndo); // golf 3: de toets voor Terugdraaien staat alleen in de voet zolang het kan
   root.querySelector('.m-foot').innerHTML = !pad && isTouchUi() ? hint('', 'weglopen', 'sm-close') : pad
-    ? hint(PG('dpad'), 'kiezen') + (tabs ? hint(PG('dpad'), 'afdeling') : '') + hint(PG('a'), 'kopen', 'sm-hbuy') + hint(PG('b'), 'weglopen', 'sm-close')
-    : hint(cap('↑') + cap('↓'), 'bekijken') + (tabs ? hint(cap('←') + cap('→'), 'afdeling') : '') + hint(cap('Enter'), 'kopen', 'sm-hbuy') + hint(cap('Esc'), 'weglopen', 'sm-close');
+    ? hint(PG('dpad'), 'kiezen') + (tabs ? hint(PG('dpad'), 'afdeling') : '') + hint(PG('a'), 'kopen', 'sm-hbuy') + (terug ? hint(PG('x'), 'terugdraaien', 'sm-hundo') : '') + hint(PG('b'), 'weglopen', 'sm-close')
+    : hint(cap('↑') + cap('↓'), 'bekijken') + (tabs ? hint(cap('←') + cap('→'), 'afdeling') : '') + hint(cap('Enter'), 'kopen', 'sm-hbuy') + (terug ? hint(cap('Z'), 'terugdraaien', 'sm-hundo') : '') + hint(cap('Esc'), 'weglopen', 'sm-close');
 }
 
 function swatchHtml(it) {
@@ -432,6 +440,9 @@ function activate(id) {
     return;
   }
   bought = true;
+  // golf 3: wat zuiver terug kan (een upgrade, een spuitbeurt zonder politie) biedt kort Terugdraaien aan; elke volgende aankoop vervangt het
+  // een aankoop die voor de missie telde blijft staan: die voortgang is al geboekt
+  setUndo(typeof shop.refund === 'function' && it.story !== 'ok' ? createUndo(it, before - world.money) : null);
   if (shop.onBought) shop.onBought(it);
   let r = typeof res === 'string' ? { text: res, tone: '' } : res;
   if (it.story === 'ok') {
@@ -451,6 +462,34 @@ function activate(id) {
     void m.offsetWidth;
     m.classList.add('pay');
   }
+}
+
+// --- aankoop terugdraaien (purchaseundo.js) ---------------------------------------
+
+let undoTimer = 0;
+function syncUndo() {
+  const row = root && root.querySelector('.sm-undorow');
+  if (!row) return;
+  const geldig = open && undoValid(lastUndo);
+  row.hidden = !geldig;
+  if (geldig) row.querySelector('.sm-undo').textContent = undoLabel(lastUndo);
+  if (open) syncFooter();
+}
+function setUndo(u) {
+  lastUndo = u;
+  clearTimeout(undoTimer);
+  if (u) undoTimer = setTimeout(() => { if (lastUndo === u) { lastUndo = null; syncUndo(); } }, UNDO_MS + 50);
+  syncUndo();
+}
+function doUndo() {
+  if (!open || !undoValid(lastUndo)) return;
+  const u = lastUndo;
+  const r = runUndo(u, shop.refund);
+  const hadFocus = document.activeElement && document.activeElement.classList.contains('sm-undo');
+  setUndo(null);
+  render();
+  setStatus(r.text, r.ok ? 'win' : 'no');
+  if (hadFocus) { const b = root.querySelector('.sm-buy'); if (b) b.focus({ preventScroll: true }); }
 }
 
 // --- rotating 3D preview of the focused vehicle (vehicle shops) -------------------
@@ -591,6 +630,7 @@ function onClick(e) {
   if (op) { toonItem(op.dataset.oplossing); return; }
   const tb = e.target.closest('.sm-tab');
   if (tb) { showTab(tb.dataset.tab); return; }
+  if (e.target.closest('.sm-undo') || e.target.closest('.sm-hundo')) { doUndo(); return; }
   if (e.target.closest('.sm-hbuy')) { if (sel) activate(sel); return; }
   if (e.target.closest('.sm-buy')) { if (sel) activate(sel); return; }
   const btn = e.target.closest('.sm-item');
@@ -651,6 +691,7 @@ function onKey(e) {
   if (k === 'Escape' || k === 'Backspace' || lower === 'q') {
     if (escActie(armed) === 'annuleer') { armed = null; setStatus('Niets gedaan', ''); renderDetail(); } else closeShopMenu();
   }
+  else if ((k === 'Delete' || lower === 'z') && undoValid(lastUndo)) doUndo(); // golf 3: X op de controller (menu-indeling: delete) of Z
   else if (k === 'ArrowLeft' || k === '[') stepTabs(-1);
   else if (k === 'ArrowRight' || k === ']') stepTabs(1);
   else if (k === 'Home' || k === 'End' || rijCijfer(k)) jump(k);
@@ -659,6 +700,7 @@ function onKey(e) {
   else if (k === 'Enter' || k === ' ' || lower === 'e' || lower === 'f') {
     const a = document.activeElement;
     if (a && a.classList.contains('sm-close')) closeShopMenu();
+    else if (a && a.classList.contains('sm-undo')) doUndo();
     else if (a && a.classList.contains('sm-oplossing')) toonItem(a.dataset.oplossing);
     else if (a && a.classList.contains('sm-buy')) { if (sel) activate(sel); }
     else if (a && a.classList.contains('sm-item')) { select(a.dataset.id); root.querySelector('.sm-buy').focus({ preventScroll: true }); }
