@@ -13,6 +13,7 @@
 // laat zijn voertuigen bij hem neerzetten via de bezorg-route (coopbezit.js: een kopie naast hem, niets in de opslag van de host).
 // Op bezoek bij het huis van een medespeler kan als die bezoek toestaat (coophuizen.js: eigenaar per speler, door de host aan iedereen gezonden).
 // Niet door een mens in beeld bekeken.
+import { afleverPrijs, afleverTekst } from './afleverprijs.js'; // #1626
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
 import { huizenTik, bezoekEigenaar } from './coophuizen.js'; // op bezoek bij het huis van een medespeler (#1561)
@@ -381,7 +382,7 @@ function kamerCamera(x, y, z) {
 
 // Wat de garage van het safehuis vraagt: een heel voertuig brengt hij gratis (het voordeel van een eigen huis), een afgeschreven exemplaar
 // kost het eigen risico van de telefoon en de winkel (shops.replacementFee). Eerst bracht hij ook een gesloopte auto gratis terug (S12).
-export const brengPrijs = (o) => (o && o.lost ? replacementFee(o) : 0);
+export const brengPrijs = (o, van = null) => (o && o.lost ? replacementFee(o) : (van && o && o.v && Number.isFinite(o.v.x) ? afleverPrijs(Math.hypot(o.v.x - van.x, o.v.y - van.y)) : 0)); // #1626: wie ver weg staat kost de rit; zonder plek van de deur gratis zoals voorheen
 // Boten en heli's horen niet voor een voordeur: die komen via de jachthaven of het platform.
 export const brengbaar = (o) => !!o && !!o.spec && o.spec.kind !== 'boat' && o.spec.kind !== 'heli' && !(o.v && o.v.driver === 'player');
 
@@ -402,9 +403,9 @@ function laatBrengen(w, h) {
   const d = deur(h);
   const lijst = getOwnedEntries().filter(brengbaar);
   return lijst.slice(0, 24).map((o, i) => {
-    const prijs = brengPrijs(o);
+    const prijs = brengPrijs(o, d);
     return {
-      id: 'veh-' + i, label: o.spec.name || o.spec.model || 'Voertuig', desc: o.lost ? 'Afgeschreven: voor het eigen risico staat er een nieuwe voor de deur' : 'Wordt gratis voor de deur gezet',
+      id: 'veh-' + i, label: o.spec.name || o.spec.model || 'Voertuig', desc: o.lost ? 'Afgeschreven: voor het eigen risico staat er een nieuwe voor de deur' : afleverTekst(prijs),
       verb: 'Laten brengen', price: prijs, keepFocus: true, tag: o.lost ? 'Afgeschreven' : undefined,
       preview: { kind: o.spec.kind, model: o.spec.model, color: o.color, nameIdx: o.spec.nameIdx, flags: o.spec.flags || null },
       disabled: w.money < prijs ? 'Te weinig geld' : '',

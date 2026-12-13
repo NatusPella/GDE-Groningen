@@ -14,5 +14,5 @@ Per issue: status, commit, test, wat niet gezien is.
 | #1637 | gedeeltelijk: adem-waarschuwingen en meterdata (duikstatus.js) | scripts/duikstatus_test.mjs, dive_test | beeld en geluid; meter in hud_panel (na golf3-f6), geluid onder water, caustics, wrakken opduiken, vissen open; of f.dive.air in de snapshot zit is niet nagekeken |
 | #1638 | gedeeltelijk: avondoverzicht (log + regels) bedraad op de beloningskaart | scripts/avondoverzicht_test.mjs | beeld; overzicht bij sessie-einde niet getoond (coopnet.js stopCoopNet), Moi-toets en contextping (eigenaarsbesluit: groet buiten opt-in?), reizen naar speler, stemmen als moment open |
 | #1621 | wacht op: schrijfwerk (omkering, hart, tekst zonder stem of TTS-ronde: eigenaarsbesluit) en p29-merge | n.v.t. | alles |
-| #1626 | wacht op: golf4-g1-voertuigen (afleveren) en na pakket Fotomodus; telefooncontacten vragen UI | n.v.t. | alles |
+| #1626 | gedeeltelijk: afleverprijs naar afstand bij het safehuis | scripts/afleverprijs_test.mjs, safehuis_garage_test | beeld; telefoondiensten (contacten), boot en heli laten brengen, foto als speldoel (na Fotomodus), omstanders filmen open; kan botsen met golf4-g1-voertuigen (afleveren) |
 | #1633 | niet gebouwd: cruise control raakt gamepad.js na golf4-g1; stof, werkgeluid, gidslijn en akkerrand zijn beeld | n.v.t. | alles |
