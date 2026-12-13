@@ -300,6 +300,588 @@
           "wacht": 60
         }
       ]
+    },
+    {
+      "id": "fietser-schram",
+      "titel": "Fietser van de fiets geslagen: schram (fietssnelheid 0 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 0,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "fietser-letsel",
+      "titel": "Fietser van de fiets geslagen: letsel (fietssnelheid 3 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 3,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "fietser-zwaar",
+      "titel": "Fietser van de fiets geslagen: zwaar (fietssnelheid 5 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 5,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "fietser-dood",
+      "titel": "Fietser van de fiets geslagen: dood (fietssnelheid 9 m/s) (#944)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        3.5,
+        -7,
+        2.4
+      ],
+      "kijk": [
+        5.5,
+        0,
+        0.9
+      ],
+      "wacht": 30,
+      "acties": [
+        {
+          "fietserOmver": {
+            "snelheid": 9,
+            "voor": 8,
+            "na": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "klim-auto-springen",
+      "titel": "Over een geparkeerde auto proberen (SPATIE) (#959)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        1.5,
+        -6,
+        2.6
+      ],
+      "kijk": [
+        2.5,
+        0,
+        1
+      ],
+      "acties": [
+        {
+          "klim": {
+            "voertuig": "mug",
+            "na": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "klim-auto-dak",
+      "titel": "Op het dak van een auto (#959)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2,
+        -6.5,
+        3.2
+      ],
+      "kijk": [
+        3,
+        0,
+        1.6
+      ],
+      "acties": [
+        {
+          "klim": {
+            "voertuig": "mug",
+            "opdak": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "zit-bankje",
+      "titel": "Zitten op een bankje, camera lager en dichterbij (#1400)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "zit": {
+            "soort": "bench",
+            "straal": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "zit-kerkbank",
+      "titel": "Zitten in een kerkbank, camera boven de rug uit (#1400)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Martinitoren"
+      },
+      "acties": [
+        {
+          "zit": {
+            "soort": "pew",
+            "straal": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "zit-bank",
+      "titel": "Zitten op een bank binnen (#1400)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "zit": {
+            "soort": "sofa",
+            "straal": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-boos",
+      "titel": "Gezicht van Tessa: boos (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "boos",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-blij",
+      "titel": "Gezicht van Tessa: blij (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "blij",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-verdrietig",
+      "titel": "Gezicht van Tessa: verdrietig (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "verdrietig",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-verbaasd",
+      "titel": "Gezicht van Tessa: verbaasd (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "verbaasd",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-neutraal",
+      "titel": "Gezicht van Tessa: neutraal (#1311)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "neutraal",
+            "tammo": "neutraal",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "gezicht-gebaar-mond",
+      "titel": "Tessa wijst en praat: de mond beweegt tijdens het gebaar (#1311, #1515)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "acties": [
+        {
+          "gezicht": {
+            "mood": "neutraal",
+            "gebaar": "point",
+            "na": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-auto-1",
+      "titel": "Auto: naar de deur lopen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "mug",
+            "na": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-auto-2",
+      "titel": "Auto: deur open, instappen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "mug",
+            "na": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-auto-3",
+      "titel": "Auto: zit, deur gaat dicht (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "mug",
+            "na": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-bestelbus",
+      "titel": "Bestelbus: deur open (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "klusbus",
+            "na": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-taxi",
+      "titel": "Taxi: deur open (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "taxi",
+            "na": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-vrachtwagen",
+      "titel": "Vrachtwagen: opstap naar de cabine (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "bakwagen",
+            "na": 30,
+            "afstand": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-trekker",
+      "titel": "Trekker: opstap (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "trekker",
+            "na": 30,
+            "afstand": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-fiets",
+      "titel": "Fiets: opstappen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "stadsfiets",
+            "na": 20,
+            "afstand": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "instap-scooter",
+      "titel": "Scooter: opstappen (#1533)",
+      "soort": "wereld",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "cam": [
+        2.5,
+        -5.5,
+        2.2
+      ],
+      "kijk": [
+        0,
+        0,
+        1.1
+      ],
+      "acties": [
+        {
+          "instap": {
+            "voertuig": "snorscooter",
+            "na": 20,
+            "afstand": 1.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ik-stuur",
+      "titel": "Handen aan het stuur in een auto, van binnen (#1309)",
+      "soort": "rijden",
+      "plek": {
+        "x": 101,
+        "y": 77
+      },
+      "acties": [
+        {
+          "camRel": {
+            "cam": [
+              -2.2,
+              -1.6,
+              1.9
+            ],
+            "kijk": [
+              0.4,
+              0,
+              1.2
+            ],
+            "fov": 45
+          }
+        },
+        {
+          "wacht": 10
+        }
+      ]
     }
   ]
 }

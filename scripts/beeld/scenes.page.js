@@ -61,9 +61,81 @@ async function bsMain() {
       await wacht(40);
     },
   };
+  // Golf 1, pakket 2 (animatie en interactie): scenes voor fietser omver (#944), klimmen (#959), zitten (#1400), gezichten (#1311) en instappen (#1533).
+  // Alleen in de beeldrun (wegwerpprofiel). Elke actie gebruikt de echte code van het spel; wat niet lukt, wordt een fout in de uitslag van die scene.
+  const golf2 = {
+    fietserOmver: async (a) => {
+      try { M.set.setSetting('gore', true); } catch (e) { /* oudere instellingen */ }
+      const BR = await import('/js/bikerider.js'), WP = await import('/js/weapons.js');
+      const d = { x: player.x, y: player.y };
+      clearArea(d.x, d.y, 60);
+      const v = spawn(a.fiets || 'stadsfiets', d.x + 7, d.y, Math.PI);   // de fiets komt op je af
+      v.road = v.road || {}; v.speed = a.snelheid ?? 5; v.angle = Math.PI;
+      await wacht(a.voor || 6);
+      v.road = v.road || {};
+      const w = (WP.WEAPONS && WP.WEAPONS[a.wapen || 'fists']) || null;
+      if (!BR.requestRiderOff(v, 1, 0, BR.meleeWeapon(a.wapen || 'fists'))) throw new Error('fiets heeft geen berijder');
+      golf2.v = v;
+      await wacht(a.na || 20);
+    },
+    klim: async (a) => {
+      const d = { x: player.x, y: player.y };
+      clearArea(d.x, d.y, 60);
+      const v = spawn(a.voertuig || 'mug', d.x + 3, d.y, 0, { onRoad: false });
+      v.speed = 0; v.road = null; v.parked = true;
+      player.x = v.x - Math.cos(v.angle) * 2.4; player.y = v.y - Math.sin(v.angle) * 2.4; player.angle = v.angle;
+      await wacht(5);
+      if (a.opdak) { player.startPerch(world, v, 0, 0); await wacht(20); }
+      else { await press(' ', 3); await wacht(a.na || 10); }
+    },
+    zit: async (a) => {
+      const S = await import('/js/sitspots.js');
+      const zoek = S.seatsNear(player.x, player.y, a.straal || 30, { w: world, b: player });
+      const plek = zoek.find((q) => (!a.soort || q.kind === a.soort) && !S.seatBusy(world, q, player, player));
+      if (!plek) throw new Error('geen vrije zitplek' + (a.soort ? ' van soort ' + a.soort : '') + ' binnen ' + (a.straal || 30) + ' m');
+      placePlayer(plek.x - Math.cos(plek.angle) * 1.1, plek.y - Math.sin(plek.angle) * 1.1);
+      await rustig();
+      await press('e', 3); await wacht(a.na || 90);
+      if (!player.zit) throw new Error('niet gaan zitten: ' + plek.kind);
+    },
+    gezicht: async (a) => {
+      const CH = await import('/js/cutscenehost.js');
+      const regels = [{ speaker: 'Tessa', text: a.tekst || 'Rijden, niet praten.', at: 0.6, dur: a.duur || 6 }];
+      const def = {
+        id: 'beeld-gezicht-' + a.mood,
+        actors: {
+          tessa: { look: 'anita', at: [0, 0], face: 0, anim: a.gebaar || 'talk', speaker: ['Anita', 'Tessa'], mood: a.mood },
+          tammo: { look: 'tammo', at: [1.5, -0.2], face: 180, anim: 'idle', mood: a.tammo || 'neutraal' },
+        },
+        cues: [],
+        shots: [{ t: 0, shot: 'cut', at: a.cam || [1.0, -1.7, 1.6], look: a.kijk || 'tessa@1.55', fov: a.fov || 26 }],
+      };
+      if (!CH.playScript(world, def, { lines: regels, duration: (a.duur || 6) + 2 })) throw new Error('scene niet gestart');
+      await wacht(a.na || 150);
+    },
+    instap: async (a) => {
+      const d = { x: player.x, y: player.y };
+      clearArea(d.x, d.y, 60);
+      const v = spawn(a.voertuig, d.x, d.y, 0, { onRoad: false });
+      v.speed = 0; v.road = null; v.parked = true; v.driver = null;
+      const k = a.kant === 'rechts' ? 1 : -1, r = (v.model.wid || 1.8) / 2 + (a.afstand ?? 2.0);
+      placePlayer(v.x + Math.cos(v.angle + Math.PI / 2) * k * r + Math.cos(v.angle) * (a.langs || 0.4), v.y + Math.sin(v.angle + Math.PI / 2) * k * r + Math.sin(v.angle) * (a.langs || 0.4));
+      player.angle = Math.atan2(v.y - player.y, v.x - player.x);
+      await rustig();
+      golf2.v = v;
+      await press('e', 2);
+      await wacht(a.na ?? 8);   // een paar beelden na het indrukken: de keten loopt (naderen, deur open, instappen)
+    },
+  };
   const acties = async (lijst) => {
     for (const a of lijst || []) {
-      if (a.bezitOpen) await bezit.open();
+      if (a.fietserOmver) await golf2.fietserOmver(a.fietserOmver);
+      else if (a.klim) await golf2.klim(a.klim);
+      else if (a.zit) await golf2.zit(a.zit);
+      else if (a.gezicht) await golf2.gezicht(a.gezicht);
+      else if (a.instap) await golf2.instap(a.instap);
+      else if (a.camRel) camOp({ x: player.x, y: player.y }, a.camRel);   // een camera ten opzichte van waar de speler nu staat (ook in een voertuig)
+      else if (a.bezitOpen) await bezit.open();
       else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld);
       else if (a.bezitKaart) await bezit.kaart();
       else if (a.bezitNaarPerceel) { if (!bezit.eerste) throw new Error('nog geen perceel gekocht'); placePlayer(bezit.eerste.x, bezit.eerste.y); await rustig(); if (a.cam) camOp(bezit.eerste, { cam: a.cam, kijk: a.kijk || [0, 0, 1] }); }
