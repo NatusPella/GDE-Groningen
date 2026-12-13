@@ -106,7 +106,8 @@ export function gastStatRijen(stat) {
   const a = tot > 0 ? Math.round((stat.bezit[0] / tot) * 100) : 50;
   return [{ label: 'Balbezit', a: `${a}%`, b: `${100 - a}%`, deel: a / 100 }, { label: 'Doelpunten', a: String(stat.goals[0]), b: String(stat.goals[1]), deel: stat.goals[0] + stat.goals[1] > 0 ? stat.goals[0] / (stat.goals[0] + stat.goals[1]) : 0.5 }];
 }
-const rijenVoor = (sim) => (sim.spiegel ? (sim.gastStat ? gastStatRijen(sim.gastStat) : []) : statRijen(sim));
+// Samen spelen: iedereen, ook wie het spel opende, toont dezelfde lokaal geteld cijfers (balbezit en doelpunten), zodat geen speler meer ziet dan een ander
+const rijenVoor = (sim) => (sim.gastStat ? gastStatRijen(sim.gastStat) : sim.spiegel ? [] : statRijen(sim));
 const goalList = (sim, t) => (sim.verloop || []).filter((e) => e.type === 'goal' && e.team === t).map((e) => {
   const who = e.eigen ? 'eigen doelpunt' : (sim.spelers[e.speler] ? sim.spelers[e.speler].naam : '?');
   return `${esc(who)} ${e.min}'`;
@@ -117,7 +118,7 @@ export function rustHtml(sim) {
     `<div class="vbtv-scorers"><p>${thuis.join(', ') || '&nbsp;'}</p><p>${uit.join(', ') || '&nbsp;'}</p></div>${rijenVoor(sim).length ? statTabel(rijenVoor(sim)) : ''}`;
 }
 export function eindModel(sim) {
-  const mvp = sim.spiegel ? null : matchMvp(sim);
+  const mvp = sim.spiegel || sim.gastStat ? null : matchMvp(sim);
   const uitslag = sim.score[0] > sim.score[1] ? 'Gewonnen' : sim.score[0] < sim.score[1] ? 'Verloren' : 'Gelijkspel';
   return { uitslag, score: sim.score.slice(), mvp, rijen: rijenVoor(sim), thuis: goalList(sim, 0), uit: goalList(sim, 1), minuut: speelMinuut(sim) };
 }

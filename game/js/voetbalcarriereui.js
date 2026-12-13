@@ -73,7 +73,7 @@ const tabsHtml = (tab, c, env) => `<nav class="ds-m-tabs vb-tabs" role="tablist"
 const nieuweSponsors = (c) => !!(c.sponsors && c.sponsors.slots && c.sponsors.slots.some((x) => !x.accepted && !x.paid));
 
 // ---- schermen ----
-const samenUit = (env) => { const s = env.samen; return s && s.gast ? 'In Samen spelen start iedereen een vriendschappelijke wedstrijd bij de spelerspoort (E); je competitiewedstrijd speel je in je eigen spel' : ''; };
+const samenUit = () => '';   // een gast speelt zijn eigen competitieronde net zo goed als wie het spel opende (#1567): de wedstrijd is van zijn eigen profiel, zijn eigen sim
 function viewOverzicht(c, env) {
   const m = env.match, ov = env.ov, samen = env.samen || {};
   const voorstel = proposal(c, m);
@@ -89,14 +89,14 @@ function viewOverzicht(c, env) {
     const mijn = team(c.club, ov.club, m.isHome, rankMy, S.formOf(lgMy, c.club), !m.isHome), tegen = team(m.opponent, m.opponentName, !m.isHome, rankOpp, S.formOf(lgOpp, m.opponent), m.isHome);
     const speelTekst = m.kind === 'league'
       ? `Winst levert ${euro(pay.winst)}, gelijk ${euro(pay.gelijk)}, verlies ${euro(pay.verlies)}.` : `Winst levert ${euro(pay.winst)}, gelijk ${euro(pay.gelijk)}, verlies ${euro(pay.verlies)}; alleen meedoen levert ${euro(pay.verlies)}.`;
-    const speel = m.status === 'open' && m.canPlay && !(samen.gast) && !samen.bezig;
+    const speel = m.status === 'open' && m.canPlay && !samen.bezig;
     const reden = c.injury ? c.injury.text : m.status === 'soon' ? 'Nog niet aan de beurt' : !m ? 'Er is geen wedstrijd' : '';
     const playUit = speel ? '' : samenUit(env) || (samen.bezig ? 'De wedstrijd loopt nu' : reden);
     const simUit = samen.bezig ? 'De wedstrijd loopt nu' : m && (m.status === 'open' || m.status === 'missed') ? '' : reden || 'Nog niet aan de beurt';
     const hoofd = dsButtonKey({ label: 'Speel de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="play"${playUit ? ` aria-disabled="true" title="${esc(playUit)}"` : ''}` });
     const links = `<div class="vb-keuze vb-keuze--groot">${hoofd}<ul class="vb-uitleg"><li><b>Je speelt zelf mee.</b> Wat je doet telt als training van vandaag.</li><li>${esc(speelTekst)}</li></ul></div>`;
     const rechts = `<div class="vb-keuze">${knop('sim', 'Laat uitrekenen', { uit: simUit })}<ul class="vb-uitleg"><li>De club speelt zonder jou.</li><li class="kost">${pay.uitrekenen ? `Levert ${euro(pay.uitrekenen)} vergoeding, geen bonus.` : 'Levert niets op.'}</li></ul><span>${link('tab:training', 'Eerst trainen')}</span><span>${knop('seizoen', 'Rest van het seizoen uitrekenen', { ghost: true, uit: simUit })}</span></div>`;
-    const gastRegel = samen.gast || samen.bezig ? keyTextHtml(`<div class="vb-notitie">${samen.bezig ? '<b>Er loopt een wedstrijd.</b> Doe mee met {J}, sla over met {N}.' : '<b>Samen spelen.</b> Iedereen kan bij de spelerspoort een wedstrijd starten; de anderen krijgen Meedoen ({J} of {N}). Je club, transfers en training regel je zelf.'}</div>`) : '';
+    const gastRegel = samen.gast || samen.bezig ? keyTextHtml(`<div class="vb-notitie">${samen.bezig ? '<b>Er loopt een wedstrijd.</b> Doe mee met {J}, sla over met {N}.' : '<b>Samen spelen.</b> Je club, je competitieronde, transfers en training regel je zelf, op je eigen scherm. Een wedstrijd bij de spelerspoort start iedereen; de anderen krijgen Meedoen ({J} of {N}).'}</div>`) : '';
     card = `${gastRegel}<article class="ds-z-kaart ds-z-kaart--recht vb-hero ds-m-binnen on"><div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Volgende wedstrijd</h3><span>${esc(matchTitle(m))}${m.travelDays > 1 ? ' · verre rit: twee speldagen' : ''}</span></div>` +
       `<div class="vb-hero__teams">${m.isHome ? mijn : tegen}<div class="vb-hero__mid"><span class="vb-tegen">Tegen</span><b>${esc(wanneer)}</b>${plaats ? `<small>${esc(plaats)}</small>` : ''}</div>${m.isHome ? tegen : mijn}</div>` +
       `<div class="vb-vergelijk"><span><b>${m.isHome ? look.mine : look.theirs}</b> sterkte</span><span class="vb-vergelijk__l">${esc(look.zin)}${m.isHome ? '' : ' · uit spelen is een korte reis'}</span><span style="text-align:right"><b>${m.isHome ? look.theirs : look.mine}</b> sterkte</span></div>` +
@@ -237,7 +237,7 @@ function viewTactiek(c, env) {
   const naarBank = gekozen && gekozen.id !== c.me.id && gekozen.id !== c.mate.id ? link(`pin:bench:${esc(gekozen.id)}`, 'Naar de bank', dicht) : '';
   const rechts = `<div class="vb-tactiek__rechts"><section class="vb-keuzeblok">${tussen('Vorming')}${vormSeg}<p class="vb-uitlegzin">${esc(VORM_UITLEG[c.tactic.formation] || '')}</p></section><section class="vb-keuzeblok">${tussen('Speelstijl')}${stijlSeg}<p class="vb-uitlegzin">${esc(STIJL_UITLEG[c.tactic.style] || '')}</p></section>` +
     `<section>${tussen('Bank', `<small>kies een plek op het veld, dan een speler</small>${naarBank}${nogAuto}`)}<ul class="vb-bank" aria-label="Bank">${bankRijen}</ul><p class="vb-tip">Gekozen plek: <b>${esc(ROLE_NAMES[gekozen.role])}, ${esc(gekozen.name)} (${playerRating(gekozen)})</b>. Het verschil is tegen zijn rating.${dicht ? ` ${esc(dicht)}.` : ''}</p></section></div>`;
-  const m = C.nextMatch(c, env.getClub), kan = trainer && !samen.gast && !samen.bezig && m && m.status === 'open', reden = !trainer ? 'Alleen als Trainer' : samen.gast ? 'Een competitiewedstrijd coach je in je eigen spel' : samen.bezig ? 'De wedstrijd loopt nu' : !m ? 'Er is geen wedstrijd' : m.status === 'soon' ? 'Nog niet aan de beurt' : '';
+  const m = C.nextMatch(c, env.getClub), kan = trainer && !samen.bezig && m && m.status === 'open', reden = !trainer ? 'Alleen als Trainer' : samen.bezig ? 'De wedstrijd loopt nu' : !m ? 'Er is geen wedstrijd' : m.status === 'soon' ? 'Nog niet aan de beurt' : '';
   const coach = dsButtonKey({ label: 'Coach de wedstrijd', toets: 'ENTER', klasse: 'ds-z-knop ds-m-knop', attrs: `data-vb="coach"${kan ? '' : ` aria-disabled="true" title="${esc(reden)}"`}` });
   const voet = `<div class="vb-actiebalk"><p><b>Coach de wedstrijd:</b> je kijkt toe en past onderweg de speelstijl (toets 1) en vorming (toets 2) aan, om de 40 seconden. Alleen computerspelers voetballen; jij speelt dan niet mee.</p>${coach}</div>`;
   return { body: `<div class="vb-tactiek">${veld}${rechts}</div>`, voet };

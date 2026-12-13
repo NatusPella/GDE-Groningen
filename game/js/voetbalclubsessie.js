@@ -1,6 +1,6 @@
 // Het gesprek tussen twee spelers over hun clubs (#1374 V7 en V8, #1380): voorstellen, antwoorden en de overdracht, boven op de pure regels van voetbalclubsamen.js.
 // De sessie kent het net niet: ze krijgt een `send(naarSpelerId, bericht)` en leest berichten met `receive(vanSpelerId, bericht)`; zo test je twee spelers met een lus in het geheugen.
-// Wat nog moet voor een echte sessie: send en receive aan het net hangen (coopnet.js EXTRA-bericht). Dat is nog niet gedaan en niet in een echte sessie geprobeerd.
+// Het net (coopnet.js, k 'club') zit in voetbalclubnet.js; de test met echte TCP-verbindingen staat in scripts/coop/voetbalclub_tcp_test.mjs.
 //
 // Berichten (klein en strikt): { t: 'v', v } voorstel; { t: 'a', id, yes } antwoord; { t: 'o', id, ... } overdracht (speler, bedrag of uitslag); { t: 'b', id } bevestigd.
 // Handel: koper zegt ja, de verkoper stuurt de speler (hij houdt hem tot de bevestiging), de koper past zijn helft toe en bevestigt, de verkoper laat hem pas dan gaan.

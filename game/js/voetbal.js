@@ -458,6 +458,7 @@ function updateHost(w, dt) {
   if (!n || !n.wed || n.wed.lv !== g.sim) { end(w, { quit: true, extern: true }); return; } // de sessie is weg
   const inv = invoer(w);
   g.evs = wedLiveTik(w, g.sim, dt, () => inv);
+  g.sim.gastStat = gastStatTik(g.sim.gastStat || newGastStat(), g.sim, dt, g.evs);   // dezelfde cijfers als bij de gasten: niemand ziet meer dan een ander
   handleEvents(w, g.evs);
 }
 
@@ -470,7 +471,7 @@ function handleEvents(w, evs) {
     g.vis.event(e);
     commentaarVoor(g.com, e, comCtx(g));
     try { arenaEvent(w, e, g.sim); } catch (err) { /* het publiek mag de wedstrijd nooit stoppen */ devWarn('voetbal', err); }
-    const hh = planHerhaling(g.op, e, { online: !!g.online, klok: g.sim.klok, laatste: g.lastKans });
+    const hh = planHerhaling(g.op, e, { klok: g.sim.klok, laatste: g.lastKans });
     if (hh) { g.replayWacht = hh; if (hh.soort === 'kans') g.lastKans = g.op.t; }
     if (e.type === 'schop') { const q = toWorld(e.x, e.y); pushAudioEvent(w, { kind: 'golf', sub: 'slag', strength: 0.25 + 0.5 * (e.sterkte || 0.5), x: q.x, y: q.y }); sfxEvent(w, 'football_kick', q.x, q.y); }
     else if (e.type === 'paal' || e.type === 'lat') { const b = toWorld(g.sim.bal.x, g.sim.bal.y); pushAudioEvent(w, { kind: 'golf', sub: 'rand', strength: 0.7, x: b.x, y: b.y }); sfxEvent(w, 'football_post', b.x, b.y); sfxEvent(w, 'crowd_groan', b.x, b.y); }
@@ -500,6 +501,7 @@ function gastTik(w, dt) {
   if (w.input.wasPressed('backspace')) { w.input.consume('backspace'); wedGastVerlaat(w); end(w, { quit: true, extern: true }); return true; } // de computer neemt zijn speler over
   game.t += dt; game.dt = dt;
   tikVoetbalSpiegel(game.sim, dt);
+  if (game.replay) { tikHerhaling(w, dt); return true; }
   // de gast ziet de kracht van zijn eigen schot lokaal (de host rekent het echte laden met zijn invoer)
   const inv = invoer(w), b = inv.buttons | 0;
   const heeft = game.sim.bal.owner >= 0 && game.sim.bal.owner === game.sim.mijnId;
@@ -513,6 +515,13 @@ function gastTik(w, dt) {
   game.evs = guestEvents(game.gastPrev, toest);       // commentaar en regie zijn lokaal: ze lezen het verschil tussen twee momentopnamen
   game.gastPrev = toest;
   for (const e of game.evs) { game.vis.event(e); commentaarVoor(game.com, e, comCtx(game)); }
+  opnameTik(game.op, game.sim, dt);   // elke speler neemt zijn eigen herhaling lokaal op (de spiegel is zijn eigen weergave van de wedstrijd)
+  for (const e of game.evs) {
+    const hh = planHerhaling(game.op, e, { klok: game.sim.klok, laatste: game.lastKans });
+    if (hh) { game.replayWacht = hh; if (hh.soort === 'kans') game.lastKans = game.op.t; }
+  }
+  if (game.replayWacht && (game.sim.fase === 'aftrap' || game.sim.fase === 'hervat')) launchReplay(w);
+  else if (game.replayWacht && (game.sim.fase === 'rust' || game.sim.fase === 'eind' || game.sim.fase === 'klaar')) game.replayWacht = null;
   game.sim.gastStat = gastStatTik(game.sim.gastStat || newGastStat(), game.sim, dt, game.evs);   // balbezit en doelpunten voor de rust en het eindverslag van de gast (#1179)
   tvRegie(w, dt);
   teken(w, dt);
@@ -535,7 +544,10 @@ function updateGame(w, dt) {
   g.t += dt; g.dt = dt;
   w.minigameUntil = w.time + 0.25; // Spatie en de looptoetsen horen bij de wedstrijd (geen sprong)
   if (stopPressed(w.input)) { end(w, { quit: true }); return; }
-  if (g.replay) { tikHerhaling(w, dt); return; }
+  if (g.replay) { // een lokale herhaling: bij Samen spelen loopt de wedstrijd voor iedereen door (niemand zet tijd stil voor een ander), alleen jouw beeld toont de opname
+    if (g.online === 'host') { updateHost(w, dt); if (!game) return; if (g.sim.fase === 'klaar') { end(w); return; } }
+    tikHerhaling(w, dt); return;
+  }
   if (w.input.wasPressed('3')) { w.input.consume('3'); const tv = leesTv(); tv.view = nextView(g.regie.view); g.regie.view = tv.view; schrijfTv(tv); g.cam = null; w.addMessage(VIEW_NAMES[tv.view], 2.5); }   // elke speler kiest zijn eigen camera (lokaal, niets over het net)
   if (g.faseVorig !== g.sim.fase) { g.faseVorig = g.sim.fase; g.faseSinds = 0; } else g.faseSinds += dt;
   g.sindsSprong = (g.sindsSprong == null ? 9 : g.sindsSprong) + dt;
@@ -562,7 +574,7 @@ function updateGame(w, dt) {
   const p = hoofdspeler(w), id = eigenId(g);
   if (id >= 0) { const q = toWorld(g.sim.spelers[id].x, g.sim.spelers[id].y); p.x = q.x; p.y = q.y; p.angle = Math.PI / 2; } // de wereld streamt rond het veld
   opnameTik(g.op, g.sim, dt);
-  if (g.replayWacht && !g.online && (g.sim.fase === 'aftrap' || g.sim.fase === 'hervat')) launchReplay(w);
+  if (g.replayWacht && (g.sim.fase === 'aftrap' || g.sim.fase === 'hervat')) launchReplay(w);
   else if (g.replayWacht && (g.sim.fase === 'rust' || g.sim.fase === 'eind' || g.sim.fase === 'klaar')) g.replayWacht = null;
   tvRegie(w, dt);
   teken(w, dt);
@@ -1038,7 +1050,7 @@ zetWedGastHaken('voetbal', {
   spiegel: (st, mijn) => makeFootballMirror(st, mijn, decodeKickoff(st.v)),
   ratings: () => guestRatingsText(),
   voerIn: voerInVoetbal,
-  start: (w, st, sp) => { if (!sp) return false; return launch(w, { online: 'gast', force: true, sim: sp }); },
+  start: (w, st, sp) => { if (!sp) return false; if (game && !game.online) end(w, { quit: true }); return launch(w, { online: 'gast', force: true, sim: sp }); },
   eind: (w, uit) => { if (game && game.online === 'gast') end(w, uit.gestopt ? { quit: true, extern: true } : { uitslag: uit, extern: true }); if (uit.gestopt && w.addMessage) w.addMessage('De wedstrijd is gestopt.', 3); },
   tik: (w, dt) => gastTik(w, dt),
 });

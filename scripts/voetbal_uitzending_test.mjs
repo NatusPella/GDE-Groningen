@@ -304,7 +304,7 @@ t('herhaling: opname, clip, tussenbeeld, zetten en terugzetten van de sim', () =
 t('herhaling: bij een doelpunt altijd, bij een paal hoogstens een per anderhalve minuut, nooit online of vlak voor het fluitsignaal', () => {
   const op = makeOpname(); op.t = 100;
   const g = planHerhaling(op, { type: 'goal' }, {}); assert.deepEqual([g.soort, g.van, g.tot], ['goal', 95, 101.2]);
-  assert.equal(planHerhaling(op, { type: 'goal' }, { online: true }), null);
+  assert.equal(planHerhaling(op, { type: 'goal' }, { online: true }).soort, 'goal'); // Samen spelen: elke speler ziet zijn eigen herhaling lokaal
   assert.equal(planHerhaling(op, { type: 'paal' }, { klok: 60, laatste: -999 }).soort, 'kans');
   assert.equal(planHerhaling(op, { type: 'paal' }, { klok: 60, laatste: 50 }), null);
   assert.equal(planHerhaling(op, { type: 'lat' }, { klok: 10, laatste: -999 }), null);

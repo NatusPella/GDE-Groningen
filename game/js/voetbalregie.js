@@ -129,9 +129,9 @@ export function herstelStaat(sim, bw) {
 }
 
 // Een herhaling plannen: bij een doelpunt (altijd, 5 seconden ervoor en 1,2 erna) of een grote kans (paal, lat of een felle schot dat wordt gestopt; hoogstens één per anderhalve minuut en niet vlak voor
-// een fluitsignaal). Samen spelen: de sim loopt door voor iedereen, dus daar komt geen herhaling. Geeft { van, tot, soort } in opnametijd of null.
-export function planHerhaling(op, ev, { online = false, klok = 99, laatste = -999 } = {}) {
-  if (online || !ev) return null;
+// een fluitsignaal). Samen spelen: de sim loopt door voor iedereen en elke speler neemt zijn eigen herhaling lokaal op en ziet hem lokaal (niemand zet tijd stil voor een ander). Geeft { van, tot, soort } in opnametijd of null.
+export function planHerhaling(op, ev, { klok = 99, laatste = -999 } = {}) {
+  if (!ev) return null;
   if (ev.type === 'goal') return { van: op.t - 5, tot: op.t + 1.2, soort: 'goal' };
   if ((ev.type === 'paal' || ev.type === 'lat') && op.t - laatste > 90 && klok > 20) return { van: op.t - 4, tot: op.t + 0.8, soort: 'kans' };
   return null;

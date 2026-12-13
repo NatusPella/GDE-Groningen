@@ -202,13 +202,13 @@ t('Samen spelen: een gast beheert zijn eigen club net als de host (transfers, ta
   let c = C.advanceDays(start('anita'), 3, getClub).career;
   const gast = { ...env, samen: { gast: true, host: 'Femke', bezig: false } };
   let h = viewHtml(c, 'overzicht', gast);
-  assert.match(h, /data-vb="play"[^>]*aria-disabled="true"[^>]*title="In Samen spelen start iedereen een vriendschappelijke wedstrijd/); assert.ok(!/Femke|Wie het spel opende/.test(h), 'geen hostrechten in de tekst'); assert.match(h, /Iedereen kan bij de spelerspoort een wedstrijd starten/); assert.match(h, /data-vb="sim"(?![^>]*aria-disabled)/);
+  assert.ok(!/data-vb="play"[^>]*aria-disabled/.test(h), "een gast speelt zijn eigen competitieronde (#1567)"); assert.ok(!/Femke|Wie het spel opende/.test(h), 'geen hostrechten in de tekst'); assert.match(h, /Een wedstrijd bij de spelerspoort start iedereen/); assert.match(h, /data-vb="sim"(?![^>]*aria-disabled)/);
   const bezig = { ...env, samen: { gast: true, host: 'Femke', bezig: true } };
   h = viewHtml(c, 'overzicht', bezig);
   assert.match(h, /Er loopt een wedstrijd\.<\/b> Doe mee [\s\S]*?data-gk="J"[\s\S]*?sla over [\s\S]*?data-gk="N"/); assert.match(h, /data-vb="sim"[^>]*aria-disabled="true"[^>]*title="De wedstrijd loopt nu"/);
   const tr = { ...c, roles: { trainer: true, manager: true } };
   h = viewHtml(tr, 'tactiek', gast);
-  assert.ok(!/Femke|team van wie het spel opende/.test(h)); assert.match(h, /data-vb="coach"[^>]*aria-disabled="true"[^>]*title="Een competitiewedstrijd coach je in je eigen spel"/);
+  assert.ok(!/Femke|team van wie het spel opende/.test(h)); assert.ok(!/data-vb="coach"[^>]*aria-disabled/.test(h), "een gast coacht zijn eigen wedstrijd");
   assert.equal((h.match(/data-vb="tactic:[^"]*"[^>]*aria-disabled="true"/g) || []).length, 0, 'de tactiek is van het eigen profiel');
   ui.deel = 'transfers'; h = viewHtml({ ...tr, market: { ...tr.market, pool: [{ ...C.squadOf(tr, tr.club, getClub)[1], id: 'x1', name: 'Test Speler' }] } }, 'selectie', gast);
   assert.ok(!/title="Alleen in je eigen wereld"/.test(h), 'transfers zijn van het eigen profiel'); assert.match(h, /data-vb="scout:x1"(?![^>]*aria-disabled)/);
