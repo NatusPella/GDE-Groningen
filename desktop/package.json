@@ -32,6 +32,7 @@
     "files": [
       "main.js",
       "csp.cjs",
+      "fotomap.cjs",
       "args.cjs",
       "steamflags.cjs",
       "gpuflags.cjs",
