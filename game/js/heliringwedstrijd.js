@@ -7,7 +7,7 @@
 // Alleen is het gewoon de Ballonjacht met Dokter Dijkstra (helirun.js, `solo`).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
-import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop } from './multiplayerwedstrijd.js';
+import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 import { createBoard, key, fmtTime, stopPressed, gameUi } from './minigamekit.js';
 import { activityBlock } from './activitykit.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -145,7 +145,12 @@ function start(w, sc) {
 
 function tik(w, dt) {
   const r = run;
-  if (stopPressed(w.input)) { if (!r.gestopt) { r.gestopt = true; wedScoreStop(w); } return; } // de gastheer stopt: voor iedereen
+  if (stopPressed(w.input) && !r.hostWeg) { // Backspace stopt alleen wie meedoet, en alleen zichzelf zolang anderen vliegen (ADR 0069, audit 13-12)
+    const regel = wedHostStopRegel(w, r.deeln.some((d) => !d.slot));
+    if (regel === 'allen') { if (!r.gestopt) { r.gestopt = true; wedScoreStop(w); } return; }
+    if (regel === 'zelf') { r.hostWeg = true; wedHostVerlaat(w); w.addMessage('Je doet niet meer mee met de ringtocht. De anderen vliegen door.', 3); }
+  }
+  if (r.gestopt) return;
   if (r.af > 0) {
     r.af -= dt;
     for (const d of r.deeln) if (d.auto) { d.auto.speed = 0; d.auto.vz = 0; }
@@ -190,7 +195,7 @@ function hud(w) {
     cells: Array.from({ length: n }, (_, i) => ({ t: i + 1, cls: i < (mijn ? mijn.cp : 0) ? 'good' : i === (mijn ? mijn.cp : 0) ? 'on' : '' })),
     flash: ik && ik.gemist ? `${ringTekst(ik, n)}` : '',
     extra: regels || '',
-    help: `${key('BACKSPACE')} stopt de wedstrijd voor iedereen`,
+    help: `${key('BACKSPACE')} stopt jouw deelname`,
   });
 }
 
