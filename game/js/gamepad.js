@@ -212,7 +212,8 @@ function context() {
 
 const tapMode = () => { const t = getSettings().tikStand; return !!t && t !== 'uit'; };
 const wheelCtx = () => WHEEL_CTX.includes(ctx) && started() && !(hooks.menuOpen && hooks.menuOpen());
-const wheelOpts = () => ({ samen: !!(world && isSamenSessie(world)), tap: tapMode(), rondvaartboot: !!(world && hoofdspeler(world) && isRondvaartboot(hoofdspeler(world).inVehicle)) });
+const losseTrekker = (v) => !!v && !v.farm && !!v.model && v.model.name === 'tractor'; // een losse trekker: de aftakas in het wiel (golf4-g1 B5)
+const wheelOpts = () => ({ samen: !!(world && isSamenSessie(world)), tap: tapMode(), rondvaartboot: !!(world && hoofdspeler(world) && isRondvaartboot(hoofdspeler(world).inVehicle)), trekker: !!(world && hoofdspeler(world) && losseTrekker(hoofdspeler(world).inVehicle)) });
 
 // Een gekozen onderdeel van het wiel: dezelfde toetsen als het toetsenbord, even vastgehouden.
 function playWheelItem(it) {

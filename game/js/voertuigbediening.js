@@ -1,5 +1,5 @@
 // De bediening van voertuigen die je ziet en voelt (#442): een stuur dat meedraait op fiets, step en brommer,
-// de ploeg en de aftakas van de trekker (Z en X; de cabine zelf komt sinds #847 uit de cockpit-interieurs),
+// de ploeg en de aftakas van de trekker (T en G; de cabine zelf komt sinds #847 uit de cockpit-interieurs),
 // een roer dat meedraait op een boot en een stuurwiel op een open boot zonder roef (de stuurhutten van boten
 // met een roef komen uit bootinterieur3d.js). Alles wordt pas gebouwd binnen
 // LOD_R van de speler, met gedeelde geometrie; verder weg valt het weg of staat de gewone carrosserie. Het deel zonder
@@ -12,7 +12,8 @@ import { heeftBootInterieur } from './bootinterieur.js';
 import { bouwStuurwiel, draaiStuurwiel } from './autointerieur.js';
 
 export const LOD_R = 25;                           // m: verder weg komt er niets bij
-export const WERKTUIG_TOETS = { ploeg: 'z', aftakas: 'x' };
+// golf4-g1 (audit voertuigen B5): dezelfde toetsen als de machines van je erf (boerderijwereld.js TOETS: T hef, G aftakas); Z en X waren een tweede stelsel
+export const WERKTUIG_TOETS = { ploeg: 't', aftakas: 'g' };
 const MAX_STUUR = 0.5;                             // rad: zoals de voorwielen in updateVehicleWheelSpin
 
 // --- de toestand van het werktuig (puur) -------------------------------------------
@@ -45,9 +46,9 @@ export function werktuigStap(st, dt) {
 
 export const isTrekker = (v) => !!v && !!v.model && v.model.name === 'tractor';
 
-// Van player.js, voor het voertuig van de speler: Z en X op de trekker. De melding gaat naar world.addMessage.
+// Van player.js, voor het voertuig van de speler: T en G op een losse trekker (een machine van je erf, v.farm, heeft zijn eigen werk in boerderijwereld.js). De melding gaat naar world.addMessage.
 export function bedienTrekker(v, input, world) {
-  if (!isTrekker(v) || v.disabled || v.wrecked || !input || !input.wasPressed) return;
+  if (!isTrekker(v) || v.farm || v.disabled || v.wrecked || !input || !input.wasPressed) return;
   const knop = input.wasPressed(WERKTUIG_TOETS.ploeg) ? 'ploeg' : input.wasPressed(WERKTUIG_TOETS.aftakas) ? 'aftakas' : null;
   if (!knop) return;
   const st = v.werktuig || (v.werktuig = nieuwWerktuig());

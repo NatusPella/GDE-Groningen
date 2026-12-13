@@ -36,5 +36,8 @@ ok(C.PAD_MAPS.heli.x === 'l' && C.PAD_MAPS.plane.y === 'l', 'the landing light (
 const dubbel = Object.entries(C.inputOverview()).filter(([ctx, o]) => o.duplicates.some((d) => d.action === 'o' && ctx === 'train'));
 ok(dubbel.length === 0, 'the train layout has O only once (L3 is the cabin camera)');
 ok(C.PAD_MAPS.train.ls === 'c', 'L3 in the train is the cabin camera (C)');
+// B5: one tool system on the tractor: the loose one uses T and G like the farm machines; G is in the wheel only for a loose tractor
+const wiel = (o) => C.wheelItemsFor('vehicle', o).flatMap((p) => p.items.map((i) => i.id));
+ok(wiel({ trekker: true }).includes('aftakas') && !wiel({ trekker: false }).includes('aftakas'), 'the PTO of a loose tractor is in the wheel, in no other vehicle');
 console.log(`controls_dekking_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
