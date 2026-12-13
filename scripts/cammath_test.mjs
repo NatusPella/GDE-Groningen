@@ -101,11 +101,11 @@ t('S9b: de volgcamera van een voertuig springt niet mee met de beeldtijd (motor 
   assert.ok(na < 0.6, 'met meeschuiven blijft hij onder 0,6 m per beeld (' + na.toFixed(3) + ' m)');
   const s = bron('scene3d.js');
   assert.ok(/anchorCarry\(camAnchorPrev, eyeX, eyeY, eyeZ\)/.test(s), 'scene3d.js schuift de volgcamera mee met het oog');
-  assert.ok(s.indexOf('anchorCarry(camAnchorPrev') < s.indexOf('camBase.x += (desiredX - camBase.x) * lerpT'), 'vóór de demping');
+  assert.ok(s.indexOf('anchorCarry(camAnchorPrev') < s.indexOf('followLerpStep(camBase, '), 'vóór de demping');
   // de boomwacht kijkt naar de getekende camera, na de interpolatie
   assert.ok(s.includes('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, camBase.x, camBase.y, camBase.z);'), 'de kruinen tussen de getekende camera en het oog gaan weg');
   assert.ok(!s.includes('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, desiredX, desiredY, desiredZ);'), 'niet meer die van de gewenste plek');
-  assert.ok(s.indexOf('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, camBase.x') > s.indexOf('camBase.x += (desiredX - camBase.x) * lerpT'), 'na de interpolatie');
+  assert.ok(s.indexOf('updateCamTreeHiding(world.map, eyeX, eyeY, eyeZ, camBase.x') > s.indexOf('followLerpStep(camBase, '), 'na de interpolatie');
 });
 
 console.log(`cammath_test: ${n - fails}/${n} ok`);

@@ -162,8 +162,8 @@ ok(GATE_MS >= 200 && GATE_MS <= 600, 'het poortvenster is kort genoeg om een sne
   const bx = furnitureBoxes([{ u: 1, v: 2, w: 2, d: 1, h: 0.8, solid: true }, { u: 0, v: 0, w: 1, d: 1, h: 1, solid: false }], (it) => ({ u0: it.u - 1, u1: it.u + 1, v0: it.v - 0.5, v1: it.v + 0.5 }), (u, v) => [10 + u, 20 + v], 5, 0);
   ok(bx.length === 1 && bx[0].y0 === 5 && Math.abs(bx[0].y1 - 5.8) < 1e-9 && bx[0].x0 === 10 && bx[0].x1 === 12, 'dozen uit een indeling: alleen vaste meubels, op de vloer');
   const src = read('game/js/scene3d.js');
-  ok(/clearCamera\(\[eyeX, eyeY, eyeZ\]/.test(src) && /interiorArmFactor\(/.test(src), 'scene3d.js: de camera gebruikt de arm en de meubels van de binnenruimte');
-  ok(/w\.camInterior = ls\.camInterior \|\| \(ls\.camInterior = camInteriorOf\(ls\)\)/.test(read('game/js/interiors.js')), 'interiors.js: een binnenruimte zet zijn camerastand');
+  ok(/guardInterior\(world\.camInterior, \[eyeX, eyeY, eyeZ\]/.test(src) && /interiorArmFactor\(/.test(src), 'scene3d.js: de camera gebruikt de arm en de meubels van de binnenruimte');
+  ok(/w\.camInterior = ls\.camInteriors\[lv\] \|\| \(ls\.camInteriors\[lv\] = camInteriorOf\(ls, lv\)\)/.test(read('game/js/interiors.js')), 'interiors.js: een binnenruimte zet zijn camerastand');
 }
 
 console.log(`invoer_menu_test: ${n} controles, ${fails} mislukt`);
