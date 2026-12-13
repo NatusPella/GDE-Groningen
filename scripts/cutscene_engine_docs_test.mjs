@@ -32,7 +32,7 @@ const coop = lees('docs/COOP-GAST.md');
 ok(/Veroveren en intochten \(#723\)/.test(coop), 'COOP-GAST heeft de sectie veroveren/intohten');
 ok(/host-only film/.test(coop) && /intocht/i.test(coop), 'COOP-GAST noemt de intocht host-only');
 const verhaal = lees('.specs-fire/standards/verhaal.md');
-ok(/host-only/.test(verhaal) && /playScript/.test(verhaal), 'de verhaal-spec heeft de scène/film-regel');
+ok(/per speler, lokaal/.test(verhaal) && /playScript/.test(verhaal), 'de verhaal-spec heeft de scène/film-regel (per speler lokaal, ADR 0069)');
 const multi = lees('.specs-fire/standards/multiplayer.md');
 ok(/host-only|hostonly|host only/i.test(multi), 'de multiplayer-spec kent de host-only-films');
 
