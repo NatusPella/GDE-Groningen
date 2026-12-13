@@ -1,0 +1,568 @@
+{
+ "registers": {
+  "activiteit/drift": "nee",
+  "activiteit/evenementen": "deels (host-only)",
+  "activiteit/geheimen": "deels (host-only)",
+  "activiteit/hogelandrit": "nee",
+  "activiteit/kermis": "nee",
+  "activiteit/safehuis": "deels (host-only)",
+  "activiteit/snackketen": "deels (host-only)",
+  "activiteit/thuis": "deels (lokaal)",
+  "activiteit/vaardienst": "deels (host-only)",
+  "activiteit/vliegschool": "nee",
+  "activiteit/vluchtdienst": "deels (host-only)",
+  "activiteit/voetbaltraining": "deels (lokaal)",
+  "activiteit/wandeling": "deels (host-only)",
+  "activiteit/waterski": "nee",
+  "minigame/duif": "deels",
+  "minigame/heli": "nee",
+  "minigame/kermis": "nee",
+  "minigame/pg_fierljep": "nee",
+  "minigame/pg_foodtruck": "deels",
+  "minigame/pg_koe": "nee",
+  "minigame/pg_skutsje": "nee",
+  "minigame/racers": "nee",
+  "missie/boat": "nee",
+  "missie/stunt": "deels",
+  "regel/bijbanen": "deels",
+  "regel/eigen-voertuig": "deels",
+  "regel/gesprekken": "nee",
+  "regel/minigames": "deels",
+  "regel/missies": "deels",
+  "regel/moeilijkheid": "deels",
+  "regel/sturen": "deels",
+  "regel/voertuig-kopen": "nee",
+  "stap/blast": "deels",
+  "stap/train": "nee",
+  "voertuig/ballon": "deels",
+  "voertuig/politie": "deels",
+  "voertuig/trein": "deels"
+ },
+ "code": {
+  "aaien.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "achievementtracker.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "activities.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "balloonride.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "beppe_binnen.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "beppe_garden.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "bezitbeheer.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "bezitmarker3d.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "bezitnet.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 9
+  },
+  "bezitui.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "boarding3d.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "boerderijgast.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "boerderijlive.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "boerderijui.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "boerderijwereld.js": {
+   "rol": 9,
+   "zin": 0,
+   "host": 0
+  },
+  "bushalte.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "buslive.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "cityday.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "citydressing3d.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "contexthints.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "coopbezig3d.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "coopbijbaan.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "coopclient.js": {
+   "rol": 6,
+   "zin": 0,
+   "host": 0
+  },
+  "coopcut.js": {
+   "rol": 1,
+   "zin": 1,
+   "host": 0
+  },
+  "coopfigures3d.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "coopfoci.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 2
+  },
+  "coopgast.js": {
+   "rol": 1,
+   "zin": 1,
+   "host": 0
+  },
+  "coopgastlokaal.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "coophostwissel.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
+  "coophostwisselnet.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "cooploadrules.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "coopnet.js": {
+   "rol": 1,
+   "zin": 11,
+   "host": 0
+  },
+  "coopscene.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 1
+  },
+  "coopsolo.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "coopspelers.js": {
+   "rol": 1,
+   "zin": 1,
+   "host": 0
+  },
+  "coopspelersui.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 3
+  },
+  "coopstatus.js": {
+   "rol": 0,
+   "zin": 2,
+   "host": 12
+  },
+  "cutpreview.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 4
+  },
+  "discgolf.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "evenementenlive.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "farmworkers.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "fasttravel.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "fasttravellive.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "freeswap.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "garages.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
+  "groepwarp.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "hengelen.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "herdview.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "hud_panel.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "kartbaan.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "klimtoren.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "livingworld.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "lobby.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "loopbaansamennet.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
+  "main.js": {
+   "rol": 2,
+   "zin": 1,
+   "host": 0
+  },
+  "mapview.js": {
+   "rol": 6,
+   "zin": 0,
+   "host": 0
+  },
+  "missionlanes.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 5
+  },
+  "missions.js": {
+   "rol": 0,
+   "zin": 3,
+   "host": 0
+  },
+  "missionsdata_zij.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "multiplayerbussen.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "multiplayermeerijcam.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "multiplayerpvpwereld.js": {
+   "rol": 10,
+   "zin": 0,
+   "host": 5
+  },
+  "multiplayerreis.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "multiplayerwizard.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 3
+  },
+  "net/joingate.js": {
+   "rol": 0,
+   "zin": 2,
+   "host": 0
+  },
+  "omverrijden.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "onderdelenlive.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
+  "ovhintlive.js": {
+   "rol": 2,
+   "zin": 1,
+   "host": 0
+  },
+  "ownedvehicles.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "padel.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "pannenkoek.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "pausemenu.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
+  "penalty.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "pets.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "phone.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "pitchputt.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "players.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "radio.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "radiocontrol.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "recapcardrun.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "safehuizen.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "samenspelers.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "savegame.js": {
+   "rol": 6,
+   "zin": 0,
+   "host": 0
+  },
+  "saveslotsui.js": {
+   "rol": 4,
+   "zin": 0,
+   "host": 2
+  },
+  "scenariomusic.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "scene3d.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
+  "sfx/ambience.js": {
+   "rol": 3,
+   "zin": 0,
+   "host": 0
+  },
+  "shops.js": {
+   "rol": 7,
+   "zin": 0,
+   "host": 0
+  },
+  "skatepark.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "stationtravel.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "story.js": {
+   "rol": 4,
+   "zin": 0,
+   "host": 0
+  },
+  "storybridgerun.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "storymultiplayer.js": {
+   "rol": 0,
+   "zin": 0,
+   "host": 1
+  },
+  "streekuitdaginglive.js": {
+   "rol": 2,
+   "zin": 0,
+   "host": 0
+  },
+  "streeteventlive.js": {
+   "rol": 0,
+   "zin": 1,
+   "host": 0
+  },
+  "taxirank.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "terugkeerrun.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "todoui.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "uitjepaneel.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "voetbal.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "voetbaltrainingrun.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "weapondrops.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "weather.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "worldlife3d.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "wrakduiken.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  }
+ }
+}
