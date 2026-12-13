@@ -8,6 +8,7 @@
 //   pickup  (story) parked on the UMCG deck: Dokter Dijkstra climbs in with the lier
 //   rings   fly through `rings` in order ({ x, y, z }); a skipped ring counts as missed
 //   catch   hold station beside the balloon's basket for CATCH.need seconds
+//   hold    (golf 4, heliwerk.js) hang still at a point, nose towards `focus`, for HOLD.need seconds: the aerial photo and the winch of the ambulance flight
 //
 // makePlan(variant, pads) -> { variant, legs }   pads: { umcg: { x, y, deck }, eelde: {...} }
 // legTarget(plan, st, b) -> { x, y, z, r, kind, label }   where the arrow points
@@ -20,6 +21,7 @@
 import { PA } from './worldframe.js';
 import { wgsToWorld } from './rdnew.js';
 import { topAt } from './airprofile.js';
+import { isWerk, FOTO_PLEKKEN, HOLD, holdStep, tePasSnel } from './heliwerk.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -107,8 +109,47 @@ export function clearRings(plan, map, from = null) {
   return out;
 }
 
+// De vijf varianten van de loopbaan Lucht (golf 4, heliwerk.js): elk een eigen plan op dezelfde legs, met één eigen regel.
+// Alle vijf beginnen en eindigen op het UMCG (de run start daar), en hebben hooguit één ringenleg (helirun.js bouwt er één).
+function werkPlan(variant, pads) {
+  const umcg = pads.umcg;
+  const home = { kind: 'pad', pad: 'umcg', why: 'home', label: 'Terug naar het UMCG: land op de H' };
+  const plek = (id) => wp(FOTO_PLEKKEN[id].at);
+  // een vantage-punt op `d` meter van het doel, aan de kant waar je vandaan komt, met de neus naar het doel
+  const vantage = (from, id, z, d = 130, label = '') => {
+    const t = plek(id), a = Math.atan2(t.y - from.y, t.x - from.x);
+    return { kind: 'hold', x: t.x - Math.cos(a) * d, y: t.y - Math.sin(a) * d, z, focus: t, label: label || `Foto van ${FOTO_PLEKKEN[id].naam}` };
+  };
+  if (variant === 'ambulance') {
+    const m = plek('euroborg');
+    const rings = faceRings(ringsBetween(umcg, m, 3, [48, 42, 38], 40), umcg);
+    return { variant, legs: [
+      { kind: 'rings', rings, label: 'Spoed: door de ringen naar de melding' },
+      { kind: 'hold', x: m.x, y: m.y, z: 42, label: 'Hang stil: Dijkstra takelt de patiënt op' },
+      home,
+    ] };
+  }
+  if (variant === 'rondvlucht') {
+    const tour = TOUR.slice(0, 8).map(([x, y, z]) => ({ x, y, z }));
+    return { variant, legs: [{ kind: 'rings', rings: faceRings(tour, umcg), label: 'Rondvlucht: rustig door de ringen' }, home] };
+  }
+  if (variant === 'luchtfoto') {
+    const a = vantage(umcg, 'martinitoren', 75), b = vantage(a, 'grotemarkt', 70), c = vantage(b, 'euroborg', 68);
+    return { variant, legs: [a, b, c, home] };
+  }
+  if (variant === 'spandoek') {
+    const n = wp([53.21987, 6.55875]);
+    const rings = faceRings(ringsBetween(umcg, n, 6, [26, 24, 22, 24, 26, 24], 25), umcg);
+    return { variant, legs: [{ kind: 'rings', rings, maxSpeed: 14, label: 'Laag en langzaam door de strook' }, home] };
+  }
+  // proefvlucht: ringen, stilhangen en landen, zonder aanwijzingen
+  const rings = faceRings(ringsBetween(umcg, plek('grotemarkt'), 4, [52, 60, 56, 62], 40), umcg);
+  return { variant, legs: [{ kind: 'rings', rings, label: 'Examen: ringen' }, vantage(rings[rings.length - 1], 'grotemarkt', 70, 130, 'Examen: foto van de Grote Markt'), home] };
+}
+
 export function makePlan(variant, pads) {
   const umcg = pads.umcg;
+  if (isWerk(variant)) return werkPlan(variant, pads);
   const toBalloon = { x: BALLOON_AT.x - BALLOON_DIR.x * 60, y: BALLOON_AT.y - BALLOON_DIR.y * 60 };
   if (variant === 'traumaduif') {
     const rings = faceRings(ringsBetween(umcg, toBalloon, 4, [52, 60, 66, 64], 55), umcg);
@@ -170,6 +211,7 @@ export function legTarget(plan, st, b, pads, pos) {
     const s = catchSpot(b, pos || b);
     return { ...s, r: CATCH.far - CATCH.near, kind: 'balloon', label: 'De mand' };
   }
+  if (leg.kind === 'hold') return { x: leg.x, y: leg.y, z: leg.z, r: HOLD.r, kind: 'hold', label: leg.label || 'Stilhangen' };
   if (leg.kind === 'pad' || leg.kind === 'pickup') {
     const p = pads[leg.pad || 'umcg'];
     return { x: p.x, y: p.y, z: p.deck, r: p.r || 6, kind: 'pad', label: leg.kind === 'pad' ? 'Helidek UMCG' : '' };
@@ -302,7 +344,8 @@ export function advance(plan, st, v, b, dt) {
   st.legT += dt;
   const pos = { x: v.x, y: v.y, z: v.z };
   if (leg.kind === 'rings') {
-    const r = passRing(leg, st, pos);
+    let r = passRing(leg, st, pos);
+    if (r === 'hit' && tePasSnel(leg, v)) { r = 'miss'; ev.push(['snel', st.ring]); } // spandoek: te snel om te lezen
     if (r) {
       if (r === 'hit') st.ringsHit++; else st.ringsMissed++;
       ev.push([r === 'hit' ? 'ring' : 'miss', st.ring]);
@@ -326,6 +369,8 @@ export function advance(plan, st, v, b, dt) {
     }
     st.catchP = clamp(st.catchP + (c.zone ? dt : -dt * CATCH.drain), 0, CATCH.need);
     if (st.catchP >= CATCH.need) { ev.push(['caught']); ev.push(['leg', leg.kind]); nextLeg(st); }
+  } else if (leg.kind === 'hold') {
+    if (holdStep(st, leg, v, dt)) { ev.push(['photo', st.leg]); ev.push(['leg', leg.kind]); nextLeg(st); }
   } else if (leg.kind === 'pad') {
     if (v.onGround && v.landPad && v.landPad.id === leg.pad) { ev.push(['landed', leg.why]); ev.push(['leg', leg.kind]); nextLeg(st); }
   }
@@ -341,4 +386,4 @@ export function nextLeg(st) {
   st.prev = null;
 }
 
-export const legMode = (leg) => (!leg ? null : leg.kind === 'catch' ? 'catch' : leg.kind === 'rings' ? 'rings' : 'pad');
+export const legMode = (leg) => (!leg ? null : leg.kind === 'catch' || leg.kind === 'hold' ? 'catch' : leg.kind === 'rings' ? 'rings' : 'pad');

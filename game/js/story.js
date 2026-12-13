@@ -76,6 +76,7 @@ import { getTrainTripCount, getStationsForRender } from './stationtravel.js';
 import { getEierballen } from './achievementtracker.js';
 import { queueFjordReveal, getChallengeProgress, isChallengeActive } from './postgame.js';
 import { isUnlocked, getStat, hasUnique } from './achievements.js';
+import { variantVanDoel, werkStat, zetVariantHaak } from './heliwerk.js';
 import { HERKENNINGSPUNTEN } from './herkenningspunten.js';
 import { wgsToWorld } from './rdnew.js';
 import { vakVanBaan, vakInfo } from './loopbaan.js';
@@ -287,7 +288,9 @@ function dienstTelling(st) {
   const t = st.goal.telling;
   if (t === 'wedstrijd' || t === 'training') return getVoetbalTelling()[t];
   if (t === 'trein') return getTrainTripCount();
-  if (t === 'vlucht') return getStat('heliRuns'); // Lucht (29-11): het aantal heli-ritten van deze speler (achievements stat heliRuns)
+  // Lucht (29-11): het aantal heli-ritten van deze speler (achievements stat heliRuns). Sinds golf 4 telt een stap met een eigen variant (ambulance,
+  // rondvlucht, luchtfoto, spandoek, proefvlucht) alleen de ritten van die soort (heliwerk.js); een stap zonder variant telt alle ritten.
+  if (t === 'vlucht') { const wv = variantVanDoel(st.goal); return getStat(wv ? werkStat(wv) : 'heliRuns'); }
   return jobRounds(st);
 }
 function dienstScene(id) { if (playStepScene(world, id, storyLines(id, {}))) return; playTalk(talkLines(id, {}), { id: 'reis:' + id, delay: 1.5 }); }
@@ -361,6 +364,7 @@ const GOALS = {
         return false;
       }
       if (b.phase === 'werk') {
+        if (dienstTelling(st) < b.base) b.base = dienstTelling(st); // een oude save: de teller van deze soort begint bij nul
         if (dienstTelling(st) - b.base < Math.max(1, Math.floor(g.rounds || 1))) return false;
         b.phase = 'klaar';
       }
@@ -1648,6 +1652,7 @@ export function initStory(w) {
     return openingIsNext({ stepIsOpening: !!st && !st.end && st.goal && st.goal.type === 'opening', client: world.coopRole === 'client', dataReady: storyDataReady() });
   });
   initStoryFun(w);
+  zetVariantHaak(() => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'dienst' && rt.base && rt.base.phase === 'werk' ? variantVanDoel(rt.cur.goal) : null));
   initStoryEikea(w, () => (rt.cur && !rt.cur.end && rt.cur.goal && rt.cur.goal.type === 'eikea' ? rt.base : null));
   initSkipUi();
   // kwaliteitsronde 0.70 (S6): de meldingenwachtrij ruimt bij de start van een andere missie de meldingen van de vorige op
