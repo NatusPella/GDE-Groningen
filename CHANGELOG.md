@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Inbreken met een uitkijk (#1401): een medespeler buiten kan met H de bewoner afleiden terwijl jij binnen bent (hij kijkt 5 seconden de andere kant op), of met Shift+H waarschuwen. Het werkt niet meer als hij al belt. Voor iedereen gelijk, geen hostrecht.
 - Samen spelen: ook een gast kan "Sorry, hier" zeggen tegen een bellende getuige (#1692). Hij drukt op 0 bij de getuige, de host sust hem en de gast betaalt het bedrag van zijn eigen geld; bij een weigering kost het niets en er is geen hostrecht nodig.
 - Inbreken zonder geweld (#1401): als een bewoner je ziet en de telefoon pakt, kun je met G je eruit praten. Je tekent een formulier in drievoud en betaalt leges (30 tot 60 euro plus de helft van wat je al meenam). Dan belt hij niet, je krijgt geen ster en je naam krijgt een kleine deuk; de buit die nog ligt, laat hij liggen. Te weinig geld: dan belt hij toch. Het gesprek is per speler (eigen geld, eigen reputatie).
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).

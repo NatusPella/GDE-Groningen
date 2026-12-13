@@ -21,6 +21,7 @@ import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
   buitVan, vrijePlekken, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
 } from './inbraakregels.js';
+import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
 import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVan, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
 const huizen = new WeakMap(); // pand -> { open, pick, pogingen, bewoner, ped, buit, genomen, lawaai, kickT, gezien }
@@ -38,9 +39,13 @@ export const inbraakOpen = (b) => { const h = huizen.get(b); return !!(h && h.op
 // de bewoner van een woning waar ingebroken is is echt (een voetganger): de losse figuranten uit de indeling blijven dan weg (interiors.js addNpcs)
 export const inbraakBewoond = (b) => { const h = huizen.get(b); return !!(h && h.open); };
 
+// Een uitkijk (inbraakuitkijk.js) seint dat de bewoner van deze woning wordt afgeleid of dat de inbreker moet oppassen; de volgende tik past het toe.
+const uitkijkPost = new Map();
+export function inbraakUitkijkOntvang(seed, a, nu = 0) { if (uitkijkPost.size > 8) uitkijkPost.clear(); uitkijkPost.set(seed >>> 0, { a, t: nu }); }
+
 // Samen spelen: een gast meldt aan de host (coopnet.js zet w.coopInbraakStuur); de host en een alleenspeler zetten het in de eigen wereld.
 function deel(w, a, seed) {
-  if (a === 'open') zetInbraak(w, seed, I_OPEN); else if (a === 'neer') zetInbraak(w, seed, I_NEER);
+  if (a === 'open') { zetInbraak(w, seed, I_OPEN); if (!isGast(w)) noteInbreker(w, 0, seed, w.time); } else if (a === 'neer') zetInbraak(w, seed, I_NEER);
   if (isGast(w) && typeof w.coopInbraakStuur === 'function') { try { w.coopInbraakStuur(a, seed); } catch (e) { devWarn('inbraak', e); /* het net mag de inbraak niet breken */ } }
 }
 function gezocht(w, ls) {
@@ -107,6 +112,7 @@ const gunActief = (w, combat) => { try { return !!(combat && combat.isGunWeapon(
 
 // Elke tik voor een woning die live is. ctx: { onFoot, dd (m tot de deur), inside, uur, ready, grid(), combat }.
 export function inbraakTik(w, ls, dt, ctx) {
+  if (!w.coopUitkijkOntvang) w.coopUitkijkOntvang = (seed, a) => inbraakUitkijkOntvang(seed, a, Number(w.time) || 0); // een uitkijk van een medespeler (inbraakuitkijklive.js)
   if (ls.plan.kind !== 'woning' || !ctx) return;
   const p = hoofdspeler(w);
   const fr = ls.plan.frame;
@@ -184,10 +190,13 @@ export function inbraakTik(w, ls, dt, ctx) {
       if (ped) setPedPose(ped, null);
     }
   }
+  const post = uitkijkPost.get(ls.plan.seed >>> 0);
+  if (post) { uitkijkPost.delete(ls.plan.seed >>> 0); if (S_nu(w) - post.t < 12) { const t = uitkijkEffect(b, post.a); if (t) meld(w, t, 3.4); } }
+  const afgeleid = bewonerAfgeleid(b, dt);
   if (b.fase !== 'weg' && b.fase !== 'neer' && b.fase !== 'gebeld' && b.fase !== 'gesust') {
     const dx = ped ? p.x - ped.x : p.x - fr.ox, dy = ped ? p.y - ped.y : p.y - fr.oy;
     const afstand = Math.hypot(dx, dy);
-    const zicht = !!ped && ctx.inside && afstand < 14;
+    const zicht = !afgeleid && !!ped && ctx.inside && afstand < 14;
     const ev = bewonerTik(b, { lawaai: impuls, afstand: ped ? afstand : 99, zicht, beweegt: Math.hypot(p.vx || 0, p.vy || 0) > 0.3, sluipt: !!p.crouching }, dt);
     if (ped) {
       setPedPose(ped, b.fase === 'belt' ? 'call' : null);

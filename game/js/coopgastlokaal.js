@@ -32,6 +32,7 @@ import { updateNieuws } from './regiolevenrt.js';
 import { updateLivingWorld } from './livingworld.js';
 import { makeStarWatch, starsRisen } from './gastnaam.js'; // golf4-g2: een ster raakt ook de naam van een gast
 import { recordStarSafe } from './reputationlive.js';
+import { tryUitkijk } from './inbraakuitkijklive.js'; // #1401: een gast als uitkijk bij een inbraak van een medespeler
 import { gastPraatTerug, updatePraatTerugGast } from './praatteruglive.js'; // golf4-g2: een gast praat en groet lokaal met de voorbijgangers van de host
 import { updateCityDressing } from './citydressing3d.js';
 import { tryAaien, updateAaien } from './aaien.js';
@@ -158,6 +159,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   meldBezig(world, bezig);
   if (bezig) return true;
   if (gesprekActive()) return true; // F4j: een gesprek met Beppe loopt (E, Enter, 1-3: beppe_gesprek.js tickGesprek, uit Beppe's tik); de E hoort bij het gesprek, niet bij instappen
+  if (tryUitkijk(world)) return true; // #1401: H bij een inbraak van een medespeler: de bewoner afleiden (Shift: waarschuwen)
   if (gastPraatTerug(world)) return true; // golf4-g2: toets 0, iemand groeten of aanspreken; het antwoord is een los ballonnetje op je eigen scherm
   const e = input.wasPressed('e') || input.wasPressed('f');
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de

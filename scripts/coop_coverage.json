@@ -2145,6 +2145,8 @@
     "inbraak",
     "inbraakregels",
     "inbraakgesprek",
+    "inbraakuitkijk",
+    "inbraakuitkijklive",
     "multiplayerinbraak"
    ],
    "eigenaar": "wereld",
@@ -2154,7 +2156,8 @@
    "test": [
     "scripts/inbraak_test.mjs",
     "scripts/coop/inbraak_coop_test.mjs",
-    "scripts/inbraakgesprek_test.mjs"
+    "scripts/inbraakgesprek_test.mjs",
+    "scripts/coop/inbraakuitkijk_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
