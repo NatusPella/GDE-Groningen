@@ -60,23 +60,23 @@ TAMMO: Zo. [NIEUW]
 VELDKAMP: Dat zeg ik. Ga maar, de duif wacht niet. [NIEUW]
 
 ## [h2x-loket] Het Loket in de ochtend – Stad, het Loket – te voet
-(regie: ochtend. Voor het Loket aan de Grote Markt staat een rij. Jelle Terpstra staat achter de balie en zet een stempel, kijkt op zijn horloge en zet er nog een. Het getal op de wachtbeurt is 14.)
-JELLE: Volgende. Formulier veertien-B? [NIEUW]
+(regie: ochtend. Voor het Loket aan de Grote Markt staat een rij. De loketbediende zit achter het glas en zet een stempel, kijkt op de klok en zet er nog een. Het getal op de wachtbeurt is 14.)
+LOKETBEDIENDE: Volgende. Formulier veertien-B? [NIEUW]
 TESSA: Wij hebben een werkbewijs nodig, voor de gemeente. [NIEUW]
-JELLE: Dan hebben jullie drie dingen nodig. Een stempel, nog een stempel en geduld. [NIEUW]
+LOKETBEDIENDE: Dan hebben jullie drie dingen nodig. Een stempel, nog een stempel en geduld. [NIEUW]
 TAMMO: Hoeveel geduld? [NIEUW]
-JELLE: Zes weken. Dat is de regel. Ik heb hem niet bedacht. [NIEUW]
+LOKETBEDIENDE: Zes weken. Dat is de regel. Ik heb hem niet bedacht. [NIEUW]
 TESSA: Wie dan wel? [NIEUW]
-JELLE: Iemand die hier vroeger zat. Hij is vertrokken en de regel is gebleven. [NIEUW]
-(regie: Jelle schuift het formulier over de balie. Tessa pakt de pen. Tammo kijkt naar de rij achter hen, die niet korter wordt.)
-JELLE: Tekenen jullie links of rechts, dat maakt mij niet uit. Maar voor de stempel moet je later terugkomen. [NIEUW]
+LOKETBEDIENDE: De nieuwe voorzitter van de Commissie. Hij komt uit Ljouwert en hij stempelt graag. [NIEUW]
+(regie: de loketbediende schuift het formulier onder het glas door. Tessa pakt de pen. Tammo kijkt naar de rij achter hen, die niet korter wordt.)
+LOKETBEDIENDE: Tekenen jullie links of rechts, dat maakt mij niet uit. Maar voor de stempel moet je later terugkomen. [NIEUW]
 TAMMO: Later? [NIEUW]
-JELLE: Of morgen. Ik ben hier altijd. Dat is mijn werk. [NIEUW]
+LOKETBEDIENDE: Of morgen. Ik ben hier altijd. Dat is mijn werk. [NIEUW]
 
 ## [h4x-melken] Tessa melkt, Tammo valt – Hogeland, het erf bij Warffum – te voet
 (regie: vroege avond. Op het erf van hoeve Zeldenrust staan de koeien bij het hek. Oom Hindrik zit op een melkkrukje, Tessa op een tweede. Naast het erf loopt een brede sloot.)
 OOM HINDRIK: Zij kan het. Jij kijkt. [NIEUW]
-TESSA: Dat heb ik van thuis geleerd. Warm eerst je handen. [NIEUW]
+TESSA: Dat heb ik van thuis. Warm eerst je handen. [NIEUW]
 TAMMO: Hoe doe je dat? [NIEUW]
 TESSA: Zo. Niet trekken, knijpen. [NIEUW]
 (regie: Tessa melkt. De melk tinkelt in de emmer. Tammo stapt achteruit om beter te kijken, de sloot is er plotseling.)
@@ -99,13 +99,13 @@ TESSA: Dat is mooi. [NIEUW]
 OOM HINDRIK: Het is een bel. Maar hij hoort bij het erf. [NIEUW]
 
 ## [h4x-bel] De koeienbel – Hogeland, hoeve Zeldenrust – te voet
-(regie: ochtend. Op het erf van Zeldenrust staat Oom Hindrik bij het hek. In zijn hand hangt de koperen koeienbel. De koeien staan al buiten. Tante Aaltje zet een mand klaar op de tafel.)
+(regie: ochtend. Op het erf van Zeldenrust staat Oom Hindrik bij het hek, zijn koffer naast zich: vandaag gaat hij naar Huize Waddenzicht. In zijn hand hangt de koperen koeienbel. De koeien staan al buiten. Tante Aaltje zet een mand klaar op de tafel.)
 OOM HINDRIK: Jullie gaan weer terug naar de stad. [NIEUW]
 TESSA: Wij komen terug. Elke zomer, dat beloof ik. [NIEUW]
 OOM HINDRIK: Beloof niets wat je niet kunt houden. Maar neem dit mee. [NIEUW]
 (regie: Oom Hindrik tilt de bel van zijn hand en legt hem in Tammo's handen.)
 TAMMO: De bel? [NIEUW]
 OOM HINDRIK: Als je ver weg bent, hoor je het erf niet meer. Dan is deze bel van jullie. Dan weet ik dat jullie aan ons denken. [NIEUW]
-TANTE AALTJE: Dat is de eerste keer dat hij iets weggeeft. Let goed op. [NIEUW]
+TANTE AALTJE: Die bel gaf hij nog nooit uit handen. Let goed op. [NIEUW]
 TESSA: Dank u wel, Oom Hindrik. [NIEUW]
 OOM HINDRIK: Zeg het maar niet. Kom maar terug. [NIEUW]

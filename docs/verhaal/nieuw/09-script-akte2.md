@@ -111,20 +111,20 @@ TAMMO: Rijden, niet praten. Dat zeg jij altijd. [BEHOUDEN]
 OMA TRIJNTJE: Hest weer veur 'n ander? Dat was geen compliment, jong. [BEHOUDEN]
 
 ## [O4] Een jas – Stad, onderweg – Escapade
-(regie: de Escapade, onderweg naar het Hogeland. Op Tessa's telefoon verschijnt een naam: Mem. Ze neemt op en zet hem zachter.)
+(regie: de Escapade, onderweg door de Stad. Op Tessa's telefoon verschijnt een naam: Mem. Ze neemt op en zet hem zachter.)
 MEM (telefoon): Famke. Heb je een jas aan? [NIEUW]
 TESSA (telefoon): Het is augustus, Mem. [NIEUW]
 MEM (telefoon): Het waait. Jas. [NIEUW]
 TESSA (telefoon): ...Ja, Mem. [NIEUW]
 MEM (telefoon): Is de jongen er ook? Zeg dat hij moet eten. [NIEUW]
-TAMMO: Wie was dat? [NIEUW]
-TESSA: Mem. Ik logeerde elke zomer naast haar, in Ljouwert. [NIEUW]
+TAMMO: Mem weer? [NIEUW]
+TESSA: Ze kocht vroeger eieren bij mijn moeder. Sindsdien let ze op mijn jas. [NIEUW]
 TAMMO: Een jas in augustus? [NIEUW]
 TESSA: Jij weet niet hoe lang ze dat al zegt. [NIEUW]
 
 ## [N5] De boerderij in Warffum – Hogeland, Warffum – te voet
-(regie: woensdagochtend. Hoeve Zeldenrust op de dijk: een bord aan het hek, kippen, een koe die niet weg wil. Tammo draagt een mand eieren van Beppe. Tessa loopt het erf op alsof ze er nooit is weggegaan. Tegen het hek leunt een oude man in pet en laarzen; aan de overkant tilt een buurman melkbussen.)
-TESSA: Dit is het erf van Zeldenrust. Hier leerde ik melken, de zomer dat ik acht was. [NIEUW]
+(regie: ochtend. Hoeve Zeldenrust op de dijk: een bord aan het hek, kippen, een koe die niet weg wil. Tammo draagt een mand eieren van Beppe. Tessa loopt het erf op alsof ze thuis is. Tegen het hek leunt een oude man in pet en laarzen; aan de overkant tilt een buurman melkbussen.)
+TESSA: Dit is het erf van Zeldenrust. Zo'n erf ken ik. Ik melk sinds mijn achtste. [NIEUW]
 TAMMO: Dat wist ik niet. [NIEUW]
 TESSA: Je vroeg nooit naar mijn jeugd. Alleen of er internet was. [NIEUW]
 TAMMO: Wie staat daar bij het hek? [NIEUW]
@@ -137,19 +137,19 @@ TESSA: Geef me je hand. Niet wegtrekken. [NIEUW]
 (regie: ze leidt zijn hand langs de neus van de koe. De koe snuift. Tammo houdt zijn adem in. Een duif landt op het hek.)
 TAMMO: Hij is zacht. [NIEUW]
 TESSA: Ik zei het toch. [NIEUW]
-OOM HINDRIK: Ze was acht en ze molk sneller dan mijn knecht. Toen wist ik: dat meisje begrijpt koeien. [NIEUW]
+OOM HINDRIK: Kijk haar staan. Dat meisje begrijpt koeien. Dat zie je aan de koe. [NIEUW]
 (regie: Hindrik loopt langzaam naar de dijk en wijst. Achter de dijk ligt de zee, grijs en rustig.)
 OOM HINDRIK: Doar achter is niks meer. Alleen water. Dit land moet blijven werken. [NIEUW]
 TAMMO: Het is groot. Hoeveel koeien zijn het? [NIEUW]
 OOM HINDRIK: Twaalf melkkoeien, vijf hectare weiland en vijf hectare akker. Voor mij te veel geworden, mien jong. [NIEUW]
 (regie: een auto stopt bij het hek. Een vrouw in een violet vest stapt uit, met een map waar ZEKER op staat.)
 TAMMO: Tante Aaltje. Mijn moeders zus. [NIEUW]
-TANTE AALTJE: Dag Tammo. Dag Tessa. Hindrik gaat vandaag naar Huize Waddenzicht, hier in Warffum. Dat staat vast. Dat staat vast. [NIEUW]
+TANTE AALTJE: Dag Tammo. Dag Tessa. Hindrik gaat naar Huize Waddenzicht, hier in Warffum. Zodra er een kamer vrij is. Dat staat vast. Dat staat vast. [NIEUW]
 OOM HINDRIK: Ik kan het best nog. Maar de thee daar is slap. [NIEUW]
 TESSA: En wie doet de koeien? [NIEUW]
 TANTE AALTJE: Dat regel ik met papieren. Eén ding tegelijk. [NIEUW]
-(regie: Hindrik pakt de koeienbel van de spijker en geeft hem aan Tessa. Dan stapt hij achterin. De auto rijdt weg; hij zwaait met zijn pet.)
-OOM HINDRIK: Pas goed op de bel, meisje. [NIEUW]
+(regie: Hindrik tikt tegen de koeienbel aan de spijker en loopt langzaam naar het huis. In de deur draait hij zich om en zwaait met zijn pet.)
+OOM HINDRIK: Morgen om zes uur melken, meisje. De koeien wachten niet. [NIEUW]
 TESSA: Hij zwaait. [NIEUW]
 TAMMO: Zwaaien we terug? [NIEUW]
 TESSA: Altijd. [NIEUW]
@@ -278,7 +278,7 @@ TESSA: We stappen uit in Warffum. Daar begint het Hogeland, en Geesje woont in d
 TAMMO: Warffum. Is dat nog Grunn? [NIEUW]
 TESSA: Joa. Dat is het Hogeland, Tammo. Dat is groter dan je denkt. [NIEUW]
 TAMMO: Je zegt joa als een vraag. [NIEUW]
-APP TAMMO→RIKUS (stil): Iedereen kijkt naar Kiekdoar. Niemand naar ons. [BEHOUDEN]
+APP TAMMO→RIKUS (stil): Ik ga de stad uit. Niet schrikken. [NIEUW]
 
 ## [M09.1] Heel aankomen is ook een kunst: intro – Hogeland, Warffum, Geesjes pastorie – trekker
 (regie: woensdag 19 augustus, vroege ochtend, de eerste trein. Een pastorie bij een wierdekerk. Geesje, 84, in een schort. Naamkaart: GEESJE. Gameplay: breekbare eieren heel naar de kerkkelder brengen, over wierdepaden.)
@@ -287,7 +287,7 @@ TESSA: Moi. …Goedemorgen, bedoel ik. Het recept van 1953 heeft er zestig nodig
 GEESJE: Jelle Terpstra heeft alle eieren van het Hogeland gekocht. {ov=0.3} [NIEUW]
 TESSA: Alle? [NIEUW]
 GEESJE: Behalve de mijne. Mijn kippen hebben geen contract. [NIEUW]
-TESSA: Mijn vader had kippen. Ik sorteerde eieren voor ik kon lezen. [NIEUW]
+TESSA: Mijn vader heeft kippen. Ik sorteerde eieren voor ik kon lezen. [NIEUW]
 TAMMO: Vijf jaar. En dat zeg je nu pas? [NIEUW]
 TESSA: Je vroeg niet naar de kippen. [NIEUW]
 GEESJE: Jelles oma belt Trijntje elk jaar op haar verjaardag. {pause=0.7} [NIEUW]
@@ -382,7 +382,7 @@ APP MEM→TESSA (stil): Is mijn jongen droog? Zeg niks tegen Tammo. – M. [NIEU
 
 ## [M10.5] Autogesprek: de verkeerde vraag – Hogeland, onderweg – Escapade
 TAMMO: Ik wil dit niet kwijt. [NIEUW]
-TESSA: De Escapade? Er zit een zender in. Die raken we niet kwijt. [NIEUW]
+TESSA: De Escapade? Die wil niemand hebben. Die raken we niet kwijt. [NIEUW]
 TAMMO: Nee. Dit. Alles. [NIEUW]
 TESSA: De recepten? Oma heeft kopieën. [NIEUW]
 TAMMO: Ik bedoel: ik blijf. [NIEUW]
@@ -398,6 +398,8 @@ TESSA (telefoon): Mem... [NIEUW]
 MEM (telefoon): Straks. Eerst het Ontzet. [NIEUW]
 TAMMO: Wat zei ze? [NIEUW]
 TESSA: Dat ik mijn jas moet aandoen. [NIEUW]
+TAMMO: Wie is Mem? [NIEUW]
+TESSA: Een oude mevrouw in Ljouwert. Ik was er als kind elke zomer. [NIEUW]
 
 ## [T2] De streekbus naar Zoutkamp – Hogeland, Uithuizen naar Zoutkamp – bus (meerijden)
 TESSA: Oma Trijntje stuurt ons naar Kapitein Klaas in Zoutkamp. Hij heeft een boot, en Jelle heeft daar een skûtsje: een groot Fries zeilschip. [NIEUW]

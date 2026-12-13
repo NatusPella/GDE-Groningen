@@ -16,7 +16,7 @@ fs.writeFileSync(new URL('../docs/verhaal/nieuw/09-script-u40-kennismaking.md', 
 console.log('geschreven:', u40Scenes().length, 'scènes');
 
 // de TTS-lijst voor de coördinator (nog niet ingesproken regels)
-const NAME = { SJABBE: 'Sjabbe', BEPPE: 'Beppe', KOOS: 'Koos Zijlema', VELDKAMP: 'Meneer Veldkamp', SJOERD: 'Sjoerd', BOELENS: 'Mevrouw Boelens', FLORIS: 'Floris Veltman', WIERSMA: 'Mevrouw Wiersma', TESSA: 'Tessa', TAMMO: 'Tammo' };
+const NAME = { SJABBE: 'Sjabbe', BEPPE: 'Beppe', KOOS: 'Koos Zijlema', VELDKAMP: 'Meneer Veldkamp', SJOERD: 'Sjoerd', BOELENS: 'Mevrouw Venema', FLORIS: 'Floris Veltman', WIERSMA: 'Mevrouw Sikkema', TESSA: 'Tessa', TAMMO: 'Tammo' };
 const TOON = { SJABBE: 'zakelijk, laconiek', BEPPE: 'warm, nuchter', KOOS: 'droog, kortaf', VELDKAMP: 'rustig, weinig woorden', SJOERD: 'sportief, enthousiast', BOELENS: 'streng, formeel', FLORIS: 'serieus, overdreven plechtig', WIERSMA: 'precies, droog', TESSA: 'vlot, ad rem', TAMMO: 'droog, kort' };
 let o = '# TTS-NIEUW 29-11: kennismaking (40-uurbrief)\n\nNieuwe, nog niet ingesproken regels van de acht kennismakingsscènes (docs/verhaal/nieuw/09-script-u40-kennismaking.md, bron game/js/u40_kennismaking_data.js; gegenereerd door scripts/u40_script_export.mjs). De regels staan in script.json als alleen-tekst tot de coördinator ze laat inspreken en de baseline van de spraakdekking terugzet. De telefoonregels (lead en done) van de 25 stappen zijn stil (silent) en hoeven geen opname.\n\n';
 let n = 0, sec = 0;

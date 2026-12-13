@@ -54,7 +54,7 @@ TAMMO: Dat was verlies. Dit was anders. [BEHOUDEN]
 TESSA: …Je mag nee zeggen. [BEHOUDEN]
 TAMMO: Ik zeg niks. Dat is ook een antwoord. [BEHOUDEN]
 
-## [h12-henk] Het plan bij Garage Knalpot – Stad, Garage Knalpot – te voet
+## [h12-henk] Het plan bij Garage Knalpot – Haren, Garage Knalpot – te voet
 (regie: avond. Garage Knalpot. Een man in een overall met een koekje in zijn hand staat voor een bord met een krijttekening: de plattegrond van het museum. Naamkaart: HENK POL, Garage Knalpot. Tammo houdt een ladder vast, Tessa een opgevouwen plattegrond.)
 HENK: Henk Pol. Garage Knalpot. Ik ben de zwager van Berend, van de jury. [NIEUW]
 HENK: Jullie willen een bal pakken die niet van jullie is. Ik vraag niet waarom. [NIEUW]

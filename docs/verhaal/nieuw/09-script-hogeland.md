@@ -74,7 +74,7 @@ MINTJE: Tweehonderd is te weinig. Maar ze staan erbij. [NIEUW]
 TAMMO: De bank is zwaar. [NIEUW]
 MINTJE: Dat is een goede bank. Niet slecht. [NIEUW]
 (regie: Mintje zet haar kroontje recht, kijkt over het erf en knikt naar de dijk waar de zon laag staat.)
-MINTJE: Hindrik zou dit mooi vinden. Hij zei het nooit. Hij liep gewoon langer rond. [NIEUW]
+MINTJE: Hindrik vindt dit mooi. Hij zegt het nooit. Hij loopt gewoon langer rond. [NIEUW]
 
 ## [h6-scheids] Ik zag het niet – Hogeland, Warffum, het veld van De Hoekers – te voet
 (regie: zondagmiddag op het sportpark van De Hoekers. Een oefenwedstrijd. Eppo staat langs de lijn met zijn armen over elkaar, Albert zit naast een handbediend scorebord met losse cijfers. Naamkaart: MARTEN, scheidsrechter, bij zijn eerste regel. Een man in een zwart pak met een fluit aan een touwtje staat in de middencirkel. Tessa heeft de schoenen met stickers nog aan.)

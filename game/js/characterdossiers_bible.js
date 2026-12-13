@@ -362,7 +362,7 @@ export const BIBLE = [
     firstStep: "h3-borrel", lastStep: "h3-borrel", introducedBy: "Tessa noemt de commissie via Sjoerd (H3)", storyRole: "de borrelcommissie met een verbazingwekkend serieuze agenda; de eerste klant die in de wagen gelooft",
     mapLink: "het studentenhuis in het Ebbingekwartier", canonNotes: "Bijbel 28-11 (03, 1.2 C): de studentenvereniging.", canon: [] }),
   card({
-    ...NEW, speakerKey: "boelens", id: "mevrouw_boelens", tier: 'cameo', name: "Mevrouw Boelens", nick: "de conciërge", aliases: ["Mevrouw Boelens", "Boelens"], age: 66, pronoun: "zij",
+    ...NEW, speakerKey: "boelens", id: "mevrouw_boelens", tier: 'cameo', name: "Mevrouw Venema", nick: "de conciërge", aliases: ["Mevrouw Venema", "Venema"], age: 66, pronoun: "zij",
     homePlace: "Grunn, de Oosterpoort", homeAddress: "een flatje achter de zaal (verzonnen)", household: "alleen", homeByAct: stays("altijd Grunn"),
     origin: "Stad", work: "conciërge van de Oosterpoort; beheert het prikbord", employer: "de Oosterpoort",
     hobbies: ["stempelen","orde"], traits: ["streng","rechtvaardig","beslist"], tagline: "Dat is geen regel. Dat is orde.",
@@ -372,7 +372,7 @@ export const BIBLE = [
     firstStep: "h3-concierge", lastStep: "h3-concierge", introducedBy: "Tammo stelt haar voor (H3)", storyRole: "de conciërge met een eigen regeringsstijl; hangt het eerste affiche van het duo naast dat van Us Mem Snacks",
     mapLink: "het prikbord van de Oosterpoort", canonNotes: "Bijbel 28-11 (03, 1.2 C): de conciërge met een eigen regeringsstijl.", canon: [] }),
   card({
-    ...NEW, speakerKey: "wiersma", id: "mevrouw_wiersma", tier: 'cameo', name: "Mevrouw Wiersma", nick: "de buurvrouw met het vergrootglas", aliases: ["Mevrouw Wiersma", "Wiersma"], age: 81, pronoun: "zij",
+    ...NEW, speakerKey: "wiersma", id: "mevrouw_wiersma", tier: 'cameo', name: "Mevrouw Sikkema", nick: "de buurvrouw met het vergrootglas", aliases: ["Mevrouw Sikkema", "Sikkema"], age: 81, pronoun: "zij",
     homePlace: "Paddepoel, tiende verdieping", homeAddress: "een flat in dezelfde flat als Tammo en Tessa", household: "alleen", homeByAct: stays("altijd Paddepoel"),
     origin: "Stad", work: "gepensioneerd; telt eenden, buren en bordjes", employer: "n.v.t.",
     hobbies: ["meten","bordjes lezen"], traits: ["nauwkeurig","onverstoorbaar","droog"], tagline: "Ik meet.",

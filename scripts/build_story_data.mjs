@@ -103,8 +103,9 @@ export const SPEAKER_TABLE = {
   KOOS: sp('koos', 'Koos Zijlema'),
   HIDDE: sp('hidde', 'Hidde Stelling'),
   FLORIS: sp('floris', 'Floris Veltman'),
-  BOELENS: sp('boelens', 'Mevrouw Boelens'),
-  WIERSMA: sp('wiersma', 'Mevrouw Wiersma'),
+  // audit 13-12 (dubbele achternamen): de conciërge heet Venema en de buurvrouw Sikkema; hun clips staan nog onder de oude naam
+  BOELENS: sp('boelens', 'Mevrouw Venema', 'Mevrouw Boelens'),
+  WIERSMA: sp('wiersma', 'Mevrouw Sikkema', 'Mevrouw Wiersma'),
   // voetbal (09-script-voetbal.md, #1374): geen opnames
   ALBERT: sp('albert', 'Albert Teuben'),
   EPPO: sp('eppo', 'Eppo Rozema'),

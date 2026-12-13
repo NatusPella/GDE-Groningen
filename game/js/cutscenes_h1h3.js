@@ -590,10 +590,10 @@ S['h3-concierge'] = {
   wide: WIDE([-4.4, -4.4, 3.0], [-2.8, -3.4, 2.4], 'mid:boelens,tessa@1.3'),
 };
 
-// Mevrouw Wiersma, de buurvrouw met het vergrootglas: een deken in het Noorderplantsoen, twee bakjes friet, een meting in centimeters.
+// Mevrouw Sikkema, de buurvrouw met het vergrootglas: een deken in het Noorderplantsoen, twee bakjes friet, een meting in centimeters.
 S['h3-plantsoen'] = {
   closeGap: 1.25, // het beeld voor het slotbeeld duurt langer dan 1,2 s (CS-C14)
-  fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Wiersma, buurvrouw', dur: 2.8 }],
+  fx: [{ t: 1.0, fx: 'naam', text: 'Mevrouw Sikkema, buurvrouw', dur: 2.8 }],
   place: { at: [53.22680, 6.55858], facing: 200 },
   fit: { radii: [3, 6, 9] },
   light: 'gouden-uur',
@@ -618,7 +618,7 @@ S['h3-plantsoen'] = {
     { on: 8, actor: 'wiersma', anim: 'talk' },
     { on: 9, actor: 'tessa', anim: 'laugh' },
     { on: 10, actor: 'wiersma', anim: 'nod' },
-    { on: 11, actor: 'tammo', anim: 'hips' }, // blijft naar mevrouw Wiersma gekeerd: wegdraaien gaf 48% spreektijd van haar af (regie-audit)
+    { on: 11, actor: 'tammo', anim: 'hips' }, // blijft naar mevrouw Sikkema gekeerd: wegdraaien gaf 48% spreektijd van haar af (regie-audit)
     { on: 12, actor: 'tessa', anim: 'look' },
   ],
   shots: [],

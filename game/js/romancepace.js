@@ -21,7 +21,7 @@ export const ROMANCE_MOMENTS = [
 
   // --- scènes vóór de kus: vriendelijk of een signaal van anderen ---
   { id: 'koe-hand', soort: 'vriendschap', bron: 'scene', stap: 'N5', romantisch: false, vanafStap: 'M00', toon: 'Tessa leidt Tammo\'s hand langs de neus van een koe: vriendschappelijk, een leermoment.' },
-  { id: 'plantsoen-dichterbij', soort: 'signaal', bron: 'scene', stap: 'h3-plantsoen', romantisch: false, vanafStap: 'M00', blijft: true, toon: 'Op de deken schuift Tessa een stukje op en mevrouw Wiersma meet 21 naar 17 centimeter: een grap over afstand, zonder aanraking of beweging in beeld.' },
+  { id: 'plantsoen-dichterbij', soort: 'signaal', bron: 'scene', stap: 'h3-plantsoen', romantisch: false, vanafStap: 'M00', blijft: true, toon: 'Op de deken schuift Tessa een stukje op en mevrouw Sikkema meet 21 naar 17 centimeter: een grap over afstand, zonder aanraking of beweging in beeld.' },
   { id: 'twee-stoelen', soort: 'signaal', bron: 'scene', stap: 'h4-aaltje', romantisch: false, vanafStap: 'M00', blijft: true, toon: 'Tante Aaltje zet twee stoelen naast elkaar (bijbel §5.2): een opmerking van een bijfiguur.' },
   { id: 'voor-de-grip', soort: 'hand', bron: 'scene', stap: 'M06', romantisch: false, vanafStap: 'M00', blijft: true, toon: '"Geef me je hand. Het is donker daarbinnen." / "Voor de grip": praktisch en een grap, ze lopen naast elkaar zonder hand in beeld (aanrakingsmotief uit het overzicht).' },
   { id: 'vogelhut-sterren', soort: 'signaal', bron: 'scene', stap: 'h9-vogelhut', romantisch: false, vanafStap: 'M00', blijft: true, toon: 'Naast elkaar op de bank, "Ik blijf nog even" / "Dan blijf ik ook": stil en tweezijdig, geen aanraking.' },

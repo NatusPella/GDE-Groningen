@@ -22,15 +22,15 @@ GEESJE: Mijn kippen hebben geen contract. Dat zei ik al. [NIEUW]
 (regie: Hayo plakt een formulier op de lantaarnpaal, rinkelt met zijn bel en fietst door. De eieren in Geesjes mand zijn nog heel.)
 
 ## [h4-aaltje] Twee stoelen op de dijk – Hogeland, Warffum, de dijk bij hoeve Zeldenrust – te voet
-(regie: avond op de dijk achter het erf van hoeve Zeldenrust, waar Oom Hindrik naar wees. Hij is naar Huize Waddenzicht en de koeien zijn gemolken. Tante Aaltje zet twee stoelen vlak naast elkaar op het gras, met een kop thee ertussen. Tessa is naar de schuur om de koeienbel aan een spijker te hangen. Gameplay: de speler kijkt mee, de scène is kort.)
+(regie: avond op de dijk achter het erf van hoeve Zeldenrust, waar Oom Hindrik naar wees. Hij ligt al op bed en de koeien zijn gemolken. Tante Aaltje zet twee stoelen vlak naast elkaar op het gras, met een kop thee ertussen. Tessa is naar de schuur om de emmers om te spoelen. Gameplay: de speler kijkt mee, de scène is kort.)
 TANTE AALTJE: Gaan jullie zitten. Op deze stoelen. Dat staat vast. Dat staat vast. [NIEUW]
 TAMMO: Twee stoelen. Vlak naast elkaar. [NIEUW]
 TANTE AALTJE: Dat leek me gezellig. Jullie zien er goed uit. [NIEUW]
 TAMMO: We zijn collega's. [NIEUW]
 TANTE AALTJE: Natuurlijk. [NIEUW]
 (regie: Tessa komt over de dijk terug uit de schuur, ziet de stoelen, kijkt naar Aaltje en gaat zitten, een halve meter verder dan nodig.)
-TESSA: De bel hangt. Hij hangt precies goed. [NIEUW]
-TANTE AALTJE: Hindrik zei dat jij hem zou ophangen. Hij had gelijk. [NIEUW]
+TESSA: De emmers staan. Op volgorde van grootte. [NIEUW]
+TANTE AALTJE: Hindrik zei dat jij dat zou doen. Hij had gelijk. [NIEUW]
 (regie: Tammo's telefoon trilt: Beppe. Tessa loopt met Aaltje mee naar de keuken om thee bij te vullen. Tammo neemt op, zacht.)
 BEPPE (telefoon): Jonge. Je tante heeft jullie naast elkaar gezet. Ik heb het haar gevraagd. [NIEUW]
 TAMMO: Beppe. [NIEUW]
