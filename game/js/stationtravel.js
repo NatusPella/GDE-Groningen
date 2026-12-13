@@ -658,6 +658,13 @@ function spoor(station, leg) {
   return `spoor ${n + 1}${n % 2 ? 'b' : ''}`;
 }
 
+// Het station bij dit punt met zijn diensten (de kaartautomaat, USE_RADIUS), voor de host die de dienstaanvraag van een gast
+// controleert (treinrijders.js): de gast stond zelf bij de automaat, de host rekent dat na met het lichaam van de gast.
+export function stationOptiesBij(x, y) {
+  let best = null, bd = USE_RADIUS + 1.2; // iets ruimer dan E: de figuur van de gast loopt een beeld achter
+  for (const s of stations) { const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
+  return best ? { station: best, opties: stationOpties(best) } : null;
+}
 // De treindienst vanaf dit station (treindienststart.js zet de starter; een import zou een kring maken met traindrive.js).
 let dienstStarter = null;
 export function zetDienstStarter(f) { dienstStarter = f; }
@@ -666,8 +673,8 @@ export function zetDienstStarter(f) { dienstStarter = f; }
 export const ZELF_RIJDEN = 'Loop naar een stilstaande trein, druk {E} en daarna {G}';
 
 function dienstItems(w, here) {
-  // een gast draait de wereld niet (coopRole 'client'): de trein is van wie het spel opende, dus geen dienst starten
-  const items = (w.coopRole === 'client' ? [] : stationOpties(here)).map((o) => ({
+  // elke speler kan de dienst starten (#1584): een gast vraagt het de host (treinrijders.js), die de trein neerzet en zijn dienst bijhoudt
+  const items = stationOpties(here).map((o) => ({
     id: 'dienst-' + o.key, label: o.tekst, desc: stationRegel(o),
     cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: ['#2f7d46'],
     buy() {

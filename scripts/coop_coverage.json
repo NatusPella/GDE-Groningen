@@ -1179,15 +1179,17 @@
     "perron*",
     "coopbus",
     "cooptrein",
+    "treinrijders",
     "buscoop",
     "ambienttrains"
    ],
    "eigenaar": "wereld",
-   "gast": "Een gast rijdt mee als passagier of conducteur; het vertrekbord is lokaal en leest een openbare feed; een dienst starten is voor wie E drukt.",
+   "gast": "Een gast rijdt mee als passagier of conducteur; het vertrekbord is lokaal en leest een openbare feed; elke speler start de treindienst zelf (host of gast, #1584) en is dan de machinist met eigen dienststaat, cabine en loon; meerdere machinisten tegelijk.",
    "beloning": "Loon en voortgang per speler (#429) voor de eigen dienst.",
    "wegval": "Een machinist die wegvalt: de trein stopt of de opvolger neemt over.",
    "test": [
     "scripts/coop/treincoop_test.mjs",
+    "scripts/coop/treindienst_gast_test.mjs",
     "scripts/coop/buscoop_test.mjs",
     "scripts/gasttrein_test.mjs",
     "scripts/departuretimeline_test.mjs"

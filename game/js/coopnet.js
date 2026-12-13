@@ -73,6 +73,7 @@ import { pvpGastRaak, pvpDoodVerwerk, pvpArenaGastBericht, pvpArenaGastMelding, 
 import { busCoopActie, busCoopValideerE } from './coopbus.js';
 import { zetBestuurHaken, bestuurGebruik, bestuurTick, bestuurLos, bestuurAllesLos, bestuurt, trekGast, gastLichamen } from './coopbestuur.js';
 import { ballonFiguur } from './multiplayerballon.js'; // een gast in de ballonmand van de gastheer (G19)
+import { gastStartDienst, gastToetsen, ruimRijderOp, ruimAlleRijdersOp, tikRijders } from './treinrijders.js'; // een gast die zelf een trein bestuurt (#1584)
 import { treinGebruik, treinUit, treinTick, treinStop, treinVan, gastTreinWeg, treinLoopPlek, treinLoopWeg, TREIN_TEKST } from './cooptrein.js'; // een gast als conducteur of passagier in de trein van de gastheer (#492)
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
@@ -201,8 +202,8 @@ function hostTreinen() {
 }
 
 // De trein van de gastheer als route-index, zodat een gast hem in zijn eigen spoorwegen kan terugvinden (#492).
-function treinIdVan(world) {
-  const t = world && world.trainDriving;
+function treinIdVan(world, trein = null) {
+  const t = trein || (world && world.trainDriving);
   if (!rails || !t || !t.route) return null;
   const i = (rails.getRoutes ? rails.getRoutes() : []).indexOf(t.route);
   return i >= 0 ? i : null;
@@ -385,7 +386,7 @@ export function startHost(world, info, opts = {}) {
       // een gast die zelf "Spel verlaten" kiest, verdween stil uit de wereld; de host zegt het nu.
       // De naam komt van de hub: die is al uit de lijst weg als dit draait.
       if (slot >= 1 && world.addMessage) world.addMessage(`${naam || gastNaam(world, slot)} heeft het spel verlaten.`, 3.5);
-      bestuurLos(world, slot); treinUit(world, slot); bezigWeg(world, slot); wapenWeg(world, slot); passiefWeg(world, slot); bijbaanWeg(world, slot);
+      bestuurLos(world, slot); treinUit(world, slot); ruimRijderOp(world, slot); bezigWeg(world, slot); wapenWeg(world, slot); passiefWeg(world, slot); bijbaanWeg(world, slot);
       tuneLeft(world, slot); // zijn radiostem en keuze gaan mee; het voertuig houdt zijn zender
       if (slot >= 1 && world.coopNet) { const nn = world.coopNet; if (nn.meedoen) meedoenVergeet(nn.meedoen, slot); if (nn.phraseRelay) forgetSender(nn.phraseRelay, slot); if (nn.pingRelay) vergeetPings(nn.pingRelay, slot); } // de volgende gast op deze plek erft zijn Meedoen-antwoord niet (hij werd anders niet gevraagd)
       try { bezitLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims verdwijnen
@@ -450,7 +451,7 @@ export function startHost(world, info, opts = {}) {
   world.coopMeld = (slot, tekst) => hub.announce({ k: 'melding', tekst: String(tekst).slice(0, 90) }, slot); // een korte melding voor een gast (#291)
   const raakLaatst = new Map(); // #1290: per gast de tijd van de laatste raakbevestiging (hooguit eens per HIT_NET_GAP s)
   world.coopRaak = (slot, x, y, z, soort) => { const body = hitNetBody(x, y, z, soort); if (!body || !(slot >= 1) || !hitNetDue(raakLaatst.get(slot), world.time)) return; raakLaatst.set(slot, world.time); hub.announce(body, slot); };
-  world.coopTreinMeld = (slot, aan, rol) => hub.announce({ k: 'trein', aan: !!aan, rol: rol || null, id: aan ? treinIdVan(world) : null }, slot); // een gast rijdt als passagier mee in de trein van de gastheer (#492)
+  world.coopTreinMeld = (slot, aan, rol, t) => hub.announce({ k: 'trein', aan: !!aan, rol: rol || null, id: aan ? treinIdVan(world, t) : null }, slot); // een gast rijdt als passagier mee in de trein van de gastheer (#492)
   world.coopPvp = maakPvp(); // iedereen begint op passief (#447)
   world.coopBezit = nieuweDeelStaat(); // eigen voertuigen die gasten meenemen en delen (#449)
   world.coopPvpSchade = (slot, schade, door) => hub.announce(pvpSchadeEvent(schade, door), slot); // schade van een medespeler aan een gast (#447)
@@ -1342,6 +1343,7 @@ export function tickCoopNet(world, dt) {
   werkFoci(world, dt); // spelers uit elkaar: de foci van dit moment, voor de band, de tegels en de bevolking (#429)
   stepFigures(world, dt);
   bestuurTick(world, dt); // gasten die een voertuig besturen (#434)
+  tikRijders(world, dt); // een gast die zelf een trein bestuurt: zijn dienst, cabine en toetsen (#1584)
   treinTick(world); // een gast die als conducteur of passagier meerijdt hangt aan een wagen van de trein (#492)
   wapenTick(world, dt); // gasten met een wapen slaan en schieten (#434)
   stapMetgezelInPauze(world, dt);
@@ -1814,6 +1816,9 @@ export function handleEvent(world, body, van = 0) {
     case 'trein': { // #492: een gast rijdt als passagier of conducteur mee in de trein van de gastheer; de conducteur bedient O en K
       if (!n) return false;
       if (n.role === 'host') { // O (deuren) en K (waakzaamheid) van een gast: de host verwerkt ze in machinist.js en traindrive.js
+        if (body.a === 'dienst') return !!gastStartDienst(world, van, body.key).ok; // een gast start zelf een treindienst (#1584)
+        if (body.a === 'rij') return gastToetsen(world, van, body); // de toetsen van een gast die zelf rijdt
+        if (body.a === 'stop') return ruimRijderOp(world, van); // hij stopt zijn dienst (alleen zijn eigen)
         const crew = (treinVan(world) || {}).crew;
         if (!crew) return false;
         if (body.a === 'walk') { // de conducteur loopt door de wagen: zijn lichaam staat op de plek uit het bericht (#492)
@@ -2137,6 +2142,15 @@ export function gastBus(world, a = 'deur') {
   return n.session.sendEvent({ k: 'bus', a });
 }
 // O (deuren) of K (waakzaamheid) van een gast die als conducteur meerijdt in de trein van de host (#492)
+// De dienstaanvraag en de toetsen van een gast die zelf een trein bestuurt (#1584): de host rekent alles na.
+export function gastTreinDienst(world, key) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent({ k: 'trein', a: 'dienst', key: String(key).slice(0, 80) });
+}
+export function gastTreinToetsen(world, d, p) {
+  const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
+  return n.session.sendEvent({ k: 'trein', a: 'rij', d, p });
+}
 export function gastTrein(world, a = 'deur') {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
   return n.session.sendEvent({ k: 'trein', a });
@@ -2364,6 +2378,7 @@ export function stopCoopNet(world) {
   if (n.stem) { const f = n.stem.nee; n.stem = null; if (f) { try { f(); } catch (e) { devWarn('coopnet', e); } } } // een lopende stemming over een tijdsprong vervalt (#452)
   setGate(false); // zonder samen spelen is er geen wachtkamer meer
   if (n.role === 'host') {
+    ruimAlleRijdersOp(world); // gasten die zelf een trein bestuurden (#1584)
     treinStop(world); // de gasten in de trein van de gastheer (conducteur en passagiers) staan weer naast de wagen (#492)
     if (world.sideJobActions && world.sideJobActions.stopGasten) world.sideJobActions.stopGasten(); // de eigen banen van de gasten stoppen met de groep (#492)
   } else if (n.role === 'client') { world.coopTrein = null; gastTreinWeg(world); } // je rijdt niet meer mee in de trein van de gastheer (#492)

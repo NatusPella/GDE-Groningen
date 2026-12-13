@@ -4,14 +4,20 @@
 // regels, hetzelfde loon, dezelfde medailles. De regels van wat er klaarstaat staan in ovmissie.js (puur, met test);
 // dit bestand is de lijm. Meldt zich in main.js als kind (de regelkaart tikt per beeld).
 //
-// Samen spelen: de trein is een gewone trein van de wereld; wie hem start is de machinist en de host van de dienst.
-// Een gast draait geen eigen spelstap en start dus geen dienst; hij rijdt mee als conducteur of
-// passagier via treincoop.js zoals altijd (#492). De beloning volgt dienstBeloning (machinist.js).
+// Samen spelen (#1584): de trein is wereldtoestand voor iedereen gelijk; elke speler kan de dienst starten en is dan de
+// machinist met een eigen dienststaat, cabine en loon. De host start hem hier; een gast vraagt het de host (bericht
+// { k: 'trein', a: 'dienst' }), die in treinrijders.js de trein neerzet en zijn dienst bijhoudt. Anderen rijden mee als
+// conducteur of passagier via treincoop.js (#492). De beloning volgt dienstBeloning (machinist.js), per speler.
 
 import { parkTrain, placeTrain, clearTrackFor } from './railway.js';
 import { board, quitTrainDrive } from './traindrive.js';
 import { startDienst, serviceRunning, endService } from './machinist.js';
-import { zetDienstStarter } from './stationtravel.js';
+import { zetDienstStarter, stationOptiesBij } from './stationtravel.js';
+import { zetRijderHaken } from './treinrijders.js';
+import { updateTrainDriving, rijderGebruik, neemCabStaat, zetCabStaat } from './traindrive.js';
+import { neemDienstStaat, zetDienstStaat, getService } from './machinist.js';
+import { newCab } from './treincabine.js';
+import { gastTreinDienst } from './coopnet.js';
 import { startKaart, toonRegelkaart } from './regelkaart.js';
 import { treinPlek, stationKaart } from './ovmissie.js';
 
@@ -21,7 +27,15 @@ const FREE_S = 300; // s: zo lang houdt de dienstregeling afstand van het stuk w
 // De trein van de lijn van deze dienst staat klaar op het perron en jij zit erin. False als de trein niet klaarstaat;
 // een tekst als je wel instapte maar er geen dienst kwam (dan stap je weer uit en zegt de tekst waarom, #1481: eerst
 // stond je in de cabine met de melding dat de trein niet klaarstond).
+zetRijderHaken({
+  stationOptiesBij, stapInTrein: board, updateTrainDriving, rijderGebruik, neemCabStaat, zetCabStaat, neemDienstStaat, zetDienstStaat,
+  startDienst, serviceRunning, endService, getService, quitTrainDrive, parkTrain, placeTrain, clearTrackFor, newCab, treinPlek,
+});
+
 function startTreindienst(w, station, optie) {
+  if (w.coopRole === 'client') { // een gast vraagt de host, die de trein neerzet (treinrijders.js); de uitslag komt als melding terug
+    return gastTreinDienst(w, optie.key) ? 'Je vraagt de dienst aan' : 'Geen verbinding met de host';
+  }
   const t = optie && optie.trein;
   if (!t || w.trainDriving || t.state === 'player' || t.state === 'mission') {
     w.addMessage('De trein staat nu niet klaar. Probeer het over een minuut.', 3);

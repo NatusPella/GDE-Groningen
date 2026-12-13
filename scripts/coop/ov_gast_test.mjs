@@ -20,7 +20,7 @@ const gast = BH.bushaltePrompt(mkWorld('client'));
 ok(!!host, 'de host krijgt een prompt bij de halte');
 ok(!!gast, 'een gast krijgt ook een prompt bij de halte');
 ok(gast && host && gast.label === host.label, 'dezelfde halte voor host en gast');
-ok(gast && /Meerijden/.test(gast.sub) && !/busdienst/.test(gast.sub), 'de gast leest alleen Meerijden (geen busdienst rijden)');
+ok(gast && /Meerijden/.test(gast.sub) && /busdienst/.test(gast.sub), 'de gast leest ook de busdienst (elke speler kan hem starten, #1584)');
 ok(host && /busdienst/.test(host.sub), 'de host leest ook de busdienst');
 
 // de bronnen: standplaats en kaartautomaat
@@ -29,6 +29,7 @@ ok(!/coopRole === 'client'\) return null/.test(src('taxirank.js')), 'een gast dr
 ok(!/coopRole === 'client'\) return null/.test(src('bushalte.js')), 'een gast drukt E bij de halte');
 ok(/w\.coopRole === 'client'\) \{[\s\S]{0,400}startMeerijden\(w, optie/.test(src('stationtravel.js')), 'een gast koopt een kaartje bij de automaat en reist via startMeerijden (zijn eigen scène, de host zet zijn lichaam neer)');
 const st = src('stationtravel.js');
+ok(!/coopRole === 'client' \? \[\] : stationOpties/.test(st), 'een gast heeft de treindiensten van de automaat in zijn menu (#1584)');
 ok(st.indexOf("w.coopRole === 'client') {") < st.indexOf('if (!startTrip3d(w, here'), 'de gast neemt de eigen route vóór de rit die de treinen van de wereld verplaatst');
 
 // het menu Meerijden van een gast: dezelfde bestemmingen, zijn eigen reis
