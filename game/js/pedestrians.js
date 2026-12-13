@@ -29,7 +29,10 @@ import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
-import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots } from './pedroutes.js';
+import { walkRoute, processPedPlanQueue, buildPedAvoidGrid, separatePeds, makeCompanion, setRhythmClock, stepPedSites, dayGroupSpots, residentRoster } from './pedroutes.js';
+import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewoner groet met zijn naam, en met de jouwe als hij je kent
+import { noteBekend } from './bekendenlive.js';
+import { displayName } from './speakers.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
 import { venueTargets, groupSize, VENUE_MAX_M } from './venuelife.js'; // G44: volk bij open kroegen, snackbars en kerken
 import { zakenBinnen } from './horecazaken.js';
@@ -65,6 +68,7 @@ import { makeGreetState, canGreet, greetOutcome, markGreeted, GREET_SCAN_S, runP
 import { greetFactorNow, stareChanceNow } from './reputationlive.js'; // G38: de reputatie stuurt groeten en nakijken
 import { effectiveWorn } from './clothing.js'; // golf4-g2: de straat reageert op wat je draagt
 import { outfitLine, outfitStare, outfitSpeaks } from './outfitreact.js';
+import { PED_CLOTHING, PED_SKIN_TONES } from './pedlooks.js';
 import { STARE_LINES } from './reputation.js';
 
 const WANDER_SPEED = 1.3;
@@ -113,11 +117,8 @@ const CALL_LINES = {
   theft: 'Politie? Der wordt hier een auto jat!',
 };
 
-const CLOTHING = [
-  '#2b2f36', '#3a3f47', '#54463c', '#1f3a52', '#4a3a54',
-  '#5c1f1f', '#1f4a2e', '#c94b3a', '#c9a227', '#3f5c8a', '#6b6b6b', '#e8e6e0',
-];
-const SKIN_TONES = ['#e8b48a', '#caa06f', '#8a5a3c', '#5c3d28', '#f0c9a0'];
+const CLOTHING = PED_CLOTHING;     // golf4-g2: de lijsten staan in pedlooks.js (ook de vaste bewoners kiezen eruit)
+const SKIN_TONES = PED_SKIN_TONES;
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -957,6 +958,22 @@ function greetPassingBoat(world) {
   }
 }
 
+// golf4-g2: een vaste bewoner (residents.js) groet met zijn naam en wat hij doet; kent hij je (op drie verschillende dagen ontmoet,
+// bekenden.js), dan met jouw naam. De teller is van deze speler en lokaal; zonder bewoner geeft dit null (gewone groet).
+const CHAR_NAME = { tammo: 'Tammo', anita: 'Tessa' };
+function residentGreetNow(p, world, pl) {
+  if (p.resId === undefined || p.resId === null) return null;
+  let line = null;
+  try {
+    const res = residentRoster(world.map)[p.resId];
+    if (!res) return null;
+    const day = world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : -1;
+    const gezien = noteBekend('bewoner', res.id, day);
+    line = residentGreeting(res, CHAR_NAME[pl.character] ? displayName(CHAR_NAME[pl.character]) : '', gezien, Math.random());
+  } catch (e) { devWarn('g2resident', e); }
+  return line;
+}
+
 // People walking past a player on foot sometimes wave or say moi (pedgreet.js has the rules; scene3d draws the arm from greetUntil).
 const greetState = makeGreetState();
 function greetWalkingPlayer(world) {
@@ -986,7 +1003,9 @@ function greetWalkingPlayer(world) {
     const o = greetOutcome(world.time, Math.random(), Math.random());
     p.greetUntil = o.until;
     const kleren = worn && outfitSpeaks(Math.random()) ? outfitLine(worn, Math.random(), pl.character) : null;
-    if (kleren) say(p, world, kleren, 2.8, null);
+    const naam = residentGreetNow(p, world, pl);
+    if (naam) say(p, world, naam, 3.4, null);
+    else if (kleren) say(p, world, kleren, 2.8, null);
     else if (o.line) say(p, world, o.line, 2.2, null);
     break;
   }

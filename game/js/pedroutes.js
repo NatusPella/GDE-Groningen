@@ -8,7 +8,8 @@ import { SpatialGrid } from './spatialgrid.js';
 import { walkPathHook } from './latehooks.js';
 import { markZebraUser, zebraSpeedLimit } from './trafficyield.js';
 import { poiLayerPlaces, FAC } from './facilities.js';
-import { buildRoster, residentDest, claimResident, touchResident, releaseResident } from './residents.js';
+import { buildRoster, residentDest, claimResident, touchResident, releaseResident, residentLook } from './residents.js';
+import { PED_CLOTHING, PED_SKIN_TONES } from './pedlooks.js';
 import { DEST_KINDS, NIGHTLIFE_SPOTS, pickDestKind, paceFor, arrivalPlan, destRange, routeStop, isMarketTime } from './dailyrhythm.js';
 import { PARKS } from './parkplekken.js';
 import { haltesInBeeld, halteplek } from './boarding.js';
@@ -159,6 +160,18 @@ export function residentRoster(map) {
   if (rosterPool !== P) { rosterPool = P; roster = buildRoster(P); }
   return roster;
 }
+// golf4-g2: een bewoner heeft een vast uiterlijk: zaad, shirt en huid van de bewoner, niet van de wandelaar. _lookStamp laat scene3d
+// de mens opnieuw bouwen zodra hij uit het zicht is (geen pop voor de neus van de speler). Zelfde bewoner, zelfde uiterlijk: nul werk.
+export function applyResidentLook(ped, res) {
+  if (!ped || !res || ped.isCop || ped.look) return false;
+  const L = residentLook(res);
+  const clothing = PED_CLOTHING[L.clothing % PED_CLOTHING.length], skin = PED_SKIN_TONES[L.skin % PED_SKIN_TONES.length];
+  if (ped._lookSeed === L.seed && ped.clothing === clothing && ped.skin === skin) return false;
+  ped._lookSeed = L.seed; ped.clothing = clothing; ped.skin = skin;
+  ped._role = undefined; ped._outfitCtx = undefined;   // de rol volgt het nieuwe zaad (scene3d pedOutfitOpts)
+  ped._lookStamp = (ped._lookStamp || 0) + 1;
+  return true;
+}
 // -> { x, y, kind } of null (gewone wandelaar)
 function residentStep(map, ped) {
   const R = residentRoster(map);
@@ -166,6 +179,7 @@ function residentStep(map, ped) {
   if (ped.resId === undefined || ped.resId === null) {
     if (Math.random() > 0.7 || !claimResident(R, ped, clock.hour, clock.weekday, clock.time, Math.random)) return null;
     pedNavStats.resClaims++;
+    applyResidentLook(ped, R[ped.resId]);
   }
   const res = R[ped.resId];
   const d = residentDest(res, clock.hour, clock.weekday);

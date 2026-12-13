@@ -11,6 +11,7 @@
 // Samen spelen: van de wereld (de host simuleert de wandelaars; een gast ziet ze via de snapshot). Het rooster is data uit de
 // kalenderdag (weekdag) en de klok, dus gelijk bij host en gast. Zie docs/COOP-GAST.md, "Levende stad".
 
+import { KENNEN_VAST, KENNEN_GOED } from './bekenden.js';
 export const RESIDENT_COUNT = 72;
 export const DAY_START = 6;   // een "rooster-dag" loopt van 06.00 tot 06.00 de volgende ochtend
 
@@ -245,6 +246,30 @@ export function residentDest(res, hour, weekday) {
 // Beschrijving voor de test en de beeldpagina: "08.40 werk, 12.30 horeca ...".
 export function describeDay(res, weekday) {
   return residentSchedule(res, weekday).map((b) => `${String(Math.floor(b.from % 24)).padStart(2, '0')}.${String(Math.round((b.from % 1) * 60)).padStart(2, '0')} ${b.kind}`).join(', ');
+}
+
+// ---- een vast gezicht en een naam in de groet (golf4-g2, audit3 pakket A) ---------------------------------------------------
+// Een bewoner ziet er altijd hetzelfde uit: zaad, shirtkleur en huidskleur komen uit zijn id en naam, niet uit de wandelaar die hem
+// toevallig speelt. De wandelaar neemt ze over bij het claimen (pedroutes.js applyResidentLook); de gast krijgt het zaad via de
+// snapshot (coopextra.js uiterlijk.zaad) en bouwt dezelfde mens. Puur: geen toeval, geen klok.
+export function residentLook(res) {
+  const h = hashStr('uiterlijk#' + (res ? res.id : 0) + '#' + (res ? res.name : ''));
+  const h2 = hashStr('kleur#' + (res ? res.id : 0) + '#' + (res ? res.name : ''));
+  return { seed: (h % 100000) / 100, clothing: h2 % 4096, skin: (h2 >>> 12) % 4096 };
+}
+const WORK_PHRASE = {
+  kantoor: 'Ik zit op kantoor.', winkel: 'Ik werk in de winkel.', student: 'Ik studeer hier.', horeca: 'Ik werk in de horeca.',
+  zorg: 'Ik werk in de zorg.', gepensioneerd: 'Ik geniet van mijn pensioen.', nachtwerker: "Ik werk 's nachts.",
+};
+export { KENNEN_VAST, KENNEN_GOED };   // zoveel dagen ontmoet: dan ken je elkaar, dan ben je goede bekenden (bekenden.js)
+// Wat een bewoner zegt als hij je groet. gezien = hoe vaak deze speler hem eerder tegenkwam (bekenden.js), naam = de naam van de speler.
+// Onbekend: zijn eigen naam en wat hij doet. Bekend: jouw naam. Goede bekende: een zin die laat merken dat hij je mist of kent.
+export function residentGreeting(res, speler, gezien = 0, roll = 0) {
+  if (!res || !res.name) return null;
+  const naam = speler ? String(speler) : '';
+  if (gezien >= KENNEN_GOED && naam) return [`Daar is ${naam} weer!`, `Moi ${naam}! Lang niet gezien?`, `${naam}! Alles goed?`][Math.floor(Math.max(0, Math.min(0.999, roll)) * 3)];
+  if (gezien >= KENNEN_VAST && naam) return `Moi ${naam}!`;
+  return `Moi! ${res.name} hier. ${WORK_PHRASE[res.arche] || ''}`.trim();
 }
 
 // ---- wandelaars nemen een bewoner over ---------------------------------------------------------------------------------

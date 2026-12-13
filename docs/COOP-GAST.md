@@ -1245,3 +1245,9 @@ Een Samen-spelen-regel per aanpassing (volledige lijst met bestand, oplossing en
 - **Openbare lijst:** het wachtwoord zit in het versleutelde join-verzoek; zonder correct wachtwoord opent de host geen kamer. De toestemmingstekst zegt eerlijk dat de host bij aanklopen je IP-adres ziet.
 - **Onleesbaar aanbod:** een gast negeert een onleesbaar aanbod zoals de host (wacht op het volgende) en geeft niet op.
 - **TCP-route:** plekken worden pas bezet na de sleutelcontrole; hoogstens drie stille verbindingen per adres en zes in totaal, time-out 2,5 s; sleutel en tokens uit crypto.
+
+## Ze kennen je en praten terug (golf4-g2)
+
+- **Bewoners:** de 72 vaste bewoners hebben een vast uiterlijk uit hun id en naam (zaad, shirt en huid); het zaad gaat in de gewone snapshot mee, dus een gast ziet dezelfde mens. Een bewoner groet met zijn naam en wat hij doet; na drie verschillende dagen met jouw naam. De teller (`gde-bekenden-v1`) is van elke speler zelf, ook van een gast.
+- **Winkeliers:** een balie kent je na drie dagen in hetzelfde pand, en zegt iets anders bij sterren of een slechte naam. Per speler, lokaal, geen host nodig.
+- **Kleding:** voorbijgangers reageren op een hele set of look die de speler zelf aan heeft; lokaal en per speler.

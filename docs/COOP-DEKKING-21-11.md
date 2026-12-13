@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 63 systemen: 59 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 64 systemen: 60 OK, 0 gat, 3 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 43 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -118,6 +118,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Levende wereld (herkenning, stadsdressing, nachtleven, verkeersritme, dorp en platteland, melktijd) | wereld (wie het spel opende) | Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). De stadsdressing van de gastheer (posters, borden, kraam, bloembakken, buurtfeest) krijgt hij als bitmasker in het EXTRA-bericht (MISC_DRESSING, multiplayerdressing.js) en bouwt hij zelf op dezelfde plekken (citydressing3d.js in coopgastlokaal.js), ook na later aansluiten. Verkeer, voetgangers (ook de dichtheid van dorp en platteland) en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok. | Geen. | Niets te herstellen: alles volgt uit de klok, het verhaal per speler en de wereld van de gastheer. Een gast die later aansluit krijgt de dressing in zijn eerste EXTRA-bericht; een verloren bericht laat de props staan. | nee | `worldecho_test`, `citydressing_test`, `clockpace_test`, `venuelife_test`, `trafficrhythm_test`, `multiplayerdressing_test`, `streekat_test`, `milking_test` | OK |
 | **Wereld** | | | | | | | |
 | Startwoning: welk appartement Tammo en Tessa huren | per speler | Een gast kiest zijn eigen woning in zijn eigen spel; de wereld van de host blijft de toren. De keuze verandert alleen sfeer, verdieping en huur, nooit het verhaal. | Geen: de keuze is eenmalig en per speler. | Niets te herstellen: de keuze staat in de eigen save (veld startwoning); wie later aansluit leest zijn eigen save, geen dubbele keuze. | nee | `startwoning_test` | OK |
+| **Wereld en sfeer** | | | | | | | |
+| Ze kennen je: vaste bewoners, winkeliers, outfitreacties en praten met voorbijgangers (golf4-g2) | per speler | De 72 bewoners en hun uiterlijk zijn wereld (zaad uit het rooster; de host simuleert de wandelaars, een gast ziet hen via de snapshot met hetzelfde zaad). Wie jou kent, zegt wat jij zelf opbouwde: de tellers (bekenden.js) en de reputatie staan in de eigen opslag van elke speler, ook van een gast. Reacties op je outfit komen uit de eigen kleding (outfitreact.js); een gast krijgt ze van zijn eigen gastgroet. | Geen geld; de tellers zijn per speler en lokaal. Niets gaat over het net. | Niets te herstellen: de tellers staan per speler in gde-bekenden-v1 (nooit in een savegame); wie wegvalt of later aansluit leest zijn eigen opslag. Een bewoner zonder wandelaar bestaat alleen als rooster. | nee | `bekenden_test`, `outfitreact_test` | OK |
 
 ### Gaten
 
@@ -196,6 +198,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | `simUitleg` | apparaat | Uitleg gezien. |
 | `voetbal` | apparaat | Voorkeur voor de duur van een wedstrijd. |
 | `loopbaankeuze` | speler | Wat deze speler bij elk loopbaanmoment koos (verder, dieper of later; career_choice_save.js): per speler, nooit in een savegame en nooit over het net; een gast kiest voor zichzelf. |
+| `bekenden` | speler | Hoe vaak deze speler een bewoner of winkel op verschillende dagen ontmoette (bekenden.js, golf4-g2): per speler en per apparaat, nooit in een savegame en nooit over het net; een gast heeft zijn eigen. |
 | `reputatie` | speler | Lichte reputatie per speler (reputation.js, #1135), nooit in een savegame en nooit over het net; een gast heeft zijn eigen. |
 | `voetbalCarriere` | speler | Voetbalcarrière per speler, nooit in een savegame. |
 | `flat` | speler | De eigen woning in de woontoren (flatnav.js, #1556): per speler, nooit in een savegame en nooit over het net; een gast heeft zijn eigen appartement. |

@@ -2260,6 +2260,31 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "zekennenje",
+   "naam": "Ze kennen je: vaste bewoners, winkeliers, outfitreacties en praten met voorbijgangers (golf4-g2)",
+   "groep": "Wereld en sfeer",
+   "modules": [
+    "bekenden",
+    "bekendenlive",
+    "outfitreact",
+    "pedlooks"
+   ],
+   "eigenaar": "speler",
+   "gast": "De 72 bewoners en hun uiterlijk zijn wereld (zaad uit het rooster; de host simuleert de wandelaars, een gast ziet hen via de snapshot met hetzelfde zaad). Wie jou kent, zegt wat jij zelf opbouwde: de tellers (bekenden.js) en de reputatie staan in de eigen opslag van elke speler, ook van een gast. Reacties op je outfit komen uit de eigen kleding (outfitreact.js); een gast krijgt ze van zijn eigen gastgroet.",
+   "beloning": "Geen geld; de tellers zijn per speler en lokaal. Niets gaat over het net.",
+   "wegval": "Niets te herstellen: de tellers staan per speler in gde-bekenden-v1 (nooit in een savegame); wie wegvalt of later aansluit leest zijn eigen opslag. Een bewoner zonder wandelaar bestaat alleen als rooster.",
+   "test": [
+    "scripts/bekenden_test.mjs",
+    "scripts/outfitreact_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Ze kennen je en praten terug (golf4-g2)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [
@@ -3248,6 +3273,10 @@
   "loopbaankeuze": {
    "scope": "speler",
    "reden": "Wat deze speler bij elk loopbaanmoment koos (verder, dieper of later; career_choice_save.js): per speler, nooit in een savegame en nooit over het net; een gast kiest voor zichzelf."
+  },
+  "bekenden": {
+   "scope": "speler",
+   "reden": "Hoe vaak deze speler een bewoner of winkel op verschillende dagen ontmoette (bekenden.js, golf4-g2): per speler en per apparaat, nooit in een savegame en nooit over het net; een gast heeft zijn eigen."
   },
   "reputatie": {
    "scope": "speler",

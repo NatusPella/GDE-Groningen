@@ -115,6 +115,8 @@ export const BASE_KEYS = {
   recap: 'gde-recap-v1',
   // de lichte reputatie van deze speler (reputation.js, #1135): per speler, nooit in een savegame en nooit over het net; een gast heeft zijn eigen
   reputatie: 'gde-reputatie-v1',
+  // who and what this player has met on different days (bekenden.js, golf4-g2): per player, never part of a savegame, no network message; a guest has his own
+  bekenden: 'gde-bekenden-v1',
   // what this player did per wijk, plaats and streek (gebieden.js, #414): new, no legacy name, never part of a savegame
   gebieden: 'gde-gebieden-v1',
   // the choice this player made at each career moment (career_choice_save.js): per player, never part of a savegame, no network message
