@@ -38,7 +38,7 @@ import { PING_TOETSEN, PING_TEKST, pingPlek, pingMarkers, pingRegel, afzender as
 import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL } from './multiplayerphrases.js';
 import { readTune, tuneEvent, tuneRecipients, createRadioGroup, tunePace, receiveTune, groupLeave, groupChannel, groupFootReset, tuneAfterBoarding } from './radiogroup.js';
 import { goalEvent, readGoal, receiveGoal, answerGoal, openGoal, createGoalState, recipients as doelOntvangers, defaultReach, roleInVehicle, occupancyOf, goalPace } from './multiplayergoal.js';
-import { spelersRijen, groepenVoor, wegMelding } from './coopspelers.js';
+import { spelersRijen, groepenVoor, wegMelding } from './coopspelers.js'; import { stapGastZwem, GAST_ZWEMTEMPO } from './coopzwem.js'; // een gast zwemt en duikt (#1579)
 import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as meedoenEinde, antwoord as meedoenAntwoord, tik as meedoenTik, loopVrij, krijgtDeel, maakUitnodiging, uitnodigingTekst, toeschouwerTekst, LATE_GRENS, laat as meedoenLaat, bevestig as meedoenBevestig, teLaat as meedoenTeLaat, tweedeKans as meedoenTweedeKans, meespelers, vergeetSlot as meedoenVergeet } from './coopmeedoen.js';
 import { stapVanMissie, geldigeStap, uitslagTekst } from './coopverhaal.js';
 import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds } from './savehook.js';
@@ -615,8 +615,11 @@ export function stepFigures(world, dt) {
     const m = fig.input;
     const len = Math.hypot(m.mx, m.my), sx = len > 1 ? 1 / len : 1;
     const sp = stapSprong(fig.sprong || (fig.sprong = {}), m.buttons, dt); // springen en bukken (#434)
-    fig.z = sp.z; fig.crouching = sp.bukt;
-    const dir = cameraRelative({ x: m.mx * sx * (sp.bukt ? BUK_TEMPO : 1), y: m.my * sx * (sp.bukt ? BUK_TEMPO : 1), run: !!((m.buttons || 0) & 1) && !sp.bukt, active: !!(m.mx || m.my) }, m.yaw || 0);
+    fig.zwemt = true; // een gast zwemt en duikt net als de gastheer (coopzwem.js, #1579): Ctrl zakt, Spatie stijgt
+    const zwemt = stapGastZwem(fig, world.map, world.time, m.buttons, Math.hypot(fig.vx || 0, fig.vy || 0), dt);
+    if (!zwemt) fig.z = sp.z; fig.crouching = sp.bukt && !zwemt;
+    const tempo = zwemt ? GAST_ZWEMTEMPO : 1;
+    const dir = cameraRelative({ x: m.mx * sx * (sp.bukt ? BUK_TEMPO : 1) * tempo, y: m.my * sx * (sp.bukt ? BUK_TEMPO : 1) * tempo, run: !!((m.buttons || 0) & 1) && !sp.bukt && !zwemt, active: !!(m.mx || m.my) }, m.yaw || 0);
     stepSlot2(fig, dir, dt, null);
     if (world.coopMove) world.coopMove(fig, dt, world); // botsingen met gebouwen: companion.js zet deze haak
     else { fig.x += fig.vx * dt; fig.y += fig.vy * dt; }
@@ -879,7 +882,7 @@ export function bandFiguren(world, dt) {
       fig.verTijd = d > band ? (fig.verTijd || 0) + dt : 0;
     }
     fig.vastMeet = (fig.vastMeet || 0) + dt; // vast in water of een muur (bijvoorbeeld na een sprong van de gastheer): vier keer per seconde meten, want er kunnen tot 16 spelers zijn
-    if (fig.vastMeet >= 0.25) { fig.vastTijd = world.coopVrij && !world.coopVrij(fig.x, fig.y, world) ? (fig.vastTijd || 0) + fig.vastMeet : 0; fig.vastMeet = 0; }
+    if (fig.vastMeet >= 0.25) { fig.vastTijd = !fig.swimming && world.coopVrij && !world.coopVrij(fig.x, fig.y, world) ? (fig.vastTijd || 0) + fig.vastMeet : 0; fig.vastMeet = 0; }
     if (fig.verTijd >= (d > 300 && !los.ok ? 0.5 : FIGUUR_TERUG_S) || fig.vastTijd >= FIGUUR_TERUG_S) { // te lang buiten de groep zonder eigen interessegebied (meer dan acht groepen), of vast: terug bij de groep
       fig.verTijd = 0; fig.vastTijd = 0; fig.gewaarschuwd = false; fig.losGemeld = false; fig.wacht = false; fig.ongeladen = 0; fig.vx = 0; fig.vy = 0;
       if (plek) { fig.inVeh = v; fig.coopVoertuig = true; fig.stoel = vrijeStoel(world, fig, v); fig.x = v.x; fig.y = v.y; if (world.coopMeld) world.coopMeld(fig.slot, 'Je rijdt mee. Met {E} stap je uit als het voertuig stilstaat.'); continue; } // is er plek, dan zit hij weer in het voertuig (geen eindeloos terugzetten)

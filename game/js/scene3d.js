@@ -567,7 +567,7 @@ function camRaycastObject(o, rc) {
 function swimFloorAt(map, x, z, w) {
   const clearance = waterClearance(map, x, z, 4);
   const ground = map.groundHeightAt ? map.groundHeightAt(x, z, 1.5) : 0;
-  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6 });
+  return swimCamMinY({ surface: swimCam.s, ground: Math.max(ground, swimCam.s), clearance, w, oldFloor: 0.6, dive: player.diveDepth || 0 });
 }
 function camNearestHit(targets) {
   _camHits.length = 0;
@@ -3461,7 +3461,7 @@ export function update3D(dt, world) {
       playerMesh.rotation.x = 0;
       playerMesh.rotation.z = player.swimTilt || 0;
       playerMesh.position.set(player.x, (player.gz || 0) + (player.z || 0) - (player.wade || 0), player.y);
-      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
+      if (player.swimming) { const sp = swimMeshPose(playerMesh.position.y, player.swimTilt || 0, !!playerMesh.userData.qRig, player.water, player.diveDepth || 0); playerMesh.position.y = sp.y; playerMesh.rotation.z = sp.tilt; } // z is de waterlijn; de zwemclip van een modulaire mens ligt al plat (swimcam.js swimMeshPose)
       playerMesh.rotation.y = -player.angle;
       playerMesh.scale.y = 1;
       playerMesh.userData.crouch = !!player.crouching;
@@ -3608,7 +3608,7 @@ export function update3D(dt, world) {
   const walkBaseH = camVeh ? camVeh.z || 0 : (player.gz || 0) + Math.max(0, player.z || 0);
   // een zwemmer volgt op de waterspiegel (swimcam.js), niet op straathoogte; te voet is baseH gelijk aan walkBaseH
   const swimMode = camVeh || !player.swimming ? 'walk' : player.water === 'climb' ? 'climb' : player.water === 'fall' ? 'fall' : 'swim';
-  stepSwimCam(swimCam, { mode: swimMode, surface: swimMode === 'walk' && swimCam.w === 0 ? 0 : waterSurfaceAt(world.map, player.x, player.y), feet: (player.gz || 0) + (player.z || 0), walkBase: walkBaseH }, dt);
+  stepSwimCam(swimCam, { mode: swimMode, surface: swimMode === 'walk' && swimCam.w === 0 ? 0 : waterSurfaceAt(world.map, player.x, player.y), feet: (player.gz || 0) + (player.z || 0), walkBase: walkBaseH, dive: player.diveDepth || 0 }, dt);
   const baseH = swimCam.h;
   const swimW = swimCam.w;
   if (world.camYaw == null) world.camYaw = targetAngle;
@@ -3672,7 +3672,7 @@ export function update3D(dt, world) {
     const radius = zitCam.radius;
     const eyeX = share ? share.x : player.x, eyeY = baseH + rig.eye - SIT_CAM_DROP * sitCam + zitCam.lift, eyeZ = share ? share.y : player.y;
     // de volgplek uit cameraplan.js: achter de speler en sin(pitch) x radius erboven (#463)
-    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW), radius });
+    const pose = followCameraPose({ x: player.x, y: player.y, eye: eyeY, angle: camAngle, pitch: swimPitchFloor(followPitch, swimW, player.diveDepth || 0), radius });
     let desiredX = pose.x;
     let desiredZ = pose.z;
     let desiredY = pose.y;

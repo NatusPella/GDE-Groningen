@@ -1902,7 +1902,8 @@
     "samenplan",
     "samenspelen",
     "multiplayerlaunchtiming",
-    "coopgastneer"
+    "coopgastneer",
+    "coopzwem"
    ],
    "eigenaar": "gesynct",
    "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen.",
@@ -1916,7 +1917,8 @@
     "scripts/net_protocol_test.mjs",
     "scripts/net_rejoin_test.mjs",
     "scripts/samen_sweep_test.mjs",
-    "scripts/coop/gastneer_test.mjs"
+    "scripts/coop/gastneer_test.mjs",
+    "scripts/coop/duik_gast_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -2465,6 +2467,10 @@
   {
    "glob": "berend_bakkie",
    "reden": "Pure modeldata van Berends bakkie (scène en missie M01 delen één voertuigdefinitie, #1437): geen state, geen netwerkbericht; elke speler ziet het in zijn eigen scène en het missievoertuig is van de wereld."
+  },
+  {
+   "glob": "dive*",
+   "reden": "Pure duikregels (diepte uit de waterdata, adem, bodem) en het lokale onderwaterbeeld (divefx3d.js, waas en gedempt geluid): elke speler duikt en ziet zijn eigen onderwaterwereld, niets gaat over het net behalve de z van de speler in het gewone snapshot; medespelers zien de duiker diep in het water (stepRemoteSwim, scripts/dive_test.mjs). Een gast zwemt en duikt via zijn figuur bij de gastheer (coopzwem.js, scripts/coop/duik_gast_test.mjs). Er verdwijnt of komt niets in de wereld van wie het spel opende."
   },
   {
    "glob": "swimcam",
