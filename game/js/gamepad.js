@@ -9,6 +9,7 @@ import { gastStuurVoertuig } from './multiplayermeerijcam.js'; // een gast achte
 // steering, the camera, the mouse buttons). The last input used decides
 // which glyphs the hints show: `pad-active` on <html> plus `data-pad` with
 // the controller family; any real key or mouse use switches back.
+import { comboVoor, maakHerhaal, COMBO_TEKST } from './padcombo.js'; // besluit 14: LT + A herhaalt je laatste actie, LT + Y wisselt van voertuig
 import { padOverride, PAD_BUTTONS, PAD_MAPS, PAD_COOP, GAME_PAD_CTX, buttonSlots, nintendoSwap, padFamily, coopVraag, vraagOverlay, vraagInloopKlaar, HENGEL_HINT, isSamenSessie, WHEEL_CTX, WHEEL_HOLD_MS } from './controls.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { sendKey } from './input.js';
@@ -55,6 +56,8 @@ let captureBlock = new Set();
 let slotMap = buttonSlots({});
 const listeners = new Set();
 let sprintLatch = false;
+const herhaal = maakHerhaal(); // de laatste actietoets per situatie (padcombo.js)
+let slotsNu = {};              // de stand van alle knoppen in dit beeld, voor de combinaties met LT
 // Het acties-wiel (controls.js wheelItemsFor, actionradial.js): Overzicht (view) kort is de kaart, lang (of een tik in de tikstand) is het wiel.
 // idle: los; down: ingedrukt, nog geen keuze; wheel: het wiel is door deze druk geopend of gesloten, loslaten doet niets meer.
 let viewState = 'idle';
@@ -265,7 +268,24 @@ function trackVraag(now) {
 }
 const isVraagToets = (a) => a === 'j' || a === 'n';
 
+// Besluit 14 (13-12): LT vasthouden maakt van A en Y een combinatie (padcombo.js). true: de druk is hiermee afgehandeld.
+function padCombo(slot) {
+  const hoofd = world && hoofdspeler(world);
+  const v = (hoofd && hoofd.inVehicle) || null;
+  const soort = comboVoor({ ctx, slot, ltHeld: !!slotsNu.lt, snelheid: v ? v.speed : 0 });
+  if (!soort) return false;
+  if (soort === 'herhaal') {
+    const key = herhaal.laatste(ctx);
+    if (!key) { if (world && world.addMessage) world.addMessage(COMBO_TEKST.geenActie, 2); return true; }
+    heldAction[slot] = key; // de loslaat van A stuurt de keyup
+    sendKey('keydown', key, 'pad');
+    return true;
+  }
+  return !!(hooks.voertuigWissel && hooks.voertuigWissel()); // false: de speler kan hier niet wisselen, Y blijft Y
+}
+
 function press(slot) {
+  if (padCombo(slot)) return;
   const map = PAD_MAPS[ctx] || PAD_MAPS.foot;
   let a = map[slot];
   const po = padOverride(ctx, (world && hoofdspeler(world) && hoofdspeler(world).inVehicle) || (world && gastStuurVoertuig(world))); // golf4-g1 (B4): B is the trick on a bike
@@ -282,6 +302,7 @@ function press(slot) {
   if (a == null) return;
   if (ctx === 'menu' && ((slot === 'ls' && mapKnop('wissel')) || (a === 'escape' && slot === 'b' && mapKnop('terug')))) return; // #1545
   heldAction[slot] = a;
+  if (!menuLike()) herhaal.onthoud(ctx, a); // besluit 14: wat je net deed, kan LT + A herhalen
   if (a === '@fire') { input.mouse.down = true; return; }
   if (a === '@aim') { input.setAim ? input.setAim(true) : (input.mouse.rightDown = true); return; }
   if (a === '@wheel+' || a === '@wheel-') { input.mouse.wheel += a === '@wheel+' ? WHEEL_TICK : -WHEEL_TICK; return; }
@@ -592,6 +613,7 @@ function poll(now) {
     emit();
   }
   const slots = readSlots(pad);
+  slotsNu = slots;
   if (capture) {
     for (const i of [...captureBlock]) if (!(pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > TRIGGER_OFF))) captureBlock.delete(i);
     for (let i = 0; i < PAD_BUTTONS.length; i++) {

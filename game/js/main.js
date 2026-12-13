@@ -72,6 +72,7 @@ import { initA11y } from './a11y.js';
 import { isPlayAheadOpen } from './todo.js';
 import { isHelpOfferOpen } from './assistlive.js';
 import { Player } from './player.js';
+import { wisselVoertuig } from './voertuigwissel.js'; // besluit 14: LT + Y wisselt van voertuig
 import { World } from './world.js';
 import { initCompanion, updateCompanion } from './companion.js';
 import { tickRowingCoaches } from './roeicoach.js';
@@ -1111,7 +1112,7 @@ async function boot() {
   initInputDevice();
   initOnscreenKeyboard(); // het schermtoetsenbord voor elk tekstveld met data-osk (#1011)
   initTextFields(); // alle toetsen, plakken en een rechtermuismenu in tekstvelden (#95)
-  initGamepad(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen(), phoneOpen: isPhoneOpen, pauseOpen: isPauseMenuOpen, mapOpen: () => isMapOpen(),
+  initGamepad(input, world, { voertuigWissel: () => wisselVoertuig(world, world.map), menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen(), phoneOpen: isPhoneOpen, pauseOpen: isPauseMenuOpen, mapOpen: () => isMapOpen(),
     padLost: (tekst) => { try { world.addMessage(tekst, 8); openPauseMenu(); } catch (e) { devWarn('main', e); } } }); // P28: controller weg = pauze met uitleg
   initTouch(input, world, { menuOpen: () => menuOpen() || isPlayAheadOpen() || isHelpOfferOpen() || isRecapOpen() });
   document.addEventListener('pointerlockchange', () => {
