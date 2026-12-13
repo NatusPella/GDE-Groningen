@@ -92,6 +92,8 @@ concurrency:
 env:
   # de stadsbouw en de tegelbouw houden veel in het geheugen (runner: 16 GB)
   NODE_OPTIONS: --max-old-space-size=12288
+  # #1319: gebakken licht (bakedao.js) per tegel in de wereldbouw; een wereld zonder dit werkt zoals voorheen
+  GDE_BAKE_AO: '1'
 
 jobs:
   ruwe-data:

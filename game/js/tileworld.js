@@ -19,6 +19,7 @@ import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
 import { dropWaterDuplicates } from './waterdupes.js';
 import { addMooredBuilding, dropMooredBuilding } from './waterindex.js';
 import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M } from './gdt.js';
+import { aoWindow, AO_NAME } from './bakedao.js'; // #1319
 export const GEO_LOG_MAX = 256; // zoveel tegelwissels onthoudt geoLog; een cache die verder achterloopt, begint opnieuw
 import { trimTileGreenery, trimHedgeRow } from './tilegreenery.js';
 import { isProceduralEdgeRow } from './edgeclasses.js';
@@ -488,6 +489,7 @@ export class TileWorld extends GameMap {
     (this._tileRows || (this._tileRows = new Map())).set(tk, held);
     for (const s of tile.sections) {
       if (s.type === SECTION.RASTER && this.terrain) { this.terrain.add(tk, s.raster); continue; }
+      if (s.type === SECTION.BLOB && s.name === AO_NAME) { if (aoWindow.add(tile.i, tile.j, s.bytes)) (this._aoTiles || (this._aoTiles = new Map())).set(tk, [tile.i, tile.j]); continue; } // #1319: gebakken licht
       // de kruispunten van deze tegel (de JUNCTIONS-sectie): junctions.js leest ze bij het model (#469)
       if (s.type === SECTION.JUNCTIONS) {
         const jrows = s.rows || [];
@@ -685,6 +687,8 @@ export class TileWorld extends GameMap {
     const farBg = this._farBgTile(tk);
     for (const fn of this._tileListeners || []) fn('drop', null, tk);
     if (this.terrain) this.terrain.drop(tk);
+    const aoT = this._aoTiles && this._aoTiles.get(tk); // #1319
+    if (aoT) { aoWindow.remove(aoT[0], aoT[1]); this._aoTiles.delete(tk); }
     // de kruispunten van deze tegel gaan mee uit het model (#469)
     if (this.junctionRows && this.junctionRows.delete(tk)) {
       // alleen als deze tegel een beveiligde kruising had, moeten de lichten opnieuw (#314 C2b)

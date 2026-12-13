@@ -2695,6 +2695,10 @@
    "reden": "Alleen beeld: het inzetten van geparkeerde auto's is lokaal; elke client bakt zijn eigen blokken."
   },
   {
+   "glob": "bakedao",
+   "reden": "Alleen beeld: gebakken licht zit in de tegel en wordt per client over de grond gelegd."
+  },
+  {
    "glob": "lodlevels",
    "reden": "Alleen beeld: LOD-afstanden per client."
   },
