@@ -48,7 +48,12 @@ export function triggerDip(d, now, { strength = 0, melee = false } = {}, fx = { 
   return ms;
 }
 
-export const dipScale = (d, now) => (now < d.until ? DIP_SCALE : 1);
+// shared: a session with other players (Samen spelen). The dip slows the clock of the simulation, and on the host that is
+// everybody's world: one player's crash would slow all the others for 60-90 ms. Time is a joint thing, so in a shared session
+// there is no dip for anybody (like the radio wheel, radio.js); the shake and the rumble stay, per player.
+// A session of one (nobody joined yet, #554) is not shared: the player keeps his hit-stop until somebody is there.
+export const sharedSession = (world) => !!(world && world.coopNet && Array.isArray(world.coopRoster) && world.coopRoster.length > 1);
+export const dipScale = (d, now, shared = false) => (!shared && now < d.until ? DIP_SCALE : 1);
 
 // --- sprongbuffer en coyote time -----------------------------------------------------
 export const JUMP_BUFFER_S = 0.1;

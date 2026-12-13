@@ -92,8 +92,8 @@ status en geen enkele is nog 'nee' (`coopstatus_test.mjs` bewaakt het).
 
 ### Niet in deze branch
 
-- Hit-stop: de korte vertraging van de gastheer vertraagt de hele simulatie 60 tot 90 ms, dus ook voor de gasten. Zolang de
-  host de wereld rekent is dat alleen op te lossen door de dip bij twee of meer spelers puur visueel te maken.
+- Hit-stop: opgelost door hem in een sessie uit te zetten voor iedereen (de dip vertraagde bij de host de wereld van alle
+  spelers). Een puur visuele hit-stop per speler (alleen het eigen beeld bevriest) is de nettere vervolgstap.
 - Een passagier-gast krijgt de botsklap, maar niet het landingsbericht (alleen de bestuurder).
 - Een gast te voet die wordt aangereden houdt de oude regel (`player.js` meldt de klap van het lichaam van het apparaat).
 

@@ -6,7 +6,7 @@ import * as N from '../game/js/coopnet.js';
 import { createLink } from '../game/js/net/memtransport.js';
 import { reportImpact, vehicleContacts } from '../game/js/vehicleimpact.js';
 import { figures } from '../game/js/coopclient.js';
-import { triggerDip, makeDip } from '../game/js/gamefeel.js';
+import { triggerDip, makeDip, dipScale, sharedSession } from '../game/js/gamefeel.js';
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -42,7 +42,7 @@ ok(hw.particles.length === 1, 'de botsing zelf is voor iedereen te zien');
 tik(20);
 ok(gw.lastImpact && Math.abs(gw.lastImpact.strength - 0.8) < 0.011 && gw.lastImpact.net === true, `de gast krijgt de klap met de sterkte van de host (${gw.lastImpact && gw.lastImpact.strength})`);
 ok(Math.abs(gw.lastImpact.time - gw.time) < 0.5, 'met zijn eigen klok, zodat schudden en trilling nu beginnen');
-ok(triggerDip(makeDip(), 10, { strength: gw.lastImpact.strength }) > 0, 'en hard genoeg voor de hit-stop op zijn eigen scherm');
+{ const d = makeDip(); triggerDip(d, 10, { strength: gw.lastImpact.strength }); ok(sharedSession(gw) && sharedSession(hw) && dipScale(d, 10.01, sharedSession(gw)) === 1 && dipScale(d, 10.01, sharedSession(hw)) === 1, 'in de sessie vertraagt niemands klap de klok, bij de gast niet en bij de gastheer niet'); }
 // het pad van voor 13-12, ter vergelijking: zonder de haak ging dezelfde klap naar de gastheer
 { const oud = { time: 1, particles: [], lastImpact: null }; reportImpact(oud, 50, 0, 11.2, true, null, gastAuto); ok(oud.lastImpact && Math.abs(oud.lastImpact.strength - 0.8) < 1e-9, 'zonder de haak (het oude pad) kreeg de gastheer hem'); }
 

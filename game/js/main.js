@@ -328,7 +328,7 @@ import { uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { VERSION as SPEL_VERSIE } from './version.js';
 import { MODS } from './cheatmods.js';
 import { trafficFactor, incomeFactor } from './difficulty.js'; // #1169: Verkeersdrukte per save; incomeFactor voor Bezit
-import { makeDip, triggerDip, dipScale } from './gamefeel.js';
+import { makeDip, triggerDip, dipScale, sharedSession } from './gamefeel.js';
 import { effectsFor } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
 import { initCheats, updateCheats } from './cheats.js';
@@ -1370,7 +1370,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       dipSeen.imp = imp; dipSeen.mh = mh;
     }
     // world.radioWheelSlow: de vertraging achter het radiowiel (radio.js, radiocard.js wheelSlowStep; 1 buiten het wiel en in Samen spelen)
-    const gameDt = dt * Math.max(0, Math.min(1, world.timeScale ?? 1)) * MODS.slow * dipScale(feelDip, nowS) * Math.max(0.05, Math.min(1, world.radioWheelSlow ?? 1));
+    const gameDt = dt * Math.max(0, Math.min(1, world.timeScale ?? 1)) * MODS.slow * dipScale(feelDip, nowS, sharedSession(world)) * Math.max(0.05, Math.min(1, world.radioWheelSlow ?? 1));
     // dev mode time scale (storydev.js): whole extra gameplay steps per frame
     const reps = world.devTimeScale > 1 ? Math.min(8, Math.round(world.devTimeScale)) : 1;
     const doorloop = world.paused && coopWereldDoorloop(world, isMapOpen() || isPauseMenuOpen() || isShopOpen());
