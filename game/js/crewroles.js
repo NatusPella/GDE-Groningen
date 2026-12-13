@@ -9,7 +9,7 @@ import { SOORTEN, rolVan, meeLeden, isLid } from './loopbaansamen.js';
 export const ROLE_INFO = Object.freeze({
   bemanning: {
     Kapitein: { steers: true, seat: 'helm', duty: 'Je vaart het schip en beslist waar het aanlegt.' },
-    Stuurman: { steers: false, seat: 'bijrijder', duty: 'Je leest de kaart en de sluizen en neemt het roer als de kapitein dat vraagt.' },
+    Roerganger: { steers: false, seat: 'bijrijder', duty: 'Je leest de kaart en de sluizen en neemt het roer als de kapitein dat vraagt.' },
     Dekhulp: { steers: false, seat: 'dek', duty: 'Je helpt aan de kade met laden en lossen.' },
     Machinist: { steers: false, seat: 'ruim', duty: 'Je let op de motor en de brandstof.' },
   },

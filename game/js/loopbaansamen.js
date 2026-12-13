@@ -16,7 +16,7 @@ export const SOORTEN = Object.freeze({
   club: { naam: 'club', vraag: 'Meedoen in mijn club?', kasAandeel: 0.4, inzet: 'minuten' },
   erf: { naam: 'erf', vraag: 'Meedoen op mijn erf?', kasAandeel: 0, inzet: 'hectares' },
   // #1375, #1376, #1377: samen op een boot, in een wagenpark en in de lucht. Dezelfde regels (eigenaar, teambonus naar inzet, niemand verliest iets bij wegvallen); elke soort heeft rollen.
-  bemanning: { naam: 'bemanning', vraag: 'Meevaren op mijn schip?', kasAandeel: 0.2, inzet: 'zeemijlen', rollen: ['Kapitein', 'Stuurman', 'Dekhulp', 'Machinist'] },
+  bemanning: { naam: 'bemanning', vraag: 'Meevaren op mijn schip?', kasAandeel: 0.2, inzet: 'zeemijlen', rollen: ['Kapitein', 'Roerganger', 'Dekhulp', 'Machinist'] },
   wagenpark: { naam: 'wagenpark', vraag: 'Meedoen in mijn wagenpark?', kasAandeel: 0.3, inzet: 'haltes', rollen: ['Lijnchauffeur', 'Invalchauffeur', 'Dispatcher', 'Controleur'] },
   luchtploeg: { naam: 'luchtploeg', vraag: 'Meevliegen in mijn ploeg?', kasAandeel: 0, inzet: 'minuten', rollen: ['Piloot', 'Navigator', 'Brander', 'Grondploeg'] },
 });

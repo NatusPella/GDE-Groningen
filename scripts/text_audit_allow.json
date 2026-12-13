@@ -2,6 +2,13 @@
   "note": "Bewust toegestane gevallen voor scripts/text_audit.mjs. Elke regel heeft een reden (why). term = het gevonden woord (hoofdletterongevoelig), file/ctx maken het smaller.",
   "allow": [
     {
+      "rule": "inclusief",
+      "term": "jongens",
+      "file": "voetbalcommentaaromroep",
+      "ctx": "de grootste jongens",
+      "why": "commentator Roelie over de spelers die bij een hoekschop voor het doel staan: bepaalde jongens, geen aanspreekvorm (docs/WOORDENLIJST.md, Aanspreken van een groep); de regel wacht op opname (scripts/voice_wacht.json)"
+    },
+    {
       "rule": "naam",
       "file": "cutscenes_h4h6",
       "term": "Femke van der Meer",
