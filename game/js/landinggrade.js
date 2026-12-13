@@ -48,14 +48,14 @@ export function gradeLanding(d) {
   const hard = !!d.hard;
   if (hard) cijfer = Math.min(cijfer, LAND.harde);
   cijfer = Math.round(clamp(cijfer, 1, 10) * 10) / 10;
-  return { cijfer, delen, hard, sink: Math.max(0, d.sink), afstand, lijn, kmh: Math.round(d.speed * 3.6), medaille: medailleVoor(cijfer), woord: woordVoor(cijfer) };
+  return { cijfer, delen, hard, vaart: d.speed / stall, sink: Math.max(0, d.sink), afstand, lijn, kmh: Math.round(d.speed * 3.6), medaille: medailleVoor(cijfer), woord: woordVoor(cijfer) };
 }
 
 export const landingRecordId = (veldId) => 'landing-' + String(veldId || 'eelde');
 const komma = (n, dec = 1) => n.toFixed(dec).replace('.', ',');
 
 // De kaart: { kicker, title, body } voor hudcards.showCard. rec is wat recordChallengeResult teruggaf ({ newBest, prevBest }).
-export function landingKaart(r, veldNaam = 'het veld', rec = null) {
+export function landingKaart(r, veldNaam = 'het veld', rec = null, extra = '') {
   if (!r) return null;
   const stukken = [`Daalsnelheid ${komma(r.sink)} m/s, ${r.kmh} km/u.`];
   const m = Math.round(Math.abs(r.afstand));
@@ -63,6 +63,7 @@ export function landingKaart(r, veldNaam = 'het veld', rec = null) {
   const l = Math.round(Math.abs(r.lijn));
   stukken.push(l < 2 ? 'Op de middenlijn.' : `${l} m naast de middenlijn.`);
   if (rec && rec.newBest) stukken.push(rec.prevBest == null ? 'Eerste record voor dit veld.' : `Nieuw record op ${veldNaam}, het oude was ${komma(rec.prevBest)}.`);
+  if (extra) stukken.push(extra);
   return { kicker: `Landing op ${veldNaam}`, title: `${komma(r.cijfer)}: ${r.woord}`, body: stukken.join(' ') };
 }
 

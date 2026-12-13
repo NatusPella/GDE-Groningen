@@ -17,7 +17,8 @@ import { attachPlane, flyPlaneVehicle, idlePlane, makeStrip, planeStatus } from 
 import { veldBaan, PLANE } from './arcadeplane.js';
 import { gradeLanding, landingKaart, landingRegel, landingRecordId, terugblikPose, TERUGBLIK_DUUR } from './landinggrade.js';
 import { showCard as toonKaart } from './hudcards.js';
-import { recordChallengeResult } from './achievements.js';
+import { recordChallengeResult, recordUnique } from './achievements.js';
+import { gehaaldeUitdagingen, uitdagingRegel } from './landingchallenges.js';
 import { startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.js';
 import { DEALER, EELDE_STRIP } from './planeclear.js';
 import { instrumentData, maakPaneel, zomerWind, windRichting, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
@@ -229,7 +230,9 @@ function landingKaartToon(w, v) {
   const r = landingBeoordeel(w, v);
   if (!r) return false;
   const rec = recordChallengeResult(w, landingRecordId(r.veld.id), { value: r.cijfer.cijfer, medal: r.cijfer.medaille });
-  const kaart = landingKaart(r.cijfer, r.veld.naam, rec);
+  const gehaald = gehaaldeUitdagingen(r.cijfer);
+  const nieuw = gehaald.filter((id) => recordUnique(w, 'landingUitdaging', id)); // per speler onthouden (#1635)
+  const kaart = landingKaart(r.cijfer, r.veld.naam, rec, uitdagingRegel(gehaald, nieuw));
   if (!kaart) return false;
   toonKaart(w, { kind: r.cijfer.medaille ? 'prestatie' : 'tip', kicker: kaart.kicker, title: kaart.title, body: kaart.body, duration: 6, key: 'landing', voice: false });
   if (!terugblik && !r.cijfer.hard && !cameraTakeActive()) {
