@@ -17,8 +17,10 @@ const poortBij = (stepId, gate, begun = () => false) => {
 
 // 1. nieuw spel in akte 1 (M01): een klus (akte 1) is open, de bus (akte 2) en de handhaving (akte 3) zijn dicht
 const nieuw = poortBij('M01', newGate());
-check(vakVanBaan('kamerkoning') === 'klus' && sideJobGate('kamerkoning', nieuw) === null, 'klus is open in akte 1');
-check(sideJobGate('taxi', nieuw) === null, 'taxi is open in akte 1');
+const klusStap = poortBij('M02', newGate());
+check(vakVanBaan('kamerkoning') === 'klus' && sideJobGate('kamerkoning', klusStap) === null, 'klus is open vanaf zijn eigen stap (M02)');
+check(sideJobGate('kamerkoning', nieuw) !== null, 'klus is bij M01 nog dicht (#1537)');
+check(sideJobGate('taxi', klusStap) !== null && sideJobGate('taxi', poortBij('h7x-nachttaxi', newGate())) === null, 'taxi opent pas bij de eerste taxidienst');
 const bus = sideJobGate('lijn', nieuw);
 check(typeof bus === 'string' && /Klaas/.test(bus), 'streekbus dicht in akte 1, met de zin van Kapitein Klaas: ' + bus);
 const boa = sideJobGate('boa', nieuw);

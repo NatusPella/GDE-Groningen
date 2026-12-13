@@ -35,7 +35,7 @@ const cine = fs.readFileSync(new URL('../game/js/cinematics.js', import.meta.url
 ok(/const toon = moment \? kernCijfers\(stats\) : stats;/.test(cine), 'cinematics.js toont onder de grote kaart alleen de kernwaarden');
 const css = fs.readFileSync(new URL('../game/js/bigmoment.css', import.meta.url), 'utf8');
 ok(/bm-vervangen \.cb-col \{[^}]*max-width: 56%/.test(css), 'de cijfers blijven links, weg van de overslaanhint rechtsonder');
-ok(/bm-vervangen \.cb-stats b \{[^}]*font-size: 30px/.test(css), 'de waarden zijn groot genoeg voor 1080p');
+ok(/bm-vervangen \.cb-stats b \{[^}]*font-size: clamp\(34px/.test(css), 'de waarden zijn groot genoeg voor 1080p');
 
 // 3. geen ondertitel tegelijk met de eindkaart
 const hold = fs.readFileSync(new URL('../game/js/overlayhold.js', import.meta.url), 'utf8');

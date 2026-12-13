@@ -9,6 +9,8 @@
 // Samen spelen: de bron leest de eigen verhaalstand van deze speler (#429), dus een gast ziet wat hij zelf ontgrendelde.
 // Test: scripts/featurereveal_test.mjs.
 
+import { ACTIVITY_WORLD } from './unlockrule.js';
+
 // Welke wereld (unlockgate.js) welk onderdeel opent.
 export const WORLD = { land: 'farm', panden: 'bezit', snack: 'snackwagen', voetbal: 'voetbal', vissen: 'hengelen' };
 
@@ -53,7 +55,8 @@ export const markerVisible = (layer) => (MARKER_RULE[layer] ? revealOpen(WORLD[M
 
 // Activiteiten (activities.js) die bij een loopbaan of een wereld horen en dus pas na het verhaal meedoen.
 const ACTIVITY_RULE = { voetbaltraining: 'voetbal', snackketen: 'snack' };
-export const activityVisible = (id) => (ACTIVITY_RULE[id] ? revealOpen(WORLD[ACTIVITY_RULE[id]]) : true);
+// #1537: ook de activiteiten die bij een vak of wereld van de poort horen (unlockrule.js ACTIVITY_WORLD) volgen de verhaalvoortgang.
+export const activityVisible = (id) => (ACTIVITY_RULE[id] ? revealOpen(WORLD[ACTIVITY_RULE[id]]) : ACTIVITY_WORLD[id] ? revealOpen(ACTIVITY_WORLD[id]) : true);
 
 // ---- de onthulmelding ----
 // Eenmaal per onderdeel en per speler; de lijst `told` hoort bij de speler (bezit.x.menuTold). Rustig: de meldingenwachtrij (notifyqueue.js,

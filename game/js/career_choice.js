@@ -61,6 +61,21 @@ export function shouldShowCareerChoice({ stapId, profiel, loopbaanProfiel, gezie
   return kandidaten.length > 0 ? kandidaten[0] : null;
 }
 
+// #1531: een kennismakingsmoment (intro) stopt het spel niet met een keuzescherm: het is een rustige melding met een eerste hint. Alleen een
+// echte beslissing (een rang gehaald, een hoofdstuk rond) houdt de keuzekaart. De loopbaan en het verhaal lopen naast elkaar, nooit 'of'.
+export const isCalmCareerMoment = (moment) => !!moment && moment.moment === 'intro';
+
+// De melding van een kennismakingsmoment: wat het vak is, waar je het vindt, en dat proberen niets kost. Korte zinnen, geen toets.
+export function careerIntroNote(moment) {
+  const info = moment && vakInfo(moment.loopbaan);
+  if (!info) return null;
+  const wat = String(info.wat || '').replace(/\.$/, '');
+  return {
+    titel: `${info.naam} staat open`,
+    tekst: `${info.naam}: ${wat}. Probeer het wanneer je wilt; het verhaal wacht op je. Je vindt het bij Overzicht, Loopbanen.`,
+  };
+}
+
 // Unieke sleutel voor een moment (voor opslag)
 export function momentKey(moment) {
   if (!moment) return '';

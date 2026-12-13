@@ -19,15 +19,19 @@ ok(PART_ORDER.every((p) => PARTS[p]), 'PART_ORDER kent alleen bestaande akten');
 // een nieuw spel: alles wat het verhaal nog niet noemt is dicht
 const nieuw = at('M01');
 ok(!worldOpen('farm', nieuw) && !worldOpen('bezit', nieuw) && !worldOpen('voetbal', nieuw), 'bij M01 zijn boerderij, panden en voetbal dicht');
-ok(worldOpen('klus', nieuw) && worldOpen('taxi', nieuw) && worldOpen('padel', nieuw), 'akte 1 opent rijden en klussen');
+// #1537: een vak opent op de stap waar het verhaal het inleidt of er werk in vraagt, niet al aan het begin van de akte
+ok(!worldOpen('klus', nieuw) && !worldOpen('taxi', nieuw) && !worldOpen('padel', nieuw) && !worldOpen('kantoor', nieuw), 'bij M01 is geen enkel vak open');
+ok(worldOpen('klus', at('M02')) && worldOpen('kantoor', at('M03')) && worldOpen('padel', at('M05')), 'klussen, kantoor en padel openen op hun eigen stap');
+ok(!worldOpen('taxi', at('M02')) && worldOpen('taxi', at('h7x-nachttaxi')), 'taxi opent pas bij de eerste taxidienst, niet in akte 1');
 ok(!worldOpen('vracht', nieuw) && !worldOpen('landbouw', nieuw), 'de vakken van akte 2 zijn in akte 1 nog dicht');
 
 // per akte opent precies zijn werelden
 for (const p of PART_ORDER) {
   const first = STEPS.find((s) => s.part === p);
   const pr = at(first.id);
-  const verwacht = gateWorlds().filter((w) => PART_ORDER.indexOf(w.part) <= PART_ORDER.indexOf(p)).map((w) => w.id).sort().join();
-  ok(openWorlds(pr).sort().join() === verwacht, `akte ${p}: precies de werelden tot en met die akte`);
+  const stepIx = (id) => STEPS.findIndex((s) => s.id === id);
+  const verwacht = gateWorlds().filter((w) => (w.atStep ? stepIx(w.atStep) <= stepIx(first.id) : PART_ORDER.indexOf(w.part) <= PART_ORDER.indexOf(p))).map((w) => w.id).sort().join();
+  ok(openWorlds(pr).sort().join() === verwacht, `akte ${p}: precies de werelden tot en met die stap`);
 }
 ok(worldOpen('farm', at('M07')) && !worldOpen('bezit', at('M07')), 'akte 2: boerderij open, panden nog niet');
 // 29-11 (40-uurbrief): de voetbalcarrière opent in H6 (akte 2), omdat de stappen van het hoofdstuk (storyarc_loopbanen.js) trainingen en wedstrijden vragen
@@ -38,7 +42,7 @@ ok(!!gateHint('snackwagen', at('M01')) && !/Tessa|Tammo|Oma|Trijntje|Berend|Tinu
 
 // de hint is een zin van een personage; open = geen hint
 ok(/Sjabbe|Jelle/.test(gateHint('bezit', nieuw) || ''), 'een gesloten wereld geeft een hint met het personage');
-ok(gateHint('klus', nieuw) === null, 'een open wereld geeft geen hint');
+ok(gateHint('klus', at('M02')) === null && !!gateHint('klus', nieuw), 'een open wereld geeft geen hint, een dichte wel');
 ok(gateWorlds().filter((w) => w.kind === 'loopbaan').every((w) => w.by && w.hint), 'elke loopbaan heeft een personage en een hint');
 ok(LOOPBAAN_STAPPEN.flatMap((r) => r.loopbanen).every((v) => gateWorld(v)), 'elk vak uit de verhaaldata staat in de poort');
 

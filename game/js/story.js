@@ -42,7 +42,7 @@ import { remindDue, remindText } from './storyremind.js';
 import { stepDoel, doelInZin } from './stepdoel.js'; import { warpGasten } from './groepwarp.js';
 import { isLoopbaanGestart, getProfiel as getLoopbaanProfiel } from './loopbaanlive.js';
 import { maybeCareerCards } from './loopbaankaarten.js';
-import { shouldShowCareerChoice, handleCareerChoice, momentKey } from './career_choice.js';
+import { shouldShowCareerChoice, handleCareerChoice, momentKey, isCalmCareerMoment, careerIntroNote } from './career_choice.js';
 import { getMomentsForStep } from './career_choice_data.js';
 import { loadCareerChoiceProfile, recordChoice, saveCareerChoiceProfile, getSeenMoments, getLaterList } from './career_choice_save.js';
 import { showCareerChoiceCard, injectCareerChoiceStyles } from './career_choice_ui.js';
@@ -1748,7 +1748,13 @@ export function updateStory(dt, w) {
   if (rt.careerChoicePending && !isMissionActive() && !isCinematicActive() && !narrativeBusy() && !w.pigeonMode && !w.pendingRespawn && sinceCinematic() > LEAD_AFTER_SCENE) {
     const moment = rt.careerChoicePending;
     rt.careerChoicePending = null;
-    showCareerChoiceCard(moment, {
+    // #1531: een kennismaking is een rustige melding, geen keuzescherm dat het spel stopt; het kaartje blijft in Overzicht > Loopbanen staan
+    const note = isCalmCareerMoment(moment) ? careerIntroNote(moment) : null;
+    if (note) {
+      w.addMessage(note.tekst, 9, { kind: 'loopbaan', key: `career-intro:${moment.loopbaan}` });
+      recordChoice(careerChoiceProfile, moment, 'later');
+      saveCareerChoiceProfile(careerChoiceProfile);
+    } else showCareerChoiceCard(moment, {
       onChoice: (m, keuze) => {
         const result = handleCareerChoice({ moment: m, keuze, profiel: careerChoiceProfile });
         recordChoice(careerChoiceProfile, m, keuze);

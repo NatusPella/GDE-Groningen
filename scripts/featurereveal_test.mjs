@@ -29,7 +29,7 @@ ok(!sectionVisible('voetbal') && !sectionVisible('visboek'), 'M01: voetbal en vi
 ok(['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'snack', 'club'].every((s) => !subVisible('boerderij', s)), 'M01: geen tabblad van Land en bedrijf');
 ok(!markerVisible('percelen') && !markerVisible('tekoop') && !markerVisible('standplaats'), 'M01: geen percelen, te koop of standplaatsen op de kaart');
 ok(!activityVisible('voetbaltraining') && !activityVisible('snackketen'), 'M01: geen voetbaltraining of snackketen in de lijst');
-ok(activityVisible('carbid') && activityVisible('hengelen') && sectionVisible('spel') && sectionVisible('garage') && sectionVisible('settings'), 'wat niets met het verhaal te maken heeft staat er altijd');
+ok(activityVisible('carbid') && activityVisible('discgolf') && !activityVisible('hengelen') && sectionVisible('spel') && sectionVisible('garage') && sectionVisible('settings'), 'wat niets met het verhaal te maken heeft staat er altijd');
 ok(nextReveals([]).notes.length === 0 && nextReveals([]).told.length === 0, 'M01: niets te melden');
 
 // per akte opent precies zijn onderdeel (de poort van unlockgate.js bepaalt de akte)
@@ -77,7 +77,7 @@ ok(r.notes[0] === 'Nieuw in je menu: Land en bedrijf' && r.told.includes('land')
 ok(nextReveals(r.told).notes.length === 0, 'dezelfde melding komt niet nog eens');
 bron(stapStaart);
 r = nextReveals(r.told);
-ok(r.notes.length === 1 && /Bedrijven en Te koop/.test(r.notes[0]), 'akte 3: een tak erbij noemt de tak', r.notes.join('|'));
+ok(r.notes.some((t) => /Bedrijven en Te koop/.test(t)) && r.notes.every((t) => /Bedrijven en Te koop|Visboek/.test(t)), 'akte 3: een tak erbij noemt de tak (het visboek volgt T2, #1537)', r.notes.join('|'));
 bron(stapZuid);
 r = nextReveals(r.told);
 ok(r.notes.length === 0, 'akte 4: niets nieuws in het menu (Voetbal kwam al in akte 2)', r.notes.join('|'));

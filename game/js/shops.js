@@ -1543,6 +1543,15 @@ export function openClothingCounter(world, key, name = 'Kledingwinkel') {
   return true;
 }
 
+// The chair of a hairdresser interior that is no shop of the game (a generic salon in a building): the same menu as the barber of the game (#1525).
+export function openHairCounter(world, name = 'Kapsalon') {
+  if (!world || isShopOpen() || isCinematicActive()) return false;
+  if (policeWatching(world)) { world.addMessage(`${name} gooit de deur op slot. Eerst de politie kwijt!`, 3); return true; }
+  prepareStoryShop();
+  openShopMenu(world, { name, type: 'kapper', tagline: SHOP_TYPES.kapper.tagline, color: SHOP_TYPES.kapper.color, sections: () => hairSections(world) });
+  return true;
+}
+
 function shakeWanted(world, stars) {
   // Samen spelen (G45): de sterren van een gast staan bij de host (coopgezocht.js); hij vraagt het daar, de host beslist met dezelfde regels
   if (world.coopRole === 'client') return typeof world.coopVermom === 'function' ? !!world.coopVermom(stars) : false;
