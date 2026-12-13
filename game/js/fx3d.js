@@ -618,9 +618,10 @@ function vehicleLanding(v, world, paved, small, vz) {
 // Samen spelen: the hard landing of the vehicle a guest sits in, sent by the host (coopnet.js 'klap', world.coopLandKlap). The
 // vehicle itself is drawn from the snapshot and has no landHit here: the camera dip, the thump in the hand and a dust ring at his
 // own position.
+let landKlapSeen = null;
 function guestLanding(world) {
   const k = world.coopLandKlap;
-  world.coopLandKlap = null;
+  landKlapSeen = k; // each message once (coopnet.js owns the field)
   const p = hoofdspeler(world);
   if (!k || !p) return;
   const r = vehicleLandFx(k.land, true, k.small, feelFx(), landOut);
@@ -978,7 +979,7 @@ export function updateFx3D(dt, world, scene) {
   if (dt > 0) {
     consumeContacts(world);
     footFx(world, dt);
-    if (world.coopLandKlap) guestLanding(world);
+    if (world.coopLandKlap && world.coopLandKlap !== landKlapSeen) guestLanding(world);
     const vs = world.vehicles;
     for (let i = 0; i < vs.length; i++) {
       const v = vs[i];

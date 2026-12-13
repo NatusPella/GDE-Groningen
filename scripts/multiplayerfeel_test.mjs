@@ -175,7 +175,7 @@ const car = (id, x, y, speed, extra = {}) => ({ id, x, y, angle: 0, speed, halfL
   ok((veh.match(/reportImpact\([^\n]*, (v|a, b)\);/g) || []).length >= 4, 'vehicle.js geeft het voertuig mee', (veh.match(/reportImpact\(/g) || []).length);
   ok(!/reportImpact\(world, [^\n]*v\.driver === 'player'\);/.test(veh + src('pedestrians.js') + src('breakables.js')), 'geen botsmelding meer die alleen naar de bestuurdersvlag kijkt');
   ok(/if \(world\.coopKnal\) world\.coopKnal\(v\.x, v\.y\)/.test(veh), 'een ontploffing meldt zich aan elke gast');
-  ok(/function guestLanding/.test(fx) && /if \(world\.coopLandKlap\) guestLanding\(world\)/.test(fx), 'fx3d.js speelt de landing van een gast');
+  ok(/function guestLanding/.test(fx) && /if \(world\.coopLandKlap && world\.coopLandKlap !== landKlapSeen\) guestLanding\(world\)/.test(fx), 'fx3d.js speelt de landing van een gast');
   ok(/const mine = v\.driver === 'player' && \(!\(v\.coopBestuurder > 0\)/.test(fx), 'de landing van een gast zakt de camera van de gastheer niet in');
 }
 

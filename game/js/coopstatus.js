@@ -166,7 +166,7 @@ export const REGISTER = {
 export const TOELICHTING = {
   'activiteit/vaardienst': 'Elke speler kan de Kadedienst varen in een rondvaartboot bij de haven (G); de klaarliggende dienstboot verschijnt alleen bij wie het spel opende.',
   'voertuig/politie': 'Meerijden in de politieauto van de ander mag; zelf besturen niet.',
-  'voertuig/trein': 'Elke speler start zijn eigen dienst als machinist bij de kaartautomaat; in de trein van een ander rijd je mee.',
+  'voertuig/trein': 'Iedereen kan bij de kaartautomaat een eigen dienst als machinist starten; in de trein van een ander rijd je mee.',
   'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
   'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',

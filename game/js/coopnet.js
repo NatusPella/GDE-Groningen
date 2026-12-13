@@ -95,7 +95,7 @@ import { activeStage, getMissionDefs } from './missionquery.js'; // de lopende s
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
 import { impactAudience, blastStrength, klapBody, blastBody, klapFromNet, klapDue, rijbonusFromNet, rijbonusDue, makeGuestDriveFeel, guestDriveFeelTick, uitslagMoment } from './multiplayerfeel.js'; // game feel per speler: klap, landing, rakelings en sprong van een gast (13-12)
 import { nearText, jumpText } from './rakelings.js';
-import { vehicleContacts } from './vehicleimpact.js';
+import { vehicleContacts, feelImpact } from './vehicleimpact.js';
 import { chipPopup } from './stunthud.js';
 import { showBigMoment, momentVanBanner } from './bigmoment.js'; // de uitslag van een gezamenlijke opdracht als moment bij elke meespeler
 import { hapticEvent } from './haptics.js';
@@ -1935,8 +1935,8 @@ export function handleEvent(world, body, van = 0) {
       if (!n || n.role !== 'client') return false;
       const kl = klapFromNet(body); if (!kl) return false;
       const ik = hoofdspeler(world);
-      if (kl.land > 0) world.coopLandKlap = kl; // fx3d.js guestLanding
-      else world.lastImpact = { strength: kl.strength, time: world.time, x: ik ? ik.x : 0, y: ik ? ik.y : 0, blast: kl.blast, own: false, net: true };
+      if (kl.land > 0) world.coopLandKlap = kl; // fx3d.js guestLanding speelt elk nieuw object een keer
+      else feelImpact(world, kl.strength, ik ? ik.x : 0, ik ? ik.y : 0, kl.blast);
       return true;
     }
     case 'rijbonus': { // 13-12: je reed rakelings langs het verkeer of maakte een sprong in het spel van de gastheer: je eigen teller, je eigen geld

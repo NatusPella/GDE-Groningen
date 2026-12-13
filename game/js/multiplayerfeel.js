@@ -40,7 +40,7 @@ export function blastStrength(dist) {
 // --- the 'klap' message (host -> one guest) --------------------------------------------------------
 // s: strength 0..100; l: landing speed in dm/s (a hard landing, landfeel.js vehicleLandFx) and kl: a bike or scooter;
 // b: 1 for a blast. The guest treats the host as untrusted: everything is clamped, anything else is dropped.
-export const KLAP_MIN = 0.05;
+const KLAP_MIN = 0.05;
 export function klapBody(strength) {
   if (!(strength >= KLAP_MIN)) return null;
   return { k: 'klap', s: Math.round(clamp(strength, 0, 1) * 100) };
@@ -102,7 +102,7 @@ export function rijbonusFromNet(body) {
   return null;
 }
 // The guest's own brake on a host that sends bonuses faster than the rules can produce them.
-export const RIJBONUS_GAP_S = 0.4;
+const RIJBONUS_GAP_S = 0.4;
 export const rijbonusDue = (lastT, now) => !(lastT != null) || now < lastT || now - lastT >= RIJBONUS_GAP_S;
 
 // --- the driving juice of every guest who drives (on the host) -----------------------------------------
