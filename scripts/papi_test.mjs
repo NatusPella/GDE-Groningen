@@ -1,0 +1,11 @@
+import { papiLights, papiAdvice, approachAngleDeg } from '../game/js/papi.js';
+let f = 0; const ok = (c, m) => { if (!c) { f++; console.log('FAAL', m); } };
+const w = (a) => papiLights(a).filter(Boolean).length;
+ok(w(3) === 2, 'op de glijhoek twee wit');
+ok(w(4.5) === 4 && w(1.5) === 0, 'hoog is alles wit, laag alles rood');
+ok(w(3.3) === 3 && w(2.7) === 1, 'iets hoog en iets laag');
+ok(papiLights(NaN).every((x) => !x), 'ongeldige hoek: alles rood');
+ok(Math.abs(approachAngleDeg(52.4, 1000) - 3) < 0.01, 'hoek uit hoogte en afstand');
+ok(approachAngleDeg(10, 0) === null, 'afstand nul geeft niets');
+ok(papiAdvice(papiLights(3)) === 'Precies goed' && papiAdvice(papiLights(9)).startsWith('Te hoog'), 'advies');
+if (f) process.exit(1); console.log('papi_test: ok');
