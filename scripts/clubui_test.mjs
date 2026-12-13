@@ -136,4 +136,13 @@ t('het shirtvoorbeeld is robuust: een 2D-shirt in de clubkleuren staat er altijd
   assert.ok(fs.readFileSync(new URL('../game/js/clothingpreview.js', import.meta.url), 'utf8').includes('{ ...opts, procedural: true }'), 'buildProbe bouwt het procedurele model');
 });
 
+t('Medespelers: een gift, een vriendschappelijke en een Handel-knop per reserve, en een openstaand voorstel met Ja en Nee', () => {
+  const c = V.getCareer();
+  const eigen = [{ id: 'x:1', naam: 'Test Reserve', rating: 40, prijs: 300 }];
+  const h = U.clubHtml({ career: c, money: 1000, getClub, mede: [{ slot: 2, id: 's2', naam: 'Femke' }], open: [{ id: 's2-1', van: 'Femke', kind: 'handel', payload: { price: 400 } }], eigen });
+  assert.match(h, /data-cl="mede"[^>]*data-id="gift\|2"/); assert.match(h, /data-id="vriend\|2"/); assert.match(h, /data-id="handel\|2\|x:1\|300"/); assert.match(h, /Verkoop Test Reserve/);
+  assert.match(h, /data-id="ja\|s2-1"/); assert.match(h, /data-id="nee\|s2-1"/);
+  assert.ok(!/Medespelers/.test(U.clubHtml({ career: c, money: 1000, getClub })), 'zonder sessie geen lijstje');
+});
+
 console.log(`clubui_test ok (${n} groepen)`);

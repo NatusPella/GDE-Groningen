@@ -134,6 +134,25 @@ try {
     await until(() => aantal(1) === a1 + 1 && aantal(2) === a2 + 1, 6000, 'de uitslag staat bij beide spelers');
   });
 
+  await t('een gast is eigenaar van zijn club en speelt tegen de host: vriendschappelijk en handel tussen de gast en wie het spel opende, beide kanten per speler', async () => {
+    const aantal = (slot) => ((spelers[slot].c.friendlies || {}).list || spelers[slot].c.friendlies || []).length;
+    const f0 = aantal(0), f1 = aantal(1);
+    assert.notEqual(spelers[0].c.club, spelers[1].c.club, 'twee verschillende clubs');
+    assert.ok(s1().bied('s0', 'wedstrijd', {}).ok);
+    await until(() => sh().open().length === 1, 5000, 'voorstel bij de host');
+    assert.ok(sh().antwoord(sh().open()[0].id, true).ok);
+    await until(() => aantal(0) === f0 + 1 && aantal(1) === f1 + 1, 6000, 'de uitslag bij gast en host');
+    // handel: de host verkoopt een reserve aan de gast, die zijn eigen club beheert
+    const reserves = (slot) => C.squadOf(spelers[slot].c, spelers[slot].c.club, getClub).filter((x) => !x.protagonist);
+    const p = reserves(0)[0], k0 = kas(0), k1 = kas(1), n1 = reserves(1).length;
+    assert.ok(sh().bied('s1', 'handel', { playerId: p.id, price: 300 }).ok);
+    await until(() => s1().open().length === 1, 5000, 'handelsvoorstel bij de gast');
+    assert.ok(s1().antwoord(s1().open()[0].id, true).ok);
+    await until(() => kas(1) === k1 - 300 && kas(0) === k0 + 270, 6000, 'de handel is rond');
+    assert.equal(reserves(1).length, n1 + 1);
+    assert.ok(!reserves(0).some((x) => x.id === p.id));
+  });
+
   await t('kapotte berichten: onbekende soort, onbekende sleutel, slot buiten bereik, bericht aan jezelf en te lange tekst veranderen niets en breken de verbinding niet', async () => {
     const k = [kas(0), kas(1), kas(2)], geld = [0, 1, 2].map((i) => spelers[i].geld);
     for (const body of [{ k: 'club', to: 2, m: { t: 'x' } }, { k: 'club', to: 2, m: { t: 'o', id: 'x', amount: 9999, boem: 1 } }, { k: 'club', to: 99, m: { t: 'v', v: 'a' } }, { k: 'club', to: 1, m: { t: 'v', v: 'a' } },
