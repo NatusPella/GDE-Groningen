@@ -92,7 +92,7 @@ import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE, STORY_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
 import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
-import { openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
+import { openingGastVrij, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
 import { updateStoryTalk, stopTalk, playTalk, talkActive } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
@@ -390,6 +390,8 @@ const GOALS = {
         // #986: de opening is de eerste film na het laadscherm; de vlucht-in van de spelstart houdt hem niet tegen
         // (openingstart.js). De reden van het wachten staat in de waarschuwing, zodat een vastloper zegt waarop hij wacht.
         const blockers = wachtOp;
+        // #1559: een gast die de opening van de wereld niet krijgt, blijft niet op M00 hangen
+        if (openingGastVrij({ client: world.coopRole === 'client', wachtS: world.time - rt.enteredAt })) { b.phase = 'done'; return true; }
         if (!blockers.length) { b.phase = 'play'; b.playAt = performance.now(); markeerStartStap(world, 'opening-speelt'); if (!playOpening(b)) b.phase = 'done'; }
         else if (world.time - rt.enteredAt > 40) {
           // #718: niet meer definitief overslaan als de wereld even niet rustig wordt (laden, rijden bij de

@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - De cast heeft kleding die bij zijn personageblad past (#1366): wie een pet, overall, schort, uniform, pak of vest draagt volgens het blad, draagt dat nu ook in de scènes (74 van de 94 figuren, met bril, baard en leeftijd waar het blad dat noemt). Samen spelen: de kleding hangt aan het personage; een gast ziet dezelfde kleding als de gastheer.
+- Samen spelen: een gast blijft niet meer vastzitten op de opening van de wereld van de ander; zijn eigen verhaal gaat door en zijn eigen opening bekijkt hij later in zijn eigen spel.
 - Thuis groeit mee met het verhaal: kaal, opgeknapt na het werkbewijs, de hoeve als tweede huis en bij het slot een museum van wat je deed (de regels staan klaar, het interieur volgt). Samen spelen: elke speler heeft zijn eigen thuisstand.
 - M18 (Wiebelwerk): de gang langs de camera's is nu een echte scène in plaats van een timingbalk: je ziet Tammo en Tessa langs de camera's glippen, of met de accountmanager achter je als de intake mislukte; er valt niets meer te missen. Samen spelen: de scène is van de gastheer, gasten kijken mee; de sluip-tag gaat naar iedereen.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
