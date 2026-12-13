@@ -990,11 +990,12 @@ export function updateCityProps(dt, w, scene) {
   }
 
   probe.mark('cp-cellen'); // de cellen rond de speler, met hoogstens één buildCellMeshes
-  genQueue = genQueue.filter((key) => {
+  // golf3-p27: een lege wachtrij kost niets, en bij één cel valt er niets te sorteren (geen split/map/closure per beeld)
+  if (genQueue.length) genQueue = genQueue.filter((key) => {
     const [gx, gy] = key.split(',').map(Number);
     return Math.hypot(p.x - (gx + 0.5) * CELL, p.y - (gy + 0.5) * CELL) < BUILD_RADIUS + CELL;
   });
-  genQueue.sort((a, b) => {
+  if (genQueue.length > 1) genQueue.sort((a, b) => {
     // in de rijrichting eerst (#247): hetzelfde vooruitkijken als de gebouwen
     const [ax, ay] = a.split(',').map(Number), [bx, by] = b.split(',').map(Number);
     return streamRankHere((ax + 0.5) * CELL, (ay + 0.5) * CELL) - streamRankHere((bx + 0.5) * CELL, (by + 0.5) * CELL);
