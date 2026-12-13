@@ -139,6 +139,7 @@ export class Input {
         this.mouse.dy += e.movementY || 0;
       }
     });
+    document.addEventListener('pointerlockerror', () => { if (this._lockAsked != null && this._lockReden === 'terug' && !this.mouse.locked && this.onLockHint) { try { this.onLockHint(); } catch (e) { /* zie tryLock */ } } this._lockAsked = null; });
     document.addEventListener('pointerlockchange', () => {
       this.mouse.locked = !!document.pointerLockElement;
       this.mouse.dx = 0; this.mouse.dy = 0; // #1553: wat zich opstapelde rond het verliezen of terugkrijgen van de lock is geen draai
@@ -239,15 +240,17 @@ export class Input {
   // than one monitor the cursor left the window after ~160 degrees.
   // gesture=false: a request the game makes itself (the start of a game),
   // which may be refused without counting.
-  tryLock(gesture = true) {
+  tryLock(gesture = true, reden = '') {
     const canvas = document.getElementById('game3d');
     if (this.lookFallback || this.mouse.locked || !this.canLock || !this.canLock() || !canvas || !canvas.requestPointerLock) return false;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     // a request still pending (key repeats come every 30 ms): that one decides
     if (this._lockAsked != null && now - this._lockAsked < LOCK_PENDING_MS) return true;
     this._lockAsked = now;
+    this._lockReden = reden;
     const failed = () => {
       this._lockAsked = null;
+      if (reden === 'terug' && !this.mouse.locked && this.onLockHint) { try { this.onLockHint(); } catch (e) { /* een hint mag het spel nooit stoppen */ } } // #1526: de muis terugvragen na het menu mislukte: zeg wat de speler doet
       if (!gesture || this.mouse.locked) return;
       if (now - (this._lockFailedAt ?? -Infinity) < LOCK_FAIL_GAP_MS) return; // one refusal per gap
       this._lockFailedAt = now;
@@ -270,7 +273,7 @@ export class Input {
     this._menuOpen = !!open;
     // #1519: de beweging van achter het menu of het wiel blijft niet liggen voor het volgende beeld
     if (!!was !== !!open) { this.mouse.dx = 0; this.mouse.dy = 0; }
-    return !!was && !open && this.tryLock(false);
+    return !!was && !open && this.tryLock(false, 'terug');
   }
 
   // true while mouse motion should steer the camera: pointer captured, or the
