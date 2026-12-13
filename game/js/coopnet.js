@@ -566,7 +566,7 @@ export function startClient(world, transport, info, opts = {}) {
   world.coop.local = false;
   session.onlost = () => { if (onHold) onHold('client', session.slot, `Verbinding met ${openerNaam(world.coopRoster)} is weg.`); };
   world.coopPvp = maakPvp(); // (#447)
-  session.onevent = (b) => handleEvent(world, b, 0);
+  session.onevent = (b) => { if (world.coopNet && world.coopNet.session !== session) return; handleEvent(world, b, 0); }; // een late gebeurtenis van een oude sessie (na een hostwissel) mag de nieuwe sessie niet stoppen
   session.onextra = (lading) => { const m = leesExtra(lading); if (m) { world.coopExtra = pasExtraToe(world.coopExtra || nieuweStand(), m, now(world)); world.coopExtraBytes = (world.coopExtraBytes || 0) + lading.length; } }; // de rest van de wereld van de host (#428, coopextra3d.js)
   // de host is de baas: bij een desync (net/desync.js) zet de gast zijn wanted weer gelijk aan dat van de host
   session.onresync = (st) => { if (st && Number.isFinite(st.wanted)) world.wanted = st.wanted | 0; };
