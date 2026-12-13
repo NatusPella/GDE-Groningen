@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: de keuzetijd van een stemming volgt de speler die de meeste tijd nodig heeft: de 'Meer tijd'-instelling van een gast reist mee naar de gastheer (iedereen speelt in zijn eigen spel; de keuzetijd is gezamenlijk).
+- Kleinigheden: 'Nu opslaan' legt in duifmodus uit waarom het niet kan, de filmcamera-toets in Instellingen volgt je eigen toets, de Groningse ondertitel heeft een vertaling, het uitroepteken bij lage gezondheid verschijnt ook met 'Vormen bij kleur', en in het hoofdmenu sluit een losse cijfertoets de app niet meer af.
+- Robuuster: een kapot tegelpakket meldt zich in beeld, fouten komen binnen een kwart seconde in het foutrapport, 'Vastgelopen? Zet me vrij' werkt ook tijdens een hangende terugzetting, en de desktop-app geeft een Nederlandse melding als het venster niet laadt of het hoofdproces faalt.
 - Ja/nee-vraag van Samen spelen ('Meedoen?') pakt de besturing van je voertuig niet meer af: in een auto, op een fiets of in een heli staan ja en nee op vrije knoppen, met een korte aanloop; de knoppen op de kaart tonen je eigen toets of controllerknop, en de teksten zeggen '{J} = ja, {N} = nee'.
 - Samen spelen: de verhaalkeuze staat 14 seconden open (was 6), met de hulpfactor erbij. Verdwijnt je controller, dan pauzeert het spel met een melding.
 - Opstartfout: de foutmelding heeft een knop 'Opnieuw laden' en is leesbaar; de webversie toont na 45 seconden zonder laden een uitleg met herlaadknop. Een installatie zonder wereldbestanden meldt dat en start niet met de ontwikkelkaart.
