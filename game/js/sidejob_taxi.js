@@ -18,6 +18,7 @@ import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tuningpurpose.js'; // G38: een mooie eigen auto geeft meer fooi
 import { recordShowroomRide } from './reputationlive.js';
+import { zetKlantAanBoord, ruimKlantOp } from './taxipassagier3d.js'; // #1535: de klant zit zichtbaar achterin
 
 const TAXI_MODEL = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 33, accel: 9, brake: 24, turnRate: 2.6, color: '#1b1c1f' };
 const SHOW_R = 90;
@@ -186,6 +187,7 @@ export default {
     const speed = vehicleSpeed(v);
     herkiesEind(c);
     zetTaxiStrook(c, inTaxi, speed);
+    zetKlantAanBoord(c, d.phase === 'ride' && !!d.fare); // #1535: alleen tijdens de rit zit er een klant achterin
 
     if (d.phase === 'pickup') {
       const kerb = d.from.walk;
@@ -283,6 +285,7 @@ export default {
   stop(c) {
     const d = c.data;
     taxiUit(c);
+    ruimKlantOp(c);
     if (d.ped) freePed(d.ped);
     if (!c.owner) simHudTik(0, null);
     if (d.kolom) { c.removeMesh(d.kolom); d.kolom = null; }
@@ -323,7 +326,7 @@ function zetTaxiStrook(c, inTaxi, speed) {
   zetSimKolom(d.kolom, { x: doel.x, y: doel.y }, groundAt(c.world.map, doel.x, doel.y), c.world.time || 0, reducedMotion());
   simHudTik(0, taxiHudModel({
     fase: ophalen ? 'ophalen' : 'meerijden', rit: c.streak + 1, klant: d.fare.who, naar: ophalen ? d.from.name : d.to.name, afstand: Math.hypot(doel.x - v.x, doel.y - v.y), snelheid: speed,
-    limiet: ophalen ? null : (d.fare.careful ? 14 : d.fare.rush ? 30 : 22), comfort: d.comfort, tijd: c.timeLeft, instap: !!d.walking, inTaxi, uitleg: !uitlegGezien(UITLEG_ID),
+    limiet: ophalen ? null : (d.fare.careful ? 14 : d.fare.rush ? 30 : 22), comfort: d.comfort, tijd: c.timeLeft, instap: !!d.walking, aanBoord: d.phase === 'ride', inTaxi, uitleg: !uitlegGezien(UITLEG_ID),
   }));
 }
 

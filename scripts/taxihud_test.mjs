@@ -30,4 +30,8 @@ assert.ok(new RegExp(`const STOP_SPEED = ${STOP};`).test(baan), 'STOP komt overe
 assert.ok(/simHudTik\(0, taxiHudModel/.test(baan) && /simHudPop\(pp\.tekst, pp\.geluid\)/.test(baan) && /c\.owner/.test(baan), 'de baan roept de strook, de pop en de eigen-dienst-controle aan');
 const html = simHudHtml(rit);
 assert.ok(!/#[0-9a-f]{3,6}\b|rgb\(/i.test(html)); assert.match(html, /role="progressbar"/); assert.equal((html.match(/<li data-stand/g) || []).length, 3); assert.match(html, /sh-primair__badge/);
+// #1535: tijdens de rit toont de HUD dat de klant aan boord is; bij het ophalen blijft het alleen de klantnaam
+assert.equal(taxiHudModel({ ...basis, fase: 'meerijden', aanBoord: true }).plek, 'Aan boord: Drie studenten na het stappen');
+assert.equal(taxiHudModel({ ...basis, aanBoord: false }).plek, 'Drie studenten na het stappen');
+assert.ok(/aanBoord: d\.phase === 'ride'/.test(baan), 'de baan geeft aanBoord door aan de HUD');
 console.log('taxihud_test ok');

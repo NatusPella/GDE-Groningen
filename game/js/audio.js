@@ -15,6 +15,7 @@ import { zetCutStil, cutStil } from './sfx/cutstil.js';
 import { plan as mixPlan, speechDuckFactor, categoryLevel, duckVeilig } from './sfx/mixplan.js';
 import { speechDuckStep } from './sfx/sfxfeel.js';
 import { createLinkups } from './sfx/linkups.js';
+import { brakeSoundOn, brakeFollow, brakeReleaseTimes } from './sfx/remgeluid.js';
 import { createSamples, SAMPLE_INFO, vervangSleutel, variatie, autoDeurPlan, slipLoopNiveau, slipLoopRate, grindNodig, DRIFT_SLIP, driftLoopNiveau, driftLoopRate, HANDREM_MIN_V, SLIPSTOOT_SLIP } from './sfx/samples.js';
 import { initAmbience, updateAmbience, ambienceStats, getPlace, playAnimalCall } from './sfx/ambience.js';
 import { roomMusicHz } from './sfx/binnenklank.js';
@@ -521,6 +522,7 @@ function playBuf(name, { out = null, bus = null, gain = 0.5, rate = 1, delay = 0
   } else src.connect(g);
   g.connect(out ? out.node : bus || sfxBus);
   if (out) out.hold();
+  src._gain = g; // voor een opname die een toestand volgt en snel uit moet (releaseBrakeVoice, #1528)
   src.start(t0);
   src.onended = () => {
     activeVoices--;
@@ -659,8 +661,26 @@ function playSample(key, x, y, opts = {}) {
   const p = mixPlan(info, d, 0);   // vertraging en luchtfilter; niveau en variatie hieronder
   const v = variatie();
   const speaking = voiceBusy() ? speechDuckFactor(info.cat, 1) : 1;
-  playBuf(null, { buffer, out, gain: info.gain * categoryLevel(info.cat) * v.gain * (opts.gain ?? 1) * speaking, rate: v.rate * (opts.rate ?? 1), delay: p.delay + (opts.delay ?? 0), lp: p.lp, prio: 2, cat: info.cat });
+  const src = playBuf(null, { buffer, out, gain: info.gain * categoryLevel(info.cat) * v.gain * (opts.gain ?? 1) * speaking, rate: v.rate * (opts.rate ?? 1), delay: p.delay + (opts.delay ?? 0), lp: p.lp, prio: 2, cat: info.cat });
+  if (src && opts.onVoice) opts.onVoice(src);
   return true;
+}
+
+// Een remopname laten volgen wat de rem doet (#1528): zodra de rem los is of het voertuig bijna stilstaat, gaat hij binnen ca. 0,1 s uit
+// in plaats van helemaal uit te spelen.
+function releaseBrakeVoice(src) {
+  if (!ctx || !src || !src._gain) return;
+  const t = ctx.currentTime, { rampEnd, stopAt } = brakeReleaseTimes(t);
+  try {
+    const p = src._gain.gain;
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(p.value, t);
+    p.linearRampToValueAtTime(0, rampEnd);
+    src.stop(stopAt);
+  } catch (e) { devWarn('audio', e); }
+}
+function holdBrakeVoice(v, slot) {
+  return (src) => { v[slot] = src; src.addEventListener('ended', () => { if (v[slot] === src) v[slot] = null; }); };
 }
 
 // In- en uitstappen bij een auto, bestelwagen of taxi: de greep, de deur open en daarna dicht (#460). false = de synth.
@@ -2534,20 +2554,30 @@ function updateSqueal(dt, world) {
 function updateSampleTriggers(world) {
   if (!samples || world.paused) return;
   for (const v of world.vehicles) {
-    if (v.wrecked || v.isBoat || v.isHeli || v.isBike || v.isScooter) { v._hbWas = false; continue; }
+    if (v.wrecked || v.isBoat || v.isHeli || v.isBike || v.isScooter) {
+      v._hbWas = false;
+      if (v._hbVoice) { releaseBrakeVoice(v._hbVoice); v._hbVoice = null; }
+      if (v._grindVoice) { releaseBrakeVoice(v._grindVoice); v._grindVoice = null; }
+      continue;
+    }
     const hb = !!v.handbrake, slip = v.slip || 0;
     const burst = slip >= SLIPSTOOT_SLIP;
     const edge = (hb && !v._hbWas) || (burst && !v._slipHi);
     v._hbWas = hb;
     if (slip < 0.4) v._slipHi = false; else if (burst) v._slipHi = true;
     const fast = Math.abs(v.speed) > HANDREM_MIN_V;
-    if (edge && fast && distToListener(v.x, v.y, 0.4) < SQUEAL_RANGE) playSample('handrem_bocht', v.x, v.y);
+    if (edge && fast && distToListener(v.x, v.y, 0.4) < SQUEAL_RANGE) playSample('handrem_bocht', v.x, v.y, { onVoice: holdBrakeVoice(v, '_hbVoice') });
     // SFX ronde 6: de handrem aantrekken terwijl je stilstaat of langzaam rolt is het ratelende klikje (bij hoge snelheid klinkt de slip hierboven, niet beide)
     else if (hb && !v._hbClick && !fast && v.driver && distToListener(v.x, v.y, 0.4) < 25) playFx('handbrake_ratchet', v.x, v.y);
     v._hbClick = hb;
-    if (grindNodig(v) && (v._grindAt === undefined || world.time - v._grindAt > 2) && distToListener(v.x, v.y, 0.4) < SQUEAL_RANGE) {
+    // #1528: de opnames volgen de rem; los, geen slip meer of bijna stil: binnen ca. 0,1 s uit
+    if (v._hbVoice && !brakeSoundOn(hb || slip >= 0.4, v.speed)) { releaseBrakeVoice(v._hbVoice); v._hbVoice = null; }
+    const grind = grindNodig(v);
+    const grindAct = brakeFollow(v._grindState || (v._grindState = { on: false }), grind);
+    if (grindAct === 'release' && v._grindVoice) { releaseBrakeVoice(v._grindVoice); v._grindVoice = null; }
+    if (grind && !v._grindVoice && (v._grindAt === undefined || world.time - v._grindAt > 2) && distToListener(v.x, v.y, 0.4) < SQUEAL_RANGE) {
       v._grindAt = world.time;
-      playSample('remmen_grind', v.x, v.y);
+      playSample('remmen_grind', v.x, v.y, { onVoice: holdBrakeVoice(v, '_grindVoice') });
     }
   }
 }
