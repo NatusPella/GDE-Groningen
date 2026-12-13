@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Schepen van dichtbij (#1376): het niveau van detail van een boot telt vanaf de rand van de romp en niet vanaf het midden, zodat de boeg van een binnenvaartschip op 20 meter nog volledig getekend is.
 - Bemanning, wagenpark en luchtploeg (#1375 #1376 #1377): elke rol heeft een taak, een stoel en een regel bij de kaart van het vak ("Jij bent stuurman: ..."); het roer gaat naar wie het krijgt, ook een gast, en valt de bestuurder weg dan ligt het schip voor anker, staat de wagen veilig stil of landt het toestel rustig. Een vaste lijndienst met rooster verdeelt de teambonus per rit naar inzet. Samen spelen: elke speler krijgt zijn eigen deel; niemand hoeft de host te zijn.
 - Goederen tussen loopbanen (#1379): een boer of snackwagen biedt een lading aan, een schipper of vrachtrijder neemt hem mee en een andere speler ontvangt hem; beide kanten worden geboekt, het vrachtloon komt één keer en niemand verliest iets als iemand wegvalt (de lading blijft dan in het ruim en kan naar een ander). Samen spelen: elke speler boekt zijn eigen kant, host en gast zijn gelijk; geen hostrecht.
 - Land en bedrijf > Te koop (#1098): het kaartje bij een perceel zoomt in op het gekozen perceel en zijn buren binnen 700 m, zodat de omtrekken te zien zijn (voorheen lag het hele aanbod van kilometers op een kaartje en bleven alleen de cijferplaatjes over). Samen spelen: alleen weergave, per speler.
