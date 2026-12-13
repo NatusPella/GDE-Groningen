@@ -173,7 +173,8 @@ export function releaseAll(w = world) {
 
 // "Vastgelopen? Breng me bij het doel": eerst alles vrij, dan de speler bij het doel van de stap (story.js storyRescue).
 function bringToGoal(w = world) {
-  if (!w || w.pendingRespawn) return false;
+  if (!w) return false;
+  if (w.pendingRespawn) forceRespawn(w); // P28 (B18): een hangende respawn is geen reden om de knop te weigeren
   releaseAll(w);
   clearTransient(w);
   const ok = !!(w.storyActions && w.storyActions.rescue && w.storyActions.rescue());
@@ -182,7 +183,8 @@ function bringToGoal(w = world) {
 }
 
 function unstuck(w = world) {
-  if (!w || w.pendingRespawn) return false;
+  if (!w) return false;
+  if (w.pendingRespawn) forceRespawn(w); // P28 (B18): het menu telt de respawnwachter niet mee, dus de knop forceert de respawn zelf
   releaseAll(w);
   if (w.pigeonMode && w.pigeonActions) w.pigeonActions.stop();
   // een ballonrit op water met een lege tank kent geen uitweg (E werkt daar niet, de brander is stil): de noodknop stapt met geweld uit (gate 0.67)
@@ -274,14 +276,22 @@ function watchRespawn(dt, w) {
   respawnT += dt;
   if (respawnT > RESPAWN_MAX_S) {
     console.warn('[safety] respawn scene ran too long, forcing respawn');
-    respawnSeen = null; respawnT = 0;
-    if (isCinematicActive()) skipCinematic();
-    const opts = { ...pr, announced: true };
-    w.pendingRespawn = null;
-    respawnPlayer(w, opts);
-    respawnFade(0);
-    w.cameraOverride = null; w.timeScale = 1;
+    forceRespawn(w);
   }
+}
+
+// De respawn nu afdwingen (de wachter na RESPAWN_MAX_S, en de noodknoppen in het menu: P28 B18).
+function forceRespawn(w) {
+  const pr = w.pendingRespawn;
+  respawnSeen = null; respawnT = 0;
+  if (!pr) return false;
+  if (isCinematicActive()) skipCinematic();
+  const opts = { ...pr, announced: true };
+  w.pendingRespawn = null;
+  respawnPlayer(w, opts);
+  respawnFade(0);
+  w.cameraOverride = null; w.timeScale = 1;
+  return true;
 }
 
 function watchPlayer(dt, w) {
