@@ -6,6 +6,7 @@
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
 import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
+import { schuifActie } from './schuiflogica.js'; // P28: Grootte interface past pas bij loslaten toe
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload } from './downloadlink.js';
 import { updateHtml, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
 import { getSettings, setSetting, resetSettings, resetSettingsKeys, defaultSettings, QUALITY_PRESETS } from './settings.js';
@@ -1277,7 +1278,22 @@ export function initPauseMenu(w) {
     if (!k) return;
     const el = e.target;
     const value = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+    // P28: een schuif die het menu zelf verschaalt (Grootte interface) toont tijdens het slepen alleen het getal; bij loslaten ('change') volgt het toepassen
+    if (el.type === 'range' && schuifActie(k, 'input') === 'toon') {
+      const out = el.nextElementSibling;
+      if (out && out.tagName === 'OUTPUT') out.textContent = `${Math.round(value * 100)}%`;
+      el.style.setProperty('--fill', `${((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100}%`);
+      return;
+    }
     setSetting(k, value);
+    noteGfxChoiceByPlayer(k);
+    syncControls();
+  });
+  root.addEventListener('change', (e) => {
+    const el = e.target;
+    const k = el && el.dataset && el.dataset.setting;
+    if (!k || el.type !== 'range' || schuifActie(k, 'change') !== 'pas toe') return;
+    setSetting(k, Number(el.value));
     noteGfxChoiceByPlayer(k);
     syncControls();
   });
