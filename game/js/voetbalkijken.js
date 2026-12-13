@@ -56,6 +56,11 @@ export function kijkToetsActie({ toets, bijPoort, bezig = false }) {
   if (toets !== KIJK_TOETS || !bijPoort || bezig) return null;
   return 'kijk';
 }
+// De regel op de wedstrijdkaart: loopt de uitzending nog, dan staat er hoe lang nog; is de wedstrijd voorbij, dan de tijd tot de volgende. Voor iedereen gelijk (alleen de klok).
+export function kijkOverzicht(nowMs) {
+  const blok = kijkBlok(nowMs), sec = kijkDoel(blok, nowMs), tot = tijdTekst(kijkTotVolgende(blok, nowMs));
+  return kijkAfgelopen(blok.nr, sec) ? `Volgende uitzending over ${tot}` : `Nu live, volgende uitzending over ${tot}`;
+}
 export const kijkPromptRegel = (basis) => `${basis} · V: uitzending kijken`;
 
 // ---------------------------------------------------------------- de balk onderin beeld: kaarten, wissels en doelpunten

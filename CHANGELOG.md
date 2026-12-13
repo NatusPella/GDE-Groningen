@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voetbal als uitzending (#1179): de wedstrijdkaart bij de Euroborg toont nu een regel van Terpzender Sport: of de uitzending nu live is en over hoeveel minuten de volgende begint.
 - Voetbal als uitzending (#1179): bij de spelerspoort van de Euroborg kijk je nu met V naar de uitzending, ook als je met gasten speelt (E nodigt dan iedereen uit voor een wedstrijd). Kijken blijft jouw eigen keuze: je speelt niet mee, verdient niets en verliest niets, en niemand hoeft mee te kijken.
 - Voetbal als uitzending (#1179): op de wedstrijdkaart bij de Euroborg staat nu de knop Uitzending. Je kijkt dan de wedstrijd van Terpzender Sport, met Hilbrand en Roelie, de volledige tv-regie (camerawissels, herhaling na een doelpunt, totaalshot) en een balk onderin met kaarten, wissels en doelpunten. Je speelt niet mee, dus je verdient er niets mee en je verliest niets. Terpzender Sport zendt elke vijf en een halve minuut een wedstrijd tussen twee verzonnen clubs uit; wie op hetzelfde moment kijkt, host of gast, ziet dezelfde wedstrijd, en wie halverwege afstemt springt naar het juiste moment. Esc stopt, 3 wisselt de camera. Ook in gewone wedstrijden staat de balk met kaarten en wissels nu onderin beeld.
 - Opstartfout en laadscherm: de knop Opnieuw laden staat nu onder de foutregel in zeefdrukstijl (eerder wit op papier en onder de laag verstopt), de statusregel blijft na het laden op volle inkt en de focusring van een controller volgt de kleur van het vlak (inkt op papier, niet crème).

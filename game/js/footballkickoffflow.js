@@ -163,6 +163,7 @@ export function kaartModel(v, ctx) {
     { sleutel: 'moeilijkheid', label: 'Moeilijkheid', waarde: hoofdletter(ctx.moeilijkheid || 'standaard') },
     { sleutel: 'rol', label: 'Jouw rol', waarde: 'Veldspeler' },
   ];
+  if (ctx.uitzending) regels.push({ sleutel: 'uitzending', label: 'Terpzender Sport', waarde: String(ctx.uitzending) });
   if (ctx.record) regels.push({ sleutel: 'record', label: 'Record', waarde: String(ctx.record).replace(/^Record:\s*/i, '') });
   return {
     stap: 'kaart', eyebrow: 'Voetbal in de Euroborg', titel: 'Klaar voor de aftrap?', wat, samenvatting: samenvatting(v), regels,

@@ -22,7 +22,7 @@ import { pitchPlacement } from './voetbalparken.js';
 import { voetbalveldenLijst, zetVeldUitsluiting } from './soccerfield3d.js';
 import { registerLauncher, registerCoachLauncher } from './voetbalcarriereui.js';
 import { coachSetup, makeCoachMatch, coachTactic, coachMelding, coachResult } from './voetbalcoach.js';
-import { KIJK_CAMERA, kijkToetsActie, kijkPromptRegel, kijkBlok, kijkDoel, kijkTik, kijkAfgelopen, kijkTotVolgende, makeKijkMatch, tijdTekst, balkVan, balkVoeg, balkTik, balkHtml, makeBalken, kijkKop } from './voetbalkijken.js';
+import { KIJK_CAMERA, kijkToetsActie, kijkPromptRegel, kijkOverzicht, kijkBlok, kijkDoel, kijkTik, kijkAfgelopen, kijkTotVolgende, makeKijkMatch, tijdTekst, balkVan, balkVoeg, balkTik, balkHtml, makeBalken, kijkKop } from './voetbalkijken.js';
 import { formationList } from './voetbalrules.js';
 import { awayKit, mapSpots, parkCrowdCount, crowdVisible, trainingSquads } from './voetbalworld.js';
 import { buildCrowd, makeTrainers, buildAdBoards } from './voetbalpubliek.js';
@@ -324,7 +324,7 @@ function startContext(v) {
   const next = comp && !comp.klaar ? nextOpponent(comp) : null, k = next ? OPPONENTS.findIndex((t) => t.id === next) : -1;
   const uit = OPPONENTS[k >= 0 ? k : (runs + 1) % OPPONENTS.length];   // launch() telt runs eerst op: de tegenstander van de kaart is die van de wedstrijd
   const kant = (t) => ({ naam: t.naam, kleur: hex(t.shirt) });
-  return { thuis: kant(TEAMS[0]), uit: kant(uit), ronde: comp && !comp.klaar ? { nr: comp.ronde + 1, van: 5 } : null, moeilijkheid: footballLevel(), record: recText(), tessa: tessaUitleg() };
+  return { thuis: kant(TEAMS[0]), uit: kant(uit), ronde: comp && !comp.klaar ? { nr: comp.ronde + 1, van: 5 } : null, moeilijkheid: footballLevel(), record: recText(), tessa: tessaUitleg(), uitzending: kijkOverzicht(Date.now()) };
 }
 function openPanel(w) {
   panel = {

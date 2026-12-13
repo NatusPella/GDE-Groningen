@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tikWedstrijd } from '../game/js/voetbalmatch.js';
-import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, kijkDoel, kijkTotVolgende, tijdTekst, kijkTik, kijkAfgelopen, balkVan, makeBalken, balkVoeg, balkTik, balkHtml, kijkKop, kijkToetsActie, kijkPromptRegel, KIJK_TOETS } from '../game/js/voetbalkijken.js';
+import { KIJK_SLOT_S, KIJK_STAP, kijkBlok, kijkSeed, kijkTeams, makeKijkMatch, kijkDoel, kijkTotVolgende, tijdTekst, kijkTik, kijkAfgelopen, balkVan, makeBalken, balkVoeg, balkTik, balkHtml, kijkKop, kijkToetsActie, kijkPromptRegel, kijkOverzicht, KIJK_TOETS } from '../game/js/voetbalkijken.js';
 import * as F from '../game/js/footballkickoffflow.js';
 
 let n = 0;
@@ -118,6 +118,18 @@ t('V kijkt naast E: alleen bij de poort en als niets anders bezig is (ook met ga
   const src = fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8');
   assert.match(src, /kijkToetsActie\(\{ toets: 'v'/, 'tick bedraadt V los van interact (E nodigt uit)');
   assert.match(src, /kijkPromptRegel\(/);
+});
+
+t('kijkoverzicht: live of wachten, en de regel staat op de wedstrijdkaart', () => {
+  const blok = kijkBlok(2_000_000_000_000);
+  assert.match(kijkOverzicht(blok.startMs + 5000), /^Nu live, volgende uitzending over \d+:\d\d$/);
+  assert.match(kijkOverzicht(blok.eindMs - 3000), /^Volgende uitzending over 0:03$/);
+  assert.equal(kijkOverzicht(blok.startMs + 5000), kijkOverzicht(blok.startMs + 5000), 'alleen de klok bepaalt het');
+  const ctx = { thuis: { naam: 'A', kleur: '#000' }, uit: { naam: 'B', kleur: '#fff' }, uitzending: 'Volgende uitzending over 1:02' };
+  const m = F.kaartModel({ soort: 'vriendschappelijk' }, ctx);
+  assert.ok(m.regels.some((r) => r.sleutel === 'uitzending' && /1:02/.test(r.waarde)));
+  assert.ok(!F.kaartModel({ soort: 'vriendschappelijk' }, { ...ctx, uitzending: null }).regels.some((r) => r.sleutel === 'uitzending'));
+  assert.match(fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8'), /uitzending: kijkOverzicht\(/);
 });
 
 console.log(`voetbal_kijken_test: ${n} groepen, 0 fouten`);
