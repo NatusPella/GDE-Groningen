@@ -16,4 +16,17 @@ function serveLogRegel(file, err) {
 
 const LAADFOUT_TEKST = 'Het spel kon niet starten: de bestanden ontbreken of zijn beschadigd. Installeer het spel opnieuw.';
 
-module.exports = { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST };
+// #1612 (audit-robuustheid B10): een venster dat niet meer reageert werd alleen gelogd. Nu vraagt het hoofdproces de speler wat te doen;
+// niets gebeurt zonder keuze (wachten is de standaard) en er komt hooguit een dialoog per hangperiode, nooit een stapel.
+const HANG_TEKST = {
+  titel: 'GDE Groningen reageert niet meer',
+  bericht: 'Het spel reageert even niet. Wachten helpt meestal. Als het blijft hangen kun je het venster opnieuw laden; wat je sinds je laatste save deed kan dan verloren gaan.',
+  knoppen: ['Wachten', 'Venster opnieuw laden'],
+};
+// open: staat er al een dialoog; gekozen: index van de knop (0 wachten, 1 herladen, andere waarden of sluiten = wachten)
+function hangKeuze(open, gekozen) {
+  if (open) return { toon: false, herlaad: false };
+  return { toon: true, herlaad: gekozen === 1 };
+}
+
+module.exports = { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST, HANG_TEKST, hangKeuze };

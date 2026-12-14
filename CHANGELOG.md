@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een venster dat niet meer reageert krijgt nu een keuze in het hoofdproces: wachten of het venster opnieuw laden (eerst werd het alleen gelogd). Niet in beeld gezien. Samen spelen: geldt voor elke speler op zijn eigen computer; opnieuw laden sluit alleen de eigen verbinding (#1612).
 - Release-af-controle (`node scripts/release/release_af.mjs --tag=vX.Y.Z`): keurt een release af als er geen Windows-bestand is, de controlesommen ontbreken of niet kloppen met de bijlagen, of de notities de Windows-uitleg missen. Zo blijft een halve release (zoals 0.70.0) niet ongemerkt staan. Samen spelen: geen spelregel, dit is bouwgereedschap (#1614).
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
 - Tekstbesluiten: de sticker FCG heet nu DNL en de flyer Vera heet Marit (geen mogelijk echte namen meer), de meldknop zegt "Fout of idee? Meld het ons" en "Melden" zonder merknaam, en de Enter-toets staat als Enter op het toetsplaatje (Spatie bleef al Spatie). Samen spelen: voor iedere speler gelijk, alles lokaal en zonder hostrecht.
