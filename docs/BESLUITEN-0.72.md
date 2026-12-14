@@ -1,0 +1,19 @@
+# Besluiten 0.72.0
+
+Besluiten die de agents bij de bouw van 0.72.0 zelf namen volgens de triagevoorstellen (docs/TRIAGE-0.72.0.md), met reden en
+waar het in code of test staat. Elk besluit staat ook als comment in het issue. Elke sectie hoort bij één squad.
+
+## S02 Techniek zonder beeld
+
+| Issue | Besluit | Reden | Waar |
+| --- | --- | --- | --- |
+| #1604 (12) | Het loopbaanprofiel blijft per speler buiten de save; `getStorySave` leidt er stappen uit af. Bewust gedrag, geen bug. | Een speler begint een loopbaan zelf (#431); voortgang is per speler (#429), niet van een opslagplek. | docs/STATEMACHINE-FIXES-13-12.md, "Bewust gedrag" |
+| #1604 (19) | Gezocht wordt nooit bewaard; elke lading begint rustig. Bewust gedrag. | Ontwerp "niet te snel politie": een lading mag geen achtervolging herstarten. | `scripts/gezocht_laden_test.mjs` |
+| #1612 | De releasegate heeft geen stille nooduitgang meer. `GDE_RELEASE_SKIP_GATE=1` werkt alleen met `GDE_RELEASE_SKIP_AKKOORD="<datum>: <reden>"`, het akkoord van de eigenaar. De poort op haperingen in `norm_check` komt pas na de cijfers van S01. | AGENTS.md zegt al dat de nooduitgang alleen met akkoord van de eigenaar mag; nu dwingt het script dat af en de reden komt in de uitvoer. | `scripts/release/skip_gate.mjs`, `desktop/release.sh`, `scripts/skip_gate_test.mjs` |
+| #1587 | Geen versietellers in vijftien bewaarmodules, maar een roulerende controle: elke tik van 2 s / 6 meet één sectie (winkel, verhaal, voortgang, huis, tellers, geld). Een volle ronde duurt nog steeds 2 s; een tik kost ongeveer een zesde. | Versietellers raken vijftien modules en de bewaartests; de roulerende controle verandert alleen `savegame.js` en is puur te testen. De meting in ms blijft voor S01. | `game/js/savecheck.js`, `scripts/savecheck_test.mjs` |
+| #1511 | Alle zes wereldtests zijn groen op de huidige main met een gebouwde wereld en `GDE_PROVINCE_SRC` (storyflow_nieuw 3794/3794, akte2_doelen 250, bridge_fixes, roadclosures 1094, underpass_audit 30/30, taxirit_clipping). Er is geen code voor nodig; CI slaat ze zonder wereld over en dat blijft zo. | De rode stand kwam van een ontbrekende wereld, daarna van `storyflow_nieuw` (inmiddels gerepareerd in golf15/golf18). | stand-comment in het issue |
+| #1601 | De auditrapporten worden niet gezocht. Per punt: 22 (ongegate `window.__`-haken, 111 stuks): blijft zo, want het is een lokale app en het beeld- en testharnas leest ze; een DEV-vlag zou de beeldservice breken. 24 (dode code): de poort staat groen (4 ongebruikte exports tegen budget 6). 26 (16-bit dier-id): geen protocolwijziging; het id wordt modulo 65.536 verstuurd en zoveel dieren leven nooit tegelijk. 14 en 15: alleen met een echte meting (S01). | Herhaling van de audit op de code, zoals de triage voorstelt. | stand-comment in het issue |
+| #1602 | CSP wordt afgedwongen (besluit: ja) zodra de console in Electron en web schoon is; dat is een Electron-run en blijft staan. Gebouwd: punt 13, een rem op het raden van het sessiewachtwoord (vijf fouten in 60 s, dan 30 s geen enkel wachtwoord, één rem per sessie) en een vergelijking zonder tijdsverschil. Punt 12 (join-poort) heeft al `minTussen`; 11, 14, 15, 16 tot 25 blijven open. | Punt 13 is puur en raakt geen protocol. | `game/js/net/wachtwoordrem.js`, `scripts/net_wachtwoordrem_test.mjs` |
+| #1298 | Een test die een bron als tekst leest wordt omgezet naar gedrag zodra de code een pure functie kan worden. Dit doet: de vluchtboot na de startscène van de heist (`bootNaScene`). De rest blijft een doorlopende jacht, per systeem een kleine nepwereld. | Een bronscan bewees niet dat de boot een koers kreeg; de gedragstest draait op een echte kaart. | `scripts/heist_onend_test.mjs`, `scripts/statecheck_test.mjs` |
+
+Niet gebouwd, met reden: zie de stand-comments in #1048, #1588, #1591, #1670, #1652, #1653, #1654, #1605, #1606, #1505, #1299, #1450.
