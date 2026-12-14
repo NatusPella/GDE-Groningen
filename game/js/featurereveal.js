@@ -50,7 +50,7 @@ export function subVisible(section, sub) {
 }
 
 // Kaartlagen en plekken (mapview.js): welke kaartsoorten wachten op het verhaal.
-const MARKER_RULE = { percelen: 'land', tekoop: 'land', standplaats: 'snack', voetbalclub: 'voetbal' };
+const MARKER_RULE = { percelen: 'land', tekoop: 'land', woningen: 'panden', standplaats: 'snack', voetbalclub: 'voetbal' };
 export const markerVisible = (layer) => (MARKER_RULE[layer] ? revealOpen(WORLD[MARKER_RULE[layer]]) : true);
 
 // Activiteiten (activities.js) die bij een loopbaan of een wereld horen en dus pas na het verhaal meedoen.

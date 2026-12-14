@@ -1254,7 +1254,8 @@ Elke speler kan inbreken, host en gast (#1401, ADR 0068): een woning op slot ope
 - Palen (golf 10): `woningMarkers` in `bezitwoningen.js` geeft alleen de woningen uit de eigen markt aan `planMarkers`; elke speler ziet de palen van zijn eigen woningen (medespelers zien jouw contracten niet, dus ook geen claim: huren is niet exclusief, het aanbod blijft voor iedereen).
 - Hoofdwoning als thuis (golf 10): `woonthuis.js` zet de hoofdwoning uit de eigen markt als thuis (kind pand) in `homebase.js`, per speler. De plek van het contract staat in de eigen save. Het fysieke thuis in `home.js` blijft de flat tot Homebase aanhangt; een gast heeft zijn eigen hoofdwoning, niemand beslist voor een ander waar die slaapt.
 - Verkopen en dagrapport (golf 10): een gekochte woning verkoop je voor 90% (`woningmarkt.verkoop`) en het geld gaat naar de eigen portemonnee; de betaalde huur staat in het eigen dagrapport (`huurInRapport`). Geen verlies buiten dat verschil, geen schuld, geen hostrecht.
-- Tests: `scripts/woningaanbod_test.mjs`, `scripts/woningmarkt_test.mjs`, `scripts/bezitwoningen_test.mjs`, `scripts/woonthuis_test.mjs`.
+- Kaartlaag Woningen (golf 13): `woningkaart.js` toont op het kaartscherm de woningen te koop (K) of te huur (H) uit de kaart zelf en de woningen uit de EIGEN markt (W, dik bij de hoofdwoning). Het aanbod volgt uit de id, dus iedere speler ziet dezelfde K- en H-markers; de W-markers komen uit de eigen save. Een medespeler of de host ziet jouw W-markers niet en niemand heeft een schakelaar voor een ander: de laag staat per speler in `mapfilters` (lokaal). Geen beloning, geen verlies, niets te herstellen bij wegvallen.
+- Tests: `scripts/woningaanbod_test.mjs`, `scripts/woningmarkt_test.mjs`, `scripts/bezitwoningen_test.mjs`, `scripts/woonthuis_test.mjs`, `scripts/woningkaart_test.mjs`.
 
 ### Audit 13-12: Samen spelen en veiligheid (golf 3, p26)
 
