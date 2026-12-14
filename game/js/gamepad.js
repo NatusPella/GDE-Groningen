@@ -677,6 +677,7 @@ function poll(now) {
 export function initGamepad(inp, w, h = {}) {
   if (typeof window === 'undefined' || input) return;
   input = inp;
+  inp.padReset = () => { if (active) releaseAll(); }; // input.reset() laat ook de toetsherhaling en heldAction van de controller los
   world = w;
   hooks = h;
   onSettingsChange((st, key) => {
