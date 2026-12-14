@@ -166,6 +166,15 @@ export function mergeVerdict(uitslagen, opts = {}) {
 const GATE_NEUTRAL = /^(docs\/RELEASEGATE-[^/]+\.md|release\/owner-review\.json|release\/gate-bewijs\.json|release\/beeldregressie-bekeken\.json|CHANGELOG\.md)$/;
 const RELEASE_METADATA = /^(CHANGELOG\.md|desktop\/package\.json|desktop\/package-lock\.json|android\/package\.json|android\/package-lock\.json)$/;
 
+/** Fasen in een gate-rapport met `bewijs` van een andere commit dan het rapport zelf: die tellen niet. */
+export function bewijsAndereCommit(gate) {
+  const fouten = [];
+  for (const [fase, u] of Object.entries((gate && gate.stages) || {})) {
+    if (u && u.bewijs && u.bewijs.commit !== gate.commit) fouten.push(`fase ${fase}: bewijs van een andere commit (${String(u.bewijs.commit).slice(0, 10)}) dan het rapport (${String(gate.commit).slice(0, 10)})`);
+  }
+  return fouten;
+}
+
 /**
  * Keurt een bewaard gate-rapport tegen de huidige commit en het plan.
  * @param {object} gate inhoud van release-gate.json
@@ -187,6 +196,8 @@ export function verifyGate(gate, opts = {}) {
     if (alleenReleaseMeta) waarschuwingen.push(`de gate is op ${gate.commit.slice(0, 10)} gedaan; sindsdien zijn alleen ${alleenNeutraal ? 'gate-rapport- en documentatiebestanden' : 'release-metadata-bestanden'} gewijzigd (${sinds.length}: ${sinds.slice(0, 4).join(', ')})`);
     else problemen.push(`het gate-rapport is van commit ${String(gate.commit).slice(0, 10)}, HEAD is ${commit.slice(0, 10)}: opnieuw draaien`);
   }
+  // Bewijs per SHA (ADR 0071): een fase die uit `--stage=ci` komt, moet bij dezelfde commit horen als het rapport.
+  for (const f of bewijsAndereCommit(gate)) problemen.push(f);
   const vereist = requiredStages(gate.plan);
   if (!vereist.length) problemen.push('het gate-rapport heeft geen plan met verplichte fasen');
   for (const fase of vereist) {

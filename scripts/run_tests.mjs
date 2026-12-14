@@ -3,6 +3,7 @@
 //   --quick          snelle subset (geen check van alle JS, geen trage tests)
 //   --timeout=<sec>  per test (standaard 120, bij --quick 30)
 //   --only=<tekst>   alleen tests waarvan de naam de tekst bevat
+//   --tests=<a,b>    alleen deze testbestanden (exacte namen, komma); geen statische poorten. De releasegate draait zo de lokale rest naast een groene CI-run op dezelfde SHA (ADR 0071)
 //   --list           toon wat er zou draaien
 //   --shard=<i>/<n>  alleen deel i van n (CI-matrix, #1505): de tests worden verdeeld (trage eerst, om de beurt); de statische
 //                    poorten en de syntaxcheck draaien alleen in deel 1. Zonder --shard draait alles.
@@ -47,6 +48,7 @@ const opt = (n) => (args.find((a) => a.startsWith('--' + n + '=')) || '').split(
 const quick = flag('quick');
 const timeoutMs = (Number(opt('timeout')) || (quick ? 30 : 120)) * 1000;
 const only = opt('only');
+const alleenNamen = opt('tests') ? new Set(opt('tests').split(',').map((x) => x.trim()).filter(Boolean)) : null;
 const jobs = Math.max(1, Number(opt('jobs')) || 2);
 const jsonOut = opt('json');
 const gate = flag('gate');
@@ -227,6 +229,7 @@ async function main() {
   const tests = readdirSync(join(ROOT, 'scripts'))
     .filter((n) => /_test\.mjs$/.test(n) && !EXCLUDED.has(n) && !(quick && SLOW.has(n)))
     .filter((n) => !only || n.includes(only))
+    .filter((n) => !alleenNamen || alleenNamen.has(n))
     .sort()
     // deel i van n (#1505): trage tests eerst, dan om de beurt, zodat elk deel ongeveer evenveel trage tests krijgt
     .sort((a, b) => (SLOW.has(b) ? 1 : 0) - (SLOW.has(a) ? 1 : 0))
@@ -234,7 +237,7 @@ async function main() {
 
   if (flag('list')) { console.log(tests.join('\n')); return 0; }
 
-  if (!quick && !only && statisch) {
+  if (!quick && !only && !alleenNamen && statisch) {
     const files = ['game', 'scripts', 'desktop', 'web']
       .filter((d) => existsSync(join(ROOT, d)))
       .flatMap((d) => listFiles(join(ROOT, d), /\.(js|mjs|cjs)$/))
@@ -252,7 +255,7 @@ async function main() {
     console.log(`${bad ? 'FAIL   ' : 'PASS   '} node --check op ${files.length} bestanden, ${bad} fout`);
   }
 
-  if (!only && statisch) {
+  if (!only && !alleenNamen && statisch) {
     const v = await losse('voice_coverage.mjs --quiet', ['scripts/voice_coverage.mjs', '--quiet']);
     note('voice_coverage.mjs --quiet', v, classify(v));
     const ic = await losse('import_check.mjs', ['scripts/import_check.mjs']);
