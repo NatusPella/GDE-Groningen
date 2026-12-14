@@ -27,7 +27,7 @@ import { verzamelBallonnen, codeerBallonnen, leesBallonnen } from './multiplayer
 import { verzamelBussen, codeerBussen, leesBussen } from './multiplayerbussen.js';
 import { getLiveBussen } from './vehicle/buspop.js';
 import { codeerDressing, leesDressing, telDressing } from './multiplayerdressing.js';
-import { codeerInbraak, leesInbraak } from './multiplayerinbraak.js';
+import { codeerInbraak, leesInbraak, codeerBuit, leesBuit } from './multiplayerinbraak.js';
 import { codeerKapotslag, leesKapotslag, KAPOTSLAG_MAX_LEEFTIJD } from './kapotrichting.js';
 export { DIER_MAX_SCHAAL, veiligeDierSchaal };
 
@@ -99,6 +99,8 @@ export { leesGore, nieuweGore };
 export const MISC_INBRAAK = 22;
 // golf5-h1: hoe de kapotte props van de host kapotgingen (richting en snelheid, kapotrichting.js): de gast laat ze dezelfde kant op vallen. Nieuwe tag: een oudere gast slaat hem over.
 export const MISC_KAPOTSLAG = 23;
+// golf13 (#1401): welke buitplekken van een open woning al genomen zijn (multiplayerinbraak.js codeerBuit): wie als tweede in dezelfde woning komt pakt niets dubbel. Nieuwe tag: een oudere gast slaat hem over.
+export const MISC_INBRAAKBUIT = 24;
 
 const u8 = (v, lo = 0, hi = 255) => Math.min(hi, Math.max(lo, Math.round(v) | 0));
 const hexNaarRgb = (h, d) => {
@@ -236,6 +238,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   st(MISC_DRESSING, codeerDressing(world.stadDressing), !telDressing(world.stadDressing));
   // de woningen waar ingebroken is (#1401): een leeg stukje ruimt bij de gast op (de lijst valt weg)
   const ibk = world.inbraakGeopend instanceof Map ? world.inbraakGeopend : null; st(MISC_INBRAAK, codeerInbraak(ibk), !ibk || !ibk.size);
+  const ibb = codeerBuit(world); st(MISC_INBRAAKBUIT, ibb, ibb[0] === 0);
   // hoe wat net kapotging viel (golf5-h1): een leeg stukje als er niets nieuws is
   st(MISC_KAPOTSLAG, codeerKapotslag(recenteBreuk), !recenteBreuk.length);
   geheugen.n++;
@@ -987,6 +990,12 @@ export function standInbraak(stand, nu) {
   const m = versStuk(stand, MISC_INBRAAK, nu);
   if (!m) return null;
   return m.inbraak !== undefined ? m.inbraak : (m.inbraak = leesInbraak(m.data));
+}
+// De genomen buit per woning (golf13): Map pandzaad -> mask, of null zonder vers stukje
+export function standInbraakBuit(stand, nu) {
+  const m = versStuk(stand, MISC_INBRAAKBUIT, nu);
+  if (!m) return null;
+  return m.inbraakbuit !== undefined ? m.inbraakbuit : (m.inbraakbuit = leesBuit(m.data));
 }
 // Alle doelen voor kaart en minimap van een gast; zonder doelenbericht (oudere host) het ene doel uit de snapshot
 export function gastDoelen(world) {

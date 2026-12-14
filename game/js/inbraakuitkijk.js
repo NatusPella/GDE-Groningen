@@ -24,11 +24,14 @@ export const UITKIJK_TEKST = {
 
 // Wie opende wanneer welke woning (alleen de host houdt dit bij; geen opslag, een nieuwe sessie begint leeg)
 const MAX_INBREKERS = 8;
-export function noteInbreker(world, slot, seed, nu) {
+// plek: waar de inbreker stond toen hij de deur opende (de deur van de woning). Binnen een interieur loopt de inbreker tot 18 m diep in het pand
+// (dezelfde plek in de wereld, geen aparte ruimte): de uitkijk buiten telt de afstand tot de deur ook, niet alleen tot de inbreker zelf.
+export function noteInbreker(world, slot, seed, nu, plek = null) {
   if (!(slot >= 0) || !Number.isFinite(seed)) return;
   const m = world.inbraakDoor instanceof Map ? world.inbraakDoor : (world.inbraakDoor = new Map());
   if (!m.has(slot) && m.size >= MAX_INBREKERS) m.delete(m.keys().next().value);
-  m.set(slot, { seed: seed >>> 0, t: Number.isFinite(nu) ? nu : 0 });
+  const ok = plek && Number.isFinite(plek.x) && Number.isFinite(plek.y);
+  m.set(slot, { seed: seed >>> 0, t: Number.isFinite(nu) ? nu : 0, ...(ok ? { x: plek.x, y: plek.y } : null) });
 }
 // De inbrekers die dit seintje raakt: niet de uitkijk zelf, recent, en binnen bereik. pos(slot) geeft { x, y } of null.
 export function kiesInbrekers(world, van, pos, nu, reach = UITKIJK_REACH) {
@@ -39,7 +42,9 @@ export function kiesInbrekers(world, van, pos, nu, reach = UITKIJK_REACH) {
   for (const [slot, r] of m) {
     if (slot === van || nu - r.t > UITKIJK_GELDIG_S) continue;
     const q = pos(slot);
-    if (q && Number.isFinite(q.x) && Number.isFinite(q.y) && Math.hypot(q.x - ik.x, q.y - ik.y) <= reach) uit.push({ slot, seed: r.seed });
+    const naarInbreker = q && Number.isFinite(q.x) && Number.isFinite(q.y) ? Math.hypot(q.x - ik.x, q.y - ik.y) : Infinity;
+    const naarDeur = Number.isFinite(r.x) && Number.isFinite(r.y) ? Math.hypot(r.x - ik.x, r.y - ik.y) : Infinity; // de inbreker kan diep in het pand staan
+    if (Math.min(naarInbreker, naarDeur) <= reach) uit.push({ slot, seed: r.seed });
   }
   return uit;
 }

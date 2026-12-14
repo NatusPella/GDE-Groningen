@@ -94,7 +94,19 @@ const src = (f) => fs.readFileSync(new URL('../../game/js/' + f, import.meta.url
 t('bedrading: toets, bewoner, host en gast kennen de uitkijk', () => {
   assert.ok(src('main.js').includes('tryUitkijk(world)') && src('coopgastlokaal.js').includes('tryUitkijk(world)'), 'host en gast drukken H');
   assert.ok(src('inbraak.js').includes('bewonerAfgeleid(b, dt)') && src('inbraak.js').includes('!afgeleid &&'), 'een afgeleide bewoner ziet je niet');
-  assert.ok(src('inbraak.js').includes('noteInbreker(w, 0, seed, w.time)'), 'de host als inbreker staat in de lijst');
+  assert.ok(src('inbraak.js').includes('noteInbreker(w, 0, seed, w.time, hoofdspeler(w))'), 'de host als inbreker staat in de lijst');
   assert.ok(src('coopnet.js').includes("case 'uitkijk':") && src('coopnet.js').includes("case 'uitkijkant':"));
 });
+// golf13: de uitkijk vindt de inbreker ook diep in het pand (binnen een interieur, dezelfde plek in de wereld): de deur telt mee
+{
+  const w = {}; noteInbreker(w, 2, 22, 100, { x: 0, y: 0 });
+  const pos = (s) => ({ 1: { x: 20, y: 0 }, 2: { x: -UITKIJK_REACH + 5, y: 0 } }[s] || null); // 45 m van de inbreker maar 20 m van de deur
+  assert.deepEqual(kiesInbrekers(w, 1, pos, 110).map((r) => r.slot), [2], 'de deur van de woning telt: de inbreker staat diep in het pand');
+  const w2 = {}; noteInbreker(w2, 2, 22, 100);
+  assert.deepEqual(kiesInbrekers(w2, 1, pos, 110), [], 'zonder bekende deur telt alleen de inbreker zelf (zoals voorheen)');
+  const w3 = { time: 5 }; verwerkInbraak(w3, 2, inbraakEvent('open', 77), { pos: () => ({ x: 3, y: 4 }) });
+  assert.deepEqual([w3.inbraakDoor.get(2).x, w3.inbraakDoor.get(2).y], [3, 4], 'de host onthoudt de deurplek van de gast');
+  assert.match(fs.readFileSync(new URL('../../game/js/coopnet.js', import.meta.url), 'utf8'), /verwerkInbraak\(world, van, body, \{ zetWantedVan, wantedVan, pos:/);
+  n++;
+}
 console.log(`inbraakuitkijk_test: ${n} tests ok`);

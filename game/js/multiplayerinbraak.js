@@ -27,6 +27,7 @@ export function wisInbraak(world) {
   if (world.inbraakGeopend instanceof Map) world.inbraakGeopend.clear();
   if (world.inbraakGenomen instanceof Map) world.inbraakGenomen.clear();
   if (world.inbraakDoor instanceof Map) world.inbraakDoor.clear();
+  if (world.inbraakBuren instanceof Map) world.inbraakBuren.clear();
   world.inbraakEpoch = ((world.inbraakEpoch | 0) + 1) | 0;
 }
 
@@ -60,9 +61,44 @@ export function leesInbraak(b) {
 }
 
 // Het event van een gast naar de host.
-export const inbraakEvent = (a, seed) => ({ k: 'inbraak', a: a === 'neer' ? 'neer' : a === 'politie' ? 'politie' : 'open', s: seed >>> 0 });
+export const inbraakEvent = (a, seed, plek) => {
+  const e = { k: 'inbraak', a: a === 'neer' ? 'neer' : a === 'politie' ? 'politie' : a === 'buit' ? 'buit' : 'open', s: seed >>> 0 };
+  if (e.a === 'buit') e.i = plek | 0; // welke buitplek (0 tot BUIT_PLEKKEN) de speler pakte
+  return e;
+};
 
-// De host verwerkt het event van gast `van` (plek 1 en hoger). deps: { zetWantedVan, wantedVan }. Geeft true als het bericht klopte.
+// Buit eerlijk delen (#1401, golf13): wat een speler uit een woning pakt is weg voor de andere inbreker daar (geen dubbele buit). De
+// genomen plekken zijn wereldtoestand zoals de open woning: de host houdt de Set per pandzaad bij (genomenVan) en stuurt ze als stukje
+// MISC_INBRAAKBUIT mee; een gast meldt zijn eigen greep met het event 'buit'. De waarde van wat je pakt blijft van wie het pakt (per speler, #429).
+export const BUIT_PLEKKEN = 8; // meer dan BUIT_MAX_PER_WONING (5): een mask in een byte
+// Map pandzaad -> Set -> bytes: u8 n, dan n keer u32 pandzaad (BE) + u8 mask (bit k = plek k genomen). Lege Sets vallen weg.
+export function codeerBuit(world) {
+  const m = world && world.inbraakGenomen instanceof Map ? world.inbraakGenomen : new Map();
+  const lijst = [];
+  for (const [s, set] of m) { let mask = 0; for (const k of set) if (k >= 0 && k < BUIT_PLEKKEN) mask |= 1 << k; if (mask) lijst.push([s, mask]); }
+  const l = lijst.slice(-MAX_INBRAAK);
+  const b = new Uint8Array(1 + l.length * 5), v = new DataView(b.buffer);
+  b[0] = l.length;
+  l.forEach(([s, mask], i) => { v.setUint32(1 + i * 5, s >>> 0); b[5 + i * 5] = mask; });
+  return b;
+}
+// bytes -> Map pandzaad -> mask, of null bij een kapot stukje
+export function leesBuit(b) {
+  if (!(b instanceof Uint8Array) || b.length < 1) return null;
+  const n = b[0];
+  if (n > MAX_INBRAAK || b.length !== 1 + n * 5) return null;
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), m = new Map();
+  for (let i = 0; i < n; i++) m.set(v.getUint32(1 + i * 5), b[5 + i * 5]);
+  return m;
+}
+// Een mask van de host erbij zetten in de eigen Set (alleen erbij: een pak raakt nooit weer los). Geeft het aantal nieuwe plekken.
+export function voegBuitSamen(world, seed, mask) {
+  const set = genomenVan(world, seed); let nieuw = 0;
+  for (let k = 0; k < BUIT_PLEKKEN; k++) if ((mask >> k) & 1 && !set.has(k)) { set.add(k); nieuw++; }
+  return nieuw;
+}
+
+// De host verwerkt het event van gast `van` (plek 1 en hoger). deps: { zetWantedVan, wantedVan, pos(slot) }. Geeft true als het bericht klopte.
 const POLITIE_NIVEAU = 3;
 // Een gast mag niet onbeperkt woningen openzetten (de lijst is begrensd: de oudste valt weg, dus spam sluit andermans woningen; audit 13-12,
 // bevinding 19): een emmer per plek met één klok (world.time), 8 berichten vol en 0,5 per seconde erbij.
@@ -78,8 +114,16 @@ export function inbraakRateOk(world, van, nu) {
 }
 export function verwerkInbraak(world, van, body, deps = {}) {
   if (!body || !(van >= 1) || !Number.isFinite(body.s)) return false;
+  if (body.a === 'buit') {
+    // alleen in een woning die open is, en een eigen emmer: een gast die vijf buitplekken snel pakt mag de woningen niet blokkeren
+    const k = body.i;
+    if (!Number.isInteger(k) || k < 0 || k >= BUIT_PLEKKEN || !((inbraakMap(world).get(body.s >>> 0) || 0) >= I_OPEN)) return false;
+    if (!inbraakRateOk(world, 'b' + van, world.time)) return false;
+    genomenVan(world, body.s).add(k);
+    return true;
+  }
   if (!inbraakRateOk(world, van, world.time)) return false;
-  if (body.a === 'open') { zetInbraak(world, body.s, I_OPEN); noteInbreker(world, van, body.s, world.time); return true; }
+  if (body.a === 'open') { zetInbraak(world, body.s, I_OPEN); noteInbreker(world, van, body.s, world.time, deps.pos ? deps.pos(van) : null); return true; }
   if (body.a === 'neer') { zetInbraak(world, body.s, I_NEER); return true; }
   if (body.a === 'politie') {
     if (deps.zetWantedVan) deps.zetWantedVan(world, van, Math.max(POLITIE_NIVEAU, deps.wantedVan ? deps.wantedVan(world, van) : 0)); // alleen het niveau van deze gast

@@ -7,8 +7,8 @@
 // gast meldt ze met het event 'inbraak', de host stuurt de lijst als MISC_INBRAAK mee in het EXTRA-bericht); het gezocht-niveau is per speler; de buit
 // gaat in de eigen portemonnee van wie hem pakt. Twee spelers mogen tegelijk in dezelfde woning zijn.
 import { hoofdspeler, isGast } from './players.js';
-import { standInbraak } from './coopextra.js';
-import { zetInbraak, inbraakMap, genomenVan, I_OPEN, I_NEER } from './multiplayerinbraak.js';
+import { standInbraak, standInbraakBuit } from './coopextra.js';
+import { zetInbraak, inbraakMap, genomenVan, voegBuitSamen, I_OPEN, I_NEER } from './multiplayerinbraak.js';
 import { toWorld } from './interiorframe.js';
 import { Pedestrian, setPedPose } from './pedestrians.js';
 import { reportCrime } from './crime.js';
@@ -22,6 +22,7 @@ import {
   buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
+import { noteOntdekt } from './inbraakburen.js'; // de buren herkennen je: elke ontdekte inbraak in dezelfde buurt weegt zwaarder (per speler)
 import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVoor, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
 const huizen = new WeakMap(); // pand -> { open, pick, pogingen, bewoner, ped, buit, genomen, lawaai, kickT, gezien }
@@ -44,9 +45,9 @@ const uitkijkPost = new Map();
 export function inbraakUitkijkOntvang(seed, a, nu = 0) { if (uitkijkPost.size > 8) uitkijkPost.clear(); uitkijkPost.set(seed >>> 0, { a, t: nu }); }
 
 // Samen spelen: een gast meldt aan de host (coopnet.js zet w.coopInbraakStuur); de host en een alleenspeler zetten het in de eigen wereld.
-function deel(w, a, seed) {
-  if (a === 'open') { zetInbraak(w, seed, I_OPEN); if (!isGast(w)) noteInbreker(w, 0, seed, w.time); } else if (a === 'neer') zetInbraak(w, seed, I_NEER);
-  if (isGast(w) && typeof w.coopInbraakStuur === 'function') { try { w.coopInbraakStuur(a, seed); } catch (e) { devWarn('inbraak', e); /* het net mag de inbraak niet breken */ } }
+function deel(w, a, seed, plek) {
+  if (a === 'open') { zetInbraak(w, seed, I_OPEN); if (!isGast(w)) noteInbreker(w, 0, seed, w.time, hoofdspeler(w)); } else if (a === 'neer') zetInbraak(w, seed, I_NEER);
+  if (isGast(w) && typeof w.coopInbraakStuur === 'function') { try { w.coopInbraakStuur(a, seed, plek); } catch (e) { devWarn('inbraak', e); /* het net mag de inbraak niet breken */ } }
 }
 function gezocht(w, ls) {
   if (isGast(w)) deel(w, 'politie', ls.plan.seed); // de host zet het niveau van deze gast (coopgezocht.js)
@@ -121,6 +122,7 @@ export function inbraakTik(w, ls, dt, ctx) {
   w.inbraakGun = gunActief(w, ctx.combat);
   // wat een andere speler al deed: de open woning en de neergeslagen bewoner (host: de eigen lijst; gast: het EXTRA-bericht van de host)
   if (isGast(w)) { const l = standInbraak(w.coopExtra, w.time || 0); if (l) for (const [s, t] of l) zetInbraak(w, s, t); }
+  if (isGast(w)) { const bl = standInbraakBuit(w.coopExtra, w.time || 0); if (bl) for (const [s, mask] of bl) voegBuitSamen(w, s, mask); } // wat de ander al pakte is ook hier weg
   const gedeeld = inbraakMap(w).get(ls.plan.seed >>> 0) || 0;
   if (gedeeld >= I_OPEN && !h.open) { h.open = true; h.pick = null; }
   if (gedeeld >= I_NEER && h.bewoner.fase !== 'neer') { bewonerNeer(h.bewoner); legNeer(w, h.ped); }
@@ -211,12 +213,20 @@ export function inbraakTik(w, ls, dt, ctx) {
         meld(w, INBRAAK_TEKST.politie, 4);
         gezocht(w, ls);
         noteWantedWhy(w, 'inbraakBewoner');
+        burenHerkennen(w, ls);
       }
     }
   }
 }
 
 const S_nu = (w) => w.time || 0;
+
+// De buren van deze buurt hebben de politie zien komen: hoe vaker in dezelfde buurt, hoe dieper de deuk in je eigen naam.
+function burenHerkennen(w, ls) {
+  const fr = ls.plan.frame, r = noteOntdekt(w, fr.ox, fr.oy, ls.plan.seed, S_nu(w));
+  if (r.tekst) meld(w, r.tekst, 4);
+  try { if (r.rep) changeReputation(r.rep, w); } catch (e) { devWarn('inbraak', e); /* een fout in de naam mag de inbraak niet breken */ }
+}
 
 // ---- het lockpickbalkje (DOM) ---------------------------------------------------------------------------------------------------
 let balk = null, cssGeladen = false;
@@ -249,11 +259,12 @@ export function inbraakBuitSpots(w, ls, grid, reach) {
 
 export function inbraakBuitNeem(w, ls, spot) {
   const h = huizen.get(ls.b);
-  if (!h || spot.k == null || h.genomen.has(spot.k)) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
+  if (!h || spot.k == null || h.genomen.has(spot.k)) { meld(w, INBRAAK_TEKST.leeg, 2.4); if (spot) spot.leeg = true; return true; } // al weg (ook door een medespeler): de plek is leeg
   const item = h.buit[spot.k];
   if (!item) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
   if (afgesproken(h.bewoner)) { meld(w, GESPREK_TEKST.afspraak, 3); return true; } // je kocht je los: de buit blijft liggen
   h.genomen.add(spot.k);
+  deel(w, 'buit', ls.plan.seed, spot.k); // de ander ziet deze plek nu leeg (host: via het EXTRA-bericht)
   try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }
   const schoon = isSchoneKlus({ luid: h.luid, fase: h.bewoner.fase, gezien: h.gezien }); // #1625: netjes werken betaalt de helft meer, per speler
   const waarde = buitWaarde(item.waarde, schoon);
