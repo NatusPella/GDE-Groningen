@@ -252,7 +252,7 @@ function machinepark(b, geld) {
     `<div class="bd-toetsen">${[['E', 'instappen of koppelen'], ['G', 'aftakas'], ['T', 'heffen'], ['X', 'loskoppelen'], ['R', 'tanken']].map(([k, t]) => `<span><span class="m-kc">${k}</span>${t}</span>`).join('')}</div>` +
     `<p class="lb-titel"><b>Je machinepark</b></p>${rijen}` +
     `<p class="lb-titel"><b>Machines</b></p>${cat(PC_MACHINES())}<p class="lb-titel"><b>Werktuigen</b></p>${cat(PC_WERKTUIGEN())}` +
-    `<p class="lb-titel"><b>Voor het loonwerk van de bijbaan</b></p>${meerHtml('De bijbaan Eigen boerderij huurt een machine per klus; koop je hem, dan werk je zonder huur en met meer ruimte in de rij.', 'Uitleg loonwerk')}${ploegen}` +
+    `<p class="lb-titel"><b>Voor het loonwerk van de bijbaan</b></p>${meerHtml('De bijbaan Eigen boerderij huurt een machine per ronde; koop je hem, dan werk je zonder huur en met meer ruimte in de rij.', 'Uitleg loonwerk')}${ploegen}` +
     `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>`;
 }
 const fpSleutelCat = (id) => { const c = PC.MACHINE_CATALOGUS[id]; return c ? (c.soort === 'machine' ? `m:${id}` : `w:${c.type}`) : ''; };

@@ -65,7 +65,7 @@ export const STORY_STEPS = [
   s('h1-vismarkt', 1, 'stad', 'Loop met Tessa over de Vismarkt naar het Martinikerkhof.', 'Een grap van drie seconden: een radiospot van Us Mem Snacks en een bord Vrije standplaats op de Vismarkt; Tessa zou daar wel willen staan.', null, 'Er gaat een Fries snackbedrijf rond (Us Mem Snacks) en op de Vismarkt hangt een bord Vrije standplaats, aan te vragen bij een Commissie.', {}),
   s('M01', 1, 'stad', 'Rij voor Berend zijn bakkie door de stad zonder een kras.', 'De eerste kleine overwinning en de eerste euro\'s; Berend vertelt over een Fries in een blauw colbert die contant een bakkie wilde kopen.', 'Berend', 'Rijden loont, en een onbekende Fries wil ergens contant mee betalen.', keep),
   ...diepteBeginPlan(s, 'h1x-bakkie', 'h1x-bakkierit'),
-  s('N1', 1, 'stad', 'Draag de kopieermachine de trap op voor Sjabbe.', 'De eerste bijbaan: klussen, dertig euro en een man die niets vraagt.', 'Sjabbe', 'Een klus levert geld op; Sjabbe is iemand die je kunt vragen.', { ...keep, unlocks: 'klussen' }),
+  s('N1', 1, 'stad', 'Draag de kopieermachine de trap op voor Sjabbe.', 'De eerste bijbaan: klusjes, dertig euro en een man die niets vraagt.', 'Sjabbe', 'Een klusje levert geld op; Sjabbe is iemand die je kunt vragen.', { ...keep, unlocks: 'klussen' }),
   ...diepteBeginPlan(s, 'h1x-kopieer'),
   s('N3', 1, 'westerkwartier', 'Breng soep naar Beppe in het Westerkwartier.', 'De eerste verkenning buiten de stad; Beppe ontmoet Tessa en zegt: Jullie zijn vrienden.', 'Beppe', 'Beppe is Tammo\'s Friese oma en haar keuken is een plek om langs te komen.', { ...keep, decision: 'keep', note: 'locatie binnen de provinciegrens' }),
   ...diepteBeginPlan(s, 'h1x-verken'),

@@ -590,6 +590,12 @@
       "term": "Firefox",
       "file": "platformnaam.js",
       "why": "foutrapport (#1610): de naam van het besturingssysteem of de browser uit de user-agent, voor de ontwikkelaar die het rapport leest; geen speltekst, geen reclame, geen parodie"
+    },
+    {
+      "rule": "bijbaan-klus",
+      "file": "CHANGELOG.md",
+      "ctx": "bijbaan of klus",
+      "why": "de changelog-regel over #1657 noemt de twee woorden zelf; het is geen speltekst (besluit 0.72 in docs/BESLUITEN-0.72.md)"
     }
   ]
 }
