@@ -11,6 +11,7 @@ const ZONDER_KNOP = {
   u: 'geluid aan/uit staat ook in Instellingen',
   0: 'alternatief voor Backspace (dienblad leeg), die heeft wel een knop',
   h: 'toeteren te voet heeft geen knop (eigenaarsbesluit); in voertuigen wel (X)',
+  '-': 'snelheid vasthouden (speedlimit.js) heeft nog geen padknop: de knopindeling staat vol; open bij #1664',
 };
 const SPECIAL = new Set(['escape', 'enter']);
 
