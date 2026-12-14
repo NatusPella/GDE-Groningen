@@ -146,5 +146,18 @@ ok(!S.speechState().talking && S.musicDuck() === 0, 'extend is capped: the chann
 S.extend(inf, NaN);
 ok(!S.speechState().talking, 'a NaN extend is ignored');
 
+// #1604 (39): een lading stopt het lopende fragment; een gewone reset laat het geluid met rust
+{
+  S.resetSpeech(); let weg = 0;
+  S.begin('mission', 5, { stop: () => weg++ });
+  S.resetSpeech();
+  ok(weg === 0 && !S.speechState().talking, 'resetSpeech zonder stop wist alleen de toestand');
+  S.begin('mission', 5, { stop: () => weg++ });
+  S.resetSpeech({ stop: true });
+  ok(weg === 1 && !S.speechState().talking, 'resetSpeech met stop laat het fragment ophouden');
+  const bron = (await import('node:fs')).readFileSync(new URL('../game/js/speech.js', import.meta.url), 'utf8');
+  ok(bron.includes("onReset('load', 'spraak'"), 'speech.js meldt zich aan bij lifecycle voor een lading');
+}
+
 console.log(`${n - fails}/${n} speech rules ok`);
 process.exit(fails ? 1 : 0);

@@ -23,6 +23,7 @@
 //   silence; music ducks while anyone talks.
 
 import { SPEECH_PRIO, cutsHold, cutsClip, mayShow } from './hudbus.js';
+import { onReset } from './lifecycle.js';
 
 // the classes, the gaps and the rule of who may cut whom are in hudbus.js (mayShow('speech', ...))
 export const PRIO = SPEECH_PRIO;
@@ -46,13 +47,17 @@ const history = [];
 
 export function setSpeechClock(fn) { clock = fn; }
 
-export function resetSpeech() {
+// opties.stop: laat ook het lopende fragment ophouden (een lading: de stem van de vorige stand praat niet door).
+export function resetSpeech(opties = {}) {
+  const lopend = cur;
   cur = null;
   lastEnd = -Infinity;
   holds = new Map();
   queue = [];
   history.length = 0;
+  if (opties.stop && lopend && typeof lopend.stop === 'function') { try { lopend.stop(); } catch (e) { history.push({ ev: 'stop-fout', msg: String(e && e.message) }); } }
 }
+onReset('load', 'spraak', () => resetSpeech({ stop: true })); // #1604 (39): spraak na laden
 
 function note(ev, cls, extra) {
   history.push({ t: +clock().toFixed(2), ev, cls, ...extra });
