@@ -3620,6 +3620,14 @@
    "scope": "apparaat",
    "reden": "Vlag dat de uitnodiging om de app te downloaden in het hoofdmenu van de webversie is weggeklikt; geen spelstaat."
   },
+  "beginschermBezoeken": {
+   "scope": "apparaat",
+   "reden": "Telling van starts in de browser voor de beginschermwenk; geen spelstaat."
+  },
+  "beginschermGezien": {
+   "scope": "apparaat",
+   "reden": "Vlag dat de beginschermwenk is weggeklikt; geen spelstaat."
+  },
   "menuPlekken": {
    "scope": "apparaat",
    "reden": "Menuachtergronden gezien."

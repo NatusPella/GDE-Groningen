@@ -187,6 +187,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | `gallery` | apparaat | Fotogalerij. |
 | `eventsSeen` | apparaat | Evenementen gezien. |
 | `downloadUitnodiging` | apparaat | Vlag dat de uitnodiging om de app te downloaden in het hoofdmenu van de webversie is weggeklikt; geen spelstaat. |
+| `beginschermBezoeken` | apparaat | Telling van starts in de browser voor de beginschermwenk; geen spelstaat. |
+| `beginschermGezien` | apparaat | Vlag dat de beginschermwenk is weggeklikt; geen spelstaat. |
 | `menuPlekken` | apparaat | Menuachtergronden gezien. |
 | `coopSession` | apparaat | Laatste modus en verbindingscode; geen verhaal. |
 | `nieuwVerhaal` | apparaat | Oude sleutel, niets leest hem. |

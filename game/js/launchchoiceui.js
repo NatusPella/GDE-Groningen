@@ -15,6 +15,7 @@ import { updateStand, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // men
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { openMelding } from './reportlink.js';
+import { wenkVoorMenu, wenkGezien } from './beginschermwenk.js';
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload, uitnodigingMag, uitnodigingGezien } from './downloadlink.js';
 
 
@@ -111,7 +112,7 @@ const DESKTOP_HM = typeof window !== 'undefined' && window.gdeDesktop && window.
 
 const kleinRijHtml = (x, i) => `<button type="button" class="sp-meld" data-hm="${x.id}" data-i="${i}" title="${esc(x.uitleg)}">${icoon(x.icoon, { cls: 'sp-ic sp-ic--klein' })}<span>${esc(x.label)}</span></button>`;
 
-export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = '', uitnodiging = false } = {}) {
+export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = '', uitnodiging = false, wenk = null } = {}) {
   const regels = heldRegels(summary);
   const ic = (n, cls = 'sp-ic') => icoon(n, { cls });
   const held = items.find((x) => x.held);
@@ -125,6 +126,7 @@ export function hoofdmenuHtml({ items, summary, thumb, melding = '', versie = ''
     `<div class="sp-logo"><span class="sp-logo__mark">GDE</span><div><span class="sp-logo__sign">Groningen</span><small>Zomer vol misdaad</small></div></div>${heldHtml}` +
     `<div class="sp-keuzes" role="menu">${rest.map(([x, i]) => rij(x, i)).join('')}</div><p class="sp-hulp sp-hm-melding" role="status" data-hm-melding>${esc(melding)}</p>` +
     (uitnodiging ? `<p class="sp-dl-uitnodiging" data-hm-uitnodiging role="note"><button type="button" class="sp-dl-link" data-dl-uitnodiging>${esc(DOWNLOAD_TEKST.uitnodiging)}</button><button type="button" class="sp-dl-sluit" data-dl-sluit aria-label="${esc(DOWNLOAD_TEKST.sluit)}" title="${esc(DOWNLOAD_TEKST.sluit)}">×</button></p>` : '') +
+    (wenk ? `<p class="sp-dl-uitnodiging" data-hm-wenk role="note"><span>${esc(wenk.tekst)}</span><button type="button" class="sp-dl-sluit" data-wenk-sluit aria-label="${esc(DOWNLOAD_TEKST.sluit)}" title="${esc(DOWNLOAD_TEKST.sluit)}">×</button></p>` : '') +
     (klein ? `<div class="sp-meldrij">${klein}</div>` : '') +
     `<div class="sp-menu__hints"><div class="hints"><span>${keyTextHtml('{ARROWS} kiezen')}</span><span>${keyTextHtml('{ENTER} doen')}</span></div></div>` +
     `<div class="sp-menu__voet"><span class="sp-pegi" aria-label="Vanaf 18 jaar">18</span><span>${esc(versie)}</span></div></aside></div></div>`;
@@ -149,11 +151,12 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   const metSave = heeftSave && !!summary;
   const web = !DESKTOP_HM && hasDownloadPage();
   const uitnodiging = web && uitnodigingMag();
+  const wenk = !DESKTOP_HM ? wenkVoorMenu() : null; // #1610: telefoon in de browser: zet het spel op het beginscherm (schermvullend, de opslag blijft langer)
   const items = menuItems({ heeftSave: metSave, desktop: !!DESKTOP_HM, aantal, web, update: updateStand() });
   const thumb = summary ? readThumb(null, summary.slot) : '';
   const el = backdrop();
   el.classList.add('sp-hm');
-  el.innerHTML = hoofdmenuHtml({ items, summary, thumb, versie: MM.versionLabel(VV.VERSION, VV.BUILD_DEV), uitnodiging });
+  el.innerHTML = hoofdmenuHtml({ items, summary, thumb, versie: MM.versionLabel(VV.VERSION, VV.BUILD_DEV), uitnodiging, wenk });
   const knoppen = [...el.querySelectorAll('[data-hm]')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
   const melding = el.querySelector('[data-hm-melding]');
   let nu = startFocus(items, getSettings().startKeuze);
@@ -168,6 +171,8 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     uitn.querySelector('[data-dl-uitnodiging]').addEventListener('click', () => { if (!openDownload()) zegt('Downloaden openen lukte niet.'); uitnWeg(); });
     uitn.querySelector('[data-dl-sluit]').addEventListener('click', uitnWeg);
   }
+  const wenkEl = el.querySelector('[data-hm-wenk]');
+  if (wenkEl) wenkEl.querySelector('[data-wenk-sluit]').addEventListener('click', () => { wenkGezien(); wenkEl.remove(); zet(nu); });
   const sluit = (modus) => {
     window.removeEventListener('keydown', onKey, true);
     open = null;

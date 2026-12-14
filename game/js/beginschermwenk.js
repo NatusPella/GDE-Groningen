@@ -3,6 +3,8 @@
 // bewaart de browser de opslag langer. Dit is de pure beslissing: toon de wenk één keer na een paar bezoeken, nooit in de app, nooit op een computer.
 // Puur (win is window of een nep): scripts/beginschermwenk_test.mjs. De kaart zelf (tonen en onthouden dat hij gezien is) staat in de aanroeper.
 
+import { KEYS } from './storagekeys.js';
+
 export const WENK_MIN_BEZOEKEN = 2;
 
 const TEKST = {
@@ -33,4 +35,22 @@ export function beginschermWenk(win, { bezoeken = 0, gezien = false } = {}) {
   if (!(Number(bezoeken) >= WENK_MIN_BEZOEKEN)) return null;
   const s = soort(win);
   return s ? { soort: s, tekst: TEKST[s] } : null;
+}
+
+// De opslag eromheen (alleen op dit apparaat, geen speler- of sessiegegevens). De eerste aanroep van wenkVoorMenu per start telt één bezoek. Kapotte of geblokkeerde opslag geeft geen wenk en geen fout.
+const geteldIn = new WeakSet(); // een bezoek is een start van het spel, niet elke keer dat het hoofdmenu opengaat
+export function wenkVoorMenu({ win = (typeof window !== 'undefined' ? window : null), storage } = {}) {
+  let st = storage;
+  try { if (!st && win) st = win.localStorage; } catch (e) { st = null; }
+  if (!win || !st) return null;
+  let bezoeken = 0, gezien = false;
+  try {
+    bezoeken = Number(st.getItem(KEYS.beginschermBezoeken)) || 0;
+    if (!geteldIn.has(st)) { geteldIn.add(st); bezoeken = Math.min(bezoeken + 1, 999); st.setItem(KEYS.beginschermBezoeken, String(bezoeken)); }
+    gezien = !!st.getItem(KEYS.beginschermGezien);
+  } catch (e) { return null; }
+  return beginschermWenk(win, { bezoeken, gezien });
+}
+export function wenkGezien({ storage, win = (typeof window !== 'undefined' ? window : null) } = {}) {
+  try { (storage || win.localStorage).setItem(KEYS.beginschermGezien, '1'); return true; } catch (e) { return false; }
 }
