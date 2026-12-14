@@ -23,23 +23,25 @@
 },
 "Anita|Achter die trekker aan! Blijf erbij, ram hem als het kan. Niet schieten, er is kermis.": {
 "src": "anita/achter_die_trekker_aan_blijf_erb_5f3ed1c4.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Achter dij trekker aan! Blief der bie, ram hom as t kin. Nait schieten, der is kermis.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Achter die trekker aan! Blijf erbij, ram hem als het kan. Niet schieten, er is kermis.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Achter ze aan! Ram hem tot hij stilstaat, voordat hij op de trein staat. Niet op Tammo's auto schieten, hè!": {
 "src": "anita/achter_ze_aan_ram_hem_tot_hij_st_c0f23884.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Achter ze aan! Ram hom tot hai stilstait, veurdat hai op de trein stait. Nait op Tammo zien auto schieten, hè!",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Achter ze aan! Ram hem tot hij stilstaat, voordat hij op de trein staat. Niet op Tammo's auto schieten, hè!",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Alarm! Het kussen was een drukplaat. Rennen, ik haal de boot!": {
 "src": "anita/alarm_het_kussen_was_een_drukpla_e320454d.mp3",
@@ -65,13 +67,14 @@
 },
 "Anita|Alles binnen. Naar de kraam op de Grote Markt, en heel voorzichtig.": {
 "src": "anita/alles_binnen_naar_de_kraam_op_de_0feb8bbb.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Aals binnen. Noar de kraam op de Grote Markt, en hail veurzichtig.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Alles binnen. Naar de kraam op de Grote Markt, en heel voorzichtig.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Als Jelle de koffer loslaat, pakken wij hem. Op de quad. Schud de limo af en haal de sloot bij Uithuizen.": {
 "src": "anita/als_jelle_de_koffer_loslaat_pakk_89b4fad8.mp3",
@@ -361,13 +364,14 @@
 },
 "Anita|Daar vaart hij! Zwart skûtsje, rood zeil. Ga er vlak naast varen, dan spring je aan boord.": {
 "src": "anita/daar_vaart_hij_zwart_sku_tsje_ro_7bfa4263.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Doar vaart hai! Zwart skûtsje, rood zeil. Goa der vlak noast vaaren, dan spring je aan boord.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Daar vaart hij! Zwart skûtsje, rood zeil. Ga er vlak naast varen, dan spring je aan boord.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Daar vaart hij, het Reitdiep af! Zwart skûtsje, rood zeil. Ga er vlak naast varen, dan spring je aan boord. Tot de sluis, zei Klaas.": {
 "src": "anita/daar_vaart_hij_het_reitdiep_af_z_b269aa6d.mp3",
@@ -591,13 +595,14 @@
 },
 "Anita|De tankwagen blijft bij de Oosterpoort, voor de frituurpannen. Wij lopen verder.": {
 "src": "anita/de_tankwagen_blijft_bij_de_ooste_04cf0582.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "De tankwagen bliedt bie de Oosterpoort, veur de frituurpannen. Wie lopen verder.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "De tankwagen blijft bij de Oosterpoort, voor de frituurpannen. Wij lopen verder.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|De trein rijdt. Druk op spatie om naar de volgende wagon te springen.": {
 "src": "anita/de_trein_rijdt_druk_op_spatie_om_2d4f0e71.mp3",
@@ -687,6 +692,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Anita|Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.": {
+"src": "anita/drie_camera_s_in_de_gang_wacht_t_036e00e7.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Anita|Drie kuipen zout. Rennen naar de steiger, Klaas wacht.": {
 "src": "anita/drie_kuipen_zout_rennen_naar_de__49418607.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -755,13 +771,14 @@
 },
 "Anita|Durk en Douwe steken per ongeluk hun vuurwerk aan! Blijf bij de kraam en stap opzij als er een pijl aankomt.": {
 "src": "anita/durk_en_douwe_steken_per_ongeluk_95319b7c.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Durk en Douwe steken per ongeluk heur vuurwark aan! Blief bie de kraam en stap opzied as der n pijl aankomt.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Durk en Douwe steken per ongeluk hun vuurwerk aan! Blijf bij de kraam en stap opzij als er een pijl aankomt.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.": {
 "src": "anita/edzo_opent_de_brug_op_afstand_me_4851d089.mp3",
@@ -897,23 +914,25 @@
 },
 "Anita|Eerst mosterd. Echte Groninger, bij Nait Duur.": {
 "src": "anita/eerst_mosterd_echte_groninger_bi_6d335868.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Aarst mosterd. Echte Grunneger, bie Nait Duur.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Eerst mosterd. Echte Groninger, bij Nait Duur.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Eieren achterin. Rustig rijden, niet remmen als een pion. Door naar de bakker.": {
 "src": "anita/eieren_achterin_rustig_rijden_ni_0621327e.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Aaien achteran. Rustig rieden, nait remmen as n pion. Deur noar de bakker.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"input": "Eieren achterin. Rustig rijden, niet remmen als een pion. Door naar de bakker.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Even stilstaan, anders kan er niemand in.": {
 "src": "anita/even_stilstaan_anders_kan_er_nie_0fcea23e.mp3",
@@ -1060,13 +1079,14 @@
 },
 "Anita|Henk heeft de auto klaargezet. Instappen, achter die trekker aan!": {
 "src": "anita/henk_heeft_de_auto_klaargezet_in_6f438d54.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Henk het de auto kloarzet. Instappen, achter dij trekker aan!",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Henk heeft de auto klaargezet. Instappen, achter die trekker aan!",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Henk zaagt een gat in de zijkant. Blijf bij de wagen tot het luik erin zit.": {
 "src": "anita/henk_zaagt_een_gat_in_de_zijkant_573b88df.mp3",
@@ -1158,13 +1178,14 @@
 },
 "Anita|Het piepje wordt sneller. Achter het station, bij de goederentrein. Perron 3.": {
 "src": "anita/het_piepje_wordt_sneller_achter__fe9a4987.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "t Piepje wordt gaauwer. Achter t station, bie de goederentrein. Perron 3.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Het piepje wordt sneller. Achter het station, bij de goederentrein. Perron 3.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Het tweede bolwerk. De duiven luisteren naar Tammo.": {
 "src": "anita/het_tweede_bolwerk_de_duiven_lui_4209ae51.mp3",
@@ -1210,6 +1231,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Anita|Hij loopt twee stappen achter je. Laat hem bellen en glip door.": {
+"src": "anita/hij_loopt_twee_stappen_achter_je_d9052204.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Callirrhoe",
+"input": "Hij loopt twee stappen achter je. Laat hem bellen en glip door.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Anita|Hij slingert! Durk krijgt de zenuwen.": {
 "src": "anita/hij_slingert_durk_krijgt_de_zenu_2eb83310.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -1234,13 +1266,14 @@
 },
 "Anita|Hij staat stil. Instappen, het vet is van ons. Van Grunn, bedoel ik.": {
 "src": "anita/hij_staat_stil_instappen_het_vet_61c1d3e8.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Hai stait still. Instappen, t vet is van ons. Van Grunn, bedoel ik.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Hij staat stil. Instappen, het vet is van ons. Van Grunn, bedoel ik.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Hij trekt al op! Langs het spoor naar de volgende overweg, daar gaat hij nog stapvoets.": {
 "src": "anita/hij_trekt_al_op_langs_het_spoor__3386bcb8.mp3",
@@ -1255,13 +1288,14 @@
 },
 "Anita|Hij valt!": {
 "src": "anita/hij_valt_b75cdc3a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Hai valt!",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Hij valt!",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Houd de deur van de kruitkelder met de kartonnen kanonnen. Jelles mannen komen in colberts.": {
 "src": "anita/houd_de_deur_van_de_kruitkelder__cc44a6c6.mp3",
@@ -1298,13 +1332,14 @@
 },
 "Anita|Ik fiets zelf, op mijn eigen fiets. Met bonnetje. Zie je op het kruispunt.": {
 "src": "anita/ik_fiets_zelf_op_mijn_eigen_fiet_1549adf6.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Ik fiets zulf, op mien aigen fiets. Mit bonnetje. Zist doe op t kruispunt.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Ik fiets zelf, op mijn eigen fiets. Met bonnetje. Zie je op het kruispunt.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Ik gooi een steentje in het water. Kijk, ze kijken allemaal de andere kant op.": {
 "src": "anita/ik_gooi_een_steentje_in_het_wate_fa5790ba.mp3",
@@ -1385,13 +1420,14 @@
 },
 "Anita|Instappen, Femke heeft hem voor ons klaargezet. De tankwagen staat bij de groothandel.": {
 "src": "anita/instappen_femke_heeft_hem_voor_o_236f3cf4.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Instappen, Femke het hom veur ons kloarzet. De tankwagen stait bie de groothandel.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Instappen, Femke heeft hem voor ons klaargezet. De tankwagen staat bij de groothandel.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Instappen, Tammo rijdt. Rustig.": {
 "src": "anita/instappen_tammo_rijdt_rustig_7b1e92a9.mp3",
@@ -1461,13 +1497,14 @@
 },
 "Anita|Instappen: de automaat ligt achterin, met mijn pas erin. Hij piept een beetje.": {
 "src": "anita/instappen_de_automaat_ligt_achte_0dda1f21.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Instappen: de automaat ligt achteran, mit mien pas der in. Hai piept n betje.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Instappen: de automaat ligt achterin, met mijn pas erin. Hij piept een beetje.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Jelle ligt in de sloot. Naar de bushalte, we hebben nog een bus te halen.": {
 "src": "anita/jelle_ligt_in_de_sloot_naar_de_b_8a4c1272.mp3",
@@ -1482,13 +1519,14 @@
 },
 "Anita|Jelle springt van boord! Aan wal, achter hem aan.": {
 "src": "anita/jelle_springt_van_boord_aan_wal__7c4de38f.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Jelle springt van boord! Aan wal, achter hom aan.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Jelle springt van boord! Aan wal, achter hem aan.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Jelles mannen staan op de wagon. Jelle belt: de auto redden of de bal houden. Niet allebei.": {
 "src": "anita/jelles_mannen_staan_op_de_wagon__0f9ae746.mp3",
@@ -1503,23 +1541,25 @@
 },
 "Anita|Jelmer heeft zijn auto laten staan. Instappen, ze rijden weg!": {
 "src": "anita/jelmer_heeft_zijn_auto_laten_sta_3eddcc5d.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Jelmer het zien auto loaten stoan. Instappen, ze rieden weg!",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Jelmer heeft zijn auto laten staan. Instappen, ze rijden weg!",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Jelmers chat zag een rode auto bij de Westerhaven. Erheen, en vraag rond.": {
 "src": "anita/jelmers_chat_zag_een_rode_auto_b_9e1e2a54.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Jelmer zien chat zag n rode auto bie de Westerhaven. Der hen, en vroag rond.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"input": "Jelmers chat zag een rode auto bij de Westerhaven. Erheen, en vraag rond.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Jij stuurt, ik kijk achterom. Schud die pliesie af en leg aan bij het station. Daar zijn we gewoon reizigers.": {
 "src": "anita/jij_stuurt_ik_kijk_achterom_schu_d355fddb.mp3",
@@ -1710,23 +1750,25 @@
 },
 "Anita|Naar de groothandel aan de Bornholmstraat. Daar laden Durk en Douwe de tankwagen vol.": {
 "src": "anita/naar_de_groothandel_aan_de_bornh_b2e83b9b.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Noar de groothandel aan de Bornholmstraat. Doar laden Durk en Douwe de tankwagen vol.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Naar de groothandel aan de Bornholmstraat. Daar laden Durk en Douwe de tankwagen vol.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Naar de huurboot. Het skûtsje gooit zo los.": {
 "src": "anita/naar_de_huurboot_het_sku_tsje_go_b0ce231a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Noar de huurboot. t Skûtsje gooit zo los.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"input": "Naar de huurboot. Het skûtsje gooit zo los.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Naar de sluis van Delfzijl, over de dijk. Eerste aan de sluis houdt de voorraden. Let op de zijwind en de schapen.": {
 "src": "anita/naar_de_sluis_van_delfzijl_over__f2ecbc57.mp3",
@@ -1741,13 +1783,14 @@
 },
 "Anita|Naar het helidek van Rotor Roelf, op Eelde.": {
 "src": "anita/naar_het_helidek_van_rotor_roelf_6bfee9fd.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Noar t helidek van Rotor Roelf, op Eelde.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Naar het helidek van Rotor Roelf, op Eelde.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Nee, die klikte niet. Voel maar.": {
 "src": "anita/nee_die_klikte_niet_voel_maar_f06c94ea.mp3",
@@ -1773,13 +1816,14 @@
 },
 "Anita|Nieuwe kleur, nieuw leven. Door naar Pand & Poen, Sjabbe wacht achterom.": {
 "src": "anita/nieuwe_kleur_nieuw_leven_door_na_73450ad0.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Nije kleur, nij leven. Deur noar Pand & Poen, Sjabbe wacht achterom.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Nieuwe kleur, nieuw leven. Door naar Pand & Poen, Sjabbe wacht achterom.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Nog eentje minder in de weg.": {
 "src": "anita/nog_eentje_minder_in_de_weg_a2e1d71d.mp3",
@@ -1816,13 +1860,14 @@
 },
 "Anita|Nu eieren. De kippen bij Berts duiventil leggen de beste van Grunn.": {
 "src": "anita/nu_eieren_de_kippen_bij_berts_du_c2a84375.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Nou aaien. De kippen bie Bert zien duventil leggen de beste van Grunn.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Nu eieren. De kippen bij Berts duiventil leggen de beste van Grunn.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Oma Trijntje heeft gelijk, hè. Die bal is gien geld. Die bal is Grunn.": {
 "src": "anita/oma_trijntje_heeft_gelijk_he_die_f2ae4393.mp3",
@@ -1870,13 +1915,14 @@
 },
 "Anita|Op de fiets, hè. Het is een fietsrace.": {
 "src": "anita/op_de_fiets_he_het_is_een_fietsr_559cdfb2.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Op de fiets, hè. t Is n fietsrace.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Op de fiets, hè. Het is een fietsrace.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Op de ringweg win je niks op twee wielen. Haal je snelste auto.": {
 "src": "anita/op_de_ringweg_win_je_niks_op_twe_178c42f8.mp3",
@@ -2034,13 +2080,14 @@
 },
 "Anita|Rustig rijden, met platte banden. Naar de Oosterpoort, daar wachten de frituurpannen.": {
 "src": "anita/rustig_rijden_met_platte_banden__7b844533.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Rustig rieden, mit platte bannen. Noar de Oosterpoort, doar wachten de frituurpannen.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Rustig rijden, met platte banden. Naar de Oosterpoort, daar wachten de frituurpannen.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Rustig rijden. Niet om de spullen, om Willemien.": {
 "src": "anita/rustig_rijden_niet_om_de_spullen_8234dbba.mp3",
@@ -2055,13 +2102,14 @@
 },
 "Anita|Snel, naar de overweg aan de Peizerweg! Ga erbij staan, dan moet de machinist wel stoppen.": {
 "src": "anita/snel_naar_de_overweg_aan_de_peiz_4eabeb5a.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Gaauw, noar de overweg aan de Peizerweg! Goa der bie stoan, dan mout de machinist wel stoppen.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Snel, naar de overweg aan de Peizerweg! Ga erbij staan, dan moet de machinist wel stoppen.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Spandoek opgepikt! Laag blijven, naar de kermis.": {
 "src": "anita/spandoek_opgepikt_laag_blijven_n_d71247b8.mp3",
@@ -2131,13 +2179,14 @@
 },
 "Anita|Terug naar de kraam, met de bal! Voordat de eierballen koud zijn.": {
 "src": "anita/terug_naar_de_kraam_met_de_bal_v_62eccca5.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Terug noar de kraam, mit de bal! Veurdat de eierballen kold binnen.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
+"input": "Terug naar de kraam, met de bal! Voordat de eierballen koud zijn.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Terug naar de strook. Gas terug maar niet helemaal eraf (houd ongeveer 90 km/u aan), neus iets omlaag, en rem met Shift als je staat.": {
 "src": "anita/terug_naar_de_strook_gas_terug_m_7053dbe9.mp3",
@@ -2196,13 +2245,14 @@
 },
 "Anita|Uitstappen, jong. Het heet kroegentocht, niet kroegenrit.": {
 "src": "anita/uitstappen_jong_het_heet_kroegen_4e7d9078.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Oetstappen, jong. t Hait kroegentocht, nait kroegenrit.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
+"input": "Uitstappen, jong. Het heet kroegentocht, niet kroegenrit.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: droog, adviserend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Uitstappen. Dit doe je te voet.": {
 "src": "anita/uitstappen_dit_doe_je_te_voet_9d6dc4a4.mp3",
@@ -2239,13 +2289,14 @@
 },
 "Anita|Varen! De Diepenring op, daar komt het skûtsje langs.": {
 "src": "anita/varen_de_diepenring_op_daar_komt_44fbd0d6.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Vaaren! De Diepenring op, doar komt t skûtsje langs.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Varen! De Diepenring op, daar komt het skûtsje langs.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Vast. Tinus haakt de trekker aan: wip mee op het ritme, druk als de streep in het groen is.": {
 "src": "anita/vast_tinus_haakt_de_trekker_aan__7b1fee60.mp3",
@@ -2293,13 +2344,14 @@
 },
 "Anita|Vlieg naar de gele knopen van de vlag en blijf er even bij hangen: pik, pik, los.": {
 "src": "anita/vlieg_naar_de_gele_knopen_van_de_834a4eb0.mp3",
-"model": "google/gemini-3.8-flash-tts",
-"lang": "gro",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
 "voice": "Callirrhoe",
-"input": "Vlieg noar de gele knopen van de vlag en blief der eefkes bie hangen: pik, pik, los.",
-"style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; Groningse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
+"input": "Vlieg naar de gele knopen van de vlag en blijf er even bij hangen: pik, pik, los.",
+"style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-10-05"
+"date": "2026-12-14"
 },
 "Anita|Voor op schema. De passagiers klappen, de planner huilt.": {
 "src": "anita/voor_op_schema_de_passagiers_kla_fcda8867.mp3",
@@ -2949,12 +3001,12 @@
 "src": "tammo/de_fanfare_is_weg_jelle_kocht_ha_3d221fd6.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-13"
+"date": "2026-12-14"
 },
 "Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twee keer is dicht.": {
 "src": "tammo/de_fanfare_is_weg_jelle_kocht_ha_3dce9f68.mp3",
@@ -3142,6 +3194,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.": {
+"src": "tammo/drie_camera_s_in_de_gang_wacht_t_94cd3f77.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Tammo|Drie kuipen zout. Rennen naar de steiger, Klaas wacht.": {
 "src": "tammo/drie_kuipen_zout_rennen_naar_de__41380aff.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -3222,23 +3285,23 @@
 "src": "tammo/edzo_opent_de_brug_op_afstand_me_c097fa6e.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-13"
+"date": "2026-12-14"
 },
 "Tammo|Edzo staat bij de lier. Hij opent een tel te vroeg.": {
 "src": "tammo/edzo_staat_bij_de_lier_hij_opent_781e9466.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Edzo staat bij de lier. Hij opent een tel te vroeg.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-13"
+"date": "2026-12-14"
 },
 "Tammo|Een buurtfeest op het erf in Loppersum. Rikus staat bij zijn busje.": {
 "src": "tammo/een_buurtfeest_op_het_erf_in_lop_2616ebd4.mp3",
@@ -3662,6 +3725,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Tammo|Hij loopt twee stappen achter je. Laat hem bellen en glip door.": {
+"src": "tammo/hij_loopt_twee_stappen_achter_je_d538a7f2.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Orus",
+"input": "Hij loopt twee stappen achter je. Laat hem bellen en glip door.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: kort, alert, tegen de ander naast je.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Tammo|Hij slingert! Durk krijgt de zenuwen.": {
 "src": "tammo/hij_slingert_durk_krijgt_de_zenu_b2a528ef.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -3849,12 +3923,12 @@
 "src": "tammo/instappen_de_sloep_ligt_aan_de_k_53a62269.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: aanwijzend, gehaast.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-13"
+"date": "2026-12-14"
 },
 "Tammo|Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug.": {
 "src": "tammo/instappen_de_sloep_ligt_aan_de_k_fd061817.mp3",
@@ -4603,12 +4677,12 @@
 "src": "tammo/toeter_bij_een_gesloten_brug_edz_b3d28aac.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "openrouter",
-"lang": "gro",
+"lang": "own",
 "voice": "Orus",
 "input": "Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.",
-"style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: kort, alert, tegen de ander naast je.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: kort, alert, tegen de ander naast je.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-13"
+"date": "2026-12-14"
 },
 "Tammo|Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare.": {
 "src": "tammo/toeter_bij_een_gesloten_brug_wub_2f305acc.mp3",

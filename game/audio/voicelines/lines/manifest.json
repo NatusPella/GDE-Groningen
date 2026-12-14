@@ -4625,7 +4625,7 @@
 },
 "Anita|…Ja.": {
 "src": "anita/ja_f13ec633.mp3",
-"dur": 0.53
+"dur": 0.56
 },
 "Anita|…Ja. Nog eentje dan.": {
 "src": "anita/ja_nog_eentje_dan_743a7a1e.mp3",
@@ -21673,7 +21673,7 @@
 },
 "Schipper Lubbert|Moi, ik ben Lubbert. Mijn rug doet het niet meer, dus jij bent vandaag de gids.": {
 "src": "schipper_lubbert/moi_ik_ben_lubbert_mijn_rug_doet_09066c36.mp3",
-"dur": 5.37
+"dur": 5.73
 },
 "Anita|De Escapade? Er zit een zender in. Die raken we niet kwijt.": {
 "src": "anita/de_escapade_er_zit_een_zender_in_caa30816.mp3",
@@ -27638,5 +27638,881 @@
 "Roelie|Dit is waar het verschil zit tussen dorpsvoetbal en de rest: bij ons duurde het langer.": {
 "src": "roelie/dit_is_waar_het_verschil_zit_tus_c9465792.mp3",
 "dur": 4.24
+},
+"Hilbrand|Goedemiddag, u kijkt naar Terpzender Sport, en dit is de wedstrijd van het uur, voor iedereen tegelijk.": {
+"src": "hilbrand/goedemiddag_u_kijkt_naar_terpzen_dc63f5a3.mp3",
+"dur": 4.79
+},
+"Hilbrand|Welkom bij de uitzending van Terpzender Sport. Wie nu aanzet, ziet dezelfde wedstrijd als de rest van de provincie.": {
+"src": "hilbrand/welkom_bij_de_uitzending_van_ter_4179a7d6.mp3",
+"dur": 6.08
+},
+"Hilbrand|Terpzender Sport zendt uit: anderhalf uur voetbal, ingekort tot een kwartiertje met veel gras.": {
+"src": "hilbrand/terpzender_sport_zendt_uit_ander_68654556.mp3",
+"dur": 5.25
+},
+"Hilbrand|Daar zijn we, live vanaf de zijlijn. U hoeft niets te doen, alleen te kijken.": {
+"src": "hilbrand/daar_zijn_we_live_vanaf_de_zijli_df0d3e39.mp3",
+"dur": 4.35
+},
+"Hilbrand|Dit is geen wedstrijd om aan mee te doen. Dit is er een om bij te zitten.": {
+"src": "hilbrand/dit_is_geen_wedstrijd_om_aan_mee_79da8aa3.mp3",
+"dur": 4.09
+},
+"Roelie|Kijken zonder te hoeven rennen. Dat is mijn favoriete manier van voetballen.": {
+"src": "roelie/kijken_zonder_te_hoeven_rennen_d_73a9ef73.mp3",
+"dur": 4.07
+},
+"Roelie|Wie nu afstemt, mist niets. Behalve de eerste minuut, en die was toch niks.": {
+"src": "roelie/wie_nu_afstemt_mist_niets_behalv_27b6b68d.mp3",
+"dur": 4.72
+},
+"Roelie|Ik heb koffie, een stoel en een uitzending. Het leven is goed.": {
+"src": "roelie/ik_heb_koffie_een_stoel_en_een_u_ac488f6b.mp3",
+"dur": 4.13
+},
+"Roelie|Iedereen ziet hetzelfde. Dat betekent dat we ook allemaal dezelfde mening kunnen hebben, en toch ruziemaken.": {
+"src": "roelie/iedereen_ziet_hetzelfde_dat_bete_a0b83952.mp3",
+"dur": 6.02
+},
+"Roelie|Een uitzending zonder reclame. Dat zegt de omroep, ik heb niets gecontroleerd.": {
+"src": "roelie/een_uitzending_zonder_reclame_da_75940a0e.mp3",
+"dur": 4.69
+},
+"Jannes|Wij slaan niet hard. Wij slaan hoog.": {
+"src": "jannes/wij_slaan_niet_hard_wij_slaan_ho_cb02502c.mp3",
+"dur": 3.19
+},
+"Jannes|Over je heen. Het is elke keer raak.": {
+"src": "jannes/over_je_heen_het_is_elke_keer_ra_f88aeca9.mp3",
+"dur": 2.85
+},
+"Jannes|Kijk maar omhoog, daar komt hij.": {
+"src": "jannes/kijk_maar_omhoog_daar_komt_hij_38373022.mp3",
+"dur": 1.78
+},
+"Jannes|Die was te laag. Mijn fout.": {
+"src": "jannes/die_was_te_laag_mijn_fout_c616dd73.mp3",
+"dur": 2.04
+},
+"Jannes|Geduld wint. Zeg ik altijd.": {
+"src": "jannes/geduld_wint_zeg_ik_altijd_7d8cda07.mp3",
+"dur": 2.62
+},
+"Jannes|Jij keek omhoog. Dat doet bijna niemand.": {
+"src": "jannes/jij_keek_omhoog_dat_doet_bijna_n_0ccaafc8.mp3",
+"dur": 2.26
+},
+"Fenna|Neem een pet mee. De zon staat boven de baan.": {
+"src": "fenna/neem_een_pet_mee_de_zon_staat_bo_c6164185.mp3",
+"dur": 3.38
+},
+"Fenna|Hoog en diep, en daar sta je dan.": {
+"src": "fenna/hoog_en_diep_en_daar_sta_je_dan_25139d87.mp3",
+"dur": 2.58
+},
+"Fenna|Nog een lob. Je raakt eraan gewend.": {
+"src": "fenna/nog_een_lob_je_raakt_eraan_gewen_fb594f4f.mp3",
+"dur": 2.86
+},
+"Fenna|Hé, die smash was niet de bedoeling.": {
+"src": "fenna/he_die_smash_was_niet_de_bedoeli_6a689826.mp3",
+"dur": 2.52
+},
+"Fenna|Morgen weer? Wij hebben de tijd.": {
+"src": "fenna/morgen_weer_wij_hebben_de_tijd_36607592.mp3",
+"dur": 1.92
+},
+"Fenna|Goed gesmasht. Dat geef ik toe.": {
+"src": "fenna/goed_gesmasht_dat_geef_ik_toe_e02d05c3.mp3",
+"dur": 2.12
+},
+"Menno|Wij staan aan het net. Daar blijven we ook.": {
+"src": "menno/wij_staan_aan_het_net_daar_blijv_db68ad48.mp3",
+"dur": 2.23
+},
+"Menno|Dicht bij het net is alles kort.": {
+"src": "menno/dicht_bij_het_net_is_alles_kort_3c505c95.mp3",
+"dur": 1.7
+},
+"Menno|Volley. Klaar.": {
+"src": "menno/volley_klaar_df504a88.mp3",
+"dur": 1.03
+},
+"Menno|Over ons heen. Dat is flauw.": {
+"src": "menno/over_ons_heen_dat_is_flauw_4af9c193.mp3",
+"dur": 2.52
+},
+"Menno|Het net was van ons vandaag.": {
+"src": "menno/het_net_was_van_ons_vandaag_6001f615.mp3",
+"dur": 1.72
+},
+"Menno|Jij lobt te goed. Volgende keer nemen we een trap mee.": {
+"src": "menno/jij_lobt_te_goed_volgende_keer_n_b11bea0d.mp3",
+"dur": 2.62
+},
+"Sietske|Kom maar naar voren. Als je durft.": {
+"src": "sietske/kom_maar_naar_voren_als_je_durft_eb530fac.mp3",
+"dur": 2.24
+},
+"Sietske|Die zag je niet aankomen.": {
+"src": "sietske/die_zag_je_niet_aankomen_8f6d5713.mp3",
+"dur": 1.59
+},
+"Sietske|Aan het net beslis je het.": {
+"src": "sietske/aan_het_net_beslis_je_het_a44d0d92.mp3",
+"dur": 1.7
+},
+"Sietske|Ik stond te ver naar voren. Alweer.": {
+"src": "sietske/ik_stond_te_ver_naar_voren_alwee_03e29c4a.mp3",
+"dur": 2.46
+},
+"Sietske|Snel gespeeld, snel klaar.": {
+"src": "sietske/snel_gespeeld_snel_klaar_ef1ad2eb.mp3",
+"dur": 2.07
+},
+"Sietske|Goed gezien, die lob. Echt.": {
+"src": "sietske/goed_gezien_die_lob_echt_28f7df97.mp3",
+"dur": 1.69
+},
+"Harm|Wij slaan alles terug. Neem de tijd.": {
+"src": "harm/wij_slaan_alles_terug_neem_de_ti_e8a01469.mp3",
+"dur": 2.76
+},
+"Harm|Jij sloeg hem uit. Wij deden niks.": {
+"src": "harm/jij_sloeg_hem_uit_wij_deden_niks_917e3202.mp3",
+"dur": 2.83
+},
+"Harm|Gewoon terug. Meer is het niet.": {
+"src": "harm/gewoon_terug_meer_is_het_niet_6d2b0cc0.mp3",
+"dur": 2.02
+},
+"Harm|Die was te goed. Dat komt voor.": {
+"src": "harm/die_was_te_goed_dat_komt_voor_475f34d2.mp3",
+"dur": 2.03
+},
+"Harm|Wij hebben niks gedaan. Dat is de kunst.": {
+"src": "harm/wij_hebben_niks_gedaan_dat_is_de_f56d8192.mp3",
+"dur": 3.06
+},
+"Harm|Jij had geduld. Dat hadden wij niet verwacht.": {
+"src": "harm/jij_had_geduld_dat_hadden_wij_ni_709de542.mp3",
+"dur": 2.72
+},
+"Roelf|Harm slaat terug. Ik sla ook terug.": {
+"src": "roelf/harm_slaat_terug_ik_sla_ook_teru_b434a738.mp3",
+"dur": 2.61
+},
+"Roelf|Terug is terug.": {
+"src": "roelf/terug_is_terug_b3b49e55.mp3",
+"dur": 0.92
+},
+"Roelf|Rustig aan. Dan breekt het lijntje niet.": {
+"src": "roelf/rustig_aan_dan_breekt_het_lijntj_25573447.mp3",
+"dur": 2.76
+},
+"Roelf|Hm. Die ging erlangs.": {
+"src": "roelf/hm_die_ging_erlangs_53283a77.mp3",
+"dur": 1.58
+},
+"Roelf|Zo. Koffie.": {
+"src": "roelf/zo_koffie_17ae7aa5.mp3",
+"dur": 1.19
+},
+"Roelf|Netjes. Koffie krijg je toch.": {
+"src": "roelf/netjes_koffie_krijg_je_toch_132435f4.mp3",
+"dur": 2.14
+},
+"Anje|Wij slaan hard. Soms ook in.": {
+"src": "anje/wij_slaan_hard_soms_ook_in_056f14c7.mp3",
+"dur": 2.65
+},
+"Anje|Zag je hem? Ik ook niet.": {
+"src": "anje/zag_je_hem_ik_ook_niet_e3ecd57d.mp3",
+"dur": 1.99
+},
+"Anje|Vol erop. Zo moet het.": {
+"src": "anje/vol_erop_zo_moet_het_0ea3effc.mp3",
+"dur": 1.66
+},
+"Anje|Te hard. Het glas was het er niet mee eens.": {
+"src": "anje/te_hard_het_glas_was_het_er_niet_25c9902e.mp3",
+"dur": 3.05
+},
+"Anje|Hard slaan helpt. Zeg het voort.": {
+"src": "anje/hard_slaan_helpt_zeg_het_voort_4cd0261a.mp3",
+"dur": 2.18
+},
+"Anje|Wij sloegen onszelf eruit. Jij hielp wel mee.": {
+"src": "anje/wij_sloegen_onszelf_eruit_jij_hi_cd3110f1.mp3",
+"dur": 2.65
+},
+"Wiebke|Bukken mag. Wegrennen ook.": {
+"src": "wiebke/bukken_mag_wegrennen_ook_3b707b80.mp3",
+"dur": 2.41
+},
+"Wiebke|Die lag er lekker voor.": {
+"src": "wiebke/die_lag_er_lekker_voor_58eae702.mp3",
+"dur": 2.12
+},
+"Wiebke|Smash. Sorry. Niet sorry.": {
+"src": "wiebke/smash_sorry_niet_sorry_193f8833.mp3",
+"dur": 2.98
+},
+"Wiebke|In het net. Met overtuiging.": {
+"src": "wiebke/in_het_net_met_overtuiging_6c37fec5.mp3",
+"dur": 2.47
+},
+"Wiebke|Mooi potje. Kort, maar mooi.": {
+"src": "wiebke/mooi_potje_kort_maar_mooi_5626901f.mp3",
+"dur": 2.99
+},
+"Wiebke|Volgende keer slaan we zachter. Grapje.": {
+"src": "wiebke/volgende_keer_slaan_we_zachter_g_80bc2745.mp3",
+"dur": 3.47
+},
+"Eppo|De baan ligt naast het maïs. Een bal eroverheen ben je kwijt.": {
+"src": "eppo/de_baan_ligt_naast_het_mai_s_een_8a5c1d41.mp3",
+"dur": 5.02
+},
+"Eppo|Dat leer je op een dorpsbaan.": {
+"src": "eppo/dat_leer_je_op_een_dorpsbaan_7761ce74.mp3",
+"dur": 1.9
+},
+"Geesje|Even het verkeer, voor wie nog ergens heen moet.": {
+"src": "geesje/even_het_verkeer_voor_wie_nog_d39d86b8.mp3",
+"dur": 2.27
+},
+"Geesje|Het verkeer. Kijk uit, Stad is weer eens bezig.": {
+"src": "geesje/het_verkeer_kijk_uit_stad_is_w_7d87cfe6.mp3",
+"dur": 3.27
+},
+"Geesje|En dan het verkeer. Kort samengevat: druk.": {
+"src": "geesje/en_dan_het_verkeer_kort_sameng_c2d92e9c.mp3",
+"dur": 2.87
+},
+"Geesje|Dan de koeien. Zij weten er alles van.": {
+"src": "geesje/dan_de_koeien_zij_weten_er_all_2e38cf8b.mp3",
+"dur": 2.22
+},
+"Geesje|En de koeien hebben weer iets te zeggen.": {
+"src": "geesje/en_de_koeien_hebben_weer_iets_cbefdb9b.mp3",
+"dur": 1.94
+},
+"Geesje|Terug naar het platteland, waar de koeien meekijken.": {
+"src": "geesje/terug_naar_het_platteland_waar_a2989a2b.mp3",
+"dur": 3.01
+},
+"Geesje|Hier is Rikus van Nachtstreek, met weer een groet uit de nacht.": {
+"src": "geesje/hier_is_rikus_van_nachtstreek_65706e3d.mp3",
+"dur": 3.69
+},
+"Geesje|Rikus van Nachtstreek stuurt ons wat de nacht hem gaf.": {
+"src": "geesje/rikus_van_nachtstreek_stuurt_o_63f343c1.mp3",
+"dur": 3.03
+},
+"Geesje|Dit komt van Rikus, die de dag nooit helemaal vertrouwt.": {
+"src": "geesje/dit_komt_van_rikus_die_de_dag_481d0f65.mp3",
+"dur": 3.66
+},
+"Geesje|Het nieuws. Kiekdoar was er weer als eerste.": {
+"src": "geesje/het_nieuws_kiekdoar_was_er_wee_7f86d6ba.mp3",
+"dur": 2.99
+},
+"Geesje|Hier is het nieuws, voor zover het nieuws is.": {
+"src": "geesje/hier_is_het_nieuws_voor_zover_a09a72bc.mp3",
+"dur": 2.48
+},
+"Geesje|Radio Proat. Zomer in Stad, en wij draaien gewoon door.": {
+"src": "geesje/radio_proat_zomer_in_stad_en_w_215030f7.mp3",
+"dur": 4.2
+},
+"Geesje|Je luistert naar Radio Proat. Praten kunnen wij.": {
+"src": "geesje/je_luistert_naar_radio_proat_p_12522252.mp3",
+"dur": 3.44
+},
+"Geesje|Het weer: zon, en toch een jas voor de zekerheid.": {
+"src": "geesje/het_weer_zon_en_toch_een_jas_v_30c458f2.mp3",
+"dur": 3.46
+},
+"Geesje|Het weer: warm, met een briesje dat nergens vandaan komt.": {
+"src": "geesje/het_weer_warm_met_een_briesje_d0a508c3.mp3",
+"dur": 3.66
+},
+"Geesje|Het weer: een bui. Zomerregen, dus je droogt vanzelf.": {
+"src": "geesje/het_weer_een_bui_zomerregen_du_c91a7338.mp3",
+"dur": 3.83
+},
+"Geesje|Het weer: nat. Het Diep staat er trots bij.": {
+"src": "geesje/het_weer_nat_het_diep_staat_er_97b8c044.mp3",
+"dur": 3.05
+},
+"Koe Aaltje|Alweer een auto in het water. Wij zwemmen liever zelf.": {
+"src": "koe_aaltje/alweer_een_auto_in_het_water_w_5bb6cc97.mp3",
+"dur": 3.4
+},
+"Koe Grietje|Het Diep slikt alles. Zelfs een auto.": {
+"src": "koe_grietje/het_diep_slikt_alles_zelfs_een_2d12d583.mp3",
+"dur": 3.53
+},
+"Koe Grietje|Een klus klaar. Wij hebben alleen gekauwd.": {
+"src": "koe_grietje/een_klus_klaar_wij_hebben_alle_a0108cfb.mp3",
+"dur": 3.32
+},
+"Koe Aaltje|Weer iemand die rent. Wij blijven staan.": {
+"src": "koe_aaltje/weer_iemand_die_rent_wij_blijv_b426a54a.mp3",
+"dur": 3.13
+},
+"Eppo|Met de wind mee, die.": {
+"src": "eppo/met_de_wind_mee_die_11dfa536.mp3",
+"dur": 1.53
+},
+"Eppo|Mooi geslagen. Dat zie je hier niet vaak.": {
+"src": "eppo/mooi_geslagen_dat_zie_je_hier_ni_c1339c4f.mp3",
+"dur": 2.59
+},
+"Eppo|De kantine is open. Jij betaalt.": {
+"src": "eppo/de_kantine_is_open_jij_betaalt_c26255b0.mp3",
+"dur": 2.66
+},
+"Eppo|Goed gedaan. Ik haal de koffie.": {
+"src": "eppo/goed_gedaan_ik_haal_de_koffie_466ff593.mp3",
+"dur": 1.89
+},
+"Trijn|Wij spelen hier elke avond. Er is verder niks.": {
+"src": "trijn/wij_spelen_hier_elke_avond_er_is_86e114d6.mp3",
+"dur": 3.13
+},
+"Trijn|Punt voor het dorp.": {
+"src": "trijn/punt_voor_het_dorp_19a3eded.mp3",
+"dur": 1.36
+},
+"Trijn|Die kende de baan nog niet.": {
+"src": "trijn/die_kende_de_baan_nog_niet_c25f3e3a.mp3",
+"dur": 1.38
+},
+"Trijn|Ho even. Zo hard hoeft dat niet.": {
+"src": "trijn/ho_even_zo_hard_hoeft_dat_niet_1dd54c0a.mp3",
+"dur": 2.6
+},
+"Trijn|Kom nog eens langs. Wij zijn er toch.": {
+"src": "trijn/kom_nog_eens_langs_wij_zijn_er_t_2867a64b.mp3",
+"dur": 2.41
+},
+"Trijn|Nou. De stad kan het dus ook.": {
+"src": "trijn/nou_de_stad_kan_het_dus_ook_ab592998.mp3",
+"dur": 2.37
+},
+"Anita|Als het een wagen was, zat het luik aan de zijkant. Dan staat niemand in de weg.": {
+"src": "anita/als_het_een_wagen_was_zat_het_lu_e4e42c73.mp3",
+"dur": 5.12
+},
+"Anita|Niemand. Het is een tekening.": {
+"src": "anita/niemand_het_is_een_tekening_4d4c19fc.mp3",
+"dur": 2.33
+},
+"Tammo|Dan teken je er mensen bij.": {
+"src": "tammo/dan_teken_je_er_mensen_bij_b0cfab16.mp3",
+"dur": 1.53
+},
+"Rikus|Een beller voor de zaterdagavond. Hij zegt dat hij de markt koopt.": {
+"src": "rikus/een_beller_voor_de_zaterdagavond_0eff3d42.mp3",
+"dur": 4.53
+},
+"Duivenmelker Bert|Je loopt als je opa. Die voerde ze veertig jaar. Een duif vergeet dat niet.": {
+"src": "duivenmelker_bert/je_loopt_als_je_opa_die_voerde_z_e06dd42c.mp3",
+"dur": 6.07
+},
+"Koos Zijlema|Dat is acht euro, met de haring.": {
+"src": "koos_zijlema/dat_is_acht_euro_met_de_haring_79aebcd0.mp3",
+"dur": 1.83
+},
+"Tammo|Dan pas jij erbij.": {
+"src": "tammo/dan_pas_jij_erbij_0892e4a1.mp3",
+"dur": 1.08
+},
+"Floris Veltman|Tweehonderd eierballen, op de dag van de Snackprijs. Als jullie dan een kraam hebben.": {
+"src": "floris_veltman/tweehonderd_eierballen_op_de_dag_77dc4ed6.mp3",
+"dur": 5.99
+},
+"Floris Veltman|Besloten. Punt zes: de kraam. De notulist schrijft het op.": {
+"src": "floris_veltman/besloten_punt_zes_de_kraam_de_no_48566f90.mp3",
+"dur": 4.28
+},
+"Tammo|Wij hebben geen kraam.": {
+"src": "tammo/wij_hebben_geen_kraam_7a6f69d4.mp3",
+"dur": 1.47
+},
+"Tammo|Mevrouw Venema. Die beslist hier.": {
+"src": "tammo/mevrouw_venema_die_beslist_hier_d32afebb.mp3",
+"dur": 2.25
+},
+"Anita|Dank u wel, mevrouw Venema.": {
+"src": "anita/dank_u_wel_mevrouw_venema_c8101e0d.mp3",
+"dur": 1.67
+},
+"Tammo|Mevrouw Sikkema. Tiende verdieping. Ziet alles.": {
+"src": "tammo/mevrouw_sikkema_tiende_verdiepin_ec3c8ce4.mp3",
+"dur": 3.44
+},
+"Tammo|Sjoerd zei het na de fietsrace. Om twaalf uur gaan de camera's drie minuten uit.": {
+"src": "tammo/sjoerd_zei_het_na_de_fietsrace_o_aab39915.mp3",
+"dur": 6.17
+},
+"Anita|Dan hebben wij drie minuten.": {
+"src": "anita/dan_hebben_wij_drie_minuten_fba2b5c9.mp3",
+"dur": 2.38
+},
+"Tammo|Het laatste jaar was ik ziek.": {
+"src": "tammo/het_laatste_jaar_was_ik_ziek_ff2794f3.mp3",
+"dur": 1.68
+},
+"Anita|Drie minuten zonder camera's. Dat weet Jelle vast ook.": {
+"src": "anita/drie_minuten_zonder_camera_s_dat_2ddf27fc.mp3",
+"dur": 3.92
+},
+"Tammo|Een verjaardag.": {
+"src": "tammo/een_verjaardag_19d709ac.mp3",
+"dur": 1.3
+},
+"Jelle Terpstra|Daarom bel ik. Een museum zonder bal zoekt een nieuwe bewaarder. Ik stel mij beschikbaar. Mijn juristen noemen het een overname.": {
+"src": "jelle_terpstra/daarom_bel_ik_een_museum_zonder__d799ef95.mp3",
+"dur": 8.15
+},
+"Jelle Terpstra|Oant sjen op it Ontset!": {
+"src": "jelle_terpstra/oant_sjen_op_it_ontset_a7e2d179.mp3",
+"dur": 1.43
+},
+"Anita|Dit vind ik fijn. 's Nachts, voor wie nog wakker is.": {
+"src": "anita/dit_vind_ik_fijn_s_nachts_voor_w_77aa86f4.mp3",
+"dur": 3.83
+},
+"Anita|Het is een pannetje, Tammo. Geen plan.": {
+"src": "anita/het_is_een_pannetje_tammo_geen_p_0b8cf3be.mp3",
+"dur": 2.66
+},
+"Tammo|Dan proef ik. Jij bakt.": {
+"src": "tammo/dan_proef_ik_jij_bakt_d9a2422f.mp3",
+"dur": 2.22
+},
+"Tammo|Mem weer?": {
+"src": "tammo/mem_weer_ac182504.mp3",
+"dur": 1.33
+},
+"Anita|Ze kocht vroeger eieren bij mijn moeder. Sindsdien let ze op mijn jas.": {
+"src": "anita/ze_kocht_vroeger_eieren_bij_mijn_8c3889c8.mp3",
+"dur": 4.33
+},
+"Anita|Dit is het erf van Zeldenrust. Zo'n erf ken ik. Ik melk sinds mijn achtste.": {
+"src": "anita/dit_is_het_erf_van_zeldenrust_zo_309c52c0.mp3",
+"dur": 4.56
+},
+"Oom Hindrik|Kijk haar staan. Dat meisje begrijpt koeien. Dat zie je aan de koe.": {
+"src": "oom_hindrik/kijk_haar_staan_dat_meisje_begri_55022ee2.mp3",
+"dur": 4.1
+},
+"Tante Aaltje|Dag Tammo. Dag Tessa. Hindrik gaat naar Huize Waddenzicht, hier in Warffum. Zodra er een kamer vrij is. Dat staat vast. Dat staat vast.": {
+"src": "tante_aaltje/dag_tammo_dag_tessa_hindrik_gaat_2cae3902.mp3",
+"dur": 9.74
+},
+"Oom Hindrik|Morgen om zes uur melken, meisje. De koeien wachten niet.": {
+"src": "oom_hindrik/morgen_om_zes_uur_melken_meisje__f6af482a.mp3",
+"dur": 3.18
+},
+"Anita|Mijn vader heeft kippen. Ik sorteerde eieren voor ik kon lezen.": {
+"src": "anita/mijn_vader_heeft_kippen_ik_sorte_1e3b0e3f.mp3",
+"dur": 4.33
+},
+"Anita|In Stad kijkt niemand omhoog. Dit is een wierde, Tammo. Mensen bouwden hem zelf, tegen het water.": {
+"src": "anita/in_stad_kijkt_niemand_omhoog_dit_d26bef4d.mp3",
+"dur": 6.37
+},
+"Anita|De Escapade? Die wil niemand hebben. Die raken we niet kwijt.": {
+"src": "anita/de_escapade_die_wil_niemand_hebb_65361ae8.mp3",
+"dur": 4.75
+},
+"Tammo|Wie is Mem?": {
+"src": "tammo/wie_is_mem_fcda6f4c.mp3",
+"dur": 1.49
+},
+"Anita|Een oude mevrouw in Ljouwert. Ik was er als kind elke zomer.": {
+"src": "anita/een_oude_mevrouw_in_ljouwert_ik__f720d5ce.mp3",
+"dur": 3.52
+},
+"Dokter Dijkstra|Dijkstra, van Traumaheli Noord. Trijntje kookte vroeger voor mijn afdeling, dus ik help.": {
+"src": "dokter_dijkstra/dijkstra_van_traumaheli_noord_tr_00041af0.mp3",
+"dur": 4.88
+},
+"Rikus|Een beller meldt dat hij vanmiddag opstijgt. Ik kijk alvast omhoog.": {
+"src": "rikus/een_beller_meldt_dat_hij_vanmidd_3223c557.mp3",
+"dur": 4.41
+},
+"Anita|Nee. Waar hij heen gaat, gaat die koffer heen. Durk en Douwe weten waar. Ze zitten bij Geert.": {
+"src": "anita/nee_waar_hij_heen_gaat_gaat_die__bf12f1c5.mp3",
+"dur": 5.05
+},
+"Anita|Waar gaat Jelle hierna heen?": {
+"src": "anita/waar_gaat_jelle_hierna_heen_8cd176c2.mp3",
+"dur": 1.72
+},
+"Durk|Baas rijdt naar Veendam, voor de mosterd.": {
+"src": "durk/baas_rijdt_naar_veendam_voor_de__e77f11d1.mp3",
+"dur": 3.5
+},
+"Anita|Veendam. Mosterd.": {
+"src": "anita/veendam_mosterd_60977b97.mp3",
+"dur": 1.78
+},
+"Rikus|Het is stil in Winschoten. Dat is ook een kermis.": {
+"src": "rikus/het_is_stil_in_winschoten_dat_is_81e835f2.mp3",
+"dur": 3.07
+},
+"Gerlof Hamminga|Landen doe je zacht. De grond geeft niet mee.": {
+"src": "gerlof_hamminga/landen_doe_je_zacht_de_grond_gee_6c6256e3.mp3",
+"dur": 3.66
+},
+"Rikus|In de chat zeggen ze dat twee Stadjers het museum leegroofden. Ik lees het alleen voor.": {
+"src": "rikus/in_de_chat_zeggen_ze_dat_twee_st_5df77cd9.mp3",
+"dur": 5.14
+},
+"Anita|De koepel hing al onder een doek voor de Kiezelweek begon. Dat logboek wil ik zien.": {
+"src": "anita/de_koepel_hing_al_onder_een_doek_c92a8c4a.mp3",
+"dur": 4.47
+},
+"Anita|Een melding van bewaker twee: duif op het dak, twee Stadjers kijken mee.": {
+"src": "anita/een_melding_van_bewaker_twee_dui_6613ccbf.mp3",
+"dur": 5.48
+},
+"Anita|Zodat zij niets merkte. Dat is tien dagen vóór onze kraak. Hij had hem toen al.": {
+"src": "anita/zodat_zij_niets_merkte_dat_is_ti_3d72c408.mp3",
+"dur": 5.66
+},
+"Mem Terpstra|Famke. Morgen naar Bourtange, naar het Beleg van Berend. Jelle komt ook.": {
+"src": "mem_terpstra/famke_morgen_naar_bourtange_naar_0d2afe84.mp3",
+"dur": 5.08
+},
+"Anita|Henks zender piept: onze auto staat al op een trein. Zonder auto komen we nergens.": {
+"src": "anita/henks_zender_piept_onze_auto_sta_29d05b0b.mp3",
+"dur": 6.56
+},
+"Anita|Zonder auto halen we het Ontzet niet. Dan wint Jelle zonder wedstrijd.": {
+"src": "anita/zonder_auto_halen_we_het_ontzet__6308e7e6.mp3",
+"dur": 4.52
+},
+"Tinus|Mijn schuur is leeg, maar Henk komt eraan. Voor jou en je ruzie.": {
+"src": "tinus/mijn_schuur_is_leeg_maar_henk_ko_3b3e2365.mp3",
+"dur": 3.47
+},
+"Anita|Ik moet je iets vertellen. Thuis op het erf was ik de dochter van de kippen. Bij Mem was ik gewoon famke.": {
+"src": "anita/ik_moet_je_iets_vertellen_thuis__fca7a346.mp3",
+"dur": 6.21
+},
+"Tammo|Elke zomer?": {
+"src": "tammo/elke_zomer_f0ada725.mp3",
+"dur": 1.08
+},
+"Anita|Elke zomer mocht ik mee terug naar Ljouwert. Zij leerde me suikerbrood roosteren.": {
+"src": "anita/elke_zomer_mocht_ik_mee_terug_na_70552864.mp3",
+"dur": 4.43
+},
+"Tammo|Dat verklaart waarom je in je slaap Fries praat.": {
+"src": "tammo/dat_verklaart_waarom_je_in_je_sl_2aacb297.mp3",
+"dur": 2.62
+},
+"Anita|Mem zegt elke zomer jas. Ook toen ik niets meer van me liet horen.": {
+"src": "anita/mem_zegt_elke_zomer_jas_ook_toen_62c26f7f.mp3",
+"dur": 5.06
+},
+"Anita|Ik heb het je nooit verteld. Het was van mij alleen.": {
+"src": "anita/ik_heb_het_je_nooit_verteld_het__1213c18c.mp3",
+"dur": 3.45
+},
+"Anita|Nu is het ook van jou. Ik ben gebleven.": {
+"src": "anita/nu_is_het_ook_van_jou_ik_ben_geb_7bc80c02.mp3",
+"dur": 3.19
+},
+"Anita|Meer fietsers, minder trekkers. Dat leer je op een erf.": {
+"src": "anita/meer_fietsers_minder_trekkers_da_998a6bd0.mp3",
+"dur": 3.84
+},
+"Anita|Ik ben nog nooit zo lang van het erf weg geweest.": {
+"src": "anita/ik_ben_nog_nooit_zo_lang_van_het_a93d2808.mp3",
+"dur": 2.48
+},
+"Jelle Terpstra|…We bakken op het Ontzet. Wie wint, krijgt zijn naam bij de bal.": {
+"src": "jelle_terpstra/we_bakken_op_het_ontzet_wie_wint_fb12a1cf.mp3",
+"dur": 4.6
+},
+"Berend Bos|Voor iedereen. De beste eierbal wint de Snackprijs: een naam op het bordje bij de bal.": {
+"src": "berend_bos/voor_iedereen_de_beste_eierbal_w_364cd752.mp3",
+"dur": 5.12
+},
+"Anita|En de standplaats?": {
+"src": "anita/en_de_standplaats_5b05b897.mp3",
+"dur": 2.1
+},
+"Berend Bos|Die staat in het reglement van 1953. Twee aparte dingen.": {
+"src": "berend_bos/die_staat_in_het_reglement_van_1_9e3b5d3c.mp3",
+"dur": 4.74
+},
+"Anita|Twaalf augustus. Jelle nam de bal tien dagen vóór ons.": {
+"src": "anita/twaalf_augustus_jelle_nam_de_bal_1db83881.mp3",
+"dur": 3.66
+},
+"Jelle Terpstra|Wat ik kocht, geef ik terug. Maar ik blijf bakken. Dat is juridisch dichtgetimmerd.": {
+"src": "jelle_terpstra/wat_ik_kocht_geef_ik_terug_maar__91d0e185.mp3",
+"dur": 5.83
+},
+"Rikus|Jelle gaf alles terug, helemaal vrijwillig. Hij zei dat hij het gezellig vond.": {
+"src": "rikus/jelle_gaf_alles_terug_helemaal_v_2c9e4a73.mp3",
+"dur": 6.22
+},
+"Rikus|Vanochtend kocht hij een frituurpan. Eén. Hij noemt het een begin.": {
+"src": "rikus/vanochtend_kocht_hij_een_frituur_9784c34e.mp3",
+"dur": 4.05
+},
+"Rikus|Sander Poelman wacht nog op veertig eierballen. Hij noemt het een pre-order. Tessa noemt het: bovenaan de lijst.": {
+"src": "rikus/sander_poelman_wacht_nog_op_veer_29306453.mp3",
+"dur": 7.98
+},
+"Anita|Met zo'n luik. Ik wil een wagen, Tammo. Bel Henk, hij had een luik.": {
+"src": "anita/met_zo_n_luik_ik_wil_een_wagen_t_7ccc7de6.mp3",
+"dur": 5.4
+},
+"Jelle Terpstra|Vanaf morgen sta ik daar. Met een betere bal. Eerlijk.": {
+"src": "jelle_terpstra/vanaf_morgen_sta_ik_daar_met_een_3dc82098.mp3",
+"dur": 4.02
+},
+"Willemien|Mijn moeder. En Trijntje. Negentienhonderddrieënvijftig. Ze fietsten naar Stad, voor de prijs.": {
+"src": "willemien/mijn_moeder_en_trijntje_negentie_935b943a.mp3",
+"dur": 6.2
+},
+"Jelle Terpstra|Ik haal hem zelf. Ik betaal contant.": {
+"src": "jelle_terpstra/ik_haal_hem_zelf_ik_betaal_conta_b1acc4db.mp3",
+"dur": 2.32
+},
+"Tammo|Zes is veel. Voor mij.": {
+"src": "tammo/zes_is_veel_voor_mij_ad57c39b.mp3",
+"dur": 1.86
+},
+"Anita|Een pand, de bieten, Veendam. Een tweede wagen voor Willemien. Jelle wil ze ook.": {
+"src": "anita/een_pand_de_bieten_veendam_een_t_b246695f.mp3",
+"dur": 5.94
+},
+"Rikus|Het is half tien. Het luik is open, de kaart ligt klaar. Ik reken wel.": {
+"src": "rikus/het_is_half_tien_het_luik_is_ope_a93b85d7.mp3",
+"dur": 3.88
+},
+"Loketbediende|Volgende. Formulier veertien-B?": {
+"src": "loketbediende/volgende_formulier_veertien_b_3a06d526.mp3",
+"dur": 2.88
+},
+"Loketbediende|Dan hebben jullie drie dingen nodig. Een stempel, nog een stempel en geduld.": {
+"src": "loketbediende/dan_hebben_jullie_drie_dingen_no_bac771da.mp3",
+"dur": 5.23
+},
+"Loketbediende|Zes weken. Dat is de regel. Ik heb hem niet bedacht.": {
+"src": "loketbediende/zes_weken_dat_is_de_regel_ik_heb_6e5f0587.mp3",
+"dur": 3.77
+},
+"Loketbediende|De nieuwe voorzitter van de Commissie. Hij komt uit Ljouwert en hij stempelt graag.": {
+"src": "loketbediende/de_nieuwe_voorzitter_van_de_comm_628c0383.mp3",
+"dur": 4.72
+},
+"Loketbediende|Tekenen jullie links of rechts, dat maakt mij niet uit. Maar voor de stempel moet je later terugkomen.": {
+"src": "loketbediende/tekenen_jullie_links_of_rechts_d_b7b671e2.mp3",
+"dur": 5.99
+},
+"Loketbediende|Of morgen. Ik ben hier altijd. Dat is mijn werk.": {
+"src": "loketbediende/of_morgen_ik_ben_hier_altijd_dat_5fa7ee1a.mp3",
+"dur": 3.36
+},
+"Anita|Dat heb ik van thuis. Warm eerst je handen.": {
+"src": "anita/dat_heb_ik_van_thuis_warm_eerst__1916a1ed.mp3",
+"dur": 3.86
+},
+"Tante Aaltje|Die bel gaf hij nog nooit uit handen. Let goed op.": {
+"src": "tante_aaltje/die_bel_gaf_hij_nog_nooit_uit_ha_72052a37.mp3",
+"dur": 3.28
+},
+"Henk|Tes is Tessa. Tam en Tes. Het past precies op het bord.": {
+"src": "henk/tes_is_tessa_tam_en_tes_het_past_e1500981.mp3",
+"dur": 4.77
+},
+"Tammo|De soep is van mijn beppe.": {
+"src": "tammo/de_soep_is_van_mijn_beppe_ecc2cc24.mp3",
+"dur": 1.29
+},
+"Anita|Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind honderd keer gezien.": {
+"src": "anita/dezelfde_kleur_en_hetzelfde_gewi_281a2c94.mp3",
+"dur": 4.95
+},
+"Ypie Boekema|Hindrik verkocht ze jarenlang aan een oude dame uit Stad. Ze kwam ze zelf halen, met de bus.": {
+"src": "ypie_boekema/hindrik_verkocht_ze_jarenlang_aa_0e4537d0.mp3",
+"dur": 6.51
+},
+"Anita|Zeg niets tegen Geesje. Die denkt dat Oma al zeventig jaar haar eieren koopt.": {
+"src": "anita/zeg_niets_tegen_geesje_die_denkt_f54c05df.mp3",
+"dur": 6.91
+},
+"Hoofdagent Wolthuis|Agent Ensing. De camera's van het museum waren vannacht weer drie minuten uit.": {
+"src": "hoofdagent_wolthuis/agent_ensing_de_camera_s_van_het_449bb50b.mp3",
+"dur": 5.42
+},
+"Joost Ensing|Sorry, sorry! Ik stond op de Vismarkt.": {
+"src": "joost_ensing/sorry_sorry_ik_stond_op_de_visma_6098592a.mp3",
+"dur": 3.08
+},
+"Hoofdagent Wolthuis|Elke nacht om twaalf uur, drie minuten. Het staat in artikel twaalf en niemand weet waarom.": {
+"src": "hoofdagent_wolthuis/elke_nacht_om_twaalf_uur_drie_mi_318e3a38.mp3",
+"dur": 6.68
+},
+"Henk|Om twaalf uur kijkt hij drie minuten nergens. Daarin moet je van de deur naar de koepel.": {
+"src": "henk/om_twaalf_uur_kijkt_hij_drie_min_92457b55.mp3",
+"dur": 5.6
+},
+"Anita|Hier is de hoek. Daar de deur. Drie minuten.": {
+"src": "anita/hier_is_de_hoek_daar_de_deur_dri_2cb5341a.mp3",
+"dur": 3.27
+},
+"Wijkagent Bolhuis|Moi. Bolhuis, wijkagent van Paddepoel. Ik zoek twee Stadjers met een oud busje.": {
+"src": "wijkagent_bolhuis/moi_bolhuis_wijkagent_van_paddep_04903328.mp3",
+"dur": 5.57
+},
+"Wijkagent Bolhuis|Ze stonden vannacht op een dijk, zegt de meldkamer. Een boer mist een schaap. Het schaap mist niks.": {
+"src": "wijkagent_bolhuis/ze_stonden_vannacht_op_een_dijk__2a527955.mp3",
+"dur": 5.9
+},
+"Loketbediende|Inschrijving voor de Noordelijke Snackprijs. Eén eierbal, één formulier, één kraam.": {
+"src": "loketbediende/inschrijving_voor_de_noordelijke_763a3f40.mp3",
+"dur": 5.57
+},
+"Anita|Een kraam hebben we nog niet.": {
+"src": "anita/een_kraam_hebben_we_nog_niet_0cde9b5e.mp3",
+"dur": 1.9
+},
+"Loketbediende|Zonder kraam vervalt uw inschrijving. Dat staat onderaan, klein.": {
+"src": "loketbediende/zonder_kraam_vervalt_uw_inschrij_c78c6f0d.mp3",
+"dur": 4.18
+},
+"Anita|Wij zijn ingeschreven. Nu nog een kraam.": {
+"src": "anita/wij_zijn_ingeschreven_nu_nog_een_54d08377.mp3",
+"dur": 2.68
+},
+"Tammo|We hebben een pannetje.": {
+"src": "tammo/we_hebben_een_pannetje_ba9e53c2.mp3",
+"dur": 1.54
+},
+"Tammo|Schrijven kan hij.": {
+"src": "tammo/schrijven_kan_hij_b8a7f161.mp3",
+"dur": 1.04
+},
+"Henk|Het luik piept.": {
+"src": "henk/het_luik_piept_3141fe71.mp3",
+"dur": 1.07
+},
+"Tammo|De wagen draait. Tessa telt het wisselgeld nogmaals.": {
+"src": "tammo/de_wagen_draait_tessa_telt_het_w_6da588ba.mp3",
+"dur": 4.2
+},
+"Anita|De emmers staan. Op volgorde van grootte.": {
+"src": "anita/de_emmers_staan_op_volgorde_van__413768f4.mp3",
+"dur": 3.68
+},
+"Tante Aaltje|Hindrik zei dat jij dat zou doen. Hij had gelijk.": {
+"src": "tante_aaltje/hindrik_zei_dat_jij_dat_zou_doen_766576fa.mp3",
+"dur": 3.39
+},
+"Anita|Straks brengen we de eieren van de hoeve naar de markt, met de rode auto.": {
+"src": "anita/straks_brengen_we_de_eieren_van__91529f16.mp3",
+"dur": 3.93
+},
+"Rikus|Moi, Nachtstreek. Een duif vloog naar de verkeerde, Grunn. Hij kwam terug.": {
+"src": "rikus/moi_nachtstreek_een_duif_vloog_n_a1ab7870.mp3",
+"dur": 6.26
+},
+"Mintje|Hindrik vindt dit mooi. Hij zegt het nooit. Hij loopt gewoon langer rond.": {
+"src": "mintje/hindrik_vindt_dit_mooi_hij_zegt__7c6dac7a.mp3",
+"dur": 4.05
+},
+"Harmke|Straks het dorpstoernooi. Alle dorpen. Jullie doen mee. Dat staat al op het bord.": {
+"src": "harmke/straks_het_dorpstoernooi_alle_do_02224c49.mp3",
+"dur": 5.3
+},
+"Berend Bos|Goidag. Dit is Gea. Zij heeft de sleutel van het veld en het laatste woord.": {
+"src": "berend_bos/goidag_dit_is_gea_zij_heeft_de_s_a910a0e1.mp3",
+"dur": 4.74
+},
+"Berend Bos|Goidag. Mevrouw Hoving zit de jury voor, maar zij gaat op reis. Dus lees ik de lijst voor.": {
+"src": "berend_bos/goidag_mevrouw_hoving_zit_de_jur_3883ef0a.mp3",
+"dur": 6.22
+},
+"Berend Bos|De lijst voor de Noordelijke Snackprijs: smaak, korst, vulling, bediening en uitstraling.": {
+"src": "berend_bos/de_lijst_voor_de_noordelijke_sna_a23cd686.mp3",
+"dur": 6.15
+},
+"Berend Bos|Dat tel ik niet. Punten verdien je op de Markt.": {
+"src": "berend_bos/dat_tel_ik_niet_punten_verdien_j_d0068003.mp3",
+"dur": 2.87
+},
+"De bewaker|Om twaalf uur gaan de camera's drie minuten uit. Dan ben ik het alarm. Daar kan ik niets aan doen.": {
+"src": "de_bewaker/om_twaalf_uur_gaan_de_camera_s_d_741eb2ec.mp3",
+"dur": 5.86
+},
+"Rikus|Nachtstreek. Een beller wil iets kwijt over een gouden eierbal. Hij belt vaker.": {
+"src": "rikus/nachtstreek_een_beller_wil_iets__9673c5fd.mp3",
+"dur": 5.21
+},
+"Jelle Terpstra|Dit is Jelle Terpstra. Die bal hoort bij de beste eierbal, en die bak ik. De Snackprijs is dus van Us Mem Snacks.": {
+"src": "jelle_terpstra/dit_is_jelle_terpstra_die_bal_ho_266881d2.mp3",
+"dur": 9.07
+},
+"Meneer Veldkamp|Vorige keer wel. Mevrouw Sikkema meet het nog steeds na.": {
+"src": "meneer_veldkamp/vorige_keer_wel_mevrouw_sikkema__5a19f0eb.mp3",
+"dur": 3.35
+},
+"Sjoerd|Het is Kiezelweek. Heel Stad verhuist.": {
+"src": "sjoerd/het_is_kiezelweek_heel_stad_verh_31a763a1.mp3",
+"dur": 2.4
+},
+"Anneke|Ik wil zien wat hij kan op een erf.": {
+"src": "anneke/ik_wil_zien_wat_hij_kan_op_een_e_02758bb1.mp3",
+"dur": 1.85
+},
+"Anita|Je kijkt al.": {
+"src": "anita/je_kijkt_al_28d56a4e.mp3",
+"dur": 1.56
+},
+"Anneke|Ik kijk altijd. Dat is mijn werk.": {
+"src": "anneke/ik_kijk_altijd_dat_is_mijn_werk_ff427e30.mp3",
+"dur": 2.13
+},
+"Anneke|Drie rondes. Melken, voeren, de kippen. Niet door elkaar.": {
+"src": "anneke/drie_rondes_melken_voeren_de_kip_0239cd9a.mp3",
+"dur": 5.12
+},
+"Anneke|Doe het nu met de ogen open.": {
+"src": "anneke/doe_het_nu_met_de_ogen_open_6f4d7685.mp3",
+"dur": 1.89
+},
+"Anneke|Ik knikte. Dat krijgt je vader niet elke week.": {
+"src": "anneke/ik_knikte_dat_krijgt_je_vader_ni_256b17aa.mp3",
+"dur": 3.36
+},
+"Anita|Je knikte naar Tammo.": {
+"src": "anita/je_knikte_naar_tammo_7d1ce6b6.mp3",
+"dur": 2.15
+},
+"Anneke|Naar de emmer die je droeg. Maar dat telt ook.": {
+"src": "anneke/naar_de_emmer_die_je_droeg_maar__fe40feb7.mp3",
+"dur": 3.08
+},
+"Sander Poelman|Jelle huurt mij per uur. Een stand bij het stadion. Mijn eerste.": {
+"src": "sander_poelman/jelle_huurt_mij_per_uur_een_stan_9f13cb49.mp3",
+"dur": 2.7
+},
+"Rikus|Moi, Nachtstreek. Aan de rand van het land is het vannacht heel stil.": {
+"src": "rikus/moi_nachtstreek_aan_de_rand_van__17049132.mp3",
+"dur": 5.16
 }
 }
