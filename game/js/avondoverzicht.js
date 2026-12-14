@@ -4,7 +4,22 @@
 // Test: scripts/avondoverzicht_test.mjs.
 export const MAX_ACTIVITEITEN = 40;
 
-export const nieuweAvond = (nu = 0) => ({ start: Number.isFinite(nu) ? nu : 0, activiteiten: [] });
+export const MAX_MOMENTEN = 12;
+export const nieuweAvond = (nu = 0) => ({ start: Number.isFinite(nu) ? nu : 0, activiteiten: [], momenten: [] });
+
+// Stemmen als moment (#1690): een gezamenlijke keuze die de groep deed. Alleen vaste soorten (geen vrije tekst, constitution 10); een onbekende soort valt weg.
+// De kick-stemming staat er bewust niet in: wie weggestemd is, hoort niet in een gezellig overzicht.
+export const MOMENT_TEKST = {
+  slapen: 'samen slapen', reizen: 'samen reizen', onderduiken: 'samen onderduiken', cheats: 'cheats aan', overslaan: 'een filmpje overslaan',
+  verhaalstap: 'een verhaalstap overslaan', laden: 'een spel laden', stoppen: 'stoppen',
+};
+export function noteMoment(avond, soort, ok) {
+  if (!avond || typeof soort !== 'string' || !Object.hasOwn(MOMENT_TEKST, soort)) return avond;
+  if (!Array.isArray(avond.momenten)) avond.momenten = [];
+  avond.momenten.push({ soort, ok: !!ok });
+  if (avond.momenten.length > MAX_MOMENTEN) avond.momenten.shift();
+  return avond;
+}
 
 // titel: 'Ringrace'; namen: wie meededen (hooguit 8); wint: de naam van wie won of null. Geeft de avond terug (niets doen bij onzin).
 export function noteActiviteit(avond, { titel, namen = [], wint = null } = {}) {
@@ -20,7 +35,7 @@ const opsomming = (l) => (l.length <= 1 ? l.join('') : l.slice(0, -1).join(', ')
 
 // De regels voor het scherm: hooguit zes. nu: de klok (s) waarop de sessie eindigt; null als er niets te vatten valt.
 export function avondRegels(avond, nu = 0) {
-  if (!avond || !avond.activiteiten.length) return null;
+  if (!avond || (!avond.activiteiten.length && !(avond.momenten && avond.momenten.length))) return null;
   const regels = [];
   const min = Math.max(1, Math.round((nu - avond.start) / 60));
   const medespelers = [...new Set(avond.activiteiten.flatMap((a) => a.namen))];
@@ -33,11 +48,27 @@ export function avondRegels(avond, nu = 0) {
   for (const a of avond.activiteiten) if (a.wint) wins.set(a.wint, (wins.get(a.wint) || 0) + 1);
   const best = [...wins.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0];
   if (best) regels.push(`Meeste winsten: ${best[0]} (${best[1]})`);
+  const mom = avond.momenten || [];
+  const ja = [...new Set(mom.filter((m) => m.ok).map((m) => MOMENT_TEKST[m.soort]))], nee = mom.filter((m) => !m.ok).length;
+  if (ja.length) regels.push(`Samen besloten: ${opsomming(ja.slice(0, 3))}`);
+  if (nee) regels.push(nee === 1 ? 'Eén voorstel haalde het niet' : `${nee} voorstellen haalden het niet`);
   return regels.slice(0, 6);
 }
 
 // De avond van deze sessie op de wereld (geheugen, niet in de save), en een beloningskaart (samenbeloning.js beloningGegevens) als activiteit.
 export const avondVan = (world) => (world.coopAvond || (world.coopAvond = nieuweAvond(Number(world.time) || 0)));
+// De stemuitslag voor de avond (coopnet.js, host en gast): soort van de stemming en of hij gehaald is.
+export function noteStemming(world, soort, ok) { if (world) noteMoment(avondVan(world), soort, ok); }
+// Bij het einde van de sessie: de regels aan de speler tonen (world.coopToonAvond als het scherm er een kaart voor heeft, anders als meldingen) en de avond wissen.
+// Elke speler toont zijn eigen overzicht; wie de sessie verlaat of er weggestuurd wordt ziet het ook. Geeft de regels of null.
+export function toonAvond(world) {
+  const avond = world && world.coopAvond; world && (world.coopAvond = null);
+  const regels = avondRegels(avond, Number(world && world.time) || 0);
+  if (!regels) return null;
+  if (typeof world.coopToonAvond === 'function') world.coopToonAvond(regels);
+  else if (typeof world.addMessage === 'function') regels.forEach((r, i) => world.addMessage(i === 0 ? r : '  ' + r, 8));
+  return regels;
+}
 export function noteBeloning(world, g) {
   if (!world || !g || !g.uitslag || !g.uitslag.length) return;
   const winnaar = g.uitslag.find((u) => u.plek === 1);

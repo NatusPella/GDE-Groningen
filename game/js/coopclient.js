@@ -12,6 +12,7 @@ import { stepRemoteSwim } from './swimcam.js';
 // - een client toont de toestand van de host (posities, wanted) en stuurt alleen invoer; geld en spullen blijven eigen.
 
 import { knoppen, wapenNaam, leesAanval, avatarVan } from './coopspeler.js';
+import { voorspeldeStand } from './multiplayervoorspel.js'; // #1697
 import { applySitRecord } from './sitspots.js'; // wie op een bankje of stoel zit (#1400)
 import { eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
 import { figureOf, figureKey, bodyCharacter, companionHidden, OWN_FIGURE } from './multiplayerfigure.js';
@@ -135,9 +136,11 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
     // (#455) de online-avatar uit de spelerslijst blijft kloppen, ook als hij pas later binnenkwam
     else if (r && r.avatar && figures(world)[p.slot] === b) { b.avatar = { ...(b.avatar || {}), ...r.avatar }; const av = avatarVan(b, p.slot); b.naam = av.naam; b.kleur = av.kleur; }
     // snelheid uit de verplaatsing, zodat het model loopt (de gast simuleert zelf niets)
-    const vx = dt > 0 && Number.isFinite(b.x) ? (p.x - b.x) / dt : 0, vy = dt > 0 && Number.isFinite(b.y) ? (p.y - b.y) / dt : 0;
+    // #1697: het eigen lichaam van een gast te voet rekent zelf vooruit en trekt zacht naar de host (multiplayervoorspel.js); anders de kale snapshot
+    const vs = b === hoofdspeler(world) && world.coopRole === 'client' ? voorspeldeStand(world, p, dt, { inWater: !p.inVeh && !!world.map && inMapWater(world.map, p.x, p.y) }) : null;
+    const vx = vs ? vs.vx : dt > 0 && Number.isFinite(b.x) ? (p.x - b.x) / dt : 0, vy = vs ? vs.vy : dt > 0 && Number.isFinite(b.y) ? (p.y - b.y) / dt : 0;
     const ok = Math.hypot(vx, vy) < 40; // een sprong (teleport) is geen rennen
-    b.x = p.x; b.y = p.y; b.angle = p.angle;
+    if (vs) { b.x = vs.x; b.y = vs.y; b.angle = vs.angle; } else { b.x = p.x; b.y = p.y; b.angle = p.angle; }
     if (b !== hoofdspeler(world)) b.coopVoertuig = !!p.inVeh; // wie in een voertuig zit, tekenen we niet los: coopzitten3d.js zet hem op zijn stoel in het voertuig (#372, #434)
     b.z = !p.inVeh && Number.isFinite(p.z) ? p.z : 0; b.crouching = !!p.crouch && !p.inVeh; // springen en bukken (#434)
     if (b !== hoofdspeler(world) || world.coopRole === 'client') stepRemoteSwim(b, { surface: world.map ? waterSurfaceAt(world.map, p.x, p.y) : null, z: b.z, inWater: !p.inVeh && !!world.map && inMapWater(world.map, p.x, p.y), speed: ok ? Math.hypot(vx, vy) : 0, dt }); // zwemmen: de gastheer ligt op de waterlijn (z), de ontvanger rekent kanteling en zwemstand zelf uit (swimcam.js)
