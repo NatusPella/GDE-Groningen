@@ -8,7 +8,7 @@ Branch golf7-wens-2 (op integratie-0.73). Niets in beeld of in Electron gezien. 
 | #1666 Golf met een hand erin | gedeeltelijk | ca02546ee | scripts/golfslag_test.mjs (27), golfphysics_test, pitchputt_run_test | Wind per hole en ingekorte putlijn zitten in het spel; hoog en laag en raakfout zijn pure functies zonder toets of bord. Rest in https://github.com/NatusPella/GDE-Groningen/issues/1673. Niet gespeeld. |
 | #987 Opening en eerste missies | al gebouwd | 04e08e365, 3c70278a9 (branch game-bugs-repo-check) | verhaal_onthulling_test | wacht-beeld: gehoor en beeld; p03 bepaalt de scene-opbouw. Eén lijn zonder stem staat in voice_coverage (TTS-ronde #735). |
 | #989 Uitleg met iconen | al gebouwd op één punt na | golf2-p14 en eerder | uitleg_test, regelwidget_test, jobregels_test | Open: Wanted-niveaus als icoon (https://github.com/NatusPella/GDE-Groningen/issues/1675). Beeld ontbreekt. |
-| #992 Designsysteem v3 galerij | al gebouwd | op main | ds_tokens_test | wacht-beeld: galerij in beide standen fotograferen. |
+| #992 Designsysteem-galerij | al gebouwd | op main | ds_tokens_test | wacht-beeld: galerij in beide standen fotograferen. |
 | #993 HUD-proef | al gebouwd | op main | hud_kleuren_test, ds3_schermen_test | wacht-beeld en oordeel eigenaar. |
 | #999 v2-schermen naar zeefdruk | al gebouwd | b4d86e969, 4a1e2d03f, beeldscenes 13a1c72dc | ds3_schermen_test (131) | Beeldronde nodig. |
 | #1037 Vaarroutelijn | al gebouwd | d956d4813, 58f5d9072 | vaarroute_woonboot_test | Beeld (veerpont met lijn). |

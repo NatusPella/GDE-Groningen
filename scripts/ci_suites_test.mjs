@@ -62,7 +62,7 @@ ok('klein.yml: bij elke push, behalve waar de volledige suite hoort te draaien; 
   assert.ok(budget <= 360, 'budget'); assert.ok(limiet <= 15, 'limiet');
 });
 ok('nacht.yml: drie taken, niet in een fork, het rooster uit tot de eigenaar het aanzet, en geen rode run door een meting', () => {
-  assert.match(nacht, /taak: \[fuzz, flaky, dekking\]/); assert.match(nacht, /if: github\.repository_owner == 'NatusPella'/);
+  assert.match(nacht, /taak: \[fuzz, flaky, dekking\]/); assert.match(nacht, /if: github.actor == github.repository_owner && github.repository_owner == 'NatusPella'/);
   assert.match(nacht, /^ {2}# schedule:/m); assert.doesNotMatch(nacht, /^ {2}schedule:/m, 'besluit 20-10: geen geplande nachtrun zonder akkoord');
   assert.match(nacht, /workflow_dispatch:/); assert.match(nacht, /node scripts\/ci\/nacht\.mjs --taak="\$TAAK"/);
   assert.doesNotMatch(nacht, /continue-on-error/, 'de taak zelf beslist: exit 0 bij een bevinding, 2 bij een kapot script');
