@@ -1,6 +1,6 @@
 // Pure rules of wanted per star level and bystander budget (#43, #52).
 //   node scripts/wantedlevels_test.mjs
-import { levelOf, cooldownOf, zoekTeller, chaseLayers, npcBudget, bystanderReaction, isInterceptorSlot, INTERCEPTOR } from '../game/js/wantedlevels.js';
+import { levelOf, cooldownOf, zoekTeller, chaseLayers, npcBudget, bystanderReaction, isInterceptorSlot, INTERCEPTOR, copPedOpruimen } from '../game/js/wantedlevels.js';
 let fails = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
 let prev = null;
@@ -46,5 +46,16 @@ console.log(`${n - fails}/${n} ok`);
   c(/maakWidget\('teller', els\.objRegel, \{ eenheid: 's', label: 'Tot een ster minder' \}\)/.test(hud), 'HUD: de zoektocht staat als tellerwidget onder de doelregel');
   c(!/\$\{rest\}s uit het zicht voor een ster minder/.test(hud), 'HUD: de seconden staan niet meer in de zin');
   if (bad3) process.exitCode = 1; else console.log('zoekteller ok');
+}
+// #1605 (25): agenten te voet verdwijnen niet in beeld zodra de laatste ster wegvalt
+{
+  let bad4 = 0; const c = (cond, m) => { if (!cond) { bad4++; console.log('FAIL', m); } };
+  const zicht = () => false, verstopt = () => true;
+  c(copPedOpruimen(0, false, 40, zicht, 140) === false, 'agent in beeld dichtbij: blijft lopen');
+  c(copPedOpruimen(0, false, 40, verstopt, 140) === true, 'agent buiten beeld: opruimen');
+  c(copPedOpruimen(0, false, 200, zicht, 140) === true, 'agent ver weg: opruimen');
+  c(copPedOpruimen(2, false, 200, verstopt, 140) === false, 'met sterren blijft hij');
+  c(copPedOpruimen(0, true, 200, verstopt, 140) === false, 'een agent van een auto loopt terug naar zijn wagen');
+  if (bad4) process.exitCode = 1;
 }
 process.exit(fails ? 1 : process.exitCode || 0);
