@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen en toestand: voetgangers rond een gast die ver van de gastheer loopt krijgen weer een route en vastgelopen verkeer verdwijnt niet meer voor de ogen van die gast (afstand tot de dichtstbijzijnde speler); het wachtscherm sluit vanzelf als de plek van de weggevallen speler is vervallen. Voor iedereen gelijk, geen hostrecht (#1603).
+- Verkeerslichten springen niet meer naar een willekeurige fase als een tegel laadt of verdwijnt, en agenten te voet lopen zichtbaar weg in plaats van in beeld te verdwijnen zodra je geen sterren meer hebt (#1605).
+- Een lading stopt de stem die nog praatte, en een reset van de invoer laat ook de toetsherhaling van de controller los (#1604, #1606).
 - Het Duivenkraslot betaalde gemiddeld meer uit dan het kostte (2,50 euro verwachting op 2 euro inleg): de kansen zijn aangepast, zodat elke kraskaart en elk lot gemiddeld minder uitbetaalt dan de inleg. Gokken is plezier, geen geldkraan; elke speler trekt zelf, dus er verandert niets aan Samen spelen (#1648).
 - Slapen is geen tijdmachine meer: een nacht slapen, een treinrit of een cheat laat de akker niet in seconden rijpen en tikt geen passief inkomen door; alleen echt gespeelde tijd telt voor de boerderij. Een dutje tot de volgende ochtend telt wel als nieuwe dag in het kasboek, maar ververst de dagquota (heler, geldwagen, Beppe, Fjord-bonus) pas na minstens drie minuten echte speeltijd. Samen spelen: elke speler heeft zijn eigen boerderij en kasboek; een gast die de klok van de gastheer volgt krijgt dezelfde regel, dus niemand verdient sneller door te slapen (#1647).
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).

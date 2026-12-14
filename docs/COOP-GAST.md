@@ -1304,3 +1304,7 @@ De reeks van vijf races (`game/js/zomeravondreeks.js`, pure data en regels) is p
 ## Tijd en dag op een leest (#1647)
 
 Slapen verzet de klok voor iedereen (na akkoord van de groep, coopgroep.js), maar de boerderij en de dagquota zijn per speler: `game/js/speeltijd.js` meet de klokstap aan de echte tijd (w.time), dus een sprong van de klok is voor niemand speeltijd, ook niet voor een gast die de klok van de gastheer volgt. Het kasboek (`finance.js`) telt een nacht via `ledgerNacht` (aangeroepen uit calendarday.js noteSleep) en ververst de dagquota pas na `QUOTA_MIN_SPEEL_S` echte speelseconden. Er is geen hostrecht: niemand kan voor een ander tijd laten verstrijken. Test: `scripts/speeltijd_test.mjs`, `scripts/finance_test.mjs`, `scripts/boerderij_test.mjs`.
+
+## Verkeer, wachtscherm en toestand rond een gast (#1603, #1605)
+
+Voetgangers en vastgelopen verkeer rekenen met de afstand tot de dichtstbijzijnde speler (`afstandTotDichtstbij`, coopfoci.js), niet tot de gastheer: een gast ver van de host ziet gewoon levend verkeer en lopende mensen. Het wachtscherm van de host sluit vanzelf als de plek van de weggevallen speler niet meer bestaat (`coopwachtplek.js`); een gast houdt zijn eigen scherm tot de sessie voorbij is. De beginfase van verkeerslichten komt uit speeltijd en plek (`lightphase.js`), dus host en gast zien dezelfde stand. Niets hiervan is een hostrecht. Tests: `foci_afstand_test`, `coopwachtplek_test`, `lightphase_test`.
