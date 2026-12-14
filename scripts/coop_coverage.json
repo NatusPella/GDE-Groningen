@@ -2507,6 +2507,10 @@
    "reden": "Duikstatus (#1637): pure meterdata en adem-waarschuwing op het eigen scherm; de adem van een gast zit niet in de snapshot en niets wordt verstuurd (golf7-wens-6)."
   },
   {
+   "glob": "thermiek",
+   "reden": "Thermiekbellen (#1693): pure regels, een vaste functie van cel, speldag en uur zonder toeval per speler, dus voor elke speler gelijk; er gaat niets over het net en niets is een hostrecht. Nog niet gekoppeld aan een voertuig."
+  },
+  {
    "glob": "avondoverzicht",
    "reden": "Avondoverzicht (#1638): pure regels in het geheugen; elke speler bouwt zijn eigen overzicht uit de beloningskaarten die hij zelf zag; niets bewaard of verstuurd, geen hostrecht (golf7-wens-6)."
   },

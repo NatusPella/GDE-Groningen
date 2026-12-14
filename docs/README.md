@@ -180,6 +180,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [OPENING-TRAILER-BENCHMARK-VERIFICATIE-21-11.md](<OPENING-TRAILER-BENCHMARK-VERIFICATIE-21-11.md>) | Draaiboek voor de Electron-sweep: wat in beeld en gehoor te controleren bij opening, trailer en benchmark. |
 | [PERF-METING-2026-10-19.md](<PERF-METING-2026-10-19.md>) | Dit is de actuele meetbron voor prestaties (zie `.specs-fire/standards/mechanica.md`, |
 | [PERF-BESLUITEN.md](<PERF-BESLUITEN.md>) | Bewuste prestatiebesluiten en de onderbouwing per punt. |
+| [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | De besluiten die voor release 0.72.0 zijn genomen, per issue met de reden en wat is afgewezen (pakket Sport, water en lucht: voordeelregel, ademmeter, klapperend zeil, thermiek) |
+| [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | De Nederlandse changelogregels voor release 0.72.0, per pakket, voordat ze onder `[Unreleased]` komen. |
 | [PERF-STREAM-SOEPEL-21-11.md](<PERF-STREAM-SOEPEL-21-11.md>) | Soepeler streamen: één framebudget, bewegingsgericht vooruitladen en stabiele LOD-overgangen (#1016, #1052, #1008). |
 | [VERFIJNING-22-11-VERHAAL.md](<VERFIJNING-22-11-VERHAAL.md>) | Verfijnronde 22-11 voor het verhaal en de missies: wrijving, oplossing en bewijs per verbetering, Samen-regel, wat bewust niet en wat nog in beeld moet. |
 | [SPRINT-22-11-GEBIED.md](<SPRINT-22-11-GEBIED.md>) | Sprint graphics en materialen 22-11: wat voor en na is, welke test erbij hoort en wat nog in beeld bekeken moet worden (brugonderkant, anisotropie). |
