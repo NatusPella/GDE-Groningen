@@ -25,19 +25,31 @@ export const wijkFactor = (wijk) => (typeof wijk === 'string' && WIJK_FACTOR[wij
 export const isWoning = (type) => WOON_TYPEN.has(type);
 const rond = (n, stap) => Math.round(n / stap) * stap;
 
+// #1705: het woonoppervlak volgt de OSM-voetafdruk (m2 van de rij) en het gebouwtype. Een grote of samengevoegde voetafdruk (een rij, een blok)
+// is meer dan een woning: ze wordt verdeeld over round(voetafdruk / EENHEID_M2) woningen, en elk type heeft een eigen bovengrens, zodat niet
+// bijna alles tegen het plafond van 260 m2 en 8 kamers aan zit. Voor een kleine voetafdruk (tot ruim 1,5 maal EENHEID_M2) verandert niets.
+export const EENHEID_M2 = 150;
+export const TYPE_MAX_M2 = { terrace: 150, semidetached_house: 190, house: 220, residential: 220, yes: 220, detached: 260, bungalow: 200 };
+export const MAX_ETAGES = 2;
+export function woonOppervlak(row) {
+  const voet = Math.max(0, finite(row.m2, 0));
+  const woningen = Math.max(1, Math.round(voet / EENHEID_M2));
+  const etages = clamp(Math.round(finite(row.h, 3) / 3), 1, MAX_ETAGES);
+  return Math.round(clamp((voet / woningen) * etages, 45, TYPE_MAX_M2[row.type] || 220));
+}
+
 // Het aanbod van één rij ({ osm, x, y, m2, type, h }) of null als het geen woning is. wijk: de naam van de wijk of het dorp (de aanroeper vraagt districtAt).
 export function aanbodVoor(row, wijk = '') {
   if (!row || !Number.isSafeInteger(row.osm) || !isWoning(row.type)) return null;
   const flat = FLAT_TYPEN.has(row.type);
-  const etages = Math.max(1, Math.round(finite(row.h, 3) / 3));
-  const m2 = flat ? Math.round(45 + 50 * hashUnit('aanbod-flat-m2', row.osm)) : Math.round(clamp(finite(row.m2, 0) * etages, 45, 260));
+  const m2 = flat ? Math.round(45 + 50 * hashUnit('aanbod-flat-m2', row.osm)) : woonOppervlak(row);
   const prijs = Math.max(2000, rond(m2 * PRIJS_PER_M2 * wijkFactor(wijk) * (0.9 + 0.2 * hashUnit('aanbod-prijs', row.osm)), 50));
   // Flats en kamers worden vooral verhuurd, huizen vooral verkocht; de uitkomst staat per id vast.
   const modus = hashUnit('aanbod-modus', row.osm) < (flat ? 0.7 : 0.35) ? 'huur' : 'koop';
   const schoonWijk = String(wijk || '').trim();
   return {
     id: row.osm, modus, type: row.type, naam: `${TYPE_NAAM[row.type] || 'Woning'}${schoonWijk ? ` in ${schoonWijk}` : ''}`, wijk: schoonWijk,
-    m2, kamers: clamp(Math.round(m2 / 22), 1, 8), prijs, huurPerDag: rond(prijs * HUUR_RATE, 1), x: finite(row.x), y: finite(row.y),
+    m2, kamers: clamp(Math.round(m2 / 35), 1, 8), prijs, huurPerDag: rond(prijs * HUUR_RATE, 1), x: finite(row.x), y: finite(row.y),
     viaBezit: isHomeId(row.osm),
   };
 }

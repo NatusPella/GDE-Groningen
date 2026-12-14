@@ -52,6 +52,25 @@ t('bord: binnen de straal, dichtstbij eerst, max, filter op modus, wijk uit wijk
   assert.ok(A.bordRond(rows, 0, 0, { modus: 'huur' }).every((o) => o.modus === 'huur'));
 });
 
+t('woonoppervlak en kamers volgen voetafdruk en type, niet alles op het plafond (#1705)', () => {
+  // een grote of samengevoegde voetafdruk wordt verdeeld over meerdere woningen
+  const blok = A.aanbodVoor(rij(31, { m2: 900, h: 9, type: 'house' }));
+  assert.ok(blok.m2 <= 220 && blok.kamers < 8, `blok ${blok.m2} m2 ${blok.kamers} kamers`);
+  // het type begrenst: een rijtjeswoning wordt nooit zo groot als een vrijstaande woning met dezelfde voetafdruk
+  const rij1 = A.aanbodVoor(rij(32, { m2: 140, h: 9, type: 'terrace' })), vrij = A.aanbodVoor(rij(32, { m2: 140, h: 9, type: 'detached' }));
+  assert.ok(rij1.m2 <= A.TYPE_MAX_M2.terrace && vrij.m2 > rij1.m2, `${rij1.m2} tegen ${vrij.m2}`);
+  // een gemengde buurt: de uitkomst loopt uiteen en nauwelijks iets staat op de bovengrens
+  const types = ['house', 'terrace', 'semidetached_house', 'detached', 'residential', 'yes'];
+  const set = new Set(); let max = 0, kamers8 = 0; const N = 600;
+  for (let id = 1; id <= N; id++) {
+    const o = A.aanbodVoor(rij(id, { m2: 40 + ((id * 37) % 340), h: 3 * (1 + (id % 4)), type: types[id % types.length] }));
+    set.add(o.m2); if (o.m2 >= 260) max++; if (o.kamers >= 8) kamers8++;
+  }
+  assert.ok(set.size > 40, `te weinig spreiding: ${set.size}`);
+  assert.ok(max < N * 0.12 && kamers8 < N * 0.05, `${max} op 260 m2, ${kamers8} op 8 kamers`);
+  assert.deepEqual(A.aanbodVoor(rij(31, { m2: 900, h: 9 })), blok, 'per pand gedeterministisch');
+});
+
 t('startaanbod: de vier appartementen van de keuzekaart met dezelfde huur', () => {
   const s = A.startAanbod();
   assert.equal(s.length, STARTWONINGEN.length);
