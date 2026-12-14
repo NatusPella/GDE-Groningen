@@ -7,6 +7,12 @@
 # artifact gde-world van een world-build-run (invoer `wereld_run`, gaat voor) of van een andere release (`wereld_tag`).
 # Software-GL (geen GPU): de beelden zijn bedoeld om te zien wat er staat (plek, camera, HUD, menu), niet voor pixelvergelijking met
 # beelden van een echte GPU.
+#
+# Opbouw (14-12, na runs van 90 min zonder uitslag: 575 scenes in een job, ca. 5 min per scene): job `plan` kiest de scenes en deelt ze in
+# shards van ca. 5 (scripts/beeld/select.mjs --plan); job `beeld` draait elke shard als eigen matrix-job met een eigen Electron, met een
+# tijdslimiet per scene (scenes.page.js) en per Electron (--limiet-min); job `samen` voegt de shards samen tot de artifact `beeld`
+# (scripts/beeld/samenvoegen.mjs) en meldt wat ontbreekt. Push naar ci/integratie: de rookset (ca. 30 scenes, 6 shards);
+# handmatig zonder invoer: alle scenes (tot 16 shards).
 name: beeld
 
 on:
@@ -39,22 +45,69 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  beeld:
+  plan:
     # alleen de eigenaar en wie via zijn push meeloopt (ci/**) start dit; een fork-PR heeft geen toegang tot de release-assets
     if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
+    outputs:
+      scenes: ${{ steps.plan.outputs.scenes }}
+      delen: ${{ steps.plan.outputs.delen }}
+      aantal: ${{ steps.plan.outputs.aantal }}
+      limiet: ${{ steps.plan.outputs.limiet }}
+      jobmin: ${{ steps.plan.outputs.jobmin }}
     env:
-      GH_TOKEN: ${{ github.token }}
       SCENES_INVOER: ${{ inputs.scenes }}
       EVENT: ${{ github.event_name }}
+      REF_NAME: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Scenes controleren
+        run: node scripts/beeld_test.mjs
+
+      # slim (scripts/beeld/select.mjs): bij een push naar ci/beeld-* alleen de nieuwe of gewijzigde scenes van de branch ten opzichte van
+      # ci/integratie plus de rooktest (appartement, hud-lopen); op ci/integratie de rookset (ca. 30 scenes); alles bij een handmatige start
+      # zonder invoer; een handmatige start met scenes-invoer doet precies die scenes. De lijst gaat over shards van ca. 5 scenes.
+      - name: Welke scenes, in hoeveel delen?
+        id: plan
+        run: |
+          git fetch origin ci/integratie:refs/remotes/origin/ci/integratie --no-tags 2>/dev/null || true
+          node scripts/beeld/select.mjs --event="$EVENT" --ref="$REF_NAME" --invoer="$SCENES_INVOER" --plan > plan.json
+          node -e "
+            const p = JSON.parse(require('fs').readFileSync('plan.json', 'utf8'));
+            const o = [['scenes', p.scenes], ['delen', JSON.stringify(p.delen)], ['aantal', p.aantal], ['limiet', p.limietMin], ['jobmin', p.jobMin]];
+            require('fs').appendFileSync(process.env.GITHUB_OUTPUT, o.map(([k, v]) => k + '=' + v).join('\n') + '\n');
+            console.log(p.aantal + ' scenes in ' + p.n + ' delen van ' + p.perDeel + ' (limiet Electron ' + p.limietMin + ' min, job ' + p.jobMin + ' min)');
+            console.log(p.scenes);
+          "
+
+  beeld:
+    needs: plan
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(needs.plan.outputs.jobmin) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: ${{ fromJSON(needs.plan.outputs.delen) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ALLE_SCENES: ${{ needs.plan.outputs.scenes }}
+      AANTAL_DELEN: ${{ strategy.job-total }}
+      DEEL: ${{ matrix.deel }}
+      LIMIET_MIN: ${{ needs.plan.outputs.limiet }}
       REF_NAME: ${{ github.ref_name }}
       WERELD_RUN: ${{ inputs.wereld_run }}
       WERELD_TAG: ${{ inputs.wereld_tag }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -67,17 +120,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2t64 || sudo apt-get install -y -qq ffmpeg xvfb libgbm1 libnss3 libgtk-3-0 libxss1 libasound2
 
-      # slim (scripts/beeld/select.mjs): bij een push alleen de nieuwe of gewijzigde scenes van deze branch ten opzichte van ci/integratie plus de rooktest (appartement, hud-lopen); 
-      # alles bij een handmatige start zonder invoer en op ci/integratie zelf; een handmatige start met scenes-invoer doet precies die scenes
-      - name: Welke scenes?
+      - name: De scenes van dit deel
         run: |
-          git fetch origin ci/integratie:refs/remotes/origin/ci/integratie --no-tags 2>/dev/null || true
-          SCENES=$(node scripts/beeld/select.mjs --event="$EVENT" --ref="$REF_NAME" --invoer="$SCENES_INVOER")
+          SCENES=$(node scripts/beeld/select.mjs --deel="$DEEL/$AANTAL_DELEN" --lijst-uit="$ALLE_SCENES")
           echo "SCENES=$SCENES" >> "$GITHUB_ENV"
-          echo "scenes: $SCENES"
-
-      - name: Scenes controleren
-        run: node scripts/beeld_test.mjs
+          echo "deel $DEEL van $AANTAL_DELEN: $SCENES"
 
       - name: De wereld
         run: |
@@ -120,23 +167,23 @@ jobs:
           [ -f node_modules/electron/dist/electron ] || node node_modules/electron/install.js
           mkdir -p "$GITHUB_WORKSPACE/beeld-uit"
           set +e
-          # --no-sandbox staat standaard in scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb
-          xvfb-run -a -s "-screen 0 3840x2160x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
+          # --no-sandbox staat standaard in scripts/lib/electronrunner.cjs; software-GL via Mesa onder Xvfb. --limiet-min stopt Electron voor de
+          # job-limiet valt: wat er dan al is blijft staan en de samenvatting meldt de rest als ontbrekend (een scene die hangt stopt de pagina zelf na 9 min)
+          xvfb-run -a -s "-screen 0 3840x2160x24" node ../scripts/beeld/run_scenes.mjs --out="$GITHUB_WORKSPACE/beeld-uit" --scenes="$SCENES" --limiet-min="$LIMIET_MIN" --game-dir="$GITHUB_WORKSPACE/desktop/build/game"
           code=$?
           set -e
           echo "afsluitcode run_scenes: $code"
           cp "$RUNNER_TEMP/wereld-bron.txt" "$GITHUB_WORKSPACE/beeld-uit/beelden/wereld-bron.txt" 2>/dev/null || true
           {
-            echo '## Beeldservice'; echo
-            echo "Scenes: \`$SCENES\`, $(cat "$RUNNER_TEMP/wereld-bron.txt"), afsluitcode $code"; echo
-            echo 'De beelden en `overzicht.html` zitten in de artifact `beeld`.'; echo
+            echo "## Beeldservice, deel $DEEL van $AANTAL_DELEN"; echo
+            echo "Scenes: $SCENES, $(cat "$RUNNER_TEMP/wereld-bron.txt"), afsluitcode $code"; echo
             echo '```'; tail -20 "$GITHUB_WORKSPACE/beeld-uit/run.log" 2>/dev/null; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           # scene- en meetfouten (exit 1) maken de run niet rood (geen mail): ze staan als MISLUKT in de samenvatting en in uitslag.json;
           # alleen een infrastructuurfout (verkeerd gebruik, geen game, Electron niet te starten: exit 2 of hoger) laat de job falen
           if [ "$code" != 0 ]; then
             { echo; echo "**$(node ../scripts/beeld/mislukt.mjs "$GITHUB_WORKSPACE/beeld-uit/beelden" || echo MISLUKT: zie run.log)**"; } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::beeldservice MISLUKT (afsluitcode $code), zie de samenvatting"
+            echo "::warning::beeldservice deel $DEEL MISLUKT (afsluitcode $code), zie de samenvatting"
           fi
           [ "$code" -le 1 ] && exit 0
           exit $code
@@ -144,7 +191,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: beeld
+          name: beeld-deel-${{ matrix.deel }}
           path: beeld-uit/beelden/*
           if-no-files-found: warn
           retention-days: 7
@@ -152,9 +199,52 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: beeld-logs
+          name: beeld-logs-${{ matrix.deel }}
           path: |
             beeld-uit/run.log
             beeld-uit/electron.log
           if-no-files-found: ignore
+          retention-days: 7
+
+  # voegt de delen samen tot een artifact `beeld` (de agent-CLI scripts/beeld/run.mjs downloadt die) en geeft een uitslag over de hele lijst,
+  # ook als een deel ontbreekt of hing. Draait altijd, tenzij de planning zelf mislukte.
+  samen:
+    needs: [plan, beeld]
+    if: github.actor == github.repository_owner && github.repository == 'NatusPella/GDE-Groningen' && always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SCENES: ${{ needs.plan.outputs.scenes }}
+      DELEN_RESULTAAT: ${{ needs.beeld.result }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: beeld-deel-*
+          path: delen
+
+      - name: Delen samenvoegen
+        run: |
+          mkdir -p beeld-uit/beelden
+          node scripts/beeld/samenvoegen.mjs --in=delen --out=beeld-uit/beelden --scenes="$SCENES" | tee samen.txt
+          {
+            echo '## Beeldservice'; echo
+            echo "Delen: $DELEN_RESULTAAT. $(head -1 samen.txt)"; echo
+            echo "**$(tail -n +2 samen.txt)**"; echo
+            echo 'De beelden en overzicht.html zitten in de artifact beeld.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$(tail -n +2 samen.txt)" ]; then echo "::warning::beeldservice MISLUKT, zie de samenvatting"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: beeld
+          path: beeld-uit/beelden/*
+          if-no-files-found: warn
           retention-days: 7

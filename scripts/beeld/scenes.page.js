@@ -20,8 +20,10 @@ async function bsMain() {
     if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return { x: p.x, y: p.y };
     throw new Error('geen plek');
   };
-  const rustig = async () => { const s = await settle({ frames: B.settle || 45, max: 2400 }); for (let k = 0; k < NA; k++) await advance({ capture: false }); return s; };
-  const wacht = async (n) => { for (let k = 0; k < n; k++) { await advance({ capture: false }); if (k % 10 === 9) await sleep(20); } };
+  // een scene die hangt (tijdslimiet hieronder) zet window.__bsStop: settle, rustig en wacht stoppen dan, zodat de afgebroken scene de volgende niet meer storend verder draait
+  const stopCheck = () => { if (window.__bsStop) throw new Error('scene afgebroken (tijdslimiet)'); };
+  const rustig = async () => { const s = await settle({ frames: B.settle || 45, max: B.settleMax || 600 }); stopCheck(); for (let k = 0; k < NA; k++) { stopCheck(); await advance({ capture: false }); } return s; };
+  const wacht = async (n) => { for (let k = 0; k < n; k++) { stopCheck(); await advance({ capture: false }); if (k % 10 === 9) await sleep(20); } };
   const camOp = (d, s) => {
     const c = s.cam || [-40, 30, 20], k = s.kijk || [0, 0, 1];
     cam({ x: d.x + c[0], y: d.y + c[1], z: groundZ(d.x + c[0], d.y + c[1]) + c[2] }, { x: d.x + k[0], y: d.y + k[1], z: groundZ(d.x + k[0], d.y + k[1]) + k[2] }, s.fov || 55);
@@ -209,7 +211,12 @@ async function bsMain() {
   for (const s of B.scenes) {
     const t0 = rt.now();
     let ok = true, fout = null, extra = {}, naGedaan = false;
+    // tijdslimiet per scene (B.sceneLimiet, seconden; software-GL doet ca. 1 beeld per s, een gewone scene kost 2 tot 5 min): een scene die hangt telt als mislukt en de rest gaat door
+    const LIM = B.sceneLimiet || 540;
+    let limietTimer = null, lijf = null;
+    window.__bsStop = false;
     try {
+      lijf = (async () => {
       try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
       // per scene een eigen kwaliteit en zichtafstand (scenes.json: quality, zicht), anders die van de preset
       for (const [sleutel, veld] of [['quality', 'quality'], ['drawDistance', 'zicht']]) {
@@ -378,7 +385,7 @@ async function bsMain() {
         const c = document.querySelector('#bench-choice [data-act="cancel"]'); if (c) c.click();
         await Promise.race([p, sleep(1500)]);
         uit.scenes[s.id] = { ok: true, ms: Math.round(rt.now() - t0), ...extra };
-        continue;
+        return;   // (was continue: de scene draait nu in een async functie voor de tijdslimiet)
       } else if (s.soort === 'figuren') {
         // #1366: een rij verhaalfiguren (sleutels uit de NPC-tabel van missionstory.js) naast elkaar, om hun kleding te zien
         const d = plek(s.plek);
@@ -442,7 +449,13 @@ async function bsMain() {
       await png(s.id);
       if (fe && fe.parentNode) fe.parentNode.removeChild(fe);
       naGedaan = true; await acties(s.na);   // opruimen na het beeld (ui-scenes: kaarten en panelen weg, instellingen terug)
+      })();
+      lijf.catch(() => {});   // een afgebroken scene mag later nog falen zonder onverwerkte fout
+      await Promise.race([lijf,
+      new Promise((_, nee) => { limietTimer = setTimeout(() => { window.__bsStop = true; nee(new Error('tijdslimiet ' + LIM + ' s: scene hangt')); }, LIM * 1000); })]);
     } catch (e) { ok = false; fout = String(e && e.message || e).slice(0, 300); logc('FOUT in scene ' + s.id + ': ' + (e && e.stack || e)); }
+    clearTimeout(limietTimer);
+    if (window.__bsStop) { await Promise.race([lijf.catch(() => {}), sleep(60000)]); window.__bsStop = false; }   // eerst wachten tot de afgebroken scene echt stopt (stopCheck gooit bij het eerstvolgende beeld), dan schoon verder
     if (!naGedaan && s.na) { try { await acties(s.na); } catch (e) { logc('opruimen na ' + s.id + ' mislukte: ' + (e && e.message || e)); } }
     { const fe = document.querySelector('.frame-error pre'); if (fe && fe.textContent && !uit.frameError) { uit.frameError = fe.textContent; uit.frameErrorBij = s.id; logc('FOUTKAART bij ' + s.id + ': ' + fe.textContent); } } // de foutkaart van het spel (fouttoast.js): welke fout en bij welke scene
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };

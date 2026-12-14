@@ -200,7 +200,7 @@ async function settle({ frames = 45, max = 1800, label = '' } = {}) {
   let calm = 0;
   let i = 0;
   const t0 = rt.now();
-  for (; i < max && calm < frames; i++) {
+  for (; i < max && calm < frames && !window.__bsStop; i++) {
     runCallbacks(STEP_MS);
     await present();
     if (pending().total === 0) calm++; else calm = 0;

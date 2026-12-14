@@ -4,7 +4,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { mislukt } from './beeld/mislukt.mjs';
-import { kiesScenes, gewijzigdeScenes, ROOKTEST } from './beeld/select.mjs';
+import { kiesScenes, gewijzigdeScenes, ROOKTEST, SMOKE, planShards, deelScenes, aantalDelen, SCENES_PER_DEEL, MAX_DELEN } from './beeld/select.mjs';
+import { voegSamen } from './beeld/samenvoegen.mjs';
 import { validateScenes, selectScenes, overviewHtml, workflowArgs, SOORTEN } from './beeld/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,11 +87,57 @@ ok(gewijzigdeScenes(B, N([...B.scenes].reverse())).length === 0, 'alleen de volg
 ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: B }) === ROOKTEST.join(), 'push zonder nieuws: alleen de twee rooktest-scenes', kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: B }));
 ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([...B.scenes, sc('nieuw')]) }) === 'appartement,hud-lopen,nieuw', 'push met een nieuwe scene: rooktest plus nieuw');
 ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N(B.scenes.map((s) => (s.id === 'hud-lopen' ? sc('hud-lopen', { cam: [0, 0, 5] }) : s))) }) === 'appartement,hud-lopen', 'gewijzigde rooktest-scene komt niet dubbel');
-ok(kiesScenes({ event: 'push', ref: 'ci/integratie', basis: B, nieuw: B }) === 'alles', 'ci/integratie zelf: alles');
+ok(kiesScenes({ event: 'push', ref: 'ci/integratie', basis: B, nieuw: B }) === 'appartement,hud-lopen', 'ci/integratie zelf: de rookset (alleen wat in scenes.json staat), niet alles (575 scenes haalden 90 min nooit)');
+ok(kiesScenes({ event: 'push', ref: 'ci/integratie', basis: B, nieuw: N(B.scenes.map((s) => sc(s.id))) }).split(',').every((i) => SMOKE.includes(i) || ROOKTEST.includes(i)), 'ci/integratie: nooit buiten de rookset');
 ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: '', basis: B, nieuw: B }) === 'alles', 'handmatig zonder invoer: alles');
 ok(kiesScenes({ event: 'workflow_dispatch', ref: 'ci/p07', invoer: 'x,y', basis: B, nieuw: B }) === 'x,y', 'handmatig met invoer: precies die scenes');
 ok(kiesScenes({ event: 'push', ref: 'ci/p07', basis: B, nieuw: N([sc('appartement'), sc('hud-lopen')]) }) === 'alles', 'als de selectie alle scenes is, is het alles');
 ok(/select\.mjs/.test(read('.github/workflows/beeld.yml')) && /fetch-depth: 0/.test(read('.github/workflows/beeld.yml')), 'workflow kiest slim en haalt de basis op');
+// de rookset: elke scene bestaat, heeft het standaardformaat (een eigen formaat is een eigen Electron: 8 min extra), is geen ui-scene en is ca. 30 groot
+{
+  const ids = new Set(cfg.scenes.map((s) => s.id));
+  ok(SMOKE.every((i) => ids.has(i)), 'elke scene van de rookset staat in scenes.json', SMOKE.filter((i) => !ids.has(i)));
+  ok(new Set(SMOKE).size === SMOKE.length, 'geen dubbele scene in de rookset');
+  ok(SMOKE.every((i) => { const s = cfg.scenes.find((x) => x.id === i); return s && !s.formaat && !/^ui-/.test(i); }), 'de rookset gebruikt het standaardformaat, geen ui-scenes');
+  ok(SMOKE.length >= 25 && SMOKE.length <= 36, 'de rookset is ca. 30 scenes', SMOKE.length);
+  ok(new Set(SMOKE.map((i) => cfg.scenes.find((x) => x.id === i).soort)).size >= 6, 'de rookset dekt minstens zes soorten');
+  const echt = kiesScenes({ event: 'push', ref: 'ci/integratie', basis: cfg, nieuw: cfg });
+  ok(echt.split(',').length === new Set([...SMOKE, ...ROOKTEST]).size, 'ci/integratie kiest op de echte lijst precies de rookset', echt.split(',').length);
+}
+// shards: de lijst gaat over matrix-jobs van ca. 5 scenes; geen scene valt weg of komt dubbel, de limieten volgen de grootte
+{
+  const ids = Array.from({ length: 30 }, (_, i) => 's' + i);
+  const n = aantalDelen(ids.length);
+  ok(n === 6 && aantalDelen(1) === 1 && aantalDelen(0) === 1 && aantalDelen(575) === MAX_DELEN && aantalDelen(SCENES_PER_DEEL + 1) === 2, 'aantal shards', [n, aantalDelen(575)]);
+  const alle = Array.from({ length: n }, (_, k) => deelScenes(ids, k, n));
+  ok(alle.flat().length === 30 && new Set(alle.flat()).size === 30, 'de shards dekken alle scenes zonder dubbelen');
+  ok(alle.every((d) => d.length === 5), 'gelijke shards');
+  const p = planShards(ids);
+  ok(p.delen.length === 6 && p.scenes === ids.join(',') && p.aantal === 30 && p.perDeel === 5, 'planShards', p);
+  ok(p.limietMin < p.jobMin && p.jobMin <= 350, 'Electron stopt voor de job-limiet, en die blijft onder de 6 uur van Actions', p);
+  ok(planShards(Array.from({ length: 575 }, (_, i) => 's' + i)).jobMin <= 350, 'ook alle 575 scenes passen in de joblimiet');
+}
+// samenvoegen: een shard die niets opleverde telt als ontbrekend, de rest blijft staan
+{
+  const sc3 = [sc('a'), sc('b'), sc('c')];
+  const r = voegSamen({ deelUitslagen: [{ scenes: [{ id: 'a', ok: true }, { id: 'b', ok: false, fout: 'tijdslimiet 540 s: scene hangt' }] }, null], bestanden: new Set(['a.png', 'b.png']), scenes: sc3 });
+  ok(r.uitslag.mist.join() === 'c' && r.uitslag.faalde.length === 1 && /tijdslimiet/.test(r.melding) && /c ontbreekt/.test(r.melding), 'samenvoegen meldt ontbrekende en hangende scenes', r.melding);
+  ok(voegSamen({ deelUitslagen: [{ scenes: [{ id: 'a', ok: true }] }], bestanden: new Set(['a.png']), scenes: [sc('a')] }).melding === '', 'alles in beeld: geen melding');
+}
+// een scene die hangt stopt na een tijdslimiet en de rest gaat door (scenes.page.js)
+{
+  const pg = read('scripts/beeld/scenes.page.js');
+  ok(/B\.sceneLimiet \|\| 540/.test(pg) && /Promise\.race\(\[lijf/.test(pg) && /__bsStop/.test(pg), 'scenes.page.js heeft een tijdslimiet per scene');
+  ok(/__bsStop/.test(read('scripts/trailer/lib/clip.page.js')), 'settle stopt bij een afgebroken scene');
+}
+// de workflow: plan, shards, samenvoegen; geen enkele job meer zonder uitkomst door 575 scenes in een job
+{
+  ok(/^  plan:/m.test(wf) && /^  beeld:/m.test(wf) && /^  samen:/m.test(wf), 'workflow heeft plan, beeld (matrix) en samen');
+  ok(/matrix:\s*\n\s+deel: \$\{\{ fromJSON\(needs\.plan\.outputs\.delen\) \}\}/.test(wf) && /fail-fast: false/.test(wf), 'beeld is een matrix over de delen van het plan, zonder fail-fast');
+  ok(/timeout-minutes: \$\{\{ fromJSON\(needs\.plan\.outputs\.jobmin\) \}\}/.test(wf) && /--limiet-min="\$LIMIET_MIN"/.test(wf), 'job- en Electronlimiet komen uit het plan');
+  ok(/ always\(\) && needs\.plan\.result == 'success'/.test(wf) && /samenvoegen\.mjs/.test(wf) && /name: beeld\r?\n/.test(wf), 'samen draait altijd en levert de artifact beeld');
+  ok(!/timeout-minutes: 90/.test(wf), 'geen job van 90 minuten met alle scenes meer');
+}
 // #1529: formaat per scene en voorvoegsel-selectie
 const cfgF = { schema: 1, formaat: '1280x720', scenes: [{ id: 'gebouwen-a', titel: 'a', soort: 'wereld', plek: 'thuis', formaat: '3840x2160' }, { id: 'gebouwen-b', titel: 'b', soort: 'wereld', plek: 'thuis' }, { id: 'hud', titel: 'h', soort: 'wereld', plek: 'thuis' }] };
 ok(validateScenes(cfgF).length === 0, 'formaat per scene is geldig');
