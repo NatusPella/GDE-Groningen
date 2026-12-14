@@ -83,6 +83,7 @@ export const SLOW = new Set([
   // liepen in een volle run op een drukke machine uit (fase 1, S7, #1479; G2 #1460): de visboekhoek van de controllertest in headless
   // Chrome ca. 90 s, de watermesh op de echte stad; los en zonder stage of wereld 1 s
   'waterlokaal_test.mjs', 'controller_dom_test.mjs',
+  'endcard_skip_beeld_test.mjs', // drie keer headless Chrome met schermafdruk: 47 s lokaal, boven de 120 s op een CI-runner (14-12)
   'toestand_fuzz_test.mjs', // de toestands-fuzz: ruim 100 reeksen tegen de headless kern en zes ingeplante fouten (ca. 70 s, 13-12)
 
 ]);

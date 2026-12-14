@@ -174,7 +174,7 @@ Opgelost met een echte oorzaak:
 - `kaart_ds3`/`mapstyle`: de politiewaaier hergebruikt de rode inkt in plaats van een 53e ruwe hex (grens 52 blijft).
 - `todo_ui`: het Thuis-spaardoel heeft bewust geen knop (`snack || voertuig || thuis`); de test volgt de bron.
 - `ci_suites`: nacht.yml heeft sinds de workflowcontrole ook `github.actor == github.repository_owner`.
-- `woonwarenhuis`: spaardoelakten.js noemde EIKEA in een spelertekst; nu Bouwpakhuis. `ds_versies`: een doc zei "Designsysteem v3".
+- `woonwarenhuis`: spaardoelakten.js noemde EIKEA in een spelertekst; nu Bouwpakhuis. `ds_versies`: een doc noemde een versie van het designsysteem.
 - `coopmissie_audit` (lokaal groen, CI rood): `process.exit(0)` na een JSON van ruim 64 kB kapt de uitvoer door een pijp af op Linux; nu `process.exitCode`.
 - `toestand_fuzz`: de ping-mutant van samen-nan kreeg door meer berichtsoorten bijna nooit een zaad; hij slaat nu op elk bericht van speler 2.
 - `voice_lookup_audit`: telling 2128 (alle regels hebben een opname of staan op de wachtlijst; de test keurt dat).

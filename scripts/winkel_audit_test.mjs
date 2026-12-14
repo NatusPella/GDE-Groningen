@@ -55,7 +55,7 @@ for (const type of Object.keys(S.SHOP_TYPES)) {
 for (const type of ['kleding', 'snack', 'super', 'wapens', 'tabak', 'eikea']) {
   const w = { ...world, money: 5000, addMessage() {} };
   const items = S.shopMenuFor(w, { type, name: 'Test', x: 1, y: 2, tagline: 't' }).sections().flatMap((s) => s.items || []);
-  const it = items.find((i) => i.price > 0 && !i.disabled && typeof i.buy === 'function');
+  const it = items.find((i) => i.price > 0 && !i.disabled && typeof i.buy === 'function' && !/^Hoofdprijs/.test(i.effect || '')); // geen kraskaart: een prijs kan meer opleveren dan de inleg (toeval)
   ok(!!it, `${type}: een koopbaar artikel zonder blokkade`);
   if (it) {
     const voor = w.money;

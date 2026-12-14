@@ -49,7 +49,8 @@ ok(K.rondeDoel(K.perronReizigers(cur(3))) === 3 && K.rondeDoel(K.perronReizigers
 // een reiziger controleren: antwoord, punten, niet twee keer dezelfde
 const xp0 = LL.getProfiel().vakken.trein.xp;
 ok(K.tryControle(w, cur(8)) === true, 'E controleert');
-ok(w.msgs.length === 1 && Object.values(K.ANTWOORDEN).includes(w.msgs[0]), 'een antwoord in het Nederlands');
+// een rangmoment van Tammo (willekeurige regel, loopbaanlive.js) mag er bij komen: alleen het antwoord telt
+ok(w.msgs.filter((m) => Object.values(K.ANTWOORDEN).includes(m)).length === 1, 'een antwoord in het Nederlands');
 ok(LL.getProfiel().vakken.trein.xp === xp0 + K.CONTROLE_XP_PER, 'punten per reiziger');
 ok(K.kaartjesPrompt(w, cur(8)) === null || K.kaartjesPrompt(w, cur(8)).id !== 'kaartje-0', 'dezelfde reiziger niet nog eens');
 ok(new Set(Array.from({ length: 16 }, (_, i) => K.uitkomst('Kropswolde', i))).size >= 2, 'wisselende antwoorden');
