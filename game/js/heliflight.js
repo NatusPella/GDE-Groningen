@@ -1,3 +1,4 @@
+import { startLocked } from './startlock.js';
 import { hoofdspeler } from './players.js';
 import { bestuurInvoer } from './coopgast.js';
 // The own helicopter (the Wieken Wubbo from Rotor Roelf on Eelde, shops.js):
@@ -250,7 +251,7 @@ export function flyHeli(v, dt, w) {
   let vx = ca * v.speed + (v.driftX || 0), vy = sa * v.speed + (v.driftY || 0);
   let vz = v.vz || 0;
   const dead = !!v.disabled;
-  const held = !!w.startLockUntil && w.startLockUntil > w.time;
+  const held = startLocked(w, v);
 
   // controls
   const k = (key) => (inp.isDown(key) ? 1 : 0);

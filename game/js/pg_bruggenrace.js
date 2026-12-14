@@ -1,3 +1,4 @@
+import { holdStartLock } from './startlock.js';
 import { Vehicle } from './vehicle.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { buildPersonMesh, seatPerson, seatedY } from './models3d_people.js';
@@ -208,7 +209,7 @@ export const BRUGGEN = {
     if (!d.go) {
       d.count -= dt;
       for (const p of d.deeln) if (p.boot) p.boot.speed = 0;
-      w.startLockUntil = d.count > 0 ? w.time + 0.25 : 0; // houdt alle boten stil, ook die van de gasten (player.js driveVehicle)
+      holdStartLock(w, d.deeln.map((p) => p.boot), d.count > 0 ? w.time + 0.25 : 0); // houdt alle boten stil, ook die van de gasten (player.js driveVehicle)
       if (d.count <= 1 && !d.said) { d.said = 1; jelle(run, 'go', true); }
       if (d.online) { // ook de gasten horen het aftellen, want zij zitten al in hun boot
         const n = Math.max(0, Math.ceil(d.count - 0.5));

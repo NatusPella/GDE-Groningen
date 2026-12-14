@@ -164,7 +164,7 @@ function beloon(w, zone, pts, why, rec0) {
   recordStat(w, 'driftRuns');
   if (medal >= 3) unlockAchievement(w, 'drift_goud');
   if (pts >= 5000) unlockAchievement(w, 'drift_5000');
-  const prize = loopbaanVerdien(w, 'race', Math.max(0, (PRIZE[medal] || 0) - (PRIZE[prev] || 0)), { xp: 6 + medal * 2, n: 1, uniek: id }); // samen spelen (#365), loopbaan (#381)
+  const prize = loopbaanVerdien(w, 'race', Math.max(0, (PRIZE[medal] || 0) - (PRIZE[prev] || 0)), { xp: 6 + medal * 2, n: 1, uniek: id, deel: false }); // loopbaan (#381); deel: false (#1608, audit B8): een gast driftt in zijn eigen spel en krijgt de prijs daar
   const lines = [`${pts} punten${medal ? ' · ' + MEDALS[medal].toLowerCase() : ''}`];
   if (rec && rec.newBest) lines.push('nieuw record');
   if (ghostSaved) lines.push('spookauto bewaard');

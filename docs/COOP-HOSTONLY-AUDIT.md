@@ -16,12 +16,12 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401) | #1561 |
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken` = nee) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
-| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen: opgelost in golf11 (`GAST_ACTIVITEITEN`, `hostonly_gelijk_test.mjs`); kermis, drift, waterski, racers, fierljep, koe, skutsje, heli (nee); foodtruck (deels) | #1564 |
-| Kermis, drift, waterski, hogelandrit | botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende (onderdeel van #1564, #1559) | #1581 |
-| Racers (De Fjord) | een eigen voertuig per speler | #1582 |
+| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen: opgelost in golf11 (`GAST_ACTIVITEITEN`, `hostonly_gelijk_test.mjs`); foodtruck (deels). Kermis, drift, waterski, racers, fierljep, koe, skûtsje en heli staan in het register op werkt (golf2 p22a en p22b) | #1564 |
+| Kermis, drift, waterski, hogelandrit | opgelost: kermis, drift en waterski werken per speler (register werkt); botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende waren de oorzaak (#1564, #1559) | #1581 |
+| Racers (De Fjord) | opgelost (golf2 p22a): een eigen wagen per speler, test `scripts/coop/racers_gast_tcp_test.mjs` | #1582 |
 | Fierljeppen en koe-uitdaging | opgelost (golf2 p22b): de hub draait per speler (`gastTick`), zie COOP-GAST.md | #1583 |
 | Skûtsje-duel | opgelost (golf2 p22b): een eigen skûtsje met eigen physics per speler, de brug via de host | #1585 |
-| Heli-uitdaging en vliegschool | een eigen toestel en eigen uitdagingsstaat per speler | #1586 |
+| Heli-uitdaging en vliegschool | opgelost (golf2 p22a): de heli staat op werkt in het register (`heliringwedstrijd.js`); de lessen blijven voor wie het spel opende, met meerijden als passagier (TOELICHTING) | #1586 |
 | Missiestappen en voertuigrollen | trein en boot (nee), blast en stunt (deels), politieauto, trein, ballonbrander, bus- en lijndienst, een opdracht via de telefoon, filmpje overslaan | #1565 |
 | Interface voor laden, overdragen en bewaren | een laad-stemming starten (`pausemenu.js`, `saveslotsui.js`: alleen host), overdragen aanbieden (`coophostwisselnet.js`: "Alleen wie het spel opende kan het overdragen") | #1566 |
 

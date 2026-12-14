@@ -386,7 +386,7 @@ function finish(r, res) {
   const paid = state.betaald[def.id] | 0;
   const prizeBase = res.reward != null ? res.reward : res.aborted ? 0 : revanchePrize(medal, paid, !!res.success);
   if (res.reward == null && !res.aborted && res.success && medal > paid) state.betaald[def.id] = medal;
-  const prize = loopbaanVerdien(w, vakVanUitdaging(def.id), prizeBase > 0 ? prizeBase : 0, res.aborted ? {} : { xp: 10 + medal * 4, n: 1, uniek: def.id }); // samen spelen (#365), loopbaan (#381)
+  const prize = loopbaanVerdien(w, vakVanUitdaging(def.id), prizeBase > 0 ? prizeBase : 0, res.aborted ? { deel: false } : { xp: 10 + medal * 4, n: 1, uniek: def.id, deel: false }); // loopbaan (#381); deel: false (#1608, audit B8): een gast speelt deze uitdaging in zijn eigen spel en krijgt de prijs daar, niet die van de host
   if (!res.aborted) {
     if (res.success || medal > 0) {
       unlockAchievement(w, `${def.id}_klaar`);
