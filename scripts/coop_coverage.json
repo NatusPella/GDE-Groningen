@@ -3425,6 +3425,26 @@
   {
    "glob": "monoaudio",
    "reden": "Mono-geluid: zet de eigen audio-uitgang op een kanaal; instelling van de eigen speler, niets over het net."
+  },
+  {
+   "glob": "coopwachtplek",
+   "reden": "Golf 12 #1603: pure regel of het wachtscherm vanzelf dicht moet als de plek van de gewachte speler is vervallen; leest alleen het speleroverzicht, geen eigen bericht en geen hostrecht."
+  },
+  {
+   "glob": "gokdata",
+   "reden": "Golf 12 #1648: pure kans- en prijstabellen van de kiosk; elke speler gokt in zijn eigen spel met zijn eigen geld, niets over het net."
+  },
+  {
+   "glob": "lightphase",
+   "reden": "Golf 12 #1605: pure beginfase van een verkeerslicht uit speeltijd en plekhash; host en gast rekenen hetzelfde uit, niets over het net."
+  },
+  {
+   "glob": "speeltijd",
+   "reden": "Golf 12 #1647: pure rekenregel voor de echt gespeelde uren tussen twee metingen van de klok; elke speler rekent met zijn eigen klokstappen, niets over het net."
+  },
+  {
+   "glob": "spelerneer",
+   "reden": "Golf 12 #1605: pure vraag of een speler neer is (dood of wachtend op terugkeer) uit zijn eigen toestand; geen bericht en geen hostrecht."
   }
  ],
  "opslag": {
