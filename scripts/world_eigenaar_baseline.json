@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 493,
+ "veldTotaal": 494,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -389,6 +389,7 @@
   "weatherState": 4,
   "werf": 1,
   "wildlife": 4,
-  "wind": 1
+  "wind": 1,
+  "zinnenwielOpen": 1
  }
 }
