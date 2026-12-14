@@ -120,3 +120,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0068](0068-inbreken-geweld-tegen-wakkere-bewoner.md) | Inbreken in woningen: getoond geweld tegen een wakkere bewoner | besloten |
 | [0069](0069-geen-hostrechten.md) | Geen hostrechten: kicken is een stemming van de anderen, uitvoering is geen recht | besloten |
 | [0070](0070-bag-gebruiksdoel-en-bouwjaar-bepalen-type-en-stijl.md) | BAG-gebruiksdoel en bouwjaar bepalen het soort en de stijl van een gebouw | besloten |
+| [0071](0071-gate-bewijs-per-sha-en-parallelle-fasen.md) | Snellere releasegate: CI-bewijs per SHA, static en world parallel, `--stage=ci` en review per merge | besloten |

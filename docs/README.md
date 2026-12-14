@@ -294,6 +294,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [QA-START-VAN-MENU-AF.md](<QA-START-VAN-MENU-AF.md>) | Het oude startscherm (`runMenuScreen`, `#start-screen`) is alleen nog de |
 | [RELEASE-CHECKLIST-VANMIDDAG.md](<RELEASE-CHECKLIST-VANMIDDAG.md>) | Naslag. Releasechecklist van 20-11 voor de speeltest met vier: de commando's in volgorde (releasegate, release.sh, Actions-builds, installatie- en Samen-spelen-rooktest) met de valkuilen uit eerdere releases. |
 | [RELEASEGATE.md](<RELEASEGATE.md>) | Het releasegate-rapport en draaiboek: elke release bewijsbaar zonder regressie (ADR 0034). |
+| [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0 per werkstroom, nog niet in `CHANGELOG.md`; de coördinator voegt ze samen bij de release. |
 | [RELEASECHECK-0.67-28-11.md](<RELEASECHECK-0.67-28-11.md>) | Releasecheck van 0.67.0: alle rode tests met oorzaak, wat gerepareerd is en wat open staat (K2-continuïteit, M26.outro, ritme, AI-tells). |
 | [KWALITEITSMACHINE.md](<KWALITEITSMACHINE.md>) | De kwaliteitsmachine: één Electron-runnerbibliotheek (slot, hartslag, stille machine), beeldregressie op vaste camerapunten, video-QA als één hervatbaar commando en een eindrapport. |
 | [QA-BEELDMACHINE-29-11.md](<QA-BEELDMACHINE-29-11.md>) | QA-beeldmachine van het eerste halfuur (#1301, #1302): vaste camerapunten per shot en de route in echte tijd, automatische beeldanalyse, regressie tegen gouden vingerafdrukken, lichte variant met exitcode voor de coördinator. |

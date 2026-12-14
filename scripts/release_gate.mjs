@@ -6,6 +6,8 @@
 //   node scripts/release_gate.mjs --plan [--from=v0.60.7] [--all]
 //   node scripts/release_gate.mjs --stage=auto [--out=<map>] [--from=v0.60.7]
 //   node scripts/release_gate.mjs --stage=static|world|perf|visual
+//   node scripts/release_gate.mjs --stage=ci [--vorige=<sha>]   (op ci/integratie na een groene merge: de niet-exclusieve fasen, bewijs per SHA, reviewpakket van alleen die merge)
+//   node scripts/release_gate.mjs --stage=ci --finalize          (de reviews van die merge triëren)
 //   node scripts/release_gate.mjs --stage=review                 (reviewpakket klaarzetten)
 //   node scripts/release_gate.mjs --stage=review --finalize      (ingevulde reviews triëren)
 //   node scripts/release_gate.mjs --verify [--out=<runmap>]      (poort voor desktop/release.sh)
@@ -18,11 +20,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   STAGES, STAGE_NAAM, planStages, requiredStages, mergeVerdict, verifyGate, beschrijfPlan,
 } from './release/stages.mjs';
+import {
+  isVolledigeSha, zoekCiBewijs, lokaleRest, schrijfCiBewijs, leesCiBewijs, bewijsVoorFase,
+} from './release/ci_evidence.mjs';
+import { draaiFasen, EXCLUSIEVE_FASEN } from './release/fasen_run.mjs';
 import { checkOwnerReview, OWNER_REVIEW_FILE } from './release/ownerreview.mjs';
 import { checkBeeldregressieBekeken, BEELDREGRESSIE_FILE } from './release/beeldregressiebekeken.mjs';
 import { findWorld, worldPhaseVerdict } from './lib/worldlocator.mjs';
@@ -63,15 +69,39 @@ function changedBetween(from, to) {
 
 // ---------------------------------------------------------------- draaien
 
+// Asynchroon (spawn) zodat de niet-exclusieve fasen en hun stappen tegelijk kunnen lopen (ADR 0071). Elke stap meldt
+// begin en einde met [fase] ervoor; het label is de naam van de logmap (static, world, ...).
 function runStep(naam, cmd, args, { cwd = ROOT, env = {}, ms = 60 * 60e3, logDir } = {}) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, args, { cwd, env: { ...process.env, ...env }, encoding: 'utf8', timeout: ms, maxBuffer: 96 << 20, killSignal: 'SIGKILL' });
-  const out = `${r.stdout || ''}\n${r.stderr || ''}`;
-  if (logDir) {
-    try { fs.mkdirSync(logDir, { recursive: true }); fs.writeFileSync(path.join(logDir, naam + '.log'), out); } catch { /* log mag ontbreken */ }
-  }
-  const timedOut = Boolean(r.error && r.error.code === 'ETIMEDOUT');
-  return { code: timedOut ? 124 : (typeof r.status === 'number' ? r.status : 2), timedOut, out, secs: Math.round((Date.now() - t0) / 10) / 100, fout: (r.error && r.error.message) || '' };
+  const label = logDir ? path.basename(logDir) : '';
+  log(`[${label}] start ${naam}`);
+  return new Promise((resolve) => {
+    let out = '';
+    let timedOut = false;
+    let fout = '';
+    let klaar = false;
+    const CAP = 96 << 20;
+    const einde = (code) => {
+      if (klaar) return;
+      klaar = true;
+      clearTimeout(timer);
+      if (logDir) {
+        try { fs.mkdirSync(logDir, { recursive: true }); fs.writeFileSync(path.join(logDir, naam + '.log'), out); } catch { /* log mag ontbreken */ }
+      }
+      const secs = Math.round((Date.now() - t0) / 10) / 100;
+      const r = { code: timedOut ? 124 : (typeof code === 'number' ? code : 2), timedOut, out, secs, fout };
+      log(`[${label}] klaar ${naam} ${Math.round(secs)}s exit ${r.code}${timedOut ? ' (tijdslimiet)' : ''}`);
+      resolve(r);
+    };
+    let child;
+    try { child = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); } catch (e) { resolve({ code: 2, timedOut: false, out: '', secs: 0, fout: e.message }); return; }
+    const timer = setTimeout(() => { timedOut = true; try { child.kill('SIGKILL'); } catch { /* al weg */ } }, ms);
+    const nemen = (d) => { if (out.length < CAP) out += d; };
+    child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
+    child.stdout.on('data', nemen); child.stderr.on('data', nemen);
+    child.on('error', (e) => { fout = e.message; einde(null); });
+    child.on('close', (code) => einde(code));
+  });
 }
 
 const MELDING = (r) => (r.timedOut ? 'tijdslimiet' : r.fout ? r.fout : `exit ${r.code}`);
@@ -96,55 +126,88 @@ function zwaarItems(rapportMap) {
 
 // ---------------------------------------------------------------- fasen
 
-function faseStatisch(ctx) {
+// Is de uitslag van een script PASS, SKIP (exit 3) of FAIL? De meeste stappen kennen alleen groen of rood.
+const itemVan = (naam, r, { skip3 = false, detail = '' } = {}) => {
+  const code = r.code === 0 ? 0 : (skip3 && r.code === 3) ? 3 : 1;
+  return { naam, status: code === 0 ? 'PASS' : code === 3 ? 'SKIP' : 'FAIL', code, secs: r.secs, detail: code === 0 ? detail : (typeof detail === 'function' ? detail(r) : '') || MELDING(r) };
+};
+
+// De tests die lokaal draaien naast een groene CI-run op dezelfde SHA (ADR 0071): wat CI oversloeg, wat de wereld nodig
+// heeft en wat naar de wereld verwijst. De lijst staat in het rapport, zodat zichtbaar is wat CI wel en niet dekte.
+function lokaleRestTests(ci) {
+  const dir = path.join(ROOT, 'scripts');
+  const alle = fs.readdirSync(dir).filter((n) => /_test\.mjs$/.test(n));
+  let behoeften = {};
+  try { behoeften = JSON.parse(fs.readFileSync(path.join(dir, 'test_behoeften.json'), 'utf8')).tests || {}; } catch { behoeften = {}; }
+  return lokaleRest(alle, { ciSkips: ci && ci.ciSkips, behoeften, leesBron: (n) => { try { return fs.readFileSync(path.join(dir, n), 'utf8'); } catch { return ''; } } });
+}
+
+async function faseStatisch(ctx) {
   const d = path.join(ctx.out, 'static');
   const items = [];
+  const wereld = wereldMap();
+  const ci = ctx.ciTests && ctx.ciTests.ok ? ctx.ciTests : null; // een groene CI-run op deze SHA (ADR 0071)
+  // De stappen zonder onderlinge afhankelijkheid starten tegelijk (elk eigen log en uitvoerbestand); de items komen
+  // hieronder in de vaste volgorde. run_tests blijft de lange: de rest is in minuten klaar.
   // --gate: een wereldtest die om de wereld werd overgeslagen telt hier als rood (F4d, #1460); de release heeft alleen
   // desktop/build/game/world, dus die gaat als GAME_WORLD mee (anders stonden 83 wereldtests op SKIP en heette static groen).
-  const tests = runStep('run_tests', process.execPath, ['scripts/run_tests.mjs', '--gate'], { ms: 75 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
-  items.push({ naam: 'run_tests (lichte suite en CI-selectie)', status: tests.code === 0 ? 'PASS' : tests.code === 3 ? 'SKIP' : 'FAIL', code: tests.code === 0 ? 0 : tests.code === 3 ? 3 : 1, secs: tests.secs, detail: tests.code === 0 ? '' : MELDING(tests) });
-
-  const geheim = runStep('secrets_scan', process.execPath, ['scripts/secrets_scan.mjs'], { ms: 20 * 60e3, logDir: d });
-  items.push({ naam: 'geheimenscan (werkboom en geschiedenis)', status: geheim.code === 0 ? 'PASS' : geheim.code === 3 ? 'SKIP' : 'FAIL', code: geheim.code === 0 ? 0 : geheim.code === 3 ? 3 : 1, secs: geheim.secs, detail: geheim.code === 0 ? '' : MELDING(geheim) });
-
-  const merken = runStep('merkenregister', process.execPath, ['scripts/merkenregister_check.mjs'], { ms: 120e3, logDir: d });
-  items.push({ naam: 'merkenregister tegen de code', status: merken.code === 0 ? 'PASS' : 'FAIL', code: merken.code === 0 ? 0 : 1, secs: merken.secs, detail: merken.code === 0 ? '' : MELDING(merken) });
-
+  const rest = ci ? lokaleRestTests(ci) : [];
+  const testsP = ci
+    ? (rest.length ? runStep('run_tests_rest', process.execPath, ['scripts/run_tests.mjs', '--gate', `--tests=${rest.join(',')}`], { ms: 75 * 60e3, logDir: d, env: wereld ? { GAME_WORLD: wereld } : {} }) : Promise.resolve(null))
+    : runStep('run_tests', process.execPath, ['scripts/run_tests.mjs', '--gate'], { ms: 75 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
+  const geheimP = ci ? Promise.resolve(null) : runStep('secrets_scan', process.execPath, ['scripts/secrets_scan.mjs'], { ms: 20 * 60e3, logDir: d });
+  const merkenP = runStep('merkenregister', process.execPath, ['scripts/merkenregister_check.mjs'], { ms: 120e3, logDir: d });
   // De dekking van Samen spelen (21-11): elk systeem een Samen-regel, nieuwe modules bij een systeem, opslagsleutels per speler of als wereldstaat; blokkeert bij een vondst.
-  {
-    const cd = runStep('coop_coverage_audit', process.execPath, ['scripts/coop_coverage_audit.mjs'], { ms: 5 * 60e3, logDir: d });
-    const cdFouten = cd.out.split(/\r?\n/).filter((l) => /^FOUT/.test(l)).slice(0, 3).join(' | ');
-    items.push({ naam: 'dekking Samen spelen (systemen, regels, opslagsleutels)', status: cd.code === 0 ? 'PASS' : 'FAIL', code: cd.code === 0 ? 0 : 1, secs: cd.secs, detail: cd.code === 0 ? '' : (cdFouten || MELDING(cd)) });
-  }
-
+  const coopP = runStep('coop_coverage_audit', process.execPath, ['scripts/coop_coverage_audit.mjs'], { ms: 5 * 60e3, logDir: d });
   // De cutscene-linter (regie-bijbel docs/CUTSCENE-REGIE-21-11.md): streng voor alle cutscenes, ook de bestaande (eigenaar-besluit 21-11); faalt bij elke blokkerende vondst zonder gedocumenteerde uitzondering in scripts/release/cutscene-uitzonderingen.json.
   // Het rapport (per cutscene en de globale score) komt in de map van de run; de blokkerende vondsten zijn ook als lijst te lezen.
-  {
-    const cl = runStep('cutscene_lint', process.execPath, ['scripts/cutscene_lint.mjs', '--strict', `--json=${path.join(d, 'cutscene-lint.json')}`], { ms: 10 * 60e3, logDir: d });
-    items.push({ naam: 'cutscene-linter (streng op de regie-bijbel)', status: cl.code === 0 ? 'PASS' : 'FAIL', code: cl.code === 0 ? 0 : 1, secs: cl.secs, detail: cl.code === 0 ? '' : (cl.out.split(/\r?\n/).filter((l) => /^(FAIL|cutscene_lint strikt)/.test(l)).slice(0, 3).join(' | ') || MELDING(cl)) });
-  }
-
+  const cutP = runStep('cutscene_lint', process.execPath, ['scripts/cutscene_lint.mjs', '--strict', `--json=${path.join(d, 'cutscene-lint.json')}`], { ms: 10 * 60e3, logDir: d });
   // Het audiomeetpunt (#1390): MB per audiomap, stemclips, zwaarste scène en de doorrekening naar 40 en 80 uur, tegen de
   // plafonds in scripts/audio_budget.json (uitleg en drempels: docs/AUDIO-BUDGET-28-11.md). Blokkeert als de huidige stand
   // over een budget gaat; de doorrekening is een signaal (--streng is een keuze voor de eigenaar). Het meetpunt staat in de run.
+  const audioP = runStep('audio_budget', process.execPath, ['scripts/audio_budget.mjs', `--json=${path.join(d, 'audio-budget.json')}`], { ms: 10 * 60e3, logDir: d });
+  // De ketenaudit van het verhaal (#1121): elke stap bereikbaar vanaf een nieuw spel, een uitgang, vlaggen eerder gezet, scenes aanwezig; de wereldcontrole slaat over zonder wereld.
+  // De wereldcontroles (plekken op de kaart) lezen GAME_WORLD of game/world; een release heeft alleen de gestagede wereld
+  // (desktop/build/game/world, geen game/world-koppeling: zie RELEASEN.md), dus geef de gevonden wereld mee (proef 10-12, #1460).
+  const ketenP = runStep('verhaal_keten_audit', process.execPath, ['scripts/verhaal_keten_audit.mjs', `--json=${path.join(d, 'verhaal-keten.json')}`], { ms: 10 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
+  // Regels en design op de diff sinds de vorige tag: CI draait dit alleen op de basis van de push (per merge), dus dit blijft lokaal.
+  const regelsP = ctx.from ? runStep('rules_audit', process.execPath, ['scripts/release/rules_audit.mjs', `--from=${ctx.from}`, `--out=${path.join(d, 'rules')}`], { ms: 20 * 60e3, logDir: d }) : Promise.resolve(null);
+
+  if (ci) {
+    const w = ci.windows ? 'Linux en Windows' : 'Linux';
+    items.push({ naam: 'run_tests, statische poorten en geheimenscan: groene CI-run op dezelfde SHA', status: 'PASS', code: 0, secs: 0, detail: `workflow "${ci.run.workflow}", run ${ci.run.id} (${ci.run.event}, ${ci.run.createdAt}), ${w} 4/4 delen groen, commit ${String(ctx.commit).slice(0, 10)}` });
+    const tr = await testsP;
+    if (tr) items.push(itemVan(`run_tests: lokale rest naast CI (${rest.length} tests: wereld nodig of door CI overgeslagen)`, tr, { skip3: true }));
+    else items.push({ naam: 'run_tests: lokale rest naast CI', status: 'PASS', code: 0, secs: 0, detail: 'geen tests die CI oversloeg of die de wereld raken' });
+  } else {
+    const tests = await testsP;
+    items.push({ naam: 'run_tests (lichte suite en CI-selectie)', status: tests.code === 0 ? 'PASS' : tests.code === 3 ? 'SKIP' : 'FAIL', code: tests.code === 0 ? 0 : tests.code === 3 ? 3 : 1, secs: tests.secs, detail: tests.code === 0 ? '' : MELDING(tests) });
+    items.push(itemVan('geheimenscan (werkboom en geschiedenis)', await geheimP, { skip3: true }));
+  }
+  items.push(itemVan('merkenregister tegen de code', await merkenP));
   {
-    const ab = runStep('audio_budget', process.execPath, ['scripts/audio_budget.mjs', `--json=${path.join(d, 'audio-budget.json')}`], { ms: 10 * 60e3, logDir: d });
+    const cd = await coopP;
+    const cdFouten = cd.out.split(/\r?\n/).filter((l) => /^FOUT/.test(l)).slice(0, 3).join(' | ');
+    items.push(itemVan('dekking Samen spelen (systemen, regels, opslagsleutels)', cd, { detail: () => cdFouten }));
+  }
+  {
+    const cl = await cutP;
+    items.push(itemVan('cutscene-linter (streng op de regie-bijbel)', cl, { detail: (r) => r.out.split(/\r?\n/).filter((l) => /^(FAIL|cutscene_lint strikt)/.test(l)).slice(0, 3).join(' | ') }));
+  }
+  {
+    const ab = await audioP;
     let samen = '';
     try { const j = JSON.parse(fs.readFileSync(path.join(d, 'audio-budget.json'), 'utf8')); samen = `audio ${j.audioMB} MB, stem ${j.stem.MB} MB in ${j.stem.clips} clips; 80 uur: Opus-web ${j.doorrekening['80u'].webOpusMB} MB, installatie ${j.doorrekening['80u'].installatieMB} MB`; } catch { samen = ''; }
     items.push({ naam: 'audio-opslag en laadbudget (meetpunt)', status: ab.code === 0 ? 'PASS' : 'FAIL', code: ab.code === 0 ? 0 : 1, secs: ab.secs, detail: ab.code === 0 ? samen : (ab.out.split(/\r?\n/).filter((l) => /^ {2}\S/.test(l) && /budget|>/.test(l)).slice(0, 3).join(' | ') || MELDING(ab)) });
   }
-
-  // De ketenaudit van het verhaal (#1121): elke stap bereikbaar vanaf een nieuw spel, een uitgang, vlaggen eerder gezet, scenes aanwezig; de wereldcontrole slaat over zonder wereld.
   {
-    // De wereldcontroles (plekken op de kaart) lezen GAME_WORLD of game/world; een release heeft alleen de gestagede wereld
-    // (desktop/build/game/world, geen game/world-koppeling: zie RELEASEN.md), dus geef de gevonden wereld mee (proef 10-12, #1460).
-    const ka = runStep('verhaal_keten_audit', process.execPath, ['scripts/verhaal_keten_audit.mjs', `--json=${path.join(d, 'verhaal-keten.json')}`], { ms: 10 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
-    items.push({ naam: 'ketenaudit van het verhaal (opening tot aftitels)', status: ka.code === 0 ? 'PASS' : 'FAIL', code: ka.code === 0 ? 0 : 1, secs: ka.secs, detail: ka.code === 0 ? '' : (ka.out.split(/\r?\n/).filter((l) => /^FAIL/.test(l)).slice(0, 3).join(' | ') || MELDING(ka)) });
+    const ka = await ketenP;
+    items.push(itemVan('ketenaudit van het verhaal (opening tot aftitels)', ka, { detail: (r) => r.out.split(/\r?\n/).filter((l) => /^FAIL/.test(l)).slice(0, 3).join(' | ') }));
   }
 
   if (ctx.from) {
-    const regels = runStep('rules_audit', process.execPath, ['scripts/release/rules_audit.mjs', `--from=${ctx.from}`, `--out=${path.join(d, 'rules')}`], { ms: 20 * 60e3, logDir: d });
-    const status = regels.code === 0 ? 'PASS' : regels.code === 3 ? 'SKIP' : regels.code === 2 ? 'FAIL' : 'FAIL';
+    const regels = await regelsP;
+    const status = regels.code === 0 ? 'PASS' : regels.code === 3 ? 'SKIP' : 'FAIL';
     items.push({ naam: 'regels en design op de diff', status, code: regels.code === 0 ? 0 : regels.code === 3 ? 3 : 1, secs: regels.secs, detail: regels.code === 0 ? '' : MELDING(regels) });
     if (regels.code === 0 && fs.existsSync(path.join(d, 'rules', 'rules-gate.json'))) {
       try {
@@ -156,13 +219,15 @@ function faseStatisch(ctx) {
     items.push({ naam: 'regels en design op de diff', status: 'SKIP', code: 3, secs: 0, detail: 'geen vorige tag (--from) bekend' });
   }
 
-  return samenVat(items, d);
+  const u = samenVat(items, d);
+  u.bron = ci ? 'ci-run+lokaal' : 'lokaal';
+  return u;
 }
 
-function faseWereld(ctx) {
+async function faseWereld(ctx) {
   const d = path.join(ctx.out, 'world');
   const testDir = path.join(d, 'test_all');
-  const r = runStep('test_all-zwaar', process.execPath, ['scripts/test_all.mjs', '--fase=zwaar', `--rapport=${testDir}`], { ms: 4 * 60 * 60e3, logDir: d });
+  const r = await runStep('test_all-zwaar', process.execPath, ['scripts/test_all.mjs', '--fase=zwaar', `--rapport=${testDir}`], { ms: 4 * 60 * 60e3, logDir: d });
   let samenvatting = '';
   try {
     const md = fs.readFileSync(path.join(testDir, 'laatste-rapport.md'), 'utf8').split('\n').filter(Boolean);
@@ -174,7 +239,7 @@ function faseWereld(ctx) {
   return { status: u.status, code: u.code, secs: r.secs, detail: r.code === 0 ? gemist + samenvatting : `${MELDING(r)}${samenvatting ? `: ${samenvatting}` : ''}`, log: d };
 }
 
-function fasePerf(ctx) {
+async function fasePerf(ctx) {
   const d = path.join(ctx.out, 'perf');
   let json = (ctx.perfJson || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!json.length) {
@@ -190,13 +255,13 @@ function fasePerf(ctx) {
     const slotDir = process.env.GDE_LOCKS || path.join(os.homedir(), 'gde-locks');
     if (fs.existsSync(slotDir)) env.PERF_LOCKS = slotDir;
     const perfArgs = (process.env.GDE_RELEASE_PERF_ARGS || '--hitch').split(/\s+/).filter(Boolean);
-    const r = runStep('perf-run', process.execPath, ['scripts/perf/run.mjs', 'release', ...perfArgs], { ms: 60 * 60e3, env, logDir: d });
+    const r = await runStep('perf-run', process.execPath, ['scripts/perf/run.mjs', 'release', ...perfArgs], { ms: 60 * 60e3, env, logDir: d });
     json = fs.existsSync(perfOut) ? fs.readdirSync(perfOut).filter((n) => n.endsWith('.json')).map((n) => path.join(perfOut, n)) : [];
     if (!json.length) return { status: r.code === 0 ? 'SKIP' : 'FAIL', code: r.code === 0 ? 3 : 1, secs: r.secs, detail: `geen perf-json: ${MELDING(r)}`, log: d };
   }
   const args = ['scripts/release/perf_gate.mjs', `--json=${json.join(',')}`, `--out=${d}`, '--set=release'];
   if (ctx.updateBaseline) args.push('--update');
-  const r = runStep('perf-gate', process.execPath, args, { ms: 5 * 60e3, logDir: d });
+  const r = await runStep('perf-gate', process.execPath, args, { ms: 5 * 60e3, logDir: d });
   const status = r.code === 0 ? 'PASS' : r.code === 3 ? 'SKIP' : 'FAIL';
   // Tijdelijk herijkte routes (geel) mogen niet stilzwijgend groen worden: noem ze in het detail.
   let herijkt = '';
@@ -215,7 +280,7 @@ function leesVisualSets() {
   } catch { return []; }
 }
 
-function faseBeeld(ctx) {
+async function faseBeeld(ctx) {
   const d = path.join(ctx.out, 'visual');
   let images = (ctx.images || '').split(',').map((s) => s.trim()).filter(Boolean);
   const notities = [];
@@ -228,7 +293,7 @@ function faseBeeld(ctx) {
       if (mist.length) { notities.push(`${set.naam}: niet gedraaid (geen ${mist.join(', ')})`); continue; }
       const uit = path.join(ctx.out, set.out || path.join('beelden', set.naam));
       fs.mkdirSync(uit, { recursive: true });
-      const r = runStep(`beelden-${set.naam}`, process.execPath, [set.script, ...(set.args || []), `--out=${uit}`], { ms: (Number(set.timeoutS) || 2700) * 1000, logDir: path.join(d, set.naam) });
+      const r = await runStep(`beelden-${set.naam}`, process.execPath, [set.script, ...(set.args || []), `--out=${uit}`], { ms: (Number(set.timeoutS) || 2700) * 1000, logDir: path.join(d, set.naam) });
       if (r.code !== 0) { notities.push(`${set.naam}: ${MELDING(r)}`); if (set.streng && r.code === 1) afwijkingen.push(set.naam); continue; }
       images.push(set.beelden ? path.join(uit, set.beelden) : uit); // beelden: alleen die submap naar de beeldgate (de camerapunten: nieuw/, niet ref/ en diff/)
     }
@@ -242,7 +307,7 @@ function faseBeeld(ctx) {
   }
   const args = ['scripts/release/visual_gate.mjs', `--images=${images.join(',')}`, `--out=${d}`];
   if (ctx.updateBaseline) args.push('--update');
-  const r = runStep('visual-gate', process.execPath, args, { ms: 30 * 60e3, logDir: d });
+  const r = await runStep('visual-gate', process.execPath, args, { ms: 30 * 60e3, logDir: d });
   let detail = r.code === 0 ? `${images.length} beeldmap(pen) gecontroleerd` : MELDING(r);
   try {
     const vis = JSON.parse(fs.readFileSync(path.join(d, 'visual-gate.json'), 'utf8'));
@@ -254,7 +319,7 @@ function faseBeeld(ctx) {
   return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail, log: d };
 }
 
-function faseReview(ctx) {
+async function faseReview(ctx) {
   const d = path.join(ctx.out, 'review');
   fs.mkdirSync(d, { recursive: true });
   const reviewMap = path.join(ctx.out, 'reviews');
@@ -262,7 +327,7 @@ function faseReview(ctx) {
   const reviews = fs.existsSync(reviewMap) ? fs.readdirSync(reviewMap).filter((n) => /\.json$/i.test(n)) : [];
   if (!ctx.finalize) {
     if (!ctx.from) return { status: 'SKIP', code: 3, secs: 0, detail: 'geen vorige tag (--from) bekend; reviewpakket kan niet worden gemaakt', log: d };
-    const r = runStep('review-pack', process.execPath, ['scripts/release/review_pack.mjs', `--from=${ctx.from}`, `--to=${ctx.commit || 'HEAD'}`, `--out=${d}`], { ms: 10 * 60e3, logDir: d });
+    const r = await runStep('review-pack', process.execPath, ['scripts/release/review_pack.mjs', `--from=${ctx.from}`, `--to=${ctx.commit || 'HEAD'}`, `--out=${d}`], { ms: 10 * 60e3, logDir: d });
     if (r.code !== 0) return { status: 'FAIL', code: 1, secs: r.secs, detail: `reviewpakket mislukt: ${MELDING(r)}`, log: d };
     // Het beeldreviewpakket hoort bij dezelfde triage: voeg het aspect vision toe als er beelden klaarstaan.
     let pakket = {};
@@ -272,6 +337,18 @@ function faseReview(ctx) {
       pakket.aspecten = [...new Set([...(pakket.aspecten || []), 'vision'])];
       pakket.visionPack = path.relative(ROOT, path.join(ctx.out, 'visual', 'vision', 'vision-pack.md')).split(path.sep).join('/');
       pakket.visionBatches = path.relative(ROOT, batches).split(path.sep).join('/');
+    }
+    // ADR 0071: per merge al beoordeeld via --stage=ci. De release-review blijft over de hele diff gaan (ADR 0034); dit zegt
+    // de reviewers alleen welke merges al een eigen review hadden, zodat ze op samenspel en op de rest letten.
+    if (!ctx.ciMerge) {
+      const merges = perMergeReviews(ctx.from, ctx.commit || 'HEAD');
+      if (merges.length) {
+        const gedekt = merges.filter((m) => m.review === 'groen').length;
+        pakket.perMerge = { gedekt, totaal: merges.length, merges };
+        try {
+          fs.appendFileSync(path.join(d, 'review-pack.md'), `\n## Per merge al gereviewd (ADR 0071)\n\n${gedekt} van ${merges.length} merges sinds ${ctx.from} hadden een eigen groene review van alleen hun diff (\`--stage=ci\`). Dat vervangt deze review niet: let op het samenspel van de merges en op de ${merges.length - gedekt} zonder groene review.\n\n${merges.map((m) => `- ${m.commit.slice(0, 10)}: ${m.review}`).join('\n')}\n`);
+        } catch { /* het pakket is er ook zonder deze bijlage */ }
+      }
     }
     fs.writeFileSync(path.join(d, 'review-required.json'), JSON.stringify(pakket, null, 1) + '\n');
     const aspecten = [...new Set(pakket.aspecten || [])];
@@ -307,7 +384,7 @@ function faseReview(ctx) {
   if (ctx.commit) args.push(`--commit=${ctx.commit}`);
   if (ctx.issues) args.push('--issues');
   if (ctx.createIssues) args.push('--issues', '--create');
-  const r = runStep('findings', process.execPath, args, { ms: 10 * 60e3, logDir: d });
+  const r = await runStep('findings', process.execPath, args, { ms: 10 * 60e3, logDir: d });
   let gate = null;
   try { gate = JSON.parse(fs.readFileSync(path.join(d, 'gate.json'), 'utf8')); } catch { gate = null; }
   const status = r.code === 0 ? 'PASS' : r.code === 3 ? 'SKIP' : 'FAIL';
@@ -350,7 +427,7 @@ function schrijfVerslag(gate) {
   for (const fase of STAGES) {
     const u = gate.stages[fase];
     const verplicht = gate.plan && gate.plan.stages && gate.plan.stages[fase] && gate.plan.stages[fase].verplicht;
-    regels.push(`| ${STAGE_NAAM[fase]}${verplicht ? ' (verplicht)' : ''} | ${u ? u.status : 'NIET GEDRAAID'} | ${u && u.secs != null ? Math.round(u.secs) + ' s' : '-'} | ${u && u.detail ? String(u.detail).slice(0, 300) : '-'} |`);
+    regels.push(`| ${STAGE_NAAM[fase]}${verplicht ? ' (verplicht)' : ''}${EXCLUSIEVE_FASEN.includes(fase) ? ' [exclusief]' : ''} | ${u ? u.status : 'NIET GEDRAAID'} | ${u && u.secs != null ? Math.round(u.secs) + ' s' : '-'} | ${u && u.detail ? String(u.detail).slice(0, 300) : '-'} |`);
   }
   regels.push('');
   if (gate.review) regels.push(`Review: ${gate.review.status}${gate.review.commit ? ` op ${String(gate.review.commit).slice(0, 10)}` : ''}.`, '');
@@ -380,6 +457,106 @@ function leesLatest() {
   try { return JSON.parse(fs.readFileSync(LATEST, 'utf8')); } catch { return null; }
 }
 
+// ---------------------------------------------------------------- bewijs per SHA (ADR 0071)
+
+const CI_BEWIJS_MAP = path.join(BASIS, 'ci-bewijs');
+
+// Een schone werkboom (tracked): alleen dan hoort een uitslag bij precies de SHA.
+function schoneBoom() {
+  const r = git(['status', '--porcelain', '--untracked-files=no']);
+  return r.code === 0 && r.out === '';
+}
+
+function ghBin() {
+  if (process.env.GH_BIN) return process.env.GH_BIN;
+  const win = 'C:\\Program Files\\GitHub CLI\\gh.exe';
+  return process.platform === 'win32' && fs.existsSync(win) ? win : 'gh';
+}
+function gh(args) {
+  const r = spawnSync(ghBin(), args, { cwd: ROOT, encoding: 'utf8', timeout: 120e3, maxBuffer: 32 << 20 });
+  return { code: typeof r.status === 'number' ? r.status : 1, out: r.stdout || '' };
+}
+
+// De JSON-rapporten van run_tests uit het artifact "testrapport" van een run; null als dat niet lukt.
+function ciRapporten(runId) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-ci-rapport-'));
+  try {
+    const r = gh(['run', 'download', String(runId), '-n', 'testrapport', '-D', dir]);
+    if (r.code !== 0) return null;
+    const lees = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? lees(path.join(d, e.name)) : /\.json$/.test(e.name) ? [path.join(d, e.name)] : []));
+    const uit = [];
+    for (const f of lees(dir)) { try { uit.push(JSON.parse(fs.readFileSync(f, 'utf8'))); } catch { /* een kapot bestand telt niet */ } }
+    return uit.length ? uit : null;
+  } catch { return null; } finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* tijdelijke map */ } }
+}
+
+function zoekCiRun(sha, { eisWindows }) {
+  try { return zoekCiBewijs({ sha, gh, eisWindows, leesRapporten: ciRapporten }); } catch (e) { return { ok: false, problemen: [`CI-bewijs zoeken mislukte: ${e && e.message || e}`], waarschuwingen: [] }; }
+}
+
+// Per merge al beoordeeld (--stage=ci): de merges tussen de vorige tag en de releasecommit en wat hun eigen review zei.
+function perMergeReviews(from, commit) {
+  if (!from) return [];
+  const r = git(['rev-list', '--first-parent', '--reverse', `${from}..${commit}`]);
+  if (r.code !== 0) return [];
+  return r.out.split(/\r?\n/).filter(isVolledigeSha).slice(-500).map((sha) => {
+    const rec = leesCiBewijs(CI_BEWIJS_MAP, sha);
+    return { commit: sha, review: rec && rec.review ? rec.review.status : 'geen bewijs', vorige: rec && rec.review ? rec.review.vorige : null };
+  });
+}
+
+// `--stage=ci` (ADR 0071): op ci/integratie na een groene merge. Draait de niet-exclusieve fasen (static, en world als de
+// wereld geraakt is), bewaart de uitslag per SHA in <BASIS>/ci-bewijs/<sha>.json en zet het reviewpakket van alleen
+// DEZE merge klaar (diff vorige..sha). `--finalize` trieert daarna de reviews van die merge. Exclusieve fasen (perf,
+// beeld, verhaaltest) draaien nooit hier: die meten fps of starten Electron en blijven bij de release.
+async function mainCi(ctx, fases) {
+  const sha = ctx.commit;
+  if (!isVolledigeSha(sha) || sha !== head()) { console.error('--stage=ci werkt op HEAD (een volledige SHA); geef geen andere --commit.'); return 2; }
+  const runDir = path.join(CI_BEWIJS_MAP, sha);
+  const vorige = arg('vorige', '') || git(['rev-parse', 'HEAD^1']).out;
+  fs.mkdirSync(runDir, { recursive: true });
+  const rctx = { ...ctx, out: runDir, from: vorige, commit: sha, ciMerge: true };
+  if (flag('finalize')) {
+    const rec = leesCiBewijs(CI_BEWIJS_MAP, sha);
+    if (!rec) { console.error(`Geen bewijs voor ${sha.slice(0, 10)}; draai eerst --stage=ci.`); return 3; }
+    const u = await faseReview({ ...rctx, finalize: true });
+    rec.review = { status: u.gate ? u.gate.status : 'onvolledig', commit: sha, vorige, detail: u.detail };
+    schrijfCiBewijs(CI_BEWIJS_MAP, rec);
+    log(`Merge-review ${sha.slice(0, 10)}: ${rec.review.status} (${u.detail})`);
+    return u.code;
+  }
+  if (!schoneBoom()) { console.error('De werkboom heeft niet-gecommitte wijzigingen: bewijs per SHA kan alleen voor een schone commit.'); return 2; }
+  const gewijzigd = changedFiles(ctx.from);
+  if (gewijzigd === null) { console.error(`Geen bruikbare diff sinds ${ctx.from || '(geen tag)'}; geef --from=<tag> op.`); return 2; }
+  const plan = planStages(gewijzigd, { force: [], skip: (arg('skip', '') || '').split(',').filter(Boolean) });
+  const teDraaien = ['static', ...(plan.stages.world.nodig ? ['world'] : [])];
+  const t0 = Date.now();
+  // static schrijft in <runDir>/static; de regelsaudit blijft sinds de laatste tag (ctx.from), de review sinds de vorige merge.
+  const ci = zoekCiRun(sha, { eisWindows: false });
+  log(ci.ok ? `CI-bewijs: groene "Tests"-run ${ci.run.id} op ${sha.slice(0, 10)}` : `Geen CI-bewijs (${ci.problemen.join('; ')}): static draait de volledige lokale suite`);
+  const stages = await draaiFasen(teDraaien, fases, { ...ctx, out: runDir, ciTests: ci }, { log, STAGES });
+  const uitslagen = Object.fromEntries(teDraaien.map((f) => [f, stages[f]]));
+  const verdict = mergeVerdict(uitslagen);
+  const rec = {
+    commit: sha, branch: branch(), gestart: new Date(t0).toISOString(), from: ctx.from || null, vorige,
+    duurSecs: Math.round((Date.now() - t0) / 1000),
+    plan: { geselecteerd: teDraaien, bestanden: gewijzigd.length },
+    ciRun: ci.ok ? { ...ci.run, windows: Boolean(ci.windows) } : null,
+    stages: Object.fromEntries(teDraaien.map((f) => [f, stages[f]])),
+    verdict,
+  };
+  schrijfCiBewijs(CI_BEWIJS_MAP, rec);
+  if (!flag('no-review') && vorige) {
+    const u = await faseReview({ ...rctx, finalize: false });
+    rec.review = { status: u.status, commit: sha, vorige, detail: u.detail };
+    schrijfCiBewijs(CI_BEWIJS_MAP, rec);
+    log(`Merge-review (alleen ${String(vorige).slice(0, 10)}..${sha.slice(0, 10)}): ${u.status} - ${u.detail}`);
+  }
+  log(`\nBewijs per SHA: ${verdict.status.toUpperCase()} voor ${sha.slice(0, 10)} (${path.join(CI_BEWIJS_MAP, sha + '.json')})`);
+  for (const r of verdict.redenen) log('  - ' + r);
+  return verdict.code;
+}
+
 // ---------------------------------------------------------------- main
 
 const HELP = `Releasegate voor GDE Groningen.
@@ -387,6 +564,7 @@ const HELP = `Releasegate voor GDE Groningen.
   node scripts/release_gate.mjs --plan [--from=<tag>] [--all]
   node scripts/release_gate.mjs --stage=auto|all|static|world|perf|visual|review [--out=<map>]
   node scripts/release_gate.mjs --stage=review --finalize
+  node scripts/release_gate.mjs --stage=ci [--vorige=<sha>] [--finalize] [--no-review]
   node scripts/release_gate.mjs --verify [--out=<runmap>|--file=release/gate-bewijs.json]
   node scripts/release_gate.mjs --export-evidence [--out=<runmap>]
 
@@ -404,12 +582,14 @@ Opties:
   --create-issues     issue-concepten ook echt aanmaken (gh)
   --commit=<sha>      commit voor de review (standaard HEAD)
   --finalize          reviewrapporten triëren
+  --no-ci-bewijs      geen groene CI-run of --stage=ci-bewijs gebruiken: alles lokaal draaien
+  --vorige=<sha>      bij --stage=ci: de vorige merge (standaard HEAD^1), voor het reviewpakket van alleen deze merge
   --verify            een bewaard rapport keuren (voor desktop/release.sh)
   --file=<pad>        bij --verify: een vastgelegd bewijsbestand (release/gate-bewijs.json)
   --export-evidence   het laatste rapport (zonder lokale paden) naar release/gate-bewijs.json schrijven
 `;
 
-function main() {
+async function main() {
   const stageArg = arg('stage', '');
   const outArg = arg('out', '');
   const from = arg('from', '') || lastTag();
@@ -438,6 +618,9 @@ function main() {
   ctx.out = path.resolve(ctx.out);
 
   if (flag('help') || process.argv.includes('--help')) { console.log(HELP); return 0; }
+
+  // --stage=ci: de niet-exclusieve fasen per merge met bewijs per SHA (ADR 0071)
+  if (stageArg === 'ci') return mainCi(ctx, { static: faseStatisch, world: faseWereld, review: faseReview });
 
   // --export-evidence: het laatste gate-rapport als bewijs in de repo zetten (release/gate-bewijs.json). De coördinator
   // voert de AI-review lokaal uit (de sleutel mag niet in Actions) en commit dit bestand; release.yml keurt het
@@ -521,7 +704,6 @@ function main() {
   fs.mkdirSync(ctx.out, { recursive: true });
   const gestartNu = new Date().toISOString();
   const t0 = Date.now();
-  const stages = {};
   const fases = {
     static: faseStatisch,
     world: faseWereld,
@@ -529,18 +711,35 @@ function main() {
     visual: faseBeeld,
     review: faseReview,
   };
-  for (const fase of STAGES) {
-    if (!teDraaien.includes(fase)) { stages[fase] = { status: 'NIET GEDRAAID', code: 3, secs: 0, detail: 'niet gedraaid in deze run' }; continue; }
-    log(`\n== ${STAGE_NAAM[fase]} ...`);
-    try {
-      const u = fases[fase](ctx);
-      stages[fase] = u;
-      log(`${u.status.padEnd(7)} ${fase} ${Math.round(u.secs || 0)}s${u.detail ? ' - ' + String(u.detail).slice(0, 240) : ''}`);
-    } catch (e) {
-      stages[fase] = { status: 'FAIL', code: 1, secs: 0, detail: `fase crashte: ${e && e.message || e}` };
-      log(`FAIL     ${fase}: ${stages[fase].detail}`);
+  // Bewijs per SHA (ADR 0071): wat `--stage=ci` of een groene CI-run op precies deze commit al bewezen heeft, draait hier
+  // niet opnieuw. Alleen voor HEAD met een schone werkboom; elke andere commit of een vuile boom draait alles lokaal.
+  const hergebruikt = {};
+  const bewijsNotities = [];
+  const evidenceKandidaat = teDraaien.some((f) => ['static', 'world'].includes(f)) && !flag('no-ci-bewijs');
+  if (evidenceKandidaat) {
+    const wegens = ctx.commit !== head() ? '--commit wijkt af van HEAD' : !isVolledigeSha(ctx.commit) ? 'geen volledige SHA' : !schoneBoom() ? 'de werkboom heeft niet-gecommitte wijzigingen' : '';
+    if (wegens) bewijsNotities.push(`geen bewijs per SHA gebruikt: ${wegens}; alles draait lokaal`);
+    else {
+      const rec = leesCiBewijs(CI_BEWIJS_MAP, ctx.commit);
+      for (const fase of ['static', 'world']) {
+        if (!teDraaien.includes(fase)) continue;
+        const b = bewijsVoorFase(rec, fase, { sha: ctx.commit, from: ctx.from, eisWindows: true });
+        if (b.stage) { hergebruikt[fase] = b.stage; bewijsNotities.push(`${fase}: bewijs per SHA van --stage=ci gebruikt`); }
+        else if (rec) bewijsNotities.push(`${fase}: bewijs per SHA niet gebruikt (${b.reden})`);
+      }
+      if (teDraaien.includes('static') && !hergebruikt.static) {
+        ctx.ciTests = zoekCiRun(ctx.commit, { eisWindows: true });
+        if (ctx.ciTests.ok) bewijsNotities.push(`static: groene CI-run ${ctx.ciTests.run.id} op dezelfde SHA; lokaal alleen de rest en de audits die CI niet dekt`);
+        else bewijsNotities.push(`static: geen CI-bewijs, de volledige lokale suite draait (${ctx.ciTests.problemen.join('; ')})`);
+      }
     }
+    for (const n of bewijsNotities) log('Bewijs: ' + n);
   }
+  const teRunnen = teDraaien.filter((f) => !hergebruikt[f]);
+  const gedraaid = await draaiFasen(teRunnen, fases, ctx, { log, STAGES });
+  const stages = {};
+  for (const fase of STAGES) stages[fase] = hergebruikt[fase] || gedraaid[fase];
+  for (const fase of Object.keys(hergebruikt)) log(`${'PASS'.padEnd(7)} ${fase} hergebruikt - ${String(hergebruikt[fase].detail).slice(0, 240)}`);
 
   // Vul een bestaand rapport in dezelfde runmap aan: eerdere fasen blijven bewijs, en de
   // review of een fixronde hoeft de releasegate niet opnieuw vanaf nul te draaien.
@@ -592,7 +791,7 @@ function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  try { process.exit(main()); } catch (e) { console.error('release_gate crashte:', e && e.stack || e); process.exit(2); }
+  try { process.exit(await main()); } catch (e) { console.error('release_gate crashte:', e && e.stack || e); process.exit(2); }
 }
 
-export { main, schrijfVerslag, uitslagenVoorVerdict, faseStatisch, faseWereld, fasePerf, faseBeeld, faseReview };
+export { main, runStep, schrijfVerslag, uitslagenVoorVerdict, faseStatisch, faseWereld, fasePerf, faseBeeld, faseReview };
