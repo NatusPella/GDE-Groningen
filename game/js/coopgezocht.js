@@ -7,6 +7,7 @@ import { hoofdspeler } from './players.js';
 // Pure logica zonder three.js, getest in scripts/coopbestuur_test.mjs.
 import { lichaamVan } from './coopbestuur.js';
 import { levelOf, cooldownOf } from './wantedlevels.js';
+import { witnessSees, LOUD_CRIMES } from './police/pursuitrules.js';
 
 export const GEZOCHT_TEKST = {
   gast: (n) => `De politie zoekt je: ${n} ${n === 1 ? 'ster' : 'sterren'}.`,
@@ -41,6 +42,28 @@ export function getuigeDichtbij(world, x, y, r = GETUIGE_AFSTAND) {
   for (const c of world.pedestrians || []) {
     if (!c || c.isCop || c.state === 'dead' || c.state === 'knockedDown') continue;
     if (Math.hypot(c.x - x, c.y - y) <= r) return true;
+  }
+  return false;
+}
+
+// #1680 (besluit 0.72): een tweede getuige tijdens een ster geeft hooguit twee sterren, en alleen bij een schot of een ontploffing
+// (nooit bij diefstal of schade). Per speler: het niveau, de pauze en de getuige horen bij de dader (plek 0 is wie het spel opende).
+// Gewoon rondrennen komt hier nooit: de eerste ster blijft één ster (G40, niet te snel politie).
+export const GETUIGE_MAX_STERREN = 2;
+export const TWEEDE_GETUIGE_PAUZE = 20; // s tussen twee van zulke telefoontjes voor dezelfde speler
+export function tweedeGetuigeSter(world, slot, kind, zicht = null) {
+  if (!world || !LOUD_CRIMES.has(kind) && kind !== 'gunfire') return false;
+  if (wantedVan(world, slot) !== GETUIGE_MAX_STERREN - 1) return false; // alleen van één naar twee
+  const now = world.time || 0, klok = world.getuigeTweede || (world.getuigeTweede = {});
+  if (klok[slot] != null && now - klok[slot] < TWEEDE_GETUIGE_PAUZE) return false;
+  const q = plekVan(world, slot); if (!q) return false;
+  const ev = { x: q.x, y: q.y, kind: 'shot' };
+  for (const c of world.pedestrians || []) {
+    if (!c || c.isCop || c.state === 'dead' || c.state === 'knockedDown') continue;
+    if (!witnessSees(c, ev, { los: zicht ? !!zicht(c, ev) : true })) continue;
+    klok[slot] = now;
+    zetWantedVan(world, slot, GETUIGE_MAX_STERREN);
+    return true;
   }
   return false;
 }

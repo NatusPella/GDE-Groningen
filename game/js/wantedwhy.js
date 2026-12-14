@@ -21,6 +21,7 @@ export const WANTED_WHY = {
   getuigeDiefstalFiets: 'Een getuige heeft de politie gebeld: je stal een fiets',
   getuigeDiefstalScooter: 'Een getuige heeft de politie gebeld: je stal een scooter',
   getuigeDiefstalBoot: 'Een getuige heeft de politie gebeld: je stal een boot',
+  getuigeSchot: 'Een tweede getuige belde: er werd geschoten',
   getuige: 'Een getuige heeft de politie gebeld: ze zagen wat je deed',
   inbraakBewoner: 'De bewoner belde de politie: er wordt ingebroken',
   inbraakLawaai: 'Een buurman hoorde een inbraak: de politie komt',
