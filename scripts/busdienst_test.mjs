@@ -2,9 +2,10 @@
 // De regels zelf (dienstregeling, tevredenheid, deuren) zitten in busride_test.mjs.
 //   node scripts/busdienst_test.mjs
 import assert from 'node:assert';
+import fs from 'node:fs';
 import { prepareLine, pointAt } from '../game/js/busroutes.js';
 import { rideStop, updateRide } from '../game/js/busride.js';
-import { maakBusdienst, busVoortgang, busUitslag, busStand } from '../game/js/busride.js';
+import { maakBusdienst, busVoortgang, busUitslag, busStand, busUitslagTekst } from '../game/js/busride.js';
 
 const line = prepareLine({ id: 'x', ref: '5', pts: [[0, 0], [1500, 0]], stops: [{ x: 0, y: 0 }, { x: 500, y: 0 }, { x: 1000, y: 0 }, { x: 1500, y: 0 }] });
 const mk = () => { let s = 3; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
@@ -49,6 +50,18 @@ assert.ok(u.medaille >= 1 && u.medailleNaam !== 'geen medaille', 'er is een meda
 assert.ok(u.loon > 0, 'de rit levert loon op');
 assert.ok(u.tevredenheid >= 0 && u.tevredenheid <= 100);
 assert.strictEqual(busStand(ride).volgende, null);
+
+// #1631 G1: de uitslag als regel voor de bijbaankaart
+{
+  const tekst = busUitslagTekst(ride);
+  assert.ok(/^Uitslag: Medaille: (brons|zilver|goud), 3 van 3 halten/.test(tekst), tekst);
+  assert.ok(/halte-oordeel gemiddeld 8,5/.test(busUitslagTekst({ ...ride, oordelen: [8, 9, 8, 9] })), 'het gemiddelde van de halte-oordelen');
+  assert.ok(!/gemist/.test(tekst), 'niets gemist: niet noemen');
+  assert.strictEqual(busUitslagTekst(null), '', 'zonder rit geen regel');
+  assert.ok(/Geen medaille/.test(busUitslagTekst({ ...ride, score: { ...ride.score, share: 0, satisfaction: 0, smooth: 0 }, skipped: 2 })), 'zonder punten geen medaille');
+  assert.ok(/2 gemist/.test(busUitslagTekst({ ...ride, skipped: 2 })));
+  assert.ok(fs.readFileSync(new URL('../game/js/sidejob_lijn.js', import.meta.url), 'utf8').includes('busUitslagTekst(d.ride)'), 'de bijbaankaart toont de uitslag');
+}
 
 // Een halve rit heeft nog geen uitslag, maar wel voortgang.
 {

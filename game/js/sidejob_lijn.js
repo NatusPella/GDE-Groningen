@@ -10,7 +10,7 @@ import { queueHalte } from './haltefiguren.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { drukteFactor } from './busservice.js';
 import { hourOf } from './streetlifedata.js';
-import { makeRide, planRide, startRide, takeOverService, updateRide, rideStop, stopPos } from './busride.js';
+import { makeRide, planRide, startRide, takeOverService, updateRide, rideStop, stopPos, busUitslagTekst } from './busride.js';
 import { project, makeRunner } from './busroutes.js';
 import { busCoopStart, busCoopTik, busCoopBetaal, busCoopInstap, busCoopTeVroeg } from './coopbus.js';
 import { nieuweHalte, zieVertrek } from './buscoop.js';
@@ -171,7 +171,7 @@ export default {
         if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, sat); bc.laatste = null; } // de eindhalte heeft geen vertrek: ook die halte betalen
         const pr = lijnPrestatie(e.score); if (pr) unlockAchievement(c.world, pr);   // van de chauffeur, in zijn eigen spel (meerijders niet)
         // loon per geplande minuut dienst plus de helft van de kaartjes (lijnloon.js, S1-norm, #1481); coopSlots: wie aan boord meedeed
-        c.complete({ base: lijnBasis(e.score, d.ride.table), tip: e.score.perfect ? 15 : 0, text: `${e.score.perfect ? 'Perfecte rit!' : 'Rit gereden.'} ${tevredenWoord(sat)}.`, flawless: e.score.perfect, xp: ritPunten({ share: e.score.share, sat, haltes: d.ride.table.length }), coopSlots: bc ? bc.deelnemers.filter((s) => s !== 0) : null });
+        c.complete({ base: lijnBasis(e.score, d.ride.table), tip: e.score.perfect ? 15 : 0, text: `${e.score.perfect ? 'Perfecte rit!' : 'Rit gereden.'} ${tevredenWoord(sat)}. ${busUitslagTekst(d.ride)}`, flawless: e.score.perfect, xp: ritPunten({ share: e.score.share, sat, haltes: d.ride.table.length }), coopSlots: bc ? bc.deelnemers.filter((s) => s !== 0) : null });
         return;
       }
     }
