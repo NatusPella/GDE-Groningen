@@ -1332,3 +1332,12 @@ Normdekking van de bijbanen (scripts/bijbaan_normdekking_test.mjs, #1648) is een
 De dagwissel (game/js/dagwissel.js, #1647) is één drempel voor kalender, kasboek, meubels en voetbalagenda. Elke speler telt de nacht in zijn eigen spel op dezelfde manier; slapen blijft een gezamenlijke stemming (coopgroep.js) en geeft de gast geen eigen drempel.
 
 Laden (#1604 punt 39): de reset bij een lading van gesprekken, radio en treinreizen (lifecycle.js) is lokaal voor de speler die laadt. Een gast die een stand laadt, raakt het gesprek of de rit van een medespeler niet aan.
+
+## Samen als gelijken: eigen lopen, Moi, reizen naar een speler en het avondoverzicht (0.72, S05)
+
+- **Eigen lopen voorspeld (#1697).** Een gast te voet rekent zijn eigen poppetje direct vooruit met dezelfde beweging als de host (`multiplayervoorspel.js`) en trekt het zacht naar de stand uit het snapshot, met rekening voor de omlooptijd. Een teleport, een muur (de host staat stil terwijl jij duwt) of een afwijking van meer dan 3 m wordt direct overgenomen. In een voertuig, zwemmend, zittend, neer, in een wedstrijd, filmpje of pauze, of als wie het spel opende volgt het lichaam gewoon de host. Het is een tekening op het eigen scherm: geen geld, voortgang of bericht. Wie later aansluit of net uitstapt begint weer bij de stand van de host. Een voertuig voorspellen staat nog open (vraagt beeld en een echte verbinding).
+- **Moi (Z).** De vaste groet gaat als de zin `moi` en valt onder dezelfde opt-in (Snelle zinnen), dempen en blokkeren als de andere zinnen; zonder opt-in krijg je één keer een uitleg. Geen vrije tekst.
+- **Reizen naar een gekozen speler.** Een gast vraagt via het gewone reisverzoek een plek naast een andere speler; wie het spel opende controleert en zet hem neer, het kost niets en de klok en de wereld blijven staan. Wie het spel opende verzet zich via de reisscène van het spel (`world.coopReisPlek`).
+- **Contextping.** Kijk daar (9) wijst op je kaartdoel of een voertuig in je kijkkegel, anders 25 m vooruit. Iedereen ziet de ping.
+- **Avondoverzicht.** Bij het einde van de sessie ziet elke speler zijn eigen overzicht (minuten, activiteiten, meeste winsten, samen besloten stemmingen). Alleen in het geheugen; een kick-stemming staat er niet in; een hostwissel toont het niet.
+- **Vluchten.** Een voetganger die schrikt van een speler (host of gast, te voet of in een voertuig) rent en kiest de stoep boven het asfalt (`vluchtroute.js`).
