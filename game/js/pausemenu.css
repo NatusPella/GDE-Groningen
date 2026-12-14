@@ -114,7 +114,7 @@ body:has(#pause-menu.prestart.visible) #start-screen .ss-foot { visibility: hidd
 #pause-menu .pm-over h3 .m-eb { display: inline; margin-left: 12px; font-family: var(--ds-font-tekst); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--g); }
 /* changelog, credits en licenties zijn elk in te klappen; de vouw staat onder zijn regel */
 #pause-menu .pm-over .m-disc { margin-top: 8px; }
-/* beeld 13-12 (menu-over): versie en datum stonden aan elkaar ("VERSIE 0.70.011 DECEMBER 2026") en de koppen droegen nog Bebas Neue;
+/* beeld 13-12 (menu-over): versie en datum stonden aan elkaar ("VERSIE 0.70.0" direct tegen de releasedatum) en de koppen droegen nog Bebas Neue;
    de datum krijgt lucht en eigen letter, de koppen de zeefdrukletter van de rest van het menu (DESIGN_SYSTEM.md, Type) */
 #pause-menu .pm-over h3 small { margin-left: 12px; font-family: var(--ds-font-zeef-tekst); font-size: 18px; font-weight: normal; letter-spacing: 0; text-transform: none; color: var(--ds-c-inkt-zacht); }
 #pause-menu .pm-over :is(h3, h4, .m-disc b) { font-family: var(--ds-font-zeef-kop); font-weight: 800; }
