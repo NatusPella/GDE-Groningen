@@ -164,3 +164,19 @@ Blijft rood (niet onderzocht of buiten bereik):
 - Issue #1698 (label eigenaar): Klaas woont volgens T2 in Zoutkamp en volgens het dossier aan de Noorderhaven; de naamkaart zegt nu alleen "Schipper van het water".
 
 Nog niet bekeken: geen volledige run_tests lokaal; de CI van deze tip is niet afgewacht.
+
+### Stand na de triage (ronde 5, triage-agent)
+
+Uitgangspunt: de Tests-run van de ronde-4-tip (49164852438); de beeld-run van die tip is geannuleerd (na 1u30, geen codefout zichtbaar). Elke oorzaak is lokaal met de gerichte test nagelopen.
+
+Opgelost met een echte oorzaak:
+- `controller_overlays`: de audit las `{J}` in een commentaar van voetbalrules.js als hint; commentaar herschreven. `key_literals` en `icon_sweep`: vier spelerteksten (voetbal Esc, uitzending kijken V, inbraakgesprek G, eenhandspresets) gebruiken `{TOKEN}`; de weergave werkt ze uit (meldingen, prompt-sub via keyTextHtml, bindmelding via braceKeysHtml; de title van de presetknop via `plainKeyText`).
+- `kaart_ds3`/`mapstyle`: de politiewaaier hergebruikt de rode inkt in plaats van een 53e ruwe hex (grens 52 blijft).
+- `todo_ui`: het Thuis-spaardoel heeft bewust geen knop (`snack || voertuig || thuis`); de test volgt de bron.
+- `ci_suites`: nacht.yml heeft sinds de workflowcontrole ook `github.actor == github.repository_owner`.
+- `woonwarenhuis`: spaardoelakten.js noemde EIKEA in een spelertekst; nu Bouwpakhuis. `ds_versies`: een doc zei "Designsysteem v3".
+- `coopmissie_audit` (lokaal groen, CI rood): `process.exit(0)` na een JSON van ruim 64 kB kapt de uitvoer door een pijp af op Linux; nu `process.exitCode`.
+- `toestand_fuzz`: de ping-mutant van samen-nan kreeg door meer berichtsoorten bijna nooit een zaad; hij slaat nu op elk bericht van speler 2.
+- `voice_lookup_audit`: telling 2128 (alle regels hebben een opname of staan op de wachtlijst; de test keurt dat).
+
+Nog niet bekeken: geen volledige run_tests lokaal; de CI van deze tip staat hieronder.
