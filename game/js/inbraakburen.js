@@ -10,7 +10,7 @@ import { typeVan } from './inbraakgesprek.js';
 export const BUURT_CEL = 120;          // m: zo groot is een buurt (een raster op de ingang van de woning)
 export const BUREN_GEHEUGEN_S = 2400;  // s speltijd dat de buren het zich herinneren (een speldag of wat)
 export const BUREN_MAX = 24;           // buurten die we onthouden
-export const DEUK_PER_KEER = -1;       // de eerste ontdekking: een kleine deuk
+const DEUK_PER_KEER = -1;       // de eerste ontdekking: een kleine deuk
 export const DEUK_MAX = -4;            // nooit zwaarder dan dit per ontdekking (reputation.js STEP_MAX is 5)
 const TYPE_EXTRA = { gewoon: 0, schuchter: 0, buurtapp: -1 }; // de buurtapp verspreidt het nieuws
 

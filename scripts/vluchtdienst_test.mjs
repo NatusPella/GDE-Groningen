@@ -212,6 +212,6 @@ assert.match(dienstBron, /dichtstbijVeld\(w\.planeVelden \|\| \[\], p\.x, p\.y\)
 const vliegBron = readFileSync(path.join(hier, '../game/js/planeflight.js'), 'utf8');
 assert.match(vliegBron, /vliegplekken\.json/, 'planeflight leest de gemeten velden');
 assert.match(vliegBron, /w\.planeVelden = veldenVan\(\)/, 'de velden staan als banen op de wereld');
-assert.match(vliegBron, /function opBaan\(w, x, y\)/, 'de landing telt op elke baan');
+assert.match(vliegBron, /function opBaan\(w, x, y, v\)/, 'de landing telt op elke baan');
 
 console.log('vluchtdienst_test ok');

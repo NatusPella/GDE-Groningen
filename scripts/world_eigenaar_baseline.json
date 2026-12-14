@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 489,
+ "veldTotaal": 491,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -284,6 +284,7 @@
   "health": 12,
   "hitMark": 2,
   "hurtWalk": 1,
+  "inbraakBuren": 1,
   "inbraakDoor": 1,
   "inbraakEpoch": 1,
   "inbraakGenomen": 1,
@@ -351,6 +352,7 @@
   "sorryLaatst": 1,
   "spawnLandmarkName": 1,
   "startLockUntil": 2,
+  "startLockVehicles": 1,
   "storyContact": 1,
   "storyFreePlay": 1,
   "storyGuide": 1,

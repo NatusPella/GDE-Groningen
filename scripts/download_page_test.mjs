@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { SITE_URL, RELEASES_LATEST, RELEASES_ALL, OG_IMAGE, OG_IMAGE_MAX_BYTES, GAME_PAGE, START_PAGE, headTags, applyToGamePage, sitemapXml, robotsTxt } from '../web/seo.mjs';
+import { SITE_URL, RELEASES_LATEST, RELEASES_ALL, OG_IMAGE, OG_IMAGE_MAX_BYTES, GAME_PAGE, START_PAGE, headTags, applyToGamePage, sitemapXml, robotsTxt, directeKnoppen } from '../web/seo.mjs';
 import { DOWNLOAD_RIJ, isWebBuild, hasDownloadPage, downloadUrl, downloadMag, openDownload, uitnodigingMag, uitnodigingGezien } from '../game/js/downloadlink.js';
 import { menuItems, menuToets } from '../game/js/hoofdmenu.js';
 import { hoofdmenuHtml } from '../game/js/launchchoiceui.js';
@@ -97,8 +97,8 @@ ok('de indeling komt na de bouw en vóór de zip, en vóór niets dat de cachena
   try {
     for (const [f, t] of [['index.html', '<script src="web.js"></script>'], ['sw.js', 'game-sw'], ['web.js', 'x'], ['js/main.js', 'x'], ['world/index.json', '{}']]) { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); fs.writeFileSync(path.join(OUT, f), t); }
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor; // het blok importeert desktop/csp.cjs (await)
-    const fn = new AsyncFunction('fs', 'path', 'OUT', 'HERE', 'PLAY', 'site', 'OG_IMAGE', 'OG_IMAGE_MAX_BYTES', 'headTags', 'START_PAGE', 'sitemapXml', 'robotsTxt', 'console', build.slice(a, b).split('import.meta.url').join(JSON.stringify(new URL('../web/build.mjs', import.meta.url).href)));
-    await fn(fs, path, OUT, path.join(ROOT, 'web'), 'play', SITE_URL, OG_IMAGE, OG_IMAGE_MAX_BYTES, headTags, START_PAGE, sitemapXml, robotsTxt, { log() {} });
+    const fn = new AsyncFunction('fs', 'path', 'OUT', 'HERE', 'PLAY', 'site', 'OG_IMAGE', 'OG_IMAGE_MAX_BYTES', 'headTags', 'START_PAGE', 'sitemapXml', 'robotsTxt', 'directeKnoppen', 'console', build.slice(a, b).split('import.meta.url').join(JSON.stringify(new URL('../web/build.mjs', import.meta.url).href)));
+    await fn(fs, path, OUT, path.join(ROOT, 'web'), 'play', SITE_URL, OG_IMAGE, OG_IMAGE_MAX_BYTES, headTags, START_PAGE, sitemapXml, robotsTxt, directeKnoppen, { log() {} });
     const root = fs.readdirSync(OUT).sort();
     ok('na de indeling: de root heeft alleen de keuzepagina, afbeelding, sitemap, robots, de headers (CSP), de opruim-worker en play/', JSON.stringify(root) === JSON.stringify(['_headers', 'index.html', 'og-image.jpg', 'play', 'robots.txt', 'sitemap.xml', 'sw.js']), root.join(','));
     ok('het spel staat onder play/ (index, loader, worker, wereld, modules)', ['index.html', 'web.js', 'sw.js', 'js/main.js', 'world/index.json'].every((f) => fs.existsSync(path.join(OUT, 'play', f))) && fs.readFileSync(path.join(OUT, 'play', 'sw.js'), 'utf8') === 'game-sw');

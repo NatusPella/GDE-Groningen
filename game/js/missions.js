@@ -3237,7 +3237,7 @@ function tikDijkRun(world, dt) {
       for (const d of sc.deeln) if (d.slot && world.coopMeld) world.coopMeld(d.slot, tekst2);
       if (r.auto[0]) world.addMessage(tekst2, sec > 0 ? 0.5 : 1.4, { key: 'dijk-count', exact: true });
     }
-    if (r.af <= 0) world.startLockUntil = 0;
+    if (r.af <= 0) holdStartLock(world, [], 0);
     return;
   }
   // de voortgang: de afstand tot de sluis is de etappe, de sluis zelf de finish
@@ -3260,7 +3260,7 @@ function stopDijkRun(world) {
     if (i >= 0 && !v.driver && !v.passenger) world.vehicles.splice(i, 1);
   }
   if (r.S) { r.S.wed = false; r.S.rivalHold = null; }
-  world.startLockUntil = 0;
+  holdStartLock(world, [], 0);
 }
 
 // De uitslag van de wedstrijd: de host krijgt zijn plek en beloning, de gasten zijn al betaald door de wedstrijdlaag.

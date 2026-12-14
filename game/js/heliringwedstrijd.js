@@ -197,7 +197,7 @@ function eind(w, res) {
   const r = run;
   run = null;
   wisTekening();
-  w.startLockUntil = 0;
+  holdStartLock(w, [], 0);
   if (board) board.hide();
   if (res && r) {
     const jij = res.jij;

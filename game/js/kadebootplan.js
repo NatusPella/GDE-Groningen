@@ -3,8 +3,8 @@
 // niet alleen voor wie het spel opende; hij blijft liggen zolang er een speler in de buurt is.
 
 export const DIENSTBOOT_WEG = 600; // m: een ongebruikte dienstboot verdwijnt als alle spelers zo ver weg zijn
-export const HAVEN_NABIJ = 120;    // m: een speler die zo dichtbij staat krijgt een boot klaar
-export const BOOT_NABIJ = 200;     // m: een rondvaartboot zo dichtbij de kade telt als "er ligt er al een"
+const HAVEN_NABIJ = 120;    // m: een speler die zo dichtbij staat krijgt een boot klaar
+const BOOT_NABIJ = 200;     // m: een rondvaartboot zo dichtbij de kade telt als "er ligt er al een"
 
 const afstand = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
