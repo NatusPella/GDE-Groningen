@@ -14,7 +14,7 @@ import { isKnockedDown } from './ragdoll.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { decayFactor, profileOf, hintFor, ON_FOOT_HINT, OUTFIT_HINT, vehicleSwapDrops, SWAP_TEXT } from './signalement.js';
 import { TIPS, tipOnce } from './policetips.js'; // de uitleg over het kwijtraken komt één keer per speler (29-11)
-import { searchRadiusOf, levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase, copPedOpruimen, roadblockPlan } from './wantedlevels.js';
+import { searchRadiusOf, levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase, copPedOpruimen, roadblockPlan, roadblockPostenVrij } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';
 import { makeBeamGeometry, makeBeamMaterial, requestSearchlight } from './nightlights3d.js';
 import { trySpawnMounts, tryDeployCrew, adoptThrownRider, holdUnit, updateCrews, ejectMountRider, maybeBolt, updateBolting } from './policemounts.js';
@@ -893,7 +893,7 @@ function updateRoadblocks(world, dt) {
     any = true;
     v.speed *= frameDecay(0.9, dt); // #1285: brakes at the same pace whatever the frame rate or the slow-tick rate
   }
-  if (!any) world.police.roadblocks = [];
+  if (!any) { if (world.police.roadblocks.length) roadblockPostenVrij(world.pedestrians); world.police.roadblocks = []; } // #1605: ook de posten gaan mee
 }
 
 // --- police motors (4+ stars) ---------------------------------------------

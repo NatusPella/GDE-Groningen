@@ -260,6 +260,9 @@ export const PAD_MAPS = {
   // stemming). A is ja, B is nee; de rest blijft de voetindeling zodat je ondertussen kunt doorlopen. De
   // D-pad doet hier niets: N op de D-pad omhoog zou de radio aanzetten.
   coopvraag: { ...FOOT, a: 'j', b: 'n', up: null, down: null, left: null, right: null },
+  // het wiel met snelle zinnen staat open (#1606, 22): multiplayerphrasesradial.js leest zelf de stick, A, B en de bumpers; de spelindeling
+  // zou ondertussen springen, schieten of lopen. Alles staat dus stil; Start (Escape) sluit het wiel.
+  zinnenwiel: { a: null, b: null, x: null, y: null, lb: null, rb: null, lt: null, rt: null, ls: null, rs: null, up: null, down: null, left: null, right: null, view: null, start: 'escape', stick: 'none' },
   // vrij hengelen aan de waterkant (#151): de hint onderin zegt I, dus X hengelt zolang je daar staat;
   // Y blijft instappen en gebruiken (E)
   hengelen: { ...FOOT, x: 'i' },
