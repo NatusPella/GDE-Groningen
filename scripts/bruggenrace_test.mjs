@@ -90,5 +90,41 @@ t('debugWin eindigt met goud (dezelfde end())', () => {
   assert.equal(uitslag.length, 1); assert.equal(uitslag[0].medal, 3); assert.equal(uitslag[0].success, true);
 });
 
+// #1699: hulp bij vastlopen en de gids langs het water (zonder wereld; de echte fysica staat in bruggenrace_haalbaar_test)
+const PG = await import('../game/js/pg_bruggenrace.js');
+t('vastgelopen: na 8 s zonder 4 m vooruit staat de boot weer op de vaarlijn, met een melding', () => {
+  const { run, boot } = maakRun();
+  const d = run.data, p = d.deeln[0], meld = [];
+  const w = { map: null, addMessage: (m) => meld.push(m), coopMeld() {} };
+  p.ps = d.s0 + 100; boot.x = 1e6; boot.y = 1e6;
+  d.elapsed = 100;
+  assert.equal(PG.herstelVastgelopen(w, d, p, boot, true), false, 'eerste tik zet alleen de meting');
+  d.elapsed = 100 + PG.VAST_NA - 1; assert.equal(PG.herstelVastgelopen(w, d, p, boot, true), false, 'nog geen 8 s');
+  d.elapsed = 100 + PG.VAST_NA + 0.1; assert.equal(PG.herstelVastgelopen(w, d, p, boot, true), true, 'na 8 s teruggezet');
+  const q = routeAt(d.s0 + 94);
+  assert.ok(Math.hypot(boot.x - q.x, boot.y - q.y) < 0.01 && boot.speed === 0, 'de boot staat 6 m eerder op de lijn');
+  assert.match(meld[0], /Vastgelopen/);
+  // direct opnieuw klem: nu een stuk verder, voorbij de plek die klemde
+  boot.x = 1e6; d.elapsed += PG.VAST_NA + 0.1; PG.herstelVastgelopen(w, d, p, boot, true);
+  assert.ok(Math.hypot(boot.x - routeAt(d.s0 + 108).x, boot.y - routeAt(d.s0 + 108).y) < 0.01 || p.ps > d.s0 + 100, 'de tweede keer vlak erna gaat het vooruit');
+});
+t('vastgelopen: vooruitgang, een lege boot of een afgeronde deelnemer wordt niet teruggezet', () => {
+  const { run, boot } = maakRun();
+  const d = run.data, p = d.deeln[0], w = { addMessage() {}, coopMeld() {} };
+  d.elapsed = 10; p.ps = 100; PG.herstelVastgelopen(w, d, p, boot, true);
+  d.elapsed = 14; p.ps = 106; PG.herstelVastgelopen(w, d, p, boot, true); // 6 m vooruit: de meting begint opnieuw
+  d.elapsed = 21; assert.equal(PG.herstelVastgelopen(w, d, p, boot, true), false);
+  d.elapsed = 40; assert.equal(PG.herstelVastgelopen(w, d, p, boot, false), false, 'niemand in de boot (een gast die nog niet instapte)');
+  p.klaar = true; d.elapsed = 99; assert.equal(PG.herstelVastgelopen(w, d, p, boot, true), false);
+});
+t('gids: het eerstvolgende routepunt dat 30 m of meer voor je ligt, anders de brug', () => {
+  const cp = { x: 9, y: 9, s: 240, path: [{ x: 1, y: 1, s: 100 }, { x: 2, y: 2, s: 170 }] };
+  assert.equal(PG.gidsDoel(cp, 40).x, 1);
+  assert.equal(PG.gidsDoel(cp, 90).x, 2, 'het punt op 100 m ligt nog geen 30 m voor je');
+  assert.equal(PG.gidsDoel(cp, 150), cp, 'geen routepunt meer voor je: de brug zelf');
+  assert.equal(PG.gidsDoel(cp, 40), PG.gidsDoel(cp, 41), 'hetzelfde object, zodat setTarget niet elke tik wisselt');
+  assert.equal(PG.gidsDoel(null, 0), null);
+});
+
 console.log(fout ? `bruggenrace_test: ${fout} van ${n} mislukt` : `bruggenrace_test: ${n}/${n} ok`);
 if (fout) process.exitCode = 1;

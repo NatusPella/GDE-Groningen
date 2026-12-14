@@ -162,13 +162,50 @@ export function keepBoatOffShore(map, v, px, py, pa) {
   };
   const nx = v.x, ny = v.y, na = v.angle;
   if (ok(nx, ny, na)) return true;
+  // #1699: schuin tegen een wal of woonboot (die dichte plekken in een smal stuk) stond de boot stil of kroop hij, want elke stap schuin
+  // vooruit diept de romp verder de oeverband in. Glijd dan langs de wal: haal van de stap het deel weg dat de wal in gaat (de helling
+  // van de oeverdiepte op de plek waar de boot heen wil) en neem de rest; de neus draait zacht mee, zodat een schampende boot zijn vaart houdt.
+  const mx = nx - px, my = ny - py;
+  if (mx || my) {
+    const h = 0.3, fd = (x, y) => boatShoreDepth(map, v, x, y, na);
+    const gx = fd(nx + h, ny) - fd(nx - h, ny), gy = fd(nx, ny + h) - fd(nx, ny - h), gl = Math.hypot(gx, gy);
+    if (gl > 1e-6) {
+      const ux = gx / gl, uy = gy / gl, inward = mx * ux + my * uy;
+      if (inward > 0 && inward < 0.9 * Math.hypot(mx, my)) { // (recht tegen de wal blijft een botsing: geen glijden)
+        const sx = px + mx - ux * inward, sy = py + my - uy * inward;
+        const cap = Math.max(before, SLIDE_DEPTH_CAP);
+        for (const a of [na, pa]) {
+          if (wasWet && waterClearance(map, sx, sy, 1) < 0) continue;
+          const d = boatShoreDepth(map, v, sx, sy, a);
+          if (d < 1e-3 || (d <= before + SLIDE_CREEP && d <= cap)) return glide(map, v, px, py, sx, sy, a, d);
+        }
+      }
+    }
+  }
   for (const [x, y, a] of [[nx, py, na], [px, ny, na], [nx, py, pa], [px, ny, pa], [px, py, na]]) {
     // #1460: een draai op de plek (alleen de hoek verandert) is geen botsing; anders keerde drivePlayerBoat de snelheid om en stuiterde een boot langs de kade
-    if (ok(x, y, a)) { v.x = x; v.y = y; v.angle = a; v.speed *= 0.92; return x !== px || y !== py || a !== pa; }
+    if (ok(x, y, a)) {
+      if (x === px && y === py) { v.x = x; v.y = y; v.angle = a; v.speed *= 0.92; return a !== pa; }
+      return glide(map, v, px, py, x, y, a, boatShoreDepth(map, v, x, y, a));
+    }
   }
   v.x = px; v.y = py; v.angle = pa;
   return false;
 }
+// De boot schuift van (px, py) naar (x, y) langs de wal: de neus draait zacht naar de schuifrichting (hooguit 3,5 graden per stap, en alleen als
+// dat de romp niet dieper de oeverband in zet) en de snelheid verliest alleen wat er tegen de wal ketst (cosinus van de hoek), niet elke stap 8%.
+function glide(map, v, px, py, x, y, a, depth) {
+  v.x = x; v.y = y; v.angle = a;
+  const sx = x - px, sy = y - py;
+  if (Math.hypot(sx, sy) < 1e-6) { v.speed *= 0.92; return true; }
+  const along = Math.atan2(sy, sx) + (v.speed < 0 ? Math.PI : 0);
+  const diff = normalizeAngle(along - a);
+  const step = Math.max(-GLIDE_TURN, Math.min(GLIDE_TURN, diff));
+  if (boatShoreDepth(map, v, x, y, a + step) <= depth + 1e-3) v.angle = a + step;
+  v.speed *= Math.max(0.6, Math.cos(diff));
+  return true;
+}
+const SLIDE_CREEP = 0.02, SLIDE_DEPTH_CAP = 0.25, GLIDE_TURN = 0.06; // m romp in de oeverband die glijden hooguit mag toevoegen; rad per stap
 
 export function polygonBounds(poly) {
   let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;

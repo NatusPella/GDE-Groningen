@@ -237,6 +237,25 @@ export function rondvaartBerth(map) {
   return BERTH_FALLBACK;
 }
 
+// De startlijn van de Elf Bruggenrace (#1699). De rondvaartsteiger hierboven is gemeten met de ruime rondvaartboot en valt bij een te smalle
+// kade terug op vaste coordinaten waar de smalle racesloep op de wal staat: alle romppunten droog, dus elke stap vooruit maakt het erger
+// (keepBoatOffShore) en de boot kwam niet van zijn plek. Dit zoekt een stuk vaarwater waar de hele startlijn (rij 0 op de lijn, rij 1 en 2
+// twee kanten op, zie pg_bruggenrace.js maakBoot) met de racerompen vrij ligt, met een ruime marge.
+const RACE_HULL = { len: 4.4, wid: 1.7 };
+const START_ROW_GAP = 8, START_LANE = 2.6;
+export function bruggenraceStart(map, hull = RACE_HULL) {
+  const probe = { model: { len: hull.len, wid: hull.wid + 0.8 } };
+  const clearAt = (s, side) => {
+    const q = routeAt(s);
+    const nx = -Math.sin(q.a), ny = Math.cos(q.a);
+    return boatDryPoints(map, probe, q.x + nx * side * START_LANE, q.y + ny * side * START_LANE, q.a) === 0;
+  };
+  for (let s = 2 * START_ROW_GAP; s <= 140; s += 2) {
+    if ([[s, 0], [s - START_ROW_GAP, 1], [s - 2 * START_ROW_GAP, -1], [s - 2 * START_ROW_GAP, 1], [s + 7, 0], [s + 20, 0]].every(([ss, side]) => clearAt(ss, side))) return { s, found: true };
+  }
+  return { s: 60, found: false };
+}
+
 // --- sights ----------------------------------------------------------------------
 
 // The tour itself (stops, lines, tourist reactions) lives in rondvaartlines.js.

@@ -3,7 +3,7 @@ import { getVehicleMesh } from './models3d_vehicles.js';
 import { buildPersonMesh, seatPerson, seatedY } from './models3d_people.js';
 import { boatSeats } from './boattypes.js';
 import { JELLE_LOOK } from './storycast.js';
-import { routeAt, ROUTE_LENGTH, rondvaartWaypoints, rondvaartBerth, prepareDiepenringRoute, diepenringProgress } from './rondvaartchase.js';
+import { routeAt, ROUTE_LENGTH, rondvaartWaypoints, rondvaartBerth, prepareDiepenringRoute, diepenringProgress, bruggenraceStart } from './rondvaartchase.js';
 import { getChallengeRecord } from './achievements.js';
 import { clamp, isInWater } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
@@ -40,12 +40,15 @@ const JELLE_BOAT = { name: 'boat', kind: 'sloep', len: 4.6, wid: 1.75, maxSpeed:
 const COUNTDOWN = 3.5;
 // De naam zegt elf bruggen: de twaalfde controlepost is de finish bij de Spilsluizen en telt in de HUD niet als brug.
 const brugTotaal = (d) => Math.max(1, d.cps.length - 1);
-const LIMIT = 720;
+export const LIMIT = 720; // gemeten (bruggenrace_haalbaar_test): foutloos 350 s, een slordige stuurman 400 tot 490 s; 720 s is minstens 1,45 keer de slechtste meting
 const JELLE_PACE = 8.3;
 const CP_REACH = 26;
 const GRID_ROW = 8;      // m tussen twee rijen op de startlijn
 const GRID_LANE = 2.6;   // m naast de hartlijn
 const MAX_DEELN = 4;     // vier boten in de Diepenring is genoeg
+export const VAST_NA = 8;    // s zonder VAST_MIN m vooruitgang (met een boot onder je) en je wordt teruggezet op de vaarlijn (#1699)
+export const VAST_MIN = 4;
+const GIDS_VOORUIT = 30;     // m: de pijl en het baken wijzen het eerstvolgende routepunt dat zo ver voor je ligt, langs het water
 
 let leftover = null;
 let actie = null; // de postgame-run van de lopende race (voor de uitslag van de wedstrijd, #443)
@@ -82,10 +85,11 @@ function fmt(s) {
   return `${m}:${(t - m * 60).toFixed(1).padStart(4, '0')}`;
 }
 
-// Een eigen boot op de startlijn: de eerste op de plek van de rondvaartsteiger (zoals solo), de rest in een
-// grid erachter, zodat niemand in de ander begint.
-function maakBoot(w, berth, s0, k) {
-  let x = berth.boat.x, y = berth.boat.y, a = berth.boat.angle || 0;
+// Een eigen boot op de startlijn: de eerste op de vaarlijn zelf (bruggenraceStart, #1699: de steiger van de rondvaartboot is te smal voor
+// de racesloep), de rest in een grid erachter, zodat niemand in de ander begint.
+function maakBoot(w, s0, k) {
+  const q0 = routeAt(s0.s);
+  let x = q0.x, y = q0.y, a = q0.a;
   if (k > 0) {
     const row = Math.floor(k / 2) + 1, side = k % 2 ? 1 : -1;
     const q = routeAt(s0.s - row * GRID_ROW);
@@ -133,20 +137,20 @@ export const BRUGGEN = {
     actie = run;
     if (leftover) { removeBoat(w, leftover); leftover = null; }
     ruimBoten(w);
-    const berth = run.spot.data.berth;
     const wps = rondvaartWaypoints();
     const cps = [];
     let vias = [];
     for (const wp of wps) {
       if (wp.via) { vias.push(wp); continue; }
-      cps.push({ x: wp.x, y: wp.y, bridge: wp.bridge, s: diepenringProgress(wp.x, wp.y).s, path: vias });
+      cps.push({ x: wp.x, y: wp.y, bridge: wp.bridge, s: diepenringProgress(wp.x, wp.y).s, path: vias.map((v) => ({ x: v.x, y: v.y, s: diepenringProgress(v.x, v.y).s })) });
       vias = [];
     }
-    const s0 = diepenringProgress(berth.boat.x, berth.boat.y);
+    const st = bruggenraceStart(map);
+    const s0 = { s: st.s, i: routeAt(st.s).i };
     // de deelnemers: solo de host, samen wie ja zei (de host eerst)
     const online = !!sc;
     const deeln = (online ? sc.deeln : [{ slot: 0, naam: 'Jij' }]).slice(0, MAX_DEELN).map((d, k) => ({
-      slot: d.slot, naam: d.naam || 'Speler', boot: maakBoot(w, berth, s0, k), cp: 0, ps: s0.s, pi: s0.i, klaar: false, tijd: null,
+      slot: d.slot, naam: d.naam || 'Speler', boot: maakBoot(w, s0, k), cp: 0, ps: s0.s, pi: s0.i, klaar: false, tijd: null,
     }));
     const q = routeAt(s0.s + 7);
     const jv = new Vehicle(q.x, q.y, q.a, { ...JELLE_BOAT });
@@ -212,7 +216,7 @@ export const BRUGGEN = {
       } else w.addMessage(d.count > 0.5 ? String(Math.ceil(d.count - 0.5)) : 'VAREN!', 0.4, { key: 'pg-count', exact: true });
       if (d.count <= 0) { d.go = true; stingen.push(w, 'start'); haakFx(w, 'startsein_toeter'); if (d.online) w.addMessage('VAREN!', 1.4, { key: 'pg-count', exact: true }); }
       placeJelle(d, 0);
-      setTarget(d.cps[0]);
+      setTarget(gidsDoel(d.cps[0], d.s0));
       return;
     }
     d.elapsed += dt;
@@ -301,12 +305,42 @@ function vaarDeelnemer(w, d, p) {
       const last = p.cp >= d.cps.length;
       if (last) w.addMessage('De laatste brug: naar de finish!', 2, { key: 'pg-cp' });
       else w.addMessage(`Brug ${Math.min(p.cp, brugTotaal(d))}/${brugTotaal(d)}: ${cp.bridge}`, 2, { key: 'pg-cp' });
-      setTarget(p.cp < d.cps.length ? d.cps[p.cp] : cp); // de volgende brug voor de pijl (Jelle en de host zien hem)
     } else if (w.coopMeld) w.coopMeld(p.slot, `Brug ${Math.min(p.cp, brugTotaal(d))}/${brugTotaal(d)}`);
-    if (p.cp < d.cps.length) setTarget(cp); // de volgende brug voor de pijl (Jelle en de host zien hem)
     if (p.cp >= d.cps.length) { p.klaar = true; p.tijd = d.elapsed; }
   }
+  // de pijl en het baken van wie dit spel bestuurt: het eerstvolgende routepunt langs het water, niet dwars over de huizen naar de brug (#1699)
+  if (!p.slot && !p.klaar) { const doel = gidsDoel(d.cps[p.cp], p.ps); if (doel !== p.gids) { p.gids = doel; setTarget(doel); } }
+  herstelVastgelopen(w, d, p, boot, !!bootVan(w, p));
   wedHostBaan(w, p.slot, { cp: p.cp, s: p.cp * 100000 + p.ps, klaar: p.klaar, tijd: p.tijd });
+}
+// Het eerstvolgende routepunt op het water dat minstens GIDS_VOORUIT m voor je ligt, anders de brug zelf. Een klein object per punt, zodat
+// setTarget alleen bijwerkt als het doel echt wisselt.
+const gidsCache = new WeakMap();
+export function gidsDoel(cp, ps) {
+  if (!cp) return null;
+  const via = (cp.path || []).find((v) => v.s > ps + GIDS_VOORUIT && v.s < cp.s - 4);
+  if (!via) return cp;
+  if (!gidsCache.has(via)) gidsCache.set(via, { x: via.x, y: via.y, path: [], bridge: cp.bridge, via: true });
+  return gidsCache.get(via);
+}
+
+// Klem een boot al VAST_NA seconden zonder VAST_MIN m vooruit (een hoek van het kanaal, een woonboot, de oever) en zit er iemand in, dan zet dit
+// hem terug op de vaarlijn, een paar meter eerder (de tweede keer vlak erna juist een stuk verder, voorbij de plek die klemde). Per deelnemer:
+// een gast die vastloopt krijgt zijn eigen melding en zijn eigen boot terug; niemand hoeft de host om hulp te vragen. Geeft true bij een herstel.
+export function herstelVastgelopen(w, d, p, boot, bemand) {
+  if (p.klaar || !boot) return false;
+  if (p.vastPs == null || p.ps >= p.vastPs + VAST_MIN || !bemand) { p.vastPs = p.ps; p.vastT = d.elapsed; return false; }
+  if (d.elapsed - p.vastT < VAST_NA) return false;
+  const kort = p.herstelT != null && d.elapsed - p.herstelT < 40;
+  const s = Math.max(d.s0, Math.min(ROUTE_LENGTH, p.ps + (kort ? 14 : -6)));
+  const q = routeAt(s);
+  boot.x = q.x; boot.y = q.y; boot.angle = q.a;
+  boot.speed = 0; boot.driftX = 0; boot.driftY = 0; boot.throttle = 0;
+  zeg(() => { boot.waterPoly = waterPolyAt(w.map, q.x, q.y); });
+  p.ps = s; p.vastPs = s; p.vastT = d.elapsed; p.herstelT = d.elapsed; p.hersteld = (p.hersteld || 0) + 1;
+  const tekst = 'Vastgelopen: je boot is terug op de vaarlijn gezet.';
+  if (!p.slot) w.addMessage(tekst, 3, { key: 'pg-vast' }); else if (w.coopMeld) w.coopMeld(p.slot, tekst);
+  return true;
 }
 const wedBaanStandRijen = (w) => { try { return wedBaanStand(w); } catch (e) { return []; } };
 
