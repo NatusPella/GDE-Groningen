@@ -551,3 +551,5 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 - [SCHERMEN-REVIEW-13-12.md](SCHERMEN-REVIEW-13-12.md): Beeldreview van schermen en HUD (13-12)
 - [STATEMACHINE-FIXES-13-12.md](STATEMACHINE-FIXES-13-12.md): Audit toestandsmachines 13-12: wat is gerepareerd
 - [VISUEEL-AAA-13-12.md](VISUEEL-AAA-13-12.md): Visuele fideliteit bij optimale performance (13-12, golf3-f4)
+- [BESLUITEN-0.72.md](BESLUITEN-0.72.md): Besluiten die de agents bij 0.72.0 namen volgens de triagevoorstellen, per squad (S07 voertuigen)
+- [CHANGELOG-0.72-concept.md](CHANGELOG-0.72-concept.md): Concept-regels voor de changelog van 0.72.0, door de coördinator over te nemen
