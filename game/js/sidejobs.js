@@ -186,7 +186,8 @@ export function jobLevel(id) {
 
 // Samen spelen (#1609): een gast die een ronde bij een ander werkte, boekt die in zijn EIGEN voortgang: rondes, verdiensten, baanniveau
 // (de eerste ronde telt dubbel, #668), de teller van de reputatie en de statistieken. De beloning komt eenmalig per gebeurtenis-id (coopnet.js).
-export function boekGastRonde(id, geld = 0) {
+// stand (#1609): { reeks, dienst } van de dienst waar de gast aan meewerkte (de host stuurt ze mee): zijn eigen beste reeks en dienstrecord, zoals bij de host.
+export function boekGastRonde(id, geld = 0, stand = null) {
   if (!BY_ID.has(id)) return null;
   const r = rec(id), voor = jobLevel(id);
   const gewogen = Number.isFinite(r.levelRondes) ? r.levelRondes : r.rounds;
@@ -196,6 +197,14 @@ export function boekGastRonde(id, geld = 0) {
   if (world) {
     recordStat(world, 'sjRounds'); recordStat(world, 'sjEarned', Math.max(0, Math.floor(Number(geld) || 0))); recordUnique(world, 'sjJobs', id);
     try { recordJobDone(world); } catch (e) { devWarn('g38', e); }
+  }
+  const reeks = Math.max(0, Math.min(9999, Math.floor(Number(stand && stand.reeks) || 0))), dienst = Math.max(0, Math.min(1e7, Math.floor(Number(stand && stand.dienst) || 0)));
+  const record = reeks > (r.bestStreak || 0);
+  if (record) r.bestStreak = reeks;
+  if (world) {
+    if (reeks > 0) setStatMax(world, `sj_${id}_streak`, reeks);
+    if (dienst > 0) setStatMax(world, `sj_${id}_shift`, dienst);
+    if (record && reeks >= 3) world.addMessage(`Nieuw record bij ${BY_ID.get(id).name}: ${reeks} klussen op rij!`, 4);
   }
   const na = jobLevel(id);
   if (na > voor && world) world.addMessage(`${BY_ID.get(id).name}: niveau ${na}, ${levelTitle(na)}!`, 4.5);
@@ -311,7 +320,7 @@ export function initSideJobs(w) {
     stopVoor: (slot) => quitSideJob(slot),
     stopGasten: (reason) => stopGasten(reason),
     gastActief,
-    boekGastRonde: (id, geld) => boekGastRonde(id, geld),
+    boekGastRonde: (id, geld, stand) => boekGastRonde(id, geld, stand),
   };
   w.onRespawn.push((ww, { busted }) => {
     if (ctx) endShift('dead', busted ? 'Opgepakt: de dienst zit erop' : 'Je bent neergegaan: de dienst zit erop', ctx);
@@ -567,7 +576,9 @@ function completeRound(c, res = {}) {
   // De gast verdient volgens zijn eigen niveau (#381): hij krijgt de basis en past zijn eigen loonfactor toe. De groepsbonus zit in de basis.
   const deelBasis = metGroepsbonus(basisFor(c, base, false) + tip, aantal);
   // res.coopSlots (bus en lijn): wie echt aan boord zat; een regel met betaaltZelf betaalt alleen die meespelers (S4b, #1481)
-  const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner, Array.isArray(res.coopSlots) ? res.coopSlots : null) : false;
+  // #1609: de reeks en het dienstrecord van deze dienst gaan mee, zodat elke meespeler ze in zijn eigen voortgang boekt (zoals de host hieronder)
+  const stand = { reeks: res.reeks === false ? reeksNaTegenslag(c.streak + 1, 'lui') : c.streak + 1, dienst: c.earned + total };
+  const gedeeld = world.coopBijbaanBeloning ? world.coopBijbaanBeloning(c.job.id, deelBasis, vak, xp, c.round, owner, Array.isArray(res.coopSlots) ? res.coopSlots : null, stand) : false;
   if (!gedeeld && host && world.coopDeel) world.coopDeel(total, Array.isArray(res.coopSlots) ? { ...loopbaanDeel(vak, deelBasis, xp), slots: res.coopSlots } : loopbaanDeel(vak, deelBasis, xp));
   if (hostMee) loopbaanTel(world, vak, { n: 1, xp, uniek: c.job.id });
   if (hostMee) { try { recordJobDone(world); } catch (e) { devWarn('g38', e); /* de naam is bonus: het loon staat al */ } }

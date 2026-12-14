@@ -27,7 +27,7 @@ t('een gast laat de klok en de plek van de gezamenlijke wereld ongemoeid', () =>
 t('story.js kent de noodoplossing niet meer en gebruikt de regel voor klok en plek', () => {
   const story = fs.readFileSync(new URL('../../game/js/story.js', import.meta.url), 'utf8');
   assert.ok(!/openingGastVrij/.test(story));
-  assert.ok(/raaktWereld && thuis/.test(story) && /!raaktWereld || typeof world.clock/.test(story));
+  assert.ok(story.includes('raaktWereld && thuis') && story.includes('!raaktWereld || typeof world.clock'));
 });
 t('bruggen blokkeren host en gast gelijk (geen hostrecht)', () => {
   const basis = { started: true, session: true };

@@ -63,6 +63,7 @@ import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } fr
 import { reisHost, reisOk } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval, gastGepaktBoete, missieGroep } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { noteMoney } from './finance.js';
+import { bekendFactor } from './gepaktinzet.js';
 import { hostOutfitShake, hostPaint, guestPaintAnswer, readPressure, setGuestPressure, guestPressureTick, WANTED_GUEST_TEXT } from './multiplayerwanted.js'; import { policeSees } from './crime.js'; import { heatFactorNow } from './reputationlive.js'; // G45: kleren, lak en politiedruk van een gast
 import { gastFlitsBoete, FLITS_TEKST } from './flitspaalrules.js'; import { omverGastGeld, OMVER_GAST_TEKST } from './omverrules.js'; import { beleidBoetekorting } from './beleidswinkel.js'; // flitspaal en omverrijden per speler (G14, #429)
 import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js'; // beloningen per gebeurtenis, één keer toegekend (#448)
@@ -474,7 +475,7 @@ export function startHost(world, info, opts = {}) {
   world.coopOmver = (slot, geld) => hub.announce({ k: 'omver', geld: geld | 0 }, slot); // G14: een gast reed straatmeubilair om (omverrijden.js): zijn geld
   world.coopOpenLoon = (slot, geld, xp) => meldOpenLoon(world, slot, geld, xp); // wat een gast op de akker reed en nog niet kreeg (G11): bij wegvallen van de host boekt hij het zelf
   world.coopBijbaanStart = (id, label, starter, owner) => bijbaanStart(world, id, label, starter, owner); // een bijbaan met samen-regels: uitnodiging, doel en volledige beloning voor elke meespeler (#452, coopbijbaan.js); owner = de speler van wie de baan is (#492)
-  world.coopBijbaanBeloning = (id, basis, vak, xp, ronde, owner, slots) => bijbaanBeloning(world, id, basis, vak, xp, ronde, owner, slots); // slots: wie aan boord zat (bus, lijn; S4b)
+  world.coopBijbaanBeloning = (id, basis, vak, xp, ronde, owner, slots, stand) => bijbaanBeloning(world, id, basis, vak, xp, ronde, owner, slots, stand); // slots: wie aan boord zat (bus, lijn; S4b)
   world.coopBijbaanEind = (kind, owner) => bijbaanEind(world, kind, owner);
   world.coopBijbaanHostMee = (owner) => bijbaanHostMee(world, owner); // doet de host mee met deze baan? Zo niet, geen loon voor hem (#452)
   world.coopBijbaanAantal = (owner) => bijbaanAantal(world, owner); // met hoeveel spelers loopt de baan? Voor de groepsbonus (#492)
@@ -1412,7 +1413,7 @@ export function tickCoopNet(world, dt) {
   });
   else if (n.role === 'client') {
     gastNeerTerugval(world);
-    if (n.joined) guestPressureTick(world, dt, drukNu(), (ev) => n.session.sendEvent(ev)); // G45: de politiedruk van je eigen reputatie (alleen de factor) naar de host
+    if (n.joined) guestPressureTick(world, dt, drukNu() * bekendFactor(world, world.time || 0), (ev) => n.session.sendEvent(ev)); // G45: de politiedruk van je eigen reputatie (alleen de factor) naar de host
   }
   if (n.role === 'host') { wedHostTik(world, dt); bijbaanHostTik(world, dt); } // een uitnodiging voor een race, minigame of bijbaan loopt af (#443, #452)
   else bijbaanGastTik(world, dt);
@@ -2169,7 +2170,7 @@ export function handleEvent(world, body, van = 0) {
       if (typeof body.vak === 'string' && body.vak) betaald = Math.min(MAX_REWARD, loopbaanGast(world, betaald, body.vak, Number(body.xp))); // eigen loonfactor en eigen punten (#381)
       world.money = (world.money || 0) + betaald;
       world.coopVerdiend = (world.coopVerdiend || 0) + betaald; // savegame.js zet dit in de eigen save van de gast
-      if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
+      if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald, { reeks: Number(body.reeks), dienst: Number(body.dienst) }); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
       // #685: dezelfde basis en factor als de gastheer, met het eigen niveau er apart bij; de uitleg
       // van 1+1=3 staat één keer bij de eerste gedeelde beloning
       let bericht = `Beloning: €${betaald.toLocaleString('nl-NL')}`;
@@ -2530,7 +2531,7 @@ export function boerOpenZelf(world) {
 }
 export function payGuest(world, geld, slot = null, extra = null, id = null) {
   const n = world.coopNet; if (!n || n.role !== 'host') return false;
-  const ok = n.hub.announce({ k: 'beloning', geld: Math.max(0, Math.floor(geld)), ...(extra ? { vak: extra.vak, xp: extra.xp } : {}), ...(extra && typeof extra.job === 'string' && extra.job ? { job: extra.job.slice(0, 24) } : {}), ...(extra && Number(extra.basis) > 0 ? { basis: Math.floor(extra.basis), n: Math.max(2, Math.floor(Number(extra.n) || 2)) } : {}), ...(typeof id === 'string' && id ? { id: id.slice(0, 48) } : {}) }, slot);
+  const ok = n.hub.announce({ k: 'beloning', geld: Math.max(0, Math.floor(geld)), ...(extra ? { vak: extra.vak, xp: extra.xp } : {}), ...(extra && typeof extra.job === 'string' && extra.job ? { job: extra.job.slice(0, 24) } : {}), ...(extra && Number(extra.reeks) > 0 ? { reeks: Math.min(9999, Math.floor(extra.reeks)) } : {}), ...(extra && Number(extra.dienst) > 0 ? { dienst: Math.min(1e7, Math.floor(extra.dienst)) } : {}), ...(extra && Number(extra.basis) > 0 ? { basis: Math.floor(extra.basis), n: Math.max(2, Math.floor(Number(extra.n) || 2)) } : {}), ...(typeof id === 'string' && id ? { id: id.slice(0, 48) } : {}) }, slot);
   if (ok) { // wat elke gast in deze sessie verdiende: het gaat mee in de momentopname van het overdragen (#439, gastGeld); het geld zelf staat in de save van de gast
     const b = n.betaald || (n.betaald = {}), g = Math.max(0, Math.floor(geld));
     for (const s of slot != null ? [slot] : n.hub.roster.spelers.filter((x) => x.slot !== 0).map((x) => x.slot)) b[s] = (b[s] || 0) + g;

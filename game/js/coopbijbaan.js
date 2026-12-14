@@ -353,14 +353,14 @@ export function loonSlots(world, id, owner = 0, slots = null) {
 // Een ronde is afgerond (sidejobs.js completeRound): elke meespeler krijgt het volle bedrag, per eigenaar (#492).
 // Geeft true als de baan gedeeld wordt (ook zonder meespelers: dan blijft het oude delen buiten beeld, want de
 // eigenaar kreeg alles al), anders false.
-export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = null, owner = 0, slots = null) {
+export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = null, owner = 0, slots = null, stand = null) {
   const n = world.coopNet;
   if (!n || n.role !== 'host' || !n.hub || !bijbaanMetCoop(id)) return false;
   const st = staatVan(n, owner);
   if (!actief(st) || st.id !== id) return false;
   const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde, slots: loonSlots(world, id, owner, slots) });
   const hostMee = hostMeeBijbaan(st); // wie N zei staat niet op de beloningskaart (#1609, audit K1)
-  for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp, job: id } : null, b.id);
+  for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp, job: id, ...(stand ? { reeks: stand.reeks, dienst: stand.dienst } : {}) } : null, b.id);
   if (betaald.length && hostMee && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + (hostMee ? 1 : 0), punten: xp, slots: [...(hostMee ? [0] : []), ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
   // de tweede kans: wie niet antwoordde of later aansloot, krijgt nu de vraag voor de volgende ronde (geen loon voor de ronde die hij miste)
   const regel = BIJBAAN_REGELS[id];

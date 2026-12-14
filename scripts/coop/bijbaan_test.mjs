@@ -519,7 +519,7 @@ t('de regels voor een gast: bijbanen zijn deels; de teksten in het spel en in do
 t('de haken in de bron: sidejobs.js, de drie banen, coopnet.js en het scherm van de gast', () => {
   const sj = bron('sidejobs.js');
   assert.match(sj, /world\.coopBijbaanStart\(job\.id, job\.name, verzoekVan, owner\)/, 'startJob meldt de baan, met de eigenaar (#492)');
-  assert.match(sj, /world\.coopBijbaanBeloning\(c\.job\.id, deelBasis, vak, xp, c\.round, owner, Array\.isArray\(res\.coopSlots\) \? res\.coopSlots : null\)/, 'completeRound betaalt de basis plus fooi, met de groepsbonus, het ronde-nummer, de eigenaar en wie aan boord zat (S4b)');
+  assert.match(sj, /world\.coopBijbaanBeloning\(c\.job\.id, deelBasis, vak, xp, c\.round, owner, Array\.isArray\(res\.coopSlots\) \? res\.coopSlots : null, stand\)/, 'completeRound betaalt de basis plus fooi, met de groepsbonus, het ronde-nummer, de eigenaar en wie aan boord zat (S4b)');
   assert.match(sj, /metGroepsbonus/, 'de groepsbonus zit in de beloning');
   assert.equal((sj.match(/world\.coopDeel\(/g) || []).length, 1, 'het oude delen blijft één keer, voor de andere banen');
   assert.match(sj, /world\.coopBijbaanEind\(kind, owner\)/, 'endShift meldt het einde per speler');
