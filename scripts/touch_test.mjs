@@ -44,7 +44,8 @@ eq('car horn', car.find((b) => b.action === 'h').label, 'Toeter');
 let allLabelled = true;
 for (const ctx of Object.keys(PAD_MAPS)) if (ctx !== 'menu') for (const b of touchPlan(ctx)) if (!/^[A-Z0-9]/.test(b.label)) allLabelled = false;
 eq('all labels filled', allLabelled, true);
-eq('every ctx has a plan', Object.keys(PAD_MAPS).filter((c) => c !== 'menu' && !touchPlan(c).length), []);
+// zinnenwiel (#1606): het wiel met snelle zinnen is alleen voor de controller; alles staat stil en Start (geen aanraakknop) sluit het
+eq('every ctx has a plan', Object.keys(PAD_MAPS).filter((c) => c !== 'menu' && c !== 'zinnenwiel' && !touchPlan(c).length), []);
 eq('label fallback', labelFor('foot', 'zz'), '');
 eq('ui off in menu', touchUiActive({ started: true, menuOpen: true }), false);
 eq('ui on in play', touchUiActive({ started: true, menuOpen: false }), true);
