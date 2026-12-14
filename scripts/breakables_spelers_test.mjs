@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { reachPoints, nearAnyPlayer, withinAnyPlayer, streamPointsOf } from '../game/js/playerreach.js';
 
 const B = await import('../game/js/breakables.js');
+const impactclassesModule = await import('../game/js/impactclasses.js');
 const { Vehicle } = await import('../game/js/vehicle.js');
 const { streamTreeProps } = await import('../game/js/treeprops.js');
 let n = 0;
@@ -59,6 +60,35 @@ t('de bomen stromen rond beide spelers en vallen weg rond niemand', () => {
   streamTreeProps(world, 0, 0, [{ x: 0, y: 0 }]);
   assert.equal(gevonden(500), 0, 'als de gast wegvalt, ruimt zijn buurt op');
   assert.equal(gevonden(0), 1);
+});
+
+// #1661: een kapot ding komt pas terug als niemand van de sessie er nog bij in de buurt is (voorheen telde alleen de hoofdspeler)
+function omgereden(tag, partners) {
+  const key = `${tag}@500,1000`;
+  const p = B.makeProp('bord', 500, 100, { key });
+  B.addProp(p);
+  const world = { player: { x: 0, y: 0 }, coopPartners: partners, time: 1, vehicles: [], particles: [], audioEvents: [], addMessage() {} };
+  B.resolvePropCollisions([], world);
+  try { B.breakProp(p, { vx: 3, vy: 0, nx: 1, ny: 0, speed: 8, lift: 0.5, byPlayer: false }); } catch (e) { /* geen scène in node */ }
+  assert.ok(B.isPropBroken(key), 'het bord is kapot');
+  world.time = 1000; // ruim na RESPAWN_AFTER
+  B.respawnCheck(world);
+  return key;
+}
+t('een kapot ding blijft kapot zolang een gast er vlakbij staat, ook als de opener ver weg is', () => {
+  assert.ok(B.isPropBroken(omgereden('bord-gast', [{ slot: 1, x: 500, y: 100 }])), 'de gast staat er nog');
+});
+t('zonder gast in de buurt komt het ding wel terug (het oude gedrag)', () => {
+  assert.ok(!B.isPropBroken(omgereden('bord-weg', [])), 'niemand in de buurt: hersteld');
+});
+
+t('een lopende speler schopt een lage prop om, maar een parasol van 2,4 m niet (#1660)', () => {
+  const { walkKickable } = impactclassesModule;
+  const d = (k) => ({ ...impactclassesModule.propDefaults(k) });
+  assert.ok(walkKickable(d('kliko')) && walkKickable(d('bike')) && walkKickable(d('bin')), 'kliko, fiets en vuilnisbak vliegen weg');
+  assert.ok(!walkKickable(d('parasol')), 'een parasol is te hoog voor een voet');
+  assert.ok(!walkKickable(d('bench')), 'een zware bank blijft staan');
+  assert.ok(!walkKickable(null));
 });
 
 console.log('breakables_spelers_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));
