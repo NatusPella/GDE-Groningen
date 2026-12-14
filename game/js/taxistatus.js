@@ -40,6 +40,7 @@ export function taxiHudModel(g) {
   const afst = Number.isFinite(g.afstand) ? g.afstand : null; // verfijning 22-11: NaN of een ontbrekend getal is '-' en nooit 'NaN m'
   const afstand = afst == null ? '-' : afst >= 1000 ? `${(afst / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(Math.max(0, afst))} m`;
   const cijfers = [{ label: 'Afstand', waarde: afstand, icoon: I.vlag, primair: true }, { label: 'Rit', waarde: g.rit == null || g.rit === '' ? '1' : String(g.rit), icoon: I.ronde }];
+  if (g.fase === 'meerijden' && typeof g.fooi === 'string' && g.fooi) cijfers.push({ label: 'Fooi', waarde: g.fooi, icoon: I.plaats }); // #1676: de lopende fooi
   if (Number.isFinite(g.tijd)) cijfers.push({ label: 'Tijd', waarde: `${Math.max(0, Math.ceil(g.tijd))} s`, icoon: I.klok });
   return {
     id: 'taxi', titel: 'Grunn Taxi', icoon: ICOON.taxi, plek: g.aanBoord && g.klant ? `Aan boord: ${g.klant}` : (g.klant || ''), stappen, meter, cijfers, uitleg: g.uitleg && g.fase === 'ophalen' ? UITLEG : [],

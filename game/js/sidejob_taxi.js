@@ -18,6 +18,7 @@ import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tuningpurpose.js'; // G38: een mooie eigen auto geeft meer fooi
 import { recordShowroomRide } from './reputationlive.js';
+import { kiesKlantDichtbij, fooiBereik, fooiWaarde, soepelTeller, soepelTekst } from './taxiklanten.js'; // #1676
 import { zetKlantAanBoord, ruimKlantOp } from './taxipassagier3d.js'; // #1535: de klant zit zichtbaar achterin
 
 const TAXI_MODEL = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 33, accel: 9, brake: 24, turnRate: 2.6, color: '#1b1c1f' };
@@ -86,6 +87,30 @@ const FARES = [
     board: 'Station Europapark, snel! Mijn intercity gaat over vier minuten. Nee, drie.',
     done: 'Gehaald! Hou het wisselgeld maar. Moi!',
   },
+  {
+    who: 'Een verpleegster na de nachtdienst', from: 'umcg', to: ['paddepoel', 'schilders', 'korreweg'], careful: true,
+    hail: 'Taxi! Alsjeblieft!',
+    board: 'Naar {to}, graag. Ik heb twaalf uur op de been gestaan, schud me niet wakker.',
+    done: 'Heerlijk rustig gereden. Nu slapen tot het weer donker is.',
+  },
+  {
+    who: 'Een student met een verhuisdoos', from: 'station', to: ['paddepoel', 'schilders', 'selwerd'],
+    hail: 'Hé! Taxi! Eén doos en ik!',
+    board: 'Mijn kamer in {to} is klaar. Alles wat ik heb zit in deze doos. En een cactus.',
+    done: 'De cactus heeft het overleefd. Dat is meer dan ik van mijn tentamens kan zeggen.',
+  },
+  {
+    who: 'Een bruidspaar dat te laat is', from: 'martini', to: ['oosterpoort', 'forum'], rush: true,
+    hail: 'Taxi! We worden verwacht!',
+    board: 'Naar {to}, en snel! De ambtenaar wacht niet, en de oma van de bruidegom nog minder.',
+    done: 'Gehaald! Hou het wisselgeld maar. Kom gerust naar het feest.',
+  },
+  {
+    who: 'Een visser met een koelbox', from: 'vismarkt', to: ['herewegbuurt', 'oosterpark', 'korreweg'],
+    hail: 'Hé daar! Taxi!',
+    board: 'Naar {to}. En ja, het ruikt naar vis. Het is een viskoelbox, wat dacht je dan.',
+    done: 'Zet de ramen maar open. Dank je, hè. Neem een haring mee, zeg ik.',
+  },
 ];
 
 function roofSign() {
@@ -147,14 +172,17 @@ export default {
     c.ownVehicle = !!eigen;
     if (eigen) c.vehicleWord = 'je eigen taxi';
     c.data.lastFare = null;
+    c.data.soepel = 0;
     return true;
   },
 
   round(c) {
     const d = c.data;
     const map = c.world.map;
-    const pool = FARES.filter((f) => f !== d.lastFare);
-    const fare = pick(pool);
+    // #1676: de volgende klant staat dichtbij (de taxi staat waar de vorige klant uitstapte), nooit twee keer dezelfde
+    const v0 = c.vehicle || c.world.player;
+    const afstandNaarKlant = (f) => (PLACES[f.from] && v0 && Number.isFinite(v0.x) ? Math.hypot(PLACES[f.from].x - v0.x, PLACES[f.from].y - v0.y) : null);
+    const fare = kiesKlantDichtbij(FARES, afstandNaarKlant, Math.random, d.lastFare) || pick(FARES);
     d.lastFare = fare;
     const from = PLACES[fare.from];
     const toKey = pick(fare.to);
@@ -256,7 +284,9 @@ export default {
       freePed(ped);
       // G38: een eigen auto met uitstraling (lak, velgen, spoiler) geeft meer fooi, en vanaf wat glans ook respect (de ene reputatie)
       const flash = showroomOf(v, !!c.ownVehicle);
-      const tip = showroomTip(d.comfort >= 80 ? rand(8, 16) : d.comfort >= 50 ? rand(2, 6) : 0, d.comfort >= 40 ? flash : 0);
+      const fooi = fooiBereik(d.comfort);
+      const tip = showroomTip(fooi.max > 0 ? rand(fooi.min, fooi.max) : 0, d.comfort >= 40 ? flash : 0);
+      d.soepel = soepelTeller(d.soepel, ritFoutloos(d) ? 'foutloos' : 'gewoon'); // #1676
       if (flash >= SHOWROOM_RESPECT && d.comfort >= 40) { if (!c.owner) { try { recordShowroomRide(world); } catch (e) { devWarn('g38', e); /* de fooi staat al */ } } say(world, ped, showroomLine(Math.random()), 3); }
       const base = 12 + d.dist / 35 + (d.fare.rush ? 10 : 0) - (d.vomited ? 25 : 0);
       if (!c.owner) { const pp = ritPop(tip); simHudPop(pp.tekst, pp.geluid); } // #985
@@ -277,7 +307,7 @@ export default {
     }
     return {
       marker: { x: d.to.road.x, y: d.to.road.y },
-      progress: `Rit ${c.streak + 1} · comfort ${Math.round(d.comfort)}%`,
+      progress: `Rit ${c.streak + 1} · comfort ${Math.round(d.comfort)}%${soepelTekst(d.soepel) ? ' · ' + soepelTekst(d.soepel) : ''}`,
       goal: { label: `Naar ${d.to.name}`, desc: d.fare.careful ? 'Rustig rijden, geen klappen' : d.fare.rush ? 'Haast! Maar heel graag heel' : 'Stop bij de bestemming' },
     };
   },
@@ -326,7 +356,7 @@ function zetTaxiStrook(c, inTaxi, speed) {
   zetSimKolom(d.kolom, { x: doel.x, y: doel.y }, groundAt(c.world.map, doel.x, doel.y), c.world.time || 0, reducedMotion());
   simHudTik(0, taxiHudModel({
     fase: ophalen ? 'ophalen' : 'meerijden', rit: c.streak + 1, klant: d.fare.who, naar: ophalen ? d.from.name : d.to.name, afstand: Math.hypot(doel.x - v.x, doel.y - v.y), snelheid: speed,
-    limiet: ophalen ? null : (d.fare.careful ? 14 : d.fare.rush ? 30 : 22), comfort: d.comfort, tijd: c.timeLeft, instap: !!d.walking, aanBoord: d.phase === 'ride', inTaxi, uitleg: !uitlegGezien(UITLEG_ID),
+    limiet: ophalen ? null : (d.fare.careful ? 14 : d.fare.rush ? 30 : 22), comfort: d.comfort, fooi: d.phase === 'ride' ? fooiWaarde(d.comfort) : '', tijd: c.timeLeft, instap: !!d.walking, aanBoord: d.phase === 'ride', inTaxi, uitleg: !uitlegGezien(UITLEG_ID),
   }));
 }
 
