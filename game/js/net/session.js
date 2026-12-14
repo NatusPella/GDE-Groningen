@@ -10,6 +10,7 @@ import { volgTijd, schatTempo, mixPositie, mixEntiteiten, lerp, INTERP_DELAY } f
 import { PROTO, Reliable, checkHandshake, seqNewer, seqDiff } from './protocol.js';
 import { snapHz } from './snaprem.js';
 import { snapshotStap } from './voorspelling.js';
+import { wachtwoordGelijk } from './wachtwoordrem.js';
 
 export const SNAP_HZ = 20;
 export const INPUT_HZ = 30;
@@ -155,7 +156,13 @@ export class HostSession extends Base {
     // Een sessie op slot (#450): ook een terugkerende gast moet het wachtwoord opnieuw noemen, en een verbannen token
     // komt er niet meer in. Dezelfde weg als elke andere weigering: het welkom zegt waarom, de verbinding blijft wachten.
     const ww = this.cfg.wachtwoord ? String(this.cfg.wachtwoord() || '') : '';
-    if (ww && String(m.body.wachtwoord == null ? '' : m.body.wachtwoord) !== ww) return weiger('wachtwoord', true);
+    if (ww) {
+      // #1602 (13): een rem op het raden; tijdens de blokkade telt ook het goede woord niet, en het welkom blijft 'wachtwoord' zeggen
+      const rem = this.cfg.rem || null;
+      if (rem && !rem.vrij()) return weiger('wachtwoord', true);
+      if (!wachtwoordGelijk(m.body.wachtwoord, ww)) { if (rem) rem.fout(); return weiger('wachtwoord', true); }
+      if (rem) rem.goed();
+    }
     const verboden = this.cfg.verboden ? this.cfg.verboden() : null;
     if (verboden && m.body.token && verboden.has(String(m.body.token))) return weiger('verbod', true);
     const tok = m.body.token;
