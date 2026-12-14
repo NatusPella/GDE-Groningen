@@ -1,5 +1,7 @@
 # Audit: "Alleen spelen" als gastheer-sessie van één
 
+> Gearchiveerd (14-12, #701): momentopname van vóór `game/js/coopsolo.js`. Vervangen door `docs/COOP-GAST.md` en `docs/COOP-OPSLAAN.md` (Alleen spelen als gastheer-sessie van één, #554, ADR 0024).
+
 Stand: worktree `w77-coop-bake-vault`, commit `78db7781` (de werkboom bevatte bij deze audit
 alleen gewijzigde TTS-scripts van een andere taak; `game/js` was ongewijzigd). `game/js/coopsolo.js`
 bestond nog niet, dus dit rapport toetst het plan tegen de bestaande `startHost`/`stopCoopNet` en

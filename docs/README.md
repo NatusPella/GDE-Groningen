@@ -373,10 +373,11 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BIJBEL-CONFORMITEIT-29-11.md](<BIJBEL-CONFORMITEIT-29-11.md>) | Bijbel-conformiteit buiten de verhaalscènes: zijn alle voertuigen er (tabel met geschiedenis), plekken, loopbanen, specsystemen, top 10 afwijkingen. |
 | [VOERTUIGEN-AUDIT-29-11.md](<VOERTUIGEN-AUDIT-29-11.md>) | Voertuigaudit 29-11: alle 55 winkelvoertuigen en 30 families (aanwezig, te krijgen, bewaarbaar, gast), waarom de Raket in de garage ontbrak, de limo-vrijspeelregel en `scripts/vehicles_complete_test.mjs`. |
 | [AUDIO-VOERTUIGEN.md](<AUDIO-VOERTUIGEN.md>) | Helikopter, vliegtuig en motorboot met CC0-opnames: de bronnenlijst (Freesound-id, auteur, licentie), de koppeling van toeren, gas en snelheid aan toonhoogte en niveau en wat niet is beluisterd. |
+| [golf13-feedback-STAND.md](<golf13-feedback-STAND.md>) | Hercontrole van de gesloten hertest-issues en checklistpunten (#1668): gedaan, volgende stappen, wat niet in beeld is gezien. |
+| [golf13-feedback-TABEL.md](<golf13-feedback-TABEL.md>) | Tabel per hertest-issue: bewijs in commits, tests en changelog en of het nog op beeld wacht. |
 | [SERVER-HOSTING.md](<SERVER-HOSTING.md>) | Dedicated server (#450): beheerdersrunbook, CLI en de bewuste eigenaarsbeslissingen. |
 | [TESTGATEN-799.md](<TESTGATEN-799.md>) | Welke boot-/streamingpaden nu gedragstests hebben en welke een browser of Electron vragen. |
 | [SOCIAL-EN-WEBSITE.md](<SOCIAL-EN-WEBSITE.md>) | Stand: 20 oktober 2026. Het plaatje is gemaakt (`docs/social-preview.png`, hieronder) en de About-tekst en… |
-| [SOLO-SESSIE-AUDIT.md](<SOLO-SESSIE-AUDIT.md>) | Stand: worktree `w77-coop-bake-vault`, commit `78db7781` (de werkboom bevatte bij deze audit |
 | [SPECS-FIRE.md](<SPECS-FIRE.md>) | Twee systemen die elkaar aanvullen, zolang de rolverdeling vastligt. Dit bestand |
 | [VERFIJNING-22-11-KLEDING-TUNING.md](<VERFIJNING-22-11-KLEDING-TUNING.md>) | Verfijnronde 22-11: kleding, kapper, tuning en interieurs. Wrijving, oplossing en bewijs per onderdeel, wat bewust niet en wat nog in beeld bekeken moet worden. |
 | [SPRINT-22-11-LEESBAARHEID.md](<SPRINT-22-11-LEESBAARHEID.md>) | Sprint leesbaarheid en taal 22-11: wat `scripts/tekst_kwaliteit_audit.mjs` bewaakt, voor en na (routepunt, duizendtallen, halo op de HUD-melding) en wat nog in beeld bekeken moet worden. |
