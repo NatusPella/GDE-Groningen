@@ -1,6 +1,6 @@
 // Wrakken opruimen (#436): de verste van elke speler eerst, wat van een speler is blijft.
 //   node scripts/wrakopruim_test.mjs
-import { kiesWrakkenVoorOpruimen, MAX_WRAKKEN } from '../game/js/wrakopruim.js';
+import { kiesWrakkenVoorOpruimen, kiesWrakkenInWater, MAX_WRAKKEN } from '../game/js/wrakopruim.js';
 
 let n = 0, fout = 0;
 const check = (naam, ok, info = '') => { n++; if (!ok) { fout++; console.log('FAIL', naam, info); } };
@@ -69,6 +69,19 @@ check('lege lijst geeft niets', kiesWrakkenVoorOpruimen([], [host]).length === 0
   const lijst = [wrak('a', 0, 0), wrak('b', 1, 0), wrak('p', 2, 0, { driver: 'player' })];
   check('grens nul: alles wat mag weg', kiesWrakkenVoorOpruimen(lijst, [host], 0).map((v) => v.id).sort().join() === 'a,b');
   check('negatieve grens blijft heel', kiesWrakkenVoorOpruimen(lijst, [host], -3).length === 2);
+}
+
+// Een wrak in open water zakt weg (#1696, B16), een wrak aan de kant en wat van een speler is niet.
+{
+  const nat = (x) => x > 100; // alles voorbij x=100 is water
+  const lijst = [
+    wrak('in', 150, 0), wrak('aan-de-kant', 50, 0), wrak('boot', 150, 0, { isBoat: true }), wrak('trein', 150, 0, { isTrain: true }),
+    wrak('zinkt-al', 150, 0, { sinking: { phase: 'fall' } }), wrak('gezonken', 150, 0, { sunk: true }), wrak('eigen', 150, 0, { playerOwned: true }),
+    wrak('speler', 150, 0, { driver: 'player' }), wrak('kapot', NaN, 0), { id: 'heel', x: 150, y: 0, wrecked: false },
+  ];
+  check('alleen het wrak in het water zakt', kiesWrakkenInWater(lijst, nat).map((v) => v.id).join() === 'in', kiesWrakkenInWater(lijst, nat).map((v) => v.id).join());
+  check('zonder watertoets zakt niets', kiesWrakkenInWater(lijst, null).length === 0 && kiesWrakkenInWater(null, nat).length === 0);
+  check('z wordt doorgegeven aan de watertoets', kiesWrakkenInWater([wrak('hoog', 150, 0, { z: 9 })], (x, y, z) => z < 1).length === 0);
 }
 
 console.log(`wrakopruim_test: ${n - fout}/${n}`);

@@ -37,7 +37,7 @@ import { DITCH, sweepGround, ditchEntrySpeed, ditchDragSpeed } from './vehicle/d
 import { ENTER_REACH, STILL_SPEED, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findBlockedVehicle, enterBlockReason, findNearestVehicle, lookAngles, facingOffBody } from './vehicle/enter.js';
 export { ENTER_REACH, STILL_SPEED, distToVehicleBody, canEnterVehicle, findEnterableVehicle, findBlockedVehicle, enterBlockReason, findNearestVehicle, lookAngles, facingOffBody };
 export { spawnBoatOnWater, spawnPoliceBoatOnWater, bargesPerWater, manageBoatPopulation, isShip, setVaarNet, getVaarNet, TOUR_TRIP_MAX, boatInTheWay, BOAT_SWEEP_DIST, updateBoatAI } from './vehicle/boatwater.js';
-import { kiesWrakkenVoorOpruimen } from './wrakopruim.js';
+import { kiesWrakkenVoorOpruimen, kiesWrakkenInWater } from './wrakopruim.js';
 import { inPassage } from './collision.js';
 import { elevWallContact } from './elevation.js';
 import { bridgeSpeedLimit, loweredBridgeBoomsNear } from './movablebridges.js';
@@ -886,6 +886,11 @@ function pruneWrecks(world) {
   for (const v of kiesWrakkenVoorOpruimen(vehicles, foci, MAX_WRECKS)) {
     const i = vehicles.indexOf(v);
     if (i >= 0) vehicles.splice(i, 1);
+  }
+  // een wrak in open water zakt weg en verdwijnt (#1696, B16); ruim twee keer per seconde is genoeg, een wrak staat stil
+  if (world.map && !(world.time < (world._wrakWaterAt || 0))) {
+    world._wrakWaterAt = (world.time || 0) + 0.5;
+    for (const v of kiesWrakkenInWater(vehicles, (x, y, z) => overOpenWater(world.map, x, y, z))) startVehicleFall(v, world);
   }
 }
 
