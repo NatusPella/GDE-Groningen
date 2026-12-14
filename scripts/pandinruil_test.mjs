@@ -74,7 +74,9 @@ t('een leenwagen van een bijbaan is niet gejat en niet te verkopen bij Pand & Po
   const rel = kit.slice(kit.indexOf('export function releaseVehicle'), kit.indexOf('export function removeVehicle'));
   assert.match(rel, /v\.jobLoan = true/, 'releaseVehicle zet de vlag');
   const pand = src.slice(src.indexOf('export function pandSections'), src.indexOf('const buy = [', src.indexOf('export function pandSections')));
-  const lus = pand.slice(pand.indexOf('for (const v of world.vehicles)'));
+  const lusStart = pand.search(/for \(const v of [^)]*world\.vehicles\)/); // #1560: een gast loopt over een lege lijst
+  assert.ok(lusStart > 0, 'de voertuigenlus bestaat');
+  const lus = pand.slice(lusStart);
   assert.ok(lus.indexOf('v.jobLoan') > 0 && lus.indexOf('v.jobLoan') < lus.indexOf('resaleValue(v)'), 'de leenwagen valt af vóór de prijs');
   assert.match(src, /pv\.stolenByPlayer = true/);
   assert.match(src, /!pv\.missionCar && !pv\.sideJob && !pv\.jobLoan\) pv\.stolenByPlayer = true/, 'rijden in een baanwagen is geen diefstal');
