@@ -65,6 +65,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [KWALITEIT-22-11.md](<KWALITEIT-22-11.md>) | Kwaliteit en QA 22-11: fuzz- en mutatiecontrole op de kern, gevonden gaten, testsnelheid, flake-kandidaten en de zwakste dekking die overblijft. |
 | [SPRINT-22-11-GEBIED.md](<SPRINT-22-11-GEBIED.md>) | Sprint 22-11, gebied kwaliteit en QA: voor en na en wat nog gecontroleerd moet worden. |
 | [BOERDERIJ-VISUEEL-22-11.md](<BOERDERIJ-VISUEEL-22-11.md>) | De boerderijschermen beeld-eerst: 3D-previews, tekstmassa voor en na per scherm, wat alleen in beeld te controleren is. |
+| [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept-regels voor de changelog van 0.72.0 (door de coördinator over te nemen), nu de vrachtwagenschakelaar. |
 | [VERFIJNING-22-11-BEZIT.md](<VERFIJNING-22-11-BEZIT.md>) | Verfijnronde Bezit, boerderij, snackwagen en economie: tabel wrijving, oplossing en bewijs, wat bewust niet, wat nog in beeld bekeken moet worden. |
 | [COOP-GAST.md](<COOP-GAST.md>) | Canonieke regels: [.specs-fire/standards/multiplayer.md](../.specs-fire/standards/multiplayer.md). Dit docu… |
 | [COOP-DEKKING-21-11.md](<COOP-DEKKING-21-11.md>) | Werkdocument. Audit-matrix: per systeem van de hele game de zes vragen over Samen spelen (bezit, gast, beloning, wegvallen en hostwissel, enkelspeler-aanname, dekking), gegenereerd uit scripts/coop_coverage.json. |

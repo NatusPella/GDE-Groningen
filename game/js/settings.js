@@ -155,6 +155,8 @@ const BASE_DEFAULTS = {
   speedFeel: true,
   driftAssist: true,
   bikeAssist: true,
+  // truck career (vrachtrijden.js, #1572/#1573): off = the arcade tachograph, on = rest times and the day closer to the real hours (only for yourself)
+  truckRealistic: false,
   // controls (controls.js): rebound keyboard keys and controller buttons,
   // only the changed ones; the rest of the controller and accessibility
   keyBinds: {},
