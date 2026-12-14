@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Elf Bruggenrace, de start (#1699): de boten staan nu op de vaarlijn zelf, midden in het water, in plaats van op de steiger van de rondvaartboot. Daar stond de racesloep met haar hele romp tegen de kade en kwam hij niet van zijn plek ("niet te doen"). De baan is gemeten met de echte botsfysica: een stuurman die de lijn volgt haalt alle twaalf de controleposten in zes minuten (goud ligt op zeven), met de tijdslimiet van twaalf minuten ruim erboven.
+- Elf Bruggenrace, vastlopen (#1699): klem je boot ergens 8 seconden zonder 4 meter vooruit te komen, dan zet het spel hem terug op de vaarlijn, een stukje eerder, met een melding. Dat geldt voor iedere deelnemer apart, ook voor een gast. De pijl en het baken wijzen nu het eerstvolgende punt langs het water, niet dwars over de huizen naar de volgende brug.
+- Varen langs een wal of woonboot (#1700): een boot die schuin tegen een kade of een afgemeerde woonboot aan vaart, glijdt er nu langs met zijn vaart en een meedraaiende neus, in plaats van stil te staan of te kruipen. Recht op de wal aan blijft een botsing. Elke speler vaart dit zelf, er is geen hostrecht.
+
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
 - Tekstbesluiten: de sticker FCG heet nu DNL en de flyer Vera heet Marit (geen mogelijk echte namen meer), de meldknop zegt "Fout of idee? Meld het ons" en "Melden" zonder merknaam, en de Enter-toets staat als Enter op het toetsplaatje (Spatie bleef al Spatie). Samen spelen: voor iedere speler gelijk, alles lokaal en zonder hostrecht.
 - Tessa spreekt overal standaard Nederlands: de 193 oude opnames in het Gronings (160 grapjes, 30 hints, 3 verhaalregels) staan in een herinspreeklijst (scripts/tts_jobs_golf8-besluiten-tekst.json, lang own); de opnames zelf volgen met de eerstvolgende TTS-ronde. Samen spelen: voor iedere speler gelijk, het is gesproken tekst in de eigen client en geen hostrecht.
