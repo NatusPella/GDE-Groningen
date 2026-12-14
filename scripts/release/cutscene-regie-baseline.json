@@ -9,15 +9,16 @@
   "CS-C15",
   "CS-C16",
   "CS-C17",
-  "CS-T11",
-  "CS-V05",
-  "CS-V06",
   "CS-C18",
+  "CS-C19",
   "CS-C20",
   "CS-C21",
-  "CS-C22"
+  "CS-C22",
+  "CS-T11",
+  "CS-V05",
+  "CS-V06"
  ],
- "totaal": 815,
+ "totaal": 813,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
@@ -38,9 +39,7 @@
    "story-opening-verhuisdag": 1
   },
   "CS-C14": {
-   "M15.outro": 1,
    "M18.7": 1,
-   "M22.4": 1,
    "M26.5": 1,
    "M30.intro": 1,
    "story-opening-keuken": 1,
