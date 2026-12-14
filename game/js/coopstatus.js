@@ -153,7 +153,7 @@ const VOERTUIG = {
   // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
   trekker: WERKT, trein: DEELS, heli: WERKT,
   // G19 (#1460): de ballon. Een gast stapt in als passagier in de mand van wie het spel opende (multiplayerballon.js); de brander blijft bij de opener.
-  ballon: DEELS,
+  ballon: WERKT, // #1565 (golf12): de eerste in de mand is de piloot, welke speler ook; de rest zit mee
 };
 
 // Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
@@ -169,7 +169,7 @@ export const REGISTER = {
 export const TOELICHTING = {
   'voertuig/politie': 'Een politieauto, bus of ambulance bestuurt elke speler, ook een dienstwagen die niemand bestuurt; een voertuig dat het verkeer of de politie-AI bestuurt blijft bezet.',
   'voertuig/trein': 'Iedereen kan bij de kaartautomaat een eigen dienst als machinist starten; in de trein van een ander rijd je als passagier mee, zelf besturen niet.',
-  'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
+  'voertuig/ballon': 'De eerste in de mand is de piloot en bedient de brander, ook een gast; wie daarna instapt zit mee (de brander wisselt als de piloot uitstapt).',
   'bijbaan/bus': 'Elke speler start de dienst bij het bord (ook een gast, #1565); wie J zegt en instapt helpt bij een halte met {E} de reizigers instappen.',
   'bijbaan/lijn': 'Elke speler start de dienst bij het bord of kiest een lijn bij de halte (ook een gast, #1565); zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',

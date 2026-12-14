@@ -10,6 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Samen spelen: de dienstboot van de Kadedienst ligt nu klaar voor elke speler bij de kade, ook voor een gast als de ander ver weg staat; de boot blijft liggen zolang iemand in de buurt is (#1563).
+- Samen spelen: de ballon is voor elke speler: wie als eerste in een lege mand stapt is piloot en bedient de brander, ook een gast; het bordje bij een lege mand zegt dat niet meer wachten op wie het spel opende (#1565).
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
 - Tekstbesluiten: de sticker FCG heet nu DNL en de flyer Vera heet Marit (geen mogelijk echte namen meer), de meldknop zegt "Fout of idee? Meld het ons" en "Melden" zonder merknaam, en de Enter-toets staat als Enter op het toetsplaatje (Spatie bleef al Spatie). Samen spelen: voor iedere speler gelijk, alles lokaal en zonder hostrecht.
 - Tessa spreekt overal standaard Nederlands: de 193 oude opnames in het Gronings (160 grapjes, 30 hints, 3 verhaalregels) staan in een herinspreeklijst (scripts/tts_jobs_golf8-besluiten-tekst.json, lang own); de opnames zelf volgen met de eerstvolgende TTS-ronde. Samen spelen: voor iedere speler gelijk, het is gesproken tekst in de eigen client en geen hostrecht.
