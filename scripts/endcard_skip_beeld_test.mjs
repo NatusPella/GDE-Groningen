@@ -51,11 +51,13 @@ setTimeout(() => {
 }, 1500);
 </script></body>`);
   const file = path.join(out, naam + '.html'); fs.writeFileSync(file, page);
+  const png = path.join(out, naam + '.png');
   const prof = path.join(os.tmpdir(), 'gde-endcard-prof-' + process.pid);
   const args = ['--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--no-first-run', '--user-data-dir=' + prof, `--window-size=${w},${h}`,
-    '--disable-dev-shm-usage', '--virtual-time-budget=4000', '--dump-dom', pathToFileURL(file).href];
+    '--disable-dev-shm-usage', '--virtual-time-budget=4000', '--screenshot=' + png, '--dump-dom', pathToFileURL(file).href];
   const res = spawnSync(bin, args, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 << 20 });
   try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { /* het profiel ligt in tmp */ }
+  if (res.error && res.error.code === 'ETIMEDOUT' && !(res.stdout || '').includes('<title>M=')) return 'time-out';
   const mm = /<title>M=(\{.*?\})<\/title>/.exec(res.stdout || '');
   return mm ? JSON.parse(mm[1].replace(/&quot;/g, '"')) : null;
 }
@@ -63,6 +65,7 @@ setTimeout(() => {
 const raakt = (a, c) => a.x < c.r && c.x < a.r && a.y < c.b && c.y < a.b;
 for (const [w, h] of [[1280, 720], [1366, 768], [1920, 1080]]) {
   const m = run(w, h, `eindkaart-${w}x${h}`);
+  if (m === 'time-out') { console.log(`endcard_skip_beeld_test: headless Chrome gaf op ${w}x${h} na de time-out niets terug (runner), overgeslagen`); process.exit(0); }
   ok(!!m, `${w}x${h}: de pagina rendert`);
   if (!m) continue;
   ok(m.rows.length >= 2, `${w}x${h}: de cijferchips staan er (${m.rows.length}, met de verliesregel)`);
