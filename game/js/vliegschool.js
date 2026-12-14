@@ -410,6 +410,7 @@ function startLes(w, id) {
   g.v = v; g.fase = 'intro'; g.t = 0; g.hint = ''; g.flash = null; g.gehad = []; g.vorigOnGround = false;
   g.vorigeStrip = w.planeStrip || null;
   if (les.kist === 'vliegtuig') {
+    v.lesStrip = stripVoorBaan(les, baan); // ook per toestel (#1607)
     if (baan.soort === 'landen' || baan.soort === 'opstijgen') w.planeStrip = baan.baan;
     else if (baan.soort === 'nood') w.planeStrip = makeStrip({ x: baan.veld.x - Math.cos(baan.veld.heading) * baan.veld.lengte / 2, y: baan.veld.y - Math.sin(baan.veld.heading) * baan.veld.lengte / 2, heading: baan.veld.heading, length: baan.veld.lengte, width: baan.veld.breed });
     else w.planeStrip = null;
@@ -586,7 +587,7 @@ function monster(w, g) {
   if (plane) { if (v.plane && v.plane.landing) touchdown = v.plane.landing; }
   else if (v.onGround && !g.vorigOnGround && v.surfaceKind !== 'water') touchdown = v.health >= (g.hp0 === undefined ? v.health : g.hp0) - 1 ? 'zacht' : 'hard';
   g.vorigOnGround = !!v.onGround;
-  const strip = plane ? (g.baan.soort === 'landen' ? g.baan.baan : w.planeStrip) : null;
+  const strip = plane ? (g.baan.soort === 'landen' ? g.baan.baan : (v.lesStrip !== undefined ? v.lesStrip : w.planeStrip)) : null;
   return {
     x: v.x, y: v.y, z: v.z, agl: v.z - surf, speed, vz: v.vz || 0, heading: v.angle, onGround: !!v.onGround,
     // #1460: ook een kapotte heli is mislukt ('Hard neergekomen' was dode tekst: crashed was voor de heli altijd false)
@@ -711,7 +712,7 @@ function gastStartLes(w, slot, id, stand) {
   }
   const g = { slot, les, baan, st: R.nieuweStaat(les, baan), v, fase: 'intro', t: 0, gehad: [], flash: null, vorigOnGround: false, stand: cleanDifficulty(stand), zend: 0, nLijn: 0 };
   g.strip = stripVoorBaan(les, baan);
-  if (g.strip) { g.vorigeStrip = w.planeStrip || null; w.planeStrip = g.strip; }
+  if (les.kist === 'vliegtuig') v.lesStrip = g.strip; // de baan hoort bij dit toestel, niet bij de wereld: twee lessen tegelijk wisselen elkaar niet uit (#1607, audit B7)
   gastSessies.set(slot, g);
   const d0 = R.doel(les, baan, g.st, makeEnv(w));
   if (d0) prewarmStreamAt(d0.x, d0.y, 8);
@@ -727,7 +728,6 @@ function gastEindig(w, slot, afgebroken) {
   bestuurLos(w, slot); // de stoel komt vrij; het lesvliegtuig is van de school en verdwijnt
   const i = w.vehicles.indexOf(g.v); if (i >= 0) w.vehicles.splice(i, 1);
   g.v.driver = null; g.v.passenger = null; g.v.coopBestuurder = null;
-  if (g.strip && w.planeStrip === g.strip) w.planeStrip = g.vorigeStrip || null;
   const f = lichaamVan(w, slot);
   if (f && w.map) { const s = baliePlek(w); f.x = s.x; f.y = s.y; f.vx = f.vy = 0; f.z = 0; f.gz = groundAt(w.map)(s.x, s.y); }
   gastNaar(w, slot, { a: 'eind', id: g.les.id, afgebroken: !!afgebroken, uit: uit ? { punten: uit.punten, medaille: uit.medaille, regels: uit.regels, reden: uit.reden || '' } : null });

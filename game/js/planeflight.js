@@ -145,9 +145,11 @@ function initPlanes(w) {
 // De baan onder dit punt: de strip van de eigen Kist (of van een vliegschoolles, die zet
 // w.planeStrip tijdelijk) en de banen van de gemeten velden (#492). Buiten die banen is de
 // grond geen landingsbaan.
-function opBaan(w, x, y) {
-  if (w.planeStrip === null) return false; // een les zonder baan (ringen, slalom): de grond is geen landing
-  if (w.planeStrip && w.planeStrip.contains(x, y)) return true;
+function opBaan(w, x, y, v) {
+  // een lesvliegtuig draagt zijn eigen baan (v.lesStrip, null = geen baan): twee lessen tegelijk delen geen w.planeStrip (#1607, audit B7)
+  const eigen = v && v.lesStrip !== undefined ? v.lesStrip : w.planeStrip;
+  if (eigen === null) return false; // een les zonder baan (ringen, slalom): de grond is geen landing
+  if (eigen && eigen.contains(x, y)) return true;
   for (const f of w.planeVelden || []) if (f.strip && f.strip.contains(x, y)) return true;
   return false;
 }
@@ -311,7 +313,7 @@ export function flyPlane(v, dt, w) {
     p.heading = e.heading; p.x = e.x; p.y = e.y;
     if (e.rand && w.time - randMeldAt > 15) { randMeldAt = w.time; w.addMessage('Hier houdt Grunn op: de Kist draait terug', 3.5, { kind: 'tip' }); }
   }
-  flyPlaneVehicle(v, dt, (k) => inp.isDown(k), inDeLucht ? planeSurfaceFn(w.map, grond) : grond, (x, y) => opBaan(w, x, y), windNu(w, v), assistVoor(v));
+  flyPlaneVehicle(v, dt, (k) => inp.isDown(k), inDeLucht ? planeSurfaceFn(w.map, grond) : grond, (x, y) => opBaan(w, x, y, v), windNu(w, v), assistVoor(v));
 }
 
 export const planeKind = { id: 'planes', initPhase: 'late', init: initPlanes, tickPhase: 'world', tick: updatePlanes };
