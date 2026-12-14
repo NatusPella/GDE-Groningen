@@ -342,7 +342,8 @@
     "veerstatus",
     "shiftlength",
     "nightjobs",
-    "snackfryrules"
+    "snackfryrules",
+    "loonstapel"
    ],
    "eigenaar": "wereld",
    "gast": "Start bij het startpunt: de host draait de baan met het lichaam van de gast (world.lokaalLichaam); de anderen krijgen Meedoen? J of N.",
@@ -1321,7 +1322,8 @@
     "cooploadrules",
     "loadgate",
     "loadscreen",
-    "loadscene"
+    "loadscene",
+    "dagwissel"
    ],
    "eigenaar": "gesynct",
    "gast": "Tijd verspringen, slapen, reizen, laden en pauzeren zijn gezamenlijke keuzes (stemming J of N); pauzeren is voor jezelf.",
@@ -3459,6 +3461,10 @@
   {
    "glob": "saveexport",
    "reden": "Golf 12: export van de eigen opslag naar een bestand; per speler en lokaal, geen bericht en geen hostrecht."
+  },
+  {
+   "glob": "beginschermwenk",
+   "reden": "Golf 14 #1610: pure beslissing voor de wenk om de webversie op het beginscherm te zetten; leest alleen het eigen apparaat, niets over het net."
   }
  ],
  "opslag": {
