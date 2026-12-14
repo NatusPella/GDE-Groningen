@@ -36,7 +36,11 @@ const frame = () => {
 };
 
 // een handvol auto's rond de weg, dan twee warme frames (eerste bufferbouw)
-V.manageTrafficPopulation(world, { target: 24, spawnMin: 20, spawnMax: 160, despawnDist: 400 });
+// sinds golf3-p27 geeft een spawnbeurt op na 16 missers of 1,5 ms (een koude JIT haalt dat zelden in een beurt): meerdere beurten, zoals het spel zelf
+for (let beurt = 0; beurt < 40 && world.vehicles.filter((v) => !v.isBoat && !v.parked).length < 12; beurt++) {
+  V.manageTrafficPopulation(world, { target: 24, spawnMin: 20, spawnMax: 160, despawnDist: 400 });
+  world.time += 2;
+}
 frame(); frame();
 const live = () => world.vehicles.filter((v) => !v.isBoat && !v.parked && !v.wrecked && v._path);
 const cars = live();

@@ -189,7 +189,7 @@ async function minigameSmoke(world, check, capture) {
   if (dgStarted) dg.mode('negen');
   check('discgolf: starts', dgStarted && await waitFor(() => dg.state() && dg.state().phase === 'aim', 6000));
   await sleep(1200);
-  check('discgolf: board shows and the hub claims the input', boardUp() && world.activityGame === 'discgolf' && world.minigameUntil > world.time);
+  check('discgolf: board shows and the hub claims the input', boardUp() && world.activityGame === 'discgolf' && world.minigameUntil > world.time, JSON.stringify({ board: boardUp(), game: world.activityGame, until: world.minigameUntil, time: world.time, phase: dg && dg.state() && dg.state().phase }));
   capture('mg-discgolf-aim');
   check('discgolf: a throw flies', dg.throwAt(0.95));
   await sleep(1400);
@@ -495,7 +495,12 @@ async function quietDown(world, ms = 1500) {
     else if (world.storyContact || window.__storyContact.pending()) { skipStoryContact(); since = performance.now(); }
     // #1704: a running talk (e.g. farmer N5.2) ducks the radio on purpose (radio.js ducked()); the quiet moment
     // the checks assume means it has ended too, so the harness stops it like it skips a contact or a cutscene.
-    else if (window.__storytalk && (window.__storytalk.state().cur || window.__storytalk.state().queued.length)) { window.__storytalk.stop(); since = performance.now(); }
+    else if (window.__storytalk && (window.__storytalk.state().cur || window.__storytalk.state().queued.length)) {
+      // de akte bij de notaris (boerstoryrun.js) speelt zich na een afgebroken praat opnieuw zodra het rustig is: Backspace slaat hem over en markeert hem als gespeeld (stop() liet hem terugkomen, #1704)
+      const cur = window.__storytalk.state().cur;
+      if (cur && String(cur.id).startsWith('boer:')) { key('Backspace', 'Backspace'); }
+      window.__storytalk.stop(); since = performance.now();
+    }
     if (performance.now() - since > ms) return true;
     await sleep(120);
   }
