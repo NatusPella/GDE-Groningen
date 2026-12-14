@@ -88,7 +88,7 @@ const FARES = [
     done: 'Gehaald! Hou het wisselgeld maar. Moi!',
   },
   {
-    who: 'Een verpleegster na de nachtdienst', from: 'umcg', to: ['paddepoel', 'schilders', 'korreweg'], careful: true,
+    who: 'Een verpleegkundige na de nachtdienst', from: 'umcg', to: ['paddepoel', 'schilders', 'korreweg'], careful: true,
     hail: 'Taxi! Alsjeblieft!',
     board: 'Naar {to}, graag. Ik heb twaalf uur op de been gestaan, schud me niet wakker.',
     done: 'Heerlijk rustig gereden. Nu slapen tot het weer donker is.',
