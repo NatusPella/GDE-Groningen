@@ -2579,6 +2579,18 @@
    "reden": "Golf 7 #1672: speellijsten van eigen prestaties (per apparaat, zoals de prestaties) met een eenmalige beloning in de eigen portemonnee; een gast telt zijn eigen uitdagingen, niets in de snapshot, geen hostrecht."
   },
   {
+   "glob": "recordsbord",
+   "reden": "Golf 0.72 #1672: pure rangtabel van records met alleen de spelnaam (geen adres of ander veld); elke speler rekent dezelfde regel op de eigen en de ontvangen records, niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "werkcruise",
+   "reden": "Golf 0.72 #1633: pure werkcruise per speler; de toestand staat bij de aanroeper en een gast gebruikt zijn eigen invoer, geen hostrecht en niets in de snapshot."
+  },
+  {
+   "glob": "wijkklussen",
+   "reden": "Golf 0.72 #1671: pure ordening van het klussenbord op de eigen plek van de speler (districtat.js); lokaal per speler, niets over het net, geen hostrecht."
+  },
+  {
    "glob": "sportplekken",
    "reden": "Golf 3 F8: pure kaartdata van echte sport- en vrijetijdsplekken (zelfde bestand bij elke speler, geen spelstaat, opslag of netwerk); elke speler leest dezelfde plekken, geen hostrecht."
   },
