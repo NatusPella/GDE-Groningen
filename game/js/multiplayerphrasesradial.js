@@ -66,7 +66,7 @@ function draw() {
   const h = html(); if (h !== lastHtml) { el.innerHTML = h; lastHtml = h; }
 }
 
-function close() { open = false; chosen = null; lastHtml = ''; padPrev = { a: false, b: false, lb: false, rb: false }; draw(); }
+function close() { open = false; if (worldRef) worldRef.zinnenwielOpen = false; chosen = null; lastHtml = ''; padPrev = { a: false, b: false, lb: false, rb: false }; draw(); }
 
 // Een keuze uitvoeren: een zin of emote gaat naar de anderen, de twee doelacties werken op je eigen kaartpunt (je doel).
 export function choose(id) {
@@ -88,7 +88,7 @@ function onKey(e) {
   const k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (!open) {
     if (k === 't' && !e.ctrlKey && !e.metaKey && !e.altKey && canOpen(worldRef) && !(e.target && /^(input|textarea|select)$/i.test(e.target.tagName || ''))) {
-      open = true; pagina = 'zinnen'; draw(); e.stopImmediatePropagation(); e.preventDefault();
+      open = true; pagina = 'zinnen'; worldRef.zinnenwielOpen = true; draw(); e.stopImmediatePropagation(); e.preventDefault();
     }
     return;
   }
@@ -136,6 +136,7 @@ export function updatePhrasesRadial(world) {
       padPrev = { a: aDown, b: bDown, lb: lbDown, rb: rbDown };
     }
   }
+  world.zinnenwielOpen = open; // gamepad.js kiest dan de indeling zinnenwiel: de knoppen doen niets in het spel (#1606, 22)
   draw();
 }
 export const radialIsOpen = () => open;

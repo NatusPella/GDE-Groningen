@@ -177,6 +177,7 @@ function context() {
   if (skippableFilmUp()) return 'film';
   const w = world;
   if (!w) return 'foot';
+  if (w.zinnenwielOpen) return 'zinnenwiel'; // het wiel met snelle zinnen leest de controller zelf (#1606, 22)
   if (w.pigeonMode) return 'pigeon';
   if (w.trainDriving) return 'train';
   if (w.challenge && w.challenge.id === 'fjord') return 'foodtruck';
