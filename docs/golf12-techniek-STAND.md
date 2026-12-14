@@ -11,7 +11,7 @@ Branch golf12-techniek (basis integratie-0.73). Issues #1601 #1602 #1610 #1612 #
 6. #1610: foutrapport met platformregel (game/js/platformnaam.js, platformnaam_test).
 
 ## BEZIG
-- #1511: akte2_doelen en storyflow_nieuw draaien met GAME_WORLD uit een andere worktree en data/cache als junction.
+- #1511: storyflow_nieuw (186 van 3746 rood: saves vóór h6d-/d7x-stappen en een appendChild-op-null in setMissionProgress met de echte wereld in de node-stub) is niet uitgezocht.
 
 ## VOLGENDE STAPPEN
 1. #1612: gast in het softlockvangnet (B8), teller rondestap (C074), gate op haperingen (vraagt perfmeting).
