@@ -1,3 +1,4 @@
+- [CHANGELOG-0.72-concept.md](CHANGELOG-0.72-concept.md): changelogregels voor 0.72.0 per agent, voor de coördinator naar CHANGELOG.md overgenomen
 - [BEELD-QA-29-11-ui.md](BEELD-QA-29-11-ui.md): beeldcontrole van menu's, HUD, winkel en telefoon in het echte spel (29-11)
 # Documentatie: begin hier
 
