@@ -493,6 +493,9 @@ async function quietDown(world, ms = 1500) {
   while (performance.now() - t0 < 60000) {
     if (isCinematicActive()) { skipCinematic(); since = performance.now(); }
     else if (world.storyContact || window.__storyContact.pending()) { skipStoryContact(); since = performance.now(); }
+    // #1704: a running talk (e.g. farmer N5.2) ducks the radio on purpose (radio.js ducked()); the quiet moment
+    // the checks assume means it has ended too, so the harness stops it like it skips a contact or a cutscene.
+    else if (window.__storytalk && (window.__storytalk.state().cur || window.__storytalk.state().queued.length)) { window.__storytalk.stop(); since = performance.now(); }
     if (performance.now() - since > ms) return true;
     await sleep(120);
   }

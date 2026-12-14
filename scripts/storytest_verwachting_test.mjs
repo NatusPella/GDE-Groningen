@@ -59,5 +59,12 @@ t('de verwachting staat expliciet in de testdocumentatie', () => {
   assert.match(docs, /storytest_verwachting_test/);
 });
 
+t('quietDown beëindigt een lopend gesprek, want dat dempt de radio terecht (#1704)', () => {
+  const i = story.indexOf('async function quietDown');
+  assert.ok(i >= 0, 'quietDown bestaat');
+  const body = story.slice(i, story.indexOf('\n}\n', i));
+  assert.match(body, /__storytalk[^\n]*\.stop\(\)/, 'quietDown stopt een lopend of wachtend gesprek');
+});
+
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
