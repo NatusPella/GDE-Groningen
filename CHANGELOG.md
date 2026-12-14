@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Spel exporteren werkt nu ook op Android: het bestand gaat via het deelblad van het toestel (de download van de webweergave deed niets); zonder deelblad blijft de gewone download. Niet op een toestel bekeken. Samen spelen: de save is van de speler zelf, ook een gast exporteert alleen zijn eigen spel (#1610).
 - Een venster dat niet meer reageert krijgt nu een keuze in het hoofdproces: wachten of het venster opnieuw laden (eerst werd het alleen gelogd). Niet in beeld gezien. Samen spelen: geldt voor elke speler op zijn eigen computer; opnieuw laden sluit alleen de eigen verbinding (#1612).
 - Release-af-controle (`node scripts/release/release_af.mjs --tag=vX.Y.Z`): keurt een release af als er geen Windows-bestand is, de controlesommen ontbreken of niet kloppen met de bijlagen, of de notities de Windows-uitleg missen. Zo blijft een halve release (zoals 0.70.0) niet ongemerkt staan. Samen spelen: geen spelregel, dit is bouwgereedschap (#1614).
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
