@@ -240,7 +240,7 @@ t('#811: de wachtkamer en het samenscherm noemen 1+1=3 precies één keer', () =
     const s = L.reduce(run(APP, { t: 'kies', rol }, { t: 'status', status: 'ok' }), { t: 'spelers', lijst: [{ slot: 0, char: 'tammo', naam: 'Tammo' }, { slot: 1, char: 'rik', naam: 'Rik' }, { slot: 2, char: 'bram', naam: 'Bram' }], max: 4 });
     const v = L.view(s);
     assert.equal(eenmaal(v.lines), 1, 'Je speelt samen (' + rol + '): één uitleg');
-    assert.match(v.lines.join(' '), /elke extra speler geeft iedereen 50% meer loon, tot 3×/, 'dezelfde formulering als de bonus');
+    assert.match(v.lines.join(' '), /met een tweede speler krijgt iedereen 50% meer loon, nooit meer dan 1,5×/, 'dezelfde formulering als de bonus');
   }
 });
 

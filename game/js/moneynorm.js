@@ -8,8 +8,9 @@ import { groepsbonus } from './groepsbonus.js';
 
 export const MONEY_NORM = Object.freeze({ active: Object.freeze([1500, 2500]), cap: 3000, sidejobMin: 800, passiveShare: 0.5 });
 
-// Besluit 11 (13-12): de groepsbonus van Samen spelen (1+1=3, groepsbonus.js) mag boven de geldnorm uitkomen. De norm hierboven is voor
-// één speler; met meer spelers schaalt hij voor elke speler met dezelfde factor, ongeacht wie het spel opende (geen slot als invoer).
+// Besluit #1648 (0.72, volgt besluit 11 van 13-12): elke speler verdient zijn eigen norm; de groepsbonus van Samen spelen (1+1=3, groepsbonus.js)
+// tilt die per speler hoogstens x1,5 en is tempo, geen extra geld. De norm hierboven is voor één speler; met meer spelers schaalt hij voor elke
+// speler met dezelfde factor, ongeacht wie het spel opende (geen slot als invoer).
 // Het tegenspel blijft staan: de herhaalbare bron (cap) en het passieve deel (passiveShare) zijn verhoudingen van dezelfde norm.
 export function normVoorGroep(aantal) {
   const f = groepsbonus(aantal);
