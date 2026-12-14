@@ -82,7 +82,7 @@ blijft als keeper en vriendin van Tessa in akte 4 (besluit coördinator 23-11).
   accent of dialectspelling; een Gronings woord is een grap over haar
   (`docs/verhaal/STIJLGIDS.md:42-49`).
 - **Naamkaart** bij de eerste ontmoeting: de kaart staat in `CHARACTERS` (`card` en
-  `step`, `game/js/storyarc_nieuw.js:149-182`) en verschijnt alleen als een regel hem
+  `step`, `game/js/storyarc_nieuw.js:151-184`) en verschijnt alleen als een regel hem
   meegeeft met `card: '<key>'` (`game/js/missionstory.js:1119`,
   `game/js/storycontact.js:321`). De `Naamkaart:`-opdracht in het script is de regie,
   geen trigger (#475).
