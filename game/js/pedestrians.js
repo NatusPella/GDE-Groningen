@@ -76,9 +76,10 @@ import { PED_CLOTHING, PED_SKIN_TONES } from './pedlooks.js';
 import { shotAlarm } from './vehicle/shotreact.js';
 import { bronnenVan, richtBron, gastSchoten, gastDiefstal, naasteBron, opstaVluchtBron } from './gevaarlijst.js'; // golf5-h5: schoten, richten en groeten gelden voor elke speler, niet alleen voor wie het spel opende
 import { STARE_LINES } from './reputation.js';
+import { vluchtHoek, vluchtTempo } from './vluchtroute.js'; // #1627: vluchten langs de stoep en rennen
 
 const WANDER_SPEED = 1.3;
-const FLEE_SPEED = 3.6;
+const FLEE_SPEED = 5.2; // rennen (vluchtroute.js VLUCHT_RENTEMPO); was 3,6 en voelde als joggen (#1627)
 const FLEE_TRIGGER_RADIUS = 9;
 const FLEE_SAFE_RADIUS = 34;
 const WAYPOINT_RADIUS = 15;
@@ -369,7 +370,7 @@ function startFlee(ped, world, x, y, followPlayer = false) {
   setState(ped, 'flee', world.time + 6 + Math.random() * 4);
   ped.fleeFrom = followPlayer ? null : { x, y };
   ped.fleeJitter = (Math.random() - 0.5) * 0.9;
-  ped.fleeSpeed = FLEE_SPEED * (0.85 + Math.random() * 0.35);
+  ped.fleeSpeed = vluchtTempo(0.85 + Math.random() * 0.35); // rennen, geen jog (#1627)
 }
 
 // --- world events (gunfire, explosions, crashes, assaults, theft) ---------
@@ -1411,6 +1412,12 @@ function checkBump(ped, world) {
   if (!ped.scene && (ped.state === 'wander' || ped.state === 'gawk')) setState(ped, 'angry', world.time + 1.6, 'angry');
 }
 
+// De kaartvragen van vluchtroute.js: een gebouw of water is dicht, het asfalt voor auto's is de rijbaan.
+const vluchtKaartCache = { map: null, k: null };
+function vluchtKaart(map) {
+  if (vluchtKaartCache.map !== map) { vluchtKaartCache.map = map; vluchtKaartCache.k = { geblokkeerd: (x, y) => isInsideBuilding(map, x, y) || isInWater(map, x, y), opRijbaan: (x, y) => isOnRoad(map, x, y, 0.3, CAR_ROAD_CATS) }; }
+  return vluchtKaartCache.k;
+}
 function steerClear(map, ped, angle) {
   const probe = 1.6;
   for (const off of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2]) {
@@ -1617,7 +1624,7 @@ export function updatePedestrians(dt, world) {
         const dSrc = dist(ped.x, ped.y, src.x, src.y);
         if (t > ped.stateUntil && dSrc > FLEE_SAFE_RADIUS) { setState(ped, 'wander'); break; }
         const away = Math.atan2(ped.y - src.y, ped.x - src.x) + (ped.fleeJitter || 0);
-        ped.angle = steerClear(map, ped, away);
+        ped.angle = vluchtHoek(ped, away, vluchtKaart(map)); // langs de stoep en niet onder het verkeer door (#1627)
         ped.speed = ped.fleeSpeed || FLEE_SPEED;
         break;
       }
