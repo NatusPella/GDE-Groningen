@@ -63,7 +63,7 @@ const INK_WAS = {
   ringNext: '#ffc21a', ringLater: 'rgb(255,233,160)', heliDone: '#5dff7a', heliMiss: '#ff5a3c', balloon: '#ff7ab6',
   routeUser: '#c068ff', routeJob: '#ff9a3c', routeCare: '#ff5fb4',
   tintMini: 'rgb(6,12,9)', tintMap: 'rgb(4,8,12)',
-  borderFriesland: '#e8b04a', borderDrenthe: '#c9a0e0', borderDuitsland: '#e86a5a', borderOther: '#e8e4d8', railBed: '#1b1d22', policeCone: '#ff5a46',
+  borderFriesland: '#e8b04a', borderDrenthe: '#c9a0e0', borderDuitsland: '#e86a5a', borderOther: '#e8e4d8', railBed: '#1b1d22',
   routeLine: '#f9c80e', missionArea: '#ffd84a', worldEnd: '#1f2a3a', discovery: '#5b625c', waasGrijs: '#808080',
   ...kaartLaag(), // 22-11: de lijnen van Te koop en percelen op het papier (kaartkleuren.js)
 };
