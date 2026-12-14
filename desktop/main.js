@@ -17,7 +17,7 @@ const { visibleTestMode, visibleWindowOptions, visibleSwitches } = require('./te
 const { isGameUrl, safeExternalUrl, isGameSender } = require('./externurl.cjs');
 const { devtoolsShortcut, insideDir, rechtToegestaan } = require('./guards.cjs');
 const { describeGone, reloadAllowed } = require('./gpuevents.cjs');
-const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST } = require('./servefout.cjs');
+const { serveStatusVoor, serveLogRegel, LAADFOUT_TEKST, HANG_TEKST, hangKeuze } = require('./servefout.cjs');
 const { windowsDistro } = require('./windistro.cjs');
 const { cspHeaders } = require('./csp.cjs');
 const { MAP_NAAM, fotoDoelpad } = require('./fotomap.cjs');
@@ -264,7 +264,16 @@ function createWindow() {
     gone(`laden mislukt (${code} ${desc})`);
     try { dialog.showErrorBox('GDE Groningen', LAADFOUT_TEKST); } catch (e2) { /* ignore */ }
   });
-  win.on('unresponsive', () => gone('venster reageert niet meer'));
+  // #1612: de speler beslist (wachten of herladen) in een dialoog; één tegelijk, en hij verdwijnt weer als het venster zelf bijkomt
+  let hangOpen = false;
+  win.on('unresponsive', () => {
+    gone('venster reageert niet meer');
+    if (!hangKeuze(hangOpen, 0).toon || win.isDestroyed()) return;
+    hangOpen = true;
+    dialog.showMessageBox(win, { type: 'warning', title: HANG_TEKST.titel, message: HANG_TEKST.titel, detail: HANG_TEKST.bericht, buttons: HANG_TEKST.knoppen, defaultId: 0, cancelId: 0, noLink: true })
+      .then((r) => { hangOpen = false; if (hangKeuze(false, r.response).herlaad && !win.isDestroyed()) { app.emit('gde-coop-reset'); win.webContents.reload(); } })
+      .catch(() => { hangOpen = false; });
+  });
   win.on('responsive', () => gone('venster reageert weer'));
   let reloads = [];
   win.webContents.on('render-process-gone', (e, d) => {

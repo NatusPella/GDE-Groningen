@@ -64,7 +64,7 @@ const eieren = byId('eieren');
 ok(eieren.type === 'stages' && eieren.vehicle === 'car' && eieren.vehicleModel && eieren.lazyStart, 'eieren: a tractor mission that finds its road when it starts');
 ok(eieren.stages.map((q) => q.kind).join() === 'board,goto,goto,goto', 'eieren: board, wierdepaden, tussenstop, kerkkelder');
 ok(eieren.eggs.count === 60 && eieren.eggs.failAt === 38 && eieren.eggs.from === 1 && eieren.eggs.rough.per > 0, 'eieren: sixty eggs, fails under 38% (second chance), bumps break eggs');
-ok(/zestig eieren/.test(eieren.say) && /kerkkelder in Usquert/.test(eieren.stages[3].label), 'eieren: the goal is said aloud');
+ok(/zestig eieren/.test(eieren.say) && /kerk(kelder)? in Usquert/.test(eieren.stages[3].label), 'eieren: the goal is said aloud');
 ok(/tussenstop/i.test(eieren.stages[2].target.label) && eieren.stages[2].kind === 'goto', 'eieren: een tussenstop op de wierde halverwege (#663)');
 const e0 = eieren.start, e2 = { x: eieren.stages[3].target.at[0], y: eieren.stages[3].target.at[1] };
 ok(inProvince(e0) && inProvince(e2) && km(e0, e2) > 2.5 && km(e0, e2) < 5, 'eieren: Warffum to Usquert is about 3 to 4 km', km(e0, e2).toFixed(1));

@@ -26,6 +26,7 @@ import { voorgesteldeNaam, NAAM_MAX as SAVE_NAAM_MAX, SOORT_LABEL } from './save
 import { forkScope } from './savescope.js';
 import { LEGACY_CARD } from './legacysave.js'; // 22-11: de kaart "Nieuw verhaal" bij een oude save
 import { keyLabelHtml } from './keycap.js';
+import { exporteerBestand } from './saveexport.js'; // #1610: Android deelt het bestand, de rest downloadt
 const CONFIRM_KEY = 'Enter'; // de toets in de knop Doorgaan (zoals bij de moeilijkheidskaart: een label voor keyLabelHtml, geen spelertekst)
 import { saveProgress } from './progress.js';
 import { stopCoopNet } from './coopnet.js';
@@ -674,8 +675,9 @@ export function openSaveSlots(opts = {}) {
       const ex = S.exportSlot(null, cur.n);
       over = null;
       if (!ex.ok) { message = 'Dit opgeslagen spel kan niet geëxporteerd worden.'; render({ more: cur.n }); return; }
-      try { download(ex.filename, ex.text); message = `Bestand gemaakt: ${ex.filename}`; } catch (e) { message = 'Exporteren mislukt.'; }
-      render({ more: cur.n });
+      // het deelblad van Android is asynchroon: de melding komt pas als het bestand weg is
+      const nr = cur.n;
+      exporteerBestand(window, ex.filename, ex.text).then(() => { message = `Bestand gemaakt: ${ex.filename}`; }, () => { message = 'Exporteren mislukt.'; }).then(() => render({ more: nr }));
       return;
     }
     if (act === 'delete' && cur) {

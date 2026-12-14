@@ -65,3 +65,21 @@ export function sitemapXml({ site = SITE_URL, lastmod } = {}) {
 export function robotsTxt({ site = SITE_URL } = {}) {
   return `User-agent: *\nAllow: /\n\nSitemap: ${abs(site, 'sitemap.xml')}\n`;
 }
+
+// #1614 (audit2-platforms 1): de downloadknoppen op de keuzepagina gaan direct naar het bestand van het platform als update/latest.json er een heeft
+// (alleen links naar de eigen releases); zonder bestand of zonder link voor dat platform blijft de knop naar de nieuwste uitgave wijzen.
+// Gebouwd uit het bestand in de repo: geen netwerk bij het bouwen.
+const KNOP_BLOKKEN = { 'pf-windows': 'windows', 'pf-macos': 'mac', 'pf-linux': 'linux', 'pf-android': 'android' };
+const EIGEN_RELEASES = 'https://github.com/NatusPella/GDE-Groningen/releases/';
+export function directeKnoppen(html, manifestTekst) {
+  let m; try { m = JSON.parse(String(manifestTekst)); } catch (e) { return html; }
+  if (!m || typeof m !== 'object' || !m.downloads) return html;
+  let uit = String(html);
+  for (const [blok, sleutel] of Object.entries(KNOP_BLOKKEN)) {
+    const u = m.downloads[sleutel];
+    if (typeof u !== 'string' || !u.startsWith(EIGEN_RELEASES) || u.length > 400 || /[\s"'<>]/.test(u)) continue;
+    const re = new RegExp(`(<div class="dl-pf ${blok}">[^<]*<a class="dl-knop" href=")[^"]*(")`);
+    uit = uit.replace(re, (_, a, b) => a + u + b);
+  }
+  return uit;
+}
