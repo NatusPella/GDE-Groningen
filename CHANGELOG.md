@@ -10,6 +10,13 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Voertuigen (#1664): de tabel over zelf rijden in Samen spelen zegt nu hetzelfde als het spel: een politieauto, bus of ambulance bestuurt elke speler, de trein, escortwagen, kart en het politiepaard niet; een test houdt de regel per model, de weigering en de tabel gelijk.
+- Kraak (#1606): Missie stoppen tijdens de vluchtbootscène geeft geen fout meer als de scène daarna afloopt.
+- Opslaan (#1604): een bewaarde stand laden bindt dit venster aan de plek van die stand. Met twee vensters open schrijft je volgende autosave dus niet meer in de plek van het andere venster.
+- Laden (#1604): een gesprek onderweg, de ondertitel van de radio en een treinrit van de vorige stand lopen niet meer door in een geladen stand. Je zenderkeuze en wat je al hoorde blijven staan.
+- Tijd (#1647): kalender, kasboek, meubels en voetbalagenda tellen een nieuwe dag nu op dezelfde drempel (de klok springt meer dan vier uur terug). Eerder telde het kasboek en de plant in huis een middagdutje niet mee terwijl de kalender dat wel deed; nu lopen ze gelijk.
+- Bijbaantjes (#1648): een nieuwe controle telt welke banen een loontest tegen de geldnorm hebben (23 van 57); een nieuwe baan zonder dekking maakt de test rood. Voor spelers verandert niets.
+- Bijbaantjes (#1648): de bonussen op een ronde (niveau, reeks, beleid, nachttoeslag, reputatie en loopbaanvak) komen samen niet boven driemaal de ruwe klus uit. Voor wie veel bonussen stapelt scheelt dat; wie normaal speelt merkt niets. De groepsbonus van Samen spelen blijft erbuiten.
+- Inbreken (#1648): per speldag haal je hoogstens twaalf stukken buit (ongeveer drie woningen); daarna is de buurt op zijn hoede en blijft de rest liggen. Het quotum is voor jou alleen: een medespeler telt zijn eigen dag.
 - Inbreken (#1401): breken twee spelers tegelijk in dezelfde woning in, dan pakt niemand de buit dubbel: wat de een meeneemt, ligt er voor de ander niet meer. Je houdt wat je zelf pakt. Voor elke speler hetzelfde, ook voor een gast.
 - Inbreken (#1401): de buren onthouden je. Belt een bewoner de politie, dan raakt dat je naam in die buurt; wie daar vaker wordt betrapt krijgt een diepere deuk (en dus minder winkelkorting). Dat is per speler: een medespeler merkt er niets van.
 - Inbreken (#1401): een medespeler die buiten uitkijkt (H) vindt de inbreker nu ook als die diep in het pand staat.

@@ -94,7 +94,8 @@ let world = null;
 let boundSlot = 0;
 const saveTarget = () => boundSlot || activeSlot();
 // follows the shared active slot (after the saves screen or a new game chose it)
-export function bindSlot() { boundSlot = activeSlot(); newerChecked.clear(); try { clearStay(null); } catch (e) { /* geen opslag */ } }
+// #1604 (20): met een plek (n) bindt dit venster aan precies die plek, ook als een tweede venster de gedeelde actieve plek intussen verzette.
+export function bindSlot(n) { boundSlot = Number.isInteger(n) && n > 0 ? n : activeSlot(); newerChecked.clear(); try { clearStay(null); } catch (e) { /* geen opslag */ } }
 let dirtyIn = -1;
 // #584: a deliberate reload that starts a new game throws the current progress away. That flow
 // calls preventCloseSave() so the leave handlers cannot write the old world over the fresh slot.
@@ -518,9 +519,12 @@ export async function laadBewaard(w, id, { opslaan = true } = {}) {
   if (!loopt) { setActive(null, r.n); return r; }
   if (r.n === huidig) {
     if (!applySave(w, r.data)) return { ok: false, why: 'kapot' };
+    bindSlot(r.n); // #1604 (20): de plek van deze save, niet de gedeelde actieve plek
     return r;
   }
-  return loadSlot(w, r.n) ? r : { ok: false, why: 'kapot' };
+  if (!loadSlot(w, r.n)) return { ok: false, why: 'kapot' };
+  bindSlot(r.n);
+  return r;
 }
 
 // Snel laden (F9, #1043): de snelle savegame van dit spel (F5 maakt hem) laden; eerst wordt de stand van nu bewaard (laadBewaard).

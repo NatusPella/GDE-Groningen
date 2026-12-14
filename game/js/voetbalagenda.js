@@ -2,15 +2,16 @@
 // (de klok die meer dan vier uur terugspringt: middernacht, slapen, een late trein), maar los van de verhaaldatum (die is vastgehouden aan de verhaalstap, constitution 3).
 // Ritme: een ronde elke 3 speldagen; beker en Waddenbeker liggen op de dagen ertussen. Een ronde heeft een venster van een speldag (twee bij een verre uitrit). Salaris volgt rondes, nooit nachten.
 import { ROUNDS } from './voetbalseason.js';
+import { NACHT_SPRONG, nachtVoorbij } from './dagwissel.js';
 
 export const DAYS_PER_ROUND = 3;
 export const BREAK_DAYS = 3;                // de pauze tussen de seizoenen (transfers, contracten)
-export const NIGHT_JUMP = 4;                // zoals calendarday.js
+export const NIGHT_JUMP = NACHT_SPRONG;     // zoals calendarday.js (dagwissel.js)
 export const MAX_CATCHUP_DAYS = 40;         // na een lange afwezigheid hooguit een verzoening (geen achterstallig salaris)
 export const CUP_ROUNDS = 4, EUROPE_ROUNDS = 4;
 
 // Gaat er een nacht voorbij? prev en clock zijn de klok in uren (0 tot 24); null als er nog geen vorige meting is.
-export const nightPassed = (prevClock, clock) => prevClock != null && Number.isFinite(prevClock) && Number.isFinite(clock) && prevClock - clock > NIGHT_JUMP;
+export const nightPassed = nachtVoorbij;
 
 // De dagen van een seizoen (relatief aan de start, dag 1 is de eerste speldag): competitie op 3, 6, ... 21; beker op 4, 10, 16, 22; Europa op 5, 11, 17, 23. Nooit twee wedstrijden op een dag.
 export function seasonCalendar({ cup = true, europe = false } = {}) {

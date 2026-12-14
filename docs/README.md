@@ -111,6 +111,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [golf12-samen-a-STAND.md](<golf12-samen-a-STAND.md>) | Overdracht. Stand van golf 12, samen-a: Samen spelen, niets alleen voor de host (14-12). |
 | [golf12-samen-b-STAND.md](<golf12-samen-b-STAND.md>) | Overdracht. Stand van golf 12, samen-b: Samen spelen voor elke speler speelbaar (14-12). |
 | [golf12-techniek-STAND.md](<golf12-techniek-STAND.md>) | Overdracht. Stand van golf 12, techniek: platformnaam, saveexport en de overige techniekissues (14-12). |
+| [golf14-restant-STAND.md](<golf14-restant-STAND.md>) | Overdracht. Stand van golf 14, restant: dagwissel, loonstapel, inbraakquotum, laden en normdekking (14-12). |
 | [golf12-toestand-STAND.md](<golf12-toestand-STAND.md>) | Overdracht. Stand van golf 12, toestand: tijd, dag, verkeer en wachtscherm voor elke speler (14-12). |
 | [golf12-vaarbugs-STAND.md](<golf12-vaarbugs-STAND.md>) | Overdracht. Stand van golf 12, vaarbugs: de elfbruggenrace (#1699) en de woonboot (#1700). |
 | [golf13-huizen-STAND.md](<golf13-huizen-STAND.md>) | Overdracht. Stand van golf 13, huizen: woningkaart en woningbord (#1409), vervolg op golf 10. |

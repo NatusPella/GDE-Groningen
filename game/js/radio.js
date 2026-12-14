@@ -42,6 +42,7 @@ import { getStadSave } from './citystate.js';
 import { setStadionRadio, footballContext } from './footballmusic.js';
 import { createStadionAuto } from './footballradio.js';
 import { isPauseMenuOpen, getPauseMenuTab } from './pausestate.js';
+import { onReset } from './lifecycle.js';
 
 // the recorded Kiekdoar headlines in audio/nieuws (text from its tts.json)
 const NEWS_CLIPS = [
@@ -487,6 +488,8 @@ function hideSub() {
   subOn = false;
   hideRadioSub();
 }
+// #1604 (39): een lading haalt de ondertitel van de vorige stand weg; de zender en de herhalingsgeheugens zijn voortgang en blijven.
+onReset('load', 'radio', () => { subUntil = 0; if (subOn) hideSub(); });
 
 function endBreak() {
   hideSub();
