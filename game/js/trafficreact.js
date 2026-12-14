@@ -67,6 +67,23 @@ export function classify(v, p) {
   return null;
 }
 
+// Toeval dat bij elke speler hetzelfde uitpakt (Samen spelen): de bestuurder en het tijdstip (hele tienden van een seconde) bepalen de worp,
+// niet Math.random. Zo geeft dezelfde ontmoeting dezelfde reactie, ook na een hostwissel of in een test. -> 0 tot 1.
+export function reactRoll(id, now) {
+  let h = ((id | 0) * 374761393 + Math.floor((Number(now) || 0) * 10) * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+// De opmerking bij een gebaar is voor wie erbij is: elke menselijke bestuurder (host of gast) binnen r m (stadsblokafstand) van de auto, niet
+// alleen de speler van het apparaat dat het verkeer rekent. spelers: [{ x, y }].
+export function lineAudience(v, spelers, r = 30) {
+  if (!v || !spelers) return false;
+  for (const p of spelers) if (p && Math.abs(p.x - v.x) + Math.abs(p.y - v.y) < r) return true;
+  return false;
+}
+
 // Wat de bestuurder doet. -> { honk (s), gesture (s), swerve (s), line } of null; line is soms een opmerking bij het
 // gebaar (tekstballon boven de auto, world.extraSpeakers, alleen als de speler dichtbij is).
 export const DRIVER_LINES = ['Kiek uut, joh!', 'Hé, rij eens normaal!', 'Waar heb jij je rijbewijs gehaald?', 'Lekker bezig, hoor!', 'Doe even rustig!'];
