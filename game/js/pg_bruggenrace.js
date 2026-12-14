@@ -3,7 +3,7 @@ import { getVehicleMesh } from './models3d_vehicles.js';
 import { buildPersonMesh, seatPerson, seatedY } from './models3d_people.js';
 import { boatSeats } from './boattypes.js';
 import { JELLE_LOOK } from './storycast.js';
-import { routeAt, ROUTE_LENGTH, rondvaartWaypoints, rondvaartBerth, prepareDiepenringRoute, diepenringProgress } from './rondvaartchase.js';
+import { routeAt, ROUTE_LENGTH, rondvaartWaypoints, rondvaartBerth, prepareDiepenringRoute, diepenringProgress, bruggenraceStart } from './rondvaartchase.js';
 import { getChallengeRecord } from './achievements.js';
 import { clamp, isInWater } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
@@ -82,10 +82,11 @@ function fmt(s) {
   return `${m}:${(t - m * 60).toFixed(1).padStart(4, '0')}`;
 }
 
-// Een eigen boot op de startlijn: de eerste op de plek van de rondvaartsteiger (zoals solo), de rest in een
-// grid erachter, zodat niemand in de ander begint.
-function maakBoot(w, berth, s0, k) {
-  let x = berth.boat.x, y = berth.boat.y, a = berth.boat.angle || 0;
+// Een eigen boot op de startlijn: de eerste op de vaarlijn zelf (bruggenraceStart, #1699: de steiger van de rondvaartboot is te smal voor
+// de racesloep), de rest in een grid erachter, zodat niemand in de ander begint.
+function maakBoot(w, s0, k) {
+  const q0 = routeAt(s0.s);
+  let x = q0.x, y = q0.y, a = q0.a;
   if (k > 0) {
     const row = Math.floor(k / 2) + 1, side = k % 2 ? 1 : -1;
     const q = routeAt(s0.s - row * GRID_ROW);
@@ -133,7 +134,6 @@ export const BRUGGEN = {
     actie = run;
     if (leftover) { removeBoat(w, leftover); leftover = null; }
     ruimBoten(w);
-    const berth = run.spot.data.berth;
     const wps = rondvaartWaypoints();
     const cps = [];
     let vias = [];
@@ -142,11 +142,12 @@ export const BRUGGEN = {
       cps.push({ x: wp.x, y: wp.y, bridge: wp.bridge, s: diepenringProgress(wp.x, wp.y).s, path: vias });
       vias = [];
     }
-    const s0 = diepenringProgress(berth.boat.x, berth.boat.y);
+    const st = bruggenraceStart(map);
+    const s0 = { s: st.s, i: routeAt(st.s).i };
     // de deelnemers: solo de host, samen wie ja zei (de host eerst)
     const online = !!sc;
     const deeln = (online ? sc.deeln : [{ slot: 0, naam: 'Jij' }]).slice(0, MAX_DEELN).map((d, k) => ({
-      slot: d.slot, naam: d.naam || 'Speler', boot: maakBoot(w, berth, s0, k), cp: 0, ps: s0.s, pi: s0.i, klaar: false, tijd: null,
+      slot: d.slot, naam: d.naam || 'Speler', boot: maakBoot(w, s0, k), cp: 0, ps: s0.s, pi: s0.i, klaar: false, tijd: null,
     }));
     const q = routeAt(s0.s + 7);
     const jv = new Vehicle(q.x, q.y, q.a, { ...JELLE_BOAT });
