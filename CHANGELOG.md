@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bijbaantjes (#1648): een nieuwe controle telt welke banen een loontest tegen de geldnorm hebben (23 van 57); een nieuwe baan zonder dekking maakt de test rood. Voor spelers verandert niets.
 - Bijbaantjes (#1648): de bonussen op een ronde (niveau, reeks, beleid, nachttoeslag, reputatie en loopbaanvak) komen samen niet boven driemaal de ruwe klus uit. Voor wie veel bonussen stapelt scheelt dat; wie normaal speelt merkt niets. De groepsbonus van Samen spelen blijft erbuiten.
 - Inbreken (#1648): per speldag haal je hoogstens twaalf stukken buit (ongeveer drie woningen); daarna is de buurt op zijn hoede en blijft de rest liggen. Het quotum is voor jou alleen: een medespeler telt zijn eigen dag.
 - Inbreken (#1401): breken twee spelers tegelijk in dezelfde woning in, dan pakt niemand de buit dubbel: wat de een meeneemt, ligt er voor de ander niet meer. Je houdt wat je zelf pakt. Voor elke speler hetzelfde, ook voor een gast.
