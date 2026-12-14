@@ -1,0 +1,11 @@
+# Changelog 0.72.0 (concept)
+
+Regels die bij de release onder `[Unreleased]` in `CHANGELOG.md` komen. Elke regel is Nederlands, met de Samen-spelen-regel erbij.
+
+## Samen spelen: niets alleen voor wie het spel opende (branch v072-s04-samen)
+
+- Verhaal: de korte overgangsscènes tussen twee missies (Tammo en Tessa in de auto, thuis of aan de telefoon) spelen nu ook tijdens Samen spelen, bij iedere medespeler in zijn eigen verhaal en op een rustig moment (#1559). Samen spelen: de scène is ondertitelpraat zonder bewegen, zonder klok en zonder bericht over het net, dus niemand wordt vastgezet of gestopt; wie in een gezamenlijke missie of film zit krijgt hem pas daarna. Test: `scripts/storybridge_test.mjs` en `scripts/coop/gast_verhaal_test.mjs`. Niet met twee vensters bekeken.
+- Samen spelen: Iedereen stoppen werkt voor iedereen hetzelfde (#1603). Met medespelers in een lopend spel is het een voorstel aan de groep waar iedereen ja op moet zeggen; wie het voorstelt telt als ja, en stelt een medespeler het voor, dan stemt ook wie het spel opende mee. In de wachtkamer of zonder medespelers stopt het meteen. Samen spelen: de stemming is van de groep, er verandert niets aan geld of voortgang, en wie wegvalt telt niet meer mee. Test: `scripts/coop/stopstem_test.mjs`. Niet met twee vensters bekeken.
+- Samen spelen: bij het overdragen van het spel schakelt de nieuwe gastheer pas om als de oude gastheer dat zelf heeft bevestigd, en geeft hij het even snel op als de oude gastheer (15 seconden); een afgebroken overdracht maakt dus geen tweede gastheer meer (#1603). Samen spelen: wie het spel overdraagt blijft gastheer tot de bevestiging er is, niemand verliest geld of voortgang; de overige spelers sluiten pas aan na dezelfde bevestiging. Test: `scripts/coophostwissel_test.mjs`. Niet met twee vensters bekeken.
+- Wedstrijden: bij een gelijkspel delen de spelers de plek en krijgt ieder de volle prijs van die plek (#1701). Samen spelen: de prijs gaat per speler naar de eigen portemonnee, de volgende plek schuift door. Test: `scripts/coop/gelijkspel_beloning_test.mjs`.
+- Bijbanen: een medespeler die een avond bij een ander werkt bouwt zijn eigen naam op, naast zijn niveau, rondes en verdiensten (#1609). Samen spelen: de naam staat in de eigen opslag van die speler, niets gaat naar een ander. Test: `scripts/coop/gast_reputatie_test.mjs`.

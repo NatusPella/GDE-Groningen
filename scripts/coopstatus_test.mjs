@@ -102,6 +102,30 @@ t('elke activiteit uit activities.js heeft een status; GAST_ACTIVITEITEN en de w
   for (const id of ['kermis', 'drift', 'waterski', 'vliegschool']) assert.equal(S.samenStatus('activiteit', id), 'werkt', id);
 });
 
+// #1643 (c9): 'werkt' betekent dat een gast het zelf kan starten. Wat niet in GAST_ACTIVITEITEN staat en geen coöp-wedstrijd is, wijst hier
+// de test aan waarin een gast het start (of zegt dat er niets te starten valt); een nieuw 'werkt' zonder bewijs valt hier op.
+t('werkt vereist dat een gast het kan starten: elke activiteit en minigame heeft een eigen route of een test', () => {
+  const wed = new Set();
+  for (const f of alleJs) for (const m of lees(f).matchAll(/registreerWedstrijd\('([a-z_]+)'/g)) wed.add(m[1]);
+  const GAST_BEWIJS = {
+    vluchtdienst: 'scripts/coop/dienst_test.mjs', vaardienst: 'scripts/coop/dienst_test.mjs', hogelandrit: 'scripts/coop/dienst_test.mjs', drift: 'scripts/coop/drift_gast_test.mjs',
+    racers: 'scripts/coop/racers_gast_tcp_test.mjs', heli: 'scripts/coop/heli_gast_tcp_test.mjs', pvparena: 'scripts/cooppvp_test.mjs',
+    kartrace: 'scripts/coopwedstrijd_test.mjs', pg_bruggenrace: 'scripts/coopwedstrijd_test.mjs',
+    wrakduik: 'game/js/coopgastlokaal.js', // de gast duikt zelf op zijn eigen scherm
+    telefoon: null, radio: null, // geen start: ze zijn van jezelf en lokaal
+  };
+  const root = path.join(dir, '..', '..');
+  for (const soort of ['activiteit', 'minigame']) {
+    for (const [id, st] of Object.entries(S.REGISTER[soort] || {})) {
+      if (st !== 'werkt' || GAST_ACTIVITEITEN.has(id) || wed.has(id)) continue;
+      assert.ok(id in GAST_BEWIJS, `${soort} ${id} staat op werkt, maar een gast start hem niet (GAST_ACTIVITEITEN, wedstrijd) en er is geen bewijs aangewezen`);
+      const bewijs = GAST_BEWIJS[id];
+      if (bewijs) assert.ok(readFileSync(path.join(root, bewijs), 'utf8').length > 200, `bewijs voor ${id} ontbreekt: ${bewijs}`);
+    }
+  }
+  assert.ok(readFileSync(path.join(root, 'game/js/coopgastlokaal.js'), 'utf8').includes('wrakduik'), 'wrakduik: de gast start hem zelf');
+});
+
 t('elke minigame en elk voertuig uit cooproles.js heeft een status', () => {
   for (const id of REGISTRY.minigame.keys()) assert.ok(S.samenStatus('minigame', id), 'minigame zonder status: ' + id);
   for (const id of REGISTRY.voertuig.keys()) assert.ok(S.samenStatus('voertuig', id), 'voertuig zonder status: ' + id);
