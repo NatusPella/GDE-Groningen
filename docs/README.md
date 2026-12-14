@@ -112,6 +112,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [golf12-samen-b-STAND.md](<golf12-samen-b-STAND.md>) | Overdracht. Stand van golf 12, samen-b: Samen spelen voor elke speler speelbaar (14-12). |
 | [golf12-techniek-STAND.md](<golf12-techniek-STAND.md>) | Overdracht. Stand van golf 12, techniek: platformnaam, saveexport en de overige techniekissues (14-12). |
 | [golf14-restant-STAND.md](<golf14-restant-STAND.md>) | Overdracht. Stand van golf 14, restant: dagwissel, loonstapel, inbraakquotum, laden en normdekking (14-12). |
+| [golf15-verificatie-STAND.md](<golf15-verificatie-STAND.md>) | Overdracht. Verificatieronde golf 15 (14-12): zware wereldchecks, Electron-verhaaltest, beeldscenes, elfbruggenrace en woonboten echt gevaren. |
 | [golf12-toestand-STAND.md](<golf12-toestand-STAND.md>) | Overdracht. Stand van golf 12, toestand: tijd, dag, verkeer en wachtscherm voor elke speler (14-12). |
 | [golf12-vaarbugs-STAND.md](<golf12-vaarbugs-STAND.md>) | Overdracht. Stand van golf 12, vaarbugs: de elfbruggenrace (#1699) en de woonboot (#1700). |
 | [golf13-huizen-STAND.md](<golf13-huizen-STAND.md>) | Overdracht. Stand van golf 13, huizen: woningkaart en woningbord (#1409), vervolg op golf 10. |
@@ -489,6 +490,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BEELD-QA-29-11-wereld.md](<BEELD-QA-29-11-wereld.md>) | Beeld-QA wereld en voertuigen 29-11: wat in het draaiende spel is bekeken (stuurwielen, brug, loket, luchtverkeer), de bevinding over Kist Kees en het ambient verkeer, en wat niet is bekeken |
 - [SOFTLOCK-VRIJ-01-12.md](SOFTLOCK-VRIJ-01-12.md): geen enkele missie kan softlocken: invarianten, vangnet, testdekking en wat niet gedekt is (01-12)
 - [golf14-voertuigen-STAND.md](golf14-voertuigen-STAND.md): Stand golf14-voertuigen (#1664, #1578, #1558, #1514, #1507)
+- [golf15-verificatie-STAND.md](golf15-verificatie-STAND.md): Stand golf15-verificatie (verificatie 14-12, #1699, #1700, #1702-#1705)
 - [golf10-huizen-STAND.md](golf10-huizen-STAND.md): Stand golf10-huizen (#1409, vervolg op golf9-huizen-huren)
 - [golf10-inbreken-STAND.md](golf10-inbreken-STAND.md): golf10-inbreken: stand (#1401, #1692)
 - [golf10-racen-STAND.md](golf10-racen-STAND.md): golf10-racen: stand (Racen en tuning, pakket 2 "Iets om mee te racen", #1155)
