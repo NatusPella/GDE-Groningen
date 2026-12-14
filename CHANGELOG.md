@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Een woning die je huurt of koopt via het woningbord krijgt binnen een eigen kleurenstel voor wanden, vloer en stoffering, net als een eigen pand (#1409). Het stel is voor jou alleen; een medespeler ziet het gewone interieur.
 - Op de kaart staat nu een laag Woningen (#1409): een vierkant met K is een woning te koop, een cirkel met H is te huur en een groene schijf met W is van jou (dik: je hoofdwoning). De laag verschijnt zodra Panden in het verhaal opengaan, kan in de legenda uit en laat alleen jouw eigen woningen als W zien; het aanbod is voor iedere speler hetzelfde.
 - Elf Bruggenrace, de start (#1699): de boten staan nu op de vaarlijn zelf, midden in het water, in plaats van op de steiger van de rondvaartboot. Daar stond de racesloep met haar hele romp tegen de kade en kwam hij niet van zijn plek ("niet te doen"). De baan is gemeten met de echte botsfysica: wie de lijn volgt haalt alle twaalf de controleposten in zes minuten (goud ligt op zeven), met de tijdslimiet van twaalf minuten ruim erboven.
 - Elf Bruggenrace, vastlopen (#1699): klem je boot ergens 8 seconden zonder 4 meter vooruit te komen, dan zet het spel hem terug op de vaarlijn, een stukje eerder, met een melding. Dat geldt voor iedere deelnemer apart, ook voor een gast. De pijl en het baken wijzen nu het eerstvolgende punt langs het water, niet dwars over de huizen naar de volgende brug.

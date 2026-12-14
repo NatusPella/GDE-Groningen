@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import * as H from '../game/js/bezitinterior.js';
 import * as L from '../game/js/bezitlive.js';
 import * as BL from '../game/js/boerderijlive.js';
+import { setMarkt, getMarkt, huur } from '../game/js/woningmarkt.js';
 
 let n = 0;
 const t = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL', name); throw e; } };
@@ -89,6 +90,19 @@ t('homeStyle: een eigen pand krijgt een vast kleurenstel, een vreemd pand niets'
   const a = hooks.homeStyle({ pts: sq(10, 10) });
   assert.ok(a && Number.isFinite(a.wall) && Number.isFinite(a.floor) && Number.isFinite(a.fabric));
   assert.deepEqual(a, H.ownStyleOf(111));
+});
+t('homeStyle: een woning uit het woningbord (huur of koop, eigen markt) krijgt het vaste stel, een andere niet; epoch volgt de markt', () => {
+  const b = { osm: 987654 };
+  assert.equal(hooks.homeStyle(b), null);
+  const e0 = hooks.epoch();
+  const o = { id: 987654, modus: 'huur', huurPerDag: 20, x: 5, y: 5 };
+  setMarkt(huur(getMarkt(), o, 1e6, 1).state);
+  assert.deepEqual(hooks.homeStyle(b), H.ownStyleOf(987654));
+  assert.equal(hooks.homeStyle({ osm: 987655 }), null);
+  assert.notEqual(hooks.epoch(), e0);
+  setMarkt(null);
+  assert.equal(hooks.homeStyle(b), null);
+  assert.equal(hooks.epoch(), e0);
 });
 t('epoch: verandert na koop en verkoop van een pand (de kleuren van een net gekocht pand volgen zonder herladen)', () => {
   const e1 = hooks.epoch();                                                   // pand 111 is hierboven gekocht
