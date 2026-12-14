@@ -328,12 +328,19 @@ export function updateStreetEvents(dt, world) {
 
 // Voor de beeldpagina en de spelbot: een scène van soort id hier en nu (dezelfde plekregels, zonder de kansen en zonder
 // de eis dat de plek uit beeld is: de camera moet hem juist zien). -> de scène of null.
-export function forceStreetEvent(world, id, tries = 40) {
+export function forceStreetEvent(world, id, tries = 40, vast = null) {
   const k = EVENT_KINDS[id];
   if (!k) return null;
   const p = hoofdspeler(world);
   readClock(world, clock);
   if (st.active) finish(world, st.active, true);
+  // een vaste plek (de beeldrun: een grasveld in een park in plaats van een willekeurige plek langs een weg): alleen de rollen moeten vrij staan
+  if (vast && Number.isFinite(vast.x) && Number.isFinite(vast.y)) {
+    const spot = { x: vast.x, y: vast.y, angle: Number.isFinite(vast.angle) ? vast.angle : 0 };
+    const lay = layout(id, spot.x, spot.y, spot.angle, k.rollen.map(() => 0));
+    if (!lay.rollen.every((r) => walkable(world.map, r.x, r.y))) return null;
+    startWith(world, id, spot, lay, 0.5); return st.active;
+  }
   for (let n = 0; n < tries; n++) {
     const spot = spotFor(world, p, k.plek);
     if (!spot) continue;

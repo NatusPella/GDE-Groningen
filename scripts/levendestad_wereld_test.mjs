@@ -118,6 +118,21 @@ for (const id of EVENT_IDS) {
   ok(SE.activeStreetEvent() === null, id + ': weggereden, scène voorbij');
   ok(actors.every((p) => !w.pedestrians.includes(p) || !p.scene), id + ': de figuren zijn opgeruimd of lopen gewoon verder');
 }
+// een vaste plek (beeldscene veldvoetbal): de scène staat precies waar gevraagd, mits de rollen vrij staan
+{
+  const w = makeWorld(15, 4);
+  w.time = 500; virtueleMs = 500000;
+  P.updatePedestrians(DT, w);
+  const ref = SE.forceStreetEvent(w, 'veldvoetbal');
+  ok(!!ref, 'vaste plek: eerst een gewone plek voor veldvoetbal');
+  if (ref) {
+    const { x, y } = ref;
+    const w2 = makeWorld(15, 4);
+    w2.time = 500; virtueleMs = 500000;
+    const ev2 = SE.forceStreetEvent(w2, 'veldvoetbal', 1, { x, y, angle: 0 });
+    ok(ev2 && Math.abs(ev2.x - x) < 1e-6 && Math.abs(ev2.y - y) < 1e-6, 'vaste plek: veldvoetbal staat op de gevraagde plek');
+  }
+}
 console.log(`  straatgebeurtenissen neergezet: ${placed.join(', ')}${missed.length ? '; geen plek gevonden (zonder cityprops in Node): ' + missed.join(', ') : ''}`);
 console.log(`  updateStreetEvents: ${(msEv / Math.max(1, evFrames)).toFixed(3)} ms/beeld gemiddeld met een actieve scène, max ${evMax.toFixed(2)} ms`);
 ok(placed.length >= 5, 'minstens vijf soorten vinden een plek in het centrum', placed.join());
