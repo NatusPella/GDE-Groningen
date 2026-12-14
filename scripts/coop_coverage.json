@@ -3445,6 +3445,14 @@
   {
    "glob": "spelerneer",
    "reden": "Golf 12 #1605: pure vraag of een speler neer is (dood of wachtend op terugkeer) uit zijn eigen toestand; geen bericht en geen hostrecht."
+  },
+  {
+   "glob": "platformnaam",
+   "reden": "Golf 12 #1610: pure naam van het platform voor het foutrapport; per speler en lokaal, niets over het net."
+  },
+  {
+   "glob": "saveexport",
+   "reden": "Golf 12: export van de eigen opslag naar een bestand; per speler en lokaal, geen bericht en geen hostrecht."
   }
  ],
  "opslag": {
