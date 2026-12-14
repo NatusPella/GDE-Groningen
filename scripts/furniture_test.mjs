@@ -222,5 +222,12 @@ ok(st.drawn > 50 && st.kinds >= 3 && st.kinds <= 120, 'drawn: instanced meshes p
   ok(past === free, 'a track that does not touch the fence leaves it whole', free + ' vs ' + past);
 }
 
+// een OSM-rij zonder punten (pts: []) is een datagat: geen uitzondering in de tegelstappen (verhaaltest golf15: TypeError in update3D)
+{
+  let gooide = null;
+  try { for (const _ of SF.furnitureForTileSteps({ x0: 0, y0: 0, size: 1000, roads: [], mapped: [{ k: 'bench', pts: [] }, { k: 'bin', pts: [] }] })) { /* leeg */ } } catch (e) { gooide = e; }
+  ok(!gooide, 'een gemapte rij met lege pts-lijst gooit niet', gooide && gooide.message);
+}
+
 console.log(`${n - fails}/${n} furniture checks passed`);
 process.exit(fails ? 1 : 0);
