@@ -23,6 +23,7 @@ import * as PC from './percelen.js';
 import * as M from './machines.js';
 import * as CT from './boerderijcontracten.js';
 import { dagVan } from './gewasmarkt.js';
+import { speelUren } from './speeltijd.js';
 import { yieldInfo } from './bezithooks.js';
 import { unlockAchievement } from './achievements.js';
 import { metGroepsbonus } from './groepsbonus.js';
@@ -36,6 +37,7 @@ let opslagOverride = null;
 let timer = 0;
 let vuil = false;
 let vorigeKlok = null;
+let vorigeTijd = null; // w.time bij de vorige meting: de echte speeltijd waar de klokstap mee gemeten wordt (#1647)
 let laatsteSchrijf = -Infinity;
 
 const opslag = () => {
@@ -96,24 +98,25 @@ export function initBoerderij({ opslag: st } = {}) {
   if (st !== undefined) opslagOverride = st;
   boer = null;
   vuil = false;
-  vorigeKlok = null;
+  vorigeKlok = null; vorigeTijd = null;
   getBoerderij();
   if (typeof window !== 'undefined' && window.__debug) window.__debug.boerderij = { get: getBoerderij, tik: (u) => { B.tikUren(getBoerderij(), u); markeer(); }, kies: kiesGewas };
   if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', () => { if (timer) clearTimeout(timer); schrijfNu(); });
   return boer;
 }
 
-// Elk beeld (updateGameplay): de speluren die voorbij zijn gegaan. Een sprong vooruit (slapen, de trein) telt mee; een sprong terug
-// (een lading) niet. Het schrijven gebeurt hooguit elke minuut.
+// Elk beeld (updateGameplay): de speluren die voorbij zijn gegaan. Alleen gespeelde tijd telt (speeltijd.js): een sprong vooruit (slapen,
+// de trein, een cheat) laat de akker niet rijpen en tikt geen passief inkomen door, en een sprong terug (een lading) ook niet. Het schrijven gebeurt hooguit elke minuut.
 export function boerderijTijd(w, nu = w && w.time) {
   const klok = w && w.clock;
   if (!Number.isFinite(klok)) return 0;
   let uren = 0;
   if (vorigeKlok != null) {
     const d = ((klok - vorigeKlok) % 24 + 24) % 24;
-    if (d < 12) uren = d;
+    if (d < 12) uren = speelUren(d, Number.isFinite(nu) && vorigeTijd != null ? nu - vorigeTijd : null, vorigeKlok);
   }
   vorigeKlok = klok;
+  vorigeTijd = Number.isFinite(nu) ? nu : null;
   if (uren > 0) {
     const b = getBoerderij();
     B.tikUren(b, uren);
@@ -127,7 +130,7 @@ export function boerderijTijd(w, nu = w && w.time) {
 }
 
 // Een gast die net aansluit krijgt de klok van de gastheer: dat sprongetje telt niet als groeitijd (main.js, #429).
-export function boerderijKlokNul() { vorigeKlok = null; }
+export function boerderijKlokNul() { vorigeKlok = null; vorigeTijd = null; }
 
 // Ligt de eigen akker van de Zonnehoek al vast (dan boert de speler zelf)? De bietenoogst-bijbaan hangt hieraan (#437): bieten
 // rooien hoort vanaf dat moment bij de eigen boerderij en niet meer als los loonwerk ernaast.
@@ -270,7 +273,7 @@ export function zetBoerderijVoorTest(raw, st) {
   boer = raw ? B.normaliseer(raw) : null;
   if (st !== undefined) opslagOverride = st;
   vuil = false;
-  vorigeKlok = null;
+  vorigeKlok = null; vorigeTijd = null;
   laatsteSchrijf = -Infinity;
   if (timer) { clearTimeout(timer); timer = 0; }
 }

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { paceAt } from '../game/js/clockpace.js';
 import * as B from '../game/js/boerderij.js';
 import * as GM from '../game/js/gewasmarkt.js';
 import * as PC from '../game/js/percelen.js';
@@ -325,13 +326,14 @@ t('afleverrit: zacht rijden levert alles af, hard remmen strooit leeg, de kwalit
 });
 
 // ------------------------------------------------------------------ de haken
-t('de tijd: speluren uit de klok, ook over middernacht en na slapen; een sprong terug telt niet', () => {
+t('de tijd: speluren uit de klok, ook over middernacht; slapen en een sprong terug tellen niet (#1647)', () => {
   Live.initBoerderij({ opslag: nepOpslag() });
   const w = nepWereld();
+  const speel = (uren) => { w.time += (uren * 60) / paceAt(w.clock); w.clock = (w.clock + uren) % 24; return Live.boerderijTijd(w); };
   w.clock = 10; assert.equal(Live.boerderijTijd(w), 0, 'de eerste keer weet het nog niets');
-  w.clock = 10.5; assert.ok(Math.abs(Live.boerderijTijd(w) - 0.5) < 1e-9);
-  w.clock = 23.9; Live.boerderijTijd(w); w.clock = 0.1; assert.ok(Math.abs(Live.boerderijTijd(w) - 0.2) < 1e-9, 'over middernacht');
-  w.clock = 8.1; assert.ok(Math.abs(Live.boerderijTijd(w) - 8) < 1e-9, 'slapen: acht uur erbij');
+  assert.ok(Math.abs(speel(0.5) - 0.5) < 1e-6, 'een half uur echt spelen');
+  w.clock = 23.9; Live.boerderijTijd(w); assert.ok(Math.abs(speel(0.2) - 0.2) < 1e-6, 'over middernacht');
+  w.clock = 8.1; assert.equal(Live.boerderijTijd(w), 0, 'slapen: een sprong van acht uur is geen speeltijd');
   w.clock = 5; assert.equal(Live.boerderijTijd(w), 0, 'een lading zet de klok terug');
   w.clock = NaN; assert.equal(Live.boerderijTijd(w), 0);
   Live.zetBoerderijVoorTest(null, null);
@@ -417,7 +419,7 @@ t('contracten: bij het tikken van de speltijd verloopt een contract zonder boete
   assert.equal(Live.neemContract(a.id).ok, true);
   b.uren = a.deadlineUren + 1;                     // de uiterste tijd is voorbij
   w.clock = 8; Live.boerderijTijd(w);               // de eerste tik kent de klok nog niet
-  w.clock = 9; Live.boerderijTijd(w);               // en nu tikt de tijd
+  w.time += 60 / paceAt(8); w.clock = 9; Live.boerderijTijd(w);               // en nu tikt de tijd
   assert.equal(Live.contracten().actief.length, 0);
   assert.equal(Live.contracten().historie.length, 1);
   assert.equal(Live.contracten().historie[0].resultaat, 'verlopen');
