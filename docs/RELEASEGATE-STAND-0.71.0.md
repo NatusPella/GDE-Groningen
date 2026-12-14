@@ -62,4 +62,4 @@ Beeldregressie en world met een verse wereld; `--verify` groen; volledige `test_
 
 ## CI
 
-`ci/integratie` (`1c6e66750`): Tests geslaagd. Beeld: zie de uitslag hieronder.
+`ci/integratie` (`1c6e66750`): Tests geslaagd en beeld geslaagd (run 49371245444 en 49371245147). Het standdocument zelf staat in een latere lokale commit, niet gepusht.
