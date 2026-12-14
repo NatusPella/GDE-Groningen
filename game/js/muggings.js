@@ -14,6 +14,7 @@ import { inHomeFlat } from './home.js';
 import { MUG, MUG_TEXT, mayMug, riskLevel, hazard, warnsOn, riskWhy, stolenAmount, caught, escaped, nightFactor, lootReached, lootGone } from './muggingrules.js';
 import { getProfiel, getIndeling } from './gebiedenlive.js';
 import { veroverdOp } from './gebieden.js';
+import { buurtGroetHook } from './buurtgroet.js'; // #1679: de straat groet een veroverde buurt
 import { playerBusy } from './busy.js';
 import { defineMachine } from './statemachine.js';
 import { onReset } from './lifecycle.js';
@@ -22,6 +23,8 @@ import { onReset } from './lifecycle.js';
 // punt-in-polygoon en de takenlijst, dus het antwoord blijft een paar seconden
 // staan en wordt alleen opnieuw gevraagd als de speler in een andere wijk is.
 const CONQUERED_MS = 4000;
+// #1679: de groet van passanten (pedestrians.js) vraagt of de buurt van de speler veroverd is, zonder gebieden.js te importeren
+buurtGroetHook.veroverd = (x, y) => { try { const ind = getIndeling(); return !!ind && (veroverdOp(getProfiel(), ind, x, y, 'buurt') || veroverdOp(getProfiel(), ind, x, y, 'wijk')); } catch (e) { return false; } };
 let conquered = { wijk: null, at: -1e9, val: false };
 function isConquered(w) {
   const p = hoofdspeler(w), wijk = wijkOf(w);
