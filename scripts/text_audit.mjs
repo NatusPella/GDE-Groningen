@@ -259,6 +259,8 @@ const FIXED = [
   // samen spelen heeft geen rolnaam (eigenaar, 20-10): wie het spel opende heet bij zijn naam (Tammo, Tessa, de profielnaam) of 'de ander'
   // een werkronde binnen een bijbaan heet 'ronde'; 'klus' is alleen voor het Klusjesbord en Bezit (besluit 0.72, docs/BESLUITEN-0.72.md, #1674)
   { rule: 'bijbaan-klus', re: /(?<![\p{L}])klus(?:sen)?(?![\p{L}])[^.!?\n]{0,48}(?<![\p{L}])bijbaan\p{L}*|(?<![\p{L}])bijbaan\p{L}*[^.!?\n]{0,48}(?<![\p{L}])klus(?:sen)?(?![\p{L}])/iu, note: "een werkronde in een bijbaan heet 'ronde' (klus is alleen voor het Klusjesbord en Bezit; docs/WOORDENLIJST.md)" },
+  // één naam voor één instelling: Instellingen noemt hem 'Minder beweging' (#1657, audit-uiux 9); 'Beweging beperken' staat alleen in code-commentaar
+  { rule: 'instellingnaam', re: /(?<![\p{L}])Beweging beperken(?![\p{L}])/u, note: "de instelling heet 'Minder beweging' (docs/WOORDENLIJST.md)" },
   { rule: 'rolnaam', re: /\bgast(?:heer|gever)\b/i, note: "geen rolnaam bij samen spelen: gebruik de naam van de speler ('Tammo heeft het spel geopend') of 'de ander' (docs/WOORDENLIJST.md)" },
 ];
 

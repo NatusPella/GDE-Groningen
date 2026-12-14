@@ -596,6 +596,11 @@
       "file": "CHANGELOG.md",
       "ctx": "bijbaan of klus",
       "why": "de changelog-regel over #1657 noemt de twee woorden zelf; het is geen speltekst (besluit 0.72 in docs/BESLUITEN-0.72.md)"
+    },
+    {
+      "rule": "instellingnaam",
+      "file": "CHANGELOG.md",
+      "why": "de changelog is geschiedenis: oudere regels noemen de instelling nog bij zijn oude naam; geen speltekst"
     }
   ]
 }

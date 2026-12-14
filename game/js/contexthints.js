@@ -60,7 +60,7 @@ export function updateContextHints(dt, w) {
   if (!document.body.classList.contains('game-started') || w.paused || isPauseMenuOpen()) return;
   const st = situation(w);
   playT += dt;
-  const now = st.minigame ? 'm:' + st.minigame : st.vehicle ? 'v:' + st.vehicle : '';
+  const now = st.minigame ? 'm:' + st.minigame : st.vehicle ? 'v:' + st.vehicle : st.weapon ? 'w:' + st.weapon : '';
   inT = now && now === was ? inT + dt : 0;
   was = now;
   if (!now || isCinematicActive()) return;
