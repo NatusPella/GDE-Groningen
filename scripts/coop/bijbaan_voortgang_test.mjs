@@ -29,4 +29,8 @@ const bb = readFileSync(new URL('../../game/js/coopbijbaan.js', import.meta.url)
 ok(/job: id \}/.test(bb), 'bijbaanBeloning noemt de baan in de beloning');
 const sj = readFileSync(new URL('../../game/js/sidejobs.js', import.meta.url), 'utf8');
 ok(/boekGastRonde: \(id, geld\)/.test(sj), 'sideJobActions biedt boekGastRonde');
+// K1: wie N zei op Meedoen? staat niet op de beloningskaart
+ok(bb.includes('hostMee && world.coopToonBeloning') && bb.includes('...(hostMee ? [0] : []), ...betaald'), 'de beloningskaart toont de host alleen als hij J zei');
+const C = await import('../../game/js/coopbijbaan.js');
+ok(C.hostMeeBijbaan({ keuze: { 0: 'nee' }, id: 'x', rest: 5, actief: true }) !== undefined, 'hostMeeBijbaan bestaat');
 console.log(`bijbaan_voortgang_test: ${n} controles ok`);

@@ -359,8 +359,9 @@ export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = nu
   const st = staatVan(n, owner);
   if (!actief(st) || st.id !== id) return false;
   const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde, slots: loonSlots(world, id, owner, slots) });
+  const hostMee = hostMeeBijbaan(st); // wie N zei staat niet op de beloningskaart (#1609, audit K1)
   for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp, job: id } : null, b.id);
-  if (betaald.length && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + 1, punten: xp, slots: [0, ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
+  if (betaald.length && hostMee && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + (hostMee ? 1 : 0), punten: xp, slots: [...(hostMee ? [0] : []), ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
   // de tweede kans: wie niet antwoordde of later aansloot, krijgt nu de vraag voor de volgende ronde (geen loon voor de ronde die hij miste)
   const regel = BIJBAAN_REGELS[id];
   for (const s of tweedeKansBijbaan(st, verbondenSet(world))) {
@@ -368,7 +369,7 @@ export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = nu
     else meldHost(world, `Doe je mee met de volgende ronde van ${st.label}? {J} = ja, {N} = nee.`);
   }
   if (betaald.length && n.hub) { // en elke gast zijn eigen kaart (bericht 'beloningkaart'; een oude client negeert het): zijn eigen bedrag en de namen van wie meedeed
-    const namen = [0, ...betaald.map((x) => x.slot)].map((s) => { const r = (world.coopSpelers || []).find((x) => x.slot === s); return { slot: s, naam: r ? r.naam : '', kleur: r ? r.kleur : undefined, vorm: r ? r.vorm : undefined }; });
+    const namen = [...(hostMee ? [0] : []), ...betaald.map((x) => x.slot)].map((s) => { const r = (world.coopSpelers || []).find((x) => x.slot === s); return { slot: s, naam: r ? r.naam : '', kleur: r ? r.kleur : undefined, vorm: r ? r.vorm : undefined }; });
     for (const b of betaald) { try { n.hub.announce({ k: 'beloningkaart', titel: st.label, namen, basis: b.geld, punten: b.xp }, b.slot); } catch (e) { /* weg */ } }
   }
   return true;

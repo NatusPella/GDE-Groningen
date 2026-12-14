@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: de beloningskaart van een bijbaan toont de host alleen als hij zelf meedeed (J op Meedoen?).
 - Samen spelen: een ronde bijbaan bij een ander telt nu ook voor jouw eigen baanniveau, rondes en naam; je houdt wat je bij een ander verdiende en bouwde aan je reputatie.
 - Samen spelen: het aftellen van een wedstrijd houdt alleen de wagens van de deelnemers stil, geen ander voertuig in de wereld.
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
