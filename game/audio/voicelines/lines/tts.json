@@ -30804,6 +30804,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Hilbrand|Daar zijn we, live vanaf de zijlijn. U hoeft niets te doen, alleen te kijken.": {
+"src": "hilbrand/daar_zijn_we_live_vanaf_de_zijli_df0d3e39.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Sadachbia",
+"input": "Daar zijn we, live vanaf de zijlijn. U hoeft niets te doen, alleen te kijken.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Hilbrand|Dat De Hoekers een linksbuiten hebben die niet weet dat ze er een is.": {
 "src": "hilbrand/dat_de_hoekers_een_linksbuiten_h_c2b3998b.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -31375,6 +31386,17 @@
 "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
+},
+"Hilbrand|Dit is geen wedstrijd om aan mee te doen. Dit is er een om bij te zitten.": {
+"src": "hilbrand/dit_is_geen_wedstrijd_om_aan_mee_79da8aa3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Sadachbia",
+"input": "Dit is geen wedstrijd om aan mee te doen. Dit is er een om bij te zitten.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
 },
 "Hilbrand|Dit is het moment. De laatste fluit zegt het allemaal.": {
 "src": "hilbrand/dit_is_het_moment_de_laatste_flu_21f2a104.mp3",
@@ -31991,6 +32013,17 @@
 "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
+},
+"Hilbrand|Goedemiddag, u kijkt naar Terpzender Sport, en dit is de wedstrijd van het uur, voor iedereen tegelijk.": {
+"src": "hilbrand/goedemiddag_u_kijkt_naar_terpzen_dc63f5a3.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Sadachbia",
+"input": "Goedemiddag, u kijkt naar Terpzender Sport, en dit is de wedstrijd van het uur, voor iedereen tegelijk.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
 },
 "Hilbrand|Hard spel! Een vrije bal.": {
 "src": "hilbrand/hard_spel_een_vrije_bal_830df0ea.mp3",
@@ -32839,6 +32872,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
 },
+"Hilbrand|Terpzender Sport zendt uit: anderhalf uur voetbal, ingekort tot een kwartiertje met veel gras.": {
+"src": "hilbrand/terpzender_sport_zendt_uit_ander_68654556.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Sadachbia",
+"input": "Terpzender Sport zendt uit: anderhalf uur voetbal, ingekort tot een kwartiertje met veel gras.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: opgewonden, snel.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Hilbrand|Terug in de wedstrijd! Wat een veerkracht!": {
 "src": "hilbrand/terug_in_de_wedstrijd_wat_een_ve_54690b5b.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -33058,6 +33102,17 @@
 "style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: enthousiast, warm.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
+},
+"Hilbrand|Welkom bij de uitzending van Terpzender Sport. Wie nu aanzet, ziet dezelfde wedstrijd als de rest van de provincie.": {
+"src": "hilbrand/welkom_bij_de_uitzending_van_ter_4179a7d6.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Sadachbia",
+"input": "Welkom bij de uitzending van Terpzender Sport. Wie nu aanzet, ziet dezelfde wedstrijd als de rest van de provincie.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Hilbrand, verslaggever bij een voetbalwedstrijd in de Euroborg, warm, snel en vol vuur. Tone: opgewonden, snel.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
 },
 "Hilbrand|Welkom in de Euroborg! De zon schijnt, het gras is groen en Oma Trijntje heeft haar thermosfles al open.": {
 "src": "hilbrand/welkom_in_de_euroborg_de_zon_sch_84ac7958.mp3",
@@ -44595,6 +44650,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
 },
+"Roelie|Een uitzending zonder reclame. Dat zegt de omroep, ik heb niets gecontroleerd.": {
+"src": "roelie/een_uitzending_zonder_reclame_da_75940a0e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Achird",
+"input": "Een uitzending zonder reclame. Dat zegt de omroep, ik heb niets gecontroleerd.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: rustig, met een knipoog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Roelie|Eerlijk gedeeld, eerlijk gespeeld.": {
 "src": "roelie/eerlijk_gedeeld_eerlijk_gespeeld_8ac2dc09.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -44859,6 +44925,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
 },
+"Roelie|Iedereen ziet hetzelfde. Dat betekent dat we ook allemaal dezelfde mening kunnen hebben, en toch ruziemaken.": {
+"src": "roelie/iedereen_ziet_hetzelfde_dat_bete_a0b83952.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Achird",
+"input": "Iedereen ziet hetzelfde. Dat betekent dat we ook allemaal dezelfde mening kunnen hebben, en toch ruziemaken.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: droog, laconiek.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
+},
 "Roelie|Ik ben benieuwd wie er nog benen heeft.": {
 "src": "roelie/ik_ben_benieuwd_wie_er_nog_benen_76b020bf.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -45012,6 +45089,17 @@
 "style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: rustig, met een knipoog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-13"
+},
+"Roelie|Ik heb koffie, een stoel en een uitzending. Het leven is goed.": {
+"src": "roelie/ik_heb_koffie_een_stoel_en_een_u_ac488f6b.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Achird",
+"input": "Ik heb koffie, een stoel en een uitzending. Het leven is goed.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: plagend, zuchtend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
 },
 "Roelie|Ik heb ooit onderaan gestaan. De koffie smaakte beter dan bovenaan.": {
 "src": "roelie/ik_heb_ooit_onderaan_gestaan_de__dc690827.mp3",
@@ -45254,6 +45342,17 @@
 "style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
+},
+"Roelie|Kijken zonder te hoeven rennen. Dat is mijn favoriete manier van voetballen.": {
+"src": "roelie/kijken_zonder_te_hoeven_rennen_d_73a9ef73.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Achird",
+"input": "Kijken zonder te hoeven rennen. Dat is mijn favoriete manier van voetballen.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: plagend, zuchtend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
 },
 "Roelie|Let op de middenmoot vandaag. Daar wordt het gewonnen of verloren.": {
 "src": "roelie/let_op_de_middenmoot_vandaag_daa_9d841f89.mp3",
@@ -45760,6 +45859,17 @@
 "style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: droog, laconiek.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-22"
+},
+"Roelie|Wie nu afstemt, mist niets. Behalve de eerste minuut, en die was toch niks.": {
+"src": "roelie/wie_nu_afstemt_mist_niets_behalv_27b6b68d.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "openrouter",
+"lang": "own",
+"voice": "Achird",
+"input": "Wie nu afstemt, mist niets. Behalve de eerste minuut, en die was toch niks.",
+"style": "spoken in clear standard Dutch with a light, warm northern lilt; Roelie, droge kleurcommentator en oud-spits van het dorpsteam, rustig en laconiek. Tone: rustig, met een knipoog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-14"
 },
 "Roelie|Wie op de bank begint, kent het veld het best. Vanaf de zijkant.": {
 "src": "roelie/wie_op_de_bank_begint_kent_het_v_e2758c38.mp3",
