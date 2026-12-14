@@ -251,6 +251,10 @@
 "src": "anita/drie_camera_s_in_de_gang_wacht_t_c8e2d3f1.mp3",
 "dur": 5.06
 },
+"Anita|Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.": {
+"src": "anita/drie_camera_s_in_de_gang_wacht_t_036e00e7.mp3",
+"dur": 4.01
+},
 "Anita|Drie kuipen zout. Rennen naar de steiger, Klaas wacht.": {
 "src": "anita/drie_kuipen_zout_rennen_naar_de__49418607.mp3",
 "dur": 3.76
@@ -442,6 +446,10 @@
 "Anita|Hij loopt twee stappen achter je. De camera's draaien sneller en het groen is smaller.": {
 "src": "anita/hij_loopt_twee_stappen_achter_je_f652e476.mp3",
 "dur": 4.96
+},
+"Anita|Hij loopt twee stappen achter je. Laat hem bellen en glip door.": {
+"src": "anita/hij_loopt_twee_stappen_achter_je_d9052204.mp3",
+"dur": 4.19
 },
 "Anita|Hij slingert! Durk krijgt de zenuwen.": {
 "src": "anita/hij_slingert_durk_krijgt_de_zenu_2eb83310.mp3",
@@ -1085,7 +1093,7 @@
 },
 "Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Edzo fluit: één keer is open, twee keer is dicht.": {
 "src": "tammo/de_fanfare_is_weg_jelle_kocht_ha_3d221fd6.mp3",
-"dur": 6.21
+"dur": 5.95
 },
 "Tammo|De fanfare is weg: Jelle kocht haar voor zijn optocht. Wubbo fluit: één keer is open, twee keer is dicht.": {
 "src": "tammo/de_fanfare_is_weg_jelle_kocht_ha_3dce9f68.mp3",
@@ -1155,6 +1163,10 @@
 "src": "tammo/drie_camera_s_in_de_gang_wacht_t_1987446b.mp3",
 "dur": 4.64
 },
+"Tammo|Drie camera's in de gang. Wacht tot ze wegdraaien en glip door.": {
+"src": "tammo/drie_camera_s_in_de_gang_wacht_t_94cd3f77.mp3",
+"dur": 4.05
+},
 "Tammo|Drie kuipen zout. Rennen naar de steiger, Klaas wacht.": {
 "src": "tammo/drie_kuipen_zout_rennen_naar_de__41380aff.mp3",
 "dur": 3.32
@@ -1185,11 +1197,11 @@
 },
 "Tammo|Edzo opent de brug op afstand, met zijn sleutel, voor de colonne. Niet te hard, de aanhanger met de rubberboot moet er ook onderdoor.": {
 "src": "tammo/edzo_opent_de_brug_op_afstand_me_c097fa6e.mp3",
-"dur": 7.36
+"dur": 6.47
 },
 "Tammo|Edzo staat bij de lier. Hij opent een tel te vroeg.": {
 "src": "tammo/edzo_staat_bij_de_lier_hij_opent_781e9466.mp3",
-"dur": 2.96
+"dur": 2.64
 },
 "Tammo|Een buurtfeest op het erf in Loppersum. Rikus staat bij zijn busje.": {
 "src": "tammo/een_buurtfeest_op_het_erf_in_lop_2616ebd4.mp3",
@@ -1347,6 +1359,10 @@
 "src": "tammo/hij_loopt_twee_stappen_achter_je_e2090ad3.mp3",
 "dur": 4.01
 },
+"Tammo|Hij loopt twee stappen achter je. Laat hem bellen en glip door.": {
+"src": "tammo/hij_loopt_twee_stappen_achter_je_d538a7f2.mp3",
+"dur": 3.2
+},
 "Tammo|Hij slingert! Durk krijgt de zenuwen.": {
 "src": "tammo/hij_slingert_durk_krijgt_de_zenu_b2a528ef.mp3",
 "dur": 2.22
@@ -1417,7 +1433,7 @@
 },
 "Tammo|Instappen. De sloep ligt aan de kant, Edzo wacht bij de eerste brug.": {
 "src": "tammo/instappen_de_sloep_ligt_aan_de_k_53a62269.mp3",
-"dur": 3.43
+"dur": 3.21
 },
 "Tammo|Instappen. De sloep ligt aan de kant, Wubbo wacht bij de eerste brug.": {
 "src": "tammo/instappen_de_sloep_ligt_aan_de_k_fd061817.mp3",
@@ -1697,7 +1713,7 @@
 },
 "Tammo|Toeter bij een gesloten brug, Edzo opent op het ritme van de fanfare.": {
 "src": "tammo/toeter_bij_een_gesloten_brug_edz_b3d28aac.mp3",
-"dur": 4.76
+"dur": 4.7
 },
 "Tammo|Toeter bij een gesloten brug, Wubbo opent op het ritme van de fanfare.": {
 "src": "tammo/toeter_bij_een_gesloten_brug_wub_2f305acc.mp3",
