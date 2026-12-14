@@ -27,6 +27,8 @@ import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
 import { CP_TOTAAL, stapPoort, meters, klaar as baanKlaar, gridRij, medailleVoorPlek, prijsVoorPlek, xpVoorPlek } from './ringbaan.js';
 import { medailleBedrag, volgendePlek } from './medalrules.js';
+import { spookOpslag, spookStart, spookStap, spookKlaar } from './spookrit.js'; // #1686: het spook van je beste ringrace
+import { showGhostCar } from './ghostmesh.js';
 import { ringHerkansing } from './herkansing.js'; // Enter op de uitslagkaart: nog een keer
 import { escapeHtml as esc } from './htmlescape.js';
 
@@ -57,7 +59,7 @@ function startSolo(w) {
   const race = createRace(w, RING_ROUTE, RING_CHECKPOINTS, { topScale: 1.35, accelScale: 1.3, band: 320, ...RING_BAND, jelle: true });
   if (!board) board = createBoard('ringrace');
   board.show();
-  run = { online: false, race, cp: 0, t: 0, gestopt: false };
+  run = { online: false, race, cp: 0, t: 0, gestopt: false, spook: spookStart(spookOpslag(), 'ringrace-solo') };
   toonStartkaart(w, 'ringrace');
   return true;
 }
@@ -73,6 +75,8 @@ function tickSolo(dt, w) {
     if (r.flashT > 0) r.flashT -= dt;
     const q = puntVan(hoofdspeler(w));
     if (q) {
+      const sp = spookStap(r.spook, r.t, q.x, q.y, q.angle);
+      showGhostCar(sp ? { x: sp.x, y: sp.y, z: q.z, a: sp.a } : null);
       const cp = stapPoort(q.x, q.y, r.cp);
       if (cp !== r.cp) {
         r.cp = cp;
@@ -247,6 +251,7 @@ function finish(w, { quit = false, extern = false, teLang = false, uitslag = nul
   if (board) board.hide();
   if (r.online) { eindeBaan(w, r, uitslag); return true; }
   disposeRace(w, r.race);
+  showGhostCar(null);
   if (quit) { w.addMessage('Ringrace gestopt', 2.5); return true; }
   const plek = teLang ? 0 : (r.race.playerPos || 0);
   if (plek === 1) w.stats.racesWon++; // #818: solo-race gewonnen (co-op telt de wedstrijdlaag)
@@ -254,6 +259,7 @@ function finish(w, { quit = false, extern = false, teLang = false, uitslag = nul
   if (plek === 1) unlockAchievement(w, 'ringrace_goud');
   const stand = cleanDifficulty(getSettings().difficulty);
   const medal = medailleVoorPlek(plek, stand);
+  const spookNieuw = plek > 0 && !teLang && spookKlaar(spookOpslag(), r.spook, r.t); // alleen een gefinishte race telt voor het spook
   const rec = teLang ? null : recordChallengeResult(w, difficultyRecordKey(stand, 'ringrace'), { value: r.t, medal, lower: true });
   const geld = prijsVoorPlek(plek);
   const premie = loopbaanVerdien(w, 'race', geld, { xp: xpVoorPlek(plek || 5), n: 1, uniek: 'ringrace' }); // loopbaan (#381)
@@ -262,6 +268,7 @@ function finish(w, { quit = false, extern = false, teLang = false, uitslag = nul
   const volgende = volgendePlek(plek).tekst;
   if (volgende) stats.push(['Volgende', volgende]);
   if (rec && rec.newBest) stats.push(['Record', 'Nieuw!']);
+  if (spookNieuw) stats.push(['Spook', 'Je beste race rijdt de volgende keer mee']);
   gameUi.showBanner({
     kind: medal ? 'pass' : 'fail',
     title: medal === 3 ? 'WINNAAR VAN DE RINGRACE' : medal ? 'OP HET PODIUM' : 'DE RING IS LANG',
