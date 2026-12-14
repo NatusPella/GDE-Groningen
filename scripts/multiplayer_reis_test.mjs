@@ -71,6 +71,16 @@ t('bedrading: kaart, rit en net', () => {
   const mv = fs.readFileSync(new URL('../game/js/mapview.js', import.meta.url), 'utf8');
   assert.ok(!mv.includes('een rit verplaatst alleen zijn eigen figuur'), 'de kaart houdt een gast niet meer tegen');
 });
+t('de cheat Overal en nergens (kaartteleport) is ook voor een gast: gratis, de host zet alleen zijn lichaam neer (golf12, #1563)', () => {
+  const s = sessie();
+  assert.ok(R.reisVerzoek(s.gast, { x: 4000, y: 2500 }, 0));
+  const [r] = s.lever();
+  assert.ok(r.ok);
+  assert.deepEqual([s.host.coopFigures[1].x, s.host.coopFigures[1].y], [4000, 2500]);
+  assert.equal(s.gast.money, 100, 'een teleport kost niets');
+  const mv = fs.readFileSync(new URL('../game/js/mapview.js', import.meta.url), 'utf8');
+  assert.ok(mv.includes('if (!reisVerzoek(world, target, 0)) { world.addMessage(ALLEEN_EIGEN_SPEL'), 'teleportTo stuurt een gast via reisVerzoek');
+});
 
 console.log(`multiplayer_reis_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

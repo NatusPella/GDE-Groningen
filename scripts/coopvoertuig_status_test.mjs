@@ -34,8 +34,8 @@ const MODELLEN = {
 };
 // Soorten die bewust anders staan dan de afleiding, met de reden en een controle dat die reden nog klopt.
 const AFWIJKEND = {
-  // G19: de ballonmand staat niet in vehicleregister.js; een gast stapt in als passagier (multiplayerballon.js), de brander blijft bij de opener
-  ballon: { status: DEELS, reden: 'passagier in de mand', klopt: () => !REGISTER_NAMEN.includes(BALLOON_CRAFT_MODEL.name) && typeof MB.ballonGebruik === 'function' },
+  // G19, golf12 (#1565): de ballonmand staat niet in vehicleregister.js; de eerste in de mand is de piloot, ook een gast (multiplayerballon.js, pilootInvoer)
+  ballon: { status: WERKT, reden: 'eerste in de mand is piloot, ook een gast', klopt: () => !REGISTER_NAMEN.includes(BALLOON_CRAFT_MODEL.name) && typeof MB.ballonGebruik === 'function' },
 };
 // Nog open: het register wijkt af zonder geldige reden. De test meldt ze (geen fout) en faalt zodra de afwijking weg is, zodat de regel
 // hier dan ook weg moet. Leeg sinds G17 (politie staat op deels, met TOELICHTING 'voertuig/politie').

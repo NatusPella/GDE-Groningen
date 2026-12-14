@@ -2,9 +2,8 @@
 // scripts/multiplayerballon_test.mjs.
 //
 // De manden staan niet in world.vehicles maar in world.balloonCrafts (balloonride.js), dus coopbestuur.js vond er nooit een:
-// een gast kon niet instappen. De regels van de mand zelf staan in vehicle_balloon.js: de piloot is altijd een speler uit het
-// spel dat de ballon bedient (de brander draait bij wie het spel opende), een gast stapt in als PASSAGIER en alleen als er al een
-// piloot in de mand staat; uitstappen kan alleen op de grond.
+// een gast kon niet instappen. De regels van de mand zelf staan in vehicle_balloon.js: de eerste in de mand is de piloot, welke speler ook
+// (host of gast, ADR 0069: de brander is geen hostrecht); wie daarna instapt zit mee als passagier; uitstappen kan alleen op de grond.
 //
 // Host: ballonGebruik (de E van een gast, via coopbestuur.js bestuurGebruik) zet het lichaam van de gast in de mand (inVeh, zoals
 // meerijden in een auto) en weer eruit; ballonFiguur (coopnet.js stepFigures) houdt hem elke frame in de mand en zet hem eruit als
@@ -192,7 +191,7 @@ export function gastBallonPrompt(world, p, r = 14) {
   let best = null, bd = r;
   for (const b of world.coopGastManden || []) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d <= bd) { best = b; bd = d; } }
   if (!best) return null;
-  const piloot = (best.mee & 1) !== 0; // plek 0 is wie het spel opende: die bedient de brander
-  const sub = !best.grond ? BALLON_MELDING.lucht : piloot ? 'Stap in als passagier' : 'Wacht tot wie het spel opende in de mand staat';
-  return { id: 'ballon-gast-' + best.id, x: best.x, y: best.y, h: 2.4, key: 'E', label: 'Ballon', sub, ring: true, dim: !best.grond || !piloot };
+  const bezet = (best.mee | 0) !== 0; // #1565 (golf12): elke speler kan de eerste in de mand zijn en de brander bedienen; niemand hoeft op wie het spel opende te wachten
+  const sub = !best.grond ? BALLON_MELDING.lucht : bezet ? 'Stap in als passagier' : 'Stap in en bedien de brander';
+  return { id: 'ballon-gast-' + best.id, x: best.x, y: best.y, h: 2.4, key: 'E', label: 'Ballon', sub, ring: true, dim: !best.grond };
 }

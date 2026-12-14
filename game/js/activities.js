@@ -66,6 +66,8 @@ import { gameUi, mgThema, createBoard, key, stopPressed } from './minigamekit.js
 import { toonStartkaart, startkaartRegel } from './startkaart.js';
 import { standaardTodo } from './activitytodo.js';
 import { activityBlock, iconDisc, dienstVoertuigVrij, DIENST_API } from './activitykit.js';
+import { figures } from './coopclient.js'; // Samen spelen (#1563): de gasten van deze wereld, voor de dienstboot van de kade
+import { dienstBootWeg, dienstBootNodig } from './kadebootplan.js';
 import { lichaamVan } from './coopbestuur.js'; // Samen spelen (#1568): de dienst van een gast in zijn eigen voertuig
 import { registerBusyProbe, registerQuitHook } from './busy.js';
 import { hoofdspeler } from './players.js';
@@ -508,22 +510,24 @@ const VLUCHTDIENST = dienstActiviteit({
 
 // De kadedienst (#444, kwaliteitsronde 0.70 S11): alleen met een rondvaartboot en een eigen starttoets ({G}). Bij elke jachthaven ligt
 // een vrije dienstboot klaar (kadeBoot), zodat de dienst te vinden is zonder eerst een boot van €3500 te kopen.
-const DIENSTBOOT_WEG = 600; // m: een ongebruikte dienstboot verdwijnt als de speler zo ver weg is
+// Samen spelen (#1563): de boot ligt klaar voor elke speler bij de haven (host en gasten), niet alleen voor wie het spel opende.
 function kadeBoot(w, s) {
   const p = hoofdspeler(w);
+  const gasten = Object.values(figures(w) || {}).filter((f) => f && f.slot >= 1);
+  const lichamen = [p, ...gasten];
   const lijst = w.vehicles || [];
-  for (const v of lijst) {
-    if (!v.dienstBoot || v.driver || v.passenger) continue;
-    if (Math.hypot(v.x - p.x, v.y - p.y) > DIENSTBOOT_WEG && !(s && Math.hypot(v.x - s.x, v.y - s.y) < 200)) { const i = lijst.indexOf(v); if (i >= 0) lijst.splice(i, 1); return; }
+  const weg = dienstBootWeg(lichamen, lijst, s);
+  if (weg) { const i = lijst.indexOf(weg); if (i >= 0) lijst.splice(i, 1); return; }
+  for (const l of lichamen) {
+    const haven = l === p ? s : havenBij(w, l);
+    if (!dienstBootNodig(l, haven, lijst, isRondvaartboot)) continue;
+    const b = spawnJobBoat(w, haven.x, haven.y, 0, { ...BOAT_KINDS.rondvaart });
+    if (!b) return;
+    b.missionCar = false; b.sideJob = false; b.jobOwner = undefined; // een gewone vrije boot: instappen met E, geen bijbaan
+    b.dienstBoot = true;
+    b.petty = true; // de dienstboot ligt klaar voor de kadedienst: meenemen is geen diefstal (pedestrians.js theft, S13; in beeld gaf hij "je stal een boot")
+    return;
   }
-  if (!s || p.inVehicle || w.coopRole === 'client') return;
-  if (Math.hypot(p.x - s.x, p.y - s.y) > 120) return;
-  if (lijst.some((v) => isRondvaartboot(v) && !v.wrecked && !v.sinking && Math.hypot(v.x - s.x, v.y - s.y) < 200 && (v.dienstBoot || v.playerOwned))) return;
-  const b = spawnJobBoat(w, s.x, s.y, 0, { ...BOAT_KINDS.rondvaart });
-  if (!b) return;
-  b.missionCar = false; b.sideJob = false; b.jobOwner = undefined; // een gewone vrije boot: instappen met E, geen bijbaan
-  b.dienstBoot = true;
-  b.petty = true; // de dienstboot ligt klaar voor de kadedienst: meenemen is geen diefstal (pedestrians.js theft, S13; in beeld gaf hij "je stal een boot")
 }
 
 const VAARDIENST = dienstActiviteit({

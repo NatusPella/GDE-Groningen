@@ -2,7 +2,6 @@
  "registers": {
   "activiteit/safehuis": "deels (lokaal)",
   "activiteit/thuis": "deels (lokaal)",
-  "activiteit/vaardienst": "deels (lokaal)",
   "minigame/duif": "deels",
   "minigame/pg_foodtruck": "deels",
   "missie/boat": "deels",
@@ -14,7 +13,6 @@
   "regel/moeilijkheid": "deels",
   "regel/sturen": "deels",
   "stap/blast": "deels",
-  "voertuig/ballon": "deels",
   "voertuig/trein": "deels"
  },
  "code": {
@@ -29,7 +27,7 @@
    "host": 0
   },
   "activities.js": {
-   "rol": 2,
+   "rol": 1,
    "zin": 0,
    "host": 0
   },
@@ -195,7 +193,7 @@
   },
   "coopstatus.js": {
    "rol": 0,
-   "zin": 1,
+   "zin": 0,
    "host": 3
   },
   "coopzwem.js": {

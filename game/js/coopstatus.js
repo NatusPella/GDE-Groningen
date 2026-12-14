@@ -69,7 +69,7 @@ const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt:
 // Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) zijn samen te doen.
 // Kwaliteitsronde 0.70: de buscoöp (buscoop.js, coopbus.js: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus
 // (lijn), niet aan stadsbus lijn 3 (bus). Sinds S4b (#1481) werken beide: Meedoen?, het doel op de kaart van de gast en het rondeloon
-// voor wie J zei en aan boord zat. Alleen wie het spel opende start de dienst. Sinds G17 heeft lijn 3 ook een taak voor de gast (hulpje:
+// voor wie J zei en aan boord zat. Elke speler start de dienst (een gast via het bord of de halte, #1565). Sinds G17 heeft lijn 3 ook een taak voor de gast (hulpje:
 // bij een halte met E de reizigers instappen helpen, sidejob_bus.js helperActie); de streekbus had die al (deuren en kaartjes).
 const BIJBAAN = {
   taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: WERKT, lijn: WERKT, // S4b (#1481): Meedoen?, doel op de kaart en loon voor wie J zei; G17: het hulpje van lijn 3 helpt bij de halte instappen
@@ -103,7 +103,7 @@ const ACTIVITEIT = {
   discgolf: WERKT, pitchputt: WERKT, penalty: WERKT, voetbal: WERKT, kartbaan: WERKT, klimtoren: WERKT, hengelen: WERKT, pannenkoek: WERKT, carillon: WERKT, boeren: WERKT, regatta: WERKT, bruggenrace: WERKT, ringrace: WERKT,
   dijkrace: WERKT, // de straatrace van M14 (De dijk): iedereen dezelfde auto, één gezamenlijke start (#443)
   vluchtdienst: WERKT, // #1568: elke speler doet zijn eigen vlucht in een eigen toestel; wie het spel opende rekent per speler, uitslag en beloning in de eigen save
-  vaardienst: DEELS, // #1568: een gast vaart zijn eigen kadedienst in een vrije rondvaartboot bij de haven (G); alleen de klaarliggende dienstboot verschijnt nog bij de speler zelf
+  vaardienst: WERKT, // #1568, #1563: een gast vaart zijn eigen kadedienst in een rondvaartboot bij de haven (G); de dienstboot ligt klaar voor elke speler bij de kade (kadebootplan.js)
   safehuis: DEELS, thuis: DEELS,
   // golf11 (besluit 11, 13-12): geheimen, wandeling, snackketen en evenementen zijn voor iedereen (GAST_ACTIVITEITEN): vondsten, records, keten en teller staan in de eigen opslag van elke speler,
   // de lichamen en camera's zijn lokaal; de dag van de evenementen is die van de gastheer (evenementenact.js evenementDag).
@@ -153,7 +153,7 @@ const VOERTUIG = {
   // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
   trekker: WERKT, trein: DEELS, heli: WERKT,
   // G19 (#1460): de ballon. Een gast stapt in als passagier in de mand van wie het spel opende (multiplayerballon.js); de brander blijft bij de opener.
-  ballon: DEELS,
+  ballon: WERKT, // #1565 (golf12): de eerste in de mand is de piloot, welke speler ook; de rest zit mee
 };
 
 // Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
@@ -167,12 +167,11 @@ export const REGISTER = {
 // zijn voor wie het spel opende, maar in het lesvliegtuig of de leshelikopter mag een gast als passagier mee.
 // De sleutel is `soort/id`; zonder toelichting blijft het bij de gewone tekst.
 export const TOELICHTING = {
-  'activiteit/vaardienst': 'Elke speler kan de Kadedienst varen in een rondvaartboot bij de haven (G); de klaarliggende dienstboot verschijnt alleen bij wie het spel opende.',
   'voertuig/politie': 'Een politieauto, bus of ambulance bestuurt elke speler, ook een dienstwagen die niemand bestuurt; een voertuig dat het verkeer of de politie-AI bestuurt blijft bezet.',
   'voertuig/trein': 'Iedereen kan bij de kaartautomaat een eigen dienst als machinist starten; in de trein van een ander rijd je als passagier mee, zelf besturen niet.',
-  'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
-  'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
-  'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
+  'voertuig/ballon': 'De eerste in de mand is de piloot en bedient de brander, ook een gast; wie daarna instapt zit mee (de brander wisselt als de piloot uitstapt).',
+  'bijbaan/bus': 'Elke speler start de dienst bij het bord (ook een gast, #1565); wie J zegt en instapt helpt bij een halte met {E} de reizigers instappen.',
+  'bijbaan/lijn': 'Elke speler start de dienst bij het bord of kiest een lijn bij de halte (ook een gast, #1565); zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;
@@ -183,7 +182,6 @@ export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHT
 // volgende sessie wat er nog moet gebeuren.
 export const DEELS_ROUTES = ['lokaal', 'wedstrijd', 'host-only'];
 export const DEELS_KEUZE = {
-  vaardienst: { route: 'lokaal', rol: 'eigen dienst', reden: 'Iedere speler vaart zijn eigen dienst in een rondvaartboot bij de haven; alleen de klaarliggende dienstboot verschijnt bij de speler van wie het spel opende.', kandidaat: 'lokaal', nodig: 'Een eigen dienst per speler met een eigen boot en bord, zoals hengelen.' },
   // #1561: de deur is voor elke speler: kopen met je eigen geld, kleren, slapen en onderduiken (via de stemming van de groep) op je eigen scherm,
   // met je eigen sleutel uit je eigen profiel. De kamer erachter en de garage blijven voor een gast uit: voertuigen laten brengen zet ze in de wereld van een ander.
   safehuis: { route: 'lokaal', rol: 'eigen sleutel', reden: 'De deur van een veilig huis gebruikt iedereen op het eigen scherm met de eigen sleutel: kopen, kleren, slapen en onderduiken (de klok na akkoord van de groep). De kamer erachter loopt een gast op zijn eigen scherm en de garage laat zijn eigen voertuigen bij hem neerzetten (bezorg-route). Op bezoek bij het huis van een medespeler kan als die bezoek toestaat (E bij zijn deur; zijn bed, kast en garage blijven van hem).', kandidaat: 'lokaal', nodig: 'Niets meer: kamer, garage en bezoek werken per speler (coophuizen.js)' },

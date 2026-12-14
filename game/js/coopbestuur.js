@@ -166,7 +166,7 @@ export function bestuurGebruik(world, slot) {
   if (l.inVehicle || l.inVeh || l.water || l.state === 'dead' || world.paused && !world.coopDoorloopNu || world.coopHold) return { gedaan: false };
   if (recenteDruk(world, slot)) return { gedaan: true }; // de herhaalde E van het uitstappen: niet meteen weer in
   // G19 (#1460): een mand vlakbij. De manden staan in world.balloonCrafts en niet in world.vehicles, dus bestuurInstappen vond er nooit
-  // een: de gast kon niet in de ballon. Hij stapt in als passagier; de brander blijft bij wie het spel opende (vehicle_balloon.js).
+  // een: de gast kon niet in de ballon. De eerste in de mand is de piloot, ook een gast; wie daarna instapt zit mee (vehicle_balloon.js).
   const ballon = ballonGebruik(world, slot, l, meld);
   if (ballon.gedaan) { if (ballon.voertuig) onthoudDruk(world, slot); return ballon; }
   return bestuurInstappen(world, slot);

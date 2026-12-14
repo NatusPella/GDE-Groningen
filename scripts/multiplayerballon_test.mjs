@@ -172,7 +172,9 @@ t('de gast: de mand in beeld, de camera op zijn hoogte, en de prompt', () => {
   const pw = { coopRole: 'client', coopGastManden: [{ ...mand, grond: true }] };
   const pr = gastBallonPrompt(pw, p);
   assert.ok(pr && pr.label === 'Ballon' && !pr.dim);
-  assert.ok(gastBallonPrompt({ coopGastManden: [{ ...mand, grond: true, mee: 0 }] }, p).dim, 'zonder piloot gedimd');
+  const leeg = gastBallonPrompt({ coopGastManden: [{ ...mand, grond: true, mee: 0 }] }, p);
+  assert.ok(!leeg.dim && /brander/.test(leeg.sub), 'een lege mand wacht niet op wie het spel opende: elke gast kan piloot zijn (#1565)');
+  assert.ok(!gastBallonPrompt({ coopGastManden: [{ ...mand, grond: true, mee: 0b10 }] }, p).dim && /passagier/.test(gastBallonPrompt({ coopGastManden: [{ ...mand, grond: true, mee: 0b10 }] }, p).sub), 'een mand met alleen een gast erin: passagier');
   assert.equal(gastBallonPrompt({ ...pw, coopInVoertuig: true }, p), null, 'aan boord geen instapprompt');
   // de mand verdwijnt bij de host: ook bij de gast
   gastBallonnenTik(gw, [], 1, 0.1);
