@@ -121,6 +121,8 @@ export const SPEAKERS = {
   // water (28-11, #1376): de schipper die wegvalt, de gids-student, de binnenvaartmentor, de sluiswachter en de loods (alleen een stem)
   wiebe: 'Wiebe Hazenberg', noor: 'Noor', schipperlammert: 'Schipper Lammert', dina: 'Dina', loods: 'De loods',
   willemien: 'Willemien', buurvrouw: 'Buurvrouw',
+  // Westerkwartier en Gorecht (14-12, #1384): de voorzitter van de heemkundekring, de pannenkoekenschipper en de dorpsdichter
+  jikke: 'Jikke Mulderij', hielke: 'Hielke Wijbenga', hennie: 'Hennie Zwiers',
   // verhaaldiepte H5, H6, H12 (29-11): de fietsagent
   joost: 'Joost Ensing',
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
@@ -189,6 +191,9 @@ export const CHARACTERS = {
   menno: { name: 'Menno', card: 'Reddingsvrijwilliger. Kent elke boei bij naam.', step: 'h9-reddingspost', bio: 'Vrijwilliger van de reddingspost aan het Lauwersmeer. Kent elke boei bij naam en telt de meeuwen voor de heli landt.', quote: 'Dan mis ik hem. Een jaar lang.' },
   sipke: { name: 'Sipke', card: 'Wadgids in Pieterburen. Zegt altijd: volgens mij.', step: 'h9-wadgids', bio: 'Wadgids in Pieterburen met een kompas en laarzen tot zijn knieën. Zegt bij elke zin "volgens mij" en heeft altijd gelijk.', quote: 'Volgens mij wel.' },
   egbert: { name: 'Egbert', card: 'Dijkgraaf in Uithuizen. Vertelt alles aan zijn schaap.', step: 'h9-dijkgraaf', bio: 'Dijkgraaf aan de zeedijk bij Uithuizen. Zijn adviseur is het schaap Truus; als zij niks zegt, ligt de dijk goed.', quote: 'Als ze iets zegt, moet ik schrikken.' },
+  jikke: { name: 'Jikke Mulderij', card: 'Heemkundekring Leek en Nuis. Meet de rotonde elke dag.', step: 'h7-rotonde', bio: 'Voorzitter van de heemkundekring van Leek en Nuis. Meet elke dag een rotonde waar twee dorpen al veertig jaar over ruziën, en geniet daar stiekem van.', quote: 'De meter weet het niet.' },
+  hielke: { name: 'Hielke Wijbenga', card: 'Schipper en bakker. Zijn schip vaart nooit.', step: 'h7-pannenkoekenschip', bio: 'Schipper en pannenkoekenbakker aan het Leekstermeer. Zijn schip ligt vast aan de kade, want het meer is te mooi om te veranderen. Niks bestaat niet op zijn menu.', quote: 'Een schip dat blijft liggen, kan nooit stranden.' },
+  hennie: { name: 'Hennie Zwiers', card: 'Dorpsdichter van Niekerk. Eén onderwerp: de houtwal.', step: 'h7-houtwal', bio: 'Dorpsdichter van Niekerk. Schrijft al jaren over één houtwal, drinkt thee uit de dop van zijn thermosfles en laat een merel zijn redacteur zijn.', quote: 'De merel schrapt altijd de tweede regel.' },
   tinus: { name: 'Tinus', card: 'Trekkertrekker. De modder pakt eerst je auto.', step: 'T4', bio: 'Trekkertrekker en re-enactor uit het Westerkwartier. Joviaal, met een schuur en een trekker.', quote: 'De modder pakt eerst je auto. Je plannen komen daarna.' },
 };
 
@@ -665,6 +670,18 @@ import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_DW } from './storyarc_depth_service_sh
 import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_CA } from './storyarc_depth_city_air.js';
 for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN_CA)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
+// --- Westerkwartier en Gorecht (14-12, #1384): "groen, rustig, vol gekheid", drie kan-stappen na h7-toren met elk een nieuw bijfiguur (docs/verhaal/nieuw/09-script-westerkwartier.md).
+// Reisstappen zonder beloning of ontgrendeling met migratie voor oude saves (added: true, mootAfter). Elke naam wordt in het lead-bericht van een bekende aangekondigd.
+export const WESTERKWARTIER_STAPPEN = [
+  A('h7-rotonde', 'romp', 'Een rotonde met twee namen', { type: 'reis', to: 'de rotonde bij Leek', at: [53.16, 6.38], r: 300, scene: 'h7-rotonde' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-rotonde'],
+    lead: ['T', 'Dries zegt dat zijn bus bij Leek drie keer om dezelfde rotonde rijdt, omdat twee dorpen er ruzie over hebben. De voorzitter van de heemkundekring meet hem elke dag. Ga maar kijken.'] }),
+  A('h7-pannenkoekenschip', 'romp', 'Het schip dat niet vaart', { type: 'reis', to: 'de kade van het Leekstermeer', at: [53.1765, 6.3355], r: 300, scene: 'h7-pannenkoekenschip' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-pannenkoekenschip'],
+    lead: ['A', 'Beppe zegt dat aan het Leekstermeer een schip ligt dat nog nooit gevaren heeft. Er worden pannenkoeken gebakken en de schipper heet Hielke. Ik heb honger.'] }),
+  A('h7-houtwal', 'romp', 'Een gedicht op de houtwal', { type: 'reis', to: 'het bankje langs de houtwal bij Niekerk', at: [53.1985, 6.279], r: 300, scene: 'h7-houtwal' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-houtwal'],
+    lead: ['T', 'Dries kent de dorpsdichter van Niekerk, Hennie Zwiers. Hij zit elke middag op een bankje bij een houtwal. Even stil zitten, zegt Dries, daar is het voor.'] }),
+];
+STEPS.splice(STEPS.findIndex((x) => x.id === 'h7-toren') + 1, 0, ...WESTERKWARTIER_STAPPEN);
+
 // Kan-stappen (kwaliteitsronde 0.70, G12 #1460; #1357, #1359, #1360; besluit coördinator A2 optie a): in de twee gaten van het middenstuk (M10 tot M12
 // en M15 tot M07, docs/kwaliteit-0.70/systemen/verhaal-kern.md) zijn deze reis- en dienststappen niet meer verplicht. Het verhaal gaat zonder ze door
 // (storyarc.js nextStoryStep); ze blijven speelbaar via Te doen en Verhaal > Opdrachten en tellen mee als ze gespeeld zijn. Gekozen: stappen zonder
@@ -677,6 +694,8 @@ export const ELECTIVE_STEP_IDS = Object.freeze([
   'h6d-tactiek', 'h6d-invaller', 'h6d-hilbrand', 'N7', 'h7-toren', 'd7x-megafoon', 'd8x-heup', 'd8x-eerstevaart',
   // M15 tot M07: de rondgang langs de Waddenkust, de wijkagent en de Euroborg-avond
   'h9-kip', 'h9-afslag', 'h9-zeehonden', 'h9-dijkgraaf', 'h9-veer', 'd10x-tjeerd', 'd10x-wijkronde', 'd10x-avond',
+  // Westerkwartier en Gorecht (#1384): de rotonde, het pannenkoekenschip en de houtwal
+  'h7-rotonde', 'h7-pannenkoekenschip', 'h7-houtwal',
 ]);
 for (const s of STEPS) if (ELECTIVE_STEP_IDS.includes(s.id)) s.elective = true;
 

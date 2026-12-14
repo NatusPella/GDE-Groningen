@@ -189,6 +189,18 @@
    "name": "Egbert",
    "voice": "Egbert"
   },
+  "jikke": {
+   "name": "Jikke Mulderij",
+   "voice": "Jikke"
+  },
+  "hielke": {
+   "name": "Hielke Wijbenga",
+   "voice": "Hielke"
+  },
+  "hennie": {
+   "name": "Hennie Zwiers",
+   "voice": "Hennie"
+  },
   "kustwachter": {
    "name": "Kustwachter",
    "voice": "Kustwachter"
@@ -41551,6 +41563,432 @@
      "textOnly": false,
      "rec": "lines",
      "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h7-rotonde",
+   "title": "Een rotonde met twee namen",
+   "act": 2,
+   "region": "Westerkwartier, Leek, de rotonde bij het dorp",
+   "vehicle": "te voet",
+   "step": "h7-rotonde",
+   "kind": "key",
+   "regie": [
+    "late ochtend, zon. Op de rotonde bij Leek staat een bord met twee namen aan één paal, LEEK en NUIS, met een streep ertussen. Een naamkaart toont Jikke Mulderij, voorzitter heemkundekring. Jikke staat op de middenberm in een geel hesje, met een rolmaat en een klembord. Rond de rotonde rijdt een tractor, en nog een keer, en nog een keer.",
+    "de tractor komt voor de vierde keer langs. De chauffeur zwaait naar Jikke, Jikke zwaait terug en schrijft iets op haar klembord.",
+    "Tessa kijkt naar het bord, dan naar de tractor, dan naar Jikke. Ze haalt een pen uit haar zak en schrijft iets op de achterkant van het klembord."
+   ],
+   "lines": [
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Moi. Jullie komen voor de rotonde. Niemand komt hier voor iets anders.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dries zei dat u hier voorzitter bent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Jikke Mulderij, heemkundekring. Ik meet de rotonde. Elke dag.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom meten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Leek zegt dat hij van Leek is. Nuis zegt dat hij van Nuis is. De meter weet het niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wie heeft gelijk?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Veertig jaar lang allebei. Daar is het een goede ruzie voor.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom blijft die rijden?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Die komt uit Leek en wil naar Nuis. Maar dan moet hij kiezen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan kan hij er toch gewoon af?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Dat zeg ik hem elke dag. Hij zegt dan: ik denk erover na.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Zet er een derde naam bij. Dan is hij van niemand en mag iedereen eraf.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Een derde naam. Dan moet ik de ruzie opnieuw beginnen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Of niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Jikke Mulderij",
+     "key": "jikke",
+     "text": "Of niet. Ik denk erover na.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Jikke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat zei de tractor ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h7-pannenkoekenschip",
+   "title": "Het schip dat niet vaart",
+   "act": 2,
+   "region": "Westerkwartier, het Leekstermeer, de kade",
+   "vehicle": "te voet",
+   "step": "h7-pannenkoekenschip",
+   "kind": "key",
+   "regie": [
+    "middag, het meer ligt stil. Aan een houten kade ligt een breed, wit schip met een gele luifel en een bord DE STROOPKIST, PANNENKOEKEN. Een naamkaart toont Hielke Wijbenga, schipper en bakker. Hielke staat aan dek in een gestreepte schort met een pan in de ene hand en een touw in de andere. Het touw zit vast aan de kade, en het schip beweegt geen centimeter.",
+    "Hielke draait de pan om. De pannenkoek landt precies op een bord dat Tessa net op tijd vasthoudt.",
+    "Tammo krijgt een pannenkoek zo groot als een stuurwiel. Hij kijkt ernaar, neemt een hap en knikt langzaam. Hielke legt het touw nog een keer extra om de paal."
+   ],
+   "lines": [
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Welkom aan boord. Eerst het menu, dan het meer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Beppe vertelde dat u hier de schipper bent.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Hielke Wijbenga. Schipper en bakker. In die volgorde, volgens mijn vergunning.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wanneer varen we?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Dit schip vaart niet. Het meer is te mooi om er iets aan te veranderen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Maar het is een schip.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Een schip dat blijft liggen, kan nooit stranden. Dat is veiligheid.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    },
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Met stroop? Met spek? Met alles?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Eén met niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Niks bestaat niet. Dat staat zelfs niet op het menu.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan neemt hij alles.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dit vaart wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hielke Wijbenga",
+     "key": "hielke",
+     "text": "Dat zeggen mijn gasten ook. Dan eten ze nog een.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hielke"
+    }
+   ]
+  },
+  {
+   "id": "h7-houtwal",
+   "title": "Een gedicht op de houtwal",
+   "act": 2,
+   "region": "Westerkwartier, Niekerk, het bankje langs de houtwal",
+   "vehicle": "te voet",
+   "step": "h7-houtwal",
+   "kind": "key",
+   "regie": [
+    "late middag, gouden licht door de bomen. Langs een houtwal bij Niekerk staat een houten bankje. Een naamkaart toont Hennie Zwiers, dorpsdichter. Op het bankje zit Hennie in een linnen jasje met een notitieboekje op zijn knie. Naast hem staat een thermosfles. Een merel zit op de houtwal en kijkt mee.",
+    "Hennie schenkt thee in de dop van zijn thermosfles en geeft hem aan Tessa. Ze nemen om de beurt een slok. De merel zingt één zin.",
+    "ze zitten drie tellen stil. Het licht valt schuin door de bladeren. Hennie schrijft één regel op en klapt zijn boekje dicht."
+   ],
+   "lines": [
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Ga zitten. Het gedicht is nog niet af, maar jullie ook niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dries zegt dat u over iedereen schrijft.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Hennie Zwiers, dorpsdichter. Elk dorp heeft er één. Dit dorp had er twee, maar de ander is verhuisd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waar gaat het gedicht over?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Over een houtwal. Altijd over een houtwal. Het is mijn enige onderwerp.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat lijkt me beperkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Hij is lang. En hij verandert elk seizoen. Dit seizoen is hij groen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Hoor je dat? De merel is mijn redacteur. Hij schrapt altijd de tweede regel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Mooi gedicht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Je hebt het nog niet gehoord.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Toch mooi.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Dat is de beste recensie die ik dit jaar kreeg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat heb je opgeschreven?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Hennie Zwiers",
+     "key": "hennie",
+     "text": "Twee stadsmensen op mijn bankje. Zij zwijgen en de merel zingt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Hennie"
     }
    ]
   }

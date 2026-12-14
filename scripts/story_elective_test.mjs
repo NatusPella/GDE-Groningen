@@ -37,14 +37,14 @@ function playTo(until, { legacy = false } = {}) {
   throw new Error('het verhaal loopt niet af');
 }
 
-t('zestien kan-stappen, allemaal gebouwde activiteiten in een van de twee gaten', () => {
-  assert.equal(ELECTIVE_STEP_IDS.length, 16);
+t('negentien kan-stappen, allemaal gebouwde activiteiten in een van de twee gaten', () => {
+  assert.equal(ELECTIVE_STEP_IDS.length, 19);
   for (const id of ELECTIVE_STEP_IDS) {
     const s = A.STEP_BY_ID.get(id);
     assert.ok(s && s.elective && s.kind === 'activity' && A.stepAvailable(s), id);
     assert.ok(inGap(id), `${id} staat niet tussen M10-M12 of M15-M07`);
   }
-  assert.equal(S.filter((s) => s.elective).length, 16, 'alleen de lijst zet elective');
+  assert.equal(S.filter((s) => s.elective).length, 19, 'alleen de lijst zet elective');
 });
 
 t('een kan-stap draagt geen verhaal: geen ontgrendeling, beat, loopbaan, aankoop, overslagslot, keten of mijlpaal', () => {
@@ -89,7 +89,7 @@ t('het verhaal gaat door zonder kan-stappen en speelt ze nooit vanzelf, tot het 
   assert.ok(seen.includes('M12') && seen.includes('M07') && seen.includes('M15'));
 });
 
-t('een gehaalde missie maakt een kan-stap niet ongedaan: na M07 staan alle zestien open', () => {
+t('een gehaalde missie maakt een kan-stap niet ongedaan: na M07 staan alle negentien open', () => {
   const r = playTo('M08');
   const open = A.openElectives((id) => r.done.has(id), (i) => r.passed.has(i), () => true);
   assert.deepEqual(open, S.filter((s) => s.elective).map((s) => s.id));
@@ -125,7 +125,7 @@ t('save: een oude save voorbij de gaten verliest niets en krijgt de overgeslagen
   const m = A.electiveMigrate([...r.done], [A.CHAPTER_LINE_FLAG], (i) => r.passed.has(i), () => true);
   assert.deepEqual(m, { pick: null }, 'niets erbij: een kan-stap als gedaan tellen zou bewijs zijn voor de stappen ervoor');
   assert.equal(A.nextStoryStep((id) => r.done.has(id), (i) => r.passed.has(i), () => true).id, 'M08', 'de save blijft waar hij was');
-  assert.equal(A.openElectives((id) => r.done.has(id), (i) => r.passed.has(i), () => true).length, 16);
+  assert.equal(A.openElectives((id) => r.done.has(id), (i) => r.passed.has(i), () => true).length, 19);
   assert.deepEqual(A.electiveMigrate([...r.done], [A.CHAPTER_LINE_FLAG, A.ELECTIVE_FLAG], (i) => r.passed.has(i)), { pick: null });
   assert.deepEqual(A.electiveMigrate([], [A.CHAPTER_LINE_FLAG], () => false), { pick: null }, 'een nieuw spel');
 });
