@@ -472,7 +472,7 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
 
   const px = v.x, py = v.y, pa = v.angle;
   v.applyControls(dt, throttle, steer, brake);
-  if (!keepBoatOffShore(map, v, px, py, pa)) {
+  if (!keepBoatOffShore(map, v, px, py, pa, false)) { // een AI-boot glijdt niet langs de wal: botsen, achteruit en een nieuw doel
     v.speed *= -0.3;
     v.driftX = 0; v.driftY = 0;
     if (!chasing) { v.waypoint = pickBoatWaypoint(v, rng, map); v.waypointTimer = BOAT_WAYPOINT_MIN; }
