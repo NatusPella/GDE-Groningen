@@ -9,6 +9,7 @@ import { openerNaam } from './coopplayers.js';
 // Leaf-module (#108): alleen een leesvraag over de lopende opdracht, geen cyclus.
 import { activeStage } from './missionquery.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { holdDone } from './skiphold.js';
 
 // cinematics.js en storytalk.js zitten in de grote importcyclus: hier lui geladen (import() wordt niet gevolgd door
 // import_cycles_test), zodat dit paneel en samenpanel.js buiten de cyclus blijven. Beide zijn al geladen als het spel draait.
@@ -124,9 +125,23 @@ function filmStand(film) {
 // #1592: de scène van de host is een vers object per bericht; de tekst ervan maken we maar een keer per object, niet elk beeld.
 let scObj = null, scTekst = '';
 function scSleutel(sc) { if (sc !== scObj) { scObj = sc; scTekst = JSON.stringify(sc); } return scTekst; }
+// #1565 (geen hostrecht): een filmpje van de host is van elke speler zijn eigen weergave. Een gast houdt Spatie vast (zoals elke film, skiphold.js) en de laag
+// met de balken en de regels van de host verdwijnt voor hem; de host en de andere gasten merken er niets van. De stand wordt gewist zodra de scène van de host weg is.
+// vast: houdt de gast Spatie vast, nu: performance.now(). Geeft true als de laag voor deze gast weg moet.
+export function sceneWegTik(world, sc, vast, nu) {
+  if (!world) return false;
+  if (!sc) { world.coopSceneWeg = false; world.coopSceneVast = null; return false; }
+  if (world.coopSceneWeg) return true;
+  if (!(sc.filmpje || sc.film)) { world.coopSceneVast = null; return false; } // een keuze of timing van de host blijft staan: de gast drukt daar mee
+  if (!vast) { world.coopSceneVast = null; return false; }
+  if (world.coopSceneVast == null) world.coopSceneVast = nu;
+  if (holdDone(world.coopSceneVast, nu)) { world.coopSceneWeg = true; return true; }
+  return false;
+}
 export function updateHostScene(world) {
   // de gast speelt de scène van de gastheer zelf af (coopcut.js): dan geen laag eroverheen
-  const sc = world && world.coopCutBezig == null && world.coopScene && !sceneLeeg(world.coopScene) ? world.coopScene : null;
+  let sc = world && world.coopCutBezig == null && world.coopScene && !sceneLeeg(world.coopScene) ? world.coopScene : null;
+  if (sceneWegTik(world, sc, !!(world && world.input && world.input.isDown(' ')), performance.now())) sc = null; // eigen weergave overgeslagen
   if (!sc) { if (el) { el.remove(); el = null; last = ''; } return; }
   const filmNu = sc.film ? filmStand(sc.film) : null;
   const key = scSleutel(sc) + (filmNu && filmNu.regel ? '|f' + filmNu.regel.at : '') + (world && world.coopKeuze ? `|${world.coopKeuze.id}:${world.coopKeuze.eigen}:${world.coopKeuze.uitslag}` : '');
