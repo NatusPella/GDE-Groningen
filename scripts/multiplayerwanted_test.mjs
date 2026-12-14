@@ -77,6 +77,15 @@ t('overspuiten: de host toetst rijden, werkplaats, sterren, eigenaar, politie, a
   const wacht = M.hostPaint(w, 1, { geld: 999 }, haken());
   assert.equal(wacht.reason, 'wait'); assert.ok(wacht.rest > 100);
 });
+t('lak van een gast (#1560): wist alleen zijn eigen niveau, het gezocht-niveau van de host en van een andere gast blijven staan', () => {
+  const w = wereld({ wanted: 4, coopWanted: { 1: 3, 2: 2 }, coopFigures: { 1: figuur(1), 2: figuur(2) } });
+  w.coopFigures[1].inVeh = wagen({ coopBezit: { slot: 1 } });
+  const r = M.hostPaint(w, 1, { geld: 999 }, haken());
+  assert.ok(r.ok);
+  assert.equal(w.coopWanted[1], 0, 'zijn eigen sterren zijn weg');
+  assert.equal(w.wanted, 4, 'de sterren van wie het spel opende blijven');
+  assert.equal(w.coopWanted[2], 2, 'een andere gast houdt zijn sterren');
+});
 t('de volgende kleur van de spuiterij: nooit de huidige, nooit een verzamellak', () => {
   const lak = [{ color: '#111' }, { color: '#222' }, { color: '#333', reward: true }];
   assert.equal(M.nextPaintColor(lak, '#111'), '#222');

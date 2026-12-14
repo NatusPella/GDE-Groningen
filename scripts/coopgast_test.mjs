@@ -21,8 +21,8 @@ t('de regels: elke actie een regel; winkels voor jezelf mogen, voertuigen en wap
   const doc = fs.readFileSync(new URL('../docs/COOP-GAST.md', import.meta.url), 'utf8');
   assert.match(doc, /\| Telefoon, meldingen, Kiekdoar en nieuws \(S15, G17\) \| ja \|/, 'COOP-GAST heeft de telefoonregel');
   assert.match(doc, /de telefoon is geen deels meer/);
-  for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']) assert.equal(G.winkelMagVoorGast(type), true, type); // #1560: ook wapens
-  for (const type of ['pand', 'spuit']) assert.equal(G.winkelMagVoorGast(type), false, type);
+  for (const type of ['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker', 'pand', 'jacht', 'garagebox']) assert.equal(G.winkelMagVoorGast(type), true, type); // #1560: ook wapens
+  assert.equal(G.winkelMagVoorGast('spuit'), false, 'de lak is geen winkel: een gast spuit over in de werkplaats van een garage (multiplayerwanted.js)');
   for (const type of G.WINKELS_GAST) assert.ok(SHOP_TYPES[type], 'bestaat in shopdata: ' + type);
   assert.match(G.MELDING_WINKEL('Pang & Zo'), /alleen in je eigen spel/);
 });

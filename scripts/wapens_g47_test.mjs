@@ -75,7 +75,7 @@ t('Pang & Zo houdt het gewone arsenaal; de jachtwinkel verkoopt alleen de legale
   assert.ok(D.SHOP_TYPES.jacht && D.SHOP_TYPES.garagebox, 'twee nieuwe winkelsoorten');
   assert.equal(D.SHOP_TYPES.jacht.group, 'shopsWapens'); assert.equal(D.SHOP_TYPES.garagebox.group, 'shopsWapens');
   assert.equal(S.RARE_GUN_SHOPS.length, 2, 'één jachtwinkel en één garagebox: zeldzaam');
-  assert.ok(!CG.winkelMagVoorGast('jacht') && !CG.winkelMagVoorGast('garagebox'), 'een gast koopt er niets in de wereld van een ander');
+  assert.ok(CG.winkelMagVoorGast('jacht') && CG.winkelMagVoorGast('garagebox'), 'een gast koopt er met eigen geld voor zijn eigen bezit (#1560, #1701)');
 });
 
 t('zeldzaam en prijzig: elk zeldzaam vuurwapen kost meer dan het duurste gewone, en de garagebox meer dan de jachtwinkel', () => {

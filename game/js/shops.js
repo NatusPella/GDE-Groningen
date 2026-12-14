@@ -1280,7 +1280,8 @@ export function pandSections(world, shop) {
   }
   // S1 (#1475): de heler koopt hoogstens PAWN_PER_DAY gejatte voertuigen per speldag; zonder limiet was dit sneller dan elke baan
   const pandVol = quotumVandaag('pand') >= PAWN_PER_DAY;
-  for (const v of world.vehicles) {
+  // #1560: een gast verkoopt wapens en vest uit zijn eigen zakken; de gejatte voertuigen in zijn beeld zijn die van de wereld van de host, niet van hem
+  for (const v of world.coopRole === 'client' ? [] : world.vehicles) {
     if (!v.stolenByPlayer || v.playerOwned || v.isHeroCar || v.missionCar || v.wrecked || v.isBoat || v.driver) continue;
     if (dist(v.x, v.y, shop.x, shop.y) > SELL_RADIUS) continue;
     // een leenwagen van een bijbaan (sidejobkit.releaseVehicle) is van de baas: niet te verkopen, wel eerlijk zeggen waarom

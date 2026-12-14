@@ -11,7 +11,7 @@ import { DRIVE_HORN } from './multiplayerdrivebuttons.js';
 
 // winkels waar een gast zelf iets koopt: alleen spullen voor hemzelf (geen voertuigen of wapens)
 // #1560: ook wapens en voertuigen (auto, fietsen, boot, heli): je koopt voor je eigen bezit met je eigen geld; een voertuig laat de host als kopie bij je neerzetten (coopbezit.js)
-export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']); // besluit eigenaar 13-12: ook voertuigen, in je eigen collectie (geen hostrecht)
+export const WINKELS_GAST = new Set(['kleding', 'kapper', 'tabak', 'super', 'snack', 'eikea', 'wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker', 'pand', 'jacht', 'garagebox']); // #1560/#1701 (voorstel ja, per speler met eigen geld): pand, jachtwinkel en garagebox ook; de lak gaat via overspuiten (multiplayerwanted.js), geen winkel. besluit eigenaar 13-12: ook voertuigen, in je eigen collectie (geen hostrecht)
 export const winkelMagVoorGast = (type) => WINKELS_GAST.has(type);
 
 export const ALLEEN_EIGEN_SPEL = 'Dat kan alleen in je eigen spel.';

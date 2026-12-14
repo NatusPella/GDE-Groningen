@@ -11,6 +11,16 @@ let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
 
 for (const t of ['wapens', 'auto', 'fietsen', 'boot', 'heli', 'tuning', 'fietsenmaker']) ok(G.winkelMagVoorGast(t), 'een gast mag in winkel ' + t);
+for (const t of ['pand', 'jacht', 'garagebox']) ok(G.winkelMagVoorGast(t), 'een gast mag in winkel ' + t + ' (#1560)');
+{
+  // het pand koopt van een gast wapens en vest uit zijn eigen zakken, maar nooit een gejatte bak die in zijn beeld van de wereld van de host staat
+  const bak = { id: 7, x: 0, y: 0, stolenByPlayer: true, model: {}, playerOwned: false };
+  const wereld = (rol) => ({ coopRole: rol, money: 0, armor: 0, ammo: { pistol: 20 }, weapon: 'fists', vehicles: [bak], addMessage() {}, time: 5 });
+  const ids = (w) => S.pandSections(w, { x: 0, y: 0 }).flatMap((s) => s.items).map((x) => x.id);
+  ok(ids(wereld('client')).includes('s-pistol'), 'een gast verkoopt zijn eigen pistool');
+  ok(!ids(wereld('client')).some((i) => i.startsWith('s-v')), 'een gast verkoopt geen voertuig van de wereld van de host');
+  ok(ids(wereld('host')).includes('s-v7'), 'wie het spel opende verkoopt zijn gejatte bak nog wel');
+}
 ok(!G.winkelMagVoorGast('bank'), 'een winkel buiten de lijst blijft eigen spel'); // #1560: wapens koopt een gast nu voor zijn eigen bezit
 
 const meldingen = [];
