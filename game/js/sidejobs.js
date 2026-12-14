@@ -183,6 +183,24 @@ export function jobLevel(id) {
   return niveauVanRondes(Number.isFinite(r.levelRondes) ? r.levelRondes : r.rounds);
 }
 
+// Samen spelen (#1609): een gast die een ronde bij een ander werkte, boekt die in zijn EIGEN voortgang: rondes, verdiensten, baanniveau
+// (de eerste ronde telt dubbel, #668), de teller van de reputatie en de statistieken. De beloning komt eenmalig per gebeurtenis-id (coopnet.js).
+export function boekGastRonde(id, geld = 0) {
+  if (!BY_ID.has(id)) return null;
+  const r = rec(id), voor = jobLevel(id);
+  const gewogen = Number.isFinite(r.levelRondes) ? r.levelRondes : r.rounds;
+  r.levelRondes = gewogen + rondeWaarde(gewogen);
+  r.rounds++;
+  r.earned += Math.max(0, Math.floor(Number(geld) || 0));
+  if (world) {
+    recordStat(world, 'sjRounds'); recordStat(world, 'sjEarned', Math.max(0, Math.floor(Number(geld) || 0))); recordUnique(world, 'sjJobs', id);
+    try { recordJobDone(world); } catch (e) { devWarn('g38', e); }
+  }
+  const na = jobLevel(id);
+  if (na > voor && world) world.addMessage(`${BY_ID.get(id).name}: niveau ${na}, ${levelTitle(na)}!`, 4.5);
+  return { voor, na };
+}
+
 export function levelTitle(lvl) {
   return titelVanNiveau(lvl);
 }
@@ -292,6 +310,7 @@ export function initSideJobs(w) {
     stopVoor: (slot) => quitSideJob(slot),
     stopGasten: (reason) => stopGasten(reason),
     gastActief,
+    boekGastRonde: (id, geld) => boekGastRonde(id, geld),
   };
   w.onRespawn.push((ww, { busted }) => {
     if (ctx) endShift('dead', busted ? 'Opgepakt: de dienst zit erop' : 'Je bent neergegaan: de dienst zit erop', ctx);

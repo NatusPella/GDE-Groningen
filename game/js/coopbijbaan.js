@@ -359,7 +359,7 @@ export function bijbaanBeloning(world, id, basis, vak = null, xp = 0, ronde = nu
   const st = staatVan(n, owner);
   if (!actief(st) || st.id !== id) return false;
   const betaald = beloningBijbaan(st, verbondenSet(world), { basis, vak, xp, ronde, slots: loonSlots(world, id, owner, slots) });
-  for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp } : null, b.id);
+  for (const b of betaald) if (haken.betaalGast) haken.betaalGast(world, b.slot, b.geld, b.vak ? { vak: b.vak, xp: b.xp, job: id } : null, b.id);
   if (betaald.length && world.coopToonBeloning) { try { world.coopToonBeloning({ titel: st.label, basis, aantal: betaald.length + 1, punten: xp, slots: [0, ...betaald.map((x) => x.slot)] }); } catch (e) { /* alleen een weergave */ } } // de kaart van wie het spel draait
   // de tweede kans: wie niet antwoordde of later aansloot, krijgt nu de vraag voor de volgende ronde (geen loon voor de ronde die hij miste)
   const regel = BIJBAAN_REGELS[id];
