@@ -2,7 +2,8 @@
 // Pure regels, geen Electron; de gast is `client: true`.
 //   node scripts/coop/gast_verhaal_test.mjs
 import assert from 'node:assert/strict';
-import { openingGastVrij, GAST_OPENING_WACHT_S, openingBlockers, openingIsNext } from '../../game/js/openingstart.js';
+import fs from 'node:fs';
+import { openingRaaktWereld, openingBlockers, openingIsNext } from '../../game/js/openingstart.js';
 import { STEP_MULTIPLAYER, stepMultiplayerRule } from '../../game/js/storymultiplayer.js';
 import { bridgeBlockers } from '../../game/js/storybridge.js';
 import { homeGrowth } from '../../game/js/homegrowth.js';
@@ -11,17 +12,22 @@ import { STEPS } from '../../game/js/storyarc.js';
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
 
-t('een gast blijft niet op de opening hangen: na de wachttijd is de stap gedaan', () => {
-  assert.equal(openingGastVrij({ client: true, wachtS: GAST_OPENING_WACHT_S + 1 }), true);
-  assert.equal(openingGastVrij({ client: true, wachtS: 1 }), false);
-  assert.equal(openingGastVrij({ client: true, wachtS: NaN }), false);
-});
-t('de host wordt niet vrijgegeven: zijn opening wacht op zijn eigen voorwaarden', () => {
-  assert.equal(openingGastVrij({ client: false, wachtS: 9999 }), false);
-});
-t('de gast krijgt de opening van de wereld niet (blokkade blijft), dus de vrijgave is nodig', () => {
-  assert.ok(openingBlockers({ started: true, client: true, dataReady: true, sinceCinematicS: 99 }).some((x) => /meespeler/.test(x)));
+t('een gast speelt de opening lokaal: geen meespeler-blokkade en geen noodoplossing van 20 s', () => {
+  const rustig = { started: true, client: true, dataReady: true, sinceCinematicS: 99 };
+  assert.deepEqual(openingBlockers(rustig), []);
+  assert.deepEqual(openingBlockers({ ...rustig, gate: true }).length, 1, 'de wachtkamer houdt hem wel tegen');
+  assert.equal(openingBlockers({ ...rustig, cinematicActive: true, startActive: true }).length, 1, 'de vlucht-in van zijn spelstart gaat voor');
+  assert.deepEqual(openingBlockers({ ...rustig, client: false, cinematicActive: true, startActive: true }), [], 'de host neemt de vlucht-in over, zoals voorheen');
   assert.equal(openingIsNext({ stepIsOpening: true, client: true, dataReady: true }), false);
+});
+t('een gast laat de klok en de plek van de gezamenlijke wereld ongemoeid', () => {
+  assert.equal(openingRaaktWereld({ client: true }), false);
+  assert.equal(openingRaaktWereld({ client: false }), true);
+});
+t('story.js kent de noodoplossing niet meer en gebruikt de regel voor klok en plek', () => {
+  const story = fs.readFileSync(new URL('../../game/js/story.js', import.meta.url), 'utf8');
+  assert.ok(!/openingGastVrij/.test(story));
+  assert.ok(/raaktWereld && thuis/.test(story) && /!raaktWereld || typeof world.clock/.test(story));
 });
 t('bruggen blokkeren host en gast gelijk (geen hostrecht)', () => {
   const basis = { started: true, session: true };

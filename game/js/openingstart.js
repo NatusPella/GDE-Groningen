@@ -20,14 +20,14 @@ export function groepInSpel(world) {
 export function openingBlockers(s) {
   const out = [];
   if (!s.started) out.push('spel nog niet gestart');
-  if (s.client) out.push('meespeler (de opening hoort bij de wereld van wie het spel opende)');
   if (s.gate) out.push('wachtkamer Samen spelen');
   // #1060: een opening is van wie hem zelf start. Zit er een groep in zijn spel (hij heeft net het spel overgenomen, of er doen medespelers mee),
   // dan speelt hij niet voor hen: hij wacht tot hij weer alleen is.
   if (s.groep) out.push('medespelers in jouw spel (de opening is alleen voor wie hem zelf start)');
   if (s.missionActive) out.push('missie actief');
   // een andere film dan de spelstart houdt de opening wel tegen; de spelstart zelf niet
-  if (s.cinematicActive && !s.startActive) out.push('andere film bezig');
+  // een gast (#1559) speelt zijn opening na de vlucht-in van zijn eigen spelstart (openingIsNext: !client), dus die film houdt hem wel tegen
+  if (s.cinematicActive && (!s.startActive || s.client)) out.push('andere film bezig');
   if (!s.cinematicActive && s.sinceCinematicS <= 1) out.push('film net afgelopen');
   if (s.narrativeBusy) out.push('vertelling bezig');
   if (s.pigeon) out.push('duifstand');
@@ -119,9 +119,7 @@ export function openingCover({ phase, sinceStartS, sincePlayS = null, filmOn = f
   return false;
 }
 
-// #1559 (Samen spelen, geen host-only): een gast speelt de opening niet in de wereld van de ander (de klok en de plek zijn van de
-// gezamenlijke wereld), maar zijn eigen verhaal blijft ook niet op die stap hangen met een verborgen HUD. Wacht de opening langer dan
-// dit aantal seconden terwijl hij een gast is, dan telt de stap als gedaan; zijn eigen opening kan hij later in zijn eigen spel
-// bekijken (Verhaal > Opening opnieuw bekijken). Voortgang per speler (#429): het raakt niemand anders.
-export const GAST_OPENING_WACHT_S = 20;
-export const openingGastVrij = ({ client, wachtS }) => !!client && Number.isFinite(wachtS) && wachtS > GAST_OPENING_WACHT_S;
+// #1559 (Samen spelen, geen host-only): een gast speelt de opening lokaal in zijn eigen verhaal, net als de host, zonder te wachten op de wereld
+// van een ander. De montage is beeld; de klok en de plek zijn wel van de gezamenlijke wereld, dus alleen wie alleen speelt (of zijn eigen wereld
+// host) zet de klok en de speler naar het nieuwe thuis. Een gast speelt de films waar hij staat en laat de klok van de wereld ongemoeid.
+export const openingRaaktWereld = ({ client }) => !client;

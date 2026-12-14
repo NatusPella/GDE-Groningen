@@ -94,7 +94,7 @@ import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE, STORY_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
 import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
-import { openingGastVrij, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
+import { openingRaaktWereld, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
 import { updateStoryTalk, stopTalk, playTalk, talkActive } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
@@ -407,8 +407,6 @@ const GOALS = {
         // #986: de opening is de eerste film na het laadscherm; de vlucht-in van de spelstart houdt hem niet tegen
         // (openingstart.js). De reden van het wachten staat in de waarschuwing, zodat een vastloper zegt waarop hij wacht.
         const blockers = wachtOp;
-        // #1559: een gast die de opening van de wereld niet krijgt, blijft niet op M00 hangen
-        if (openingGastVrij({ client: world.coopRole === 'client', wachtS: world.time - rt.enteredAt })) { b.phase = 'done'; return true; }
         if (!blockers.length) { b.phase = 'play'; b.playAt = performance.now(); markeerStartStap(world, 'opening-speelt'); if (!playOpening(b)) b.phase = 'done'; }
         else if (world.time - rt.enteredAt > 40) {
           // #718: niet meer definitief overslaan als de wereld even niet rustig wordt (laden, rijden bij de
@@ -799,7 +797,8 @@ function playOpening(b) {
   // #718: de opening speelt bij het nieuwe thuis (homeSpawnPoint, net als intromontage.js), niet waar de speler
   // toevallig staat: de straat van de Oosterparkwijk en de keuken hingen anders boven een willekeurige plek.
   const thuis = homeSpawnPoint();
-  if (thuis && Number.isFinite(thuis.x) && Number.isFinite(thuis.y)) {
+  const raaktWereld = openingRaaktWereld({ client: world.coopRole === 'client' }); // #1559: een gast laat de plek en de klok van de gezamenlijke wereld staan
+  if (raaktWereld && thuis && Number.isFinite(thuis.x) && Number.isFinite(thuis.y)) {
     p.x = thuis.x; p.y = thuis.y;
     if ('vx' in p) { p.vx = 0; p.vy = 0; }
     const c = world.companion;
@@ -811,7 +810,7 @@ function playOpening(b) {
   // #738: C00.1 is zonsopgang en C00.2 ochtend, maar een nieuw spel start op 17:30 (daynight.js START_HOUR).
   // Zet de klok op dageraad vóór de acts en laat hem per act naar de ochtend lopen; het wereldlicht volgt.
   const zetKlok = (uur) => {
-    if (typeof world.clock !== 'number') return;
+    if (!raaktWereld || typeof world.clock !== 'number') return;
     world.clock = uur; world.klokGezet = true;
     try { refreshDayNight(world); } catch (e) { /* nog geen dag/nacht */ }
   };

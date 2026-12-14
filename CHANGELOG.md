@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Opening (#1559): een gast speelt de opening van zijn eigen verhaal lokaal na zijn eigen spelstart, zonder de klok of zijn plek in de gezamenlijke wereld te veranderen; de noodoplossing van twintig seconden is weg. Samen spelen: lokaal bij wie de film ziet, de voortgang is van de speler zelf, de wachtkamer houdt hem nog tegen en overslaan telt alleen voor hem. Test: scripts/coop/gast_verhaal_test.mjs.
 - Woningbord (#1705): oppervlak en kamers volgen nu de voetafdruk van het pand en het type, met een eigen bovengrens per type (rijtjeswoning 150 m2, vrijstaand 260 m2) en een grote of samengevoegde voetafdruk verdeeld over meerdere woningen; niet bijna elke koopwoning staat meer op 260 m2 en 8 kamers. Samen spelen: gedeterministisch per pand uit dezelfde rij, dus elke speler ziet hetzelfde bord; niemand heeft er hostrechten voor nodig.
 - Verhaaltest (#1704): de radio-check telt een lopend gesprek mee; het dempen van de muziek onder een gesprek is bedoeld en blijft. Samen spelen: alleen de testbank verandert, geen speler merkt iets.
 - Controller (#1664): de toets voor snelheid vasthouden staat met reden in de invoeraudit (nog geen padknop). Samen spelen: geen verschil, het is per speler lokaal.
