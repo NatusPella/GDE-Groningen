@@ -416,4 +416,4 @@ if (asJson) {
   console.log(`  stappen        : ${summary.stappen} in het verhaal, waarvan ${summary.iedereen} met de vlag iedereen`);
   console.log(`  buiten het verhaal: ${summary.buiten} missies in missions.js`);
 }
-process.exit(0);
+process.exitCode = 0; // geen process.exit: dat kapt de uitvoer door een pijp af (CI: JSON van ruim 64 kB)
