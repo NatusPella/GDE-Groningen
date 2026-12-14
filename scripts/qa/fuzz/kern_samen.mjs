@@ -74,7 +74,7 @@ export async function maakSamenKern(opt = {}) {
     switch (a.a) {
       case 'tik': await S.step(a.s); break;
       case 'bericht': { const w = S.werelden[a.op % S.werelden.length];
-        if (opt.mutant === 'samen-nan' && a.body.k === 'ping' && a.van === 2) w.money = NaN; // ingeplante fouten: bewijzen dat de keuring en de verkleining ook hier werken
+        if (opt.mutant === 'samen-nan' && a.van === 2) w.money = NaN; // ingeplante fouten: bewijzen dat de keuring en de verkleining ook hier werken
         if (opt.mutant === 'samen-gooit' && a.body.k === 'zin' && S.rol(w) === 'host') throw new Error('ingeplante worp');
         if (S.N.handleEvent(w, ontpak(a.body), a.van)) bereikt.add(S.rol(w) === 'host' ? 'bericht-aangenomen-host' : 'bericht-aangenomen-gast'); await S.step(0.05); break; }
       case 'toets': { const w = S.werelden[a.op % S.werelden.length]; if (w.input && w.input.s) w.input.s.add(a.k); await S.step(0.1); break; }
