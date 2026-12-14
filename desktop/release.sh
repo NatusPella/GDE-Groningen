@@ -53,6 +53,8 @@ fi
 # Nooduitgang voor een hotfix door de eigenaar: GDE_RELEASE_SKIP_GATE=1 (luid gemeld).
 GATE_OK=""
 if [ "${GDE_RELEASE_SKIP_GATE:-}" = "1" ]; then
+  # Nooduitgang alleen met akkoord van de eigenaar vastgelegd in GDE_RELEASE_SKIP_AKKOORD (#1612).
+  ( cd .. && node scripts/release/skip_gate.mjs ) || exit 1
   echo "LET OP: releasegate overgeslagen (GDE_RELEASE_SKIP_GATE=1); er is GEEN bewijs voor performance, beeld, design, regels en review."
 else
   echo "Releasegate verifiëren (bewijs op deze commit) ..."
