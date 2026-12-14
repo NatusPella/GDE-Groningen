@@ -9,7 +9,7 @@
 },
 "Anita|Je ruikt altijd een beetje naar kapsalon.": {
 "src": "job-bezorger-pass_1_a_63a46d.mp3",
-"dur": 2.74
+"dur": 2.6
 },
 "Tammo|Maar nu word ik ervoor betaald.": {
 "src": "job-bezorger-pass_2_t_0bd30d.mp3",
@@ -17,7 +17,7 @@
 },
 "Anita|Lauw eten is een klacht, zeiden ze.": {
 "src": "job-bezorger-fail_0_a_e45e0f.mp3",
-"dur": 3.77
+"dur": 4.74
 },
 "Tammo|Het was geen lauw eten. Het was eten op kamertemperatuur.": {
 "src": "job-bezorger-fail_1_t_d2ba9b.mp3",
@@ -25,7 +25,7 @@
 },
 "Anita|Die man achterin vertelde zijn hele scheiding.": {
 "src": "job-taxi-pass_0_a_437e60.mp3",
-"dur": 2.45
+"dur": 3.96
 },
 "Tammo|En toch gaf hij fooi.": {
 "src": "job-taxi-pass_1_t_dc018e.mp3",
@@ -33,7 +33,7 @@
 },
 "Anita|Omdat je knikte. Je bent een goede knikker.": {
 "src": "job-taxi-pass_2_a_c0537d.mp3",
-"dur": 2.76
+"dur": 4.07
 },
 "Tammo|De klant stapte uit bij rood.": {
 "src": "job-taxi-fail_0_t_7772d7.mp3",
@@ -41,7 +41,7 @@
 },
 "Anita|De klant stapte uit bij jou.": {
 "src": "job-taxi-fail_1_a_b9224f.mp3",
-"dur": 1.58
+"dur": 2.31
 },
 "Tammo|Lijn drie. Op tijd. Ik heb iets betekend voor de maatschappij.": {
 "src": "job-bus-pass_0_t_6249cd.mp3",
@@ -49,11 +49,11 @@
 },
 "Anita|Twee minuten te vroeg. Dat is hier een misdaad.": {
 "src": "job-bus-pass_1_a_295081.mp3",
-"dur": 2.9
+"dur": 3.81
 },
 "Anita|Een bus met passagiers is geen raceauto.": {
 "src": "job-bus-fail_0_a_73f5c5.mp3",
-"dur": 3.1
+"dur": 3.14
 },
 "Tammo|Het is een raceauto met publiek.": {
 "src": "job-bus-fail_1_t_f95f30.mp3",
@@ -61,7 +61,7 @@
 },
 "Anita|Die toeristen gaven fooi. Wat heb je ze verteld?": {
 "src": "job-rondvaart-pass_0_a_c9924b.mp3",
-"dur": 3.02
+"dur": 3.88
 },
 "Tammo|Dat de Martinitoren van chocola is.": {
 "src": "job-rondvaart-pass_1_t_0771f9.mp3",
@@ -69,7 +69,7 @@
 },
 "Anita|En dat geloofden ze?": {
 "src": "job-rondvaart-pass_2_a_f41afa.mp3",
-"dur": 1.67
+"dur": 2.08
 },
 "Tammo|Ze kwamen uit Friesland.": {
 "src": "job-rondvaart-pass_3_t_230516.mp3",
@@ -81,11 +81,11 @@
 },
 "Anita|Bruggen plannen niet, Tammo.": {
 "src": "job-rondvaart-fail_1_a_ad3073.mp3",
-"dur": 2.14
+"dur": 2.42
 },
 "Anita|We hebben net fietsen weggehaald. In Grunn. Dit is hoogverraad.": {
 "src": "job-fietsdepot-pass_0_a_24281a.mp3",
-"dur": 4.73
+"dur": 4.75
 },
 "Tammo|Ze hadden een oranje label.": {
 "src": "job-fietsdepot-pass_1_t_0e7312.mp3",
@@ -93,7 +93,7 @@
 },
 "Anita|Leg dat maar uit op een verjaardag.": {
 "src": "job-fietsdepot-pass_2_a_4b2057.mp3",
-"dur": 2.02
+"dur": 2.23
 },
 "Tammo|Die fiets kwam terug. Met zijn eigenaar.": {
 "src": "job-fietsdepot-fail_0_t_5994c6.mp3",
@@ -101,7 +101,7 @@
 },
 "Anita|En die eigenaar had ook een fiets. Voor jou.": {
 "src": "job-fietsdepot-fail_1_a_f6748d.mp3",
-"dur": 4.61
+"dur": 5.19
 },
 "Tammo|Een piano naar driehoog. Zonder lift.": {
 "src": "job-verhuizing-pass_0_t_0353dd.mp3",
@@ -109,7 +109,7 @@
 },
 "Anita|Jij droeg het krukje.": {
 "src": "job-verhuizing-pass_1_a_680e74.mp3",
-"dur": 1.51
+"dur": 2.75
 },
 "Tammo|Dat krukje was loodzwaar.": {
 "src": "job-verhuizing-pass_2_t_18e38b.mp3",
@@ -117,7 +117,7 @@
 },
 "Anita|Die bank paste niet door de deur.": {
 "src": "job-verhuizing-fail_0_a_d2cad4.mp3",
-"dur": 1.97
+"dur": 2.38
 },
 "Tammo|Die bank past nu overal door. Het is een halve bank.": {
 "src": "job-verhuizing-fail_1_t_385dc7.mp3",
@@ -125,7 +125,7 @@
 },
 "Anita|Het is een ei in een jasje, Tammo.": {
 "src": "st-eierbal_1_a_829e40.mp3",
-"dur": 2.5
+"dur": 5.54
 },
 "Tammo|Zo zijn de beste mensen ook.": {
 "src": "st-eierbal_2_t_3dfad2.mp3",
@@ -133,7 +133,7 @@
 },
 "Anita|Vannacht. Het museum. Geen zaklamp.": {
 "src": "st-h6_0_a_8d4667.mp3",
-"dur": 2.93
+"dur": 2.81
 },
 "Tammo|Hij heeft hem. En hij bedankt ons nog ook.": {
 "src": "st-end-kop-laten_0_t_d3b541.mp3",
@@ -141,7 +141,7 @@
 },
 "Anita|Dat laten we niet zo, Tammo.": {
 "src": "st-end-kop-laten_1_a_6499a2.mp3",
-"dur": 1.68
+"dur": 2.69
 },
 "Tammo|Nee. Eerst een eierbal. En dan laten we het niet zo.": {
 "src": "st-end-kop-laten_2_t_f72096.mp3",
@@ -149,7 +149,7 @@
 },
 "Anita|Achtentwintig augustus. Dan vieren we dat de vijand wegging.": {
 "src": "st-end-kop-ontzet_1_a_8246b4.mp3",
-"dur": 3.73
+"dur": 3.98
 },
 "Tammo|Handig. Dan weten we alvast de datum.": {
 "src": "st-end-kop-ontzet_2_t_0c8686.mp3",
@@ -161,7 +161,7 @@
 },
 "Anita|Jij. In Friesland.": {
 "src": "st-end-kop-fjord_2_a_968547.mp3",
-"dur": 1.88
+"dur": 2.24
 },
 "Tammo|Met een paspoort. Voor de zekerheid.": {
 "src": "st-end-kop-fjord_3_t_61a311.mp3",
@@ -173,7 +173,7 @@
 },
 "Anita|En vanuit Friesland zie je hem toch niet.": {
 "src": "pl-martinitoren_1_a_118ab7.mp3",
-"dur": 1.91
+"dur": 2.97
 },
 "Tammo|Die kijken gewoon de verkeerde kant op.": {
 "src": "pl-martinitoren_2_t_9755b1.mp3",
@@ -185,7 +185,7 @@
 },
 "Anita|Anders waait hij om.": {
 "src": "pl-martinitoren-steiger_1_a_e85e0d.mp3",
-"dur": 1.85
+"dur": 1.62
 },
 "Tammo|Dat verklaart veel.": {
 "src": "pl-martinitoren-steiger_2_t_f6afb9.mp3",
@@ -197,7 +197,7 @@
 },
 "Anita|Er staat altijd een hijskraan.": {
 "src": "pl-grotemarkt_1_a_0a47cc.mp3",
-"dur": 2.03
+"dur": 1.77
 },
 "Tammo|Die hoort erbij. Dat is kunst.": {
 "src": "pl-grotemarkt_2_t_38fe01.mp3",
@@ -213,7 +213,7 @@
 },
 "Anita|En jij?": {
 "src": "pl-vismarkt_1_a_7afb7e.mp3",
-"dur": 0.6
+"dur": 0.77
 },
 "Tammo|Ik keek. Vis kijkt terug.": {
 "src": "pl-vismarkt_2_t_f21213.mp3",
@@ -221,7 +221,7 @@
 },
 "Anita|De Der Aa-kerk. Die toren is twee keer ingestort.": {
 "src": "pl-aakerk_0_a_aaa68d.mp3",
-"dur": 3.42
+"dur": 3.72
 },
 "Tammo|En ze zetten hem gewoon weer neer.": {
 "src": "pl-aakerk_1_t_ce84c1.mp3",
@@ -229,11 +229,11 @@
 },
 "Anita|Jij bent er alleen voor het uitzicht geweest.": {
 "src": "pl-forum_1_a_9af713.mp3",
-"dur": 1.89
+"dur": 2.88
 },
 "Anita|Het museum. Die gouden toren kijkt me aan.": {
 "src": "pl-museum-voor_0_a_1d7279.mp3",
-"dur": 2.67
+"dur": 3.27
 },
 "Tammo|Dat is geen toren. Dat is een uitnodiging.": {
 "src": "pl-museum-voor_1_t_fe9282.mp3",
@@ -241,7 +241,7 @@
 },
 "Anita|Het station. Binnen een uur ben je in Friesland.": {
 "src": "pl-station_0_a_e14f86.mp3",
-"dur": 2.99
+"dur": 3.13
 },
 "Tammo|Waarom zou je?": {
 "src": "pl-station_1_t_941e81.mp3",
@@ -249,7 +249,7 @@
 },
 "Anita|Om daarna heel blij terug te komen.": {
 "src": "pl-station_2_a_b134ea.mp3",
-"dur": 2.29
+"dur": 2.63
 },
 "Tammo|De Prinsentuin. Hier heb ik je ooit bijna iets gevraagd.": {
 "src": "pl-prinsentuin_0_t_457a21.mp3",
@@ -265,11 +265,11 @@
 },
 "Anita|Het Academiegebouw. Jouw oude school.": {
 "src": "pl-academie_0_a_84f14a.mp3",
-"dur": 2.88
+"dur": 4.14
 },
 "Anita|Met wat erin?": {
 "src": "pl-academie_2_a_e21114.mp3",
-"dur": 0.81
+"dur": 1.23
 },
 "Tammo|Een boterham. Oud inmiddels.": {
 "src": "pl-academie_3_t_60ac25.mp3",
@@ -281,7 +281,7 @@
 },
 "Anita|Er wordt nu koffie gezet. Dat is het nieuwe goud.": {
 "src": "pl-goudkantoor_1_a_91e8da.mp3",
-"dur": 3.11
+"dur": 5.48
 },
 "Tammo|Paddepoel. Dit is buitenland.": {
 "src": "pl-paddepoel_0_t_d7040c.mp3",
@@ -289,7 +289,7 @@
 },
 "Anita|Het stadion. De trots van het noorden.": {
 "src": "pl-euroborg_0_a_7fe02d.mp3",
-"dur": 3.17
+"dur": 3.4
 },
 "Tammo|Jij bent er nooit geweest.": {
 "src": "pl-euroborg_1_t_1a40dd.mp3",
@@ -297,7 +297,7 @@
 },
 "Anita|En dan buitenkomen met alleen waxinelichtjes.": {
 "src": "pl-eikea_1_a_136822.mp3",
-"dur": 4.14
+"dur": 2.42
 },
 "Tammo|Honderd. Voor als het ooit donker wordt.": {
 "src": "pl-eikea_2_t_28d413.mp3",
@@ -313,11 +313,11 @@
 },
 "Anita|Rustig aan. Hier heeft de fiets altijd gelijk.": {
 "src": "wk-binnenstad_2_a_2b5bc3.mp3",
-"dur": 3.15
+"dur": 3.54
 },
 "Anita|De Oosterpoort. Hier woonde mijn oma.": {
 "src": "wk-oosterpoort_0_a_917385.mp3",
-"dur": 2.71
+"dur": 2.68
 },
 "Tammo|Die met de soep?": {
 "src": "wk-oosterpoort_1_t_bf7042.mp3",
@@ -325,7 +325,7 @@
 },
 "Anita|Die met de ruzie over de soep.": {
 "src": "wk-oosterpoort_2_a_6f6587.mp3",
-"dur": 1.74
+"dur": 3.08
 },
 "Tammo|Het Zuiderpark. Hier rijden de fatbikes.": {
 "src": "wk-zuiderpark_0_t_845fa3.mp3",
@@ -333,11 +333,11 @@
 },
 "Anita|Die rijden overal. Je bent gewoon getraumatiseerd.": {
 "src": "wk-zuiderpark_1_a_f14f9e.mp3",
-"dur": 3.87
+"dur": 4.88
 },
 "Anita|De Herewegbuurt. Huizen met een naam op het hek.": {
 "src": "wk-hereweg_0_a_b065d7.mp3",
-"dur": 3.88
+"dur": 4.29
 },
 "Tammo|Europapark. Kantoren en een station waar nooit iemand uitstapt.": {
 "src": "wk-europapark_0_t_a685eb.mp3",
@@ -345,7 +345,7 @@
 },
 "Anita|Behalve als de club speelt.": {
 "src": "wk-europapark_1_a_108f8d.mp3",
-"dur": 1.48
+"dur": 2.72
 },
 "Tammo|Dan stapt iedereen uit. Zingend.": {
 "src": "wk-europapark_2_t_021f17.mp3",
@@ -353,7 +353,7 @@
 },
 "Anita|Het Blauwe Dorp.": {
 "src": "wk-blauwedorp_0_a_1f4d19.mp3",
-"dur": 2.4
+"dur": 1.83
 },
 "Tammo|Ik vind het eigenlijk nogal rood.": {
 "src": "wk-blauwedorp_1_t_e80df0.mp3",
@@ -361,7 +361,7 @@
 },
 "Anita|Tammo, jij bent kleurenblind.": {
 "src": "wk-blauwedorp_2_a_d84daf.mp3",
-"dur": 2.43
+"dur": 2.33
 },
 "Tammo|Dat verklaart jouw jas.": {
 "src": "wk-blauwedorp_3_t_602305.mp3",
@@ -373,7 +373,7 @@
 },
 "Anita|En bijna jij, ooit.": {
 "src": "wk-reitdiep_1_a_a2de04.mp3",
-"dur": 1.61
+"dur": 1.69
 },
 "Tammo|Ik was ook bijna een fiets.": {
 "src": "wk-reitdiep_2_t_14dbf4.mp3",
@@ -385,7 +385,7 @@
 },
 "Anita|Het is een kanaal, Tammo.": {
 "src": "wk-hoendiep_1_a_899eed.mp3",
-"dur": 2.06
+"dur": 2.84
 },
 "Tammo|Voor een zwemmende kip.": {
 "src": "wk-hoendiep_2_t_8518c0.mp3",
@@ -393,7 +393,7 @@
 },
 "Anita|Het Damsterdiep. Van hier vaar je zo naar Delfzijl.": {
 "src": "wk-damsterdiep_0_a_2819e6.mp3",
-"dur": 4.05
+"dur": 4.04
 },
 "Tammo|En dan?": {
 "src": "wk-damsterdiep_1_t_dcafef.mp3",
@@ -401,7 +401,7 @@
 },
 "Anita|Dan eet je een visje en vaar je terug.": {
 "src": "wk-damsterdiep_2_a_b1b68f.mp3",
-"dur": 2.25
+"dur": 2.46
 },
 "Tammo|De Grunobuurt. Gruno heeft de stad gesticht. Zegt het verhaal.": {
 "src": "wk-grunobuurt_0_t_9bcaf5.mp3",
@@ -409,7 +409,7 @@
 },
 "Anita|Die heeft vast ook een Fries weggejaagd.": {
 "src": "wk-grunobuurt_1_a_3555cb.mp3",
-"dur": 2.55
+"dur": 2.99
 },
 "Tammo|Dat staat er niet bij. Maar ja.": {
 "src": "wk-grunobuurt_2_t_7e3a0d.mp3",
@@ -421,7 +421,7 @@
 },
 "Anita|Het is een gevoel, Tammo. Een hoogtegevoel.": {
 "src": "wk-hoogte_1_a_687553.mp3",
-"dur": 3.29
+"dur": 3.62
 },
 "Tammo|Code rood.": {
 "src": "si-storm_0_t_2b4a77.mp3",
@@ -429,11 +429,11 @@
 },
 "Anita|Voor Grunn is dit gewoon dinsdag.": {
 "src": "si-storm_1_a_504fc5.mp3",
-"dur": 1.81
+"dur": 2.13
 },
 "Anita|Als de bliksem in de Martinitoren slaat, krijgen we vrij.": {
 "src": "si-onweer_0_a_f92a65.mp3",
-"dur": 3.43
+"dur": 2.96
 },
 "Tammo|Vrij van wat?": {
 "src": "si-onweer_1_t_4ea3a9.mp3",
@@ -441,7 +441,7 @@
 },
 "Anita|Van alles.": {
 "src": "si-onweer_2_a_7bc93d.mp3",
-"dur": 1.14
+"dur": 1.93
 },
 "Tammo|Het regent.": {
 "src": "si-regen_0_t_1da005.mp3",
@@ -449,11 +449,11 @@
 },
 "Anita|Het regent hier niet. Het is gewoon een beetje nat, tussendoor.": {
 "src": "si-regen_1_a_579aec.mp3",
-"dur": 3.63
+"dur": 3.83
 },
 "Anita|Regen. Nu fietst iedereen met een paraplu.": {
 "src": "si-regen-paraplu_0_a_5bc98b.mp3",
-"dur": 5.0
+"dur": 4.5
 },
 "Tammo|Met één hand sturen. Hier is dat een olympische sport.": {
 "src": "si-regen-paraplu_1_t_679aab.mp3",
@@ -465,7 +465,7 @@
 },
 "Anita|Zelfs jij.": {
 "src": "si-nacht_1_a_bf5a65.mp3",
-"dur": 1.09
+"dur": 1.66
 },
 "Tammo|Dank je. Denk ik.": {
 "src": "si-nacht_2_t_7c1471.mp3",
@@ -473,7 +473,7 @@
 },
 "Anita|Zonsopgang. We zijn de hele nacht op geweest.": {
 "src": "si-dageraad_0_a_40e7fd.mp3",
-"dur": 4.85
+"dur": 4.61
 },
 "Tammo|Net studenten.": {
 "src": "si-dageraad_1_t_0b2738.mp3",
@@ -481,7 +481,7 @@
 },
 "Anita|Die zijn nu pas op weg naar huis.": {
 "src": "si-dageraad_2_a_2f7390.mp3",
-"dur": 3.22
+"dur": 3.66
 },
 "Tammo|Honderd. Mijn maag staat nog bij het stoplicht.": {
 "src": "si-snelheid_0_t_9dc6e5.mp3",
@@ -489,11 +489,11 @@
 },
 "Anita|Die haalt ons wel weer in.": {
 "src": "si-snelheid_1_a_f060d3.mp3",
-"dur": 1.88
+"dur": 1.36
 },
 "Anita|Smile. Die foto hangt straks naast de wc bij Geert.": {
 "src": "si-flitser_0_a_593b20.mp3",
-"dur": 4.61
+"dur": 4.68
 },
 "Tammo|Prima. Ik heb een goede kant.": {
 "src": "si-flitser_1_t_9261c5.mp3",
@@ -505,11 +505,11 @@
 },
 "Anita|Het duurste fotoalbum van Grunn.": {
 "src": "si-flitser-album_1_a_d32eda.mp3",
-"dur": 1.8
+"dur": 3.95
 },
 "Anita|We zitten in een auto, Tammo.": {
 "src": "id-tegenwind_1_a_a86b78.mp3",
-"dur": 2.44
+"dur": 3.01
 },
 "Tammo|Ik voel hem toch.": {
 "src": "id-tegenwind_2_t_024189.mp3",
@@ -517,7 +517,7 @@
 },
 "Anita|Waarom zeggen we \"moi\" als je binnenkomt én als je weggaat?": {
 "src": "id-moi_0_a_5dd7d2.mp3",
-"dur": 3.58
+"dur": 5.69
 },
 "Tammo|Efficiënt. Eén woord voor alles.": {
 "src": "id-moi_1_t_e8fb53.mp3",
@@ -525,11 +525,11 @@
 },
 "Anita|Net als jij met \"nou\".": {
 "src": "id-moi_2_a_4f0942.mp3",
-"dur": 1.91
+"dur": 2.49
 },
 "Anita|Wat zou jij doen met een miljoen?": {
 "src": "id-miljoen_0_a_b24509.mp3",
-"dur": 3.84
+"dur": 2.64
 },
 "Tammo|Een eierbal. En de rest sparen voor een tweede eierbal.": {
 "src": "id-miljoen_1_t_da2430.mp3",
@@ -541,7 +541,7 @@
 },
 "Anita|Wij ook.": {
 "src": "id-taal_1_a_13181a.mp3",
-"dur": 0.7
+"dur": 1.13
 },
 "Tammo|Wij noemen het geen taal. Wij noemen het gelijk hebben.": {
 "src": "id-taal_2_t_55f16c.mp3",
@@ -549,7 +549,7 @@
 },
 "Anita|Zou jij ooit in Friesland willen wonen?": {
 "src": "id-drachten_0_a_887519.mp3",
-"dur": 2.36
+"dur": 2.3
 },
 "Tammo|Ik ben één keer in Drachten geweest.": {
 "src": "id-drachten_1_t_e7ea38.mp3",
@@ -569,7 +569,7 @@
 },
 "Anita|Het is geen oud en nieuw.": {
 "src": "id-kniepertjes_1_a_e30737.mp3",
-"dur": 1.47
+"dur": 1.55
 },
 "Tammo|Het is altijd een beetje oud en nieuw, als je wilt.": {
 "src": "id-kniepertjes_2_t_b73934.mp3",
@@ -581,7 +581,7 @@
 },
 "Anita|Hoe kan dat nou?": {
 "src": "id-fietsen_2_a_bd3697.mp3",
-"dur": 1.05
+"dur": 1.72
 },
 "Tammo|Mag de radio aan?": {
 "src": "id-radio_0_t_89b94c.mp3",
@@ -613,15 +613,15 @@
 },
 "Anita|Die zeggen niks. Die weten het gewoon.": {
 "src": "id-ommelanders_3_a_874c4e.mp3",
-"dur": 2.51
+"dur": 3.53
 },
 "Anita|Ruik je dat?": {
 "src": "id-suikerfabriek_0_a_76b2b7.mp3",
-"dur": 0.76
+"dur": 0.93
 },
 "Anita|Dan ben jij het.": {
 "src": "id-suikerfabriek_2_a_39eebf.mp3",
-"dur": 0.85
+"dur": 2.34
 },
 "Tammo|Is Grunn eigenlijk ooit af?": {
 "src": "id-steigers_0_t_aafad4.mp3",
@@ -641,7 +641,7 @@
 },
 "Anita|Je hebt net gegeten.": {
 "src": "id-honger_1_a_a4ca36.mp3",
-"dur": 1.57
+"dur": 1.92
 },
 "Tammo|Dat was een snack. Ik bedoel eten.": {
 "src": "id-honger_2_t_51940e.mp3",
@@ -649,11 +649,11 @@
 },
 "Anita|Een eierbal is ook een snack.": {
 "src": "id-honger_3_a_707ad7.mp3",
-"dur": 1.6
+"dur": 4.33
 },
 "Anita|Waarom rijden hier eigenlijk zoveel bussen?": {
 "src": "id-bussen_0_a_5fee19.mp3",
-"dur": 2.25
+"dur": 2.13
 },
 "Tammo|Zodat iedereen kan zien dat hij niet in de bus zit.": {
 "src": "id-bussen_1_t_b5b6a4.mp3",
@@ -665,7 +665,7 @@
 },
 "Anita|Die gaat nooit door.": {
 "src": "id-elfsteden_1_a_7257ac.mp3",
-"dur": 1.63
+"dur": 1.93
 },
 "Tammo|Daarom juist. Een veilige droom.": {
 "src": "id-elfsteden_2_t_5d5396.mp3",
@@ -681,7 +681,7 @@
 },
 "Anita|Tammo, waarom zeg jij eigenlijk nooit wat je denkt?": {
 "src": "id-nooit-zeggen_0_a_c19413.mp3",
-"dur": 3.05
+"dur": 4.15
 },
 "Tammo|Ik denk dat ik honger heb.": {
 "src": "id-nooit-zeggen_1_t_1986a4.mp3",
@@ -689,7 +689,7 @@
 },
 "Anita|Zie je, het kan wel.": {
 "src": "id-nooit-zeggen_2_a_b308fd.mp3",
-"dur": 1.5
+"dur": 1.68
 },
 "Tammo|Er gaat niks boven Grunn.": {
 "src": "id-niks-boven_0_t_ef2c31.mp3",
@@ -705,7 +705,7 @@
 },
 "Anita|Dan klopt het.": {
 "src": "id-niks-boven_3_a_9d6a52.mp3",
-"dur": 1.72
+"dur": 2.69
 },
 "Tammo|In Friesland eten ze suikerbrood bij alles.": {
 "src": "id-kroket_0_t_cf8e1f.mp3",
@@ -713,7 +713,7 @@
 },
 "Anita|En wij dan? Wij eten eierballen bij alles.": {
 "src": "id-kroket_1_a_1fd9fb.mp3",
-"dur": 3.13
+"dur": 3.34
 },
 "Tammo|Dat is anders. Eierballen zijn cultuur.": {
 "src": "id-kroket_2_t_c98076.mp3",
@@ -721,7 +721,7 @@
 },
 "Anita|Wij moeten eens wadlopen.": {
 "src": "id-wadden_0_a_c08619.mp3",
-"dur": 2.48
+"dur": 1.78
 },
 "Tammo|Door de modder lopen naar een eiland waar ook een boot heen gaat?": {
 "src": "id-wadden_1_t_fa2120.mp3",
@@ -733,11 +733,11 @@
 },
 "Anita|Jelle Terpstra. Zelfs zijn naam klinkt als een fierljepper.": {
 "src": "id-fierljeppen_0_a_aa6499.mp3",
-"dur": 4.29
+"dur": 4.87
 },
 "Anita|Mijn nek!": {
 "src": "react-crash_1_a_713d30.mp3",
-"dur": 0.87
+"dur": 1.99
 },
 "Tammo|Die paal stond er gisteren niet.": {
 "src": "react-crash_2_t_82bab0.mp3",
@@ -745,7 +745,7 @@
 },
 "Anita|Rijden. Niet botsen. Rijden!": {
 "src": "react-crash_3_a_dfe90c.mp3",
-"dur": 2.84
+"dur": 2.39
 },
 "Tammo|Dat was een stoeprand met ambities.": {
 "src": "react-crash_4_t_e02072.mp3",
@@ -769,7 +769,7 @@
 },
 "Anita|Daar is d'Olle Grieze.": {
 "src": "pl-martinitoren-thuis_0_a_70298f.mp3",
-"dur": 1.29
+"dur": 2.08
 },
 "Tammo|Bijna thuis.": {
 "src": "pl-martinitoren-thuis_1_t_518dd4.mp3",
@@ -797,7 +797,7 @@
 },
 "Anita|Selwerd. Hier heb ik leren fietsen.": {
 "src": "wk-selwerd_0_a_b3d495.mp3",
-"dur": 3.1
+"dur": 2.9
 },
 "Tammo|De Korrewegwijk. Hier woonde ik op een zolder van vier vierkante meter.": {
 "src": "wk-korreweg_0_t_8251ed.mp3",
@@ -805,7 +805,7 @@
 },
 "Anita|Met drie huisgenoten.": {
 "src": "wk-korreweg_1_a_f03b44.mp3",
-"dur": 1.37
+"dur": 2.38
 },
 "Tammo|Het was heel gezellig. Noodgedwongen.": {
 "src": "wk-korreweg_2_t_bd2b43.mp3",
@@ -813,7 +813,7 @@
 },
 "Anita|De Oosterparkwijk. Hier stond vroeger het oude stadion.": {
 "src": "wk-oosterpark_0_a_64ef9f.mp3",
-"dur": 3.26
+"dur": 3.71
 },
 "Tammo|Behalve de wind. Die is hetzelfde gebleven.": {
 "src": "wk-oosterpark_3_t_94c32f.mp3",
@@ -825,7 +825,7 @@
 },
 "Anita|Binnen is het altijd twintig graden en donderdag.": {
 "src": "wk-paddepoel_1_a_d12cab.mp3",
-"dur": 2.53
+"dur": 5.02
 },
 "Tammo|Koopavond. Mijn favoriete seizoen.": {
 "src": "wk-paddepoel_2_t_27feb7.mp3",
@@ -841,11 +841,11 @@
 },
 "Anita|Ja! Heerlijk toch?": {
 "src": "id-wadden_2_a_cc2822.mp3",
-"dur": 2.99
+"dur": 1.97
 },
 "Anita|Waarom heeft hier elk gebouw een bijnaam?": {
 "src": "id-bijnamen_0_a_f2b93a.mp3",
-"dur": 2.56
+"dur": 2.54
 },
 "Tammo|De Apenrots. Het Cruiseschip. De Kiekdeuse. Dan weet iedereen wat je bedoelt.": {
 "src": "id-bijnamen_1_t_00eaef.mp3",
@@ -853,7 +853,7 @@
 },
 "Anita|En hoe noemen ze ons huis?": {
 "src": "id-bijnamen_2_a_5438e6.mp3",
-"dur": 2.68
+"dur": 1.76
 },
 "Tammo|\"Dat van die twee.\"": {
 "src": "id-bijnamen_3_t_83e806.mp3",
@@ -865,7 +865,7 @@
 },
 "Anita|Hij gaat niet open.": {
 "src": "id-krolbrug_1_a_470a91.mp3",
-"dur": 1.52
+"dur": 1.55
 },
 "Tammo|Gisteren ging hij niet dicht.": {
 "src": "id-krolbrug_2_t_0e5c1e.mp3",
@@ -873,11 +873,11 @@
 },
 "Anita|Afwisseling. Dat is ook wat waard.": {
 "src": "id-krolbrug_3_a_f32617.mp3",
-"dur": 2.13
+"dur": 1.98
 },
 "Anita|Omleiding. Weer.": {
 "src": "id-ringzuid_0_a_f843e6.mp3",
-"dur": 2.11
+"dur": 1.67
 },
 "Tammo|\"Nu echt de laatste fase\", staat op het bord.": {
 "src": "id-ringzuid_1_t_63418c.mp3",
@@ -885,7 +885,7 @@
 },
 "Anita|Dat bord is ouder dan jij.": {
 "src": "id-ringzuid_2_a_533598.mp3",
-"dur": 2.88
+"dur": 2.97
 },
 "Tammo|En vol touringcars uit Duitsland.": {
 "src": "id-bloemetjesmarkt_1_t_682d1c.mp3",
@@ -893,7 +893,7 @@
 },
 "Anita|Die kopen alles. Zelfs die cactus waar jij bang voor bent.": {
 "src": "id-bloemetjesmarkt_2_a_a204f6.mp3",
-"dur": 4.7
+"dur": 3.98
 },
 "Tammo|Die cactus keek raar.": {
 "src": "id-bloemetjesmarkt_3_t_ea6442.mp3",
@@ -905,7 +905,7 @@
 },
 "Anita|Hoeft ook niet. Hier heeft de fiets altijd voorrang.": {
 "src": "id-voorrang_1_a_5afe18.mp3",
-"dur": 3.42
+"dur": 3.58
 },
 "Tammo|Ook op de stoep?": {
 "src": "id-voorrang_2_t_5d04b9.mp3",
@@ -929,7 +929,7 @@
 },
 "Anita|Nu bakken we eierballen. Elke dag.": {
 "src": "end-staart-bakken_1_a_8dba17.mp3",
-"dur": 2.83
+"dur": 3.36
 },
 "Tammo|En ik mag ze proeven?": {
 "src": "end-staart-bakken_2_t_5f8c8e.mp3",
@@ -941,7 +941,7 @@
 },
 "Anita|Jelle belde. Hij wil een revanche. Op het water, zegt hij.": {
 "src": "end-staart-revanche_0_a_7f6de2.mp3",
-"dur": 4.99
+"dur": 4.82
 },
 "Tammo|Natuurlijk wil hij dat.": {
 "src": "end-staart-revanche_1_t_91c548.mp3",
@@ -949,11 +949,11 @@
 },
 "Anita|Ik heb ja gezegd.": {
 "src": "end-staart-revanche_2_a_107c3b.mp3",
-"dur": 1.44
+"dur": 2.43
 },
 "Anita|Elf bruggen, en Jelle zag alleen ons hek.": {
 "src": "pg-bruggen-pass-hek_0_a_d7c317.mp3",
-"dur": 4.28
+"dur": 3.24
 },
 "Tammo|Onder de Herebrug keek hij heel verdrietig.": {
 "src": "pg-bruggen-pass-hek_1_t_5bc011.mp3",
@@ -961,7 +961,7 @@
 },
 "Anita|Zo kijkt hij altijd, Tammo.": {
 "src": "pg-bruggen-pass-hek_2_a_148bc3.mp3",
-"dur": 1.6
+"dur": 3.32
 },
 "Tammo|Hij zei dat zijn motor nog koud was.": {
 "src": "pg-bruggen-pass-motor_0_t_2a04aa.mp3",
@@ -969,7 +969,7 @@
 },
 "Anita|Na elf bruggen? Dan heeft hij een Friese motor.": {
 "src": "pg-bruggen-pass-motor_1_a_65126a.mp3",
-"dur": 4.65
+"dur": 3.26
 },
 "Tammo|Die wordt pas warm in Leeuwarden.": {
 "src": "pg-bruggen-pass-motor_2_t_d4144b.mp3",
@@ -977,7 +977,7 @@
 },
 "Anita|Hij kende elke brug. Hij heeft ze vast geteld.": {
 "src": "pg-bruggen-fail_0_a_803aa7.mp3",
-"dur": 3.18
+"dur": 3.6
 },
 "Tammo|Elf. Dat kan ik ook tellen.": {
 "src": "pg-bruggen-fail_1_t_10100a.mp3",
@@ -985,7 +985,7 @@
 },
 "Anita|Tellen wel. Varen nog niet.": {
 "src": "pg-bruggen-fail_2_a_2bf3cc.mp3",
-"dur": 2.78
+"dur": 2.95
 },
 "Tammo|Jelle stond daar met zijn mond open.": {
 "src": "pg-fierljep-pass_0_t_54ea96.mp3",
@@ -993,7 +993,7 @@
 },
 "Anita|Een Fries zonder woorden. Dat zie je maar één keer.": {
 "src": "pg-fierljep-pass_1_a_16ab94.mp3",
-"dur": 5.17
+"dur": 3.78
 },
 "Tammo|Ik heb een foto. In mijn hoofd.": {
 "src": "pg-fierljep-pass_2_t_525826.mp3",
@@ -1001,7 +1001,7 @@
 },
 "Anita|Het water was kouder dan het eruitzag.": {
 "src": "pg-fierljep-fail_0_a_e4403d.mp3",
-"dur": 2.81
+"dur": 2.89
 },
 "Tammo|Het water was precies zo koud als het eruitzag.": {
 "src": "pg-fierljep-fail_1_t_0e28fb.mp3",
@@ -1009,11 +1009,11 @@
 },
 "Anita|Volgende keer spring jij eerst.": {
 "src": "pg-fierljep-fail_2_a_2f2c15.mp3",
-"dur": 1.96
+"dur": 2.22
 },
 "Anita|Zeilen zonder motor. Dat ik dat nog meemaak.": {
 "src": "pg-skutsje-pass_0_a_20a457.mp3",
-"dur": 4.05
+"dur": 3.58
 },
 "Tammo|De wind was Gronings vandaag.": {
 "src": "pg-skutsje-pass_1_t_5ea874.mp3",
@@ -1033,11 +1033,11 @@
 },
 "Anita|Voor ons wel, vandaag.": {
 "src": "pg-skutsje-fail_1_a_790edf.mp3",
-"dur": 1.78
+"dur": 2.0
 },
 "Anita|Hoorde je die kassa? Dat is muziek.": {
 "src": "pg-fjord-pass-kassa_0_a_8490e9.mp3",
-"dur": 2.76
+"dur": 2.6
 },
 "Tammo|Mooier dan G-Music.": {
 "src": "pg-fjord-pass-kassa_1_t_27c0cd.mp3",
@@ -1045,7 +1045,7 @@
 },
 "Anita|Zeg dat maar niet te hard.": {
 "src": "pg-fjord-pass-kassa_2_a_f720b7.mp3",
-"dur": 1.9
+"dur": 1.57
 },
 "Tammo|Die man bestelde drie eierballen. Voor zijn hond, zei hij.": {
 "src": "pg-fjord-pass-hond_0_t_da100a.mp3",
@@ -1061,7 +1061,7 @@
 },
 "Anita|Een kroket is geen frikandel.": {
 "src": "pg-fjord-fail_0_a_51e0b5.mp3",
-"dur": 2.07
+"dur": 2.36
 },
 "Tammo|Ze zijn allebei lang en bruin.": {
 "src": "pg-fjord-fail_1_t_318969.mp3",
@@ -1069,7 +1069,7 @@
 },
 "Anita|Daarom heb ik een menukaart gemaakt.": {
 "src": "pg-fjord-fail_2_a_6c27b7.mp3",
-"dur": 1.71
+"dur": 2.14
 },
 "Anita|Tammo.": {
 "src": "h8-pass-fierljepper_3_a_970a67.mp3",
@@ -1113,7 +1113,7 @@
 },
 "Anita|Een beetje, hè.": {
 "src": "id-mem_1_a_862e3e.mp3",
-"dur": 1.0
+"dur": 1.61
 },
 "Tammo|…Kon minder.": {
 "src": "id-mem_4_t_71a0ab.mp3",
@@ -1125,7 +1125,7 @@
 },
 "Anita|Dat is eenrichtingsverkeer, Tammo.": {
 "src": "id-route_1_a_c3bbd2.mp3",
-"dur": 2.34
+"dur": 3.04
 },
 "Tammo|Voor hén.": {
 "src": "id-route_2_t_ab2e38.mp3",
@@ -1133,7 +1133,7 @@
 },
 "Anita|Voor iedereen.": {
 "src": "id-route_3_a_f7fa78.mp3",
-"dur": 0.72
+"dur": 1.17
 },
 "Tammo|Weet jij wat ik net dacht?": {
 "src": "id-eierbal-denken_0_t_341015.mp3",
@@ -1149,7 +1149,7 @@
 },
 "Anita|Twee eierballen.": {
 "src": "id-eierbal-denken_3_a_057bfb.mp3",
-"dur": 1.22
+"dur": 1.79
 },
 "Tammo|…Nou ja. Ook.": {
 "src": "id-eierbal-denken_4_t_8e17e2.mp3",
@@ -1157,7 +1157,7 @@
 },
 "Anita|Jij kunt padellen. Wie had dat gedacht.": {
 "src": "padel-pass_0_a_70e82c.mp3",
-"dur": 3.4
+"dur": 3.02
 },
 "Tammo|Ik. Al jaren.": {
 "src": "padel-pass_1_t_6eabde.mp3",
@@ -1169,7 +1169,7 @@
 },
 "Anita|Dat glas staat er al sinds de bouw, Tammo.": {
 "src": "padel-fail_1_a_bcc686.mp3",
-"dur": 2.78
+"dur": 3.79
 },
 "Tammo|Geen stoplicht, geen flitspaal, geen fietser. Dit is de hemel.": {
 "src": "si-heli-hemel_0_t_ed3ab0.mp3",
@@ -1177,7 +1177,7 @@
 },
 "Anita|Een beetje hoog voor iemand met hoogtevrees.": {
 "src": "si-heli-hemel_1_a_5b8b93.mp3",
-"dur": 3.74
+"dur": 3.29
 },
 "Tammo|Ik heb geen hoogtevrees. Ik heb landingsvrees.": {
 "src": "si-heli-hemel_2_t_3de688.mp3",
@@ -1185,7 +1185,7 @@
 },
 "Anita|Van hierboven is Grunn net een maquette. Kijk, de Martinitoren!": {
 "src": "si-heli-maquette_0_a_797bee.mp3",
-"dur": 4.01
+"dur": 4.44
 },
 "Tammo|En daar staat de Escapade. Van boven ziet hij er ook oud uit.": {
 "src": "si-heli-maquette_1_t_f8c427.mp3",
@@ -1197,7 +1197,7 @@
 },
 "Anita|Alleen als de snackbar een plat dak heeft.": {
 "src": "si-heli-eierbal_1_a_e7f212.mp3",
-"dur": 2.18
+"dur": 2.85
 },
 "Anita|Als iemand die bal steelt, Tammo, dan liever wij. Dan is hij tenminste nog in Stad.": {
 "src": "h2-pass-weigering_0_a_902c27.mp3",
@@ -1253,7 +1253,7 @@
 },
 "Anita|Voor de grip.": {
 "src": "h6-pass-hand_3_a_7a6af2.mp3",
-"dur": 0.79
+"dur": 1.53
 },
 "Anita|Dat was de wind.": {
 "src": "h7-pass-hardop_1_a_c8972c.mp3",
@@ -1273,7 +1273,7 @@
 },
 "Anita|Goed.": {
 "src": "h11-pass-moi_4_a_09ba9f.mp3",
-"dur": 0.6
+"dur": 0.95
 },
 "Anita|Natuurlijk.": {
 "src": "h11-pass-vraagt_2_a_6079e6.mp3",
@@ -1313,15 +1313,15 @@
 },
 "Anita|Vijf woorden.": {
 "src": "h18-pass-vijf_0_a_1cd012.mp3",
-"dur": 1.27
+"dur": 1.39
 },
 "Anita|Zeg ze nog eens.": {
 "src": "h18-pass-vijf_2_a_26f4f9.mp3",
-"dur": 1.89
+"dur": 1.77
 },
 "Anita|Dat zijn er drie.": {
 "src": "h18-pass-vijf_6_a_d67311.mp3",
-"dur": 1.36
+"dur": 2.6
 },
 "Tammo|Overal.": {
 "src": "h18-pass-kloet_6_t_406254.mp3",
@@ -1333,7 +1333,7 @@
 },
 "Anita|Nu wel.": {
 "src": "st-h7_2_a_295263.mp3",
-"dur": 1.8
+"dur": 1.75
 },
 "Tammo|Hij is zwaar.": {
 "src": "st-carbid_1_t_eacfa7.mp3",
@@ -1353,7 +1353,7 @@
 },
 "Anita|Alle terrassen op de Vismarkt vol.": {
 "src": "pl-vismarkt-terras_0_a_204c9a.mp3",
-"dur": 1.79
+"dur": 1.92
 },
 "Tammo|Eén zonnetje en heel Stad zit buiten.": {
 "src": "pl-vismarkt-terras_1_t_0606c4.mp3",
@@ -1361,7 +1361,7 @@
 },
 "Anita|En jij zit in de auto.": {
 "src": "pl-vismarkt-terras_2_a_56e832.mp3",
-"dur": 1.32
+"dur": 2.62
 },
 "Tammo|Met het raam open. Dat is mijn terras.": {
 "src": "pl-vismarkt-terras_3_t_c01889.mp3",
@@ -1373,7 +1373,7 @@
 },
 "Anita|Jij, ik en Rikus met zijn mengtafel van karton.": {
 "src": "wk-oosterpark-stoep_1_a_4b3c51.mp3",
-"dur": 4.32
+"dur": 5.44
 },
 "Tammo|Hij had toen al luisteraars.": {
 "src": "wk-oosterpark-stoep_2_t_c63822.mp3",
@@ -1389,7 +1389,7 @@
 },
 "Anita|Wat staat erin?": {
 "src": "wk-schildersbuurt-berend_2_a_b475cd.mp3",
-"dur": 0.84
+"dur": 1.0
 },
 "Tammo|Regen. In augustus.": {
 "src": "si-regen-zomer_0_t_778f86.mp3",
@@ -1397,7 +1397,7 @@
 },
 "Anita|Het is zomer. En een beetje nat.": {
 "src": "si-regen-zomer_1_a_459b7a.mp3",
-"dur": 2.97
+"dur": 3.64
 },
 "Tammo|Zo is het altijd zomer.": {
 "src": "si-regen-zomer_2_t_e8b369.mp3",
@@ -1413,7 +1413,7 @@
 },
 "Anita|In Grunn heet dat tropisch.": {
 "src": "id-tropisch_1_a_5562f5.mp3",
-"dur": 1.95
+"dur": 1.75
 },
 "Tammo|Mijn ijsje is al op. Ik heb er niks van gemerkt.": {
 "src": "id-tropisch_2_t_148147.mp3",
@@ -1421,7 +1421,7 @@
 },
 "Anita|Heel Stad ligt aan de Hoornseplas.": {
 "src": "id-hoornseplas_0_a_16bbee.mp3",
-"dur": 1.86
+"dur": 3.04
 },
 "Tammo|Negatief zwemadvies.": {
 "src": "id-hoornseplas_1_t_f7644e.mp3",
@@ -1429,7 +1429,7 @@
 },
 "Anita|Iedereen zwemt toch.": {
 "src": "id-hoornseplas_2_a_980b78.mp3",
-"dur": 1.26
+"dur": 1.49
 },
 "Tammo|Dat is ook Gronings. Wel horen, niet luisteren.": {
 "src": "id-hoornseplas_3_t_a0b0bb.mp3",
@@ -1457,7 +1457,7 @@
 },
 "Anita|Jij zegt \"goidag\" tegen elke vreemde.": {
 "src": "id-goidag_0_a_c0a14e.mp3",
-"dur": 2.31
+"dur": 3.13
 },
 "Tammo|Dat hoort zo.": {
 "src": "id-goidag_1_t_432bbf.mp3",
@@ -1465,7 +1465,7 @@
 },
 "Anita|En tegen mij?": {
 "src": "id-goidag_2_a_fbc138.mp3",
-"dur": 0.72
+"dur": 1.72
 },
 "Tammo|Jij bent geen vreemde.": {
 "src": "id-goidag_3_t_e8b2f7.mp3",
@@ -1473,7 +1473,7 @@
 },
 "Anita|Dus tegen mij zeg je niks.": {
 "src": "id-goidag_4_a_80166f.mp3",
-"dur": 1.49
+"dur": 1.87
 },
 "Tammo|Precies.": {
 "src": "id-goidag_5_t_2fbaf1.mp3",
@@ -1497,7 +1497,7 @@
 },
 "Anita|Het ruikt naar suiker.": {
 "src": "id-september_0_a_0feff5.mp3",
-"dur": 1.7
+"dur": 1.5
 },
 "Tammo|Hoogkerk.": {
 "src": "id-september_1_t_b21733.mp3",
@@ -1513,7 +1513,7 @@
 },
 "Anita|Je woont hier, Tammo.": {
 "src": "pl-paddepoel_1_a_c3d4f7.mp3",
-"dur": 2.52
+"dur": 1.65
 },
 "Tammo|Precies. Ik ben expat.": {
 "src": "pl-paddepoel_2_t_203dac.mp3",
@@ -1521,7 +1521,7 @@
 },
 "Anita|De Korenbloemstraat. Mijn oude zolder.": {
 "src": "wk-oosterpark-zolder_0_a_7e902b.mp3",
-"dur": 3.1
+"dur": 2.72
 },
 "Tammo|Waar je niet rechtop kon staan.": {
 "src": "wk-oosterpark-zolder_1_t_b3c039.mp3",
@@ -1529,7 +1529,7 @@
 },
 "Anita|Jij stond altijd scheef. Met twee bakken koffie.": {
 "src": "wk-oosterpark-zolder_2_a_2c3b3f.mp3",
-"dur": 2.59
+"dur": 4.04
 },
 "Tammo|Nu sta ik recht. Elf hoog.": {
 "src": "wk-oosterpark-zolder_3_t_d1ba6b.mp3",
@@ -1541,11 +1541,11 @@
 },
 "Anita|\"House of Groningen\" is geen naam. Dat is een folder.": {
 "src": "wk-hereweg_2_a_eab02f.mp3",
-"dur": 3.66
+"dur": 4.31
 },
 "Anita|Ons eigen huis. Nou ja, van de verhuurder.": {
 "src": "id-verhuisd_0_a_ab1cf5.mp3",
-"dur": 3.44
+"dur": 4.48
 },
 "Tammo|Met een lift.": {
 "src": "id-verhuisd_1_t_0edb4b.mp3",
@@ -1553,7 +1553,7 @@
 },
 "Anita|Dat is de vierde keer dat je die lift noemt.": {
 "src": "id-verhuisd_2_a_b4b2f2.mp3",
-"dur": 3.63
+"dur": 5.06
 },
 "Tammo|Ik heb nog nooit een lift gehad.": {
 "src": "id-verhuisd_3_t_f5f42e.mp3",
@@ -1565,7 +1565,7 @@
 },
 "Anita|We wonen in Paddepoel, Tammo.": {
 "src": "pl-martinitoren-thuis_2_a_9287c6.mp3",
-"dur": 2.15
+"dur": 2.31
 },
 "Tammo|Ik zie hem vanaf de elfde. Dus: bijna thuis.": {
 "src": "pl-martinitoren-thuis_3_t_56caa2.mp3",
@@ -1573,7 +1573,7 @@
 },
 "Anita|Vroeger hoorde ik het thuis als ze scoorden. De hele wijk trilde.": {
 "src": "pl-euroborg_2_a_f8cc16.mp3",
-"dur": 4.07
+"dur": 3.73
 },
 "Tammo|Dat zie je nog steeds.": {
 "src": "wk-selwerd_1_t_11f07f.mp3",
@@ -1581,7 +1581,7 @@
 },
 "Anita|Pas op, jij.": {
 "src": "wk-selwerd_2_a_f65e45.mp3",
-"dur": 0.91
+"dur": 1.37
 },
 "Tammo|Mijn opa zei altijd dat ze daar harder zongen.": {
 "src": "wk-oosterpark_1_t_d31157.mp3",
@@ -1589,15 +1589,15 @@
 },
 "Anita|Je opa zei dat alles vroeger harder was.": {
 "src": "wk-oosterpark_2_a_83f2e3.mp3",
-"dur": 2.88
+"dur": 2.74
 },
 "Anita|Het Ebbingekwartier. Hier wilde ik vroeger wonen.": {
 "src": "wk-ebbinge_0_a_05cb52.mp3",
-"dur": 3.15
+"dur": 3.75
 },
 "Anita|Nu kan ik de koffie hier niet eens betalen.": {
 "src": "wk-ebbinge_2_a_09786c.mp3",
-"dur": 2.62
+"dur": 2.63
 },
 "Tammo|Het A-kwartier. Hier fiets je alleen als je weet waar je heen moet.": {
 "src": "wk-akwartier_0_t_03fc90.mp3",
@@ -1605,7 +1605,7 @@
 },
 "Anita|En als je het niet weet?": {
 "src": "wk-akwartier_1_a_6b5e7c.mp3",
-"dur": 1.72
+"dur": 1.21
 },
 "Tammo|Dan kom je bij een kroeg uit.": {
 "src": "wk-akwartier_2_t_b6be0f.mp3",
@@ -1613,7 +1613,7 @@
 },
 "Anita|Moet je die fietsers zien. Die gaan harder dan wij.": {
 "src": "wk-station_0_a_e0ea9e.mp3",
-"dur": 3.08
+"dur": 2.6
 },
 "Tammo|Ze moeten een trein halen.": {
 "src": "wk-station_1_t_c87ce3.mp3",
@@ -1621,7 +1621,7 @@
 },
 "Anita|Ze moeten altijd een trein halen.": {
 "src": "wk-station_2_a_aa7262.mp3",
-"dur": 1.9
+"dur": 3.6
 },
 "Tammo|De Zeeheldenbuurt. Hier heeft iedereen een bakfiets.": {
 "src": "wk-zeehelden_0_t_47c222.mp3",
@@ -1629,11 +1629,11 @@
 },
 "Anita|En een mening over de bakfiets van de buren.": {
 "src": "wk-zeehelden_1_a_ef8a00.mp3",
-"dur": 2.43
+"dur": 3.04
 },
 "Anita|Hier woonde Rikus. Op een kamer zonder ramen.": {
 "src": "wk-noorderplantsoen_0_a_7bc523.mp3",
-"dur": 3.39
+"dur": 3.33
 },
 "Tammo|Voor de akoestiek, zei hij.": {
 "src": "wk-noorderplantsoen_1_t_d29e32.mp3",
@@ -1641,7 +1641,7 @@
 },
 "Anita|Voor de huur.": {
 "src": "wk-noorderplantsoen_2_a_40cb2d.mp3",
-"dur": 1.14
+"dur": 1.29
 },
 "Tammo|Hier heb ik ooit kranten bezorgd.": {
 "src": "wk-professoren_0_t_3ded2e.mp3",
@@ -1657,7 +1657,7 @@
 },
 "Anita|Ik ben mijn fiets hier eens drie uur kwijt geweest.": {
 "src": "wk-westerhaven_2_a_87f029.mp3",
-"dur": 2.76
+"dur": 3.2
 },
 "Tammo|Hij stond er gewoon.": {
 "src": "wk-westerhaven_3_t_6f3d30.mp3",
@@ -1665,7 +1665,7 @@
 },
 "Anita|Op een andere verdieping, Tammo.": {
 "src": "wk-westerhaven_4_a_9535e6.mp3",
-"dur": 2.89
+"dur": 2.7
 },
 "Tammo|Kijk maar in de Diepenring. Daar liggen de reserves.": {
 "src": "id-fietsen_3_t_56e74f.mp3",
