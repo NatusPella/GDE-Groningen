@@ -1014,7 +1014,7 @@
       "beelden": 60,
       "acties": [
         {
-          "eval": "window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); await new Promise(r=>setTimeout(r,380));"
+          "eval": "window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true})); for(let k=0;k<23;k++) await advance({capture:false});"
         }
       ]
     },
@@ -1046,7 +1046,7 @@
       "plek": "thuis",
       "acties": [
         {
-          "eval": "const b=document.querySelector('[data-lb-weergave=\"vakken\"]'); if(b) b.click(); await new Promise(r=>setTimeout(r,300));"
+          "eval": "const b=document.querySelector('[data-lb-weergave=\"vakken\"]'); if(b) b.click(); for(let k=0;k<18;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -1061,7 +1061,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "for (const k of ['F5','F9']) { window.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k,bubbles:true})); window.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k,bubbles:true})); await new Promise(r=>setTimeout(r,900)); }"
+          "eval": "for (const k of ['F5','F9']) { window.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k,bubbles:true})); window.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k,bubbles:true})); for(let k=0;k<54;k++) await advance({capture:false}); }"
         },
         {
           "wacht": 10
@@ -1902,7 +1902,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('M01'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('M01'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
         },
         {
           "wacht": 60
@@ -1926,7 +1926,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('h3-omroeper'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('h3-omroeper'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
         },
         {
           "wacht": 60
@@ -1950,7 +1950,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('h5-loonwerker'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('h5-loonwerker'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
         },
         {
           "wacht": 60
@@ -1974,7 +1974,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('h16-vrijdag'); await new Promise(r=>setTimeout(r,500)); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('h16-vrijdag'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
         },
         {
           "wacht": 60
@@ -2206,7 +2206,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
         },
         {
           "wacht": 140
@@ -2231,7 +2231,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
         },
         {
           "wacht": 140
@@ -2256,7 +2256,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
         },
         {
           "wacht": 140
@@ -2281,7 +2281,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } const m=await import('/js/inbraak.js'); m.toonPick({pos:0.46,zone:[0.4,0.52],pen:1,pennen:3,missers:1,kapot:false,tekst:'Druk E als de tikker in het groen staat'});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } const m=await import('/js/inbraak.js'); m.toonPick({pos:0.46,zone:[0.4,0.52],pen:1,pennen:3,missers:1,kapot:false,tekst:'Druk E als de tikker in het groen staat'});"
         },
         {
           "wacht": 140
@@ -2296,7 +2296,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=(ms)=>new Promise(r=>setTimeout(r,ms));\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');"
         },
         {
           "wacht": 90
@@ -2311,7 +2311,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=(ms)=>new Promise(r=>setTimeout(r,ms));\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);"
         },
         {
           "wacht": 90
@@ -2326,7 +2326,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=(ms)=>new Promise(r=>setTimeout(r,ms));\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);\nawait sl(1500); IB.inbraakForceer(w, liveLs(), 'neer'); await sl(1500);"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);\nawait sl(1500); IB.inbraakForceer(w, liveLs(), 'neer'); await sl(1500);"
         },
         {
           "wacht": 90
@@ -2351,7 +2351,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
         },
         {
           "wacht": 140
@@ -2377,7 +2377,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
         },
         {
           "wacht": 140
@@ -2403,7 +2403,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',title:'Missie geslaagd',reason:'Ze hebben je niet gezien.',reward:800,stats:[['Tijd','2:41'],['Verwondingen','0%'],['Schade voertuig','12%'],['Kills','0']]});"
         },
         {
           "wacht": 140
@@ -2429,7 +2429,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
         },
         {
           "wacht": 140
@@ -2455,7 +2455,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
         },
         {
           "wacht": 140
@@ -2481,7 +2481,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'fail',title:'Missie mislukt',reason:'Je bent gepakt.',stats:[['Tijd','4:02'],['Verwondingen','80%'],['Schade voertuig','60%'],['Kills','2']]});"
         },
         {
           "wacht": 140
@@ -2507,7 +2507,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
         },
         {
           "wacht": 140
@@ -2533,7 +2533,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
         },
         {
           "wacht": 140
@@ -2559,7 +2559,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); await new Promise(r=>setTimeout(r,400)); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
+          "eval": "const c=await import('/js/cinematics.js'); for(let i=0;i<6;i++){ c.skipCinematic&&c.skipCinematic(); for(let k=0;k<24;k++) await advance({capture:false}); } c.showBanner({kind:'pass',dienst:true,title:'DIENST VOORBIJ',reason:'Bijbaan: je hebt vier rondes gereden. Het was druk bij de brug en de pan raakte bijna leeg. De pan bleef warm tot het eind.',reward:96,stats:[['Rondes','4'],['Verdiend','96']]});"
         },
         {
           "wacht": 140
@@ -6118,7 +6118,7 @@
       },
       "acties": [
         {
-          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); if(![...document.querySelectorAll('#pause-menu .pm-find-r')].some(x=>/Activiteit/i.test(x.innerText))) throw new Error('geen activiteit als treffer');"
+          "eval": "const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});}; const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); if(![...document.querySelectorAll('#pause-menu .pm-find-r')].some(x=>/Activiteit/i.test(x.innerText))) throw new Error('geen activiteit als treffer');"
         },
         {
           "wacht": 20
@@ -6135,7 +6135,7 @@
       },
       "acties": [
         {
-          "eval": "const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); const r=[...document.querySelectorAll('#pause-menu .pm-find-r')].find(x=>/Activiteit/i.test(x.innerText)); if(!r) throw new Error('geen activiteit als treffer'); r.click(); await sl(700); if(![...document.querySelectorAll('#pause-menu [data-todo][aria-current=\"true\"]')].some(x=>x.getClientRects().length)) throw new Error('de gekozen rij staat niet in de lijst');"
+          "eval": "const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});}; const b=document.querySelector('#pause-menu [data-find-open]'); if(b) b.click(); await sl(500); const i=document.querySelector('#pause-menu [data-find-input]'); if(!i) throw new Error('geen zoekveld'); i.value='padel'; i.dispatchEvent(new Event('input',{bubbles:true})); await sl(400); const r=[...document.querySelectorAll('#pause-menu .pm-find-r')].find(x=>/Activiteit/i.test(x.innerText)); if(!r) throw new Error('geen activiteit als treffer'); r.click(); await sl(700); if(![...document.querySelectorAll('#pause-menu [data-todo][aria-current=\"true\"]')].some(x=>x.getClientRects().length)) throw new Error('de gekozen rij staat niet in de lijst');"
         },
         {
           "wacht": 20
@@ -6152,7 +6152,7 @@
       },
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const PM=await import('/js/pausemenu.js'); PM.closePauseMenu(); await sl(400); const SH=await import('/js/shops.js'); const SHU=await import('/js/shopui.js'); const s=SH.getShopsForRender().find(q=>q.type==='tuning'); if(!s) throw new Error('geen tuningwinkel'); const p=w.player; const v=SH.spawnStockVehicle(w,'mug',p.x+3,p.y+3,0); if(!v) throw new Error('geen voertuig'); v.playerOwned=true; p.x=v.x; p.y=v.y; p.enterVehicle(v,w); w.money=5000; await sl(500); SHU.openShopMenu(w,SH.shopMenuFor(w,s)); await sl(800); const rij=[...document.querySelectorAll('#shop-menu .sm-item')].find(b=>/^u-/.test(b.dataset.id)&&b.dataset.id!=='u-fix'&&b.dataset.id!=='u-pimp'&&b.getAttribute('aria-disabled')!=='true'); if(!rij) throw new Error('geen upgrade te koop'); rij.click(); await sl(300); const k=document.querySelector('#shop-menu .sm-buy'); const voor=w.money; k.click(); await sl(600); if(w.money===voor){k.click(); await sl(600);} const u=document.querySelector('#shop-menu .sm-undo'); if(!(u&&u.getClientRects().length)) throw new Error('geen knop Terugdraaien'); u.focus();"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});}; const PM=await import('/js/pausemenu.js'); PM.closePauseMenu(); await sl(400); const SH=await import('/js/shops.js'); const SHU=await import('/js/shopui.js'); const s=SH.getShopsForRender().find(q=>q.type==='tuning'); if(!s) throw new Error('geen tuningwinkel'); const p=w.player; const v=SH.spawnStockVehicle(w,'mug',p.x+3,p.y+3,0); if(!v) throw new Error('geen voertuig'); v.playerOwned=true; p.x=v.x; p.y=v.y; p.enterVehicle(v,w); w.money=5000; await sl(500); SHU.openShopMenu(w,SH.shopMenuFor(w,s)); await sl(800); const rij=[...document.querySelectorAll('#shop-menu .sm-item')].find(b=>/^u-/.test(b.dataset.id)&&b.dataset.id!=='u-fix'&&b.dataset.id!=='u-pimp'&&b.getAttribute('aria-disabled')!=='true'); if(!rij) throw new Error('geen upgrade te koop'); rij.click(); await sl(300); const k=document.querySelector('#shop-menu .sm-buy'); const voor=w.money; k.click(); await sl(600); if(w.money===voor){k.click(); await sl(600);} const u=document.querySelector('#shop-menu .sm-undo'); if(!(u&&u.getClientRects().length)) throw new Error('geen knop Terugdraaien'); u.focus();"
         },
         {
           "wacht": 20
@@ -6166,7 +6166,7 @@
       "plek": "thuis",
       "acties": [
         {
-          "eval": "const l=document.getElementById('loading'); if(l){l.style.display='flex'; l.style.opacity='1'; l.classList.remove('hidden','weg','done','ready');} window.__gdeBootFout('Het laden duurt te lang. Controleer je verbinding en probeer het opnieuw.'); await new Promise(r=>setTimeout(r,300));"
+          "eval": "const l=document.getElementById('loading'); if(l){l.style.display='flex'; l.style.opacity='1'; l.classList.remove('hidden','weg','done','ready');} window.__gdeBootFout('Het laden duurt te lang. Controleer je verbinding en probeer het opnieuw.'); for(let k=0;k<18;k++) await advance({capture:false});"
         },
         {
           "wacht": 10
@@ -6181,7 +6181,7 @@
       "plek": "thuis",
       "acties": [
         {
-          "eval": "document.documentElement.classList.add('pad-active'); const b=document.querySelector('#pause-menu button'); if(b) b.focus(); await new Promise(r=>setTimeout(r,300));"
+          "eval": "document.documentElement.classList.add('pad-active'); const b=document.querySelector('#pause-menu button'); if(b) b.focus(); for(let k=0;k<18;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6196,7 +6196,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
+          "eval": "const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; for(let k=0;k<36;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6211,7 +6211,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "document.documentElement.classList.add('pad-active'); const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; await new Promise(r=>setTimeout(r,600));"
+          "eval": "document.documentElement.classList.add('pad-active'); const w=window.__debug.world; w.coopUitnodiging={id:'p28',soort:'missie',tekst:'Meedoen met de opdracht van Tessa?',rest:12}; for(let k=0;k<36;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6226,7 +6226,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "window.dispatchEvent(new Event('gamepaddisconnected')); const w=window.__debug.world; w.addMessage('Je controller is losgekoppeld. Het spel is gepauzeerd.',8); await new Promise(r=>setTimeout(r,500));"
+          "eval": "window.dispatchEvent(new Event('gamepaddisconnected')); const w=window.__debug.world; w.addMessage('Je controller is losgekoppeld. Het spel is gepauzeerd.',8); for(let k=0;k<30;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6241,7 +6241,7 @@
       "plek": "thuis",
       "acties": [
         {
-          "eval": "const b=[...document.querySelectorAll('button')].find(x=>/Samen spelen/.test(x.textContent)); if(b) b.click(); await new Promise(r=>setTimeout(r,500));"
+          "eval": "const b=[...document.querySelectorAll('button')].find(x=>/Samen spelen/.test(x.textContent)); if(b) b.click(); for(let k=0;k<30;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6256,7 +6256,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const m=await import('./js/fouttoast.js'); m.showFrameError(new Error('Voorbeeldfout voor de beeldservice')); await new Promise(r=>setTimeout(r,500));"
+          "eval": "const m=await import('./js/fouttoast.js'); m.showFrameError(new Error('Voorbeeldfout voor de beeldservice')); for(let k=0;k<30;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6271,7 +6271,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const g=await import('./js/landinggrade.js'); const c=await import('./js/hudcards.js'); const r=g.gradeLanding({sink:1.4,speed:27,stall:22,strip:{x:0,y:0,heading:0,length:520,width:34},x:96,y:3}); const k=g.landingKaart(r,'Eelde',{newBest:true,prevBest:6.2}); c.showCard(window.__world||window.world||null,{kind:'prestatie',kicker:k.kicker,title:k.title,body:k.body,duration:8,key:'landing',voice:false}); await new Promise(r=>setTimeout(r,600));"
+          "eval": "const g=await import('./js/landinggrade.js'); const c=await import('./js/hudcards.js'); const r=g.gradeLanding({sink:1.4,speed:27,stall:22,strip:{x:0,y:0,heading:0,length:520,width:34},x:96,y:3}); const k=g.landingKaart(r,'Eelde',{newBest:true,prevBest:6.2}); c.showCard(window.__world||window.world||null,{kind:'prestatie',kicker:k.kicker,title:k.title,body:k.body,duration:8,key:'landing',voice:false}); for(let k=0;k<36;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
@@ -6477,7 +6477,7 @@
       "soort": "menu",
       "tab": "boerderij",
       "opts": {
-        "sub": "tekoop"
+        "sub": "woningen"
       },
       "plek": {
         "landmark": "Grote Markt"
@@ -6495,7 +6495,7 @@
       "soort": "menu",
       "tab": "boerderij",
       "opts": {
-        "sub": "tekoop"
+        "sub": "woningen"
       },
       "plek": {
         "landmark": "Grote Markt"
@@ -6508,7 +6508,7 @@
       "beelden": 240,
       "acties": [
         {
-          "eval": "const b=[...document.querySelectorAll('[data-wb=\"huur\"]')][0]; if(b) b.click(); await new Promise(r=>setTimeout(r,300));"
+          "eval": "const b=[...document.querySelectorAll('[data-wb=\"kies\"]')].find((x)=>/te huur/i.test(x.textContent)); if(b) b.click(); for(let k=0;k<18;k++) await advance({capture:false});"
         },
         {
           "wacht": 20
