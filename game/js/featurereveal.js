@@ -30,7 +30,7 @@ export function revealOpen(world) {
 }
 
 // Onderdelen van Land en bedrijf (de menusectie 'boerderij') en welke wereld ze opent. Overzicht staat zodra een van de vijf open is.
-const PROPERTY_SUBS = { boerderij: 'land', bedrijven: 'panden', tekoop: 'panden', snack: 'snack', club: 'voetbal' };
+const PROPERTY_SUBS = { boerderij: 'land', bedrijven: 'panden', tekoop: 'panden', woningen: 'panden', snack: 'snack', club: 'voetbal' };
 const propertyAny = () => Object.values(PROPERTY_SUBS).some((k) => revealOpen(WORLD[k]));
 
 // De secties van het menu die niet altijd staan. Alles wat hier niet staat staat altijd.
@@ -50,7 +50,7 @@ export function subVisible(section, sub) {
 }
 
 // Kaartlagen en plekken (mapview.js): welke kaartsoorten wachten op het verhaal.
-const MARKER_RULE = { percelen: 'land', tekoop: 'land', standplaats: 'snack', voetbalclub: 'voetbal' };
+const MARKER_RULE = { percelen: 'land', tekoop: 'land', woningen: 'panden', standplaats: 'snack', voetbalclub: 'voetbal' };
 export const markerVisible = (layer) => (MARKER_RULE[layer] ? revealOpen(WORLD[MARKER_RULE[layer]]) : true);
 
 // Activiteiten (activities.js) die bij een loopbaan of een wereld horen en dus pas na het verhaal meedoen.

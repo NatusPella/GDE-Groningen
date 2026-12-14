@@ -2,13 +2,15 @@
 //   owned(b)        -> true voor een pand van de speler (de deur gaat altijd open; een pand is ALTIJD OPEN, eigenaar 21-11)
 //   manage(b, plan) -> { label, sub, run(w), osm, customers, ownerLabel } of null: de toonbank van een eigen pand is het beheer (E), geen winkel
 //   customers(b)    -> aantal klantfiguranten (hoogstens 6): interiors.js leest de haak en zet ze erbij (interiorcustomers.js)
-//   homeStyle(b)    -> { wall, floor, fabric } voor een eigen pand (een eigen woning of kantoor krijgt een eigen kleurenstel); assignInteriorHooks combineert met Homebase, het overschrijft niets
+//   homeStyle(b)    -> { wall, floor, fabric } voor een eigen pand of een woning die je huurt of kocht via het woningbord (een eigen woning of kantoor krijgt een eigen kleurenstel); assignInteriorHooks combineert met Homebase, het overschrijft niets
 // Samen spelen: het beheer is van de eigenaar, host of gast (canManage: het bezit is per speler, #429); een medespeler ziet "Van <naam>" (ownerLabel) en geen beheerknop.
 // Het pand van een gebouw uit de wereld: b.osm, anders het dichtstbijzijnde pand van de index binnen 12 m van het midden van de omtrek. Puur op de THREE-loze delen (scripts/bezitinterior_test.mjs).
 import * as L from './bezitlive.js';
 import { ownerOf, manageView, manageAction, customersAt, canManage, MAX_CUSTOMERS } from './bezitbeheer.js';
 import { euro } from './geldtekst.js';
 import { sponsorNameOf, hasSponsorPanden } from './sponsorpanden.js';
+import { getMarkt, heeftWoning } from './woningmarkt.js';
+import { woningVersie } from './bezitwoningen.js';
 
 export const MATCH_R = 12;
 export { MAX_CUSTOMERS };
@@ -102,8 +104,9 @@ export function makeInteriorHooks({ index = null, openMenu = null, now = () => D
         act: (w, act, value) => manageAction(w, osm, act, value),
       };
     },
-    homeStyle(b) { const osm = osmOf(b); return osm != null && ownerOf(osm).mine ? ownStyleOf(osm) : null; },
-    epoch: () => L.bezitVersion(),
+    // Een woning uit het woningbord (golf 13, #1409) krijgt hetzelfde vaste kleurenstel als een eigen pand: gehuurd of gekocht, uit de EIGEN markt van de speler (per speler, geen hostrecht).
+    homeStyle(b) { const osm = osmOf(b); return osm != null && (ownerOf(osm).mine || heeftWoning(getMarkt(), osm)) ? ownStyleOf(osm) : null; },
+    epoch: () => (L.bezitVersion() * 1000003 + woningVersie(getMarkt())) | 0,
     customers(b) { const osm = osmOf(b); return osm != null ? Math.min(MAX_CUSTOMERS, customersAt(osm)) : 0; },
   };
 }

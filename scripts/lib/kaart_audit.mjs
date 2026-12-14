@@ -19,6 +19,7 @@ export const LEGENDA = [
   { groep: 'Te doen', kind: 'dorp', label: 'Ommeland', dekt: ['dorp', 'dorpKlaar', 'wereldeinde', 'beppe'] },
   { groep: 'Te doen', kind: 'perceel-koop', label: 'Percelen', dekt: ['perceel-'] },
   { groep: 'Te doen', kind: 'perceel-koop', label: 'Te koop', dekt: ['tekoop'] },
+  { groep: 'Te doen', kind: 'perceel-koop', label: 'Woningen', dekt: ['woningen'] },
   { groep: 'Te doen', kind: 'perceel-koop', label: 'Standplaatsen', dekt: ['standplaats'] },
   { groep: 'Te doen', kind: 'perceel-eigen-rijp', label: 'Je velden', dekt: ['perceel-eigen', 'perceel-machine', 'perceel-afnemer'] },
   { groep: 'Te doen', kind: 'perceel-eigen-rijp', label: 'Alleen oogstklaar', dekt: [] },

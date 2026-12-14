@@ -7,7 +7,7 @@ Vraag van de eigenaar: zijn de iconen op de kaart al aangepast aan Design System
 
 | | voor (21-11) | na (22-11) |
 |---|---|---|
-| soorten met een Phosphor-icoon | ca. 45 van 150 (de rest: getekende glyph, uitgesneden uit een eigen tekening) | 121 van 150 |
+| soorten met een Phosphor-icoon | ca. 45 van 158 (de rest: getekende glyph, uitgesneden uit een eigen tekening) | 129 van 158 |
 | bewust eigen teken (met reden) | niet vastgelegd | 29 |
 | badgevulling uit DS3-tokens | ja (vijf rollen) | ja, zelfde rollen |
 | basiskaart | donker glas, crème wegen | crème papier, inktlijnen (docs/KAART-PALETTEN-22-11.md) |
@@ -94,7 +94,11 @@ Kolommen: soort, categorie (mapicons.js), icoonbron, vorm, kleurtoken, zichtbaar
 | shop-spuit | shop | Phosphor: spuit | tile | ink-bord (gemengd met licht-groen 10 procent) | 2 | Winkels |
 | shop-eikea | shop | Phosphor: stoel | tile | ink-bord (gemengd met licht-groen 10 procent) | 2 | Winkels |
 | shop-heli | shop | Phosphor: helikopter | tile | ink-bord (gemengd met licht-groen 10 procent) | 2 | Voertuigwinkels |
+| shop-jacht | shop | Phosphor: verrekijker | tile | ink-bord (gemengd met licht-groen 10 procent) | 2 | Wapens & pandjeshuis |
+| shop-garagebox | shop | Phosphor: garage | tile | ink-bord (gemengd met licht-groen 10 procent) | 2 | Wapens & pandjeshuis |
 | sj-bezorger | job | Phosphor: pakket | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
+| sj-nachtbezorger | job | Phosphor: pakket | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
+| sj-snackwagen | job | Phosphor: burger | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-krantenwijk | job | Phosphor: krant | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-taxi | job | Phosphor: taxi | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-bus | job | Phosphor: bus | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
@@ -127,6 +131,7 @@ Kolommen: soort, categorie (mapicons.js), icoonbron, vorm, kleurtoken, zichtbaar
 | sj-veerdienst | job | Phosphor: boot | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-zeeschipwad | job | Phosphor: boot | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-zeeschipeems | job | Phosphor: boot | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
+| sj-binnenvaart | job | Phosphor: boot | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-strandpost | job | Phosphor: tent | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-kermisdraai | job | Phosphor: reuzenrad | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-brugdienst | job | Phosphor: anker | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
@@ -142,6 +147,9 @@ Kolommen: soort, categorie (mapicons.js), icoonbron, vorm, kleurtoken, zichtbaar
 | sj-studentenfeest | job | Phosphor: bier | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-marktkraam | job | Phosphor: mand | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-toeristengids | job | Phosphor: kaart | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
+| sj-hooien | job | Phosphor: tractor | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
+| sj-melken | job | Phosphor: koe | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
+| sj-fruitplukken | job | Phosphor: boom | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-bietenoogst | job | Phosphor: gewas | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-boerderij | job | Phosphor: boerderij | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
 | sj-snackoverlast | job | Phosphor: burger | diamond | ink-bord (gemengd met licht-groen 10 procent) | 1.1 | Bijbaantjes |
@@ -194,7 +202,7 @@ de doelmarkeringen en ringen, de politie-eenheden, de percelen (een letter per s
 
 ## Legenda
 
-Gegroepeerd per categorie (Altijd, Te doen, Diensten, Onderweg), als DS3-zeefdrukkaart. Rijen: Jij, Verhaal, Jouw routepunt, Route, Doel dat je volgt, Minigames, Bijbaantjes, Klussen, Ommeland, Percelen, Te koop, Standplaatsen, Je velden, Alleen oogstklaar, Na het verhaal, Thuis, Jouw voertuigen, Garage en pomp, Ziekenhuis en huisarts, Politiebureau, Politie-eenheid, Horeca, Betreedbaar, Winkels, Voertuigwinkels, Wapens & pandjeshuis, Treinstation, Bushalte, Live bus, Rooster, Maat, Flitspaal, Bezienswaardigheid, Uitkijkpunten, Safehouse, Veroverd, Straatnamen, Wijknamen, Gebouwen.
+Gegroepeerd per categorie (Altijd, Te doen, Diensten, Onderweg), als DS3-zeefdrukkaart. Rijen: Jij, Verhaal, Jouw routepunt, Route, Doel dat je volgt, Minigames, Bijbaantjes, Klussen, Ommeland, Percelen, Te koop, Woningen, Standplaatsen, Je velden, Alleen oogstklaar, Na het verhaal, Thuis, Jouw voertuigen, Garage en pomp, Ziekenhuis en huisarts, Politiebureau, Politie-eenheid, Horeca, Betreedbaar, Winkels, Voertuigwinkels, Wapens & pandjeshuis, Treinstation, Bushalte, Live bus, Rooster, Maat, Flitspaal, Bezienswaardigheid, Uitkijkpunten, Safehouse, Veroverd, Straatnamen, Wijknamen, Gebouwen.
 
 ## Afspraken en afwijkingen
 

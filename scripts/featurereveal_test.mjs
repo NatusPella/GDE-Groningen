@@ -26,7 +26,7 @@ ok(sectionVisible('boerderij') && sectionVisible('voetbal') && subVisible('boerd
 bron(stapKop);
 ok(!sectionVisible('boerderij'), 'M01: Land en bedrijf is er niet');
 ok(!sectionVisible('voetbal') && !sectionVisible('visboek'), 'M01: voetbal en visboek zijn er niet');
-ok(['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'snack', 'club'].every((s) => !subVisible('boerderij', s)), 'M01: geen tabblad van Land en bedrijf');
+ok(['overzicht', 'boerderij', 'bedrijven', 'tekoop', 'woningen', 'snack', 'club'].every((s) => !subVisible('boerderij', s)), 'M01: geen tabblad van Land en bedrijf');
 ok(!markerVisible('percelen') && !markerVisible('tekoop') && !markerVisible('standplaats'), 'M01: geen percelen, te koop of standplaatsen op de kaart');
 ok(!activityVisible('voetbaltraining') && !activityVisible('snackketen'), 'M01: geen voetbaltraining of snackketen in de lijst');
 ok(activityVisible('carbid') && activityVisible('discgolf') && !activityVisible('hengelen') && sectionVisible('spel') && sectionVisible('garage') && sectionVisible('settings'), 'wat niets met het verhaal te maken heeft staat er altijd');
