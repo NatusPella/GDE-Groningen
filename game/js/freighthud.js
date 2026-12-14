@@ -23,3 +23,47 @@ export function etappes(totaalS) {
   const n = Math.max(1, Math.ceil(totaalS / ETAPPE_MAX_S));
   return { etappes: n, elkS: Math.round(totaalS / n) };
 }
+
+// --- #1687: etappes aan de rit, het ritkaartje en het cijfer voor het insteken -------------------------------------------------------------
+// Samen spelen: alles per speler en lokaal, van de chauffeur die de opdracht nam; een bijrijder ziet de regel via de bestaande snapshot.
+
+// Waar je in een rit van totaalS seconden rijtijd staat na verstrekenS seconden rijden: etappe nu van n, en hoe lang het nog duurt tot de grens.
+export function etappeStand(totaalS, verstrekenS) {
+  const e = etappes(totaalS);
+  if (!e.etappes || !Number.isFinite(verstrekenS)) return { n: 0, nu: 0, over: 0, laatste: true };
+  const nu = Math.min(e.etappes, Math.floor(Math.max(0, verstrekenS) / e.elkS) + 1);
+  const over = Math.max(0, Math.round(nu * e.elkS - Math.max(0, verstrekenS)));
+  return { n: e.etappes, nu, over, laatste: nu >= e.etappes };
+}
+
+// Eén melding op elke etappegrens (nooit bij een rit van één etappe): vorig = de etappe van het vorige beeld, stand = die van nu.
+export function etappeMelding(vorig, stand) {
+  if (!stand || stand.n < 2 || !(stand.nu > vorig)) return '';
+  return `Etappe ${stand.nu - 1} van ${stand.n} gehaald. Een truckstop of parkeerplaats is een goed moment voor een pauze.`;
+}
+
+// Het kaartje bij de start van een rit: wat je rijdt, waarheen, hoe lang en voor hoeveel. order = een regel van het bord (vrachtbeurs.js).
+const uurMin = (s) => { const m = Math.max(1, Math.round(s / 60)); return m >= 60 ? `${Math.floor(m / 60)} u ${m % 60} min` : `${m} min`; };
+// De rijtijd van een opdracht: de deadline zonder laden en lossen.
+export const rijtijdVan = (order) => (order ? Math.max(0, (order.deadlineS || 0) - (order.loadS || 0) - (order.unloadS || 0)) : 0);
+export function ritKaartje(order, { rijS = 0 } = {}) {
+  if (!order) return { rijen: [], tekst: '' };
+  const rij = Number.isFinite(rijS) && rijS > 0 ? rijS : rijtijdVan(order);
+  const e = etappes(rij);
+  const rijen = [{ l: 'Lading', n: `${order.what || order.cargo || 'vracht'}, ${order.tons} t` }];
+  if (order.client) rijen.push({ l: 'Klant', n: order.client });
+  rijen.push({ l: 'Afstand', n: `${order.km} km` }, { l: 'Binnen', n: uurMin(order.deadlineS || 0) });
+  if (e.etappes > 1) rijen.push({ l: 'Etappes', n: `${e.etappes} van ongeveer ${uurMin(e.elkS)}` });
+  rijen.push({ l: 'Betaling', n: `€${order.price}` });
+  return { rijen, tekst: rijen.map((r) => `${r.l}: ${r.n}`).join(' · ') };
+}
+
+// Een cijfer voor het achteruit insteken tegen de laaddeur (1 tot 10): afstand tot de deur (m), scheefstand (graden), klappen tegen de gevel en
+// inklappers onderweg. Wie er recht en zachtjes staat krijgt een tien; elke klap en elke inklapper kost anderhalf punt.
+export function insteekBeoordeling({ dist = 0, hoek = 0, klappen = 0, inklappers = 0 } = {}) {
+  const g = (v) => (Number.isFinite(v) ? Math.abs(v) : 0);
+  let c = 10 - Math.min(3, g(dist) / 0.7) - Math.min(3, g(hoek) / 5) - 1.5 * Math.min(2, g(klappen)) - 1.5 * Math.min(2, g(inklappers));
+  c = Math.max(1, Math.min(10, Math.round(c)));
+  const tekst = c >= 9 ? 'Strak ingestoken: de laadploeg klapt.' : c >= 7 ? 'Netjes ingestoken.' : c >= 5 ? 'Het kan strakker: scheef of een stuk van de deur.' : 'Dat was zwoegen: de laadploeg wacht liever op de volgende.';
+  return { cijfer: c, tekst };
+}

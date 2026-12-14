@@ -28,7 +28,7 @@ import { planRun, roadStep, runHandling } from './vrachtrit.js';
 import { settle, KIND_NAMES } from './vrachtbeurs.js';
 import { newDriver, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
-import { urgentie } from './freighthud.js'; // #1630
+import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling } from './freighthud.js'; // #1630, #1687
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
 import { truckStats } from './vrachtbedrijf.js';
@@ -140,6 +140,10 @@ function wegStap(dt, c) {
   const { world } = c, d = c.data, v = c.vehicle;
   navStap(dt, c);
   assistStap(dt, c);
+  d.haulS = (d.haulS || 0) + dt; // #1687: een etappe is een stuk rijtijd; de melding op de grens wijst naar een pauze
+  const st = etappeStand(rijtijdVan(d.order), d.haulS), em = etappeMelding(d.etappeNu || 1, st);
+  if (st.nu) d.etappeNu = st.nu;
+  if (em) c.msg(em, 4);
   const placeXY = (name) => { const p = worldPlaceNamed(name); return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null; };
   const out = roadStep(d.road, { dt, speed: v.speed, x: v.x, y: v.y, placeXY, own: !!c.ownVehicle });
   for (const e of out.events) {
@@ -240,6 +244,7 @@ export default {
     const order = plan.order;
     const contract = { type: order.kind, naam: order.what, trailer: order.trailer, klant: order.client, vracht: order.what, afstandKm: order.km, tariefPerKm: Math.round(order.price / Math.max(1, order.km)), laadSeconden: order.loadS, losSeconden: order.unloadS, toeslag: 0 };
     d.order = order;
+    d.haulS = 0; d.etappeNu = 1; d.klappen = 0; d.inklappers = 0; // #1687: etappes, en wat het insteken straks beoordeelt
     d.bruto = order.price;
     d.startT = c.world.time;
     d.fines = 0;
@@ -288,6 +293,8 @@ export default {
     // de deadline van de opdracht telt voor het loon (te laat kost een deel); de klus zelf mislukt pas ruim daarna, met de verplichte pauzes erbij
     c.timeLeft = 120 + order.deadlineS * 1.7 + BREAK_S * (1 + Math.floor(order.deadlineS / DRIVE_MAX_S));
     c.msg(`Klus: ${order.what} naar ${contract.klant}${plan.real ? ` (${dest.name}, ${order.km} km)` : ''}${order.kind !== 'normal' ? `, ${KIND_NAMES[order.kind]}${order.label ? ` (${order.label})` : ''}` : ''}, ${order.tons} t, binnen ${Math.ceil(order.deadlineS / 60)} min, €${order.price}. Rij achteruit onder de oplegger.`, 5);
+    const kaart = ritKaartje(order).rijen.find((r) => r.l === 'Etappes'); // #1687: een lange rit in etappes, met een pauze als grens
+    if (kaart) c.msg(`Lange rit: ${kaart.n}. Op elke grens past een pauze.`, 4);
     if (isGastWereld(c.world)) c.msg(`Ritkosten €${kosten.totaal}: tol €${kosten.tol}, onderhoud €${kosten.onderhoud}; diesel tank je zelf bij een truckstop. Die kosten gaan niet van jouw geld af in deze rit; het loon van de rit komt per ronde binnen.`, 5.5);
     else c.msg(`Ritkosten €${kosten.totaal}: tol €${kosten.tol}, ${c.ownVehicle ? 'APK en onderhoud' : 'onderhoud leen-truck'} €${kosten.onderhoud}. Van €${verwacht} bruto blijft ongeveer €${netto} over (zonder fooi en diesel)${betaald < kosten.totaal ? ` (je kon maar €${betaald} betalen)` : ''}.`, 5.5);
   },
@@ -351,6 +358,7 @@ export default {
         d.hitAt = world.time;
         d.cargo = Math.max(0, d.cargo - Math.round(rand(5, 10)));
         d.bumped = true;
+        d.klappen = (d.klappen || 0) + 1;
         fx(world, 'bridge_clunk', tr.kx, tr.ky, { gain: 1, rate: 0.6 });
         c.msg('De oplegger raakt de gevel (' + d.cargo + '% heel)', 2.6);
       }
@@ -364,6 +372,7 @@ export default {
       d.jack = true;
       d.cargo = Math.max(0, d.cargo - 15);
       d.hadJack = true;
+      d.inklappers = (d.inklappers || 0) + 1;
       fx(world, 'rail_squeal', tr.kx, tr.ky, { gain: 0.8 });
       c.msg('Inklapper! Dat voel je in de lading (-15%)', 2.8);
     } else if (!tr.jackknifed) d.jack = false;
@@ -410,6 +419,7 @@ export default {
       d.losLeft = losTijd(d.contract);
       d.wachtHint = false;
       c.msg(`Bij ${d.contract.klant}: ${Math.round(d.losLeft)} s lossen. Blijf staan ${d.dock ? 'tegen de laaddeur' : 'bij de losplaats'}.`, 3);
+      if (d.dock) { const hh = dockHulp(tr, d.dock), ib = insteekBeoordeling({ dist: hh.dist, hoek: hh.hoek, klappen: d.klappen, inklappers: d.inklappers }); d.insteek = ib; c.msg(`Insteken: ${ib.cijfer}/10. ${ib.tekst}`, 4); } // #1687
     }
     if (d.phase === 'unload') {
       // lossen mag alleen bij de afnemer: rijd je weg, dan wacht de ploeg en verlies je niets
