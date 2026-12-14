@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Slapen is geen tijdmachine meer: een nacht slapen, een treinrit of een cheat laat de akker niet in seconden rijpen en tikt geen passief inkomen door; alleen echt gespeelde tijd telt voor de boerderij. Een dutje tot de volgende ochtend telt wel als nieuwe dag in het kasboek, maar ververst de dagquota (heler, geldwagen, Beppe, Fjord-bonus) pas na minstens drie minuten echte speeltijd. Samen spelen: elke speler heeft zijn eigen boerderij en kasboek; een gast die de klok van de gastheer volgt krijgt dezelfde regel, dus niemand verdient sneller door te slapen (#1647).
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
 - Tekstbesluiten: de sticker FCG heet nu DNL en de flyer Vera heet Marit (geen mogelijk echte namen meer), de meldknop zegt "Fout of idee? Meld het ons" en "Melden" zonder merknaam, en de Enter-toets staat als Enter op het toetsplaatje (Spatie bleef al Spatie). Samen spelen: voor iedere speler gelijk, alles lokaal en zonder hostrecht.
 - Tessa spreekt overal standaard Nederlands: de 193 oude opnames in het Gronings (160 grapjes, 30 hints, 3 verhaalregels) staan in een herinspreeklijst (scripts/tts_jobs_golf8-besluiten-tekst.json, lang own); de opnames zelf volgen met de eerstvolgende TTS-ronde. Samen spelen: voor iedere speler gelijk, het is gesproken tekst in de eigen client en geen hostrecht.

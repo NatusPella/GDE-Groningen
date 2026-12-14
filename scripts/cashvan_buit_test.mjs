@@ -79,7 +79,7 @@ t(`hoogstens ${CASHVAN_PER_DAY} zakken per speler per speldag; daarna blijft de 
   assert.equal(w.money, na3, 'de vierde zak levert niets op');
   assert.equal(cashVanLootDebug().length, 1, 'hij blijft liggen');
   assert.ok(w.messages.some((m) => /al 3 geldzakken/.test(m)), 'de speler hoort waarom');
-  const l = F.getLedger(); F.syncLedger(l, w.money, 23); F.syncLedger(l, w.money, 1); // middernacht
+  const l = F.getLedger(); l.speel += 300; F.syncLedger(l, w.money, 23); F.syncLedger(l, w.money, 1); // middernacht
   stap(w);
   assert.ok(w.money > na3, 'na middernacht mag het weer');
 });
