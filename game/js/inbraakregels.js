@@ -144,6 +144,9 @@ const BUIT_SOORTEN = [
   { id: 'sieraden', naam: 'een sieradendoosje', min: 20, max: 60 },
 ];
 export const BUIT_MAX_PER_WONING = 5;
+// Dagquotum (#1648, audit2-economie 3): per speler en per speldag hoogstens zoveel buitstukken (ca. drie woningen). Gemiddeld 55 euro per stuk
+// (schoon 83) blijft dat ruim onder de plafondnorm voor een herhaalbare bron (moneynorm.js, 3.000 per uur = 1.200 per speldag); daarna is de buurt op zijn hoede.
+export const BUIT_PER_DAG = 12;
 
 // De buit van één woning: 3 tot 5 stukken, bedragen klein (satire, geen verlies voor anderen), uit het pandzaad. Nooit meer dan ca. 400 euro.
 export function buitVan(seed) {
@@ -202,4 +205,5 @@ export const INBRAAK_TEKST = {
   buit: (naam, waarde) => `Meegenomen: ${naam} (€${waarde})`,
   schoon: (naam, waarde) => `Schoon gewerkt: ${naam} (€${waarde}, de helft meer)`,
   leeg: 'Hier valt niets meer te halen.',
+  opHoede: 'De buurt is op zijn hoede. Vandaag valt hier niets meer te halen.',
 };

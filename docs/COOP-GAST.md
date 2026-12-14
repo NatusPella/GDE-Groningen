@@ -1321,3 +1321,7 @@ Slapen verzet de klok voor iedereen (na akkoord van de groep, coopgroep.js), maa
 ## Verkeer, wachtscherm en toestand rond een gast (#1603, #1605)
 
 Voetgangers en vastgelopen verkeer rekenen met de afstand tot de dichtstbijzijnde speler (`afstandTotDichtstbij`, coopfoci.js), niet tot de gastheer: een gast ver van de host ziet gewoon levend verkeer en lopende mensen. Het wachtscherm van de host sluit vanzelf als de plek van de weggevallen speler niet meer bestaat (`coopwachtplek.js`); een gast houdt zijn eigen scherm tot de sessie voorbij is. De beginfase van verkeerslichten komt uit speeltijd en plek (`lightphase.js`), dus host en gast zien dezelfde stand. Niets hiervan is een hostrecht. Tests: `foci_afstand_test`, `coopwachtplek_test`, `lightphase_test`.
+
+- ## Golf 14: loonstapel en inbraakquotum (#1648)
+
+Het inbraakquotum (BUIT_PER_DAG) en het loonplafond (loonstapel.js) gelden per speler: een gast telt zijn eigen buit per speldag (het kasboek van die speler) en zijn eigen loonstapel. Niemand krijgt een hostrecht of een hostkorting; de groepsbonus (groepsbonus.js) blijft erbuiten en schaalt voor iedereen gelijk. Dekking: scripts/inbraak_test.mjs en scripts/loonstapel_test.mjs.
