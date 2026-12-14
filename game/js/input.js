@@ -308,6 +308,7 @@ export class Input {
 
   reset() {
     this._tikWis(); // de tikstanden (rennen, richten) blijven niet staan na een reset (nr. 40)
+    if (this.padReset) { try { this.padReset(); } catch (e) { devWarn('input', e); } } // #1606 (40): de toetsherhaling en de vastgehouden actie van de controller gaan ook los (gamepad.js)
     this.keys.clear();
     this._byCode.clear();
     this._remapByCode.clear();

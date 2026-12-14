@@ -8,16 +8,18 @@ import { readSession } from './coopsave.js';
 import { mountOverlay } from './coopoverlay.js';
 import { toonHervatKaart } from './coophud.js';
 import { setCoopHold } from './holds.js';
+import { wachtPlekWeg } from './coopwachtplek.js';
 
 const BRON = 'wachtscherm'; // de houder van world.coopHold (holds.js): de overdracht heeft zijn eigen houder en wist deze niet meer
 
 let weg0 = 0; // wanneer het wachtscherm openging: de hervatkaart zegt hoe lang je weg was
 let overlay = null, view = null, focusWacht = null, opent = false, houder = null;
+let wachtOp = null; // { rol, slot }: op wie het wachtscherm wacht (#1603 29: het scherm gaat weg als die plek niet meer bestaat)
 
 const openerNaamVan = (world) => { const p = (world.coopRoster || []).find((x) => x && x.slot === 0); return (p && p.naam) || 'de ander'; };
 export function isHoldOpen() { return !!overlay; }
 // de sessie is voorbij terwijl het wachtscherm openstaat (de gastheer stopte, of je werd verwijderd): het scherm en de pauze gaan weg
-export function checkHold(world) { if (overlay && (!world.coopNet || world.coopHoldVerder)) { world.coopHoldVerder = false; closeHold(world); } }
+export function checkHold(world) { if (overlay && (!world.coopNet || world.coopHoldVerder || wachtPlekWeg(wachtOp, world.coopNet))) { world.coopHoldVerder = false; closeHold(world); } }
 
 // De host laat de anderen weten dat het wachten voorbij is (verder gegaan of de speler is terug).
 function wachtUit(world) { const n = world.coopNet; if (n && n.role === 'host' && n.hub) { try { for (const p of n.hub.roster.spelers) if (p.slot !== 0 && p.verbinding !== 'lost') n.hub.announce({ k: 'wacht', aan: false }, p.slot); } catch (e) { /* weg */ } } }
@@ -29,6 +31,7 @@ function closeHold(world) {
   else if (overlay) overlay.remove();
   overlay = null;
   opent = false;
+  wachtOp = null;
   setCoopHold(world, BRON, false);
 }
 
@@ -52,6 +55,7 @@ export async function openHold(world, role, slot = 1, reden = '') {
   setCoopHold(world, BRON, true); // een eigen vlag: world.uiPaused wordt door phone.js, het laadscherm en andere schermen steeds teruggezet
   if (await eindigScenes(world)) { try { world.addMessage('De scène stopt: er viel een speler weg.', 5); } catch (e) { /* geen HUD */ } }
   if (!world.coopNet) { closeHold(world); return; }
+  wachtOp = { rol: role, slot };
   houder = mountOverlay({ label: 'Samen spelen', target: document.body });
   if (!houder) { opent = false; setCoopHold(world, BRON, false); return; }
   overlay = houder.el;

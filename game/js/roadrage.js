@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { ejectDriver } from './pedestrians.js';
+import { spelerNeer } from './spelerneer.js'; // #1605
 import { lineOfSight } from './pedgeom.js';
 import { walkPed } from './sidejobkit.js';
 import { damagePlayer, WEAPONS } from './combat.js';
@@ -186,7 +187,7 @@ export function updateRoadRage(dt, w) {
   const ped = f.ped;
   const gone = !ped || !w.pedestrians.includes(ped);
   if (gone) { releaseCar(f, false); end(w); return; }
-  if (p.dead || w.pendingRespawn || busy(w) || w.wanted > 0) {
+  if (spelerNeer(w, p) || busy(w) || w.wanted > 0) {
     if (f.phase !== 'back') { f.phase = 'back'; f.t = 0; }
   }
   if (f.phase !== 'arrested' && yields(ped)) { yieldFight(w, f); return; }
@@ -288,7 +289,7 @@ export function updateRoadRage(dt, w) {
 function detect(w) {
   const p = hoofdspeler(w);
   const level = levelOf(getSettings().ruzie);
-  const may = mayRage({ busy: busy(w), dead: p.dead || w.pendingRespawn, wanted: w.wanted || 0, since: S.since, time: w.time || 0, level });
+  const may = mayRage({ busy: busy(w), dead: spelerNeer(w, p), wanted: w.wanted || 0, since: S.since, time: w.time || 0, level });
   const pv = p.inVehicle;
   for (const v of w.vehicles) {
     if (v === pv) continue;

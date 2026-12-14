@@ -93,7 +93,7 @@ t('per speldag: de teller loopt met het kasboek mee, telt tot de limiet, begint 
   const terug = ledgerLoad(JSON.parse(JSON.stringify(ledgerSave(l))));
   assert.equal(quotumVandaag('pand', terug), 3, 'na laden staat de teller er nog');
   assert.equal(quotumNeem('pand', 3, terug), false, 'laden is geen nieuwe dag');
-  syncLedger(terug, 100, 23); syncLedger(terug, 100, 1); // middernacht
+  terug.speel += 300; syncLedger(terug, 100, 23); syncLedger(terug, 100, 1); // middernacht
   assert.equal(quotumVandaag('pand', terug), 0);
   assert.equal(quotumNeem('pand', 3, terug), true);
   assert.equal(quotumVandaag('pand', ledgerLoad({ day: 0 })), 0, 'een oude save zonder teller');

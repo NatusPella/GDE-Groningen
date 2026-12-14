@@ -83,6 +83,9 @@ export function policeSpawnAllowed(stars, alive, now, nextSpawnAt, { country = f
   return density;
 }
 // Na de achtervolging (0 sterren) ruimt een gewone patrouillewagen op die ver weg en uit zicht is (#933).
+// #1605 (25): een agent te voet blijft zichtbaar weglopen als de laatste ster wegvalt; hij verdwijnt pas buiten beeld of ver weg.
+// hidden: functie (de zichtcontrole is duur). unit: hoort bij een patrouilleauto (die loopt terug naar zijn wagen).
+export const copPedOpruimen = (stars, unit, dist, hidden, minDist) => stars === 0 && !unit && (dist > minDist || !!hidden());
 export const policeCleanupAfterChase = (stars, patrol, dist, hidden, minDist) => stars === 0 && !!patrol && dist > minDist && !!hidden(); // hidden: functie, de zichtcontrole is duur
 export function policeArmor(stars) {
   const n = Math.max(1, Math.min(5, Math.floor(stars) || 1));

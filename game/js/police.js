@@ -14,7 +14,7 @@ import { isKnockedDown } from './ragdoll.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { decayFactor, profileOf, hintFor, ON_FOOT_HINT, OUTFIT_HINT, vehicleSwapDrops, SWAP_TEXT } from './signalement.js';
 import { TIPS, tipOnce } from './policetips.js'; // de uitleg over het kwijtraken komt één keer per speler (29-11)
-import { searchRadiusOf, levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase, roadblockPlan } from './wantedlevels.js';
+import { searchRadiusOf, levelOf, loseAfterOf, markSeen, stepUnseen, isInterceptorSlot, INTERCEPTOR, policeArmor, policeDensity, policeSpawnAllowed, policeCleanupAfterChase, copPedOpruimen, roadblockPlan } from './wantedlevels.js';
 import { createShards, dropSpikes } from './roadshards.js';
 import { makeBeamGeometry, makeBeamMaterial, requestSearchlight } from './nightlights3d.js';
 import { trySpawnMounts, tryDeployCrew, adoptThrownRider, holdUnit, updateCrews, ejectMountRider, maybeBolt, updateBolting } from './policemounts.js';
@@ -580,7 +580,8 @@ function despawnFarCopPeds(world) {
     const p = world.pedestrians[i];
     if (!p.isCop || p.state === 'dead') continue;
     // officers out of a car walk back to it first (policemounts.updateCrews)
-    if ((world.wanted === 0 && !p._unit) || Math.hypot(p.x - px, p.y - py) > COP_PED_DESPAWN_DIST) world.pedestrians.splice(i, 1);
+    // #1605: na het laatste sterretje lopen ze zichtbaar weg en verdwijnen ze pas buiten beeld
+    if (copPedOpruimen(world.wanted, p._unit, Math.hypot(p.x - px, p.y - py), () => isSpawnHidden(world, p.x, p.y), AMBIENT_DESPAWN_DIST) || Math.hypot(p.x - px, p.y - py) > COP_PED_DESPAWN_DIST) world.pedestrians.splice(i, 1);
   }
 }
 

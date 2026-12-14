@@ -1589,7 +1589,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       console.warn('geld was geen getal meer, hersteld', world.money);
       world.money = Number.isFinite(world._goodMoney) ? world._goodMoney : START_MONEY;
     }
-    syncLedger(getLedger(), world.money, world.clock);
+    syncLedger(getLedger(), world.money, world.clock, dt);
     probe.mark('populate-pre'); // #804: sectie begint hier, niet bij de vorige frame-mark
 
     probe.mark('populate-pre:voor-traffic');

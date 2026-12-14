@@ -321,7 +321,7 @@ t('live: de huur loopt mee met de klok; achterstand geeft een melding, daarna ga
   Live.huurPerceel(w, 'perceel', 'dijkweide', 'dag');
   const d = PC.perceelDef('dijkweide').huurDag;
   let klok = 8, tijd = 0;
-  const loop = (uren) => { for (let i = 0; i < uren; i += 6) { klok += 6; w.clock = klok % 24; Live.boerderijTijd(w, (tijd += 100)); } };
+  const loop = (uren) => { for (let i = 0; i < uren; i += 6) { klok += 6; w.clock = klok % 24; Live.boerderijTijd(w, (tijd += 1000)); } };
   w.clock = klok; Live.boerderijTijd(w, 0);
   loop(18);
   assert.equal(w.money, 1000 - d);                                              // nog binnen de eerste dag

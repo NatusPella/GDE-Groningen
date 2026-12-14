@@ -5,6 +5,7 @@
 // as `kalender` (savegame.js). Sets the sun's declination for the day, and
 // shows the "Vandaag in Grunn" card on the first morning of a special day.
 import { getStoryView } from './storyquery.js';
+import { getLedger, ledgerNacht } from './finance.js';
 import { formatDay, specialsOn, specialDay, cardFor, clampDay, storyBounds, sunDeclinationDeg, isSpecial, upcomingSpecials, STEP_DAY, sleepAddsDay } from './calendar.js';
 import { setSunDeclination } from './daynight.js';
 import { showCard, cardsBusy } from './hudcards.js';
@@ -82,6 +83,7 @@ export function updateCalendar(dt, w) {
 // home.js after a sleep: a short jump back of the clock (a nap from 07:30 to 11:30 until the next morning) is the next
 // day too; a longer one is already counted by updateCalendar (#1299).
 export function noteSleep(w, fromHour, toHour) {
+  ledgerNacht(getLedger(), fromHour, toHour); // #1647: het kasboek en zijn dagquota tellen dezelfde nacht
   const c = state(w);
   if (!sleepAddsDay(fromHour, toHour, NIGHT_JUMP)) return;
   const was = c.day;

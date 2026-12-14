@@ -1,5 +1,6 @@
 import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
 import { hoofdspeler, isGast } from './players.js';
+import { spelerNeer } from './spelerneer.js'; // #1605
 import { Pedestrian, isSpawnHidden } from './pedestrians.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { walkPed } from './sidejobkit.js';
@@ -233,7 +234,7 @@ export function updateMuggings(dt, w) {
     return;
   }
   if (level <= 0) return;
-  if (!mayMug({ onFoot: !p.inVehicle && !p.swimming && !w.pigeonMode && !w.heliRun, busy: busy(w) || inHomeFlat(), dead: p.dead || w.pendingRespawn, wanted: w.wanted || 0, since: S.since, time: w.time || 0, money: w.money })) return;
+  if (!mayMug({ onFoot: !p.inVehicle && !p.swimming && !w.pigeonMode && !w.heliRun, busy: busy(w) || inHomeFlat(), dead: spelerNeer(w, p), wanted: w.wanted || 0, since: S.since, time: w.time || 0, money: w.money })) return;
   if (Math.random() < hazard(level) * dt) start(w);
 }
 
@@ -285,6 +286,6 @@ export function updateMuggingsGast(dt, w) {
     return;
   }
   if (level <= 0) return;
-  if (!mayMug({ onFoot: !p.inVehicle && !p.swimming && !w.pigeonMode && !w.heliRun, busy: busy(w) || inHomeFlat(), dead: p.dead || w.pendingRespawn, wanted: w.wanted || 0, since: S.since, time: G.age, money: w.money })) return;
+  if (!mayMug({ onFoot: !p.inVehicle && !p.swimming && !w.pigeonMode && !w.heliRun, busy: busy(w) || inHomeFlat(), dead: spelerNeer(w, p), wanted: w.wanted || 0, since: S.since, time: G.age, money: w.money })) return;
   if (Math.random() < hazard(level) * dt) snatchGuest(w);
 }
