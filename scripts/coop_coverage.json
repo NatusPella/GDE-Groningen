@@ -2475,6 +2475,14 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "savecheck",
+   "reden": "0.72 #1587: pure wijzigingsdetector van de autosave; ieder bewaart zijn eigen stand en er gaat niets over het net."
+  },
+  {
+   "glob": "wachtwoordrem",
+   "reden": "0.72 #1602: pure teller van foute wachtwoordpogingen in de sessie van de gastheer; geen nieuw bericht en geen hostrecht erbij."
+  },
+  {
    "glob": "papi",
    "reden": "Golf 7 #1635: pure PAPI-lampenlogica (te hoog of te laag aanvliegen) uit de eigen positie en hoek; elke speler berekent zijn eigen glijpad, niets over het net."
   },
