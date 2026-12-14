@@ -70,6 +70,13 @@ export function minAfstand(foci, x, y, terugval = null) {
   return d === Infinity && terugval ? Math.hypot(x - terugval.x, y - terugval.y) : d;
 }
 
+// #1603 (17): de afstand van (x, y) tot de dichtstbijzijnde speler: de gastheer (host) of, bij meer foci, een speler die los van hem loopt.
+export function afstandTotDichtstbij(world, x, y, host) {
+  const d = Math.hypot(x - host.x, y - host.y);
+  const foci = world.coopFoci && world.coopFoci.length > 1 && !world.cameraOverride ? world.coopFoci : null;
+  return foci ? Math.min(d, minAfstand(foci, x, y)) : d;
+}
+
 // Blijft deze voetganger of dit voertuig? Het blijft zolang het binnen bereik is van het dichtstbijzijnde focus: de gastheer (f) of een speler die los
 // van hem loopt (foci, #429). Zonder de foci haalde maintainPedestrians elke 2 s iedereen weg rond een verre gast (golf5-h5, audit npc-verkeer 6).
 export function pedStaysNear(world, p, f, bereik) {

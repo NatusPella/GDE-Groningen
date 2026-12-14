@@ -1,5 +1,6 @@
 import { probe } from './hitchprobe.js';
 import { hoofdspeler } from './players.js';
+import { afstandTotDichtstbij } from './coopfoci.js';
 import { dist, isInWater, closestPointOnSegment, pointInPolygon } from './util.js';
 import { trafficSignalsNear, pedestriansMayCross, getTrafficLights } from './trafficlights.js';
 import { isInsideBuilding, isOnRoad, CAR_ROAD_CATS, setPedPose, lineOfSight } from './pedgeom.js';
@@ -235,7 +236,7 @@ export function processPedPlanQueue(world) {
     const nav = ped.nav;
     nav.queued = false;
     if (!nav.pending || ped.state === 'dead') continue;
-    if (dist(ped.x, ped.y, hoofdspeler(world).x, hoofdspeler(world).y) > 220) { nav.pending = null; continue; }
+    if (afstandTotDichtstbij(world, ped.x, ped.y, hoofdspeler(world)) > 220) { nav.pending = null; continue; }
     n++;
     buildRoute(ped, world, nav.pending);
   }

@@ -965,7 +965,7 @@ export function manageTrafficPopulation(world, opts = {}) {
     // real connection) is cleared the same way rather than left oscillating.
     // een bus die ver van zijn lijn is geraakt (een omweg zonder einde) verdwijnt als niemand kijkt (#322)
     const verdwaald = !!v.busRun && Math.hypot(v.x - player.x, v.y - player.y) > 60 && projectOnLine(v.busRun.line, v.x, v.y).d > BUS_VERDWAALD_M;
-    if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || verdwaald || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
+    if (stuckClearable(world, v, focusAfstand(world, v, player)) || verdwaald || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
 
   let count = 0;
@@ -1042,7 +1042,7 @@ export function manageBikePopulation(world, { target = 16, spawnMin = 40, spawnM
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
     if (!v.isBike || v.driver === 'player' || v.missionCar) continue; // F3r: Durk en Douwe van de colonne (M23) zijn geen gewoon verkeer
-    if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
+    if (stuckClearable(world, v, focusAfstand(world, v, player)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
 
   let count = 0;
@@ -1076,7 +1076,7 @@ export function manageScooterPopulation(world, { target = 10, spawnMin = 40, spa
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
     if (!v.isScooter || v.isMotor || v.driver === 'player' || v.missionCar) continue; // F3r: Geesjes scooter in de colonne (M23)
-    if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
+    if (stuckClearable(world, v, focusAfstand(world, v, player)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
 
   let count = 0;
@@ -1107,7 +1107,7 @@ export function manageMotorPopulation(world, { target = null, spawnMin = 50, spa
   for (let i = vehicles.length - 1; i >= 0; i--) {
     const v = vehicles[i];
     if (!v.isMotor || v.driver === 'player' || v.missionCar) continue;
-    if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
+    if (stuckClearable(world, v, focusAfstand(world, v, player)) || focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
   }
   const prof = wijkProfileAt(map, player.x, player.y).key;
   const want = target ?? motorTarget(prof, hourOf(world));

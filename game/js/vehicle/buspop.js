@@ -90,7 +90,7 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
     // buses spawned before the line data had loaded (or before the player came near a line) have no line:
     // out of sight they make room for the line's own buses (#160), else they fill the quota for ever
     if (line && !v.busRun && !v.wrecked && Math.hypot(v.x - player.x, v.y - player.y) > spawnMin * 0.7) { vehicles.splice(i, 1); continue; }
-    if (stuckClearable(world, v, Math.hypot(v.x - player.x, v.y - player.y)) || host.focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
+    if (stuckClearable(world, v, host.focusAfstand(world, v, player)) || host.focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
     // de bron kent deze bus niet meer (bron weg of lang verouderd): gewone spelbus (#922)
     else if (v.isBus && v.liveId != null && liveBussen && !liveBussen.positie(v.liveId)) detachLiveBus(v);
   }
