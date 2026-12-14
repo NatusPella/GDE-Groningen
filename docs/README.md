@@ -486,6 +486,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BUGTRIAGE-30-11-ui.md](<BUGTRIAGE-30-11-ui.md>) | Bugtriage 30-11, cluster ui (ronde 4): #1433, #1297, #1075, #1198, #990, #1021 met oordeel en bewijs. |
 | [BEELD-QA-29-11-wereld.md](<BEELD-QA-29-11-wereld.md>) | Beeld-QA wereld en voertuigen 29-11: wat in het draaiende spel is bekeken (stuurwielen, brug, loket, luchtverkeer), de bevinding over Kist Kees en het ambient verkeer, en wat niet is bekeken |
 - [SOFTLOCK-VRIJ-01-12.md](SOFTLOCK-VRIJ-01-12.md): geen enkele missie kan softlocken: invarianten, vangnet, testdekking en wat niet gedekt is (01-12)
+- [golf14-voertuigen-STAND.md](golf14-voertuigen-STAND.md): Stand golf14-voertuigen (#1664, #1578, #1558, #1514, #1507)
 - [golf10-huizen-STAND.md](golf10-huizen-STAND.md): Stand golf10-huizen (#1409, vervolg op golf9-huizen-huren)
 - [golf10-inbreken-STAND.md](golf10-inbreken-STAND.md): golf10-inbreken: stand (#1401, #1692)
 - [golf10-racen-STAND.md](golf10-racen-STAND.md): golf10-racen: stand (Racen en tuning, pakket 2 "Iets om mee te racen", #1155)
