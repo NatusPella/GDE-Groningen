@@ -189,6 +189,8 @@ async function minigameSmoke(world, check, capture) {
   if (dgStarted) dg.mode('negen');
   check('discgolf: starts', dgStarted && await waitFor(() => dg.state() && dg.state().phase === 'aim', 6000));
   await sleep(1200);
+  await loadSettled(world); // dg.start() verplaatst de speler naar het park: het laadscherm houdt de wereld vast tot het sluit (zoals bij het zwembad)
+  await sleep(600);
   check('discgolf: board shows and the hub claims the input', boardUp() && world.activityGame === 'discgolf' && world.minigameUntil > world.time, JSON.stringify({ board: boardUp(), game: world.activityGame, until: world.minigameUntil, time: world.time, phase: dg && dg.state() && dg.state().phase }));
   capture('mg-discgolf-aim');
   check('discgolf: a throw flies', dg.throwAt(0.95));
