@@ -185,5 +185,22 @@ ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.
   ok(pagina.includes('await acties(s.na)'),'het paginascript draait de na-acties van een scene');
 }
 
+// #1702, #1703: scenes die iets beloven zetten het ook op: een interieur wordt gebouwd (holdInterior), de Euroborg-scenes staan binnen het stadion,
+// de vaarlijn zet een sloep zonder toeval, de heli-demo wordt gecontroleerd en gefilmd, de uitzending wordt gestart.
+{
+  const sc = JSON.parse(read('scripts/beeld/scenes.json')).scenes;
+  const scene = (id) => sc.find((x) => x.id === id) || {};
+  const code = (id) => (scene(id).acties || []).map((a) => a.eval || '').join('\n');
+  for (const id of ['p07-inbraak-deurprompt', 'p07-inbraak-bewoner', 'p07-inbraak-neer']) ok(code(id).includes('IN.holdInterior('), `${id} bouwt het woninginterieur met holdInterior`);
+  for (const id of ['voetbal-euroborg-binnen-oost', 'voetbal-euroborg-binnen-noord']) {
+    const p = scene(id).plek || {};
+    ok(Math.hypot(p.x - 1804.3, p.y - 1458.1) < 20, `${id} staat midden op het veld van de Euroborg (voetbal.js CX, CY), niet erbuiten`, p);
+  }
+  ok((scene('scene-veldvoetbal').plek || {}).landmark === 'Noorderplantsoen', 'scene-veldvoetbal staat in een park');
+  ok(/plek: false/.test(code('p12-vaarlijn')) && /new M\.veh\.Vehicle\(/.test(code('p12-vaarlijn')), 'p12-vaarlijn zet de sloep ook zonder toevalsplek op het water');
+  ok(/if \(!window\.__heliring\.samenDemo\(3\)\) throw/.test(code('samen-heli-gast')) && /cam\(/.test(code('samen-heli-gast')), 'samen-heli-gast controleert de demo en richt de camera op de helis');
+  ok(/__voetbal\.kijk\(/.test(code('golf9-uitzending-zijlijn')), 'golf9-uitzending-zijlijn start de uitzending');
+}
+
 console.log(fails ? `beeld_test: ${fails} FOUT` : 'beeld_test: ok');
 process.exit(fails ? 1 : 0);

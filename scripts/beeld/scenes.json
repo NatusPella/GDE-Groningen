@@ -366,7 +366,7 @@
       },
       "acties": [
         {
-          "eval": "window.__heliring.samenDemo(3)"
+          "eval": "if (!window.__heliring.samenDemo(3)) throw new Error('geen heli-demo: de wereld of het dek ontbreekt');\nfor (let k = 0; k < 30; k++) await advance({ capture: false });\nconst hs = world.vehicles.filter((v) => v.heliRingCar);\nif (!hs.length) throw new Error('geen helis op de startlijn');\nconst cx = hs.reduce((q, v) => q + v.x, 0) / hs.length, cy = hs.reduce((q, v) => q + v.y, 0) / hs.length, cz = hs.reduce((q, v) => q + (v.z || 0), 0) / hs.length;\nconst a = player.angle;\ncam({ x: cx - Math.cos(a) * 24, y: cy - Math.sin(a) * 24, z: cz + 9 }, { x: cx + Math.cos(a) * 12, y: cy + Math.sin(a) * 12, z: cz + 1 }, 60);\nfor (let k = 0; k < 10; k++) await advance({ capture: false });"
         },
         {
           "wacht": 120
@@ -569,7 +569,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const WL = await import('/js/waterlevels.js');\nconst poly = WL.waterPolyAt(world.map, -874, 566, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst bt = M.veh.spawnBoatOnWater(world.map, poly, Math.random);\nif (!bt) throw new Error('geen boot gemaakt');\nbt.perfTemp = true; if (!world.vehicles.includes(bt)) world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(bt.x + 500, bt.y - 300, 'Doel op het water');\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute: ' + JSON.stringify(r && { mode: r.mode }));"
+          "eval": "const WL = await import('/js/waterlevels.js');\nconst poly = WL.waterPolyAt(world.map, -874, 566, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst SLOEP = { name: 'boat', kind: 'sloep', len: 4.4, wid: 1.7, maxSpeed: 10.8, accel: 3.4, brake: 3.6, turnRate: 1.8, color: '#e8e6e0', cabin: '#1c1c1c' };\nlet bt = null;\nfor (let t = 0; t < 30 && !bt; t++) bt = M.veh.spawnBoatOnWater(world.map, poly, Math.random, { model: SLOEP, plek: false });\nif (!bt) { bt = new M.veh.Vehicle(-874, 566, 0, SLOEP); bt.isBoat = true; bt.waterPoly = poly; } // de toevalsplek viel af: zet de sloep zelf op het water\nif (!bt) throw new Error('geen boot gemaakt');\nbt.perfTemp = true; if (!world.vehicles.includes(bt)) world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(bt.x + 500, bt.y - 300, 'Doel op het water');\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute: ' + JSON.stringify(r && { mode: r.mode }));"
         }
       ]
     },
@@ -2296,7 +2296,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); if(!IN.holdInterior(w, gevonden.b)) throw new Error('de woning is niet te bouwen (holdInterior)'); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');"
         },
         {
           "wacht": 90
@@ -2311,7 +2311,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); if(!IN.holdInterior(w, gevonden.b)) throw new Error('de woning is niet te bouwen (holdInterior)'); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);"
         },
         {
           "wacht": 90
@@ -2326,7 +2326,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);\nawait sl(1500); IB.inbraakForceer(w, liveLs(), 'neer'); await sl(1500);"
+          "eval": "const w=(typeof world!=='undefined'?world:window.__debug.world); const IN=await import('/js/interiors.js'); const IB=await import('/js/inbraak.js'); const sl=async(ms)=>{for(let k=0;k<Math.max(1,Math.round(ms/16.7));k++) await advance({capture:false});};\nlet gevonden=null; const p=w.player;\nfor (const r of [50,100,180,300]) { for (const b of w.map.buildingsNear(p.x,p.y,r)) { const rec=IN.planForScene(b); if(rec&&rec.ok&&rec.plan&&rec.plan.kind==='woning'&&rec.plan.frame&&rec.plan.door){ gevonden={b,plan:rec.plan}; break; } } if(gevonden) break; }\nif(!gevonden) throw new Error('geen woning in de buurt van thuis');\nconst fr=gevonden.plan.frame; const buiten=(d)=>[fr.ox+fr.nx*d, fr.oy+fr.ny*d]; const binnen=(d)=>[fr.ox-fr.nx*d, fr.oy-fr.ny*d];\nconst zet=(xy)=>{ p.x=xy[0]; p.y=xy[1]; p.vx=0; p.vy=0; p.angle=Math.atan2(-fr.ny*1,-fr.nx*1); w.camYaw=p.angle; };\nconst liveLs=()=>IN.liveInteriorList().find(l=>l.b===gevonden.b);\nzet(buiten(3.5)); if(!IN.holdInterior(w, gevonden.b)) throw new Error('de woning is niet te bouwen (holdInterior)'); for(let i=0;i<60&&!liveLs();i++) await sl(250);\nif(!liveLs()) throw new Error('de woning werd niet live');\nIB.inbraakForceer(w, liveLs(), 'bewoner'); IB.inbraakForceer(w, liveLs(), 'lockpick'); await sl(500); zet(binnen(3)); await sl(4000);\nawait sl(1500); IB.inbraakForceer(w, liveLs(), 'neer'); await sl(1500);"
         },
         {
           "wacht": 90
@@ -2858,13 +2858,13 @@
       "titel": "Euroborg binnen: vanaf het veld naar de oostelijke tribune met publiek (#1115)",
       "soort": "wereld",
       "plek": {
-        "x": 1797.3,
-        "y": 1554
+        "x": 1804.3,
+        "y": 1458.1
       },
       "cam": [
         0,
         0,
-        22
+        12
       ],
       "kijk": [
         60,
@@ -2888,13 +2888,13 @@
       "titel": "Euroborg binnen: naar de noordelijke tribune (#1115)",
       "soort": "wereld",
       "plek": {
-        "x": 1797.3,
-        "y": 1554
+        "x": 1804.3,
+        "y": 1458.1
       },
       "cam": [
         0,
         0,
-        22
+        12
       ],
       "kijk": [
         0,
@@ -2964,21 +2964,19 @@
     },
     {
       "id": "golf9-uitzending-zijlijn",
-      "titel": "Terpzender Sport: de uitzending vanaf de zijlijn met de balk voor kaarten, wissels en doelpunten (#1179; start via window.__voetbal.kijk, nog niet in beeld bekeken)",
+      "titel": "Terpzender Sport: de uitzending vanaf de zijlijn met de balk voor kaarten, wissels en doelpunten (#1179; start via window.__voetbal.kijk, in de Euroborg; nog niet in beeld bekeken)",
       "soort": "wereld",
       "plek": {
-        "x": 2520.1,
-        "y": -2473.3
+        "x": 1804.3,
+        "y": 1458.1
       },
-      "cam": [
-        -42,
-        8,
-        3.5
-      ],
-      "kijk": [
-        0,
-        0,
-        1.5
+      "acties": [
+        {
+          "eval": "if (!window.__voetbal.kijk(Date.now())) throw new Error('de uitzending startte niet (afgelopen of al een wedstrijd bezig)');"
+        },
+        {
+          "wacht": 240
+        }
       ]
     },
     {
@@ -4253,7 +4251,7 @@
       "titel": "Voetballers op een veldje (#1316)",
       "soort": "wereld",
       "plek": {
-        "landmark": "Grote Markt"
+        "landmark": "Noorderplantsoen"
       },
       "acties": [
         {
