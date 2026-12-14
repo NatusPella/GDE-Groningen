@@ -1,5 +1,6 @@
 import { devWarn } from './devwarn.js';
-import { ademWaarschuwing } from './duikstatus.js'; // #1637
+import { ademWaarschuwing, duikHudModel } from './duikstatus.js'; // #1637, #1689
+import { simHudTik } from './simhud.js'; // de ademmeter staat in de gedeelde strook (#1689)
 import { startLocked } from './startlock.js';
 import { swimDepth } from './swimcam.js';
 import { makeDive, stepDive, maxDiveDepth, DIVE } from './dive.js'; // vrij duiken (#1578)
@@ -767,6 +768,8 @@ export class Player {
     const ademTip = ademWaarschuwing(ademVoor, dv.air); // #1637: de klok van de duik hoorbaar in tekst, op de helft en bij een kwart
     if (ademTip) world.addMessage(ademTip, 2.5, { kind: 'tip' });
     this.diveDepth = dv.depth;
+    const duikModel = duikHudModel(dv);   // #1689: ademmeter en diepte, alleen onder water; alleen op het eigen scherm
+    if (duikModel) { simHudTik(0, duikModel); this.duikHudAan = true; } else if (this.duikHudAan) { simHudTik(0, null); this.duikHudAan = false; }
     this.z += (swimDepth(this.swimTilt, world.time, 0, surfaceLiftAt(map, this.x, this.y)) - dv.depth - this.z) * Math.min(1, dt * 5);
 
     if (world.time >= this.climbScanAt) {
