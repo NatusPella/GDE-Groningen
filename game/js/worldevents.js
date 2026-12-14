@@ -1,5 +1,6 @@
 import { hoofdspeler } from './players.js';
 import { gridItems } from './spatialgrid.js';
+import { spelerNeer } from './spelerneer.js'; // #1605
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { canvasTex, plainBack } from './canvastex.js';
 import { getScene } from './scene3d.js';
@@ -79,7 +80,7 @@ const hourOf = (w) => ((w.clock % 24) + 24) % 24;
 function situation(w) {
   const p = hoofdspeler(w);
   return {
-    cinematic: isCinematicActive(), minigame: isActivityActive(), paused: w.paused, dead: p.dead || w.pendingRespawn,
+    cinematic: isCinematicActive(), minigame: isActivityActive(), paused: w.paused, dead: spelerNeer(w, p),
     indoors: inHomeFlat(), heliRun: !!w.heliRun, pigeon: !!w.pigeonMode, wanted: w.wanted || 0,
     call: typeof document !== 'undefined' && document.body.classList.contains('hud-call-on'),
     mission: isMissionActive(), sideJob: !!(w.sideJob && w.sideJob.active),

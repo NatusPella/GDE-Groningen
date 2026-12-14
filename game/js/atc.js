@@ -8,6 +8,7 @@
 // Samen spelen: local per player (the body of this device, hoofdspeler); every flying player hears his own tower. The heli and
 // plane mission of the opener stays the world's; the guest only gets the tower for his own flight.
 import { hoofdspeler } from './players.js';
+import { spelerNeer } from './spelerneer.js'; // #1605
 import { getSettings } from './settings.js';
 import { lineVoiceFor } from './linevoice.js';
 import { playLineVoice, playRadioJingle } from './audio.js';
@@ -79,7 +80,7 @@ export function updateAtc(dt, w) {
   let on = true;
   try { on = getSettings().luchtverkeersleiding !== false; } catch (e) { on = true; }
   const p = hoofdspeler(w);
-  if (!on || !p || isCinematicActive() || w.pendingRespawn || p.dead) { if (st.queue.length) st.queue = []; hideSub(); st.prev = null; return; }
+  if (!on || !p || isCinematicActive() || spelerNeer(w, p)) { if (st.queue.length) st.queue = []; hideSub(); st.prev = null; return; }
   const c = buildContext(w, p, stationPositions(w), kindIsHeli(p) ? heliRunVariant() : null);
   let chill = false;
   try { chill = getDifficultyLevel() === 'ontspannen'; } catch (e) { chill = false; }
