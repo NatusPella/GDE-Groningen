@@ -102,6 +102,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0050](0050-gelicenseerde-modellen-en-animatiesets.md) | Gelicenseerde mensmodellen en animatiesets (CC0/CC-BY), geen Mixamo | besloten |
 | [0051](0051-een-animatie-state-machine-voor-elke-mens.md) | Eén animatie-state-machine voor elke mens (lagen, IK per state, vier bytes over het netwerk) | besloten |
 | [0052](0052-kleding-als-modulaire-delen-op-het-gedeelde-skelet.md) | Kleding als modulaire delen op het gedeelde skelet, één draw call per mens | besloten |
+| [0053](0053-wolf-als-gevaarlijk-dier.md) | De wolf: een echt gevaarlijk dier zonder getoond geweld | besloten |
 | [0054](0054-claude-api-voor-ontwikkelcontrole.md) | Claude-API voor ontwikkelcontrole: eigen sleutel, harde grens, nooit in het spel | besloten |
 | [0055](0055-anonieme-paginatelling-webversie.md) | Anonieme paginatelling (GoatCounter-pixel) voor alleen de webversie, uit te zetten | besloten |
 | [0056](0056-meldlink-naar-github-issues.md) | Meld-link naar GitHub-Issues: vaste URL zonder spelergegevens, opent in de browser | besloten |
@@ -114,6 +115,7 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0063](0063-live-bussen-host-haalt-op.md) | Live bussen: koppelen op lijnnummer, één speler per sessie vraagt op (nu de host), terugval meteen | voorgesteld |
 | [0064](0064-savegames-in-indexeddb.md) | Bewaarde savegames in IndexedDB, de lopende savegame in localStorage | voorgesteld |
 | [0065](0065-fietser-omver-met-letsel-naar-snelheid.md) | Een fietser omver duwen of slaan: ragdoll met letsel naar snelheid | besloten |
+| [0066](0066-bundelen-gefaseerd-esbuild-optioneel.md) | Bundelen gefaseerd: eerst meten, esbuild als optionele bouwstap | besloten |
 | [0067](0067-live-ov-leesopvraag-constitutie-4.md) | Live treinen en bussen: een openbare leesopvraag, met uitzetter en terugval (constitutie 4) | besloten |
 | [0068](0068-inbreken-geweld-tegen-wakkere-bewoner.md) | Inbreken in woningen: getoond geweld tegen een wakkere bewoner | besloten |
 | [0069](0069-geen-hostrechten.md) | Geen hostrechten: kicken is een stemming van de anderen, uitvoering is geen recht | besloten |
