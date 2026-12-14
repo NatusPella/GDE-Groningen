@@ -2,9 +2,9 @@
 // scripts/multiplayerballon_test.mjs.
 //
 // De manden staan niet in world.vehicles maar in world.balloonCrafts (balloonride.js), dus coopbestuur.js vond er nooit een:
-// een gast kon niet instappen. De regels van de mand zelf staan in vehicle_balloon.js: de piloot is altijd een speler uit het
-// spel dat de ballon bedient (de brander draait bij wie het spel opende), een gast stapt in als PASSAGIER en alleen als er al een
-// piloot in de mand staat; uitstappen kan alleen op de grond.
+// een gast kon niet instappen. De regels van de mand zelf staan in vehicle_balloon.js: wie als eerste in een lege mand stapt is de
+// piloot, ook een gast (zijn eigen knoppen via pilootInvoer; de simulatie draait bij wie het spel host, uitvoering en geen recht, ADR 0069);
+// een tweede speler stapt in als PASSAGIER; uitstappen kan alleen op de grond.
 //
 // Host: ballonGebruik (de E van een gast, via coopbestuur.js bestuurGebruik) zet het lichaam van de gast in de mand (inVeh, zoals
 // meerijden in een auto) en weer eruit; ballonFiguur (coopnet.js stepFigures) houdt hem elke frame in de mand en zet hem eruit als

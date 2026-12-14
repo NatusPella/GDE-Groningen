@@ -152,8 +152,9 @@ const VOERTUIG = {
   // Medeboer bij de kudde werkt ook: E (voeren, melken) voor iedereen, de ervaring naar wie de klus deed, de bonus naar de boer.
   // heli: een vrije helikopter of een vliegtuig bestuurt een gast sinds #525 zelf (vehicleregister.js bestuur 'gast').
   trekker: WERKT, trein: DEELS, heli: WERKT,
-  // G19 (#1460): de ballon. Een gast stapt in als passagier in de mand van wie het spel opende (multiplayerballon.js); de brander blijft bij de opener.
-  ballon: DEELS,
+  // G19 (#1460), ADR 0069 (6f50a44bc): de ballon. Wie als eerste in een lege mand stapt is de piloot en bedient de brander, ook een gast (zijn eigen
+  // knoppen, multiplayerballon.js pilootInvoer); een tweede speler vliegt mee als passagier. Geen hostrecht meer (#1643, audit K10).
+  ballon: WERKT,
 };
 
 // Alleen beeld, lokaal per speler en zonder netwerkbericht; daarom geen status hier (wel een regel in docs/COOP-GAST.md):
@@ -170,9 +171,9 @@ export const TOELICHTING = {
   'activiteit/vaardienst': 'Elke speler kan de Kadedienst varen in een rondvaartboot bij de haven (G); de klaarliggende dienstboot verschijnt alleen bij wie het spel opende.',
   'voertuig/politie': 'Een politieauto, bus of ambulance bestuurt elke speler, ook een dienstwagen die niemand bestuurt; een voertuig dat het verkeer of de politie-AI bestuurt blijft bezet.',
   'voertuig/trein': 'Iedereen kan bij de kaartautomaat een eigen dienst als machinist starten; in de trein van een ander rijd je als passagier mee, zelf besturen niet.',
-  'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
-  'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
-  'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
+  'voertuig/ballon': 'Wie als eerste in een lege mand stapt bedient de brander, ook een gast; een tweede speler vliegt mee als passagier.',
+  'bijbaan/bus': 'Elke speler start de dienst zelf bij het bord; in de bus van een ander zeg je J, stap je in en help je bij een halte met {E} de reizigers instappen.',
+  'bijbaan/lijn': 'Elke speler start de dienst zelf bij het bord; in de bus van een ander zeg je J en stap je in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;

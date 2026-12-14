@@ -436,7 +436,7 @@ uit het propregister (`propregister.js`, gebruik `straat`). Alles is van de were
 
 **Regels.** Er zijn twee busbanen in het vak Bus (`loopbaan.js`). Stadsbus lijn 3 (`sidejob_bus.js`, id `bus`): een vaste route met zes haltes, de deuren gaan vanzelf, het loon is 11 per halte plus 5 per halte op tijd plus een fooi voor comfort. De streekbus (`sidejob_lijn.js`, id `lijn`): een echte lijn uit `busroutes.js`, ook over te nemen vanuit een bus of vanaf een halte, met de deuren met O en knielen met K (`busbestuurhud.js`).
 
-**Samen spelen.** Wie het spel opende start de dienst; een gast zegt J bij Meedoen?. Op lijn 3 rijdt hij mee als passagier en krijgt het rondeloon als hij aan het eind aan boord zit. Op de streekbus wordt wie instapt voordat de bus echt wegrijdt (boven 3 m/s) hulpje: deuren met O, kaartjes met E, het volle loon per halte; wie later instapt rijdt mee als reiziger (`coopbijbaan.js` `BIJBAAN_REGELS`, `buscoop.js`).
+**Samen spelen.** Elke speler start de dienst zelf bij het bord (de host start hem voor een gast); een andere speler zegt J bij Meedoen?. Op lijn 3 rijdt hij mee als passagier en krijgt het rondeloon als hij aan het eind aan boord zit. Op de streekbus wordt wie instapt voordat de bus echt wegrijdt (boven 3 m/s) hulpje: deuren met O, kaartjes met E, het volle loon per halte; wie later instapt rijdt mee als reiziger (`coopbijbaan.js` `BIJBAAN_REGELS`, `buscoop.js`).
 
 **Tests.** `busbestuur_test.mjs`, `coop/buscoop_test.mjs`, `coop/bijbaan_test.mjs`.
 

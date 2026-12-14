@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: de ballon staat op werkt (wie als eerste in een lege mand stapt is de piloot, ook een gast) en de teksten over bus en lijn 3 zeggen niet meer dat alleen wie het spel opende de dienst start; spel, register en docs vertellen hetzelfde.
 - Samen spelen: de prijs van een drift of een Jelle-uitdaging die iemand voor zichzelf speelt gaat niet meer naar de andere spelers; elke speler krijgt zijn prijs in zijn eigen spel.
 - Samen spelen: twee vlieglessen tegelijk delen geen landingsbaan meer; elk lesvliegtuig draagt zijn eigen baan, dus een gast die een les begint of stopt wisselt de baan van een ander niet om.
 - Samen spelen: de beloningskaart van een bijbaan toont de host alleen als hij zelf meedeed (J op Meedoen?).
