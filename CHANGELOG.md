@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het foutrapport zegt nu op welk platform het speelde (desktop, Android-app, of de browser met besturingssysteem en mobiel of niet) in plaats van alleen "browser"; geen volledige user-agent. Samen spelen: geen spelregel, het rapport is per speler (#1610).
 - De downloadknoppen op de keuzepagina van de webversie gaan direct naar het bestand van het platform zodra update/latest.json er een heeft (anders naar de nieuwste uitgave). Niet in beeld gezien. Samen spelen: geen spelregel (#1614).
 - Spel exporteren werkt nu ook op Android: het bestand gaat via het deelblad van het toestel (de download van de webweergave deed niets); zonder deelblad blijft de gewone download. Niet op een toestel bekeken. Samen spelen: de save is van de speler zelf, ook een gast exporteert alleen zijn eigen spel (#1610).
 - Een venster dat niet meer reageert krijgt nu een keuze in het hoofdproces: wachten of het venster opnieuw laden (eerst werd het alleen gelogd). Niet in beeld gezien. Samen spelen: geldt voor elke speler op zijn eigen computer; opnieuw laden sluit alleen de eigen verbinding (#1612).

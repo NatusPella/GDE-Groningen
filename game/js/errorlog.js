@@ -9,6 +9,7 @@
 // Repeats of the same message count up on one entry.
 import { VERSION } from './version.js';
 import { KEYS } from './storagekeys.js';
+import { platformNaam } from './platformnaam.js'; // #1610: Safari, Android-app en desktop uit elkaar
 import { recoveredCounts, devWarn } from './devwarn.js'; // #1653: opgevangen fouten per plek in het rapport
 
 const STORE_KEY = KEYS.errorLog;
@@ -129,7 +130,7 @@ export function errorReport() {
   try { recovered = recoveredCounts(); } catch (e) { devWarn('errorlog', e); /* het rapport blijft werken */ }
   const head = [
     `GDE Groningen ${VERSION} · foutrapport ${new Date().toISOString()}`,
-    `Platform: ${typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.isDesktop ? 'desktop (' + window.gdeDesktop.platform + ')' : 'browser'}`,
+    `Platform: ${platformNaam(typeof window !== 'undefined' ? window : null)}`,
     ctx.step ? `Verhaal: ${ctx.step}` : '',
     ctx.settings ? `Instellingen: ${ctx.settings}` : '',
     ctx.gpu ? `GPU-klasse: ${ctx.gpu}` : '',
