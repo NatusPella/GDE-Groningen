@@ -71,6 +71,10 @@ export const KIND_CLASS = Object.freeze({
 // Wat een lopende speler wegschopt: alles van klasse L (tot 25 kg), één grens voor beide plekken in breakables.js
 // (voorheen 20 kg bij het wandelen over een prop en 20 kg in resolveWalkerProps: één getal, geen verrassing)
 export const WALK_KICK_MASS = IMPACT_CLASSES.L.maxMass;
+// Een parasol van 2,4 m weegt maar 12 kg, maar een voet schopt hem niet om: wat hoger is dan de knie en het middel (1,3 m) schuift een lopende
+// speler alleen opzij (#1660, audit wereldstijl 26). Auto's en kogels breken hem wel (klasse L, breakSpeed 0,6).
+export const WALK_KICK_MAX_H = 1.3;
+export const walkKickable = (p) => !!p && p.mass <= WALK_KICK_MASS && (p.h || 1) <= WALK_KICK_MAX_H;
 
 export const HEDGE_SOFT_H = 1.2;
 export const HEDGE_BRAKE = Object.freeze({ entry: 0.7, top: 6, drag: 14, hold: 0.2 });

@@ -13,7 +13,7 @@ import { rand as rnd } from './rng.js';
 import { SpatialGrid } from './spatialgrid.js';
 import { touchesProp } from './flightrules.js';
 import { buildingAt } from './tileplace.js';
-import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, WALK_KICK_MASS, bodyBudget, BODY_BUDGET } from './impactclasses.js';
+import { defaultsOf, hedgeEntrySpeed, HEDGE_BRAKE, walkKickable, bodyBudget, BODY_BUDGET } from './impactclasses.js';
 import { getSettings } from './settings.js';
 
 // Breakable street props. Owning modules register colliders near the player
@@ -712,12 +712,12 @@ function updateBodies(dt) {
 
 function kickBodies() {
   const pl = hoofdspeler(world);
+  const punten = reachPoints(elkeSpeler(world), pl); // #1661: ook een voertuig van een gast ver van de host schopt losse spullen weg
   for (const b of bodies) {
     if (b.topple || (b.mass > 150 && !b.slide) || b.sinking || world.time < b.kickAt || b.y > 1.8) continue;
     for (const v of world.vehicles) {
       if (v.wrecked || v.isBoat) continue;
-      const dx = v.x - pl.x, dy = v.y - pl.y;
-      if (dx * dx + dy * dy > VEHICLE_RANGE * VEHICLE_RANGE) continue;
+      if (!withinAnyPlayer(punten, v.x, v.y, VEHICLE_RANGE)) continue;
       const sp = Math.abs(v.speed);
       if (sp < 1.5) continue;
       const seg = Math.max(0, v.halfLen - v.halfWid);
@@ -918,7 +918,7 @@ function footKicks() {
   const sp = Math.hypot(vx, vy);
   if (sp < 1.8 || sp > 15) return;
   for (const p of propsNear(pl.x, pl.y, 1.5, _near)) {
-    if (p.mass > WALK_KICK_MASS) continue;
+    if (!walkKickable(p)) continue;
     if (world.pigeonMode && !touchesProp((world.pigeonAlt || 0) - (p.z || 0), p.h || 1)) continue; // a pigeon flying over it
     const c = closestPointOnSegment(pl.x, pl.y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
     const rr = p.r + 0.35;
@@ -930,11 +930,15 @@ function footKicks() {
 
 // --- per-frame --------------------------------------------------------------
 
-function respawnCheck() {
+// Een kapot ding komt pas terug als niemand van de sessie er nog bij in de buurt is (#1661): voorheen telde alleen de hoofdspeler,
+// dus een gast die naast een omgereden lantaarn stond zag hem heel worden zodra de opener ver weg was.
+export function respawnCheck(w = world) {
+  if (w) world = w;
   const pl = hoofdspeler(world);
+  const punten = reachPoints(elkeSpeler(world), pl);
   for (const [key, b] of broken) {
     if (world.time - b.t < RESPAWN_AFTER) continue;
-    if (Math.hypot(b.x - pl.x, b.y - pl.y) < RESPAWN_DIST) continue;
+    if (withinAnyPlayer(punten, b.x, b.y, RESPAWN_DIST)) continue;
     broken.delete(key);
     if (b.restore) b.restore();
   }
@@ -1020,7 +1024,7 @@ export function resolveWalkerProps(x, y, radius, vx = 0, vy = 0, opts = null, ho
     const c = closestPointOnSegment(x, y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
     const rr = p.r + radius;
     if (c.dist2 >= rr * rr) continue;
-    if (kick && p.mass <= WALK_KICK_MASS && sp >= WALK_KICK_SPEED) {
+    if (kick && walkKickable(p) && sp >= WALK_KICK_SPEED) {
       breakProp(p, { vx: vx * 0.9, vy: vy * 0.9, speed: sp * 0.6, lift: 0.5, nx: vx / sp, ny: vy / sp, byPlayer: !!(opts && opts.byPlayer) });
       continue;
     }
