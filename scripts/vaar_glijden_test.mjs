@@ -18,12 +18,12 @@ function maak() {
 }
 const nieuweBoot = (x, y, a) => ({ x, y, angle: a, speed: 6, driftX: 0, driftY: 0, model: { len: 4.4, wid: 1.7 }, halfLen: 2.2, halfWid: 0.85 });
 // vaar zoals drivePlayerBoat: een stap in de vaarrichting, dan de walregel
-function vaar(map, v, stappen, dt = 1 / 60) {
+function vaar(map, v, stappen, dt = 1 / 60, glijden = true) {
   let geblokkeerd = 0;
   for (let i = 0; i < stappen; i++) {
     const px = v.x, py = v.y, pa = v.angle;
     v.x += Math.cos(v.angle) * v.speed * dt; v.y += Math.sin(v.angle) * v.speed * dt;
-    if (!keepBoatOffShore(map, v, px, py, pa)) geblokkeerd++;
+    if (!keepBoatOffShore(map, v, px, py, pa, glijden)) geblokkeerd++;
     v.speed = Math.min(6, v.speed + 3 * dt); // de speler houdt gas
   }
   return geblokkeerd;
@@ -62,6 +62,19 @@ function vaar(map, v, stappen, dt = 1 / 60) {
   const v = nieuweBoot(-200, 0, 0.3);
   const geb = vaar(map, v, 60);
   ok(geb === 0 && v.speed > 5.9, 'in open water remt niets', `geb=${geb} v=${v.speed.toFixed(2)}`);
+}
+// 5. een zelfvarende boot (updateBoatAI, glijden uit) schuift niet langs de wal maar blijft schuin voor de kade hangen: de boot-watchdog ziet dan
+// "vast" (te weinig verplaatst) en laat hem achteruit en een nieuw doel kiezen. Met glijden kroop hij onder de wal door op volle snelheid, de
+// watchdog sprong nooit aan en binnenvaartschepen in de Reitdiephaven kwamen niet weg (barge_test, #1699).
+{
+  const map = maak();
+  const v = nieuweBoot(-30, -20, 0.26);
+  vaar(map, v, 60 * 12, 1 / 60, false);
+  ok(v.y < -5, 'AI-boot zonder glijden: schuin op de kade komt hij niet langs de wal (de watchdog ziet hem vast)', `y=${v.y.toFixed(1)}`);
+  ok(v.x < -1.5, 'en de AI-boot blijft op het water', `x=${v.x.toFixed(2)}`);
+  const g = nieuweBoot(-30, -20, 0.26);
+  vaar(maak(), g, 60 * 12);
+  ok(g.y > 10, 'dezelfde aanvaring mét glijden (speler, standaard) komt wel langs de wal', `y=${g.y.toFixed(1)}`);
 }
 console.log(`vaar_glijden_test: ${n - bad}/${n} ok`);
 if (bad) process.exitCode = 1;
