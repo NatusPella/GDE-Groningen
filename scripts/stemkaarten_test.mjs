@@ -76,6 +76,9 @@ ok(kaart('tammo').taal === 'own', 'Tammo wordt uit de geschreven tekst opgenomen
 
 // 4. overeenkomst met wat al is opgenomen: de stem van een bestaande rol is de stem van zijn clips
 const opgenomen = new Map();
+// Naamgenoten: een padelspeler heet ook Menno (padelprofielen.js, netspelers, stem Charon) en is niet de vrijwilliger van de reddingspost.
+// Die clips tellen niet mee voor de stem van het blad; een nieuwe naamgenoot hoort hier met reden.
+const NAAMGENOTEN = { Menno: ['Charon'] };
 const loop = (d) => {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const f = path.join(d, e.name);
@@ -84,6 +87,7 @@ const loop = (d) => {
       for (const [sleutel, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')))) {
         const sp = sleutel.split('|')[0];
         if (!opgenomen.has(sp)) opgenomen.set(sp, new Map());
+        if ((NAAMGENOTEN[sp] || []).includes(v.voice)) continue;
         opgenomen.get(sp).set(v.voice, (opgenomen.get(sp).get(v.voice) || 0) + 1);
       }
     }
