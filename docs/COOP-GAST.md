@@ -1329,3 +1329,5 @@ Het inbraakquotum (BUIT_PER_DAG) en het loonplafond (loonstapel.js) gelden per s
 Normdekking van de bijbanen (scripts/bijbaan_normdekking_test.mjs, #1648) is een controle op de gegevens, niet op spelgedrag: elke speler, gast of niet, valt onder dezelfde loonnorm.
 
 De dagwissel (game/js/dagwissel.js, #1647) is één drempel voor kalender, kasboek, meubels en voetbalagenda. Elke speler telt de nacht in zijn eigen spel op dezelfde manier; slapen blijft een gezamenlijke stemming (coopgroep.js) en geeft de gast geen eigen drempel.
+
+Laden (#1604 punt 39): de reset bij een lading van gesprekken, radio en treinreizen (lifecycle.js) is lokaal voor de speler die laadt. Een gast die een stand laadt, raakt het gesprek of de rit van een medespeler niet aan.

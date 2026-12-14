@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Laden (#1604): een gesprek onderweg, de ondertitel van de radio en een treinrit van de vorige stand lopen niet meer door in een geladen stand. Je zenderkeuze en wat je al hoorde blijven staan.
 - Tijd (#1647): kalender, kasboek, meubels en voetbalagenda tellen een nieuwe dag nu op dezelfde drempel (de klok springt meer dan vier uur terug). Eerder telde het kasboek en de plant in huis een middagdutje niet mee terwijl de kalender dat wel deed; nu lopen ze gelijk.
 - Bijbaantjes (#1648): een nieuwe controle telt welke banen een loontest tegen de geldnorm hebben (23 van 57); een nieuwe baan zonder dekking maakt de test rood. Voor spelers verandert niets.
 - Bijbaantjes (#1648): de bonussen op een ronde (niveau, reeks, beleid, nachttoeslag, reputatie en loopbaanvak) komen samen niet boven driemaal de ruwe klus uit. Voor wie veel bonussen stapelt scheelt dat; wie normaal speelt merkt niets. De groepsbonus van Samen spelen blijft erbuiten.

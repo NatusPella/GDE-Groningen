@@ -21,6 +21,7 @@ import { playBanterVoice, stopBanterVoice, pauseBanterVoice, voiceBusy } from '.
 import { hold as holdChannel, release as releaseChannel } from './speech.js';
 import { hoofdspeler } from './spelersregister.js'; // wie er praat is de speler achter dit scherm (#446)
 import { KEYS } from './storagekeys.js';
+import { onReset } from './lifecycle.js';
 import { districtAt, createDistrictTracker } from './districtat.js';
 import { banterExchanges, banterLineVoice, storyDataReady } from './storytext.js';
 import { openBank } from './voicebank.js';
@@ -299,6 +300,13 @@ function end() {
   releaseChannel('banter');
   showSub(null);
 }
+
+// #1604 (39): een lading is een andere stand: een lopend gesprek stopt (stem en ondertitel) en de sessietoestand begint schoon. Wat je al hoorde (heard) is voortgang en blijft.
+export function resetBanter() {
+  if (st.talk && world) { try { end(); } catch (e) { st.talk = null; } }
+  st = fresh();
+}
+onReset('load', 'banter', () => resetBanter());
 
 // Cut the talk off. A nabespreking (and the ride talk of the opening, `soon`) keeps the rest (from the cut line) for later.
 function interrupt(reaction) {
