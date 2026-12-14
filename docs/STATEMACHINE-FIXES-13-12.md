@@ -49,9 +49,17 @@ De eerste machine op `statemachine.js` is de beroving (`muggings.js`: rust, appr
 | Nr | Issue |
 | --- | --- |
 | 16, 17, 26, 27, 29 | #1603 (Samen spelen) |
-| 12, 19, 20, 39 (rest) | #1604 (laden en opslaan) |
+| 12, 19 | #1604: bewuste keuzes, zie "Bewust gedrag" hieronder |
+| 20, 39 (rest) | #1604: gedaan in golf14 (bindSlot, reset bij laden) |
 | 23, 25, 33, 36 | #1605 (wereld en figuren) |
 | 22, 30, 31, 32, 37 (rest), 40 | #1606 (invoer, UI en audio) |
+
+## Bewust gedrag (besluit 0.72, #1604)
+
+| Nr | Gedrag | Waarom | Test |
+| --- | --- | --- | --- |
+| 12 | Het loopbaanprofiel staat per speler buiten de save; `getStorySave` leidt er stappen uit af (#431). | Een speler begint een loopbaan zelf; de voortgang is van de speler en niet van een opslagplek (#429). | `loopbaan_test`, `guestsave_behavior_test` |
+| 19 | Gezocht wordt nooit bewaard: elke lading begint rustig. | Ontwerp "niet te snel politie": een lading mag geen vlucht herstarten of een aanhouding laten wachten. | `gezocht_laden_test` |
 
 ## Samen spelen
 
