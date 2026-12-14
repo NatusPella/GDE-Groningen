@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Voertuigen (#1664): de tabel over zelf rijden in Samen spelen zegt nu hetzelfde als het spel: een politieauto, bus of ambulance bestuurt elke speler, de trein, escortwagen, kart en het politiepaard niet; een test houdt de regel per model, de weigering en de tabel gelijk.
 - Inbreken (#1401): breken twee spelers tegelijk in dezelfde woning in, dan pakt niemand de buit dubbel: wat de een meeneemt, ligt er voor de ander niet meer. Je houdt wat je zelf pakt. Voor elke speler hetzelfde, ook voor een gast.
 - Inbreken (#1401): de buren onthouden je. Belt een bewoner de politie, dan raakt dat je naam in die buurt; wie daar vaker wordt betrapt krijgt een diepere deuk (en dus minder winkelkorting). Dat is per speler: een medespeler merkt er niets van.
 - Inbreken (#1401): een medespeler die buiten uitkijkt (H) vindt de inbreker nu ook als die diep in het pand staat.

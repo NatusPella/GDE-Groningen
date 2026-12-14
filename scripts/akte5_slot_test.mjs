@@ -121,6 +121,12 @@ for (const id of F) {
 ok(SPECS.F3.set === 'omakeuken' && !SPECS.F3.cast.beppe && SPECS.F3.cast.trijntje && SPECS.F3.cast.mem, 'F3: Oma Trijntje en Mem in de keuken, Beppe niet meer');
 ok(Object.keys(SPECS.F4.cast).filter((k) => /^rij\d/.test(k)).length >= 5 && SPECS.F4.cast.mem && SPECS.F4.cast.jelle, 'F4: een rij met Jelle achteraan en Mem aan zijn arm');
 ok(Object.values(SPECS.F5.duo).every((d) => d.sit > 0) && Object.values(SPECS.F5.props).some((p) => p.kind === 'deken'), 'F5: ze zitten naast elkaar, met een deken');
+// #1507: ze zitten OP de kratten: elk krat staat op de plek van een zittende figuur en de zithoogte is de bovenkant van de doos (0,38 m, deksel 0,40 m)
+{
+  const kratten = Object.values(SPECS.F5.props).filter((p) => p.kind === 'doos');
+  const zitten = Object.values(SPECS.F5.duo).every((d) => kratten.some((p) => Math.hypot(p.at[0] - d.at[0], p.at[1] - d.at[1]) < 0.05) && d.sit >= 0.36 && d.sit <= 0.44);
+  ok(kratten.length === 2 && zitten, 'F5: elke zittende figuur zit op een krat van 0,38 m (zithoogte binnen 4 cm van de bovenkant)');
+}
 ok(Object.values(SPECS.F6.props).some((p) => p.kind === 'kaart') && Object.values(SPECS.F6.props).some((p) => p.kind === 'snackwagen'), 'F6: de kaart ligt op het luik van de snackwagen');
 
 // --- props en modellen bestaan --------------------------------------------------------------------------------------------------
