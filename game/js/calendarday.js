@@ -14,6 +14,7 @@ import { isCinematicActive } from './cinematics.js';
 import { isTrailerRunning } from './trailerstate.js';
 import { playerBusy } from './busy.js';
 import { ochtendKaart } from './ochtendkaart.js'; // #1623
+import { slaapDagStaat } from './dagstaatbed.js'; // #1683: de dagstaat bij het bed
 
 import { NACHT_SPRONG, nachtVoorbij } from './dagwissel.js'; // #1647: één drempel voor kalender, kasboek, meubels en voetbalagenda
 const NIGHT_JUMP = NACHT_SPRONG;
@@ -87,6 +88,8 @@ export function noteSleep(w, fromHour, toHour) {
   ledgerNacht(getLedger(), fromHour, toHour); // #1647: het kasboek en zijn dagquota tellen dezelfde nacht
   const c = state(w);
   if (!sleepAddsDay(fromHour, toHour, NIGHT_JUMP)) return;
+  const staat = slaapDagStaat(w); // #1683: wat je vandaag deed, één keer per nacht
+  if (staat && typeof w.addMessage === 'function') w.addMessage(staat.tekst, 6, { kind: 'tip' });
   const was = c.day;
   c.day = clampDay(c.day + 1, boundsFresh());
   if (c.day !== was) dayChanged(c.day, was);

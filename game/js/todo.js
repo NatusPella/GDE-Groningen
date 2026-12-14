@@ -56,6 +56,7 @@ import { samenWaarschuwing } from './coopstatus.js';
 import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
 import { snackSpaardoel } from './snackketen.js'; // S12: de volgende snackbar als spaardoel
+import { safehuisDoelHook } from './dagstaatbed.js'; // #1683: een eigen safehouse als spaardoel
 import { akteDoelen, thuisDoelen } from './spaardoelakten.js'; // golf 3 (p29): een voertuig per akte om voor te sparen
 import { VEHICLE_STOCK } from './shopdata.js';
 import { getOwnedEntries } from './shops.js';
@@ -686,15 +687,16 @@ function spaardoelItems(world) {
   try { const s = snackSpaardoel(); if (s) extra = [s]; } catch (e) { extra = []; }
   try { const p = storyGateProgress(); extra = extra.concat(akteDoelen({ akte: (p && p.partNow) || null, vehicles: VEHICLE_STOCK, eigen: getOwnedEntries().map((o) => o.key) })); } catch (e) { extra = extra || []; }
   try { extra = extra.concat(thuisDoelen({ meubels: furnitureCatalog(), eigen: furnitureOwned().map((f) => f.id) })); } catch (e) { extra = extra || []; }
+  try { extra = extra.concat(safehuisDoelHook.haal()); } catch (e) { extra = extra || []; }
   const d = kiesSpaardoel({ geld: world.money, eigen: eigenTypen(bd), open: revealOpen(WORLD.land), extra });
   if (!d) return [];
-  const snack = d.id === 'snackbar', voertuig = d.id.startsWith('voertuig:'), thuis = d.id.startsWith('meubel:');
+  const snack = d.id === 'snackbar', voertuig = d.id.startsWith('voertuig:'), thuis = d.id.startsWith('meubel:') || d.id.startsWith('safehuis:');
   return [{
     key: 'sp:' + d.id, group: 'loopbanen', icon: 'landmark', title: `Sparen voor: ${d.naam}`, status: '', medal: null,
     meta: `${euro(d.prijs)} · nog ${euro(d.nog)}`, record: `${d.pct}%`, goal: null,
     // menu-meta 0.70: geen doodlopende rij; de machine koop je onder Land en bedrijf, een snackbar aan de toonbank (geen scherm)
     goto: snack || voertuig || thuis ? null : { tab: 'boerderij', label: 'Naar Land en bedrijf' },
-    detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : thuis ? 'Spaardoel · thuis' : voertuig ? 'Spaardoel · voertuig' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
+    detail: { kicker: snack ? 'Spaardoel · Kroketkoning' : thuis ? (d.id.startsWith('safehuis:') ? 'Spaardoel · safehouse' : 'Spaardoel · thuis') : voertuig ? 'Spaardoel · voertuig' : 'Spaardoel · boerderij', text: d.waar, rows: [['Prijs', euro(d.prijs)], ['Nog nodig', euro(d.nog)]] },
   }];
 }
 
