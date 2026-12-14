@@ -12,7 +12,7 @@ const STATE_WORD = { own: 'Van jou', claimed: 'Medespeler' };
 // player: { x, y }; bezit: uit bezit.js; index: { parcels, buildings } uit parcelindex.js (mag ontbreken); claims: [{ id, name, color }] van medespelers;
 // labelOf(id) -> { name, sub } voor een eigen perceel (naam en stand); geeft een gesorteerde lijst { key, kind, x, y, label, sub, state, color, d }.
 // woningen: de gehuurde en gekochte woningen van de speler zelf (woningMarkers in bezitwoningen.js) als { id, x, y, h, label, sub }; een bord met 'Hoofdwoning' of 'Huurwoning'.
-export function planMarkers({ player, bezit, index = null, claims = [], labelOf = null, radius = MARKER_RADIUS, max = MAX_MARKERS, woningen = [] } = {}) {
+export function planMarkers({ player, bezit, index = null, claims = [], labelOf = null, radius = MARKER_RADIUS, max = MAX_MARKERS, woningen = [], buildingClaims = [] } = {}) {
   const out = [];
   if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.y) || !bezit) return out;
   const near = (x, y) => { const d = Math.hypot(x - player.x, y - player.y); return d <= radius ? d : -1; };
@@ -40,6 +40,15 @@ export function planMarkers({ player, bezit, index = null, claims = [], labelOf 
       const d = near(b.x, b.y);
       if (d < 0) continue;
       out.push({ key: 'b:' + osm, kind: 'building', x: b.x, y: b.y, h: b.h || 6, label: 'Van jou', sub: (bezit.bstate[osm] && bezit.bstate[osm].kind) || 'pand', state: 'own', color: null, d });
+    }
+    // Panden van medespelers (pd:-claims, #1100): dezelfde paal, met hun naam en kleur; een pand dat ook van jou is blijft 'Van jou'.
+    for (const cl of buildingClaims) {
+      if (!cl || !Number.isSafeInteger(cl.osm) || bezit.buildings.has(cl.osm)) continue;
+      const b = index.buildings.byId(cl.osm);
+      if (!b) continue;
+      const d = near(b.x, b.y);
+      if (d < 0) continue;
+      out.push({ key: 'cb:' + cl.osm, kind: 'building', x: b.x, y: b.y, h: b.h || 6, label: `Van ${cl.name}`, sub: STATE_WORD.claimed, state: 'claimed', color: cl.color || null, d });
     }
   }
   for (const w of woningen) {
@@ -77,10 +86,10 @@ export function needsReplan(last, now, version) {
 }
 
 // De versie van wat de markeringen beïnvloedt: aantallen en een som over de id's; goedkoop genoeg voor elk beeld.
-export function bezitVersion(bezit, claims = [], extra = 0) {
+export function bezitVersion(bezit, claims = [], extra = 0, buildingClaims = []) {
   let n = 0, s = 0;
   for (const id in bezit.parcels) { n++; s = (s + id.charCodeAt(id.length - 1) * 3 + id.charCodeAt(1)) | 0; }
-  return (n * 31 + bezit.buildings.size * 17 + claims.length * 7 + s + extra) | 0;
+  return (n * 31 + bezit.buildings.size * 17 + claims.length * 7 + buildingClaims.length * 13 + s + extra) | 0;
 }
 
 // ---- de grenslijn van je percelen (#1100): de omtrek van de vorm zelf, als dunne lijn op de grond ----
