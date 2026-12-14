@@ -566,6 +566,30 @@
       "term": "run",
       "ctx": "Ik run niks",
       "why": "al ingesproken regel: verandert niet zonder akkoord van de eigenaar en een nieuwe opname (docs/WOORDENLIJST.md, Uitzonderingen) (de lijn \"Ik run niks\" van de schipper)"
+    },
+    {
+      "rule": "merk",
+      "term": "Android",
+      "file": "platformnaam.js",
+      "why": "foutrapport (#1610): de naam van het besturingssysteem of de browser uit de user-agent, voor de ontwikkelaar die het rapport leest; geen speltekst, geen reclame, geen parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Windows",
+      "file": "platformnaam.js",
+      "why": "foutrapport (#1610): de naam van het besturingssysteem of de browser uit de user-agent, voor de ontwikkelaar die het rapport leest; geen speltekst, geen reclame, geen parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Linux",
+      "file": "platformnaam.js",
+      "why": "foutrapport (#1610): de naam van het besturingssysteem of de browser uit de user-agent, voor de ontwikkelaar die het rapport leest; geen speltekst, geen reclame, geen parodie"
+    },
+    {
+      "rule": "merk",
+      "term": "Firefox",
+      "file": "platformnaam.js",
+      "why": "foutrapport (#1610): de naam van het besturingssysteem of de browser uit de user-agent, voor de ontwikkelaar die het rapport leest; geen speltekst, geen reclame, geen parodie"
     }
   ]
 }
