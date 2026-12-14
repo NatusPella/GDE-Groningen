@@ -1327,3 +1327,5 @@ Voetgangers en vastgelopen verkeer rekenen met de afstand tot de dichtstbijzijnd
 Het inbraakquotum (BUIT_PER_DAG) en het loonplafond (loonstapel.js) gelden per speler: een gast telt zijn eigen buit per speldag (het kasboek van die speler) en zijn eigen loonstapel. Niemand krijgt een hostrecht of een hostkorting; de groepsbonus (groepsbonus.js) blijft erbuiten en schaalt voor iedereen gelijk. Dekking: scripts/inbraak_test.mjs en scripts/loonstapel_test.mjs.
 
 Normdekking van de bijbanen (scripts/bijbaan_normdekking_test.mjs, #1648) is een controle op de gegevens, niet op spelgedrag: elke speler, gast of niet, valt onder dezelfde loonnorm.
+
+De dagwissel (game/js/dagwissel.js, #1647) is één drempel voor kalender, kasboek, meubels en voetbalagenda. Elke speler telt de nacht in zijn eigen spel op dezelfde manier; slapen blijft een gezamenlijke stemming (coopgroep.js) en geeft de gast geen eigen drempel.

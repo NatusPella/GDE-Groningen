@@ -15,7 +15,8 @@ import { isTrailerRunning } from './trailerstate.js';
 import { playerBusy } from './busy.js';
 import { ochtendKaart } from './ochtendkaart.js'; // #1623
 
-const NIGHT_JUMP = 4;
+import { NACHT_SPRONG, nachtVoorbij } from './dagwissel.js'; // #1647: één drempel voor kalender, kasboek, meubels en voetbalagenda
+const NIGHT_JUMP = NACHT_SPRONG;
 const CARD_FROM = 6, CARD_UNTIL = 22;
 // a new game or a load first belongs to the story
 const CARD_GRACE = 45;
@@ -72,7 +73,7 @@ export function updateCalendar(dt, w) {
   const was = c.day;
   // #1297: een scène, missie of de fotomodus die de klok zelf zet (w.klokGezet) is geen nacht; slapen en reizen melden zich zelf of lopen vooruit
   if (w.klokGezet) { w.klokGezet = false; prevClock = null; }
-  if (prevClock != null && prevClock - h > NIGHT_JUMP) c.day++;
+  if (nachtVoorbij(prevClock, h)) c.day++;
   prevClock = h;
   c.day = clampDay(c.day, boundsCached());
   if (c.day !== was) dayChanged(c.day, was);

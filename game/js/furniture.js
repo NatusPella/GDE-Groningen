@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { buildProductMesh } from './shopmodels3d.js';
+import { nachtVoorbij } from './dagwissel.js';
 import { openShopMenu, closeShopMenu } from './shopui.js';
 import { unlockAchievement } from './achievements.js';
 import { getEierballen } from './achievementtracker.js';
@@ -408,7 +409,7 @@ function newDay() {
 export function updateFurniture(dt, w) {
   world = w;
   const h = ((w.clock % 24) + 24) % 24;
-  if (prevHour != null && h < prevHour - 12) newDay();
+  if (nachtVoorbij(prevHour, h)) newDay(); // #1647: dezelfde drempel als de kalender (dagwissel.js)
   prevHour = h;
 }
 
