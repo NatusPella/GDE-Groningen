@@ -581,7 +581,7 @@ export function startClient(world, transport, info, opts = {}) {
   const charWens = wens && !cleanFigure(wens) ? wens : undefined; // Tammo of Tessa is geen figuur uit de vaste lijst van plekken
   const session = new ClientSession(transport, { info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
-  world.coopInbraakStuur = (a, s) => gastInbraak(world, a, s); // #1401
+  world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
   world.coopSorryStuur = (geld) => gastSorry(world, geld); // #1692
   world.coopUitkijkStuur = (a) => { const n = world.coopNet; return !!n && n.role === 'client' && !!n.joined && n.session.sendEvent({ k: 'uitkijk', a: a === 'af' ? 'af' : 'waar' }) !== false; }; // #1401
   const p = hoofdspeler(world);
@@ -719,9 +719,9 @@ function figUit(world, fig) {
 }
 // E van de 3e of 4e speler: instappen als de gastheer in een voertuig zit met een vrije plek dichtbij, of uitstappen als het bijna stilstaat
 // #1401: een gast meldt zijn inbraak aan de host: 'open' (slot open), 'neer' (bewoner neergeslagen), 'politie' (de bewoner belde: zijn eigen gezocht-niveau).
-export function gastInbraak(world, a, seed) {
+export function gastInbraak(world, a, seed, plek) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
-  return n.session.sendEvent(inbraakEvent(a, seed));
+  return n.session.sendEvent(inbraakEvent(a, seed, plek));
 }
 // #1401: een seintje van een uitkijk (plek 0 is de host zelf): de host zoekt de inbrekers in de buurt en stuurt het door; een gast dient het in via het event 'uitkijk'.
 export function uitkijkVerwerk(world, van, body) {
@@ -1904,7 +1904,7 @@ export function handleEvent(world, body, van = 0) {
       const fig = figures(world)[van];
       return figureSit(world, fig, body.a === 'op' ? 'op' : 'zit', { isFree: (x, y) => (typeof world.zitVrij === 'function' ? world.zitVrij(x, y, fig) : true), meld: (t) => { if (world.coopMeld) world.coopMeld(van, t); } });
     }
-    case 'inbraak': return !!n && n.role === 'host' && verwerkInbraak(world, van, body, { zetWantedVan, wantedVan }); // #1401: een gast brak in; een nieuw bericht, een oude gastheer negeert het
+    case 'inbraak': return !!n && n.role === 'host' && verwerkInbraak(world, van, body, { zetWantedVan, wantedVan, pos: (s) => figures(world)[s] || null }); // #1401: een gast brak in; een nieuw bericht, een oude gastheer negeert het
     case 'sorry': { // #1692: een gast zegt sorry tegen de bellende getuige van de host; plek, geld en sterren zijn die van de gast, de host betaalt niets
       if (!n || n.role !== 'host' || van < 1) return false;
       return !!sorryHost(world, van, body, { lichaam: figures(world)[van], wantedVan: (w, s) => wantedVan(w, s), sust: typeof world.coopGetuigeSust === 'function' ? world.coopGetuigeSust : null, stuur: (s, b) => { try { n.hub.announce(b, s); } catch (e) { devWarn('coopnet', e); /* gast weg */ } } });
