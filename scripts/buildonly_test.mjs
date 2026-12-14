@@ -22,6 +22,7 @@ const KEEP = {
   'homebase.js': 'verhaal-epic (#1121): thuis per verhaalstap; de koppeling aan home.js, slapen, de kast en de interieurs volgt zodra epic-interieurs en epic-kleding gemerged zijn',
   'voetbalclub_bezit.js': 'voetbalcarrière (#1131): de koppeling met Bezit (clubeigendom) volgt in de epic Bezit',
   'voetbalsamen.js': 'voetbalcarrière (#1131): de koppeling met Samen spelen (beloning per speler) volgt',
+  'beginschermwenk.js': 'web op de telefoon (#1610): de pure beslissing voor de beginschermwenk als logica met test (scripts/beginschermwenk_test.mjs); de kaart in de aanroeper volgt',
   'cooproles.js': 'coop (#95) wordt nog aangesloten',
   'coopstate.js': 'coop (#95) wordt nog aangesloten',
   'treincoop.js': 'coop (#444): de rollen in de trein, wordt nog aangesloten op de coöp-laag',

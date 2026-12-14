@@ -209,6 +209,7 @@ function loadRadio({ document: doc } = {}) {
     RADIO_HOST: 'Geesje',
     RADIO_GRUNN: { ident: ['x'], news: ['x'], ads: ['x'], traffic: ['x'], weatherRain: ['x'], weatherSun: ['x'], cows: ['x'], rikus: ['x'] },
     KERMIS_NEWS: 'kermis',
+    onReset: () => {},
     talkActive: () => false,
     playerBusy,
     radioMayTalk: () => true,
