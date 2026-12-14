@@ -68,6 +68,7 @@ import { SETS, setKeyFor, parsePiece } from './clothingdata.js';
 import { shopSections, wardrobeSections, fittingSections, outfitMessageFor } from './clothingpanel.js';
 import { clothingSfx } from './clothingsfx.js';
 import { sfxEvent } from './sfx/haken.js';
+import { SCRATCH, LOTTERY, SCRATCH_SMALL } from './gokdata.js'; // #1648: de gokrijen als pure data met een normtest
 import { tikEigenSlaap, vergeetSlaap, isEigenSlaap } from './eigenslaap.js'; // verre eigen voertuigen slapen in (#1043)
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
 import { munitieWinst, munitiePrijs, gunResale, vestResale } from './ammorules.js'; // een bijna vol magazijn kost evenredig
@@ -1839,9 +1840,6 @@ export function vehicleSections(world, type, shop) {
   return sections;
 }
 
-const SCRATCH = [[0.002, 500], [0.018, 50], [0.08, 15], [0.2, 5]];
-const LOTTERY = [[0.004, 2500], [0.05, 200]];
-const SCRATCH_SMALL = [[0.01, 150], [0.06, 10], [0.2, 2]];
 const HEADLINES = [
   'Martinitoren staat nog steeds scheef, zegt niemand',
   'Duif steelt eierbal op de Vismarkt, dader voortvoluchtig',

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het Duivenkraslot betaalde gemiddeld meer uit dan het kostte (2,50 euro verwachting op 2 euro inleg): de kansen zijn aangepast, zodat elke kraskaart en elk lot gemiddeld minder uitbetaalt dan de inleg. Gokken is plezier, geen geldkraan; elke speler trekt zelf, dus er verandert niets aan Samen spelen (#1648).
 - Slapen is geen tijdmachine meer: een nacht slapen, een treinrit of een cheat laat de akker niet in seconden rijpen en tikt geen passief inkomen door; alleen echt gespeelde tijd telt voor de boerderij. Een dutje tot de volgende ochtend telt wel als nieuwe dag in het kasboek, maar ververst de dagquota (heler, geldwagen, Beppe, Fjord-bonus) pas na minstens drie minuten echte speeltijd. Samen spelen: elke speler heeft zijn eigen boerderij en kasboek; een gast die de klok van de gastheer volgt krijgt dezelfde regel, dus niemand verdient sneller door te slapen (#1647).
 - AGENTS.md: de zichtbaarheid van de repo volgt de huidige situatie (publiek, Pages aan); de oude regel dat de repo privé was bij de geheimenscan is eruit (besluit 16).
 - Tekstbesluiten: de sticker FCG heet nu DNL en de flyer Vera heet Marit (geen mogelijk echte namen meer), de meldknop zegt "Fout of idee? Meld het ons" en "Melden" zonder merknaam, en de Enter-toets staat als Enter op het toetsplaatje (Spatie bleef al Spatie). Samen spelen: voor iedere speler gelijk, alles lokaal en zonder hostrecht.
