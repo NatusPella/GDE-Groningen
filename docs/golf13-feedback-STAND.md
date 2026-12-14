@@ -7,7 +7,7 @@ De volledige tabel per issue staat in [golf13-feedback-TABEL.md](golf13-feedback
 
 1. Tabel per hertest-issue (640): bewijs in git (commits die het nummer noemen), in tests (`scripts/*_test.mjs` met het nummer), in de changelog en of de laatste comment zegt dat het nog niet in beeld is bekeken.
    - 564 aanwezig met code en test of changelog; 55 alleen een commit (geen test, geen changelog); 1 alleen de changelog; 20 zonder nummer in commit, test of changelog.
-   - Van die 20 heb ik er 10 gelezen (#1186, #1177, #551, #550, #549, #548, #546, #545, #544, #543): allemaal opgelost of niet te reproduceren, met bewijs in de sluitcomment (commit of test van een ander nummer, zoals #463). De overige 10 staan hieronder bij volgende stappen.
+   - Van die 20 heb ik de sluitcomment van allemaal gelezen: 18 zijn opgelost of niet te reproduceren, met bewijs in de comment (commit of test van een ander nummer, vooral de #463-ronde: #541 camera_mobiel_test, #542 hud_layout_test, #538 vliegschool_stand_test, #536 busui_test, #535 bus_hobbel_test, #534 viewdist_test). #451 is besloten niet te bouwen (tekst- en voicechat: voorwaarde "makkelijk en gratis" niet gehaald) en #551 is een ontwerpkeuze (speedboot in het verkeer). #533 (onzichtbare muren en de sluis) staat gesloten terwijl de laatste comment zegt "niet bekeken" en "issue blijft open": dat is de enige echte kandidaat voor heropenen en heeft nu het label wacht-beeld.
 2. Label `wacht-beeld` gezet op 240 gesloten hertest-issues waar de laatste comment letterlijk "nog niet bekeken" of "wacht op beeld" zegt en er commit of test is (geen sluiting of heropening). Lijst: zie de kolom "Wacht beeld" in de tabel.
 3. Checklistpunten (319 niet afgevinkt in gesloten issues, 295 na aftrek van punten die naar gesloten subissues wijzen): 26 punten verwijzen naar subissues (24 daarvan gesloten); de rest is vooral #434 tot en met #438 (131 punten, playtest 23-10) en #985 (52 punten, UX-audit). Steekproef: van #985 zijn 1323, 1324, 1337, 1342, 1344, 1348 aantoonbaar in de code opgelost (settings.js `KEEP_ON_RESET`, hud_panel.js leest de gebonden toets, spullen.js tellers, geen "Enter (of E)" meer); van #434 tot en met #438 is 0530 (scenerest.js meldt dubbele regels niet opnieuw) en 0623 (cooproles.js is in gebruik) opgelost. De punten zijn dus vooral onaangevinkt, niet onopgelost.
 4. Echt ontbrekend en nu gebouwd (3 kleine fixes, test `scripts/feedback_hercontrole_test.mjs`, 6 controles):
@@ -22,7 +22,7 @@ Niets.
 
 ## VOLGENDE STAPPEN
 
-1. De 10 ongelezen issues zonder nummer in commit of test lezen en bevestigen: #541, #542, #538, #536, #535, #534, #533, #472, #467, #451.
+1. #533 (gesloten, maar de plekken bij het loket Middenstad-Oost en de sluis zijn nooit bekeken): in beeld controleren en dan sluiten of heropenen; dat besluit de coördinator.
 2. De 55 issues die alleen een commit hebben (zie tabel, status "zwak") een bronscan of pure test geven of het bewijs in een comment zetten.
 3. De 295 checklistpunten per punt controleren, te beginnen bij #985 (52) en #434 tot en met #438 (131): per punt een code- of testverwijzing, of een eigen issue. Daarna de vakjes afvinken (coördinator).
 4. Alleen-beeld-controle: de 240 `wacht-beeld`-issues in een speelronde (mens of spelbot) bekijken; groeperen op de twintig meest herhaalde klachten (voorstel in #1668).
