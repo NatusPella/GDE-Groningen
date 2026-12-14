@@ -85,6 +85,7 @@ import { getSettings, onSettingsChange } from './settings.js';
 import { canvasPx } from './a11ylogic.js';
 import { wantsTeleport, plekNaam } from './kaartteleport.js';
 import { ALLEEN_EIGEN_SPEL } from './coopgast.js';
+import { reisVerzoek } from './multiplayerreis.js'; // een gast reist en teleporteert zelf (golf12, #1563)
 import { DEV } from './devflags.js';
 import { getGoal, setGoal, clearGoal, missionOnMap, stageNavPoint } from './goal.js';
 import { resolveNavTargets, snapshotFromWorld, distanceFor, compactDistance, navColor, GLYPH } from './navtarget.js';
@@ -2662,7 +2663,12 @@ function updateTooltip(sx, sy, type = state.pointerType) {
 // rijden of meerijden.
 function teleportTo(world, target) {
   if (!world.cheatActions) return;
-  if (world.coopRole === 'client' && world.coopNet) { world.addMessage(ALLEEN_EIGEN_SPEL, 3); return; } // (#388)
+  if (world.coopRole === 'client' && world.coopNet) { // een gast verplaatst alleen zijn eigen lichaam (golf12, #1563): wie het spel opende zet hem neer, gratis, de anderen blijven staan
+    if (!reisVerzoek(world, target, 0)) { world.addMessage(ALLEEN_EIGEN_SPEL, 3); return; }
+    if (state.teleport) setMapTeleport(false);
+    if (closeHandler) closeHandler(); else closeMap();
+    return;
+  }
   if (!world.cheatActions.teleport(target.x, target.y, target.name)) return;
   if (state.teleport) setMapTeleport(false);
   if (closeHandler) closeHandler();
