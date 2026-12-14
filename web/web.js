@@ -242,6 +242,27 @@
     (document.body || document.documentElement).appendChild(b);
   }
   previewBadge();
+  // #1610: een nieuwe uitgave neemt de pagina over terwijl het spel draait (skipWaiting en claim in sw.js): bestanden die het spel daarna
+  // nog laadt komen uit de nieuwe bouw, naast de oude die al draait. Een pagina die al onder een worker stond zegt dat één keer,
+  // zodat de speler zelf herlaadt (het spel bewaart zijn stand). Bij een eerste bezoek is er geen oude bouw en komt er niets.
+  const NIEUW_MESSAGE = 'Er is een nieuwe versie van het spel. Sla op en laad de pagina opnieuw om hem te gebruiken.';
+  function nieuweVersieMelding() {
+    const sw = navigator && navigator.serviceWorker;
+    if (!sw || !sw.controller || typeof sw.addEventListener !== 'function') return;
+    sw.addEventListener('controllerchange', () => {
+      if (window.__gteWeb.nieuweVersie) return;
+      window.__gteWeb.nieuweVersie = NIEUW_MESSAGE;
+      const b = document.createElement('div');
+      b.id = 'gde-nieuwe-versie';
+      b.setAttribute('role', 'status');
+      b.textContent = NIEUW_MESSAGE;
+      b.title = 'Klik om te sluiten.';
+      b.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483000;max-width:90vw;padding:8px 14px;font:15px var(--ds-font-zeef-tekst);text-align:center;color:var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier);border:2px solid var(--ds-c-ink-inkt);cursor:pointer';
+      b.addEventListener('click', () => b.remove());
+      (document.body || document.documentElement).appendChild(b);
+    });
+  }
+  nieuweVersieMelding();
   if (OPUS_ONLY && !OPUS) soundNotice();
   const s = status();
   if (s) s.textContent = 'Opstarten…';
