@@ -116,6 +116,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [golf12-vaarbugs-STAND.md](<golf12-vaarbugs-STAND.md>) | Overdracht. Stand van golf 12, vaarbugs: de elfbruggenrace (#1699) en de woonboot (#1700). |
 | [golf13-huizen-STAND.md](<golf13-huizen-STAND.md>) | Overdracht. Stand van golf 13, huizen: woningkaart en woningbord (#1409), vervolg op golf 10. |
 | [golf13-inbreken-STAND.md](<golf13-inbreken-STAND.md>) | Overdracht. Stand van golf 13, inbreken (#1401): buurtreactie en Samen spelen. |
+| [golf14-ui-wereld-STAND.md](<golf14-ui-wereld-STAND.md>) | Overdracht. Stand van golf 14, ui en wereld (#1552, #1554, #1509, #1201, #1076, #917): wat er al staat, wat beeld vraagt. |
 | [INPUT-LATENTIE.md](<INPUT-LATENTIE.md>) | Meetmethode en budget voor input-latentie (toets tot eerste frame met positieverandering), met de gemeten p50/p95. |
 | [INCLUSIEVE-TAAL.md](<INCLUSIEVE-TAAL.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/ui-taal.md`](../.specs-fire/standards/… |
 | [INVULBLAD-EIGENAAR.md](<INVULBLAD-EIGENAAR.md>) | Stand: 19 oktober 2026. Niets is verstuurd, geüpload of ingesteld. Dit blad |
