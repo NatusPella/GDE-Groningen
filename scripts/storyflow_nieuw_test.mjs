@@ -13,6 +13,8 @@
 process.env.GDE_NIEUW_VERHAAL = '1';
 import fs from 'node:fs';
 import './node3d.mjs';
+// setMissionProgress -> stopTalk bouwt de ondertitelbalk (storytalk.js): die hangt aan document.body, dat de stub leeg laat
+if (!document.body) document.body = document.createElement('div');
 
 const { GameMap, applyMapExtras } = await import('../game/js/mapdata.js');
 const M = await import('../game/js/missions.js');
@@ -31,6 +33,8 @@ const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL $
 
 const world = { map, onRespawn: [], addMessage() {}, player: { x: 0, y: 0 }, vehicles: [], pedestrians: [], stats: { pedKills: 0, copKills: 0 } };
 M.initMissions(world);
+// story.js zet de kan-stappen aan bij het laden (G12); deze test loopt de volledige keten, dus de kan-stappen tellen als gewone stappen (de kan-stappen zelf: story_elective_test)
+A.setElectiveMode(false);
 const defs = M.getMissionDefs();
 const script = JSON.parse(fs.readFileSync(new URL('storydata/script.json', root), 'utf8'));
 const scenes = new Set(script.scenes.map((s) => s.id));

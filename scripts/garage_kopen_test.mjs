@@ -231,9 +231,9 @@ t('prompt en E op het loket: te voet, bij de klantplek; in een voertuig niet; he
   world.player.inVehicle = { x: l.fx, y: l.fy, speed: 0 };
   assert.equal(G.loketAt(world), null, 'in een voertuig is er geen loket');
   world.player.inVehicle = null;
-  // een gast mag alleen kijken
+  // een gast koopt voor zijn eigen collectie (besluit eigenaar 13-12): hetzelfde loket, geen hostrecht
   world.coopRole = 'client';
-  assert.match(G.garagePrompt(world).label, /Alleen eigen spel/);
+  assert.match(G.garagePrompt(world).label, /Voertuigen kopen/);
   world.coopRole = null;
   // E opent het menu
   pressed.add('e');
