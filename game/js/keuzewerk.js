@@ -234,6 +234,7 @@ export const KEUZE_JOBS = {
     name: 'Robotkok Pannenkoek 3000',
     boss: 'Kamerbeheerder Chip',
     building: 'De oude tabaksfabriek',
+    osmName: 'Niemeyer',   // de naam in de kaartdata (alleen om de plek te vinden, nooit getoond: de spelernaam is verzonnen)
     wgs: [53.2149, 6.5798],
     color: '#58b0a0',
     blurb: 'Leid de verzonnen robotkok in de AI-kamer van de oude tabaksfabriek door zijn recept',

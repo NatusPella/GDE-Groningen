@@ -24,7 +24,7 @@ function makeJob(spec) {
   const ensurePanel = () => panel || (panel = createChoicePanel(sidejobProfiel(spec.id).accent || spec.color));
   const closePanel = (c) => { if (panel) panel.hide(); if (c) c.data.open = false; };
   const spot = (map) => {
-    const s = namedBuildingSpot(map, spec.building);
+    const s = namedBuildingSpot(map, spec.osmName || spec.building);
     if (s) return { x: s.x, y: s.y, name: spec.building };
     // the building is not in the loaded tiles by name: its approximate real spot (keuzewerk.js wgs), not the Grote Markt for every job
     const [fx, fy] = spec.wgs ? wgsToWorld(spec.wgs[0], spec.wgs[1]) : [100, 76];
