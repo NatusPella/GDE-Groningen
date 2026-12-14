@@ -13,13 +13,13 @@ import { toWorld } from './interiorframe.js';
 import { Pedestrian, setPedPose } from './pedestrians.js';
 import { reportCrime } from './crime.js';
 import { noteWantedWhy } from './wantedwhy.js';
-import { noteMoney } from './finance.js';
+import { noteMoney, quotumNeem } from './finance.js';
 import { sfxEvent } from './sfx/haken.js';
 import { devWarn } from './devwarn.js';
 import { recordStarSafe, changeReputation } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
-  buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES,
+  buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES, BUIT_PER_DAG,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
 import { noteOntdekt } from './inbraakburen.js'; // de buren herkennen je: elke ontdekte inbraak in dezelfde buurt weegt zwaarder (per speler)
@@ -263,6 +263,7 @@ export function inbraakBuitNeem(w, ls, spot) {
   const item = h.buit[spot.k];
   if (!item) { meld(w, INBRAAK_TEKST.leeg, 2.4); return true; }
   if (afgesproken(h.bewoner)) { meld(w, GESPREK_TEKST.afspraak, 3); return true; } // je kocht je los: de buit blijft liggen
+  if (!quotumNeem('inbraakbuit', BUIT_PER_DAG)) { meld(w, INBRAAK_TEKST.opHoede, 3); return true; } // #1648: dagquotum per speler; de buit blijft liggen
   h.genomen.add(spot.k);
   deel(w, 'buit', ls.plan.seed, spot.k); // de ander ziet deze plek nu leeg (host: via het EXTRA-bericht)
   try { noteMoney('Inbraak'); } catch (e) { devWarn('inbraak', e); /* kasboek is bijzaak */ }

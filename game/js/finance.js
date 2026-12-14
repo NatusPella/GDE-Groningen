@@ -8,6 +8,8 @@
 // per categorie de totalen bij en per dag de laatste DAYS dagen. Het gaat mee in
 // het savegame als `financien` (dus via de saveslot-laag, geen eigen sleutel).
 
+import { nachtVoorbij } from './dagwissel.js';
+
 export const DAYS = 14;
 const MAX_CAT = 40; // de negentien vakken boeken elk op eigen naam (loopbaanlive.js loopbaanVerdien), naast de vaste posten
 
@@ -88,7 +90,7 @@ export function syncLedger(l, money, hour, dt) {
   if (Number.isFinite(dt) && dt > 0) l.speel = (l.speel || 0) + Math.min(dt, 0.5);
   if (Number.isFinite(hour)) {
     const h = ((hour % 24) + 24) % 24;
-    if (l.hour != null && h < l.hour - 12) l.day++;
+    if (nachtVoorbij(l.hour, h)) l.day++; // #1647: dezelfde drempel als de kalender (dagwissel.js)
     l.hour = h;
   }
   if (!Number.isFinite(money)) { pending = null; return; }

@@ -32,6 +32,7 @@ import { start3dRit } from './reisrit3d.js'; // #926: het kaartje is een echte r
 import { ritPlan } from './meerijden.js';
 import { ticketRitOptie } from './stationticketrit.js';
 import { dsWereld } from './worldpalette.js';
+import { onReset } from './lifecycle.js';
 
 // Fast travel by train between the on-map stations (map.stations): a ticket
 // machine at each, a small menu, a short skippable ride cinematic.
@@ -1160,6 +1161,9 @@ function arrive(w) {
   w.addMessage(`Aangekomen in ${to.name}. Reistijd ${info.minutes} minuten, €${info.price} armer.`, 4);
   saveGame(w, { toast: false });
 }
+
+// #1604 (39): een lading is een andere stand: een rit van de vorige stand loopt niet door en de tellers van deze sessie beginnen opnieuw.
+onReset('load', 'stationtravel', () => { trip = null; lastArrival = null; tripsDone = 0; if (fadeEl) fadeEl.style.opacity = '0'; });
 
 // Train trips finished this session (story.js: the "onderduiken" step).
 export function getTrainTripCount() {

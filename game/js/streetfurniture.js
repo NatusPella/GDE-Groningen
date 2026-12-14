@@ -414,7 +414,7 @@ export function* furnitureForTileSteps({ x0, y0, size = 1000, roads = [], mapped
       }
       continue;
     }
-    const x = m.x ?? (m.pts && m.pts[0][0]), y = m.y ?? (m.pts && m.pts[0][1]);
+    const x = m.x ?? (m.pts && m.pts[0] && m.pts[0][0]), y = m.y ?? (m.pts && m.pts[0] && m.pts[0][1]); // een OSM-rij met lege pts-lijst is een datagat, geen fout (verhaaltest golf15)
     if (!Number.isFinite(x)) continue;
     const near = nearestRoad(roads, x, y, (r) => r.cat !== 'foot' || m.k !== 'speedbump');
     const a = near ? Math.atan2(near.uy, near.ux) : 0;

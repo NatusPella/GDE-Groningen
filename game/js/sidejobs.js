@@ -73,6 +73,7 @@ import { bijbaanKaart, kaartNodig } from './bijbaan_aaa.js';
 import { openingVan, klantPraatje, draaiPraatje, reeksMelding, reeksTekst, eindregel, loonOpbouw } from './sidejobbeats.js'; // AAA bijbanen: begin- en eindritueel, klantpraatjes, zichtbare reeks
 import { noteMoney } from './finance.js';
 import { loopbaanLoon, loopbaanTel, loopbaanDeel } from './loopbaanlive.js';
+import { begrensLoon } from './loonstapel.js';
 import { vakVanBaan } from './loopbaan.js';
 import { werkkledingAan, werkkledingUit } from './werkkleding.js'; // golf4-g2: werkkleding aan bij de start van een dienst en uit bij het einde
 import { storyWorldOpen, storyGateHint, currentStep } from './storyquery.js';
@@ -534,7 +535,7 @@ function loonFactoren(c) {
   return { niveau: 1 + SIDEJOB_LEVEL_BONUS * (c.level - 1), reeks: 1 + 0.06 * Math.min(c.streak, 10), extra: jobBonusHook.get() * beleidBijbaanfactor() * nightBonus(c.job.id), reputatie }; // nightBonus: nachttoeslag voor een nachtklus (G42)
 }
 function payFor(c, base) {
-  return Math.max(1, loopbaanLoon(vakVanBaan(c.job.id), basisFor(c, base)));
+  return Math.max(1, begrensLoon(base * SIDEJOB_PAY_MULT, loopbaanLoon(vakVanBaan(c.job.id), basisFor(c, base)))); // #1648: één plafond op de stapel van bonussen (loonstapel.js)
 }
 
 function completeRound(c, res = {}) {

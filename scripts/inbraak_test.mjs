@@ -136,3 +136,18 @@ assert.ok(INBRAAK_TEKST.schoon('Horloge', 60).includes('de helft meer'));
 { const src = fs.readFileSync(new URL('../game/js/inbraak.js', import.meta.url), 'utf8'); assert.ok(src.includes('buitWaarde(item.waarde, schoon)') && src.includes('if (isLawaaiKlap(soort)) h.luid = true')); }
 { const w = fs.readFileSync(new URL('../game/js/world.js', import.meta.url), 'utf8'); assert.ok(/inbraken: 0, inbraakBuit: 0/.test(w), 'de inbraakstatistieken staan in STAT_DEFAULTS en overleven dus het laden'); }
 console.log('inbraak_test: OK');
+
+// #1648: dagquotum voor de buit: per speler en per speldag hoogstens BUIT_PER_DAG stukken, gemiddeld ruim onder de plafondnorm per speldag
+{
+  const { BUIT_PER_DAG } = await import('../game/js/inbraakregels.js');
+  const { MONEY_NORM, GAME_DAY_HOURS } = await import('../game/js/moneynorm.js');
+  let som = 0, n = 0;
+  for (let s = 1; s <= 3000; s++) for (const it of buitVan(s * 104729)) { som += it.waarde; n++; }
+  const perDagSchoon = BUIT_PER_DAG * (som / n) * SCHOON_FACTOR;
+  assert.ok(perDagSchoon <= MONEY_NORM.cap * GAME_DAY_HOURS, `inbraak per speldag ${Math.round(perDagSchoon)} boven het plafond`);
+  assert.ok(BUIT_PER_DAG >= 3 * 3 && BUIT_PER_DAG <= 15, 'ruim twee tot drie woningen per dag');
+  assert.ok(INBRAAK_TEKST.opHoede.length > 10);
+  const bron = fs.readFileSync(new URL('../game/js/inbraak.js', import.meta.url), 'utf8');
+  assert.ok(/quotumNeem\('inbraakbuit', BUIT_PER_DAG\)/.test(bron), 'inbraakBuitNeem telt tegen het dagquotum');
+  console.log('inbraak_test: dagquotum ok');
+}
