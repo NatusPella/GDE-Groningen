@@ -201,3 +201,20 @@ Eerst `endcard_skip_beeld_test`: de schermafdruk (`--screenshot`) staat er weer 
 Eindcontroles: `import_cycles_test` 0, `empty_catch_test` 389/389, `spec_check` 0 fouten (geen `--write` nodig), `coop_coverage_audit_test` groen, `hostonly_audit_test` en `hostonly_gelijk_test` groen, `voice_coverage` 5611/5611, `text_audit` 0 bevindingen, `ui_scenes --check` gelijk, `scene3d.js` 4489 regels. `rules_audit`: 0 blokkerend, 6 belangrijk (Nederlandse bestandsnamen van nieuwe modules; bekend, niet aangepast).
 
 Blijft rood of niet bekeken: `akte2_doelen_test` heeft de echte wereld nodig (`game/world` ontbreekt in deze worktree; lokaal na 250 s afgebroken), die hoort bij de world-build-job in CI. Geen volledige run_tests lokaal; de CI van deze tip is niet afgewacht. De beeld-run is niet bekeken. Schijf stond op 97% (63 GB vrij).
+
+## MERGEROUTINE RONDE 7 (14-12, merge-agent)
+
+Eerst de rode Tests-run op tip 062cdb64 (alleen 3 van de 4 deel-jobs bekeken, de fouten waren gelijksoortig):
+
+| Rode test | Oorzaak | Reparatie |
+|---|---|---|
+| `storydata_test` ("is marked text only but has a recording", ook voor h9-vogelhut, h3x-verhuizing, h10x-stand, h10x-boerderij) | de TTS-ronde had de regels opgenomen, `script.json` stond nog op "alleen tekst" | `node scripts/build_story_data.mjs`: 3612 met opname, 64 alleen tekst (alle stille appjes); geen bronmarkering nodig |
+| `voice_lookup_audit_test` pins | volgden uit de herbouw | 3612 opgenomen, 134 autorit, 120 uit lines (drie autoritregels hebben hun opname weer) |
+| `stemkaarten_test` menno (Rasalgethi tegen Rasalgethi,Charon) | geen canonfout: een padelspeler heet ook Menno (`padelprofielen.js`, netspelers, stem Charon) en is een andere persoon dan de vrijwilliger van de reddingspost (Rasalgethi) | `NAAMGENOTEN` in `stemkaarten_test.mjs`, met reden; geen canonwijziging. Beter op termijn: een eigen naam voor de padelspeler bij een volgende TTS-ronde |
+| `docs_index_test` | de vijf `golf12-*-STAND.md` stonden niet in `docs/README.md` | toegevoegd, samen met `golf13-huizen` en `golf13-inbreken` |
+| `kanalen_test` | `KANALEN.md` achter (1049 tegen 1051 aanroepen) | `node scripts/hudbus_inventory.mjs --md` |
+| `spec_check` (na de herbouw) | `verhaal.md`: 193 tegen 64 regels zonder opname | `--write`; de bijzin met de uitleg van de oude 193 is nu verouderd (4+4+slotregels hebben hun opname) en kan bij de volgende spec-ronde worden aangepast |
+
+Gemerged met eigen merge-commits, alle drie zonder conflict: golf13-inbreken (1 commit), golf13-huizen (5), golf13-feedback (2). Een changelogregel van golf13-feedback zei "gasten en host" (anglicisme-melding in `text_audit`); herschreven naar "elke speler".
+
+Eindcontroles lokaal: `import_cycles_test` 0, `empty_catch_test` groen, `spec_check` 0 fouten, `coop_coverage_audit_test` groen, `hostonly_audit_test` en `hostonly_gelijk_test` groen, `voice_coverage` groen, `text_audit` 0 bevindingen, `docs_index_test` en `kanalen_test` groen, tests van de branches (inbraakburen, woningkaart, bezit*, featurereveal, feedback_hercontrole, coop/inbraak*) groen. Niet gedraaid: `woningbord_kaartdata_test` (zwaar, wil `data/cache/province`; zelf een SKIP zonder data), geen volledige run_tests. Dode-code-drempel en `world_eigenaar.mjs` (deel 1/4) waren ook rood in de CI van ronde 6 en zijn niet onderzocht.
