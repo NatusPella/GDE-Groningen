@@ -12,7 +12,7 @@ import {
 import { makeBall, stepBall, zetBal, ballSpeed } from './voetbalbal.js';
 import { aiIntentie, besteOntvanger, NIETS } from './voetbalai.js';
 import { NEUTRALE_BONUS } from './voetbalkarakter.js';
-import { doorsteekGevraagd, voorsprongS, schotProfiel } from './voetbalvingers.js';
+import { doorsteekGevraagd, voorsprongS, schotProfiel, voordeelStap, voordeelMogelijk, inAanvalshelft } from './voetbalvingers.js';
 import { setupExtraRules, judgeFoul, pasBeoordelingToe, blessureWissels, rustWissels, offsideAtKick, penaltySpot, noteer } from './voetbalextrarules.js';
 
 export const FASEN = ['intro', 'aftrap', 'spel', 'hervat', 'goal', 'rust', 'eind', 'klaar'];
@@ -76,7 +76,7 @@ export function makeMatch(deeln = [], { duur = 'normaal', stand: level = 'standa
   const duurHelft = duurVan(formaat, duur);
   const m = {
     fase: 'intro', faseT: timings.intro, helft: 1, klok: duurHelft, duurHelft, duurNaam: duur === 'kort' ? 'kort' : 'normaal', formaat, perTeam, tac, stand: level, seed, teams, ai, rng, spelers: players, bal: makeBall(0, 0), mensen: humans,
-    timings, score: [0, 0], hervat: null, flash: null, flits: 0, ev: [], tijd: 0, n: 0, foulCd: 0, wisselRustTeam: 0, aftrapTeam: 0,
+    timings, score: [0, 0], hervat: null, flash: null, flits: 0, ev: [], tijd: 0, n: 0, foulCd: 0, voordeel: null, wisselRustTeam: 0, aftrapTeam: 0,
     stat: { schoten: [0, 0], overtredingen: [0, 0], bezit: [0, 0], uit: 0, doelpuntenVan: {} }, winnaar: null, spiegel: false, alleenAi: humans.length === 0,
   };
   m.bal.owner = -1;
@@ -409,12 +409,32 @@ function tackleControle(m, p) {
   }
 }
 
+// De voordeelregel loopt mee met de klok: houdt het slachtoffer de bal twee seconden, dan is het voordeel gespeeld; verliest hij hem, dan alsnog de vrije bal op de plek van de overtreding.
+function voordeelBijwerken(m, dt) {
+  const v = m.voordeel;
+  if (m.fase !== 'spel') { m.voordeel = null; return; }       // een doelpunt of een bal over de lijn gaat voor
+  const balTeam = m.bal.owner >= 0 ? m.spelers[m.bal.owner].team : m.bal.laatsteTeam;
+  const r = voordeelStap(v, { balTeam, dt });
+  m.voordeel = r.v;
+  if (r.uitkomst === 'doorspelen') m.ev.push({ type: 'voordeelgespeeld', team: v.slachtofferTeam });
+  else if (r.uitkomst === 'alsnog') {
+    m.ev.push({ type: 'overtreding', team: v.daderTeam, speler: v.dader, x: v.x, y: v.y });
+    setupResume(m, 'vrij', v.slachtofferTeam, v.x, v.y, v.id);
+  }
+}
+
 function foul(m, dader, slachtoffer, hard = false) {
   if (m.foulCd > 0 || m.fase !== 'spel') return;
   m.foulCd = 1.5;
   m.stat.overtredingen[dader.team]++;
-  m.ev.push({ type: 'overtreding', team: dader.team, speler: dader.id, x: slachtoffer.x, y: slachtoffer.y });
   const b = judgeFoul(m, dader, slachtoffer, hard);         // kaart, blessure en strafschop (voetbalextrarules.js; alles uit te zetten)
+  const balTeam = m.bal.owner >= 0 ? m.spelers[m.bal.owner].team : m.bal.laatsteTeam;
+  if (voordeelMogelijk(b, balTeam, slachtoffer.team, inAanvalshelft(slachtoffer.team, slachtoffer.y)) && !m.voordeel) {   // voordeelregel (#1688): geen fluit, het slachtoffer speelt door
+    m.voordeel = { slachtofferTeam: slachtoffer.team, t: 0, daderTeam: dader.team, dader: dader.id, x: slachtoffer.x, y: slachtoffer.y, id: slachtoffer.rol === 'keeper' ? null : slachtoffer.id };
+    m.ev.push({ type: 'voordeel', team: slachtoffer.team, speler: dader.id });
+    return;
+  }
+  m.ev.push({ type: 'overtreding', team: dader.team, speler: dader.id, x: slachtoffer.x, y: slachtoffer.y });
   for (const e of pasBeoordelingToe(m, dader, slachtoffer, b)) m.ev.push(e);
   if (b.strafschop) setupResume(m, 'strafschop', slachtoffer.team, slachtoffer.x, slachtoffer.y, slachtoffer.rol === 'keeper' || b.blessure ? null : slachtoffer.id);
   else setupResume(m, 'vrij', slachtoffer.team, slachtoffer.x, slachtoffer.y, slachtoffer.id);
@@ -535,6 +555,7 @@ export function tikWedstrijd(m, dtIn, invoer = null) {
     if (m.faseT <= 0) { m.fase = 'klaar'; m.ev.push({ type: 'klaar', winnaar: m.winnaar }); }
     return m.ev;
   }
+  if (m.voordeel) voordeelBijwerken(m, dt);
   fieldStep(m, dt, invoer);
   return m.ev;
 }

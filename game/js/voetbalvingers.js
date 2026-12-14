@@ -1,7 +1,7 @@
 // Voetbal, pakket "Vingers" (golf 4, balsporten): kleine pure regels voor het spelgevoel van de eigen speler, zonder DOM en zonder THREE (scripts/voetbalvingers_test.mjs).
 // De invoerbyte blijft gelijk (voetbalrules.js KNOP): een doorsteek is Pass vasthouden, de schothoogte komt van de laadtijd. Alles wordt aan de kant van de sim geduid,
 // dus een gast die zijn knoppen naar de host stuurt krijgt dezelfde regels zonder protocolwijziging.
-import { LAAD_S } from './voetbalrules.js';
+import { LAAD_S, PITCH, ownGoalY, richtingVan } from './voetbalrules.js';
 
 const kl = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -31,7 +31,10 @@ export function voordeelStap(v, { balTeam, dt }) {
   if (t >= VOORDEEL_S) return { v: null, uitkomst: 'doorspelen' };
   return { v: { ...v, t }, uitkomst: null };
 }
-const zwaarGenoegVoorVoordeel = (soortKaart) => !soortKaart;                 // een kaart wordt nooit weggelaten: dan altijd direct fluiten
+// Mag er voordeel gegeven worden? Alleen bij een gewone overtreding (geen kaart, geen strafschop, geen blessure), als het team van het slachtoffer de bal nog
+// heeft en hij in de aanvalshelft is (voorbij de middenlijn): daar loont doorspelen. In de eigen helft fluit de scheids gewoon.
+export const inAanvalshelft = (team, y) => (y - ownGoalY(team)) * richtingVan(team) > PITCH.L / 2;
+export const voordeelMogelijk = (b, balTeam, slachtofferTeam, aanval = false) => !!b && !b.kaart && !b.strafschop && !b.blessure && balTeam === slachtofferTeam && !!aanval;
 
 // Eerste aanraking met richting: wie bij het aannemen al in de richting van de volgende actie loopt, houdt de bal strak; wie omdraait laat hem iets wegspringen.
 export function eersteAanraking(snelheidHoek, stickHoek, stickSterkte) {
