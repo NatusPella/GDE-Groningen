@@ -609,7 +609,7 @@ export function wisselEvent(world, body, van = 0) {
   if (!n || n.role !== 'client') return false;
   if (body.k === HERSTEL.KOP || body.k === HERSTEL.STUK) { ontvangHerstel(world, body); return true; }
   if (body.k === HW.PAUZE) { zetPauze(world, pauzeTekst(String(body.naam || '').slice(0, 40)), body.id, w.nu + PAUZE_MAX); return true; }
-  if (body.k === HW.ANNULEER && !(w.nieuw && w.nieuw.bezig && w.nieuw.id === body.id)) { // de rest: de overdracht is gestopt, het spel gaat door
+  if (body.k === HW.ANNULEER && !(w.nieuw && (w.nieuw.bezig || w.nieuw.fase === 'host') && w.nieuw.id === body.id)) { // de rest: de overdracht is gestopt, het spel gaat door
     if (w.pauze && w.pauze.id === body.id) { eindPauze(world); meld(world, mislukTekst('geannuleerd').replace('Jij houdt het spel.', 'Het spel gaat door.'), 5); }
     return true;
   }
@@ -685,7 +685,10 @@ export function wisselTik(world, dt) {
     // verwittigen), dus zijn BYE komt vaak vóór de bevestiging van hw-draait. Die BYE is hier het verwachte einde van zijn sessie,
     // geen 'het spel is gestopt': zonder deze regel zette de client-tak in coopnet.js de sessie uit (stopCoopNet) en waren beide rollen weg.
     const oudWeg = n.session.status === 'verbroken' || n.session.status === 'geweigerd';
-    if (ov && ov.fase === 'draait' && (oudWeg || n.session.rel.pending.length === 0 || w.nu - ov.sinds > FLUSH_MAX)) schakelNaarHost(world);
+    // #1603 (16): pas omschakelen op een expliciet signaal van wie het spel opende (hw-over) of als hij weg is, niet op een lege wachtrij;
+    // blijft het signaal uit (zijn time-out kwam eerder, of hij zei annuleren), dan draait de nieuwe host zijn kamer weer dicht en blijft hij gast
+    if (ov && ov.fase === 'draait' && x.fase === 'host' && (oudWeg || (x.bevestigd && (n.session.rel.pending.length === 0 || w.nu - ov.sinds > FLUSH_MAX)))) schakelNaarHost(world);
+    else if (ov && ov.fase === 'draait' && x.fase === 'host' && !x.bevestigd && w.nu - ov.sinds > TIJD.draait + FLUSH_MAX) { x.fase = 'mislukt'; x.reden = 'time-out'; x.sinds = w.nu; }
     naNieuw(world);
   }
 }
