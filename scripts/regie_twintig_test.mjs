@@ -36,6 +36,10 @@ for (const s of lijst.scenes) {
   ok(scoreVan(v) >= 60, `${s.id} scoort minstens 60`, scoreVan(v));
 }
 
+// elke sleutelscene heeft een beeldscene voor de beeldservice (scripts/beeld/scenes.json), zodat de ronde in beeld kan zodra er een stille machine is
+const beeld = JSON.parse(fs.readFileSync(new URL('./beeld/scenes.json', import.meta.url), 'utf8')).scenes;
+for (const s of lijst.scenes) ok(beeld.some((b) => b.soort === 'regiescene' && b.regie === s.id) || beeld.some((b) => b.regie === s.id), `${s.id} heeft een beeldscene`);
+
 // lange scenes: elke scene boven 90 s heeft een regienoot, behalve de bekende open gevallen, en geen scene wordt nog langer
 const LANG = 90;
 const OPEN_ZONDER_NOOT = new Set(['carriere-voetbal-start', 'carriere-bezit-start']); // loopbaanscenes, nog te regisseren
