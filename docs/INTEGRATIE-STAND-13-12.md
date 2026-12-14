@@ -184,3 +184,20 @@ Nog niet bekeken: geen volledige run_tests lokaal; de CI van deze tip staat hier
 Aanvulling ronde 5: na de eerste push bleven `kaartjescontrole` (een willekeurig rangmoment van Tammo kwam er soms bij: alleen het antwoord telt nu), `winkel_audit` (een kraskaart kan meer opleveren dan de inleg: de test kiest geen gok) en `endcard_skip_beeld` (headless Chrome met `--screenshot` bleef op de CI-runner hangen tot de limiet van 90 s: de schermafdruk is weg, de test eist die niet) over. De beeld-run is door elke volgende push geannuleerd (concurrency) en is dus nog niet afgewacht.
 
 Eind ronde 5 (tip bc7aa404a, Tests-run 49228625324): 2293 geslaagd, 1 rood: `endcard_skip_beeld_test` (headless Chrome op de CI-runner levert na 90 s niets op, drie keer; lokaal 40 s groen). Zonder `--screenshot` ging het slechter dan met (met de schermafdruk slaagden 1280x720 en 1366x768 nog), dus herstel eerst die vlag. Aanbevolen volgende stap: de schermafdruk terug, en bij een Chrome-time-out op de runner de test overslaan met een melding in plaats van falen (zoals "geen Chrome gevonden"). De beeld-run van deze tip (49228625332) was bij het schrijven nog bezig; drie push-ronden zijn gebruikt, dit stuk is niet meer gepusht.
+
+## MERGEROUTINE RONDE 6 (14-12, merge-agent)
+
+Eerst `endcard_skip_beeld_test`: de schermafdruk (`--screenshot`) staat er weer in, met `--disable-dev-shm-usage`; levert headless Chrome na de time-out niets op (ETIMEDOUT zonder uitvoer), dan slaat de test over met een melding, zoals bij "geen Chrome gevonden". Lokaal 40 s groen op drie formaten.
+
+| Branch | Gemerged | Conflicten en oplossing | Reparaties na de merge |
+|---|---|---|---|
+| golf12-tts (alleen clips en lijsten) | ja | `voice_lookup_audit_test.mjs`: beide kanten 2128, HEAD-commentaar behouden | geen; `voice_lookup_audit_test` 7/7 |
+| golf12-vaarbugs | ja | geen | `bruggenrace_test`, `bruggenrace_haalbaar_test` (348 s op de lijn, limiet 720) en `vaar_glijden_test` groen |
+| golf12-samen-a | ja | geen | `kadebootplan.js` kwam binnen met een Samen-regel; tests van de branch groen |
+| golf12-samen-b | ja | `coopstatus.js` (ballon en toelichtingen) en `multiplayerballon.js` (commentaar): HEAD (samen-a, #1565) behouden, de twee branches zeggen hetzelfde over de ballonpiloot; `coop_coverage.json`, `hostonly_baseline.json`, CHANGELOG en COOP-GAST samengevoegd zonder conflict | `coop/*`-tests van de branch groen; hostonly-audit groen zonder `--schrijf` (baseline niet aangeraakt) |
+| golf12-toestand | ja | `docs/COOP-GAST.md`: beide secties behouden (Golf 12 restant host-only, Tijd en dag, Verkeer en wachtscherm) | vijf nieuwe modules (`coopwachtplek`, `gokdata`, `lightphase`, `speeltijd`, `spelerneer`) in `coop_coverage.json` onder `nietCoopRelevant` met reden; veertien tests van de branch groen |
+| golf12-techniek | ja | geen | `platformnaam` en `saveexport` in `coop_coverage.json`; zeven changelogregels van de branches herschreven (stuurman, host, gastheer, "elke speler ... zijn", Windows, Android) en `platformnaam.js` toegestaan met reden in `text_audit_allow.json` (foutrapport, geen speltekst) |
+
+Eindcontroles: `import_cycles_test` 0, `empty_catch_test` 389/389, `spec_check` 0 fouten (geen `--write` nodig), `coop_coverage_audit_test` groen, `hostonly_audit_test` en `hostonly_gelijk_test` groen, `voice_coverage` 5611/5611, `text_audit` 0 bevindingen, `ui_scenes --check` gelijk, `scene3d.js` 4489 regels. `rules_audit`: 0 blokkerend, 6 belangrijk (Nederlandse bestandsnamen van nieuwe modules; bekend, niet aangepast).
+
+Blijft rood of niet bekeken: `akte2_doelen_test` heeft de echte wereld nodig (`game/world` ontbreekt in deze worktree; lokaal na 250 s afgebroken), die hoort bij de world-build-job in CI. Geen volledige run_tests lokaal; de CI van deze tip is niet afgewacht. De beeld-run is niet bekeken. Schijf stond op 97% (63 GB vrij).
