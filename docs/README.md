@@ -108,6 +108,13 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [MERGE-NOTITIES-13-12.md](<MERGE-NOTITIES-13-12.md>) | Naslag. Wat de merge-agent bij het samenvoegen van de squadbranches in integratie-0.73 besloot of liet staan (13-12). |
 | [MUZIEKBRIEF-AKTE4-C19.md](<MUZIEKBRIEF-AKTE4-C19.md>) | Muziekaanvraag C19 voor de eigenaar: de Elf Bruggen, één maat, elf slagen (akte 4, M17, #1128). |
 | [golf3-p31-STAND.md](<golf3-p31-STAND.md>) | Overdracht. Stand van de CI-triage van de rode Tests-run op ci/integratie (pakket 31): wat gerepareerd is en wat nog rood staat. |
+| [golf12-samen-a-STAND.md](<golf12-samen-a-STAND.md>) | Overdracht. Stand van golf 12, samen-a: Samen spelen, niets alleen voor de host (14-12). |
+| [golf12-samen-b-STAND.md](<golf12-samen-b-STAND.md>) | Overdracht. Stand van golf 12, samen-b: Samen spelen voor elke speler speelbaar (14-12). |
+| [golf12-techniek-STAND.md](<golf12-techniek-STAND.md>) | Overdracht. Stand van golf 12, techniek: platformnaam, saveexport en de overige techniekissues (14-12). |
+| [golf12-toestand-STAND.md](<golf12-toestand-STAND.md>) | Overdracht. Stand van golf 12, toestand: tijd, dag, verkeer en wachtscherm voor elke speler (14-12). |
+| [golf12-vaarbugs-STAND.md](<golf12-vaarbugs-STAND.md>) | Overdracht. Stand van golf 12, vaarbugs: de elfbruggenrace (#1699) en de woonboot (#1700). |
+| [golf13-huizen-STAND.md](<golf13-huizen-STAND.md>) | Overdracht. Stand van golf 13, huizen: woningkaart en woningbord (#1409), vervolg op golf 10. |
+| [golf13-inbreken-STAND.md](<golf13-inbreken-STAND.md>) | Overdracht. Stand van golf 13, inbreken (#1401): buurtreactie en Samen spelen. |
 | [INPUT-LATENTIE.md](<INPUT-LATENTIE.md>) | Meetmethode en budget voor input-latentie (toets tot eerste frame met positieverandering), met de gemeten p50/p95. |
 | [INCLUSIEVE-TAAL.md](<INCLUSIEVE-TAAL.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/ui-taal.md`](../.specs-fire/standards/… |
 | [INVULBLAD-EIGENAAR.md](<INVULBLAD-EIGENAAR.md>) | Stand: 19 oktober 2026. Niets is verstuurd, geüpload of ingesteld. Dit blad |
