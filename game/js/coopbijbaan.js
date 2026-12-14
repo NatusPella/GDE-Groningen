@@ -68,8 +68,8 @@ export const BIJBAAN_REGELS = {
   taxinacht: { rol: 'passagier', hulp: 'Stap met {E} in de nachttaxi en rijd mee. Elke rit levert jou ook het volle loon op.', positie: false, actie: false },
   fietssoep: { rol: 'tweede koerier', hulp: 'Pak een fiets en bezorg mee: wie het eerst bij de deur staat, geeft de soep af.', positie: true, actie: false },
   // kwaliteitsronde 0.70, S4b (#1481): de rest van de rijdende en sjouwende banen.
-  // gastStart: false = alleen wie het spel opende start deze baan (de boerderij is zijn eigen land; de bussen hangen aan zijn bediening
-  // en zijn lijnen); een gast doet mee als de ander begint. alleenBijHulp: een rol te voet die met E iets oppakt, claimt E alleen als de
+  // gastStart: false = alleen wie het spel opende start deze baan (alleen de boerderij: het loonwerk is van het erf van wie het spel opende; de bussen zijn sinds #1565
+  // voor elke speler te starten, een gast kiest ze bij het bord of de halte); een gast doet mee als de ander begint. alleenBijHulp: een rol te voet die met E iets oppakt, claimt E alleen als de
   // baan zegt dat er nu iets te doen is (view().help), zodat E in de rit gewoon instappen blijft.
   // betaaltZelf: de baan geeft bij complete() zelf mee wie loon krijgt (coopSlots: wie echt aan boord zat); het rondeloon gaat één keer
   // via de regel en niet nog eens via coopDeel (geen dubbel loon).

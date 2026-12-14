@@ -69,7 +69,7 @@ const MISSIE_SOORT = { checkpoint: WERKT, deliver: WERKT, fatbike: WERKT, stunt:
 // Bijbanen (sidejobs.js, job.id): taxi, bezorger, krantenwijk en vracht (coopbijbaan.js) zijn samen te doen.
 // Kwaliteitsronde 0.70: de buscoöp (buscoop.js, coopbus.js: hulpje met deuren en kaartjes, loon per halte) hangt aan de streekbus
 // (lijn), niet aan stadsbus lijn 3 (bus). Sinds S4b (#1481) werken beide: Meedoen?, het doel op de kaart van de gast en het rondeloon
-// voor wie J zei en aan boord zat. Alleen wie het spel opende start de dienst. Sinds G17 heeft lijn 3 ook een taak voor de gast (hulpje:
+// voor wie J zei en aan boord zat. Elke speler start de dienst (een gast via het bord of de halte, #1565). Sinds G17 heeft lijn 3 ook een taak voor de gast (hulpje:
 // bij een halte met E de reizigers instappen helpen, sidejob_bus.js helperActie); de streekbus had die al (deuren en kaartjes).
 const BIJBAAN = {
   taxi: WERKT, bezorger: WERKT, krantenwijk: WERKT, vracht: WERKT, bus: WERKT, lijn: WERKT, // S4b (#1481): Meedoen?, doel op de kaart en loon voor wie J zei; G17: het hulpje van lijn 3 helpt bij de halte instappen
@@ -170,8 +170,8 @@ export const TOELICHTING = {
   'voertuig/politie': 'Een politieauto, bus of ambulance bestuurt elke speler, ook een dienstwagen die niemand bestuurt; een voertuig dat het verkeer of de politie-AI bestuurt blijft bezet.',
   'voertuig/trein': 'Iedereen kan bij de kaartautomaat een eigen dienst als machinist starten; in de trein van een ander rijd je als passagier mee, zelf besturen niet.',
   'voertuig/ballon': 'Als passagier mee in de mand van de ander; de brander bedient wie het spel opende.',
-  'bijbaan/bus': 'Wie het spel opende start de dienst; zeg J, stap in en help bij een halte met {E} de reizigers instappen.',
-  'bijbaan/lijn': 'Wie het spel opende start de dienst; zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
+  'bijbaan/bus': 'Elke speler start de dienst bij het bord (ook een gast, #1565); wie J zegt en instapt helpt bij een halte met {E} de reizigers instappen.',
+  'bijbaan/lijn': 'Elke speler start de dienst bij het bord of kiest een lijn bij de halte (ook een gast, #1565); zeg J en stap in voordat de bus vertrekt, dan help je met de deuren en de kaartjes.',
   'voertuig/trekker': 'Samen op de akker van wie het spel opende: rijden, laden, lossen en tanken; je eigen hoeve heb je in je eigen spel.',
 };
 export const toelichtingVan = (soort, id) => (typeof id === 'string' && TOELICHTING[soort + '/' + id]) || null;
