@@ -2,7 +2,6 @@
  "registers": {
   "activiteit/safehuis": "deels (lokaal)",
   "activiteit/thuis": "deels (lokaal)",
-  "activiteit/vaardienst": "deels (lokaal)",
   "minigame/duif": "deels",
   "minigame/pg_foodtruck": "deels",
   "missie/boat": "deels",
@@ -29,7 +28,7 @@
    "host": 0
   },
   "activities.js": {
-   "rol": 2,
+   "rol": 1,
    "zin": 0,
    "host": 0
   },

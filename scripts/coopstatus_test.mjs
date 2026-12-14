@@ -175,7 +175,7 @@ t('eenspeler: nooit een waarschuwing, ook niet bij een nee-onderdeel', () => {
 
 t('#683: elke deels-activiteit heeft een bewuste keuze en het groeipad noemt echte, nog niet-samen banen', () => {
   const deels = Object.entries(S.REGISTER.activiteit).filter(([, st]) => st === S.DEELS).map(([id]) => id);
-  assert.ok(deels.length >= 3, 'de deels-activiteiten (vaardienst, safehuis, thuis): ' + deels.join(', '));
+  assert.ok(deels.length >= 2, 'de deels-activiteiten (safehuis, thuis; de vaardienst werkt sinds #1563): ' + deels.join(', '));
   for (const id of deels) {
     const k = S.deelsKeuzeVan(id);
     assert.ok(k, id + ' heeft een keuze');
