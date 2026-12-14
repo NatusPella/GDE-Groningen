@@ -1,0 +1,18 @@
+# Besluiten 0.72.0
+
+Besluiten die de agents bij de bouw van 0.72.0 zelf namen volgens de triagevoorstellen (docs/TRIAGE-0.72.0.md), met reden en
+waar het in code of test staat. Elk besluit staat ook als comment in het issue. Elke sectie hoort bij één squad.
+
+## S12 Gebieden, slot, stemmen en TTS
+
+| Issue | Besluit | Reden | Waar |
+| --- | --- | --- | --- |
+| #1650 | Alles wat je hoort is Nederlands: Tessa en Tammo zonder Gronings. Het besluit stond al in de triage; de test zegt dat er geen Groningse Tessa-opname meer is die nog vervangen moet worden. | Constitution 1: Gronings alleen met zorg. | `scripts/tts_tessa_nederlands_test.mjs` (193 jobs, 0 Groningse opnames over) |
+| #1650 | Elke DJ-zender met eigen regels krijgt er twaalf (was 2 tot 8) en de DJ-regels en zender-idents zoeken eerst een opname voordat ze terugvallen op ondertitel met mompelstem. Tot de TTS-ronde draait klinkt alles zoals voorheen. | De DJ's waren stil en herhaalden na twee, drie regels; de terugval houdt het spel werkend zonder ronde. | `game/js/radiochannels.js`, `game/js/radio.js` (`djSpeaker`, `announceChannel`), `scripts/radiodj_stemmen_test.mjs` |
+| #1650 | De 20 reclames in `radioads.js` (`RADIO_ADS`) worden niet ingesproken. | Ze worden nergens afgespeeld: het spel speelt de reclames uit `radiospotsdata.js` (al ingesproken) en, bij een gat, een Radio Proat-regel. Opnemen kost geld voor stilte. Voorstel voor later: de lijst schrappen of aansluiten op `planAdBlock`. | `game/js/radioads.js` |
+| #1650 | Politie (6 zinnen x 5 stemmen) en straatstemmen (30 tot 40 zinnen) blijven open. | Nieuwe clips staan op vaste paden in `audio.js` (`POLICE_BARK_AUDIO`, `NPC_PHRASE_AUDIO`): de code uitbreiden vóór de opnames bestaan zou stille regels geven. Eerst de TTS-ronde, dan in één commit de lijst en de paden. | `scripts/tts_barks_lines.mjs`, `game/js/audio.js` |
+| #1649 | Niets bij te bouwen: gespreksduck 12 dB, binnenfilter alleen op de radiobus, binnengalm, voorladen van stemmen, willekeurige startmaat en vluchtmuziek per ster staan al op main (audit 13-12, pakketten A1 tot A11). Open blijft alleen de luistersessie van de eigenaar (G066). | Zie `git log --grep "audit 13-12"`. | `scripts/audio_mix_test.mjs`, `scripts/scenariomusic_test.mjs` |
+| #1389 | Niets bij te bouwen: 19 loopbanen x 6 niveaus x 32 zinnen staan er als tekst (`loopbaanbarks_data.js`, meer dan de 30 van het besluit). De stem hangt aan de TTS-ronde #1388; de lijst staat in `scripts/tts_loopbaanbarks.json`. | Besluit triage: begin met 30 zinnen per set, tekst-only. | `scripts/loopbaanbarks_test.mjs` |
+| #1043 | De 21 radioregels staan klaar als job (`tts_jobs_golf7-wens-8.json`) en wachten niet meer op een besluit: opnemen in de ronde van #1388. | Besluit triage. | `scripts/radio_ttsjobs_test.mjs` |
+| #1388 | Eén blik op wat nog moet: `node scripts/tts_wachtrij.mjs` telt per lijst de regels die nog niet in het manifest staan, met tekens en kosten. Nu wachten 99 regels (ca. 0,08 dollar), vooral de DJ-lijst van #1650. | De rondes uit `scripts/tts_rondes/` zijn al opgenomen; de coördinator wil per ronde de rest zien zonder te rekenen. | `scripts/tts_wachtrij.mjs` |
+| #1381 #1382 #1383 #1384 #1387 | Geen nieuwe gebiedsstappen: Waddenkust (`h9-*`), Hogeland en Veenkoloniën (`h5-*`, `h6-*`, `h7-*`, `h14-*`), stad (`h3-*`), het slot (H11 tot H16) staan op main; het Westerkwartier staat op `v072-verhaal`. Wat de acceptatie nog vraagt is beeld: te voet en op rijsnelheid, pop-in, doorvallen, z-fight. Niets daarvan is zonder Electron te beoordelen. | Geen dubbel werk met de verhaal-squad; de beeldrun is aan S03. | zie de stand-comments |

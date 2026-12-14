@@ -154,7 +154,7 @@ export const CHANNELS = [
       'Dit is een plaat voor de fatbike. Hou je stuur vast, hou je pet op.',
       'Bonk, bonk. Dat is de bas van de volgende plaat. Of jouw hart. Moeilijk te horen.',
       'DJ Bonkie, de man met de hoofdtelefoon om zijn nek en de zomer in zijn hoofd.',
-      'Een groet aan de jongens op de stoep met de boxen. Wij zijn harder. Een beetje.',
+      'Een groet aan iedereen op de stoep met een box. Wij zijn harder. Een beetje.',
       'Wie nu stilstaat voor het stoplicht: trap die bas maar even mee.',
       'De zon is hoog, de beat is laag. Zo hoort het.',
       'Een plaat voor de scooterclub en iedereen die te vroeg is voor de afspraak.',
