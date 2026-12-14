@@ -63,3 +63,13 @@ Beeldregressie en world met een verse wereld; `--verify` groen; volledige `test_
 ## CI
 
 `ci/integratie` (`1c6e66750`): Tests geslaagd en beeld geslaagd (run 49371245444 en 49371245147). Het standdocument zelf staat in een latere lokale commit, niet gepusht.
+
+## Vervolg (15-12, integratie-0.73 op 45fe2ee6f)
+
+Gemerged: golf19-regelaudit, golf19-vaarnet, golf19-scenes en v072-gate-sneller (ADR 0071, geen botsing; geen conflicten). Lokaal groen: import_cycles, empty_catch (389), spec_check, text_audit, hostonly_audit, docs_index, kanalen, release_ci_bewijs, vaar_glijden, levendestad_wereld en `barge_test` (19/19, 7 schepen: de vaarnet-fix lost het open punt op). CI op `ci/integratie` (45fe2ee6f): Tests en beeld groen.
+
+Wereld: een verse bouw zonder netwerk lukt (`npm run stage` in desktop, 82 packs, 3221 tiles, 30 min). Voorbehoud: de corridor meldt 385 tegels zonder lokale cache (`fetch_corridor.py` is netwerk en is niet gedraaid).
+
+Perf: NIET gehaald en niet opgelost. De machine meet sinds 23:55 ruim twee keer trager dan bij de eerste gate-run (foot avg 53-56 ms, gpu 38-41 ms, tegen 27,9 en 22,7), ook met de oude bouw van golf19-scenes en de oude wereld: dus geen coderegressie maar de machine (GPU blijft op 430-600 MHz in P5, 20-50% belasting). De cijfers (a7 p95 83 ms) zijn daarom niet bruikbaar voor de norm. A/B (ronde 1 van 3, a7): `perfoff=boomwind` en `perfoff=horizon` veranderen de hoofdthread-CPU per frame niet (36,4 / 36,2 / 35,5 / 36,1 ms): de twee verdachten uit de review zijn niet bewezen. Er is geen perf-wijziging gedaan en de baseline is niet vastgelegd.
+
+Niet gedraaid: visual (48 afwijkende beelden beoordelen), de gate zelf, de AI-review op de definitieve HEAD en `--verify`. Status: nog ROOD/onvolledig.
