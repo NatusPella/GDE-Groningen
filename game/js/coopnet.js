@@ -38,6 +38,7 @@ import { voertuigId, verzamelEntiteiten, leesEntiteiten, missieBericht, leesMiss
 import { verhaalRol, openerNaam, charInfo } from './coopplayers.js';
 import { KLOK_EVERY, klokEvent, leesKlokEvent, KlokVolger } from './net/speelklok.js';
 import { HASH_EVERY, viewOf, hashEvent, leesHashEvent, DesyncMonitor } from './net/desync.js';
+import { MOI_TOETS, MOI_ZIN, MOI_UITLEG, moiActie, contextPlek } from './multiplayergelijken.js'; // #1690
 import { PING_TOETSEN, PING_TEKST, pingPlek, pingMarkers, pingRegel, afzender as pingSender } from './coopping.js';
 import { nieuweAvond, noteStemming, toonAvond } from './avondoverzicht.js'; // #1690
 import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL, emoteGebaar, EMOTE_DUUR } from './multiplayerphrases.js';
@@ -1392,6 +1393,7 @@ export function tickCoopNet(world, dt) {
     // dus 7/8/9 blijven stil in plaats van een zuil en een HUD-regel voor jezelf te zetten (#567).
     const iemandOmTeZien = n.role !== 'host' || n.hub.roster.spelers.some((x) => x.slot >= 1);
     if (!world.paused && !world.uiPaused && !world.coopHold && iemandOmTeZien && world.input && world.input.wasPressed && (n.role === 'host' || n.joined)) for (const k of PING_TOETSEN) if (world.input.wasPressed(k.toets)) pingGebaar(world, k.soort); // 7, 8, 9 (#367)
+    if (!world.paused && !world.uiPaused && !world.coopHold && world.input && world.input.wasPressed && world.input.wasPressed(MOI_TOETS)) moiGebaar(world); // Z: Moi (#1690)
     world.coopPingMarks = pingMarkers(world.coopPings, world.coopRoster, n.role === 'client' && n.session ? n.session.slot : 0, now(world));
   }
   // een gedeeld doel (multiplayergoal.js): J = volgen op je eigen kaart, N = negeren; een andere vraag (stemming, uitnodiging, overname) gaat voor
@@ -2250,10 +2252,25 @@ export function handleEvent(world, body, van = 0) {
 }
 // Een roepje op een toets (7 = Kom hier, 8 = Help!, 9 = Kijk daar): op je plek, of voor 'Kijk daar' een stuk vooruit (#367)
 export function pingGebaar(world, soort = 'hier') {
-  const plek = pingPlek(hoofdspeler(world), soort); if (!plek) return false;
+  let plek = pingPlek(hoofdspeler(world), soort); if (!plek) return false;
+  if (soort === 'doel') { const c = contextPlek(hoofdspeler(world), contextKandidaten(world)); if (c) plek = { x: c.x, y: c.y }; } // #1690: 'Kijk daar' wijst op wat je ziet (je kaartdoel, een voertuig), anders 25 m vooruit
   const ok = sendPing(world, plek.x, plek.y, soort);
   if (ok && world.addMessage) world.addMessage(`Je riep: ${PING_TEKST[soort] || PING_TEKST.hier}`, 2);
   return ok;
+}
+// Wat je kunt aanwijzen met 'Kijk daar' (multiplayergelijken.js contextPlek): je kaartdoel en voertuigen van anderen. world.coopKaartDoel is de haak van het spel naar goal.js getUserWaypoint.
+function contextKandidaten(world) {
+  const uit = [], ik = hoofdspeler(world), doel = typeof world.coopKaartDoel === 'function' ? world.coopKaartDoel() : null;
+  if (doel && Number.isFinite(doel.x) && Number.isFinite(doel.y)) uit.push({ x: doel.x, y: doel.y, gewicht: 3, soort: 'doel' });
+  for (const v of world.vehicles || []) if (v && v !== (ik && ik.inVehicle) && !v.wrecked && !v.sinking && Number.isFinite(v.x) && Number.isFinite(v.y)) uit.push({ x: v.x, y: v.y, gewicht: 1, soort: 'voertuig' });
+  return uit;
+}
+// De Moi-toets (#1690): één toets voor de vaste groet, dezelfde opt-in en hetzelfde dempen als de andere zinnen; zonder opt-in één keer een uitleg.
+export function moiGebaar(world) {
+  const n = world.coopNet; if (!n) return false;
+  const a = moiActie({ aan: phrasesEnabled(), iemand: (n.role === 'host' || n.joined) && someoneToShareWith(n), uitgelegd: !!n.moiUitgelegd });
+  if (a === 'uitleg') { n.moiUitgelegd = true; if (world.addMessage) world.addMessage(MOI_UITLEG, 4); return false; }
+  return a === 'zeg' ? sayPhrase(world, MOI_ZIN) : false;
 }
 export function sendPing(world, x, y, soort = 'hier') {
   const n = world.coopNet; if (!n || !world.coopPings) return false;
