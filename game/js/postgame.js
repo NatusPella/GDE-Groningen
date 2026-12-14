@@ -901,7 +901,7 @@ function meldHost(w) {
 
 zetVolgerMaker((soort, x, y, a) => { // de volger van een gast: een echt voertuig bij de host (coopduelvoertuig.js blijft zonder three.js)
   if (soort === 'moped') return makeTwoWheeler('moped', x, y, a);
-  const v = new Vehicle(x, y, a, { ...BOAT_KINDS.skutsje, color: '#1b1d1f' }); v.isBoat = true; return v;
+  const v = new Vehicle(x, y, a, { ...BOAT_KINDS.skutsje }); v.isBoat = true; return v;
 });
 // Zijn eigen skûtsje of brommer voor de anderen (coopduelvoertuig.js): de pose naar de host, hoogstens POSE_EVERY_S, en één keer 'weg'.
 let poseT = 0, poseAan = false;

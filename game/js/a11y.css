@@ -31,7 +31,7 @@
 
 /* a controller moves the focus: always show where it is */
 /* P28: de ring volgt het oppervlak (--ds-focus-pad): inkt op papier (de standaard, ook op de kaarten buiten de menu's: nu-al-spelen,
-   hulpaanbod, naam en akkoord, de Samen-spelen-overlay), crème alleen op donker glas. Eerder viel hij terug op --ink, dat in .gm crème is. */
+   hulpaanbod, naam en akkoord, de Samen-spelen-overlay), crème alleen op een donker vlak. Eerder viel hij terug op --ink, dat in .gm crème is. */
 html { --ds-focus-pad: var(--ds-c-ink-inkt); }
 .gm:not(.gm-zeef, .cp-overlay, #pause-menu) { --ds-focus-pad: var(--ds-c-creme); }
 html.pad-active :is(button, a, input, select, [tabindex]):focus { outline: 2px solid var(--ds-focus-pad, var(--ds-c-ink-inkt)) !important; outline-offset: 2px; } /* #809: één focusring, ook met een controller */
