@@ -123,6 +123,7 @@ function wander(a, dt, ctx, pace) {
   else a.wanderTarget = { x: a.x, y: a.y };
 }
 
+const WOLF_FLEE_MAX_S = 25; // 150 m op 7,5 m/s is 20 s: daarna is hij weg, ook als hij niet vooruit komt
 function updateWolf(a, dt, ctx) {
   const body = ctx.nearest(a);
   const d = body ? dist(a.x, a.y, body.x, body.y) : 1e9;
@@ -131,7 +132,8 @@ function updateWolf(a, dt, ctx) {
   if (a.state === 'vlucht') {
     a.speed = 7.5;
     ctx.steer(a, a.wanderTarget.x, a.wanderTarget.y, 4, dt);
-    if (d > 120) a.gone = true;
+    a.vluchtT = (a.vluchtT || 0) + dt;
+    if (d > 120 || a.vluchtT > WOLF_FLEE_MAX_S) a.gone = true; // #1605: een wolf die vastloopt of rondjes draait blijft niet eeuwig vluchten
     return;
   }
   const driveOff = () => {

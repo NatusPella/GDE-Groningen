@@ -109,6 +109,14 @@ const ctx = (world) => ({
   check('een auto verjaagt de wolf', wolf.state === 'vlucht');
 }
 {
+  // #1605: een vluchtende wolf die niet vooruit komt (vast of rondjes) verdwijnt na een tijd; hij blijft niet eeuwig staan of cirkelen
+  const w = mkWorld(0, 0);
+  const c = { ...ctx(w), steer: (a, tx, ty, turn, dt) => { a.angle += dt; } }; // draait ter plekke
+  const wolf = { kind: 'wolf', x: 15, y: 0, angle: 0, speed: 0, wanderTarget: { x: 150, y: 0 }, homeX: 15, homeY: 0, homeRadius: 40, waypointTimer: 5, state: 'vlucht', bites: 0, biteT: 0, tracks: true };
+  for (let i = 0; i < 300 && !wolf.gone; i++) P.updateProvinceAnimal(wolf, 0.1, c);
+  check('een wolf die vastloopt tijdens het vluchten is na 25 s weg', wolf.gone === true, `${wolf.gone} ${wolf.vluchtT}`);
+}
+{
   // audit toestandsmachines 13-12, nr. 38: wie in een stilstaande auto zit is buiten bereik; de wolf beet door het portier heen
   const w = mkWorld(0, 0);
   const wolf = { kind: 'wolf', x: 1, y: 0, angle: 0, speed: 0, wanderTarget: { x: 1, y: 0 }, homeX: 1, homeY: 0, homeRadius: 40, waypointTimer: 5, state: 'aanval', bites: 0, biteT: 0, tracks: true };
