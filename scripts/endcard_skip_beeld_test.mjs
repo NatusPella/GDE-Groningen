@@ -51,10 +51,9 @@ setTimeout(() => {
 }, 1500);
 </script></body>`);
   const file = path.join(out, naam + '.html'); fs.writeFileSync(file, page);
-  const png = path.join(out, naam + '.png');
   const prof = path.join(os.tmpdir(), 'gde-endcard-prof-' + process.pid);
   const args = ['--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--no-first-run', '--user-data-dir=' + prof, `--window-size=${w},${h}`,
-    '--virtual-time-budget=4000', '--screenshot=' + png, '--dump-dom', pathToFileURL(file).href];
+    '--disable-dev-shm-usage', '--virtual-time-budget=4000', '--dump-dom', pathToFileURL(file).href];
   const res = spawnSync(bin, args, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 << 20 });
   try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { /* het profiel ligt in tmp */ }
   const mm = /<title>M=(\{.*?\})<\/title>/.exec(res.stdout || '');

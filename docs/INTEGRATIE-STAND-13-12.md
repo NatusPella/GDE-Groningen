@@ -180,3 +180,5 @@ Opgelost met een echte oorzaak:
 - `voice_lookup_audit`: telling 2128 (alle regels hebben een opname of staan op de wachtlijst; de test keurt dat).
 
 Nog niet bekeken: geen volledige run_tests lokaal; de CI van deze tip staat hieronder.
+
+Aanvulling ronde 5: na de eerste push bleven `kaartjescontrole` (een willekeurig rangmoment van Tammo kwam er soms bij: alleen het antwoord telt nu), `winkel_audit` (een kraskaart kan meer opleveren dan de inleg: de test kiest geen gok) en `endcard_skip_beeld` (headless Chrome met `--screenshot` bleef op de CI-runner hangen tot de limiet van 90 s: de schermafdruk is weg, de test eist die niet) over. De beeld-run is door elke volgende push geannuleerd (concurrency) en is dus nog niet afgewacht.
