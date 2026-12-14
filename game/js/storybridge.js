@@ -5,9 +5,10 @@
 // docs/verhaal/nieuw/09-script-akte*.md), de koppeling aan een stap staat in storyarc_nieuw.js BRIDGES, het afspelen
 // in storybridgerun.js.
 //
-// Samen spelen: een overgangsscène is van wie het spel opende en speelt lokaal (zoals de autopraat); in een lopende
-// sessie en bij een meespeler speelt hij niet. Er zit nooit voortgang in: de inhoud is nooit nodig om door te kunnen,
-// het doel staat ook in de lead van de volgende stap. Een scène is één keer per save te zien (vlag `bridge:<id>`).
+// Samen spelen: een overgangsscène is van elke speler in zijn eigen verhaal en speelt lokaal, ook in een lopende sessie
+// en bij een gast (#1559): het is ondertitelpraat zonder bewegen, zonder klok en zonder bericht over het net, dus hij kan
+// niemand vastzetten. Er zit nooit voortgang in: de inhoud is nooit nodig om door te kunnen, het doel staat ook in de
+// lead van de volgende stap. Een scène is één keer per save te zien (vlag `bridge:<id>`).
 import { STEPS, BRIDGES } from './storyarc.js';
 
 export const BRIDGE_VIAS = ['car', 'flat', 'phone'];
@@ -37,8 +38,6 @@ export function bridgeBlockers(s) {
   const out = [];
   if (!s.started) out.push('spel nog niet gestart');
   if (s.loading) out.push('laadscherm staat nog');
-  if (s.client) out.push('meespeler');
-  if (s.session) out.push('Samen spelen');
   if (s.openingDue) out.push('de opening komt nog');
   if (s.missionActive) out.push('missie actief');
   if (s.cinematicActive) out.push('film bezig');

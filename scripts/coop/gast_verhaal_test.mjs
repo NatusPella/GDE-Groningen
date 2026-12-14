@@ -29,9 +29,16 @@ t('story.js kent de noodoplossing niet meer en gebruikt de regel voor klok en pl
   assert.ok(!/openingGastVrij/.test(story));
   assert.ok(story.includes('raaktWereld && thuis') && story.includes('!raaktWereld || typeof world.clock'));
 });
-t('bruggen blokkeren host en gast gelijk (geen hostrecht)', () => {
-  const basis = { started: true, session: true };
-  assert.deepEqual(bridgeBlockers({ ...basis, client: false }).filter((x) => x !== 'meespeler'), bridgeBlockers({ ...basis, client: true }).filter((x) => x !== 'meespeler'));
+t('bruggen spelen voor host en gast gelijk, ook in een sessie (geen blokkade meer)', () => {
+  const basis = { started: true, dataReady: true, sinceCinematicS: 99, sinceDeathS: 99 };
+  assert.deepEqual(bridgeBlockers({ ...basis, session: true, client: false }), []);
+  assert.deepEqual(bridgeBlockers({ ...basis, session: true, client: true }), []);
+});
+t('de stap shop telt het winkelbezoek van de speler zelf, niet van wie het spel opende', () => {
+  const r = STEP_MULTIPLAYER.shop;
+  assert.ok(!/telt het winkelbezoek van wie het spel opende|telt voor deze stap niet mee/.test(r.gast), r.gast);
+  const winkels = fs.readFileSync(new URL('../../game/js/shops.js', import.meta.url), 'utf8');
+  assert.ok(/shopVisits\[type\] = \(shopVisits\[type\] \|\| 0\) \+ 1/.test(winkels), 'het bezoek wordt per apparaat geteld, dus per speler');
 });
 t('elke verhaalstapsoort heeft een Samen-regel met beloning en wegval', () => {
   for (const [soort, r] of Object.entries(STEP_MULTIPLAYER)) { assert.ok(r.gast && r.beloning && r.wegval, soort); assert.equal(stepMultiplayerRule({ goal: { type: soort } }).soort, soort); }

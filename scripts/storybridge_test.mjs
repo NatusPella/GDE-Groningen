@@ -54,7 +54,7 @@ ok(bridgeDue(mk(['M10'], [], 'T2')).id === 'O5', 'een reisstap tussen twee missi
 // --- wanneer -------------------------------------------------------------------------------------------------------
 const calm = { started: true, loading: false, client: false, session: false, openingDue: false, missionActive: false, cinematicActive: false, sinceCinematicS: 99, pigeon: false, activity: false, respawn: false, wanted: 0, sinceDeathS: 99, menuOpen: false, recapOpen: false, dataReady: true };
 ok(bridgeMay(calm), 'rustig: hij mag');
-for (const [k, v] of [['started', false], ['loading', true], ['client', true], ['session', true], ['openingDue', true], ['missionActive', true], ['cinematicActive', true], ['pigeon', true], ['activity', true], ['respawn', true], ['wanted', 2], ['menuOpen', true], ['recapOpen', true], ['dataReady', false]]) {
+for (const [k, v] of [['started', false], ['loading', true], ['openingDue', true], ['missionActive', true], ['cinematicActive', true], ['pigeon', true], ['activity', true], ['respawn', true], ['wanted', 2], ['menuOpen', true], ['recapOpen', true], ['dataReady', false]]) {
   ok(!bridgeMay({ ...calm, [k]: v }), `geblokkeerd door ${k}`);
 }
 ok(!bridgeMay({ ...calm, sinceCinematicS: 1 }) && !bridgeMay({ ...calm, sinceDeathS: 5 }), 'vlak na een film of de dood wachten we');
@@ -66,13 +66,14 @@ ok(bridgeDecide({ via: 'car', blockers: [], calmS: 9, waitedS: 1, inVehicle: fal
 ok(bridgeDecide({ via: 'car', blockers: [], calmS: 9, waitedS: 1, inVehicle: true }) === 'speel', 'in de auto speelt hij');
 ok(bridgeDecide({ via: 'car', blockers: [], calmS: 9, waitedS: BRIDGE_CAR_WAIT_S, inVehicle: false }) === 'speel', 'na de wachttijd speelt hij ook zonder auto');
 
-// --- Samen spelen: een gast speelt hem niet en loopt er niet in vast (regel in storybridge.js en VERHAAL-ANALYSE-21-11.md)
-ok(!bridgeMay({ ...calm, client: true }) && !bridgeMay({ ...calm, session: true }), 'een meespeler en een lopende sessie spelen geen overgangsscène');
-ok(bridgeBlockers({ ...calm, client: true }).includes('meespeler') && bridgeBlockers({ ...calm, session: true }).includes('Samen spelen'), 'de reden wordt genoemd');
+// --- Samen spelen (#1559): elke speler speelt hem lokaal in zijn eigen verhaal, ook als gast en in een lopende sessie
+ok(bridgeMay({ ...calm, client: true }) && bridgeMay({ ...calm, session: true }), 'een gast en een lopende sessie spelen de overgangsscène gewoon lokaal');
+ok(!bridgeBlockers({ ...calm, client: true, session: true }).includes('meespeler') && !bridgeBlockers({ ...calm, client: true, session: true }).includes('Samen spelen'), 'Samen spelen is geen reden meer om te wachten');
+ok(!bridgeMay({ ...calm, client: true, missionActive: true }) && !bridgeMay({ ...calm, session: true, cinematicActive: true }), 'een gedeelde missie of film houdt hem ook bij een gast tegen');
 const runSrc0 = read('game/js/storybridgerun.js');
-ok(runSrc0.includes("client: w.coopRole === 'client'") && runSrc0.includes('session: !!(w.coopNet && !w.coopSolo)'),'storybridgerun.js leest coopRole en de sessie uit de wereld');
 ok(!/coopNet.send|broadcast|coopcut|sendExtra|coopw*.(send|emit)/i.test(runSrc0), 'storybridgerun.js stuurt niets over het net: de gast wordt nooit gestopt of gewacht op');
-ok(bridgeDue({ done: new Set(['M01']), flags: new Set(), currentId: 'N1' }).id === 'O1' && !bridgeMay({ ...calm, client: true }), 'een gast heeft zijn eigen stand (eigen done en flags), de blokkade is alleen lokaal');
+ok(!/setPosition|teleport|\.x\s*=|timeOfDay|gameTime/.test(runSrc0.replace(/\/\/.*$/gm, '')), 'storybridgerun.js verplaatst niemand en raakt de klok niet, dus een gast raakt de gezamenlijke wereld niet');
+ok(bridgeDue({ done: new Set(['M01']), flags: new Set(), currentId: 'N1' }).id === 'O1' && bridgeMay({ ...calm, client: true }), 'een gast heeft zijn eigen stand (eigen done en flags) en mag zijn eigen scène zien');
 
 // --- bedrading en wat hij nooit doet ---------------------------------------------------------------------------------
 const run = read('game/js/storybridgerun.js');
