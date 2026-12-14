@@ -43,7 +43,7 @@ S['h7-rotonde'] = {
     { on: 'Een derde naam', actor: 'jikke', anim: 'nod' },
     { on: 'Dat zei de tractor ook', actor: 'tammo', anim: 'shrug' },
   ],
-  shots: [CLOSE('Zet er een derde naam bij', 'tessa', { dist: 1.3, side: 0.4, dt: 0.7 }), { on: 'Dries zei dat u hier', dt: 0.5, shot: 'cut', at: [-5, -4.5, 5.6], look: 'mid:tammo,jikke@1.0', fov: 50 }, { on: 'Die komt uit Leek', dt: 0, shot: 'insert', target: 'prop:trekker@1.2', dist: 5, angle: 70, fov: 34, offscreen: 'Jikke beschrijft de tractor die het beeld laat zien' }],
+  shots: [CLOSE('Zet er een derde naam bij', 'tessa', { dist: 1.3, side: 0.4, dt: 0.7 }), { on: 'Dries zei dat u hier', dt: 0.5, shot: 'cut', at: [-5, -4.5, 5.6], look: 'mid:tammo,jikke@1.0', fov: 50 }, { on: 'Die komt uit Leek', dt: 0, shot: 'insert', target: 'jikke@1.3', dist: 2.6, angle: 180, fov: 32 }],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,jikke@1.3'),
 };
 
@@ -76,7 +76,7 @@ S['h7-pannenkoekenschip'] = {
     { on: 'Niks bestaat niet', actor: 'hielke', anim: 'point' },
     { on: 'Dit vaart wel', actor: 'tammo', anim: 'nod' },
   ],
-  shots: [CLOSE('Niks bestaat niet', 'hielke', { dist: 1.3, side: 0.4, dt: 0.7 }), { on: 'Beppe vertelde dat u hier', dt: 0.5, shot: 'cut', at: [-5, -4.5, 5.6], look: 'mid:tammo,hielke@1.0', fov: 50 }, { on: 'Een schip dat blijft liggen', dt: 0, shot: 'insert', target: 'prop:paal@0.6', dist: 6, angle: 70, fov: 34, offscreen: 'Hielke wijst op het touw dat het beeld laat zien' }],
+  shots: [CLOSE('Niks bestaat niet', 'hielke', { dist: 1.3, side: 0.4, dt: 0.7 }), { on: 'Beppe vertelde dat u hier', dt: 0.5, shot: 'cut', at: [-5, -4.5, 5.6], look: 'mid:tammo,hielke@1.0', fov: 50 }, { on: 'Een schip dat blijft liggen', dt: 0, shot: 'insert', target: 'hielke@1.3', dist: 2.6, angle: 200, fov: 32 }],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,hielke@1.3'),
 };
 
@@ -105,6 +105,6 @@ S['h7-houtwal'] = {
     { on: 'Toch mooi', actor: 'tammo', anim: 'nod' },
     { on: 'Dat is de beste recensie', actor: 'hennie', anim: 'hips' },
   ],
-  shots: [CLOSE('Hoor je dat', 'hennie', { dist: 1.3, side: 0.4, dt: 0.7 }), { on: 'Dries zegt dat u over iedereen', dt: 0.5, shot: 'cut', at: [-5, -4.5, 5.6], look: 'mid:tammo,hennie@1.0', fov: 50 }, { on: 'Dat is de beste recensie', dt: 0, shot: 'insert', target: 'prop:thee@0.8', dist: 5, angle: 160, fov: 34, offscreen: 'Hennie wijst op de thee en de merel die het beeld laat zien' }],
+  shots: [CLOSE('Hoor je dat', 'hennie', { dist: 1.3, side: 0.4, dt: 0.7 }), { on: 'Dries zegt dat u over iedereen', dt: 0.5, shot: 'cut', at: [-5, -4.5, 5.6], look: 'mid:tammo,hennie@1.0', fov: 50 }, { on: 'Dat is de beste recensie', dt: 0, shot: 'insert', target: 'hennie@1.3', dist: 2.6, angle: 180, fov: 32 }],
   wide: WIDE([-4.6, -3.2, 2.4], [-3.4, -2.4, 2.0], 'mid:tammo,hennie@1.3'),
 };
