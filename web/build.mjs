@@ -19,7 +19,7 @@ import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
-import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt } from './seo.mjs';
+import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt, directeKnoppen } from './seo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -251,7 +251,10 @@ async function main() {
     const og = path.join(HERE, OG_IMAGE);
     if (fs.statSync(og).size > OG_IMAGE_MAX_BYTES) throw new Error(OG_IMAGE + ' is bigger than 150 kB');
     fs.copyFileSync(og, path.join(OUT, OG_IMAGE));
-    const start = fs.readFileSync(path.join(HERE, 'start', 'index.html'), 'utf8');
+    let start = fs.readFileSync(path.join(HERE, 'start', 'index.html'), 'utf8');
+    // #1614: directe downloadlinks uit update/latest.json (in de repo, geen netwerk); ontbreekt het bestand, dan blijven de knoppen naar de nieuwste uitgave wijzen
+    const manifestPad = path.join(HERE, '..', 'update', 'latest.json');
+    if (fs.existsSync(manifestPad)) start = directeKnoppen(start, fs.readFileSync(manifestPad, 'utf8'));
     if (!start.includes('<!--GDE_SEO-->')) throw new Error('start/index.html: <!--GDE_SEO--> not found');
     fs.writeFileSync(path.join(OUT, 'index.html'), start.split('play/').join(PLAY + '/').replace('<!--GDE_SEO-->', headTags({ site, path: '', ...START_PAGE })));
     fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml({ site, lastmod: new Date().toISOString().slice(0, 10) }));
