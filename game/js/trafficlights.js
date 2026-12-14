@@ -5,6 +5,7 @@ import { MODS } from './cheatmods.js';
 import { roadIndexOf } from './roadindex.js';
 import { createCalmGate } from './tilestream.js';
 import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
+import { startFase } from './lightphase.js'; // #1605: een vaste beginfase per plek en tijd, geen Math.random
 const tilesCalmGate = createCalmGate(); // wacht ook op de achtergrondwachtrij van de tegelwereld, hoogstens twee seconden achter elkaar (#1052)
 
 // Conflict-free fixed-time controllers. Every car approach belongs to an
@@ -535,7 +536,7 @@ function* networkSteps(world) {
     const c = live[i];
     assignAxes(c);
     buildPhases(c);
-    c.t = Math.random() * c.cycle;
+    c.t = startFase(c.x, c.y, c.cycle, world && world.time); // niet elke keer een nieuwe fase als een tegel laadt (host en gast gelijk)
     stepController(c);
     for (const a of c.approaches) {
       placePoles(a);
