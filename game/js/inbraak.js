@@ -22,6 +22,7 @@ import {
   buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES, BUIT_PER_DAG,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
+import { inbraakMeter, deurSignaal } from './inbraakmeter.js'; // #1677: wat het spel denkt, en wat de deur vertelt
 import { noteOntdekt } from './inbraakburen.js'; // de buren herkennen je: elke ontdekte inbraak in dezelfde buurt weegt zwaarder (per speler)
 import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVoor, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
@@ -63,6 +64,12 @@ export function inbraakPrompt(w, ls, dd, inside) {
   const p = hoofdspeler(w);
   const weapon = !!(p && w.inbraakGun);
   const t = deurPrompt({ heeftWapen: weapon, pick: h && h.pick, gebroken: !!(h && h.pickGebroken) });
+  // #1677: de deur vertelt (eenmaal per woning, bij het naderen): licht, geluid of stilte, met een kans dat het niet klopt
+  if (h && !h.signaalGemeld && dd < 6 && h.bewoner) {
+    h.signaalGemeld = true;
+    const sig = deurSignaal(ls.plan.seed, ((w.clock % 24) + 24) % 24, h.bewoner);
+    if (sig) meld(w, sig.tekst, 4);
+  }
   const fr = ls.plan.frame;
   return { id: 'interieur-inbraak', x: fr.ox, y: fr.oy, h: 2.5, key: 'E', label: t.label, sub: t.sub, ring: false };
 }
@@ -293,6 +300,12 @@ export function inbraakForceer(w, ls, hoe = 'lockpick') {
   if (hoe === 'neer') { bewonerNeer(h.bewoner); legNeer(w, h.ped); deel(w, 'neer', ls.plan.seed); return true; }
   if (!METHODES.includes(hoe)) return false;
   openMaken(w, ls, h, hoe === 'schiet' ? 'schot' : hoe); return true;
+}
+
+// De meter van de bewoner voor de strook (#1677): gezien, belklok en slaapbalk; null als er niets te meten valt. De tekening is beeldwerk (inbraak.css).
+export function meterModel(ls) {
+  const h = ls && huizen.get(ls.b);
+  return h ? inbraakMeter(h.bewoner) : null;
 }
 
 // Het lockpickbalkje (DOM, tekening in inbraak.css): de tikker, de groene zone en de pennen. null zolang er niet gepickt wordt.
