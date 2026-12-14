@@ -230,9 +230,9 @@ export function renderBezitPanels(els, world) {
   if (!els) return;
   curWorld = world; curEls = els;
   // elke klik tekent de panelen opnieuw; zonder dit viel de focus naar body en begon de D-pad weer bovenaan (22-11)
-  const restore = keepFocus([els.overzicht, els.bedrijven, els.tekoop, els.snack, els.club].find((p) => p && p.contains && document.activeElement && p.contains(document.activeElement)));
+  const restore = keepFocus([els.overzicht, els.bedrijven, els.tekoop, els.woningen, els.snack, els.club].find((p) => p && p.contains && document.activeElement && p.contains(document.activeElement)));
   // elk blad scrolt zelf (farm.css): de stand blijft staan als de lijst opnieuw getekend wordt (29-11)
-  const subs = [els.overzicht, els.bedrijven, els.tekoop, els.snack, els.club].filter(Boolean);
+  const subs = [els.overzicht, els.bedrijven, els.tekoop, els.woningen, els.snack, els.club].filter(Boolean);
   const herstelScroll = subs.map((p) => bewaarScroll(p));
   const bezit = L.getBezit(), farm = getBoerderij();
   const money = (world && world.money) || 0, day = Math.floor(farm.uren / 24);
@@ -244,6 +244,7 @@ export function renderBezitPanels(els, world) {
   if (els.bedrijven) { els.bedrijven.innerHTML = kader + bedrijvenView(world, view); }
   const aanbod = nearbyOffers(world);
   if (els.tekoop) { els.tekoop.innerHTML = kader + tekoopView(world, view); }
+  if (els.woningen) { els.woningen.innerHTML = kader + woningenView(world); }
   if (els.snack) { renderSnackPanel(els.snack, world, () => els.rerender && els.rerender()); els.snack.insertAdjacentHTML('afterbegin', kader); }
   if (els.club) { renderClubPanel(els.club, world); els.club.insertAdjacentHTML('afterbegin', kader); els.club._bzRerender = () => els.rerender && els.rerender(); }
   zetTabs(els.overzicht && els.overzicht.closest('[data-panel]'), view, { boerderij: view.rows.length, bedrijven: view.panden.length, tekoop: aanbod.length });
@@ -255,7 +256,7 @@ export function renderBezitPanels(els, world) {
   const redo = () => renderBezitPanels(els, curWorld);
   els.rerender = redo;
   if (els.tekoop) bindVasthouden(els.tekoop, world, () => els.rerender && els.rerender());
-  for (const el of [els.overzicht, els.bedrijven, els.tekoop]) {
+  for (const el of [els.overzicht, els.bedrijven, els.tekoop, els.woningen]) {
     if (!el || boundEls.has(el)) continue;
     boundEls.add(el);
     el.addEventListener('change', (e) => {
@@ -437,7 +438,12 @@ export function tekoopView(world, view) {
   koopLaatst = items;
   const rows = view ? view.rows : [];
   const vlakken = rows.map((r) => { const o = L.parcelOffer(r.id); return o && o.parcel ? { id: r.id, shape: o.shape, x: o.parcel.x, y: o.parcel.y, statusId: 'eigen', level: 'self', naam: r.name } : null; }).filter(Boolean);
-  return koopHtml({ items, sel: ui.koop.sel, soort: ui.koop.soort, sort: ui.koop.sort, money, bevestig: ui.koop.bevestig, dagNu: view ? view.w.perDag : null, vlakken }) + woningCtx(world, null, p).html + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
+  return koopHtml({ items, sel: ui.koop.sel, soort: ui.koop.soort, sort: ui.koop.sort, money, bevestig: ui.koop.bevestig, dagNu: view ? view.w.perDag : null, vlakken }) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
+}
+// Het tabblad Woningen (golf 13, #1409): het woningbord had een sectie onder Te koop en heeft nu een eigen tabblad naast Bedrijven en Te koop.
+export function woningenView(world) {
+  if (!branchOpen('business')) return locked('business');
+  return woningCtx(world, null).html + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
 }
 export function koopActie(world, d) {
   const k = ui.koop, a = d.kp;

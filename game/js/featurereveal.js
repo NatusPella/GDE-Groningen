@@ -30,7 +30,7 @@ export function revealOpen(world) {
 }
 
 // Onderdelen van Land en bedrijf (de menusectie 'boerderij') en welke wereld ze opent. Overzicht staat zodra een van de vijf open is.
-const PROPERTY_SUBS = { boerderij: 'land', bedrijven: 'panden', tekoop: 'panden', snack: 'snack', club: 'voetbal' };
+const PROPERTY_SUBS = { boerderij: 'land', bedrijven: 'panden', tekoop: 'panden', woningen: 'panden', snack: 'snack', club: 'voetbal' };
 const propertyAny = () => Object.values(PROPERTY_SUBS).some((k) => revealOpen(WORLD[k]));
 
 // De secties van het menu die niet altijd staan. Alles wat hier niet staat staat altijd.

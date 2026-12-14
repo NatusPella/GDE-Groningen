@@ -103,4 +103,15 @@ t('bronscan: dayTick geeft de huur door aan het dagrapport en het rapport kent h
   assert.ok(live.includes('huurInRapport(rep, tik, dag)'));
   assert.ok(fs.readFileSync(new URL('../game/js/holdingreport.js', import.meta.url), 'utf8').includes("['huur', 'huur']"));
 });
+t('bronscan: Woningen is een eigen tabblad (pausemenu, bezitui, featurereveal) en geen sectie meer onder Te koop', () => {
+  const ui = fs.readFileSync(new URL('../game/js/bezitui.js', import.meta.url), 'utf8');
+  const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
+  assert.ok(ui.includes('export function woningenView('));
+  assert.ok(ui.includes('els.woningen.innerHTML = kader + woningenView(world)'));
+  assert.ok(!ui.includes('woningCtx(world, null, p).html'), 'tekoopView toont het bord niet meer');
+  assert.ok(ui.includes('[els.overzicht, els.bedrijven, els.tekoop, els.woningen]'));
+  assert.ok(pm.includes("['woningen', 'Woningen']") && pm.includes('data-sub="woningen"'));
+  assert.equal(pm.split("woningen: q('woningen')").length - 1, 2);
+  assert.ok(fs.readFileSync(new URL('../game/js/featurereveal.js', import.meta.url), 'utf8').includes("woningen: 'panden', snack"));
+});
 console.log(`${n} tests`);
