@@ -31,7 +31,7 @@ Beeldservice-fout gevonden en gefixt: 35 scenes in scenes.json hingen op `await 
 - Woonboten (#1700): `scripts/bot/woonboot_echt.page.js`: 3 van 3 proeven langs een woonboot gehaald in 8 tot 11 s, langste stilstand 1,8 s. Beperking: slechts 3 van 32 woonboten hadden vrij water voor de proef (de rest viel af op mijn eis dat begin, doel en tussenpunt open water zijn); de uitkomst is dus een steekproef.
 
 ### 5. fps-meting
-Niet gedraaid. De pc was niet rustig: `province_test` (zwaar, 1 CPU) draaide tot het einde van de ronde en de beeld- en verhaalruns liepen er tegelijk. Een fps-meting onder die belasting zegt niets (ADR 0037); doe `PERF_ONLY=foot,ring node scripts/perf/run.mjs <naam>` bij een stille machine.
+Eén meting op het eind, toen de zware checks gestopt waren (belasting 0,00): `PERF_ONLY=foot,ring PERF_DUR=20000 node scripts/perf/run.mjs golf15`, 1920x1080, gpu-timer aan, één run. foot: gemiddeld 52,6 ms, p95 66,7 ms, max 183 ms, GPU 37,9 ms; ring: gemiddeld 54,8 ms, p95 83,2 ms, max 167 ms, GPU 39,7 ms. Beide boven de norm (p95 37 ms, ring tijdelijk 52 ms; ADR 0037) en GPU-gebonden. Er is geen vergelijkbare baseline (perf-baseline.json is leeg) en dit is één run op één machine met de prebuilt wereld; zie het als een signaal, niet als regressiebewijs. Ruwe uitvoer: .scr/perf in de worktree (niet in git).
 
 ## Gedaan in de branch
 - f8a3c68ec: streetfurniture.js (lege pts-lijst), test in furniture_test.mjs (50/50).
