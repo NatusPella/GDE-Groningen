@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen: de prijs van een drift of een Jelle-uitdaging die iemand voor zichzelf speelt gaat niet meer naar de andere spelers; elke speler krijgt zijn prijs in zijn eigen spel.
 - Samen spelen: twee vlieglessen tegelijk delen geen landingsbaan meer; elk lesvliegtuig draagt zijn eigen baan, dus een gast die een les begint of stopt wisselt de baan van een ander niet om.
 - Samen spelen: de beloningskaart van een bijbaan toont de host alleen als hij zelf meedeed (J op Meedoen?).
 - Samen spelen: een ronde bijbaan bij een ander telt nu ook voor jouw eigen baanniveau, rondes en naam; je houdt wat je bij een ander verdiende en bouwde aan je reputatie.
