@@ -96,7 +96,7 @@ t('geen doodlopende rij: Loopbanen en het spaardoel hebben een knop naar hun sch
   const td = lees('todo.js'), ui = lees('todoui.js'), pm = lees('pausemenu.js');
   assert.ok(!/in het pauzemenu/.test(td), 'Te doen verwijst niet naar het menu waar je al in staat');
   assert.match(td, /goto: \{ tab: 'loopbaan', label: 'Naar Loopbanen' \}/, 'de loopbaanrij heeft een knop naar Loopbanen');
-  assert.match(td, /goto: snack \|\| voertuig \? null : \{ tab: 'boerderij', label: 'Naar Land en bedrijf' \}/, 'het boerderij-spaardoel heeft een knop naar Land en bedrijf');
+  assert.match(td, /goto: snack \|\| voertuig \|\| thuis \? null : \{ tab: 'boerderij', label: 'Naar Land en bedrijf' \}/, 'het boerderij-spaardoel heeft een knop naar Land en bedrijf');
   assert.match(ui, /if \(it\.goto && it\.goto\.tab\) more \+= `<button[^`]*data-goto="\$\{esc\(it\.goto\.tab\)\}"/, 'het detail tekent die knop met data-goto');
   // de tabbladen bestaan echt in het pauzemenu, en data-goto gaat vóór de klik van Te doen
   for (const tab of ['loopbaan', 'boerderij']) assert.ok(pm.includes(`['${tab}', '`), `tabblad ${tab} bestaat`);

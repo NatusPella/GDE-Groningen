@@ -118,7 +118,7 @@ t('V kijkt naast E: alleen bij de poort en als niets anders bezig is (ook met ga
   assert.equal(kijkToetsActie({ toets: 'e', bijPoort: true }), null);
   assert.equal(kijkToetsActie({ toets: 'v', bijPoort: false }), null);
   assert.equal(kijkToetsActie({ toets: 'v', bijPoort: true, bezig: true }), null);
-  assert.match(kijkPromptRegel('x'), /V: uitzending kijken/);
+  assert.match(kijkPromptRegel('x'), /\{V\}: uitzending kijken/);
   const src = fs.readFileSync(new URL('../game/js/voetbal.js', import.meta.url), 'utf8');
   assert.match(src, /kijkToetsActie\(\{ toets: 'v'/, 'tick bedraadt V los van interact (E nodigt uit)');
   assert.match(src, /kijkPromptRegel\(/);

@@ -936,7 +936,7 @@ export function launchKijkMatch(w, nowMs = Date.now()) {
   if (kijkAfgelopen(blok.nr, sec)) { w.addMessage(`De uitzending is afgelopen. Volgende wedstrijd op Terpzender Sport over ${tijdTekst(kijkTotVolgende(blok, nowMs))}`, 5); return false; }
   const sim = makeKijkMatch(blok.nr, { regels: leesTv().regels });
   const ok = launch(w, { force: true, sim, kijk: { blok } });
-  if (ok) w.addMessage('Terpzender Sport, live. Esc stopt, 3 wisselt de camera', 4);
+  if (ok) w.addMessage('Terpzender Sport, live. {ESC} stopt, 3 wisselt de camera', 4);
   return ok;
 }
 

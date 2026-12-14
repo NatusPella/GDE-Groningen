@@ -62,7 +62,7 @@ export function kijkOverzicht(nowMs) {
   const blok = kijkBlok(nowMs), sec = kijkDoel(blok, nowMs), tot = tijdTekst(kijkTotVolgende(blok, nowMs));
   return kijkAfgelopen(blok.nr, sec) ? `Volgende uitzending over ${tot}` : `Nu live, volgende uitzending over ${tot}`;
 }
-export const kijkPromptRegel = (basis) => `${basis} · V: uitzending kijken`;
+export const kijkPromptRegel = (basis) => `${basis} · {V}: uitzending kijken`;
 
 // ---------------------------------------------------------------- de balk onderin beeld: kaarten, wissels en doelpunten
 

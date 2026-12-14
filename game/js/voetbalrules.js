@@ -62,7 +62,7 @@ export const cleanIndeling = (i) => (INDELINGEN[i] ? i : 'standaard');
 let huidigeIndeling = 'standaard';
 export const zetIndeling = (i) => { huidigeIndeling = cleanIndeling(i); return huidigeIndeling; };
 export const huidigIndeling = () => huidigeIndeling;
-// De hinttekst van de standaardindeling met de letters van een andere indeling ({F} wordt {J}); geen verandering bij standaard.
+// De hinttekst van de standaardindeling met de letters van een andere indeling (de F-toets wordt de J-toets); geen verandering bij standaard.
 const HINT_TOKENS = { pass: 'F', lang: 'E', schot: 'SPATIE', tackle: 'CTRL', wissel: 'Q' };
 const TOKEN_NAAR_TOETS = (t) => (t === 'shift' ? 'SHIFT' : t === ' ' ? 'SPATIE' : t === 'control' ? 'CTRL' : t.toUpperCase());
 export function hintsVoor(tekst, indeling = huidigeIndeling) {

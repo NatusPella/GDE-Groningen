@@ -14,7 +14,7 @@ export const ONE_HAND_PRESETS = {
   // Toetsenbord links, muis rechts: lopen blijft op WASD; wat rechts zat (toeteren, sirene, schakelen, kus) komt links.
   links: {
     label: 'Linkerhand',
-    uitleg: 'Alles binnen bereik van de linkerhand: toeteren op R, sirene op C, schakelen op B en V, kus op X.',
+    uitleg: 'Alles binnen bereik van de linkerhand: toeteren op {R}, sirene op {C}, schakelen op {B} en {V}, kus op {X}.',
     keys: [['h', 'r'], ['l', 'c'], ['.', 'b'], [',', 'v'], ['k', 'x']],
   },
 };

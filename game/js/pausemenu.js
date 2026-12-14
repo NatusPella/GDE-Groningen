@@ -5,7 +5,7 @@
 // then close. Sections: Overzicht, Te doen (todoui.js), Verhaal
 // (verhaalui.js), Kaart, Garage, Prestaties, Cheats (cheatsui.js),
 // Instellingen, Besturing.
-import { keyLabelHtml, braceKeysHtml, hintCapHtml } from './keycap.js';
+import { keyLabelHtml, braceKeysHtml, hintCapHtml, plainKeyText } from './keycap.js';
 import { schuifActie } from './schuiflogica.js'; // P28: Grootte interface past pas bij loslaten toe
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload } from './downloadlink.js';
 import { updateHtml, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // nieuwe versie melden (ADR 0058)
@@ -1926,7 +1926,7 @@ let resetBackup = null;
 
 // #1656: voorinstellingen voor één hand (onehandpresets.js); per speler, lokaal
 function onehandRow() {
-  return `<div class="m-acts td-acts pm-onehand">${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(ONE_HAND_PRESETS[n].uitleg)}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
+  return `<div class="m-acts td-acts pm-onehand">${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(plainKeyText(ONE_HAND_PRESETS[n].uitleg))}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
 }
 
 function bindPane(kind, note, extra = '') {

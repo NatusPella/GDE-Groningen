@@ -37,7 +37,7 @@ export const boeteVoor = (seed, genomenWaarde = 0) => Math.max(BOETE_MIN, Math.r
 
 // De regels voor in beeld. Verzonnen formulieren en loketten, geen echte instanties of merken.
 export const GESPREK_TEKST = {
-  aanbod: (boete) => `G: praat je eruit (leges €${boete})`,
+  aanbod: (boete) => `{G}: praat je eruit (leges €${boete})`,
   tekort: (boete, geld) => `Leges €${boete}, je hebt €${Math.max(0, Math.floor(geld))}: de bewoner pakt liever de telefoon.`,
   uit: [
     (boete) => `"Eén formulier, in drievoud." Je tekent, je betaalt €${boete} leges en de bewoner legt de telefoon neer.`,
