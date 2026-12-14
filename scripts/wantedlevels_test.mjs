@@ -1,6 +1,6 @@
 // Pure rules of wanted per star level and bystander budget (#43, #52).
 //   node scripts/wantedlevels_test.mjs
-import { levelOf, cooldownOf, zoekTeller, chaseLayers, npcBudget, bystanderReaction, isInterceptorSlot, INTERCEPTOR, copPedOpruimen } from '../game/js/wantedlevels.js';
+import { levelOf, cooldownOf, zoekTeller, chaseLayers, npcBudget, bystanderReaction, isInterceptorSlot, INTERCEPTOR, copPedOpruimen, roadblockPostenVrij } from '../game/js/wantedlevels.js';
 let fails = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
 let prev = null;
@@ -57,5 +57,16 @@ console.log(`${n - fails}/${n} ok`);
   c(copPedOpruimen(2, false, 200, verstopt, 140) === false, 'met sterren blijft hij');
   c(copPedOpruimen(0, true, 200, verstopt, 140) === false, 'een agent van een auto loopt terug naar zijn wagen');
   if (bad4) process.exitCode = 1;
+}
+// #1605: de posten van een opgeheven wegversperring blijven niet op guard staan
+{
+  const post = () => ({ _roadblock: true, state: 'guard', guard: { x: 1, y: 2, angle: 0 } });
+  const a1 = post(), b1 = post(), dood = { ...post(), state: 'dead' }, gewoon = { state: 'wander' };
+  const n1 = roadblockPostenVrij([a1, b1, dood, gewoon, null]);
+  ok(n1 === 2, 'posten vrijgegeven (' + n1 + ')');
+  ok(a1.state === 'wander' && a1.guard === null && a1._roadblock === false, 'post loopt weer rond');
+  ok(dood.state === 'dead', 'een gevallen agent blijft gevallen');
+  ok(gewoon.state === 'wander', 'een gewone agent blijft zoals hij was');
+  ok(roadblockPostenVrij([a1, b1]) === 0, 'tweede keer doet niets');
 }
 process.exit(fails ? 1 : process.exitCode || 0);

@@ -86,6 +86,19 @@ export function policeSpawnAllowed(stars, alive, now, nextSpawnAt, { country = f
 // #1605 (25): een agent te voet blijft zichtbaar weglopen als de laatste ster wegvalt; hij verdwijnt pas buiten beeld of ver weg.
 // hidden: functie (de zichtcontrole is duur). unit: hoort bij een patrouilleauto (die loopt terug naar zijn wagen).
 export const copPedOpruimen = (stars, unit, dist, hidden, minDist) => stars === 0 && !unit && (dist > minDist || !!hidden());
+// #1605: de posten van een wegversperring (state guard) blijven niet staan als de versperring is opgeheven: ze lopen weer rond.
+// Geeft het aantal vrijgegeven agenten.
+export function roadblockPostenVrij(peds) {
+  let n = 0;
+  for (const c of peds) {
+    if (!c || !c._roadblock || c.state === 'dead') continue;
+    c._roadblock = false;
+    c.guard = null;
+    if (c.state === 'guard') c.state = 'wander';
+    n++;
+  }
+  return n;
+}
 export const policeCleanupAfterChase = (stars, patrol, dist, hidden, minDist) => stars === 0 && !!patrol && dist > minDist && !!hidden(); // hidden: functie, de zichtcontrole is duur
 export function policeArmor(stars) {
   const n = Math.max(1, Math.min(5, Math.floor(stars) || 1));
