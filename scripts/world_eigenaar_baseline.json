@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 503,
+ "veldTotaal": 505,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -193,6 +193,7 @@
   "coopPvpSchade": 1,
   "coopRaak": 1,
   "coopRadioGroep": 1,
+  "coopReisPlek": 1,
   "coopRijders": 1,
   "coopRijderTreinen": 1,
   "coopRole": 1,
@@ -242,6 +243,7 @@
   "coopVerzoek": 1,
   "coopVliegNaar": 1,
   "coopVliegVraag": 1,
+  "coopVoertuigVoorspel": 1,
   "coopVoorspel": 2,
   "coopVraag": 1,
   "coopVrij": 1,

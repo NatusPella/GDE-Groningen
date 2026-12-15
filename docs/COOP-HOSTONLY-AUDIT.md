@@ -27,6 +27,8 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 
 Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verloren (de nieuwe host gaf een andere figuur, een speler die zichzelf was kreeg een verhaalfiguur); nu houdt iedereen zijn figuur (`coopnet.js huidigeFiguur`, test `scripts/coop/figuur_net_test.mjs`, #1502). Dat is geen host-only-pad maar een gelijkwaardigheidsfout bij de wissel.
 
+Beoordeeld 15-12 (integratie 0.74): `multiplayervoorspel.js` kreeg twee rolcontroles (`coopRole !== 'client'`, #1697, het voertuig van een gast voorspeld). Dat is geen host-only-recht maar het omgekeerde: de gast voorspelt zijn eigen voertuig, de host rijdt het gewoon en beslist niets extra. Baseline bijgewerkt.
+
 ## Zo blijft het schoon
 
 - Nieuwe missie, bijbaan, minigame of functie: eerst de Samen-spelen-regel (AGENTS.md); is het "alleen host", dan is dat een bug, geen keuze.
@@ -54,7 +56,7 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 121 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (181 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 121 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (183 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 
