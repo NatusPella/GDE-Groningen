@@ -8,6 +8,7 @@ import { hoofdspeler } from './players.js';
 // Regels getest in scripts/zeilvaren_test.mjs en scripts/vaardienst_test.mjs.
 import { windOp, windHoek, polair, trimRendement, besteTrim, BOOT_SOORTEN, WIND, standTekst, roeiSlag } from './zeilrules.js';
 import { maakDienst, stapDienst, dienstVoortgang, dienstUitslag, dienstStand } from './simdienst.js';
+import { zeilFladder } from './zeilbeeld.js';
 import { invoerVan } from './coopbestuur.js'; // de invoer van een gast die zelf een boot bestuurt (#436)
 
 export const TRIM_RATE = 0.5;      // per seconde, zoals stepZeil
@@ -25,7 +26,7 @@ export function zeilStap(v, wind, inp, dt, soort = BOOT_SOORTEN.zeilboot) {
   if (v.omgeslagen > 0) { // net omgeslagen (nat, geen leed): even drijven, dan weer overeind
     v.omgeslagen = Math.max(0, v.omgeslagen - dt);
     v.helling = (v.helling || 0) * Math.max(0, 1 - 2 * dt);
-    v.sailTop = 0;
+    v.sailTop = 0; v.sailLuff = 1;
     v.speed = (v.speed || 0) * Math.max(0, 1 - 2 * dt);
     return 0;
   }
@@ -36,6 +37,7 @@ export function zeilStap(v, wind, inp, dt, soort = BOOT_SOORTEN.zeilboot) {
   const kracht = (wind.speed / WIND.max) * Math.sin(Math.abs(hoek)) * v.zeilTrim;
   v.helling = (v.helling || 0) + (kracht * 0.6 * Math.sign(hoek || 1) - (v.helling || 0)) * Math.min(1, 3 * dt);
   if (Math.abs(v.helling) > 0.55 && wind.speed > 7.5 && v.zeilTrim > 0.85) { v.omgeslagen = OMSLAG_S; v.apart = (v.apart || 0) + 1; v.sailTop = 0; return 0; }
+  v.sailLuff = zeilFladder(hoek, v.zeilTrim);   // #1636: het zeil klappert in de dode hoek of bij een te losse schoot (audio/water.js)
   if ((v.speed || 0) < v.sailTop) v.speed = Math.min(v.sailTop, (v.speed || 0) + soort.accel * dt);
   return v.sailTop;
 }

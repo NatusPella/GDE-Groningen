@@ -28,3 +28,17 @@ export function ademWaarschuwing(voor, na) {
   for (const d of ADEM_DREMPELS) if (voor > d.bij && na <= d.bij) return d.tekst;
   return null;
 }
+
+// Het model voor de gedeelde sim-strook (simhud.js): de ademmeter met diepte (#1689). Alleen onder water; aan de oppervlakte null, dan verbergt de strook zich.
+// Kleur is nooit de enige betekenis: de stand heeft een woord en de meter een label.
+const STAND_WOORD = { ruim: 'Adem ruim', laag: 'Adem raakt op', kritiek: 'Adem bijna op: stijg!' };
+export function duikHudModel(dive) {
+  const m = duikMeter(dive);
+  if (!m) return null;
+  return {
+    id: 'duiken', titel: 'Duiken', icoon: 'zwemmen',
+    meter: { pct: m.pct, naam: 'Adem', label: `${m.seconden} s`, staat: m.stand === 'ruim' ? '' : 'laag' },
+    cijfers: [{ icoon: 'water', label: 'Diepte', waarde: `${m.diepte} m`, staat: m.stand === 'kritiek' ? 'actie' : 'goed' }],
+    nu: STAND_WOORD[m.stand], slecht: m.stand === 'kritiek',
+  };
+}

@@ -183,10 +183,10 @@ t('overtreding: een mislukte tackle van achteren of omver lopen geeft de ander e
   const m = makeMatch([], { duur: 'kort', seed: 17, aiBeide: true, regels: { kaarten: false, blessures: false, strafschoppen: false, wissels: false } });
   tot(m, 'spel', 30);
   const dader = m.spelers.find((p) => p.team === 1 && p.i === 3), slachtoffer = m.spelers.find((p) => p.team === 0 && p.i === 3);
-  slachtoffer.x = 0; slachtoffer.y = 0; slachtoffer.face = Math.PI / 2; slachtoffer.vx = 0; slachtoffer.vy = 3; slachtoffer.speed = 3;
-  m.bal.owner = slachtoffer.id; m.bal.x = 0; m.bal.y = 0.6; m.bal.laatsteTeam = 0;
+  slachtoffer.x = 0; slachtoffer.y = -8; slachtoffer.face = Math.PI / 2; slachtoffer.vx = 0; slachtoffer.vy = 3; slachtoffer.speed = 3;   // eigen helft: daar geen voordeel (#1688)
+  m.bal.owner = slachtoffer.id; m.bal.x = 0; m.bal.y = -7.4; m.bal.laatsteTeam = 0;
   // de dader sprint er van achteren (vanaf -y) op af
-  dader.x = 0; dader.y = -0.45; dader.face = Math.PI / 2; dader.vx = 0; dader.vy = 7.4; dader.speed = 7.4; dader.tackleCd = 9; m.foulCd = 0;
+  dader.x = 0; dader.y = -8.45; dader.face = Math.PI / 2; dader.vx = 0; dader.vy = 7.4; dader.speed = 7.4; dader.tackleCd = 9; m.foulCd = 0;
   for (const p of m.spelers) if (p !== dader && p !== slachtoffer) { p.x = p.team === 0 ? -9 : 9; p.y = p.i * 3 - 6; }
   const ev = stap(m, 0.2);
   const o = ev.find((e) => e.type === 'overtreding');

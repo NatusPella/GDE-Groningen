@@ -1,6 +1,6 @@
 // Duiken leesbaar: adem en waarschuwingen (#1637).   node scripts/duikstatus_test.mjs
 import fs from 'node:fs';
-import { duikMeter, ademWaarschuwing, ADEM_DREMPELS } from '../game/js/duikstatus.js';
+import { duikMeter, ademWaarschuwing, ADEM_DREMPELS, duikHudModel } from '../game/js/duikstatus.js';
 import { makeDive, stepDive, DIVE } from '../game/js/dive.js';
 let fails = 0; const ok = (c, n, i = '') => { if (!c) { fails++; console.log('FAIL ' + n + ' ' + i); } };
 ok(duikMeter(null) === null && duikMeter(makeDive()) === null, 'aan de oppervlakte geen meter');
@@ -16,4 +16,14 @@ ok(ademWaarschuwing(0.45, 0.4) === null && ademWaarschuwing(0.3, 0.5) === null &
   ok(w.length === 2 && d.forced, 'een duik geeft twee waarschuwingen voor de adem op is', JSON.stringify(w));
 }
 ok(/ademWaarschuwing\(/.test(fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8')), 'player.js geeft de waarschuwing');
+// de strook (#1689): model voor simhud.js, alleen onder water
+ok(duikHudModel(null) === null && duikHudModel(makeDive()) === null, 'aan de oppervlakte geen strook');
+{
+  const h = duikHudModel({ depth: 4.2, air: 0.2 });
+  ok(h.id === 'duiken' && h.meter.pct === 20 && h.meter.staat === 'laag' && h.cijfers[0].waarde === '4 m' && h.slecht === true && /stijg/i.test(h.nu), 'ademmeter en diepte in het model', JSON.stringify(h));
+  ok(duikHudModel({ depth: 2, air: 0.9 }).meter.staat === '' && duikHudModel({ depth: 2, air: 0.9 }).slecht === false, 'ruime adem is rustig');
+  const html = (await import('../game/js/simhud.js')).simHudHtml(h);
+  ok(/aria-valuenow="20"/.test(html) && /Diepte/.test(html), 'de strook tekent meter en diepte');
+}
+ok(/duikHudModel\(/.test(fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8')), 'player.js toont de ademmeter');
 console.log(fails ? `duikstatus_test: ${fails} fout(en)` : 'duikstatus_test: ok'); process.exit(fails ? 1 : 0);
