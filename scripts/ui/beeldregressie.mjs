@@ -139,7 +139,8 @@ function main() {
       // Rustig drukwerk: eigen tijdelijke map, daarna met het achtervoegsel naast de volle beelden gezet
       const doel = modus === 'rustig' ? path.join(uit, '_rustig') : uit;
       fs.mkdirSync(doel, { recursive: true });
-      const args = [path.join(ROOT, 'scripts', 'ui_shots.mjs'), '--out=' + doel, '--sizes=' + sizes.join(','), '--scenes=' + path.join(ROOT, g.scenes), '--args=--in-process-gpu', '--timeout=' + arg('timeout', 480), ...(modus === 'rustig' ? ['--rustig'] : [])];
+      // touch=0: de aanraakdetectie hangt van de machine af (aanraakscherm, pen) en gaf per run een ander menu en een andere HUD
+      const args = [path.join(ROOT, 'scripts', 'ui_shots.mjs'), '--out=' + doel, '--sizes=' + sizes.join(','), '--scenes=' + path.join(ROOT, g.scenes), '--args=--in-process-gpu', '--flags=touch=0', '--timeout=' + arg('timeout', 480), ...(modus === 'rustig' ? ['--rustig'] : [])];
       if (alleen) args.push('--only=' + alleen.join(','));
       console.log('== groep', g.id, '(' + modus + ')');
       const r = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: ROOT });

@@ -20,6 +20,9 @@ const cine = await imp('cinematics'); const PM = await imp('pausemenu');
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true; D.input.canLock = () => false;
 if (document.pointerLockElement) document.exitPointerLock();
+// Deterministisch beeld: de 3D-wereld (camerastand, HUD-toasts, aanraakknoppen) staat per run anders en hoort niet bij de menu-tabbladen; die staan op een
+// vaste achtergrond (anders weken 39 van 60 beelden af zonder codewijziging, gate 0.71.0). HUD en wereld worden elders getoetst (camerapunten).
+{ const c = document.getElementById('game3d'); if (c) c.style.visibility = 'hidden'; const h = document.getElementById('hud'); if (h) h.style.visibility = 'hidden'; document.body.style.background = '#262b31'; }
 const shot = async (name, wait = 1200) => { await sleep(wait); console.log('[capture] ' + name); await sleep(700); done.push(name); };
 const only = (window.__shotsOnly || '').split(',').filter(Boolean);
 const wil = (n) => !only.length || only.includes(n);
