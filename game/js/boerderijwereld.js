@@ -1041,6 +1041,7 @@ function zegUitleg(w, set, rig, speed) {
 // --- elk beeld ---------------------------------------------------------------------------------------------
 
 export function updateBoerderijWereld(dt, w) {
+  if (w && typeof w.coopBoerDeelnemers !== 'function') w.coopBoerDeelnemers = () => boerDeelnemers(); // wie het erf recent bewerkte, voor de teambonus van een gezelschap (loopbaancrewronde.js)
   if (!w || !w.map || !hoofdspeler(w) || w.coopRole === 'client' || !(dt > 0)) return;
   S.t += dt;
   S.wereld = w;
