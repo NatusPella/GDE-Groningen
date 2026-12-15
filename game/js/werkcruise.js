@@ -6,7 +6,7 @@
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 export const CRUISE_MIN_START = 0.5;    // m/s: onder deze snelheid zet je hem niet aan (een stilstaande trekker blijft staan)
-export const CRUISE_REM_UIT = 0.3;      // remstand waarboven de werkcruise uitgaat (een tikje rem schakelt hem uit, zoals bij een auto)
+const CRUISE_REM_UIT = 0.3;      // remstand waarboven de werkcruise uitgaat (een tikje rem schakelt hem uit, zoals bij een auto)
 
 // Het midden van de band; band = { vMin, vMax } of null (geen werkband: geen werkcruise).
 export function doelSnelheid(band) {

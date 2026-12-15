@@ -95,7 +95,7 @@ const FARES = [
   },
   {
     who: 'Een student met een verhuisdoos', from: 'station', to: ['paddepoel', 'schilders', 'selwerd'],
-    hail: 'Hé! Taxi! Eén doos en ik!',
+    hail: 'Hé, taxi! Eén doos en ik!',
     board: 'Mijn kamer in {to} is klaar. Alles wat ik heb zit in deze doos. En een cactus.',
     done: 'De cactus heeft het overleefd. Dat is meer dan ik van mijn tentamens kan zeggen.',
   },
@@ -180,7 +180,7 @@ export default {
     const d = c.data;
     const map = c.world.map;
     // #1676: de volgende klant staat dichtbij (de taxi staat waar de vorige klant uitstapte), nooit twee keer dezelfde
-    const v0 = c.vehicle || c.world.player;
+    const v0 = c.vehicle || hoofdspeler(c.world);
     const afstandNaarKlant = (f) => (PLACES[f.from] && v0 && Number.isFinite(v0.x) ? Math.hypot(PLACES[f.from].x - v0.x, PLACES[f.from].y - v0.y) : null);
     const fare = kiesKlantDichtbij(FARES, afstandNaarKlant, Math.random, d.lastFare) || pick(FARES);
     d.lastFare = fare;

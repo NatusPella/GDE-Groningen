@@ -9,13 +9,13 @@ import { BUK_TEMPO, KNOP_RENNEN, KNOP_BUK } from './coopspeler.js';
 import { herstel, SNAP_M } from './net/voorspelling.js';
 import { INTERP_DELAY } from './net/interp.js';
 
-export const OPTREK_PER_S = 14;      // zoals stepSlot2: de snelheid volgt de gewenste snelheid met dit tempo (1/s)
-export const LATENTIE_MAX_S = 0.5;   // hoeveel vertraging we de host maximaal toerekenen (een hapering is geen latentie)
+const OPTREK_PER_S = 14;      // zoals stepSlot2: de snelheid volgt de gewenste snelheid met dit tempo (1/s)
+const LATENTIE_MAX_S = 0.5;   // hoeveel vertraging we de host maximaal toerekenen (een hapering is geen latentie)
 export const TOLERANTIE_M = 0.25;    // binnen deze afstand van de host laten we de voorspelling met rust (de stand van de host loopt achter)
-export const HERSTEL_BEWEGING = 0.5; // tijdens het lopen trekken we maar half zo hard bij als in rust
-export const GEBLOKKEERD_SNELHEID = 0.3; // m/s: de host zegt dat we stilstaan terwijl de stick duwt: een muur of een obstakel
-export const GEBLOKKEERD_EXTRA_S = 0.15; // s: zoveel langer dan de vertraging moeten we duwen voor het een muur heet
-export const MAX_DT = 0.1;           // een grotere stap (een hapering) rekenen we niet door
+const HERSTEL_BEWEGING = 0.5; // tijdens het lopen trekken we maar half zo hard bij als in rust
+const GEBLOKKEERD_SNELHEID = 0.3; // m/s: de host zegt dat we stilstaan terwijl de stick duwt: een muur of een obstakel
+const GEBLOKKEERD_EXTRA_S = 0.15; // s: zoveel langer dan de vertraging moeten we duwen voor het een muur heet
+const MAX_DT = 0.1;           // een grotere stap (een hapering) rekenen we niet door
 
 const eindig = (n) => Number.isFinite(n);
 
@@ -50,7 +50,7 @@ export function loopStap(vs, m, dt) {
 }
 
 // De stand van de host naar nu gerekend: wat de host terugstuurt loopt INTERP_DELAY plus de omlooptijd achter op wat wij nu zien.
-export const hostVooruit = (auth, snelheid, rttS = 0) => {
+const hostVooruit = (auth, snelheid, rttS = 0) => {
   const lat = Math.min(LATENTIE_MAX_S, INTERP_DELAY + Math.max(0, eindig(rttS) ? rttS : 0));
   return { x: auth.x + snelheid.x * lat, y: auth.y + snelheid.y * lat };
 };

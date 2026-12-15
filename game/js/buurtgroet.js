@@ -9,7 +9,7 @@ export const buurtGroetHook = { veroverd: () => false };
 
 export const BURGEMEESTER_KANS = 0.45;   // hoe vaak een groet in een veroverde buurt de burgemeestersgroet is (bij een naam vanaf 50)
 export const BURGEMEESTER_HOOG = Object.freeze(['Burgemeester! Fijn dat u er weer bent.', 'Moi, burgemeester! Het is rustig sinds u hier woont.', 'Daar loopt onze burgemeester! Moi moi!', 'Hier is het veilig dankzij u, burgemeester.']);
-export const BURGEMEESTER_MIDDEN = Object.freeze(['Moi! Sinds u hier rondloopt is het een stuk rustiger.', 'Fijn dat het hier veilig is geworden, hè?', 'Wij zeggen: dit is nu úw wijk.']);
+export const BURGEMEESTER_MIDDEN = Object.freeze(['Moi! Sinds u hier rondloopt is het een stuk rustiger.', 'Fijn dat het hier veilig is geworden, hè?', 'Wij zeggen: dit is nu uw wijk.']);
 
 // veroverd: is de buurt waar je staat van jou; score: je naam (0..100); roll: een getal 0..1 (de aanroeper geeft Math.random()); n: tellertje voor de afwisseling.
 // Geeft een regel of '' (dan groet de passant zoals anders).

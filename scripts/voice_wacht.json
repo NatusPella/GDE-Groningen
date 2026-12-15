@@ -1,10 +1,26 @@
 {
- "note": "Allowlist wacht op opname (#735): gegenereerd door scripts/voice_wacht.mjs uit tts_lines.json; leeg zodra de TTS-ronde klaar is. Met de hand aangevuld (13-12, CI-triage): (golf12-TTS 14-12: de hints van M18.8 en M18.9 en de voetbaluitzending zijn ingesproken en uit deze lijst gehaald.) Integratie 13-12: drie regels met Kiezelweek (p29, canon) wachten op een nieuwe opname.",
+ "note": "Allowlist wacht op opname (#735): gegenereerd door scripts/voice_wacht.mjs uit tts_lines.json; leeg zodra de TTS-ronde klaar is. Met de hand aangevuld (13-12, CI-triage): (golf12-TTS 14-12: de hints van M18.8 en M18.9 en de voetbaluitzending zijn ingesproken en uit deze lijst gehaald.) Integratie 13-12: drie regels met Kiezelweek (p29, canon) wachten op een nieuwe opname. Integratie 0.74 (15-12): de taxiklanten van #1676 (acht regels, ~m en ~f) wachten op de volgende TTS-ronde.",
  "keys": [
   "Verhuisbedrijf Van Kamer naar Kamer|Het is Kiezelweek: half Nederland zoekt een kamer in de Stad en de andere helft verhuist er net uit.",
+  "~f|De cactus heeft het overleefd. Dat is meer dan ik van mijn tentamens kan zeggen.",
   "~f|Die fiets heb ik al sinds de Kiezelweek!",
+  "~f|Gehaald! Hou het wisselgeld maar. Kom gerust naar het feest.",
+  "~f|Heerlijk rustig gereden. Nu slapen tot het weer donker is.",
+  "~f|Hé daar! Taxi!",
+  "~f|Hé, taxi! Eén doos en ik!",
   "~f|Kiezelweek! Kiezelweek!",
+  "~f|Taxi! Alsjeblieft!",
+  "~f|Taxi! We worden verwacht!",
+  "~f|Zet de ramen maar open. Dank je, hè. Neem een haring mee, zeg ik.",
+  "~m|De cactus heeft het overleefd. Dat is meer dan ik van mijn tentamens kan zeggen.",
   "~m|Die fiets heb ik al sinds de Kiezelweek!",
-  "~m|Kiezelweek! Kiezelweek!"
+  "~m|Gehaald! Hou het wisselgeld maar. Kom gerust naar het feest.",
+  "~m|Heerlijk rustig gereden. Nu slapen tot het weer donker is.",
+  "~m|Hé daar! Taxi!",
+  "~m|Hé, taxi! Eén doos en ik!",
+  "~m|Kiezelweek! Kiezelweek!",
+  "~m|Taxi! Alsjeblieft!",
+  "~m|Taxi! We worden verwacht!",
+  "~m|Zet de ramen maar open. Dank je, hè. Neem een haring mee, zeg ik."
  ]
 }

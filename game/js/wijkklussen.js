@@ -4,7 +4,7 @@
 // Klussen buiten de stad (geen wijk) staan onder de naam van de aanroeper (opts.buiten, standaard 'Buiten de stad').
 import { districtAt } from './districtat.js';
 
-export const MAX_PER_WIJK = 6;
+const MAX_PER_WIJK = 6;
 export const BUITEN = 'Buiten de stad';
 
 const getal = Number.isFinite;

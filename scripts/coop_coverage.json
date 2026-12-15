@@ -2483,6 +2483,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "startschermen",
+   "reden": "0.72 #1595 #1615: puur model van de keuzeschermen bij de start; de keuze is lokaal en wat na Samen komt (naam, toestemming, sessie) blijft de Samen-stroom van launchchoice.js, geen bericht en geen hostrecht."
+  },
+  {
    "glob": "savecheck",
    "reden": "0.72 #1587: pure wijzigingsdetector van de autosave; ieder bewaart zijn eigen stand en er gaat niets over het net."
   },

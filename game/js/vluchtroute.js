@@ -3,8 +3,8 @@
 // bron (gevaarlijst.js); dit gaat alleen over wat de voetganger doet, niets over het net en niets per host. Test: scripts/vluchtroute_test.mjs.
 
 export const VLUCHT_RENTEMPO = 5.2;  // m/s basis: een rennende voetganger (de speler loopt 3,5 en sprint 6,8; de agent sprint 6)
-export const VLUCHT_PROBE_NABIJ = 1.6; // m: zo ver vooruit kijken voor een gebouw of water
-export const VLUCHT_PROBE_VER = 4.5;   // m: zo ver vooruit kijken voor het asfalt
+const VLUCHT_PROBE_NABIJ = 1.6; // m: zo ver vooruit kijken voor een gebouw of water
+const VLUCHT_PROBE_VER = 4.5;   // m: zo ver vooruit kijken voor het asfalt
 const OFFSETS = [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2];
 
 // De looprichting (rad) bij het vluchten. weg: de richting recht van het gevaar af. kaart: { geblokkeerd(x, y), opRijbaan(x, y) } (gebouw of water; asfalt voor auto's).

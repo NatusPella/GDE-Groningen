@@ -68,7 +68,7 @@ export function buyTruck(f, model, price, money, rank) {
   if (rankOf(rank) < BUY_RANK) return { ok: false, reason: `Een eigen truck kopen kan vanaf rang ${BUY_RANK}.` };
   if (f.trucks.length >= MAX_TRUCKS) return { ok: false, reason: 'Je wagenpark zit vol.' };
   const p = Math.max(0, Math.round(getal(price)));
-  if (getal(money) < p) return { ok: false, reason: 'Je hebt er niet genoeg geld voor.' };
+  if (getal(money) < p) return { ok: false, reason: 'Dat past nu niet in je budget.' };
   const id = `t${++f.seq}`;
   const up = {}; for (const u of UPGRADE_IDS) up[u] = 0;
   f.trucks.push({ id, model, up, wear: 0, km: 0 });
@@ -85,7 +85,7 @@ export function buyUpgrade(f, truckId, upgradeId, money, rank) {
   const tier = u.tiers[t.up[upgradeId]];
   if (!tier) return { ok: false, reason: `${u.name} is al het zwaarste.` };
   if (rankOf(rank) < tier.rank) return { ok: false, reason: `${u.name} stap ${t.up[upgradeId] + 1} vraagt rang ${tier.rank}.` };
-  if (getal(money) < tier.cost) return { ok: false, reason: 'Je hebt er niet genoeg geld voor.' };
+  if (getal(money) < tier.cost) return { ok: false, reason: 'Dat past nu niet in je budget.' };
   t.up[upgradeId]++;
   f.spent += tier.cost;
   return { ok: true, cost: tier.cost };

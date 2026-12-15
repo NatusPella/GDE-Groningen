@@ -919,6 +919,24 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - middag op het plein bij de scheve toren van Bedum. Aan het hek van de toren hangt een geel bord met een formulier en een stempel. Naamkaart: JANTINA, voorzitter van het torencomité, bij haar eerste regel. Een stevige vro
   - praat: Jantina, Tessa, Tammo
 
+**Sequentie h7-rotonde: Een rotonde met twee namen** (activiteit; speler-protagonist Tammo)
+
+- **h7-rotonde** BUITEN – WESTERKWARTIER, LEEK, DE ROTONDE BIJ HET DORP – OCHTEND · Een rotonde met twee namen · cutscene of gespeeld in de missie
+  - late ochtend, zon. Op de rotonde bij Leek staat een bord met twee namen aan één paal, LEEK en NUIS, met een streep ertussen. Een naamkaart toont Jikke Mulderij, voorzitter heemkundekring. Jikke staat op de middenberm in 
+  - praat: Jikke Mulderij, Tessa, Tammo
+
+**Sequentie h7-pannenkoekenschip: Het schip dat niet vaart** (activiteit; speler-protagonist Tammo)
+
+- **h7-pannenkoekenschip** BUITEN – WESTERKWARTIER, HET LEEKSTERMEER, DE KADE – MIDDAG · Het schip dat niet vaart · cutscene of gespeeld in de missie
+  - middag, het meer ligt stil. Aan een houten kade ligt een breed, wit schip met een gele luifel en een bord DE STROOPKIST, PANNENKOEKEN. Een naamkaart toont Hielke Wijbenga, schipper en bakker. Hielke staat aan dek in een 
+  - praat: Hielke Wijbenga, Tessa, Tammo
+
+**Sequentie h7-houtwal: Een gedicht op de houtwal** (activiteit; speler-protagonist Tammo)
+
+- **h7-houtwal** BUITEN – WESTERKWARTIER, NIEKERK, HET BANKJE LANGS DE HOUTWAL – MIDDAG · Een gedicht op de houtwal · cutscene of gespeeld in de missie
+  - late middag, gouden licht door de bomen. Langs een houtwal bij Niekerk staat een houten bankje. Een naamkaart toont Hennie Zwiers, dorpsdichter. Op het bankje zit Hennie in een linnen jasje met een notitieboekje op zijn 
+  - praat: Hennie Zwiers, Tessa, Tammo
+
 **Sequentie d7x-wassink: De laatste bus voor mevrouw Wassink** (activiteit; speler-protagonist Tammo)
 
 - **d7x-wassink** BINNEN – HOGELAND, WINSUM, DE BUSHALTE – MIDDAG · De laatste bus voor mevrouw Wassink · cutscene of gespeeld in de missie
@@ -2167,8 +2185,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 74 | 140 | 45 | 37 | 47 | 21 |
-| Tammo | 74 | 135 | 45 | 36 | 39 | 23 |
+| Tessa | 74 | 143 | 45 | 37 | 47 | 21 |
+| Tammo | 74 | 138 | 45 | 36 | 39 | 23 |
 | Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 5 | 1 |  | 15 | 12 | 8 |
@@ -2244,6 +2262,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jaap Roorda |  |  |  |  |  | 1 |
 | Harmke |  | 1 |  |  |  |  |
 | Jantina |  | 1 |  |  |  |  |
+| Jikke Mulderij |  | 1 |  |  |  |  |
+| Hielke Wijbenga |  | 1 |  |  |  |  |
+| Hennie Zwiers |  | 1 |  |  |  |  |
 | Kustwachter |  | 1 |  |  |  |  |
 | Rotor Roelf |  |  | 1 |  |  |  |
 | Daan |  |  | 1 |  |  |  |

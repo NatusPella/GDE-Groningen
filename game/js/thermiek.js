@@ -5,7 +5,7 @@
 import { makeRng } from './minigamekit.js';
 
 export const CEL_M = 1600;            // m: elke cel van het raster heeft hooguit één bel
-export const BEL_STRAAL = [90, 170];  // m: de kern van de bel (de lift valt zacht naar buiten toe af tot twee keer deze straal)
+const BEL_STRAAL = [90, 170];  // m: de kern van de bel (de lift valt zacht naar buiten toe af tot twee keer deze straal)
 export const BEL_HOOGTE = 1400;       // m boven de grond: daarboven is de bel op en is er geen lift meer
 export const MAX_LIFT = 3.2;          // m/s in het hart van een bel op het heetst van de dag
 const kl = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);

@@ -1668,7 +1668,7 @@
     {
       "id": "sj_eerste",
       "titel": "Eerste loonstrookje",
-      "omschrijving": "Rond een klus af bij een bijbaantje",
+      "omschrijving": "Werk een ronde af bij een bijbaantje",
       "verborgen": false,
       "voorstelApiNaam": "ACH_SJ_EERSTE",
       "steamApiNaam": ""
@@ -1676,7 +1676,7 @@
     {
       "id": "sj_50",
       "titel": "Harde werker",
-      "omschrijving": "Rond 50 klussen af bij bijbaantjes",
+      "omschrijving": "Werk 50 rondes af bij bijbaantjes",
       "verborgen": false,
       "voorstelApiNaam": "ACH_SJ_50",
       "steamApiNaam": ""
@@ -1756,7 +1756,7 @@
     {
       "id": "sj_alle",
       "titel": "Duizendpoot",
-      "omschrijving": "Rond bij alle zes bijbaantjes een klus af",
+      "omschrijving": "Werk bij alle zes bijbaantjes een ronde af",
       "verborgen": false,
       "voorstelApiNaam": "ACH_SJ_ALLE",
       "steamApiNaam": ""

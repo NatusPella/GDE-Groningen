@@ -89,7 +89,7 @@ ok(/KISS_STEP_ID/.test(story), 'story.js: de kus-stap komt uit de tabel');
 ok(/pt\.kind !== 'kiss'/.test(tracker), 'een hoge vijf telt niet als kusje voor de prestatie');
 
 // --- de scripts van de scènes vóór de kus: geen romantische kus-, knuffel- of handtekst zonder moment in de tabel ---
-const ROM = /\bkus(je|jes)?\b|\bkuste\b|zoen|knuffel|omhels|elkaars hand( vast)?|hand in hand|hoofd[^.]{0,30}tegen zijn schouder|arm om (hem|haar)|schouder tegen de zijne/i;
+const ROM = /\bkus(je|jes)?\b|\bkuste\b|\bzoen|knuffel|omhels|elkaars hand( vast)?|hand in hand|hoofd[^.]{0,30}tegen zijn schouder|arm om (hem|haar)|schouder tegen de zijne/i;
 const sceneSteps = new Map(ROMANCE_MOMENTS.filter((m) => m.bron === 'scene').map((m) => [m.stap, m]));
 const dir = new URL('../docs/verhaal/nieuw/', import.meta.url);
 let scanned = 0;

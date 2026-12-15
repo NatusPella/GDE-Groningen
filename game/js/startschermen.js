@@ -10,7 +10,7 @@ export const MAX_VRAGEN_PER_SCHERM = 4;
 // elke vraag heeft een standaard (Verder werkt altijd) en een instelling om later aan te passen
 export const VRAGEN = Object.freeze({
   modus: { standaard: 'alleen', instelling: 'startKeuze', waar: 'Instellingen › Samen spelen' },
-  moeilijkheid: { standaard: 'standaard', instelling: 'difficulty', waar: 'Instellingen › Spel' },
+  moeilijkheid: { standaard: 'standaard', instelling: 'difficulty', waar: 'Instellingen › tabblad Spel' },
   toegankelijkheid: { standaard: false, instelling: 'reduceMotion', waar: 'Instellingen › Toegankelijkheid', toelichting: 'Minder beweging, flitsen en tekstgrootte' },
   besturing: { standaard: 'auto', instelling: 'touchControls', waar: 'Instellingen › Besturing' },
   beeld: { standaard: 'hoog', instelling: 'quality', waar: 'Instellingen › Beeld' },

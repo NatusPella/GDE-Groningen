@@ -1501,7 +1501,7 @@
     {
       "veld": "wantedDecayTimer",
       "bestand": "game/js/crime.js",
-      "max": 1,
+      "max": 2,
       "reden": "raakt de vervalteller van de politie aan",
       "issue": "#498"
     },

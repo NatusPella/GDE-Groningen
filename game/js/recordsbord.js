@@ -6,7 +6,7 @@
 // soort 'laag': een lagere waarde is beter (tijd in seconden); soort 'hoog': een hogere waarde is beter (afstand in meter, snelheid in km/u).
 
 export const MAX_RIJEN = 8;
-export const MAX_NAAM = 24;
+const MAX_NAAM = 24;
 
 // Een spelnaam zonder stuurtekens of opmaak, hooguit MAX_NAAM tekens; leeg wordt 'Een speler'.
 export const spelnaam = (naam) => String(naam == null ? '' : naam).replace(/[\u0000-\u001f<>&"]/g, '').trim().slice(0, MAX_NAAM) || 'Een speler';

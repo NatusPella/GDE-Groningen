@@ -20,7 +20,7 @@ export function moiActie({ aan = false, iemand = false, uitgelegd = false, geblo
 
 // ---- reizen naar een gekozen speler
 export const REIS_AFSTAND_TE_VOET = 2.2;  // m naast de speler waar je landt
-export const REIS_AFSTAND_VOERTUIG = 4.5; // m naast zijn voertuig
+const REIS_AFSTAND_VOERTUIG = 4.5; // m naast zijn voertuig
 const ok = (n) => Number.isFinite(n);
 
 // Wie kun je kiezen? Alle andere spelers met een bekende plek, in de volgorde van de lijst. spelers: [{ slot, naam }]; lichamen: { slot: { x, y, inVeh } } (de
@@ -50,7 +50,7 @@ export function landingsplek(doel, ikSlot, vrij = null) {
   return null;
 }
 
-export const REIS_NAAR_TEKST = { geen: 'Die speler is niet te vinden.', plek: 'Daar kun je nu niet heen.', zelf: 'Je staat al bij jezelf.' };
+const REIS_NAAR_TEKST = { geen: 'Die speler is niet te vinden.', plek: 'Daar kun je nu niet heen.', zelf: 'Je staat al bij jezelf.' };
 
 // Reis naar speler `slot`. Een gast vraagt het via het gewone reisverzoek (wie het spel opende controleert, niets kost); wie het spel opende verzet zijn
 // eigen lichaam via world.coopReisPlek (de reisscène van het spel zet die haak). Geeft { ok, reden }.
@@ -68,9 +68,9 @@ export function reisNaarSpeler(world, slot, { spelers, lichamen, ikSlot = 0, vri
 
 // ---- de contextping: 'Kijk daar' wijst op wat je ziet in plaats van altijd 25 m vooruit. kandidaten: [{ x, y, gewicht, soort }] (een kaartdoel weegt
 // zwaarder dan een voertuig); alleen wat binnen de kijkkegel en de afstand valt telt, het zwaarste dichtbij wint. Zonder kandidaat: 25 m vooruit.
-export const CONTEXT_KEGEL = 0.45;    // rad aan weerszijden van waar je naar kijkt (ongeveer 26 graden)
+const CONTEXT_KEGEL = 0.45;    // rad aan weerszijden van waar je naar kijkt (ongeveer 26 graden)
 export const CONTEXT_MAX_M = 70;
-export const CONTEXT_MIN_M = 3;       // wat je al aanraakt hoef je niet aan te wijzen
+const CONTEXT_MIN_M = 3;       // wat je al aanraakt hoef je niet aan te wijzen
 export function contextPlek(lichaam, kandidaten) {
   if (!lichaam || !ok(lichaam.x) || !ok(lichaam.y)) return null;
   const hoek = ok(lichaam.angle) ? lichaam.angle : 0;
