@@ -63,7 +63,7 @@ export function startwoningSave(state) {
 export function keuzeKaarten(state) {
   const st = readStartwoning(state);
   return STARTWONINGEN.map((w) => ({
-    id: w.id, naam: w.naam, regel: `${w.buurt} · ${w.verdieping}e verdieping · ${w.kamers} kamers · € ${w.huurPerDag} per dag`, sfeer: w.sfeer,
+    id: w.id, naam: w.naam, regel: `${w.buurt} · ${w.verdieping}e verdieping · ${w.kamers === 1 ? '1 kamer' : w.kamers + ' kamers'} · € ${w.huurPerDag} per dag`, sfeer: w.sfeer,
     gekozen: st.gekozen && st.id === w.id, standaard: w.id === STANDAARD,
   }));
 }
