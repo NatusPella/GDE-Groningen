@@ -5,6 +5,7 @@ import { STARTWONINGEN } from '../game/js/startwoning.js';
 import { SYNTH_BASE } from '../game/js/housing.js';
 
 let n = 0, fails = 0;
+import * as B from '../game/js/woningbord.js';
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.stack || e.message).split('\n').slice(0, 3).join('\n   ')); } };
 const rij = (osm, over = {}) => ({ osm, x: 100, y: 200, m2: 80, type: 'house', h: 6, ...over });
 
@@ -75,6 +76,12 @@ t('startaanbod: de vier appartementen van de keuzekaart met dezelfde huur', () =
   const s = A.startAanbod();
   assert.equal(s.length, STARTWONINGEN.length);
   for (const w of STARTWONINGEN) { const o = s.find((x) => x.id === `start:${w.id}`); assert.ok(o && o.modus === 'huur' && o.huurPerDag === w.huurPerDag && o.start); }
+});
+
+t('woningbord: enkelvoud bij een kamer (#1705, beeld 15-12)', () => {
+  assert.equal(B.kamersTekst(1), '1 kamer');
+  assert.equal(B.kamersTekst(2), '2 kamers');
+  assert.doesNotMatch(B.kamersTekst(1), /kamers/);
 });
 
 console.log(fails ? `${fails} van ${n} mislukt` : `OK ${n}/${n}`);

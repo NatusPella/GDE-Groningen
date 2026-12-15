@@ -13,12 +13,15 @@ export const REDEN_TEKST = {
 };
 export const redenTekst = (r) => REDEN_TEKST[r] || 'Dat lukt nu niet.';
 
+// "1 kamer", "2 kamers" (een studio staat anders als "1 kamers" op het bord)
+export const kamersTekst = (n) => `${n} ${n === 1 ? 'kamer' : 'kamers'}`;
+
 export const prijsTekst = (o) => (o.modus === 'huur' ? `${euro(o.huurPerDag)} per dag` : euro(o.prijs));
 
 function rij(o, sel, st) {
   const eigen = heeftWoning(st, o.id);
   return `<div class="bz-rij${sel ? ' bz-rij--sel' : ''}" data-woning="${esc(o.id)}"><button type="button" class="bz-rij__knop" data-wb="kies" data-id="${esc(o.id)}"${sel ? ' aria-current="true"' : ''}>` +
-    `<span class="bz-rij__tekst"><b>${esc(o.naam)}</b><small>${esc(MODUS_NAAM[o.modus])} · ${o.m2} m2 · ${o.kamers} kamers${Number.isFinite(o.dist) ? ` · ${o.dist} m` : ''}</small></span>` +
+    `<span class="bz-rij__tekst"><b>${esc(o.naam)}</b><small>${esc(MODUS_NAAM[o.modus])} · ${o.m2} m² · ${kamersTekst(o.kamers)}${Number.isFinite(o.dist) ? ` · ${o.dist} m` : ''}</small></span>` +
     `<span class="bz-rij__waarde"><b class="bz-getal">${esc(prijsTekst(o))}</b><small>${eigen ? 'van jou' : ''}</small></span></button></div>`;
 }
 
@@ -35,7 +38,7 @@ export function bordHtml({ aanbod = [], sel = null, st = null, money = 0 } = {})
   const gekocht = eigen && st && st.koop && st.koop[String(huidig.id)];
   const verkoop = gekocht ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-wb="verkoop" data-id="${esc(huidig.id)}">Verkopen · ${euro(verkoopWaarde(gekocht))}</button>` : '';
   return `<div class="bz-md bz-md--koop"><div class="bz-links"><div class="bz-lijst"><div class="bz-lijst__rijen ds-scroll">${aanbod.map((o) => rij(o, o.id === huidig.id, st)).join('')}</div></div></div>` +
-    `<div class="bz-detail"><h3 class="bz-detail__titel">${esc(huidig.naam)}</h3><span class="bz-hulp">${esc(MODUS_NAAM[huidig.modus])} · ${huidig.m2} m2 · ${huidig.kamers} kamers</span>` +
+    `<div class="bz-detail"><h3 class="bz-detail__titel">${esc(huidig.naam)}</h3><span class="bz-hulp">${esc(MODUS_NAAM[huidig.modus])} · ${huidig.m2} m² · ${kamersTekst(huidig.kamers)}</span>` +
     `<div class="ds-z-bon bz-bon"><div class="ds-z-bon__regel"><span>${huidig.modus === 'huur' ? 'Huur per speldag' : 'Prijs'}</span><span class="ds-z-bon__stippen"></span><span class="ds-z-bon__bedrag">${esc(prijsTekst(huidig))}</span></div>` +
     `<div class="ds-z-bon__regel"><span>Je geld nu</span><span class="ds-z-bon__stippen"></span><span class="ds-z-bon__bedrag">${euro(money)}</span></div></div>` +
     `<div class="bz-actie">${knop}${zeg}${verkoop}<span class="bz-hulp">${esc(reden)}</span></div></div></div>`;
