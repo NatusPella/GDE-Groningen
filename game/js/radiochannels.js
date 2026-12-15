@@ -159,7 +159,7 @@ export const CHANNELS = [
       'De zon is hoog, de beat is laag. Zo hoort het.',
       'Een plaat voor de scooterclub en iedereen die te vroeg is voor de afspraak.',
       'Niet te hard, hè. Of wel. Maar dan wel met het raam dicht bij de politie.',
-      'Dit was Tokkie Beats. Nog even doorbonken, de stad wacht niet.',
+      'Dit was Bonkbeats. Nog even doorbonken, de stad wacht niet.',
     ],
   },
   {

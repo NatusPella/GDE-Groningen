@@ -364,9 +364,9 @@
   "file": "boer_harm/op_de_wierde_is_het_stil_op_de_5e01d9df.mp3"
  },
  {
-  "key": "DJ Bonkie|Tokkie Beats! Bas erop, bonk, bonk.",
+  "key": "DJ Bonkie|Bonkbeats! Bas erop, bonk, bonk.",
   "speaker": "DJ Bonkie",
-  "text": "Tokkie Beats! Bas erop, bonk, bonk.",
+  "text": "Bonkbeats! Bas erop, bonk, bonk.",
   "area": "RADIO.tokkie.ident",
   "out": "lines",
   "lang": "nl",
@@ -377,9 +377,9 @@
   "file": "dj_bonkie/tokkie_beats_bas_erop_bonk_bon_e80b443f.mp3"
  },
  {
-  "key": "DJ Bonkie|Tokkie Beats, DJ Bonkie achter de draaitafel. De bas staat al te trillen.",
+  "key": "DJ Bonkie|Bonkbeats, DJ Bonkie achter de draaitafel. De bas staat al te trillen.",
   "speaker": "DJ Bonkie",
-  "text": "Tokkie Beats, DJ Bonkie achter de draaitafel. De bas staat al te trillen.",
+  "text": "Bonkbeats, DJ Bonkie achter de draaitafel. De bas staat al te trillen.",
   "area": "RADIO.tokkie.regel",
   "out": "lines",
   "lang": "nl",
@@ -520,9 +520,9 @@
   "file": "dj_bonkie/niet_te_hard_he_of_wel_maar_da_e9a55994.mp3"
  },
  {
-  "key": "DJ Bonkie|Dit was Tokkie Beats. Nog even doorbonken, de stad wacht niet.",
+  "key": "DJ Bonkie|Dit was Bonkbeats. Nog even doorbonken, de stad wacht niet.",
   "speaker": "DJ Bonkie",
-  "text": "Dit was Tokkie Beats. Nog even doorbonken, de stad wacht niet.",
+  "text": "Dit was Bonkbeats. Nog even doorbonken, de stad wacht niet.",
   "area": "RADIO.tokkie.regel",
   "out": "lines",
   "lang": "nl",
