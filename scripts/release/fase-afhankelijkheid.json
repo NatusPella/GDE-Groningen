@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "beschrijving": "Welke bestanden raken welke gate-fase of beeldeenheid (ADR 0072). Een groene uitslag op een eerdere commit (een voorouder van HEAD) mag worden overgenomen als het verschil tussen die commit en HEAD geen bestand bevat dat de fase of eenheid raakt. De patronen van de fasen world en perf komen uit scripts/release/stages.mjs (dezelfde als het planstelsel); hier staan alleen de aanvullingen, de uitzonderingen en de beeldeenheden. Alles wat hier niet als neutraal of eigen staat, geldt conservatief: het raakt de fase of alle beeldeenheden. Een nieuw gate-onderdeel hoeft dus nergens bijgeschreven te worden om veilig te zijn; bijschrijven maakt de gate alleen sneller. Reguliere expressies zijn voor repo-relatieve paden met / als scheiding.",
+  "gate": [
+    "^scripts/release_gate\\.mjs$",
+    "^scripts/release/(?!.*_test\\.mjs$)[^/]+\\.(mjs|json)$",
+    "^scripts/lib/(worldlocator|testprofile|electronrunner|pngdiff)",
+    "^scripts/(test_all|run_tests|test_behoeften)\\.(mjs|json)$"
+  ],
+  "neutraal": [
+    "^docs/",
+    "^README\\.md$",
+    "^CHANGELOG\\.md$",
+    "^ARCHITECTURE\\.md$",
+    "^CONTRIBUTING\\.md$",
+    "^AGENTS\\.md$",
+    "^CLAUDE\\.md$",
+    "^DESIGN_SYSTEM\\.md$",
+    "^\\.specs-fire/",
+    "^\\.github/",
+    "^release/(owner-review|gate-bewijs|beeldregressie-bekeken)\\.json$",
+    "^scripts/[^/]*_test\\.mjs$"
+  ],
+  "fasen": {
+    "world": {
+      "maxLeeftijdDagen": 30,
+      "machine": false,
+      "extra": [
+        "^game/js/(vehicle|traffic|collision|collisie|physics|navgraph|pathfind|junction|driving|drive)[a-z0-9_-]*\\.js$",
+        "^game/(vaarnet|stad|echteplekken|streekplekken|grenzen|facilities|mapextras|marinas|sluizen|horecazaken|shopplaces|voetbalvelden|waterplekken|vliegplekken|landmarkkits|borderplaces|bridge_fixes)[a-z0-9_]*\\.json$",
+        "^game/models/",
+        "^desktop/build/game/world/",
+        "^scripts/(world|perf|lib)/"
+      ]
+    },
+    "perf": {
+      "maxLeeftijdDagen": 14,
+      "machine": true,
+      "extra": [
+        "^game/models/",
+        "^game/img/",
+        "^game/js/[a-z0-9_/-]*(prop|building|vegetat|tree|npc|pedestrian|crowd|particle|effect|water|sky|weather|light)[a-z0-9_-]*\\.js$",
+        "^desktop/build/game/world/",
+        "^scripts/(perf|lib)/"
+      ]
+    }
+  },
+  "visueel": {
+    "maxLeeftijdDagen": 30,
+    "machine": true,
+    "basis": ["visual/camerapunten", "visual/beeldregressie/eerste-set"],
+    "neutraal": [
+      "^game/audio/",
+      "^game/js/sfx/"
+    ],
+    "kern": [
+      "^game/",
+      "^desktop/resources/",
+      "^desktop/(main|preload)[a-z0-9_-]*\\.(js|cjs|mjs)$",
+      "^web/",
+      "^scripts/(ui_shots|ui/beeldregressie)\\.mjs$",
+      "^scripts/(qa|kwaliteit)/",
+      "^scripts/lib/(pngdiff|electronrunner|testprofile|clip)",
+      "^scripts/trailer/lib/"
+    ],
+    "eenheden": {
+      "visual/sweep": { "set": "sweep", "eigen": [] },
+      "visual/ui": { "set": "ui", "eigen": [] },
+      "visual/readme": { "set": "readme", "eigen": [] },
+      "visual/camerapunten": { "set": "camerapunten", "eigen": [] },
+      "visual/beeldregressie/eerste-set": { "set": "beeldregressie", "groep": "eerste-set", "eigen": ["^scripts/ui/beeldregressie_scenes\\.js$"] },
+      "visual/beeldregressie/momenten": { "set": "beeldregressie", "groep": "momenten", "eigen": ["^scripts/ui/beeldregressie_momenten_scenes\\.js$", "^game/js/bigmoment\\.(js|css)$"] }
+    }
+  }
+}

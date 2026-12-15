@@ -4,7 +4,8 @@
 // samen in één rapport en houdt de release tegen als iets verplichts niet gedraaid of rood is.
 //
 //   node scripts/release_gate.mjs --plan [--from=v0.60.7] [--all]
-//   node scripts/release_gate.mjs --stage=auto [--out=<map>] [--from=v0.60.7]
+//   node scripts/release_gate.mjs --stage=auto [--out=<map>] [--from=v0.60.7] [--resume] [--geen-delta] [--perf-wacht=<min>]
+//        (meldt vooraf het plan en een tijdschatting: wat draait, wat uit bewijs van een eerdere commit komt en waarom; ADR 0072)
 //   node scripts/release_gate.mjs --stage=static|world|perf|visual
 //   node scripts/release_gate.mjs --stage=ci [--vorige=<sha>]   (op ci/integratie na een groene merge: de niet-exclusieve fasen, bewijs per SHA, reviewpakket van alleen die merge)
 //   node scripts/release_gate.mjs --stage=ci --finalize          (de reviews van die merge triëren)
@@ -29,6 +30,11 @@ import {
   isVolledigeSha, zoekCiBewijs, lokaleRest, schrijfCiBewijs, leesCiBewijs, bewijsVoorFase,
 } from './release/ci_evidence.mjs';
 import { draaiFasen, EXCLUSIEVE_FASEN } from './release/fasen_run.mjs';
+import {
+  compileerAfh, planDelta, deltaStage, controleerDeltaBewijzen, beeldEenheden, schrijfFaseBewijs, leesAlleFaseBewijzen, schrijfCheckpoint,
+  kiesResume, machineSleutel, wereldVingerafdruk, schatTijd,
+} from './release/delta_bewijs.mjs';
+import { controleerMachine } from './release/perf_preflight.mjs';
 import { checkOwnerReview, OWNER_REVIEW_FILE } from './release/ownerreview.mjs';
 import { checkBeeldregressieBekeken, BEELDREGRESSIE_FILE } from './release/beeldregressiebekeken.mjs';
 import { findWorld, worldPhaseVerdict } from './lib/worldlocator.mjs';
@@ -66,6 +72,19 @@ function changedBetween(from, to) {
   const r = git(['diff', '--name-only', `${from}..${to}`]);
   return r.code === 0 ? r.out.split(/\r?\n/).filter(Boolean) : null;
 }
+
+const isVoorouder = (a, b) => git(['merge-base', '--is-ancestor', a, b]).code === 0;
+
+// De afhankelijkheidsdata van het delta-bewijs (ADR 0072): welke bestanden raken welke fase of beeldeenheid.
+let afhCache = null;
+function afhankelijkheid() {
+  if (!afhCache) afhCache = compileerAfh(JSON.parse(fs.readFileSync(path.join(HERE, 'release', 'fase-afhankelijkheid.json'), 'utf8')));
+  return afhCache;
+}
+const FASE_BEWIJS_MAP = path.join(BASIS, 'fase-bewijs');
+let wereldPrintCache;
+const wereldPrint = () => (wereldPrintCache === undefined ? (wereldPrintCache = wereldVingerafdruk(findWorld(ROOT))) : wereldPrintCache);
+const omgevingNu = () => ({ machine: machineSleutel(), wereld: wereldPrint() });
 
 // ---------------------------------------------------------------- draaien
 
@@ -242,8 +261,13 @@ async function faseWereld(ctx) {
 async function fasePerf(ctx) {
   const d = path.join(ctx.out, 'perf');
   let json = (ctx.perfJson || '').split(',').map((s) => s.trim()).filter(Boolean);
+  let voorcontrole = null; // de stille-machine-controle (ADR 0072): alleen een eigen meting heeft die; hergebruikte perf-json niet
   if (!json.length) {
     if (!electronPad()) return { status: 'SKIP', code: 3, secs: 0, detail: 'geen Electron gevonden (desktop/node_modules ontbreekt en ELECTRON_EXE leeg)', log: d };
+    // Een fps-meting naast andere zware processen meet die processen. Weiger vooraf, met PID's; nooit stil groen (SKIP = onvolledig).
+    voorcontrole = await controleerMachine({ wachtMin: Number(ctx.perfWacht) || 0, log });
+    if (!voorcontrole.ok) return { status: 'SKIP', code: 3, secs: 0, detail: voorcontrole.tekst, log: d, voorcontrole };
+    log(`[perf] ${voorcontrole.tekst}`);
     const perfOut = path.join(d, 'runs');
     fs.mkdirSync(perfOut, { recursive: true });
     // Het wegwerpprofiel van de perf-run binnen de uitvoermap: %TEMP% is niet overal
@@ -270,7 +294,7 @@ async function fasePerf(ctx) {
     const namen = Object.entries(rep.routes || {}).filter(([, v]) => v && v.status === 'herijkt').map(([n]) => `${n} (${(rep.tijdelijkeNormen && rep.tijdelijkeNormen[n] && rep.tijdelijkeNormen[n].issue) || '?'})`);
     if (namen.length) herijkt = `; GEEL, tijdelijk herijkt: ${namen.join(', ')}`;
   } catch { /* geen rapport: de gate zelf meldt dat */ }
-  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail: r.code === 0 ? `${json.length} perf-run(s) binnen norm en baseline${herijkt}` : MELDING(r), log: d };
+  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail: r.code === 0 ? `${json.length} perf-run(s) binnen norm en baseline${herijkt}${voorcontrole ? `; ${voorcontrole.tekst}` : ''}` : MELDING(r), log: d, rust: Boolean(voorcontrole && voorcontrole.ok) };
 }
 
 function leesVisualSets() {
@@ -285,17 +309,29 @@ async function faseBeeld(ctx) {
   let images = (ctx.images || '').split(',').map((s) => s.trim()).filter(Boolean);
   const notities = [];
   const afwijkingen = []; // sets met "streng": een afwijking van de goedgekeurde referenties (exit 1) laat de stage falen
+  const gedraaid = {}; // beeldeenheid -> secs, alleen wat echt draaide en groen was (bewijs per eenheid, ADR 0072)
+  const sets = leesVisualSets();
+  const eenheden = beeldEenheden(afhankelijkheid(), sets.map((x) => x.naam));
+  const draaiKeys = Array.isArray(ctx.beeldDraai) ? ctx.beeldDraai : null; // null: alle eenheden
   if (!images.length) {
     const hebben = { wereld: Boolean(wereldMap()), electron: Boolean(electronPad()) };
-    for (const set of leesVisualSets()) {
+    for (const set of sets) {
       const nodig = Array.isArray(set.nodig) ? set.nodig : [];
       const mist = nodig.filter((n) => !hebben[n]);
+      // Welke eenheden van deze set moeten draaien? Geen enkele: de set blijft liggen (hergebruikt); een deel van de groepen: --groep= wordt ingekort.
+      const van = eenheden.filter((e) => e.set === set.naam);
+      const gekozen = draaiKeys ? van.filter((e) => draaiKeys.includes(e.key)) : van;
+      if (van.length && !gekozen.length) continue;
       if (mist.length) { notities.push(`${set.naam}: niet gedraaid (geen ${mist.join(', ')})`); continue; }
+      let args = [...(set.args || [])];
+      const groepen = gekozen.map((e) => e.groep).filter(Boolean);
+      if (groepen.length && gekozen.length < van.length) args = args.map((a) => (a.startsWith('--groep=') ? `--groep=${groepen.join(',')}` : a));
       const uit = path.join(ctx.out, set.out || path.join('beelden', set.naam));
       fs.mkdirSync(uit, { recursive: true });
-      const r = await runStep(`beelden-${set.naam}`, process.execPath, [set.script, ...(set.args || []), `--out=${uit}`], { ms: (Number(set.timeoutS) || 2700) * 1000, logDir: path.join(d, set.naam) });
+      const r = await runStep(`beelden-${set.naam}`, process.execPath, [set.script, ...args, `--out=${uit}`], { ms: (Number(set.timeoutS) || 2700) * 1000, logDir: path.join(d, set.naam) });
       if (r.code !== 0) { notities.push(`${set.naam}: ${MELDING(r)}`); if (set.streng && r.code === 1) afwijkingen.push(set.naam); continue; }
       images.push(set.beelden ? path.join(uit, set.beelden) : uit); // beelden: alleen die submap naar de beeldgate (de camerapunten: nieuw/, niet ref/ en diff/)
+      for (const e of gekozen) gedraaid[e.key] = Math.round(r.secs / Math.max(1, gekozen.length));
     }
   }
   images = images.filter((p) => fs.existsSync(p));
@@ -316,7 +352,35 @@ async function faseBeeld(ctx) {
   } catch { /* samenvatting optioneel */ }
   if (notities.length) detail += `; ${notities.join('; ')}`;
   const status = r.code === 0 ? 'PASS' : r.code === 3 ? 'SKIP' : 'FAIL';
-  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail, log: d };
+  // Per eenheid: wat nu groen draaide (met de eigen duur) en wat uit eerder bewijs komt (met de basis), zodat --verify elke eenheid narekent.
+  const uitEenheden = {};
+  if (status === 'PASS') for (const [k, secs] of Object.entries(gedraaid)) uitEenheden[k] = { status: 'PASS', code: 0, secs, detail: 'gedraaid in deze run' };
+  for (const [k, st] of Object.entries(ctx.beeldHergebruik || {})) uitEenheden[k] = st;
+  const hergebruikt = Object.keys(ctx.beeldHergebruik || {}).length;
+  if (hergebruikt) detail += `; ${hergebruikt} eenheid/eenheden hergebruikt van eerder bewijs (${Object.keys(ctx.beeldHergebruik).join(', ')})`;
+  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail, log: d, eenheden: uitEenheden };
+}
+
+// Het beeldreviewpakket hoort bij dezelfde triage: voeg het aspect vision toe als er beelden klaarstaan. Geeft terug of het gelukt is.
+function voegVisionToe(ctx, pakket) {
+  const batches = path.join(ctx.out, 'visual', 'vision', 'vision-batches.json');
+  if (!fs.existsSync(batches)) return false;
+  pakket.aspecten = [...new Set([...(pakket.aspecten || []), 'vision'])];
+  pakket.visionPack = path.relative(ROOT, path.join(ctx.out, 'visual', 'vision', 'vision-pack.md')).split(path.sep).join('/');
+  pakket.visionBatches = path.relative(ROOT, batches).split(path.sep).join('/');
+  return true;
+}
+
+// Het reviewpakket start al naast static en world (ADR 0072); als de beeldfase daarna beelden maakte, komt het beeldpakket erbij.
+async function faseReviewAanvulling(ctx, oud) {
+  const d = path.join(ctx.out, 'review');
+  const bestand = path.join(d, 'review-required.json');
+  let pakket = null;
+  try { pakket = JSON.parse(fs.readFileSync(bestand, 'utf8')); } catch { return oud; }
+  if (!voegVisionToe(ctx, pakket)) return oud;
+  fs.writeFileSync(bestand, JSON.stringify(pakket, null, 1) + '\n');
+  const aspecten = [...new Set(pakket.aspecten || [])];
+  return { ...oud, detail: `${oud && oud.detail ? oud.detail + '; ' : ''}beeldpakket toegevoegd, verplichte aspecten nu: ${aspecten.join(', ')}` };
 }
 
 async function faseReview(ctx) {
@@ -332,12 +396,7 @@ async function faseReview(ctx) {
     // Het beeldreviewpakket hoort bij dezelfde triage: voeg het aspect vision toe als er beelden klaarstaan.
     let pakket = {};
     try { pakket = JSON.parse(fs.readFileSync(path.join(d, 'review-required.json'), 'utf8')); } catch { pakket = {}; }
-    const batches = path.join(ctx.out, 'visual', 'vision', 'vision-batches.json');
-    if (fs.existsSync(batches)) {
-      pakket.aspecten = [...new Set([...(pakket.aspecten || []), 'vision'])];
-      pakket.visionPack = path.relative(ROOT, path.join(ctx.out, 'visual', 'vision', 'vision-pack.md')).split(path.sep).join('/');
-      pakket.visionBatches = path.relative(ROOT, batches).split(path.sep).join('/');
-    }
+    voegVisionToe(ctx, pakket);
     // ADR 0071: per merge al beoordeeld via --stage=ci. De release-review blijft over de hele diff gaan (ADR 0034); dit zegt
     // de reviewers alleen welke merges al een eigen review hadden, zodat ze op samenspel en op de rest letten.
     if (!ctx.ciMerge) {
@@ -546,6 +605,8 @@ async function mainCi(ctx, fases) {
     verdict,
   };
   schrijfCiBewijs(CI_BEWIJS_MAP, rec);
+  // De wereldfase op deze merge is ook bewijs voor een latere release op een commit waarin de wereld niet is geraakt (ADR 0072).
+  bewaarFaseBewijs({ commit: sha, from: ctx.from }, stages, {});
   if (!flag('no-review') && vorige) {
     const u = await faseReview({ ...rctx, finalize: false });
     rec.review = { status: u.status, commit: sha, vorige, detail: u.detail };
@@ -557,11 +618,77 @@ async function mainCi(ctx, fases) {
   return verdict.code;
 }
 
+// ---------------------------------------------------------------- hergebruik op bewijs van eerdere commits (ADR 0072)
+
+// Wat uit eerder bewijs mag komen (world, perf en de beeldeenheden) en waarom wel of niet. Muteert `hergebruikt` (fase -> stage) en
+// zet in ctx welke beeldeenheden draaien (beeldDraai) en welke uit bewijs komen (beeldHergebruik). Alleen voor HEAD met een schone boom.
+function berekenDelta(ctx, teDraaien, hergebruikt, { schoon, wegens = '' }) {
+  const notities = [];
+  const kandidaten = teDraaien.filter((f) => ['world', 'perf', 'visual'].includes(f) && !hergebruikt[f]
+    && !(f === 'perf' && ctx.perfJson) && !(f === 'visual' && ctx.images));
+  if (!kandidaten.length) return { plan: null, notities };
+  if (flag('geen-delta')) { notities.push('hergebruik van eerder bewijs staat uit (--geen-delta): world, perf en beeld draaien volledig'); return { plan: null, notities }; }
+  if (!schoon) { notities.push(`geen hergebruik van eerder bewijs: ${wegens}`); return { plan: null, notities }; }
+  const bewijzen = leesAlleFaseBewijzen(FASE_BEWIJS_MAP);
+  if (!bewijzen.length) { notities.push(`geen eerder bewijs in ${FASE_BEWIJS_MAP}: world, perf en beeld draaien volledig (dit run maakt het bewijs voor de volgende)`); return { plan: null, notities }; }
+  const cache = new Map();
+  const tussen = (a, b) => { const k = a + '..' + b; if (!cache.has(k)) cache.set(k, changedBetween(a, b)); return cache.get(k); };
+  const plan = planDelta({
+    afh: afhankelijkheid(), teDraaien: kandidaten, head: ctx.commit, bewijzen, isVoorouder, bestandenTussen: tussen,
+    omgeving: omgevingNu(), beeldSets: leesVisualSets().map((x) => x.naam), geforceerd: (arg('force', '') || '').split(',').filter(Boolean),
+  });
+  for (const fase of ['world', 'perf']) {
+    const f = plan.fasen[fase];
+    if (!f) continue;
+    if (f.actie === 'hergebruik') { hergebruikt[fase] = deltaStage(f.uitslag, { basis: f.basis, head: ctx.commit, bestanden: f.bestanden, fase, eenheid: fase }); notities.push(`${fase}: hergebruikt - ${f.reden}`); }
+    else notities.push(`${fase}: draait - ${f.reden}`);
+  }
+  const v = plan.fasen.visual;
+  if (v) {
+    for (const [k, e] of Object.entries(v.eenheden)) notities.push(`beeld ${k}: ${e.actie === 'hergebruik' ? 'hergebruikt' : 'draait'} - ${e.reden}`);
+    const hergebruik = Object.fromEntries(v.hergebruik.map((k) => [k, deltaStage(v.eenheden[k].uitslag, { basis: v.eenheden[k].basis, head: ctx.commit, bestanden: v.eenheden[k].bestanden, fase: 'visual', eenheid: k })]));
+    if (!v.draai.length) hergebruikt.visual = { status: 'PASS', code: 0, secs: 0, detail: `alle ${v.hergebruik.length} beeldeenheden hergebruikt van eerder bewijs`, eenheden: hergebruik };
+    else { ctx.beeldDraai = v.draai; ctx.beeldHergebruik = hergebruik; }
+  }
+  return { plan, notities };
+}
+
+// Het bewijs van wat nu vers en groen gemeten is, bewaard voor volgende runs (alleen voor een schone HEAD).
+function bewaarFaseBewijs(ctx, stages, hergebruikt) {
+  const eenheden = {};
+  for (const fase of ['world', 'perf']) {
+    const u = stages[fase];
+    if (u && !hergebruikt[fase] && u.status === 'PASS' && u.code === 0 && !(u.bewijs && u.bewijs.soort)) eenheden[fase] = u;
+  }
+  const vis = stages.visual;
+  if (vis && !hergebruikt.visual && vis.status === 'PASS') for (const [k, e] of Object.entries(vis.eenheden || {})) if (e && !e.bewijs) eenheden[k] = e;
+  if (!Object.keys(eenheden).length) return null;
+  try { return schrijfFaseBewijs(FASE_BEWIJS_MAP, { commit: ctx.commit, from: ctx.from, omgeving: omgevingNu(), eenheden }); } catch (e) { log(`fase-bewijs bewaren mislukte: ${e.message}`); return null; }
+}
+
+// De tijdschatting en de regels "wat draait, wat wordt hergebruikt of overgeslagen en waarom" (vooraf getoond bij --stage=auto en --plan).
+function planRegels(plan, teDraaien, hergebruikt, deltaNotities, { staticMetCi = false } = {}) {
+  const delta = { fasen: { ...(plan && plan.fasen) } };
+  for (const f of ['world', 'perf', 'visual']) if (hergebruikt[f]) delta.fasen[f] = { actie: 'hergebruik' };
+  const draai = teDraaien.filter((f) => !hergebruikt[f] || !['world', 'perf', 'visual', 'static'].includes(f));
+  const hist = {};
+  const t = schatTijd({ teDraaien: teDraaien.filter((f) => !(hergebruikt[f] && f === 'static')), delta, staticMetCi, historie: hist });
+  const regels = [];
+  for (const f of teDraaien) {
+    const h = hergebruikt[f];
+    if (h) regels.push(`${f}: overgeslagen, bewijs hergebruikt - ${String(h.detail).slice(0, 160)}`);
+    else regels.push(`${f}: draait${t.per[f] != null ? ` (ca. ${t.per[f]} min${f === 'static' && !staticMetCi ? ', ca. 15 min met een groene CI-run op deze SHA' : ''})` : ''}`);
+  }
+  for (const n of deltaNotities) regels.push(`  ${n}`);
+  regels.push(`Verwachte duur: ca. ${t.totaalMin} min (static en world tegelijk ${t.parallelMin}, perf en beeld achter elkaar ${t.exclusiefMin}, rest van de review ${t.reviewRestMin}); een schatting uit standaardwaarden`);
+  return { regels, schatting: t, draai };
+}
+
 // ---------------------------------------------------------------- main
 
 const HELP = `Releasegate voor GDE Groningen.
 
-  node scripts/release_gate.mjs --plan [--from=<tag>] [--all]
+  node scripts/release_gate.mjs --plan [--from=<tag>] [--all]   (met hergebruik en tijdschatting)
   node scripts/release_gate.mjs --stage=auto|all|static|world|perf|visual|review [--out=<map>]
   node scripts/release_gate.mjs --stage=review --finalize
   node scripts/release_gate.mjs --stage=ci [--vorige=<sha>] [--finalize] [--no-review]
@@ -583,6 +710,9 @@ Opties:
   --commit=<sha>      commit voor de review (standaard HEAD)
   --finalize          reviewrapporten triëren
   --no-ci-bewijs      geen groene CI-run of --stage=ci-bewijs gebruiken: alles lokaal draaien
+  --geen-delta        geen world, perf of beeld uit het bewijs van een eerdere commit overnemen (ADR 0072): alles draait
+  --resume            (met --stage=auto) de nieuwste run van deze commit hervatten: groene fasen met checkpoint draaien niet opnieuw
+  --perf-wacht=<min>  wacht tot zoveel minuten tot de machine stil genoeg is voor de perf-meting (anders weigert de fase met de PID's)
   --vorige=<sha>      bij --stage=ci: de vorige merge (standaard HEAD^1), voor het reviewpakket van alleen deze merge
   --verify            een bewaard rapport keuren (voor desktop/release.sh)
   --file=<pad>        bij --verify: een vastgelegd bewijsbestand (release/gate-bewijs.json)
@@ -599,6 +729,14 @@ async function main() {
   // map te beginnen. Met --out kies je zelf een map; met --stage=auto/all begin je een run.
   let outPad = outArg ? path.resolve(outArg) : '';
   const deelrun = Boolean(stageArg) && !['auto', 'all', 'verify'].includes(stageArg);
+  // --resume: hervat de nieuwste run van dezelfde commit; elke groene fase die daar klaar kwam (checkpoint) draait niet opnieuw.
+  if (!outPad && flag('resume') && stageArg === 'auto') {
+    try {
+      const kort = '-' + commit.slice(0, 8);
+      const mappen = fs.readdirSync(BASIS).filter((n) => n.endsWith(kort) && fs.existsSync(path.join(BASIS, n, 'fasen'))).sort();
+      if (mappen.length) outPad = path.join(BASIS, mappen[mappen.length - 1]);
+    } catch { /* geen eerdere run: een nieuwe map */ }
+  }
   if (!outPad) {
     const laatste = leesLatest();
     if (deelrun && laatste && laatste.commit === commit && laatste.run && fs.existsSync(path.join(laatste.run, 'release-gate.json'))) outPad = laatste.run;
@@ -614,6 +752,7 @@ async function main() {
     issues: flag('issues') || flag('create-issues'),
     createIssues: flag('create-issues'),
     finalize: flag('finalize'),
+    perfWacht: arg('perf-wacht', ''),
   };
   ctx.out = path.resolve(ctx.out);
 
@@ -653,6 +792,8 @@ async function main() {
       commit,
       allowReleaseCommit: flag('allow-release-commit'),
       filesSinds: gate.commit && gate.commit !== commit ? changedBetween(gate.commit, commit) : null,
+      // Een fase of beeldeenheid uit eerder bewijs (ADR 0072): reken na dat het verschil met de basis hem niet raakt.
+      deltaCheck: (g) => controleerDeltaBewijzen(g, { afh: afhankelijkheid(), isVoorouder, bestandenTussen: changedBetween }),
     });
     // Laatste stap vóór release.sh: de eigenaar-review met 20 screenshots (scripts/release/ownerreview.mjs, docs/RELEASEGATE.md).
     let bewijs = null;
@@ -682,6 +823,13 @@ async function main() {
     const plan = planStages(gewijzigd, { all: flag('all'), force: (arg('force', '') || '').split(',').filter(Boolean), skip: (arg('skip', '') || '').split(',').filter(Boolean) });
     console.log(JSON.stringify({ schema: SCHEMA, commit, from, aantalBestanden: gewijzigd.length, plan }, null, 1));
     for (const r of beschrijfPlan(plan)) console.log('  ' + r);
+    if (isVolledigeSha(commit) && commit === head()) {
+      const schoonNu = schoneBoom();
+      const h = {};
+      const d = berekenDelta({ commit, from }, plan.geselecteerd, h, { schoon: schoonNu, wegens: 'de werkboom heeft niet-gecommitte wijzigingen' });
+      console.log('\nWat draait en wat wordt overgeslagen (schatting, zonder CI-opvraag):');
+      for (const r of planRegels(d.plan, plan.geselecteerd, h, d.notities).regels) console.log('  ' + r);
+    }
     return 0;
   }
 
@@ -735,8 +883,30 @@ async function main() {
     }
     for (const n of bewijsNotities) log('Bewijs: ' + n);
   }
+  const volledigAuto = stageArg === 'auto';
+  const schoonNu = ctx.commit === head() && isVolledigeSha(ctx.commit) && schoneBoom();
+  const wegensNiet = ctx.commit !== head() ? '--commit wijkt af van HEAD' : !isVolledigeSha(ctx.commit) ? 'geen volledige SHA' : 'de werkboom heeft niet-gecommitte wijzigingen';
+  // --resume: groene fasen van een onderbroken run op dezelfde commit en dezelfde --from
+  if (flag('resume') && volledigAuto) {
+    if (!schoonNu) log(`Bewijs: geen hervatting: ${wegensNiet}`);
+    else {
+      const r = kiesResume(ctx.out, { commit: ctx.commit, from: ctx.from, fasen: teDraaien.filter((f) => !hergebruikt[f]) });
+      for (const [fase, u] of Object.entries(r.stages)) { hergebruikt[fase] = u; log(`Bewijs: ${fase}: hervat uit de eerdere run (${u.detail})`); }
+      for (const a of r.afgewezen) log(`Bewijs: hervatten niet gebruikt - ${a}`);
+    }
+  }
+  // Bewijs van een eerdere commit (ADR 0072): alleen bij een volledige run, nooit bij een bewust gekozen deelrun
+  let deltaUit = { plan: null, notities: [] };
+  if (volledigAuto) deltaUit = berekenDelta(ctx, teDraaien, hergebruikt, { schoon: schoonNu, wegens: wegensNiet });
+  if (volledigAuto) {
+    const pr = planRegels(deltaUit.plan, teDraaien, hergebruikt, deltaUit.notities, { staticMetCi: Boolean(ctx.ciTests && ctx.ciTests.ok) || Boolean(hergebruikt.static) });
+    log('\nPlan van deze run:');
+    for (const r of pr.regels) log('  ' + r);
+  }
   const teRunnen = teDraaien.filter((f) => !hergebruikt[f]);
-  const gedraaid = await draaiFasen(teRunnen, fases, ctx, { log, STAGES });
+  const onKlaar = schoonNu ? (fase, u) => schrijfCheckpoint(ctx.out, { fase, commit: ctx.commit, from: ctx.from, stage: u }) : undefined;
+  const gedraaid = await draaiFasen(teRunnen, { ...fases, reviewAanvulling: faseReviewAanvulling }, ctx, { log, STAGES, onKlaar, reviewVroeg: volledigAuto && !ctx.finalize });
+  if (schoonNu) bewaarFaseBewijs(ctx, gedraaid, hergebruikt);
   const stages = {};
   for (const fase of STAGES) stages[fase] = hergebruikt[fase] || gedraaid[fase];
   for (const fase of Object.keys(hergebruikt)) log(`${'PASS'.padEnd(7)} ${fase} hergebruikt - ${String(hergebruikt[fase].detail).slice(0, 240)}`);
@@ -794,4 +964,4 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   try { process.exit(await main()); } catch (e) { console.error('release_gate crashte:', e && e.stack || e); process.exit(2); }
 }
 
-export { main, runStep, schrijfVerslag, uitslagenVoorVerdict, faseStatisch, faseWereld, fasePerf, faseBeeld, faseReview };
+export { main, runStep, schrijfVerslag, uitslagenVoorVerdict, faseStatisch, faseWereld, fasePerf, faseBeeld, faseReview, faseReviewAanvulling };
