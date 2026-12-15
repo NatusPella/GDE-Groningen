@@ -28,3 +28,19 @@ export function kiesWrakkenVoorOpruimen(voertuigen, foci, max = MAX_WRAKKEN) {
   kandidaten.sort((a, b) => b.d - a.d);
   return kandidaten.slice(0, teVeel).map((k) => k.v);
 }
+
+// Een wrak in het water blijft niet liggen (#1696, B16): wat open water raakt zakt weg en verdwijnt, zoals een gewone auto die het kanaal in rijdt.
+// Wat van een speler is blijft (zie beschermd): dat gaat naar de garage of de werf, niet naar de bodem. Boten, treinen en vliegtuigen horen
+// bij hun eigen regel. isWet(x, y, z) is de watertoets van de kaart (overOpenWater), los te geven voor de test.
+// Samen spelen: de wereld draait bij de host, voor iedereen gelijk; een wrak naast een gast zinkt dus ook (geen afstand tot een speler).
+export function kiesWrakkenInWater(voertuigen, isWet) {
+  const uit = [];
+  if (typeof isWet !== 'function') return uit;
+  for (const v of voertuigen || []) {
+    if (!v || !v.wrecked || v.sinking || v.sunk || beschermd(v)) continue;
+    if (v.isBoat || v.isTrain || v.isTram || v.isPlane) continue;
+    if (!Number.isFinite(v.x) || !Number.isFinite(v.y)) continue;
+    if (isWet(v.x, v.y, v.z || 0)) uit.push(v);
+  }
+  return uit;
+}

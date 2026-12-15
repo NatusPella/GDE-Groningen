@@ -14,6 +14,8 @@ import { loopbaanVerdien } from './loopbaanlive.js';
 import { vakVanUitdaging } from './loopbaan.js';
 import { STREEKUITDAGING, startpunt, startBij, doelBij, checkpoints, medailleVoor, hogelandHudModel, hogelandResult, isOverTime, clock, TIME_LIMIT_S } from './streekuitdaging.js';
 import { showBanner } from './cinematics.js';
+import { spookOpslag, spookStart, spookStap, spookKlaar } from './spookrit.js'; // #1686: het spook van je beste Hogelandrit
+import { showGhostCar } from './ghostmesh.js';
 import { simHudTik } from './simhud.js';
 import { stopPressed } from './minigamekit.js';
 import { toonStartkaart } from './startkaart.js';
@@ -44,7 +46,7 @@ export function tryStreekuitdaging(world) {
 }
 
 function beginRit(world) {
-  run = { t: 0, index: 0 };
+  run = { t: 0, index: 0, spook: spookStart(spookOpslag(), 'hogelandrit') };
   setUserWaypoint(checkpoints()[0].x, checkpoints()[0].y, checkpoints()[0].naam);
   const rec = getChallengeRecord(STREEKUITDAGING.id);
   toonStartkaart(world, 'hogelandrit', { record: rec && rec.best != null ? clock(rec.best) : null });
@@ -66,6 +68,7 @@ function herstart(world) {
 
 function stopRit(world, tekst) {
   run = null;
+  showGhostCar(null);
   simHudTik(0, null);
   clearUserWaypoint();
   world.addMessage(tekst, 3);
@@ -85,12 +88,16 @@ export function updateStreekuitdaging(world, dt) {
   if (world.input && stopPressed(world.input)) { stopRit(world, 'Hogelandrit gestopt'); return; }
   if (!p || !p.inVehicle) { stopRit(world, 'Hogelandrit gestopt: je stapte uit.'); return; }
   run.t += Number.isFinite(dt) ? Math.max(0, dt) : 0;
+  const sp = spookStap(run.spook, run.t, p.x, p.y, (p.inVehicle || p).angle);
+  showGhostCar(sp ? { x: sp.x, y: sp.y, z: (p.inVehicle || p).z, a: sp.a } : null);
   if (isOverTime(run.t)) { stopRit(world, `Hogelandrit gestopt: na ${clock(run.t)} is er geen medaille meer te halen.`); return; }
   if (!doelBij(p.x, p.y, run.index)) { simHudTik(0, hogelandHudModel(run)); return; }
   run.index++;
   if (run.index >= checkpoints().length) {
     const t = run.t;
+    const spookNieuw = spookKlaar(spookOpslag(), run.spook, t);
     run = null;
+    showGhostCar(null);
     simHudTik(0, null);
     clearUserWaypoint();
     const medal = medailleVoor(t);
@@ -100,6 +107,7 @@ export function updateStreekuitdaging(world, dt) {
     // S1 (#1475): alleen een medaille betaalt (€100/150/200); een rit zonder medaille, hoe traag ook, betaalde altijd €200
     const geld = loopbaanVerdien(world, vakVanUitdaging(STREEKUITDAGING.id), HOGELAND_PRIZE[medal] || 0, { n: 1, uniek: STREEKUITDAGING.id, deel: false }); // telt ook zonder medaille in de loopbaan, met €0
     showBanner({ ...hogelandResult(Math.round(t), medal, geld, { prev }), onOpnieuw: () => herstart(world) });
+    if (spookNieuw) world.addMessage('Je beste rit is bewaard: het spook rijdt hem de volgende keer mee', 4);
     return;
   }
   setUserWaypoint(checkpoints()[run.index].x, checkpoints()[run.index].y, checkpoints()[run.index].naam);

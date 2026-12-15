@@ -14,6 +14,21 @@ const RAAM_SCROLL = 6.2;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const stationNaam = (stops, i) => (stops && stops[i] && stops[i].name) || '';
 
+// Hoeveel schermbreedtes landschap er tot tijd s voorbij zijn: de snelheid wisselt per opname (raam sneller), dus de afstand is de som van de
+// stukjes, niet p keer de snelheid van het huidige shot (dat liet het landschap bij elke wissel terug- of vooruitspringen).
+function scrollTot(plan, s, playS) {
+  const shots = plan && plan.shots;
+  if (!shots || !shots.length) return (s / playS) * RAAM_SCROLL;
+  let som = 0;
+  for (let i = 0; i < shots.length; i++) {
+    const van = Math.max(0, shots[i].from);
+    if (s <= van) break;
+    const tot = i + 1 < shots.length ? Math.min(s, shots[i + 1].from) : s;
+    som += ((tot - van) / playS) * (shots[i].name === 'raam' ? RAAM_SCROLL : TREIN_SCROLL);
+  }
+  return som;
+}
+
 // De stand van de scène op tijd t (seconden sinds de start van de reis).
 //   p       0..1 door de scène
 //   shot    'perron' | 'raam' | 'aankomst'
@@ -37,8 +52,8 @@ export function treinReis(plan, t) {
   if (shot === 'perron') trein = -0.35 + clamp01(p / 0.2) * 0.85;
   else if (shot === 'aankomst') trein = 0.5 + clamp01((p - 0.8) / 0.2) * 0.06;
   const bord = shot === 'aankomst' ? naar : van;
-  // het landschap loopt door over de shotwissels heen: geen sprong bij de knip
-  const scroll = p * (raam ? RAAM_SCROLL : TREIN_SCROLL);
+  // het landschap loopt door over de shotwissels heen: geen sprong bij de knip (#1696: p * snelheid sprong terug bij de wissel)
+  const scroll = scrollTot(plan, p * playS, playS);
   return { p, shot, scroll, trein, perron, raam, bord, van, naar };
 }
 

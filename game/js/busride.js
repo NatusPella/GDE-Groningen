@@ -269,3 +269,16 @@ export function busStand(ride) {
     klaar: !!ride.done, mislukt: ride.failed || null,
   };
 }
+
+// De uitslag van een lijndienst als één regel voor de bijbaankaart (#1631, G1): medaille, gehaalde halten, gemiddeld halte-oordeel en gemiste halten.
+// Samen spelen: van de chauffeur; het hulpje en de meerijders krijgen hun eigen loon via het bestaande busCoopBetaal, niet via deze regel.
+export function busUitslagTekst(ride) {
+  const u = busUitslag(ride);
+  if (!u) return '';
+  const c = u.haltecijfers;
+  const gem = c.length ? Math.round((c.reduce((a, b) => a + b, 0) / c.length) * 10) / 10 : null;
+  const delen = [u.medaille > 0 ? 'Medaille: ' + String(u.medailleNaam).toLowerCase() : 'Geen medaille', `${u.gehaald} van ${u.totaal} halten`];
+  if (gem != null) delen.push(`halte-oordeel gemiddeld ${String(gem).replace('.', ',')}`);
+  if (u.gemist) delen.push(`${u.gemist} gemist`);
+  return `Uitslag: ${delen.join(', ')}.`;
+}
