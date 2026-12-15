@@ -26,7 +26,7 @@ export const WHY_GROEP = {
   overlast: 'schade',
   gunfire: 'schieten',
   fietspad: 'verkeer', voetpadAuto: 'verkeer', voetpadFiets: 'verkeer', snelweg: 'verkeer',
-  getuigeDiefstal: 'getuige', getuigeDiefstalFiets: 'getuige', getuigeDiefstalScooter: 'getuige', getuigeDiefstalBoot: 'getuige', getuige: 'getuige', bestuurder: 'getuige',
+  getuigeDiefstal: 'getuige', getuigeDiefstalFiets: 'getuige', getuigeDiefstalScooter: 'getuige', getuigeDiefstalBoot: 'getuige', getuigeSchot: 'getuige', getuige: 'getuige', bestuurder: 'getuige',
   inbraakBewoner: 'inbraak', inbraakLawaai: 'inbraak',
 };
 
