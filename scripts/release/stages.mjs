@@ -66,6 +66,9 @@ const STORY = [
 
 const HOTSPOTS = { world: WORLD, perf: PERF, visual: VISUAL, multiplayer: MULTIPLAYER, story: STORY };
 
+// Dezelfde patronen voor het delta-bewijs (ADR 0072, scripts/release/delta_bewijs.mjs): één bron voor "raakt dit bestand de fase".
+export const FASE_PATRONEN = Object.freeze({ world: WORLD, perf: PERF });
+
 const isChangedPath = (f) => typeof f === 'string' && f.length > 0;
 const normaliseer = (f) => String(f).replace(/\\/g, '/').replace(/^\.\//, '');
 
@@ -166,11 +169,23 @@ export function mergeVerdict(uitslagen, opts = {}) {
 const GATE_NEUTRAL = /^(docs\/RELEASEGATE-[^/]+\.md|release\/owner-review\.json|release\/gate-bewijs\.json|release\/beeldregressie-bekeken\.json|CHANGELOG\.md)$/;
 const RELEASE_METADATA = /^(CHANGELOG\.md|desktop\/package\.json|desktop\/package-lock\.json|android\/package\.json|android\/package-lock\.json)$/;
 
-/** Fasen in een gate-rapport met `bewijs` van een andere commit dan het rapport zelf: die tellen niet. */
-export function bewijsAndereCommit(gate) {
+/**
+ * Fasen in een gate-rapport met `bewijs` van een andere commit dan het rapport zelf: die tellen niet, behalve een delta-bewijs
+ * (ADR 0072) dat `opts.deltaCheck(gate)` zelf nareken: een voorouder van de rapportcommit met een verschil dat de fase niet raakt.
+ */
+export function bewijsAndereCommit(gate, opts = {}) {
   const fouten = [];
+  const delta = [];
   for (const [fase, u] of Object.entries((gate && gate.stages) || {})) {
-    if (u && u.bewijs && u.bewijs.commit !== gate.commit) fouten.push(`fase ${fase}: bewijs van een andere commit (${String(u.bewijs.commit).slice(0, 10)}) dan het rapport (${String(gate.commit).slice(0, 10)})`);
+    const bewijzen = [u && u.bewijs, ...Object.values((u && u.eenheden) || {}).map((e) => e && e.bewijs)].filter(Boolean);
+    for (const b of bewijzen) {
+      if (b.soort === 'delta') { delta.push(fase); continue; }
+      if (b.commit !== gate.commit) fouten.push(`fase ${fase}: bewijs van een andere commit (${String(b.commit).slice(0, 10)}) dan het rapport (${String(gate.commit).slice(0, 10)})`);
+    }
+  }
+  if (delta.length) {
+    if (typeof opts.deltaCheck === 'function') fouten.push(...opts.deltaCheck(gate));
+    else fouten.push(`fase ${[...new Set(delta)].join(', ')}: het delta-bewijs (andere commit, geen verschil geraakt) is niet na te rekenen zonder git-geschiedenis`);
   }
   return fouten;
 }
@@ -178,7 +193,7 @@ export function bewijsAndereCommit(gate) {
 /**
  * Keurt een bewaard gate-rapport tegen de huidige commit en het plan.
  * @param {object} gate inhoud van release-gate.json
- * @param {{commit?: string, allowSkip?: boolean, allowReleaseCommit?: boolean, filesSinds?: string[]}} [opts]
+ * @param {{commit?: string, allowSkip?: boolean, allowReleaseCommit?: boolean, filesSinds?: string[], deltaCheck?: (gate:object)=>string[]}} [opts]
  * @returns {{ok:boolean, code:number, problemen:string[], waarschuwingen:string[]}}
  */
 export function verifyGate(gate, opts = {}) {
@@ -197,7 +212,7 @@ export function verifyGate(gate, opts = {}) {
     else problemen.push(`het gate-rapport is van commit ${String(gate.commit).slice(0, 10)}, HEAD is ${commit.slice(0, 10)}: opnieuw draaien`);
   }
   // Bewijs per SHA (ADR 0071): een fase die uit `--stage=ci` komt, moet bij dezelfde commit horen als het rapport.
-  for (const f of bewijsAndereCommit(gate)) problemen.push(f);
+  for (const f of bewijsAndereCommit(gate, { deltaCheck: opts.deltaCheck })) problemen.push(f);
   const vereist = requiredStages(gate.plan);
   if (!vereist.length) problemen.push('het gate-rapport heeft geen plan met verplichte fasen');
   for (const fase of vereist) {
@@ -216,7 +231,7 @@ export function verifyGate(gate, opts = {}) {
   if (!problemen.length) return { ok: true, code: 0, problemen: [], waarschuwingen };
   // Een ontbrekende of onvolledige meting is geen rood maar "niets gemeten" (3); een echte
   // tegenspraak (andere commit, onbekend schema) is rood (1).
-  const hard = problemen.some((p) => /andere commit|onbekend schema|HEAD is/.test(p));
+  const hard = problemen.some((p) => /andere commit|onbekend schema|HEAD is|is niet geldig|geen voorouder/.test(p));
   return { ok: false, code: hard ? 1 : 3, problemen, waarschuwingen };
 }
 
