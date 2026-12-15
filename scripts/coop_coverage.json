@@ -1118,7 +1118,8 @@
     "pathribbonwatch",
     "pathgraphbuild",
     "goalreach",
-    "multiplayerreis"
+    "multiplayerreis",
+    "multiplayergelijken"
    ],
    "eigenaar": "speler",
    "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world). Reis erheen kan ook een gast (G4, 10-12): hij speelt de korte scène in zijn eigen spel, wie het spel opende zet zijn lichaam neer (bericht reis/reisok, multiplayerreis.js) en pas dan betaalt hij; de klok springt niet.",
@@ -1131,7 +1132,8 @@
     "scripts/localmap_test.mjs",
     "scripts/navtarget_test.mjs",
     "scripts/loadwait_test.mjs",
-    "scripts/multiplayer_reis_test.mjs"
+    "scripts/multiplayer_reis_test.mjs",
+    "scripts/multiplayergelijken_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1539,14 +1541,16 @@
    "modules": [
     "hornreact",
     "autoslot",
-    "highbeam"
+    "highbeam",
+    "vluchtroute"
    ],
    "eigenaar": "wereld",
    "gast": "Verkeer dat opzij gaat of terugtoetert en voetgangers die opzij stappen of een auto nakijken horen bij de wereld: de gastheer rekent het uit voor elk voertuig dat een mens bestuurt (ook dat van een gast), een gast ziet het via het gewone snapshot (plek, toetervlag) en hoort de toeter met zijn eigen geluid.",
    "beloning": "Geen: het is gedrag van de straat, geen voortgang of beloning.",
    "wegval": "Er is geen toestand om over te nemen: valt iemand weg of wisselt de gastheer, dan reageert de straat gewoon op wie er daarna toetert.",
    "test": [
-    "scripts/hornreact_test.mjs"
+    "scripts/hornreact_test.mjs",
+    "scripts/vluchtroute_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1984,6 +1988,7 @@
     "coopglue",
     "coopgast",
     "coopspeler",
+    "multiplayervoorspel",
     "coopspelers*",
     "coopplayers",
     "coopdeel",
@@ -2015,6 +2020,8 @@
    "wegval": "Kort wegvallen en opnieuw verbinden (#982, #983); kicken en verbannen door de host.",
    "test": [
     "scripts/coopnet_test.mjs",
+    "scripts/multiplayervoorspel_test.mjs",
+    "scripts/avondoverzicht_sessie_test.mjs",
     "scripts/multiplayerfigure_test.mjs",
     "scripts/coopcore_test.mjs",
     "scripts/coop_tcp_test.mjs",
@@ -2569,7 +2576,7 @@
   },
   {
    "glob": "voorspelling",
-   "reden": "Golf 7 #1669: pure kern voor de eigen voorspelling van een gast en de snapshotrem; nog niet aan het net gekoppeld (komt in een vervolgissue met de beeldlus en echte metingen), dus nu geen spelstaat, opslag of netwerk."
+   "reden": "Golf 7 #1669: pure kern voor de eigen voorspelling van een gast en de snapshotrem; sinds #1697 gekoppeld via multiplayervoorspel.js (systeem netwerk): alleen een tekening op het eigen scherm, geen spelstaat, opslag of netwerk."
   },
   {
    "glob": "zeilbeeld",

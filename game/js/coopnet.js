@@ -38,7 +38,9 @@ import { voertuigId, verzamelEntiteiten, leesEntiteiten, missieBericht, leesMiss
 import { verhaalRol, openerNaam, charInfo } from './coopplayers.js';
 import { KLOK_EVERY, klokEvent, leesKlokEvent, KlokVolger } from './net/speelklok.js';
 import { HASH_EVERY, viewOf, hashEvent, leesHashEvent, DesyncMonitor } from './net/desync.js';
+import { MOI_TOETS, MOI_ZIN, MOI_UITLEG, moiActie, contextPlek } from './multiplayergelijken.js'; // #1690
 import { PING_TOETSEN, PING_TEKST, pingPlek, pingMarkers, pingRegel, afzender as pingSender } from './coopping.js';
+import { nieuweAvond, noteStemming, toonAvond } from './avondoverzicht.js'; // #1690
 import { receivePhrase, readPhrase, phraseEvent, createPhraseState, allowPhrase as zinNeemOp, mayReceive as zinMag, toggleMuteState as zinWisselStand, muteStateOf as zinStandVan, forgetSender, PHRASE_TTL, emoteGebaar, EMOTE_DUUR } from './multiplayerphrases.js';
 import { readTune, tuneEvent, tuneRecipients, createRadioGroup, tunePace, receiveTune, groupLeave, groupChannel, groupFootReset, tuneAfterBoarding } from './radiogroup.js';
 import { goalEvent, readGoal, receiveGoal, answerGoal, openGoal, createGoalState, recipients as doelOntvangers, defaultReach, roleInVehicle, occupancyOf, goalPace } from './multiplayergoal.js';
@@ -510,6 +512,7 @@ export function startHost(world, info, opts = {}) {
   world.coopWantedMeld = (slot, na, voor) => gezochtMelden(world, slot, na, voor);
   world.coopGepakt = (slot, level) => gastGepakt(world, slot, level);
   world.coopNet = { role: 'host', hub, fade, route, removing: {}, info, koploos, solo, sessieId: maakSessieId(), tKlok: 0, tHash: 0, tWeer: 0, tSpelers: 1, hashN: 0, scene, tScene: 0, filmpjeT: 0, sceneNu: null, meedoen: maakMeedoen(), foci: maakRegister(), groepen: maakGroepen(), groepId: null };
+  if (!world.coopAvond) world.coopAvond = nieuweAvond(Number(world.time) || 0); // de avond begint met de sessie en blijft bij een hostwissel (#1690)
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   figuurToepassen(world, { stil: true }); // G48: je lichaam is de figuur die je koos
   try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } // de claimlaag staat er vanaf het begin, met de eigen percelen (review 22-11, B5)
@@ -598,6 +601,7 @@ export function startClient(world, transport, info, opts = {}) {
   world.coopRole = 'client';
   world.coopBezit = nieuweDeelStaat(); // de rechten van je eigen voertuigen in deze sessie (#449)
   world.coopNet = { role: 'client', wens, figWens, code, session, stash, fade, joined: false, fixed: false, route, info, klok: new KlokVolger(), desync: new DesyncMonitor(), lokaal: 0, tSpelers: 1 };
+  if (!world.coopAvond) world.coopAvond = nieuweAvond(Number(world.time) || 0); // de avond begint met de sessie en blijft bij een hostwissel (#1690)
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   world.coopBijbaanStop = () => bijbaanGastStop(world); // Stoppen in het pausemenu stopt je eigen baan bij de host (#492)
   world.coopDienstVraag = (body) => { const n0 = world.coopNet; return !!(n0 && n0.role === 'client' && n0.joined && n0.session.sendEvent({ k: 'dienst', ...body })); }; // #1568: een gast start of stopt zijn dienst, of meldt zijn moeilijkheidsstand
@@ -1204,6 +1208,7 @@ function stemTikHost(world, n, dt) {
   const ok = st.uitslag === 'ja';
   for (const slot of nu) n.hub.announce(stemUitslagEvent(st.id, ok, st.reden), slot);
   if (world.addMessage) world.addMessage(stemUitslagTekst(ok, st.reden, st.soort), 4);
+  noteStemming(world, st.soort, ok); // het avondoverzicht (#1690)
   const f = ok ? s.ok : s.nee;
   if (f) { try { f(); } catch (e) { console.error('stem', e); } }
 }
@@ -1388,6 +1393,7 @@ export function tickCoopNet(world, dt) {
     // dus 7/8/9 blijven stil in plaats van een zuil en een HUD-regel voor jezelf te zetten (#567).
     const iemandOmTeZien = n.role !== 'host' || n.hub.roster.spelers.some((x) => x.slot >= 1);
     if (!world.paused && !world.uiPaused && !world.coopHold && iemandOmTeZien && world.input && world.input.wasPressed && (n.role === 'host' || n.joined)) for (const k of PING_TOETSEN) if (world.input.wasPressed(k.toets)) pingGebaar(world, k.soort); // 7, 8, 9 (#367)
+    if (!world.paused && !world.uiPaused && !world.coopHold && world.input && world.input.wasPressed && world.input.wasPressed(MOI_TOETS)) moiGebaar(world); // Z: Moi (#1690)
     world.coopPingMarks = pingMarkers(world.coopPings, world.coopRoster, n.role === 'client' && n.session ? n.session.slot : 0, now(world));
   }
   // een gedeeld doel (multiplayergoal.js): J = volgen op je eigen kaart, N = negeren; een andere vraag (stemming, uitnodiging, overname) gaat voor
@@ -1449,6 +1455,9 @@ export function tickCoopNet(world, dt) {
     if (inp && inp.wasPressed && inp.wasPressed('b') && !world.paused) bijGroepGebaar(world); // B: bij de groep komen (#429)
     if ((world.coopScene && world.coopScene.filmpje) || world.paused || world.coopHeistDial || duelLokaal(world)) s.setInput(0, 0, 0, m.yaw); /* een duel van Jelle op zijn eigen scherm: zijn stuur is voor zijn eigen boot of brommer, zijn lichaam bij de host staat stil (coopduel.js) */ // de gastheer kijkt een filmpje, de gast zit zelf in een menu, de kaart of een winkel, of draait de kluis (#373, #438)
     else s.setInput(m.mx, m.my, m.buttons, m.yaw);
+    // #1697: wat de host van ons te zien krijgt is ook wat onze eigen tekening vooruitrekent (multiplayervoorspel.js); stil bij een filmpje of pauze
+    world.coopEigenInvoer = (world.coopScene && world.coopScene.filmpje) || world.paused || world.coopHeistDial || duelLokaal(world) ? { mx: 0, my: 0, buttons: 0, yaw: m.yaw } : { mx: m.mx, my: m.my, buttons: m.buttons, yaw: m.yaw };
+    world.coopRttS = Number.isFinite(s.rtt) ? s.rtt : 0;
     s.tick(dt);
     n.lokaal += dt;
     const stem = world.coopStem; // een stemming over een tijdsprong gaat voor Meedoen (#452)
@@ -1786,6 +1795,7 @@ export function handleEvent(world, body, van = 0) {
       const soort = (world.coopStem && world.coopStem.soort) || world.coopStemSoort, v = world.coopVerzoek;
       const doel = world.coopStemDoel; world.coopStem = null; world.coopStemBeantwoord = null; world.coopStemSoort = null; world.coopStemDoel = null;
       const wat = soort || (v && v.soort) || '';
+      noteStemming(world, wat, !!u.ok); // het avondoverzicht (#1690)
       if (u.ok && wat === 'kick' && doel === 0) { // de groep stemde de host weg: dezelfde overname als bij een host die wegvalt, zonder de stilte af te wachten (#1569, ADR 0069)
         if (v) world.coopVerzoek = null;
         if (!hostWeggestemd(world)) { if (world.addMessage) world.addMessage(KICK_TEKST.hostWeg + ' Er is geen opvolger bereikbaar: de sessie stopt en je speelt weer in je eigen spel.', 6); stopCoopNet(world); }
@@ -2242,10 +2252,25 @@ export function handleEvent(world, body, van = 0) {
 }
 // Een roepje op een toets (7 = Kom hier, 8 = Help!, 9 = Kijk daar): op je plek, of voor 'Kijk daar' een stuk vooruit (#367)
 export function pingGebaar(world, soort = 'hier') {
-  const plek = pingPlek(hoofdspeler(world), soort); if (!plek) return false;
+  let plek = pingPlek(hoofdspeler(world), soort); if (!plek) return false;
+  if (soort === 'doel') { const c = contextPlek(hoofdspeler(world), contextKandidaten(world)); if (c) plek = { x: c.x, y: c.y }; } // #1690: 'Kijk daar' wijst op wat je ziet (je kaartdoel, een voertuig), anders 25 m vooruit
   const ok = sendPing(world, plek.x, plek.y, soort);
   if (ok && world.addMessage) world.addMessage(`Je riep: ${PING_TEKST[soort] || PING_TEKST.hier}`, 2);
   return ok;
+}
+// Wat je kunt aanwijzen met 'Kijk daar' (multiplayergelijken.js contextPlek): je kaartdoel en voertuigen van anderen. world.coopKaartDoel is de haak van het spel naar goal.js getUserWaypoint.
+function contextKandidaten(world) {
+  const uit = [], ik = hoofdspeler(world), doel = typeof world.coopKaartDoel === 'function' ? world.coopKaartDoel() : null;
+  if (doel && Number.isFinite(doel.x) && Number.isFinite(doel.y)) uit.push({ x: doel.x, y: doel.y, gewicht: 3, soort: 'doel' });
+  for (const v of world.vehicles || []) if (v && v !== (ik && ik.inVehicle) && !v.wrecked && !v.sinking && Number.isFinite(v.x) && Number.isFinite(v.y)) uit.push({ x: v.x, y: v.y, gewicht: 1, soort: 'voertuig' });
+  return uit;
+}
+// De Moi-toets (#1690): één toets voor de vaste groet, dezelfde opt-in en hetzelfde dempen als de andere zinnen; zonder opt-in één keer een uitleg.
+export function moiGebaar(world) {
+  const n = world.coopNet; if (!n) return false;
+  const a = moiActie({ aan: phrasesEnabled(), iemand: (n.role === 'host' || n.joined) && someoneToShareWith(n), uitgelegd: !!n.moiUitgelegd });
+  if (a === 'uitleg') { n.moiUitgelegd = true; if (world.addMessage) world.addMessage(MOI_UITLEG, 4); return false; }
+  return a === 'zeg' ? sayPhrase(world, MOI_ZIN) : false;
 }
 export function sendPing(world, x, y, soort = 'hier') {
   const n = world.coopNet; if (!n || !world.coopPings) return false;
@@ -2773,6 +2798,9 @@ export function stopCoopNet(world) {
   if (n.role === 'host') bezorgAllesWeg(world, (s) => bestuurLos(world, s)); // de eigen voertuigen van de gasten gaan mee terug (#449)
   if (n.role === 'host') { try { n.hub.announce({ k: 'weg', reden: 'spel gestopt' }); n.hub.closeAll(); } catch (e) { devWarn('coopnet', e); } } else { try { if (n.session.status !== 'geweigerd' && n.session.status !== 'verbroken') n.session.leave(); } catch (e) { devWarn('coopnet', e); } }
   world.coopNet = null;
+  const wissel = world.coopWissel; // een hostwissel stopt de oude sessie maar de groep speelt door: dan nog geen overzicht en de avond blijft staan
+  if (!n.solo && !(wissel && (wissel.overname || wissel.nieuw || wissel.val || wissel.verbindt))) { try { toonAvond(world); } catch (e) { devWarn('coopnet', e); } } // het avondoverzicht van deze sessie (#1690); een sessie van één heeft er geen
+  world.coopVoorspel = null; world.coopEigenInvoer = null; // #1697
   wisInbraak(world); // de open woningen van deze sessie vallen weg: een gast neemt ze niet mee naar zijn eigen spel (audit 13-12)
   convoyReset(world); // een konvooi bestaat alleen in een sessie; elke betaling is per sleutel geboekt, dus niets gaat verloren (#1576)
   handelReset(world); // wat nog gereserveerd was komt terug bij de verkoper (#1380)
