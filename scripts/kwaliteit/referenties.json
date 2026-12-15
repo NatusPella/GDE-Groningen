@@ -4,104 +4,104 @@
  "formaat": "1920x1080",
  "punten": {
   "akker": {
-   "sha256": "d5d8bc8c44a52c5dddf9a5d8e2697ac0abbde79bbf9d6f66278a23115b81f6ca",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "5573dea102fe55229a517c58ff8e8195fcaefbf4844f51510638d565943b2484",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "appartement": {
-   "sha256": "2e98708cbfceffcc3f6356e3723a575ba67cc3cdb0a01e672cb8b96c0efd4d48",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "1fb2be2fcd619c307f0c8fb75d95a36bb9c58cc849ffb81bcf10668d9a42d30f",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "filmpje-keuken": {
-   "sha256": "5f3c8ba809b15d1e51c9dc8eb2b1e27272f4f46269c6392e7cbe1849c9e9d846",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "34527243343d0a276d641979754f00353a4fc70088b611ef4061b9636d116425",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "filmpje-opening-a": {
-   "sha256": "9b2d59f765a7cddd6cb2e6e0c46f5db09d46a7e51364b0db0bb52da5eebb550f",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "132d137db5ed142e12102b058b9de7c37464a2ff7352812e9d5aeae15ac93294",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "garage": {
-   "sha256": "0c788f54c63d2a2bd53415c08063e46f728917417ac0bc096621f9fba3ebb853",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "6fd54196e6086796a2bc7793ec8d55a7a8a1e0743ae416d04b42afcc921bcc80",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "gezicht-tammo": {
-   "sha256": "1089909c8caa3e4f50d75ac9f7d9a9e9f8497253a0ab49c375643f14af3818d5",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "ce0bc57815d6be7e97abf37a5ebae8c6662ea79fe7d62e241caf3d1419bac2d1",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "gezicht-tessa": {
-   "sha256": "3bcbf3145139eea2566172803d5c49a6460fbc012a0662992fb02dab49a65b05",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "14bbe96e62c3903c0e51ed2acaf68450665aed21ff4a491e6c2e190815d00aea",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "grote-markt": {
-   "sha256": "f80fac29a0558f29b49873f882041a73a84e4569981181071d917130e84decda",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "96a09dc7056ab32cca1ece228d8acf38af37b62564c10ea6e989ae5b065a8839",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "grote-markt-verkeer": {
-   "sha256": "ec83c77497918ffdb0c24fa4dc23e32fd335339015719a990a51f78718a30de7",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "e21dfb4a27e6f6f6c849a744dd650018a5892100b21925ebb54b960737f22a14",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "hud-rijden": {
-   "sha256": "4815225e698fabeb322d2df7dd93fea825546e1d36be6a84efd5ed8b39f5657e",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "130e61bf41a9c2980bf8ffa8f03c8a64ca02039f23e11bd92b2bdd657a3f2a3a",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "jacobikerk": {
-   "sha256": "f460f8c62acf2835098e0be02410fea2a86506ce6fd2097bcb85dc03c4f35eef",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "56d40d8e1a735ea0260ffcb329fc8dcce055535be9501a89a1281b7ab8b40e63",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "kaart": {
-   "sha256": "49cddbe99a12996de28bd232333a0908161881444f3c62970f837e69898e2011",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "d87c88c8f76bf84ab1e5ae5e31bbf961681c7943b4abd74be2d1ee9b58320661",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "keuken": {
-   "sha256": "cc9a97d8716ee1192ed67f03bb83fa3880cefc0232c1c8f6362568d67a802107",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "6776d2d66ce1bbd0f30606eff4c355ebdd96f644e50129c284d7fceb48bb1d4a",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "laadscherm": {
-   "sha256": "52d348c055223050da14b67adf49525c29502f6a7337724dfbac0e6edd0edddd",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "e544921da951d13fb7159399a1bc78600662a2f9e9f6a774ee6be697ac17dc24",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "loket": {
-   "sha256": "d9202a2ed2c6250f553d1f117b3a86f183eaa8a8a6bc1e8f85a7c5b2eee3243f",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "4479619608c5b5b0cf4ef19994891fb5b4a15dfa434f3649f351fc42baa7c8e7",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "martinitoren": {
-   "sha256": "ac08be36108c8745dfc24a07dda1069f3ea969bf6a6315bdf02d4beeecc99c4d",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "8f7dc6b4df44b440141f3b7d05e13a089c430196a4da7319412d05b3f7cefbcf",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "minimap": {
-   "sha256": "864f7aa60dbf48c678f9e98523fcb5e6205641031aca4b1ba80b634d3b22d46e",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "feb34d170b517ceacd6f9cffccfeece883e1dd213e487d67962177f80fd65996",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "pauzemenu": {
-   "sha256": "d50d1fd0524c932f59c3069ede19bbd167981a12ea3b17c609d7a3b824f367e2",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "d5c2c2710995ae8b2e055a176d395dbf440bc2c802bc4d9b4a6ac936662eeed6",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "stad": {
-   "sha256": "57052decf4e6f696944d1b057a0212168a48bf7834e41da4f847c48e6da57425",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "0764adee1364a142c199375d1fc1a133948229259abf0cfa830a8c4229811252",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   },
   "uithuizen-kerkplein": {
-   "sha256": "1f12d808114892e91d4f1d8f868aabee802ff59df4c2f8cb3710159f98a5a3d9",
-   "datum": "2026-12-11",
-   "commit": "32b5f9132e"
+   "sha256": "54f3b3662515849b9041a0117648396338819ee38d581a346d7fa8f36d54f78c",
+   "datum": "2026-12-15",
+   "commit": "77b064cee9"
   }
  }
 }
