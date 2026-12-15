@@ -21,6 +21,12 @@ for (const r of ['opening', 'eerste-missie', 'aktewissel', 'finale']) ok(ROLLEN.
 const aktewissels = lijst.scenes.filter((s) => s.rol === 'aktewissel').map((s) => perId.get(s.id) && perId.get(s.id).act);
 for (const a of [2, 3, 4, 5, 6]) ok(aktewissels.includes(a), `een aktewissel opent akte ${a}`, aktewissels);
 ok(lijst.scenes.every((s) => typeof s.goedgekeurd === 'boolean'), 'goedgekeurd is een ja of nee');
+// Samen spelen (S10, 0.72): elke rol heeft een regel voor wie wat ziet en krijgt, wat bij wegvallen en bij later aansluiten gebeurt
+for (const r of ROLLEN) {
+  const sp = lijst.samenspelen && lijst.samenspelen[r];
+  ok(!!sp, `rol ${r} heeft een regel voor Samen spelen`);
+  for (const veld of ['van', 'ziet', 'krijgt', 'wegvallen', 'later']) ok(sp && typeof sp[veld] === 'string' && sp[veld].length > 15, `rol ${r}: Samen spelen noemt '${veld}'`);
+}
 
 // per scene: bestaat, is geregisseerd, heeft een regienoot en geen blokkerende vondst
 const ctx = { names, speakers, looks };

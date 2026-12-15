@@ -127,3 +127,11 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 - Foutkaart: bij een onderdeel zonder eigen naam stond er "Een onderdeel (een onderdeel van het spel) is gestopt"; nu staat er "Een onderdeel van het spel is gestopt" (P28). Samen spelen: lokaal, geen bericht.
 - Beeldscenes voor de UI-controle bijgewerkt: de Samen-spelen-scenes (wachtkamer, spelerslijst, sessie) hadden een nepsessie zonder `tick` en `removing`, waardoor er een foutkaart over het beeld kwam; de hub-scenes (Hosten en Meedoen) geven eerst naam en akkoord, de telefoonscenes wachten tot de kaart er echt staat, en er is een nieuwe scene voor Spullen > Wapens (#1001, #998, #1174).
 - Beeldronde S13 in Electron (1280x720 en 1280x800): pauzemenu, kaart, Verhaal, Activiteiten, Loopbanen, Spullen, Land en bedrijf, Besturing, Instellingen (Toegankelijkheid met Rustig drukwerk), Samen spelen (Spelers), telefoonkaart, minigamebord, stopvenster en winkel zijn bekeken op de agent-kant; zie docs/BESLUITEN-0.72.md voor wat open blijft. Niet door de eigenaar gekeurd.
+
+## Cutscenes, regie en opening (branch v072-s10-cutscenes)
+
+- Scènes krijgen meer adem: de controle meldt nu een ondertitel die als blok van drie of meer regels in beeld komt, een scène van acht of meer beurten zonder één stilte, en een einde dat een harde stop is vlak na het laatste woord (#1658). Het spel zelf had de adempauze aan het einde al; de voorvertoning en de controle rekenden nog met 0,4 s en nu met dezelfde 0,8 s.
+- De controle op de regie heeft geen belangrijke vondsten meer: Geesje staat in het openingskader van het slot van de klomp-scène, Tammo komt precies op het begin van zijn slotregel in beeld, en de ondertitel ligt niet meer over Tjeerd en Tammo (#1146).
+- Bij de scène op de radio in Haren stond de camera nog te lang stil op de laatste regel; dat is in de voorvertoning rechtgezet (#1658).
+- Samen spelen: scènes zijn data en spelen lokaal bij wie meedoet; dit raakt geen spelgedrag. Per rol van de twintig sleutelscènes staat nu vast wie wat ziet en krijgt, wat bij wegvallen en bij later aansluiten gebeurt (scripts/regie/sleutelscenes_20.json, bewaakt door scripts/regie_twintig_test.mjs).
+- Niet in beeld bekeken en niet door de eigenaar goedgekeurd: de vier aangepaste camerastanden, de nieuwe ritmeregels (alleen structuur, geen smaak).

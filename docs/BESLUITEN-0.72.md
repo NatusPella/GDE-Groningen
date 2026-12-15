@@ -195,3 +195,13 @@ Genomen door de agent van pakket S03 op eigenaarseis "releases veel sneller" (AD
 | Perf weigert op een niet-stille machine, zonder nooduitgang | #1460, #1613 | Weigering = SKIP (onvolledig) met PID's; drempel 15% CPU; `--perf-wacht` om te wachten. Perf-bewijs telt alleen na een stille meting en binnen 14 dagen op dezelfde machine. | Een uitzetter (maakt de weigering vrijblijvend); de norm versoepelen (verbergt echte achteruitgang) |
 | Relatieve perf-norm met ijkrun alleen als voorstel | #1613 | ADR 0073 (voorgesteld): eerst vijf herhaalruns meten voor de marges; de absolute norm blijft gelden naast een relatieve lat. | Meteen invoeren zonder meting; de absolute norm vervangen |
 | Reviewpakket start vroeg, review zelf blijft op de releasecommit | #1460 | De reviewers beginnen terwijl perf en beeld meten; ADR 0034 blijft ongewijzigd. | De review vervangen door per-merge-reviews (reeds afgewezen in 0071) |
+
+## S10 Cutscenes, regie en opening (branch v072-s10-cutscenes)
+
+| Issue | Besluit | Reden | Waar |
+| --- | --- | --- | --- |
+| #1658 | De ritmeregels CS-T12 (ondertitelblok, drie of meer regels bij 62 tekens per regel), CS-T13 (acht of meer beurten zonder stilte van 0,35 s) en CS-T14 (einde minder dan 0,8 s na het laatste woord) zijn nits in de regiebaseline, die alleen mag dalen. | Smaak blijft geen blokkade; de regels meten structuur. De baseline houdt de stand vast en laat nieuwe vondsten falen. | `scripts/lib/cutscene_ritme.mjs`, `scripts/cutscene_ritme_test.mjs`, `scripts/release/cutscene-regie-baseline.json` |
+| #1658 | De voorvertoning (`cutpreview.js linesOf`) eindigt met dezelfde adempauze als het spel (`SCENE_END_BREATH` 0,8 s). Een test bewaakt dat de twee gelijk blijven. | De linter las 279 scènes als harde stop terwijl het spel de pauze al speelt; meten op een andere lengte geeft valse vondsten. | `game/js/cutpreview.js`, `scripts/cutscene_ritme_test.mjs` |
+| #1658 | De stiltes en overlappen uit de dialoogvorm (`form.pause`, `form.ov`) zitten nog niet in de voorvertoning. | Ze verschuiven de regeltijden en zetten bij M30.intro de camera op het verkeerde moment (Klaas achter de camera); dat moet in beeld beoordeeld worden voor de shots worden aangepast. | docs/TRIAGE-0.72.0.md, vraagt beeld |
+| #1146 | `h12y-omroep` krijgt `tail: -0.2` (alleen de voorvertoning). | Elke extra camerastand op de laatste regel gaf een achterhoofd of een as-sprong; zonder beeld kies ik geen nieuw kader. De echte lengte volgt de stemduur. | `game/js/cutscenes_u40_h4h11h12.js` |
+| #1325 | Samen spelen per rol van de sleutelscènes staat in de lijst zelf, niet in een apart document. | Eén bron naast de scènes; de test bewaakt dat elke rol een regel heeft. | `scripts/regie/sleutelscenes_20.json` |

@@ -249,7 +249,7 @@ S['M20.outro'] = {
     { on: 'Twee keer', dt: 0.1, shot: 'close', target: 'berend', dist: 2.2, side: 0.3, fov: 32 }, // #1325: wie telt, is eerst te zien
     { on: 'Nee, dat klopt niet', dt: -0.15, shot: 'close', target: 'tessa', dist: 1.3, side: 0.2, fov: 28 }, // Tessa na Berends tel
     { on: 'Eén zin, jong', dt: 0.1, shot: 'close', target: 'trijntje', dist: 2.0, side: 0.3, fov: 32 }, // #1325: Oma zegt het in beeld
-    { on: 'Ik heb er geen', dt: 0.1, shot: 'close', target: 'tammo', dist: 1.4, side: 0.2, fov: 28 },
+    { on: 'Ik heb er geen', dt: 0, shot: 'close', target: 'tammo', dist: 1.4, side: 0.2, fov: 28 }, // #1146: op het begin van de regel; met 0,1 s later stond Tammo nog buiten het kader (CS-R03)
   ],
   wide: WIDE([-5.5, 4.5, 3.4], [-3.5, 3.2, 2.5], 'mid:tammo,tessa@1'),
 };
