@@ -20,9 +20,9 @@ const cine = await imp('cinematics'); const BM = await imp('bigmoment');
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true; D.input.canLock = () => false;
 if (document.pointerLockElement) document.exitPointerLock();
-// Deterministisch beeld: de 3D-wereld (camerastand, HUD-toasts, aanraakknoppen) staat per run anders en hoort niet bij de grote momenten; die staan op een
+// Deterministisch beeld: de 3D-wereld (camerastand, HUD-kaarten, plekbordjes, aanraakknoppen) staat per run anders en hoort niet bij de grote momenten; die staan op een
 // vaste achtergrond (anders weken 39 van 60 beelden af zonder codewijziging, gate 0.71.0). HUD en wereld worden elders getoetst (camerapunten).
-{ const c = document.getElementById('game3d'); if (c) c.style.visibility = 'hidden'; const h = document.getElementById('hud'); if (h) h.style.visibility = 'hidden'; document.body.style.background = '#262b31'; }
+{ const c = document.getElementById('game3d'); if (c) c.style.visibility = 'hidden'; const st = document.createElement('style'); st.textContent = '.hud-cards, .hud-cards-e, .hud-prompts, #touch-ui { display: none !important; }'; document.head.appendChild(st); document.body.style.background = '#262b31'; }
 // #1509: een animatie die blijft lopen (puls van de sterren, het plaatje van de plek) stond per run op een andere fase op het moment van de
 // foto (moment-wanted en moment-gebied wezen net te veel af). Alle animaties van de pagina gaan voor de foto naar hun eindstand, of
 // naar een vaste fase (700 ms) als ze oneindig lopen; dan is het beeld niet meer afhankelijk van de wandklok.
