@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Gewoon verkeer rijdt niet meer door de smalste straatjes van de binnenstad (Weeshuisgang, Stalstraat, Poststraat) met een bus of bestelwagen: de gevel staat daar dichterbij dan een halve voertuiglengte, en de auto schuurde er langs de muur. Missieauto's en hulpdiensten rijden er nog wel.
 - Een kapotte lantaarn, bank of bord komt pas terug als niemand van de groep er nog in de buurt is (#1661): voorheen telde alleen de speler van het eigen scherm, dus een meespeler die naast een omgereden paal stond zag hem opeens weer heel worden zodra wie het spel opende ver weg reed. Ook de auto van een meespeler schopt nu losse spullen weg, hoe ver die ook van de rest rijdt. Samen spelen: de afstand wordt per speler gemeten en geldt voor iedereen gelijk; wat kapot is blijft per sleutel hetzelfde voor alle spelers.
 - Een lopende speler schopt een parasol van 2,4 meter niet meer om (#1660): alleen lage lichte dingen tot 1,3 meter (kliko, fiets, vuilnisbak) vliegen weg als je ertegenaan loopt; een auto breekt de parasol nog steeds. Samen spelen: de grens is dezelfde tabel voor iedere speler.
 - Vier auto's waren een slechtere koop dan hun goedkopere broer (#1648): de Hunze Mug, de Taxi Nachtbraker, de Oldambt Klusbus en de Bezorgbus zijn nu elk een tikje beter dan de Pienter, de Stadstaxi, de Pakezel en de Klusbus. Een nieuwe test houdt dat zo bij elke auto in de winkel. Samen spelen: wat je koopt blijft van jezelf; de cijfers van een model zijn voor iedereen gelijk.

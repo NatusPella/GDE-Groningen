@@ -236,6 +236,7 @@ function isJunction(map, road, i) {
 const LONG_VEHICLE_M = 5.5;
 const NARROW_SERVICE_M = 5;
 // depth: hoe ver de toets van een doodlopend einde verder kijkt (zie onward); 0 slaat die toets over
+const bestemmingsVerkeer = (v) => !!(v.missionCar || v.isAmbulance || v.isPolice || v.sirenOn || v.isHeroCar);
 export function canUseRoad(v, r, map = fitMap, depth = 4) {
   if (r.cat === 'foot') return false;
   if (isRoadClosed(r)) return false; // dichtgezet (roadclosures.js, #1049): ook voor fietsen en scooters
@@ -248,7 +249,7 @@ export function canUseRoad(v, r, map = fitMap, depth = 4) {
   if (v.isBus && !v.missionCar && !busMagWeg(r, v.busRun ? v.busRun.line : null, v.model.wid)) return false;
   if (small) return true;
   // #1047: een straat waar de gevel op minder dan een halve autobreedte van de hartlijn staat (of die door open water loopt) is niets voor een auto
-  if (r.width < v.model.wid + 1.1 || !roadFitsBody(map, r, v.model.wid)) return false;
+  if (r.width < v.model.wid + 1.1 || !roadFitsBody(map, r, v.model.wid, bestemmingsVerkeer(v) ? 0 : v.model.len)) return false; // de lengte telt alleen voor het gewone verkeer, niet voor wie ergens heen moet (missieauto, hulpdienst)
   // S14 (#1049): een lang voertuig (vrachtwagen, tankwagen; de bus heeft zijn eigen net) niet over de smalle dienstwegen achter de winkels en
   // tussen de parkeervakken: daar haalt hij elke bocht en elke keerbeweging met de achterkant over de stoep of langs de gevel (Oostwijk)
   if (!v.isBus && (v.model.len || 0) > LONG_VEHICLE_M && r.type === 'service' && (r.width || 0) < NARROW_SERVICE_M) return false;

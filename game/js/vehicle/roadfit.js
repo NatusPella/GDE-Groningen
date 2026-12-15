@@ -20,6 +20,7 @@ const STEP = 2.5;           // m tussen de steekproeven langs de hartlijn
 const CAP = 6;              // verder dan dit telt als vrij
 // ruimte om te keren aan een uiteinde telt verder: de keerboog zwaait een auto tot ca. 5 m opzij van de hartlijn (S11b, #1049: Molenstreek)
 export const END_CAP = 9;
+const LEN_MARGE = 0.1;       // m: de gevel staat minstens een halve voertuiglengte plus dit van de hartlijn (roadFitsBody, len)
 const MARGE = 0.5;          // m speling naast de halve breedte van de auto (S14: gelijk aan fitLane LANE_GAP; 0,25 liet de Weeshuisgang open voor een busje)
 const WIDE_ROAD = 7.5;      // breder dan dit is een hoofdweg met eigen stroken: geen toets nodig
 
@@ -121,11 +122,14 @@ export function roadClearance(map, road) {
   return out;
 }
 
-export function roadFitsBody(map, road, wid) {
+// len (optioneel): de lengte van het voertuig. Gevelsmalling (F4a) laat een straat staan waar de gevel op 1,5 tot 2,3 m van de hartlijn
+// staat; een voertuig met een halve lengte boven die afstand zwaait bij het keren of in een bocht met neus of staart in de gevel
+// (verkeer_wereld_test, centrum: Weeshuisgang, Stalstraat, Poststraat). Zo'n straat is dan niets voor dat voertuig.
+export function roadFitsBody(map, road, wid, len = 0) {
   if (!map || !road || (road.width || 0) > WIDE_ROAD) return true;
   const f = roadClearance(map, road);
   if (f.wet || f.under) return false;
-  return f.c >= wid / 2 + MARGE && f.p >= wid / 2;
+  return f.c >= wid / 2 + MARGE && f.p >= wid / 2 && (!len || f.c >= len / 2 + LEN_MARGE);
 }
 
 // #1047: on a narrow street the facade can stand closer to the centreline than the right lane plus half a car
