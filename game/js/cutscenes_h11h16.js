@@ -156,6 +156,7 @@ S['h12-henk'] = {
 const BEPPE_TUIN = { spot: 'tuinbankje', at: [53.24027, 6.49470], facing: 180 }; // spot: het spel bepaalt de plek zelf; at en facing gelden zonder die plek
 S['h13-bankje'] = {
   coverage: 'ots',
+  shotFix: [{ t: 'L1', shot: 'ots', from: 'tessa', target: 'tammo', dist: 1.7, side: 0.55, fov: 30 }], // #1146 CS-R04: dichter op Tammo, de ondertitel lag over een kwart van hem
   light: 'gouden-uur',
   lights: [{ on: 'Ze zei: zeg het niet te laat', light: 'warm-intiem' }],
   place: BEPPE_TUIN,

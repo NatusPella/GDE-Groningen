@@ -323,5 +323,5 @@ S['M30.outro'] = {
   ],
   // het slot: Geesje opent van voren; de laatste beurten van het paar komen uit de ots-dekking (van voren, over de schouder van de ander)
   shots: [{ on: 'De bieten staan', shot: 'close', target: 'geesje', dist: 2.6, side: 0.5, fov: 34 }],
-  wide: WIDE([-5, 4.2, 3.2], [-3, 3, 2.4], 'mid:tammo,tessa@1'),
+  wide: WIDE([-5, 4.2, 3.2], [-3, 3, 2.4], 'mid:tessa,geesje@1'), // #1146: Geesje opent de scène en stond buiten het openingskader (CS-R03)
 };
