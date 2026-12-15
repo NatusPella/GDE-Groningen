@@ -93,3 +93,9 @@ Regels per werkstroom, nog niet in `CHANGELOG.md`. De coördinator zet ze bij de
 ## Vrachtwagenchauffeur (mini-sim)
 
 - Vrachtwagen (#1572, #1573): in Instellingen > Spel staat nu de schakelaar Vrachtwagen realistischer. Aan: je rijdt twee keer zo lang door voor een pauze verplicht is en de rijdag is twee keer zo lang, dichter bij de echte rij- en rusttijden; uit blijft de snelle spelversie. De keuze geldt bij het begin van elke rit, ook voor een tachograafstand uit je bewaarde spel. Samen spelen: de schakelaar is van jezelf en geldt alleen voor jouw rijtijden en pauzes; een meespeler in dezelfde wagen houdt zijn eigen tachograaf, en wie wegvalt of later aansluit verliest of wint er niets mee.
+
+## Radio: DJ's met meer te zeggen (#1650)
+
+- Elke zender met een eigen DJ heeft nu twaalf eigen zinnen: Nachtjazz Radio, Wierde Radio, Tokkie Beats, Ruisradio, Radio Noordkust, Veenvuur FM en Stadion FM. Je hoort dezelfde zin dus veel later terug.
+- De zinnen en de korte zenderintro's zijn klaar om in te spreken. Tot dat gebeurd is staan ze als ondertitel in beeld, met een zacht gemurmel erbij, net als eerder.
+- Samen spelen: de radio is van iedere speler zelf; je hoort alleen de DJ van de zender die jij hebt gekozen. Er gaat niets over het net.

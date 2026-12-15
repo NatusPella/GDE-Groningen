@@ -146,11 +146,17 @@ function loadChannel() {
   return DEFAULT_CHANNEL;
 }
 
-// The channel's DJ introduces himself with a short text jingle: the subtitle and the soft mumble voice, no new recording.
+// The name a DJ's recordings are filed under: Geesje is the Radio Proat host (her older recordings), the rest go by their own name.
+const djSpeaker = (z) => (z.dj === 'Geesje' ? RADIO_HOST : z.dj);
+
+// The channel's DJ introduces himself with a short ident (#1650): the recording when the voice bank has one (same speaker and text),
+// else the subtitle and the soft mumble voice, as before. A recording that cannot play now (the speech channel is taken) falls back to the mumble too.
 function announceChannel(z) {
   if (!world || !z || !radioMayTalk()) return;
   subOn = true;
   showRadioSub(z.dj, z.ident);
+  const v = lineVoiceFor(djSpeaker(z), z.ident);
+  if (v && playLineVoice(v.src, v.dur, 'radio')) { subUntil = world.time + Math.max(4, v.dur + 0.4); return; }
   subUntil = world.time + 4;
   playTextMumble('R', z.ident, 3);
 }
@@ -549,7 +555,8 @@ function segment(kind, w) {
   const storm = !!(w.weather && w.weather.active && w.weather.intensity > 0.7);
   const wet = !!(w.weather && w.weather.active && w.weather.intensity > 0.15);
   if (kind === 'ident') return [host(fresh(G.ident))];
-  if (kind === 'dj') { const z = channelById(channelId); return z && z.lines ? [{ speaker: z.dj, text: fresh(z.lines), textOnly: true, dur: 4 }] : [host(fresh(G.ident))]; }
+  // a DJ line has a recording when the voice bank has one, else the subtitle with the mumble (radioLine: fallbackText)
+  if (kind === 'dj') { const z = channelById(channelId); return z && z.lines ? [radioLine(djSpeaker(z), fresh(z.lines), { label: z.dj })] : [host(fresh(G.ident))]; }
   if (kind === 'news') return [host(fresh(G.news)), news()];
   if (kind === 'clip') return [clip(fresh(NEWS_CLIPS))];
   if (kind === 'ad') return [host(fresh(G.ads))];
