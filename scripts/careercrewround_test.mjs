@@ -117,7 +117,9 @@ t('het prijsgeld is nieuw geld: elke speler boekt zijn eigen deel één keer, ni
 });
 t('bedrading: de levering van het erf geeft de teambonus door en de wereld geeft de deelnemers', () => {
   const lees = (p) => fs.readFileSync(new URL('../game/js/' + p, import.meta.url), 'utf8');
-  assert.match(lees('boerderijlive.js'), /erfOogst(w, betaald, typeof w.coopBoerDeelnemers/); assert.match(lees('boerderijwereld.js'), /setErfOogst((w, bedrag, deelnemers) => erfOogstKlaar(w, bedrag, oogstInzet(w, deelnemers)))/); assert.match(lees('boerderijwereld.js'), /w.coopBoerDeelnemers = () => boerDeelnemers()/);
+  assert.ok(lees('boerderijlive.js').includes('erfOogst(w, betaald, typeof w.coopBoerDeelnemers'));
+  assert.ok(lees('boerderijwereld.js').includes('setErfOogst((w, bedrag, deelnemers) => erfOogstKlaar(w, bedrag, oogstInzet(w, deelnemers)))'));
+  assert.ok(lees('boerderijwereld.js').includes('w.coopBoerDeelnemers = () => boerDeelnemers()'));
 });
 
 console.log(fails ? `careercrewround_test: ${fails} van ${n} mislukt` : `careercrewround_test: ${n} ok`); process.exit(fails ? 1 : 0);
