@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2232 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2233 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -87,7 +87,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | autointerieur.js | 118 | Het stuur van een auto dat meedraait met de stuurinvoer (#442), van buiten gezien door de ruiten. |
 | autoslot.js | 52 | A parked car is locked, and may have an alarm (golf4-g1, audit voertuigen B9). |
 | avatarlabel3d.js | 48 | Het naamlabel boven de figuur van een speler bij Samen spelen: een kaartje met de online-naam in zijn kleur. |
-| avondoverzicht.js | 77 | Samen spelen: het avondoverzicht (#1638). |
+| avondoverzicht.js | 99 | Samen spelen: het avondoverzicht (#1638). |
 | bakedao.js | 117 | Gebakken licht per tegel (#1319): een occlusieraster van de grond rond de gebouwen, in de wereldbouw uitgerekend en als BLOB 'ao1' in de tegel gezet. |
 | bakeround.js | 166 | De bakronde van akte 5 (M25 de oefenronde in Oma's keuken, M26 de drie rondes op de Grote Markt): Oma's recept is een volgorde. |
 | bales.js | 22 | #939: hooibalen zijn geen decor maar obstakels. |
@@ -136,7 +136,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bezitframe.js | 70 | Het kader van Land en bedrijf (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, stap 3): de kopband met vier waardeplaatjes (geld, totale waarde, per dag, aandacht) e... |
 | bezitgate.js | 69 | De poort van Bezit (epic #1095, #1099): wanneer welke tak openstaat. |
 | bezithash.js | 27 | Vaste ruis voor de Bezit-modules (epic #1095, #1102 en #1103): een kleine FNV-hash met Math.imul uit tekst en getallen, 0 tot 1. |
-| bezithooks.js | 28 | Twee kleine haken tussen de boerderij en Bezit (epic #1095, #1103), zodat boerderij.js, farmstaff.js en boerderijlive.js niets van Bezit hoeven te importeren... |
+| bezithooks.js | 31 | Twee kleine haken tussen de boerderij en Bezit (epic #1095, #1103), zodat boerderij.js, farmstaff.js en boerderijlive.js niets van Bezit hoeven te importeren... |
 | bezitinterior.js | 117 | Bezit in de interieurs (epic Bezit #1095, #1102; epic Interieurs): vult de haken van interiors.js `assignInteriorHooks({ owned, manage, homeStyle })` met het... |
 | bezitkaart.js | 40 | De kaartminiatuur van Land en bedrijf: een kleine SVG met de omtrek van je percelen, de kleur van de stand en een letter erbij (kleur is nooit het enige). |
 | bezitklussen.js | 44 | De strook "Nu te doen" van Land en bedrijf: klussen met een dringendheid (nu, vandaag, later), uit de aandachtspunten van holdingsmodel.js plus de vergunning... |
@@ -189,9 +189,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boerderijcontracten.js | 233 | Leveringscontracten op de boerderij (#492): per speldag een vast aanbod per gewas, bovenop de dagmarkt van gewasmarkt.js. |
 | boerderijdag.js | 52 | #669: de dagelijkse keuze van de boerderij in één beeld. |
 | boerderijgast.js | 141 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
-| boerderijlive.js | 534 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
+| boerderijlive.js | 536 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
 | boerderijui.js | 585 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
-| boerderijwereld.js | 1670 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
+| boerderijwereld.js | 1711 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
 | boerrang.js | 64 | De rangen van de boer (#1373, audit B3): wat elk niveau van het vak Landbouw opent. |
 | boerstory.js | 60 | Het verhaal rond de boer (#1373, audit B2 en B4): het bezoek aan hoeve Zeldenrust (N5, Oom Hindrik en Tante Aaltje) en daarna de akte bij de notaris (N5.2), ... |
 | boerstoryrun.js | 62 | De akte bij de notaris (N5.2) en de schenking van hoeve Zeldenrust spelen (#1373, audit B2/B4): wacht op een rustig moment na het bezoek aan de hoeve (N5), s... |
@@ -272,6 +272,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | career_early.js | 122 | Vroege loopbaanstart (#1393, 29-11): boeren of voetballen kan de speler zelf al kiezen vanaf het Loket (M03), in plaats van pas bij akte 2 (T1). |
 | career_hub.js | 206 | Overzicht > Loopbanen (#1393, 29-11): per loopbaan de rang en de volgende stap, de bedrijven van de speler en wat er nu bezig is. |
 | careerbeats.js | 55 | Loopbaanmomenten (inspiratie A6 en A19): bij het begin van een loopbaan een "vraag van de dag" (Tessa of Tammo stelt een vraag over het vak, de ander antwoor... |
+| careercrewround.js | 75 | Samen bij loopbanen (#1380): de wedstrijd- en oogstkant van het gezelschap (loopbaansamen.js, loopbaansamennet.js). |
 | careerdebut_football.js | 161 | De invalbeurt (#1374, taak V2, bijbel 28-11 deel 02 bij 2a): de aanleiding van de voetbalcarrière als scène. |
 | careerdebut.js | 338 | De begincutscenes van twee carrières (22-11, docs/CARRIERESCENES-22-11.md): het begin van de voetbalcarrière (de eerste training bij de club van de Talentenk... |
 | careerdebutrun.js | 174 | De begincutscenes van de voetbalcarrière en van Bezit, het afspelen (22-11, docs/CARRIERESCENES-22-11.md). |
@@ -391,16 +392,16 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopglue.js | 137 | Dunne koppeling tussen coop.js (pure logica) en het spel (#95). |
 | coopgroep.js | 245 | Samen spelen (#452): wat de spelers samen beslissen. |
 | coophold.js | 94 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
-| coophostwissel.js | 343 | Samen spelen (#439): het spel overdragen aan een andere speler. |
-| coophostwisselnet.js | 695 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
-| coophostwisselwereld.js | 145 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
+| coophostwissel.js | 357 | Samen spelen (#439): het spel overdragen aan een andere speler. |
+| coophostwisselnet.js | 698 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
+| coophostwisselwereld.js | 152 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
 | coophud.js | 192 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
 | coophuizen.js | 73 | Samen spelen (#1561): op bezoek bij het veilige huis van een medespeler. |
 | coopidentiteit.js | 34 | Samen spelen: één identiteitstabel voor de online-avatar en de partnerlabels (#636). |
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 294 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2842 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2843 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -456,7 +457,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutdirector.js | 137 | Directing engine for dialogue scenes (cutscene quality system, docs/CUTSCENE-REGIE-21-11.md): from semantic data (who speaks, to whom, emotion, kind of line)... |
 | cutgates.js | 23 | Poorten voor de losse regiemomenten (landmark-orbit, Ommelanden-scène, …): zo'n scène zet de camera over en pauzeert de wereld, dus hij mag nooit beginnen mi... |
 | cutmask3d.js | 79 | The open-cut mask (elevation.js openCutMask) as a texture shared by every ground material that must not cover a sunken road: terrain, canal bed, green, grass. |
-| cutpreview.js | 366 | Cutscene preview (#209), the pure part: a catalogue of every staged scene, its validation status, and the sampling the preview page (game/cutpreview.html, cu... |
+| cutpreview.js | 370 | Cutscene preview (#209), the pure part: a catalogue of every staged scene, its validation status, and the sampling the preview page (game/cutpreview.html, cu... |
 | cutpreviewui.js | 156 | The cutscene preview page (game/cutpreview.html, #209): a list of every staged scene with its validation status, and a top-down view you can play and scrub. |
 | cutregister.js | 8 | GEGENEREERD door scripts/cutregister_gen.mjs --write; niet met de hand bewerken (audit 13-12, #1598). |
 | cutscenegrip.js | 167 | Vasthouden in cutscenes (29-11): één plek voor hoe een personage een voorwerp vasthoudt. |
@@ -473,12 +474,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutscenes_depth_h5h6h12.js | 114 | De regie van de vijftien scènes van de verhaaldiepte voor H5, H6 en H12 (29-11; docs/verhaal/nieuw/09-script-diepte-erf-veld.md). |
 | cutscenes_depth_service_ships.js | 138 | De regie van de acht scènes van de verhaaldiepte voor H7 (De dienst), H8 (Het water) en H15 (De wagen), 29-11 (docs/verhaal/nieuw/09-script-diepte-dienst-wat... |
 | cutscenes_first_days.js | 265 | De regie van de scènes van de verhaaldiepte H1, H2 en H4 (29-11): h1x-flat, h1x-bakkie, h2x-stempel, h2x-duif, h2x-loket, h4x-melken, h4x-dijk en h4x-bel (do... |
-| cutscenes_h11h16.js | 433 | De reisscènes van H11 tot en met H16 (28-11, #1404, #1406): de stappen van het slot die als kale ondertitels speelden, nu als geregisseerde scènes (cutscenes... |
+| cutscenes_h11h16.js | 434 | De reisscènes van H11 tot en met H16 (28-11, #1404, #1406): de stappen van het slot die als kale ondertitels speelden, nu als geregisseerde scènes (cutscenes... |
 | cutscenes_h1h3.js | 630 | De reisscènes van H1 tot en met H3 van de nieuwe hoofdstuklijn (regie 28-11, #1404, #1406): h1-vismarkt, N1, N3, h2-scooters, h2-bon, h3-omroeper, h3-bert, N... |
 | cutscenes_h4h6.js | 451 | H4 tot en met H6 van de hoofdstuklijn (28-11): het eerste Noorden (Warffum, de dijk, Zoutkamp), het erf en het veld. |
 | cutscenes_h5h14.js | 345 | Hogeland en Veenkoloniën (29-11, #1382): negen nieuwe reisstappen (h5-ypie, h5-weer, h5-loonwerker, h5-oogstfeest, h6-scheids, h6-cafe, h7-toren, h14-kanaal,... |
 | cutscenes_h7h10.js | 674 | De regie van de nieuwe reisstappen van H7 tot en met H10 (28-11, regieronde #1404, #1406): de dienst, het water, de lucht en de stad. |
-| cutscenes_u40_h4h11h12.js | 247 | De regie van de scènes van de 40-uurbrief (29-11): H4 (markt en eieren in Warffum), H11 (ingrediëntenplan, proefbak, jurylijst, Jelle's brief) en H12 (de bew... |
+| cutscenes_u40_h4h11h12.js | 248 | De regie van de scènes van de 40-uurbrief (29-11): H4 (markt en eieren in Warffum), H11 (ingrediëntenplan, proefbak, jurylijst, Jelle's brief) en H12 (de bew... |
 | cutscenes_u40_kennismaking.js | 37 | De regie van de kennismakingsscènes van de 40-uurbrief (29-11): acht gewone dagen waarop een bekend figuur de volgende bijbaan voorstelt. |
 | cutscenes_u40_loopbanen.js | 256 | De regie van de veertig scènes van de loopbaandiensten (H6, H7, H8 en H10; docs/verhaal/nieuw/09-script-u40-loopbanen.md, 29-11). |
 | cutscenes_wadden.js | 312 | De regie van de Waddenkust-stappen (29-11, #1381): "de rand van het land", tien reisstappen van h9-pont tot h9-vogelhut. |
@@ -661,7 +662,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | fouttoast.js | 70 | De foutmelding van het beeld (showFrameError), als zeefdrukkaart. |
 | framecap.js | 62 | Zuinige modus (#96): begrenst het aantal beelden per seconde, zodat een telefoon of laptop op batterij minder warm wordt. |
 | framesafe.js | 47 | Veilige updatelus (#1065): een uitzondering in een systeem (een auto met een rare waarde, een missie met een ontbrekend veld) mag niet de rest van het beeld ... |
-| framesafetekst.js | 10 | P28 (B5): de tekst van de tweede, eerlijke kaart als een systeem elk beeld blijft falen (framesafe.js escalate). |
+| framesafetekst.js | 11 | P28 (B5): de tekst van de tweede, eerlijke kaart als een systeem elk beeld blijft falen (framesafe.js escalate). |
 | freeplayphone.js | 66 | De ene wachtrij voor telefoontjes en appjes in vrij spel (G41, besluit eigenaar 11-12): af en toe, hooguit eens per paar minuten, en nooit tijdens actie. |
 | freeswap.js | 34 | Free swap (V5f, kwaliteitsronde 0.70): outside missions the player may switch between Tammo and Tessa with {B}, like the duo games the reference knows. |
 | freightchain.js | 137 | Goods that travel between careers (#1379): a farmer (or the snack van) sends goods, a ship or a truck carries them, another player receives them. |
@@ -1124,7 +1125,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerdrivebuttons.js | 63 | Samen spelen: the buttons of a guest who drives (golf4-g1, audit 3 B1). |
 | multiplayerfeel.js | 169 | Game feel per player in Samen spelen (13-12). |
 | multiplayerfigure.js | 121 | Samen spelen (G48, besluit eigenaar 11-12): every player picks his own figure: Tammo, Tessa or his own figure (the online avatar of #455: name, colour and cl... |
-| multiplayergelijken.js | 89 | Samen spelen als gelijken (#1690, vervolg op #1638): de Moi-toets, reizen naar een gekozen speler en de contextping. |
+| multiplayergelijken.js | 114 | Samen spelen als gelijken (#1690, vervolg op #1638): de Moi-toets, reizen naar een gekozen speler en de contextping. |
 | multiplayergoal.js | 104 | Samen spelen (#1159): een navigatiedoel (waypoint) delen. |
 | multiplayerhostwisselui.js | 151 | Samen spelen (#439): het spel overdragen, het deel dat je ziet en de echte route. |
 | multiplayerinbraak.js | 134 | Samen spelen: inbreken (#1401, ADR 0068). |
@@ -1135,9 +1136,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerphrases.js | 163 | Samen spelen (#1159, #451): snelle zinnen en emotes. |
 | multiplayerphrasesradial.js | 144 | Samen spelen (#1159): het wiel met snelle zinnen, emotes en doel delen. |
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
-| multiplayerreis.js | 72 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
+| multiplayerreis.js | 94 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
-| multiplayervoorspel.js | 97 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
+| multiplayervoorspel.js | 204 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
 | multiplayerwanted.js | 148 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 957 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
@@ -1380,7 +1381,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | prompts.js | 878 | - |
 | prompttick.js | 25 | #659: de primaire E-hintzoeker (findPrimary, ~20 promptbronnen) draaide 60x/s voor een hint die hooguit een paar keer per seconde zinvol verandert. |
 | propclear.js | 32 | Eén regel voor alle props die los op de grond staan (#502, playtest 27-10). |
-| propfilter.js | 289 | Wegcheck voor kit-props (wereldaudit 21-11): de kits van streekplekken, waterplekken en de vaste plannen (containerplan) staan op de plek van hun OSM-punt of... |
+| propfilter.js | 319 | Wegcheck voor kit-props (wereldaudit 21-11): de kits van streekplekken, waterplekken en de vaste plannen (containerplan) staan op de plek van hun OSM-punt of... |
 | propmodels3d.js | 825 | De gedeelde bouwers van het straatmeubilair (register: propregister.js): één geometrie per soort, gebruikt door de wereld (cityprops.js voor de stad, streetf... |
 | propregister.js | 425 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
 | provinceanimals.js | 204 | The province animals (23-11): where they appear and how they behave. |
@@ -2197,7 +2198,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | windmini.js | 35 | De windaanwijzer op de minikaart (#399): zolang je zeilt staat er een windpijl met streepjes in de hoek van de minikaart. |
 | winkelkit.js | 199 | De winkelkit (issue #156): per winkeltype een eigen inrichting en uiterlijk, als data. |
 | woningaanbod.js | 73 | Alle woningen te koop of te huur (#1409, golf 9): elk gebouw met een woonfunctie krijgt een vast aanbod, gedeterministisch uit zijn id, zijn grootte en zijn ... |
-| woningbord.js | 43 | Het woningbord (#1409, golf 9): de lijst van woningen te koop of te huur rond de speler, met een detailkaart en de knoppen Kopen of Huren. |
+| woningbord.js | 46 | Het woningbord (#1409, golf 9): de lijst van woningen te koop of te huur rond de speler, met een detailkaart en de knoppen Kopen of Huren. |
 | woningkaart.js | 58 | De kaartlaag Woningen (#1409, golf 13): woningen te koop of te huur als markers op het kaartscherm, plus de woningen van de speler zelf. |
 | woningkaartdraw.js | 30 | Het tekenen van de kaartlaag Woningen (#1409, golf 13): canvas-kant van woningkaart.js. |
 | woningmarkt.js | 169 | De woningmarkt van één speler (#1409, golf 9): welke woningen deze speler huurt of heeft gekocht via het bord van woningaanbod.js. |

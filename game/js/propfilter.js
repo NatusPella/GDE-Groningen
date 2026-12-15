@@ -21,7 +21,12 @@ const zAt = (r, i, t) => (!r.z || r.z.length < i + 2 ? 0 : r.z[i] + (r.z[i + 1] 
 // lopen: een park heeft zijn eigen paden), met `margin` meter extra langs de rand.
 export function onGroundRoad(map, x, y, margin = 0.3, { foot = false } = {}) {
   if (!map || !map.roadsNear) return false;
-  for (const r of map.roadsNear(x, y, REACH)) {
+  return onRoadAmong(map.roadsNear(x, y, REACH), x, y, margin, foot);
+}
+// De toets zelf, op een lijst wegen die de plek kan raken. Een grotere lijst (een superset) geeft dezelfde uitkomst: elke weg toetst zijn
+// eigen doos en zijn eigen segmenten. Zo vraagt een gebouw (areaOnRoad, outlineOnRoad) de kaart één keer in plaats van voor elk rasterpunt.
+function onRoadAmong(list, x, y, margin, foot) {
+  for (const r of list) {
     const P = r.pts;
     if (!P || P.length < 2 || r.bridge || r.tunnel) continue;
     if (r.cat === 'foot' && !foot) continue;
@@ -252,21 +257,46 @@ export const MISPLACED_BIG_SHARE = 0.3;
 // Het aandeel van het grondvlak (raster van 1 m) dat op een rijbaan op maaiveld ligt. De omtrek zegt hier te weinig: de voorgevel van een
 // rijtjeshuis ligt vaak op de rand van een te breed getekende straat (4% van het vlak, maar 25% van de omtrek), een zandweg onder een huis
 // niet.
+// De wegen die een punt binnen de doos q (met een marge) kan raken: één vraag aan de kaart voor het hele gebouw (voorheen één per rasterpunt:
+// 3,6 % van de hoofdthread bij het laden van tegels langs de A7).
+// Alleen de wegen die de doos zelf kunnen raken (hun eigen doos plus de halve breedte, de marge van beide aanroepers is hoogstens 0): de
+// meeste kleine panden hebben er nul tot twee, en dan kost elk rasterpunt bijna niets. Een weg die onGroundRoad toch overslaat (brug,
+// tunnel, voetpad) valt hier al af. Zelfde uitkomst als de toets op de hele lijst.
+function roadsAround(map, q) {
+  if (!map || !map.roadsNear) return null;
+  const hx = (q[2] - q[0]) / 2, hy = (q[3] - q[1]) / 2;
+  const all = map.roadsNear((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, Math.max(hx, hy) + REACH);
+  const out = [];
+  for (const r of all) {
+    const P = r.pts;
+    if (!P || P.length < 2 || r.bridge || r.tunnel || r.cat === 'foot') continue;
+    const room = (r.width || 4) / 2;
+    const b = r.bounds;
+    if (b && (q[2] < b[0] - room || q[0] > b[2] + room || q[3] < b[1] - room || q[1] > b[3] + room)) continue;
+    out.push(r);
+  }
+  return out;
+}
 function areaOnRoad(map, P, step = 1) {
   const q = polygonBounds(P);
+  const roads = roadsAround(map, q);
+  if (!roads) return 0;
+  if (!roads.length) return 0; // geen weg binnen bereik: niets ligt op een rijbaan
   let n = 0, hit = 0;
   for (let x = q[0] + step / 2; x < q[2]; x += step) for (let y = q[1] + step / 2; y < q[3]; y += step) {
     if (!pointInPolygon(x, y, P)) continue;
     n++;
-    if (onGroundRoad(map, x, y, 0)) hit++;
+    if (onRoadAmong(roads, x, y, 0, false)) hit++;
   }
   return n ? hit / n : 0;
 }
 function outlineOnRoad(map, P) {
+  const roads = roadsAround(map, polygonBounds(P));
+  if (!roads) return 0;
   let n = 0, all = 0;
   for (let i = 0; i < P.length; i++) {
     const a = P[i], c = P[(i + 1) % P.length];
-    for (let k = 0; k < 4; k++) { all++; if (onGroundRoad(map, a[0] + ((c[0] - a[0]) * k) / 4, a[1] + ((c[1] - a[1]) * k) / 4, -0.5)) n++; }
+    for (let k = 0; k < 4; k++) { all++; if (onRoadAmong(roads, a[0] + ((c[0] - a[0]) * k) / 4, a[1] + ((c[1] - a[1]) * k) / 4, -0.5, false)) n++; }
   }
   return all ? n / all : 0;
 }

@@ -24,10 +24,9 @@ import * as M from './machines.js';
 import * as CT from './boerderijcontracten.js';
 import { dagVan } from './gewasmarkt.js';
 import { speelUren } from './speeltijd.js';
-import { yieldInfo } from './bezithooks.js';
+import { yieldInfo, erfOogst } from './bezithooks.js';
 import { unlockAchievement } from './achievements.js';
 import { metGroepsbonus } from './groepsbonus.js';
-import { erfOogstKlaar, oogstInzet } from './careercrewround.js'; // een gezelschap op het erf deelt de teambonus van een levering (#1380)
 import { farmFractie, farmOpbrengst, heeftBonus, characterForActivity, TESSA_LINES } from './karakterbonus.js';
 
 const SCHRIJF_VERTRAGING_MS = 2000;
@@ -209,7 +208,7 @@ export function leverAf(w, kwaliteit, { groepsn = 1 } = {}) {
   if (basis > r.bedrag) { B.boek(b, { omzet: basis - r.bedrag }); b.totaal.omzet += basis - r.bedrag; }
   const contract = verwerkLevering(w, b, r);
   // wie met een gezelschap op het erf boert (loopbaansamen.js) krijgt zijn deel van de teambonus; alleen wie het erf recent bewerkte telt mee (boerDeelnemers), de eigenaar altijd
-  if (w && w.crew && betaald > 0) erfOogstKlaar(w, betaald, oogstInzet(w, typeof w.coopBoerDeelnemers === 'function' ? w.coopBoerDeelnemers() : []));
+  if (w && w.crew && betaald > 0) erfOogst(w, betaald, typeof w.coopBoerDeelnemers === 'function' ? w.coopBoerDeelnemers() : []);
   markeer();
   return { ...r, betaald, contract };
 }

@@ -5,10 +5,13 @@
 //   yieldInfo:  het opbrengstverlies van een perceel op een speldag door droogte, stortbui, mieren en wespen (bezitevents.js).
 // Puur: geen DOM, geen THREE, geen klok, geen opslag.
 
-let priceFn = null, yieldFn = null;
+let priceFn = null, yieldFn = null, erfOogstFn = null;
 
 export const setAreaPrice = (fn) => { priceFn = typeof fn === 'function' ? fn : null; };
 export const setYieldInfo = (fn) => { yieldFn = typeof fn === 'function' ? fn : null; };
+// De teambonus van een erflevering voor een gezelschap (careercrewround.js, #1380): boerderijwereld.js zet de haak, zodat boerderijlive.js het gezelschap niet importeert (geen importcyclus).
+export const setErfOogst = (fn) => { erfOogstFn = typeof fn === 'function' ? fn : null; };
+export function erfOogst(w, bedrag, deelnemers) { if (erfOogstFn) erfOogstFn(w, bedrag, deelnemers); }
 
 // De gemiddelde prijs per kilo voor een levering van kg kilo, of base als er geen haak is of de haak niets zinnigs geeft.
 // gewas: gewas-id, dag: speldag van de boerderij, veld: perceel-id of null, base: de gewone dagprijs.

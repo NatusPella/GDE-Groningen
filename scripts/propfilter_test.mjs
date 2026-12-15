@@ -1,7 +1,7 @@
 // propfilter.js (wereldaudit 21-11): kit-props langs de tegelkaart. Puur, zonder tegels.
 //   node scripts/propfilter_test.mjs
 import assert from 'node:assert/strict';
-import { onGroundRoad, inBuildingAt, waterDistance, dropStreekParts, dropWaterParts, stationFit, nearRailAt, opEchtPerron, plaatOverWeg, perronKitDubbel } from '../game/js/propfilter.js';
+import { misplacedBuilding, onGroundRoad, inBuildingAt, waterDistance, dropStreekParts, dropWaterParts, stationFit, nearRailAt, opEchtPerron, plaatOverWeg, perronKitDubbel } from '../game/js/propfilter.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log(`ok ${naam}`); };
@@ -94,6 +94,27 @@ t('stationFit: een stationsgebouw van de tegels binnen 60 m tekent zelf, geen sp
   const station = vlak([[90, 5], [110, 5], [110, 15], [90, 15], [90, 5]], { type: 'train_station' });
   assert.equal(stationFit(kaart({ rails: [lijn([[0, 0], [200, 0]])], buildings: [station] }), { x: 100, y: 0 }), 'tile');
   assert.equal(stationFit(kaart(), { x: 100, y: 0 }), null);
+});
+
+t('misplacedBuilding: het aandeel op de rijbaan (areaOnRoad, outlineOnRoad) per weg, brug, voetpad en zonder weg', () => {
+  const vierkant = (x, y, z) => [[x, y], [x + z, y], [x + z, y + z], [x, y + z], [x, y]];
+  const m = kaart({ roads: [weg] }); // rijbaan 6 m breed op y = 0, x van 0 tot 100
+  // een schuur van 8 x 8 m waarvan de onderste 3 m op de rijbaan ligt (37 %): valt weg; één meter erop (12 %): blijft
+  assert.equal(misplacedBuilding(m, { type: 'shed', pts: vierkant(40, -3, 8) }), 'weg');
+  assert.equal(misplacedBuilding(m, { type: 'shed', pts: vierkant(40, 2, 8) }), null);
+  // hetzelfde pand naast een voetpad, onder een brug of zonder weg in de buurt blijft
+  const voet = kaart({ roads: [lijn([[0, 0], [100, 0]], { width: 6, cat: 'foot' })] });
+  const brug = kaart({ roads: [lijn([[0, 0], [100, 0]], { width: 6, cat: 'normal', bridge: true })] });
+  assert.equal(misplacedBuilding(voet, { type: 'shed', pts: vierkant(40, -3, 8) }), null, 'voetpad');
+  assert.equal(misplacedBuilding(brug, { type: 'shed', pts: vierkant(40, -3, 8) }), null, 'brug');
+  assert.equal(misplacedBuilding(kaart(), { type: 'shed', pts: vierkant(40, -3, 8) }), null, 'geen weg');
+  // een weg die ver weg ligt (buiten het bereik van de doos) telt niet mee, een weg die er schuin langs loopt wel
+  assert.equal(misplacedBuilding(kaart({ roads: [lijn([[0, 80], [100, 80]], { width: 6, cat: 'normal' })] }), { type: 'shed', pts: vierkant(40, -3, 8) }), null, 'ver weg');
+  const schuin = kaart({ roads: [lijn([[30, -20], [60, 20]], { width: 6, cat: 'normal' })] });
+  assert.equal(misplacedBuilding(schuin, { type: 'shed', pts: vierkant(42, -2, 4) }), 'weg', 'schuine weg door het pand');
+  // een groot pand (1600 m2) met een weg door zijn midden is een poort of tunnelpand en blijft; een pand van 196 m2 met 30 % of meer van zijn vlak op de weg en een omtrek erop valt weg
+  assert.equal(misplacedBuilding(m, { type: 'yes', pts: vierkant(30, -20, 40) }), null, 'poort');
+  assert.equal(misplacedBuilding(m, { type: 'yes', pts: vierkant(30, -3, 14) }), 'weg', 'een middelgroot pand voor een derde op de weg');
 });
 
 console.log(`propfilter_test: ${n}/${n} ok`);

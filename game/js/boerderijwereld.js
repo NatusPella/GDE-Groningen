@@ -28,6 +28,8 @@ import * as W3 from './werktuigen3d.js';
 import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine } from './karakterbonus.js';
 import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading, erfNaarSchuur, schuurNaarErf, zetBoerderijTodoBron } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
+import { setErfOogst } from './bezithooks.js';
+import { erfOogstKlaar, oogstInzet } from './careercrewround.js';
 import { getBezit, doeDierklus, dierklusAanbod } from './bezitlive.js';
 import { herdsOf } from './livestock.js';
 import { herdCenter } from './herdview.js';
@@ -104,6 +106,7 @@ function ruimGroep(g) {
   if (g.parent) g.parent.remove(g);
   g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
 }
+setErfOogst((w, bedrag, deelnemers) => erfOogstKlaar(w, bedrag, oogstInzet(w, deelnemers)));   // het gezelschap op het erf deelt de teambonus van een levering (#1380)
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 // Samen spelen (#1476): erf, machines, werktuigen en velden worden gebouwd bij wie het spel opende en bij elke gast (een gast boert ook als de host elders is).
 function dichtste(w, x, y) {
