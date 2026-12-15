@@ -111,6 +111,7 @@ button.m-li:hover, label.m-li:hover { background: color-mix(in srgb, var(--ds-c-
 /* buttons: one primary, ghost, quiet text */
 .m-bp, .m-bg, .m-bt { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--ds-font-kop); text-align: center; flex: none; }
 .m-bp { height: 56px; padding: 0 32px; border-radius: 8px; background: var(--g); color: var(--ds-c-glas); font-size: 26px; letter-spacing: 0.06em; transition: background 0.2s; }
+.m-bp[hidden], .m-bg[hidden], .m-bt[hidden] { display: none; } /* display:inline-flex hierboven wint anders van het hidden-attribuut (knop Stel voor aan iedereen bij een solospeler) */
 .m-bp:hover:not(:disabled) { background: var(--ds-c-licht-groen); }
 .m-bp:disabled { background: color-mix(in srgb, var(--ds-c-creme) 14%, transparent); color: color-mix(in srgb, var(--ds-c-creme) 50%, transparent); }
 .m-bp svg, .m-bg svg, .m-bt svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
