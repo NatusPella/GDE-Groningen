@@ -168,6 +168,9 @@ const CAST = {
   'De bewaker': { voice: 'Alnilam', who: 'bewaker, streng en zakelijk', pool: ['streng, zakelijk', 'kortaf'], accent: GRO_ACCENT },
   Hettie: { voice: 'Erinome', who: 'Groningse vrouw, opgewekt en kletserig', pool: ['opgewekt, kletserig', 'vrolijk'], accent: GRO_ACCENT },
   Bram: { voice: 'Iapetus', who: 'oude Groningse man, bedachtzaam', pool: ['bedachtzaam, rustig', 'droog'], accent: GRO_ACCENT },
+  Jikke: { voice: 'Erinome', who: 'oudere vrouw uit het Westerkwartier, kordaat en droog', pool: ['kordaat, droog', 'nuchter'], accent: GRO_ACCENT },
+  Hielke: { voice: 'Iapetus', who: 'joviale schipper en bakker uit het Westerkwartier', pool: ['joviaal, trots', 'gemoedelijk'], accent: GRO_ACCENT },
+  Hennie: { voice: 'Enceladus', who: 'oude dorpsdichter uit het Westerkwartier, zacht en peinzend', pool: ['zacht, peinzend', 'droog'], accent: GRO_ACCENT },
   Sipke: { voice: 'Zubenelgenubi', who: 'Groningse man, joviaal', pool: ['joviaal, hartelijk', 'gemoedelijk'], accent: GRO_ACCENT },
   // Aliases voor bestaande personages (zonder prefix)
   Menno: { voice: 'Rasalgethi', who: 'oude Groningse koster in Loppersum, praat plat Gronings', pool: ['nors maar goedmoedig'], accent: GRO_ACCENT },

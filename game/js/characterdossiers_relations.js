@@ -164,6 +164,9 @@ export const RELATION_LIST = [
   e('tjeerd', 'tammo', 'acquaintance', "wijkagent die niks zag", "een van de twee Stadjers met het busje", "H10", "warm, stil", "dat Tammo en Tessa de Stadjers zijn", "dat Tjeerd de andere kant op kijkt", "de nacht op de dijk"),
   // de Waddenkust (H9 diepte, 29-11)
   e('hettie', 'loods', 'colleagues', "pontbaas van Lauwersoog", "loods van Lauwersoog", "jarenlang", "droog, wederzijds", "dat de loods de vloed kent", "dat Hettie alles telt wat aan boord gaat", "het veer van Lauwersoog"),
+  e('jikke', 'dries', 'acquaintance', "voorzitter heemkundekring van Leek", "buschauffeur", "jarenlang", "droog, vriendelijk", "dat Dries drie keer om de rotonde rijdt", "dat Jikke de rotonde elke dag meet", "de rotonde bij Leek"),
+  e('hielke', 'beppe', 'acquaintance', "schipper en bakker aan het Leekstermeer", "buurvrouw uit het Westerkwartier", "jarenlang", "joviaal", "dat Beppe elke zomer een pannenkoek komt eten", "dat Hielke zijn schip nooit laat varen", "het Leekstermeer"),
+  e('hennie', 'dries', 'acquaintance', "dorpsdichter van Niekerk", "buschauffeur", "jarenlang", "zacht, droog", "dat Dries de bus langs de houtwal rijdt", "dat Hennie elke middag op zijn bankje zit", "de houtwal bij Niekerk"),
   e('bram', 'tjalling', 'colleagues', "afslager van Zoutkamp", "havenmeester van Zoutkamp", "jarenlang", "kortaf", "dat Tjalling de kade beheert", "dat Bram alleen bedragen zegt", "de visafslag"),
   e('menno', 'dina', 'colleagues', "reddingsvrijwilliger", "sluiswachter", "jarenlang", "vriendelijk", "dat Dina bij de sluis wacht", "dat Menno elke boei bij naam kent", "de boeien bij de sluis"),
   e('sipke', 'hettie', 'acquaintance', "wadgids", "pontbaas", "jarenlang", "droog", "dat Hettie telt wie er mee gaat", "dat Sipke op de minuut vertrekt", "de vertrektijden"),

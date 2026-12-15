@@ -38,6 +38,7 @@ import './cutscenes_akte6.js';
 import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
+import './cutscenes_westerkwartier.js';
 import './cutscenes_u40_h4h11h12.js';
 import './cutscenes_first_days.js';
 import './cutscenes_depth_h5h6h12.js';
@@ -151,6 +152,10 @@ export const NPC = {
   bram: { name: 'Bram', shirt: 0xe8e8e0, skin: SKIN.woodMid, variant: 'male', seed: 6161 },
   menno: { name: 'Menno', shirt: 0xf2c200, skin: SKIN.woodLight, variant: 'male', seed: 6162 },
   sipke: { name: 'Sipke', shirt: 0x4f6a3a, skin: SKIN.woodDark, variant: 'male', seed: 6163, look: { age: 'old' } },
+  // Westerkwartier en Gorecht (14-12, #1384)
+  jikke: { name: 'Jikke Mulderij', shirt: 0xe8e03a, skin: SKIN.woodLight, variant: 'female', seed: 8810, look: { age: 'old' } },
+  hielke: { name: 'Hielke Wijbenga', shirt: 0x6a8aa8, skin: SKIN.woodMid, variant: 'male', seed: 8811 },
+  hennie: { name: 'Hennie Zwiers', shirt: 0xc9b99a, skin: SKIN.woodLight, variant: 'male', seed: 8812, look: { age: 'old' } },
   egbert: { name: 'Egbert', shirt: 0x4a3a2a, skin: SKIN.woodLight, variant: 'male', seed: 6164, look: { age: 'old' } },
   // alleen een stem (telefoon of marifoon), maar de figurentabel kent elke spreker van het script
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },
@@ -175,9 +180,9 @@ export const NPC = {
   tjeerd: { name: 'Wijkagent Bolhuis', shirt: COP_UNIFORM, skin: SKIN.woodLight, variant: 'male', seed: 6432, look: { age: 'old' } },
   joost: { name: 'Agent Joost', shirt: COP_UNIFORM, skin: SKIN.woodMid, variant: 'male', seed: 6431 },
   // gebied stad (#1383, 29-11): de visboer, de fietsenmaker, de voorzitter van de borrelcommissie, de conciërge en de buurvrouw met het vergrootglas
-  koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 6170, look: { build: 'heavy' } },
-  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 6171 },
-  floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 6172 },
+  koos: { name: 'Koos Zijlema', shirt: 0x5a7a96, skin: SKIN.woodLight, variant: 'male', seed: 7410, look: { build: 'heavy' } },
+  hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 7411 },
+  floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 7412 },
   boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6173, hairStyle: 'bun', look: { age: 'old' } },
   wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6174, look: { age: 'old' } },
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },

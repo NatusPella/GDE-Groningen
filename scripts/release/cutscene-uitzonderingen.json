@@ -576,6 +576,31 @@
       "regel": "CS-T04",
       "reden": "Bewuste groepsscène met 4 sprekers (Eppo Rozema, Tammo, Anita, Albert Teuben): ze staan op dezelfde plek en reageren op elkaar; splitsen zou de ontmoeting in stukken knippen. Elke beurt krijgt zijn eigen shot of reactieshot (regie-audit en lint zonder blokkerende vondst). Nog niet in beeld bekeken.",
       "akkoord": "coördinator (besluit: geen bottleneck eigenaar); voorstel van de agent golf1-p03 bij #1146"
+    },
+    {
+      "cutscene": "R1.1",
+      "regel": "CS-T01",
+      "regelNr": 2,
+      "reden": "Radiobeller Jelle leest zijn eigen methode snel en zakelijk voor, een halve tel boven de leesgrens van 20 tekens per seconde; het is een radioregel (geen beeld dat de ondertitel verdringt) en de opname is al gemaakt, dus inkorten betekent opnieuw opnemen.",
+      "akkoord": "verhaal-lead (voorstel van de agent bij #1146, v072-verhaal, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "h7-rotonde",
+      "regel": "CS-C18",
+      "reden": "Een gesprek van twee of drie mensen op een vaste plek, gefilmd zoals alle andere dialoogscènes van het spel (dekking over de schouder, met een totaalshot en een tussenshot ertussen); meer afwisseling kan pas als de scène in beeld is bekeken.",
+      "akkoord": "verhaal-lead (voorstel van de agent bij #1384, v072-verhaal, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "h7-pannenkoekenschip",
+      "regel": "CS-C18",
+      "reden": "Een gesprek van twee of drie mensen op een vaste plek, gefilmd zoals alle andere dialoogscènes van het spel (dekking over de schouder, met een totaalshot en een tussenshot ertussen); meer afwisseling kan pas als de scène in beeld is bekeken.",
+      "akkoord": "verhaal-lead (voorstel van de agent bij #1384, v072-verhaal, nog niet door de eigenaar gezien)"
+    },
+    {
+      "cutscene": "h7-houtwal",
+      "regel": "CS-C18",
+      "reden": "Een gesprek van twee of drie mensen op een vaste plek, gefilmd zoals alle andere dialoogscènes van het spel (dekking over de schouder, met een totaalshot en een tussenshot ertussen); meer afwisseling kan pas als de scène in beeld is bekeken.",
+      "akkoord": "verhaal-lead (voorstel van de agent bij #1384, v072-verhaal, nog niet door de eigenaar gezien)"
     }
   ]
 }
