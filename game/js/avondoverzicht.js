@@ -55,6 +55,28 @@ export function avondRegels(avond, nu = 0) {
   return regels.slice(0, 6);
 }
 
+// Het kaartmodel voor het scherm (#1690): dezelfde inhoud als avondRegels, maar als gegevens met vaste vakken in plaats van tekstregels, zodat een kaart ze
+// kan tonen als kop, lijst en badges zonder tekst te ontleden. Alleen vaste soorten en namen die de speler zelf al zag; geen bedragen, geen opslag.
+// { titel, duurMin, medespelers: [naam], activiteiten: [{ titel, aantal, tekst }] (hooguit 3), winnaar: { naam, wins } | null, besloten: [tekst] (hooguit 3),
+//   afgewezen: aantal, regels } of null als er niets te vatten valt. `regels` is de platte tekst voor schermlezers (avondRegels).
+export const KAART_TITEL = 'Jullie avond';
+export function avondKaart(avond, nu = 0) {
+  const regels = avondRegels(avond, nu);
+  if (!regels) return null;
+  const min = Math.max(1, Math.round((nu - avond.start) / 60));
+  const medespelers = [...new Set(avond.activiteiten.flatMap((a) => a.namen))];
+  const telling = new Map();
+  for (const a of avond.activiteiten) telling.set(a.titel, (telling.get(a.titel) || 0) + 1);
+  const activiteiten = [...telling.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, 3)
+    .map(([titel, aantal]) => ({ titel, aantal, tekst: aantal === 1 ? `${titel}: één keer` : `${titel}: ${aantal} keer` }));
+  const wins = new Map();
+  for (const a of avond.activiteiten) if (a.wint) wins.set(a.wint, (wins.get(a.wint) || 0) + 1);
+  const best = [...wins.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0];
+  const mom = avond.momenten || [];
+  const besloten = [...new Set(mom.filter((m) => m.ok).map((m) => MOMENT_TEKST[m.soort]))].slice(0, 3);
+  return { titel: KAART_TITEL, duurMin: min, medespelers, activiteiten, winnaar: best ? { naam: best[0], wins: best[1] } : null, besloten, afgewezen: mom.filter((m) => !m.ok).length, regels };
+}
+
 // De avond van deze sessie op de wereld (geheugen, niet in de save), en een beloningskaart (samenbeloning.js beloningGegevens) als activiteit.
 export const avondVan = (world) => (world.coopAvond || (world.coopAvond = nieuweAvond(Number(world.time) || 0)));
 // De stemuitslag voor de avond (coopnet.js, host en gast): soort van de stemming en of hij gehaald is.
@@ -63,9 +85,9 @@ export function noteStemming(world, soort, ok) { if (world) noteMoment(avondVan(
 // Elke speler toont zijn eigen overzicht; wie de sessie verlaat of er weggestuurd wordt ziet het ook. Geeft de regels of null.
 export function toonAvond(world) {
   const avond = world && world.coopAvond; world && (world.coopAvond = null);
-  const regels = avondRegels(avond, Number(world && world.time) || 0);
+  const nu = Number(world && world.time) || 0, regels = avondRegels(avond, nu);
   if (!regels) return null;
-  if (typeof world.coopToonAvond === 'function') world.coopToonAvond(regels);
+  if (typeof world.coopToonAvond === 'function') world.coopToonAvond(regels, avondKaart(avond, nu)); // het scherm krijgt de regels en het kaartmodel
   else if (typeof world.addMessage === 'function') regels.forEach((r, i) => world.addMessage(i === 0 ? r : '  ' + r, 8));
   return regels;
 }
