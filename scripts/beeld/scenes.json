@@ -1265,6 +1265,7 @@
         {
           "zit": {
             "soort": "pew",
+            "pand": "kerk",
             "straal": 60
           }
         }
@@ -1279,6 +1280,7 @@
         {
           "zit": {
             "soort": "sofa",
+            "pand": "woning",
             "straal": 40
           }
         }

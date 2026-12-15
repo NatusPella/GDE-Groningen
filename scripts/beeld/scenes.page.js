@@ -132,6 +132,18 @@ async function bsMain() {
       else { await press(' ', 3); await wacht(a.na || 10); }
     },
     zit: async (a) => {
+      // een lopend gesprek of filmpje slikt de E-toets (alle beelden toonden Tessa's regel): eerst wegdrukken; `pand` houdt een interieur van die soort live
+      // (kerkbanken en banken bestaan pas als hun pand gebouwd is)
+      const CIN = await import('/js/cinematics.js');
+      for (let i = 0; i < 4; i++) { if (CIN.skipCinematic) CIN.skipCinematic(); await wacht(10); }
+      if (a.pand) {
+        const IN = await import('/js/interiors.js');
+        let gev = null;
+        for (const r of [60, 120, 250]) { for (const b of world.map.buildingsNear(player.x, player.y, r)) { const rec = IN.planForScene(b); if (rec && rec.ok && rec.plan && rec.plan.kind === a.pand && rec.plan.frame) { gev = b; break; } } if (gev) break; }
+        if (!gev) throw new Error('geen pand van soort ' + a.pand + ' bij de plek');
+        if (!IN.holdInterior(world, gev)) throw new Error('het pand is niet te bouwen (holdInterior)');
+        for (let i = 0; i < 60 && !IN.liveInteriorList().find((l) => l.b === gev); i++) await wacht(15);
+      }
       const S = await import('/js/sitspots.js');
       const zoek = S.seatsNear(player.x, player.y, a.straal || 30, { w: world, b: player });
       const plek = zoek.find((q) => (!a.soort || q.kind === a.soort) && !S.seatBusy(world, q, player, player));
