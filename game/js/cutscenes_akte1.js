@@ -565,8 +565,8 @@ Object.assign(SPECS, SPECS_AKTE2);
       { on: 'Geef me je hand', actor: 'tessa', face: 'actor:tammo' },
       { on: 'Geef me je hand', dt: 0.3, actor: 'tessa', anim: 'point' },
       { on: 'Voor de grip', actor: 'tammo', anim: 'shrug' },
-      { on: 'Voor de grip', dt: 1.4, actor: 'tessa', walk: [[0.7, -0.1]], speed: 0.6 },
-      { on: 'Voor de grip', dt: 1.4, actor: 'tammo', walk: [[0.7, 0.2]], speed: 0.6 },
+      { on: 'Voor de grip', dt: 1.4, actor: 'tessa', walk: [[0.7, -0.15]], speed: 0.6 }, // hand in hand zonder in elkaar te staan: de adempauze aan het slot (S10) maakt de scène 0,5 s langer
+      { on: 'Voor de grip', dt: 1.4, actor: 'tammo', walk: [[0.7, 0.25]], speed: 0.6 },
     ],
     shots: [],
     wide: { from: [-5.2, 4.2, 3.8], to: [-3.4, 3.0, 3.0], look: 'mid:tammo,tessa@1.2', fov: 52, until: 1 },

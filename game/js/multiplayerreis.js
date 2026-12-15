@@ -8,6 +8,7 @@ import { figures } from './coopclient.js';
 import { betaal } from './economy.js';
 import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
+import { hoofdspeler } from './spelersregister.js';
 
 export const REIS_WACHT_S = 5;                      // s tussen twee reisverzoeken van dezelfde gast (de gastheer telt)
 export const REIS_MAX_PRIJS = 500;                  // een rit kost nooit meer dan dit (een taxi door de hele provincie blijft eronder)
@@ -80,7 +81,7 @@ export function maakReisPlekHaak(world, { verplaats = null, nu = () => Date.now(
   return (spot) => {
     const melding = (reden) => { if (typeof world.addMessage === 'function') world.addMessage(REIS_TEKST[reden], 3); return false; };
     if (!spot || !geldig(spot.x, spot.y)) return melding('plek');
-    const ik = world.lokaalLichaam || world.player;
+    const ik = hoofdspeler(world);
     if (!ik) return melding('plek');
     if (ik.inVehicle || ik.inVeh) return melding('voertuig');
     if (ik.neerTot != null || ik.state === 'dead' || ik.down) return melding('neer');
