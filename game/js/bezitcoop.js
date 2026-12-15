@@ -89,6 +89,8 @@ export function createClaims(selfId) {
     has: (id) => claims.has(id),
     // Voor de palen in de wereld: de claims van anderen als { id, name, color }.
     list() { const out = []; for (const [id, c] of claims) if (c.from !== selfId && PARCEL_RE.test(id)) out.push({ id, name: c.name, color: c.color }); return out; },
+    // De panden van anderen als { osm, name, color } (alleen pd:-claims), voor de paal 'Van <naam>' op andermans pand (#1100).
+    listBuildings() { const out = []; for (const [id, c] of claims) if (c.from !== selfId && BUILDING_RE.test(id)) out.push({ osm: buildingOfClaim(id), name: c.name, color: c.color }); return out; },
     // De standplaatsen van anderen als { spot, name, color } (alleen sp:-claims); mine(): de eigen.
     listSpots() { const out = []; for (const [id, c] of claims) if (c.from !== selfId && SPOT_RE.test(id)) out.push({ spot: id.slice(3), name: c.name, color: c.color }); return out; },
     mineSpots() { const out = []; for (const [id, c] of claims) if (c.from === selfId && SPOT_RE.test(id)) out.push(id.slice(3)); return out; },

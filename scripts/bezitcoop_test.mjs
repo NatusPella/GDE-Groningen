@@ -121,6 +121,14 @@ t('standplaatsen: sp:-claims volgen dezelfde regels, blijven uit de perceellijst
   assert.deepEqual(b.listSpots().map((x) => x.spot).sort(), ['markt', 'park']);
   assert.equal(b.drop('A'), 2);
 });
+t('listBuildings geeft alleen de panden van anderen, met naam en kleur (#1100)', () => {
+  const a = C.createClaims('A');
+  assert.ok(a.apply({ id: 'pd:4242', action: 'claim', from: 'B', name: 'lotte', color: '#c0c', t: 5 }).ok);
+  assert.ok(a.apply({ id: 'pd:77', action: 'claim', from: 'A', name: 'ik', t: 5 }).ok);
+  assert.ok(a.apply({ id: 'sp:markt', action: 'claim', from: 'B', name: 'lotte', t: 5 }).ok);
+  assert.deepEqual(a.listBuildings(), [{ osm: 4242, name: 'lotte', color: '#c0c' }]);
+  assert.equal(a.list().length, 0);                                        // de percelenlijst blijft zuiver
+});
 t('meewerken in de snackwagen: de eigenaar houdt zijn winst, de gast krijgt uurloon of een deel van de winst', () => {
   const l = C.snackShare({ net: 600, hours: 5, portions: 120 });
   assert.equal(l.owner.net, 600); assert.equal(l.guest.wage, 70); assert.equal(l.guest.portions, 120);

@@ -40,6 +40,23 @@ t('panden met een bord, een medespeler met zijn kleur en naam; zonder index geen
   assert.equal(c.label, 'Van Lotte'); assert.equal(c.color, '#c0c');
   assert.equal(M.planMarkers({ player: { x: 0, y: 0 }, bezit: b, claims: [{ id: 'pcccccccccc3', name: 'Lotte' }] }).some((m) => m.state === 'claimed'), false);
 });
+t('panden van medespelers krijgen een paal met hun naam en kleur (#1100)', () => {
+  const b = mk(1);
+  Z.buyBuilding(b, 111, 5000, 1, 1e9, 'winkel');
+  const ix = { parcels: createParcelIndex({ v: 1, rows: [] }), buildings: createBuildingIndex({ v: 1, types: ['retail'], rows: [[111, 50, 50, 300, 0, 6, 0], [222, 80, 80, 300, 0, 6, 0], [333, 9000, 0, 300, 0, 6, 0]] }) };
+  const bc = [{ osm: 222, name: 'Lotte', color: '#c0c' }, { osm: 111, name: 'Dubbel' }, { osm: 333, name: 'Ver' }, { osm: 999, name: 'Onbekend' }, null];
+  const p = M.planMarkers({ player: { x: 0, y: 0 }, bezit: b, index: ix, buildingClaims: bc });
+  const c = p.find((m) => m.key === 'cb:222');
+  assert.equal(c.label, 'Van Lotte'); assert.equal(c.state, 'claimed'); assert.equal(c.color, '#c0c'); assert.equal(c.kind, 'building');
+  assert.equal(p.filter((m) => m.key.startsWith('cb:')).length, 1);                // eigen pand, te ver en onbekend vallen af
+  assert.equal(p.find((m) => m.key === 'b:111').label, 'Van jou');
+  assert.equal(M.planMarkers({ player: { x: 0, y: 0 }, bezit: b, buildingClaims: bc }).some((m) => m.key === 'cb:222'), false);   // zonder index geen panden
+  assert.notEqual(M.bezitVersion(b, [], 0, bc), M.bezitVersion(b, [], 0, []));       // een nieuwe claim plant opnieuw
+});
+t('bezitlive en de palen geven de pandclaims van medespelers door', () => {
+  assert.ok(/bezitBuildingClaims\s*=\s*\(\)\s*=>\s*claims\.listBuildings\(\)/.test(fs.readFileSync(new URL('../game/js/bezitlive.js', import.meta.url), 'utf8')));
+  assert.ok(/buildingClaims/.test(fs.readFileSync(new URL('../game/js/bezitmarker3d.js', import.meta.url), 'utf8')));
+});
 t('kapotte invoer geeft een lege lijst', () => {
   assert.deepEqual(M.planMarkers({}), []);
   assert.deepEqual(M.planMarkers({ player: { x: NaN, y: 0 }, bezit: mk(1) }), []);

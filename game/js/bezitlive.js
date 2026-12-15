@@ -983,14 +983,14 @@ export function attachCoop(w, selfId, name, color, send) {
   setClaimLookup((id) => claims.lookup(id));
   const announce = (m, t = Date.now()) => { const full = { ...m, from: selfId, name, color, t }; claims.apply(full); if (m.action === 'release') preowned.delete(m.id); if (typeof send === 'function') send(full); return full; };
   setClaimSend((m) => announce(m));
-  if (w) w.bezitClaims = () => claims.list();
+  if (w) { w.bezitClaims = () => claims.list(); w.bezitBuildingClaims = () => claims.listBuildings(); }
   return {
     claims,
     announce,                                                              // een claim of loslating van deze speler melden (met een eigen tijd voor tests)
     receive(world, msg) { const r = claims.apply(msg); if (r.lost && preowned.has(msg.id)) r.lost = false; if (r.lost) { const b = SPT.spotOfClaim(msg.id) ? releaseLostSpot(world, msg.id) : buildingOfClaim(msg.id) !== null ? releaseLostBuilding(world, msg.id) : releaseLostClaim(world, msg.id); if (b.ok && world.addMessage) world.addMessage(b.text, 4); } return r; },
     snapshot: () => claims.snapshot(),
     drop: (id) => claims.drop(id),
-    stop() { setClaimLookup(null); setClaimSend(null); claims.clear(); if (w) w.bezitClaims = null; },
+    stop() { setClaimLookup(null); setClaimSend(null); claims.clear(); if (w) { w.bezitClaims = null; w.bezitBuildingClaims = null; } },
   };
 }
 
