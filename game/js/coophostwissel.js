@@ -11,12 +11,25 @@ export const MAX_LEN = 64 * 1024;   // een momentopname is nooit groter dan dit 
 export const MAX_STUKKEN = Math.ceil(MAX_LEN / STUK);
 export const VENSTER = 16;          // stukken per keer onderweg (Reliable houdt er hoogstens 32 vast)
 export const TIJD = { bod: 20, stukken: 30, laden: 15, draait: 15 }; // seconden per fase
-const MAX_SPELERS = 16, MAX_KAPOT = 400, MAX_VOERTUIGEN = 16;
+const MAX_SPELERS = 16, MAX_KAPOT = 400, MAX_VOERTUIGEN = 16, MAX_RIGS = 12, MAX_WERKTUIGEN = 24;
 
 // ---- de momentopname -------------------------------------------------------------------------------------------------
 const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const tekst = (v, max = 60) => (typeof v === 'string' ? v.slice(0, max) : '');
 const r2 = (v) => Math.round(num(v) * 100) / 100;
+
+// De stand van de boerderij in de wereld (#1474, #1476): wat aan welke trekker hangt (rig: werktuig, aftakas, hef, lading) en waar de losse werktuigen staan.
+// Bounded (hoogstens 12 rigs en 24 werktuigen) zodat ook de herstelmomentopname erbij past. Een oude momentopname heeft het niet: dan null.
+export function maakBoerStand(b) {
+  if (!b || typeof b !== 'object') return null;
+  const uid = (v) => (v == null || v === '' ? null : tekst(String(v), 40));
+  const rigs = (Array.isArray(b.rigs) ? b.rigs : []).slice(0, MAX_RIGS).filter((r) => r && uid(r.uid)).map((r) => ({
+    uid: uid(r.uid), werktuig: uid(r.werktuig), pto: !!r.pto, hef: r.hef === 'omlaag' ? 'omlaag' : 'omhoog',
+    lading: r.lading && typeof r.lading === 'object' && num(r.lading.kg) > 0 ? { gewas: tekst(r.lading.gewas, 30), kg: Math.round(num(r.lading.kg)), kwaliteit: Math.min(1, Math.max(0, r2(num(r.lading.kwaliteit, 1)))), veld: uid(r.lading.veld) } : null,
+  }));
+  const werktuigen = (Array.isArray(b.werktuigen) ? b.werktuigen : []).slice(0, MAX_WERKTUIGEN).filter((q) => q && uid(q.uid) && Number.isFinite(q.x) && Number.isFinite(q.y)).map((q) => ({ uid: uid(q.uid), x: r2(q.x), y: r2(q.y), hoek: r2(q.hoek) }));
+  return rigs.length || werktuigen.length ? { rigs, werktuigen } : null;
+}
 
 // Verkeer, voetgangers en dieren zitten er niet in: die ontstaan opnieuw rond de spelers (met `zaad`). Wel: tijd, weer, gezocht,
 // de lopende opdracht (met de stand binnen de opdracht, #452), geld en toestand per speler, kapotte objecten en de voertuigen van spelers.
@@ -55,6 +68,7 @@ export function maakMomentopname(inv = {}) {
       } : null,
       boer: v.boer == null || v.boer === '' ? null : tekst(String(v.boer), 40), // een machine van de boerderij: het uid in die boerderij (G4, coophostwisselwereld.js)
     })),
+    boer: maakBoerStand(inv.boer), // de stand van de boerderij (rig en werktuigen), null bij een oude gastheer of zonder boerderij in de wereld
   };
 }
 

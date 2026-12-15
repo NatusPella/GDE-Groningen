@@ -45,7 +45,7 @@ const zetPlekTerug = (world, p) => { const w = hoofdspeler(world); if (!w || !p)
 
 // De route en de wereldhaken. Verplicht: info(), verbind(kamer) -> Promise<transport>, opKamer({ aanvaard(transport) }) -> Promise<{ kamer, stop() }>.
 // Optioneel: hostOpts(), clientOpts(wens), bereikbaar() -> Promise<bool>, wacht(ms), rand(), gastGeld(slot), leesOpdracht(world), zetOpdracht(world, o),
-// leesKapot(world), zetKapot(world, ids), leesVoertuigen(world), zetVoertuigen(world, lijst), zetPlek(world, x, y, z), pogingen.
+// leesKapot(world), zetKapot(world, ids), leesVoertuigen(world), zetVoertuigen(world, lijst), leesBoer(world), zetBoer(world, stand), zetPlek(world, x, y, z), pogingen.
 // Voor de overname bij wegvallen (variant 2) is ook maakKamer() -> string nodig (de kamercodes van de opvolgers), en opKamer krijgt dan { kamer }.
 export function zetWisselDeps(world, deps) { st(world).deps = deps; return world.coopWissel; }
 const wacht = (d, ms) => (d.wacht ? d.wacht(ms) : new Promise((r) => setTimeout(r, ms)));
@@ -81,6 +81,7 @@ export function verzamelMomentopname(world, d = {}) {
     // wereld) en stopt hem netjes: de momentopname zegt alleen dát er een scène liep.
     scène: n.cutNu != null ? { id: n.cutNu, soort: 'script', t: 0 } : null,
     opdracht: o, spelers, kapot: d.leesKapot ? d.leesKapot(world) : [], voertuigen,
+    boer: d.leesBoer ? d.leesBoer(world) : null,
   });
 }
 
@@ -121,6 +122,8 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
   }
   if (d.zetKapot && m.kapot.length) d.zetKapot(world, m.kapot);
   if (d.zetVoertuigen && m.voertuigen.length) d.zetVoertuigen(world, m.voertuigen);
+  // (#1474) rig en werktuigen van de eigen boerderij: wat aan welke trekker hing blijft eraan hangen (van een ander blijft het weg, bezit per speler)
+  if (d.zetBoer && m.boer) { try { d.zetBoer(world, m.boer); } catch (e) { devWarn('coophostwisselnet', e); } }
   // (#713) de vorige gastheer stond midden in een scène: die kan hier niet verder (camera en data zijn van zijn wereld) en
   // eindigt netjes bij iedereen in plaats van te blijven hangen. De gasten horen hetzelfde.
   if (m.scène) {
