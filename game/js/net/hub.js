@@ -5,6 +5,7 @@
 // op elk transport met send/onmessage; geen DOM, geen echte sockets.
 
 import { HostSession } from './session.js';
+import { maakRem } from './wachtwoordrem.js';
 import { T, encodeJson, readHeader, decodeJson } from './codec.js';
 import { checkHandshake } from './protocol.js';
 import { schoonNaam, maakId, schoonNiveau } from './serverlijst.js';
@@ -100,6 +101,7 @@ export class HostHub {
       info: this.cfg.info, seed: this.cfg.seed, caps: this.cfg.caps,
       sessie: () => ({ id: hub.id, naam: hub.openbaar ? hub.openbaar.naam : '' }), // de gast weet bij welke sessie hij hoort (#450)
       wachtwoord: () => (hub.cfg.wachtwoord || ''), // een sessie op slot (#450)
+      rem: this.rem || (this.rem = maakRem(this.cfg.nu)), // één rem per sessie op het raden van het wachtwoord (#1602)
       verboden: () => hub.cfg.verboden || null,     // deze tokens komen er niet meer in (#450)
       sim: { applyInput: (slot, input, seq) => this.cfg.sim.applyInput(slot, input, seq), snapshot: () => this._snapshot(), fullState: () => this.cfg.sim.fullState(), extra: (slot, tick) => (this.cfg.sim.extra ? this.cfg.sim.extra(slot, tick) : null) },
       assign(hello) {

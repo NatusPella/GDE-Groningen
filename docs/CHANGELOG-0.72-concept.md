@@ -20,3 +20,11 @@ Regels per werkstroom, nog niet in `CHANGELOG.md`. De coördinator zet ze bij de
 
 - Prestaties: de framebudgetten per systeem staan nu ook als leesbaar document (`docs/PERF-BUDGETS.md`), gemaakt uit dezelfde data als de waakhond, met het doel van 60 beelden per seconde naast wat nu is toegestaan. Een test faalt als document en data uit elkaar lopen. Het document zegt eerlijk dat 60 beelden per seconde nog niet is aangetoond (#1321). Samen spelen: de budgetten gelden voor iedere speler lokaal; er verandert niets in berichten of voortgang.
 - Regie: de twintig belangrijkste scènes (opening, eerste missie, de begindelen van de akten, de finale) staan vast in een lijst met een beeldscène per scène voor de beeldronde. Een test bewaakt dat elke scène shots, een regienoot en geen blokkerende regievondst heeft, en dat geen scène boven de 90 seconden zonder regienoot blijft of nog langer wordt (#1325). Samen spelen: scènes zijn voor iedereen gelijk en het spel dat opende bepaalt de wereld; dit raakt geen spelgedrag. Niet in beeld bekeken en niet door de eigenaar goedgekeurd.
+
+## S02 Techniek zonder beeld
+
+- Opslaan: het spel kijkt nu in kleine stukjes of er iets te bewaren valt, zodat dat geen haperingen in het beeld meer geeft. Je ziet er niets van; bewaren gaat even snel en even vaak als eerst. Dit doet iedereen in zijn eigen spel, ook bij Samen spelen.
+- Samen spelen: wie het wachtwoord van een sessie probeert te raden, wordt na vijf foute pogingen in een minuut dertig seconden buitengesloten, ook met het goede woord. Dit geldt voor de hele sessie en alleen de gastheer houdt het bij; er komt geen nieuw recht voor de gastheer bij.
+- De vluchtboot van de museumroof krijgt na de openingsscène altijd een vrije koers, ook als je de missie net daarvoor stopt.
+- Releases: de gate overslaan kan alleen nog met een vastgelegd akkoord van de eigenaar; zonder dat weigert het releasescript.
+- Gezocht blijft na laden bewust op nul, en je loopbaanprofiel hoort bij jou en niet bij een opslagplek. Beide staan nu vast in de regels en in een test.

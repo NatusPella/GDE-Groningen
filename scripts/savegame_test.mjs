@@ -110,11 +110,15 @@ let moeilijkheid = { level: 'standaard' };
 let etenStand = {};
 let kasboek = { day: 0, total: { in: {}, out: {} }, days: [] };
 let wijken = [];
-const { stateSignature, markDirty } = new Function('scope', `with (scope) {
-  ${haalFunctie(sg, 'stateSignature')}
+// #1587: de signatuur bestaat uit secties (savecheck.js); een volle signatuur is alle secties achter elkaar,
+// met de geldsectie als laatste (zoals de oude vaste controle).
+const sectieBron = sg.slice(sg.indexOf('const STATE_SECTIONS = ['), sg.indexOf('];', sg.indexOf('const STATE_SECTIONS = [')) + 2);
+const { STATE_SECTIONS, markDirty } = new Function('scope', `with (scope) {
+  ${sectieBron}
   ${haalFunctie(sg, 'markDirty')}
-  return { stateSignature, markDirty };
+  return { STATE_SECTIONS, markDirty };
 }`)(stand);
+const stateSignature = (w) => STATE_SECTIONS.filter((s) => !s.geld).map((s) => s.sig(w)).join('|') + '' + STATE_SECTIONS.filter((s) => s.geld).map((s) => s.sig(w)).join('|');
 
 const wereld = (money, extra = {}) => ({ money, stats: { missionsDone: 3 }, visitedLandmarks: new Set(['a']), ...extra });
 
@@ -163,7 +167,7 @@ ok(() => {
 
 ok(() => {
   // De tik in updateSaveGame doet precies dit: bij een andere signatuur markDirty().
-  assert.match(sg, /const sig = stateSignature\(w\);[\s\S]{0,300}if \(cashOnly\) markDirtyCash\(\); else markDirty\(\);/, 'updateSaveGame vergelijkt de signatuur en plant dan een save (geld alleen: langere debounce)');
+  assert.match(sg, /volgendeTik\(STATE_SECTIONS, lastSig, checkIdx, w\);[\s\S]{0,300}if \(t\.verdict === 'geld'\) markDirtyCash\(\); else if \(t\.verdict === 'andere'\) markDirty\(\);/, 'updateSaveGame meet roulerend een sectie en plant dan een save (geld alleen: langere debounce)');
   const core = (sig) => sig.slice(0, sig.lastIndexOf(''));
   let last = null;
   stand.dirtyIn = -1;

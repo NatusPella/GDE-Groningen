@@ -1,6 +1,7 @@
 import { icoon } from './icons.js';
 import { hoofdspeler } from './players.js';
 import { guestRetryDue, GUEST_RETRY_MS } from './guestsave.js';
+import { basisSigs, volgendeTik } from './savecheck.js';
 import { getMissionProgress, setMissionProgress, getMissionDefs } from './missions.js';
 import { spawnHeroCarNear } from './vehicle.js';
 import { WEAPONS } from './combat.js';
@@ -77,9 +78,10 @@ const SAVE_DEBOUNCE = 2.5;
 // golf3-p27: een wijziging die alleen geld of grootboek raakt (bijbaan, taxi, winkel) wacht langer: die komt
 // vaak achter elkaar en een gemiste laatste euro herstelt de volgende save (of een missie/aankoop) toch.
 const CASH_DEBOUNCE = 20;
-// #655: de stateSignature (JSON.stringify van alle persistente secties) hoeft niet
+// #655: de wijzigingscontrole (JSON.stringify van de persistente secties) hoeft niet
 // 60x/min: 2 s is ruim genoeg voor een autosave-detector, en markDirty() vangt
 // de belangrijke wijzigingen meteen.
+// #1587: een tik meet één sectie (roulerend, savecheck.js); een volle ronde duurt nog steeds STATE_CHECK_S.
 const STATE_CHECK_S = 2;
 const MISSION_SAVE_DELAY = 4;
 const TOAST_S = 2.2;
@@ -102,7 +104,8 @@ let dirtyIn = -1;
 let closeSaveOff = false;
 export function preventCloseSave() { closeSaveOff = true; }
 let checkTimer = STATE_CHECK_S;
-let lastSig = null;
+let lastSig = null; // per sectie de laatst gemeten tekst (savecheck.js), of null
+let checkIdx = 0;
 let lastMissionsDone = 0;
 let missionSaveIn = -1;
 let toastEl = null;
@@ -448,7 +451,7 @@ export function saveGame(w = world, { toast = true, manual = false, autoPunt = f
   dirtyIn = -1;
   retrySlot = 0;
   retryHadSave = false;
-  lastSig = stateSignature(w);
+  lastSig = basisSigs(STATE_SECTIONS, w, lastSig);
   keepThumb(saveTarget(), manual);
   // 11-12: elke automatische save houdt ook de rollende drie bij (savestore.js); een eigen save doet dat via bewaarStand
   if (!manual && laatsteSave) ringPunt(laatsteSave, !!autoPunt);
@@ -714,33 +717,33 @@ export function markDirty() {
 function markDirtyCash() {
   if (dirtyIn < 0) dirtyIn = CASH_DEBOUNCE;
 }
-const coreOfSig = (sig) => { const i = typeof sig === 'string' ? sig.lastIndexOf('\x01') : -1; return i < 0 ? sig : sig.slice(0, i); };
-
 // Everything that should survive a reload, without positions and other
 // values that change all the time. Money and its ledger are in here (#585):
 // cash from a money van or a stolen wallet changes nothing else, and without
 // them that income waited for the next purchase or mission before it was saved.
-function stateSignature(w) {
-  try {
+// #1587: in secties, zodat een controletik maar een deel serialiseert (savecheck.js); de volgorde maakt niet uit.
+const STATE_SECTIONS = [
+  { naam: 'winkel', sig: () => {
     const sh = getShopSave();
     const vehicles = (sh.vehicles || []).map((o) => [o.key, o.color, o.upgrades, !!o.lost]);
-    return JSON.stringify([sh.outfit, sh.ownedOutfits, sh.hair, sh.heroColor, sh.heroUpgrades, vehicles,
-      getMissionProgress(), getStorySave(), getAchievementSaveData(), getPigeonSaveData(), getSideJobSave(), getPostgameSave(), getFurnitureSave(), getGoalSave(), getHomeSave(), getCheatSave(), getRadioSave(),
-      // eten (#502): een gevangen vis of een opgegeten snack is een echte wijziging; zonder dit
-      // bleef de autosave stil tot de volgende aankoop of missie
-      etenSave(w),
-      w.visitedLandmarks instanceof Set ? w.visitedLandmarks.size : 0, w.stats.missionsDone,
-      // #790: een nieuwe wijkkaart (#726) staat in de save; zonder deze teller bleef de autosave
-      // stil tot een volgende wijziging en was de kaart na een crash/force-kill weer ongezien.
-      getWijkenSeen().length,
-      // a new calendar day and a changed difficulty are in the save too; alone they never made the autosave dirty (#1295)
-      getCalendarSave(w), getDifficultyProfile()])
-      // geld en grootboek apart (golf3-p27): een wijziging die alleen dit raakt krijgt een langere debounce
-      + '\x01' + JSON.stringify([w.money, w.walletInFlight || 0, getFinanceSave()]); // walletInFlight: the money in a save changes when a thief gets away (#1296)
-  } catch (e) {
-    return lastSig;
-  }
-}
+    return JSON.stringify([sh.outfit, sh.ownedOutfits, sh.hair, sh.heroColor, sh.heroUpgrades, vehicles]);
+  } },
+  { naam: 'verhaal', sig: () => JSON.stringify([getMissionProgress(), getStorySave()]) },
+  { naam: 'voortgang', sig: () => JSON.stringify([getAchievementSaveData(), getPigeonSaveData(), getSideJobSave(), getPostgameSave()]) },
+  { naam: 'huis', sig: () => JSON.stringify([getFurnitureSave(), getGoalSave(), getHomeSave(), getCheatSave(), getRadioSave()]) },
+  // eten (#502): een gevangen vis of een opgegeten snack is een echte wijziging; zonder dit
+  // bleef de autosave stil tot de volgende aankoop of missie
+  { naam: 'tellers', sig: (w) => JSON.stringify([etenSave(w),
+    w.visitedLandmarks instanceof Set ? w.visitedLandmarks.size : 0, w.stats.missionsDone,
+    // #790: een nieuwe wijkkaart (#726) staat in de save; zonder deze teller bleef de autosave
+    // stil tot een volgende wijziging en was de kaart na een crash/force-kill weer ongezien.
+    getWijkenSeen().length,
+    // a new calendar day and a changed difficulty are in the save too; alone they never made the autosave dirty (#1295)
+    getCalendarSave(w), getDifficultyProfile()]) },
+  // geld en grootboek apart (golf3-p27): een wijziging die alleen dit raakt krijgt een langere debounce
+  { naam: 'geld', geld: true, sig: (w) => JSON.stringify([w.money, w.walletInFlight || 0, getFinanceSave()]) }, // walletInFlight: the money in a save changes when a thief gets away (#1296)
+];
+
 
 // Save shortly, once no cutscene or respawn is running (after a respawn).
 export function saveSoon(delay = 1.5) {
@@ -1121,10 +1124,10 @@ export function updateSaveGame(dt, w) {
 
   checkTimer -= dt;
   if (checkTimer <= 0) {
-    checkTimer = STATE_CHECK_S;
-    const sig = stateSignature(w);
-    if (lastSig === null) lastSig = sig;
-    else if (sig !== lastSig) { const cashOnly = coreOfSig(sig) === coreOfSig(lastSig); lastSig = sig; if (cashOnly) markDirtyCash(); else markDirty(); }
+    checkTimer = STATE_CHECK_S / STATE_SECTIONS.length;
+    const t = volgendeTik(STATE_SECTIONS, lastSig, checkIdx, w);
+    lastSig = t.sigs; checkIdx = t.volgende;
+    if (t.verdict === 'geld') markDirtyCash(); else if (t.verdict === 'andere') markDirty();
   }
   if (dirtyIn >= 0) {
     dirtyIn -= dt;

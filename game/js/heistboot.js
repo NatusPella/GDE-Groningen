@@ -106,3 +106,18 @@ export function mooringBruikbaar(map, v, mooring) {
   if (!mooringDataVrij(map, mooring.x, mooring.y, mooring.a, Math.max(20, mooring.run || 20))) return false;
   return true;
 }
+
+// De vluchtboot na de startscène (#822, #1606 punt 30): staat hij klem, kies een koers met vrij water of zet hem terug op de
+// aanlegplaats. `h` is de heist-toestand (of null: 'Missie stoppen' tijdens de scène ruimde hem al op) en wordt alleen
+// aangepast als hij er is. Geeft terug wat er gebeurde: 'vrij' | 'koers' | 'meerplek' | 'niets'.
+export function bootNaScene(map, boat, h, meerplek) {
+  const vrijVooruit = bootVrijeRun(map, boat, boat.x, boat.y, boat.angle, 30);
+  if (bootVaartVrij(map, boat, boat.x, boat.y, boat.angle) && vrijVooruit >= 12) return 'vrij';
+  const richting = kiesVaarrichting(map, boat, boat.x, boat.y, boat.angle, { minRun: 12, maxRun: 40 });
+  if (richting) { boat.angle = richting.a; if (h && h.path) h.path.a = richting.a; return 'koers'; }
+  const m = meerplek ? meerplek(map) : null;
+  if (!m) return 'niets';
+  boat.x = m.x; boat.y = m.y; boat.angle = m.a;
+  if (h) h.path = { x: m.x, y: m.y, a: m.a, len: Math.max(20, m.run - 4) };
+  return 'meerplek';
+}

@@ -64,7 +64,7 @@ const heist = fs.readFileSync(new URL('../game/js/heist.js', import.meta.url), '
 ok(/bootVaartVrij\(map, probe, x, y, a\)/.test(heist), 'de aanlegplaats eist een vrije romp');
 ok(/bootVrijeRun\(map, probe, x, y, a, 60\)/.test(heist), 'en een vrije run vooruit');
 ok(/mooringDataVrij\(map, best\.x, best\.y, best\.a, best\.run\)/.test(heist), 'de keuze wordt pas bewaard als de kaart geladen is');
-ok(/bootVrijeRun\(world\.map, boat, boat\.x, boat\.y, boat\.angle, 30\)/.test(heist) && /kiesVaarrichting\(world\.map, boat, boat\.x, boat\.y, boat\.angle/.test(heist), 'na de startscène wordt de koers gecontroleerd en zo nodig gedraaid');
+ok(/bootNaScene\(world\.map, boat, H, boatMooring\)/.test(heist), 'na de startscène wordt de koers gecontroleerd en zo nodig gedraaid (gedrag: heist_onend_test)');
 ok(/S\.wachtBoot = \(S\.wachtBoot \|\| 0\) \+ \(dt \|\| 0\)/.test(heist) && /return S\.wachtBoot > 8;/.test(heist), 'de missie wacht kort op de boot als de kaart nog laadt');
 ok(/function warmMooring\(world\)/.test(heist) && /warmMooring\(world\);/.test(heist), 'de tegels rond de aanlegplaats worden opgevraagd zodra de ontsnapping begint');
 

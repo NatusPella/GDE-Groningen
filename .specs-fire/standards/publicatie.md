@@ -142,7 +142,7 @@ verhaaltest draaien lokaal.
   uploads blijven eigenaarshandelingen.
 - **Versie:** `0.70.0` in `desktop/package.json:4`, met `## [0.70.0] - 2026-12-11`
   als nieuwste changelogsectie; elke versie die met `0.` begint, wordt een
-  pre-release (`desktop/release.sh:139`).
+  pre-release (`desktop/release.sh:175`).
 - **Ondertekening:** niets is ondertekend. Windows `signExecutable: false`,
   macOS `identity: null` en `hardenedRuntime: false`
   (`desktop/package.json:62-64`, `:79`); de APK gebruikt de debug-keystore van

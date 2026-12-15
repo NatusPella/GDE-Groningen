@@ -33,7 +33,7 @@ import { Vehicle } from './vehicle.js';
 import { placeContainerTerminal } from './containerterminal.js';
 import { m13InStack, m13SightBlocked } from './containerplan.js'; // M13 (#1485): niemand kijkt door een container, niemand staat erin
 import { BOAT_KINDS } from './boattypes.js';
-import { bootVaartVrij, bootVrijeRun, kiesVaarrichting, mooringBruikbaar, mooringDataVrij } from './heistboot.js';
+import { bootVaartVrij, bootVrijeRun, mooringBruikbaar, mooringDataVrij, bootNaScene } from './heistboot.js';
 import {
   rollenPerSpeler, samenRegels, STAPPLEK, STAPKLAAR, STAPTEKST, rolNaam, isRolstap, slotsVan, verdelingVoor, houderVan,
   rolStand, beginRolstap, rolGate, rolRegel, maakDraai, draaiKluis, KLUISCODE, zetHeistHaken, rolSlots,
@@ -1567,18 +1567,9 @@ function playLaunch(world, st, boat, done) {
     onStart: () => { world.cinematicHideNav = true; },
     onEnd: () => {
       world.cinematicHideNav = false;
-      // #822: na de startscène kan de boot op een net geladen kaart met de neus tegen de kade
-      // staan; dan kan de speler alleen achteruit. Kies een koers met echt vrij water of zet de
-      // boot terug op de aanlegplaats in plaats van hem klem te laten zitten.
-      const vrijVooruit = bootVrijeRun(world.map, boat, boat.x, boat.y, boat.angle, 30);
-      if (!bootVaartVrij(world.map, boat, boat.x, boat.y, boat.angle) || vrijVooruit < 12) {
-        const richting = kiesVaarrichting(world.map, boat, boat.x, boat.y, boat.angle, { minRun: 12, maxRun: 40 });
-        if (richting) { boat.angle = richting.a; if (H && H.path) H.path.a = richting.a; } // #1606 (30): Missie stoppen tijdens de scène ruimt H op
-        else {
-          const m = boatMooring(world.map);
-          if (m) { boat.x = m.x; boat.y = m.y; boat.angle = m.a; if (H) H.path = { x: m.x, y: m.y, a: m.a, len: Math.max(20, m.run - 4) }; }
-        }
-      }
+      // #822: na de startscène kan de boot op een net geladen kaart met de neus tegen de kade staan (heistboot.js bootNaScene);
+      // H kan weg zijn als 'Missie stoppen' tijdens de scène H opruimde (#1606, 30)
+      bootNaScene(world.map, boat, H, boatMooring);
       boat.speed = Math.max(boat.speed, GETAWAY_BOAT.maxSpeed * 0.7);
       world.companionHold = null;
       done();

@@ -359,6 +359,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [STADION-SFEER-29-11.md](<STADION-SFEER-29-11.md>) | Het publiek, scorebord, licht, vuurwerk en geluid van de Euroborg: modules, dichtheid per gelegenheid en kwaliteit, plafonds, Samen spelen en wat niet is gedaan. |
 | [golf3-p29-STAND.md](<golf3-p29-STAND.md>) | Stand en overdracht van pakket 29 (verhaalsquad): per canonbesluit wat is herschreven, de volgende stappen, de stem en de valkuilen. |
 | [golf7-wens-16-STAND.md](<golf7-wens-16-STAND.md>) | Stand van wensenpakket 16 (perf, camerahouder, lettertypen, knal, rookpreek, schadevrij, buspunten): per issue wat gebouwd is, de test en wat niet gezien is. |
+| [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | Besluiten die de agents bij 0.72.0 namen volgens de triagevoorstellen, per squad, met reden en test. |
 | [CANON-BESLUITEN-13-12.md](<CANON-BESLUITEN-13-12.md>) | De vijftien canonbesluiten van de eigenaar van 13-12 (kraak op stap 222, Tessa van het erf, Mem als oma, Jelle eerlijke concurrent, de eindes, verzonnen namen) en waar ze zijn doorgevoerd. |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0 (Levende stad, Personages die leven, kwaliteitsmachine), per branch, met de Samen-spelen-regel. |
 | [AUDIO-GLITCHES-21-11.md](<AUDIO-GLITCHES-21-11.md>) | Melding van Nikky over glitches en ruis: hypotheses, wat bewezen is, de limiter en de diagnose, en een checklist voor het apparaat. |
