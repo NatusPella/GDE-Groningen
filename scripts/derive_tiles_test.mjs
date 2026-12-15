@@ -93,7 +93,9 @@ assert.equal(pier.row.pts[0][1], 297, 'the landing stage stays');
   const onLand = bld(rect(10, 10, 6, 5), { h: 0.8, type: 'yes' });
   const cabin = bld(rect(200, 800, 6, 5), { h: 0.8, type: 'hotel' }); // BAG-gebruiksdoel logies: een hokje in de jachthaven
   const house = bld(rect(220, 800, 6, 5), { h: 0.8, type: 'house' });
-  assert.equal(floatStuckSheds([sea, shed, named, tall, large, onLand, cabin, house]), 2, 'a shed and a BAG cabin turned into houseboats');
+  const garage = bld(rect(240, 800, 6, 5), { h: 0.8, type: 'garage' });
+  assert.equal(floatStuckSheds([sea, shed, named, tall, large, onLand, cabin, house, garage]), 3, 'a shed, a BAG cabin and a boat garage turned into houseboats');
+  assert.equal(garage.row.type, 'houseboat', 'a small low garage wholly in the water floats');
   assert.equal(cabin.row.type, 'houseboat', 'the BAG cabin floats too');
   assert.equal(house.row.type, 'house', 'a mapped house is never floated');
   assert.equal(shed.row.type, 'houseboat', 'the small low one in the water floats');

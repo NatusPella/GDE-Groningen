@@ -139,7 +139,7 @@ export function floatStuckSheds(feats) {
     if (b.type === 'houseboat' || b.name || b.landmark || b.landmarkKind || b.landmarkPart || b.helipad || b.parts || !b.pts || b.pts.length < 3) continue;
     // (een gemapt huis of kantoor is geen schuurtje; dat schuift of valt in de harde opruiming)
     // BAG (ADR 0070, gebouwsoort uit gebruiksdoel) typeert de hokjes van de jachthaven op 9900,8770 (logiesfunctie) als 'hotel': ook dat is een drijvend hokje
-    if (b.type && b.type !== 'yes' && b.type !== 'hotel') continue;
+    if (b.type && b.type !== 'yes' && b.type !== 'hotel' && b.type !== 'garage') continue; // (garage: een bootschuur of hokje dat BAG als garage typeert, klein, laag en geheel nat)
     if ((b.h || 3) > FLOAT_MAX_H) continue;
     let A = 0;
     for (let i = 0, j = b.pts.length - 1; i < b.pts.length; j = i++) A += (b.pts[j][0] + b.pts[i][0]) * (b.pts[j][1] - b.pts[i][1]);
