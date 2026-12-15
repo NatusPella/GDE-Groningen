@@ -197,6 +197,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [PERF-BUDGET-29-11.md](<PERF-BUDGET-29-11.md>) | Framebudget per systeem (data, waakhond, test), kosten per systeem, top CPU-hotspots en wat nog niet gehaald wordt (#1321, #1317). |
 | [PERF-BUDGETS.md](<PERF-BUDGETS.md>) | Naslag. Framebudgetten per systeem naast het doel van 60 beelden per seconde, gemaakt uit `scripts/perf/frame_budget.json` (#1321). |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0, per werkstroom een eigen kopje. |
+| [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | Besluiten voor release 0.72.0 per werkstroom, met afgewezen alternatieven; elk pakket heeft een eigen kopje. |
 | [LOD-TEMPO-29-11.md](<LOD-TEMPO-29-11.md>) | Waarom het goede detailniveau op Ultra te laat kwam: voorbouwpoort, bouwtempo per stand, kijkrichting; simulatie met voor/na-cijfers en wat niet in het spel is gemeten (#1016, #1354). |
 | [RELEASEGATE-0.67-28-11.md](<RELEASEGATE-0.67-28-11.md>) | Uitslag per fase van de releasegate op de definitieve HEAD van 0.67.0, met bewijs en GA/NO-GA-advies. |
 | [RELEASEGATE-0.67-30-11.md](<RELEASEGATE-0.67-30-11.md>) | Wat er voor 0.67.0 is gedraaid en wat niet (static, verhaaltest, AI-review; perf, world en visual overgeslagen), met de open lijst. |
