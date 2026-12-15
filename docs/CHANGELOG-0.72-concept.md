@@ -114,3 +114,10 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 ## Gebouwen en interieurs (v072-s08-gebouwen)
 
 - Woningbord: een woning met één kamer staat nu als "1 kamer" op het bord en bij de keuzekaart (was "1 kamers"), en de oppervlakte staat als m². Samen spelen: het aanbod is voor iedereen gelijk en komt uit de pand-id; alleen de weergave verandert. Op het bord in beeld gezien: de oppervlaktes lopen nu uiteen (48 tot 173 m²) in plaats van allemaal 260 m² (#1705).
+
+## Designsysteem en menuschermen (v072-s13-menus)
+
+- Loopbanen: de wissel Tour of Vakken stond tegen de rand van het paneel en werd daar afgesneden; hij krijgt dezelfde zijmarge als de lijst eronder (#999, #997). Samen spelen: lokaal beeld, geen verschil tussen spelers.
+- Foutkaart: bij een onderdeel zonder eigen naam stond er "Een onderdeel (een onderdeel van het spel) is gestopt"; nu staat er "Een onderdeel van het spel is gestopt" (P28). Samen spelen: lokaal, geen bericht.
+- Beeldscenes voor de UI-controle bijgewerkt: de Samen-spelen-scenes (wachtkamer, spelerslijst, sessie) hadden een nepsessie zonder `tick` en `removing`, waardoor er een foutkaart over het beeld kwam; de hub-scenes (Hosten en Meedoen) geven eerst naam en akkoord, de telefoonscenes wachten tot de kaart er echt staat, en er is een nieuwe scene voor Spullen > Wapens (#1001, #998, #1174).
+- Beeldronde S13 in Electron (1280x720 en 1280x800): pauzemenu, kaart, Verhaal, Activiteiten, Loopbanen, Spullen, Land en bedrijf, Besturing, Instellingen (Toegankelijkheid met Rustig drukwerk), Samen spelen (Spelers), telefoonkaart, minigamebord, stopvenster en winkel zijn bekeken op de agent-kant; zie docs/BESLUITEN-0.72.md voor wat open blijft. Niet door de eigenaar gekeurd.
