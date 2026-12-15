@@ -6550,6 +6550,142 @@
       ]
     },
     {
+      "id": "regie-sleutel-story-opening-trailer",
+      "titel": "Sleutelscene story-opening-trailer: de openingsbeelden (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "story-opening-trailer",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-story-opening-keuken",
+      "titel": "Sleutelscene story-opening-keuken: de keuken, het eerste gesprek (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "story-opening-keuken",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-story-opening-verhuisdag",
+      "titel": "Sleutelscene story-opening-verhuisdag: de verhuisdag (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "story-opening-verhuisdag",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m01-outro",
+      "titel": "Sleutelscene M01.outro: de eerste missie is af (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M01.outro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m07-intro",
+      "titel": "Sleutelscene M07.intro: begin akte 2, Jelle bij de tankwagen (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M07.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m10-intro",
+      "titel": "Sleutelscene M10.intro: Jelle komt aan in de limo (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M10.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m12-intro",
+      "titel": "Sleutelscene M12.intro: begin akte 3 (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M12.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m16-outro",
+      "titel": "Sleutelscene M16.outro: botsauto's, de kus, de dijk (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M16.outro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m22-intro",
+      "titel": "Sleutelscene M22.intro: begin akte 5 (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M22.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m22-4",
+      "titel": "Sleutelscene M22.4: de schuur, de knuffel (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M22.4",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m25-outro",
+      "titel": "Sleutelscene M25.outro: het familiediner (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M25.outro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m26-13",
+      "titel": "Sleutelscene M26.13: de uitslag (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M26.13",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m26-outro",
+      "titel": "Sleutelscene M26.outro: de vijf woorden, de kus (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M26.outro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m27-intro",
+      "titel": "Sleutelscene M27.intro: begin akte 6 (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M27.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m30-intro",
+      "titel": "Sleutelscene M30.intro: het krijgsberaad (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M30.intro",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m30-5",
+      "titel": "Sleutelscene M30.5: de poort (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M30.5",
+      "beelden": 420
+    },
+    {
+      "id": "regie-sleutel-m30-outro",
+      "titel": "Sleutelscene M30.outro: de kar (#1325)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M30.outro",
+      "beelden": 420
+    },
+    {
       "id": "ui-startkeuze",
       "titel": "Startkeuze: Hoe wil je spelen?",
       "soort": "wereld",

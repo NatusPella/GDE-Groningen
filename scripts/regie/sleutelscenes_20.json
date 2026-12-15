@@ -1,0 +1,26 @@
+{
+  "issue": "#1325",
+  "uitleg": "De twintig belangrijkste scènes voor de regieronde: opening, eerste missie, de overgangen tussen de aktes en de finale. Het id is het eenheid-id uit scripts/lib/cutscene_data.mjs. Een scène telt pas als af als de eigenaar hem heeft goedgekeurd (veld goedgekeurd, nu overal false); de test bewaakt wat zonder beeld te bewaken is.",
+  "scenes": [
+    { "id": "story-opening-trailer", "rol": "opening", "wat": "de openingsbeelden", "goedgekeurd": false },
+    { "id": "story-opening-keuken", "rol": "opening", "wat": "de keuken, het eerste gesprek", "goedgekeurd": false },
+    { "id": "story-opening-verhuisdag", "rol": "opening", "wat": "de verhuisdag", "goedgekeurd": false },
+    { "id": "M01.intro", "rol": "eerste-missie", "wat": "de eerste missie begint", "goedgekeurd": false },
+    { "id": "M01.outro", "rol": "eerste-missie", "wat": "de eerste missie is af", "goedgekeurd": false },
+    { "id": "M07.intro", "rol": "aktewissel", "wat": "begin akte 2, Jelle bij de tankwagen", "goedgekeurd": false },
+    { "id": "M10.intro", "rol": "akte-hoogtepunt", "wat": "Jelle komt aan in de limo", "goedgekeurd": false },
+    { "id": "M12.intro", "rol": "aktewissel", "wat": "begin akte 3", "goedgekeurd": false },
+    { "id": "M16.outro", "rol": "akte-hoogtepunt", "wat": "botsauto's, de kus, de dijk", "goedgekeurd": false },
+    { "id": "M17.intro", "rol": "aktewissel", "wat": "begin akte 4", "goedgekeurd": false },
+    { "id": "M20.3", "rol": "akte-hoogtepunt", "wat": "de kruitkelder", "goedgekeurd": false },
+    { "id": "M22.intro", "rol": "aktewissel", "wat": "begin akte 5", "goedgekeurd": false },
+    { "id": "M22.4", "rol": "akte-hoogtepunt", "wat": "de schuur, de knuffel", "goedgekeurd": false },
+    { "id": "M25.outro", "rol": "akte-hoogtepunt", "wat": "het familiediner", "goedgekeurd": false },
+    { "id": "M26.13", "rol": "finale", "wat": "de uitslag", "goedgekeurd": false },
+    { "id": "M26.outro", "rol": "finale", "wat": "de vijf woorden, de kus", "goedgekeurd": false },
+    { "id": "M27.intro", "rol": "aktewissel", "wat": "begin akte 6", "goedgekeurd": false },
+    { "id": "M30.intro", "rol": "finale", "wat": "het krijgsberaad", "goedgekeurd": false },
+    { "id": "M30.5", "rol": "finale", "wat": "de poort", "goedgekeurd": false },
+    { "id": "M30.outro", "rol": "finale", "wat": "de kar", "goedgekeurd": false }
+  ]
+}
