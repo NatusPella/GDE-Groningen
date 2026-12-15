@@ -58,7 +58,7 @@ ok(of('noordkust').status === 'open' && of('noordkust').tracks >= MIN_POOL, `Rad
 // Flow Music (30-11): de nieuwe radionummers staan op de zenders waar ze bij horen
 {
   const inPool = (ch, id) => channelTracks(channelById(ch), tracks).some((t) => t.id === id);
-  ok(inPool('tokkie', 'Eierbal_Express') && inPool('tokkie', 'Er_Gaat_Niks_Boven_Feestversie'), 'Eierbal Express en Er gaat niks boven staan op Tokkie Beats');
+  ok(inPool('tokkie', 'Eierbal_Express') && inPool('tokkie', 'Er_Gaat_Niks_Boven_Feestversie'), 'Eierbal Express en Er gaat niks boven staan op Bonkbeats');
   ok(inPool('wierde', 'Hete_Eierbal_Polka') && inPool('wierde', 'Hete_Eierbal_Polka_Tweede_Versie'), 'de polka staat op Wierde Radio');
   ok(inPool('nachtjazz', 'Tegenwind') && inPool('nachtstreek', 'Tegenwind_Tweede_Versie') && !inPool('noordkust', 'Tegenwind'), 'Tegenwind staat op Nachtjazz Radio en Nachtstreek, niet meer op Radio Noordkust');
   ok(['Moi_op_de_dijk', 'Windkracht_zeven', 'Slik_en_zonnebril', 'Zomer_op_het_wad'].every((id) => inPool('noordkust', id)) && channelTracks(channelById('noordkust'), tracks).length >= MIN_POOL, 'Radio Noordkust heeft de vier eigen kustnummers en haalt de minimale pool zonder leen-nummers');

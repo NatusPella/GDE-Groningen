@@ -252,7 +252,7 @@ passief staan, met de echte wapens en zonder blijvend verlies (#454); PvP houdt 
 
 **Regels.** Het meeste geluid wordt gesynthetiseerd; een paar CC0-opnames staan ernaast, beschreven
 in `game/audio/sfx/manifest.json`. De radio heeft acht zenders (`radiochannels.js`: G-Music,
-Nachtstreek, Nachtjazz Radio, Wierde Radio, Tokkie Beats, Radio Noordkust, Veenvuur FM en de geheime
+Nachtstreek, Nachtjazz Radio, Wierde Radio, Bonkbeats, Radio Noordkust, Veenvuur FM en de geheime
 Ruisradio). G-Music, de eerste, heeft vier programmablokken
 (`game/js/musicpick.js:140`), een dag- en een nachtpool; een nummer uit de laatste 60% van de pool
 komt niet terug (`:87`), in 60% van de overgangen zit een jingle (`:118`). Stings zijn procedureel

@@ -69,7 +69,7 @@ const FURNITURE = [
     perk: 'Stekjes verkopen: €20 per dag', stat: ['Bijverdienste', `€${STEK_PAY} per dag, max ${STEK_MAX} dagen`],
     at: { x: 10.5, z: 4.7, rot: 0, fit: 'h', size: 1.15 }, solid: [10.2, 4.4, 10.85, 5.0], use: { x: 9.75, z: 4.45 } },
   { id: 'bureau', short: 'Warkplak', label: 'Bureau "Warkplak" met pc', price: 179, desc: 'Ubbo draait er de hele dag op',
-    perk: 'Bijbaantjes betalen 10% meer', stat: ['Bijbaan-loon', '+10% per klus'],
+    perk: 'Bijbaantjes betalen 10% meer', stat: ['Bijbaan-loon', '+10% per ronde'],
     at: { x: 10.3, z: 8.62, rot: Math.PI, fit: 'w', size: 1.3 }, solid: [9.65, 8.3, 10.95, 8.95], use: { x: 10.3, z: 7.8 } },
 ];
 const BY_ID = new Map(FURNITURE.map((f) => [f.id, f]));

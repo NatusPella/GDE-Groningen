@@ -27,7 +27,7 @@ Code-identifiers, bestandsnamen en opslagsleutels (`gde-save-v1`, `saveslots.js`
 | checkpoint (opnieuw beginnen na mislukken) | **hervatpunt** | "Je begint opnieuw bij het laatste hervatpunt." |
 | ghost(s) | **spook**, **spookrijder(s)** | de doorzichtige rijder van je beste tijd |
 | chain | **keten** | |
-| klus, dienst, baan (voor een bijbaan) | **bijbaan** | het werk dat je even doet (taxi, bezorgen, de krantenwijk); in de lijst staat de baan bij zijn naam |
+| klus, dienst, baan (voor een bijbaan) | **bijbaan** | het werk dat je even doet (taxi, bezorgen, de krantenwijk); in de lijst staat de baan bij zijn naam. Eén keer werken binnen een bijbaan heet **ronde**; **klus** (en klusje) is alleen voor het Klusjesbord en Bezit. De woordcontrole (`bijbaan-klus` in scripts/text_audit.mjs) bewaakt het (#1674, docs/BESLUITEN-0.72.md) |
 | potje, ronde, keer (voor een minigame) | **ronde** | één keer spelen; "nog een ronde" is de knop na de uitslag |
 | activiteit (als scherm) / spelletje | **Activiteiten** (scherm), **minigame** (het spelletje) | het scherm heet Activiteiten, de groep eronder Minigames; in lopende tekst mag "minigame" |
 | run | **ronde**, **rit**, **poging** | kies per context; skate/waterski/drift: ronde |

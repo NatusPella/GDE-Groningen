@@ -64,6 +64,8 @@ export const HINTS = [
   { id: 'm-carbid', kind: 'minigame', match: 'carbid', title: 'Carbid schieten', body: 'Melkbus, deksel en een flinke knal. Blijf zelf op afstand.' },
   { id: 'm-kermis', kind: 'minigame', match: 'kermis', title: 'Kermis', body: 'Botsautootjes: botsen mag. Stuur en trap het gas in.' },
   { id: 'm-wandeling', kind: 'minigame', match: 'wandeling', title: 'Wandeling', body: 'Vijf stempelposten langs het Pieterpad, tegen de klok.' },
+  // #1615 (C017): het eerste wapen in de hand krijgt één kaart, te voet; fists telt niet. Per speler, lokaal (hintsGezien is per apparaat).
+  { id: 'wp-eerste', kind: 'wapen', match: 'ranged', title: 'Een wapen in de hand', body: 'Richten met {RMB}, aanvallen met {LMB}. Wapens wissel je met de cijfertoetsen. Berovingen kosten alleen een deel van je geld.' },
   // Samen spelen: één kaart per ding, pas als je echt met anderen speelt (pickSamenHint). Een gast draait de onboarding en de
   // voertuighints niet (main.js geeft die alleen aan wie het spel opende), dus hij kreeg nergens te horen wat Tab en de roepjes doen.
   { id: 'x-samen-gast', kind: 'samen', match: 'gast', title: 'Je speelt mee', body: 'Je speelt in het spel van {OPENER}. Wat je verdient en koopt blijft van jou. Houd {TAB} ingedrukt: wie er meespeelt.' },
@@ -91,6 +93,8 @@ export function situation(w) {
   return {
     vehicle: vehicleKind(pl.inVehicle),
     minigame: (w && w.activityGame) || null,
+    // het wapen in de hand, alleen te voet en niet de vuisten: 'ranged' voor elk wapen waar een eerste kaart bij hoort (#1615)
+    weapon: w && w.weapon && w.weapon !== 'fists' && !pl.inVehicle ? 'ranged' : null,
     wanted: (w && w.wanted) || 0,
     dead: !!(w && (w.health <= 0 || w.pendingRespawn)),
     paused: !!(w && w.paused),
@@ -113,6 +117,7 @@ export function pickHint(st, seen, clock, opts = {}) {
     if (seen.has(h.id)) continue;
     if (h.kind === 'vehicle' && st.vehicle === h.match) return h;
     if (h.kind === 'minigame' && st.minigame === h.match) return h;
+    if (h.kind === 'wapen' && st.weapon === h.match && !st.minigame && !st.vehicle) return h;
   }
   return null;
 }

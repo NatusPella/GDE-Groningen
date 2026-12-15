@@ -254,7 +254,7 @@ console.log('samen_check_test: wachtkamer ok');
       hStap('n-host-meerijder', 83000, 'gmusic', { voor: 'gmusic', meldingen: M }),
       hStap('n-terug', 97000, 'nachtstreek', { voor: 'gmusic' }), st(97000, 'nachtstreek')],
     gast: [{ type: 'radio-gast-in', inV: true }, st(1000, 'gmusic'), st(12000, 'nachtstreek', { kaart: kaartB('Nachtstreek') }),
-      st(22200, 'gmusic', { kaart: kaartB('G-Music') }), st(32000, 'tokkie', { kaart: kaartB('Tokkie Beats') }), st(42100, 'wierde', { kaart: kaartB('Wierde Radio') }),
+      st(22200, 'gmusic', { kaart: kaartB('G-Music') }), st(32000, 'tokkie', { kaart: kaartB('Bonkbeats') }), st(42100, 'wierde', { kaart: kaartB('Wierde Radio') }),
       gStap('gast-n', 44000, 'wierde', { voor: 'wierde', meldingen: M }), gStap('gast-alt', 47000, 'wierde', { voor: 'wierde', meldingen: M }), gStap('gast-wiel', 50000, 'wierde', { voor: 'wierde', open: false, meldingen: M }),
       gStap('gast-uit', 51000, 'wierde', { on: false }), st(51000, 'wierde', { on: false }), gStap('gast-aan', 59000, 'wierde'), st(59000, 'wierde'), st(60000, 'noordkust', { kaart: kaartB('Radio Noordkust') }),
       gStap('gast-bestuurder-n', 77000, 'gmusic', { voor: 'noordkust', wiel: true }), st(77000, 'gmusic'),

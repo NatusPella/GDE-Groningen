@@ -69,7 +69,7 @@ export const STYLES = {
   Zwarte_bus_naar_nergens: ['metal'],
   Bruggen_van_turf_en_wind: ['metal'],
   De_horizon_trekt_zijn_jas_aan: ['metal'],
-  // Flow Music (30-11, docs/MUZIEK-FLOW-30-11.md): feest en happy hardcore voor Tokkie Beats, deep house voor Nachtjazz Radio en Nachtstreek,
+  // Flow Music (30-11, docs/MUZIEK-FLOW-30-11.md): feest en happy hardcore voor Bonkbeats, deep house voor Nachtjazz Radio en Nachtstreek,
   // polka voor Wierde Radio, thrash voor Veenvuur FM
   Eierbal_Express: ['dance'],
   Er_Gaat_Niks_Boven_Feestversie: ['dance'],
@@ -128,12 +128,12 @@ export const CHANNELS = [
     ],
   },
   {
-    id: 'tokkie', name: 'Tokkie Beats', dj: 'DJ Bonkie', frequency: '96,8', sub: 'Harde beats voor op de step',
-    ident: 'Tokkie Beats! Bas erop, bonk, bonk.',
+    id: 'tokkie', name: 'Bonkbeats', dj: 'DJ Bonkie', frequency: '96,8', sub: 'Harde beats voor op de step',
+    ident: 'Bonkbeats! Bas erop, bonk, bonk.',
     pool: { styles: ['hiphop', 'dance'] }, minPool: MIN_POOL, minMinutes: 15,
     programme: { id: 'tokkie', every: 3, jingles: false, talk: ['dj', 'clip', 'dj'], music: 'gmusic' },
     lines: [
-      'Tokkie Beats, DJ Bonkie achter de draaitafel. De bas staat al te trillen.',
+      'Bonkbeats, DJ Bonkie achter de draaitafel. De bas staat al te trillen.',
       'Een groet aan iedereen met een opgevoerde step. Niet harder dan de wet toestaat, hè.',
       'Volume omhoog, raampjes open. Het is zomer en de beat is van ons.',
       'Dit is een plaat voor de fatbike. Hou je stuur vast, hou je pet op.',

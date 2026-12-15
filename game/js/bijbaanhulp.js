@@ -40,7 +40,7 @@ export function boerLoonwerk(soort, netjes) {
 export function boerHulpWaarom(st = {}) {
   if (!((st.naast ?? 99) <= BOER_HULP.bereik)) return 'Rijd mee op de trekker om te helpen.';
   if (st.soort === 'rit') return !st.laden ? 'De kar is geladen: rij mee naar de afnemer.' : st.meeLaden ? 'Je laadt al mee.' : null;
-  if (st.soort === 'rijen') return st.bijgesteld ? 'De machine staat voor deze klus al goed.' : null;
+  if (st.soort === 'rijen') return st.bijgesteld ? 'De machine staat voor deze ronde al goed.' : null;
   return 'Er is nu niets te helpen.';
 }
 

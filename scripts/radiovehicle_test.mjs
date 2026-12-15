@@ -81,7 +81,7 @@ ok(radioKindOf(null) === null, 'geen voertuig, geen soort');
 const pick = (id, open = open0, mem = {}) => vehicleChannel(radioKindOf(catalog.find((c) => c.id === id).v), open, mem).channel;
 ok(['trekker', 'maaidorser', 'quad', 'laadmachine'].every((id) => pick(id) === 'wierde'), 'trekker en landbouwmachine: Wierde Radio');
 ok(['sport', 'suv', 'taxi'].every((id) => pick(id) === 'nachtjazz'), 'sportwagen, suv en taxi: Nachtjazz Radio');
-ok(['fatbike', 'scooter', 'brommer', 'motor', 'tokkie-auto', 'gokart'].every((id) => pick(id) === 'tokkie'), 'fatbike, step, brommer, motor en opgevoerde auto: Tokkie Beats');
+ok(['fatbike', 'scooter', 'brommer', 'motor', 'tokkie-auto', 'gokart'].every((id) => pick(id) === 'tokkie'), 'fatbike, step, brommer, motor en opgevoerde auto: Bonkbeats');
 ok(['bus', 'midibus', 'trein'].every((id) => pick(id) === 'gmusic'), 'bus en trein: G-Music');
 ok(['heli', 'plane'].every((id) => pick(id) === 'gmusic'), 'helikopter en vliegtuig: G-Music');
 ok(['police', 'ambulance', 'politiepaard'].every((id) => pick(id) === null), 'politie en ambulance: de wereldradio blijft (de bestaande regels)');

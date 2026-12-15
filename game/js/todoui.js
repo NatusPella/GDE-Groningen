@@ -258,7 +258,7 @@ function heldHtml(world, extra) {
     const open = e && !e.done ? [...e.challenges.map((c) => c.name), ...e.missions.map((m) => m.title)] : [];
     const tekst = open.length
       ? `Nog te doen voor de aftiteling: ${open.join(', ')}. Een overgeslagen missie telt pas als je hem alsnog haalt.`
-      : 'Speel missies opnieuw als klus voor een betere medaille, verdien bij met een bijbaantje of zoek wat er nog verstopt ligt.';
+      : 'Speel missies opnieuw voor een betere medaille, verdien bij met een bijbaantje of zoek wat er nog verstopt ligt.';
     return `<section class="ds-z-kaart sp-held sp-held--leeg" aria-label="Het verhaal"><header class="ds-z-kaart__kop"><h2 class="ds-z-kaart__titel">Het verhaal</h2></header>` +
       `<div class="sp-held__tekst"><h3 class="sp-held__titel">${esc(sv.title)}</h3><p class="sp-held__lead">${esc(tekst)}</p><div class="sp-actie"><button type="button" class="ds-z-knop" data-todo-view="alles">Alles te doen${e && e.credits ? '' : ''}</button>` +
       `${e && e.credits ? '<button type="button" class="ds-z-link" data-story-credits>Aftiteling bekijken</button>' : ''}</div></div></section>`;
