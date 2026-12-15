@@ -6,6 +6,12 @@ Regels per werkstroom, nog niet in `CHANGELOG.md`. De coördinator zet ze bij de
 
 - Releases en tooling, niet voor spelers zichtbaar: de releasegate gebruikt een groene CI-run op dezelfde commit als bewijs voor de statische fase en draait lokaal alleen de wereldtests en de audits die CI niet dekt (voorheen 54 minuten achter elkaar); de statische fase en de wereldfase draaien tegelijk, terwijl perf, beeld en de verhaaltest exclusief blijven. Nieuw is `release_gate.mjs --stage=ci` voor op `ci/integratie`: het bewijs per commit bewaren en de review van alleen die merge klaarzetten. Bewijs geldt voor precies één commit en zonder bewijs valt de gate terug op de volledige lokale suite. De verplichte AI-review op de releasecommit blijft. Zie docs/RELEASEGATE.md.
 
+## Releasegate: bewijs van eerdere commits, stille perf-meting en hervatten (v072-s03-releasesnelheid, ADR 0072)
+
+- Releases en tooling, niet voor spelers zichtbaar: de releasegate neemt world, perf en elke beeldeenheid over uit een eerdere groene meting als het verschil met die commit de fase niet raakt (een menu, geluid, docs of een scene draait geen wereld en perf opnieuw en van het beeld alleen de basisset en de geraakte groep); `--verify` rekent dat na en keurt het rapport rood als een geraakt bestand het bewijs ongeldig maakt. Bestanden die de data niet kent raken alles.
+- De perf-meting weigert met de PID's als er een Electron van het spel, een zwaar node-script of een bouwer draait, of als de CPU boven 15% zit (`--perf-wacht=<min>` wacht); geen nooduitgang, de norm is niet versoepeld. Perf-bewijs hergebruikt de gate alleen van een meting op een stille machine.
+- `--stage=auto` toont vooraf wat draait en wat overgeslagen wordt, met reden en een tijdschatting; `--resume` hervat een onderbroken run en slaat groene fasen over; het reviewpakket start naast static en world zodat de reviewers kunnen beginnen terwijl perf en beeld meten.
+
 ## Bezit en voetbal (v072-bezit-voetbal)
 
 - Bezit: een pand van een medespeler krijgt in de wereld nu ook een paal met een bord "Van <naam>" in zijn kleur, net als een perceel van een medespeler (#1100).

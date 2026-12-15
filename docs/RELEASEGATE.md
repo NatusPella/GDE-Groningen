@@ -144,6 +144,92 @@ en 0 minuten voor wat `--stage=ci` al op die SHA bewezen had). Met bewijs per SH
 beeld (20 tot 40 min), de verhaaltest en de review van de delta: grofweg een uur. Zonder `--stage=ci`-bewijs blijft world (89 min) de
 bepalende post bij een release die de wereld raakt; die draait dan wel naast static.
 
+## Nog sneller: bewijs van een eerdere commit, een stille perf-meting en hervatten (ADR 0072)
+
+Eigenaarseis voor 0.72.0: releases veel sneller. ADR [0072](../.specs-fire/standards/adr/0072-gate-bewijs-van-eerdere-commits-en-stille-perfmeting.md)
+bouwt voort op het bewijs per SHA. **Zonder `--geen-delta` doet `--stage=auto` het volgende; met `--plan` zie je het vooraf.**
+
+### Eén opdracht, met plan en tijdschatting
+
+```
+node scripts/release_gate.mjs --stage=auto --from=<vorige tag> [--resume] [--geen-delta] [--perf-wacht=<min>]
+node scripts/release_gate.mjs --plan --from=<vorige tag>      # dezelfde tabel, zonder iets te draaien
+```
+
+Vóór de eerste fase staat in de uitvoer een `Plan van deze run`: per fase en per beeldeenheid of het **draait** of **overgeslagen is met
+bewijs van een eerdere commit**, met de reden, de basis-SHA en een tijdschatting (standaardduren uit 0.71.0, of de eerder gemeten
+duur). Die schatting is een schatting, geen meting.
+
+### Wat telt als bewijs van een eerdere commit
+
+Een versgemeten PASS van world, perf of een beeldeenheid gaat naar `<GDE_RELEASE_DIR>/fase-bewijs/<sha>.json` (buiten git). Een latere
+run neemt hem over als al het volgende klopt:
+
+| Voorwaarde | Waarom |
+|---|---|
+| het bewijs staat op een **voorouder** van HEAD en de werkboom is schoon | het verschil is dan een echt git-verschil |
+| `basis..HEAD` bevat geen bestand dat de fase raakt (`scripts/release/fase-afhankelijkheid.json` plus de patronen van het planstelsel) | anders is het bewijs niet meer van toepassing |
+| dezelfde gebouwde wereld (vingerafdruk van paden en groottes) | de wereld staat niet in git |
+| voor perf en beeld dezelfde machine, voor perf een meting mét stille-machine-controle, niet ouder dan 14 (perf) of 30 dagen | fps en beeld hangen aan de machine |
+
+Een bestand dat de data niet kent, raakt **alles**: de afhankelijkheidsdata kan de gate alleen sneller maken door bekende veilige bestanden
+vrij te geven, nooit losser. Elk bestand van de gate zelf (`release_gate.mjs`, `scripts/release/*`, de testrunners) raakt alle fasen.
+
+**Beeld per eenheid.** De beeldfase kent zes eenheden: `visual/sweep`, `visual/ui`, `visual/readme`, `visual/camerapunten` en de groepen
+`eerste-set` en `momenten` van de beeldregressie. Per eenheid:
+
+| Wijziging | Gevolg |
+|---|---|
+| alleen docs, tests, changelog, audio (`game/audio`, `game/js/sfx`) | geen beeldeenheid raakt; alleen de **vaste basisset** draait (`camerapunten` en `beeldregressie/eerste-set`) |
+| een scenebestand (`scripts/ui/beeldregressie_*_scenes.js`) of `game/js/bigmoment.*` | alleen die beeldregressiegroep, plus de basisset |
+| elk ander spelbestand (`game/...`), de wereld, het beeldharnas | alle eenheden |
+
+De beeldregressie draait dan met een ingekorte `--groep=`. Een beeldset zonder eenheid in de data draait altijd. Een statische
+import-analyse is niet gebruikt: de bootgrafiek van `main.js` bereikt 2185 van de 2232 bestanden in `game/js` (gemeten 15-12), dus elke
+module raakt elke scène.
+
+**Narekenen.** Elke hergebruikte fase of eenheid draagt `bewijs: {soort: 'delta', commit: <basis>}` in het rapport en in
+`release/gate-bewijs.json`. `--verify` (ook in `release.yml`, `fetch-depth: 0`) rekent `basis..gatecommit` opnieuw uit en maakt het rapport
+**rood** als een geraakt bestand het bewijs ongeldig maakt of het verschil niet na te rekenen is. Static komt niet op delta-bewijs (dat is
+het CI-bewijs per SHA van 0071) en de review blijft op de releasecommit.
+
+`--geen-delta` draait alles; `--force=perf` (of `world`, `visual`, een eenheid of `alles`) dwingt één fase of eenheid af.
+
+### Perf alleen op een stille machine
+
+Vóór de eigen perf-meting draait `scripts/release/perf_preflight.mjs` (los te draaien: `node scripts/release/perf_preflight.mjs [--json]
+[--wacht=<min>]`, exit 0 stil, 1 niet stil, 2 niet te lezen). De gate weigert, met een SKIP (onvolledig) en de PID's in het rapport, als:
+
+- er een Electron van het spel draait (de Electron in `desktop/node_modules/electron/dist`, een gebouwde GDE-app, of een Electron zonder leesbaar pad);
+- er een zwaar node-script draait (perf, test_all, run_tests, release_gate, sweep, beeldregressie, ui_shots, wereldbouw en -audits, trailer, spelbot, testbank) of een
+  bouwer of encoder (ffmpeg, esbuild, cargo, gradle, java, msbuild, 7z, blender);
+- de gemiddelde CPU over drie vensters van een seconde boven **15%** zit;
+- de processenlijst niet te lezen is (dan is stilte niet bewezen).
+
+De gate zelf, zijn voorouders en zijn kinderen tellen niet mee; de Electron-apps van de gebruiker (editor, chat) alleen via de CPU-meting.
+`--perf-wacht=<min>` blijft proberen tot de machine stil is. Er is **geen nooduitgang** en de norm en baseline in `perf_gate.mjs`
+zijn niet aangeraakt. Een perf-uitslag met `rust: true` in het bewijs is de enige die later hergebruikt mag worden. Een relatieve norm met
+een ijkrun is als voorstel uitgewerkt in ADR [0073](../.specs-fire/standards/adr/0073-relatieve-perfnorm-met-ijkrun.md), eerst meten, niet besloten.
+
+### Hervatten en het reviewpakket vroeg
+
+- Elke fase die klaar is schrijft een checkpoint (`<run>/fasen/<fase>.json`). `--stage=auto --resume` hervat de nieuwste run van dezelfde commit
+  (schone werkboom) en neemt alleen een PASS over met dezelfde `--from`. De review is nooit te hervatten. Een gewijzigde commit begint opnieuw.
+- Het reviewpakket start naast static en world (niet na perf en beeld): de reviewers kunnen beginnen terwijl de exclusieve fasen meten. Het
+  beeldreviewpakket komt er achteraf bij. `--finalize` en de triage zijn ongewijzigd.
+- `--stage=ci` bewaart ook de wereldfase als fase-bewijs, zodat een latere release die de wereld niet raakte hem kan overnemen.
+
+### Wat dit oplevert (geschat, niet gemeten)
+
+| Situatie | Voorheen | Nu (schatting) |
+|---|---|---|
+| fix in menu, geluid, docs of een scene, bewijs aanwezig | static 54 + world 90 + perf 75 + beeld 65 + review | static met CI-bewijs ca. 15 (naast world, dat overgeslagen wordt), perf overgeslagen, beeld ca. 20 tot 35 (basisset plus geraakte groep), review naast de run |
+| wijziging aan de wereld, renderer of de gate | alles | alles, nu parallel en met vroeg reviewpakket (ca. 54 + 75 + 65 wordt max(54, 90) + 75 + 65) |
+| onderbroken run | helemaal opnieuw | alleen de ontbrekende fasen (`--resume`) |
+
+De eerste release na deze wijziging heeft nog geen bewijs en draait volledig; die run bouwt het bewijs voor de volgende. De werkelijke winst
+volgt uit de eerste run; de coördinator zet die cijfers in dit document.
+
 ## De AI-reviewlus (het belangrijkste nieuwe deel)
 
 De gate zelf is deterministisch; het oordeel over "is dit goed" doet AI. Dat gaat in vaste
@@ -395,7 +481,10 @@ design system, regels en review, die daarvoor niet structureel werden gecontrole
 | `scripts/release/ownerreview.mjs` | de eigenaar-review: eisen aan `release/owner-review.json` (20 screenshots, feedback verwerkt) |
 | `scripts/release/stages.mjs` | pure plan- en verdictlogica (getest zonder Electron) |
 | `scripts/release/ci_evidence.mjs` | bewijs per SHA: groene CI-run op dezelfde commit, de lokale rest naast CI, het bewijs van `--stage=ci` (ADR 0071) |
-| `scripts/release/fasen_run.mjs` | parallelle en exclusieve fasen met stubs te testen (ADR 0071) |
+| `scripts/release/fasen_run.mjs` | parallelle en exclusieve fasen, vroeg reviewpakket en checkpoints, met stubs te testen (ADR 0071, 0072) |
+| `scripts/release/delta_bewijs.mjs` | bewijs van een eerdere commit per fase en beeldeenheid, narekenen bij `--verify`, hervatten, wereldvingerafdruk, tijdschatting (ADR 0072) |
+| `scripts/release/fase-afhankelijkheid.json` | welke bestanden welke fase of beeldeenheid raken (neutraal, eigen, kern); onbekend raakt alles |
+| `scripts/release/perf_preflight.mjs` | de stille-machine-controle voor de perf-meting: weigert met PID's (ADR 0072) |
 | `scripts/release/perf_gate.mjs` | norm- en baselinevergelijking voor perf |
 | `scripts/release/visual_gate.mjs` en `contactsheet.mjs` | beeldchecks, baseline, contactbladen en reviewpakket |
 | `scripts/release/visual-sets.json` | welke bestaande QA-rondes de beeldfase draait (met vaste argumenten en tijdlimiet) |
@@ -413,6 +502,8 @@ design system, regels en review, die daarvoor niet structureel werden gecontrole
 ```
 node scripts/release_gate_test.mjs
 node scripts/release_ci_bewijs_test.mjs
+node scripts/release_delta_test.mjs
+node scripts/perf_preflight_test.mjs
 node scripts/release_perf_test.mjs
 node scripts/release_visual_test.mjs
 node scripts/release_findings_test.mjs
