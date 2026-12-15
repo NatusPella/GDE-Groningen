@@ -1,18 +1,18 @@
 // 1+1=3 (#492): met meer spelers levert een groep meer op, en elk lid krijgt daar zelf
 // ook meer van. De regel is bewust simpel en puur: elke extra deelnemer geeft 50% meer
-// voor iedereen, tot een maximum van 3x per persoon. Daarboven groeit alleen het totaal
-// nog mee (het aantal spelers is in theorie onbeperkt; de host en de verbinding bepalen
-// de praktische grens). Geen random, geen DOM, geen opslag.
+// voor iedereen, tot een maximum van 1,5x per persoon (besluit #1648, 0.72: elke speler
+// verdient zijn eigen norm, de groepsbonus is tempo en geen extra geld). Daarboven groeit
+// alleen het totaal nog mee (het aantal spelers is in theorie onbeperkt; de verbinding
+// bepaalt de praktische grens). Geen random, geen DOM, geen opslag.
 //
 // De factor gaat over het bedrag dat een speler zou krijgen; de eigen loopbaanfactor van
 // die speler komt daar nog overheen. Zo krijgt een gast met een hoger niveau nog steeds
 // zijn eigen voordeel.
 
 export const GROEPSBONUS_PER_SPELER = 0.5;
-export const GROEPSBONUS_MAX = 3;
+export const GROEPSBONUS_MAX = 1.5;
 
-// De factor voor één speler bij `aantal` deelnemers. 1 speler = 1x, 2 = 1,5x, 3 = 2x,
-// 4 = 2,5x, 5 of meer = 3x.
+// De factor voor één speler bij `aantal` deelnemers. 1 speler = 1x, 2 of meer = 1,5x.
 export function groepsbonus(aantal) {
   const n = Math.max(1, Math.floor(Number(aantal) || 1));
   return Math.min(GROEPSBONUS_MAX, 1 + GROEPSBONUS_PER_SPELER * (n - 1));
@@ -29,8 +29,8 @@ export function metGroepsbonus(bedrag, aantal) {
 // speler een eigen loopbaanfactor heeft) die er apart bij, met het totaal. Presentatie: de bedragen
 // komen van de aanroeper, zodat er precies staat wat er is uitbetaald.
 // #811: dezelfde regel in één zin, voor de wachtkamer en de startkaart (naast de volledige uitleg).
-export const GROEPSBONUS_KORT = '1+1=3: elke extra speler geeft iedereen 50% meer loon, tot 3×.';
-export const GROEPSBONUS_UITLEG = 'Samen spelen levert meer op: elke extra speler geeft iedereen 50% meer loon, tot 3× per persoon.';
+export const GROEPSBONUS_KORT = '1+1=3: met een tweede speler krijgt iedereen 50% meer loon, nooit meer dan 1,5×.';
+export const GROEPSBONUS_UITLEG = 'Samen spelen levert meer op: met een tweede speler krijgt iedereen 50% meer loon, nooit meer dan 1,5× per persoon.';
 export function bonusDelen(basis, aantal, totaal = null, niveau = 0) {
   const b = Math.max(0, Math.round(Number(basis) || 0));
   const f = groepsbonus(aantal);

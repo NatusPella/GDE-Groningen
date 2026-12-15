@@ -7,14 +7,14 @@ import * as G from '../game/js/groepsbonus.js';
 let n = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { console.log('FAIL', naam, '\n  ', e.message); process.exitCode = 1; } };
 
-t('de factor groeit per deelnemer en stopt op 3x', () => {
+t('de factor groeit per deelnemer en stopt op 1,5x', () => {
   assert.equal(G.groepsbonus(1), 1);
   assert.equal(G.groepsbonus(2), 1.5);   // 1+1=3: twee spelers, elk 1,5x
-  assert.equal(G.groepsbonus(3), 2);
-  assert.equal(G.groepsbonus(4), 2.5);
-  assert.equal(G.groepsbonus(5), 3);
-  assert.equal(G.groepsbonus(10), 3);
-  assert.equal(G.groepsbonus(999), 3);
+  assert.equal(G.groepsbonus(3), 1.5);   // #1648: het plafond per persoon is 1,5x
+  assert.equal(G.groepsbonus(4), 1.5);
+  assert.equal(G.groepsbonus(10), 1.5);
+  assert.equal(G.groepsbonus(999), 1.5);
+  assert.equal(G.GROEPSBONUS_MAX, 1.5);
 });
 
 t('geen deelnemer of rare invoer telt als één', () => {
@@ -28,7 +28,7 @@ t('geen deelnemer of rare invoer telt als één', () => {
 t('het bedrag is in hele euro\'s en nooit negatief', () => {
   assert.equal(G.metGroepsbonus(100, 1), 100);
   assert.equal(G.metGroepsbonus(100, 2), 150);
-  assert.equal(G.metGroepsbonus(100, 3), 200);
+  assert.equal(G.metGroepsbonus(100, 3), 150, 'een derde speler geeft niet meer per persoon');
   assert.equal(G.metGroepsbonus(101, 2), 152);
   assert.equal(G.metGroepsbonus(0, 4), 0);
   assert.equal(G.metGroepsbonus(-50, 4), 0);
@@ -62,13 +62,13 @@ t('#685: de uitslag splitst basis, groepsfactor en het eigen niveau', () => {
   assert.match(d.tekst, /totaal €120/);
   // zonder niveau-factor geen loos "niveau"-deel; het totaal valt terug op de groepsregel
   const z = G.bonusDelen(100, 3);
-  assert.equal(z.totaal, 200);
+  assert.equal(z.totaal, 150);
   assert.doesNotMatch(z.tekst, /niveau/);
   const solo = G.bonusDelen(50, 1);
   assert.equal(solo.totaal, 50);
   assert.match(solo.tekst, /groep x1,0/);
-  assert.match(G.GROEPSBONUS_UITLEG, /elke extra speler geeft iedereen 50% meer/);
-  assert.match(G.GROEPSBONUS_UITLEG, /tot 3/);
+  assert.match(G.GROEPSBONUS_UITLEG, /met een tweede speler krijgt iedereen 50% meer/);
+  assert.match(G.GROEPSBONUS_UITLEG, /nooit meer dan 1,5/);
 });
 
 t('#685: sidejobs, missies en het netwerk gebruiken dezelfde uitsplitsing', () => {

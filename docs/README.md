@@ -364,6 +364,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | Besluiten die de agents bij 0.72.0 namen volgens de triagevoorstellen, per squad, met reden en test. |
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | De besluiten die voor release 0.72.0 zijn genomen, per issue met de reden en wat is afgewezen; elk pakket heeft een eigen kopje (S14: twee startschermen, Bonkbeats, bijbaan of klus, het eerste wapen). |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0, per pakket een eigen kopje; komt bij de release onder [Unreleased]. |
+| [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Changelogregels voor 0.72.0 per agent, die de coördinator bij de release overneemt in CHANGELOG.md. |
+| [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | De besluiten die agents zelf namen voor 0.72.0 (geldnorm per speler en groepsbonus, kast per speler, slapen en speluren), met reden en afgewezen keuzes. |
 | [CANON-BESLUITEN-13-12.md](<CANON-BESLUITEN-13-12.md>) | De vijftien canonbesluiten van de eigenaar van 13-12 (kraak op stap 222, Tessa van het erf, Mem als oma, Jelle eerlijke concurrent, de eindes, verzonnen namen) en waar ze zijn doorgevoerd. |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0 (Levende stad, Personages die leven, kwaliteitsmachine), per branch, met de Samen-spelen-regel. |
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | De besluiten die voor release 0.72.0 zijn genomen, per issue met de reden en wat is afgewezen (Samen spelen: gast koopt, gelijkspel, kickstemming bij een afwezige gastheer, Iedereen stoppen, overdracht, overgangsscènes). |

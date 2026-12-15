@@ -8,13 +8,13 @@ let n = 0;
 const t = (naam, f) => { f(); n++; console.log('ok ' + naam); };
 const U = [{ slot: 1, naam: 'Iris', kleur: '#5bd6a0', vorm: 'ster', tijd: '3:12' }, { slot: 0, naam: 'Sem', kleur: '#4fb3ff', vorm: 'cirkel', tijd: '3:20' }, { slot: 2, naam: 'Tijn', kleur: '#f2b134', vorm: 'plus', tijd: '3:41' }];
 
-t('de groepsbonus komt uit groepsbonus.js: 3 spelers is 2x, het bedrag klopt', () => {
+t('de groepsbonus komt uit groepsbonus.js: 3 spelers is 1,5x (plafond #1648), het bedrag klopt', () => {
   const g = beloningGegevens({ titel: 'Race', uitslag: U, mijnSlot: 0, basis: 180 });
-  assert.equal(g.factor, groepsbonus(3)); assert.equal(g.totaal, 360); assert.equal(g.bonus, 180);
+  assert.equal(g.factor, groepsbonus(3)); assert.equal(g.totaal, 270); assert.equal(g.bonus, 90);
 });
 t('alleen jouw eigen bedrag staat op de kaart, van de anderen alleen plek en naam', () => {
   const h = beloningHtml(beloningGegevens({ titel: 'Race', uitslag: U, mijnSlot: 0, basis: 180, punten: 40 }));
-  assert.match(h, /€.360/); assert.match(h, /Opgeslagen in <b>jouw<\/b> spel/); assert.match(h, /\+ 40 punten/); assert.match(h, /JIJ/);
+  assert.match(h, /€.270/); assert.match(h, /Opgeslagen in <b>jouw<\/b> spel/); assert.match(h, /\+ 40 punten/); assert.match(h, /JIJ/);
   assert.equal((h.match(/ds-z-bon__totaal/g) || []).length, 1, 'één bon: die van jou');
 });
 t('wie meekeek staat in één zin en krijgt geen bon', () => {

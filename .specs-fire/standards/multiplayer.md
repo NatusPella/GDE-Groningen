@@ -139,10 +139,10 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   late instap bij race, kluisklus of timer (een J later dan 15 s telt niet).
 - Meedoen geeft de volledige beloning en de eigen verhaalstap; nee of wegvallen
   geeft niets.
-- **1+1=3** (ADR 0020): elke extra deelnemer geeft elk lid 50% meer loon, tot 3× per
-  persoon (`GROEPSBONUS_PER_SPELER` 0,5 en `GROEPSBONUS_MAX` 3,
-  `game/js/groepsbonus.js:11-12`); daarboven groeit alleen het totaal. Het aantal spelers
-  is niet cap-based begrensd; de host en de verbinding bepalen de praktische grens. Solo
+- **1+1=3** (ADR 0020): een tweede deelnemer geeft elk lid 50% meer loon, nooit meer dan 1,5× per
+  persoon (`GROEPSBONUS_PER_SPELER` 0,5 en `GROEPSBONUS_MAX` 1,5, besluit #1648;
+  `game/js/groepsbonus.js:12-13`); daarboven groeit alleen het totaal. Het aantal spelers
+  is niet cap-based begrensd; de verbinding bepaalt de praktische grens. Solo
   blijft factor 1.
 
 ## Overdracht
