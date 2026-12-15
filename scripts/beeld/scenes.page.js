@@ -147,11 +147,11 @@ async function bsMain() {
       const S = await import('/js/sitspots.js');
       const zoek = S.seatsNear(player.x, player.y, a.straal || 30, { w: world, b: player });
       const plek = zoek.find((q) => (!a.soort || q.kind === a.soort) && !S.seatBusy(world, q, player, player));
-      if (!plek) throw new Error('geen vrije zitplek' + (a.soort ? ' van soort ' + a.soort : '') + ' binnen ' + (a.straal || 30) + ' m');
+      if (!plek) { const per = {}; for (const q of zoek) per[q.kind] = (per[q.kind] || 0) + 1; throw new Error('geen vrije zitplek' + (a.soort ? ' van soort ' + a.soort : '') + ' binnen ' + (a.straal || 30) + ' m; wel: ' + JSON.stringify(per)); }
       placePlayer(plek.x - Math.cos(plek.angle) * 1.1, plek.y - Math.sin(plek.angle) * 1.1);
       await rustig();
       await press('e', 3); await wacht(a.na || 90);
-      if (!player.zit) throw new Error('niet gaan zitten: ' + plek.kind);
+      if (!player.zit) throw new Error('niet gaan zitten: ' + plek.kind + ' (' + plek.id + ', afstand ' + Math.hypot(plek.x - player.x, plek.y - player.y).toFixed(2) + ' m, bezet: ' + S.seatBusy(world, plek, player, player) + ')');
     },
     gezicht: async (a) => {
       const CH = await import('/js/cutscenehost.js');
