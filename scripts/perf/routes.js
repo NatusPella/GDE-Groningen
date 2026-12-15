@@ -193,11 +193,15 @@ async function run(name, setup, move, teardown, opts = {}) {
   console.error('[perf-mark] start ' + name + ' ' + Date.now());
   if (window.__hitch) window.__hitch.reset();
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
+  // PERF_HITCH_MS: leg elk beeld vanaf zoveel ms vast (gap of werk) met de zwaarste onderdelen, niet alleen de 40 laatste haperingen
+  const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs }); } });
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));
   if ((window.__perfHeapProf || '').split(',').includes(name)) console.log('[heapprof] ' + Math.min(DURR - 2000, 15000) + (window.__perfHeapAll ? '' : ' live'));
   const canvasFrames0 = SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null;
   const probe = streamProbe();
-  await sleep(DURR);
+  // PERF_DYNLOG: de adaptieve stand (simLevel, renderschaal) elke 3 s, om te zien of een route in het begin nog niet is teruggeschaald
+  const dynLog = []; const dynIv = window.__perfDynLog ? setInterval(() => dynLog.push([Math.round((performance.now() - t0) / 1000), window.__simLoad ? window.__simLoad.level() : null, window.__gfxDyn ? window.__gfxDyn.scale : null, r.getPixelRatio()]), 3000) : 0;
+  await sleep(DURR); clearInterval(dynIv);
   const res = H.stop();
   res.stream = probe.stop();
   res.stream.canvasFrames = [canvasFrames0, SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null]; // the link guard of scene3d.js only works after 600
@@ -219,6 +223,8 @@ async function run(name, setup, move, teardown, opts = {}) {
     const hs = window.__hitch.summary();
     out.hitch = { sections: hs.sections, peaks: hs.peaks, over50: hs.over50, over100: hs.over100, slow: hs.slow.slice(0, 25), programs: hs.programs.slice(0, 20).map((q) => q.name) };
   }
+  if (dynLog.length) out.dynLog = dynLog;
+  if (hitchAll.length) out.hitchAll = hitchAll;
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
   if (window.__perfDiag) { out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }
