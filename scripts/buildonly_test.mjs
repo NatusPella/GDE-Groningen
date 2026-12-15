@@ -44,6 +44,12 @@ const KEEP = {
   'stoplichtsprint.js': 'stoplichtsprint (#1155, pakket 2): de regels van de dragrace als pure logica (scripts/stoplichtsprint_test.mjs); de activiteit met route, lichten en camera volgt',
   'zomeravondreeks.js': 'Zomeravondreeks (#1155, pakket 2): de ladder van vijf races als data en pure regels (scripts/zomeravondreeks_test.mjs); de routes zijn nog niet getekend, de koppeling volgt',
   'storysteps_loopbanen.js': 'plan van de twintig loopbaandiensten (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
+  'fotodoel.js': 'foto als speldoel (#1678, #1685): wat een foto vertelt als pure regels (scripts/fotodoel_test.mjs); de koppeling met de fototoestel-UI volgt',
+  'phonediensten.js': 'telefoondiensten (#1685): auto, boot, heli en taxi laten komen als pure plannen (scripts/phonediensten_test.mjs); de koppeling met de telefoon volgt',
+  'recordsbord.js': 'records van medespelers (#1672): pure regels, de aanroeper en het protocolkanaal volgen (scripts/recordsbord_test.mjs)',
+  'thermiek.js': 'thermiekbellen (#1693): lift en wijzer als pure functie van plek, speldag en uur (scripts/thermiek_test.mjs); de aansluiting op de vliegmodellen volgt',
+  'werkcruise.js': 'werkcruise (#1633): de trekker houdt de werksnelheid vast als pure regel per speler (scripts/werkcruise_test.mjs); de aansluiting op de voertuiglus volgt',
+  'wijkklussen.js': 'klussenbord per wijk (#1671): pure regel op districtAt (scripts/wijkklussen_test.mjs); de aansluiting op het klussenbord volgt',
 };
 
 // Het rapport gaat via een tijdelijk bestand, niet via stdout: op de Linux-runner kwam de pijp
