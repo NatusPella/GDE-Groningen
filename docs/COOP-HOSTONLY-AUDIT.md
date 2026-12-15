@@ -54,6 +54,8 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 120 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (178 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 121 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (181 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
+
+3 nieuwe rolcontroles bij integratie-0.74 (#1697): `multiplayervoorspel.js` (2) en `coopclient.js` (1) kiezen alleen of de gast zijn eigen lopen voorspelt; het is geen hostrecht en geen privilege, elke gast doet het voor zichzelf.
