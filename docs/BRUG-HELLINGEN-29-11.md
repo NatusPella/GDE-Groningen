@@ -17,6 +17,8 @@ veranderd, blijft zoals hij is). `profiel: "straat"` legt de weg op straatniveau
 node: `setBridgeFixes`) en `tileworld.js attachProfiles` past het toe als de weg met zijn tegel binnenkomt (ook voor een weg zonder rij in de HEIGHTS-sectie). De wereld wordt niet
 herbouwd, saves bewaren geen hoogtes. In `?terrain`-modus (de AHN-profielen, uit in het spel) wordt het bestand niet toegepast.
 
+Let op (15-12): de gid's zijn volgnummers van de wereldbouw en schuiven mee als de bouw meer of minder wegen levert; bij de wereld van 15-12 zijn alle twaalf +809 verschoven (het hefbrugdek is nu 20027246). Na een nieuwe wereldbouw: draai `node scripts/bridge_fixes_test.mjs` en schuif de gid's op als er "0 of 12" staat. De getallen hieronder zijn die van 29-11.
+
 Nu erin (12 wegen): het dek van de hefbrug (20026437), de twee splitsstukken (20026692, 20026693), de vier fiets- en voetdekken (20026469, 20026694, 20026843, 20026860) en de
 aanlopen die de oude oprit droegen (20026434, 20026695, 20026697 oost; 20026650, 20026656 west). Alles ligt op straatniveau, op elke knoop is de hoogte gelijk.
 

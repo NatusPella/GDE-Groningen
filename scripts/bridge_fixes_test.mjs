@@ -63,7 +63,7 @@ else {
   const raw = await auditWorld(world, { fixes: false });
   const fixed = await auditWorld(world, { fixes: true });
   ok('the fixes find their ways in the world', fixed.applied === file.fixes.length, `${fixed.applied} of ${file.fixes.length}`);
-  ok('before: the lift bridge deck is too steep (the measurement the fixes were written on)', raw.steep.some((f) => f.gid === 20026437 && f.grade > 0.1));
+  ok('before: the lift bridge deck is too steep (the measurement the fixes were written on)', raw.steep.some((f) => f.gid === 20027246 && f.grade > 0.1));
   ok('after: no fixed bridge is steep, a stub or a rider left', ![...fixed.steep, ...fixed.stubs, ...fixed.riders].some((f) => file.fixes.some((x) => x.gid === f.gid)));
   ok('the list of what is left only shrinks (steep <= 1, riders <= 6)', fixed.steep.length <= 1 && fixed.riders.length <= 6, `steep ${fixed.steep.length}, riders ${fixed.riders.length}`);
   // the heights at every joint of the bridge agree (all at street level)

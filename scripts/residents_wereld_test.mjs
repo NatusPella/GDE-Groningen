@@ -45,12 +45,13 @@ ok(near >= roster.filter((r) => r.work).length * 0.8, 'werk ligt bij het huis in
 console.log(`  ${roster.length} bewoners, ${roster.filter((r) => r.work).length} met werk`);
 
 // 2 dag 4 = maandag: bewoners nemen wandelaars over en lopen naar hun rooster
-for (const [label, hour] of [['ochtendspits 08.00', 8], ['lunch 12.30', 12.5], ['avond 20.30', 20.5]]) {
+// 's avonds lopen er minder wandelaars om over te nemen (op de verse wereld van 15-12: nul in 120 s, acht in 360 s): die ronde duurt 3 keer zo lang
+for (const [label, hour, mul] of [['ochtendspits 08.00', 8, 1], ['lunch 12.30', 12.5, 1], ['avond 20.30', 20.5, 3]]) {
   const stats = R.pedRhythmStats();
   const before = { claims: stats.resClaims, trips: stats.resTrips };
   const w = makeWorld(hour, 4);
   const seen = new Map();
-  for (let t = 0; t < TT; t += DT) {
+  for (let t = 0; t < TT * mul; t += DT) {
     virtueleMs = t * 1000; w.time = t; w.dayNight.hour = hour;
     TL.updateTrafficLights(DT, w);
     P.updatePedestrians(DT, w);
@@ -64,7 +65,7 @@ for (const [label, hour] of [['ochtendspits 08.00', 8], ['lunch 12.30', 12.5], [
     const nav = p.nav; const dest = nav && ((nav.route && nav.route.dest) || nav.pending);
     if (!dest || dest.kind === 'street') continue;
     total++;
-    const b = RES.residentBlock(roster[id], hour, 4);
+    const b = RES.residentBlock(roster[id], hour, 1); // kalenderdag 4 is een maandag (weekdayOfGameDay(4) === 1), zoals de wandelaars rekenen
     if (b && Math.hypot(b.place.x - dest.x, b.place.y - dest.y) < 2) match++;
   }
   console.log(`  ${label}: ${claims} bewoners overgenomen, ${trips} bestemmingen uit het rooster; ${match}/${total} routes eindigen op de rooster-plek`);

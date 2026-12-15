@@ -140,9 +140,14 @@ export async function auditFlatBridges(map, { roadsOf }) {
         const dx = O.pts[j + 1][0] - O.pts[j][0], dy = O.pts[j + 1][1] - O.pts[j][1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, hs = surfaceHalfWidth(O);
         const x = O.pts[j][0] + dx * h.u, y = O.pts[j][1] + dy * h.u;
         let blocked = 0, cells = 0;
+        // Gevelsmalling (F4a) knipt een straat in stukken met een eigen breedte: een cel telt alleen als hij op het echte
+        // loopvlak ligt van een stuk van deze straat, niet in de breedte van het ene stuk naast het smallere volgende.
+        const pieces = map.roadsNear(x, y, 22).filter((q) => q !== B && !q.bridge && !q.tunnel && !(q.z && q.z.some((v) => Math.abs(v) > 0.3)) && (q === O || (q.name && q.name === O.name && q.cat === O.cat)));
+        const onSurface = (px, py) => pieces.some((q) => { const hq = surfaceHalfWidth(q) - 0.4; for (let k = 0; k < q.pts.length - 1; k++) if (closestPointOnSegment(px, py, q.pts[k][0], q.pts[k][1], q.pts[k + 1][0], q.pts[k + 1][1]).dist2 <= hq * hq) return true; return false; });
         for (let s = -14; s <= 14; s += 0.5) for (let o = -hs + 0.4; o <= hs - 0.4; o += 0.5) {
           const px = x + ux * s - uy * o, py = y + uy * s + ux * o;
           if (map.inWaterRaw && map.inWaterRaw(px, py)) continue;
+          if (!onSurface(px, py)) continue;
           cells++;
           const p = resolveRailings(px, py, 0.35, map);
           if (Math.hypot(p[0] - px, p[1] - py) > 0.02) blocked++;
