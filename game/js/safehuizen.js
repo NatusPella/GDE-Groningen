@@ -15,6 +15,7 @@
 // Niet door een mens in beeld bekeken.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as G from './gebieden.js';
+import { safehuisDoelen, safehuisDoelHook } from './dagstaatbed.js'; // #1683: een eigen safehouse als spaardoel
 import { huizenTik, bezoekEigenaar } from './coophuizen.js'; // op bezoek bij het huis van een medespeler (#1561)
 import { getIndeling, getProfiel, koopHuisLive, heeftHuisLive } from './gebiedenlive.js';
 import { getOwnedEntries, spawnOwnedEntry, wardrobeMenu, replacementFee, koopBezorg } from './shops.js';
@@ -57,6 +58,11 @@ const WAKKER = [
 ];
 
 let wereld = null;
+// #1683: de woningen die je nog niet hebt, als spaardoel in Te doen (todo.js); de prijs is die bij de deur (gebieden.js huisPrijs)
+safehuisDoelHook.haal = () => safehuisDoelen({
+  huizen: huizen.filter((h) => !h.onbruikbaar).map((h) => ({ id: h.id, naam: h.naam, adres: h.adres, prijs: G.huisPrijs(getProfiel(), getIndeling(), h.id) })),
+  eigen: huizen.filter((h) => heeftHuisLive(h.id)).map((h) => h.id),
+});
 let huizen = [];        // [{ ...huis uit gebieden.js, x, y, ang, geplaatst, mesh, props }]
 let sig = '';
 let bezig = false;      // een fade loopt

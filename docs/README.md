@@ -367,7 +367,10 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Changelogregels voor 0.72.0 per agent, die de coördinator bij de release overneemt in CHANGELOG.md. |
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | De besluiten die agents zelf namen voor 0.72.0 (geldnorm per speler en groepsbonus, kast per speler, slapen en speluren), met reden en afgewezen keuzes. |
 | [CANON-BESLUITEN-13-12.md](<CANON-BESLUITEN-13-12.md>) | De vijftien canonbesluiten van de eigenaar van 13-12 (kraak op stap 222, Tessa van het erf, Mem als oma, Jelle eerlijke concurrent, de eindes, verzonnen namen) en waar ze zijn doorgevoerd. |
+<<<<<<< HEAD
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0 (Levende stad, Personages die leven, kwaliteitsmachine), per branch, met de Samen-spelen-regel. |
+=======
+>>>>>>> v072-s16-bijbanen
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | De besluiten die voor release 0.72.0 zijn genomen, per issue met de reden en wat is afgewezen (Samen spelen: gast koopt, gelijkspel, kickstemming bij een afwezige gastheer, Iedereen stoppen, overdracht, overgangsscènes). |
 | [AUDIO-GLITCHES-21-11.md](<AUDIO-GLITCHES-21-11.md>) | Melding van Nikky over glitches en ruis: hypotheses, wat bewezen is, de limiter en de diagnose, en een checklist voor het apparaat. |
 | [AVOND-ARTEFACTEN-29-11.md](<AVOND-ARTEFACTEN-29-11.md>) | Melding "rare dingen in beeld bij snel rijden in de avond": drie gevonden oorzaken (streepjes-spoken van HDR-lampen, springende nachtrig-lichten, lampen die op de rand verschijnen), wat niet gereproduceerd is en de vraag om een screenshot. |

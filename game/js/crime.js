@@ -11,7 +11,7 @@ import { hoofdspeler } from './players.js';
 
 import { noteWantedWhy, WANTED_OWN_CARD } from './wantedwhy.js';
 import { devWarn } from './devwarn.js';
-import { plekVan, wantedVan, zetWantedVan, getuigeDichtbij } from './coopgezocht.js';
+import { plekVan, wantedVan, zetWantedVan, getuigeDichtbij, tweedeGetuigeSter } from './coopgezocht.js';
 import { heatFactorNow, recordStar } from './reputationlive.js'; // G38: met een slechte naam let de politie beter op
 import { bekendFactor } from './gepaktinzet.js';
 import { guestPressure } from './multiplayerwanted.js'; // G45: een gast neemt de politiedruk van zijn eigen reputatie mee
@@ -60,7 +60,7 @@ function gastMisdaad(world, slot, kind, opts) {
   if (serious && (seen || getuige) && wantedVan(world, slot) < capOf(opts)) {
     zetWantedVan(world, slot, wantedVan(world, slot) + 1);
     h.heat = seen ? STAR_HEAT * 0.4 : 0;
-  }
+  } else if (!seen && tweedeGetuigeSter(world, slot, kind)) h.heat = 0; // #1680: een tweede getuige van een schot, hooguit twee sterren
   return serious;
 }
 
@@ -87,6 +87,11 @@ export function reportCrime(world, kind, opts = {}) {
     // the cause on the card (#391): what the police saw, or the pile of small offences that was never seen
     if (!WANTED_OWN_CARD.has(kind)) noteWantedWhy(world, seen || kind === 'gunfire' ? kind : 'overlast');
     h.heat = seen ? STAR_HEAT * 0.4 : 0;
+  } else if (!seen && tweedeGetuigeSter(world, 0, kind)) {
+    try { recordStar(world); } catch (e) { devWarn('g38', e); }
+    world.wantedDecayTimer = 0;
+    noteWantedWhy(world, 'getuigeSchot');
+    h.heat = 0;
   }
   return serious;
 }

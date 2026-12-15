@@ -7,6 +7,7 @@
 // reputatie (fame, kind) uit deze sleutel, en de wagennaam, de goodwill van de buurt en die van het nieuws uit het bezit (gde-bezit-v1).
 // Daarna spiegelt mirrorSnack de wagennaam (S.rep) aan deze ene score: wat de wagen verdient of verliest komt hier binnen, en de wagen
 // rekent met dezelfde score. Test: scripts/reputation_test.mjs.
+import { straatHaak } from './buurtgroet.js'; // #1679
 import {
   saveReputation, loadReputation, storedLegacyState, migrateReputation, adjustReputation, driftReputation,
   reputationView, reputationEffects, scoreOf, tierOf, shopFactor, jobFactor, heatFactor, greetFactor, stareChance, discounted, winkelierGroet,
@@ -69,6 +70,14 @@ export function changeReputation(delta, w = null) {
   saveReputation(st, after);
   announce(w, before.score, after.score);
   return after.score;
+}
+// #1679: iets wat je op straat doet beweegt je naam, met een dagplafond per soort (buurtgroet.js STRAAT_HAKEN). Per speler: de teller staat op zijn eigen wereld.
+export function recordStraat(actie, w = null) {
+  const dag = w && w.calendar && Number.isFinite(w.calendar.day) ? w.calendar.day : 0;
+  const r = straatHaak(w && w.straatLedger, actie, dag);
+  if (w) w.straatLedger = r.ledger;
+  if (!r.telt) return null;
+  return changeReputation(r.delta, w);
 }
 // Een nieuwe speldag: onder het midden herstelt je naam een punt per dag.
 export function noteReputationDay(day, w = null) {

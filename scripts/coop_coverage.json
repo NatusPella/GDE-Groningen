@@ -3490,6 +3490,30 @@
   {
    "glob": "beginschermwenk",
    "reden": "Golf 14 #1610: pure beslissing voor de wenk om de webversie op het beginscherm te zetten; leest alleen het eigen apparaat, niets over het net."
+  },
+  {
+   "glob": "buurtgroet",
+   "reden": "S16 #1679: pure groet- en haakregels; of een buurt veroverd is leest elke speler uit zijn eigen voortgang en de dagteller staat op zijn eigen wereld, niets over het net."
+  },
+  {
+   "glob": "dagstaatbed",
+   "reden": "S16 #1683: pure dagstaat en spaardoelkeuze; de ochtendmeting staat op de eigen wereld van de speler en niets gaat over het net."
+  },
+  {
+   "glob": "fotodoel",
+   "reden": "S16 #1678 en #1685: pure foto- en filmregels; elke speler maakt zijn eigen foto's en lijstjes, niets gaat over het net."
+  },
+  {
+   "glob": "inbraakmeter",
+   "reden": "S16 #1677: pure meter en deurhint uit de bewoner van de speler zelf; de bewoner is per speler en per woning, niets over het net."
+  },
+  {
+   "glob": "phonediensten",
+   "reden": "S16 #1685: pure prijs- en plekregels voor laten brengen en een taxi laten komen; de telefoon werkt in het eigen spel en betaalt van het eigen geld, een gast krijgt zijn kopie via coopbezit.js."
+  },
+  {
+   "glob": "taxiklanten",
+   "reden": "S16 #1676: pure klantkeuze, fooi en teller van de eigen taxidienst; elke speler rijdt zijn eigen dienst, niets over het net."
   }
  ],
  "opslag": {

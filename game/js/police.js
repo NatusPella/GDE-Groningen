@@ -1,3 +1,4 @@
+import { SEE_RANGE_CAR, SEE_RANGE_FOOT } from './police/zichtkegel.js';
 import { clamp, closestPointOnSegment, pointInPolygon, frameDecay } from './util.js';
 import { makeLosBudget } from './losbudget.js';
 import { makeTick } from './tickbudget.js';
@@ -26,8 +27,7 @@ import { boatSees } from './police/copfoot.js';
 import { isNightWorld, isCutoffSlot, chaseGoal, headingOf, searchPoint } from './police/pursuitrules.js'; // G40: besluiten eigenaar 11-12
 
 // search area, cooldown and roadblock timing per star: wantedlevels.js
-const SEE_RANGE_CAR = 55;
-const SEE_RANGE_FOOT = 32;
+// de bereiken staan in police/zichtkegel.js: de minimap tekent dezelfde kegels (#1684)
 const HELI_SEE_RADIUS = 14;
 const HELI_SPOT_SPEED = 7.5;
 
