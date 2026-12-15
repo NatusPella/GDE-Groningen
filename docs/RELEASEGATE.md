@@ -76,6 +76,74 @@ designcontrole op zijn eigen diff zonder de 45-75 minuten van de volledige gate.
 en de perf- en beeldcontrole blijven bij de releasegate: die bewaken de release, niet elke
 losse wijziging.
 
+## Sneller releasen: bewijs per SHA en parallelle fasen (ADR 0071)
+
+Gemeten bij 0.71.0: static 54 minuten, world 89 minuten, daarna perf, beeld en review, allemaal achter elkaar. CI draaide
+dezelfde suite al in vier delen. ADR [0071](../.specs-fire/standards/adr/0071-gate-bewijs-per-sha-en-parallelle-fasen.md)
+haalt die dubbele en opeenvolgende tijd weg zonder een eis te verzwakken. De regel die alles bepaalt: **bewijs geldt voor
+precies één commit.** Een andere SHA, een afgekorte SHA, een andere workflow of een run die nog loopt of rood is, is geen bewijs.
+
+### 1. Static met een groene CI-run op dezelfde SHA
+
+De gate zoekt met `gh run list --commit <sha>` de workflow `Tests` (test.yml) en eist: dezelfde volledige `headSha` (ook in de
+detailopvraag), afgerond en geslaagd, en alle vier de Linux-delen groen. Voor een release moeten ook de vier Windows-delen groen zijn
+(die draaien alleen op `main`); `--stage=ci` eist ze niet. Daarna draait lokaal alleen wat CI niet dekt:
+
+| Onderdeel | Waar |
+|---|---|
+| `run_tests` (de statische poorten, `node --check`, alle pure tests) en de geheimenscan met geschiedenis | CI-bewijs (zelfde SHA) |
+| de lokale rest: elke test die CI oversloeg (uit het artifact `testrapport`), die volgens `scripts/test_behoeften.json` de wereld nodig heeft of die in zijn bron naar de wereld verwijst, met `run_tests.mjs --gate --tests=<namen>` | lokaal, met de gebouwde wereld |
+| regels en design op de diff sinds de vorige tag (`rules_audit`; CI toetst alleen de basis van de push), merkenregister, dekking Samen spelen, cutscene-linter (streng), audiomeetpunt, ketenaudit van het verhaal | lokaal |
+
+Zonder bewijs valt static terug op de volledige lokale suite, en het rapport zegt waarom (`Bewijs: ...` in de uitvoer). Dat gebeurt
+ook bij een werkboom met niet-gecommitte wijzigingen, bij `--commit` anders dan HEAD, of met `--no-ci-bewijs`. Is het testrapport
+(artifact, 7 dagen bewaard) weg, dan wordt de lokale rest alleen uit de behoeften en de testbronnen afgeleid.
+
+### 2. Parallel waar het kan, exclusief waar het moet
+
+| Groep | Fasen | Regel |
+|---|---|---|
+| parallel (niet exclusief) | static, world | geen Electron, geen fps-meting, eigen uitvoermap en logs; draaien tegelijk, binnen static ook de losse audits naast `run_tests` |
+| **exclusief** | perf, visual | meten fps of starten Electron: één tegelijk, nooit naast een andere fase, ook niet naast static of world |
+| laatste | review | het reviewpakket uit de diff en de uitslagen ervoor |
+
+Elke stap meldt `[fase] start` en `[fase] klaar ... exit n`, en schrijft zijn eigen log in `<run>/<fase>/`. Het rapport markeert
+perf en visual als `[exclusief]`. Logica en volgorde zijn puur en getest met stubs (`scripts/release/fasen_run.mjs`,
+`scripts/release_ci_bewijs_test.mjs`).
+
+### 3. Continue modus: `--stage=ci`
+
+Op `ci/integratie`, na een groene merge (HEAD, schone werkboom):
+
+```
+node scripts/release_gate.mjs --stage=ci [--from=<vorige tag>] [--vorige=<sha>] [--no-review]
+node scripts/release_gate.mjs --stage=ci --finalize        # de reviews van deze merge triëren
+```
+
+Dit draait de niet-exclusieve fasen (static, en world als de wereld sinds de tag geraakt is), met de CI-run op dezelfde SHA als
+bewijs voor static (zonder Windows-eis), en bewaart de uitslag per commit in `<GDE_RELEASE_DIR>/ci-bewijs/<sha>.json` (buiten de
+repo; de bestandsnaam is de SHA en de inhoud noemt hem ook, een hernoemd bestand wordt geweigerd). Een volgende release op
+**dezelfde SHA** neemt static en world uit dat bewijs over (`bewijs` in het rapport met de commit), mits de statische fase met
+dezelfde `--from` is gedaan en, voor een release, de CI-run erachter ook Windows groen had. `--verify` keurt een fase met bewijs van een andere commit dan het rapport af
+(rood). Exclusieve fasen komen nooit uit `--stage=ci`: perf, beeld en de Electron-verhaaltest meet je op de releasecommit, op een
+machine die verder niets doet.
+
+### 4. Review per merge, op alleen die diff
+
+`--stage=ci` zet ook het reviewpakket van **alleen deze merge** klaar (`<ci-bewijs>/<sha>/review/`, diff `HEAD^1..HEAD` of
+`--vorige=<sha>`), dezelfde aspecten en dezelfde bevindingenschema als de releasereview. Een reviewer van 200 regels in plaats van
+twee megabyte. De releasereview (ADR 0034) blijft verplicht, op de releasecommit, via `--stage=review` en `--finalize`; het
+pakket noemt erin welke merges al een eigen groene review hadden (`Per merge al gereviewd`), zodat de reviewers zich op het
+samenspel van de merges en op de merges zonder review richten. Het vervangt de releasereview niet.
+
+### Wat dit oplevert
+
+Geschat, niet gemeten (de eerste echte run met deze keten staat nog open): static van 54 min naar ongeveer de lokale rest (de
+wereldtests) plus de audits, ruwweg 10 tot 20 min; static en world tegelijk in plaats van achter elkaar (54 + 89 wordt max van de twee,
+en 0 minuten voor wat `--stage=ci` al op die SHA bewezen had). Met bewijs per SHA blijft er van de gate alleen over: perf (5 tot 12 min),
+beeld (20 tot 40 min), de verhaaltest en de review van de delta: grofweg een uur. Zonder `--stage=ci`-bewijs blijft world (89 min) de
+bepalende post bij een release die de wereld raakt; die draait dan wel naast static.
+
 ## De AI-reviewlus (het belangrijkste nieuwe deel)
 
 De gate zelf is deterministisch; het oordeel over "is dit goed" doet AI. Dat gaat in vaste
@@ -199,7 +267,9 @@ afwijking meenemen zonder issue.
    `desktop/package.json`, en de release-metadata van `android/` gelijk (dat doet
    `release.sh` zelf bij de bump).
 2. **Gate draaien.** `node scripts/release_gate.mjs --stage=auto --from=<vorige tag>`.
-   Dit duurt ongeveer 45-75 minuten (zonder wereldfase) en schrijft het bewijs.
+   Dit duurt ongeveer 45-75 minuten (zonder wereldfase) en schrijft het bewijs. Sinds ADR 0071 gebruikt de gate een groene CI-run en het
+   `--stage=ci`-bewijs op dezelfde SHA en draait static en world tegelijk; perf en beeld blijven exclusief (zie "Sneller releasen").
+   Push eerst de releasecommit naar `main`, wacht op de groene `Tests`-run met Windows, en draai de gate daarna: dan is het CI-bewijs er.
 3. **Review voorbereiden en laten invullen.** `--stage=review` (pakket), reviewers parallel
    (stap 2 hierboven), daarna `--stage=review --finalize`.
 4. **Fixlus** tot de triage groen is (stap 4 hierboven).
@@ -324,6 +394,8 @@ design system, regels en review, die daarvoor niet structureel werden gecontrole
 | `scripts/release/beeldregressiebekeken.mjs` | de stap "beeldregressie bekeken": eisen aan `release/beeldregressie-bekeken.json` (waarschuwt, blokkeert niet; zie KWALITEITSMACHINE.md) |
 | `scripts/release/ownerreview.mjs` | de eigenaar-review: eisen aan `release/owner-review.json` (20 screenshots, feedback verwerkt) |
 | `scripts/release/stages.mjs` | pure plan- en verdictlogica (getest zonder Electron) |
+| `scripts/release/ci_evidence.mjs` | bewijs per SHA: groene CI-run op dezelfde commit, de lokale rest naast CI, het bewijs van `--stage=ci` (ADR 0071) |
+| `scripts/release/fasen_run.mjs` | parallelle en exclusieve fasen met stubs te testen (ADR 0071) |
 | `scripts/release/perf_gate.mjs` | norm- en baselinevergelijking voor perf |
 | `scripts/release/visual_gate.mjs` en `contactsheet.mjs` | beeldchecks, baseline, contactbladen en reviewpakket |
 | `scripts/release/visual-sets.json` | welke bestaande QA-rondes de beeldfase draait (met vaste argumenten en tijdlimiet) |
@@ -340,6 +412,7 @@ design system, regels en review, die daarvoor niet structureel werden gecontrole
 
 ```
 node scripts/release_gate_test.mjs
+node scripts/release_ci_bewijs_test.mjs
 node scripts/release_perf_test.mjs
 node scripts/release_visual_test.mjs
 node scripts/release_findings_test.mjs
