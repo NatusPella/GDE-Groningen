@@ -2,7 +2,7 @@
 // het temperament per bestuurder en voetgangers die schrikken van een auto op de stoep. Pure test, zonder wereld.
 //   node scripts/trafficreact_test.mjs
 import fs from 'node:fs';
-import { REACT, STARTLE, STARTLE_LINES, DRIVER_LINES, temperOf, classify, reaction, carStartle } from '../game/js/trafficreact.js';
+import { REACT, STARTLE, STARTLE_LINES, DRIVER_LINES, temperOf, classify, reaction, carStartle, reactRoll, lineAudience } from '../game/js/trafficreact.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
@@ -73,6 +73,23 @@ const ids = { toeter: [...Array(50).keys()].find((i) => temperOf(i) === 'toeter'
   ok(STARTLE_LINES.length >= 4 && STARTLE_LINES.every((l) => typeof l === 'string' && l.length < 40), 'korte regels');
 }
 
+// --- Samen spelen: dezelfde worp en een opmerking voor wie erbij is ----------------------------------------------
+{
+  let inRange = true, same = true, min = 1, max = 0;
+  for (let id = 1; id < 200; id++) for (let t = 0; t < 50; t++) {
+    const r = reactRoll(id, t * 0.37);
+    if (!(r >= 0 && r < 1)) inRange = false;
+    if (r !== reactRoll(id, t * 0.37)) same = false;
+    min = Math.min(min, r); max = Math.max(max, r);
+  }
+  ok(inRange && same, 'reactRoll is deterministisch en ligt in [0,1)');
+  ok(min < 0.05 && max > 0.95, 'reactRoll spreidt over het hele bereik', min + ' ' + max);
+  ok(reactRoll(3, 10) !== reactRoll(4, 10) || reactRoll(3, 10) !== reactRoll(3, 11), 'reactRoll hangt af van bestuurder en tijd');
+  const auto = { x: 0, y: 0 };
+  ok(lineAudience(auto, [{ x: 100, y: 0 }, { x: 10, y: 5 }]), 'een gast dichtbij hoort de opmerking, ook als de host ver weg is');
+  ok(!lineAudience(auto, [{ x: 100, y: 0 }, { x: 50, y: 50 }]), 'niemand dichtbij: geen opmerking');
+  ok(!lineAudience(auto, []) && !lineAudience(auto, null), 'zonder spelers geen opmerking');
+}
 // --- bedrading -----------------------------------------------------------------------------------------------
 {
   const src = (f) => fs.readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8');
@@ -80,6 +97,7 @@ const ids = { toeter: [...Array(50).keys()].find((i) => temperOf(i) === 'toeter'
   ok(/reactToHumanDrivers\(v, world\)/.test(tr) && /classify\(v, ds\[i\]\)/.test(tr), 'traffic.js laat elke AI-auto reageren op de menselijke bestuurders');
   ok(/reactHornUntil/.test(tr) && /v\.horn = [^;]*reactHornAt/.test(tr), 'de reactietoeter gaat via de gewone toetervlag (ook naar gasten)');
   ok(/carStartle\(ped, walkCar/.test(pe), 'pedestrians.js laat voetgangers schrikken van een auto op de stoep');
+  ok(/reactRoll\(v\.id, now\)/.test(tr) && /lineAudience\(v, ds\)/.test(tr), 'traffic.js gebruikt de vaste worp en het publiek van alle menselijke bestuurders');
   ok(/fistOverlay\(df, world\.time\)/.test(sc), 'scene3d tekent het boze gebaar op de bestuurdersfiguur');
 }
 

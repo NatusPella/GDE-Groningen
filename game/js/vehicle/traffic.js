@@ -12,7 +12,7 @@ import { roadPriority, junctionArm } from '../junctions.js';
 import { sirenYield, zebraSpeedLimit } from '../trafficyield.js';
 import { hazardRoom } from '../signalcheck.js'; // golf4-g1 (B8): room behind a vehicle with its hazard lights on
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
-import { classify, reaction } from '../trafficreact.js';
+import { classify, reaction, reactRoll, lineAudience } from '../trafficreact.js';
 import { shotCruise } from './shotreact.js';
 import { bridgeSpeedLimit } from '../movablebridges.js';
 import { vehicleHooks } from '../vehiclehooks.js';
@@ -1085,15 +1085,14 @@ function reactToHumanDrivers(v, world) {
   for (let i = 0; i < ds.length; i++) {
     const kind = classify(v, ds[i]);
     if (!kind) continue;
-    const r = reaction(kind, v, now, Math.random());
+    const r = reaction(kind, v, now, reactRoll(v.id, now));
     if (!r) continue;
     v._reactAt = now;
     if (r.honk) { v.reactHornAt = now + 0.35; v.reactHornUntil = now + 0.35 + r.honk; }
     if (r.gesture) { v.gestureFrom = now + 0.3; v.gestureUntil = now + 0.3 + r.gesture; }
     if (r.swerve) { v.laneMode = 'yield'; v.laneModeUntil = now + r.swerve; v.yieldHard = false; v.yieldSoft = false; }
     if (r.line) {
-      const p = hoofdspeler(world);
-      if (Math.abs(p.x - v.x) + Math.abs(p.y - v.y) < 30) (world.extraSpeakers || (world.extraSpeakers = [])).push({ x: v.x, y: v.y, h: 1.9, speechText: r.line, speechUntil: now + 2.6, follow: v });
+      if (lineAudience(v, ds)) (world.extraSpeakers || (world.extraSpeakers = [])).push({ x: v.x, y: v.y, h: 1.9, speechText: r.line, speechUntil: now + 2.6, follow: v });
     }
     trafficReactStats[kind]++;
     return;

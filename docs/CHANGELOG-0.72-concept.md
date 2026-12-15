@@ -10,3 +10,8 @@ Regels per werkstroom, nog niet in `CHANGELOG.md`. De coördinator zet ze bij de
 
 - Bezit: een pand van een medespeler krijgt in de wereld nu ook een paal met een bord "Van <naam>" in zijn kleur, net als een perceel van een medespeler (#1100).
 - Samen spelen: de palen komen uit de claims van de sessie; elke speler ziet de panden van de anderen en zijn eigen panden als "Van jou". Het is per speler, niets is alleen van de host; wie wegvalt of later aansluit krijgt de panden via de bestaande overdracht bij het aansluiten, en een pand dat je zelf bezit blijft altijd "Van jou". Test: bezitmarker_test en bezitcoop_test.
+
+## Levende stad en kwaliteitsmachine (branch v072-leven)
+
+- Verkeer: een auto die je snijdt, tegemoet komt of rakelings passeert reageert nu bij elke ontmoeting op dezelfde manier, voor iedere speler. De opmerking in de tekstballon hoort ook een medespeler die dichtbij rijdt, ook als de speler die het spel opende ver weg is (#1315). Samen spelen: het verkeer blijft van de wereld van wie het spel opende; de reactie hangt nu af van de bestuurder en het moment, dus een hostwissel verandert niets. Het boze gebaar van de bestuurder is voor een gast nog niet te zien (de bestuurdersfiguur wordt per apparaat getekend); niet in beeld bekeken.
+- Kwaliteit: een branch die iets raakt wat de speler ziet, wordt bij de merge afgekeurd zonder bewijs dat het beeld is bekeken (regel "Beelden:" in een commit, een beeld in de diff, of "Geen visuele wijzigingen:" met reden). `node scripts/ci/branch_beelden_check.mjs --from=<basis>`, test `scripts/branch_beelden_test.mjs` (#1304). Samen spelen: niet van toepassing, dit is een ontwikkelregel.
