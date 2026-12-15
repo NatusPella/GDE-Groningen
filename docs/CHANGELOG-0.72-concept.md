@@ -117,6 +117,14 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 - Samen spelen: Kijk daar (9) wijst op je kaartdoel of een voertuig vlak voor je, in plaats van altijd een stuk vooruit. (#1690)
 - De straat: voetgangers die schrikken rennen nu in plaats van te joggen en kiezen de stoep boven het asfalt, zodat ze minder onder het verkeer door vluchten. Geldt voor het gevaar van elke speler. (#1627)
 
+## Samen spelen: gelijken, ronde 2 (v072-s05b-gelijken)
+
+- Samen spelen: als de speler die het spel draait wegvalt of het overdraagt, blijft het landwerk zoals het was: welk werktuig aan welke trekker hing, of de aftakas aanstond, de stand van de hef en de lading op de aanhanger. Wie de boerderij zelf heeft krijgt het terug; van een ander komt niets mee, want elke speler heeft zijn eigen boerderij. (#1474, #1476)
+- Samen spelen: reizen naar een andere speler werkt voor iedereen gelijk. Je kiest uit wie er te voet staat (wie neer ligt of nog laadt staat er niet bij), je landt naast hem, het kost niets en de tijd van de dag springt niet. Een korte wachttijd voorkomt dat je heen en weer springt. (#1690, de keuze op de kaart vraagt nog beeld)
+- Samen spelen: het overzicht aan het einde van de avond is nu ook als kaart beschikbaar met vaste vakken (kop, wie meededen, wat jullie deden, wie won, wat jullie besloten). Het blijft op je eigen scherm. (#1690, het scherm vraagt nog beeld)
+- Samen spelen: een gast die zelf een auto, bus of vrachtwagen bestuurt, kan zijn eigen voertuig direct voelen sturen; de host houdt het laatste woord bij een botsing of sprong. Nog niet aangesloten op het beeld. (#1697)
+- Samen op de boerderij: een gezelschap op het erf deelt de teambonus van elke levering, naar wie het erf bewerkte. Een oogstwedstrijd tegen elkaar rangschikt op kilo's en geeft prijsgeld per plek als nieuw geld; niemand legt iets in en niemand verliest iets. De wedstrijddag van een voetbalclub volgt zodra de sportkant erop aansluit. (#1380)
+
 ## Gebouwen en interieurs (v072-s08-gebouwen)
 
 - Woningbord: een woning met één kamer staat nu als "1 kamer" op het bord en bij de keuzekaart (was "1 kamers"), en de oppervlakte staat als m². Samen spelen: het aanbod is voor iedereen gelijk en komt uit de pand-id; alleen de weergave verandert. Op het bord in beeld gezien: de oppervlaktes lopen nu uiteen (48 tot 173 m²) in plaats van allemaal 260 m² (#1705).

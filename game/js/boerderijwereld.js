@@ -261,6 +261,43 @@ export function machineUitOverdracht(uid, x, y, hoek = 0) {
   return 'eigen';
 }
 
+// Hostwissel (#1474, #1476): de stand van de eigen boerderij in de wereld voor de momentopname: wat aan welke trekker hangt en waar de werktuigen staan.
+// Alleen wat nu in de wereld is (S); het geld, de percelen en de machines zelf staan in de eigen opslag van de speler (bezit per speler, #429).
+export function leesBoerStandVoorOverdracht() {
+  const rigs = [...S.rigs.values()].filter((r) => r.werktuig || r.pto || r.hef === 'omlaag' || (r.lading && r.lading.kg > 0))
+    .map((r) => ({ uid: String(r.machine), werktuig: r.werktuig == null ? null : String(r.werktuig), pto: !!r.pto, hef: r.hef, lading: r.lading ? { ...r.lading } : null }));
+  const werktuigen = [];
+  for (const [uid, imp] of S.werktuigen) if (!rigVan(uid)) werktuigen.push({ uid: String(uid), x: imp.x, y: imp.y, hoek: imp.hoek });
+  const bd = getBedrijf(), eigenWerktuigen = bd && bd.machinepark ? bd.machinepark.werktuigen : []; // een werktuig dat ver weg staat (geen beeld) heeft alleen nog zijn plek
+  for (const [uid, p] of S.pose) if (!S.werktuigen.has(uid) && !rigVan(uid) && eigenWerktuigen.some((q) => q.uid === uid)) werktuigen.push({ uid: String(uid), x: p.x, y: p.y, hoek: p.angle });
+  return { rigs, werktuigen };
+}
+// De nieuwe host zet de stand terug voor wat van zijn eigen boerderij is; van een ander (bezit per speler) blijft het weg. Geeft { eigen, ander }.
+// Een werktuig dat de nieuwe host zelf niet heeft, of een trekker zonder die rig, wordt overgeslagen: er ontstaat nooit iets uit niets.
+export function zetBoerStandNaOverdracht(stand) {
+  const uit = { eigen: 0, ander: 0 };
+  if (!stand || typeof stand !== 'object') return uit;
+  const bd = getBedrijf();
+  const alle = bd && bd.machinepark ? [...bd.machinepark.machines, ...bd.machinepark.werktuigen] : [];
+  const heeft = (uid) => alle.some((q) => String(q.uid) === String(uid));
+  for (const r of Array.isArray(stand.rigs) ? stand.rigs : []) {
+    if (!r || !heeft(r.uid)) { uit.ander++; continue; }
+    const rig = S.rigs.get(r.uid) || S.rigs.get(Number(r.uid));
+    const sleutel = rig ? rig.machine : (alle.find((q) => String(q.uid) === String(r.uid)) || {}).uid;
+    const nieuw = rig || WT.nieuweRig(sleutel);
+    const wt = r.werktuig != null && heeft(r.werktuig) ? alle.find((q) => String(q.uid) === String(r.werktuig)).uid : null;
+    nieuw.werktuig = wt; nieuw.pto = !!r.pto && !!wt; nieuw.hef = r.hef === 'omlaag' && wt ? 'omlaag' : 'omhoog';
+    nieuw.lading = r.lading && r.lading.kg > 0 && wt ? { ...r.lading } : null;
+    S.rigs.set(sleutel, nieuw); uit.eigen++;
+  }
+  for (const q of Array.isArray(stand.werktuigen) ? stand.werktuigen : []) {
+    if (!q || !heeft(q.uid) || !Number.isFinite(q.x) || !Number.isFinite(q.y)) { uit.ander++; continue; }
+    const m = alle.find((z) => String(z.uid) === String(q.uid));
+    S.pose.set(m.uid, { x: q.x, y: q.y, angle: Number.isFinite(q.hoek) ? q.hoek : 0 }); uit.eigen++;
+  }
+  return uit;
+}
+
 // Wie het werktuig nu meeneemt (een rig) of null.
 const rigVan = (uid) => { for (const r of S.rigs.values()) if (r.werktuig === uid) return r; return null; };
 
@@ -1004,6 +1041,7 @@ function zegUitleg(w, set, rig, speed) {
 // --- elk beeld ---------------------------------------------------------------------------------------------
 
 export function updateBoerderijWereld(dt, w) {
+  if (w && typeof w.coopBoerDeelnemers !== 'function') w.coopBoerDeelnemers = () => boerDeelnemers(); // wie het erf recent bewerkte, voor de teambonus van een gezelschap (careercrewround.js)
   if (!w || !w.map || !hoofdspeler(w) || w.coopRole === 'client' || !(dt > 0)) return;
   S.t += dt;
   S.wereld = w;

@@ -163,6 +163,20 @@ Besluiten die tijdens het 0.72.0-werk zijn genomen (de beslis-zelf-regel: alleen
 5. **Het avondoverzicht blijft per speler en in het geheugen (#1690).** Stemmen telt als moment met vaste teksten; een kick-stemming staat er bewust niet in. Een hostwissel toont het overzicht niet, het wordt bij het echte einde getoond.
 6. **Vluchten is rennen (5,2 m/s basis, #1627).** Sneller dan lopen en trager dan de sprint van de speler (6,8); of dat in beeld goed voelt (loopanimatie) is nog niet bekeken.
 
+## S05b Samen spelen: gelijken, ronde 2 (branch v072-s05b-gelijken)
+
+Genomen door de agent van ronde 2; de eigenaar kan elk besluit terugdraaien. Er is niets aan canon of constitution veranderd.
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Het voertuig van een gast voorspellen we met een eigen vereenvoudigd model, niet met het echte `Vehicle` | #1697 | Het echte rijmodel hangt aan het spel (wereld, schade, drift, schakelen) en kan niet in een tekening van de gast draaien. Het vereenvoudigde model (gas, rem, handrem, sturen, draaicirkel) is in de test naast het echte `Vehicle` gelegd: rechtdoor gelijk, in bochten en bij 150 ms vertraging duidelijk beter dan de kale stand. Alleen wegvoertuigen; uitzetter `coopVoertuigVoorspelUit`. Niet aan het beeld gekoppeld tot een latency-run het goedkeurt. | Het echte `Vehicle` bij de gast draaien (kopieert de hele wereld) en een voertuig in de eerste ronde ook voorspellen. |
+| Bijtrekken van een voertuig is een eigen zachte lus, niet `herstel` | #1697 | `herstel` neemt alles boven 3 m meteen over (voor lopen). Een voertuig ligt bij 25 m/s met 0,2 s vertraging al 5 m uit elkaar en zou dan elke frame springen; de eigen lus trekt zacht bij en neemt pas boven 8 m of een hoek van 1,1 rad over. | `SNAP_M` voor voertuigen verhogen (raakt het lopen). |
+| Reizen naar een speler: de haak `coopReisPlek` zet `coopnet.js` voor wie het spel draait | #1690 | Elke speler reist voor zichzelf met dezelfde regels (te voet, niet neer, geldige plek, wachttijd 5 s); een gast gebruikt het bestaande reisverzoek. Niets is een hostrecht (ADR 0069). | Een nieuw bericht voor reizen naar een speler (protocolwijziging). |
+| Het avondoverzicht krijgt een kaartmodel naast de regels | #1690 | `world.coopToonAvond(regels, kaart)`: het scherm kiest zelf; zonder kaartscherm blijven het meldingen. | De regels ontleden op het scherm. |
+| De boerderij gaat als eigen veld `boer` mee in de momentopname | #1474, #1476 | Een veld in de bestaande momentopname (oude host: veld ontbreekt, dan blijft alles zoals voorheen; begrensd op 12 rigs en 24 werktuigen zodat de herstelmomentopname erbij past). Alleen voor de eigen boerderij van de nieuwe host; van een ander komt niets mee (bezit per speler, #429). | De machines van de oude host overnemen (hoort bij zijn boerderij). |
+| Prijsgeld van een oogstwedstrijd is nieuw geld per plek | #1380 | 60, 35, 20 en 10 euro voor plek 1 tot 4, elke speler boekt zijn eigen deel één keer (zoals de kartrace); niemand legt in. Gelijkspel deelt de plek. | Inzet van eigen geld of verlies bij de laatste plek (constitution 6, geen verlies). |
+| De teambonus van een erflevering gaat naar wie het erf recent bewerkte | #1380 | `boerDeelnemers` (laatste 300 s) plus altijd de eigenaar; wie meedeed aan het gezelschap maar niet werkte krijgt niets zolang een ander wel werkte, en verliest niets. | Gelijk delen over alle leden (beloont wie niets deed). |
+
 ## S08 Gebouwen en interieurs
 
 | Issue | Besluit | Reden | Waar |

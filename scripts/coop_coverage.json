@@ -525,17 +525,19 @@
    "modules": [
     "loopbaansamen*",
     "evenementtaken",
-    "loopbaanhandel*"
+    "loopbaanhandel*",
+    "careercrewround"
    ],
    "eigenaar": "speler",
-   "gast": "De eigenaar van een club of erf is een speler en nodigt medespelers uit (Meedoen in mijn club of op mijn erf? J of N, geen antwoord is nee); een gast doet vanaf de volgende ronde mee. Bericht k crew over het bestaande gebeurtenissenkanaal.",
+   "gast": "De eigenaar van een club of erf is een speler en nodigt medespelers uit (Meedoen in mijn club of op mijn erf? J of N, geen antwoord is nee); een gast doet vanaf de volgende ronde mee. Bericht k crew over het bestaande gebeurtenissenkanaal. Een levering op het erf en een wedstrijddag van de club boeken de teambonus voor de gevraagde soort (careercrewround.js); een oogstwedstrijd tegen elkaar geeft prijsgeld per plek als nieuw geld.",
    "beloning": "Teambonus als nieuw geld (15% per extra mens), clubkas 40%, de rest naar inzet op de cent; elke speler boekt zijn eigen kant, één keer per gebeurtenis; de eigenaar houdt zijn eigen opbrengst.",
    "wegval": "Een lid houdt wat hij kreeg; valt de eigenaar weg, dan eindigt het gezelschap zonder saldo; later aansluiten kan bij de volgende ronde.",
    "test": [
     "scripts/loopbaansamen_test.mjs",
     "scripts/loopbaanhandel_test.mjs",
     "scripts/coop/loopbaanhandel_net_test.mjs",
-    "scripts/loopbaan_voortgang_samen_test.mjs"
+    "scripts/loopbaan_voortgang_samen_test.mjs",
+    "scripts/careercrewround_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -544,7 +546,7 @@
    "status": "deels",
    "prio": "hoog",
    "issue": "#1380",
-   "gat": "Samen in een club of op een erf draait over de echte netcode (pure test), maar is nog niet gekoppeld aan het clubhuis en het erf in de wereld (geen E-prompt, geen eigen HUD voor de vraag, de clubkas zit nog niet in de clubrekening) en is niet met twee echte instanties bekeken; handel is alleen pure logica.",
+   "gat": "Samen in een club of op een erf draait over de echte netcode (pure test), de levering van het erf geeft de teambonus door (boerderijlive.js leverAf) en de uitslag van een oogstwedstrijd bestaat als pure functie, maar de wedstrijddag van de club roept clubWedstrijdKlaar nog niet aan (voetbal, pakket S06) en een oogstwedstrijd heeft nog geen start of scherm. Er is ook geen E-prompt, geen eigen HUD voor de vraag, de clubkas zit nog niet in de clubrekening, een competitieronde tegen elkaar ontbreekt en het is niet met twee echte instanties bekeken; handel is alleen pure logica en een kaartplek voor de handel ontbreekt.",
    "venster": [
     "alles/loopbaansamen"
    ]
@@ -1122,7 +1124,7 @@
     "multiplayergelijken"
    ],
    "eigenaar": "speler",
-   "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world). Reis erheen kan ook een gast (G4, 10-12): hij speelt de korte scène in zijn eigen spel, wie het spel opende zet zijn lichaam neer (bericht reis/reisok, multiplayerreis.js) en pas dan betaalt hij; de klok springt niet.",
+   "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world). Reis erheen kan ook een gast (G4, 10-12): hij speelt de korte scène in zijn eigen spel, wie het spel opende zet zijn lichaam neer (bericht reis/reisok, multiplayerreis.js) en pas dan betaalt hij; de klok springt niet. Reizen naar een gekozen speler (reisKeuzes, reisNaarSpelerUitWereld) werkt voor een gast via het reisverzoek en voor wie het spel opende via world.coopReisPlek.",
    "beloning": "Geen; ontdekking is per speler.",
    "wegval": "Niets te herstellen.",
    "test": [
@@ -1956,7 +1958,7 @@
     "simhost"
    ],
    "eigenaar": "gesynct",
-   "gast": "De langst verbonden speler neemt over uit de herstelsnapshot; tijd, weer, politie, verkeer en opdrachtstand blijven.",
+   "gast": "De langst verbonden speler neemt over uit de herstelsnapshot; tijd, weer, politie, verkeer en opdrachtstand blijven. Wat aan welke trekker hangt (rig: werktuig, aftakas, hef, lading) en waar losse werktuigen staan gaat mee in de momentopname (veld boer) en komt terug voor wie de boerderij zelf heeft.",
    "beloning": "Niemand verliest iets.",
    "wegval": "Een harde crash van de host: de opvolger opent zijn kamer en de anderen sluiten aan.",
    "test": [
@@ -1965,7 +1967,8 @@
     "scripts/coop/hostwissel_test.mjs",
     "scripts/coop/viersp_hostwissel_test.mjs",
     "scripts/multiplayer_hostwissel_trekker_test.mjs",
-    "scripts/multiplayer_boerloon_hostwissel_test.mjs"
+    "scripts/multiplayer_boerloon_hostwissel_test.mjs",
+    "scripts/multiplayer_hostwissel_boerderij_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -2015,7 +2018,7 @@
     "multiplayerfigure"
    ],
    "eigenaar": "gesynct",
-   "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen.",
+   "gast": "Een dunne client: snapshots en invoer; EXTRA-berichten voor wat de snapshot niet draagt; IP-adressen nooit zichtbaar of opgeslagen. Het voertuig van een gast kan voorspeld worden (voorspeldVoertuig, uitzetter coopVoertuigVoorspelUit); dat is nog niet aan het beeld gekoppeld.",
    "beloning": "Geen.",
    "wegval": "Kort wegvallen en opnieuw verbinden (#982, #983); kicken en verbannen door de host.",
    "test": [
@@ -2030,7 +2033,8 @@
     "scripts/net_rejoin_test.mjs",
     "scripts/samen_sweep_test.mjs",
     "scripts/coop/gastneer_test.mjs",
-    "scripts/coop/duik_gast_test.mjs"
+    "scripts/coop/duik_gast_test.mjs",
+    "scripts/multiplayervoorspel_voertuig_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

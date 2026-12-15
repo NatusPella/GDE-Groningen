@@ -9,7 +9,7 @@ import { spawnVehicleOnRoad, TRAFFIC_MODELS, POLICE_MODEL, HERO_CAR_MODEL, TRACT
 import { figures } from './coopclient.js';
 import { tilesIn, withTiles } from './tileplace.js';
 import { verplaatsStil } from './cheats.js';
-import { machineUitOverdracht } from './boerderijwereld.js';
+import { machineUitOverdracht, leesBoerStandVoorOverdracht, zetBoerStandNaOverdracht } from './boerderijwereld.js';
 
 const KAPOT_POGINGEN = 12;   // een kapot ding kan pas kapot als de prop is ingeladen: elke 3 s opnieuw, hoogstens zo vaak
 const KAPOT_WACHT_MS = 3000;
@@ -133,12 +133,19 @@ export function zetVoertuigen(world, lijst, { machine = machineUitOverdracht } =
   return true;
 }
 
+// De stand van de boerderij in de wereld (rig en werktuigen, #1474 #1476): lezen bij de oude host, zetten bij de nieuwe voor wat van zijn eigen boerderij is.
+export const leesBoer = () => leesBoerStandVoorOverdracht();
+export function zetBoer(world, stand) {
+  const r = zetBoerStandNaOverdracht(stand);
+  return r.eigen > 0;
+}
+
 // De nieuwe host komt op de plek waar het spel stond (met de tegels erbij).
 export const zetPlek = (world, x, y) => verplaatsStil(world, x, y);
 // Wat een gast in deze sessie verdiende (coopnet.js payGuest houdt het bij).
 export const gastGeld = (world) => (slot) => (world.coopNet && world.coopNet.betaald && world.coopNet.betaald[slot]) || 0;
 
 export function wisselWereldHaken(world) {
-  return { leesOpdracht, zetOpdracht, leesKapot, zetKapot, leesVoertuigen, zetVoertuigen, zetPlek, gastGeld: gastGeld(world) };
+  return { leesOpdracht, zetOpdracht, leesKapot, zetKapot, leesVoertuigen, zetVoertuigen, leesBoer, zetBoer, zetPlek, gastGeld: gastGeld(world) };
 }
 

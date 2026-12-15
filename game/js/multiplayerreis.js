@@ -69,3 +69,25 @@ export function reisOk(world, body) {
 
 // De gast reist in een sessie: dan speelt alleen de korte scène in zijn eigen spel (de echte rit door de wereld gebruikt voertuigen van wie het spel opende).
 export const gastReist = (world) => !!(world && world.coopNet && world.coopRole === 'client');
+
+// Wie het spel opende reist naar een gekozen speler (#1690): de haak `world.coopReisPlek(spot)` die reisNaarSpeler (multiplayergelijken.js) aanroept. Een rol,
+// geen recht: iedere speler reist voor zichzelf, een gast via het reisverzoek hierboven en wie het spel draait via deze haak. Dezelfde regels als bij de gast:
+// te voet, niet neer, een geldige plek en een korte wachttijd; het kost niets en de klok springt niet. verplaats(world, x, y) zet het lichaam (standaard
+// cheats.js verplaatsStil, pas bij gebruik geladen zodat deze module licht blijft). Geeft de haak; die geeft false als het niet mag en meldt waarom.
+export function maakReisPlekHaak(world, { verplaats = null, nu = () => Date.now() / 1000 } = {}) {
+  let laatst = -Infinity;
+  const zet = verplaats || ((w, x, y) => import('./cheats.js').then((m) => m.verplaatsStil(w, x, y)).catch((e) => devWarn('multiplayerreis', e)));
+  return (spot) => {
+    const melding = (reden) => { if (typeof world.addMessage === 'function') world.addMessage(REIS_TEKST[reden], 3); return false; };
+    if (!spot || !geldig(spot.x, spot.y)) return melding('plek');
+    const ik = world.lokaalLichaam || world.player;
+    if (!ik) return melding('plek');
+    if (ik.inVehicle || ik.inVeh) return melding('voertuig');
+    if (ik.neerTot != null || ik.state === 'dead' || ik.down) return melding('neer');
+    const t = nu();
+    if (t - laatst < REIS_WACHT_S) return melding('wacht');
+    laatst = t;
+    zet(world, spot.x, spot.y);
+    return true;
+  };
+}

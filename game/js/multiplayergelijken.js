@@ -66,6 +66,31 @@ export function reisNaarSpeler(world, slot, { spelers, lichamen, ikSlot = 0, vri
   return { ok: false, reden: 'plek' };
 }
 
+// De keuzelijst uit de wereld, voor wie het spel opende en voor een gast gelijk: de rijen van de spelerslijst (world.coopSpelers, met plek en naam) en de
+// partnerstanden (world.coopPartners: plek, status). Iemand die neer is of weg wordt niet aangeboden (reisDoelen slaat wie 'wacht' of 'lokaal' is over).
+// Geeft { spelers, lichamen, ikSlot, doelen } zodat een kaartscherm de doelen toont en reisNaarSpeler(world, slot, keuzes) uitvoert. Geen DOM.
+export function reisKeuzes(world) {
+  const rijen = (world && Array.isArray(world.coopSpelers) ? world.coopSpelers : []).filter((r) => r && Number.isInteger(r.slot));
+  const partners = world && Array.isArray(world.coopPartners) ? world.coopPartners : [];
+  const ikRij = rijen.find((r) => r.jij);
+  const ikSlot = ikRij ? ikRij.slot : 0;
+  const spelers = rijen.filter((r) => !r.jij).map((r) => ({ slot: r.slot, naam: r.naam }));
+  const lichamen = {};
+  for (const r of rijen) {
+    if (r.jij) continue;
+    const p = partners.find((q) => q && q.slot === r.slot);
+    if (!p || !p.zichtbaar || !ok(p.x) || !ok(p.y)) continue;
+    lichamen[r.slot] = { x: p.x, y: p.y, inVeh: p.status === 'voertuig' || p.status === 'rijdt', wacht: p.status === 'neer' || p.status === 'weg' };
+  }
+  return { spelers, lichamen, ikSlot, doelen: reisDoelen(spelers, lichamen, ikSlot) };
+}
+// Reis naar speler `slot` met de keuzes uit de wereld. Een melding als het niet lukt (REIS_NAAR_TEKST); geeft { ok, reden }.
+export function reisNaarSpelerUitWereld(world, slot, { vrij = null } = {}) {
+  const r = reisNaarSpeler(world, slot, { ...reisKeuzes(world), vrij });
+  if (!r.ok && world && typeof world.addMessage === 'function' && REIS_NAAR_TEKST[r.reden]) world.addMessage(REIS_NAAR_TEKST[r.reden], 3);
+  return r;
+}
+
 // ---- de contextping: 'Kijk daar' wijst op wat je ziet in plaats van altijd 25 m vooruit. kandidaten: [{ x, y, gewicht, soort }] (een kaartdoel weegt
 // zwaarder dan een voertuig); alleen wat binnen de kijkkegel en de afstand valt telt, het zwaarste dichtbij wint. Zonder kandidaat: 25 m vooruit.
 const CONTEXT_KEGEL = 0.45;    // rad aan weerszijden van waar je naar kijkt (ongeveer 26 graden)
