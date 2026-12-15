@@ -2,7 +2,7 @@
 // is een ronde: wie meedoet staat in de ploeg, zijn inzet (minuten, hectares) bepaalt zijn deel van de teambonus, en de bonus wordt één keer per gebeurtenis geboekt (#448).
 // Dit is de koppeling tussen "de ronde is klaar" en de crew-API (crewBeginRonde, crewInzet, crewBoek), zodat de wedstrijd- en oogstcode een regel nodig heeft. Daarnaast de uitslag
 // van een oogstwedstrijd tegen elkaar: wie het meeste binnenhaalt wint prijsgeld dat NIEUW geld is (niemand legt in, niemand verliest iets). Pure logica, geen DOM, geen THREE
-// (scripts/loopbaancrewronde_test.mjs). Samen spelen: de eigenaar van de club of het erf is een speler, niet per se wie het spel opende; elke speler boekt zijn eigen kant.
+// (scripts/careercrewround_test.mjs). Samen spelen: de eigenaar van de club of het erf is een speler, niet per se wie het spel opende; elke speler boekt zijn eigen kant.
 import { crewBeginRonde, crewInzet, crewBoek, crewEindeRonde } from './loopbaansamennet.js';
 import { isOpgeheven } from './loopbaansamen.js';
 import { maakBoekhouding } from './coopbeloning.js';

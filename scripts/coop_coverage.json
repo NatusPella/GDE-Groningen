@@ -526,10 +526,10 @@
     "loopbaansamen*",
     "evenementtaken",
     "loopbaanhandel*",
-    "loopbaancrewronde"
+    "careercrewround"
    ],
    "eigenaar": "speler",
-   "gast": "De eigenaar van een club of erf is een speler en nodigt medespelers uit (Meedoen in mijn club of op mijn erf? J of N, geen antwoord is nee); een gast doet vanaf de volgende ronde mee. Bericht k crew over het bestaande gebeurtenissenkanaal. Een levering op het erf en een wedstrijddag van de club boeken de teambonus voor de gevraagde soort (loopbaancrewronde.js); een oogstwedstrijd tegen elkaar geeft prijsgeld per plek als nieuw geld.",
+   "gast": "De eigenaar van een club of erf is een speler en nodigt medespelers uit (Meedoen in mijn club of op mijn erf? J of N, geen antwoord is nee); een gast doet vanaf de volgende ronde mee. Bericht k crew over het bestaande gebeurtenissenkanaal. Een levering op het erf en een wedstrijddag van de club boeken de teambonus voor de gevraagde soort (careercrewround.js); een oogstwedstrijd tegen elkaar geeft prijsgeld per plek als nieuw geld.",
    "beloning": "Teambonus als nieuw geld (15% per extra mens), clubkas 40%, de rest naar inzet op de cent; elke speler boekt zijn eigen kant, één keer per gebeurtenis; de eigenaar houdt zijn eigen opbrengst.",
    "wegval": "Een lid houdt wat hij kreeg; valt de eigenaar weg, dan eindigt het gezelschap zonder saldo; later aansluiten kan bij de volgende ronde.",
    "test": [
@@ -537,7 +537,7 @@
     "scripts/loopbaanhandel_test.mjs",
     "scripts/coop/loopbaanhandel_net_test.mjs",
     "scripts/loopbaan_voortgang_samen_test.mjs",
-    "scripts/loopbaancrewronde_test.mjs"
+    "scripts/careercrewround_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

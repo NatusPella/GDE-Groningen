@@ -27,7 +27,7 @@ import { speelUren } from './speeltijd.js';
 import { yieldInfo } from './bezithooks.js';
 import { unlockAchievement } from './achievements.js';
 import { metGroepsbonus } from './groepsbonus.js';
-import { erfOogstKlaar, oogstInzet } from './loopbaancrewronde.js'; // een gezelschap op het erf deelt de teambonus van een levering (#1380)
+import { erfOogstKlaar, oogstInzet } from './careercrewround.js'; // een gezelschap op het erf deelt de teambonus van een levering (#1380)
 import { farmFractie, farmOpbrengst, heeftBonus, characterForActivity, TESSA_LINES } from './karakterbonus.js';
 
 const SCHRIJF_VERTRAGING_MS = 2000;

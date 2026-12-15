@@ -1,4 +1,4 @@
-// Samen bij loopbanen (#1380): de wedstrijd- en oogstkant van het gezelschap en de oogstwedstrijd tegen elkaar.   node scripts/loopbaancrewronde_test.mjs
+// Samen bij loopbanen (#1380): de wedstrijd- en oogstkant van het gezelschap en de oogstwedstrijd tegen elkaar.   node scripts/careercrewround_test.mjs
 // Over de echte netcode (coopnet.js) met een nepverbinding in het geheugen, zoals loopbaansamen_test.mjs. Geen Electron en geen echte opslag.
 // Dekt: een oogst en een wedstrijddag boeken de teambonus één keer per gebeurtenis, alleen voor de juiste soort gezelschap, alleen door de eigenaar, met de inzet van wie meedeed;
 // wegvallen en later aansluiten kosten niemand iets; de uitslag van een oogstwedstrijd (plekken, gelijkspel, prijsgeld als nieuw geld, per speler één keer geboekt).
@@ -9,7 +9,7 @@ import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
 import * as S from '../game/js/loopbaansamen.js';
 import * as CN from '../game/js/loopbaansamennet.js';
-import * as R from '../game/js/loopbaancrewronde.js';
+import * as R from '../game/js/careercrewround.js';
 
 let n = 0, fails = 0;
 const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.stack || e.message).split('\n').slice(0, 12).join(' | ')); } };
@@ -120,4 +120,4 @@ t('bedrading: de levering van het erf geeft de teambonus door en de wereld geeft
   assert.match(lees('boerderijlive.js'), /erfOogstKlaar\(w, betaald, oogstInzet\(w,/); assert.match(lees('boerderijwereld.js'), /w\.coopBoerDeelnemers = \(\) => boerDeelnemers\(\)/);
 });
 
-console.log(fails ? `loopbaancrewronde_test: ${fails} van ${n} mislukt` : `loopbaancrewronde_test: ${n} ok`); process.exit(fails ? 1 : 0);
+console.log(fails ? `careercrewround_test: ${fails} van ${n} mislukt` : `careercrewround_test: ${n} ok`); process.exit(fails ? 1 : 0);
