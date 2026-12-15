@@ -102,4 +102,10 @@ t('Realistischer-schakelaar: schaal verlengt de rijtijd', () => {
   const d = R.newDriver({ scale: 2 }); rij(d, R.DRIVE_MAX_S + 5);
   assert.equal(R.mustBreak(d), false);
 });
+t('applyRealism: de instelling zet de schaal, ook op een bewaarde bestuurder, en terug', () => {
+  const d = R.newDriver(); rij(d, R.DRIVE_MAX_S + 5); assert.equal(R.mustBreak(d), true);
+  R.applyRealism(d, true); assert.equal(d.scale, R.REALISTIC_SCALE); assert.equal(R.mustBreak(d), false, 'twee keer zo lang');
+  R.applyRealism(d, false); assert.equal(d.scale, 1); assert.equal(R.mustBreak(d), true);
+  const bewaard = R.readDriver(JSON.parse(JSON.stringify(R.applyRealism(d, true) && d))); R.applyRealism(bewaard, false); assert.equal(bewaard.scale, 1);
+});
 console.log(`vrachtrijden_test: ${n} tests`);

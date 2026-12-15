@@ -16,6 +16,7 @@ export const FULL_REST_S = 90;       // s at a stop with a rest (a bed) for a fu
 export const DAY_MAX_S = 5400;       // s of driving per day (a real nine hours)
 export const TANK_L = 400;           // l
 export const LOW_FUEL = 0.15;        // part of the tank at which the gauge warns
+export const REALISTIC_SCALE = 2;   // the setting "Vrachtwagen realistischer": drive and day limits twice as long
 export const SPEED_TOLERANCE = 1.1;  // up to ten percent over the limit is free
 export const FINE_SPEED_BASE = 40;   // euro
 export const FINE_SPEED_PER_MS = 12; // euro per m/s over the tolerance
@@ -41,6 +42,9 @@ export function readDriver(raw) {
   d.forced = !!raw.forced; d.warned = !!raw.warned;
   return d;
 }
+
+// The switch of the settings (truckRealistic) to the limits of this driver; called at the start of a run, so the saved driver keeps no old choice.
+export function applyRealism(d, on) { d.scale = on ? REALISTIC_SCALE : 1; return d.scale; }
 
 const lim = (d) => ({ drive: DRIVE_MAX_S * d.scale, day: DAY_MAX_S * d.scale });
 

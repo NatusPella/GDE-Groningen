@@ -26,7 +26,8 @@ import { betaalBanenUitgave, isGastWereld } from './sidejobwereld.js';
 import { rangHook } from './truckcareer.js';
 import { planRun, roadStep, runHandling } from './vrachtrit.js';
 import { settle, KIND_NAMES } from './vrachtbeurs.js';
-import { newDriver, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
+import { getSettings } from './settings.js';
+import { newDriver, applyRealism, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
 import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling } from './freighthud.js'; // #1630, #1687
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
@@ -208,6 +209,7 @@ export default {
     // (vrachtbedrijf.js) tellen mee voor optrekken, remmen, tank en rust
     const staat = vracht();
     c.data.driver = staat.driver;
+    applyRealism(c.data.driver, !!getSettings().truckRealistic); // #1572: de schakelaar Vrachtwagen realistischer
     const stats = truckStats(staat.fleet.trucks[0], c.data.base, 400);
     Object.assign(c.data.base, stats.handling);
     Object.assign(v.model, c.data.base);

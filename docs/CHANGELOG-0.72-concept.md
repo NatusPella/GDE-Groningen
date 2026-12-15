@@ -89,3 +89,7 @@ Regels per werkstroom, nog niet in `CHANGELOG.md`. De coördinator zet ze bij de
 ## Verhaal: cutscene-regie (#1146)
 
 - De laatste belangrijke vondsten van de cutscene-controle zijn weggewerkt of met een reden uitgezonderd; waar de regie nog bekeken moet worden in beeld, staat dat in het issue.
+
+## Vrachtwagenchauffeur (mini-sim)
+
+- Vrachtwagen (#1572, #1573): in Instellingen > Spel staat nu de schakelaar Vrachtwagen realistischer. Aan: je rijdt twee keer zo lang door voor een pauze verplicht is en de rijdag is twee keer zo lang, dichter bij de echte rij- en rusttijden; uit blijft de snelle spelversie. De keuze geldt bij het begin van elke rit, ook voor een tachograafstand uit je bewaarde spel. Samen spelen: de schakelaar is van jezelf en geldt alleen voor jouw rijtijden en pauzes; een meespeler in dezelfde wagen houdt zijn eigen tachograaf, en wie wegvalt of later aansluit verliest of wint er niets mee.
