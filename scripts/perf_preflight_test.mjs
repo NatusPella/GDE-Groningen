@@ -11,7 +11,7 @@ const P = (pid, ppid, naam, cmd = '', pad = '') => ({ pid, ppid, naam, cmd, pad 
 const EL = 'C:\\x\\.claude\\worktrees\\w\\desktop\\node_modules\\electron\\dist\\electron.exe';
 const stil = [
   P(1, 0, 'System'), P(100, 1, 'explorer.exe'), P(200, 100, 'node.exe', 'node scripts/release_gate.mjs --stage=auto'), P(300, 200, 'node.exe', 'node scripts/perf/run.mjs release'),
-  P(400, 100, 'Code.exe'), P(500, 100, 'chat.exe', 'chat', 'C:'+'/'+'Apps'+'/'+'Chat'+'/'+'chat.exe'), P(600, 100, 'node.exe', 'node server.js'),
+  P(400, 100, 'Code.exe'), P(500, 100, 'chat.exe', 'chat', 'C:/Apps/Chat/chat.exe'), P(600, 100, 'node.exe', 'node server.js'),
 ];
 
 // eigen gate, voorouders en kinderen tellen niet; gewone apps en een rustige node ook niet
