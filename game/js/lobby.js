@@ -551,7 +551,10 @@ export function view(s) {
         // het spel overdragen (#439): de ander neemt de wereld over en jij sluit als gast aan
         if (overdrachtKandidaten(s.rol, s.route, lijst).length) buttons.push({ act: 'overdragen', label: 'Spel overdragen…' });
         lines.push(wachtwoordRegel());
-        buttons.push({ act: 'verbreek', label: 'Iedereen stoppen' });
+        // #1603 (27): in een lopend spel met een medespeler is Iedereen stoppen een voorstel aan de groep, voor de opener net als voor een gast;
+        // in de wachtkamer of zonder medespeler is er niemand om te vragen en stopt het meteen
+        const medespelers = lijst.filter((p) => p.slot !== 0 && p.verbinding !== 'lost').length;
+        buttons.push({ act: !s.caps.startGate && medespelers ? 'stop-iedereen' : 'verbreek', label: 'Iedereen stoppen' });
       } else {
         lines.push(`${opener} heeft het spel geopend.`);
         const jij = jijRegel(s, lijst, ik); if (jij) lines.push(jij);

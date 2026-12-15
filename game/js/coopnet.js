@@ -1952,10 +1952,10 @@ export function handleEvent(world, body, van = 0) {
       if (world.addMessage) world.addMessage(gastNaam(world, van) + ' wil niet langer wachten: het spel gaat verder.', 5);
       return true;
     }
-    case 'stopverzoek': { // #642: een gast wil het spel voor iedereen stoppen: de host vraagt de groep om akkoord
+    case 'stopverzoek': { // #642: een gast wil het spel voor iedereen stoppen: de host legt het de groep voor en stemt zelf mee
       if (!n || n.role !== 'host' || van < 1) return false;
       const sp = (n.hub && n.hub.roster && n.hub.roster.spelers.find((s) => s.slot === van)) || null;
-      return stemStart(world, 'stoppen', STEM_TEKST.stoppen((sp && sp.naam) || 'Een speler'), () => stopCoopNet(world), null);
+      return stemStart(world, 'stoppen', STEM_TEKST.stoppen((sp && sp.naam) || 'Een speler'), () => stopCoopNet(world), null, { metOpener: true, vrager: van }); // #1603 (27): de opener stemt mee, zoals bij elk voorstel van een gast (geen hostrecht)
     }
     case 'moeilijkheidverzoek': { // #1169: een gast stelt politie en verkeer van de wereld voor; de host legt het de groep voor en stemt zelf mee
       if (!n || n.role !== 'host' || van < 1) return false;
@@ -2630,6 +2630,16 @@ export function stemVerzoek(world, soort, naAkkoord, naNee, params = {}) {
 export function vraagWachtVerder(world) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.session) return false;
   try { return !!n.session.sendEvent({ k: 'wachtverder' }); } catch (e) { return false; }
+}
+// Iedereen stoppen (#1603, 27): voor iedereen dezelfde regel. Wie het spel opende is geen uitzondering: met medespelers in een lopend spel is
+// het een voorstel aan de groep (J of N, iedereen moet akkoord zijn; de voorsteller telt als ja), zonder medespelers stopt het meteen.
+// Geeft 'gestopt', 'voorgesteld', 'bezig' (er loopt al een stemming) of 'mislukt'.
+export function stopIedereenVoorstel(world) {
+  const n = world && world.coopNet; if (!n) return 'mislukt';
+  if (n.role === 'client') return vraagStop(world) ? 'voorgesteld' : 'mislukt';
+  if (n.role !== 'host' || !n.hub) return 'mislukt';
+  if (!verbondenGasten(n).length) { stopCoopNet(world); return 'gestopt'; }
+  return stemStart(world, 'stoppen', STEM_TEKST.stoppen(eigenNaam(world)), () => stopCoopNet(world), null) ? 'voorgesteld' : 'bezig';
 }
 export function vraagStop(world) {
   const n = world && world.coopNet;

@@ -4,7 +4,7 @@
 import { releaseCamera } from './camerahouder.js';
 import { mountLobby } from './lobbyui.js';
 import { startStartMeting, markeerStartStap } from './multiplayerlaunchtiming.js';
-import { startHost, startClient, addGuest, stopCoopNet, handshakeInfo, canJoin, setMaxPlayers, openHek, genoegSpelers, vraagStart, vraagStop } from './coopnet.js';
+import { startHost, startClient, addGuest, stopCoopNet, handshakeInfo, canJoin, setMaxPlayers, openHek, genoegSpelers, vraagStart, stopIedereenVoorstel } from './coopnet.js';
 import { isSoloHost } from './coopsolo.js';
 import { fadeFlash } from './coophud.js';
 import { openHold } from './coophold.js';
@@ -146,11 +146,9 @@ export function renderSamenPanel(root, world, sluit = () => {}) {
     startSpel: () => startWachtkamer(world, sluit),
     // #642: een gast vraagt de wachtkamer te starten (de knop in de wachtkamer)
     vraagStart: () => vraagStart(world),
-    // 'Iedereen stoppen': de gastheer stopt de sessie; een gast vraagt de groep om akkoord (#642)
+    // 'Iedereen stoppen': voor iedereen een voorstel aan de groep zodra er medespelers zijn (#642, #1603); zonder medespelers stopt het meteen
     stopIedereen: () => {
-      const n = world.coopNet;
-      if (n && n.role === 'client') vraagStop(world);
-      else { stopCoopNet(world); stopWisselUi(); }
+      if (stopIedereenVoorstel(world) === 'gestopt') stopWisselUi();
       sluit();
     },
     // 'Iedereen stoppen' (host) of 'Spel verlaten' (gast); bij 'terug' is er nog geen sessie

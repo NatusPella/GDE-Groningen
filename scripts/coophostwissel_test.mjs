@@ -1,5 +1,6 @@
 // Samen spelen (#439): de overdracht van het spel (coophostwissel.js): formaat van de momentopname, alle paden van de toestandsmachine,
 // time-outs, ongeldige berichten en: een mislukte overdracht laat de oude host host. Puur, zonder netwerk.
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { maakMomentopname, codeerMomentopname, leesMomentopname, controlegetal, OudeHost, NieuweHost, leesVerbind, isHostwissel, HW, TIJD, STUK, MAX_LEN, bodTekst, pauzeTekst, mislukTekst,
   HERSTEL, beurtOp, terugHostTekst, HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtIndex, HERSTEL_S, STILTE_S, BEURT_S, MAX_RANG, MAX_HERSTEL_STUKKEN, weggevallenTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst } from '../game/js/coophostwissel.js';
@@ -85,8 +86,15 @@ function bod(oud, nu = 0, groot = null) {
   ok(nw.draait('', 6).uit.length === 0 && nw.fase === 'geladen', 'zonder kamer geen host');
   const d = nw.draait('ABCD-1234', 6).uit;
   ok(nw.fase === 'host' && d[0].k === HW.DRAAIT, 'nieuwe host');
-  const v = oud.ontvang(reken(d[0]), 2, 7).uit;
-  ok(oud.fase === 'klaar' && !oud.isHost && v.length === 1 && v[0].k === HW.VERBIND && v[0].naar === 'rest' && v[0].kamer === 'ABCD-1234', 'oude host wordt gast, anderen verbinden');
+  const alle = oud.ontvang(reken(d[0]), 2, 7).uit;
+  const v = alle.filter((x) => x.k === HW.VERBIND);
+  ok(oud.fase === 'klaar' && !oud.isHost && v.length === 1 && v[0].naar === 'rest' && v[0].kamer === 'ABCD-1234', 'oude host wordt gast, anderen verbinden');
+  // #1603 (16): de nieuwe host schakelt pas om na het expliciete akkoord van de oude host (hw-over, alleen aan hem)
+  const over = alle.filter((x) => x.k === HW.OVER);
+  ok(alle.length === 2 && over.length === 1 && over[0].id === 77 && !over[0].naar && !nw.bevestigd, 'de oude host geeft het expliciet over, alleen aan de nieuwe host');
+  ok(nw.ontvang({ k: HW.OVER, id: 78 }, 0, 7).uit.length === 0 && !nw.bevestigd && nw.ontvang({ k: HW.OVER, id: 77 }, 3, 7).uit.length === 0 && !nw.bevestigd, 'een hw-over met een ander nummer of van een ander telt niet');
+  nw.ontvang(reken(over[0]), 0, 7);
+  ok(nw.bevestigd && nw.fase === 'host', 'hw-over van de oude host: bevestigd');
   gelijk(leesVerbind(reken(v[0]), 0, 77), { id: 77, kamer: 'ABCD-1234', naam: 'Tammo' }, 'verbind lezen');
   ok(leesVerbind(reken(v[0]), 2) === null && leesVerbind(reken(v[0]), 0, 78) === null && leesVerbind({ k: HW.VERBIND, id: 1, kamer: '' }, 0) === null && leesVerbind(null, 0) === null, 'verbind van de verkeerde of zonder kamer');
   ok(oud.annuleer(8).uit.length === 0 && oud.fase === 'klaar', 'na klaar geen annuleren meer');
@@ -297,4 +305,43 @@ ok(maakHerstel(0, mh, rang) === null, 'zonder geldig id geen herstel');
 }
 ok(!/gastheer|gastgever|\bhost\b/i.test(weggevallenTekst('Noor') + jijOvernameTekst + sluitAanTekst('Noor') + overnameMisluktTekst) && weggevallenTekst('Noor').includes('Noor neemt het over'), 'teksten zonder rolnaam, met namen');
 
+
+// ---- #1603 (16): geen omschakelen zonder akkoord van de oude host, en dezelfde time-outs
+{
+  const kw = () => { const o = new OudeHost({ ver: VER, naam: 'Tammo' }), n2 = new NieuweHost({ ver: VER }); return { o, n2 }; };
+  const loop = (o, n2, id) => {
+    const bod = o.bied(2, maakMomentopname(inv()), id, 0);
+    n2.ontvang(reken(bod.uit[0]), 0, 1); const ja = n2.antwoord(true, 2); o.ontvang(reken(ja.uit[0]), 2, 2);
+    const stukken = o.tik(3).uit; const terug = [];
+    for (const st of stukken) terug.push(...n2.ontvang(reken(st), 0, 4).uit);
+    o.ontvang(reken(terug[0]), 2, 5);
+  };
+  // 1. de oude host gaf op (time-out) terwijl de nieuwe host al draait: ANNULEER maakt van de nieuwe host geen host
+  { const { o, n2 } = kw(); loop(o, n2, 91);
+    n2.draait('KAMER-1', 6);
+    o.tik(5 + TIJD.draait + 1);
+    ok(o.fase === 'mislukt' && o.isHost, 'de oude host gaf op en blijft host');
+    n2.ontvang({ k: HW.ANNULEER, id: 91, reden: 'time-out' }, 0, 30);
+    ok(n2.fase === 'geannuleerd' && !n2.bevestigd, 'de nieuwe host hoort het annuleren in plaats van door te gaan als host');
+    const laat = o.ontvang({ k: HW.DRAAIT, id: 91, kamer: 'KAMER-1' }, 2, 31).uit;
+    ok(laat.length === 0 && o.fase === 'mislukt', 'een hw-draait na zijn time-out doet niets: er komt dus ook geen hw-over');
+  }
+  // 2. na het akkoord is annuleren te laat voor de nieuwe host
+  { const { o, n2 } = kw(); loop(o, n2, 92);
+    const d = n2.draait('KAMER-2', 6).uit; const uit = o.ontvang(reken(d[0]), 2, 7).uit;
+    n2.ontvang(reken(uit.find((x) => x.k === HW.OVER)), 0, 7);
+    n2.ontvang({ k: HW.ANNULEER, id: 92, reden: 'x' }, 0, 8);
+    ok(n2.fase === 'host' && n2.bevestigd, 'na hw-over blijft hij host');
+  }
+  // 3. dezelfde tijd: de nieuwe host geeft het op op het moment dat de oude host het opgaf
+  { const { o, n2 } = kw(); loop(o, n2, 93);
+    ok(n2.fase === 'geladen', 'geladen, nog geen kamer');
+    n2.tik(4 + TIJD.draait - 0.5); ok(n2.fase === 'geladen', 'binnen de tijd van de oude host: nog in de race');
+    n2.tik(4 + TIJD.draait + 0.5); ok(n2.fase === 'mislukt' && n2.reden === 'time-out', 'na TIJD.draait gaf ook de nieuwe host het op (was 30 s)');
+    o.tik(5 + TIJD.draait + 0.5); ok(o.fase === 'mislukt' && o.reden === 'time-out', 'en de oude host op hetzelfde moment');
+  }
+  // 4. de bedrading: de nieuwe host wacht op hw-over of de weg van de oude host, niet op een lege wachtrij
+  const net = fs.readFileSync(new URL('../game/js/coophostwisselnet.js', import.meta.url), 'utf8');
+  ok(/x\.bevestigd && \(n\.session\.rel\.pending\.length === 0/.test(net) && !/\(oudWeg \|\| n\.session\.rel\.pending\.length === 0 \|\|/.test(net), 'coophostwisselnet.js schakelt alleen om na hw-over of als de oude host weg is');
+}
 console.log(`coophostwissel_test: ${n} controles gelukt`);

@@ -84,7 +84,7 @@ export function leesMomentopname(json) {
 }
 
 // ---- de berichten (JSON-gebeurtenissen; k begint met 'hw-') -------------------------------------------------------------
-export const HW = { PAUZE: 'hw-pauze', BOD: 'hw-bod', STUK: 'hw-stuk', JA: 'hw-ja', NEE: 'hw-nee', GELADEN: 'hw-geladen', DRAAIT: 'hw-draait', VERBIND: 'hw-verbind', ANNULEER: 'hw-annuleer', AANGESLOTEN: 'hw-aangesloten', VRAAG: 'hw-vraag' };
+export const HW = { PAUZE: 'hw-pauze', BOD: 'hw-bod', STUK: 'hw-stuk', JA: 'hw-ja', NEE: 'hw-nee', GELADEN: 'hw-geladen', DRAAIT: 'hw-draait', VERBIND: 'hw-verbind', ANNULEER: 'hw-annuleer', AANGESLOTEN: 'hw-aangesloten', VRAAG: 'hw-vraag', OVER: 'hw-over' };
 export const HERSTEL = { KOP: 'hw-hk', STUK: 'hw-hs' }; // variant 2: de herstelmomentopname voor als wie het spel opende wegvalt (JSON-gebeurtenissen, PROTO blijft 2)
 const KIND = new Set(Object.values(HW));
 export const isHostwissel = (b) => !!b && typeof b === 'object' && KIND.has(b.k);
@@ -123,6 +123,7 @@ export class OudeHost {
       const kamer = tekst(b.kamer, 64);
       if (!kamer) { this._stop('mislukt', 'geen-kamer', nu, uit); return { uit }; }
       this.kamer = kamer; this.fase = 'klaar'; this.sinds = nu;
+      uit.push({ k: HW.OVER, id: this.id }); // #1603 (16): het expliciete akkoord van wie het spel opende; de nieuwe host schakelt pas om als dit binnen is (of hij weg is)
       uit.push({ k: HW.VERBIND, id: this.id, kamer, naam: this.naam, naar: 'rest', ...(this.terug ? { terug: this.terug } : {}) }); // de anderen (en wie het spel opende, nu als gast) verbinden met de nieuwe host
     } else this.genegeerd++;
     return { uit };
@@ -153,7 +154,7 @@ export class OudeHost {
 // fase: 'rust' → 'gevraagd' (melding J/N) → 'ontvangt' → 'geladen' (wereld laden, hub starten) → 'host'; of 'geweigerd', 'mislukt', 'geannuleerd'
 export class NieuweHost {
   constructor({ ver } = {}) { this.ver = ver; this.reset(); }
-  reset() { this.fase = 'rust'; this.id = 0; this.van = -1; this.naam = ''; this.n = 0; this.len = 0; this.sum = ''; this.terug = ''; this.stukken = new Map(); this.sinds = 0; this.reden = ''; this.momentopname = null; this.genegeerd = 0; }
+  reset() { this.fase = 'rust'; this.id = 0; this.van = -1; this.naam = ''; this.n = 0; this.len = 0; this.sum = ''; this.terug = ''; this.stukken = new Map(); this.sinds = 0; this.reden = ''; this.momentopname = null; this.bevestigd = false; this.genegeerd = 0; }
   get bezig() { return this.fase === 'gevraagd' || this.fase === 'ontvangt' || this.fase === 'geladen'; }
   _nee(reden, nu, uit) { if (this.id) uit.push({ k: HW.NEE, id: this.id, reden }); this.fase = reden === 'geweigerd' ? 'geweigerd' : 'mislukt'; this.reden = reden; this.sinds = nu; }
 
@@ -169,6 +170,8 @@ export class NieuweHost {
       return { uit };
     }
     if (b.id !== this.id || van !== this.van) { this.genegeerd++; return { uit }; }
+    if (b.k === HW.OVER && this.fase === 'host') { this.bevestigd = true; return { uit }; } // #1603 (16): wie het spel opende gaf het expliciet over
+    if (b.k === HW.ANNULEER && this.fase === 'host' && !this.bevestigd) { this.fase = 'geannuleerd'; this.reden = 'geannuleerd'; this.sinds = nu; return { uit }; } // hij gaf het niet over (time-out aan zijn kant): niet omschakelen
     if (b.k === HW.ANNULEER && this.bezig) { this.fase = 'geannuleerd'; this.reden = 'geannuleerd'; this.sinds = nu; return { uit }; }
     if (b.k === HW.STUK && this.fase === 'ontvangt') {
       const laatste = this.n - 1;
@@ -211,7 +214,8 @@ export class NieuweHost {
   tik(nu) {
     const uit = [];
     if (!this.bezig) return { uit };
-    const max = this.fase === 'gevraagd' ? TIJD.bod : this.fase === 'ontvangt' ? TIJD.stukken + TIJD.laden : TIJD.laden + TIJD.draait;
+    // gelijk aan de oude host (#1603, 16): die wacht na hw-geladen hoogstens TIJD.draait op hw-draait; wie langer wacht, draait voor niemand
+    const max = this.fase === 'gevraagd' ? TIJD.bod : this.fase === 'ontvangt' ? TIJD.stukken + TIJD.laden : TIJD.draait;
     if (nu - this.sinds > max) this._nee('time-out', nu, uit);
     return { uit };
   }

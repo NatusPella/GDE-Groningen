@@ -308,8 +308,11 @@ t('#642: een gast kan de wachtkamer starten en iedereen stoppen voorstellen', ()
   s.step(0.2);
   const stem = s.hw.coopNet && s.hw.coopNet.stem;
   assert.ok(stem && stem.st.soort === 'stoppen', 'de host start een stemming over stoppen');
-  assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de stemming');
-  assert.equal(N.gastStem(s.gs[0].gw, true), true, 'de gast stemt ja');
+  assert.equal(stem.st.keuze[1], 'ja', 'de voorsteller telt als ja');
+  assert.ok(s.hw.coopStem && s.hw.coopStem.host, '#1603: de opener stemt zelf ook mee (geen hostrecht)');
+  s.step(0.5);
+  assert.ok(s.hw.coopNet, 'zolang de opener niet ja zei, stopt de sessie niet');
+  assert.equal(N.hostStem(s.hw, true), true, 'de opener stemt ja');
   s.step(0.5);
   assert.equal(s.hw.coopNet, null, 'iedereen akkoord: de host stopt de sessie');
   assert.equal(s.gs[0].gw.coopNet, null, 'de gast gaat mee terug naar zijn eigen spel');

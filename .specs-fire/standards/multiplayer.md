@@ -96,7 +96,11 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
 - **Starten en stoppen zijn gezamenlijk (#642).** Elke speler start de wachtkamer
   (een gast vraagt het de opener: `vraagStart`/`startverzoek`) en elke speler mag
   "iedereen stoppen" voorstellen; de opener legt dat als stemming aan de groep
-  voor (`vraagStop`/`stopverzoek`, J/N, net als de tijd). Een filmpje voor
+  voor (`vraagStop`/`stopverzoek`, J/N, net als de tijd; de opener stemt dan zelf mee) en
+  stelt het zelf net zo voor (`stopIedereenVoorstel`, #1603): met medespelers in een lopend
+  spel is "iedereen stoppen" voor iedereen een voorstel waar iedereen akkoord mee moet zijn (de
+  voorsteller telt als ja); in de wachtkamer of zonder medespelers stopt het meteen. Wie zelf
+  weg wil zonder stemming verlaat het spel (gast) of draagt het over (opener). Een filmpje voor
   iedereen overslaan is ook een voorstel met J/N van de groep (ADR 0069, vervangt
   de uitzondering in ADR 0007; de code volgt: nu doet de opener het nog zelf);
   een gast slaat zijn eigen weergave altijd over.
@@ -147,6 +151,10 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   800 tekens over de sessie. Bij mislukken houdt de oude host het spel
   (terugvalkamer, 30 s); bij wegvallen neemt de opvolger (`rangschik`) over na 12 s
   stilte. De aansluittijd is 40 s.
+- De nieuwe host schakelt pas om na het expliciete akkoord van de oude host (`hw-over`, alleen aan
+  hem) of als de oude host weg is, nooit op een lege wachtrij; een annuleren van de oude host maakt van
+  hem geen host. De time-outs zijn gelijk: de nieuwe host geeft het na `TIJD.draait` (15 s) op, net
+  als de oude (#1603).  Tests: `scripts/coophostwissel_test.mjs`, `scripts/coop/hostwissel_test.mjs`.
 - Mee: klok, dag, weer, gezocht, opdracht met stage en tijd, kapotte objecten,
   bezette voertuigen (model, kleur, schade), zaad en plek. Niet mee: verkeer,
   voetgangers en dieren, geld en voortgang per speler, het verhaal van de nieuwe
