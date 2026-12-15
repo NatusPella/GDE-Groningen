@@ -222,6 +222,7 @@ S['h12y-bewaking'] = {
 // --- h12y-omroep: de radio in Garage Knalpot, Rikus en Jelle (stemmen) en Henk met het koekje ---
 S['h12y-omroep'] = {
   noEnd: true,
+  tail: -0.2, // alleen de preview (het spel kent geen negatieve uitloop): met de adempauze (#1658) stond de camera 8,1 s stil op de laatste regel; echt blijft de stemduur leidend
   place: { at: [53.17282, 6.60485], facing: 90 }, // voor Garage Knalpot in Haren (zelfde plek als h12-henk)
   coverage: 'ots',
   fit: FIT,

@@ -16,6 +16,7 @@
 
 import { simulateRecords, analyseRecords } from './cutscene_measure.mjs';
 import { DEKKING_REGELS, checkDekking } from './cutscene_dekking.mjs';
+import { RITME_REGELS, checkRitme } from './cutscene_ritme.mjs';
 
 export const ERNST ={ blokkerend: 'blokkerend', belangrijk: 'belangrijk', nit: 'nit' };
 const GEWICHT = { blokkerend: 25, belangrijk: 8, nit: 1 };
@@ -72,6 +73,10 @@ export const RULES = {
   'CS-C20': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C20'].titel, uitleg: DEKKING_REGELS['CS-C20'].uitleg },
   'CS-C21': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C21'].titel, uitleg: DEKKING_REGELS['CS-C21'].uitleg },
   'CS-C22': { categorie: 'camera', ernst: 'nit', laag: 'lint', titel: DEKKING_REGELS['CS-C22'].titel, uitleg: DEKKING_REGELS['CS-C22'].uitleg },
+  // --- ritme (#1658, lib/cutscene_ritme.mjs): adem en einde van een scène, alleen nits
+  'CS-T12': { categorie: 'tekst', ernst: 'nit', laag: 'lint', titel: RITME_REGELS['CS-T12'].titel, uitleg: RITME_REGELS['CS-T12'].uitleg },
+  'CS-T13': { categorie: 'tekst', ernst: 'nit', laag: 'lint', titel: RITME_REGELS['CS-T13'].titel, uitleg: RITME_REGELS['CS-T13'].uitleg },
+  'CS-T14': { categorie: 'tekst', ernst: 'nit', laag: 'lint', titel: RITME_REGELS['CS-T14'].titel, uitleg: RITME_REGELS['CS-T14'].uitleg },
   // --- smaak (nooit een oordeel; alleen structuur en labels)
   'CS-H01': { categorie: 'smaak', ernst: 'nit', laag: 'lint', titel: 'Grap uitgelegd', uitleg: 'Een regel legt een voorgaande grap uit ("dat was een grap", "haha, snap je") en doodt hem; structuur, geen smaakoordeel.' },
   'CS-H02': { categorie: 'smaak', ernst: 'nit', laag: 'lint', titel: 'Geen ruimte na de punch', uitleg: 'Na een kort punch-antwoord komt de volgende regel binnen 0,2 s zonder reactie in beeld (geen stilte, geen reactieshot).' },
@@ -815,6 +820,7 @@ export function lintUnit(unit, ctx = {}) {
   try { v.push(...projectieVondsten(unit, v)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'projectiemeting faalde: ' + String(e.message || e).slice(0, 120))); }
   try { v.push(...checkVisual(unit)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'visuele controle faalde: ' + String(e.message || e).slice(0, 120))); }
   try { v.push(...checkDekking(unit, { tijdVan, sampleScene, shotsVan, shotType }).map((d) => vondst(unit, d.regel, d.bericht))); } catch (e) { v.push(vondst(unit, 'CS-C08', 'dekkingscontrole faalde: ' + String(e.message || e).slice(0, 120))); }
+  try { v.push(...checkRitme(unit).map((d) => vondst(unit, d.regel, d.bericht, { t: d.t, regelNr: d.regelNr }))); } catch (e) { v.push(vondst(unit, 'CS-C08', 'ritmecontrole faalde: ' + String(e.message || e).slice(0, 120))); }
   try { v.push(...checkRegie(unit), ...checkLeestijd(unit)); } catch (e) { v.push(vondst(unit, 'CS-C08', 'regiecontrole faalde: ' + String(e.message || e).slice(0, 120))); }
   return v;
 }

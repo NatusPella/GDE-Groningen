@@ -99,6 +99,10 @@ export function npcNamesFromSource(src) {
 
 // The lines of script scenes the way missionstory.js times them without recordings:
 // reading time, 0.6 s lead, 0.1 s between. Returns { lines, total }.
+// De adempauze aan het einde van een scène: gelijk aan SCENE_END_BREATH in missionstory.js (scene_adem_test.mjs bewaakt dat), zodat de
+// preview, de linter en het spel dezelfde scènelengte zien (voorheen eindigde de preview 0,4 s na het laatste woord).
+export const PREVIEW_END_BREATH = 0.8;
+
 export function linesOf(script, ids, looks = {}, slice = null, { lead = 0.6, tail = 0 } = {}) {
   const out = [];
   let t = lead;
@@ -112,7 +116,7 @@ export function linesOf(script, ids, looks = {}, slice = null, { lead = 0.6, tai
       t += dur + 0.1;
     }
   }
-  return { lines: out, total: t + 0.3 + tail };
+  return { lines: out, total: t + PREVIEW_END_BREATH + tail };
 }
 
 // The lines of an evening at home the way story.js (story-wait) and storyeikea.js (story-eikea) time them without

@@ -69,7 +69,7 @@ export async function runLint({ uitzonderingen = null } = {}) {
 // stand staat in scripts/release/cutscene-regie-baseline.json en mag alleen dalen. Een cutscene die op een regel boven zijn stand komt
 // (of een nieuwe cutscene met een vondst) faalt; --baseline=schrijf zet een lagere stand vast en weigert een hogere.
 export const BASELINE = path.join(ROOT, 'scripts', 'release', 'cutscene-regie-baseline.json');
-export const REGIE_REGELS = ['CS-C06', 'CS-C11', 'CS-C12', 'CS-C13', 'CS-C14', 'CS-C15', 'CS-C16', 'CS-C17', 'CS-C18', 'CS-C19', 'CS-C20', 'CS-C21', 'CS-C22', 'CS-T11', 'CS-V05', 'CS-V06'];
+export const REGIE_REGELS = ['CS-C06', 'CS-C11', 'CS-C12', 'CS-C13', 'CS-C14', 'CS-C15', 'CS-C16', 'CS-C17', 'CS-C18', 'CS-C19', 'CS-C20', 'CS-C21', 'CS-C22', 'CS-T11', 'CS-T12', 'CS-T13', 'CS-T14', 'CS-V05', 'CS-V06'];
 
 export function regieTelling(rapporten) {
   const t = {};
