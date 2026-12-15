@@ -29,7 +29,7 @@ const wil = (n) => !only.length || only.includes(n);
 w.money = 5000;
 const tab = async (naam, tabId, opts = {}, wacht = 1800) => {
   if (!wil(naam)) return;
-  try { PM.openPauseMenu(tabId, opts); await sleep(wacht); await shot(naam, 600); PM.closePauseMenu(); await sleep(500); }
+  try { if (w.dayNight) w.dayNight.hour = 9.5; PM.openPauseMenu(tabId, opts); await sleep(wacht); document.querySelectorAll('.gar-stage canvas').forEach((c) => { c.style.visibility = 'hidden'; }); /* draaiende auto: wandklok */ await shot(naam, 600); PM.closePauseMenu(); await sleep(500); }
   catch (e) { done.push(naam + ' FOUT ' + (e && e.message)); try { PM.closePauseMenu(); } catch (e2) { /* niet open */ } }
 };
 await tab('menu-garage', 'garage', {}, 9000);

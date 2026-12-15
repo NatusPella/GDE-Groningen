@@ -2,5 +2,5 @@
   "datum": "2026-12-15",
   "status": "referentie ververst",
   "afwijkend": 0,
-  "rapport": "Gate 0.71.0: 48 van 60 schermbeelden en 9 van 20 camerapunten weken af van de referenties van 11-12 (menu's, momenten, Samen-hub, stad, kaart, HUD). Bekeken: bedoelde UI-wijzigingen (Besturing en Systeem in het menu, Meer details, nieuwe activiteitenlijst, Uitleg-toast), rijkere gevels met raamdetail, nieuwe achtervolgcamera. Geen kapot, leeg of overlappend beeld gezien. Referenties ververst op de verse wereld."
+  "rapport": "Gate 0.71.0 (gate5, fe3b8c592): 39 van 60 schermbeelden weken af. Bekeken: de UI zelf was gelijk (menu's, momentkaarten identiek); de afwijking kwam uit de niet vastgezette achtergrond (camerastand van de startscene, HUD-kaarten, aanraakdetectie van de machine, klok, draaiende auto), niet uit een coderegressie. De scenes staan nu op een vaste achtergrond en --flags=touch=0; herhaalde runs geven 0 afwijkend. Referenties ververst (60 beelden); camerapunten 20 van 20 binnen de drempel. Let op: de Wanted-melding (rand) is in moment-wanted niet zichtbaar, ook niet in de oude referentie."
 }
