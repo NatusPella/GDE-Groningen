@@ -323,7 +323,7 @@ function bonHtml(it) {
   // de prijs staat al in de rij en op de knop en wat je op zak hebt staat bovenin: de bon toont alleen wat er overblijft (#1252)
   return b.mist > 0
     ? `<div class="ds-z-bon__totaal sm-bon-mist"><span>Je mist</span><span class="ds-z-bon__stippen"></span><b>${euroHeel(b.mist)}</b></div>`
-    : `<div class="ds-z-bon__totaal"><span>${koop ? 'Na aankoop' : 'Na verkoop'}</span><span class="ds-z-bon__stippen"></span><b>${euroHeel(b.na)}</b></div>`;
+    : `<div class="ds-z-bon__totaal"><span>${koop ? (/^Huren/.test(it.verb || '') ? 'Na huur' : 'Na aankoop') : 'Na verkoop'}</span><span class="ds-z-bon__stippen"></span><b>${euroHeel(b.na)}</b></div>`;
 }
 
 // Het probleem met de oplossing eronder: waarom het niet kan, en wat je wel kunt doen.

@@ -64,7 +64,7 @@ const loopbaanIcoon = (naam, cls = 'pa-ico') => `<span class="${cls}"><svg viewB
 
 const CSS = `${SFEER_BAND_CSS}
 /* #999 (hertest 22-11): kicker, titel en ondertitel staan onder elkaar links; de ondertitel zweefde los in het midden en de kicker stond op een andere basislijn naast de titel */
-.lb-balk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-2) var(--ds-s-5); flex: none; margin: 0 0 var(--ds-s-3); padding: 0 var(--ds-s-1); }
+.lb-balk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-2) var(--ds-s-5); flex: none; margin: 0 0 var(--ds-s-3); padding: 0 var(--ds-s-6); } /* zelfde zijmarge als de lijst eronder: de wissel stond tegen de paneelrand (S13) */
 .lb-balk__t { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-1); min-width: 0; }
 .lb-balk__t > b { font-family: var(--ds-font-zeef-kop); font-weight: normal; font-size: var(--ds-t-kop); line-height: 1.05; letter-spacing: var(--ds-ls-kop); text-transform: uppercase; overflow-wrap: break-word; }
 .lb-balk__s { display: flex; flex-wrap: wrap; gap: var(--ds-s-1) var(--ds-s-4); font-size: max(14px, var(--menu-min, 14px)); color: var(--mut); }
