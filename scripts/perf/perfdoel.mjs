@@ -1,7 +1,7 @@
 // Prestatiedoel gemiddelde Steam-pc (ADR 0074): meet de vaste perf-routes (run.mjs) op kwaliteit High en/of Ultra, 1080p vast,
 // met een optionele CPU-throttle (CDP Emulation.setCPUThrottlingRate), en schrijft een rapport "doel gehaald ja/nee per route".
 //   node scripts/perf/perfdoel.mjs --out=<map> [--kwaliteiten=vlot,hoog] [--throttles=1,1.5] [--only=a7,spoor] [--dur=20000]
-//     [--game-dir=<gestagede game>] [--sim=0|auto] [--profiel-dir=<map>] [--slot=<lockbestand>] [--wacht=30] [--profile=a7,spoor]
+//     [--game-dir=<gestagede game>] [--sim=0|auto] [--profiel-dir=<map>] [--slot=<lockbestand>] [--wacht=30] [--stil=<min>] [--profile=a7,spoor]
 //   node scripts/perf/perfdoel.mjs --rapport --out=<map>        (alleen het rapport opnieuw uit de bewaarde runs in <map>)
 // Kwaliteit: de interne namen van qualityladder.js (vlot = High, hoog = Ultra). Autoresolutie en de adaptieve simulatie staan UIT
 // (autoResolution:false, PERF_SIM=0): een meting die zichzelf terugschroeft zegt niets over of het doel gehaald wordt.
@@ -71,7 +71,7 @@ function schrijfRapport(out, meta) {
   const runs = leesRuns(out, meta);
   const rapport = maakRapport(runs);
   const m0 = (runs[0] && runs[0].json && runs[0].json.machine) || {};
-  rapport.meta = { datum: meta.datum, commit: meta.commit, gameDir: meta.gameDir, machine: { cpu: m0.cpu, cpus: m0.cpus, memGB: m0.memGB }, runs: (meta.runs || []).map(({ naam, kwaliteit, throttle, andereElectron, exit, seconden }) => ({ naam, kwaliteit, throttle, andereElectron, exit, seconden })) };
+  rapport.meta = { datum: meta.datum, commit: meta.commit, gameDir: meta.gameDir, machine: { cpu: m0.cpu, cpus: m0.cpus, memGB: m0.memGB }, runs: (meta.runs || []).map(({ naam, kwaliteit, throttle, andereElectron, stil, exit, seconden }) => ({ naam, kwaliteit, throttle, andereElectron, exit, seconden })) };
   fs.writeFileSync(path.join(out, 'perfdoel-rapport.json'), JSON.stringify(rapport, null, 1));
   const metaRegels = [`Machine: ${m0.cpu || '?'} (${m0.cpus || '?'} threads, ${m0.memGB || '?'} GB), 1080p, dpr 1`, `Commit: ${meta.commit || '?'}; datum ${meta.datum || '?'}`,
     `Runs: ${(meta.runs || []).map((r) => `${KWALITEIT_LABEL[r.kwaliteit] || r.kwaliteit} x${r.throttle} (andere Electron tijdens meting: ${r.andereElectron ? (r.andereElectron.aantal ? `JA, ${r.andereElectron.aantal}x` : 'nee') : 'niet gecontroleerd'})`).join('; ')}`];
@@ -92,7 +92,7 @@ async function main() {
   const throttles = arg('throttles', '1,1.5').split(',').map(Number).filter((n) => n >= 1);
   const gameDir = arg('game-dir', process.env.GDE_GAME_DIR);
   const slotPad = path.resolve(arg('slot', STANDAARD_SLOT));
-  const { leesProcessen, beoordeelProcessen } = await import('../release/perf_preflight.mjs');
+  const { leesProcessen, beoordeelProcessen, controleerMachine } = await import('../release/perf_preflight.mjs');
   let commit = ''; try { commit = (await import('node:child_process')).spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim(); } catch { /* geen git */ }
   meta.commit = commit; meta.gameDir = gameDir || 'desktop/build/game'; meta.datum = new Date().toISOString();
 
@@ -100,6 +100,12 @@ async function main() {
     const naam = runNaam(kw, thr);
     console.log(`\n=== ${naam}: ${KWALITEIT_LABEL[kw] || kw}, CPU-throttle ${thr}x ===`);
     const geef = await neemSlot(slotPad, { maxWachtMs: Number(arg('wacht', 30)) * 60e3, info: { werkboom: ROOT, taak: naam }, nu: Date.now });
+    // --stil=<min>: wacht (met het slot vast) tot de machine stil is (ADR 0072: geen andere Electron, CPU < 15%); is ze het daarna niet, dan slaat deze run over.
+    let stil = null;
+    if (Number(arg('stil', 0)) > 0) {
+      stil = await controleerMachine({ wachtMin: Number(arg('stil')), log: console.log });
+      if (!stil.ok) { console.log('machine niet stil, run overgeslagen: ' + stil.tekst); geef(); meta.runs = (meta.runs || []).filter((r) => r.naam !== naam); meta.overgeslagen = [...(meta.overgeslagen || []), { naam, reden: stil.tekst }]; fs.writeFileSync(metaPad, JSON.stringify(meta, null, 1)); continue; }
+    }
     const t0 = Date.now();
     const andere = { aantal: 0, pids: [] };
     let timer = null;
@@ -120,7 +126,7 @@ async function main() {
       clearInterval(timer); timer = null;
       kijk();
       meta.runs = (meta.runs || []).filter((r) => r.naam !== naam);
-      meta.runs.push({ naam, kwaliteit: kw, throttle: thr, andereElectron: andere, exit: code, seconden: Math.round((Date.now() - t0) / 1000) });
+      meta.runs.push({ naam, kwaliteit: kw, throttle: thr, andereElectron: andere, stil: stil ? { ok: stil.ok, cpu: stil.cpu.gemiddeld, pogingen: stil.pogingen } : null, exit: code, seconden: Math.round((Date.now() - t0) / 1000) });
       fs.writeFileSync(metaPad, JSON.stringify(meta, null, 1));
     } finally {
       if (timer) clearInterval(timer);
