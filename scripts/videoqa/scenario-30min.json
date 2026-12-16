@@ -1,0 +1,9 @@
+{
+  "naam": "eerste 30 minuten",
+  "uitleg": "De Spelbot (menselijk profiel, geen cheats) speelt een nieuw spel een half uur in echte tijd met vaste tijdstap; scripts/videoqa/run.mjs neemt op en analyseert, scripts/videoqa/gate_bewijs.mjs beoordeelt de uitvoer. Harde problemen keuren de run af; de rest (pop-in, haperingen, tekst-overlap, stilstand) blijft een kandidaat voor het oog in het rapport.",
+  "minMinuten": 30,
+  "deelMinuten": 10,
+  "harde": ["zwart", "nanRegels", "console-error", "tekenwerk-instorting"],
+  "commando": "node scripts/videoqa/run.mjs --minuten=30 --game-dir=<gestagede game>",
+  "bewijs": "node scripts/videoqa/gate_bewijs.mjs --map=<uitvoer van run.mjs>"
+}
