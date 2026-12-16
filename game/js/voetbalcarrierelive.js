@@ -27,6 +27,7 @@ import { narrativeBusy } from './narrative.js';
 import { makeSponsorPandIndex } from './voetbalbezit.js';
 import { betaalBanenUitgave } from './sidejobwereld.js';
 import * as KIT from './footballkit.js';
+import { clubWedstrijdKlaar } from './careercrewround.js';   // de teambonus van een wedstrijddag voor een gezelschap (#1380)
 
 const WRITE_DELAY_MS = 1500;
 let career = null, storageOverride = null, timer = 0, dirty = false, prevClock = null, index = null;
@@ -171,6 +172,13 @@ function unlockFor(w, c, ctx) {
   for (const id of ids) { try { unlockAchievement(w, id); } catch (e) { /* een prestatie mag het spel nooit stoppen */ } }
   return ids;
 }
+// Een gespeelde wedstrijddag is klaar: heeft de eigenaar van de club een gezelschap, dan deelt dat de teambonus (careercrewround.clubWedstrijdKlaar, #1380).
+// Alleen een echt gespeelde wedstrijd (niet uitgerekend), een keer per wedstrijd (de id is seizoen, soort en volgnummer), over wat de club binnenhaalde.
+export function crewWedstrijd(w, c, summary) {
+  if (!w || !w.crew || !summary || !summary.played) return null;
+  const opbrengst = (summary.earn || []).reduce((a, x) => a + Math.max(0, Number(x && x.amount) || 0), 0);
+  try { return clubWedstrijdKlaar(w, `${c && c.seasonStart != null ? c.seasonStart : 0}-${summary.kind}${summary.n}`, opbrengst); } catch (e) { devWarn('voetbalcarrierelive', e); return null; }
+}
 // Een wedstrijd is gespeeld of uitgerekend: verwerk, betaal, meld. result = { gf, ga, pens?, stats? } of null (uitrekenen).
 export function finishMatch(w, result) {
   const r = C.playEvent(getCareer(), getClub, result);
@@ -180,6 +188,7 @@ export function finishMatch(w, result) {
   const paid = payEarn(w, r.summary.earn, { label: r.summary.played ? 'Voetbal' : 'Uitgerekend', xp: r.summary.played ? 20 : 8 });
   if (w && w.addMessage && r.summary.injury) w.addMessage(r.summary.injury.text, 5);
   unlockFor(w, career, { summary: r.summary });
+  crewWedstrijd(w, career, r.summary);
   kitSync(w);
   mark();
   return { ...r, paid };

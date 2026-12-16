@@ -10,6 +10,7 @@ import * as N from '../game/js/coopnet.js';
 import * as S from '../game/js/loopbaansamen.js';
 import * as CN from '../game/js/loopbaansamennet.js';
 import * as R from '../game/js/careercrewround.js';
+import { crewWedstrijd } from '../game/js/voetbalcarrierelive.js';
 
 let n = 0, fails = 0;
 const t = (name, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.stack || e.message).split('\n').slice(0, 12).join(' | ')); } };
@@ -120,6 +121,20 @@ t('bedrading: de levering van het erf geeft de teambonus door en de wereld geeft
   assert.ok(lees('boerderijlive.js').includes('erfOogst(w, betaald, typeof w.coopBoerDeelnemers'));
   assert.ok(lees('boerderijwereld.js').includes('setErfOogst((w, bedrag, deelnemers) => erfOogstKlaar(w, bedrag, oogstInzet(w, deelnemers)))'));
   assert.ok(lees('boerderijwereld.js').includes('w.coopBoerDeelnemers = () => boerDeelnemers()'));
+});
+
+t('de voetbalwedstrijd boekt de teambonus via crewWedstrijd: alleen gespeeld, een keer per wedstrijd, zonder gezelschap niets', () => {
+  const s = sessie(1); const g = s.gw[0];
+  const sum = { played: true, kind: 'league', n: 4, earn: [{ amount: 700 }, { amount: 300 }] };
+  assert.equal(crewWedstrijd(s.hw, { seasonStart: 3 }, sum), null, 'nog geen gezelschap');
+  CN.crewUitnodigen(s.hw, 'club', 'De Hoekers'); s.stap(1); g.input.s.add('j'); s.stap(1);
+  assert.equal(crewWedstrijd(s.hw, { seasonStart: 3 }, { ...sum, played: false }), null, 'uitgerekend telt niet');
+  const b = crewWedstrijd(s.hw, { seasonStart: 3 }, sum); s.stap(2);
+  assert.ok(b && b.bonus > 0, 'de wedstrijd deelt een teambonus');
+  assert.ok(s.hw.money > 0 && g.money > 0, 'eigenaar en lid krijgen elk iets');
+  assert.equal(crewWedstrijd(s.hw, { seasonStart: 3 }, sum), null, 'dezelfde wedstrijd nooit twee keer');
+  assert.equal(crewWedstrijd(null, null, sum), null); assert.equal(crewWedstrijd(s.hw, null, null), null);
+  s.einde();
 });
 
 console.log(fails ? `careercrewround_test: ${fails} van ${n} mislukt` : `careercrewround_test: ${n} ok`); process.exit(fails ? 1 : 0);
