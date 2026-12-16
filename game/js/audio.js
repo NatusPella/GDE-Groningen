@@ -1545,7 +1545,7 @@ export function fadeStopVoiceEl(el, ms = 80) {
   if (typeof el.volume !== 'number' || typeof setTimeout !== 'function') { stopVoiceEl(el); return; }
   const v0 = el.volume;
   const steps = 4;
-  for (let i = 1; i <= steps; i++) setTimeout(() => { try { el.volume = Math.max(0, v0 * (1 - i / steps)); } catch (e) { /* ignore */ } }, (ms * i) / steps);
+  for (let i = 1; i <= steps; i++) setTimeout(() => { try { el.volume = Math.max(0, v0 * (1 - i / steps)); } catch (e) { devWarn('audio', e); } }, (ms * i) / steps);
   setTimeout(() => stopVoiceEl(el), ms);
 }
 

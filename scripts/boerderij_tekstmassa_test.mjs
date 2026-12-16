@@ -59,7 +59,8 @@ const FILE = { v: 1, kinds: ['w', 'a', 'b'], access: ['weg', 'pad', 'wegNabij', 
 const BFILE = { v: 1, types: ['retail', 'church', 'industrial'], rows: [[111, 220150, 590150, 400, 0, 6, 0], [222, 220160, 590160, 900, 1, 12, 1], [333, 220170, 590170, 2000, 2, 8, 0]] };
 // bedrijven en tekoop meten sinds G17 (#1460) de echte schermen (bedrijvenView, tekoopView); de 700 van bedrijven gold voor het dode
 // businessesHtml. Het echte Bedrijven met één pand en zijn beheer telde 782 tekens; 800 laat dat toe zonder ruimte voor meer lappen.
-export const BEZIT_LIMIET = { overzicht: 1200, bedrijven: 800, tekoop: 500 };
+// bedrijven 800 naar 1100: het Bedrijven-scherm kreeg klanten, klantenpot, verzadiging, personeel en loon (v072-pc-bezit, #1102); 1059 tekens gemeten bij één pand.
+export const BEZIT_LIMIET = { overzicht: 1200, bedrijven: 1100, tekoop: 500 };
 export const meetBezit = () => {
   const op = nepOpslag();
   L.initBezit({ opslag: op }); Live.initBoerderij({ opslag: op }); L.setIndexForTest(FILE, BFILE); L.setClaimLookup(null); GT.resetUnlockGate();
