@@ -20,9 +20,9 @@ assert.equal(belowTopCards({ left: 100, right: 260, top: 40, bottom: 71 }, [doel
 assert.equal(belowTopCards({ left: 100, right: 260, top: 40, bottom: 71 }, [route, doel], vh), 150 + 8 - 40, "ook in de andere volgorde");
 // nooit onder de onderrand van het scherm
 assert.ok(belowTopCards({ left: 100, right: 260, top: 40, bottom: 371 }, [doel], vh) <= vh - 4 - 371);
-// prompts.js gebruikt hem op de gemeten chip, met dezelfde lijst kaarten als de spraakbubbels
+// prompts.js gebruikt hem op de (onthouden) gemeten chip, met dezelfde lijst kaarten als de spraakbubbels
 const src = fs.readFileSync(new URL('../game/js/prompts.js', import.meta.url), 'utf8');
-assert.ok(/belowTopCards\(\{ left: cr\.left \+ dx, right: cr\.right \+ dx, top: cr\.top, bottom: cr\.bottom \}, obstacleCache\.list, window\.innerHeight, 8 \* ui\)/.test(src), 'prompts.js klemt de chip onder de kaarten');
+assert.ok(/belowTopCards\(\{ left: left \+ dx, right: right \+ dx, top, bottom \}, obstacleCache\.list, window\.innerHeight, 8 \* ui\)/.test(src), 'prompts.js klemt de chip onder de kaarten');
 console.log('promptplace_test ok');
 
 // staand op touch: het doel (zone B) eindigt voor de knoppen Meer en Pauze rechtsboven (gemeten in touch.js)

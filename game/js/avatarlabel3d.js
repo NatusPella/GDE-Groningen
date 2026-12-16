@@ -15,12 +15,20 @@ const ONDERKANT = LABEL_Y - WERELD_H / 2; // de onderkant blijft boven het hoofd
 const _pos = new THREE.Vector3(), _cam = new THREE.Vector3();
 // F3e (#1474): vlak voor het tekenen de maat bij de afstand tot de camera (multiplayerlabels.js labelSchaal): klein dichtbij, leesbaar veraf.
 // onBeforeRender loopt per camera die het label tekent; daarna rekent three.js de modelView uit de matrixWorld, die we hier bijwerken.
+// #1460 (perf F3): clientHeight dwingt een layoutberekening af, per label per camera per beeld (na de schrijfacties van de HUD). De hoogte van het
+// canvas verandert alleen met het venster: onthouden per venstermaat, en opnieuw lezen als die verandert.
+let hoogteCache = { el: null, venster: -1, h: 0 };
+function canvasHoogte(renderer) {
+  const el = renderer && renderer.domElement;
+  const venster = typeof innerHeight === 'number' ? innerHeight : 720;
+  if (hoogteCache.el !== el || hoogteCache.venster !== venster) hoogteCache = { el, venster, h: (el && el.clientHeight) || venster };
+  return hoogteCache.h;
+}
 function schaalBijCamera(spr, renderer, camera) {
   if (!camera || !camera.isPerspectiveCamera || !spr.parent) return;
   spr.getWorldPosition(_pos);
   const afstand = _pos.distanceTo(camera.getWorldPosition(_cam));
-  const el = renderer && renderer.domElement;
-  const schermPx = (el && el.clientHeight) || (typeof innerHeight === 'number' ? innerHeight : 720);
+  const schermPx = canvasHoogte(renderer);
   const ouder = spr.parent.matrixWorld.getMaxScaleOnAxis() || 1; // een groter of kleiner lichaam (postuur) schaalt het label niet mee
   const f = labelSchaal({ afstand, fovGraden: camera.fov / (camera.zoom || 1), schermPx, hoogte: WERELD_H }) / ouder;
   if (Math.abs(spr.scale.y - WERELD_H * f) < 1e-4) return;

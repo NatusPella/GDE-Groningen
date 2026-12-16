@@ -193,22 +193,62 @@ function cirkel(ctx, x, y, r, vul, rand, breed) {
   if (rand) { ctx.lineWidth = breed; ctx.strokeStyle = rand; ctx.stroke(); }
 }
 // De tag: de afstand als kleine tekst (13 px) in een krappe papieren pil direct naast de schijf.
-// De maat per tekst wordt onthouden zodra de lettertypen geladen zijn (measureText kostte ca. 0,3 ms per beeld op de minikaart, route a7); ctx.font blijft elk beeld gezet.
+// De maat per tekst wordt onthouden (measureText kostte ca. 0,3 ms per beeld op de minikaart, route a7). Eerder werd hij alleen onthouden als
+// document.fonts.status 'loaded' was; de afstandstag mat op a7 toch elk beeld opnieuw (145 ms in een profiel van 15 s). Nu
+// geldt elke gemeten maat, en een geladen lettertype (loadingdone) wist de onthouden maten. De lettergroep wordt in tag() gezet, vlak voor fillText.
+const TAG_FONT = `600 ${TAG_TEKST_PX}px 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', Arial, sans-serif`;
 const tagMaten = new Map();
+if (typeof document !== 'undefined' && document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => tagMaten.clear());
 function tagGrootte(ctx, tekst) {
-  ctx.font = `600 ${TAG_TEKST_PX}px 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', Arial, sans-serif`;
-  const klaar = typeof document !== 'undefined' && document.fonts && document.fonts.status === 'loaded';
-  let g = klaar ? tagMaten.get(tekst) : undefined;
-  if (!g) { g = tagMaat(ctx.measureText(tekst).width); if (klaar) { if (tagMaten.size > 64) tagMaten.clear(); tagMaten.set(tekst, g); } }
+  let g = tagMaten.get(tekst);
+  if (!g) {
+    ctx.font = TAG_FONT;
+    g = tagMaat(ctx.measureText(tekst).width);
+    if (tagMaten.size > 64) tagMaten.clear();
+    tagMaten.set(tekst, g);
+  }
   return g;
 }
-function tag(ctx, cx, cy, w, h, tekst, k) {
-  const x = cx - w / 2, y = cy - h / 2;
+function tagTeken(ctx, x, y, w, h, tekst, k) {
   const doos = (dx, dy) => { ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(x + dx, y + dy, w, h, 4) : ctx.rect(x + dx, y + dy, w, h)); };
   doos(1, 1); ctx.fillStyle = k.inkt; ctx.fill();
   doos(0, 0); ctx.fillStyle = k.papier; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = k.inkt; ctx.stroke();
-  ctx.fillStyle = k.inkt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(tekst, cx, cy + 0.5, w - 2 * TAG_PADDING + 2);
+  ctx.font = TAG_FONT; ctx.fillStyle = k.inkt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(tekst, x + w / 2, y + h / 2 + 0.5, w - 2 * TAG_PADDING + 2);
+}
+// #1460 (perf F3): de lettergroep zetten (ctx.font) kostte ca. 0,5 ms per beeld, ook met een onthouden maat (route a7: 220 ms in een profiel van 15 s). De pil
+// met tekst is per afstandstekst hetzelfde plaatje: dat wordt één keer getekend (op de resolutie van het canvas) en daarna met drawImage neergezet, op een
+// heel apparaatpixel (scherp). Zonder getTransform of document (de tests met een nepcanvas) en bij een gedraaid canvas tekent hij direct, zoals voorheen.
+const TAG_PAD = 2;
+const tagPlaatjes = new Map();
+if (typeof document !== 'undefined' && document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => tagPlaatjes.clear());
+function tagPlaatje(m, w, h, tekst, k) {
+  const sc = m.a, sleutel = `${tekst}|${w}|${sc}|${k.inkt}|${k.papier}`;
+  let p = tagPlaatjes.get(sleutel);
+  if (p) return p;
+  const c = document.createElement('canvas');
+  c.width = Math.ceil((w + 2 * TAG_PAD + 1) * sc); c.height = Math.ceil((h + 2 * TAG_PAD + 1) * sc);
+  const g = c.getContext('2d');
+  if (!g) return null;
+  g.scale(sc, sc);
+  tagTeken(g, TAG_PAD, TAG_PAD, w, h, tekst, k);
+  p = { c, w: c.width / sc, h: c.height / sc };
+  if (tagPlaatjes.size > 64) tagPlaatjes.clear();
+  tagPlaatjes.set(sleutel, p);
+  return p;
+}
+function tag(ctx, cx, cy, w, h, tekst, k) {
+  const x = cx - w / 2, y = cy - h / 2;
+  const m = typeof document !== 'undefined' && typeof ctx.getTransform === 'function' && typeof ctx.drawImage === 'function' ? ctx.getTransform() : null;
+  if (m && m.b === 0 && m.c === 0 && m.a > 0 && m.a === m.d) {
+    const p = tagPlaatje(m, w, h, tekst, k);
+    if (p) {
+      const dx = (Math.round(m.a * (x - TAG_PAD) + m.e) - m.e) / m.a, dy = (Math.round(m.a * (y - TAG_PAD) + m.f) - m.f) / m.a;
+      ctx.drawImage(p.c, dx, dy, p.w, p.h);
+      return;
+    }
+  }
+  tagTeken(ctx, x, y, w, h, tekst, k);
 }
 // Een schijf: harde schaduw, kleur met inktrand, het icoon in inkt erin.
 function schijf(ctx, k, x, y, r, kleur, naam, pulse = 0) {

@@ -88,7 +88,7 @@ import { bindSighting, announceSighting, sightingShowing } from './sightingnotic
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
-import { initPrompts, updatePrompts, hintCount } from './prompts.js';
+import { initPrompts, updatePrompts, hintCount, measureHudObstacles } from './prompts.js';
 import { hudPixelRatio, sizeSquareCanvas, getUiScale, onUiScaleChange } from './uiscale.js';
 import { initCards, updateCards } from './hudcards.js';
 import { markerColors, onPaletteChange } from './a11y.js';
@@ -831,6 +831,10 @@ export function updateHud(dt, world) {
   if (hm) probe.split();
   // #659: achter het pauzemenu is de HUD onzichtbaar; dan het dure werk overslaan
   const expensive = hudExpensiveDue(isPauseMenuOpen());
+  // #1460 (perf F3): eerst alle metingen, dan pas de schrijfacties van de HUD-delen: een lezing na een schrijfactie dwingt een layoutberekening af
+  // (de HUD-kaarten voor de hintbellen en de prestatiekaart; elk een paar tiende ms per beeld op a7).
+  measureHudObstacles();
+  if (expensive) updateAchievementCard(els.root, dt);
   sense(dt, world);
   updateVehicleName(dt, world);
   updateCharacter(dt, world);
@@ -848,7 +852,6 @@ export function updateHud(dt, world) {
   updatePlace(dt, world);
   updateRaceHud(world);
   updateCards(dt, world);
-  if (expensive) updateAchievementCard(els.root, dt);
   updateNowPlaying(dt, world);
   updateChannelChip(dt, world);
   updateLocation(dt, world);
@@ -2977,10 +2980,10 @@ function nearestWithin(list, x, y, r, max) {
   return hits.slice(0, max).map((h) => h[1]);
 }
 
-// #1008: de keuze van de POI's (ca. 25 lijstscans met filters, closures en arrays) is van beeld tot beeld dezelfde. Hij wordt vier keer
+// #1008: de keuze van de POI's (ca. 25 lijstscans met filters, closures en arrays) is van beeld tot beeld dezelfde. Hij wordt twee keer
 // per seconde opnieuw gedaan, of eerder als de speler verder dan MM_POI_CACHE_M liep, de wereld wisselde of een bijbaan begon of eindigde;
 // de minikaart tekent op 20 tot 30 beelden per seconde, dus ruim 80% van de allocaties van deze functie vervalt.
-const MM_POI_CACHE_MS = 250, MM_POI_CACHE_M = 6;
+const MM_POI_CACHE_MS = 500, MM_POI_CACHE_M = 16;
 const poiCache = { at: -1e9, x: 0, y: 0, world: null, job: false, veh: false, list: [] };
 const _poiXY = [0, 0];
 const _poiDrawn = [];
