@@ -62,6 +62,34 @@ export function outfitFromDossier(d) {
   return out;
 }
 
+// Figuren van wie het blad geen kleding noemt (alleen een stem, een dier-achtige bijrol, een dossier dat ontbreekt, "n.v.t."): die staan toch
+// soms als mens in beeld (een telefoonstem met een gezicht in de cutscene, de toerist op het plein). Eén met de hand gekozen outfit per sleutel,
+// bij elkaar op één plek zodat de audit (scripts/castoutfits_test.mjs, cast_figuren_audit_test.mjs) ziet dat niemand kaal in een scène staat.
+// Elke regel zegt waarom; de kleuren blijven die van `shirt` in missionstory.js.
+export const FALLBACK_OUTFITS = Object.freeze({
+  berend: { top: 'jacket', bottom: 'trousers', shoeType: 'leather' },     // stevig en nors, arm in het gips: een gewone jas boven nette broek
+  torenwachter: { top: 'cardigan', bottom: 'trousers', shoeType: 'leather' },   // 88, alleen aan de telefoon: een vest, zoals een oude man thuis
+  toerist: { top: 'tee', bottom: 'shorts', shoeType: 'sneaker', hat: 'cap' },   // zomer op het plein: korte broek en een pet tegen de zon
+  trainer: { top: 'hoodie', bottom: 'jeans', shoeType: 'sneaker' },        // Trainer Eppo van de Talentenklasse: trainingsjack
+  anneke: { top: 'cardigan', bottom: 'jeans', shoeType: 'leather' },       // Tessa's moeder, 52: vest en gewone broek
+  annemarie: { top: 'sweater', bottom: 'jeans', shoeType: 'sneaker' },     // alleen een stem; een trui voor als ze toch in beeld komt
+  loods: { top: 'jacket', bottom: 'trousers', shoeType: 'leather' },       // alleen een stem aan de marifoon; een scheepsjack
+  hilbrand: { top: 'shirt', bottom: 'trousers', shoeType: 'leather' },     // verslaggever, stem en tekst: overhemd
+  bewaarder: { top: 'cardigan', bottom: 'trousers', shoeType: 'leather' }, // het blad noemt een hoed; het pack heeft er geen, dus een vest met speldje
+  mintje: { top: 'dress', bottom: 'dress', shoeType: 'leather' },          // 81, kroontje van bietenloof (kroontje is rekwisiet): een jurk
+  wiersma: { top: 'cardigan', bottom: 'skirt', shoeType: 'leather' },      // 81, groot vergrootglas: vest en rok
+  kind: { top: 'tee', bottom: 'shorts', shoeType: 'sneaker', hat: 'cap' },           // 8 jaar, zonnehoed (een pet) in de zomer
+  sipke: { top: 'jacket', bottom: 'jeans' },                               // laarzen en kompas: een stevige jas (laarzen komen uit het blad)
+  wiebe: { top: 'jacket', bottom: 'jeans', shoeType: 'boot' },             // megafoon en rode muts (de muts staat al): werkjack
+  loketbediende: { top: 'shirt', bottom: 'trousers', shoeType: 'leather' },
+  hidde: { top: 'longsleeve', bottom: 'jeans', shoeType: 'boot' },
+  albert: { top: 'blazer', bottom: 'trousers', shoeType: 'leather' },      // voorzitter met sjaal (de sjaal staat al): colbert
+  jurylid: { top: 'blazer', bottom: 'trousers', shoeType: 'leather' },
+  daan: { top: 'jacket', bottom: 'jeans', shoeType: 'sneaker' },           // glimmend jasje bij de gitaar
+  femke: { top: 'jacket', bottom: 'jeans', shoeType: 'sneaker' },          // gele keepersjack
+  hennie: { top: 'jacket', bottom: 'trousers', shoeType: 'leather' },      // linnen jasje
+});
+
 // Vul de NPC-tabel aan. Een figuur met eigen `look.top` blijft ongemoeid (met de hand gekozen); anders komen de velden uit het blad onder
 // de eventuele eigen velden van de figuur (leeftijd, kapsel) te liggen. Geeft de lijst sleutels die zijn aangevuld.
 export function applyCastOutfits(NPC, dossiers) {
@@ -71,10 +99,11 @@ export function applyCastOutfits(NPC, dossiers) {
   for (const [k, def] of Object.entries(NPC)) {
     if (def.look && def.look.top) continue;
     const d = bySpeaker.get(k);
-    if (!d) continue;
-    const gen = outfitFromDossier(d);
-    if (!Object.keys(gen).length) continue;
-    def.look = { ...gen, ...(def.look || {}) };
+    const gen = d ? outfitFromDossier(d) : {};
+    // het blad noemt geen romp: de met de hand gekozen terugval vult aan wat ontbreekt (de velden uit het blad gaan voor)
+    const fb = !gen.top && FALLBACK_OUTFITS[k] ? FALLBACK_OUTFITS[k] : null;
+    if (!Object.keys(gen).length && !fb) continue;
+    def.look = { ...(fb || {}), ...gen, ...(def.look || {}) };
     done.push(k);
   }
   return done;

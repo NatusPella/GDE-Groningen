@@ -32,6 +32,8 @@ export const LEGACY_ANCHOR = {
   'h3-borrel': ['N10', 0.6],
   'h3-concierge': ['N10', 0.7],
   'h3-plantsoen': ['N10', 0.8],
+  'h3-euroborg': ['N10', 0.85],
+  'h3-oosterhaven': ['N10', 0.9],
   ...U40_ANCHOR, // 40-uurbrief 29-11 (u40_kennismaking_data.js)
   ...DB_ANCHOR, // verhaaldiepte H1 en H2 (29-11, first_days_data.js)
   // H11 to H16 and the slot (#1380 to #1387, #1397)

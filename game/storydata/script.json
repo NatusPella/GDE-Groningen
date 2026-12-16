@@ -289,6 +289,14 @@
    "name": "Mevrouw Sikkema",
    "voice": "Mevrouw Wiersma"
   },
+  "siebe": {
+   "name": "Siebe Lubbers",
+   "voice": "Siebe Lubbers"
+  },
+  "wobbe": {
+   "name": "Wobbe Reitsma",
+   "voice": "Wobbe Reitsma"
+  },
   "albert": {
    "name": "Albert Teuben",
    "voice": "Albert Teuben"
@@ -4676,6 +4684,194 @@
      "textOnly": false,
      "rec": "lines",
      "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "h3-euroborg",
+   "title": "De terreinknecht van de Euroborg",
+   "act": 1,
+   "region": "Stad, de Euroborg",
+   "vehicle": "te voet",
+   "step": "h3-euroborg",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: TERREINKNECHT SIEBE LUBBERS bij zijn eerste regel.",
+    "namiddag. Voor de Euroborg ligt een leeg stuk grasveld langs de parkeerplaats, met een bord op een paal: VRIJGEHOUDEN VOOR DE COMMISSIE. Siebe Lubbers, in een oranje hesje en met een pet, duwt een lijnenwagen over de rand van het gras. Hij kijkt naar Tammo en Tessa, niet naar hun voeten.",
+    "hij wijst met de lijnenwagen over het lege stuk. Onder het bord hangt een briefje met een stempel."
+   ],
+   "lines": [
+    {
+     "speaker": "Siebe Lubbers",
+     "key": "siebe",
+     "text": "Niet op het gras. Ook niet als je er mooi bij kijkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij zoeken een standplaats. Er zou hier een bord staan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Siebe Lubbers",
+     "key": "siebe",
+     "text": "Er staat een bord. Sinds maandag. \"Vrijgehouden voor de Commissie.\"",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarvoor houden ze dat vrij?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Siebe Lubbers",
+     "key": "siebe",
+     "text": "Voor een kraam die er niet is. Ik maai dit vierentwintig keer per jaar voor een kraam die er niet is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Siebe Lubbers",
+     "key": "siebe",
+     "text": "Dertig jaar gras. Dit stuk wordt niet gebruikt, dit stuk wordt vastgehouden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Door wie?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Siebe Lubbers",
+     "key": "siebe",
+     "text": "Door iemand met een stempel. Het is altijd iemand met een stempel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dezelfde stempel als op de Vismarkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Siebe Lubbers",
+     "key": "siebe",
+     "text": "Dan weet je meer dan de club. Kom op wedstrijddag: dan kijkt niemand naar het gras. Behalve ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h3-oosterhaven",
+   "title": "De Zwaluw in de Oosterhaven",
+   "act": 1,
+   "region": "Stad, de Oosterhaven",
+   "vehicle": "te voet",
+   "step": "h3-oosterhaven",
+   "kind": "key",
+   "regie": [
+    "Naamkaart: SCHIPPER WOBBE bij zijn eerste regel.",
+    "late middag. Aan de kade van de Oosterhaven ligt een rondvaartboot met een lege steiger ernaast. Schipper Wobbe Reitsma, in een trui en met een blauwe muts, zit op een krat en schildert de naam over: DE ZWALUW. Hij schildert hem elke zomer opnieuw en nooit helemaal af.",
+    "hij wijst met de kwast naar een bordje op de steiger. Eronder hangt dezelfde stempel."
+   ],
+   "lines": [
+    {
+     "speaker": "Wobbe Reitsma",
+     "key": "wobbe",
+     "text": "Pas op, het is nat. De verf, en meestal ook de schipper.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Mooie boot.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wobbe Reitsma",
+     "key": "wobbe",
+     "text": "De Zwaluw. Zevenentwintig jaar op de Diepenring en nog nooit ergens aangekomen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is toch het idee van een rondvaart?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wobbe Reitsma",
+     "key": "wobbe",
+     "text": "Het idee is dat je terugkomt, aan een steiger. En die steiger is sinds vorige week van de Commissie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Alweer de Commissie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wobbe Reitsma",
+     "key": "wobbe",
+     "text": "Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dezelfde stempel als op de Vismarkt en bij de Euroborg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wobbe Reitsma",
+     "key": "wobbe",
+     "text": "Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
     }
    ]
   },

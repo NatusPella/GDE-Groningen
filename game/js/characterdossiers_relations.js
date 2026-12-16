@@ -178,4 +178,7 @@ export const RELATION_LIST = [
   e('floris_veltman', 'sjoerd', 'colleagues', "voorzitter borrelcommissie", "Kiezelcommissie", "de Kiezelweek", "plechtig, collegiaal", "dat Sjoerd de eierballen aanraadt", "dat Floris notuleert", "de borrel op de dag van de Snackprijs"),
   e('mevrouw_boelens', 'anita', 'work', "conciërge", "aanvrager van een affiche", "H3", "streng maar eerlijk", "dat Tessa een stempel nodig heeft", "dat Venema de orde bewaakt", "het affiche naast dat van Us Mem Snacks"),
   e('mevrouw_wiersma', 'tammo', 'neighbours', "buurvrouw van de tiende", "buurman van de elfde", "sinds de verhuisdag", "droog, nauwkeurig", "dat Tammo en Tessa dichter bij elkaar zitten", "dat Sikkema alles meet", "de afstand op de deken"),
+  // de stad, vervolg (#1383, 16-12)
+  e('siebe_lubbers', 'tammo', 'acquaintance', "terreinknecht van de Euroborg", "bezoeker bij het bord van de Commissie", "H3", "nuchter, kortaf", "dat Tammo en Tessa een standplaats zoeken", "dat Siebe dertig jaar het gras maait", "het vrijgehouden stuk gras"),
+  e('wobbe_reitsma', 'anita', 'acquaintance', "schipper van de Zwaluw", "bezoeker aan de steiger", "H3", "rustig, droog", "dat Tessa de stempel herkent", "dat Wobbe elke zomer de naam overschildert", "het bordje op de steiger"),
 ];

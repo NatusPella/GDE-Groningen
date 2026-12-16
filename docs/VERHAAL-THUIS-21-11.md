@@ -42,3 +42,9 @@ Niets hiervan is in beeld gezien: de interieurvarianten bestaan alleen als naam 
 ## Thuis groeit mee (#1372, 13-12)
 
 `game/js/homegrowth.js` bepaalt de thuisstand uit het verhaal: kaal (opening), opgeknapt (na het werkbewijs M03, met verf, kast en na de soep de foto van Beppe), de hoeve als tweede huis (A1, nooit verplicht; de flat blijft bezoekbaar) en het museum bij het slot (F5). Test: `scripts/homegrowth_test.mjs`. Gekoppeld aan buildFlat3D (home3d.js, home.js via homegrowthlive.js) en vier beeldscenes thuis-groei-* in scripts/beeld/scenes.json; nog niet in beeld gezien; elke stand moet op 720p en 1080p bekeken worden zodra de beeldservice het interieur toont. Samen spelen: de stand is per speler, de wereld verandert er niet door.
+
+## De hoeve en het museum als echte binnenkant (#1372, 16-12)
+
+`game/js/homeplans.js` heeft twee plattegronden in de vorm van `flatplan.js`: de hoeve (`hoeve-woonkeuken`, vijf kamers, tweede huis na A1) en het museum (`museum-zaal`, twee zalen, een hal en een kantoor, bij F5). Elk plan heeft kamers die het vlak vullen, wanden met deuropeningen, een voordeur in de achterwand, vaste meubelvlakken, meubels uit het register (geen nieuwe assets) en een eigen plek voor de voorwerpen van de groei. `buildHomePlan3D` (home3d.js) bouwt de schil en de inrichting. `interiorOpen(interior, snap)` zegt wanneer een binnenkant open is; de flat blijft altijd bezoekbaar. Test: `scripts/homeplans_test.mjs` (23 controles: kamers, deuren, bereikbaarheid, register, vrije plekken, 3D zonder NaN).
+
+**Niet gedaan:** de binnenkant hangt nog niet aan een plek in de wereld of aan een deur (homebase.js kent alleen de naam van de variant), de dagwissel en de reis kiezen er nog niet voor, en niets is in beeld gezien op 720p of 1080p (geen Electron-run). Samen spelen: de binnenkant is van de speler zelf (zijn eigen thuisstand, #429); een medespeler ziet alleen de buitenkant.

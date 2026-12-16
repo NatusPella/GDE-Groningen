@@ -184,6 +184,9 @@ export const NPC = {
   hidde: { name: 'Hidde Stelling', shirt: 0x6a5a3a, skin: SKIN.woodMid, variant: 'male', seed: 7411 },
   floris: { name: 'Floris Veltman', shirt: 0x2f3f6a, skin: SKIN.woodLight, variant: 'male', seed: 7412 },
   boelens: { name: 'Mevrouw Boelens', shirt: 0x333a44, skin: SKIN.woodLight, variant: 'female', seed: 6173, hairStyle: 'bun', look: { age: 'old' } },
+  // de stad, vervolg (#1383, 16-12): de terreinknecht van de Euroborg (oranje hesje, lijnenwagen) en de schipper van de Zwaluw in de Oosterhaven
+  siebe: { name: 'Siebe Lubbers', shirt: 0xe07b1f, skin: SKIN.woodMid, variant: 'male', seed: 7413, look: { age: 'old' } },
+  wobbe: { name: 'Wobbe Reitsma', shirt: 0x2f4a6e, skin: SKIN.woodLight, variant: 'male', seed: 7414, look: { age: 'old' } },
   wiersma: { name: 'Mevrouw Wiersma', shirt: 0x8a5a7a, skin: SKIN.woodMid, variant: 'female', seed: 6174, look: { age: 'old' } },
   hayo: { name: 'Hayo Prins', shirt: 0xb8322a, skin: SKIN.woodMid, variant: 'male', seed: 6142, look: { age: 'old', build: 'heavy' } },
   // de invalbeurt (careerdebut_football.js, #1374): de voorzitter van De Hoekers, met sjaal en ledenlijst

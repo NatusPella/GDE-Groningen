@@ -110,6 +110,9 @@ export const SPEAKER_TABLE = {
   // audit 13-12 (dubbele achternamen): de conciërge heet Venema en de buurvrouw Sikkema; hun clips staan nog onder de oude naam
   BOELENS: sp('boelens', 'Mevrouw Venema', 'Mevrouw Boelens'),
   WIERSMA: sp('wiersma', 'Mevrouw Sikkema', 'Mevrouw Wiersma'),
+  // de stad, vervolg (#1383, 16-12): de terreinknecht van de Euroborg en de schipper van de Oosterhaven; geen opnames (docs/verhaal/TTS-NIEUW-16-12-stad.md)
+  SIEBE: sp('siebe', 'Siebe Lubbers'),
+  WOBBE: sp('wobbe', 'Wobbe Reitsma'),
   // voetbal (09-script-voetbal.md, #1374): geen opnames
   ALBERT: sp('albert', 'Albert Teuben'),
   EPPO: sp('eppo', 'Eppo Rozema'),

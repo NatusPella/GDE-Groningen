@@ -139,7 +139,7 @@ export const SPEAKERS = {
   // hoofdstuklijn 28-11 (H2 en H3)
   sander: 'Sander Poelman', hilda: 'Hoofdagent Wolthuis', hayo: 'Hayo Prins',
   // de stad als derde hoofdpersoon (gebied stad, #1383): visboer, fietsenmaker, borrelcommissie, conciërge, buurvrouw met het vergrootglas
-  koos: 'Koos Zijlema', hidde: 'Hidde Stelling', floris: 'Floris Veltman', boelens: 'Mevrouw Venema', wiersma: 'Mevrouw Sikkema',
+  koos: 'Koos Zijlema', hidde: 'Hidde Stelling', floris: 'Floris Veltman', boelens: 'Mevrouw Venema', wiersma: 'Mevrouw Sikkema', siebe: 'Siebe Lubbers', wobbe: 'Wobbe Reitsma',
   // voetbal (28-11, #1374): de invalbeurt en de rangmomenten; de speler speelt Eppo via de NPC-sleutel 'trainer' (missionstory.js)
   albert: 'Albert Teuben', eppo: 'Eppo Rozema', hilbrand: 'Hilbrand', devries: 'Mevrouw De Vries-Jansen', jaap: 'Jaap Roorda',
 };
@@ -366,6 +366,9 @@ export const STEPS = [
   A('h3-borrel', 'kop', 'De borrelcommissie', { type: 'reis', to: 'het Ebbingekwartier', at: [53.22348,6.55808], r: 200, scene: 'h3-borrel' }, { built: true, added: true, scenes: ['h3-borrel'], lead: ['A', 'Sjoerd zegt dat een studentenhuis in het Ebbingekwartier een borrel wil, met eten. Ga mee.'] }),
   A('h3-concierge', 'kop', 'Het prikbord van de Oosterpoort', { type: 'reis', to: 'de Oosterpoort', at: [53.21299,6.57626], r: 200, scene: 'h3-concierge' }, { built: true, added: true, scenes: ['h3-concierge'], lead: ['T', 'Ons affiche moet ergens hangen. Het prikbord van de Oosterpoort is het bekendste van de Stad. Mevrouw Venema beslist daar.'] }),
   A('h3-plantsoen', 'kop', 'Een deken in het Noorderplantsoen', { type: 'reis', to: 'het Noorderplantsoen', at: [53.2268,6.55858], r: 200, scene: 'h3-plantsoen' }, { built: true, added: true, scenes: ['h3-plantsoen'], lead: ['A', 'Het is zacht weer en er is nog friet. Het Noorderplantsoen, een deken, geen plannen.'] }),
+  // de stad, vervolg (#1383, 16-12): het terrein van de Euroborg en de Oosterhaven, elk met één nieuw bijfiguur; zonder beloning, met migratie (added: true)
+  A('h3-euroborg', 'kop', 'De terreinknecht van de Euroborg', { type: 'reis', to: 'de Euroborg', at: [53.20585,6.58780], r: 250, scene: 'h3-euroborg' }, { built: true, added: true, scenes: ['h3-euroborg'], lead: ['A', 'Er staat een bord bij de Euroborg: vrijgehouden voor de Commissie. De terreinknecht weet vast meer. Even langs.'] }),
+  A('h3-oosterhaven', 'kop', 'De Zwaluw in de Oosterhaven', { type: 'reis', to: 'de Oosterhaven', at: [53.2227,6.5740], r: 250, scene: 'h3-oosterhaven' }, { built: true, added: true, scenes: ['h3-oosterhaven'], lead: ['T', 'Aan de Oosterhaven ligt een rondvaartboot waar al jaren iemand aan schildert. Hij weet wat er met de steigers gebeurt.'] }),
   // 40-uurbrief (29-11): speelbare gewone dagen na het plantsoen en voor N8 (bijbaanrondes, een wedstrijd, eierballen, verkenning); u40_kennismaking_data.js
   ...u40Steps(A),
   A('N8', 'kop', 'Een avond bij Oma', { type: 'reis', to: 'de Noorderhaven', at: [53.21987, 6.55875], r: 250, scene: 'N8' }, { built: true, mootAfter: 'T1', scenes: ['N8'], lead: ['T', 'Oma Trijntje heeft een logeerkamer voor ons en een prikbord vol namen. Terug naar de Noorderhaven.'] }),
