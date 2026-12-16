@@ -63,6 +63,9 @@ ok(S.landVerouderd(c, q({ schaal: 1.3 * 1.05, bezig: true })) === '' && S.landVe
 ok(S.landVerouderd(c, q({ schaal: 1.3 * 1.05 })) === 'scherp', 'staat de zoom stil, dan één keer op de echte maat');
 ok(S.landVerouderd(c, q({ geo: 2, nu: 100 })) === '' && S.landVerouderd(c, q({ geo: 2, nu: S.LAND_TEGEL_MS })) === 'tegels', 'nieuwe tegels: hooguit twee keer per seconde');
 ok(S.landVerouderd(c, q({ laden: true, nu: S.LAND_LADEN_MS })) === 'laden', 'de provinciekaart laadt nog');
+const zwaar = { ...c, kost: 35 };
+ok(S.landVerouderd(zwaar, q({ geo: 2, nu: S.LAND_TEGEL_MS })) === '' && S.landVerouderd(zwaar, q({ geo: 2, nu: 35 * S.LAND_TEGEL_KOSTEN })) === 'tegels', 'een zware laag wacht langer op nieuwe tegels (kosten x ' + S.LAND_TEGEL_KOSTEN + ')');
+ok(S.landVerouderd({ ...c, at: 400, atLaden: 0 }, q({ laden: true, nu: S.LAND_LADEN_MS })) === 'laden', 'laden telt vanaf de onderlaag (atLaden), niet vanaf de laatste bouw van het land');
 
 // 7. de tekencode volgt de regels (bron)
 const hp = lees('hud_panel.js');

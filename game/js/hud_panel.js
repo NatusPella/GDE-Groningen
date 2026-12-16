@@ -109,7 +109,8 @@ import { kaartDoelen, KAART_ANDER_ALPHA } from './coopmissie.js';
 import { limitSign, limitRoad, LIMIT_LABEL } from './speedlimit.js'; // golf4-g1 (audit voertuigen B3): the limit beside the meter
 import { roadUnder, sirenExempt } from './trafficlaw.js';
 import { vehicleMode, travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
-import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
+import { cellNeedsRebuild } from './tilecache.js';
+import { routeLook, CHEVRON_STAP, CHEVRON_MAAT, plekAlpha, plekBudget, volgSnelheid, zoomStap, naarZoom, naarHoek, backingPx, landMaat, landVerouderd, LAND_TEGEL_REIK_M, SPELER_PIJL, SPELER_SCHADUW, NOORD } from './minimapstyle.js';
 import { hudDate } from './hudcalendar.js';
 import { fmtTime } from './missionstats.js';
 import { LANDMARK_LINES } from './placelines.js';
@@ -3587,14 +3588,21 @@ function drawMiniSpeler(ctx, x, y, hoek) {
 }
 
 // Het land van de minimap in wereldcoördinaten (de transformatie staat al), rond (x, y) met straal R, getekend voor een kaartschaal
-// (px per meter). Volgorde: minimapstyle.js LAND_LAYERS. Wordt alleen in de landcache getekend, niet per beeld.
-function drawMiniLand(ctx, world, x, y, R, scale, mode) {
+// (px per meter). Volgorde: minimapstyle.js LAND_LAYERS (drawMiniBase, daarna dit). Wordt alleen in de landcache getekend, niet per beeld.
+// De onderlaag (weide, provinciekaart, zee): goedkoop (0,3 ms), en de enige laag die verandert als er provinciekaarttegels binnenkomen. Een eigen
+// canvas, zodat een tegel die laadt niet de hele laag (15 tot 40 ms uitgezoomd, spoor) opnieuw tekent.
+function drawMiniBase(ctx, x, y, R, scale) {
   const x0 = x - R, y0 = y - R, x1 = x + R, y1 = y + R;
   ctx.fillStyle = MINI_STYLE.meadow;
   ctx.fillRect(x0, y0, R * 2, R * 2);
   drawCountryMinimap(ctx, x0, y0, x1, y1, scale);
+  if (provinceMapOn()) drawSea(ctx, (n) => n / scale, seaStyle(MINI_STYLE));
+}
+
+// De bovenlaag (wijkgrenzen tot en met de rand buiten de provincie), op een doorzichtig canvas.
+function drawMiniLand(ctx, world, x, y, R, scale, mode) {
+  const x0 = x - R, y0 = y - R, x1 = x + R, y1 = y + R;
   const province = provinceMapOn();
-  if (province) drawSea(ctx, (n) => n / scale, seaStyle(MINI_STYLE));
 
   const view = minimapView(world.map, x0, y0, x1, y1);
 
@@ -3644,7 +3652,7 @@ function drawMiniLand(ctx, world, x, y, R, scale, mode) {
 // De landcache (23-11, minimapstyle.js): een canvas noord-boven rond het punt waar hij getekend is, ruimer dan het beeld en
 // overbemonsterd, zodat hij gedraaid scherp blijft. Opnieuw getekend alleen als het beeld de rand nadert, de zoom echt verandert,
 // dag/nacht, vervoermiddel, provinciekaart of veroverde gebieden wisselen, of er nieuwe tegels binnenkomen (landVerouderd).
-let mmLand = null; // { canvas, g, x, y, half, schaal, sleutel, geo, at, onvolledig, map }
+let mmLand = null; // { canvas (onder + boven samen, wat getekend wordt), g, base, baseG, top, topG, x, y, half, res, px, schaal, sleutel, geo, at, atLaden, kost, onvolledig, map }
 const mmLandQ = { x: 0, y: 0, straal: 0, schaal: 0, sleutel: 0, geo: 0, nu: 0, bezig: false, laden: false };
 let veroverdLaag = null, veroverdSig = 0;
 // Een getal dat verandert als de veroverde gebieden veranderen (de laag zelf wordt eens per seconde nieuw gemaakt).
@@ -3659,9 +3667,27 @@ function veroverdStand() {
   }
   return veroverdSig;
 }
+const newLandCanvas = (px) => { const c = document.createElement('canvas'); sizeSquareCanvas(c, px); return c; };
+// De drie canvassen delen één maat en één transformatie (noord-boven, wereldmeters); de samenstelling is 1 op 1 (geen herschaling), dus
+// hetzelfde beeld als alles in één canvas tekenen.
+function paintLandBase(l, world) {
+  l.baseG.setTransform(1, 0, 0, 1, 0, 0);
+  l.baseG.clearRect(0, 0, l.px, l.px);
+  l.baseG.setTransform(l.res, 0, 0, l.res, -(l.x - l.half) * l.res, -(l.y - l.half) * l.res);
+  drawMiniBase(l.baseG, l.x, l.y, l.half, l.schaal);
+  l.onvolledig = miniTilesPending();
+}
+function composeLand(l) {
+  const g = l.g;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.clearRect(0, 0, l.px, l.px);
+  g.drawImage(l.base, 0, 0);
+  g.drawImage(l.top, 0, 0);
+}
 function drawMiniLandCached(ctx, world, player, R, mode, k, bezig) {
   const now = performance.now();
-  const c = mmLand;
+  let c = mmLand;
   const ver = veroverdStand();
   // de stijlsleutel als vergelijking van velden, zonder een nieuwe tekenreeks per beeld (1 = gelijk aan de cache)
   const zelfde = c && c.map === world.map && c.meadow === MINI_STYLE.meadow && c.park === MINI_STYLE.park && c.mode === mmMode && c.dim === mode.dimLand
@@ -3669,17 +3695,32 @@ function drawMiniLandCached(ctx, world, player, R, mode, k, bezig) {
   const q = mmLandQ;
   q.x = player.x; q.y = player.y; q.straal = R; q.schaal = mmScale; q.sleutel = zelfde ? 1 : 0;
   q.geo = world.map.geoVer || 0; q.nu = now; q.bezig = bezig; q.laden = !!(c && c.onvolledig);
-  if (landVerouderd(c, q)) {
+  // Een tegel die ver van de laag kwam of ging (map.geoLog) verandert niets aan wat hij toont: de stand over zonder opnieuw te tekenen.
+  if (c && q.geo !== c.geo && !cellNeedsRebuild(world.map.geoLog, c.geo, q.geo, c.x - c.half, c.y - c.half, c.half * 2, LAND_TEGEL_REIK_M)) c.geo = q.geo;
+  const why = landVerouderd(c, q);
+  if (why === 'laden') {
+    // alleen de onderlaag: de provinciekaart kreeg tegels
+    paintLandBase(c, world);
+    c.atLaden = now;
+    composeLand(c);
+  } else if (why) {
+    const t0 = now;
     const m = landMaat(R, mmScale, k);
-    const l = mmLand || (mmLand = { canvas: document.createElement('canvas'), g: null });
-    sizeSquareCanvas(l.canvas, m.px);
-    const g = l.g || (l.g = l.canvas.getContext('2d'));
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, m.px, m.px);
-    g.setTransform(m.res, 0, 0, m.res, -(player.x - m.half) * m.res, -(player.y - m.half) * m.res);
-    drawMiniLand(g, world, player.x, player.y, m.half, mmScale, mode);
+    const l = c || (mmLand = c = { canvas: newLandCanvas(1), g: null, base: newLandCanvas(1), baseG: null, top: newLandCanvas(1), topG: null });
+    if (l.px !== m.px) { sizeSquareCanvas(l.canvas, m.px); sizeSquareCanvas(l.base, m.px); sizeSquareCanvas(l.top, m.px); }
+    l.g = l.g || l.canvas.getContext('2d');
+    l.baseG = l.baseG || l.base.getContext('2d');
+    const tg = l.topG || (l.topG = l.top.getContext('2d'));
+    Object.assign(l, { x: player.x, y: player.y, half: m.half, res: m.res, px: m.px, schaal: mmScale });
+    paintLandBase(l, world);
+    tg.setTransform(1, 0, 0, 1, 0, 0);
+    tg.clearRect(0, 0, m.px, m.px);
+    tg.setTransform(m.res, 0, 0, m.res, -(player.x - m.half) * m.res, -(player.y - m.half) * m.res);
+    drawMiniLand(tg, world, player.x, player.y, m.half, mmScale, mode);
+    composeLand(l);
+    const kost = performance.now() - t0;
     Object.assign(l, {
-      x: player.x, y: player.y, half: m.half, schaal: mmScale, geo: q.geo, at: now, onvolledig: miniTilesPending(), map: world.map,
+      geo: q.geo, at: now, atLaden: now, kost: l.kost ? l.kost * 0.5 + kost * 0.5 : kost, map: world.map,
       meadow: MINI_STYLE.meadow, park: MINI_STYLE.park, mode: mmMode, dim: mode.dimLand, province: provinceMapOn(), veroverd: ver,
       binnen: edgeDistance(player.x, player.y) < 0, sleutel: 1,
     });
