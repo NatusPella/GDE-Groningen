@@ -219,3 +219,9 @@ Genomen door de agent van pakket S03 op eigenaarseis "releases veel sneller" (AD
 | #1658 | De stiltes en overlappen uit de dialoogvorm (`form.pause`, `form.ov`) zitten nog niet in de voorvertoning. | Ze verschuiven de regeltijden en zetten bij M30.intro de camera op het verkeerde moment (Klaas achter de camera); dat moet in beeld beoordeeld worden voor de shots worden aangepast. | docs/TRIAGE-0.72.0.md, vraagt beeld |
 | #1146 | `h12y-omroep` krijgt `tail: -0.2` (alleen de voorvertoning). | Elke extra camerastand op de laatste regel gaf een achterhoofd of een as-sprong; zonder beeld kies ik geen nieuw kader. De echte lengte volgt de stemduur. | `game/js/cutscenes_u40_h4h11h12.js` |
 | #1325 | Samen spelen per rol van de sleutelscènes staat in de lijst zelf, niet in een apart document. | Eén bron naast de scènes; de test bewaakt dat elke rol een regel heeft. | `scripts/regie/sleutelscenes_20.json` |
+
+## S09 Wereld levend, aankleding en stijl (branch v072-s09-wereld)
+
+| Issue | Besluit | Reden | Waar |
+| --- | --- | --- | --- |
+| #1661 | `footKicks` loopt over elke speler van het register, met een eigen vorige plek per speler; een gast schopt alleen op de host (`coopRole !== 'client'`), `byPlayer` blijft voor het eigen lichaam. | Eén rekenplek voor de wereld, geen dubbele schop op de gast; wanted-niveau blijft aan de eigen speler. Samen spelen: wereld = wie het spel opende, de gast schopt mee, beloning is er niet. | `game/js/breakables.js`, `scripts/breakables_spelers_test.mjs` |

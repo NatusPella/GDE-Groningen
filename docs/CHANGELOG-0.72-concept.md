@@ -143,3 +143,7 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 - Bij de scène op de radio in Haren stond de camera nog te lang stil op de laatste regel; dat is in de voorvertoning rechtgezet (#1658).
 - Samen spelen: scènes zijn data en spelen lokaal bij wie meedoet; dit raakt geen spelgedrag. Per rol van de twintig sleutelscènes staat nu vast wie wat ziet en krijgt, wat bij wegvallen en bij later aansluiten gebeurt (scripts/regie/sleutelscenes_20.json, bewaakt door scripts/regie_twintig_test.mjs).
 - Niet in beeld bekeken en niet door de eigenaar goedgekeurd: de vier aangepaste camerastanden, de nieuwe ritmeregels (alleen structuur, geen smaak).
+
+## S09 Wereld levend, aankleding en stijl (branch v072-s09-wereld)
+
+- Samen spelen: een gast die over een prullenbak, fiets of ander licht ding rent schopt dat nu ook om in de wereld van wie het spel opende; voorheen telde alleen het eigen lichaam van de host (#1661). Wie het spel opende rekent de schop, de andere gasten zien hem via het gewone breekbericht; een gast telt de andere spelers niet zelf mee, dus niets wordt dubbel geschopt. Een schop door een gast verhoogt het opsporingsniveau niet. Test: scripts/breakables_spelers_test.mjs. Niet in beeld bekeken.
