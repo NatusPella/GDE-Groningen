@@ -66,11 +66,11 @@ t('lege staten: niets in de buurt heeft een knop naar de kaart, een lege filter 
 
 const biz = (o = {}) => ({ id: 1, type: 'winkel', cls: 'shop', m2: 140, p: 84000, base: 84000, q: 74, cfg: {}, ...o });
 const mine = (o = {}) => [{ osm: 1, row: { x: 1, y: 1 }, kind: { type: 'winkel', cls: 'shop' }, biz: biz(o), place: 'Hoogkerk' }];
-t('bedrijven: lijst met per dag (±), detail met renovatie als volgende stap, bon, onderhoud en verkoop; klanten en tevredenheid ontbreken', () => {
+t('bedrijven: lijst met per dag (±), detail met renovatie als volgende stap, bon, onderhoud en verkoop; tevredenheid ontbreekt', () => {
   const h = BD.bedrijvenHtml({ mine: mine(), renoHtml: () => '<button class="ds-z-knop" data-bz="reno">Renovatie</button>', verkoopHtml: () => '<button data-bz="verkoop-pand">Verkopen</button>' });
   assert.match(h, /Winkel bij Hoogkerk/); assert.match(h, /Beste volgende stap/); assert.match(h, /data-bz="reno"/); assert.match(h, /Netto per dag \(±\)/); assert.match(h, /Onderhoud/); assert.match(h, /data-bz="verkoop-pand"/);
   assert.match(h, /data-goto-sub="boerderij:tekoop"/);
-  assert.ok(!/Klanten|Tevredenheid/.test(h), 'geen verzonnen klanten of tevredenheid');
+  assert.ok(!/Tevredenheid/.test(h), 'geen verzonnen tevredenheid'); assert.match(h, /Klanten en personeel/);
   const ok = BD.bedrijvenHtml({ mine: mine({ q: 100 }) });
   assert.match(ok, /Dit pand is in orde/); assert.ok(!/data-bz="reno"/.test(ok));
   assert.equal(BD.bedrijvenHtml({ mine: [] }), '');
@@ -111,6 +111,23 @@ t('kaartminiatuur (#1098): zoomt in op het gekozen perceel; een perceel kilomete
   const h = K.koopHtml({ items: i, sel: 'p:1', money: 1e6 });
   assert.match(h, /data-veld="p:1"/); assert.match(h, /data-veld="p:2"/); assert.ok(!/data-veld="p:3"/.test(h), 'ver weg valt weg');
   assert.match(h, /<polygon points="[^"]+" class="bzk-vlak bzk-geel bzk-sel"/, 'de gekozen omtrek is gemarkeerd');
+});
+
+// Klanten en personeel in Bedrijven (#1102): de dag rekent het al, het scherm toont het (hoogstens 6, verzadiging, personeel, loon)
+t('bedrijven (#1102): klanten in beeld, klantenpot, verzadiging, personeel en loon staan in het detail en een totaal in de lijst', () => {
+  const m = { ...mine({ cfg: {} })[0], houses: 1500, sameType: 0 };
+  const k = BD.klantenCijfers(m, 3, 1);
+  assert.ok(k.klanten >= 1 && k.klanten <= 6, `klanten ${k.klanten}`); assert.equal(k.max, 6); assert.equal(k.verzadiging, 1);
+  const h = BD.bedrijvenHtml({ mine: [m], day: 3, owned: 1 });
+  assert.match(h, /data-klanten="1"/); assert.match(h, /Klanten in beeld/); assert.match(h, /De hele klantenpot/); assert.match(h, /data-bedrijventotaal="1"/); assert.match(h, /1 winkel ·/);
+  const tweede = BD.klantenCijfers({ ...m, sameType: 1 }, 3, 2);
+  assert.equal(tweede.verzadiging, 0.5, 'de tweede winkel van het soort krijgt de helft van de pot');
+  assert.match(BD.klantenHtml({ ...m, sameType: 1 }, 3, 2), /50% van de klantenpot \(je hebt 1 andere winkel/);
+  const dicht = BD.klantenCijfers({ ...m, biz: biz({ cfg: { hr: 0 } }) }, 3, 1);
+  assert.equal(dicht.open, false); assert.equal(dicht.klanten, 0); assert.match(BD.klantenHtml({ ...m, biz: biz({ cfg: { hr: 0 } }) }), /Gesloten: niemand/);
+  assert.equal(BD.klantenCijfers({ biz: { cls: 'rent', type: 'woning', p: 1 } }), null); assert.equal(BD.klantenHtml({ osm: 5, biz: { cls: 'rent', type: 'woning', p: 1 } }), '');
+  const tot = BD.bedrijvenTotaal([m, { ...m, osm: 2, sameType: 1 }, { osm: 3, biz: { cls: 'rent', type: 'woning', p: 1 } }], 3, 2);
+  assert.equal(tot.winkels, 2); assert.ok(tot.klanten <= 12 && tot.mensen === 0 && tot.klanten >= 2);
 });
 
 console.log(`bezitkoop_test: ${n - fails}/${n} ok`);

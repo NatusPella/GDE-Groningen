@@ -341,11 +341,14 @@ export function verkoopPand(w, osm) {
 // De bedrijven van de speler voor het menu: { osm, biz, kind, row, place } met de gegevens uit de pandindex als die er is.
 export function myBusinesses() {
   const b = getBezit();
+  const seen = new Map();                                                    // verzadiging: de k-de winkel van hetzelfde type in dezelfde plaats, in koopvolgorde (zoals de dag het rekent)
   return [...b.buildings].map((osm) => {
     const row = rowOf(osm);
     const kind = row ? BZ.classifyBuilding(row, (b.bstate[osm] || {}).kind) : { cls: 'rent', type: (b.bstate[osm] || {}).kind || 'woning' };
     const biz = BZ.bizOf(b, row || { osm, m2: 100, type: kind.type }, kind);
-    return { osm, row, kind, biz, place: row ? townOf(row.x, row.y).name : 'onbekend' };
+    const town = row ? townOf(row.x, row.y) : null, place = town ? town.name : 'onbekend';
+    const sk = `${place}|${biz.type}`, sameType = seen.get(sk) || 0; seen.set(sk, sameType + 1);
+    return { osm, row, kind, biz, place, houses: town ? town.houses : 0, sameType };   // houses en sameType voor het Bedrijven-scherm (klantenpot en verzadiging, #1102)
   });
 }
 export function renovatePand(w, osm) {
