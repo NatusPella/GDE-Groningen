@@ -21,6 +21,26 @@ export function alleenOogstklaar(lijst, aan) {
   return lijst.filter((q) => (q.kind ? q.kind === 'perceel-eigen-rijp' || q.kind === MACHINE_KIND || q.kind === AFNEMER_KIND : q.statusId === 'rijp'));   // spots hebben een kind, de kaartvlakken een statusId
 }
 
+// #1005: de randpijl van de minikaart. Is er een veld van jou oogstklaar dat buiten de minikaart ligt, dan staat er één pijl aan de rand, naar het dichtstbijzijnde.
+// Zuiver: spots uit perceelMapSpots (kind 'perceel-eigen-rijp'), de speler en `buitenBereik(x, y)`; geeft [] of één { x, y, naam }. Een veld in beeld heeft zijn eigen badge.
+export function oogstRandMarkers(spots, px, py, buitenBereik) {
+  let best = null, bd = Infinity;
+  for (const q of Array.isArray(spots) ? spots : []) {
+    if (!q || q.kind !== 'perceel-eigen-rijp' || !Number.isFinite(q.x) || !Number.isFinite(q.y) || !buitenBereik(q.x, q.y)) continue;
+    const d = (q.x - px) ** 2 + (q.y - py) ** 2;
+    if (d < bd) { bd = d; best = q; }
+  }
+  return best ? [{ x: best.x, y: best.y, naam: best.name || 'Veld' }] : [];
+}
+// De spots één keer per seconde opnieuw (de minikaart tekent vaker); `nu` in seconden. Geen oogstklaar veld: een lege lijst, en dan kost elk beeld niets.
+let rijpMemo = { t: -Infinity, lijst: [] };
+export function oogstklaarSpots(nu) {
+  if (Number.isFinite(nu) && nu >= rijpMemo.t && nu - rijpMemo.t < 1) return rijpMemo.lijst;
+  rijpMemo = { t: Number.isFinite(nu) ? nu : -Infinity, lijst: perceelMapSpots().filter((q) => q.kind === 'perceel-eigen-rijp') };
+  return rijpMemo.lijst;
+}
+export const resetOogstklaarSpots = () => { rijpMemo = { t: -Infinity, lijst: [] }; };
+
 export function perceelMapSpots() {
   const b = getBoerderij();
   const out = [];

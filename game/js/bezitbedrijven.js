@@ -1,6 +1,7 @@
 // Bedrijven (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel d): links je panden (naam, soort, per dag), rechts het detail met de beste volgende stap
 // (renoveren als het onderhoud zakt), omzet en kosten als bon met schattingen, onderhoud als balk en waarde en verkoop. Wat te koop is staat op Te koop.
-// Klanten en tevredenheid worden niet getoond: het spel houdt ze niet bij (geen verzonnen getallen). Puur (scripts/bezitbedrijven_test.mjs).
+// Klanten (#1102): de dag rekent al uit hoeveel klanten de omzet waard is (business.stepDay, hoogstens 6 in beeld, zoals in het pand); dat staat hier met de klantenpot van de plaats,
+// de verzadiging en het personeel, als schatting. Tevredenheid houdt het spel niet bij en wordt niet verzonnen. Puur (scripts/bezitbedrijven_test.mjs).
 // De knoppen met een bevestiging (renoveren, verkopen) komen kant en klaar van bezitui.js (renoHtml, verkoopHtml). Samen spelen: eigen bezit (#429).
 
 import { icoon } from './icons.js';
@@ -9,7 +10,7 @@ import * as BZ from './business.js';
 import { eigenPandPerDag, simDag } from './bezitrendement.js';
 import { sellValue } from './bezitprijs.js';
 import { escapeHtml as esc } from './htmlescape.js';
-import { candidates, wagePerDay, staffNeed, staffCapacity } from './businessstaff.js';
+import { candidates, wagePerDay, staffNeed, staffCapacity, staffWages, MAX_VISIBLE_CUSTOMERS } from './businessstaff.js';
 
 const IC = (n, cls = 'bz-ic') => icoon(n, { cls });
 const plus = (n) => (n >= 0 ? '+' : '−') + euro(Math.abs(n));
@@ -63,6 +64,38 @@ export function beheerHtml(m, day = 0) {
     `<h4 class="ds-z-tussenkop"><span>Personeel · ${Math.round((kracht / nodig) * 100)}% van wat nodig is</span></h4>${staf}<h4 class="ds-z-tussenkop"><span>Sollicitanten van vandaag</span></h4>${sol}</section>`;
 }
 
+// ---- Klanten en personeel (#1102): wat de omzet verklaart ----
+// Een winkel van een gemiddelde dag (stepDay zonder event): klanten in beeld, de klantenpot (woningen in de plaats), de verzadiging en het personeel. null bij geen winkel.
+export function klantenCijfers(m, day = 0, owned = 1) {
+  const b = m && m.biz;
+  if (!b || b.cls !== 'shop') return null;
+  const cfg = BZ.normalizeCfg(b.cfg), houses = m.houses > 0 ? m.houses : 1500;
+  const rep = BZ.stepDay(b, { day, town: { id: m.place, name: m.place, houses }, sameType: m.sameType | 0, owned: Math.max(1, owned | 0), event: {} }).report;
+  const f = rep.factors || {};
+  return {
+    open: !!rep.open, klanten: Math.min(MAX_VISIBLE_CUSTOMERS, rep.customers | 0), max: MAX_VISIBLE_CUSTOMERS, houses,
+    verzadiging: Number.isFinite(f.verzadiging) ? f.verzadiging : 1, anderen: m.sameType | 0,
+    mensen: cfg.staff.length, nodig: staffNeed(b.m2), kracht: staffCapacity(cfg.staff), loon: staffWages(cfg.staff, cfg.hr), reden: rep.reason || '',
+  };
+}
+// Alles bij elkaar over je panden: omzet, loon, mensen in dienst en klanten in beeld. Alleen wat de dag werkelijk rekent.
+export function bedrijvenTotaal(mine = [], day = 0, owned = 1) {
+  const t = { winkels: 0, mensen: 0, loon: 0, klanten: 0 };
+  for (const m of mine) { const k = klantenCijfers(m, day, owned); if (!k) continue; t.winkels++; t.mensen += k.mensen; t.loon += k.loon; t.klanten += k.klanten; }
+  return t;
+}
+export function klantenHtml(m, day = 0, owned = 1) {
+  const k = klantenCijfers(m, day, owned);
+  if (!k) return '';
+  const kracht = k.nodig > 0 ? Math.round((k.kracht / k.nodig) * 100) : 0;
+  const pot = k.anderen > 0 ? `${Math.round(k.verzadiging * 100)}% van de klantenpot (je hebt ${k.anderen} ${k.anderen === 1 ? 'andere winkel' : 'andere winkels'} van dit soort in ${m.place})` : 'De hele klantenpot van de plaats';
+  return `<section class="bz-blok" data-klanten="${m.osm}">${tussen('Klanten en personeel', 'spelers')}<dl class="bz-feiten">` +
+    `<dt>Klanten in beeld</dt><dd>${k.open ? `${k.klanten} van hoogstens ${k.max}` : 'Gesloten: niemand'}</dd>` +
+    `<dt>Klantenpot</dt><dd>${esc(pot)}</dd>` +
+    `<dt>Personeel</dt><dd>${k.mensen} in dienst · ${kracht}% van wat nodig is</dd>` +
+    `<dt>Loon</dt><dd>${euro(k.loon)} per dag</dd></dl>${k.reden ? `<p class="bz-hulp">${esc(k.reden)}</p>` : ''}</section>`;
+}
+
 export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentView = () => null, renoHtml = () => '', verkoopHtml = () => '', melding = '' }) {
   if (!mine.length) return '';
   const metCijfers = mine.map((m) => { const rv = rentView(m.biz, day); return { m, c: pandCijfers(m.biz, owned, rv && rv.rentDay), rv }; });
@@ -71,7 +104,9 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const rijen = metCijfers.map((x) => `<div class="bz-rij${x === huidig ? ' bz-rij--sel' : ''}" ${x === huidig ? 'aria-current="true"' : ''}><button type="button" class="bz-rij__knop" data-bk="kies" data-osm="${x.m.osm}"><span class="bz-ikoon">${IC(SOORT_IC[x.m.biz.type] || (x.m.biz.cls === 'shop' ? 'winkel' : 'gebouw'), 'bz-ic bz-ic--l')}</span>` +
     `<span class="bz-rij__tekst"><b>${esc(pandNaam(x.m))}</b><small>${esc(x.m.biz.cls === 'rent' ? (x.rv ? (x.rv.empty ? 'Leeg: huurder gezocht' : 'Verhuurd') : 'Woning') : 'Winkel of bedrijf')} · onderhoud ${Math.round(x.m.biz.q)}%</small></span>` +
     `<span class="bz-rij__waarde">${x.c ? `<b class="bz-getal ${x.c.netto >= 0 ? 'bz-plus' : 'bz-min'}">${plus(x.c.netto)}</b><small>per dag (±)</small>` : ''}</span></button></div>`).join('');
-  const links = `<div class="bz-links"><div class="bz-lijst"><div class="bz-lijst__kop"><h4 class="ds-z-tussenkop"><span>Panden · ${mine.length}</span></h4><span class="bz-hulp">${plus(totaal)} per dag (±)</span></div><div class="bz-lijst__rijen ds-scroll" data-onder="1">${rijen}</div></div>` +
+  const tot = bedrijvenTotaal(mine, day, owned || 1);
+  const totaalRegel = tot.winkels ? `<p class="bz-hulp" data-bedrijventotaal="1">${tot.winkels} ${tot.winkels === 1 ? 'winkel' : 'winkels'} · ${tot.mensen} in dienst (${euro(tot.loon)} loon per dag) · ${tot.klanten} klanten in beeld</p>` : '';
+  const links = `<div class="bz-links"><div class="bz-lijst"><div class="bz-lijst__kop"><h4 class="ds-z-tussenkop"><span>Panden · ${mine.length}</span></h4><span class="bz-hulp">${plus(totaal)} per dag (±)</span></div>${totaalRegel}<div class="bz-lijst__rijen ds-scroll" data-onder="1">${rijen}</div></div>` +
     `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-goto-sub="boerderij:tekoop">Panden te koop bekijken</button></div>`;
   const { m, c, rv } = huidig, b = m.biz, kosten = renoHtml(m);
   const heeftReno = BZ.renovationCost(b) > 0;
@@ -79,6 +114,6 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const cijfers = c ? bon([[b.cls === 'rent' ? 'Huur (±)' : 'Omzet na inkoop (±)', euro(c.omzet)], ['Belasting', `−${euro(c.tax)}`, 'min'], ...(c.opex ? [['Lopende kosten', `−${euro(c.opex)}`, 'min']] : []), ...(c.loon ? [['Loon personeel', `−${euro(c.loon)}`, 'min']] : []), ...(c.derving ? [['Bedorven voorraad', `−${euro(c.derving)}`, 'min']] : [])], ['Netto per dag (±)', plus(c.netto)]) : '<p class="bz-hulp">Geen schatting beschikbaar.</p>';
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(pandNaam(m))}</h3><span class="bz-hulp">${Math.round(b.m2)} m2${rv && rv.text ? ` · ${esc(rv.text)}` : ''}</span></div></div>${hero}` +
     `<div class="bz-raster2"><section class="bz-blok">${tussen('Omzet en kosten', 'bon')}${cijfers}</section><section class="bz-blok">${tussen('Onderhoud', 'gereedschap')}<div class="ds-z-balk${b.q < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${Math.round(b.q)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${Math.round(b.q)}%</span></div></section></div>` +
-    `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${beheerHtml(m, day)}${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
+    `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${klantenHtml(m, day, owned || 1)}${beheerHtml(m, day)}${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
   return `<div class="bz-md bz-md--bedrijven">${links}${detail}</div>`;
 }

@@ -2,7 +2,7 @@
 // twaalf per weide: livestock.visibleAnimals), waar ze staan rond het binnenpunt van het perceel en de kudde-regel voor de perceelinfo (herdSummary). Alles is vast
 // per perceel-ID (geen Math.random, geen klok): dezelfde kudde staat er elke keer hetzelfde bij. Puur: geen THREE, geen DOM (scripts/herdview_test.mjs); herdview3d.js
 // bouwt de dieren met de bestaande koe-, schaap- en kipmodellen. Samen spelen: het vee is per speler (#429); ook een gast ziet zijn eigen vee (herdsVisible).
-import { SPECIES, herdsOf, visibleAnimals, VISIBLE_MAX, capacityOf } from './livestock.js';
+import { SPECIES, herdsOf, visibleAnimals, VISIBLE_MAX, capacityOf, herdSellValue, vetCost } from './livestock.js';
 import { SPAWN_R } from './farmworkers.js';
 import { perceelDef } from './percelen.js';
 import { wgsToWorld } from './rdnew.js';
@@ -81,4 +81,52 @@ export function diffHerds(prev, next) {
   const add = [], change = [];
   for (const h of next) { const s = prev.get(h.id); if (s === undefined) add.push(h); else if (s !== herdSig(h)) change.push(h); }
   return { add, change, remove: [...prev.keys()].filter((id) => !ids.has(id)) };
+}
+
+// ---- Beweging van de dieren (#1101): in plaats van één vaste pose gaat elk dier door een rustige cyclus van staan, kijken en grazen (kippen pikken). ----
+// Puur en vast per dier: dezelfde seed en tijd geven altijd dezelfde stand (geen Math.random, geen klok). De THREE-kant (herdview3d.js) zet de uitkomst op de botten
+// head en body. Kost per dier een handvol sin()-aanroepen; de aanroeper beperkt het tot de dieren dichtbij (MOTION_RADIUS_M, MOTION_MAX) en tikt op MOTION_HZ.
+export const MOTION_RADIUS_M = 70;                   // verder weg ziet niemand een kop bewegen
+export const MOTION_MAX = 24;                        // hoogstens 24 bewegende dieren tegelijk, de dichtstbijzijnde
+export const MOTION_HZ = 15;                         // 15 keer per seconde is genoeg voor een kop die rustig zakt
+const smooth = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
+const frac = (x) => ((x % 1) + 1) % 1;
+// De cyclus duurt 16 tot 28 seconden per dier. Eerste kwart: staan en rondkijken; daarna zakt de kop (graas), met een rustig kauwen; aan het eind komt hij weer op.
+export function herdMotion(model, seed, t, { dip = 0.6, reduced = false } = {}) {
+  const sd = Number.isFinite(seed) ? frac(seed) : 0, tt = Number.isFinite(t) ? t : 0;
+  if (reduced) return { graze: 0, headY: 0, headZ: 0, bodyZ: 0, tailZ: 0 };       // minder beweging: de dieren staan stil
+  const period = 16 + 12 * frac(sd * 7.13);
+  const ph = frac(tt / period + sd);
+  const graze = smooth((ph - 0.3) / 0.1) * (1 - smooth((ph - 0.85) / 0.1));          // 0 = kop op, 1 = kop bij het gras
+  const kijk = (1 - graze) * Math.sin(tt * 0.45 + sd * 40) * 0.5;                      // rondkijken terwijl de kop op is
+  if (model === 'hen') {
+    const pik = graze * Math.max(0, Math.sin(tt * 9 + sd * 30)) ** 2;                  // snel pikken
+    return { graze, headY: kijk * 0.8, headZ: -0.95 * pik - 0.2 * graze, bodyZ: -0.3 * graze, tailZ: 0.25 * graze };
+  }
+  const kauw = graze > 0.5 ? Math.sin(tt * 5 + sd * 20) * 0.04 * graze : 0;
+  return { graze, headY: kijk, headZ: -dip * graze + kauw, bodyZ: -0.06 * graze, tailZ: Math.sin(tt * 1.6 + sd * 11) * 0.3 };
+}
+// Welke dieren bewegen: de dichtstbijzijnde binnen de straal, hoogstens max. list: [{ x, y }], viewer: { x, y }. Geeft de indexen, dichtstbij eerst.
+export function movingAnimals(list, viewer, { radius = MOTION_RADIUS_M, max = MOTION_MAX } = {}) {
+  if (!Array.isArray(list) || !viewer || !Number.isFinite(viewer.x) || !Number.isFinite(viewer.y)) return [];
+  const r2 = radius * radius, out = [];
+  list.forEach((a, i) => { const d2 = (a.x - viewer.x) ** 2 + (a.y - viewer.y) ** 2; if (d2 <= r2) out.push([i, d2]); });
+  out.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  return out.slice(0, Math.max(0, max)).map(([i]) => i);
+}
+
+// ---- Het kudde-beheerscherm (#1101): alle kuddes op een rij, zieke eerst, met wat de speler kan doen ----
+// rows: holdingsmodel.holdingRows (alleen rijen met een kudde tellen). Geeft { rijen, totaal } voor het blok Vee in het Overzicht van Bezit; puur, per speler (#429).
+// Elke rij: { id, naam, sp, soort, n, zichtbaar, plek (hoeveel er op de weide passen), vol (0..), ziek, waarde, artsKosten }.
+export function kuddeBeheer(rows) {
+  const rijen = [];
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const h = r && r.herd;
+    if (!h || !SPECIES[h.sp] || !(h.n > 0)) continue;
+    const plek = Math.max(0, capacityOf(h.sp, Number(r.ha) || 0));
+    rijen.push({ id: r.id, naam: r.name || 'Weide', sp: h.sp, soort: SPECIES[h.sp].naam.toLowerCase(), n: h.n, zichtbaar: visibleAnimals(h.n), plek, vol: plek > 0 ? Math.round((h.n / plek) * 100) / 100 : 0,
+      ziek: h.sick > 0, waarde: herdSellValue({ sp: h.sp, n: h.n }), artsKosten: h.sick > 0 ? vetCost(h) : 0 });
+  }
+  rijen.sort((a, b) => Number(b.ziek) - Number(a.ziek) || (a.naam < b.naam ? -1 : a.naam > b.naam ? 1 : 0) || (a.id < b.id ? -1 : 1));
+  return { rijen, totaal: { kuddes: rijen.length, dieren: rijen.reduce((s, x) => s + x.n, 0), zieke: rijen.filter((x) => x.ziek).length, waarde: rijen.reduce((s, x) => s + x.waarde, 0) } };
 }

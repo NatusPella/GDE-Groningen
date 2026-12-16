@@ -41,6 +41,17 @@ t('overzicht: leeg bezit geeft een uitleg, geen fout', () => {
   assert.ok(h.includes('<svg') && !h.includes('Open de kaart en kies de laag'), 'icoon in plaats van de lap uitleg');
   assert.ok(!h.includes('Stel beginner aan') && !h.includes('data-bz-cycle=') && !h.includes('bz-tegel'), 'leeg bezit toont geen personeel, filters of nulltegels (progressive disclosure)');
 });
+t('overzicht (#1101): het blok Vee toont elke kudde met dieren in beeld, waarde, Route en verkopen; een zieke kudde krijgt de dierenarts; zonder vee geen blok', () => {
+  reset();
+  const world = w();
+  assert.ok(L.koopPerceel(world, 'paaaaaaaaaaa1').ok);
+  assert.ok(!/data-kudde=/.test(U.summaryHtml(ctx(world))), 'geen vee, geen blok');
+  const k = L.koopVee(world, 'paaaaaaaaaaa1', 'melkvee'); assert.ok(k.ok, k.text);
+  const h = U.summaryHtml(ctx(world));
+  assert.match(h, /data-kudde="paaaaaaaaaaa1"/); assert.match(h, /in beeld/); assert.match(h, /data-bz="verkoop-vee"/); assert.match(h, /data-bz="doel"/); assert.ok(!/data-bz="arts-vee"/.test(h), 'gezond: geen arts');
+  L.getBezit().x.herds.paaaaaaaaaaa1.sick = 3;
+  const z = U.summaryHtml(ctx(world)); assert.match(z, /data-bz="arts-vee"/); assert.match(z, /Ziek/);
+});
 t('overzicht: na een koop staat het perceel in de lijst met stand en Doel', () => {
   reset();
   const world = w();

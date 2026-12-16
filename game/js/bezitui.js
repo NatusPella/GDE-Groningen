@@ -31,6 +31,7 @@ import { kaartSvg } from './bezitkaart.js';
 import { veldenHtml, teamHtml } from './bezitvelden.js';
 import { koopItems, koopHtml, SOORTEN, SORTEN, HOUD_MS } from './bezitkoop.js';
 import { bedrijvenHtml, knopStap } from './bezitbedrijven.js';
+import { kuddeBeheer } from './herdview.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { woningenSectie, woningActie, kaartRijen } from './bezitwoningen.js';
 import { getMarkt, setMarkt } from './woningmarkt.js';
@@ -138,8 +139,17 @@ export function summaryHtml({ bezit, farm, money = 0, day = 0, news = null, chai
   const parcels = sectionCard('percelen', 'gewas', 'Percelen', `<div class="bz-filters" role="group" aria-label="Sorteren en filteren">${cycleChip('sort', 'Sorteren', H.SORTS.map((x) => [x, SORT_NAME[x]]), ui.sort)}` +
     `${sel('region', 'Streek', opt.regions || [])}${sel('soort', 'Soort', opt.soorten || [])}${sel('level', 'Beheer', H.LEVELS)}</div>` + bulk + `<div class="bz-rijen">${body}</div>` +
     (shown.length > MAX_ROWS && !ui.more ? `<p>${btn('meer', `Toon alle ${shown.length}`)}</p>` : ''), { count: shown.length });
-  return `${portfolio}${rapportHtml()}${newsHtml(news)}` +
+  return `${portfolio}${rapportHtml()}${newsHtml(news)}${kuddeHtml(rows, money)}` +
     chainsHtml(chains, money) + marketHtml(board, products) + `<p class="bd-melding" aria-live="polite">${esc(msgNow())}</p>`;
+}
+
+// ---- Vee (#1101): alle kuddes op een rij, zieke eerst, met de dierenarts en verkopen binnen handbereik; leeg zonder kudde ----
+export function kuddeHtml(rows, money = 0) {
+  const { rijen, totaal } = kuddeBeheer(rows);
+  if (!rijen.length) return '';
+  const regels = rijen.map((k) => `<div class="bd-rij" data-kudde="${esc(k.id)}"><span class="bd-naam"><b>${esc(k.naam)}</b><span class="bd-feiten"><span>${k.n} ${esc(k.soort)}</span><span>${k.zichtbaar} in beeld</span>${k.plek ? `<span>weide ${Math.round(k.vol * 100)}% vol</span>` : ''}<span>waarde ${euro(k.waarde)}</span>${k.ziek ? '<span class="ds-z-status ds-z-status--probleem">Ziek</span>' : ''}</span></span>` +
+    `<span class="bd-acties">${k.ziek ? btn('arts-vee', `Dierenarts · ${euro(k.artsKosten)}`, ` data-id="${esc(k.id)}"`, missReason(money, k.artsKosten) || false) : ''}${btn('doel', 'Route', ` data-id="${esc(k.id)}"`)}${askOr('verkoop-vee', k.id, `Verkopen · ${euro(k.waarde)}`, 'Zeker?')}</span></div>`).join('');
+  return sectionCard('vee', 'koe', 'Vee', `<p class="mut">${totaal.dieren} ${totaal.dieren === 1 ? 'dier' : 'dieren'} in ${totaal.kuddes} ${totaal.kuddes === 1 ? 'kudde' : 'kuddes'}${totaal.zieke ? ` · ${totaal.zieke} ziek` : ''} · samen ${euro(totaal.waarde)}</p>${regels}`, { count: totaal.kuddes });
 }
 
 // ---- Nieuws van het land (bezitnews.js): hoogstens vijf regels, de buurman met een keuze en de trekkertrek ----
@@ -333,6 +343,7 @@ function act(world, d, els) {
   else if (a === 'huur') ui.msg = L.huurArbeider(world, Number(d.skill)).text;
   else if (a === 'koop-vee') { if (!ask(a)) { const r = L.koopVee(world, String(id).split('|')[0], d.sp); ui.msg = r.text; if (r.ok && world.addMessage) world.addMessage(r.text, 3); } }
   else if (a === 'verkoop-vee') { if (!ask(a)) ui.msg = L.verkoopVee(world, id).text; }
+  else if (a === 'arts-vee') ui.msg = L.belArts(world, id).text;
   else if (a === 'ontsla') { if (!ask(a)) { L.ontslaArbeider(id); ui.msg = 'Ontslagen. De percelen van die arbeider staan weer op Zelf.'; } }
   else if (a.startsWith('bulk-') && BULK_PAID.includes(a) && !ok) { ui.confirm = confirmKey(a); ui.msg = ''; }
   else if (a.startsWith('bulk-')) {

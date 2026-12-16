@@ -1001,6 +1001,7 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot, bonus 
       if (veld) celKlaar(veld, e.rij, e.cel, b);
       ws.t = S.t;
       S.boeren.set(slot, S.t);
+      if (slot === 0 && werkGeluidNu(ws, taak, S.t)) sfxEvent(w, WERK_GELUID[taak]);   // #1005: het werk klinkt onderweg, niet alleen aan het eind (bestaande clips, geen nieuwe bestanden)
       if (slot > 0) { ws.door.set(slot, (ws.door.get(slot) || 0) + (e.hard ? 0.5 : 1)); betaalStrook(w, ws, slot); meldOpen(w, slot); }
     }
     else if (e.type === 'tehard') zeg(w, 'tehard', 'Te hard: het werk wordt slordig (de helft van die meters telt). Gas terug.', 3, 2.5);
@@ -1023,6 +1024,17 @@ function werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot, bonus 
     if (veld.cellen.instanceColor) veld.cellen.instanceColor.needsUpdate = true;
     veld.vuil = false;
   }
+}
+// Werkgeluiden onderweg (#1005): per klus één bestaand geluid uit sfxmap.js (de klus klonk eerst alleen bij het afronden). Hoogstens elke WERK_GELUID_GAP seconden per veld,
+// zodat een rij cellen geen machinegeweer wordt; de sfx-laag houdt daarnaast zijn eigen gap per geluid aan. Spuiten heeft geen eigen clip en blijft stil.
+// Samen spelen: alleen het eigen werk van wie het stuur heeft (slot 0) klinkt hier; wat een medespeler op het veld doet hoort hij zelf, de wereld-laag van sfxmap regelt de rest.
+export const WERK_GELUID = { ploegen: 'dig_soil', cultiveren: 'dig_soil', zaaien: 'dig_soil', oogsten: 'harvest_cut', bemesten: 'grain_pour' };
+export const WERK_GELUID_GAP = 1.2;
+export function werkGeluidNu(ws, taak, nu) {
+  if (!ws || !WERK_GELUID[taak] || !Number.isFinite(nu)) return false;
+  if (Number.isFinite(ws.geluidT) && nu - ws.geluidT < WERK_GELUID_GAP && nu >= ws.geluidT) return false;
+  ws.geluidT = nu;
+  return true;
 }
 const NAAM_DEELW = { ploegen: 'ploegd', cultiveren: 'cultiveerd', zaaien: 'zaaid', bemesten: 'mest', spuiten: 'spoten', oogsten: 'oogst' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
