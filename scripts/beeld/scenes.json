@@ -3028,7 +3028,8 @@
         5,
         -6,
         2
-      ]
+      ],
+      "quality": "hoog"
     },
     {
       "id": "p10-deur-3",
@@ -3039,7 +3040,8 @@
         -5,
         -6,
         2
-      ]
+      ],
+      "quality": "hoog"
     },
     {
       "id": "p10-deur-4",
@@ -3050,7 +3052,8 @@
         4,
         -5,
         2
-      ]
+      ],
+      "quality": "hoog"
     },
     {
       "id": "p10-hal-lift",
@@ -3146,7 +3149,8 @@
         {
           "wacht": 60
         }
-      ]
+      ],
+      "quality": "hoog"
     },
     {
       "id": "p10-nepinterieur-90",
@@ -3158,7 +3162,8 @@
         {
           "wacht": 60
         }
-      ]
+      ],
+      "quality": "hoog"
     },
     {
       "id": "p10-nepinterieur-140",
@@ -3170,7 +3175,8 @@
         {
           "wacht": 60
         }
-      ]
+      ],
+      "quality": "hoog"
     },
     {
       "id": "gebouwen-binnenstad",

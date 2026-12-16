@@ -200,6 +200,9 @@ ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.
   ok(/plek: false/.test(code('p12-vaarlijn')) && /new M\.veh\.Vehicle\(/.test(code('p12-vaarlijn')), 'p12-vaarlijn zet de sloep ook zonder toevalsplek op het water');
   ok(/if \(!window\.__heliring\.samenDemo\(3\)\) throw/.test(code('samen-heli-gast')) && /cam\(/.test(code('samen-heli-gast')), 'samen-heli-gast controleert de demo en richt de camera op de helis');
   ok(/__voetbal\.kijk\(/.test(code('golf9-uitzending-zijlijn')), 'golf9-uitzending-zijlijn start de uitzending');
+  // #1076, #1554: de beeldservice draait standaard op kwaliteit laag en daar is het glas gewoon donker glas (interiorglass.js: nepinterieur alleen
+  // vanaf middel). Een scene die ramen of etalages beoordeelt, staat dus zelf op hoog; anders ziet een beoordelaar 'egaal donkere ruiten' die geen bug zijn.
+  for (const s of sc.filter((x) => /^p10-(nepinterieur|deur)-/.test(x.id))) ok(s.quality === 'hoog', `${s.id} staat op kwaliteit hoog (laag tekent donker glas zonder nepinterieur)`);
 }
 
 console.log(fails ? `beeld_test: ${fails} FOUT` : 'beeld_test: ok');
