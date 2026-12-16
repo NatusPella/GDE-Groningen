@@ -219,3 +219,11 @@ Genomen door de agent van pakket S03 op eigenaarseis "releases veel sneller" (AD
 | #1658 | De stiltes en overlappen uit de dialoogvorm (`form.pause`, `form.ov`) zitten nog niet in de voorvertoning. | Ze verschuiven de regeltijden en zetten bij M30.intro de camera op het verkeerde moment (Klaas achter de camera); dat moet in beeld beoordeeld worden voor de shots worden aangepast. | docs/TRIAGE-0.72.0.md, vraagt beeld |
 | #1146 | `h12y-omroep` krijgt `tail: -0.2` (alleen de voorvertoning). | Elke extra camerastand op de laatste regel gaf een achterhoofd of een as-sprong; zonder beeld kies ik geen nieuw kader. De echte lengte volgt de stemduur. | `game/js/cutscenes_u40_h4h11h12.js` |
 | #1325 | Samen spelen per rol van de sleutelscènes staat in de lijst zelf, niet in een apart document. | Eén bron naast de scènes; de test bewaakt dat elke rol een regel heeft. | `scripts/regie/sleutelscenes_20.json` |
+
+## S08b Gebouwen en interieurs, vervolg (branch v072-s08b-gebouwen)
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Liftportaal op heuphoogte, uit een puur datamodel | #1408, #1402 | De twee liften, het belpaneel en het trappenhuis staan in `game/js/flathal.js` (flatframe, geen THREE) en `home3d.js buildLiftHall` bouwt ze op heuphoogte, net als de blokken van de buren. Het trappenhuis krijgt een eindmuur en de blokken van de buren worden bij het trappenhuis gesplitst. Samen spelen: geen gedeelde toestand, elke speler bouwt zijn eigen flat. | Liftdeuren op plafondhoogte (de volgcamera hangt boven de gang bij aankomst en de speler verdwijnt achter de gevel) |
+| Daglicht in de nepkamers niet blind verhogen | #1076 | Een winst van 2,2 op het daglicht liet de beeldrun ongewijzigd; de donkere ramen hebben een andere oorzaak. Teruggedraaid. | Het getal verder opschroeven zonder beeld van de oorzaak |
+| Beeldscenes beginnen bij de deur van een pand | #1400 | `seatsNear` biedt de zitplekken van een pand alleen aan binnen 40 m van zijn deur (`interiorSeatProvider`); de scène zet de speler daarom eerst voor de deur en dan op de aanloopplek van het anker. | De aanbieder verruimen (40 m is bewust: een hal is hoogstens 26 m breed) |
