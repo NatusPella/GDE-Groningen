@@ -299,6 +299,7 @@
    "modules": [
     "spawnbinnen",
     "flatplan",
+    "flathal",
     "flatbuilding",
     "flatnav"
    ],
