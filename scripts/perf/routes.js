@@ -30,6 +30,8 @@ const GJ = await imp('geojobs').catch(() => null);
 const { P = (x, y) => [x, y], PL = (l) => l } = await imp('worldframe').catch(() => ({}));
 if (window.__perfSim !== undefined && window.__perfSim !== '' && window.__simLoad) window.__simLoad.force(Number(window.__perfSim));
 const ONLY = (window.__perfOnly || '').split(',').filter(Boolean);
+// PERF_OFF_INIT=stap+stap: perfOff-stappen (game/js/devflags.js) staan de hele run uit; zo meet een gepaarde A/B-run dezelfde stage met en zonder een stap
+if (window.__perfOffInit) window.__perfOffDyn = new Set(String(window.__perfOffInit).split('+').filter(Boolean));
 const DUR = window.__perfDur || 20000;
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true;
@@ -187,7 +189,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (SETTLE > 0) { await settleStream(20000); await sleep(Math.min(1200, SETTLE)); }
   t0 = performance.now();
   fixWorld();
-  calls = 0; tris = 0; renders = 0; EJECTS = 0;
+  calls = 0; tris = 0; renders = 0; EJECTS = 0; rt.scene = 0; rt.quad = 0; rt.quadN = 0;
   const f0 = frameCount();
   H.start();
   console.error('[perf-mark] start ' + name + ' ' + Date.now());
@@ -201,7 +203,9 @@ async function run(name, setup, move, teardown, opts = {}) {
   const probe = streamProbe();
   // PERF_DYNLOG: de adaptieve stand (simLevel, renderschaal) elke 3 s, om te zien of een route in het begin nog niet is teruggeschaald
   const dynLog = []; const dynIv = window.__perfDynLog ? setInterval(() => dynLog.push([Math.round((performance.now() - t0) / 1000), window.__simLoad ? window.__simLoad.level() : null, window.__gfxDyn ? window.__gfxDyn.scale : null, r.getPixelRatio()]), 3000) : 0;
-  await sleep(DURR); clearInterval(dynIv);
+  // PERF_DIAG: waarom wegen en gebouwen los tekenen, elke 3 s (staticbatch3d.js info().why)
+  const whyLog = []; const whyIv = window.__perfDiag && sc.batches ? setInterval(() => { const b = sc.batches(); whyLog.push([Math.round((performance.now() - t0) / 1000), b.roads.why, b.roads.job, b.buildings.why, b.buildings.job]); }, 3000) : 0;
+  await sleep(DURR); clearInterval(dynIv); if (whyIv) clearInterval(whyIv);
   const res = H.stop();
   res.stream = probe.stop();
   res.stream.canvasFrames = [canvasFrames0, SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null]; // the link guard of scene3d.js only works after 600
@@ -223,10 +227,28 @@ async function run(name, setup, move, teardown, opts = {}) {
     const hs = window.__hitch.summary();
     out.hitch = { sections: hs.sections, peaks: hs.peaks, over50: hs.over50, over100: hs.over100, slow: hs.slow.slice(0, 25), programs: hs.programs.slice(0, 20).map((q) => q.name) };
   }
+  out.rtPerFrame = { scene: +(rt.scene / frames).toFixed(2), quad: +(rt.quad / frames).toFixed(2), quadN: +(rt.quadN / frames).toFixed(1) }; // r.render: de scène (met schaduwpas) apart van de quads van de nabewerking
   if (dynLog.length) out.dynLog = dynLog;
+  if (whyLog.length) out.whyLog = whyLog;
   if (hitchAll.length) out.hitchAll = hitchAll;
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
+  // PERF_DIAG=1: de zichtbare gewone meshes aan het eind van de route, per eigenaar en reden (waarom een weg nog los tekent: transparant materiaal, noBatch, nog niet samengevoegd)
+  if (window.__perfDiag && window.__ownerOf) {
+    const cen = new Map(); const vis = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+    sc.scene.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !vis(o)) return;
+      const own = window.__ownerOf(o); if (!/^(road|water|green|terrain|kap|parked|pool)/.test(own) && !own.startsWith('u:')) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, fp = p.inVehicle || p; const ddx = Math.max(bb.min.x - fp.x, 0, fp.x - bb.max.x), ddz = Math.max(bb.min.z - fp.y, 0, fp.y - bb.max.z); const dd = Math.hypot(ddx, ddz); const db = dd < 50 ? 'd<50' : dd < 100 ? 'd<100' : dd < 150 ? 'd<150' : dd < 200 ? 'd<200' : 'd>200';
+      const k = own + ' | ' + (m.type || '') + ' ' + db + (m.transparent ? ' transp' : '') + (o.userData.noBatch ? ' noBatch' : '') + (o.userData.staticBatch ? ' batch' : '') + ' par=' + (o.parent ? (o.parent.name || o.parent.type) : '-') + (o.castShadow ? ' cast' : '') + (m.name ? ' mn=' + m.name : '');
+      cen.set(k, (cen.get(k) || 0) + 1);
+    });
+    // de scenegraaf per topgroep: knopen, knopen die three doorloopt (zichtbaar bereikbaar), knopen met matrixAutoUpdate
+    const grp = []; for (const c of sc.scene.children) { let n = 0, walk = 0, auto = 0, meshes = 0; const rec = (o, vis) => { n++; if (o.matrixAutoUpdate) auto++; if (o.isMesh) meshes++; const v = vis && o.visible; if (v) walk++; for (const k of o.children) rec(k, v); }; rec(c, true); grp.push([c.name || c.type, n, walk, auto, meshes, c.visible, Object.keys(c.userData || {}).slice(0, 4).join('/'), c.children[0] ? (c.children[0].name || c.children[0].type) + ':' + Object.keys(c.children[0].userData || {}).slice(0, 3).join('/') : '', c.matrixWorldAutoUpdate, Math.round(c.position.x) + ',' + Math.round(c.position.z)]); }
+    out.groups = grp.sort((x, y) => y[2] - x[2]).slice(0, 60); out.groupsTotal = grp.reduce((q, g) => [q[0] + g[1], q[1] + g[2], q[2] + g[3]], [0, 0, 0]);
+    out.census = [...cen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
+  }
   if (window.__perfDiag) { out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }
   console.log('[capture] ' + name);
   await sleep(400);

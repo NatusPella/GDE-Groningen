@@ -144,6 +144,7 @@ import { encodeUpper, zetHandelingParams } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
+import { gateRoadReach } from './roadview.js';
 import { simLevel } from './simload.js';
 import { beginWheels, addVehicleWheels, endWheels } from './wheelinstances3d.js';
 
@@ -3055,6 +3056,7 @@ export function update3D(dt, world) {
   syncMovableBridges3D(focus.x, focus.y, world.map);
   openBridgeRoads(openSpans);
   probe.mark('3d:roads:bruggen');
+  gateRoadReach(roadMeshes, openSpans, focus.x, focus.y, DRAW_DIST, perfOff('wegbereik')); // wegen buiten de detailring tekenen niet (roadview.js)
   if (!NO_BATCH) roadBatcher.update({ scene, meshes: roadMeshes, hidden: openSpans.size ? openSpans : null, px: focus.x, py: focus.y, detailR: DRAW_DIST, drawDist: DRAW_DIST, withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('road', 3), spend: spendRoad });
   // de open span en elke tweede weg die erop ligt (#967: anders blijft daar de verf in de lucht
   // hangen); komt de brug weer dicht, dan worden ze allebei weer zichtbaar
