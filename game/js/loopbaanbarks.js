@@ -8,7 +8,7 @@ export const MAX_NIVEAU = 6;
 export const GEHEUGEN = 12;          // zoveel recent gebruikte zinnen per set slaan we over (set van 32: er blijven er 20 over)
 export const MIN_TUSSENRUIMTE_S = 75; // zoveel spelseconden tussen twee barks, over alle vakken
 export const KANS = 0.4;             // niet na elke klus
-export const GESPROKEN_PER_SET = 6;   // de eerste zes zinnen van elke set zijn ingesproken (pakketgewicht, besluit coordinator 13-12); de rest is ondertitel
+export const GESPROKEN_PER_SET = 32;  // alle zinnen van elke set zijn ingesproken (besluit eigenaar: alle TTS; pakketgewicht ca. 166 MB akkoord, #1389)
 
 export const barkVakken = () => Object.keys(BARKS);
 export const barkSet = (vak, niveau) => {
