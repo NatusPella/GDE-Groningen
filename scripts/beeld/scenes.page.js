@@ -254,6 +254,7 @@ async function bsMain() {
         const w = s[veld] || (basis && basis[1]);
         if (w) { try { M.set.setSetting(sleutel, w); } catch (e) { /* onbekende instelling */ } }
       }
+      window.__clipKeepNav = !!s.nav;   // nav: true laat de routelijn (vaarlijn, lint) in beeld; de trailer-helper verbergt ze anders elk beeld
       await wacht(10);
       await resetUi();
       releaseCam();

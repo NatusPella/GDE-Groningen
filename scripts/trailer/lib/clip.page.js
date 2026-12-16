@@ -168,7 +168,7 @@ function hideMarkers() {
 async function advance({ capture = true, dtMs = STEP_MS } = {}) {
   applyPins();
   applyCam();
-  world.cinematicHideNav = true; // geen routelijn of doelbaken in beeld
+  world.cinematicHideNav = !window.__clipKeepNav; // geen routelijn of doelbaken in beeld (een beeldscene met nav: true wil de routelijn wel zien)
   runCallbacks(dtMs);
   hideMarkers();
   await present();
