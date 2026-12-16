@@ -3659,7 +3659,7 @@ function* drawMiniLand(ctx, world, x, y, R, scale, mode) {
 // De landcache (23-11, minimapstyle.js): een canvas noord-boven rond het punt waar hij getekend is, ruimer dan het beeld en
 // overbemonsterd, zodat hij gedraaid scherp blijft. Opnieuw getekend alleen als het beeld de rand nadert, de zoom echt verandert,
 // dag/nacht, vervoermiddel, provinciekaart of veroverde gebieden wisselen, of er nieuwe tegels binnenkomen (landVerouderd).
-let mmLand = null; // { canvas (onder + boven samen, wat getekend wordt), g, base, baseG, top, topG, x, y, half, res, px, schaal, sleutel, geo, at, atLaden, kost, onvolledig, map }
+let mmLand = null; // { canvas (onder + boven samen, wat getekend wordt), g, top, topG, x, y, half, res, px, schaal, sleutel, geo, at, atLaden, kost, onvolledig, map }
 const mmLandQ = { x: 0, y: 0, straal: 0, schaal: 0, sleutel: 0, geo: 0, nu: 0, bezig: false, laden: false };
 let veroverdLaag = null, veroverdSig = 0;
 // Een getal dat verandert als de veroverde gebieden veranderen (de laag zelf wordt eens per seconde nieuw gemaakt).
@@ -3675,21 +3675,18 @@ function veroverdStand() {
   return veroverdSig;
 }
 const newLandCanvas = (px) => { const c = document.createElement('canvas'); sizeSquareCanvas(c, px); return c; };
-// De drie canvassen delen één maat en één transformatie (noord-boven, wereldmeters); de samenstelling is 1 op 1 (geen herschaling), dus
-// hetzelfde beeld als alles in één canvas tekenen.
-function paintLandBase(l, world) {
-  l.baseG.setTransform(1, 0, 0, 1, 0, 0);
-  l.baseG.clearRect(0, 0, l.px, l.px);
-  l.baseG.setTransform(l.res, 0, 0, l.res, -(l.x - l.half) * l.res, -(l.y - l.half) * l.res);
-  drawMiniBase(l.baseG, l.x, l.y, l.half, l.schaal);
-  l.onvolledig = miniTilesPending();
-}
+// De canvassen delen één maat en één transformatie (noord-boven, wereldmeters). De samengestelde laag (l.canvas) krijgt eerst de onderlaag
+// getekend en dan de bovenlaag (l.top) er 1 op 1 overheen (geen herschaling): hetzelfde beeld als alles in één canvas tekenen. De onderlaag
+// is goedkoop (0,3 ms), dus een provinciekaarttegel die laadt tekent hem opnieuw zonder de bovenlaag aan te raken.
 function composeLand(l) {
   const g = l.g;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1;
   g.clearRect(0, 0, l.px, l.px);
-  g.drawImage(l.base, 0, 0);
+  g.setTransform(l.res, 0, 0, l.res, -(l.x - l.half) * l.res, -(l.y - l.half) * l.res);
+  drawMiniBase(g, l.x, l.y, l.half, l.schaal);
+  l.onvolledig = miniTilesPending();
+  g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(l.top, 0, 0);
 }
 // Het land in stappen (MM_STEP_MS per beeld): een nieuwe laag kost uitgezoomd 15 tot 40 ms, en in één beeld gaf dat een hapering. De volgende
@@ -3716,14 +3713,12 @@ function startLandJob(world, player, R, mode, k, q, ver) {
 }
 function finishLandJob(world, j) {
   const t0 = performance.now();
-  const l = mmLand || (mmLand = { canvas: newLandCanvas(j.px), g: null, base: newLandCanvas(j.px), baseG: null, top: null, topG: null });
+  const l = mmLand || (mmLand = { canvas: newLandCanvas(j.px), g: null, top: null, topG: null });
   if (l.top) mmBack = { canvas: l.top, g: l.topG };
   l.top = j.canvas; l.topG = j.g;
-  if (l.px !== j.px) { sizeSquareCanvas(l.canvas, j.px); sizeSquareCanvas(l.base, j.px); }
+  if (l.px !== j.px) sizeSquareCanvas(l.canvas, j.px);
   l.g = l.g || l.canvas.getContext('2d');
-  l.baseG = l.baseG || l.base.getContext('2d');
   Object.assign(l, { x: j.x, y: j.y, half: j.half, res: j.res, px: j.px, schaal: j.schaal });
-  paintLandBase(l, world);
   composeLand(l);
   const now = performance.now();
   const kost = j.spent + (now - t0);
@@ -3759,7 +3754,6 @@ function drawMiniLandCached(ctx, world, player, R, mode, k, bezig) {
     const why = landVerouderd(c, q);
     if (why === 'laden') {
       // alleen de onderlaag: de provinciekaart kreeg tegels
-      paintLandBase(c, world);
       c.atLaden = now;
       composeLand(c);
     } else if (why && !mmJob) mmJob = startLandJob(world, player, R, mode, k, q, ver);
