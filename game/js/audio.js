@@ -1539,6 +1539,16 @@ export function stopVoiceEl(el) {
   try { el.pause(); el.dispatchEvent(new Event('ended')); } catch (e) { devWarn('audio', e); }
 }
 
+// Stop a clip with a short fade (default 80 ms) instead of a click; stopVoiceEl then frees the channel.
+export function fadeStopVoiceEl(el, ms = 80) {
+  if (!el || el.ended || typeof el.pause !== 'function') return;
+  if (typeof el.volume !== 'number' || typeof setTimeout !== 'function') { stopVoiceEl(el); return; }
+  const v0 = el.volume;
+  const steps = 4;
+  for (let i = 1; i <= steps; i++) setTimeout(() => { try { el.volume = Math.max(0, v0 * (1 - i / steps)); } catch (e) { /* ignore */ } }, (ms * i) / steps);
+  setTimeout(() => stopVoiceEl(el), ms);
+}
+
 // Phone messages read aloud (phonefeed.js): the 'call' class under its own
 // owner, so a call, a story contact or a story scene keeps it waiting, and it
 // waits for a playing line to end instead of cutting it off. 'play', 'wait'

@@ -2,7 +2,7 @@
 // via de build in script.json; de timing van de ondertitelpraat volgt lineSchedule; een afkap werkt niet op een ingesproken regel.
 // node scripts/dialoogvorm_test.mjs
 import fs from 'node:fs';
-import { parseForm, lineSchedule, formProblems, FORM_LIMITS, DEFAULT_GAP, MIN_OPENING } from '../game/js/dialogueform.js';
+import { parseForm, lineSchedule, formProblems, playedForm, cutFadeAt, CUT_FADE_S, FORM_LIMITS, DEFAULT_GAP, MIN_OPENING } from '../game/js/dialogueform.js';
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name}${info !== '' ? ` (${info})` : ''}`); } };
@@ -40,7 +40,9 @@ ok(data.scenes.flatMap((s) => s.lines).filter((l) => !l.form).length > 1000, 'bi
 const talk = read('game/js/storytalk.js');
 const text = read('game/js/storytext.js');
 ok(/lineSchedule/.test(talk) && /sch\.untilNextS/.test(talk), 'storytalk.js gebruikt lineSchedule');
-ok(/cut: undefined/.test(talk), 'een afkap werkt niet op een ingesproken regel (de stem wordt niet midden in een woord gestopt)');
+ok(playedForm({ ov: 0.5 }) === null && playedForm({ pause: 1 }).pause === 1 && playedForm({ cut: 1.4 }).cut === 1.4 && playedForm(null) === null, 'ingesproken regel: overlap valt weg, afkap en pauze blijven');
+ok(CUT_FADE_S === 0.08 && cutFadeAt({ cut: 1.4 }, 4) === 1.4 - 0.08 && cutFadeAt({ cut: 0.4 }, 4) >= 0 && cutFadeAt({ cut: 5 }, 4) === null && cutFadeAt({ pause: 1 }, 4) === null && cutFadeAt(null, 4) === null, 'uitfade begint 80 ms voor de afkap, nooit zonder afkap');
+ok(/playedForm\(l\.form\)/.test(talk) && /fadeStopVoiceEl/.test(talk) && !/cut: undefined/.test(talk), 'storytalk.js: afkap van een stem met uitfade, zonder overlap');
 ok(/\.\.\.\(l\.form \?/.test(text), 'storytext.js geeft de vorm aan de talk door');
 ok(/parseForm/.test(read('scripts/build_story_data.mjs')), 'de build leest de tags');
 ok(!/localStorage|fetch\(|WebSocket|coopNet/.test(read('game/js/dialogueform.js').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')), 'dialogueform.js raakt geen opslag of net');

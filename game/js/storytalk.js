@@ -10,13 +10,13 @@
 //   holdTalkWhile(fn)                        a conversation with a panel of its own (beppe_gesprek.js): the talk waits
 //                                            while fn() is true, and the line that was playing starts again afterwards
 import { createSubtitle } from './subtitleui.js';
-import { playCallVoice, stopVoiceEl } from './audio.js';
+import { playCallVoice, stopVoiceEl, fadeStopVoiceEl } from './audio.js';
 import { isCinematicActive } from './cinematics.js';
 import { isCallActive } from './phonefeed.js';
 import { noteSpoken } from './characters.js';
 import { readingTime, talkLines } from './storytext.js';
 import { getSettings } from './settings.js';
-import { lineSchedule } from './dialogueform.js';
+import { lineSchedule, playedForm, cutFadeAt } from './dialogueform.js';
 import { createTalkHold, rewindHeldLine } from './talkhold.js';
 import { onReset } from './lifecycle.js';
 
@@ -94,14 +94,18 @@ function nextLine(world) {
   cur.quiet = false;
   const v = l.voice && !l.textOnly ? l.voice : null; // ook Rikus op de radio (29-11): die opname viel eerst weg
   // a recording that cannot play (muted, the channel is taken) leaves the line as text
+  // één stem tegelijk: een nog klinkende vorige regel stopt eerst (bijvoorbeeld na een kapotte afkap-uitfade)
+  if (cur.el) stopVoiceEl(cur.el);
+  cur.fadeAt = null;
   cur.el = v ? playCallVoice(v.src) : null;
   const played = !!cur.el;
   // dialoogvorm (#1134): een regel met {ov}, {cut} of {pause} krijgt zijn eigen timing; zonder vorm blijft alles zoals het was
   const base = played ? Math.max(v.dur + TAIL, 1.4) : readingTime(l.text, getSettings().readingTime); // Leestijd ruim (Instellingen) rekt ook de autopraat op
-  // een afkap (cut) werkt alleen op een regel zonder opname: een stem die al klinkt, wordt niet midden in een woord gestopt
-  const form = l.form && played && l.form.cut !== undefined ? { ...l.form, cut: undefined } : l.form;
+  // een regel met opname krijgt geen overlap (ov: nooit twee stemmen tegelijk); een afkap (cut) laat de stem kort uitfaden
+  const form = played ? playedForm(l.form) : l.form;
   const sch = form ? lineSchedule({ ...l, form }, base, LINE_GAP) : null;
   cur.until = sch ? sch.untilNextS : base + LINE_GAP;
+  if (played) cur.fadeAt = cutFadeAt(form, base);
   noteSpoken(world, l.speaker);
   cur.shownLine = sch && sch.text !== l.text ? { ...l, text: sch.text } : l;
   show(cur.shownLine);
@@ -124,5 +128,6 @@ export function updateStoryTalk(dt, world) {
   const line = cur.shownLine || cur.lines[cur.i];
   if (cur.i >= 0 && !cur.quiet && shown !== line) show(line);
   cur.t += dt;
+  if (cur.fadeAt != null && cur.t >= cur.fadeAt) { cur.fadeAt = null; if (cur.el) fadeStopVoiceEl(cur.el); }
   if (cur.t >= cur.until) nextLine(world);
 }
