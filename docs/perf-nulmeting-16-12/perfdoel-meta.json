@@ -1,0 +1,71 @@
+{
+ "datum": "2026-12-16T18:38:17.496Z",
+ "runs": [
+  {
+   "naam": "doel-hoog-x1",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "andereElectron": {
+    "aantal": 0,
+    "pids": []
+   },
+   "stil": {
+    "ok": true,
+    "cpu": 8.9,
+    "pogingen": 1
+   },
+   "exit": 0,
+   "seconden": 490
+  },
+  {
+   "naam": "doel-hoog-x1_5",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "andereElectron": {
+    "aantal": 0,
+    "pids": []
+   },
+   "stil": {
+    "ok": true,
+    "cpu": 0.9,
+    "pogingen": 1
+   },
+   "exit": 0,
+   "seconden": 530
+  },
+  {
+   "naam": "doel-vlot-x1",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "andereElectron": {
+    "aantal": 0,
+    "pids": []
+   },
+   "stil": {
+    "ok": true,
+    "cpu": 1.8,
+    "pogingen": 1
+   },
+   "exit": 0,
+   "seconden": 498
+  },
+  {
+   "naam": "doel-vlot-x1_5",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "andereElectron": {
+    "aantal": 0,
+    "pids": []
+   },
+   "stil": {
+    "ok": true,
+    "cpu": 2.5,
+    "pogingen": 1
+   },
+   "exit": 0,
+   "seconden": 521
+  }
+ ],
+ "commit": "db8e09020",
+ "gameDir": "desktop/build/game"
+}

@@ -70,6 +70,14 @@ De koude-startroute `foot` staat in het rapport maar telt niet mee (zoals in `no
 - **Auto-resolutie en adaptieve simulatie aan laten.** Dan meet je de regelaar, niet de last.
 - **Een GPU-profiel via lagere resolutie nu al als doel.** Zie boven: niet te onderbouwen als GTX 1650-benadering.
 
+## Uitkomst van de nulmeting (16-12)
+
+- Het doel wordt op **geen enkele route** gehaald, ook ongethrottled niet (de eigen machine): p50 staat op de meeste routes op 33,3 ms, p99 op 33 tot 167 ms, het max op 67 tot 700 ms. Zie de [nulmeting](../../../docs/PERF-NULMETING-PRESTATIEDOEL-16-12.md).
+- De uitslag hangt niet van de gekozen throttlefactor af (1x, 1,25x, 1,5x en 2x geven allemaal "niet gehaald"). De factor blijft 1,5x als afspraak; de gevoeligheidsmeting bepaalt het oordeel dus niet.
+- De CDP-throttle werkt niet lineair in het spel: puur rekenwerk wordt 1,3 tot 1,8x trager bij "1,5x", maar de werktijd per frame in het spel 2,0 tot 2,4x (al bij 1,25x ruim 2x). Hypothese (niet getoetst): een simulatiespiraal bij langere frames.
+- De hitchsonde van de gate kost 4 tot 8 ms per frame; de doelmeting draait daarom zonder (standaard in `perfdoel.mjs`).
+- Het venster is op een 1080p-scherm hooguit 1904x993 binnenmaat (91% van de pixels).
+
 ## Onzekerheid
 
 De CPU-throttle remt alleen het JavaScript en de GL-aansturing op de renderer-hoofdthread. Hij remt **niet**: de GPU-process-threads, de geometrie- en
