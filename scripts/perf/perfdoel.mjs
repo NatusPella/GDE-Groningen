@@ -109,7 +109,8 @@ async function main() {
       if (arg('dur')) env.PERF_DUR = arg('dur');
       if (arg('profile')) { env.PERF_PROFILE = arg('profile'); env.GDE_PROFILE_OUT = path.join(out, `profiel-${naam}`); env.GDE_PROFILE_INTERVAL = '500'; }
       if (gameDir) env.GDE_GAME_DIR = path.resolve(gameDir);
-      const extra = ['--hitch', `--preset=${presetVoor(kw)}`];
+      // Het venster kan op een 1080p-scherm niet groter dan 1904x993 binnenmaat worden (Windows begrenst het; een groter --venster helpt niet, gemeten): het rapport meldt de afwijking.
+      const extra = ['--hitch', `--window-size=${arg('venster', '1920x1080')}`, `--preset=${presetVoor(kw)}`];
       if (thr > 1) extra.push(`--cpu-throttle=${thr}`);
       // Elke 60 s de processen lezen (zwaar genoeg om te sparen): is er een Electron die niet van deze run is?
       const kijk = () => { const procs = leesProcessen(); if (!procs) return; for (const p of beoordeelProcessen(procs, { eigenPid: process.pid })) if (/Electron/.test(p.reden) && !andere.pids.includes(p.pid)) { andere.pids.push(p.pid); andere.aantal++; } };

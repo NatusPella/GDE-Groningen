@@ -21,6 +21,8 @@ export const GEVOELIGHEID_THROTTLES = Object.freeze([1.25, 2]);
 // Routes die geen steady-state speelbeeld zijn of geen frameroute: staan in het rapport, tellen niet mee in het oordeel.
 export const INFORMATIEF = Object.freeze(['foot']);
 
+import { machineBusy } from './normrules.mjs';
+
 const num = (v) => (Number.isFinite(v) ? v : null);
 const r1 = (v) => (v === null ? null : Math.round(v * 10) / 10);
 
@@ -88,13 +90,17 @@ export function maakRapport(runs, { referentieThrottle = REFERENTIE_THROTTLE, do
     const routes = routesVan(run.json);
     const m = (run.json && run.json.machine) || {};
     if (run.json && run.json.partial) waarschuwingen.push(`${kw} x${thr}: run is gedeeltelijk (crash of afgebroken); alleen afgeronde routes staan in het rapport`);
+    if (machineBusy(m)) waarschuwingen.push(`${kw} x${thr}: machine was belast tijdens de run (CPU voor ${m.cpuBusyBeforePct ?? '?'}%, na ${m.cpuBusyAfterPct ?? '?'}%, Electron-processen na ${m.electronProcsAfter ?? '?'}); cijfers kunnen te pessimistisch zijn`);
     if (m.slowWall) waarschuwingen.push(`${kw} x${thr}: run duurde veel langer dan verwacht; systeem was bezet, cijfers niet vergelijkbaar`);
     if (run.andereElectron && run.andereElectron.aantal > 0) waarschuwingen.push(`${kw} x${thr}: tijdens de meting liep een andere Electron (${run.andereElectron.aantal}x gezien)`);
     else if (Number.isFinite(m.electronProcsBefore) && m.electronProcsBefore > 0) waarschuwingen.push(`${kw} x${thr}: voor de run liep al een Electron (${m.electronProcsBefore})`);
     for (const [route, data] of Object.entries(routes)) {
       if (!data || data.error || !doelMeetbaar(data)) continue;
       const b = beoordeelRoute(data, doel);
-      if (b.canvas && (b.canvas[0] !== doel.resolutie[0] || b.canvas[1] !== doel.resolutie[1])) waarschuwingen.push(`${route} ${kw} x${thr}: canvas ${b.canvas.join('x')} is niet ${doel.resolutie.join('x')}`);
+      if (b.canvas && (b.canvas[0] !== doel.resolutie[0] || b.canvas[1] !== doel.resolutie[1])) {
+        const w = `${kw} x${thr}: canvas ${b.canvas.join('x')} is ${Math.round(((b.canvas[0] * b.canvas[1]) / (doel.resolutie[0] * doel.resolutie[1])) * 100)}% van ${doel.resolutie.join('x')}: GPU-last iets te optimistisch`;
+        if (!waarschuwingen.includes(w)) waarschuwingen.push(w);
+      }
       rijen.push({ route, kwaliteit: kw, throttle: thr, informatief: INFORMATIEF.includes(route), ...b });
     }
   }

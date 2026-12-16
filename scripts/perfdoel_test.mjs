@@ -41,7 +41,7 @@ ok(alleGoed.samenvatting.doelGehaald === true, 'alles goed op het referentieprof
 const halfGemeten = maakRapport([run('vlot', 1.5, { a7: goed })]);
 ok(halfGemeten.perRoute[0].gehaald === null && halfGemeten.samenvatting.doelGehaald === false, 'zonder Ultra geen "gehaald"');
 const w = maakRapport([{ ...run('vlot', 1.5, { a7: { ...goed, canvas: [1280, 720] } }), andereElectron: { aantal: 1, pids: [5] } }, run('hoog', 1.5, { a7: goed }, { partial: true })]);
-ok(w.waarschuwingen.some((x) => /andere Electron/.test(x)) && w.waarschuwingen.some((x) => /1280x720/.test(x)) && w.waarschuwingen.some((x) => /gedeeltelijk/.test(x)), 'waarschuwingen', w.waarschuwingen);
+ok(w.waarschuwingen.some((x) => /andere Electron/.test(x)) && w.waarschuwingen.some((x) => /1280x720.*optimistisch/.test(x)) && w.waarschuwingen.some((x) => /gedeeltelijk/.test(x)), 'waarschuwingen', w.waarschuwingen);
 ok(maakRapport([run('vlot', 1, { latentie: { kind: 'latency', msP50: 40 }, kapot: { error: 'x' } })]).rijen.length === 0, 'losse metingen en fouten geven geen rij');
 const md = rapportMarkdown(rap);
 ok(/doel NIET gehaald/.test(md) && /\| a7 \| NEE \| ja \|/.test(md) && /High/.test(md) && /Ultra/.test(md), 'markdown', md.slice(0, 600));
