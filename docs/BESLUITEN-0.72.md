@@ -239,3 +239,12 @@ Genomen door de agent van pakket S13b; de eigenaar kan elk besluit terugdraaien.
 | Telefoonscenes zijn handelingen (`direct: true`) | #998 | Een bericht of gesprek zonder `direct` of `story` is vrij spel en wacht in de rustige rij (G41, uren). De scenes zijn een handeling, dus `direct`; ze zetten de telefoonrij en de meldingenrij terug voor elke scene (MIN_GAP_S van 4 s) en zetten Nieuws in beeld aan voor de Kiekdoar-kaart (#995). | De wachttijd van de rij afwachten (minuten per scene) |
 | HUD-proef (#993): beelden gemaakt, keuring blijft bij de eigenaar | #993 | Elf scenes `hud-proef-*`: binnenstad dag en schemer, Hogeland dag, schemer en Rustig drukwerk, binnenstad met Samen spelen (spelerslijst), op 1280x800, 1920x1080 en 4K. Het oordeel en het vastzetten van de hexwaarden blijven bij de eigenaar. Op het Hogeland staat de camera niet goed op de spelers. | De hexwaarden zelf vastzetten |
 | Galerij in twee standen | #992 | `ds_galerij` fotografeert elke sectie normaal en met Rustig drukwerk (`html.rustig-drukwerk`) en gebruikt profiel en TEMP in de uitvoermap. Een losse hex in een CSS-bestand van de diff blokkeert de regelscan (geprobeerd: 3 blokkerend). | Alleen papier en glas |
+
+## Bugsquad B: UI, geluid, wereld en cutscenes (branch v072-bugsb)
+
+Genomen door de agent van bugsquad B; de eigenaar kan elk besluit terugdraaien. Er is niets aan canon of constitution veranderd.
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Een neergeslagen bewoner krijgt dezelfde `deadUntil` als elke dode voetganger | #1702 | `legNeer` (inbraak.js) zette `deadUntil` op nu + 60, maar scene3d.js rekent de val uit `deadUntil - DEAD_DURATION` (20). Het gaf een negatieve val: de figuur zakte onder de grond of kreeg een absurde draaiing. Nu `DEAD_DURATION`. Test: scripts/inbraak_legneer_test.mjs. | Een eigen valtijd per soort dood: twee bronnen voor dezelfde klok. |
+| Rest van de open bugs in dit gebied: niets gebouwd zonder beeld | #1507, #1509, #1529, #1552, #1554, #1557, #1558, #1660, #1661, #1700, #1703, #1705 | De code staat al in de integratie; wat overblijft is een beeldcontrole of een keuze van de eigenaar (zie de stand-comments). | Blind aan de koppeling of de botsklassentabel zitten. |

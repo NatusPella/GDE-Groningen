@@ -155,3 +155,7 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 
 - Beeldscenes voor de UI-controle: de wizard Hosten en Meedoen (Wie ben jij en Kamercode) staan nu in beeld, de telefoonkaarten (bericht, nieuws, geld en het inkomende gesprek) worden netjes getoond. Samen spelen: lokaal beeld, geen verschil tussen spelers; de lijst met openbare sessies is bewust niet in beeld gezet (geen netwerk in een beeldrun). (#1001, #998)
 - HUD-proef met elf beelden (binnenstad en Hogeland, dag, schemer, Rustig drukwerk, 1280x800, 1920x1080 en 4K, plus Samen spelen met spelerslijst); de galerij in beide standen (normaal en Rustig drukwerk). Niet door de eigenaar gekeurd. (#993, #992)
+
+## Bugsquad B (v072-bugsb)
+
+- Inbreken: een neergeslagen bewoner ligt weer op de vloer in plaats van onder de grond of onzichtbaar in de woning (#1702). Samen spelen: de bewoner is wereldtoestand; een gast die later aansluit of een medespeler die hem niet zelf sloeg ziet hem nu ook correct liggen (zelfde legNeer-pad); de test is een pure Node-test (scripts/inbraak_legneer_test.mjs), niet met twee vensters bekeken.
