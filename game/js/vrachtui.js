@@ -10,7 +10,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 import { vracht, chooseOrder, rerollBoard, boardFor } from './vrachtstaat.js';
 import { beursModel, parkModel, konvooiModel, TABS, TRUCK_PRICE } from './vrachtmodel.js';
 import { buyTruck, buyUpgrade, service, hireDriver, fireDriver, candidates, dispatch, collect, UPGRADES } from './vrachtbedrijf.js';
-import { repair, repairCost } from './vrachtrijden.js';
+import { repair, repairCost, refuel } from './vrachtrijden.js';
 import { betaalBanenUitgave } from './sidejobwereld.js';
 import { noteMoney } from './finance.js';
 import { ontvang } from './economy.js';
@@ -43,7 +43,7 @@ export function parkHtml(m) {
   const koop = m.koop.map((k) => `<li class="ds-z-rij">${`<span><span class="ds-z-rij__naam">${esc(k.naam)}</span><span class="ds-z-rij__sub">${esc(k.reden || 'Trekt een oplegger')}</span></span>`}${knop('koop', k.model, `Koop €${k.prijs}`, { kan: k.kan, reden: k.reden, primair: m.trucks.length === 0 && k.kan })}</li>`).join('');
   const ch = m.chauffeurs.map((c) => `<li class="ds-z-rij"><span><span class="ds-z-rij__naam">${esc(c.naam)}</span><span class="ds-z-rij__sub">Vaardigheid ${c.skill}% · houdt ${c.cut}% van de rit</span></span>${c.bezig ? chip('Onderweg', 'primair') : knop('stuur', c.id, 'Op rit sturen', { kan: c.kanSturen, reden: c.redenSturen }) + knop('ontslag', c.id, 'Afscheid nemen')}</li>`).join('');
   const kand = m.kandidaten.map((c) => `<li class="ds-z-rij"><span><span class="ds-z-rij__naam">${esc(c.name)}</span><span class="ds-z-rij__sub">${esc(c.slot || !c.kan ? c.reden : `Vaardigheid ${Math.round(c.skill * 100)}% · ${Math.round(c.cut * 100)}% van de rit`)}</span></span>${knop('huur', c.id, 'Inhuren', { kan: c.kan, reden: c.reden })}</li>`).join('');
-  const dr = m.dr ? `<div class="vr-feiten"><span class="ds-z-feit"><b class="ds-z-feit__n">${m.dr.tank}%</b> <span class="ds-z-feit__l">tank</span></span><span class="ds-z-feit"><b class="ds-z-feit__n">${m.dr.moe}%</b> <span class="ds-z-feit__l">moe</span></span><span class="ds-z-feit"><b class="ds-z-feit__n">€${m.dr.boetes}</b> <span class="ds-z-feit__l">boetes</span></span><span class="ds-z-feit"><b class="ds-z-feit__n">${m.dr.schade}%</b> <span class="ds-z-feit__l">schade</span></span></div>${m.dr.schade > 0 ? knop('repareer', null, `Repareer €${m.dr.reparatie}`) : ''}${m.dr.hint ? `<p class="mut">${esc(m.dr.hint)}</p>` : ''}` : '';
+  const dr = m.dr ? `<div class="vr-feiten"><span class="ds-z-feit"><b class="ds-z-feit__n">${m.dr.tank}%</b> <span class="ds-z-feit__l">tank</span></span><span class="ds-z-feit"><b class="ds-z-feit__n">${m.dr.moe}%</b> <span class="ds-z-feit__l">moe</span></span><span class="ds-z-feit"><b class="ds-z-feit__n">€${m.dr.boetes}</b> <span class="ds-z-feit__l">boetes</span></span><span class="ds-z-feit"><b class="ds-z-feit__n">${m.dr.schade}%</b> <span class="ds-z-feit__l">schade</span></span></div>${m.dr.tekort > 0 ? knop('tank', null, `Tanken (${m.dr.tankLiter} van ${m.dr.tankMax} liter)`) : ''}${m.dr.schade > 0 ? knop('repareer', null, `Repareer €${m.dr.reparatie}`) : ''}${m.dr.hint ? `<p class="mut">${esc(m.dr.hint)}</p>` : ''}` : '';
   return kopHtml(m.kop) + dr + (m.leeg ? leegHtml(m.leeg) : `<ul class="vr-lijst" aria-label="Je trucks">${trucks}</ul>`) +
     `<h4 class="ds-z-tussenkop">Truck kopen</h4><ul class="vr-lijst">${koop}</ul>` +
     (ch ? `<h4 class="ds-z-tussenkop">Je chauffeurs</h4><ul class="vr-lijst">${ch}</ul>` : '') + (kand ? `<h4 class="ds-z-tussenkop">Chauffeurs inhuren</h4><ul class="vr-lijst">${kand}</ul>` : '');
@@ -87,6 +87,7 @@ export function vrachtActie(world, act, data, rank) {
     case 'koop': { const p = TRUCK_PRICE[data]; if (!p) return meld(false, ''); const res = buyTruck(s.fleet, data, p, geld(), r); if (!res.ok) return meld(false, res.reason); betaal(res.cost); return meld(true, 'Truck gekocht.'); }
     case 'onderdeel': { const [tid, uid] = String(data).split('|'); const res = buyUpgrade(s.fleet, tid, uid, geld(), r); if (!res.ok) return meld(false, res.reason); betaal(res.cost); return meld(true, `${UPGRADES[uid].name} verbeterd.`); }
     case 'onderhoud': { const res = service(s.fleet, data, geld()); if (!res.ok) return meld(false, 'Dat kan nu niet.'); betaal(res.cost); return meld(true, 'Onderhoud klaar.'); }
+    case 'tank': { const res = refuel(s.driver, 1, null, geld()); if (res.litres <= 0) return meld(false, s.driver.fuelL >= s.driver.tankL ? 'De tank zit vol.' : 'Te weinig geld om te tanken.'); betaal(res.cost); return meld(true, `Getankt: ${res.litres} liter voor €${res.cost}.`); }
     case 'repareer': { const kost = repairCost(s.driver); const res = repair(s.driver, geld()); if (!res.ok) return meld(false, 'Te duur.'); betaal(kost); return meld(true, 'Gerepareerd.'); }
     case 'huur': { const c = candidates(s.boardSeed, 3).find((x) => x.id === data); if (!c) return meld(false, ''); const res = hireDriver(s.fleet, c, r); return res.ok ? meld(true, `${c.name} werkt nu voor je.`) : meld(false, res.reason); }
     case 'stuur': {

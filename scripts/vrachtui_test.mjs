@@ -102,4 +102,11 @@ t('geen echte merken, geen winterwoorden en alleen Nederlands in de schermtekste
   assert.ok(!/\b(winter|sneeuw|ijzel|vorst)\b/i.test(alles));
   U.zetTab('beurs');
 });
+t('tanken in het wagenpark: betaalt per liter, vult de tank, weigert bij vol of bij te weinig geld', () => {
+  VS.resetVracht(); const d = VS.vracht().driver; d.fuelL = d.tankL * 0.2;
+  const w = wereld(5000), voor = d.fuelL, res = U.vrachtActie(w, 'tank', null, 3);
+  assert.equal(res.ok, true); assert.ok(d.fuelL > voor && Math.abs(d.fuelL - d.tankL) < 0.5, 'tank vol'); assert.ok(w.money < 5000, 'geld af');
+  assert.equal(U.vrachtActie(w, 'tank', null, 3).ok, false, 'vol');
+  d.fuelL = 0; const arm = wereld(0); assert.equal(U.vrachtActie(arm, 'tank', null, 3).ok, false); assert.equal(arm.money, 0);
+});
 console.log(`vrachtui_test: ${n} tests`);
