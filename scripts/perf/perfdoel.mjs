@@ -71,7 +71,7 @@ function schrijfRapport(out, meta) {
   const runs = leesRuns(out, meta);
   const rapport = maakRapport(runs);
   const m0 = (runs[0] && runs[0].json && runs[0].json.machine) || {};
-  rapport.meta = { datum: meta.datum, commit: meta.commit, gameDir: meta.gameDir, machine: { cpu: m0.cpu, cpus: m0.cpus, memGB: m0.memGB }, runs: (meta.runs || []).map(({ naam, kwaliteit, throttle, andereElectron, stil, exit, seconden }) => ({ naam, kwaliteit, throttle, andereElectron, exit, seconden })) };
+  rapport.meta = { datum: meta.datum, commit: meta.commit, gameDir: meta.gameDir, machine: { cpu: m0.cpu, cpus: m0.cpus, memGB: m0.memGB }, runs: (meta.runs || []).map(({ naam, kwaliteit, throttle, andereElectron, stil, exit, seconden }) => ({ naam, kwaliteit, throttle, andereElectron, stil, exit, seconden })) };
   fs.writeFileSync(path.join(out, 'perfdoel-rapport.json'), JSON.stringify(rapport, null, 1));
   const metaRegels = [`Machine: ${m0.cpu || '?'} (${m0.cpus || '?'} threads, ${m0.memGB || '?'} GB), 1080p, dpr 1`, `Commit: ${meta.commit || '?'}; datum ${meta.datum || '?'}`,
     `Runs: ${(meta.runs || []).map((r) => `${KWALITEIT_LABEL[r.kwaliteit] || r.kwaliteit} x${r.throttle} (andere Electron tijdens meting: ${r.andereElectron ? (r.andereElectron.aantal ? `JA, ${r.andereElectron.aantal}x` : 'nee') : 'niet gecontroleerd'})`).join('; ')}`];
