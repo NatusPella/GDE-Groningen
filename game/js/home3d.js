@@ -491,6 +491,38 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   return g;
 }
 
+// #1372: de binnenkant van de hoeve en het museum (homeplans.js): vloeren per kamer, de wanden met hun deuropeningen, de meubels uit het
+// register en een lamp per plek, in de eigen maten van het plan (plan.w x plan.d, de voorkant z = 0 open voor de camera). `items`: de lijst van
+// planDressing(plan, snap).items. Alleen de schil en de inrichting: waar het plan in de wereld staat zet de beller (g.position, g.rotation.y).
+// Nog niet in beeld bekeken (geen Electron-run); de geometrie is in node getoetst (scripts/homeplans_test.mjs).
+export function buildHomePlan3D(plan, items = plan.dressing) {
+  const g = new THREE.Group();
+  g.name = 'thuis:' + plan.interior;
+  const h = plan.wallH || 2.5, T = 0.14;
+  for (const r of plan.rooms) box(g, M[r.floor] || M.laminate, (r.x0 + r.x1) / 2, 0.01, (r.z0 + r.z1) / 2, r.x1 - r.x0, 0.02, r.z1 - r.z0);
+  for (const [x1, z1, x2, z2] of plan.walls) {
+    const buiten = (x1 === x2 && (x1 === 0 || x1 === plan.w)) || (z1 === z2 && z1 === plan.d);
+    const sx = Math.abs(x2 - x1) || T, sz = Math.abs(z2 - z1) || T;
+    box(g, buiten ? M.wall : M.innerWall, (x1 + x2) / 2, h / 2, (z1 + z2) / 2, sx, h, sz);
+  }
+  // de voordeur: een kozijn en een blad in het gat van de achterwand
+  const f = plan.front;
+  if (f) {
+    box(g, M.doorFrame, (f.x0 + f.x1) / 2, f.h + 0.04, plan.d, f.x1 - f.x0 + 0.1, 0.08, 0.18);
+    box(g, M.doorLeaf, (f.x0 + f.x1) / 2, f.h / 2, plan.d - 0.02, f.x1 - f.x0 - 0.06, f.h, 0.05);
+  }
+  for (const e of items) {
+    if (e.vervangt) continue;
+    g.add(e.prop ? registeredProp(e.id, { x: e.u, y: e.h, z: e.v, rot: e.rot, scale: e.scale || 1 }) : interiorProp(e.id, { x: e.u, y: e.h, z: e.v, rot: e.rot, fit: e.fit, scale: e.scale, kleuren: e.kleuren }));
+  }
+  for (const [x, y, z, i] of plan.lights || []) {
+    const l = adoptSetLight(new THREE.PointLight(0xffdcb0, i, 7.5, 1.5));
+    l.position.set(x, y, z);
+    g.add(l);
+  }
+  return g;
+}
+
 // The lift hall behind the front door (#1408, flathal.js): two lifts with steel doors, a call panel and floor display, and the stairwell
 // with its flight of steps and handrail. Everything at hip height, like the neighbours' blocks, so the follow camera never loses the player.
 function buildLiftHall(D) {
