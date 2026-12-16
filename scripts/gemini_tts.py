@@ -296,7 +296,7 @@ def gateway_info():
 
 if __name__ == '__main__':
     if '--smoke' in sys.argv:
-        pcm = speak('Geesje', 'Even testen.', 'warm, rustig')
+        pcm = speak('Kore', 'Even testen.', 'warm, rustig')
         print(f'proefclip: {len(pcm) / BYTES_PER_SECOND:.2f} s PCM, via LiteLLM, model {CURRENT}')
         sys.exit(0)
     sys.exit(0 if gateway_info() else 1)

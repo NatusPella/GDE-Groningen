@@ -22,6 +22,14 @@ export const DUO = {
   Anita: { voice: 'Callirrhoe', who: 'Nederlandse vrouw, lacherig en ad rem', accent: 'spoken in standard Dutch, clear and light, without a regional accent' },
 };
 
+// Stad, vervolg (#1383, 16-12): twee eenmalige gasten van H3. Siebe: Algenib (grof, kortaf; alleen bijfiguren zoals de notaris,
+// Hayo Prins en de taxicentralist delen hem, geen terugkerende hoofdstem). Wobbe: Zubenelgenubi (casual, rustig; alleen Sipke deelt hem).
+// Hielke (Iapetus) en Schipper Lubbert (Algieba) zijn de andere schippers en blijven dus vrij van Wobbe.
+export const STAD_CAST = {
+  'Siebe Lubbers': { voice: 'Algenib', who: 'terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf', tag: 'nuchter, kortaf' },
+  'Wobbe Reitsma': { voice: 'Zubenelgenubi', who: 'schipper van de Zwaluw in de Oosterhaven, rustig en droog', tag: 'rustig, droog' },
+};
+
 // The short clips audio.js plays from fixed paths (tts_barks_lines.mjs), one
 // voice per variant (_v0, _v1, ...). The first news voice is the sms
 // newsreader ('Kiekdoar-redactie' in tts_lines_list.mjs).

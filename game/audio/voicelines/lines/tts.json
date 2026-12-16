@@ -1836,6 +1836,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-28"
 },
+"Anita|Alweer de Commissie.": {
+"src": "anita/alweer_de_commissie_cbffaa5e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Callirrhoe",
+"input": "Alweer de Commissie.",
+"style": "spoken in standard Dutch, clear, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: vlot, ad rem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
 "Anita|Antwoord alsof je de frietwagen zelf bent: warm, droog en eerlijk.": {
 "src": "anita/antwoord_alsof_je_de_frietwagen__b3369b6d.mp3",
 "model": "gemini-3.8-flash-lite-tts",
@@ -15926,6 +15937,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: warm, grinnikend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
+},
+"Anita|Door wie?": {
+"src": "anita/door_wie_695a2fb4.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Callirrhoe",
+"input": "Door wie?",
+"style": "spoken in standard Dutch, clear, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: vlot, ad rem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
 },
 "Anita|Dossier klaar, handtekening gezet, volgende graag.": {
 "src": "anita/dossier_klaar_handtekening_gezet_34ce91dc.mp3",
@@ -47376,6 +47398,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-26"
 },
+"Anita|Mooie boot.": {
+"src": "anita/mooie_boot_1c8a4adb.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Callirrhoe",
+"input": "Mooie boot.",
+"style": "spoken in standard Dutch, clear, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: vlot, ad rem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
 "Anita|Morgen ben ik hier weer, als het water het goed vindt.": {
 "src": "anita/morgen_ben_ik_hier_weer_als_het__49e43ae6.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -54701,6 +54734,17 @@
 "style": "spoken in standard Dutch, clear and light, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: ongeduldig, bazig.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-21"
+},
+"Anita|Wij zoeken een standplaats. Er zou hier een bord staan.": {
+"src": "anita/wij_zoeken_een_standplaats_er_09086dcf.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Callirrhoe",
+"input": "Wij zoeken een standplaats. Er zou hier een bord staan.",
+"style": "spoken in standard Dutch, clear, without a regional accent; Nederlandse vrouw, lacherig en ad rem. Tone: vlot, ad rem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
 },
 "Anita|Wij. De nieuwe schipper.": {
 "src": "anita/wij_de_nieuwe_schipper_adac5508.mp3",
@@ -82024,6 +82068,72 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-10-05"
 },
+"Siebe Lubbers|Dan weet je meer dan de club. Kom op wedstrijddag: dan kijkt niemand naar het gras. Behalve ik.": {
+"src": "siebe_lubbers/dan_weet_je_meer_dan_de_club_k_701f83ba.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Algenib",
+"input": "Dan weet je meer dan de club. Kom op wedstrijddag: dan kijkt niemand naar het gras. Behalve ik.",
+"style": "spoken in standard Dutch, clear, without a regional accent; terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf. Tone: nuchter, kortaf.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Siebe Lubbers|Dertig jaar gras. Dit stuk wordt niet gebruikt, dit stuk wordt vastgehouden.": {
+"src": "siebe_lubbers/dertig_jaar_gras_dit_stuk_word_ed65be4c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Algenib",
+"input": "Dertig jaar gras. Dit stuk wordt niet gebruikt, dit stuk wordt vastgehouden.",
+"style": "spoken in standard Dutch, clear, without a regional accent; terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf. Tone: nuchter, kortaf.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Siebe Lubbers|Door iemand met een stempel. Het is altijd iemand met een stempel.": {
+"src": "siebe_lubbers/door_iemand_met_een_stempel_he_47f4cbab.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Algenib",
+"input": "Door iemand met een stempel. Het is altijd iemand met een stempel.",
+"style": "spoken in standard Dutch, clear, without a regional accent; terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf. Tone: nuchter, kortaf.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Siebe Lubbers|Er staat een bord. Sinds maandag. \"Vrijgehouden voor de Commissie.\"": {
+"src": "siebe_lubbers/er_staat_een_bord_sinds_maanda_6830352f.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Algenib",
+"input": "Er staat een bord. Sinds maandag. \"Vrijgehouden voor de Commissie.\"",
+"style": "spoken in standard Dutch, clear, without a regional accent; terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf. Tone: nuchter, kortaf.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Siebe Lubbers|Niet op het gras. Ook niet als je er mooi bij kijkt.": {
+"src": "siebe_lubbers/niet_op_het_gras_ook_niet_als_65c3d518.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Algenib",
+"input": "Niet op het gras. Ook niet als je er mooi bij kijkt.",
+"style": "spoken in standard Dutch, clear, without a regional accent; terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf. Tone: nuchter, kortaf.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Siebe Lubbers|Voor een kraam die er niet is. Ik maai dit vierentwintig keer per jaar voor een kraam die er niet is.": {
+"src": "siebe_lubbers/voor_een_kraam_die_er_niet_is_0a3ab916.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Algenib",
+"input": "Voor een kraam die er niet is. Ik maai dit vierentwintig keer per jaar voor een kraam die er niet is.",
+"style": "spoken in standard Dutch, clear, without a regional accent; terreinknecht van de Euroborg van rond de zestig, nuchter en kortaf. Tone: nuchter, kortaf.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
 "Sietske|Aan het net beslis je het.": {
 "src": "sietske/aan_het_net_beslis_je_het_a44d0d92.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -86338,6 +86448,17 @@
 "style": "spoken in Gronings dialect (Grunnegs), warm and strong Groningen accent, like a born and bred Stadjer from the Oosterpark; dry, deadpan man in his thirties. Tone: deadpan, licht verbaasd.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
+},
+"Tammo|Dat is toch het idee van een rondvaart?": {
+"src": "tammo/dat_is_toch_het_idee_van_een_r_a7311f7f.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Orus",
+"input": "Dat is toch het idee van een rondvaart?",
+"style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
 },
 "Tammo|Dat is vandaag mijn werk.": {
 "src": "tammo/dat_is_vandaag_mijn_werk_cb7e15fc.mp3",
@@ -96271,6 +96392,28 @@
 "style": "spoken in natural, everyday standard Dutch (Nederlands), relaxed and conversational, no dialect and no regional accent; dry, deadpan man in his thirties. Tone: verbaasd, vragend.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
+},
+"Tammo|Dezelfde stempel als op de Vismarkt en bij de Euroborg.": {
+"src": "tammo/dezelfde_stempel_als_op_de_vis_3e810a24.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Orus",
+"input": "Dezelfde stempel als op de Vismarkt en bij de Euroborg.",
+"style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Tammo|Dezelfde stempel als op de Vismarkt.": {
+"src": "tammo/dezelfde_stempel_als_op_de_vis_ad76946c.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Orus",
+"input": "Dezelfde stempel als op de Vismarkt.",
+"style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
 },
 "Tammo|Dicht? Nu?": {
 "src": "tammo/dicht_nu_0c9a050a.mp3",
@@ -132406,6 +132549,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,asetnsamples=n=1152:p=0 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-29"
 },
+"Tammo|Waarvoor houden ze dat vrij?": {
+"src": "tammo/waarvoor_houden_ze_dat_vrij_fadc1162.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Orus",
+"input": "Waarvoor houden ze dat vrij?",
+"style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
 "Tammo|Wacht.": {
 "src": "tammo/wacht_4d571e34.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -137961,6 +138115,61 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gastvrouw in een huis dat op nieuwe poten staat, nuchter en hartelijk. Tone: gastvrij, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-11-07"
+},
+"Wobbe Reitsma|Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen.": {
+"src": "wobbe_reitsma/dan_weet_je_meer_dan_de_gemeen_cbda4247.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Zubenelgenubi",
+"input": "Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen.",
+"style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Wobbe Reitsma|De Zwaluw. Zevenentwintig jaar op de Diepenring en nog nooit ergens aangekomen.": {
+"src": "wobbe_reitsma/de_zwaluw_zevenentwintig_jaar_97e8d28e.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Zubenelgenubi",
+"input": "De Zwaluw. Zevenentwintig jaar op de Diepenring en nog nooit ergens aangekomen.",
+"style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Wobbe Reitsma|Het idee is dat je terugkomt, aan een steiger. En die steiger is sinds vorige week van de Commissie.": {
+"src": "wobbe_reitsma/het_idee_is_dat_je_terugkomt_a_665cc91a.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Zubenelgenubi",
+"input": "Het idee is dat je terugkomt, aan een steiger. En die steiger is sinds vorige week van de Commissie.",
+"style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Wobbe Reitsma|Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.": {
+"src": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_84507125.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Zubenelgenubi",
+"input": "Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.",
+"style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Wobbe Reitsma|Pas op, het is nat. De verf, en meestal ook de schipper.": {
+"src": "wobbe_reitsma/pas_op_het_is_nat_de_verf_en_m_c6af24b7.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Zubenelgenubi",
+"input": "Pas op, het is nat. De verf, en meestal ook de schipper.",
+"style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
 },
 "Wubbo|Brug acht. Open. Nu.": {
 "src": "wubbo/brug_acht_open_nu_f9253f5b.mp3",
