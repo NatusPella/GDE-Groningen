@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { electronArgs } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
+import { electronArgs, electronEnv, prepareRunDir, removeProfile } from '../lib/electronrunner.cjs'; // --no-sandbox en --in-process-gpu (zonder start Electron hier niet; #1460)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -24,18 +24,18 @@ const SETTLE = Number(arg('settle', 6000));
 fs.mkdirSync(OUT, { recursive: true });
 // De galerij hoeft het spel niet te starten; wacht alleen tot de pagina er is.
 const WACHT = `await new Promise((r) => setTimeout(r, ${SETTLE}));\n`;
-const profile = `gde-test-dsg-${process.pid}`;
+// profiel en TEMP in de uitvoermap (een profielnaam zonder pad landt in de werkmap en Electron start dan niet)
+const dirs = prepareRunDir(OUT);
 const script = path.join(OUT, '_page.js');
 fs.writeFileSync(script, WACHT + fs.readFileSync(path.join(HERE, 'ds_galerij.page.js'), 'utf8'));
 const electron = process.env.ELECTRON_EXE || path.join(ROOT, 'desktop', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron');
-const env = { ...process.env, GDE_TEST_PROFILE: profile };
-delete env.ELECTRON_RUN_AS_NODE;
+const env = electronEnv({ profile: dirs.profile, tmp: dirs.tmp, gameDir: process.env.GDE_GAME_DIR });
 const r = spawnSync(electron, electronArgs(['.', '--windowed', '--stil', '--force-device-scale-factor=1', `--window-size=${SIZE}`,
   `--smoke-test=${path.join(OUT, 'shots.png')}`, `--perf-script=${script}`]),
   { cwd: path.join(ROOT, 'desktop'), env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 10 * 60 * 1000, killSignal: 'SIGKILL' });
 if (r.error) console.error('Electron starten mislukt:', r.error.message);
 fs.writeFileSync(path.join(OUT, 'run.log'), `${r.stdout || ''}\n${r.stderr || ''}`);
-fs.rmSync(path.join(os.tmpdir(), profile), { recursive: true, force: true });
+removeProfile(dirs.profile);
 const lines = (r.stdout || '').split('\n');
 let full = {};
 for (const l of lines) { const m = l.match(/^\[perf-script\] (.*)$/); if (m) try { full = JSON.parse(m[1]); } catch { /* laatste regel telt */ } }
