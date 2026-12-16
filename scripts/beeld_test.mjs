@@ -197,7 +197,19 @@ ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.
     ok(Math.hypot(p.x - 1804.3, p.y - 1458.1) < 20, `${id} staat midden op het veld van de Euroborg (voetbal.js CX, CY), niet erbuiten`, p);
   }
   ok((scene('scene-veldvoetbal').plek || {}).landmark === 'Noorderplantsoen', 'scene-veldvoetbal staat in een park');
-  ok(/plek: false/.test(code('p12-vaarlijn')) && /new M\.veh\.Vehicle\(/.test(code('p12-vaarlijn')), 'p12-vaarlijn zet de sloep ook zonder toevalsplek op het water');
+  // #1703: p12-vaarlijn zet de sloep zelf op open water (geen toevalsplek in de romp), laat de routelijn in beeld (nav: true) en controleert dat de lijn zichtbaar is
+  ok(/new M\.veh\.Vehicle\(/.test(code('p12-vaarlijn')) && scene('p12-vaarlijn').nav === true && /vaarlijnStatus\(\)/.test(code('p12-vaarlijn')) && /geen vaarlijn op het water/.test(code('p12-vaarlijn')), 'p12-vaarlijn: sloep op open water, nav: true, assert op de zichtbare vaarlijn');
+  // #1578: elke duikscene zit in de eerste persoon onder water (de volgcamera en een vrije camera blijven boven het water hangen) en toetst bodem, planten en vissen
+  for (const id of ['duik-wrak-lauwersmeer', 'duik-lauwersmeer-onder', 'duik-wadden-onder', 'duik-eems-onder', 'duik-kanaal-onder', 'duik-haven-onder']) {
+    ok(/setFirstPerson\(world, true\)/.test(code(id)) && /geen duikwereld in beeld/.test(code(id)) && scene(id).quality === 'hoog', `${id} staat in de eerste persoon onder water, op hoog, met een assert op bodem, planten en vissen`);
+  }
+  ok(/waterClearance/.test(code('duik-kanaal-onder')), 'duik-kanaal-onder zoekt open water ver van de kade (waterClearance)');
+  ok(/het wrak staat niet in beeld/.test(code('duik-wrak-lauwersmeer')), 'duik-wrak-lauwersmeer toetst dat het wrak in beeld staat');
+  // #1115: Euroborg binnen op een thuiswedstrijddag, met de assert dat het stadion gevuld is
+  for (const id of ['voetbal-euroborg-binnen-oost', 'voetbal-euroborg-binnen-noord']) ok(/het stadion is niet gevuld/.test(code(id)) && scene(id).quality === 'hoog', `${id} toetst dat het stadion gevuld is (op hoog)`);
+  // #1661, #1660: een auto rijdt een echte prop aan; de paal knikt, de haag remt
+  ok(/de paal knikte niet/.test(code('p12-paal-knikt')) && /breakables\.js/.test(code('p12-paal-knikt')), 'p12-paal-knikt toetst dat de paal knikt (kapot en topple)');
+  ok(/de haag remde de auto niet/.test(code('p12-haag-geraakt')), 'p12-haag-geraakt toetst dat de haag de auto remt');
   ok(/if \(!window\.__heliring\.samenDemo\(3\)\) throw/.test(code('samen-heli-gast')) && /cam\(/.test(code('samen-heli-gast')), 'samen-heli-gast controleert de demo en richt de camera op de helis');
   ok(/__voetbal\.kijk\(/.test(code('golf9-uitzending-zijlijn')), 'golf9-uitzending-zijlijn start de uitzending');
   // #1076, #1554: de beeldservice draait standaard op kwaliteit laag en daar is het glas gewoon donker glas (interiorglass.js: nepinterieur alleen

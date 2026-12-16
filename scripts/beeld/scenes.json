@@ -359,17 +359,21 @@
     },
     {
       "id": "samen-heli-gast",
-      "titel": "Samen spelen: de heli-ringtocht, drie helis op de startlijn met de ringen erachter, gezien door een gast (#1586, nagebootst, alleen de weergave)",
+      "titel": "Samen spelen: de heli-ringtocht, drie helis op de startlijn gezien door een gast, met de camera op de helis (#1586, nagebootst, alleen de weergave)",
       "soort": "wereld",
       "plek": {
         "landmark": "Grote Markt"
       },
+      "quality": "hoog",
       "acties": [
         {
-          "eval": "if (!window.__heliring.samenDemo(3)) throw new Error('geen heli-demo: de wereld of het dek ontbreekt');\nfor (let k = 0; k < 30; k++) await advance({ capture: false });\nconst hs = world.vehicles.filter((v) => v.heliRingCar);\nif (!hs.length) throw new Error('geen helis op de startlijn');\nconst cx = hs.reduce((q, v) => q + v.x, 0) / hs.length, cy = hs.reduce((q, v) => q + v.y, 0) / hs.length, cz = hs.reduce((q, v) => q + (v.z || 0), 0) / hs.length;\nconst a = player.angle;\ncam({ x: cx - Math.cos(a) * 24, y: cy - Math.sin(a) * 24, z: cz + 9 }, { x: cx + Math.cos(a) * 12, y: cy + Math.sin(a) * 12, z: cz + 1 }, 60);\nfor (let k = 0; k < 10; k++) await advance({ capture: false });"
+          "wacht": 20
         },
         {
-          "wacht": 120
+          "eval": "\nconst { player, world, cam } = window.__clip; const SC = await import('/js/scene3d.js');\nif (!window.__heliring.samenDemo(3)) throw new Error('geen heli-demo: de wereld of het dek ontbreekt');\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nconst hs = world.vehicles.filter((v) => v.heliRingCar);\nif (hs.length < 3) throw new Error('geen drie helis op de startlijn: ' + hs.length);\nconst cx = hs.reduce((q, v) => q + v.x, 0) / hs.length, cy = hs.reduce((q, v) => q + v.y, 0) / hs.length, cz = hs.reduce((q, v) => q + (v.z || 0), 0) / hs.length;\nconst a = player.angle, hx = Math.cos(a), hy = Math.sin(a);\ncam({ x: cx - hx * 12 - hy * 9, y: cy - hy * 12 + hx * 9, z: cz + 3 }, { x: cx + hx * 6, y: cy + hy * 6, z: cz + 1.5 }, 60);\nfor (let k = 0; k < 20; k++) await advance({ capture: false });\nconst cm = SC.getCamera(); cm.updateMatrixWorld(true); cm.matrixWorldInverse.copy(cm.matrixWorld).invert();\nconst scherm = (q) => { const m = cm.matrixWorldInverse.elements, P = cm.projectionMatrix.elements, x = q[0], y = q[1], z = q[2]; const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cz = m[2] * x + m[6] * y + m[10] * z + m[14], cw = m[3] * x + m[7] * y + m[11] * z + m[15]; const w = P[3] * cx + P[7] * cy + P[11] * cz + P[15] * cw; return [(P[0] * cx + P[4] * cy + P[8] * cz + P[12] * cw) / w, (P[1] * cx + P[5] * cy + P[9] * cz + P[13] * cw) / w, w]; };\nconst ms = hs.map((v) => SC.getVehicleMesh(v.id));\nif (ms.some((m) => !m || !m.visible)) throw new Error('helimodel ontbreekt of is onzichtbaar: ' + JSON.stringify(ms.map((m) => !!m && m.visible)));\nconst inBeeld = hs.filter((v) => { const q = scherm([v.x, v.z || 0, v.y]); return q[2] > 0 && Math.abs(q[0]) < 1 && Math.abs(q[1]) < 1; }).length;\nif (inBeeld < 2) throw new Error('minder dan twee helis in beeld: ' + inBeeld + ' van ' + hs.length);\n"
+        },
+        {
+          "wacht": 30
         }
       ]
     },
@@ -560,16 +564,21 @@
     },
     {
       "id": "p12-vaarlijn",
-      "titel": "Vaarroutelijn op het water in een boot, geen boeien (#1037)",
+      "titel": "Vaarroutelijn op het water: een sloep op open water met de lijn voor zich, camera boven de boot (#1037)",
       "soort": "wereld",
       "plek": {
-        "x": -874,
-        "y": 566
+        "x": -497.2,
+        "y": 690.7
       },
       "hud": true,
+      "nav": true,
+      "quality": "hoog",
       "acties": [
         {
-          "eval": "const WL = await import('/js/waterlevels.js');\nconst poly = WL.waterPolyAt(world.map, -874, 566, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst SLOEP = { name: 'boat', kind: 'sloep', len: 4.4, wid: 1.7, maxSpeed: 10.8, accel: 3.4, brake: 3.6, turnRate: 1.8, color: '#e8e6e0', cabin: '#1c1c1c' };\nlet bt = null;\nfor (let t = 0; t < 30 && !bt; t++) bt = M.veh.spawnBoatOnWater(world.map, poly, Math.random, { model: SLOEP, plek: false });\nif (!bt) { bt = new M.veh.Vehicle(-874, 566, 0, SLOEP); bt.isBoat = true; bt.waterPoly = poly; } // de toevalsplek viel af: zet de sloep zelf op het water\nif (!bt) throw new Error('geen boot gemaakt');\nbt.perfTemp = true; if (!world.vehicles.includes(bt)) world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(bt.x + 500, bt.y - 300, 'Doel op het water');\nfor (let k = 0; k < 200; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute: ' + JSON.stringify(r && { mode: r.mode }));"
+          "eval": "\nconst WL = await import('/js/waterlevels.js'); const SL = await import('/js/scene3d/sailline3d.js');\nconst poly = WL.waterPolyAt(world.map, -497.2, 690.7, 0);\nif (!poly) throw new Error('geen water op de plek');\nconst SLOEP = { name: 'boat', kind: 'sloep', len: 4.4, wid: 1.7, maxSpeed: 10.8, accel: 3.4, brake: 3.6, turnRate: 1.8, color: '#e8e6e0', cabin: '#1c1c1c' };\nconst bt = new M.veh.Vehicle(-497.2, 690.7, 0, SLOEP); bt.isBoat = true; bt.waterPoly = poly;\nbt.perfTemp = true; world.vehicles.push(bt);\nplayer.x = bt.x; player.y = bt.y; player.enterVehicle(bt, world);\nfor (let k = 0; k < 60; k++) await advance({ capture: false });\nM.route.setUserWaypoint(bt.x + 150, bt.y - 100, 'Doel op het water');\nfor (let k = 0; k < 120; k++) await advance({ capture: false });\nconst r = M.route.getActiveRoute();\nif (!r || r.mode !== 'boat') throw new Error('geen vaarroute: ' + JSON.stringify(r && { mode: r.mode }));\nconst ahead = M.route.getRouteAhead(80);\nconst vs = SL.vaarlijnStatus(); if (!vs.zichtbaar || vs.punten < 2) throw new Error('geen vaarlijn op het water: ' + JSON.stringify(vs));\nconst dx = ahead[ahead.length - 1][0] - bt.x, dy = ahead[ahead.length - 1][1] - bt.y, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;\ncam({ x: bt.x - ux * 14, y: bt.y - uy * 14, z: -2.3 + 7 }, { x: bt.x + ux * 25, y: bt.y + uy * 25, z: -2.3 }, 60);\nfor (let k = 0; k < 30; k++) await advance({ capture: false });\n"
+        },
+        {
+          "wacht": 20
         }
       ]
     },
@@ -2857,61 +2866,55 @@
     },
     {
       "id": "voetbal-euroborg-binnen-oost",
-      "titel": "Euroborg binnen: vanaf het veld naar de oostelijke tribune met publiek (#1115)",
+      "titel": "Euroborg binnen: de oostelijke tribune met publiek op wedstrijddag (#1115)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
         "x": 1804.3,
         "y": 1458.1
       },
-      "cam": [
-        0,
-        0,
-        12
-      ],
-      "kijk": [
-        60,
-        0,
-        10
-      ],
       "acties": [
         {
-          "eval": "world.calendar.day = 2;"
+          "eval": "Object.defineProperty(world.calendar, 'day', { configurable: true, get: () => 2, set: () => {} });"
         },
         {
           "klok": 18.6
         },
         {
           "wacht": 150
+        },
+        {
+          "eval": "\nconst { player, world, cam } = window.__clip; const AL = await import('/js/arenalive.js'); const SC = await import('/js/scene3d.js');\nfor (let k = 0; k < 30; k++) await advance({ capture: false });\ncam({ x: 1804.3, y: 1458.1, z: 3.5 }, { x: 1804.3 + 55, y: 1458.1 + 0, z: 9 }, 70);\nfor (let k = 0; k < 40; k++) await advance({ capture: false });\nlet figuren = 0; SC.getScene().traverse((o) => { if (o.isInstancedMesh && o.visible && o.count > 200) figuren = Math.max(figuren, o.count); });\nconst info = { occ: AL.live.occ, figuren };\nif (!(AL.live.occ.fill > 0.5) || figuren < 800) throw new Error('het stadion is niet gevuld: ' + JSON.stringify(info));\n"
+        },
+        {
+          "wacht": 20
         }
       ]
     },
     {
       "id": "voetbal-euroborg-binnen-noord",
-      "titel": "Euroborg binnen: naar de noordelijke tribune (#1115)",
+      "titel": "Euroborg binnen: naar de noordelijke tribune met het scorebord op wedstrijddag, publiek vooral op de zijtribunes (#1115)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
         "x": 1804.3,
         "y": 1458.1
       },
-      "cam": [
-        0,
-        0,
-        12
-      ],
-      "kijk": [
-        0,
-        60,
-        10
-      ],
       "acties": [
         {
-          "eval": "world.calendar.day = 2;"
+          "eval": "Object.defineProperty(world.calendar, 'day', { configurable: true, get: () => 2, set: () => {} });"
         },
         {
           "klok": 18.6
         },
         {
           "wacht": 150
+        },
+        {
+          "eval": "\nconst { player, world, cam } = window.__clip; const AL = await import('/js/arenalive.js'); const SC = await import('/js/scene3d.js');\nfor (let k = 0; k < 30; k++) await advance({ capture: false });\ncam({ x: 1804.3, y: 1458.1, z: 3.5 }, { x: 1804.3 + 0, y: 1458.1 + 55, z: 9 }, 70);\nfor (let k = 0; k < 40; k++) await advance({ capture: false });\nlet figuren = 0; SC.getScene().traverse((o) => { if (o.isInstancedMesh && o.visible && o.count > 200) figuren = Math.max(figuren, o.count); });\nconst info = { occ: AL.live.occ, figuren };\nif (!(AL.live.occ.fill > 0.5) || figuren < 800) throw new Error('het stadion is niet gevuld: ' + JSON.stringify(info));\n"
+        },
+        {
+          "wacht": 20
         }
       ]
     },
@@ -5127,8 +5130,9 @@
     },
     {
       "id": "duik-lauwersmeer-onder",
-      "titel": "Onder water in het Lauwersmeer: bodem, planten, vissen, wrak (#1578)",
+      "titel": "Onder water in het Lauwersmeer: bodem, planten en vissen, de oude pier van onderen (#1578)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
         "x": -22744.8,
         "y": -14141.8
@@ -5138,10 +5142,10 @@
           "wacht": 60
         },
         {
-          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+          "eval": "\nconst { player, world } = window.__clip; const U = await import('/js/util.js'); const FP = await import('/js/firstperson.js'); \nlet b = null; const x0 = player.x, y0 = player.y;\nconst WI = await import('/js/waterindex.js'); const WLm = await import('/js/waterlevels.js'); const DVm = await import('/js/dive.js'); let besteC = -1; for (let r = 40; r < 600; r += 8) for (let a = 0; a < 6.28; a += 0.3) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (!U.inMapWater(world.map, x, y) || DVm.waterDepthOf(WLm.waterAt(world.map, x, y)) < 1.8) continue; let dicht = false; for (const [ox, oy] of [[0, 0], [15, 0], [-15, 0], [0, 15], [0, -15]]) { if (world.map.isOnBridge?.(x + ox, y + oy) || world.map.ceilingAt(x + ox, y + oy, -3) < Infinity) dicht = true; } if (dicht) continue; const c = WI.waterClearance(world.map, x, y, 25); if (c > besteC) { besteC = c; b = [x, y]; } if (c >= 24) break; } const kijk = b && [b[0] + (b[0] - x0) * 0.02 + 8, b[1] + (b[1] - y0) * 0.02 + 3];\nif (!b || !U.inMapWater(world.map, b[0], b[1])) throw new Error('geen water voor de duiker');\nplayer.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3;\nFP.setFirstPerson(world, true);\nconst richt = () => { player.angle = Math.atan2(kijk[1] - player.y, kijk[0] - player.x); world.camYaw = player.angle; };\nricht(); for (let k = 0; k < 150; k++) await advance({ capture: false });\nricht(); for (let k = 0; k < 60; k++) await advance({ capture: false });\n\nconst SC = await import('/js/scene3d.js'); const WL = await import('/js/waterlevels.js');\nconst surf = WL.waterSurfaceAt(world.map, player.x, player.y), cm = SC.getCamera(), g = SC.getScene().getObjectByName('duikwereld');\nconst t = g ? g.children.filter((m) => m.isInstancedMesh).map((m) => m.count) : [];\nconst wrakken = g ? g.children.filter((m) => m.userData && m.userData.plek && m.visible).length : 0;\nconst info = { camy: +cm.position.y.toFixed(2), surf, bodemZichtbaar: !!g && g.visible, planten: t[0], vissen: t[1], bellen: t[2], wrakken };\nif (!info.bodemZichtbaar || !(info.camy < surf - 0.4) || !(info.planten > 0) || !(info.vissen > 0)) throw new Error('geen duikwereld in beeld (bodem, planten, vissen) of de lens zit boven water: ' + JSON.stringify(info));\n\n\n"
         },
         {
-          "wacht": 60
+          "wacht": 30
         }
       ]
     },
@@ -5149,6 +5153,7 @@
       "id": "duik-wadden-onder",
       "titel": "Onder water in de Waddenzee bij Lauwersoog (#1578)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
         "x": -24210.3,
         "y": -20486.6
@@ -5158,10 +5163,10 @@
           "wacht": 60
         },
         {
-          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 5; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -4.4 }, { x: b[0] + 3, y: b[1] + 2, z: s + -5 }, 60);"
+          "eval": "\nconst { player, world } = window.__clip; const U = await import('/js/util.js'); const FP = await import('/js/firstperson.js'); \nlet b = null; const x0 = player.x, y0 = player.y;\nconst WI = await import('/js/waterindex.js'); const WLm = await import('/js/waterlevels.js'); const DVm = await import('/js/dive.js'); let besteC = -1; for (let r = 40; r < 600; r += 8) for (let a = 0; a < 6.28; a += 0.3) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (!U.inMapWater(world.map, x, y) || DVm.waterDepthOf(WLm.waterAt(world.map, x, y)) < 1.8) continue; let dicht = false; for (const [ox, oy] of [[0, 0], [15, 0], [-15, 0], [0, 15], [0, -15]]) { if (world.map.isOnBridge?.(x + ox, y + oy) || world.map.ceilingAt(x + ox, y + oy, -3) < Infinity) dicht = true; } if (dicht) continue; const c = WI.waterClearance(world.map, x, y, 25); if (c > besteC) { besteC = c; b = [x, y]; } if (c >= 24) break; } const kijk = b && [b[0] + (b[0] - x0) * 0.02 + 8, b[1] + (b[1] - y0) * 0.02 + 3];\nif (!b || !U.inMapWater(world.map, b[0], b[1])) throw new Error('geen water voor de duiker');\nplayer.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 6;\nFP.setFirstPerson(world, true);\nconst richt = () => { player.angle = Math.atan2(kijk[1] - player.y, kijk[0] - player.x); world.camYaw = player.angle; };\nricht(); for (let k = 0; k < 150; k++) await advance({ capture: false });\nricht(); for (let k = 0; k < 60; k++) await advance({ capture: false });\n\nconst SC = await import('/js/scene3d.js'); const WL = await import('/js/waterlevels.js');\nconst surf = WL.waterSurfaceAt(world.map, player.x, player.y), cm = SC.getCamera(), g = SC.getScene().getObjectByName('duikwereld');\nconst t = g ? g.children.filter((m) => m.isInstancedMesh).map((m) => m.count) : [];\nconst wrakken = g ? g.children.filter((m) => m.userData && m.userData.plek && m.visible).length : 0;\nconst info = { camy: +cm.position.y.toFixed(2), surf, bodemZichtbaar: !!g && g.visible, planten: t[0], vissen: t[1], bellen: t[2], wrakken };\nif (!info.bodemZichtbaar || !(info.camy < surf - 0.4) || !(info.planten > 0) || !(info.vissen > 0)) throw new Error('geen duikwereld in beeld (bodem, planten, vissen) of de lens zit boven water: ' + JSON.stringify(info));\n\n\n"
         },
         {
-          "wacht": 60
+          "wacht": 30
         }
       ]
     },
@@ -5169,6 +5174,7 @@
       "id": "duik-eems-onder",
       "titel": "Onder water in de Eems bij Delfzijl (#1578)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
         "x": 23587.8,
         "y": -12194.8
@@ -5178,30 +5184,31 @@
           "wacht": 60
         },
         {
-          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+          "eval": "\nconst { player, world } = window.__clip; const U = await import('/js/util.js'); const FP = await import('/js/firstperson.js'); \nlet b = null; const x0 = player.x, y0 = player.y;\nconst WI = await import('/js/waterindex.js'); const WLm = await import('/js/waterlevels.js'); const DVm = await import('/js/dive.js'); let besteC = -1; for (let r = 40; r < 600; r += 8) for (let a = 0; a < 6.28; a += 0.3) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (!U.inMapWater(world.map, x, y) || DVm.waterDepthOf(WLm.waterAt(world.map, x, y)) < 1.8) continue; let dicht = false; for (const [ox, oy] of [[0, 0], [15, 0], [-15, 0], [0, 15], [0, -15]]) { if (world.map.isOnBridge?.(x + ox, y + oy) || world.map.ceilingAt(x + ox, y + oy, -3) < Infinity) dicht = true; } if (dicht) continue; const c = WI.waterClearance(world.map, x, y, 25); if (c > besteC) { besteC = c; b = [x, y]; } if (c >= 24) break; } const kijk = b && [b[0] + (b[0] - x0) * 0.02 + 8, b[1] + (b[1] - y0) * 0.02 + 3];\nif (!b || !U.inMapWater(world.map, b[0], b[1])) throw new Error('geen water voor de duiker');\nplayer.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 4;\nFP.setFirstPerson(world, true);\nconst richt = () => { player.angle = Math.atan2(kijk[1] - player.y, kijk[0] - player.x); world.camYaw = player.angle; };\nricht(); for (let k = 0; k < 150; k++) await advance({ capture: false });\nricht(); for (let k = 0; k < 60; k++) await advance({ capture: false });\n\nconst SC = await import('/js/scene3d.js'); const WL = await import('/js/waterlevels.js');\nconst surf = WL.waterSurfaceAt(world.map, player.x, player.y), cm = SC.getCamera(), g = SC.getScene().getObjectByName('duikwereld');\nconst t = g ? g.children.filter((m) => m.isInstancedMesh).map((m) => m.count) : [];\nconst wrakken = g ? g.children.filter((m) => m.userData && m.userData.plek && m.visible).length : 0;\nconst info = { camy: +cm.position.y.toFixed(2), surf, bodemZichtbaar: !!g && g.visible, planten: t[0], vissen: t[1], bellen: t[2], wrakken };\nif (!info.bodemZichtbaar || !(info.camy < surf - 0.4) || !(info.planten > 0) || !(info.vissen > 0)) throw new Error('geen duikwereld in beeld (bodem, planten, vissen) of de lens zit boven water: ' + JSON.stringify(info));\n\n\n"
         },
         {
-          "wacht": 60
+          "wacht": 30
         }
       ]
     },
     {
       "id": "duik-kanaal-onder",
-      "titel": "Onder water in het Eemskanaal bij Groningen (#1578)",
+      "titel": "Onder water in een kanaal in open water, ver van de kade (#1578)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
-        "x": 18571.6,
-        "y": -9740.8
+        "x": 679.1,
+        "y": -1093.6
       },
       "acties": [
         {
           "wacht": 60
         },
         {
-          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -3, y: b[1] + -4, z: s + -2.6 }, { x: b[0] + 3, y: b[1] + 2, z: s + -3.2 }, 60);"
+          "eval": "\nconst { player, world } = window.__clip; const U = await import('/js/util.js'); const FP = await import('/js/firstperson.js'); \nlet b = null; const x0 = player.x, y0 = player.y;\nconst WI = await import('/js/waterindex.js'); const WLm = await import('/js/waterlevels.js'); const DVm = await import('/js/dive.js'); let besteC = -1; for (let r = 40; r < 600; r += 8) for (let a = 0; a < 6.28; a += 0.3) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (!U.inMapWater(world.map, x, y) || DVm.waterDepthOf(WLm.waterAt(world.map, x, y)) < 1.8) continue; let dicht = false; for (const [ox, oy] of [[0, 0], [15, 0], [-15, 0], [0, 15], [0, -15]]) { if (world.map.isOnBridge?.(x + ox, y + oy) || world.map.ceilingAt(x + ox, y + oy, -3) < Infinity) dicht = true; } if (dicht) continue; const c = WI.waterClearance(world.map, x, y, 25); if (c > besteC) { besteC = c; b = [x, y]; } if (c >= 24) break; } const kijk = b && [b[0] + (b[0] - x0) * 0.02 + 8, b[1] + (b[1] - y0) * 0.02 + 3];\nif (!b || !U.inMapWater(world.map, b[0], b[1])) throw new Error('geen water voor de duiker');\nplayer.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 4;\nFP.setFirstPerson(world, true);\nconst richt = () => { player.angle = Math.atan2(kijk[1] - player.y, kijk[0] - player.x); world.camYaw = player.angle; };\nricht(); for (let k = 0; k < 150; k++) await advance({ capture: false });\nricht(); for (let k = 0; k < 60; k++) await advance({ capture: false });\n\nconst SC = await import('/js/scene3d.js'); const WL = await import('/js/waterlevels.js');\nconst surf = WL.waterSurfaceAt(world.map, player.x, player.y), cm = SC.getCamera(), g = SC.getScene().getObjectByName('duikwereld');\nconst t = g ? g.children.filter((m) => m.isInstancedMesh).map((m) => m.count) : [];\nconst wrakken = g ? g.children.filter((m) => m.userData && m.userData.plek && m.visible).length : 0;\nconst info = { camy: +cm.position.y.toFixed(2), surf, bodemZichtbaar: !!g && g.visible, planten: t[0], vissen: t[1], bellen: t[2], wrakken };\nif (!info.bodemZichtbaar || !(info.camy < surf - 0.4) || !(info.planten > 0) || !(info.vissen > 0)) throw new Error('geen duikwereld in beeld (bodem, planten, vissen) of de lens zit boven water: ' + JSON.stringify(info));\n\n\n"
         },
         {
-          "wacht": 60
+          "wacht": 30
         }
       ]
     },
@@ -5209,6 +5216,7 @@
       "id": "duik-haven-onder",
       "titel": "Onder water in een jachthaven in de stad (#1578)",
       "soort": "wereld",
+      "quality": "hoog",
       "plek": {
         "x": 1933.3,
         "y": -359.7
@@ -5218,10 +5226,10 @@
           "wacht": 60
         },
         {
-          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 2; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -2.5, y: b[1] + -3, z: s + -1.8 }, { x: b[0] + 3, y: b[1] + 2, z: s + -2.4 }, 60);"
+          "eval": "\nconst { player, world } = window.__clip; const U = await import('/js/util.js'); const FP = await import('/js/firstperson.js'); \nlet b = null; const x0 = player.x, y0 = player.y;\nconst WI = await import('/js/waterindex.js'); const WLm = await import('/js/waterlevels.js'); const DVm = await import('/js/dive.js'); let besteC = -1; for (let r = 0; r < 600; r += 8) for (let a = 0; a < 6.28; a += 0.3) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (!U.inMapWater(world.map, x, y) || DVm.waterDepthOf(WLm.waterAt(world.map, x, y)) < 1.8) continue; let dicht = false; for (const [ox, oy] of [[0, 0], [15, 0], [-15, 0], [0, 15], [0, -15]]) { if (world.map.isOnBridge?.(x + ox, y + oy) || world.map.ceilingAt(x + ox, y + oy, -3) < Infinity) dicht = true; } if (dicht) continue; const c = WI.waterClearance(world.map, x, y, 25); if (c > besteC) { besteC = c; b = [x, y]; } if (c >= 24) break; } const kijk = b && [b[0] + (b[0] - x0) * 0.02 + 8, b[1] + (b[1] - y0) * 0.02 + 3];\nif (!b || !U.inMapWater(world.map, b[0], b[1])) throw new Error('geen water voor de duiker');\nplayer.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 2;\nFP.setFirstPerson(world, true);\nconst richt = () => { player.angle = Math.atan2(kijk[1] - player.y, kijk[0] - player.x); world.camYaw = player.angle; };\nricht(); for (let k = 0; k < 150; k++) await advance({ capture: false });\nricht(); for (let k = 0; k < 60; k++) await advance({ capture: false });\n\nconst SC = await import('/js/scene3d.js'); const WL = await import('/js/waterlevels.js');\nconst surf = WL.waterSurfaceAt(world.map, player.x, player.y), cm = SC.getCamera(), g = SC.getScene().getObjectByName('duikwereld');\nconst t = g ? g.children.filter((m) => m.isInstancedMesh).map((m) => m.count) : [];\nconst wrakken = g ? g.children.filter((m) => m.userData && m.userData.plek && m.visible).length : 0;\nconst info = { camy: +cm.position.y.toFixed(2), surf, bodemZichtbaar: !!g && g.visible, planten: t[0], vissen: t[1], bellen: t[2], wrakken };\nif (!info.bodemZichtbaar || !(info.camy < surf - 0.4) || !(info.planten > 0) || !(info.vissen > 0)) throw new Error('geen duikwereld in beeld (bodem, planten, vissen) of de lens zit boven water: ' + JSON.stringify(info));\n\n\n"
         },
         {
-          "wacht": 60
+          "wacht": 30
         }
       ]
     },
@@ -6713,6 +6721,68 @@
       "plek": "scene",
       "regie": "M30.outro",
       "beelden": 420
+    },
+    {
+      "id": "duik-wrak-lauwersmeer",
+      "titel": "Onder water in het Lauwersmeer: het wrak De Blauwe Snik op de bodem, met planten en luchtbellen (#1578)",
+      "soort": "wereld",
+      "quality": "hoog",
+      "plek": {
+        "x": -22744.8,
+        "y": -14141.8
+      },
+      "acties": [
+        {
+          "wacht": 60
+        },
+        {
+          "eval": "\nconst { player, world } = window.__clip; const U = await import('/js/util.js'); const FP = await import('/js/firstperson.js'); const WD = await import('/js/wrakduiken.js');\nlet b = null; const x0 = player.x, y0 = player.y;\nconst pl = WD.duikplekVoor('lauwersmeer'); const th = (pl.x * 0.37) % 6.28, ax = Math.cos(th), ay = -Math.sin(th); b = [pl.x + ax * -6 + ay * -3, pl.y + ay * -6 + ax * -3]; const kijk = [pl.x, pl.y];\nif (!b || !U.inMapWater(world.map, b[0], b[1])) throw new Error('geen water voor de duiker');\nplayer.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 3;\nFP.setFirstPerson(world, true);\nconst richt = () => { player.angle = Math.atan2(kijk[1] - player.y, kijk[0] - player.x); world.camYaw = player.angle; };\nricht(); for (let k = 0; k < 150; k++) await advance({ capture: false });\nricht(); for (let k = 0; k < 60; k++) await advance({ capture: false });\n\nconst SC = await import('/js/scene3d.js'); const WL = await import('/js/waterlevels.js');\nconst surf = WL.waterSurfaceAt(world.map, player.x, player.y), cm = SC.getCamera(), g = SC.getScene().getObjectByName('duikwereld');\nconst t = g ? g.children.filter((m) => m.isInstancedMesh).map((m) => m.count) : [];\nconst wrakken = g ? g.children.filter((m) => m.userData && m.userData.plek && m.visible).length : 0;\nconst info = { camy: +cm.position.y.toFixed(2), surf, bodemZichtbaar: !!g && g.visible, planten: t[0], vissen: t[1], bellen: t[2], wrakken };\nif (!info.bodemZichtbaar || !(info.camy < surf - 0.4) || !(info.planten > 0) || !(info.vissen > 0)) throw new Error('geen duikwereld in beeld (bodem, planten, vissen) of de lens zit boven water: ' + JSON.stringify(info));\n\nif (!(info.wrakken >= 1)) throw new Error('het wrak staat niet in beeld: ' + JSON.stringify(info));\n"
+        },
+        {
+          "wacht": 30
+        }
+      ]
+    },
+    {
+      "id": "p12-paal-knikt",
+      "titel": "Een auto rijdt een lantaarnpaal aan: de paal knikt en valt om, hij vliegt niet weg (#1661)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": false,
+      "quality": "hoog",
+      "acties": [
+        {
+          "wacht": 120
+        },
+        {
+          "eval": "\nconst BR = await import('/js/breakables.js'); const BH = await import('/js/buildinghit.js'); const U = await import('/js/util.js');\nconst KINDS = [\"lamp\"], SPEED = 10, D = 22;\nconst zoek = () => BR.findProps(player.x, player.y, 220).filter((p) => KINDS.includes(p.kind) && !p.soft).sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));\nlet kand = zoek(); for (let r = 0; r < 15 && !kand.length; r++) { for (let k = 0; k < 40; k++) await advance({ capture: false }); kand = zoek(); }\nlet gekozen = null; const t0 = Date.now();\nfor (const p of kand.slice(0, 12)) { if (gekozen || Date.now() - t0 > 25000) break; for (let k = 0; k < 8 && !gekozen; k++) {\n  const ang = k * Math.PI / 4, dx = Math.cos(ang), dy = Math.sin(ang); let vrij = true;\n  for (let t = D; t >= 1.2 && vrij; t -= 3) { const x = p.x - dx * t, y = p.y - dy * t; if (BH.insideBuilding(world.map, x, y) || U.inMapWater(world.map, x, y)) vrij = false; else for (const q of BR.findProps(x, y, 1.7)) if (q !== p && q.kind !== 'bike' && !(q.kind === p.kind && Math.hypot(q.x - p.x, q.y - p.y) < 8)) { vrij = false; break; } }\n  if (vrij) gekozen = { p, ang, dx, dy };\n} }\nif (!gekozen) throw new Error('geen vrije aanloop naar een prop van ' + KINDS.join('/') + ' (kandidaten: ' + kand.length + ')');\nconst { p, ang, dx, dy } = gekozen;\nconst sx = p.x - dx * D, sy = p.y - dy * D;\nplacePlayer(sx, sy); await settle({ frames: 60, max: 3000 }); for (let k = 0; k < 150; k++) await advance({ capture: false });\nconst v = spawn('hero', sx, sy, ang, { onRoad: false }); v.x = sx; v.y = sy; v.angle = ang; enter(v);\nconst px = -dy, py = dx, gz = groundZ(p.x, p.y);\ncam({ x: p.x + px * 7 - dx * 3, y: p.y + py * 7 - dy * 3, z: gz + 3 }, { x: p.x, y: p.y, z: gz + 2.5 }, 62);\nlet kHit = -1, kapot = false, topple = false, minV = SPEED, hedge = false, nKapot = -1;\nfor (let k = 0; k < 260; k++) {\n  const d = Math.hypot(p.x - v.x, p.y - v.y);\n  if (d > 4.5 && !kapot) { v.speed = SPEED; v.vx = dx * SPEED; v.vy = dy * SPEED; }\n  await advance({ capture: false });\n  if (d < 6) minV = Math.min(minV, v.speed);\n  if (v.hedgeT > 0) hedge = true;\n  if (!kapot && BR.isPropBroken(p.key)) { kapot = true; nKapot = k; }\n  const st = BR.breakablesStats(); if (st.list.some((b) => b.kind === p.kind && b.theta !== undefined && Math.abs(b.theta) > 0.2)) topple = true;\n  if (d < 1.2 && kHit < 0) kHit = k;\n  if (true && kapot && k > nKapot + 40) break;\n  if (false && kHit >= 0 && k > kHit + 0) break;\n}\nconst info = { kind: p.kind, kapot, topple, hedge, minV: +minV.toFixed(1), d: +Math.hypot(p.x - v.x, p.y - v.y).toFixed(1) };\nif (!info.kapot || !info.topple) throw new Error('de paal knikte niet: ' + JSON.stringify(info));\n"
+        },
+        {
+          "wacht": 2
+        }
+      ]
+    },
+    {
+      "id": "p12-haag-geraakt",
+      "titel": "Een auto rijdt een lage haag in: de haag remt, bladeren vliegen op, de auto stopt niet dood (#1660)",
+      "soort": "wereld",
+      "plek": {
+        "x": -2293,
+        "y": 3093
+      },
+      "hud": false,
+      "quality": "hoog",
+      "acties": [
+        {
+          "wacht": 220
+        },
+        {
+          "eval": "\nconst BR = await import('/js/breakables.js'); const BH = await import('/js/buildinghit.js'); const U = await import('/js/util.js');\nconst KINDS = [\"heg\"], SPEED = 12, D = 22;\nconst zoek = () => BR.findProps(player.x, player.y, 220).filter((p) => KINDS.includes(p.kind) && !!p.soft).sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));\nlet kand = zoek(); for (let r = 0; r < 15 && !kand.length; r++) { for (let k = 0; k < 40; k++) await advance({ capture: false }); kand = zoek(); }\nlet gekozen = null; const t0 = Date.now();\nfor (const p of kand.slice(0, 12)) { if (gekozen || Date.now() - t0 > 25000) break; for (let k = 0; k < 8 && !gekozen; k++) {\n  const ang = k * Math.PI / 4, dx = Math.cos(ang), dy = Math.sin(ang); let vrij = true;\n  for (let t = D; t >= 1.2 && vrij; t -= 3) { const x = p.x - dx * t, y = p.y - dy * t; if (BH.insideBuilding(world.map, x, y) || U.inMapWater(world.map, x, y)) vrij = false; else for (const q of BR.findProps(x, y, 1.7)) if (q !== p && q.kind !== 'bike' && !(q.kind === p.kind && Math.hypot(q.x - p.x, q.y - p.y) < 8)) { vrij = false; break; } }\n  if (vrij) gekozen = { p, ang, dx, dy };\n} }\nif (!gekozen) throw new Error('geen vrije aanloop naar een prop van ' + KINDS.join('/') + ' (kandidaten: ' + kand.length + ')');\nconst { p, ang, dx, dy } = gekozen;\nconst sx = p.x - dx * D, sy = p.y - dy * D;\nplacePlayer(sx, sy); await settle({ frames: 60, max: 3000 }); for (let k = 0; k < 150; k++) await advance({ capture: false });\nconst v = spawn('hero', sx, sy, ang, { onRoad: false }); v.x = sx; v.y = sy; v.angle = ang; enter(v);\nconst px = -dy, py = dx, gz = groundZ(p.x, p.y);\ncam({ x: p.x + px * 6 - dx * 2, y: p.y + py * 6 - dy * 2, z: gz + 2.2 }, { x: p.x, y: p.y, z: gz + 0.8 }, 62);\nlet kHit = -1, kapot = false, topple = false, minV = SPEED, hedge = false, nKapot = -1;\nfor (let k = 0; k < 260; k++) {\n  const d = Math.hypot(p.x - v.x, p.y - v.y);\n  if (d > 4.5 && !kapot) { v.speed = SPEED; v.vx = dx * SPEED; v.vy = dy * SPEED; }\n  await advance({ capture: false });\n  if (d < 6) minV = Math.min(minV, v.speed);\n  if (v.hedgeT > 0) hedge = true;\n  if (!kapot && BR.isPropBroken(p.key)) { kapot = true; nKapot = k; }\n  const st = BR.breakablesStats(); if (st.list.some((b) => b.kind === p.kind && b.theta !== undefined && Math.abs(b.theta) > 0.2)) topple = true;\n  if (d < 1.2 && kHit < 0) kHit = k;\n  if (false && kapot && k > nKapot + 0) break;\n  if (true && kHit >= 0 && k > kHit + 7) break;\n}\nconst info = { kind: p.kind, kapot, topple, hedge, minV: +minV.toFixed(1), d: +Math.hypot(p.x - v.x, p.y - v.y).toFixed(1) };\nif (!(info.minV < 12 * 0.8)) throw new Error('de haag remde de auto niet: ' + JSON.stringify(info));\n"
+        },
+        {
+          "wacht": 2
+        }
+      ]
     },
     {
       "id": "ui-startkeuze",
