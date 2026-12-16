@@ -91,6 +91,11 @@
    "zin": 0,
    "host": 0
   },
+  "breakables.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
   "bushalte.js": {
    "rol": 1,
    "zin": 0,

@@ -29,6 +29,8 @@ Opgelost in deze ronde: de figuur van een speler ging bij een hostwissel verlore
 
 Beoordeeld 15-12 (integratie 0.74): `multiplayervoorspel.js` kreeg twee rolcontroles (`coopRole !== 'client'`, #1697, het voertuig van een gast voorspeld). Dat is geen host-only-recht maar het omgekeerde: de gast voorspelt zijn eigen voertuig, de host rijdt het gewoon en beslist niets extra. Baseline bijgewerkt.
 
+Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcontrole (`coopRole === 'client'`, #1661). Dat is geen host-only-recht maar ontdubbeling: een gast telt de schoppen van de andere spelers niet zelf, want die schoppen op hun eigen machine en het breekbericht komt al binnen; elke speler schopt zijn eigen props.
+
 ## Zo blijft het schoon
 
 - Nieuwe missie, bijbaan, minigame of functie: eerst de Samen-spelen-regel (AGENTS.md); is het "alleen host", dan is dat een bug, geen keuze.
@@ -56,7 +58,7 @@ Beoordeeld 15-12 (integratie 0.74): `multiplayervoorspel.js` kreeg twee rolcontr
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 121 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (183 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (184 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 
