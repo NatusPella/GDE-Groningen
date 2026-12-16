@@ -191,6 +191,8 @@ async function faseStatisch(ctx) {
   const ketenP = runStep('verhaal_keten_audit', process.execPath, ['scripts/verhaal_keten_audit.mjs', `--json=${path.join(d, 'verhaal-keten.json')}`], { ms: 10 * 60e3, logDir: d, env: wereldMap() ? { GAME_WORLD: wereldMap() } : {} });
   // Regels en design op de diff sinds de vorige tag: CI draait dit alleen op de basis van de push (per merge), dus dit blijft lokaal.
   const regelsP = ctx.from ? runStep('rules_audit', process.execPath, ['scripts/release/rules_audit.mjs', `--from=${ctx.from}`, `--out=${path.join(d, 'rules')}`], { ms: 20 * 60e3, logDir: d }) : Promise.resolve(null);
+  // Regel "geen branch zonder bekeken beelden" (#1304): raakt de diff sinds de vorige tag iets zichtbaars, dan staat er een regel "Beelden:" of "Geen visuele wijzigingen:" in een commit of een beeld onder docs/.
+  const beeldenP = ctx.from ? runStep('branch_beelden_check', process.execPath, ['scripts/ci/branch_beelden_check.mjs', `--from=${ctx.from}`], { ms: 120e3, logDir: d }) : Promise.resolve(null);
 
   if (ci) {
     const w = ci.windows ? 'Linux en Windows' : 'Linux';
@@ -224,6 +226,9 @@ async function faseStatisch(ctx) {
     items.push(itemVan('ketenaudit van het verhaal (opening tot aftitels)', ka, { detail: (r) => r.out.split(/\r?\n/).filter((l) => /^FAIL/.test(l)).slice(0, 3).join(' | ') }));
   }
 
+  if (ctx.from) {
+    items.push(itemVan('beelden bekeken (regel #1304: commitregel of beeld in de diff)', await beeldenP, { detail: (r) => r.out.split(/\r?\n/).filter(Boolean).slice(0, 2).join(' | ') }));
+  }
   if (ctx.from) {
     const regels = await regelsP;
     const status = regels.code === 0 ? 'PASS' : regels.code === 3 ? 'SKIP' : 'FAIL';
