@@ -52,6 +52,22 @@ export function lineSchedule(line, dur, baseGap = DEFAULT_GAP) {
   return { holdS: hold, untilNextS: next, text };
 }
 
+// Een regel met opname speelt zonder overlap (ov): de volgende stem mag niet over de huidige heen klinken, er is één stem tegelijk
+// (regel speech.js). Afkap (cut) en pauze blijven; de afkap gaat met een korte uitfade (cutFadeAt), niet midden in een woord.
+export function playedForm(form) {
+  if (!form || form.ov === undefined) return form || null;
+  const { ov, ...rest } = form;
+  return Object.keys(rest).length ? rest : null;
+}
+
+// Het moment (seconden na het begin van de regel) waarop de stem begint weg te faden, zodat hij op het afkapmoment stil is en de
+// volgende stem pas daarna begint. null als de regel niet wordt afgekapt (geen cut, of cut valt na het einde van de regel).
+export const CUT_FADE_S = 0.08;
+export function cutFadeAt(form, dur) {
+  if (!form || form.cut === undefined || !(form.cut < dur)) return null;
+  return Math.max(0, form.cut - CUT_FADE_S);
+}
+
 // Controle voor de tests: tags alleen op gesproken regels van een scène met minstens twee sprekers; een afgekapte regel is lang
 // genoeg om te kappen.
 export function formProblems(scenes) {
