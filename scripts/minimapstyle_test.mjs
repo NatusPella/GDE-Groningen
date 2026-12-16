@@ -72,6 +72,8 @@ const hp = lees('hud_panel.js');
 const mm = hp.slice(hp.indexOf('function drawMinimap('), hp.indexOf('// A heli run (helirun.js)'));
 ok(/devicePixelContentBoxSize/.test(hp) && /backingPx\(/.test(mm), 'de canvas volgt de apparaatpixels van zijn vak (geen wazige schaling)');
 ok(/drawMiniLandCached\(/.test(mm) && /landVerouderd\(/.test(hp), 'het land komt uit de cache');
+ok(/function drawMiniBase\(/.test(hp) && /why === 'laden'/.test(hp) && /cellNeedsRebuild\(/.test(hp), 'laden raakt alleen de onderlaag; verre tegels laten de laag staan');
+ok(/function\* drawMiniLand\(/.test(hp) && /MM_STEP_MS/.test(hp) && /stepLandJob\(world\)/.test(hp) && /finishLandJob\(/.test(hp), 'de nieuwe laag wordt in stappen op een tweede canvas getekend en pas bij gereed gewisseld');
 ok(!/createRadialGradient/.test(hp.slice(hp.indexOf('function drawMiniSpeler'), hp.indexOf('function drawMiniSpeler') + 1600)), 'de spelerpijl maakt geen verloop per beeld');
 ok(/reducedMotion\(\)/.test(mm) && /naarZoom\(/.test(mm) && /naarHoek\(/.test(mm), 'zoom en draaiing volgen Beweging beperken');
 ok(/plekBudget\(/.test(mm) && /plekAlpha\(/.test(mm), 'decluttering en stille plekken');
