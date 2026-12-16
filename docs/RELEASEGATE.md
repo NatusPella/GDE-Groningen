@@ -211,6 +211,10 @@ De gate zelf, zijn voorouders en zijn kinderen tellen niet mee; de Electron-apps
 zijn niet aangeraakt. Een perf-uitslag met `rust: true` in het bewijs is de enige die later hergebruikt mag worden. Een relatieve norm met
 een ijkrun is als voorstel uitgewerkt in ADR [0073](../.specs-fire/standards/adr/0073-relatieve-perfnorm-met-ijkrun.md), eerst meten, niet besloten.
 
+### Prestatiedoel gemiddelde Steam-pc (rapport, ADR 0074)
+
+Naast de poort meet `node scripts/perf/perfdoel.mjs --out=<map>` de perf-routes op kwaliteit High en Ultra, 1080p vast, ongethrottled en met CPU-throttle 1,5x (referentieprofiel van de gemiddelde Steam-pc), en schrijft `perfdoel-rapport.json` en `.md`: per route "doel gehaald ja/nee" (p50 <= 16,7 ms, p99 <= 20 ms, geen frame > 33,3 ms). Het is een rapport bij de gate, **nog niet blokkerend**; de norm hierboven blijft de poort. Het Electron-slot (`.scr-electron.lock`) wordt per run genomen.
+
 ### Hervatten en het reviewpakket vroeg
 
 - Elke fase die klaar is schrijft een checkpoint (`<run>/fasen/<fase>.json`). `--stage=auto --resume` hervat de nieuwste run van dezelfde commit

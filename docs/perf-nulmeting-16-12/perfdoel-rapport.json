@@ -1,0 +1,2138 @@
+{
+ "schema": "gde-perfdoel",
+ "doel": {
+  "p50Ms": 16.7,
+  "p99Ms": 20,
+  "maxFrameMs": 33.3,
+  "kwaliteiten": [
+   "vlot",
+   "hoog"
+  ],
+  "resolutie": [
+   1920,
+   1080
+  ]
+ },
+ "rijen": [
+  {
+   "route": "foot",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": true,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 66.7 ms > 20 ms",
+    "195 frame(s) > 33.3 ms (max 99.9 ms)"
+   ],
+   "frames": 641,
+   "p50": 33.3,
+   "p95": 50,
+   "p99": 66.7,
+   "p999": 99.9,
+   "max": 99.9,
+   "over33": 195,
+   "over50": 18,
+   "pctOver33": 30.42,
+   "pctOver50": 2.81,
+   "cpuP95": 37.4,
+   "cpuAvg": 26.81,
+   "gpuAvg": 24.51,
+   "mainCpuPerFrame": 29.8,
+   "callsPerFrame": 888,
+   "trisPerFrame": 1545901,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "ring",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 166.7 ms > 20 ms",
+    "113 frame(s) > 33.3 ms (max 700.1 ms)"
+   ],
+   "frames": 634,
+   "p50": 33.3,
+   "p95": 50.1,
+   "p99": 166.7,
+   "p999": 700.1,
+   "max": 700.1,
+   "over33": 113,
+   "over50": 35,
+   "pctOver33": 17.82,
+   "pctOver50": 5.52,
+   "cpuP95": 40.7,
+   "cpuAvg": 27.17,
+   "gpuAvg": 20.76,
+   "mainCpuPerFrame": 26.83,
+   "callsPerFrame": 379,
+   "trisPerFrame": 1035312,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "heli",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 50.1 ms > 20 ms",
+    "97 frame(s) > 33.3 ms (max 150.1 ms)"
+   ],
+   "frames": 773,
+   "p50": 16.8,
+   "p95": 50,
+   "p99": 50.1,
+   "p999": 150.1,
+   "max": 150.1,
+   "over33": 97,
+   "over50": 12,
+   "pctOver33": 12.55,
+   "pctOver50": 1.55,
+   "cpuP95": 34.3,
+   "cpuAvg": 20.12,
+   "gpuAvg": 19.03,
+   "mainCpuPerFrame": 23.36,
+   "callsPerFrame": 299,
+   "trisPerFrame": 1717496,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "a7",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 83.4 ms > 20 ms",
+    "389 frame(s) > 33.3 ms (max 366.6 ms)"
+   ],
+   "frames": 1920,
+   "p50": 33.3,
+   "p95": 50.1,
+   "p99": 83.4,
+   "p999": 266.7,
+   "max": 366.6,
+   "over33": 389,
+   "over50": 106,
+   "pctOver33": 20.26,
+   "pctOver50": 5.52,
+   "cpuP95": 44.9,
+   "cpuAvg": 27.16,
+   "gpuAvg": 22.85,
+   "mainCpuPerFrame": 29.24,
+   "callsPerFrame": 500,
+   "trisPerFrame": 1114803,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "platteland",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 66.7 ms > 20 ms",
+    "177 frame(s) > 33.3 ms (max 366.7 ms)"
+   ],
+   "frames": 1555,
+   "p50": 16.7,
+   "p95": 50,
+   "p99": 66.7,
+   "p999": 150,
+   "max": 366.7,
+   "over33": 177,
+   "over50": 42,
+   "pctOver33": 11.38,
+   "pctOver50": 2.7,
+   "cpuP95": 36.4,
+   "cpuAvg": 21.4,
+   "gpuAvg": 19.59,
+   "mainCpuPerFrame": 23.42,
+   "callsPerFrame": 367,
+   "trisPerFrame": 537996,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "spoor",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 100 ms > 20 ms",
+    "349 frame(s) > 33.3 ms (max 400 ms)"
+   ],
+   "frames": 1275,
+   "p50": 33.3,
+   "p95": 66.7,
+   "p99": 100,
+   "p999": 300.1,
+   "max": 400,
+   "over33": 349,
+   "over50": 146,
+   "pctOver33": 27.37,
+   "pctOver50": 11.45,
+   "cpuP95": 47.5,
+   "cpuAvg": 27.71,
+   "gpuAvg": 27.21,
+   "mainCpuPerFrame": 29.76,
+   "callsPerFrame": 694,
+   "trisPerFrame": 1404705,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "varen",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 33.4 ms > 20 ms",
+    "70 frame(s) > 33.3 ms (max 266.7 ms)"
+   ],
+   "frames": 2071,
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 33.4,
+   "p999": 50.1,
+   "max": 266.7,
+   "over33": 70,
+   "over50": 3,
+   "pctOver33": 3.38,
+   "pctOver50": 0.14,
+   "cpuP95": 22,
+   "cpuAvg": 16.79,
+   "gpuAvg": 14.63,
+   "mainCpuPerFrame": 18.15,
+   "callsPerFrame": 353,
+   "trisPerFrame": 745257,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "wandel",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 116.6 ms > 20 ms",
+    "148 frame(s) > 33.3 ms (max 200 ms)"
+   ],
+   "frames": 613,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 116.6,
+   "p999": 200,
+   "max": 200,
+   "over33": 148,
+   "over50": 11,
+   "pctOver33": 24.14,
+   "pctOver50": 1.79,
+   "cpuP95": 32.4,
+   "cpuAvg": 24.03,
+   "gpuAvg": 25.98,
+   "mainCpuPerFrame": 24.12,
+   "callsPerFrame": 585,
+   "trisPerFrame": 1566768,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "staan",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 49.9 ms > 20 ms",
+    "184 frame(s) > 33.3 ms (max 83.3 ms)"
+   ],
+   "frames": 791,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 49.9,
+   "p999": 83.3,
+   "max": 83.3,
+   "over33": 184,
+   "over50": 3,
+   "pctOver33": 23.26,
+   "pctOver50": 0.38,
+   "cpuP95": 30.8,
+   "cpuAvg": 24.47,
+   "gpuAvg": 27.67,
+   "mainCpuPerFrame": 25.41,
+   "callsPerFrame": 589,
+   "trisPerFrame": 1871217,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "druk",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 50.1 ms > 20 ms",
+    "196 frame(s) > 33.3 ms (max 66.7 ms)"
+   ],
+   "frames": 596,
+   "p50": 33.3,
+   "p95": 50,
+   "p99": 50.1,
+   "p999": 66.7,
+   "max": 66.7,
+   "over33": 196,
+   "over50": 12,
+   "pctOver33": 32.89,
+   "pctOver50": 2.01,
+   "cpuP95": 37.3,
+   "cpuAvg": 28.09,
+   "gpuAvg": 28.94,
+   "mainCpuPerFrame": 29.42,
+   "callsPerFrame": 709,
+   "trisPerFrame": 1654365,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "nacht",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 50 ms > 20 ms",
+    "145 frame(s) > 33.3 ms (max 66.6 ms)"
+   ],
+   "frames": 591,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 50,
+   "p999": 66.6,
+   "max": 66.6,
+   "over33": 145,
+   "over50": 3,
+   "pctOver33": 24.53,
+   "pctOver50": 0.51,
+   "cpuP95": 34.6,
+   "cpuAvg": 28.44,
+   "gpuAvg": 29.76,
+   "mainCpuPerFrame": 29.83,
+   "callsPerFrame": 868,
+   "trisPerFrame": 1690631,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "regen",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 50.1 ms > 20 ms",
+    "154 frame(s) > 33.3 ms (max 183.4 ms)"
+   ],
+   "frames": 614,
+   "p50": 33.3,
+   "p95": 49.9,
+   "p99": 50.1,
+   "p999": 183.4,
+   "max": 183.4,
+   "over33": 154,
+   "over50": 9,
+   "pctOver33": 25.08,
+   "pctOver50": 1.47,
+   "cpuP95": 34.1,
+   "cpuAvg": 26.42,
+   "gpuAvg": 27.69,
+   "mainCpuPerFrame": 27.88,
+   "callsPerFrame": 703,
+   "trisPerFrame": 1620213,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "pause",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 33.4 ms > 20 ms",
+    "9 frame(s) > 33.3 ms (max 33.4 ms)"
+   ],
+   "frames": 1177,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 33.4,
+   "p999": 33.4,
+   "max": 33.4,
+   "over33": 9,
+   "over50": 0,
+   "pctOver33": 0.76,
+   "pctOver50": 0,
+   "cpuP95": 19.5,
+   "cpuAvg": 8.31,
+   "gpuAvg": 7.91,
+   "mainCpuPerFrame": 9.41,
+   "callsPerFrame": 202,
+   "trisPerFrame": 578578,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "sheet",
+   "kwaliteit": "hoog",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 33.3 ms > 20 ms",
+    "3 frame(s) > 33.3 ms (max 33.5 ms)"
+   ],
+   "frames": 1187,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 33.3,
+   "p999": 33.4,
+   "max": 33.5,
+   "over33": 3,
+   "over50": 0,
+   "pctOver33": 0.25,
+   "pctOver50": 0,
+   "cpuP95": 15.2,
+   "cpuAvg": 4.88,
+   "gpuAvg": 8.55,
+   "mainCpuPerFrame": 5.99,
+   "callsPerFrame": 199,
+   "trisPerFrame": 586099,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "foot",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": true,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 133.3 ms > 20 ms",
+    "280 frame(s) > 33.3 ms (max 233.3 ms)"
+   ],
+   "frames": 280,
+   "p50": 66.7,
+   "p95": 100,
+   "p99": 133.3,
+   "p999": 233.3,
+   "max": 233.3,
+   "over33": 280,
+   "over50": 238,
+   "pctOver33": 100,
+   "pctOver50": 85,
+   "cpuP95": 90.2,
+   "cpuAvg": 65.35,
+   "gpuAvg": 46.63,
+   "mainCpuPerFrame": 70.53,
+   "callsPerFrame": 893,
+   "trisPerFrame": 1399747,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "ring",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.6 ms > 16.7 ms",
+    "p99 116.7 ms > 20 ms",
+    "308 frame(s) > 33.3 ms (max 166.7 ms)"
+   ],
+   "frames": 314,
+   "p50": 66.6,
+   "p95": 100,
+   "p99": 116.7,
+   "p999": 166.7,
+   "max": 166.7,
+   "over33": 308,
+   "over50": 200,
+   "pctOver33": 98.09,
+   "pctOver50": 63.69,
+   "cpuP95": 85.8,
+   "cpuAvg": 57.36,
+   "gpuAvg": 39.89,
+   "mainCpuPerFrame": 63.52,
+   "callsPerFrame": 493,
+   "trisPerFrame": 1171534,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "heli",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 133.3 ms > 20 ms",
+    "285 frame(s) > 33.3 ms (max 316.7 ms)"
+   ],
+   "frames": 353,
+   "p50": 50,
+   "p95": 100,
+   "p99": 133.3,
+   "p999": 316.7,
+   "max": 316.7,
+   "over33": 285,
+   "over50": 157,
+   "pctOver33": 80.74,
+   "pctOver50": 44.48,
+   "cpuP95": 90.7,
+   "cpuAvg": 48.86,
+   "gpuAvg": 33.66,
+   "mainCpuPerFrame": 55.78,
+   "callsPerFrame": 269,
+   "trisPerFrame": 1579915,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "a7",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.6 ms > 16.7 ms",
+    "p99 316.6 ms > 20 ms",
+    "743 frame(s) > 33.3 ms (max 900 ms)"
+   ],
+   "frames": 858,
+   "p50": 66.6,
+   "p95": 133.3,
+   "p99": 316.6,
+   "p999": 900,
+   "max": 900,
+   "over33": 743,
+   "over50": 557,
+   "pctOver33": 86.6,
+   "pctOver50": 64.92,
+   "cpuP95": 112.7,
+   "cpuAvg": 63.09,
+   "gpuAvg": 36.9,
+   "mainCpuPerFrame": 69.55,
+   "callsPerFrame": 411,
+   "trisPerFrame": 1064019,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "platteland",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 250 ms > 20 ms",
+    "559 frame(s) > 33.3 ms (max 433.4 ms)"
+   ],
+   "frames": 704,
+   "p50": 50,
+   "p95": 83.4,
+   "p99": 250,
+   "p999": 433.4,
+   "max": 433.4,
+   "over33": 559,
+   "over50": 267,
+   "pctOver33": 79.4,
+   "pctOver50": 37.93,
+   "cpuP95": 79.3,
+   "cpuAvg": 50.78,
+   "gpuAvg": 33.97,
+   "mainCpuPerFrame": 56.6,
+   "callsPerFrame": 357,
+   "trisPerFrame": 718374,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "spoor",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 416.6 ms > 20 ms",
+    "528 frame(s) > 33.3 ms (max 483.3 ms)"
+   ],
+   "frames": 566,
+   "p50": 66.7,
+   "p95": 133.4,
+   "p99": 416.6,
+   "p999": 483.3,
+   "max": 483.3,
+   "over33": 528,
+   "over50": 413,
+   "pctOver33": 93.29,
+   "pctOver50": 72.97,
+   "cpuP95": 123.9,
+   "cpuAvg": 70.86,
+   "gpuAvg": 43.81,
+   "mainCpuPerFrame": 79.22,
+   "callsPerFrame": 532,
+   "trisPerFrame": 1141560,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "varen",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 116.7 ms > 20 ms",
+    "626 frame(s) > 33.3 ms (max 416.7 ms)"
+   ],
+   "frames": 808,
+   "p50": 50,
+   "p95": 83.3,
+   "p99": 116.7,
+   "p999": 416.7,
+   "max": 416.7,
+   "over33": 626,
+   "over50": 197,
+   "pctOver33": 77.48,
+   "pctOver50": 24.38,
+   "cpuP95": 63.7,
+   "cpuAvg": 42.55,
+   "gpuAvg": 29.17,
+   "mainCpuPerFrame": 49.3,
+   "callsPerFrame": 310,
+   "trisPerFrame": 766932,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "wandel",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 83.3 ms > 16.7 ms",
+    "p99 533.4 ms > 20 ms",
+    "141 frame(s) > 33.3 ms (max 550.1 ms)"
+   ],
+   "frames": 145,
+   "p50": 83.3,
+   "p95": 483.4,
+   "p99": 533.4,
+   "p999": 550.1,
+   "max": 550.1,
+   "over33": 141,
+   "over50": 127,
+   "pctOver33": 97.24,
+   "pctOver50": 87.59,
+   "cpuP95": 488.3,
+   "cpuAvg": 128.1,
+   "gpuAvg": 52.72,
+   "mainCpuPerFrame": 138.21,
+   "callsPerFrame": 668,
+   "trisPerFrame": 1230855,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "staan",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.6 ms > 16.7 ms",
+    "p99 100 ms > 20 ms",
+    "399 frame(s) > 33.3 ms (max 316.7 ms)"
+   ],
+   "frames": 406,
+   "p50": 66.6,
+   "p95": 83.4,
+   "p99": 100,
+   "p999": 316.7,
+   "max": 316.7,
+   "over33": 399,
+   "over50": 251,
+   "pctOver33": 98.28,
+   "pctOver50": 61.82,
+   "cpuP95": 73.3,
+   "cpuAvg": 55.9,
+   "gpuAvg": 36.28,
+   "mainCpuPerFrame": 61.49,
+   "callsPerFrame": 654,
+   "trisPerFrame": 1593374,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "druk",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 166.6 ms > 20 ms",
+    "282 frame(s) > 33.3 ms (max 350.1 ms)"
+   ],
+   "frames": 283,
+   "p50": 66.7,
+   "p95": 83.4,
+   "p99": 166.6,
+   "p999": 350.1,
+   "max": 350.1,
+   "over33": 282,
+   "over50": 237,
+   "pctOver33": 99.65,
+   "pctOver50": 83.75,
+   "cpuP95": 80.8,
+   "cpuAvg": 64.81,
+   "gpuAvg": 43.13,
+   "mainCpuPerFrame": 70.54,
+   "callsPerFrame": 766,
+   "trisPerFrame": 1355428,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "nacht",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 100 ms > 20 ms",
+    "286 frame(s) > 33.3 ms (max 183.4 ms)"
+   ],
+   "frames": 286,
+   "p50": 66.7,
+   "p95": 83.4,
+   "p99": 100,
+   "p999": 183.4,
+   "max": 183.4,
+   "over33": 286,
+   "over50": 257,
+   "pctOver33": 100,
+   "pctOver50": 89.86,
+   "cpuP95": 80.8,
+   "cpuAvg": 64.99,
+   "gpuAvg": 44.34,
+   "mainCpuPerFrame": 69.61,
+   "callsPerFrame": 976,
+   "trisPerFrame": 1356549,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "regen",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 116.7 ms > 20 ms",
+    "292 frame(s) > 33.3 ms (max 166.8 ms)"
+   ],
+   "frames": 294,
+   "p50": 66.7,
+   "p95": 83.4,
+   "p99": 116.7,
+   "p999": 166.8,
+   "max": 166.8,
+   "over33": 292,
+   "over50": 237,
+   "pctOver33": 99.32,
+   "pctOver50": 80.61,
+   "cpuP95": 82.3,
+   "cpuAvg": 63.06,
+   "gpuAvg": 45.5,
+   "mainCpuPerFrame": 67.98,
+   "callsPerFrame": 958,
+   "trisPerFrame": 1503318,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "pause",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 66.7 ms > 20 ms",
+    "179 frame(s) > 33.3 ms (max 116.7 ms)"
+   ],
+   "frames": 616,
+   "p50": 33.3,
+   "p95": 50,
+   "p99": 66.7,
+   "p999": 116.7,
+   "max": 116.7,
+   "over33": 179,
+   "over50": 22,
+   "pctOver33": 29.06,
+   "pctOver50": 3.57,
+   "cpuP95": 50.4,
+   "cpuAvg": 28.04,
+   "gpuAvg": 18.14,
+   "mainCpuPerFrame": 32.31,
+   "callsPerFrame": 432,
+   "trisPerFrame": 853182,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "sheet",
+   "kwaliteit": "hoog",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 50 ms > 20 ms",
+    "76 frame(s) > 33.3 ms (max 100 ms)"
+   ],
+   "frames": 818,
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 50,
+   "p999": 100,
+   "max": 100,
+   "over33": 76,
+   "over50": 1,
+   "pctOver33": 9.29,
+   "pctOver50": 0.12,
+   "cpuP95": 39.5,
+   "cpuAvg": 17.12,
+   "gpuAvg": 12.73,
+   "mainCpuPerFrame": 24.29,
+   "callsPerFrame": 329,
+   "trisPerFrame": 705934,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "foot",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": true,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 66.7 ms > 20 ms",
+    "184 frame(s) > 33.3 ms (max 83.3 ms)"
+   ],
+   "frames": 628,
+   "p50": 33.3,
+   "p95": 50,
+   "p99": 66.7,
+   "p999": 83.3,
+   "max": 83.3,
+   "over33": 184,
+   "over50": 28,
+   "pctOver33": 29.3,
+   "pctOver50": 4.46,
+   "cpuP95": 40,
+   "cpuAvg": 27.1,
+   "gpuAvg": 24.51,
+   "mainCpuPerFrame": 29.6,
+   "callsPerFrame": 848,
+   "trisPerFrame": 1256602,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "ring",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 66.6 ms > 20 ms",
+    "84 frame(s) > 33.3 ms (max 66.7 ms)"
+   ],
+   "frames": 812,
+   "p50": 16.7,
+   "p95": 49.9,
+   "p99": 66.6,
+   "p999": 66.7,
+   "max": 66.7,
+   "over33": 84,
+   "over50": 15,
+   "pctOver33": 10.34,
+   "pctOver50": 1.85,
+   "cpuP95": 32.7,
+   "cpuAvg": 21.13,
+   "gpuAvg": 19.53,
+   "mainCpuPerFrame": 23.78,
+   "callsPerFrame": 328,
+   "trisPerFrame": 966616,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "heli",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 66.7 ms > 20 ms",
+    "117 frame(s) > 33.3 ms (max 233.4 ms)"
+   ],
+   "frames": 767,
+   "p50": 16.7,
+   "p95": 50,
+   "p99": 66.7,
+   "p999": 233.4,
+   "max": 233.4,
+   "over33": 117,
+   "over50": 29,
+   "pctOver33": 15.25,
+   "pctOver50": 3.78,
+   "cpuP95": 40.7,
+   "cpuAvg": 20.99,
+   "gpuAvg": 18.94,
+   "mainCpuPerFrame": 24.04,
+   "callsPerFrame": 240,
+   "trisPerFrame": 1421443,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "a7",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 66.8 ms > 20 ms",
+    "411 frame(s) > 33.3 ms (max 550 ms)"
+   ],
+   "frames": 1990,
+   "p50": 33.3,
+   "p95": 50.1,
+   "p99": 66.8,
+   "p999": 133.4,
+   "max": 550,
+   "over33": 411,
+   "over50": 119,
+   "pctOver33": 20.65,
+   "pctOver50": 5.98,
+   "cpuP95": 44.3,
+   "cpuAvg": 25.44,
+   "gpuAvg": 22.98,
+   "mainCpuPerFrame": 27.8,
+   "callsPerFrame": 445,
+   "trisPerFrame": 946643,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "platteland",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 50.1 ms > 20 ms",
+    "115 frame(s) > 33.3 ms (max 316.6 ms)"
+   ],
+   "frames": 1802,
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 50.1,
+   "p999": 166.7,
+   "max": 316.6,
+   "over33": 115,
+   "over50": 25,
+   "pctOver33": 6.38,
+   "pctOver50": 1.39,
+   "cpuP95": 29.7,
+   "cpuAvg": 18.71,
+   "gpuAvg": 17.64,
+   "mainCpuPerFrame": 20.32,
+   "callsPerFrame": 366,
+   "trisPerFrame": 630567,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "spoor",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 83.4 ms > 20 ms",
+    "373 frame(s) > 33.3 ms (max 183.4 ms)"
+   ],
+   "frames": 1340,
+   "p50": 33.3,
+   "p95": 66.6,
+   "p99": 83.4,
+   "p999": 133.4,
+   "max": 183.4,
+   "over33": 373,
+   "over50": 122,
+   "pctOver33": 27.84,
+   "pctOver50": 9.1,
+   "cpuP95": 45.3,
+   "cpuAvg": 26.17,
+   "gpuAvg": 26.5,
+   "mainCpuPerFrame": 28.17,
+   "callsPerFrame": 672,
+   "trisPerFrame": 1051133,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "varen",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 33.4 ms > 20 ms",
+    "87 frame(s) > 33.3 ms (max 283.3 ms)"
+   ],
+   "frames": 2005,
+   "p50": 16.7,
+   "p95": 33.4,
+   "p99": 33.4,
+   "p999": 50.1,
+   "max": 283.3,
+   "over33": 87,
+   "over50": 3,
+   "pctOver33": 4.34,
+   "pctOver50": 0.15,
+   "cpuP95": 21.2,
+   "cpuAvg": 16.06,
+   "gpuAvg": 14.83,
+   "mainCpuPerFrame": 17.43,
+   "callsPerFrame": 285,
+   "trisPerFrame": 592638,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "wandel",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 66.6 ms > 20 ms",
+    "125 frame(s) > 33.3 ms (max 150 ms)"
+   ],
+   "frames": 665,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 66.6,
+   "p999": 150,
+   "max": 150,
+   "over33": 125,
+   "over50": 7,
+   "pctOver33": 18.8,
+   "pctOver50": 1.05,
+   "cpuP95": 31.6,
+   "cpuAvg": 23.68,
+   "gpuAvg": 24.22,
+   "mainCpuPerFrame": 24.61,
+   "callsPerFrame": 616,
+   "trisPerFrame": 1256285,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "staan",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.2 ms > 16.7 ms",
+    "p99 50 ms > 20 ms",
+    "118 frame(s) > 33.3 ms (max 400 ms)"
+   ],
+   "frames": 968,
+   "p50": 33.2,
+   "p95": 33.4,
+   "p99": 50,
+   "p999": 400,
+   "max": 400,
+   "over33": 118,
+   "over50": 3,
+   "pctOver33": 12.19,
+   "pctOver50": 0.31,
+   "cpuP95": 29.5,
+   "cpuAvg": 22.74,
+   "gpuAvg": 20.97,
+   "mainCpuPerFrame": 23.9,
+   "callsPerFrame": 511,
+   "trisPerFrame": 1405992,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "druk",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 50 ms > 20 ms",
+    "179 frame(s) > 33.3 ms (max 66.7 ms)"
+   ],
+   "frames": 628,
+   "p50": 33.3,
+   "p95": 49.9,
+   "p99": 50,
+   "p999": 66.7,
+   "max": 66.7,
+   "over33": 179,
+   "over50": 5,
+   "pctOver33": 28.5,
+   "pctOver50": 0.8,
+   "cpuP95": 34.1,
+   "cpuAvg": 25.73,
+   "gpuAvg": 26.79,
+   "mainCpuPerFrame": 27.02,
+   "callsPerFrame": 556,
+   "trisPerFrame": 1221981,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "nacht",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 50.1 ms > 20 ms",
+    "174 frame(s) > 33.3 ms (max 66.7 ms)"
+   ],
+   "frames": 589,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 50.1,
+   "p999": 66.7,
+   "max": 66.7,
+   "over33": 174,
+   "over50": 9,
+   "pctOver33": 29.54,
+   "pctOver50": 1.53,
+   "cpuP95": 36.8,
+   "cpuAvg": 28.47,
+   "gpuAvg": 29.2,
+   "mainCpuPerFrame": 29.79,
+   "callsPerFrame": 808,
+   "trisPerFrame": 1255873,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "regen",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 50.1 ms > 20 ms",
+    "139 frame(s) > 33.3 ms (max 83.4 ms)"
+   ],
+   "frames": 600,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 50.1,
+   "p999": 83.4,
+   "max": 83.4,
+   "over33": 139,
+   "over50": 9,
+   "pctOver33": 23.17,
+   "pctOver50": 1.5,
+   "cpuP95": 33.5,
+   "cpuAvg": 26.6,
+   "gpuAvg": 28.81,
+   "mainCpuPerFrame": 27.98,
+   "callsPerFrame": 741,
+   "trisPerFrame": 1356789,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "pause",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "2 frame(s) > 33.3 ms (max 33.4 ms)"
+   ],
+   "frames": 1193,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.8,
+   "p999": 33.4,
+   "max": 33.4,
+   "over33": 2,
+   "over50": 0,
+   "pctOver33": 0.17,
+   "pctOver50": 0,
+   "cpuP95": 16.4,
+   "cpuAvg": 7.31,
+   "gpuAvg": 7.87,
+   "mainCpuPerFrame": 8.54,
+   "callsPerFrame": 150,
+   "trisPerFrame": 424624,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "sheet",
+   "kwaliteit": "vlot",
+   "throttle": 1,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "2 frame(s) > 33.3 ms (max 33.4 ms)"
+   ],
+   "frames": 1190,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.8,
+   "p999": 33.4,
+   "max": 33.4,
+   "over33": 2,
+   "over50": 0,
+   "pctOver33": 0.17,
+   "pctOver50": 0,
+   "cpuP95": 13.1,
+   "cpuAvg": 4.21,
+   "gpuAvg": 7.79,
+   "mainCpuPerFrame": 5.42,
+   "callsPerFrame": 147,
+   "trisPerFrame": 414327,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "foot",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": true,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 116.7 ms > 20 ms",
+    "296 frame(s) > 33.3 ms (max 250.1 ms)"
+   ],
+   "frames": 298,
+   "p50": 66.7,
+   "p95": 100,
+   "p99": 116.7,
+   "p999": 250.1,
+   "max": 250.1,
+   "over33": 296,
+   "over50": 223,
+   "pctOver33": 99.33,
+   "pctOver50": 74.83,
+   "cpuP95": 84.5,
+   "cpuAvg": 61.49,
+   "gpuAvg": 43.96,
+   "mainCpuPerFrame": 66.96,
+   "callsPerFrame": 834,
+   "trisPerFrame": 1215759,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "ring",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 116.7 ms > 20 ms",
+    "326 frame(s) > 33.3 ms (max 150 ms)"
+   ],
+   "frames": 361,
+   "p50": 50,
+   "p95": 83.4,
+   "p99": 116.7,
+   "p999": 150,
+   "max": 150,
+   "over33": 326,
+   "over50": 145,
+   "pctOver33": 90.3,
+   "pctOver50": 40.17,
+   "cpuP95": 70.1,
+   "cpuAvg": 49,
+   "gpuAvg": 36.95,
+   "mainCpuPerFrame": 55.36,
+   "callsPerFrame": 416,
+   "trisPerFrame": 942773,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "heli",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 116.6 ms > 20 ms",
+    "281 frame(s) > 33.3 ms (max 433.4 ms)"
+   ],
+   "frames": 397,
+   "p50": 50,
+   "p95": 83.4,
+   "p99": 116.6,
+   "p999": 433.4,
+   "max": 433.4,
+   "over33": 281,
+   "over50": 137,
+   "pctOver33": 70.78,
+   "pctOver50": 34.51,
+   "cpuP95": 77.4,
+   "cpuAvg": 42.47,
+   "gpuAvg": 33.41,
+   "mainCpuPerFrame": 50.12,
+   "callsPerFrame": 226,
+   "trisPerFrame": 1416429,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "a7",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50.1 ms > 16.7 ms",
+    "p99 350 ms > 20 ms",
+    "744 frame(s) > 33.3 ms (max 550 ms)"
+   ],
+   "frames": 851,
+   "p50": 50.1,
+   "p95": 133.3,
+   "p99": 350,
+   "p999": 550,
+   "max": 550,
+   "over33": 744,
+   "over50": 471,
+   "pctOver33": 87.43,
+   "pctOver50": 55.35,
+   "cpuP95": 120.4,
+   "cpuAvg": 63.31,
+   "gpuAvg": 38.96,
+   "mainCpuPerFrame": 70.02,
+   "callsPerFrame": 359,
+   "trisPerFrame": 902402,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "platteland",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 333.3 ms > 20 ms",
+    "563 frame(s) > 33.3 ms (max 483.4 ms)"
+   ],
+   "frames": 677,
+   "p50": 50,
+   "p95": 83.4,
+   "p99": 333.3,
+   "p999": 483.4,
+   "max": 483.4,
+   "over33": 563,
+   "over50": 247,
+   "pctOver33": 83.16,
+   "pctOver50": 36.48,
+   "cpuP95": 76.3,
+   "cpuAvg": 51.8,
+   "gpuAvg": 35.05,
+   "mainCpuPerFrame": 58.77,
+   "callsPerFrame": 319,
+   "trisPerFrame": 674695,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "spoor",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.6 ms > 16.7 ms",
+    "p99 183.3 ms > 20 ms",
+    "619 frame(s) > 33.3 ms (max 450 ms)"
+   ],
+   "frames": 659,
+   "p50": 66.6,
+   "p95": 116.7,
+   "p99": 183.3,
+   "p999": 450,
+   "max": 450,
+   "over33": 619,
+   "over50": 410,
+   "pctOver33": 93.93,
+   "pctOver50": 62.22,
+   "cpuP95": 109.7,
+   "cpuAvg": 59.79,
+   "gpuAvg": 42.25,
+   "mainCpuPerFrame": 67.85,
+   "callsPerFrame": 467,
+   "trisPerFrame": 948136,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "varen",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 116.7 ms > 20 ms",
+    "629 frame(s) > 33.3 ms (max 350.1 ms)"
+   ],
+   "frames": 800,
+   "p50": 50,
+   "p95": 83.3,
+   "p99": 116.7,
+   "p999": 350.1,
+   "max": 350.1,
+   "over33": 629,
+   "over50": 214,
+   "pctOver33": 78.63,
+   "pctOver50": 26.75,
+   "cpuP95": 61.3,
+   "cpuAvg": 42.49,
+   "gpuAvg": 29.42,
+   "mainCpuPerFrame": 49.74,
+   "callsPerFrame": 235,
+   "trisPerFrame": 663273,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "wandel",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 300 ms > 20 ms",
+    "293 frame(s) > 33.3 ms (max 650.1 ms)"
+   ],
+   "frames": 363,
+   "p50": 50,
+   "p95": 83.3,
+   "p99": 300,
+   "p999": 650.1,
+   "max": 650.1,
+   "over33": 293,
+   "over50": 131,
+   "pctOver33": 80.72,
+   "pctOver50": 36.09,
+   "cpuP95": 69.1,
+   "cpuAvg": 49.94,
+   "gpuAvg": 30.21,
+   "mainCpuPerFrame": 54.77,
+   "callsPerFrame": 435,
+   "trisPerFrame": 1025077,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "staan",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 50 ms > 16.7 ms",
+    "p99 100 ms > 20 ms",
+    "420 frame(s) > 33.3 ms (max 283.3 ms)"
+   ],
+   "frames": 437,
+   "p50": 50,
+   "p95": 83.3,
+   "p99": 100,
+   "p999": 283.3,
+   "max": 283.3,
+   "over33": 420,
+   "over50": 210,
+   "pctOver33": 96.11,
+   "pctOver50": 48.05,
+   "cpuP95": 71.4,
+   "cpuAvg": 52.77,
+   "gpuAvg": 34.72,
+   "mainCpuPerFrame": 57.08,
+   "callsPerFrame": 581,
+   "trisPerFrame": 1428518,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "druk",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 116.8 ms > 20 ms",
+    "296 frame(s) > 33.3 ms (max 166.7 ms)"
+   ],
+   "frames": 299,
+   "p50": 66.7,
+   "p95": 83.4,
+   "p99": 116.8,
+   "p999": 166.7,
+   "max": 166.7,
+   "over33": 296,
+   "over50": 239,
+   "pctOver33": 99,
+   "pctOver50": 79.93,
+   "cpuP95": 80.6,
+   "cpuAvg": 61.67,
+   "gpuAvg": 43.01,
+   "mainCpuPerFrame": 66.65,
+   "callsPerFrame": 697,
+   "trisPerFrame": 1270535,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "nacht",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.7 ms > 16.7 ms",
+    "p99 133.4 ms > 20 ms",
+    "302 frame(s) > 33.3 ms (max 200 ms)"
+   ],
+   "frames": 304,
+   "p50": 66.7,
+   "p95": 83.4,
+   "p99": 133.4,
+   "p999": 200,
+   "max": 200,
+   "over33": 302,
+   "over50": 222,
+   "pctOver33": 99.34,
+   "pctOver50": 73.03,
+   "cpuP95": 79.4,
+   "cpuAvg": 62.04,
+   "gpuAvg": 44.91,
+   "mainCpuPerFrame": 65.64,
+   "callsPerFrame": 900,
+   "trisPerFrame": 1265262,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "regen",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 66.6 ms > 16.7 ms",
+    "p99 133.3 ms > 20 ms",
+    "306 frame(s) > 33.3 ms (max 150.1 ms)"
+   ],
+   "frames": 307,
+   "p50": 66.6,
+   "p95": 83.4,
+   "p99": 133.3,
+   "p999": 150.1,
+   "max": 150.1,
+   "over33": 306,
+   "over50": 220,
+   "pctOver33": 99.67,
+   "pctOver50": 71.66,
+   "cpuP95": 84,
+   "cpuAvg": 61.3,
+   "gpuAvg": 42.46,
+   "mainCpuPerFrame": 65.03,
+   "callsPerFrame": 802,
+   "trisPerFrame": 1323710,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "pause",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p50 33.3 ms > 16.7 ms",
+    "p99 49.9 ms > 20 ms",
+    "83 frame(s) > 33.3 ms (max 50 ms)"
+   ],
+   "frames": 781,
+   "p50": 33.3,
+   "p95": 33.4,
+   "p99": 49.9,
+   "p999": 50,
+   "max": 50,
+   "over33": 83,
+   "over50": 0,
+   "pctOver33": 10.63,
+   "pctOver50": 0,
+   "cpuP95": 40.6,
+   "cpuAvg": 21.14,
+   "gpuAvg": 13.86,
+   "mainCpuPerFrame": 25.54,
+   "callsPerFrame": 246,
+   "trisPerFrame": 685452,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  },
+  {
+   "route": "sheet",
+   "kwaliteit": "vlot",
+   "throttle": 1.5,
+   "informatief": false,
+   "gehaald": false,
+   "schendingen": [
+    "p99 33.4 ms > 20 ms",
+    "26 frame(s) > 33.3 ms (max 33.5 ms)"
+   ],
+   "frames": 1091,
+   "p50": 16.7,
+   "p95": 33.3,
+   "p99": 33.4,
+   "p999": 33.4,
+   "max": 33.5,
+   "over33": 26,
+   "over50": 0,
+   "pctOver33": 2.38,
+   "pctOver50": 0,
+   "cpuP95": 29.4,
+   "cpuAvg": 10.18,
+   "gpuAvg": 9.28,
+   "mainCpuPerFrame": 18.29,
+   "callsPerFrame": 167,
+   "trisPerFrame": 525019,
+   "canvas": [
+    1904,
+    993
+   ],
+   "pr": 1
+  }
+ ],
+ "perRoute": [
+  {
+   "route": "foot",
+   "informatief": true,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 66.7 ms > 16.7 ms",
+    "High: p99 116.7 ms > 20 ms",
+    "High: 296 frame(s) > 33.3 ms (max 250.1 ms)",
+    "Ultra: p50 66.7 ms > 16.7 ms",
+    "Ultra: p99 133.3 ms > 20 ms",
+    "Ultra: 280 frame(s) > 33.3 ms (max 233.3 ms)"
+   ]
+  },
+  {
+   "route": "ring",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50 ms > 16.7 ms",
+    "High: p99 116.7 ms > 20 ms",
+    "High: 326 frame(s) > 33.3 ms (max 150 ms)",
+    "Ultra: p50 66.6 ms > 16.7 ms",
+    "Ultra: p99 116.7 ms > 20 ms",
+    "Ultra: 308 frame(s) > 33.3 ms (max 166.7 ms)"
+   ]
+  },
+  {
+   "route": "heli",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50 ms > 16.7 ms",
+    "High: p99 116.6 ms > 20 ms",
+    "High: 281 frame(s) > 33.3 ms (max 433.4 ms)",
+    "Ultra: p50 50 ms > 16.7 ms",
+    "Ultra: p99 133.3 ms > 20 ms",
+    "Ultra: 285 frame(s) > 33.3 ms (max 316.7 ms)"
+   ]
+  },
+  {
+   "route": "a7",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50.1 ms > 16.7 ms",
+    "High: p99 350 ms > 20 ms",
+    "High: 744 frame(s) > 33.3 ms (max 550 ms)",
+    "Ultra: p50 66.6 ms > 16.7 ms",
+    "Ultra: p99 316.6 ms > 20 ms",
+    "Ultra: 743 frame(s) > 33.3 ms (max 900 ms)"
+   ]
+  },
+  {
+   "route": "platteland",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50 ms > 16.7 ms",
+    "High: p99 333.3 ms > 20 ms",
+    "High: 563 frame(s) > 33.3 ms (max 483.4 ms)",
+    "Ultra: p50 50 ms > 16.7 ms",
+    "Ultra: p99 250 ms > 20 ms",
+    "Ultra: 559 frame(s) > 33.3 ms (max 433.4 ms)"
+   ]
+  },
+  {
+   "route": "spoor",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 66.6 ms > 16.7 ms",
+    "High: p99 183.3 ms > 20 ms",
+    "High: 619 frame(s) > 33.3 ms (max 450 ms)",
+    "Ultra: p50 66.7 ms > 16.7 ms",
+    "Ultra: p99 416.6 ms > 20 ms",
+    "Ultra: 528 frame(s) > 33.3 ms (max 483.3 ms)"
+   ]
+  },
+  {
+   "route": "varen",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50 ms > 16.7 ms",
+    "High: p99 116.7 ms > 20 ms",
+    "High: 629 frame(s) > 33.3 ms (max 350.1 ms)",
+    "Ultra: p50 50 ms > 16.7 ms",
+    "Ultra: p99 116.7 ms > 20 ms",
+    "Ultra: 626 frame(s) > 33.3 ms (max 416.7 ms)"
+   ]
+  },
+  {
+   "route": "wandel",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50 ms > 16.7 ms",
+    "High: p99 300 ms > 20 ms",
+    "High: 293 frame(s) > 33.3 ms (max 650.1 ms)",
+    "Ultra: p50 83.3 ms > 16.7 ms",
+    "Ultra: p99 533.4 ms > 20 ms",
+    "Ultra: 141 frame(s) > 33.3 ms (max 550.1 ms)"
+   ]
+  },
+  {
+   "route": "staan",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 50 ms > 16.7 ms",
+    "High: p99 100 ms > 20 ms",
+    "High: 420 frame(s) > 33.3 ms (max 283.3 ms)",
+    "Ultra: p50 66.6 ms > 16.7 ms",
+    "Ultra: p99 100 ms > 20 ms",
+    "Ultra: 399 frame(s) > 33.3 ms (max 316.7 ms)"
+   ]
+  },
+  {
+   "route": "druk",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 66.7 ms > 16.7 ms",
+    "High: p99 116.8 ms > 20 ms",
+    "High: 296 frame(s) > 33.3 ms (max 166.7 ms)",
+    "Ultra: p50 66.7 ms > 16.7 ms",
+    "Ultra: p99 166.6 ms > 20 ms",
+    "Ultra: 282 frame(s) > 33.3 ms (max 350.1 ms)"
+   ]
+  },
+  {
+   "route": "nacht",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 66.7 ms > 16.7 ms",
+    "High: p99 133.4 ms > 20 ms",
+    "High: 302 frame(s) > 33.3 ms (max 200 ms)",
+    "Ultra: p50 66.7 ms > 16.7 ms",
+    "Ultra: p99 100 ms > 20 ms",
+    "Ultra: 286 frame(s) > 33.3 ms (max 183.4 ms)"
+   ]
+  },
+  {
+   "route": "regen",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 66.6 ms > 16.7 ms",
+    "High: p99 133.3 ms > 20 ms",
+    "High: 306 frame(s) > 33.3 ms (max 150.1 ms)",
+    "Ultra: p50 66.7 ms > 16.7 ms",
+    "Ultra: p99 116.7 ms > 20 ms",
+    "Ultra: 292 frame(s) > 33.3 ms (max 166.8 ms)"
+   ]
+  },
+  {
+   "route": "pause",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p50 33.3 ms > 16.7 ms",
+    "High: p99 49.9 ms > 20 ms",
+    "High: 83 frame(s) > 33.3 ms (max 50 ms)",
+    "Ultra: p50 33.3 ms > 16.7 ms",
+    "Ultra: p99 66.7 ms > 20 ms",
+    "Ultra: 179 frame(s) > 33.3 ms (max 116.7 ms)"
+   ]
+  },
+  {
+   "route": "sheet",
+   "informatief": false,
+   "gehaald": false,
+   "gehaaldZonderThrottle": false,
+   "schendingen": [
+    "High: p99 33.4 ms > 20 ms",
+    "High: 26 frame(s) > 33.3 ms (max 33.5 ms)",
+    "Ultra: p99 50 ms > 20 ms",
+    "Ultra: 76 frame(s) > 33.3 ms (max 100 ms)"
+   ]
+  }
+ ],
+ "samenvatting": {
+  "referentieThrottle": 1.5,
+  "routes": 13,
+  "gehaald": 0,
+  "gehaaldZonderThrottle": 0,
+  "zonderThrottleGemeten": 13,
+  "doelGehaald": false,
+  "blokkerend": false
+ },
+ "waarschuwingen": [
+  "hoog x1: canvas 1904x993 is 91% van 1920x1080: GPU-last iets te optimistisch",
+  "hoog x1.5: canvas 1904x993 is 91% van 1920x1080: GPU-last iets te optimistisch",
+  "vlot x1: canvas 1904x993 is 91% van 1920x1080: GPU-last iets te optimistisch",
+  "vlot x1.5: canvas 1904x993 is 91% van 1920x1080: GPU-last iets te optimistisch"
+ ],
+ "meta": {
+  "datum": "2026-12-16T18:38:17.496Z",
+  "commit": "db8e09020",
+  "gameDir": "desktop/build/game",
+  "machine": {
+   "cpu": "11th Gen Intel(R) Core(TM) i7-11700KF @ 3.60GHz",
+   "cpus": 16,
+   "memGB": 17
+  },
+  "runs": [
+   {
+    "naam": "doel-hoog-x1",
+    "kwaliteit": "hoog",
+    "throttle": 1,
+    "andereElectron": {
+     "aantal": 0,
+     "pids": []
+    },
+    "stil": {
+     "ok": true,
+     "cpu": 8.9,
+     "pogingen": 1
+    },
+    "exit": 0,
+    "seconden": 490
+   },
+   {
+    "naam": "doel-hoog-x1_5",
+    "kwaliteit": "hoog",
+    "throttle": 1.5,
+    "andereElectron": {
+     "aantal": 0,
+     "pids": []
+    },
+    "stil": {
+     "ok": true,
+     "cpu": 0.9,
+     "pogingen": 1
+    },
+    "exit": 0,
+    "seconden": 530
+   },
+   {
+    "naam": "doel-vlot-x1",
+    "kwaliteit": "vlot",
+    "throttle": 1,
+    "andereElectron": {
+     "aantal": 0,
+     "pids": []
+    },
+    "stil": {
+     "ok": true,
+     "cpu": 1.8,
+     "pogingen": 1
+    },
+    "exit": 0,
+    "seconden": 498
+   },
+   {
+    "naam": "doel-vlot-x1_5",
+    "kwaliteit": "vlot",
+    "throttle": 1.5,
+    "andereElectron": {
+     "aantal": 0,
+     "pids": []
+    },
+    "stil": {
+     "ok": true,
+     "cpu": 2.5,
+     "pogingen": 1
+    },
+    "exit": 0,
+    "seconden": 521
+   }
+  ]
+ }
+}
