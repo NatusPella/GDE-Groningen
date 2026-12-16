@@ -193,6 +193,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   console.error('[perf-mark] start ' + name + ' ' + Date.now());
   if (window.__hitch) window.__hitch.reset();
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
+  if (window.__frameBudget) window.__frameBudget.reset(); // ADR 0074
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));
   if ((window.__perfHeapProf || '').split(',').includes(name)) console.log('[heapprof] ' + Math.min(DURR - 2000, 15000) + (window.__perfHeapAll ? '' : ' live'));
   const canvasFrames0 = SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null;
@@ -219,6 +220,7 @@ async function run(name, setup, move, teardown, opts = {}) {
     const hs = window.__hitch.summary();
     out.hitch = { sections: hs.sections, peaks: hs.peaks, over50: hs.over50, over100: hs.over100, slow: hs.slow.slice(0, 25), programs: hs.programs.slice(0, 20).map((q) => q.name) };
   }
+  if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0074: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
   if (window.__perfDiag) { out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }

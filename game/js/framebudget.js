@@ -35,7 +35,7 @@ export const SYSTEM_INFO = Object.freeze({
 // Gemiddelde ms werk per frame per systeem. De som blijft <= FRAME_BUDGET_MS (de test keurt dat). Herkomst en waar de stand
 // nu staat: docs/PERF-FRAMEBUDGET-16-12.md. 'other' heeft geen budget: een sectie zonder systeem hoort in LABELS.
 export const BUDGET_MS = Object.freeze({
-  render: 4.5, vehicles: 1.0, traffic: 1.5, streaming: 2.5, physics: 1.0, audio: 0.5, hud: 1.0, network: 0.5, ai: 1.0, ui: 0.5, other: 0,
+  render: 5.5, vehicles: 1.0, traffic: 1.2, streaming: 2.5, physics: 0.8, audio: 0.3, hud: 1.0, network: 0.2, ai: 0.9, ui: 0.6, other: 0,
 });
 
 // Sectielabel (probe.mark) -> systeem. De eerste treffer wint; 'x*' is een voorvoegsel. 'frame' en 'gl:*' tellen nooit mee.

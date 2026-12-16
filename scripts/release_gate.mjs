@@ -287,6 +287,16 @@ async function fasePerf(ctx) {
   if (ctx.updateBaseline) args.push('--update');
   const r = await runStep('perf-gate', process.execPath, args, { ms: 5 * 60e3, logDir: d });
   const status = r.code === 0 ? 'PASS' : r.code === 3 ? 'SKIP' : 'FAIL';
+  // ADR 0074: het budgetrapport per deelsysteem naast de norm; nog NIET blokkerend (een fout hier verandert de uitslag niet)
+  let budgetTekst = '';
+  try {
+    const br = await runStep('budget-report', process.execPath, ['scripts/perf/budget_report.mjs', ...json, `--out=${d}`], { ms: 2 * 60e3, logDir: d });
+    if (br.code === 0 && fs.existsSync(path.join(d, 'budget-report.json'))) {
+      const rep = JSON.parse(fs.readFileSync(path.join(d, 'budget-report.json'), 'utf8'));
+      const routes = Object.values(rep.runs || {}).flatMap((x) => Object.values(x));
+      budgetTekst = `; budgetrapport (niet blokkerend): ${routes.filter((x) => x.over.length).length} van ${routes.length} routes met een systeem boven budget, zie ${path.join(d, 'budget-report.txt')}`;
+    }
+  } catch { /* geen rapport: geen gevolg voor de uitslag */ }
   // Tijdelijk herijkte routes (geel) mogen niet stilzwijgend groen worden: noem ze in het detail.
   let herijkt = '';
   try {
@@ -294,7 +304,7 @@ async function fasePerf(ctx) {
     const namen = Object.entries(rep.routes || {}).filter(([, v]) => v && v.status === 'herijkt').map(([n]) => `${n} (${(rep.tijdelijkeNormen && rep.tijdelijkeNormen[n] && rep.tijdelijkeNormen[n].issue) || '?'})`);
     if (namen.length) herijkt = `; GEEL, tijdelijk herijkt: ${namen.join(', ')}`;
   } catch { /* geen rapport: de gate zelf meldt dat */ }
-  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail: r.code === 0 ? `${json.length} perf-run(s) binnen norm en baseline${herijkt}${voorcontrole ? `; ${voorcontrole.tekst}` : ''}` : MELDING(r), log: d, rust: Boolean(voorcontrole && voorcontrole.ok) };
+  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail: r.code === 0 ? `${json.length} perf-run(s) binnen norm en baseline${herijkt}${budgetTekst}${voorcontrole ? `; ${voorcontrole.tekst}` : ''}` : MELDING(r), log: d, rust: Boolean(voorcontrole && voorcontrole.ok) };
 }
 
 function leesVisualSets() {

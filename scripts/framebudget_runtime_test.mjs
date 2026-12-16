@@ -51,7 +51,7 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   ok(s.frames === 1, 'een frame geteld');
   ok(near(s.systems.render.avgMs, 3) && near(s.systems.traffic.avgMs, 2) && near(s.systems.other.avgMs, 1), 'ms per systeem');
   ok(s.workAvgMs === 10 && s.workP95Ms === 11, 'werktijd uit de klok en p95 uit het histogram', [s.workAvgMs, s.workP95Ms]);
-  ok(s.systems.render.overFrames === 0 && s.systems.traffic.overFrames === 1 && near(s.systems.traffic.overMs, 0.5), 'overschrijding geteld (traffic 2 > 1,5)', s.systems.traffic);
+  ok(s.systems.render.overFrames === 0 && s.systems.traffic.overFrames === 1 && near(s.systems.traffic.overMs, 2 - BUDGET_MS.traffic), 'overschrijding geteld (traffic 2 > budget)', s.systems.traffic);
   ok(s.systems.other.overFrames === 0, 'other kan niet overschrijden (geen budget)');
   ok(s.workOverFrames === 0 && s.wallAvgMs === 17, 'frame binnen budget; wandklok gemeld');
   t = 200; fb.begin(); t = 220; fb.end(); // 20 ms > 14
@@ -92,7 +92,7 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   t = 0; fb.begin(); t = 5; fb.end(); // actief
   t = 10; fb.begin();
   ok(fb.active() && fb.canRun(SYS.ui, 0.2), 'binnen budget mag het');
-  fb.add(SYS.ui, 0.5);
+  fb.add(SYS.ui, BUDGET_MS.ui);
   ok(!fb.canRun(SYS.ui, 0.1), 'ui-budget op: mag niet');
   ok(fb.canRun(SYS.ai, 0.5), 'een ander systeem is niet geraakt');
   ok(fb.remaining(SYS.ui) === 0, 'remaining is 0 als het budget op is');
