@@ -389,9 +389,9 @@ export const BIBLE = [
     hobbies: ["gras","lijnen trekken"], traits: ["nuchter","koppig","trots op zijn veld"], tagline: "Niet op het gras.",
     want: "dat niemand het gras platloopt, ook de Commissie niet", need: "n.v.t.", fear: "dat er een kraam op zijn veld komt", habits: ["Niet op het gras."],
     dialect: "Gronings (niveau 1)", rhythm: "kort, droog", phrases: ["Niet op het gras."],
-    voiceTag: "nieuwe stem nog te kiezen (docs/verhaal/TTS-NIEUW-16-12-stad.md)", look: "oranje hesje, pet, lijnenwagen", outfitRole: 'sporter', outfitByAct: stays("vast: oranje hesje en pet"),
+    voice: 'Algenib', voiceTag: "nuchtere, kortaffe oudere man; stem Algenib (tts_cast.mjs, STAD_CAST)", look: "oranje hesje, pet, lijnenwagen", outfitRole: 'sporter', outfitByAct: stays("vast: oranje hesje en pet"),
     firstStep: "h3-euroborg", lastStep: "h3-euroborg", introducedBy: "Tessa leest het bord bij de Euroborg (H3)", storyRole: "de terreinknecht van de Euroborg: maait het vrijgehouden gras voor een kraam die er niet is en wijst naar dezelfde stempel van de Commissie",
-    mapLink: "de Euroborg", canonNotes: "Zelf bepaald 16-12 (epic 1383: Euroborg-terreinknecht). Verzonnen persoon en club; het stadion zelf is een echte plek.", canon: [] }),
+    mapLink: "de Euroborg", canonNotes: "Zelf bepaald 16-12 (#1383: Euroborg-terreinknecht). Verzonnen persoon en club; het stadion zelf is een echte plek.", canon: [] }),
   card({
     ...NEW, speakerKey: "wobbe", id: "wobbe_reitsma", tier: 'cameo', name: "Wobbe Reitsma", nick: "de schipper van de Zwaluw", aliases: ["Wobbe Reitsma", "Wobbe"], age: 68, pronoun: "hij",
     homePlace: "Grunn, de Oosterhaven", homeAddress: "een woonboot aan de Oosterhaven (verzonnen)", household: "alleen", homeByAct: stays("altijd de Oosterhaven"),
@@ -399,7 +399,7 @@ export const BIBLE = [
     hobbies: ["schilderen","varen"], traits: ["rustig","eigenwijs","vrolijk"], tagline: "Het idee is dat je terugkomt.",
     want: "dat zijn steiger van hem blijft", need: "n.v.t.", fear: "dat de Zwaluw ergens aankomt en niet meer weg mag", habits: ["Schildert de naam elke zomer opnieuw."],
     dialect: "Gronings (niveau 1)", rhythm: "rustig, droog", phrases: ["Het idee is dat je terugkomt."],
-    voiceTag: "nieuwe stem nog te kiezen (docs/verhaal/TTS-NIEUW-16-12-stad.md)", look: "blauwe muts, trui, verfkwast", outfitRole: 'voetganger', outfitByAct: stays("vast: blauwe muts en trui"),
+    voice: 'Zubenelgenubi', voiceTag: "rustige, droge oudere schipper; stem Zubenelgenubi (tts_cast.mjs, STAD_CAST)", look: "blauwe muts, trui, verfkwast", outfitRole: 'voetganger', outfitByAct: stays("vast: blauwe muts en trui"),
     firstStep: "h3-oosterhaven", lastStep: "h3-oosterhaven", introducedBy: "Tammo ziet de rondvaartboot aan de Oosterhaven (H3)", storyRole: "de schipper van de Zwaluw: zijn steiger is sinds vorige week van de Commissie; wijst naar dezelfde stempel en vaart hen later gratis rond",
-    mapLink: "de Oosterhaven", canonNotes: "Zelf bepaald 16-12 (epic 1383: Oosterhaven). Verzonnen persoon en boot; de plek is echt.", canon: [] }),
+    mapLink: "de Oosterhaven", canonNotes: "Zelf bepaald 16-12 (#1383: Oosterhaven). Verzonnen persoon en boot; de plek is echt.", canon: [] }),
 ];

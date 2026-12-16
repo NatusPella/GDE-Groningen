@@ -581,8 +581,8 @@ TAMMO: Dat is toch het idee van een rondvaart? [NIEUW]
 WOBBE: Het idee is dat je terugkomt, aan een steiger. En die steiger is sinds vorige week van de Commissie. [NIEUW]
 TESSA: Alweer de Commissie. [NIEUW]
 (regie: hij wijst met de kwast naar een bordje op de steiger. Eronder hangt dezelfde stempel.)
-WOBBE: Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld. [NIEUW]
-TAMMO: Dezelfde stempel als op de Vismarkt en bij de Euroborg. [NIEUW]
+WOBBE: Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las. [NIEUW]
+TAMMO: Dezelfde stempel. Vismarkt, Euroborg, nu hier. [NIEUW]
 WOBBE: Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen. [NIEUW]
 
 ## [N8] Een avond bij Oma – Stad, Noorderhaven – logeerkamer

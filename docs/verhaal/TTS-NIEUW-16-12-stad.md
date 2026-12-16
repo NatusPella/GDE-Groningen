@@ -34,6 +34,6 @@ Door de bouw genoteerd, niet ingesproken: er is geen audio gegenereerd (geen TTS
 | h3-oosterhaven#4 | Tammo | Dat is toch het idee van een rondvaart? | droog, kort |
 | h3-oosterhaven#5 | Wobbe Reitsma | Het idee is dat je terugkomt, aan een steiger. En die steiger is sinds vorige week van de Commissie. | rustig, droog, licht Gronings |
 | h3-oosterhaven#6 | Tessa | Alweer de Commissie. | vlot, ad rem |
-| h3-oosterhaven#7 | Wobbe Reitsma | Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld. | rustig, droog, licht Gronings |
-| h3-oosterhaven#8 | Tammo | Dezelfde stempel als op de Vismarkt en bij de Euroborg. | droog, kort |
+| h3-oosterhaven#7 | Wobbe Reitsma | Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las. | rustig, droog, licht Gronings |
+| h3-oosterhaven#8 | Tammo | Dezelfde stempel. Vismarkt, Euroborg, nu hier. | droog, kort |
 | h3-oosterhaven#9 | Wobbe Reitsma | Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen. | rustig, droog, licht Gronings |

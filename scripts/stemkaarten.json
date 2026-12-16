@@ -127,6 +127,8 @@
     { "id": "sipke", "naam": "Sipke, wadgids", "opname": "Sipke", "leeftijd": 57, "geslacht": "m", "dialect": "1", "rol": "wadgids vanaf Pieterburen", "stijl": ["traag", "rustig", "zeker"], "stem": "Zubenelgenubi", "eerst": "H9",
       "proef": [{ "tekst": "Volgens mij gaan jullie het wad op." }, { "tekst": "Volgens mij heeft hij gelijk gehad." }] },
     { "id": "egbert", "naam": "Egbert, dijkgraaf", "opname": "Egbert", "leeftijd": 66, "geslacht": "m", "dialect": "1", "rol": "dijkgraaf bij de zeedijk van Uithuizen", "stijl": ["bedaard", "plechtig", "rustig"], "stem": "Sadachbia", "eerst": "H9",
-      "proef": [{ "tekst": "Truus, dat zijn de nieuwe jongelui." }, { "tekst": "Ik beheer de dijk." }] }
+      "proef": [{ "tekst": "Truus, dat zijn de nieuwe jongelui." }, { "tekst": "Ik beheer de dijk." }] },
+  { "id": "siebe_lubbers", "naam": "Siebe Lubbers, terreinknecht", "opname": "Siebe Lubbers", "leeftijd": 66, "geslacht": "m", "dialect": "1", "rol": "terreinknecht van de Euroborg, maait het vrijgehouden gras", "stijl": ["nuchter", "kortaf", "koppig"], "stem": "Algenib", "eerst": "H3", "onderscheid": "gravelachtig en kortaf, maximaal een zin per beurt; Hayo Prins (Algenib) is plechtig en luid, de notaris formeel", "proef": [{"tekst": "Niet op het gras. Ook niet als je er mooi bij kijkt."}, {"tekst": "Het is altijd iemand met een stempel."}]},
+  { "id": "wobbe_reitsma", "naam": "Wobbe Reitsma, schipper", "opname": "Wobbe Reitsma", "leeftijd": 68, "geslacht": "m", "dialect": "1", "rol": "schipper van de Zwaluw in de Oosterhaven", "stijl": ["rustig", "droog", "bedaard"], "stem": "Zubenelgenubi", "eerst": "H3", "onderscheid": "rustig en luchtig, een droge grap per beurt; Sipke (Zubenelgenubi) is een traag sprekende wadgids op het wad", "proef": [{"tekst": "Pas op, het is nat. De verf, en meestal ook de schipper."}, {"tekst": "De Zwaluw. Zevenentwintig jaar op de Diepenring en nog nooit ergens aangekomen."}]}
   ]
 }

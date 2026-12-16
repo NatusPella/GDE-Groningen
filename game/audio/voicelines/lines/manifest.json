@@ -52859,16 +52859,16 @@
 "src": "anita/alweer_de_commissie_cbffaa5e.mp3",
 "dur": 1.89
 },
-"Wobbe Reitsma|Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.": {
-"src": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_84507125.mp3",
-"dur": 4.36
-},
-"Tammo|Dezelfde stempel als op de Vismarkt en bij de Euroborg.": {
-"src": "tammo/dezelfde_stempel_als_op_de_vis_3e810a24.mp3",
-"dur": 2.98
-},
 "Wobbe Reitsma|Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen.": {
 "src": "wobbe_reitsma/dan_weet_je_meer_dan_de_gemeen_cbda4247.mp3",
 "dur": 5.18
+},
+"Wobbe Reitsma|Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las.": {
+"src": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_c7a76637.mp3",
+"dur": 4.09
+},
+"Tammo|Dezelfde stempel. Vismarkt, Euroborg, nu hier.": {
+"src": "tammo/dezelfde_stempel_vismarkt_euro_2ba32ca1.mp3",
+"dur": 3.64
 }
 }

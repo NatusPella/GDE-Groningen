@@ -208,9 +208,9 @@
   "file": "anita/alweer_de_commissie_cbffaa5e.mp3"
  },
  {
-  "key": "Wobbe Reitsma|Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.",
+  "key": "Wobbe Reitsma|Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las.",
   "speaker": "Wobbe Reitsma",
-  "text": "Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.",
+  "text": "Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las.",
   "area": "h3-oosterhaven",
   "out": "lines",
   "lang": "nl",
@@ -218,12 +218,12 @@
   "who": "schipper van de Zwaluw in de Oosterhaven, rustig en droog",
   "tag": "rustig, droog",
   "style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
-  "file": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_84507125.mp3"
+  "file": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_c7a76637.mp3"
  },
  {
-  "key": "Tammo|Dezelfde stempel als op de Vismarkt en bij de Euroborg.",
+  "key": "Tammo|Dezelfde stempel. Vismarkt, Euroborg, nu hier.",
   "speaker": "Tammo",
-  "text": "Dezelfde stempel als op de Vismarkt en bij de Euroborg.",
+  "text": "Dezelfde stempel. Vismarkt, Euroborg, nu hier.",
   "area": "h3-oosterhaven",
   "out": "lines",
   "lang": "nl",
@@ -231,7 +231,7 @@
   "who": "jonge Nederlandse man, droog en deadpan",
   "tag": "droog, kort",
   "style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
-  "file": "tammo/dezelfde_stempel_als_op_de_vis_3e810a24.mp3"
+  "file": "tammo/dezelfde_stempel_vismarkt_euro_2ba32ca1.mp3"
  },
  {
   "key": "Wobbe Reitsma|Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen.",

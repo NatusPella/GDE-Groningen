@@ -10,6 +10,7 @@ import { BUILD_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
+  'homeplans.js': 'verhaal pakket D (#1372): het plan van de hoeve en het museum als pure gegevens en geometrie naast flatbuilding.js; de aansluiting op home3d.js vraagt een beeldronde (scripts/homeplans_test.mjs)',
   'flatbuilding.js': 'woontorens (#1556): gebouwmodel en voetafdruk als pure logica voor de audit en tests; home.js leest alleen homefootprint.js (docs/FLATS-ONTWERP.md)',
   'startschermen.js': 'S14 (#1595, #1615): het plan voor hoogstens twee keuzeschermen bij de start als pure gegevens; de aansluiting op startscreen.js vraagt een beeldronde (scripts/startschermen_test.mjs, docs/BESLUITEN-0.72.md)',
   'wantedwhyicon.js': 'S14 (#1675): het waarom van een ster als icoon en de sterstanden als pure gegevens; het tekenen naast de politiekaart vraagt een beeldronde (scripts/wantedwhyicon_test.mjs)',

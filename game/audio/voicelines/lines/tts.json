@@ -96393,17 +96393,6 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-11"
 },
-"Tammo|Dezelfde stempel als op de Vismarkt en bij de Euroborg.": {
-"src": "tammo/dezelfde_stempel_als_op_de_vis_3e810a24.mp3",
-"model": "google/gemini-3.8-flash-lite-tts",
-"via": "litellm",
-"lang": "nl",
-"voice": "Orus",
-"input": "Dezelfde stempel als op de Vismarkt en bij de Euroborg.",
-"style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
-"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
-"date": "2026-12-16"
-},
 "Tammo|Dezelfde stempel als op de Vismarkt.": {
 "src": "tammo/dezelfde_stempel_als_op_de_vis_ad76946c.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -96411,6 +96400,17 @@
 "lang": "nl",
 "voice": "Orus",
 "input": "Dezelfde stempel als op de Vismarkt.",
+"style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
+"date": "2026-12-16"
+},
+"Tammo|Dezelfde stempel. Vismarkt, Euroborg, nu hier.": {
+"src": "tammo/dezelfde_stempel_vismarkt_euro_2ba32ca1.mp3",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "nl",
+"voice": "Orus",
+"input": "Dezelfde stempel. Vismarkt, Euroborg, nu hier.",
 "style": "spoken in standard Dutch, clear, without a regional accent; jonge Nederlandse man, droog en deadpan. Tone: droog, kort.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
@@ -138149,13 +138149,13 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"
 },
-"Wobbe Reitsma|Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.": {
-"src": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_84507125.mp3",
+"Wobbe Reitsma|Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las.": {
+"src": "wobbe_reitsma/ik_heb_een_pas_van_de_gemeente_c7a76637.mp3",
 "model": "google/gemini-3.8-flash-lite-tts",
 "via": "litellm",
 "lang": "nl",
 "voice": "Zubenelgenubi",
-"input": "Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld.",
+"input": "Ik heb een pas van de gemeente. Gestempeld, zonder dat iemand hem las.",
 "style": "spoken in standard Dutch, clear, without a regional accent; schipper van de Zwaluw in de Oosterhaven, rustig en droog. Tone: rustig, droog.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass),asetnsamples=n=1152 -ac 1 -ar 24000 -b:a 48k mp3",
 "date": "2026-12-16"

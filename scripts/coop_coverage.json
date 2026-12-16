@@ -2488,6 +2488,10 @@
  ],
  "nietCoopRelevant": [
   {
+   "glob": "homeplans",
+   "reden": "0.72 #1372: pure plattegrond van de hoeve en het museum als thuis; elke speler betreedt zijn eigen woning lokaal, er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
    "glob": "startschermen",
    "reden": "0.72 #1595 #1615: puur model van de keuzeschermen bij de start; de keuze is lokaal en wat na Samen komt (naam, toestemming, sessie) blijft de Samen-stroom van launchchoice.js, geen bericht en geen hostrecht."
   },
