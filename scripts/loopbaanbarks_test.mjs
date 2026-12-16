@@ -61,12 +61,12 @@ check('geen beginformule van meer dan acht zinnen', herhaald.length === 0, JSON.
   check('kiesBark verdraagt een NaN uit rnd', typeof kiesBark(nieuweBarkState(), 'bus', 2, () => NaN) === 'string');
 }
 
-// De stem: de eerste zes zinnen per set zijn ingesproken; met een testclip in de lookup wordt hij afgespeeld, anders blijft het stil.
+// De stem: alle zinnen per set zijn ingesproken; met een testclip in de lookup wordt hij afgespeeld, anders blijft het stil.
 {
   const gespeeld = [];
   const speel = (src, dur, kl) => gespeeld.push({ src, dur, kl });
-  const zin = barkSet('bus', 4)[0], stil = barkSet('bus', 4)[GESPROKEN_PER_SET];
-  check('de eerste zin is ingesproken, de zevende niet', isGesproken('bus', 4, zin) && !isGesproken('bus', 4, stil));
+  const zin = barkSet('bus', 4)[0], stil = 'Een zin die in geen enkele set staat.';
+  check('de eerste zin is ingesproken, een zin buiten de set niet', isGesproken('bus', 4, zin) && !isGesproken('bus', 4, stil));
   check('met een testclip speelt de stem af (Tammo)', spreekBark({ anita: false, vak: 'bus', niveau: 4, tekst: zin, lookup: (wie, t) => (wie === 'Tammo' && t === zin ? { src: 'testclip.mp3', dur: 1.5 } : null), speel }) && gespeeld.length === 1 && gespeeld[0].src === 'testclip.mp3' && gespeeld[0].kl === 'react');
   check('Tessa vraagt de opname van Anita', spreekBark({ anita: true, vak: 'bus', niveau: 4, tekst: zin, lookup: (wie) => (wie === 'Anita' ? { src: 'a.mp3', dur: 1 } : null), speel }) && gespeeld.length === 2);
   check('zonder opname in de manifest blijft het stil', spreekBark({ anita: false, vak: 'bus', niveau: 4, tekst: zin, lookup: () => null, speel }) === false && gespeeld.length === 2);
