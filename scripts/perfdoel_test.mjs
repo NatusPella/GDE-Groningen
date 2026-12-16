@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DOEL, doelStats, doelSchendingen, beoordeelRoute, maakRapport, rapportMarkdown, REFERENTIE_THROTTLE } from './perf/perfdoel_rules.mjs';
+import { DOEL, doelStats, doelSchendingen, beoordeelRoute, maakRapport, rapportMarkdown, compacteTabel, REFERENTIE_THROTTLE } from './perf/perfdoel_rules.mjs';
 import { presetVoor, runNaam, neemSlot } from './perf/perfdoel.mjs';
 
 let fails = 0;
@@ -45,6 +45,9 @@ ok(w.waarschuwingen.some((x) => /andere Electron/.test(x)) && w.waarschuwingen.s
 ok(maakRapport([run('vlot', 1, { latentie: { kind: 'latency', msP50: 40 }, kapot: { error: 'x' } })]).rijen.length === 0, 'losse metingen en fouten geven geen rij');
 const md = rapportMarkdown(rap);
 ok(/doel NIET gehaald/.test(md) && /\| a7 \| NEE \| ja \|/.test(md) && /High/.test(md) && /Ultra/.test(md), 'markdown', md.slice(0, 600));
+
+const ct = compacteTabel(rap);
+ok(ct.includes('| a7 | 16.7 / 17.0 / 33 (0.0%)') && ct.includes('High 1.5x') && ct.includes('foot (inf.)'), 'compacte tabel', ct);
 
 // presets en namen
 ok(/quality:hoog/.test(presetVoor('vlot')) && /autoResolution:false/.test(presetVoor('vlot')) && /resolution:1,/.test(presetVoor('hoog')) && /drawDistance:heelver/.test(presetVoor('hoog')), 'High en Ultra: vaste resolutie', presetVoor('hoog'));

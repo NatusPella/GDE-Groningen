@@ -151,3 +151,20 @@ export function rapportMarkdown(rapport, { titel = 'Prestatiedoel gemiddelde Ste
 }
 
 export const _intern = { r1 };
+
+/** Compacte tabel: een regel per route, per kwaliteit en throttle "p50/p99/max (% > 33,3 ms)". Voor docs en issues. */
+export function compacteTabel(rapport) {
+  const kolommen = [];
+  for (const r of rapport.rijen) { const k = `${KWALITEIT_LABEL[r.kwaliteit] || r.kwaliteit} ${r.throttle}x`; if (!kolommen.includes(k)) kolommen.push(k); }
+  kolommen.sort();
+  const routes = [...new Set(rapport.rijen.map((r) => r.route))];
+  const uit = [`| route | ${kolommen.join(' | ')} |`, `|---|${kolommen.map(() => '---').join('|')}|`];
+  for (const route of routes) {
+    const cellen = kolommen.map((k) => {
+      const r = rapport.rijen.find((x) => x.route === route && `${KWALITEIT_LABEL[x.kwaliteit] || x.kwaliteit} ${x.throttle}x` === k);
+      return r ? `${f(r.p50)} / ${f(r.p99)} / ${f(r.max, 0)} (${f(r.pctOver33, 1)}%)` : '-';
+    });
+    uit.push(`| ${route}${INFORMATIEF.includes(route) ? ' (inf.)' : ''} | ${cellen.join(' | ')} |`);
+  }
+  return uit.join('\n');
+}
