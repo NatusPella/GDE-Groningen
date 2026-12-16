@@ -245,3 +245,9 @@ Genomen door de agent van pakket S13b; de eigenaar kan elk besluit terugdraaien.
 | Issue | Besluit | Reden | Waar |
 | --- | --- | --- | --- |
 | #1661 | `footKicks` loopt over elke speler van het register, met een eigen vorige plek per speler; een gast schopt alleen op de host (`coopRole !== 'client'`), `byPlayer` blijft voor het eigen lichaam. | Eén rekenplek voor de wereld, geen dubbele schop op de gast; wanted-niveau blijft aan de eigen speler. Samen spelen: wereld = wie het spel opende, de gast schopt mee, beloning is er niet. | `game/js/breakables.js`, `scripts/breakables_spelers_test.mjs` |
+
+## Bugsquad A (v072-bugsa)
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Laden ruimt het leenvoertuig op | #1605 | `applySideJobSave` haalt het leenvoertuig van de vorige dienst (host en gasten) uit `world.vehicles`; `removeVehicle` laat een voertuig met een bestuurder staan. Een eigen truck (`ownVehicle`) blijft. | Het voertuig laten staan als gewoon verkeer |

@@ -159,3 +159,7 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 ## S09 Wereld levend, aankleding en stijl (branch v072-s09-wereld)
 
 - Samen spelen: een gast die over een prullenbak, fiets of ander licht ding rent schopt dat nu ook om in de wereld van wie het spel opende; voorheen telde alleen het eigen lichaam van de host (#1661). Wie het spel opende rekent de schop, de andere gasten zien hem via het gewone breekbericht; een gast telt de andere spelers niet zelf mee, dus niets wordt dubbel geschopt. Een schop door een gast verhoogt het opsporingsniveau niet. Test: scripts/breakables_spelers_test.mjs. Niet in beeld bekeken.
+
+## Bugsquad A (v072-bugsa)
+
+- Bijbanen: een save laden ruimt het leenvoertuig van de afgelopen dienst op; het bleef eerder zonder baan in de wereld staan. Samen spelen: het geldt voor het leenvoertuig van de host en van elke gast (elke speler loopt zijn eigen dienst); een eigen truck van een speler blijft staan. Een lading doet iedereen lokaal in zijn eigen spel. Test: scripts/sidejobcontext_test.mjs. (#1605)

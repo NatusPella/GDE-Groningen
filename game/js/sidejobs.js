@@ -1453,6 +1453,8 @@ export function applySideJobSave(w, d) {
   }
   contexts.leeg();
   ctx = null;
+  // #1605: het leenvoertuig van de vorige dienst (host en gasten) stond na laden nog in de wereld, zonder baan
+  for (const v of [leftover, ...leftoverGast.values()]) if (v && w) removeVehicle(w, v);
   leftover = null;
   leftoverGast.clear();
   cooldowns.clear(); // de afkoeling hoort bij de vorige stand, niet bij de geladen save (#492)

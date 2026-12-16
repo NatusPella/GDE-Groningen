@@ -443,5 +443,19 @@ t('G42: stoppen mag altijd en houdt wat je verdiend hebt; een baan zonder dienst
   assert.match(bron('sidejob_pack.js'), /d\.plek = \{ x: c\.spot\.x, y: c\.spot\.y \}/, 'de marktkraam zet zijn plek (anders TypeError bij de eerste stap)');
 });
 
+t('#1605: laden ruimt het leenvoertuig van de afgelopen dienst op (host en gast), een eigen truck blijft', () => {
+  const s = sessie(1); s.step(2); S.updateSideJobs(0, s.hw);
+  const leen = { id: 'leen-1', x: 0, y: 0 }, eigen = { id: 'eigen-1', x: 1, y: 1 };
+  s.hw.vehicles.push(leen, eigen);
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, start: (cc) => { cc.vehicle = leen; return true; } }, 0), true);
+  S.applySideJobSave(s.hw, null); // een save laden: de dienst stopt
+  assert.ok(!s.hw.vehicles.includes(leen), 'het leenvoertuig staat niet meer in de wereld');
+  assert.ok(s.hw.vehicles.includes(eigen), 'een voertuig buiten de baan blijft');
+  const leen2 = { id: 'leen-2', x: 0, y: 0 }; s.hw.vehicles.push(leen2);
+  assert.equal(S.startSideJobVoorTest({ ...NEPBAAN, start: (cc) => { cc.vehicle = leen2; cc.ownVehicle = true; return true; } }, 0), true);
+  S.applySideJobSave(s.hw, null);
+  assert.ok(s.hw.vehicles.includes(leen2), 'een eigen truck van de speler blijft');
+});
+
 console.log(`sidejobcontext_test: ${n} tests ok`);
 
