@@ -155,3 +155,7 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 
 - Beeldscenes voor de UI-controle: de wizard Hosten en Meedoen (Wie ben jij en Kamercode) staan nu in beeld, de telefoonkaarten (bericht, nieuws, geld en het inkomende gesprek) worden netjes getoond. Samen spelen: lokaal beeld, geen verschil tussen spelers; de lijst met openbare sessies is bewust niet in beeld gezet (geen netwerk in een beeldrun). (#1001, #998)
 - HUD-proef met elf beelden (binnenstad en Hogeland, dag, schemer, Rustig drukwerk, 1280x800, 1920x1080 en 4K, plus Samen spelen met spelerslijst); de galerij in beide standen (normaal en Rustig drukwerk). Niet door de eigenaar gekeurd. (#993, #992)
+
+## S09 Wereld levend, aankleding en stijl (branch v072-s09-wereld)
+
+- Samen spelen: een gast die over een prullenbak, fiets of ander licht ding rent schopt dat nu ook om in de wereld van wie het spel opende; voorheen telde alleen het eigen lichaam van de host (#1661). Wie het spel opende rekent de schop, de andere gasten zien hem via het gewone breekbericht; een gast telt de andere spelers niet zelf mee, dus niets wordt dubbel geschopt. Een schop door een gast verhoogt het opsporingsniveau niet. Test: scripts/breakables_spelers_test.mjs. Niet in beeld bekeken.

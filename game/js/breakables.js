@@ -49,7 +49,7 @@ let root = null;
 let world = null;
 let streamTimer = 0;
 let respawnTimer = 0;
-let playerPrev = null;
+const playerPrev = new Map(); // per speler (0 = eigen lichaam, 1 + slot = gast) de vorige plek voor footKicks
 
 export function propKey(kind, x, y) {
   return kind + '@' + Math.round(x * 10) + ',' + Math.round(y * 10);
@@ -908,23 +908,36 @@ function burst(p, hit) {
 
 // --- player on foot kicks light props -------------------------------------------
 
+// #1661: voetschoppen van elke speler van de sessie. Het eigen lichaam schopt altijd lokaal; een gast schopt op de host (die de
+// wereld bezit) en komt via het breekbericht bij de andere gasten. Een gast zelf telt de andere spelers niet: die schoppen daar niet dubbel.
 function footKicks() {
-  const pl = hoofdspeler(world);
-  if (pl.inVehicle) { playerPrev = null; return; }
-  if (!playerPrev) { playerPrev = { x: pl.x, y: pl.y, t: world.time }; return; }
-  const dt = Math.max(1e-3, world.time - playerPrev.t);
-  const vx = (pl.x - playerPrev.x) / dt, vy = (pl.y - playerPrev.y) / dt;
-  playerPrev.x = pl.x; playerPrev.y = pl.y; playerPrev.t = world.time;
+  const alle = elkeSpeler(world);
+  for (const rec of alle) {
+    if (!rec || (!rec.lokaal && world.coopRole === 'client')) continue;
+    const pl = rec.lokaal ? hoofdspeler(world) : rec.entiteit;
+    if (!pl || !Number.isFinite(pl.x) || !Number.isFinite(pl.y)) continue;
+    footKickOne(pl, rec.lokaal ? 0 : 1 + (rec.slot | 0), rec.lokaal);
+  }
+  if (!alle.length) footKickOne(hoofdspeler(world), 0, true);
+}
+
+function footKickOne(pl, slotKey, lokaal) {
+  if (pl.inVehicle) { playerPrev.delete(slotKey); return; }
+  const prev = playerPrev.get(slotKey);
+  if (!prev) { playerPrev.set(slotKey, { x: pl.x, y: pl.y, t: world.time }); return; }
+  const dt = Math.max(1e-3, world.time - prev.t);
+  const vx = (pl.x - prev.x) / dt, vy = (pl.y - prev.y) / dt;
+  prev.x = pl.x; prev.y = pl.y; prev.t = world.time;
   const sp = Math.hypot(vx, vy);
   if (sp < 1.8 || sp > 15) return;
   for (const p of propsNear(pl.x, pl.y, 1.5, _near)) {
     if (!walkKickable(p)) continue;
-    if (world.pigeonMode && !touchesProp((world.pigeonAlt || 0) - (p.z || 0), p.h || 1)) continue; // a pigeon flying over it
+    if (lokaal && world.pigeonMode && !touchesProp((world.pigeonAlt || 0) - (p.z || 0), p.h || 1)) continue; // a pigeon flying over it
     const c = closestPointOnSegment(pl.x, pl.y, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy);
     const rr = p.r + 0.35;
     if (c.dist2 > rr * rr) continue;
     const nx = vx / sp, ny = vy / sp;
-    breakProp(p, { vx: vx * 0.9, vy: vy * 0.9, speed: sp * 0.6, lift: 0.5, nx, ny, byPlayer: true });
+    breakProp(p, { vx: vx * 0.9, vy: vy * 0.9, speed: sp * 0.6, lift: 0.5, nx, ny, byPlayer: lokaal });
   }
 }
 

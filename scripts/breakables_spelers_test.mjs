@@ -91,4 +91,19 @@ t('een lopende speler schopt een lage prop om, maar een parasol van 2,4 m niet (
   assert.ok(!walkKickable(null));
 });
 
+// #1661: een gast die over een lage prop rent schopt hem om op de host (voorheen mat footKicks alleen de hoofdspeler)
+const THREE = await import('three');
+function gastRent(rol) {
+  const key = `bin@gastschop-${rol}`;
+  const p = B.makeProp('bin', 800, 300, { key });
+  B.addProp(p);
+  const gast = { slot: 1, x: 795, y: 300 };
+  const world = { player: { x: 0, y: 0 }, coopRole: rol, coopPartners: [gast], time: 1, vehicles: [], particles: [], audioEvents: [], pedestrians: [], addMessage() {} };
+  const sc = new THREE.Scene();
+  for (let i = 0; i < 12; i++) { world.time += 0.1; gast.x += 0.5; try { B.updateBreakables(0.1, world, sc); } catch (e) { /* geen volledige scène in node */ } }
+  return key;
+}
+t('gast schopt op de host de prullenbak om', () => { assert.ok(B.isPropBroken(gastRent('host')), 'de bak ligt'); });
+t('op een gast zelf schopt de andere speler niet dubbel', () => { assert.ok(!B.isPropBroken(gastRent('client')), 'het breekbericht komt van de host'); });
+
 console.log('breakables_spelers_test: ' + n + ' controles' + (process.exitCode ? ' (FOUT)' : ' ok'));
