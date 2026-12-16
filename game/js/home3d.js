@@ -523,6 +523,7 @@ function buildLiftHall(D) {
   box(g, M.doorFrame, S.x0 + 0.04, h / 2, BACK_Z + len / 2, 0.08, h, len);
   box(g, M.doorFrame, S.x1 - 0.04, h / 2, BACK_Z + len / 2, 0.08, h, len);
   box(g, M.concrete, cx, 0.01, BACK_Z + len / 2, S.x1 - S.x0 - 0.1, 0.02, len);
+  box(g, M.doorFrame, cx, h / 2, BACK_Z + len + 0.04, S.x1 - S.x0, h, 0.08); // the end wall: without it the flight ends in the open slab
   box(g, M.concrete, cx, 0.03, BACK_Z + S.landing / 2, S.w, 0.06, S.landing); // the landing in front of the flight
   for (const st of stairSteps()) box(g, M.concrete, cx, st.top / 2, st.z, S.w, st.top, S.tread);
   const topY = S.riser * S.steps;

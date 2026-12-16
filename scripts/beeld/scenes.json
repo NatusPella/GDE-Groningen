@@ -3074,6 +3074,27 @@
       ]
     },
     {
+      "id": "p10-liftportaal",
+      "titel": "Liftportaal achter de voordeur van de flat: twee liften, belpaneel en trappenhuis (#1408)",
+      "soort": "wereld",
+      "plek": "thuis",
+      "hud": true,
+      "acties": [
+        {
+          "eval": "window.__home.enter();"
+        },
+        {
+          "wacht": 90
+        },
+        {
+          "eval": "const f = window.__home.home.flat; const [x, y] = f.fl(3.0, 8.3); const [x2, y2] = f.fl(3.0, 10.6); const w = window.__debug.world, p = w.player; p.x = x; p.y = y; p.vx = p.vy = 0; p.angle = Math.atan2(y2 - y, x2 - x); w.camYaw = p.angle; const fy = window.__home.home.flat.floorY; const [cx, cy] = f.fl(3.6, 7.2); const [kx, ky] = f.fl(3.4, 10.4); cam({ x: cx, y: cy, z: fy + 8.5 }, { x: kx, y: ky, z: fy + 0.3 }, 50);"
+        },
+        {
+          "wacht": 150
+        }
+      ]
+    },
+    {
       "id": "p10-hal-midden",
       "titel": "Hal van het flat, midden van de hal",
       "soort": "wereld",
