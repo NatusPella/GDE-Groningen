@@ -88,7 +88,7 @@ import { bindSighting, announceSighting, sightingShowing } from './sightingnotic
 import { setGhostBar, ring, pop, reducedMotion } from './motion.js';
 import { renderSnapshot, PORTRAIT_ANGLE } from './vehiclepreview.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
-import { initPrompts, updatePrompts, hintCount } from './prompts.js';
+import { initPrompts, updatePrompts, hintCount, measureHudObstacles } from './prompts.js';
 import { hudPixelRatio, sizeSquareCanvas, getUiScale, onUiScaleChange } from './uiscale.js';
 import { initCards, updateCards } from './hudcards.js';
 import { markerColors, onPaletteChange } from './a11y.js';
@@ -831,6 +831,10 @@ export function updateHud(dt, world) {
   if (hm) probe.split();
   // #659: achter het pauzemenu is de HUD onzichtbaar; dan het dure werk overslaan
   const expensive = hudExpensiveDue(isPauseMenuOpen());
+  // #1460 (perf F3): eerst alle metingen, dan pas de schrijfacties van de HUD-delen: een lezing na een schrijfactie dwingt een layoutberekening af
+  // (de HUD-kaarten voor de hintbellen en de prestatiekaart; elk een paar tiende ms per beeld op a7).
+  measureHudObstacles();
+  if (expensive) updateAchievementCard(els.root, dt);
   sense(dt, world);
   updateVehicleName(dt, world);
   updateCharacter(dt, world);
@@ -848,7 +852,6 @@ export function updateHud(dt, world) {
   updatePlace(dt, world);
   updateRaceHud(world);
   updateCards(dt, world);
-  if (expensive) updateAchievementCard(els.root, dt);
   updateNowPlaying(dt, world);
   updateChannelChip(dt, world);
   updateLocation(dt, world);

@@ -23,7 +23,7 @@ import { hoofdspeler } from './players.js';
 import { belowTopCards } from './promptplace.js';
 import { punchPromptAllowed } from './firststeps.js';
 import { isPadActive, padState } from './gamepad.js';
-import { getUiScale } from './uiscale.js';
+import { getUiScale, onUiScaleChange } from './uiscale.js';
 import { isPhoneOpen, isPauseMenuOpen } from './pausestate.js';
 import { lineOfSight } from './pedgeom.js';
 import { pigeonSpotPrompt, pigeonSpotSecondary } from './pigeonspots.js';
@@ -156,7 +156,7 @@ export function initPrompts(hudRoot) {
     el.className = 'wp' + (i === 0 ? ' wp-primary' : ' wp-secondary');
     el.innerHTML = '<i class="wp-dot"></i><i class="wp-line"></i><div class="wp-chip"></div>';
     root.appendChild(el);
-    wps.push({ el, chip: el.querySelector('.wp-chip'), key: '', shown: false });
+    wps.push({ el, chip: el.querySelector('.wp-chip'), key: '', shown: false, shownAt: 0, mAt: -Infinity, epoch: 0, cw: 112, ch: 31, flip: 0, fx: 0, fy: 0, tf: '', chipTr: '', rel: [null, null] });
   }
   hudRoot.appendChild(root);
 
@@ -166,6 +166,9 @@ export function initPrompts(hudRoot) {
   hudRoot.appendChild(rowsEl);
 
   window.addEventListener('pagehide', () => { if (usesDirty) saveUses(); });
+  window.addEventListener('resize', bumpLayoutEpoch);
+  onUiScaleChange(bumpLayoutEpoch);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', bumpLayoutEpoch);
 }
 
 function hiddenNow(world) {
@@ -557,16 +560,22 @@ function chipHtml(c, primary) {
   return glyph + '<span class="wp-text"><b>' + esc(c.label) + '</b>' + (sub ? '<small>' + keyTextHtml(esc(sub)) + '</small>' : '') + '</span>';
 }
 
+// #1460 (perf F3): een chip meten dwingt een layoutberekening af, en placeWp deed dat elk beeld (offsetWidth, offsetHeight en twee keer
+// getBoundingClientRect, steeds na een schrijfactie: route a7 ca. 0,3 ms per beeld). De maat van de chip en zijn rechthoek ten opzichte van
+// het anker veranderen alleen als de inhoud, de UI-schaal, het venster of de lettertypen veranderen: dat meten we dan opnieuw (en elke
+// seconde als vangnet, en terwijl de chip inkomt, want hij beweegt dan nog); anders rekenen we met de onthouden maat.
+const MEASURE_EVERY_MS = 1000, MEASURE_SHOW_MS = 400;
+let layoutEpoch = 1;
+function bumpLayoutEpoch() { layoutEpoch++; }
+
+function hideWp(slot) {
+  if (slot.shown) { slot.el.classList.remove('in'); slot.shown = false; }
+}
+
 function placeWp(slot, c, primary, hold = null) {
-  if (!c) {
-    if (slot.shown) { slot.el.classList.remove('in'); slot.shown = false; }
-    return;
-  }
+  if (!c) { hideWp(slot); return; }
   const pos = project(c.x, c.y, c.h);
-  if (!pos) {
-    if (slot.shown) { slot.el.classList.remove('in'); slot.shown = false; }
-    return;
-  }
+  if (!pos) { hideWp(slot); return; }
   const key = c.id + '|' + c.label + '|' + c.sub + '|' + (c.learn ? 1 : 0);
   if (key !== slot.key) {
     slot.key = key;
@@ -575,35 +584,49 @@ function placeWp(slot, c, primary, hold = null) {
     slot.el.dataset.kind = c.kind || (c.danger ? 'danger' : c.steal ? 'steal' : 'act');
     slot.el.classList.toggle('wp-learn', !!c.learn);
     slot.w = 0;
+    slot.mAt = -Infinity; // nieuwe inhoud: opnieuw meten
   }
   slot.el.classList.toggle('dim', !!c.dim);
   hudObstacles();
   slot.el.classList.toggle('wp-weg', anchorCovered(pos.sx, pos.sy, obstacleCache.boards)); // #985: het anker ligt onder een bord
-  // #826: de chip is een label boven/naast de stip; meet hem elke keer en houd hem met zijn
-  // echte hoogte en breedte binnen het scherm (de stip mag dichter bij de rand).
-  slot.w = slot.chip.offsetWidth + 40;
-  const chipW = slot.chip.offsetWidth || 112, chipH = slot.chip.offsetHeight || 31;
+  // #826: de chip is een label boven/naast de stip; houd hem met zijn echte hoogte en breedte binnen het scherm (de stip mag dichter bij de rand).
+  const now = performance.now();
+  if (slot.epoch !== layoutEpoch || now - slot.mAt > MEASURE_EVERY_MS || (slot.shown && now - slot.shownAt < MEASURE_SHOW_MS)) {
+    slot.chip.style.translate = ''; slot.chipTr = ''; // de maat zonder de schuif van het vangnet
+    slot.w = slot.chip.offsetWidth + 40;
+    slot.cw = slot.chip.offsetWidth || 112; slot.ch = slot.chip.offsetHeight || 31;
+    slot.mAt = now; slot.epoch = layoutEpoch;
+    slot.rel[0] = slot.rel[1] = null;
+  }
   const ui = getUiScale();
-  const w = chipW * ui;
+  const w = slot.cw * ui;
   // #826: flip alleen als de chip links écht past; anders blijft hij rechts en klemt de ouder hem binnen.
   const roomLeft = pos.sx - 26 * ui - w;
   const useFlip = roomLeft >= 8 * ui;
   slot.el.classList.toggle('flip', useFlip);
+  slot.flip = useFlip ? 1 : 0;
   const cx = useFlip ? pos.sx : Math.max(8 * ui, Math.min(window.innerWidth - w - 34 * ui, pos.sx));
   // de chip hangt boven de stip: zijn onderkant zit 18 px boven de stip, dus de stip moet
   // minimaal chiphoogte + 18 px + 8 px van de bovenrand blijven.
-  const cy = Math.max((8 + chipH + 18) * ui, Math.min(window.innerHeight - 8 * ui, pos.sy));
-  slot.el.style.transform = `translate3d(${(cx / ui).toFixed(1)}px, ${(cy / ui).toFixed(1)}px, 0)`;
-  // #826: de bovenstaande marge is een model; meet de echte chip en schuif hem alsnog binnen
-  // het scherm (portret, korte labels, ui-schaal).
-  const cr = slot.chip.getBoundingClientRect();
-  const over = cr.right - (window.innerWidth - 4);
-  const dx = over > 0 ? -over : cr.left < 4 ? 4 - cr.left : 0;
+  const cy = Math.max((8 + slot.ch + 18) * ui, Math.min(window.innerHeight - 8 * ui, pos.sy));
+  let rel = slot.rel[slot.flip];
+  if (!rel) {
+    // eenmalig echt meten: de rechthoek van de chip ten opzichte van het anker (cx, cy), met de stijl van deze stand (flip) erop
+    setWpTransform(slot, cx, cy, ui);
+    const cr = slot.chip.getBoundingClientRect();
+    rel = slot.rel[slot.flip] = { l: cr.left - cx, r: cr.right - cx, t: cr.top - cy, b: cr.bottom - cy };
+  }
+  // #826: de bovenstaande marge is een model; schuif de chip alsnog binnen het scherm (portret, korte labels, ui-schaal).
+  const left = cx + rel.l, right = cx + rel.r, top = cy + rel.t, bottom = cy + rel.b;
+  const over = right - (window.innerWidth - 4);
+  const dx = over > 0 ? -over : left < 4 ? 4 - left : 0;
   // #1442: een kaart bovenin (het doel, de routekaart) gaat voor: een chip die eroverheen zou vallen schuift eronder
-  const dy = belowTopCards({ left: cr.left + dx, right: cr.right + dx, top: cr.top, bottom: cr.bottom }, obstacleCache.list, window.innerHeight, 8 * ui);
-  if (dx || dy) slot.el.style.transform = `translate3d(${((cx + dx) / ui).toFixed(1)}px, ${((cy + dy) / ui).toFixed(1)}px, 0)`;
+  const dy = belowTopCards({ left: left + dx, right: right + dx, top, bottom }, obstacleCache.list, window.innerHeight, 8 * ui);
+  setWpTransform(slot, cx + dx, cy + dy, ui);
+  slot.fx = cx + dx; slot.fy = cy + dy;
   if (!slot.shown) {
     slot.shown = true;
+    slot.shownAt = now;
     void slot.el.offsetWidth;
     slot.el.classList.add('in');
   }
@@ -611,6 +634,12 @@ function placeWp(slot, c, primary, hold = null) {
     const p = c.cooldown > 0 ? 1 - c.cooldown : hold != null ? hold : pressFlash > 0 ? 1 - pressFlash / 0.22 : 0;
     setHoldProgress(slot.chip, p);
   }
+}
+
+// alleen schrijven als de waarde echt verandert (een gelijke stijlwaarde laat Chromium toch een stijlinvalidatie doen)
+function setWpTransform(slot, x, y, ui) {
+  const t = `translate3d(${(x / ui).toFixed(1)}px, ${(y / ui).toFixed(1)}px, 0)`;
+  if (t !== slot.tf) { slot.tf = t; slot.el.style.transform = t; }
 }
 
 let heldPrimary = null;
@@ -636,17 +665,20 @@ function renderWorldPrompts(world, primary) {
   // only the nearest interaction: no place labels next to an E prompt
   const sec = primary ? [] : secondary;
   for (let i = 0; i < MAX_SECONDARY; i++) placeWp(wps[i + 1], sec[i] || null, false);
-  // #826: laatste vangnet — meet de echte chip en schuif hem met de CSS-translate binnen
-  // het scherm. De modelmatige marge in placeWp kent niet elke ui-schaal/labelcombinatie.
+  // #826: laatste vangnet: schuif de chip met de CSS-translate binnen het scherm. De modelmatige marge in placeWp kent niet elke
+  // ui-schaal/labelcombinatie. De rechthoek komt uit de onthouden maat (placeWp), dus zonder layoutberekening.
   const ui = getUiScale();
+  const obst = hudObstacles();
   for (const s of wps) {
-    if (!s.el.classList.contains('in')) { s.chip.style.translate = ''; s.el.classList.remove('wp-los'); continue; }
-    s.chip.style.translate = '';
-    const r = s.chip.getBoundingClientRect();
-    const dx = r.right > window.innerWidth - 4 ? window.innerWidth - 4 - r.right : r.left < 4 ? 4 - r.left : 0;
+    if (!s.el.classList.contains('in')) { if (s.chipTr) { s.chip.style.translate = ''; s.chipTr = ''; } s.el.classList.remove('wp-los'); continue; }
+    const rel = s.rel[s.flip];
+    if (!rel) continue;
+    const left = s.fx + rel.l, right = s.fx + rel.r, top = s.fy + rel.t, bottom = s.fy + rel.b;
+    const dx = right > window.innerWidth - 4 ? window.innerWidth - 4 - right : left < 4 ? 4 - left : 0;
     // #985: ook niet over een kaart, de minikaart of het doel heen: onder of boven dat onderdeel
-    const dy = labelDy({ left: r.left + dx, right: r.right + dx, top: r.top, bottom: r.bottom }, hudObstacles(), { w: window.innerWidth, h: window.innerHeight });
-    s.chip.style.translate = dx || dy ? `${(dx / ui).toFixed(1)}px ${(dy / ui).toFixed(1)}px` : '';
+    const dy = labelDy({ left: left + dx, right: right + dx, top, bottom }, obst, { w: window.innerWidth, h: window.innerHeight });
+    const tr = dx || dy ? `${(dx / ui).toFixed(1)}px ${(dy / ui).toFixed(1)}px` : '';
+    if (tr !== s.chipTr) { s.chipTr = tr; s.chip.style.translate = tr; }
     // #1189 (hertest 24-11): een label dat onder de doelbalk is geschoven hangt niet meer aan zijn stip; de schuine lijn wees dan
     // dwars door de tekst. Los van het anker: geen lijn, alleen de stip op de plek zelf.
     s.el.classList.toggle('wp-los', !!dy);
@@ -659,6 +691,9 @@ const BOARD_SEL = '.mg-board, .cw-panel, .stunt-hud, .hud-instr';
 // want wat je met E kunt doen gaat voor een naam die vanzelf verdwijnt (live boerentest: 'Aanhanger laden' lag onder WESTERKWARTIER)
 const OBSTACLE_SEL = BOARD_SEL + ', .hud-place.on .pl-kick, .hud-place.on .pl-name, .hud-place.on .pl-line, .hud-top-right, .hud-cards .hud-card, .hud-cards-e .hud-card, .hud-mission, .hud-location, .hud-minimap-wrap, .hud-gps, .hud-nowplaying, .hud-speedo, .hud-race, .pf-card';
 let obstacleCache = { at: 0, list: [], boards: [] };
+// Aan het begin van het HUD-beeld aanroepen (leesfase, vóór de schrijfacties van de andere HUD-delen): de meting hierna is dan van een schone
+// layout en dwingt er geen af (#1460, perf F3).
+export function measureHudObstacles() { if (root) hudObstacles(); }
 function hudObstacles() {
   const now = performance.now();
   if (now - obstacleCache.at < 200) return obstacleCache.list;

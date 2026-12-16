@@ -193,13 +193,20 @@ function cirkel(ctx, x, y, r, vul, rand, breed) {
   if (rand) { ctx.lineWidth = breed; ctx.strokeStyle = rand; ctx.stroke(); }
 }
 // De tag: de afstand als kleine tekst (13 px) in een krappe papieren pil direct naast de schijf.
-// De maat per tekst wordt onthouden zodra de lettertypen geladen zijn (measureText kostte ca. 0,3 ms per beeld op de minikaart, route a7); ctx.font blijft elk beeld gezet.
+// De maat per tekst wordt onthouden (measureText kostte ca. 0,3 ms per beeld op de minikaart, route a7). Eerder werd hij alleen onthouden als
+// document.fonts.status 'loaded' was; de afstandstag mat op a7 toch elk beeld opnieuw (145 ms in een profiel van 15 s). Nu
+// geldt elke gemeten maat, en een geladen lettertype (loadingdone) wist de onthouden maten. De lettergroep wordt in tag() gezet, vlak voor fillText.
+const TAG_FONT = `600 ${TAG_TEKST_PX}px 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', Arial, sans-serif`;
 const tagMaten = new Map();
+if (typeof document !== 'undefined' && document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => tagMaten.clear());
 function tagGrootte(ctx, tekst) {
-  ctx.font = `600 ${TAG_TEKST_PX}px 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', Arial, sans-serif`;
-  const klaar = typeof document !== 'undefined' && document.fonts && document.fonts.status === 'loaded';
-  let g = klaar ? tagMaten.get(tekst) : undefined;
-  if (!g) { g = tagMaat(ctx.measureText(tekst).width); if (klaar) { if (tagMaten.size > 64) tagMaten.clear(); tagMaten.set(tekst, g); } }
+  let g = tagMaten.get(tekst);
+  if (!g) {
+    ctx.font = TAG_FONT;
+    g = tagMaat(ctx.measureText(tekst).width);
+    if (tagMaten.size > 64) tagMaten.clear();
+    tagMaten.set(tekst, g);
+  }
   return g;
 }
 function tag(ctx, cx, cy, w, h, tekst, k) {
@@ -207,7 +214,7 @@ function tag(ctx, cx, cy, w, h, tekst, k) {
   const doos = (dx, dy) => { ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(x + dx, y + dy, w, h, 4) : ctx.rect(x + dx, y + dy, w, h)); };
   doos(1, 1); ctx.fillStyle = k.inkt; ctx.fill();
   doos(0, 0); ctx.fillStyle = k.papier; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = k.inkt; ctx.stroke();
-  ctx.fillStyle = k.inkt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = TAG_FONT; ctx.fillStyle = k.inkt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(tekst, cx, cy + 0.5, w - 2 * TAG_PADDING + 2);
 }
 // Een schijf: harde schaduw, kleur met inktrand, het icoon in inkt erin.
