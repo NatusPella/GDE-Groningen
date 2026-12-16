@@ -3742,8 +3742,9 @@ function drawMiniLandCached(ctx, world, player, R, mode, k, bezig) {
   const ver = veroverdStand();
   // de stijlsleutel als vergelijking van velden, zonder een nieuwe tekenreeks per beeld (1 = gelijk aan de cache)
   const zelfde = c && c.map === world.map && c.meadow === MINI_STYLE.meadow && c.park === MINI_STYLE.park && c.mode === mmMode && c.dim === mode.dimLand
-    && c.province === provinceMapOn() && c.veroverd === ver && c.binnen === (edgeDistance(player.x, player.y) < 0);
+    && c.province === provinceMapOn() && c.binnen === (edgeDistance(player.x, player.y) < 0);
   const q = mmLandQ;
+  q.ver = ver;
   q.x = player.x; q.y = player.y; q.straal = R; q.schaal = mmScale; q.sleutel = zelfde ? 1 : 0;
   q.geo = world.map.geoVer || 0; q.nu = now; q.bezig = bezig; q.laden = !!(c && c.onvolledig);
   if (!c) {

@@ -59,10 +59,11 @@ const q = (o) => ({ x: 0, y: 0, straal: 200, schaal: 1.3, sleutel: 'a', geo: 1, 
 ok(S.landVerouderd(null, q({})) === 'leeg' && S.landVerouderd(c, q({})) === '', 'leeg en vers');
 ok(S.landVerouderd(c, q({ sleutel: 'b' })) === 'stijl', 'een andere dag/nacht, stand of laag: opnieuw');
 ok(S.landVerouderd(c, q({ x: 80 })) === '' && S.landVerouderd(c, q({ x: 95 })) === 'rand', 'pas opnieuw als het beeld de rand van de laag raakt');
-ok(S.landVerouderd(c, q({ schaal: 1.3 * 1.05, bezig: true })) === '' && S.landVerouderd(c, q({ schaal: 1.3 * 1.2, bezig: true })) === 'zoom', 'tijdens het zoomen een band');
+ok(S.landVerouderd(c, q({ schaal: 1.3 * 1.05, bezig: true })) === '' && S.landVerouderd(c, q({ schaal: 1.3 * 1.3, bezig: true })) === 'zoom', 'tijdens het zoomen een band');
 ok(S.landVerouderd(c, q({ schaal: 1.3 * 1.05 })) === 'scherp', 'staat de zoom stil, dan één keer op de echte maat');
 ok(S.landVerouderd(c, q({ geo: 2, nu: 100 })) === '' && S.landVerouderd(c, q({ geo: 2, nu: S.LAND_TEGEL_MS })) === 'tegels', 'nieuwe tegels: hooguit twee keer per seconde');
 ok(S.landVerouderd(c, q({ laden: true, nu: S.LAND_LADEN_MS })) === 'laden', 'de provinciekaart laadt nog');
+ok(S.landVerouderd({ ...c, veroverd: 1 }, q({ ver: 2, nu: 100 })) === '' && S.landVerouderd({ ...c, veroverd: 1 }, q({ ver: 2, nu: S.LAND_TEGEL_MS })) === 'tegels', 'een veranderende veroverd-stand wacht zoals nieuwe tegels');
 const zwaar = { ...c, kost: 35 };
 ok(S.landVerouderd(zwaar, q({ geo: 2, nu: S.LAND_TEGEL_MS })) === '' && S.landVerouderd(zwaar, q({ geo: 2, nu: 35 * S.LAND_TEGEL_KOSTEN })) === 'tegels', 'een zware laag wacht langer op nieuwe tegels (kosten x ' + S.LAND_TEGEL_KOSTEN + ')');
 ok(S.landVerouderd({ ...c, at: 400, atLaden: 0 }, q({ laden: true, nu: S.LAND_LADEN_MS })) === 'laden', 'laden telt vanaf de onderlaag (atLaden), niet vanaf de laatste bouw van het land');
