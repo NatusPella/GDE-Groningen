@@ -315,6 +315,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - Naamkaart: MEVROUW WIERSMA bij haar eerste regel.
   - praat: Tessa, Tammo, Mevrouw Sikkema
 
+**Sequentie h3-euroborg: De terreinknecht van de Euroborg** (activiteit; speler-protagonist Tammo)
+
+- **h3-euroborg** BUITEN – STAD, DE EUROBORG – DAG · De terreinknecht van de Euroborg · cutscene of gespeeld in de missie
+  - Naamkaart: TERREINKNECHT SIEBE LUBBERS bij zijn eerste regel.
+  - praat: Siebe Lubbers, Tessa, Tammo
+
+**Sequentie h3-oosterhaven: De Zwaluw in de Oosterhaven** (activiteit; speler-protagonist Tammo)
+
+- **h3-oosterhaven** BUITEN – STAD, DE OOSTERHAVEN – DAG · De Zwaluw in de Oosterhaven · cutscene of gespeeld in de missie
+  - Naamkaart: SCHIPPER WOBBE bij zijn eerste regel.
+  - praat: Wobbe Reitsma, Tessa, Tammo
+
 **Sequentie h3x-pakketten: Vier bestellingen en geen bezorger** (activiteit; speler-protagonist Tammo)
 
 - **h3x-pakketten** BUITEN – STAD, DE HERESTRAAT – DAG · Vier bestellingen en geen bezorger · cutscene of gespeeld in de missie
@@ -2185,8 +2197,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 74 | 143 | 45 | 37 | 47 | 21 |
-| Tammo | 74 | 138 | 45 | 36 | 39 | 23 |
+| Tessa | 76 | 143 | 45 | 37 | 47 | 21 |
+| Tammo | 76 | 138 | 45 | 36 | 39 | 23 |
 | Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 5 | 1 |  | 15 | 12 | 8 |
@@ -2254,6 +2266,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Jelmer |  |  |  | 2 |  |  |
 | Kind in het publiek |  |  |  |  | 2 |  |
 | Hidde Stelling | 1 |  |  |  |  |  |
+| Siebe Lubbers | 1 |  |  |  |  |  |
+| Wobbe Reitsma | 1 |  |  |  |  |  |
 | De bewaker | 1 |  |  |  |  |  |
 | De notaris |  | 1 |  |  |  |  |
 | Eelko |  | 1 |  |  |  |  |

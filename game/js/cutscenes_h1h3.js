@@ -676,7 +676,7 @@ S['h3-oosterhaven'] = {
   props: {
     krat: { kind: 'krat', at: [4.6, 1.4, 0], face: 20 },
     bordje: { kind: 'bord', at: [5.4, -2.4, 0], face: 180 },
-    stempel: { kind: 'briefje', at: [5.3, -2.3, 0.9], hidden: true },
+    briefje: { kind: 'briefje', at: [5.3, -2.3, 0.9], hidden: true },
   },
   open: [{ actor: 'wobbe', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:wobbe' }, { actor: 'tammo', face: 'actor:wobbe' }],
   beats: [
@@ -686,7 +686,7 @@ S['h3-oosterhaven'] = {
     { on: 3, actor: 'tammo', anim: 'shrug' },
     { on: 4, actor: 'wobbe', anim: 'talk' },
     { on: 5, actor: 'tessa', anim: 'hips' },
-    { on: 6, dt: 1.4, prop: 'stempel', show: true },
+    { on: 6, dt: 1.4, prop: 'briefje', show: true },
     { on: 7, actor: 'tammo', anim: 'point' },
     { on: 8, actor: 'wobbe', anim: 'nod' },
   ],
