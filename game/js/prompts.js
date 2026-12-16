@@ -563,8 +563,8 @@ function chipHtml(c, primary) {
 // #1460 (perf F3): een chip meten dwingt een layoutberekening af, en placeWp deed dat elk beeld (offsetWidth, offsetHeight en twee keer
 // getBoundingClientRect, steeds na een schrijfactie: route a7 ca. 0,3 ms per beeld). De maat van de chip en zijn rechthoek ten opzichte van
 // het anker veranderen alleen als de inhoud, de UI-schaal, het venster of de lettertypen veranderen: dat meten we dan opnieuw (en elke
-// seconde als vangnet, en terwijl de chip inkomt, want hij beweegt dan nog); anders rekenen we met de onthouden maat.
-const MEASURE_EVERY_MS = 1000, MEASURE_SHOW_MS = 400;
+// 5 seconden als vangnet, en terwijl de chip inkomt, want hij beweegt dan nog); anders rekenen we met de onthouden maat.
+const MEASURE_EVERY_MS = 5000, MEASURE_SHOW_MS = 250;
 let layoutEpoch = 1;
 function bumpLayoutEpoch() { layoutEpoch++; }
 

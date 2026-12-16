@@ -2980,10 +2980,10 @@ function nearestWithin(list, x, y, r, max) {
   return hits.slice(0, max).map((h) => h[1]);
 }
 
-// #1008: de keuze van de POI's (ca. 25 lijstscans met filters, closures en arrays) is van beeld tot beeld dezelfde. Hij wordt vier keer
+// #1008: de keuze van de POI's (ca. 25 lijstscans met filters, closures en arrays) is van beeld tot beeld dezelfde. Hij wordt twee keer
 // per seconde opnieuw gedaan, of eerder als de speler verder dan MM_POI_CACHE_M liep, de wereld wisselde of een bijbaan begon of eindigde;
 // de minikaart tekent op 20 tot 30 beelden per seconde, dus ruim 80% van de allocaties van deze functie vervalt.
-const MM_POI_CACHE_MS = 250, MM_POI_CACHE_M = 6;
+const MM_POI_CACHE_MS = 500, MM_POI_CACHE_M = 16;
 const poiCache = { at: -1e9, x: 0, y: 0, world: null, job: false, veh: false, list: [] };
 const _poiXY = [0, 0];
 const _poiDrawn = [];
