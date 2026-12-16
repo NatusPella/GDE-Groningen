@@ -129,6 +129,13 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 
 - Woningbord: een woning met één kamer staat nu als "1 kamer" op het bord en bij de keuzekaart (was "1 kamers"), en de oppervlakte staat als m². Samen spelen: het aanbod is voor iedereen gelijk en komt uit de pand-id; alleen de weergave verandert. Op het bord in beeld gezien: de oppervlaktes lopen nu uiteen (48 tot 173 m²) in plaats van allemaal 260 m² (#1705).
 
+## Gebouwen en interieurs, vervolg (v072-s08b-gebouwen)
+
+- De hal achter de voordeur van jullie flat heeft nu twee liften met stalen deuren, een belpaneel met verdiepingsdisplay en een trappenhuis met een trap en leuning, in plaats van één stalen blok (#1408, #1402). De maten staan in game/js/flathal.js en worden door scripts/flathal_test.mjs bewaakt; alles blijft op heuphoogte zodat de volgcamera de speler niet kwijtraakt. In beeld gezien (hoog zicht op de gang), niet vanaf de speler en niet bij nacht.
+- Samen spelen (S08b): het liftportaal is vaste wereldvorm van jullie flat (wie het spel opende bouwt zijn eigen flat, een gast bouwt zijn eigen thuis); er is geen toestand om te delen, dus geen bericht en geen voortgang. Wie de lift neemt, doet dat lokaal zoals voorheen.
+- Beeldscenes zitten en inbraak bijgewerkt: zitten op een bankje, in een kerkbank en op een bank binnen is in beeld gelukt (de scène schoof de speler 3 m weg, en zitplekken van een pand worden pas binnen 40 m van de deur aangeboden). De inbraakbewoner staat in beeld in zijn woning; de speler dekte hem zelf af (#1400, #1702). Spelgedrag is ongewijzigd.
+- Niet gedaan: de donkere ramen (#1076): bij 6 m zijn de ramen van de beige gevel nog steeds egaal donker. Een blinde winst op het daglicht van de nepkamer (x2,2) liet het beeld ongewijzigd, dus de oorzaak zit elders in de shader of de belichting; teruggedraaid.
+
 ## Designsysteem en menuschermen (v072-s13-menus)
 
 - Loopbanen: de wissel Tour of Vakken stond tegen de rand van het paneel en werd daar afgesneden; hij krijgt dezelfde zijmarge als de lijst eronder (#999, #997). Samen spelen: lokaal beeld, geen verschil tussen spelers.

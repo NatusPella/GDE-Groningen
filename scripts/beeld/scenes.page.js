@@ -143,12 +143,30 @@ async function bsMain() {
         if (!gev) throw new Error('geen pand van soort ' + a.pand + ' bij de plek');
         if (!IN.holdInterior(world, gev)) throw new Error('het pand is niet te bouwen (holdInterior)');
         for (let i = 0; i < 60 && !IN.liveInteriorList().find((l) => l.b === gev); i++) await wacht(15);
+        // de zitplekken van een pand worden alleen aangeboden binnen 40 m van zijn deur (interiorseats.js): sta eerst voor de deur, anders ziet seatsNear niets
+        const lv = IN.liveInteriorList().find((l) => l.b === gev), fr = lv && lv.plan.frame;
+        if (!fr) throw new Error('het pand werd niet live (kerk of woning)');
+        player.x = fr.ox + fr.nx * 3; player.y = fr.oy + fr.ny * 3; player.vx = 0; player.vy = 0;
+        await wacht(30);
       }
       const S = await import('/js/sitspots.js');
       const zoek = S.seatsNear(player.x, player.y, a.straal || 30, { w: world, b: player });
       const plek = zoek.find((q) => (!a.soort || q.kind === a.soort) && !S.seatBusy(world, q, player, player));
       if (!plek) { const per = {}; for (const q of zoek) per[q.kind] = (per[q.kind] || 0) + 1; throw new Error('geen vrije zitplek' + (a.soort ? ' van soort ' + a.soort : '') + ' binnen ' + (a.straal || 30) + ' m; wel: ' + JSON.stringify(per)); }
-      placePlayer(plek.x - Math.cos(plek.angle) * 1.1, plek.y - Math.sin(plek.angle) * 1.1);
+      // een zitplek binnen een pand: sta op de aanloopplek van het anker (placePlayer zou de speler uit het pand schuiven)
+      if (plek.ap) { player.x = plek.ap.x; player.y = plek.ap.y; player.vx = 0; player.vy = 0; player.angle = Math.atan2(plek.y - plek.ap.y, plek.x - plek.ap.x); world.camYaw = player.angle; }
+      else {
+      // placePlayer schuift naar de dichtstbijzijnde open plek (tot 40 m): op een markt of naast een muur belandde de speler zo 3 m van het bankje (#1400).
+      // Probeer eerst plekken rond de zitplek (voor, achter, opzij) waar hij niet verschoven wordt; lukt dat niet, zet hem dan rechtstreeks op 1 m voor de plek.
+      const rond = [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1], [1.4, 0.6], [-1.4, 0.6], [0.8, 0], [-0.8, 0]];
+      let gezet = false;
+      for (const [vv, zz] of rond) {
+        const c = Math.cos(plek.angle), sn = Math.sin(plek.angle), tx = plek.x + c * vv - sn * zz, ty = plek.y + sn * vv + c * zz;
+        const s0 = placePlayer(tx, ty);
+        if (Math.hypot(s0.x - tx, s0.y - ty) < 0.3) { gezet = true; break; }
+      }
+      if (!gezet) { player.x = plek.x + Math.cos(plek.angle) * 1.0; player.y = plek.y + Math.sin(plek.angle) * 1.0; player.vx = 0; player.vy = 0; }
+      }
       await rustig();
       await press('e', 3); await wacht(a.na || 90);
       if (!player.zit) throw new Error('niet gaan zitten: ' + plek.kind + ' (' + plek.id + ', afstand ' + Math.hypot(plek.x - player.x, plek.y - player.y).toFixed(2) + ' m, bezet: ' + S.seatBusy(world, plek, player, player) + ')');

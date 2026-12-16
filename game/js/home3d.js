@@ -5,6 +5,7 @@ import { GeoBuilder } from './pixelart3d.js';
 import { LANDMARK_MATERIALS } from './landmarks3d.js';
 import { interiorProp, registeredProp } from './interiorprops3d.js';
 import { FLAT_WALL_H, FRONT_DOOR, BALCONY, wallBlocksView } from './flatplan.js';
+import { COR, BACK_Z, LIFTS, LIFT_DOOR, STAIRWELL, CALL_PANEL, stairSteps } from './flathal.js';
 import { FLAT_DRESSING } from './akte1sets.js';
 import { growthDressing } from './homegrowth.js';
 import { adoptSetLight } from './setlights.js';
@@ -407,9 +408,9 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   for (const [x, z, sx, sz] of [[(W + T.w) / 2, 0, T.w - W, 0.2], [T.w / 2, T.d, T.w, 0.2], [0, (D + T.d) / 2, 0.2, T.d - D], [T.w, T.d / 2, 0.2, T.d]]) box(slab, M.concrete, x, 0.5, z, sx, 1, sz);
   // the neighbours' flats, cut off at the same height as our walls; a corridor
   // behind the hall leads to the lift
-  const cor = 1.8;
+  const cor = COR;
   // (the two blocks behind the hall stay at hip height: the follow camera stands over them when you arrive from the lift)
-  for (const [x0, z0, x1, z1, hh] of [[W + 0.3, 0.3, T.w - 0.3, T.d * 0.48, WALL_H], [W + 0.3, T.d * 0.48 + 0.3, T.w - 0.3, T.d - 0.3, WALL_H], [0.3, D + cor, W * 0.5, T.d - 0.3, CUT_H], [W * 0.5 + 0.3, D + cor, W + 0.3, T.d - 0.3, CUT_H]]) {
+  for (const [x0, z0, x1, z1, hh] of [[W + 0.3, 0.3, T.w - 0.3, T.d * 0.48, WALL_H], [W + 0.3, T.d * 0.48 + 0.3, T.w - 0.3, T.d - 0.3, WALL_H], [0.3, D + cor, STAIRWELL.x0, T.d - 0.3, CUT_H], [STAIRWELL.x1, D + cor, W + 0.3, T.d - 0.3, CUT_H]]) {
     // closed blocks in the brick of the tower with a light cap: they read as the neighbours' flats, not as a big dark terrace (#1343)
     box(slab, M.wall, (x0 + x1) / 2, hh / 2, (z0 + z1) / 2, x1 - x0, hh, z1 - z0);
     box(slab, M.cement, (x0 + x1) / 2, hh + 0.01, (z0 + z1) / 2, x1 - x0, 0.02, z1 - z0);
@@ -459,7 +460,7 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   doorLamp.position.set(fd.x, FD.h + 0.2, dz - 0.5);
   doorG.add(doorLamp);
   g.userData.doorCut = { grp: doorG, wall: flat.walls.findIndex((w) => w[1] === w[3] && w[1] >= flat.d - 0.01) };
-  box(g, M.steel, fd.x, CUT_H / 2, D + cor - 0.35, 1.6, CUT_H, 0.5);
+  g.add(buildLiftHall(D));
   box(g, M.rug, fd.x, 0.025, fd.z - 0.6, 1.1, 0.01, 0.7);
   // the door to the roof stairs on the hall's side wall, with its sign
   const rd = flat.spots.roof;
@@ -487,6 +488,54 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   }
   g.position.set(flat.ox, flat.floorY, flat.oy);
   g.rotation.y = -flat.angle;
+  return g;
+}
+
+// The lift hall behind the front door (#1408, flathal.js): two lifts with steel doors, a call panel and floor display, and the stairwell
+// with its flight of steps and handrail. Everything at hip height, like the neighbours' blocks, so the follow camera never loses the player.
+function buildLiftHall(D) {
+  const g = new THREE.Group(), z = BACK_Z - 0.04, h = CUT_H, LD = LIFT_DOOR;
+  g.name = 'liftportaal';
+  // the corridor wall in front of the blocks, one slab so the lift and stair doors sit in a clean face
+  for (const L of LIFTS) {
+    box(g, M.doorFrame, L.x - LD.w / 2 - LD.frame / 2, h / 2, z, LD.frame, h, 0.12);
+    box(g, M.doorFrame, L.x + LD.w / 2 + LD.frame / 2, h / 2, z, LD.frame, h, 0.12);
+    box(g, M.doorFrame, L.x, h - 0.04, z, LD.w + LD.frame * 2, 0.08, 0.12);
+    // two steel leaves with a dark seam and a floor display ("11") above them
+    for (const s of [-1, 1]) box(g, M.steel, L.x + s * LD.w / 4, (h - 0.08) / 2, z - 0.01, LD.w / 2 - 0.01, h - 0.08, 0.05);
+    box(g, M.black, L.x, (h - 0.08) / 2, z - 0.045, 0.02, h - 0.08, 0.02);
+    const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.12), new THREE.MeshBasicMaterial({ map: signTexture('11', L.label) }));
+    disp.position.set(L.x, h + 0.12, z - 0.07);
+    disp.rotation.y = Math.PI;
+    g.add(disp);
+    box(g, M.screen, L.x, h + 0.12, z - 0.05, 0.02, 0.02, 0.01);
+  }
+  // the call panel between the two lifts (steel plate, an up and a down button)
+  box(g, M.steel, CALL_PANEL.x, CALL_PANEL.y, z - 0.03, 0.14, 0.3, 0.04);
+  box(g, M.lampOn, CALL_PANEL.x, CALL_PANEL.y + 0.07, z - 0.06, 0.05, 0.05, 0.02);
+  box(g, M.lampOn, CALL_PANEL.x, CALL_PANEL.y - 0.07, z - 0.06, 0.05, 0.05, 0.02);
+  // the stairwell: a sign over the alcove, side walls, the flight (concrete steps) and a handrail along it
+  const S = STAIRWELL, cx = (S.x0 + S.x1) / 2, len = S.depth;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: signTexture('TRAP', 'ook naar het dak') }));
+  sign.position.set(cx, h + 0.2, z - 0.05);
+  sign.rotation.y = Math.PI;
+  g.add(sign);
+  box(g, M.doorFrame, S.x0 + 0.04, h / 2, BACK_Z + len / 2, 0.08, h, len);
+  box(g, M.doorFrame, S.x1 - 0.04, h / 2, BACK_Z + len / 2, 0.08, h, len);
+  box(g, M.concrete, cx, 0.01, BACK_Z + len / 2, S.x1 - S.x0 - 0.1, 0.02, len);
+  box(g, M.doorFrame, cx, h / 2, BACK_Z + len + 0.04, S.x1 - S.x0, h, 0.08); // the end wall: without it the flight ends in the open slab
+  box(g, M.concrete, cx, 0.03, BACK_Z + S.landing / 2, S.w, 0.06, S.landing); // the landing in front of the flight
+  for (const st of stairSteps()) box(g, M.concrete, cx, st.top / 2, st.z, S.w, st.top, S.tread);
+  const topY = S.riser * S.steps;
+  const railY = (a) => a + 0.9;
+  for (const side of [-1, 1]) {
+    const rx = cx + side * (S.w / 2 + 0.02);
+    box(g, M.steel, rx, 0.45, BACK_Z + S.landing, 0.04, 0.9, 0.04);
+    box(g, M.steel, rx, topY + 0.45, BACK_Z + S.landing + S.tread * S.steps, 0.04, 0.9, 0.04);
+    const run = S.tread * S.steps, slope = Math.atan2(topY, run);
+    const rail = box(g, M.steel, rx, railY(topY / 2), BACK_Z + S.landing + run / 2, 0.04, 0.04, Math.hypot(run, topY));
+    rail.rotation.x = -slope;
+  }
   return g;
 }
 
