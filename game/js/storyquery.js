@@ -3,7 +3,8 @@
 // story that has not started does. This keeps shops, padel, banter and the rest out of story.js's
 // import cycle (#108).
 const impl = {};
-export function registerStoryQueries(o) { Object.assign(impl, o); }
+// (een nieuwe getStoryView zonder eigen getStoryBoundsView, zoals een test die het verhaal naspeelt, maakt de oude korte vorm ongeldig)
+export function registerStoryQueries(o) { if (o.getStoryView && !o.getStoryBoundsView) delete impl.getStoryBoundsView; Object.assign(impl, o); }
 
 export const currentStep = () => (impl.currentStep ? impl.currentStep() : null);
 export const storyStepBase = (id) => (impl.storyStepBase ? impl.storyStepBase(id) : null);
@@ -12,6 +13,8 @@ export const storyFlag = (name) => (impl.storyFlag ? impl.storyFlag(name) : fals
 export const markStoryFlag = (name) => { if (impl.markStoryFlag) impl.markStoryFlag(name); };
 export const getStorySteps = () => (impl.getStorySteps ? impl.getStorySteps() : []);
 export const getStoryView = () => (impl.getStoryView ? impl.getStoryView() : { end: false });
+// alleen de plek in het verhaal (end, part, id, ending): goedkoper dan getStoryView; zonder eigen versie valt het terug op getStoryView
+export const getStoryBoundsView = () => (impl.getStoryBoundsView ? impl.getStoryBoundsView() : getStoryView());
 export const storyVoorschotInfo = (id) => (impl.storyVoorschotInfo ? impl.storyVoorschotInfo(id) : null);
 export const prepareStoryShop = () => { if (impl.prepareStoryShop) impl.prepareStoryShop(); };
 export const getStorySave = () => (impl.getStorySave

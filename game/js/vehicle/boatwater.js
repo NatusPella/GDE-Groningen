@@ -272,12 +272,16 @@ const isTour = (v) => v.model.kind === 'rondvaart';
 // the boats that follow the net, and the longest trip they pick (Infinity: any hub)
 const followsNet = (v) => isBarge(v) || isTour(v);
 
-function followVaarTrip(v, dt, rng, map) {
+// F2 (#1460): hoogstens één routezoektocht (pickTrip, 1 tot 10 ms) per spelframe; een boot die moet wachten vaart door naar zijn laatste punt en zoekt in het volgende frame
+let lastPickAt = NaN;
+function followVaarTrip(v, dt, rng, map, tNow) {
   if (!vaarNet || !followsNet(v)) return false;
   v._vaarWait = Math.max(0, (v._vaarWait || 0) - dt);
   if (v.stuckCount >= 2) { v._vaar = null; v._vaarWait = VAAR_RETRY_S; }
   if (!v._vaar) {
     if (v._vaarWait > 0) return false;
+    if (tNow === lastPickAt && v.waypoint) return true;
+    lastPickAt = tNow;
     const trip = pickTrip(vaarNet, v.x, v.y, v.angle, v, rng, VAAR_REACH, isTour(v) ? TOUR_TRIP_MAX : Infinity);
     if (!trip) { v._vaarWait = VAAR_RETRY_S; return false; }
     v._vaar = { pts: trip.pts, i: 0, name: trip.name };
@@ -401,7 +405,7 @@ export function updateBoatAI(v, dt, map, world, rng = Math.random) {
   if (chasing) {
     const jager = hoofdspeler(world);
     v.waypoint = [jager.x, jager.y];
-  } else if (!followVaarTrip(v, dt, rng, map)) {
+  } else if (!followVaarTrip(v, dt, rng, map, world.time)) {
     v.waypointTimer = (v.waypointTimer || 0) - dt;
     if (!v.waypoint || v.waypointTimer <= 0 || Math.hypot(v.waypoint[0] - v.x, v.waypoint[1] - v.y) < 4) {
       v.waypoint = pickBoatWaypoint(v, rng, map);
