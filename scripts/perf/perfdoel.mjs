@@ -1,7 +1,7 @@
 // Prestatiedoel gemiddelde Steam-pc (ADR 0074): meet de vaste perf-routes (run.mjs) op kwaliteit High en/of Ultra, 1080p vast,
 // met een optionele CPU-throttle (CDP Emulation.setCPUThrottlingRate), en schrijft een rapport "doel gehaald ja/nee per route".
 //   node scripts/perf/perfdoel.mjs --out=<map> [--kwaliteiten=vlot,hoog] [--throttles=1,1.5] [--only=a7,spoor] [--dur=20000]
-//     [--game-dir=<gestagede game>] [--sim=0|auto] [--profiel-dir=<map>] [--slot=<lockbestand>] [--wacht=30] [--stil=<min>] [--profile=a7,spoor]
+//     [--game-dir=<gestagede game>] [--sim=0|auto] [--profiel-dir=<map>] [--slot=<lockbestand>] [--wacht=30] [--stil=<min>] [--zonder-hitch] [--profile=a7,spoor]
 //   node scripts/perf/perfdoel.mjs --rapport --out=<map>        (alleen het rapport opnieuw uit de bewaarde runs in <map>)
 // Kwaliteit: de interne namen van qualityladder.js (vlot = High, hoog = Ultra). Autoresolutie en de adaptieve simulatie staan UIT
 // (autoResolution:false, PERF_SIM=0): een meting die zichzelf terugschroeft zegt niets over of het doel gehaald wordt.
@@ -116,7 +116,7 @@ async function main() {
       if (arg('profile')) { env.PERF_PROFILE = arg('profile'); env.GDE_PROFILE_OUT = path.join(out, `profiel-${naam}`); env.GDE_PROFILE_INTERVAL = '500'; }
       if (gameDir) env.GDE_GAME_DIR = path.resolve(gameDir);
       // Het venster kan op een 1080p-scherm niet groter dan 1904x993 binnenmaat worden (Windows begrenst het; een groter --venster helpt niet, gemeten): het rapport meldt de afwijking.
-      const extra = ['--hitch', `--window-size=${arg('venster', '1920x1080')}`, `--preset=${presetVoor(kw)}`];
+      const extra = [...(vlag('zonder-hitch') ? [] : ['--hitch']), `--window-size=${arg('venster', '1920x1080')}`, `--preset=${presetVoor(kw)}`];
       if (thr > 1) extra.push(`--cpu-throttle=${thr}`);
       // Elke 60 s de processen lezen (zwaar genoeg om te sparen): is er een Electron die niet van deze run is?
       const kijk = () => { const procs = leesProcessen(); if (!procs) return; for (const p of beoordeelProcessen(procs, { eigenPid: process.pid })) if (/Electron/.test(p.reden) && !andere.pids.includes(p.pid)) { andere.pids.push(p.pid); andere.aantal++; } };
