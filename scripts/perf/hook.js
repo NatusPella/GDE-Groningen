@@ -47,6 +47,7 @@
     }
   });
   H.enableGpu = (gl) => {
+    if (window.__perfNoGpu) { H.gpuState = 'uit (PERF_NOGPU)'; return H.gpuState; } // prestatiedoel (ADR 0074): de tijdquery rond elke rAF is meetoverhead
     H.gl = gl;
     H.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     H.gpuState = H.ext ? 'on' : 'unavailable';
