@@ -6,7 +6,7 @@
 // naarmate je dichterbij zoomt. Namen met voortgang worden op belang gezet (veroverd, bezig, onveroverd) en vallen weg als ze een ander label raken.
 // Alleen canvas; de gegevens komen uit gebiedenlive.js (en gebieden.js).
 import * as G from './gebieden.js';
-import { getOverzicht } from './gebiedenlive.js';
+import { getOverzicht, getIndeling, getProfiel } from './gebiedenlive.js';
 import { landBorders } from './regions.js';
 import { gebiedIn } from './grenzen.js';
 import { zichtbareGebieden, toestandVan, toestandStijl, legendaRijen, toonNaam } from './gebiedtoestand.js';
@@ -47,12 +47,16 @@ export const vernieuwKaartLaag = () => { laag = null; };
 // Ligt deze plek in een buurt waar de speler nog nooit was? Voor het verminderde detail van de minikaart (de grote kaart gebruikt het masker
 // van mapview.js). De bezochte buurten staan in een Set die meeloopt met het profiel; zonder indeling is niets onbezocht.
 let bezochtSet = null, bezochtLen = -1, bezochtBron = null;
+// Alleen de indeling en het profiel: getOverzicht rekent het hele overzicht van alle gebieden uit en werd hier voor elke plek van de minikaart
+// in elk beeld aangeroepen (ca. 2% van de werktijd op spoor, gemeten in een CPU-profiel).
 export function plekOnbezocht(x, y) {
-  const o = getOverzicht();
-  if (!o || !o.profiel || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-  const lijst = o.profiel.bezocht || [];
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const ind = getIndeling();
+  const profiel = ind ? getProfiel() : null;
+  if (!ind || !profiel) return false;
+  const lijst = profiel.bezocht || [];
   if (bezochtBron !== lijst || bezochtLen !== lijst.length) { bezochtSet = new Set(lijst); bezochtBron = lijst; bezochtLen = lijst.length; }
-  const buurt = G.gebiedenVan(o.ind, x, y).buurt;
+  const buurt = G.gebiedenVan(ind, x, y).buurt;
   return !!buurt && !bezochtSet.has(buurt);
 }
 
