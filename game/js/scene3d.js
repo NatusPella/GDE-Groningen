@@ -1,5 +1,5 @@
 import { hoofdspeler } from './players.js';
-import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
+import { createWaterBatcher } from './scene/waterbatch.js'; import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
 import { updateAircraftMesh, updateAircraftDebris } from './aircraftfx3d.js';
@@ -354,7 +354,7 @@ export function setBuildingHidden(b, hidden) {
   if (hidden && farLod) farLod.hideBuilding(b);
 }
 const roadMeshes = new Map();
-const waterMeshes = new Map();
+const waterMeshes = new Map(); let waterBatcher = null; // waterbatch.js: the water surfaces merged per cell
 const vehicleFireMeshes = new Map();
 let impactSparkEffects = [];
 let vehicleExplosionEffects = [];
@@ -3038,6 +3038,7 @@ export function update3D(dt, world) {
   const waterNight = world.dayNight ? world.dayNight.night : 0;
   updateWaterMaterial(waterMaterial, world.time, world.weather ? world.weather.intensity : 0, waterNight, seaExtra(world));
   updateShore(waterNight, cam);
+  if (!NO_BATCH) (waterBatcher ||= createWaterBatcher(scene)).update(waterMeshes, waterMaterial, () => plan.grant('road', 1) >= 0.5);
   if (!NO_BATCH) shoreBatcher.update({ scene, meshes: shoreItems, hidden: null, px: focus.x, py: focus.y, detailR: Math.max(DRAW_DIST, viewDist), drawDist: Math.max(DRAW_DIST, viewDist), withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('road', 2), spend: spendRoad });
   probe.mark('3d:water');
   if (world.map.terrainOn) {
