@@ -11,6 +11,7 @@ import { standInbraak, standInbraakBuit } from './coopextra.js';
 import { zetInbraak, inbraakMap, genomenVan, voegBuitSamen, I_OPEN, I_NEER } from './multiplayerinbraak.js';
 import { toWorld } from './interiorframe.js';
 import { Pedestrian, setPedPose } from './pedestrians.js';
+import { DEAD_DURATION } from './pedconst.js';
 import { reportCrime } from './crime.js';
 import { noteWantedWhy } from './wantedwhy.js';
 import { noteMoney, quotumNeem } from './finance.js';
@@ -106,9 +107,9 @@ function zetBewoner(w, ls, h, grid, reach) {
 }
 
 // De bewoner ligt neer, ook bij een speler die hem niet zelf sloeg (gedeelde wereldtoestand): dezelfde stand als pedestrians.js killPed.
-function legNeer(w, ped) {
+export function legNeer(w, ped) {
   if (!ped || ped.state === 'dead') return;
-  setPedPose(ped, null); ped.state = 'dead'; ped.health = 0; ped._hp = 0; ped.speed = 0; ped.deadUntil = (w.time || 0) + 60;
+  setPedPose(ped, null); ped.state = 'dead'; ped.health = 0; ped._hp = 0; ped.speed = 0; ped.deadUntil = (w.time || 0) + DEAD_DURATION; // scene3d.js leidt de valtijd af van deadUntil - DEAD_DURATION: elke andere duur geeft een negatieve val (figuur onder de grond)
 }
 
 function draaiNaar(ped, x, y) {

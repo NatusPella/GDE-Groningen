@@ -163,3 +163,7 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 ## Bugsquad A (v072-bugsa)
 
 - Bijbanen: een save laden ruimt het leenvoertuig van de afgelopen dienst op; het bleef eerder zonder baan in de wereld staan. Samen spelen: het geldt voor het leenvoertuig van de host en van elke gast (elke speler loopt zijn eigen dienst); een eigen truck van een speler blijft staan. Een lading doet iedereen lokaal in zijn eigen spel. Test: scripts/sidejobcontext_test.mjs. (#1605)
+
+## Bugsquad B (v072-bugsb)
+
+- Inbreken: een neergeslagen bewoner ligt weer op de vloer in plaats van onder de grond of onzichtbaar in de woning (#1702). Samen spelen: de bewoner is wereldtoestand; een gast die later aansluit of een medespeler die hem niet zelf sloeg ziet hem nu ook correct liggen (zelfde legNeer-pad); de test is een pure Node-test (scripts/inbraak_legneer_test.mjs), niet met twee vensters bekeken.
