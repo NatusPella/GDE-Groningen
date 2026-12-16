@@ -920,7 +920,7 @@ export function policeDebug(world) {
 }
 
 // #653: de dure, niet-elke-frame-nodige scans op ~6 Hz
-// ADR 0074: dezelfde 160 ms-tik, bij een leeg ai-budget hoogstens 2 x zo lang uitgesteld (policeSlowDt telt de dt door); zonder meetpunt of binnen budget gelijk aan makeTick
+// ADR 0075: dezelfde 160 ms-tik, bij een leeg ai-budget hoogstens 2 x zo lang uitgesteld (policeSlowDt telt de dt door); zonder meetpunt of binnen budget gelijk aan makeTick
 const policeSlowTick = frameBudget.tick(SYS.ai, 160, { stretch: 2 });
 let policeSlowDt = 0;
 export function updatePolice(dt, world) {

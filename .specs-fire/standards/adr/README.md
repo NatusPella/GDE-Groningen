@@ -123,3 +123,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0071](0071-gate-bewijs-per-sha-en-parallelle-fasen.md) | Snellere releasegate: CI-bewijs per SHA, static en world parallel, `--stage=ci` en review per merge | besloten |
 | [0072](0072-gate-bewijs-van-eerdere-commits-en-stille-perfmeting.md) | Gate: bewijs van een eerdere commit per fase en beeldeenheid, stille perf-meting, hervatten, vroeg reviewpakket | besloten |
 | [0073](0073-relatieve-perfnorm-met-ijkrun.md) | Een relatieve perf-norm met een ijkrun naast de absolute norm (voorstel, eerst meten) | voorgesteld |
+| [0075](0075-framebudget-per-deelsysteem.md) | Framebudget per deelsysteem: ms-budget, meetpunt, budgetgestuurde tikken en uitstelbaar werk (0074 is het prestatiedoel van de perfdoel-squad) | besloten |

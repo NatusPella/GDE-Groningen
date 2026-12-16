@@ -1,4 +1,4 @@
-// Framebudget per deelsysteem (ADR 0074): een ms-budget per systeem, een goedkoop meetpunt, een telling van overschrijdingen
+// Framebudget per deelsysteem (ADR 0075): een ms-budget per systeem, een goedkoop meetpunt, een telling van overschrijdingen
 // en werk dat zichzelf over frames spreidt als het budget op is. Puur: geen DOM, geen three.js, geen eigen timers; de klok
 // is injecteerbaar, zodat scripts/framebudget_test.mjs elke regel zonder browser keurt.
 //

@@ -287,7 +287,7 @@ async function fasePerf(ctx) {
   if (ctx.updateBaseline) args.push('--update');
   const r = await runStep('perf-gate', process.execPath, args, { ms: 5 * 60e3, logDir: d });
   const status = r.code === 0 ? 'PASS' : r.code === 3 ? 'SKIP' : 'FAIL';
-  // ADR 0074: het budgetrapport per deelsysteem naast de norm; nog NIET blokkerend (een fout hier verandert de uitslag niet)
+  // ADR 0075: het budgetrapport per deelsysteem naast de norm; nog NIET blokkerend (een fout hier verandert de uitslag niet)
   let budgetTekst = '';
   try {
     const br = await runStep('budget-report', process.execPath, ['scripts/perf/budget_report.mjs', ...json, `--out=${d}`], { ms: 2 * 60e3, logDir: d });

@@ -17,7 +17,7 @@ const enabled = FLAGS.hitch || !!globalThis.__hitchOn;
 // de log aan staat. Een gat tussen twee beelden krijgt de zwaarste onderdelen van het vorige beeld, want daar zat het werk.
 let light = false;
 let lightPrevRaw = null;
-// ADR 0074: het framebudget (framebudget.js) leest dezelfde secties mee, ook zonder ?hitch of haperlog: { begin, mark(label, ms), end(gapMs) }
+// ADR 0075: het framebudget (framebudget.js) leest dezelfde secties mee, ook zonder ?hitch of haperlog: { begin, mark(label, ms), end(gapMs) }
 let meter = null;
 
 let t0 = 0;

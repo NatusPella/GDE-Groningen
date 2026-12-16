@@ -1700,7 +1700,7 @@ function kissUnlockedNow() {
 }
 
 // #654: throttle voor de per-frame herberekening
-// ADR 0074: dezelfde 200 ms-tik, maar bij een leeg ui-budget hoogstens 3 x zo lang uitgesteld; zonder meetpunt of binnen budget gelijk aan makeTick
+// ADR 0075: dezelfde 200 ms-tik, maar bij een leeg ui-budget hoogstens 3 x zo lang uitgesteld; zonder meetpunt of binnen budget gelijk aan makeTick
 const storyTick = frameBudget.tick(SYS.ui, 200);
 let curCache = null, storyDoneSize = -1;
 // Het vangnet voor een stap die vastzit (softlock.js) en de vraag "Zit je vast?": een eigen tik, los van updateStory, zodat een fout

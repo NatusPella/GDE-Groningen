@@ -1,4 +1,4 @@
-// Budgetrapport (ADR 0074): per route en per deelsysteem het ontwerpbudget naast de gemeten ms per frame.
+// Budgetrapport (ADR 0075): per route en per deelsysteem het ontwerpbudget naast de gemeten ms per frame.
 //   node scripts/perf/budget_report.mjs <perf-json...> [--out=<map>] [--strict]
 // Bron: hitch.sections van een run met --hitch (ms per frame per sectie, gesommeerd per systeem via de labelmap van
 // game/js/framebudget.js); heeft de route ook `budget` (window.__frameBudget.snapshot()), dan komen de overschrijdingstellingen erbij.
@@ -84,7 +84,7 @@ export function buildReport(files) {
 }
 
 export function formatReport(rep) {
-  const L = [`Budgetrapport per deelsysteem (ADR 0074, nog niet blokkerend): framebudget ${rep.frameBudgetMs} ms werk per frame`];
+  const L = [`Budgetrapport per deelsysteem (ADR 0075, nog niet blokkerend): framebudget ${rep.frameBudgetMs} ms werk per frame`];
   for (const [file, routes] of Object.entries(rep.runs)) for (const [name, r] of Object.entries(routes)) L.push(formatRoute(`${file}:${name}`, r));
   for (const n of rep.notities) L.push(n);
   return L.join('\n');

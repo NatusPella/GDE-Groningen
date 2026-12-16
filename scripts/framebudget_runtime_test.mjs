@@ -1,4 +1,4 @@
-// Runtime-framebudget (ADR 0074): node scripts/framebudget_runtime_test.mjs
+// Runtime-framebudget (ADR 0075): node scripts/framebudget_runtime_test.mjs
 // Keurt game/js/framebudget.js zonder browser (klok injecteerbaar) en de koppeling aan de echte probe.mark-labels.
 import fs from 'node:fs';
 import path from 'node:path';

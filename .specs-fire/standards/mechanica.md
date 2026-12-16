@@ -290,6 +290,8 @@ wachten van de zuinige modus telt daarbij niet mee (`capIdleMs` in `game/js/fram
 
 **Tests.** `prestaties_test.mjs`, `gfx_profile_test.mjs`, `viewdist_test.mjs`.
 
+**Framebudget per deelsysteem (ADR 0075).** Het ontwerpbudget is 14 ms werk per frame, verdeeld over tien systemen (`BUDGET_MS` in `game/js/framebudget.js`: render 5,5, streaming 2,5, verkeer 1,2, voertuigen 1,0, HUD 1,0, AI 0,9, fysica 0,8, UI 0,6, audio 0,3, netwerk 0,2). De hitchprobe geeft haar secties via `probe.setMeter` aan `frameBudget`; die telt per systeem de ms, de frames boven budget en de werktijd van het frame (`window.__frameBudget.snapshot()`, per route in de perf-json). Zware of periodieke taken lopen via `frameBudget.tick(sys, interval)` of `submit/runDeferred` en spreiden zich over frames als het budget van hun systeem op is; zonder levend meetpunt of binnen budget is er geen verschil met een vast interval. `scripts/perf/budget_report.mjs` zet budget naast gemeten per route en loopt in de perf-fase van de releasegate mee als rapport (niet blokkerend). Een nieuwe `probe.mark`-sectie hoort in `LABELS`. Lokaal per speler; niets over het net. Tests: `framebudget_runtime_test.mjs`, `budget_report_test.mjs`.
+
 ## Weer, dag en nacht
 
 **Doel.** Altijd zomer, één klok, en een hemel die bij het weer past.
