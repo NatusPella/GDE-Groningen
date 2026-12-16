@@ -664,11 +664,20 @@ function hudObstacles() {
   if (now - obstacleCache.at < 200) return obstacleCache.list;
   const list = [], boards = [];
   const hud = root && root.parentElement;
+  // de doorlopende dekking per voorouder, één keer per meting: de kaarten delen hun voorouders (#hud en zijn kinderen), en elke
+  // getComputedStyle dwingt een stijlberekening af (route a7: 100 ms per 12 s profiel)
+  const opaciteit = new Map();
+  const dekking = (a) => {
+    if (!a || a === hud.parentElement) return 1;
+    let c = opaciteit.get(a);
+    if (c === undefined) { c = parseFloat(getComputedStyle(a).opacity) * dekking(a.parentElement); opaciteit.set(a, c); }
+    return c;
+  };
   if (hud) for (const el of hud.querySelectorAll(OBSTACLE_SEL)) {
     if (el.hidden) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8) continue;
-    let o = 1; for (let a = el; a && a !== hud.parentElement; a = a.parentElement) o *= parseFloat(getComputedStyle(a).opacity);
+    const o = dekking(el);
     if (o > 0.3) { const q = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; list.push(q); if (el.matches(BOARD_SEL)) boards.push(q); }
   }
   obstacleCache = { at: now, list, boards };

@@ -410,9 +410,10 @@ function talk(w) {
 export function visitInteract(w, ctx) {
   const site = ctx.site();
   if (!w || !w.input || !site || busyFade) return false;
+  // zonder E of F valt er niets te doen: de (pure) prompt hoeft dan niet elk beeld uitgerekend (stepDone, tijd van de dag, afstand: route a7)
+  if (!(w.input.wasPressed('e') || w.input.wasPressed('f'))) return false;
   const pr = visitPrompt(w, ctx);
   if (!pr) return false;
-  if (!(w.input.wasPressed('e') || w.input.wasPressed('f'))) return false;
   w.input.consume('e'); w.input.consume('f');
   switch (pr.id) {
     case 'beppe-deur': enter(w, ctx); break;

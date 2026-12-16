@@ -133,7 +133,11 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
       count++;
     }
   }
+  // route a7 (golf3-p27 voor auto's en fietsen, nu ook hier): een beurt die niets oplevert (blocked, wrongWay) kostte tot 12 ms in één frame;
+  // de lus stopt na SPAWN_MAX_MS en de volgende beurt probeert het opnieuw
+  const spawnT0 = performance.now();
   for (let tries = 0; line && count < target && tries < 4; tries++) {
+    if (tries > 0 && host.spawnGiveUp && host.spawnGiveUp(spawnT0, tries)) break;
     const line = near[Math.floor(Math.random() * near.length)];
     const pr = projectOnLine(line, player.x, player.y);
     const dir = Math.random() < 0.5 ? 1 : -1;
