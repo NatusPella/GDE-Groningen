@@ -158,5 +158,37 @@ t('alle regels staan los van de gesproken lijst (alleen tekst)', () => {
   for (const r of Object.values(T.TESSA_LINES)) for (const z of r.regels) assert.ok(!lijst.includes(z.replace(/\\/g, '\\\\').replace(/"/g, '\\"')), z);
 });
 
+t('beweging (#1101): vast per dier en tijd, kop zakt en komt op, kippen pikken, minder beweging zet stil, alleen de dichtstbijzijnde dieren bewegen', () => {
+  const a = H.herdMotion('cow', 0.37, 12.5), b = H.herdMotion('cow', 0.37, 12.5);
+  assert.deepEqual(a, b, 'dezelfde seed en tijd geven dezelfde stand');
+  let maxG = 0, minG = 1, anders = false;
+  for (let tt = 0; tt < 60; tt += 0.25) { const m = H.herdMotion('cow', 0.37, tt); maxG = Math.max(maxG, m.graze); minG = Math.min(minG, m.graze); if (m.headZ !== a.headZ) anders = true; assert.ok(Number.isFinite(m.headZ + m.headY + m.bodyZ + m.tailZ)); assert.ok(m.headZ >= -0.7); }
+  assert.ok(maxG > 0.95 && minG < 0.05 && anders, 'de kop zakt en komt weer op');
+  let pik = 0; for (let tt = 0; tt < 60; tt += 0.05) pik = Math.min(pik, H.herdMotion('hen', 0.6, tt).headZ);
+  assert.ok(pik < -0.5 && pik >= -1.2, 'een kip pikt');
+  for (let tt = 0; tt < 30; tt += 1) assert.deepEqual(H.herdMotion('sheep', 0.2, tt, { reduced: true }), { graze: 0, headY: 0, headZ: 0, bodyZ: 0, tailZ: 0 });
+  assert.notDeepEqual(H.herdMotion('cow', 0.1, 5), H.herdMotion('cow', 0.8, 5), 'dieren lopen niet in de pas');
+  assert.deepEqual(H.herdMotion('cow', NaN, NaN).graze, 0);
+  const lijst = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 0 }, { x: 500, y: 0 }];
+  assert.deepEqual(H.movingAnimals(lijst, { x: 0, y: 0 }), [0, 2, 1], 'dichtstbij eerst, wat ver weg is staat stil');
+  assert.deepEqual(H.movingAnimals(lijst, { x: 0, y: 0 }, { max: 2 }), [0, 2]);
+  assert.deepEqual(H.movingAnimals(null, { x: 0, y: 0 }), []); assert.deepEqual(H.movingAnimals(lijst, null), []);
+  const veel = Array.from({ length: 80 }, (_, i) => ({ x: i, y: 0 }));
+  assert.equal(H.movingAnimals(veel, { x: 0, y: 0 }).length, H.MOTION_MAX);
+  const code = fs.readFileSync('game/js/herdview.js', 'utf8').split('Beweging van de dieren')[1].split(String.fromCharCode(10)).filter((l) => !l.trim().startsWith('//')).join(' ');
+  assert.ok(!/Math\.random|Date\.now/.test(code), 'geen toeval of klok');
+});
+
+t('kudde-beheer (#1101): rijen met dieren in beeld, vulling, waarde en arts; zieke eerst; lege invoer geeft niets', () => {
+  const rij = (idd, name, sp, nn, sick, ha = 6) => ({ id: idd, name, ha, herd: { sp, n: nn, sick } });
+  const r = H.kuddeBeheer([rij('b', 'Weide B', 'schapen', 40, 0), rij('a', 'Weide A', 'melkvee', 14, 0), rij('c', 'Weide C', 'kippen', 30, 2, 1), { id: 'x', name: 'Akker', herd: null }]);
+  assert.deepEqual(r.rijen.map((x) => x.id), ['c', 'a', 'b'], 'zieke eerst, dan op naam');
+  assert.equal(r.rijen[1].zichtbaar, 12); assert.equal(r.rijen[2].zichtbaar, 12);
+  assert.equal(r.rijen[0].ziek, true); assert.ok(r.rijen[0].artsKosten >= 50); assert.equal(r.rijen[1].artsKosten, 0);
+  assert.equal(r.totaal.kuddes, 3); assert.equal(r.totaal.dieren, 84); assert.equal(r.totaal.zieke, 1);
+  assert.equal(r.totaal.waarde, r.rijen.reduce((s, x) => s + x.waarde, 0)); assert.ok(r.rijen.every((x) => x.waarde > 0 && Number.isFinite(x.vol)));
+  assert.deepEqual(H.kuddeBeheer(null).rijen, []); assert.equal(H.kuddeBeheer([]).totaal.dieren, 0);
+});
+
 console.log(`herdview_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);
