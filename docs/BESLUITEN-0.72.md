@@ -260,3 +260,11 @@ Genomen door de agent van bugsquad B; de eigenaar kan elk besluit terugdraaien. 
 |---|---|---|---|
 | Een neergeslagen bewoner krijgt dezelfde `deadUntil` als elke dode voetganger | #1702 | `legNeer` (inbraak.js) zette `deadUntil` op nu + 60, maar scene3d.js rekent de val uit `deadUntil - DEAD_DURATION` (20). Het gaf een negatieve val: de figuur zakte onder de grond of kreeg een absurde draaiing. Nu `DEAD_DURATION`. Test: scripts/inbraak_legneer_test.mjs. | Een eigen valtijd per soort dood: twee bronnen voor dezelfde klok. |
 | Rest van de open bugs in dit gebied: niets gebouwd zonder beeld | #1507, #1509, #1529, #1552, #1554, #1557, #1558, #1660, #1661, #1700, #1703, #1705 | De code staat al in de integratie; wat overblijft is een beeldcontrole of een keuze van de eigenaar (zie de stand-comments). | Blind aan de koppeling of de botsklassentabel zitten. |
+
+## Epic Levende stad (milestone 21, branch v072-e21-stad)
+
+Genomen door de agent van epic 21; de eigenaar kan elk besluit terugdraaien. Er is niets aan canon of constitution veranderd.
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Niets nieuw gebouwd: code gecontroleerd tegen de criteria | #1313, #1315, #1316 | Haltes met in- en uitstappers (bushalte, boarding, haltepos, perrons), verkeersreacties (trafficreact, hornreact, politie bij overtreding) en 15 algemene plus 14 gebiedsscènes met geluid staan al in de integratie. Tests groen: trafficreact 94, hornreact 44, streetevents 517, boarding, boarding3d, busstopai, haltepos, perrons 55, politie_verkeer 26. Samen spelen: haltes, verkeer en scènes zijn van de wereld, een gast ziet bussen en scènes via het snapshot, beloning en voortgang van ov-diensten zijn per speler. | Het boze gebaar van AI-bestuurders voor een gast: vraagt een nieuw snapshotveld en bestuurdersfiguren bij gasten, niet te verifiëren zonder twee vensters. |
