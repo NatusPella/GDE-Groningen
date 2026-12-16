@@ -206,7 +206,10 @@ async function run(name, setup, move, teardown, opts = {}) {
   const dynLog = []; const dynIv = window.__perfDynLog ? setInterval(() => dynLog.push([Math.round((performance.now() - t0) / 1000), window.__simLoad ? window.__simLoad.level() : null, window.__gfxDyn ? window.__gfxDyn.scale : null, r.getPixelRatio()]), 3000) : 0;
   // PERF_DIAG: waarom wegen en gebouwen los tekenen, elke 3 s (staticbatch3d.js info().why)
   const whyLog = []; const whyIv = window.__perfDiag && sc.batches ? setInterval(() => { const b = sc.batches(); whyLog.push([Math.round((performance.now() - t0) / 1000), b.roads.why, b.roads.job, b.buildings.why, b.buildings.job]); }, 3000) : 0;
-  await sleep(DURR); clearInterval(dynIv); if (whyIv) clearInterval(whyIv);
+  // PERF_DIAG: werktellers per beeld (perfe): matrixwandelingen (updateMatrixWorld), frustumtests, skeleton.update en skinned draws
+  const work = { umw: 0, fto: 0, sk: 0 }; let unwrap = null;
+  if (window.__perfDiag) { const T = sc.THREE, oU = T.Object3D.prototype.updateMatrixWorld, oF = T.Frustum.prototype.intersectsObject, oS = T.Skeleton.prototype.update; T.Object3D.prototype.updateMatrixWorld = function (f) { work.umw++; return oU.call(this, f); }; T.Frustum.prototype.intersectsObject = function (o) { work.fto++; return oF.call(this, o); }; T.Skeleton.prototype.update = function () { work.sk++; return oS.call(this); }; unwrap = () => { T.Object3D.prototype.updateMatrixWorld = oU; T.Frustum.prototype.intersectsObject = oF; T.Skeleton.prototype.update = oS; }; }
+  await sleep(DURR); clearInterval(dynIv); if (unwrap) unwrap(); if (whyIv) clearInterval(whyIv);
   const res = H.stop();
   res.stream = probe.stop();
   res.stream.canvasFrames = [canvasFrames0, SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null]; // the link guard of scene3d.js only works after 600
@@ -231,6 +234,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   out.rtPerFrame = { scene: +(rt.scene / frames).toFixed(2), quad: +(rt.quad / frames).toFixed(2), quadN: +(rt.quadN / frames).toFixed(1) }; // r.render: de scène (met schaduwpas) apart van de quads van de nabewerking
   if (dynLog.length) out.dynLog = dynLog;
   if (whyLog.length) out.whyLog = whyLog;
+  if (window.__perfDiag) out.work = { umwPerFrame: +(work.umw / frames).toFixed(0), ftoPerFrame: +(work.fto / frames).toFixed(0), skPerFrame: +(work.sk / frames).toFixed(1) };
   if (hitchAll.length) out.hitchAll = hitchAll;
   if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0075: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
@@ -248,6 +252,13 @@ async function run(name, setup, move, teardown, opts = {}) {
     });
     // de scenegraaf per topgroep: knopen, knopen die three doorloopt (zichtbaar bereikbaar), knopen met matrixAutoUpdate
     const grp = []; for (const c of sc.scene.children) { let n = 0, walk = 0, auto = 0, meshes = 0; const rec = (o, vis) => { n++; if (o.matrixAutoUpdate) auto++; if (o.isMesh) meshes++; const v = vis && o.visible; if (v) walk++; for (const k of o.children) rec(k, v); }; rec(c, true); grp.push([c.name || c.type, n, walk, auto, meshes, c.visible, Object.keys(c.userData || {}).slice(0, 4).join('/'), c.children[0] ? (c.children[0].name || c.children[0].type) + ':' + Object.keys(c.children[0].userData || {}).slice(0, 3).join('/') : '', c.matrixWorldAutoUpdate, Math.round(c.position.x) + ',' + Math.round(c.position.z)]); }
+    // per soort: aantal groepen en knopen (n), zichtbaar bereikbaar (walk), matrixwandeling (mw: alle voorouders matrixWorldAutoUpdate) en matrixAutoUpdate (auto); voor het scenegraafwerk (perfe)
+    const agg = new Map(); for (const c of sc.scene.children) { const ud = c.userData || {}; const kind = c.name || (ud.bikeOpts ? 'bike' : ud.wheels ? 'vehicle' : ud.qRig ? 'person' : 'loose:' + Object.keys(ud).slice(0, 2).join('/')); let n = 0, walk = 0, mw = 0, auto = 0; const rec = (o, vis, mwOk) => { n++; if (o.matrixAutoUpdate) auto++; const v = vis && o.visible; if (v) walk++; if (mwOk) mw++; for (const k of o.children) rec(k, v, mwOk && k.matrixWorldAutoUpdate !== false); }; rec(c, true, c.matrixWorldAutoUpdate !== false); const e = agg.get(kind) || [0, 0, 0, 0, 0]; e[0]++; e[1] += n; e[2] += walk; e[3] += mw; e[4] += auto; agg.set(kind, e); }
+    out.groupsAgg = [...agg.entries()].sort((x, y) => y[1][1] - x[1][1]).slice(0, 25);
+    // de acteurs per afstandsband (perfe): knopen, meshes en meshes zonder zichtbaar materiaal (level-0-delen van een voertuig dat op een lager LOD staat)
+    if (sc.actors) { const A = sc.actors(), fp = p.inVehicle || p; out.actorBands = {}; for (const [kind, map] of [['veh', A.vehicles], ['ped', A.peds], ['dier', A.wildlife]]) { const bands = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; for (const m of map.values()) { const d = Math.hypot(m.position.x - fp.x, m.position.z - fp.y); const b = bands[d < 25 ? 0 : d < 42 ? 1 : d < 100 ? 2 : 3]; b[0]++; m.traverse((o) => { b[1]++; if (o.isMesh) { b[2]++; const mt = Array.isArray(o.material) ? o.material : [o.material]; if (!mt.some((x) => x.visible)) b[3]++; if (o.layers.mask !== 1) b[4]++; } }); } out.actorBands[kind] = bands; } }
+    // wat een voertuig op afstand nog in de tekenlijst zet (perfe): per mesh met zichtbare keten, laag 0 en een zichtbaar materiaal
+    if (sc.actors) { const A = sc.actors(), fp = p.inVehicle || p; out.farVeh = []; for (const m of A.vehicles.values()) { const d = Math.hypot(m.position.x - fp.x, m.position.z - fp.y); if (d < 100 || out.farVeh.length >= 4) continue; const rows = []; const vis = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; }; m.traverse((o) => { if (!o.isMesh) return; const mt = Array.isArray(o.material) ? o.material : [o.material]; const drawn = vis(o) && o.layers.mask === 1 && mt.some((x) => x.visible); rows.push([o.name || o.parent.name || '?', o.parent === m ? 'top' : 'sub', drawn ? 'DRAW' : (!vis(o) ? 'hidden' : o.layers.mask !== 1 ? 'layer' : 'mat'), o.castShadow ? 'cast' : '', (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 | 0]); }); out.farVeh.push({ d: Math.round(d), nodes: (() => { let n = 0; m.traverse(() => n++); return n; })(), model: m.userData.modelName || m.userData.name || '', rows }); } }
     out.groups = grp.sort((x, y) => y[2] - x[2]).slice(0, 60); out.groupsTotal = grp.reduce((q, g) => [q[0] + g[1], q[1] + g[2], q[2] + g[3]], [0, 0, 0]);
     out.census = [...cen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
   }
