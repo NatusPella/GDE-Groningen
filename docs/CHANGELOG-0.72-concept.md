@@ -155,3 +155,7 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 
 - Beeldscenes voor de UI-controle: de wizard Hosten en Meedoen (Wie ben jij en Kamercode) staan nu in beeld, de telefoonkaarten (bericht, nieuws, geld en het inkomende gesprek) worden netjes getoond. Samen spelen: lokaal beeld, geen verschil tussen spelers; de lijst met openbare sessies is bewust niet in beeld gezet (geen netwerk in een beeldrun). (#1001, #998)
 - HUD-proef met elf beelden (binnenstad en Hogeland, dag, schemer, Rustig drukwerk, 1280x800, 1920x1080 en 4K, plus Samen spelen met spelerslijst); de galerij in beide standen (normaal en Rustig drukwerk). Niet door de eigenaar gekeurd. (#993, #992)
+
+## Bugsquad A (v072-bugsa)
+
+- Bijbanen: een save laden ruimt het leenvoertuig van de afgelopen dienst op; het bleef eerder zonder baan in de wereld staan. Samen spelen: het geldt voor het leenvoertuig van de host en van elke gast (elke speler loopt zijn eigen dienst); een eigen truck van een speler blijft staan. Een lading doet iedereen lokaal in zijn eigen spel. Test: scripts/sidejobcontext_test.mjs. (#1605)

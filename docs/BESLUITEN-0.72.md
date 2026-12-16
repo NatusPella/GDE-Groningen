@@ -239,3 +239,9 @@ Genomen door de agent van pakket S13b; de eigenaar kan elk besluit terugdraaien.
 | Telefoonscenes zijn handelingen (`direct: true`) | #998 | Een bericht of gesprek zonder `direct` of `story` is vrij spel en wacht in de rustige rij (G41, uren). De scenes zijn een handeling, dus `direct`; ze zetten de telefoonrij en de meldingenrij terug voor elke scene (MIN_GAP_S van 4 s) en zetten Nieuws in beeld aan voor de Kiekdoar-kaart (#995). | De wachttijd van de rij afwachten (minuten per scene) |
 | HUD-proef (#993): beelden gemaakt, keuring blijft bij de eigenaar | #993 | Elf scenes `hud-proef-*`: binnenstad dag en schemer, Hogeland dag, schemer en Rustig drukwerk, binnenstad met Samen spelen (spelerslijst), op 1280x800, 1920x1080 en 4K. Het oordeel en het vastzetten van de hexwaarden blijven bij de eigenaar. Op het Hogeland staat de camera niet goed op de spelers. | De hexwaarden zelf vastzetten |
 | Galerij in twee standen | #992 | `ds_galerij` fotografeert elke sectie normaal en met Rustig drukwerk (`html.rustig-drukwerk`) en gebruikt profiel en TEMP in de uitvoermap. Een losse hex in een CSS-bestand van de diff blokkeert de regelscan (geprobeerd: 3 blokkerend). | Alleen papier en glas |
+
+## Bugsquad A (v072-bugsa)
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Laden ruimt het leenvoertuig op | #1605 | `applySideJobSave` haalt het leenvoertuig van de vorige dienst (host en gasten) uit `world.vehicles`; `removeVehicle` laat een voertuig met een bestuurder staan. Een eigen truck (`ownVehicle`) blijft. | Het voertuig laten staan als gewoon verkeer |
