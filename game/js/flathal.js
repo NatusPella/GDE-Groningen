@@ -8,7 +8,7 @@ import { FLAT_W, FLAT_D, FRONT_DOOR } from './flatplan.js';
 export const COR = 1.8; // depth of the corridor between the flat and the neighbours
 export const HALL_CUT_H = 1.05; // = home3d.js CUT_H, the height of the closed blocks behind the corridor
 export const BACK_Z = FLAT_D + COR; // the face the lifts and the stairwell sit in
-export const BLOCK_X = 0.3; // the neighbours start 0,3 m inside the tower wall
+const BLOCK_X = 0.3; // the neighbours start 0,3 m inside the tower wall
 // two lifts, side by side behind the front door: door width and the gap between the two doors
 export const LIFT_DOOR = { w: 1.1, h: 2.1, frame: 0.1 };
 export const LIFTS = [
