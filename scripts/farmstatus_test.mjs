@@ -240,5 +240,17 @@ t('Dieren-kaart (#1101): leeg zegt waar je vee koopt, met vee staat soort, aanta
   assert.match(h, /Melkvee · 10 dieren/); assert.match(h, /Schapen · 1 dier</); assert.match(h, /Gezond · 220 liter per dag/); assert.match(h, /Ziek: dierenarts nodig/);
   assert.ok(!/Dieren: er lopen nog geen dieren/.test(K.kaartenBlok(b)), 'het oude "bestaan niet" is weg');
 });
+t('randpijl van de minikaart (#1005): één pijl naar het dichtstbijzijnde oogstklaar veld buiten beeld, niets in beeld of zonder rijp veld', () => {
+  const buiten = (x) => x > 100;
+  const spots = [{ kind: 'perceel-eigen-rijp', x: 500, y: 0, name: 'Ver' }, { kind: 'perceel-eigen-rijp', x: 200, y: 0, name: 'Dichterbij' }, { kind: 'perceel-eigen-rijp', x: 50, y: 0, name: 'In beeld' }, { kind: 'perceel-eigen-groeiend', x: 150, y: 0, name: 'Groeit' }, { kind: 'perceel-afnemer', x: 120, y: 0 }, { kind: 'perceel-eigen-rijp', x: NaN, y: 0 }];
+  assert.deepEqual(PM.oogstRandMarkers(spots, 0, 0, buiten), [{ x: 200, y: 0, naam: 'Dichterbij' }]);
+  assert.deepEqual(PM.oogstRandMarkers(spots.filter((q) => q.name === 'In beeld'), 0, 0, buiten), [], 'in beeld heeft het veld zijn eigen badge');
+  assert.deepEqual(PM.oogstRandMarkers([], 0, 0, buiten), []); assert.deepEqual(PM.oogstRandMarkers(null, 0, 0, buiten), []);
+  assert.deepEqual(PM.oogstRandMarkers(spots, 400, 0, buiten).map((q) => q.naam), ['Ver'], 'dichtstbij wint vanaf elke plek');
+  PM.resetOogstklaarSpots();
+  const a = PM.oogstklaarSpots(10), b = PM.oogstklaarSpots(10.5), c = PM.oogstklaarSpots(11.2);
+  assert.equal(a, b, 'binnen een seconde dezelfde lijst'); assert.notEqual(b, c, 'daarna opnieuw'); assert.ok(a.every((q) => q.kind === 'perceel-eigen-rijp'));
+  assert.equal(PM.oogstklaarSpots(3), PM.oogstklaarSpots(3.2) , 'tijd teruggezet: opnieuw rekenen, dan weer vast'); PM.resetOogstklaarSpots();
+});
 console.log(`farmstatus_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

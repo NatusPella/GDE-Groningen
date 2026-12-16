@@ -755,5 +755,17 @@ await t('een cel volgt de helling van de grond en steekt nergens onder de grond 
   assert.deepEqual([vlak.h, vlak.gx, vlak.gy].map((v) => Math.round(v * 1e9) / 1e9), [2, 0, 0], 'vlak land: zoals voorheen');
 });
 
+await t('werkgeluiden (#1005): elke klus met een clip klinkt onderweg met een gap, alleen met bestaande sfx-ids; spuiten blijft stil', async () => {
+  const { SFX_MAP } = await import('../game/js/sfx/sfxmap.js');
+  for (const [taak, id] of Object.entries(WW.WERK_GELUID)) assert.ok(SFX_MAP[id], `${taak}: ${id} bestaat in sfxmap`);
+  assert.equal(WW.WERK_GELUID.spuiten, undefined); assert.equal(WW.WERK_GELUID.oogsten, 'harvest_cut');
+  const ws = {};
+  assert.equal(WW.werkGeluidNu(ws, 'ploegen', 10), true, 'de eerste cel klinkt');
+  assert.equal(WW.werkGeluidNu(ws, 'ploegen', 10.5), false, 'binnen de gap stil');
+  assert.equal(WW.werkGeluidNu(ws, 'ploegen', 10 + WW.WERK_GELUID_GAP + 0.01), true, 'na de gap weer');
+  assert.equal(WW.werkGeluidNu(ws, 'ploegen', 3), true, 'tijd teruggezet (nieuw spel): weer klinken');
+  assert.equal(WW.werkGeluidNu({}, 'spuiten', 1), false); assert.equal(WW.werkGeluidNu(null, 'ploegen', 1), false); assert.equal(WW.werkGeluidNu({}, 'ploegen', NaN), false);
+});
+
 console.log(`boerderijwereld_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

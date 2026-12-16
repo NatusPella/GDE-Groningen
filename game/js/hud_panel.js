@@ -66,7 +66,7 @@ import { ommelandArea } from './ommelandplace.js';
 import { districtAt } from './districtat.js';
 import { ommelandMapSpots, drawOmmelandMapIcon } from './ommelandmap.js';
 import { beppeMapSpot } from './beppe_garden.js';
-import { perceelMapSpots, drawPerceelMapIcon, perceelRanden } from './perceelmap.js';
+import { perceelMapSpots, drawPerceelMapIcon, perceelRanden, oogstRandMarkers, oogstklaarSpots } from './perceelmap.js';
 import { outlineSegments, drawOutlines } from './parceloutline.js';
 import { singleEntryCache } from './hudcache.js';
 import { minimapMoved, minimapRedrawDue } from './minimapcadence.js';
@@ -3449,6 +3449,8 @@ function drawMinimap(dt, world) {
   const actieveRoute = getActiveRoute();
   const kompas = [];
   const anderen = [...ownEdges.map((a) => ({ a, kleur: C.greenLight, icoon: GLYPH.auto })), ...partnerEdges.filter((e) => e.a != null).map((e) => ({ a: e.a, kleur: e.kleur, icoon: GLYPH.speler }))];
+  // #1005: een oogstklaar veld buiten de kaart: één pijl aan de rand, met het gewasicoon (geen kleur alleen); laatste in de rij, na medespelers en voertuigen
+  for (const o of oogstRandMarkers(oogstklaarSpots(t), player.x, player.y, (x, y) => !inRange(x, y))) anderen.push({ a: edgeAngle(o.x, o.y), kleur: INK.laagEigen, icoon: 'gewas' });
   kompas.push(...anderen.slice(0, MAX_ANDEREN));
   for (const d of [...nav.secundair, ...(nav.actief ? [nav.actief] : [])]) {
     if (inRange(d.x, d.y)) continue; // in beeld staat zijn marker; de markering aan de rand is voor wat buiten de kaart ligt
