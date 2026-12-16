@@ -197,6 +197,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
   // PERF_HITCH_MS: leg elk beeld vanaf zoveel ms vast (gap of werk) met de zwaarste onderdelen, niet alleen de 40 laatste haperingen
   const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs }); } });
+  if (window.__frameBudget) window.__frameBudget.reset(); // ADR 0075
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));
   if ((window.__perfHeapProf || '').split(',').includes(name)) console.log('[heapprof] ' + Math.min(DURR - 2000, 15000) + (window.__perfHeapAll ? '' : ' live'));
   const canvasFrames0 = SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null;
@@ -231,6 +232,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (dynLog.length) out.dynLog = dynLog;
   if (whyLog.length) out.whyLog = whyLog;
   if (hitchAll.length) out.hitchAll = hitchAll;
+  if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0075: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
   // PERF_DIAG=1: de zichtbare gewone meshes aan het eind van de route, per eigenaar en reden (waarom een weg nog los tekent: transparant materiaal, noBatch, nog niet samengevoegd)
