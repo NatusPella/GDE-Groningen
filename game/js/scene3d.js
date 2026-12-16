@@ -1513,15 +1513,12 @@ function guardFirstUse(p) {
     return get.call(p);
   };
 }
-// De schakelaars van de link-wacht en de dieptevarianten (perfOff) per canvasbeeld één keer lezen: de wacht vroeg ze tot vier keer per draw (400 draws,
-// 15 renders per beeld; route a7: 0,7 % van het profiel). Een A/B-wissel (__perfOffDyn) werkt dus vanaf het volgende beeld.
+// De schakelaars van de link-wacht en de dieptevarianten (perfOff) per canvasbeeld een keer lezen (400 draws, 15 renders per beeld); een A/B-wissel (__perfOffDyn) werkt vanaf het volgende beeld.
 let offFrame = -2, offLinkFrom = LINK_GUARD_EARLY, offLinkWacht = false, offDiepte = false;
 function readOffFlags() {
   if (offFrame === canvasFrames) return;
-  offFrame = canvasFrames;
-  offLinkFrom = linkGuardFrom();
-  offLinkWacht = perfOff('linkwacht');
-  offDiepte = perfOff('dieptevarianten');
+  offFrame = canvasFrames; offLinkFrom = linkGuardFrom();
+  offLinkWacht = perfOff('linkwacht'); offDiepte = perfOff('dieptevarianten');
 }
 function hookLinkGuard(r) {
   r.setOpaqueSort(programSort);
