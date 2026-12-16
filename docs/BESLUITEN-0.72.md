@@ -219,3 +219,15 @@ Genomen door de agent van pakket S03 op eigenaarseis "releases veel sneller" (AD
 | #1658 | De stiltes en overlappen uit de dialoogvorm (`form.pause`, `form.ov`) zitten nog niet in de voorvertoning. | Ze verschuiven de regeltijden en zetten bij M30.intro de camera op het verkeerde moment (Klaas achter de camera); dat moet in beeld beoordeeld worden voor de shots worden aangepast. | docs/TRIAGE-0.72.0.md, vraagt beeld |
 | #1146 | `h12y-omroep` krijgt `tail: -0.2` (alleen de voorvertoning). | Elke extra camerastand op de laatste regel gaf een achterhoofd of een as-sprong; zonder beeld kies ik geen nieuw kader. De echte lengte volgt de stemduur. | `game/js/cutscenes_u40_h4h11h12.js` |
 | #1325 | Samen spelen per rol van de sleutelscènes staat in de lijst zelf, niet in een apart document. | Eén bron naast de scènes; de test bewaakt dat elke rol een regel heeft. | `scripts/regie/sleutelscenes_20.json` |
+
+## Designsysteem en menuschermen, vervolg (branch v072-s13b-menus, pakket S13b)
+
+Genomen door de agent van pakket S13b; de eigenaar kan elk besluit terugdraaien. Er is niets aan canon of constitution veranderd.
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Samen spelen: het wizardscherm is de enige ingang, de oude hub niet meer | #1001 | De beeldscenes zoeken de keuzekaarten Meedoen en Open je spel nu met `data-act="kies-gast"` en `"kies-host"` (de wizard van #1011); de oude `data-hub-keuze` bestaat in het pauzemenu niet meer. Vooraf zetten ze naam en akkoord in het geheugen, anders staat er eerst de kaart voor de eerste keer. De stap Kamercode (Meedoen, stap 2) heeft een eigen scene. | De scene laten zoeken naar de hub (die er niet meer is) |
+| De sessielijst wordt niet in beeld gezet | #1001 | De lijst met openbare sessies praat met de openbare brokers (constitution 4). Een beeldscene hoort dat niet te doen, ook niet met een nep-akkoord; de lijst blijft alleen in de tests (`lobbyui_serverlijst_test`). | Een scene die de echte lijst opent |
+| Telefoonscenes zijn handelingen (`direct: true`) | #998 | Een bericht of gesprek zonder `direct` of `story` is vrij spel en wacht in de rustige rij (G41, uren). De scenes zijn een handeling, dus `direct`; ze zetten de telefoonrij en de meldingenrij terug voor elke scene (MIN_GAP_S van 4 s) en zetten Nieuws in beeld aan voor de Kiekdoar-kaart (#995). | De wachttijd van de rij afwachten (minuten per scene) |
+| HUD-proef (#993): beelden gemaakt, keuring blijft bij de eigenaar | #993 | Elf scenes `hud-proef-*`: binnenstad dag en schemer, Hogeland dag, schemer en Rustig drukwerk, binnenstad met Samen spelen (spelerslijst), op 1280x800, 1920x1080 en 4K. Het oordeel en het vastzetten van de hexwaarden blijven bij de eigenaar. Op het Hogeland staat de camera niet goed op de spelers. | De hexwaarden zelf vastzetten |
+| Galerij in twee standen | #992 | `ds_galerij` fotografeert elke sectie normaal en met Rustig drukwerk (`html.rustig-drukwerk`) en gebruikt profiel en TEMP in de uitvoermap. Een losse hex in een CSS-bestand van de diff blokkeert de regelscan (geprobeerd: 3 blokkerend). | Alleen papier en glas |

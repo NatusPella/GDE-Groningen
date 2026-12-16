@@ -143,3 +143,8 @@ Regels per squad; de coördinator voegt ze samen onder `[Unreleased]` in `CHANGE
 - Bij de scène op de radio in Haren stond de camera nog te lang stil op de laatste regel; dat is in de voorvertoning rechtgezet (#1658).
 - Samen spelen: scènes zijn data en spelen lokaal bij wie meedoet; dit raakt geen spelgedrag. Per rol van de twintig sleutelscènes staat nu vast wie wat ziet en krijgt, wat bij wegvallen en bij later aansluiten gebeurt (scripts/regie/sleutelscenes_20.json, bewaakt door scripts/regie_twintig_test.mjs).
 - Niet in beeld bekeken en niet door de eigenaar goedgekeurd: de vier aangepaste camerastanden, de nieuwe ritmeregels (alleen structuur, geen smaak).
+
+## Designsysteem en menuschermen, vervolg (v072-s13b-menus)
+
+- Beeldscenes voor de UI-controle: de wizard Hosten en Meedoen (Wie ben jij en Kamercode) staan nu in beeld, de telefoonkaarten (bericht, nieuws, geld en het inkomende gesprek) worden netjes getoond. Samen spelen: lokaal beeld, geen verschil tussen spelers; de lijst met openbare sessies is bewust niet in beeld gezet (geen netwerk in een beeldrun). (#1001, #998)
+- HUD-proef met elf beelden (binnenstad en Hogeland, dag, schemer, Rustig drukwerk, 1280x800, 1920x1080 en 4K, plus Samen spelen met spelerslijst); de galerij in beide standen (normaal en Rustig drukwerk). Niet door de eigenaar gekeurd. (#993, #992)
