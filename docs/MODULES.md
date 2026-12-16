@@ -72,7 +72,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | atmosphere3d.js | 179 | The THREE side of the atmosphere (atmosphere.js, 13-12): the height haze and the in-scatter towards the sun live in the fog chunks, so every material that ha... |
 | attackbuffer.js | 21 | Aanvalsbuffer (A023): een klik die net vóór het einde van de afkoeltijd valt, gaat niet verloren maar wordt uitgevoerd zodra het wapen weer kan. |
 | attention.js | 74 | The HUD's attention budget, in one place: how important each kind of interruption is and how often the game may interrupt the player with something that isn'... |
-| audio.js | 3661 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
+| audio.js | 3671 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
 | audio/gmusicpreload.js | 41 | #660: G-Music zette alle 34 nummers (~128 MB) op preload='auto' en hing ze aan de audiograaf, terwijl er één speelt. |
 | audio/paramwrite.js | 46 | AudioParam-events only when something changes (prestatie): setTargetAtTime every frame for a value that did not move floods the audio thread with automation ... |
 | audio/radio.js | 737 | De radio en de G-Music-machine, uit audio.js gehaald (#519): de zenderstand met zijn programma en onderbrekingen, de wachtrij met jingles en nummers, de twee... |
@@ -126,7 +126,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bewegingrules.js | 149 | Fietstrucs en klimmen (#207): pure regels, geen DOM en geen THREE (scripts/bewegingrules_test.mjs). |
 | bewegingsbonus.js | 8 | De huidige bewegingsbonus van deze speler (collectrewards.js bewegingsBonus), zodat player.js hem leest zonder de hele verzamelketen te importeren. |
 | bezit.js | 224 | Het bezit van de speler (epic #1095, #1097; ontwerp docs/BEZIT-21-11.md 4.1): percelen en panden als compacte ID-verzameling met een kleine toestand, nooit p... |
-| bezitbedrijven.js | 85 | Bedrijven (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel d): links je panden (naam, soort, per dag), rechts het detail met de beste volgende stap (renove... |
+| bezitbedrijven.js | 120 | Bedrijven (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel d): links je panden (naam, soort, per dag), rechts het detail met de beste volgende stap (renove... |
 | bezitbeheer.js | 52 | De 'beheer in het pand'-interface van Bezit (epic #1095, #1102) voor de interieurs-epic (betreedbare panden): wie een pand betreedt dat van de speler is, vra... |
 | bezitchain.js | 217 | De koppeling van de productieketens aan het bezit (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md 5.6): wat jouw percelen en je vee als grondstof leveren, we... |
 | bezitcoop.js | 125 | Samen spelen voor Bezit (epic #1095, #1104; ontwerp docs/BEZIT-21-11.md 10, optie A met een zachte claim). |
@@ -141,7 +141,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bezitkaart.js | 40 | De kaartminiatuur van Land en bedrijf: een kleine SVG met de omtrek van je percelen, de kleur van de stand en een letter erbij (kleur is nooit het enige). |
 | bezitklussen.js | 44 | De strook "Nu te doen" van Land en bedrijf: klussen met een dringendheid (nu, vandaag, later), uit de aandachtspunten van holdingsmodel.js plus de vergunning... |
 | bezitkoop.js | 95 | Te koop (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel e): één lijst van percelen, panden en woningen met filters als stappers (soort, sorteren), een kaa... |
-| bezitlive.js | 1019 | De haken van het spel naar Bezit (epic #1095, #1098/#1099/#1100): houdt het bezit van deze speler bij in de eigen opslag (gde-bezit-v1, per speler, nooit in ... |
+| bezitlive.js | 1022 | De haken van het spel naar Bezit (epic #1095, #1098/#1099/#1100): houdt het bezit van deze speler bij in de eigen opslag (gde-bezit-v1, per speler, nooit in ... |
 | bezitmarker.js | 136 | De markeringen van Bezit in de wereld (epic #1095, #1100): welke percelen en panden een paal met een bord krijgen, en wat er verandert tussen twee keer. |
 | bezitmarker3d.js | 106 | De palen van Bezit in de wereld (epic #1095, #1100): een paal met een bord (naam en stand, zeefdrukstijl) op het binnenpunt van je percelen en een bord met "... |
 | bezitnet.js | 264 | Het netwerktransport van de Bezit-claims (epic #1095, #1104) over het bestaande JSON-gebeurtenissenkanaal van Samen spelen (coopnet.js handleEvent, body.k ==... |
@@ -150,7 +150,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bezitplaat.js | 13 | De waardeplaatjes van de kop van Bezit (Land en bedrijf, Spullen en Garage hebben dezelfde kop, ontwerp docs/ontwerp/BEZIT-UI-24-11.md). |
 | bezitprijs.js | 87 | Prijsmodel, bodem en namen van percelen voor Bezit (epic #1095, #1097; ontwerp docs/BEZIT-21-11.md 4.3 en 4.5). |
 | bezitrendement.js | 77 | Rendement van een koop: wat een perceel of pand per dag oplevert en na hoeveel dagen het terugverdiend is. |
-| bezitui.js | 499 | Het menu Bezit (epic #1095, #1099): de onderdelen Overzicht (beheerscherm met aandachtspunten, percelen, bulkacties en personeel), Bedrijven (je panden en de... |
+| bezitui.js | 510 | Het menu Bezit (epic #1095, #1099): de onderdelen Overzicht (beheerscherm met aandachtspunten, percelen, bulkacties en personeel), Bedrijven (je panden en de... |
 | bezitvelden.js | 170 | Boerderij > Velden en Team (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel c): links de kaart met de kleurtaal van de velden en de lijst met vinkvakken, r... |
 | bezitwaarden.js | 31 | De waarden in de kop van Land en bedrijf (ontwerp docs/ontwerp/BEZIT-UI-24-11.md): geld, totale waarde, per dag en aandacht. |
 | bezitwoningen.js | 75 | Het woningbord in het Bezit-scherm (#1409, golf 10): de laag tussen het Te koop-tabblad (bezitui.js) en de pure woningmarkt (woningaanbod.js, woningmarkt.js,... |
@@ -191,7 +191,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boerderijgast.js | 141 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
 | boerderijlive.js | 536 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
 | boerderijui.js | 585 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
-| boerderijwereld.js | 1711 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
+| boerderijwereld.js | 1723 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
 | boerrang.js | 64 | De rangen van de boer (#1373, audit B3): wat elk niveau van het vak Landbouw opent. |
 | boerstory.js | 60 | Het verhaal rond de boer (#1373, audit B2 en B4): het bezoek aan hoeve Zeldenrust (N5, Oom Hindrik en Tante Aaltje) en daarna de akte bij de notaris (N5.2), ... |
 | boerstoryrun.js | 62 | De akte bij de notaris (N5.2) en de schenking van hoeve Zeldenrust spelen (#1373, audit B2/B4): wacht op een rustig moment na het bezoek aan de hoeve (N5), s... |
@@ -505,7 +505,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
 | devflags.js | 185 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
-| dialogueform.js | 71 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
+| dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
 | dienstrang.js | 14 | Het rangmoment aan het eind van een dienst (story.js, GOALS.dienst; H6, H7, H8, H10): de scene speelt precies één keer, en alleen als het kalm is. |
 | dienstregeling.js | 316 | Treinen en stations (#198): de dienstregeling, het vertrekbord, de spoorbomen en de omroep als tekst. |
 | dierenbezit.js | 124 | De dieren die je houdt (#193): kopen, verzorgen, trainen en uitrusten, als pure regels op het dierenregister. |
@@ -775,8 +775,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hengeltuig.js | 207 | Het hengeltuig van deze speler (#492): vier hengels, zes soorten aas, de lijnsterkte (0-1) en twee verbeteringen aan de lijn (0-2). |
 | hengeltuiglive.js | 96 | Het hengeltuig van deze speler in de eigen opslag (gde-hengeltuig-v1, #492): bij de eerste vraag geladen, vertraagd geschreven en nooit onderdeel van een sav... |
 | herdchores.js | 84 | De kudde van hoeve Zeldenrust en de dagelijkse verzorging (#1373, audit boer B8). |
-| herdview.js | 85 | Het vee van Bezit in de wereld, het pure deel (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): welke kuddes er in beeld komen, hoeveel dieren (hoogstens... |
-| herdview3d.js | 72 | Het vee van Bezit in de wereld (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): hoogstens twaalf dieren per weide met een kudde, rond het binnenpunt van... |
+| herdview.js | 133 | Het vee van Bezit in de wereld, het pure deel (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): welke kuddes er in beeld komen, hoeveel dieren (hoogstens... |
+| herdview3d.js | 91 | Het vee van Bezit in de wereld (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): hoogstens twaalf dieren per weide met een kudde, rond het binnenpunt van... |
 | heritagearea.js | 198 | Monumentgebieden (#953, docs/BOURTANGE-MONUMENT-22-11.md): een plek die als monument moet voelen en niet als modern dorp. |
 | herkansing.js | 35 | Herkansing met één toets na een activiteit (Enter op de uitslagkaart, cinematics.js showBanner onOpnieuw). |
 | herkenningsalbum.js | 99 | #820: het herkenningspunten-album, puur: de dichtstbijzijnde punten binnen een straal, de stand per soort (kerken, molens, borgen, ...) en het dichtstbijzijn... |
@@ -807,7 +807,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
-| hud_panel.js | 3936 | - |
+| hud_panel.js | 3938 | - |
 | hudbus.js | 386 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
@@ -1290,7 +1290,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | penalty.js | 528 | - |
 | penaltyrules.js | 98 | De regels van de penaltyserie in de Euroborg (#981, Voetbal Sim Light): puur, geen DOM en geen THREE (scripts/penalty_test.mjs). |
 | penaltystatus.js | 65 | De HUD-stand van de penaltyserie (#981): puur, geen DOM en geen THREE (scripts/penalty_test.mjs). |
-| perceelmap.js | 196 | De kaartlaag 'Percelen' (#415): akkers en weilanden te koop, te huur en van jou, elk met een doel (waypoint) bij het aanklikken. |
+| perceelmap.js | 216 | De kaartlaag 'Percelen' (#415): akkers en weilanden te koop, te huur en van jou, elk met een doel (waypoint) bij het aanklikken. |
 | percelen.js | 476 | Percelen en erven (#415, stap 1): akkers en weilanden die je kunt kopen of leasen, een erf (huis, schuur, silo, machineplek) als thuis, opslag van gewassen e... |
 | perrons.js | 174 | Perrons (#436): een perron is een vlakke, loopbare vloer op de hoogte van de spoorvloer plus 1,02 m (bovenkant rail 0,26 m boven het ballastbed, perron 0,76 ... |
 | perrons3d.js | 193 | De perrons en trappen van map.perrons (perrons.js, #436) als beeld: een vloer met een stoeprand en een gemetselde zijkant tot op de grond, een trap (treden, ... |
@@ -1839,7 +1839,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storysteps_depth_city_air.js | 26 | Het plan (storysteps.js) van de achttien stappen van de verdieping van H10, H11, H16 en de loopbaan Lucht (storyarc_depth_city_air.js, 29-11): per stap het d... |
 | storysteps_loopbanen.js | 36 | Het plan (storysteps.js) van de twintig loopbaandiensten van H6, H7, H8 en H10 (storyarc_loopbanen.js): per stap het doel, de dagboekregel en wat de speler d... |
 | storysteps.js | 362 | The story as one continuous list of steps, without acts (#1359), with what happens to every existing mission and activity (#1360). |
-| storytalk.js | 129 | Talk that runs during a mission or a quiet moment of the new story (the telephone briefings and the remarks between the pair while they work): a subtitle lin... |
+| storytalk.js | 134 | Talk that runs during a mission or a quiet moment of the new story (the telephone briefings and the remarks between the pair while they work): a subtitle lin... |
 | storytest.js | 1218 | Automated story test (?storytest, desktop --story-test; loaded by main.js only then, with in-memory storage from devflags.js). |
 | storytext.js | 252 | The new story's text (game/storydata/script.json, built from docs/verhaal/nieuw/09-script-akte*.md by scripts/build_story_data.mjs) as the game plays it. |
 | storytravel.js | 141 | Hooks the travel beats (reisbeats.js, reiskeuze.js) into the story director (#97). |
@@ -2086,7 +2086,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | voetbalbeats.js | 76 | De verhaalbeats van de voetbalcarrière (#1112, epic #1106, docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 2): puur, geen DOM (scripts/voetbal_beats_test.mjs). |
 | voetbalbezit.js | 47 | Dunne adapter tussen de voetbalcarrière en Bezit (#1179, epic #1106; ontwerp docs/VOETBAL-CARRIERE-21-11.md hoofdstukken 7 en 8): puur, geen DOM (scripts/voe... |
 | voetbalcarriere.js | 616 | Het profiel en de regels van de voetbalcarrière (#1110, epic #1106, ADR 0042, docs/VOETBAL-CARRIERE-21-11.md): puur, geen DOM, geen THREE, geen opslag (scrip... |
-| voetbalcarrierelive.js | 354 | De live-laag van de voetbalcarrière (#1110, ADR 0042): houdt het profiel van deze speler bij in de eigen opslag (gde-voetbalcarriere-v1, los van elke savegam... |
+| voetbalcarrierelive.js | 363 | De live-laag van de voetbalcarrière (#1110, ADR 0042): houdt het profiel van deze speler bij in de eigen opslag (gde-voetbalcarriere-v1, los van elke savegam... |
 | voetbalcarriereui.js | 388 | Het kindscherm Voetbal onder Loopbanen (#1110, epic #1106, docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 9) in DS3, vernieuwd volgens docs/ontwerp/CLUB-UI-24-11.m... |
 | voetbalclub_bezit.js | 96 | Clubbezit als tak van Bezit (#1113, epic #1106, ontwerp docs/VOETBAL-CARRIERE-21-11.md hoofdstuk 8 en docs/BEZIT-21-11.md): puur, geen DOM (scripts/voetbal_c... |
 | voetbalclubnet.js | 153 | De clubberichten van Samen spelen (#1374 V7 en V8, #1380) over het gebeurtenissenkanaal van coopnet.js (k 'club'): voorstellen, antwoorden en overdrachten tu... |
@@ -2148,7 +2148,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vrachtruimte.js | 426 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's (#847): de pure indeling in voertuigcoördinaten (x naar voren, y omhoog, z naar... |
 | vrachtruimte3d.js | 411 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's, zichtbaar door een open of losse (achter)deur of klep (#847). |
 | vrachtstaat.js | 77 | The state of the truck career of this player (#1570 tot en met #1576): the fleet with its drivers, the tachograph and the tank, the order he picked at the fr... |
-| vrachtui.js | 132 | The three screens of the truck career (#1570 to #1576): Beurs (the freight exchange), Wagenpark (the fleet) and Konvooi, in the Loopbanen panel under the vak... |
+| vrachtui.js | 133 | The three screens of the truck career (#1570 to #1576): Beurs (the freight exchange), Wagenpark (the fleet) and Konvooi, in the Loopbanen panel under the vak... |
 | vrijgezellen.js | 118 | Vrijgezellenfeestjes (#403): een gezellig groepje loopt door de uitgaansgebieden, één in bruidsachtige kleding en de rest gek verkleed in hetzelfde thema (ha... |
 | wachtkring.js | 12 | De wachtkring die nu staat (#963): hooguit één, die van de huidige missiestap (wachtprops.js zet en wist hem). |
 | wachtprops.js | 276 | #963: wachten in een cirkel is geen leeg wachten meer. |
