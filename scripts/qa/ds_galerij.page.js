@@ -71,10 +71,32 @@ out.beweging = { voor, na, aan: d.documentElement.classList.contains('reduce-mot
 if (!/^0s(, 0s)*$/.test(na)) out.fouten.push(`na "Beweging beperken" staat de overgang op ${na} (verwacht 0s)`);
 wissel.click();
 
-w.__dsGalerij.zetOppervlak('beide');
-d.querySelector('#s-hud').scrollIntoView({ block: 'start' });
-await sleep(400);
-console.log('[capture] ds-hud-beide');
-await sleep(600);
+// Rustig drukwerk (#992): dezelfde secties op papier met html.rustig-drukwerk aan; geen misdruk, schuinte of raster, en elke tekst op minstens 7:1
+const rustig = d.getElementById('g-rustig');
+w.__dsGalerij.zetOppervlak('papier');
+rustig.click();
+await sleep(300);
+out.rustig = { aan: d.documentElement.classList.contains('rustig-drukwerk'), pressed: rustig.getAttribute('aria-pressed') };
+if (!out.rustig.aan) out.fouten.push('Rustig drukwerk zet html.rustig-drukwerk niet aan');
+for (const sec of secties) {
+  const naam = sec.dataset.shot || sec.id;
+  sec.scrollIntoView({ block: 'start' });
+  await sleep(350);
+  console.log(`[capture] ds-${naam}-papier-rustig`);
+  await sleep(700);
+  out.secties[`${naam}-papier-rustig`] = { hoogte: Math.round(sec.getBoundingClientRect().height) };
+}
+rustig.click();
+await sleep(200);
+
+// de HUD-sectie bestaat niet meer in de galerij (de HUD zit in de spelbeelden): alleen vastleggen als hij er is
+const hudSectie = d.querySelector('#s-hud');
+if (hudSectie) {
+  w.__dsGalerij.zetOppervlak('beide');
+  hudSectie.scrollIntoView({ block: 'start' });
+  await sleep(400);
+  console.log('[capture] ds-hud-beide');
+  await sleep(600);
+}
 console.log(`[ds-galerij] fouten ${out.fouten.length}, overloop ${out.overloop.length}`);
 return JSON.stringify({ results: { ds_galerij: out } });
