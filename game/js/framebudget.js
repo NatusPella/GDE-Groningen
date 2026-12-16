@@ -91,12 +91,12 @@ export function createFrameBudget(opts = {}) {
   const N = SYSTEMS.length;
 
   const used = new Float64Array(N);   // ms in het lopende frame
-  const startAt = new Float64Array(N);
+  const enteredAt = new Float64Array(N);
   const sum = new Float64Array(N);
   const max = new Float64Array(N);
   const ema = new Float64Array(N);
-  const over = new Uint32Array(N);
-  const overMs = new Float64Array(N);
+  const exceedCount = new Uint32Array(N);
+  const excessMs = new Float64Array(N);
   const hist = new Uint32Array(HIST);
   // de doubles staan in een Float64Array (een objectveld met een double wordt bij elke schrijfbeurt een nieuw heapgetal: afval per frame)
   const A = new Float64Array(7); // t0, lastEndAt, workSum, workMax, workEma, wallSum, carve
@@ -108,13 +108,13 @@ export function createFrameBudget(opts = {}) {
   let seq = 0;
 
   // ---- meten ----
-  function begin() {
+  function openFrame() {
     st.open = true; st.frameNo++; heavyThisFrame = false;
     used.fill(0);
     A[T0] = clock(); A[CARVE] = 0;
   }
   // ms van één sectie (de probe geeft het verschil sinds de vorige mark)
-  // Tijd die timed()/stop() al op een systeem zette zit ook in het verschil dat de probe voor de eerstvolgende sectie geeft: die gaat eraf,
+  // Tijd die timed()/leave() al op een systeem zette zit ook in het verschil dat de probe voor de eerstvolgende sectie geeft: die gaat eraf,
   // zodat niets dubbel telt.
   function mark(label, ms) {
     if (A[CARVE] > 0) { ms = ms > A[CARVE] ? ms - A[CARVE] : 0; A[CARVE] = 0; }
@@ -127,10 +127,10 @@ export function createFrameBudget(opts = {}) {
     const t = clock();
     try { return fn(a, b); } finally { const d = clock() - t; used[sys] += d; A[CARVE] += d; }
   }
-  function start(sys) { startAt[sys] = clock(); }
-  function stop(sys) { const d = clock() - startAt[sys]; used[sys] += d; A[CARVE] += d; }
+  function enter(sys) { enteredAt[sys] = clock(); }
+  function leave(sys) { const d = clock() - enteredAt[sys]; used[sys] += d; A[CARVE] += d; }
 
-  function end(gapMs = 0) {
+  function closeFrame(gapMs = 0) {
     if (!st.open) return;
     const now = clock();
     const work = now - A[T0];
@@ -145,7 +145,7 @@ export function createFrameBudget(opts = {}) {
       sum[i] += u;
       if (u > max[i]) max[i] = u;
       ema[i] += (u - ema[i]) * cfg.emaK;
-      if (budgets[i] > 0 && u > budgets[i]) { over[i]++; overMs[i] += u - budgets[i]; }
+      if (budgets[i] > 0 && u > budgets[i]) { exceedCount[i]++; excessMs[i] += u - budgets[i]; }
     }
   }
 
@@ -240,7 +240,7 @@ export function createFrameBudget(opts = {}) {
     const f = Math.max(1, st.frames);
     const systems = {};
     for (let i = 0; i < N; i++) {
-      systems[SYSTEMS[i]] = { budgetMs: budgets[i], avgMs: +(sum[i] / f).toFixed(3), emaMs: +ema[i].toFixed(3), maxMs: +max[i].toFixed(2), overFrames: over[i], overMs: +overMs[i].toFixed(1) };
+      systems[SYSTEMS[i]] = { budgetMs: budgets[i], avgMs: +(sum[i] / f).toFixed(3), emaMs: +ema[i].toFixed(3), maxMs: +max[i].toFixed(2), overFrames: exceedCount[i], excessMs: +excessMs[i].toFixed(1) };
     }
     return {
       frames: st.frames, frameBudgetMs: frameBudget, workAvgMs: +(A[WSUM] / f).toFixed(3), workP95Ms: p95(), workMaxMs: +A[WMAX].toFixed(2),
@@ -250,12 +250,12 @@ export function createFrameBudget(opts = {}) {
     };
   }
   function reset() {
-    used.fill(0); sum.fill(0); max.fill(0); ema.fill(0); over.fill(0); overMs.fill(0); hist.fill(0);
+    used.fill(0); sum.fill(0); max.fill(0); ema.fill(0); exceedCount.fill(0); excessMs.fill(0); hist.fill(0);
     A.fill(0); A[LAST] = -Infinity;
     Object.assign(st, { frames: 0, open: false, workOver: 0, ticksRun: 0, ticksDeferred: 0, ran: 0, blocked: 0, starved: 0, heavySkipped: 0 });
   }
 
-  return { begin, mark, end, add, timed, start, stop, active, scale, remaining, canRun, tick, submit, runDeferred, snapshot, reset, budgets, frameBudget, pending: () => queue.length };
+  return { openFrame, mark, closeFrame, add, timed, enter, leave, active, scale, remaining, canRun, tick, submit, runDeferred, snapshot, reset, budgets, frameBudget, pending: () => queue.length };
 }
 
 // Het ene exemplaar van het spel. main.js koppelt het aan de probe (probe.setMeter) en zet het op window.__frameBudget.

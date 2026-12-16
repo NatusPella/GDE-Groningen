@@ -46,34 +46,34 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
 {
   const fb = mk();
   ok(!fb.active(), 'zonder frames is het meetpunt niet actief');
-  t = 100; fb.begin(); fb.mark('3d:render', 3); fb.mark('traffic', 2); fb.mark('frame', 50); fb.mark('onbekend', 1); t = 110; fb.end(17);
+  t = 100; fb.openFrame(); fb.mark('3d:render', 3); fb.mark('traffic', 2); fb.mark('frame', 50); fb.mark('onbekend', 1); t = 110; fb.closeFrame(17);
   const s = fb.snapshot();
   ok(s.frames === 1, 'een frame geteld');
   ok(near(s.systems.render.avgMs, 3) && near(s.systems.traffic.avgMs, 2) && near(s.systems.other.avgMs, 1), 'ms per systeem');
   ok(s.workAvgMs === 10 && s.workP95Ms === 11, 'werktijd uit de klok en p95 uit het histogram', [s.workAvgMs, s.workP95Ms]);
-  ok(s.systems.render.overFrames === 0 && s.systems.traffic.overFrames === 1 && near(s.systems.traffic.overMs, 2 - BUDGET_MS.traffic), 'overschrijding geteld (traffic 2 > budget)', s.systems.traffic);
+  ok(s.systems.render.overFrames === 0 && s.systems.traffic.overFrames === 1 && near(s.systems.traffic.excessMs, 2 - BUDGET_MS.traffic), 'overschrijding geteld (traffic 2 > budget)', s.systems.traffic);
   ok(s.systems.other.overFrames === 0, 'other kan niet overschrijden (geen budget)');
   ok(s.workOverFrames === 0 && s.wallAvgMs === 17, 'frame binnen budget; wandklok gemeld');
-  t = 200; fb.begin(); t = 220; fb.end(); // 20 ms > 14
+  t = 200; fb.openFrame(); t = 220; fb.closeFrame(); // 20 ms > 14
   ok(fb.snapshot().workOverFrames === 1 && fb.snapshot().workMaxMs === 20, 'frame boven het framebudget geteld');
   fb.reset();
   ok(fb.snapshot().frames === 0 && !fb.active(), 'reset');
 }
-{ // timed telt ook bij een fout, start/stop en add
+{ // timed telt ook bij een fout, enter/leave en add
   const fb = mk();
-  t = 0; fb.begin();
+  t = 0; fb.openFrame();
   const f = (a, b) => { t += 2; return a + b; };
   ok(fb.timed(SYS.ui, f, 1, 2) === 3, 'timed geeft de uitkomst terug');
   try { fb.timed(SYS.ui, () => { t += 1; throw new Error('x'); }); } catch { /* verwacht */ }
-  fb.start(SYS.audio); t += 0.25; fb.stop(SYS.audio); fb.add(SYS.network, 0.1);
-  t += 1; fb.end();
+  fb.enter(SYS.audio); t += 0.25; fb.leave(SYS.audio); fb.add(SYS.network, 0.1);
+  t += 1; fb.closeFrame();
   const s = fb.snapshot();
-  ok(near(s.systems.ui.avgMs, 3) && near(s.systems.audio.avgMs, 0.25) && near(s.systems.network.avgMs, 0.1), 'timed/start/stop/add', s.systems);
+  ok(near(s.systems.ui.avgMs, 3) && near(s.systems.audio.avgMs, 0.25) && near(s.systems.network.avgMs, 0.1), 'timed/enter/leave/add', s.systems);
 }
 
 { // wat timed() afzonderlijk telt, gaat van de eerstvolgende probe-sectie af (niet dubbel)
   const fb = mk();
-  t = 0; fb.begin(); t = 5; fb.timed(SYS.network, () => { t += 2; }); t = 8; fb.mark('story', 8 - 0); fb.mark('hud', 1); t = 9; fb.end();
+  t = 0; fb.openFrame(); t = 5; fb.timed(SYS.network, () => { t += 2; }); t = 8; fb.mark('story', 8 - 0); fb.mark('hud', 1); t = 9; fb.closeFrame();
   const s = fb.snapshot();
   ok(near(s.systems.network.avgMs, 2) && near(s.systems.ui.avgMs, 6) && near(s.systems.hud.avgMs, 1), 'timed telt niet dubbel in de volgende sectie', s.systems);
 }
@@ -89,8 +89,8 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
 // ---- besturen: met meetpunt ----
 {
   const fb = mk();
-  t = 0; fb.begin(); t = 5; fb.end(); // actief
-  t = 10; fb.begin();
+  t = 0; fb.openFrame(); t = 5; fb.closeFrame(); // actief
+  t = 10; fb.openFrame();
   ok(fb.active() && fb.canRun(SYS.ui, 0.2), 'binnen budget mag het');
   fb.add(SYS.ui, BUDGET_MS.ui);
   ok(!fb.canRun(SYS.ui, 0.1), 'ui-budget op: mag niet');
@@ -100,15 +100,15 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   ok(!fb.canRun(SYS.ai, 0.1), 'frame zelf over budget: niemand mag');
   // budgetgestuurde tik: zelfde ritme binnen budget, uitstel bij een leeg budget, nooit langer dan tickStretch x
   const fb2 = mk();
-  t = 0; fb2.begin(); t = 1; fb2.end();
+  t = 0; fb2.openFrame(); t = 1; fb2.closeFrame();
   const tk = fb2.tick(SYS.ui, 200);
-  t = 1000; fb2.begin();
+  t = 1000; fb2.openFrame();
   ok(tk(1000), 'eerste tik binnen budget');
   fb2.add(SYS.ui, 1);
   ok(!tk(1200), 'op het interval maar budget op: uitgesteld');
   ok(!tk(1599), 'nog binnen 3 x het interval: nog uitgesteld');
   ok(tk(1600), 'na 3 x het interval loopt hij toch (niet verhongeren)');
-  fb2.end();
+  fb2.closeFrame();
   ok(fb2.snapshot().ticks.deferred === 2 && fb2.snapshot().ticks.run === 2, 'tikken geteld', fb2.snapshot().ticks);
   // een verlopen meetpunt (pauze) valt terug op vast ritme
   t = 1600 + 5000;
@@ -116,10 +116,10 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
 }
 { // trage frames krimpen de ruimte
   const fb = mk();
-  for (let i = 0; i < 60; i++) { t += 100; fb.begin(); t += 40; fb.end(); }
+  for (let i = 0; i < 60; i++) { t += 100; fb.openFrame(); t += 40; fb.closeFrame(); }
   ok(near(fb.scale(), 0.25) || fb.scale() < 0.5, 'schaal krimpt bij trage frames', fb.scale());
   const fb2 = mk();
-  for (let i = 0; i < 60; i++) { t += 100; fb2.begin(); t += 8; fb2.end(); }
+  for (let i = 0; i < 60; i++) { t += 100; fb2.openFrame(); t += 8; fb2.closeFrame(); }
   ok(fb2.scale() === 1, 'schaal 1 bij gezonde frames');
 }
 
@@ -129,11 +129,11 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   let todo = 10, calls = 0;
   fb.submit({ sys: SYS.streaming, step: (deadline, now) => { calls++; t += 1; todo--; return todo === 0; } });
   let frames = 0;
-  t = 0; fb.begin(); t = 1; fb.end();
+  t = 0; fb.openFrame(); t = 1; fb.closeFrame();
   while (fb.pending() && frames < 50) {
-    frames++; t += 16; fb.begin();
+    frames++; t += 16; fb.openFrame();
     fb.runDeferred(SYS.streaming);
-    fb.end();
+    fb.closeFrame();
   }
   ok(todo === 0 && fb.pending() === 0, 'het werk is af', todo);
   ok(frames >= 5 && frames <= 10, 'gespreid over frames (1 stap per frame binnen 2 ms budget, vooraf 10 stappen)', frames);
@@ -142,8 +142,8 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   const fb = mk({ budgets: { streaming: 0.01 } });
   let runs = 0;
   fb.submit({ sys: SYS.streaming, step: () => { t += 0.1; runs++; return false; } });
-  t = 0; fb.begin(); t = 1; fb.end();
-  for (let i = 0; i < 40; i++) { t += 16; fb.begin(); fb.add(SYS.streaming, 5); fb.runDeferred(SYS.streaming); t += 1; fb.end(); }
+  t = 0; fb.openFrame(); t = 1; fb.closeFrame();
+  for (let i = 0; i < 40; i++) { t += 16; fb.openFrame(); fb.add(SYS.streaming, 5); fb.runDeferred(SYS.streaming); t += 1; fb.closeFrame(); }
   ok(runs >= 3, 'uitgehongerd werk krijgt een eenheid', runs);
   ok(fb.snapshot().queue.starved === runs || fb.snapshot().queue.starved >= 3, 'verhongerde eenheden geteld', fb.snapshot().queue);
 }
@@ -153,11 +153,11 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   fb.submit({ sys: SYS.streaming, rank: 10, est: 5, id: 'duur1', step: () => { order.push('duur1'); return true; } });
   fb.submit({ sys: SYS.streaming, rank: 20, est: 5, id: 'duur2', step: () => { order.push('duur2'); return true; } });
   fb.submit({ sys: SYS.streaming, rank: 0, id: 'licht', step: () => { order.push('licht'); return true; } });
-  t = 0; fb.begin(); t = 1; fb.end();
-  t = 20; fb.begin();
+  t = 0; fb.openFrame(); t = 1; fb.closeFrame();
+  t = 20; fb.openFrame();
   fb.runDeferred(SYS.streaming);
   ok(order.join() === 'licht,duur1', 'volgorde op rang, een duur stuk per frame', order);
-  t = 40; fb.end(); fb.begin();
+  t = 40; fb.closeFrame(); fb.openFrame();
   fb.runDeferred(SYS.streaming);
   ok(order.join() === 'licht,duur1,duur2' && fb.pending() === 0, 'het tweede dure stuk volgt de volgende frame', order);
 }
@@ -165,8 +165,8 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   const fb = mk({ budgets: { streaming: 5 } });
   fb.submit({ sys: SYS.streaming, step: () => { t += 2; return true; } });
   fb.submit({ sys: SYS.streaming, step: () => { t += 2; return true; } });
-  t = 0; fb.begin(); t = 1; fb.end(); t = 10; fb.begin();
-  fb.runDeferred(SYS.streaming, { charge: true }); fb.end();
+  t = 0; fb.openFrame(); t = 1; fb.closeFrame(); t = 10; fb.openFrame();
+  fb.runDeferred(SYS.streaming, { charge: true }); fb.closeFrame();
   ok(near(fb.snapshot().systems.streaming.avgMs, 4, 1e-3) || fb.snapshot().systems.streaming.avgMs > 0, 'charge telt de tijd mee', fb.snapshot().systems.streaming);
 }
 { // een lege wachtrij kost niets
@@ -174,18 +174,31 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   ok(fb.runDeferred(SYS.ui) === 0 && fb.runDeferred() === 0, 'lege wachtrij');
 }
 
-// ---- allocatievrij meetpad: begin/mark/end maken geen nieuwe objecten (heuristiek: geheugen bij 200k frames) ----
+// ---- allocatievrij meetpad: openFrame/mark/closeFrame: geen blijvende heapgroei over 200k frames ----
 {
   const fb = mk();
   const lbls = ['3d:render', 'traffic', 'hud', 'story', 'peds', 'audio', 'player', '3d:vehicles'];
-  for (let w = 0; w < 2000; w++) { fb.begin(); for (const l of lbls) fb.mark(l, 0.1); fb.end(); }
+  for (let w = 0; w < 2000; w++) { fb.openFrame(); for (const l of lbls) fb.mark(l, 0.1); fb.closeFrame(); }
   globalThis.gc && globalThis.gc();
   const before = process.memoryUsage().heapUsed;
-  for (let w = 0; w < 200000; w++) { fb.begin(); for (let i = 0; i < lbls.length; i++) fb.mark(lbls[i], 0.1); fb.end(); }
+  for (let w = 0; w < 200000; w++) { fb.openFrame(); for (let i = 0; i < lbls.length; i++) fb.mark(lbls[i], 0.1); fb.closeFrame(); }
   globalThis.gc && globalThis.gc();
   const grew = process.memoryUsage().heapUsed - before;
   // met --expose-gc blijvende groei (streng); zonder gc telt ongeruimd jong afval ook mee (ruim; performance.now geeft zelf een heapgetal terug, dat is jong afval en geen groei)
   ok(grew < (globalThis.gc ? 1e6 : 64e6), 'meetpad: geen merkbare heapgroei over 200k frames', grew);
+}
+
+// ---- de echte probe voedt het meetpunt (ook zonder ?hitch) ----
+{
+  const { probe } = await import('../game/js/hitchprobe.js');
+  const fb = createFrameBudget();
+  probe.setMeter(fb);
+  for (let i = 0; i < 3; i++) { probe.begin(i * 16); const t0 = performance.now(); while (performance.now() - t0 < 1); probe.mark('traffic'); probe.mark('frame'); probe.end(16); }
+  probe.setMeter(null);
+  const s = fb.snapshot();
+  ok(s.frames === 3 && s.systems.traffic.avgMs > 0.5 && s.systems.other.avgMs === 0, 'probe.mark voedt het framebudget', s.systems.traffic);
+  probe.begin(100); probe.mark('traffic'); probe.end(16);
+  ok(fb.snapshot().frames === 3, 'zonder meter geen doorgifte meer');
 }
 
 console.log(`framebudget_runtime_test: ${n - fails}/${n} ok`);
