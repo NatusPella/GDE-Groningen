@@ -71,6 +71,13 @@ const mk = (o = {}) => createFrameBudget({ now: clock, ...o });
   ok(near(s.systems.ui.avgMs, 3) && near(s.systems.audio.avgMs, 0.25) && near(s.systems.network.avgMs, 0.1), 'timed/start/stop/add', s.systems);
 }
 
+{ // wat timed() afzonderlijk telt, gaat van de eerstvolgende probe-sectie af (niet dubbel)
+  const fb = mk();
+  t = 0; fb.begin(); t = 5; fb.timed(SYS.network, () => { t += 2; }); t = 8; fb.mark('story', 8 - 0); fb.mark('hud', 1); t = 9; fb.end();
+  const s = fb.snapshot();
+  ok(near(s.systems.network.avgMs, 2) && near(s.systems.ui.avgMs, 6) && near(s.systems.hud.avgMs, 1), 'timed telt niet dubbel in de volgende sectie', s.systems);
+}
+
 // ---- besturen: zonder meetpunt verandert er niets ----
 {
   const fb = mk();

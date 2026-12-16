@@ -287,6 +287,7 @@ import { setGateProgress } from './bezitgate.js';
 import { updateBezitMarkers } from './bezitmarker3d.js';
 import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
 import { probe } from './hitchprobe.js';
+import { frameBudget, SYS } from './framebudget.js'; // ADR 0074: budget per deelsysteem, gevoed door de probe-secties
 import { hitchlog } from './hitchlog.js';
 import { camJumpLog } from './camjumplog.js';
 import { initSafety, updateSafety } from './safety.js';
@@ -1300,6 +1301,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       return { heapMB: pm ? pm.usedJSHeapSize / 1048576 : undefined, extra: inf ? { geometries: inf.geometries, textures: inf.textures } : undefined };
     },
   });
+  probe.setMeter(frameBudget); // ADR 0074: de probe-secties voeden het framebudget per deelsysteem (lokaal per speler, niets over het net)
+  window.__frameBudget = frameBudget; // metingen: window.__frameBudget.snapshot() (scripts/perf)
   window.__hitchlog = hitchlog; // metingen (spelbot, perf-runs): window.__hitchlog.entries()
   const cineNuVlag = () => document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud');
   function syncHitchlog() {
@@ -1535,7 +1538,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         if (!document.body.classList.contains('intro-montage') && !document.body.classList.contains('cine-hide-hud')) fg('updateSaveGame', () => updateSaveGame(dt, world));
     }
     world.radioJnBlock = jnOpen(world); // F4j: een J/N-vraag die deze frame beantwoord wordt, laat de N van de radio met rust (radio.js radioKeyBlocked)
-    if (world.coopNet || world.coopWissel) fg('tickCoopNet', () => tickCoopNet(world, dt)); // samen spelen (#95), alleen na een bewuste uitnodiging
+    if (world.coopNet || world.coopWissel) fg('tickCoopNet', () => frameBudget.timed(SYS.network, tickCoopNet, world, dt)); // samen spelen (#95), alleen na een bewuste uitnodiging
     if (isHoldOpen()) fg('checkHold', () => checkHold(world));
     if (world.coopNet || world.coopPartner !== undefined) {
       if (!world.coopKaartDoel) world.coopKaartDoel = () => getUserWaypoint(); // 'Kijk daar' wijst op je kaartdoel (multiplayergelijken.js contextPlek, #1690)

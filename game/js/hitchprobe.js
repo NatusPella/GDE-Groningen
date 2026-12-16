@@ -17,6 +17,8 @@ const enabled = FLAGS.hitch || !!globalThis.__hitchOn;
 // de log aan staat. Een gat tussen twee beelden krijgt de zwaarste onderdelen van het vorige beeld, want daar zat het werk.
 let light = false;
 let lightPrevRaw = null;
+// ADR 0074: het framebudget (framebudget.js) leest dezelfde secties mee, ook zonder ?hitch of haperlog: { begin, mark(label, ms), end(gapMs) }
+let meter = null;
 
 let t0 = 0;
 let tLast = 0;
@@ -45,9 +47,11 @@ function topSections(list) {
 export const probe = {
   on: enabled,
   setLight(on) { light = !!on; if (!light) lightPrevRaw = null; },
+  setMeter(m) { meter = m || null; },
   begin(now) {
+    if (meter) meter.begin();
     if (!enabled) {
-      if (light) { t0 = tLast = performance.now(); sections = []; programs = []; }
+      if (light || meter) { t0 = tLast = performance.now(); sections = []; programs = []; }
       return;
     }
     const gap = rafPrev ? now - rafPrev : 0;
@@ -68,15 +72,16 @@ export const probe = {
     if (enabled) wrapGL(r.getContext());
   },
   mark(label) {
-    if (!enabled && !light) return;
+    if (!enabled && !light && !meter) return;
     const t = performance.now();
-    sections.push([label, t - tLast]);
+    if (meter) meter.mark(label, t - tLast);
+    if (enabled || light) sections.push([label, t - tLast]);
     tLast = t;
   },
   // #804: begin een nieuw (genest) meetblok zonder de tijd sinds de vorige
   // mark aan dat blok toe te rekenen; daarna markeer je de fasen gewoon.
   split() {
-    if (!enabled && !light) return;
+    if (!enabled && !light && !meter) return;
     tLast = performance.now();
   },
   // called by scene3d for every shader program three.js creates
@@ -131,6 +136,7 @@ export const probe = {
   },
   end(gapMs = 0, hidden = false) {
     const hiddenNow = hidden;
+    if (meter) meter.end(gapMs);
     if (!enabled) {
       if (!light) return;
       const cpuL = performance.now() - t0;

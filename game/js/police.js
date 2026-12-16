@@ -1,7 +1,7 @@
 import { SEE_RANGE_CAR, SEE_RANGE_FOOT } from './police/zichtkegel.js';
 import { clamp, closestPointOnSegment, pointInPolygon, frameDecay } from './util.js';
 import { makeLosBudget } from './losbudget.js';
-import { makeTick } from './tickbudget.js';
+import { frameBudget, SYS } from './framebudget.js';
 import { spawnVehicleOnRoad, updateTrafficAI, resolveVehicleBuildingCollision, spawnPoliceBoatOnWater, attachToNearestRoad, maxCurvature } from './vehicle.js';
 import { requestRespawn } from './world.js';
 import { mulberry32 } from './rng.js';
@@ -920,7 +920,8 @@ export function policeDebug(world) {
 }
 
 // #653: de dure, niet-elke-frame-nodige scans op ~6 Hz
-const policeSlowTick = makeTick(160);
+// ADR 0074: dezelfde 160 ms-tik, bij een leeg ai-budget hoogstens 2 x zo lang uitgesteld (policeSlowDt telt de dt door); zonder meetpunt of binnen budget gelijk aan makeTick
+const policeSlowTick = frameBudget.tick(SYS.ai, 160, { stretch: 2 });
 let policeSlowDt = 0;
 export function updatePolice(dt, world) {
   const state = getState(world);

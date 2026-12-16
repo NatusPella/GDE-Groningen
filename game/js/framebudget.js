@@ -99,8 +99,8 @@ export function createFrameBudget(opts = {}) {
   const overMs = new Float64Array(N);
   const hist = new Uint32Array(HIST);
   // de doubles staan in een Float64Array (een objectveld met een double wordt bij elke schrijfbeurt een nieuw heapgetal: afval per frame)
-  const A = new Float64Array(6); // t0, lastEndAt, workSum, workMax, workEma, wallSum
-  const T0 = 0, LAST = 1, WSUM = 2, WMAX = 3, WEMA = 4, WALL = 5;
+  const A = new Float64Array(7); // t0, lastEndAt, workSum, workMax, workEma, wallSum, carve
+  const T0 = 0, LAST = 1, WSUM = 2, WMAX = 3, WEMA = 4, WALL = 5, CARVE = 6;
   A[LAST] = -Infinity;
   const st = { frames: 0, frameNo: 0, open: false, workOver: 0, ticksRun: 0, ticksDeferred: 0, ran: 0, blocked: 0, starved: 0, heavySkipped: 0 };
   let heavyThisFrame = false;
@@ -111,21 +111,24 @@ export function createFrameBudget(opts = {}) {
   function begin() {
     st.open = true; st.frameNo++; heavyThisFrame = false;
     used.fill(0);
-    A[T0] = clock();
+    A[T0] = clock(); A[CARVE] = 0;
   }
   // ms van één sectie (de probe geeft het verschil sinds de vorige mark)
+  // Tijd die timed()/stop() al op een systeem zette zit ook in het verschil dat de probe voor de eerstvolgende sectie geeft: die gaat eraf,
+  // zodat niets dubbel telt.
   function mark(label, ms) {
+    if (A[CARVE] > 0) { ms = ms > A[CARVE] ? ms - A[CARVE] : 0; A[CARVE] = 0; }
     const i = systemOfLabel(label);
     if (i >= 0) used[i] += ms;
   }
   function add(sys, ms) { used[sys] += ms; }
-  // meet fn(a, b) op een systeem, ook als fn een fout gooit; geen closure of array per aanroep
+  // meet fn(a, b) op een systeem, ook als fn een fout gooit; geen closure of array per aanroep (add() rekent niets af van de probe)
   function timed(sys, fn, a, b) {
     const t = clock();
-    try { return fn(a, b); } finally { used[sys] += clock() - t; }
+    try { return fn(a, b); } finally { const d = clock() - t; used[sys] += d; A[CARVE] += d; }
   }
   function start(sys) { startAt[sys] = clock(); }
-  function stop(sys) { used[sys] += clock() - startAt[sys]; }
+  function stop(sys) { const d = clock() - startAt[sys]; used[sys] += d; A[CARVE] += d; }
 
   function end(gapMs = 0) {
     if (!st.open) return;

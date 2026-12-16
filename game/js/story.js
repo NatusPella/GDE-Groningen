@@ -12,7 +12,7 @@ import { getSettings } from './settings.js'; // Leestijd (Instellingen) geldt oo
 import { MISSION_IDS, STEPS, STEP_BY_ID, PARTS, CLUES, WHY, CHARACTERS, SPEAKERS, stepAvailable, missionIndexOf, computeMoneyTimeline, partNumber, stepDone, stapAfgeleidGedaan, chainHeld, chainExempt, nextStoryStep, passedBetweenSteps, chapterLineMigrate, CHAPTER_LINE_FLAG, keepSavedFlag, FINALE_PART, ELECTIVE_FLAG, electiveMigrate, openElectives, setElectiveMode } from './storyarc.js';
 import { KISS_STEP_ID } from './romancepace.js';
 import { ontvang } from './economy.js';
-import { makeTick } from './tickbudget.js';
+import { frameBudget, SYS } from './framebudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
 import { tickOvHint } from './ovhintlive.js';
@@ -1700,7 +1700,8 @@ function kissUnlockedNow() {
 }
 
 // #654: throttle voor de per-frame herberekening
-const storyTick = makeTick(200);
+// ADR 0074: dezelfde 200 ms-tik, maar bij een leeg ui-budget hoogstens 3 x zo lang uitgesteld; zonder meetpunt of binnen budget gelijk aan makeTick
+const storyTick = frameBudget.tick(SYS.ui, 200);
 let curCache = null, storyDoneSize = -1;
 // Het vangnet voor een stap die vastzit (softlock.js) en de vraag "Zit je vast?": een eigen tik, los van updateStory, zodat een fout
 // vóór het einde van updateStory (currentStep, enter, updateSkipUi) het vangnet niet meeneemt (robuustheidsaudit B5).
