@@ -260,3 +260,14 @@ Genomen door de agent van bugsquad B; de eigenaar kan elk besluit terugdraaien. 
 |---|---|---|---|
 | Een neergeslagen bewoner krijgt dezelfde `deadUntil` als elke dode voetganger | #1702 | `legNeer` (inbraak.js) zette `deadUntil` op nu + 60, maar scene3d.js rekent de val uit `deadUntil - DEAD_DURATION` (20). Het gaf een negatieve val: de figuur zakte onder de grond of kreeg een absurde draaiing. Nu `DEAD_DURATION`. Test: scripts/inbraak_legneer_test.mjs. | Een eigen valtijd per soort dood: twee bronnen voor dezelfde klok. |
 | Rest van de open bugs in dit gebied: niets gebouwd zonder beeld | #1507, #1509, #1529, #1552, #1554, #1557, #1558, #1660, #1661, #1700, #1703, #1705 | De code staat al in de integratie; wat overblijft is een beeldcontrole of een keuze van de eigenaar (zie de stand-comments). | Blind aan de koppeling of de botsklassentabel zitten. |
+
+## Verhaal en cast, pakket D (branch v072-pd-verhaal)
+
+Genomen door de agent van pakket D; de eigenaar kan elk besluit terugdraaien. Canon: alleen verzonnen figuren, geen echte personen of merken; de verhaalkern (Tam & Tes, Jelle-redemption) blijft ongemoeid.
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Elk NPC-figuur draagt een eigen romp (`look.top`); wat het blad niet noemt vult een met de hand gekozen terugvaltabel (`FALLBACK_OUTFITS`) aan | #1366 | 21 figuren stonden zonder outfit. Regels voor jasje, keepersjack, badge en werkplaats kwamen erbij; de rest (stem-alleen-figuren, het ontbrekende dossier) staat in een tabel met de reden per regel. `cast_figuren_audit_test` bouwt alle 99 figuren op LOD 0, 1 en 2 (5 en 20 m zijn LOD 0, 60 m is LOD 1 of 2). | Het blad aanpassen voor figuren die alleen een stem zijn |
+| Euroborg-terreinknecht Siebe Lubbers en schipper Wobbe Reitsma als twee H3-stappen na het plantsoen | #1383 | Elk één nieuw bijfiguur met een echte plek (Euroborg, Oosterhaven), zonder beloning, met migratieanker; dezelfde stempel van de Commissie als rode draad. Samen spelen: per speler, lokale scène (#429). | Een eigen bijbaan of minigame (past niet bij een gewone dag) |
+| Twee nieuwe regiescènes komen met acht nits op de regiebaseline | #1383 | De dekkingsregels C22 (reactiebeeld) en C16 (reactie tijdens spreken) sluiten elkaar uit in een scène zonder stilte; de hele familie H1-H3 staat om die reden in de baseline. De totaalshots (C21) zijn wel opgelost met een kraanbeeld. | De scènes los van het patroon regisseren zonder beeld te kunnen controleren |
+

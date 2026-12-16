@@ -95,6 +95,8 @@ export const STORY_STEPS = [
   s('h3-concierge', 3, 'stad', 'Laat je affiche stempelen bij het prikbord van de Oosterpoort.', 'De conciërge met een eigen regeringsstijl hangt het eerste affiche van het duo naast dat van Us Mem Snacks.', 'Mevrouw Venema', 'Het eerste affiche van het duo hangt, naast dat van Jelle.', {}),
   s('h3-plantsoen', 3, 'stad', 'Eet friet op een deken in het Noorderplantsoen.', 'Een rustige scène van Tammo en Tessa; de buurvrouw met het vergrootglas meet de afstand en leest de bordjes van de Commissie.', 'Mevrouw Sikkema', 'De Commissie heeft ook de ijskar bij de vijver gekocht, en Tammo en Tessa komen dichter bij elkaar.', {}),
   ...u40Plan(s), // 40-uurbrief 29-11: speelbare gewone dagen (u40_kennismaking_data.js)
+  s('h3-euroborg', 3, 'stad', 'Praat met de terreinknecht van de Euroborg over het vrijgehouden stuk gras.', 'Siebe Lubbers maait al dertig jaar het veld en wijst naar het bord van de Commissie: een stuk gras, vastgehouden voor een kraam die er niet is.', 'Siebe Lubbers', 'Ook bij de Euroborg hangt dezelfde stempel van de Commissie.', {}),
+  s('h3-oosterhaven', 3, 'stad', 'Ga naar schipper Wobbe aan de Oosterhaven en lees het bordje op de steiger.', 'De schipper van de Zwaluw schildert zijn boot elke zomer opnieuw; de steiger is sinds vorige week van de Commissie, met dezelfde stempel.', 'Wobbe Reitsma', 'De stempel hangt ook aan het water, en de Zwaluw blijft varen.', {}),
   s('N8', 3, 'stad', 'Eet een avond bij Oma Trijntje.', 'Oma Trijntje legt 1953 en de Snackprijs uit als een gerecht van vijf ingrediënten en vijf vrienden (nog geen geheim).', 'Oma Trijntje', 'Oma Trijntje won in 1953 de Snackprijs, Jelles oma werd tweede, en het prikbord heeft vijf namen.', move),
 
   // ---- H4 Het eerste Noorden

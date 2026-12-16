@@ -625,5 +625,75 @@ S['h3-plantsoen'] = {
   wide: WIDE([-4.6, -2.0, 2.6], [-3.2, -1.2, 2.1], 'mid:tessa,tammo@1.0'),
 };
 
+// Siebe Lubbers, de terreinknecht van de Euroborg (#1383, 16-12): het gras naast de parkeerplaats is "vrijgehouden voor de Commissie", met dezelfde stempel.
+S['h3-euroborg'] = {
+  closeGap: 1.25,
+  fx: [{ t: 1.0, fx: 'naam', text: 'Siebe Lubbers, terreinknecht', dur: 2.8 }],
+  place: { at: [53.20585, 6.58780], facing: 200 },
+  fit: { radii: [3, 6, 9] },
+  light: 'dag',
+  coverage: 'ots',
+  cast: {
+    siebe: { key: 'siebe', at: [4.2, 0.4], face: 180, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
+  },
+  props: {
+    bord: { kind: 'standplaatsbord', at: [5.6, 2.8, 0], face: 180 },
+    hek: { kind: 'hek', at: [6.4, -2.6, 0], face: 90 },
+    krat: { kind: 'krat', at: [3.4, -1.9, 0], face: 160 },
+    briefje: { kind: 'briefje', at: [5.5, 2.7, 1.0], hidden: true },
+  },
+  open: [{ actor: 'siebe', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:siebe' }, { actor: 'tammo', face: 'actor:siebe' }],
+  beats: [
+    { on: 0, actor: 'siebe', anim: 'talk' },
+    { on: 1, actor: 'tessa', anim: 'point' },
+    { on: 2, actor: 'siebe', anim: 'point' },
+    { on: 3, actor: 'tammo', anim: 'shrug' },
+    { on: 4, actor: 'siebe', anim: 'shrug' },
+    { on: 5, dt: 1.4, prop: 'briefje', show: true },
+    { on: 5, actor: 'siebe', anim: 'talk' },
+    { on: 6, actor: 'tessa', anim: 'hips' },
+    { on: 7, actor: 'siebe', anim: 'nod' },
+    { on: 8, actor: 'tammo', anim: 'point' },
+    { on: 9, actor: 'siebe', anim: 'talk' },
+  ],
+  shots: [],
+  // een hoog totaalbeeld halverwege (dekkingsregel C21 van de regielinter)
+  free: [{ t: 'L5+0.9', shot: 'crane', from: [-5.8, 3.4, 6.0], to: [-4.2, 2.8, 5.4], look: 'mid:siebe,tessa@1.0', fov: 52 }],
+  wide: WIDE([-4.2, 4.2, 3.0], [-2.6, 3.2, 2.4], 'mid:siebe,tessa@1.3'),
+};
+
+// Wobbe Reitsma, schipper van de Zwaluw aan de Oosterhaven (#1383, 16-12): de steiger is van de Commissie, met dezelfde stempel.
+S['h3-oosterhaven'] = {
+  closeGap: 1.25,
+  fx: [{ t: 1.0, fx: 'naam', text: 'Wobbe Reitsma, schipper', dur: 2.8 }],
+  place: { at: [53.2227, 6.5740], facing: 90 },
+  fit: { radii: [3, 6, 9] },
+  light: 'gouden-uur',
+  coverage: 'ots',
+  cast: {
+    wobbe: { key: 'wobbe', at: [3.8, 0.6], face: 200, anim: 'idle', gest: ['talk', 'shrug', 'point', 'talk', 'nod'] },
+  },
+  props: {
+    krat: { kind: 'krat', at: [4.6, 1.4, 0], face: 20 },
+    bordje: { kind: 'bord', at: [5.4, -2.4, 0], face: 180 },
+    stempel: { kind: 'briefje', at: [5.3, -2.3, 0.9], hidden: true },
+  },
+  open: [{ actor: 'wobbe', face: 'actor:tessa' }, { actor: 'tessa', face: 'actor:wobbe' }, { actor: 'tammo', face: 'actor:wobbe' }],
+  beats: [
+    { on: 0, actor: 'wobbe', anim: 'talk' },
+    { on: 1, actor: 'tessa', anim: 'nod' },
+    { on: 2, actor: 'wobbe', anim: 'shrug' },
+    { on: 3, actor: 'tammo', anim: 'shrug' },
+    { on: 4, actor: 'wobbe', anim: 'talk' },
+    { on: 5, actor: 'tessa', anim: 'hips' },
+    { on: 6, dt: 1.4, prop: 'stempel', show: true },
+    { on: 7, actor: 'tammo', anim: 'point' },
+    { on: 8, actor: 'wobbe', anim: 'nod' },
+  ],
+  shots: [],
+  free: [{ t: 'L6+0.9', shot: 'crane', from: [-5.8, 3.6, 6.0], to: [-4.2, 2.8, 5.4], look: 'mid:wobbe,tessa@1.0', fov: 52 }],
+  wide: WIDE([-4.2, 3.6, 3.0], [-2.6, 2.8, 2.4], 'mid:wobbe,tessa@1.3'),
+};
+
 // de ids van de scènes van dit bestand (scripts/regie_plekken_test.mjs en scripts/cutscenes_h1h3_test.mjs lezen ze)
-export const H1H3_SCENES = ['h1-vismarkt', 'N1', 'N3', 'h2-scooters', 'h2-bon', 'N4', 'h3-omroeper', 'h3-bert', 'N10', 'h3-kiezelweek', 'N8', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen'];
+export const H1H3_SCENES = ['h1-vismarkt', 'N1', 'N3', 'h2-scooters', 'h2-bon', 'N4', 'h3-omroeper', 'h3-bert', 'N10', 'h3-kiezelweek', 'N8', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen', 'h3-euroborg', 'h3-oosterhaven'];

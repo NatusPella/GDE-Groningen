@@ -18,11 +18,11 @@ const idx = (id) => STEPS.findIndex((s) => s.id === id);
 const script = JSON.parse(fs.readFileSync(new URL('../game/storydata/script.json', import.meta.url), 'utf8'));
 
 import { ORDER } from '../game/js/u40_kennismaking_data.js'; // 40-uurbrief 29-11: de speelbare gewone dagen tussen h3-plantsoen en N8
-const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen'];
+const NIEUW = ['h1-vismarkt', 'h2-scooters', 'h2-bon', 'h3-omroeper', 'h3-bert', 'h3-kiezelweek', 'h3-koos', 'h3-fiets', 'h3-borrel', 'h3-concierge', 'h3-plantsoen', 'h3-euroborg', 'h3-oosterhaven'];
 
 // --- de nieuwe volgorde van het begin
-ok(STEPS.slice(0, 35 + ORDER.length + 1).map((s) => s.id).join() === 'M00,h1x-flat,h1-vismarkt,M01,h1x-bakkie,h1x-bakkierit,N1,h1x-kopieer,N3,h1x-verken,W1,N2,h2-scooters,h2x-slalom,J1,h2-bon,h2x-stempel,h2x-route,M02,N4,h2x-proefrit,h2x-duif,h2x-paddepoel,h2x-loket,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,' + ORDER.join() + ',N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
-ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de elf nieuwe stappen (zes van de hoofdlijn, vijf van het gebied stad) zijn toegevoegde stappen (ADDED_STEPS)');
+ok(STEPS.slice(0, 37 + ORDER.length + 1).map((s) => s.id).join() === 'M00,h1x-flat,h1-vismarkt,M01,h1x-bakkie,h1x-bakkierit,N1,h1x-kopieer,N3,h1x-verken,W1,N2,h2-scooters,h2x-slalom,J1,h2-bon,h2x-stempel,h2x-route,M02,N4,h2x-proefrit,h2x-duif,h2x-paddepoel,h2x-loket,M03,h3-omroeper,h3-bert,h3-koos,M05,h3-fiets,N10,h3-kiezelweek,h3-borrel,h3-concierge,h3-plantsoen,h3-euroborg,h3-oosterhaven,' + ORDER.join() + ',N8', 'H1 tot en met H3 staan in de volgorde van de hoofdstuklijn (M04 en M06 staan sinds H11 en H12 achteraan)');
+ok(NIEUW.every((id) => ADDED_STEPS.includes(id) && idx(id) >= 0), 'de dertien nieuwe stappen (zes van de hoofdlijn, vijf van het gebied stad, twee van de stad vervolg) zijn toegevoegde stappen (ADDED_STEPS)');
 ok(NIEUW.every((id) => { const s = STEP_BY_ID.get(id); return s.kind === 'activity' && s.built && !s.reward && !s.cost && !s.unlocks && s.goal.type === 'reis' && s.goal.scene === id && s.scenes.includes(id) && s.lead && s.lead[1].length > 20; }), 'elke nieuwe stap is een reisactiviteit met een scène en een lead, zonder beloning, kosten of vlag');
 ok(NIEUW.every((id) => script.scenes.some((q) => q.id === id && q.step === id && q.lines.length >= 7)), 'elke nieuwe stap heeft zijn scène in script.json (bron: docs/verhaal/nieuw/09-script-akte1.md)');
 ok(STEPS.every((s) => !s.mootAfter || (idx(s.mootAfter) > idx(s.id) && (ADDED_STEPS.includes(s.id) || s.kind === 'activity'))), 'mootAfter staat alleen op een toegevoegde stap of een verplaatste activiteit (H4 tot en met H6) en wijst naar een latere stap');

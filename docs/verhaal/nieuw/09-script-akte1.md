@@ -556,6 +556,35 @@ WIERSMA: Dat is een trend. Ik lees ook de bordjes. De ijskar bij de vijver is va
 TAMMO: Alles is van de stad. Behalve onze plek. [NIEUW]
 TESSA: Nog even. [NIEUW]
 
+## [h3-euroborg] De terreinknecht van de Euroborg – Stad, de Euroborg – te voet
+(regie: Naamkaart: TERREINKNECHT SIEBE LUBBERS bij zijn eerste regel.)
+(regie: namiddag. Voor de Euroborg ligt een leeg stuk grasveld langs de parkeerplaats, met een bord op een paal: VRIJGEHOUDEN VOOR DE COMMISSIE. Siebe Lubbers, in een oranje hesje en met een pet, duwt een lijnenwagen over de rand van het gras. Hij kijkt naar Tammo en Tessa, niet naar hun voeten.)
+SIEBE: Niet op het gras. Ook niet als je er mooi bij kijkt. [NIEUW]
+TESSA: Wij zoeken een standplaats. Er zou hier een bord staan. [NIEUW]
+SIEBE: Er staat een bord. Sinds maandag. "Vrijgehouden voor de Commissie." [NIEUW]
+TAMMO: Waarvoor houden ze dat vrij? [NIEUW]
+SIEBE: Voor een kraam die er niet is. Ik maai dit vierentwintig keer per jaar voor een kraam die er niet is. [NIEUW]
+(regie: hij wijst met de lijnenwagen over het lege stuk. Onder het bord hangt een briefje met een stempel.)
+SIEBE: Dertig jaar gras. Dit stuk wordt niet gebruikt, dit stuk wordt vastgehouden. [NIEUW]
+TESSA: Door wie? [NIEUW]
+SIEBE: Door iemand met een stempel. Het is altijd iemand met een stempel. [NIEUW]
+TAMMO: Dezelfde stempel als op de Vismarkt. [NIEUW]
+SIEBE: Dan weet je meer dan de club. Kom op wedstrijddag: dan kijkt niemand naar het gras. Behalve ik. [NIEUW]
+
+## [h3-oosterhaven] De Zwaluw in de Oosterhaven – Stad, de Oosterhaven – te voet
+(regie: Naamkaart: SCHIPPER WOBBE bij zijn eerste regel.)
+(regie: late middag. Aan de kade van de Oosterhaven ligt een rondvaartboot met een lege steiger ernaast. Schipper Wobbe Reitsma, in een trui en met een blauwe muts, zit op een krat en schildert de naam over: DE ZWALUW. Hij schildert hem elke zomer opnieuw en nooit helemaal af.)
+WOBBE: Pas op, het is nat. De verf, en meestal ook de schipper. [NIEUW]
+TESSA: Mooie boot. [NIEUW]
+WOBBE: De Zwaluw. Zevenentwintig jaar op de Diepenring en nog nooit ergens aangekomen. [NIEUW]
+TAMMO: Dat is toch het idee van een rondvaart? [NIEUW]
+WOBBE: Het idee is dat je terugkomt, aan een steiger. En die steiger is sinds vorige week van de Commissie. [NIEUW]
+TESSA: Alweer de Commissie. [NIEUW]
+(regie: hij wijst met de kwast naar een bordje op de steiger. Eronder hangt dezelfde stempel.)
+WOBBE: Ik heb een pas van de gemeente. Die hebben ze niet gelezen, maar wel gestempeld. [NIEUW]
+TAMMO: Dezelfde stempel als op de Vismarkt en bij de Euroborg. [NIEUW]
+WOBBE: Dan weet je meer dan de gemeente. Kom terug als de verf droog is, dan vaar ik jullie er gratis omheen. [NIEUW]
+
 ## [N8] Een avond bij Oma – Stad, Noorderhaven – logeerkamer
 (regie: Naamkaart: OMA TRIJNTJE bij haar eerste regel.)
 (regie: avond. De keuken van Oma Trijntje aan de Noorderhaven, een kleine keuken vol potten. Ze staat met haar rug naar de deur bij het fornuis, rechtop, met bloem tot haar ellebogen.)

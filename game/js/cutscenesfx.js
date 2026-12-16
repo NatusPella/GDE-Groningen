@@ -195,6 +195,8 @@ S['story-h3-fiets'] = { amb: 'stad', cues: [] }; // de Rademarkt
 S['story-h3-borrel'] = { amb: 'stad', cues: [] }; // het Ebbingekwartier
 S['story-h3-concierge'] = { amb: 'stad', cues: [] }; // de Oosterpoort
 S['story-h3-plantsoen'] = { amb: 'stad', cues: [] }; // het Noorderplantsoen
+S['story-h3-euroborg'] = { amb: 'stad', cues: [] }; // het gras naast de Euroborg (de stad, vervolg, #1383)
+S['story-h3-oosterhaven'] = { amb: 'haven', cues: [] }; // de kade van de Oosterhaven
 S['story-M04.intro'] = {
   amb: 'stad',
   cues: [
