@@ -14,6 +14,7 @@ import { monumentPleinen, monumentPleinAt } from './heritagearea.js';
 import { hitchlog } from './hitchlog.js';
 import { hashi, vnoise, rng, computeGrassCell, CELL, TYPES } from './grasscell.js';
 import { runGeo, geoWorkerActive } from './geojobs.js';
+import { FLAGS, perfOff } from './devflags.js';
 
 // Green areas: merged per-chunk lawn surfaces with a procedural world-space
 // grass shader, translucent kerb/path wear strips along their borders, and
@@ -732,19 +733,24 @@ export function verifyCell(res, inp, oracle) {
 // De cellen die onderweg zijn: sleutel -> { full }. Een nieuwe kwaliteit of een gewist stuk grond laat het
 // antwoord vervallen (de sleutel verdwijnt), zodat een late cel nooit een nieuwere overschrijft.
 const pendingCells = new Map();
-export const cellStats = { worker: 0, redone: 0, sync: 0 };
+// (perf: cellStats telt de cellen en de hoofdthreadtijd per soort, scripts/perf/routes.js grassCells)
+export const cellStats = { worker: 0, redone: 0, sync: 0, gatherMs: 0, doneMs: 0, syncMs: 0 };
 function requestCell(k, w, Q, near) {
+  const g0 = performance.now();
   const { inp, oracle } = gatherCell(map, w.i, w.j, Q, w.full);
+  cellStats.gatherMs += performance.now() - g0;
   const token = { full: w.full };
   pendingCells.set(k, token);
   runGeo('grassCell', inp, (res) => {
     if (pendingCells.get(k) !== token) return;
     pendingCells.delete(k);
     if (!res) return;
+    const d0 = performance.now();
     let cell = res;
     if (oracle && !verifyCell(res, inp, oracle)) { cell = computeGrassCell(inp, oracle); cellStats.redone++; } else cellStats.worker++;
     cells.set(k, unpackCell(cell));
     dirty = true;
+    cellStats.doneMs += performance.now() - d0;
   }, near);
 }
 function dropPendingCells() { pendingCells.clear(); }
@@ -1145,12 +1151,14 @@ function syncTufts(cam, dt) {
     if (onderweg && (onderweg.full || !w.full)) { w.cell = c || null; continue; }
     // de cel die er al is (een struikencel zonder gras) blijft staan tot de volle van de worker er is
     if (c) w.cell = c;
-    const viaWorker = w.d > 12 && geoWorkerActive();
+    // standaard op de hoofdthread: gemeten (17-12, a7) kost de bouw van een cel daar 0,07 ms en het verzamelen plus nalopen voor de worker 0,1 ms
+    const viaWorker = w.d > 12 && FLAGS.grasworker && !perfOff('grasworker') && geoWorkerActive();
     if (performance.now() - t0 > (bootWarming ? WARM_BUDGET_MS : 2.5) && w.d > 12) { pending = true; continue; }
     if (viaWorker) { requestCell(k, w, Q, Math.max(0, 1 - w.d / outer)); if (cells.get(k)) w.cell = cells.get(k); continue; }
     const celT0 = performance.now();
     w.cell = generateCell(map, w.i, w.j, Q, w.full);
     const celMs = performance.now() - celT0;
+    cellStats.sync++; cellStats.syncMs += celMs;
     if (celMs >= 25) hitchlog.note(`gras: cel ${w.i},${w.j} d=${Math.round(w.d)}`, celMs); // #1534: een cel dichtbij (d <= 12) blijft buiten het budget
     cells.set(k, w.cell);
     dirty = true;
@@ -1212,6 +1220,7 @@ export function updateGrass(dt, world, cam, drawDist) {
   const gT0 = performance.now();
   syncChunks(p.x, p.y, drawDist);
   const gT1 = performance.now();
+  chunkStats.ms = (chunkStats.ms || 0) + (gT1 - gT0); // (perf: de tijd van syncChunks, de graschunks zelf, los van de pluk-cellen)
   syncTufts(cam, dt);
   if (gT1 - gT0 >= 25) hitchlog.note('gras: chunks syncen', gT1 - gT0);
   if (performance.now() - gT1 >= 25) hitchlog.note('gras: plukjes syncen', performance.now() - gT1);
