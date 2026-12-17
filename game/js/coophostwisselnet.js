@@ -340,6 +340,7 @@ const HERSTEL_PENDING = 12; // een gast met meer dan dit nog onderweg krijgt dez
 function herstelTik(world, dt) {
   const w = st(world), n = world.coopNet, d = w.deps;
   if (!d || !d.opKamer || !d.maakKamer || n.route === 'direct') return;
+  if (!n.hub || !n.hub.sessions || !n.hub.roster || !Array.isArray(n.hub.roster.spelers)) return; // een hub zonder sessies of lijst (een scène, een half gebouwde hub): niets te herstellen
   if ((w.oud && w.oud.bezig) || w.oudKlaar || w.overname) return;
   const gasten = n.hub.roster.spelers.filter((s) => s.slot !== 0 && s.verbinding === 'ok' && n.hub.sessions.get(s.slot));
   const hh = w.hostHerstel && w.hostHerstel.net === n ? w.hostHerstel : (w.hostHerstel = { net: n, t: 0, id: 0, vorige: [], kamers: {}, gehad: new Set(), bytes: 0, stuurde: 0 });
