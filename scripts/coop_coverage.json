@@ -2692,6 +2692,10 @@
    "reden": "De huidtint van Tammo en Tessa (#1516): twee constanten zonder spelstaat, opslag of netwerk; bij Samen spelen gebruiken de eigen en de gastfiguur dezelfde waarde."
   },
   {
+   "glob": "vaultpose",
+   "reden": "De sprongstand over een hek (afgesplitst uit scene3d.js, #1460): zet een pose op de botten van de eigen figuur, tekenwerk zonder spelstaat, opslag of netwerk; elke speler tekent zijn eigen scherm."
+  },
+  {
    "glob": "cameraroof",
    "reden": "Daklift van de cutscenecamera (afgesplitst uit scene3d.js, #1460): pure rekenhulp zonder spelstaat, opslag of netwerk; elke speler rekent zijn eigen camera."
   },
