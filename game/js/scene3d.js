@@ -1762,7 +1762,7 @@ function syncBuildings(world, px, py) {
   syncBuildingsPass(world, px, py);
 }
 
-const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, py) {
+const _bSeen = new Set(), _bMissing = [], _bView = []; function syncBuildingsPass(world, px, py) {
   // #314 C1: een landmark van een weggevallen tegel uit de lijst en de scène halen; een
   // teruggekomen tegel heeft zijn landmark al via onTiles toegevoegd.
   if (landmarkDirty) {
@@ -1782,7 +1782,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
   // teleport or a train arrival would otherwise build a whole district in
   // one frame); until the ring is complete, detailR shrinks to the nearest
   // building still missing and the far LOD covers everything past it.
-  const view = world.map.buildingsNear(px, py, DRAW_DIST);
+  const view = world.map.buildingsNearInto ? world.map.buildingsNearInto(_bView, px, py, DRAW_DIST) : world.map.buildingsNear(px, py, DRAW_DIST); // in een hergebruikte lijst: geen kopie van duizenden gebouwen per beeld
   const seen = _bSeen; seen.clear(); const centreX = (b) => (b.bounds[0] + b.bounds[2]) / 2; const centreY = (b) => (b.bounds[1] + b.bounds[3]) / 2;
   const centreDist = (b) => Math.hypot(centreX(b) - px, centreY(b) - py);
   const missing = _bMissing; missing.length = 0;
@@ -1794,7 +1794,7 @@ const _bSeen = new Set(), _bMissing = []; function syncBuildingsPass(world, px, 
     // [afstand voor de detailring, gebouw, detail?, rang in de rijrichting]
     if (!buildingMeshes.has(b)) { const nd = boundsDist(b.bounds, px, py); missing.push([d, b, lod, buildRank(nd, streamRank(streamAhead, centreX(b), centreY(b))), nd]); }
   };
-  for (const b of view) if (!b.landmark) want(b, DRAW_DIST, true);
+  for (const b of view) if (!b.landmark) want(b, DRAW_DIST, true); view.length = 0;
   for (const b of landmarkBuildings) want(b, isSkyline(b) ? landmarkDist() : Math.max(DRAW_DIST, viewDist), false);
   for (const [b, mesh] of buildingMeshes) {
     if (seen.has(b)) continue;
