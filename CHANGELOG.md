@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Prestaties (#1460): de scènepas lost de MSAA-buffer alleen nog voor kleur op (geen diepte en stencil meer): de videokaart is op Hoog en Ultra ca. 4,6 tot 5 ms per beeld sneller op 1080p (gemeten met GPU-timerqueries, gepaard), pixelgelijk. `?perfoff=resolvediepte` zet het terug. Meetgereedschap: `PERF_GPUPASS=1` (GPU-ms per pass), route `gpuabl` en `scripts/perf/abroutes.mjs` (gepaarde A/B op a7 en spoor).
+
 - Pauzemenu en hoofdmenu: alle lagen (z-index) komen uit één register in het designsysteem (`--ds-laag-*`), de vinkjes en de rijen van de Samen spelen-hub gebruiken Phosphor-iconen in plaats van teksttekens, en een test houdt losse laagwaarden tegen (#1006, #1064, #1003). Samen spelen: alleen weergave, voor iedereen gelijk. Niet in beeld bekeken.
 - Verre bossen (#1320): aan de horizon (2 tot 10 km) staan nu ook lage groene kroonblokken uit het aantal bomen per kilometertegel (ca. 7500 blokken), in dezelfde tekenaanroep als de verre bebouwing (horizonplan.js, horizon3d.js); `?perfoff=horizontrees` zet ze uit. Samen spelen: lokaal per speler (alleen weergave, geen netwerkeffect, geen voortgang of beloning); een gast tekent dezelfde provinciegegevens, wegvallen of later aansluiten verandert er niets.
 
