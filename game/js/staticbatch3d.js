@@ -326,6 +326,7 @@ function finishJob(B) {
 
 const VALIDATE_SLICES = 4;
 
+
 // opts: { name, eligible(item, mesh), valid(item, mesh, ctx, dist), cell,
 // minMembers, part(mesh), inner(ctx, margin), fresh, dist(item, px, py) }: which items may be merged,
 // whether a merged one may stay merged, the cell size, the fewest items worth
@@ -334,9 +335,13 @@ const VALIDATE_SLICES = 4;
 // margin), how many newcomers redo a merged cell (default 3), and the
 // item's distance (default: from its bounds' centre).
 export function createStaticBatcher(opts) {
-  const B = { name: opts.name, bake: !!opts.bake, pool: opts.pool !== false, cells: new Map(), job: null, frame: 0, root: null, slots: 0, stats: { cells: 0, merged: 0, builds: 0, dropped: 0, ms: 0, frames: 0 } };
+  const B = { name: opts.name, bake: !!opts.bake, pool: opts.pool !== false, cells: new Map(), job: null, frame: 0, root: null, slots: 0, stats: { cells: 0, merged: 0, builds: 0, dropped: 0, ms: 0, frames: 0, reasons: {} } };
+  // dev/benchmark (scripts/perf/routes.js): why a cell was undone or redone, per reason
+  const note = (k) => { B.stats.reasons[k] = (B.stats.reasons[k] || 0) + 1; };
   const cell = opts.cell || CELL, minMembers = opts.minMembers || MIN_MEMBERS;
-  const memberOk = (m, ctx, dist) => ctx.meshes.get(m.b) === m.mesh && !(ctx.hidden && ctx.hidden.has(m.b)) && m.mesh.parent && verOf(m.parts) === m.ver && opts.valid(m.b, m.mesh, ctx, dist);
+  // why a member is no longer fit for its merged cell (null: it still is)
+  const memberWhy = (m, ctx, dist) => ctx.meshes.get(m.b) !== m.mesh ? 'gone' : (ctx.hidden && ctx.hidden.has(m.b)) ? 'hidden' : !m.mesh.parent ? 'noparent' : verOf(m.parts) !== m.ver ? 'ver' : !opts.valid(m.b, m.mesh, ctx, dist) ? 'dist' : null;
+  const memberOk = (m, ctx, dist) => memberWhy(m, ctx, dist) === null;
 
   // ctx: { scene, meshes (Map item -> group), hidden (Set or null), px, py,
   // detailR, drawDist, withDetail, budgetMs }
@@ -378,9 +383,9 @@ export function createStaticBatcher(opts) {
     let ci = 0;
     for (const c of B.cells.values()) {
       if (!c.group) continue;
-      let bad = c.withDetail !== ctx.withDetail || !!c.group.pooled !== pooled;
-      if (!bad && (ci++ + B.frame) % VALIDATE_SLICES === 0) for (let i = 0; i < c.members.length && !bad; i++) if (!memberOk(c.members[i], ctx, dist)) bad = true;
-      if (bad) { unmerge(B, c); B.stats.dropped++; continue; }
+      let bad = c.withDetail !== ctx.withDetail || !!c.group.pooled !== pooled ? 'mode' : null;
+      if (!bad && (ci++ + B.frame) % VALIDATE_SLICES === 0) for (let i = 0; i < c.members.length && !bad; i++) bad = memberWhy(c.members[i], ctx, dist);
+      if (bad) { unmerge(B, c); B.stats.dropped++; note('drop:' + bad); continue; }
       // the parts of a merged cell stay hidden; only write where something turned
       // them visible again (scene3d toggles facade details), for a write per part per frame less
       for (const m of c.members) for (const p of m.parts) if (p.visible) p.visible = false;
@@ -392,13 +397,13 @@ export function createStaticBatcher(opts) {
       if (job.i < job.pieces.length) return;
       const stale = () => job.withDetail !== ctx.withDetail || job.list.some((m) => !memberOk(m, ctx, dist));
       if (!job.fin) {
-        if (stale()) { B.job = null; return; }
+        if (stale()) { B.job = null; note('abort'); return; }
         job.fin = finishWork(job);
       }
       let done = false;
       while (performance.now() < deadline && !(done = job.fin.next().done));
       if (!done) return;
-      if (stale()) B.job = null;
+      if (stale()) { B.job = null; note('abort2'); }
       else {
         // a merged mesh with a material whose shaders are not linked yet draws only once they are (a first draw
         // blocked the frame for 0.3 to 1 s, #247): compile it first, in the background, and wait up to 2 s
@@ -435,7 +440,7 @@ export function createStaticBatcher(opts) {
       w.d = Math.min(w.d, d);
       w.list.push({ b, mesh, parts: null });
     }
-    for (const c of B.cells.values()) if (c.group && !want.has(c.key)) unmerge(B, c);
+    for (const c of B.cells.values()) if (c.group && !want.has(c.key)) { unmerge(B, c); note('unwanted'); }
     let best = null;
     for (const w of want.values()) {
       if (w.list.length < fewest) continue;
@@ -456,6 +461,8 @@ export function createStaticBatcher(opts) {
       m.parts = opts.part ? partsOf(m.mesh, true, opts.part(m.mesh)) : partsOf(m.mesh, ctx.withDetail);
       m.ver = verOf(m.parts);
     }
+    note(c.group ? 'rebuild' : c.built ? 'rebuild-after-drop' : 'first');
+    c.built = true;
     startJob(B, c, best.list, ctx.withDetail);
   }
 
