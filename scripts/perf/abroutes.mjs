@@ -59,11 +59,11 @@ for (let k = 1; k <= ROUNDS; k++) {
 }
 fs.writeFileSync(path.join(OUT, `${TAG}-samenvatting.json`), JSON.stringify(resultaten));
 
-const kolommen = [['p50', 'wand p50'], ['p95', 'wand p95'], ['cpuP95', 'werk p95'], ['cpuAvg', 'werk gem'], ['mainCpuPerFrame', 'mcpu'], ['gpuAvg', 'gpu ms'], ['callsPerFrame', 'calls']];
+const kolommen = [['p50', 'wand p50'], ['p95', 'wand p95'], ['p99', 'wand p99'], ['max', 'wand max'], ['over33pct', '>33,3 %'], ['cpuP95', 'werk p95'], ['cpuAvg', 'werk gem'], ['mainCpuPerFrame', 'mcpu'], ['gpuAvg', 'gpu ms'], ['callsPerFrame', 'calls']];
 for (const route of ROUTES.split(',')) {
   console.log(`\n== ${route} (${arg('stand', 'ultra')}, ${ROUNDS} rondes, ${RES * 100}% resolutie) ==`);
   console.log('build'.padEnd(14) + kolommen.map(([, h]) => h.padStart(10)).join(''));
-  const waarden = (b, key) => Object.values(resultaten[b.name] || {}).map((j) => (j && j.routes && j.routes[route] ? (key === 'mainCpuPerFrame' && j.routes[route][key] == null ? (j.threadCpu[route] || {}).mainMsPerFrame : j.routes[route][key]) : null));
+  const waarden = (b, key) => Object.values(resultaten[b.name] || {}).map((j) => (j && j.routes && j.routes[route] ? (key === 'over33pct' ? (j.routes[route].frames ? +(100 * (j.routes[route].over33 || 0) / j.routes[route].frames).toFixed(2) : null) : key === 'mainCpuPerFrame' && j.routes[route][key] == null ? (j.threadCpu[route] || {}).mainMsPerFrame : j.routes[route][key]) : null));
   for (const b of builds) console.log(b.name.padEnd(14) + kolommen.map(([k]) => String(med(waarden(b, k)) ?? '-').padStart(10)).join(''));
   for (const b of builds.slice(1)) {
     const regels = kolommen.map(([k, h]) => {
