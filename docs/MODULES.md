@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2238 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2239 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1546,7 +1546,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4501 | - |
+| scene3d.js | 4495 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
@@ -2008,6 +2008,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | validity.js | 45 | Validity of queued story messages (refs #171). |
 | vastlopen.js | 38 | QoL (#985): een voertuig dat klem zit (tussen muren, op een helling) met het gas ingedrukt. |
 | vaultkit.js | 197 | On-foot jump, vault and climb rules, kept DOM- and three-free so node scripts/vault_test.mjs can check them. |
+| vaultpose.js | 10 | Over een hek of hindernis: de sprongstand uit bewegingrules.js (#207) op de botten van de speler. |
 | veerstatus.js | 48 | De HUD-stand van de pont op de Diepenring (sidejob_veer.js, kwaliteitsronde 0.70, #1460): puur, geen DOM en geen THREE (scripts/water_bijbanen_test.mjs). |
 | vehicle_balloon.js | 162 | De ballon als voertuig (#1377, L3b): de wereldkant van balloonflight.js, zonder THREE. |
 | vehicle_bike.js | 472 | De fiets in de stijl van de andere hoofdvoertuigen (24-11): achtkantige buizen, een echt frame met kettingkast, spatborden en bagagedrager, wielen met spaken... |

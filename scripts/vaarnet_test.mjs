@@ -257,6 +257,7 @@ function canal(len, wid) {
     const rng = seeded(3);
     let opRoute = 0, somY = 0, gevaren = 0;
     for (let i = 0; i < 4000; i++) {
+      world.time = i * 0.1; // F2: één routezoektocht per spelframe, dus de tijd loopt mee
       const px = v.x, py = v.y;
       VH.updateBoatAI(v, 0.1, m, world, rng);
       if (v._vaar) { opRoute++; somY += Math.abs(v.y); }

@@ -58,7 +58,8 @@ export { camClearOfVehicle };
 import { updateSwimmers3D } from './swimmers3d.js';
 import { neutralPose, applyPose } from './actoranim.js';
 import { waggel, juichSterkte, juichHoek } from './vrijgezellen.js';
-import { sprongStand, zwemStand, klimStand, aaienStand, fietsHouding } from './bewegingrules.js';
+import { vaultPose } from './vaultpose.js';
+import { zwemStand, klimStand, aaienStand, fietsHouding } from './bewegingrules.js';
 import { driveRagdoll, syncBikeRider } from './ragdoll.js';
 import { lieLift } from './ragdollrest.js';
 import { applyWeatherToScene3D } from './weather.js';
@@ -391,15 +392,8 @@ let missionWaypointSetKey = null;
 const bulletMeshes = new Map();
 const sparkMeshes = new Map();
 const kissMeshes = new Map();
-// Over een hek of hindernis: de sprongstand uit bewegingrules.js (#207) op de botten van de speler.
-// Eén pose die elk beeld wordt hergebruikt: de standen schrijven er direct in (geen nieuwe objecten per beeld).
 const bewegPose = neutralPose();
 const rijderHouding = { lean: 0, armZ: 0, armX: 0 };
-function vaultPose(mesh, u, climb, t) {
-  if (climb) klimStand(t, bewegPose); else sprongStand(u, bewegPose);
-  applyPose(mesh.userData, bewegPose);
-}
-
 let sun = null;
 let hemi = null;
 let skyDome = null;
@@ -3513,7 +3507,7 @@ export function update3D(dt, world) {
       playerMesh.userData.qWaitFid = playerWaits(waitCircleAt(), player); // #963: in een wachtkring wacht de speler zichtbaar (horloge, rondkijken)
       animatePersonWalk(playerMesh, Math.hypot(player.vx, player.vy), animDt); shareFeet(player, playerMesh.userData, world.time); // gait.js: the heel contact for sfx/foley.js
       if (!player.swimming && !player.vault && !player.perch && !(player.z > 0.02) && !player.wade) groundFeet(playerMesh, player, world); // voeten op de grond (actorlife.js)
-      if (player.vault && Number.isFinite(player.vaultU)) vaultPose(playerMesh, player.vaultU, !!player.vault.climb, world.time);
+      if (player.vault && Number.isFinite(player.vaultU)) vaultPose(playerMesh, player.vaultU, !!player.vault.climb, world.time, bewegPose);
       else if (player.swimming && !player.inVehicle) {
         // zwemmen (#207): schoolslag bij beweging, rustig watertrappelen als je stilligt; uit het water
         // klimmen (water 'climb') is hand over hand omhoog, ruim één slag in de klimtijd
