@@ -242,6 +242,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (window.__perfDiag) out.work = { umwPerFrame: +(work.umw / frames).toFixed(0), ftoPerFrame: +(work.fto / frames).toFixed(0), skPerFrame: +(work.sk / frames).toFixed(1) };
   if (hitchAll.length) out.hitchAll = hitchAll;
   if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0075: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
+  if (window.__programWatch) out.watch = { stats: window.__programWatch.stats(), late: window.__programWatch.late() }; // shaderprogramma's na de start (voorbereid of pas bij het tekenen), per route (v072-perf-f4)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
   // PERF_DIAG=1: de zichtbare gewone meshes aan het eind van de route, per eigenaar en reden (waarom een weg nog los tekent: transparant materiaal, noBatch, nog niet samengevoegd)
