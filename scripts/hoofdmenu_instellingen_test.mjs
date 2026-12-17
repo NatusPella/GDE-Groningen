@@ -9,8 +9,13 @@ const css = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 
 // de z-index van de eerste regel met precies deze kiezer
 const zVan = (bron, kiezer) => {
   const kop = kiezer.replace(/[.#]/g, (c) => `\\${c}`);
-  const m = bron.match(new RegExp(`(?:^|\\n)${kop}\\s*\\{[^}]*?z-index:\\s*(\\d+)`));
-  return m ? Number(m[1]) : null;
+  const m = bron.match(new RegExp(`(?:^|\\n)${kop}\\s*\\{[^}]*?z-index:\\s*(\\d+|var\\(--ds-laag-[a-z-]+\\))`));
+  if (!m) return null;
+  if (/^\d+$/.test(m[1])) return Number(m[1]);
+  // een laag uit het register (ds-tokens.css)
+  const laag = m[1].match(/--ds-laag-([a-z-]+)/)[1];
+  const t = css('ds-tokens.css').match(new RegExp(`--ds-laag-${laag}:\\s*(\\d+)`));
+  return t ? Number(t[1]) : null;
 };
 
 // 1. het onderdeel Spel hoort niet in het menu boven het hoofdmenu: elk tabblad ervan is voor een lopend spel
