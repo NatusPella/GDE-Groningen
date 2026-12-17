@@ -2255,6 +2255,7 @@ export function devJumpTo(id, opts = {}) {
   if (isMissionActive()) return false;
   // a cinematic of the old place (the game-start flight, a scene) would play on over the new one: a title card over a blank view (#267)
   if (isCinematicActive()) skipCinematic();
+  stopTalk(); // een gesprek van de oude plek (en zijn ondertitel) hoort niet over de nieuwe te blijven hangen (beeldrun #1460)
   const prior = STEPS.slice(0, k);
   Object.assign(state, freshState());
   rt = freshRuntime();

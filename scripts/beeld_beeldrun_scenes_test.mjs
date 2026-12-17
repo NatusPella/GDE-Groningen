@@ -19,5 +19,9 @@ eis(dz && /waterClearance/.test(evals(dz)) && /waterDepthOf/.test(evals(dz)), 'd
 const ht = per.get('ui-hud-bericht-tokens');
 const m = ht && evals(ht).match(/om te remmen', 30\); await beelden\((\d+)\)/);
 eis(m && Number(m[1]) >= 90, 'ui-hud-bericht-tokens: wacht te kort op de meldingenwachtrij');
+// verhaalondertitels lekten over latere scenes: een sprong in het verhaal (devJumpTo, ook de beeldharnas-route) stopt het lopende gesprek
+const story = fs.readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8');
+const k = story.indexOf('export function devJumpTo');
+eis(k > 0 && /stopTalk\(\)/.test(story.slice(k, k + 1800)), 'devJumpTo stopt het lopende gesprek niet');
 if (fout) process.exit(1);
 console.log(`beeld_beeldrun_scenes_test: ${n} controles ok`);
