@@ -35,7 +35,7 @@ export function planEntries(w) {
   if (!w || !w.map) return {};
   if (S.map !== w.map) { S.map = w.map; S.entries = {}; }
   const m = w.map, p = hoofdspeler(w);
-  const free = (x, y) => { try { if (isInWater(m, x, y)) return false; } catch (e) { /* geen waterlaag */ } return !(m.buildingsNear && m.buildingsNear(x, y, 4).length); };
+  const free = (x, y) => { const wet = (() => { try { return isInWater(m, x, y); } catch (e) { return false; } })(); if (wet) return false; return !(m.buildingsNear && m.buildingsNear(x, y, 4).length); };
   const out = {};
   for (const interior of Object.keys(PLAN_ENTRANCES)) {
     if (S.entries[interior]) { out[interior] = S.entries[interior]; continue; }
@@ -162,5 +162,3 @@ export function homePlanCamera(x, y, z, ex, ey, ez) {
   return [nx, Math.max(ey + (y - ey) * CAM_ARM, min), nz];
 }
 
-export function resetHomePlan() { S.inside = null; S.busy = false; S.entries = null; S.map = null; }
-export const homePlanGroup = () => (S.inside ? S.inside.group : null);
