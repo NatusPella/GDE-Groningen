@@ -12,7 +12,7 @@ import { herdsVisible, planHerds, diffHerds, herdSig, animalLayout, herdMotion, 
 import { reducedMotion } from './motion.js';
 
 const TICK_S = 1;
-const S = { herds: new Map(), sig: new Map(), t: 0, clock: 0, mt: 0, anim: [] };
+const S = { herds: new Map(), sig: new Map(), t: TICK_S, clock: 0, mt: 0, anim: [] };
 const ground = (w, x, y) => (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(x, y, 0) || 0 : 0);
 
 // Een echte kip (vier looks, een op de zes een haan) in plaats van een eend; elk dier krijgt een vaste pose (staan, kijken, grazen) naar zijn zaad.
@@ -88,3 +88,7 @@ export function updateHerds(w, dt) {
 }
 function clearHerds() { for (const id of [...S.herds.keys()]) dropHerd(id); S.t = 0; }
 export const herdCount = () => S.herds.size;
+// De stand voor de beeldrun en de tests (#1101): hoeveel kuddes en dieren er staan, en waar (wereldmeters); het eerste tik na een sprong plant meteen (t begint op TICK_S).
+// De beeldrun zet de dierenklok vooruit (s seconden) om de kudde-animatie (#1101) in stilstaande beelden te laten zien: de cyclus duurt 16 tot 28 s.
+export const herdAdvance = (s) => { S.clock += Math.max(0, Number(s) || 0); S.mt = 1; };
+export const herdStats = () => { let animals = 0; const at = []; for (const g of S.herds.values()) for (const m of g.children) { animals++; at.push({ x: m.userData.wx, y: m.userData.wy, model: m.userData.herdModel, bones: !!m.userData.bones }); } return { herds: S.herds.size, animals, at }; };

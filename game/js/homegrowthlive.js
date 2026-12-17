@@ -5,8 +5,10 @@ import { homeGrowth } from './homegrowth.js';
 
 let bron = null;
 export function registerGrowthSource(fn) { bron = typeof fn === 'function' ? fn : null; }
+// De verhaalmomentopname van deze speler (of null): homeplanlive.js (de binnenkant van hoeve en museum) rekent er zelf mee.
+export function growthSnapNow() {
+  try { return bron ? bron() : null; } catch (e) { return null; }
+}
 export function growthNow() {
-  let snap = null;
-  try { snap = bron ? bron() : null; } catch (e) { snap = null; }
-  return homeGrowth(snap);
+  return homeGrowth(growthSnapNow());
 }

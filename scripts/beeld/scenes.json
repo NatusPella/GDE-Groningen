@@ -2664,7 +2664,7 @@
     },
     {
       "id": "bezit-vee-wereld",
-      "titel": "Melkvee op een eigen weide (#1101)",
+      "titel": "Melkvee op een eigen weide (#1101): de camera staat bij een dier, de scene faalt zonder kudde",
       "soort": "wereld",
       "plek": {
         "landmark": "Grote Markt"
@@ -2684,19 +2684,24 @@
         },
         {
           "bezitNaarPerceel": true,
-          "cam": [
-            -18,
-            18,
-            4
-          ],
-          "kijk": [
-            0,
-            0,
-            1
-          ]
+          "paal": true
         },
         {
-          "wacht": 90
+          "kudde": {
+            "cam": [
+              -7,
+              7,
+              2
+            ],
+            "kijk": [
+              0,
+              0,
+              0.9
+            ]
+          }
+        },
+        {
+          "wacht": 30
         }
       ]
     },
@@ -2729,6 +2734,220 @@
         {
           "bezitScroll": "[data-vd=\"kies\"]",
           "klik": "zelf"
+        }
+      ]
+    },
+    {
+      "id": "bezit-vee-kudde-animatie",
+      "titel": "Kudde-animatie in vier beelden (#1101): kop op, rondkijken, grazen; de dierenklok loopt per beeld 7 s door",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "bezitOpen": true
+        },
+        {
+          "bezitKoop": 1,
+          "geld": 100000,
+          "soort": "w"
+        },
+        {
+          "bezitVee": "melkvee",
+          "n": 8
+        },
+        {
+          "bezitNaarPerceel": true,
+          "paal": true
+        },
+        {
+          "kudde": {
+            "cam": [
+              -5,
+              5,
+              1.8
+            ],
+            "kijk": [
+              0,
+              0,
+              0.9
+            ]
+          }
+        },
+        {
+          "wacht": 20
+        },
+        {
+          "still": "t0"
+        },
+        {
+          "eval": "(await import('/js/herdview3d.js')).herdAdvance(7);"
+        },
+        {
+          "wacht": 20
+        },
+        {
+          "still": "t7"
+        },
+        {
+          "eval": "(await import('/js/herdview3d.js')).herdAdvance(7);"
+        },
+        {
+          "wacht": 20
+        },
+        {
+          "still": "t14"
+        },
+        {
+          "eval": "(await import('/js/herdview3d.js')).herdAdvance(7);"
+        },
+        {
+          "wacht": 20
+        }
+      ]
+    },
+    {
+      "id": "thuis-binnen-hoeve",
+      "titel": "De hoeve van binnen, de gewone volgcamera achter de speler (#1372, na A1)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "planBinnen": "hoeve-woonkeuken",
+          "snapTot": "A1",
+          "wacht": 60
+        }
+      ],
+      "na": [
+        {
+          "planBuiten": true
+        }
+      ]
+    },
+    {
+      "id": "thuis-plattegrond-hoeve",
+      "titel": "Plattegrond van de hoeve van boven: vijf kamers, deuren en meubels (#1372, na A1)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "planBinnen": "hoeve-woonkeuken",
+          "snapTot": "A1",
+          "cam": [
+            0,
+            -6,
+            16
+          ],
+          "kijk": [
+            0,
+            0,
+            0
+          ],
+          "fov": 50,
+          "wacht": 40
+        }
+      ],
+      "na": [
+        {
+          "planBuiten": true
+        }
+      ]
+    },
+    {
+      "id": "thuis-hoeve-keuken",
+      "titel": "De woonkeuken van de hoeve schuin van voren (#1372, na A1)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "planBinnen": "hoeve-woonkeuken",
+          "snapTot": "A1",
+          "cam": [
+            -6,
+            -10,
+            5.5
+          ],
+          "kijk": [
+            -2,
+            -1,
+            0.5
+          ],
+          "fov": 55,
+          "wacht": 40
+        }
+      ],
+      "na": [
+        {
+          "planBuiten": true
+        }
+      ]
+    },
+    {
+      "id": "thuis-plattegrond-museum",
+      "titel": "Plattegrond van het museum van boven: twee zalen, hal en kantoor (#1372, na F5)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "planBinnen": "museum-zaal",
+          "snapTot": "F5",
+          "cam": [
+            0,
+            -6,
+            18
+          ],
+          "kijk": [
+            0,
+            0,
+            0
+          ],
+          "fov": 50,
+          "wacht": 40
+        }
+      ],
+      "na": [
+        {
+          "planBuiten": true
+        }
+      ]
+    },
+    {
+      "id": "thuis-binnen-museum",
+      "titel": "Het museum van binnen schuin van voren met de verzamelwand (#1372, na F5)",
+      "soort": "wereld",
+      "plek": {
+        "landmark": "Grote Markt"
+      },
+      "acties": [
+        {
+          "planBinnen": "museum-zaal",
+          "snapTot": "F5",
+          "cam": [
+            0,
+            -12,
+            6
+          ],
+          "kijk": [
+            0,
+            0,
+            1.2
+          ],
+          "fov": 55,
+          "wacht": 40
+        }
+      ],
+      "na": [
+        {
+          "planBuiten": true
         }
       ]
     },
@@ -5375,7 +5594,7 @@
     },
     {
       "id": "veld-weide-hogeland-avond",
-      "titel": "Hogeland: weide met schuilhut en vee in de avondzon (#1438)",
+      "titel": "Hogeland: weide met schuilhut en vee in de avondzon (#1438) (de camera staat bij het dichtstbijzijnde dier)",
       "soort": "wereld",
       "plek": {
         "x": 7868,
@@ -5394,6 +5613,21 @@
       "acties": [
         {
           "klok": 19
+        },
+        {
+          "weide": {
+            "cam": [
+              -9,
+              6,
+              2.2
+            ],
+            "kijk": [
+              0,
+              0,
+              1
+            ],
+            "fov": 55
+          }
         },
         {
           "wacht": 120

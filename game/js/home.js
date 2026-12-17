@@ -64,6 +64,7 @@ import { tagPleiadenlaan, tagKorenbloemstraat } from './thuis3d.js';
 import { makeFlatPlan, FLAT_WALL_H } from './flatplan.js';
 import { clearCamera } from './interiorcam.js';
 import { growthNow } from './homegrowthlive.js';
+import { inHomePlan, homePlanPrompt, homePlanInteract, homePlanCamera, updateHomePlan, leaveHomePlanNow } from './homeplanlive.js'; // #1372: de binnenkant van hoeve en museum
 import { chooseSpawn, chooseFlatSpawn, binnenOpslag, readIndoorSave, makeIndoorWait, tickBinnenWacht, binnenPending } from './spawnbinnen.js';
 import { homeOf, DEFAULT_HOME } from './homebase.js';
 import { getSettings } from './settings.js';
@@ -409,7 +410,7 @@ export function getHomeSpots(w) {
 }
 
 export function isInsideHome() {
-  return !!inside;
+  return !!inside || inHomePlan();
 }
 
 // --- outdoor dressing ------------------------------------------------------------
@@ -582,7 +583,7 @@ export function initHome(w) {
   w.homeActions = { goHome: () => goHome(w), canGoHome: () => canGoHome(w) === '' };
   setHomePlace(() => ({ x: home.icon.x, y: home.icon.y, name: 'Thuis' }));
   // a respawn (or anything else that moves the player off the flat) takes the flat down
-  w.onRespawn.push(() => { if (inside) dropFlat(w); });
+  w.onRespawn.push(() => { if (inside) dropFlat(w); if (inHomePlan()) leaveHomePlanNow(w); });
   w.camAdjust = homeCamera;
   // Samen spelen: wie boven in de flat staat, heeft zijn eigen losse verdieping; een gast die naast hem wordt gezet (coopnet.js
   // drogePlekBij) komt nooit in het massieve torengebouw terecht maar op straat eromheen
@@ -1291,6 +1292,9 @@ function onHomePad(w) {
 
 export function homePrompt(w) {
   if (!home || busy) return null;
+  const bin = homePlanPrompt(w);
+  if (bin) return bin;
+  if (inHomePlan()) return null;
   const p = hoofdspeler(w);
   if (onHomePad(w)) {
     const why = canPark(w);
@@ -1343,6 +1347,7 @@ export function homeSecondary(w) {
 export function tryHomeInteract(w) {
   const input = w.input;
   if (!home || !input || busy || isShopOpen() || isCinematicActive()) return false;
+  if (homePlanInteract(w)) return true;
   if (!(input.wasPressed('e') || input.wasPressed('f'))) return false;
   const pr = homePrompt(w);
   if (!pr || pr.id === 'home-lobby-uit') return false; // the hint only explains: E is the normal exit of the vehicle
@@ -1506,7 +1511,7 @@ function streamExterior(w, dt, scene) {
 
 // true while the player is upstairs in the flat (player.js skips building collision)
 export function inHomeFlat() {
-  return !!inside;
+  return !!inside || inHomePlan();
 }
 
 // Where a cutscene in the flat is staged (cutscenehost.js playScript, #149): the middle of the living room, along the
@@ -1566,6 +1571,7 @@ function flatCamStand(w) {
 // behind the garage's walls while they are up.
 function homeCamera(x, y, z, ex, ey, ez) {
   if (!home) return null;
+  if (inHomePlan()) return homePlanCamera(x, y, z, ex, ey, ez);
   if (inside) {
     let t = INTERIOR_CAM;
     // stay on this side of the glass: in along the ray, and higher the closer it gets
@@ -1612,6 +1618,7 @@ function crossAt(x0, y0, x1, y1, ax, ay, bx, by) {
 export function updateHome(dt, w) {
   world = w;
   if (!home) return;
+  updateHomePlan(dt, w);
   if (binnenWacht && binnenWacht.staat === 'wacht') tickHomeWacht(w, dt);
   updateFurniture(dt, w);
   if (inside) {

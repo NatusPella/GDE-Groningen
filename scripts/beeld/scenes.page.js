@@ -57,6 +57,55 @@ async function bsMain() {
       const r = LS.stockHerd(BL.getBezit(), bezit.eerste.id, soort, n || 5);
       if (!r.ok) throw new Error('vee niet geplaatst: ' + (r.why || '?'));
     },
+    // #1101: wacht tot de kudde van Bezit er echt staat (herdview3d.js), meet haar en richt de camera op het dier het dichtst bij het midden. Een scene zonder dieren
+    // faalt nu met de reden in plaats van een leeg weiland te tonen. a.cam/kijk: ten opzichte van dat dier; a.max: beelden om te wachten.
+    kudde: async (a) => {
+      const HV = await import('/js/herdview3d.js'), BL = await import('/js/bezitlive.js'), LS = await import('/js/livestock.js');
+      let st = HV.herdStats();
+      for (let k = 0; k < (a.max || 360) && !st.animals; k += 10) { await wacht(10); st = HV.herdStats(); }
+      const rec = bezit.eerste ? BL.getBezit().parcels[bezit.eerste.id] : null, h = bezit.eerste ? LS.herdsOf(BL.getBezit())[bezit.eerste.id] : null;
+      window.__bsExtra = { kudde: { herds: st.herds, dieren: st.animals, beweegbaar: st.at.filter((q) => q.bones).length, soort: h && h.sp, midden: rec && (rec.c || rec.a), speler: [Math.round(player.x), Math.round(player.y)] } };
+      if (!st.animals) throw new Error('geen kudde in beeld: ' + JSON.stringify(window.__bsExtra.kudde));
+      const c = (rec && (rec.c || rec.a)) || [player.x, player.y];
+      st.at.sort((p, q) => Math.hypot(p.x - c[0], p.y - c[1]) - Math.hypot(q.x - c[0], q.y - c[1]));
+      if (a.cam) camOp(st.at[0], { cam: a.cam, kijk: a.kijk || [0, 0, 0.9], fov: a.fov });
+    },
+    // Een weide met de sfeerkudden van de landelijkheid (#1438): wacht tot de index en het ontwerp er zijn (parcelambiencelive.js) en meldt de stand; faalt zonder kudde.
+    weide: async (a) => {
+      const PA = await import('/js/parcelambiencelive.js');
+      let st = PA.parcelAmbienceStats();
+      for (let k = 0; k < (a.max || 600) && !(st && st.herds > 0); k += 10) { await wacht(10); st = PA.parcelAmbienceStats(); }
+      window.__bsExtra = { weide: st ? { herds: st.herds, designs: st.designs, quads: st.quads, animals: st.animals } : null, speler: [Math.round(player.x), Math.round(player.y)], klok: world.clock };
+      const CS = await import('/js/countryside.js'), dieren = CS.countryAnimals().filter((q) => q.ambient && !q.gone);
+      window.__bsExtra.sfeerdieren = dieren.length;
+      if (!st || !(st.herds > 0) || !dieren.length) throw new Error('geen vee op de weide: ' + JSON.stringify(window.__bsExtra));
+      dieren.sort((p, q) => Math.hypot(p.x - player.x, p.y - player.y) - Math.hypot(q.x - player.x, q.y - player.y));
+      window.__bsExtra.dichtste = Math.round(Math.hypot(dieren[0].x - player.x, dieren[0].y - player.y));
+      if (a.cam) camOp(dieren[0], { cam: a.cam, kijk: a.kijk || [0, 0, 1], fov: a.fov });
+    },
+    // #1372: de binnenkant van hoeve of museum echt betreden (homeplanlive.js, zonder de verhaalpoort): de speler bij de voordeur, dan naar binnen.
+    // a.cam/kijk: een vrije camera ten opzichte van het midden van het plan (x, y in wereldrichting, z boven de vloer); zonder cam volgt de gewone camera.
+    planBinnen: async (a) => {
+      const HP = await import('/js/homeplanlive.js'), P = await import('/js/homeplans.js');
+      // snapTot: een verhaalmomentopname tot en met die stap (A1: de hoeve met sleutel en foto, F5: het museum met de muur), anders de stand van deze run
+      let snap; if (a.snapTot) { const { STEPS } = await import('/js/storyarc.js'); snap = { done: STEPS.slice(0, STEPS.findIndex((q) => q.id === a.snapTot) + 1).map((q) => q.id), completed: [] }; }
+      const c = HP.planCenter(world, a.planBinnen);
+      if (!c) throw new Error('geen ingang (landmark of erf) voor ' + a.planBinnen);
+      placePlayer(c.x, c.y); await rustig();   // eerst erheen: de tegels moeten geladen zijn om een vrij punt te vinden
+      const door = HP.planEntries(world)[a.planBinnen];
+      if (!door) throw new Error('geen voordeur voor ' + a.planBinnen);
+      placePlayer(door.x, door.y); await rustig();
+      if (!HP.enterHomePlanNow(world, a.planBinnen, { force: true, snap })) throw new Error('niet naar binnen: ' + a.planBinnen);
+      const st = HP.homePlanState().stage, plan = P.planForInterior(a.planBinnen);
+      window.__bsExtra = { plan: a.planBinnen, deur: [door.x, door.y], vloer: Math.round(st.floorY) };
+      await wacht(a.wacht || 60);
+      if (a.loop) { const [lx, lz] = a.loop; const [x, y] = P.planToWorld(st, lx, lz); player.x = x; player.y = y; await wacht(30); }
+      if (a.cam) {
+        const c = [st.ox + plan.w / 2 + a.cam[0], st.oy + plan.d / 2 + a.cam[1], st.floorY + a.cam[2]], k = a.kijk || [0, 0, 0.8];
+        cam({ x: c[0], y: c[1], z: c[2] }, { x: st.ox + plan.w / 2 + k[0], y: st.oy + plan.d / 2 + k[1], z: st.floorY + k[2] }, a.fov || 55);
+      }
+    },
+    planBuiten: async () => { const HP = await import('/js/homeplanlive.js'); HP.leaveHomePlanNow(world); releaseCam(); },
     // Een gevulde kaasketen: melkvee op het eerste perceel, een verwerker (industrie) en een verkooppunt (winkel) in de buurt gekocht en gekoppeld
     keten: async () => {
       if (!bezit.eerste) throw new Error('nog geen perceel gekocht');
@@ -212,6 +261,11 @@ async function bsMain() {
       else if (a.bezitKoop) await bezit.koop(a.bezitKoop, a.geld, a.soort);
       else if (a.bezitPand) await bezit.pand();
       else if (a.bezitVee) await bezit.vee(a.bezitVee, a.n);
+      else if (a.kudde) await bezit.kudde(a.kudde === true ? {} : a.kudde);
+      else if (a.weide) await bezit.weide(a.weide === true ? {} : a.weide);
+      else if (a.planBinnen) await bezit.planBinnen(a);
+      else if (a.planBuiten) await bezit.planBuiten();
+      else if (a.still) { await png(huidigId + '-' + a.still); }
       else if (a.bezitKeten) await bezit.keten();
       else if (a.bezitScroll) await bezit.scroll(a.bezitScroll, a.klik);
       else if (a.bezitKaart) await bezit.kaart();
@@ -237,14 +291,14 @@ async function bsMain() {
     }
   };
 
-  let bsCat = null;
+  let bsCat = null, huidigId = null;
   for (const s of B.scenes) {
     const t0 = rt.now();
     let ok = true, fout = null, extra = {}, naGedaan = false;
     // tijdslimiet per scene (B.sceneLimiet, seconden; software-GL doet ca. 1 beeld per s, een gewone scene kost 2 tot 5 min): een scene die hangt telt als mislukt en de rest gaat door
     const LIM = B.sceneLimiet || 540;
     let limietTimer = null, lijf = null;
-    window.__bsStop = false;
+    window.__bsStop = false; huidigId = s.id; window.__bsExtra = null;
     try {
       lijf = (async () => {
       try { if (M.cine.isCinematicActive && M.cine.isCinematicActive()) M.cine.skipAllCinematics(); } catch (er) { /* niets te slaan */ }
@@ -489,6 +543,7 @@ async function bsMain() {
     if (window.__bsStop) { await Promise.race([lijf.catch(() => {}), sleep(60000)]); window.__bsStop = false; }   // eerst wachten tot de afgebroken scene echt stopt (stopCheck gooit bij het eerstvolgende beeld), dan schoon verder
     if (!naGedaan && s.na) { try { await acties(s.na); } catch (e) { logc('opruimen na ' + s.id + ' mislukte: ' + (e && e.message || e)); } }
     { const fe = document.querySelector('.frame-error pre'); if (fe && fe.textContent && !uit.frameError) { uit.frameError = fe.textContent; uit.frameErrorBij = s.id; logc('FOUTKAART bij ' + s.id + ': ' + fe.textContent); } } // de foutkaart van het spel (fouttoast.js): welke fout en bij welke scene
+    if (window.__bsExtra) { Object.assign(extra, window.__bsExtra); window.__bsExtra = null; }
     uit.scenes[s.id] = { ok, fout, ms: Math.round(rt.now() - t0), ...extra };
   }
   uit.eind = new Date().toISOString();

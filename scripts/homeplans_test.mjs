@@ -160,6 +160,102 @@ t('de 3D-schil bouwt zonder NaN, met een mesh per vloer en wand en een lamp per 
   }
 });
 
+// ---- de ingang en het lopen binnen (#1372): homeplans.js entryPoint, planStage, clampToPlan, planDoorUse, entranceNear; de levende kant is homeplanlive.js ----
+const { entryPoint, planStage, planToWorld, planToLocal, clampToPlan, planDoorUse, entranceNear, PLAN_ENTRANCES, PLAN_ENTRY_R } = await import('../game/js/homeplans.js');
+
+t('entryPoint kiest het eerste vrije punt rond het erf, vast en zonder toeval, en geeft null als alles bezet is', () => {
+  const dicht = (x, y) => Math.hypot(x - 100, y - 200) < 9;
+  const a = entryPoint(100, 200, (x, y) => !dicht(x, y)), b = entryPoint(100, 200, (x, y) => !dicht(x, y));
+  assert.deepEqual(a, b);
+  assert.ok(Math.hypot(a.x - 100, a.y - 200) >= 9 && Math.hypot(a.x - 100, a.y - 200) < 13, 'op de eerste vrije ring');
+  assert.ok(Math.abs(Math.cos(a.angle) * (100 - a.x) + Math.sin(a.angle) * (200 - a.y) - Math.hypot(a.x - 100, a.y - 200)) < 0.5, 'kijkt naar het erf');
+  assert.equal(entryPoint(0, 0, () => false), null);
+});
+
+t('de plaats in de lucht laat de voordeur van het plan op de ingang uitkomen, in beide richtingen', () => {
+  for (const [naam, mk] of PLANS) {
+    const P = mk(), st = planStage(P, { x: 500, y: -300 }, 2);
+    const [dx, dy] = planToWorld(st, (P.front.x0 + P.front.x1) / 2, P.d);
+    assert.ok(Math.hypot(dx - 500, dy + 300) < 1e-9, naam);
+    assert.equal(st.floorY, 57);
+    const l = planToLocal(st, dx, dy);
+    assert.ok(Math.abs(l.lx - (P.front.x0 + P.front.x1) / 2) < 1e-9 && Math.abs(l.lz - P.d) < 1e-9);
+  }
+});
+
+t('lopen: de ingang, het verschijnen en elke kamer zijn te bereiken met de botsing van het spel, en door een muur kom je niet', () => {
+  for (const [naam, mk] of PLANS) {
+    const P = mk(), CEL = 0.25, W = Math.ceil(P.w / CEL), D = Math.ceil(P.d / CEL);
+    const vrij = (i, j) => { const x = i * CEL, z = j * CEL, c = clampToPlan(P, x, z); return Math.hypot(c.lx - x, c.lz - z) < 0.02; };
+    const [ex, ez] = P.entry, start = [Math.round(ex / CEL), Math.round(ez / CEL)];
+    assert.ok(vrij(...start), naam + ': de ingang is vrij');
+    for (const [sx, sz] of P.spawn) assert.ok(vrij(Math.round(sx / CEL), Math.round(sz / CEL)), `${naam}: verschijnen ${sx},${sz}`);
+    const seen = new Set([start.join()]), rij = [start];
+    while (rij.length) {
+      const [i, j] = rij.pop();
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = i + di, b = j + dj, k = a + ',' + b;
+        if (a < 0 || b < 0 || a > W || b > D || seen.has(k) || !vrij(a, b)) continue;
+        seen.add(k); rij.push([a, b]);
+      }
+    }
+    for (const r of P.rooms) {
+      const hit = [...seen].some((k) => { const [i, j] = k.split(',').map(Number), x = i * CEL, z = j * CEL; return x > r.x0 + 0.3 && x < r.x1 - 0.3 && z > r.z0 + 0.3 && z < r.z1 - 0.3; });
+      assert.ok(hit, `${naam}: kamer ${r.name} niet te bereiken te voet`);
+    }
+  }
+});
+
+t('clampToPlan schuift binnen de buitenmuren en stopt tegen een muur, maar een deuropening laat door', () => {
+  const H = makeHoevePlan();
+  const buiten = clampToPlan(H, -5, 3);
+  assert.ok(buiten.lx > 0.3 && buiten.lx < 1);
+  const achter = clampToPlan(H, 20, 20);
+  assert.ok(achter.lx < H.w && achter.lz < H.d);
+  // oostwaarts door de wand gang | slaapkamer (x = 3,2 vanaf z 5 tot 6,3): hij stopt
+  let p = { lx: 2.5, lz: 5.7 };
+  for (let k = 0; k < 40; k++) p = clampToPlan(H, p.lx + 0.1, p.lz);
+  assert.ok(p.lx < 3.2, 'stopt tegen de wand, lx ' + p.lx);
+  // door het gat (z 6,3 tot 7,5) kan het wel
+  p = { lx: 2.5, lz: 6.9 };
+  for (let k = 0; k < 40; k++) p = clampToPlan(H, p.lx + 0.1, p.lz);
+  assert.ok(p.lx > 4.0, 'door het gat, lx ' + p.lx);
+  // een meubel is vast: de keukentafel
+  p = { lx: 1.5, lz: 2.7 };
+  for (let k = 0; k < 40; k++) p = clampToPlan(H, p.lx + 0.1, p.lz);
+  assert.ok(p.lx < 2.5 - 0.3 || p.lz < 2.1 || p.lz > 3.4, 'het meubel houdt hem tegen');
+});
+
+t('de voordeur van binnen staat bij plan.use.door en nergens anders', () => {
+  for (const [naam, mk] of PLANS) {
+    const P = mk();
+    assert.equal(planDoorUse(P, P.use.door.x, P.use.door.z), true, naam);
+    assert.equal(planDoorUse(P, P.use.door.x + 3, P.use.door.z - 3), false, naam);
+    assert.equal(planDoorUse(P, P.entry[0], P.entry[1]), true, naam + ': na het binnengaan staat de speler bij de deur, E brengt hem terug');
+  }
+});
+
+t('entranceNear: alleen binnen het bereik en alleen als de thuisstand er is (hoeve na A1, museum na F5)', () => {
+  const e = { [HOEVE_INTERIOR]: { x: 100, y: 100 }, [MUSEUM_INTERIOR]: { x: 400, y: 400 } };
+  assert.equal(entranceNear(e, 100, 100, null), null);
+  assert.equal(entranceNear(e, 100, 100, upTo('M10')), null);
+  const h = entranceNear(e, 101, 101, upTo('A1'));
+  assert.equal(h.interior, HOEVE_INTERIOR);
+  assert.equal(h.label, 'Naar binnen');
+  assert.equal(entranceNear(e, 100 + PLAN_ENTRY_R + 0.5, 100, upTo('A1')), null);
+  assert.equal(entranceNear(e, 400, 400, upTo('A1')), null);
+  assert.equal(entranceNear(e, 400, 400, upTo('F5')).interior, MUSEUM_INTERIOR);
+  assert.equal(entranceNear(null, 0, 0, upTo('F5')), null);
+  assert.ok(Object.keys(PLAN_ENTRANCES).every((k) => HOME_PLANS[k]), 'elke ingang heeft een plan');
+});
+
+t('home.js hangt homeplanlive.js aan prompt, E-toets, camera, tik, binnenzijn en respawn; de flat blijft zoals hij was', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../game/js/home.js', import.meta.url), 'utf8');
+  for (const s of ['homePlanPrompt(w)', 'homePlanInteract(w)', 'homePlanCamera(x, y, z, ex, ey, ez)', 'updateHomePlan(dt, w)', 'return !!inside || inHomePlan()', 'leaveHomePlanNow(w)']) assert.ok(src.includes(s), 'home.js mist ' + s);
+  assert.ok(src.split('return !!inside || inHomePlan()').length === 3, 'isInsideHome en inHomeFlat');
+});
+
 await Promise.all(pend);
 console.log(`homeplans_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);
