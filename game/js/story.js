@@ -2021,7 +2021,22 @@ function stepBasesSave() {
 }
 
 // De stand voor de gedeelde poort (unlockgate.js): alleen de eigen voortgang van deze speler. Een gast heeft zijn eigen.
+// F2 (#1460): de poort wordt per beeld gevraagd (kaartpictogrammen, bezitstakken, nieuw-in-je-menu) en rekent elke keer het hele verhaal door
+// (mainStep: een kwadratische doorgang). In het lopende spel (framebudget levend) blijft het antwoord kort staan; elke verandering van de eigen voortgang
+// (klaar, kaarten, gekozen kan-stap, huidige stap, vlaggen) maakt hem meteen ongeldig, een begonnen loopbaan na hoogstens GATE_MEMO_MS. Zonder levend
+// meetpunt (tests, scripts) rekent hij altijd opnieuw, zoals voorheen. Het verhaal zelf (currentStep) gebruikt dit niet.
+const GATE_MEMO_MS = 250;
+let gateMemo = null;
 export function storyGateProgress() {
+  if (!frameBudget.active()) return storyGateProgressNow();
+  const t = performance.now();
+  const m = gateMemo;
+  if (m && t - m.t < GATE_MEMO_MS && m.done === state.done.size && m.cards === state.cards.size && m.flags === state.flags.size && m.cur === rt.cur && m.pick === state.pick && m.gate === state.gate && m.doneSet === state.done) return m.v;
+  const v = storyGateProgressNow();
+  gateMemo = { t, v, done: state.done.size, cards: state.cards.size, flags: state.flags.size, cur: rt.cur, pick: state.pick, gate: state.gate, doneSet: state.done };
+  return v;
+}
+function storyGateProgressNow() {
   const c = mainStep();
   // een verhaal waar nog niets in gedaan is, is een nieuw spel: alles dicht tot het verhaal het opent (besluit eigenaar: het verhaal opent alles).
   // Zonder dit gold 'geen poort = oude save = alles open' ook in de eerste seconden van een nieuw spel en bij een gast zonder eigen opening (24-11: de voetbaltip in akte 1).
@@ -2208,9 +2223,16 @@ export function getStoryView() {
     done, total: avail.length,
   };
 }
+// De korte vorm van getStoryView voor wie alleen de plek in het verhaal wil (calendarday.js grenzen): zonder de telling van alle stappen
+// (getStoryView loopt er bij elke aanroep een kwadratische doorgang overheen, 2 ms) en zonder skipPlan. Zelfde end, part, id en ending.
+export function getStoryBoundsView() {
+  const step = rt.cur || currentStep();
+  if (!step || step.end) return { end: true, part: step ? step.end : 'kop', ending: step && step.finale ? getStoryEnding() : null };
+  return { end: false, id: step.id, part: step.part };
+}
 // De teller waar de stap mee begon (potjes, ritten): missiefeedback.js leest ermee de voortgang van een stap met herhalingen.
 function storyStepBase(id) { return rt.bases.get(id) || null; }
-registerStoryQueries({ currentStep, storyStepBase, storyFlag, markStoryFlag, getStoryView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
+registerStoryQueries({ currentStep, storyStepBase, storyFlag, markStoryFlag, getStoryView, getStoryBoundsView, getStorySteps, storyVoorschotInfo, prepareStoryShop, getStorySave, storyGateHint, storyWorldOpen, storyGateProgress, storyEarlyPay });
 registerGrowthSource(() => ({ done: [...state.done], completed: MISSION_IDS.map((_, i) => i).filter((i) => isMissionCompleted(i)) })); // #1372: thuis groeit mee leest de eigen voortgang
 
 // Dev chapter select: rebuilds the progress, money and belongings a player

@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { makeProp, addProp, removeProp } from './breakables.js';
 import { allSignals } from './junctions.js';
 import { MODS } from './cheatmods.js';
+import { frameBudget, SYS } from './framebudget.js';
 import { roadIndexOf } from './roadindex.js';
 import { createCalmGate } from './tilestream.js';
 import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
@@ -573,6 +574,8 @@ function buildTrafficNetwork(world) {
 // Een stuk van de lopende opbouw: tot de klok NETWORK_BUDGET_MS voorbij is. Geeft true als het netwerk af is.
 function stepNetwork(budgetMs = NETWORK_BUDGET_MS) {
   if (!building) return true;
+  // F2 (#1460): met een levend meetpunt past de stap zich aan wat het streamingbudget van dit frame nog heeft (minstens 0,5 ms, hoogstens de oude 2 ms): het oude netwerk loopt toch door
+  if (frameBudget.active()) budgetMs = Math.max(0.5, Math.min(budgetMs, frameBudget.remaining(SYS.streaming)));
   const t0 = performance.now();
   do { // minstens één stap per beeld, ook op een trage machine
     if (building.next().done) { building = null; return true; }

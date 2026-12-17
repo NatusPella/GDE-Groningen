@@ -182,7 +182,7 @@ import { modalOpen, radialMoetDicht } from './holds.js';
 import { wisselBezig } from './coophostwissel.js';
 import { invariantTick } from './invariantslive.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
-import { aandeel, tegelFoci, nietBijFoci } from './coopfoci.js';
+import { aandeel, tegelFoci, nietBijFoci, afstandTotDichtstbij } from './coopfoci.js';
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
 import { benchmarkPending } from './trailerstate.js';
 import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
@@ -1722,8 +1722,16 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
         resolveVehicleBuildingCollision(v, map, vdt);
       } catch (err) { frameGuard.fail('verkeer-ai', err); } // één auto met een rare waarde stopt het verkeer niet
     }
-    for (const v of world.vehicles) {
-      if (v.isBoat && v.driver !== 'player') updateBoatAI(v, dt, map, world, Math.random);
+    // F2 (#1460): een gewone boot op meer dan 150 m van de dichtstbijzijnde speler denkt om de drie frames, met opgespaarde dt (zelfde afstandsband als
+    // de auto's hierboven, simlagen.js; een boot beweegt traag, dus de stap blijft klein). De politie, missieboten en wat het verhaal stuurt blijven elk frame.
+    for (let i = 0; i < world.vehicles.length; i++) {
+      const v = world.vehicles[i];
+      if (!v.isBoat || v.driver === 'player') continue;
+      if (FLAGS.simlagen && !keepVehicle(v)) {
+        const dd = afstandTotDichtstbij(world, v.x, v.y, player);
+        if (dd > 150 && stapSlaOver('auto', dd, i, frameNoSim)) { v._simDt = (v._simDt || 0) + dt; continue; }
+      }
+      updateBoatAI(v, takeDt(v, dt), map, world, Math.random);
     }
     probe.mark('traffic');
     // #1065: een NaN in een auto of voetganger gaat eruit (afstandstoetsen zijn bij NaN altijd onwaar, dus het verkeersbeheer ruimde hem nooit op)

@@ -45,3 +45,16 @@ Piekkolom (langste enkele frame per sectie, druk): `3d:roads:meubilair` 239 ms (
 - Meer tikken omzetten (`parcelambience`, `ambientaircraft`, overlayhold, autosave in `phone+save`).
 - Een eigen sectie voor `wildlife` (verzamelsectie van meer dan tien systemen) en voor het echte netwerk (ontvangen en toepassen van berichten buiten `tickCoopNet`).
 - Blokkeren in de gate: pas na een stille meetreeks, en alleen voor systemen die dan binnen budget halen.
+
+## F2: updateGameplay omlaag (17-12, Refs #1460)
+
+CPU-profiel van a7 (stage `v072-perfe`, hoog, 20 s): `updateGameplay` is 16,8% van de hoofdthread (ca. 3,5 ms per frame), vlak verdeeld: voetgangers 0,48 ms, verkeers-AI 0,46, activiteitentikken 0,35, boten 0,31, verkeerslichten 0,17 (bijna alles netwerkopbouw), kalender 0,13, rest per stuk onder 0,1. Gedaan, allemaal zonder zichtbare gedragswijziging:
+
+- `calendarday.js` vraagt de plek in het verhaal met `getStoryBoundsView` (story.js, storyquery.js) en niet meer met `getStoryView`, dat bij elke aanroep alle stappen telt (2 ms per vernieuwing van de grenzen).
+- `storyGateProgress` (kaartpictogrammen, bezitstakken, nieuw-in-je-menu) blijft in het lopende spel 250 ms staan en vervalt direct bij elke wijziging van de eigen voortgang; zonder levend meetpunt (tests) rekent hij altijd opnieuw. Het verhaal zelf (`currentStep`) gebruikt dit niet.
+- `activityfilter.js`: de afstandstoets per activiteit (alle spots langs, meerdere keren per frame) blijft 400 ms of 20 m staan, alleen met een levend meetpunt.
+- Boten (`main.js`): een gewone boot op meer dan 150 m van de dichtstbijzijnde speler (ook een speler die los loopt, `afstandTotDichtstbij`) denkt om de drie frames met opgespaarde dt, dezelfde band en regel als de auto's (`stapSlaOver`, `takeDt`, `keepVehicle`). `boatwater.js`: hoogstens één routezoektocht (`pickTrip`) per spelframe.
+- `trafficlights.js`: de stapsgewijze netwerkopbouw gebruikt het streamingbudget van het frame (`frameBudget.remaining`, 0,5 tot 2 ms) in plaats van vaste 2 ms.
+- Test: `scripts/framebudget_f2_test.mjs`.
+
+Niet gedaan, met reden: de rest staat plat verdeeld over tientallen systemen van elk 0,03 tot 0,1 ms; wat per auto of voetganger loopt (AI, botsing, routes) zit al achter afstandsbanden of een wachtrij. De auto's tussen 60 en 150 m om het andere frame laten denken is zichtbaar (de run draait op ~30 fps) en valt dus af.

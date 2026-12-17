@@ -4,7 +4,7 @@
 // progress moves the date on and holds it (calendar.js storyBounds). Saved
 // as `kalender` (savegame.js). Sets the sun's declination for the day, and
 // shows the "Vandaag in Grunn" card on the first morning of a special day.
-import { getStoryView } from './storyquery.js';
+import { getStoryBoundsView } from './storyquery.js';
 import { getLedger, ledgerNacht } from './finance.js';
 import { formatDay, specialsOn, specialDay, cardFor, clampDay, storyBounds, sunDeclinationDeg, isSpecial, upcomingSpecials, STEP_DAY, sleepAddsDay } from './calendar.js';
 import { setSunDeclination } from './daynight.js';
@@ -33,7 +33,7 @@ function state(w) {
 }
 
 function bounds() {
-  const sv = getStoryView();
+  const sv = getStoryBoundsView();
   if (sv.end) return storyBounds({ end: true, part: sv.part, finale: !!sv.ending });
   return storyBounds({ id: sv.id });
 }
