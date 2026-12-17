@@ -530,6 +530,8 @@ Space is a 4 px base: `--ds-s-1` to `--ds-s-8` = 4, 8, 12, 16, 24, 32, 48, 64. A
 Shape: **one radius**, `--ds-r` 10 px (the HUD card's), plus `--ds-r-pil` for pills (tabs, chips) and `--ds-r-toets` 6 px for the keycap only. **One thin dark edge**: `--ds-lijn` 1 px in ink (cream-grey on glass), `--ds-lijn-dik` 2 px for outlined buttons and the focus ring. A **status edge** on the left of a card, `--ds-status-rand` 6 px, in the role colour. **No gloss and no gradient**; flat fills.
 Elevation is only a soft shadow: `--ds-schaduw-laag` (a pressed or flat element) and `--ds-schaduw` (a card, a raised button). Nothing glows.
 
+**Layers (z-index)** are a register of tokens, `--ds-laag-*` in `ds-tokens.css`: the stacking inside one part (`grond` 0, `inhoud` 1, `sluier` 2, `kop` 3, `drijver` 5, `balk` 6) and the layers of the screen itself (`bevestiging`, `menu`, `menu-start`, `melding`, `scene`, `overlay`). The pause menu and main menu (`pausemenu.css`, `menu.css`) use only these tokens; a loose number fails `scripts/ds_laag_test.mjs`, which also ratchets the loose values in every other stylesheet (they may only go down). Icons in these screens are Phosphor (ADR 0041), never a text character.
+
 ### Components
 
 Classes in `ds-components.css` (block, `__part`, `--modifier`). The list below is checked against the CSS and against the gallery (`scripts/ds_tokens_test.mjs`).

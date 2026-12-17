@@ -18,6 +18,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 const ACT_NAAM = { [ACT.MEEDOEN]: 'kies-gast', [ACT.HOSTEN]: 'kies-host', [ACT.BESLOTEN]: 'besloten', [ACT.ALLEEN]: 'alleen', [ACT.CODE]: 'kies-gast' };
 
 // #1222: het teken naast een keuze is een icoon uit de ene iconenset (icons.js, ADR 0041), geen los tekstteken.
+const RIJ_ICOON = { rol: 'volgende', spelers: 'spelers', openbaar: 'doel', besloten: 'slot', gasten: 'plus', eerder: 'herstart' };
 const KEUZE_ICOON = { [ACT.MEEDOEN]: 'spelers', [ACT.HOSTEN]: 'plus', [ACT.BESLOTEN]: 'slot' };
 
 // Eén hub tegelijk: dezelfde module-stand als samenkeuze.js, zodat de Escape van het pauzemenu weet of de hub
@@ -52,7 +53,8 @@ export function mountSamenHub(root, opts = {}, stap = STAP.WAAR) {
       <span class="pm-hub-kt">${esc(k.label)}</span>
       ${k.kan ? '' : nietChip}
       <small>${esc(k.uitleg)}${k.meer ? ` <span class="pm-hub-meer" title="${esc(k.meer)}">${icoon('info', { maat: 's' })}<span class="pm-sr">${esc(k.meer)}</span></span>` : ''}</small></button>`).join('')}</div>`;
-  const rijen = (v) => `<ul class="pm-hub-rijen">${(v.rijen || []).map((r) => `<li data-hub-rij="${r.soort}"><span>${esc(r.tekst)}</span></li>`).join('')}</ul>`;
+  // Elke rij begint met een Phosphor-icoon (ADR 0041) in plaats van een tekstteken; alleen de sessiecode houdt de #.
+  const rijen = (v) => `<ul class="pm-hub-rijen">${(v.rijen || []).map((r) => `<li data-hub-rij="${r.soort}"><span class="pm-hub-ri" aria-hidden="true">${RIJ_ICOON[r.soort] ? icoon(RIJ_ICOON[r.soort], { maat: 's' }) : '#'}</span><span>${esc(r.tekst)}</span></li>`).join('')}</ul>`;
   const knoppen = (v) => (v.knoppen || []).map((k) => `<button type="button" class="ds-z-knop${k.primary ? ' pm-hub-primary' : ' ds-z-knop--secundair'} pm-hub-knop" data-hub-act="${k.act}"${k.disabled ? ' disabled aria-disabled="true"' : ''}>${esc(k.label)}</button>`).join('')
     + (nu === STAP.WAAR ? '' : '<button type="button" class="ds-z-knop ds-z-knop--secundair pm-hub-knop" data-hub-act="terug-stap">Vorige stap</button>');
 

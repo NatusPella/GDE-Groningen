@@ -36,18 +36,18 @@
 .gm .m-li:focus-visible, .gm .m-disc:focus-visible, .gm .m-tab:focus-visible, .gm .ra:focus-visible { outline-offset: -2px; }
 .gm .mut, .gm .m-mut { color: var(--mut); }
 /* Samen spelen (#636): één overlaycomponent voor wachten, wegvallen en overdragen */
-.cp-overlay { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
+.cp-overlay { position: fixed; inset: 0; z-index: var(--ds-laag-overlay); display: grid; place-items: center; background: color-mix(in srgb, var(--ds-c-ink-inkt) 55%, transparent); }
 /* #1220: de kaart is een DS3-zeefdrukkaart (ds-z-kaart) met DS3-knoppen; hier alleen de maat en de plek van de knoppen */
 .gm .cp-pane { box-sizing: border-box; width: min(640px, 92vw); max-height: 90vh; overflow-y: auto; gap: var(--ds-s-3); font-size: var(--ds-t-body); }
 .gm .cp-title { margin: 0; }
 .gm .cp-text { margin: 0; max-width: 56ch; }
 .gm .cp-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); margin-top: var(--ds-s-2); }
 /* #636: de "Meedoen?"-chip op de HUD-kaart, dezelfde tokens als de overlay */
-.cp-meedoen { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 7000; max-width: min(560px, 92vw);
+.cp-meedoen { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: var(--ds-laag-melding); max-width: min(560px, 92vw);
   padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ds-c-inkt) 88%, transparent); color: var(--hud-fg, #f0ede4);
   font: 600 14px/1.35 var(--ds-font-tekst); text-align: center; pointer-events: none;
   box-shadow: var(--hud-card-ring, 0 0 0 1px rgba(240, 237, 228, 0.2)); }
-.cp-fade { position: fixed; inset: 0; z-index: 8000; background: color-mix(in srgb, var(--ds-c-ink-inkt) 92%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.35s; } /* ds3-film: scene */
+.cp-fade { position: fixed; inset: 0; z-index: var(--ds-laag-scene); background: color-mix(in srgb, var(--ds-c-ink-inkt) 92%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.35s; } /* ds3-film: scene */
 .gm .bebas, .gm .m-bebas { font-family: var(--ds-font-kop); letter-spacing: 0.04em; font-weight: normal; }
 .gm .m-eb { font-family: var(--ds-font-kop); font-size: 20px; letter-spacing: 0.18em; color: var(--mut); text-transform: uppercase; }
 .gm .m-h1 { font-family: var(--ds-font-kop); font-size: 80px; line-height: 0.9; letter-spacing: 0.02em; }
@@ -218,7 +218,7 @@ html.reduce-motion .gm, html.reduce-motion .gm *, html.reduce-motion .gm *::befo
 @media (max-height: 820px) { .m-tablist { gap: 0 28px; } .m-tab { font-size: 24px; } }
 
 /* Fotomodus (#199, fotomodusui.js) */
-#foto-ui { position: fixed; inset: 0; z-index: 60; pointer-events: none; font-family: inherit; color: var(--ds-c-wit); }
+#foto-ui { position: fixed; inset: 0; z-index: var(--ds-laag-menu-start); pointer-events: none; font-family: inherit; color: var(--ds-c-wit); }
 #foto-ui .foto-dof { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(var(--foto-dof, 0px)); -webkit-backdrop-filter: blur(var(--foto-dof, 0px)); -webkit-mask-image: radial-gradient(ellipse at center, transparent 35%, #000 100%); mask-image: radial-gradient(ellipse at center, transparent 35%, #000 100%); }
 #foto-ui .foto-dof[hidden] { display: none; }
 #foto-ui .foto-grid { position: absolute; inset: 0; background:
@@ -253,7 +253,7 @@ html.reduce-motion .gm, html.reduce-motion .gm *, html.reduce-motion .gm *::befo
 .foto-gal img, .foto-leeg { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: color-mix(in srgb, var(--ds-c-creme-zacht) 20%, transparent); display: grid; place-items: center; }
 .foto-gal figcaption { font-size: .85em; margin-top: 4px; }
 
-#windwijzer { position: fixed; right: calc(20px * var(--ui, 1)); bottom: calc(150px * var(--ui, 1)); z-index: 6; display: grid; grid-template-columns: auto auto; gap: 4px 10px; align-items: center; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ds-c-inkt) 72%, transparent); color: var(--ds-c-wit); font-size: calc(14px * var(--ui, 1)); pointer-events: none; }
+#windwijzer { position: fixed; right: calc(20px * var(--ui, 1)); bottom: calc(150px * var(--ui, 1)); z-index: var(--ds-laag-balk); display: grid; grid-template-columns: auto auto; gap: 4px 10px; align-items: center; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ds-c-inkt) 72%, transparent); color: var(--ds-c-wit); font-size: calc(14px * var(--ui, 1)); pointer-events: none; }
 #windwijzer[hidden] { display: none; }
 #windwijzer svg { width: calc(44px * var(--ui, 1)); height: calc(44px * var(--ui, 1)); grid-row: span 2; }
 #windwijzer .ww-ring { fill: none; stroke: color-mix(in srgb, var(--ds-c-wit) 50%, transparent); stroke-width: 1.5; }
