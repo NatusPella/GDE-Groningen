@@ -1,3 +1,4 @@
+import { showWhen, wake } from './idledraw3d.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { vehicleContacts, surfaceUnder } from './vehicle.js';
 import { getVehicleMesh, pruneVehicleMeshes, applyVehicleDamage, vehicleDamageParts, updateBikeStaat } from './models3d_vehicles.js';
@@ -83,6 +84,7 @@ function writeSkidQuad(ax0, ay0, ah0, ax1, ay1, ah1, bx0, by0, bh0, bx1, by1, bh
   skid.birth[q] = simTime;
   skid.alpha[q] = alpha;
   skid.live = true;
+  wake(skid.mesh);
   const c = skid.col, co = q * 16;
   c[co + 3] = alpha; c[co + 7] = alpha; c[co + 11] = alpha; c[co + 15] = alpha;
   skid.dirty = true;
@@ -239,6 +241,7 @@ function spawnSmoke(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, drag = 1.5, l
   smoke.mesh.setColorAt(i, _c.setRGB(r, g, b, THREE.SRGBColorSpace));
   smoke.colorDirty = true;
   smoke.dirty = true;
+  wake(smoke.mesh);
 }
 
 export function spawnFxPuff(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, drag, lift, glow = 0) {
@@ -340,6 +343,7 @@ function spawnSpark(x, y, z, vx, vy, vz, life, floor = floorUnder(x, y, z)) {
   spark.vx[i] = vx; spark.vy[i] = vy; spark.vz[i] = vz;
   spark.age[i] = 0; spark.life[i] = life;
   spark.dirty = true;
+  wake(spark.lines);
 }
 
 function updateSparks(dt) {
@@ -422,6 +426,7 @@ function spawnDebris(pool, x, y, z, vx, vy, vz, sx, sy, sz, color, life, floor =
   pool.age[i] = 0; pool.life[i] = life; pool.rest[i] = 0;
   pool.mesh.setColorAt(i, _c.setHex(color));
   pool.mesh.instanceColor.needsUpdate = true;
+  wake(pool.mesh);
 }
 
 function updateDebris(pool, dt) {
@@ -469,6 +474,7 @@ function updateDebris(pool, dt) {
   }
   if (any || pool.active) pool.mesh.instanceMatrix.needsUpdate = true;
   pool.active = any ? 1 : 0;
+  showWhen(pool.mesh, any);
 }
 
 // --- per-vehicle effects ---------------------------------------------------------------------
@@ -995,4 +1001,7 @@ export function updateFx3D(dt, world, scene) {
   updateDroppings(dt);
   updateDebris(chunks, dt);
   updateDebris(panels, dt);
+  showWhen(skid.mesh, skid.live);
+  showWhen(smoke.mesh, smoke.dirty || smoke.colorDirty);
+  showWhen(spark.lines, spark.dirty);
 }

@@ -361,6 +361,7 @@ Instruments of the draw-call study (r42, #246; docs/PERF-METING-2026-10-19.md "V
 (`PERF_AB_PRE`), for steps that rebuild things. `run.mjs` takes `ELECTRON_EXE` and notes the machine's CPU use and free memory around the run (`machine` in the JSON).
 `?perfoff=` steps added: `pool` (the static cells and the far LOD as separate meshes again), `poolklein` and `poolrand` (cells of one item and the small margin only with the pool), `progsort` (three's own order of the opaque draws),
 `pedtier` (walkers far away keep their pose every frame), `linkpoll` (the old per-draw question whether a program is linked).
+`h2draws` (H2, #1460, `idledraw3d.js`): off = draws that paint nothing (instanced count 0, drawRange 0) go to three again and the idle effect pools (smoke, sparks, debris, gore, decals, stars) are drawn every frame as before; test `scripts/idledraw_test.mjs`.
 The pool (`multidraw3d.js`, `drawpool.js`, tests `scripts/drawpool_test.mjs` and `scripts/multidraw_test.mjs`): `window.__scene3d.batches().pool` has its numbers (pools, cells, vertices, MB).
 
 Where the frame goes (r46, #246; docs/PERF-METING-2026-10-19.md "Vervolg 10"): route `r46` of `scripts/perf/routes.js` (`PERF_ONLY=r46`) walks the city at 3 m/s and plays windows of
