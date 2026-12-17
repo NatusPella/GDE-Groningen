@@ -50,11 +50,11 @@ const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 // ---- 2. equivalentie met een verse opbouw
 // kans op een los uiteinde naast een ander hoekpunt: in echte kaarten een paar procent; de verkeersgraaf kiest bij meerdere
 // aansluitingen op één plek nog volgens de bouwvolgorde (het oude gedrag), dus een extreem dichte kaart kan een enkele keer afwijken
-const roadSet = (count, ord0, LOOSE = 0.05) => {
+const roadSet = (count, ord0, LOOSE = 0.05, AREA = 700) => {
   const roads = [];
   for (let i = 0; i < count; i++) {
     const len = 2 + Math.floor(rnd() * 8), pts = [];
-    let x = rnd() * 700, y = rnd() * 700;
+    let x = rnd() * AREA, y = rnd() * AREA;
     for (let k = 0; k < len; k++) { pts.push([x, y]); x += (rnd() - 0.3) * 20; y += (rnd() - 0.3) * 20; }
     if (roads.length && rnd() < LOOSE) { // een los uiteinde 1 tot 3 m naast een ander hoekpunt: de korte-einden-aansluiting van het verkeer
       const o = roads[Math.floor(rnd() * roads.length)], q = o.pts[Math.floor(rnd() * o.pts.length)];
@@ -151,5 +151,50 @@ for (const [loose, minRate] of [[0, 1], [0.05, 0.85]]) {
   if (A !== B && !process.env.QUIET) { const a = A.split('\n'), b = B.split('\n'), d = a.findIndex((v, i) => v !== b[i]); console.log(`  rondreis verschilt bij regel ${d}:\n   delta ${a[d]}\n   vers  ${b[d]}`); }
   if (loose === 0) ok(A === B, 'rondreis (alles eraf, alles erbij) geeft dezelfde graaf als een verse');
 }
+// ---- 4. dezelfde graaf als een grote wijzigingslijst over frames wordt verwerkt (perf L, #1460): met een levend frame-meetpunt gaat
+//         een lijst van meer dan GRAPH_CHUNK wijzigingen in stukken; als de lijst af is, is de graaf gelijk aan een verse opbouw.
+//         Tussendoor mag een auto een weg uit de wachtende lijst al opvragen (nodeOf.get legt hem lui aan): ook dat levert dezelfde graaf.
+{
+  const { frameBudget } = await import('../game/js/framebudget.js');
+  for (const [loose, minRate] of [[0, 0.8], [0.05, 0.8]]) {
+    const pool = roadSet(900, 1, loose, 2200), ids = new Map(pool.map((r, i) => [r, i]));
+    const live = new Set(pool.slice(0, 300));
+    const map = mapOf([...live], 1), grid = map.roadGrid;
+    roadIndexOf(map);
+    const g0 = trafficRoadGraph(map);
+    frameBudget.reset(); frameBudget.openFrame(); frameBudget.closeFrame(); // het meetpunt leeft
+    let same = 0, spread = 0, ordSeq = 0, lazyHits = 0;
+    const steps = 40;
+    for (let step = 0; step < steps; step++) {
+      const changes = 30 + Math.floor(rnd() * 500);
+      for (let k = 0; k < changes; k++) {
+        const r = pool[Math.floor(rnd() * pool.length)];
+        if (live.has(r)) { live.delete(r); grid.remove(r, r.bounds); map._roadIndex.remove(r); } else { r._ord = 1e7 + ++ordSeq; live.add(r); grid.insert(r, r.bounds); map._roadIndex.add(r); }
+        map._roadVer++;
+      }
+      map.geoVer++;
+      let frames = 0, g = null;
+      for (; frames < 2000; frames++) {
+        frameBudget.openFrame();
+        g = trafficRoadGraph(map);
+        // een auto vraagt in het eerste frame een nog wachtende nieuwe weg op
+        if (frames === 0 && g.pending) { const w = [...live].find((r) => r.cat !== 'foot' && !Map.prototype.has.call(g.nodeOf, r)); if (w) { g.nodeOf.get(w); lazyHits++; } }
+        frameBudget.closeFrame();
+        if (!g.pending && g.ver === map._roadVer) break;
+      }
+      if (frames > 0) spread++;
+      ok(g === g0, 'de graaf blijft hetzelfde object');
+      const live2 = [...live].sort((a, b) => a._ord - b._ord);
+      const A = graphShape(g, live2, ids), B = graphShape(trafficRoadGraph({ ...map, _roadIndex: undefined }), live2, ids);
+      if (A === B) same++;
+      else if (!process.env.QUIET) { const a = A.split('\n'), b = B.split('\n'), d = a.findIndex((v, i) => v !== b[i]); console.log(`  stap ${step} verschilt bij regel ${d}:\n   stukken ${a[d]}\n   vers    ${b[d]}`); }
+    }
+    ok(spread >= steps / 4, 'grote lijsten gingen over meerdere frames', `${spread}/${steps}`);
+    console.log(`  graaf na stukken gelijk aan een volledige herbouw: ${same}/${steps} (losse einden ${loose * 100}%, ${spread} stappen over meerdere frames, ${lazyHits} luie opvragingen)`);
+    ok(same >= steps * minRate, `graaf na stukken gelijk aan een volledige herbouw (losse einden ${loose * 100}%)`, `${same}/${steps}`);
+  }
+  frameBudget.reset();
+}
+
 console.log(`roadindex_test: ${n - fails}/${n}`);
 if (fails) process.exit(1);

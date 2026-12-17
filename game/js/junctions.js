@@ -246,7 +246,7 @@ export function junctionModel(map) {
   const index = junctionIndex(map);
   const sigKey = signalKey(map);
   if (!s.cityModel || s.cityModelIndex !== index || s.cityModelSig !== sigKey) {
-    s.cityModel = cityJunctionModel(map, index);
+    s.cityModel = updateCityModel(map, s, index);
     s.cityModelIndex = index;
     s.cityModelSig = sigKey;
   }
@@ -301,32 +301,62 @@ function tileListNodes(list, roads) {
   return nodes;
 }
 
-function cityJunctionModel(map, index) {
+// Het model van één stadsknoop; hangt alleen af van de knoop zelf en van of er een verkeerslicht binnen SIGNAL_REACH staat.
+function cityNodeEntry(map, node) {
+  const sig = !graded(node) && signalised(map, node.x, node.y);
+  const ring = node.arms.some((a) => a.road.roundabout);
+  const car = node.arms.filter((a) => a.rank >= 2);
+  const best = Math.max(-1, ...node.arms.map((a) => a.rank));
+  const worstMain = Math.min(...(car.length ? car : node.arms).map((a) => a.rank));
+  const control = graded(node) ? 'graded' : sig ? 'signals' : ring ? 'roundabout' : best > worstMain ? 'priority' : 'equal';
+  const arms = node.arms.map((a) => {
+    let J = 0;
+    for (const o of node.arms) {
+      if (o.road === a.road) continue;
+      const cos = a.ux * o.ux + a.uy * o.uy;
+      if (Math.abs(cos) > 0.9) continue;
+      J = Math.max(J, ((o.road.width || 6) / 2) / Math.sqrt(1 - cos * cos) + (a.road.width || 6) / 2 * Math.abs(cos) + 1);
+    }
+    const rule = control === 'graded' ? 'free'
+      : control === 'signals' ? 'signal'
+        : control === 'roundabout' ? (a.road.roundabout ? 'priority' : a.rank < 2 ? 'exit' : 'yield')
+          : control === 'priority' ? (a.rank >= best ? 'priority' : a.rank < 2 ? 'exit' : 'yield')
+            : a.rank < 2 && best >= 2 ? 'exit' : 'right';
+    return { road: a.road, idx: a.idx, d: a.d, ux: a.ux, uy: a.uy, rank: a.rank, enter: a.enter, rule, stop: Math.min(16, Math.max(3, J)) };
+  });
+  return { key: node.key, x: node.x, y: node.y, control, arms };
+}
+
+// Het hele stadsmodel, van nul af (de eerste bouw en de referentie van scripts/junction_cityinc_test.mjs).
+export function cityJunctionModel(map, index) {
   const out = new Map();
-  for (const node of index.values()) {
-    const sig = !graded(node) && signalised(map, node.x, node.y);
-    const ring = node.arms.some((a) => a.road.roundabout);
-    const car = node.arms.filter((a) => a.rank >= 2);
-    const best = Math.max(-1, ...node.arms.map((a) => a.rank));
-    const worstMain = Math.min(...(car.length ? car : node.arms).map((a) => a.rank));
-    const control = graded(node) ? 'graded' : sig ? 'signals' : ring ? 'roundabout' : best > worstMain ? 'priority' : 'equal';
-    const arms = node.arms.map((a) => {
-      let J = 0;
-      for (const o of node.arms) {
-        if (o.road === a.road) continue;
-        const cos = a.ux * o.ux + a.uy * o.uy;
-        if (Math.abs(cos) > 0.9) continue;
-        J = Math.max(J, ((o.road.width || 6) / 2) / Math.sqrt(1 - cos * cos) + (a.road.width || 6) / 2 * Math.abs(cos) + 1);
-      }
-      const rule = control === 'graded' ? 'free'
-        : control === 'signals' ? 'signal'
-          : control === 'roundabout' ? (a.road.roundabout ? 'priority' : a.rank < 2 ? 'exit' : 'yield')
-            : control === 'priority' ? (a.rank >= best ? 'priority' : a.rank < 2 ? 'exit' : 'yield')
-              : a.rank < 2 && best >= 2 ? 'exit' : 'right';
-      return { road: a.road, idx: a.idx, d: a.d, ux: a.ux, uy: a.uy, rank: a.rank, enter: a.enter, rule, stop: Math.min(16, Math.max(3, J)) };
-    });
-    out.set(node.key, { key: node.key, x: node.x, y: node.y, control, arms });
+  for (const node of index.values()) out.set(node.key, cityNodeEntry(map, node));
+  return out;
+}
+
+// Een tegel met een beveiligde kruising verhoogt signalVer, en tot nu toe rekende elke ophoging het hele stadsmodel opnieuw uit (9 tot 17 ms in
+// één frame, ca. eens per seconde op een rit over de A7, in junctionYieldLimit). Alleen een knoop met een licht binnen SIGNAL_REACH van een
+// toegevoegd of vervallen licht kan van uitkomst wisselen; alleen die knopen gaan opnieuw. Zelfde uitkomst als een volledige bouw, zelfde volgorde.
+function updateCityModel(map, s, index) {
+  const sigs = new Map();
+  for (const l of allSignals(map)) if (!l.bike) sigs.set(l.x + ',' + l.y, l);
+  const old = s.cityModel, oldSigs = s.citySigs;
+  s.citySigs = sigs;
+  if (!old || !oldSigs || s.cityModelIndex !== index) { s.cityGrid = null; return cityJunctionModel(map, index); }
+  const changed = [];
+  for (const [k, l] of sigs) if (!oldSigs.has(k)) changed.push(l);
+  for (const [k, l] of oldSigs) if (!sigs.has(k)) changed.push(l);
+  if (!changed.length) return old;
+  let grid = s.cityGrid;
+  if (!grid) {
+    grid = s.cityGrid = new SpatialGrid(50);
+    for (const node of index.values()) grid.insertPoint(node, node.x, node.y);
   }
+  const redo = new Set();
+  for (const l of changed) for (const node of grid.queryRadius(l.x, l.y, SIGNAL_REACH)) if (Math.hypot(l.x - node.x, l.y - node.y) < SIGNAL_REACH) redo.add(node);
+  if (!redo.size) return old;
+  const out = new Map(old);
+  for (const node of redo) out.set(node.key, cityNodeEntry(map, node));
   return out;
 }
 
