@@ -1913,7 +1913,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('M01'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('M01'); for(let k=0;k<30;k++) await advance({capture:false}); for(let k=0;k<900&&window.__home.spawnInFlat()!=='klaar';k++) await advance({capture:false});"
         },
         {
           "wacht": 60
@@ -1937,7 +1937,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('h3-omroeper'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('h3-omroeper'); for(let k=0;k<30;k++) await advance({capture:false}); for(let k=0;k<900&&window.__home.spawnInFlat()!=='klaar';k++) await advance({capture:false});"
         },
         {
           "wacht": 60
@@ -1961,7 +1961,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('h5-loonwerker'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('h5-loonwerker'); for(let k=0;k<30;k++) await advance({capture:false}); for(let k=0;k<900&&window.__home.spawnInFlat()!=='klaar';k++) await advance({capture:false});"
         },
         {
           "wacht": 60
@@ -1985,7 +1985,7 @@
       ],
       "acties": [
         {
-          "eval": "window.__story.jump('h16-vrijdag'); for(let k=0;k<30;k++) await advance({capture:false}); window.__home.spawnInFlat();"
+          "eval": "window.__story.jump('h16-vrijdag'); for(let k=0;k<30;k++) await advance({capture:false}); for(let k=0;k<900&&window.__home.spawnInFlat()!=='klaar';k++) await advance({capture:false});"
         },
         {
           "wacht": 60
@@ -5266,7 +5266,7 @@
           "wacht": 60
         },
         {
-          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; for (let r = 0; r < 600 && !b; r += 6) for (let a = 0; a < 6.28 && !b; a += 0.35) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (U.inMapWater(world.map, x, y) && !world.map.isOnBridge?.(x, y)) b = [x, y]; } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 0; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -9, y: b[1] + -7, z: s + 4 }, { x: b[0] + 0, y: b[1] + 0, z: s + -1.5 }, 60);"
+          "eval": "const { player, world, cam } = window.__clip; const U = await import('/js/util.js'); const WL = await import('/js/waterlevels.js'); const x0 = player.x, y0 = player.y; let b = null; const WI = await import('/js/waterindex.js'); const DV = await import('/js/dive.js'); let besteC = -1; for (let r = 0; r < 600; r += 8) for (let a = 0; a < 6.28; a += 0.3) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (!U.inMapWater(world.map, x, y) || DV.waterDepthOf(WL.waterAt(world.map, x, y)) < 1.8 || world.map.isOnBridge?.(x, y)) continue; const c = WI.waterClearance(world.map, x, y, 25); if (c > besteC) { besteC = c; b = [x, y]; } } if (!b) throw new Error('geen water in de buurt'); player.x = b[0]; player.y = b[1]; player.startWaterFall(); player.enterSwim(); player.dive.hold = 0; const s = WL.waterSurfaceAt(world.map, b[0], b[1]); cam({ x: b[0] + -9, y: b[1] + -7, z: s + 4 }, { x: b[0] + 0, y: b[1] + 0, z: s + -1.5 }, 60);"
         },
         {
           "wacht": 60
@@ -8810,7 +8810,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(20);"
+          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(150);"
         }
       ],
       "na": [
@@ -9277,7 +9277,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; (await imp('inputdevice')).noteDevice('pad'); try { (await imp('glyphs')).refreshGlyphs(); } catch (e) { /* geen glyphs */ } await beelden(6); w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(20);"
+          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; (await imp('inputdevice')).noteDevice('pad'); try { (await imp('glyphs')).refreshGlyphs(); } catch (e) { /* geen glyphs */ } await beelden(6); w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(150);"
         }
       ],
       "na": [
@@ -9909,7 +9909,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(20);"
+          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(150);"
         }
       ],
       "na": [
@@ -11414,7 +11414,7 @@
       "hud": true,
       "acties": [
         {
-          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(20);"
+          "eval": "const w = window.__debug.world, p = w.player, C = window.__clip, imp = (f) => import('/js/' + f + '.js'), imp2 = (f) => import('/js/' + f + '.js?beeld=' + Date.now()), beelden = async (n) => { for (let k = 0; k < n; k++) { await C.advance({ capture: false }); if (k % 10 === 9) await C.sleep(20); } }, tik = (k, code) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, bubbles: true })); }; w.addMessage('Druk op {E} om in te stappen en {SPATIE} om te remmen', 30); await beelden(150);"
         }
       ],
       "na": [
