@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2239 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2240 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -674,7 +674,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | freightui.js | 54 | The screen of goods between careers (#1379): what a carrier sees (offers to take along, the chains, the hold), what a consignee answers and what a shipper of... |
 | funlines.js | 91 | What is said at the free-roam activities and on the car radio: carbid schieten (carbid.js), the botsautootjes on the kermis (kermis.js) and the Radio Proat t... |
 | furniture.js | 824 | EIKEA furniture for Tammo and Tessa's flat (home.js). |
-| fx3d.js | 999 | Vehicle feel effects: skid marks, tyre smoke/dust/spray/exhaust, sparks, debris and progressive body damage. |
+| fx3d.js | 1008 | Vehicle feel effects: skid marks, tyre smoke/dust/spray/exhaust, sparks, debris and progressive body damage. |
 | gait.js | 120 | Loopcyclus-logica voor mensen (pure functies, geen three.js, #985): voetcontacten uit de loopfase, bocht-lean, blik naar iets interessants en een korte glimp... |
 | gamefeel.js | 167 | Kleine feel-laag (#216): snelheids-FOV, korte timescale-dip bij zware klappen, sprongbuffer met coyote time en de "Rakelings"-beloning. |
 | gamepad.js | 710 | Controller support through the Gamepad API (Xbox, PlayStation, Steam Deck; anything in the browser's "standard" mapping). |
@@ -726,7 +726,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | golfslag.js | 116 | Golf met een hand erin (golf 4): wat een slag een kleine vaardigheid maakt, als pure regels (geen DOM, geen THREE; scripts/golfslag_test.mjs). |
 | golven.js | 150 | Golven op zee en het kielzog dat kleine vaartuigen laat wiebelen (#417). |
 | goodwill.js | 91 | De positieve hefbomen van de snackwagen (epic #1095, #1102): waarmee je het opneemt tegen Jelle's trucs met bureaucratie, omkoping, prijsdrukken en sabotage ... |
-| gore3d.js | 844 | Carmageddon-style gore behind the "Bloed en ledematen" setting: people hit hard enough burst into chunky body parts, blood sprays and splats on the road and ... |
+| gore3d.js | 854 | Carmageddon-style gore behind the "Bloed en ledematen" setting: people hit hard enough burst into chunky body parts, blood sprays and splats on the road and ... |
 | goresync.js | 63 | Bloed en gore voor iedereen (Samen spelen, #944): de val van een fietser, een klap of een aanrijding is wereldtoestand, dus elke speler ziet hem, ook een gast. |
 | gpudiag.js | 412 | Diagnose van de videokaart en de snelheid (0.64.1, Nikky: benchmark 24 fps op een RX 9070 XT). |
 | gpuherstel.js | 216 | Zacht herstel na een verloren WebGL-context (GPU-driver-reset, geheugendruk, GPU-proces dat herstart). |
@@ -741,7 +741,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | grotegarage.js | 40 | Het slotje wijst de weg (golf5-h3-racen): "Alleen bij een grote garage" noemt voortaan de dichtstbijzijnde garage van niveau 3 en hoe ver die is, en zet er (... |
 | guestsave.js | 10 | #655: een gast met openstaande verdiensten waarvoor het schrijven mislukt (opslag vol/geblokkeerd) probeerde het elke frame opnieuw: elke 16 ms een readSlot ... |
 | gunfirerules.js | 34 | G47 (quality round 0.70, owner's decision 11-12): guns bring stars faster. |
-| gunfx3d.js | 476 | Gunfire effects: muzzle flashes (with a light pop), tracers, impacts that depend on what was hit (brick dust, glass, sparks, dirt, splashes) and bullet holes... |
+| gunfx3d.js | 479 | Gunfire effects: muzzle flashes (with a light pop), tracers, impacts that depend on what was hit (brick dust, glass, sparks, dirt, splashes) and bullet holes... |
 | haltefiguren.js | 46 | Reizigers bij de bushalte (#225): wie instapt loopt naar de deur, wie uitstapt komt uit de deur en loopt weg. |
 | haltefiguren3d.js | 4 | Tekent de reizigers bij halte en perron (#225, uitgebreid 23-11): het gedeelde systeem van bus en trein staat in boarding3d.js (wachtenden, in- en uitstapper... |
 | haltepos.js | 144 | Waar een haltepaal, abri en wachtgroep staan: naast de rijbaan, op de stoep of de berm, rechts van de rijrichting (melding eigenaar 29-11: "sommige bushaltes... |
@@ -804,8 +804,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | horeca.js | 261 | - |
 | horecanamen.js | 50 | Het naamregister van de horecazaken (29-11, wens van de eigenaar: elke echte plek met horeca heeft een zaak met een verzonnen naam). |
 | horecazaken.js | 51 | De horecazaken van de wereld als gegevens (game/horecazaken.json, scripts/world/build_horecazaken.mjs): laden, zoeken en de verzonnen naam bij een plek. |
-| horizon3d.js | 80 | Impostors voor verre bebouwing (#1320): één InstancedBufferGeometry met de blokken van horizonplan.js, tussen 2 en 10 km, in ÉÉN tekenaanroep. |
-| horizonplan.js | 56 | Horizon-impostors (#1320): de verre bebouwing als een paar blokken per plaats, in één lading. |
+| horizon3d.js | 95 | Impostors voor verre bebouwing (#1320): één InstancedBufferGeometry met de blokken van horizonplan.js, tussen 2 en 10 km, in ÉÉN tekenaanroep. |
+| horizonplan.js | 94 | Horizon-impostors (#1320): de verre bebouwing als een paar blokken per plaats, in één lading. |
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
@@ -827,6 +827,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | iconmap.js | 77 | De betekenisnamen van het spel naar Phosphor-namen (ADR 0041). |
 | icons.js | 35 | De ene iconenmodule van het spel (ADR 0041): Phosphor, gevraagd op betekenis. |
 | idleclips.js | 50 | De losse wachtclips van een mens (rondkijken, horloge, wippen, koffie, lezen), puur: geen three.js, geen scène (#985). |
+| idledraw3d.js | 25 | H2 (#1460): een effectpool die niets toont, hoeft ook niet getekend te worden. |
 | impactbalance.js | 80 | Impacten en schade aan voertuigen (#934): alle drempels en factoren op één plek. |
 | impactclasses.js | 131 | De ene tabel van botsklassen (#1460, docs: audit wereldstijl en fysiek, 6.2): elke propsoort heeft één klasse, en de klasse zegt hoe hij zich gedraagt als je... |
 | inbraak.js | 319 | Inbreken in een woning (#1401, ADR 0068): de koppeling van de pure regels (inbraakregels.js) met het spel. |
@@ -928,7 +929,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | klimstatus.js | 66 | De HUD-stand van de klimtoren (#985): puur, geen DOM en geen THREE (scripts/klimhud_test.mjs). |
 | klimtoren.js | 440 | contexthints.js haalt prompts.js binnen en die weer activities.js (en dus deze module): een statische import sloot een cyclus van twaalf modules. |
 | knal.js | 36 | Dieren horen een knal (#1627, bevinding 13): een schot van een speler jaagt de dieren in de buurt weg, ook als de schutter een gast is. |
-| knockfx3d.js | 279 | Slapstick feedback for the knockdowns that stay non-lethal (H3's stunt evening, pedestrians.js stuntKnock): a puff of dust where someone goes down, comic sta... |
+| knockfx3d.js | 288 | Slapstick feedback for the knockdowns that stay non-lethal (H3's stunt evening, pedestrians.js stuntKnock): a puff of dust where someone goes down, comic sta... |
 | krantenrules.js | 129 | De krant- en folderronde ("Krantenwijk", sidejob_krantenwijk.js, #405): de regels zonder DOM en zonder THREE, zodat scripts/krantenrules_test.mjs ze in node ... |
 | krantenstatus.js | 66 | De HUD-stand van de krantenwijk (#985): puur, geen DOM en geen THREE (scripts/krantenhud_test.mjs). |
 | landfeel.js | 97 | Landing and dust feel (juice, 23-11): what the feet and the wheels throw up when they touch down or pull away. |
@@ -1004,7 +1005,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1881 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1883 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 981 | - |
@@ -1517,7 +1518,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sailline.js | 119 | De vaarroutelijn: een doorlopende lijn op het wateroppervlak die de berekende vaarroute (vaarnet.js, via routing.js) volgt, zoals het routelint op land. |
 | samenbeloning.js | 38 | Samen spelen: de beloningskaart na een gezamenlijke activiteit (ontwerp 24-11, hoofdstuk 5o). |
 | samenhub.js | 186 | Samen spelen (#527): de hub met drie stappen, als regels. |
-| samenhubui.js | 152 | Samen spelen (#527): de hub met drie stappen in beeld. |
+| samenhubui.js | 154 | Samen spelen (#527): de hub met drie stappen in beeld. |
 | samenkamerui.js | 72 | Samen spelen: de tabbladen Uitnodigen en Sessie van de kamer (ontwerp 24-11, hoofdstuk 5i). |
 | samenkeuze.js | 66 | Samen spelen (#95) in het hoofdmenu: Samen spelen → "Een spel openen" of "Meedoen". |
 | samenpanel.js | 164 | Samen spelen (#95): het onderdeel "Samen" in het pauzemenu (alleen met ?coop). |
@@ -1546,7 +1547,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4495 | - |
+| scene3d.js | 4497 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
