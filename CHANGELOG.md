@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Verre bossen (#1320): aan de horizon (2 tot 10 km) staan nu ook lage groene kroonblokken uit het aantal bomen per kilometertegel (ca. 7500 blokken), in dezelfde tekenaanroep als de verre bebouwing (horizonplan.js, horizon3d.js); `?perfoff=horizontrees` zet ze uit. Samen spelen: lokaal per speler (alleen weergave, geen netwerkeffect, geen voortgang of beloning); een gast tekent dezelfde provinciegegevens, wegvallen of later aansluiten verandert er niets.
+
 - De terreinknecht van de Euroborg (Siebe Lubbers) en de schipper van de Zwaluw (Wobbe Reitsma) hebben nu een eigen ingesproken stem, met Tammo en Tessa erbij (#1383).
 - Perf-harnas: de route-json van scripts/perf/routes.js bevat nu ook `watch` (shaderprogramma's na de start: voorbereid of pas bij het tekenen, programwatch.js), zodat een A/B-meting laat zien of een wijziging een programma pas bij het tekenen laat linken. Geen spelergedrag veranderd; renderen blijft lokaal per speler (Samen spelen).
 - Water: de wateroppervlakken binnen een cel van 400 m worden samen in één tekenopdracht getekend (waterbatch.js, `?perfoff=waterbatch` is het oude gedrag); ca. 13 draw calls minder langs het kanaal (a7), zelfde beeld (nog niet bekeken). Perf-harnas: PERF_DIAG toont materiaal- en programmawissels per frame (#1460). Samen spelen: lokaal per speler, elke speler tekent zijn eigen water.

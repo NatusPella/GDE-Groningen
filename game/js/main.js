@@ -52,6 +52,7 @@ import { setHoldProbe } from './tilestream.js';
 import { installActivityProbe } from './placementurgency.js';
 import { playerBusy } from './busy.js';
 import { setWorldPlaces } from './worldplaces.js';
+import { setHorizonTiles } from './horizon3d.js';
 import { setRegionData } from './regions.js';
 import { tileIndexOf, tileKey, tileOrigin } from './gdt.js';
 import { loadFacilities, initFacilities, loadShopPlaces, initShopPlaces, setExtraBuiltWorld, placeWithTiles, FAC } from './facilities.js';
@@ -957,6 +958,7 @@ async function boot() {
   const layers = (tiles && tiles.index.layers) || {};
   const corLayer = (layers.provincie && layers.provincie.global ? layers.provincie : null) || layers.corridor;
   if (corLayer && corLayer.global) setWorldPlaces(corLayer.global.places);
+  setHorizonTiles(tiles ? tiles.index.tiles : null); // #1320: de bomen per tegel voor het verre bos
   setRegionData(corLayer && corLayer.global, tiles ? (x, y) => { const [i, j] = tileIndexOf(x, y); return !!tiles.index.tiles[tileKey(i, j)]; } : null);
   const inCorridor = (x, y) => { const [i, j] = tileIndexOf(x, y); const t = tiles.index.tiles[tileKey(i, j)]; return !!t && !!(t.flags & 4); };
   if (corridor && tiles) { setExtraBuiltWorld(inCorridor); setRailExtraWorld(inCorridor); }
