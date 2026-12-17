@@ -170,6 +170,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [UI-KRITIEK-22-11-winkels.md](<UI-KRITIEK-22-11-winkels.md>) | Beoordeling van de harnasbeelden voor winkels, Spullen, Garage en Land en bedrijf: 29 bevindingen per patroon P1 tot en met P12, tripwires en top-10. |
 | [UI-FIXES-22-11-GEBIED.md](<UI-FIXES-22-11-GEBIED.md>) | Gameplay- en inhoudsbugs uit de beeldrondes van 22-11 (#1187 tot #1214): per issue de oplossing, het bewijs en wat is overgeslagen. |
 | [ZFIGHT-METING.md](<ZFIGHT-METING.md>) | Meting van z-fighting (#917, #919): dieptestap per afstand en near, positieve controle, wisselpixels per plek bij near 0,5, 1,5 en 2,5, en het besluit over het dynamische near. |
+| [PERF-NULMETING-PRESTATIEDOEL-16-12.md](<PERF-NULMETING-PRESTATIEDOEL-16-12.md>) | Nulmeting prestatiedoel gemiddelde Steam-pc (16-12), bij ADR 0074: gemeten met perfdoel.mjs. |
 | [PERF-PLEISTERS.md](<PERF-PLEISTERS.md>) | Inventaris van prestatie-pleisters sinds 0.54.0 (schadelijk, maskerend, legitiem) met oorzaken en een schrapvolgorde. |
 | [PERF-CODE-21-11.md](<PERF-CODE-21-11.md>) | Code-ronde prestaties (#1015 benchmarkadvies, #1016 vooruitkijken, #1039 losse meshes): wijzigingen en meetpunten voor de eindsweep. |
 | [PERF-CODE2-22-11.md](<PERF-CODE2-22-11.md>) | Code-ronde prestaties 22-11 (#1039, #1046, #1067, #1074): wat er is gedaan, wat al op main stond en de meetpunten voor de Electron-run. |

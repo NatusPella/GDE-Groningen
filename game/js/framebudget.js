@@ -18,7 +18,7 @@ export const FRAME_BUDGET_MS = 14;
 export const SYSTEMS = Object.freeze(['render', 'vehicles', 'traffic', 'streaming', 'physics', 'audio', 'hud', 'network', 'ai', 'ui', 'other']);
 export const SYS = Object.freeze(Object.fromEntries(SYSTEMS.map((n, i) => [n, i])));
 
-export const SYSTEM_INFO = Object.freeze({
+const SYSTEM_INFO = Object.freeze({
   render: 'Render en scène (tekenaanroepen, camera, licht, schaduw)',
   vehicles: 'Voertuigen (tekenen en bijwerken van fiets, bus, scooter, motor, boot, effecten)',
   traffic: 'Verkeer (AI van auto\'s, verkeerslichten, wegenquery\'s)',
@@ -70,7 +70,7 @@ export function systemOfLabel(label) {
   return i;
 }
 
-export const CFG = {
+const CFG = {
   emaK: 0.1,          // gewicht van een nieuwe waarde in de gemiddelden (werktijd per frame, per systeem)
   staleMs: 1000,      // zonder frame-einde zolang is het meetpunt "uit" (pauze, verborgen venster): taken lopen op hun vaste ritme
   minScale: 0.25,     // bij hoge frametijd krimpt de ruimte voor uitstelbaar werk hoogstens tot dit deel
