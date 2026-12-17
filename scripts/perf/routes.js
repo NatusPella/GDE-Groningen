@@ -52,6 +52,9 @@ r.render = function (s, c) { const t = performance.now(); origRender(s, c); cons
 const frameCount = () => H.frames.length;
 // PERF_DIAG=1: draw calls per frame by owner (first named ancestor), shadow pass apart
 const diag = new Map();
+const distDiag = new Map(), angTot = new Map(); const _dv = new sc.THREE.Vector3();
+const mkStat = () => ({ draws: 0, matChanges: 0, progChanges: 0, mats: new Set(), progs: new Set(), lastMat: null, lastProg: null });
+const matStat = { main: mkStat(), sh: mkStat(), seq: [] }; // PERF_DIAG: material and program changes between consecutive draws
 let inShadow = false;
 const origRBD = r.renderBufferDirect.bind(r);
 if (window.__perfDiag) {
@@ -78,6 +81,8 @@ if (window.__perfDiag) {
     const own = ownerOf(object);
     const k = (shadow ? '[sh] ' : '') + own + ' ' + (material.type || '') + (own.startsWith('u:') && material.color ? ' #' + material.color.getHexString() : '');
     if (H.recording) diag.set(k, (diag.get(k) || 0) + 1);
+    if (H.recording && !shadow && !(Array.isArray(object.material))) { const g = object.geometry; if (g && !g.boundingSphere) g.computeBoundingSphere(); if (g && g.boundingSphere && sc.cam && !object.isInstancedMesh) { const wp = object.getWorldPosition(_dv); const d = Math.max(1, wp.distanceTo(sc.cam.position)); const sr = g.boundingSphere.radius * Math.max(object.matrixWorld.getMaxScaleOnAxis(), 1e-3); const ang = sr / d * 1000; const kk = own + ' ' + (d < 60 ? 'd<60' : d < 150 ? 'd<150' : d < 300 ? 'd<300' : 'd>300') + ' ' + (ang < 1.5 ? 'a<1.5' : ang < 4 ? 'a<4' : ang < 10 ? 'a<10' : 'a>10'); distDiag.set(kk, (distDiag.get(kk) || 0) + 1); const ak = ang < 1.5 ? 'a<1.5' : ang < 3 ? 'a<3' : ang < 4 ? 'a<4' : ang < 6 ? 'a<6' : ang < 10 ? 'a<10' : 'a>10'; angTot.set(ak, (angTot.get(ak) || 0) + 1); } }
+    if (H.recording) { const ms = shadow ? matStat.sh : matStat.main, pr = r.properties.get(material).currentProgram; ms.draws++; if (material !== ms.lastMat) { ms.matChanges++; ms.lastMat = material; } if (pr !== ms.lastProg) { ms.progChanges++; ms.lastProg = pr; } ms.mats.add(material); ms.progs.add(pr); if (!shadow) { const e = [object.renderOrder, pr ? pr.id : -1, material.id, material.type.replace('Material', ''), material.transparent ? 1 : 0, own.slice(0, 40), material.name || '', material.customProgramCacheKey ? material.customProgramCacheKey() : '', material.onBeforeCompile && material.onBeforeCompile.toString().length > 40 ? 'obc' : '']; matStat.seq.push(e); if (matStat.seq.length > 520) matStat.seq.shift(); } }
     return origRBD(camera, scene, geometry, material, object, group);
   };
 }
@@ -262,7 +267,7 @@ async function run(name, setup, move, teardown, opts = {}) {
     out.groups = grp.sort((x, y) => y[2] - x[2]).slice(0, 60); out.groupsTotal = grp.reduce((q, g) => [q[0] + g[1], q[1] + g[2], q[2] + g[3]], [0, 0, 0]);
     out.census = [...cen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
   }
-  if (window.__perfDiag) { out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }
+  if (window.__perfDiag) { out.angTot = [...angTot].map(([k, n]) => [k, +(n / frames).toFixed(1)]); out.distDiag = [...distDiag].sort((a, b) => b[1] - a[1]).slice(0, 70).map(([k, n]) => [k, +(n / frames).toFixed(1)]); distDiag.clear(); angTot.clear(); out.seq = matStat.seq.slice(); { const ids = new Set(out.seq.map((e) => e[1])); out.progKeys = (r.info.programs || []).filter((q) => ids.has(q.id)).map((q) => [q.id, q.name, q.cacheKey]); } matStat.seq.length = 0; out.matStat = Object.fromEntries(Object.entries(matStat).filter(([k]) => k !== 'seq').map(([k, v]) => [k, { draws: +(v.draws / frames).toFixed(1), matChanges: +(v.matChanges / frames).toFixed(1), progChanges: +(v.progChanges / frames).toFixed(1), distinctMats: v.mats.size, distinctProgs: v.progs.size }])); for (const v of [matStat.main, matStat.sh]) Object.assign(v, mkStat()); out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }
   console.log('[capture] ' + name);
   await sleep(400);
   if (teardown) await teardown(ctx);
