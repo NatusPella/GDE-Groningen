@@ -285,26 +285,67 @@ function roadsAround(map, q) {
   }
   return out;
 }
+// perf-k (#1460, a7: areaOnRoad en outlineOnRoad waren 2/3 van misplacedBuilding): van de wegen die de doos kunnen raken ook alleen de SEGMENTEN die
+// de doos (plus hun halve breedte) kunnen raken. Een lange weg langs het pand telt zo niet al zijn honderd segmenten voor elk rasterpunt, en
+// een pand zonder zo'n segment (de meeste) slaat het raster helemaal over. Dezelfde uitkomst als onRoadAmong over de hele lijst: een punt in de
+// doos dat binnen room van een segment ligt, zet dat segment in de lijst, en de toets zelf (doos van het segment, afstand, hoogte) is dezelfde.
+// De halve breedte min de marge (hoogstens 0) negatief (een weg smaller dan een meter, marge -0,5)? Dan geeft de wegdoos in onRoadAmong een
+// ander antwoord dan de segmentdoos: die ene weg houdt de oude weg (null).
+function segsAround(roads, q, margin) {
+  const S = [];
+  for (const r of roads) {
+    const P = r.pts, room0 = (r.width || 4) / 2, room = room0 + margin;
+    if (room < 0) return null;
+    for (let i = 0; i + 1 < P.length; i++) {
+      const A = P[i], B = P[i + 1], ax = A[0], ay = A[1], bx = B[0], by = B[1];
+      if ((q[2] < ax - room0 && q[2] < bx - room0) || (q[0] > ax + room0 && q[0] > bx + room0) || (q[3] < ay - room0 && q[3] < by - room0) || (q[1] > ay + room0 && q[1] > by + room0)) continue;
+      S.push(r, i);
+    }
+  }
+  return S;
+}
+// onRoadAmong over de segmenten van segsAround (dezelfde rekensom, zonder de wegdoos: die is een grovere vorm van de segmentdoos)
+function onSegments(S, x, y, margin) {
+  for (let s = 0; s < S.length; s += 2) {
+    const r = S[s], i = S[s + 1], P = r.pts;
+    const room = (r.width || 4) / 2 + margin;
+    const A = P[i], B = P[i + 1], ax = A[0], ay = A[1], bx = B[0], by = B[1];
+    if ((x < ax - room && x < bx - room) || (x > ax + room && x > bx + room) || (y < ay - room && y < by - room) || (y > ay + room && y > by + room)) continue;
+    const abx = bx - ax, aby = by - ay, len2 = abx * abx + aby * aby;
+    let t = len2 > 1e-9 ? ((x - ax) * abx + (y - ay) * aby) / len2 : 0;
+    t = t <= 0 ? 0 : t >= 1 ? 1 : t;
+    const ex = x - (ax + abx * t), ey = y - (ay + aby * t);
+    if (ex * ex + ey * ey > room * room) continue;
+    if (zAt(r, i, t) > HOOG_MAAIVELD) continue;
+    return true;
+  }
+  return false;
+}
 function areaOnRoad(map, P, step = 1) {
   const q = polygonBounds(P);
   const roads = roadsAround(map, q);
   if (!roads) return 0;
   if (!roads.length) return 0; // geen weg binnen bereik: niets ligt op een rijbaan
+  const S = segsAround(roads, q, 0);
+  if (S && !S.length) return 0; // wel wegen in de buurt, maar geen segment dat de doos raakt: niets ligt op een rijbaan
   let n = 0, hit = 0;
   for (let x = q[0] + step / 2; x < q[2]; x += step) for (let y = q[1] + step / 2; y < q[3]; y += step) {
     if (!pointInPolygon(x, y, P)) continue;
     n++;
-    if (onRoadAmong(roads, x, y, 0, false)) hit++;
+    if (S ? onSegments(S, x, y, 0) : onRoadAmong(roads, x, y, 0, false)) hit++;
   }
   return n ? hit / n : 0;
 }
 function outlineOnRoad(map, P) {
-  const roads = roadsAround(map, polygonBounds(P));
+  const q = polygonBounds(P);
+  const roads = roadsAround(map, q);
   if (!roads) return 0;
+  const S = segsAround(roads, q, -0.5);
+  if (S && !S.length) return 0;
   let n = 0, all = 0;
   for (let i = 0; i < P.length; i++) {
     const a = P[i], c = P[(i + 1) % P.length];
-    for (let k = 0; k < 4; k++) { all++; if (onRoadAmong(roads, a[0] + ((c[0] - a[0]) * k) / 4, a[1] + ((c[1] - a[1]) * k) / 4, -0.5, false)) n++; }
+    for (let k = 0; k < 4; k++) { all++; const x = a[0] + ((c[0] - a[0]) * k) / 4, y = a[1] + ((c[1] - a[1]) * k) / 4; if (S ? onSegments(S, x, y, -0.5) : onRoadAmong(roads, x, y, -0.5, false)) n++; }
   }
   return all ? n / all : 0;
 }

@@ -239,6 +239,8 @@ function attach(win, { gameDir }) {
             if (message.startsWith('[profile] ')) { runProfile(win, Number(message.slice(10)) || 6000).catch((err) => console.log('[profile]', err.message)); return; }
             // console.log('[heapprof] 6000') from the script: sampled allocations (also those collected by now) of that many ms, top call sites by bytes
             if (message.startsWith('[heapprof] ')) { runHeapProfile(win, parseInt(message.slice(11), 10) || 6000, /live/.test(message)).catch((err) => console.log('[heapprof]', err.message)); return; }
+            // console.log('[metrics] 8000') from the script: the page's layout, style recalc, script and task time over that many ms (CDP Performance.getMetrics, deltas)
+            if (message.startsWith('[metrics] ')) { runMetrics(win, Number(message.slice(10)) || 6000).catch((err) => console.log('[metrics]', err.message)); return; }
             // console.log('[trace] 6000') from the script: a Chromium trace (all processes, main thread and GPU tracks) of that many ms to GDE_TRACE_OUT (scripts/perf/trace.mjs)
             if (message.startsWith('[trace] ')) { runTrace(Number(message.slice(8)) || 6000).catch((err) => console.log('[trace]', err.message)); return; }
             // testharnas (#95, tekstvelden): echte toetsen en een klembord, zoals een speler ze heeft
@@ -438,6 +440,21 @@ async function runTrace(ms) {
   fsSync.mkdirSync(dir, { recursive: true });
   const file = await contentTracing.stopRecording(path.join(dir, `trace-${Date.now()}.json`));
   console.log('[trace] saved', file);
+}
+
+// De Performance-teller van het protocol over ms milliseconden: wat de hoofdthread aan stijlberekening, layout, script en totaal deed (s -> ms).
+async function runMetrics(win, ms) {
+  const dbg = win.webContents.debugger;
+  if (!dbg.isAttached()) dbg.attach('1.3');
+  await dbg.sendCommand('Performance.enable');
+  const get = async () => Object.fromEntries((await dbg.sendCommand('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+  const m0 = await get();
+  await new Promise((r) => setTimeout(r, ms));
+  const m1 = await get();
+  const d = (k) => (m1[k] - m0[k]);
+  console.log('[metrics]', JSON.stringify({ wallMs: Math.round(d('Timestamp') * 1000), taskMs: Math.round(d('TaskDuration') * 1000), scriptMs: Math.round(d('ScriptDuration') * 1000), layoutMs: Math.round(d('LayoutDuration') * 1000), styleMs: Math.round(d('RecalcStyleDuration') * 1000), layouts: d('LayoutCount'), recalcs: d('RecalcStyleCount'), nodes: m1.Nodes, layoutObjects: d('LayoutObjectCount') }));
+  await dbg.sendCommand('Performance.disable');
+  dbg.detach();
 }
 
 // CPU profile of the page for ms milliseconds: top functions by self and

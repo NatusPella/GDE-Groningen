@@ -26,6 +26,7 @@ const PM = await imp('pausemenu');
 const RR = await imp('ringroute');
 // the geometry worker's job counts (builds before it have no geojobs.js)
 const GJ = await imp('geojobs').catch(() => null);
+const CDD = await imp('scene3d/compiledupe3d').catch(() => null); // perf-k: teller van de compile-dedupe (builds ervoor hebben hem niet)
 // hand-placed points are in the legacy frame; builds before worldframe.js keep them as they are
 const { P = (x, y) => [x, y], PL = (l) => l } = await imp('worldframe').catch(() => ({}));
 if (window.__perfSim !== undefined && window.__perfSim !== '' && window.__simLoad) window.__simLoad.force(Number(window.__perfSim));
@@ -282,6 +283,10 @@ async function run(name, setup, move, teardown, opts = {}) {
   const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs }); } });
   if (window.__frameBudget) window.__frameBudget.reset(); // ADR 0075
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));
+  // perf-k: PERF_HIDE=hud+...: diagnose, wat kost de DOM van het spel de hoofdthread (de laag krijgt display:none voor de route)
+  for (const id of String(window.__perfHide || '').split('+').filter(Boolean)) for (const el of id[0] === '.' ? document.querySelectorAll(id) : [document.getElementById(id)]) if (el) el.style.display = 'none';
+  if ((window.__perfProfile || '').split(',').includes(name + ':metrics')) console.log('[metrics] ' + Math.min(DURR - 2000, 12000)); // perf-k: stijl/layout/script/taak van de hoofdthread (CDP Performance)
+  if ((window.__perfProfile || '').split(',').includes(name + ':trace')) console.log('[trace] ' + Math.min(DURR - 2000, 8000)); // perf-k: Chromium-trace (scripts/perf/trace.mjs) van deze route
   if ((window.__perfHeapProf || '').split(',').includes(name)) console.log('[heapprof] ' + Math.min(DURR - 2000, 15000) + (window.__perfHeapAll ? '' : ' live'));
   const canvasFrames0 = SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null;
   const probe = streamProbe();
@@ -292,7 +297,28 @@ async function run(name, setup, move, teardown, opts = {}) {
   // PERF_DIAG: werktellers per beeld (perfe): matrixwandelingen (updateMatrixWorld), frustumtests, skeleton.update en skinned draws
   const work = { umw: 0, fto: 0, sk: 0 }; let unwrap = null;
   if (window.__perfDiag) { const T = sc.THREE, oU = T.Object3D.prototype.updateMatrixWorld, oF = T.Frustum.prototype.intersectsObject, oS = T.Skeleton.prototype.update; T.Object3D.prototype.updateMatrixWorld = function (f) { work.umw++; return oU.call(this, f); }; T.Frustum.prototype.intersectsObject = function (o) { work.fto++; return oF.call(this, o); }; T.Skeleton.prototype.update = function () { work.sk++; return oS.call(this); }; unwrap = () => { T.Object3D.prototype.updateMatrixWorld = oU; T.Frustum.prototype.intersectsObject = oF; T.Skeleton.prototype.update = oS; }; }
-  await sleep(DURR); clearInterval(dynIv); if (unwrap) unwrap(); if (whyIv) clearInterval(whyIv);
+  // perf-k: in de hoofdpas, na de cull, per 8e beeld: knopen, meshes, meshes in het kijkvolume en meshes die three zelf wegknipt (projectObject-werk voor niets), per soort groep
+  // perf-k: DOM-mutaties per beeld per doel (MutationObserver op de hele pagina), om te zien wat de HUD elk beeld aanraakt
+  let mutAcc = null, mutObs = null, out_mut = null;
+  if (window.__perfDiag) {
+    mutAcc = new Map(); const nm = (n) => { const e = n.nodeType === 1 ? n : n.parentElement; if (!e) return '?'; const path = []; for (let q = e, d = 0; q && d < 3; q = q.parentElement, d++) path.push(q.tagName.toLowerCase() + (q.id ? '#' + q.id : '') + (q.classList && q.classList[0] ? '.' + q.classList[0] : '')); return path.join('<'); };
+    mutObs = new MutationObserver((list) => { for (const m of list) { const k = m.type + (m.attributeName ? ':' + m.attributeName : '') + ' ' + nm(m.target); mutAcc.set(k, (mutAcc.get(k) || 0) + 1); } });
+    mutObs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  }
+  let frustumAcc = null, unFrustum = null;
+  if (window.__perfDiag) {
+    const T = sc.THREE, fr = new T.Frustum(), pm = new T.Matrix4(), origRender = r.render; let k = 0; frustumAcc = { n: 0, kinds: new Map(), tot: [0, 0, 0, 0], drawn: new Map() };
+    r.render = function (s, c) {
+      if (s === sc.scene && ++k % 8 === 0) {
+        c.updateMatrixWorld(); pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); fr.setFromProjectionMatrix(pm); frustumAcc.n++;
+        for (const g of sc.scene.children) { if (!g.visible) continue; const ud = g.userData || {}; const kind = g.name || (ud.bikeOpts ? 'bike' : ud.wheels ? 'vehicle' : ud.qRig ? 'person' : 'loose'); let e = frustumAcc.kinds.get(kind); if (!e) frustumAcc.kinds.set(kind, e = [0, 0, 0, 0]);
+          const rec = (o) => { if (!o.visible) return; e[0]++; frustumAcc.tot[0]++; if (o.isMesh) { e[1]++; frustumAcc.tot[1]++; if (o.frustumCulled === false || fr.intersectsObject(o)) { e[2]++; frustumAcc.tot[2]++; if (window.__ownerOf) { const m = Array.isArray(o.material) ? o.material[0] : o.material; const dk = window.__ownerOf(o) + ' | ' + (m && m.type) + (m && m.transparent ? ' transp' : '') + (o.isInstancedMesh ? ' inst' : '') + (o.isSkinnedMesh ? ' skin' : '') + ' ' + (o.castShadow ? 'cast' : ''); frustumAcc.drawn.set(dk, (frustumAcc.drawn.get(dk) || 0) + 1); } } else { e[3]++; frustumAcc.tot[3]++; } } for (const q of o.children) rec(q); }; rec(g); }
+      }
+      return origRender.apply(this, arguments);
+    };
+    unFrustum = () => { r.render = origRender; };
+  }
+  await sleep(DURR); clearInterval(dynIv); if (mutObs) { const rest = mutObs.takeRecords(); mutObs.disconnect(); out_mut = [...mutAcc.entries()].sort((x, y) => y[1] - x[1]).slice(0, 30); void rest; } if (unFrustum) unFrustum(); if (unwrap) unwrap(); if (whyIv) clearInterval(whyIv);
   const res = H.stop();
   if (GP) res.gpuPass = await GP.stop();
   res.stream = probe.stop();
@@ -340,6 +366,7 @@ async function run(name, setup, move, teardown, opts = {}) {
     // per soort: aantal groepen en knopen (n), zichtbaar bereikbaar (walk), matrixwandeling (mw: alle voorouders matrixWorldAutoUpdate) en matrixAutoUpdate (auto); voor het scenegraafwerk (perfe)
     const agg = new Map(); for (const c of sc.scene.children) { const ud = c.userData || {}; const kind = c.name || (ud.bikeOpts ? 'bike' : ud.wheels ? 'vehicle' : ud.qRig ? 'person' : 'loose:' + Object.keys(ud).slice(0, 2).join('/')); let n = 0, walk = 0, mw = 0, auto = 0; const rec = (o, vis, mwOk) => { n++; if (o.matrixAutoUpdate) auto++; const v = vis && o.visible; if (v) walk++; if (mwOk) mw++; for (const k of o.children) rec(k, v, mwOk && k.matrixWorldAutoUpdate !== false); }; rec(c, true, c.matrixWorldAutoUpdate !== false); const e = agg.get(kind) || [0, 0, 0, 0, 0]; e[0]++; e[1] += n; e[2] += walk; e[3] += mw; e[4] += auto; agg.set(kind, e); }
     out.groupsAgg = [...agg.entries()].sort((x, y) => y[1][1] - x[1][1]).slice(0, 25);
+    if (frustumAcc) { out.frustumAgg = [...frustumAcc.kinds.entries()].map(([k, v]) => [k, v.map((x) => +(x / frustumAcc.n).toFixed(1))]).sort((x, y) => y[1][1] - x[1][1]).slice(0, 14); out.frustumDrawn = [...frustumAcc.drawn.entries()].map(([k, v]) => [k, +(v / frustumAcc.n).toFixed(1)]).sort((x, y) => y[1] - x[1]).slice(0, 40); out.frustumTot = frustumAcc.tot.map((x) => +(x / frustumAcc.n).toFixed(1)); }
     // de acteurs per afstandsband (perfe): knopen, meshes en meshes zonder zichtbaar materiaal (level-0-delen van een voertuig dat op een lager LOD staat)
     if (sc.actors) { const A = sc.actors(), fp = p.inVehicle || p; out.actorBands = {}; for (const [kind, map] of [['veh', A.vehicles], ['ped', A.peds], ['dier', A.wildlife]]) { const bands = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; for (const m of map.values()) { const d = Math.hypot(m.position.x - fp.x, m.position.z - fp.y); const b = bands[d < 25 ? 0 : d < 42 ? 1 : d < 100 ? 2 : 3]; b[0]++; m.traverse((o) => { b[1]++; if (o.isMesh) { b[2]++; const mt = Array.isArray(o.material) ? o.material : [o.material]; if (!mt.some((x) => x.visible)) b[3]++; if (o.layers.mask !== 1) b[4]++; } }); } out.actorBands[kind] = bands; } }
     // wat een voertuig op afstand nog in de tekenlijst zet (perfe): per mesh met zichtbare keten, laag 0 en een zichtbaar materiaal
@@ -348,6 +375,8 @@ async function run(name, setup, move, teardown, opts = {}) {
     out.census = [...cen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
   }
   if (window.__perfDiag) { out.angTot = [...angTot].map(([k, n]) => [k, +(n / frames).toFixed(1)]); out.distDiag = [...distDiag].sort((a, b) => b[1] - a[1]).slice(0, 70).map(([k, n]) => [k, +(n / frames).toFixed(1)]); distDiag.clear(); angTot.clear(); out.seq = matStat.seq.slice(); { const ids = new Set(out.seq.map((e) => e[1])); out.progKeys = (r.info.programs || []).filter((q) => ids.has(q.id)).map((q) => [q.id, q.name, q.cacheKey]); } matStat.seq.length = 0; out.matStat = Object.fromEntries(Object.entries(matStat).filter(([k]) => k !== 'seq').map(([k, v]) => [k, { draws: +(v.draws / frames).toFixed(1), matChanges: +(v.matChanges / frames).toFixed(1), progChanges: +(v.progChanges / frames).toFixed(1), distinctMats: v.mats.size, distinctProgs: v.progs.size }])); for (const v of [matStat.main, matStat.sh]) Object.assign(v, mkStat()); out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }
+  if (out_mut) out.mutations = out_mut.map(([k, n]) => [k, +(n / Math.max(1, out.frames)).toFixed(2)]);
+  if (CDD) out.compileDedupe = CDD.compileDedupeStats();
   console.log('[capture] ' + name);
   await sleep(400);
   if (teardown) await teardown(ctx);
