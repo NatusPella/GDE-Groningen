@@ -1,3 +1,4 @@
+import { wake } from './idledraw3d.js';
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { canvasTex } from './canvastex.js';
@@ -188,6 +189,7 @@ function decalLayer(tex, max, name, opacity = 1) {
   mesh.receiveShadow = true;
   mesh.renderOrder = 1;
   mesh.name = name;
+  mesh.visible = false; // until the first decal (idledraw3d.js)
   scene.add(mesh);
   return { mesh, max, next: 0, dirty: false };
 }
@@ -334,6 +336,7 @@ function placeDecal(L, x, y, z, nx, ny, nz, size) {
   _s.set(size, size, 1);
   L.mesh.setMatrixAt(i, _m.compose(_p, _q, _s));
   L.dirty = true;
+  wake(L.mesh);
 }
 
 function flushDecals(L) {

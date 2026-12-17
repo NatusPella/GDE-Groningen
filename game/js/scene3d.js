@@ -144,6 +144,7 @@ import { walkingUpper } from './dailyrhythm.js';
 import { encodeUpper, zetHandelingParams } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
+import { emptyDraw } from './idledraw3d.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
 import { gateRoadReach } from './roadview.js';
 import { simLevel } from './simload.js';
@@ -1508,11 +1509,11 @@ function guardFirstUse(p) {
   };
 }
 // De schakelaars van de link-wacht en de dieptevarianten (perfOff) per canvasbeeld een keer lezen (400 draws, 15 renders per beeld); een A/B-wissel (__perfOffDyn) werkt vanaf het volgende beeld.
-let offFrame = -2, offLinkFrom = LINK_GUARD_EARLY, offLinkWacht = false, offDiepte = false;
+let offFrame = -2, offLinkFrom = LINK_GUARD_EARLY, offLinkWacht = false, offDiepte = false, offH2 = false;
 function readOffFlags() {
   if (offFrame === canvasFrames) return;
   offFrame = canvasFrames; offLinkFrom = linkGuardFrom();
-  offLinkWacht = perfOff('linkwacht'); offDiepte = perfOff('dieptevarianten');
+  offLinkWacht = perfOff('linkwacht'); offDiepte = perfOff('dieptevarianten'); offH2 = perfOff('h2draws');
 }
 function hookLinkGuard(r) {
   r.setOpaqueSort(programSort);
@@ -1526,6 +1527,7 @@ function hookLinkGuard(r) {
   r.renderBufferDirect = function (camera, sc, geometry, material, object, group) {
     if (guard === null) guard = r.extensions.has('KHR_parallel_shader_compile');
     readOffFlags();
+    if (!offH2 && emptyDraw(object, geometry)) return undefined; // H2: no instances or an empty drawRange: no program switch for nothing
     // not in the first seconds: the load screen, the title and the first shots wait for the prewarm, which draws the materials once
     if (guard && canvasFrames > offLinkFrom && (sc === null || sc === scene) && !material.isMeshDepthMaterial && !material.isMeshDistanceMaterial && !offLinkWacht) {
       const programs = r.properties.get(material).programs;

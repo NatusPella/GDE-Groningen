@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { showWhen, wake } from './idledraw3d.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { isInWater, WATER_Y } from './util.js';
 import { spawnFxPuff } from './fx3d.js';
@@ -81,6 +82,7 @@ function initStars() {
   for (let i = 0; i < STAR_MAX; i++) starMesh.setMatrixAt(i, ZERO);
   starMesh.frustumCulled = false;
   starMesh.name = 'fx-ko-stars';
+  starMesh.visible = false; // idledraw3d.js: only while a head has stars
   scene.add(starMesh);
 }
 
@@ -115,6 +117,7 @@ function updateStars(world) {
   for (let i = n; i < starsShown; i++) for (let s = 0; s < STARS_EACH; s++) starMesh.setMatrixAt(i * STARS_EACH + s, ZERO);
   if (n || starsShown) starMesh.instanceMatrix.needsUpdate = true;
   starsShown = n;
+  showWhen(starMesh, n > 0);
 }
 
 // --- loose hats and shoes (a hit pedestrian loses them) ------------------
@@ -131,6 +134,7 @@ function initLoose() {
   for (let i = 0; i < LOOSE_MAX; i++) L.mesh.setMatrixAt(i, ZERO);
   L.mesh.frustumCulled = false;
   L.mesh.name = 'fx-loose-items';
+  L.mesh.visible = false;
   scene.add(L.mesh);
 }
 
@@ -145,6 +149,7 @@ function spawnLoose(x, h, y, vx, vy, vz, n) {
   L.mesh.setColorAt(i, _c.setHex(LOOSE_COLORS[(Math.random() * LOOSE_COLORS.length) | 0]));
   L.mesh.instanceColor.needsUpdate = true;
   L.active = true;
+  wake(L.mesh);
 }
 
 function updateLoose(dt, world) {
@@ -173,6 +178,7 @@ function updateLoose(dt, world) {
   }
   L.mesh.instanceMatrix.needsUpdate = true;
   L.active = any;
+  showWhen(L.mesh, any);
 }
 
 // --- feathers -------------------------------------------------------------------
@@ -189,6 +195,7 @@ function initFeathers() {
   for (let i = 0; i < FEATHER_MAX; i++) F.mesh.setMatrixAt(i, ZERO);
   F.mesh.frustumCulled = false;
   F.mesh.name = 'fx-feathers';
+  F.mesh.visible = false;
   scene.add(F.mesh);
 }
 
@@ -202,6 +209,7 @@ function spawnFeather(x, h, y, vx, vy, vz, color) {
   F.mesh.setColorAt(i, _c.setHex(color));
   F.mesh.instanceColor.needsUpdate = true;
   F.active = true;
+  wake(F.mesh);
 }
 
 function updateFeathers(dt, world) {
@@ -230,6 +238,7 @@ function updateFeathers(dt, world) {
   }
   F.mesh.instanceMatrix.needsUpdate = true;
   F.active = any;
+  showWhen(F.mesh, any);
 }
 
 const BIRDS = new Set(['pigeon', 'duck', 'seagull']);

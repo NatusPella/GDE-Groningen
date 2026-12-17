@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { showWhen, wake } from './idledraw3d.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getSettings, onSettingsChange } from './settings.js';
 import { isInWater, pointInPolygon, WATER_Y } from './util.js';
@@ -212,6 +213,7 @@ function makeDecalLayer(geo, max, color, name) {
   mesh.receiveShadow = true;
   mesh.renderOrder = 1;
   mesh.name = name;
+  mesh.visible = false; // until the first decal (idledraw3d.js)
   L.mesh = mesh;
   scene.add(mesh);
   return L;
@@ -229,6 +231,7 @@ function addDecal(L, x, z, size, o = {}) {
   L.life[i] = o.life ?? SPLAT_LIFE;
   L.a0[i] = o.alpha ?? rand(0.82, 0.95);
   L.alive[i] = 1;
+  wake(L.mesh);
   writeDecal(L, i, 0.01);
 }
 
@@ -268,6 +271,7 @@ function updateDecals(L) {
     if (L.dirty) L.mesh.instanceMatrix.needsUpdate = true;
     L.dirty = false;
   }
+  showWhen(L.mesh, any);
 }
 
 function clearDecals(L) {
@@ -317,6 +321,7 @@ function initChunks() {
   mesh.frustumCulled = false;
   mesh.castShadow = true;
   mesh.name = 'fx-gore-chunks';
+  mesh.visible = false;
   chunks.mesh = mesh;
   chunks.active = false;
   scene.add(mesh);
@@ -364,6 +369,7 @@ function insideBuilding(map, x, z) {
 
 function updateChunks(dt, world) {
   const C = chunks;
+  showWhen(C.mesh, C.active);
   if (!C.active) return;
   let any = false;
   const map = world.map;
@@ -441,6 +447,7 @@ function updateChunks(dt, world) {
   }
   C.mesh.instanceMatrix.needsUpdate = true;
   C.active = any;
+  showWhen(C.mesh, any);
 }
 
 // --- blood droplets ---------------------------------------------------------
@@ -456,6 +463,7 @@ function initDrops() {
   for (let i = 0; i < DROP_MAX; i++) mesh.setMatrixAt(i, ZERO);
   mesh.frustumCulled = false;
   mesh.name = 'fx-gore-drops';
+  mesh.visible = false;
   drops.mesh = mesh;
   drops.active = false;
   scene.add(mesh);
@@ -474,6 +482,7 @@ function spawnDrop(x, y, z, vx, vy, vz, size) {
 const _dir = new THREE.Vector3();
 function updateDrops(dt, world) {
   const D = drops;
+  showWhen(D.mesh, D.active);
   if (!D.active) return;
   let any = false;
   for (let i = 0; i < D.max; i++) {
@@ -505,6 +514,7 @@ function updateDrops(dt, world) {
   }
   D.mesh.instanceMatrix.needsUpdate = true;
   D.active = any;
+  showWhen(D.mesh, any);
 }
 
 // --- blood on vehicles ------------------------------------------------------
