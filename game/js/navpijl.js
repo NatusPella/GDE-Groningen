@@ -193,9 +193,14 @@ function cirkel(ctx, x, y, r, vul, rand, breed) {
   if (rand) { ctx.lineWidth = breed; ctx.strokeStyle = rand; ctx.stroke(); }
 }
 // De tag: de afstand als kleine tekst (13 px) in een krappe papieren pil direct naast de schijf.
+// De maat per tekst wordt onthouden zodra de lettertypen geladen zijn (measureText kostte ca. 0,3 ms per beeld op de minikaart, route a7); ctx.font blijft elk beeld gezet.
+const tagMaten = new Map();
 function tagGrootte(ctx, tekst) {
   ctx.font = `600 ${TAG_TEKST_PX}px 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', Arial, sans-serif`;
-  return tagMaat(ctx.measureText(tekst).width);
+  const klaar = typeof document !== 'undefined' && document.fonts && document.fonts.status === 'loaded';
+  let g = klaar ? tagMaten.get(tekst) : undefined;
+  if (!g) { g = tagMaat(ctx.measureText(tekst).width); if (klaar) { if (tagMaten.size > 64) tagMaten.clear(); tagMaten.set(tekst, g); } }
+  return g;
 }
 function tag(ctx, cx, cy, w, h, tekst, k) {
   const x = cx - w / 2, y = cy - h / 2;

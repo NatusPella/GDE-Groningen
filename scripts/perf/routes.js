@@ -30,6 +30,8 @@ const GJ = await imp('geojobs').catch(() => null);
 const { P = (x, y) => [x, y], PL = (l) => l } = await imp('worldframe').catch(() => ({}));
 if (window.__perfSim !== undefined && window.__perfSim !== '' && window.__simLoad) window.__simLoad.force(Number(window.__perfSim));
 const ONLY = (window.__perfOnly || '').split(',').filter(Boolean);
+// PERF_OFF_INIT=stap+stap: perfOff-stappen (game/js/devflags.js) staan de hele run uit; zo meet een gepaarde A/B-run dezelfde stage met en zonder een stap
+if (window.__perfOffInit) window.__perfOffDyn = new Set(String(window.__perfOffInit).split('+').filter(Boolean));
 const DUR = window.__perfDur || 20000;
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true;
@@ -187,17 +189,27 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (SETTLE > 0) { await settleStream(20000); await sleep(Math.min(1200, SETTLE)); }
   t0 = performance.now();
   fixWorld();
-  calls = 0; tris = 0; renders = 0; EJECTS = 0;
+  calls = 0; tris = 0; renders = 0; EJECTS = 0; rt.scene = 0; rt.quad = 0; rt.quadN = 0;
   const f0 = frameCount();
   H.start();
   console.error('[perf-mark] start ' + name + ' ' + Date.now());
   if (window.__hitch) window.__hitch.reset();
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
+  // PERF_HITCH_MS: leg elk beeld vanaf zoveel ms vast (gap of werk) met de zwaarste onderdelen, niet alleen de 40 laatste haperingen
+  const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs }); } });
+  if (window.__frameBudget) window.__frameBudget.reset(); // ADR 0075
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));
   if ((window.__perfHeapProf || '').split(',').includes(name)) console.log('[heapprof] ' + Math.min(DURR - 2000, 15000) + (window.__perfHeapAll ? '' : ' live'));
   const canvasFrames0 = SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null;
   const probe = streamProbe();
-  await sleep(DURR);
+  // PERF_DYNLOG: de adaptieve stand (simLevel, renderschaal) elke 3 s, om te zien of een route in het begin nog niet is teruggeschaald
+  const dynLog = []; const dynIv = window.__perfDynLog ? setInterval(() => dynLog.push([Math.round((performance.now() - t0) / 1000), window.__simLoad ? window.__simLoad.level() : null, window.__gfxDyn ? window.__gfxDyn.scale : null, r.getPixelRatio()]), 3000) : 0;
+  // PERF_DIAG: waarom wegen en gebouwen los tekenen, elke 3 s (staticbatch3d.js info().why)
+  const whyLog = []; const whyIv = window.__perfDiag && sc.batches ? setInterval(() => { const b = sc.batches(); whyLog.push([Math.round((performance.now() - t0) / 1000), b.roads.why, b.roads.job, b.buildings.why, b.buildings.job]); }, 3000) : 0;
+  // PERF_DIAG: werktellers per beeld (perfe): matrixwandelingen (updateMatrixWorld), frustumtests, skeleton.update en skinned draws
+  const work = { umw: 0, fto: 0, sk: 0 }; let unwrap = null;
+  if (window.__perfDiag) { const T = sc.THREE, oU = T.Object3D.prototype.updateMatrixWorld, oF = T.Frustum.prototype.intersectsObject, oS = T.Skeleton.prototype.update; T.Object3D.prototype.updateMatrixWorld = function (f) { work.umw++; return oU.call(this, f); }; T.Frustum.prototype.intersectsObject = function (o) { work.fto++; return oF.call(this, o); }; T.Skeleton.prototype.update = function () { work.sk++; return oS.call(this); }; unwrap = () => { T.Object3D.prototype.updateMatrixWorld = oU; T.Frustum.prototype.intersectsObject = oF; T.Skeleton.prototype.update = oS; }; }
+  await sleep(DURR); clearInterval(dynIv); if (unwrap) unwrap(); if (whyIv) clearInterval(whyIv);
   const res = H.stop();
   res.stream = probe.stop();
   res.stream.canvasFrames = [canvasFrames0, SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null]; // the link guard of scene3d.js only works after 600
@@ -219,8 +231,37 @@ async function run(name, setup, move, teardown, opts = {}) {
     const hs = window.__hitch.summary();
     out.hitch = { sections: hs.sections, peaks: hs.peaks, over50: hs.over50, over100: hs.over100, slow: hs.slow.slice(0, 25), programs: hs.programs.slice(0, 20).map((q) => q.name) };
   }
+  out.rtPerFrame = { scene: +(rt.scene / frames).toFixed(2), quad: +(rt.quad / frames).toFixed(2), quadN: +(rt.quadN / frames).toFixed(1) }; // r.render: de scène (met schaduwpas) apart van de quads van de nabewerking
+  if (dynLog.length) out.dynLog = dynLog;
+  if (whyLog.length) out.whyLog = whyLog;
+  if (window.__perfDiag) out.work = { umwPerFrame: +(work.umw / frames).toFixed(0), ftoPerFrame: +(work.fto / frames).toFixed(0), skPerFrame: +(work.sk / frames).toFixed(1) };
+  if (hitchAll.length) out.hitchAll = hitchAll;
+  if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0075: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
+  // PERF_DIAG=1: de zichtbare gewone meshes aan het eind van de route, per eigenaar en reden (waarom een weg nog los tekent: transparant materiaal, noBatch, nog niet samengevoegd)
+  if (window.__perfDiag && window.__ownerOf) {
+    const cen = new Map(); const vis = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+    sc.scene.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !vis(o)) return;
+      const own = window.__ownerOf(o); if (!/^(road|water|green|terrain|kap|parked|pool)/.test(own) && !own.startsWith('u:')) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox, fp = p.inVehicle || p; const ddx = Math.max(bb.min.x - fp.x, 0, fp.x - bb.max.x), ddz = Math.max(bb.min.z - fp.y, 0, fp.y - bb.max.z); const dd = Math.hypot(ddx, ddz); const db = dd < 50 ? 'd<50' : dd < 100 ? 'd<100' : dd < 150 ? 'd<150' : dd < 200 ? 'd<200' : 'd>200';
+      const k = own + ' | ' + (m.type || '') + ' ' + db + (m.transparent ? ' transp' : '') + (o.userData.noBatch ? ' noBatch' : '') + (o.userData.staticBatch ? ' batch' : '') + ' par=' + (o.parent ? (o.parent.name || o.parent.type) : '-') + (o.castShadow ? ' cast' : '') + (m.name ? ' mn=' + m.name : '');
+      cen.set(k, (cen.get(k) || 0) + 1);
+    });
+    // de scenegraaf per topgroep: knopen, knopen die three doorloopt (zichtbaar bereikbaar), knopen met matrixAutoUpdate
+    const grp = []; for (const c of sc.scene.children) { let n = 0, walk = 0, auto = 0, meshes = 0; const rec = (o, vis) => { n++; if (o.matrixAutoUpdate) auto++; if (o.isMesh) meshes++; const v = vis && o.visible; if (v) walk++; for (const k of o.children) rec(k, v); }; rec(c, true); grp.push([c.name || c.type, n, walk, auto, meshes, c.visible, Object.keys(c.userData || {}).slice(0, 4).join('/'), c.children[0] ? (c.children[0].name || c.children[0].type) + ':' + Object.keys(c.children[0].userData || {}).slice(0, 3).join('/') : '', c.matrixWorldAutoUpdate, Math.round(c.position.x) + ',' + Math.round(c.position.z)]); }
+    // per soort: aantal groepen en knopen (n), zichtbaar bereikbaar (walk), matrixwandeling (mw: alle voorouders matrixWorldAutoUpdate) en matrixAutoUpdate (auto); voor het scenegraafwerk (perfe)
+    const agg = new Map(); for (const c of sc.scene.children) { const ud = c.userData || {}; const kind = c.name || (ud.bikeOpts ? 'bike' : ud.wheels ? 'vehicle' : ud.qRig ? 'person' : 'loose:' + Object.keys(ud).slice(0, 2).join('/')); let n = 0, walk = 0, mw = 0, auto = 0; const rec = (o, vis, mwOk) => { n++; if (o.matrixAutoUpdate) auto++; const v = vis && o.visible; if (v) walk++; if (mwOk) mw++; for (const k of o.children) rec(k, v, mwOk && k.matrixWorldAutoUpdate !== false); }; rec(c, true, c.matrixWorldAutoUpdate !== false); const e = agg.get(kind) || [0, 0, 0, 0, 0]; e[0]++; e[1] += n; e[2] += walk; e[3] += mw; e[4] += auto; agg.set(kind, e); }
+    out.groupsAgg = [...agg.entries()].sort((x, y) => y[1][1] - x[1][1]).slice(0, 25);
+    // de acteurs per afstandsband (perfe): knopen, meshes en meshes zonder zichtbaar materiaal (level-0-delen van een voertuig dat op een lager LOD staat)
+    if (sc.actors) { const A = sc.actors(), fp = p.inVehicle || p; out.actorBands = {}; for (const [kind, map] of [['veh', A.vehicles], ['ped', A.peds], ['dier', A.wildlife]]) { const bands = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; for (const m of map.values()) { const d = Math.hypot(m.position.x - fp.x, m.position.z - fp.y); const b = bands[d < 25 ? 0 : d < 42 ? 1 : d < 100 ? 2 : 3]; b[0]++; m.traverse((o) => { b[1]++; if (o.isMesh) { b[2]++; const mt = Array.isArray(o.material) ? o.material : [o.material]; if (!mt.some((x) => x.visible)) b[3]++; if (o.layers.mask !== 1) b[4]++; } }); } out.actorBands[kind] = bands; } }
+    // wat een voertuig op afstand nog in de tekenlijst zet (perfe): per mesh met zichtbare keten, laag 0 en een zichtbaar materiaal
+    if (sc.actors) { const A = sc.actors(), fp = p.inVehicle || p; out.farVeh = []; for (const m of A.vehicles.values()) { const d = Math.hypot(m.position.x - fp.x, m.position.z - fp.y); if (d < 100 || out.farVeh.length >= 4) continue; const rows = []; const vis = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; }; m.traverse((o) => { if (!o.isMesh) return; const mt = Array.isArray(o.material) ? o.material : [o.material]; const drawn = vis(o) && o.layers.mask === 1 && mt.some((x) => x.visible); rows.push([o.name || o.parent.name || '?', o.parent === m ? 'top' : 'sub', drawn ? 'DRAW' : (!vis(o) ? 'hidden' : o.layers.mask !== 1 ? 'layer' : 'mat'), o.castShadow ? 'cast' : '', (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 | 0]); }); out.farVeh.push({ d: Math.round(d), nodes: (() => { let n = 0; m.traverse(() => n++); return n; })(), model: m.userData.modelName || m.userData.name || '', rows }); } }
+    out.groups = grp.sort((x, y) => y[2] - x[2]).slice(0, 60); out.groupsTotal = grp.reduce((q, g) => [q[0] + g[1], q[1] + g[2], q[2] + g[3]], [0, 0, 0]);
+    out.census = [...cen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
+  }
   if (window.__perfDiag) { out.diag = [...diag.entries()].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([k, n]) => [k, +(n / frames).toFixed(1)]); diag.clear(); }
   console.log('[capture] ' + name);
   await sleep(400);

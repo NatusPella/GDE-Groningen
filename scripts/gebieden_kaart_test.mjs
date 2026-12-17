@@ -133,7 +133,7 @@ t('de haken: de grote kaart tekent laag en legenda, de minikaart de laag, de leg
   assert.ok(src('mapview.js').includes('tekenLegenda(ctx, state.cw, state.ch, state.legendLaag)'));
   const hud = src('hud_panel.js');
   assert.ok(hud.includes("minimapShows('veroverd')") && hud.includes('tekenVeroverdMini'));
-  assert.ok(hud.indexOf('tekenVeroverdMini(ctx') > hud.indexOf('fillPolys(ctx, view.water)') && hud.indexOf('tekenVeroverdMini(ctx') < hud.indexOf('for (const r of view.roads)'), 'boven groen en water, onder de wegen');
+  assert.ok(hud.indexOf('tekenVeroverdMini(ctx') > hud.indexOf('fillPolysSteps(ctx, view.water)') && hud.indexOf('tekenVeroverdMini(ctx') < hud.indexOf('for (const r of view.roads)'), 'boven groen en water, onder de wegen');
 });
 
 t('#900: één niveau waarop een gebied opengaat (de wijk), los van de zoomlaag', () => {

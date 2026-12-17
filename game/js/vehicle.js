@@ -1175,7 +1175,7 @@ setBoatHost({ Vehicle, spawnSpotFree, spawnWouldPop, inPrivateGarage });
 
 // de buspopulatie woont in vehicle/buspop.js (#497); ze krijgt hier de spawn- en
 // plaatsingshulpen van dit bestand.
-setBusPopHost({ spawnVehicleOnRoad, spawnSpotFree, spawnWouldPop, inPrivateGarage, focusAfstand });
+setBusPopHost({ spawnVehicleOnRoad, spawnSpotFree, spawnWouldPop, inPrivateGarage, focusAfstand, spawnGiveUp });
 setTrafficHost({
   busLaneUser, busSpawnPoint, lanePoint, laneOffset, maxCurvature, lateralGrip, attachToNearestRoad,
   get liveBussen() { return getLiveBussen(); },

@@ -33,10 +33,18 @@ function onRoadAmong(list, x, y, margin, foot) {
     const room = (r.width || 4) / 2 + margin;
     const b = r.bounds;
     if (b && (x < b[0] - room || x > b[2] + room || y < b[1] - room || y > b[3] + room)) continue;
+    const rr = room * room;
     for (let i = 0; i + 1 < P.length; i++) {
-      const cp = closestPointOnSegment(x, y, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]);
-      if (cp.dist2 > room * room) continue;
-      if (zAt(r, i, cp.t) > HOOG_MAAIVELD) continue;
+      const A = P[i], B = P[i + 1], ax = A[0], ay = A[1], bx = B[0], by = B[1];
+      // buiten de doos van het segment plus room ligt het punt verder dan room: geen projectie nodig (route a7: closestPointOnSegment
+      // was 35 % van misplacedBuilding, en maakte per aanroep een object); daarna dezelfde rekensom als closestPointOnSegment
+      if ((x < ax - room && x < bx - room) || (x > ax + room && x > bx + room) || (y < ay - room && y < by - room) || (y > ay + room && y > by + room)) continue;
+      const abx = bx - ax, aby = by - ay, len2 = abx * abx + aby * aby;
+      let t = len2 > 1e-9 ? ((x - ax) * abx + (y - ay) * aby) / len2 : 0;
+      t = t <= 0 ? 0 : t >= 1 ? 1 : t;
+      const ex = x - (ax + abx * t), ey = y - (ay + aby * t);
+      if (ex * ex + ey * ey > rr) continue;
+      if (zAt(r, i, t) > HOOG_MAAIVELD) continue;
       return true;
     }
   }

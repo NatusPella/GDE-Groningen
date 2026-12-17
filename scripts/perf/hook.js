@@ -47,6 +47,7 @@
     }
   });
   H.enableGpu = (gl) => {
+    if (window.__perfNoGpu) { H.gpuState = 'uit (PERF_NOGPU)'; return H.gpuState; } // prestatiedoel (ADR 0074): de tijdquery rond elke rAF is meetoverhead
     H.gl = gl;
     H.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     H.gpuState = H.ext ? 'on' : 'unavailable';
@@ -92,6 +93,10 @@
     const avg = (a) => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2) : 0;
     return {
       frames: dts.length, avg: avg(dts), p95: pct(dts, 0.95), p99: pct(dts, 0.99), max: pct(dts, 1),
+      // Prestatiedoel Steam-pc (ADR 0074): p99,9 en het aantal frames boven 33,4 ms (de 30 fps-grens met 0,1 ms meetmarge) en boven 20 ms.
+      p999: pct(dts, 0.999), over33: dts.filter((d) => d > 33.4).length, over20: dts.filter((d) => d > 20).length,
+      // Prestatiedoel Steam-pc (ADR 0074): p99,9 en het aantal frames boven 33,4 ms (de 30 fps-grens, 0,1 ms meetmarge) en boven 20 ms.
+      p999: pct(dts, 0.999), over33: dts.filter((d) => d > 33.4).length, over20: dts.filter((d) => d > 20).length,
       p25: pct(dts, 0.25), p50: pct(dts, 0.5), cpuP25: pct(cpus, 0.25), cpuP50: pct(cpus, 0.5), cpuAvg: avg(cpus), cpuP95: pct(cpus, 0.95), cpuP99: pct(cpus, 0.99),
       gpuAvg: H.ext ? +(H.gpuSum / Math.max(1, dts.length)).toFixed(2) : null,
       longTasks: H.longTasks.length, longMax: H.longTasks.length ? Math.max(...H.longTasks) : 0,

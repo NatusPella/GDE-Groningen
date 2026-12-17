@@ -144,6 +144,7 @@ import { encodeUpper, zetHandelingParams } from './animstate.js';
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { buildingBatcher, roadBatcher, facadeBatcher, shoreBatcher, drawHub } from './staticbatch3d.js';
+import { gateRoadReach } from './roadview.js';
 import { simLevel } from './simload.js';
 import { beginWheels, addVehicleWheels, endWheels } from './wheelinstances3d.js';
 
@@ -1512,6 +1513,13 @@ function guardFirstUse(p) {
     return get.call(p);
   };
 }
+// De schakelaars van de link-wacht en de dieptevarianten (perfOff) per canvasbeeld een keer lezen (400 draws, 15 renders per beeld); een A/B-wissel (__perfOffDyn) werkt vanaf het volgende beeld.
+let offFrame = -2, offLinkFrom = LINK_GUARD_EARLY, offLinkWacht = false, offDiepte = false;
+function readOffFlags() {
+  if (offFrame === canvasFrames) return;
+  offFrame = canvasFrames; offLinkFrom = linkGuardFrom();
+  offLinkWacht = perfOff('linkwacht'); offDiepte = perfOff('dieptevarianten');
+}
 function hookLinkGuard(r) {
   r.setOpaqueSort(programSort);
   const draw0 = r.renderBufferDirect.bind(r);
@@ -1523,15 +1531,16 @@ function hookLinkGuard(r) {
   let guard = null;
   r.renderBufferDirect = function (camera, sc, geometry, material, object, group) {
     if (guard === null) guard = r.extensions.has('KHR_parallel_shader_compile');
+    readOffFlags();
     // not in the first seconds: the load screen, the title and the first shots wait for the prewarm, which draws the materials once
-    if (guard && canvasFrames > linkGuardFrom() && (sc === null || sc === scene) && !material.isMeshDepthMaterial && !material.isMeshDistanceMaterial && !perfOff('linkwacht')) {
+    if (guard && canvasFrames > offLinkFrom && (sc === null || sc === scene) && !material.isMeshDepthMaterial && !material.isMeshDistanceMaterial && !offLinkWacht) {
       const programs = r.properties.get(material).programs;
       let ready = !!programs;
       if (programs) for (const p of programs.values()) if (!programLinked(p)) { ready = false; break; }
       if (!ready) { linkPending.add(object); return undefined; }
     }
-    if (sc === null && material.isMeshDepthMaterial && !perfOff('dieptevarianten')) material = depthVariant(material, object);
-    if (guard && canvasFrames > linkGuardFrom() && (sc === scene || (sc === null && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)))) {
+    if (sc === null && material.isMeshDepthMaterial && !offDiepte) material = depthVariant(material, object);
+    if (guard && canvasFrames > offLinkFrom && (sc === scene || (sc === null && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)))) {
       deferDraw = true;
       try { return draw(camera, sc, geometry, material, object, group); } catch (e) {
         if (e !== NOT_LINKED) throw e;
@@ -3044,6 +3053,7 @@ export function update3D(dt, world) {
   syncMovableBridges3D(focus.x, focus.y, world.map);
   openBridgeRoads(openSpans);
   probe.mark('3d:roads:bruggen');
+  gateRoadReach(roadMeshes, openSpans, focus.x, focus.y, DRAW_DIST, perfOff('wegbereik')); // wegen buiten de detailring tekenen niet (roadview.js)
   if (!NO_BATCH) roadBatcher.update({ scene, meshes: roadMeshes, hidden: openSpans.size ? openSpans : null, px: focus.x, py: focus.y, detailR: DRAW_DIST, drawDist: DRAW_DIST, withDetail: true, compile: batchCompile, ready: batchReady, budgetMs: () => plan.grant('road', 3), spend: spendRoad });
   // de open span en elke tweede weg die erop ligt (#967: anders blijft daar de verf in de lucht
   // hangen); komt de brug weer dicht, dan worden ze allebei weer zichtbaar

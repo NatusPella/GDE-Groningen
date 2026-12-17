@@ -418,6 +418,7 @@ export function createStaticBatcher(opts) {
     const margin = pooled && !perfOff('poolrand') ? POOL_MARGIN : MARGIN;
     const fewest = pooled && !perfOff('poolklein') ? 1 : minMembers;
     const inner = opts.inner ? opts.inner(ctx, margin) : Math.min(ctx.drawDist, ctx.detailR) - margin;
+    B.dbg = { meshes, hidden, px, py, inner, cell };
     const want = new Map();
     for (const [b, mesh] of meshes) {
       if ((hidden && hidden.has(b)) || !mesh.parent || !mesh.visible || mesh.userData.noBatch || !opts.eligible(b, mesh)) continue;
@@ -462,7 +463,21 @@ export function createStaticBatcher(opts) {
     let meshesN = 0;
     for (const c of B.cells.values()) if (c.group) meshesN += c.group.children.length + (c.group.handles ? c.group.handles.length : 0);
     const detail = B.lastWant ? [...B.lastWant.values()].map((w) => [`${w.ix},${w.iy}`, w.list.length, Math.round(w.d), Math.round(w.far), B.cells.get(w.key) && B.cells.get(w.key).group ? 1 : 0]) : [];
-    return { ...B.stats, meshes: meshesN, slots: B.slots, job: B.job ? `${B.job.i}/${B.job.pieces.length}` : null, detail };
+    // why items still draw loose (diagnostics for scripts/perf/routes.js)
+    const why = { merged: 0, beyond: 0, hidden: 0, pending: 0, pendingNear: 0 };
+    if (B.dbg) {
+      const { meshes, hidden, px, py, inner } = B.dbg;
+      for (const [b, mesh] of meshes) {
+        if ((hidden && hidden.has(b)) || !mesh.parent || !mesh.visible || mesh.userData.noBatch || !opts.eligible(b, mesh)) { why.hidden++; continue; }
+        const bd = b.bounds; if (!bd) { why.hidden++; continue; }
+        const d = opts.dist ? opts.dist(b, px, py) : Math.hypot((bd[0] + bd[2]) / 2 - px, (bd[1] + bd[3]) / 2 - py);
+        const c = B.cells.get(keyOf(Math.floor((bd[0] + bd[2]) / 2 / B.dbg.cell), Math.floor((bd[1] + bd[3]) / 2 / B.dbg.cell)));
+        if (c && c.memberSet && c.memberSet.has(b)) why.merged++;
+        else if (d > inner) why.beyond++;
+        else { why.pending++; if (d < 60) why.pendingNear++; }
+      }
+    }
+    return { ...B.stats, meshes: meshesN, slots: B.slots, job: B.job ? `${B.job.i}/${B.job.pieces.length}` : null, detail, why };
   }
 
   // every cell back to its own meshes (the batcher is switched off)

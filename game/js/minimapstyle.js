@@ -84,16 +84,18 @@ export function backingPx(apparaatPx, cssPx, verhouding) {
 export const LAND_MARGE = 1.45;
 export const LAND_OVERSAMPLE = 1.5;
 export const LAND_MAX_PX = 2048;
-export const LAND_ZOOMBAND = 1.12; // zoveel mag de zoom afwijken voordat de laag opnieuw wordt getekend (tijdens het zoomen)
+export const LAND_ZOOMBAND = 1.25; // zoveel mag de zoom afwijken voordat de laag opnieuw wordt getekend (tijdens het zoomen; de laag is 1,5x overbemonsterd en dekt 1,45x de straal, dus 25% is nog scherp en dekkend). Was 1,12: ca. 19 nieuwe lagen per 45 s versnellen op spoor
 export const LAND_TEGEL_MS = 500; // nieuwe tegels gestreamd: hooguit zo vaak opnieuw
-export const LAND_LADEN_MS = 250; // de provinciekaart laadt nog tegels: zo vaak opnieuw tot hij compleet is
+export const LAND_LADEN_MS = 250; // de provinciekaart laadt nog tegels: zo vaak opnieuw tot hij compleet is (alleen de onderlaag, goedkoop)
+export const LAND_TEGEL_REIK_M = 30; // een gewijzigde tegel verder dan dit buiten het vierkant van de laag doet niets
+export const LAND_TEGEL_KOSTEN = 40; // nieuwe tegels: de laag wacht minstens zoveel keer zijn eigen tekentijd (35 ms bouw: 1,4 s), zodat een zware laag niet in elk tweede beeld valt
 export function landMaat(straalM, schaal, k) {
   const half = straalM * LAND_MARGE;
   const res = Math.min(schaal * Math.max(k, LAND_OVERSAMPLE), LAND_MAX_PX / (2 * half)); // apparaatpixels per meter
   return { half, res, px: Math.max(1, Math.ceil(2 * half * res)) };
 }
 // Waarom de laag opnieuw moet ('' = hij is goed). c: de cache { x, y, half, schaal, sleutel, geo, at };
-// q: { x, y, straal, schaal, sleutel, geo, nu, bezig (zoom of draai loopt nog), laden (provinciekaart mist tegels) }.
+// q: { x, y, straal, schaal, sleutel, geo, nu, bezig (zoom of draai loopt nog), laden (provinciekaart mist tegels) }; c.kost: ms van de laatste bouw.
 export function landVerouderd(c, q) {
   if (!c) return 'leeg';
   if (c.sleutel !== q.sleutel) return 'stijl';
@@ -102,8 +104,12 @@ export function landVerouderd(c, q) {
   const r = q.schaal / c.schaal;
   if (r > LAND_ZOOMBAND || r < 1 / LAND_ZOOMBAND) return 'zoom';
   if (!q.bezig && Math.abs(r - 1) > 0.004) return 'scherp'; // de zoom staat stil: één keer op de echte maat, dan is hij weer scherp
-  if (q.geo !== c.geo && q.nu - c.at >= LAND_TEGEL_MS) return 'tegels';
-  if (q.laden && q.nu - c.at >= LAND_LADEN_MS) return 'laden';
+  // veroverde gebieden (q.ver, de vingerafdruk) die veranderen terwijl je ze veroverd: zelfde wachttijd als nieuwe tegels, geen vaste stijlwissel
+  const wacht = q.nu - c.at >= Math.max(LAND_TEGEL_MS, (c.kost || 0) * LAND_TEGEL_KOSTEN);
+  if (q.ver !== undefined && q.ver !== c.veroverd && wacht) return 'tegels';
+  if (q.geo !== c.geo && q.nu - c.at >= Math.max(LAND_TEGEL_MS, (c.kost || 0) * LAND_TEGEL_KOSTEN)) return 'tegels';
+  // 'laden' raakt alleen de onderlaag (weide, provinciekaart, zee), die een eigen tijdstip heeft (atLaden)
+  if (q.laden && q.nu - (c.atLaden != null ? c.atLaden : c.at) >= LAND_LADEN_MS) return 'laden';
   return '';
 }
 
