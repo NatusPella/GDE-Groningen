@@ -26,7 +26,7 @@ export const SYSTEM_INFO = Object.freeze({
   physics: 'Fysica en botsingen (speler, politie en botsing, gevecht, breekbare dingen)',
   audio: 'Audio',
   hud: 'HUD en minikaart',
-  network: 'Multiplayer-netwerk (Samen spelen)',
+  network: 'Netwerk (Samen spelen)',
   ai: 'AI en NPC\'s (voetgangers, dieren, straatleven, vliegverkeer)',
   ui: 'UI en spelregels (verhaal, missies, telefoon, effecten)',
   other: 'Niet toegewezen secties (rapportage, geen budget)',
