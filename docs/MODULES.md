@@ -393,7 +393,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopgroep.js | 245 | Samen spelen (#452): wat de spelers samen beslissen. |
 | coophold.js | 94 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
 | coophostwissel.js | 357 | Samen spelen (#439): het spel overdragen aan een andere speler. |
-| coophostwisselnet.js | 698 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
+| coophostwisselnet.js | 699 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
 | coophostwisselwereld.js | 152 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
 | coophud.js | 192 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
 | coophuizen.js | 73 | Samen spelen (#1561): op bezoek bij het veilige huis van een medespeler. |
@@ -1366,7 +1366,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | popstagger.js | 29 | Spreads the periodic population work over several frames (efficiency audit): cars, bikes, scooters, motors and pedestrians used to land on one frame (a 1-4 m... |
 | portalcut3d.js | 207 | Openings where a street, cycleway or footway runs through a building (passages.js): the building materials discard their fragments inside the passage boxes n... |
 | poseclips.js | 561 | Pose-clips voor cutscenes (#955 #956): een bibliotheek van gebaren en handelingen als keyframe-tabellen, zonder mocap en zonder assets. |
-| postfx3d.js | 391 | Post chain per quality preset: 'laag' renders straight to the screen (through an MSAA target + output pass when the canvas has no native AA), 'middel' adds g... |
+| postfx3d.js | 395 | Post chain per quality preset: 'laag' renders straight to the screen (through an MSAA target + output pass when the canvas has no native AA), 'middel' adds g... |
 | postgame.js | 1036 | The post-game: once the story's ending card has played (story.js, read only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels and the sna... |
 | postsamples.js | 12 | #658: de MSAA-samplekeuze hing aan de pixelratio, waardoor een adaptieve stap omlaag (pr onder 1,75) juist van 2 naar 4 samples sprong en de post-keten opnie... |
 | praatterug.js | 91 | Praat terug (golf4-g2-npc, audit3 pakket B): één toets (0) om de dichtstbijzijnde voorbijganger te groeten of aan te spreken, en "Sorry, hier" om een getuige... |
@@ -1385,7 +1385,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | prompts.js | 922 | - |
 | prompttick.js | 25 | #659: de primaire E-hintzoeker (findPrimary, ~20 promptbronnen) draaide 60x/s voor een hint die hooguit een paar keer per seconde zinvol verandert. |
 | propclear.js | 32 | Eén regel voor alle props die los op de grond staan (#502, playtest 27-10). |
-| propfilter.js | 327 | Wegcheck voor kit-props (wereldaudit 21-11): de kits van streekplekken, waterplekken en de vaste plannen (containerplan) staan op de plek van hun OSM-punt of... |
+| propfilter.js | 368 | Wegcheck voor kit-props (wereldaudit 21-11): de kits van streekplekken, waterplekken en de vaste plannen (containerplan) staan op de plek van hun OSM-punt of... |
 | propmodels3d.js | 825 | De gedeelde bouwers van het straatmeubilair (register: propregister.js): één geometrie per soort, gebruikt door de wereld (cityprops.js voor de stad, streetf... |
 | propregister.js | 425 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
 | provinceanimals.js | 204 | The province animals (23-11): where they appear and how they behave. |
@@ -1807,7 +1807,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storagekeys.js | 292 | Every localStorage / sessionStorage key the game uses, in one place. |
 | story_pace.js | 60 | Mijlpaalritme van het verhaal (#1391, 40-uurbrief 29-11): elke 2 tot 3 uur speeltijd een herkenbaar moment waar de speler iets bijzonders voor terugkrijgt. |
 | story_pay.js | 26 | Betaling van verhaalactiviteiten (#1391, 40-uurbrief 29-11), verspreid over H3 tot en met H12: H6 (voetbal), H7 (vervoer), H8 (water) en H10 (de stad reageer... |
-| story.js | 2380 | Story director: walks the arc in storyarc.js. |
+| story.js | 2381 | Story director: walks the arc in storyarc.js. |
 | storyarc_basis.js | 59 | What the story arc keeps from the first version of the story (removed in #187): the cast it shares with the current one, the mission ids and the step ids old... |
 | storyarc_depth_city_air.js | 116 | De verdieping van H10 (De stad reageert), H11 (Het recept) en H16 (Het Ontzet) plus de loopbaan Lucht (29-11, de 40-uurbrief, branch diepte-stad-lucht): acht... |
 | storyarc_depth_h5h6h12.js | 150 | Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): vijftien nieuwe hoofdlijnstappen met de id-voorvoe... |
