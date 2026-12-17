@@ -190,7 +190,7 @@ function applyRoadDelta(map, g, delta) {
 
 // Perf L (#1460): de tijd die het wegennet per frame aan een grote wijzigingslijst mag besteden (ADR 0075, deelsysteem verkeer).
 // Zonder levend frame-meetpunt (tests, titelscherm) geldt dit niet: dan gaat alles in één keer, zoals voorheen.
-const GRAPH_CHUNK = 24;
+const GRAPH_CHUNK = 8;
 const GRAPH_FRAME_MS = 1.2;
 let graphFrame = -1, graphSpent = 0;
 function graphRoom() {
@@ -259,6 +259,8 @@ function roadGraph(map) {
 
 // voor scripts/roadindex_test.mjs: de graaf van een kaart, incrementeel bijgewerkt
 export { roadGraph as trafficRoadGraph };
+// voor scripts/trafficroute_test.mjs
+export { findRoute as trafficFindRoute };
 
 function roadNode(map, road, i) {
   const arr = roadGraph(map).nodeOf.get(road);
@@ -411,7 +413,14 @@ function findRoute(v, map, gx, gy) {
   const { nodeOf } = roadGraph(map);
   // a streamed tile's road is not in the city road graph: no route from or over it
   if (!nodeOf.get(v.road)) return false;
-  const stateKey = (road, idx, dir) => (isJunction(map, road, idx) && nodeOf.get(road) ? nodeOf.get(road)[idx] : road.pts[idx][0] + ',' + road.pts[idx][1] + ',' + dir);
+  // Perf L (#1460): de zoektocht liep tot 15 ms (elke anderhalve seconde voor een achtervolger). Wat telkens opnieuw werd uitgerekend staat nu per
+  // zoekopdracht in een geheugen: of dit voertuig een weg mag gebruiken (canUseRoad kijkt per aanroep ook naar de aansluitende wegen) en of een
+  // hoekpunt een kruispunt is (zonder elke keer de graaf op te vragen: zo verandert hij ook niet halverwege). Zelfde uitkomst.
+  const usable = new Map();
+  const canUse = (road) => { let u = usable.get(road); if (u === undefined) usable.set(road, u = canUseRoad(v, road)); return u; };
+  const nodesOf = (road, i) => { const arr = nodeOf.get(road); return arr ? arr[i] : null; };
+  const isJ = (road, i) => { if (i === 0 || i === road.pts.length - 1) return true; const nd = nodesOf(road, i); return !!nd && nd.length > 1; };
+  const stateKey = (road, idx, dir) => (isJ(road, idx) && nodeOf.get(road) ? nodeOf.get(road)[idx] : road.pts[idx][0] + ',' + road.pts[idx][1] + ',' + dir);
   const b = v.segIdx + v.dir;
   const start = { road: v.road, idx: b, dir: v.dir, g: Math.hypot(v.road.pts[b][0] - v.x, v.road.pts[b][1] - v.y), prev: null };
   const h = (p) => Math.hypot(p[0] - tp[ti][0], p[1] - tp[ti][1]);
@@ -450,11 +459,12 @@ function findRoute(v, map, gx, gy) {
     if (!curNodes) continue;
     const node = curNodes[cur.idx];
     if (node === goalNode) { found = cur; break; }
-    const exits = isJunction(map, cur.road, cur.idx) ? node : [{ road: cur.road, idx: cur.idx }];
+    const curJ = isJ(cur.road, cur.idx);
+    const exits = curJ ? node : [{ road: cur.road, idx: cur.idx }];
     for (const e of exits) {
-      if (!canUseRoad(v, e.road)) continue;
-      for (const d of [1, -1]) {
-        if (!isJunction(map, cur.road, cur.idx) && d !== cur.dir) continue;
+      if (!canUse(e.road)) continue;
+      for (let d = 1; d !== 0; d = d === 1 ? -1 : 0) {
+        if (!curJ && d !== cur.dir) continue;
         const j = e.idx + d;
         if (j < 0 || j >= e.road.pts.length) continue;
         // a pursuing police car may take a one-way street the wrong way
