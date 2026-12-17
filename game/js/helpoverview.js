@@ -74,7 +74,7 @@ export const HELP_TOPICS = [
 
 // Zo werkt Samen spelen: de stappen in het Samen-spelen-scherm (samenpanel.js), voordat je een naam en akkoord hebt gegeven (#1278, #1279)
 export const SAMEN_HULP = [
-  'Eén speler kiest Een spel openen en deelt de kamercode; de anderen kiezen Meedoen en typen of plakken die code.',
+  'Eén speler kiest "Een spel openen" en deelt de kamercode; de anderen kiezen "Meedoen" en typen of plakken die code.',
   'Iedereen heeft dezelfde versie van het spel nodig. Staat er "Andere versie", installeer dan allemaal de nieuwste.',
   'Lukt het niet? Verbinding testen zegt in gewone taal wat er mis is en wat je kunt doen.',
   'Windows vraagt de eerste keer of GDE Groningen het netwerk mag gebruiken. Kies Toestaan (privé netwerk).',

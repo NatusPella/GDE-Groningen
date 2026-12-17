@@ -1392,7 +1392,10 @@ html.pad-active #pause-menu.gm :is(.ra, .m-li, .m-tab, .m-bp, .m-bg, .m-bt, .m-c
 #pause-menu .bd-uitleg-kaart[open] > summary { border-bottom: var(--ds-lijn-dik, 2px) solid var(--ds-c-ink-inkt); }
 
 /* Pauzemenu 21-11 (docs/ESCAPEMENU-UX-21-11.md): Doorgaan en Zoeken staan altijd bovenaan de rail */
-#pause-menu .pm-rail-go { display: flex; gap: 8px; padding: 0 16px 8px 24px; }
+#pause-menu .pm-rail-go { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px 24px; }
+/* #1460: "Scène overslaan" kreeg een eigen regel onder Doorgaan; .m-bg zette display en overstemde hidden, dus [hidden] staat er expliciet bij */
+#pause-menu .pm-rail-go .pm-skipscene { flex: 1 1 100%; order: 3; min-width: 0; height: 34px; padding: 0 12px; font-size: 18px; }
+#pause-menu .pm-rail-go .pm-skipscene[hidden] { display: none; }
 #pause-menu .pm-rail-go .pm-go { flex: 1; min-width: 0; height: 38px; padding: 0 12px; gap: 8px; font-size: 22px; }
 #pause-menu .pm-rail-go .pm-findbtn { flex: none; width: 38px; height: 38px; padding: 0; }
 #pause-menu .pm-rail-go .pm-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

@@ -39,6 +39,7 @@ await t('#1278, #1279: Samen spelen zonder naam is een lege staat met de stappen
   assert.equal(samen.lines.length, 1, 'Besturing > Hulp: één regel met de weg naar Spel > Samen spelen');
   assert.match(samen.lines[0], /Spel › Samen spelen/);
   assert.ok(SAMEN_HULP.length >= 4 && SAMEN_HULP.every((r) => r.length < 160), 'de stappen zijn kort');
+  assert.match(SAMEN_HULP[0], /kiest "Een spel openen" en .* kiezen "Meedoen"/, 'de knopnamen staan tussen aanhalingstekens (beeldrun #1460)');
 });
 
 await t('#1280: Veroverd gebruikt de onderstreepte tabrij van het menu, geen pillen', async () => {
