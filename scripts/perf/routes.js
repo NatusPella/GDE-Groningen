@@ -36,6 +36,81 @@ const DUR = window.__perfDur || 20000;
 const skipper = setInterval(() => { if (cine.isCinematicActive()) cine.skipCinematic(); }, 100);
 w.devInvuln = true;
 const gpu = H.enableGpu(r.getContext());
+// PERF_GPUPASS=1 (run met PERF_NOGPU=1, er mag maar een tijdquery tegelijk lopen): GPU-tijd per pass. De segmenten volgen de framebuffer-wissels
+// van three (schaduwkaart, scene-MSAA, bloom-mips, canvas); binnen een buffer is de scene gesplitst in ondoorzichtig (o) en doorzichtig (t).
+// Eén TIME_ELAPSED-query per segment; resultaat per route in out.gpuPass (ms per frame per segment, som per frame). Alleen diagnose: de queries
+// kosten wat, dus gebruik de wandklok-A/B van ultrabench voor winst.
+const GP = window.__perfGpuPass ? (() => {
+  const gl = r.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  if (!ext) return null;
+  const ids = new Map(); let nFb = 0;
+  let rec = false, seg = null, curFb = null, sub = '', shadow = false, frameNo = 0;
+  const vp = [0, 0], pend = [], sums = new Map(), cnts = new Map(), perFrame = new Map();
+  const fbName = (fb) => {
+    if (!fb) return 'canvas';
+    if (!ids.has(fb)) { const t = r.getRenderTarget(); ids.set(fb, (t ? (t.samples ? 'msaa' + t.samples : 'rt') + (t.stencilBuffer ? 's' : '') : 'fb') + '#' + (++nFb)); }
+    return ids.get(fb);
+  };
+  const end = () => {
+    if (!seg) return;
+    gl.endQuery(ext.TIME_ELAPSED_EXT);
+    if (seg.draws || seg.blit) pend.push(seg); else gl.deleteQuery(seg.q);
+    seg = null;
+  };
+  const begin = () => {
+    if (!rec || pend.length > 800) return;
+    seg = { q: gl.createQuery(), fb: fbName(curFb), sub: shadow ? '' : sub, vp: null, draws: 0, blit: 0, frame: frameNo };
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, seg.q);
+  };
+  const touch = (blit) => { if (!seg) return; if (!seg.vp) seg.vp = vp.join('x'); if (blit) seg.blit++; else seg.draws++; };
+  const wrap = (o, n, f) => { if (typeof o[n] !== 'function') return; const orig = o[n].bind(o); o[n] = function (...a) { f(...a); return orig(...a); }; };
+  wrap(gl, 'bindFramebuffer', (t, fb) => { if (t !== gl.FRAMEBUFFER && t !== gl.DRAW_FRAMEBUFFER) return; if (rec && fb !== curFb) { end(); curFb = fb; begin(); } else curFb = fb; });
+  wrap(gl, 'viewport', (x, y, w2, h2) => { vp[0] = w2; vp[1] = h2; });
+  for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'clear']) wrap(gl, n, () => touch(false));
+  wrap(gl, 'blitFramebuffer', () => touch(true));
+  const md = gl.getExtension('WEBGL_multi_draw');
+  if (md) for (const n of Object.keys(md)) if (/^multiDraw/.test(n)) wrap(md, n, () => touch(false));
+  const setSub = (s) => { if (s === sub) return; sub = s; if (rec && seg && !shadow) { end(); begin(); } };
+  const prevRBD = r.renderBufferDirect.bind(r);
+  r.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+    if (rec && !shadow) { const m = Array.isArray(material) ? material[(group && group.materialIndex) || 0] : material; setSub(m && m.transparent ? 't' : 'o'); }
+    return prevRBD(camera, scene, geometry, material, object, group);
+  };
+  // het canvas-segment loopt tot het eind van de hoogste render-aanroep, niet tot de volgende framebuffer-wissel (dan telt het werk van de compositor mee)
+  let depth = 0;
+  const prevRender = r.render;
+  r.render = function (...a) { depth++; try { return prevRender.apply(this, a); } finally { if (--depth === 0 && rec && curFb === null) end(); } };
+  const smr = r.shadowMap.render.bind(r.shadowMap);
+  r.shadowMap.render = (...a) => { shadow = true; try { smr(...a); } finally { shadow = false; } };
+  const poll = () => {
+    while (pend.length) {
+      const s = pend[0];
+      if (!gl.getQueryParameter(s.q, gl.QUERY_RESULT_AVAILABLE)) break;
+      pend.shift();
+      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) {
+        const ms = gl.getQueryParameter(s.q, gl.QUERY_RESULT) / 1e6, k = `${s.fb}${s.sub ? ':' + s.sub : ''}@${s.vp || '?'}${s.blit ? '+blit' : ''}`;
+        sums.set(k, (sums.get(k) || 0) + ms); cnts.set(k, (cnts.get(k) || 0) + 1); perFrame.set(s.frame, (perFrame.get(s.frame) || 0) + ms);
+      }
+      gl.deleteQuery(s.q);
+    }
+  };
+  setInterval(() => { if (rec || pend.length) poll(); }, 100);
+  return {
+    start() {
+      const tickF = () => { if (rec) { frameNo++; requestAnimationFrame(tickF); } };
+      sums.clear(); cnts.clear(); perFrame.clear(); pend.length = 0; seg = null; frameNo = 0; rec = true; requestAnimationFrame(tickF);
+    },
+    async stop() {
+      rec = false; end();
+      for (let i = 0; i < 30 && pend.length; i++) { poll(); await sleep(100); }
+      const first = Math.min(...perFrame.keys()), last = Math.max(...perFrame.keys());
+      const tot = [...perFrame].filter(([f]) => f !== first && f !== last).map(([, v]) => v).sort((a, b) => a - b), n = Math.max(1, tot.length);
+      const q = (x) => tot.length ? +tot[Math.min(tot.length - 1, Math.floor(tot.length * x))].toFixed(2) : null;
+      const passes = [...sums].map(([k, v]) => ({ pass: k, msPerFrame: +(v / n).toFixed(2), perFrame: +((cnts.get(k) || 0) / n).toFixed(2) })).sort((a, b) => b.msPerFrame - a.msPerFrame);
+      return { frames: tot.length, sumMean: tot.length ? +(tot.reduce((a, b) => a + b, 0) / n).toFixed(2) : null, sumP50: q(0.5), sumP95: q(0.95), passes, pendLeft: pend.length };
+    },
+  };
+})() : null;
 const allLinked = async (maxMs = 150000) => { const t = performance.now(); let last = -1, stable = 0; while (performance.now() - t < maxMs) { const pr = r.info.programs || []; stable = pr.length === last ? stable + 1 : 0; last = pr.length; if (pr.length && stable >= 6 && pr.every((q) => q.isReady())) return Math.round(performance.now() - t); await sleep(500); } return -1; };
 // a lost pointer lock opens the pause menu; the open-menu routes open it themselves
 D.input.canLock = () => false;
@@ -199,6 +274,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   calls = 0; tris = 0; renders = 0; EJECTS = 0; rt.scene = 0; rt.quad = 0; rt.quadN = 0;
   const f0 = frameCount();
   H.start();
+  if (GP) GP.start();
   console.error('[perf-mark] start ' + name + ' ' + Date.now());
   if (window.__hitch) window.__hitch.reset();
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
@@ -218,6 +294,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (window.__perfDiag) { const T = sc.THREE, oU = T.Object3D.prototype.updateMatrixWorld, oF = T.Frustum.prototype.intersectsObject, oS = T.Skeleton.prototype.update; T.Object3D.prototype.updateMatrixWorld = function (f) { work.umw++; return oU.call(this, f); }; T.Frustum.prototype.intersectsObject = function (o) { work.fto++; return oF.call(this, o); }; T.Skeleton.prototype.update = function () { work.sk++; return oS.call(this); }; unwrap = () => { T.Object3D.prototype.updateMatrixWorld = oU; T.Frustum.prototype.intersectsObject = oF; T.Skeleton.prototype.update = oS; }; }
   await sleep(DURR); clearInterval(dynIv); if (unwrap) unwrap(); if (whyIv) clearInterval(whyIv);
   const res = H.stop();
+  if (GP) res.gpuPass = await GP.stop();
   res.stream = probe.stop();
   res.stream.canvasFrames = [canvasFrames0, SP && SP.canvasFrameCount ? SP.canvasFrameCount() : null]; // the link guard of scene3d.js only works after 600
   console.error('[perf-mark] end ' + name + ' ' + Date.now() + ' ' + res.frames);
@@ -1772,6 +1849,47 @@ results.routes.parkedlab = await safe('parkedlab', async () => {
     out.cars = PC.sleepingParkedCars(w).size;
     out.protos = P3.parkedProtoTris();
     break;
+  }
+  return out;
+});
+
+// PERF_ONLY=gpuabl + PERF_GPUPASS=1 (+ PERF_NOGPU=1): GPU-kosten per groep van de scène op een vaste camera. Per plek wordt per groep (top-level kind van de scène, op naam of
+// type) afwisselend "alles" en "zonder deze groep" gemeten (GP.stop na N beelden); kosten = alles min zonder. Splitsing scène (msaa), schaduw (4096) en rest.
+results.routes.gpuabl = await safe('gpuabl', async () => {
+  if (!ONLY.includes('gpuabl') || !GP) return null;
+  const spots = [['a7', (A7[1][0] + A7[2][0]) / 2, (A7[1][1] + A7[2][1]) / 2, 0.5], ['spoor', (RAIL[1][0] + RAIL[2][0]) / 2, (RAIL[1][1] + RAIL[2][1]) / 2, 1.0], ['stad-markt', FOOT[0][0], FOOT[0][1], 0.3]];
+  const N = Number(window.__perfSamples) || 40;
+  const out = {};
+  const keyOf = (c) => (c.name || c.type) + (c.userData && c.userData.shadowCasters !== undefined ? '[actor]' : '');
+  for (const [name, x, y, yaw] of spots) {
+    teleport(x, y); w.camYaw = yaw; p.angle = yaw;
+    await sleep(8000); fixWorld();
+    { const builds = () => { const b = sc.batches(); return Object.values(b).reduce((a, q) => a + q.builds + q.dropped, 0); }; let last = builds(), still = 0; for (let i = 0; i < 80 && still < 6; i++) { await sleep(500); const n = builds(); still = n === last ? still + 1 : 0; last = n; } }
+    const groups = new Map();
+    const tris = (o) => { let t = 0; o.traverseVisible((m) => { if (m.isMesh && m.geometry) { const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; t += n * (m.isInstancedMesh ? m.count : 1); } }); return Math.round(t); };
+    for (const c of sc.scene.children) { if (!c.visible || c.isLight || c.isCamera) continue; const k = keyOf(c); (groups.get(k) || groups.set(k, []).get(k)).push(c); }
+    const meas = async () => {
+      GP.start();
+      await new Promise((res) => { let n = 0; const f = () => { if (++n > N * 2) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      const g = await GP.stop();
+      const s = (re) => +g.passes.filter((q) => re.test(q.pass)).reduce((a, q) => a + q.msPerFrame, 0).toFixed(2);
+      return { sum: g.sumMean, scene: s(/msaa/), shadow: s(/@4096x4096/), frames: g.frames };
+    };
+    const list = [...groups].map(([k, cs]) => ({ k, n: cs.length, tris: cs.reduce((a, c) => a + tris(c), 0) })).sort((a, b) => b.tris - a.tris);
+    const rows = [];
+    let base = await meas();
+    const first = base;
+    for (const g of list.slice(0, 40)) {
+      const cs = groups.get(g.k);
+      for (const c of cs) c.visible = false;
+      const off = await meas();
+      for (const c of cs) c.visible = true;
+      const base2 = await meas();
+      const b = { sum: (base.sum + base2.sum) / 2, scene: (base.scene + base2.scene) / 2, shadow: (base.shadow + base2.shadow) / 2 };
+      rows.push({ group: g.k, n: g.n, tris: g.tris, costSum: +(b.sum - off.sum).toFixed(2), costScene: +(b.scene - off.scene).toFixed(2), costShadow: +(b.shadow - off.shadow).toFixed(2), base: +b.sum.toFixed(2) });
+      base = base2;
+    }
+    out[name] = { totalTris: list.reduce((a, g) => a + g.tris, 0), first, rows: rows.sort((a, b) => b.costSum - a.costSum), pr: r.getPixelRatio(), canvas: [r.domElement.width, r.domElement.height] };
   }
   return out;
 });
