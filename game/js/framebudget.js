@@ -255,7 +255,7 @@ export function createFrameBudget(opts = {}) {
     Object.assign(st, { frames: 0, open: false, workOver: 0, ticksRun: 0, ticksDeferred: 0, ran: 0, blocked: 0, starved: 0, heavySkipped: 0 });
   }
 
-  return { openFrame, mark, closeFrame, add, timed, enter, leave, active, scale, remaining, canRun, tick, submit, runDeferred, snapshot, reset, budgets, frameBudget, pending: () => queue.length };
+  return { openFrame, mark, closeFrame, add, timed, enter, leave, active, scale, remaining, canRun, tick, submit, runDeferred, snapshot, reset, budgets, frameBudget, pending: () => queue.length, frameNo: () => st.frameNo };
 }
 
 // Het ene exemplaar van het spel. main.js koppelt het aan de probe (probe.setMeter) en zet het op window.__frameBudget.

@@ -26,6 +26,7 @@ import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
 import { instapVast } from '../instapketen.js'; // #1533: wachten op een instappende NPC
+import { frameBudget } from '../framebudget.js'; // perf L (#1460): het wegennet verwerkt een grote wijzigingslijst over frames
 // #1048: Math.hypot legt in de hete lus per aanroep een getal op de heap (geen inlining); de wortel van de kwadraten geeft dezelfde afstand zonder afval
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
 
@@ -62,7 +63,7 @@ const nodeKey = (p) => (Math.round(p[0] * 10) + 33554432) * 67108864 + (Math.rou
 // first time it is asked for, together with every road that touches one of its vertices, so junctions
 // on the tiles have their arms: turns, routes and the priority rules (#265).
 class LazyNodeMap extends Map {
-  constructor(map, nodes) { super(); this.map = map; this.nodes = nodes; this.expanded = new Set(); }
+  constructor(map, nodes) { super(); this.map = map; this.nodes = nodes; this.expanded = new Set(); this.lazy = new Set(); }
   register(r) {
     if (super.has(r)) return;
     super.set(r, r.pts.map((p, idx) => {
@@ -77,10 +78,11 @@ class LazyNodeMap extends Map {
     if (!super.has(r)) {
       if (!r || !r.pts || r.pts.length < 2 || r.cat === 'foot' || !this.map.roadsNear) return undefined;
       this.register(r);
+      this.lazy.add(r); // zonder stitchEnds: komt hij later in een wijzigingslijst, dan bouwt applyRoadDelta hem alsnog volledig
     }
     if (!this.expanded.has(r)) {
       this.expanded.add(r);
-      for (const p of r.pts) for (const o of this.map.roadsNear(p[0], p[1], 3)) if (o.cat !== 'foot' && o.pts.length > 1) this.register(o);
+      for (const p of r.pts) for (const o of this.map.roadsNear(p[0], p[1], 3)) if (o.cat !== 'foot' && o.pts.length > 1 && !super.has(o)) { this.register(o); this.lazy.add(o); }
     }
     return super.get(r);
   }
@@ -96,6 +98,7 @@ function stitchEnds(map, g, r) {
     const p = r.pts[idx];
     let best = null, bestD2 = 16, bestRoad = null;
     for (const o of map.roadsNear(p[0], p[1], 4)) {
+      if (g.hide && g.hide.has(o) && !Map.prototype.has.call(nodeOf, o)) continue; // nog niet aan de beurt in een gespreide wijzigingslijst (roadGraph): voor de graaf bestaat hij nog niet
       const on = nodeOf.get(o);
       if (o === r || !on) continue;
       o.pts.forEach((q, j) => {
@@ -103,7 +106,7 @@ function stitchEnds(map, g, r) {
         if (d2 < bestD2) { bestD2 = d2; best = on[j]; bestRoad = o; }
       });
     }
-    if (best) {
+    if (best && best !== arr[idx]) {
       best.push({ road: r, idx });
       arr[idx] = best;
       let rec = g.stitchOf.get(r);
@@ -139,6 +142,7 @@ function unregisterRoad(g, r) {
   g.stitchedTo.delete(r);
   Map.prototype.delete.call(nodeOf, r);
   nodeOf.expanded.delete(r);
+  if (nodeOf.lazy) nodeOf.lazy.delete(r);
 }
 
 const drivableRoad = (r) => r.cat !== 'foot' && r.pts.length > 1;
@@ -151,9 +155,11 @@ function applyRoadDelta(map, g, delta) {
   const last = new Map();
   for (const d of delta) last.set(d.road, d.op);
   const added = [], removed = [];
+  const lazy = g.nodeOf.lazy;
   for (const [r, op] of last) {
     const known = Map.prototype.has.call(g.nodeOf, r);
     if (op < 0) { if (known) removed.push(r); }
+    else if (known && lazy && lazy.has(r)) { removed.push(r); added.push(r); } // lui aangelegd (een auto of een aansluiting vroeg hem voor de lijst aan de beurt was, zonder aansluitingen): eerst eruit, dan volledig erin
     else if (!known && drivableRoad(r)) added.push(r);
   }
   if (!added.length && !removed.length) return;
@@ -182,6 +188,18 @@ function applyRoadDelta(map, g, delta) {
   for (const r of again) stitchEnds(map, g, r);
 }
 
+// Perf L (#1460): de tijd die het wegennet per frame aan een grote wijzigingslijst mag besteden (ADR 0075, deelsysteem verkeer).
+// Zonder levend frame-meetpunt (tests, titelscherm) geldt dit niet: dan gaat alles in één keer, zoals voorheen.
+const GRAPH_CHUNK = 8;
+const GRAPH_FRAME_MS = 1.2;
+let graphFrame = -1, graphSpent = 0;
+function graphRoom() {
+  if (!frameBudget.active()) return Infinity;
+  const f = frameBudget.frameNo();
+  if (f !== graphFrame) { graphFrame = f; graphSpent = 0; }
+  return GRAPH_FRAME_MS * frameBudget.scale() - graphSpent;
+}
+
 // de kaart waarop de AI rijdt: canUseRoad toetst smalle wegen tegen de voetafdrukken (roadfit.js, #1047)
 let fitMap = null;
 function roadGraph(map) {
@@ -190,6 +208,7 @@ function roadGraph(map) {
   // Alleen een wegwijziging hoeft de graaf opnieuw; niet elke tegel-add (geoVer).
   const ver = map._roadVer !== undefined ? map._roadVer : map.geoVer;
   if (g && g.ver === ver) return g;
+  if (g && g.pending && graphRoom() <= 0) return g; // de rest van de wijzigingslijst wacht op het volgende frame
   // film/cutscene: oude graaf is goed genoeg
   if (g && typeof document !== 'undefined' && document.body && (document.body.classList.contains('intro-montage') || document.body.classList.contains('cine-hide-hud'))) return g;
   // Met de gedeelde hoekpuntindex (roadindex.js) volgt de graaf de tegelwissels per weg: de kosten gaan met de wijziging,
@@ -198,7 +217,26 @@ function roadGraph(map) {
     const idx = roadIndexOf(map);
     const delta = idx.since(g.idxVer);
     if (delta && delta.length <= Math.max(GRAPH_DELTA_MAX, idx.size / 3)) {
-      applyRoadDelta(map, g, delta);
+      const room = graphRoom();
+      let done = delta.length;
+      if (delta.length > GRAPH_CHUNK && room < Infinity) {
+        // Perf L (#1460): een tegel met honderden wegen kostte 2 tot 27 ms in één frame (buildPathInto, de eerste auto die het net vroeg); met een levend
+        // meetpunt gaat de lijst in stukken van GRAPH_CHUNK wijzigingen, hoogstens GRAPH_FRAME_MS per frame (het eerste stuk altijd, dus geen verhongering).
+        const t0 = performance.now();
+        done = 0;
+        while (done < delta.length && (done === 0 ? room > 0 || graphSpent === 0 : performance.now() - t0 < room)) {
+          const n = Math.min(GRAPH_CHUNK, delta.length - done);
+          // de kaart (roadsNear) toont al de eindstand: wegen die in dit of een later stuk nog moeten komen bestaan voor de aansluitingen nog niet
+          g.hide = new Set();
+          for (let i = done + n; i < delta.length; i++) if (delta[i].op > 0) g.hide.add(delta[i].road);
+          applyRoadDelta(map, g, delta.slice(done, done + n));
+          done += n;
+        }
+        g.hide = null;
+        graphSpent += performance.now() - t0;
+      } else applyRoadDelta(map, g, delta);
+      if (done < delta.length) { g.pending = true; g.idxVer += done; return g; }
+      g.pending = false;
       g.ver = ver; g.idxVer = idx.version; g.geoVer = map.geoVer;
       return g;
     }
@@ -221,6 +259,8 @@ function roadGraph(map) {
 
 // voor scripts/roadindex_test.mjs: de graaf van een kaart, incrementeel bijgewerkt
 export { roadGraph as trafficRoadGraph };
+// voor scripts/trafficroute_test.mjs
+export { findRoute as trafficFindRoute };
 
 function roadNode(map, road, i) {
   const arr = roadGraph(map).nodeOf.get(road);
@@ -373,7 +413,14 @@ function findRoute(v, map, gx, gy) {
   const { nodeOf } = roadGraph(map);
   // a streamed tile's road is not in the city road graph: no route from or over it
   if (!nodeOf.get(v.road)) return false;
-  const stateKey = (road, idx, dir) => (isJunction(map, road, idx) && nodeOf.get(road) ? nodeOf.get(road)[idx] : road.pts[idx][0] + ',' + road.pts[idx][1] + ',' + dir);
+  // Perf L (#1460): de zoektocht liep tot 15 ms (elke anderhalve seconde voor een achtervolger). Wat telkens opnieuw werd uitgerekend staat nu per
+  // zoekopdracht in een geheugen: of dit voertuig een weg mag gebruiken (canUseRoad kijkt per aanroep ook naar de aansluitende wegen) en of een
+  // hoekpunt een kruispunt is (zonder elke keer de graaf op te vragen: zo verandert hij ook niet halverwege). Zelfde uitkomst.
+  const usable = new Map();
+  const canUse = (road) => { let u = usable.get(road); if (u === undefined) usable.set(road, u = canUseRoad(v, road)); return u; };
+  const nodesOf = (road, i) => { const arr = nodeOf.get(road); return arr ? arr[i] : null; };
+  const isJ = (road, i) => { if (i === 0 || i === road.pts.length - 1) return true; const nd = nodesOf(road, i); return !!nd && nd.length > 1; };
+  const stateKey = (road, idx, dir) => (isJ(road, idx) && nodeOf.get(road) ? nodeOf.get(road)[idx] : road.pts[idx][0] + ',' + road.pts[idx][1] + ',' + dir);
   const b = v.segIdx + v.dir;
   const start = { road: v.road, idx: b, dir: v.dir, g: Math.hypot(v.road.pts[b][0] - v.x, v.road.pts[b][1] - v.y), prev: null };
   const h = (p) => Math.hypot(p[0] - tp[ti][0], p[1] - tp[ti][1]);
@@ -412,11 +459,12 @@ function findRoute(v, map, gx, gy) {
     if (!curNodes) continue;
     const node = curNodes[cur.idx];
     if (node === goalNode) { found = cur; break; }
-    const exits = isJunction(map, cur.road, cur.idx) ? node : [{ road: cur.road, idx: cur.idx }];
+    const curJ = isJ(cur.road, cur.idx);
+    const exits = curJ ? node : [{ road: cur.road, idx: cur.idx }];
     for (const e of exits) {
-      if (!canUseRoad(v, e.road)) continue;
-      for (const d of [1, -1]) {
-        if (!isJunction(map, cur.road, cur.idx) && d !== cur.dir) continue;
+      if (!canUse(e.road)) continue;
+      for (let d = 1; d !== 0; d = d === 1 ? -1 : 0) {
+        if (!curJ && d !== cur.dir) continue;
         const j = e.idx + d;
         if (j < 0 || j >= e.road.pts.length) continue;
         // a pursuing police car may take a one-way street the wrong way
