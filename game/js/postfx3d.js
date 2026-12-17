@@ -8,7 +8,7 @@ import { getSettings } from './settings.js';
 import { effectsFor, flitsenUit } from './a11ylogic.js';
 import { drunkVisual } from './drunk.js';
 import { noteGfxEvent } from './blackframe.js';
-import { FLAGS } from './devflags.js';
+import { FLAGS, perfOff } from './devflags.js';
 
 // Post chain per quality preset: 'laag' renders straight to the screen
 // (through an MSAA target + output pass when the canvas has no native AA),
@@ -242,6 +242,10 @@ class SceneMSAAPass extends Pass {
 
   render(renderer, writeBuffer) {
     renderer.setRenderTarget(this.target);
+    // three (r160) resolves the multisampled depth and stencil together with the colour, and nothing reads this target's depth after the scene
+    // pass: on D3D11 (ANGLE) that depth/stencil resolve is a slow path (several ms a frame at 1080p). __ignoreDepthValues is the flag three
+    // keeps for WebXR layers: it leaves DEPTH and STENCIL out of the blit mask and invalidates them. ?perfoff=resolvediepte brings the old resolve back.
+    renderer.properties.get(this.target).__ignoreDepthValues = !perfOff('resolvediepte');
     renderer.render(this.scene, this.cam);
     this.material.uniforms.tDiffuse.value = this.target.texture;
     renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);

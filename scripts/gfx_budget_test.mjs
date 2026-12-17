@@ -53,6 +53,10 @@ ok(detailDistanceFor('hoog', 900, 3) < DETAIL_BASE, 'cpuLevel 3 verkleint de rin
 const src = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
 const hook = "if ((sc !== scene || !lights.length || !shadowMap.enabled || (!shadowMap.autoUpdate && !shadowMap.needsUpdate)) && !perfOff('schaduwhaak')) { run(lights, sc, camera); return; }";
 ok(src.includes(hook), 'de schaduwhaak slaat de postketen-aanroepen over');
+// de MSAA-resolve van de scènepas laat diepte en stencil weg (three r160 blit ze anders mee; op D3D11/ANGLE kostte dat ca. 6 ms per beeld op 1080p, v072-perf-i)
+const postSrc = fs.readFileSync(new URL('../game/js/postfx3d.js', import.meta.url), 'utf8');
+ok(postSrc.includes("renderer.properties.get(this.target).__ignoreDepthValues = !perfOff('resolvediepte');"), 'de scènepas resolvet alleen kleur (geen diepte/stencil), met ?perfoff=resolvediepte als uitzetter');
+ok(postSrc.indexOf('__ignoreDepthValues') < postSrc.indexOf('renderer.render(this.scene, this.cam)'), 'de vlag staat vóór de scènepas');
 const nl = (src.match(/\n/g) || []).length + 1;
 ok(nl < 4500, 'scene3d.js blijft onder 4500 regels (' + nl + ')');
 if (process.argv.includes('--tabel')) {
