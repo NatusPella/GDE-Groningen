@@ -1,6 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { worldPlaceList, builtUp } from './worldplaces.js';
-import { planHorizon, HORIZON_NEAR_M, HORIZON_FAR_M, HORIZON_FADE_NEAR_M, HORIZON_FADE_FAR_M } from './horizonplan.js';
+import { tileOriginX, tileOriginY, TILE_M } from './gdt.js';
+import { perfOff } from './devflags.js';
+import { planHorizon, planHorizonTrees, mergeHorizonPlans, HORIZON_NEAR_M, HORIZON_FAR_M, HORIZON_FADE_NEAR_M, HORIZON_FADE_FAR_M } from './horizonplan.js';
 
 // Impostors voor verre bebouwing (#1320): één InstancedBufferGeometry met de blokken van horizonplan.js, tussen 2 en 10 km, in ÉÉN
 // tekenaanroep. De blokken staan op hun echte plek maar worden naar een schil vlak voor het verre vlak geschaald (de hoek blijft gelijk):
@@ -40,9 +42,22 @@ let mesh = null, uniforms = null, built = 0;
 const _fogLuma = new THREE.Color();
 const DAY_LUMA = 0.8;
 
+// De tegelindex (tiles.index.tiles, main.js na het laden): per kilometertegel het aantal bomen, voor de verre bossen. Zonder index geen bos.
+let treeTiles = null;
+export function setHorizonTiles(tiles) { treeTiles = tiles && typeof tiles === 'object' ? tiles : null; if (mesh) { mesh.geometry.dispose(); mesh.material.dispose(); if (mesh.parent) mesh.parent.remove(mesh); mesh = null; } }
+function treeCells() {
+  const out = [];
+  if (!treeTiles || perfOff('horizontrees')) return out;
+  for (const k of Object.keys(treeTiles)) {
+    const t = treeTiles[k], trees = t && t.n ? t.n.trees : 0;
+    if (trees > 0 && Number.isFinite(t.i) && Number.isFinite(t.j)) out.push({ x: tileOriginX(t.i) + TILE_M / 2, y: tileOriginY(t.j) + TILE_M / 2, trees });
+  }
+  return out;
+}
+
 function build() {
   const list = worldPlaceList().map((p) => ({ ...p, r: p.r || builtUp(p).r }));
-  const plan = planHorizon(list);
+  const plan = mergeHorizonPlans(planHorizon(list), planHorizonTrees(treeCells(), TILE_M));
   if (!plan.n) return null;
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // de voet op de grond
   const g = new THREE.InstancedBufferGeometry();
