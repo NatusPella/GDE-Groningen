@@ -1390,6 +1390,8 @@ export function countrysideStats(world = null) { // world: alleen voor de koeien
 export function makeCountryAnimal(kind, variant, x, y, rect, rng) {
   return newAnimal(kind, kind === 'horse' && Number.isFinite(variant) ? variant % HORSE_COATS.length : variant, x, y, rect, rng);
 }
+// De dieren van de wereld (voor de beeldrun: de camera op een sfeerdier richten).
+export const countryAnimals = () => (S ? S.animals : []);
 export function addCountryAnimals(list) {
   if (!S) return false;
   for (const a of list) S.animals.push(a);

@@ -48,4 +48,4 @@ export function updateParcelAmbience(world, dt) {
   amb.update(dt, { x: p.x, y: p.y, day: cal.day, clock: world.clock });
 }
 const clearParcelAmbience = () => { if (amb) amb.clear(); };
-const parcelAmbienceStats = () => (amb ? amb.stats() : null);
+export const parcelAmbienceStats = () => (amb ? amb.stats() : null);
