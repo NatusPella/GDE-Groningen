@@ -58,7 +58,7 @@ export function horizonHaze(d) {
 // dezelfde laag en dezelfde tekenaanroep als de bebouwing. cells: [{ x, y, trees }] met (x, y) het midden van de tegel. Dichterbij dan
 // HORIZON_NEAR_M tekent het spel de echte bomen (treelod, kroon-billboards); de shader laat de blokken daar weg. Deterministisch per tegel.
 export const HORIZON_TREE_MIN = 60;      // bomen per tegel waaronder er geen kroonblok komt (losse bomen verdwijnen aan de horizon)
-export const HORIZON_TREE_PER_BOX = 110; // bomen per kroonblok
+const HORIZON_TREE_PER_BOX = 110; // bomen per kroonblok
 export const HORIZON_TREE_MAX_PER_TILE = 12;
 export const HORIZON_TREE_MAX_BOXES = 9000;
 const CROWN = [[0.2, 0.34, 0.16], [0.16, 0.3, 0.14], [0.24, 0.37, 0.18], [0.12, 0.24, 0.13], [0.28, 0.38, 0.2]];
