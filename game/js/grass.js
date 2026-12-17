@@ -10,8 +10,10 @@ import { dryPavedSplitSteps, pavedTester, waterTester, splitStats } from './gree
 import { dsWereld } from './worldpalette.js';
 import { streamPlanner } from './streamplanner.js';
 import { createCooler } from './lodstable.js';
-import { monumentPleinAt } from './heritagearea.js';
+import { monumentPleinen, monumentPleinAt } from './heritagearea.js';
 import { hitchlog } from './hitchlog.js';
+import { hashi, vnoise, rng, computeGrassCell, CELL, TYPES } from './grasscell.js';
+import { runGeo, geoWorkerActive } from './geojobs.js';
 
 // Green areas: merged per-chunk lawn surfaces with a procedural world-space
 // grass shader, translucent kerb/path wear strips along their borders, and
@@ -19,7 +21,7 @@ import { hitchlog } from './hitchlog.js';
 
 const GREEN_Y = 0.015;
 const CHUNK = 64;
-export const CELL = 10;
+export { CELL };
 const SIDEWALK_CATS = new Set(['major', 'normal', 'minor']);
 const SIDEWALK_EXTRA = 1.8;
 
@@ -40,36 +42,15 @@ const KINDS = {
 const kindOf = (g) => KINDS[g.kind] || KINDS.grass;
 
 const HEDGE_HEX = dsWereld(0x3e5f2c, 'groen');
-const DRY = new THREE.Color(dsWereld(0x9c9153, 'bouw'));
-const MOSS = new THREE.Color(dsWereld(0x3b5a2c, 'groen'));
+const DRY_HEX = dsWereld(0x9c9153, 'bouw'), MOSS_HEX = dsWereld(0x3b5a2c, 'groen'); // (ook voor de graskern in de worker)
+const DRY = new THREE.Color(DRY_HEX);
+const MOSS = new THREE.Color(MOSS_HEX);
 const SOIL = new THREE.Color(dsWereld(0x6b5a44, 'bouw'));
 const LITTER = new THREE.Color(dsWereld(0x4f4529, 'bouw'));
 const LAWN = new THREE.Color(dsWereld(0x4a6c31, 'groen'));
 const EDGE = new THREE.Color(dsWereld(0x3b5529, 'groen'));
 
 // ---------------------------------------------------------------- hashing
-
-function hashi(x, y) {
-  let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul((y | 0) + 0x165667b1, 0x85ebca77);
-  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
-  return (h >>> 0) / 4294967296;
-}
-function vnoise(x, y) {
-  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-  const a = hashi(ix, iy), b = hashi(ix + 1, iy), c = hashi(ix, iy + 1), d = hashi(ix + 1, iy + 1);
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-}
-function rng(seed) {
-  let s = (seed * 4294967296) >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 // ---------------------------------------------------------------- polygon analysis
 
@@ -647,56 +628,50 @@ export const QUALITY = {
   hoog: { radius: 40, density: 1, maxDensity: 6, edgeStep: 0.32, shrubRadius: 70, cap: 45000 },
 };
 
-const TYPES = ['grass', 'flower', 'shrub', 'hedge'];
 const CAP_FRACTION = { grass: 1, flower: 0.2, shrub: 0.08, hedge: 0 };
 
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color();
+const _c = new THREE.Color();
 
-function pushInstance(list, x, y, rot, sx, sy, sz, color, tiltX = 0, tiltZ = 0) {
-  _e.set(tiltX, rot, tiltZ);
-  _q.setFromEuler(_e);
-  _m.compose(_p.set(x, 0.004, y), _q, _s.set(sx, sy, sz));
-  for (let i = 0; i < 16; i++) list.m.push(_m.elements[i]);
-  list.c.push(color.r, color.g, color.b);
-}
+// ---------------------------------------------------------------- gras-cellen (#1460)
+// De kern (grasscell.js computeGrassCell) draait in de geometrie-worker (kernel 'grassCell'); hier staat wat op de
+// hoofdthread blijft: de invoer verzamelen uit de kaart (gatherCell), de orakels nalopen en de cel afleveren.
 
-function buildEdgeFilter(greens, y0, y1) {
-  for (const g of greens) {
-    const pts = g.pts;
-    const edges = [];
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const a = pts[i], b = pts[j];
-      if (Math.max(a[1], b[1]) < y0 || Math.min(a[1], b[1]) > y1) continue;
-      edges.push(a[0], a[1], b[0], b[1]);
-    }
-    g._gRow = edges;
-  }
-}
-function inPolyRow(x, y, g) {
-  const b = g.bounds;
-  if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return false;
-  const e = g._gRow;
-  let inside = false;
-  for (let k = 0; k < e.length; k += 4) {
-    const xi = e[k], yi = e[k + 1], xj = e[k + 2], yj = e[k + 3];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
-// (exported for scripts/world/hedge_audit.mjs: the cell's instances against the roads of the tiles)
-export function generateCell(map, ci, cj, Q, full) {
+// De invoer van een cel: alleen vlakke getallen, zodat hij naar de worker kan en de worker de kaart niet nodig heeft.
+export function gatherCell(map, ci, cj, Q, full) {
   const x0 = ci * CELL, y0 = cj * CELL, x1 = x0 + CELL, y1 = y0 + CELL;
   const cx = x0 + CELL / 2, cy = y0 + CELL / 2;
-  const out = { full };
-  for (const t of TYPES) out[t] = { m: [], c: [] };
+  const inp = { ci, cj, full, Q: { density: Q.density, maxDensity: Q.maxDensity, edgeStep: Q.edgeStep }, pal: { dry: DRY_HEX, moss: MOSS_HEX },
+    greens: [], segs: null, blds: null, waterBoxes: null, pleinen: null, reserved: false };
   const greens = map.greenNear(cx, cy, CELL * 0.75).filter((g) => {
     const b = g.bounds;
     return g.pts.length >= 3 && b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0;
   });
-  if (!greens.length) return out;
+  if (!greens.length) return { inp, oracle: null };
   greens.sort((a, b) => kindOf(b).prio - kindOf(a).prio);
-  buildEdgeFilter(greens, y0 - 1, y1 + 1);
+
+  // per vlak alleen de randen op de rij van de cel (dezelfde keuze als de oude buildEdgeFilter) en, voor de grasrand, de
+  // randen die de cel raken (de toets van de oude lus, in dezelfde volgorde)
+  for (const g of greens) {
+    const pts = g.pts, row = [];
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if (Math.max(a[1], b[1]) < y0 - 1 || Math.min(a[1], b[1]) > y1 + 1) continue;
+      row.push(a[0], a[1], b[0], b[1]);
+    }
+    const info = polyInfo(g), K = info.K;
+    const edges = [];
+    if (full && K.tuft) {
+      for (const e of polyEdges(g, map)) {
+        if (!e || e.seam) continue;
+        if (Math.max(e.a[0], e.b[0]) < x0 - 1 || Math.min(e.a[0], e.b[0]) > x1 + 1) continue;
+        if (Math.max(e.a[1], e.b[1]) < y0 - 1 || Math.min(e.a[1], e.b[1]) > y1 + 1) continue;
+        edges.push(e.a[0], e.a[1], e.b[0], e.b[1], e.len, e.nx, e.ny);
+      }
+    }
+    const b = g.bounds;
+    inp.greens.push({ b: [b[0], b[1], b[2], b[3]], row: new Float64Array(row), edges: new Float64Array(edges),
+      tuft: K.tuft, wild: info.wild, mow: info.mow, base: K.base, dry: K.dry, flower: K.flower, shrub: K.shrub });
+  }
 
   const segs = [];
   for (const r of map.roadsNear(cx, cy, CELL)) {
@@ -709,145 +684,71 @@ export function generateCell(map, ci, cj, Q, full) {
       segs.push(a[0], a[1], b[0], b[1], hw);
     }
   }
-  const blds = map.buildingsNear(cx, cy, CELL * 0.75);
-  // (het water van een gestroomde tegel staat niet in de stadsindex: per punt vragen, #918)
-  const inWater = waterTester(map, cx, cy, CELL) || (() => false);
-
+  inp.segs = new Float64Array(segs);
+  inp.blds = map.buildingsNear(cx, cy, CELL * 0.75).map((b) => {
+    const p = new Float64Array(b.pts.length * 2);
+    for (let i = 0; i < b.pts.length; i++) { p[i * 2] = b.pts[i][0]; p[i * 2 + 1] = b.pts[i][1]; }
+    return { b: [b.bounds[0], b.bounds[1], b.bounds[2], b.bounds[3]], p };
+  });
+  // (het water van een gestroomde tegel staat niet in de stadsindex: per punt vragen, #918; de worker geeft de punten
+  // in een doos van water terug in plaats van het water zelf te kennen)
+  const inWater = waterTester(map, cx, cy, CELL);
+  if (inWater) {
+    const f = [];
+    for (const b of inWater.boxes) f.push(b[0], b[1], b[2], b[3]);
+    inp.waterBoxes = new Float64Array(f);
+  }
+  inp.reserved = !!map.reservedAt;
   // #1203: op een bestraat monumentplein groeit geen gras (de klinkers liggen erover, monumentdecor3d.js)
-  const plein = monumentPleinAt(cx, cy, CELL);
-  const classify = (x, y) => {
-    if (plein && monumentPleinAt(x, y)) return null;
-    for (const g of greens) if (inPolyRow(x, y, g)) return g;
-    return null;
-  };
-  const blocked = (x, y, clear) => {
-    for (let k = 0; k < segs.length; k += 5) {
-      const ax = segs[k], ay = segs[k + 1], dx = segs[k + 2] - ax, dy = segs[k + 3] - ay;
-      const l2 = dx * dx + dy * dy;
-      let t = l2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / l2 : 0;
-      t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const ex = ax + dx * t - x, ey = ay + dy * t - y;
-      const lim = segs[k + 4] + clear;
-      if (ex * ex + ey * ey < lim * lim) return true;
-    }
-    for (const b of blds) {
-      const bb = b.bounds;
-      if (x < bb[0] - clear || x > bb[2] + clear || y < bb[1] - clear || y > bb[3] + clear) continue;
-      if (pointInPolygon(x, y, b.pts)) return true;
-    }
-    // (padel courts, the home garage)
-    if (map.reservedAt && map.reservedAt(x, y)) return true;
-    return inWater(x, y);
-  };
-  const inCell = (x, y) => x >= x0 && x < x1 && y >= y0 && y < y1;
-  const R = rng(hashi(ci * 7 + 3, cj * 13 + 1));
-
-  const tint = (K, info, dryChance) => {
-    _c.setHex(K.base);
-    _c.multiplyScalar(0.78 + R() * 0.3);
-    if (R() < dryChance) _c.lerp(DRY, 0.4 + R() * 0.4);
-    else if (R() < 0.2) _c.lerp(MOSS, 0.4);
-    return _c;
-  };
-
-  if (full) {
-    let maxD = 0;
-    for (const g of greens) {
-      const info = polyInfo(g);
-      maxD = Math.max(maxD, info.K.tuft * (1 + info.wild * 0.8) * (1 - info.mow * 0.3));
-    }
-    maxD = Math.min(maxD * Q.density * 1.8, Q.maxDensity);
-    if (maxD > 0) {
-      const step = 1 / Math.sqrt(maxD);
-      for (let y = y0 + step * 0.5; y < y1; y += step) {
-        for (let x = x0 + step * 0.5; x < x1; x += step) {
-          const px = x + (R() - 0.5) * step, py = y + (R() - 0.5) * step;
-          const g = classify(px, py);
-          if (!g) continue;
-          const info = polyInfo(g), K = info.K;
-          const d = K.tuft * (1 + info.wild * 0.8) * (1 - info.mow * 0.3) * Q.density * 1.8;
-          const clump = vnoise(px * 0.18, py * 0.18);
-          if (R() * maxD > d * (0.25 + clump * 1.1)) continue;
-          if (blocked(px, py, 0.2)) continue;
-          const tall = 0.14 + info.wild * 0.28 + (1 - info.mow) * 0.08;
-          const h = tall * (0.7 + R() * 0.6) * (0.8 + clump * 0.4);
-          const w = 0.3 + R() * 0.2 + info.wild * 0.1;
-          pushInstance(out.grass, px, py, R() * 6.283, w, h, w, tint(K, info, K.dry * 0.25), (R() - 0.5) * 0.3, (R() - 0.5) * 0.3);
-          const fd = K.flower * info.wild * 4;
-          if (fd > 0 && R() < fd * 0.12 && vnoise(px * 0.3 + 40, py * 0.3) > 0.45) {
-            const ft = R();
-            _c.setHex(ft < 0.55 ? 0xf2f0e6 : ft < 0.85 ? 0xf2c21a : ft < 0.95 ? 0xa37fc4 : 0xd8392b);
-            const fs = 0.22 + R() * 0.1;
-            pushInstance(out.flower, px + 0.1, py + 0.07, R() * 6.283, fs, 0.18 + R() * 0.2 + info.wild * 0.12, fs, _c);
-          }
-        }
-      }
-    }
-    // longer grass along kerbs and path verges, where the mower doesn't reach
-    for (const g of greens) {
-      const info = polyInfo(g), K = info.K;
-      if (!K.tuft) continue;
-      for (const e of polyEdges(g, map)) {
-        if (!e || e.seam) continue;
-        if (Math.max(e.a[0], e.b[0]) < x0 - 1 || Math.min(e.a[0], e.b[0]) > x1 + 1) continue;
-        if (Math.max(e.a[1], e.b[1]) < y0 - 1 || Math.min(e.a[1], e.b[1]) > y1 + 1) continue;
-        const n = Math.floor(e.len / Q.edgeStep);
-        for (let k = 0; k < n; k++) {
-          const t = (k + R()) / n;
-          const ins = 0.1 + R() * R() * 0.6;
-          const px = e.a[0] + (e.b[0] - e.a[0]) * t + e.nx * ins, py = e.a[1] + (e.b[1] - e.a[1]) * t + e.ny * ins;
-          if (!inCell(px, py) || R() < 0.25) continue;
-          if (classify(px, py) !== g || blocked(px, py, 0.08)) continue;
-          const h = (0.22 + R() * 0.25) * (1 - ins * 0.5) * (0.6 + 0.4 * (1 - info.mow * 0.5));
-          const w = 0.26 + R() * 0.18;
-          pushInstance(out.grass, px, py, R() * 6.283, w, h, w, tint(K, info, 0.3), (R() - 0.5) * 0.4, (R() - 0.5) * 0.4);
-        }
-      }
-    }
-    for (let k = 0; k < segs.length; k += 5) {
-      const ax = segs[k], ay = segs[k + 1], dx = segs[k + 2] - ax, dy = segs[k + 3] - ay;
-      const len = Math.hypot(dx, dy);
-      if (len < 0.3) continue;
-      const nx = -dy / len, ny = dx / len;
-      const n = Math.floor(len / (Q.edgeStep * 1.3));
-      for (let i = 0; i < n; i++) {
-        const t = (i + R()) / n;
-        const sd = R() < 0.5 ? -1 : 1;
-        const off = segs[k + 4] + 0.1 + R() * R() * 0.5;
-        const px = ax + dx * t + nx * sd * off, py = ay + dy * t + ny * sd * off;
-        if (!inCell(px, py)) continue;
-        const g = classify(px, py);
-        if (!g || !polyInfo(g).K.tuft || blocked(px, py, 0.05)) continue;
-        const info = polyInfo(g);
-        const h = 0.16 + R() * 0.22;
-        const w = 0.24 + R() * 0.16;
-        pushInstance(out.grass, px, py, R() * 6.283, w, h, w, tint(info.K, info, 0.4), (R() - 0.5) * 0.4, (R() - 0.5) * 0.4);
-      }
-    }
-  }
-
-  for (const g of greens) {
-    const info = polyInfo(g), K = info.K;
-    if (K.shrub > 0) {
-      const b = g.bounds;
-      const ax0 = Math.max(x0, b[0]), ax1 = Math.min(x1, b[2]), ay0 = Math.max(y0, b[1]), ay1 = Math.min(y1, b[3]);
-      const n = Math.round((ax1 - ax0) * (ay1 - ay0) * K.shrub * (0.5 + Q.density * 0.5) + R() - 0.5);
-      for (let i = 0; i < n; i++) {
-        const px = ax0 + R() * (ax1 - ax0), py = ay0 + R() * (ay1 - ay0);
-        if (classify(px, py) !== g || blocked(px, py, 0.8)) continue;
-        const s = 0.6 + R() * 0.9;
-        _c.setHex(K.base).multiplyScalar(1 + R() * 0.4).lerp(R() < 0.6 ? MOSS : DRY, 0.25);
-        pushInstance(out.shrub, px, py, R() * 6.283, s * (1 + R() * 0.4), s * (0.6 + R() * 0.5), s, _c);
-      }
-    }
-    // #1092: no hedge along the edge of a grass polygon any more (a hash on the polygon, with no collision); a hedge needs a mapped line
-  }
-  for (const t of TYPES) {
-    out[t].m = new Float32Array(out[t].m);
-    out[t].c = new Float32Array(out[t].c);
-  }
-  return out;
+  if (monumentPleinAt(cx, cy, CELL)) inp.pleinen = monumentPleinen();
+  return { inp, oracle: { reserved: map.reservedAt ? (x, y) => map.reservedAt(x, y) : null, water: inWater || null } };
 }
+
+// Een cel uit de uitvoer van de kern: zonder de nagetoetste punten, zoals de oude cel eruit zag.
+function unpackCell(res) {
+  delete res.queries;
+  return res;
+}
+
+// (exported for scripts/world/hedge_audit.mjs: the cell's instances against the roads of the tiles)
+// De gewone bouw op de hoofdthread, met de orakels van de kaart ter plekke.
+export function generateCell(map, ci, cj, Q, full) {
+  const { inp, oracle } = gatherCell(map, ci, cj, Q, full);
+  return unpackCell(computeGrassCell(inp, oracle));
+}
+
+// De cel uit de worker klopt als de punten die de kern zonder orakel liet staan ook met de orakels vrij waren: een
+// geblokkeerd punt slaat toevalsgetallen over, dus een enkel verschil maakt de hele cel anders. Dan bouwen we hem gewoon.
+export function verifyCell(res, inp, oracle) {
+  const q = res.queries;
+  for (let k = 0; k < q.length; k += 3) {
+    const f = q[k + 2];
+    if ((f & 1) && oracle.reserved && oracle.reserved(q[k], q[k + 1])) return false;
+    if ((f & 2) && oracle.water && oracle.water(q[k], q[k + 1])) return false;
+  }
+  return true;
+}
+
+// De cellen die onderweg zijn: sleutel -> { full }. Een nieuwe kwaliteit of een gewist stuk grond laat het
+// antwoord vervallen (de sleutel verdwijnt), zodat een late cel nooit een nieuwere overschrijft.
+const pendingCells = new Map();
+export const cellStats = { worker: 0, redone: 0, sync: 0 };
+function requestCell(k, w, Q, near) {
+  const { inp, oracle } = gatherCell(map, w.i, w.j, Q, w.full);
+  const token = { full: w.full };
+  pendingCells.set(k, token);
+  runGeo('grassCell', inp, (res) => {
+    if (pendingCells.get(k) !== token) return;
+    pendingCells.delete(k);
+    if (!res) return;
+    let cell = res;
+    if (oracle && !verifyCell(res, inp, oracle)) { cell = computeGrassCell(inp, oracle); cellStats.redone++; } else cellStats.worker++;
+    cells.set(k, unpackCell(cell));
+    dirty = true;
+  }, near);
+}
+function dropPendingCells() { pendingCells.clear(); }
+
 
 // ---------------------------------------------------------------- module state
 
@@ -886,6 +787,7 @@ onSettingsChange((st) => {
     m.needsUpdate = true;
   }
   cells.clear();
+  dropPendingCells();
   dirty = true;
   lastCellKey = '';
 });
@@ -1205,6 +1107,12 @@ export const wantStats = { built: 0, reused: 0 };
 const KEY_OFF = 1 << 20, KEY_MUL = 1 << 21;
 const cellNum = (i, j) => (i + KEY_OFF) * KEY_MUL + (j + KEY_OFF);
 let wantCache = null;
+// Het laadscherm mag langer duren voor minder werk in het spel (besluit eigenaar 17-12, #1460): zolang de startbuurt warm
+// draait (world.bootWarming, main.js waitForStart) krijgt het verzamelen van cellen een ruimer budget en telt grassPending() mee
+// in de poort van die warm-up, zodat het gras rond de start er staat voordat het spel begint.
+const WARM_BUDGET_MS = 12;
+let bootWarming = false, deferred = false;
+export const grassPending = () => pendingCells.size + (deferred ? 1 : 0);
 
 function syncTufts(cam, dt) {
   const Q = quality;
@@ -1232,7 +1140,14 @@ function syncTufts(cam, dt) {
     const k = cellNum(w.i, w.j);
     const c = cells.get(k);
     if (c && (c.full || !w.full)) { w.cell = c; continue; }
-    if (performance.now() - t0 > 2.5 && w.d > 12) { pending = true; continue; }
+    // een cel die al onderweg is uit de worker (#1460): wachten; tot hij er is telt de halve cel die er misschien al ligt
+    const onderweg = pendingCells.get(k);
+    if (onderweg && (onderweg.full || !w.full)) { w.cell = c || null; continue; }
+    // de cel die er al is (een struikencel zonder gras) blijft staan tot de volle van de worker er is
+    if (c) w.cell = c;
+    const viaWorker = w.d > 12 && geoWorkerActive();
+    if (performance.now() - t0 > (bootWarming ? WARM_BUDGET_MS : 2.5) && w.d > 12) { pending = true; continue; }
+    if (viaWorker) { requestCell(k, w, Q, Math.max(0, 1 - w.d / outer)); if (cells.get(k)) w.cell = cells.get(k); continue; }
     const celT0 = performance.now();
     w.cell = generateCell(map, w.i, w.j, Q, w.full);
     const celMs = performance.now() - celT0;
@@ -1244,9 +1159,10 @@ function syncTufts(cam, dt) {
   if (cellChanged) {
     for (const k of cells.keys()) {
       const i = Math.floor(k / KEY_MUL) - KEY_OFF, j = k % KEY_MUL - KEY_OFF;
-      if (Math.hypot((i + 0.5) * CELL - cx, (j + 0.5) * CELL - cy) > outer + CELL * 3) cells.delete(k);
+      if (Math.hypot((i + 0.5) * CELL - cx, (j + 0.5) * CELL - cy) > outer + CELL * 3) { cells.delete(k); pendingCells.delete(k); }
     }
   }
+  deferred = pending;
   rebuildTimer -= dt;
   if (!dirty || (pending && rebuildTimer > 0)) return;
   rebuildTimer = 0.3;
@@ -1292,6 +1208,7 @@ function updatePushers(world) {
 export function updateGrass(dt, world, cam, drawDist) {
   if (!chunks) return;
   const p = world.streamFocus || hoofdspeler(world);
+  bootWarming = !!world.bootWarming;
   const gT0 = performance.now();
   syncChunks(p.x, p.y, drawDist);
   const gT1 = performance.now();
@@ -1312,9 +1229,9 @@ export function updateGrass(dt, world, cam, drawDist) {
 // Een stuk grond waar geen gras meer hoort (een akker van de boerderij, #415: map.reservedAt houdt het gras er voortaan weg): de al gemaakte
 // gras-cellen eronder worden weggegooid en komen zonder gras terug.
 export function wisGrasCellen(x0, y0, x1, y1) {
-  for (const k of [...cells.keys()]) {
+  for (const k of [...cells.keys(), ...pendingCells.keys()]) {
     const i = Math.floor(k / KEY_MUL) - KEY_OFF, j = k % KEY_MUL - KEY_OFF;
-    if ((i + 1) * CELL > x0 && i * CELL < x1 && (j + 1) * CELL > y0 && j * CELL < y1) cells.delete(k);
+    if ((i + 1) * CELL > x0 && i * CELL < x1 && (j + 1) * CELL > y0 && j * CELL < y1) { cells.delete(k); pendingCells.delete(k); }
   }
   dirty = true;
   lastCellKey = '';

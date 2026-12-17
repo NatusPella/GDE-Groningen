@@ -117,6 +117,17 @@ export function monumentPleinAt(x, y, pad = 0) {
   return null;
 }
 
+// Alle monumentpleinen als vlakke lijst x, y, straal (voor de graskern in de worker, grasscell.js); null als er geen is.
+let PLEINEN = null;
+export function monumentPleinen() {
+  if (PLEINEN === null) {
+    const l = [];
+    for (const z of HERITAGE_AREAS) if (z.plein) l.push(z.plein.at[0], z.plein.at[1], z.plein.radius);
+    PLEINEN = l;
+  }
+  return PLEINEN;
+}
+
 // Mag dit straatmeubilair-soort (furniture k) hier staan?
 export function monumentFurnitureAllowed(k, x, y) {
   const z = heritageAreaAt(x, y);

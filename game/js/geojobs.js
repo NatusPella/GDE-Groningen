@@ -51,7 +51,7 @@ const kindStat = (k) => geoStats.byKind[k] || (geoStats.byKind[k] = { n: 0, maxM
 // A set-up job goes first; otherwise the job the player can see now wins, and
 // at speed what lies ahead counts more than what lies behind. The near bonus
 // stays under one kind step, so a shore at the player's feet never beats a road.
-const KIND_PRIO = { roadPreload: 90, roadInit: 90, shoreInit: 80, roadGeo: 60, cityMerge: 50, terrain: 40, shore: 20 };
+const KIND_PRIO = { roadPreload: 90, roadInit: 90, shoreInit: 80, roadGeo: 60, cityMerge: 50, terrain: 40, grassCell: 35, shore: 20 };
 const NEAR_PRIO = 30;
 function priorityOf(kind, near) {
   const n = Number.isFinite(near) ? Math.max(0, Math.min(1, near)) : 0;

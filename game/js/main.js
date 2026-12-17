@@ -173,7 +173,7 @@ import { programWatch } from './programwatch.js';
 import { catalogPending, setPrewarmBig } from './scene3d/prewarm3d.js';
 import { checkFrame } from './blackframe.js';
 import { setCameraOverride } from './cinematics.js';
-import { setHoldGrass } from './grass.js';
+import { setHoldGrass, grassPending } from './grass.js';
 import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
@@ -582,7 +582,7 @@ function waitForStart(world, ready) {
       const sp = streamPending();
       // #1354: ook shaders, texturen, het verre LOD en de bevolking; S9: ook de tegels die nog niet binnen zijn (data) en de rijen die nog in de kaart moeten (colliders)
       let extraOpen = 0; near = 0; try { const rc = readyCounts(world); extraOpen = rc.data + rc.colliders + rc.gpu + rc.lod + rc.population; near = rc.near || 0; } catch (e) { extraOpen = 0; near = 0; }
-      const open = sp.buildings + sp.roads + prewarmPending() + extraOpen + (readyDone ? 0 : 1);
+      const open = sp.buildings + sp.roads + prewarmPending() + extraOpen + grassPending() + (readyDone ? 0 : 1);
       calm = open === 0 && slowRun === 0 ? calm + 1 : 0;
       // the real progress of the step: what is still to build against what there was, and the calm run at the end
       openStart = Math.max(openStart, open);

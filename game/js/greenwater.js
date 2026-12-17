@@ -263,6 +263,7 @@ export function waterTester(map, cx, cy, r) {
     }
     return inside ? waterIndexAt(map, x, y).inWater(x, y) : false;
   };
+  test.boxes = boxes; // de dozen als gegeven voor de graskern in de worker (grasscell.js, #1460)
   // Ligt de driehoek aantoonbaar helemaal onder water (#1534)? Het middelpunt staat in het water en geen rand van de index van de
   // tegel of van de stad raakt de doos om de driehoek: dan is het antwoord van test overal in die doos hetzelfde. De grote
   // meren van een groot vlak kostten zo miljoenen splitsingen tot op 1,5 m, om elk stukje daarna toch weg te laten.

@@ -10,6 +10,7 @@ import { structureArrays, overpassDeckArrays, structureTransfer } from './roadst
 import { shoreParts } from './quaywalls.js';
 import { adoptSideSpans } from './movablebridges.js';
 import { gridItems } from './spatialgrid.js';
+import { computeGrassCell, TYPES as GRASS_TYPES } from './grasscell.js';
 
 // Geometry jobs that run in the geometry worker (geoworker.js) or, as a
 // fallback, on the main thread (geojobs.js): data in, typed arrays out. Only
@@ -151,6 +152,15 @@ function terrain({ bounds, water }) {
   return { result: T, transfer: [T.positions.buffer, T.normals.buffer, ...T.tiles.map((t) => t.index.buffer)] };
 }
 
-export const KERNELS = { cityMerge, roadPreload, roadInit, roadGeo, shoreInit, shore, terrain };
+// --- grass cells (grasscell.js, grass.js): the tuft instances of one 10 m cell ---
+
+function grassCell(inp) {
+  const res = computeGrassCell(inp, null);
+  const transfer = [res.queries.buffer];
+  for (const t of GRASS_TYPES) transfer.push(res[t].m.buffer, res[t].c.buffer);
+  return { result: res, transfer };
+}
+
+export const KERNELS = { cityMerge, roadPreload, roadInit, roadGeo, shoreInit, shore, terrain, grassCell };
 registerKernels(KERNELS);
 export { geometryFromPlain };

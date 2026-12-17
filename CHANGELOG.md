@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Perf: de graspollen, bloemen en struiken van een cel van 10 m worden in de geometrie-worker uitgerekend (grasscell.js, kernel `grassCell`) en als Transferable teruggegeven, in plaats van op de hoofdthread; zonder worker of met `?noworker` draait dezelfde kern ter plekke en geeft dezelfde bytes. Het laadscherm wacht in de startbuurt tot het gras er staat (#1460).
 - De terreinknecht van de Euroborg (Siebe Lubbers) en de schipper van de Zwaluw (Wobbe Reitsma) hebben nu een eigen ingesproken stem, met Tammo en Tessa erbij (#1383).
 - Perf-harnas: de route-json van scripts/perf/routes.js bevat nu ook `watch` (shaderprogramma's na de start: voorbereid of pas bij het tekenen, programwatch.js), zodat een A/B-meting laat zien of een wijziging een programma pas bij het tekenen laat linken. Geen spelergedrag veranderd; renderen blijft lokaal per speler (Samen spelen).
 - Water: de wateroppervlakken binnen een cel van 400 m worden samen in één tekenopdracht getekend (waterbatch.js, `?perfoff=waterbatch` is het oude gedrag); ca. 13 draw calls minder langs het kanaal (a7), zelfde beeld (nog niet bekeken). Perf-harnas: PERF_DIAG toont materiaal- en programmawissels per frame (#1460). Samen spelen: lokaal per speler, elke speler tekent zijn eigen water.
