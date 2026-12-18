@@ -9,6 +9,7 @@ import { FLAGS } from './devflags.js';
 import { RAGE_CHOICES } from './roadragerules.js';
 import { SUBTITLE_CONTRASTS, TEXT_SIZES, SHAKE_STANDEN, SUBTITLE_VLAKKEN } from './a11ylogic.js';
 import { TAP_MODES } from './holdlatch.js';
+import { HUD_MARGE_KEUZES } from './hudlook.js';
 import { cleanHelpSetting } from './assist.js';
 import { cleanDifficulty, setActiveDifficulty, setActiveLevel, onDifficultyChange, toggleChoice } from './difficulty.js';
 import { READING_TIME_CHOICES } from './cardtime.js';
@@ -182,6 +183,7 @@ const BASE_DEFAULTS = {
   // ondertitels op wit-op-zwart met een zwaardere letter ('normaal' | 'hoog'), kaart- en meldingstekst ('normaal' | 'groot' | 'extragroot') en geen schermflitsen (a11y.js)
   subtitleContrast: 'normaal',
   textSize: 'normaal',
+  hudMarge: 'normaal', // #1617: de HUD van de schermrand af ('normaal' | 'ruim' | 'extra'), voor overscan en ultrabrede schermen
   reduceFlash: false,
   // 21-11, toegankelijkheid; alles lokaal per speler en nooit over het net (Samen spelen). Een oud bestand zonder deze sleutels valt op de
   // standaard terug, dus een versiesprong in savemigrate.js is niet nodig (settings_toegankelijk_test.mjs).
@@ -283,6 +285,7 @@ function load() {
     out.keyBinds = normalizeKeyBinds(out.keyBinds);
     out.padBinds = normalizePadBinds(out.padBinds);
     if (!SUBTITLE_CONTRASTS.includes(out.subtitleContrast)) out.subtitleContrast = DEFAULTS.subtitleContrast;
+    if (!HUD_MARGE_KEUZES.includes(out.hudMarge)) out.hudMarge = DEFAULTS.hudMarge;
     if (!hasKey(TEXT_SIZES, out.textSize)) out.textSize = DEFAULTS.textSize;
     if (!hasKey(SHAKE_STANDEN, out.screenShake)) out.screenShake = DEFAULTS.screenShake;
     if (!hasKey(SUBTITLE_VLAKKEN, out.subtitleVlak)) out.subtitleVlak = DEFAULTS.subtitleVlak;
@@ -444,7 +447,7 @@ const CHOICES = {
   touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
   vliegstand: ['volg', 'ontspannen', 'pittig'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS, voetbalIndeling: ['standaard', 'klassiek'],
-  onlineFiguur: ONLINE_FIGUREN,
+  onlineFiguur: ONLINE_FIGUREN, hudMarge: HUD_MARGE_KEUZES,
 };
 const KEYED = { textSize: TEXT_SIZES, screenShake: SHAKE_STANDEN, subtitleVlak: SUBTITLE_VLAKKEN, subtitleSize: SUBTITLE_SIZES, quality: QUALITY_PRESETS, drawDistance: VIEW_DISTANCES, worldDensity: DENSITIES };
 const RANGES = {
