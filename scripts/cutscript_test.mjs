@@ -2,7 +2,7 @@
 // scenes in game/js/cutscenes.js, on the real script lines of the opening:
 //   node scripts/cutscript_test.mjs
 import { readFileSync } from 'node:fs';
-import { compileScene, validateScene, resolveTime, fitCamera, fitAnchor, ACTOR_ANIMS, PROP_KINDS, shotPoints, roadPathDef } from '../game/js/cutscript.js';
+import { compileScene, validateScene, resolveTime, fitCamera, fitAnchor, ACTOR_ANIMS, PROP_KINDS, shotPoints, roadPathDef, laneOffsetFor } from '../game/js/cutscript.js';
 import { PROP_SOURCES, DECOR_KINDS, PLACEHOLDER_KINDS, VEHICLE_MODEL_NAMES, ANIMAL_KINDS, propKindIssue, TABLE_SIT } from '../game/js/cutscenemodels.js';
 import { ANIMS } from '../game/js/actoranim.js';
 import { openingActs, END_CARD, flatScene } from '../game/js/cutscenes.js';
@@ -377,6 +377,29 @@ ok(shotPoints({ sample() { throw new Error('x'); } }, anchor, 10).length === 0, 
   ok(p && Math.abs(p.props.car.at[1]) < 0.1, 'a parked car on a marked scene is put on the road', JSON.stringify(p && p.props.car.at));
   // without roads nothing changes
   ok(roadPathDef(def, { x: 0, y: 0, facing: 0, z: 0 }, { nearestRoadPoint: () => null }) === null, 'without road data the scene is left alone');
+}
+
+// #1514: voertuigen en fietsers rijden rechts van de middenlijn van een brede weg; geparkeerd staat een voertuig in zijn eigen rijstrook
+{
+  ok(laneOffsetFor(8, 'road', true) === 2, 'auto: een kwart van een weg van 8 m');
+  ok(laneOffsetFor(8, 'road', false) === 3.1, 'fietser: langs de rand van een weg van 8 m');
+  ok(laneOffsetFor(3.5, 'road', true) === 0 && laneOffsetFor(undefined, 'road', true) === 0, 'smalle weg of onbekende breedte: de middenlijn');
+  ok(laneOffsetFor(8, 'cycle', false) === 0 && laneOffsetFor(8, 'foot', false) === 0, 'fiets- en voetpad: de middenlijn');
+  const roads = [{ cat: 'road', width: 8, pts: [[-100, 0], [100, 0]] }];
+  const map = {
+    nearestRoadPoint(x, y) { const c = Math.max(-100, Math.min(100, x)); return { x: c, y: 0, d: Math.abs(y), road: roads[0] }; },
+    roadsNear() { return roads; },
+  };
+  const at = { x: 0, y: 0, facing: 0, z: 0 };
+  const rit = { id: 'baan', duration: 18, actors: {}, props: { auto: { kind: 'auto', at: [0, 0, 0], face: 0, road: true }, fiets: { kind: 'fiets', at: [0, 0, 0], face: 0, road: 'cycle' } },
+    cues: [{ t: 0, prop: 'auto', path: [[0, 0], [60, 0]], speed: 5 }, { t: 0, prop: 'fiets', path: [[0, 0], [60, 0]], speed: 5 }], shots: [{ t: 0, shot: 'cut', at: [5, 5, 1.6], look: 'auto' }] };
+  const r = roadPathDef(rit, at, map, { duration: 18 });
+  const auto = r.cues.find((c) => c.prop === 'auto' && c.path), fiets = r.cues.find((c) => c.prop === 'fiets' && c.path);
+  // facing 0: f = oost = looprichting; rechts van de looprichting is naar het zuiden (y negatief), in de scène s negatief
+  ok(auto.path.every((q) => Math.abs(q[1] + 2) < 0.01), 'de auto rijdt 2 m rechts van de middenlijn', JSON.stringify(auto.path.slice(0, 2)));
+  ok(fiets.path.every((q) => Math.abs(q[1] + 3.1) < 0.01), 'de fietser rijdt 3,1 m rechts van de middenlijn');
+  const geparkeerd = roadPathDef({ id: 'geparkeerd', duration: 4, actors: {}, props: { auto: { kind: 'auto', at: [8, 4.5, 0], road: true } }, shots: [{ t: 0, shot: 'cut', at: [5, 0, 1.6], look: 'auto' }] }, at, map);
+  ok(geparkeerd && Math.abs(geparkeerd.props.auto.at[1] - 2) < 0.01, 'een geparkeerde auto aan de linkerkant van de weg staat 2 m links van de middenlijn', JSON.stringify(geparkeerd && geparkeerd.props.auto.at));
 }
 
 // cutscene props come from the world's registers (#136): no placeholder vehicles or animals
