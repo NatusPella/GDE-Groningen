@@ -5,6 +5,7 @@
 // mcpu (hoofdthread uit de threadsampler), draws; daarna het gepaarde verschil per ronde t.o.v. de eerste build.
 //   node scripts/perf/abroutes.mjs --builds=base:<gamemap>,nieuw:<gamemap>[|vlag+vlag] [--routes=a7,spoor] [--stand=ultra|hoog] [--rounds=3]
 //        [--dur=20000] [--out=<map>] [--tag=ab1] [--gpupass] [--resolutie=1] [--extra=sleutel:waarde,...] [--wacht=30] [--slot=<lockbestand>]
+// build-vlag off=<stap>/<stap>: perfoff-stappen uit voor alleen die build; set=<sleutel:waarde>/...: instelling erbij voor alleen die build.
 // --gpupass: GPU-tijd per pass (PERF_GPUPASS, scripts/perf/routes.js) in plaats van de rAF-query; per pass een tabel.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +39,10 @@ async function once(b, round) {
     const env = { ...process.env, PERF_OUT: OUT, PERF_ONLY: ROUTES, PERF_DUR: arg('dur', '20000'), PERF_SIM: '0', GDE_GAME_DIR: b.dir, PERF_PROFILE_DIR: path.resolve('.scr/prof') };
     if (electron) env.ELECTRON_EXE = electron;
     if (vlag('gpupass')) { env.PERF_GPUPASS = '1'; env.PERF_NOGPU = '1'; }
-    const extra = [`--window-size=1920x1080`, `--preset=${preset}`, ...b.flags.map((f) => `--${f}`)];
+    // een vlag off=<naam>/<naam> zet die perfoff-stappen uit (PERF_OFF_INIT) voor alleen deze build: zelfde stage, A/B op een stap
+    const offs = b.flags.filter((f) => f.startsWith('off=')).map((f) => f.slice(4).replace(/\//g, '+'));
+    if (offs.length) env.PERF_OFF_INIT = offs.join('+');
+    const extra = [`--window-size=1920x1080`, `--preset=${preset}${b.flags.filter((f) => f.startsWith('set=')).map((f) => ',' + f.slice(4).replace(/\//g, ',')).join('')}`, ...b.flags.filter((f) => !f.startsWith('off=') && !f.startsWith('set=')).map((f) => `--${f}`)];
     await new Promise((res) => { const c = spawn(process.execPath, [path.join(HERE, 'run.mjs'), naam, ...extra], { env, stdio: ['ignore', 'ignore', 'inherit'] }); c.on('exit', res); c.on('error', () => res(-1)); });
   } finally { geef(); }
   const p = path.join(OUT, `${naam}.json`);
