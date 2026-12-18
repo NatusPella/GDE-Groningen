@@ -152,7 +152,11 @@ export function boatShoreDepth(map, v, x, y, angle) {
 // volle snelheid doorrijden: op het land is de afstand tot de wal overal gelijk,
 // dus `boatShoreDepth` veranderde niet en elke stap leek toegestaan. De speler
 // verdween dan onder de grond.
-export function keepBoatOffShore(map, v, px, py, pa) {
+//
+// (#1699) `glideOk` staat standaard aan (speler en racetegenstanders). De zelfvarende boten (updateBoatAI) zetten hem uit: een wandel-AI
+// die langs een wal schampt moest vroeger stoppen en een nieuw doel kiezen; met glijden bleef hij onder de wal doorkruipen
+// (snelheid x cosinus per stap, geen botsing, dus geen nieuw doel) en kwamen binnenvaartschepen in de Reitdiephaven niet meer weg (barge_test).
+export function keepBoatOffShore(map, v, px, py, pa, glideOk = true) {
   const before = boatShoreDepth(map, v, px, py, pa);
   const wasWet = waterClearance(map, px, py, 1) >= 0;
   const ok = (x, y, a) => {
@@ -166,7 +170,7 @@ export function keepBoatOffShore(map, v, px, py, pa) {
   // vooruit diept de romp verder de oeverband in. Glijd dan langs de wal: haal van de stap het deel weg dat de wal in gaat (de helling
   // van de oeverdiepte op de plek waar de boot heen wil) en neem de rest; de neus draait zacht mee, zodat een schampende boot zijn vaart houdt.
   const mx = nx - px, my = ny - py;
-  if (mx || my) {
+  if (glideOk && (mx || my)) {
     const h = 0.3, fd = (x, y) => boatShoreDepth(map, v, x, y, na);
     const gx = fd(nx + h, ny) - fd(nx - h, ny), gy = fd(nx, ny + h) - fd(nx, ny - h), gl = Math.hypot(gx, gy);
     if (gl > 1e-6) {
@@ -186,6 +190,7 @@ export function keepBoatOffShore(map, v, px, py, pa) {
     // #1460: een draai op de plek (alleen de hoek verandert) is geen botsing; anders keerde drivePlayerBoat de snelheid om en stuiterde een boot langs de kade
     if (ok(x, y, a)) {
       if (x === px && y === py) { v.x = x; v.y = y; v.angle = a; v.speed *= 0.92; return a !== pa; }
+      if (!glideOk) { v.x = x; v.y = y; v.angle = a; v.speed *= 0.92; return true; }
       return glide(map, v, px, py, x, y, a, boatShoreDepth(map, v, x, y, a));
     }
   }
