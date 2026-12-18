@@ -81,6 +81,15 @@ export function lookFromAppearance(a, partIds) {
   if (L.scarf) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
   if (L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
   else if (L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
+  // sieraden en kleine kleding (#1611): wat de speler koopt komt als kledingdeel op het lijf (modularwear.js)
+  if (!cop) {
+    const acc = L.acc || {};
+    if (acc.j) { extras.push('ketting'); wearParams.ketting = { kind: acc.j[0], color: acc.j[1] }; }
+    if (acc.w) { extras.push('polsband'); wearParams.polsband = { kind: acc.w[0], color: acc.w[1] }; }
+    if (acc.h) { extras.push('handschoen'); wearParams.handschoen = { kind: acc.h[0], color: acc.h[1] }; }
+    if (L.socks != null || L.guard != null) { extras.push('kousen'); wearParams.kousen = { socks: L.socks, guard: L.guard }; }
+    if (L.captain != null) { extras.push('aanvoerdersband'); wearParams.aanvoerdersband = { color: L.captain }; }
+  }
   // de hoed van de look gaat voor (een uitgeklede Tammo draagt zijn pet niet); zonder look.hat draagt Tammo zijn eigen pet
   // personen uit een zaad (a.vary) krijgen een eigen kop: haarkleur, huidtint (a.skinVary), kaal, baard, uitdrukking en gezichtsvorm
   const vary = !!a.vary && !cop, sd = a.seed ?? 1;
@@ -96,6 +105,9 @@ export function lookFromAppearance(a, partIds) {
     if (!female && !old && style === 'default' && hashf(sd, 76) < 0.06) hairColor = skinColor;   // kaal: het haar in de kleur van de huid
     const wantBeard = L.facial === 'beard' || L.facial === 'moustache' || L.facial === 'goatee' || (!female && (a.role || !a.look) && L.age !== 'child' && hashf(sd, 77) < 0.17);
     if (wantBeard && !female) { const kind = L.facial === 'moustache' ? 'snor' : L.facial === 'goatee' ? 'sik' : hashf(sd, 78) < 0.55 ? 'baard' : hashf(sd, 78) < 0.8 ? 'snor' : 'sik'; extras.push('baard'); wearParams.baard = { kind, color: hairColor }; }
+  }
+  if (!vary && !cop && (L.facial === 'beard' || L.facial === 'moustache' || L.facial === 'goatee' || L.facial === 'stubble')) {
+    extras.push('baard'); wearParams.baard = { kind: L.facial === 'moustache' ? 'snor' : L.facial === 'goatee' ? 'sik' : L.facial === 'stubble' ? 'stoppels' : 'baard', color: hairColor };
   }
   const hat = 'hat' in L && !cop ? L.hat : a.character === 'tammo' ? 'tammo' : cop ? 'police' : L.hat;
   return {

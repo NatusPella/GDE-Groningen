@@ -24,6 +24,11 @@ export const WEAR_REGISTER = {
   sjaal: { nl: 'Sjaal', slot: 'romp', params: true, norm: { tris: [30, 330], kleuren: 1, eisen: ['band om de nek op het lijf', 'slip over de borst', 'gestreept in twee kleuren (stadssjaal) met p.stripe'] } },
   rugzak: { nl: 'Rugzak', slot: 'romp', params: true, norm: { tris: [40, 200], kleuren: 2, eisen: ['bak op de rug', 'schouderbanden over beide schouders'] } },
   schoudertas: { nl: 'Schoudertas', slot: 'romp', params: true, norm: { tris: [40, 200], kleuren: 2, eisen: ['tas op de heup', 'band schuin over de borst'] } },
+  ketting: { nl: 'Ketting, parels of hanger', slot: 'romp', params: true, norm: { tris: [20, 260], kleuren: 1, eisen: ['band of rij kralen om de nek op het lijf', 'hanger voor op de borst bij kind pendant'] } },
+  polsband: { nl: 'Horloge of armband', slot: 'romp', params: true, norm: { tris: [20, 160], kleuren: 1, eisen: ['band om de linkerpols op de stof', 'wijzerplaat bij kind watch'] } },
+  handschoen: { nl: 'Handschoenen', slot: 'romp', params: true, norm: { tris: [20, 160], kleuren: 1, eisen: ['manchet om beide polsen', 'blok over elke hand'] } },
+  kousen: { nl: 'Kousen en scheenbeschermers', slot: 'benen', params: true, norm: { tris: [20, 320], kleuren: 1, eisen: ['kous om beide onderbenen', 'scheenbeschermer voor op het scheenbeen'] } },
+  aanvoerdersband: { nl: 'Aanvoerdersband', slot: 'romp', params: true, norm: { tris: [20, 120], kleuren: 1, eisen: ['band om de linkerbovenarm', 'kleur van de band zichtbaar'] } },
   baard: { nl: 'Baard of snor', slot: 'hoofd', params: true, norm: { tris: [20, 160], kleuren: 1, eisen: ['snor boven de mond', 'baard rond kin en kaken', 'kleur van het haar'] } },
   voetbalshirt: {
     nl: 'Voetbalshirt (patroon, rugnummer, sponsor)', slot: 'romp', params: true,
@@ -325,13 +330,74 @@ function baard(ctx, p) {
   if (!f) return B;
   const [mx, my, mz] = f.mouth, ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], fx = f.eyes[0].x - 0.012;
   box(B, [fx - 0.001, my + 0.013, mz], [0.006, 0.005, 0.03], ax, color, h);   // snor
+  if (kind === 'stoppels') { box(B, [fx - 0.012, my - 0.018, mz], [0.006, 0.026, 0.05], ax, color, h); return B; }   // schaduw van drie dagen op kin en kaak
   if (kind === 'snor') return B;
   box(B, [fx - 0.014, my - 0.03, mz], [0.01, 0.02, kind === 'sik' ? 0.016 : 0.03], ax, color, h);   // kin
   if (kind === 'baard') for (const s of [-1, 1]) box(B, [fx - 0.04, my - 0.012, mz + s * 0.056], [0.032, 0.034, 0.007], ax, color, h);   // kaken
   return B;
 }
 
-const BUILDERS = { baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
+// sieraden en kleine kleding die het pack mist (#1611): wat je koopt zie je op het figuur. Alles hangt aan een bot, geen extra draw call.
+// ketting: p.kind 'chain' | 'pearls' | 'beads' | 'pendant', p.color
+function ketting(ctx, p) {
+  const B = builder(), nk = ctx.bone('Neck'), kind = (p && p.kind) || 'chain', color = p && Number.isFinite(p.color) ? p.color : 0xd4af37;
+  const c = [nk.p[0], nk.p[1] - 0.01, nk.p[2]];
+  const radii = ctx.profile(c, [0, 1, 0], 12, ['hoofd', 'romp'], ['Neck', 'Head', 'Chest']).map((r) => Math.min(r, 0.1));
+  if (kind === 'pearls' || kind === 'beads') {
+    const n = 12, [u, v] = basis([0, 1, 0]), s = kind === 'pearls' ? 0.009 : 0.007;
+    for (let k = 0; k < n; k++) { const t = (k / n) * Math.PI * 2, r = radii[k] + 0.014; box(B, add(c, add(mul(u, Math.cos(t) * r), mul(v, Math.sin(t) * r))), [s, s, s], AX3, kind === 'beads' && k % 3 === 1 ? 0xe8e6de : color, nk.i); }
+  } else band(B, c, [0, 1, 0], radii, kind === 'chain' ? 0.012 : 0.008, 0.012, 0.004, color, nk.i);
+  if (kind === 'pendant') {
+    const ch = ctx.bone('Chest'), front = ctx.surface([ch.p[0] - 0.15, ch.p[1] + 0.1, ch.p[2]], [1, 0, 0], ['romp']);
+    box(B, [front[0] + 0.012, ch.p[1] + 0.1, ch.p[2]], [0.008, 0.016, 0.014], AX3, color, ch.i);
+  }
+  return B;
+}
+// polsband: horloge, armband of polsbandje om de linkerpols; p.kind 'watch' | 'bracelet' | 'band', p.color
+function polsband(ctx, p) {
+  const B = builder(), lo = ctx.bone('LowerArmL'), wr = ctx.bone('WristL'), kind = (p && p.kind) || 'band', color = p && Number.isFinite(p.color) ? p.color : 0x2a2a2e;
+  const as = sub(wr.p, lo.p), c = add(lo.p, mul(as, 0.88));
+  const radii = ctx.profile(c, as, 10, ['romp'], ['LowerArmL', 'WristL']).map((r) => Math.min(r, 0.07));
+  band(B, c, as, radii, kind === 'band' ? 0.03 : 0.018, 0.003, 0.006, color, lo.i);
+  if (kind === 'watch') box(B, [c[0], c[1] + Math.max(...radii) + 0.01, c[2]], [0.014, 0.005, 0.014], AX3, 0xcfd3d8, lo.i);
+  return B;
+}
+// handschoenen: een manchet om elke pols en een blok over de hand; p.kind 'glove' | 'work' | 'garden' | 'keeperglove', p.color
+function handschoen(ctx, p) {
+  const B = builder(), color = p && Number.isFinite(p.color) ? p.color : 0x2a2a2e, big = p && p.kind === 'keeperglove';
+  for (const sd of ['L', 'R']) {
+    const lo = ctx.bone('LowerArm' + sd), wr = ctx.bone('Wrist' + sd), as = sub(wr.p, lo.p), a = norm(as), c = add(lo.p, mul(as, 0.93));
+    const radii = ctx.profile(c, as, 10, ['romp'], ['LowerArm' + sd, 'Wrist' + sd]).map((r) => Math.min(r, 0.07));
+    band(B, c, as, radii, 0.04, 0.004, 0.008, color, lo.i);
+    const [u, v] = basis(a), hc = add(wr.p, mul(a, big ? 0.05 : 0.04)), h = big ? [0.05, 0.04, 0.018] : [0.045, 0.034, 0.014];
+    box(B, hc, h, [a, u, v], color, wr.i);
+  }
+  return B;
+}
+// kousen en scheenbeschermers (voetbal): een kous om elk onderbeen, de beschermer als plaat op het scheenbeen; p.socks, p.guard
+function kousen(ctx, p) {
+  const B = builder(), socks = p && Number.isFinite(p.socks) ? p.socks : null, guard = p && Number.isFinite(p.guard) ? p.guard : null;
+  for (const sd of ['L', 'R']) {
+    const kn = ctx.bone('LowerLeg' + sd), ft = ctx.bone('Foot' + sd), as = sub(ft.p, kn.p), c = add(kn.p, mul(as, 0.5));
+    if (socks != null) {
+      const radii = ctx.profile(c, as, 10, ['benen'], ['LowerLeg' + sd, 'Foot' + sd]).map((r) => Math.min(r, 0.09));
+      band(B, c, as, radii, Math.abs(as[1]) * 0.8, 0.003, 0.008, socks, kn.i);
+    }
+    if (guard != null) {
+      const front = ctx.surface([c[0] - 0.15, c[1], c[2]], [1, 0, 0], ['benen']);
+      box(B, [front[0] + (socks != null ? 0.012 : 0.004), c[1], c[2]], [0.005, Math.abs(as[1]) * 0.3, 0.032], AX3, guard, kn.i);
+    }
+  }
+  return B;
+}
+// aanvoerdersband om de linkerbovenarm; p.color
+function aanvoerdersband(ctx, p) {
+  const B = builder(), up = ctx.bone('UpperArmL'), lo = ctx.bone('LowerArmL'), as = sub(lo.p, up.p), c = add(up.p, mul(as, 0.55)), color = p && Number.isFinite(p.color) ? p.color : 0xe8c32a;
+  band(B, c, as, ctx.profile(c, as, 12, ['romp'], ['UpperArmL', 'LowerArmL']), 0.05, 0.004, 0.008, color, up.i);
+  return B;
+}
+
+const BUILDERS = { ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
 export function buildWear(id, ctx, params = null) {
   const f = BUILDERS[id];
   if (!f || !WEAR_REGISTER[id]) return null;

@@ -10,6 +10,7 @@ const C = await import('../game/js/clothing.js');
 const D = await import('../game/js/clothingdata.js');
 const H = await import('../game/js/clothinghair.js');
 const P = await import('../game/js/models3d_people.js');
+const W = await import('../game/js/modularwear.js');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 
 let fails = 0, n = 0;
@@ -41,6 +42,19 @@ for (const style of H.HAIR_STYLE_IDS) for (const ch of ['tammo', 'anita']) {
   ok(valid(look, ch === 'anita' ? 'vrouw' : 'man') && look.hair === 0x5a3d26, `${ch}: kapsel ${style} met kleur`);
 }
 ok(lookOf('tammo', { hair: 'mohawk.groen' }).parts.hoofd === 'Punk_Head', 'een hanenkam uit de kapper is een hanenkam');
+// elk winkelstuk is te zien (#1611): de look of de onderdelenlijst verandert t.o.v. een figuur zonder dat stuk
+{
+  const bare = {};
+  for (const ch of ['tammo', 'anita']) bare[ch] = JSON.stringify(lookOf(ch, {}));
+  for (const it of D.ITEMS) {
+    if (it.npc || ['shoes', 'top', 'bottom', 'hat', 'glasses', 'outer', 'dress', 'back', 'neck'].includes(it.slot)) continue;
+    for (const ch of ['tammo', 'anita']) {
+      const look = lookOf(ch, { [it.slot]: D.pieceId(it.id, it.colors[0]) });
+      ok(look && JSON.stringify(look) !== bare[ch], `${ch}: ${it.id} (${it.slot}/${it.kind}) verandert de look of de onderdelenlijst`);
+      if (look && look.wear) for (const id of look.wear) ok(W.wearIds().includes(id), `${it.id}: kledingdeel ${id} bestaat`);
+    }
+  }
+}
 // pet: Tammo's eigen pet en een gewone pet
 ok(lookOf('tammo', {}).cap === null, 'Tammo zonder hoed in de kast: geen pet (de look gaat voor, personages 2)');
 ok(L.lookFromAppearance({ character: 'tammo', variant: 'male', seed: 1, skin: 0xd9a47a, cap: 0xc8621e }, M.modularPartIds()).cap === 'tammo', 'Tammo zonder look: zijn eigen pet (de basislook)');
