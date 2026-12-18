@@ -742,6 +742,46 @@
       "beelden": 420
     },
     {
+      "id": "regie-a4-m18-8",
+      "titel": "Akte 4: M18.8 (de gang, camera's en serverdeur)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M18.8",
+      "beelden": 420
+    },
+    {
+      "id": "regie-a4-m18-9",
+      "titel": "Akte 4: M18.9 (de gang met de manager)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "M18.9",
+      "beelden": 420
+    },
+    {
+      "id": "regie-h7-rotonde",
+      "titel": "H7: de rotonde bij Leek",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h7-rotonde",
+      "beelden": 420
+    },
+    {
+      "id": "regie-h7-pannenkoekenschip",
+      "titel": "H7: de kade van het Leekstermeer",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h7-pannenkoekenschip",
+      "beelden": 420
+    },
+    {
+      "id": "regie-h7-houtwal",
+      "titel": "H7: het bankje bij de houtwal (Niekerk)",
+      "soort": "regiescene",
+      "plek": "scene",
+      "regie": "h7-houtwal",
+      "beelden": 420
+    },
+    {
       "id": "regie-a4-m19-intro",
       "titel": "Akte 4: M19 intro",
       "soort": "regiescene",
