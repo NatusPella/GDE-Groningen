@@ -1,0 +1,653 @@
+{
+ "beloning": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "beloningkaart": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopbijbaan.js"
+  ]
+ },
+ "beppe": {
+  "bewaking": "host",
+  "stuurt": [
+   "beppe_binnen.js"
+  ]
+ },
+ "bezig": {
+  "bewaking": "host",
+  "stuurt": [
+   "boerderijgast.js",
+   "coopbezig.js",
+   "coopgast.js"
+  ]
+ },
+ "bezigvan": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopbezig.js"
+  ]
+ },
+ "bezit": {
+  "bewaking": "handler",
+  "stuurt": [
+   "bezitnet.js"
+  ]
+ },
+ "bezorg": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopbezit.js"
+  ]
+ },
+ "bezorgweg": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopbezit.js"
+  ]
+ },
+ "bijbaan": {
+  "bewaking": "handler",
+  "stuurt": [
+   "coopbijbaan.js"
+  ]
+ },
+ "bijbaangast": {
+  "bewaking": "handler",
+  "stuurt": [
+   "coopbijbaan.js"
+  ]
+ },
+ "bijgroep": {
+  "bewaking": "handler",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "boeropen": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "brug": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopduel.js"
+  ]
+ },
+ "bus": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "club": {
+  "bewaking": "handler",
+  "stuurt": [
+   "voetbalclubnet.js"
+  ]
+ },
+ "crew": {
+  "bewaking": "handler",
+  "stuurt": [
+   "loopbaansamennet.js"
+  ]
+ },
+ "cut": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopcut.js"
+  ]
+ },
+ "cutdeel": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopcut.js"
+  ]
+ },
+ "cutend": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopcut.js"
+  ]
+ },
+ "cuttijd": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopcut.js"
+  ]
+ },
+ "cutvervang": {
+  "bewaking": "gast",
+  "stuurt": [
+   "cutscenehost.js"
+  ]
+ },
+ "dienst": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "dienstvan": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "doel": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "duelpose": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopduelvoertuig.js"
+  ]
+ },
+ "figuur": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "figuurNee": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "flits": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "gebruik": {
+  "bewaking": "host",
+  "stuurt": []
+ },
+ "gepakt": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "handel": {
+  "bewaking": "handler",
+  "stuurt": [
+   "loopbaanhandelnet.js"
+  ]
+ },
+ "hash": {
+  "bewaking": "gast",
+  "stuurt": [
+   "net/desync.js"
+  ]
+ },
+ "hek": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "helptijd": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "huizen": {
+  "bewaking": "host",
+  "stuurt": [
+   "coophuizen.js"
+  ]
+ },
+ "huizenlijst": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coophuizen.js"
+  ]
+ },
+ "inbraak": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerinbraak.js"
+  ]
+ },
+ "kickafwijs": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "klap": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayerfeel.js"
+  ]
+ },
+ "klok": {
+  "bewaking": "gast",
+  "stuurt": [
+   "net/speelklok.js"
+  ]
+ },
+ "meedoen": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopglue.js",
+   "coopnet.js"
+  ]
+ },
+ "meedoenantwoord": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "meedoenterug": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "meedoenwacht": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "melding": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopbezit.js",
+   "coophostwisselnet.js",
+   "coopnet.js"
+  ]
+ },
+ "missie": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js",
+   "coopworld.js"
+  ]
+ },
+ "missiegast": {
+  "bewaking": "handler",
+  "stuurt": [
+   "coopmissie.js"
+  ]
+ },
+ "moeilijkheidverzoek": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "neer": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopgastneer.js"
+  ]
+ },
+ "omver": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "opgestaan": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopgastneer.js"
+  ]
+ },
+ "oppak": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "outfit": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "outfits": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopplayers.js"
+  ]
+ },
+ "overspoten": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js",
+   "multiplayerwanted.js"
+  ]
+ },
+ "overspuit": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js",
+   "multiplayerwanted.js"
+  ]
+ },
+ "paneel": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopgast.js"
+  ]
+ },
+ "passief": {
+  "bewaking": "host",
+  "stuurt": [
+   "cooppvp.js"
+  ]
+ },
+ "passiefvan": {
+  "bewaking": "gast",
+  "stuurt": [
+   "cooppvp.js"
+  ]
+ },
+ "ping": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js",
+   "partnerhud.js"
+  ]
+ },
+ "politiedruk": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerwanted.js"
+  ]
+ },
+ "pvpdood": {
+  "bewaking": "handler",
+  "stuurt": [
+   "cooppvp.js"
+  ]
+ },
+ "raak": {
+  "bewaking": "gast",
+  "stuurt": [
+   "combatfeel.js"
+  ]
+ },
+ "reis": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerreis.js"
+  ]
+ },
+ "reisok": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayerreis.js"
+  ]
+ },
+ "rijbonus": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayerfeel.js"
+  ]
+ },
+ "scene": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js",
+   "coopworld.js"
+  ]
+ },
+ "schade": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js",
+   "cooppvp.js",
+   "multiplayerpvpwereld.js"
+  ]
+ },
+ "sorry": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayersorry.js"
+  ]
+ },
+ "sorryant": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayersorry.js"
+  ]
+ },
+ "spelers": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopplayers.js"
+  ]
+ },
+ "startverzoek": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "stem": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopgroep.js"
+  ]
+ },
+ "stemantwoord": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopgroep.js"
+  ]
+ },
+ "stemuitslag": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopgroep.js"
+  ]
+ },
+ "stemverzoek": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopgroep.js"
+  ]
+ },
+ "stopverzoek": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "toeschouwer": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "trein": {
+  "bewaking": "beide",
+  "stuurt": [
+   "coopnet.js",
+   "cooptrein.js",
+   "treindienststart.js",
+   "treinrijders.js"
+  ]
+ },
+ "treinhud": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "trek": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "uitkijk": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js",
+   "inbraakuitkijk.js"
+  ]
+ },
+ "uitkijkant": {
+  "bewaking": "gast",
+  "stuurt": [
+   "inbraakuitkijk.js"
+  ]
+ },
+ "uitslag": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "verhaalstap": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "verkeersboete": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "vermom": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js",
+   "multiplayerwanted.js"
+  ]
+ },
+ "vk": {
+  "bewaking": "handler",
+  "stuurt": [
+   "vrachtkonvooi.js",
+   "vrachtkonvooinet.js"
+  ]
+ },
+ "vlieg": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "vliegvan": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "wacht": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coophold.js",
+   "coopnet.js"
+  ]
+ },
+ "wachtverder": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "wapen": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopwapen.js"
+  ]
+ },
+ "wapenop": {
+  "bewaking": "gast",
+  "stuurt": [
+   "policedrop.js"
+  ]
+ },
+ "wed": {
+  "bewaking": "handler",
+  "stuurt": [
+   "botsautowedstrijd.js",
+   "coopwedstrijdbaan.js",
+   "coopwedstrijdpunt.js",
+   "coopwedstrijdscore.js",
+   "coopwedstrijdtijd.js",
+   "multiplayerwedstrijd.js",
+   "padelmatch.js",
+   "voetbalmatch.js"
+  ]
+ },
+ "wedgast": {
+  "bewaking": "handler",
+  "stuurt": [
+   "multiplayerpvpwereld.js",
+   "multiplayerwedstrijd.js"
+  ]
+ },
+ "weer": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coophostwisselnet.js",
+   "coopweer.js"
+  ]
+ },
+ "weg": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js",
+   "net/hub.js"
+  ]
+ },
+ "wiel": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "wielvraag": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "wissel": {
+  "bewaking": "host",
+  "stuurt": [
+   "voertuigwissel.js"
+  ]
+ },
+ "zender": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "zin": {
+  "bewaking": "gast",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ },
+ "zit": {
+  "bewaking": "host",
+  "stuurt": [
+   "coopnet.js"
+  ]
+ }
+}
