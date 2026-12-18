@@ -925,7 +925,7 @@ function followRoute(map, startW, heading, length, step, drivable) {
   if (!oriented) return null;
   let road = oriented.road, roadSrc = oriented.src, seg = oriented.start.seg, t = oriented.start.t;
   let headingNow = heading;
-  const out = [{ x: oriented.start.x, y: oriented.start.y }];
+  const out = [{ x: oriented.start.x, y: oriented.start.y, rw: road.width, rc: road.cat }];
   let travelled = 0, guard = 0;
   while (travelled < length - 1e-6 && guard++ < 2000) {
     const pts = road.pts;
@@ -936,7 +936,7 @@ function followRoute(map, startW, heading, length, step, drivable) {
       const want = Math.min(step, length - travelled, remain);
       t += want / segLen;
       travelled += want;
-      out.push({ x: ax + dx * t, y: ay + dy * t });
+      out.push({ x: ax + dx * t, y: ay + dy * t, rw: road.width, rc: road.cat });
       headingNow = { x: dx / segLen, y: dy / segLen };
     } else if (seg + 1 < pts.length - 1) {
       seg += 1; t = 0;
@@ -962,12 +962,35 @@ function snapRoute(map, world, drivable, step = 2.5) {
       const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n;
       const rp = map.nearestRoadPoint(x, y, 60, drivable);
       if (!rp) continue;
-      const q = { x: rp.x, y: rp.y };
+      const q = { x: rp.x, y: rp.y, rw: rp.road && rp.road.width, rc: rp.road && rp.road.cat };
       const prev = out[out.length - 1];
       if (!prev || Math.hypot(q.x - prev.x, q.y - prev.y) > 0.5) out.push(q);
     }
   }
   return out.length >= 2 ? out : null;
+}
+
+// #1514: een voertuig of fietser in een scène rijdt niet over de middenlijn van de weg (met een fietser midden op de rijbaan) maar rechts
+// van de middenlijn, zoals het verkeer in het spel: een auto op een rijstrook (een kwart van de wegbreedte), een fietser langs de rand van
+// een autoweg. Op een fiets- of voetpad, op een smalle weg (onder 4,5 m) of zonder bekende breedte blijft het de middenlijn. Het punt
+// schuift loodrecht op de looprichting (gemiddelde van de twee buursegmenten), nooit verder dan de halve weg min een marge.
+export function laneOffsetFor(width, cat, drivable) {
+  if (!(width >= 4.5) || cat === 'foot' || cat === 'cycle') return 0;
+  const half = width / 2;
+  return drivable ? Math.min(half - 1.2, Math.max(1.2, width / 4)) : Math.max(0, half - 0.9);
+}
+function laneShift(pts, drivable) {
+  if (!pts || pts.length < 2) return pts;
+  const n = pts.length;
+  return pts.map((q, i) => {
+    const off = laneOffsetFor(q.rw, q.rc, drivable);
+    if (!off) return q;
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+    if (l < 1e-6) return q;
+    // rechts van de rijrichting in wereldcoördinaten: (dy, -dx) (x oost, y noord)
+    return { x: q.x + (dy / l) * off, y: q.y - (dx / l) * off, rw: q.rw, rc: q.rc };
+  });
 }
 
 // Returns a new def with the road-bound props (and their passengers, followers and riders) on the
@@ -1004,7 +1027,16 @@ export function roadPathDef(def, at, map, opts = {}) {
       const w = toW(p.at[0], p.at[1]);
       const rp = map.nearestRoadPoint(w.x, w.y, 40, drivable);
       if (rp && Math.hypot(rp.x - w.x, rp.y - w.y) < 25) {
-        const l = toL(rp.x, rp.y);
+        // #1514: een geparkeerd voertuig staat in zijn rijstrook, aan de kant waar de scène hem zette, niet op de middenlijn
+        // (daar stond de verhuisauto half in de gevel of in het verkeer van de andere kant)
+        let px = rp.x, py = rp.y;
+        const off = laneOffsetFor(rp.road && rp.road.width, rp.road && rp.road.cat, drivable);
+        const rc = off ? roadClosest(rp.road, rp.x, rp.y) : null;
+        if (rc) {
+          const side = (w.x - rp.x) * rc.dir.y - (w.y - rp.y) * rc.dir.x >= 0 ? 1 : -1;   // 1 = rechts van de looprichting
+          px += rc.dir.y * off * side; py -= rc.dir.x * off * side;
+        }
+        const l = toL(px, py);
         p.at[0] = round2(l.f); p.at[1] = round2(l.s);
         roadDone.add(id);
         changed = true;
@@ -1027,6 +1059,7 @@ export function roadPathDef(def, at, map, opts = {}) {
     if (typeof p.roadLen === 'number' && p.roadLen > 0) length = Math.min(length, p.roadLen);
     let roadPts = followRoute(map, world[0], heading, length, opts.step ?? 2.5, drivable);
     if (!roadPts) roadPts = snapRoute(map, world, drivable, opts.step ?? 2.5);
+    if (roadPts) roadPts = laneShift(roadPts, drivable);
     if (!roadPts || roadPts.length < 2) continue;
     let pts = roadPts.map((r) => { const l = toL(r.x, r.y); return [round2(l.f), round2(l.s), baseH]; });
     pts = pts.filter((pt, i) => i === 0 || Math.hypot(pt[0] - pts[i - 1][0], pt[1] - pts[i - 1][1]) > 0.05);
