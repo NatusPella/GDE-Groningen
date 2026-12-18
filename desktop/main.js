@@ -80,6 +80,8 @@ if (devtools && (devtools.isTestRun || (process.env.GDE_DEV === '1' && process.e
   app.setPath('userData', chooseUserData(app.getPath('appData'), APP_NAME, { log: console.log }).dir);
 }
 if (process.platform === 'win32') app.setAppUserModelId('nl.natuspella.gde-groningen');
+// #1610: een harde crash laat een minidump achter in <userData>/Crashpad (alleen lokaal; er wordt niets verstuurd, constitution 4).
+try { require('electron').crashReporter.start({ uploadToServer: false, submitURL: '', compress: true, productName: 'GDE Groningen' }); } catch (e) { /* zonder crashrapport spelen is beter dan niet starten */ }
 
 // codeCache: V8-codecache voor de ~1000 modules ook op het eigen schema (standaard alleen http(s); Electron 45, map 'Code Cache' in userData).
 // Winst nog niet gemeten: vergelijk de tijd tot het titelscherm bij een tweede start.

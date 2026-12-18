@@ -306,13 +306,16 @@ const brugwachter = {
     if (s.shift >= s.length) ev.push({ type: 'done' });
     return ev;
   },
-  result: (s) => s.complaints >= 4 ? pay(0, 0, false, 'De gemeente wil een gesprek.', true) : !s.passed ? pay(0, 0, false, 'Geen enkel schip doorgelaten. De schippers bellen de gemeente.', true) : pay(12 + s.passed * 12, Math.max(0, 20 - s.complaints * 8 - s.wait) + (s.hulpTip || 0), s.complaints === 0, s.complaints === 0 ? 'Geen klachten, wel veel schepen.' : `Dienst gedraaid, ${s.complaints} klachten.`),
+  result: (s) => s.complaints >= 4 ? pay(0, 0, false, 'De gemeente wil een gesprek.', true) : !s.passed ? pay(0, 0, false, 'Geen enkel schip doorgelaten. De schippers bellen de gemeente.', true) : pay(BRUG_BASIS + s.passed * BRUG_PER_SCHIP, Math.max(0, 20 - s.complaints * 8 - s.wait) + (s.hulpTip || 0), s.complaints === 0, s.complaints === 0 ? 'Geen klachten, wel veel schepen.' : `Dienst gedraaid, ${s.complaints} klachten.`),
   // Samen spelen (G17, #1460): de tweede brugwachter regelt het verkeer. Staat de brug open en de autorij lang, dan wijst hij met E de auto's
   // een omweg: vier minder in de rij en de klachtenteller begint opnieuw. Hooguit eens per BRUG_REGEL_S. h.naast = m van de helper tot de post.
   kanHelpen: (s, h) => (!((h.naast ?? 99) <= PAAL_HULP_R) ? 'Kom bij de brug staan om te helpen.' : !s.open ? 'De brug ligt dicht: het verkeer rijdt al.' : s.cars < 4 ? 'Er staat nu geen rij auto\'s.' : s.shift - (s.regelT ?? -99) < BRUG_REGEL_S ? 'Je wees het verkeer net een omweg.' : null),
   helpen(s) { s.cars = Math.max(0, s.cars - 4); s.klachtT = 0; s.regelT = s.shift; hulpFooi(s); return 'De tweede brugwachter wijst de auto\'s een omweg: de rij wordt korter en er komt een fooi bij.'; },
 };
 export const BRUG_REGEL_S = 10;
+// #1648: een brugdienst duurt een vaste 90 s (geen reistijd), dus het loon per schip houdt een goede dienst (12 schepen) onder het uurplafond van moneynorm.js
+// (scripts/bijbaan_dienstnorm_test.mjs); eerst 12 + 12 per schip: ca. 10.000 euro per uur.
+export const BRUG_BASIS = 6, BRUG_PER_SCHIP = 3.5;
 
 export const BIJBANEN = [fietsbezorger, taxichauffeur, veerboot, trekkertransport, kermisexploitant, bergingsdienst, strandwacht, schoolbus, melkrijder, brugwachter];
 export const BIJBAAN_IDS = BIJBANEN.map((b) => b.id);
@@ -331,7 +334,7 @@ export const LOON_SCHATTING = {
   strandpost: { min: 24, max: 38, tip: 18 },
   schoolrit: { min: 47, max: 47, tip: 20 },
   melkrit: { min: 50, max: 50, tip: 25 },
-  brugdienst: { min: 36, max: 156, tip: 20 }, // kwaliteitsronde 0.70: a good shift lets ~9 to 12 ships through (simulated, 90 s), not 6
+  brugdienst: { min: 13, max: 48, tip: 20 }, // kwaliteitsronde 0.70: a good shift lets ~9 to 12 ships through (simulated, 90 s), not 6; loon sinds #1648 binnen het uurplafond
 };
 // [laag, hoog] euro per ronde, met SIDEJOB_PAY_MULT op de basis zoals sidejobs.js doet; de fooi komt erbovenop.
 export function loonSchatting(id) {
