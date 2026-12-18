@@ -189,12 +189,15 @@ const TOWN = { Winsum: [53.3301, 6.5203], Warffum: [53.3845, 6.5612], Zoutkamp: 
 // (tegel 235_572; de Drentse grens heeft daar 2200 m buffer uit de data, dus geen terugzetting). L1 en sinds 29-11 dlx-windwijzer en
 // dlx-brevet spelen daar. De uitzondering geldt de plek, niet een stap-id; het wereldgedeelte hieronder toetst haar op de echte data.
 const EELDE_WEIDE = wgsToWorld(53.1345, 6.59);
+// De kade van het Leekstermeer (h7-pannenkoekenschip, 14-12): 330 m buiten de grove omtrek, aan de Drentse kant van het meer, maar
+// op een gebouwde tegel; het wereldgedeelte hieronder toetst ook haar op de echte data (tegel en rand).
+const LEEKSTERMEER_KADE = wgsToWorld(53.18137, 6.42042);
 const outsideGoals = [];
 for (const st of STEPS.filter((s) => s.goal && s.goal.type === 'reis')) {
   const [x, y] = wgsToWorld(st.goal.at[0], st.goal.at[1]);
   const outside = !insideOutline(FALLBACK.outline, x, y);
   if (outside) outsideGoals.push({ id: st.id, x, y });
-  ok(!outside || Math.hypot(x - EELDE_WEIDE[0], y - EELDE_WEIDE[1]) < 100, `${st.id}: the travel goal is inside the province (or on the field at Eelde)`, `${x.toFixed(0)},${y.toFixed(0)}`);
+  ok(!outside || (Math.hypot(x - EELDE_WEIDE[0], y - EELDE_WEIDE[1]) < 100 || Math.hypot(x - LEEKSTERMEER_KADE[0], y - LEEKSTERMEER_KADE[1]) < 100), `${st.id}: the travel goal is inside the province (or on the field at Eelde)`, `${x.toFixed(0)},${y.toFixed(0)}`);
   // 28-11: H4 tot en met H6 kregen een kleine straal (dezelfde plek als de stap ervoor); sinds 29-11 ook de precieze plekken van H4, H5, H6
   // en H9 (een steiger, een kijkpunt, een pastorie: 46 tot 490 m van de stap ervoor of erna). 150 m is de ondergrens, 800 m de bovengrens;
   // dat de plek droog en bereikbaar is, toetst scripts/water_waypoints_audit.mjs op de echte kaart.
