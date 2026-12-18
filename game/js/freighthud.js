@@ -67,3 +67,33 @@ export function insteekBeoordeling({ dist = 0, hoek = 0, klappen = 0, inklappers
   const tekst = c >= 9 ? 'Strak ingestoken: de laadploeg klapt.' : c >= 7 ? 'Netjes ingestoken.' : c >= 5 ? 'Het kan strakker: scheef of een stuk van de deur.' : 'Dat was zwoegen: de laadploeg wacht liever op de volgende.';
   return { cijfer: c, tekst };
 }
+
+// --- #1687: geluid en melding bij vermoeidheid, en de konvooiklok uit snelheid -------------------------------------------------------------
+// Vermoeidheid f (0..1, vrachtrijden.js fatigue): één zucht (geluid npc_sigh, bestaand) en één melding per trede, alleen als je erover heen gaat;
+// na een pauze zakt f weer en geldt de trede opnieuw. vorig = de trede van het vorige beeld (0 = geen); geeft { trede, geluid, tekst }.
+export const MOE_TREDEN = Object.freeze([
+  Object.freeze({ vanaf: 0.6, geluid: 'npc_sigh', tekst: 'Je wordt moe: je ogen prikken. Een pauze doet goed.' }),
+  Object.freeze({ vanaf: 0.85, geluid: 'npc_sigh', tekst: 'Je valt bijna in slaap achter het stuur. Zoek nu een truckstop.' }),
+]);
+export function moeTrede(f) {
+  const x = Number.isFinite(f) ? f : 0;
+  let t = 0;
+  MOE_TREDEN.forEach((tr, i) => { if (x >= tr.vanaf) t = i + 1; });
+  return t;
+}
+export function moeMelding(vorig, f) {
+  const t = moeTrede(f);
+  if (t > (vorig | 0)) return { trede: t, geluid: MOE_TREDEN[t - 1].geluid, tekst: MOE_TREDEN[t - 1].tekst };
+  return { trede: t, geluid: '', tekst: '' };
+}
+
+// De konvooiklok: hoe lang een konvooi over de rest van de weg doet, uit de snelheid van de langzaamste rijder (een konvooi is zo snel als zijn
+// traagste lid); stilstaande leden tellen niet mee (een lid dat pauzeert houdt het konvooi niet op de klok). Samen spelen: elke speler rekent het zelf
+// uit de gedeelde posities, niets over het net. speeds: m/s per lid; restM: m tot de bestemming. Geeft { s, tekst } (s = null zonder rijdende leden).
+export function konvooiKlok(speeds, restM) {
+  const rij = (speeds || []).map((v) => Math.abs(Number.isFinite(v) ? v : 0)).filter((v) => v >= 1);
+  if (!rij.length || !(restM > 0)) return { s: null, tekst: '' };
+  const s = Math.round(restM / Math.min(...rij));
+  const min = Math.max(1, Math.ceil(s / 60));
+  return { s, tekst: `Konvooi: nog ca. ${min} min op het tempo van de traagste` };
+}

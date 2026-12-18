@@ -29,7 +29,8 @@ import { settle, KIND_NAMES } from './vrachtbeurs.js';
 import { getSettings } from './settings.js';
 import { newDriver, applyRealism, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
-import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling } from './freighthud.js'; // #1630, #1687
+import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling, moeMelding } from './freighthud.js'; // #1630, #1687
+import { sfxEvent } from './sfx/haken.js'; // #1687: de zucht bij vermoeidheid
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
 import { truckStats } from './vrachtbedrijf.js';
@@ -145,6 +146,9 @@ function wegStap(dt, c) {
   const st = etappeStand(rijtijdVan(d.order), d.haulS), em = etappeMelding(d.etappeNu || 1, st);
   if (st.nu) d.etappeNu = st.nu;
   if (em) c.msg(em, 4);
+  const moe = moeMelding(d.moeTrede || 0, fatigue(d.driver)); // #1687: een zucht en een melding per trede van vermoeidheid
+  d.moeTrede = moe.trede;
+  if (moe.tekst) { c.msg(moe.tekst, 4); sfxEvent(world, moe.geluid, v.x, v.y); }
   const placeXY = (name) => { const p = worldPlaceNamed(name); return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null; };
   const out = roadStep(d.road, { dt, speed: v.speed, x: v.x, y: v.y, placeXY, own: !!c.ownVehicle });
   for (const e of out.events) {
