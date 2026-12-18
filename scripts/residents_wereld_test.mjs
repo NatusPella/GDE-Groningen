@@ -18,6 +18,7 @@ const P = await import('../game/js/pedestrians.js');
 const R = await import('../game/js/pedroutes.js');
 const TL = await import('../game/js/trafficlights.js');
 const RES = await import('../game/js/residents.js');
+const { weekdayOfGameDay } = await import('../game/js/dailyrhythm.js');
 
 let n = 0, fails = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { fails++; console.log('FAIL', m, info); } };
@@ -50,7 +51,9 @@ for (const [label, hour] of [['ochtendspits 08.00', 8], ['lunch 12.30', 12.5], [
   const before = { claims: stats.resClaims, trips: stats.resTrips };
   const w = makeWorld(hour, 4);
   const seen = new Map();
-  for (let t = 0; t < TT; t += DT) {
+  // 's avonds is bijna iedereen thuis en hoeft niemand ergens heen: daar duurt het langer voor een wandelaar een bewoner overneemt
+  const duur = hour >= 20 ? TT * 3 : TT;
+  for (let t = 0; t < duur; t += DT) {
     virtueleMs = t * 1000; w.time = t; w.dayNight.hour = hour;
     TL.updateTrafficLights(DT, w);
     P.updatePedestrians(DT, w);
@@ -64,7 +67,8 @@ for (const [label, hour] of [['ochtendspits 08.00', 8], ['lunch 12.30', 12.5], [
     const nav = p.nav; const dest = nav && ((nav.route && nav.route.dest) || nav.pending);
     if (!dest || dest.kind === 'street') continue;
     total++;
-    const b = RES.residentBlock(roster[id], hour, 4);
+    // de wandelaar leest de weekdag van de speldag (dag 4 = maandag = 1), niet het dagnummer zelf
+    const b = RES.residentBlock(roster[id], hour, weekdayOfGameDay(4));
     if (b && Math.hypot(b.place.x - dest.x, b.place.y - dest.y) < 2) match++;
   }
   console.log(`  ${label}: ${claims} bewoners overgenomen, ${trips} bestemmingen uit het rooster; ${match}/${total} routes eindigen op de rooster-plek`);
