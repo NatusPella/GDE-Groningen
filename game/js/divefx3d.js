@@ -13,6 +13,7 @@ import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash, lightLook
 import { devWarn } from './devwarn.js';
 import { dayState } from './daynight.js';
 
+const LICHT_CAUSTIC = 0xbfffee, LICHT_STRALEN = 0xcffff0; // additieve lichtkleuren onder water (#1637), geen wereldmateriaal
 const QUALITY = { laag: 0, middel: 1, hoog: 2 };
 let quality = 2;
 try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { devWarn('divefx3d', e); }
@@ -53,12 +54,12 @@ function ensure(scene) {
     const c = Math.round(v * v * 255); cg.fillStyle = `rgb(${c},${c},${c})`; cg.fillRect(x, y, 1, 1);
   }
   causticTex = new THREE.CanvasTexture(cc); causticTex.wrapS = causticTex.wrapT = THREE.RepeatWrapping; causticTex.repeat.set(R / 5, R / 5);
-  caustic = new THREE.Mesh(new THREE.CircleGeometry(R, 24), new THREE.MeshBasicMaterial({ map: causticTex, color: 0xbfffee, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  caustic = new THREE.Mesh(new THREE.CircleGeometry(R, 24), new THREE.MeshBasicMaterial({ map: causticTex, color: LICHT_CAUSTIC, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
   caustic.rotation.x = -Math.PI / 2; caustic.renderOrder = 1; group.add(caustic);
   const rc = document.createElement('canvas'); rc.width = 8; rc.height = 64;
   const rg = rc.getContext('2d'), gr = rg.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   rg.fillStyle = gr; rg.fillRect(0, 0, 8, 64);
-  rays = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), color: 0xcffff0, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, fog: false }), RAYS_N);
+  rays = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), color: LICHT_STRALEN, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, fog: false }), RAYS_N);
   rays.frustumCulled = false; group.add(rays);
   const wm = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xbfd8cc, fog: false });
   wrakken = duikplekken().map((pl) => { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.userData.plek = pl; m.rotation.y = (pl.x * 0.37) % 6.28; m.rotation.z = 0.12; m.visible = false; group.add(m); return m; });
