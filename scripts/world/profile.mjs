@@ -374,7 +374,14 @@ export function solve(data, { terrain = flatTerrain, iters = 600, pullPrior = 0.
     }
     const s = separation(c);
     const road = m === 'up' ? s.up : s.lo, other = m === 'up' ? s.lo : s.up;
-    const zo = onTerrain ? absOf(other, s, m === 'up' ? 'lo' : 'up') : (m === 'up' ? s.zLo : s.zUp);
+    let zo = onTerrain ? absOf(other, s, m === 'up' ? 'lo' : 'up') : (m === 'up' ? s.zLo : s.zUp);
+    // a tunnel under another tunnel (the A28 slip road over the Julianaweg): the upper one is itself sunk to its own depth, so the lower
+    // one clears the highest it can stand (its base less TUNNEL_DEPTH), not its voorkeurshoogte at the surface. Without this the lower
+    // tunnel stayed at its minimum depth and the upper one climbed over it, up through the surface (a 3 m step in 6 m, #1460)
+    if (onTerrain && m === 'lo' && !other.rail && sunkTunnel(other)) {
+      const B = base0.get(other), at = (i, t) => B[i] + (B[Math.min(i + 1, B.length - 1)] - B[i]) * t;
+      zo = Math.min(zo, at(s.iu, s.tu) - TUNNEL_DEPTH);
+    }
     return { road, other, s, zo, need: s.need, reach: overlapReach(c, road, other) };
   };
   for (const pin of pins) {
