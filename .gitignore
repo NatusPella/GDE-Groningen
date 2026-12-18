@@ -98,3 +98,4 @@ scripts/ai/cache/
 
 # optionele bouwgereedschappen (esbuild, ADR 0066): losse installatie, niet in git
 .tools/
+data/world/corridor/
