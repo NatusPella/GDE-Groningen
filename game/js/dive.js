@@ -70,6 +70,21 @@ export function underwaterLook(camBelow, waterDepth = 3) {
   return { amount, tint: [r, g, b], opacity: amount * (0.42 + 0.4 * deep), muffleHz: Math.round(20000 - amount * 18200 + deep * 0), vignette: amount * (0.35 + 0.4 * deep) };
 }
 
+// Licht onder water (#1580, #1637): lichtvlekken (caustics) op de bodem en lichtstralen van de spiegel. Beide zijn sterker in helder, ondiep water
+// en verdwijnen met de diepte; bij een bodem dieper dan ~10 m is er geen zon meer. Geeft sterkte 0..1 voor de bodemvlekken en de stralen.
+export function lightLook(camBelow, waterDepth = 3, sun = 1) {
+  if (!(camBelow > 0)) return { caustics: 0, rays: 0 };
+  const bedReach = Math.max(0, 1 - waterDepth / 10);   // de zon haalt de bodem in ondiep water
+  const camReach = Math.max(0, 1 - camBelow / 9);      // en de duiker zelf ziet stralen tot ~9 m
+  const s = Math.max(0, Math.min(1, sun));
+  return { caustics: +(bedReach * (0.35 + 0.65 * camReach) * s).toFixed(3), rays: +(camReach * (0.4 + 0.6 * bedReach) * s).toFixed(3) };
+}
+// Het wrak ligt op zijn eigen diepte (wrakduiken.js diepteM), niet op de bodemhoogte onder de duiker; in de buurt (binnen de bodemschijf) nooit dieper dan die bodem.
+export function wreckY(surface, wreckDepth, bedDepth, dist, bedRadius = 38) {
+  const d = dist <= bedRadius && Number.isFinite(bedDepth) ? Math.min(wreckDepth, bedDepth) : wreckDepth;
+  return surface - d;
+}
+
 // De bodem per soort water (zand in zee en meren, slib in kanalen en havens, modder in vijvers): [r, g, b] 0..255.
 const BED_COLOR = { zee: [196, 178, 130], meer: [176, 164, 120], kanaal: [96, 94, 70], diep: [92, 98, 72], vaart: [88, 96, 66], vijver: [78, 96, 60], sloot: [84, 92, 58] };
 export const bedColor = (kind) => BED_COLOR[kind] || BED_COLOR.diep;

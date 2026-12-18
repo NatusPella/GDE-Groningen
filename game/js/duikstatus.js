@@ -42,3 +42,23 @@ export function duikHudModel(dive) {
     nu: STAND_WOORD[m.stand], slecht: m.stand === 'kritiek',
   };
 }
+
+// Geluid onder water (#1637): wat je hoort terwijl je duikt, als lijst gebeurtenissen voor audio.js (world.audioEvents).
+// Pure functie met een eigen tikkerstand ({ bel, brom } in seconden): luchtbellen om de paar seconden, sneller bij weinig adem,
+// een lage onderwaterbrom die doorloopt, een zucht bij de waarschuwingen en een naar-adem-happen bij het bovenkomen.
+// Lokaal per speler: het geluid is van het eigen scherm; een gast hoort alleen zijn eigen duik.
+export const makeDuikTikker = () => ({ bel: 0, brom: 0, wasOnder: false });
+export function duikGeluiden(tik, dive, dt, { waarschuwing = false } = {}) {
+  const out = [];
+  const onder = !!dive && dive.depth > DIVE.surfaceBand;
+  if (onder && !tik.wasOnder) { out.push('duik_in'); tik.bel = 0.6; tik.brom = 0; }
+  if (!onder && tik.wasOnder) { out.push('duik_boven'); tik.bel = tik.brom = 0; }
+  tik.wasOnder = onder;
+  if (!onder) return out;
+  const air = Math.max(0, Math.min(1, Number.isFinite(dive.air) ? dive.air : 1));
+  tik.bel -= dt; tik.brom -= dt;
+  if (tik.bel <= 0) { out.push('duik_bellen'); tik.bel = 1.2 + 2.2 * air; } // weinig adem: sneller, nerveuzer
+  if (tik.brom <= 0) { out.push('duik_brom'); tik.brom = 2.2; }
+  if (waarschuwing) out.push('duik_adem');
+  return out;
+}

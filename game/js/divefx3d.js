@@ -9,8 +9,9 @@ import { inMapWater } from './util.js';
 import { onSettingsChange, getSettings } from './settings.js';
 import { propGeometry } from './propmodels3d.js'; // het wrak komt uit het propregister (propregister.js, scheepswrak)
 import { duikplekken } from './wrakduiken.js';
-import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash } from './dive.js';
+import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash, lightLook, wreckY } from './dive.js';
 import { devWarn } from './devwarn.js';
+import { dayState } from './daynight.js';
 
 const QUALITY = { laag: 0, middel: 1, hoog: 2 };
 let quality = 2;
@@ -18,9 +19,11 @@ try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { devWarn('dive
 onSettingsChange((st) => { quality = QUALITY[st.quality] ?? 2; });
 
 let wrakken = null;
+let caustic = null, causticTex = null, rays = null;
 let overlay = null, group = null, bed = null, plants = null, fish = null, bubbles = null, bedTex = null, bedMat = null;
 const dummy = new THREE.Object3D();
 const ZICHT_HOOGTE = 30, ZICHT_R = 25; // m: tot zo hoog boven het water en zo dicht bij water zie je de bodem erdoorheen
+const RAYS_N = 6;
 const R = 38, GRID = 5, FISH_N = 12, BUBBLE_N = 14, PLANT_N = 70;
 
 function ensure(scene) {
@@ -41,6 +44,22 @@ function ensure(scene) {
   fish = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.5, 5), new THREE.MeshBasicMaterial({ color: 0xc9d6d0, fog: false }), FISH_N);
   bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 5, 4), new THREE.MeshBasicMaterial({ color: 0xd8f4ff, transparent: true, opacity: 0.7, fog: false }), BUBBLE_N);
   for (const m of [plants, fish, bubbles]) { m.frustumCulled = false; group.add(m); }
+  // lichtvlekken op de bodem: één extra schijf met een optellende, schuivende tegel; lichtstralen: één InstancedMesh van zes dunne vlakken (alleen onder water zichtbaar)
+  const cc = document.createElement('canvas'); cc.width = cc.height = 64;
+  const cg = cc.getContext('2d');
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    const a = x / 64 * Math.PI * 2, b = y / 64 * Math.PI * 2;
+    const v = Math.max(0, 1 - Math.abs(Math.sin(a * 2 + Math.sin(b * 3) * 1.2) + Math.sin(b * 2 + Math.sin(a * 3) * 1.2)) * 1.6);
+    const c = Math.round(v * v * 255); cg.fillStyle = `rgb(${c},${c},${c})`; cg.fillRect(x, y, 1, 1);
+  }
+  causticTex = new THREE.CanvasTexture(cc); causticTex.wrapS = causticTex.wrapT = THREE.RepeatWrapping; causticTex.repeat.set(R / 5, R / 5);
+  caustic = new THREE.Mesh(new THREE.CircleGeometry(R, 24), new THREE.MeshBasicMaterial({ map: causticTex, color: 0xbfffee, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+  caustic.rotation.x = -Math.PI / 2; caustic.renderOrder = 1; group.add(caustic);
+  const rc = document.createElement('canvas'); rc.width = 8; rc.height = 64;
+  const rg = rc.getContext('2d'), gr = rg.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  rg.fillStyle = gr; rg.fillRect(0, 0, 8, 64);
+  rays = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), color: 0xcffff0, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, fog: false }), RAYS_N);
+  rays.frustumCulled = false; group.add(rays);
   const wm = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xbfd8cc, fog: false });
   wrakken = duikplekken().map((pl) => { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.userData.plek = pl; m.rotation.y = (pl.x * 0.37) % 6.28; m.rotation.z = 0.12; m.visible = false; group.add(m); return m; });
   scene.add(group);
@@ -90,7 +109,19 @@ export function updateDiveFx(world, dt = 1 / 60) {
   bedMat.color.setRGB(col[0] / 255 * 0.8, col[1] / 255 * 0.8, col[2] / 255 * 0.8);
   bed.position.set(p.x, floorY, p.y);
   bedTex.offset.set(p.x / 3, -p.y / 3);
-  for (const m of wrakken) { const pl = m.userData.plek; m.visible = Math.hypot(pl.x - p.x, pl.y - p.y) < 90; if (m.visible) m.position.set(pl.x, floorY, pl.y); } // de wrakken van wrakduiken.js, op de bodem
+  // licht (#1580): vlekken schuiven met de golven en verdwijnen met de diepte; stralen hangen schuin van de spiegel naar de bodem
+  const light = lightLook(below > 0 ? below : 0.01, depth, 1 - dayState(world).night);
+  caustic.visible = quality > 0 && light.caustics > 0.02; rays.visible = quality > 1 && light.rays > 0.02;
+  if (caustic.visible) { caustic.position.set(p.x, floorY + 0.03, p.y); causticTex.offset.set(p.x / 5 + t * 0.03, -p.y / 5 + t * 0.021); caustic.material.opacity = light.caustics * 0.7; }
+  if (rays.visible) {
+    const h = Math.min(depth, 12); rays.material.opacity = light.rays * 0.22;
+    for (let k = 0; k < RAYS_N; k++) {
+      const a = k * 1.05 + cellHash(k, 0, 11) * 0.8, rr = 3 + cellHash(k, 0, 12) * 12 + Math.sin(t * 0.2 + k) * 0.8;
+      dummy.position.set(p.x + Math.cos(a) * rr, surface - h / 2, p.y + Math.sin(a) * rr); dummy.rotation.set(0, a + Math.PI / 2, 0.25); dummy.scale.set(1 + cellHash(k, 0, 13), h, 1); dummy.updateMatrix(); rays.setMatrixAt(k, dummy.matrix);
+    }
+    rays.instanceMatrix.needsUpdate = true;
+  }
+  for (const m of wrakken) { const pl = m.userData.plek; m.visible = Math.hypot(pl.x - p.x, pl.y - p.y) < 90; if (m.visible) m.position.set(pl.x, wreckY(surface, pl.wrak.diepteM, depth, Math.hypot(pl.x - p.x, pl.y - p.y)), pl.y); } // de wrakken van wrakduiken.js, op de bodem
   const cnt = lifeCounts(depth, quality);
   // planten: vaste cellen rond de duiker, alleen waar water is
   let n = 0;
