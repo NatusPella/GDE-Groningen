@@ -58,7 +58,8 @@ t('overspuiten: de host toetst rijden, werkplaats, sterren, eigenaar, politie, a
   v.speed = 0;
   assert.equal(M.hostPaint(w, 1, { geld: 999 }, haken({ inBay: () => false })).reason, 'notHere', 'buiten de werkplaats');
   w.coopWanted[1] = 0;
-  assert.equal(M.hostPaint(w, 1, { geld: 999 }, haken()).reason, 'none');
+  const zonderSterren = M.hostPaint(w, 1, { geld: 999 }, haken()); // #1560: ook zonder sterren mag een gast overspuiten, voor het basisbedrag
+  assert.ok(zonderSterren.ok); assert.equal(zonderSterren.price, paintCost(0)); w.time += 1000;
   w.coopWanted[1] = 3;
   for (const eigen of [{ isHeroCar: true }, { playerOwned: true }, { missionCar: true }, { isPolice: true }, { coopBezit: { slot: 2 } }]) {
     Object.assign(v, eigen);
@@ -85,6 +86,19 @@ t('lak van een gast (#1560): wist alleen zijn eigen niveau, het gezocht-niveau v
   assert.equal(w.coopWanted[1], 0, 'zijn eigen sterren zijn weg');
   assert.equal(w.wanted, 4, 'de sterren van wie het spel opende blijven');
   assert.equal(w.coopWanted[2], 2, 'een andere gast houdt zijn sterren');
+});
+t('een gast kiest zijn lak (#1560): alleen een kleur van de spuiterij, niet de huidige, niet een verzamellak; anders de volgende', () => {
+  const lak = [{ color: '#111111' }, { color: '#222222' }, { color: '#333333', reward: true }, { color: '#444444' }];
+  assert.equal(M.pickPaintColor(lak, '#111111', '#444444'), '#444444');
+  assert.equal(M.pickPaintColor(lak, '#111111', '#333333'), '#222222', 'een verzamellak is niet te koop');
+  assert.equal(M.pickPaintColor(lak, '#111111', '#111111'), '#222222', 'de huidige kleur telt niet');
+  assert.equal(M.pickPaintColor(lak, '#111111', 'rood'), '#222222');
+  assert.equal(M.pickPaintColor(lak, '#111111', null), '#222222');
+  const w = wereld(); w.coopWanted[1] = 2;
+  const v = wagen({ coopBezit: { slot: 1 } }); w.coopFigures[1].inVeh = v;
+  let gekozen = null;
+  const r = M.hostPaint(w, 1, { geld: 999, kleur: '#444444' }, haken({ repaint: (_w, _v, k) => { gekozen = k; } }));
+  assert.ok(r.ok); assert.equal(gekozen, '#444444', 'de gekozen kleur gaat naar de spuiterij');
 });
 t('de volgende kleur van de spuiterij: nooit de huidige, nooit een verzamellak', () => {
   const lak = [{ color: '#111' }, { color: '#222' }, { color: '#333', reward: true }];

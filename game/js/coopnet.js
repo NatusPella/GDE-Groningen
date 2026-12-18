@@ -2453,9 +2453,9 @@ export function gastGebruik(world) {
 }
 // E van de gast bij een drop die hij mag hebben (policedrop.js): een verzoek aan de host; een oudere host negeert het
 // R van een gast die rijdt, in de werkplaats van een garage (G45): vraag de host om de wagen over te spuiten; je geld gaat mee om de prijs te toetsen
-export function gastOverspuit(world) {
+export function gastOverspuit(world, kleur = null) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;
-  return n.session.sendEvent({ k: 'overspuit', geld: Math.max(0, Math.floor(world.money || 0)) });
+  return n.session.sendEvent({ k: 'overspuit', geld: Math.max(0, Math.floor(world.money || 0)), ...(typeof kleur === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(kleur) ? { kleur } : null) });
 }
 export function gastOppak(world) {
   const n = world.coopNet; if (!n || n.role !== 'client' || !n.joined) return false;

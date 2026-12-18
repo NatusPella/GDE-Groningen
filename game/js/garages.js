@@ -13,7 +13,7 @@ import { wijkProfileAt } from './trafficfleet.js';
 import { zetGaragesBron } from './grotegarage.js'; // het slotje in de werkplaats wijst naar de dichtstbijzijnde grote garage
 import './tuningworkshopui.js'; // meldt zijn opener aan bij shops.js (epic Autotuning, #1155)
 import { vehicleUpgradeItems, paintItems, getOwnedEntries, spawnOwnedEntry, replacementFee, getHeroLook, vehiclePreviewOf, PAINTS, repaintVehicle } from './shops.js';
-import { setPaintHooks, nextPaintColor } from './multiplayerwanted.js'; // G45: een gast laat zijn wagen overspuiten
+import { setPaintHooks, pickPaintColor } from './multiplayerwanted.js'; // G45: een gast laat zijn wagen overspuiten
 import { policeSees } from './crime.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
@@ -325,7 +325,7 @@ export function guestGarageAt(w) {
 setPaintHooks({
   inBay: (v) => !!garageInside(null, { inVehicle: v }),
   sees: (w, slot) => policeSees(w, slot),
-  repaint: (w, v) => { const c = nextPaintColor(PAINTS, v.model && v.model.color); if (c) repaintVehicle(w, v, c); pushAudioEvent(w, { kind: 'whoosh', x: v.x, y: v.y, strength: 0.7 }); },
+  repaint: (w, v, kleur) => { const c = pickPaintColor(PAINTS, v.model && v.model.color, kleur); if (c) repaintVehicle(w, v, c); pushAudioEvent(w, { kind: 'whoosh', x: v.x, y: v.y, strength: 0.7 }); },
 });
 
 export function garagePrompt(w) {
