@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2243 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2244 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -207,7 +207,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bridgefixes.js | 51 | Corrections of the vertical profile of single bridges (game/bridge_fixes.json, one entry per OSM way id with the reason and the source), the way game/vaarnet... |
 | bridgehit.js | 117 | Ships against bridges (#9): pure rules, no scene and no world. |
 | bridgehitworld.js | 145 | Ships against bridges in the world (#9): the rules are in bridgehit.js. |
-| bridgerails.js | 185 | Bridge railings: one list of 2 m railing sections per bridge way, shared by streetclutter.js (which draws each section as a breakable 'bridgerail' prop) and ... |
+| bridgerails.js | 189 | Bridge railings: one list of 2 m railing sections per bridge way, shared by streetclutter.js (which draws each section as a breakable 'bridgerail' prop) and ... |
 | builderhooks.js | 96 | The F1c hooks of the world builder (worldbuilder.js registerHook; run per tile by scripts/world/build_corridor.mjs): trees and green (docs 2.15) and street f... |
 | buildingcap.js | 65 | Height limits per building type (issue #179). |
 | buildingfade.js | 65 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
@@ -1227,7 +1227,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | oudwoudescene.js | 92 | Het afscheid van Beppe in Oudwoude (#1397, bijbel 28-11 deel 01 §5.3): een afgesloten set zonder wereld, alleen als cutscene. |
 | outfitreact.js | 66 | Wat je draagt, hoort de straat (golf4-g2-npc, audit3 pakket A en C): voorbijgangers reageren in hun groet op de set of de look die de speler aan heeft, en wi... |
 | over.js | 177 | "Wat is er nieuw" and "Over": the changelog loader and the version-seen bookkeeping, shared by the pause menu's Over section and the old start screen (QA/tra... |
-| overlayhold.js | 90 | De DOM-kant van overlayrules.js (#239): kijkt welke overlays in beeld zijn en houdt de rest tegen (class ov-hold, onzichtbaar maar niet weg). |
+| overlayhold.js | 91 | De DOM-kant van overlayrules.js (#239): kijkt welke overlays in beeld zijn en houdt de rest tegen (class ov-hold, onzichtbaar maar niet weg). |
 | overlayrules.js | 22 | Welke overlay wacht op welke (#239): pure regels, geen DOM. |
 | ovhint.js | 112 | De lichte OV-/taxihint (#1091, eigenaarsmelding 21-11): bij een ver doel zegt het ANDERE personage (wie je niet speelt) een korte zin dat het ook met de taxi... |
 | ovhintlines.js | 16 | De regels van de lichte OV-/taxihint (ovhint.js, #1091): het andere personage zegt een korte zin als het doel ver weg is. |
@@ -1549,7 +1549,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4497 | - |
+| scene3d.js | 4487 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
@@ -1716,6 +1716,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | skatepark.js | 616 | - |
 | skatestatus.js | 63 | De HUD-stand van het skatepark (#985): puur, geen DOM en geen THREE (scripts/skatehud_test.mjs). |
 | skatetricks.js | 356 | Skatepark: a skateboard, a few ramps and rails, and trick scoring with combos. |
+| skeletonhold.js | 26 | Vastgehouden pose van een modulaire mens (verre voetgangers lopen op een lagere kloksnelheid, scene3d.js pedTier): geen huidupdate en geen botten in de matri... |
 | skiphold.js | 16 | Een scène overslaan door vast te houden (#1551): een korte druk doet niets, na SKIP_HOLD_MS vasthouden telt het. |
 | skirules.js | 177 | Waterskibaan Grunopark: the rules of the water-skiing minigame (pure, no DOM, no THREE; node-tested in scripts/minigames2_test.mjs). |
 | sky3d.js | 254 | Gradient sky dome + a matching PMREM environment for PBR materials. |
@@ -2029,7 +2030,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_truck.js | 178 | De bakwagen (24-11, voertuigen-weg), opnieuw gebouwd in de vormtaal van het Quaternius-autopakket: een afgeronde kantelcabine met een raked voorraam, echte w... |
 | vehicle_van.js | 216 | De bestelbus, de ambulance en (onder de opbouw) de foodtruck, opnieuw gebouwd in de vormtaal van het Quaternius-autopakket (24-11, voertuigen-weg): een afger... |
 | vehicle_wagon.js | 34 | De stationwagen (24-11, voertuigen-weg): de Quaternius-romp van de SUV (CC0, qcars.js), op wagenhoogte geschaald (hybridKey 'wagon' in models3d_vehicles.js),... |
-| vehicle.js | 2502 | - |
+| vehicle.js | 2507 | - |
 | vehicle/boatspots.js | 300 | Waar mag een boot staan of varen? (#boot-spawn 21-11) Eén centrale regel voor ALLE bootspawns: een boot hoort aan een kade, steiger of haven, of op echt beva... |
 | vehicle/boatwater.js | 496 | De boten: spawnen op het water, varen (wandel, vaarnet, voorrang) en aanleggen (#497). |
 | vehicle/buspop.js | 162 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |

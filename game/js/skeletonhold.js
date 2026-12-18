@@ -1,6 +1,6 @@
+// Vastgehouden pose van een modulaire mens (verre voetgangers lopen op een lagere kloksnelheid, scene3d.js pedTier): geen huidupdate en geen botten in de matrixwandeling.
 import { perfOff } from './devflags.js';
 
-// Vastgehouden pose van een modulaire mens (verre voetgangers lopen op een lagere kloksnelheid, scene3d.js pedTier).
 // a held pose is not worked out again by three.js (Skeleton.update) and not uploaded: the bone texture stays as it was
 export function holdSkeleton(mesh, hold) {
   const body = mesh.userData.body;
