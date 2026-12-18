@@ -51,7 +51,7 @@ function ensure(scene) {
 let lijn = null;
 function setWaterline(cam, below) {
   if (!overlay) return;
-  if (!lijn) { lijn = document.createElement('div'); lijn.style.cssText = 'position:absolute;left:0;right:0;height:6px;margin-top:-3px;background:linear-gradient(transparent,rgba(235,250,255,.75),transparent);opacity:0'; overlay.appendChild(lijn); }
+  if (!lijn) { lijn = document.createElement('div'); lijn.style.cssText = 'position:absolute;left:0;right:0;height:6px;margin-top:-3px;background:linear-gradient(transparent,color-mix(in srgb, var(--ds-c-creme) 75%, transparent),transparent);opacity:0'; overlay.appendChild(lijn); }
   if (Math.abs(below) > 0.3) { lijn.style.opacity = '0'; return; }
   const dirY = new THREE.Vector3(); cam.getWorldDirection(dirY);
   const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), pitch = Math.asin(Math.max(-1, Math.min(1, dirY.y)));

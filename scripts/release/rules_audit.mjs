@@ -73,6 +73,8 @@ export const NETWERK_GOEDGEKEURD = {
 };
 // Lokaal lezen van wereldbestanden (zelfde herkomst, geen webadres, geen spelergegevens): een fetch zonder URL is geen externe verbinding.
 export const NETWERK_LOKAAL = {
+  'game/js/audio/scenario.js': { reden: 'de scenariomuziek (./audio/scenario/*.mp3 en ./audio/gmusic/*.mp3) laden uit de eigen spelmap met een relatief pad; geen webadres' },
+  'game/js/sportplekken.js': { reden: 'de sportplekken (data/sportplekken.json, uit OSM) laden uit de eigen spelmap via location.href; geen webadres' },
   'game/js/bezitlive.js': { reden: 'de Bezit-index (bezit-percelen.json en bezit-panden.json naast de tegels, epic #1095) lui laden uit world/; geen webadres' },
   'game/js/parcelambiencelive.js': { reden: 'dezelfde Bezit-index (bezit-percelen.json en bezit-vormen.json uit world/) als bezitlive.js, voor het decor op niet-gekochte percelen (#1438); geen webadres' },
   'game/js/modularpeople.js': { reden: 'de omgezette mensen (game/models/mensen/*.json en *.bin, Quaternius CC0, ADR 0050) laden uit de eigen spelmap via import.meta.url; geen webadres' },
@@ -304,7 +306,7 @@ export function storageKeySeverity(key) {
  */
 // Canvastexturen en 3D-decor zijn beeld, geen HUD-chroom: hun kleuren mogen
 // vrij zijn (zelfde grens als hud_kleuren_test se BUITEN-lijst).
-export const ART_FILES = new Set(['chaserlook.js', 'office3d.js', 'loket3d.js', 'omakeuken3d.js', 'missiedecor.js', 'coopfigures3d.js', 'cooppings3d.js', 'racedecor.js', 'wachtprops.js', 'pg_koe.js', 'trainride.js', 'containerterminal.js', 'penalty.js', 'kissheart3d.js', 'gpudiag.js', 'propregister.js', 'vehicle_identity.js', 'arenacrowd3d.js', 'convoy.js']); // vehicle_identity.js: lakkleuren van de verhaalvoertuigen, geen UI; penalty.js en kissheart3d.js: canvastexturen; gpudiag.js: diagnosevenster (hud_kleuren_test BUITEN); propregister.js: lakkleuren van de 3D-modellen in het register, geen UI; arenacrowd3d.js: kleuren van publiek, sjaals en het canvas-scorebord (beeld, geen HUD); convoy.js: lakkleuren van de colonnevoertuigen in 3D (geen DOM of stijl in het bestand)
+export const ART_FILES = new Set(['chaserlook.js', 'office3d.js', 'loket3d.js', 'omakeuken3d.js', 'missiedecor.js', 'coopfigures3d.js', 'cooppings3d.js', 'racedecor.js', 'wachtprops.js', 'pg_koe.js', 'trainride.js', 'containerterminal.js', 'penalty.js', 'kissheart3d.js', 'gpudiag.js', 'propregister.js', 'vehicle_identity.js', 'arenacrowd3d.js', 'convoy.js', 'boattypes.js', 'motomodels.js', 'shopdata.js', 'poolwater.js']); // vehicle_identity.js: lakkleuren van de verhaalvoertuigen, geen UI; penalty.js en kissheart3d.js: canvastexturen; gpudiag.js: diagnosevenster (hud_kleuren_test BUITEN); propregister.js: lakkleuren van de 3D-modellen in het register, geen UI; arenacrowd3d.js: kleuren van publiek, sjaals en het canvas-scorebord (beeld, geen HUD); convoy.js: lakkleuren van de colonnevoertuigen in 3D (geen DOM of stijl in het bestand); boattypes.js, motomodels.js en shopdata.js: lak- en rompkleuren van boten, motoren en winkelvoertuigen (data, geen UI); poolwater.js: canvastextuur van het zwembadwater
 
 /**
  * Nettotelling per bestand (ds3-soorten en losse kleur): een soort telt als nieuwe overtreding in een bestand
