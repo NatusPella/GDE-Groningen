@@ -66,6 +66,14 @@ for (const [f, c] of Object.entries(telling)) ok(c <= (basis[f] ?? 0), `${f}: ${
 const lager = Object.keys(basis).filter((f) => (telling[f] ?? 0) < basis[f]);
 ok(lager.length === 0, `de stand daalt: draai node scripts/ds_laag_test.mjs --write (${lager.join(', ')})`);
 
+// Inline z-index in JS (#1064): deze bestanden gebruiken alleen var(--ds-laag-*) uit het register.
+for (const f of ['menumelding.js', 'startscreen.js']) {
+  const t = fs.readFileSync(path.join(JS, f), 'utf8');
+  const w = [...t.matchAll(/z-index\s*:\s*([^;'"`}]+)/g)].map((m) => m[1].trim());
+  ok(w.length > 0, `${f}: bevat een laag`);
+  for (const x of w) { const m = /^var\(--ds-laag-([a-z-]+)\)$/.exec(x); ok(m && m[1] in register, `${f}: inline z-index ${x} hoort een --ds-laag-* uit het register te zijn`); }
+}
+
 // Pictogrammen in het pauzemenu: geen tekstteken als content van een ::before.
 const pm = geenCommentaar(fs.readFileSync(path.join(JS, 'pausemenu.css'), 'utf8'));
 const tekens = [...pm.matchAll(/::before\s*\{[^}]*content:\s*'([^']+)'/g)].map((m) => m[1]).filter((c) => /[←-⇿⌀-➿⬀-⯿]/u.test(c) || /^[•·›+#]$/.test(c));

@@ -99,11 +99,15 @@ export function hudViewport(width, height, user = 1) {
 // short side) and never gets tighter than 24 or looser than 64 HUD px.
 export const EDGE_MIN = 24;
 export const EDGE_MAX = 64;
-export function hudEdge(width, height, scale = 1) {
+// #1617: de speler schuift de HUD zelf van de schermrand (overscan van een tv, een ultrabreed scherm): extra HUD px bovenop de rand.
+export const HUD_MARGE = Object.freeze({ normaal: 0, ruim: 24, extra: 56 });
+export const HUD_MARGE_KEUZES = Object.freeze(Object.keys(HUD_MARGE));
+export function hudEdge(width, height, scale = 1, marge = 'normaal') {
   const short = Math.min(width, height);
-  if (!(short > 0) || !Number.isFinite(short) || !Number.isFinite(scale)) return EDGE_MIN;
+  const extra = Object.hasOwn(HUD_MARGE, marge) ? HUD_MARGE[marge] : 0;
+  if (!(short > 0) || !Number.isFinite(short) || !Number.isFinite(scale)) return EDGE_MIN + extra;
   const e = (short * 0.05) / Math.max(0.5, scale);
-  return Math.round(Math.max(EDGE_MIN, Math.min(EDGE_MAX, e)));
+  return Math.round(Math.max(EDGE_MIN, Math.min(EDGE_MAX, e))) + extra;
 }
 
 // Smallest text on screen in device px for a HUD px size: below READABLE_MIN

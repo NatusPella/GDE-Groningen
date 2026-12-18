@@ -26,7 +26,7 @@ function teken() {
   rij = verloop(rij, Date.now() / 1000);
   if (!el) {
     el = document.createElement('div'); el.id = 'menu-meldingen'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.style.cssText = 'position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;';
+    el.style.cssText = 'position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:var(--ds-laag-menumelding);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;';
     document.body.appendChild(el);
   }
   // Elke melding houdt zijn eigen element tot hij verloopt, zodat het balkje doorloopt (geen herstart bij elke teken)

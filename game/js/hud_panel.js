@@ -115,7 +115,7 @@ import { hudDate } from './hudcalendar.js';
 import { fmtTime } from './missionstats.js';
 import { LANDMARK_LINES } from './placelines.js';
 import { townProfile } from './stadsprofielen.js';
-import { getSettings } from './settings.js';
+import { getSettings, onSettingsChange } from './settings.js';
 import { physicalKey, keyName } from './controls.js';
 import { controlHint, hintText, hintContext } from './controlhint.js'; // #824: compacte bedieningsregel in de doellijn
 import { createPractice, trackPractice } from './firststeps.js'; // the first-goal line steps aside once the player can move
@@ -509,6 +509,7 @@ export function initHud(world) {
   initPrompts(root);
   fitEdge(root);
   onUiScaleChange(() => fitEdge(root));
+  onSettingsChange((st, key) => { if (key === 'hudMarge') fitEdge(root); });
   watchRightStack(root, topRight, race, root.querySelector('.hud-vehname'), root.querySelector('.hud-cards'));
   watchInput();
 }
@@ -563,7 +564,7 @@ function watchLocatie(root, fcol, location, topLeft) {
 
 // The HUD's margin to the screen edge: title-safe on a TV, tight on 720p (hudlook.js)
 function fitEdge(root) {
-  root.style.setProperty('--hud-edge', hudEdge(window.innerWidth, window.innerHeight, getUiScale()) + 'px');
+  root.style.setProperty('--hud-edge', hudEdge(window.innerWidth, window.innerHeight, getUiScale(), getSettings().hudMarge) + 'px');
 }
 
 // De onderkant van de berichten van zone A, in HUD px: zone B (de plaatsnaam en
