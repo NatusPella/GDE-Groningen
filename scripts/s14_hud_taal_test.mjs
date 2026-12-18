@@ -29,6 +29,7 @@ ok(!regel('Werk een ronde af bij een bijbaantje'), 'een ronde in een bijbaan is 
 ok(!regel('Het Klusjesbord heeft vandaag drie klussen voor je'), 'klus voor het Klusjesbord is goed');
 ok(!regel('Een klusje voor Sjabbe levert dertig euro op.'), 'een klusje is goed');
 ok(checkText('Zet Beweging beperken aan').some((f) => f.rule === 'instellingnaam') && !checkText('Zet Minder beweging aan').some((f) => f.rule === 'instellingnaam'), 'de instelling heet Minder beweging');
+{ const bl = (t) => checkText(t).some((f) => f.rule === 'beletselteken'); ok(bl('Nou.... daar gaan we') && bl('Even wachten….') && bl('Even wachten.…') && !bl('Even wachten...') && !bl('Even wachten…'), 'een beletselteken heeft geen extra punten (#1657)'); }
 for (const f of ['achievements.js', 'bijbaanhulp.js', 'coopbijbaan.js']) ok(!/klus(sen)?\b[^.\n]{0,40}bijbaan|bijbaan[^.\n]{0,40}\bklus(sen)?\b/i.test(readFileSync(new URL('../game/js/' + f, import.meta.url), 'utf8').replace(/\/\/.*$/gm, '')), `${f}: geen klus in een bijbaan`);
 
 // #1615 (C017): het eerste wapen
