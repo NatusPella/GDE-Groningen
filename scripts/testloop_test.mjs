@@ -107,6 +107,9 @@ ok(classify({ code: 0, out: 'alles ok, SKIP elders in een regel' }) === 'PASS', 
   try {
     const leeg = path.join(tmp, 'leeg');
     fs.mkdirSync(leeg);
+    // een eigen .git-map: anders vraagt mainRepoRoot git om de hoofdmap en vindt hij de cache van de echte
+    // repo zodra TMPDIR onder de repo ligt (zoals in de releasegate: .scr/tmp)
+    fs.mkdirSync(path.join(leeg, '.git'));
     const cache = path.join(tmp, 'cache');
     fs.mkdirSync(path.dirname(path.join(cache, THREE_REL)), { recursive: true });
     fs.writeFileSync(path.join(cache, THREE_REL), '// three');
