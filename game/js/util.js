@@ -193,16 +193,15 @@ export function keepBoatOffShore(map, v, px, py, pa) {
   return false;
 }
 // De boot schuift van (px, py) naar (x, y) langs de wal: de neus draait zacht naar de schuifrichting (hooguit 3,5 graden per stap, en alleen als
-// dat de romp niet dieper de oeverband in zet) en de snelheid verliest alleen wat er tegen de wal ketst (cosinus van de hoek), niet elke stap 8%.
+// dat de romp niet dieper de oeverband in zet) en de snelheid blijft: de boot schampt langs de wal en wordt niet afgeremd (de normaalcomponent is al uit de stap gehaald; een bijkomend verlies per stap remde grote schepen in een haven tot 100-230 m in 6,5 minuut).
 function glide(map, v, px, py, x, y, a, depth) {
   v.x = x; v.y = y; v.angle = a;
   const sx = x - px, sy = y - py;
-  if (Math.hypot(sx, sy) < 1e-6) { v.speed *= 0.92; return true; }
+  if (Math.hypot(sx, sy) < 1e-6) return true;
   const along = Math.atan2(sy, sx) + (v.speed < 0 ? Math.PI : 0);
   const diff = normalizeAngle(along - a);
   const step = Math.max(-GLIDE_TURN, Math.min(GLIDE_TURN, diff));
   if (boatShoreDepth(map, v, x, y, a + step) <= depth + 1e-3) v.angle = a + step;
-  v.speed *= Math.max(0.6, Math.cos(diff));
   return true;
 }
 const SLIDE_CREEP = 0.02, SLIDE_DEPTH_CAP = 0.25, GLIDE_TURN = 0.06; // m romp in de oeverband die glijden hooguit mag toevoegen; rad per stap
