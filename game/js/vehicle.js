@@ -1513,7 +1513,12 @@ function resolveTrailerContacts(a, vehicles, world) {
     if (dist < 1e-4) { dist = 1e-4; nx = -Math.sin(t.angle); ny = Math.cos(t.angle); if ((b.x - mx) * nx + (b.y - my) * ny < 0) { nx = -nx; ny = -ny; } }
     else { nx = (p2x - p1x) / dist; ny = (p2y - p1y) / dist; }
     const corr = Math.max(0, minDist - dist - 0.01);
+    // de aanhanger duwt een fiets of auto niet door een gevel: staat het middelpunt na de duw in een gebouw, dan blijft de duw achterwege
+    // (de aanhanger zwaait een paar beelden over hem heen, zoals bij een bus langs de stoeprand; het gebouw houdt hem toch op zijn plek)
+    const map = world && world.map;
+    const bx0 = b.x, by0 = b.y;
     b.x += nx * corr; b.y += ny * corr;
+    if (map && map.buildingsNear && map.buildingsNear(b.x, b.y, 1).some((q) => q.pts && pointInPolygon(b.x, b.y, q.pts) && !pointInPolygon(bx0, by0, q.pts))) { b.x = bx0; b.y = by0; }
     const hx = (p1x + p2x) / 2, hy = (p1y + p2y) / 2;
     const relN = contactImpulse(b, null, hx, hy, -nx, -ny, CONTACT_FRICTION, tvx, tvy);
     // een wrak is een dood voorwerp: de duw van de aanhanger zet hem niet in beweging (#436)
