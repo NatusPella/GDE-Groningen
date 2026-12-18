@@ -3269,6 +3269,14 @@
    "reden": "Alleen beeld: de animatietoestand rekent elke client zelf uit uit de spelstaat (snelheid, voertuig, water); de 4-byte-codering is voor later en reist nu niet mee."
   },
   {
+   "glob": "inbraakmeterui",
+   "reden": "Alleen beeld: de meter toont de lokale inbraakstand van de speler zelf; wat een gast ziet volgt uit de bestaande inbraakstaat."
+  },
+  {
+   "glob": "steptips",
+   "reden": "Alleen beeld: tips bij een missiestap volgen uit de stap van de eigen voortgang van elke speler (per speler, #429) en reizen niet mee."
+  },
+  {
    "glob": "modularlooks",
    "reden": "Alleen beeld: de look volgt deterministisch uit de bestaande kledingkeuze (avatar.outfit), dus een gast ziet dezelfde mens."
   },
