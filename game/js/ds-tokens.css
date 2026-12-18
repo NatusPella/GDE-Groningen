@@ -156,9 +156,11 @@
   --ds-laag-kop: 3;          /* plakkende kop of knoppenband, of kaartbediening boven de sluier */
   --ds-laag-drijver: 5;      /* een uitklaplijst boven de bediening */
   --ds-laag-balk: 6;         /* voetbalk en vaste hulpjes bovenaan */
+  --ds-laag-startfade: 19;   /* de zwarte fade op het startscherm */
   --ds-laag-bevestiging: 30; /* de bevestiging binnen het pauzemenu */
   --ds-laag-menu: 40;        /* het pauzemenu */
   --ds-laag-menu-start: 60;  /* het pauzemenu voor de start, en de fotomodus */
+  --ds-laag-menumelding: 90; /* de korte meldingen onderin het menu */
   --ds-laag-melding: 7000;   /* een melding of keuze boven het spel */
   --ds-laag-scene: 8000;     /* de zwarte fade van een scène */
   --ds-laag-overlay: 9000;   /* een vragenvenster boven alles van het menu */
