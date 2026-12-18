@@ -10,6 +10,7 @@ import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.j
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
 import { setSpeechBubbleHost, syncSpeechBubbles } from './scene3d/speechbubbles3d.js'; // #497: de spraakbellen (DOM-billboards)
 import { FLAGS, perfOff } from './devflags.js';
+import { holdSkeleton } from './skeletonhold.js';
 import { sfxLinks } from './latehooks.js';
 import { MODS } from './cheatmods.js';
 import { gridItems } from './spatialgrid.js';
@@ -2803,17 +2804,6 @@ function pedTier(manhattan, p, now) {
   if (p.ragdoll || p.pose || p.carry || p.party || p.heldWeapon || p.attackFx || p.hitReact || p.greetUntil > now) return 1;
   if (perfOff('pedtier')) return simLevel() && manhattan > 45 ? 2 : 1;
   return manhattan > PED_TIER_4 ? 4 : manhattan > PED_TIER_2 ? 2 : 1;
-}
-// a held pose is not worked out again by three.js (Skeleton.update) and not uploaded: the bone texture stays as it was
-function holdSkeleton(mesh, hold) {
-  const body = mesh.userData.body;
-  const sk = body && body.skeleton;
-  if (!sk) return;
-  if (!sk.__held) {
-    sk.__held = { hold: false, real: sk.update };
-    sk.update = function () { if (!this.__held.hold) this.__held.real.call(this); };
-  }
-  sk.__held.hold = hold;
 }
 // Een vrijgezellenfeestje (vrijgezellen.js, #403): een waggelende looppas (de figuur kantelt zijwaarts om zijn lengteas en schommelt een beetje
 // opzij) en af en toe een juichbeurt met beide armen omhoog (p.cheerFrom..cheerUntil, gezet door streetlife.js).

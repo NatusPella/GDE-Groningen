@@ -1,0 +1,48 @@
+// Deterministische scene-telling per object (geen GPU, geen tijd): knopen, meshes, unieke materialen en
+// matrixAutoUpdate-vrije knopen per voertuigmodel en per NPC. Gebruik: node scripts/perf/nodecensus.mjs [--json]
+import '../node3d.mjs';
+const THREE = await import('three');
+await import('../../game/js/player.js');
+const { buildVehicleMesh } = await import('../../game/js/models3d_vehicles.js');
+const { VOERTUIG_REGISTER } = await import('../../game/js/propregister.js');
+
+const EXTRA = {
+  bakwagen: { model: { name: 'truck', len: 8.5, wid: 2.5, color: '#e8e6e0' } }, bus: { model: { name: 'bus', len: 11.2, wid: 2.55, trailer: 6.8, color: '#132a44' }, isBus: true },
+  tractor: { model: { name: 'tractor', len: 4.3, wid: 2.3, color: '#3f7d3a' } }, quad: { model: { name: 'quad', len: 2.1, wid: 1.2, color: '#b8322a' } },
+  foodtruck: { model: { name: 'foodtruck', len: 5.4, wid: 2.1, color: '#2f6fb0' } }, ambulance: { model: { name: 'van', len: 5.6, wid: 2, color: '#f1d21c' }, isAmbulance: true },
+  fiets: { model: { name: 'bike', len: 1.75, wid: 0.5, color: '#1c1c1c' }, isBike: true }, racefiets: { model: { name: 'bike', stijl: 'race', len: 1.75, wid: 0.5, color: '#c43d2b' }, isBike: true },
+  bakfiets: { model: { name: 'bike', cargo: true, len: 2.55, wid: 0.72, color: '#2f4a3a' }, isBike: true }, fatbike: { model: { name: 'bike', fat: true, len: 1.95, wid: 0.62, color: '#20221f' }, isBike: true },
+  step: { model: { name: 'scooter', len: 1.1, wid: 0.4, color: '#e8e6e0' }, isScooter: true }, bromfiets: { model: { name: 'scooter', moped: true, len: 1.7, wid: 0.62, color: '#e6e1d6' }, isScooter: true },
+};
+export function census(root) {
+  let nodes = 0, meshes = 0, frozen = 0, hidden = 0; const mats = new Set(), geos = new Set();
+  root.traverse((o) => {
+    nodes++;
+    if (o.matrixAutoUpdate === false) frozen++;
+    if (o.visible === false) hidden++;
+    if (o.isMesh) { meshes++; geos.add(o.geometry); for (const m of [].concat(o.material)) mats.add(m); }
+  });
+  return { nodes, meshes, frozen, hidden, mats: mats.size, geos: geos.size };
+}
+// Het aantal knopen dat three.js' updateMatrixWorld doorloopt: een knoop met matrixWorldAutoUpdate false telt zelf mee, zijn kinderen niet.
+export function walkNodes(o) {
+  let n = 1;
+  if (o.matrixWorldAutoUpdate) for (const k of o.children) n += walkNodes(k);
+  return n;
+}
+export async function vehicleCensus() {
+  const rows = [];
+  for (const [id, e] of Object.entries(VOERTUIG_REGISTER)) {
+    if (e.lod) continue;
+    const m = buildVehicleMesh({ id: 'c-' + id, health: 100, model: { ...e.model }, isTaxi: !!e.isTaxi, isPolice: !!e.isPolice });
+    rows.push({ id, ...census(m) });
+  }
+  for (const [id, spec] of Object.entries(EXTRA)) rows.push({ id, ...census(buildVehicleMesh({ id: 'c-' + id, health: 100, ...spec })) });
+  return rows;
+}
+if (process.argv[1] && process.argv[1].endsWith('nodecensus.mjs')) {
+  const rows = await vehicleCensus();
+  if (process.argv.includes('--json')) console.log(JSON.stringify(rows));
+  else { console.log('id nodes meshes frozen hidden mats geos'); for (const r of rows) console.log(r.id, r.nodes, r.meshes, r.frozen, r.hidden, r.mats, r.geos);
+    const s = (k) => rows.reduce((a, r) => a + r[k], 0); console.log('SOM', s('nodes'), s('meshes'), s('frozen'), s('hidden'), s('mats'), s('geos')); }
+}
