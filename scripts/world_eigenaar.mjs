@@ -143,7 +143,9 @@ export function analyseSource(src) {
   return velden;
 }
 
-function keyFor(file, dir) {
+// eigenMap: sleutels relatief aan dir (met --dir, ook als die map onder de repo ligt, zoals TMPDIR=.scr/tmp)
+function keyFor(file, dir, eigenMap) {
+  if (eigenMap) return path.relative(dir, file).split(path.sep).join('/');
   const rel = path.relative(ROOT, file);
   const bruikbaar = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
   return (bruikbaar ? rel : path.relative(dir, file)).split(path.sep).join('/');
@@ -151,7 +153,7 @@ function keyFor(file, dir) {
 
 // Alle JS-bestanden onder een map, met per veld de schrijvende bestanden en de
 // aantallen schrijf- en leesacties. Bestanden zonder `world.` tellen niet mee.
-export function scanDir(dir) {
+export function scanDir(dir, eigenMap = false) {
   const velden = {};
   const bestanden = [];
   const walk = (d) => {
@@ -161,7 +163,7 @@ export function scanDir(dir) {
       const st = fs.statSync(p);
       if (st.isDirectory()) { walk(p); continue; }
       if (!name.endsWith('.js')) continue;
-      const key = keyFor(p, dir);
+      const key = keyFor(p, dir, eigenMap);
       bestanden.push(key);
       const perVeld = analyseSource(fs.readFileSync(p, 'utf8'));
       for (const [veld, t] of Object.entries(perVeld)) {
@@ -333,7 +335,7 @@ function main() {
   const verbose = argv.includes('--verbose');
   if (!fs.existsSync(dir)) { console.error(`FOUT  map bestaat niet: ${dir}`); return 1; }
 
-  const meting = scanDir(dir);
+  const meting = scanDir(dir, argv.some((v) => v.startsWith('--dir=')));
   const schrijvers = schrijverAantal(meting);
   const dood = dodeVelden(meting);
 
