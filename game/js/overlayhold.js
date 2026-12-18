@@ -53,17 +53,18 @@ const LAAD_HIDE = ['#hud .hud-cards', '#hud .hud-cards-e', '#hud .hud-count', '#
 const toonbaar = (el) => !!el && el.style.opacity !== '0' && el.style.display !== 'none' && (el.id === '' || el.style.opacity === '1');
 function tickSubtitles() {
   const laadt = !!document.querySelector('#load-screen:not(.out)');
-  const zichtbaar = SUBTITLE_LAYERS.filter((id) => toonbaar(document.querySelector(SUBTITLE_EL[id])));
+  const els = SUBTITLE_LAYERS.map((id) => document.querySelector(SUBTITLE_EL[id])); // één zoekopdracht per laag (eerder twee: kijken en daarna zetten)
+  const zichtbaar = SUBTITLE_LAYERS.filter((id, i) => toonbaar(els[i]));
   // de eindkaart (bigmoment.js zet body.bm-eindkaart) telt als een open kaart: geen ondertitel van een regel die nog doorloopt
   // tegelijk met de uitslag (23-11, M03: de loketbediende praatte onder de kaart door)
   const eindkaart = !!(document.body && document.body.classList.contains('bm-eindkaart')); // onder Node (de tests met een kale document-stub) is er geen body
   const weg = hiddenSubtitles(zichtbaar, schermOpen(document) || laadt || eindkaart);
-  for (const id of SUBTITLE_LAYERS) {
-    const el = document.querySelector(SUBTITLE_EL[id]);
-    if (el) el.classList.toggle('ov-hold', weg.has(id));
-  }
-  for (const sel of LAAD_HIDE) { const el = document.querySelector(sel); if (el) el.classList.toggle('ov-hold', laadt); }
+  SUBTITLE_LAYERS.forEach((id, i) => { if (els[i]) els[i].classList.toggle('ov-hold', weg.has(id)); });
+  // de vier kaarten en meldingen: alleen zoeken als het laadscherm er is of net weg ging (anders is er niets vast te houden of los te laten)
+  if (laadt || laadBefore) for (const sel of LAAD_HIDE) { const el = document.querySelector(sel); if (el) el.classList.toggle('ov-hold', laadt); }
+  laadBefore = laadt;
 }
+let laadBefore = false;
 
 let started = false;
 function startOverlayHold() {
