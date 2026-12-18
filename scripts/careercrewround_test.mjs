@@ -116,6 +116,26 @@ t('het prijsgeld is nieuw geld: elke speler boekt zijn eigen deel één keer, ni
   assert.match(gast.msgs.join(' '), /Plek 2 in de oogstwedstrijd: €35/);
   const totaal = r.uitslag.reduce((a, x) => a + x.prijs, 0); assert.equal(totaal, 60 + 35 + 20);
 });
+t('de competitieronde: punten, dan doelsaldo, gelijk is dezelfde plek, een club die niet speelde telt niet mee', () => {
+  const r = R.competitieUitslag([{ slot: 0, naam: 'De Hoekers', punten: 6, saldo: 3 }, { slot: 1, naam: 'SC Noord', punten: 6, saldo: 5 }, { slot: 2, naam: 'Eelde', punten: 1, saldo: -2 }, { slot: 3, naam: 'Rust', punten: 0, saldo: 0 }]);
+  assert.deepEqual(r.uitslag.map((x) => [x.slot, x.plek, x.prijs]), [[1, 1, 50], [0, 2, 30], [2, 3, 15]]);
+  const gelijk = R.competitieUitslag([{ slot: 0, punten: 3, saldo: 1 }, { slot: 1, punten: 3, saldo: 1 }]);
+  assert.deepEqual(gelijk.uitslag.map((x) => x.plek), [1, 1], 'gelijk op punten en saldo is dezelfde plek');
+  assert.equal(R.competitieUitslag([{ slot: 0, punten: 3, saldo: 1 }]), null, 'tegen niemand is geen ronde');
+  assert.equal(R.competitieUitslag(null), null); assert.equal(R.competitieUitslag([{ slot: 0, punten: NaN, saldo: 1 }, { slot: 1, punten: 3, saldo: 1 }]), null, 'rare invoer valt weg');
+  assert.ok(r.beloning.uitslag.every((x) => x.naam && x.plek >= 1), 'de beloning heeft naam en plek');
+});
+t('het competitieprijsgeld is nieuw geld, per speler een keer, en blokkeert de oogstwedstrijd met hetzelfde id niet', () => {
+  const r = R.competitieUitslag([{ slot: 0, naam: 'A', punten: 7, saldo: 4 }, { slot: 1, naam: 'B', punten: 4, saldo: 0 }]);
+  const host = { money: 10, coopNet: { role: 'host' }, msgs: [], addMessage(x) { this.msgs.push(x); } }, gast = { money: 10, coopNet: { role: 'client' }, msgs: [], addMessage(x) { this.msgs.push(x); } };
+  assert.equal(R.boekCompetitiePrijs(host, r, 0, 'r1'), 50); assert.equal(R.boekCompetitiePrijs(gast, r, 1, 'r1'), 30);
+  assert.equal(host.money, 60); assert.equal(gast.money, 40); assert.equal(gast.coopVerdiend, 30); assert.equal(host.coopVerdiend, undefined);
+  assert.equal(R.boekCompetitiePrijs(host, r, 0, 'r1'), 0, 'dezelfde ronde nooit twee keer'); assert.equal(host.money, 60);
+  assert.match(gast.msgs.join(' '), /Plek 2 in de competitieronde: €30/);
+  assert.equal(R.boekCompetitiePrijs(host, r, 9, 'r2'), 0, 'wie niet meedeed krijgt niets');
+  const o = R.oogstWedstrijdUitslag([{ slot: 0, kg: 9 }, { slot: 1, kg: 8 }]);
+  assert.equal(R.boekOogstPrijs(host, o, 0, 'r1'), 60, 'zelfde id, andere soort: geen botsing');
+});
 t('bedrading: de levering van het erf geeft de teambonus door en de wereld geeft de deelnemers', () => {
   const lees = (p) => fs.readFileSync(new URL('../game/js/' + p, import.meta.url), 'utf8');
   assert.ok(lees('boerderijlive.js').includes('erfOogst(w, betaald, typeof w.coopBoerDeelnemers'));

@@ -35,4 +35,16 @@ ok(etappes(3 * 3600).etappes === 6, 'drie uur is zes etappes van een halfuur');
 }
 const src = fs.readFileSync(new URL('../game/js/sidejob_vracht.js', import.meta.url), 'utf8');
 ok(/urgentie\(/.test(src), 'sidejob_vracht.js toont de urgentie');
+{
+  const { moeTrede, moeMelding, konvooiKlok } = await import('../game/js/freighthud.js');
+  ok(moeTrede(0.3) === 0 && moeTrede(0.6) === 1 && moeTrede(0.9) === 2 && moeTrede(NaN) === 0, 'moe-treden bij 0,6 en 0,85');
+  ok(moeMelding(0, 0.7).geluid === 'npc_sigh' && /moe/.test(moeMelding(0, 0.7).tekst), 'de eerste trede zucht en meldt');
+  ok(moeMelding(1, 0.7).tekst === '' && moeMelding(2, 0.9).tekst === '', 'een trede meldt maar een keer');
+  ok(/truckstop/.test(moeMelding(1, 0.9).tekst) && moeMelding(0, 0.9).trede === 2, 'de tweede trede wijst naar een truckstop');
+  ok(moeMelding(2, 0.1).trede === 0 && moeMelding(0, 0.7).trede === 1, 'na een pauze geldt de trede opnieuw');
+  ok(konvooiKlok([20, 10, 0], 6000).s === 600 && /10 min/.test(konvooiKlok([20, 10, 0], 6000).tekst), 'het konvooi rijdt op het tempo van de traagste, stilstaande tellen niet');
+  ok(konvooiKlok([0, 0.2], 500).s === null && konvooiKlok([10], 0).s === null && konvooiKlok(null, 5).s === null, 'zonder rijdende leden of rest geen klok');
+}
+const src2 = fs.readFileSync(new URL('../game/js/sidejob_vracht.js', import.meta.url), 'utf8');
+ok(/moeMelding\(/.test(src2) && /sfxEvent\(/.test(src2), 'sidejob_vracht.js laat de vermoeidheid horen');
 console.log(fails ? `freighthud_test: ${fails} fout(en)` : 'freighthud_test: ok'); process.exit(fails ? 1 : 0);

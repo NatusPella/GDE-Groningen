@@ -61,14 +61,32 @@ export function oogstWedstrijdUitslag(deelnemers, { titel = 'Oogstwedstrijd' } =
 
 // Elke speler boekt zijn eigen prijsgeld, één keer per wedstrijd (#448): de eigen kant van de uitslag, in de eigen portemonnee (en world.coopVerdiend voor de save van een gast).
 // id: de wedstrijd (voor elke speler gelijk). Geeft het bedrag dat nu echt geboekt is (0: geen prijs, niet meegedaan of al geboekt).
-export function boekOogstPrijs(w, resultaat, mijnSlot, id) {
+export function boekOogstPrijs(w, resultaat, mijnSlot, id) { return boekPrijs(w, resultaat, mijnSlot, id, 'oogstwed', 'de oogstwedstrijd'); }
+
+// Eén boeking voor beide wedstrijden: de claim-sleutel draagt de soort, zodat een oogstwedstrijd en een competitieronde met hetzelfde id elkaar niet blokkeren.
+function boekPrijs(w, resultaat, mijnSlot, id, sleutel, naam) {
   const rij = resultaat && Array.isArray(resultaat.uitslag) ? resultaat.uitslag.find((r) => r.slot === mijnSlot) : null;
   if (!w || !rij || !(rij.prijs > 0) || typeof id !== 'string' || !id) return 0;
   const boek = w.coopBoek || (w.coopBoek = maakBoekhouding());
-  if (!boek.claim(`oogstwed:${id}`.slice(0, 48))) return 0;
+  if (!boek.claim(`${sleutel}:${id}`.slice(0, 48))) return 0;
   noteMoney('Wedstrijden');
   w.money = (w.money || 0) + rij.prijs;
   if (w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + rij.prijs;
-  if (typeof w.addMessage === 'function') w.addMessage(`Plek ${rij.plek} in de oogstwedstrijd: €${rij.prijs}.`, 4);
+  if (typeof w.addMessage === 'function') w.addMessage(`Plek ${rij.plek} in ${naam}: €${rij.prijs}.`, 4);
   return rij.prijs;
 }
+
+// ---- de competitieronde tegen elkaar (#1380): de clubs van spelers spelen een ronde, de stand telt punten (daarna doelsaldo). clubs: [{ slot, naam, punten, saldo }]; gelijk op
+// punten en saldo is dezelfde plek. Het prijsgeld per plek is nieuw geld voor de eigenaar van de club, niemand legt in; wie nul punten haalde en geen saldo had deed niet mee
+// (een club die niet speelde). Geeft dezelfde vorm als oogstWedstrijdUitslag, of null bij minder dan twee clubs. Samen spelen: elke speler boekt zijn eigen prijs (boekCompetitiePrijs).
+export const COMPETITIE_PRIJZEN = [0, 50, 30, 15, 10];
+export function competitieUitslag(clubs, { titel = 'Competitieronde' } = {}) {
+  const rijen = (Array.isArray(clubs) ? clubs : [])
+    .filter((c) => c && Number.isInteger(c.slot) && (Number(c.punten) > 0 || Number(c.saldo) !== 0) && Number.isFinite(Number(c.punten)))
+    .map((c) => ({ slot: c.slot, naam: String(c.naam || `Club ${c.slot}`).slice(0, 24), punten: heel(c.punten, 999), saldo: Math.max(-999, Math.min(999, Math.round(Number(c.saldo) || 0))) }))
+    .sort((a, b) => b.punten - a.punten || b.saldo - a.saldo || a.slot - b.slot);
+  if (rijen.length < 2) return null;
+  rijen.forEach((r, i) => { const v = rijen[i - 1]; r.plek = i > 0 && v.punten === r.punten && v.saldo === r.saldo ? v.plek : i + 1; r.prijs = COMPETITIE_PRIJZEN[r.plek] || 0; });
+  return { uitslag: rijen, beloning: { titel: String(titel).slice(0, 40), uitslag: rijen.map((r) => ({ naam: r.naam, plek: r.plek, slot: r.slot })) } };
+}
+export function boekCompetitiePrijs(w, resultaat, mijnSlot, id) { return boekPrijs(w, resultaat, mijnSlot, id, 'compwed', 'de competitieronde'); }

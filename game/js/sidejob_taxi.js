@@ -18,7 +18,7 @@ import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tuningpurpose.js'; // G38: een mooie eigen auto geeft meer fooi
 import { recordShowroomRide } from './reputationlive.js';
-import { kiesKlantDichtbij, fooiBereik, fooiWaarde, soepelTeller, soepelTekst } from './taxiklanten.js'; // #1676
+import { kiesKlantDichtbij, fooiBereik, fooiWaarde, soepelTeller, soepelTekst, onthoudKlant, kiesTerugkeerder, terugkeerTekst } from './taxiklanten.js'; // #1676
 import { zetKlantAanBoord, ruimKlantOp } from './taxipassagier3d.js'; // #1535: de klant zit zichtbaar achterin
 
 const TAXI_MODEL = { name: 'sedan', len: 4.3, wid: 1.8, maxSpeed: 33, accel: 9, brake: 24, turnRate: 2.6, color: '#1b1c1f' };
@@ -173,6 +173,7 @@ export default {
     if (eigen) c.vehicleWord = 'je eigen taxi';
     c.data.lastFare = null;
     c.data.soepel = 0;
+    c.data.stamgasten = [];
     return true;
   },
 
@@ -182,7 +183,9 @@ export default {
     // #1676: de volgende klant staat dichtbij (de taxi staat waar de vorige klant uitstapte), nooit twee keer dezelfde
     const v0 = c.vehicle || hoofdspeler(c.world);
     const afstandNaarKlant = (f) => (PLACES[f.from] && v0 && Number.isFinite(v0.x) ? Math.hypot(PLACES[f.from].x - v0.x, PLACES[f.from].y - v0.y) : null);
-    const fare = kiesKlantDichtbij(FARES, afstandNaarKlant, Math.random, d.lastFare) || pick(FARES);
+    const terugKey = kiesTerugkeerder(d.stamgasten, d.lastFare && d.lastFare.who);
+    const terug = terugKey ? FARES.find((f) => f.who === terugKey) : null; // #1676: een stamgast belt weer
+    const fare = terug || kiesKlantDichtbij(FARES, afstandNaarKlant, Math.random, d.lastFare) || pick(FARES);
     d.lastFare = fare;
     const from = PLACES[fare.from];
     const toKey = pick(fare.to);
@@ -198,7 +201,7 @@ export default {
     d.hitAt = -Infinity;
     d.dist = Math.hypot(d.to.road.x - d.from.road.x, d.to.road.y - d.from.road.y);
     c.timeLeft = null;
-    c.msg(`Centrale: ${fare.who} bij ${from.name}. Wie pakt 'm? Jij dus.`, 3.5);
+    c.msg(terug ? `Centrale: ${terugkeerTekst(fare.who)} Ophalen bij ${from.name}.` : `Centrale: ${fare.who} bij ${from.name}. Wie pakt 'm? Jij dus.`, 3.5);
   },
 
   needsVehicle: () => true,
@@ -287,6 +290,7 @@ export default {
       const fooi = fooiBereik(d.comfort);
       const tip = showroomTip(fooi.max > 0 ? rand(fooi.min, fooi.max) : 0, d.comfort >= 40 ? flash : 0);
       d.soepel = soepelTeller(d.soepel, ritFoutloos(d) ? 'foutloos' : 'gewoon'); // #1676
+      d.stamgasten = onthoudKlant(d.stamgasten, d.fare.who, d.comfort); // #1676: tevreden klanten komen terug
       if (flash >= SHOWROOM_RESPECT && d.comfort >= 40) { if (!c.owner) { try { recordShowroomRide(world); } catch (e) { devWarn('g38', e); /* de fooi staat al */ } } say(world, ped, showroomLine(Math.random()), 3); }
       const base = 12 + d.dist / 35 + (d.fare.rush ? 10 : 0) - (d.vomited ? 25 : 0);
       if (!c.owner) { const pp = ritPop(tip); simHudPop(pp.tekst, pp.geluid); } // #985

@@ -46,5 +46,23 @@ ok(klanten >= 11, 'minstens elf soorten klanten', String(klanten));
 const m = taxiHudModel({ fase: 'meerijden', comfort: 90, afstand: 400, fooi: fooiWaarde(90) });
 ok(m.cijfers.some((c) => c.label === 'Fooi' && c.waarde === '€8 tot €16'), 'de strook toont de lopende fooi', JSON.stringify(m.cijfers.map((c) => c.label)));
 ok(!taxiHudModel({ fase: 'meerijden', comfort: 90, afstand: 400 }).cijfers.some((c) => c.label === 'Fooi'), 'zonder fooi geen chip');
+
+// klanten die terugkomen (#1676): tevreden wordt stamgast, boos niet; nooit de klant van de vorige rit; hoogstens drie; zonder extra loon
+const { onthoudKlant, kiesTerugkeerder, terugkeerTekst, STAMGAST_MAX, TERUG_KANS } = await import('../game/js/taxiklanten.js');
+let sg = onthoudKlant([], 'A', 90);
+ok(sg.length === 1 && sg[0] === 'A', 'een tevreden klant wordt stamgast');
+ok(onthoudKlant(sg, 'A', 30).length === 0, 'een klant die bleek uitstapte komt niet terug');
+ok(onthoudKlant(sg, 'B', 60).length === 1, 'een gewone rit maakt geen stamgast');
+ok(onthoudKlant(onthoudKlant(onthoudKlant(onthoudKlant([], 'A', 95), 'B', 95), 'C', 95), 'D', 95).join() === 'B,C,D' && STAMGAST_MAX === 3, 'hoogstens drie, de oudste valt eraf');
+ok(onthoudKlant(['A', 'B'], 'A', 95).join() === 'B,A', 'dezelfde klant staat maar een keer in de lijst');
+ok(kiesTerugkeerder(['A'], 'A', () => 0) === null, 'nooit de klant van de vorige rit');
+ok(kiesTerugkeerder([], null, () => 0) === null, 'zonder stamgasten niemand');
+ok(kiesTerugkeerder(['A', 'B'], null, () => 0.9) === null, 'boven de kans komt niemand terug');
+ok(kiesTerugkeerder(['A', 'B'], null, () => 0.01) === 'A', 'onder de kans komt een stamgast terug');
+let terug = 0, sr = 7; const rr = () => (sr = (sr * 1664525 + 1013904223) % 4294967296) / 4294967296;
+for (let i = 0; i < 4000; i++) if (kiesTerugkeerder(['A', 'B'], null, rr)) terug++;
+ok(Math.abs(terug / 4000 - TERUG_KANS) < 0.04, 'ongeveer drie op de tien keer', String(terug / 4000));
+ok(/Terugkerende klant: Oma/.test(terugkeerTekst('Oma')) && !/[A-Za-z]*(?:customer|regular)/.test(terugkeerTekst('Oma')), 'Nederlandse melding');
+ok(/kiesTerugkeerder\(/.test(taxi) && /onthoudKlant\(/.test(taxi), 'de taxidienst gebruikt de terugkeer');
 console.log(`taxiklanten_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);
