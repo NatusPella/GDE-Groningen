@@ -1164,6 +1164,25 @@ function playSplash(x, y) {
   playNoiseBurst({ duration: 0.7, freq: 1600, freqEnd: 220, q: 0.5, gain: 0.5, type: 'lowpass', out });
 }
 
+// Geluid onder water (#1637): gedempt en dichtbij, op de UI-bus (het is het eigen oor, niet de wereld). Kort en zuinig: een paar tonen en ruisstoten.
+function playDuikGeluid(kind) {
+  if (!ctx || muted || !uiBus) return;
+  if (kind === 'duik_in') {
+    playNoiseBurst({ duration: 0.5, freq: 900, freqEnd: 180, q: 0.6, gain: 0.07, type: 'lowpass', bus: uiBus, prio: 2 });
+    for (let i = 0; i < 4; i++) playTone({ freq: 420 + i * 90, freqEnd: 760 + i * 120, type: 'sine', duration: 0.07, gain: 0.03, delay: 0.08 + i * 0.07, bus: uiBus, prio: 2 });
+  } else if (kind === 'duik_boven') {
+    playNoiseBurst({ duration: 0.45, freq: 500, freqEnd: 1500, q: 0.6, gain: 0.06, bus: uiBus, prio: 2 });
+    playNoiseBurst({ duration: 0.6, freq: 1200, freqEnd: 200, q: 0.5, gain: 0.06, type: 'lowpass', delay: 0.3, bus: uiBus, prio: 2 });
+  } else if (kind === 'duik_bellen') {
+    const n = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) { const f = 500 + Math.random() * 500; playTone({ freq: f, freqEnd: f * 1.6, type: 'sine', duration: 0.06, gain: 0.025, delay: i * (0.05 + Math.random() * 0.06), bus: uiBus, prio: 2 }); }
+  } else if (kind === 'duik_brom') {
+    playNoiseBurst({ duration: 2.4, freq: 140, freqEnd: 110, q: 0.7, gain: 0.04, type: 'lowpass', bus: uiBus, prio: 2 });
+  } else if (kind === 'duik_adem') {
+    playHeartbeat(0.6);
+  }
+}
+
 // Two slightly detuned horn discs; low < 1 for vans/buses, boats honk deep.
 function playHorn(x, y, duration = 0.4, low = 1) {
   // SFX ronde 5: een korte toeter is vaak een echte opname (sfxmap.js car_horn_short); een lange of lage claxon blijft synth
@@ -2842,6 +2861,7 @@ function playAudioEvents(world) {
       case 'bullet_hit': playBulletHit(x, y, e.material, clamp(e.strength ?? 0.5, 0, 1)); break;
       case 'coo': case 'flap': case 'bonk': case 'poop': case 'splat': case 'plop': case 'pala': case 'padelglas': case 'padelgaas': playCritterEvent(e.kind, x, y, clamp(e.strength ?? 0.5, 0, 1), e.pitch); break;
       case 'splash': playSplash(x, y); break;
+      case 'duik_in': case 'duik_boven': case 'duik_bellen': case 'duik_brom': case 'duik_adem': playDuikGeluid(e.kind); break;   // onder water (#1637), duikstatus.js
       case 'golf': playGolfEvent(e.sub, x, y, clamp(e.strength ?? 0.5, 0, 1)); break;   // golfphysics.js events (#453)
       case 'purr': case 'yip': playAaiGeluid(e.kind, x, y); break;   // aaien.js (#437)
       case 'fx': playFx(e.name, x, y, e); break;

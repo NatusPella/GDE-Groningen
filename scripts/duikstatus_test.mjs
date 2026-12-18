@@ -1,6 +1,6 @@
 // Duiken leesbaar: adem en waarschuwingen (#1637).   node scripts/duikstatus_test.mjs
 import fs from 'node:fs';
-import { duikMeter, ademWaarschuwing, ADEM_DREMPELS, duikHudModel } from '../game/js/duikstatus.js';
+import { duikMeter, ademWaarschuwing, ADEM_DREMPELS, duikHudModel, duikGeluiden, makeDuikTikker } from '../game/js/duikstatus.js';
 import { makeDive, stepDive, DIVE } from '../game/js/dive.js';
 let fails = 0; const ok = (c, n, i = '') => { if (!c) { fails++; console.log('FAIL ' + n + ' ' + i); } };
 ok(duikMeter(null) === null && duikMeter(makeDive()) === null, 'aan de oppervlakte geen meter');
@@ -26,4 +26,22 @@ ok(duikHudModel(null) === null && duikHudModel(makeDive()) === null, 'aan de opp
   ok(/aria-valuenow="20"/.test(html) && /Diepte/.test(html), 'de strook tekent meter en diepte');
 }
 ok(/duikHudModel\(/.test(fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8')), 'player.js toont de ademmeter');
+// geluid onder water (#1637)
+{
+  const tik = makeDuikTikker(), all = [];
+  const stap = (dive, secs, opt) => { for (let t = 0; t < secs; t += 0.1) all.push(...duikGeluiden(tik, dive, 0.1, opt)); };
+  stap({ depth: 0, air: 1 }, 1);
+  ok(all.length === 0, 'aan de oppervlakte is het stil', all.join());
+  stap({ depth: 3, air: 1 }, 10);
+  ok(all[0] === 'duik_in' && all.filter((k) => k === 'duik_bellen').length >= 2 && all.filter((k) => k === 'duik_brom').length >= 4, 'onder water: erin, bellen en brom', all.join());
+  const n0 = all.length; stap({ depth: 3, air: 0.2 }, 0.1, { waarschuwing: true });
+  ok(all.slice(n0).includes('duik_adem'), 'waarschuwing geeft een hartslag');
+  const n1 = all.length; stap({ depth: 0, air: 0.2 }, 0.2);
+  ok(all.slice(n1).join() === 'duik_boven', 'bovenkomen: een keer naar adem happen', all.slice(n1).join());
+  const snel = makeDuikTikker(), traag = makeDuikTikker(); let a = 0, b = 0;
+  for (let t = 0; t < 30; t += 0.1) { a += duikGeluiden(snel, { depth: 3, air: 0.1 }, 0.1).filter((k) => k === 'duik_bellen').length; b += duikGeluiden(traag, { depth: 3, air: 1 }, 0.1).filter((k) => k === 'duik_bellen').length; }
+  ok(a > b, 'weinig adem: meer bellen', a + ' vs ' + b);
+  const src = fs.readFileSync(new URL('../game/js/audio.js', import.meta.url), 'utf8');
+  ok(src.includes("case 'duik_bellen'") && src.includes('playDuikGeluid(e.kind)') && fs.readFileSync(new URL('../game/js/player.js', import.meta.url), 'utf8').includes('duikGeluiden('), 'audio en speler zijn bedraad');
+}
 console.log(fails ? `duikstatus_test: ${fails} fout(en)` : 'duikstatus_test: ok'); process.exit(fails ? 1 : 0);
