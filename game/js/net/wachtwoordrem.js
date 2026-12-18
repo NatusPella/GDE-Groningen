@@ -3,11 +3,13 @@
 // aanvaller die steeds een nieuwe verbinding opent, deelt zo dezelfde teller. Puur; de klok komt van buiten (seconden).
 
 export const REM = { maxFout: 5, venster: 60, blokkade: 30 };
+// Joinpoort (net/joingate.js): zonder IP-adres is er geen bron, dus één rem per sessie die bij elke volgende blokkade verdubbelt (tot een uur).
 
 export function maakRem(nu = () => Date.now() / 1000, opties = {}) {
   const o = { ...REM, ...opties };
   let fouten = [];
   let tot = -Infinity;
+  let duur = o.blokkade; // met opties.verdubbel groeit dit bij elke blokkade (max opties.maxBlokkade)
   return {
     /** Mag er nu een wachtwoord geprobeerd worden? */
     vrij() { return nu() >= tot; },
@@ -16,11 +18,11 @@ export function maakRem(nu = () => Date.now() / 1000, opties = {}) {
       const t = nu();
       fouten = fouten.filter((x) => t - x < o.venster);
       fouten.push(t);
-      if (fouten.length >= o.maxFout) { tot = t + o.blokkade; fouten = []; }
+      if (fouten.length >= o.maxFout) { tot = t + duur; fouten = []; if (o.verdubbel) duur = Math.min(duur * 2, o.maxBlokkade || 3600); }
       return t < tot;
     },
     /** Een goed wachtwoord (buiten een blokkade) zet de teller terug. */
-    goed() { fouten = []; },
+    goed() { fouten = []; duur = o.blokkade; },
     /** Seconden tot de blokkade voorbij is (0 als er geen is). */
     wacht() { return Math.max(0, Math.ceil(tot - nu())); },
   };

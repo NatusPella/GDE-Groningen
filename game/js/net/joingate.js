@@ -30,6 +30,7 @@
 // omdat de brokers maar één tekst per onderwerp doorgeven (brokers.js: kondig/luister). Elke gast
 // haalt zijn eigen nonce eruit. Oude antwoorden verlopen; het postvak is klein en begrensd.
 //   node scripts/net_joingate_test.mjs
+import { maakRem } from './wachtwoordrem.js';
 import { makeRoom, topicFor, maakSleutelpaar, sleutelTekst, sleutelVanTekst, gedeeldeSleutel, versleutelVoor, ontsleutelVoor } from './sigcrypto.js';
 
 export const JOIN = {
@@ -126,6 +127,9 @@ export function leesPostvak(tekst, nu) {
 export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () => true, nu = () => Date.now(), rand = null, wachtwoord = () => '' } = {}) {
   if (typeof maakSignaler !== 'function' || !ID_RE.test(String(id)) || !hostKeyPair) return null;
   const antwoorden = new Map(), gezien = new Map();
+  // Rem op het raden van het wachtwoord via deze poort (AI-review 18-12): een gokker kan elke keer een nieuwe sleutel en nonce nemen, dus er is
+  // geen bron om op te remmen (en geen IP-adres, constitution 10): één rem per sessie, met verdubbelende blokkade na elke reeks fouten.
+  const rem = maakRem(() => nu() / 1000, { verdubbel: true });
   let gestopt = false, laatste = 0, luis = null, zender = null, hostKeyText = '';
 
   const prune = (nuT) => {
@@ -141,6 +145,8 @@ export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () =
     const r = leesVraag(bericht, { id, nu: nuT });
     if (!r.ok || !mag()) return;
     const nonce = r.a.nonce;
+    const ww0 = String(typeof wachtwoord === 'function' ? wachtwoord() || '' : wachtwoord || '');
+    if (ww0 && !rem.vrij()) return; // geblokkeerd: elk verzoek, ook met het goede wachtwoord, wacht tot de blokkade voorbij is
     if (gezien.has(nonce)) return; // hetzelfde verzoek (de gast herhaalt het): één keer antwoorden
     if (nuT - laatste < JOIN.minTussen) return; // te snel na het vorige antwoord
     if (antwoorden.size >= JOIN.maxAntwoorden) {
@@ -160,7 +166,8 @@ export function bedienKamer({ id, hostKeyPair, maakSignaler, onKamer, mag = () =
       const ww = String(typeof wachtwoord === 'function' ? wachtwoord() || '' : wachtwoord || '');
       if (ww) { // een sessie met wachtwoord geeft alleen een kamer aan wie het al in het verzoek meestuurt
         const gegeven = r.a.w ? await ontsleutelVoor(sleutel, r.a.w, nonce + ':w') : null;
-        if (typeof gegeven !== 'string' || !gelijk(gegeven, ww)) { gezien.delete(nonce); return; }
+        if (typeof gegeven !== 'string' || !gelijk(gegeven, ww)) { gezien.delete(nonce); if (r.a.w) rem.fout(); return; } // alleen een echte gok telt: een verzoek zonder wachtwoord kan de sessie niet blokkeren
+        rem.goed();
       }
       const room = rand ? makeRoom(rand) : makeRoom(); // een nieuwe, eenmalige kamer per gast
       const blob = await versleutelVoor(sleutel, JSON.stringify({ room, id: String(id) }), nonce);
