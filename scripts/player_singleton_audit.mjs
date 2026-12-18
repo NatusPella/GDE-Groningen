@@ -119,7 +119,8 @@ export function countReferences(src) {
 // Let op: path.relative geeft een absoluut pad terug als de twee op een andere schijf staan (D: en C:
 // op een Windows-runner), en zo'n pad begint niet met '..'. Dat hield de test op CI-Windows rood met
 // absolute paden als sleutel.
-function keyFor(file, dir) {
+function keyFor(file, dir, eigenMap) {
+  if (eigenMap) return path.relative(dir, file).split(path.sep).join('/');
   const rel = path.relative(ROOT, file);
   const bruikbaar = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
   return (bruikbaar ? rel : path.relative(dir, file)).split(path.sep).join('/');
@@ -139,7 +140,9 @@ export function scanDir(dir) {
 const SKIP_DIRS = new Set(['.git', '.claude', 'node_modules', 'vendor-cache', 'build']);
 const SKIP_PATHS = ['game/world/', 'data/', 'desktop/build/', 'desktop/vendor-cache/'];
 
-export function scanDetail(dir) {
+// eigenMap: sleutels relatief aan dir (de test draait met een tijdelijke map die ook onder de repo kan liggen,
+// bijvoorbeeld als TMPDIR op .scr/tmp staat; dan zou ROOT-relatief .scr/tmp/... als sleutel geven).
+export function scanDetail(dir, eigenMap = false) {
   const files = {};
   const literal = {};
   const walk = (d) => {
@@ -152,7 +155,7 @@ export function scanDetail(dir) {
       if (st.isDirectory()) walk(p);
       else if (/\.js$/.test(name)) {
         const src = fs.readFileSync(p, 'utf8');
-        const key = keyFor(p, dir);
+        const key = keyFor(p, dir, eigenMap);
         files[key] = countReferences(src);
         literal[key] = (maskSource(src).match(/(?<![\w$.])world\.player\b/g) || []).length;
       }
@@ -191,7 +194,7 @@ function main() {
   const json = argv.includes('--json');
   if (!fs.existsSync(dir)) { console.error(`FOUT  map bestaat niet: ${dir}`); return 2; }
 
-  const { files: telling, literalTotal } = scanDetail(dir);
+  const { files: telling, literalTotal } = scanDetail(dir, argv.some((v) => v.startsWith('--dir=')));
   const totaal = totalOf(telling);
   const bestanden = Object.values(telling).filter((n) => n > 0).length;
 
