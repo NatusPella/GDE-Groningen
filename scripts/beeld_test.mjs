@@ -211,6 +211,7 @@ ok(/Beeldservice/.test(doc) && /scripts\/beeld\/run\.mjs/.test(doc) && /scenes\.
   ok(/de paal knikte niet/.test(code('p12-paal-knikt')) && /breakables\.js/.test(code('p12-paal-knikt')), 'p12-paal-knikt toetst dat de paal knikt (kapot en topple)');
   ok(/de haag remde de auto niet/.test(code('p12-haag-geraakt')), 'p12-haag-geraakt toetst dat de haag de auto remt');
   ok(/if \(!window\.__heliring\.samenDemo\(3\)\) throw/.test(code('samen-heli-gast')) && /cam\(/.test(code('samen-heli-gast')), 'samen-heli-gast controleert de demo en richt de camera op de helis');
+  ok(/demoRingen\(\)/.test(code('samen-heli-gast')), 'samen-heli-gast richt de camera ook op de eerste ring (#1703)');
   ok(/__voetbal\.kijk\(/.test(code('golf9-uitzending-zijlijn')), 'golf9-uitzending-zijlijn start de uitzending');
   // #1076, #1554: de beeldservice draait standaard op kwaliteit laag en daar is het glas gewoon donker glas (interiorglass.js: nepinterieur alleen
   // vanaf middel). Een scene die ramen of etalages beoordeelt, staat dus zelf op hoog; anders ziet een beoordelaar 'egaal donkere ruiten' die geen bug zijn.

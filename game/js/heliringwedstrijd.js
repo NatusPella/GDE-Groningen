@@ -264,9 +264,11 @@ export function heliRingTik(w, dt) {
 export const heliRingBezig = () => !!run;
 
 // Beeldscene (#1586, window.__heliring.samenDemo): n helis op de startlijn met de ringen erachter, zoals de gast ze ziet, zonder net; de speler staat erachter.
+let demoRingen = null;
 function demo(w, n = 3) {
   const r = maakRingen(w);
   if (!r) return false;
+  demoRingen = r.ringen.map((q) => ({ x: q.x, y: q.y, z: q.z || 0 }));
   wisTekening();
   zetTekening('demo', r.ringen);
   kleurRingen(0);
@@ -280,4 +282,4 @@ function demo(w, n = 3) {
   w.camYaw = a;
   return true;
 }
-if (typeof window !== 'undefined') window.__heliring = { samenDemo: (n) => (wereld ? demo(wereld, n) : false) };
+if (typeof window !== 'undefined') window.__heliring = { samenDemo: (n) => (wereld ? demo(wereld, n) : false), demoRingen: () => demoRingen };
