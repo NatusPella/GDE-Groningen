@@ -20,7 +20,7 @@ const STEP = 2.5;           // m tussen de steekproeven langs de hartlijn
 const CAP = 6;              // verder dan dit telt als vrij
 // ruimte om te keren aan een uiteinde telt verder: de keerboog zwaait een auto tot ca. 5 m opzij van de hartlijn (S11b, #1049: Molenstreek)
 export const END_CAP = 9;
-const MARGE = 0.5;          // m speling naast de halve breedte van de auto (S14: gelijk aan fitLane LANE_GAP; 0,25 liet de Weeshuisgang open voor een busje)
+const MARGE = 0.7;          // m speling naast de halve breedte van de auto (0,25 liet de Weeshuisgang open voor een busje; 0,5 liet na de smallere wegbreedtes van de nieuwe wereld 14 gevelschaafjes in het centrum toe, 0,7 geeft 4 tot 6 over zes zaden, 0,9 juist 7 tot 8: dan verdwijnen te veel wegen uit de route; #1460)
 const WIDE_ROAD = 7.5;      // breder dan dit is een hoofdweg met eigen stroken: geen toets nodig
 
 // een weg echt boven of onder het straatniveau (viaduct, tunnel, brug): daar staat geen gevel in de weg (vehicle.js offLevel: z > 4 of < -3.5)
