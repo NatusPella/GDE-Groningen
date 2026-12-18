@@ -149,7 +149,7 @@ export class Player {
     this.swimTilt = 0;
     this.swimStamina = 1;
     this.dive = makeDive(); // zakken, adem en diepte onder water (dive.js)
-    this.diveDepth = 0;
+    this.diveDepth = 0; this.duikTik = null;
     this.waterTime = 0;
     this.canClimbOut = false;
     this.climb = null;

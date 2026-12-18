@@ -2,6 +2,12 @@
   "note": "Bewust toegestane gevallen voor scripts/tekst_kwaliteit_audit.mjs. Elke regel heeft een reden (why). rule = de regel, file = deel van het pad, ctx = deel van de tekst, term = het gevonden woord (optioneel).",
   "allow": [
     {
+      "rule": "eenheid",
+      "file": "modularwear.js",
+      "ctx": "Foot",
+      "why": "Foot is de naam van het bot in het skelet (ctx.bone('Foot'+zijde)), geen speltekst"
+    },
+    {
       "rule": "placeholder",
       "file": "audio.js",
       "ctx": "NaN in de mix",
