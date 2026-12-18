@@ -360,7 +360,7 @@
     {
       "veld": "audioEvents",
       "bestand": "game/js/player.js",
-      "max": 5,
+      "max": 6,
       "reden": "meldt een geluidsevent; audio.js leest de lijst",
       "issue": "#498"
     },
