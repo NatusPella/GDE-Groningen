@@ -2801,7 +2801,7 @@ export function stopCoopNet(world) {
   world.coopNet = null;
   const wissel = world.coopWissel; // een hostwissel stopt de oude sessie maar de groep speelt door: dan nog geen overzicht en de avond blijft staan
   if (!n.solo && !(wissel && (wissel.overname || wissel.nieuw || wissel.val || wissel.verbindt))) { try { toonAvond(world); } catch (e) { devWarn('coopnet', e); } } // het avondoverzicht van deze sessie (#1690); een sessie van één heeft er geen
-  world.coopVoorspel = null; world.coopEigenInvoer = null; // #1697
+  world.coopVoorspel = null; world.coopEigenInvoer = null; world.coopVoertuigVoorspel = null; world.coopVoertuigStand = null; // #1697
   wisInbraak(world); // de open woningen van deze sessie vallen weg: een gast neemt ze niet mee naar zijn eigen spel (audit 13-12)
   convoyReset(world); // een konvooi bestaat alleen in een sessie; elke betaling is per sleutel geboekt, dus niets gaat verloren (#1576)
   handelReset(world); // wat nog gereserveerd was komt terug bij de verkoper (#1380)

@@ -58,8 +58,10 @@ Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcon
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (184 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (185 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 
 3 nieuwe rolcontroles bij integratie-0.74 (#1697): `multiplayervoorspel.js` (2) en `coopclient.js` (1) kiezen alleen of de gast zijn eigen lopen voorspelt; het is geen hostrecht en geen privilege, elke gast doet het voor zichzelf.
+
+1 nieuwe rolcontrole in `multiplayervoorspel.js` (#1697, `eigenVoertuigStand`): ook die kiest alleen of de gast zijn eigen voertuig vooruit tekent; geen hostrecht, elke gast doet het voor zichzelf.

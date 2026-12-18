@@ -12,7 +12,8 @@ import { stepRemoteSwim } from './swimcam.js';
 // - een client toont de toestand van de host (posities, wanted) en stuurt alleen invoer; geld en spullen blijven eigen.
 
 import { knoppen, wapenNaam, leesAanval, avatarVan } from './coopspeler.js';
-import { voorspeldeStand } from './multiplayervoorspel.js'; // #1697
+import { FLAGS } from './devflags.js';
+import { voorspeldeStand, eigenVoertuigStand } from './multiplayervoorspel.js'; // #1697
 import { applySitRecord } from './sitspots.js'; // wie op een bankje of stoel zit (#1400)
 import { eigenVerhaalrol, andereVerhaalrol } from './cooproles.js';
 import { figureOf, figureKey, bodyCharacter, companionHidden, OWN_FIGURE } from './multiplayerfigure.js';
@@ -137,7 +138,9 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
     else if (r && r.avatar && figures(world)[p.slot] === b) { b.avatar = { ...(b.avatar || {}), ...r.avatar }; const av = avatarVan(b, p.slot); b.naam = av.naam; b.kleur = av.kleur; }
     // snelheid uit de verplaatsing, zodat het model loopt (de gast simuleert zelf niets)
     // #1697: het eigen lichaam van een gast te voet rekent zelf vooruit en trekt zacht naar de host (multiplayervoorspel.js); anders de kale snapshot
-    const vs = b === hoofdspeler(world) && world.coopRole === 'client' ? voorspeldeStand(world, p, dt, { inWater: !p.inVeh && !!world.map && inMapWater(world.map, p.x, p.y) }) : null;
+    const eigen = b === hoofdspeler(world) && world.coopRole === 'client';
+    const vv = eigen && (world.coopVoertuigVoorspelAan ?? FLAGS.voertuigvoorspel) ? eigenVoertuigStand(world, p, dt) : null; // #1697: een gast die zelf stuurt tekent zijn voertuig vooruit en trekt het zacht naar de host
+    const vs = vv ? { x: vv.x, y: vv.y, angle: vv.angle, vx: Math.cos(vv.angle) * vv.speed, vy: Math.sin(vv.angle) * vv.speed } : eigen ? voorspeldeStand(world, p, dt, { inWater: !p.inVeh && !!world.map && inMapWater(world.map, p.x, p.y) }) : null;
     const vx = vs ? vs.vx : dt > 0 && Number.isFinite(b.x) ? (p.x - b.x) / dt : 0, vy = vs ? vs.vy : dt > 0 && Number.isFinite(b.y) ? (p.y - b.y) / dt : 0;
     const ok = Math.hypot(vx, vy) < 40; // een sprong (teleport) is geen rennen
     if (vs) { b.x = vs.x; b.y = vs.y; b.angle = vs.angle; } else { b.x = p.x; b.y = p.y; b.angle = p.angle; }
