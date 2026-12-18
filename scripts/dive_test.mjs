@@ -1,6 +1,6 @@
 // Vrij duiken (game/js/dive.js): diepte per soort water, zakken en stijgen, adem zonder dood, de bodem, de onderwaterlook.
 //   node scripts/dive_test.mjs
-import { DIVE, KIND_DEPTH, waterDepthOf, maxDiveDepth, canDive, makeDive, stepDive, underwaterLook } from '../game/js/dive.js';
+import { DIVE, KIND_DEPTH, waterDepthOf, maxDiveDepth, canDive, makeDive, stepDive, underwaterLook, lightLook, wreckY } from '../game/js/dive.js';
 let n = 0, bad = 0;
 const ok = (c, name, extra) => { n++; if (!c) { bad++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra)); } };
 const dt = 1 / 60;
@@ -54,4 +54,15 @@ import { bedColor, lifeCounts, cellHash } from '../game/js/dive.js';
 ok(bedColor('zee')[0] > bedColor('kanaal')[0], 'zand lichter dan slib');
 ok(lifeCounts(1.5, 2).fish === 0 && lifeCounts(5, 2).fish > 0 && lifeCounts(5, 0).fish === 0, 'vissen per diepte en kwaliteit');
 ok(cellHash(3, 4, 1) === cellHash(3, 4, 1) && cellHash(3, 4, 1) !== cellHash(4, 3, 1), 'vaste cellen');
+// licht onder water en wrakken op eigen diepte (#1580, #1637)
+{
+  ok(lightLook(0, 3).caustics === 0 && lightLook(-1, 3).rays === 0, 'boven water geen lichtvlekken');
+  const a = lightLook(1, 2), b = lightLook(6, 2), c = lightLook(1, 12), nacht = lightLook(1, 2, 0);
+  ok(a.caustics > b.caustics && a.rays > b.rays, 'dieper kijken: minder licht', [a, b]);
+  ok(a.caustics > c.caustics, 'diepe bodem: geen lichtvlekken', [a, c]);
+  ok(nacht.caustics === 0 && nacht.rays === 0, 'in het donker geen stralen');
+  ok(lightLook(30, 2).rays === 0, 'heel diep geen stralen');
+  ok(wreckY(0.2, 6.8, 3, 10) === 0.2 - 3, 'wrak vlak bij de bodemschijf ligt op die bodem');
+  ok(wreckY(0.2, 6.8, 3, 80) === 0.2 - 6.8, 'verder weg ligt het wrak op zijn eigen diepte');
+}
 console.log(bad ? `${bad} van ${n} mislukt` : `dive_test: alles ok (${n} controles)`); process.exit(bad ? 1 : 0);
