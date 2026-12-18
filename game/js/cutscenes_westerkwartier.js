@@ -1,9 +1,9 @@
 // De regie van de Westerkwartier-stappen (14-12, #1384): "groen, rustig, vol gekheid", drie kan-stappen na h7-toren (h7-rotonde, h7-pannenkoekenschip, h7-houtwal).
 // Zelfde formaat als cutscenes_wadden.js (zie cutscenes_akte1.js voor een spec): mensen met een plek en richting, de props uit de tekst, een camera die de
 // spreker van voren toont en een vaste scèneplek `place` ({ at: [lat, lon], facing }). Maten zijn lokaal aan de plek: f vooruit (langs `facing`), s links (m).
-// De plekken (rotonde bij Leek, kade van het Leekstermeer, houtwal bij Niekerk) zijn als coördinaat gezet en NOG NIET tegen de OSM-tegels gecontroleerd
-// (geen wereldbouw in deze ronde): scripts/regie_westerkwartier_test.mjs toetst alleen de data, de plekken tegen de tegels volgen bij de wereldchecks.
-// Nog niet in beeld bekeken. Samen spelen: een reisstap is per speler (#429); deze scène is lokaal en speelt voor wie het doel bereikt, niets gaat over het net
+// De plekken zijn op 18-12 tegen de OSM-tegels gecontroleerd (scripts/regie_westerkwartier_test.mjs met GDE_OSM_DIR=data/cache/province): de rotonde bij Leek
+// klopte; de kade lag 6 km te ver westelijk (het Leekstermeer ligt bij 6,42 O) en het bankje bij Niekerk bijna 6 km te ver (Niekerk ligt bij 53,2255 N, 6,3512 O).
+// Nog niet in beeld bekeken (alleen kaart en data zijn getoetst). Samen spelen: een reisstap is per speler (#429); deze scène is lokaal en speelt voor wie het doel bereikt, niets gaat over het net
 // en niets staat in een save (de stap zelf, zijn id en zijn volgorde zijn nieuw en lopen mee in de migratie met mootAfter).
 import { MORE_SPECS as S } from './cutscenes_akte1.js';
 
@@ -50,7 +50,7 @@ S['h7-rotonde'] = {
 // --- h7-pannenkoekenschip: de houten kade van het Leekstermeer, een schip dat vastligt en Hielke met zijn pan ---
 S['h7-pannenkoekenschip'] = {
   noEnd: true,
-  place: { at: [53.1765, 6.3355], facing: 0 },
+  place: { at: [53.18137, 6.42042], facing: 0 },
   coverage: 'ots',
   fit: FIT,
   light: 'dag',
@@ -83,7 +83,7 @@ S['h7-pannenkoekenschip'] = {
 // --- h7-houtwal: het bankje langs de houtwal bij Niekerk, Hennie met zijn boekje en zijn thermosfles ---
 S['h7-houtwal'] = {
   noEnd: true,
-  place: { at: [53.1985, 6.279], facing: 180 },
+  place: { at: [53.22728, 6.35025], facing: 73 },
   coverage: 'ots',
   fit: FIT,
   light: 'gouden-uur',

@@ -120,7 +120,7 @@ for (const id of IDS) {
   ok(afstand <= Math.min(st.goal.r, 150) + 1, id + ': de scèneplek ligt bij het doel van de stap', `${Math.round(afstand)} m`);
   if (!dir) continue;
   const env = laadOmgeving(pl.at[0], pl.at[1], 160, dir);
-  if (!env || !env.gebouwen.length || env.wegen.length < 20) { console.log('  (geen tegel bij', id, '- kaartchecks overgeslagen)'); continue; }
+  if (!env || (!env.gebouwen.length && !env.water.length && env.wegen.length < 2)) { console.log('  (geen tegel bij', id, '- kaartchecks overgeslagen)'); continue; } // alleen zonder kaartdata: een kade aan een meer heeft geen gebouwen
   const m0 = meet(env, [0, 0]);
   ok(!m0.gebouw && !m0.water, id + ': de plek ligt niet in een gebouw of water');
   ok(m0.weg <= 10, id + ': een weg of kade binnen 10 m van de plek', `${m0.weg.toFixed(0)} m`);

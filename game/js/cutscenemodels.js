@@ -40,6 +40,7 @@ export const DECOR_KINDS = [
   'pinautomaat', 'goudbal', 'polsstok', 'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker', 'luchtballon',
   'marktkraam', 'standplaatsbord', 'winkelpui', 'kopieermachine', 'scooter', 'balie', 'omroepbel', 'terrastafel', 'dienblad', 'tablet', 'boerenhuisje', // regie H1 tot H3
   'vitrinedoek', 'zakhorloge', 'handschoen', 'koeienbel', 'theekop', 'ladder', 'krijtbord', 'pandkraam', 'stoptrein', // regie H11 tot H16
+  'bewakingscamera', 'serverdeur', // M18.8 en M18.9: de gang naar de serverkamer
 ];
 
 // De kwaliteitsnorm voor elk voorwerp in een cutscene (eigenaar, 23-11): nieuwe voorwerpen mogen, maar alleen in de gedeelde bibliotheek
@@ -92,6 +93,8 @@ export const PROP_FOOT = {
   scherm: [0.4, 0.9, 1.7],
   statief: [0.6, 0.6, 1.6],
   prikbord: [0.2, 1.0, 1.4],
+  bewakingscamera: [0.5, 0.4, 2.6],
+  serverdeur: [0.12, 1.34, 2.3],
   kantoorwagen: [5.8, 2.3, 3.0],
   bank: [0.75, 0.96, 1.7],
   bushokje: [4.2, 2.76, 1.8],

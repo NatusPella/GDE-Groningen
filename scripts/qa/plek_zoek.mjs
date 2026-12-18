@@ -39,6 +39,12 @@ export function laadOmgeving(lat, lon, r = 120, dir = osmDir()) {
   for (const f of fs.readdirSync(dir).filter((x) => /^c-?\d+_-?\d+\.json\.gz$/.test(x))) {
     const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, f))));
     for (const e of j.elements) {
+      // een meer is een multipolygon-relatie (Leekstermeer): de buitenranden zijn de waterlichamen (de losse ringen hebben zelf geen tags)
+      if (e.type === 'relation' && e.tags && (e.tags.natural === 'water' || e.tags.landuse === 'reservoir') && !seen.has('r' + e.id)) {
+        seen.add('r' + e.id);
+        for (const m of e.members || []) if (m.role === 'outer' && m.g && m.g.length > 3 && near({ g: m.g })) out.water.push(m.g.map(L));
+        continue;
+      }
       if (e.type !== 'way' || !e.g || e.g.length < 2 || !near(e) || seen.has(e.id)) continue;
       seen.add(e.id);
       const t = e.tags || {};

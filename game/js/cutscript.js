@@ -45,6 +45,7 @@ export const PROP_KINDS = [
   'bierglas', 'jeneverglas', 'wijnglas', 'kiosk', 'sticker', 'streekbus', 'luchtballon',
   'marktkraam', 'standplaatsbord', 'winkelpui', 'kopieermachine', 'scooter', 'balie', 'omroepbel', 'terrastafel', 'dienblad', 'tablet', 'boerenhuisje', // regie H1 tot H3
   'vitrinedoek', 'zakhorloge', 'handschoen', 'koeienbel', 'theekop', 'ladder', 'krijtbord', 'pandkraam', 'stoptrein', // regie H11 tot H16
+  'bewakingscamera', 'serverdeur', // M18.8 en M18.9
   ...CUTSCENE_PROPS, // de gedeelde props van het register (propregister.js)
 ];
 const VERBS = ['walk', 'anim', 'face', 'gaze', 'carry', 'drop', 'move', 'path', 'spin', 'bob', 'show', 'hide', 'sit', 'mood'];
