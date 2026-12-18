@@ -23,7 +23,8 @@ import {
   buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES, BUIT_PER_DAG,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
-import { inbraakMeter, deurSignaal } from './inbraakmeter.js'; // #1677: wat het spel denkt, en wat de deur vertelt
+import { inbraakMeter, deurSignaal } from './inbraakmeter.js';
+import { toonMeter } from './inbraakmeterui.js'; // #1677: wat het spel denkt, en wat de deur vertelt
 import { noteOntdekt } from './inbraakburen.js'; // de buren herkennen je: elke ontdekte inbraak in dezelfde buurt weegt zwaarder (per speler)
 import { GESPREK_TOETS, GESPREK_TEKST, kanPraten, boeteVoor, praatJeEruit, afgesproken, REPUTATIE_GESPREK } from './inbraakgesprek.js'; // de geweldloze uitweg: leges betalen
 
@@ -172,6 +173,7 @@ export function inbraakTik(w, ls, dt, ctx) {
     if (h.pick && h.pick.kapot) { h.pickGebroken = true; if (S_nu(w) - (h.pick.kapotT || (h.pick.kapotT = S_nu(w))) > 2) h.pick = null; }
   }
   toonPick(h.pick && bijDeur ? pickModel(ls) : null);
+  toonMeter(h.open && ctx.inside ? meterModel(ls) : null); // #1677: gezien-meter, belklok en slaapbalk, alleen zolang je in de open woning bent
   // de bewoner hoort ook wat er buiten gebeurt; zodra de deur open is komt hij als echte voetganger in beeld
   let impuls = h.lawaai; h.lawaai = 0;
   if (h.open && ctx.inside) {

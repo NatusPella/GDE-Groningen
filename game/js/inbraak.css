@@ -7,3 +7,11 @@
 .ib-tikker { position: absolute; top: -5px; bottom: -5px; width: 6px; margin-left: -3px; background: var(--ds-rand); border-radius: 2px; }
 .ib-pennen, .ib-tekst { margin-top: 6px; font-size: 16px; }
 .ib-tekst { font-weight: 700; }
+
+/* De meter van de bewoner (#1677): boven het lockpickbalkje; 1280 breed en touch: onderaan en breed genoeg om te lezen. */
+.ib-meter { position: fixed; left: 50%; bottom: calc(18% + 120px); transform: translateX(-50%); width: min(420px, 80vw); padding: 8px 14px; z-index: 40; pointer-events: none; background: var(--ds-bg); border: 3px solid var(--ds-rand); border-radius: 8px; color: var(--ds-tx); font-family: var(--ds-font-zeef-tekst, system-ui, sans-serif); }
+.ib-meter[hidden] { display: none; }
+.ib-mbaan { height: 14px; }
+.ib-mvul { display: block; height: 100%; width: 0; background: var(--ds-c-licht-groen); border-right: 3px solid var(--ds-rand); }
+.ib-meter[data-status='ziet je'] .ib-mvul, .ib-meter[data-status='belt'] .ib-mvul, .ib-meter[data-status='gebeld'] .ib-mvul { background: var(--ds-c-licht-rood, #e8a0a0); }
+@media (max-width: 900px), (pointer: coarse) { .ib-meter { bottom: calc(26% + 120px); } }
