@@ -678,9 +678,9 @@ for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN_CA)) STEPS.splice(STEP
 export const WESTERKWARTIER_STAPPEN = [
   A('h7-rotonde', 'romp', 'Een rotonde met twee namen', { type: 'reis', to: 'de rotonde bij Leek', at: [53.16, 6.38], r: 300, scene: 'h7-rotonde' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-rotonde'],
     lead: ['T', 'Dries zegt dat zijn bus bij Leek drie keer om dezelfde rotonde rijdt, omdat twee dorpen er ruzie over hebben. De voorzitter van de heemkundekring meet hem elke dag. Ga maar kijken.'] }),
-  A('h7-pannenkoekenschip', 'romp', 'Het schip dat niet vaart', { type: 'reis', to: 'de kade van het Leekstermeer', at: [53.1765, 6.3355], r: 300, scene: 'h7-pannenkoekenschip' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-pannenkoekenschip'],
+  A('h7-pannenkoekenschip', 'romp', 'Het schip dat niet vaart', { type: 'reis', to: 'de kade van het Leekstermeer', at: [53.18137, 6.42042], r: 300, scene: 'h7-pannenkoekenschip' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-pannenkoekenschip'],
     lead: ['A', 'Beppe zegt dat aan het Leekstermeer een schip ligt dat nog nooit gevaren heeft. Er worden pannenkoeken gebakken en de schipper heet Hielke. Ik heb honger.'] }),
-  A('h7-houtwal', 'romp', 'Een gedicht op de houtwal', { type: 'reis', to: 'het bankje langs de houtwal bij Niekerk', at: [53.1985, 6.279], r: 300, scene: 'h7-houtwal' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-houtwal'],
+  A('h7-houtwal', 'romp', 'Een gedicht op de houtwal', { type: 'reis', to: 'het bankje langs de houtwal bij Niekerk', at: [53.22728, 6.35025], r: 300, scene: 'h7-houtwal' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-houtwal'],
     lead: ['T', 'Dries kent de dorpsdichter van Niekerk, Hennie Zwiers. Hij zit elke middag op een bankje bij een houtwal. Even stil zitten, zegt Dries, daar is het voor.'] }),
 ];
 STEPS.splice(STEPS.findIndex((x) => x.id === 'h7-toren') + 1, 0, ...WESTERKWARTIER_STAPPEN);

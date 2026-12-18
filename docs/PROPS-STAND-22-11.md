@@ -2,7 +2,7 @@
 
 Gegenereerd door `node scripts/verhaal_props_audit.mjs --write` (#1121). De audit haalt uit alle scène- en missiedata (cutscene-specs, aankleding, wachtstappen, sets, cast) de gebruikte soorten en controleert dat elk bestaat in de modelbouwers, binnen zijn polygoonbudget valt (2 tot 6 materialen, geen NaN, op de grond, niet dubbel), dat de verwijzingen kloppen en dat geen figuur aan het begin in een voertuig of groot voorwerp staat. Alle modellen zijn procedureel laag-poly (`game/js/storyprops.js`); voertuigen en dieren komen uit de wereld. Niets is in beeld gezien: dat blijft "nog niet bekeken" tot de Electron-sweep van de coördinator.
 
-Telling: 283 scènes, 597 props, 88 soorten in gebruik, 27 aankledingsplannen, 99 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
+Telling: 283 scènes, 605 props, 90 soorten in gebruik, 27 aankledingsplannen, 99 figuren in de NPC-tabel. Fouten: 0, waarschuwingen: 1.
 
 ## Decor (storyprops.js)
 
@@ -14,6 +14,7 @@ Telling: 283 scènes, 597 props, 88 soorten in gebruik, 27 aankledingsplannen, 9
 | bal | decor | 115 | 400 | 2 | 0.312 x 0.306 x 0.312 | 4 |
 | balie | decor | 180 | 400 | 6 | 0.72 x 1.155 x 2.5 | 2 |
 | bank | decor | 380 | 480 | 1 | 0.731 x 0.962 x 1.7 | 9 |
+| bewakingscamera | decor | 120 | 300 | 5 | 0.58 x 2.54 x 0.32 | 6 |
 | bierglas | decor | 80 | 400 | 2 | 0.074 x 0.164 x 0.078 | 2 |
 | bierviltje | decor | 112 | 400 | 2 | 0.097 x 0.009 x 0.1 | 4 |
 | boerenhuisje | decor | 336 | 800 | 8 | 4.854 x 4.7 x 6.2 | 0 |
@@ -75,6 +76,7 @@ Telling: 283 scènes, 597 props, 88 soorten in gebruik, 27 aankledingsplannen, 9
 | radio | decor | 36 | 400 | 3 | 0.4 x 0.5 x 0.16 | 12 |
 | scherm | decor | 60 | 400 | 4 | 0.3 x 1.61 x 0.9 | 3 |
 | scooter | decor | 140 | 400 | 5 | 1.229 x 1.065 x 0.46 | 7 |
+| serverdeur | decor | 84 | 300 | 5 | 0.14 x 2.3 x 1.34 | 2 |
 | soepketel | decor | 120 | 400 | 3 | 0.56 x 0.355 x 0.46 | 5 |
 | standplaatsbord | decor | 50 | 400 | 5 | 0.07 x 2.2 x 1.06 | 2 |
 | statief | decor | 200 | 400 | 4 | 0.524 x 1.541 x 0.6 | 1 |

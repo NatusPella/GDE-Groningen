@@ -247,6 +247,15 @@ export const DECOR_MAKERS = {
   },
   // een scherm op een voet: zwart kader, lichtgevend vlak (het nummerscherm bij het Loket; de logs van Wiebelwerk)
   scherm: () => grp(box(0.3, 0.05, 0.3, 0x2a2d33, 0.025), box(0.06, 0.9, 0.06, 0x2a2d33, 0.5), box(0.06, 0.62, 0.9, 0x15181c, 1.3), box(0.01, 0.52, 0.8, 0x2a6a5a, 1.3, 0.036, 0, { emissive: 0x2a6a5a }), box(0.012, 0.12, 0.3, 0xe85a3a, 1.36, 0.04, -0.12)),
+  // een bewakingscamera op een paal (M18.8 en M18.9, Wiebelwerk): voet, paal en een kast met lens en een rood lampje; kijkt langs +x
+  bewakingscamera: () => {
+    const g = grp(cyl(0.16, 0.05, 0x2a2d33, 0.025), cyl(0.04, 2.35, 0x4a4f57, 1.2), box(0.5, 0.15, 0.17, 0xcfd3d8, 2.45, 0.1), cyl(0.07, 0.08, 0x15181c, 2.45, 0.38, 0, 8));
+    g.children[3].rotation.z = Math.PI / 2;
+    g.add(box(0.03, 0.04, 0.04, 0xe84a3a, 2.52, 0.2, -0.05, { emissive: 0xe84a3a }));
+    return g;
+  },
+  // de serverdeur van Wiebelwerk (M18.8): een stalen deur in een kozijn met een toetsenbord en een groen-rood lampje; voorkant +x
+  serverdeur: () => grp(box(0.1, 2.2, 0.1, 0x30383f, 1.1, 0, -0.62), box(0.1, 2.2, 0.1, 0x30383f, 1.1, 0, 0.62), box(0.1, 0.1, 1.34, 0x30383f, 2.25), box(0.06, 2.1, 1.14, 0x9aa4ac, 1.05, -0.01), box(0.1, 0.12, 0.05, 0x1b1f23, 1.05, 0.04, 0.46), box(0.06, 0.04, 0.04, 0xe84a3a, 1.2, 0.06, 0.46, { emissive: 0xe84a3a }), box(0.04, 0.03, 0.5, 0x1e9e56, 1.9, 0.04, 0)),
   // een prikbord op een ezel met vijf briefjes en rode punaises (het bord met de vijf vrienden, N8)
   prikbord: () => {
     const g = grp(box(0.04, 0.76, 1.0, 0x6b4a2e, 1.0), box(0.02, 0.68, 0.92, 0xc08f5a, 1.0, 0.012));
@@ -457,6 +466,8 @@ export const DECOR_BUDGET = {
   duiventil: { tris: 400, mats: [2, 6], maxDim: 2.4 },
   botsauto: { tris: 300, mats: [2, 6], maxDim: 1.8 },
   prikbord: { tris: 400, mats: [2, 6], maxDim: 1.6 },
+  bewakingscamera: { tris: 300, mats: [2, 6], maxDim: 2.6 },
+  serverdeur: { tris: 300, mats: [2, 8], maxDim: 2.4 },
   // wagens van akte 3 en 5 (M15.5 het kantoor van Jelle, F1 de verroeste aanhanger): groot als een kleine caravan, 8 materialen
   // F6: de kaart van de provincie met 41 stippen van Us Mem Snacks (516 driehoeken)
   kaart: { tris: 600, mats: [2, 6], maxDim: 3.2 },

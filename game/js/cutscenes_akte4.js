@@ -924,7 +924,12 @@ S['M18.6'] = {
 S['M18.8'] = {
   coverage: 'ots',
   set: 'kantoor',
-  cast: {}, props: {}, open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }],
+  cast: {}, props: {
+    camera1: { kind: 'bewakingscamera', at: [2.6, -2.3, 0], face: 90 },
+    camera2: { kind: 'bewakingscamera', at: [3.4, 1.7, 0], face: 200 },
+    camera3: { kind: 'bewakingscamera', at: [-1.2, 2.2, 0], face: 90 },
+    serverdeur: { kind: 'serverdeur', at: [-2.0, 2.68, 0], face: 270 },
+  }, open: [{ actor: 'tessa', face: 'actor:tammo' }, { actor: 'tammo', face: 'actor:tessa' }],
   beats: [
     { on: 'Camera één kijkt', actor: 'tessa', anim: 'point' },
     { on: 'Nu. Achter de plant', actor: 'tammo', anim: 'point' },
@@ -938,7 +943,12 @@ S['M18.8'] = {
 };
 S['M18.9'] = {
   set: 'kantoor',
-  cast: MANAGER(3.0), props: {},
+  cast: MANAGER(3.0), props: {
+    camera1: { kind: 'bewakingscamera', at: [2.6, -2.3, 0], face: 90 },
+    camera2: { kind: 'bewakingscamera', at: [3.4, 1.7, 0], face: 200 },
+    camera3: { kind: 'bewakingscamera', at: [-1.2, 2.2, 0], face: 90 },
+    serverdeur: { kind: 'serverdeur', at: [-2.0, 2.68, 0], face: 270 },
+  },
   beats: [
     { on: 'Hier lang, hoor', actor: 'accountmanager', anim: 'point' },
     { on: 'Dank u', actor: 'tessa', anim: 'nod' },
