@@ -14,11 +14,12 @@ export const DEKKING = {
   lijn: [LIJN, 'lijnBasis'], bus: [LIJN, 'lijnBasis'],
   hooien: [LAND, 'hooien'], melken: [LAND, 'melken'], fruitplukken: [LAND, 'fruit'],
   snackwagen: [FRY, 'bijbaanLoon'],
+  brugdienst: ['scripts/bijbaan_dienstnorm_test.mjs', 'brugdienst'],
   boa: [BRONNEN, 'boa:'], cabaret: [BRONNEN, 'cabaret:'], snackoverlast: [BRONNEN, 'snackbar:'],
 };
 for (const id of KEUZE_IDS) DEKKING[id] = [BRONNEN, 'kantoor:']; // de keuzepaneelbanen delen het model 'kantoor' (de best betaalde ronde)
 // Banen waar nog geen normtest op staat. Alleen schrappen (als er een test bij komt), nooit bijvoegen.
-export const MAX_ONGEMETEN = 34;
+export const MAX_ONGEMETEN = 33;
 
 const bron = new Map();
 const lees = (f) => { if (!bron.has(f)) bron.set(f, fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')); return bron.get(f); };
