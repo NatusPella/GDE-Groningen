@@ -55,3 +55,23 @@ export function soepelTekst(n) {
   const k = Math.max(0, Math.floor(n) || 0);
   return k >= 2 ? `Soepel: ${k} ritten achter elkaar` : '';
 }
+
+// #1676: klanten die terugkomen. Een klant die tevreden uitstapte (comfort vanaf COMFORT_FOUTLOOS) wordt een stamgast en kan later opnieuw
+// bellen; een klant die bleek uitstapte (onder COMFORT_LAAG) komt niet meer terug. Zonder extra loon: de fooi blijft die van het comfort
+// (geldnorm #1648), de terugkeer is kleur en herkenning. Samen spelen: de lijst hoort bij de eigen dienst van de speler, lokaal, niet over het net.
+export const STAMGAST_MAX = 3;
+export const TERUG_KANS = 0.3;
+// lijst: sleutels (klantnamen) van stamgasten; geeft een nieuwe lijst, oudste eerst, hoogstens STAMGAST_MAX.
+export function onthoudKlant(lijst, sleutel, comfort) {
+  const l = (lijst || []).filter((s) => s !== sleutel);
+  if (!sleutel || !Number.isFinite(comfort)) return l;
+  if (comfort >= COMFORT_FOUTLOOS) l.push(sleutel);
+  return l.slice(-STAMGAST_MAX);
+}
+// Een stamgast om nu op te halen, of null. Nooit de klant van de vorige rit (laatsteSleutel).
+export function kiesTerugkeerder(lijst, laatsteSleutel, rng = Math.random) {
+  const pool = (lijst || []).filter((s) => s && s !== laatsteSleutel);
+  if (!pool.length || rng() >= TERUG_KANS) return null;
+  return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+}
+export function terugkeerTekst(klant) { return `Terugkerende klant: ${klant} heeft weer gebeld, en vraagt om jou.`; }
