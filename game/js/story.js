@@ -106,6 +106,7 @@ import { freeSwapBlock, otherOfDuo, FREE_SWAP_KEY, FREE_SWAP_HINT, inSamenSessie
 import { setNoticeScopeSource } from './notifyqueue.js';
 import { recapLinesFor, earlyAnchorFor } from './storyrecap.js';
 import { DOSSIERS } from './characterdossiers.js';
+import { stepTip } from './steptips.js';
 import { SKIP_OFFER_S, SKIP_GATED_S, skipPay, stepNoSkip, skipEarned as skipEarnedBy, skipBlockers, skipExplain } from './storyskip.js';
 import { getDifficultyLevel, storyModeOn, scaleIncome } from './difficulty.js';
 import { souvenirVoor, souvenirVlag } from './souvenirs.js';
@@ -1628,7 +1629,11 @@ function onFailed(w, i) {
   state.fails[step.id] = (state.fails[step.id] || 0) + 1;
   rt.skipUntil = w.time + SKIP_OFFER_S;
   // vastgelopen? na de tweede mislukking wijst een melding de weg naar de overslag (Overzicht, Vastgelopen?)
-  if (state.fails[step.id] === 2) w.addMessage('Zit je vast? Menu, Spel, Overzicht, Vastgelopen: daar sla je de missie over.', 6);
+  if (state.fails[step.id] === 2) {
+    const tip = stepTip(step.id);   // #1682: stap-eigen tip eerst, de overslag erachteraan
+    if (tip) w.addMessage(tip, 7);
+    w.addMessage('Zit je vast? Menu, Spel, Overzicht, Vastgelopen: daar sla je de missie over.', 6);
+  }
   // hulp aanbieden na twee mislukkingen (#215): even na het mislukscherm
   rt.helpOffer = { at: w.time + 4, id: step.id };
 }
