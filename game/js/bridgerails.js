@@ -78,7 +78,11 @@ export function railingItems(map, r) {
         for (let k = 0; k < n; k++) {
           const t = t0 + 1 + k * 2;
           const x = a[0] + tx * t + nx * off, y = a[1] + ty * t + ny * off;
-          if (buildingAt(map, x, y) || railingOpening(map, r, x, y, tx, ty)) continue;
+          if (buildingAt(map, x, y)) continue;
+          // a section is 2 m long: when either end reaches into the open surface of a crossing way the joint would hold the
+          // walker, so the section goes too (bascule Europaweg x Oosterkade: cells 12 to 14 m from the crossing)
+          if (railingOpening(map, r, x, y, tx, ty) || railingOpening(map, r, x - tx * RAIL_HALF, y - ty * RAIL_HALF, tx, ty) ||
+              railingOpening(map, r, x + tx * RAIL_HALF, y + ty * RAIL_HALF, tx, ty)) continue;
           // dezelfde regel als cityprops.js generateCell (offLimits): op een
           // rijbaan of naast de straat tekent het celmesh de sectie niet
           if (map.onCarriageway && map.onCarriageway(x, y, -0.4)) continue;

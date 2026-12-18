@@ -7,7 +7,7 @@
 import { solve, apply, audit, densify, STEP } from './profile.mjs';
 import { solveTerrainRoads, ahnTerrain } from './terrain_solve.mjs';
 import { nearestOn } from './bridge_audit.mjs';
-import { CAR } from '../../game/js/roadprofile.js';
+import { CAR, buildNetwork } from '../../game/js/roadprofile.js';
 import { isDeckRoad, deckRefs, deckTerrainAt, roadTerrainAt } from '../../game/js/deckterrain.js';
 import { MAIN_WATERWAYS, SHIPPING_CLEAR, BRIDGE_DECK_T, BOEZEM_Y } from '../../game/js/waterlevels.js';
 
@@ -65,6 +65,31 @@ export function shippingPins(roads, waters, { reach = 0.6, minZ = SHIPPING_DECK_
   return pins;
 }
 
+// #1460: een dek dat door een hoekpunt van een weg eronder loopt (de solver houdt die twee uit elkaar: roadprofile.js buildNetwork, een dek
+// over een weg is geen aansluiting) deelt na het bakken wel dezelfde plek met die weg. Het verkeersnet van het spel (roadindex.js nodeKey, 0,1 m)
+// en de hoogte-audit zien daar een kruispunt, en een auto die het einde van de weg onder het dek haalt, kiest dan het dek (service bij
+// Gorecht-Oost, 12961,7160: een dek van 5,8 m op een weg op de grond, een voeg van 5,7 m). Wat het dek hier met ruime vrije hoogte overspant,
+// schuift 0,3 m langs zijn eigen lijn weg van het dek: de lijn zelf blijft zoals hij was, de twee delen geen hoekpunt meer.
+export const SEPARATE_GAP = 1;   // m: het dek ligt zoveel boven de weg; lager is gewoon een aansluiting
+export const SEPARATE_STEP = 0.3; // m: meer dan de 0,1 m van de knoopsleutel van het spel
+export function separateDecks(roads) {
+  const net = buildNetwork(roads);
+  let moved = 0;
+  for (const b of net.bumps) {
+    const [up, iu] = b.up, [lo, il] = b.lo;
+    const zu = up.z ? up.z[iu] : 0, zl = lo.z ? lo.z[il] : 0;
+    if (!(zu - zl >= SEPARATE_GAP) || lo === up) continue;
+    const P = lo.pts, last = P.length - 1;
+    const j = il === 0 ? 1 : il === last ? last - 1 : il + 1;
+    const dx = P[j][0] - P[il][0], dy = P[j][1] - P[il][1], len = Math.hypot(dx, dy);
+    if (len < 4 * SEPARATE_STEP) continue;
+    const q = [r2(P[il][0] + dx / len * SEPARATE_STEP), r2(P[il][1] + dy / len * SEPARATE_STEP)];
+    // alle wegen op de grond die in dit hoekpunt samenkomen, houden dezelfde plek (ze blijven aan elkaar)
+    for (const [r, i] of net.ids[net.of.get(lo)[il]].roads) { r.pts[i] = [q[0], q[1]]; moved++; }
+  }
+  return moved;
+}
+
 const pick = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.length : v]));
 
 // feats: [{ kind, row }] van een pack. Zet row.z (en dichtere row.pts) op de wegen die een
@@ -92,6 +117,7 @@ export function profileFeats(feats, { passes = 6, shipping = true } = {}) {
     densified += sol.pts.size;
     if (!res.changed && !res.cleared && !sol.pts.size) break;
   }
+  separateDecks(roads);
   const after = pick(audit(data));
   // the second profile, over the AHN terrain (#269): what ?terrain reads; none where there is no raster data
   const terrain = ahnTerrain();

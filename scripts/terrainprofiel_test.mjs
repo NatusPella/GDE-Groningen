@@ -92,6 +92,27 @@ const mk = () => {
   ok(data.roads.every((r) => !r.z || r.zt), 'every road with a flat profile has a terrain one (possibly empty)');
 }
 
+// ------------------------------------------------------------------ a tunnel under another tunnel (A28: the slip road over the Julianaweg)
+// both tunnels are sunk under the terrain: the lower one (layer -2) sinks further, the upper one (layer -1) does not climb over it up
+// through the surface (before: the slip road stood 3 m higher over 6 m at the crossing, a hard fault of terrain_hoogte_audit)
+{
+  const flat = (v) => (r) => r.map(() => v);
+  const lower = { pts: [[-200, 0], [-100, 0], [-40, 0], [0, 0], [40, 0], [100, 0], [200, 0]], cat: 'major', type: 'trunk', width: 7.5, name: 'Julianaweg', tunnel: true, layer: -2, oneway: true };
+  const upper = { pts: [[7, -200], [7, -100], [7, -40], [7, -12], [7, 12], [7, 40], [7, 100], [7, 200]], cat: 'major', type: 'trunk_link', width: 8, tunnel: true, layer: -1, oneway: true };
+  lower.z = flat(-10)(lower.pts); upper.z = flat(-4.5)(upper.pts);
+  const data = { roads: [lower, upper], rails: [], levelCrossings: [], water: [] };
+  TS.solveTerrainRoads(data, { terrain: () => 0 });
+  const abs = (r) => r.pts.map((p, i) => (r.zt && r.zt.length ? r.zt[i] : 0));
+  const zu = abs(upper), zl = abs(lower);
+  const jump = Math.max(...zu.slice(1).map((q, i) => Math.abs(q - zu[i])));
+  ok(Math.max(...zu) < -P.TUNNEL_DEPTH + 0.5, 'the upper tunnel stays under the terrain (no climb over the lower one)', JSON.stringify(zu));
+  ok(jump < 2.5, 'and has no step at the crossing', `${jump.toFixed(2)} in ${JSON.stringify(zu)}`);
+  // (the solver densified both roads: read each at the crossing point (7, 0))
+  const near = (r, z, k) => Math.max(...r.pts.map((p, q) => (Math.hypot(p[0] - 7, p[1]) < 9 ? z[q] : -Infinity)));
+  const lowerAt = near(lower, zl), upperAt = near(upper, zu);
+  ok(lowerAt <= upperAt - RP.clearanceUnder(lower) + 0.3, 'the lower tunnel clears the upper by the class rule', `${lowerAt} vs ${upperAt}`);
+}
+
 // ------------------------------------------------------------------ the physics in one frame
 {
   const data = mk();
