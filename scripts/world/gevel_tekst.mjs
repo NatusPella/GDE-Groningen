@@ -70,6 +70,19 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_tekst.mjs')) {
     console.log('tekst', Math.min(i + 20, withTitle.length), '/', withTitle.length);
   }
   for (const c of need) if (!out[c.id]) out[c.id] = { mat: null };
+  // het Rijksmonumentenregister (RCE): de omschrijving van het monument met dit nummer, waar Wikipedia geen materiaal noemde (<= 1 verzoek per seconde)
+  const reg = top.filter((c) => c.rm && (!(foto[c.id] && foto[c.id].conf >= 2) || (over[c.id] && over[c.id].verwerp)) && !(out[c.id] && out[c.id].mat) && !(out[c.id] && out[c.id].reg));
+  console.log('register:', reg.length);
+  for (const c of reg) {
+    const w = 1100 - (Date.now() - last); if (w > 0) await sleep(w);
+    last = Date.now();
+    let html = '';
+    try { const r = await fetch(`https://monumentenregister.cultureelerfgoed.nl/monumenten/${encodeURIComponent(c.rm)}`, { headers: { 'User-Agent': UA } }); if (r.ok) html = await r.text(); } catch (e) { /* volgende */ }
+    const txt = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+    const m = /Omschrijving (.{0,1500}?)(Waardering|Redengevende|$)/.exec(txt);
+    const cl = m ? classifyText(m[1]) : null;
+    out[c.id] = cl ? { ...cl, bron: 'rijksmonumentenregister', reg: true } : { ...(out[c.id] || {}), mat: null, reg: true };
+  }
   fs.writeFileSync(file, JSON.stringify(out));
   console.log('klaar', Object.values(out).filter((x) => x.mat).length, 'met materiaal van', Object.keys(out).length);
 }

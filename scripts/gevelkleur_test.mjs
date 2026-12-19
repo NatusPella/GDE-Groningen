@@ -1,8 +1,8 @@
-// De gevelkleur van herkenbare gebouwen: databestand (schema, bereiken, bronnen, licenties, dekking), de bijstel-stap in de DS3-band en
-// de audit dat de landmarkkleur boven de schatting gaat (game/js/gevelkleur.js, buildingprofile.js, docs/GEVELKLEUR-BRONNEN.md).
+// De gevelkleur van herkenbare gebouwen: databestand (schema, bereiken, bronnen, licenties, dekking), de fitToBand-stap in de DS3-band en
+// de audit dat de landmarkkleur boven de schatting gaat (game/js/facadecolour.js, buildingprofile.js, docs/GEVELKLEUR-BRONNEN.md).
 //   node scripts/gevelkleur_test.mjs
 import fs from 'fs';
-import { MATERIALS, SOURCES, DS3, MATCH_RADIUS, bijstel, hexToRgb, setGevelkleuren, landmarkKleur, setGevelBuurten, buurtPrior } from '../game/js/gevelkleur.js';
+import { MATERIALS, SOURCES, DS3, MATCH_RADIUS, fitToBand, hexToRgb, setFacadeColours, landmarkColour, setFacadeDistricts, districtPrior } from '../game/js/facadecolour.js';
 import { buildingProfile } from '../game/js/buildingprofile.js';
 import { classifyText } from './world/gevel_tekst.mjs';
 import { classifyMaterial } from './world/gevel_kleur.mjs';
@@ -61,26 +61,26 @@ const ov = Object.entries(over).filter(([k]) => k[0] !== '_');
 ok(Array.isArray(over._bevestigd) && over._bevestigd.every((k) => ids.has(k)), 'overrides: _bevestigd is een lijst bestaande ids');
 ok(ov.every(([k, o]) => ids.has(k) && (o.verwerp === true || Array.isArray(o.rgb) && o.rgb.length === 3 && MATERIALS.includes(o.mat) && o.conf >= 1 && o.conf <= 3)), 'overrides: id bestaat, rgb, materiaal, betrouwbaarheid');
 
-// DS3-band na de bijstel-stap
+// DS3-band na de fitToBand-stap
 const sv = (c) => { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); return [mx ? (mx - mn) / mx : 0, mx]; };
 let outBand = 0, bijWrong = 0;
 for (const e of data.g) for (const h of [e[3], e[4]]) {
-  const b = bijstel(hexToRgb(h)), [s, v] = sv(b);
+  const b = fitToBand(hexToRgb(h)), [s, v] = sv(b);
   if (s > DS3.satMax + 0.01 || v > DS3.valMax + 0.01 || v < DS3.valMin - 0.01) outBand++;
 }
-for (const c of [[255, 0, 0], [0, 255, 0], [250, 250, 250], [3, 3, 3], [150, 80, 60]]) { const [s, v] = sv(bijstel(c)); if (s > DS3.satMax + 0.01 || v > DS3.valMax + 0.01 || v < DS3.valMin - 0.01) bijWrong++; }
-ok(outBand === 0 && bijWrong === 0, 'kleuren binnen de DS3-band (verzadiging <= 0,55, helderheid 0,22 tot 0,90) na de bijstel-stap', `${outBand}/${bijWrong}`);
-ok(JSON.stringify(bijstel([150, 80, 60])) === JSON.stringify(bijstel(bijstel([150, 80, 60]))), 'bijstellen is idempotent');
+for (const c of [[255, 0, 0], [0, 255, 0], [250, 250, 250], [3, 3, 3], [150, 80, 60]]) { const [s, v] = sv(fitToBand(c)); if (s > DS3.satMax + 0.01 || v > DS3.valMax + 0.01 || v < DS3.valMin - 0.01) bijWrong++; }
+ok(outBand === 0 && bijWrong === 0, 'kleuren binnen de DS3-band (verzadiging <= 0,55, helderheid 0,22 tot 0,90) na de fitToBand-stap', `${outBand}/${bijWrong}`);
+ok(JSON.stringify(fitToBand([150, 80, 60])) === JSON.stringify(fitToBand(fitToBand([150, 80, 60]))), 'bijstellen is idempotent');
 
 // zoeken op plek: binnen 15 m wel, daarbuiten niet
-setGevelkleuren(data);
+setFacadeColours(data);
 const e0 = data.g[0];
-ok(landmarkKleur(e0[1], e0[2]) !== null, 'vindt het landmark op zijn plek');
-ok(landmarkKleur(e0[1] + MATCH_RADIUS - 1, e0[2]) !== null, 'vindt het binnen de straal');
-ok(landmarkKleur(e0[1] + MATCH_RADIUS + 25, e0[2] + 25) === null || data.g.some((e) => Math.hypot(e[1] - (e0[1] + MATCH_RADIUS + 25), e[2] - (e0[2] + 25)) <= MATCH_RADIUS), 'vindt niets buiten de straal');
-setGevelkleuren(null);
-ok(landmarkKleur(e0[1], e0[2]) === null, 'zonder data: niets (de schatting blijft)');
-setGevelkleuren(data);
+ok(landmarkColour(e0[1], e0[2]) !== null, 'vindt het landmark op zijn plek');
+ok(landmarkColour(e0[1] + MATCH_RADIUS - 1, e0[2]) !== null, 'vindt het binnen de straal');
+ok(landmarkColour(e0[1] + MATCH_RADIUS + 25, e0[2] + 25) === null || data.g.some((e) => Math.hypot(e[1] - (e0[1] + MATCH_RADIUS + 25), e[2] - (e0[2] + 25)) <= MATCH_RADIUS), 'vindt niets buiten de straal');
+setFacadeColours(null);
+ok(landmarkColour(e0[1], e0[2]) === null, 'zonder data: niets (de schatting blijft)');
+setFacadeColours(data);
 
 // audit: de landmarkkleur is leidend boven de schatting in het gebouwprofiel
 let lead = 0, differs = 0, tot = 0;
@@ -89,14 +89,14 @@ for (const e of data.g) {
   const row = { type: 'terrace', h: 2, year: 1850, colour: '#808080', mat: 'brick' }; // OSM zegt iets anders: de landmark moet toch winnen
   const p = buildingProfile(row, e[1], e[2]);
   if (p.wallSrc === 'landmark' && p.landmarkId === e[0]) lead++;
-  const lm = landmarkKleur(e[1], e[2]);
+  const lm = landmarkColour(e[1], e[2]);
   if (p.wallHex === ((lm.rgb[0] << 16) | (lm.rgb[1] << 8) | lm.rgb[2])) differs++;
 }
 ok(lead === tot, 'landmarkkleur gaat voor OSM-kleur en schatting (wallSrc landmark)', `${lead}/${tot}`);
 ok(differs === tot, 'de tint is de gemeten (bijgestelde) kleur, niet een generatortint', `${differs}/${tot}`);
-setGevelkleuren(null);
+setFacadeColours(null);
 ok(buildingProfile({ type: 'terrace', h: 2, year: 1850, colour: '#808080' }, e0[1], e0[2]).wallSrc === 'osm-kleur', 'zonder landmarkdata geldt de OSM-kleur weer');
-setGevelkleuren(data);
+setFacadeColours(data);
 ok(buildingProfile({ type: 'terrace', h: 2, year: 1850 }, 123456, 654321).wallSrc !== 'landmark', 'een pand ver van elk landmark houdt de schatting');
 // determinisme
 ok(JSON.stringify(buildingProfile({ type: 'church', h: 2, year: 1700 }, e0[1], e0[2])) === JSON.stringify(buildingProfile({ type: 'church', h: 2, year: 1700 }, e0[1], e0[2])), 'deterministisch');
@@ -104,10 +104,10 @@ ok(JSON.stringify(buildingProfile({ type: 'church', h: 2, year: 1700 }, e0[1], e
 // buurttabel
 const buurt = JSON.parse(fs.readFileSync(new URL('../game/data/gevelkleuren_buurten.json', import.meta.url), 'utf8'));
 ok(buurt.v === 1 && buurt.b.length > 5 && buurt.b.every((c) => c.length === 5 && c[4] >= 3 && c[3] >= 0 && c[3] < buurt.mat.length), 'buurttabel: cellen met >= 3 metingen');
-ok(setGevelBuurten(buurt) === buurt.b.length, 'buurttabel laadt');
+ok(setFacadeDistricts(buurt) === buurt.b.length, 'buurttabel laadt');
 const cel = buurt.b[0];
-ok(buurtPrior(cel[0] * 400 + 10, cel[1] * 400 + 10) && buurtPrior(cel[0] * 400 + 10, cel[1] * 400 + 10).n >= 3, 'buurtprior vindt een cel');
-ok(buurtPrior(9e6, 9e6) === null, 'buurtprior zonder cel is null');
+ok(districtPrior(cel[0] * 400 + 10, cel[1] * 400 + 10) && districtPrior(cel[0] * 400 + 10, cel[1] * 400 + 10).n >= 3, 'buurtprior vindt een cel');
+ok(districtPrior(9e6, 9e6) === null, 'buurtprior zonder cel is null');
 
 // tekstclassificatie en materiaalregels
 ok(classifyText('De kerk is gebouwd van rode baksteen met een leien dak.').mat === 'baksteen-rood', 'tekst: rode baksteen');

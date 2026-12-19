@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { wgsToRd, rdToWorld } from '../../game/js/rdnew.js';
-import { MATERIALS, SOURCES } from '../../game/js/gevelkleur.js';
+import { MATERIALS, SOURCES } from '../../game/js/facadecolour.js';
 const rgbToHex = (c) => (c[0] << 16) | (c[1] << 8) | c[2];
 import { parseColour, nearestWall } from '../../game/js/buildingprofile.js';
 import { classifyMaterial } from './gevel_kleur.mjs';
@@ -50,12 +50,12 @@ for (const c of top) {
     if (cf >= 2 || via === 'foto') list.push({ rgb: f.rgb, rgb2: f.rgb2, mat: f.mat, conf: cf, bron: via, lg: log[c.id] });
   }
   if (al && al.rgb) list.push({ rgb: al.rgb, rgb2: al.rgb2, mat: al.mat, conf: al.conf, bron: 'foto-plaats', lg: al.lg });
-  if (t && t.mat) list.push({ rgb: matRgb(t.mat), rgb2: matRgb(t.mat), mat: t.mat, conf: t.sure >= 2 ? 2 : 1, bron: 'tekst' });
+  if (t && t.mat) list.push({ rgb: matRgb(t.mat), rgb2: matRgb(t.mat), mat: t.mat, conf: t.sure >= 2 ? 2 : 1, rank: t.sure >= 2 ? 2 : 1.5, bron: 'tekst' }); // een genoemd materiaal weegt zwaarder dan een onzekere fotokleur
   if (c.bc && parseColour(c.bc)) { const rgb = parseColour(c.bc); list.push({ rgb, rgb2: rgb, mat: nearestWall(rgb).k === 'glas' ? 'glas' : classifyMaterial(rgb), conf: 2, bron: 'osm' }); }
   const OSMMAT = { brick: 'baksteen-rood', plaster: 'pleister-wit', concrete: 'beton', wood: 'hout', stone: 'natuursteen', sandstone: 'natuursteen', glass: 'glas', metal: 'metaal' };
   if (c.bm && OSMMAT[c.bm]) list.push({ rgb: matRgb(OSMMAT[c.bm]), rgb2: matRgb(OSMMAT[c.bm]), mat: OSMMAT[c.bm], conf: 1, bron: 'osm' });
   let pick = null;
-  for (const k of list) if (!pick || k.conf > pick.conf) pick = k;
+  for (const k of list) if (!pick || (k.rank || k.conf) > (pick.rank || pick.conf)) pick = k;
   pre.push({ ...base, pick });
 }
 // buurt-prior: de mediaan van gemeten gevels (conf >= 2, foto) binnen 500 m; anders het soort

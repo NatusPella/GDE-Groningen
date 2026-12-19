@@ -12,7 +12,7 @@
 // dakkleuren in models3d_buildings.js): geen nieuwe materialen, geen extra draw calls. Kozijnen en deuren zijn vertexkleur en mogen vrij.
 import { eraOf, USE } from './buildingtype.js';
 import { positieId } from './positieid.js';
-import { landmarkKleur, buurtPrior } from './gevelkleur.js';
+import { landmarkColour, districtPrior } from './facadecolour.js';
 
 // --- hash: deterministisch per plek ----------------------------------------------------------------------------------------
 function hashStr(s) {
@@ -280,8 +280,8 @@ export function buildingProfile(b, cx, cy) {
   // gevel
   let wall = null, wallSrc = 'stijl';
   const osmRgb = parseColour(b.colour);
-  // een herkenbaar gebouw met gemeten gevelkleur (foto, tekst of OSM; gevelkleur.js) gaat voor elke schatting: de echte tint, niet de dichtstbijzijnde generatortint
-  const lm = landmarkKleur(cx, cy);
+  // een herkenbaar gebouw met gemeten gevelkleur (foto, tekst of OSM; facadecolour.js) gaat voor elke schatting: de echte tint, niet de dichtstbijzijnde generatortint
+  const lm = landmarkColour(cx, cy);
   if (lm) { wall = { k: WALL_OF_MAT[lm.mat] || 'pleister-creme', hex: lm.hex }; wallSrc = 'landmark'; }
   else if (osmRgb) { const n = nearestWall(osmRgb); wall = { k: n.k, hex: n.hex }; wallSrc = 'osm-kleur'; }
   else if (b.mat && MAT_CLASS[b.mat]) {
@@ -290,7 +290,7 @@ export function buildingProfile(b, cx, cy) {
   } else {
     const w = wallWeights(kind, style, region);
     // de buurt: waar gemeten landmarkgevels in dezelfde cel van 400 m een materiaal laten zien, krijgt dat materiaal extra kans (alleen oude gevels)
-    const bp = w && (style === 'historisch' || style === 'vooroorlogs') && (HOME_KINDS.has(kind) || kind === 'winkelpand') ? buurtPrior(cx, cy) : null;
+    const bp = w && (style === 'historisch' || style === 'vooroorlogs') && (HOME_KINDS.has(kind) || kind === 'winkelpand') ? districtPrior(cx, cy) : null;
     if (bp) { const bk = WALL_OF_MAT[bp.mat] || bp.mat; if (WALL_TONES[bk]) w[bk] = (w[bk] || 0) + 0.3; }
     if (w) { const k = pickWeighted(w, unit(blockKey, 1)), tones = WALL_TONES[k]; wall = { k, hex: tones[Math.floor(unit(blockKey, 2) * tones.length)] }; }
     else wallSrc = 'generator';

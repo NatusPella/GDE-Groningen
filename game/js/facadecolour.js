@@ -4,7 +4,7 @@
 // dus elke speler (Samen spelen) ziet dezelfde gevel zonder dat er iets gestuurd wordt. Zonder bestand doet de module niets.
 //
 // Formaat (compact): { v: 1, mat: [materiaalcodes], bron: [bronvlaggen], g: [[osmId, x, y, rgbHex, rgb2Hex, matIdx, conf, bronIdx], ...] }
-// met x en y in wereldmeters (rdnew.js rdToWorld). De bijstel-stap (DS3-band) brengt een gemeten kleur binnen de verzadiging en
+// met x en y in wereldmeters (rdnew.js rdToWorld). De fitToBand-stap (DS3-band) brengt een gemeten kleur binnen de verzadiging en
 // helderheid die de wereldkleur (docs/WERELDKLEUR-21-11.md) aankan: geen kleur boven 0,55 verzadiging, niet zwarter dan 0,22 of
 // witter dan 0,90.
 
@@ -17,8 +17,8 @@ export const MATCH_RADIUS = 15; // m, van het midden van de voetafdruk
 export const hexToRgb = (n) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 const rgbToHex = (c) => (c[0] << 16) | (c[1] << 8) | c[2];
 
-// bijstel-stap: kleur (0..255) binnen de DS3-band
-export function bijstel(rgb) {
+// fitToBand-stap: kleur (0..255) binnen de DS3-band
+export function fitToBand(rgb) {
   const r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   let h = 0;
@@ -35,7 +35,7 @@ let INDEX = null;
 const CELL = 32;
 const key = (i, j) => i + ',' + j;
 // bouwt de zoekstructuur uit de data (een rooster van 32 m); null of een foute versie leegt hem
-export function setGevelkleuren(data) {
+export function setFacadeColours(data) {
   if (!data || data.v !== 1 || !Array.isArray(data.g)) { INDEX = null; return 0; }
   const grid = new Map();
   for (const e of data.g) {
@@ -47,7 +47,7 @@ export function setGevelkleuren(data) {
 }
 
 // de landmarkkleur op (x, y) of null: de dichtstbijzijnde binnen MATCH_RADIUS
-export function landmarkKleur(x, y, radius = MATCH_RADIUS) {
+export function landmarkColour(x, y, radius = MATCH_RADIUS) {
   if (!INDEX || !Number.isFinite(x) || !Number.isFinite(y)) return null;
   const ci = Math.floor(x / CELL), cj = Math.floor(y / CELL);
   let best = null, bd = radius * radius + 1e-9;
@@ -58,23 +58,23 @@ export function landmarkKleur(x, y, radius = MATCH_RADIUS) {
     }
   }
   if (!best) return null;
-  const rgb = bijstel(hexToRgb(best[3])), rgb2 = bijstel(hexToRgb(best[4]));
-  return { id: best[0], rgb, hex: rgbToHex(rgb), rgb2, hex2: rgbToHex(rgb2), mat: INDEX.data.mat[best[5]], conf: best[6], bron: INDEX.data.bron[best[7]], afstand: Math.sqrt(bd) };
+  const rgb = fitToBand(hexToRgb(best[3])), rgb2 = fitToBand(hexToRgb(best[4]));
+  return { id: best[0], rgb, hex: rgbToHex(rgb), rgb2, hex2: rgbToHex(rgb2), mat: INDEX.data.mat[best[5]], conf: best[6], source: INDEX.data.bron[best[7]], distance: Math.sqrt(bd) };
 }
 
 // laadt het bestand (browser en Electron: dezelfde fetch als sportplekken.js); een fout laat de wereld bij de schatting
-export async function loadGevelkleuren(base) {
-  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0; // node: de tests zetten de data zelf (setGevelkleuren)
+export async function loadFacadeColours(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0; // node: de tests zetten de data zelf (setFacadeColours)
   try {
     const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || location.href).href);
     if (!res.ok) return 0;
-    return setGevelkleuren(await res.json());
+    return setFacadeColours(await res.json());
   } catch (e) { return 0; }
 }
 
 // --- buurtprior (optioneel): de mediane gemeten gevel van een cel van 400 m (>= 3 gemeten gebouwen), als betere regionale kans dan de bandbreedtes ---
 let BUURT = null;
-export function setGevelBuurten(data) {
+export function setFacadeDistricts(data) {
   if (!data || data.v !== 1 || !Array.isArray(data.b)) { BUURT = null; return 0; }
   const m = new Map();
   for (const e of data.b) m.set(e[0] + ',' + e[1], { hex: e[2], mat: data.mat[e[3]], n: e[4] });
@@ -82,16 +82,16 @@ export function setGevelBuurten(data) {
   return data.b.length;
 }
 // { rgb, mat, n } van de cel op (x, y) of null
-export function buurtPrior(x, y) {
+export function districtPrior(x, y) {
   if (!BUURT || !Number.isFinite(x) || !Number.isFinite(y)) return null;
   const e = BUURT.m.get(Math.floor(x / BUURT.cel) + ',' + Math.floor(y / BUURT.cel));
   return e ? { rgb: hexToRgb(e.hex), mat: e.mat, n: e.n } : null;
 }
-export async function loadGevelBuurten(base) {
+export async function loadFacadeDistricts(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
     const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || location.href).href);
     if (!res.ok) return 0;
-    return setGevelBuurten(await res.json());
+    return setFacadeDistricts(await res.json());
   } catch (e) { return 0; }
 }
