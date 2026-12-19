@@ -1,0 +1,23 @@
+# Echte data voor de omgeving: getij, omgevingsgeluid en dieren (#1460)
+
+Drie uitbreidingen met openbare data, allemaal tijdens de ontwikkeling opgehaald en als compact bestand in de repo gezet (constitution 4). Bronnen en licenties: [DATA-BRONNEN.md](DATA-BRONNEN.md). Samen spelen: alles is deterministisch uit de gedeelde kalenderdag, de klok en een vaste hasj van de plek; geen netwerkberichten (zie COOP-GAST.md). Schakelaars: `?perfoff=getij`, `?perfoff=omgevingsgeluid`, `?perfoff=fauna`. Niet in beeld of op gehoor bekeken.
+
+## 1. Getijden en waterstanden
+- **Methode:** `scripts/data/getij_fit.mjs` past harmonische componenten aan de astronomische waterhoogte van Rijkswaterstaat (30 dagen, 10 minuten) per station. De constanten (amplitude in m, fase in graden, gemiddelde) staan in `game/js/getij_constanten.js`, de hoeksnelheden in `getij_harmonisch.js`.
+- **Functie:** `getijHoogte(station, dag, uur)` in `game/js/getij.js` geeft de waterstand in m t.o.v. NAP. Dag is de kalenderdag van het spel (dag 1 is 14 augustus; `calendar.js`), uur de klok. De uren sinds de fit lopen vast, zodat het springtij/doodtij-ritme van ca. 14,8 dagen vanzelf uit M2 en S2 komt; een tijd van het spel is een klokuur (CET, zoals de bron).
+- **Cijfers** (springtij en doodtij samen, 30 dagen): Eemshaven -1,8 tot +1,6 m NAP, Delfzijl -2,1 tot +1,8, Lauwersoog -1,7 tot +1,4, Schiermonnikoog -1,7 tot +1,3, Dollard -1,9 tot +1,8.
+- **In het spel:** de zeevlakken (Wad, Eems, Dollard) stijgen en dalen met 0,55 m spel per m getij (`tidewater.js`, via `waterlevels.surfaceLift`; het laagste laagwater blijft op de oude hoogte, NAP 0 ligt 0,93 m boven de boezem). Boten drijven mee (`surfaceLiftAt`). Een station per zeevlak: het dichtstbijzijnde meetpunt. Er is geen nieuwe shader.
+- **Platen** (`wadplaten.js`, `wadplaten3d.js`): zandschijven op de zeevlakken, een InstancedMesh per vlak (hooguit 70). Ze liggen op een vaste hoogte, de zee zakt eronder weg. De plekken zijn gegenereerd (hoogte volgt de afstand tot de kust, niet in de vaargeul); een echte platenkaart uit OSM was niet te halen (Overpass onbereikbaar) en is een vervolg.
+- **Informatief:** de ochtendkaart noemt hoog- en laagwater bij het dichtstbijzijnde station; het visboek (Waddenzee en Dollard) toont een getijtabel met de stand nu en het volgende hoog- en laagwater per station. De zeehonden volgen het laagwater (`faunagrid.js`).
+- **Niet gedaan:** kwelders die onderlopen bij springtij; schepen die in de haven laag of hoog liggen; spuiende sluizen en boten die vastlopen (de pure regels `spuit` en `platenGrond` staan klaar met test, maar zijn nog niet aan de sluizen en de vaarbesturing gekoppeld).
+- **Test:** `scripts/getij_test.mjs` (periode 12,4 uur, bereiken per station, springtij/doodtij, deterministisch, monotoon tot het volgende extreem, vaargeul blijft bevaarbaar) en `scripts/wadplaten_test.mjs`.
+
+## 2. Omgevingsgeluid uit de RIVM-geluidskaarten
+- **Methode:** `scripts/data/geluid_lden_bouw.mjs` leest de Lden-kaarten van het RIVM (weg, spoor, industrie, lucht) via de WCS in blokken van 10 km, middelt de energie naar cellen van 250 m en slaat klassen van 2,5 dB op (1 byte per cel, run-length) in `game/data/geluid_lden.bin` (117 kB). Details: [GELUID-LDEN.md](GELUID-LDEN.md).
+- **In het spel:** `sfx/omgevingsgeluid.js` interpoleert bilineair en geeft per laag een doelniveau; `ambience.js` gebruikt dat als ondergrens onder de bestaande lussen (wegruis bij de snelweg, spoor- en industriebrom, stilte met vogels en wind op het platteland). Instelling Geluid: 'Omgevingsgeluid volgt de echte wereld' (standaard aan).
+- **Niet gedaan:** het niveau voor vliegtuigen wordt nog nergens gebruikt (geen doorlopende lus); Lden is een jaargemiddelde, de dagritmes zijn een schatting.
+
+## 3. Dieren uit GBIF
+- **Methode:** `scripts/data/fauna_grid_bouw.mjs` haalt per soortgroep de GBIF-kaarttegels op (CC0 en CC-BY, zomer 2015 tot 2025), zet ze om naar cellen van 1 km en geeft een klasse 0 tot 4 (rang onder de niet-lege cellen). Resultaat: `game/data/fauna_grid.json` (17,8 kB).
+- **In het spel:** `faunagrid.js` kiest per plek, habitat en speeldag soorten en aantallen (budget, afstands-LOD, slaapstand, geen dieren op geblokkeerde plekken); `faunainstances3d.js` tekent weidevogels, ooievaars, lepelaars, vlinders, libellen en vleermuizen als instancing; ree, haas en vos kiezen vaker de plekken uit de data; zeehonden liggen alleen bij laag water op de plaat.
+- **Beperkingen:** de open licenties laten weinig cellen over (4 tot 270 per groep; vleermuis slechts 3 records) en waarnemingen zijn deels waarneemdruk. De grote platforms (waarneming.nl, NDFF) zitten er niet in.

@@ -97,14 +97,14 @@ export function repairRibbonRing(P) {
   all.push(all[0]);
   return !ringSelfIntersects(all) && ar(all) >= 0.8 * ar(P) ? all : P;
 }
-// Het getij (getijwater.js) zet hier de functie die de opstuwing van een zeevlak geeft (m boven WATER_Y, nooit negatief); zonder blijft de zee vlak
+// Het getij (tidewater.js) zet hier de functie die de opstuwing van een zeevlak geeft (m boven WATER_Y, nooit negatief); zonder blijft de zee vlak
 let zeeLiftFn = null;
 export const setZeeLift = (fn) => { zeeLiftFn = typeof fn === 'function' ? fn : null; };
 // metres the polygon's surface lies above WATER_Y; `map` is needed for a ditch (is it over other water?), without it a ditch is 0
 // and not remembered
 export function surfaceLift(poly, map = null) {
   if (!poly) return 0;
-  if (zeeLiftFn && poly.kind === 'zee') return zeeLiftFn(poly); // de zee gaat op en neer met het getij (getijwater.js), niet in de cache
+  if (zeeLiftFn && poly.kind === 'zee') return zeeLiftFn(poly); // de zee gaat op en neer met het getij (tidewater.js), niet in de cache
   if (poly._lift === undefined) {
     if (poly.kind === 'meer' && poly.lv !== undefined && poly.name && OWN_SURFACE.test(poly.name)) poly._lift = Math.max(0, poly.lv - BOEZEM_Y);
     else if (poly.kind === 'sloot' && poly.lv !== undefined && poly.lv > BOEZEM_Y) {

@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2330 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -244,7 +244,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | buurtgroet.js | 43 | #1679 (vervolg van #1642): de straat kent je naam. |
 | cabin3d.js | 390 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
 | calendar.js | 283 | The game's calendar: one Groningen summer, 2026 (docs/verhaal/KALENDER.md). |
-| calendarday.js | 162 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
+| calendarday.js | 171 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
 | camerahouder.js | 28 | Eén houder per camerastand (P28, robuustheidsaudit B3): wie world.cameraOverride zet, noemt zich (bron) en laat alleen los wat hij zelf zette. |
 | cameranear.js | 65 | Het near-vlak van de spelcamera (#917). |
 | camerapath.js | 144 | Camera paths for cutscenes, free of DOM and three.js: poses use map coordinates (x/y on the map, z = height in metres). |
@@ -389,7 +389,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopfigures3d.js | 112 | Samen spelen (#95): de figuren van de andere spelers in de wereld. |
 | coopfoci.js | 104 | Samen spelen (#429): spelers mogen uit elkaar. |
 | coopgast.js | 318 | Samen spelen (#291): wat een gast mag doen, met een duidelijke regel per actie. |
-| coopgastlokaal.js | 199 | Samen spelen (#291): wat een gast zelf op zijn eigen scherm doet terwijl de wereld van de host via het net binnenkomt. |
+| coopgastlokaal.js | 201 | Samen spelen (#291): wat een gast zelf op zijn eigen scherm doet terwijl de wereld van de host via het net binnenkomt. |
 | coopgastneer.js | 177 | Samen spelen: een gast kan neergaan en staat fatsoenlijk weer op (kwaliteitsronde 0.70, S13; was S3 taak 4). |
 | coopgate.js | 21 | Samen spelen (#95): de wachtkamer voor het begin van een spel. |
 | coopgeluid.js | 35 | Samen spelen (#434): de geluidsregels die voor een gast net zo gelden als voor de host. |
@@ -607,6 +607,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | fatbikeplanner.js | 198 | M08 Fatbikes ontwijken: de fatbikes komen aan op de weg waar de speler loopt, niet op een vaste baan. |
 | fatbikerider.js | 51 | M08 Fatbikes ontwijken: de rijder staat nooit in een T-houding. |
 | fattrail3d.js | 43 | Het vetspoor van de tankwagen (vettruck 23-11): wat er uit de aftapkraan van Us Mem Vet lekt, als platte plassen op het asfalt. |
+| faunagrid.js | 219 | Echte fauna per plek (#1460, onderdeel 'dieren uit GBIF'): een 1 km-raster met waarnemingsdichtheid per soortgroep (game/data/fauna_grid.json, gebouwd door s... |
+| faunainstances3d.js | 202 | De echte fauna in beeld (#1460): weidevogels (kievit, grutto, tureluur, scholekster), ooievaars, lepelaars, vlinders, libellen en vleermuizen als lichte, ge-... |
 | featurereveal.js | 97 | De centrale onthulregel van het menu (22-11, docs/MENU-ONTHULLING-22-11.md): wat de speler in het pauzemenu, op de kaart en in de activiteiten ziet, volgt ui... |
 | featurerevealrun.js | 42 | De dunne laag met de wereld voor de onthulregel van het menu (featurereveal.js, docs/MENU-ONTHULLING-22-11.md): de bron van de poort en van wat de speler al ... |
 | fieldsite.js | 75 | Exacte keuring van een akkerplek (percelen-29-11): ligt het rechthoekige werkveld (vier rijen van 100 m) vrij van water, weg en gebouw? De oude keuring (side... |
@@ -717,6 +719,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | geoworker.js | 16 | The geometry worker (geojobs.js): runs a kernel per message and sends the typed arrays back as transferables. |
 | gepaktinzet.js | 44 | Gepakt worden kost meer dan geld (golf 3, pakket 29, audit "fun" bevinding 8): de boete blijft mild (economy.js bustFine, hoogstens een vijfde van je geld), ... |
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
+| getij_constanten.js | 4 | Gegenereerd door scripts/data/getij_fit.mjs: harmonische getijconstanten (amplitude m, fase graden) per station. |
+| getij_harmonisch.js | 8 | Hoeksnelheden (graden per uur) van de getijcomponenten die getij.js en het fitscript gebruiken. |
+| getij.js | 120 | Getij op de Waddenkust (#1460, docs/ECHTE-DATA-OMGEVING.md): een deterministische waterstandscurve per station, uit harmonische constanten die tijdens de ONT... |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
 | gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
@@ -1223,7 +1228,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | office3d.js | 299 | #950: het kantoor van Wiebelwerk, voor het gesprek met de accountmanager (M18). |
 | offstagerun.js | 165 | F3v (#1460): a mission opponent that has to reach a goal (the racer of M14, a fleeing car) keeps going when nobody can see it. |
 | omakeuken3d.js | 238 | #956: Oma Trijntje's kitchen at the Noorderhaven as a room for M25, where the practice round of eierballen is baked and Jelle makes his offer. |
-| ommelandfun.js | 106 | The Ommeland extras in one place for main.js, prompts.js and spotcheck.js: the wereldeinden (worldends.js), the dorpsuitjes (dorpsuitjes.js), the street life... |
+| ommelandfun.js | 108 | The Ommeland extras in one place for main.js, prompts.js and spotcheck.js: the wereldeinden (worldends.js), the dorpsuitjes (dorpsuitjes.js), the street life... |
 | ommelandlandmarks.js | 165 | The landmark kits in today's Ommeland (LK1): the candidates from game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city map, a church's node ... |
 | ommelandlines.js | 151 | Text of the Ommeland extras (worldends.js, dorpsuitjes.js, pg_koe.js) as pure data, so scripts/voicelines_collect.mjs can read it in Node. |
 | ommelandmap.js | 72 | The Ommeland's own places on the full map and the minimap (layer 'ommeland'): the dorpsuitjes of every village the player has been near (its station's things... |
@@ -1307,7 +1312,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathgraphbuild.js | 186 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
-| pausemenu.js | 3405 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
+| pausemenu.js | 3406 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
@@ -1418,7 +1423,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | propfilter.js | 368 | Wegcheck voor kit-props (wereldaudit 21-11): de kits van streekplekken, waterplekken en de vaste plannen (containerplan) staan op de plek van hun OSM-punt of... |
 | propmodels3d.js | 825 | De gedeelde bouwers van het straatmeubilair (register: propregister.js): één geometrie per soort, gebruikt door de wereld (cityprops.js voor de stad, streetf... |
 | propregister.js | 433 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
-| provinceanimals.js | 204 | The province animals (23-11): where they appear and how they behave. |
+| provinceanimals.js | 207 | The province animals (23-11): where they appear and how they behave. |
 | provincemap.js | 160 | The province's base map on the full map (mapview.js): the pre-rendered pyramid of scripts/world/province_map.mjs (z0 160 m a pixel ... |
 | provinceworld.js | 211 | The whole province as real tiles (docs/PROVINCIE-PLAN.md F2, scripts/world/build_province.mjs -> index-provincie.json): which tiles the game streams, where t... |
 | pubstatic.js | 8 | #654: syncPub bouwde elke frame alle missie-HUD-data opnieuw, terwijl het statische deel (samen-status, waypoint-tellers, straal) alleen verandert bij een fa... |
@@ -1577,8 +1582,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/blobschaduw.js | 94 | #497: de blobschaduw-pool uit scene3d.js, met de scène als host-naad. |
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
-| scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4489 | - |
+| scene/waterbatch.js | 144 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
+| scene3d.js | 4492 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
@@ -1614,11 +1619,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
-| settings.js | 562 | Player settings, persisted per browser. |
-| settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
+| settings.js | 565 | Player settings, persisted per browser. |
+| settingsrules.js | 159 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
-| sfx/ambience.js | 778 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |
+| sfx/ambience.js | 793 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |
 | sfx/arenabank.js | 153 | De geluiden van het stadion (wens eigenaar 29-11: "ik mis de SFX in het stadion"): fluitjes van de scheidsrechter (kort, lang, drie keer, overtreding), de ba... |
 | sfx/arenasound.js | 123 | De regels van het stadiongeluid (wens eigenaar 29-11): welke wedstrijdgebeurtenis welke klanken krijgt, hoeveel stemmen er tegelijk mogen klinken, hoe luid h... |
 | sfx/audiocredits.js | 2393 | Gegenereerd door scripts/audio/licenties_bouw.mjs uit game/audio/sfx/manifest.json: niet met de hand aanpassen. |
@@ -1639,6 +1644,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sfx/minigamefoley.js | 92 | Minigame-foley (#460): de drie minigames die wel een stem hadden maar geen eigen geluid — discgolf (discgolf.js), het skatepark (skatepark.js) en de klimtore... |
 | sfx/missiebank.js | 177 | De missie-stings (docs/missies/BOUWSTENEN.md, "Missie-stings"): start, stap, bijna mislukt, mislukt, geslaagd (klein en groot), medaille (brons, zilver, goud... |
 | sfx/mixplan.js | 115 | The mixer plan (issue #173): one place for the level per sound category, how far a sound carries, what distance does to it and how speech ducks it. |
+| sfx/omgevingsgeluid.js | 99 | Ambient sound that follows the real world (Echte data, omgevingsgeluid): the real Lden noise maps (road, rail, industry, air) are baked into game/data/geluid... |
 | sfx/radiotune.js | 88 | The short tuning sound between two channels (kwaliteitsronde 0.70, F3q): instead of a hard cut, a 0,2 s sweep of band-filtered noise with a faint whistle, li... |
 | sfx/remgeluid.js | 48 | Remgeluid dat de rem volgt (#1528): een remtik van 0,2 s geeft een geluid van kort daarna uit, geen clip die helemaal uitspeelt. |
 | sfx/samples.js | 299 | De sample-laag (#460): de CC0-opnames van Freesound in game/audio/sfx (manifest.json beschrijft ze) naast de synth. |
@@ -1974,6 +1980,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | thuis3d.js | 494 | The real look of Tammo and Tessa's two homes, as models for the buildings home.js tags (b.model): - House of Groningen and Atlas, Pleiadenlaan / Dierenriemst... |
 | thuiskeuze.js | 49 | De hoeve en het museum als thuis (#1372, #1373 B10): thuis groeit mee (homegrowth.js) en de speler MAG een van de nieuwe huizen als thuis kiezen, nooit verpl... |
 | tickbudget.js | 11 | Kleine, pure tijdpoort voor werk dat niet elke frame hoeft (politie-scans, Ommeland-solids). |
+| tidewater.js | 64 | Het getij in het spel (#1460): de zee (Wad, Eems, Dollard: de 'zee'-rijen van seatiles.js) gaat op en neer met de echte getijcurve van getij.js. |
 | tilecache.js | 36 | Gericht verversen van een cache per kaarttegel (24-11). |
 | tilefocus.js | 48 | Where the tile streamer looks (main.js frameBody -> map.follow). |
 | tilegreenery.js | 167 | Bomen en heggen van een tegel die op de rijbaan zouden staan (#508). |
@@ -2136,7 +2143,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | viewdist.js | 105 | Zichtafstand: the view distance (m) per setting and what follows from it. |
 | visboek.js | 104 | Het visboek van de speler (#412): welke soorten hij ving, hoe zwaar de zwaarste was, waar en op welk watertype. |
 | visboeklive.js | 102 | Het visboek van deze speler in de eigen opslag (gde-visboek-v1, #412): geladen bij de eerste vraag, vertraagd geschreven, samengevoegd met wat een tweede tab... |
-| visboekui.js | 149 | Visboek (#412): het onderdeel Visboek van het pauzemenu. |
+| visboekui.js | 160 | Visboek (#412): het onderdeel Visboek van het pauzemenu. |
 | visdata.js | 139 | De vis van de provincie (#412): de watertypen, de soorten en welke soort in welk water zit. |
 | visibletimer.js | 13 | Een interval dat niet tikt zolang het tabblad of venster verborgen is (#1074): de permanente pollers van de overlays en panelen doen dan niets, en de eerste ... |
 | vliegbasis.js | 238 | Vliegschool (#397): de eerste lessen, puur (geen DOM, THREE of wereld). |
@@ -2220,6 +2227,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vrijgezellen.js | 118 | Vrijgezellenfeestjes (#403): een gezellig groepje loopt door de uitgaansgebieden, één in bruidsachtige kleding en de rest gek verkleed in hetzelfde thema (ha... |
 | wachtkring.js | 12 | De wachtkring die nu staat (#963): hooguit één, die van de huidige missiestap (wachtprops.js zet en wist hem). |
 | wachtprops.js | 276 | #963: wachten in een cirkel is geen leeg wachten meer. |
+| wadplaten.js | 70 | De droogvallende platen van het Wad (#1460): deterministische zandplaten op de zeevlakken, op een afstand van de kust die bij het wad past. |
+| wadplaten3d.js | 71 | De platen van het Wad in beeld (#1460, wadplaten.js): per zeevlak een InstancedMesh van lage zandschijven. |
 | waitstep.js | 76 | Wachtstappen met uitleg (bugmelding eigenaar 29-11: "als je moet wachten tot het donker is kun je niks anders, maar zit je wel half in een missie; je moet ei... |
 | wallpath.js | 33 | Bullets, thrown things and the aim assist all ask where a line first meets a building; a leaf so they need not import combat.js for it (import cycle, #108). |
 | wandeling.js | 182 | Wandeling Winsum (the Pieterpad at Winsum): an activity that does NOT take over the player. |
@@ -2240,8 +2249,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | water3d.js | 488 | #865: gebouwen die in het water staan (werelddata: de waterpolygoon ligt over de gebouwvoet). |
 | waterdupes.js | 63 | The same water mapped twice (#231): OSM often has a lake both as a multipolygon and as natural=water (Hoeksmeer: two rows of 141 and 136 ha over each other),... |
 | wateredge.js | 57 | #936/#949: de rand van het water. |
-| waterindex.js | 562 | Spatial index over every water-polygon edge: fast any-polygon point tests (row-bucketed ray cast with per-polygon parity), nearest shore edge and ray distanc... |
-| waterlevels.js | 754 | Water bodies, levels, depths, boat classes and the one water query (docs/PROVINCIE-PLAN.md 2.11, "Water"). |
+| waterindex.js | 563 | Spatial index over every water-polygon edge: fast any-polygon point tests (row-bucketed ray cast with per-polygon parity), nearest shore edge and ray distanc... |
+| waterlevels.js | 758 | Water bodies, levels, depths, boat classes and the one water query (docs/PROVINCIE-PLAN.md 2.11, "Water"). |
 | waterplekken.js | 284 | Iconische waterplekken (#23, #7): sluizen en sluisdeuren, de torens en huisjes van beweegbare bruggen, jachthavens, binnenvaarthavens met schepen, vuurtorens... |
 | waterplekken3d.js | 115 | - |
 | waterski.js | 374 | Waterskibaan Grunopark: a boat tows you along a 480 m stretch of the lake (the long straight of the Kardinge lake) on a 14 m rope. |
@@ -2275,7 +2284,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wheelinstances3d.js | 124 | Vehicle wheels as instances: every car and bike keeps its own wheel meshes (spin, steer, skid marks read them) but they are taken off the render layer, and o... |
 | wijkintocht.js | 353 | Intocht na een verovering (#704 epic, #705-#708, #716, #736): de wachtrij, de rust-poort, de stops uit de catalogus, de scenecatalogus (één bewezen wijk) en ... |
 | wijkklussen.js | 43 | Klussenbord per wijk (#1671): de klussen die je ziet staan eerst bij de wijk waar je staat, daarna per wijk gegroepeerd en op afstand. |
-| wildlife.js | 2459 | Ambient trailer-parody wildlife: seagulls over the Diepenring, ducks and geese on the canals, pigeon flocks on the squares, the odd street cat, dogs out for ... |
+| wildlife.js | 2461 | Ambient trailer-parody wildlife: seagulls over the Diepenring, ducks and geese on the canals, pigeon flocks on the squares, the odd street cat, dogs out for ... |
 | windmini.js | 35 | De windaanwijzer op de minikaart (#399): zolang je zeilt staat er een windpijl met streepjes in de hoek van de minikaart. |
 | winkelkit.js | 199 | De winkelkit (issue #156): per winkeltype een eigen inrichting en uiterlijk, als data. |
 | woningaanbod.js | 73 | Alle woningen te koop of te huur (#1409, golf 9): elk gebouw met een woonfunctie krijgt een vast aanbod, gedeterministisch uit zijn id, zijn grootte en zijn ... |

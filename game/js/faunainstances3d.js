@@ -199,7 +199,3 @@ export function updateFaunaInstances(dt, w) {
   } else if (scanT <= 0) scanT = SCAN_S;
   if (dieren.some((d) => d.vliegt) && !w.paused) zetMatrices(tijd);
 }
-
-export function faunaInstancesDebug() {
-  return { dieren: dieren.length, perVorm: Object.fromEntries([...meshes].map(([k, m]) => [k, m.count])), geladen: faunaDataGeladen() };
-}

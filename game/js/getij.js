@@ -10,7 +10,6 @@ import { GETIJ_DATA } from './getij_constanten.js';
 import { CONSTITUENTS } from './getij_harmonisch.js';
 import { wgsToRd, rdToWorld } from './rdnew.js';
 
-export { CONSTITUENTS };
 export const STATIONS = Object.freeze({
   eemshaven: { naam: 'Eemshaven', bron: 'eemshaven.haven' },
   delfzijl: { naam: 'Delfzijl', bron: 'delfzijl' },
@@ -25,9 +24,9 @@ const EPOCH_MS = Date.parse(GETIJ_DATA.epoch);
 const DAG1_UREN = (Date.UTC(2025, 7, 14) - EPOCH_MS) / 3.6e6 - 1; // 14 augustus 00:00 CET (de bron levert vaste +01:00)
 const D2R = Math.PI / 180;
 
-export const getijUren = (dag, uur) => DAG1_UREN + ((Number.isFinite(dag) ? dag : 1) - 1) * 24 + (Number.isFinite(uur) ? uur : 12);
+const getijUren = (dag, uur) => DAG1_UREN + ((Number.isFinite(dag) ? dag : 1) - 1) * 24 + (Number.isFinite(uur) ? uur : 12);
 
-export function stationVan(id) {
+function stationVan(id) {
   const s = STATIONS[id] ? GETIJ_DATA.stations[STATIONS[id].bron] : null;
   if (!s) throw new Error('onbekend getijstation ' + id);
   return s;
@@ -87,9 +86,9 @@ export function stationBij(x, y) {
   return best;
 }
 
-// Schaal van het spel: 0,55 m spel per m getij; NAP 0 ligt 0,93 m boven de boezem (NAP -0,93) op WATER_Y (getijwater.js)
-export const ZEE_SCHAAL = 0.55;
-export const ZEE_NUL = 0.93;
+// Schaal van het spel: 0,55 m spel per m getij; NAP 0 ligt 0,93 m boven de boezem (NAP -0,93) op WATER_Y (tidewater.js)
+const ZEE_SCHAAL = 0.55;
+const ZEE_NUL = 0.93;
 export const zeeOpstuwing = (hNap) => Math.max(0, ZEE_NUL + ZEE_SCHAAL * hNap);
 
 // Een korte regel voor de ochtendkaart en de kaart: "Aan zee: hoogwater om 14:20, laagwater om 20:45 (Delfzijl)."
@@ -110,3 +109,11 @@ export function getijTabel(dag, uur) {
   });
 }
 
+
+// Spuien (#1460): een spuisluis laat het boezemwater weglopen zodra de zee lager staat dan de boezem (NAP -0,9 m bij de Eemshaven
+// en Delfzijl) en de stand nog daalt of laag blijft; bij hoogwater staan de deuren dicht. Pure regel voor sluizen en geluid.
+const BOEZEM_NAP_KUST = -0.9;
+export function spuit(station, dag, uur) {
+  const h = getijHoogte(station, dag, uur);
+  return h < BOEZEM_NAP_KUST - 0.05;
+}

@@ -8,6 +8,7 @@ import { today } from './calendarday.js';
 import { getijHoogte, laagwaterAandeel, stationBij, STATIONS, zeeOpstuwing } from './getij.js';
 import { setZeeLift, BOEZEM_Y } from './waterlevels.js';
 import { setZeeLaagwaterBron } from './faunagrid.js';
+import { tickWadplaten } from './wadplaten3d.js';
 
 
 const lift = {}; // station -> huidige opstuwing (m)
@@ -21,7 +22,7 @@ function stationVanPoly(poly) {
 }
 function liftVan(poly) { return lift[stationVanPoly(poly)] || 0; }
 
-export function zetGetijAan(waarde) {
+function zetGetijAan(waarde) {
   if (waarde === aan) return;
   aan = waarde;
   setZeeLift(aan ? liftVan : null);
@@ -30,7 +31,6 @@ export function zetGetijAan(waarde) {
 
 // de stand van de dag voor de HUD, de ochtendkaart en het boekje (de wereld van de laatste tick)
 export function getijDagUur() { return { dag: dagNu, uur: uurNu }; }
-export const getijWereld = () => wereld;
 
 // Elke frame vanuit scene3d.update3D: de klok volgen en de zeevlakken in de scene schuiven (om de 0,25 s echte tijd)
 export function tickGetij(world, waterMeshes) {
@@ -38,6 +38,7 @@ export function tickGetij(world, waterMeshes) {
   wereld = world;
   if (perfOff('getij')) { zetGetijAan(false); } else zetGetijAan(true);
   if (!aan) return;
+  tickWadplaten(world, waterMeshes);
   const t = nu();
   if (t - vorigeMs < 250 && vorigeMs >= 0) return;
   vorigeMs = t;

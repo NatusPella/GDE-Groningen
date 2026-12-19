@@ -35,7 +35,7 @@ function solve(A, b) { // Gauss met pivot
   return x;
 }
 
-const result = { epoch: EPOCH_ISO, eenheid: 'm t.o.v. NAP', bron: 'Rijkswaterstaat Waterwebservices, astronomische waterhoogte (WATHTE, ProcesType astronomisch), juni 2025', stations: {} };
+const result = { epoch: EPOCH_ISO, eenheid: 'm t.o.v. NAP', stations: {} };
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
   const code = f.replace(/\.json$/, '');
   let j;

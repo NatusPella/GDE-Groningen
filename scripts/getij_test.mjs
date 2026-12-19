@@ -1,6 +1,6 @@
 // Getij (#1460): periodiciteit, amplitude per station, springtij/doodtij, determinisme, monotone stukken tussen extremen.
 // Gewone node: node scripts/getij_test.mjs
-import { getijHoogte, getijHoogteUren, getijBereik, getijStand, laagwaterAandeel, STATION_IDS, stationBij, PLEK } from '../game/js/getij.js';
+import { spuit, getijRegel, getijTabel, zeeOpstuwing, getijHoogte, getijHoogteUren, getijBereik, getijStand, laagwaterAandeel, STATION_IDS, stationBij, PLEK } from '../game/js/getij.js';
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error('MIS: ' + m); } };
@@ -75,6 +75,16 @@ for (const id of STATION_IDS) {
 
 // 7. stationBij: de plek van het station kiest zichzelf
 for (const k in PLEK) ok(stationBij(PLEK[k][0], PLEK[k][1]) === k, `stationBij(${k})`);
+
+// 8. spuien alleen bij laag water; de regel en de tabel
+for (const id of STATION_IDS) {
+  let aan = 0, uit = 0;
+  for (let u = 0; u < 24 * 3; u += 0.25) { if (spuit(id, 4 + Math.floor(u / 24), u % 24)) aan++; else uit++; }
+  ok(aan > 0 && uit > aan, `${id}: spuit een deel van de tijd (${aan} van ${aan + uit})`);
+}
+ok(/^Aan zee: (hoogwater|laagwater) om \d\d:\d\d, (hoogwater|laagwater) om \d\d:\d\d \(Delfzijl\)\.$/.test(getijRegel('delfzijl', 3, 9)), 'getijregel: ' + getijRegel('delfzijl', 3, 9));
+ok(getijTabel(3, 9).length === STATION_IDS.length && getijTabel(3, 9).every((r) => r.hw && r.lw), 'getijtabel heeft alle stations');
+ok(zeeOpstuwing(-3) === 0 && zeeOpstuwing(0) > 0.9 && zeeOpstuwing(1.5) > zeeOpstuwing(0), 'zeeOpstuwing nooit negatief en stijgend');
 
 if (fails) { console.error(fails + ' fouten'); process.exit(1); }
 console.log('getij_test: ok');

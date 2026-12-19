@@ -375,6 +375,7 @@ function seamClearance(map, x, y, maxR, st) {
 // sea round the point, null on land. The sea carries on from a water row's edge.
 let seaFn = null;
 export function setSeaClearance(fn) { seaFn = fn || null; }
+export const getSeaClearance = () => seaFn; // de afstand tot de kust voor de wadplaten (wadplaten3d.js)
 
 // --- clearance from the shore ----------------------------------------------
 // Boats and swimmers keep off the quay walls, banks and moored houseboats: the

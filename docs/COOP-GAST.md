@@ -1415,3 +1415,7 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 - *Tests:* `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode in twee groepen, J/N, filmpje alleen naar de eigen groep, pauze, verzoekBlok, tags, HUD-uur, hernummering).
 
 *Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: de J/N-kaart en de knoppen onder Wie speelt wat, een filmpje van groep 1 terwijl groep 2 rijdt, M11 of M13 in een groep terwijl de ander overdag speelt, een hostwissel met twee lopende groepen. Niet gedaan: botsing tussen een missievoertuig van groep A en spelers van groep B (de tags en `visibility` bestaan, het verkeer- en botsingspad is niet aangepast), en de dialoogpauze per groep (dialogen pauzeren de wereld in dit spel niet; alleen filmpjes en schermen die `uiPaused` zetten).
+
+## Echte data: getij, omgevingsgeluid en dieren (#1460)
+
+Van de wereld, maar niemand hoeft er iets voor te sturen: het getij (getij.js, de zee in tidewater.js en de platen in wadplaten3d.js), het omgevingsgeluid (sfx/omgevingsgeluid.js) en de dieren (faunagrid.js, faunainstances3d.js) volgen alleen de gedeelde kalenderdag, de klok en een vaste hasj van de plek. Een gast ziet daarom hetzelfde getij en dezelfde platen en dieren; het geluid volgt ieders eigen plek. Geen beloning, geen voortgang, geen bericht. Wie wegvalt of later aansluit ziet direct hetzelfde. Dekking: `scripts/getij_test.mjs`, `scripts/wadplaten_test.mjs`, `scripts/faunagrid_test.mjs`, `scripts/omgevingsgeluid_test.mjs`. Niet bekeken in beeld.

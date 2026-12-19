@@ -13,7 +13,7 @@ import { fillBars } from './motion.js';
 import { sfeerVan, sfeerStijl, sfeerBandHtml, SFEER_BAND_CSS } from './carrieresfeer.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { getijTabel } from './getij.js'; // #1460: de getijtabel bij Waddenzee en Dollard
-import { getijDagUur } from './getijwater.js';
+import { getijDagUur } from './tidewater.js';
 
 // De getijtabel (#1460): per meetpunt de stand nu en het eerstvolgende hoog- en laagwater, uit de echte getijconstanten (getij.js)
 const nap = (h) => (h >= 0 ? '+' : '\u2212') + Math.abs(h).toFixed(1).replace('.', ',') + ' m';

@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Getij (#1460): de zee van het Wad, de Eems en de Dollard gaat op en neer met de echte getijcurve van Eemshaven, Delfzijl, Lauwersoog, Schiermonnikoog en de Dollard (ca. 12 uur 25 min, met springtij en doodtij); bij laag water komen zandplaten boven water en liggen de zeehonden erop; de ochtendkaart noemt hoog- en laagwater en het visboek (Waddenzee en Dollard) heeft een getijtabel; alle spelers zien hetzelfde getij; uit te zetten met ?perfoff=getij; nog niet in beeld bekeken.
+- Omgevingsgeluid (#1460): het geluid volgt de echte wereld: bij de snelweg, het spoor, bedrijventerreinen en de aanvliegroute van Eelde hoor je meer verkeer, brom en vliegtuigen, en op het platteland van het Hogeland is het stil met vogels en wind. Uit te zetten onder Instellingen, Geluid, Omgevingsgeluid volgt de echte wereld; nog niet beluisterd.
+- Echte dieren (#1460): kieviten, grutto's, tureluurs, scholeksters, ooievaars, lepelaars, vlinders, libellen en vleermuizen staan nu waar ze in het echt gezien worden (waarnemingen uit open natuurdata, per kilometer); reeën, hazen en vossen kiezen vaker die plekken; alle spelers zien hetzelfde; uitzetten kan met ?perfoff=fauna; nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.
