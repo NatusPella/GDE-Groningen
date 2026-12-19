@@ -1115,6 +1115,7 @@
     "routing",
     "gebieden*",
     "verkenpunten",
+    "streekfrasen",
     "explorationlive",
     "loadwait",
     "districtat",
@@ -2210,6 +2211,7 @@
     "sitspots*",
     "sitactions*",
     "sitplay*",
+    "bankjesboek",
     "interiorseats*"
    ],
    "eigenaar": "speler",

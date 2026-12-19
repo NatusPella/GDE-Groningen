@@ -18,6 +18,8 @@ import { updateDayNight } from './daynight.js';
 import { isPadActive } from './gamepad.js';
 import { registerSeatProvider, benchSeats, setMissionCalm } from './sitspots.js';
 import { activeStage } from './missions.js';
+import { streekAt } from './regioleven.js';
+import { bankjesRegel } from './bankjesboek.js';
 import { setSitEnv, tryStandUp, trySit, updateSit } from './sitactions.js';
 
 const WALK_OPTS = { byPlayer: true, noWalls: true };
@@ -37,7 +39,7 @@ setMissionCalm((w) => {
   const st = activeStage();
   return !!st && st.kind === 'goto' && !st.limit && !st.watch && !st.post && !st.distract && !st.fireworks && !(w.mission && w.mission.timeLeft != null);
 });
-setSitEnv({ freeFor, warp: (w, dt) => updateDayNight(dt, w), padActive: () => isPadActive() });
+setSitEnv({ freeFor, warp: (w, dt) => updateDayNight(dt, w), padActive: () => isPadActive(), boek: (seat) => { let st = null; try { st = streekAt(seat.x, seat.y); } catch (e) { st = null; } return bankjesRegel(st && st.id, seat.id); } }); // #1641: het bankjesboek
 // de bankjes van de kaart: pas op het moment van kijken, uit de al gebouwde tegels (geen kopie, geen draw call)
 registerSeatProvider((x, y, r) => furnitureBenchesNear(x, y, r + 1).flatMap((m) => benchSeats(m.x, m.y, (m.a || 0) + Math.PI / 2, m.key || '', m.key ? () => isPropBroken(m.key) : null)));
 registerSeatProvider(interiorSeatProvider(liveInteriorList));
