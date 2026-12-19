@@ -1,3 +1,4 @@
+import { vlaagWind } from './zeilwedstrijd.js'; // vlagen in een wedstrijd (#1636)
 import { hoofdspeler } from './players.js';
 // Zeilvaren in de open wereld (#197): een boot met model.zeil (zeilboot) vaart op de wind uit
 // zeilrules.js. De wind komt uit de dag en het uur (geen klok van buiten), Q haalt het zeil aan,
@@ -148,7 +149,7 @@ function stapBoot(dt, world, dag, v, invoer, gast) {
   // De gast heeft geen Q en Z in zijn invoer: zijn schoot blijft staan zoals hij hem aantrof (standaard 0,6).
   const inp = gast ? { trim: 0 } : { trim: (invoer && invoer.isDown('q') ? 1 : 0) - (invoer && invoer.isDown('z') ? 1 : 0) };
   const was = v.omgeslagen > 0;
-  zeilStap(v, wind, inp, dt);
+  zeilStap(v, world.regattaLijn ? vlaagWind(wind, v.x, v.y, world.time || 0) : wind, inp, dt); // in een wedstrijd wisselen de vlagen over het water
   if (!was && v.omgeslagen > 0) meld('Omgeslagen! Een nat pak, verder niets. Vier het zeil (Z) en vaar door', 4);
   if (gast) return true; // de windwijzer is van de eigen speler; een gast heeft die HUD niet
   toonWijzer(v, wind, windHoek(v.angle, wind));

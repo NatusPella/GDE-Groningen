@@ -3898,11 +3898,11 @@
   {
    "glob": "dagstaatbed",
    "reden": "S16 #1683: pure dagstaat en spaardoelkeuze; de ochtendmeting staat op de eigen wereld van de speler en niets gaat over het net."
-  },  {
+  },
+  {
    "glob": "dagmetingbron",
    "reden": "v077-s #1683: leest alleen de eigen save, prestaties en kilometers van de speler zelf voor de kaart bij het bed; niets gaat over het net."
   },
-
   {
    "glob": "fotodoel",
    "reden": "S16 #1678 en #1685: pure foto- en filmregels; elke speler maakt zijn eigen foto's en lijstjes, niets gaat over het net."
@@ -4009,7 +4009,45 @@
   },
   {
    "glob": "heliaxis",
-   "reden": "v077 #1616: pure curve en dode zone van de analoge heli-stick; lokaal bij wie de stick vasthoudt, een gast stuurt via zijn eigen knoppen, niets over het net, geen hostrecht."
+   "reden": "v077 #1616: pure curve en dode zone van de analoge heli-stick; lokaal bij wie de stick vasthoudt, een gast stuurt via zijn eigen knoppen, niets over het net, geen hostrecht.",
+   "glob": "divespots",
+   "reden": "Pure regels en gemeten data (game/duikplekken.json) voor bodemvondsten en wrakken op de duikplekken: alles volgt uit het id van de plek, dus elke speler vindt dezelfde dingen; wat je vindt staat in je eigen prestatieset (per speler, #429) en niets verdwijnt uit de wereld van wie het spel opende; niets gaat over het net en niets is een hostrecht."
+  },
+  {
+   "glob": "duikvondsten",
+   "reden": "Dunne laag voor het oppakken van een duikvondst: de eigen duiker zwemt over een vondst, de vondst gaat in zijn eigen prestatieset en de melding is voor zijn eigen scherm; een gast duikt en zoekt lokaal (zijn eigen zwemstaat), valt iemand weg dan verliest niemand iets; niets over het net, niets is een hostrecht."
+  },
+  {
+   "glob": "airfield",
+   "reden": "Pure indeling van een vliegveld (baanlampen, PAPI, windzak, naamvlaggetjes, scripts/airfield_test.mjs): alles volgt uit de baan en de wind, dus elke speler ziet hetzelfde veld; het decor is lokaal per speler, de PAPI toont wat de eigen camera ziet en niets gaat over het net; valt iemand weg of sluit hij later aan dan verandert er niets, en niets is een hostrecht."
+  },
+  {
+   "glob": "airfield3d",
+   "reden": "Alleen weergave van airfield.js: lampen, PAPI, windzak en vlaggetjes op de velden van world.planeVelden, lokaal per speler; geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "zeilwedstrijd",
+   "reden": "Pure wedstrijdregels voor het zeilen (vlagen, startlijn met straf voor te vroeg, doelstreep, wie de schoot bedient): de vlagen zijn een vaste functie van plek en tijd, dus iedereen voelt en ziet dezelfde banen; de straf staat per deelnemer bij de wedstrijdlaag (regatta.js, host rekent per deelnemer zoals de tonnen) en de gast krijgt zijn straf als korte melding; een gast zonder schootstoetsen krijgt de beste trim, dus niemand verliest door zijn invoer; valt iemand weg, dan stopt alleen zijn eigen deelname; niets is een hostrecht."
+  },
+  {
+   "glob": "zeilwimpel3d",
+   "reden": "Alleen weergave: mast, zeilen, wimpel, windstrepen, donkere vlaagbanen en de startlijn, door elke speler lokaal getekend uit de boot zelf (koers, trim en helling zitten in de momentopname of volgen uit koers en wind); geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "glider",
+   "reden": "Pure regels van het zweefvliegtuig (lier, zinksnelheid, thermiek, scripts/glider_test.mjs): het toestel is een gewoon voertuig (VOERTUIG_MODELLEN 'glider') op het veld Neerwold en wordt op het toestel van de host gesimuleerd zoals de Kist; een gast stapt in (gastinteractie 'instappen') en bestuurt hem met zijn eigen toetsen (bestuurInvoer), de thermiek is een vaste functie van plek, speldag en uur en dus voor iedereen gelijk, de landing krijgt de gast als korte melding en zijn record blijft in zijn eigen save; valt iemand weg dan blijft het toestel staan; niets is een hostrecht."
+  },
+  {
+   "glob": "glider3d",
+   "reden": "Alleen weergave: het model van het zweefvliegtuig, door elke speler lokaal getekend uit het uiterlijk in de momentopname (model 'glider'); geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "examenvlucht",
+   "reden": "Pure regels van de examenvlucht (elke derde vlucht van de vluchtdienst vanaf Eelde, scripts/examenvlucht_test.mjs): de teller, de route, de landingen en de bonus zijn van de speler die de vlucht begon (per speler, #429), ook van een gast in zijn eigen toestel (de dienst van een gast loopt bij wie het spel opende maar telt per speler, activities.js gastRuns); de bonus staat in de eigen save; valt iemand weg, dan stopt alleen zijn eigen vlucht; niets over het net en niets is een hostrecht."
+  },
+  {
+   "glob": "thermiek3d",
+   "reden": "Alleen weergave: cumuluswolken boven de thermiekbellen van thermiek.js, door elke speler lokaal getekend; de bellen zijn een vaste functie van cel, speldag en uur, dus iedereen ziet ze op dezelfde plek; geen toestand, beloning of bericht over het net."
   }
  ],
  "opslag": {

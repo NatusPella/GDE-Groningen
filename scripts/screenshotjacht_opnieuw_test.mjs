@@ -20,13 +20,13 @@ t('een wereld ouder dan de laatste generatorwijziging past niet (de fout van 22-
 });
 t('de uitvoermap mag niet in een worktree of de repo liggen', () => {
   const home = os.homedir();
-  assert.ok(uitvoerProblemen('C:/Users/x/GIT/GDE/.claude/worktrees/w1/desktop/build/jacht', { repoRoot: 'C:/Users/x/GIT/GDE/.claude/worktrees/w1', home: 'C:/Users/x' }).length >= 1);
-  assert.ok(uitvoerProblemen('C:/Users/x/GIT/GDE/desktop/build/jacht', { repoRoot: 'C:/Users/x/GIT/GDE', home: 'C:/Users/x' }).some((p) => /in de repo/.test(p)));
+  assert.ok(uitvoerProblemen('C:/Users/user/GIT/GDE/.claude/worktrees/w1/desktop/build/jacht', { repoRoot: 'C:/Users/user/GIT/GDE/.claude/worktrees/w1', home: 'C:/Users/user' }).length >= 1);
+  assert.ok(uitvoerProblemen('C:/Users/user/GIT/GDE/desktop/build/jacht', { repoRoot: 'C:/Users/user/GIT/GDE', home: 'C:/Users/user' }).some((p) => /in de repo/.test(p)));
   assert.deepEqual(uitvoerProblemen(path.join(home, 'gde-jacht', 'seed-1'), { repoRoot: 'C:/ergens/anders', home }), []);
-  assert.ok(uitvoerProblemen('D:/willekeurig', { repoRoot: 'C:/r', home: 'C:/Users/x' }).length >= 1);
+  assert.ok(uitvoerProblemen('D:/willekeurig', { repoRoot: 'C:/r', home: 'C:/Users/user' }).length >= 1);
 });
 t('de opdracht noemt galerij, direct beoordelen en elk open punt', () => {
-  const o = beoordelingsOpdracht({ seed: 1, out: 'C:/Users/x/gde-jacht/seed-1', datum: '2026-12-19' });
+  const o = beoordelingsOpdracht({ seed: 1, out: 'C:/Users/user/gde-jacht/seed-1', datum: '2026-12-19' });
   assert.match(o, /galerij\.html/); assert.match(o, /DIRECT na de run/); assert.match(o, /nog niet bekeken/);
   for (const p of OPEN_PUNTEN) assert.ok(o.includes(p.wat), p.wat);
   assert.ok(OPEN_PUNTEN.some((p) => /Bourtange/.test(p.wat)) && OPEN_PUNTEN.some((p) => /Hoofdstation/.test(p.wat)) && OPEN_PUNTEN.some((p) => /Coendersborg/.test(p.wat)));

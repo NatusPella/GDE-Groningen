@@ -3,7 +3,7 @@
 Dit draaiboek hoort bij de wereldbouw met de nieuwe code van de v077-g-branches (echt, realisme, grond, bomen, wegen, borden).
 Alle data is OPENBARE ONTWIKKELINGSDATA (constitution 4): alleen opgehaald door scripts tijdens het bouwen, nooit door het spel,
 zonder spelergegevens, buiten git (`data/cache/`, `data/world/ahn_chm/`), geen `.env` geraakt. Alles staat in de worktree
-`integratie-0.74` (`C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\integratie-0.74`), de plek waar de scripts het verwachten.
+`integratie-0.74` (`<repo>\.claude\worktrees\integratie-0.74`), de plek waar de scripts het verwachten.
 
 ## 1. Stand per bron (19-12, 13:45)
 

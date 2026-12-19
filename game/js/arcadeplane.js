@@ -142,7 +142,7 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
     p.heading += Math.sin(p.roll) * spec.turnRate * as.turnBoost * dt * Math.max(as.turnMinSpeed, p.speed / spec.cruise)
       + clamp(inp.yaw ?? 0, -1, 1) * (spec.rudderRate ?? 0.225) * dt;
     p.stalled = false;
-    let target = Math.sin(p.pitch) * p.speed * 0.6 - (1 - grip) * 2.5;
+    let target = Math.sin(p.pitch) * p.speed * 0.6 - (1 - grip) * 2.5 + (inp.vzExtra || 0); // vzExtra: stijgen of zinken dat niet uit de neushoek komt (zweefvliegtuig, glider.js)
     // landingshulp: boven de baan met het gestel uit wordt het zakken gedempt, hoe lager hoe zachter
     // en met het gas teruggenomen (de speler wil landen) zakt de kist zelf zacht naar de baan
     if (p.gear && agl < as.flareAgl && onRunway(p.x, p.y)) {
@@ -163,7 +163,7 @@ export function stepPlane(p, inp, dt, groundAt, onRunway = () => true, spec = PL
       + clamp(inp.yaw ?? 0, -1, 1) * (spec.rudderRate ?? 0.225) * dt;
     p.stalled = p.speed < stallV;
     const lift = p.stalled ? -9.8 * (1 - p.speed / stallV) * 1.4 : 0;
-    let target = Math.sin(p.pitch) * p.speed * 0.6 + lift - (p.stalled ? 2.5 : 0);
+    let target = Math.sin(p.pitch) * p.speed * 0.6 + lift - (p.stalled ? 2.5 : 0) + (inp.vzExtra || 0);
     // grondeffect: vlak boven de grond draagt het luchtkussen onder de vleugel mee (niet in een overtrek)
     if (target < 0 && !p.stalled) target *= groundEffect(p.z - groundAt(p.x, p.y), spec);
     p.vz += (target - p.vz) * Math.min(1, 1.6 * dt);

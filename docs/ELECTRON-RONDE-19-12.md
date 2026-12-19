@@ -42,7 +42,7 @@ draaiende run leest zijn map.
 
 ```
 node scripts/qa/electron_ronde.mjs --onderdeel=stage --bouw-stage ^
-  --wereld=C:\Users\abuis\GIT\GDE-Groningen\.claude\worktrees\integratie-0.74\desktop\build\game\world ^
+  --wereld=<repo>\.claude\worktrees\integratie-0.74\desktop\build\game\world ^
   --out=<worktree>\.scr\ronde-19-12
 ```
 

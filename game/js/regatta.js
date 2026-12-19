@@ -12,6 +12,7 @@ import { buildingAt } from './tileplace.js';
 import { WATER_Y } from './util.js';
 import { createRegatta, stepRegatta, regattaMedaille, regattaMedailleFactoren, regattaVoortgang, REGATTA, windHoek, windOp, besteTrim } from './zeilrules.js';
 import { windSnelheid } from './zeilvaren.js';
+import { startLijn as maakStartLijn, maakStart, stapStart, startTekst, tijdMetStraf, trimModus, vlaagWind, START } from './zeilwedstrijd.js'; // wedstrijdregels (#1636): vrije aanloop met straf, vlagen, eigen schoot
 import { kiesBaan, richtTijd } from './regattabaan.js';
 import { maakBots, stepBots, speelPlaats, plaatsTekst } from './regattabots.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
@@ -95,6 +96,7 @@ function finish(w, { quit = false, extern = false, uitslag = null } = {}) {
     return;
   }
   run = null;
+  w.regattaLijn = null;
   removeMeshes();
   if (board) board.hide();
   if (r.online) { eindeBaan(w, r, uitslag); return; }
@@ -133,6 +135,7 @@ function start(w, sc = null) {
   // de baan kan een eind van de haven liggen (smal water, #384): de aanloop telt mee in de richttijd en de bots wachten er even mee
   const aanloop = Math.max(0, Math.hypot(baan.tonnen[0].x - hoofdspeler(w).x, baan.tonnen[0].y - hoofdspeler(w).y) - 25) / snelheid;
   run = { reg: createRegatta(baan.tonnen, { rondes, richttijd: Math.round(richtTijd(baan.tonnen, rondes, snelheid) + aanloop) }), bots, baan, haven: near.m.name, flash: null, flashT: 0, aanloop, plas };
+  w.regattaLijn = maakStartLijn(baan.tonnen); // de doelstreep op het water en de vlagen (zeilwimpel3d.js, zeilvaren.js)
   const tel = baan.tonnen.length === 5 ? 'vijf' : 'vier';
   toonStartkaart(w, 'regatta');
   return true;
@@ -168,11 +171,13 @@ function startBaan(w, sc, near, baan, plas, rondes, snelheid) {
     }
     p.boot = boot; p.klaar = false;
     p.reg = createRegatta(baan.tonnen, { rondes, richttijd });
+    p.start = maakStart(); // te vroeg over de lijn kost seconden (zeilwedstrijd.js)
   });
   const bots = maakBots(baan.tonnen, plas ? PLAS.bots : 3, raceSkillFactor());
   meshes = buildMeshes(baan.tonnen, bots);
   const eigen = deeln.find((p) => !p.slot) || deeln[0];
-  run = { online: true, deeln, baan, bots, haven: near.m.name, flash: null, flashT: 0, plas, af: 3.5, said: 99, reg: eigen.reg };
+  run = { online: true, deeln, baan, bots, haven: near.m.name, flash: null, flashT: 0, plas, af: START.aftel, said: 99, reg: eigen.reg, lijn: maakStartLijn(baan.tonnen) };
+  w.regattaLijn = run.lijn;
   toonStartkaart(w, 'regatta'); // #678: dezelfde startkaart als de solo-regatta
   return true;
 }
@@ -238,12 +243,19 @@ function tickBaan(dt, w) {
     if (regel === 'allen') { finish(w, { quit: true }); return; }
     if (regel === 'zelf') { d.hostWeg = true; wedHostVerlaat(w); w.addMessage('Je doet niet meer mee met de wedstrijd. De anderen varen door.', 3); }
   }
-  if (d.af > 0) { // gezamenlijk aftellen: alle boten liggen stil (startLockUntil houdt ook de gasten stil)
+  if (d.af > 0) { // gezamenlijk aftellen met een vrije aanloop (#1636): iedereen vaart, te vroeg over de startlijn kost seconden
     d.af -= dt;
-    holdStartLock(w, d.deeln.map((p) => p.boot), d.af > 0 ? w.time + 0.25 : 0);
-    for (const p of d.deeln) if (p.boot) p.boot.speed = 0;
+    for (const p of d.deeln) {
+      const boot = bootVan(w, p);
+      if (!boot || !p.start) continue;
+      for (const e of stapStart(p.start, d.lijn, boot.x, boot.y, d.af)) {
+        const t = startTekst(e);
+        if (!t) continue;
+        if (p.slot) { if (w.coopMeld) w.coopMeld(p.slot, t); } else w.addMessage(t, 3, { key: 'regatta-start', exact: true });
+      }
+    }
     const sec = Math.max(0, Math.ceil(d.af - 0.5));
-    if (d.said !== sec) { d.said = sec; w.addMessage(sec > 0 ? String(sec) : 'START!', 0.5, { key: 'regatta-count', exact: true }); }
+    if (d.said !== sec && (sec <= 5 || sec === 10)) { d.said = sec; w.addMessage(sec > 0 ? String(sec) : 'START!', 0.5, { key: 'regatta-count', exact: true }); }
     updateHud(w);
     return;
   }
@@ -251,8 +263,9 @@ function tickBaan(dt, w) {
   for (const p of d.deeln) {
     const boot = bootVan(w, p);
     if (!boot) continue; // wie (nog) niet in zijn boot zit vaart niet mee
-    boot.zeilTrim = besteTrim(windHoek(boot.angle, wind));
-    boot.sailTop = boot.omgeslagen > 0 ? 0 : windSnelheid(boot.angle, boot.zeilTrim, wind); // dezelfde boot, dezelfde wind: de schoot staat voor iedereen goed
+    // de schoot (#1636): de speler bedient hem zelf (Q en Z), een gast of de ontspannen stand krijgt de beste stand; de vlagen gelden voor iedereen
+    if (trimModus({ gast: !!p.slot, stand: cleanDifficulty(getSettings().difficulty) }) === 'auto' || !Number.isFinite(boot.zeilTrim)) boot.zeilTrim = besteTrim(windHoek(boot.angle, wind));
+    boot.sailTop = boot.omgeslagen > 0 ? 0 : windSnelheid(boot.angle, boot.zeilTrim, vlaagWind(wind, boot.x, boot.y, w.time || 0)); // dezelfde wind en dezelfde vlagen voor iedereen
     const was = p.reg.gerond;
     stepRegatta(p.reg, boot.x, boot.y, dt);
     if (p.reg.gerond > was && !p.slot) {
@@ -260,7 +273,7 @@ function tickBaan(dt, w) {
       d.flashT = 2.5;
       if (meshes) meshes.list.forEach((m, i) => m.material.color.setHex(i < p.reg.volgend || p.reg.klaar ? 0x3adf6a : 0xff7a1a));
     }
-    if (p.reg.klaar && !p.klaar) { p.klaar = true; if (p.slot && w.coopMeld) w.coopMeld(p.slot, 'Binnen! De anderen varen door.'); }
+    if (p.reg.klaar && !p.klaar) { p.klaar = true; p.reg.tijd = tijdMetStraf(p.reg.tijd, p.start); if (p.slot && w.coopMeld) w.coopMeld(p.slot, 'Binnen! De anderen varen door.'); }
     const ton = p.reg.tonnen[p.reg.volgend];
     const af = ton ? Math.hypot(ton.x - boot.x, ton.y - boot.y) : 0;
     wedHostBaan(w, p.slot, { cp: p.reg.gerond, s: p.reg.gerond * 2000 - Math.min(1900, af), klaar: p.reg.klaar, tijd: p.reg.tijd });
