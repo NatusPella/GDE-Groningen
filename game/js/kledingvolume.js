@@ -484,10 +484,12 @@ function bottomGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x2f3b52, col2 = p.color2 ?? shadeHex(col, 0.78);
   const e0 = Math.max(MIN_EASE, p.ease ?? LEG_EASE[p.wide ?? 'recht'] ?? 0.02) + (ctx.shape ? 0 : BODY_SHIFT), waistY = F.at(p.waist ?? 0.2), n = o.nT;
   // de romp van de heup: van de tailleband tot de kruis (een koker om beide benen)
-  const sts = torsoStations(ctx, F, F.crotch + 0.01, waistY, n, o.level ? 0.06 : 0.14);
+  const bcut = p.brief && p.cut ? p.cut : 0;   // slip, bikinibroekje: geen pijpen, de onderrand zakt voor en achter naar het kruis en ligt aan de zijkant hoog (p.cut meter): de beenopening loopt schuin omhoog
+  const sts = torsoStations(ctx, F, F.crotch + 0.01 + bcut, waistY, n, o.level ? 0.06 : 0.14);
   const trunkEase = MIN_EASE + 0.001;   // vast: een hemd of jas (ease >= 2 cm) ligt altijd om de tailleband heen
   const lin = (st, hidden = false) => ({ pts: ringPts(st, trunkEase), c: st.c, color: col, hidden, bone: st.bone });
-  const rings = sts.map((st, k) => lin(st, k === 0));
+  const rings = sts.map((st, k) => lin(st, k === 0 && !bcut));
+  if (bcut) rings.unshift({ ...rings[0], pts: rings[0].pts.map((q, i) => [q[0], q[1] - bcut * Math.pow(Math.cos((i / n) * TAU), 2), q[2]]), c: [rings[0].c[0], rings[0].c[1] - bcut * 0.5, rings[0].c[2]] });
   tube(B, rings);
   // het kruis (de onderkant van de romp): een schuin vlak tussen de benen
   const cb = rings[0], nR = n, mid = B.v(cb.c, col, cb.bone[0], cb.bone[1], cb.bone[2]);
@@ -503,7 +505,7 @@ function bottomGarment(ctx, p, level) {
   if (p.rokPanel) { /* een rok heeft geen benen: zie skirtGarment */ }
   // de benen
   const end = typeof p.len === 'number' ? p.len : LEG_END[p.len ?? 'lang'], cnt = Math.max(3, Math.round(end * (o.level ? 6 : 4)) + 1);
-  for (const L of F.legs) {
+  for (const L of bcut ? [] : F.legs) {
     const f0 = Math.min(0.06, Math.max(0.02, end - 0.05)), fs = Array.from({ length: cnt }, (_, k) => f0 + ((end - f0) * k) / (cnt - 1));
     const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
     const flare = (f) => (p.flare ?? (p.wide === 'wijd' ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
