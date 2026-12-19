@@ -67,7 +67,7 @@ Daarnaast: de kaartenwachtrij (`enqueueCard`, `hudcards.js`) en de zonelayout (`
 | diagnose | gpudiag.js | beslist zelf | P1 | B | nee: het venster Technische info (Instellingen > Beeld): de speler opent het zelf en sluit het weer |  |
 | invoer | input.js, touch.js, aimassist.js | beslist zelf | n.v.t. | - | nee: invoer en richtkruis; vragen de aandacht niet | Blijft; vraagt geen aandacht. |
 | dev | storydev.js, storytest.js, testmenu.js en 3 andere | beslist zelf | n.v.t. | - | nee: ontwikkel- en promohulpen; niet voor de speler | Blijft; hoort niet in het kritieke pad (zie #109). |
-| karaktermaker | karaktermakerui.js | beslist zelf | n.v.t. | - | nee: het beginscherm van de karaktermaker (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld, geen melding en geen planning |  |
+| karaktermaker | karaktermakerui.js | beslist zelf | n.v.t. | - | nee: het beginscherm van de karaktermaker (de speler opent het zelf bij het nieuwe spel of vanuit het menu): een eigen volledig scherm met 3D-voorbeeld en zonder melding of planning |  |
 | effect | postfx3d.js, drunk.js, gpuherstel.js | 3 modules, 3 aanroepen | n.v.t. | - | nee: schermeffect zonder tekst (flits, kleur); geen informatie; gpuherstel.js is de donkere sluier als de beeldkaart even wegvalt | Blijft; geen informatie, geen kanaal. |
 
 ## Wat de speler ziet
