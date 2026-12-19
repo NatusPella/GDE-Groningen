@@ -5,7 +5,8 @@ import './node3d.mjs';
 import fs from 'node:fs';
 const THREE = await import('three');
 const M = await import('../game/js/modularpeople.js');
-const { census, vehicleCensus, walkNodes } = await import('./perf/nodecensus.mjs');
+const { census, vehicleCensus, walkNodes, sceneCensus, checkSceneCensus } = await import('./perf/nodecensus.mjs');
+const limits = JSON.parse(fs.readFileSync(new URL('./perf/scenebudget_limits.json', import.meta.url), 'utf8'));
 const { holdSkeleton } = await import('../game/js/skeletonhold.js');
 
 let n = 0, bad = 0;
@@ -54,5 +55,18 @@ mensen.forEach((q, i) => holdSkeleton(q, i % 3 !== 0));
 const na = walkNodes(straat);
 ok(na <= voor * 0.45, 'straat van 60 mensen: de wandeling wordt minstens 55% korter', `${voor} -> ${na}`);
 console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehouden)`);
+// 4. de scene-telling en de grenzen per soort: een scène boven de grens wordt afgekeurd, een scène in rust niet
+{
+  const sc = new THREE.Scene();
+  const bx = () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  for (let i = 0; i < 20; i++) { const g = new THREE.Group(); g.name = 'building'; g.add(bx(), bx()); sc.add(g); }
+  const goed = sceneCensus(sc);
+  ok(goed.kinds.building.groups === 20 && goed.kinds.building.meshes === 40 && goed.walk === 61, 'sceneCensus telt groepen, meshes en wandeling', JSON.stringify(goed));
+  ok(checkSceneCensus({ ...goed, held: goed.groups }, limits).length === 0, 'een kleine scène in rust is binnen de grenzen');
+  const zwaar = { ...goed, meshes: limits.totaal.meshes + 1, walk: limits.totaal.walk + 1, held: 0 };
+  ok(checkSceneCensus(zwaar, limits).length === 3, 'te veel meshes, wandeling en geen vastgehouden groepen: drie afkeuringen', checkSceneCensus(zwaar, limits).join('; '));
+  const dik = { ...goed, held: goed.groups, kinds: { building: { groups: 1, nodes: 99, meshes: 99, walk: 99, held: 0 } } };
+  ok(checkSceneCensus(dik, limits).length === 1, 'een gebouw van 99 knopen per groep wordt afgekeurd');
+}
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

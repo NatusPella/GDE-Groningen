@@ -3277,6 +3277,10 @@
    "reden": "Alleen beeld: tips bij een missiestap volgen uit de stap van de eigen voortgang van elke speler (per speler, #429) en reizen niet mee."
   },
   {
+   "glob": "census3d",
+   "reden": "Alleen beeld: telt knopen en meshes van de eigen scène voor de prestatiemeting; leest alleen, er reist niets mee."
+  },
+  {
    "glob": "statichold3d",
    "reden": "Alleen beeld: houdt stille groepen (gebouwen, wegen, geparkeerde voertuigen) buiten de matrixwandeling van de eigen scène; lokaal per speler, bewegende medespelerfiguren en gastvoertuigen laten direct los en er reist niets mee."
   },

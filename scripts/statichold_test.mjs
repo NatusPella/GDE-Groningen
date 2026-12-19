@@ -3,7 +3,7 @@
 import './node3d.mjs';
 const THREE = await import('three');
 const H = await import('../game/js/scene3d/statichold3d.js');
-const { walkNodes } = await import('./perf/nodecensus.mjs');
+const { walkNodes, sceneCensus } = await import('./perf/nodecensus.mjs');
 
 let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
@@ -67,6 +67,9 @@ const verb = groep(900); verb.visible = false; scene.add(verb); for (let f = 0; 
 ok(!H.isStaticHeld(verb), 'een verborgen groep wordt niet gemeten');
 verb.visible = true; for (let f = 0; f < 100; f++) frame(scene);
 ok(H.isStaticHeld(verb) && Math.abs(verb.children[0].matrixWorld.elements[12] - 900) < 1e-6, 'zichtbaar geworden: vast met goede matrix');
+// de scene-telling ziet het verschil
+const cs = sceneCensus(scene);
+ok(cs.held > 80 && cs.walk < cs.nodes * 0.5 && cs.kinds.road && cs.kinds.road.held === 1, 'scene-telling: vastgehouden groepen en kortere wandeling', JSON.stringify({ held: cs.held, walk: cs.walk, nodes: cs.nodes }));
 // schakelaar
 globalThis.window = globalThis.window || {};
 window.__perfOffDyn = new Set(['standvast']);

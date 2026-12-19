@@ -1,0 +1,11 @@
+{
+ "note": "Bovengrenzen voor de scene-telling (game/js/scene3d/census3d.js, `__scene3d.census()` in het spel, v077 #1460). Gemeten vóór de ronde in Electron (stad, 1080p High): ~4943 meshes, ~9463 knopen, matrixwandeling 7,65 ms. De grenzen zijn het doel van de ronde; scripts/perf/nodecensus.mjs --check=<census.json> keurt een opgeslagen telling en scripts/scenebudget_test.mjs bewaakt de logica.",
+ "totaal": { "meshes": 2500, "nodes": 5500, "walk": 3500 },
+ "perSoort": {
+  "los": { "maxGroepKnopen": 40 },
+  "building": { "maxGroepKnopen": 12 },
+  "road": { "maxGroepKnopen": 8 },
+  "water": { "maxGroepKnopen": 6 }
+ },
+ "vastAandeel": { "minimaalVanGroepen": 0.5, "toelichting": "minstens de helft van de groepen bovenin de scène staat in rust buiten de matrixwandeling" }
+}
