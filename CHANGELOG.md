@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Eten, drinken en andere handelingen met voorwerpen zien er beter uit (#1460): de beker, het glas, de fles, de bidon en de drinkfles gaan met de rand naar je lippen, kantelen bij een slok en worden leger; een broodje, kroket, ijsje, appel, haring of pizzapunt wordt kleiner bij elke hap en je ziet de mond open en dicht gaan en kauwen; bellen doet de telefoon echt bij het oor, een tas zwaait mee; bejaarden kunnen een wandelstok en een rollator gebruiken (nog niet door de bewoners ingezet). Alles volgt de lichaamsbouw en links- of rechtshandigheid; Samen spelen: elke speler ziet hetzelfde voorwerp. Nog niet in Electron bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.
