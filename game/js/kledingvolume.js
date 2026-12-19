@@ -112,7 +112,7 @@ export function frameOf(ctx) {
   const g = (n) => ctx.bone(n);
   const hips = g('Hips'), neck = g('Neck'), chest = g('Chest');
   const yH = hips.p[1], yN = neck.p[1], H = yN - yH, sh = g('ShoulderL').p[1];
-  const arm = (sd) => { const up = g('UpperArm' + sd), lo = g('LowerArm' + sd), wr = g('Wrist' + sd), shd = g('Shoulder' + sd); return { sd, up, lo, wr, start: lerp(up.p, shd.p, 0.55), path: [lerp(up.p, shd.p, 0.55), lo.p, wr.p] }; };
+  const arm = (sd) => { const up = g('UpperArm' + sd), lo = g('LowerArm' + sd), wr = g('Wrist' + sd), shd = g('Shoulder' + sd); return { sd, up, lo, wr, start: lerp(up.p, shd.p, 0.9), path: [lerp(up.p, shd.p, 0.9), lo.p, wr.p] }; };
   const leg = (sd) => { const up = g('UpperLeg' + sd), lo = g('LowerLeg' + sd), ft = g('Foot' + sd); return { sd, up, lo, ft, ankle: lerp(lo.p, ft.p, 0.86), path: [up.p, lo.p, lerp(lo.p, ft.p, 0.86)] }; };
   return {
     yH, yN, H, shoulderY: sh, arms: [arm('L'), arm('R')], legs: [leg('L'), leg('R')],
@@ -142,7 +142,9 @@ function limbStations(ctx, F, path, fs, n, only, slots, thick, extra = {}) {
   const pts = bodyPoints(ctx, slots, only);
   const at = (f) => { const d = f * tot; return d <= l1 ? [lerp(path[0], path[1], d / l1), norm(sub(path[1], path[0]))] : [lerp(path[1], path[2], (d - l1) / l2), norm(sub(path[2], path[1]))]; };
   return fs.map((f) => {
-    const [c0, a0] = at(f), a = f > joint - 0.05 && f < joint + 0.05 ? norm(sub(path[2], path[0])) : a0;
+    // één as voor het hele lid (het midden tussen boven- en onderdeel): alle ringen staan evenwijdig en op gelijke afstand. Met een as per deel komen de ringen aan de
+    // binnenkant van de elleboog op elkaar (1 cm) en rekken ze te ver als de arm strekt; evenwijdige ringen houden hun afstand bij elke buiging
+    const c0 = at(f)[0], a = norm(add(norm(sub(path[1], path[0])), norm(sub(path[2], path[1]))));
     const s = sliceOf(pts, c0, a, n, thick, extra.fallback ?? 0.05, 0.2);
     return { c: s.c, a, r: s.r, f, joint, count: s.count };
   });
@@ -266,7 +268,7 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor) {
   const cnt = Math.max(2, Math.round(end * (o.level ? 7 : 3.5)) + 1);
   for (const A of F.arms) {
     const fs = Array.from({ length: cnt }, (_, k) => (end * k) / (cnt - 1));
-    const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.05);
+    const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
     const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
@@ -274,12 +276,12 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor) {
     // boord of manchet: een smalle ring met meer volume aan het einde
     if (p.cuff && o.level) {
       const h = Math.min(0.045, end * total * 0.4), f0 = Math.max(0, end - h / total), fs2 = [f0, end];
-      const c2 = limbStations(ctx, F, A.path, fs2, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.05);
+      const c2 = limbStations(ctx, F, A.path, fs2, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
       tube(B, c2.map((s) => ({ pts: ringPts(s, wide(s.f) + (p.cuffEase ?? 0.006)), c: s.c, color: cuffColor, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) })));
     }
     for (const [f0, f1, c] of p.sleeveBands || []) {
       if (f1 > end + 0.01 || (!o.level && f1 - f0 < 0.04)) continue;
-      const bs = limbStations(ctx, F, A.path, [f0, f1], o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.05);
+      const bs = limbStations(ctx, F, A.path, [f0, f1], o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
       tube(B, bs.map((s) => ({ pts: ringPts(s, wide(s.f) + 0.004), c: s.c, color: c, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) })));
     }
   }
@@ -398,7 +400,7 @@ function bottomGarment(ctx, p, level) {
   const end = typeof p.len === 'number' ? p.len : LEG_END[p.len ?? 'lang'], cnt = Math.max(2, Math.round(end * (o.level ? 8 : 4)) + 1);
   for (const L of F.legs) {
     const fs = Array.from({ length: cnt }, (_, k) => 0.06 + ((end - 0.06) * k) / (cnt - 1));
-    const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.05, { fallback: 0.07 });
+    const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
     const flare = (f) => (p.flare ?? (p.wide === 'wijd' ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
     // een rij kleuren per ring voor een zijstreep (trainingsbroek, brandweerbroek): de buitenkant van het been
     const outerIdx = (L.sd === 'L' ? 0.75 : 0.25) * o.nL;
@@ -408,12 +410,12 @@ function bottomGarment(ctx, p, level) {
     // omslag of boord aan de pijp
     if (o.level && (p.cuff || p.hemBand)) {
       const tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), h = p.cuff ? 0.04 : 0.025, f0 = Math.max(0.1, end - h / tot);
-      const cs = limbStations(ctx, F, L.path, [f0, end], o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.05, { fallback: 0.07 });
+      const cs = limbStations(ctx, F, L.path, [f0, end], o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
       tube(B, cs.map((s) => ({ pts: ringPts(s, e0 + flare(s.f) + (p.cuff ? 0.01 : 0.006)), c: s.c, color: col2, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint) })));
     }
     // een zak op de dij (werkbroek, brandweerbroek): reliëf op de voorkant van het bovenbeen
     if (o.level && p.thighPocket) {
-      const st = limbStations(ctx, F, L.path, [0.3, 0.4], o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.05, { fallback: 0.07 });
+      const st = limbStations(ctx, F, L.path, [0.3, 0.4], o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
       const [a, b] = st.map((s) => ringPts(s, e0 + 0.004)), i0 = 0, i1 = 1, w = o.nL;
       const pick = (r, i) => B.v(r[(i + w) % w], col2, ctx.bone('UpperLeg' + L.sd).i);
       const q = [pick(a, -1), pick(a, 1), pick(b, 1), pick(b, -1)].map((id) => { const P = B.P(id); return B.v(add(P, [0.008, 0, 0]), col2, ctx.bone('UpperLeg' + L.sd).i); });
@@ -454,7 +456,9 @@ function shoeGarment(ctx, p, level) {
     const fb = ctx.bone('Foot' + L.sd), all = bodyPoints(ctx, ['voeten'], null), mine = bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), other = bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), fpts = [];
     // de voet van deze kant: elk punt van het voetdeel hoort bij het dichtstbijzijnde punt dat aan een voetbot hangt (het pack deelt de botten niet netjes over de schoen)
     const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
-    for (let k = 0; k < all.length; k += 3) { const q = [all[k], all[k + 1], all[k + 2]]; if (nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
+    // een schoen is laag: de hoge enkel van het pack (boven 10 cm) hoort bij de schacht van een laars, niet bij zool en neus (anders staat er een punt op de hiel)
+    const top = type === 'boot' ? 9 : 0.105;
+    for (let k = 0; k < all.length; k += 3) { const q = [all[k], all[k + 1], all[k + 2]]; if (q[1] <= top && nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
     if (fpts.length < 30) continue;
     // de lengteas in het grondvlak: het zwaartepunt naar de verste punt (teen), horizontaal
     let cx = 0, cz = 0, m = fpts.length / 3, ymin = 9, ymax = -9;
@@ -479,7 +483,7 @@ function shoeGarment(ctx, p, level) {
     const shaft = p.shaft ?? (type === 'boot' ? 0.14 : 0);
     if (shaft > 0) {
       const tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), f1 = 1, f0 = Math.max(0.55, 1 - shaft / tot);
-      const fs = o.level ? [f0, (f0 + 1) / 2, 1] : [f0, 1], stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.05, { fallback: 0.06 });
+      const fs = o.level ? [f0, (f0 + 1) / 2, 1] : [f0, 1], stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
       const lb = ctx.bone('LowerLeg' + L.sd).i;
       const lr = stl.map((s, k) => ({ pts: ringPts(s, 0.014 + (k === stl.length - 1 ? 0 : 0.002)), c: s.c, color: col, bone: [lb, -1, 0] }));
       tube(B, lr);
@@ -713,6 +717,30 @@ function apronGarment(ctx, p, level) {
     emboss(B, ctx, sts, ease, F, { y0: waist - 0.12, y1: waist - 0.05, t0: 0.05, t1: 0.3, rows: 1, cols: 1, lift: 0.02, color: shadeHex(col, 0.88), edge: true });   // zak
   }
   return B;
+}
+
+// De straal van de romp vanaf de oorsprong op hoogte y in richting ang (0 = voor, +pi/2 = links = +z in deze assen), voor de vlakken van outfitdetail.js die op de
+// stof van het volume moeten liggen: dezelfde doorsneden als de kleding zelf (torsoField), als veelhoek met de straal vanuit de oorsprong.
+const polyCache = new WeakMap();
+export function bodySurface(ctx, n = 24) {
+  const F = frameOf(ctx), grid = torsoField(ctx, F, n);
+  return (y, ang) => {
+    let i = clamp(Math.floor((y - grid[0].y) / 0.04), 0, grid.length - 2);
+    const t = clamp((y - grid[i].y) / 0.04, 0, 1), A = grid[i], Bq = grid[i + 1], poly = [];
+    for (let k = 0; k < n; k++) {
+      const th = (k / n) * TAU, r = A.r[k] + (Bq.r[k] - A.r[k]) * t, cx = A.c[0] + (Bq.c[0] - A.c[0]) * t, cz = A.c[2] + (Bq.c[2] - A.c[2]) * t;
+      poly.push([cx + Math.cos(th) * r, cz - Math.sin(th) * r]);
+    }
+    const dx = Math.cos(ang), dz = Math.sin(ang);
+    let best = 0;
+    for (let k = 0; k < n; k++) {
+      const p = poly[k], q = poly[(k + 1) % n], ex = q[0] - p[0], ez = q[1] - p[1], den = dx * ez - dz * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const tt = (p[0] * ez - p[1] * ex) / den, u = (p[0] * dz - p[1] * dx) / den;
+      if (tt > 0 && u >= -1e-9 && u <= 1 + 1e-9 && tt > best) best = tt;
+    }
+    return best;
+  };
 }
 
 // ------------------------------------------------------------------------------------------------ het register

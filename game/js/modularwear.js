@@ -10,7 +10,7 @@
 //   ctx.surface(punt, richting, delen)  het verste punt van het lijf vanaf `punt` langs `richting` (binnen 4 cm ernaast)
 // scripts/modularwear_test.mjs bouwt elk deel op beide rigs en houdt het aan zijn norm. Samen spelen: puur beeld, volgt uit de look.
 
-import { buildVolume } from './kledingvolume.js';
+import { buildVolume, bodySurface } from './kledingvolume.js';
 import { VOLUME_ITEMS } from './volumedefs.js';
 import { resolveColor as resolveDetailColor, entriesOfLook, buildQuads, CHEST_Y as DETAIL_CHEST_Y, HEAD_Y as DETAIL_HEAD_Y, NECK_Y as DETAIL_NECK_Y } from './outfitdetail.js';
 
@@ -424,7 +424,10 @@ function outfitdetail(ctx, p) {
   const yw = hips.p[1] + 0.04, yt = neck.p[1] - 0.02, N = 24, cache = new Map();
   const mapY = (y) => yw + ((y - 0.83) / (1.485 - 0.83)) * (yt - yw);
   const radii = (ym) => { const k = Math.round(ym * 100); if (!cache.has(k)) cache.set(k, ctx.profile([0, ym, 0], [0, 1, 0], N, ['romp'], KIT_BONES)); return cache.get(k); };
+  // met kleding met volume (p.lift): de straal van dezelfde doorsneden als het volume zelf, anders liggen de vlakken door elkaar met het kledingstuk
+  const volSurface = p.lift ? bodySurface(ctx) : null;
   const surface = (y, a) => {
+    if (volSurface) return volSurface(mapY(y), -a) + p.lift;
     const r = radii(mapY(y)), s = ((((a / (Math.PI * 2)) * N) % N) + N) % N, i0 = Math.floor(s), f = s - i0;
     return r[i0 % N] * (1 - f) + r[(i0 + 1) % N] * f + (p.lift || 0);
   };

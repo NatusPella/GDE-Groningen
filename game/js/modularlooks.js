@@ -79,7 +79,6 @@ export function lookFromAppearance(a, partIds) {
   const extras = kit ? ['voetbalshirt'] : [], wearParams = {};
   // kleding met volume (#1151, kledingvolume.js): wat een volumemodel heeft vervangt de platte bril, sjaal, tas en handschoen; de rest van de look blijft
   const vol = !cop && L.volume && L.volume.length ? L.volume : null, volHas = (m) => !!vol && vol.some((e) => e[0] === m);
-  if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1]]), level: a.vary ? 0 : 1 }; }
   if ((L.glasses || L.shades) && !volHas('bril')) { extras.push('bril'); wearParams.bril = { shades: !!L.shades }; }
   if (L.scarf && !volHas('sjaal')) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
   if (!volHas('tas') && L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
@@ -114,6 +113,7 @@ export function lookFromAppearance(a, partIds) {
   if (!vary && !cop && (L.facial === 'beard' || L.facial === 'moustache' || L.facial === 'goatee' || L.facial === 'stubble')) {
     extras.push('baard'); wearParams.baard = { kind: L.facial === 'moustache' ? 'snor' : L.facial === 'goatee' ? 'sik' : L.facial === 'stubble' ? 'stoppels' : 'baard', color: hairColor };
   }
+  if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1]]), level: a.vary ? 0 : 1 }; }   // als laatste: de punten staan achteraan in het lijf-mesh
   const hat = 'hat' in L && !cop ? L.hat : a.character === 'tammo' ? 'tammo' : cop ? 'police' : L.hat;
   return {
     seed: a.seed ?? 1, rig, parts,

@@ -8,7 +8,7 @@ import { shadeHex } from './kledingvolume.js';
 
 
 const R = 0xdde4a6;   // reflecterend (outfitdetail.js REFLECT)
-const SLEEVE_BANDS = [[0.5, 0.58, R]];
+const SLEEVE_BANDS = [[0.14, 0.22, R]];   // op de bovenarm: een band over het gewricht (de elleboog) zou scheuren
 const POCKET_SIDE = [{ box: [-0.02, 0.1, 1.2, 1.7], rows: 1 }, { box: [-0.02, 0.1, -1.7, -1.2], rows: 1 }];
 const POCKET_CHEST = [{ box: [0.55, 0.65, 0.55, 0.85], rows: 1 }, { box: [0.55, 0.65, -0.85, -0.55], rows: 1 }];
 
@@ -48,7 +48,7 @@ export const VOLUME_ITEMS = {
   hivisvest: ['torso', { hem: 0.04, sleeve: 'geen', collar: 'rond', zip: true, ease: 0.024, hemBand: false, bands: [[0.1, 0.2, R], [0.45, 0.55, R]] }],
   overall: ['torso', { hem: -0.02, sleeve: 'lang', cuff: true, collar: 'kraag', buttons: 4, ease: 0.024, pockets: [{ box: [0.5, 0.64, -0.3, 0.3], rows: 1, cols: 2 }] }],
   horecaschort: ['schort', { hemY: null }],
-  brandweerjas: ['torso', { hem: -0.28, sleeve: 'lang', cuff: true, collar: 'opstaand', zip: true, ease: 0.034, flare: 0.04, hemBand: 0.045, bands: [[-0.3, -0.2, R], [0.15, 0.3, R]], sleeveBands: [[0.5, 0.6, R]], pockets: POCKET_SIDE }],
+  brandweerjas: ['torso', { hem: -0.28, sleeve: 'lang', cuff: true, collar: 'opstaand', zip: true, ease: 0.034, flare: 0.04, hemBand: 0.045, bands: [[-0.3, -0.2, R], [0.15, 0.3, R]], sleeveBands: [[0.14, 0.24, R]], pockets: POCKET_SIDE }],
   ambulancejas: ['torso', { hem: -0.06, sleeve: 'lang', cuff: true, collar: 'kraag', zip: true, ease: 0.028, bands: [[0.08, 0.18, R], [0.42, 0.52, R]], sleeveBands: SLEEVE_BANDS, pockets: POCKET_SIDE }],
   schipperjas: ['torso', { hem: -0.3, sleeve: 'lang', cuff: true, collar: 'opstaand', hood: true, buttons: 5, ease: 0.03, flare: 0.04, pockets: POCKET_SIDE }],
   // ---- broeken en rokken
@@ -126,7 +126,7 @@ export function volumeLook(worn) {
     for (const [model, prm] of parts) {
       const color = x.hex;
       const o = { ...prm, color };
-      if (model === 'torso') { if (lowEase > 0.04 && (o.hem ?? 0) < 0.05) o.lowEase = lowEase; o.ease = (o.ease ?? 0.016) + under; if (slot === 'top' || slot === 'outer') under = o.ease; }
+      if (model === 'torso') { if (lowEase > 0.04 && (o.hem ?? 0) < 0.05) o.lowEase = lowEase; const own = o.ease ?? 0.016; o.ease = own + under * 0.6; if (slot === 'top' || slot === 'outer') under = o.ease; }
       if (o.hemY === null) delete o.hemY;
       out.push([model, o, x.item.id]);
     }
