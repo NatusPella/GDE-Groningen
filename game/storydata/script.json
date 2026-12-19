@@ -26417,6 +26417,9 @@
      "tag": "NIEUW",
      "channel": "stem",
      "textOnly": false,
+     "form": {
+      "pause": 0.6
+     },
      "rec": "lines"
     },
     {

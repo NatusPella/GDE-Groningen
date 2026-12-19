@@ -466,7 +466,13 @@ S['story-F2'] = {
 };
 S['story-F3'] = { amb: 'binnen:woning', cues: [] };
 S['story-F4'] = { amb: 'stad', cues: [] };
-S['story-F5'] = { amb: 'water', cues: [] };
+S['story-F5'] = {
+  amb: 'water',
+  cues: [
+    // #1387: de duif landt op het dak van de wagen bij de kus (regie F5); verder alleen het water
+    { on: 'Dus.', dt: 0.3, id: 'ev:coo', at: [7.4, -4.6] },
+  ],
+};
 S['story-F6'] = { amb: 'stad', cues: [] };
 // de speelbare epiloog (canon eigenaar 11-12): de wagen op de Vismarkt, Tammo op het laatste bankje bij Beppe's huis
 S['story-h16-vrijdag'] = { amb: 'stad', cues: [] };

@@ -188,9 +188,9 @@ const ACT_KEUKEN = {
     { t: 'L9', shot: 'cut', at: [-0.4, 0.75, 1.4], look: 'tammo@1.2', fov: 30 },
     { t: 'L10', shot: 'dolly', from: [0.33, 0.88, 1.4], to: [0.08, 0.82, 1.25], look: 'tessa@1.0', fov: 34 },
     { t: 'L10+1.4', shot: 'dolly', from: [-0.5, 0.75, 1.3], to: [-0.3, 0.75, 1.28], look: 'tammo@1.2', fov: 24, offscreen: 'reaction: Tessa is te horen, Tammo is te zien' },
-    { t: 'L10+2.8', shot: 'cut', at: [0.5, 0.75, 1.35], look: 'tessa@1.15', fov: 24 },
-    { t: 'L10+4.2', shot: 'dolly', from: [0.5, 0.75, 1.38], to: [0.3, 0.75, 1.32], look: 'tessa@1.15', fov: 24 },
-    { t: 'L10+6.0', shot: 'dolly', from: [0.5, 0.75, 1.35], to: [0.3, 0.75, 1.3], look: 'tessa@1.15', fov: 22 },
+    // #1146 (19-12): de drie gestapelde sjablonen op Tessa (cut, dolly, dolly op dezelfde plek: twee jump cuts en een shot van 1,1 s) zijn één
+    // langzame duw naar haar toe terwijl ze het doel uitspreekt
+    { t: 'L10+2.8', shot: 'dolly', from: [0.58, 0.76, 1.37], to: [0.3, 0.75, 1.3], look: 'tessa@1.15', fov: 24 },
     { t: 'L11', shot: 'cut', at: [-0.4, 0.75, 1.35], look: 'tammo@1.2', fov: 30 },
     { t: 'L12', shot: 'dolly', from: [0.48, 0.78, 1.38], to: [0.28, 0.78, 1.3], look: 'tessa@1.15', fov: 26 },
     { t: 'L13', shot: 'cut', at: [-0.4, 0.7, 1.4], look: 'tammo@1.2', fov: 28 },

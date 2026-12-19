@@ -643,7 +643,7 @@ TAMMO: Ik wil bij jou blijven. [BEHOUDEN]
 TESSA: Dat bedoelde ik ook. [BEHOUDEN]
 TESSA: Vijf woorden. [BEHOUDEN]
 (regie: Tessa buigt naar hem toe en kust hem. Kort. De duif landt op het dak van de wagen.)
-TAMMO: Dus. [NIEUW]
+TAMMO: Dus. {pause=0.6} [NIEUW]
 TESSA: Dat duurde vijf jaar. [NIEUW]
 TAMMO: Zijn we nu een stel? [NIEUW]
 TESSA: Een stel met een wagen. Dat is een zaak. [NIEUW]
