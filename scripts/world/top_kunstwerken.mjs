@@ -1,6 +1,6 @@
 // Selectie van de 100 bekendste openbare kunstwerken in de provincie Groningen (#kunst, v077-x-kunst).
 //
-//   node scripts/world/top_kunstwerken.mjs [--osm=<map met c-*.json.gz>] [--wd=<wikidata.json>] [--uit=game/js/kunst/kunstwerken.js] [--check]
+//   node scripts/world/top_kunstwerken.mjs [--osm=<map met c-*.json.gz, standaard data/cache/_neu/province>] [--wd=<wikidata.json>] [--uit=game/js/kunst/kunstwerken.js] [--check]
 //
 // Bronnen (alleen tijdens de ONTWIKKELING, nooit door het spel zelf): het lokale OSM-extract (tourism=artwork, amenity=fountain, historic=memorial|monument,
 // memorial=*), Wikidata (SPARQL, generieke User-Agent, in --wd gecachet; zonder --wd wordt de opvraag gedaan) met het aantal Wikipedia-sitelinks, de
@@ -23,7 +23,7 @@ import { classify, cleanNaam, plaatsVan, STAD_BOX, naamZonderPersoon, isPersoons
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
-const OSM = arg('osm', 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/_neu/province');
+const OSM = arg('osm', path.join(ROOT, 'data/cache/_neu/province'));
 const WD = arg('wd', '');
 const UIT = path.resolve(arg('uit', path.join(ROOT, 'game/js/kunst/kunstwerken.js')));
 const CHECK = process.argv.includes('--check');
