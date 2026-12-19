@@ -2151,7 +2151,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vrachtkosten.js | 57 | Vrachtkosten (#492): wat één rit van de vrachtbijbaan kost. |
 | vrachtmarkt.js | 125 | Vrachtmarkt (#492): de vrachtbijbaan kiest geen random klant meer, maar een contract met een type, een tarief per kilometer en een laad- en lostijd. |
 | vrachtmodel.js | 82 | The view models of the three screens of the truck career (#1570 to #1576): the freight exchange (Beurs), the fleet (Wagenpark) and the convoy (Konvooi). |
-| vrachtnav.js | 111 | Navigation for the truck run (#1574): follow a route (a list of points in world metres) and tell the driver what comes next: how far is left, when the next t... |
+| vrachtnav.js | 134 | Navigation for the truck run (#1574): follow a route (a list of points in world metres) and tell the driver what comes next: how far is left, when the next t... |
 | vrachtplaces.js | 92 | Places for the truck career (#1571): real towns, villages and districts in Groningen, Drenthe and Friesland (constitution 2: real places are allowed), with a... |
 | vrachtrijden.js | 174 | Driving and rest times of the truck driver, in an arcade version of the tachograph (#1573). |
 | vrachtrit.js | 88 | The glue of the truck career (#1570 to #1574): plan one run from the freight exchange (which order, where to), and the per-frame step of the road (tachograph... |

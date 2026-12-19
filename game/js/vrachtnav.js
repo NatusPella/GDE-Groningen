@@ -108,3 +108,26 @@ export function routeOptions(km) {
 
 // The label on the sign above the road for a destination: "Assen 32 km" or "Assen 800 m".
 export const signLabel = (name, meterLeft) => `${name} ${meters(Math.max(0, getal(meterLeft)))}`;
+
+// De afslagstem (#1574): de zinnen die de navigatiestem uitspreekt, op het moment dat een niveau van announceLevel wordt bereikt. Gesproken tekst
+// schrijft getallen uit (een stem leest "500 m" niet goed voor); het bord houdt de korte vorm van instruction(). De opdrachtenlijst voor het inspreken
+// komt uit deze functie (scripts/vrachtnav_lijst.mjs), zodat tekst en clip nooit uiteenlopen. Geen geluid hier: een clip bestaat pas na de opname.
+const AFSLAG_SPREEK = Object.freeze({ 1: 'over vijfhonderd meter', 2: 'over tweehonderd meter', 3: 'over zestig meter' });
+const WERKWOORD = Object.freeze({ links: 'sla linksaf', rechts: 'sla rechtsaf', keren: 'keer om' });
+export function spreekZin({ level = 0, dir = 'links', nu = false, arrived = false, offRoute = false } = {}) {
+  if (arrived) return 'Je bent er.';
+  if (offRoute) return 'Je rijdt van de route af. Ik reken een nieuwe uit.';
+  const w = WERKWOORD[dir] || WERKWOORD.links;
+  if (nu) return `Nu: ${w}.`;
+  const voor = AFSLAG_SPREEK[level];
+  return voor ? `${voor[0].toUpperCase()}${voor.slice(1)}: ${w}.` : '';
+}
+// Alle zinnen die de stem kan zeggen, zonder dubbelen.
+export function alleSpreekZinnen() {
+  const uit = new Set([spreekZin({ arrived: true }), spreekZin({ offRoute: true })]);
+  for (const dir of Object.keys(WERKWOORD)) {
+    uit.add(spreekZin({ nu: true, dir }));
+    for (const level of Object.keys(AFSLAG_SPREEK)) uit.add(spreekZin({ level: Number(level), dir }));
+  }
+  return [...uit];
+}
