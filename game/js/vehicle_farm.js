@@ -176,3 +176,58 @@ export function buildLaadmachineGeo(L, W, paint) {
 }
 
 export function laadmachineWheel() { return lugWheel(0.46, 0.5, { lugs: 14, diep: 0.12 }); }
+
+// De Bietenbeer B6 (verzonnen zesrijige bietenrooier, #1373 B6): een zelfrijdende rooier met de cabine voorop boven het rooiaggregaat (schaarvormige
+// rooischaren, ontkopper en zeefwielen), een elevator naar de grote bunker achterop en een lospijp. 10,2 x 3,0 m; vier grote wielen, de voorste hoog.
+export function buildBietenrooierGeo(L, W, paint) {
+  const B = new GeoBuilder(3);
+  const hl = L / 2, hw = W / 2, rond = shade(paint, 0.82), licht = shade(paint, 1.12), aarde = 0x7b5a3a;
+  // --- chassis en motorblok achterop met rooster en uitlaat
+  B.box(-0.2, 0.95, 0, 7.4, 0.3, 1.5, C.DARK);
+  chamfBox(B, -hl + 1.1, 1.55, 0, 2.0, 1.1, 2.2, 0.08, paint);
+  for (let k = 0; k < 6; k++) B.box(-hl + 0.07, 1.25 + k * 0.1, 0, 0.03, 0.05, 1.7, C.TRIM);
+  cyl(B, -hl + 1.5, 2.55, 0.6, 0.07, 0.07, 0.7, C.DARK, 8);
+  cyl(B, -hl + 1.5, 2.93, 0.6, 0.1, 0.08, 0.07, C.STEEL, 8);
+  // --- de bunker: een brede trechter met opstaande wand en een rand, boven het chassis
+  prism(B, [[-3.4, 1.15], [1.2, 1.15], [1.9, 2.5], [1.9, 3.2], [-3.4, 3.2]], 2.5, 0, paint, 0.1);
+  for (const s of [1, -1]) {
+    chamfBox(B, -1.1, 2.2, s * 1.27, 4.2, 0.9, 0.03, 0.05, licht);
+    for (let i = 0; i < 5; i++) B.box(-3.0 + i * 1.0, 2.2, s * 1.285, 0.05, 0.8, 0.02, rond);
+  }
+  chamfBox(B, -0.75, 3.24, 0, 5.3, 0.1, 2.7, 0.04, rond);
+  // --- lospijp met opvoerband: schuin omhoog langs de linkerkant
+  beam(B, [-3.2, 3.5, -0.9], [0.4, 3.0, -1.2], 0.3, 0.45, C.STEEL);
+  B.box(0.55, 3.0, -1.2, 0.3, 0.35, 0.5, C.DARK);
+  // --- cabine voorop met rondom glas, daarachter de leiding naar de bunker
+  glassCab(B, paint, 1.55, 3.0, 1.55, 2.0, 3.35, 0.78, 0.16);
+  B.box(1.5, 1.45, 0, 0.3, 0.55, 1.5, rond); // onderbouw cabine
+  seatSet(B, 2.15, 1.58, 0.0, 1);
+  for (const s of [1, -1]) B.box(3.0, 3.15, s * 0.5, 0.14, 0.06, 0.24, C.HEADLAMP, G_LAMP);
+  cyl(B, 2.2, 3.55, 0.3, 0.06, 0.08, 0.1, 0xd88a1a, 8, 'y', G_LAMP);
+  B.box(1.6, 1.2, 0.8, 0.5, 0.05, 0.3, C.STEEL); // opstap
+  // --- het rooiaggregaat: rooischaren (schuin omlaag de grond in), ontkopper en twee zeefwielen onder de neus
+  prism(B, [[3.0, 0.7], [3.6, 0.55], [3.75, 1.5], [3.0, 1.9]], 2.6, 0, shade(paint, 0.75), 0.05);
+  for (let r = 0; r < 6; r++) {
+    const zz = -1.07 + r * 0.43;
+    prism(B, [[3.55, 0.05], [4.6, 0.02], [3.8, 0.45], [3.5, 0.5]], 0.07, zz - 0.1, C.STEEL, 0.015);
+    prism(B, [[3.55, 0.05], [4.6, 0.02], [3.8, 0.45], [3.5, 0.5]], 0.07, zz + 0.1, C.STEEL, 0.015);
+    B.box(3.75, 0.62, zz, 0.45, 0.06, 0.07, aarde);
+  }
+  cyl(B, 3.35, 0.9, 0, 0.2, 0.2, 2.6, shade(paint, 0.6), 10, 'z'); // ontkopper
+  for (const s of [1, -1]) {
+    cyl(B, 2.1, 0.62, s * 0.5, 0.5, 0.5, 0.5, 0x4a4c50, 12, 'z'); // zeefwielen
+    tube(B, [1.7, 1.2, s * 1.0], [3.2, 1.0, s * 1.0], 0.05, C.CHROME, 8); // hefcilinder
+  }
+  // --- elevator van de zeefwielen schuin omhoog naar de bunker
+  beam(B, [2.0, 1.0, 0], [-0.4, 2.6, 0], 0.25, 1.1, 0x35373a);
+  // --- spatborden, lampen
+  for (const s of [1, -1]) {
+    chamfBox(B, hl - 3.3, 1.95, s * 1.15, 2.2, 0.08, 0.7, 0.03, shade(paint, 0.78));
+    chamfBox(B, -hl + 3.3, 1.55, s * 1.15, 2.0, 0.08, 0.7, 0.03, shade(paint, 0.78));
+    B.box(-hl + 0.03, 1.8, s * 0.9, 0.04, 0.14, 0.26, C.TAIL, G_LAMP);
+    B.box(-hl + 0.03, 1.4, s * 0.9, 0.04, 0.08, 0.2, C.INDICATOR, G_LAMP);
+  }
+  return B.build();
+}
+
+export function bietenrooierWheels() { return { voor: lugWheel(0.95, 0.75, { lugs: 24, diep: 0.12 }), achter: lugWheel(0.8, 0.7, { lugs: 20, diep: 0.1 }) }; }
