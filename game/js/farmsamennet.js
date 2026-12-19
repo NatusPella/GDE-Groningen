@@ -29,12 +29,12 @@ const hex8 = () => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(
 let bron = null;                              // de boerderij van deze speler (farmsamenlive.js): { persoon, naam, markeer, oogstHaak }
 export const zetFarmBron = (fn) => { bron = typeof fn === 'function' ? fn : null; };
 export function openFarmSamen(w, opts = bron ? bron(w) || {} : {}) {
-  if (w.farmSamen && (!opts.persoon || w.farmSamen.persoon === opts.persoon)) { zendId(w); return w.farmSamen; }   // een nieuwe sessie met dezelfde speler: alleen opnieuw aanmelden
+  if (w.farmSamen && (!opts.persoon || w.farmSamen.persoon === opts.persoon)) { laatsteWereld = w; zendId(w); return w.farmSamen; }   // een nieuwe sessie met dezelfde speler: alleen opnieuw aanmelden
   const persoon = opts.persoon || MS.nieuwPersoon();
   if (!MS.lidIdOk(persoon.lid)) persoon.lid = hex8();
   const f = { persoon, naam: String(opts.naam || w.coopSelfName || 'Boer').slice(0, 24), markeer: opts.markeer || (() => {}), oogstHaak: opts.oogstHaak || null,
     lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
-  w.farmSamen = f;
+  w.farmSamen = f; laatsteWereld = w;
   if (!w.coopBoek) w.coopBoek = maakBoekhouding();
   zendId(w);
   return f;
@@ -43,6 +43,8 @@ export function openFarmSamen(w, opts = bron ? bron(w) || {} : {}) {
 // zodat het werk doorgaat na een hostwissel en een nieuwe sessie ze weer aan de anderen laat zien (ontvangId stuurt ze naar wie nieuw is).
 export function farmReset(w) { const f = w && w.farmSamen; if (f) { f.lidVanSlot = {}; f.deling = MD.nieuweDeling(); } }
 const F = (w) => w && w.farmSamen;
+let laatsteWereld = null;                       // de wereld van deze speler, voor de kaartlaag (één per spel; in tests meer, daar telt de laatste)
+export const farmWereld = () => laatsteWereld;
 export const mijnLid = (w) => (F(w) ? F(w).persoon.lid : '');
 const slotVanLid = (w, lid) => { const f = F(w); if (lid === f.persoon.lid) return slotVan(w); const e = Object.entries(f.lidVanSlot).find(([, l]) => l === lid); return e ? Number(e[0]) : -1; };
 const lidVanSlot = (w, slot) => (slot === slotVan(w) ? F(w).persoon.lid : F(w).lidVanSlot[slot] || '');

@@ -137,4 +137,8 @@ export function zetAfnemerPlekken(fn) { afnemerBron = typeof fn === 'function' ?
 let gastVeldBron = null;
 export function zetGastVeldPlekken(fn) { gastVeldBron = typeof fn === 'function' ? fn : null; }
 export function gastVeldPlekken() { try { return gastVeldBron ? gastVeldBron() || [] : []; } catch (e) { return []; } }
+// De gedeelde velden van samen boeren (landlaag.js): zelfde vorm als de velden van een medespeler, voor de kaartlaag Land.
+let samenVeldBron = null;
+export function zetSamenVeldPlekken(fn) { samenVeldBron = typeof fn === 'function' ? fn : null; }
+export function samenVeldPlekken() { try { return samenVeldBron ? samenVeldBron() || [] : []; } catch (e) { return []; } }
 export function afnemerPlekken() { try { return afnemerBron ? afnemerBron() || [] : []; } catch (e) { return []; } }

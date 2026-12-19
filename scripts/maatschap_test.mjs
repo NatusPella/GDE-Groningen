@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import * as MS from '../game/js/maatschap.js';
 import * as VW from '../game/js/veldwerk.js';
 import * as B from '../game/js/boerderij.js';
+import { installeerOpslag } from './coop/netsessie.mjs';
+installeerOpslag();   // nooit de echte opslag (gde-save-v1, gde-settings, gde-prestaties-v1)
 
 let n = 0;
 const t = (naam, f) => { try { f(); n++; console.log('  ok ' + naam); } catch (e) { console.error('FAIL ' + naam + '\n  ' + String((e && e.stack) || e).split('\n').slice(0, 6).join('\n   ')); process.exitCode = 1; } };
@@ -192,6 +194,31 @@ t('gewasmarkt blijft binnen de band met het seizoensverloop; de BRP-gewassen val
   const alles = JSON.stringify(GK.KALENDER) + JSON.stringify(GK.PERIODE_NAAM);
   assert.ok(!/\b(winter|sneeuw|ijs|vorst)\b/i.test(alles.replace(/winter(tarwe|gerst)/gi, '')), 'altijd zomer');
   assert.equal(GK.klussen('graan', 55).some((k) => k.taak === 'oogsten'), true);
+});
+
+t('de kaartlaag Land, de voortgangsstrook en het overzicht: kleur per fase, wie doet wat, alles Nederlands, zonder nieuwe tekening', async () => {
+  const LL = await import('../game/js/landlaag.js');
+  const FSt = await import('../game/js/farmstatus.js');
+  const { stand: s } = MS.maak('mland1', 'De Drie Akkers', A, 'Anna');
+  const v = VW.nieuwVeldwerk({ key: `${A}:wierdeakker`, eigenaar: A, perceel: 'wierdeakker', gewas: 'graan', ha: 2, groeiUren: 10, kgTotaal: 4000, prijsKg: 0.18 });
+  const w = { time: 100, calendar: { day: 1 }, clock: 10, farmSamen: { persoon: { lid: A, actief: 'mland1', stand: { mland1: s } }, velden: { [v.key]: v } } };
+  const uren = 34;
+  const id = () => LL.veldStatusId(v, uren);
+  assert.equal(id(), 'braak');
+  v.fase.fill(1); assert.equal(id(), 'geploegd');
+  v.fase.fill(2); v.zaaiUren = 32; assert.equal(id(), 'zaailing');
+  v.zaaiUren = 28; assert.equal(id(), 'groeiend'); v.zaaiUren = 20; assert.equal(id(), 'rijp');
+  v.fase.fill(4); assert.equal(id(), 'stoppel');
+  v.fase.fill(1); v.fase[3] = 0; assert.equal(id(), 'geploegd', 'half geploegd: er is nog werk');
+  const pl = LL.samenKaartPlekken(w);
+  assert.equal(pl.length, 1); assert.ok(Number.isFinite(pl[0].x) && FSt.STATUS[pl[0].statusId], 'een status die de kaart kent'); assert.match(pl[0].sub, /Samen boeren/);
+  VW.claimVak(v, 3, A, 99);
+  const st = LL.samenStrook(w);
+  assert.match(st.titel, /Ploegen 15\/16/); assert.match(st.regels[0], /Bezig: Jij 1/);
+  const ov = LL.overzichtRegels(w);
+  assert.match(ov[0], /Maatschap De Drie Akkers/); assert.ok(ov.some((r) => /Anna \(oprichter\): 100%/.test(r)));
+  assert.match(LL.overzichtRegels({ farmSamen: { persoon: { stand: {} } } })[0], /geen maatschap/);
+  for (const r of [...ov, ...st.regels, st.titel]) assert.ok(!/undefined|NaN|\[object/.test(r), r);
 });
 
 console.log(`${n} ok`);
