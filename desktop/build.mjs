@@ -215,17 +215,20 @@ function packWorld() {
   console.log(`map tiles: ${check.packs} packs, ${check.tiles} tiles`);
 }
 
-// The ground colour per tile from the open aerial photo (scripts/world/groundcolor_bake.mjs, #1168): a BLOB 'gk1' added to the
-// staged tiles. Development data only: without the photo cache (scripts/world/aerialphoto.mjs --fetch) the tiles stay as they are
-// and the game draws its own ground. GDE_GROUNDCOLOR=0 skips it.
+// The ground colour per tile from the open aerial photo and the paving per road from the BGT (scripts/world/groundcolor_bake.mjs,
+// #1168): a BLOB 'gk1' and a field `srf` on the road rows of the staged tiles. Development data only: without the caches
+// (scripts/world/aerialphoto.mjs --fetch, scripts/world/bgt_fetch.mjs --fetch) the tiles stay as they are and the game keeps its own
+// ground and paving. GDE_GROUNDCOLOR=0 skips it; only the streamed province tiles by default (the pinned city tiles load at start,
+// web too), GDE_GROUNDCOLOR_CITY=1 adds them.
 function bakeGroundColor(worldDir, root) {
   const dir = process.env.GDE_AERIAL_DIR || path.join(root, 'data', 'cache', 'luchtfoto');
+  const bgt = process.env.GDE_BGT_DIR || path.join(root, 'data', 'cache', 'bgt');
   const script = path.join(root, 'scripts', 'world', 'groundcolor_bake.mjs');
-  if (process.env.GDE_GROUNDCOLOR === '0' || !fs.existsSync(script) || !fs.existsSync(dir)) {
-    console.log('ground colour: skipped (no aerial photo cache; scripts/world/aerialphoto.mjs --fetch --province)');
+  if (process.env.GDE_GROUNDCOLOR === '0' || !fs.existsSync(script) || (!fs.existsSync(dir) && !fs.existsSync(bgt))) {
+    console.log('ground colour: skipped (no aerial photo or BGT cache; scripts/world/aerialphoto.mjs --fetch --province)');
     return;
   }
-  const r = spawnSync(process.execPath, [script, '--world=' + worldDir, '--quiet'], { stdio: 'inherit', cwd: root });
+  const r = spawnSync(process.execPath, [script, '--world=' + worldDir, '--quiet', ...(process.env.GDE_GROUNDCOLOR_CITY === '1' ? ['--city'] : [])], { stdio: 'inherit', cwd: root });
   if (r.status !== 0) throw new Error('baking the ground colour failed (set GDE_GROUNDCOLOR=0 to stage without it)');
 }
 

@@ -463,6 +463,10 @@ export function roadSurface(r) {
   if (monument) { if (netMap) r._surf = monument; return monument; }
   const d = Math.hypot(mid[0] - CITY_CENTRE[0], mid[1] - CITY_CENTRE[1]);
   const h = roadHash(r);
+  // #1168: de echte verharding uit de BGT (de wereldbouw zet `srf` in de rij, scripts/world/roadsurface_bgt.mjs); 'klinker' zegt
+  // open verharding, rood of grijs blijft de keuze van de hash. Zonder `srf`: de regels hieronder.
+  const real = r.srf === 'klinker' ? (h < 0.55 ? 'klinker_red' : 'klinker_grey') : SURFACES[r.srf] ? r.srf : null;
+  if (real) { if (netMap) r._surf = real; return real; }
   const inner = d < KLINKER_RADIUS;
   let s = 'asphalt';
   if (r.cat === 'cycle') s = 'cycle';

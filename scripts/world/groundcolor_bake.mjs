@@ -5,7 +5,10 @@
 // een bestaande 'gk1' wordt vervangen. Een tegel zonder foto blijft zoals hij was (het spel tekent daar zijn eigen grond).
 //   node scripts/world/groundcolor_bake.mjs --world=<map>            de wereld bijwerken (desktop/build.mjs doet dit na de bouw)
 //   node scripts/world/groundcolor_bake.mjs --world=<map> --plan     alleen tellen: tegels met foto, verwachte duur
-//   opties: --tiles=a_b,c_d (alleen deze), --quiet
+//   opties: --tiles=a_b,c_d (alleen deze), --city (ook de gepinde stadstegels; standaard niet: de eerste start groeit dan), --quiet
+// In dezelfde stap krijgt elke weg (behalve hoofdwegen, bruggen en tunnels) de verharding uit de BGT, als `srf` in zijn rij
+// (scripts/world/roadsurface_bgt.mjs, cache van scripts/world/bgt_fetch.mjs; game/js/roadsurface.js leest het, zonder blijft de
+// oude keuze). Een tegel met BGT maar zonder foto krijgt alleen het wegdek.
 // Afgeleid per tegel en bewaard in data/cache/groundcolor (sleutel: tegelinhoud + foto + versie), zodat een volgende stage alleen
 // de veranderde tegels opnieuw rekent.
 //
@@ -23,6 +26,8 @@ import * as G from '../../game/js/gdt.js';
 import { AO_N, AO_CELL } from '../../game/js/bakedao.js';
 import { GC_NAME, GC_NONE, GC_CLASS, GC_MAX_PALETTE, encodeGroundColor } from '../../game/js/groundcolor.js';
 import { aerialTile, aerialPath, AERIAL_LAYER } from './aerialphoto.mjs';
+import { bgtLookup, roadSurfaceFromBgt } from './roadsurface_bgt.mjs';
+import { bgtPath } from './bgt_fetch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BAKE_VERSION = 1; // omhoog bij een wijziging in de afleiding: de cache rekent dan alles opnieuw
@@ -253,26 +258,40 @@ export function quantize(colors, classes, max = GC_MAX_PALETTE) {
 // De tegelbytes met een BLOB-sectie `name` (een bestaande met die naam wordt vervangen; bytes null: alleen weghalen). De andere
 // secties blijven byte voor byte gelijk; de naam komt achteraan in de STRINGS, zodat geen bestaande string-id verschuift.
 export function withBlobSection(bytes, name, body) {
+  return rebuildBlob(bytes, { blob: [name, body] });
+}
+
+// De tegelbytes opnieuw: `tables` (sectietype -> rijen) vervangt die tabelsecties (opnieuw gecodeerd met gdt.writeTable),
+// `blob` [naam, bytes | null] zet of haalt een BLOB. Wat niet genoemd is, blijft byte voor byte gelijk; nieuwe strings komen
+// achteraan in de STRINGS, zodat geen bestaande string-id verschuift.
+export function rebuildBlob(bytes, { blob = null, tables = null } = {}) {
   const head = G.blobHeader(bytes), strings = G.blobStrings(bytes, head);
-  let nameId = strings.indexOf(name);
-  const keep = head.sections.filter((s) => {
-    if (s.type !== G.SECTION.BLOB || nameId < 0) return true;
-    const r = new G.Reader(bytes, s.offset, s.offset + s.length);
-    return r.uv() !== nameId;
-  });
-  const extra = [];
-  if (body) {
-    if (nameId < 0) { nameId = strings.length; strings.push(name); }
-    const w = new G.Writer(body.length + 16);
-    w.uv(nameId); w.uv(body.length); w.bytes(body);
-    extra.push({ type: G.SECTION.BLOB, version: 1, rows: 0, body: w.out() });
+  const ids = new Map(strings.map((s, k) => [s, k]));
+  const table = { id(s) { let k = ids.get(s); if (k === undefined) { k = strings.length; strings.push(s); ids.set(s, k); } return k; } };
+  const name = blob ? blob[0] : null, nameId = name !== null && ids.has(name) ? ids.get(name) : -1;
+  const [ox, oy] = G.tileOrigin(head.i, head.j);
+  const all = [];
+  for (const s of head.sections) {
+    if (s.type === G.SECTION.STRINGS) { all.push(null); continue; } // komt hieronder, als laatste gevuld
+    if (s.type === G.SECTION.BLOB && nameId >= 0 && new G.Reader(bytes, s.offset, s.offset + s.length).uv() === nameId) continue;
+    if (tables && tables.has(s.type)) {
+      const rows = tables.get(s.type), w = new G.Writer();
+      G.writeTable(w, rows, table, ox, oy);
+      all.push({ type: s.type, version: s.version, rows: rows.length, body: w.out() });
+      continue;
+    }
+    all.push({ type: s.type, version: s.version, rows: s.rows, body: bytes.subarray(s.offset, s.offset + s.length) });
+  }
+  if (blob && blob[1]) {
+    const w = new G.Writer(blob[1].length + 16);
+    w.uv(table.id(name)); w.uv(blob[1].length); w.bytes(blob[1]);
+    all.push({ type: G.SECTION.BLOB, version: 1, rows: 0, body: w.out() });
   }
   const sw = new G.Writer();
   sw.uv(strings.length);
   for (const s of strings) sw.str(s);
-  const all = keep.map((s) => (s.type === G.SECTION.STRINGS
-    ? { type: s.type, version: s.version, rows: strings.length, body: sw.out() }
-    : { type: s.type, version: s.version, rows: s.rows, body: bytes.subarray(s.offset, s.offset + s.length) })).concat(extra);
+  const si = all.indexOf(null);
+  all[si] = { type: G.SECTION.STRINGS, version: head.sections.find((s) => s.type === G.SECTION.STRINGS).version, rows: strings.length, body: sw.out() };
   const headLen = 24 + all.length * 16;
   const w = new G.Writer(headLen + all.reduce((a, s) => a + s.body.length, 0));
   w.bytes(bytes.subarray(0, 4));
@@ -295,11 +314,14 @@ export function deriveKey(tile, photoBytes) {
 
 const inflate = (b) => new Uint8Array(zlib.inflateRawSync(b));
 
-export async function bakeWorld(dir, { tiles = null, plan = false, log = () => {}, cacheDir = path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
+// city: ook de gepinde stadstegels (index.json). Standaard niet: die laadt het spel bij de start (ook de webversie), en de
+// eerste start mag niet groeien; de provincie streamt (de eis van de eigenaar bij 'de game mag groter worden').
+export async function bakeWorld(dir, { tiles = null, plan = false, city = false, log = () => {}, cacheDir = path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
   const { repack } = await import('./merge_overlays.mjs');
-  const out = { tiles: 0, withPhoto: 0, baked: 0, cached: 0, bytes: 0, maxBytes: 0, ms: 0 };
+  const out = { tiles: 0, withPhoto: 0, withBgt: 0, baked: 0, cached: 0, bytes: 0, maxBytes: 0, roads: 0, ms: 0 };
+  const roadMemo = new Map(), lookup = bgtLookup('wegdeel');
   const t0 = Date.now();
-  for (const file of ['index.json', 'index-provincie.json']) {
+  for (const file of city ? ['index.json', 'index-provincie.json'] : ['index-provincie.json']) {
     const f = path.join(dir, file);
     if (!fs.existsSync(f)) continue;
     const index = JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -314,26 +336,42 @@ export async function bakeWorld(dir, { tiles = null, plan = false, log = () => {
       for (const [key, t] of Object.entries(index.tiles).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
         if (t.ov || t.in || key.startsWith('o') || (tiles && !tiles.has(key))) continue;
         out.tiles++;
-        const pf = aerialPath(key);
-        if (!fs.existsSync(pf)) continue;
-        out.withPhoto++;
-        if (plan) continue;
+        const pf = aerialPath(key), hasPhoto = fs.existsSync(pf), hasBgt = fs.existsSync(bgtPath('wegdeel', key));
+        if (hasPhoto) out.withPhoto++;
+        if (hasBgt) out.withBgt++;
+        if (plan || (!hasPhoto && !hasBgt)) continue;
         const raw = slice(t);
         const tile = G.decodeBlob(raw);
-        const photoBytes = fs.readFileSync(pf);
-        const ck = path.join(cacheDir, AERIAL_LAYER, `${key}-${deriveKey(tile, photoBytes)}.gk`);
-        let body;
-        if (fs.existsSync(ck)) { body = new Uint8Array(fs.readFileSync(ck)); out.cached++; } else {
-          const d = deriveGroundColor(tile, aerialTile(key));
-          if (!d) continue;
-          body = encodeGroundColor(d.palette, d.cells);
-          fs.mkdirSync(path.dirname(ck), { recursive: true });
-          fs.writeFileSync(ck, body);
-          out.baked++;
+        let body = null;
+        if (hasPhoto) {
+          const ck = path.join(cacheDir, AERIAL_LAYER, `${key}-${deriveKey(tile, fs.readFileSync(pf))}.gk`);
+          if (fs.existsSync(ck)) { body = new Uint8Array(fs.readFileSync(ck)); out.cached++; } else {
+            const d = deriveGroundColor(tile, aerialTile(key));
+            if (d) {
+              body = encodeGroundColor(d.palette, d.cells);
+              fs.mkdirSync(path.dirname(ck), { recursive: true });
+              fs.writeFileSync(ck, body);
+              out.baked++;
+            }
+          }
+          if (body) { out.bytes += body.length; out.maxBytes = Math.max(out.maxBytes, body.length); }
         }
-        out.bytes += body.length; out.maxBytes = Math.max(out.maxBytes, body.length);
-        replace.set(key, withBlobSection(raw, GC_NAME, body));
-        log(`  ${key}: ${body.length} B`);
+        // de verharding per weg (roadsurface_bgt.mjs): per gid één keer in deze bouw, dezelfde in elke tegel die de weg raakt
+        const roads = tile.sections.find((q) => q.type === G.SECTION.ROADS);
+        let tables = null;
+        if (hasBgt && roads && roads.rows) {
+          let changed = false;
+          for (const r of roads.rows) {
+            if (!roadMemo.has(r.gid)) roadMemo.set(r.gid, roadSurfaceFromBgt(r, lookup));
+            const v = roadMemo.get(r.gid) || undefined;
+            if (v !== r.srf) { changed = true; if (v) r.srf = v; else delete r.srf; }
+            if (v) out.roads++;
+          }
+          if (changed) tables = new Map([[G.SECTION.ROADS, roads.rows]]);
+        }
+        if (!body && !tables) continue;
+        replace.set(key, rebuildBlob(raw, { blob: body ? [GC_NAME, body] : null, tables }));
+        log(`  ${key}: ${body ? body.length : 0} B grondkleur${tables ? ', wegdek' : ''}`);
       }
     } finally { for (const fd of fds.values()) fs.closeSync(fd); }
     if (!plan && replace.size) {
@@ -351,14 +389,14 @@ async function main(argv) {
   const dir = arg('world');
   if (!dir) { console.log('gebruik: node scripts/world/groundcolor_bake.mjs --world=<map> [--plan] [--tiles=a_b,c_d] [--quiet]'); process.exit(2); }
   const r = await bakeWorld(path.resolve(dir), {
-    tiles: arg('tiles') ? new Set(arg('tiles').split(',')) : null, plan: argv.includes('--plan'),
+    tiles: arg('tiles') ? new Set(arg('tiles').split(',')) : null, plan: argv.includes('--plan'), city: argv.includes('--city'),
     log: argv.includes('--verbose') ? console.log : () => {},
   });
   if (argv.includes('--plan')) {
     console.log(`grondkleur: ${r.withPhoto} van ${r.tiles} tegels hebben een luchtfoto; ~${Math.round((r.withPhoto * 0.7) / 60)} min zonder cache (~0,7 s per tegel)`);
     return;
   }
-  if (!argv.includes('--quiet') || r.withPhoto) console.log(`grondkleur: ${r.baked} berekend, ${r.cached} uit de cache, ${r.withPhoto} van ${r.tiles} tegels met foto; gemiddeld ${r.withPhoto ? Math.round(r.bytes / r.withPhoto) : 0} B, max ${r.maxBytes} B per tegel (ruw), ${(r.ms / 1000).toFixed(0)} s`);
+  if (!argv.includes('--quiet') || r.withPhoto || r.withBgt) console.log(`grondkleur: ${r.baked} berekend, ${r.cached} uit de cache, ${r.withPhoto} van ${r.tiles} tegels met foto; gemiddeld ${r.withPhoto ? Math.round(r.bytes / r.withPhoto) : 0} B, max ${r.maxBytes} B per tegel (ruw); ${r.withBgt} tegels met BGT, ${r.roads} wegrijen met een verharding uit de BGT; ${(r.ms / 1000).toFixed(0)} s`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main(process.argv.slice(2));
