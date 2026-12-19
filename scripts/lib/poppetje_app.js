@@ -9,9 +9,15 @@ import * as C from 'gde/clothing.js';
 import * as D from 'gde/clothingdata.js';
 import * as CH from 'gde/clothinghair.js';
 import * as A from 'gde/animstate.js';
+import * as MP from 'gde/models3d_people.js';
+import * as F from 'gde/footballpose.js';
+import * as F3 from 'gde/footballpose3d.js';
 import { REWARD_PIECES } from 'gde/collectrewards.js';
 import { OUTFIT_DEFS } from 'gde/outfitdetail.js';
 import * as ANIM from 'poppetje/anim.js';
+import * as REG from 'gde/vehicleregister.js';
+import * as SHOP from 'gde/shopdata.js';
+import * as PV from 'gde/garagepics.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
@@ -48,7 +54,8 @@ const S = {
   worn: { top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' },
   extras: { number: 0, sponsor: false },
   exact: true,   // precies wat gekozen is (zonder de aanvulling van het spel: elke figuur is gekleed)
-  anim: 'staan', playing: true, t: 0, speed: 1, loop: true, mirror: false, follow: true, cam: 'voor',
+  anim: 'staan', weapon: undefined, playing: true, t: 0, speed: 1, loop: true, mirror: false, follow: true, cam: 'voor',
+  veh: { key: 'knakker', seat: 0, color: '', speed: 0 },
   debug: { hidden: false, lod: 'L0', spring: false, wind: 0 },
 };
 
@@ -71,8 +78,13 @@ const grid = new THREE.GridHelper(4.8, 24, 0x59616c, 0x434a54); grid.position.y 
 const stage = new THREE.Group(); scene.add(stage);   // de mens
 const propsGroup = new THREE.Group(); scene.add(propsGroup);   // rekwisieten (stoel, voertuig, ...)
 let person = null;
+// ---- rekwisieten van het toneel (eenvoudige vormen; de echte voertuigen en voorwerpen volgen uit de spelmodules) -------------------------------------------------
+const matProp = new THREE.MeshStandardMaterial({ color: 0x8a6a46, roughness: 0.9 }), matDark = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.9 });
+const box = (w, h, d, x, y, z, m = matProp) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
+function buildChair() { const g = new THREE.Group(); g.add(box(0.46, 0.04, 0.46, -0.12, 0.44, 0), box(0.04, 0.44, 0.46, -0.33, 0.68, 0)); for (const [x, z] of [[-0.31, -0.2], [-0.31, 0.2], [0.07, -0.2], [0.07, 0.2]]) g.add(box(0.04, 0.42, 0.04, x, 0.21, z, matDark)); return g; }
+function showProps(e) { if (e && e.kind === 'vehicle') return; propsGroup.clear(); if (e && e.seat) propsGroup.add(buildChair()); }
 
-const G = { THREE, M, A, ML, C, D, CH };
+const G = { THREE, M, A, ML, C, D, CH, MP, F, F3 };
 const driver = ANIM.makeDriver(G);
 
 // ---- de mens bouwen (met de echte spelcode) --------------------------------------------------------------------------------------------------
@@ -130,13 +142,63 @@ function rebuild(now = false) {
 function applyMirror() { if (!person) return; const k = Math.abs(person.scale.z); person.scale.z = S.mirror ? -k : k; }
 
 // ---- animaties --------------------------------------------------------------------------------------------------------------------------------
-const byId = Object.fromEntries(ANIM.ANIMS.map((e) => [e.id, e]));
+// de animaties met een voertuig (poppetje_voertuig.mjs): het spel zelf draait de keten; de modules worden pas geladen als ze nodig zijn
+const VEH_ANIMS = [
+  { id: 'voertuig-in', cat: 'Instappen en uitstappen', nl: 'Instappen in het gekozen voertuig', kind: 'vehicle', mode: 'in', loop: false, dur: 2.2, bron: 'seating3d.js trackSeat en drawTransition, vehicledoors3d.js syncVehicleDoors, instapketen.js: naderen, deur open, instappen, zitten, deur dicht' },
+  { id: 'voertuig-uit', cat: 'Instappen en uitstappen', nl: 'Uitstappen uit het gekozen voertuig', kind: 'vehicle', mode: 'out', loop: false, dur: 2.2, bron: 'seating3d.js trackSeat en drawTransition (kind exit), vehicledoors3d.js syncVehicleDoors' },
+  { id: 'voertuig-zit', cat: 'Rijden', nl: 'Zitten en rijden in het gekozen voertuig', kind: 'vehicle', mode: 'zit', loop: true, dur: 2.5, bron: 'seating3d.js placeSeated, modularpeople.js seatModular (stuur, trappers, voetsteunen)' },
+];
+const ALL = [...ANIM.ANIMS, ...VEH_ANIMS];
+const byId = Object.fromEntries(ALL.map((e) => [e.id, e]));
 function entry() { return byId[S.anim] || ANIM.ANIMS[0]; }
 function evalAnim() {
   if (!person) return;
   const e = entry();
+  if (e.kind === 'vehicle') { evalVehicle(e); return; }
   const t = e.loop ? S.t : Math.min(S.t, e.dur);
-  driver.pose(person, e, t);
+  driver.pose(person, e, t, e.attack ? { weapon: S.weapon === undefined ? e.weapon : S.weapon } : null);
+}
+
+// ---- voertuigen: het spel draait de keten zelf (seating3d.js); de modules komen pas als ze nodig zijn -------------------------------------------------------------
+let kit = null, kitLoading = null, kitError = '', vehCtx = null, vehKey = '';
+function loadKit() {
+  if (kit) return Promise.resolve(kit);
+  if (kitLoading) return kitLoading;
+  $('status').textContent = 'Voertuigen laden...';
+  kitLoading = (async () => {
+    try {
+      const [S3, VD3, VM, IK] = await Promise.all([import('gde/seating3d.js'), import('gde/vehicledoors3d.js'), import('gde/models3d_vehicles.js'), import('gde/instapketen.js')]);
+      const VK = await import('poppetje/voertuig.js');
+      Object.assign(G, { S3, VD3, VM, IK, SHOP, PV, REG });
+      kit = { VK, drv: VK.makeVehicleDriver(G), list: VK.vehicleList(G) };
+      return kit;
+    } catch (e) { kitError = 'Voertuigen laden mislukt: ' + (e && e.message); $('status').textContent = kitError; console.error(e); kitLoading = null; throw e; }
+  })();
+  return kitLoading;
+}
+function disposeVehicle() { propsGroup.clear(); vehCtx = null; vehKey = ''; }
+function vehicleContext(e) {
+  const key = [S.veh.key, S.veh.color, S.veh.seat, e.mode, S.veh.speed, person && person.uuid].join('|');
+  if (vehCtx && vehKey === key) return vehCtx;
+  const entryV = kit.list.find((x) => x.key === S.veh.key) || kit.list[0];
+  propsGroup.clear();
+  const { v, vm } = kit.VK.makeVehicle(G, entryV, S.veh.color ? D.colorHex(S.veh.color) : null);
+  v.speed = e.mode === 'zit' ? S.veh.speed : 0;
+  propsGroup.add(vm);
+  vehCtx = { person, vm, v, mode: e.mode, seat: kit.VK.SEATS[S.veh.seat], speed: v.speed };
+  vehKey = key;
+  const dur = e.mode === 'zit' ? 2.5 : kit.drv.duration(vehCtx) + 0.4;
+  if (Math.abs(dur - e.dur) > 1e-6) { e.dur = dur; syncTimeline(); }
+  fitVehicle(v);
+  return vehCtx;
+}
+let viewR = 1.1;
+function fitVehicle(v) { viewR = Math.max(1.1, (v.model.len || 4) * 0.5 + 1.8); look(S.cam || 'voor'); }
+function evalVehicle(e) {
+  if (!kit) { if (!kitLoading) loadKit().then(() => { renderAll(); evalAnim(); }).catch(() => {}); return; }
+  const ctx = vehicleContext(e);
+  const t = e.loop ? S.t : Math.min(S.t, e.dur);
+  kit.drv.pose(ctx, t);
 }
 
 // ---- code (outfit-code van het spel) -----------------------------------------------------------------------------------------------------
@@ -276,20 +338,50 @@ let animFilter = '', animCat = '';
 function panelAnim() {
   const out = [];
   out.push(h('div', { class: 'btns' }, h('input', { type: 'search', placeholder: 'Zoek een animatie', value: animFilter, oninput: (e) => { animFilter = e.target.value; renderAnimList(); } }), h('button', { onclick: () => { const l = filtered(); if (l.length) pick(l[Math.floor(Math.random() * l.length)].id); } }, 'Willekeurig')));
-  out.push(h('div', { class: 'chips' }, h('button', { class: 'chip' + (animCat === '' ? ' on' : ''), onclick: () => { animCat = ''; renderPanel(); } }, 'Alles (' + ANIM.ANIMS.length + ')'), ...ANIM.CATEGORIES.map((c) => { const n = ANIM.ANIMS.filter((e) => e.cat === c).length; return n ? h('button', { class: 'chip' + (animCat === c ? ' on' : ''), onclick: () => { animCat = c; renderPanel(); } }, `${c} (${n})`) : null; })));
+  out.push(h('div', { class: 'chips' }, h('button', { class: 'chip' + (animCat === '' ? ' on' : ''), onclick: () => { animCat = ''; renderPanel(); } }, 'Alles (' + ALL.length + ')'), ...ANIM.CATEGORIES.map((c) => { const n = ALL.filter((e) => e.cat === c).length; return n ? h('button', { class: 'chip' + (animCat === c ? ' on' : ''), onclick: () => { animCat = c; renderPanel(); } }, `${c} (${n})`) : null; })));
+  const cur = entry();
+  if (cur.attack === 'aim' || cur.attack === 'shoot' || cur.attack === 'swing') {
+    const list = ANIM.WEAPONS.filter((w) => cur.attack === 'swing' ? w[2] : !w[2]);
+    out.push(row('Wapen', h('select', { onchange: (e) => { S.weapon = e.target.value; evalAnim(); } }, ...list.map(([k, n]) => h('option', { value: k, selected: k === (S.weapon === undefined ? cur.weapon : S.weapon) }, n)))));
+  }
   out.push(h('div', { id: 'animlist' }));
   out.push(h('details', { class: 'nietin' }, h('summary', {}, 'Nog geen animatie in het spel (' + ANIM.NIET_IN_HET_SPEL.length + ')'), h('ul', {}, ...ANIM.NIET_IN_HET_SPEL.map((t) => h('li', {}, t)))));
   queueMicrotask(renderAnimList);
   return out;
 }
-function filtered() { const q = animFilter.trim().toLowerCase(); return ANIM.ANIMS.filter((e) => (!animCat || e.cat === animCat) && (!q || (e.nl + ' ' + e.id + ' ' + e.cat).toLowerCase().includes(q))); }
+function filtered() { const q = animFilter.trim().toLowerCase(); return ALL.filter((e) => (!animCat || e.cat === animCat) && (!q || (e.nl + ' ' + e.id + ' ' + e.cat).toLowerCase().includes(q))); }
 function renderAnimList() {
   const box = $('animlist'); if (!box) return;
   box.replaceChildren(...filtered().map((e) => h('button', { class: 'anim' + (e.id === S.anim ? ' on' : ''), onclick: () => pick(e.id), title: e.bron }, h('b', {}, e.nl), h('span', { class: 'klein' }, e.cat))));
 }
-function pick(id) { S.anim = id; S.t = 0; S.playing = true; syncTimeline(); evalAnim(); renderAnimList(); }
+function pick(id) {
+  S.weapon = undefined; S.anim = id; S.t = 0; S.playing = true;
+  const e = entry();
+  if (e.kind !== 'vehicle') { disposeVehicle(); viewR = 1.1; look(S.cam || 'voor'); showProps(e); }
+  syncTimeline(); evalAnim(); renderAnimList();
+}
 
-function panelVehicles() { return [h('p', { class: 'noot' }, 'Voertuigen en in- en uitstappen volgen in een volgende versie van deze pagina.')]; }
+function panelVehicles() {
+  const out = [];
+  if (!kit) {
+    out.push(h('p', { class: 'noot' }, kitError || 'De voertuigen (de echte modellen en deuren van het spel) worden pas geladen als je ze nodig hebt.'), h('div', { class: 'btns' }, h('button', { onclick: () => { loadKit().then(renderAll).catch(() => {}); } }, 'Voertuigen laden')));
+    return out;
+  }
+  const groups = {};
+  for (const e of kit.list) (groups[e.type] = groups[e.type] || []).push(e);
+  const sel = h('select', { onchange: (e) => { S.veh.key = e.target.value; S.veh.seat = 0; refreshVeh(); } }, ...Object.entries(groups).map(([type, list]) => h('optgroup', { label: type }, ...list.map((e) => h('option', { value: e.key, selected: e.key === S.veh.key }, e.label)))));
+  out.push(row('Voertuig', sel));
+  const cur = kit.list.find((x) => x.key === S.veh.key) || kit.list[0];
+  out.push(row('Plek', h('select', { onchange: (e) => { S.veh.seat = +e.target.value; refreshVeh(); } }, ...kit.VK.SEATS.map((s, i) => h('option', { value: i, selected: i === S.veh.seat }, s.nl)))));
+  const paints = ['wit', 'zwart', 'grijs', 'rood', 'blauw', 'geel', 'groen', 'oranje'];
+  out.push(row('Kleur', h('div', { class: 'sw' }, h('button', { class: 'swatch' + (S.veh.color === '' ? ' on' : ''), title: 'zoals in de winkel', style: { background: typeof cur.color === 'string' ? cur.color : hex6(cur.color) }, onclick: () => { S.veh.color = ''; refreshVeh(); } }), ...paints.map((c) => h('button', { class: 'swatch' + (S.veh.color === c ? ' on' : ''), title: D.colorName(c), style: { background: hex6(D.colorHex(c)) }, onclick: () => { S.veh.color = c; refreshVeh(); } })))));
+  out.push(row('Snelheid', h('input', { type: 'range', min: 0, max: 8, step: 0.5, value: S.veh.speed, oninput: (e) => { S.veh.speed = +e.target.value; $('vsp').textContent = S.veh.speed + ' m/s'; refreshVeh(); } }), h('span', { id: 'vsp', class: 'klein' }, S.veh.speed + ' m/s')));
+  out.push(h('div', { class: 'btns' }, h('button', { onclick: () => pick('voertuig-in') }, 'Instappen'), h('button', { onclick: () => pick('voertuig-uit') }, 'Uitstappen'), h('button', { onclick: () => pick('voertuig-zit') }, 'Zitten en rijden')));
+  out.push(h('p', { class: 'noot' }, 'De keten (naar de deur lopen, deur open, instappen, zitten, deur dicht, en omgekeerd) is de echte code van het spel en duurt daar iets meer dan een seconde: zet de snelheid onderin op 0,25x om hem rustig te bekijken. Een fiets, brommer, boot of helikopter heeft geen portier: daar stapt de speler op of over de rand.'));
+  return out;
+}
+function refreshVeh() { vehCtx = null; vehKey = ''; if (entry().kind === 'vehicle') { S.t = 0; evalAnim(); } renderPanel(); }
+
 
 function panelSave() {
   const out = [];
@@ -336,13 +428,15 @@ $('t-loop').onchange = (e) => { S.loop = e.target.checked; };
 $('t-mirror').onchange = (e) => { S.mirror = e.target.checked; applyMirror(); };
 $('t-follow').onchange = (e) => { S.follow = e.target.checked; };
 function wrapT() { const e = entry(); if (S.t > e.dur) S.t = S.loop || e.loop ? S.t % e.dur : e.dur; }
-const VIEWS = { voor: [3.4, 1.25, 0], achter: [-3.4, 1.25, 0], links: [0, 1.25, -3.4], rechts: [0, 1.25, 3.4], boven: [0.4, 5.2, 0.4] };
-function look(name) { const v = VIEWS[name]; cam.position.set(...v); ctl.target.set(0, 0.9, 0); ctl.update(); }
+const VIEWS = { voor: [1, 0.12, 0], achter: [-1, 0.12, 0], links: [0, 0.12, -1], rechts: [0, 0.12, 1], boven: [0.08, 1, 0.08] };
+// afstand waarop een figuur van 2,1 m (en 1,4 m breed) in beeld past, bij de verhouding van het venster
+function fitDistance() { const tv = Math.tan((cam.fov * Math.PI) / 360), th = tv * cam.aspect; const r = viewR / 1.1; return Math.max(1.12 * r / tv, 0.8 * r / th) * 1.04; }
+function look(name) { const v = VIEWS[name], d = fitDistance() * (name === 'boven' ? 0.9 : 1); const n = new THREE.Vector3(...v).normalize(); ctl.target.set(0, 0.95, 0); cam.position.copy(ctl.target).addScaledVector(n, d); ctl.update(); }
 for (const [id, name] of [['v-voor', 'voor'], ['v-achter', 'achter'], ['v-links', 'links'], ['v-rechts', 'rechts'], ['v-boven', 'boven']]) $(id).onclick = () => look(name);
 $('v-foto').onclick = () => { renderer.render(scene, cam); const a = h('a', { href: canvas.toDataURL('image/png'), download: 'poppetje.png' }); document.body.append(a); a.click(); a.remove(); toast('Schermafbeelding opgeslagen'); };
 
 function size() { const r = $('stagebox').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
-addEventListener('resize', size);
+addEventListener('resize', () => { size(); look(S.cam || 'voor'); });
 
 let last = performance.now();
 function frame(now) {
@@ -363,7 +457,7 @@ function frame(now) {
 try {
   $('opstart').remove();
   size(); look('voor');
-  renderAll(); syncTimeline(); rebuild(true);
+  renderAll(); syncTimeline(); showProps(entry()); rebuild(true);
   requestAnimationFrame(frame);
-  window.__poppetje = { S, M, C, D, driver, ANIM, rebuild, loadCode, fullCode, outfitCode, get person() { return person; }, scene, THREE };
+  window.__poppetje = { S, M, C, D, driver, ANIM, rebuild, pick, look, evalAnim, setWorn, loadCode, fullCode, outfitCode, get person() { return person; }, scene, THREE };
 } catch (e) { window.__poppetjeFout('De pagina kon niet starten.', e); }

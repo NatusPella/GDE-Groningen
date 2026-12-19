@@ -1,13 +1,21 @@
 // De animaties van docs/kleding-poppetje.html (#1151): een lijst met wat het spel écht op de modulaire mens kent (de clips van het pakket, de toestanden van animstate.js, de
-// bovenlijflagen, de aanval-, houding- en voetbalstanden), plus een stuurder die elke animatie op tijd t afspeelt met de echte spelfuncties (animateModular, modularUpper,
-// modularAttackPose, ...). Zonder import: de pagina en de test geven de spelmodules mee (G = { THREE, M: modularpeople, A: animstate, ... }). Zo is dit bestand in node te testen.
+// bovenlijflagen, de aanvallen met wapens, de houdingen van voorbijgangers, de voetbalstanden), plus een stuurder die elke animatie op tijd t afspeelt met de echte spelfuncties
+// (animateModular, modularUpper, applyAttackPose, animatePersonWalk met een houdingsbron, applyFootballPose, ...). Zonder import: de pagina en de test geven de spelmodules mee
+// (G = { THREE, M: modularpeople, A: animstate, MP: models3d_people, F: footballpose, F3: footballpose3d, ... }). Zo is dit bestand in node te testen.
 // Elke animatie heeft `bron`: waar in de code ze vandaan komt (voor docs/KLEDING-POPPETJE.md). Wat het spel niet kent staat in NIET_IN_HET_SPEL (de pagina toont die lijst).
+// Voertuigen en in- en uitstappen staan in poppetje_voertuig.mjs.
 
 export const CATEGORIES = ['Lopen', 'Rust', 'Werk en handelingen', 'Sport', 'Rijden', 'Instappen en uitstappen', 'Gevecht', 'Emotes', 'Overig'];
 
 // Parameters van de toestandsmachine (animstate.js stepAnimState); animateModular leest ze uit ud.qParams.
 export const SP0 = Object.freeze({ speed: 0, dir: 0, turn: 0, grounded: true, vy: 0, jump: false, water: false, climbing: false, seated: false, vehicle: null, cutscene: false, knocked: false, emote: null, crouch: false, interact: null, push: false, talk: false });
-const P = (o) => (t) => o;   // vaste parameters
+
+// De wapens van de speler (models3d_people.js GUN_SPECS): sleutel, naam en of het een slagwapen is. De sleutels zijn die van het spel; de namen zijn algemeen.
+export const WEAPONS = [
+  ['pistol', 'Pistool', false], ['revolver', 'Revolver', false], ['uzi', 'Machinepistool', false], ['shotgun', 'Jachtgeweer (korte loop)', false], ['jachtgeweer', 'Jachtgeweer', false],
+  ['karabijn', 'Karabijn', false], ['mitrailleur', 'Mitrailleur', false], ['dubbelloops', 'Dubbelloops', false], ['waterpistool', 'Waterpistool', false], ['vuurwerk', 'Vuurwerkpijl', false], ['carbidbus', 'Carbidbus', false],
+  ['knuppel', 'Knuppel', true], ['hockeystick', 'Hockeystick', true], ['bezem', 'Bezem', true], ['fietspomp', 'Fietspomp', true], ['klomp', 'Klomp', true], ['polsstok', 'Polsstok', true], ['frituurschep', 'Frituurschep', true],
+];
 
 const E = [];
 const add = (e) => { E.push({ loop: true, dur: 2, ...e }); return e; };
@@ -15,7 +23,7 @@ const add = (e) => { E.push({ loop: true, dur: 2, ...e }); return e; };
 // ---- Lopen -------------------------------------------------------------------------------------------------------------------------------
 add({ id: 'staan', cat: 'Lopen', nl: 'Staan (ademen, even rondkijken)', kind: 'state', speed: () => 0, dur: 3, bron: 'modularpeople.js animateModular, toestand idle, clip Idle' });
 add({ id: 'staan-neutraal', cat: 'Lopen', nl: 'Staan, neutraal', kind: 'state', idleClip: 'Idle_Neutral', speed: () => 0, dur: 3, bron: 'modularpeople.js ud.qIdle = Idle_Neutral (de helft van de voorbijgangers)' });
-add({ id: 'lopen', cat: 'Lopen', nl: 'Lopen', kind: 'state', speed: () => 1.45, dur: 2.7, mirrorOk: true, bron: 'animstate.js locomotion, clip Walk (loopruimte, 1,45 m/s)' });
+add({ id: 'lopen', cat: 'Lopen', nl: 'Lopen', kind: 'state', speed: () => 1.45, dur: 2.7, bron: 'animstate.js locomotion, clip Walk (loopruimte, 1,45 m/s)' });
 add({ id: 'lopen-snel', cat: 'Lopen', nl: 'Stevig doorlopen', kind: 'state', speed: () => 2.9, dur: 2, bron: 'animstate.js locomotion, Walk en Run gemengd (2,9 m/s)' });
 add({ id: 'rennen', cat: 'Lopen', nl: 'Rennen', kind: 'state', speed: () => 4.6, dur: 1.6, bron: 'animstate.js locomotion, clip Run (4,6 m/s)' });
 add({ id: 'sprinten', cat: 'Lopen', nl: 'Sprinten', kind: 'state', speed: () => 7.5, dur: 1.3, bron: 'animstate.js sprint, clip UAL_Sprint_Loop (vanaf 6,5 m/s)' });
@@ -32,7 +40,7 @@ add({ id: 'jog-clip', cat: 'Lopen', nl: 'Joggen (clip van het pakket)', kind: 'c
 add({ id: 'netjes-lopen', cat: 'Lopen', nl: 'Netjes lopen (formeel)', kind: 'clip', clip: 'UAL_Walk_Formal_Loop', bron: 'rig-clip UAL_Walk_Formal_Loop (zit in het pakket; geen toestand die hem kiest)' });
 
 // ---- Rust --------------------------------------------------------------------------------------------------------------------------------
-add({ id: 'zitten', cat: 'Rust', nl: 'Zitten (stoel, bank, kruk, stoeprand)', kind: 'state', params: () => ({ seated: true }), speed: () => 0, setup: 'sit', seat: 'stoel', dur: 3.3, bron: 'animstate.js sit, clip UAL_Sitting_Idle_Loop' });
+add({ id: 'zitten', cat: 'Rust', nl: 'Zitten (stoel, bank, kruk, stoeprand)', kind: 'state', params: () => ({ seated: true }), speed: () => 0, setup: 'sit', seat: 'stoel', dur: 3.3, bron: 'animstate.js sit, clip UAL_Sitting_Idle_Loop (modularpeople.js modularSeatContact voor de zithoogte)' });
 add({ id: 'zitten-praten', cat: 'Rust', nl: 'Zittend praten', kind: 'clip', clip: 'UAL_Sitting_Talking_Loop', seat: 'stoel', dur: 3, bron: 'rig-clip UAL_Sitting_Talking_Loop (animstate.js STATE_CLIPS.sit)' });
 add({ id: 'gaan-zitten', cat: 'Rust', nl: 'Gaan zitten', kind: 'clip', clip: 'UAL_Sitting_Enter', loop: false, seat: 'stoel', dur: 1.5, bron: 'animstate.js enter, clip UAL_Sitting_Enter' });
 add({ id: 'opstaan-stoel', cat: 'Rust', nl: 'Opstaan uit de stoel', kind: 'clip', clip: 'UAL_Sitting_Exit', loop: false, seat: 'stoel', dur: 1.3, bron: 'animstate.js exit, clip UAL_Sitting_Exit' });
@@ -57,92 +65,142 @@ upperBase('carry', { id: 'dragen-lopen', nl: 'Lopen met een last voor de borst',
 add({ id: 'bedienen', cat: 'Werk en handelingen', nl: 'Een deur of knop bedienen', kind: 'state', loop: false, params: () => ({ interact: 'open' }), speed: () => 0, dur: 1.6, bron: 'animstate.js interact, clip UAL_Interact' });
 add({ id: 'interactie-clip', cat: 'Werk en handelingen', nl: 'Bedienen (clip, lus)', kind: 'clip', clip: 'UAL_Interact', dur: 2, bron: 'rig-clip UAL_Interact' });
 add({ id: 'oprapen', cat: 'Werk en handelingen', nl: 'Iets van tafel of grond pakken', kind: 'state', loop: false, params: () => ({ interact: 'pickup' }), speed: () => 0, dur: 1.8, bron: 'animstate.js pickup, clip UAL_PickUp_Table' });
-// de houdingen van voorbijgangers (models3d_people.js modularPoseArms): één hand of twee naar een punt met IK, met een voorwerp erbij
-for (const [id, nl, pose] of [['telefoneren', 'Bellen (telefoon aan het oor)', 'call'], ['appen', 'Op de telefoon kijken', 'phone'], ['horloge', 'Op het horloge kijken', 'horloge'], ['krabben', 'Achter het hoofd krabben', 'krabben'], ['touw', 'Aan een touw trekken', 'haul'], ['boos', 'Boos met de vuist (praten en wijzen)', 'angry'], ['kraam', 'Achter een kraam (verkoper)', 'vendor'], ['gitaar', 'Gitaar spelen (straatmuzikant)', 'muziek'], ['hengelen-zitten', 'Hengelen, zittend', 'fish'], ['hengelen', 'Hengelen, staand', 'hengel'], ['hengel-uitgooien', 'Hengel uitwerpen', 'hengel-uit'], ['hengel-ruk', 'Hengel aanslaan', 'hengel-ruk'], ['hengel-inhalen', 'Vis binnenhalen', 'hengel-haal']]) {
-  add({ id, cat: id.startsWith('hengel') || id === 'gitaar' || id === 'kraam' ? 'Werk en handelingen' : id === 'touw' ? 'Werk en handelingen' : 'Overig', nl, kind: 'pose', pose, speed: () => 0, dur: 4, seat: pose === 'fish' ? 'stoel' : null, bron: 'models3d_people.js modularPoseArms, houding ' + pose });
-}
+// de houdingen van voorbijgangers (models3d_people.js modularPoseArms, via animatePersonWalk en een houdingsbron): één hand of twee naar een punt met IK, met een voorwerp erbij
+const POSES = [
+  ['telefoneren', 'Bellen (telefoon aan het oor)', 'call', 'Werk en handelingen'], ['appen', 'Op de telefoon kijken', 'phone', 'Werk en handelingen'], ['kraam', 'Achter een kraam (verkoper)', 'vendor', 'Werk en handelingen'],
+  ['gitaar', 'Gitaar spelen (straatmuzikant)', 'muziek', 'Werk en handelingen'], ['touw', 'Aan een touw trekken', 'haul', 'Werk en handelingen'],
+  ['hengelen-zitten', 'Hengelen, zittend', 'fish', 'Werk en handelingen'], ['hengelen', 'Hengelen, staand', 'hengel', 'Werk en handelingen'], ['hengel-uitgooien', 'Hengel uitwerpen', 'hengel-uit', 'Werk en handelingen'],
+  ['hengel-ruk', 'Hengel aanslaan', 'hengel-ruk', 'Werk en handelingen'], ['hengel-inhalen', 'Vis binnenhalen', 'hengel-haal', 'Werk en handelingen'],
+  ['horloge', 'Op het horloge kijken', 'horloge', 'Overig'], ['krabben', 'Achter het hoofd krabben', 'krabben', 'Overig'], ['boos', 'Boos met de vuist (en praten)', 'angry', 'Emotes'],
+];
+for (const [id, nl, pose, cat] of POSES) add({ id, cat, nl, kind: 'pose', pose, speed: () => 0, dur: pose.startsWith('hengel-') ? 2.4 : 4, seat: pose === 'fish' ? 'stoel' : null, bron: 'models3d_people.js modularPoseArms, houding ' + pose });
 
 // ---- Gevecht -----------------------------------------------------------------------------------------------------------------------------
-add({ id: 'richten', cat: 'Gevecht', nl: 'Richten met een pistool', kind: 'attack', attack: 'aim', speed: () => 0, dur: 2, bron: 'modularpeople.js modularAttackPose aim, clip UAL_Pistol_Idle_Loop' });
-add({ id: 'schieten', cat: 'Gevecht', nl: 'Schieten (terugslag)', kind: 'attack', attack: 'shoot', speed: () => 0, loop: false, dur: 0.8, bron: 'modularpeople.js modularAttackPose shoot, clip UAL_Pistol_Shoot' });
-add({ id: 'stoot-links', cat: 'Gevecht', nl: 'Stoot (jab)', kind: 'attack', attack: 'jab', speed: () => 0, loop: false, dur: 1, bron: 'modularpeople.js modularAttackPose jab, clip UAL_Punch_Jab' });
-add({ id: 'stoot-rechts', cat: 'Gevecht', nl: 'Stoot (cross) of zwaai met een slagwapen', kind: 'attack', attack: 'cross', speed: () => 0, loop: false, dur: 1.1, bron: 'modularpeople.js modularAttackPose cross, clip UAL_Punch_Cross' });
+add({ id: 'richten', cat: 'Gevecht', nl: 'Richten', kind: 'attack', attack: 'aim', weapon: 'pistol', speed: () => 0, dur: 2, bron: 'models3d_people.js modularAttack (richten: bovenlijflaag aim, clip UAL_Pistol_Idle_Loop)' });
+add({ id: 'schieten', cat: 'Gevecht', nl: 'Schieten (terugslag)', kind: 'attack', attack: 'shoot', weapon: 'pistol', speed: () => 0, loop: false, dur: 1, bron: 'models3d_people.js modularAttack (schot: clip UAL_Pistol_Shoot)' });
+add({ id: 'stoot-links', cat: 'Gevecht', nl: 'Stoot (jab)', kind: 'attack', attack: 'jab', weapon: null, speed: () => 0, loop: false, dur: 0.9, bron: 'modularpeople.js modularAttackPose jab, clip UAL_Punch_Jab' });
+add({ id: 'stoot-rechts', cat: 'Gevecht', nl: 'Stoot (cross)', kind: 'attack', attack: 'cross', weapon: null, speed: () => 0, loop: false, dur: 1, bron: 'modularpeople.js modularAttackPose cross, clip UAL_Punch_Cross' });
+add({ id: 'zwaaien-wapen', cat: 'Gevecht', nl: 'Slaan met een slagwapen', kind: 'attack', attack: 'swing', weapon: 'knuppel', speed: () => 0, loop: false, dur: 1, bron: 'models3d_people.js modularAttack (swing bat, clip UAL_Punch_Cross)' });
 add({ id: 'raak-borst', cat: 'Gevecht', nl: 'Geraakt op de borst', kind: 'clip', clip: 'UAL_Hit_Chest', loop: false, dur: 0.6, bron: 'rig-clip UAL_Hit_Chest' });
 add({ id: 'raak-hoofd', cat: 'Gevecht', nl: 'Geraakt op het hoofd', kind: 'clip', clip: 'UAL_Hit_Head', loop: false, dur: 0.6, bron: 'rig-clip UAL_Hit_Head' });
 add({ id: 'dood', cat: 'Gevecht', nl: 'Neergaan (zonder bloed)', kind: 'clip', clip: 'UAL_Death01', loop: false, dur: 2.6, bron: 'rig-clip UAL_Death01' });
 
 // ---- Emotes ------------------------------------------------------------------------------------------------------------------------------
-add({ id: 'zwaaien', cat: 'Emotes', nl: 'Zwaaien', kind: 'upper', upper: 'wave', speed: () => 0, dur: 2.5, mirrorOk: true, bron: 'animstate.js UPPER_ACTIONS wave, clip Wave op het bovenlijf' });
+add({ id: 'zwaaien', cat: 'Emotes', nl: 'Zwaaien', kind: 'upper', upper: 'wave', speed: () => 0, dur: 2.5, bron: 'animstate.js UPPER_ACTIONS wave, clip Wave op het bovenlijf' });
 add({ id: 'zwaaien-clip', cat: 'Emotes', nl: 'Zwaaien (hele clip)', kind: 'clip', clip: 'Wave', dur: 1.7, bron: 'rig-clip Wave (animstate.js emote)' });
 add({ id: 'dansen', cat: 'Emotes', nl: 'Dansen', kind: 'clip', clip: 'UAL_Dance_Loop', dur: 2, bron: 'rig-clip UAL_Dance_Loop (ook de jubel van voetballers)' });
-add({ id: 'emote-wave', cat: 'Emotes', nl: 'Emote: zwaaien (toestand)', kind: 'state', loop: false, params: () => ({ emote: 'wave' }), speed: () => 0, dur: 2.4, bron: 'animstate.js emote (actoranim.js: wave, cheer en clap spelen allemaal de zwaaiclip)' });
+add({ id: 'emote-wave', cat: 'Emotes', nl: 'Emote (toestand)', kind: 'state', loop: false, params: () => ({ emote: 'wave' }), speed: () => 0, dur: 2.4, bron: 'animstate.js emote (actoranim.js: wave, cheer en clap spelen allemaal de zwaaiclip)' });
 
-// ---- Rijden en zitten in voertuigen (zonder voertuig: alleen de houding; het voertuig staat in 'Instappen en uitstappen') ---------------------------------------------------
-add({ id: 'autorijden', cat: 'Rijden', nl: 'Autorijden (handen aan het stuur)', kind: 'clip', clip: 'UAL_Driving_Loop', dur: 2, bron: 'animstate.js drive, clip UAL_Driving_Loop' });
+// ---- Sport: voetbal (footballpose.js, footballpose3d.js) -----------------------------------------------------------------------------------
+// De basis is de loopcyclus op snelheid (animateModular); daarbovenop de hoeken per bot en de kanteling van het lichaam. De snelheden zijn die waarmee de pagina de toestand toont.
+const FOOT = [
+  ['idle', 'Voetbal: staan', 0], ['jog', 'Voetbal: joggen', 2.8], ['sprint', 'Voetbal: sprinten', 7], ['dribble', 'Voetbal: dribbelen', 2.8], ['pass', 'Voetbal: passen', 2.8], ['shoot', 'Voetbal: schieten', 2.8],
+  ['header', 'Voetbal: koppen', 3], ['tackle', 'Voetbal: tackelen', 6], ['slide', 'Voetbal: glijdende tackle', 6], ['fall', 'Voetbal: vallen', 0], ['keeper_ready', 'Keeper: gereed', 0], ['keeper_dive', 'Keeper: duik', 0],
+  ['celebrate', 'Voetbal: jubelen met de ploeg', 0], ['celebrate_scorer', 'Voetbal: jubelen na een doelpunt', 5], ['embrace', 'Voetbal: omhelzen', 0], ['disappointed', 'Voetbal: teleurgesteld', 0],
+];
+export const FOOT_ONCE = new Set(['pass', 'shoot', 'header', 'tackle', 'slide', 'fall', 'keeper_dive']);
+for (const [st, nl, sp] of FOOT) add({ id: 'voetbal-' + st, cat: 'Sport', nl, kind: 'football', fstate: st, speed: () => sp, loop: !FOOT_ONCE.has(st), dur: FOOT_ONCE.has(st) ? 1.6 : 2.4, bron: 'footballpose.js toestand ' + st + ' (footballpose3d.js applyBones en applyBody)' });
+add({ id: 'padel-slag', cat: 'Sport', nl: 'Padel: slag (de stootclip)', kind: 'attack', attack: 'cross', weapon: null, speed: () => 0, loop: false, dur: 1, bron: 'padel.js modularAttackPose cross (er is geen eigen padelclip)' });
 
-// ---- Sport -------------------------------------------------------------------------------------------------------------------------------
+// ---- Rijden en zitten in voertuigen (met een voertuig: zie poppetje_voertuig.mjs) ------------------------------------------------------------------------
+add({ id: 'autorijden', cat: 'Rijden', nl: 'Autorijden (clip, zonder voertuig)', kind: 'clip', clip: 'UAL_Driving_Loop', dur: 2, bron: 'animstate.js drive, clip UAL_Driving_Loop' });
 
 export const ANIMS = E;
 
 // Wat het spel op de modulaire mens (nog) niet kent; de pagina toont dit eerlijk. Elke regel is gecontroleerd in de code (zie docs/KLEDING-POPPETJE.md).
 export const NIET_IN_HET_SPEL = [
-  'Bidden en knielen', 'Bukken en kruipen onder iets door (alleen hurken en sluipen)', 'Dekking zoeken achter een muur', 'Handen omhoog en handboeien om', 'Reanimeren en eerste hulp',
-  'Schilderen, fotograferen en muziek maken op een ander instrument dan de gitaar', 'Een hond uitlaten', 'Boeren: zaaien, maaien, ploegen en melken (de bijbaan werkt met rekwisieten en een basishouding)',
-  'Koken, afrekenen aan de kassa, achter de balie werken, schoonmaken', 'Tennis, golf en hardlopen als eigen slagen (golf en padel gebruiken de stootclip)', 'Skaten op een eigen skate-animatie', 'Slapen in een bed',
-  'Boos, bang, rouwen en juichen als eigen emotie (de emote speelt altijd de zwaaiclip)',
+  'Bidden en knielen', 'Kruipen en onder iets doorkruipen (alleen hurken en sluipen)', 'Dekking zoeken achter een muur', 'Handen omhoog en handboeien om', 'Reanimeren en eerste hulp',
+  'Schilderen, fotograferen en een ander instrument dan de gitaar bespelen', 'Een hond uitlaten (de riem hangt aan het oude model)', 'Boeren: zaaien, maaien, ploegen en melken (de bijbaan werkt met rekwisieten en een basishouding)',
+  'Koken, afrekenen aan de kassa, achter de balie werken, schoonmaken', 'Tennis, golf, hardlopen en skaten als eigen slagen of eigen animatie', 'Slapen in een bed',
+  'Boos, bang, rouwen en juichen als eigen emotie (de emote speelt altijd de zwaaiclip)', 'Wijzen, schouderophalen, knikken en klappen (alleen in cutscenes van het oude model)',
 ];
 
 // ---- de stuurder ---------------------------------------------------------------------------------------------------------------------------
-// G = { THREE, M, A, F? }: de spelmodules. mesh = een modulaire mens (buildModularFromAppearance). Elke animatie is een zuivere functie van de tijd: terugspoelen speelt vanaf 0 opnieuw.
+// G = { THREE, M, A, MP?, F?, F3? }: de spelmodules. mesh = een modulaire mens (buildModularFromAppearance). Elke animatie is een zuivere functie van de tijd: terugspoelen speelt vanaf 0 opnieuw.
 export function makeDriver(G) {
   const { M, A } = G;
-  const FIXED_DT = 1 / 30;
+  const FIXED_DT = 1 / 30, SEAT_TOP = 0.46;
   const st = new WeakMap();
+  const realNow = typeof performance !== 'undefined' ? performance.now.bind(performance) : () => 0;
+  // sommige spelfuncties lezen performance.now (de houdingen van voorbijgangers): tijdens een stap loopt die klok mee met de animatie, zodat terugspoelen klopt
+  const withClock = (tSec, fn) => { if (typeof performance === 'undefined') return fn(); performance.now = () => 1e6 + tSec * 1000; try { return fn(); } finally { performance.now = realNow; } };
   function restPose(mesh) {
     const ud = mesh.userData, rig = ud.qRig;
     rig.man.bones.forEach((b, i) => { ud.qBones[i].quaternion.fromArray(b.quat); ud.qBones[i].position.fromArray(b.pos); });
   }
-  function reset(mesh, entry) {
+  function reset(mesh, entry, opts) {
     const ud = mesh.userData;
     restPose(mesh);
+    if (G.MP) { G.MP.unregisterPoseSource(ud.lookSeed); G.MP.setHeldWeapon(mesh, null); }
+    ud.qPosed = null; ud.qPoseP = null; ud.qPoseName = null; ud.qPoseStart = undefined; ud.qFid = null; ud.qFidGaze = 0;
     ud.qSM = A.createAnimState(entry.start || 'idle');
     ud.qState = { t: 0, phase: 0, walk: 0, run: 0, gaze: 0 };
     ud.qParams = null; ud.qBlendFrom = null; ud.qLod = 0; ud.animOffset = 0; ud.gazeT = 0; ud.qIdle = entry.idleClip && ud.qRig.clips[entry.idleClip] ? entry.idleClip : 'Idle';
-    ud.crouch = false; ud.qCarry = null; ud.qInSeat = false; ud.qStoop = ud.qStoop || 0;
+    ud.crouch = false; ud.qCarry = null; ud.qInSeat = false;
     if (entry.setup) { const s = { crouch: 'crouch', push: 'push', climb: 'climb', swim: 'swim', sit: 'sit' }[entry.setup]; if (s) M.modularSetState(mesh, s); }
     if (ud.qProps) for (const k in ud.qProps) ud.qProps[k].visible = false;
+    mesh.rotation.set(0, 0, 0);
     mesh.updateMatrixWorld(true);
   }
+  // de plaats van de mens: op de vloer, of op een zitting (de zitting is 0,46 m hoog)
+  function place(mesh, entry) { mesh.position.set(0, entry.seat ? SEAT_TOP - M.modularSeatContact(mesh) : 0, 0); mesh.rotation.set(0, 0, 0); }
   // één stap van dt seconden op tijd t
-  function step(mesh, entry, t, dt) {
-    const ud = mesh.userData;
-    const k = entry.kind;
+  function step(mesh, entry, t, dt, opts) {
+    const ud = mesh.userData, k = entry.kind;
+    place(mesh, entry);
     if (k === 'clip') {
       const c = ud.qRig.clips[entry.clip], u = entry.loop ? (t / c.dur) % 1 : Math.min(0.999, t / c.dur);
       M.poseModularClip(mesh, entry.clip, u);
       return;
     }
-    const p = { ...SP0, ...(entry.params ? entry.params(t) : null) };
-    ud.qParams = p;
-    if (entry.attack || entry.upper || entry.pose) ud.qParams = { ...SP0, ...(entry.pose === 'fish' ? { seated: true } : null) };
-    if (entry.kind === 'state' && entry.setup === 'crouch') ud.crouch = true;
+    ud.qParams = { ...SP0, ...(entry.params ? entry.params(t) : null) };
     const speed = entry.speed ? entry.speed(t) : 0;
-    if (entry.upper) { if (entry.carry) M.modularCarry(mesh, entry.carry); else M.modularUpper(mesh, entry.upper, 0.15); }
+    if (k === 'pose') {
+      if (!G.MP) return;
+      ud.qParams = null;
+      G.MP.registerPoseSource(ud.lookSeed, { state: 'alive', pose: entry.pose });
+      withClock(t, () => G.MP.animatePersonWalk(mesh, 0, dt));
+      mesh.updateMatrixWorld(true);
+      return;
+    }
+    if (entry.setup === 'crouch') ud.crouch = true;
+    if (k === 'upper') { if (entry.carry) M.modularCarry(mesh, entry.carry); else M.modularUpper(mesh, entry.upper, 0.15); }
+    if (k === 'attack' && G.MP) {
+      const w = opts && opts.weapon !== undefined ? opts.weapon : entry.weapon;
+      const melee = WEAPONS.find((x) => x[0] === w && x[2]);
+      G.MP.setHeldWeapon(mesh, w);
+      if (entry.attack === 'aim') M.modularUpper(mesh, 'aim', 0.15);   // de laag wordt in animateModular toegepast: eerst vragen
+      M.animateModular(mesh, 0, dt);
+      mesh.updateMatrixWorld(true);
+      const now = t;
+      if (entry.attack === 'aim') G.MP.applyAttackPose(mesh, null, now, true);
+      else if (entry.attack === 'shoot') G.MP.applyAttackPose(mesh, { type: 'muzzle', start: 0, weapon: w || 'pistol' }, now, false);
+      else if (entry.attack === 'swing') G.MP.applyAttackPose(mesh, { type: 'melee', start: 0, swing: 'bat', side: 1 }, now, false);
+      else M.modularAttackPose(mesh, entry.attack, Math.min(0.999, t / entry.dur), 1);
+      mesh.updateMatrixWorld(true);
+      if (melee && entry.attack === 'aim') { /* een slagwapen houdt de hand dicht; het richten is voor vuurwapens */ }
+      return;
+    }
+    if (k === 'football' && G.F && G.F3) {
+      M.animateModular(mesh, speed, dt);
+      mesh.updateMatrixWorld(true);
+      const pose = G.F.poseAt(entry.fstate, t);
+      G.F3.applyBones(mesh, { pose }, G.F.DURATION[entry.fstate] ? 1 : Math.min(1, t / 0.15));
+      G.F3.applyBody(mesh, { pose }, 1);
+      mesh.updateMatrixWorld(true);
+      return;
+    }
     M.animateModular(mesh, speed, dt);
     mesh.updateMatrixWorld(true);
-    if (entry.attack) {
-      const c = ud.qRig.clips[{ aim: 'UAL_Pistol_Idle_Loop', shoot: 'UAL_Pistol_Shoot', jab: 'UAL_Punch_Jab', cross: 'UAL_Punch_Cross' }[entry.attack]];
-      M.modularAttackPose(mesh, entry.attack, Math.min(0.999, t / (entry.dur || c.dur)), 1);
-    }
-    if (entry.pose && G.poseArms) { mesh.updateMatrixWorld(true); G.poseArms(mesh, entry.pose, 1, t); mesh.updateMatrixWorld(true); }
   }
   // zet de mens op tijd t (seconden) van de animatie; spoelt zo nodig terug door opnieuw te beginnen
-  function pose(mesh, entry, t) {
+  function pose(mesh, entry, t, opts = null) {
     let s = st.get(mesh);
-    if (!s || s.entry !== entry || t < s.t - 1e-6) { reset(mesh, entry); s = { entry, t: 0 }; st.set(mesh, s); step(mesh, entry, 0, 0); }
-    while (s.t + FIXED_DT <= t + 1e-9) { s.t += FIXED_DT; step(mesh, entry, s.t, FIXED_DT); }
-    if (t - s.t > 1e-6) { const d = t - s.t; s.t = t; step(mesh, entry, t, d); }
+    const key = opts && opts.weapon !== undefined ? String(opts.weapon) : '';
+    if (!s || s.entry !== entry || s.key !== key || t < s.t - 1e-6) { reset(mesh, entry, opts); s = { entry, key, t: 0 }; st.set(mesh, s); step(mesh, entry, 0, 0, opts); }
+    while (s.t + FIXED_DT <= t + 1e-9) { s.t += FIXED_DT; step(mesh, entry, s.t, FIXED_DT, opts); }
+    if (t - s.t > 1e-6) { const d = t - s.t; s.t = t; step(mesh, entry, t, d, opts); }
     mesh.updateMatrixWorld(true);
   }
-  return { pose, reset, step };
+  return { pose, reset, step, withClock };
 }

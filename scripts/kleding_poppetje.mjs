@@ -15,7 +15,7 @@ const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const jsonScript = (id, data) => `<script type="application/json" id="${id}">${JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
 
 // de ingangen: de modulaire mens met de kleding, de catalogus, de beloningen en (lazy geladen, later) de voertuigen
-export const ENTRIES = ['modularpeople.js', 'clothing.js', 'collectrewards.js', 'outfitdetail.js'];
+export const ENTRIES = ['modularpeople.js', 'clothing.js', 'collectrewards.js', 'outfitdetail.js', 'models3d_people.js', 'footballpose.js', 'footballpose3d.js', 'seating3d.js', 'vehicledoors3d.js', 'models3d_vehicles.js', 'instapketen.js', 'shopdata.js', 'garagepics.js', 'vehicleregister.js'];
 
 const CSS = `*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#22262c;color:#e8e6e0;display:grid;grid-template-columns:400px 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"head head" "side stage" "side time";height:100vh;overflow:hidden}
 header{grid-area:head;padding:6px 14px;background:#1a1d22;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:16px;margin:0}header .voorbeeld{font-size:12px;color:#e0c06a}small,.klein{font-size:11px;color:#9aa}
@@ -35,6 +35,7 @@ h3{font-size:14px;margin:14px 0 6px;color:#cfd8dc}h4{font-size:12px;margin:8px 0
 .noot{background:#1e2227;border-radius:6px;padding:6px 8px;font-size:12px;color:#aeb4ba}.nietin{margin-top:12px;font-size:12px;color:#aeb4ba}.nietin ul{padding-left:18px;margin:4px 0}
 .fb{display:flex;gap:4px;flex-wrap:wrap}.fb input{flex:1;min-width:90px;padding:3px 6px;font-size:12px}.fbb{padding:2px 7px;border:0;border-radius:5px;background:#3a4049;color:#e8e6e0;cursor:pointer;font-size:12px}.fbb.goed.on{background:#3d8f5a}.fbb.aanpassen.on{background:#b88a2a}.fbb.weg.on{background:#a94a3f}
 textarea{width:100%;font:12px ui-monospace,monospace}.favs{display:grid;gap:3px;margin-top:6px}.fav{display:flex;gap:3px}.fav button:first-child{flex:1;text-align:left;padding:5px 8px;border:0;border-radius:6px;background:#323841;color:#e8e6e0;cursor:pointer}.fav .x{border:0;border-radius:6px;background:#4a3a3a;color:#e8e6e0;cursor:pointer}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto 46vh minmax(0,1fr) auto;grid-template-areas:"head" "stage" "side" "time"}aside{border-right:0}.row{grid-template-columns:84px 1fr}}
 #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#3d6f55;color:#fff;padding:7px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
 #opstart,#opstartfout{position:fixed;inset:60px 0 auto 0;text-align:center;padding:20px;color:#cfd8dc}#opstartfout{color:#ff9a8a;background:#2c2024}`;
 
@@ -57,7 +58,7 @@ export function poppetjeHtml() {
   for (const r of ['man', 'vrouw']) {
     rigs[r] = { json: JSON.parse(read(path.join(ROOT, 'game', 'models', 'mensen', `${r}.json`))), bin: fs.readFileSync(path.join(ROOT, 'game', 'models', 'mensen', `${r}.bin`)).toString('base64') };
   }
-  const app = { 'app.js': read(path.join(LIB, 'poppetje_app.js')), 'anim.js': read(path.join(LIB, 'poppetje_anim.mjs')) };
+  const app = { 'app.js': read(path.join(LIB, 'poppetje_app.js')), 'anim.js': read(path.join(LIB, 'poppetje_anim.mjs')), 'voertuig.js': read(path.join(LIB, 'poppetje_voertuig.mjs')) };
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Poppetjesmaker: kleding en animaties</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${CSS}</style></head><body>
