@@ -718,6 +718,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4, true));
   g.setIndex(new THREE.BufferAttribute(I, 1));
   markShared(g);
+  g.userData.wearVerts = wear.reduce((a, w) => a + w.pos.length / 3, 0);   // de kledingdelen staan achteraan: staart en lang haar staan er direct voor
   g.userData.personRefs = 0;
   rig.geoCache.set(key, g);
   if (rig.geoCache.size > GEO_CACHE_MAX) {

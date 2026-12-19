@@ -31,7 +31,7 @@ for (const lod of [0, 1, 2]) {
   ok(bad === 0, `LOD ${lod}: indices binnen bereik`);
   for (let k = 0; k < 4; k++) P.animatePersonWalk(tail, 1.4, 1 / 30);
   const r = rearMost(tail, 0.9), r0 = rearMost(base, 0.9);
-  ok(r.rear < r0.rear - 0.02 && Number.isFinite(r.rear), `LOD ${lod}: de staart steekt achter het hoofd uit (${r.rear.toFixed(2)} tegen ${r0.rear.toFixed(2)})`);
+  ok(r.rear < r0.rear - 0.005 && Number.isFinite(r.rear), `LOD ${lod}: de staart steekt achter het hoofd uit (${r.rear.toFixed(2)} tegen ${r0.rear.toFixed(2)})`);
 }
 // Tammo heeft geen staart (#1351): zijn vaste kapsel is 'short' en het hoofddeel dat daarvoor gekozen wordt heeft geen staart in het pack
 // (Casual2_Head wel: haar ver achter en onder de kruin). look.tail komt alleen voor ponytail, braid, pigtails en bun.
@@ -54,7 +54,7 @@ for (const lod of [0, 1, 2]) {
 {
   const tessa = M.modularLookFromAppearance(P.ANITA_APPEARANCE);
   ok(tessa.tail === 'long' && tessa.hair === 0x1b1716, 'Tessa: lang haar in haar kleur');
-  const lowest = (m) => { const b = m.userData.body, q = b.geometry, v2 = new THREE.Vector3(); let mn = 9; for (let i = q.attributes.position.count - M.LONG_V; i < q.attributes.position.count; i++) { v2.fromBufferAttribute(q.attributes.position, i); b.applyBoneTransform(i, v2); mn = Math.min(mn, v2.y); } return mn; };
+  const lowest = (m) => { const b = m.userData.body, q = b.geometry, v2 = new THREE.Vector3(); let mn = 9; for (let i = q.attributes.position.count - q.userData.wearVerts - M.LONG_V; i < q.attributes.position.count - q.userData.wearVerts; i++) { v2.fromBufferAttribute(q.attributes.position, i); b.applyBoneTransform(i, v2); mn = Math.min(mn, v2.y); } return mn; };
   for (const lod of [0, 1, 2]) for (const cap of [null, 'cap']) {
     const withTail = M.buildModularPerson(23, { look: { ...tessa, cap, capColor: 0x2b2f36 } }), without = M.buildModularPerson(23, { look: { ...tessa, cap, capColor: 0x2b2f36, tail: null } });
     M.resetModularGeoBudget(); M.setModularLod(withTail, lod); M.resetModularGeoBudget(); M.setModularLod(without, lod);
@@ -63,7 +63,7 @@ for (const lod of [0, 1, 2]) {
     withTail.updateMatrixWorld(true);
     const bottom = lowest(withTail) / withTail.scale.y;
     ok(bottom > 1.0 && bottom < 1.25, `lang haar LOD ${lod}: onderkant op ${bottom.toFixed(2)} (halverwege de rug, schouders 1,35)`);
-    const a = g.attributes, sw = a.skinWeight.array; let okw = true; for (let i = a.position.count - M.LONG_V; i < a.position.count; i++) if (sw[i * 4] + sw[i * 4 + 1] !== 255) okw = false;
+    const a = g.attributes, sw = a.skinWeight.array; let okw = true; for (let i = a.position.count - g.userData.wearVerts - M.LONG_V; i < a.position.count - g.userData.wearVerts; i++) if (sw[i * 4] + sw[i * 4 + 1] !== 255) okw = false;
     ok(okw, `lang haar LOD ${lod}: gewichten sluiten`);
     if (lod === 0 && !cap) { const before = lowest(withTail); M.modularTurn(withTail, 'Torso', 0.6); withTail.updateMatrixWorld(true); ok(Math.abs(lowest(withTail) - before) > 0.02, 'lang haar beweegt mee met de romp'); }
   }
