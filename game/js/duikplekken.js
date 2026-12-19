@@ -15,7 +15,7 @@ export const VONDSTEN = [
   { id: 'fietsbel', naam: 'Fietsbel', tekst: 'Hij rinkelt nog, onder water, heel zacht.' },
   { id: 'kistje', naam: 'Blikken kistje', tekst: 'Er zit een kaart in van een schat die al lang is opgegraven.' },
   { id: 'anker', naam: 'Klein anker', tekst: 'Van een roeiboot die nooit is teruggekomen.' },
-  { id: 'schaats', naam: 'Roestige schaats', tekst: 'Uit een andere tijd, toen het hier nog dik ijs was. Dat zegt het verhaal.' },
+  { id: 'zwemband', naam: 'Oude zwemband', tekst: 'Geel met een eend erop. Iemand heeft hier ooit een zomer lang gelachen.' },
   { id: 'theepot', naam: 'Theepot', tekst: 'Geen barst in. Je ruikt de thee bijna.' },
   { id: 'kompas', naam: 'Kompas van koper', tekst: 'De naald wijst nog steeds naar het noorden, koppig.' },
   { id: 'hoed', naam: 'Strohoed', tekst: 'Een zomerhoed, helemaal gaaf. Hij past je ineens wel.' },
