@@ -11,7 +11,7 @@ const EDGES_PER_STEP = 40000;
 // Onderdoor-hapering (playtest 19-12): een vaste stap van 250 wegen kostte 30 tot 105 ms als de doorsteektoets (throughOf) zijn geheugen kwijt was,
 // en de componentenstappen liepen in één keer over 120.000 knopen. Met h.now (de klok van de aanroeper) yieldt de bouw ook zodra een stap
 // STEP_MS duurt; zonder h.now blijven de vaste stappen. Zelfde graaf: een yield verandert niets aan de uitkomst (pathgraphbuild_test).
-export const STEP_MS = 2;
+const STEP_MS = 2;
 const CLOCK_EVERY = 8; // wegen (en x 512 knopen of kanten) tussen twee klokvragen
 
 export function* graphBuildSteps(graphRoads, h) {
