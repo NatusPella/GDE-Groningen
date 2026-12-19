@@ -16,7 +16,7 @@ import { frameBudget, SYS } from './framebudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
 import { tickOvHint } from './ovhintlive.js';
-import { laadBlokkade, wachtRegel } from './samenlaadsync.js'; import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
+import { laadBlokkade, wachtRegel, openingVoorIedereenOver } from './multiplayerloadsync.js'; import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
 import { startMeerijden } from './reisrit.js';
 import { FLAGS } from './devflags.js';
 import { setMeetHook } from './namecard.js';
@@ -407,6 +407,11 @@ const GOALS = {
       }) : [];
       document.body.classList.toggle('opening-wacht', openingCover({ phase: b.phase, sinceStartS: b.startAt == null ? null : (performance.now() - b.startAt) / 1000,
         sincePlayS: b.playAt == null ? null : (performance.now() - b.playAt) / 1000, filmOn: isCinematicActive(), blockers: wachtOp }));
+      // Opening overslaan per speler (wachtkamer, #1709): een gast die het koos ziet zijn eigen kopie niet; de host speelt hem pas niet als ook alle anderen overslaan
+      if (b.phase === 'wait' && gestart) {
+        const allen = ln && ln.role === 'host' && ln.laadSync && openingVoorIedereenOver(ln.laadSync, [{ slot: 0, verbinding: 'ok' }, ...(world.coopRoster || []).filter((r) => r.slot >= 1)]);
+        if (world.coopRole === 'client' && world.coopOpeningOverslaan || allen) { openingFinish(b); return true; }
+      }
       if (b.phase === 'wait') {
         // #986: de opening is de eerste film na het laadscherm; de vlucht-in van de spelstart houdt hem niet tegen
         // (openingstart.js). De reden van het wachten staat in de waarschuwing, zodat een vastloper zegt waarop hij wacht.

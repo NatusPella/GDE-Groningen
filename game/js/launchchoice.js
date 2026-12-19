@@ -144,10 +144,11 @@ export async function askLaunchChoice(deps) {
         rol = typeof keuze === 'string' ? keuze : rolVanKeuze(keuze);
         // Pas NA het kiezen van host of join komt het savegame; Terug daar brengt je naar de Serverbrowser, niet naar het hoofdmenu.
         if (deps.opslag && !(await deps.opslag(rol, keuze))) continue;
+        // #1709: de wachtkamer vóór het laden (multiplayerprelobbyui.js) kan false geven (Terug, de host viel weg): dan opnieuw de Serverbrowser. Een oude aanroeper geeft niets terug en gaat door.
+        if (deps.samen && (await deps.samen(rol, typeof keuze === 'string' ? null : keuze)) === false) continue;
         break;
       }
       if (!keuze) continue;
-      deps.samen(rol, typeof keuze === 'string' ? null : keuze);
       if (deps.bewaarRol) deps.bewaarRol(rol); // pas na een gelukte keuze: Terug verandert de voorselectie niet
     }
     deps.bewaar(modus);

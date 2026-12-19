@@ -70,6 +70,10 @@ const TIP_MS = 3800;
 let fakeTimer = 0;
 let lastPaintAt = 0;
 let progress = 0;
+// #1709: de wachtkamer vóór het laden (multiplayerprelobbyui.js) meldt de voortgang van deze speler aan de anderen
+let voortgangHaak = null;
+export const zetVoortgangHaak = (f) => { voortgangHaak = typeof f === 'function' ? f : null; };
+export const bootVoortgang = () => progress;
 let shown = 0;
 let bootStatusLocked = false;
 // The plan of the boot bar (opdracht 21-11): every step of the start with its weight, set by main.js
@@ -151,6 +155,7 @@ export function setBootStep(id, frac = 0) {
   const p = bootProgress(plan, id, frac);
   if (!plan.steps.some((st) => st.id === id)) return progress;
   progress = Math.max(progress, p);
+  if (voortgangHaak) { try { voortgangHaak(Math.round(progress * 100)); } catch (e) { console.warn('voortgangHaak', e); } }
   stepId = id;
   // the measurement of the start (?laadstappen, the perf scripts): when every step was reported
   const marks = window.__loadMarks;

@@ -5,7 +5,7 @@
 // gewone spelstart ('start', prioriteit 3) hem niet: de opening (prioriteit 4) neemt hem over, en
 // cinematics.js speelt die vlucht-in niet eens meer als de opening aan de beurt is.
 
-import { LAAD_REDEN } from './samenlaadsync.js';
+import { LAAD_REDEN } from './multiplayerloadsync.js';
 
 // Elke reden waarom de opening nu nog niet kan beginnen (leeg = klaar). De namen staan in de
 // waarschuwing van story.js, zodat een vastloper zegt waar hij op wacht.
@@ -21,9 +21,9 @@ export function groepInSpel(world, opts = {}) {
   return !!(w && (w.val || w.verbindt || w.overname || w.solo || w.aansluit || (w.nieuw && w.nieuw.bezig)));
 }
 // De reden die een host met medespelers houdt, als vaste tekst: story.js en de test herkennen hem hieraan.
-// #1711: een groep die samen start wacht tot iedereen zijn wereld geladen heeft (samenlaadsync.js, begrensd), zodat niemand de eerste scène mist.
+// #1711: een groep die samen start wacht tot iedereen zijn wereld geladen heeft (multiplayerloadsync.js, begrensd), zodat niemand de eerste scène mist.
 // Gast en host starten de opening dus samen; een late aansluiter of wie wegvalt houdt niets tegen. Overslaan blijft per speler.
-export { LAAD_REDEN } from './samenlaadsync.js';
+export { LAAD_REDEN } from './multiplayerloadsync.js';
 export const GROEP_REDEN = 'medespelers in jouw spel (de opening is alleen voor wie hem zelf start)';
 export function openingBlockers(s) {
   const out = [];

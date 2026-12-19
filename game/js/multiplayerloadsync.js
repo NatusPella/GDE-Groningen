@@ -30,13 +30,15 @@ export function maakLaadSync({ timeoutS = LAAD_WACHT_S } = {}) {
     voegToe(slot, naam = '', { geladen = false } = {}) {
       const s = get(slot);
       if (s) { s.weg = false; if (naam) s.naam = naam; return s; }
-      const nieuw = { naam, pct: geladen ? 100 : 0, geladen, laat: begonnen != null, weg: false };
+      const nieuw = { naam, pct: geladen ? 100 : 0, geladen, laat: begonnen != null, weg: false, oo: false };
       spelers.set(slot, nieuw); return nieuw;
     },
     // Een speler valt weg (of wordt verwijderd): hij telt niet mee in het wachten. Komt hij terug (zelfde plek), dan telt hij weer, maar als laat.
     valtWeg(slot) { const s = get(slot); if (s) s.weg = true; },
     terug(slot) { const s = get(slot); if (s) { s.weg = false; if (begonnen != null && !s.geladen) s.laat = true; } },
     verwijder(slot) { spelers.delete(slot); },
+    // Opening overslaan (per speler, de knop in de wachtkamer): wie hem overslaat wordt niet afgewacht en ziet hem niet.
+    slaOver(slot, aan) { const s = get(slot); if (!s) return false; s.oo = !!aan; return true; },
     voortgang(slot, pct) { const s = get(slot); if (!s) return false; s.pct = Math.max(s.pct, schoonPct(pct)); return true; }, // 100% is nog niet 'geladen': dat zegt de speler zelf, als zijn wereld speelbaar is
     geladen(slot) { const s = get(slot); if (!s) return false; s.geladen = true; s.pct = 100; return true; },
     // Verwerk een binnenkomend bericht van een speler.
@@ -50,7 +52,7 @@ export function maakLaadSync({ timeoutS = LAAD_WACHT_S } = {}) {
     // De stand op dit moment: klaar (iedereen geladen of de tijd is om), de reden en wie er nog laadt.
     stand(nuS) {
       const wachtOp = [];
-      for (const [slot, s] of spelers) if (!s.weg && !s.laat && !s.geladen) wachtOp.push({ slot, naam: s.naam, pct: s.pct });
+      for (const [slot, s] of spelers) if (!s.weg && !s.laat && !s.geladen && !s.oo) wachtOp.push({ slot, naam: s.naam, pct: s.pct });
       if (begonnen == null) return { klaar: wachtOp.length === 0, reden: wachtOp.length ? 'wachten' : 'allen', wachtOp, verstreken: 0 };
       const verstreken = Math.max(0, nuS - begonnen);
       if (!wachtOp.length) return { klaar: true, reden: 'allen', wachtOp, verstreken };
@@ -96,4 +98,13 @@ export function laadBlokkade(sync, spelerslijst, nuS) {
   sync.begin(nuS);
   const stand = sync.stand(nuS);
   return { blockers: stand.klaar ? [] : [LAAD_REDEN], stand };
+}
+
+// Slaat iedere speler die er nu is de opening over (de host telt mee)? Dan speelt hij voor niemand: een scène is van de groep, dus alleen
+// als niemand hem wil zien. Eén speler die hem overslaat krijgt hem niet te zien (gast: zijn eigen kopie; host: Spatie), de rest wel.
+export function openingVoorIedereenOver(sync, spelerslijst) {
+  if (!sync) return false;
+  const slots = (spelerslijst || []).filter((r) => r && r.verbinding !== 'lost').map((r) => r.slot);
+  if (!slots.length) return false;
+  return slots.every((slot) => { const s = sync.spelers.get(slot); return !!(s && s.oo); });
 }

@@ -76,7 +76,7 @@ export class HostHub {
     return { ok: true, openbaar: true, naam: r.naam, id: this.id };
   }
 
-  // De wachtkamer voor het laden (#1709, samenvoorlobby.js): deze hub bestond al zonder wereld. Zodra de wereld er is, neemt startHost hem over
+  // De wachtkamer voor het laden (#1709, multiplayerprelobby.js): deze hub bestond al zonder wereld. Zodra de wereld er is, neemt startHost hem over
   // met zijn echte `sim` en terugroepers; de sessie (id, hostsleutel, plekken, tokens, openbare regel) blijft dezelfde, dus een gast die al
   // binnen is hoeft niet opnieuw te joinen: zijn bestaande transport hervat met hetzelfde token (accept: `old.rebind`). seed, info en caps blijven
   // die van de wachtkamer (de sessies hebben ze bij het welkom al gebruikt). Elke gast die al een plek heeft, krijgt nu zijn onJoin (zijn figuur

@@ -14,13 +14,13 @@
 //
 // Protocol (achterwaarts consistent): één bericht per richting, met een versieveld `v`. Een oudere ontvanger kent de 'k' niet en negeert het;
 // de sessie zelf (HELLO, WELKOM, lijst) is ongewijzigd.
-//   gast -> hub : { k:'vlzet', v, ready?, sg?, niv? } { k:'vlstart', v } plus { k:'laadvoortgang' } en { k:'geladen' } (samenlaadsync.js)
+//   gast -> hub : { k:'vlzet', v, ready?, sg?, niv? } { k:'vlstart', v } plus { k:'laadvoortgang' } en { k:'geladen' } (multiplayerloadsync.js)
 //   hub  -> allen: { k:'vlstaat', v, fase, rev, sp:[{ s, r, p, g, sg, n }], wacht:[namen], ... }
 import { HostHub } from './net/hub.js';
 import { ClientSession } from './net/session.js';
 import { lijst, zetAvatar } from './coopplayers.js';
 import { schoonNiveau } from './net/serverlijst.js';
-import { maakLaadSync, geladenEvent, voortgangEvent, wachtRegel } from './samenlaadsync.js';
+import { maakLaadSync, geladenEvent, voortgangEvent, wachtRegel } from './multiplayerloadsync.js';
 
 const VL_V = 1;
 export const FASE = Object.freeze({ WACHT: 'wachtkamer', LADEN: 'laden', SPELEN: 'spelen', GESTOPT: 'gestopt' });
@@ -32,7 +32,7 @@ export const schoonSavegame = (x) => {
   return typeof x === 'string' && /^[a-z0-9_-]{1,24}$/i.test(x) ? x : null;
 };
 
-const leegSpeler = () => ({ ready: false, sg: null, niv: null });
+const leegSpeler = () => ({ ready: false, sg: null, niv: null, oo: false });
 const lege = { naam: '' };
 // Een sim zonder wereld: de sessie stuurt snapshots met alleen lege lijsten (gasten tekenen die niet; hun wereld bestaat nog niet).
 const leegeSim = () => ({
@@ -66,7 +66,7 @@ export function maakVoorLobby(cfg) {
   // De staat voor iedereen: compact (MAX_JSON van de codec is 2048 bytes; met 16 spelers is dit ruim binnen het budget).
   function staatEvent() {
     const sp = verbonden().map((r) => { const e = eigen.get(r.slot) || lege, s = sync.spelers.get(r.slot);
-      return { s: r.slot, r: e.ready ? 1 : 0, p: s ? s.pct : 0, g: s && s.geladen ? 1 : 0, ...(e.sg ? { sg: e.sg } : null), ...(e.niv ? { n: e.niv } : null) }; });
+      return { s: r.slot, r: e.ready ? 1 : 0, p: s ? s.pct : 0, g: s && s.geladen ? 1 : 0, ...(e.sg ? { sg: e.sg } : null), ...(e.niv ? { n: e.niv } : null), ...(e.oo ? { o: 1 } : null) }; });
     const wacht = L.fase === FASE.LADEN ? sync.stand(nu()).wachtOp.map((w) => w.naam || naamVan(w.slot)).slice(0, 8) : [];
     return { k: 'vlstaat', v: VL_V, fase: L.fase, rev: L.rev, sp, wacht };
   }
@@ -81,6 +81,8 @@ export function maakVoorLobby(cfg) {
       if (b.sg !== undefined) { const sg = schoonSavegame(b.sg); if (sg && sg !== e.sg) { e.sg = sg; veranderd = true; } }
       if (b.niv !== undefined) { const nv = schoonNiveau(b.niv); if (nv && nv !== e.niv) { e.niv = nv; veranderd = true; } }
     }
+    // Opening overslaan geldt tot de opening speelt, ook tijdens het laden
+    if (typeof b.oo === 'boolean' && L.fase !== FASE.SPELEN && L.fase !== FASE.GESTOPT && e.oo !== b.oo) { e.oo = b.oo; sync.slaOver(slot, b.oo); veranderd = true; }
     if (veranderd) wijzig();
     return veranderd;
   }
@@ -120,16 +122,16 @@ export function maakVoorLobby(cfg) {
   L.overdragen = () => {
     if (L.fase !== FASE.LADEN) return null;
     sync.geladen(0); L.fase = FASE.SPELEN; wijzig();
-    return { hub, laadSync: sync, savegames: L.savegames() };
+    return { hub, laadSync: sync, savegames: L.savegames(), niveaus: Object.fromEntries([...eigen].filter(([, e]) => e.niv).map(([s2, e]) => [s2, e.niv])) };
   };
-  L.stop = () => { L.fase = FASE.GESTOPT; try { hub.closeAll(); } catch (e) { L.stopFout = String(e && e.message); } if (L.onChange) L.onChange(L.staat()); };
+  L.stop = (reden = 'De sessie is gestopt.') => { L.fase = FASE.GESTOPT; try { hub.announce({ k: 'vlstop', v: VL_V, reden: String(reden).slice(0, 120) }); for (let i = 0; i < 3; i++) hub.tick(1 / 30); } catch (e) { L.stopFout = String(e && e.message); } try { hub.closeAll(); } catch (e) { L.stopFout = String(e && e.message); } if (L.onChange) L.onChange(L.staat()); };
   L.savegames = () => Object.fromEntries([...eigen].filter(([, e]) => e.sg).map(([s, e]) => [s, e.sg]));
   // Zet de sessie openbaar of privé (standaard privé, #438); de host doet dit zelf, geen recht van een ander.
   L.zetOpenbaar = (aan, naam) => hub.zetOpenbaar(aan, naam);
   L.staat = () => ({
     fase: L.fase, rev: L.rev, id: hub.id, startMag: L.startMag(),
     spelers: lijst(hub.roster).map((r) => { const e = eigen.get(r.slot) || lege, s = sync.spelers.get(r.slot);
-      return { slot: r.slot, naam: r.naam, verbinding: r.verbinding, ready: !!e.ready, savegame: e.sg || null, niveau: e.niv || null, pct: s ? s.pct : 0, geladen: !!(s && s.geladen) }; }),
+      return { slot: r.slot, naam: r.naam, verbinding: r.verbinding, ready: !!e.ready, savegame: e.sg || null, niveau: e.niv || null, openingOverslaan: !!e.oo, pct: s ? s.pct : 0, geladen: !!(s && s.geladen) }; }),
     wachtRegel: L.fase === FASE.LADEN ? wachtRegel(sync.stand(nu()).wachtOp) : '',
   });
   return L;
@@ -141,14 +143,16 @@ export function maakVoorLobby(cfg) {
 // cfg: { info, transport, rand, nu() }
 export function maakVoorLobbyGast(cfg) {
   const ses = new ClientSession(cfg.transport, { info: cfg.info, caps: cfg.caps || [] }, cfg.rand);
-  const G = { ses, fase: FASE.WACHT, staat: null, hostWegSinds: null, eigenGeladen: false, onChange: null, opgegeven: false };
+  const G = { ses, gestopt: null, openingOverslaan: false, fase: FASE.WACHT, staat: null, hostWegSinds: null, eigenGeladen: false, onChange: null, opgegeven: false };
   ses.onevent = (b) => {
+    if (b && b.k === 'vlstop') { G.gestopt = typeof b.reden === 'string' ? b.reden.slice(0, 120) : 'De sessie is gestopt.'; if (G.onChange) G.onChange(G); return; }
     if (!b || b.k !== 'vlstaat' || typeof b.v !== 'number' || !Array.isArray(b.sp)) return; // een onbekend bericht of een nieuwere versie zonder deze velden: negeren
     if (G.staat && b.rev < G.staat.rev) return; // een oud bericht dat te laat komt
     G.staat = b; G.fase = b.fase;
     if (G.onChange) G.onChange(G);
   };
   const stuur = (b) => { try { return !!ses.sendEvent(b); } catch (e) { return false; } };
+  G.zetOpeningOverslaan = (aan) => { G.openingOverslaan = !!aan; return stuur({ k: 'vlzet', v: VL_V, oo: !!aan }); };
   G.zetReady = (aan) => stuur({ k: 'vlzet', v: VL_V, ready: !!aan });
   G.kiesSavegame = (sg) => { const s = schoonSavegame(sg); return s ? stuur({ k: 'vlzet', v: VL_V, sg: s }) : false; };
   G.zetNiveau = (niv) => { const n = schoonNiveau(niv); return n ? stuur({ k: 'vlzet', v: VL_V, niv: n }) : false; };
@@ -161,7 +165,9 @@ export function maakVoorLobbyGast(cfg) {
     else G.hostWegSinds = null;
   };
   // Zolang de host (het proces dat de hub draait) langer dan HOST_WEG_S weg is, is de sessie voorbij (er is nog geen wereld om over te nemen).
-  G.hostWeg = () => G.fase !== FASE.SPELEN && G.hostWegSinds != null && G.hostWegSinds >= HOST_WEG_S;
+  G.hostWeg = () => G.fase !== FASE.SPELEN && (!!G.gestopt || ses.status === 'verbroken' || (G.hostWegSinds != null && G.hostWegSinds >= HOST_WEG_S));
+  // De melding voor de speler als de sessie voorbij is vóór de wereld er is (host weggevallen of gestopt); daarna terug naar de Serverbrowser.
+  G.hostWegTekst = () => (G.gestopt && G.gestopt !== 'De sessie is gestopt.' ? G.gestopt : 'De sessie is gestopt omdat de host is weggevallen. Kies een andere sessie of open zelf een spel.');
   // Mag deze speler zijn wereld in? Alleen als zijn eigen wereld klaar is (anders valt hij in een half geladen wereld) én de sessie speelt.
   G.magWereldIn = () => G.eigenGeladen && G.fase === FASE.SPELEN && ses.joined;
   // Moet deze speler nu zijn wereld laden? Zodra het laden begon (of, bij late join, de sessie al speelt).

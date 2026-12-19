@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { createLink, makeRng } from '../../game/js/net/memtransport.js';
 import { ClientSession } from '../../game/js/net/session.js';
-import { maakVoorLobby, maakVoorLobbyGast, FASE, HOST_WEG_S, schoonSavegame } from '../../game/js/samenvoorlobby.js';
+import { maakVoorLobby, maakVoorLobbyGast, FASE, HOST_WEG_S, schoonSavegame } from '../../game/js/multiplayerprelobby.js';
 
 let n = 0, fails = 0;
 const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.stack || e.message).split('\n').slice(0, 6).join('\n  ')); } };

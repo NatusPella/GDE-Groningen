@@ -22,7 +22,7 @@ import { WORLD_OPTIONS, cleanWorldProposal, applyWorldProposal, describeWorldPro
 import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar, zetFiguur } from './coopplayers.js';
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
-import { gateOn, setGate, hekBericht, markeerStartSamen } from './coopgate.js'; import { maakLaadSync, geladenEvent } from './samenlaadsync.js'; // #1709, #1711: wie heeft zijn wereld geladen
+import { gateOn, setGate, hekBericht, markeerStartSamen } from './coopgate.js'; import { maakLaadSync, geladenEvent } from './multiplayerloadsync.js'; // #1709, #1711: wie heeft zijn wereld geladen
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { jnAntwoord } from './jnvraag.js';
@@ -373,7 +373,7 @@ export function guestView(sample, info) {
 // opts: { seed, max (4 tot 8), onHold(rol, slot, reden), fade, route, onChange(roster), scene() -> { filmpje, regel, keuze } (wat de host op het scherm heeft, coopscene.js),
 //         koploos: de wereld heeft geen lokale speler (een dedicated server, #450); de hub en de berichten blijven dezelfde,
 //         wachtwoord: een sessie op slot (#450): zonder dat woord krijgt niemand een plek, ook een terugkerende gast niet }
-// opts.voorHub: de wachtkamer-hub van voor het laden (#1709, samenvoorlobby.js); seed en info moeten die van de wachtkamer zijn.
+// opts.voorHub: de wachtkamer-hub van voor het laden (#1709, multiplayerprelobby.js); seed en info moeten die van de wachtkamer zijn.
 export function startHost(world, info, opts = {}) {
   // Een echte sessie over een solo-sessie heen (#554): ruim de solo-hub eerst op,
   // anders blijft world.coopSolo staan en negeert de UI de nieuwe sessie.
@@ -456,7 +456,7 @@ export function startHost(world, info, opts = {}) {
       }
     },
   };
-  // #1709: een wachtkamer die al voor het laden bestond (samenvoorlobby.js) wordt overgenomen in plaats van een nieuwe hub: dezelfde sessie, code en plekken
+  // #1709: een wachtkamer die al voor het laden bestond (multiplayerprelobby.js) wordt overgenomen in plaats van een nieuwe hub: dezelfde sessie, code en plekken
   if (opts.voorHub) { hub = opts.voorHub; hub.neemOver(hubCfg); } else hub = new HostHub(hubCfg);
   hub.onchange = (roster) => { world.coopRoster = lijst(roster); figuurToepassen(world); if (onChange) onChange(roster); };
   zetKetenSleutel(world, hub.id); // #523: de missieketen van de gastheer hangt vanaf nu aan deze sessie
@@ -589,7 +589,8 @@ export function startClient(world, transport, info, opts = {}) {
   // G48: de figuur die deze speler wil (de lobby, de instelling of wie hij nu speelt); de gastheer geeft een vrije als die bezet is
   const figWens = figureWish({ lobbyWish: wens, setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character });
   const charWens = wens && !cleanFigure(wens) ? wens : undefined; // Tammo of Tessa is geen figuur uit de vaste lijst van plekken
-  const session = new ClientSession(transport, { ...(opts.voorToken ? { token: String(opts.voorToken) } : null), info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
+  // #1709: opts.voorSessie is de sessie uit de wachtkamer vóór het laden (multiplayerprelobby.js): dezelfde verbinding, hetzelfde token, dezelfde plek, zonder nieuwe kennismaking
+  const session = opts.voorSessie || new ClientSession(transport, { ...(opts.voorToken ? { token: String(opts.voorToken) } : null), info: { ...info, char: charWens, avatar: { ...(info.avatar || {}), fig: figWens }, ...(ww ? { wachtwoord: ww } : null) }, caps: CAPS });
   prepareCoop(world);
   world.coopInbraakStuur = (a, s, i) => gastInbraak(world, a, s, i); // #1401
   world.coopSorryStuur = (geld) => gastSorry(world, geld); // #1692

@@ -4,7 +4,7 @@
 //   node scripts/coop/openingsync_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { maakLaadSync, laadBlokkade, geladenEvent, voortgangEvent, leesGeladen, wachtRegel, LAAD_WACHT_S, LAAD_REDEN } from '../../game/js/samenlaadsync.js';
+import { maakLaadSync, laadBlokkade, geladenEvent, voortgangEvent, leesGeladen, wachtRegel, LAAD_WACHT_S, LAAD_REDEN } from '../../game/js/multiplayerloadsync.js';
 import { openingBlockers, groepInSpel, openingGroepOverslaan, GROEP_REDEN, OPENING_GROEP_WACHT_S } from '../../game/js/openingstart.js';
 
 let n = 0, fails = 0;
