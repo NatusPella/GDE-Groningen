@@ -1,1 +1,14 @@
-[]
+[
+ {
+  "reason": "spreektekst",
+  "speaker": "Dries",
+  "text": "De centrale zegt hetzelfde. Die belt me morgen.",
+  "scene": "D1"
+ },
+ {
+  "reason": "spreektekst",
+  "speaker": "Geesje",
+  "text": "Jelles oma belt Trijntje elk jaar op haar verjaardag.",
+  "scene": "M09.1"
+ }
+]
