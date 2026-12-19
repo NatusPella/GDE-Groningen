@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2256 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2257 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -189,6 +189,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boerderij.js | 517 | Eigen boerderij (#415): percelen met gewassen die groeien in speltijd, werk in vaste stappen (ploegen, cultiveren, zaaien, bemesten, spuiten, oogsten, afleve... |
 | boerderijcontracten.js | 233 | Leveringscontracten op de boerderij (#492): per speldag een vast aanbod per gewas, bovenop de dagmarkt van gewasmarkt.js. |
 | boerderijdag.js | 52 | #669: de dagelijkse keuze van de boerderij in één beeld. |
+| boerderijerf.js | 33 | Samen boeren: van wie is het erf? (#1476, B13) Puur: geen net, geen DOM, geen opslag. |
 | boerderijgast.js | 141 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
 | boerderijlive.js | 536 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
 | boerderijui.js | 585 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
@@ -368,7 +369,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbezig.js | 50 | Samen spelen (#429): wie bezig is met een eigen activiteit (hengelen, boeren, pannenkoeken bakken, de beiaard) is zichtbaar voor de anderen. |
 | coopbezig3d.js | 82 | Samen spelen (#429): wie van de andere spelers hengelt, pannenkoeken bakt of de beiaard speelt, staat in beeld met zijn hengel, pan of klepels in de hand. |
 | coopbezit.js | 323 | Samen spelen (#449): je eigen voertuig of pand meenemen naar de wereld van een ander ("bezorgen en delen"). |
-| coopbijbaan.js | 725 | Samen spelen (#452): bijbanen samen doen. |
+| coopbijbaan.js | 738 | Samen spelen (#452): bijbanen samen doen. |
 | coopboot.js | 104 | Samen spelen (#434): een boot bij de gast beweegt glad. |
 | coopbronnen.js | 24 | Samen spelen (#452): wat de host een gast laat zien aan tijdelijke rekwisieten en doelen. |
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
