@@ -81,11 +81,11 @@ await meet('opgeslagen spellen: Escape (terug)', () => key('Escape'), 600);
 await sleep(500);
 
 // --- Samen spelen (gm)
-const SK = await import('/js/samenkeuze.js');
-SK.openSamenKeuze({ onKies: () => {}, onClose: () => {} });
+const SK = await import('/js/serverbrowserui.js');
+SK.openServerbrowser({});
 await sleep(900);
 await meet('samen spelen: pijl omlaag', () => key('ArrowDown'));
-await meet('samen spelen: muis over een andere knop', () => { const b = document.querySelectorAll('#samenkeuze .sk-item')[1]; if (b) b.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); });
+await meet('samen spelen: muis over een andere knop', () => { const b = document.querySelectorAll('#serverbrowser .sb-vel button')[1]; if (b) b.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); });
 await meet('samen spelen: Escape (terug)', () => key('Escape'), 600);
 await sleep(500);
 

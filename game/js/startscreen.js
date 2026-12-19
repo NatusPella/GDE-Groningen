@@ -14,7 +14,9 @@ import { ensureSamenProfile, isLaunchChoiceOpen, isToestemmingOpen } from './lau
 import { isOnlineStartOpen } from './onlineconsentui.js';
 import { askNewGameDifficulty } from './difficultyui.js';
 import { difficultyPlan } from './difficultycard.js';
-import { openSamenKeuze, isSamenKeuzeOpen } from './samenkeuze.js';
+import { openServerbrowser, isServerbrowserOpen } from './serverbrowserui.js';
+import { echteSignaler, verborgenIds } from './serverbrowserbron.js';
+import { savegameHint } from './serverbrowser.js';
 import { stopSoloHost } from './coopsolo.js';
 import { isPauseMenuOpen } from './pausestate.js';
 import { askQuitConfirm, isQuitConfirmOpen } from './quitconfirmui.js';
@@ -832,19 +834,18 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
         stopSoloHost(world);
         // iets met Samen spelen: de eerste keer eerst naam en akkoord (ensureSamenProfile); Terug brengt je terug in het menu
         ensureSamenProfile().then((ok) => { if (!ok) { focus(sel); return; }
-        // een echte menustroom: Gastheer worden (kies een opgeslagen spel of Nieuw spel) of Meedoen; daarna staat de wachtkamer klaar (main.js)
-        openSamenKeuze({
-          onClose: () => focus(sel),
-          onKies: (rol) => {
-            if (rol === 'gast' || rol === 'lijst') { requestOpenSamen({ rol: 'gast', gate: true, lijst: rol === 'lijst' }); if (save) continueGame(); else startNew(); return; }
-            openSaveSlots({
-              mode: 'start', eyebrow: 'Samen spelen', titel: 'Kies jullie spel', loadLabel: 'Dit spel spelen',
-              hint: 'Jij opent het spel: de anderen spelen mee in het spel dat je hier kiest. Kies een lege plek voor een nieuw spel.',
-              onLoad: () => { requestOpenSamen({ rol: 'host', gate: true }); continueGame(); },
-              onNew: () => { requestOpenSamen({ rol: 'host', gate: true }); startNew(); },
-              onClose: () => focus(sel),
-            });
-          },
+        // een echte menustroom (docs/COOP-LOBBY-FLOW.md): de Serverbrowser (lijst, Hosten, Join met code), daarna Kies savegame, daarna staat de wachtkamer klaar (main.js)
+        openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }).then((keuze) => {
+          if (!keuze) { focus(sel); return; }
+          const host = keuze.soort === 'host';
+          const open = () => requestOpenSamen(host ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, keuze });
+          openSaveSlots({
+            mode: 'start', eyebrow: 'Samen spelen', titel: host ? 'Kies jullie spel' : 'Kies je eigen spel', loadLabel: host ? 'Dit spel spelen' : 'Dit spel gebruiken',
+            hint: savegameHint(keuze),
+            onLoad: () => { open(); continueGame(); },
+            onNew: () => { open(); startNew(); },
+            onClose: () => focus(sel),
+          });
         });
         });
       } else if (it.act === 'solo') {
@@ -888,7 +889,7 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
     };
     news.querySelector('.ss-news-close').addEventListener('click', closeNews);
     const onKey = (e) => {
-      if (isPauseMenuOpen() || isSaveSlotsOpen() || isSamenKeuzeOpen() || isOnlineStartOpen() || isLaunchChoiceOpen() || isToestemmingOpen() || isQuitConfirmOpen() || done || trailerOn) return;
+      if (isPauseMenuOpen() || isSaveSlotsOpen() || isServerbrowserOpen() || isOnlineStartOpen() || isLaunchChoiceOpen() || isToestemmingOpen() || isQuitConfirmOpen() || done || trailerOn) return;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.target && e.target.closest && e.target.closest('#gfx-advice')) return;
       const k = e.key;

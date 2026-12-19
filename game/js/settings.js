@@ -219,7 +219,7 @@ const BASE_DEFAULTS = {
   samenZinnen: false,
   // Alleen of Samen bij de start (launchchoice.js): alleen de voorselectie van de keuzekaart, nooit een reden om de kaart over te slaan.
   startKeuze: null,
-  // De laatste rol bij Samen spelen (samenkeuze.js): alleen de voorselectie van Een spel openen / Meedoen / Openbare sessies.
+  // De laatste rol bij Samen spelen (launchchoice.js): alleen de voorselectie van de Serverbrowser (Hosten / Join met code / Openbare sessies).
   samenRol: null,
   // Samen spelen (#526): dit apparaat koos "Niet meer vragen" op het
   // toestemmingsscherm. Alleen de keuze van het scherm; zonder dit vinkje komt

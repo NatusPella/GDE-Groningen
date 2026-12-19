@@ -79,7 +79,7 @@ export function mountLobby(root, hooks, opts = {}) {
   const direct = onlineSupported();
   const api = direct ? window.gdeDesktop.coop : null;
   const prof = getSettings(); // online-avatar (#455): per apparaat bewaard
-  let state = createLobby({ direct, rtc: rtcSupported(), laatsteCode: hooks.laatsteCode, versie: VERSION, lijst: !!opts.lijst, opslaan: !!(typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.saveTextFile), start: opts.start, rol: opts.rol, keuze: opts.keuze, holdNaam: opts.holdNaam, startGate: opts.startGate, spelNaam: opts.spelNaam, onlineNaam: prof.onlineNaam, onlineKleur: prof.onlineKleur, favorieten: leesFavorieten(), consentSaved: !!prof.multiplayerConsentRemembered, consented: !!(opts.adopt || opts.start), bron: !!(opts.session && bronVan(opts.session)) }); // (#526) een lopende sessie (adopt) of het wachtscherm in het spel is al eens toegestemd
+  let state = createLobby({ direct, rtc: rtcSupported(), laatsteCode: hooks.laatsteCode, versie: VERSION, lijst: !!opts.lijst, opslaan: !!(typeof window !== 'undefined' && window.gdeDesktop && window.gdeDesktop.saveTextFile), start: opts.start, rol: opts.rol, keuze: opts.keuze, holdNaam: opts.holdNaam, startGate: opts.startGate, spelNaam: opts.spelNaam, onlineNaam: prof.onlineNaam, onlineKleur: prof.onlineKleur, favorieten: leesFavorieten(), consentSaved: !!prof.multiplayerConsentRemembered, consented: !!(opts.adopt || opts.start || opts.toegestemd), bron: !!(opts.session && bronVan(opts.session)) }); // (#526) een lopende sessie (adopt) of het wachtscherm in het spel is al eens toegestemd
   state.route = opts.route || null;
   if (opts.holdSlot != null) state = reduce(state, { t: 'hold', slot: opts.holdSlot, naam: opts.holdNaam });
   if (opts.adopt) { // de sessie loopt al (coophostwisselnet.js wisselde hem om): geen beginscherm, wel de kamercode, de spelers en Iedereen stoppen of Spel verlaten
@@ -964,8 +964,44 @@ export function mountLobby(root, hooks, opts = {}) {
   if (state.step === 'lijst') startLuisteren().catch((e) => set({ t: 'fout', msg: e.message })); // (#526) dit apparaat gaf al toestemming: de lijst opent meteen
   if (state.step === 'verbonden' && state.openbaar && hub) startAankondiging(); // een lopende openbare sessie staat weer in de lijst, met dezelfde regel (#450)
   if (state.step === 'verbroken') planAuto(AUTO_EERSTE);
+  // Serverbrowser (docs/COOP-LOBBY-FLOW.md): de keuze die de speler vóór het laden maakte (Hosten, een code of een rij uit de lijst) voert de wachtkamer
+  // nu zelf uit, zodat hij na het laden niets meer hoeft te kiezen. Een gast probeert het meerdere keren: de host kan zijn wereld nog aan het laden zijn
+  // (dan antwoordt de kamer niet) en dat hoort geen reden om opnieuw te beginnen. Geeft true zodra er verbinding of een wachtkamer is.
+  async function begin(keuze, { pogingen = 10, wachtMs = 5000, pollMs = 500, maxVerbindMs = 70000 } = {}) {
+    if (!keuze || closed) return false;
+    const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (keuze.soort === 'host') {
+      const h = keuze.host || {};
+      if (h.openbaar) openbaarTodo = h.naam; // pas als de kamercode er is gaat de sessie in de lijst (maakOpenbaar), altijd op de keuze van de speler zelf
+      set({ t: 'kies', rol: ROLES.HOST });
+      await act('route-kamer');
+      if (h.max) { try { await act('max-' + h.max); } catch (e) { devWarn('lobbyui', e); } }
+      return state.step === 'host-wacht' || state.step === 'verbonden';
+    }
+    for (let i = 0; i < pogingen && !closed; i++) {
+      if (keuze.soort === 'lijst') {
+        const rij = keuze.rij || {};
+        set({ t: 'lijst-vraag' });
+        if (state.step === 'lijst-vraag') return false; // nog geen toestemming: de speler ziet de vraag en kiest zelf verder
+        set({ t: 'lijst-data', lijst: [{ id: rij.id, naam: rij.naam, hostKey: rij.hostKey, room: rij.room || '@' + rij.id, spelers: 1, max: 16, versie: VERSION, kan: true, anders: false, vol: false, gezien: Date.now(), ouderdom: 0 }] });
+        set({ t: 'lijst-kies', i: 0 });
+      } else {
+        set({ t: 'kies', rol: ROLES.GAST });
+        set({ t: 'invoer', text: (keuze.invoer && (keuze.invoer.room || keuze.invoer.code)) || '' });
+      }
+      if (state.step === 'toestemming') return false; // de speler geeft eerst akkoord; daarna gaat het scherm zelf verder
+      await startAlsKlaar();
+      const t0 = Date.now();
+      while (!closed && state.step === 'verbinden' && Date.now() - t0 < maxVerbindMs) await slaap(pollMs);
+      if (closed || state.step === 'verbonden') return state.step === 'verbonden';
+      if (state.step !== 'gast-typt' || i === pogingen - 1) return false;
+      set({ t: 'fout', msg: 'De host is nog aan het laden of de sessie is nog niet open. Nieuwe poging over een paar seconden…' });
+      await slaap(wachtMs);
+    }
+    return false;
+  }
   return {
-    event: set, state: () => state,
+    event: set, state: () => state, begin,
     // #1011: Esc/B in de wizard. Alleen de stappen 0 tot 2 nemen de toets; wachten en verbinden (stap 3) laten het menu sluiten zoals altijd
     wizTerug: () => {
       if (!wizard) return false;

@@ -187,10 +187,11 @@ import { aandeel, tegelFoci, nietBijFoci, afstandTotDichtstbij } from './coopfoc
 import { wantsOpenSamen, takeOpenSamen, samenGate } from './samenpanel.js';
 import { benchmarkPending } from './trailerstate.js';
 import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMode, getLaunchMode, bewaarKeuze, bewaarRol } from './launchchoice.js'; // Alleen of Samen bij elke start (eigenaarsbesluit 21-11)
-import { openHoofdmenu, openToestemming } from './launchchoiceui.js';
+import { openHoofdmenu, openToestemming, kiesSamenSpel } from './launchchoiceui.js';
 import { startMenuAchtergrond } from './menuachtergrond.js';
 import { openOnlineStart } from './onlineconsentui.js';
-import { openSamenKeuze } from './samenkeuze.js';
+import { openServerbrowser } from './serverbrowserui.js';
+import { echteSignaler, verborgenIds } from './serverbrowserbron.js';
 import { requestOpenSamen } from './samenpanel.js';
 import { gateOn, setGate } from './coopgate.js';
 import { updateGastLokaal } from './coopgastlokaal.js';
@@ -825,8 +826,10 @@ function beginOnlineStartQuestion() {
       naam: () => openOnlineStart({ terug: true }),
       keuze: (index) => openHoofdmenu({ index, moeilijkheid: newGameDifficultyPlan() }), // taak 5b: Nieuw spel vraagt de moeilijkheid boven de levende stad
       toestemming: () => openToestemming(),
-      sessie: (voorkeur) => new Promise((klaar) => openSamenKeuze({ voorkeur, onKies: (rol) => klaar(rol), onClose: () => klaar(null) })),
-      samen: (rol) => requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true } : { rol: 'gast', gate: true, lijst: rol === 'lijst' }),
+      // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
+      sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
+      opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
+      samen: (rol, keuze) => requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze }),
       bewaar: (modus) => bewaarKeuze(modus),
       bewaarRol: (rol) => bewaarRol(rol),
     }).then((modus) => { applyLaunchMode(modus); return modus; });
