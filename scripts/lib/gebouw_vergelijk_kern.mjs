@@ -28,7 +28,7 @@ export function compareMapillary(b, groups, ref, photo, { fovDeg = 65, eyeH = 2 
   return { res, render: r };
 }
 // 8 hoofdrichtingen rond het gebouw, de beste telt
-export function compareCommons(b, groups, photo, { fovDeg = 50 } = {}) {
+export function compareCommons(b, groups, photo, { fovDeg = 50, renderW = 192 } = {}) {
   const bb = bboxOf(groups);
   const size = Math.max(bb.x1 - bb.x0, bb.z1 - bb.z0, bb.y1) ;
   const dist = size / (2 * Math.tan((fovDeg * Math.PI) / 360)) * 1.25;
@@ -37,7 +37,7 @@ export function compareCommons(b, groups, photo, { fovDeg = 50 } = {}) {
     const az = (k * Math.PI) / 4 + b.fp.angle;
     const eye = [b.fp.x + Math.sin(az) * dist, 2, b.fp.y - Math.cos(az) * dist];
     const cam = cameraFromLookAt(eye, [b.fp.x, bb.y1 * 0.4, b.fp.y], fovDeg);
-    const r = renderModel(groups, b.fp, cam, 192, 144);
+    const r = renderModel(groups, b.fp, cam, renderW, Math.round(renderW * 0.75));
     const res = compareFramed({ img: r, mask: r.mask }, { img: photo });
     res.kant = k;
     if (!best || res.score > best.res.score) best = { res, render: r };

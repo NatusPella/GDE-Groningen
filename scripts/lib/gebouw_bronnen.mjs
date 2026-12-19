@@ -15,13 +15,16 @@ export const modelHash = (groups) => {
 };
 export const slugOf = (fp) => (fp.entry + (fp.n ? '_' + fp.n : '') + (fp.entry === 'pakhuis' ? '_' + fp.key.split(' ')[1] : '')).toLowerCase().replace(/[^a-z0-9_]/g, '');
 
+// Commons-categorieen van de heroes (alleen voor de ontwikkelaarsvergelijking); zonder regel zoekt beeld_bronnen.mjs een categorie met Groningen in de naam
+const COMMONS = { martinitoren: 'Category:Martinitoren', martinikerk: 'Category:Martinikerk (Groningen)', goudkantoor: 'Category:Goudkantoor (Groningen)', stadhuis: 'Category:Stadhuis van Groningen', hoofdstation: 'Category:Groningen railway station', euroborg: 'Category:Euroborg', museum: 'Category:Groninger Museum', forum: 'Category:Forum Groningen', academiegebouw: 'Category:Academiegebouw (Groningen)', deraakerk: 'Category:Der Aa-kerk', prinsenhof: 'Category:Prinsenhof (Groningen)', provinciehuis: 'Category:Provinciehuis Groningen', korenbeurs: 'Category:Korenbeurs, Groningen' };
+
 export function heroBuildings() {
   const out = [];
   for (const fp of F.HERO_FOOTPRINTS) {
     const entry = R.heroEntry(fp.entry); if (!entry) continue;
     const [lat, lon] = worldToWgs(fp.x, fp.y);
     out.push({
-      slug: slugOf(fp), name: fp.key, kind: 'hero', fp, entry, lat, lon, big: Math.max(fp.len, fp.wid) / 2, h: entry.realH,
+      slug: slugOf(fp), name: fp.key, kind: 'hero', fp, entry, lat, lon, commonsCategory: COMMONS[fp.entry] || null, big: Math.max(fp.len, fp.wid) / 2, h: entry.realH,
       build(lod = 0) {
         const B = new K.HeroBuilder(lod);
         const P = { len: fp.len, wid: fp.wid, h: entry.realH };

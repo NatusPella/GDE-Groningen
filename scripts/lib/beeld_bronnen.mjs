@@ -62,6 +62,8 @@ export async function fetchMapillary(b, { max = 4, dir, fetchImpl } = {}) {
 
 // ---- Wikimedia Commons -----------------------------------------------------------------------------------------------------
 const UA = 'GDE-Groningen-dev/1.0 (ontwikkeltool; geen spelergegevens)';
+const CAT_NO = /interior|interieur|organ|orgel|historical|panorama|vault|gravestone|stained|windows|plan|map|drawing|painting|night/i;
+const FILE_NO = /interior|interieur|orgel|organ|binnen|plattegrond|map|kaart|drawing|tekening|schilder|painting|sketch|detail|logo/i;
 export const licenseOk = (s) => /^(CC0|CC[- ]BY(?![- ](NC|ND))([- ]SA)?\b|Public domain|PD)/i.test(String(s || '').trim()) && !/\b(NC|ND)\b/i.test(String(s || ''));
 
 // zoekt foto's op de naam; alleen vrije licenties; bewaart licentie en uploader-handle (geen echte naam)
@@ -71,23 +73,39 @@ export async function fetchCommons(b, { max = 3, dir, fetchImpl = globalThis.fet
   let meta = null;
   try { meta = JSON.parse(fs.readFileSync(metaFile, 'utf8')); } catch { /* nog niet gehaald */ }
   if (!meta) {
-    const q = (b.commonsQuery || b.name + ' Groningen');
-    const url = 'https://commons.wikimedia.org/w/api.php?' + qs({ action: 'query', format: 'json', generator: 'search', gsrsearch: q, gsrnamespace: 6, gsrlimit: 12, prop: 'imageinfo', iiprop: 'url|user|extmetadata|size|mime', iiurlwidth: 1024, origin: '*' });
-    const res = await fetchImpl(url, { headers: { 'User-Agent': UA } });
-    if (!res.ok) throw new Error('Commons HTTP ' + res.status);
-    const j = await res.json();
-    const pages = Object.values((j.query && j.query.pages) || {}).sort((a, c) => (a.index || 0) - (c.index || 0));
-    meta = { bron: 'Wikimedia Commons', zoek: q, beelden: [] };
-    for (const p of pages) {
-      const ii = p.imageinfo && p.imageinfo[0]; if (!ii || !/jpeg/.test(ii.mime || '') || !ii.thumburl) continue;
-      const lic = ii.extmetadata && ii.extmetadata.LicenseShortName && ii.extmetadata.LicenseShortName.value;
-      if (!licenseOk(lic)) continue;
-      if ((ii.width || 0) < 800) continue;
-      const n = meta.beelden.length; if (n >= max) break;
-      const file = path.join(d, `${n}.jpg`);
-      try { const r2 = await fetchImpl(ii.thumburl, { headers: { 'User-Agent': UA } }); if (!r2.ok) continue; fs.writeFileSync(file, Buffer.from(await r2.arrayBuffer())); } catch { continue; }
-      meta.beelden.push({ n, titel: p.title, licentie: lic, handle: ii.user, pagina: ii.descriptionurl });
-      await new Promise((r) => setTimeout(r, 400));
+    const api = async (params) => {
+      for (let t = 0; t < 5; t++) {
+        await new Promise((r) => setTimeout(r, 900));
+        const res = await fetchImpl('https://commons.wikimedia.org/w/api.php?' + qs({ format: 'json', origin: '*', ...params }), { headers: { 'User-Agent': UA } });
+        if (res.status === 429 || res.status === 503) { await new Promise((r) => setTimeout(r, 6000 * (t + 1))); continue; }
+        if (!res.ok) throw new Error('Commons HTTP ' + res.status);
+        return res.json();
+      }
+      throw new Error('Commons HTTP 429 (blijft)');
+    };
+    // 1. de categorie van het gebouw (zoek op de naam, geen interieur, orgel of historische beelden)
+    const q = b.commonsQuery || b.name;
+    let cat = b.commonsCategory || null;
+    if (!cat) {
+      const cj = await api({ action: 'query', list: 'search', srnamespace: 14, srlimit: 8, srsearch: q });
+      const key = q.split(/\s+/)[0].toLowerCase();
+      const hit = ((cj.query && cj.query.search) || []).map((x) => x.title).find((t) => t.toLowerCase().includes(key) && !CAT_NO.test(t) && /groningen/i.test(t));
+      cat = hit || null;
+    }
+    meta = { bron: 'Wikimedia Commons', categorie: cat, beelden: [] };
+    if (cat) {
+      const j = await api({ action: 'query', generator: 'categorymembers', gcmtitle: cat, gcmtype: 'file', gcmlimit: 50, prop: 'imageinfo', iiprop: 'url|user|extmetadata|size|mime', iiurlwidth: 1024 });
+      const pages = Object.values((j.query && j.query.pages) || {}).sort((x, y) => (x.title < y.title ? -1 : 1));
+      for (const p of pages) {
+        const ii = p.imageinfo && p.imageinfo[0]; if (!ii || !/jpeg/.test(ii.mime || '') || !ii.thumburl) continue;
+        if (FILE_NO.test(p.title)) continue;
+        const lic = ii.extmetadata && ii.extmetadata.LicenseShortName && ii.extmetadata.LicenseShortName.value;
+        if (!licenseOk(lic) || (ii.width || 0) < 800 || (ii.width || 0) < (ii.height || 0) * 0.7) continue;
+        const n = meta.beelden.length; if (n >= max) break;
+        const file = path.join(d, `${n}.jpg`);
+        try { await new Promise((r) => setTimeout(r, 900)); const r2 = await fetchImpl(ii.thumburl, { headers: { 'User-Agent': UA } }); if (!r2.ok) continue; fs.writeFileSync(file, Buffer.from(await r2.arrayBuffer())); } catch { continue; }
+        meta.beelden.push({ n, titel: p.title, licentie: lic, handle: ii.user, pagina: ii.descriptionurl });
+      }
     }
     fs.writeFileSync(metaFile, JSON.stringify(meta));
   }
