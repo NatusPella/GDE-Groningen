@@ -41,8 +41,8 @@
 #saveslots .ssl-card:hover .ssl-more, #saveslots .ssl-card.sel .ssl-more, #saveslots .ssl-more:focus-visible { opacity: 1; }
 #saveslots .ssl-more:hover { background: color-mix(in srgb, var(--ds-c-creme) 20%, transparent); }
 #saveslots .ssl-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-#saveslots .ssl-more .ssl-ic { fill: currentColor; stroke: none; width: 24px; height: 24px; }
-#saveslots .ssl-ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+#saveslots .ssl-more .ssl-ic { width: 24px; height: 24px; }
+#saveslots .ssl-ic { width: 24px; height: 24px; flex: none; opacity: 0.8; }
 
 /* the layer over a card: the '…' menu or one question */
 #saveslots .ssl-over { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; background: var(--ds-c-glas); overflow-y: auto; overscroll-behavior: contain; }
@@ -51,10 +51,10 @@
 #saveslots .ssl-x:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 #saveslots .ssl-mi { display: flex; align-items: center; gap: 16px; width: 100%; height: 48px; padding: 0 12px; border-radius: 8px; font-family: var(--ds-font-kop); font-size: 26px; letter-spacing: 0.05em; color: color-mix(in srgb, var(--ds-c-creme) 78%, transparent); text-align: left; transition: background 0.2s, color 0.2s; }
 #saveslots .ssl-mi:hover, #saveslots .ssl-mi:focus-visible { background: color-mix(in srgb, var(--ds-c-creme) 9%, transparent); color: var(--ink); }
-#saveslots .ssl-mi:focus-visible .ssl-ic, #saveslots .ssl-mi:hover .ssl-ic { stroke: var(--g); opacity: 1; }
+#saveslots .ssl-mi:focus-visible .ssl-ic, #saveslots .ssl-mi:hover .ssl-ic { color: var(--g); opacity: 1; }
 #saveslots .ssl-mi:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 #saveslots .ssl-mi.danger { color: var(--redtx); }
-#saveslots .ssl-mi.danger:hover .ssl-ic, #saveslots .ssl-mi.danger:focus-visible .ssl-ic { stroke: var(--redtx); }
+#saveslots .ssl-mi.danger:hover .ssl-ic, #saveslots .ssl-mi.danger:focus-visible .ssl-ic { color: var(--redtx); }
 /* #606: op 1280x720 is een kaart lager dan het '…'-menu met vijf rijen. Het menu wordt daar compacter, zodat
    "Spel verwijderen" en de sluitknop altijd in beeld en klikbaar zijn. */
 @media (max-height: 820px) {
