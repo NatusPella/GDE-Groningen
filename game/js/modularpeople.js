@@ -557,13 +557,13 @@ export function wearContext(rig, look, face) {
   rig.memo = rig.memo || new Map();
   const mk = look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + look.parts.voeten + '|';
   const memo = (key, fn) => { const k = mk + key; if (!rig.memo.has(k)) rig.memo.set(k, fn()); return rig.memo.get(k); };
-  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points, memo };
+  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points, memo, shape: { female: look.rig === 'vrouw', child: !!look.child } };   // shape: de schoudergordel en hals van het basismodel (kledingvolume.js yokeField)
 }
 // Het basismodel is alleen onderkleding (docs/KLEDING-BASISMODEL.md): van de romp, benen en voeten van het pack blijft alleen de huid van handen en nek over (de kleding
 // die het pack in zijn delen heeft vervalt; de maten ervan dienen nog wel als meetlat voor de kleding), van het hoofd vervalt een helm of hoed. Het lijf, de onderkleding en alle
 // kleding komen als kledingdelen (kledingvolume.js: basislaag en kledingvolume).
 export const BASE_STRIP = { on: true };
-const KEEP_BASE_BONES = ['WristL', 'WristR', 'Neck'];
+const KEEP_BASE_BONES = ['WristL', 'WristR'];   // de hals levert het basismodel zelf (kledingvolume.js: de pack-hals was een dikke buis)
 const HEAD_DROP = { Farmer_Head: ['Beige'], Worker_Head: ['Worker_Yellow'] };
 function stripIndices(rig, p) {
   rig.stripCache = rig.stripCache || new Map();

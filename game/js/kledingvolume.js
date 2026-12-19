@@ -13,7 +13,7 @@
 // ctx.face (ogen, mond). Assen: de mens kijkt langs +x, links is -z, y is omhoog.
 export const VOLUME_VERSION = 1;
 export const VOLUME_MODELS = ['basis', 'torso', 'broek', 'rok', 'schoen', 'hoed', 'sjaal', 'tas', 'bril', 'handschoen', 'schort'];
-export const VOLUME_BUDGET = Object.freeze({ near0: 1200, near1: 2500, margin: 0.01 });
+export const VOLUME_BUDGET = Object.freeze({ near0: 1300, near1: 2800, margin: 0.003 });
 
 const TAU = Math.PI * 2;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -149,7 +149,7 @@ function limbStations(ctx, F, path, fs, n, only, slots, thick, extra = {}) {
     // binnenkant van de elleboog op elkaar (1 cm) en rekken ze te ver als de arm strekt; evenwijdige ringen houden hun afstand bij elke buiging
     const c0 = at(f)[0], a = norm(add(norm(sub(path[1], path[0])), norm(sub(path[2], path[1]))));
     const s = sliceOf(pts, c0, a, n, thick, extra.fallback ?? 0.05, 0.2);
-    return { c: s.c, a, r: s.r, f, joint, count: s.count };
+    return { c: s.c, a, r: ctx.shape ? s.r.map((r) => Math.max(0.02, r - BODY_SHIFT)) : s.r, f, joint, count: s.count };
   });
 }
 
@@ -194,23 +194,70 @@ const LV = (level) => (level < -1 ? { nT: 5, nA: 4, nL: 4, step: 0.34, level: 0 
 
 // De romp als veld: doorsneden op een vaste rij hoogtes (elke 4 cm), per aantal zijden één keer genomen en per ctx bewaard. Elk romp-kledingstuk leest er
 // door lineaire menging uit, dus een jas en het hemd eronder verschillen overal precies hun ease (anders prikt de laag eronder door op een bult).
-function torsoField(ctx, F, n, thick = 0.045) {
-  return memoOf(ctx, 'f:' + n + ':' + thick, () => {
-    const grid = [], y0 = 0.4, y1 = F.shoulderY + 0.07;
+// Schoudergordel en hals van het basismodel (alleen modulaire mensen: ctx.shape; het eigen model heeft zijn eigen torsoshape.js). De romp van het pack is smal bij de
+// schouders (de armen hangen direct aan de romp) en eindigt vlak op de hals. Hier krijgen de rijen vanaf de borst een breedte naar de heup (man 1,10 keer de halve heupbreedte op
+// schouderhoogte, vrouw 1,02, kind 0,94: samen met de schouderkap van de arm 1,3 / 1,2 / 1,1 keer de heupbreedte), een zachte helling van de schouder naar de hals
+// (trapezius) en een ronde hals (man 0,39, vrouw 0,31, kind 0,28 keer de halve heupbreedte als straal). Dit is een correctie van de maat van het lijf, niet van het skelet.
+const SH_TABLE = [[-0.17, 0.95], [-0.07, 1.06], [-0.01, 1.1], [0.03, 1.09], [0.06, 1.0], [0.075, 0.85], [0.09, 0.6], [0.105, 0.42], [0.12, 0.39]];   // [hoogte boven schouderbot, breedte per halve heupbreedte (man)]
+export const YOKE = { top: 0.12, neck: { man: 0.42, vrouw: 0.35, kind: 0.33 }, wide: { man: 1, vrouw: 0.93, kind: 0.86 } };
+const shKind = (ctx) => (ctx.shape && ctx.shape.child ? 'kind' : ctx.shape && ctx.shape.female ? 'vrouw' : 'man');
+function tableAt(dy) {
+  if (dy <= SH_TABLE[0][0]) return SH_TABLE[0][1];
+  for (let k = 0; k < SH_TABLE.length - 1; k++) if (dy <= SH_TABLE[k + 1][0]) { const t = (dy - SH_TABLE[k][0]) / (SH_TABLE[k + 1][0] - SH_TABLE[k][0]); return SH_TABLE[k][1] + (SH_TABLE[k + 1][1] - SH_TABLE[k][1]) * smooth(t); }
+  return SH_TABLE[SH_TABLE.length - 1][1];
+}
+export const hipHalf = (grid, F, n) => {   // de halve heupbreedte uit de rijen rond de heup
+  let sum = 0, cnt = 0;
+  for (const row of grid) if (row.y >= F.yH - 0.02 && row.y <= F.yH + 0.1) for (let i = 0; i < n; i++) { const w = Math.abs(Math.sin((i / n) * TAU)); if (w > 0.8) { sum += row.r[i]; cnt++; } }
+  return cnt ? sum / cnt : 0.15;
+};
+export function neckRadius(ctx, F, n = 12) { const g = torsoField(ctx, F, n); return ctx.shape ? hipHalf(g, F, n) * YOKE.neck[shKind(ctx)] : 0.065; }
+function yokeShape(grid, ctx, F, n) {
+  const kind = shKind(ctx), h = hipHalf(grid, F, n), k = YOKE.wide[kind], rN = h * YOKE.neck[kind], nk = F.neck.p;
+  for (const row of grid) {
+    const dy = row.y - F.shoulderY, fade = smooth((row.y - 1.1) / 0.12);
+    if (fade <= 0) continue;
+    let side = 0, cnt = 0;
+    for (let i = 0; i < n; i++) { const w = Math.abs(Math.sin((i / n) * TAU)); if (w > 0.8) { side += row.r[i]; cnt++; } }
+    const cur = cnt ? side / cnt : h, target = Math.max(cur * 0.9, h * tableAt(dy) * k), grow = 1 + (target / cur - 1) * fade;
+    if (kind === 'vrouw') { const u = (row.y - F.at(0.55)) / (F.at(0.74) - F.at(0.55)); if (u > 0 && u < 1) { const bump = 0.016 * Math.sin(u * Math.PI); row.r = row.r.map((r, i) => r + bump * Math.max(0, Math.cos((i / n) * TAU) - 0.35) / 0.65); } }   // de borst zit in het lijf, zodat de kleding eroverheen ligt
+    const bl = smooth((dy - 0.03) / 0.075);   // naar de hals: alle zijden naar de halsstraal
+    row.r = row.r.map((r, i) => { const s2 = Math.sin((i / n) * TAU) ** 2, r1 = r * (1 + (grow - 1) * s2); return r1 + (rN - r1) * bl; });
+    if (bl > 0) row.c = [row.c[0] + (nk[0] - row.c[0]) * bl, row.c[1], row.c[2] + (nk[2] - row.c[2]) * bl];
+  }
+}
+// Eén fijn veld (48 zijden) voor elke zijdenaantal: een n-hoek neemt de straal van het fijne veld op zijn hoek en ligt als omgeschreven veelhoek om de gladde vorm (straal / cos(pi/n)).
+// Zo liggen de basislaag (12 zijden) en een kledingstuk (8, 12 of 16 zijden) altijd om dezelfde vorm, en niet elk om de bin-maxima van zijn eigen indeling.
+export function torsoField(ctx, F, n, thick = 0.045) {
+  if (!ctx.shape || n === 48) return torsoFieldRaw(ctx, F, n, thick);
+  return memoOf(ctx, 'fr:' + n + ':' + (ctx.shape.child ? 'k' : ctx.shape.female ? 'v' : 'm'), () => {
+    const fine = torsoFieldRaw(ctx, F, 48, thick), k = 1 / Math.cos(Math.PI / Math.max(4, n));
+    return fine.map((row) => ({ y: row.y, c: row.c, r: Array.from({ length: n }, (_, i) => { const f = (i * 48) / n, i0 = Math.floor(f) % 48, i1 = (i0 + 1) % 48, t = f - Math.floor(f); return (row.r[i0] + (row.r[i1] - row.r[i0]) * t) * k; }) }));
+  });
+}
+function torsoFieldRaw(ctx, F, n, thick = 0.045) {
+  return memoOf(ctx, 'f:' + n + ':' + thick + (ctx.shape ? (ctx.shape.child ? 'k' : ctx.shape.female ? 'v' : 'm') : ''), () => {
+    const grid = [], y0 = 0.4, y1 = F.shoulderY + (ctx.shape ? YOKE.top : 0.07);
     for (let y = y0; y <= y1 + 1e-6; y += 0.04) {
       // rond de heup en eronder de benen mee (een lange jas, een rok, de zoom van een korte jas); erboven alleen wat aan de romp hangt
       const low = y < F.yH + 0.1, pts = low ? bodyPoints(ctx, ['romp', 'benen'], LOWER) : bodyPoints(ctx, ['romp', 'benen'], TORSO);
       const s = sliceOf(pts, [0.05, y, 0], [0, 1, 0], n, thick, 0.12, 0.45);
       grid.push({ y, c: s.c, r: s.r });
     }
+    if (ctx.shape) { yokeShape(grid, ctx, F, n); for (const row of grid) row.r = row.r.map((r) => r - BODY_SHIFT); }   // het lichaam van het basismodel, niet het gekleede pack
     return grid;
   });
 }
 function torsoStations(ctx, F, y0, y1, n, step, lowStep = 0.14) {
   const grid = torsoField(ctx, F, n), out = [], ys = [];
   // boven de heup om de `step`, eronder (een lange jas, een rok) om de `lowStep`: daar verandert het lijf weinig
-  for (let y = y0; y < y1 - 1e-6; y += y < F.yH ? lowStep : step) ys.push(y);
+  for (let y = y0; y < y1 - 1e-6; y += y < F.yH ? lowStep : step) ys.push(ctx.shape && y > y0 + 1e-6 && y >= F.yH ? Math.round((y - grid[0].y) / 0.04) * 0.04 + grid[0].y : y);   // modulair: de ringen op de rijen van het veld (basislaag en kleding evenwijdig)
   ys.push(y1);
+  if (ctx.shape) {   // de schoudergordel: elke rij van het veld (de breedte verandert hier snel)
+    for (const r of grid) if (r.y >= F.at(0.36) && r.y > y0 + 0.01 && r.y < y1 - 0.01) ys.push(r.y);
+    ys.sort((a, b) => a - b);
+    for (let k = ys.length - 1; k > 0; k--) if (ys[k] - ys[k - 1] < 0.012) ys.splice(k === ys.length - 1 ? k - 1 : k, 1);
+  }
   if (ys.length < 2) ys.unshift(y0 - 0.01);
   for (const y of ys) {
     let i = Math.floor((y - grid[0].y) / 0.04);
@@ -224,10 +271,14 @@ function neckStation(ctx, F, n, y) {
   // de hals zit bij de een in het hoofddeel, bij de ander in de romp: beide delen, alleen vlak rond de as van de hals
   const pts = bodyPoints(ctx, ['romp', 'hoofd'], null);
   const s = sliceOf(pts, [F.neck.p[0], y, F.neck.p[2]], [0, 1, 0], n, 0.025, 0.055, 0.085);
+  if (ctx.shape) { const rN = neckRadius(ctx, F, 12); return { y, c: [F.neck.p[0], y, F.neck.p[2]], a: [0, 1, 0], r: s.r.map((x) => clamp(x, rN, rN * 1.15)), bone: spineBone(F, F.yN) }; }   // de eigen ronde hals van het basismodel
   return { y, c: s.c, a: [0, 1, 0], r: s.r.map((x) => clamp(x, 0.045, 0.1)), bone: spineBone(F, F.yN) };
 }
 
-export const MIN_EASE = VOLUME_BUDGET.margin + 0.002;
+// De doorsneden van het pack zijn de maat van het gekleede pack-lijf; het lichaam van het basismodel is er BODY_SHIFT (de dikte van de pack-kleding) binnen. Kleding ligt dikte + pasvorm
+// (kledingdikte.js) buiten het lichaam: voor de modulaire mens (ctx.shape) is de doorsnede dus al verschoven, voor het eigen model (geen ctx.shape) blijft de oude maat.
+export const BODY_SHIFT = 0.012;
+export const MIN_EASE = 0.004;
 
 // ------------------------------------------------------------------------------------------------ de schil van de romp (voor reliëf: zakken, revers, banden)
 // Een punt op de schil op hoogte y, hoek t (0 = voor, pi/2 = links van het figuur) en `lift` boven de schil.
@@ -347,10 +398,10 @@ function lapels(B, sts, ease, F, N, col, lift = 0.01) {
 // ------------------------------------------------------------------------------------------------ het romp-kledingstuk (jas, trui, hemd, shirt, vest, schort, jurk)
 function torsoGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level);
-  const col = p.color ?? 0x556070, col2 = p.color2 ?? shadeHex(col, 0.82), ease0 = Math.max(MIN_EASE, p.ease ?? 0.016);
-  const hemY = F.at(p.hem ?? 0.17), topY = F.shoulderY + 0.05, n = p.stripes != null ? (o.level ? 16 : 8) : o.nT;   // gestreept: meer zijden, elke zijde een streep
+  const col = p.color ?? 0x556070, col2 = p.color2 ?? shadeHex(col, 0.82), ease0 = Math.max(MIN_EASE, p.ease ?? 0.016) + (ctx.shape ? 0.002 : BODY_SHIFT);   // modulair: 2 mm extra tegen de koorde-afwijking tussen de ringen (de basislaag leest alle rijen van het veld, de kleding om de 8 cm)
+  const hemY = F.at(p.hem ?? 0.17), topY = F.shoulderY + (ctx.shape ? 0.08 : 0.05), n = p.stripes != null ? (o.level ? 16 : 8) : o.nT;   // gestreept: meer zijden, elke zijde een streep
   const sts = torsoStations(ctx, F, hemY, topY, n, o.step);
-  const N = neckStation(ctx, F, n, F.yN - 0.02);
+  const N = neckStation(ctx, F, n, ctx.shape ? F.shoulderY + YOKE.top - 0.005 : F.yN - 0.02);   // met de schoudergordel van het basismodel ligt de hals boven aan het veld
   const flare = p.flare ?? 0, pad = p.pad ?? 0;
   // p.lowEase: de ruimte die de broek eronder inneemt (wijde pijpen): een lange jas ligt daar ruim omheen, van de heup tot het kruis
   const lowExtra = Math.max(0, (p.lowEase ?? 0) - ease0), easeAt = (y, t) => ease0 + (y < F.yH ? flare * (F.yH - y) + lowExtra * smooth((F.yH - y) / (F.yH - F.crotch)) : 0) + pad * smooth((y - (F.shoulderY - 0.09)) / 0.07) * Math.pow(Math.sin(t), 2);
@@ -395,7 +446,7 @@ const LEG_END = { kort: 0.33, bermuda: 0.5, knie: 0.56, driekwart: 0.78, lang: 1
 const LEG_EASE = { skinny: 0.012, recht: 0.02, wijd: 0.045 };
 function bottomGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x2f3b52, col2 = p.color2 ?? shadeHex(col, 0.78);
-  const e0 = Math.max(MIN_EASE, LEG_EASE[p.wide ?? 'recht'] ?? 0.02), waistY = F.at(p.waist ?? 0.2), n = o.nT;
+  const e0 = Math.max(MIN_EASE, p.ease ?? LEG_EASE[p.wide ?? 'recht'] ?? 0.02) + (ctx.shape ? 0 : BODY_SHIFT), waistY = F.at(p.waist ?? 0.2), n = o.nT;
   // de romp van de heup: van de tailleband tot de kruis (een koker om beide benen)
   const sts = torsoStations(ctx, F, F.crotch + 0.01, waistY, n, o.level ? 0.06 : 0.14);
   const trunkEase = MIN_EASE + 0.001;   // vast: een hemd of jas (ease >= 2 cm) ligt altijd om de tailleband heen
@@ -694,9 +745,9 @@ function glassesGarment(ctx, p, level) {
     const ringAt = (dx, kk, ph) => Array.from({ length: m }, (_, i) => { const a = (i / m) * TAU + ph; return B.v([x + dx, cy + Math.sin(a) * hh * kk, cz + Math.cos(a) * hw * kk], dark, hb); });
     const oF = ringAt(0, 1, Math.PI / m), iF = ringAt(0, 1 - rim / hh * 1.3, Math.PI / m), oB = ringAt(-0.004, 1, Math.PI / m);
     for (let i = 0; i < m; i++) { const j = (i + 1) % m; B.quad(oF[i], iF[i], iF[j], oF[j], [1, 0, 0]); B.quad(oB[i], oF[i], oF[j], oB[j], sub(B.P(oF[i]), [x, cy, cz])); }
-    // glas: een vlak in de ring (donker bij een zonnebril, anders een lichte glans)
-    const gc = B.v([x + 0.001, cy, cz], shades ? 0x0d0e10 : 0x9fb4c8, hb);
-    for (let i = 0; i < m; i++) B.triDir(iF[i], iF[(i + 1) % m], gc, [1, 0, 0]);
+    // glas: alleen bij een zonnebril een donker vlak in de ring; een heldere bril (lees- of gewone bril) heeft geen glasvlak, zodat het oog erdoorheen zichtbaar is (bug eigenaar: 'de leesbril heeft geen transparante glazen';
+    // het kledingmateriaal is ondoorzichtig en gedeeld, een eigen transparant materiaal per bril kost een draw call: een open montuur is de goedkoopste echte transparantie)
+    if (shades) { const gc = B.v([x + 0.001, cy, cz], 0x0d0e10, hb); for (let i = 0; i < m; i++) B.triDir(iF[i], iF[(i + 1) % m], gc, [1, 0, 0]); }
     // pootje naar het oor
     box(B, [x - 0.07, cy + hh * 0.4, cz + sd * (hw + 0.004)], [0.07, 0.0035, 0.0035], AX3, dark, [hb, -1, 0]);
   }
@@ -747,6 +798,20 @@ function apronGarment(ctx, p, level) {
 // p = { skin, under, female, child, shirt, shorts }. Hoofd, handen en hals blijven de huid van het pack.
 export const BASE_UNDER = Object.freeze([0x1b1c1f, 0xe8e6e0, 0x6b6e74, 0x2c4a7a, 0x3d5a45, 0x5a4a3a]);   // zwart, wit, grijs, marine, bosgroen, bruin
 const INSET = 0.012;
+// Een voet met hiel, wreef, voorvoet en teen (modulaire mens): een koker van zes punten door acht doorsneden van de hiel naar de teen, rond het enkelpunt van het skelet, met de
+// bovenkant tegen de onderbeen-ring aan. Lengte ~15% van de lichaamslengte (Lf), breedte en hoogte volgen die maat. De oriëntatie ax is de voetrichting uit de punten van het pack.
+const FOOT_ST = [[0, 0.026, 0.045], [0.1, 0.034, -1], [0.22, 0.037, -2], [0.4, 0.04, 0.06], [0.62, 0.046, 0.042], [0.82, 0.043, 0.03], [0.95, 0.032, 0.022], [1, 0.015, 0.015]];   // [fractie, halve breedte, hoogte; -1/-2: enkelhoogte]
+function footShape(B, L, ax, Lf, ra, level, skin, bone) {
+  const A = L.ankle, sc = Lf / 0.26, floor = 0.01, ah = A[1] + 0.008, side = norm([-ax[2], 0, ax[0]]);
+  const sts = (level ? FOOT_ST : FOOT_ST.filter((_, i) => i % 2 === 0 || i === FOOT_ST.length - 1));
+  const rings = sts.map(([f, w0, h0]) => {
+    const w = Math.max(w0 * sc, h0 === -2 ? ra * 0.9 : 0), top = (h0 === -1 ? ah - 0.01 : h0 === -2 ? ah : h0 * sc), s = Lf * f - 0.055 * sc * 1.0;
+    const c = [A[0] + ax[0] * s, floor, A[2] + ax[2] * s], y = (k) => floor + top * k;
+    const P = (lat, k) => [c[0] + side[0] * lat, y(k), c[2] + side[2] * lat];
+    return { pts: [P(-w * 0.8, 0), P(w * 0.8, 0), P(w, 0.45), P(w * 0.6, 1), P(-w * 0.6, 1), P(-w, 0.45)], c: [c[0], y(0.5), c[2]], color: skin, bone: [bone, -1, 0] };
+  });
+  tube(B, rings, null, { capTop: true, capBottom: true });
+}
 function baseBody(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), n = o.nT, skin = p.skin ?? 0xd9a47a, under = p.under ?? BASE_UNDER[0];
   const child = !!p.child, female = !!p.female, shirt = p.shirt ?? 0xe3ddd0, shorts = p.shorts ?? 0x2f3b52, hide = p.hide || null;   // hide: wat onder kleding ligt (volumedefs.js hideSpec)
@@ -757,17 +822,20 @@ function baseBody(ctx, p, level) {
     return { y, c: [A.c[0] + (Bq.c[0] - A.c[0]) * t, y, A.c[2] + (Bq.c[2] - A.c[2]) * t], a: [0, 1, 0], r: A.r.map((x, j) => x + (Bq.r[j] - x) * t), bone: spineBone(F, y) };
   };
   // de romp: van het kruis tot de hals; per hoogte een kleur (huid, onderbroek, bh, of bij een kind shirt en korte broek); op elke zone-grens twee ringen op dezelfde hoogte (een scherpe rand)
-  const yLow = F.crotch + 0.01, yWaist = F.at(0.07), yTop = F.shoulderY + 0.04;
+  const yoke = !!ctx.shape, yLow = F.crotch + 0.01, yWaist = F.at(0.07), yTop = yoke ? grid[grid.length - 1].y : F.shoulderY + 0.04;
+  // de ringen van de schoudergordel liggen precies op de rijen van het veld (de kleding leest dezelfde rijen: dan liggen basislaag en kleding overal evenwijdig)
+  const yokeYs = yoke ? grid.filter((r, k) => r.y >= F.shoulderY - 0.07 && k < grid.length - 1 && (o.level || level === 0 || k % 2 === 0)).map((r) => r.y) : [];
   const bustLo = F.at(0.55), bustMid = F.at(0.64), bustHi = F.at(0.74);
   const zones = [];   // [y, kleurfunctie(sector) , extra ease per sector]
   const all = (c) => () => c;
-  if (child) zones.push([yLow, all(shorts)], [yWaist, all(shorts)], [yWaist, all(shirt)], [yTop, all(shirt)]);
+  if (child) { zones.push([yLow, all(shorts)], [yWaist, all(shorts)], [yWaist, all(shirt)]); for (const y of yokeYs) zones.push([y, all(shirt)]); zones.push([yTop, all(skin)]); }
   else {
     zones.push([yLow, all(under)], [yWaist, all(under)], [yWaist, all(skin)]);
     if (female) {
       const front = (t) => Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) < 1.35;
       zones.push([bustLo, all(skin)], [bustLo, all(under)], [bustMid, all(under)], [bustMid, (t) => (front(t) ? under : skin)], [bustHi, (t) => (front(t) ? under : skin)], [bustHi, all(skin)]);
     }
+    for (const y of yokeYs) zones.push([y, all(skin)]);
     zones.push([yTop, all(skin)]);
   }
   // tussenringen in elke zone (om de stap van het niveau): anders loopt het lijf als een kegel van taille naar schouder en steekt de borst door de kleding
@@ -781,7 +849,7 @@ function baseBody(ctx, p, level) {
     const st = at(y), pts = [], cols = [];
     const bump = female && !child && y >= bustLo - 1e-6 && y <= bustHi + 1e-6 ? Math.sin(((y - bustLo) / (bustHi - bustLo)) * Math.PI) : 0;
     for (let i = 0; i < n; i++) {
-      const t = (i / n) * TAU, front = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) < 1.0, r = Math.max(0.03, st.r[i] - INSET + (front ? 0.014 * bump : 0));
+      const t = (i / n) * TAU, front = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) < 1.0, r = Math.max(0.03, st.r[i] - (yoke ? 0 : INSET) + (front && !yoke ? 0.014 * bump : 0));
       const [u, v] = basisOf(st.a);
       pts.push(add(st.c, add(mul(u, Math.cos(t) * r), mul(v, Math.sin(t) * r)))); cols.push(colorOf(t));
     }
@@ -791,29 +859,33 @@ function baseBody(ctx, p, level) {
   // bedekt: een strook tussen twee ringen blijft weg als beide ringen binnen een bedekt hoogtebereik liggen (minstens 3 cm van de rand van het kledingstuk, zie hideSpec)
   const ys = dense.map((d) => d[0]), covered = (y0, y1) => !!hide && (hide.k || []).some(([a, b]) => y0 >= F.at(a) - 1e-6 && y1 <= F.at(b) + 1e-6);
   tube(B, rings, null, { capBottom: true, skip: (k) => covered(Math.min(ys[k], ys[k + 1]), Math.max(ys[k], ys[k + 1])) });
-  // de hals (het pack houdt alleen de huid van de hals zelf): een koker van de schouders tot onder de kin, zodat een kraag er altijd omheen ligt
-  { const nb = spineBone(F, F.yN), nr = [F.yN - 0.035, F.yN + 0.02, F.yN + 0.07].map((y) => neckStation(ctx, F, Math.min(n, 10), y));
-    tube(B, nr.map((st) => ({ pts: ringPts(st, -0.006), c: st.c, color: skin, bone: nb }))); }
+  // de hals: een eigen ronde koker van de top van de schoudergordel tot onder de kin (het pack levert geen hals meer: die was een dikke buis), zodat een kraag er altijd omheen ligt
+  { const nb = spineBone(F, F.yN), rN = neckRadius(ctx, F, 12), top = F.yN + 0.098, c0 = grid[grid.length - 1].c, ys2 = [F.shoulderY + YOKE.top - 0.01, F.yN + 0.02, top];
+    tube(B, ys2.map((y, k) => ({ pts: ringPts({ c: [c0[0], y, c0[2]], a: [0, 1, 0], r: new Array(Math.min(n, 10)).fill(rN * (k === 0 ? 1 : 0.97)) }, -0.006), c: [c0[0], y, c0[2]], color: skin, bone: nb }))); }
   // armen: van de schouder tot de pols; bij een kind een shirtmouw tot halverwege de bovenarm
   for (const A of F.arms) {
     const cnt = o.level ? 5 : 3, fs = Array.from({ length: cnt }, (_, k) => (0.985 * k) / (cnt - 1));
+    if (yoke) { fs.splice(1, 0, 0.1); fs[fs.length - 1] = 1.1; }   // een schouderkap (deltaspier) bij de schouder, en de arm loopt tot over de pols zodat er geen gat naar de hand is
     const sl = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const mkR = (s, c, ease = -0.008) => ({ pts: ringPts(s, ease), c: s.c, color: c, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) });
     const list = [];
-    sl.forEach((s) => { const sleeve = child && s.f <= 0.36; list.push(mkR(s, sleeve ? shirt : skin, sleeve ? -0.004 : -0.01)); });
+    sl.forEach((s) => { const sleeve = child && s.f <= 0.36, delta = yoke ? 0.01 * Math.sin(Math.PI * clamp(s.f / 0.34, 0, 1)) : 0; list.push(mkR(s, sleeve ? shirt : skin, (yoke ? 0 : sleeve ? -0.004 : -0.01) + delta)); });
     tube(B, list, null, { skip: (k) => hide && hide.arm && sl[k].f >= 0.12 && sl[k + 1].f <= hide.arm && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // benen: van de heup tot de enkel; een boxer (man) of een korte broek (kind) tot f = 0,2 of 0,3
   const hemF = child ? 0.32 : female ? 0 : 0.2, hemCol = child ? shorts : under;
+  const legEnd = {};
   for (const L of F.legs) {
     const cnt = o.level ? 7 : 4, fs = Array.from({ length: cnt }, (_, k) => 0.06 + (0.94 * k) / (cnt - 1));
     if (hemF > 0) fs.splice(1, 0, hemF, hemF);
     fs.sort((a, b) => a - b);
     const sl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
+    if (yoke) for (const st of sl) if (st.f > 0.6) st.r = st.r.map((r) => Math.min(r, 0.036 + (1 - Math.min(1, st.f)) * 0.15));   // de enkel is dun (de pack-benen eindigen in de wijde pijp van een broek)
     const list = sl.map((s, k) => {
       const cov = hemF > 0 && (s.f < hemF - 1e-6 || (Math.abs(s.f - hemF) < 1e-6 && k === sl.findIndex((x) => Math.abs(x.f - hemF) < 1e-6)));
-      return { pts: ringPts(s, cov ? -0.004 : -INSET), c: s.c, color: cov ? hemCol : skin, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint), hidden: false };
+      return { pts: ringPts(s, cov ? (yoke ? 0.002 : -0.004) : (yoke ? 0 : -INSET)), c: s.c, color: cov ? hemCol : skin, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint), hidden: false };
     });
+    { const last = sl[sl.length - 1]; legEnd[L.sd] = last.r.reduce((a, b) => a + b, 0) / last.r.length; }
     tube(B, list, null, { skip: (k) => hide && hide.leg && sl[k].f >= 0.2 && sl[k + 1].f <= hide.leg && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // voeten: een lage huidkleurige schil (de schoen komt erbovenop)
@@ -832,6 +904,7 @@ function baseBody(ctx, p, level) {
     if (ax[0] < 0) ax = mul(ax, -1);
     let lo = 9, hi = -9;
     for (let k = 0; k < fpts.length; k += 3) { const d = (fpts[k] - cx) * ax[0] + (fpts[k + 2] - cz) * ax[2]; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    if (yoke) { footShape(B, L, ax, Math.min(0.265, Math.max(0.2, hi - lo)), legEnd[L.sd] || 0.04, o.level, skin, fb.i); continue; }
     const fr = o.level ? [0, 0.3, 0.65, 1] : [0, 1], nn = o.level ? 6 : 5;
     const sts = fr.map((f) => { const d = lo + (hi - lo) * f, c0 = [cx + ax[0] * d, (ymin + ymax) / 2, cz + ax[2] * d], sl = sliceOf(fpts, c0, ax, nn, (hi - lo) / fr.length * 0.7 + 0.01, 0.04, 0.16); return { ...sl, a: ax }; });
     tube(B, sts.map((st) => ({ pts: ringPts(st, -0.004).map((q) => [q[0], Math.max(0.014, q[1]), q[2]]), c: st.c, color: skin, bone: [fb.i, -1, 0] })), null, { capTop: true, capBottom: true });
@@ -868,6 +941,6 @@ const BUILD = { basis: baseBody, torso: torsoGarment, broek: bottomGarment, rok:
 export function buildVolume(model, ctx, params = {}, level = 1) {
   const f = BUILD[model];
   if (!f) return null;
-  const B = f(ctx, params || {}, level < 0 ? -1 : level === 0 ? 0 : 1);
+  const B = f(ctx, params || {}, level < -1 ? -2 : level < 0 ? -1 : level === 0 ? 0 : 1);
   return { id: model, pos: B.pos, col: B.col, bone: B.bone, bone2: B.bone2, w2: B.w2, hid: B.hid, idx: B.idx, tris: B.idx.length / 3 };
 }
