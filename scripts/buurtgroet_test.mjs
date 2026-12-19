@@ -47,5 +47,6 @@ ok(R.recordStraat('onbekend', w2) === null, 'onbekende haak: niets');
 // bedrading
 ok(/burgemeesterGroet\(/.test(lees('pedestrians.js')) && /recordStraat\('claxonBoos'/.test(lees('pedestrians.js')), 'passanten groeten de burgemeester en mopperen mee');
 ok(/buurtGroetHook\.veroverd = /.test(lees('muggings.js')), 'muggings.js vult de haak met de veroverde-buurtvraag');
+ok(/recordStraat\('voetpadRijden'/.test(lees('trafficlaw.js')), '#1679: op het voetpad rijden beweegt je naam (haak voetpadRijden)');
 console.log(`buurtgroet_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);

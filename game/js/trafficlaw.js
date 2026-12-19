@@ -9,6 +9,8 @@ import { weekdayOf } from './calendar.js';
 import { playerBusy } from './busy.js';
 import { noteMoney } from './finance.js';
 import { noteWantedWhy } from './wantedwhy.js';
+import { devWarn } from './devwarn.js';
+import { recordStraat } from './reputationlive.js'; // #1679: op het voetpad rijden kost een beetje naam, met een dagplafond
 import { hoofdspeler } from './spelersregister.js'; // de speler achter dit scherm (#446): de wegmisdaad en de boete zijn van hem
 import { beleidBoetekorting } from './beleidswinkel.js'; // #492: het gemeentebeleid van deze speler (lokaal)
 import { euro } from './geldtekst.js';
@@ -29,7 +31,7 @@ const SCAN_EVERY = 0.25;
 const LEVEL_SPLIT_M = 2.5;
 
 let marktHinted = false;
-const state = { kind: null, mode: null, on: 0, off: 0, warned: false, fined: false, rearm: 0, scanT: 0, road: null };
+const state = { naamGemeld: false, kind: null, mode: null, on: 0, off: 0, warned: false, fined: false, rearm: 0, scanT: 0, road: null };
 
 export function getLawState() {
   return { kind: state.kind, onS: state.on, warned: state.warned, fined: state.fined, grace: Math.max(0, GRACE_S - state.on) };
@@ -108,10 +110,15 @@ export function updateTrafficLaw(dt, world) {
   if (!kind) {
     state.on = 0;
     state.warned = false;
+    state.naamGemeld = false;
     if (state.fined && state.off > REARM_S) state.fined = false;
     return;
   }
   state.on += dt;
+  if (kind === 'voetpad' && !state.naamGemeld && state.on >= GRACE_S) { // een keer per stuk voetpad: de buurt ziet het, ook zonder agent
+    state.naamGemeld = true;
+    try { recordStraat('voetpadRijden', world); } catch (e) { devWarn('g38', e); }
+  }
   if (!state.fined && state.on >= GRACE_S && agentWatching(world, v ? v.x : p.x, v ? v.y : p.y, STAR_WATCH_M)) {
     state.fined = true;
     state.rearm = REARM_S;
