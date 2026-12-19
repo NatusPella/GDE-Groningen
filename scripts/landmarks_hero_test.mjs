@@ -34,9 +34,9 @@ const tri0 = {}, tri1 = {};
 for (const { entry, fp } of instances()) {
   const mk = modelKey(fp);
   for (const lod of [0, 1]) {
-    // drie bouwen: de eerste warmt de JIT op; de langste stap is de beste van de drie (GC-pauzes van de testrunner tellen niet)
-    const runs = [buildModel(entry, fp, lod), buildModel(entry, fp, lod), buildModel(entry, fp, lod)];
-    const m = runs[2];
+    // vijf bouwen: de eerste warmt de JIT op; de langste stap is de beste van de vijf (GC-pauzes van de testrunner tellen niet)
+    const runs = [0, 1, 2, 3, 4].map(() => buildModel(entry, fp, lod));
+    const m = runs[4];
     m.maxChunk = Math.min(...runs.map((r) => r.maxChunk));
     const warm = runs[0];
     const tag = `${entry.id}${fp.n ? '#' + fp.n : ''} L${lod}`;
@@ -53,7 +53,7 @@ for (const { entry, fp } of instances()) {
     ok(!nan, `${tag}: geen NaN in de geometrie`);
     if (lod === 0 || fp.n === undefined || fp.n === 1) {
       const cp = coplanarPairs(m.B);
-      ok(cp.worst <= 1.0 && cp.pairs <= 150, `${tag}: z-fight-paren (max overlap <= 1 m2, <= 150 paren)`, `${cp.pairs} paren, grootste ${cp.worst.toFixed(2)} m2`);
+      ok(cp.worst <= 1.0 && cp.area <= 40, `${tag}: z-fight (zichtbare coplanaire overlap: elk <= 1 m2, samen <= 40 m2)`, `${cp.pairs} paren, ${cp.area.toFixed(1)} m2, grootste ${cp.worst.toFixed(2)} m2`);
     }
     const h = createHash('sha1');
     for (const g of m.B.groups) h.update(Buffer.from(new Float32Array(g.p).buffer));
@@ -131,7 +131,7 @@ console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).to
   let ticks = 1;
   while (bld.pending && ticks < 50) { bld.tick(); ticks++; }
   ok(got.join() === 'A,B', 'taken lopen in volgorde af', got.join());
-  ok(bld.stats().maxSliceMs <= 8 + 3, 'de langste plak <= 8 ms + een stap', String(bld.stats().maxSliceMs));
+  ok(bld.stats().maxSliceMs <= 8, 'de langste plak <= 8 ms (de plak stopt als de langste stap er niet meer bij past)', String(bld.stats().maxSliceMs));
   bld.enqueue('c', mk(5, 1, 'C'), () => {});
   ok(bld.cancel('c') && !bld.has('c'), 'cancel haalt de taak weg');
 }

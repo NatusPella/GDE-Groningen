@@ -11,6 +11,8 @@ import { FORUM, buildForum, farForum } from './forum.js';
 import { ACADEMIEGEBOUW, buildAcademiegebouw, farAcademiegebouw } from './academiegebouw.js';
 import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraakerk.js';
 import { PRINSENHOF, buildPrinsenhof, farPrinsenhof } from './prinsenhof.js';
+import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provinciehuis.js';
+import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
 // as landmarks3d.js keys its models), the real height (m, public sources, docs/LANDMARKS-HERO.md), the module's builder
@@ -40,6 +42,8 @@ export const HERO_ENTRIES = [
   E(ACADEMIEGEBOUW, 'Academiegebouw', buildAcademiegebouw, farAcademiegebouw, { reach: 1.4 }),
   E(DERAAKERK, 'Der Aa-kerk', buildDerAaKerk, farDerAaKerk, { reach: 1.2 }),
   E(PRINSENHOF, 'Prinsenhof', buildPrinsenhof, farPrinsenhof, { reach: 1.1 }),
+  E(PROVINCIEHUIS, 'Provinciehuis', buildProvinciehuis, farProvinciehuis, { reach: 1.2 }),
+  E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500] }),
 ];
 
 const BY_KEY = new Map();

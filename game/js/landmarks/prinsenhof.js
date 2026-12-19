@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, stepGable, cornice, band, hip, pinnacle, farBlock, courses, turret, windowPane } from './herokit.js';
+import { rectBoxSteps, HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, stepGable, cornice, band, hip, pinnacle, farBlock, courses, turret, windowPane } from './herokit.js';
 
 // Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window
 // bays under steep tile roofs with dormers and step gables, an octagonal stair turret and a low gate wing.
@@ -8,9 +8,9 @@ export function* buildPrinsenhof(B, P) {
   const L = P.len, W = P.wid, hx = L / 2, hz = W / 2, k = P.h / 20;
   const d = Math.min(13, W * 0.4), eave = 9 * k;
   const win = { w: 1.3, h: 2.1 * k, sillH: 1.1, kind: 'flat', floors: 2, pitch: 3.0, margin: 1.2, stone: HC.sandstone };
-  const main = rectBox(B, -hx, hx, -hz, -hz + d, 0, eave, { N: win, S: win, W: null, E: null }, { plinth: 0.9, stone: HC.sandstone });
-  const wl = rectBox(B, -hx, -hx + d, -hz + d, hz, 0, eave, { N: null, S: { ...win, cols: 3 }, W: win, E: win }, { plinth: 0.9, stone: HC.sandstone });
-  const wr = rectBox(B, hx - d, hx, -hz + d, hz, 0, eave, { N: null, S: { ...win, cols: 3 }, W: win, E: win }, { plinth: 0.9, stone: HC.sandstone });
+  const main = yield* rectBoxSteps(B, -hx, hx, -hz, -hz + d, 0, eave, { N: win, S: win, W: null, E: null }, { plinth: 0.9, stone: HC.sandstone });
+  const wl = yield* rectBoxSteps(B, -hx, -hx + d, -hz + d, hz, 0, eave, { N: null, S: { ...win, cols: 3 }, W: win, E: win }, { plinth: 0.9, stone: HC.sandstone });
+  const wr = yield* rectBoxSteps(B, hx - d, hx, -hz + d, hz, 0, eave, { N: null, S: { ...win, cols: 3 }, W: win, E: win }, { plinth: 0.9, stone: HC.sandstone });
   yield;
   for (const set of [main, wl, wr]) for (const key of Object.keys(set)) {
     yield;

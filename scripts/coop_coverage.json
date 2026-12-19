@@ -2111,6 +2111,7 @@
     "country*",
     "ommeland*",
     "landmark*",
+    "landmarks/*",
     "stad*",
     "street*",
     "parked3d",

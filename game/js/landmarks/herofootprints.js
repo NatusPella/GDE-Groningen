@@ -18,4 +18,6 @@ export const HERO_FOOTPRINTS = [
   { entry: 'academiegebouw', key: 'Academiegebouw', x: -155.34, y: -34.73, len: 148.6, wid: 74.3, angle: 1.155 },
   { entry: 'deraakerk', key: 'Der Aa-kerk', x: -170.34, y: 340.09, len: 67.6, wid: 37, angle: -0.329 },
   { entry: 'prinsenhof', key: 'Prinsenhof', x: 257.2, y: -152.86, len: 77.7, wid: 33.6, angle: -2.595 },
+  { entry: 'provinciehuis', key: 'Provinciehuis', x: 326.39, y: -45.63, len: 63.2, wid: 57.3, angle: 1.04 },
+  { entry: 'peperbus', key: 'Sint-Jozefkathedraal', x: 532.56, y: 504.08, len: 55.6, wid: 32.7, angle: 0.977 },
 ];

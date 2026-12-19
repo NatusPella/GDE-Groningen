@@ -503,3 +503,14 @@ export function* farBlock(B, P, { frac = 0.55, roof = 0.2, tower = null } = {}) 
   if (tower) { B.blk(tower.x, 0, tower.z, tower.w, P.h * 0.8, tower.w, 0, HC.brick, G_BRICK); B.frus(tower.x, P.h * 0.8, tower.z, tower.w * 0.7, 0, P.h * 0.2, 4, HC.slate, G_PLAIN, Math.PI / 4); }
   yield;
 }
+
+// rectBox one face at a time, yielding between the faces (a long wall of windows is the heaviest step of a model); returns the same map
+export function* rectBoxSteps(B, x0, x1, z0, z1, y0, y1, faces = {}, opts = {}) {
+  const out = {};
+  for (const k of ['N', 'S', 'W', 'E']) {
+    if (faces[k] === null) continue;
+    Object.assign(out, rectBox(B, x0, x1, z0, z1, y0, y1, { N: null, S: null, W: null, E: null, [k]: faces[k] }, opts));
+    yield;
+  }
+  return out;
+}

@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, stepGable, cornice, band, hip, pinnacle, farBlock, courses, turret, disc, louvre, windowPane } from './herokit.js';
+import { rectBoxSteps, HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, stepGable, cornice, band, hip, pinnacle, farBlock, courses, turret, disc, louvre, windowPane } from './herokit.js';
 
 // Academiegebouw (University of Groningen, 1909): a Dutch neo-Renaissance main building in red brick and sandstone: a long
 // front range with a central tower and spire, two wings round a courtyard, cross-mullioned windows in stone surrounds, step and
@@ -11,11 +11,11 @@ export function* buildAcademiegebouw(B, P) {
   const eave = 13 * k;
   const win = { w: 1.5, h: 2.6 * k, sillH: 1.2, kind: 'flat', floors: 3, pitch: 5.4, margin: 1.5, stone: HC.sandstone, pediment: true };
   // front range along the south side (z from hz - rd to hz), the two wings run north from its ends
-  const front = rectBox(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: { ...win, firstY: 1.2 }, W: null, E: null }, { plinth: 1.2, stone: HC.sandstone });
+  const front = (yield* rectBoxSteps(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: { ...win, firstY: 1.2 }, W: null, E: null }, { plinth: 1.2, stone: HC.sandstone }));
   yield;
-  const wl = rectBox(B, -hx, -hx + wd, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: { ...win } }, { plinth: 1.2, stone: HC.sandstone });
+  const wl = (yield* rectBoxSteps(B, -hx, -hx + wd, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: { ...win } }, { plinth: 1.2, stone: HC.sandstone }));
   yield;
-  const wr = rectBox(B, hx - wd, hx, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: win }, { plinth: 1.2, stone: HC.sandstone });
+  const wr = (yield* rectBoxSteps(B, hx - wd, hx, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: win }, { plinth: 1.2, stone: HC.sandstone }));
   yield;
   for (const set of [front, wl, wr]) for (const key of Object.keys(set)) {
     yield;

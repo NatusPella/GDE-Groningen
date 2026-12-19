@@ -6,6 +6,7 @@ import { SLICE_MS } from './herolod.js';
 export function createHeroBuilder({ now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), sliceMs = SLICE_MS } = {}) {
   const queue = []; // { key, gen, done, started }
   const st = { slices: 0, steps: 0, maxSliceMs: 0, finished: 0 };
+  let longest = 0; // the longest single step seen: a slice stops when the next step might not fit any more
   return {
     // add a job; the same key twice is one job. done(result) is called with the generator's return value (the finished product).
     enqueue(key, gen, done) {
@@ -22,11 +23,13 @@ export function createHeroBuilder({ now = () => (typeof performance !== 'undefin
       const t0 = now();
       let steps = 0;
       while (queue.length) {
-        const job = queue[0];
+        const job = queue[0], s0 = now();
         const r = job.gen.next();
         steps++;
         if (r.done) { queue.shift(); st.finished++; job.done(r.value); }
-        if (now() - t0 >= budget) break;
+        const t1 = now();
+        if (t1 - s0 > longest) longest = t1 - s0;
+        if (t1 - t0 + longest >= budget) break;
       }
       const dt = now() - t0;
       st.slices++; st.steps += steps; if (dt > st.maxSliceMs) st.maxSliceMs = dt;
