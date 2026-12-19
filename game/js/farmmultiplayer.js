@@ -10,6 +10,8 @@ import { noteMoney } from './finance.js';
 import * as MS from './partnership.js';
 import * as VW from './fieldwork.js';
 import * as MD from './machineshare.js';
+import { jnAntwoord, jnKlaar } from './jnvraag.js';
+import { perceelDef } from './percelen.js';
 
 export const MAX_FIELDS = 12;
 export const HART_S = 6;                     // zo vaak gaat de stand van een veld dat veranderde nog eens rond (heelt een verloren bericht)
@@ -33,7 +35,7 @@ export function openFarmMultiplayer(w, opts = source ? source(w) || {} : {}) {
   const persoon = opts.persoon || MS.emptyPerson();
   if (!MS.lidIdOk(persoon.lid)) persoon.lid = hex8();
   const f = { persoon, naam: String(opts.naam || w.coopSelfName || 'Boer').slice(0, 24), markeer: opts.markeer || (() => {}), oogstHaak: opts.oogstHaak || null,
-    lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, houdT: {}, deling: MD.emptyShare(), teller: 0, laatsteOpruim: 0 };
+    lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, houdT: {}, gevraagd: {}, voorstelT: {}, deling: MD.emptyShare(), teller: 0, laatsteOpruim: 0 };
   w.farmSamen = f; lastWorld = w;
   if (!w.coopBoek) w.coopBoek = maakBoekhouding();
   zendId(w);
@@ -397,6 +399,7 @@ export function farmTik(w) {
     f.laatsteHart = t;
     for (const v of Object.values(f.velden)) if (f.hartRev[v.key] !== v.rev) { f.hartRev[v.key] = v.rev; stuur(w, fieldState(w, v)); }
   }
+  askTick(w);
   if (t - f.laatsteOpruim > 5) { f.laatsteOpruim = t; MD.opruimen(f.deling, t); bookPartnership(w); }
   return som;
 }
@@ -445,7 +448,6 @@ function receiveRequest(w, from, b) {
   const f = F(w), van = lidVanSlot(w, from);
   if (!van) return true;
   const r = MD.ask(f.deling, { id: b.id, van, naar: f.persoon.lid, soort: b.s, uid: b.uid, nu: nu(w) });
-  if (r.ok && w.addMessage) w.addMessage(MD.requestText(r.verzoek, (l) => memberName(w, l)), 8);
   return true;
 }
 export function answerShare(w, id, ja) {
@@ -466,6 +468,43 @@ function receiveReply(w, from, b) {
 }
 export const setMachineHook = (w, fn) => { if (F(w)) F(w).machineHaak = fn; };
 
+// De medespelers die ik nu ken: [{ slot, lid, name }] (uit de berichten 'id'), zonder mezelf.
+export function peers(w) {
+  const f = F(w);
+  return f ? Object.entries(f.lidVanSlot).map(([slot, lid]) => ({ slot: Number(slot), lid, name: nameOf(w, Number(slot)) })).sort((a, b) => a.slot - b.slot) : [];
+}
+// De tekst van een voorstel in de maatschap, voor het scherm en de vraag (Nederlands, zonder merken).
+export function proposalText(w, b) {
+  const g = b.args || {}, wie = memberName(w, b.door), naamPerceel = (id) => (perceelDef(id) || { naam: id }).naam;
+  switch (b.type) {
+    case 'koop-perceel': return `${wie} wil ${naamPerceel(g.perceel)} kopen voor €${g.prijs} uit de kas.`;
+    case 'verkoop-perceel': return `${wie} wil ${naamPerceel(g.perceel)} verkopen.`;
+    case 'koop-machine': return `${wie} wil een machine (${g.type}) kopen voor €${g.prijs} uit de kas.`;
+    case 'verkoop-machine': return `${wie} wil een machine verkopen.`;
+    case 'contract': return `${wie} wil een leveringscontract aannemen (${g.kg} kg ${g.gewas}).`;
+    case 'verdeling': return `${wie} wil de winst verdelen ${{ gelijk: 'gelijk', werk: 'naar werk', instelbaar: 'zoals afgesproken' }[g.modus] || 'anders'}.`;
+    case 'rol': return `${wie} wil ${memberName(w, g.lid)} de rol ${g.rol} geven.`;
+    case 'lid-aan': return `${wie} wil ${g.naam || 'een speler'} als maat erbij.`;
+    case 'lid-uit': return `${wie} wil ${memberName(w, g.lid)} uit de maatschap zetten.`;
+    case 'naam': return `${wie} wil de maatschap ${g.naam} noemen.`;
+    default: return `${wie} doet een voorstel.`;
+  }
+}
+// De J of N van de speler: een open stemming waar hij nog niet over stemde, of een verzoek om een machine, in volgorde van binnenkomst. Elke vraag verloopt als nee.
+function askTick(w) {
+  const f = F(w), s = activeState(w);
+  const t = nu(w);
+  const vragen = [];
+  if (s) for (const b of Object.values(s.bes)) if (b.kiezers.includes(f.persoon.lid) && b.stemmen[f.persoon.lid] === undefined && MS.besluitUitslag(b) === null) vragen.push({ id: 'farmstem:' + b.id, tekst: proposalText(w, b) + ' {J} = ja, {N} = nee.', ja: () => stemMaatschap(w, b.id, true), nee: () => stemMaatschap(w, b.id, false), sluit: !!b.sluit });
+  for (const r of MD.openVoor(f.deling, f.persoon.lid, t)) vragen.push({ id: 'farmdeel:' + r.id, tekst: MD.requestText(r, (l) => memberName(w, l)), ja: () => answerShare(w, r.id, true), nee: () => answerShare(w, r.id, false) });
+  for (const q of vragen) {
+    if (!f.gevraagd[q.id]) { f.gevraagd[q.id] = t; if (w.addMessage) w.addMessage(q.tekst, 10); }
+    const a = jnAntwoord(w, q.id, Date.now(), 6);
+    if (a === 'j') { q.ja(); jnKlaar(w, q.id); } else if (a === 'n') { q.nee(); jnKlaar(w, q.id); }
+  }
+  // een voorstel van mij dat te lang openstaat sluit ik: wie niets zei telt als nee
+  if (s) for (const b of Object.values(s.bes)) if (b.door === f.persoon.lid && !b.sluit && MS.besluitUitslag(b) === null) { f.voorstelT[b.id] = f.voorstelT[b.id] ?? t; if (t - f.voorstelT[b.id] >= MS.STEM_S) sluitStemmingMaatschap(w, b.id); }
+}
 // Wie wegvalt: zijn claims, zijn leningen en zijn verzoeken vervallen; wat hij verdiend heeft staat vast (hij boekt het zelf). De maatschap blijft bestaan.
 export function farmLeave(w, slot) {
   const f = F(w);

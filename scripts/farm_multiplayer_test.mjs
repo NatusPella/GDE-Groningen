@@ -166,7 +166,7 @@ await t('machines delen: uitlenen en geven alleen met akkoord van de ontvanger; 
     await until(() => g2.farmSamen.deling.verzoeken[r.verzoek.id], 6000, 'verzoek aangekomen');
     assert.equal(FS.answerShare(h, r.verzoek.id, true).ok, false, 'een ander kan niet antwoorden (ook de host niet)');
     const ontvangen = g2.messages.length;
-    assert.ok(g2.messages.at(-1).includes('lenen'), 'de ontvanger krijgt de vraag');
+    await until(() => g2.messages.some((m) => String(m).includes('lenen')), 5000, 'de ontvanger krijgt de vraag');
     assert.ok(FS.answerShare(g2, r.verzoek.id, true).ok);
     await until(() => g1.farmSamen.deling.verzoeken[r.verzoek.id].status === 'ja', 6000, 'akkoord bij de eigenaar');
     const MD = await import('../game/js/machineshare.js');
@@ -187,7 +187,9 @@ await t('machines delen: uitlenen en geven alleen met akkoord van de ontvanger; 
     const r3 = FS.askShare(g2, slotVan(h), 'bijrijden', 'aanhanger1');
     assert.equal(r3.ok, true, 'je kunt een ander vragen op je eigen machine mee te rijden');
     await until(() => h.farmSamen.deling.verzoeken[r3.verzoek.id], 6000, 'bijrijden aangekomen');
-    FS.answerShare(h, r3.verzoek.id, true);
+    await until(() => h.messages.some((m) => String(m).includes('meerijdt')), 5000, 'h krijgt de vraag');
+    h.input.s.add('j');                                           // het antwoord is een J op de vraag in het spel zelf
+    await until(() => h.farmSamen.deling.verzoeken[r3.verzoek.id].status === 'ja', 5000, 'J beantwoordt de vraag');
     await until(() => g2.farmSamen.deling.verzoeken[r3.verzoek.id].status === 'ja', 6000, 'akkoord');
     assert.equal(MD.magBedienen(h.farmSamen.deling, 'aanhanger1', lid(h), { rol: 'lader' }), true, 'de bijrijder mag laden');
     assert.equal(MD.magBedienen(h.farmSamen.deling, 'aanhanger1', lid(h)), false, 'maar niet rijden');
@@ -217,6 +219,27 @@ await t('een gast start zelf het werk op zijn eigen en op een gedeeld veld en we
     assert.ok(g1.money > m1, 'meewerken op andermans veld levert eigen loon op');
     assert.equal(g2.money, m0, 'de eigenaar betaalt niets: het is nieuw geld');
     await until(() => FS.fieldOf(g2, eigen.key).fase.slice(0, 8).every((f) => f === 1), 6000, 'de eigenaar ziet het werk');
+  } finally { await s.stop(); }
+});
+
+await t('een stemming in de maatschap beantwoord je met J of N in het spel, en een voorstel dat te lang open staat sluit de voorsteller: geen antwoord is nee', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    await maatschapMet(s);
+    FS.inleg(h, 100); await until(() => afl(g1).kas === 100, 6000, 'kas');
+    const v = FS.stelVoor(g1, 'koop-perceel', { perceel: 'zonnehoek-akker', prijs: 50 });
+    await until(() => stand(g2).bes[v.id], 6000, 'voorstel bij g2');
+    await until(() => g2.messages.some((m) => String(m).includes('kopen')), 6000, 'de vraag staat in beeld');
+    g2.input.s.add('n'); h.input.s.add('n');
+    await until(() => MS.besluitUitslag(stand(g1).bes[v.id]) === 'nee', 8000, 'twee nee van drie');
+    assert.equal(afl(g1).percelen.length, 0);
+    const v2 = FS.stelVoor(g1, 'naam', { naam: 'Nieuwe naam' });
+    await until(() => stand(g2).bes[v2.id], 6000, 'tweede voorstel');
+    assert.equal(MS.besluitUitslag(stand(g1).bes[v2.id]), null);
+    g1.time += MS.STEM_S + 5; await until(() => stand(g1).bes[v2.id].sluit, 8000, 'de voorsteller sluit');
+    assert.equal(MS.besluitUitslag(stand(g1).bes[v2.id]), 'nee', 'wie niets zei telt als nee');
   } finally { await s.stop(); }
 });
 
