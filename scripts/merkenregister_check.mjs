@@ -35,7 +35,7 @@ export function harvest(shopsSrc, namesSrc, catalogSrc = '') {
 }
 
 // Beschrijvende soortnamen zonder merkkarakter (geen register nodig).
-const GENERIC_MAKES = new Set(['Politie', 'Stadsbus', 'Taxi', 'Ambulance', 'Sloep', 'Rondvaartboot', 'Kano', 'Kajak', 'SUP',
+const GENERIC_MAKES = new Set(['Politie', 'Brandweer', 'Stadsbus', 'Taxi', 'Ambulance', 'Sloep', 'Rondvaartboot', 'Kano', 'Kajak', 'SUP',
   'Skiff', 'Acht', 'Waterfiets', 'Rubberboot', 'Bijbootje', 'Roeiboot', 'Skûtsje', 'Zeilboot', 'Fiets', 'E-step', 'Deelstep',
   'Fjord', 'Rotor Roelf', 'Poen Express']);
 

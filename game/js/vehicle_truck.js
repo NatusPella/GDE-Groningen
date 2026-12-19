@@ -7,6 +7,7 @@
 // h is de gereedschapskist van models3d_vehicles.js (truckKit): bouwers voor geometrie, deuren, wielen en materialen.
 import { fillet, planExtrude, cyl, bar, mirror, handle, grille, taillight, ridge } from './vehicle_kit.js';
 import { REVERSE_LENS } from './vehicle_van.js';
+import { vormBak, vormCabine } from './vehicle_truck_vormen.js'; // de vuilniswagen en de brandweer-tankwagen (#1460)
 
 const RAIL_DARK = 0x2a2b2d;
 
@@ -141,13 +142,15 @@ export function buildBakwagen(v, h) {
   const D = truckDims(L, W), { hw, wr } = D;
   const wrecked = !!v.wrecked;
   const paint = wrecked ? h.WRECKED_COLOR : h.toHex(v.model.color, 0xe8e6e0);
-  const geo = h.cached(`truck4|${L}|${W}|${paint}`, () => {
+  const vorm = v.model.vorm || '';
+  const geo = h.cached(`truck4|${L}|${W}|${paint}|${vorm}`, () => {
     const B = new GeoBuilder(3);
     const I = new GeoBuilder(1);
     const c = { THREE, composeMatrix, h, K, G, L, W, paint, wrecked, I };
     chassis(B, D, c);
-    laadbak(B, D, c);
+    if (vorm) { c.taillight = taillight; vormBak(B, D, c, vorm); } else laadbak(B, D, c);
     cabine(B, D, c);
+    if (vorm) vormCabine(B, D, c, vorm);
     h.addDoorCuts(B, 'truck', L, hw, paint, K.CHROME, true);
     const k = h.knipDeurgaten(B, 'truck', L, W);
     const g = B.build();

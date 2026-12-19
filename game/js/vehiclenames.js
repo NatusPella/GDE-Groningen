@@ -17,6 +17,8 @@ const NAMES = {
   cashvan: [['Poen Express', 'Kluiswagen']],
   foodtruck: [['Fjord', 'Frituur']],
   truck: [['Oldambt', 'Bakwagen'], ['Eemshaven', 'Sjouwer']],
+  vuilnis: [['Afvalhap', 'Klikokramer']], // de verzonnen afvaldienst (#1460)
+  brandweer: [['Brandweer', 'Tankautospuit']],
   ambulance: [['Ambulance', 'Spoedrit']],
   scooter: [['E-step', 'Zoemzoem'], ['Deelstep', 'Stadswesp']],
   motor: [['Wadden', 'Stormvogel']],
@@ -80,6 +82,8 @@ export function vehicleDisplayName(v) {
     return { make, model };
   }
   if (name === 'hatch' && v.model.rusty) return { make: 'Dollard', model: 'Roestbak' };
+  if (name === 'truck' && v.model.vorm === 'vuilnis') return { make: NAMES.vuilnis[0][0], model: NAMES.vuilnis[0][1] };
+  if (name === 'truck' && v.model.vorm === 'brandweer') return { make: NAMES.brandweer[0][0], model: NAMES.brandweer[0][1] };
   if (name === 'van' && v.model.livery === 'nieuws') return { make: 'Noord-Nieuws', model: 'Verslaggeversbus' };
   if (name === 'van' && v.model.livery === 'pakket') return { make: 'Pakkie Nou', model: 'Bezorgbus' };
   if (name === 'scooter' && v.model.geared) return { make: 'Tweetakt', model: 'Pruttelaar' };

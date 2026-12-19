@@ -14,6 +14,9 @@ const { vehicleDisplayName } = await import('../game/js/vehiclenames.js');
 const { encodeSnapshot, decodeSnapshot } = await import('../game/js/net/codec.js');
 const { voertuigUiterlijk, uiterlijkSpec } = await import('../game/js/coopworld.js');
 const { census } = await import('./perf/nodecensus.mjs');
+const { vehicleSeat } = await import('../game/js/seating3d.js');
+const { carBodyFit } = await import('../game/js/models3d_vehicles.js');
+const { VOERTUIG_NORM: NORM } = await import('../game/js/propregister.js');
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log('FAIL', name, info); } };
@@ -82,6 +85,14 @@ for (const m of C.MODELLEN) for (const oud of [false, true]) {
     silhouet.set(naam, [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z]);
   }
   if (m.klasse === 'politie') ok(Array.isArray(U.policeLamps) && U.policeLamps.length === 2, `${naam}: een lichtbalk met twee lampen`);
+  // een volwassene van 1,78 m past: het hoofd van de bestuurder blijft onder het dak, de wielbasis volgt de klasse
+  if (m.basis) {
+    const fit = carBodyFit(v), seat = vehicleSeat(v, true), kruin = seat.y + (NORM.persoon - 0.93);
+    ok(kruin <= fit.roof - 0.02, `${naam}: hoofd van de bestuurder onder het dak`, `kruin ${kruin.toFixed(2)}, dak ${fit.roof.toFixed(2)}`);
+    const xs = U.wheels.map((w) => w.position.x), wb = Math.max(...xs) - Math.min(...xs);
+    ok(wb >= 0.52 * (oud ? C.oudSchaal(m).len : m.schaal.len) && wb <= 0.68 * (oud ? C.oudSchaal(m).len : m.schaal.len), `${naam}: een aannemelijke wielbasis`, wb.toFixed(2));
+    ok(U.wheelRadius * 2 >= 0.5 && U.wheelRadius * 2 <= 0.8, `${naam}: een aannemelijke wieldiameter`, (U.wheelRadius * 2).toFixed(2));
+  }
   // de wielen draaien
   const w0 = U.wheels[0].rotation.z, w0y = U.wheels[0].rotation.x;
   updateVehicleWheelSpin(mesh, 12, 0.2, 0);
@@ -108,6 +119,22 @@ for (const m of C.MODELLEN.filter((x) => x.basis)) {
   ok(o.len < m.schaal.len && o.hoog > m.schaal.hoog, `${m.id}: de oudere generatie is korter en hoger`);
   ok(C.OUD_TREK(m).lamp === 'rond' && !C.OUD_TREK(m).strip, `${m.id}: de oudere generatie heeft ronde lampen en geen ledstrip`);
 }
+
+// --- 3b. de vrachtwagenvormen: vuilniswagen en brandweer-tankwagen op het bakwagen-chassis ---
+for (const [vorm, color] of [['vuilnis', '#3f8a5a'], ['brandweer', '#b8201f']]) {
+  const gewoon = buildVehicleMesh({ id: 90, model: { name: 'truck', len: 8.6, wid: 2.5, color: '#e8e6e0' }, health: 100 });
+  const mesh = buildVehicleMesh({ id: 91, model: { name: 'truck', vorm, len: 8.6, wid: 2.5, color }, health: 100 });
+  const c = census(mesh), U = mesh.userData;
+  ok(c.nodes <= 24 && c.meshes <= 22 && c.mats <= 16, `${vorm}: binnen het knopen- en meshbudget`, JSON.stringify(c));
+  ok(U.wheels.length === 4 && U.frontWheels.length === 2, `${vorm}: vier wielen, twee sturend`);
+  const som = (m) => { const a = m.userData.body.geometry.attributes.position.array; let t = 0; for (let i = 0; i < a.length; i++) t += a[i] * ((i % 7) + 1); return t; };
+  ok(Math.abs(som(mesh) - som(gewoon)) > 1, `${vorm}: een eigen opbouw, niet de bakwagen`);
+  const g = U.body.geometry, tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+  ok(tris > 2000 && tris < 9000, `${vorm}: driehoeken in de bakwagennorm`, Math.round(tris));
+  const wr = buildVehicleMesh({ id: 92, model: { name: 'truck', vorm, len: 8.6, wid: 2.5, color }, health: 100, wrecked: true });
+  ok(wr.userData.wheels.length === 4, `${vorm}: ook als wrak te bouwen`);
+}
+ok(vehicleDisplayName({ id: 1, model: { name: 'truck', vorm: 'vuilnis' } }).make === 'Afvalhap' && vehicleDisplayName({ id: 1, model: { name: 'truck', vorm: 'brandweer' } }).model === 'Tankautospuit', 'de weergavenamen van de vrachtwagenvormen');
 
 // --- 4. samen spelen: de modelcode gaat mee in het uiterlijkrecord van de snapshot ---
 for (const m of C.MODELLEN) {

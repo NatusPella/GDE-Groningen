@@ -30,12 +30,12 @@ export const KLASSEN = {
 // ontwerp: korter, kantiger, een tikje hoger, ronde lampen, geen ledstrip). trek: de onderdelen die dit model herkenbaar maken
 // (vehicle_traits.js): lamp 'rond' | 'blok' | 'smal', reling (dakreling), uitlaat 0 | 1 | 2, velg 'vijf' | 'zes' | 'dicht' | 'dik',
 // spiegel 'lak' | 'zwart', strip (ledstrip achter), lip (lage bumperlip).
-// schaal: de getekende maat in meter (lengte, breedte, hoogte van de romp), basis: de romp uit qcars.js (QALIAS in models3d_vehicles.js).
+// schaal: de getekende maat in meter (lengte, breedte, hoogte van de romp; oh < 1: kortere overhangen, een langere wielbasis), basis: de romp uit qcars.js (QALIAS in models3d_vehicles.js).
 export const MODELLEN = [
   // --- stadsauto's (A-segment: kort, hoog, kleine wielen) ---
-  { id: 'mussie', merk: 'Kardinge', naam: 'Mussie', klasse: 'stad', basis: 'hatch', schaal: { len: 3.68, wid: 1.66, hoog: 1.5 }, bouw: [2012, 2026], trek: { lamp: 'rond', uitlaat: 1, velg: 'dicht', spiegel: 'lak' } },
-  { id: 'pinkje', merk: 'Fivel', naam: 'Pinkje', klasse: 'stad', basis: 'hatch', schaal: { len: 3.76, wid: 1.68, hoog: 1.48 }, bouw: [2014, 2026], trek: { lamp: 'smal', uitlaat: 0, velg: 'zes', spiegel: 'zwart', strip: true } },
-  { id: 'knuffel', merk: 'Hogeland', naam: 'Knuffel', klasse: 'stad', basis: 'hatch', schaal: { len: 3.84, wid: 1.7, hoog: 1.52 }, bouw: [2010, 2026], trek: { lamp: 'blok', uitlaat: 1, velg: 'vijf', spiegel: 'lak' } },
+  { id: 'mussie', merk: 'Kardinge', naam: 'Mussie', klasse: 'stad', basis: 'hatch', schaal: { len: 3.68, wid: 1.66, hoog: 1.5, oh: 0.84 }, bouw: [2012, 2026], trek: { lamp: 'rond', uitlaat: 1, velg: 'dicht', spiegel: 'lak' } },
+  { id: 'pinkje', merk: 'Fivel', naam: 'Pinkje', klasse: 'stad', basis: 'hatch', schaal: { len: 3.76, wid: 1.68, hoog: 1.48, oh: 0.84 }, bouw: [2014, 2026], trek: { lamp: 'smal', uitlaat: 0, velg: 'zes', spiegel: 'zwart', strip: true } },
+  { id: 'knuffel', merk: 'Hogeland', naam: 'Knuffel', klasse: 'stad', basis: 'hatch', schaal: { len: 3.84, wid: 1.7, hoog: 1.52, oh: 0.84 }, bouw: [2010, 2026], trek: { lamp: 'blok', uitlaat: 1, velg: 'vijf', spiegel: 'lak' } },
   // --- compacte hatchbacks (B-segment) ---
   { id: 'kuier', merk: 'Gorecht', naam: 'Kuier', klasse: 'compact', basis: 'hatch', schaal: { len: 4.02, wid: 1.74, hoog: 1.46 }, bouw: [2013, 2026], trek: { lamp: 'smal', uitlaat: 1, velg: 'vijf', spiegel: 'lak' } },
   { id: 'wandelaar', merk: 'Humsterland', naam: 'Wandelaar', klasse: 'compact', basis: 'hatch', schaal: { len: 4.10, wid: 1.75, hoog: 1.45 }, bouw: [2015, 2026], trek: { lamp: 'blok', uitlaat: 0, velg: 'zes', spiegel: 'zwart', strip: true } },
@@ -66,7 +66,7 @@ export const MODELLEN = [
   { id: 'nachtbraker', merk: 'Reitdiep', naam: 'Nachtbraker', klasse: 'taxi', basis: 'taxi', schaal: { len: 4.7, wid: 1.84, hoog: 1.47 }, bouw: [2012, 2026], trek: { lamp: 'blok', uitlaat: 1, velg: 'zes', spiegel: 'lak' } },
   // --- politie: stationwagen- en SUV-klasse met het blauw-wit-geel van het Nederlandse korps (patroon, geen logo) ---
   { id: 'achtervolger', merk: 'Politie', naam: 'Stationwagen Achtervolger', klasse: 'politie', basis: 'police', schaal: { len: 4.7, wid: 1.84, hoog: 1.52 }, bouw: [2015, 2026], trek: { lamp: 'smal', uitlaat: 0, velg: 'zes', spiegel: 'zwart' } },
-  { id: 'surveillant', merk: 'Politie', naam: 'Surveillancewagen', klasse: 'politie', basis: 'police', schaal: { len: 4.45, wid: 1.82, hoog: 1.58 }, bouw: [2016, 2026], trek: { lamp: 'blok', reling: true, uitlaat: 0, velg: 'zes', spiegel: 'zwart' } },
+  { id: 'surveillant', merk: 'Politie', naam: 'Surveillancewagen', klasse: 'politie', basis: 'police', schaal: { len: 4.45, wid: 1.82, hoog: 1.58, oh: 0.9 }, bouw: [2016, 2026], trek: { lamp: 'blok', reling: true, uitlaat: 0, velg: 'zes', spiegel: 'zwart' } },
 ];
 
 // De klasse-eigen kleur: een taxi is crème of zwart, de politie wit met patroon (geen vrije lak)
@@ -78,7 +78,7 @@ export const modelNr = (id) => (MODEL_PER_ID[id] ? MODEL_PER_ID[id].nr : 0);
 
 // De oudere generatie van een model: een eigen ontwerp (korter, smaller, kantiger = een tikje hoger, ronde lampen, geen ledstrip).
 export function oudSchaal(m) {
-  return { len: +(m.schaal.len * 0.94).toFixed(2), wid: +(m.schaal.wid * 0.975).toFixed(2), hoog: +(m.schaal.hoog * 1.03).toFixed(2) };
+  return { len: +(m.schaal.len * 0.94).toFixed(2), wid: +(m.schaal.wid * 0.975).toFixed(2), hoog: +(m.schaal.hoog * 1.03).toFixed(2), ...(m.schaal.oh ? { oh: m.schaal.oh } : {}) };
 }
 export const OUD_TREK = (m) => ({ ...m.trek, lamp: 'rond', strip: false, lip: false, spiegel: 'zwart', velg: m.trek.velg === 'dicht' ? 'dicht' : 'vijf' });
 

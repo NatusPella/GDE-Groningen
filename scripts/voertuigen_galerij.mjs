@@ -97,6 +97,12 @@ for (const m of C.MODELLEN) {
   kaarten.push(`<section><h3>${m.merk} ${m.naam}</h3><p class="k">${C.KLASSEN[m.klasse].nl}, code ${C.modelCode(m.id)}, bouwjaren ${m.bouw[0]} tot ${m.bouw[1]}</p><div class="rij">${delen.join('')}</div><p class="t">${kenmerken}</p></section>`);
   nr++;
 }
+// de vrachtwagenvormen op het bakwagen-chassis (vehicle_truck_vormen.js)
+for (const [vorm, titel, kl] of [['vuilnis', 'Afvalhap Klikokramer (vuilniswagen)', '#3f8a5a'], ['brandweer', 'Brandweer Tankautospuit', '#b8201f']]) {
+  const mesh = buildVehicleMesh({ id: 700 + nr, model: { name: 'truck', vorm, len: vorm === 'vuilnis' ? 8.6 : 8.8, wid: 2.5, color: kl }, health: 100 });
+  kaarten.push(`<section><h3>${titel}</h3><p class="k">Vrachtwagen op het bakwagen-chassis, 8,6 tot 8,8 m</p><div class="rij"><figure>${svg(zijaanzicht(mesh))}<figcaption>zijaanzicht</figcaption></figure></div></section>`);
+  nr++;
+}
 const html = `<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><title>Voertuigen: eigen modellen per klasse (galerij)</title>
 <style>body{font:14px system-ui,sans-serif;background:#f3f1ec;color:#23262a;margin:24px;max-width:1500px}h1{margin:0 0 4px}h3{margin:0}section{background:#fff;border-radius:8px;padding:10px 14px;margin:12px 0;box-shadow:0 1px 2px #0002}.rij{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}figure{margin:6px 0}figure svg{width:min(46vw,420px);height:auto;background:linear-gradient(#e7eef4,#f6f6f6 80%,#cfd2d4 80%)}figcaption{font-size:12px;color:#555}.k{margin:2px 0;color:#555}.t{margin:2px 0;font-size:12px;color:#444}</style></head><body>

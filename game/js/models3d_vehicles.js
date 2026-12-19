@@ -1033,9 +1033,11 @@ function hybridScale(auto, L, W, key) {
   const sy = (schaal ? schaal.hoog : 1.45) / hybridRoofU(key), sz = W / auto.maat.wid;
   const rek = QREK[key], len = auto.maat.len;
   if (!rek) { const sx = L / len; return { sx, sy, sz, mapx: (x) => x * sx }; }
-  // buiten de zone schaalt x met dezelfde factor als de hoogte (de wielkasten blijven rond), de zone vangt de rest op
-  const [a, b] = rek, vA = -L / 2 + (a + len / 2) * sy, vB = L / 2 - (len / 2 - b) * sy;
-  return { sx: L / len, sy, sz, mapx: (x) => (x <= a ? -L / 2 + (x + len / 2) * sy : x >= b ? L / 2 - (len / 2 - x) * sy : vA + (x - a) / (b - a) * (vB - vA)) };
+  // buiten de zone schaalt x met dezelfde factor als de hoogte (de wielkasten blijven rond), de zone vangt de rest op; oh < 1 (een stadsauto
+  // heeft korte overhangen, vehicle_catalog.js schaal.oh) verkort de stukken buiten de zone en laat de wielbasis dus langer
+  const oh = (schaal && schaal.oh) || 1, sxo = sy * oh;
+  const [a, b] = rek, vA = -L / 2 + (a + len / 2) * sxo, vB = L / 2 - (len / 2 - b) * sxo;
+  return { sx: L / len, sy, sz, mapx: (x) => (x <= a ? -L / 2 + (x + len / 2) * sxo : x >= b ? L / 2 - (len / 2 - x) * sxo : vA + (x - a) / (b - a) * (vB - vA)) };
 }
 // Welke hybride bij dit voertuig hoort, of null (dan onze eigen bouwer).
 export function hybridKey(v) {

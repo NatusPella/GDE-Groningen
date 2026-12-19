@@ -129,6 +129,7 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Rotor Roelf | helikopterdealer | `game/js/shops.js` | niets | ok |
 | Poen Express | waardetransport (kluiswagen) | `game/js/cashvan.js` | niets | ok |
 | Eigen Maaksel | automerk van de gebouwde Knutselwagen | `game/js/vehiclenames.js` | niets | ok |
+| Afvalhap | verzonnen afvaldienst, de vuilniswagen (#1460, 19-12) | `game/js/vehiclenames.js` | niets | ok |
 | Pakkie Nou | pakketdienst | `game/js/vehiclenames.js` | pakketbezorgers in het algemeen | ok |
 | Noord-Nieuws | verslaggeversbus | `game/js/vehiclenames.js` | niets | ok |
 | snackwagen | frietwagen van Tessa (komt pas laat in het verhaal) | `game/js/characterdossiers_leads.js` | niets | ok |

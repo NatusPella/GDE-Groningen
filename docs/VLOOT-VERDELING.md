@@ -38,7 +38,8 @@ voor de eerste verkoop van het huidige ontwerp) is korter, smaller en een tikje 
 | Ambulance, bakwagen, tankwagen, foodtruck | 1 elk | ongewijzigd |
 | Stadsbus en midibus, trein | 1 elk | ongewijzigd; de treinkleuren zijn eigen (geen operator van echt) |
 | Trekkers, maaidorser, laadmachine, quad | 1 elk | ongewijzigd |
-| Brandweerwagen, vuilniswagen, streekbus van 12 m | **bestaan niet** | open punt (eigen bouwers, zie onder) |
+| Brandweerwagen en vuilniswagen | **bestonden niet** | 2 vormen op het bakwagen-chassis (`vehicle_truck_vormen.js`), zeldzaam in het verkeer |
+| Streekbus van 12 m, trein met een eigen operator | bestaan niet | open punt (zie onder) |
 | Fietsen, scooters, motoren, boten | 12+ fietstypen, scooter, moped, 3 motoren, 10 bootsoorten | ongewijzigd |
 
 ## De verdeling (vlootdata.js)
@@ -79,7 +80,6 @@ verkeerskeuze), een gast ziet hetzelfde model en dezelfde kleur, er is geen per-
 
 ## Open punten
 
-Een eigen brandweerwagen (tankautospuit), vuilniswagen en 12 m-streekbus ontbreken als model; elk is een nieuwe bouwer met register,
-winkel- of spawnregels, coöp-regel (`vehicleregister.js`) en wordt een eigen issue. De bestelbus heeft nog één hoogte (de bouwer kent
+Een 12 m-streekbus, een treinstel met een eigen operator (intercity en sprinter), een ambulance-bus in een tweede maat, een containerwagen en een trekker-oplegger ontbreken als model; elk is een nieuwe bouwer of variant met register-, winkel- of spawnregels, een coöp-regel (`vehicleregister.js`) en een eigen issue. De brandweer en de vuilniswagen hebben geen eigen register- of winkelregel (ze rijden alleen mee in het verkeer; je kunt ze jatten als elke auto). De bestelbus heeft nog één hoogte (de bouwer kent
 een dakhoogte); de pick-up en de trekkers hebben nog geen eigen varianten. Nog niet bekeken: de modellen in het echte spel (alleen
 geometrie en SVG-zijaanzichten; geen Electron, afspraak van deze ronde).

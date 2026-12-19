@@ -9,6 +9,7 @@ const { MODELLEN, catalogusModel } = await import('../../game/js/vehicle_catalog
 
 const EXTRA = {
   bakwagen: { model: { name: 'truck', len: 8.5, wid: 2.5, color: '#e8e6e0' } }, bus: { model: { name: 'bus', len: 11.2, wid: 2.55, trailer: 6.8, color: '#132a44' }, isBus: true },
+  vuilniswagen: { model: { name: 'truck', vorm: 'vuilnis', len: 8.6, wid: 2.5, color: '#3f8a5a' } }, brandweerwagen: { model: { name: 'truck', vorm: 'brandweer', len: 8.8, wid: 2.5, color: '#b8201f' } },
   tractor: { model: { name: 'tractor', len: 4.3, wid: 2.3, color: '#3f7d3a' } }, quad: { model: { name: 'quad', len: 2.1, wid: 1.2, color: '#b8322a' } },
   foodtruck: { model: { name: 'foodtruck', len: 5.4, wid: 2.1, color: '#2f6fb0' } }, ambulance: { model: { name: 'van', len: 5.6, wid: 2, color: '#f1d21c' }, isAmbulance: true },
   fiets: { model: { name: 'bike', len: 1.75, wid: 0.5, color: '#1c1c1c' }, isBike: true }, racefiets: { model: { name: 'bike', stijl: 'race', len: 1.75, wid: 0.5, color: '#c43d2b' }, isBike: true },
