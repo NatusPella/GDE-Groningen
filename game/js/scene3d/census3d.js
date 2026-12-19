@@ -13,9 +13,13 @@ export function kindOf(o) {
   if (o.isLight) return 'light';
   return o.children && o.children.length ? 'los' : 'leeg';
 }
-function walkOf(o) {
+// Zoals three r160: een knoop die zijn eigen matrix bijwerkt (matrixAutoUpdate) geeft `force` door, en dan lopen ook kinderen met
+// matrixWorldAutoUpdate false mee (#1460: de vlag op een kind van een bewegende groep spaart niets).
+function walkOf(o, force = false) {
   let n = 1;
-  if (o.matrixWorldAutoUpdate) for (let i = 0; i < o.children.length; i++) n += walkOf(o.children[i]);
+  if (!o.matrixWorldAutoUpdate && !force) return n;
+  const f = force || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate;
+  for (let i = 0; i < o.children.length; i++) { const k = o.children[i]; if (k.matrixWorldAutoUpdate || f) n += walkOf(k, f); }
   return n;
 }
 function countTree(o, acc) {

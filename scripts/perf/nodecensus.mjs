@@ -39,9 +39,18 @@ export function census(root) {
   return { nodes, meshes, frozen, hidden, mats: mats.size, geos: geos.size };
 }
 // Het aantal knopen dat three.js' updateMatrixWorld doorloopt: een knoop met matrixWorldAutoUpdate false telt zelf mee, zijn kinderen niet.
-export function walkNodes(o) {
+// v077 (#1460): zoals three r160 het echt doet. Een knoop die zijn eigen matrix bijwerkt (matrixAutoUpdate) geeft `force` door aan al zijn
+// kinderen, en dan helpt hun matrixWorldAutoUpdate = false niets: alleen een vaste ouder (of een kind dat uit de kinderlijst hangt, zoals
+// skeletonhold.js doet) houdt een boom buiten de wandeling. De oude telling (alleen de vlag) staat er als walkNodesFlag naast.
+export function walkNodes(o, force = false) {
   let n = 1;
-  if (o.matrixWorldAutoUpdate) for (const k of o.children) n += walkNodes(k);
+  const f = force || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate;
+  if (o.matrixWorldAutoUpdate || force) for (const k of o.children) if (k.matrixWorldAutoUpdate || f) n += walkNodes(k, f);
+  return n;
+}
+export function walkNodesFlag(o) {
+  let n = 1;
+  if (o.matrixWorldAutoUpdate) for (const k of o.children) n += walkNodesFlag(k);
   return n;
 }
 export async function vehicleCensus() {
