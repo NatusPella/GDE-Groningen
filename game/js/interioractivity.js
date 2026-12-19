@@ -134,9 +134,11 @@ export function makeActor(stage, n, rnd, id, domainReach = null) {
 
 const releaseAnchor = (stage, a) => { if (a.anchor && stage.taken.get(a.anchor.key) === a.id) stage.taken.delete(a.anchor.key); a.anchor = null; };
 
+const STAFF_LEASH = 7; // m from their place (home)
 function pickAnchor(stage, a, at) {
   let list = at === 'counterFront' ? stage.anchors.counterFront : stage.anchors[at] || [];
   if (a.staff && at === 'shelf') list = list.filter((q) => reachableAt(a.reach, q.u, q.v, 0.3)); // staff restock only what they can reach behind the counter
+  if (a.staff && at === 'shelf') list = list.filter((q) => Math.hypot(q.u - a.home.u, q.v - a.home.v) < STAFF_LEASH); // and what is within a few steps of their place: a barman does not cross the whole restaurant for a crate
   if (a.staff && at !== 'shelf') return null;
   const free = list.filter((q) => !stage.taken.has(q.key) && reachableAt(a.reach, (q.ap || q).u, (q.ap || q).v, 0.3));
   if (!free.length) return null;

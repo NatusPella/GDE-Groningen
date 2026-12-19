@@ -234,11 +234,17 @@ function shopRecipe(p, sub) {
       for (let i = 0; i < 3; i++) p.add('trolley', (sideLeft ? H.u1 - 0.7 : H.u0 + 0.7), H.v0 + 0.9 + i * 0.1, 0.5, 0.9, FACE.DOOR, { h: 1.0, solid: true });
     }
     if (sub === 'kleding') {
-      p.add('mirror', sideLeft ? H.u1 - 0.06 : H.u0 + 0.06, H.v1 - 2.6, 0.9, 0.06, sideLeft ? FACE.W : FACE.E, { h: 1.7, y0: 0.2, solid: false });
+      // een pashokspiegel moet er altijd zijn (interiorminimum.js): past hij niet bij de achterste plek, dan op een andere plek langs een zijwand
+      mirror: for (const v of [H.v1 - 2.6, H.v1 - 4.0, H.v0 + 3.0, H.v1 - 5.4, H.v0 + 4.4]) for (const left of [sideLeft, !sideLeft]) {
+        if (p.add('mirror', left ? H.u1 - 0.06 : H.u0 + 0.06, v, 0.9, 0.06, left ? FACE.W : FACE.E, { h: 1.7, y0: 0.2, solid: false })) break mirror;
+      }
     }
     if (sub === 'fietsen') {
       for (let v = H.v0 + 3; v < H.v1 - 1.2; v += 1.1) p.add('bike', sideLeft ? H.u1 - 0.45 : H.u0 + 0.45, v, 1.7, 0.6, sideLeft ? FACE.W : FACE.E, { h: 1.0, color: T.accent });
-      p.add('workbench', H.u0 + W / 2, H.v1 - 0.5, 2.2, 0.7, FACE.DOOR, { h: 1.0 });
+      // de werkbank staat achterin; zit daar de plank, dan langs de zijwand tegenover de fietsen (interiorminimum.js)
+      if (!p.add('workbench', H.u0 + W / 2, H.v1 - 0.5, 2.2, 0.7, FACE.DOOR, { h: 1.0 })) {
+        for (const v of [H.v1 - 2.0, H.v1 - 3.4, H.v0 + 3.0]) if (p.add('workbench', sideLeft ? H.u0 + 0.5 : H.u1 - 0.5, v, 2.2, 0.7, sideLeft ? FACE.E : FACE.W, { h: 1.0 })) break;
+      }
     }
     // islands (the shop table of winkelkit: island [w, h]) in rows down the middle
     const iw = (T.island[0] || 0) * (0.85 + p.rnd() * 0.3), ih = T.island[1] || 0;
@@ -263,7 +269,11 @@ function horecaRecipe(p, sub) {
   const dark = sub === 'kroeg';
   // the bar along the left or right wall, the keeper behind it
   const left = p.rnd() < 0.5;
-  const bl = Math.min(D - 3.2, Math.max(2.4, D * 0.55)), b0 = H.v1 - 0.6 - bl;
+  // met een keuken (café en restaurant vanaf 7 m diep) eindigt de bar voor de keukenwand: de wand haalde de bar anders weg en de tappen en
+  // krukken bleven hangen (#1554, interieurminimum)
+  const keuken = sub !== 'kroeg' && D >= 7 && W >= 5;
+  const bEnd = keuken ? H.v1 - 2.8 : H.v1 - 0.6;
+  const bl = keuken ? Math.max(1.8, Math.min(D * 0.55, D - 4.6)) : Math.min(D - 3.2, Math.max(2.4, D * 0.55)), b0 = bEnd - bl;
   const bu = left ? H.u0 + 1.55 : H.u1 - 1.55;
   const bar = p.add('bar', bu, b0 + bl / 2, bl, 0.7, left ? FACE.E : FACE.W, { h: 1.1, color: dark ? 0x4a3322 : 0x8a6440 }, H);
   if (bar) {
@@ -291,7 +301,7 @@ function horecaRecipe(p, sub) {
   if (sub === 'kroeg') p.add('dartboard', 0, H.v1 - 0.03, 0.5, 0.06, FACE.DOOR, { h: 0.5, y0: 1.6, solid: false });
   else p.add('poster', H.u0 + W / 2, H.v1 - 0.02, 1.4, 0.04, FACE.DOOR, { h: 0.9, y0: 1.5, solid: false, color: 0xe8d9b0 });
   // restaurants and cafes: a kitchen door at the back
-  if (sub !== 'kroeg' && D >= 7 && W >= 5) {
+  if (keuken) {
     const kv = H.v1 - 2.2;
     p.partition('u', kv, p.hall.u0, p.hall.u1, left ? H.u1 - 1.6 : H.u0 + 1.6, 1.0);
     p.rooms.push({ id: 'keuken', role: 'keuken', u0: H.u0, u1: H.u1, v0: kv + PART_T / 2, v1: H.v1 });

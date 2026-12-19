@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2322 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2323 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -870,7 +870,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interior_counter_goal.js | 59 | Waypoint naar de balie (wens eigenaar 29-11: "Misschien moet het waypoint van al die dingen bij de balie zijn (binnen) ipv aan de gevel?"). |
 | interior_door_cue.js | 44 | De deur laat zien dat je naar binnen kunt (wens eigenaar 29-11: "de deur mag wel iets meer laten zien dat je naar binnen kunt"). |
 | interior_door_cue3d.js | 86 | De tekening van de deur-cue (interior_door_cue.js): een zacht pulserend deurkader, een mat voor de deur, een bordje OPEN of GESLOTEN en bij een glazen pui ee... |
-| interioractivity.js | 229 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
+| interioractivity.js | 231 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
 | interiorbuild3d.js | 565 | Draws one interior (epic Interieurs, #1150): the shell of the hall (floor, ceiling, walls with the doorway and the windows of the facade, lamps) and every it... |
 | interiorbuy.js | 45 | What you can buy at the counter of an interior that has no menu of its own (epic Interieurs, #1150): one small product per shop or café type, with price and ... |
 | interiorcam.js | 127 | De volgcamera in een binnenruimte (#1517): een kortere arm en meubels in de camerastraal. |
@@ -885,10 +885,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorglass.js | 771 | Window glass with interior mapping: every pane shows a fake room (ray/box intersection in pane-local metres) behind fresnel-weighted reflections. |
 | interiorisolation.js | 87 | Binnenruimte-isolatie in het spel (eigenaar 22-11: "ik zie nog dingen uit de wereld door de interieurs heenkomen, los dat structureel op"). |
 | interiorkinds.js | 222 | The interior kinds (epic Interieurs, #1150) as data: what a building type becomes inside, how big the hall must be, when the door is open, what is heard insi... |
-| interiorlayout.js | 1355 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
+| interiorlayout.js | 1365 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
 | interiorload.js | 48 | Wanneer een interieur gebouwd wordt (#1550): niet meer alleen binnen 24 m, maar binnen 24 m EN met zicht op een raam of de deur, of vlakbij, of omdat een scè... |
 | interiorlook.js | 96 | The look of the rooms behind the windows, as plain numbers (epic Interieurs, #1150). |
 | interiormap.js | 66 | The map layer "Betreedbaar" (epic Interieurs, #1150, round 2): the places you can walk into, as a small door badge on the full map. |
+| interiorminimum.js | 48 | Het interieurminimum per zaak (#1694, #1554): wat er in elke soort en variant minstens moet staan voor het die zaak is. |
 | interiornpc.js | 99 | The people in an interior (epic Interieurs, #1150): the look of each role as plain data (what buildPersonMesh wants), deterministic from the building seed an... |
 | interiorplaces.js | 119 | Named places that can be entered (epic Interieurs, #1150; wish of the owner 28-11: "Ook alle kerken en belangrijke gebouwen"). |
 | interiorplanner.js | 30 | Which interiors live right now (epic Interieurs, #1150): the rule of the stream planner for interiors, as a pure function so a walk along a street can be sim... |
@@ -1981,7 +1982,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tileparts.js | 221 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
 | tileplace.js | 242 | Placement queries over the streamed tiles (docs/PROVINCIE-PLAN.md): the one way the city and the countryside ask "is something standing here" and "where is t... |
 | tileready.js | 317 | Wanneer is een tegel "klaar voor de speler"? (#1354) Puur: geen three.js, geen DOM, geen eigen timers (de aanroeper geeft `now` in ms), zodat scripts/tilerea... |
-| tilestore.js | 583 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
+| tilestore.js | 587 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 23 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |

@@ -3686,6 +3686,10 @@
    "reden": "v077-r #1353: erker, dakgoot en regenpijp komen deterministisch uit het bouwjaar en de kaartdata van het pand: elke speler bouwt dezelfde gevel, geen toestand en niets over het net."
   },
   {
+   "glob": "interiorminimum",
+   "reden": "v077-r #1694/#1554: het interieurminimum is data over de itemtypen van een gegenereerd interieur, voor iedereen gelijk uit dezelfde seed; geen toestand en niets over het net."
+  },
+  {
    "glob": "rampartsynth",
    "reden": "v077-a #1221: de wal wordt uit dezelfde kaartdata afgeleid (geen toestand): elke speler bouwt dezelfde wal."
   }

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Interieurs (#1554): een café en restaurant hebben weer hun bar (de keukenwand haalde hem weg), een kledingwinkel altijd een pashokspiegel en een fietsenwinkel altijd een werkbank; een barman loopt niet meer door de hele zaak voor een kist flessen; het interieurminimum per zaak is data met een test; nog niet in beeld bekeken.
 - Tegels (#1299): een mislukte tegellading gooit de pin-telling niet meer weg, zodat een shot of de stad zijn tegel niet kwijtraakt bij een netwerkfout; nog niet in beeld bekeken.
 - Wijken (#1353): oudere woningen krijgen soms een erker, en schuine daken een dakgoot met regenpijp die per bouwperiode verschilt (zink, aluminium, antraciet); dezelfde gevel bij elke speler; nog niet in beeld bekeken.
 - Gebouwen (#917): geen coplanaire vlakken meer op markt-kramen, zonnepaneelsteunen en dakafvoeren (een geometrie-audit op een kleine kaart vond ze); nog niet in beeld bekeken.
