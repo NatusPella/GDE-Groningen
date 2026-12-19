@@ -27,7 +27,7 @@ const _segA = new THREE.Vector3();
 const _segB = new THREE.Vector3();
 import { buildBuildingMesh, setBuildingMap, setNightFactor, setPartsInUse, ownBuildingModel } from './models3d_buildings.js';
 import { updateDiscoLamp } from './discolight.js';
-import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
+import { buildVehicleMesh, updateVehicleWheelSpin, applyFlatTire, setBusRearAngle, updatePoliceLamps, updateIndicatorLamps, updateBrakeLamps, syncPoliceMount, riderSeatFor, attachHelmet, syncRiderHelmet, releaseVehicleGeometries } from './models3d_vehicles.js';
 import { bikeStijlNaam, bikeHipX, bikeHipY } from './vehicle_bike.js';
 import {
   buildVehicleImpactSparkMesh3D, updateVehicleImpactSparkMesh3D,
@@ -144,6 +144,7 @@ import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js'
 import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper } from './modularpeople.js';
 import { walkingUpper } from './dailyrhythm.js';
 import { encodeUpper, zetHandelingParams } from './animstate.js';
+import { terugInstelling } from './camerarecenter.js'; // #1616
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { emptyDraw } from './idledraw3d.js';
@@ -3134,7 +3135,7 @@ export function update3D(dt, world) {
       } else if (v.isBus) setBusRearAngle(mesh, v.angle, v.model.trailer ? busTrailerPose(v).angle : sampleBusTrail(v, v.model.len * 0.3).angle);
       if (v.sinking) { mesh.rotation.order = 'YZX'; mesh.position.y = v.sinking.z; mesh.rotation.z = v.sinking.pitch; mesh.rotation.x = v.sinking.roll; }
       if ((mesh.userData.roofN || 0) !== (v.roofBoxes || 0)) setRoofBoxes(mesh, v);
-      if (v.indicator || mesh.userData.indLamps) updateIndicatorLamps(mesh, v, world.time);
+      if (v.indicator || mesh.userData.indLamps) updateIndicatorLamps(mesh, v, world.time); updateBrakeLamps(mesh, v, animDt);   // #1315: remlichten
       if (MODS.disco || mesh.userData.disco) updateDiscoLamp(mesh, v, world.time, MODS.disco);
       if (v.isPolice || v.sirenOn || v.isAmbulance) updatePoliceLamps(mesh, world.time, v.sirenOn ? !v.wrecked : policeChasing && !v.hijacked && !v.wrecked && v.driver !== 'player', v.id);
       const driverDist = Math.abs(v.x - player.x) + Math.abs(v.y - player.y);
@@ -3492,7 +3493,7 @@ export function update3D(dt, world) {
       playerMesh.userData.crouch = !!player.crouching;
       if (playerMesh.userData.qRig) { // de parameters van de state-machine (ADR 0051): water, in de lucht, op de bank
         const qp = playerMesh.userData.qPlayerP || (playerMesh.userData.qPlayerP = {});
-        qp.water = !!player.swimming; qp.grounded = !(player.z > 0.25) && !player.vault; qp.vy = player.vz || 0; qp.jump = player.z > 0.05 && player.vz > 0; qp.seated = player.sofaSeat != null; qp.climbing = player.water === 'climb';
+        qp.water = !!player.swimming; qp.grounded = !(player.z > 0.25) && !player.vault; qp.vy = player.vz || 0; qp.jump = player.z > 0.05 && player.vz > 0; qp.seated = player.sofaSeat != null; qp.climbing = player.water === 'climb'; qp.push = world.time < (player.duwtUntil || 0);
         zetHandelingParams(qp, player.crouching, world.input.isDown('e') || world.input.isDown('f'), world.time, world.paused, player.pickupUntil);   // bukken, E/F en pakken (#1310)
         playerMesh.userData.qParams = qp;
       }
@@ -3673,8 +3674,8 @@ export function update3D(dt, world) {
         lookYawIdle = 0;
       } else {
         lookYawIdle += dt;
-        const delay = LOOK_RECENTER_DELAY + (LOOK_RECENTER_DELAY_FAST - LOOK_RECENTER_DELAY) * fast;
-        if (lookYawIdle > delay) lookYaw *= Math.exp(-dt * (2.5 - 1.2 * fast));
+        const terug = terugInstelling(getSettings().cameraTerug, LOOK_RECENTER_DELAY + (LOOK_RECENTER_DELAY_FAST - LOOK_RECENTER_DELAY) * fast, 2.5 - 1.2 * fast); // #1616: instelbaar
+        if (lookYawIdle > terug.delay) lookYaw *= Math.exp(-dt * terug.rate);
       }
       camAngle = targetAngle + (lookBack ? Math.PI : lookYaw);
       world.camYaw = normalizeAngleDelta(targetAngle + lookYaw);

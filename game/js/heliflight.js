@@ -265,6 +265,9 @@ export function flyHeli(v, dt, w) {
   // motorstoring: autorotatie-licht (heliauto.js): sturen op halve kracht, vaart houden is rustiger dalen, één flare met {SPACE} vlak boven de grond
   const spatie = k(' ') > 0;
   if (dead) { if (!v.auto) v.auto = makeAuto(); } else if (v.auto) v.auto = null;
+  // #1616: de analoge stick van de controller (heliaxis.js) gaat voor de toetsen zodra hij uitslaat; zijwaarts blijft op de toetsen
+  const analoog = !held && !dead && inp.heliAxis && inp.heliAxis.actief ? inp.heliAxis : null;
+  if (analoog) { up = analoog.up !== 0 ? analoog.up : up; yaw = analoog.yaw !== 0 ? analoog.yaw : yaw; fwd = analoog.fwd !== 0 ? analoog.fwd : fwd; }
   if (held) { up = 0; yaw = 0; fwd = 0; }
   else if (dead) { up = 0; yaw *= AUTO.stuur; fwd *= AUTO.stuur; side *= AUTO.stuur; }
   // keys ramp up and down instead of jumping to full (helictl.js, #166)

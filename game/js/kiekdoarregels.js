@@ -15,6 +15,15 @@ export const CHANCE = 0.5;             // niet elke gebeurtenis haalt de krant
 export const SPEED_MIN_KMH = 120;      // alleen een echt record is nieuws
 
 export const KIEKDOAR = {
+  // #1626: omstanders filmen je zodra een achtervolging begint (twee sterren of meer, met iemand in de buurt met een telefoon)
+  gefilmd: {
+    headlines: [
+      'KIEKDOAR: omstander filmt achtervolging, beelden al duizenden keren bekeken',
+      'KIEKDOAR: telefoon omhoog in het centrum, de achtervolging staat al online',
+      'KIEKDOAR: buurtbewoner filmt de hele jacht, "ik bleef netjes in de breedte"',
+    ],
+    audio: [null, null, null],
+  },
   wanted: {
     headlines: [
       'KIEKDOAR MELDT: onrust in Grunn, politie massaal op pad',
@@ -97,10 +106,11 @@ export const KIEKDOAR = {
   },
 };
 
-export const ORDER = ['wanted', 'escape', 'speed', 'heist', 'race', 'wrecked', 'copkill', 'pedkill', 'kill', 'mission'];
+export const ORDER = ['gefilmd', 'wanted', 'escape', 'speed', 'heist', 'race', 'wrecked', 'copkill', 'pedkill', 'kill', 'mission'];
 
 // De momentopname in sikkomfeed.js heeft deze velden; alleen deze vergelijkingen tellen.
 const CHANGED = {
+  gefilmd: (p, c) => (c.wanted || 0) >= 2 && (p.wanted || 0) < 2 && (c.filmers || 0) >= 1,
   wanted: (p, c) => c.wanted > p.wanted,
   // een respawn (gepakt of neer) zet de sterren ook op nul: dat is geen ontsnapping
   escape: (p, c) => !c.inRespawn && (p.wanted || 0) >= 2 && (c.wanted || 0) === 0,

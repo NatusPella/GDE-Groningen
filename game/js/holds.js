@@ -48,3 +48,42 @@ export function pauseHolders(world, screens = null) {
   for (const [k, v] of Object.entries(screens || {})) if (v) out.push(k);
   return out;
 }
+
+// #1606 punt 37: p.inVehicle en v.driver zeggen hetzelfde. De duif, de treinreis en de ballon zetten p.inVehicle op null en lieten
+// v.driver = 'player' staan: de dev-checker (invariants.js 'bestuurder-en-stoel') meldde een voertuig met een bestuurder die er niet zit.
+// Eén plek om iemand uit zijn stoel te zetten, voor de speler of de metgezel: de stoel én de bestuurder (of passagier) gaan samen leeg.
+// Geeft het voertuig waar hij uit ging, of null.
+export function zetUitStoel(_world, body) {
+  if (!body) return null;
+  const v = body.inVehicle || null;
+  if (v && typeof v === 'object') {
+    if ((v.driver === 'player' && !(_world && body === _world.companion)) || v.driver === body) v.driver = null;
+    if (v.passenger === body) v.passenger = null;
+    if (Array.isArray(v.passengers)) { const i = v.passengers.indexOf(body); if (i >= 0) v.passengers.splice(i, 1); }
+  }
+  body.inVehicle = null;
+  return v;
+}
+
+// #1616 (A058): een wiel (acties, radio) sluit als de situatie waarvoor het openging voorbij is: je stapt in of uit een voertuig, je valt in
+// het water, je gaat neer of een filmpje neemt het over. Voorheen bleef het wiel staan met onderdelen voor een voertuig waar je al uit was,
+// en nam het de stick en de knoppen: de beweging was pas weer van jou na een druk op sluiten. Met het wiel dicht is de stick meteen weer
+// loopstick. Puur: wielSituatie maakt een sleutel van de wereld, wielVolgt onthoudt hem zolang het wiel open is.
+export function wielSituatie(world, p) {
+  if (!world) return '';
+  if (world.cinematicHidePlayers || world.uiHard) return 'film';
+  if (!p) return '';
+  if (p.dead || (world.health != null && world.health <= 0)) return 'neer';
+  const v = p.inVehicle;
+  if (v && typeof v === 'object') return 'voertuig:' + (v.id ?? v.kind ?? v.model?.name ?? '?');
+  if (p.swimming || p.water) return 'water';
+  return 'voet';
+}
+// state: { open, key }, open: staat het wiel nu open, key: wielSituatie nu. Geeft { open, key, sluit }: sluit is waar op het beeld dat de
+// situatie wisselde terwijl het wiel openstond. Bij een gesloten wiel volgt de sleutel gewoon mee.
+export function wielVolgt(state, open, key) {
+  const was = state && state.open;
+  if (!open) return { open: false, key, sluit: false };
+  if (!was) return { open: true, key, sluit: false };
+  return { open: true, key: state.key, sluit: key !== state.key };
+}

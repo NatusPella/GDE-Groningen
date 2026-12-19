@@ -16,7 +16,7 @@ const ok = (c, m, extra = '') => { n++; if (!c) { console.log('FAIL ' + m + (ext
 const P = (o = {}) => ({ wanted: 0, inRespawn: false, kills: 0, pedKills: 0, copKills: 0, missionsDone: 0, playerWrecks: 0, heistsDone: 0, racesWon: 0, topSpeed: 0, ...o });
 const kies = (prev, cur, tijd, extra = {}) => K.kiesKiekdoar(prev, cur, tijd, { random: () => 0, ...extra });
 
-ok(JSON.stringify(K.ORDER) === JSON.stringify(['wanted', 'escape', 'speed', 'heist', 'race', 'wrecked', 'copkill', 'pedkill', 'kill', 'mission']), 'de volgorde is sterren, ontsnappen, snelheid, overval, race, schade, kills, missie');
+ok(JSON.stringify(K.ORDER) === JSON.stringify(['gefilmd', 'wanted', 'escape', 'speed', 'heist', 'race', 'wrecked', 'copkill', 'pedkill', 'kill', 'mission']), 'de volgorde is gefilmd (#1626), sterren, ontsnappen, snelheid, overval, race, schade, kills, missie');
 ok(K.SPEED_MIN_KMH === 120, 'de snelheidsdrempel is 120 km/u', String(K.SPEED_MIN_KMH));
 ok(K.COOLDOWN === 90 && K.SAME_KIND_COOLDOWN === 300 && K.CHANCE === 0.5, 'de bestaande cooldowns en kans blijven');
 
@@ -110,4 +110,15 @@ for (const [kind, r] of Object.entries(K.KIEKDOAR)) {
 }
 ok(!K.KIEKDOAR.heist.headlines.some((h) => /museum/i.test(h)), 'de overvalkop noemt geen museum (niet elke overval is een museum)');
 
+
+// #1626: omstanders filmen de achtervolging: alleen bij het begin van twee sterren of meer en met een filmer in de buurt
+{
+  const g = kies(P({ wanted: 1 }), P({ wanted: 2, filmers: 2 }), 1000);
+  ok(g && g.kind === 'gefilmd' && /film/i.test(g.text), 'gefilmd bij het begin van een achtervolging', JSON.stringify(g));
+  const zonder = kies(P({ wanted: 1 }), P({ wanted: 2, filmers: 0 }), 1000);
+  ok(zonder && zonder.kind === 'wanted', 'zonder filmers de gewone sterrenkop');
+  ok(kies(P({ wanted: 2, filmers: 3 }), P({ wanted: 2, filmers: 3 }), 1000) === null, 'geen nieuws zolang de achtervolging al loopt');
+  const een = kies(P({ wanted: 0 }), P({ wanted: 1, filmers: 3 }), 1000);
+  ok(een && een.kind === 'wanted', 'bij één ster wordt nog niet gefilmd');
+}
 console.log(process.exitCode ? 'kiekdoarregels_test: FAIL' : `kiekdoarregels_test: ${n} controles ok`);

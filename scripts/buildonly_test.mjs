@@ -10,6 +10,7 @@ import { BUILD_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
+  'animmachine.js': 'animatietabel als toestandsmachine (#1605): de toetsmodule voor animstate.js (scripts/animmachine_test.mjs); het spel zelf draait animstate.js direct',
   'homeplans.js': 'verhaal pakket D (#1372): het plan van de hoeve en het museum als pure gegevens en geometrie naast flatbuilding.js; de aansluiting op home3d.js vraagt een beeldronde (scripts/homeplans_test.mjs)',
   'flatbuilding.js': 'woontorens (#1556): gebouwmodel en voetafdruk als pure logica voor de audit en tests; home.js leest alleen homefootprint.js (docs/FLATS-ONTWERP.md)',
   'startschermen.js': 'S14 (#1595, #1615): het plan voor hoogstens twee keuzeschermen bij de start als pure gegevens; de aansluiting op startscreen.js vraagt een beeldronde (scripts/startschermen_test.mjs, docs/BESLUITEN-0.72.md)',
@@ -44,12 +45,12 @@ const KEEP = {
   'stoplichtsprint.js': 'stoplichtsprint (#1155, pakket 2): de regels van de dragrace als pure logica (scripts/stoplichtsprint_test.mjs); de activiteit met route, lichten en camera volgt',
   'zomeravondreeks.js': 'Zomeravondreeks (#1155, pakket 2): de ladder van vijf races als data en pure regels (scripts/zomeravondreeks_test.mjs); de routes zijn nog niet getekend, de koppeling volgt',
   'storysteps_loopbanen.js': 'plan van de twintig loopbaandiensten (29-11): data voor storysteps.js, dat zelf nog niet in het spel draait (zie storysteps.js)',
-  'fotodoel.js': 'foto als speldoel (#1678, #1685): wat een foto vertelt als pure regels (scripts/fotodoel_test.mjs); de koppeling met de fototoestel-UI volgt',
-  'phonediensten.js': 'telefoondiensten (#1685): auto, boot, heli en taxi laten komen als pure plannen (scripts/phonediensten_test.mjs); de koppeling met de telefoon volgt',
+  'fotodoel.js': 'foto als speldoel (#1678, #1685): wat een foto vertelt als pure regels (scripts/fotodoel_test.mjs); de koppeling met de fotomodus staat in fotodoellive.js (#1626)',
+  'phonediensten.js': 'telefoondiensten (#1685): auto, boot, heli en taxi laten komen als pure plannen (scripts/phonediensten_test.mjs); de taxicentrale staat in de telefoon (telefoondienstlive.js, #1626)',
   'recordsbord.js': 'records van medespelers (#1672): pure regels, de aanroeper en het protocolkanaal volgen (scripts/recordsbord_test.mjs)',
   'thermiek.js': 'thermiekbellen (#1693): lift en wijzer als pure functie van plek, speldag en uur (scripts/thermiek_test.mjs); de aansluiting op de vliegmodellen volgt',
   'werkcruise.js': 'werkcruise (#1633): de trekker houdt de werksnelheid vast als pure regel per speler (scripts/werkcruise_test.mjs); de aansluiting op de voertuiglus volgt',
-  'wijkklussen.js': 'klussenbord per wijk (#1671): pure regel op districtAt (scripts/wijkklussen_test.mjs); de aansluiting op het klussenbord volgt',
+  'wijkklussen.js': 'klussenbord per wijk (#1671): pure regel op districtAt (scripts/wijkklussen_test.mjs); het klussenbord in de telefoon gebruikt hem (phone.js wijkKlusActie, #1671)',
 };
 
 // Het rapport gaat via een tijdelijk bestand, niet via stdout: op de Linux-runner kwam de pijp

@@ -33,6 +33,7 @@ import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheel
 import { kentekenOpAuto } from './kenteken.js';
 import { attachPlates } from './kenteken3d.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel } from './vehicle_farm.js';
+import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
 
@@ -3314,6 +3315,28 @@ function indicatorAnchors(mesh, v) {
     for (const a of solveEnd(bodyTriangles(rear, skipBase), cls, -1) || []) out.push({ ...a, parent: rear });
   } else for (const a of solveEnd(front, cls, -1) || []) out.push({ ...a, parent: mesh });
   return out.length ? out : fallbackAnchors(cls, v.model).map((a) => ({ ...a, parent: mesh }));
+}
+// Remlichten (#1315, remlicht.js): twee rode lampen op de achterste ankers van de richtingaanwijzers; branden zolang het voertuig remt.
+const BRAKE_MAT = markShared(new THREE.MeshBasicMaterial({ color: 0xff2a1a }));
+export function updateBrakeLamps(mesh, v, dt) {
+  const ud = mesh.userData;
+  const st = ud.remSt || (ud.remSt = maakRem());
+  const aan = remStand(st, v.speed, dt, !!(v.parked || v.wrecked || v.isBoat || v.isHeli || v.isTrain));
+  let lamps = ud.brakeLamps;
+  if (!lamps) {
+    if (!aan) return;
+    lamps = [];
+    for (const a of indicatorAnchors(mesh, v)) {
+      if (!(a.end < 0)) continue;
+      const l = new THREE.Mesh(indGeo(a.maat), BRAKE_MAT);
+      l.position.set(a.x, a.y - 0.04, a.z * 0.82);
+      l.visible = false;
+      a.parent.add(l);
+      lamps.push(l);
+    }
+    ud.brakeLamps = lamps;
+  }
+  for (const l of lamps) l.visible = aan;
 }
 export function updateIndicatorLamps(mesh, v, time) {
   let lamps = mesh.userData.indLamps;
