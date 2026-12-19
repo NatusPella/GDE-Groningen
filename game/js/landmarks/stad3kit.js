@@ -141,7 +141,8 @@ export function prism(B, ring, y0, y1, color, g = G_PLAIN, vary = 0.04) {
 
 // cuts: x positions where the height changes (ascending, inside the ring's x range); heights: one more than cuts. Returns the slices
 // [{ ring, x0, x1, h, hl, hr }]: hl/hr the heights of the neighbours (0 at the end of the building).
-export function slabs(ring, cuts, heights) {
+export function slabs(ring0, cuts, heights) {
+  const ring = ccwRing(ring0);
   const xs = ring.map((p) => p[0]), X0 = Math.min(...xs) - 1, X1 = Math.max(...xs) + 1;
   const edges = [X0, ...cuts, X1], out = [], byIdx = [];
   for (let i = 0; i < heights.length; i++) {

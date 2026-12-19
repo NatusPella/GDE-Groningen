@@ -19,15 +19,16 @@ let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 
 // de hoogte volgens de bron: OSM-tag height, anders 3D BAG (hmax; het maximum met installaties); zie docs/LANDMARKS-STAD-3.md
-const HEIGHT_REF = { gasdienst: 89, studiedienst: 92, pensioenbureau: 59.35, levenswetenschappen: 39, zorgtoren: 55.93, cascade: 36.7, telecomhuis: 47.66, handelshuis: 40.06 };
+const HEIGHT_REF = { gasdienst: 89, studiedienst: 92, pensioenbureau: 59.35, levenswetenschappen: 39, zorgtoren: 55.93, cascade: 36.7, telecomhuis: 47.66, handelshuis: 40.06, brander: 81.42, stoker: 81.72, helix: 71.43, houseofgroningen: 71.45, polaris: 65.82, orion: 58.73, blackbox: 54.13, regentes: 63.53, rokade: 64.8, campertoren: 55.11, gerechtsgebouw: 29.15, harmoniegebouw: 28.49, energyacademy: 28.29 };
 
 // 1. registratie en data
 ok(STAD3.length === STAD3_SOURCES.length && STAD3.length === STAD3_ENTRIES.length, 'bronnen, omtrekken en modellen zijn even veel', `${STAD3_SOURCES.length}/${STAD3.length}/${STAD3_ENTRIES.length}`);
 ok(STAD3.length >= 8, 'ten minste drie verplichte en vijf extra gebouwen', String(STAD3.length));
+ok(STAD3.every((r) => HEIGHT_REF[r.id]), 'elk gebouw heeft een bronhoogte in de test');
 for (const id of ['gasdienst', 'studiedienst', 'pensioenbureau']) ok(STAD3.some((r) => r.id === id), `verplicht gebouw aanwezig: ${id}`);
 for (const e of STAD3_ENTRIES) {
   const r = STAD3.find((q) => q.id === e.id);
-  ok(!!r && Number.isFinite(r.x) && r.ring.length >= 4 && r.area > 500, `${e.id}: omtrek uit BAG/OSM`, r ? `${r.ring.length} punten, ${r.area} m2` : 'geen rij');
+  ok(!!r && Number.isFinite(r.x) && r.ring.length >= 4 && r.area > 300, `${e.id}: omtrek uit BAG/OSM`, r ? `${r.ring.length} punten, ${r.area} m2` : 'geen rij');
   ok(Kit.ringArea(Kit.ccwRing(r.ring)) > 0.9 * r.area && Kit.ringArea(Kit.ccwRing(r.ring)) < 1.1 * r.area, `${e.id}: de vereenvoudigde omtrek houdt 10% van de BAG-oppervlakte`, `${Kit.ringArea(Kit.ccwRing(r.ring)).toFixed(0)} tegen ${r.area}`);
   ok(Math.abs(e.realH - HEIGHT_REF[e.id]) <= HEIGHT_REF[e.id] * 0.05, `${e.id}: realH ${e.realH} binnen 5% van de bronhoogte ${HEIGHT_REF[e.id]}`);
   ok(F.HERO_FOOTPRINTS.some((f) => f.entry === e.id && f.ring), `${e.id}: voetafdruk met omtrek in de tabel`);

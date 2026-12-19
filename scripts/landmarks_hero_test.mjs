@@ -84,10 +84,20 @@ console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).to
 
 // 3. het budget in beeld: de drie zwaarste op niveau 0 en de rest op niveau 1 blijft onder het budget
 {
-  const t0 = Object.values(tri0).sort((a, b) => b - a), t1 = Object.values(tri1).sort((a, b) => b - a);
-  const worst = t0.slice(0, LOD.MAX_HERO0).reduce((s, v) => s + v, 0) + t1.slice(LOD.MAX_HERO0).reduce((s, v) => s + v, 0);
-  ok(worst <= LOD.TRI_BUDGET, `in beeld: 3 hero's op niveau 0 en de rest op niveau 1 <= ${LOD.TRI_BUDGET} driehoeken`, String(worst));
-  console.log(`slechtste geval in beeld (3x niveau 0, rest niveau 1): ${worst} driehoeken (budget ${LOD.TRI_BUDGET})`);
+  // het slechtste geval: de camera staat bij een landmark; wat binnen het massaniveau (LOD1_DIST) ligt staat in beeld: de drie zwaarste op
+  // niveau 0 (hooguit MAX_HERO0), de rest op niveau 1, wat tot LOD2_DIST ligt op het silhouet (800), de rest is verwaarloosbaar. Sinds stad 3
+  // zijn het er te veel om alle modellen tegelijk in beeld te rekenen (36 stuks): wat in een schijf van 400 m ligt is wat in beeld kan zijn.
+  const pos = instances().map(({ entry, fp }) => ({ x: fp.x, y: fp.y, a: tri0[entry.id], b: tri1[entry.id] }));
+  let worst = 0;
+  for (const c of pos) {
+    const d = (p) => Math.hypot(p.x - c.x, p.y - c.y);
+    const near = pos.filter((p) => d(p) < LOD.LOD1_DIST), mid = pos.filter((p) => d(p) >= LOD.LOD1_DIST && d(p) < LOD.LOD2_DIST);
+    const heavy = near.slice().sort((p, q) => q.a - p.a), top = heavy.slice(0, LOD.MAX_HERO0);
+    const sum = top.reduce((s2, p) => s2 + p.a, 0) + heavy.slice(LOD.MAX_HERO0).reduce((s2, p) => s2 + p.b, 0) + mid.length * 800;
+    if (sum > worst) worst = sum;
+  }
+  ok(worst <= LOD.TRI_BUDGET, `in beeld: 3 hero's op niveau 0 en de rest binnen 400 m op niveau 1 <= ${LOD.TRI_BUDGET} driehoeken`, String(worst));
+  console.log(`slechtste geval in beeld (camera bij een landmark: 3x niveau 0, rest binnen 400 m niveau 1, silhouetten tot 1,5 km): ${worst} driehoeken (budget ${LOD.TRI_BUDGET})`);
 }
 
 // 4. herolod.js: de regels

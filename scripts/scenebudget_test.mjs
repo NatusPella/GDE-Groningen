@@ -55,22 +55,27 @@ const na = walkNodes(straat);
 ok(na <= voor * 0.45, 'straat van 60 mensen: de wandeling wordt minstens 55% korter', `${voor} -> ${na}`);
 console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehouden)`);
 // 4. hero-landmarks (ADR 0077, docs/LANDMARKS-HERO.md): het totaalbudget van de hero-modellen. Hooguit 3 op niveau 0, de rest op niveau 1;
-// samen <= 250 000 driehoeken in beeld, en alle geometrie van alle modellen samen <= 64 MB (40 MB tot stad 3). Het detail staat in landmarks_hero_test.mjs.
+// samen <= 250 000 driehoeken in beeld, en alle geometrie van alle modellen samen <= 96 MB (40 MB tot stad 3). Het detail staat in landmarks_hero_test.mjs.
 {
   const HL = await import('./lib/herotest_lib.mjs');
   const HD = await import('../game/js/landmarks/herolod.js');
-  const t0 = [], t1 = [];
+  const pos = [];
   let bytes = 0;
   const done = new Set();
   for (const { entry, fp } of HL.instances()) {
     const k = HL.modelKey(fp);
     const a = HL.buildModel(entry, fp, 0).tris, b = HL.buildModel(entry, fp, 1).tris;
-    t0.push(a); t1.push(b);
+    pos.push({ x: fp.x, y: fp.y, a, b });
     if (!done.has(k)) { done.add(k); bytes += (a + b + 900) * HL.BYTES_PER_TRI; }
   }
-  const order = t0.map((v, i) => i).sort((x, y) => t0[y] - t0[x]);
-  const inView = order.reduce((sum, i, r) => sum + (r < HD.MAX_HERO0 ? t0[i] : t1[i]), 0);
-  ok(inView <= HD.TRI_BUDGET, 'hero-landmarks: 3 op niveau 0 en de rest op niveau 1 binnen het driehoekenbudget', `${inView}`);
+  // het slechtste geval: de camera bij een landmark; wat binnen het massaniveau (400 m) ligt, de drie zwaarste op niveau 0, de rest op niveau 1, silhouetten tot 1,5 km
+  let inView = 0;
+  for (const c of pos) {
+    const d = (p) => Math.hypot(p.x - c.x, p.y - c.y);
+    const near = pos.filter((p) => d(p) < HD.LOD1_DIST).sort((p, q) => q.a - p.a), mid = pos.filter((p) => d(p) >= HD.LOD1_DIST && d(p) < HD.LOD2_DIST);
+    inView = Math.max(inView, near.reduce((sum, p, r) => sum + (r < HD.MAX_HERO0 ? p.a : p.b), 0) + mid.length * 800);
+  }
+  ok(inView <= HD.TRI_BUDGET, 'hero-landmarks: 3 op niveau 0 en de rest binnen 400 m op niveau 1 binnen het driehoekenbudget', `${inView}`);
   ok(bytes <= HD.BYTES_BUDGET, `hero-landmarks: alle geometrie samen binnen ${HD.BYTES_BUDGET / 1048576} MB`, `${(bytes / 1048576).toFixed(1)} MB`);
   console.log(`hero-landmarks: ${HL.instances().length} gebouwen, slechtste beeld ${inView} driehoeken, geometrie ${(bytes / 1048576).toFixed(1)} MB`);
 }

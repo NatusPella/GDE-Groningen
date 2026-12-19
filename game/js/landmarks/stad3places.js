@@ -13,9 +13,24 @@ const LINES = {
   cascade: 'Oranje baksteen langs het spoor. Elke trein kijkt even mee.',
   telecomhuis: 'Een groot rood kantoor bij het station. Zeggen ze: hier lag ooit je telefoon aan de lijn.',
   handelshuis: 'Een oud handelshuis tussen de pleinen. Er wordt nog steeds gehandeld, nu in koffie.',
+  brander: 'Brander en Stoker: twee hoge broers bij het stadion. De ene blust, de andere stookt, zeggen ze.',
+  stoker: 'Brander en Stoker: twee hoge broers bij het stadion. Als de club wint, branden ze allebei.',
+  helix: 'Een groene toren in een draai. Er wonen mensen met uitzicht op de rest van Grunn.',
+  houseofgroningen: 'Drieëntwintig verdiepingen en een lift die nooit aarzelt. Boven waait het altijd.',
+  polaris: 'Beige baksteen met donkere banen. De balkons kijken allemaal dezelfde kant op: naar de zon.',
+  orion: 'Een bordeauxrode toren. Op de bovenste verdieping woont iemand die van tomaten houdt.',
+  blackbox: 'Zwart, strak en uit de jaren zeventig. Wie hier woont, zegt gewoon: de Doos.',
+  regentes: 'Een lange rode kam langs de weg met drie hoge tanden. Zo ziet de stad eruit als ze haar haar doet.',
+  rokade: 'Een hoge schijf in het zuiden van de stad. Je ziet hem van de ringweg al een kwartier.',
+  campertoren: 'Een slanke flat uit de jaren negentig. Hij staat er al, dus kijken we er niet meer naar.',
+  gerechtsgebouw: 'Rode steen en zware deuren. Hier komt iedereen die iets heeft uit te leggen.',
+  harmoniegebouw: 'Oud, bruin en vol studenten. De muren hebben meer tentamens gezien dan de docenten.',
+  energyacademy: 'Een donker houten gebouw met witte daken. Er wordt gerekend aan de energie van morgen.',
 };
 const NAMES = {
   gasdienst: 'Gasdienst Noord', studiedienst: 'Studiedienst', pensioenbureau: 'Pensioenbureau Noord', levenswetenschappen: 'Levenswetenschappenhal',
   zorgtoren: 'Zorgtoren Noord', cascade: 'Cascadehuis', telecomhuis: 'Telecomhuis Noord', handelshuis: 'Het Groot Handelshuis',
+  brander: 'Brander', stoker: 'Stoker', helix: 'De Helix', houseofgroningen: 'House of Groningen', polaris: 'Polaris', orion: 'Orion', blackbox: 'Black Box',
+  regentes: 'De Regentes', rokade: 'De Rokade', campertoren: 'Campertoren', gerechtsgebouw: 'Gerechtsgebouw', harmoniegebouw: 'Harmoniegebouw', energyacademy: 'Energieacademie',
 };
 export const STAD3_PLACES = STAD3.map((r) => ({ id: r.id, name: NAMES[r.id], x: r.x, y: r.y, kind: 'office', line: LINES[r.id] || '' }));
