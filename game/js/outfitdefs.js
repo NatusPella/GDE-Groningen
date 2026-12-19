@@ -61,7 +61,7 @@ export const OUTFIT_LOOKS = [
 ];
 
 // Nieuwe soorten in het model (clothingdata.js KIND_LOOK): de pet van de agent gebruikt de bestaande politiepet van het model.
-export const OUTFIT_KIND_LOOK = { polhat: { hat: 'police' } };
+export const OUTFIT_KIND_LOOK = { polhat: { hat: 'cap' } };   // de dienstpet (verkleedset) is in het eigen model een pet met klep: de politiepet van het model past niet bij elk kapsel (kleding_clipping_test)
 
 // Rolpools (zie clothingdata.js ROLE_POOLS): [stuk, gewicht, kleuren (leeg = alle kleuren van het stuk)]. Een rol met vaste kleuren noemt ze hier,
 // zodat een agent altijd lichtblauw en donkerblauw draagt en nooit in een willekeurige stemming.
