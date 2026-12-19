@@ -1415,3 +1415,11 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 - *Tests:* `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode in twee groepen, J/N, filmpje alleen naar de eigen groep, pauze, verzoekBlok, tags, HUD-uur, hernummering).
 
 *Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: de J/N-kaart en de knoppen onder Wie speelt wat, een filmpje van groep 1 terwijl groep 2 rijdt, M11 of M13 in een groep terwijl de ander overdag speelt, een hostwissel met twee lopende groepen. Niet gedaan: botsing tussen een missievoertuig van groep A en spelers van groep B (de tags en `visibility` bestaan, het verkeer- en botsingspad is niet aangepast), en de dialoogpauze per groep (dialogen pauzeren de wereld in dit spel niet; alleen filmpjes en schermen die `uiPaused` zetten).
+
+## Terreinreliëf bij Samen spelen (#269)
+
+- *Van wie:* van niemand; het reliëf staat in de tegels (deterministisch, `scripts/world/reliefmask.mjs`), dus iedere speler heeft hetzelfde reliëf. Aan of uit is een lokale keuze (Instellingen > Beeld > Terreinreliëf, `?terrain=0`).
+- *Wat een gast ziet:* medespelers en voetgangers staan op de eigen grond van de gast (`coopfigures3d.js` rekent `gz` zelf). De hoogte van een voertuig in de snapshot (`hoogteZ`) is die van de host; `terrainlift.js remoteVehicleZ` leest hem over het reliëf van de gast: staat de host vlak en de gast op het reliëf, dan tilt het reliëf de auto op; staat de host op het reliëf en de gast vlak, dan zet de gast hem terug op straat. Een heli of een dek houdt zijn hoogte.
+- *Beloning en voortgang:* niet geraakt; een save heeft geen hoogtes.
+- *Wegvallen en later aansluiten:* niets bijzonders, het reliëf komt met de tegels.
+- *Test:* `scripts/terrain_standaard_test.mjs` (remoteVehicleZ). *Nog niet bekeken in beeld:* host met reliëf en gast zonder (en omgekeerd) op een dijk.

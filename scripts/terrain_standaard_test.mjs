@@ -118,6 +118,17 @@ ok(finite, 'no NaN in the masked field');
   ok(RW.railZ(30, 10) === flatZ && !RW.railGroundOn(), 'and flat without it');
 }
 
+// ------------------------------------------------------------------ Samen spelen: the host's heights over the relief here
+{
+  const { remoteVehicleZ: rz } = await import('../game/js/terrainlift.js');
+  ok(rz(0, 2.5, 2.5, true) === 2.5 && rz(undefined, 0, 2.5, false) === 0, 'no height in the snapshot: the ground here');
+  ok(rz(2.5, 2.5, 2.5, true) === 2.5, 'both on the relief: the host\'s height');
+  ok(rz(0.2, 2.5, 2.5, true) === 2.7, 'the host flat, this player on the relief: lifted by the relief');
+  ok(rz(2.5, 0, 2.5, false) === 0, 'the host on the relief, this player flat: back on the street');
+  ok(rz(8.5, 2.5, 2.5, true) === 8.5 && rz(8.5, 0, 2.5, false) === 8.5, 'a heli high up keeps its height');
+  ok(rz(1.2, 0, 0, false) === 1.2 && rz(1.2, 0, 0, true) === 1.2, 'where the relief is flat (a deck, a ramp) nothing changes');
+}
+
 // ------------------------------------------------------------------ saves
 {
   const save = fs.readFileSync(new URL('../game/js/savegame.js', import.meta.url), 'utf8');

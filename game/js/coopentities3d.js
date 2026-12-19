@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { remoteVehicleZ } from './terrainlift.js';
 // Samen spelen (#95): de wereld van de host bij een gast, getekend. Voertuigen dicht bij
 // de spelers met het echte model, de kleur en de schade van de host (coopworld.js, #428), en
 // het doel van de opdracht en het beginpunt van de volgende als wereldmarkers in de stijl van
@@ -265,7 +266,9 @@ export function syncHostEntities(world, dt = 1 / 60) {
       scene.add(m); voertuigen.set(v.id, m); wacht.delete(v.id);
     }
     const gz = grondY(world, v.x, v.y);
-    let y = v.hoogteZ || gz;
+    // (#269: the host's height, read over the relief here; the relief is the same for everyone, switched on or off per player)
+    const mp = world.map;
+    let y = mp && mp.terrain && mp.terrain.size ? remoteVehicleZ(v.hoogteZ, gz, mp.terrain.at(v.x, v.y), !!mp.terrainOn) : v.hoogteZ || gz;
     const spec = m.userData.spec;
     let px = v.x, py = v.y, hoek = v.angle;
     const vast = !!(spec && spec.isBoat && eigenId != null && v.id === eigenId); // de boot waar deze gast zelf op zit
