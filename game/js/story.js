@@ -645,7 +645,7 @@ function refreshGuide() {
   } else {
     const g = GOALS[step.goal.type];
     place = g && g.place(step, rt.base);
-    why = storyBuyLabel(world, place) || (step.goal.type === 'eikea' && place ? place.name : why);
+    why = storyBuyLabel(world, place) || (place && place.doel) || (step.goal.type === 'eikea' && place ? place.name : why);   // place.doel: de handeling van een reisstap (#1597)
   }
   // on foot after a hand-back, or the step needs your car: fetch it first
   let need = null;

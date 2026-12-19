@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Reisstappen (#1597): twintig reisstappen eindigen nu met een kleine handeling op de plek, na het gesprek: de laatste dozen naar binnen, een affiche op het prikbord, een tafel in de oogsttent, het bord van De Hoekers aan het hek. Te voet bij het doel loopt de balk vol ("Zet de tafel neer · 50%"); in de auto zegt de balk eerst "Stap uit". Geen geld en geen vlag; per speler en lokaal, een gast ziet niets extra's (nog niet in beeld bekeken).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).
