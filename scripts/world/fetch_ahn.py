@@ -30,6 +30,18 @@ tile's median without roads) and data/world/ahn/index.json (cell, size and the
 street level in m NAP per tile). game/js/terrainraster.js reads them;
 scripts/world/pack_tiles.mjs puts them in the tiles' RASTER section.
 
+The canopy model (#1460, docs/BOMEN-REALISME.md): the trees at their real place come from the crown heights, DSM (the
+surface with trees and roofs) minus DTM (the ground), at 2 m per cell:
+
+    python3 scripts/world/fetch_ahn.py --chm --province                  plan (no network): requests, sizes
+    python3 scripts/world/fetch_ahn.py --chm --province --fetch          both coverages per province tile -> data/world/ahn_chm
+    python3 scripts/world/fetch_ahn.py --chm --tiles 234_581 --fetch     only these tiles (a sample)
+
+It writes data/world/ahn_chm/<tile>.bin (uint8, 0.2 m per step, 0 where the surface is the ground or water, row 0 at the
+tile's y0 like the terrain rasters) and index.json; scripts/world/canopy_trees.mjs finds the crowns in it and
+build_province.mjs gives them to the greenery hook. 500 x 500 cells = 250 kB per tile (a few tens of kB gzipped), build
+data only: never in the game, never fetched by the game.
+
 Sizes (int16 per cell): a 1 km tile at 5 m is 200 x 200 = 80 kB (the GeoTIFF
 download ~60-120 kB); the city map (~45 tiles) 3.6 MB; the province with its
 buffer (~3,300 tiles) ~260 MB at 5 m, ~26 GB at AHN's 0.5 m. Nothing is
@@ -50,9 +62,12 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rdnew import RD_ORIGIN_X, RD_ORIGIN_Y, project  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# GDE_DATA_ROOT: another worktree whose data/ and game/world hold the downloads (the script itself may run from a clean branch)
+ROOT = os.environ.get("GDE_DATA_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, "data", "cache", "ahn")
 OUT = os.path.join(ROOT, "data", "world", "ahn")
+CHM_OUT = os.path.join(ROOT, "data", "world", "ahn_chm")
+CHM_STEP = 0.2  # m per uint8 step of the canopy model (canopy_trees.mjs CHM_STEP)
 WCS = "https://service.pdok.nl/rws/ahn/wcs/v1_0"
 UA = "gde-worldbuilder/1.0 (open data fetch; AHN via PDOK)"
 # the game's tile grid (game/js/gdt.js): world x = 330 + 1000 i, y = 75 + 1000 j; key = RD km of the south-west corner
@@ -255,25 +270,114 @@ def fill_nodata(vals, w, h):
         return v, 0.0
     if len(holes) == w * h:
         return [0.0] * (w * h), 1.0
-    todo = set(holes)
-    while todo:
+    # frontier by frontier (same result as ring by ring over all holes, but only the holes next to a filled cell are visited:
+    # a tile that is mostly water has up to 250,000 holes and hundreds of rings)
+    nb = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+    hole = set(holes)
+    front = set()
+    for k in holes:
+        x, y = k % w, k // w
+        for dx, dy in nb:
+            u, t = x + dx, y + dy
+            if 0 <= u < w and 0 <= t < h and (t * w + u) not in hole:
+                front.add(k)
+                break
+    while front:
         step = {}
-        for k in todo:
+        for k in front:
             x, y = k % w, k // w
             acc, n = 0.0, 0
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            for dx, dy in nb:
                 u, t = x + dx, y + dy
-                if 0 <= u < w and 0 <= t < h and v[t * w + u] == v[t * w + u]:
+                if 0 <= u < w and 0 <= t < h and (t * w + u) not in hole:
                     acc += v[t * w + u]
                     n += 1
-            if n:
-                step[k] = acc / n
-        if not step:
-            break
+            step[k] = acc / n
+        nxt = set()
         for k, a in step.items():
             v[k] = a
-            todo.discard(k)
+            hole.discard(k)
+        for k in step:
+            x, y = k % w, k // w
+            for dx, dy in nb:
+                u, t = x + dx, y + dy
+                if 0 <= u < w and 0 <= t < h and (t * w + u) in hole:
+                    nxt.add(t * w + u)
+        front = nxt
     return v, frac
+
+
+def chm_bytes(dsm, dtm):
+    """the canopy model of one tile: DSM minus DTM per cell as uint8 in CHM_STEP steps (0 under 0.1 m, 255 from 51 m).
+    The DTM's holes (under buildings, dense crowns) are filled from round them first; a DSM hole (water) is 0."""
+    out = bytearray(len(dsm))
+    for k, (s, g) in enumerate(zip(dsm, dtm)):
+        if s != s or g != g:
+            continue
+        out[k] = max(0, min(255, int(round((s - g) / CHM_STEP))))
+    return bytes(out)
+
+
+def fetch_chm(tiles, cell, fetch, delay, workers=1):
+    """the canopy model of the tiles (--chm): both coverages at `cell` m, data/world/ahn_chm/<key>.bin and index.json"""
+    n = int(TILE_M / cell)
+    print(f"canopy model: {len(tiles)} tiles at {cell:g} m ({n} x {n}): {2 * len(tiles)} requests (dsm_05m and dtm_05m), "
+          f"{len(tiles) * n * n / 1e6:.1f} MB uint8 rasters (mostly zeros: a few tens of kB per tile gzipped)")
+    if not fetch:
+        print("plan only; --fetch downloads")
+        return 0
+    os.makedirs(CACHE, exist_ok=True)
+    os.makedirs(CHM_OUT, exist_ok=True)
+    idx_path = os.path.join(CHM_OUT, "index.json")
+    index = json.load(open(idx_path, encoding="utf-8")) if os.path.exists(idx_path) else {"source": "AHN (PDOK WCS, CC0), dsm_05m min dtm_05m", "step": CHM_STEP, "tiles": {}}
+    failed = []
+    todo = [(i, j) for i, j in tiles if not (tile_key(i, j) in index["tiles"] and os.path.exists(os.path.join(CHM_OUT, tile_key(i, j) + ".bin")))]
+    print(f"{len(todo)} of {len(tiles)} tiles to do ({len(tiles) - len(todo)} already done); {workers} parallel requests", flush=True)
+
+    def prefetch(t):
+        # download only (into the cache); the main loop below decodes in order, so finished tiles appear while this runs on
+        key = tile_key(*t)
+        for cov in ("dsm_05m", "dtm_05m"):
+            if not os.path.exists(os.path.join(CACHE, f"{cov}_{cell:g}m_{key}.tif")):
+                if get_tile(cov, cell, key, tile_rd_box(*t), n) not in (None, -1):
+                    time.sleep(delay)
+        return True
+
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=max(1, workers))
+    futures = [pool.submit(prefetch, t) for t in todo]
+    done = 0
+    for (i, j), fut in zip(todo, futures):
+        fut.result()
+        done += 1
+        key = tile_key(i, j)
+        if done % 50 == 0:
+            print(f"progress: {done}/{len(todo)} tiles", flush=True)
+        rasters = []
+        for cov in ("dsm_05m", "dtm_05m"):
+            cached = os.path.exists(os.path.join(CACHE, f"{cov}_{cell:g}m_{key}.tif"))
+            body = get_tile(cov, cell, key, tile_rd_box(i, j), n)
+            if not cached and body not in (None, -1):
+                time.sleep(delay)
+            rasters.append(body)
+        if -1 in rasters:
+            failed.append(key)
+            continue
+        if None in rasters:
+            continue
+        (w, h, dsm), (_, _, dtm) = read_tiff(rasters[0]), read_tiff(rasters[1])
+        clean = lambda vals: [float("nan") if (v is None or v != v or abs(v) > 1e4) else v for v in vals]  # noqa: E731
+        dtm, _ = fill_nodata(clean(dtm), w, h)
+        with open(os.path.join(CHM_OUT, key + ".bin"), "wb") as f:
+            f.write(chm_bytes(clean(dsm), dtm))
+        index["tiles"][key] = {"w": w, "h": h, "cell": TILE_M / w, "x0": GRID_X0 + i * TILE_M, "y0": GRID_Y0 + j * TILE_M}
+        with open(idx_path, "w", encoding="utf-8") as f:
+            json.dump(index, f, indent=1, sort_keys=True)
+        print(f"  {key}: {w} x {h} canopy model", flush=True)
+    if failed:
+        print(f"{len(failed)} failed (run again to retry): {','.join(failed)}")
+        return 1
+    return 0
 
 
 def get_tile(coverage, cell, key, box, n, retries=3):
@@ -313,7 +417,14 @@ def main():
     ap.add_argument("--detail-cell", type=float, default=10.0)
     ap.add_argument("--limit", type=int, default=0, help="only the first n tiles (a sample)")
     ap.add_argument("--delay", type=float, default=0.15, help="s between requests")
+    ap.add_argument("--workers", type=int, default=1, help="--chm: parallel requests (at most 4)")
+    ap.add_argument("--chm", action="store_true", help="the canopy model (DSM minus DTM, 2 m) for the trees: data/world/ahn_chm")
     a = ap.parse_args()
+    if a.chm:
+        tiles = [tile_of_key(k) for k in a.tiles.split(",")] if a.tiles else province_tiles() if a.province else map_tiles()[0]
+        if a.limit:
+            tiles = tiles[:a.limit]
+        sys.exit(fetch_chm(tiles, a.cell or 2.0, a.fetch, a.delay, min(a.workers, 4)))
     if a.cell is None:
         a.cell = 25.0 if a.province else 5.0
     data = None

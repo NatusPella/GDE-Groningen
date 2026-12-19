@@ -40,6 +40,11 @@ ok(fr2 == 1.0 and all(a == 0.0 for a in f2), "an all-water tile is flat 0")
 f3, fr3 = F.fill_nodata([1.0] * 16, 4, 4)
 ok(fr3 == 0.0, "no holes, no change")
 
+# the canopy model (#1460): DSM minus DTM in 0.2 m steps, ground and water 0, capped at 51 m
+c = F.chm_bytes([10.0, 12.4, 3.0, nan, 80.0], [2.0, 2.0, 3.1, 1.0, 0.0])
+ok(list(c) == [40, 52, 0, 0, 255], "canopy model bytes " + str(list(c)))
+ok(F.CHM_STEP == 0.2 and F.CHM_OUT.endswith("ahn_chm"), "canopy model step and directory")
+
 # the province tiles come from the index
 if os.path.exists(F.PROVINCE_INDEX[0]) or os.path.exists(F.PROVINCE_INDEX[1]):
     t = F.province_tiles()

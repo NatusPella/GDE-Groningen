@@ -35,6 +35,7 @@ game/world/
 # the OSM extracts (Geofabrik .pbf), the province caches built from them and their venv
 data/cache/
 data/world/ahn/
+data/world/ahn_chm/
 data/world/corridor.partial-pack/
 docs/verhaal/nieuw/export/
 .publish-names.local
