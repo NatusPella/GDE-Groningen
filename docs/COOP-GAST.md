@@ -1415,3 +1415,14 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 - *Tests:* `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode in twee groepen, J/N, filmpje alleen naar de eigen groep, pauze, verzoekBlok, tags, HUD-uur, hernummering).
 
 *Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: de J/N-kaart en de knoppen onder Wie speelt wat, een filmpje van groep 1 terwijl groep 2 rijdt, M11 of M13 in een groep terwijl de ander overdag speelt, een hostwissel met twee lopende groepen. Niet gedaan: botsing tussen een missievoertuig van groep A en spelers van groep B (de tags en `visibility` bestaan, het verkeer- en botsingspad is niet aangepast), en de dialoogpauze per groep (dialogen pauzeren de wereld in dit spel niet; alleen filmpjes en schermen die `uiPaused` zetten).
+
+
+## Lucht, water en zeilen (v077-r-lucht, #1635, #1693, #1578, #1637, #1636)
+
+Per functie: van wie, wat ziet een gast, wie krijgt de voortgang, wat bij wegvallen of later aansluiten.
+
+- **Zweefvliegtuig Wolkje (glider.js):** een voertuig van de wereld (model `glider` in `VOERTUIG_MODELLEN`, achteraan toegevoegd); een gast stapt in via de gewone instap-route en bestuurt het met zijn eigen toetsen (`bestuurInvoer`), de host rekent het toestel zoals de Kist. De thermiek is een vaste functie van plek, speldag en uur, dus elke speler ziet en voelt dezelfde bellen. De landing krijgt de gast als korte melding; zijn record blijft in zijn eigen save. Valt de bestuurder weg, dan blijft het toestel op de grond staan. Test: `scripts/glider_test.mjs`, `coopworld_test`.
+- **Vliegvelden (airfield.js, airfield3d.js) en thermiekwolken (thermiek3d.js):** decor, lokaal per speler; de PAPI toont wat de eigen camera ziet. Niets over het net.
+- **Examenvlucht (examenvlucht.js):** per speler: de teller, de route, de bonus en de lijst `vliegexamen` staan in de eigen save, ook voor een gast in zijn eigen toestel. Geen hostrecht.
+- **Duikplekken, vondsten en wrakken (divespots.js, duikvondsten.js):** vast per plek-id en lokaal per speler; elke speler vindt zijn eigen vondsten (eigen album); er verdwijnt niets uit de wereld. Valt iemand weg of sluit hij later aan, dan verandert er niets.
+- **Zeilen (zeilwedstrijd.js, zeilwimpel3d.js):** het tuig tekent elke speler lokaal uit de boot (koers, trim, helling); de vlagen zijn voor iedereen gelijk; de straf voor te vroeg over de startlijn staat per deelnemer bij de wedstrijdlaag (de host rekent per deelnemer, zoals de tonnen) en de gast krijgt hem als korte melding; een gast krijgt automatisch de beste trim. Test: `scripts/zeilwedstrijd_test.mjs`.
