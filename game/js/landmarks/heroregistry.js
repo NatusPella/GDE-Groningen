@@ -4,6 +4,7 @@ import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.j
 import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js';
 import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
+import { stationEntryFor, stationEntry, stationRowFor } from './herostations_registry.js';
 import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
 import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
@@ -54,7 +55,9 @@ export const HERO_ENTRIES = [
 const BY_KEY = new Map();
 for (const e of HERO_ENTRIES) for (const k of e.keys) BY_KEY.set(k, e);
 export const heroKeys = () => [...BY_KEY.keys()];
-export const heroEntry = (id) => HERO_ENTRIES.find((e) => e.id === id) || null;
+export const heroEntry = (id) => HERO_ENTRIES.find((e) => e.id === id) || stationEntry(id);
+// the station table row of a building (stations have no name in the map data: the place is the key; herostations_registry.js)
+export { stationRowFor };
 // the entry for a building: its landmark name, else its own name (the same keys landmarks3d.js uses), and only on the spot the
 // footprint table gives (a "Stadhuis" in another town is not the one on the Grote Markt): the building's centre within 60 m.
 const PLACE_R = 60;
@@ -65,6 +68,8 @@ const centreOf = (b) => {
   return [x / b.pts.length, y / b.pts.length];
 };
 export function heroEntryFor(b) {
+  const se = b && b.pts ? stationEntryFor(b) : null;
+  if (se) return se;
   const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
   if (!key) return null;
   const c = centreOf(b);

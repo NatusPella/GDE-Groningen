@@ -4,7 +4,7 @@ import { outlineBox } from '../landmarkkit.js';
 import { getSettings } from '../settings.js';
 import { perfOff } from '../devflags.js';
 import { HeroBuilder } from './herokit.js';
-import { heroEntryFor } from './heroregistry.js';
+import { heroEntryFor, stationRowFor } from './heroregistry.js';
 import { LEVELS, LOD1_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
 import { createHeroBuilder } from './herobuild.js';
 
@@ -181,6 +181,10 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const bx = outlineBox(o);
   if (!bx) return null;
   const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle };
+  // a station model has its track side on +z: the table row says which way round (the live outline's long axis points either way)
+  const row = stationRowFor(b);
+  if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; } // an L-shaped outline: the model is the rectangle of equal area
+  if (row) { const d = Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle)); if (Math.abs(d) > Math.PI / 2) fp.angle += Math.PI; }
   let sil = null;
   if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.applyMatrix4(new THREE.Matrix4().makeRotationY(fp.angle)); sil.computeBoundingSphere(); }
   b._heroLod = new HeroLOD(entry, fp, sil);
