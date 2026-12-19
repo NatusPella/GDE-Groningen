@@ -61,6 +61,7 @@ import {
   completeSetIds, wornSet, cooldownBusy, wearPiece, wardrobeSnapshot, wardrobeRestore, takeOffSlot, setLocalCharProvider, emitLocalOutfitChange, cyclePreset, getHair, setHair, wornPieces, onKitChange, kitActive, kitExtrasOf,
 } from './clothing.js';
 import { HAIR_COLORS, HAIR_STYLES, hairPrice, parseHair, hairReaction } from './clothinghair.js';
+import { heeftWachtend, pasWachtendToe, wistWachtend } from './karaktermaker.js';
 import { getUiterlijkSave, applyUiterlijkSave, pasOverlayToe, setLokaalPersonage, ontgrendelHaar } from './uiterlijk.js'; // karaktermaker (19-12)
 import { stukSpec, setSpec, haarSpec } from './spullen3d.js';
 import { hairGroups, cutLine, colorBlock } from './kapperkeuze.js'; // de kapper aan de stoel: groepen en een regel bij het knippen (epic Autotuning ronde 4)
@@ -2381,6 +2382,7 @@ export function storyShopFallback(dt, world) {
 }
 
 export function updateShops(dt, world) {
+  if (heeftWachtend() && pasWachtendToe()) applyLooks(); // karaktermaker: de keuze van het beginscherm komt in het nieuwe spel (een save die laadt wist hem: applyShopSave)
   storyShopFallback(dt, world);
   upkeepTimer -= dt;
   syncOwnedRiders(world, upkeepTimer <= 0);
@@ -2511,6 +2513,7 @@ export function applyShopSave(world, d) {
   // the new block (clothing.js) or, in an older save, the old sets (outfit and ownedOutfits) turned into pieces
   applyClothingSave(d.kleding, d);
   applyUiterlijkSave(d.uiterlijk);
+  wistWachtend(); // een geladen save gaat voor een keuze die nog wachtte
   if (typeof d.storyOutfit === 'string') forceStoryLook(d.storyOutfit);
   state.heroColor = isColor(d.heroColor) ? d.heroColor : null;
   state.heroUpgrades = Array.isArray(d.heroUpgrades) ? d.heroUpgrades.filter((id) => CAR_UPGRADES.some((u) => u.id === id)) : [];

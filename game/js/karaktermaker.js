@@ -174,3 +174,53 @@ export function pashokjeUit(ps) {
   return ensureDressed({ ...ps.eigen, ...eigen }, ps.ch);
 }
 export { VELD_LABEL };
+
+// ---------------------------------------------------------------- de rijen van het beginscherm (voor karaktermakerui.js, puur en getest)
+// Elke rij is een keuze met ‹ waarde › (links en rechts wisselt, ook met de controller); de knoppen onderaan zijn Willekeurig, Standaard, Overslaan en Klaar.
+const SLOT_NAAM = { hat: 'Pet of hoed', outer: 'Jas', top: 'Shirt', bottom: 'Broek', shoes: 'Schoenen' };
+export const DRAAI_STAPPEN = 8;
+export function rijenVoor(st, { alles = false } = {}) {
+  const u = st.drafts[st.ch];
+  const rijen = [];
+  if (st.chars.length > 1) rijen.push({ id: 'wie', type: 'wie', label: 'Wie pas je aan', opties: st.chars.map((c) => ({ id: c, label: CHAR_NAAM[c] })), waarde: st.ch });
+  for (const v of velden(st, { alles })) {
+    const o = veldOpties(st, v, { alles });
+    rijen.push({ id: v, type: 'veld', label: VELD_LABEL[v], opties: o, waarde: u[v], tekst: (o.find((x) => x.id === u[v]) || {}).label || '' });
+  }
+  if (st.stand === 'begin') {
+    for (const [slot, o] of Object.entries(startkleurOpties(st.ch))) {
+      const waarde = u.startkleur[slot] || o.huidig;
+      rijen.push({ id: 'start:' + slot, type: 'startkleur', slot, label: `Kleur van je ${SLOT_NAAM[slot].toLowerCase()}`, opties: o.kleuren.map((k) => ({ id: k, label: k })), waarde, tekst: waarde });
+    }
+  }
+  rijen.push({ id: 'draai', type: 'draai', label: 'Draaien', opties: Array.from({ length: DRAAI_STAPPEN }, (_, i) => ({ id: i, label: `${Math.round((360 / DRAAI_STAPPEN) * i)} graden` })), waarde: st.draai || 0, tekst: `${Math.round(((st.draai || 0) * 360) / DRAAI_STAPPEN)} graden` });
+  rijen.push({ id: 'beweging', type: 'beweging', label: 'Beweging', opties: ANIMATIES.map(([id, label]) => ({ id, label })), waarde: st.anim, tekst: (ANIMATIES.find(([id]) => id === st.anim) || [])[1] });
+  return rijen;
+}
+// Eén stap (+1 of -1) op een rij; loopt rond. Geeft de nieuwe stand.
+export function stapRij(st, rij, richting, opts = {}) {
+  const lijst = rij.opties;
+  if (!lijst.length) return st;
+  const i = Math.max(0, lijst.findIndex((o) => o.id === rij.waarde));
+  const nieuw = lijst[(i + (richting < 0 ? -1 : 1) + lijst.length) % lijst.length].id;
+  if (rij.type === 'wie') return wisselPersonage(st, nieuw);
+  if (rij.type === 'veld') return kies(st, rij.id, nieuw, opts);
+  if (rij.type === 'startkleur') return kiesStartkleur(st, rij.slot, nieuw);
+  if (rij.type === 'draai') return { ...st, draai: nieuw };
+  if (rij.type === 'beweging') return wisselAnimatie(st, nieuw);
+  return st;
+}
+// Overslaan = het standaarduiterlijk voor allebei, niets in de save (net als de moeilijkheidskaart: een keuze die niet nodig is).
+export const overslaanBegin = () => ({ ok: true, overgeslagen: true });
+
+// Het gekozen uiterlijk wacht tot het nieuwe spel er is (shops.js updateShops past het toe, zodat een reset van de kast het niet wist).
+let wachtend = null;
+export const zetWachtend = (st) => { wachtend = st && st.stand === 'begin' ? st : null; };
+export const wistWachtend = () => { wachtend = null; };
+export const heeftWachtend = () => !!wachtend;
+export function pasWachtendToe() {
+  if (!wachtend) return false;
+  const st = wachtend;
+  wachtend = null;
+  return klaarBegin(st).ok;
+}
