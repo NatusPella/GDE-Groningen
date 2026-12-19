@@ -1573,6 +1573,8 @@
     "trafficreact",
     "streetevents",
     "streeteventlive",
+    "streetaction",
+    "streetactionlive",
     "citystate"
    ],
    "eigenaar": "wereld",
@@ -1585,6 +1587,7 @@
     "scripts/residents_wereld_test.mjs",
     "scripts/trafficreact_test.mjs",
     "scripts/streetevents_test.mjs",
+    "scripts/streetaction_test.mjs",
     "scripts/levendestad_wereld_test.mjs"
    ],
    "regel": {

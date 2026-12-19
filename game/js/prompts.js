@@ -49,6 +49,7 @@ import { renderAimReticle } from './aimassist.js';
 import { WEAPONS, isMeleeWeapon, isRangedWeapon } from './combat.js';
 import { gameBusy } from './busy.js';
 import { aaiPrompt } from './aaien.js';
+import { straatHandelingPrompt } from './streetactionlive.js'; // #1681
 import { sitPrompt } from './sitactions.js'; // zitten (#1400)
 import { kaartjesPrompt } from './kaartjescontrole.js';
 import { viewpointPrompt } from './explorationlive.js';
@@ -369,7 +370,7 @@ function findPrimary(world) {
   const drop = weaponDropPrompt(world);
   if (drop) return drop;
   const straat = streetLifePrompt(world);
-  if (straat) return straat;
+  if (straatH) return straatH;
   const shop = shopPrimaryPrompt(world);
   if (shop) return shop;
   const thuis = homePrompt(world);
@@ -404,6 +405,8 @@ function findPrimary(world) {
   if (act) return act;
   const aai = aaiPrompt(world);
   if (aai) return aai;
+  const straatH = straatHandelingPrompt(world); // een handeling bij een straatscène (#1681)
+  if (straatH) return straatH;
   const zit = sitPrompt(world); // een vrije zitplek dichtbij (#1400)
   if (zit) return zit;
   const dorp = ommelandPrompt(world);
