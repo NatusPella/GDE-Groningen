@@ -29,7 +29,7 @@ import { CP_TOTAAL, stapPoort, meters, klaar as baanKlaar, gridRij, medailleVoor
 import { medailleBedrag, volgendePlek } from './medalrules.js';
 import { spookOpslag, spookStart, spookStap, spookKlaar } from './spookrit.js'; // #1686: het spook van je beste ringrace
 import { showGhostCar } from './ghostmesh.js';
-import { ringHerkansing } from './herkansing.js'; // Enter op de uitslagkaart: nog een keer
+import { ringHerkansing, herstartNieuw, herstartStap } from './herkansing.js'; // Enter op de uitslagkaart: nog een keer; Delete vasthouden: herstart tijdens de race (#1629)
 import { escapeHtml as esc } from './htmlescape.js';
 
 // De identiteitskleur staat in de ene accenttabel (#453, #618): geen eigen rood meer.
@@ -67,6 +67,8 @@ function startSolo(w) {
 function tickSolo(dt, w) {
   const r = run, race = r.race;
   if (stopPressed(w.input)) { finish(w, { quit: true }); return; }
+  const h = herstartStap(r.hs || herstartNieuw(), { ingedrukt: w.input.isDown('delete'), dt, lopend: race.phase === 'race' }); r.hs = h.s;
+  if (h.actie) { finish(w, { quit: true }); startSolo(w); return; }   // dezelfde rit opnieuw, geen uitslag en geen record
   const was = race.phase;
   updateRace(dt, w, race, Math.min(r.cp, race.cpS.length - 1));
   if (race.phase === 'race' && was !== 'race') r.t = 0;
@@ -234,7 +236,7 @@ function updateHud(w) {
     row: `<span>Tijd <b>${fmt(r.t)}</b></span><span>Plaats <b>${pos}/${totaal}</b></span><span>Poort <b>${Math.min(r.cp + 1, CP_TOTAAL)}/${CP_TOTAAL}</b></span>`,
     cells: poortCellen(r.cp),
     flash: r.flashT > 0 && r.flash ? r.flash : '',
-    help: `${key('BACKSPACE')} stoppen`,
+    help: `${key('BACKSPACE')} stoppen · ${key('DELETE')} vasthouden: opnieuw`,
   });
 }
 
