@@ -20,6 +20,7 @@ import { vehicleSeat } from './seating3d.js';
 import { carBodyFit } from './models3d_vehicles.js';
 import { hasCarInterior, interiorLayout, interiorKlasse, klasseStijl, wrakStijl, innerShell } from './carinteriorlayout.js';
 import { isCockpitKlasse } from './cockpitlayout.js';
+import { zetGlasDaglicht } from './voertuigglas.js';
 
 // Afstandstrap (#833): Chebyshev-afstand tot de speler (max |dx|, |dy|), de maat die syncCabins al gebruikte.
 // 0 = dichtbij (vol interieur), 1 = midden, 2 = ver, -1 = voorbij de verste. Puur, zodat scripts/cabin_test.mjs
@@ -329,9 +330,25 @@ function setWreckGlass(mesh, aan) {
       m.opacity = o.opacity;
       m.depthWrite = o.depthWrite;
       delete m.userData.wrakGlasOrigineel;
+      delete m.userData.glasStap;     // het glas volgt weer de dag (syncGlas)
       m.needsUpdate = true;
     }
   }
+}
+
+// #1460: het glas wordt 's nachts dichter (voertuigglas.js): alleen voor voertuigen binnen bereik, en alleen als de daglichtstap of de schade
+// wijzigt (geen werk per frame). Ook de lichtere LOD-niveaus (lod1) krijgen dezelfde dekking. Een wrak houdt zijn open glas.
+function syncGlas(mesh, v, daylight) {
+  const ud = mesh.userData;
+  if (ud.wrakGlas) return;
+  const mats = ud.body && ud.body.material;
+  const m = Array.isArray(mats) ? mats[1] : null;
+  if (!m || !m.userData || !m.userData.glasVariant) return;
+  const schade = v.damage && Number.isFinite(v.damage.glass) ? Math.min(1, v.damage.glass) : 0;
+  if (!zetGlasDaglicht(m, daylight, schade)) return;
+  const l1 = ud.lods && ud.lods.m1 && ud.lods.m1.material;
+  const g1 = Array.isArray(l1) ? l1[1] : null;
+  if (g1) g1.opacity = m.opacity;
 }
 
 // Eén keer per frame: voertuigen binnen CABIN_LOD_R[2] krijgen hun cabine (eerst gebouwd, daarna alleen
@@ -339,7 +356,7 @@ function setWreckGlass(mesh, aan) {
 // hooguit CABIN_BUILD_BUDGET nieuwe geometrieën gebouwd, zodat een rij geparkeerde auto's geen hapering
 // geeft; wie nog niet gebouwd is blijft die ene frame verborgen (#833). Een wrak wisselt naar zijn eigen
 // wrakgeometrie en houdt de normale cabine verborgen (#847).
-export function syncCabins(world, meshes, px, py) {
+export function syncCabins(world, meshes, px, py, daylight = 1) {
   let budget = CABIN_BUILD_BUDGET;
   for (const v of world.vehicles) {
     const mesh = meshes.get(v.id);
@@ -348,6 +365,7 @@ export function syncCabins(world, meshes, px, py) {
     // eerst de afstand (Chebyshev, zonder Math.hypot; Math.max maakt een NaN-positie meteen onzichtbaar)
     const dx = Math.abs(v.x - px), dy = Math.abs(v.y - py);
     const lod = cabinLodAt(Math.max(dx, dy));
+    if (lod >= 0) syncGlas(mesh, v, daylight);
     const wanted = wantsCabin(v);
     if (lod < 0 || !wanted) {
       if (cab) cab.visible = false;

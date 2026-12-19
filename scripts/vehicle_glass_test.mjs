@@ -29,7 +29,7 @@ check('NaN-schade geeft gewoon glas', damagedGlassOpacity(NaN) === damagedGlassO
 // De bron zet de dekking nooit meer op 1 bij schade
 import fs from 'node:fs';
 const src = fs.readFileSync(new URL('../game/js/models3d_vehicles.js', import.meta.url), 'utf8');
-check('syncDamageMaterials gebruikt damagedGlassOpacity', /opacity = damagedGlassOpacity\(k\)/.test(src) && !/opacity = Math\.min\(1, GLASS_OPACITY/.test(src));
+check('syncDamageMaterials gebruikt glasDekking (voertuigglas.js)', /opacity = glasDekking\(/.test(src) && !/opacity = Math\.min\(1, GLASS_OPACITY/.test(src));
 
 console.log(bad ? `${bad} mislukt` : 'vehicle_glass_test: alles goed');
 process.exit(bad ? 1 : 0);
