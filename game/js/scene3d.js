@@ -10,7 +10,7 @@ import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.j
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
 import { setSpeechBubbleHost, syncSpeechBubbles } from './scene3d/speechbubbles3d.js'; // #497: de spraakbellen (DOM-billboards)
 import { FLAGS, perfOff } from './devflags.js';
-import { holdSkeleton } from './skeletonhold.js';
+import { holdSkeleton, holdHiddenFigure } from './skeletonhold.js';
 import { sfxLinks } from './latehooks.js';
 import { MODS } from './cheatmods.js';
 import { gridItems } from './spatialgrid.js';
@@ -3140,13 +3140,13 @@ export function update3D(dt, world) {
       const driverDist = Math.abs(v.x - player.x) + Math.abs(v.y - player.y);
       ensureDriverFigure(mesh, v, driverDist, driverDeadline);
       const df = mesh.userData.driverFigure;
-      if (df) df.visible = hasAiDriver(v) && hystVisible(df.visible, driverDist, DRIVER_FIGURE_DIST);   // met hysterese: een auto die rond 70 m rijdt laat zijn bestuurder niet aan en uit knipperen
+      if (df) { df.visible = hasAiDriver(v) && hystVisible(df.visible, driverDist, DRIVER_FIGURE_DIST); holdHiddenFigure(df); }   // met hysterese: een auto die rond 70 m rijdt laat zijn bestuurder niet aan en uit knipperen
       // een boos gebaar achter het stuur als de speler sneed of rakelings langs scheurde (trafficreact.js, #1315)
       if (df && df.visible && v.gestureUntil > world.time && world.time >= v.gestureFrom) { fistOverlay(df, world.time); df.userData.gesturing = true; }
       else if (df && df.userData.gesturing) { df.userData.gesturing = false; seatPose(df, vehicleSeat(v, true).pose); }
       ensurePassengerFigure(mesh, v, driverDist, driverDeadline);
       const pf = mesh.userData.passengerFigure;
-      if (pf) pf.visible = df ? df.visible && seatedOf(v).passengers.length > 0 : false;
+      if (pf) { pf.visible = df ? df.visible && seatedOf(v).passengers.length > 0 : false; holdHiddenFigure(pf); } // verborgen: botten uit de wandeling (#1460)
       if (v.isBike || v.isScooter) syncBikeRider(mesh, v, world.time);
       if (v._mount || v._riderAway) syncPoliceMount(mesh, v, animDt);
     }

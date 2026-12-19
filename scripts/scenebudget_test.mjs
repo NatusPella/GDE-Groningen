@@ -68,5 +68,43 @@ console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehoude
   const dik = { ...goed, held: goed.groups, kinds: { building: { groups: 1, nodes: 99, meshes: 99, walk: 99, held: 0 } } };
   ok(checkSceneCensus(dik, limits).length === 1, 'een gebouw van 99 knopen per groep wordt afgekeurd');
 }
+// 5. v077 (#1460): de wandeling volgt three r160 echt: een bewegende groep geeft `force` door, een vlag op zijn kind spaart dan niets
+{
+  const g = new THREE.Group(), k = new THREE.Group();
+  k.add(new THREE.Object3D(), new THREE.Object3D());
+  g.add(k);
+  k.matrixWorldAutoUpdate = false;
+  ok(walkNodes(g) === 4, 'een kind met matrixWorldAutoUpdate false onder een bewegende groep loopt toch mee', `${walkNodes(g)}`);
+  g.matrixAutoUpdate = false; g.matrixWorldNeedsUpdate = false;
+  ok(walkNodes(g) === 1, 'onder een vaste groep wel niet (het kind wordt niet bezocht)', `${walkNodes(g)}`);
+}
+// 6. een verborgen bestuurder in een rijdende auto (holdHiddenFigure): zijn botten lopen niet mee; zichtbaar weer wel, met de juiste matrices
+{
+  await import('../game/js/player.js');
+  const { buildVehicleMesh } = await import('../game/js/models3d_vehicles.js');
+  const { holdHiddenFigure } = await import('../game/js/skeletonhold.js');
+  const sc = new THREE.Scene(); sc.matrixAutoUpdate = false;
+  const auto = buildVehicleMesh({ id: 'c-fig', health: 100, model: { name: 'sedan', len: 4.4, wid: 1.8, color: '#3060a0' } });
+  const df = M.buildModularPerson(3000, { female: false, skin: 0xa8754f, shirt: 0x3f6ea8 });
+  (auto.userData.body || auto).add(df);
+  sc.add(auto);
+  const vol = walkNodes(sc);
+  df.visible = false; holdHiddenFigure(df);
+  const vast = walkNodes(sc);
+  ok(vol - vast >= 30, 'verborgen bestuurder: minstens 30 knopen minder in de wandeling van de auto', `${vol} -> ${vast}`);
+  auto.position.set(12, 0, -4); auto.rotation.y = 0.7;
+  df.visible = true; holdHiddenFigure(df);
+  ok(walkNodes(sc) === vol, 'weer zichtbaar: de hele boom loopt weer mee');
+  sc.updateMatrixWorld();
+  const hand = df.userData.qBones[df.userData.qBones.length - 1];
+  const echt = hand.matrixWorld.clone();
+  hand.updateWorldMatrix(true, false);
+  ok(echt.equals(hand.matrixWorld), 'na het loslaten kloppen de botmatrices in dezelfde frame (de auto reed intussen door)');
+  globalThis.window.__perfOffDyn = new Set(['figuurvast']);
+  df.visible = false; holdHiddenFigure(df);
+  ok(walkNodes(sc) === vol, '?perfoff=figuurvast: de oude stand (verborgen bestuurder loopt mee)');
+  delete globalThis.window.__perfOffDyn;
+  console.log(`auto met verborgen bestuurder: ${vol} -> ${vast} knopen in de wandeling`);
+}
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

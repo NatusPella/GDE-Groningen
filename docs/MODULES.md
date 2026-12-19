@@ -1553,7 +1553,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d.js | 4490 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
-| scene3d/census3d.js | 43 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
+| scene3d/census3d.js | 47 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
 | scene3d/kissheart3d.js | 97 | Het kushartje: een camerawijzende sprite uit een canvas. |
 | scene3d/pedfade3d.js | 48 | Voetgangers verdwijnen en verschijnen met een schermdeur-dither: per materiaal een kloon met een uFade-uniform in 16 stappen, die hetzelfde programma delen. |
@@ -1719,7 +1719,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | skatepark.js | 616 | - |
 | skatestatus.js | 63 | De HUD-stand van het skatepark (#985): puur, geen DOM en geen THREE (scripts/skatehud_test.mjs). |
 | skatetricks.js | 356 | Skatepark: a skateboard, a few ramps and rails, and trick scoring with combos. |
-| skeletonhold.js | 26 | Vastgehouden pose van een modulaire mens (verre voetgangers lopen op een lagere kloksnelheid, scene3d.js pedTier): geen huidupdate en geen botten in de matri... |
+| skeletonhold.js | 34 | Vastgehouden pose van een modulaire mens (verre voetgangers lopen op een lagere kloksnelheid, scene3d.js pedTier): geen huidupdate en geen botten in de matri... |
 | skiphold.js | 16 | Een scène overslaan door vast te houden (#1551): een korte druk doet niets, na SKIP_HOLD_MS vasthouden telt het. |
 | skirules.js | 177 | Waterskibaan Grunopark: the rules of the water-skiing minigame (pure, no DOM, no THREE; node-tested in scripts/minigames2_test.mjs). |
 | sky3d.js | 254 | Gradient sky dome + a matching PMREM environment for PBR materials. |
@@ -2206,7 +2206,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | werktuigen.js | 207 | Werktuigen achter de machines van de boerderij (#415, stap 2): ploeg, cultivator, zaaimachine, mestverspreider, spuit, maaier en een aanhanger, koppelen en o... |
 | werktuigen3d.js | 109 | De werktuigen van de boerderij in 3D (#415 stap 2), laag-poly: ploeg, cultivator, zaaimachine, mestverspreider, spuit, maaier en aanhanger. |
 | whatsnew.js | 48 | "Wat is er nieuw" after an update: the title screen opens the changelog when this install last ran another version. |
-| wheelinstances3d.js | 124 | Vehicle wheels as instances: every car and bike keeps its own wheel meshes (spin, steer, skid marks read them) but they are taken off the render layer, and o... |
+| wheelinstances3d.js | 135 | Vehicle wheels as instances: every car and bike keeps its own wheel meshes (spin, steer, skid marks read them) but they are taken off the render layer, and o... |
 | wijkintocht.js | 353 | Intocht na een verovering (#704 epic, #705-#708, #716, #736): de wachtrij, de rust-poort, de stops uit de catalogus, de scenecatalogus (één bewezen wijk) en ... |
 | wijkklussen.js | 43 | Klussenbord per wijk (#1671): de klussen die je ziet staan eerst bij de wijk waar je staat, daarna per wijk gegroepeerd en op afstand. |
 | wildlife.js | 2459 | Ambient trailer-parody wildlife: seagulls over the Diepenring, ducks and geese on the canals, pigeon flocks on the squares, the odd street cat, dogs out for ... |
