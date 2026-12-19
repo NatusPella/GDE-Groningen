@@ -7,12 +7,42 @@
 // Pure logica waar het kan; geen testinhoud wordt hier verzwakt: een test die na herkansing nog faalt blijft FAIL.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { findWorld } from './worldlocator.mjs';
 
 // Tests die tijd of pakketverlies in een eigen simulatie meten: ze halen hun eigen aannames niet als er drie
 // tegelijk draaien en draaien dus na de pool, één voor één (#519).
 export const SERIE = new Set(['coop_tcp_test.mjs', 'coopduur_test.mjs']);
+
+// De tijdslimieten van de testrunners op één plek (#1505): run_tests en test_all lazen elk een eigen getal (120 en 180 s)
+// en de lokale gate liep daardoor stuk op een limiet die CI niet kende. Eén basislimiet per test; trage tests krijgen een
+// veelvoud (slowFactor in run_tests.mjs), een lokale machine een drukfactor en wie het gemeten nodig heeft een eigen limiet
+// in LIMIET_PER_TEST (seconden, met de reden en de datum erbij).
+export const TEST_LIMIET_SEC = 120;
+export const TEST_LIMIET_QUICK_SEC = 30;
+export const DRUKTE_FACTOR_LOKAAL = 1.5;
+export const LIMIET_PER_TEST = {
+  // 'naam_test.mjs': { sec: 600, reden: '...' },
+};
+// Limiet in ms voor één test: een eigen limiet wint, anders basis x factor (x drukfactor).
+export function limietMs(naam, { basisSec = TEST_LIMIET_SEC, factor = 1, druk = 1, tabel = LIMIET_PER_TEST } = {}) {
+  const eigen = Object.prototype.hasOwnProperty.call(tabel, naam) ? tabel[naam] : null;
+  if (eigen && Number(eigen.sec) > 0) return Math.round(Number(eigen.sec) * 1000);
+  return Math.round(basisSec * factor * druk * 1000);
+}
+// Hoeveel van de limiet een test verbruikte (0..>1); vanaf NADERT_DREMPEL waarschuwt de samenvatting: dan is de test een
+// slechte dag verwijderd van een TIMEOUT en is de limiet of de test aan de beurt.
+export const NADERT_DREMPEL = 0.6;
+export const limietBenut = (secs, ms) => (ms > 0 ? Math.round((secs * 1000 / ms) * 100) / 100 : 0);
+export function nadertLimiet(resultaten, drempel = NADERT_DREMPEL) {
+  return resultaten.filter((r) => r.limietS > 0 && r.benut >= drempel && r.status !== 'SKIP').sort((a, b) => b.benut - a.benut);
+}
+// Aantal tests tegelijk als niemand iets zegt: de helft van de kernen, tussen 2 en 4. Alleen de lokale gate gebruikt dit;
+// CI blijft op 2 (een runner heeft vier kernen en de matrix verdeelt al).
+export function standaardJobs(kernen = os.cpus().length) {
+  return Math.max(2, Math.min(4, Math.floor((Number(kernen) || 4) / 2)));
+}
 
 // Bekende flakes: een test die soms zonder codefout valt. Eén herkansing is genoeg om te weten of het een
 // toevalstreffer was; het rapport noemt elke herkansing met issuenummer, zodat de flake zichtbaar blijft tot hij echt is opgelost.

@@ -1,0 +1,9 @@
+{
+ "opmerking": "Scenes met een belofte in id of titel zonder bewaking in de scene zelf (scripts/beeld/belofte_audit.mjs, #1703). Alleen verkleinen: bewaak de scene en haal hem hier weg.",
+ "zonderBewaking": [
+  "p10-nepinterieur-140",
+  "p10-nepinterieur-6",
+  "p10-nepinterieur-90",
+  "zit-bank"
+ ]
+}

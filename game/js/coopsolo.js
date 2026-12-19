@@ -14,6 +14,8 @@ import { wisselBezig } from './coophostwissel.js';
 const SOLO_MAX = 1;
 
 export const isSoloHost = (world) => !!(world && world.coopSolo && world.coopNet && world.coopRole === 'host');
+// Een echte Samen-spelen-sessie: er is een net en het is niet de sessie van één (spelerslijst, tellers en hostknoppen horen alleen daar).
+export const isEchteSessie = (world) => !!(world && world.coopNet && !isSoloHost(world));
 
 // Start de sessie van één. Bestaat er al een sessie (of loopt er een hostwissel), dan
 // doet deze niets en geeft hij null terug.

@@ -2,8 +2,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spelersRijen, rijTekst, afstandTekst, VORM_TEKEN, veiligeKleur, kanKickVoorstellen, wegMelding, groepenVoor, groepTekstVoor } from '../game/js/coopspelers.js';
+import { tabelHtml, detailHtml, vormHtml, sessieHtml } from '../game/js/samenspelers.js';
+import { isEchteSessie } from '../game/js/coopsolo.js';
 import * as G from '../game/js/coopmissie.js';
 
+// Mutatiebewijs (#1298, 19-12): groep zonder esc, kleur zonder veiligeKleur, isEchteSessie zonder solo-uitzondering en 'Opende het spel' bij elke rij laten elk een test falen.
+// Bewust nog bronscan: de bedrading in coopnet.js en de DOM-lezers in coopspelersui.js/pausemenu.js (geen hub of DOM in deze test).
 let n = 0;
 const t = (name, f) => { f(); n++; };
 const roster = [
@@ -93,19 +97,24 @@ t('wie welke groepen kent (#492): de host alle groepen, een gast alleen zijn eig
   assert.deepEqual(groepenVoor({ coopRole: 'host', coopGroepen: null }, 0), []);
 });
 t('#903: de spelerslijst is een tabel met een vorm per speler en een detailpaneel met de acties (ontwerp 24-11)', () => {
-  const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/samenspelers.js', import.meta.url), 'utf8');
-  assert.match(ui, /ss-md/, 'de lijst is een tabel met een detailpaneel');
-  assert.match(ui, /ss-vorm/, 'elke speler heeft een vorm en kleur');
-  assert.match(ui, /ss-acties/, 'de knoppen staan bij de gekozen speler, niet drie keer per rij');
-  assert.match(ui, /Opende het spel/, 'wie het spel opende staat erbij');
+  const rijen = spelersRijen({ mijnSlot: 0, roster });
+  const tabel = tabelHtml(rijen, { sel: 1 });
+  assert.ok(tabel.includes('<table') && tabel.includes('aria-selected="true"') && tabel.includes('data-kies="3"'), 'de lijst is een tabel, de gekozen speler is aangeduid');
+  assert.equal((tabel.match(/class="ss-vorm[ "]/g) || []).length, 4, 'elke speler heeft een vorm en kleur');
+  assert.equal((tabel.match(/Opende het spel/g) || []).length, 1, 'wie het spel opende staat erbij, maar maar één keer');
+  const detail = detailHtml(rijen.find((x) => x.slot === 2), { rol: 'gast', openerNaam: 'Tammo' });
+  assert.ok(detail.includes('ss-acties') && detail.includes('data-detail="2"'), 'de knoppen staan bij de gekozen speler');
+  assert.ok(!tabel.includes('data-kick'), 'niet drie knoppen per rij: de acties staan alleen in het detail');
+  assert.ok(detailHtml(rijen.find((x) => x.slot === 0), { rol: 'gast', openerNaam: 'Tammo' }).includes('Opende het spel'), 'ook het detail zegt wie het spel opende');
 });
 
 t('de lijst in beeld zet de groep bij de naam (#492)', () => {
-  const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/samenspelers.js', import.meta.url), 'utf8');
-  assert.match(ui, /ss-groep">\$\{esc\(r\.groep\)\}/);
-  assert.match(ui, /\$\{r\.naam\}\|\$\{r\.groep\}/, 'de lijst ververst ook als de groep verandert'); // de sleutel van de Tab-lijst
-  assert.match(ui, /r\.groep, r\.leidt/, 'de sleutel van het pauzemenu');
-  const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
+  const rijen = spelersRijen({ mijnSlot: 0, roster });
+  rijen.find((x) => x.slot === 1).groep = 'Kluisklus <b>';
+  const tabel = tabelHtml(rijen, {});
+  assert.ok(tabel.includes('<small class="ss-groep">Kluisklus &lt;b&gt;</small>'), 'de groep staat bij de naam, veilig geschreven');
+  assert.equal((tabel.match(/ss-groep/g) || []).length, 1, 'alleen wie in een groep zit');
+  const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8'); // bedrading: bewust bronscan (geen hub in deze test)
   assert.match(net, /groepenVoor\(world, mijnSlot\)/);
 });
 
@@ -131,21 +140,16 @@ t('eruit zetten', () => {
 // Alleen spelen is een gastheer-sessie van één (#554): die is geen "samen", dus geen spelerslijst, geen
 // teller en geen avatar-hint alsof je meedoet. In een echte sessie blijft alles zoals het was.
 t('een solo-sessie geeft geen spelerslijst, geen badge en geen avatar-hint', () => {
-  const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/samenspelers.js', import.meta.url), 'utf8');
-  assert.match(ui, /import \{ isSoloHost \} from '\.\/coopsolo\.js';/, 'de solo-markering komt uit coopsolo.js');
-  assert.match(ui, /const echteSessie = \(world\) => !!\(world && world\.coopNet && !isSoloHost\(world\)\);/,
-    'een solo-sessie telt hier niet als samen-sessie; een echte sessie verandert niet');
-  const overlay = ui.slice(ui.indexOf('export function updateSpelersOverlay'), ui.indexOf('export const spelersOverlayZichtbaar'));
-  assert.match(overlay, /const rijen = echteSessie\(world\) && world\.coopSpelers;/, 'Tab blijft leeg zonder echte sessie');
-  const panel = ui.slice(ui.indexOf('export function renderSpelersPanel'), ui.indexOf('if (timer) clearInterval(timer);'));
-  assert.match(panel, /const rijen = \(echteSessie\(world\) && world\.coopSpelers\) \|\| \[\];/, 'de Spelers-lijst is leeg');
-  assert.match(panel, /const rol = echteSessie\(world\) && world\.coopNet\.role;/, 'geen hostknoppen zonder sessie');
-  assert.match(ui, /echteSessie\(world\) \? 'Je nieuwe naam en kleur gelden zodra je opnieuw meedoet\.'/, 'de avatar-hint belooft geen "opnieuw meedoen" in solo');
+  const echt = { coopNet: {}, coopRole: 'host', coopSpelers: [{}, {}] }, solo = { coopNet: {}, coopRole: 'host', coopSolo: true }, gast = { coopNet: {}, coopRole: 'client', coopSolo: true };
+  assert.equal(isEchteSessie(echt), true, 'een echte sessie verandert niet');
+  assert.equal(isEchteSessie(solo), false, 'een sessie van één is geen samen-sessie');
+  assert.equal(isEchteSessie(gast), true, 'solo geldt alleen voor de host');
+  assert.equal(isEchteSessie({ coopSolo: true }), false); assert.equal(isEchteSessie(null), false);
+  // de rest hangt aan dezelfde regel: Tab, de Spelers-lijst, de avatar-hint en het pauzemenu lezen isEchteSessie
+  const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8'); // bedrading: bewust bronscan (DOM)
   const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  assert.match(pm, /const coopN = world && world\.coopNet && !isSoloHost\(world\) && world\.coopSpelers \? world\.coopSpelers\.length : 0;/,
-    'de Spel-teller en de Spelers-badge blijven leeg in een sessie van één');
-  assert.match(pm, /root\.dataset\.coop = world && world\.coopNet && !isSoloHost\(world\) \? '1' : '0';/,
-    'en de rail wordt niet coöp-compact puur omdat de solo-hub bestaat');
+  assert.match(ui, /const echteSessie = isEchteSessie;/); assert.ok((ui.match(/echteSessie\(world\)/g) || []).length >= 4, 'overlay, paneel en hint gebruiken de regel');
+  assert.ok((pm.match(/isEchteSessie\(world\)/g) || []).length >= 2, 'teller en rail in het pauzemenu gebruiken dezelfde regel');
 });
 
 // #592: een spelerskleur gaat in een style-attribuut. Alleen '#rrggbb' komt door; een (aangepaste) host kan
@@ -163,8 +167,7 @@ t('spelerskleuren (#592): alleen #rrggbb komt in de lijst en in het style-attrib
   assert.ok(rijen.every((r) => /^#[0-9a-f]{6}$/i.test(r.kleur)), JSON.stringify(rijen.map((r) => r.kleur)));
   assert.equal(rijen.find((r) => r.slot === 0).kleur, '#4fb3ff', 'de kleur van het personage is de terugval');
   assert.equal(rijen.find((r) => r.slot === 1).naam, 'Piet', 'de naam zelf blijft');
-  const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/samenspelers.js', import.meta.url), 'utf8');
-  assert.match(ui, /style="color:\$\{esc\(veiligeKleur\(r\.kleur\)\)\}"/, 'ook bij het tekenen gaat de kleur door de controle');
+  assert.ok(vormHtml(rijen[0]).includes('style="color:#4fb3ff"') && !/url\(|;background/.test(vormHtml({ kleur: 'red;background-image:url(https://fout)', vorm: 'ruit' })), 'ook bij het tekenen gaat de kleur door de controle');
   const net = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
   assert.match(net, /leesWelkomstLijst\(s\.welcome\)/, 'het welkomstbericht wordt gevalideerd voordat het de spelerslijst wordt');
   assert.doesNotMatch(net, /world\.coopRoster = s\.welcome\.lijst/, 'de ruwe welkomstlijst komt nergens meer binnen');
@@ -174,11 +177,13 @@ t('spelerskleuren (#592): alleen #rrggbb komt in de lijst en in het style-attrib
 // opende" altijd de baas is. Elk van beide is onwaar: geld en spullen zijn per speler en het
 // verwijderrecht hoort bij de gastheer van nu (#439), niet bij de opener.
 t('de kop van de Spelers-lijst zegt wat van jou blijft en wie er mag verwijderen', () => {
-  const ui = fs.readFileSync(new URL('../game/js/coopspelersui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../game/js/samenspelers.js', import.meta.url), 'utf8');
-  assert.match(ui, /Je voortgang en je geld staan in <b>jouw eigen spel<\/b>/);
-  assert.match(ui, /Stem om te verwijderen|knopHulp/);
-  assert.doesNotMatch(ui, /wereld, de tijd en het geld zijn samen van de groep/);
-  assert.match(ui, /const rol = echteSessie\(world\) && world\.coopNet\.role;/, 'de knoppen volgen de gastheer van nu, niet de opener');
+  for (const rol of ['gast', 'host']) {
+    const h = sessieHtml({ rol, openerNaam: 'Tammo' });
+    assert.ok(h.includes('Je voortgang en je geld staan in <b>jouw eigen spel</b>'), 'geld en voortgang blijven van jou: ' + rol);
+    assert.ok(!h.includes('wereld, de tijd en het geld zijn samen van de groep'), 'de oude onwaarheid is weg');
+  }
+  assert.ok(sessieHtml({ rol: 'host' }).includes('geen extra macht'), 'de host heeft geen extra macht (ADR 0069)');
+  assert.ok(sessieHtml({ rol: 'gast', openerNaam: 'Tammo' }).includes('Dit stelt Tammo in'), 'de gast ziet wie de sessie opende');
 });
 
 console.log(`coopspelers_test: ${n}/${n} ok`);

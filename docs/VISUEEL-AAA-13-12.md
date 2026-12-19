@@ -19,5 +19,8 @@ Budget 0,5 ms samen. Gepaard meten met de uitzetters, exclusief Electron.
 | Wolkenschaduw | Hoog | nog niet gemeten | nog niet gemeten | |
 | Boomwind | Hoog | nog niet gemeten | nog niet gemeten | |
 
+## Meetscript (19-12)
+`node scripts/perf/effecten_meting.mjs --plan` geeft de drie `ab.mjs`-commando's (aan naast uit, tegelijk, route a7, High); `--tabel --atmo=<f> --wolkschaduw=<f> --boomwind=<f>` zet de uitvoer om in deze tabelregels en oordeelt tegen 0,5 ms (exit 3 zolang iets ontbreekt). `window.__gdeEffecten()` (atmosphere3d.js) laat in de meetpagina zien welke effecten echt aan staan. Getest met `scripts/effecten_meting_test.mjs`. De meting zelf is nog niet gedraaid (exclusief Electron).
+
 ## Niet bekeken
 Geen van de effecten is in beeld gezien; alleen de pure regels zijn getest.

@@ -6,8 +6,9 @@ import './node3d.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
+const { zetBestuurHaken } = await import('../game/js/coopbestuur.js');
 const { moveFigure, figuurVrij } = await import('../game/js/companion.js');
-const { bandFiguren, stepFigures, figGebruik, meerijdenVoorgaat, FIGUUR_BAND, FIGUUR_TERUG_S } = await import('../game/js/coopnet.js');
+const { handleEvent, bandFiguren, stepFigures, figGebruik, meerijdenVoorgaat, FIGUUR_BAND, FIGUUR_TERUG_S } = await import('../game/js/coopnet.js');
 const { maakRegister, zetPlek, bouwFoci } = await import('../game/js/coopfoci.js');
 const { isInWater } = await import('../game/js/util.js');
 
@@ -184,6 +185,7 @@ t('wie tegen een muur of de waterkant staat zit niet vast en wordt niet teruggez
   stap(w, 20); assert.deepEqual([f.x, f.y, g.x, g.y], [10 - 0.35, 0, 30 - 0.35, 8]); assert.deepEqual(w.messages, []);
 });
 
+// Mutatiebewijs (#1298, 19-12): in gebruikGast (coopnet.js) bestuurGebruik vóór de meerijden-regel zetten laat de gast in het vrije voertuig stappen en deze test falen.
 t('F3i: naast de auto van de gastheer is E meerijden, ook met een vrije auto in bereik (testbank rijden)', () => {
   const hv = { x: 0, y: 0, angle: 0, speed: 0, halfWid: 1, halfLen: 2.3 }; // de auto van de gastheer, 8,9 m achteruit gereden en stil
   const f = { slot: 1, x: 0, y: 2.4, vx: 0, vy: 0, radius: 0.4 }; // net uitgestapt, naast het portier
@@ -196,9 +198,17 @@ t('F3i: naast de auto van de gastheer is E meerijden, ook met een vrije auto in 
   assert.equal(meerijdenVoorgaat(w, 1), false, 'vol: dan mag een vrije auto');
   w.coopFigures = { 1: f }; w.player.inVehicle = null;
   assert.equal(meerijdenVoorgaat(w, 1), false, 'de gastheer loopt');
-  const bron = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  const g = bron.slice(bron.indexOf('function gebruikGast('));
-  assert.ok(g.indexOf('meerijdenVoorgaat(world, van)') >= 0 && g.indexOf('meerijdenVoorgaat(world, van)') < g.indexOf('bestuurGebruik(world, van)'), 'gebruikGast vraagt het vóór bestuurGebruik');
+  // de E van de gast zelf (bericht 'trek' bij de host): naast het voertuig van de gastheer wint meerijden van een vrij voertuig vlakbij (geen brontekst)
+  const vrij = { x: 3, y: 4, angle: 0, speed: 0, halfWid: 1, halfLen: 2.3 };
+  let ingestapt = null;
+  zetBestuurHaken({ vind: () => vrij, enter: (v) => { ingestapt = v; return true; } });
+  try {
+    const f2 = { slot: 1, x: 0, y: 2.4, vx: 0, vy: 0, radius: 0.4 };
+    const w2 = { ...mkHost(mkMap(), { 1: f2 }), vehicles: [hv, vrij], time: 5, coopNet: { role: 'host' }, addMessage() {} }; w2.player.inVehicle = hv;
+    assert.equal(handleEvent(w2, { k: 'trek' }, 1), true);
+    assert.equal(f2.inVeh, hv, 'de gast zit mee in het voertuig van de gastheer');
+    assert.equal(ingestapt, null, 'en stapte niet in het vrije voertuig vlakbij');
+  } finally { zetBestuurHaken({ vind: null, enter: null }); }
 });
 
 console.log(`${n} tests groen`);

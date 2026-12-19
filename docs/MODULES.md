@@ -78,7 +78,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | atcdata.js | 296 | Air traffic control lines (29-11): what the towers say while the player flies. |
 | atcflow.js | 220 | The planner of the air traffic control (29-11): from what the flight does to the next tower line. |
 | atmosphere.js | 107 | Atmosphere (13-12, golf3-f4): a height haze on top of the linear distance fog, with a warm in-scatter towards the sun. |
-| atmosphere3d.js | 179 | The THREE side of the atmosphere (atmosphere.js, 13-12): the height haze and the in-scatter towards the sun live in the fog chunks, so every material that ha... |
+| atmosphere3d.js | 193 | The THREE side of the atmosphere (atmosphere.js, 13-12): the height haze and the in-scatter towards the sun live in the fog chunks, so every material that ha... |
 | attackbuffer.js | 21 | Aanvalsbuffer (A023): een klik die net vóór het einde van de afkoeltijd valt, gaat niet verloren maar wordt uitgevoerd zodra het wapen weer kan. |
 | attention.js | 74 | The HUD's attention budget, in one place: how important each kind of interruption is and how often the game may interrupt the player with something that isn'... |
 | audio.js | 3691 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
@@ -366,9 +366,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | collectrewards.js | 136 | Verzamelen geeft iets tastbaars (G38, besluit eigenaar 11-12): geheimpjes en verzamelplekken leveren naast geld ook een ding op. |
 | collectrewardslive.js | 68 | De beloningen van verzamelen (collectrewards.js, G38) in het spel: tellen wat deze speler vond, de kleding in de kast leggen en een kaartje tonen bij een nie... |
 | collision.js | 227 | Shared on-foot collision for everything that walks (player, companion, pedestrians, animals): building footprints - minus the passages that footways and stre... |
-| combat.js | 661 | - |
+| combat.js | 659 | - |
 | combateffect.js | 6 | Leaf: the weapon effect (muzzle flash, swing, squirt) of the moment, set by combat.js and read by scene3d.js and pedestrians.js; local state, not on world (#... |
-| combatfeel.js | 71 | Shooting feel: how steady a shot is for the stance of the shooter, and the short hit confirmation over what a bullet of the player behind this screen touched. |
+| combatfeel.js | 80 | Shooting feel: how steady a shot is for the stance of the shooter, and the short hit confirmation over what a bullet of the player behind this screen touched. |
 | companion.js | 941 | - |
 | companionboard.js | 78 | Route and rules for the companion boarding a vehicle: walk to the passenger door AROUND the body (never through it), brake, open the door, then sit. |
 | compileplanner.js | 61 | Planner voor shadercompilaties (#1046): verdeelt het voorcompileren van de scène in porties met een tijdbudget, zodat het laadscherm tussen twee porties kan ... |
@@ -432,7 +432,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopruim.js | 16 | Samen spelen (#95): opruimen van wat een gast in de scene zette. |
 | coopsave.js | 128 | Samen spelen (#95): wat een sessie onthoudt. |
 | coopscene.js | 182 | Samen spelen (#95): wat de host op het scherm heeft (een filmpje, de regel die iemand zegt, een keuze in een gesprek) en hoe een gast dat meekijkt. |
-| coopsolo.js | 37 | Alleen spelen is sinds #554 een sessie van één: dezelfde gastheer-sessie als Samen spelen, maar met ruimte voor alleen de speler zelf (#553, besluit van de e... |
+| coopsolo.js | 39 | Alleen spelen is sinds #554 een sessie van één: dezelfde gastheer-sessie als Samen spelen, maar met ruimte voor alleen de speler zelf (#553, besluit van de e... |
 | coopspeler.js | 126 | Samen spelen (#434): wat een speler laat zien behalve zijn plek. |
 | coopspelers.js | 112 | Samen spelen (#95, #377): de lijst met spelers. |
 | coopspelersui.js | 429 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |

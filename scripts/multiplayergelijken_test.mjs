@@ -2,6 +2,8 @@
 // Wie ziet wat: de groet gaat als vaste zin naar wie de opt-in aan heeft; het reizen is voor jezelf, kost niets en laat de wereld en de klok staan; de ping ziet iedereen.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import * as CN from '../game/js/coopnet.js';
+import { maakSessie } from './lib/coopsessie.mjs';
 import { MOI_TOETS, MOI_ZIN, moiActie, reisDoelen, landingsplek, reisNaarSpeler, reisKeuzes, reisNaarSpelerUitWereld, contextPlek, CONTEXT_MAX_M, REIS_AFSTAND_TE_VOET } from '../game/js/multiplayergelijken.js';
 import { readPhrase, receivePhrase, createPhraseState, setMuteState } from '../game/js/multiplayerphrases.js';
 import { reisHost, maakReisPlekHaak, REIS_TEKST } from '../game/js/multiplayerreis.js';
@@ -89,6 +91,7 @@ t('contextping: wijst op wat je ziet, anders vooruit; het zwaarste en dichtstbij
   assert.equal(contextPlek(ik, [null, { x: 'a', y: 1 }]).soort, 'vooruit');
 });
 
+// Bewust nog bronscan (de Z-toets zit in de invoerlus van coopnet en main.js is niet importeerbaar zonder de browseromgeving):
 t('bedrading: Z roept moiGebaar, "Kijk daar" gebruikt de contextplek, main.js geeft het kaartdoel', () => {
   const lees = (p) => fs.readFileSync(new URL('../game/js/' + p, import.meta.url), 'utf8');
   const c = lees('coopnet.js');
@@ -134,9 +137,12 @@ t('de haak van wie het spel opende: te voet, niet neer, geldige plek, korte wach
   assert.equal(w.clock, 12.5); assert.equal(w.money, 77); assert.equal(verplaatst.length, 2);
   assert.equal(maakReisPlekHaak({ addMessage() {} }, { verplaats() { throw new Error('nee'); } })({ x: 1, y: 1 }), false, 'zonder lichaam niets');
 });
-t('bedrading: coopnet.js zet en wist de haak van de reisplek', () => {
-  const c = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.match(c, /world\.coopReisPlek = maakReisPlekHaak\(world\)/); assert.match(c, /world\.coopReisPlek = null/);
+// Mutatiebewijs (#1298, 19-12): zonder de regel die de haak zet faalt dit blok (gemeten).
+t('coopnet.js zet de haak van de reisplek bij het begin en wist hem bij het einde (echte host en gast)', () => {
+  const s = maakSessie();
+  assert.equal(typeof s.host.coopReisPlek, 'function', 'de gastheer heeft de haak (een gast reist via het verzoek)'); assert.ok(!s.gasten[0].wereld.coopReisPlek, 'een gast heeft hem niet');
+  CN.stopCoopNet(s.host); CN.stopCoopNet(s.gasten[0].wereld);
+  assert.equal(s.host.coopReisPlek, null); assert.equal(s.gasten[0].wereld.coopReisPlek, null);
 });
 
 console.log(fails ? `multiplayergelijken_test: ${fails} van ${n} mislukt` : `multiplayergelijken_test: ${n} ok`); process.exit(fails ? 1 : 0);

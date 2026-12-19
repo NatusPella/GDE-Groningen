@@ -38,7 +38,7 @@ import { nieuweCombo, comboSlag, comboUitslag } from './meleecombo.js'; // de me
 import { nieuweBlok, blokkeer, herstel, blokActief, schadeNaBlok } from './blockregels.js'; // blokkeren met een slagwapen (#492)
 import { requestRiderOff } from './bikerider.js'; // een fietser van de fiets slaan (#944)
 import { sfxEvent } from './sfx/haken.js'; // het wapen wisselt: een kort klikje op de eigen UI-bus
-import { steadiness, kickFactor, makeHitMark, markHit } from './combatfeel.js'; // stance steadies or widens a shot; hit confirmation for the local player
+import { shotSpread, kickFactor, makeHitMark, markHit } from './combatfeel.js'; // stance steadies or widens a shot; hit confirmation for the local player
 import { maakAanvalsbuffer } from './attackbuffer.js'; // A023: een tik tijdens de afkoeltijd telt zodra het wapen weer kan
 import { wielWapens, terugvalWapen, slotMessage } from './ammorules.js'; // het wiel slaat lege wapens over; na het laatste stuk een ander wapen
 
@@ -311,9 +311,7 @@ function meleeHit(world, angle, weapon, key, ctx = null) {
   }
 }
 
-// Base random spread of a single bullet (rad, full width) at a walk; combatfeel.js steadiness scales it:
-// standing still is what it always was (0.02), crouched is tighter, a sprint is wider.
-const SHOT_JITTER = 0.0267;
+// Base random spread: SHOT_JITTER in combatfeel.js, scaled by the shooter's stance.
 
 // Camera recoil per shot: pitch up (rad), sideways jitter, FOV punch (deg).
 // G47: the revolver jumps, the karabijn climbs a little per shot, the mitrailleur shakes and the dubbelloops shoves.
@@ -338,7 +336,7 @@ function fireGun(world, angle, weapon, scoped = false, ctx = null, key = world.w
   const p = ctx ? ctx.p : hoofdspeler(world);
   const v = p.inVehicle;
   const shots = weapon.pellets || 1;
-  const steady = steadiness(Math.hypot(p.vx || 0, p.vy || 0), p.crouching, !!v);
+  const { steady, jitter } = shotSpread(p, !!v);
   const base = v ? v.z || 0 : (p.gz || 0) + (p.z || 0);
   const muzzleZ = base + (v ? 1.2 : p.crouching ? 0.95 : 1.38);
   const aimZ = base + (v ? 1.1 : p.crouching ? 0.8 : 1.2);
@@ -349,7 +347,7 @@ function fireGun(world, angle, weapon, scoped = false, ctx = null, key = world.w
     world.bullets.push({ ...s, damage: weapon.damage, owner: 'player', range: weapon.range, traveled: 0, pellet: false, _shotFx: true, ...(ctx ? { dader: ctx.dader } : {}) });
   }
   for (let i = scoped && shots === 1 ? shots : 0; i < shots; i++) {
-    const a = angle + (weapon.spread ? (Math.random() - 0.5) * weapon.spread : 0) + (Math.random() - 0.5) * SHOT_JITTER * steady;
+    const a = angle + (weapon.spread ? (Math.random() - 0.5) * weapon.spread : 0) + (Math.random() - 0.5) * jitter;
     world.bullets.push({
       x: p.x + Math.cos(a) * 0.4 + rx,
       y: p.y + Math.sin(a) * 0.4 + ry,

@@ -14,7 +14,7 @@ const niveauVan = (r) => (r && r.niveau) || (r && r.verbinding === 'lost' ? 'weg
 // verbinding: drie streepjes en een woord
 export const signaalHtml = (niveau) => `<span class="ss-sig ss-sig--${niveau}"><i aria-hidden="true"><b></b><b></b><b></b></i>${esc(NIVEAU_TEKST[niveau] || NIVEAU_TEKST.goed)}</span>`;
 export const vormHtml = (r, klas = '') => `<span class="ss-vorm${klas ? ' ' + klas : ''}${niveauVan(r) === 'weg' ? ' ss-vorm--weg' : ''}" style="color:${esc(veiligeKleur(r.kleur))}" aria-hidden="true">${VORM_TEKEN[r.vorm] || '●'}</span>`;
-export const standHtml = (r) => (typeof r.passief !== 'boolean' ? '' : r.passief
+const standHtml = (r) => (typeof r.passief !== 'boolean' ? '' : r.passief
   ? '<span class="ss-stand ss-stand--passief">Passief</span>' : '<span class="ss-stand ss-stand--actief">Actief</span>');
 const afstand = (r) => (!r.jij && r.afstandTekst ? `${esc(r.afstandTekst)}${r.richting ? ` ${esc(r.richting.pijl)} ${esc(r.richting.woord)}` : ''}` : '');
 

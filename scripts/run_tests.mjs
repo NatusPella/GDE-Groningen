@@ -7,7 +7,8 @@
 //   --list           toon wat er zou draaien
 //   --shard=<i>/<n>  alleen deel i van n (CI-matrix, #1505): de tests worden verdeeld (trage eerst, om de beurt); de statische
 //                    poorten en de syntaxcheck draaien alleen in deel 1. Zonder --shard draait alles.
-//   --jobs=<n>       tests tegelijk (standaard 2; tests in SERIE en de losse poorten draaien altijd één voor één)
+//   --fase=<f>       alles (standaard) | statisch (alleen syntaxcheck en losse poorten) | tests (alleen de *_test.mjs)
+//   --jobs=<n>       tests tegelijk (standaard 2, met --gate de helft van de kernen tot 4, of GDE_TEST_JOBS; tests in SERIE en de losse poorten draaien altijd één voor één)
 //   --json=<bestand> schrijf de uitkomst per test als JSON (voor het testrapport en de behoeftenmeting)
 //   --gate           releasegate (F4d, #1460): een SKIP omdat de wereld ontbreekt telt als FAIL. Zonder --gate blijft
 //                    zo'n SKIP gewoon SKIP. De wereld zoekt run_tests zoals test_all (scripts/lib/worldlocator.mjs:
@@ -37,7 +38,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSyntax } from './lib/syntaxcheck.mjs';
 import { foutUittreksel } from './lib/testrapport.mjs';
-import { SERIE, KNOWN_FLAKES, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, skipToegestaan, dataCacheAanwezig } from './lib/testloop.mjs';
+import { TEST_LIMIET_SEC, TEST_LIMIET_QUICK_SEC, limietMs, limietBenut, nadertLimiet, standaardJobs, SERIE, KNOWN_FLAKES, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, skipToegestaan, dataCacheAanwezig } from './lib/testloop.mjs';
 import { findWorld, isWorldSkipText } from './lib/worldlocator.mjs';
 import { heeftVendorCache } from './lib/vendorcache.mjs';
 
@@ -46,15 +47,22 @@ const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
 const opt = (n) => (args.find((a) => a.startsWith('--' + n + '=')) || '').split('=')[1];
 const quick = flag('quick');
-const timeoutMs = (Number(opt('timeout')) || (quick ? 30 : 120)) * 1000;
+const timeoutMs = (Number(opt('timeout')) || (quick ? TEST_LIMIET_QUICK_SEC : TEST_LIMIET_SEC)) * 1000;
 const only = opt('only');
 const alleenNamen = opt('tests') ? new Set(opt('tests').split(',').map((x) => x.trim()).filter(Boolean)) : null;
-const jobs = Math.max(1, Number(opt('jobs')) || 2);
-const jsonOut = opt('json');
 const gate = flag('gate');
+// De lokale gate draait met meer tests tegelijk (de helft van de kernen, 2 tot 4) zodat hij niet op de 75 minuten van de
+// releasegate stukloopt; CI en een gewone run blijven op 2 tenzij --jobs of GDE_TEST_JOBS iets anders zegt (#1505).
+const jobs = Math.max(1, Number(opt('jobs')) || Number(process.env.GDE_TEST_JOBS) || (gate ? standaardJobs() : 2));
+const jsonOut = opt('json');
+// --fase=statisch (alleen de syntaxcheck en losse poorten), tests (alleen de *_test.mjs) of alles (standaard): zo kan een
+// matrixjob of de gate de twee helften los plannen (#1505).
+const fase = opt('fase') || 'alles';
+if (!['alles', 'statisch', 'tests'].includes(fase)) { console.error('--fase=alles|statisch|tests verwacht'); process.exit(2); }
 const [shardIdx, shardTotaal] = (opt('shard') || '1/1').split('/').map(Number);
 if (!(shardTotaal >= 1 && shardIdx >= 1 && shardIdx <= shardTotaal)) { console.error('--shard=<i>/<n> verwacht, bijvoorbeeld --shard=2/4'); process.exit(2); }
-const statisch = shardIdx === 1;
+const statisch = shardIdx === 1 && fase !== 'tests';
+const metTests = fase !== 'statisch';
 
 // Nooit in de standaardrun: hebben de provinciedata of minuten nodig.
 // scripts/perf en scripts/ui en scripts/weer zijn CDP-snippets (top-level await/return): die
@@ -211,7 +219,8 @@ async function main() {
   const behoeften = laadBehoeften(ROOT);
   const omgeving = { wereld, three: heeftVendorCache(ROOT), data: dataCacheAanwezig(ROOT) };
   const note = (name, res, status, extra = '') => {
-    results.push({ name, status, secs: res.secs, out: res.out, flaky: /^FLAKY/.test(extra) || undefined, detail: extra || undefined });
+    const limietS = res.ms ? Math.round(res.ms / 1000) : 0;
+    results.push({ name, status, secs: res.secs, out: res.out, flaky: /^FLAKY/.test(extra) || undefined, detail: extra || undefined, limietS, benut: limietBenut(res.secs, res.ms || 0) });
     const limiet = status === 'TIMEOUT' ? ` (tijdslimiet van ${Math.round((res.ms || timeoutMs) / 1000)}s overschreden)` : '';
     const tekst = extra ? (status === 'SKIP' ? ` (${extra})` : ` [${extra}]`) : (status === 'SKIP' ? ' (game/world, data/cache of three.js ontbreekt)' : '');
     console.log(`${status.padEnd(7)} ${name} ${res.secs.toFixed(1)}s${tekst}${limiet}`);
@@ -227,7 +236,7 @@ async function main() {
   };
 
   const tests = readdirSync(join(ROOT, 'scripts'))
-    .filter((n) => /_test\.mjs$/.test(n) && !EXCLUDED.has(n) && !(quick && SLOW.has(n)))
+    .filter((n) => metTests && /_test\.mjs$/.test(n) && !EXCLUDED.has(n) && !(quick && SLOW.has(n)))
     .filter((n) => !only || n.includes(only))
     .filter((n) => !alleenNamen || alleenNamen.has(n))
     .sort()
@@ -307,7 +316,7 @@ async function main() {
     const reden = skipReden(t, behoeften, omgeving);
     if (reden) { note(t, { secs: 0, out: '' }, gateStatus('SKIP', {}, reden), reden); return; }
     // trage tests krijgen een veelvoud van de limiet, zoals in test_all (coop_licht_test start alle coop-tests als eigen processen)
-    const r = await draai(t, [join('scripts', t)], hartslag, timeoutMs * slowFactor(t));
+    const r = await draai(t, [join('scripts', t)], hartslag, limietMs(t, { basisSec: timeoutMs / 1000, factor: slowFactor(t) }));
     const st0 = classify(r.res);
     const st = gateStatus(st0, r.res);
     const melding = st !== st0 ? 'gate: wereldtest niet gedraaid (SKIP om de wereld)' : flakeMelding(r);
@@ -321,9 +330,12 @@ async function main() {
   const skipped = results.filter((r) => r.status === 'SKIP').map((r) => r.name);
   const flaky = results.filter((r) => r.flaky).map((r) => r.name);
   console.log(`\nSamenvatting${quick ? ' (--quick)' : ''}: ${count('PASS')} geslaagd, ${count('FAIL')} mislukt, ${count('TIMEOUT')} timeout, ${count('SKIP')} overgeslagen`);
+  // een test die meer dan 60% van zijn eigen limiet verbruikte, meldt de runner nu al (niet pas bij de TIMEOUT)
+  const dicht = nadertLimiet(results);
+  if (dicht.length) console.log('DICHT BIJ DE LIMIET (meer dan 60% van de tijdslimiet van de test): ' + dicht.slice(0, 10).map((r) => `${r.name} ${r.secs.toFixed(0)}s/${r.limietS}s`).join(', '));
   if (flaky.length) console.log('FLAKY (bij herkansing geslaagd, zie KNOWN_FLAKES in scripts/lib/testloop.mjs): ' + flaky.join(', '));
   if (skipped.length) console.log('SKIP (wereld- of cachedata nodig): ' + skipped.join(', '));
-  if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ wereld, wereldMap: wereldMap || undefined, gate: gate || undefined, three: omgeving.three, resultaten: results.map((r) => ({ name: r.name, status: r.status, secs: Math.round(r.secs * 10) / 10, flaky: r.flaky, detail: r.detail, out: r.status === 'PASS' ? '' : String(r.out).slice(-1500) })) }, null, 1));
+  if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ wereld, wereldMap: wereldMap || undefined, gate: gate || undefined, three: omgeving.three, resultaten: results.map((r) => ({ name: r.name, status: r.status, secs: Math.round(r.secs * 10) / 10, limietS: r.limietS || undefined, benut: r.benut || undefined, flaky: r.flaky, detail: r.detail, out: r.status === 'PASS' ? '' : String(r.out).slice(-1500) })) }, null, 1));
   return count('FAIL') + count('TIMEOUT') ? 1 : 0;
 }
 

@@ -37,6 +37,7 @@ import {
 import { controleerMachine } from './release/perf_preflight.mjs';
 import { checkOwnerReview, OWNER_REVIEW_FILE } from './release/ownerreview.mjs';
 import { checkBeeldregressieBekeken, BEELDREGRESSIE_FILE } from './release/beeldregressiebekeken.mjs';
+import { checkVideoQaBewijs, VIDEOQA_FILE } from './release/videoqabewijs.mjs';
 import { findWorld, worldPhaseVerdict } from './lib/worldlocator.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -856,11 +857,18 @@ async function main() {
     try { brBewijs = JSON.parse(fs.readFileSync(path.join(ROOT, BEELDREGRESSIE_FILE), 'utf8')); } catch { /* geen bewijs */ }
     const br = checkBeeldregressieBekeken(brBewijs);
     if (!br.ok) v.waarschuwingen = [...(v.waarschuwingen || []), ...br.waarschuwingen];
+    // Stap 'video-QA 30 minuten' (#1302): een afgekeurd bewijs voor deze commit blokkeert; ontbreken is een waarschuwing (GDE_VIDEOQA_VERPLICHT=1: blokkeert ook).
+    let vqBewijs = null;
+    try { vqBewijs = JSON.parse(fs.readFileSync(path.join(ROOT, VIDEOQA_FILE), 'utf8')); } catch { /* geen bewijs */ }
+    const vq = checkVideoQaBewijs(vqBewijs, { commit: gate.commit || commit, verplicht: process.env.GDE_VIDEOQA_VERPLICHT === '1' });
+    if (vq.blokkeert) { v.ok = false; v.code = v.code || 1; v.problemen = [...(v.problemen || []), ...vq.problemen]; }
+    if (vq.waarschuwingen.length) v.waarschuwingen = [...(v.waarschuwingen || []), ...vq.waarschuwingen];
     console.log(`Releasegate ${v.ok ? 'GROEN' : 'NIET GROEN'} (${bestand})`);
     for (const w of v.waarschuwingen || []) console.log('  let op: ' + w);
     if (!v.ok) for (const p of v.problemen) console.log('  - ' + p);
     console.log('  '+orRegel);
     console.log('  ' + br.samenvatting);
+    console.log('  ' + vq.samenvatting);
     if (v.ok) console.log(`  commit ${commit.slice(0, 10)}, ${gate.verdict.status}, ${gate.stages ? Object.values(gate.stages).filter((s) => s && s.status === 'PASS').length : 0} fase(n) groen`);
     return v.code;
   }
