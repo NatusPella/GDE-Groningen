@@ -1388,17 +1388,24 @@ export function validateLayout(L, startAt = null) {
   return bad;
 }
 
-// 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): the core of a building with floors (kantoor, publiek, interiorlift.js): a lift in a
-// front corner beside the door, its landing, and the door of the stairwell on the side wall; the recipe keeps the zone free (reserved).
+// 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): the core of a building with floors (kantoor, publiek, interiorflat.js
+// coreFloorPlan): a lift in a front corner beside the door, its landing, and the door of the stairwell on the side wall; the recipe keeps
+// the zone free (reserved). The same place on every floor. The corner without a facade window goes first (wins: facadeWindows).
+// (A back corner was tried and rejected: there the room planner puts its back rooms, and the lift ended up behind a partition.)
 const CORE = { lift: 1.4, landing: 1.3, side: 0.2 };
-export function liftCoreOf(H, door) {
+export function liftCoreOf(H, door, wins = [], side = null) {
   const w = CORE.lift + CORE.side, need = door.w / 2 + DOOR_SIDE;
-  const left = H.u0 + w <= -need ? true : H.u1 - w >= need ? false : null;
-  if (left === null || H.v1 - H.v0 < CORE.lift + CORE.landing + 3) return null;
-  const u0 = left ? H.u0 : H.u1 - w, u1 = left ? H.u0 + w : H.u1;
-  return { left, zone: { u0, u1, v0: H.v0, v1: H.v0 + CORE.lift + CORE.landing + 0.2 } };
+  if (H.v1 - H.v0 < CORE.lift + CORE.landing + 3) return null;
+  const sides = [];
+  if (H.u0 + w <= -need) sides.push(true);
+  if (H.u1 - w >= need) sides.push(false);
+  if (!sides.length) return null;
+  const zoneOf = (left) => ({ u0: left ? H.u0 : H.u1 - w, u1: left ? H.u0 + w : H.u1, v0: H.v0, v1: H.v0 + CORE.lift + CORE.landing + 0.2 });
+  const free = (z) => !(wins || []).some((x) => x.u0 < z.u1 && x.u1 > z.u0);
+  const left = side !== null && sides.includes(side) ? side : sides.find((l) => free(zoneOf(l))) ?? sides[0]; // (side: the corner of the ground floor)
+  return { left, zone: zoneOf(left) };
 }
-// opts: { up: a floor above (trap op), down: a floor below (trap af) } (true on the ground floor: the floors are counted by interiorlift.js)
+// opts: { up: a floor above (trap op), down: a floor below (trap af) }
 function placeLiftCore(p, core, opts) {
   const H = p.hall, s = core.left ? 1 : -1, wallU = core.left ? H.u0 : H.u1;
   const lu = wallU + s * CORE.lift / 2;
@@ -1469,7 +1476,7 @@ export function* generateLayoutSteps(spec) {
     const reserved = st ? [frontReserve(spec.hall, spec.door), { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - DOOR_ZONE_D, v1: st.vTop }] : null;
     const p = new Plan(spec.hall, spec.door, mulberry32((spec.seed >>> 0) ^ 0x9e3779b9), spec.height, density, reserved);
     p.windows = facadeWindows(spec.hall, spec.door, spec.windows, spec.doorC); // 19-12: nothing above the sill in front of a window
-    const core = spec.liftCore ? liftCoreOf(spec.hall, spec.door) : null; // 19-12: the lift and the stairwell of a building with floors
+    const core = spec.liftCore ? liftCoreOf(spec.hall, spec.door, p.windows, spec.liftCore.left ?? null) : null; // 19-12: the lift and the stairwell of a building with floors
     if (core) p.reserved.push(core.zone);
     p.stairs = st;
     p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
@@ -1500,7 +1507,7 @@ export function* generateLayoutSteps(spec) {
     yield 'recept';
     yield* repairLayoutSteps(L);
     yield 'herstel';
-    yield* clearLayoutSteps(L, { windows: p.windows }); // 19-12: the zones of doors, windows and landings free, a standing spot at every counter
+    yield* clearLayoutSteps(L, { wins: p.windows }); // 19-12: the zones of doors, windows and landings free, a standing spot at every counter
     yield 'vrij';
     const bads = validateLayout(L);
     if (!bads.length) return L;

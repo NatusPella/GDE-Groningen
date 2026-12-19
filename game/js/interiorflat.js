@@ -120,7 +120,8 @@ export const hasCoreFloors = (kind, sub) => kind in CORE_SUBS && (CORE_SUBS[kind
 export const coreSeed = (seed, floor) => ((seed >>> 0) ^ Math.imul(floor + 11, 0x2c1b3c6d)) >>> 0;
 export function coreFloorPlan(plan, floor, floors) {
   const height = Math.max(2.4, Math.min(plan.height, (plan.floorH || 3) - 0.15)), seed = coreSeed(plan.seed, floor);
-  const liftCore = { up: floor + 1 < floors, down: true };
+  const groundLift = plan.layout.items.find((it) => it.tag === 'lift');
+  const liftCore = { up: floor + 1 < floors, down: true, left: groundLift ? groundLift.u < 0 : null }; // (the same corner as on the ground floor)
   // (de deur in het plan is waar de trap van de begane grond uitkomt: de gevel zelf heeft op een verdieping geen deur, plan.door.w = 0)
   const spec = { kind: plan.kind, sub: plan.sub, seed, hall: plan.hall, door: { w: plan.door.w, h: 2.1 }, height, look: plan.look || null, profile: plan.profile ? { ...plan.profile } : null, windows: [], liftCore };
   // (een vloer die de audit niet haalt vanaf de lift, krijgt een andere indeling; als laatste een lege vloer met alleen de kern)

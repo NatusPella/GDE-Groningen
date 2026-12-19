@@ -33,6 +33,7 @@ const clip = (r, H) => ({ u0: Math.max(r.u0, H.u0), u1: Math.min(r.u1, H.u1), v0
 const flat = (it) => !it.solid && it.y0 === undefined && (it.h || 0) <= 0.06; // a rug or a doormat
 const hanging = (it) => !it.solid && it.y0 !== undefined && it.y0 >= 0.9; // a painting, a clock or a board on the wall
 // What blocks the zone of a door or a landing: solid furniture and props on the floor (not a rug, not a hanging on the wall)
+const CORE = new Set(['lift', 'trapdeur']); // the lift and the stairwell door of a building with floors (interiorlayout.js placeLiftCore)
 const blocksZone = (it) => !flat(it) && !hanging(it) && it.tag !== 'voordeur'; // (the leaf of the door itself, inside an apartment)
 
 // The clear zones of the doors: [{ kind: 'voordeur'|'binnendeur', zone (free of furniture), pass (the way through), o }]
@@ -232,7 +233,7 @@ export function auditLayout(L, opts = {}) {
   const wins = windowZones(L, opts.wins || []);
   for (const w of wins) {
     L.items.forEach((it, i) => {
-      if (flat(it)) return;
+      if (flat(it) || CORE.has(it.tag)) return; // (the core of a building with floors is the building, not furniture)
       const r = rectOf(it), lo = it.y0 !== undefined && !it.solid ? it.y0 : 0, high = topOf(it) > w.sill + 0.02 && lo < w.top;
       if (high && meet(r, w.zone, -1e-3)) say('ramen', `${it.type} ${i} voor het raam (${topOf(it).toFixed(2)} m, vensterbank ${w.sill.toFixed(2)} m)`, { item: i });
       else if (high && w.shop && SHOWS_BACK.has(it.type) && it.face === FACE.BACK && meet(r, w.show, -1e-3)) say('ramen', `${it.type} ${i} keert zijn rug naar de etalage`, { item: i });
@@ -267,13 +268,13 @@ export function* clearLayoutSteps(L, opts = {}) {
     const { bad } = auditLayout(L, opts);
     let done = false;
     for (const b of bad) {
-      if (b.item !== undefined && !ESSENTIAL.has(L.items[b.item].type)) { L.items.splice(b.item, 1); done = true; break; }
+      if (b.item !== undefined && !ESSENTIAL.has(L.items[b.item].type) && !CORE.has(L.items[b.item].tag)) { L.items.splice(b.item, 1); done = true; break; }
       if (b.npc !== undefined) { L.npc.splice(b.npc, 1); done = true; break; }
       if (b.u !== undefined) {
         const keep = b.serve !== undefined ? L.items[b.serve] : null;
         let best = -1, bd = 2.5;
         L.items.forEach((it, i) => {
-          if (!it.solid || it === keep || ESSENTIAL.has(it.type) || SERVE.has(it.type) && b.serve === undefined && it.type !== 'sofa') return;
+          if (!it.solid || it === keep || ESSENTIAL.has(it.type) || CORE.has(it.tag) || SERVE.has(it.type) && b.serve === undefined && it.type !== 'sofa') return;
           const r = rectOf(it), d = Math.hypot(Math.max(r.u0 - b.u, 0, b.u - r.u1), Math.max(r.v0 - b.v, 0, b.v - r.v1));
           if (d < bd) { bd = d; best = i; }
         });
