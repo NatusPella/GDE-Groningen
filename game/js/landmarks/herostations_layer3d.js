@@ -23,3 +23,20 @@ export function buildStationSites(rows) {
   for (const s of STATION_SITES) mk(s.type, s.style || {}, s);
   return g.children.length ? g : null;
 }
+
+// A hero bus shelter stands within r m of this point? bushalte.js then leaves its own plain roof-and-glass shelter out there (no two shelters
+// on one stop). false when the heroes are off (?perfoff=herolandmarks): the old shelter stays then.
+let ABRI = null;
+export function heroAbriNear(x, y, r = 3.5) {
+  if (!heroEnabled()) return false;
+  if (!ABRI) ABRI = STATION_SITES.filter((s) => s.type === 'busoverkapping');
+  for (const s of ABRI) if (Math.abs(s.x - x) < r + 4 && Math.abs(s.y - y) < r + 4) {
+    // the distance to the shelter's rectangle (8 x 2.6 m, turned by its angle)
+    const c = Math.cos(s.angle), sn = Math.sin(s.angle), dx = x - s.x, dy = y - s.y;
+    const u = Math.abs(c * dx + sn * dy) - s.len / 2, v = Math.abs(-sn * dx + c * dy) - s.wid / 2;
+    if (Math.hypot(Math.max(u, 0), Math.max(v, 0)) < r) return true;
+  }
+  return false;
+}
+// the game's old halt shelter on a country platform (stationtravel.js): left out when the platform sets stand there
+export const oudeKapAan = () => !heroEnabled();

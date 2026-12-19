@@ -16,7 +16,7 @@ import { isInWater } from './util.js';
 import { buildingAt, withTiles } from './tileplace.js';
 import { addStaticCollider } from './breakables.js';
 import { addPerrons } from './elevation.js';
-import { buildStationSites } from './landmarks/herostations_layer3d.js';
+import { buildStationSites, oudeKapAan } from './landmarks/herostations_layer3d.js';
 import { PAAL_GAT } from './perrons.js';
 import { PLATFORM_EDGE } from './railprofile.js';
 import { VILLAGES } from './ommelandlines.js';
@@ -417,7 +417,7 @@ function buildPlatform(px, py, tx, ty, nx, ny) {
   // (0x2d5fa8) las 's nachts als een tweede, lichtgevend perron boven de vloer
   const roof = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.8), new THREE.MeshLambertMaterial({ color: dsWereld(0x55606a) }));
   const back = new THREE.Mesh(new THREE.BoxGeometry(6, 2.2, 0.05), glass);
-  for (const [m, o, h] of [[roof, 0.9, PLAT_TOP + 2.35], [back, 1.4, PLAT_TOP + 1.12]]) {
+  for (const [m, o, h] of oudeKapAan() ? [[roof, 0.9, PLAT_TOP + 2.35], [back, 1.4, PLAT_TOP + 1.12]] : []) { // stations-hero: de perronsets (herostations_layer3d.js) vervangen dit luifeltje
     m.position.set(12, h, side * o);
     m.castShadow = true;
     g.add(m);
@@ -513,7 +513,7 @@ function buildPlatformCurved(row, tx0, ty0, nx0, ny0) {
   const glass = new THREE.MeshLambertMaterial({ color: dsWereld(0x9fb8c0), transparent: true, opacity: 0.45 });
   const roof = new THREE.Mesh(new THREE.BoxGeometry(6, 0.12, 1.8), new THREE.MeshLambertMaterial({ color: dsWereld(0x55606a) }));
   const back = new THREE.Mesh(new THREE.BoxGeometry(6, 2.2, 0.05), glass);
-  for (const [m, o, h] of [[roof, 0.9, PLAT_TOP + 2.35], [back, 1.4, PLAT_TOP + 1.12]]) {
+  for (const [m, o, h] of oudeKapAan() ? [[roof, 0.9, PLAT_TOP + 2.35], [back, 1.4, PLAT_TOP + 1.12]] : []) { // stations-hero: de perronsets (herostations_layer3d.js) vervangen dit luifeltje
     m.position.set(0, h, side * o);
     m.castShadow = true;
     f.add(m);

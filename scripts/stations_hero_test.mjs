@@ -172,6 +172,28 @@ for (const r of rows) {
   } else console.log('echte kaart: overgeslagen (geen game/world; GAME_WORLD zetten)');
 }
 
+// 5. geen dubbele abri's of luifels: waar een heromodel staat laat de oude code zijn eigen element weg
+{
+  const fs2 = await import('node:fs');
+  const Lay = await import('../game/js/landmarks/herostations_layer3d.js');
+  const SI = await import('../game/js/landmarks/herostations_sites.js');
+  const ab = SI.STATION_SITES.filter((q) => q.type === 'busoverkapping');
+  ok(ab.length > 20 && ab.every((q) => Lay.heroAbriNear(q.x, q.y)), 'dubbel: op elke heroabri meldt heroAbriNear true (bushalte.js laat zijn eigen abri weg)');
+  ok(ab.every((q) => { const c = Math.cos(q.angle), s = Math.sin(q.angle); return Lay.heroAbriNear(q.x + c * (q.len / 2 + 2.5), q.y + s * (q.len / 2 + 2.5)); }), 'dubbel: ook 2,5 m voorbij het uiteinde (straal 3,5 m)');
+  ok(!Lay.heroAbriNear(-45000, 100), 'dubbel: ver van elke heroabri: false (het oude abri blijft)');
+  globalThis.window = globalThis.window || {};
+  globalThis.window.__perfOffDyn = new Set(['herolandmarks']);
+  ok(Lay.heroAbriNear(ab[0].x, ab[0].y) === false && Lay.oudeKapAan() === true, '?perfoff=herolandmarks: het oude abri en het oude halteluifeltje komen terug');
+  globalThis.window.__perfOffDyn = new Set();
+  ok(Lay.oudeKapAan() === false, 'dubbel: met de heroes aan staat het oude halteluifeltje van het spel er niet');
+  const src = fs2.readFileSync(new URL('../game/js/stationtravel.js', import.meta.url), 'utf8');
+  ok((src.match(/oudeKapAan\(\) \? \[\[roof/g) || []).length === 2, 'dubbel: beide perronbouwers (recht en bocht) laten het oude luifeltje weg');
+  const bh = fs2.readFileSync(new URL('../game/js/bushalte.js', import.meta.url), 'utf8');
+  ok(/heroAbriNear\(pl\.x, pl\.y, 4\.5\)/.test(bh), 'dubbel: bushalte.js vraagt heroAbriNear voor zijn abri');
+  // geen twee heroabri's binnen 3 m van elkaar
+  ok(ab.every((q, i) => ab.every((o, j) => i === j || Math.hypot(o.x - q.x, o.y - q.y) > 3)), 'dubbel: nooit twee heroabri\'s binnen 3 m');
+}
+
 ok(bytes <= 24 * 1048576, 'geheugen: alle stationsmodellen samen <= 24 MB (alle niveaus)', (bytes / 1048576).toFixed(1));
 console.log(`${seen.size} verschillende modellen voor ${rows.length} stukken; geometrie samen ${(bytes / 1048576).toFixed(1)} MB`);
 for (const [t, v] of Object.entries(perType)) {
