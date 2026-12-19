@@ -8,7 +8,7 @@
 // Samen spelen: ieder tekent de remlichten uit de snapshotsnelheid; niets over het net, geen beloning en geen hostrecht.
 export const REM_VERTRAGING = 1.6;   // m/s2
 export const REM_NAGLOEI = 0.35;     // s
-export const REM_STIL_MAX = 0.4;     // m/s: onder deze snelheid telt stilstaan
+const REM_STIL_MAX = 0.4;     // m/s: onder deze snelheid telt stilstaan
 
 export const maakRem = () => ({ v: null, aan: false, tot: 0, t: 0 });
 
