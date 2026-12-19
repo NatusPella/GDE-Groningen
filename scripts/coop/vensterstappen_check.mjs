@@ -158,8 +158,8 @@ export function keurFiguur(E) {
 
 // Alle verhaalmissies samen in echte vensters (#1460, suite missiesamen): de host start elke opdracht met het debug-handvat en wint hem; elke gast zegt J en moet
 // meedoen, de opdracht moet actief zijn, en wat de gast in zijn eigen SAVE krijgt (verhaalstap via savehook) moet 'gedaan' zijn. NIET_TESTBAAR: opdrachten die een
-// eigen voertuig of opzet vragen en bij de debug-start meteen eindigen (M09, M10): die telt de keuring als notitie, niet als fout (zie het issue-commentaar op #1460).
-export const MISSIESAMEN_NIET_TESTBAAR = ['M09', 'M10'];
+// eigen voertuig of opzet vragen en bij de debug-start meteen eindigen (M09, M10, M28; met het overslaan van het filmpje door de testbank): die telt de keuring als notitie, niet als fout (zie het issue-commentaar op #1460).
+export const MISSIESAMEN_NIET_TESTBAAR = ['M09', 'M10', 'M28'];
 export function keurMissiesamen(E) {
   const f = [];
   const u = alle(E, 'host', 'ms-uitslag');
