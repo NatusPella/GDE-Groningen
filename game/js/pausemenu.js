@@ -887,6 +887,8 @@ function settingsHtml() {
       ${picker('touchDoorzicht', 'Doorzichtigheid van de knoppen', [['normaal', 'Dicht'], ['helder', 'Licht doorzichtig'], ['zacht', 'Sterk doorzichtig']], 'Doorzichtige knoppen houden meer van het beeld vrij')}
       <div class="m-gh"><span>In het spel</span></div>
       ${slider('steerSensitivity', 'Stuurgevoeligheid', 0.5, 1.5, 0.05, 'Hoe fel een voertuig op links en rechts reageert')}
+      ${picker('polsstokToets', 'Toets voor de polsstok', [['x', 'X'], ['u', 'U'], ['j', 'J'], ['i', 'I'], ['uit', 'Uit']], 'Houd de toets vast om de polsstok te laden en laat los om over een sloot of kade te springen')}
+      ${toggle('zweven', 'Zweven na een hoge val', 'Houd Spatie vast in de lucht na een val van minstens 4 m: je zweeft zacht naar beneden, zonder valschade')}
       ${picker('voetbalIndeling', 'Toetsen in de wedstrijd', [['standaard', 'Standaard'], ['klassiek', 'Klassiek (J K L)']], 'Standaard: {F} pass, {E} lang, {SPATIE} schot. Klassiek: J pass, L lang, K schot, U tackle, I wissel. Alleen voor jezelf, ook in Samen spelen')}
       <div class="m-li pm-row">${rowName('Toetshints in beeld', 'Aan of uit, en voor toetsenbord of controller')}<button type="button" class="m-bg" data-goto-sub="settings:hints">Hints</button></div>
       <div class="m-li pm-row">${rowName('Hulp en oefenronde', 'Uitleg over de besturing en een rustige oefenronde')}<button type="button" class="m-bg" data-goto-sub="controls:hulp">Openen</button></div>`,

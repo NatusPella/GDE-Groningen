@@ -20,6 +20,7 @@ import { showGhostCar } from './ghostmesh.js';
 import { KEYS } from './storagekeys.js';
 import { loopbaanVerdien } from './loopbaanlive.js';
 import { DRIFT_PRIZE } from './economy.js';
+import { driftRotondes } from './driftrotondes.js';
 import { tuneCheck } from './tuningpurpose.js'; // G38: een driftzone vraagt een getunede auto
 
 const DRIFT_ZONES = [
@@ -172,9 +173,26 @@ function beloon(w, zone, pts, why, rec0) {
   showCard(w, { kind: why === 'crash' ? 'fail' : 'prestatie', kicker: 'Driftzone: ' + zone.name, title: why === 'crash' ? 'Tegen de muur, maar wel gepunt' : 'Mooie slip', body: lines.join(' · '), duration: 6, key: 'drift-end-' + zone.id + '-' + pts, voice: false });
 }
 
+// #1629: ruime rotondes buiten de stad worden driftzones zodra een auto erlangs rijdt (driftrotondes.js, uit de echte wegen van de kaart); dezelfde wegen geven
+// altijd dezelfde zones (het id komt uit de plek), dus records blijven kloppen. Hoogstens MAX_EXTRA extra zones per sessie.
+const MAX_EXTRA = 12;
+let ontdekT = 0;
+function ontdek(w, v) {
+  if (!v || !w.map || typeof w.map.roadsNear !== 'function' || DRIFT_ZONES.length >= 3 + MAX_EXTRA) return;
+  for (const z of driftRotondes(w.map.roadsNear(v.x, v.y, 220), DRIFT_ZONES, 1)) DRIFT_ZONES.push(z);
+}
+
 function tick(dt, w) {
   world = w;
   if (w.coopRole === 'client') return; // een gast rekent niet zelf: zijn auto draait bij wie het spel opende
+  ontdekT -= dt;
+  if (ontdekT <= 0) {
+    ontdekT = 2;
+    const hv = hoofdspeler(w) && hoofdspeler(w).inVehicle;
+    if (hv) ontdek(w, hv);
+    const rj = rijders(w);
+    for (const k of Object.keys(rj)) if (rj[k] && rj[k].v) ontdek(w, rj[k].v);
+  }
   stap(dt, w, hoofdspeler(w) && hoofdspeler(w).inVehicle);
   // de gasten in een auto: elk zijn eigen sessie
   const rij = rijders(w);

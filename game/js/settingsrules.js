@@ -9,9 +9,9 @@ export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'interieurDetail', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid'],
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'levendeVignetten', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'winkelsAltijdOpen', 'alleDeurenOpen', 'webTelling', 'updateControle', 'haperlog'],
-  besturing: ['mouseSensitivity', 'invertY', 'invertPadY', 'cameraTerug', 'bukMode', 'heliCurve', 'heliDood', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
+  besturing: ['polsstokToets', 'zweven', 'mouseSensitivity', 'invertY', 'invertPadY', 'cameraTerug', 'bukMode', 'heliCurve', 'heliDood', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
-  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog', 'heleKaart'],
+  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'heleKaart'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
   a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'textSize', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
@@ -20,7 +20,7 @@ export const TAB_KEYS = {
 // Samen spelen are never reset (#528), and the Samen spelen tab draws its own panel.
 export const OWN_SCREEN = ['difficulty', 'keyBinds', 'padBinds', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'onlineMeedoen', 'samenZinnen', 'multiplayerConsentRemembered'];
 // Settings that are set elsewhere than as a row of Instellingen (a key in the game, the start card, an old file, the measurement at the first start).
-export const NO_ROW = ['ritCamera', 'startKeuze', 'attractSeen', 'radioVehicle', 'samenRol', 'gfxAuto'];
+export const NO_ROW = ['ritCamera', 'startKeuze', 'attractSeen', 'radioVehicle', 'samenRol', 'gfxAuto', 'showFog']; // showFog: de oude schakelaar, vervangen door heleKaart (settings.js zet een oude keuze over)
 
 export const tabOfKey = (key) => Object.keys(TAB_KEYS).find((t) => TAB_KEYS[t].includes(key)) || null;
 
@@ -96,6 +96,8 @@ export function silenceWarning(s) {
 
 // Search synonyms per setting (the menu search looks in the label and the note; players use other words)
 export const SYNONYMS = {
+  polsstokToets: 'polsstok sprong oversteek sloot fierljeppen vrije toets',
+  zweven: 'zweven zweefdoek glijden vallen hoogte',
   minimapRoute: 'route lijn navigatie gps kaartje weg',
   routeArrows: 'route pijl pijlen afslag navigatie gps richting',
   colorBlind: 'kleurenblindheid kleurenblind rood groen blauw geel daltonisme',

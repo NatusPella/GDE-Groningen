@@ -27,6 +27,7 @@ import { roadGrip } from './weather.js';
 import { windAlong, localWindGag, stepWindGag } from './bikefeel.js';
 import { isMissionActive } from './missionquery.js';
 import { getSettings } from './settings.js';
+import { polsStap, zweefStap } from './bewegenlive.js'; // #1667: polsstok en zweven
 import { firstPersonOn } from './firstperson.js';
 import { makeJumpAssist, jumpStep } from './gamefeel.js';
 import { steerScale } from './steerscale.js';
@@ -234,6 +235,7 @@ export class Player {
     }
 
     if (this.vault) { this.updateVault(dt, world); return; }
+    if (!this.perch && polsStap(this, world, dt, cameraRelativeMove(input, world.camYaw))) { this.updateVault(dt, world); return; }   // #1667: de polsstok
     if (this.perch) {
       if (this.updatePerch(dt, world)) return;
       if (this.water) { this.updateWater(dt, world); return; }
@@ -255,6 +257,7 @@ export class Player {
     }
     const z0 = this.z;
     this.vz -= GRAVITY * MODS.grav * dt;
+    zweefStap(this, world, dt, cameraRelativeMove(input, world.camYaw));   // #1667: Spatie vasthouden in de lucht dempt de val
     this.z = Math.max(0, this.z + this.vz * dt);
     if (this.vz < 0 && z0 > 0.2 && this.landOnVehicle(world, z0)) return;
     if (this.z <= 0) {
@@ -286,7 +289,7 @@ export class Player {
     if (aiming || firstPerson) this.angle = world.camYaw;
     else if (dir) this.angle = turnToward(this.angle, dir.angle, FACE_TURN_RATE * dt);
     // weight (footfeel.js): the body eases toward its pace and comes to a stop over a short step
-    if (dir) stepWalkVelocity(this, Math.cos(dir.angle) * speed, Math.sin(dir.angle) * speed, dt);
+    if (this.zweeft) { /* #1667: de zweefvlucht stuurt zijn eigen snelheid (bewegenlive.js zweefStap) */ } else if (dir) stepWalkVelocity(this, Math.cos(dir.angle) * speed, Math.sin(dir.angle) * speed, dt);
     else stepWalkVelocity(this, 0, 0, dt);
 
     // a single step longer than the radius can tunnel past a thin wall edge

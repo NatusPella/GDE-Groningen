@@ -3507,7 +3507,7 @@ export function update3D(dt, world) {
         zetHandelingParams(qp, player.crouching, world.input.isDown('e') || world.input.isDown('f'), world.time, world.paused, player.pickupUntil);   // bukken, E/F en pakken (#1310)
         playerMesh.userData.qParams = qp;
       }
-      playerMesh.userData.air = player.vault ? player.airPose || 0 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
+      playerMesh.userData.air = player.vault ? player.airPose || 0 : player.zweeft ? 0.9 : !player.perch && !player.swimming && player.z > 0.25 ? 0.45 : 0;
       playerMesh.userData.shadow.position.y = 0.02 - (player.z || 0) / playerMesh.scale.y;
       playerMesh.userData.qWaitFid = playerWaits(waitCircleAt(), player); // #963: in een wachtkring wacht de speler zichtbaar (horloge, rondkijken)
       animatePersonWalk(playerMesh, Math.hypot(player.vx, player.vy), animDt); shareFeet(player, playerMesh.userData, world.time); // gait.js: the heel contact for sfx/foley.js
