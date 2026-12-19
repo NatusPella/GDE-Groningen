@@ -81,7 +81,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | atmosphere3d.js | 193 | The THREE side of the atmosphere (atmosphere.js, 13-12): the height haze and the in-scatter towards the sun live in the fog chunks, so every material that ha... |
 | attackbuffer.js | 21 | Aanvalsbuffer (A023): een klik die net vóór het einde van de afkoeltijd valt, gaat niet verloren maar wordt uitgevoerd zodra het wapen weer kan. |
 | attention.js | 74 | The HUD's attention budget, in one place: how important each kind of interruption is and how often the game may interrupt the player with something that isn'... |
-| audio.js | 3691 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
+| audio.js | 3706 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
 | audio/gmusicpreload.js | 41 | #660: G-Music zette alle 34 nummers (~128 MB) op preload='auto' en hing ze aan de audiograaf, terwijl er één speelt. |
 | audio/paramwrite.js | 46 | AudioParam-events only when something changes (prestatie): setTargetAtTime every frame for a value that did not move floods the audio thread with automation ... |
 | audio/radio.js | 737 | De radio en de G-Music-machine, uit audio.js gehaald (#519): de zenderstand met zijn programma en onderbrekingen, de wachtrij met jingles en nummers, de twee... |
@@ -836,8 +836,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | holdingsmodel.js | 322 | Het model achter het beheerscherm van Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.3): één lijst van al je percelen met stand, opbrengst per dag e... |
 | holdlatch.js | 40 | Tik in plaats van ingedrukt houden (21-11, toegankelijkheid): rennen en richten blijven aan na één tik en gaan uit met een tweede tik. |
 | holds.js | 90 | Named holders for flags that several modules share (audit state machines 13-12, finding 37). |
-| home.js | 1665 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
-| home3d.js | 628 | Meshes for Tammo and Tessa's home (home.js): the private garage in the plinth of their flat, the lobby door with the bike rack, the flat's floor as a cutaway... |
+| home.js | 1668 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
+| home3d.js | 642 | Meshes for Tammo and Tessa's home (home.js): the private garage in the plinth of their flat, the lobby door with the bike rack, the flat's floor as a cutaway... |
 | homebase.js | 142 | Thuis per verhaalstap (#1121, pakket "verhuizen"): Tammo en Tessa blijven niet in één flat. |
 | homefootprint.js | 41 | De voetafdruk van de House of Groningen, op één plek (#1554, aanvulling eigenaar 12-12: op bepaalde LOD's clipt de flat door de garage). |
 | homegrowth.js | 84 | Thuis groeit mee (#1372, bijbel 28-11 deel 3 par. |
@@ -1333,7 +1333,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | outfitreact.js | 66 | Wat je draagt, hoort de straat (golf4-g2-npc, audit3 pakket A en C): voorbijgangers reageren in hun groet op de set of de look die de speler aan heeft, en wi... |
 | over.js | 177 | "Wat is er nieuw" and "Over": the changelog loader and the version-seen bookkeeping, shared by the pause menu's Over section and the old start screen (QA/tra... |
 | overlastronde.js | 83 | De Overlastronde (#1671): één activiteit waar de regel de grap is. |
-| overlastrondelive.js | 52 | De Overlastronde in het spel (#1671, regels in overlastronde.js): bellen met de buurtwacht, de route langs vijf wijken, de pijl naar de volgende wijk op je k... |
+| overlastrondelive.js | 53 | De Overlastronde in het spel (#1671, regels in overlastronde.js): bellen met de buurtwacht, de route langs vijf wijken, de pijl naar de volgende wijk op je k... |
 | overlayhold.js | 91 | De DOM-kant van overlayrules.js (#239): kijkt welke overlays in beeld zijn en houdt de rest tegen (class ov-hold, onzichtbaar maar niet weg). |
 | overlayrules.js | 22 | Welke overlay wacht op welke (#239): pure regels, geen DOM. |
 | ovhint.js | 112 | De lichte OV-/taxihint (#1091, eigenaarsmelding 21-11): bij een ver doel zegt het ANDERE personage (wie je niet speelt) een korte zin dat het ook met de taxi... |
@@ -2059,7 +2059,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | taxiplanner.js | 44 | De planner van de taxi (#1622, #1676): de centrale biedt drie klanten aan en jij kiest. |
 | taxirank.js | 148 | Taxistandplaatsen in de wereld (G49, snelreizen): een paal met een geel TAXI-bord op elke echte standplaats (facilities.js, soort 'taxi'), een E-prompt en ee... |
 | taxistatus.js | 104 | De HUD-stand van de taxi-bijbaan (#985): puur, geen DOM en geen THREE (scripts/taxihud_test.mjs). |
-| telefoondienstlive.js | 56 | De taxicentrale in je telefoon (#1626, regels in phonediensten.js taxiKomtPlan): bel, betaal de voorrijkosten en na de wachttijd staat er een taxi voor je ne... |
+| telefoondienstlive.js | 57 | De taxicentrale in je telefoon (#1626, regels in phonediensten.js taxiKomtPlan): bel, betaal de voorrijkosten en na de wachttijd staat er een taxi voor je ne... |
 | terraceseats.js | 67 | Terrasstoelen als zitplek voor voorbijgangers (#1314): cityprops.js meldt de stoelen van de terrassen per cel aan, pedroutes.js laat een wandelaar die bij ho... |
 | terrain3d.js | 489 | Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000) + single-color MeshLambertMaterial that used to live in scene3d.js's init3D(). |
 | terrainaudit.js | 188 | Height audit of the road net over the AHN terrain (#78), pure: the script scripts/world/terrain_streek_audit.mjs hands it roads and a sampler. |

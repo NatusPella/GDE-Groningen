@@ -1833,6 +1833,21 @@ export function playHeavyBreath(strength = 0.5) {
 
 // Two glasses touching (H11's toasts, missionstory.js playToast): a bright
 // ting with a short second ring, softer for small jenever glasses.
+// Lift of the home flat (flatnav.js liftTik events: motor_start, motor_stop, ding, deur_open, deur_dicht): short synthesized sounds, local per player.
+export function playLiftGeluid(event) {
+  if (!ctx || muted || !uiBus) return;
+  if (event === 'ding') {
+    playTone({ freq: 1320, type: 'sine', duration: 0.5, gain: 0.03, bus: uiBus, prio: 2 });
+    playTone({ freq: 990, type: 'sine', duration: 0.6, gain: 0.025, delay: 0.18, bus: uiBus, prio: 2 });
+  } else if (event === 'deur_open' || event === 'deur_dicht') {
+    const open = event === 'deur_open';
+    playTone({ freq: open ? 170 : 130, freqEnd: open ? 130 : 170, type: 'triangle', duration: 0.7, gain: 0.02, bus: uiBus, prio: 2 });
+  } else if (event === 'motor_start' || event === 'motor_stop') {
+    const start = event === 'motor_start';
+    playTone({ freq: start ? 60 : 85, freqEnd: start ? 85 : 55, type: 'sawtooth', duration: 0.6, gain: 0.014, bus: uiBus, prio: 2 });
+  }
+}
+
 export function playGlassClink(small = false) {
   if (!ctx || muted || !stingBus) return;
   const base = small ? 3300 : 2480;

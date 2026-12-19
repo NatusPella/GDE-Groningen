@@ -303,7 +303,10 @@
     "flatplan",
     "flathal",
     "flatbuilding",
-    "flatnav"
+    "flatnav",
+    "liftportaal3d",
+    "deurplaat3d",
+    "woonpalet"
    ],
    "eigenaar": "speler",
    "gast": "Lokaal per speler: wie thuis verschijnt (een save bij het huis laden, Naar huis) staat boven in zijn eigen flat; het interieur is lokaal en er gaat niets over het net. Een gast laadt en sluit aan zoals iedere speler: in zijn eigen woning of op zijn laatste plek (eigen opslag, 13-12, elke speler gelijk); een gast die boven in de flat staat, zet de band niet in het torengebouw.",

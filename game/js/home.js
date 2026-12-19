@@ -51,8 +51,10 @@ import { refreshDayNight } from './daynight.js';
 import { recordStat, unlockAchievement } from './achievements.js';
 import { clearDrunk } from './drunk.js';
 import { updateFlatGeluid } from './flatgeluid.js';
+import { playLiftGeluid } from './audio.js';
+import { getStartwoning, startwoningOf } from './startwoning.js';
 import { newHallLifts, tickHallLifts, wireLiftHall, applyHallLifts } from './liftportaal3d.js';
-import { buildHomeExterior3D, buildGarageShell, buildHomeDressing, setGarageCutaway, setGarageDoor, disposeHomeExterior, buildLowerTower3D, buildFlat3D, setFlatFacade, setFlatWalls, buildSafehouseMarker3D } from './home3d.js';
+import { buildHomeExterior3D, buildGarageShell, buildHomeDressing, setGarageCutaway, setGarageDoor, disposeHomeExterior, buildLowerTower3D, buildFlat3D, applyWoonPalet, setFlatFacade, setFlatWalls, buildSafehouseMarker3D } from './home3d.js';
 import { gastPandVrij } from './safehuisplek.js';
 import { inPassage } from './passages.js';
 import { provinceLandAt } from './regions.js';
@@ -134,6 +136,7 @@ let exterior = null;
 let garageShell = null;
 let inside = null; // { flatMesh, lowerMesh, facade, lifts, liftWired } while upstairs
 // the two lifts of the hall follow the lift state machine (flatnav.js), local per player (liftportaal3d.js)
+function applyStartPalet() { const w = startwoningOf(getStartwoning().id); applyWoonPalet(w.id, w.palet); }
 function wireInsideLifts() {
   const hall = inside && inside.flatMesh && inside.flatMesh.getObjectByName('liftportaal');
   inside.lifts = newHallLifts();
@@ -983,7 +986,7 @@ function buildFlatInside(w) {
   const scene = getScene();
   const f = home.flat;
   deliverFurniture(w);
-  inside = { flatMesh: buildFlat3D(f, furnitureSkip(), growthNow()), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
+  inside = { flatMesh: (applyStartPalet(), buildFlat3D(f, furnitureSkip(), growthNow())), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
   attachFurniture3D(inside.flatMesh, f);
   wireInsideLifts();
   if (scene) {
@@ -1449,7 +1452,7 @@ function parkOnPad(w) {
     const scene = getScene();
     const f = home.flat;
     deliverFurniture(w);
-    inside = { flatMesh: buildFlat3D(f, furnitureSkip(), growthNow()), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
+    inside = { flatMesh: (applyStartPalet(), buildFlat3D(f, furnitureSkip(), growthNow())), lowerMesh: home.towerBuilding ? buildLowerTower3D(home.towerBuilding, FLAT_LEVEL - 1) : null, facade: 0 };
     attachFurniture3D(inside.flatMesh, f);
     wireInsideLifts();
     if (scene) {
@@ -1558,7 +1561,7 @@ function keepInFlat(dt, w) {
   setFlatWalls(inside.flatMesh, camLocal, toFlat(p.x, p.y), dt);
   if (inside.lifts) {
     const lp = toFlat(p.x, p.y);
-    tickHallLifts(inside.lifts, dt, { x: lp.lx, z: lp.lz });
+    for (const e of tickHallLifts(inside.lifts, dt, { x: lp.lx, z: lp.lz })) playLiftGeluid(e.event);
     if (inside.liftWired) applyHallLifts(inside.liftWired, inside.lifts);
   }
 }
