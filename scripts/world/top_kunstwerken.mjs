@@ -17,6 +17,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { wgsToWorld } from '../../game/js/rdnew.js';
+import { ontvouw, grensVan } from '../../game/js/grenzen.js';
 import { OVERRIDES, UITSLUITEN } from './kunst_overrides.mjs';
 import { classify, cleanNaam, plaatsVan, STAD_BOX, naamZonderPersoon, isPersoonsNaam, sokkelHoogte, defaultAfmeting, materiaalUitTag } from '../../game/js/kunst/kunstdata.js';
 
@@ -27,6 +28,15 @@ const WD = arg('wd', '');
 const UIT = path.resolve(arg('uit', path.join(ROOT, 'game/js/kunst/kunstwerken.js')));
 const CHECK = process.argv.includes('--check');
 
+// De echte provinciegrens en de woonplaatsen (game/grenzen.json, Kadaster/CBS): alleen kunstwerken binnen de provincie; de plaats is de woonplaats.
+const GRENZEN = ontvouw(JSON.parse(fs.readFileSync(path.join(ROOT, 'game/grenzen.json'), 'utf8')));
+function plaatsUitGrens(lat, lon) {
+  const [x, y] = wgsToWorld(lat, lon);
+  const g = grensVan(GRENZEN, x, y);
+  if (!g.provincie) return null;
+  const wp = g.woonplaats ? g.woonplaats.naam : (g.gemeente ? g.gemeente.naam : 'de provincie');
+  return { naam: wp, stad: !!(g.woonplaats && g.woonplaats.naam === 'Groningen') };
+}
 const AANTAL = 100, STAD_AANTAL = 45;
 // Plafonds per soort: variatie boven aantal.
 const PLAFOND = { stele: 12, abstract: 22, staand: 22, zittend: 8, dier: 14, buste: 5, zuil: 10, fontein: 6, poort: 4, muur: 8, kinetisch: 5, ruiter: 4 };
@@ -91,7 +101,6 @@ function wdItems(bindings) {
 
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const afstand = (a, b) => { const dy = (a.lat - b.lat) * 111200, dx = (a.lon - b.lon) * 66700; return Math.hypot(dx, dy); };
-const commonsLink = (img) => { const m = /Special:FilePath\/(.+)$/.exec(img || ''); return m ? 'https://commons.wikimedia.org/wiki/File:' + m[1] : ''; };
 
 // --- samenvoegen -----------------------------------------------------------------------------------------------------------------
 export function voegSamen(osm, wd) {
@@ -114,7 +123,8 @@ export function voegSamen(osm, wd) {
 
 export function verrijk(r) {
   const t = r.tags || {};
-  const plaats = plaatsVan(r.lat, r.lon);
+  const plaats = plaatsUitGrens(r.lat, r.lon);
+  if (!plaats) return { r, c: { soort: 'abstract' }, plaats: { naam: '', stad: false }, score: -99, persoon: false, af: { h: 1, b: 1 }, mat: 'steen' };
   const persoon0 = isPersoonsNaam(r.bronNaam, r.klassen, '');
   const c = classify({ naam: r.bronNaam, klassen: r.klassen, tags: t, persoon: persoon0 });
   const ov = OVERRIDES[r.wd] || OVERRIDES[r.osm] || null;
@@ -174,7 +184,7 @@ async function main() {
       id: 'kw' + String(i + 1).padStart(3, '0'), wd: x.r.wd, osm: x.r.osm, naam, plaats: x.plaats.naam, stad: x.plaats.stad,
       lat: Math.round(x.r.lat * 1e6) / 1e6, lon: Math.round(x.r.lon * 1e6) / 1e6, x: Math.round(px * 10) / 10, y: Math.round(py * 10) / 10,
       soort: x.c.soort, sub: x.c.sub, materiaal: x.mat, h: x.af.h, b: x.af.b, sok: x.ov && x.ov.sok != null ? x.ov.sok : sokkelHoogte(x.c.soort, x.af.h), ...(x.ov && x.ov.kleuren ? { kleuren: x.ov.kleuren } : {}), ...(x.ov && x.ov.opt ? { opt: x.ov.opt } : {}), geschat: !x.r.img, score: x.score, persoon: x.persoon, bronnen: x.r.bronnen, licentie: x.r.bronnen.map((b) => (b === 'wikidata' ? 'CC0 (Wikidata)' : 'ODbL (OpenStreetMap)')).join(' + '),
-      commons: x.persoon ? '' : commonsLink(x.r.img), wdLink: x.r.wd ? 'https://www.wikidata.org/wiki/' + x.r.wd : '', fotoBestand: x.r.img ? decodeURIComponent(x.r.img.split('/').pop()) : '',
+      commonsBestand: x.persoon || !x.r.img ? '' : decodeURIComponent(x.r.img.split('/').pop()), fotoBestand: x.r.img ? decodeURIComponent(x.r.img.split('/').pop()) : '',
     };
   });
   const uit = { versie: 1, bron: 'OpenStreetMap (ODbL), Wikidata (CC0); selectie op bekendheid, zie scripts/world/top_kunstwerken.mjs', rijen };

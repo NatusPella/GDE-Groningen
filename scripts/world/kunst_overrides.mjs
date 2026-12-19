@@ -15,7 +15,7 @@ export const OVERRIDES = {
   Q3973022: { soort: 'zittend', sub: 'zit', materiaal: 'patina', h: 1.4, b: 1.8, sok: 1.2, persoon: false, opt: { knielend: true } },
   Q2571385: { soort: 'abstract', sub: 'boog', materiaal: 'marmer', h: 10, b: 3, sok: 0.6 },
   Q2549562: { soort: 'staand', sub: 'groep', materiaal: 'marmer', h: 3.2, b: 2.4, sok: 1.6, kleuren: [0xe6e0d0, 0x2a2e34] },
-  Q116682520: { soort: 'zuil', sub: 'zuil', materiaal: 'brons', h: 3.5, b: 1.3, sok: 0.2, persoon: false },
+  Q116682520: { soort: 'zuil', sub: 'zuil', materiaal: 'brons', h: 3.5, b: 1.3, sok: 0.2, persoon: true },
   Q2261306: { soort: 'staand', sub: 'vrouw', materiaal: 'corten', h: 8, b: 5, sok: 0.15, opt: { kleed: true }, persoon: false },
   Q2198126: { soort: 'staand', sub: 'kind', materiaal: 'patina', h: 1.9, b: 0.9, sok: 0.4, opt: { zuil: true } },
   Q99763624: { soort: 'dier', sub: 'olifant', materiaal: 'patina', h: 1.7, b: 1.9, sok: 0.3, persoon: false },
@@ -86,6 +86,22 @@ export const OVERRIDES = {
   Q24076758: { soort: 'stele', sub: 'stele', materiaal: 'patina', h: 2.0, b: 0.9, sok: 0.5, persoon: false },
   Q129692249: { soort: 'staand', sub: 'man', materiaal: 'brons', h: 2.6, b: 1.2, sok: 0.9, persoon: false },   // geen foto: een schatting (heilige, gemantelde figuur)
   'node/9034888499': { soort: 'stele', sub: 'stele', materiaal: 'steen', h: 1.6, b: 0.9, sok: 0.3 },
+  Q3329968: { soort: 'stele', sub: 'stele', materiaal: 'steen', h: 1.3, b: 0.7, sok: 0.15, persoon: false },
+  Q130070350: { soort: 'zittend', sub: 'lig', materiaal: 'brons', h: 1.4, b: 2.4, sok: 0.1, persoon: false },
+  Q18649085: { soort: 'zuil', sub: 'zuil', materiaal: 'steen', h: 3.2, b: 1.4, sok: 0.8, persoon: false },
+  Q130070942: { soort: 'abstract', sub: 'boog', materiaal: 'corten', h: 6, b: 7, sok: 0.1, persoon: false },
+  Q130069787: { soort: 'poort', sub: 'poort', materiaal: 'steen', h: 4, b: 2.5, sok: 0, persoon: false },
+  Q116682424: { soort: 'staand', sub: 'groep', materiaal: 'marmer', h: 1.9, b: 1.0, sok: 0.5, persoon: true },
+  Q116683058: { soort: 'abstract', sub: 'golf', materiaal: 'corten', h: 1.2, b: 3.2, sok: 0, persoon: false },
+  Q116683773: { soort: 'stele', sub: 'plaat', materiaal: 'staal', h: 0.5, b: 1.5, sok: 0, persoon: false },
+  Q2706530: { soort: 'abstract', sub: 'ruit', materiaal: 'steen', h: 2.5, b: 4, sok: 0.1, persoon: false },
+  Q17465241: { soort: 'staand', sub: 'man', materiaal: 'patina', h: 2.3, b: 1.0, sok: 1.2, persoon: true },
+  Q130070469: { soort: 'zuil', sub: 'zuil', materiaal: 'patina', h: 5, b: 0.9, sok: 0.2, persoon: false },
+  Q97258659: { soort: 'abstract', sub: 'ruit', materiaal: 'staal', h: 5, b: 6, sok: 0.1, kleuren: [0x2b2f33, 0x4a4f55], persoon: false },
+  Q138318061: { soort: 'stele', sub: 'stele', materiaal: 'steen', h: 2.0, b: 0.8, sok: 0.1, persoon: true },
+  Q116683051: { soort: 'staand', sub: 'vrouw', materiaal: 'patina', h: 2.8, b: 1.2, sok: 1.0, persoon: false },
+  Q19831765: { soort: 'dier', sub: 'koe', materiaal: 'marmer', h: 1.1, b: 1.9, sok: 1.3, opt: { wisent: true }, kleuren: [0xe4d8bc, 0xbdb28e], persoon: false },   // een liggende leeuw op een bakstenen sokkel (benaderd met het zware-hoefdierlijf)
+  Q116684181: { soort: 'zittend', sub: 'zit', materiaal: 'marmer', h: 1.3, b: 0.9, sok: 2.0, persoon: false },
 };
 // Niet openbaar bereikbaar of binnenshuis: nooit kiezen.
 export const UITSLUITEN = new Set(['Q116680176', 'Q116684570', 'Q374958', 'Q116683900', 'node/13961258383']);

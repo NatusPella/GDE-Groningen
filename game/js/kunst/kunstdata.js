@@ -88,7 +88,7 @@ export function isPersoonsNaam(naam, klassen = [], soort = '') {
   const n = String(naam || '').trim();
   if (!n || TITELS.test(n)) return false;
   if (!['staand', 'zittend', 'buste', 'ruiter', 'stele', 'zuil', 'abstract'].includes(soort) && soort !== '') return false;
-  const kern = n.replace(/(\p{L})monument\b/giu, '$1').replace(ART_WOORDEN, ' ').replace(/\s+/g, ' ').trim();
+  const kern = n.replace(/\s[–-]\s/g, ' ').replace(/(\p{L})monument\b/giu, '$1').replace(ART_WOORDEN, ' ').replace(/\s+/g, ' ').trim();
   if (!kern) return false;
   const tokens = kern.split(' ');
   const hoofd = tokens.filter((t) => !/^(van|de|der|den|von|het|'t|ten|ter|te|la|le|du)$/i.test(t));
@@ -132,7 +132,7 @@ export function classify({ naam = '', klassen = [], tags = {}, persoon = false }
   else if (/poort|portaal|gate/.test(all)) soort = 'poort';
   else if (/obelisk|\bzuil\b|pilaar|\bbaken\b|\bpaal\b|\btoren\b|zonnewijzer|palen/.test(all) || mem === 'obelisk' || mem === 'pillar') { soort = 'zuil'; sub = /obelisk/.test(all) ? 'obelisk' : 'zuil'; }
   else if (/plaquette|gedenkplaat|plaat\b|stele|gedenkteken|gedenkmonument|monument|herdenking|oorlogs|verzet|bevrijding|joods|memorial|plaque/.test(all) && !/standbeeld|beeld\b/.test(all)) { soort = 'stele'; sub = /plaquette|plaat|plaque/.test(all) ? 'plaat' : 'stele'; }
-  else if (/standbeeld|statue|\bman\b|vrouw|jongen|meisje|\bkind\b|moeder|jongeling|wandelaar|danspaar|tiggeljongen|knielende|vogelvanger|loper|werker|travailleur|schoolmeisje|zonaanbidster|madonna|mannetje|mannes|wadloper|bevroren|torso/.test(all) || /statue|sculpture/.test(at) && /bronze|brons/.test(matTag + 'brons') && matTag === 'brons') {
+  else if (/standbeeld|statue|\bman\b|vrouw|jongen|meisje|\bkind\b|moeder|jongeling|wandelaar|danspaar|tiggeljongen|knielende|vogelvanger|loper|werker|travailleur|schoolmeisje|zonaanbidster|madonna|mannetje|mannes|wadloper|torso/.test(all) || /statue|sculpture/.test(at) && /bronze|brons/.test(matTag + 'brons') && matTag === 'brons') {
     soort = 'staand'; sub = /vrouw|meisje|moeder|madonna|zonaanbidster|torso/.test(all) ? 'vrouw' : /kind|jongen|jongeling|tiggeljongen|knielende/.test(all) ? 'kind' : /danspaar|groep|mannes|kloostergroep/.test(all) ? 'groep' : 'man';
   } else {
     soort = 'abstract';
