@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2255 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2260 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -297,8 +297,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | characterdossiers_base.js | 147 | Character dossiers (casting cards), the base: schema, helpers and the pure rules. |
 | characterdossiers_bible.js | 406 | Dossiers: the figures of the story bible of 28-11 (docs/verhaal/bijbel-28-11/01-verhaal-en-personages.md, 2.2) that had no casting card yet: neighbours and r... |
 | characterdossiers_leads.js | 252 | Dossiers: the two leads and the core cast around them (Rikus, Jelle, Oma Trijntje, Mem, Beppe). |
-| characterdossiers_minor.js | 413 | Dossiers: minor and cameo figures (side jobs, roles with a fixed job, the Ommeland, radio and media), the family around the duo (mostly offscreen), the candi... |
-| characterdossiers_relations.js | 185 | Dossier relations: every relation is declared ONCE as an edge (A to B and B to A are derived, so they can never disagree; see characterdossiers_base.js edge/... |
+| characterdossiers_minor.js | 434 | Dossiers: minor and cameo figures (side jobs, roles with a fixed job, the Ommeland, radio and media), the family around the duo (mostly offscreen), the candi... |
+| characterdossiers_relations.js | 191 | Dossier relations: every relation is declared ONCE as an edge (A to B and B to A are derived, so they can never disagree; see characterdossiers_base.js edge/... |
 | characterdossiers_story.js | 369 | Dossiers: the supporting cast of the story (allies, helpers and Jelle's people). |
 | characterdossiers.js | 33 | Character dossiers: one casting card per character, the single source for who they are. |
 | characters.js | 309 | The cast for the pause menu's Verhaal › Personages: who they are, their best-known line, what they are to Tammo and Tessa, the missions you play with them an... |
@@ -458,7 +458,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutdirector.js | 137 | Directing engine for dialogue scenes (cutscene quality system, docs/CUTSCENE-REGIE-21-11.md): from semantic data (who speaks, to whom, emotion, kind of line)... |
 | cutgates.js | 23 | Poorten voor de losse regiemomenten (landmark-orbit, Ommelanden-scène, …): zo'n scène zet de camera over en pauzeert de wereld, dus hij mag nooit beginnen mi... |
 | cutmask3d.js | 79 | The open-cut mask (elevation.js openCutMask) as a texture shared by every ground material that must not cover a sunken road: terrain, canal bed, green, grass. |
-| cutpreview.js | 371 | Cutscene preview (#209), the pure part: a catalogue of every staged scene, its validation status, and the sampling the preview page (game/cutpreview.html, cu... |
+| cutpreview.js | 372 | Cutscene preview (#209), the pure part: a catalogue of every staged scene, its validation status, and the sampling the preview page (game/cutpreview.html, cu... |
 | cutpreviewui.js | 156 | The cutscene preview page (game/cutpreview.html, #209): a list of every staged scene with its validation status, and a top-down view you can play and scrub. |
 | cutregister.js | 8 | GEGENEREERD door scripts/cutregister_gen.mjs --write; niet met de hand bewerken (audit 13-12, #1598). |
 | cutscenegrip.js | 167 | Vasthouden in cutscenes (29-11): één plek voor hoe een personage een voorwerp vasthoudt. |
@@ -480,6 +480,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutscenes_h4h6.js | 451 | H4 tot en met H6 van de hoofdstuklijn (28-11): het eerste Noorden (Warffum, de dijk, Zoutkamp), het erf en het veld. |
 | cutscenes_h5h14.js | 345 | Hogeland en Veenkoloniën (29-11, #1382): negen nieuwe reisstappen (h5-ypie, h5-weer, h5-loonwerker, h5-oogstfeest, h6-scheids, h6-cafe, h7-toren, h14-kanaal,... |
 | cutscenes_h7h10.js | 674 | De regie van de nieuwe reisstappen van H7 tot en met H10 (28-11, regieronde #1404, #1406): de dienst, het water, de lucht en de stad. |
+| cutscenes_sidearcs.js | 145 | Staging of the four introductions of the side-story arcs per area (19-12, #1381 #1382; docs/verhaal/nieuw/09-script-zijbogen.md): optional travel steps h9g-j... |
 | cutscenes_u40_h4h11h12.js | 248 | De regie van de scènes van de 40-uurbrief (29-11): H4 (markt en eieren in Warffum), H11 (ingrediëntenplan, proefbak, jurylijst, Jelle's brief) en H12 (de bew... |
 | cutscenes_u40_kennismaking.js | 37 | De regie van de kennismakingsscènes van de 40-uurbrief (29-11): acht gewone dagen waarop een bekend figuur de volgende bijbaan voorstelt. |
 | cutscenes_u40_loopbanen.js | 256 | De regie van de veertig scènes van de loopbaandiensten (H6, H7, H8 en H10; docs/verhaal/nieuw/09-script-u40-loopbanen.md, 29-11). |
@@ -621,7 +622,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | flatlook.js | 25 | Hoe een lekke band eruitziet (#41), puur: welk wiel de lekke is en hoe ver de band is ingezakt. |
 | flatnav.js | 133 | Moving through and visiting a tower (#1556), pure: the stairs and the lift between floors, what a door does when you ring or knock, and the home of a player ... |
 | flatplan.js | 80 | The floor plan of Tammo and Tessa's flat in Paddepoel (home.js), as pure data in the flat's own frame: x along the glass facade (z = 0, looking out on the sh... |
-| flavour.js | 585 | - |
+| flavour.js | 603 | - |
 | flavour3d.js | 611 | The 3D side of flavour.js: billboards, the Gerrit Krolbrug detour, the Noorderplantsoen picnic, the wandering Peerd, the Oosterpark plaque, the Bommen Berend... |
 | flavourlines.js | 225 | Text for the world-flavour layer (flavour.js, flavour3d.js), after docs/groningen-memes.md: own wording only, no real people, fragments or lyrics. |
 | flightrules.js | 6 | Flying and the things on the ground (issue #139): a pigeon (or anything else that flies) only touches a prop that reaches up to its height. |
@@ -1070,7 +1071,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missioncurve.js | 39 | #829: de moeilijkheidscurve van het verhaal, zonder de missiedefinities zelf te laden. |
 | missionduo.js | 42 | Which Tammo/Tessa pair a mission gets when it starts out of order (#935). |
 | missiongates.js | 82 | #497: de poortwachters van een missie (wat je nog moet hebben of waar je het haalt) en de bijbehorende telefoon-/kaarttekst. |
-| missionicons.js | 129 | One small icon per story mission, in the HUD's icon style (24×24, solid shapes in currentColor, a few with round strokes). |
+| missionicons.js | 132 | One small icon per story mission, in the HUD's icon style (24×24, solid shapes in currentColor, a few with round strokes). |
 | missionlanes.js | 473 | #497: de fatbike-lanes en de dronken kroegencrowd, uit missions.js gelicht. |
 | missionmap.js | 315 | Mission map layers (issue #180): what the full map and the minimap show while a mission runs. |
 | missionmapdraw.js | 126 | Canvas drawing of a mission layer (missionmap.js) for the full map and the minimap: the 'mm-' icon glyphs (drawn inside the disc that drawMapIconHalo puts un... |
@@ -1090,7 +1091,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missions_akte6.js | 395 | Deel 4 "Nazomer" of the new story (docs/verhaal/nieuw/DEEL4.md, 09-script-akte6.md): the missions M27 inpakken, M28 wisselwoning, M29 terug (the Scheuren ser... |
 | missions_defs.js | 440 | De missiedefinities van de verhaalmissies, uit missions.js gehaald (#502): dit bestand is data, missions.js blijft de runner. |
 | missions_nieuw.js | 425 | The new story arc's missions (storyarc_nieuw.js, docs/verhaal/nieuw): its own defs, appended after the old ones in the order of MISSION_IDS (append-only: ind... |
-| missions.js | 4253 | - |
+| missions.js | 4257 | - |
 | missionsdata_zij.js | 219 | Losse zijmissies naast het verhaal (#400): Overlast bij de snackbar in de Herenstraat. |
 | missionsdata_zij2.js | 212 | Twaalf korte zijmissies in de open wereld (golf 3, pakket 29, audit "fun" bevinding 11): vreemden en eigenaardigheden van 2 tot 4 minuten, verspreid over sta... |
 | missionstats.js | 45 | #497: de cijferregels van een missie zijn pure opmaak. |
@@ -1098,7 +1099,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionstory_akte4.js | 39 | The story entries of akte 4's new missions (missionstory.js STORY, keyed by mission id here so the four acts that are built side by side never fight over one... |
 | missionstory_akte5.js | 21 | The STORY entries (missionstory.js) of the act 5 defs that exist only in the new arc: M22 'luik' and M23 'colonne'. |
 | missionstory_akte6.js | 37 | The STORY entries of Deel 4's missions (M27-M30, docs/verhaal/nieuw/DEEL4.md), by mission id (missionstory.js storyOf); the lines are the script's (09-script... |
-| missionstory.js | 2637 | Story cutscenes around the mission chain: who asks and why (start), the payoff (success) and a short sting (fail). |
+| missionstory.js | 2643 | Story cutscenes around the mission chain: who asks and why (start), the payoff (success) and a short sting (fail). |
 | missiontarget.js | 117 | Het doel van een opdrachtstap: een plek uit een spec ({ x, y }, { landmark }, { shop }, ...) naar een punt in de wereld, plus de wegpunthulpjes die daarbij h... |
 | missionvehicleguard.js | 84 | Het missievoertuig is altijd instapbaar zolang de missie loopt (29-11, melding Jonathan: het vliegtuig van Roelfien was na een paar keer doodgaan niet meer i... |
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
@@ -1653,6 +1654,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | shopui.js | 710 | - |
 | shotlight.js | 174 | Licht per shot (#1323): het licht van een cutscene is data in de scènedefinitie, net als de camera. |
 | showroomplan.js | 113 | De regels achter de showroom van de pimp-werkplaats (epic Autotuning, #1155, ronde 3): camerastanden, de sfeer per werkplaats, het gedrag van de draaitafel e... |
+| sidearc_coast.js | 172 | Side-story arc of the Waddenkust and the Lauwersmeer (#1381): "Het Juttersboek", six small stories of two to four minutes around Aukje Dijkema, an invented b... |
+| sidearc_plains.js | 172 | Side-story arc of the Hogeland and the Veenkoloniën (#1382): "De Rollende Toonbank", six small stories of two to four minutes along the weekly round of Reind... |
+| sidearckit.js | 28 | Shared helpers for the side-story arcs per area (#1381, #1382; sidearc_coast.js and sidearc_plains.js, collected in sidearcs.js). |
+| sidearcs.js | 63 | The side-story arcs per area (#1381 Waddenkust and Lauwersmeer, #1382 Hogeland and Veenkoloniën; #1357): each arc is a row of five to eight small side storie... |
 | sidejob_bezorger.js | 349 | Bijbaantje: maaltijdbezorger voor "Hap & Rap" op een e-fatbike. |
 | sidejob_bieten.js | 275 | Bijbaantje: Bietenoogst (#393) voor "Akkerbouw Zonnehoek". |
 | sidejob_bijbaan.js | 186 | Bijbaantjes uit bijbaanregels.js (#192) op het sidejob-contract van sidejobs.js. |
@@ -1809,7 +1814,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | stationticketrit.js | 41 | Kwaliteitsronde 0.70 (S11b, #926, #1478): het kaartje uit de kaartautomaat is een echte 3D-rit (reisrit3d.js), net als "Reis erheen" op de kaart, in plaats v... |
 | stationtravel.js | 1181 | Fast travel by train between the on-map stations (map.stations): a ticket machine at each, a small menu, a short skippable ride cinematic. |
 | steerscale.js | 11 | Stuurinvoer van de speler geschaald door de instelling 'steerSensitivity' (#801): puur, zodat scripts/steerscale_test.mjs het kan controleren. |
-| stepdoel.js | 221 | Het korte doel van een verhaalstap (audit speelbaarheid 23-11, docs/AUDIT-SPEELBAARHEID-23-11.md). |
+| stepdoel.js | 225 | Het korte doel van een verhaalstap (audit speelbaarheid 23-11, docs/AUDIT-SPEELBAARHEID-23-11.md). |
 | steptips.js | 21 | #1620/#1682: stap-eigen tip na de tweede mislukking van een verhaalmissie (pure data, geen wereld). |
 | sterren.js | 36 | Sterren op je auto (golf5-h3-racen): de opvallendheid van je uiterlijk (vehiclelook.flashiness, 0..1) als nul tot vijf sterren in halve stappen, met een klei... |
 | stings.js | 171 | Korte geluidjes (stings) bij de afteller, de finish, de uitslag, Meedoen?, het vertrek van de trein en een halte. |
@@ -1824,7 +1829,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyarc_depth_h5h6h12.js | 150 | Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): vijftien nieuwe hoofdlijnstappen met de id-voorvoe... |
 | storyarc_depth_service_ships.js | 108 | Verhaaldiepte voor H7 (De dienst), H8 (Het water) en H15 (De wagen), 29-11 (docs/VERHAAL-DIEPTE-PLAN-29-11.md): 15 extra hoofdlijnstappen met de id-voorvoegs... |
 | storyarc_loopbanen.js | 112 | De loopbaanhoofdstukken H6 (voetbal, de dorpsclub), H7 (vervoer), H8 (water) en H10 (boer en horeca) als SPEELBARE stappen (29-11, 40-uurbrief): per hoofdstu... |
-| storyarc_nieuw.js | 809 | The story "Een zomer in Grunn" (#1399) in five acts plus Deel 4 "Nazomer" (docs/verhaal/nieuw, 00-OVERZICHT, 08-IMPLEMENTATIE and DEEL4): 30 missions (M01-M3... |
+| storyarc_nieuw.js | 837 | The story "Een zomer in Grunn" (#1399) in five acts plus Deel 4 "Nazomer" (docs/verhaal/nieuw, 00-OVERZICHT, 08-IMPLEMENTATIE and DEEL4): 30 missions (M01-M3... |
 | storyarc_u40_h4h11h12.js | 96 | Extra playable steps for H4 (Het eerste Noorden), H11 (Het recept) and H12 (De bal) (40-hour brief, 29-11): 22 steps with the id prefixes h4y-, h11y- and h12y-. |
 | storyarc_u40_h5h9h15.js | 68 | H5 (het erf), H9 (de lucht en de kust) and H15 (de wagen) made playable (u40, 29-11, docs/SPEELDUUR-29-11.md gap 3). |
 | storyarc.js | 302 | The story arc as data: the five-act story of docs/verhaal/nieuw (storyarc_nieuw.js, field reference in its header), plus what older saves still need from the... |
@@ -1854,7 +1859,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyskip.js | 104 | Missie of stap overslaan bij een soft lock (29-11): de zuivere regels. |
 | storysteps_depth_city_air.js | 26 | Het plan (storysteps.js) van de achttien stappen van de verdieping van H10, H11, H16 en de loopbaan Lucht (storyarc_depth_city_air.js, 29-11): per stap het d... |
 | storysteps_loopbanen.js | 36 | Het plan (storysteps.js) van de twintig loopbaandiensten van H6, H7, H8 en H10 (storyarc_loopbanen.js): per stap het doel, de dagboekregel en wat de speler d... |
-| storysteps.js | 364 | The story as one continuous list of steps, without acts (#1359), with what happens to every existing mission and activity (#1360). |
+| storysteps.js | 368 | The story as one continuous list of steps, without acts (#1359), with what happens to every existing mission and activity (#1360). |
 | storytalk.js | 134 | Talk that runs during a mission or a quiet moment of the new story (the telephone briefings and the remarks between the pair while they work): a subtitle lin... |
 | storytest.js | 1218 | Automated story test (?storytest, desktop --story-test; loaded by main.js only then, with in-memory storage from devflags.js). |
 | storytext.js | 252 | The new story's text (game/storydata/script.json, built from docs/verhaal/nieuw/09-script-akte*.md by scripts/build_story_data.mjs) as the game plays it. |
@@ -2253,7 +2258,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | zeilbeeld.js | 33 | Het zeil leeft (#1636): wat de zeilregels al uitrekenen (helling, omslaan) zie je aan de boot en hoor je aan het zeil. |
 | zeilrules.js | 218 | Watersport (#197): de regels voor zeilen met wind, de nieuwe bootsoorten (roeiboot, zeilboot, speedboot), zwemmen in open water en een regatta op het vaarnet... |
 | zeilvaren.js | 195 | Zeilvaren in de open wereld (#197): een boot met model.zeil (zeilboot) vaart op de wind uit zeilrules.js. |
-| zijdingen.js | 146 | Zijverhalen met een omkering, een hart en een ding (#1621, backlog AAA 13-12, vergelijk-zijverhalen G1, G3, G4, G7). |
+| zijdingen.js | 149 | Zijverhalen met een omkering, een hart en een ding (#1621, backlog AAA 13-12, vergelijk-zijverhalen G1, G3, G4, G7). |
 | zitcam.js | 25 | De camera van wie zit (#1400). |
 | zoektekst.js | 17 | Zoeken in een scherm (#435): de zoekvelden van Besturing en Spullen werken hetzelfde. |
 | zomeravondreeks.js | 60 | De Zomeravondreeks (#1155, pakket 2): een ladder van vijf races op dezelfde racemotor (racers.js createRace) met een opklimmende tune-eis (tuningpurpose.js) ... |

@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 69 systemen: 63 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 70 systemen: 64 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -94,6 +94,9 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | **Spelmenu** | | | | | | | |
 | Telefoon en apps | lokaal per apparaat | De telefoon is lokaal; een gast start een opdracht niet aan de telefoon maar bij het startpunt; delen van een voertuig staat in de telefoon (coopbezit). | Geen. | Niets te herstellen. | nee | `telefoon_berichten_test`, `coopbezit_test` | OK |
 | Spullen, Te doen en spelmenu (wacht op spullen-ui-21-11) | per speler | Je eigen spullen, kast en Te doen staan in je eigen opslag; het spelersmenu is een weergave van de spelerslijst. | Geen. | Niets te herstellen; het menu leest de actuele lijst. | ja: 5 (spelersregister 5) | `spullen_test`, `zijdingen_test`, `todo_ui_test`, `spelmenu_test`, `lobby_test` | OK |
+| **Verhaal** | | | | | | | |
+| Zijbogen per gebied (Waddenkust, Hogeland en Veenkoloniën) | wereld (wie het spel opende) | Een zijverhaal is een zijmissie van de wereld: de gast ziet het doel op de kaart en doet mee door erbij te zijn; de kennismakingsscènes (kan-stappen) speelt hij lokaal in zijn eigen verhaal. | Per speler via succeed(): beloning, ding en bericht in de eigen save van wie meedeed (#429); de boogvolgorde leest de verhaalvlaggen van het eigen spel. | Wat al is toegekend blijft; een later aansluitende speler begint zijn eigen boog in zijn eigen spel. Niets nieuws over het net. | nee | `sidearcs_test`, `zijdingen_test`, `regie_zijbogen_test` | OK |
+| **Spelmenu** | | | | | | | |
 | Dieren, duif en vrijetijd | per speler | De duif wordt in de duifmodus door de gast mee bestuurd; dieren, fotomodus en radio zijn lokaal (ook de zender die bij een voertuig hoort, #988: de bestuurder bepaalt de zender van een gedeeld voertuig en een passagier volgt); evenementen zijn van de wereld en worden bij de gast getoond. | Eigen dierenbezit en visboek per speler. | Niets te herstellen. | ja: 4 (aaien 2, pigeonmode 2) | `pigeon_sync_test`, `dierenregister_test`, `radiovehicle_test`, `radiocontrol_test`, `radiowiel_test`, `evenementen_test` | OK |
 | Stemmen (TTS), geluid en muziek | lokaal per apparaat | Opgenomen stemmen en geluid worden op elk apparaat zelf afgespeeld; geluidsevents van anderen komen via coopgeluid. | Geen. | Niets te herstellen. | nee | `coopgeluid_test`, `voicebank_retry_test`, `voice_lookup_audit_test`, `sfxfeel_test` | OK |
 | **Sessie en profiel** | | | | | | | |
