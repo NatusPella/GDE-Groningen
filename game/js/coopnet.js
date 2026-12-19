@@ -49,7 +49,7 @@ import { maakMeedoen, opdrachtSleutel, standVan, begin as meedoenBegin, einde as
 import { stapVanMissie, geldigeStap, uitslagTekst } from './coopverhaal.js';
 import { gastVerhaalStatus, gastVerhaalSchrijf, gastVerhaalHerlaad, gastBoekIds } from './savehook.js';
 import { zetBezig, bezigVanEvent, leesBezigVan, bezigId, BEZIG_NAAM } from './coopbezig.js';
-import { duelLokaal, wisLokaalDuel, brugVraagEvent, leesBrugVraag, brugVraagMag, kiesBrug } from './coopduel.js'; // de duels van Jelle bij een gast (golf2 p22b)
+import { duelLokaal, wisLokaalDuel, eigenWagen, wisEigenWagen, brugVraagEvent, leesBrugVraag, brugVraagMag, kiesBrug } from './coopduel.js'; // de duels van Jelle bij een gast (golf2 p22b)
 import { getMovableBridges, requestOpening } from './movablebridges.js';
 import { leesHuizen, zetHuizen, lijstEvent, leesLijst, spelerWeg as huizenSpelerWeg, resetHuizenTik } from './coophuizen.js'; // op bezoek bij het huis van een medespeler (#1561)
 import { duelPoseHost, duelVolgerWeg, duelVolgersOpruim, zonderEigenVolger } from './coopduelvoertuig.js'; // het skûtsje of de brommer van een gast voor de anderen (golf2 p22b)
@@ -1490,7 +1490,7 @@ export function tickCoopNet(world, dt) {
       world.coopBestuurder = !!(ik && ik.inVeh && ik.driver); // je zit zelf achter het stuur van een voertuig bij de host (#434): Spatie is de handrem
       if (!world.coopInVoertuig) world.coopWiel = false;
       world.coopHost = sample ? leesEntiteiten(sample.entities) : { voertuigen: [], doelen: [], voetgangers: [], treinen: [] };
-      if (duelLokaal(world)) { const hp = hoofdspeler(world); world.coopHost.voertuigen = zonderEigenVolger(world.coopHost.voertuigen, hp && hp.inVehicle); } // zijn eigen boot of brommer is geen tweede voertuig van de host
+      if (duelLokaal(world) || eigenWagen(world)) { const hp = hoofdspeler(world); world.coopHost.voertuigen = zonderEigenVolger(world.coopHost.voertuigen, eigenWagen(world) && world.coopEigenWagenVoertuig ? world.coopEigenWagenVoertuig : hp && hp.inVehicle); } // zijn eigen boot of brommer is geen tweede voertuig van de host
       const mijnVoertuig = ik && ik.inVeh && ik.vehicle != null ? world.coopHost.voertuigen.find((q) => q.id === ik.vehicle) : null; // het voertuig van de host waar de gast in zit
       world.coopZit = mijnVoertuig ? mijnVoertuig.soort : null; // de soort, voor het geluid in de cabine (sfx/ambience.js, #434)
       world.coopBoot = mijnVoertuig && mijnVoertuig.soort === 'boot' ? { x: mijnVoertuig.x, y: mijnVoertuig.y, speed: Math.abs(mijnVoertuig.snelheid || 0) } : null; // zit hij in een boot, dan kan hij vanaf het water hengelen (hengelen.js, #434)
@@ -2811,7 +2811,7 @@ export function stopCoopNet(world) {
   try { clubStop(world); } catch (e) { devWarn('coopnet', e); }
   try { stopBezitNet(world); } catch (e) { devWarn('coopnet', e); } // buiten een sessie is er geen claim: de palen van medespelers verdwijnen en alles is weer te koop (review 22-11, B4)
   if (outfitKoppeling) { outfitKoppeling(); outfitKoppeling = null; }
-  if (n.role === 'client' && duelLokaal(world)) { try { world.postgameActions && world.postgameActions.stop && world.postgameActions.stop(); } catch (e) { devWarn('coopnet', e); } wisLokaalDuel(world); } // een duel van Jelle op zijn eigen scherm stopt met de sessie: zijn boot of brommer weg, zijn lichaam terug (golf2 p22b)
+  if (n.role === 'client' && (duelLokaal(world) || eigenWagen(world))) { try { world.postgameActions && world.postgameActions.stop && world.postgameActions.stop(); } catch (e) { devWarn('coopnet', e); } wisLokaalDuel(world); wisEigenWagen(world); } // (de snackwagen van de Fjord stopt ook, #1564) een duel van Jelle op zijn eigen scherm stopt met de sessie: zijn boot of brommer weg, zijn lichaam terug (golf2 p22b)
   zetEigenVoertuigenTerug(world, n); // de eigen voertuigen van de gast komen terug (ook na een overdracht: de volgende startHost of startClient ziet de eigen lijst)
   if (n.role === 'client') gastResetAlles(world, (naam, e) => devWarn('coopnet', e)); // vliegles, vluchtdienst, kadedienst en Hogelandrit van de gast stoppen zonder host (audit B1)
   if (n.role === 'client') { wedGastReset(world); bijbaanGastReset(world); heistGastTik(world, 0, null); world.coopHeistRol = null; world.coopHeistGast = null; } // een race tegen elkaar op zijn scherm houdt op (#443); de rolstap van de inbraak ook (#438)

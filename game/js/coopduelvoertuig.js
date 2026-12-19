@@ -7,7 +7,7 @@
 let volgerMaker = null;
 export const zetVolgerMaker = (f) => { volgerMaker = typeof f === 'function' ? f : null; };
 
-export const DUEL_SOORTEN = ['skutsje', 'moped'];
+export const DUEL_SOORTEN = ['skutsje', 'moped', 'snackwagen'];
 export const POSE_EVERY_S = 0.1;
 export const POSE_TTL_S = 2.5;
 const RAND = 30000; // een plek buiten de kaart is een verzonnen bericht
@@ -26,7 +26,7 @@ export function leesDuelPose(b) {
 }
 
 function maakVolger(soort, x, y, a) {
-  const v = volgerMaker ? volgerMaker(soort, x, y, a) : { x, y, angle: a, speed: 0, isBoat: soort !== 'moped', isScooter: soort === 'moped' };
+  const v = volgerMaker ? volgerMaker(soort, x, y, a) : { x, y, angle: a, speed: 0, isBoat: soort === 'skutsje', isScooter: soort === 'moped', isFoodtruck: soort === 'snackwagen' };
   v.scripted = true; v.missionCar = true; v.ghost = true; v.driver = 'moored'; // geen verkeer, geen overname, geen botsing met de host
   return v;
 }
@@ -74,7 +74,7 @@ export function duelVolgersOpruim(world, nu) {
 export const DUBBEL_M = 9;
 export function zonderEigenVolger(voertuigen, eigen) {
   if (!eigen || !fin(eigen.x) || !fin(eigen.y) || !Array.isArray(voertuigen)) return voertuigen;
-  const soort = eigen.isBoat ? 'boot' : eigen.isScooter ? 'scooter' : eigen.isBike ? 'fiets' : null;
+  const soort = eigen.isBoat ? 'boot' : eigen.isScooter ? 'scooter' : eigen.isBike ? 'fiets' : eigen.isFoodtruck ? 'bakkie' : null; // de snackwagen (5,4 m) is voor het net een bakkie
   if (!soort) return voertuigen;
   let beste = -1, d = DUBBEL_M;
   voertuigen.forEach((q, i) => { if (q.soort !== soort) return; const dd = Math.hypot(q.x - eigen.x, q.y - eigen.y); if (dd < d) { d = dd; beste = i; } });
