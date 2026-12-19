@@ -111,6 +111,8 @@ export const MACHINE_MODELLEN = {
   maaidorser: { name: 'maaidorser', len: 7.4, wid: 3.3, maxSpeed: 7, accel: 3.2, brake: 7, turnRate: 1.0, color: '#c43d2b', offroad: 0.9 },
   laadmachine: { name: 'laadmachine', len: 3.4, wid: 1.8, maxSpeed: 7.5, accel: 5, brake: 9, turnRate: 2.2, color: '#e0a92b', offroad: 0.95 },
 };
+// De Bietenbeer B6 (bietenrooier, #1373 B6): alleen het model; nog niet in de catalogus of in MACHINE_MODELLEN (cabine en zitplaats volgen met de catalogus).
+export const BIETENROOIER_MODEL = { name: 'bietenrooier', len: 10.2, wid: 3.0, maxSpeed: 6, accel: 2.6, brake: 6, turnRate: 0.8, color: TRACTOR_MODEL.color, offroad: 0.9 };
 export const POLICE_MODEL ={ name: 'police', len: 4.3, wid: 1.8, maxSpeed: 55, accel: 11, brake: 20, turnRate: 2.8, color: '#1c1c1c' };
 // De politie rijdt in drie uitvoeringen (#1460): de compacte surveillancewagen van altijd, een stationwagen en een SUV-achtige, alle met het
 // blauw-wit-geel van het korps als patroon (eigen model- en korpsnaam, geen logo). Een voertuig-id en de wereld kiezen deterministisch.

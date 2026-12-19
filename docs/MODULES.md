@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2478 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2480 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -757,6 +757,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gesprekspoort.js | 33 | Geen timer bij gesprekken (#1655): met de instelling Leestijd op 'Geen timer' wacht een regel zonder opname in een scène op een toets (Enter, spatie of een k... |
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
+| gevelextras.js | 41 | Gevel- en dakdetails per bouwjaar en soort (#1353, de BAG-velden van #1504): de dakgoot met regenpijp en de erker. |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
 | gfxprofile.js | 700 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
@@ -853,7 +854,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | holdingsmodel.js | 322 | Het model achter het beheerscherm van Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.3): één lijst van al je percelen met stand, opbrengst per dag e... |
 | holdlatch.js | 68 | Tik in plaats van ingedrukt houden (21-11, toegankelijkheid): rennen en richten blijven aan na één tik en gaan uit met een tweede tik. |
 | holds.js | 90 | Named holders for flags that several modules share (audit state machines 13-12, finding 37). |
-| home.js | 1674 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
+| home.js | 1670 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
 | home3d.js | 642 | Meshes for Tammo and Tessa's home (home.js): the private garage in the plinth of their flat, the lobby door with the bike rack, the flat's floor as a cutaway... |
 | homebase.js | 142 | Thuis per verhaalstap (#1121, pakket "verhuizen"): Tammo en Tessa blijven niet in één flat. |
 | homefootprint.js | 41 | De voetafdruk van de House of Groningen, op één plek (#1554, aanvulling eigenaar 12-12: op bepaalde LOD's clipt de flat door de garage). |
@@ -918,7 +919,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interior_door_cue.js | 44 | De deur laat zien dat je naar binnen kunt (wens eigenaar 29-11: "de deur mag wel iets meer laten zien dat je naar binnen kunt"). |
 | interior_door_cue3d.js | 122 | De tekening van de deur-cue (interior_door_cue.js): een zacht pulserend deurkader, een mat voor de deur, een bordje OPEN of GESLOTEN en bij een glazen pui ee... |
 | interioraccess.js | 75 | Wie mag er altijd in, wat de klok ook zegt (#1150, openingstijden van interioropening.js). |
-| interioractivity.js | 232 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
+| interioractivity.js | 234 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
 | interioraudit.js | 301 | The walkability audit of an interior layout (#1150, owner 19-12: "geen blokkades voor deuren of ramen en wel doorloopbaar"). |
 | interiorbuild3d.js | 616 | Draws one interior (epic Interieurs, #1150): the shell of the hall (floor, ceiling, walls with the doorway and the windows of the facade, lamps) and every it... |
 | interiorbuy.js | 45 | What you can buy at the counter of an interior that has no menu of its own (epic Interieurs, #1150): one small product per shop or café type, with price and ... |
@@ -938,10 +939,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorglass.js | 771 | Window glass with interior mapping: every pane shows a fake room (ray/box intersection in pane-local metres) behind fresnel-weighted reflections. |
 | interiorisolation.js | 87 | Binnenruimte-isolatie in het spel (eigenaar 22-11: "ik zie nog dingen uit de wereld door de interieurs heenkomen, los dat structureel op"). |
 | interiorkinds.js | 224 | The interior kinds (epic Interieurs, #1150) as data: what a building type becomes inside, how big the hall must be, when the door is open, what is heard insi... |
-| interiorlayout.js | 1503 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
+| interiorlayout.js | 1513 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
 | interiorload.js | 48 | Wanneer een interieur gebouwd wordt (#1550): niet meer alleen binnen 24 m, maar binnen 24 m EN met zicht op een raam of de deur, of vlakbij, of omdat een scè... |
 | interiorlook.js | 96 | The look of the rooms behind the windows, as plain numbers (epic Interieurs, #1150). |
 | interiormap.js | 66 | The map layer "Betreedbaar" (epic Interieurs, #1150, round 2): the places you can walk into, as a small door badge on the full map. |
+| interiorminimum.js | 48 | Het interieurminimum per zaak (#1694, #1554): wat er in elke soort en variant minstens moet staan voor het die zaak is. |
 | interiornpc.js | 101 | The people in an interior (epic Interieurs, #1150): the look of each role as plain data (what buildPersonMesh wants), deterministic from the building seed an... |
 | interioropening.js | 39 | Openingstijden van de panden die je kunt betreden (opdracht eigenaar 19-12, "winkels, horeca, publiek: openingstijden"; epic #1150). |
 | interiorplaces.js | 119 | Named places that can be entered (epic Interieurs, #1150; wish of the owner 28-11: "Ook alle kerken en belangrijke gebouwen"). |
@@ -958,7 +960,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorsight.js | 30 | Looking into an interior from outside (epic Interieurs, #1150, round 4). |
 | interiorspots.js | 56 | Which place lies in which building (epic Interieurs, #1150): the facilities of the world (FAC.all rows: cafés, the police, pharmacies, garages, fuel stations... |
 | interiortexts.js | 92 | All player-facing text of the interiors (epic Interieurs, #1150): prompts at the spots of use, what the people behind the counter say, the closed-door lines. |
-| interiorupper.js | 133 | The second floor of an interior (epic Interieurs, #1150, round 2): a straight stair along a side wall of the hall, a landing at the back, and a layout upstai... |
+| interiorupper.js | 134 | The second floor of an interior (epic Interieurs, #1150, round 2): a straight stair along a side wall of the hall, a landing at the back, and a layout upstai... |
 | interiorvolume.js | 94 | Binnenruimte-isolatie, de pure kern (eigenaar 22-11: "ik zie nog dingen uit de wereld door de interieurs heenkomen, los dat structureel op"). |
 | interiorwalk.js | 95 | Walking in an interior (epic Interieurs, #1150): the collision of the hall, its walls, its furniture and the doorway in the facade. |
 | interiorwander.js | 81 | People who walk around in an interior (epic Interieurs, #1150, round 2): customers browse the shop floor, guests move to another table, visitors cross the hall. |
@@ -1060,7 +1062,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | legacysavecardui.js | 68 | De kaart "Nieuw verhaal" op het scherm (22-11; legacysave.js is de regel en de tekst). |
 | lichtreactie.js | 45 | Richtingaanwijzers in de wereld (#1627, audit voertuigen B8; vervolg op signalcheck.js dat alleen de alarmlichten las). |
 | lifecycle.js | 47 | One register for "everything back to rest" (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
-| liftportaal3d.js | 73 | The lift hall of the home flat comes alive (#1306, #1408): the steel leaves of both lifts slide with the doors of the lift state machine (flatnav.js liftTik)... |
+| liftportaal3d.js | 86 | The lift hall of the home flat comes alive (#1306, #1408): the steel leaves of both lifts slide with the doors of the lift state machine (flatnav.js liftTik)... |
 | lightcurve.js | 68 | Smooth day-night keyframes (22-11, audit 20-11 point 6): the nine sun-height keys of daynight.js were blended linearly, which leaves a kink in every colour a... |
 | lightpatch.js | 13 | De nachtlichtenpool houdt in elke belichte shader een vast aantal punt- en spotlichten. |
 | lightphase.js | 18 | De beginfase van een verkeerslicht (#1605 bevinding 23): afgeleid van de speeltijd en een hash van de plek, niet van Math.random. |
@@ -1219,12 +1221,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
 | models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
-| models3d_buildings.js | 1945 | Procedural Groningen buildings. |
+| models3d_buildings.js | 1990 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 3013 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
-| models3d_vehicles.js | 4709 | Low-poly vehicles. |
+| models3d_vehicles.js | 4732 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 122 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
 | modularpeople.js | 1913 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
@@ -2121,7 +2123,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tileparts.js | 236 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
 | tileplace.js | 242 | Placement queries over the streamed tiles (docs/PROVINCIE-PLAN.md): the one way the city and the countryside ask "is something standing here" and "where is t... |
 | tileready.js | 317 | Wanneer is een tegel "klaar voor de speler"? (#1354) Puur: geen three.js, geen DOM, geen eigen timers (de aanroeper geeft `now` in ms), zodat scripts/tilerea... |
-| tilestore.js | 647 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
+| tilestore.js | 651 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 24 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
@@ -2218,7 +2220,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_boat.js | 257 | De kleine boten in de stijl van de andere hoofdvoertuigen (24-11): een romp met echte lijnen (dichtere stations, een bolle kimming met planken in twee tinten... |
 | vehicle_bus.js | 391 | Stadsbus en midibus in de stijl van de Quaternius-voertuigen (24-11): afgeronde neus met een gebogen voorruit, een koepeldak met rondlopende rand, echte wiel... |
 | vehicle_catalog.js | 159 | De voertuigcatalogus (#1460, 19-12): per echte voertuigklasse een eigen verzonnen model met een eigen merk- en modelnaam, in de GTA-aanpak: de silhouetverhou... |
-| vehicle_farm.js | 179 | De Korenwolf M3 (maaidorser) en de Laadkabouter L45 (wiellader) opnieuw gebouwd (24-11) in de stijl van de Quaternius-voertuigen: geëxtrudeerde profielen met... |
+| vehicle_farm.js | 234 | De Korenwolf M3 (maaidorser) en de Laadkabouter L45 (wiellader) opnieuw gebouwd (24-11) in de stijl van de Quaternius-voertuigen: geëxtrudeerde profielen met... |
 | vehicle_fleet.js | 131 | De vloot (#1460, 19-12): welke auto rijdt of staat waar, volgens de verdeling in fleetdata.js (docs/VLOOT-VERDELING.md): de klasse per wijkprofiel, de kleur ... |
 | vehicle_foodtruck.js | 68 | De opbouw van de foodtruck (24-11, voertuigen-weg), op de cabine en romp van de bestelbus (vehicle_van.js): een serveerluik met kader en planken erachter, ee... |
 | vehicle_heli.js | 102 | De helikopter in de stijl van de andere hoofdvoertuigen (24-11): een gebogen staartboom, een gebogen kielvin met onderste vin en beschermpoot, een stabilisat... |
@@ -2232,7 +2234,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle_truck.js | 181 | De bakwagen (24-11, voertuigen-weg), opnieuw gebouwd in de vormtaal van het Quaternius-autopakket: een afgeronde kantelcabine met een raked voorraam, echte w... |
 | vehicle_van.js | 216 | De bestelbus, de ambulance en (onder de opbouw) de foodtruck, opnieuw gebouwd in de vormtaal van het Quaternius-autopakket (24-11, voertuigen-weg): een afger... |
 | vehicle_wagon.js | 34 | De stationwagen (24-11, voertuigen-weg): de Quaternius-romp van de SUV (CC0, qcars.js), op wagenhoogte geschaald (hybridKey 'wagon' in models3d_vehicles.js),... |
-| vehicle.js | 2512 | - |
+| vehicle.js | 2514 | - |
 | vehicle/boatspots.js | 300 | Waar mag een boot staan of varen? (#boot-spawn 21-11) Eén centrale regel voor ALLE bootspawns: een boot hoort aan een kade, steiger of haven, of op echt beva... |
 | vehicle/boatwater.js | 496 | De boten: spawnen op het water, varen (wandel, vaarnet, voorrang) en aanleggen (#497). |
 | vehicle/buspop.js | 178 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
@@ -2267,7 +2269,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehiclelookstore.js | 118 | Opslag van de uiterlijk-tuning per voertuig en de opgeslagen builds (epic Autotuning, #1155). |
 | vehiclenames.js | 114 | Made-up makes and models (no real brands), with a Grunn wink. |
 | vehiclepreview.js | 515 | 'farm' (farmpics.js: dier, gewasveld, werktuig, gebouw) hoort hier: zonder stond hij er niet in en viel elk boerderijplaatje door naar de voertuigbouwer, als... |
-| vehicleregister.js | 110 | Het voertuigregister: één plek waar elk voertuigmodel (de `model.name` van vehicle.js) staat met wat het als spelobject kan. |
+| vehicleregister.js | 111 | Het voertuigregister: één plek waar elk voertuigmodel (de `model.name` van vehicle.js) staat met wat het als spelobject kan. |
 | vehicleverb.js | 30 | Het werkwoord van de E-hint bij een voertuig (prompts.js), puur en zonder DOM zodat scripts/verfijn_wereld_test.mjs het kan nalopen. |
 | vehiclewear.js | 49 | Slijtage en variatie per voertuig (#1421): vuil, roestplekken en een plakker, deterministisch uit het voertuig-id. |
 | vehiclewreck.js | 73 | Voertuig uitschakelen en de telling van door de speler gesloopte voertuigen: leaf-module, zodat railway.js en breakables.js geen cyclus met vehicle.js vormen... |

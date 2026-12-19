@@ -89,6 +89,13 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Kleding per plek (#1671): een kledingwinkel in een wijk begint met de stijl van die wijk (Zuiderpark sport, Professorenbuurt chic, Westerhaven strand); wie minstens twee stukken in de stijl draagt, krijgt af en toe een compliment van een passant.
 - Gerechten en verkopers (#1671): elk gerecht heeft een eigen smaakzin en een eigen duur van de vlottere pas (kroket anderhalf speluur, kauwgom niets); de verkoper in de supermarkt en snackbar raadt per tijdstip iets aan in de ondertitel.
 - Spontane tellers (#1671): bij 10, 25, 50, 100 en elke honderd kusjes, bijna-botsingen, nachten slapen, aankopen, wrakken, gestolen auto's, vissen en wandelingen zegt het spel er iets over; geen beloning.
+- Appartement (#1306): het liftbelletje en de liftdeuren in de hal klinken nu (uit de bestaande geluidskaart), lokaal per speler; de motor blijft stil tot er een opname is; nog niet gehoord.
+- Interieurs (#1162): boven een café, kroeg of restaurant met een tweede verdieping woont de uitbater (trap en slaapkamer), net als boven een woning; nog niet in beeld bekeken.
+- Interieurs (#1554): een café en restaurant hebben weer hun bar (de keukenwand haalde hem weg), een kledingwinkel altijd een pashokspiegel en een fietsenwinkel altijd een werkbank; een barman loopt niet meer door de hele zaak voor een kist flessen; het interieurminimum per zaak is data met een test; nog niet in beeld bekeken.
+- Tegels (#1299): een mislukte tegellading gooit de pin-telling niet meer weg, zodat een shot of de stad zijn tegel niet kwijtraakt bij een netwerkfout; nog niet in beeld bekeken.
+- Wijken (#1353): oudere woningen krijgen soms een erker, en schuine daken een dakgoot met regenpijp die per bouwperiode verschilt (zink, aluminium, antraciet); dezelfde gevel bij elke speler; nog niet in beeld bekeken.
+- Gebouwen (#917): geen coplanaire vlakken meer op markt-kramen, zonnepaneelsteunen en dakafvoeren (een geometrie-audit op een kleine kaart vond ze); nog niet in beeld bekeken.
+- Boerderij (#1373): de Bietenbeer B6, een zesrijige bietenrooier met cabine, rooiaggregaat, elevator en bunker, als voertuigmodel (nog niet in de catalogus); nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

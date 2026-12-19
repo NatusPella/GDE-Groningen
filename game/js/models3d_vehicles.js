@@ -35,7 +35,7 @@ import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSte
 import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheelRich, bikeCrankParts, bikeGripSpec, bikeStijlNaam, bikeLean, bikeHipX, bikeHipY, bikeExtras, BIKE_BB } from './vehicle_bike.js';
 import { kentekenOpAuto } from './kenteken.js';
 import { attachPlates } from './kenteken3d.js';
-import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel } from './vehicle_farm.js';
+import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel, buildBietenrooierGeo, bietenrooierWheels } from './vehicle_farm.js';
 import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
@@ -955,7 +955,7 @@ function carType(v) {
 export function carBodyFit(v) {
   if (!v || !v.model || v.wrecked) return null;
   const n = v.model.name;
-  if (v.isBus || n === 'truck' || n === 'trekkerlimo' || n === 'tractor' || n === 'quad' || n === 'foodtruck' || n === 'maaidorser' || n === 'laadmachine') return null;
+  if (v.isBus || n === 'truck' || n === 'trekkerlimo' || n === 'tractor' || n === 'quad' || n === 'foodtruck' || n === 'maaidorser' || n === 'laadmachine' || n === 'bietenrooier') return null;
   const hk = hybridKey(v);
   if (hk) { const m = hybrideSchaal(hk); return { ...hybridFit(hk, m.len, m.wid) }; }
   const P = carProfile(carType(v), v.model.len / 2);
@@ -980,6 +980,7 @@ function buildCarMesh(v) {
   if (v.model.name === 'quad') return buildQuadMesh(v);
   if (v.model.name === 'maaidorser') return buildMaaidorserMesh(v);
   if (v.model.name === 'laadmachine') return buildLaadmachineMesh(v);
+  if (v.model.name === 'bietenrooier') return buildBietenrooierMesh(v);
   if (v.model.name === 'foodtruck') return buildFoodtruckMesh(v);
   // a stolen police car that went through the spray shop wears its new paint
   const police = !!v.isPolice && !v._commandeered && !v.model.resprayed;
@@ -2497,6 +2498,28 @@ function buildLaadmachineMesh(v) {
   group.userData.wheels = wheels;
   group.userData.wheelRadius = 0.46;
   group.userData.lodDoel = 1300;
+  return group;
+}
+
+// De Bietenbeer B6 (verzonnen bietenrooier, #1373 B6): zesrijig rooiaggregaat voorop, bunker achterop. 10,2 x 3,0 m, vier grote wielen.
+function buildBietenrooierMesh(v) {
+  const L = v.model.len, W = v.model.wid, hl = L / 2, hw = W / 2;
+  const paint = v.wrecked ? WRECKED_COLOR : toHex(v.model.color, 0x2f8a4a);
+  const geo = cached(`bietenrooier|${L}|${W}|${paint}`, () => buildBietenrooierGeo(L, W, paint));
+  const mats = vehicleMaterials(v.wrecked);
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(geo, mats);
+  group.add(body);
+  group.userData.body = body;
+  const wheels = [];
+  const { voor, achter } = { voor: cached('bietenrooier-voor', () => bietenrooierWheels().voor), achter: cached('bietenrooier-achter', () => bietenrooierWheels().achter) };
+  for (const s of [1, -1]) {
+    addWheel(group, voor, mats[0], hl - 3.3, 0.95, s * (hw - 0.4), wheels);
+    addWheel(group, achter, mats[0], -hl + 2.2, 0.8, s * (hw - 0.4), wheels);
+  }
+  group.userData.wheels = wheels;
+  group.userData.wheelRadius = 0.95;
+  group.userData.lodDoel = 1700;
   return group;
 }
 

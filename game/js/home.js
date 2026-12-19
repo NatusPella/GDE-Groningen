@@ -53,8 +53,7 @@ import { clearDrunk } from './drunk.js';
 import { updateFlatGeluid } from './flatgeluid.js';
 import { playLiftGeluid } from './audio.js';
 import { getStartwoning, startwoningOf } from './startwoning.js';
-import { sfxEvent } from './sfx/haken.js';
-import { newHallLifts, tickHallLifts, wireLiftHall, applyHallLifts } from './liftportaal3d.js';
+import { newHallLifts, tickHallLifts, wireLiftHall, applyHallLifts, liftGeluiden } from './liftportaal3d.js';
 import { buildHomeExterior3D, buildGarageShell, buildHomeDressing, setGarageCutaway, setGarageDoor, disposeHomeExterior, buildLowerTower3D, buildFlat3D, applyWoonPalet, setFlatFacade, setFlatWalls, buildSafehouseMarker3D } from './home3d.js';
 import { gastPandVrij } from './safehuisplek.js';
 import { inPassage } from './passages.js';
@@ -1562,12 +1561,9 @@ function keepInFlat(dt, w) {
   setFlatWalls(inside.flatMesh, camLocal, toFlat(p.x, p.y), dt);
   if (inside.lifts) {
     const lp = toFlat(p.x, p.y);
-    // #1651: de bel en de deuren van de lift (elevator_ding, elevator_doors); lokaal, de hal is van de speler die er staat; de rest (deur dicht, motor) blijft de toon van audio.js
-    for (const e of tickHallLifts(inside.lifts, dt, { x: lp.lx, z: lp.lz })) {
-      if (e.event === 'ding') sfxEvent(w, 'elevator_ding', p.x, p.y);
-      else if (e.event === 'deur_open') sfxEvent(w, 'elevator_doors', p.x, p.y);
-      else playLiftGeluid(e.event);
-    }
+    const liftEv = tickHallLifts(inside.lifts, dt, { x: lp.lx, z: lp.lz });
+    if (liftEv.length) { const q = w.audioEvents || (w.audioEvents = []); for (const g of liftGeluiden(liftEv)) if (q.length < 64) q.push({ ...g, x: p.x, y: p.y }); } // lokaal per speler (#1306)
+    for (const e of liftEv) if (e.event === 'motor_start' || e.event === 'motor_stop') playLiftGeluid(e.event); // de motor heeft nog geen opname: de toon van audio.js
     if (inside.liftWired) applyHallLifts(inside.liftWired, inside.lifts);
   }
 }

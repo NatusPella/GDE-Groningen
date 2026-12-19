@@ -39,5 +39,13 @@ const bClosedOpen = b0.position.x;
 h2.B.fase = 'rijdt'; h2.B.from = 5; h2.B.to = 11; h2.B.t = 1; h2.B.duur = 5;
 L.applyHallLifts(w, h2);
 ok(b0.position.x < bClosedOpen && Math.abs(b0.position.x - b0.userData.liftLeaf.x0) < 1e-9, 'rijdende lift B: deuren dicht');
+{
+  const g = L.liftGeluiden([{ lift: 'A', event: 'ding' }, { lift: 'B', event: 'deur_open' }, { lift: 'B', event: 'motor_start' }, { lift: 'A', event: 'deur_dicht' }]);
+  ok(JSON.stringify(g.map((x) => x.name)) === JSON.stringify(['elevator_ding', 'elevator_doors', 'elevator_doors']), 'liftgeluiden: ding en deuren klinken, de motor blijft stil (#1306)');
+  ok(g[0].gain === 1 && g[1].gain < 1 && g.every((x) => x.kind === 'fx'), 'lift A klinkt voller dan lift B');
+  ok(L.liftGeluiden(null).length === 0, 'geen gebeurtenissen, geen geluid');
+  const kaart = (await import('node:fs')).readFileSync(new URL('../game/js/sfx/sfxmap.js', import.meta.url), 'utf8');
+  ok([...new Set(Object.values(L.LIFT_GELUID))].every((name) => kaart.includes(`def('${name}'`)), 'beide geluiden staan in de geluidskaart');
+}
 console.log(`liftportaal_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

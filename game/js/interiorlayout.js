@@ -230,7 +230,7 @@ function shopRecipe(p, sub) {
         // the stylist behind the chair, the customer in it (round 4): both stay in their place and do their thing
         if (ch && p.rnd() < 0.85) { p.npcAt('kapper', ch.u + 0.75, ch.v - 0.5, FACE.W, 'stand'); p.npcAt('knipklant', ch.u, ch.v, FACE.W, 'sit'); }
       }
-      p.add('sink', H.u1 - 0.5, H.v1 - 1.2, 0.6, 0.5, FACE.W, { h: 0.9 });
+      for (const v of [H.v1 - 1.2, H.v1 - 2.4, H.v1 - 3.6, H.v0 + 2.6]) if (p.add('sink', H.u1 - 0.5, v, 0.6, 0.5, FACE.W, { h: 0.9 })) break; // een lift- of trapkern in de hoek (19-12) neemt de achterste plek: dan iets naar voren (interiorminimum.js)
       const wb = p.add('bench', H.u1 - 0.45, H.v0 + 2.6, 1.6, 0.5, FACE.W, { h: 0.45 });
       if (wb && p.chance(0.8)) p.npcAt('klant', wb.u, wb.v, FACE.W, 'sit'); // someone waits for a turn
     } else if (sub === 'bloemist') {
@@ -271,8 +271,12 @@ function shopRecipe(p, sub) {
     }
     const wareFrom = H.v0 + (counter ? cl + 2.0 : 1.6);
     if (sub === 'kleding') {
-      const cabin = p.add('cabin', sideLeft ? H.u1 - 0.7 : H.u0 + 0.7, H.v1 - 1.2, 1.2, 1.2, sideLeft ? FACE.W : FACE.E, { h: 2.2, color: T.accent, tag: 'paskamer' });
-      if (cabin) p.useAt('passen', cabin.u + (sideLeft ? -1.1 : 1.1), cabin.v, 1.2, { face: sideLeft ? FACE.E : FACE.W, target: sub });
+      let cabin = null, cabinLeft = sideLeft; // een lift- of trapkern in de hoek (19-12) neemt de achterste plek: dan iets naar voren of aan de andere wand (interiorminimum.js)
+      cabin: for (const v of [H.v1 - 1.2, H.v1 - 2.6, H.v1 - 4.0]) for (const left of [sideLeft, !sideLeft]) {
+        cabin = p.add('cabin', left ? H.u1 - 0.7 : H.u0 + 0.7, v, 1.2, 1.2, left ? FACE.W : FACE.E, { h: 2.2, color: T.accent, tag: 'paskamer' });
+        if (cabin) { cabinLeft = left; break cabin; }
+      }
+      if (cabin) p.useAt('passen', cabin.u + (cabinLeft ? -1.1 : 1.1), cabin.v, 1.2, { face: cabinLeft ? FACE.E : FACE.W, target: sub });
     }
     if (sub === 'elektronica') p.run(H, 'back', 'tvwall', 1.4, 0.15, H.u0 + 0.5, H.u1 - 0.5, { h: 1.0, y0: 1.5, solid: false, color: T.accent });
     const skipS = big ? 0.5 : 0.08; // r8: a shop hall of 20 m and more keeps within the triangle budget (12.000): a few gaps in the shelf runs
@@ -284,11 +288,17 @@ function shopRecipe(p, sub) {
       for (let i = 0; i < 3; i++) p.add('trolley', (sideLeft ? H.u1 - 0.7 : H.u0 + 0.7), H.v0 + 0.9 + i * 0.1, 0.5, 0.9, FACE.DOOR, { h: 1.0, solid: true });
     }
     if (sub === 'kleding') {
-      p.add('mirror', sideLeft ? H.u1 - 0.06 : H.u0 + 0.06, H.v1 - 2.6, 0.9, 0.06, sideLeft ? FACE.W : FACE.E, { h: 1.7, y0: 0.2, solid: false });
+      // een pashokspiegel moet er altijd zijn (interiorminimum.js): past hij niet bij de achterste plek, dan op een andere plek langs een zijwand
+      mirror: for (const v of [H.v1 - 2.6, H.v1 - 4.0, H.v0 + 3.0, H.v1 - 5.4, H.v0 + 4.4]) for (const left of [sideLeft, !sideLeft]) {
+        if (p.add('mirror', left ? H.u1 - 0.06 : H.u0 + 0.06, v, 0.9, 0.06, left ? FACE.W : FACE.E, { h: 1.7, y0: 0.2, solid: false })) break mirror;
+      }
     }
     if (sub === 'fietsen') {
       for (let v = H.v0 + 3; v < H.v1 - 1.2; v += 1.1) p.add('bike', sideLeft ? H.u1 - 0.45 : H.u0 + 0.45, v, 1.7, 0.6, sideLeft ? FACE.W : FACE.E, { h: 1.0, color: T.accent });
-      p.add('workbench', H.u0 + W / 2, H.v1 - 0.5, 2.2, 0.7, FACE.DOOR, { h: 1.0 });
+      // de werkbank staat achterin; zit daar de plank, dan langs de zijwand tegenover de fietsen (interiorminimum.js)
+      if (!p.add('workbench', H.u0 + W / 2, H.v1 - 0.5, 2.2, 0.7, FACE.DOOR, { h: 1.0 })) {
+        for (const v of [H.v1 - 2.0, H.v1 - 3.4, H.v0 + 3.0]) if (p.add('workbench', sideLeft ? H.u0 + 0.5 : H.u1 - 0.5, v, 2.2, 0.7, sideLeft ? FACE.E : FACE.W, { h: 1.0 })) break;
+      }
     }
     // islands (the shop table of winkelkit: island [w, h]) in rows down the middle
     const iw = (T.island[0] || 0) * (0.85 + p.rnd() * 0.3), ih = T.island[1] || 0;

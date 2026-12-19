@@ -34,6 +34,7 @@ import { buildGebouwdetail, buildingDetailOn, buildingDetailLevel, roofRecord } 
 // (party walls) get none, so terraces show their fronts and gables instead.
 
 import { LEVEL_HEIGHT } from './worldscale.js';
+import { gootPlan, pijpKant, erkerPlan } from './gevelextras.js';
 const TOWER_HEIGHT = 95;
 const HOUSEBOAT_MAX_DEPTH = 4.2, HOUSEBOAT_MIN_DEPTH = 2.6;
 // Houseboats are built from y=0 like any building, then the whole group is
@@ -565,6 +566,19 @@ function addWindow(B, e, c, w, y0, y1, S, seed) {
   return paneKey(hash2(seed * 1.31, y0 * 7.7 + c), y0 < 2 ? PANE_GROUND : PANE_HOME, w, y1 - y0);
 }
 
+// Een erker (#1353): een uitgebouwd raam van de begane grond, 55 cm voor de gevel, met een eigen dakje, een kozijn en een glasvlak.
+// De lagen liggen minstens 2 cm uit elkaar (de zfight_klein_test bewaakt dat): kozijn +2 cm, glas +5 cm, roeden +8 cm.
+function addErker(B, e, c, E, y0, y1, S, wallHex, seed) {
+  const hw = E.hw, uit = E.uit, yb = Math.max(0.45, y0 - 0.3), yt = y1 + 0.3;
+  wallBox(B, e, c - hw, c + hw, yb, yt, 0, uit, shade(wallHex, 0.97), G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES | FACE_BOTTOM);
+  wallQuad(B, e, c - hw + 0.12, c + hw - 0.12, yb + 0.15, yt - 0.15, uit + 0.02, S.frame);
+  const glass = GLASS_TONES[Math.floor(hash2(seed, y0 * 3.1) * GLASS_TONES.length)];
+  wallQuad(B, e, c - hw + 0.2, c + hw - 0.2, yb + 0.22, yt - 0.22, uit + 0.05, glass, G_GLASS, edgePaneUV(e, hash2(seed * 1.31, y0 * 7.7 + c), PANE_GROUND, 2 * hw - 0.4, yt - yb - 0.44));
+  for (const k of [-1 / 3, 1 / 3]) wallQuad(B, e, c + k * (hw - 0.2) * 2 - 0.025, c + k * (hw - 0.2) * 2 + 0.025, yb + 0.22, yt - 0.22, uit + 0.08, S.frame);
+  wallBox(B, e, c - hw - 0.05, c + hw + 0.05, yb - 0.07, yb, 0, uit + 0.08, S.sill, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
+  wallBox(B, e, c - hw - 0.06, c + hw + 0.06, yt, yt + 0.07, 0, uit + 0.1, S.fascia, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
+}
+
 function addDoor(B, e, c, w, S, opts = {}) {
   const h = opts.h ?? 2.2;
   const f = 0.08;
@@ -617,7 +631,7 @@ function addKraam(B, e, s0, s1, top, seed) {
   wallBox(B, e, a0, a1, 0, 1.0, 0.1, 0.75, WOOD, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
   wallBox(B, e, a0 - 0.05, a1 + 0.05, 1.0, 1.06, 0.05, 0.85, 0xb08a5c, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
   const nb = Math.max(2, Math.round((a1 - a0) / 0.3)), bw = (a1 - a0) / nb;
-  for (let i = 0; i < nb; i++) wallQuad(B, e, a0 + i * bw, a0 + (i + 1) * bw, 0.05, 0.9, 0.76, i % 2 ? CREAM : RED);
+  for (let i = 0; i < nb; i++) wallQuad(B, e, a0 + i * bw, a0 + (i + 1) * bw, 0.05, 0.9, 0.78, i % 2 ? CREAM : RED);
   const strips = Math.max(2, Math.round((a1 - a0) / 0.4)), sw = (a1 - a0) / strips;
   const up = [e.nx * 0.5, 1, e.ny * 0.5];
   for (let i = 0; i < strips; i++) {
@@ -817,6 +831,26 @@ function addPitchedRoof(B, R, baseY, H, S, opts) {
       } else {
         B.triOut(R.P(a, R.c0, baseY), R.P(a, R.c1, baseY), R.P(a, R.cMid, topY), [R.A[0] * sgn, 0, R.A[2] * sgn], S.wall, G_WALL);
       }
+    }
+  }
+
+  if (opts.goot) {
+    // dakgoot langs de twee lange dakranden (hij hangt tegen de fascia, 1,5 cm van het vlak) en een regenpijp met een elleboog naar de muur (#1353)
+    const gt = opts.goot, ryG = Math.atan2(-R.A[2], R.A[0]);
+    for (const side of [-1, 1]) {
+      const cE = side < 0 ? R.c0 - ov : R.c1 + ov;
+      const cG = cE + side * (0.015 + gt.d / 2), len = a1 - a0 - 0.1;
+      if (len < 1) continue;
+      const g = R.P((a0 + a1) / 2, cG, yE - 0.05);
+      B.box(g[0], g[1], g[2], len, gt.h, gt.d, gt.color, G_DETAIL, 0, ryG, 0);
+    }
+    if (opts.pijp) {
+      const side = opts.pijp.side, kant = opts.pijp.kant;
+      const aP = kant < 0 ? R.a0 + 0.12 : R.a1 - 0.12, cW = side < 0 ? R.c0 - gt.pijp / 2 - 0.005 : R.c1 + gt.pijp / 2 + 0.005;
+      const yTop = yE - 0.12, p = R.P(aP, cW, yTop / 2);
+      B.box(p[0], p[1], p[2], gt.pijp, yTop, gt.pijp, gt.pijpColor, G_DETAIL, 0, ryG, 0);
+      const cE = side < 0 ? R.c0 - ov : R.c1 + ov, elb = R.P(aP, (cW + cE + side * gt.d / 2) / 2, yTop + 0.03);
+      B.box(elb[0], elb[1], elb[2], gt.pijp, gt.pijp * 0.8, Math.abs(cE + side * gt.d / 2 - cW) + gt.pijp, gt.pijpColor, G_DETAIL, 0, ryG, 0);
     }
   }
 
@@ -1055,8 +1089,8 @@ function addFlatRoofDetail(B, b, edges, open, depth, floorCount, archetype, wall
       const [x, z] = toW(am, q.c);
       B.geo(new THREE.BoxGeometry(len, 0.05, 1.0), composeMatrix(x, depth + 0.4, z, tilt, ry, 0, 1, 1, 1, 'YXZ'), 0x1d2940, G_DETAIL);
       const lo = Math.sign(tilt) * 0.38;
-      rbox(am, q.c + lo, yb, len, 0.33, 0.06, 0x9a9ea2);
-      rbox(am, q.c - lo, yb, len, 0.55, 0.06, 0x9a9ea2);
+      rbox(am, q.c + lo, yb, len - 0.04, 0.33, 0.06, 0x9a9ea2); // 2 cm korter dan het paneel: de kopvlakken liggen niet in hetzelfde vlak (#917)
+      rbox(am, q.c - lo, yb, len - 0.04, 0.55, 0.06, 0x9a9ea2);
       placed.push([am - len / 2, am + len / 2, q.c - 0.55, q.c + 0.55]);
     }
   }
@@ -1120,8 +1154,8 @@ function addFlatRoofDetail(B, b, edges, open, depth, floorCount, archetype, wall
 
   const nDrain = A > 40 ? 2 : 1;
   for (let i = 0; i < nDrain; i++) {
-    const s = spot(0.15, 0.15, 0.55, 0.3, placed, 4);
-    if (s) rbox(s.a, s.c, yb, 0.3, 0.13, 0.3, 0x2f3033);
+    const s = spot(0.15, 0.15, rail ? m + 0.1 : 0.55, 0.3, placed, 4); // buiten de reling (#917)
+    if (s) rbox(s.a, s.c, yb, 0.3, 0.23, 0.3, 0x2f3033); // bovenkant op +18 cm: boven alle dakvlekken (+4,5 tot +15 cm), geen gedeeld vlak (#917)
   }
 
   if (huge) {
@@ -1251,6 +1285,9 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     if (w < 0.45) continue;
     const doorHere = e === mainEdge && !shopEdge && !houseboat;
     const doorBay = e === mainEdge && placeC != null ? Math.max(0, Math.min(n - 1, Math.floor(placeC / bw))) : doorWide ? Math.floor(n / 2) : (r(13) < 0.5 ? 0 : n - 1);
+    // een erker in de straatgevel van een woning van voor 1945 (gevelextras.js, #1353)
+    const erker = e === mainEdge && !shopEdge && !houseboat && !industrial
+      ? erkerPlan({ era, archetype, hist: !!hist, n, doorBay, bw, w, floorH, floorCount, shop: false, party: e.party, r: r(45) }) : null;
     for (let f = 0; f < floorCount; f++) {
       if (f === 0 && e === shopEdge) continue;
       if (industrial && f < floorCount - 1 && floorCount > 1) continue;
@@ -1270,6 +1307,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
           }
           continue;
         }
+        if (erker && f === 0 && i === erker.bay) { addErker(B, e, c, erker, y0, y1, S, wallHex, seed + i * 7.7); b.erker = { ax: e.ax, ay: e.ay, tx: e.tx, ty: e.ty, nx: e.nx, ny: e.ny, c, hw: erker.hw, uit: erker.uit }; windows++; continue; }
         if (windows >= maxWindows) continue;
         if (industrial) {
           wallQuad(B, e, c - w, c + w, y0, y0 + 0.7, 0.03, GLASS_TONES[2], G_GLASS, edgePaneUV(e, 0.3 + hash2(seed + c, y0) * 0.7, PANE_OFFICE, 2 * w, 0.7));
@@ -1388,6 +1426,13 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
         }
       }
       opts.dormers = opts.dormers.filter((d) => d.w > 1.1);
+    }
+    // dakgoot per bouwperiode; de regenpijp op een open zijde aan een kopse kant (#1353)
+    const goot = roofKind === 'pitched' ? gootPlan({ era, archetype, hist: !!hist }) : null;
+    if (goot) {
+      opts.goot = goot;
+      const side = [-1, 1].find((sd) => sideOpen(edges, [R.C[0] * sd, 0, R.C[2] * sd], R.len * 0.6));
+      if (side) opts.pijp = { side, kant: pijpKant(r(44)) };
     }
     addPitchedRoof(B, R, depth, H, S, opts);
     if (rec) rec.roof = roofRecord(R, depth, H, opts);
