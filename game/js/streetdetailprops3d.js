@@ -378,6 +378,18 @@ function parkeerautomaat() {
   return B.build();
 }
 
+// Wegwijzer (paddenstoel): paal met een lage gewelfde kop, rood-witte rand en twee gele plaatsnaamvelden; verzonnen, zonder merk of embleem. Voorkant +x.
+function wegwijzer() {
+  const B = new GeoBuilder(1);
+  B.geo(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 8), composeMatrix(0, 0.75, 0), 0x6f7378);               // paal
+  B.geo(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 8), composeMatrix(0, 0.03, 0), 0x55585c);                // voet
+  B.geo(new THREE.CylinderGeometry(0.34, 0.45, 0.12, 12), composeMatrix(0, 1.62, 0), 0xe9e6dc);             // kop
+  B.geo(new THREE.CylinderGeometry(0.2, 0.34, 0.1, 12), composeMatrix(0, 1.73, 0), 0xb8352b);               // gewelfde bovenkant, rood
+  B.geo(new THREE.CylinderGeometry(0.1, 0.2, 0.07, 12), composeMatrix(0, 1.81, 0), 0xe9e6dc);               // top, wit
+  for (const z of [-0.15, 0.15]) B.box(0.4, 1.62, z, 0.02, 0.08, 0.26, 0xe5c34a);                           // plaatsnaamvelden
+  return B.build();
+}
+
 export const STREETDETAIL_MAKERS = {
   klikogrijs: () => kliko(0x6f7378, 0x585c61),
   klikogroen: () => kliko(0x3f6a3a, 0x2f5230),
@@ -385,5 +397,5 @@ export const STREETDETAIL_MAKERS = {
   fietszwart: () => fiets(0x25282b, true),
   fietsrood: () => fiets(0x9c2f27, false),
   fietsblauw: () => fiets(0x2c4f7c, false),
-  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat,
+  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat, wegwijzer,
 };

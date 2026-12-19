@@ -169,6 +169,18 @@ ok(items.length / huizen <= 14, 'hoogstens 14 items per woonhuis gemiddeld', (it
   ok(JSON.stringify(maak('residential', bebouwd)) === JSON.stringify(wijk), 'zelfde invoer, zelfde laadpalen');
 }
 
+// wegwijzer-paddenstoelen (#1694): alleen langs doorgaande wegen buiten de bebouwing, niet op de rijbaan, deterministisch
+{
+  const bebouwd = []; for (let i = 0; i < 14; i++) for (const yy of [118, 82]) bebouwd.push({ pts: rect(80 + i * 60, yy, 50, 12), h: 8, bounds: null });
+  const maak = (type, gebouwen) => detailForTile({ x0: 0, y0: 0, size: 2000, roads: [{ pts: line(50, 1950, 100), type, cat: 'normal', width: 6 }], buildings: gebouwen, water: [], rails: [] });
+  const land = maak('tertiary', []), stad = maak('tertiary', bebouwd), wijk = maak('residential', []);
+  ok(land.filter((it) => it.k === 'wegwijzer').length >= 2, 'een doorgaande landweg krijgt wegwijzers', kinds(land).wegwijzer);
+  ok(stad.filter((it) => it.k === 'wegwijzer' && it.x < 880).length === 0, 'geen wegwijzer tussen de bebouwing');
+  ok(wijk.filter((it) => it.k === 'wegwijzer').length === 0, 'een woonstraat krijgt geen wegwijzer');
+  ok(land.filter((it) => it.k === 'wegwijzer').every((it) => Math.abs(it.y - 100) > 3.2), 'wegwijzer nooit op de rijbaan');
+  ok(JSON.stringify(maak('tertiary', [])) === JSON.stringify(land), 'zelfde invoer, zelfde wegwijzers');
+}
+
 // een lege tegel en een tegel zonder straat geven niets en geen fout
 ok(detailForTile({ x0: 5000, y0: 5000 }).length === 0, 'een lege tegel geeft niets');
 ok(run({ roads: [], buildings: m.buildings, water: [], rails: [] }).filter((it) => !it.k.startsWith('hooi')).length === 0, 'zonder straten geen voortuinen');

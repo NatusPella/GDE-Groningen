@@ -24,13 +24,13 @@ import { boxOf } from './tileplace.js';
 import { pointInPolygon, polygonBounds } from './util.js';
 import { mulberry32 } from './rng.js';
 
-export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer', 'laadpaal', 'parkeerautomaat'];
+export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer', 'laadpaal', 'parkeerautomaat', 'wegwijzer'];
 export const DETAIL_RULES = {
   houseMin: 25, houseMax: 450, houseLevels: 3, flatMin: 450, yardMin: 180, yardMax: 1500,
   sidewalk: 1.7,            // m tussen het hekje en de rand van de weg
   gardenMax: 6,             // m diepte van een voortuin
   streetReach: 16,          // m van de gevel tot de hartlijn van de straat
-  cabinetEvery: 95, chargerEvery: 120, meterEvery: 90, verge: 52, ditchRiet: 11,
+  cabinetEvery: 95, chargerEvery: 120, meterEvery: 90, signEvery: 420, verge: 52, ditchRiet: 11,
 };
 const KINDS = new Map(DETAIL_KINDS.map((k, i) => [k, i + 1]));
 const STREET_TYPES = new Set(['residential', 'living_street', 'unclassified', 'tertiary', 'secondary', 'primary']);
@@ -441,6 +441,24 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
           if (clear(px, py, { house: 1.0, road: 0.5 }) && !taken(px, py, 2.5)) { put({ k: thuis ? 'laadpaal' : 'parkeerautomaat', x: px, y: py, a: Math.atan2(-side * ux, side * uy) }); claim(px, py); }
         }
         tot += L;
+      }
+    }
+    // wegwijzer-paddenstoelen langs doorgaande wegen buiten de bebouwing (#1694); eigen rng, zodat de rest niet verschuift
+    if (r.type === 'secondary' || r.type === 'tertiary') {
+      const rw = mulberry32(seedOf(P[0][0], P[0][1], 12));
+      let nextW = R.signEvery * (0.3 + rw() * 0.7), totW = 0;
+      for (let i = 0; i < P.length - 1; i++) {
+        const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+        if (L < 0.5) continue;
+        const ux = (P[i + 1][0] - P[i][0]) / L, uy = (P[i + 1][1] - P[i][1]) / L;
+        while (totW + L > nextW) {
+          const t = nextW - totW, x = P[i][0] + ux * t, y = P[i][1] + uy * t, side = rw() < 0.5 ? -1 : 1;
+          nextW += R.signEvery * (0.8 + rw() * 0.5);
+          if (buildingGap(x, y, 40) < 40) continue;
+          const off = hw + 1.6, px = x - uy * side * off, py = y + ux * side * off;
+          if (clear(px, py, { house: 2, road: 0.8 }) && !taken(px, py, 2.5)) { put({ k: 'wegwijzer', x: px, y: py, a: Math.atan2(-side * ux, side * uy) }); claim(px, py); }
+        }
+        totW += L;
       }
     }
     // borden aan de uiteinden van een woonstraat (zone 30) en op zijwegen (voorrang)

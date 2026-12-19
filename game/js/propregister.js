@@ -297,6 +297,10 @@ export const PROP_REGISTER = {
     nl: 'Parkeerautomaat', bouwer: 'parkeerautomaat', gebruik: ['buiten'],
     norm: { tris: [150, 320], kleuren: 9, maat: [0.4, 1.72, 0.36], eisen: ['blauwe zuil met kap en zonnepaneeltje', 'scherm en toetsenblok', 'muntsleuf en uitgifteklep', 'tarievenplaatje'] },
   },
+  wegwijzer: {
+    nl: 'Wegwijzer (paddenstoel)', bouwer: 'wegwijzer', gebruik: ['buiten'],
+    norm: { tris: [100, 260], kleuren: 5, maat: [0.9, 1.9, 0.9], eisen: ['ronde paal met voet', 'platte gewelfde kop als paddenstoel', 'rand in rood en wit', 'verzonnen plaatsnaamvelden zonder merk'] },
+  },
   huisnummer: {
     nl: 'Huisnummerpaaltje', bouwer: 'huisnummer', gebruik: ['buiten'],
     norm: { tris: [50, 110], kleuren: 3, maat: [0.07, 1.19, 0.26], eisen: ['laag stalen paaltje', 'blauw veld met witte rand', 'twee cijferbalken'] },
