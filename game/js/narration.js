@@ -29,3 +29,9 @@ export function createNarrator({ gap = NARRATION_GAP, maxQueue = 4 } = {}) {
     clear() { queue.length = 0; lastAt = -Infinity; },
   };
 }
+
+// #1656: met Schermnarratie aan spreekt alleen het eigen narratiegebied (doel, gezondheid, politie, plaats). De vaste HUD-regio's
+// (voertuignaam, plaats, doel, muziek, kaartsignaal) zijn dan stil, anders las de schermlezer het doel twee keer voor. Zonder
+// narratie blijven ze beleefd voorlezen zoals altijd. 'assertive' en 'polite' van een regio die er zelf voor kiest blijven bewust buiten dit.
+export const NARRATION_REGION_BASE = 'polite';
+export const liveVoorRegio = (narrationOn) => (narrationOn ? 'off' : NARRATION_REGION_BASE);

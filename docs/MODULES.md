@@ -769,7 +769,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | heliplan.js | 390 | The flight plan of a heli run (helirun.js) as plain data and math, so a Node test (scripts/heli_sim.mjs) can fly it with the real flight model (heliflight.js... |
 | heliringrules.js | 78 | Samen spelen (#1586, #443): de heli-ringtocht tegen elkaar. |
 | heliringwedstrijd.js | 286 | De heli-ringtocht tegen elkaar (#1586, #443): een baanwedstrijd (soort 'baan', coopwedstrijdbaan.js) boven Stad. |
-| helirun.js | 1219 | - |
+| helirun.js | 1220 | - |
 | helispawn.js | 28 | Vrije-ruimte-check voor de heli van de heli-missie (#166). |
 | heliwerk.js | 103 | Werk in de lucht (golf 4, g4): de vijf opdrachten van de loopbaan Lucht (ambulancevlucht, rondvlucht, luchtfoto, spandoek, proefvlucht) telden alle zes dezel... |
 | helpoverview.js | 96 | Hulpoverzicht (#201): the "Hulp" tab under Besturing in the pause menu. |
@@ -816,7 +816,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
-| hud_panel.js | 4032 | - |
+| hud_panel.js | 4042 | - |
 | hudbus.js | 386 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
@@ -1160,7 +1160,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | musicpick.js | 158 | Which record the radio plays next (audio.js). |
 | musicwatch.js | 53 | Watchdog for the radio (audio.js watchdog(), every ~2 s): music that should be playing but is not gets a nudge, then the next record. |
 | namecard.js | 86 | Trailer-style name cards: the first time someone turns up, their name in big Bebas letters with one dry line under it (storyarc.js CHARACTERS), bottom centre... |
-| narration.js | 32 | Schermnarratie (#802): een klein, begrensd spraakkanaal voor statuswijzigingen in de HUD. |
+| narration.js | 38 | Schermnarratie (#802): een klein, begrensd spraakkanaal voor statuswijzigingen in de HUD. |
 | narrative.js | 142 | One scheduler for everything that tells the story or asks for the player's eyes, so they come one after the other instead of on top of each other or of a cut... |
 | navgraph.js | 71 | The route graph (docs/PROVINCIE-PLAN.md 2.16, 2.23). |
 | navpijl.js | 313 | De doelmarkering aan de rand van de minimap (#1078; docs/MINIMAP-PIJLEN-21-11.md), compact (ronde 4): de minimale set. |
@@ -1286,7 +1286,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathgraphbuild.js | 186 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
-| pausemenu.js | 3403 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
+| pausemenu.js | 3405 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
@@ -1591,8 +1591,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
-| settings.js | 557 | Player settings, persisted per browser. |
-| settingsrules.js | 156 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
+| settings.js | 562 | Player settings, persisted per browser. |
+| settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
 | sfx/ambience.js | 778 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |
@@ -1951,8 +1951,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | todokan.js | 9 | Te doen: een kan-stap (het verhaal gaat ook zonder door, #1460) herkenbaar als vrij, met "Als je wilt:" voor de titel (#1620). |
 | todotijd.js | 11 | Het tijdstreepje van Te doen (designsysteem, #980): een lopend evenement laat zien hoeveel van zijn tijd nog over is, wat nog moet beginnen zegt vanaf wanneer. |
 | todoui.js | 839 | The pause menu's Overzicht and Te doen sections (pausemenu.js owns the shell, keys and focus; this renders their content and handles their clicks). |
-| touch.js | 557 | Touch controls for phones and tablets: a floating stick on the left half, camera swipes on the right half and buttons for the situation. |
-| touchlogic.js | 515 | Touch controls, the pure part (touch.js has the DOM): detecting a touch device, the virtual stick, camera swipes and which on-screen buttons a situation gets. |
+| touch.js | 564 | Touch controls for phones and tablets: a floating stick on the left half, camera swipes on the right half and buttons for the situation. |
+| touchlogic.js | 523 | Touch controls, the pure part (touch.js has the DOM): detecting a touch device, the virtual stick, camera swipes and which on-screen buttons a situation gets. |
 | touchui.js | 13 | #801: op een touchscreen geen toetsnamen in de UI. |
 | towkinematics.js | 36 | Een aanhanger achter een voertuig (#1342): pure kinematica, zonder three of DOM, zodat scripts/towtrailer_test.mjs hem in gewone node kan nalopen. |
 | towtrailer.js | 54 | De aanhanger met de pinautomaat achter het missievoertuig van 'Even pinnen' (#1342). |

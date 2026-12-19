@@ -875,6 +875,8 @@ function settingsHtml() {
       <div class="m-li pm-row">${rowName('Controller testen', 'Welk pad wordt herkend en welke knop doet wat')}<button type="button" class="m-bg" data-pad-test>Testen</button></div>
       <div class="m-gh"><span>Aanraken</span></div>
       ${picker('touchControls', 'Aanraakbediening', [['auto', 'Automatisch'], ['aan', 'Aan'], ['uit', 'Uit']], 'Knoppen op het scherm voor telefoon en tablet; wisselen werkt na een herstart')}
+      ${picker('touchGrootte', 'Grootte van de knoppen', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extra', 'Extra groot']], 'Grotere knoppen voor wie moeilijk raakt')}
+      ${picker('touchDoorzicht', 'Doorzichtigheid van de knoppen', [['normaal', 'Dicht'], ['helder', 'Licht doorzichtig'], ['zacht', 'Sterk doorzichtig']], 'Doorzichtige knoppen houden meer van het beeld vrij')}
       <div class="m-gh"><span>In het spel</span></div>
       ${slider('steerSensitivity', 'Stuurgevoeligheid', 0.5, 1.5, 0.05, 'Hoe fel een voertuig op links en rechts reageert')}
       ${picker('voetbalIndeling', 'Toetsen in de wedstrijd', [['standaard', 'Standaard'], ['klassiek', 'Klassiek (J K L)']], 'Standaard: {F} pass, {E} lang, {SPATIE} schot. Klassiek: J pass, L lang, K schot, U tackle, I wissel. Alleen voor jezelf, ook in Samen spelen')}

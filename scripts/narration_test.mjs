@@ -31,5 +31,9 @@ const herstart = createNarrator({ gap: 5 });
 herstart.push('iets'); herstart.clear();
 ok(herstart.next(100) === null && herstart.size === 0, 'clear() leegt alles');
 
+import { liveVoorRegio } from '../game/js/narration.js';
+ok(liveVoorRegio(true) === 'off', 'narratie aan: vaste regio\'s zwijgen (doel wordt niet dubbel voorgelezen)');
+ok(liveVoorRegio(false) === 'polite', 'narratie uit: regio\'s lezen beleefd voor');
+
 console.log(fails ? `${fails} FAIL` : 'narration_test ok');
 process.exit(fails ? 1 : 0);

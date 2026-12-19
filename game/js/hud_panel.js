@@ -120,7 +120,7 @@ import { getSettings, onSettingsChange } from './settings.js';
 import { physicalKey, keyName } from './controls.js';
 import { controlHint, hintText, hintContext } from './controlhint.js'; // #824: compacte bedieningsregel in de doellijn
 import { createPractice, trackPractice } from './firststeps.js'; // the first-goal line steps aside once the player can move
-import { createNarrator } from './narration.js';
+import { createNarrator, liveVoorRegio } from './narration.js';
 import { heldBack } from './narrative.js';
 import { isPauseMenuOpen, openPauseMenu } from './pausestate.js';
 import { bindMinimapOpen } from './minimaptap.js'; // #985
@@ -167,6 +167,14 @@ let els = null;
 let narration = null;
 const narrator = createNarrator();
 let narrationUntil = 0;
+const liveRegions = []; // #1656: de vaste regio's die zwijgen als de schermnarratie spreekt (syncLiveRegions)
+let liveSynced = null;
+function syncLiveRegions() {
+  const aan = !!getSettings().screenNarration;
+  if (aan === liveSynced) return;
+  liveSynced = aan;
+  for (const el of liveRegions) el.setAttribute('aria-live', liveVoorRegio(aan));
+}
 
 const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z';
 // Phosphor (icons.js): een bestaand <svg> krijgt viewBox 256 en de paden van een betekenisnaam.
@@ -207,6 +215,7 @@ export function initHud(world) {
   root.insertBefore(damage, root.firstChild);
 
   // #802: schermnarratie leest statuswijzigingen voor via een eigen aria-live-regio
+  liveRegions.length = 0; liveSynced = null; // een nieuwe HUD bouwt zijn regio's opnieuw
   narration = document.createElement('div');
   narration.className = 'hud-narration';
   narration.setAttribute('role', 'status');
@@ -236,7 +245,7 @@ export function initHud(world) {
 
   const vehName = document.createElement('div');
   vehName.className = 'hud-vehname';
-  vehName.setAttribute('aria-live', 'polite');
+  vehName.setAttribute('aria-live', 'polite'); liveRegions.push(vehName);
   vehName.innerHTML = '<div class="vn-text"><small></small><b></b></div><svg class="vn-ic" viewBox="0 0 24 24" aria-hidden="true"></svg>';
   root.appendChild(vehName);
 
@@ -255,7 +264,7 @@ export function initHud(world) {
 
   const place = document.createElement('div');
   place.className = 'hud-place';
-  place.setAttribute('aria-live', 'polite');
+  place.setAttribute('aria-live', 'polite'); liveRegions.push(place);
   place.innerHTML = '<div class="pl-kick"><i></i><span></span><i></i></div><b class="pl-name"></b><span class="pl-line"></span><span class="pl-extra"></span>';
   root.appendChild(place);
   // #1415: this element is the one spot for every discovery and place name (sightingnotice.js puts the text in)
@@ -264,7 +273,7 @@ export function initHud(world) {
   // zone G: the objective, one at a time, over the subtitles
   const mission = document.createElement('div');
   mission.className = 'hud-mission';
-  mission.setAttribute('aria-live', 'polite');
+  mission.setAttribute('aria-live', 'polite'); liveRegions.push(mission);
   mission.innerHTML = icoon('doel', { cls: 'hud-obj-icon' }) +
     '<div class="hud-obj-text"><div class="hud-mission-label"></div><div class="hud-mission-progress"></div><div class="hud-obj-keys" aria-label="Besturing" hidden></div><div class="hud-obj-regel" hidden></div></div><span class="hud-obj-dist"></span>';
   zoneB.insertBefore(mission, gps);
@@ -272,7 +281,7 @@ export function initHud(world) {
   // zone E: the radio station (an achievement goes first, hudcards.js)
   const nowPlaying = document.createElement('div');
   nowPlaying.className = 'hud-nowplaying';
-  nowPlaying.setAttribute('aria-live', 'polite');
+  nowPlaying.setAttribute('aria-live', 'polite'); liveRegions.push(nowPlaying);
   nowPlaying.innerHTML = '<span class="np-ic">' + icoon('muziek') + '</span>' +
     '<div><small>G-Music</small><b class="np-title"></b><span class="np-artist"></span></div>';
   root.appendChild(nowPlaying);
@@ -328,7 +337,7 @@ export function initHud(world) {
   const mmSignaal = document.createElement('div');
   mmSignaal.className = 'hud-mm-signaal';
   mmSignaal.setAttribute('role', 'status');
-  mmSignaal.setAttribute('aria-live', 'polite');
+  mmSignaal.setAttribute('aria-live', 'polite'); liveRegions.push(mmSignaal);
   mmSignaal.hidden = true;
   mmSignaal.innerHTML = '<b></b><small></small>';
   root.appendChild(mmSignaal);
@@ -814,6 +823,7 @@ function announce(text) {
 }
 
 function tickNarration() {
+  syncLiveRegions();
   const now = nowS();
   if (narrationUntil && now > narrationUntil) {
     if (narration) narration.textContent = '';
