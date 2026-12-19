@@ -5,7 +5,7 @@
 //
 // Nu: per onderdeel één InstancedMesh voor alle automaten (gedeelde geometrie en materiaal, de verschuiving van het onderdeel zit in de
 // geometrie), de badges als het gedeelde deinende vierkant van bobbadge3d.js (zelfde programma als de horecabadges). Wat er getekend wordt
-// is hetzelfde: dezelfde kasten op dezelfde plek met dezelfde kleur en schaduw (scripts/stationprops_test.mjs vergelijkt het punt voor
+// is hetzelfde: dezelfde kasten op dezelfde plek met dezelfde kleur en schaduw (scripts/ticketmachines_test.mjs vergelijkt het punt voor
 // punt met de oude bouw, scripts/perf/drawequal.mjs). Twee kleine verschillen, bewust: de vloerplaten en de badges worden als één
 // doorzichtig object gesorteerd in plaats van elk apart (ze schrijven geen of weinig diepte en liggen zelden over elkaar), en de badge
 // is een vierkant in de vertexshader in plaats van een THREE.Sprite (zelfde maat, zelfde deining).
@@ -15,7 +15,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { bobBadgeMaterial, tickBadgeTime, BADGE_Y } from './bobbadge3d.js';
 
 export const BADGE_COLOR = '#2d5fa8';
-export const CREAM = '#f2ede0';
+const CREAM = '#f2ede0';
 const BADGE_AT = 2.45; // hoogte van het midden van de badge boven de voet van de automaat
 const BADGE_SIZE = 0.55;
 

@@ -3281,7 +3281,7 @@
    "reden": "Alleen beeld: telt knopen en meshes van de eigen scène voor de prestatiemeting; leest alleen, er reist niets mee."
   },
   {
-   "glob": "stationprops3d",
+   "glob": "ticketmachines3d",
    "reden": "Alleen beeld: de kaartautomaten van de stations als één vaste laag in de eigen scène (vaste wereld, bij elke speler gelijk); de interactie blijft in stationtravel.js en er reist niets mee."
   },
   {

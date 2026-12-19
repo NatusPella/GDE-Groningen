@@ -34,7 +34,7 @@ import { ticketRitOptie } from './stationticketrit.js';
 import { dsWereld } from './worldpalette.js';
 import { onReset } from './lifecycle.js';
 import { perfOff } from './devflags.js';
-import { BADGE_COLOR, drawTrainGlyph, badgeCanvas, buildMachine, machineSpot, buildMachineLayer } from './stationprops3d.js'; // de kaartautomaten als één laag (#1460)
+import { BADGE_COLOR, drawTrainGlyph, badgeCanvas, buildMachine, machineSpot, buildMachineLayer } from './ticketmachines3d.js'; // de kaartautomaten als één laag (#1460)
 
 // Fast travel by train between the on-map stations (map.stations): a ticket
 // machine at each, a small menu, a short skippable ride cinematic.
@@ -488,7 +488,7 @@ export function initStationTravel(w) {
   const defs = (w.map.stations || []).concat((w.map.countryStations || []).map((d) => ({ ...d, country: true })));
   machineSpots.length = 0;
   stations = defs.map((d) => placeStation(w.map, d, scene)).filter(Boolean);
-  // de automaten: één laag voor alle stations (stationprops3d.js); ?perfoff=stationlaag de oude losse groepen
+  // de automaten: één laag voor alle stations (ticketmachines3d.js); ?perfoff=stationlaag de oude losse groepen
   if (machineLayer && machineLayer.parent) machineLayer.parent.remove(machineLayer);
   machineLayer = null;
   if (perfOff('stationlaag')) for (const o of machineSpots) scene.add(buildMachine(o.position.x, o.position.z, Math.PI / 2 - o.rotation.y, o.position.y));

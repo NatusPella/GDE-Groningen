@@ -1,11 +1,11 @@
-// De kaartautomaten als één laag (stationprops3d.js, v077 #1460): dezelfde kasten en vloerplaten op dezelfde plek, met dezelfde kleur en
+// De kaartautomaten als één laag (ticketmachines3d.js, v077 #1460): dezelfde kasten en vloerplaten op dezelfde plek, met dezelfde kleur en
 // schaduw als de oude losse groepen (punt voor punt, scripts/perf/drawequal.mjs), de badges op dezelfde plek en maat, en veel minder
 // knopen, meshes en tekenaanroepen. Deterministisch, zonder GPU.
-//   node scripts/stationprops_test.mjs
+//   node scripts/ticketmachines_test.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
 const THREE = await import('three');
-const SP = await import('../game/js/stationprops3d.js');
+const SP = await import('../game/js/ticketmachines3d.js');
 const { flattenDraws, compareDraws, drawStats } = await import('./perf/drawequal.mjs');
 const { bobBadgeMaterial, BADGE_Y } = await import('../game/js/bobbadge3d.js');
 const limits = JSON.parse(fs.readFileSync(new URL('./perf/scenebudget_limits.json', import.meta.url), 'utf8'));
@@ -81,5 +81,5 @@ if (L) {
   ok(/perfOff\('stationlaag'\)[^\n]*buildMachine\(/.test(src) && /buildMachineLayer\(machineSpots\)/.test(src), 'stationtravel.js: laag standaard, oude bouw achter ?perfoff=stationlaag');
   ok(!/scene\.add\(buildMachine\(s\./.test(src), 'geen losse automaat meer per station');
 }
-console.log(`stationprops_test: ${n - bad}/${n} ok`);
+console.log(`ticketmachines_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

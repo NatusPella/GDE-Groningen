@@ -1802,7 +1802,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | stationlife.js | 218 | Stationsleven (#198, #14): het vertrekbord, de omroep en de perrondrukte van het station bij de speler, uit dienstregeling.js. |
 | stationlife3d.js | 74 | Reizigers op het perron (#198): zoveel als stationlife.js drukte meldt, alleen bij het station bij de speler. |
 | stationperronmateriaal.js | 67 | Het materiaal van een perronvloer (#502). |
-| stationprops3d.js | 177 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |
 | stationticketrit.js | 41 | Kwaliteitsronde 0.70 (S11b, #926, #1478): het kaartje uit de kaartautomaat is een echte 3D-rit (reisrit3d.js), net als "Reis erheen" op de kaart, in plaats v... |
 | stationtravel.js | 1110 | Fast travel by train between the on-map stations (map.stations): a ticket machine at each, a small menu, a short skippable ride cinematic. |
 | steerscale.js | 11 | Stuurinvoer van de speler geschaald door de instelling 'steerSensitivity' (#801): puur, zodat scripts/steerscale_test.mjs het kan controleren. |
@@ -1922,6 +1921,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | throwables.js | 438 | Things the player lets fly that are not bullets: the waterpistool's spray, a thrown (or, crouching, placed) carbidbus with its fuse and big bang, and firewor... |
 | thuis3d.js | 494 | The real look of Tammo and Tessa's two homes, as models for the buildings home.js tags (b.model): - House of Groningen and Atlas, Pleiadenlaan / Dierenriemst... |
 | tickbudget.js | 11 | Kleine, pure tijdpoort voor werk dat niet elke frame hoeft (politie-scans, Ommeland-solids). |
+| ticketmachines3d.js | 177 | De kaartautomaten van de stations en haltes als één laag (v077, #1460). |
 | tilecache.js | 36 | Gericht verversen van een cache per kaarttegel (24-11). |
 | tilefocus.js | 48 | Where the tile streamer looks (main.js frameBody -> map.follow). |
 | tilegreenery.js | 167 | Bomen en heggen van een tegel die op de rijbaan zouden staan (#508). |

@@ -26,7 +26,7 @@
  "lagen": {
   "note": "Grenzen per samengevoegde of geïnstancede laag, gekeurd door de eigen test op een vaste opstelling (deterministisch, zonder GPU).",
   "stationMachines": {
-   "opstelling": "190 kaartautomaten (scripts/stationprops_test.mjs)",
+   "opstelling": "190 kaartautomaten (scripts/ticketmachines_test.mjs)",
    "knopen": 12,
    "meshes": 7,
    "tekenaanroepen": 7,

@@ -11,7 +11,7 @@ const { buildVehicleMesh } = await import('../game/js/models3d_vehicles.js');
 const { VOERTUIG_REGISTER } = await import('../game/js/propregister.js');
 const { programCensus, mergeCensus, programKey } = await import('./perf/programkeys.mjs');
 const M = await import('../game/js/modularpeople.js');
-const SP = await import('../game/js/stationprops3d.js');
+const SP = await import('../game/js/ticketmachines3d.js');
 const { bobBadgeMaterial } = await import('../game/js/bobbadge3d.js');
 const limits = JSON.parse(fs.readFileSync(new URL('./perf/scenebudget_limits.json', import.meta.url), 'utf8')).programmas;
 
