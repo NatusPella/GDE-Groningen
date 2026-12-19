@@ -12,6 +12,8 @@ import { snapHz } from './snaprem.js';
 import { snapshotStap } from './voorspelling.js';
 import { wachtwoordGelijk } from './wachtwoordrem.js';
 
+const HERVAT_BEHOUD = new Set(['beloning']); // betrouwbare berichten die een hervatting (nieuw tijdperk, lege wachtrij) overleven
+
 export const SNAP_HZ = 20;
 export const INPUT_HZ = 30;
 export const EXTRA_HZ = 5;       // voetgangers, dieren, lichten: traag veranderend, dus een kwart van het snapshottempo
@@ -181,7 +183,11 @@ export class HostSession extends Base {
       reply(this._welkom({ ok: true, slot: this.slot, token: this.guest.token, seed: this.cfg.seed, resumed, caps: this.caps, ...this.extra }));
       // De overflow-teller begint opnieuw bij een hervatting: de wachtrij is net geleegd, dus een
       // oude teller zou de gast meteen weer laten verbreken terwijl hij net terug is.
-      if (resumed) { this.rel.reset(); this.overflowSinds = null; this._sendResync(); }
+      if (resumed) { // beloningen die de gast nog niet bevestigde (hij was weg) gaan na het hervatten opnieuw: ze hebben een id, dus nooit dubbel (#429)
+        const bewaar = this.rel.onbevestigd(HERVAT_BEHOUD);
+        this.rel.reset(); this.overflowSinds = null; this._sendResync();
+        for (const b of bewaar) this.sendEvent(b);
+      }
       return;
     }
     if (this.guest && !tok && this.guest.lastInputSeq == null) { // welkom ging verloren: herhaal

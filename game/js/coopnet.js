@@ -2558,6 +2558,7 @@ export function boerOpenZelf(world) {
 }
 export function payGuest(world, geld, slot = null, extra = null, id = null) {
   const n = world.coopNet; if (!n || n.role !== 'host') return false;
+  if (!(typeof id === 'string' && id)) id = gebeurtenisId(n.sessieId || (n.sessieId = maakSessieId()), 'p', n.beloningTeller = (n.beloningTeller || 0) + 1); // elke uitbetaling heeft een id: een herhaling na een hervatting telt nooit dubbel (#429)
   const ok = n.hub.announce({ k: 'beloning', geld: Math.max(0, Math.floor(geld)), ...(extra ? { vak: extra.vak, xp: extra.xp } : {}), ...(extra && typeof extra.job === 'string' && extra.job ? { job: extra.job.slice(0, 24) } : {}), ...(extra && Number(extra.reeks) > 0 ? { reeks: Math.min(9999, Math.floor(extra.reeks)) } : {}), ...(extra && Number(extra.dienst) > 0 ? { dienst: Math.min(1e7, Math.floor(extra.dienst)) } : {}), ...(extra && Number(extra.basis) > 0 ? { basis: Math.floor(extra.basis), n: Math.max(2, Math.floor(Number(extra.n) || 2)) } : {}), ...(typeof id === 'string' && id ? { id: id.slice(0, 48) } : {}) }, slot);
   if (ok) { // wat elke gast in deze sessie verdiende: het gaat mee in de momentopname van het overdragen (#439, gastGeld); het geld zelf staat in de save van de gast
     const b = n.betaald || (n.betaald = {}), g = Math.max(0, Math.floor(geld));
