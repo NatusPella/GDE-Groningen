@@ -77,6 +77,12 @@ export const REACTIE_S = 1.1;       // s van "daar staat iemand" tot hij pakt de
 export const BEL_S = 4;             // s bellen: wie hem dan neerslaat, voorkomt het telefoontje
 const WAKKER_DREMPEL = 1;    // de slaapmeter: bij 1 wordt hij wakker
 export const GEZOCHT_BIJ_BELLEN = 3;// ster: hoog, een bewoner die belt is een echte melding (besluit eigenaar 13-12)
+// De melding van de bewoner komt aan op het adres (#1677): de politie zoekt bij de deur van deze woning, niet waar jij toevallig staat.
+// Pure vorm van world.policeTip (police.js leest { x, y, time }); een ongeldig adres geeft niets, dan blijft het bij het gezocht-niveau.
+export function politieTipOpAdres(adres, tijd = 0) {
+  if (!adres || !Number.isFinite(adres.x) || !Number.isFinite(adres.y)) return null;
+  return { x: adres.x, y: adres.y, time: Number.isFinite(tijd) ? tijd : 0 };
+}
 
 export function maakBewoner(seed, uur) {
   const b = bewonerVan(seed, uur);

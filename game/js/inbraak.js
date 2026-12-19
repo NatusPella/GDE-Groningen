@@ -20,7 +20,7 @@ import { devWarn } from './devwarn.js';
 import { recordStarSafe, changeReputation } from './reputationlive.js'; // golf4-g2: elke ster raakt je naam, ook die van een getuige, een inbraak of een aangevallen agent
 import {
   hash01, bewonerVan, maakBewoner, bewonerTik, bewonerNeer, LAWAAI, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK,
-  buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, METHODES, BUIT_PER_DAG,
+  buitVan, vrijePlekken, isLawaaiKlap, isSchoneKlus, buitWaarde, deurPrompt, INBRAAK_TEKST, GEZOCHT_BIJ_BELLEN, politieTipOpAdres, METHODES, BUIT_PER_DAG,
 } from './inbraakregels.js';
 import { noteInbreker, uitkijkEffect, bewonerAfgeleid } from './inbraakuitkijk.js'; // een medespeler als uitkijk: de bewoner afleiden of de inbreker waarschuwen
 import { inbraakMeter, deurSignaal } from './inbraakmeter.js';
@@ -54,7 +54,7 @@ function deel(w, a, seed, plek) {
 }
 function gezocht(w, ls) {
   if (isGast(w)) deel(w, 'politie', ls.plan.seed); // de host zet het niveau van deze gast (coopgezocht.js)
-  else { const was = w.wanted || 0; w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN); w.wantedDecayTimer = 0; if (w.wanted > was) recordStarSafe(w); }
+  else { const was = w.wanted || 0; w.wanted = Math.max(w.wanted || 0, GEZOCHT_BIJ_BELLEN); w.wantedDecayTimer = 0; if (w.wanted > was) recordStarSafe(w); const fr = ls.plan.frame; w.policeTip = politieTipOpAdres({ x: fr.ox, y: fr.oy }, w.time) || w.policeTip; }
 }
 function meld(w, tekst, s = 3.4) { if (w.addMessage) w.addMessage(tekst, s, { kind: 'tip' }); }
 function geluid(w, naam, x, y) { try { sfxEvent(w, naam, x, y); } catch (e) { devWarn('inbraak', e); /* geluid is bijzaak */ } }

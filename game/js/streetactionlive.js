@@ -1,0 +1,43 @@
+// Straatscènes aanraakbaar (#1681): E bij de rolfiguur van een straatscène doet de handeling (streetaction.js), geeft een tikje op je naam
+// (reputationlive.js recordStraat) en plant een vervolg dat een tot drie speldagen later door een passant wordt geroepen (livingworld.js).
+// Per speler: de naam en het vervolg zijn van dit apparaat. De scène zelf draait bij wie het spel opende; een gast heeft geen actieve scène
+// (streeteventlive.js st.active), dus voor hem doet dit nog niets (open in #1681).
+import { hoofdspeler } from './players.js';
+import { activeStreetEvent } from './streeteventlive.js';
+import { magAaien } from './aaien.js';
+import { handelingKans, antwoordVan, planVervolg, vervolgEchoes, verlopen } from './streetaction.js';
+import { recordStraat } from './reputationlive.js';
+import { devWarn } from './devwarn.js';
+
+const dagVan = (w) => (w && w.calendar && Number.isFinite(w.calendar.day) ? w.calendar.day : 0);
+
+export function straatHandelingPrompt(w) {
+  const ev = activeStreetEvent();
+  const p = hoofdspeler(w);
+  if (!ev || !p || !magAaien(w)) return null;
+  const k = handelingKans(ev, p);
+  return k ? { id: 'straat-' + ev.id, x: k.ped.x, y: k.ped.y, h: 1.7, key: 'E', label: k.h.label, sub: k.h.sub, ring: true } : null;
+}
+
+export function tryStraatHandeling(w) {
+  const input = w && w.input;
+  if (!input || !input.wasPressed('e') || !straatHandelingPrompt(w)) return false;
+  const ev = activeStreetEvent();
+  const k = handelingKans(ev, hoofdspeler(w));
+  if (!k) return false;
+  input.consume('e');
+  ev.geholpen = true;   // één handeling per scène
+  k.ped.speechText = antwoordVan(ev.id, Math.random());
+  k.ped.speechUntil = w.time + 3.6;
+  try { recordStraat(k.h.haak, w); } catch (e) { devWarn('straataction.rep', e); /* de naam is bijzaak */ }
+  w.straatVervolg = planVervolg(w.straatVervolg, ev.id, dagVan(w), Math.random());
+  return true;
+}
+
+// Voor livingworld.js: de vervolgen die nu gelden als herkenningsregels (verlopen vervolgen worden opgeruimd).
+export function straatVervolgEchoes(w) {
+  if (!w || !Array.isArray(w.straatVervolg)) return [];
+  const dag = dagVan(w);
+  w.straatVervolg = verlopen(w.straatVervolg, dag);
+  return vervolgEchoes(w.straatVervolg, dag);
+}

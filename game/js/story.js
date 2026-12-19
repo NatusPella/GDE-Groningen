@@ -16,7 +16,7 @@ import { frameBudget, SYS } from './framebudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
 import { tickOvHint } from './ovhintlive.js';
-import { gateOn } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
+import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
 import { startMeerijden } from './reisrit.js';
 import { FLAGS } from './devflags.js';
 import { setMeetHook } from './namecard.js';
@@ -398,7 +398,7 @@ const GOALS = {
       const gestart = document.body.classList.contains('game-started');
       if (gestart && b.startAt == null) b.startAt = performance.now();
       const wachtOp = b.phase === 'wait' ? openingBlockers({
-        started: gestart, client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world),
+        started: gestart, client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world, { startSamen: startSamenAan() }),
         missionActive: isMissionActive(), cinematicActive: isCinematicActive(), startActive: isCinematicActive('start'), sinceCinematicS: sinceCinematic(),
         narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: storyDataReady(),
       }) : [];

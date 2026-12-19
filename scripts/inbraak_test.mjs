@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   hash01, bewonerVan, isNacht, schopKans, schopSlaagt, burenHoren, maakPick, pickTik, pickDruk, pickZone, PICK, maakBewoner, bewonerTik, bewonerNeer,
-  BEL_S, REACTIE_S, buitVan, BUIT_MAX_PER_WONING, vrijePlekken, deurPrompt, INBRAAK_TEKST, LAWAAI, GEZOCHT_BIJ_BELLEN,
+  BEL_S, REACTIE_S, buitVan, BUIT_MAX_PER_WONING, vrijePlekken, deurPrompt, INBRAAK_TEKST, LAWAAI, GEZOCHT_BIJ_BELLEN, politieTipOpAdres,
   SCHOON_FACTOR, isLawaaiKlap, isSchoneKlus, buitWaarde,
 } from '../game/js/inbraakregels.js';
 
@@ -150,4 +150,14 @@ console.log('inbraak_test: OK');
   const bron = fs.readFileSync(new URL('../game/js/inbraak.js', import.meta.url), 'utf8');
   assert.ok(/quotumNeem\('inbraakbuit', BUIT_PER_DAG\)/.test(bron), 'inbraakBuitNeem telt tegen het dagquotum');
   console.log('inbraak_test: dagquotum ok');
+}
+
+{
+  // #1677: het telefoontje van de bewoner stuurt de politie naar het adres (world.policeTip, police.js)
+  assert.deepEqual(politieTipOpAdres({ x: 12, y: -3 }, 41.5), { x: 12, y: -3, time: 41.5 }, 'tip met adres en tijd');
+  assert.equal(politieTipOpAdres(null), null); assert.equal(politieTipOpAdres({ x: NaN, y: 1 }), null, 'een ongeldig adres geeft geen tip');
+  assert.equal(politieTipOpAdres({ x: 1, y: 2 }, undefined).time, 0);
+  const bron2 = fs.readFileSync(new URL('../game/js/inbraak.js', import.meta.url), 'utf8');
+  assert.match(bron2, /w\.policeTip = politieTipOpAdres\(/, 'het telefoontje zet de tip op het adres');
+  console.log('inbraak_test: politietip ok');
 }

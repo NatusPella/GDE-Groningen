@@ -27,6 +27,7 @@ import { meld } from './nieuwsticker.js';
 import { nieuwsBronnen } from './regiolevenrt.js';
 import { activeEchoes, makeRecogState, canRecognize, recogChance, pickRecognition, noteRecognized, newEchoNews,
   RECOG_SCAN_S, RECOG_SHOW_S } from './worldecho.js';
+import { straatVervolgEchoes } from './streetactionlive.js'; // #1681
 import { devWarn } from './devwarn.js';
 import { perfOff } from './devflags.js'; // ?perfoff=levendig: uit voor de A/B-meting
 
@@ -59,7 +60,9 @@ function refreshCtx(w) {
   S.ctx = storyCtx();
   // de zinnen die de stad over je vertelt (citystate.js stadZinnen, gezet door cityday.js) zeggen voorbijgangers ook, het minst vaak
   const zinnen = Array.isArray(w.stadZinnen) ? w.stadZinnen.filter((z) => z && z.tekst).map((z) => ({ id: 'zin-' + z.id, roep: [String(z.tekst)] })) : [];
-  S.echoes = [...zinnen, ...activeEchoes(S.ctx)];
+  let vervolg = [];
+  try { vervolg = straatVervolgEchoes(w); } catch (e) { devWarn('livingworld.straatvervolg', e); }
+  S.echoes = [...zinnen, ...vervolg, ...activeEchoes(S.ctx)];
   const fresh = newEchoNews(S.known, S.ctx, !S.primed);
   S.primed = true;
   for (const n of fresh) {

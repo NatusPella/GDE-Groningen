@@ -27,7 +27,7 @@ export const SCHERMEN = [
   { id: 'tuning', naam: 'Tuning (showroom en werkplaats)', bronnen: ['tuningworkshopui.js', 'tuningshowroom.js'], css: ['tuningui.css'] },
   { id: 'prestaties', naam: 'Prestaties', bronnen: ['achievementsui.js'], css: [] },
   { id: 'instellingen', naam: 'Instellingen (toegankelijkheid, geluid, radio, moeilijkheid, herbinden)', bronnen: ['difficultypanel.js', 'difficultyui.js', 'radiokeuze.js', 'a11y.js'], css: ['a11y.css'] },
-  { id: 'samen', naam: 'Spel en Samen spelen (sessielijst, lobby, spelerslijst)', bronnen: ['samenpanel.js', 'samenhubui.js', 'lobbyui.js', 'coopspelersui.js', 'samenkeuze.js'], css: ['samenspelen.css'] },
+  { id: 'samen', naam: 'Spel en Samen spelen (sessielijst, lobby, spelerslijst)', bronnen: ['samenpanel.js', 'samenhubui.js', 'lobbyui.js', 'coopspelersui.js', 'serverbrowserui.js'], css: ['samenspelen.css'] },
   { id: 'uitleg', naam: 'Uitleg, aanwijzingen en recap', bronnen: ['uitleg.js', 'recapcard.js', 'recapcardrun.js', 'ovhint.js'], css: [] },
   { id: 'saves', naam: 'Opgeslagen spellen en Nieuw spel', bronnen: ['saveslotsui.js', 'startscreen.js', 'startkaart.js', 'launchchoiceui.js'], css: ['saveslots.css', 'startscreen.css'] },
   { id: 'todo', naam: 'Te doen', bronnen: ['todoui.js'], css: [] },

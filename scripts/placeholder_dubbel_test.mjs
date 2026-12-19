@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BESTANDEN = ['multiplayerwizardui.js', 'lobbyui.js', 'onlineconsentui.js', 'launchchoiceui.js', 'samenkeuze.js', 'coopoverlay.js', 'samenhubui.js'];
+const BESTANDEN = ['multiplayerwizardui.js', 'lobbyui.js', 'onlineconsentui.js', 'launchchoiceui.js', 'serverbrowserui.js', 'coopoverlay.js', 'samenhubui.js'];
 const norm = (t) => t.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 let n = 0;

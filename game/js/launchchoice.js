@@ -7,7 +7,7 @@
 //   2. Samen (of iets anders met Samen spelen, zie ensureSamenProfile in launchchoiceui.js) zonder bewaarde naam: de kaart "Je naam voor
 //      Samen spelen" met naam EN akkoord (onlineconsent.js), de eerste keer verplicht; beide worden onthouden (onlineNaam, onlineMeedoen);
 //   3. Samen met een naam maar zonder akkoord (ingetrokken in Instellingen, of een oude 'nee'): alleen de toestemmingskaart, de naam blijft;
-//      er gaat niets naar buiten vóór dat akkoord; daarna de sessiekeuze (Een spel openen of Meedoen, samenkeuze.js);
+//      er gaat niets naar buiten vóór dat akkoord; daarna de sessiekeuze (de Serverbrowser: lijst, Hosten, Join met code; docs/COOP-LOBBY-FLOW.md), daarna Kies savegame;
 //   4. wie al een naam en akkoord heeft krijgt niets nieuws; de naam en het akkoord pas je aan bij Instellingen, Samen spelen;
 //   5. testruns (--stil, --story-test, --clip, benchmark, autoplay, testbank) en ?startkeuze=alleen slaan de kaart over.
 // Er is geen "onthoud en sla over": de laatste keuze (gde-settings, startKeuze) is alleen de voorselectie.
@@ -54,6 +54,8 @@ export const skipStartChoice = (flags = {}, opts = {}) => {
   return kind === 'benchmark' || flags.startkeuze === 'alleen' || (kind === 'automation' && flags.startkeuze !== 'vraag');
 };
 
+// Welke van de drie oude rollen een keuze van de Serverbrowser is (host kiest de wereld, wie aansluit zijn eigen spel); zie serverbrowser.js rolVan.
+export const rolVanKeuze = (k) => (k && k.soort === 'host' ? 'host' : k && k.soort === 'lijst' ? 'lijst' : 'gast');
 export const isKeuze = (v) => v === 'alleen' || v === 'samen';
 
 // Wat de start vraagt. `testmodus`: een geautomatiseerde run (main.js telt de vlaggen); `vlag`: ?startkeuze=
@@ -115,9 +117,9 @@ export const applyLaunchMode = (modus) => { launchMode = isKeuze(modus) ? modus 
 export const getLaunchMode = () => launchMode;
 
 // De hele start-vraag als één stroom, met de schermen als losse functies (main.js geeft de echte schermen mee, de test nepschermen).
-//   deps: { plan, settings(), naam(), keuze(index), toestemming(), sessie(), samen(rol), bewaar(modus) }
+//   deps: { plan, settings(), naam(), keuze(index), toestemming(), sessie(), opslag(rol, keuze), samen(rol, keuze), bewaar(modus) }
 // naam() resolvet truthy na een geldige naam met akkoord (falsy: Terug), keuze() met 'alleen' of 'samen', toestemming() met true (akkoord) of false (terug),
-// sessie() met 'host' | 'gast' | 'lijst' of null (terug). Terug in Samen brengt je terug op de keuzekaart.
+// sessie() met een keuze van de Serverbrowser (of 'host' | 'gast' | 'lijst') of null (terug), opslag() met true of false (terug naar de Serverbrowser). Terug in Samen brengt je terug op de keuzekaart.
 export async function askLaunchChoice(deps) {
   const plan = deps.plan;
   if (!plan.keuze) return plan.modus;
@@ -134,9 +136,18 @@ export async function askLaunchChoice(deps) {
       if (nextStep === 'toestemming') continue; // het akkoord is niet bewaard: nooit doorgaan op een gok
     }
     if (nextStep === 'sessie') {
-      const rol = await deps.sessie(rolVoorkeur(deps.settings()));
-      if (!rol) continue;
-      deps.samen(rol);
+      // De Serverbrowser (serverbrowser.js) geeft een keuze { soort, ... }; een oude aanroeper of test geeft alleen het woord 'host' | 'gast' | 'lijst'.
+      let keuze = null, rol = null;
+      for (;;) {
+        keuze = await deps.sessie(rolVoorkeur(deps.settings()));
+        if (!keuze) break; // Terug uit de Serverbrowser: naar de keuzekaart
+        rol = typeof keuze === 'string' ? keuze : rolVanKeuze(keuze);
+        // Pas NA het kiezen van host of join komt het savegame; Terug daar brengt je naar de Serverbrowser, niet naar het hoofdmenu.
+        if (deps.opslag && !(await deps.opslag(rol, keuze))) continue;
+        break;
+      }
+      if (!keuze) continue;
+      deps.samen(rol, typeof keuze === 'string' ? null : keuze);
       if (deps.bewaarRol) deps.bewaarRol(rol); // pas na een gelukte keuze: Terug verandert de voorselectie niet
     }
     deps.bewaar(modus);

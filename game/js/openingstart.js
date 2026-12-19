@@ -8,9 +8,10 @@
 // Elke reden waarom de opening nu nog niet kan beginnen (leeg = klaar). De namen staan in de
 // waarschuwing van story.js, zodat een vastloper zegt waar hij op wacht.
 // Zit er een groep in dit spel? Een host met medespelers, of een speler midden in een overname of overdracht (coophostwisselnet.js).
-export function groepInSpel(world) {
+// opts.startSamen: de groep begon samen vanuit de wachtkamer (coopgate.js startSamenAan); dan zijn medespelers geen reden om te wachten (hertest 19-12).
+export function groepInSpel(world, opts = {}) {
   const n = world && world.coopNet, w = world && world.coopWissel;
-  if (n && n.role === 'host' && n.hub && n.hub.roster && n.hub.roster.spelers.some((x) => x.slot !== 0 && x.verbinding !== 'lost')) return true;
+  if (!opts.startSamen && n && n.role === 'host' && n.hub && n.hub.roster && n.hub.roster.spelers.some((x) => x.slot !== 0 && x.verbinding !== 'lost')) return true;
   // (#1059) wie net host werd door een overname of overdracht heeft de groep nog niet terug: de anderen sluiten pas seconden later aan.
   // Zonder dit speelde in die seconden de opening van zijn eigen nieuwe spel (klok naar 05:45, de speler naar zijn nieuwe thuis) en de
   // groep kwam daarna in die wereld binnen. De sessie van de groep (groepNet) houdt de opening tegen zolang ze loopt.

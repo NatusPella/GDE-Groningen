@@ -420,5 +420,39 @@ await t('instellingen: een ongeldige samenRol in het bestand wordt null', async 
   opslag.delete('gde-settings');
 });
 
+// --- 5. Samen: eerst de Serverbrowser, pas daarna het savegame (docs/COOP-LOBBY-FLOW.md) ----------
+await t('Samen: de Serverbrowser komt vóór het savegame en geeft zijn keuze door aan de lobby', async () => {
+  oudProfiel();
+  const s = stroom(K.launchPlan(S.getSettings()), { keuzes: ['samen'], toestemming: [true], sessie: [{ soort: 'code', invoer: { ok: true, room: 'K3J9D8F2MN' } }] });
+  const volgorde = [];
+  const doorgegeven = [];
+  s.deps.sessie = async () => { volgorde.push('serverbrowser'); return { soort: 'code', invoer: { ok: true, room: 'K3J9D8F2MN' } }; };
+  s.deps.opslag = async (rol, keuze) => { volgorde.push('savegame:' + rol); return true; };
+  s.deps.samen = (rol, keuze) => { volgorde.push('lobby:' + rol); doorgegeven.push(keuze); };
+  assert.equal(await K.askLaunchChoice(s.deps), 'samen');
+  assert.deepEqual(volgorde, ['serverbrowser', 'savegame:gast', 'lobby:gast']);
+  assert.equal(doorgegeven[0].soort, 'code');
+});
+await t('Samen: Terug bij het savegame brengt je naar de Serverbrowser, niet naar het hoofdmenu; Terug in de Serverbrowser naar het hoofdmenu', async () => {
+  oudProfiel();
+  const s = stroom(K.launchPlan(S.getSettings()), { keuzes: ['samen', 'samen'], toestemming: [true] });
+  const log = [], antw = [null, { soort: 'host', host: { naam: 'X', openbaar: false, max: 8 } }, { soort: 'host', host: { naam: 'X', openbaar: false, max: 8 } }];
+  let opslagN = 0;
+  s.deps.sessie = async () => { log.push('browser'); return antw.shift(); };
+  s.deps.opslag = async (rol) => { log.push('savegame:' + rol); return ++opslagN > 1; }; // de eerste keer Terug
+  s.deps.samen = (rol) => log.push('lobby:' + rol);
+  assert.equal(await K.askLaunchChoice(s.deps), 'samen');
+  // browser(Terug) -> hoofdmenu opnieuw -> browser -> savegame(Terug) -> browser -> savegame -> lobby
+  assert.deepEqual(log, ['browser', 'browser', 'savegame:host', 'browser', 'savegame:host', 'lobby:host']);
+});
+await t('Samen: de oude aanroepen met alleen een rolwoord blijven werken', async () => {
+  oudProfiel();
+  const s = stroom(K.launchPlan(S.getSettings()), { keuzes: ['samen'], toestemming: [true], sessie: ['lijst'] });
+  assert.equal(await K.askLaunchChoice(s.deps), 'samen'); assert.deepEqual(s.samen, ['lijst']);
+});
+await t('rolVanKeuze: host kiest de wereld, de rest zijn eigen spel', () => {
+  assert.equal(K.rolVanKeuze({ soort: 'host' }), 'host'); assert.equal(K.rolVanKeuze({ soort: 'lijst' }), 'lijst'); assert.equal(K.rolVanKeuze({ soort: 'code' }), 'gast');
+});
+
 console.log(`launchchoice_test: ${n}/${n} ok`);
 process.exit(0);

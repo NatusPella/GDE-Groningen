@@ -1,0 +1,40 @@
+// Straatscènes aanraakbaar (#1681): handelingen, vervolg na 1 tot 3 dagen, plafond en verlopen. Puur, geen Electron.
+import * as A from '../game/js/streetaction.js';
+import { EVENT_KINDS } from '../game/js/streetevents.js';
+import { STRAAT_HAKEN } from '../game/js/buurtgroet.js';
+let fails = 0;
+const ok = (c, m, x = '') => { if (!c) { fails++; console.log('FAIL', m, x); } };
+const kinds = A.HANDELING_KINDS;
+ok(kinds.length >= 5 && kinds.length <= 8, 'vijf tot acht scènes met een handeling', kinds.length);
+for (const k of kinds) {
+  const h = A.HANDELINGEN[k];
+  ok(EVENT_KINDS[k], 'bestaat als straatscène', k);
+  ok(EVENT_KINDS[k] && EVENT_KINDS[k].rollen.some((r) => r.rol === h.rol), 'de rol bestaat in de scène', k);
+  ok(STRAAT_HAKEN[h.haak], 'de haak bestaat', k);
+  ok(h.antwoord.length && h.vervolg.length && h.vervolg.every((t) => t.includes('{naam}')), 'regels aanwezig', k);
+}
+// geen winter, geen echte merken (grove steekproef) en alleen Nederlands
+ok(!JSON.stringify(A.HANDELINGEN).match(/sneeuw|winter|ijzel/i), 'altijd zomer');
+const ped = (x, y, st = 'idle') => ({ x, y, state: st });
+const ev = { id: 'lekkeband', rollen: [{ rol: 'fietser', ped: ped(1, 0) }] };
+ok(A.handelingKans(ev, { x: 0, y: 0 }) && A.handelingKans(ev, { x: 0, y: 0 }).rolIndex === 0, 'dichtbij kan het');
+ok(!A.handelingKans(ev, { x: 9, y: 0 }), 'te ver kan niet');
+ok(!A.handelingKans({ ...ev, geholpen: true }, { x: 0, y: 0 }), 'één handeling per scène');
+ok(!A.handelingKans({ id: 'ijscokar', rollen: [] }, { x: 0, y: 0 }), 'andere scènes hebben geen handeling');
+ok(!A.handelingKans({ ...ev, rollen: [{ rol: 'fietser', ped: ped(1, 0, 'dead') }] }, { x: 0, y: 0 }), 'een dode figuur telt niet');
+// vervolg
+let l = A.planVervolg([], 'lekkeband', 10, 0);
+ok(l[0].van === 11 && l[0].tot === 13, 'roll 0 = één dag later', JSON.stringify(l));
+l = A.planVervolg(l, 'hond', 10, 0.99);
+ok(l.find((v) => v.kind === 'hond').van === 13, 'roll bijna 1 = drie dagen later');
+ok(A.vervolgEchoes(l, 10).length === 0, 'dezelfde dag nog niets');
+ok(A.vervolgEchoes(l, 11).length === 1 && A.vervolgEchoes(l, 11)[0].roep.length, 'na een dag het eerste vervolg');
+ok(A.vervolgEchoes(l, 13).length === 2, 'beide');
+ok(A.vervolgEchoes(l, 20).length === 0 && A.verlopen(l, 20).length === 0, 'verlopen vervolgen vallen weg');
+ok(A.planVervolg(l, 'lekkeband', 12, 0).filter((v) => v.kind === 'lekkeband').length === 1, 'één vervolg per soort');
+let many = []; for (const k of kinds) many = A.planVervolg(many, k, 1, 0);
+ok(many.length <= A.VERVOLG_MAX, 'plafond openstaande vervolgen');
+ok(A.planVervolg(null, 'onbekend', 1).length === 0 && A.vervolgEchoes(null, 1).length === 0, 'rommel in, niets uit');
+ok(typeof A.antwoordVan('hond', 0) === 'string' && A.antwoordVan('onbekend') === null, 'antwoord');
+console.log(fails ? `${fails} FOUT` : 'streetaction_test OK');
+process.exit(fails ? 1 : 0);

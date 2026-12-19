@@ -24,6 +24,7 @@ import { setVisibleInterval } from './visibletimer.js';
 import { SAMEN_HULP } from './helpoverview.js';
 import { icoon } from './icons.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { devWarn } from './devwarn.js';
 
 // #1278: Samen spelen zonder naam of akkoord was een kaart met een tweede kop "Samen spelen" en één zin op een lege pagina. Nu een lege staat
 // met een beeld, één zin, de hoofdknop en de stappen eronder (die stonden als zes alinea's in Besturing > Hulp, #1279).
@@ -127,7 +128,9 @@ export function renderSamenPanel(root, world, sluit = () => {}) {
   const ls = store();
   const info = () => handshakeInfo({ tiles: '-', story: 'nieuw' });
   koppelWissel(world, { fade: fadeFlash, scene: () => readHostScene(world), onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }); // het spel overdragen (#439): de route en het scherm
-  const keuze = startOpts.rol || null, gate = !!startOpts.gate, lijst = !!startOpts.lijst; startOpts = { ...startOpts, rol: null, lijst: false };
+  // De Serverbrowser (docs/COOP-LOBBY-FLOW.md) heeft Hosten, een code of een rij al gekozen, met toestemming vóór het laden: de wachtkamer voert dat zelf uit.
+  const vooraf = (magOnline() && startOpts.keuze) || null;
+  const keuze = startOpts.rol || null, gate = !!startOpts.gate, lijst = !!startOpts.lijst && !vooraf; startOpts = { ...startOpts, rol: null, lijst: false, keuze: null };
   let spelNaam = ''; try { spelNaam = ls ? nameOf(ls, activeSlot(ls)) : ''; } catch (e) { /* geen naam */ }
   view = mountLobby(root, {
     laatsteCode: ls ? readSession(ls).laatsteCode : '',
@@ -153,7 +156,8 @@ export function renderSamenPanel(root, world, sluit = () => {}) {
     },
     // 'Iedereen stoppen' (host) of 'Spel verlaten' (gast); bij 'terug' is er nog geen sessie
     disconnect: (a) => { setGate(false); if (a === 'verbreek') { stopCoopNet(world); stopWisselUi(); } }, // Stoppen of Terug: geen wachtkamer meer, je speelt weer je eigen spel
-  }, { wizard: true, keuze, startGate: gate, spelNaam, lijst, ...(loopt ? { adopt: { code: loopt.code, route: loopt.route }, rol: loopt.rol, hub: loopt.rol === 'host' ? loopt.net.hub : null, session: loopt.rol === 'gast' ? loopt.net.session : null } : {}) });
+  }, { wizard: true, keuze, startGate: gate, spelNaam, lijst, toegestemd: !!vooraf, ...(loopt ? { adopt: { code: loopt.code, route: loopt.route }, rol: loopt.rol, hub: loopt.rol === 'host' ? loopt.net.hub : null, session: loopt.rol === 'gast' ? loopt.net.session : null } : {}) });
+  if (vooraf && !loopt && view && view.begin) view.begin(vooraf).catch((e) => devWarn('samenpanel', e)); // de wachtkamer doet wat de speler in de Serverbrowser koos
 }
 
 // Escape en B binnen de wizard: één stap terug. Geeft true als de wizard de toets gebruikte; anders gaat Escape in pausemenu.js verder
