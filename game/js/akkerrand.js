@@ -3,7 +3,7 @@
 // het veld; maat: { rijen, len } (werkgang.veldMaat); afstand: de rijafstand. De rand ligt buiten de rijen, dus de trekker rijdt er niet door (de keer aan de kop
 // gebeurt op de graskant). Samen spelen: de rand hoort bij het veld dat een gast via de veldlijst ziet (MISC_VELDEN), dus iedereen ziet dezelfde rand.
 export const RAND_BREED = 2.4;      // m graskant
-export const RAND_TUSSEN = 0.3;     // m tussen de buitenste rij en de kant
+const RAND_TUSSEN = 0.3;     // m tussen de buitenste rij en de kant
 export const PAAL_AFSTAND = 12;     // m tussen twee hekpalen
 
 export function akkerRand(pos, maat, afstand = 7) {
