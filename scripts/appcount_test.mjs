@@ -7,7 +7,7 @@ const geheugen = new Map();
 globalThis.localStorage = { getItem: (k) => (geheugen.has(k) ? geheugen.get(k) : null), setItem: (k, v) => geheugen.set(k, String(v)), removeItem: (k) => geheugen.delete(k) };
 const { decideAppCount, appCountUrl, appPlatform, runAppCount, resetAppCountForTest } = await import('../game/js/appcount.js');
 const require = createRequire(import.meta.url);
-const { stuurAppTelling, COUNT_URL } = require('../desktop/appcount.cjs');
+const { stuurAppTelling, COUNT_URL, countUrlFor } = require('../desktop/appcount.cjs');
 
 let fails = 0;
 const t = async (naam, f) => { try { await f(); console.log('ok   ' + naam); } catch (e) { fails++; console.log('FAAL ' + naam + ': ' + e.message); } };
@@ -25,14 +25,24 @@ await t('web, dev, trailer, onbekend platform en uitgezet tellen niet', () => {
   assert.equal(beslis({ setting: undefined }).send, true);
   assert.equal(beslis({ alreadySent: true }).reden, 'al-geteld');
 });
-await t('de url: vast pad, vaste titel, niets anders; desktop gelijk aan het main-proces', () => {
-  const u = new URL(appCountUrl('desktop'));
-  assert.equal(u.host, 'natuspella.goatcounter.com');
-  assert.deepEqual([...u.searchParams.keys()].sort(), ['p', 't']);
-  assert.equal(u.searchParams.get('p'), '/desktop');
-  assert.equal(appCountUrl('desktop'), COUNT_URL);
-  assert.equal(new URL(appCountUrl('android')).searchParams.get('p'), '/android');
-  assert.equal(appCountUrl('ios'), null);
+await t('de url: vast pad per kanaal, vaste titel, geen versie of ander veld; desktop gelijk aan het main-proces', () => {
+  const paden = { windows: '/desktop/windows', macos: '/desktop/macos', linux: '/desktop/linux', android: '/android' };
+  for (const [kanaal, pad] of Object.entries(paden)) {
+    const u = new URL(appCountUrl(kanaal));
+    assert.equal(u.host, 'natuspella.goatcounter.com');
+    assert.deepEqual([...u.searchParams.keys()].sort(), ['p', 't'], kanaal);
+    assert.equal(u.searchParams.get('p'), pad);
+    assert.equal(u.searchParams.get('t'), 'GDE Groningen');
+    assert.equal(u.hash, '');
+  }
+  // het main-proces kiest het kanaal uit process.platform en moet exact dezelfde url geven als het spel
+  assert.equal(countUrlFor('win32'), appCountUrl('windows'));
+  assert.equal(countUrlFor('darwin'), appCountUrl('macos'));
+  assert.equal(countUrlFor('linux'), appCountUrl('linux'));
+  assert.equal(countUrlFor('freebsd'), null);
+  assert.equal(COUNT_URL, countUrlFor(process.platform));
+  assert.equal(appCountUrl('desktop'), null); // zonder OS geen pad: de renderer kiest het kanaal niet
+  assert.equal(appCountUrl('steam'), null);
   assert.equal(appCountUrl('desktop', 'a.b'), null);
 });
 await t('platform: de brug is desktop, Capacitor is android, anders niets', () => {
@@ -72,6 +82,14 @@ await t('main-proces: vaste url, GET, zonder cookies en referrer, geen omleiding
   assert.equal(ok, true);
   assert.equal(gezien.url, COUNT_URL);
   assert.equal(gezien.opt.method, 'GET'); assert.equal(gezien.opt.credentials, 'omit'); assert.equal(gezien.opt.referrerPolicy, 'no-referrer'); assert.equal(gezien.opt.redirect, 'error');
+  for (const [plat, pad] of [['win32', '/desktop/windows'], ['darwin', '/desktop/macos'], ['linux', '/desktop/linux']]) {
+    let u2;
+    assert.equal(await stuurAppTelling(async (url) => { u2 = url; return { ok: true }; }, plat), true);
+    assert.equal(new URL(u2).searchParams.get('p'), pad);
+  }
+  let aangeroepen = 0;
+  assert.equal(await stuurAppTelling(async () => { aangeroepen++; return { ok: true }; }, 'freebsd'), false);
+  assert.equal(aangeroepen, 0);
   assert.equal(await stuurAppTelling(async () => { throw new Error('offline'); }), false);
   assert.equal(await stuurAppTelling(async () => ({ ok: false })), false);
 });

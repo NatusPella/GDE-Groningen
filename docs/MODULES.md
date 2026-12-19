@@ -64,7 +64,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | animovergangen.js | 80 | Overgangsbogen en tijdsduurtabel van de animatiebibliotheek (#1310, bouwt voort op animstate.js en animmachine.js). |
 | animstate.js | 320 | Eén animatie-state-machine voor elke mens (ADR 0051): speler, voorbijgangers, cutscene-acteurs en medespelers in Samen spelen. |
 | ankerpunten.js | 9 | Ankerpunten (#422): plaatsen waarvan de knoop uit de kaartgegevens niet in het winkelmidden ligt. |
-| appcount.js | 64 | Anonymous start count for the downloadable app (ADR 0059, owner decision 03-12; the web version has webcount.js, ADR 0055). |
+| appcount.js | 66 | Anonymous start count for the downloadable app (ADR 0059, owner decision 03-12; the web version has webcount.js, ADR 0055). |
 | arcadeplane.js | 378 | Arcade-vliegtuig (#15): pure vliegmodel, zonder THREE of wereld. |
 | areamarket.js | 118 | De streekmarkt van Bezit (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md 5.7): een dynamische prijs per streek per dag, prijs = basis x (1 + 0,2 x (vraag - a... |
 | areamood.js | 91 | Region mood (22-11): three special areas get their own light, also in clear weather, so a player can tell where he is from the air alone. |
@@ -2367,7 +2367,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | weatherlook.js | 136 | How the weather looks (issue #194): pure numbers on top of weatherstate.js, no THREE, no Math.random, so it can be tested and replayed from a seed. |
 | weatherreaction.js | 122 | Passers-by react when the weather turns (sprint 22-11, a living world): the first drops, a clap of thunder, the sun that breaks through, fog rolling in. |
 | weatherstate.js | 140 | The province's weather as a pure state machine (issue #19): no THREE, no world, no Math.random, so it can be tested and replayed from a seed. |
-| webcount.js | 89 | Anonymous page-load count for the web version on GitHub Pages only (ADR 0055, owner decision 29-11). |
+| webcount.js | 90 | Anonymous page-load count for the web version on GitHub Pages only (ADR 0055, owner decision 29-11). |
 | wedstrijdnet.js | 140 | De oogstwedstrijd tegen elkaar (#1380): wie in vijf speelminuten het meeste aflevert. |
 | weerdag.js | 44 | Weer en dagdeel aan elkaar (issue #19): pure regels die het weer van de provincie op dezelfde zon zetten als de nacht (sunrules.js, dezelfde definitie als da... |
 | weerlook.js | 133 | Visuele uitwerking van dag, nacht en weer over de provincie (issue #19). |

@@ -5,11 +5,29 @@ Zie [ADR 0055](../.specs-fire/standards/adr/0055-anonieme-paginatelling-webversi
 
 ## Wat wordt geteld, wat niet
 
-- **Geteld:** dat de pagina is geopend. Eén pixelverzoek per sessie naar `https://<CODE>.goatcounter.com/count?p=/&t=GDE%20Groningen`.
+- **Geteld:** dat de pagina is geopend. Eén pixelverzoek per sessie naar `https://<CODE>.goatcounter.com/count?p=/web&t=GDE%20Groningen`. Het pad is het kanaal (zie "Routes").
 - **Niet:** versie, instellingen, save, naam, kleur, wat je speelt, hoe lang, welke scène. Geen cookies, geen id in localStorage, geen script van een derde, geen referrer.
-- **Apptelling (3-12, [ADR 0059](../.specs-fire/standards/adr/0059-anonieme-apptelling.md)):** de gedownloade app (desktop, Android) stuurt één pixel per start met pad `/desktop` of `/android`, via dezelfde GoatCounter-site (`natuspella`), met dezelfde schakelaar. Niet in dev, trailer of de testruns.
+- **Apptelling (3-12, [ADR 0059](../.specs-fire/standards/adr/0059-anonieme-apptelling.md)):** de gedownloade app (desktop, Android) stuurt één pixel per start met een kanaalpad (`/desktop/windows`, `/desktop/macos`, `/desktop/linux` of `/android`), via dezelfde GoatCounter-site (`natuspella`), met dezelfde schakelaar. Niet in dev, trailer of de testruns.
 - **Nooit geteld in de webtelling:** de desktop-app, Android, localhost, `file://`, bezoekers met Do-Not-Track of Global Privacy Control, en wie de schakelaar uitzet.
 - **De dienst:** GoatCounter ziet het IP-adres op het verbindingsmoment, zoals elke website, en slaat het volgens de eigen documentatie niet op (https://www.goatcounter.com/help/privacy). Het cijfer is "paginaladingen", niet "unieke spelers".
+
+## Routes: via welk kanaal wordt er gespeeld
+
+Alleen het pad verandert per kanaal; de titel blijft `GDE Groningen`. Geen versie, geen id, geen cookies, geen extra velden of querygegevens (de tests `webcount_test` en `appcount_test` leggen dat vast).
+
+| Pad in GoatCounter | Kanaal | Hoe het kanaal bepaald wordt |
+|---|---|---|
+| `/web` | webversie op GitHub Pages | de webbouw (`webcount.js`, alleen op `*.github.io`) |
+| `/desktop/windows` | Windows-app | `process.platform === 'win32'` in het main-proces |
+| `/desktop/macos` | macOS-app | `process.platform === 'darwin'` |
+| `/desktop/linux` | Linux-app | `process.platform === 'linux'` |
+| `/android` | Android-app | Capacitor-detectie in `appcount.js` |
+| `/` | oude webbouw (voor 0.77) | alleen zichtbaar in oude cijfers; nieuwe bouwen sturen `/web` |
+| `/desktop` | oude desktop-app (voor 0.77) | idem; tel bij `/desktop*` alles op voor het totaal van de app |
+
+Steam: er is geen apart pad. `release.sh --steam` kopieert dezelfde Windows-bouw naar `steam/content/` en de bouw zelf markeert niets; een Steam-start telt dus als `/desktop/windows`. Een eigen pad zou een stagevlag in de bouw vragen (nieuwe, bewust apart te beslissen stap).
+
+Bekijken: in GoatCounter, Pagina's, kolom Paden (de lijst met paden); filter op `/desktop` om alle desktopkanalen samen te zien. Een onbekend besturingssysteem (bijvoorbeeld FreeBSD) telt niet.
 
 ## Uitzetten (speler)
 

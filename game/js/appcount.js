@@ -1,6 +1,6 @@
 // Anonymous start count for the downloadable app (ADR 0059, owner decision 03-12; the web version has webcount.js, ADR 0055).
-// One pixel request per app start: only the path "/desktop" or "/android" and the fixed title go over the line. No cookies, no id,
-// no version, settings or save. Desktop: the Electron main process does the GET (gdeDesktop.appTelling, fixed url in desktop/appcount.cjs);
+// One pixel request per app start: only the channel path ("/desktop/windows", "/desktop/macos", "/desktop/linux" or "/android") and the fixed title go over the line. No cookies, no id,
+// no version, settings or save. Desktop: the Electron main process does the GET (gdeDesktop.appTelling, fixed urls in desktop/appcount.cjs; the OS comes from process.platform there);
 // Android: an Image pixel without referrer. Nothing in the web version (that has its own count), dev, trailer or test runs,
 // or with the switch off in Instellingen (webTelling, the same switch as the web count).
 // decideAppCount and appCountUrl are pure; runAppCount is the thin executor.
@@ -8,9 +8,11 @@ import { cleanCounterCode, COUNT_TITLE } from './webcount.js';
 
 // The site code of the owner's counter; it is public anyway (the Pages build stamps the same code into the page).
 export const APP_COUNTER_CODE = 'natuspella';
-export const APP_PATHS = { desktop: '/desktop', android: '/android' };
+// The desktop OS is chosen in the main process (process.platform); the renderer only knows 'desktop'.
+export const DESKTOP_PATHS = { windows: '/desktop/windows', macos: '/desktop/macos', linux: '/desktop/linux' };
+export const APP_PATHS = { ...DESKTOP_PATHS, android: '/android' };
 
-/** The pixel URL for a platform ('desktop' or 'android'); null for anything else. Same url as desktop/appcount.cjs for desktop. */
+/** The pixel URL for a channel ('windows', 'macos', 'linux' or 'android'); null for anything else. Same urls as desktop/appcount.cjs. */
 export function appCountUrl(platform, code = APP_COUNTER_CODE) {
   const c = cleanCounterCode(code);
   const p = APP_PATHS[platform];
@@ -21,7 +23,7 @@ export function appCountUrl(platform, code = APP_COUNTER_CODE) {
 /** env: { platform, dev, trailer, web, setting, alreadySent } */
 export function decideAppCount(env = {}) {
   const no = (reden) => ({ send: false, reden });
-  if (!APP_PATHS[env.platform]) return no('geen-app');
+  if (env.platform !== 'desktop' && !APP_PATHS[env.platform]) return no('geen-app');
   if (env.web) return no('web');
   if (env.dev) return no('dev');
   if (env.trailer) return no('trailer');

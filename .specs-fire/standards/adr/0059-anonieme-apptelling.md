@@ -19,6 +19,10 @@ Wat over de lijn gaat: alleen het vaste pad en de vaste titel. Geen versie, inst
 
 Wanneer er geteld wordt (puur beslist in `decideAppCount`): alleen in de gedownloade app (desktop of Android), niet in de webversie (die heeft 0055), niet in dev, trailer of de testruns, niet als de schakelaar in Instellingen uit staat, en één keer per start, zeven seconden na het laden van de instellingen. De schakelaar is dezelfde als bij 0055 (`webTelling`, standaard aan), nu "Anoniem tellen".
 
+## Aanvulling (0.77): padschema per kanaal
+
+De eigenaar wil in GoatCounter zien via welke route er gespeeld wordt. Dezelfde pixel, alleen het pad verschilt per kanaal: `/web` (GitHub Pages; was `/`), `/desktop/windows`, `/desktop/macos`, `/desktop/linux` (uit `process.platform` in het main-proces, `countUrlFor` in `desktop/appcount.cjs`) en `/android`. Titel, geen versie, geen id, geen cookies en geen extra velden blijven. Het kanaal komt uit gegevens die al in de build zitten, niet van de speler. Er is geen `/desktop/steam`: de Steam-build is dezelfde Windows-bouw (`release.sh --steam` kopieert alleen) en niets in de bouw markeert hem. Oude bouwen blijven `/` en `/desktop` sturen. Geen nieuwe ADR: dit is een vast, klein schema binnen dezelfde uitzondering.
+
 ## Afgewezen
 
 - **Een start-ping met identifier of versie:** betere cijfers (unieke spelers, spreiding over versies), maar een identifier van de speler; dat sluiten constitution 4 en 10 uit.

@@ -1,5 +1,5 @@
 // Anonymous page-load count for the web version on GitHub Pages only (ADR 0055, owner decision 29-11).
-// One pixel request per page load: only the path "/" and a fixed title go over the line. No cookies, no
+// One pixel request per page load: only the path "/web" (the channel: GitHub Pages; builds before 0.77 sent "/") and a fixed title go over the line. No cookies, no
 // localStorage id, no script from a third party, no version, settings or save. Nothing happens in the desktop
 // app, on Android, on localhost or file://, with Do-Not-Track or Global Privacy Control, with the switch off in
 // Instellingen (webTelling) or without a counter code (the code is stamped in by web/build.mjs from
@@ -7,6 +7,7 @@
 // decideWebCount and countUrl are pure; runWebCount is the thin executor.
 import { SESSION_KEYS } from './storagekeys.js';
 
+export const WEB_PATH = '/web';
 export const COUNT_TITLE = 'GDE Groningen';
 export const PAGES_SUFFIX = '.github.io';
 const CODE_RE = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/;
@@ -18,11 +19,11 @@ export function cleanCounterCode(v) {
   return CODE_RE.test(s) ? s : '';
 }
 
-/** The pixel URL: the host comes from the config, the path is always "/", the only other value is the fixed title. */
+/** The pixel URL: the host comes from the config, the path is always "/web", the only other value is the fixed title. */
 export function countUrl(code) {
   const c = cleanCounterCode(code);
   if (!c) return null;
-  return `https://${c}.goatcounter.com/count?p=/&t=${encodeURIComponent(COUNT_TITLE)}`;
+  return `https://${c}.goatcounter.com/count?p=/web&t=${encodeURIComponent(COUNT_TITLE)}`;
 }
 
 /**
