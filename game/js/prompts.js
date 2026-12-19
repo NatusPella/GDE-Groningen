@@ -370,7 +370,7 @@ function findPrimary(world) {
   const drop = weaponDropPrompt(world);
   if (drop) return drop;
   const straat = streetLifePrompt(world);
-  if (straatH) return straatH;
+  if (straat) return straat;
   const shop = shopPrimaryPrompt(world);
   if (shop) return shop;
   const thuis = homePrompt(world);
