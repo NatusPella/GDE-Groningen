@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Webversie (#1490, #1072): met `node web/build.mjs --pack` (of GDE_PACK=1, standaard uit) komen de modules van de eerste golf in één pak dat de service worker bij de installatie in de cache zet; de eerste start vraagt dan een paar tientallen bestanden in plaats van ongeveer 1.800, zonder dat een module verandert (geen herschreven imports, dus import.meta.url, werkers en dynamische imports blijven gelijk); een kapot pak of geen pak valt terug op het gewone laden; `modulepack_test` laat losse bestanden en pak hetzelfde logboek geven (nog niet in een echte browser gemeten).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).
