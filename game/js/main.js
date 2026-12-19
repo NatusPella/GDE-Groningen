@@ -55,6 +55,7 @@ import { setWorldPlaces } from './worldplaces.js';
 import { setHorizonTiles } from './horizon3d.js';
 import { setRegionData } from './regions.js';
 import { tileIndexOf, tileKey, tileOrigin } from './gdt.js';
+import { laadParkeerdata } from './parkeerdata.js'; // de echte parkeerplekken, zones en tarieven (docs/ECHTE-DATA-PARKEREN.md)
 import { loadFacilities, initFacilities, loadShopPlaces, initShopPlaces, setExtraBuiltWorld, placeWithTiles, FAC } from './facilities.js';
 import { setShopSpots, spotsFrom } from './shopspots.js';
 import { eigenSpec, findParkingSpot } from './ownedvehicles.js';
@@ -988,6 +989,7 @@ async function boot() {
   // the city's train routes on over the layer's track, the countryside's rails, turbines and pylons (corridorrail.js)
   const landData = corLayer && corLayer.global ? loadLandData('world/', corLayer.global.landFile) : null;
   const facilities = loadFacilities('stad.json');
+  const parkeren = laadParkeerdata(); // klein (ca. 0,4 MB), leest alleen de eigen spelmap; zonder dit bestand blijft het spel bij de verzonnen plekken
   const shopPlaces = loadShopPlaces('stad.json');
   loadVoetbalParken(); // de voetbalparken voor de carrière (#1117, klein, een terugval zonder)
   zetVoetbalBezig(voetbalCardsBusy);
@@ -1004,6 +1006,7 @@ async function boot() {
   setFarProps(land);
   initFacilities(map, await facilities);
   initShopPlaces(map, await shopPlaces);
+  await parkeren;
   setShopSpots(spotsFrom(FAC.all)); // a building's shopfront follows the real shop in it (#156)
   markLoad('ommeland');
   setBootStep('kaart', 1);
