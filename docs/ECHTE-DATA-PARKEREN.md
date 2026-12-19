@@ -169,7 +169,7 @@ Niets in Electron gezien. Niet gedaan:
 - Een bordje voor betaalzones en de blauwe zone (OSM heeft geen parkeerschijf-tags in dit extract: 0 van 428 wegstukken en 0 terreinen).
 - De parkeerwacht als figuur (geen budget in het bestaande NPC-systeem uitgezocht; de bon komt nu automatisch).
 - Een uitlegtip (de prompt van de Parkeerpaal en de melding bij een bon leggen het uit; een tip in het hintsysteem raakt meerdere tests).
-- Dubbel parkeren met alarmlichten en rij- of inparkeeranimaties. Reden: een geparkeerde auto slaapt buiten `world.vehicles` en is een bevroren blok in `parked3d.js`; bewegen vraagt hem wakker te maken (een voertuig met fysica, botsing en eigen mesh) of een tweede teken- en padsysteem, en in Samen spelen moeten beide spelers dezelfde beweging zien. Dat past niet in het huidige budget zonder een eigen ontwerp.
+- Dubbel parkeren met alarmlichten (de gebakken laag van parked3d.js en het voertuigmodel kennen geen alarmlichten) en rij- of inparkeeranimaties. Reden: een geparkeerde auto slaapt buiten `world.vehicles` en is een bevroren blok in `parked3d.js`; bewegen vraagt hem wakker te maken (een voertuig met fysica, botsing en eigen mesh) of een tweede teken- en padsysteem, en in Samen spelen moeten beide spelers dezelfde beweging zien. Dat past niet in het huidige budget zonder een eigen ontwerp.
 - Fietsen parkeren en terugvinden, terreinhoogte onder de wielen (de bestaande hoogtevolging van de voertuigen blijft).
 - Een scenebudget- of census-meting van een straat met 40+ auto's (de meting met de wereld in dit document gaat over plaatsing, niet over tekenkosten).
 
