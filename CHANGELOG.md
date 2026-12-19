@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Ontwerp (#1064, #999): het scherm Spelplekken (opslaan en laden), de prestatie-schakelaar in het cheatmenu en de tandwielkop van Soepeler spelen gebruiken dezelfde iconen als de rest van het spel; de tv-balk bij meubels, het testscherm voor de controller en het taxibord in de ritscène staan in dezelfde zomerse zeefdruk met leesbare letters (nog niet in beeld bekeken). Samen spelen: lokaal, voor iedereen gelijk.
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).

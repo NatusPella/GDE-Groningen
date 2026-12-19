@@ -9,7 +9,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | aaien.js | 119 | Katten en honden aaien (#437): dichtbij een tamme kat of een hond aan de lijn krijg je een toetstip (E, Aaien). |
 | achievementgeluid.js | 40 | #840: het eigen geluid van een prestatie, als pure gegevens (geen audio-context, geen assets). |
 | achievementicons.js | 42 | Pictogrammen voor de prestaties (#191): per categorie een eenvoudig lijn- icoon, met een paar eigen voor losse prestaties. |
-| achievements.js | 1048 | Prestaties: declarative list, lifetime stats and the unlock toast. |
+| achievements.js | 1046 | Prestaties: declarative list, lifetime stats and the unlock toast. |
 | achievementsmilestones.js | 50 | Mijlpalen per categorie van de prestaties (S12, #1482): de helft en alles van een categorie geven een kledingstuk, voor Tammo en Anita allebei. |
 | achievementsui.js | 410 | Pause-menu view for achievements.js: the Prestaties section. |
 | achievementtracker.js | 545 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
@@ -711,7 +711,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
-| gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
+| gfxprofile.js | 658 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glyphs.js | 237 | Keycaps follow the player's controls. |
@@ -1542,7 +1542,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | savescope.js | 76 | Voortgang per save (22-11): wat bij een speler hoort maar tot nu toe één gedeelde apparaat-sleutel had (prestaties, verkende kaart, gebieden, garage, loopban... |
 | savescopeactivate.js | 22 | Boot: de werksleutels van de voortgang gaan naar de save die opent (savescope.js). |
 | saveslots.js | 575 | Save slots (#208): several savegames, each with a name, a date and a play time. |
-| saveslotsui.js | 854 | The Opgeslagen spellen screen (#208, #34, #92): a calm grid of equal cards, each with a small screenshot, the name, the act, play time and when it was played. |
+| saveslotsui.js | 842 | The Opgeslagen spellen screen (#208, #34, #92): a calm grid of equal cards, each with a small screenshot, the name, the act, play time and when it was played. |
 | savestore.js | 200 | Bewaarde standen per spel (besluit eigenaar 11-12): naast de lopende save van een spel (saveslots.js, localStorage) houdt het spel - de laatste drie automati... |
 | savestoreidb.js | 75 | De opslag van savestore.js in IndexedDB (database KEYS.saveStore): twee tabellen, 'meta' (de lijst: naam, tijd, plaatje) en 'tekst' (de save zelf), en een ei... |
 | saveveilig.js | 50 | Een veld van de save lezen zonder dat één struikelende module de hele save blokkeert (22-11). |
