@@ -8,7 +8,7 @@ const src = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), '
 const m = /DRIVER_FIGURE_DIST = (\d+);/.exec(src);
 ok(!!m, 'DRIVER_FIGURE_DIST bestaat');
 const ON = +m[1];
-ok(/df\.visible = hasAiDriver\(v\) && hystVisible\(df\.visible, driverDist, DRIVER_FIGURE_DIST\)/.test(src), 'scene3d zet de bestuurder met hysterese aan en uit');
+ok(/df\.visible = hasAiDriver\(v\) && hystVisible\(df\.visible, driverDist, driverFigureDist\(v, DRIVER_FIGURE_DIST\)\)/.test(src), 'scene3d zet de bestuurder met hysterese aan en uit');
 ok(!/df\.visible = hasAiDriver\(v\) && driverDist < DRIVER_FIGURE_DIST/.test(src), 'geen kale drempel meer');
 // een auto die schommelt rond de grens (een stoplicht, een bocht): de oude drempel wisselt elk beeld, de nieuwe nauwelijks
 const afstand = (f) => ON + Math.sin(f * 0.35) * 2.5;   // 67,5 tot 72,5 m
