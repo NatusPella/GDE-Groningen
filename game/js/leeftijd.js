@@ -1,5 +1,5 @@
 // De vier leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM:
-//   kind       Kind/Tiener, één categorie met een leeftijdsmaat t 0..1 (ongeveer 6 tot 17 jaar): kind 1,15-1,45 m, tiener 1,50-1,78 m
+//   kind       de Tiener (ca. 15 jaar, 14-16, 1,60-1,75 m); de interne naam 'kind' blijft voor codes, saves en het net
 //   student    18 tot 27 jaar (ook Tammo en Tessa, 24: ze blijven jongvolwassen volgens hun dossier)
 //   volwassen  28 tot 64 jaar
 //   bejaard    65 jaar en ouder
@@ -39,20 +39,16 @@ const hash = (seed, k) => { const x = Math.sin(Number(seed) * 12.9898 + k * 78.2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// ---- kinderen: de leeftijdsmaat t 0..1 (6 tot 17 jaar) ----
+// ---- de tiener (categorie 'kind', besluit eigenaar 19-12: kind en tiener zijn één groep van ca. 15 jaar; de interne naam 'kind' blijft voor codes, saves en het net) ----
+// De maat t 0..1 is alleen de kleine variatie per zaad: 14 tot 16 jaar, 1,60 tot 1,75 m, hoofd ca. 1/7 van de lengte (iets groter dan volwassen), iets slanker en smallere schouders.
 export function kindMaatVanSeed(seed) { return clamp(hash(seed, 301), 0, 1); }
 export function kindMaat(t) {
   t = clamp(Number.isFinite(t) ? t : 0.5, 0, 1);
-  const tiener = t >= 0.5;
-  const jaren = lerp(6, 17, t);
-  const lengte = tiener ? lerp(1.5, 1.78, (t - 0.5) / 0.5) : lerp(1.15, 1.45, t / 0.5);   // m (kind 1,15-1,45; tiener 1,50-1,78)
-  const hoofd = lerp(1 / 5.3, 1 / 7.2, t);                                                  // hoofdhoogte / lichaamslengte (volwassen ca. 1/7,5)
+  const hoofd = lerp(1 / 7.0, 1 / 7.3, t);
   return {
-    t, tiener, jaren, lengte, hoofd,
-    hoofdSchaal: hoofd / (1 / 7.5),                       // vergroting van het hoofdbot ten opzichte van een volwassene (kind ca. 1,4, tiener ca. 1,05)
-    beenSchaal: lerp(0.86, 0.99, t),                      // kortere ledematen
-    schouder: lerp(0.72, 0.92, t),                        // smallere schouders (breedte t.o.v. volwassen)
-    gang: lerp(1.2, 1.05, t),                             // kinderen lopen en rennen sneller (tempo van de animatie)
+    t, tiener: true, jaren: lerp(14, 16, t), lengte: lerp(1.6, 1.75, t), hoofd,
+    hoofdSchaal: hoofd / (1 / 7.5),     // ca. 1,03 tot 1,07
+    beenSchaal: lerp(0.97, 0.99, t), schouder: lerp(0.88, 0.92, t), gang: 1.05,
   };
 }
 
@@ -63,11 +59,11 @@ export function kindMaat(t) {
 // stem: hoogte van kreten (1 = volwassen, hoger is lichter); kleding: de pool-sleutel voor clothingdata.js (`leeftijden` op een stuk of rol).
 export const PROFIEL = Object.freeze({
   kind: {
-    legacy: 'child', jaren: [6, 17], lengte: { man: [1.15, 1.78], vrouw: [1.15, 1.78] },
-    proporties: { hoofd: 1.4, been: 0.86, schouder: 0.72, breedte: 0.9 }, stoep: 0, gang: 1.2, tempo: 1.2, loopSnelheid: 1.15,
+    legacy: 'child', jaren: [14, 16], lengte: { man: [1.6, 1.75], vrouw: [1.6, 1.75] },
+    proporties: { hoofd: 1.05, been: 0.98, schouder: 0.9, breedte: 0.93 }, stoep: 0, gang: 1.05, tempo: 1.05, loopSnelheid: 1.05,
     kapsels: { man: { short: 0.4, buzz: 0.1, curly: 0.14, afro: 0.06, long: 0.1, ponytail: 0.1, bun: 0.02, bald: 0, bob: 0.08 }, vrouw: { long: 0.3, ponytail: 0.25, bob: 0.14, short: 0.1, curly: 0.1, bun: 0.06, afro: 0.05 } },
-    haarkleur: { natuurlijk: 0.97, geverfd: 0.03, grijs: 0, wit: 0 }, gezicht: { rimpels: 0, sproeten: 0.28 },
-    bril: 0.1, hoed: 0.06, rekwisiet: null, stem: { toonhoogte: 1.45 },
+    haarkleur: { natuurlijk: 0.97, geverfd: 0.03, grijs: 0, wit: 0 }, gezicht: { rimpels: 0, sproeten: 0.15 },
+    bril: 0.1, hoed: 0.06, rekwisiet: null, stem: { toonhoogte: 1.1 },
     kleding: { sleutel: 'kind', rol: 'voetganger', vast: { top: 'tee', bottom: 'shorts' }, badkleding: ['badshort_uv', 'badpak_mouw'] },
     mood: [[0, 0.35], [1, 0.55], [2, 0.1]],
   },
@@ -126,7 +122,7 @@ export function leeftijdVan(seed, plekContext = null) {
 // De lengte in m uit het zaad, de categorie en het geslacht (deterministisch, iedereen rekent hetzelfde).
 export function lengteVan(seed, cat, vrouw, t = null) {
   cat = migreerLeeftijd(cat);
-  if (cat === 'kind') return clamp(kindMaat(t ?? kindMaatVanSeed(seed)).lengte * (0.97 + 0.06 * hash(seed, 302)), 1.15, 1.78);
+  if (cat === 'kind') return kindMaat(t ?? kindMaatVanSeed(seed)).lengte;
   const [lo, hi] = PROFIEL[cat].lengte[vrouw ? 'vrouw' : 'man'];
   // iets klokvormig: de meesten rond het gemiddelde
   const z = (hash(seed, 303) + hash(seed, 304) + hash(seed, 305)) / 3;
@@ -159,7 +155,7 @@ export function leeftijdsVorm(seed, cat, vrouw, t = null) {
   return {
     cat, legacy: p.legacy, t: k ? k.t : null, tiener: k ? k.tiener : false, jaren: k ? k.jaren : null,
     lengte: lengteVan(seed, cat, vrouw, k ? k.t : null), schaal: lengteSchaal(seed, cat, vrouw, k ? k.t : null), proporties: prop,
-    stoep: p.stoep, gang: k ? k.gang : p.gang, tempo: k ? k.gang : p.tempo, loopSnelheid: k ? lerp(1.15, 1.05, k.t) : p.loopSnelheid,
+    stoep: p.stoep, gang: k ? k.gang : p.gang, tempo: k ? k.gang : p.tempo, loopSnelheid: p.loopSnelheid,
     rimpels: p.gezicht.rimpels, sproeten: hash(seed, 312) < p.gezicht.sproeten,
     bril: hash(seed, 313) < p.bril, hoed: hash(seed, 314) < p.hoed,
     rekwisiet: rekwisietKeuze(seed, p), stem: p.stem.toonhoogte,

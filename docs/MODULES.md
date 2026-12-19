@@ -974,9 +974,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | launchchoiceui.js | 376 | De startkeuze op het scherm (launchchoice.js is de regel en de tekst): de kaart "Hoe wil je spelen?" met twee grote knoppen, en de toestemmingskaart voor Sam... |
 | launchcompile.js | 91 | Voorcompileren van de scène in porties (#1046). |
 | leakwatch.js | 147 | Lekbewaking (#1065) voor de technische info (Ctrl+Shift+G): goedkope tellers voor wat bij een lek blijft stijgen, met een alarm als een teller na het opwarme... |
-| leeftijd.js | 209 | De vier leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: kind Kind/Tiener, één categorie met een leeftij... |
+| leeftijd.js | 205 | De vier leeftijdscategorieën van de figuren (besluit eigenaar 19-12, #1460), pure module zonder three of DOM: kind de Tiener (ca. |
 | leeftijdkleding.js | 72 | Kleding per leeftijdscategorie (besluit eigenaar 19-12, #1460): technisch past ALLE kleding op ELKE categorie (hetzelfde basismodel, schaling naar de leeftij... |
-| leeftijdverdeling.js | 183 | Wie loopt waar en wanneer (#1460): de verdeling over de vier leeftijdscategorieën (leeftijd.js) per buurt, uur, weekdag en soort plek. |
+| leeftijdverdeling.js | 191 | Wie loopt waar en wanneer (#1460): de verdeling over de vier leeftijdscategorieën (leeftijd.js) per buurt, uur, weekdag en soort plek. |
 | legacysave.js | 58 | De kaart "Nieuw verhaal" bij een oude save (22-11, besluit eigenaar). |
 | legacysavecardui.js | 68 | De kaart "Nieuw verhaal" op het scherm (22-11; legacysave.js is de regel en de tekst). |
 | lifecycle.js | 47 | One register for "everything back to rest" (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
@@ -1142,7 +1142,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_vehicles.js | 4656 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 157 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
-| modularpeople.js | 1983 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
+| modularpeople.js | 1982 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
 | modularwear.js | 491 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
 | moneynorm.js | 25 | De geldnorm van het spel (kwaliteitsronde 0.70: S1 #1475, G12 #1460): één bron voor wat een uur spelen oplevert. |
 | monoaudio.js | 14 | Mono-geluid (toegankelijkheid, audit2 bevinding 11): voor wie aan één oor hoort of één luidspreker heeft. |

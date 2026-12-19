@@ -8,7 +8,7 @@ import { CATEGORIEEN, STANDAARD_VERDELING, hulpmiddelVan } from './leeftijd.js';
 
 export const PLEKKEN = Object.freeze(['standaard', 'woonwijk', 'binnenstad', 'studentenwijk', 'universiteit', 'school', 'speelplek', 'park', 'plein', 'zwembad', 'strand',
   'cafe', 'kroeg', 'uitgaan', 'industrie', 'zorgcentrum', 'markt', 'kerk', 'supermarkt', 'station', 'winkelstraat', 'sport',
-  'terras', 'studentenstraat', 'academiegebouw', 'roeiclub', 'grotemarkt', 'bankje']);   // de laatste vier: sfeerbeelden van de eigenaar (19-12) voor de student
+  'terras', 'studentenstraat', 'academiegebouw', 'roeiclub', 'grotemarkt', 'bankje', 'skatepark']);   // de laatste vier: sfeerbeelden van de eigenaar (19-12) voor de student
 // plekken waar nooit een kind of tiener staat (kroegen, clubs, uitgaansgebieden, industrie; ook casino, sekshop, wapenwinkel, politieverhoor: geen straatplek, zie kindveilig.js)
 export const PLEKKEN_ZONDER_KINDEREN = Object.freeze(['cafe', 'kroeg', 'uitgaan', 'industrie']);
 export const SCHOOLVAKANTIE_DAGEN = 3;
@@ -96,6 +96,7 @@ const PLEK = {
   station: () => [0.5, 1.4, 1.3, 0.5],
   winkelstraat: () => [0.8, 1.1, 1.1, 1.2],
   sport: () => [1.6, 1.4, 1, 0.3],
+  skatepark: () => [3.5, 1.2, 0.5, 0.1],
   grotemarkt: (u) => [0.6, 1.3, 1, u >= 9 && u < 17 ? 2.2 : 1],   // bankjes en terrassen op de Grote Markt
   bankje: (u) => [0.5, 1, 1, u >= 9 && u < 18 ? 2.6 : 1],
   terras: (u) => [0.5, u >= 12 ? 2.6 : 1.2, 1.1, 0.8],
@@ -179,4 +180,11 @@ export function bejaardenGroep(seed, plek = 'standaard', uur = 12, weekdag = 3) 
   const zit = gedrag === 'zitten' ? (plek === 'terras' ? 'terras' : r(4) < 0.5 ? 'bank' : 'muurtje') : gedrag === 'rusten' ? 'rollator' : null;
   const houding = zit ? (r(5) < 0.4 ? 'handen_knie' : r(5) < 0.75 ? 'handen_schoot' : 'benen_gekruist') : null;
   return { grootte, gedrag, zit, houding, hulpmiddel, tempo: hulpmiddel ? 0.6 + 0.2 * r(6) : 0.7 + 0.1 * r(6), voorovergebogen: true, zomer: true };
+}
+
+// De tiener als groep (besluit 19-12): groepjes van 2 tot 4 bij school, op pleinen, skate- en sportplekken, bij het zwembad of strand; in de schoolvakantie ook overdag. Pure functie uit het zaad.
+export function tienerGroep(seed, plek = 'standaard', uur = 15, weekdag = 3) {
+  const r = (k) => hashg(seed, 700 + k);
+  const gedrag = plek === 'skatepark' ? 'skaten' : plek === 'sport' ? 'sporten' : plek === 'zwembad' || plek === 'strand' ? 'zwemmen' : r(1) < 0.5 ? 'lopen' : 'zitten';
+  return { grootte: 2 + Math.floor(r(2) * 3), gedrag, zit: gedrag === 'zitten' ? (r(3) < 0.5 ? 'bank' : 'trap') : null };
 }

@@ -1,4 +1,6 @@
-# Leeftijdscategorieën: kind/tiener, student, volwassen en bejaard (19-12)
+# Leeftijdscategorieën: tiener, student, volwassen en bejaard (19-12)
+
+**Aanpassing (besluit eigenaar 19-12, later):** kind en tiener zijn één groep, de **Tiener (ca. 15 jaar, 14 tot 16, 1,60 tot 1,75 m)**; geen kleine kinderen meer (6-12 jaar, kinderlengte, kinderpose en -stem zijn geschrapt). De interne naam blijft `kind` (outfit-code, saves en het netwerkveld blijven gelijk: dezelfde waardeblok 1 tot 4); in de UI en docs heet hij Tiener. Alle veiligheidsregels hieronder gelden onverkort voor de Tiener. De leeftijdsmaat is één waarde (`kindMaat(t)`: t is alleen de variatie per zaad, 14-16 jaar); proporties dicht bij volwassen: hoofd ca. 1/7 (iets groter), schouders 0,88-0,92, benen 0,97-0,99, iets slanker (breedte 0,93), tempo 1,05. Eén maat voor de kleding-agent: de tiener-schaal (lengte/1,8, `personSize`); geen kindermaten. Verdeling: tieners bij scholen (schooltijden), pleinen, skate- en sportplekken (`skatepark`, `sport`), strand en zwembad, nooit 's nachts of in 18+-plekken; groepjes van 2 tot 4 (`tienerGroep`). Waar hieronder nog 'kind' met 6 tot 17 jaar, 1,15-1,45 m of 'kinderpak' staat, lees Tiener ca. 15 jaar.
 
 Issue: #1460 (stand), eigen issue "Leeftijdscategorieën: kind/tiener, student, volwassen en bejaard". Besluit eigenaar 19-12.
 Pagina met de vier categorieën als echte 3D-figuren, proporties, verdeling en feedbackknoppen: [leeftijden.html](leeftijden.html) (gegenereerd met `node scripts/leeftijd_pagina.mjs`, geen foto's).
@@ -8,7 +10,7 @@ Pagina met de vier categorieën als echte 3D-figuren, proporties, verdeling en f
 
 | Categorie | Leeftijd | Lengte | Proporties (t.o.v. volwassen) | Tempo | Bijzonder |
 |---|---|---|---|---|---|
-| `kind` (kind en tiener, maat t 0..1) | 6 tot 17 jaar | kind 1,15-1,45 m, tiener 1,50-1,78 m | hoofd 1/5,3 (kind) tot 1/7,2 (tiener) van de lengte, benen 0,86-0,99, schouders 0,72-0,92 | 1,2 tot 1,05 | sproeten vaker, T-shirt en korte broek als basis |
+| `kind` = Tiener | 14 tot 16 jaar (ca. 15) | 1,60-1,75 m | hoofd ca. 1/7, benen 0,97-0,99, schouders 0,88-0,92 | 1,05 | T-shirt en korte broek als basislaag |
 | `student` | 18 tot 27 | man 1,70-1,93, vrouw 1,58-1,79 | normaal | 1,05 | gekleurd haar vaker (14%), groepjes |
 | `volwassen` | 28 tot 64 | idem | normaal | 1,0 | |
 | `bejaard` | 65+ | man 1,64-1,86, vrouw 1,52-1,72 | schouders 0,94, stoep 0,12 | 0,8 (met hulpmiddel 0,6 tot 0,7) | grijs/wit/kaal, rimpels, bril 45%, platte pet, stok (18%) of rollator (7%) |
@@ -20,7 +22,7 @@ Alles staat in `game/js/leeftijd.js` (pure module): `CATEGORIEEN`, `PROFIEL`, `k
 ## 2. Figuurbouwer
 
 - `models3d_people.js` (eigen model): `resolveLook` kent `ageCat` en `ageT`; een kind krijgt T-shirt, korte broek, geen baard, nooit kaal, `heightScale` uit de leeftijdsmaat, `gait` 1,2.
-- `modularpeople.js`: `personSize(rig, seed, { child, ageT, female })` schaalt een kind op de lengte uit de maat (gecompenseerd voor het grotere hoofd, 5%), breedte en `headScale` (hoofdbot 1,04 tot 1,42); het skelet en de basisbotten van het net blijven gelijk, alleen de schaal en de hoofdbot per figuur.
+- `modularpeople.js`: `personSize(rig, seed, { child, ageT, female })` schaalt een kind op de lengte uit de maat (gecompenseerd voor het grotere hoofd, 5%), breedte en `headScale` (hoofdbot ca. 1,05); het skelet en de basisbotten van het net blijven gelijk, alleen de schaal en de hoofdbot per figuur.
 - `torsoshape.js`: smallere schouders voor kind en bejaard (`kindMaat(t).schouder`, 0,96).
 - `pedlook.js`: `leeftijdLook(cat, ped, npcLook, fan, female)` (kind: kind-guard; student: geverfd haar; bejaard: stoep, gang, bril, `look.prop` 'stok' of 'rollator') en `farSchaal` (verre menigte: `farcrowd3d.js` kreeg een `schaal`-parameter).
 - `scene3d.js` `pedModularAppearance` gebruikt de categorie van de voetganger (`pedLeeftijd`) in plaats van de oude willekeurige oud-vlag; scene3d.js blijft onder 4500 regels (4491 regels).
@@ -49,7 +51,7 @@ Alles beslist `game/js/kindveilig.js`; de regels daarbuiten vragen het daar.
 ## 5. Tests
 
 - `node scripts/leeftijd_test.mjs` (27 controles): schema, migratie, lengte en proporties per categorie over 3000 zaden, verdeling per plek en tijd (kind nooit 's nachts, nooit in kroeg/uitgaan/industrie, school, vakantie, studenten- en bejaardengroepen), de veiligheid in de echte code (`updateBullets` en `blastPeople` op kind en bejaarde met hulpmiddel), een fuzz van 3000 willekeurige outfits en outfit-codes door de kind-guard, het advies per leeftijd en de netcodering.
-- `node scripts/leeftijd_figuur_test.mjs` (6): alle categorieën, beide geslachten, zonder NaN op de geskinde punten, lengte op het echte lichaam, animaties Idle/Walk/Run/Wave/zitten, driehoeksbudget (ca. 3.800 per figuur, een kind kost niet meer dan een volwassene), het eigen model en de verre menigte.
+- `node scripts/leeftijd_figuur_test.mjs` (6): alle categorieën, beide geslachten, zonder NaN op de geskinde punten, lengte op het echte lichaam, animaties Idle/Walk/Run/Wave/zitten, driehoeksbudget (ca. 3.800 per figuur, een tiener kost niet meer dan een volwassene), het eigen model en de verre menigte.
 - Aangepast: `scripts/vehiclehit_test.mjs` ('young' is geen minderjarige meer). Gedraaid zonder fout: 60 tests die torsoshape, farcrowd3d, modularpeople, railway, aimassist, combat, traffic of models3d_people raken, `coopextra_test`, `empty_catch_test` (383), `coop_coverage_audit` (geen fout voor deze modules), `modules_doc_test`.
 
 ## 6. Wat de andere agents nodig hebben
@@ -61,7 +63,7 @@ Alles beslist `game/js/kindveilig.js`; de regels daarbuiten vragen het daar.
 
 ## 7. Electron-controlelijst (nog niet bekeken)
 
-1. Proporties: loop in de stad op een schooldag om 15:15 en kijk naar de kinderen en tieners: lengte (kind 1,15-1,45, tiener 1,5-1,78), hoofd (groot bij een kind), smallere schouders, geen rek of scheuren bij schouder, elleboog, knie en heup in lopen en rennen; student, volwassen en bejaard naast elkaar (zelfde straat).
+1. Proporties: loop in de stad op een schooldag om 15:15 en kijk naar de kinderen en tieners: lengte (Tiener 1,60-1,75), hoofd (groot bij een kind), smallere schouders, geen rek of scheuren bij schouder, elleboog, knie en heup in lopen en rennen; student, volwassen en bejaard naast elkaar (zelfde straat).
 2. Animaties per leeftijd: kinderen sneller en met kleinere passen (1,2x), bejaarden langzaam met stoep, stok en rollator (rekwisiet bestaat nog niet: `look.prop` doet nog niets zichtbaars), zitten op een bankje, zwaaien.
 3. Spawn per plek en tijd: 08:00 en 15:15 bij een school (kaartdata ontbreekt nog: nu alleen via wijkprofiel), 02:00 in de binnenstad (geen kind, hooguit een bejaarde met kleine kans), weekend in een park (picknickgroepen studenten zonder tafel: op het gras), schoolvakantie dag 1 tot 3 (kinderen overdag), zorgcentrum (nog geen kaartdata), Paddepoel en Oosterparkwijk (studenten).
 4. Verkeer dat voor kinderen stopt: rij met 40 km/h op een straat met een kind aan de rand en op het zebrapad; de auto remt ruim voor, ook 's avonds en bij regen.

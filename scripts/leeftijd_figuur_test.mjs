@@ -52,17 +52,14 @@ await t('elke categorie, beide geslachten: een figuur zonder NaN en in de goede 
     }
     kaal[`${cat}/${variant}`] = hs.reduce((a, b) => a + b, 0) / hs.length;
   }
-  for (const variant of ['male', 'female']) assert.ok(kaal[`kind/${variant}`] < kaal[`volwassen/${variant}`] - 0.1, 'een kind is korter dan een volwassene');
+  for (const variant of ['male', 'female']) assert.ok(kaal[`kind/${variant}`] < kaal[`volwassen/${variant}`] - 0.03, 'een tiener is iets korter dan een volwassene');
   console.log('  gemiddelde lengte (m):', Object.entries(kaal).map(([k, x]) => `${k} ${x.toFixed(2)}`).join(', '));
 });
 
-await t('kind en tiener: lengte volgt de leeftijdsmaat (kind 1,15-1,45, tiener 1,50-1,78) op het echte lichaam', () => {
-  const kl = [], ti = [];
-  for (const tm of [0, 0.1, 0.2, 0.3, 0.4]) kl.push(meet(figuur('kind', 11.1, 'male', tm)).hoogte);
-  for (const tm of [0.55, 0.7, 0.85, 1]) ti.push(meet(figuur('kind', 11.1, 'male', tm)).hoogte);
-  for (let i = 1; i < kl.length; i++) assert.ok(kl[i] >= kl[i - 1] - 0.01, 'groeit');
-  assert.ok(kl[0] < 1.35 && kl[kl.length - 1] < 1.62, `kind ${kl.map((x) => x.toFixed(2))}`);
-  assert.ok(ti[0] > 1.4 && ti[ti.length - 1] < 1.9 && ti[ti.length - 1] > kl[kl.length - 1], `tiener ${ti.map((x) => x.toFixed(2))}`);
+await t('tiener: lengte volgt de leeftijdsmaat (1,60-1,75 m) op het echte lichaam', () => {
+  const h = [0, 0.25, 0.5, 0.75, 1].map((tm) => meet(figuur('kind', 11.1, 'male', tm)).hoogte);
+  for (let i = 1; i < h.length; i++) assert.ok(h[i] >= h[i - 1] - 0.01, 'groeit');
+  assert.ok(h[0] > 1.56 && h[4] < 1.82, `tiener ${h.map((x) => x.toFixed(2))}`);
 });
 
 await t('alle categorieën: de animaties lopen, rennen, stilstaan en zwaaien zonder NaN of rek', () => {
@@ -83,7 +80,7 @@ await t('alle categorieën: de animaties lopen, rennen, stilstaan en zwaaien zon
 await t('driehoeksbudget per categorie: niet zwaarder dan een volwassene, de LOD-niveaus lichter', () => {
   const tri = {};
   for (const cat of L.CATEGORIEEN) { const m = figuur(cat, 5.5, 'female'); tri[cat] = meet(m).tris; assert.ok(tri[cat] > 100 && tri[cat] < MAXTRI[1], `${cat}: ${tri[cat]} driehoeken`); }
-  assert.ok(tri.kind <= tri.volwassen * 1.3, 'een kind kost niet meer dan een volwassene');
+  assert.ok(tri.kind <= tri.volwassen * 1.3, 'een tiener kost niet meer dan een volwassene');
   console.log('  driehoeken:', JSON.stringify(tri));
   const m = figuur('kind', 5.5, 'male'); const lv = m.userData.qLook && m.userData.qLook.wearParams && m.userData.qLook.wearParams.kledingvolume;
   assert.ok(m.userData.qLook, 'look aanwezig');
@@ -105,7 +102,7 @@ await t('het eigen (procedurele) model: elke categorie bouwt zonder NaN, kindere
 await t('verre menigte: schaal per categorie', () => {
   assert.equal(PL.farSchaal({ ageCat: 'volwassen', _lookSeed: 1 }, false), 1);
   const k = PL.farSchaal({ ageCat: 'kind', _lookSeed: 2, ageT: 0.2 }, false);
-  assert.ok(k > 0.6 && k < 0.8, `kind ${k}`);
+  assert.ok(k > 0.85 && k < 1, `tiener ${k}`);
   assert.ok(PL.farSchaal({ ageCat: 'bejaard', _lookSeed: 3 }, true) < 1);
 });
 

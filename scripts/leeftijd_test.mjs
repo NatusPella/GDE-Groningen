@@ -36,18 +36,14 @@ await t('Tammo en Tessa zijn student, Oma Trijntje bejaard, geen kind-speler', a
   for (const j of [17, 18, 27, 28, 64, 65]) assert.equal(L.leeftijdVanJaren(j), j < 18 ? 'kind' : j < 28 ? 'student' : j < 65 ? 'volwassen' : 'bejaard', String(j));
 });
 
-await t('kinderen: leeftijdsmaat, lengte, hoofd en schouders binnen de bandbreedtes', () => {
-  const a = L.kindMaat(0), b = L.kindMaat(0.499), c = L.kindMaat(0.5), d = L.kindMaat(1);
-  assert.ok(a.lengte >= 1.15 - 1e-9 && b.lengte <= 1.45 + 0.01, 'kind 1,15 tot 1,45 m');
-  assert.ok(c.lengte >= 1.5 - 1e-9 && d.lengte <= 1.78 + 1e-9, 'tiener 1,50 tot 1,78 m');
-  assert.ok(!a.tiener && c.tiener);
-  assert.ok(Math.abs(a.jaren - 6) < 0.01 && Math.abs(d.jaren - 17) < 0.01, '6 tot 17 jaar');
-  assert.ok(a.hoofd > 1 / 5.8 && a.hoofd < 1 / 5.0, 'jong kind: hoofd ca. 1/5 tot 1/6 van de lengte');
-  assert.ok(d.hoofd < a.hoofd && d.hoofd > 1 / 8, 'tiener nadert de volwassen verhouding');
-  assert.ok(a.beenSchaal < d.beenSchaal && a.schouder < d.schouder && d.schouder < 1, 'kortere ledematen en smallere schouders, tiener tussen kind en volwassene');
-  let lastL = 0;
-  for (let i = 0; i <= 20; i++) { const m = L.kindMaat(i / 20); assert.ok(m.lengte > lastL - 1e-9 || i === 10, 'lengte groeit met de maat'); lastL = m.lengte; }
-  for (const s of SEEDS.slice(0, 500)) { const f = L.leeftijdsVorm(s, 'kind', s % 2 > 1, null); assert.ok(f.lengte > 1.1 && f.lengte < 1.85, `lengte ${f.lengte}`); assert.ok(Number.isFinite(f.schaal) && f.schaal < 1); }
+await t('tiener (ca. 15 jaar, categorie kind): één groep, lengte 1,60-1,75, hoofd ca. 1/7, iets slanker', () => {
+  const a = L.kindMaat(0), d = L.kindMaat(1);
+  assert.ok(Math.abs(a.lengte - 1.6) < 1e-9 && Math.abs(d.lengte - 1.75) < 1e-9 && a.tiener && d.tiener);
+  assert.ok(a.jaren >= 14 && d.jaren <= 16, '14 tot 16 jaar, geen kleine kinderen');
+  assert.ok(a.hoofd > 1 / 7.4 && a.hoofd < 1 / 6.9 && d.hoofd < a.hoofd, 'hoofd ca. 1/7');
+  assert.ok(a.hoofdSchaal > 1 && a.hoofdSchaal < 1.1, 'iets groter hoofd dan volwassen');
+  assert.ok(a.schouder < 1 && d.schouder < 1 && a.beenSchaal > 0.95, 'iets smallere schouders, dicht bij volwassen');
+  for (const s of SEEDS.slice(0, 500)) { const f = L.leeftijdsVorm(s, 'kind', s % 2 > 1, null); assert.ok(f.lengte >= 1.6 - 1e-9 && f.lengte <= 1.75 + 1e-9, `lengte ${f.lengte}`); assert.ok(f.schaal < 1 && f.proporties.breedte < 1); }
 });
 
 await t('lengtebereik per categorie (man en vrouw) over 3000 zaden', () => {
@@ -57,20 +53,20 @@ await t('lengtebereik per categorie (man en vrouw) over 3000 zaden', () => {
   }
   assert.ok(mean(SEEDS.map((s) => L.lengteVan(s, 'bejaard', false))) < mean(SEEDS.map((s) => L.lengteVan(s, 'volwassen', false))), 'bejaarden iets kleiner');
   assert.ok(mean(SEEDS.map((s) => L.lengteVan(s, 'volwassen', true))) < mean(SEEDS.map((s) => L.lengteVan(s, 'volwassen', false))));
-  const kinderen = SEEDS.map((s) => L.lengteVan(s, 'kind', false)), tieners = SEEDS.filter((s) => L.kindMaatVanSeed(s) >= 0.5).map((s) => L.lengteVan(s, 'kind', false));
-  assert.ok(Math.min(...kinderen) > 1.1 && Math.max(...kinderen) < 1.85 && mean(tieners) > 1.5, 'tieners ca. 1,5 tot 1,78 m');
+  const tieners = SEEDS.map((s) => L.lengteVan(s, 'kind', false));
+  assert.ok(Math.min(...tieners) >= 1.6 - 1e-9 && Math.max(...tieners) <= 1.75 + 1e-9, 'tieners 1,60 tot 1,75 m');
 });
 
 await t('proporties, gang en gezicht per categorie', () => {
   const P = L.PROFIEL;
-  assert.ok(P.kind.gang > P.student.gang && P.student.gang > P.volwassen.gang && P.volwassen.gang > P.bejaard.gang, 'kind sneller, bejaard 0,8');
+  assert.ok(P.kind.gang >= P.student.gang && P.student.gang > P.volwassen.gang && P.volwassen.gang > P.bejaard.gang, 'kind sneller, bejaard 0,8');
   assert.equal(P.bejaard.gang, 0.8); assert.ok(P.bejaard.stoep > 0 && P.kind.stoep === 0 && P.volwassen.stoep === 0);
-  assert.ok(P.bejaard.proporties.schouder < 1 && P.kind.proporties.schouder < P.bejaard.proporties.schouder);
+  assert.ok(P.bejaard.proporties.schouder < 1 && P.kind.proporties.schouder < P.bejaard.proporties.schouder && P.kind.proporties.hoofd > 1);
   assert.equal(P.bejaard.gezicht.rimpels, 1); for (const c of ['kind', 'student']) assert.equal(P[c].gezicht.rimpels, 0, 'rimpels alleen bejaard (en een tikje volwassen)');
   assert.ok(P.kind.gezicht.sproeten > P.volwassen.gezicht.sproeten, 'sproeten kinderen vaker');
   assert.ok(P.student.haarkleur.geverfd > P.volwassen.haarkleur.geverfd && P.bejaard.haarkleur.grijs + P.bejaard.haarkleur.wit > 0.8, 'student gekleurd haar vaker; bejaard grijs of wit');
   assert.ok(P.bejaard.bril > P.volwassen.bril && P.bejaard.kapsels.man.bald > 0.3, 'bril vaker; kaal bij oudere mannen');
-  assert.ok(P.bejaard.stem.toonhoogte < 1 && P.kind.stem.toonhoogte > 1.2, 'stemgroep: kinderen hoog, bejaarden lager');
+  assert.ok(P.bejaard.stem.toonhoogte < 1 && P.kind.stem.toonhoogte > 1.05, 'stemgroep: tieners lichter, bejaarden lager');
   // haar uit de verdeling: bejaard grijs of wit, student soms geverfd, kinderen geen grijs
   const kl = (cat) => SEEDS.map((s) => L.haarKeuze(s, cat, false).kleur);
   assert.ok(kl('bejaard').filter((k) => k === 'grijs' || k === 'wit').length > 0.8 * SEEDS.length);
@@ -253,7 +249,7 @@ await t('zetLeeftijd: vast bij het begin, kinderen sneller, bejaarden langzamer,
   const P = await import('../game/js/pedleeftijd.js');
   const wereld = { map: { meta: {} }, calendar: { day: 4 }, dayNight: { hour: 15.2 } };
   const tel = { kind: 0, student: 0, volwassen: 0, bejaard: 0 };
-  for (const s of SEEDS.slice(0, 1500)) { const p = { _lookSeed: s, x: 0, y: 0 }; const c = P.zetLeeftijd(p, wereld); tel[c]++; assert.equal(P.zetLeeftijd(p, wereld), c, 'blijft gelijk'); if (c === 'kind') assert.ok(p.paceMul > 1.05 && p.ageT >= 0 && p.ageT <= 1); if (c === 'bejaard') assert.ok(p.paceMul < 0.8); }
+  for (const s of SEEDS.slice(0, 1500)) { const p = { _lookSeed: s, x: 0, y: 0 }; const c = P.zetLeeftijd(p, wereld); tel[c]++; assert.equal(P.zetLeeftijd(p, wereld), c, 'blijft gelijk'); if (c === 'kind') assert.ok(p.paceMul >= 1.05 && p.ageT >= 0 && p.ageT <= 1); if (c === 'bejaard') assert.ok(p.paceMul < 0.8); }
   for (const c of L.CATEGORIEEN) assert.ok(tel[c] > 0, `${c} komt voor op een doordeweekse middag`);
   const cop = { isCop: true, _lookSeed: 4 }; assert.equal(P.zetLeeftijd(cop, wereld), 'volwassen');
   const nacht = { map: { meta: {} }, calendar: { day: 4 }, dayNight: { hour: 2 } }; let kinderen = 0;
@@ -280,7 +276,7 @@ await t('studenten: groepjes van 2 tot 6, zitgedrag in park en studentenstraat, 
 await t('kwetsbare voetgangers: bejaarden met stok of rollator zijn ook nooit slachtoffer (kogel, explosie, kogel langs)', async () => {
   const C = await import('../game/js/combat.js'), { Pedestrian } = await import('../game/js/pedestrians.js');
   const schiet = (cat, hulp) => {
-    const ped = new Pedestrian(10, 0, 0); ped.ageCat = cat; if (hulp !== undefined) ped.hulpmiddel = hulp; ped.x = 10; ped.y = 0;
+    const ped = new Pedestrian(10, 0, 0); ped.ageCat = cat; ped.hulpmiddel = hulp === undefined ? null : hulp; ped.x = 10; ped.y = 0;
     const world = { map: { buildingsNear: () => [], wallsNear: () => [], roadsNear: () => [] }, bullets: [{ x: 5, y: 0, vx: 60, vy: 0, damage: 50, traveled: 0, range: 100, owner: 'player', z: 1.2 }], pedestrians: [ped], vehicles: [], particles: [], time: 1, stats: { kills: 0, pedKills: 0 }, wanted: 0, input: { mouse: {} }, addMessage() {}, weapon: 'pistol' };
     C.updateBullets(0.1, world); return ped;
   };
@@ -356,6 +352,12 @@ await t('kleding: alles past op elke leeftijd, het advies is een kans, geen filt
   const vol = SEEDS.slice(0, 600).filter((sd) => Object.values(LK.adviesOutfit(sd, 'sporter', {}, 'volwassen')).some((p) => /wieler|hardloop|voetbal|noppen|opwarm/.test(p))).length;
   assert.ok(bejaardWieler < vol, `bejaarden dragen minder wielerkleding (${bejaardWieler} tegen ${vol})`);
   assert.ok(kinderPak >= 0);
+});
+
+await t('tiener als groep: 2 tot 4, skaten bij het skatepark, nooit in kroeg of \'s nachts', () => {
+  const g = (plek, u = 15) => SEEDS.map((s) => V.tienerGroep(s, plek, u, 3));
+  assert.ok(g('plein').every((x) => x.grootte >= 2 && x.grootte <= 4) && g('skatepark').every((x) => x.gedrag === 'skaten') && g('strand').every((x) => x.gedrag === 'zwemmen'));
+  assert.ok(D(15, wd.za, 'skatepark').kind > D(15, wd.za, 'standaard').kind && D(2, 6, 'skatepark').kind === 0 && D(15, 3, 'kroeg').kind === 0);
 });
 
 console.log(`${n - fails}/${n} ok`);
