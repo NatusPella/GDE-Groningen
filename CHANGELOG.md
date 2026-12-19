@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Golf (#1673, #1666): vier oefenranges naast de grootste banen (dichtst bij de vlag, punten en medaille) en drie midgetgolfplekken met elk zes banen (blokken, een draaiende molen, rand die terugkaatst); alleen de regels en data, nog niet in beeld bekeken of gespeeld; per speler lokaal.
+- Bewegen (#1667): de polsstok als vrije oversteek (boog stopt bij muren en bruggen, landt alleen op vaste grond) en zweven vanaf een hoge plek (vaste daalsnelheid, zachte landing, begrensde duur); alleen de pure regels, nog niet aan een toets of animatie gehangen.
+- Racen (#1629): Delete vasthouden herstart de ringrace (solo) zonder uitslag; rotondes buiten de stad kunnen driftzones worden (regels klaar, nog niet aan de wereld gehangen); de rollenbank van Henk past op lage schermen.
+- Padel (#1665): de clubavond met drie paren, stand, prijs en kantineregel (pure laag, nog niet in een scherm).
+
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

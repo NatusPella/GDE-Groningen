@@ -6,8 +6,8 @@
 import { PADEL_PAREN } from './padelprofielen.js';
 
 export const AVOND_TEGENSTANDERS = 3;
-export const AVOND_PRIJZEN = Object.freeze([240, 140, 60, 0]);   // geld per plek (index 0 = eerste), in de eigen portemonnee; de kantine is gratis
-export const KANTINE_REGEL = 'De eerste ronde van de kantine is van de club.';
+const AVOND_PRIJZEN = Object.freeze([240, 140, 60, 0]);   // geld per plek (index 0 = eerste), in de eigen portemonnee; de kantine is gratis
+const KANTINE_REGEL = 'De eerste ronde van de kantine is van de club.';
 
 // De drie tegenstanders van deze avond: een vaste volgorde uit het id van de plek (zelfde plek, zelfde avond), zonder het paar van de vaste gasten dubbel.
 export function avondParen(plekId) {

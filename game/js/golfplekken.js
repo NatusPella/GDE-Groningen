@@ -8,7 +8,7 @@ import { dichtbijRonde, dichtbijMedaille, DICHTBIJ } from './golfslag.js';
 const kl = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // --- driving range ----------------------------------------------------------------------------------------------------------------
-export const RANGE_AANTAL = 4;
+const RANGE_AANTAL = 4;
 export const RANGE_VLAGGEN = Object.freeze([45, 70, 95, 120]);   // m: de vlaggen van de range, de ronde loopt ze langs
 // De vier ranges: naast de vier grootste banen (meeste holes, dan op naam, zodat de keuze stabiel is). Een range ligt 60 m naast de afslag van de eerste hole.
 export function rangesVoorVenues(venues, aantal = RANGE_AANTAL) {
@@ -29,7 +29,6 @@ export function rangeUitslag(dists) {
   const tekst = Number.isFinite(r.beste) ? `${r.punten} punten, beste bal ${r.beste.toFixed(1).replace('.', ',')} m van de vlag` : `${r.punten} punten, alles in het water`;
   return { punten: r.punten, beste: r.beste, medaille, tekst, ballen: DICHTBIJ.ballen };
 }
-export const rangeRecordSleutel = (range) => 'golf-' + (range && range.id || 'range');
 
 // --- midgetgolf -------------------------------------------------------------------------------------------------------------------
 // Elke baan is een smalle strook: x dwars (0 = het midden), y in de lengte. De bal start op (0, 0), de kop (het gat) ligt op (kopX, lengte).
@@ -53,13 +52,13 @@ export const MIDGET_PLEKKEN = Object.freeze([
   ]) },
 ]);
 export const MIDGET_MAX_SLAGEN = 6;     // na zes slagen is de baan uit (zes telt)
-export const MIDGET_KOP_R = 0.11;       // m: de bal valt in de kop als hij binnen deze straal zacht genoeg komt
-export const MIDGET_VALSNEL = 1.6;      // m/s: sneller dan dit rolt de bal over de kop
-export const MIDGET_MAX_SNELHEID = 7;   // m/s bij volle kracht
+const MIDGET_KOP_R = 0.11;       // m: de bal valt in de kop als hij binnen deze straal zacht genoeg komt
+const MIDGET_VALSNEL = 1.6;      // m/s: sneller dan dit rolt de bal over de kop
+const MIDGET_MAX_SNELHEID = 7;   // m/s bij volle kracht
 const WRIJVING = 1.1;                   // m/s² vertraging
 const DT = 1 / 120;
 
-export const molenY = (h, t) => (h.bereik ? Math.sin((2 * Math.PI * t) / h.periode) * h.bereik : 0);   // de dwarse stand van de molenrechthoek op tijd t
+const molenY = (h, t) => (h.bereik ? Math.sin((2 * Math.PI * t) / h.periode) * h.bereik : 0);   // de dwarse stand van de molenrechthoek op tijd t
 const inRechthoek = (px, py, cx, cy, b, d, straal) => Math.abs(px - cx) <= b / 2 + straal && Math.abs(py - cy) <= d / 2 + straal;
 
 // Eén slag op een baan: richting in radialen (0 = recht vooruit, positief naar rechts) en kracht 0..1. Een vaste tijdstap, dus altijd dezelfde uitkomst.
@@ -104,4 +103,3 @@ export function midgetKaart(plek, slagen) {
 }
 // Medaille op het verschil met par: goud op of onder par min 2, zilver op par, brons tot par + 4.
 export const midgetMedaille = (verschil) => (verschil <= -2 ? 3 : verschil <= 0 ? 2 : verschil <= 4 ? 1 : 0);
-export const midgetRecordSleutel = (plek) => 'golf-' + plek.id;

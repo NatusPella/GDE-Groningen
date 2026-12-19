@@ -26,7 +26,5 @@ export function zweefStap(s, dt, stuur, wereld, loslaten = false) {
   else if (!reden && t >= ZWEEF.maxS) reden = 'tijd';
   return { x, y, z, hoek, t, klaar: !!reden, reden: reden || null };
 }
-// Valschade bestaat niet bij zweven: een landing na zweven is altijd zacht. Zonder zweven geldt de gewone val van het spel.
-export const landingZacht = (s) => !!s && s.klaar;
 // De pose voor de anderen en de animatie: zweven is de val-pose met uitgestoken armen (geen nieuw bericht).
 export const zweefPose = (s) => (s && !s.klaar ? 'val' : null);

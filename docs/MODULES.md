@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2326 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -542,6 +542,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | drachtenrit.js | 123 | De rit naar Tjalke (#411): een zijmissie van één keer. |
 | drawpool.js | 106 | The pure parts of the multi-draw pool (multidraw3d.js): the allocator for ranges inside one big buffer and the culling of the pooled pieces against a frustum. |
 | drift.js | 96 | Drift scoring with combos. |
+| driftrotondes.js | 39 | Driftzones buiten de stad (#1629): kies uit de rotondes van de gebouwde wereld (wegen met `roundabout`) de ruime rotondes buiten de ring van de stad, zodat e... |
 | driftzone.js | 319 | Drift zones: three big roundabouts where drifting counts. |
 | drunk.js | 170 | Tipsy after the kroegentocht: world.drunk (0..1) rises at each pub and wears off a couple of minutes later (a respawn sobers you up at once). |
 | ds-galerij.js | 98 | Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. |
@@ -733,6 +734,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | golfhud.js | 99 | De HUD van het golf (#453): de rij met baan, par, slag, afstand en stok (met iconen), de krachtbalk-tekst en het scorebord per speler. |
 | golficons.js | 34 | On-theme iconen voor het golf (#453): kleine vlakke SVG's in de low-poly stijl van DESIGN_SYSTEM.md (hoekige vlakken in twee tinten, crème op donkergroen, ge... |
 | golfphysics.js | 129 | De rollende golfbal (#453): zwaartekracht, lucht, stuiteren, rollen met wrijving per ondergrond, hellingen, zand, water en de hole met rand. |
+| golfplekken.js | 106 | Golf, nieuwe plekken (#1673, #1666): de driving ranges (dichtst bij de vlag) en de midgetgolfbanen, als data en pure regels zonder DOM en zonder THREE (scrip... |
 | golfslag.js | 116 | Golf met een hand erin (golf 4): wat een slag een kleine vaardigheid maakt, als pure regels (geen DOM, geen THREE; scripts/golfslag_test.mjs). |
 | golven.js | 150 | Golven op zee en het kielzog dat kleine vaartuigen laat wiebelen (#417). |
 | goodwill.js | 91 | De positieve hefbomen van de snackwagen (epic #1095, #1102): waarmee je het opneemt tegen Jelle's trucs met bureaucratie, omkoping, prijsdrukken en sabotage ... |
@@ -792,7 +794,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | herdview.js | 133 | Het vee van Bezit in de wereld, het pure deel (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): welke kuddes er in beeld komen, hoeveel dieren (hoogstens... |
 | herdview3d.js | 95 | Het vee van Bezit in de wereld (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.4): hoogstens twaalf dieren per weide met een kudde, rond het binnenpunt van... |
 | heritagearea.js | 222 | Monumentgebieden (#953, docs/BOURTANGE-MONUMENT-22-11.md): een plek die als monument moet voelen en niet als modern dorp. |
-| herkansing.js | 35 | Herkansing met één toets na een activiteit (Enter op de uitslagkaart, cinematics.js showBanner onOpnieuw). |
+| herkansing.js | 50 | Herkansing met één toets na een activiteit (Enter op de uitslagkaart, cinematics.js showBanner onOpnieuw). |
 | herkenningsalbum.js | 99 | #820: het herkenningspunten-album, puur: de dichtstbijzijnde punten binnen een straal, de stand per soort (kerken, molens, borgen, ...) en het dichtstbijzijn... |
 | herkenningspunten.js | 583 | #820: de herkenningspunten van de provincie, gegenereerd uit game/landmarkkits.json. |
 | highbeam.js | 22 | The high beam (golf4-g1, audit voertuigen B6 + B14). |
@@ -1265,6 +1267,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | padcombo.js | 67 | Controller-combinaties (besluit 14, 13-12): LT + A herhaalt je laatste actie en LT + Y wisselt snel van voertuig. |
 | paddepoel3d.js | 516 | Winkelcentrum Paddepoel, the covered shopping centre across the Pleiadenlaan from the House of Groningen (home.js, home3d.js). |
 | padel.js | 1098 | Padel courts where OSM has them (game/mapextras.json "padel", built by scripts/add_map_extras.py): a glass cage with blue turf, a net and lights that come on... |
+| padelclubavond.js | 53 | Padel: de clubavond (#1665): drie paren spelen in een halve competitie, jij met je maatje tegen elk paar van de club, daarna borrel in de kantine. |
 | padellines.js | 46 | What the padel opponents say during a match (padel.js), as speech bubbles. |
 | padelmatch.js | 601 | Samen spelen (#443): padel tegen elkaar, 2 tegen 2 (met twee spelers: 1 tegen 1 met een AI-maatje; met drie: 2 tegen 1 + AI-maatje). |
 | padelprofielen.js | 94 | Padel: the pair that waits on a court, and how well it plays (pure data and rules, no three.js, no DOM; scripts/padelprofielen_test.mjs). |
@@ -1389,6 +1392,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | policedrop.js | 86 | Een neergeslagen agent laat zijn dienstpistool vallen (besluit eigenaar 11-12, #1460). |
 | policemounts.js | 500 | - |
 | policetips.js | 68 | De uitleg over het kwijtraken van de politie komt één keer (29-11, wens eigenaar: "De uitleg over het kwijtraken van wanted level mag wel weg na 1x"). |
+| polsstok.js | 51 | Polsstok als vrije oversteek (#1667, bewegen is plezier deel 2): een sprong over een sloot of een kade met de polsstok uit de fierljep-set, buiten de minigame. |
 | polygon.js | 15 | Leaf module: point-in-polygon, shared by util.js and waterlevels.js (kept apart so those two do not import each other). |
 | poolwater.js | 69 | Mooi zwembadwater (#1580): helder blauw, lichtkringen (caustics) op de bodem, baanlijnen en tegels die je door het water ziet, glinsterende reflecties van de... |
 | popinrules.js | 55 | Pop-in regels (#1016). |
@@ -1508,7 +1512,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ridespots.js | 103 | Where the six generic rides of sidejob_bijbaan.js happen in the real world (kwaliteitsronde 0.70, #1481): farmsteads as milk stops and bale yards, a school a... |
 | ringbaan.js | 58 | De ringrace (#443): de poorten en de startgrid van de solo-race en de wedstrijd tegen elkaar, als pure regels (scripts/ringrace_test.mjs). |
 | ringcheck.js | 607 | The ring race lap (ringroute.js) and the other grade-separated ring roads must be free of anything solid across the lanes. |
-| ringrace.js | 404 | De ringrace (#443): één rondje over de ringweg van 17,5 km (ringroute.js), tegen vier tegenstanders. |
+| ringrace.js | 406 | De ringrace (#443): één rondje over de ringweg van 17,5 km (ringroute.js), tegen vier tegenstanders. |
 | ringroute.js | 147 | Generated by scripts/gen_ringroute.py from the ring of the old citymap.json (now stad.json) - do not edit. |
 | ritcabine.js | 328 | De binnenkant van de rit (#882 taxi, #926 trein): de pure kant. |
 | ritcabine3d.js | 145 | De binnenkant van de rit in beeld (#882, #926): de taxicabine van "Gele Gans" en het raamkader van de trein. |
@@ -2323,5 +2327,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | zitcam.js | 25 | De camera van wie zit (#1400). |
 | zoektekst.js | 17 | Zoeken in een scherm (#435): de zoekvelden van Besturing en Spullen werken hetzelfde. |
 | zomeravondreeks.js | 60 | De Zomeravondreeks (#1155, pakket 2): een ladder van vijf races op dezelfde racemotor (racers.js createRace) met een opklimmende tune-eis (tuningpurpose.js) ... |
+| zweefstand.js | 31 | Zweven vanaf een hoge plek (#1667): een korte, veilige glijvlucht met de zweefdoek, alleen vanaf minstens ZWEEF.minHoogte boven de grond. |
 | zwembad.js | 347 | Zwembad Het Natte Papier (invented name) at the Papiermolenlaan: a small outdoor pool with a 25 m lane. |
 | zwemstatus.js | 67 | De HUD-stand van het zwembad (#985): puur, geen DOM en geen THREE (scripts/zwemhud_test.mjs). |

@@ -16,7 +16,7 @@ export function polsBoog(laad) {
   return { afstand, hoogte, duur: afstand * POLS.duurPerM + 0.35 };
 }
 // De hoogte boven de afzet op de afgelegde fractie u (0..1): 4h u (1 - u).
-export const boogHoogte = (hoogte, u) => 4 * hoogte * u * (1 - u);
+const boogHoogte = (hoogte, u) => 4 * hoogte * u * (1 - u);
 
 // Plan de sprong: loop de boog af van (x0, y0, z0) in richting hoek (0 = +y, positief naar +x) en stop bij het eerste geblokkeerde punt of bij de landing.
 // Uitkomst: `punten` (de baan voor de camera en de pose), de landing en of de sprong geslaagd is (landt op vaste grond binnen de opstapgrens).

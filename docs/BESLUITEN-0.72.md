@@ -307,3 +307,19 @@ Genomen door de agent van de loopbaanronde; de eigenaar kan elk besluit terugdra
 | Een bod van een andere club is een gesprek met twee keuzes; blijven is een vlag `trouw`, geen bonus | #1374 | Geen verkeerde keuze en geen economie die verschuift. | Een trouwbonus op de clubkas (raakt de balans van de geldcurve). |
 | De hoeve en het museum zijn kiesbaar als thuis, de flat blijft het thuis tot je kiest | #1372, #1373 | Een schenking of verhaalstap overschrijft nooit je thuis; `thuiskeuze.js` is de zuivere laag, het scherm volgt na beeldcontrole. | De hoeve automatisch thuis na de schenking. |
 | De vaste lijn leest de bussen van het verkeer maar stuurt ze niet | #1375 | `lijnbussen.js` zet het rooster naast de echte bussen op de lijn zonder de verkeerslus te raken; de aansluiting in het spel vraagt een meting. | Een eigen bus per rooster spawnen (extra verkeer, onmeetbaar zonder beeld). |
+
+
+## Sport, racen en bewegen, pakket v077 (branch v077-r-sport)
+
+Genomen door de agent van de sportronde; de eigenaar kan elk besluit terugdraaien. Alles is zonder beeld gebouwd (alleen pure tests): nog niet bekeken of gehoord.
+
+| Besluit | Issue | Wat | Afgewezen |
+|---|---|---|---|
+| Vier driving ranges liggen naast de vier grootste golfbanen uit `golfVenues`; elke ronde loopt de vlaggen (45, 70, 95, 120 m) langs in een volgorde die de plek bepaalt | #1673 | Geen met de hand bijgehouden plek die niet bestaat; de punten komen uit `dichtbijRonde` (golfslag.js). | Vaste coördinaten van echte ranges (niet te controleren zonder wereld). |
+| Drie midgetgolfplekken (plantsoen, meer, sportpark) met elk zes banen in een vaste tijdstapsimulatie, zes slagen is het maximum, medaille op het verschil met par | #1673 | Een molen schuift met een vaste periode (geen kans), dus elke slag heeft één uitkomst. | Een willekeurige molen en onbeperkt slaan. |
+| De polsstok is een vaste boog die op het eerste geblokkeerde punt stopt en alleen op vaste grond landt (opstapgrens 0,6 m); bij een mislukte sprong zet hij de speler terug op de afzet | #1667 | Nooit door een muur of brug; geen natuurkundige botsing die kan glitchen. | Een vrij vliegende speler met echte physics. |
+| Zweven (`zweefstand.js`) is een korte glijvlucht vanaf minstens 4 m boven de grond: vaste daalsnelheid, geen valschade, maximaal 25 s, stopt bij een wand of dak. Het is een lokale toestand van de eigen speler; anderen zien de val-pose | #1667 | Dit schuift het eerdere besluit "zweven na 0.72" naar een kleine, veilige mechaniek zonder nieuwe spelertoestand in de save of het netwerk; de aansluiting op een toets en de animatie volgen na beeldcontrole. | Een nieuwe netwerktoestand (duur om terug te draaien). |
+| Herstart in een race is Delete vasthouden (0,8 s) en alleen in de solo-ringrace; niet voor een gast of in een wedstrijd | #1629 | R is al de lak- en garagetoets. Vasthouden voorkomt een per ongeluk herstart. | R of een enkele druk. |
+| Driftzones buiten de stad komen uit de rotondes van de gebouwde wereld (straal 22 tot 90 m, buiten 2,5 km, 700 m uit elkaar) | #1629 | `driftrotondes.js`; de zones zelf worden pas gekozen als de wereld ze levert, geen verzonnen coördinaten. | Rotondes met de hand intikken. |
+| Padel krijgt een clubavond: drie paren, 2 punten voor winst, prijs 240, 140, 60 en 0 euro, de eerste ronde in de kantine is gratis | #1665 | De prijzen blijven onder de wedstrijdprijzen van de races. | Een prijs per game (te veel boekingen). |
+| De rollenbank en de kaart van de werkplaats krijgen op lage schermen twee kolommen en scrollen | #1686 | Het paneel overlapt anders de camerakeuze op 1280x720. | Het paneel verkleinen (de tekst wordt onleesbaar). |
