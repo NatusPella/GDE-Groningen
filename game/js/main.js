@@ -179,7 +179,7 @@ import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, 
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
-import { modalOpen, radialMoetDicht } from './holds.js';
+import { modalOpen, radialMoetDicht, pausedBy } from './holds.js';
 import { wisselBezig } from './coophostwissel.js';
 import { invariantTick } from './invariantslive.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
@@ -1416,7 +1416,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // spelen koos, houdt de bestaande lobby: die gaat voor.
     if (!wantsOpenSamen() && !voorActief() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
     fg('updateMapView', () => updateMapView(dt, world));
-    world.pausedScreens = world.schermenOpen(); // wie de wereld op dit moment stilzet, bij naam: een scherm dat later in dezelfde beeld sluit (Stoppen, het menu dicht) is anders een pauze zonder houder voor de invariantcontrole
+    world.pausedScreens = pausedBy(world, world.schermenOpen()); // wie de wereld op dit moment stilzet, bij naam (ook uiPaused en het wachtscherm): een scherm of film dat later in dezelfde beeld eindigt is anders een pauze zonder houder voor de invariantcontrole (#1729)
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
     if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen() || world.coopHold)) document.exitPointerLock(); // coopHold: het wachtscherm heeft knoppen, de muis moet vrij
     fg('radial.sluit', () => { if (radialIsOpen() && radialMoetDicht({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: !!world.coopHold })) closeRadial(); }); // een wiel blijft niet open onder een menu of de kaart (audit 13-12, nr. 21)
