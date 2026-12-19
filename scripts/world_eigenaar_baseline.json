@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "Aantal schrijvende bestanden per world-veld (#498), gemeten met scripts/world_eigenaar.mjs. Alleen omlaag; nieuwe velden worden op hun huidige stand opgenomen.",
- "veldTotaal": 527,
+ "veldTotaal": 529,
  "velden": {
   "__knutselwagenChecked": 1,
   "__openingWarm": 1,
@@ -337,6 +337,7 @@
   "overlastronde": 1,
   "particles": 14,
   "paused": 1,
+  "pausedScreens": 1,
   "pedestrians": 13,
   "pedFilming": 1,
   "pedFreeSpawnUntil": 1,
@@ -382,6 +383,7 @@
   "taxiKomt": 1,
   "terrainCache": 1,
   "tileIndex": 1,
+  "tilesId": 1,
   "time": 2,
   "timeScale": 1,
   "trainCam": 2,
