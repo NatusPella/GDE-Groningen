@@ -115,7 +115,8 @@ import { hapticEvent } from './haptics.js';
 import { recordStat, setStatMax } from './achievements.js';
 import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './combatfeel.js'; // raakbevestiging voor de kogel van een gast (#1290)
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
-import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { localUiterlijkCode, cleanUiterlijkCode } from './uiterlijk.js'; // karaktermaker: huid, lengte en ogen gaan als korte code mee import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
+import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
+import { localUiterlijkCode, cleanUiterlijkCode } from './uiterlijk.js'; // karaktermaker: huid, lengte en ogen gaan als korte code mee
 import { devWarn } from './devwarn.js';
 import { hostTick as groepenHostTick, hostMessage as groepenHostMessage, readEvent as groepenLees, hostNet, uitnodigingTik as groepenUitnodigingTik, meldAntwoord as groepenMeldAntwoord } from './storygroupsnet.js'; // parallelle verhalen (#1708)
 import { recipientsFor as groepOntvangers, sendTo as groepStuur, allTogether as groepAllesSamen } from './groupscene.js'; // een filmpje of dialoog is van de groep (#1710)
