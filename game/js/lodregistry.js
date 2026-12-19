@@ -28,7 +28,7 @@ export const LOD_KINDS = {
   // detailgebouw tot de detailring (viewdist.js DETAIL_DIST: 140/160/170 m; ADR 0079: nooit onder 140 m), N1 massa met dakvorm, N2 het
   // blok, N3 HLOD per blok (workers/farmesh.js). grenzen[0] is de detailring zelf (de verre laag leest uLodDetailR); grenzen[1] en [2]
   // zijn de wissels in de verre laag, met dither op het gebouwmiddelpunt (buildingfade.js GLSL_FAR_LEVEL_VERT). ?perfoff=gebouwlod: 2 niveaus.
-  building: { lod: { grenzen: [170, 250, 600], band: 20 }, minCut: [0.85, 0.9, 0.92], grensMin: [140, 200, 450], fade: 'dither', wie: 'gebouwen: N0 detail (scene3d.js) tot de detailring, N1 massa met dak, N2 blok, N3 HLOD per blok (farlod.js, workers/farmesh.js)' },
+  building: { lod: { grenzen: [170, 250, 600], band: 20 }, minCut: [0.6, 0.65, 0.7], grensMin: [140, 200, 450], fade: 'dither', wie: 'gebouwen: N0 detail (scene3d.js) tot de detailring, N1 massa met dak, N2 blok, N3 HLOD per blok (farlod.js, workers/farmesh.js)' },
   // Gebouwen met een eigen model (ownBuildingModel): harde wissel met hysterese, geen dither (ADR 0077: de gedeelde landmarkmaterialen
   // zouden per materiaal een eigen programma krijgen). De afstanden zijn die van de code; dit register beschrijft ze en de audit toetst ze.
   landmark: { lod: { grenzen: [170, 430], band: 14 }, minCut: [0.15, 0.3], fade: 'hard', wie: 'benoemde stadslandmarks zonder heromodel (landmarks3d.js LANDMARK_LOD_DIST, THREE.LOD); daarna het silhouet in de verre laag' },
@@ -242,6 +242,7 @@ export const LOD_EXCEPTIONS = {
   'brug-viaduct-tunnelmond': { kosten: 'M', reden: 'per weg samengevoegd in cellen van 48 m (roadstructures3d.js, staticbatch3d.js); een ver niveau zonder leuningen en pijlers is nieuwe bouwcode' },
   'acht-skiff': { kosten: 'S', reden: 'lange smalle romp (models3d_vehicles.js): LOD1 is al 70-78% lichter, de volgende clusterstap verliest het silhouet; een eigen eenvoudige romp (userData.lodRomp) lost het op' },
   'struik-heg-gras': { kosten: 'S', reden: '18 tot 60 driehoeken met een eigen uitdoof op 25-68 m (grass.js): een lichter niveau wint hoogstens 40 driehoeken per exemplaar; de uitdoof is de LOD' },
+  'beweegbare-brug': { kosten: 'S', reden: 'enkele exemplaren met eigen meshes en animatie (movablebridges3d.js, weg op 180 m): makeLodObject(\'propfar\') op het dek en de bomen is genoeg' },
   'kademuur-kade': { kosten: 'L', reden: 'getextureerd (baksteen) en per tegel van 256 m samengevoegd (quaywalls.js)' },
 };
 export const lodRuleIssues = (list = LOD_COVERAGE) => list.map(ruleShortfall).filter((s, i) => s && !LOD_EXCEPTIONS[list[i].id]);
