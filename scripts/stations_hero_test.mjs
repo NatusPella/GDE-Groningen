@@ -133,6 +133,8 @@ for (const r of rows) {
   for (const s of SI.STATION_SITES) types[s.type] = (types[s.type] || 0) + 1;
   ok((types.busoverkapping || 0) >= 30 && (types.kiosk || 0) >= 12 && (types.fietsenstalling || 0) >= 12, 'plekken: abri\'s, kiosken en fietsenstallingen', JSON.stringify(types));
   ok(SI.STATION_SITES.every((s, i) => SI.STATION_SITES.every((o, j) => i === j || Math.hypot(o.x - s.x, o.y - s.y) > 3)), 'plekken: geen twee op dezelfde plek');
+  ok((types.trappenhuis || 0) >= 2 && (types.liftkoker || 0) >= 4, 'plekken: trappenhuizen bij de voetgangersbruggen en lifthuizen bij de tunnelmonden', JSON.stringify(types));
+  ok(SI.STATION_SITES.filter((q) => q.type === 'trappenhuis' || q.type === 'liftkoker').every((q) => q.src === 'brug' || q.src === 'tunnel'), 'plekken: een brug- of tunneluiteinde draagt alleen trappenhuis of lifthuis (dek, tunneldak en portaal zijn van de bruggenlaag)');
   for (const s of SI.STATION_SITES.filter((q, i, a) => a.findIndex((o) => o.type === q.type) === i)) {
     const e = S.siteEntry(s.type, s.style || {}, s.h);
     for (const lod of [0, 1]) {

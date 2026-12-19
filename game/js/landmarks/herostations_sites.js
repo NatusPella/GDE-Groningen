@@ -90,4 +90,11 @@ export const STATION_SITES = [
   {"type":"fietsenstalling","style":{"blue":false},"x":20286.57,"y":6306.93,"len":12,"wid":4,"angle":6.095,"h":2.8,"st":"Zuidbroek","src":"fietsenstalling","osm":0},
   {"type":"kiosk","style":{},"x":-10615.87,"y":-3010.31,"len":4,"wid":2.8,"angle":-2.666,"h":3,"st":"Zuidhorn","src":"kiosk","osm":0},
   {"type":"fietsenstalling","style":{"blue":false},"x":-10629.71,"y":-3018.29,"len":12,"wid":4,"angle":-2.666,"h":2.8,"st":"Zuidhorn","src":"fietsenstalling","osm":0},
+  {"type":"trappenhuis","style":{},"x":22600.09,"y":-12958.87,"len":9.6,"wid":3.6,"angle":-0.268,"h":7.2,"st":"Delfzijl West","src":"brug","osm":1384750570},
+  {"type":"trappenhuis","style":{},"x":22594.28,"y":-12962.26,"len":9.6,"wid":3.6,"angle":-1.818,"h":7.2,"st":"Delfzijl West","src":"brug","osm":1384750570},
+  {"type":"liftkoker","style":{},"x":-39.91,"y":1110.01,"len":4,"wid":3,"angle":1.263,"h":3.6,"st":"Groningen","src":"tunnel","osm":1422437971},
+  {"type":"liftkoker","style":{},"x":1445.33,"y":1610.02,"len":4,"wid":3,"angle":-2.614,"h":3.6,"st":"Groningen Europapark","src":"tunnel","osm":198464687},
+  {"type":"liftkoker","style":{},"x":1479.13,"y":1594.11,"len":4,"wid":3,"angle":-1.001,"h":3.6,"st":"Groningen Europapark","src":"tunnel","osm":198464687},
+  {"type":"liftkoker","style":{},"x":1405.11,"y":1648.79,"len":4,"wid":3,"angle":2.111,"h":3.6,"st":"Groningen Europapark","src":"tunnel","osm":198464681},
+  {"type":"liftkoker","style":{},"x":31683.14,"y":8348.8,"len":4,"wid":3,"angle":1.661,"h":3.6,"st":"Winschoten","src":"tunnel","osm":165832742},
 ];

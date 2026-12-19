@@ -29,7 +29,7 @@ const nodes = clusters.filter((c) => c.m.length >= 2).map((c) => {
 // 2. de omgeving: gebouwen, wegen en spoor binnen 260 m van een knooppunt of station
 const targets = [...nodes.map((n) => [n.x, n.y]), ...inv.stations.map((s) => [s.x, s.y])];
 const near = (x, y) => targets.some((t) => Math.hypot(t[0] - x, t[1] - y) < 260);
-const B = [], R = [], L = [];
+const B = [], R = [], L = [], F = [];
 for (const f of fs.readdirSync(CACHE).filter((n) => /^c-?\d+_-?\d+\.json\.gz$/.test(n))) {
   for (const e of gz(f).elements) {
     const t = e.tags || {};
@@ -40,6 +40,7 @@ for (const f of fs.readdirSync(CACHE).filter((n) => /^c-?\d+_-?\d+\.json\.gz$/.t
     if (!pts || !pts.length) continue;
     const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
     if (!near(cx, cy)) continue;
+    if (/^(footway|cycleway|path|pedestrian)$/.test(t.highway || '') && (t.bridge === 'yes' || t.tunnel === 'yes') && pts.length >= 2) { F.push({ id: e.id, pts, kind: t.bridge === 'yes' ? 'brug' : 'tunnel', hw: t.highway }); continue; }
     if (t.building) B.push(pts);
     else if (t.railway === 'rail') R.push(pts);
     else if (!/footway|cycleway|path|steps|pedestrian|track|bridleway|corridor/.test(t.highway)) L.push(pts);
@@ -121,6 +122,26 @@ for (const st of inv.stations) {
   }
 }
 sites.push(...extra);
+// 5. voetgangersbruggen en -tunnels bij de stations: de uiteinden krijgen een trappenhuis met lift (brug) of een lifthuis met luifel (tunnel); het dek, het
+// tunneldak en de portalen blijven van de bruggenlaag. Alleen wegen die het spoor kruisen of er vlak langs lopen (<= 30 m) en 15 m of langer.
+const lenOf = (P) => P.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), 0);
+for (const st of inv.stations) {
+  const mine = F.filter((w) => lenOf(w.pts) >= 15 && Math.hypot(w.pts[0][0] - st.x, w.pts[0][1] - st.y) < 140 && R.some((r) => w.pts.some((p) => distToPolyline(p[0], p[1], r) < 30)));
+  for (const w of mine.sort((a, b) => lenOf(b.pts) - lenOf(a.pts)).slice(0, 2)) {
+    for (const [end, nxt] of [[w.pts[0], w.pts[1]], [w.pts[w.pts.length - 1], w.pts[w.pts.length - 2]]]) {
+      const dx = end[0] - nxt[0], dy = end[1] - nxt[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, ang = Math.atan2(uy, ux);
+      if (w.kind === 'brug') {
+        const s = { type: 'trappenhuis', style: {}, x: +(end[0] + ux * 4.8).toFixed(2), y: +(end[1] + uy * 4.8).toFixed(2), len: 9.6, wid: 3.6, angle: +ang.toFixed(3), h: 7.2 };
+        if (free(s, { roadOk: 1.6, railOk: 5 }) && !sites.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < 6)) sites.push({ ...s, st: st.name, src: 'brug', osm: w.id });
+      } else {
+        for (const side of [1, -1]) {
+          const s = { type: 'liftkoker', style: {}, x: +(end[0] + ux * 2 - uy * side * 4.8).toFixed(2), y: +(end[1] + uy * 2 + ux * side * 4.8).toFixed(2), len: 4, wid: 3, angle: +ang.toFixed(3), h: 3.6 };
+          if (free(s, { roadOk: 1.6, railOk: 5 }) && !sites.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < 5)) { sites.push({ ...s, st: st.name, src: 'tunnel', osm: w.id }); break; }
+        }
+      }
+    }
+  }
+}
 const cnt = {};
 for (const s of sites) cnt[s.type + ':' + s.src] = (cnt[s.type + ':' + s.src] || 0) + 1;
 console.log(nodes.length, 'knooppunten:', nodes.map((n) => `${n.name}(${n.m.length})`).join(', '));

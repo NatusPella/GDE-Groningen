@@ -1,13 +1,14 @@
 import { STATION_FOOTPRINTS } from './herostationfootprints.js';
 import { makeStation, farStation } from './herostations_buildings.js';
+import { makeTrappenhuis, makeLiftkoker } from './herostations_links.js';
 import { makePerrondak, makeHalte, makeBusoverkapping, makeFietsenstalling, makePerronset, makeKiosk, farCanopy } from './herostations_canopies.js';
 
 // Stations-hero: the registry of the station models (docs/STATIONS-HERO.md). One model per type, style, size class and height; the
 // footprint table (herostationfootprints.js, made from the OSM outlines) says where each stands. A building of the map gets its station
 // model when its centre lies within MATCH_R of a table row: the stations have no name in the map data, so the place is the key.
 // Samen spelen: static and deterministic; the same row gives the same triangles for every player and nothing is sent.
-const MAKERS = { streekstation: makeStation, stationsgebouw: makeStation, perrondak: makePerrondak, halte: makeHalte, busoverkapping: makeBusoverkapping, fietsenstalling: makeFietsenstalling, perronset: makePerronset, kiosk: makeKiosk };
-const FAR = { streekstation: farStation, stationsgebouw: farStation, perrondak: farCanopy, halte: farCanopy, busoverkapping: farCanopy, fietsenstalling: farCanopy, perronset: farCanopy, kiosk: farCanopy };
+const MAKERS = { streekstation: makeStation, stationsgebouw: makeStation, perrondak: makePerrondak, halte: makeHalte, busoverkapping: makeBusoverkapping, fietsenstalling: makeFietsenstalling, perronset: makePerronset, kiosk: makeKiosk, trappenhuis: makeTrappenhuis, liftkoker: makeLiftkoker };
+const FAR = { streekstation: farStation, stationsgebouw: farStation, perrondak: farCanopy, halte: farCanopy, busoverkapping: farCanopy, fietsenstalling: farCanopy, perronset: farCanopy, kiosk: farCanopy, trappenhuis: farCanopy, liftkoker: farCanopy };
 // triangle bounds per type and level (hero-licht: 6 000 to 20 000 for the buildings; a shelter or a bike store of a few square metres carries less)
 export const STATION_TRIS = {
   streekstation: { tri0: [3000, 30000], tri1: [400, 6500] },
@@ -18,6 +19,8 @@ export const STATION_TRIS = {
   fietsenstalling: { tri0: [2000, 20000], tri1: [300, 6500] },
   perronset: { tri0: [1500, 15000], tri1: [150, 4000] },
   kiosk: { tri0: [400, 8000], tri1: [100, 3000] },
+  trappenhuis: { tri0: [1500, 20000], tri1: [300, 5000] },
+  liftkoker: { tri0: [400, 8000], tri1: [100, 3000] },
 };
 export const MATCH_R = 8;
 const CELL = 64;
