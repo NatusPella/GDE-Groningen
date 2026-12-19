@@ -466,6 +466,30 @@ JELLE: Wat ik kocht, geef ik terug. Maar ik blijf bakken. Dat is juridisch dicht
 MEM: Dat is mijn kleinzoon. {pause=0.6} [NIEUW]
 JELLE: Ja, mem. [NIEUW]
 
+## [M26.19] Ontzet, net als in 1672: het feest, de bus en de scooter – Stad, Grote Markt – te voet
+(regie: later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.)
+EDZO: Ik heb de bus op de Markt gezet. Dat mag één keer per jaar, zegt de dienstregeling. [NIEUW]
+TESSA: Staat dat in de dienstregeling? [NIEUW]
+EDZO: Vandaag wel. Ik heb hem zelf geschreven. [NIEUW]
+GEESJE: Ik heb gebreid tijdens de blokkade. Een sjaal. Voor jullie wagen. [NIEUW]
+TESSA: Een sjaal voor een wagen? [NIEUW]
+GEESJE: Hij staat straks aan de kade. Daar waait het. {pause=0.6} [NIEUW]
+(regie: Geesje hangt de sjaal over het luik van de snackwagen. Edzo toetert één keer, kort, voor de sfeer.)
+EDZO: Open of dicht, Tessa? [NIEUW]
+TESSA: Open. [NIEUW]
+
+## [M26.20] Ontzet, net als in 1672: het feest, de trekker en de duiven – Stad, Grote Markt – te voet
+(regie: bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.)
+TINUS: De trekker staat weer. De kinderen willen er niet meer af. [NIEUW]
+TAMMO: Dat ken ik. [NIEUW]
+BERT: Ze komen niet terug, jong. Ze vieren feest. [NIEUW]
+TAMMO: Ze hebben een limo stilgezet. [NIEUW]
+BERT: Dat staat nergens in het boekje. {pause=0.6} [NIEUW]
+TINUS: Ik schrijf het erin. [NIEUW]
+(regie: de duiven landen een voor een op het dak van de snackwagen, in een rij, als klanten. Tammo telt ze en zegt eerst niks.)
+TAMMO: Zeven. Allemaal netjes in de rij. [NIEUW]
+BERT: Groningers. [NIEUW]
+
 ## [M26.7] Ontzet, net als in 1672: Kus! – Stad, achter de kraam – te voet
 (regie: het lawaai van de markt. Tammo en Tessa achter de frituur, zij met een bakje, hij met een schort. Iemand uit het publiek roept iets.)
 RIKUS (radio): We schakelen over naar de kraam. Er is een peiling die al twee weken openstaat. [BEHOUDEN]

@@ -629,7 +629,7 @@ export const STEPS = [
     lead: ['T', "Schoolvervoer Westerkwartier zoekt een chauffeur: alle kinderen willen bij het Ontzet staan. Twee ritten, halte voor halte, rustig rijden."],
     done: ['A', "Alle kinderen op tijd en niemand heeft de bel gemist. Nu hoeft alleen de stad nog bevrijd."] }),
   M('M26', 'ontzet', 'Ontzet, net als in 1672', 'ontzet', { built: true, reward: 4000,
-    story: { intro: ['M26.1', 'M26.2'], outro: ['M26.18', 'M26.7', 'M26.17', 'M26.8'], replay: ['M26.9'] }, scenes: ['M26.1', 'M26.2', 'M26.3', 'M26.14', 'M26.15', 'M26.16', 'M26.4', 'M26.5', 'M26.6', 'M26.10', 'M26.11', 'M26.12', 'M26.13', 'M26.18', 'M26.7', 'M26.17', 'M26.8', 'M26.9'],
+    story: { intro: ['M26.1', 'M26.2'], outro: ['M26.18', 'M26.19', 'M26.20', 'M26.7', 'M26.17', 'M26.8'], replay: ['M26.9'] }, scenes: ['M26.1', 'M26.2', 'M26.3', 'M26.14', 'M26.15', 'M26.16', 'M26.4', 'M26.5', 'M26.6', 'M26.10', 'M26.11', 'M26.12', 'M26.13', 'M26.18', 'M26.19', 'M26.20', 'M26.7', 'M26.17', 'M26.8', 'M26.9'],
     lead: ['A', 'De Grote Markt, het Gronings Ontzet. Win met de beste eierbal, hou de kraam heel en houd Jelle voor drie uur bij de notaris vandaan.'] }),
   A('F3', 'ontzet', 'Het recept op papier', { type: 'reis', to: 'de Noorderhaven', at: [53.2250, 6.5610], r: 250, scene: 'F3' }, { built: true, added: true, scenes: ['F3'], lead: ['A', 'Oma belde. Of we naar haar keuken komen, allebei, met een pen. Mem is er ook.'] }),
   A('F4', 'ontzet', 'Foar mem, achteraan de rij', { type: 'reis', to: 'de Vismarkt', at: [53.21974, 6.56862], r: 250, scene: 'F4' }, { built: true, added: true, scenes: ['F4'], lead: ['A', 'Ochtend bij de Vismarkt: het luik is open, de rij staat er al. En achteraan staat iemand die we kennen.'] }),

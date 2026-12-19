@@ -420,6 +420,10 @@ S['story-M26.outro'] = {
   cues: [
     // the market claps and laughs once Kus! has been waved away
     { on: 'Ik tel pas', id: 'ev:applause', strength: 0.9 },
+    // het feest (#1387): Edzo toetert één keer, kort, voor de sfeer; Berts duiven landen op het dak van de wagen
+    { on: 'Open.', dt: 0.7, id: 'ev:horn', strength: 0.3, at: [5.2, 3.6] },
+    { on: 'Zeven. Allemaal netjes', dt: -0.6, id: 'ev:coo', at: [1, 1.5] },
+    { on: 'Groningers', dt: 0.4, id: 'ev:coo', at: [0.5, 1] },
   ],
 };
 S['story-M26.4#7-14'] = {

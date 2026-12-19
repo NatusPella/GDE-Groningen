@@ -25068,6 +25068,176 @@
    ]
   },
   {
+   "id": "M26.19",
+   "title": "Ontzet, net als in 1672: het feest, de bus en de scooter",
+   "act": 5,
+   "region": "Stad, Grote Markt",
+   "vehicle": "te voet",
+   "step": "M26",
+   "kind": "key",
+   "regie": [
+    "later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.",
+    "Geesje hangt de sjaal over het luik van de snackwagen. Edzo toetert één keer, kort, voor de sfeer."
+   ],
+   "lines": [
+    {
+     "speaker": "Edzo",
+     "key": "wubbo",
+     "text": "Ik heb de bus op de Markt gezet. Dat mag één keer per jaar, zegt de dienstregeling.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wubbo"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Staat dat in de dienstregeling?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Edzo",
+     "key": "wubbo",
+     "text": "Vandaag wel. Ik heb hem zelf geschreven.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wubbo"
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Ik heb gebreid tijdens de blokkade. Een sjaal. Voor jullie wagen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Een sjaal voor een wagen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Geesje",
+     "key": "geesje",
+     "text": "Hij staat straks aan de kade. Daar waait het.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     }
+    },
+    {
+     "speaker": "Edzo",
+     "key": "wubbo",
+     "text": "Open of dicht, Tessa?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wubbo"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Open.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    }
+   ]
+  },
+  {
+   "id": "M26.20",
+   "title": "Ontzet, net als in 1672: het feest, de trekker en de duiven",
+   "act": 5,
+   "region": "Stad, Grote Markt",
+   "vehicle": "te voet",
+   "step": "M26",
+   "kind": "key",
+   "regie": [
+    "bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.",
+    "de duiven landen een voor een op het dak van de snackwagen, in een rij, als klanten. Tammo telt ze en zegt eerst niks."
+   ],
+   "lines": [
+    {
+     "speaker": "Tinus",
+     "key": "tinus",
+     "text": "De trekker staat weer. De kinderen willen er niet meer af.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat ken ik.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Duivenmelker Bert",
+     "key": "bert",
+     "text": "Ze komen niet terug, jong. Ze vieren feest.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ze hebben een limo stilgezet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Duivenmelker Bert",
+     "key": "bert",
+     "text": "Dat staat nergens in het boekje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     }
+    },
+    {
+     "speaker": "Tinus",
+     "key": "tinus",
+     "text": "Ik schrijf het erin.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Zeven. Allemaal netjes in de rij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Duivenmelker Bert",
+     "key": "bert",
+     "text": "Groningers.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
    "id": "M26.7",
    "title": "Ontzet, net als in 1672: Kus!",
    "act": 5,
