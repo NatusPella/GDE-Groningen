@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2244 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2246 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -239,7 +239,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | buurtgroet.js | 43 | #1679 (vervolg van #1642): de straat kent je naam. |
 | cabin3d.js | 390 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
 | calendar.js | 283 | The game's calendar: one Groningen summer, 2026 (docs/verhaal/KALENDER.md). |
-| calendarday.js | 160 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
+| calendarday.js | 162 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
 | camerahouder.js | 28 | Eén houder per camerastand (P28, robuustheidsaudit B3): wie world.cameraOverride zet, noemt zich (bron) en laat alleen los wat hij zelf zette. |
 | cameranear.js | 65 | Het near-vlak van de spelcamera (#917). |
 | camerapath.js | 144 | Camera paths for cutscenes, free of DOM and three.js: poses use map coordinates (x/y on the map, z = height in metres). |
@@ -372,12 +372,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbronnen.js | 24 | Samen spelen (#452): wat de host een gast laat zien aan tijdelijke rekwisieten en doelen. |
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
-| coopclient.js | 178 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
+| coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
 | coopcut.js | 428 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
 | coopduel.js | 67 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
-| coopentities3d.js | 374 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
+| coopentities3d.js | 375 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
 | coopextra.js | 1006 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
 | coopextra3d.js | 546 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
 | coopfigures.js | 70 | Samen spelen (#95): welke figuren van andere spelers staan in de wereld? Pure planning (geen three.js), zodat het testbaar is: coopfigures3d.js maakt, verpla... |
@@ -401,7 +401,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 294 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2843 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2844 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -488,6 +488,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutscenesfx.js | 596 | Cutscene sound as data (feedback eigenaar 24-11): per scene id the ambience bed and the moments you SEE that have a sound in the game itself, with the sfx id... |
 | cutscenewarm.js | 241 | Vooruit-warm en wachtpoort voor cutscenes die van plek wisselen (#1016, #1008). |
 | cutscript.js | 1175 | Cutscene direction language (#136): a scene is data, this module turns it into a pure, deterministic sampler. |
+| dagmetingbron.js | 15 | #1683: de bronnen van de dagmeting bij het bed (dagstaatbed.js): afgeronde verhaalstappen, behaalde prestaties en gereden kilometers. |
 | dagstaatbed.js | 47 | #1683 (vervolg van #1623): de dagstaat bij het bed en het safehouse als spaardoel. |
 | dagwissel.js | 11 | Eén definitie van "er gaat een nacht voorbij" (#1647): kalender (calendarday.js), voetbalagenda, kasboek (finance.js) en meubels (furniture.js) telden een ni... |
 | dailyrhythm.js | 233 | Dagritmes van de stad (#1314, epic Levende stad): waar een voetganger naartoe loopt hangt af van het uur en de dag. |
@@ -503,7 +504,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | departuretimeline.js | 131 | De tijdlijn van het vertrekbord (#1085, 21-11): de eerstvolgende treinen van een station als punten op een tijdas van "nu" (de spelklok) naar later. |
 | departuretimelineui.js | 182 | De tijdlijn op het vertrekbord tekenen (#1085, 21-11). |
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
-| devflags.js | 185 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
+| devflags.js | 187 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
 | dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
 | dienstrang.js | 14 | Het rangmoment aan het eind van een dienst (story.js, GOALS.dienst; H6, H7, H8, H10): de scene speelt precies één keer, en alleen als het kalm is. |
@@ -528,6 +529,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | districtat.js | 73 | De wijk (buurt) van een plek, één keuze voor de hele game: de locatiekaart linksonder, de kaart "Nieuwe buurt", de praatjes van Tammo en Rikus en de prestaties. |
 | dive.js | 102 | Vrij duiken (#1578, #1579): pure regels, geen DOM en geen THREE (scripts/dive_test.mjs). |
 | divefx3d.js | 153 | Het onderwaterbeeld van een duiker (#1578): waas en dempers, een bodem met planten, vissen en luchtbellen. |
+| doelplek.js | 17 | #1682 (vervolg van #1620): het doel van een bijbaanstap als handeling mét plaatsnaam. |
 | dorpsuitjes.js | 876 | Dorpsuitjes: a reason to take the train out to each countryside station (map.countryStations, stationtravel.js halts). |
 | downloadlink.js | 57 | Download link of the web version (owner feedback 29-11: "een pagina waar je hem ook kan downloaden"): the browser build shows a "Downloaden" row in the main ... |
 | dprwatch.js | 34 | Het venster naar een ander beeldscherm slepen verandert devicePixelRatio (#1459: "op beeldscherm 1 speelt het prima, op beeldscherm 2 moet het spel meer lade... |
@@ -1144,8 +1146,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
-| multiplayervoorspel.js | 204 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
-| multiplayerwanted.js | 148 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
+| multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
+| multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 957 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
 | multiplayerwizardui.js | 160 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
@@ -1811,7 +1813,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storagekeys.js | 292 | Every localStorage / sessionStorage key the game uses, in one place. |
 | story_pace.js | 60 | Mijlpaalritme van het verhaal (#1391, 40-uurbrief 29-11): elke 2 tot 3 uur speeltijd een herkenbaar moment waar de speler iets bijzonders voor terugkrijgt. |
 | story_pay.js | 26 | Betaling van verhaalactiviteiten (#1391, 40-uurbrief 29-11), verspreid over H3 tot en met H12: H6 (voetbal), H7 (vervoer), H8 (water) en H10 (de stad reageer... |
-| story.js | 2386 | Story director: walks the arc in storyarc.js. |
+| story.js | 2389 | Story director: walks the arc in storyarc.js. |
 | storyarc_basis.js | 59 | What the story arc keeps from the first version of the story (removed in #187): the cast it shares with the current one, the mission ids and the step ids old... |
 | storyarc_depth_city_air.js | 116 | De verdieping van H10 (De stad reageert), H11 (Het recept) en H16 (Het Ontzet) plus de loopbaan Lucht (29-11, de 40-uurbrief, branch diepte-stad-lucht): acht... |
 | storyarc_depth_h5h6h12.js | 150 | Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): vijftien nieuwe hoofdlijnstappen met de id-voorvoe... |

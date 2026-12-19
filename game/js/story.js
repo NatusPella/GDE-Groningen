@@ -57,6 +57,8 @@ import { purchaseCount, storyBuyLabel } from './storyshop.js';
 import { getPigeonSpotsForRender } from './pigeonspots.js';
 import { getSideJobList } from './sidejobs.js';
 import { sideJobPlek } from './bijbaananker.js';
+import { doelMetPlek } from './doelplek.js'; // #1682
+import { placeNameAt } from './regions.js'; // #1682: de plaats bij een bijbaandoel
 import { applySwitchHook } from './karakterbonus.js';
 import { stepPay } from './story_pay.js';
 import { milestoneCard, MILESTONE_BONUS } from './story_pace.js';
@@ -638,6 +640,7 @@ function refreshGuide() {
     const g = GOALS[step.goal.type];
     place = g && g.place(step, rt.base);
     why = storyBuyLabel(world, place) || (step.goal.type === 'eikea' && place ? place.name : why);
+    if (step.goal.type === 'sideJob' && place && Number.isFinite(place.x)) why = doelMetPlek(why, placeNameAt(place.x, place.y)); // #1682: een bijbaandoel noemt de plaats
   }
   // on foot after a hand-back, or the step needs your car: fetch it first
   let need = null;
