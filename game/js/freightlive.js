@@ -42,9 +42,9 @@ export function offer(w, to, good, kg) {
   return { ok: true, id, text: 'De lading is aangeboden. Het gaat pas door als de vervoerder ja zegt.' };
 }
 // ---- as carrier (needs the water or truck career; the caller checks) ----
-export function takeLoad(w, id, kind, consignee, fee) {
+export function takeLoad(w, id, kind, consignee, fee, vaart = false) {
   const P = hold(w);
-  const r = booked(w, P, (p) => FC.acceptLoad(p, store(), incoming, id, { kind, consignee, fee }));
+  const r = booked(w, P, (p) => FC.acceptLoad(p, store(), incoming, id, { kind, consignee, fee, vaart }));
   if (!r.ok) return { ok: false, why: r.why, text: r.why === 'te-weinig-geld' ? 'Je hebt niet genoeg geld voor de lading.' : 'Dat kan niet.' };
   send({ ...r.bericht, to: r.to });
   return { ok: true, text: 'Je hebt ja gezegd. Zodra de lading in het ruim ligt, ga je ermee op pad.' };
@@ -55,6 +55,14 @@ export function reroute(w, id, consignee) {
   L.markeer();
   return r;
 }
+// De overtocht van een lading die je zelf vaart is klaar (sidejob_binnenvaart): de lading gaat naar de ontvanger, het vrachtloon volgt bij zijn betaling.
+export function varenKlaar(w, id) {
+  const c = hold(w), r = FC.varenKlaar(store(), id);
+  if (r.ok) afterCarrier(w, c);
+  L.markeer();
+  return r;
+}
+export const teVaren = () => FC.teVaren(store());
 // A carrier refuses an incoming leg-1 offer, or a consignee a leg-2 offer: nothing moved, the other side is told.
 export function refuse(w, id) {
   const r = HD.weigerInkomend(incoming, id);

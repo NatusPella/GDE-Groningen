@@ -42,7 +42,7 @@ export function normalizeStore(raw) {
   for (const [g, a] of Object.entries(raw.hold || {})) if (isGood(g)) { const n = whole(a, 1e6); if (n > 0) s.hold[g] = n; }
   for (const [id, c] of Object.entries(raw.chains || {}).slice(0, MAX_CHAINS * 2)) {
     if (!ID_RE.test(id) || !c || !isGood(c.good) || !PHASES.includes(c.phase) || !KINDS.includes(c.kind)) continue;
-    s.chains[id] = { id, good: c.good, amount: whole(c.amount, MAX_AMOUNT), value: whole(c.value, 1e6), fee: whole(c.fee, MAX_FEE), kind: c.kind, shipper: whole(c.shipper, 63), consignee: whole(c.consignee, 63), phase: c.phase, tries: whole(c.tries, 99), feePaid: c.feePaid === true, send: c.send === true };
+    s.chains[id] = { id, good: c.good, amount: whole(c.amount, MAX_AMOUNT), value: whole(c.value, 1e6), fee: whole(c.fee, MAX_FEE), kind: c.kind, shipper: whole(c.shipper, 63), consignee: whole(c.consignee, 63), phase: c.phase, tries: whole(c.tries, 99), feePaid: c.feePaid === true, send: c.send === true, vaart: c.vaart === true && c.kind === 'water', gevaren: c.gevaren === true };
   }
   const hd = raw.hd && typeof raw.hd === 'object' ? raw.hd : {};
   for (const k of HD_KEYS) if (hd[k] && typeof hd[k] === 'object') s.hd[k] = JSON.parse(JSON.stringify(hd[k]));
@@ -65,14 +65,14 @@ export function offerLoad(P, { id, good, amount }) {
 // ---- the carrier ----
 // Says yes to an incoming leg-1 offer (inkomend[legId(id,1)], as snackhandel.verwerk stores it) and decides at that moment where the goods go and what the haul pays.
 // Needs the money for the goods (he buys them) and no more chains than MAX_CHAINS. { ok, bericht, to } or { ok: false, why }.
-export function acceptLoad(P, store, inkomend, id, { kind, consignee, fee }) {
+export function acceptLoad(P, store, inkomend, id, { kind, consignee, fee, vaart = false }) {
   const a = inkomend[legId(id, 1)];
   if (!ID_RE.test(String(id)) || !a) return { ok: false, why: 'onbekend' };
   if (!KINDS.includes(kind) || !slotOk(consignee) || consignee === a.van) return { ok: false, why: 'ontvanger' };
   if (Object.keys(store.chains).length >= MAX_CHAINS || store.chains[id]) return { ok: false, why: 'vol' };
   const r = takeOffer(P, inkomend, legId(id, 1), 1e9);
   if (!r.ok) return r;
-  store.chains[id] = { id, good: a.goed, amount: a.aantal, value: a.prijs, fee: whole(fee, MAX_FEE), kind, shipper: a.van, consignee, phase: 'offered', tries: 0, feePaid: false, send: false };
+  store.chains[id] = { id, good: a.goed, amount: a.aantal, value: a.prijs, fee: whole(fee, MAX_FEE), kind, shipper: a.van, consignee, phase: 'offered', tries: 0, feePaid: false, send: false, vaart: !!vaart && kind === 'water', gevaren: false };
   return r;
 }
 const leg2 = (c) => legId(c.id, 2 + c.tries);
@@ -85,7 +85,8 @@ export function advance(P, store) {
       if (j1 && j1.rol === 'koper' && j1.fase === 'klaar') c.phase = 'loaded';
       else if (j1 && j1.fase === 'afgewezen') c.phase = 'cancelled';
     }
-    if (c.phase === 'loaded' || (c.phase === 'stranded' && c.send)) {
+    // een lading die je zelf moet varen (c.vaart, #1376) gaat pas naar de ontvanger als de overtocht gevaren is (varenKlaar)
+    if ((c.phase === 'loaded' && (!c.vaart || c.gevaren)) || (c.phase === 'stranded' && c.send)) {
       const m = LH.biedAan(P, { id: leg2(c), goed: c.good, aantal: c.amount, prijs: c.value });
       if (m) { c.phase = 'sent'; c.send = false; uit.push({ bericht: { op: 'aanbod', id: m.id, goed: m.goed, aantal: m.aantal, prijs: m.prijs }, to: c.consignee }); }
     }
@@ -133,4 +134,13 @@ export const PHASE_TEXT = Object.freeze({
   offered: 'De lading is aangeboden.', loaded: 'De lading ligt in het ruim.', sent: 'Onderweg naar de ontvanger.', delivered: 'Afgeleverd en betaald.',
   stranded: 'De ontvanger viel weg: de lading blijft in het ruim.', cancelled: 'Niet doorgegaan.',
 });
-export const overview = (store) => Object.values(store.chains).map((c) => ({ id: c.id, good: c.good, amount: c.amount, kind: c.kind, phase: c.phase, text: PHASE_TEXT[c.phase] }));
+// De overtocht van een lading die je zelf vaart is gevaren: de lading mag naar de ontvanger (advance stuurt hem bij de volgende stap). { ok } of { ok: false }.
+export function varenKlaar(store, id) {
+  const c = store.chains[id];
+  if (!c || !c.vaart || c.phase !== 'loaded' || c.gevaren) return { ok: false };
+  c.gevaren = true;
+  return { ok: true };
+}
+// De ladingen die nog gevaren moeten worden, voor het contractscherm van de binnenvaart.
+export const teVaren = (store) => Object.values(store.chains).filter((c) => c.vaart && c.phase === 'loaded' && !c.gevaren);
+export const overview = (store) => Object.values(store.chains).map((c) => ({ id: c.id, good: c.good, amount: c.amount, kind: c.kind, phase: c.phase, vaart: !!c.vaart, text: c.vaart && c.phase === 'loaded' && !c.gevaren ? 'De lading ligt aan de kade: vaar haar met een binnenvaartschip naar de ontvanger.' : PHASE_TEXT[c.phase] }));
