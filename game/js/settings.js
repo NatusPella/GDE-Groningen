@@ -188,6 +188,7 @@ const BASE_DEFAULTS = {
   // ondertitels op wit-op-zwart met een zwaardere letter ('normaal' | 'hoog'), kaart- en meldingstekst ('normaal' | 'groot' | 'extragroot') en geen schermflitsen (a11y.js)
   subtitleContrast: 'normaal',
   textSize: 'normaal',
+  hudAutoBreed: true, // #1617: een ultrabreed scherm schuift de HUD vanzelf van de rand (hudlook.js ultrabreedExtra)
   hudMarge: 'normaal', // #1617: de HUD van de schermrand af ('normaal' | 'ruim' | 'extra'), voor overscan en ultrabrede schermen
   reduceFlash: false,
   cameraDeinen: true, // #1656: de camera helt en zwaait mee met snelheid en bochten (a11ylogic.js cameraSway); uit laat het schudden met rust

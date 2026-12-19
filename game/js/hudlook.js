@@ -102,9 +102,20 @@ export const EDGE_MAX = 64;
 // #1617: de speler schuift de HUD zelf van de schermrand (overscan van een tv, een ultrabreed scherm): extra HUD px bovenop de rand.
 export const HUD_MARGE = Object.freeze({ normaal: 0, ruim: 24, extra: 56 });
 export const HUD_MARGE_KEUZES = Object.freeze(Object.keys(HUD_MARGE));
-export function hudEdge(width, height, scale = 1, marge = 'normaal') {
+// #1617: een ultrabreed scherm (breder dan 2:1) schuift de HUD vanzelf van de rand, zodat de wijzers in het zicht blijven in plaats van
+// in de hoeken ver weg. Vanaf 2:1 komt er per tiende beeldverhouding een kwart tiende van de hoogte bij, hoogstens 96 HUD px (21:9 zit er rond).
+export const ULTRABREED_VANAF = 2.0;
+export const ULTRABREED_MAX = 96;
+export function ultrabreedExtra(width, height, scale = 1) {
+  if (!(width > 0) || !(height > 0) || !Number.isFinite(width) || !Number.isFinite(height)) return 0;
+  const aspect = width / height;
+  if (!(aspect > ULTRABREED_VANAF)) return 0;
+  const s = Number.isFinite(scale) ? Math.max(0.5, scale) : 1;
+  return Math.round(Math.min(ULTRABREED_MAX, ((aspect - ULTRABREED_VANAF) * 0.25 * height) / s));
+}
+export function hudEdge(width, height, scale = 1, marge = 'normaal', auto = false) {
   const short = Math.min(width, height);
-  const extra = Object.hasOwn(HUD_MARGE, marge) ? HUD_MARGE[marge] : 0;
+  const extra = (Object.hasOwn(HUD_MARGE, marge) ? HUD_MARGE[marge] : 0) + (auto ? ultrabreedExtra(width, height, scale) : 0);
   if (!(short > 0) || !Number.isFinite(short) || !Number.isFinite(scale)) return EDGE_MIN + extra;
   const e = (short * 0.05) / Math.max(0.5, scale);
   return Math.round(Math.max(EDGE_MIN, Math.min(EDGE_MAX, e))) + extra;

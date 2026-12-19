@@ -932,6 +932,7 @@ ${keyReuseHtml()}
       ${picker('colorBlind', 'Kleurenblind', [['uit', 'Uit'], ['deuteranopie', COLOR_BLIND_LABELS.deuteranopie], ['protanopie', COLOR_BLIND_LABELS.protanopie], ['tritanopie', COLOR_BLIND_LABELS.tritanopie]], 'Andere kleuren voor markers, routes, kaart en HUD; rechts zie je meteen hoe ze eruitzien')}
       ${toggle('markerVormen', 'Vormen bij kleur', 'Gezocht-sterren met een cijfer en een zwaardere rand, ook zonder kleurenstand; doelen hebben altijd hun eigen vorm')}
       ${slider('uiScale', 'Grootte interface', 0.8, 1.5, 0.05)}
+      ${toggle('hudAutoBreed', 'Automatisch schuiven op ultrabreed', 'Op een scherm breder dan 2 op 1 komt de HUD vanzelf verder van de rand af')}
       ${picker('hudMarge', 'Afstand tot de schermrand', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['extra', 'Extra ruim']], 'Schuift kaart, meters en meldingen van de rand af, voor een tv met overscan of een ultrabreed scherm')}
       ${picker('textSize', 'Tekstgrootte', [['normaal', 'Normaal'], ['groot', 'Groot'], ['extragroot', 'Extra groot']], 'Groter voor meldingen, toetshints en berichten')}
       ${toggle('reduceMotion', 'Minder beweging', 'Geen camera-schudden, schermflitsen of bewegingsonscherpte bij snelheid. Staat ook aan als je systeem om minder beweging vraagt')}

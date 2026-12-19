@@ -3142,6 +3142,10 @@
    "reden": "Muisknoppen en toetsen voor schieten, achterom kijken en richten (#1656): zuiver, lokaal per speler in de eigen instellingen; niets in de snapshot of over het net."
   },
   {
+   "glob": "foutvertaling",
+   "reden": "Zuivere vertaaltabel van technische fouten naar een Nederlandse zin voor het eigen scherm van de speler (#1617); geen spelstaat."
+  },
+  {
    "glob": "holdlatch",
    "reden": "Zuivere vasthoudtoets voor een knop (toegankelijkheid): lokaal bij de speler, geen spelstaat."
   },

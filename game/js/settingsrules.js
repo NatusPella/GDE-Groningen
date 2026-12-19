@@ -13,7 +13,7 @@ export const TAB_KEYS = {
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
-  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'textSize', 'reduceMotion', 'screenShake', 'cameraDeinen', 'middenstip', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
+  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'hudAutoBreed', 'textSize', 'reduceMotion', 'screenShake', 'cameraDeinen', 'middenstip', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
 
 // Own screens: the difficulty is part of the save (#1169), the binds have their own reset on Besturing, the online identity and the consent for
@@ -105,6 +105,7 @@ export const SYNONYMS = {
   uiScale: 'lettergrootte groter kleiner schaal zoom interface',
   touchGrootte: 'aanraken knoppen groter kleiner grootte touch telefoon tablet duim',
   touchDoorzicht: 'aanraken knoppen doorzichtig transparant dekking touch telefoon tablet',
+  hudAutoBreed: 'ultrabreed breed scherm automatisch schuiven hud 21:9 rand',
   hudMarge: 'schermrand overscan ultrabreed tv marge afstand rand hud',
   textSize: 'lettergrootte tekst groter leesbaar lezen',
   subtitleContrast: 'ondertitel contrast leesbaar wit zwart',
