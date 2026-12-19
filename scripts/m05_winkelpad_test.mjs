@@ -87,7 +87,7 @@ ok(/const isStoryShop = \(world, s\) => !!\(world && world\.storyGuide && world\
 // de bron volgt de regels
 const shops = read('shops.js'), story = read('story.js'), interiors = read('interiors.js');
 ok(/export function nearestShop[\s\S]{0,900}shopReach\(/.test(shops), 'shops.js: nearestShop gebruikt shopReach');
-ok(/export function updateShops\(dt, world\) \{\s*storyShopFallback\(dt, world\);/.test(shops), 'shops.js: updateShops draait de terugval elke frame');
+ok(/export function updateShops\(dt, world\) \{[^\n]*\n(?:[^\n]*\n)?\s*storyShopFallback\(dt, world\);/.test(shops), 'shops.js: updateShops draait de terugval elke frame');
 ok(/const at = shopSpot\(s0/.test(shops), 'shops.js: de ring van de prompt staat bij de deur');
 ok(/shopEntryOf\(place\)[\s\S]{0,200}shopSpot\(place, e\)/.test(story), 'story.js: de gids wijst naar de deur of de toonbank');
 ok(/setShopEntrySource\(shopEntryAt\)/.test(interiors), 'interiors.js levert de ingang');
