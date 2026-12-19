@@ -13,7 +13,13 @@ export function* buildDerAaKerk(B, P) {
   // nave
   B.blk((nx0 + nx1) / 2, 0, 0, nx1 - nx0, 0.9, Wn, 0, HC.stone, G_PLAIN);
   for (const s of [-1, 1]) yield* sideWall(B, wallFrame(nx0, s * Wn / 2, nx1, s * Wn / 2, [0, 0]), 0.9, eave, 8 * k, 6.0);
-  B.fbox(wallFrame(nx1, -Wn / 2 + 0.7, nx1, Wn / 2 - 0.7, [0, 0]), 0, Wn - 1.4, 0.9, eave + 5 * k, -0.6, 0, HC.brick, G_BRICK, 0.05);
+  // both ends of the nave: a gable-shaped end wall up to the roof (a box stuck out through the slopes; the west end beside the
+  // tower was open)
+  for (const ex of [nx0, nx1]) {
+    const Fe = wallFrame(ex, -Wn / 2 + 0.3, ex, Wn / 2 - 0.3, [0, 0]), w = Fe.len;
+    Fe.ridge = eave + 8.5 * k * ((Wn / 2 - 0.3) / (Wn / 2)) - 0.25;
+    B.ext([[0, 0.9], [w, 0.9], [w, eave], [w / 2, Fe.ridge], [0, eave]], Fe, -0.65, -0.05, HC.brick, G_BRICK, 0.05);
+  }
   B.gable(nx0, nx1, -Wn / 2, Wn / 2, eave, 8.5 * k, HC.slate, { over: 0.35, ribStep: 0.4 });
   // choir roof: lower, narrower gable at the east
   B.gable(nx1 - 0.2, L / 2, -Wn * 0.33, Wn * 0.33, eave - 2.5, 6 * k, HC.slate, { over: 0.2, ribStep: 0.4 });

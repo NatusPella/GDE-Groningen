@@ -11,7 +11,7 @@ export function* buildAcademiegebouw(B, P) {
   const eave = 13 * k;
   const win = { w: 1.5, h: 2.6 * k, sillH: 1.2, kind: 'flat', floors: 3, pitch: 5.4, margin: 1.5, stone: HC.sandstone, pediment: true };
   // front range along the south side (z from hz - rd to hz), the two wings run north from its ends
-  const front = (yield* rectBoxSteps(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: { ...win, firstY: 1.2 }, W: null, E: null }, { plinth: 1.2, stone: HC.sandstone }));
+  const front = (yield* rectBoxSteps(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: { ...win, firstY: 1.2 }, W: { plain: true }, E: { plain: true } }, { plinth: 1.2, stone: HC.sandstone }));
   yield;
   const wl = (yield* rectBoxSteps(B, -hx, -hx + wd, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: { ...win } }, { plinth: 1.2, stone: HC.sandstone }));
   yield;
@@ -24,7 +24,7 @@ export function* buildAcademiegebouw(B, P) {
     band(B, f, 0, f.len, (eave / 3) * 2 - 0.12, (eave / 3) * 2 + 0.12, 0.14, HC.sandstone);
     cornice(B, f, 0, f.len, eave, { h: 0.9, d: 0.8, color: HC.sandstone });
     yield;
-    if (B.hero) for (let a = 0.5; a < f.len; a += 11) for (let y = 1.5; y < eave - 1; y += 1.9) B.fbox(f, a - 0.3, a + 0.3, y, y + 0.55, 0, 0.12, HC.sandstone, G_PLAIN, 0.05);
+    if (B.hero) for (const a of [0.5, f.len - 0.5]) for (let y = 1.5; y < eave - 1; y += 1.9) B.fbox(f, a - 0.3, a + 0.3, y, y + 0.55, 0, 0.12, HC.sandstone, G_PLAIN, 0.05);
   }
   yield;
   // roofs: steep slate over the front range and the wings
@@ -53,7 +53,7 @@ export function* buildAcademiegebouw(B, P) {
     cornice(B, F, 0, F.len, ty1, { h: 0.8, d: 0.7, color: HC.sandstone });
   }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) turret(B, sx * (h + 0.1), tz + sz * (h + 0.1), ty1 - 4, ty1 + 1, 0.8, { roofH: 4.2 });
-  B.frus(0, ty1 + 0.9, tz, h * 0.8, h * 0.75, 1.6, 8, HC.sandstone, G_PLAIN, Math.PI / 8);
+  B.frus(0, ty1, tz, h * 0.8, h * 0.75, 2.5, 8, HC.sandstone, G_PLAIN, Math.PI / 8);
   B.frus(0, ty1 + 2.5, tz, h * 0.72, 0.25, P.h - ty1 - 2.5 - 1.4, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
   B.frus(0, P.h - 1.4, tz, 0.3, 0.3, 0.6, 8, HC.gold, G_METAL);
   B.frus(0, P.h - 0.8, tz, 0.09, 0, 0.8, 6, HC.gold, G_METAL);

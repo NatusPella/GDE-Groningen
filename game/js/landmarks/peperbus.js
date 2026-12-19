@@ -12,18 +12,18 @@ export function* buildPeperbus(B, P) {
   const Wn = W * 0.52, Wa = W * 0.86, eaveN = 17 * k, eaveA = 9 * k;
   // aisles (lower) either side, nave in the middle
   const aisle = { w: 1.5, h: 4.2 * k, sillH: 2.2, kind: 'round', floors: 1, pitch: 4.4, margin: 1.2, stone: HC.sandstone };
-  rectBox(B, nx0, nx1, -Wa / 2, Wa / 2, 0, eaveA, { N: aisle, S: aisle, W: null, E: null }, { plinth: 0.9, stone: HC.sandstone });
+  rectBox(B, nx0, nx1, -Wa / 2, Wa / 2, 0, eaveA, { N: aisle, S: aisle, W: { plain: true }, E: null }, { plinth: 0.9, stone: HC.sandstone });
   B.gable(nx0, nx1, -Wa / 2, -Wn / 2 + 0.3, eaveA, 3.4 * k, HC.slateDark, { over: 0.3, ribStep: 0.45 });
   B.gable(nx0, nx1, Wn / 2 - 0.3, Wa / 2, eaveA, 3.4 * k, HC.slateDark, { over: 0.3, ribStep: 0.45 });
   yield;
   const clere = { w: 1.3, h: 4.4 * k, sillH: 1.2, kind: 'round', floors: 1, pitch: 4.4, margin: 1.2, stone: HC.sandstone };
-  const nave = rectBox(B, nx0, nx1, -Wn / 2, Wn / 2, eaveA, eaveN, { N: clere, S: clere, W: null, E: null }, { plinth: 0, stone: HC.sandstone });
+  const nave = rectBox(B, nx0, nx1, -Wn / 2, Wn / 2, eaveA, eaveN, { N: clere, S: clere, W: { plain: true }, E: null }, { plinth: 0, stone: HC.sandstone });
   for (const key of ['N', 'S']) { const f = nave[key].F; cornice(B, f, 0, f.len, eaveN, { h: 0.8, d: 0.7, color: HC.sandstone }); band(B, f, 0, f.len, 0.0 + 1.0, 1.0, 0, HC.sandstone); }
   B.gable(nx0, nx1, -Wn / 2, Wn / 2, eaveN, 7.5 * k, HC.slateDark, { over: 0.35, ribStep: 0.4 });
   yield;
   // transept across the east third, with a gable window; the apse closes the east end
-  const ex0 = nx1 - 12, ex1 = nx1;
-  rectBox(B, ex0, ex1, -W / 2, W / 2, 0, eaveN - 3, { W: null, E: null, N: { ...aisle, h: 7 * k, cols: 2, sillH: 3, floors: 1 }, S: { ...aisle, h: 7 * k, cols: 2, sillH: 3, floors: 1 } }, { plinth: 0.9, stone: HC.sandstone });
+  const ex0 = nx1 - 12, ex1 = nx1 + 0.06; // the transept end wall a hair proud of the aisle ends (no coplanar faces)
+  rectBox(B, ex0, ex1, -W / 2, W / 2, 0, eaveN - 3, { W: { plain: true }, E: { plain: true }, N: { ...aisle, h: 7 * k, cols: 2, sillH: 3, floors: 1 }, S: { ...aisle, h: 7 * k, cols: 2, sillH: 3, floors: 1 } }, { plinth: 0.9, stone: HC.sandstone });
   B.gable(ex0, ex1, -W / 2, W / 2, eaveN - 3, 6.5 * k, HC.slateDark, { alongZ: true, over: 0.35, ribStep: 0.4 });
   const ar = Wn / 2, ax = ex1 + 0.05;
   B.frus(ax, 0, 0, ar, ar, eaveN - 1, B.sides(14), HC.brick, G_BRICK, 0, 0.05);

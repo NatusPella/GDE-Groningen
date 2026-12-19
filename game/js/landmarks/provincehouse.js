@@ -9,7 +9,7 @@ export function* buildProvinciehuis(B, P) {
   const L = P.len, W = P.wid, hx = L / 2, hz = W / 2, k = P.h / 42;
   const rd = Math.min(18, W * 0.34), wd = Math.min(17, L * 0.28), eave = 14 * k;
   const win = { w: 1.4, h: 2.4 * k, sillH: 1.1, kind: 'flat', floors: 3, pitch: 3.8, margin: 1.5, stone: HC.sandstone, pediment: true };
-  const front = (yield* rectBoxSteps(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: win, W: null, E: null }, { plinth: 1.3, stone: HC.sandstone }));
+  const front = (yield* rectBoxSteps(B, -hx, hx, hz - rd, hz, 0, eave, { N: win, S: win, W: win, E: win }, { plinth: 1.3, stone: HC.sandstone }));
   yield;
   const wl = (yield* rectBoxSteps(B, -hx, -hx + wd, -hz, hz - rd, 0, eave, { N: { ...win, cols: 3 }, S: null, W: win, E: win }, { plinth: 1.3, stone: HC.sandstone }));
   yield;
@@ -48,7 +48,7 @@ export function* buildProvinciehuis(B, P) {
   }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) pinnacle(B, sx * (h + 0.1), tz + sz * (h + 0.1), ty1 + 0.4, 3.2, 0.4);
   // lantern and a copper dome-spire
-  B.frus(0, ty1 + 0.6, tz, h * 0.78, h * 0.78, 2.4, B.sides(8), HC.sandstone, G_PLAIN, Math.PI / 8);
+  B.frus(0, ty1, tz, h * 0.78, h * 0.78, 3.0, B.sides(8), HC.sandstone, G_PLAIN, Math.PI / 8);
   B.frus(0, ty1 + 3.0, tz, h * 0.68, h * 0.68, 3.0 * k, B.sides(8), HC.glassLight, 5, Math.PI / 8);
   B.frus(0, ty1 + 3.0 + 3.0 * k, tz, h * 0.8, 0.2, P.h - (ty1 + 3.0 + 3.0 * k) - 1.0, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
   B.frus(0, P.h - 1.0, tz, 0.18, 0, 1.0, 6, HC.gold, G_METAL);

@@ -5,7 +5,7 @@ import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js'
 import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
 import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
-import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
+import { EUROBORG, buildEuroborg, farEuroborg, euroborgOpen } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
 import { FORUM, buildForum, farForum } from './forum.js';
 import { ACADEMIEGEBOUW, buildAcademiegebouw, farAcademiegebouw } from './academiegebouw.js';
@@ -38,7 +38,7 @@ export const HERO_ENTRIES = [
   E(GOUDKANTOOR, 'Goudkantoor', buildGoudkantoor, farGoudkantoor, { tri0: [6000, 60000], tri1: [1200, 6500] }),
   E(STADHUIS, 'Stadhuis', buildStadhuis, farStadhuis, { tri0: [6000, 60000], tri1: [1200, 6500] }),
   E(HOOFDSTATION, 'Hoofdstation Groningen', buildHoofdstation, farHoofdstation, { reach: 1.4 }),
-  E(EUROBORG, 'Euroborg', buildEuroborg, farEuroborg, { reach: 1.3, tri1: [800, 6500] }),
+  E(EUROBORG, 'Euroborg', buildEuroborg, farEuroborg, { reach: 1.3, tri1: [800, 6500], open: euroborgOpen }),
   E(MUSEUM, 'Groninger Museum', buildMuseum, farMuseum, { reach: 1.3, tri1: [1200, 6500] }),
   E(FORUM, 'Forum Groningen', buildForum, farForum, { reach: 1.2 }),
   E(ACADEMIEGEBOUW, 'Academiegebouw', buildAcademiegebouw, farAcademiegebouw, { reach: 1.4 }),

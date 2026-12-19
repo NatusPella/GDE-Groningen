@@ -24,13 +24,13 @@ export function* buildWarehouse(B, P) {
   stepGable(B, f, f.len / 2, Math.min(f.len * 0.8, 7), eave, 5, 0.9 * k, 0x8e4f3a, 0.5, HC.stone);
   const bx = f.o[0] + f.u[0] * f.len / 2 + f.n[0] * 0.2, bz = f.o[2] + f.u[2] * f.len / 2 + f.n[2] * 0.2;
   B.blk(bx + f.n[0] * 0.8, eave + 1.2 * k, bz + f.n[2] * 0.8, 0.22, 0.22, 1.9, Math.atan2(f.n[2], f.n[0]) + Math.PI / 2, HC.wood, G_PLAIN);
-  B.frus(bx + f.n[0] * 1.6, eave + 0.9 * k, bz + f.n[2] * 1.6, 0.28, 0.28, 0.12, B.sides(12), HC.black, G_METAL);
+  B.frus(bx + f.n[0] * 1.6, eave + 1.2 * k - 0.12, bz + f.n[2] * 1.6, 0.28, 0.28, 0.12, B.sides(12), HC.black, G_METAL);
   // crane arm on the water side: a post, a jib, a hanging chain
   const fn = sides.N.F;
   const cx = fn.o[0] + fn.u[0] * fn.len * 0.8, cz = fn.o[2] + fn.u[2] * fn.len * 0.8;
   B.frus(cx + fn.n[0] * 0.3, eave * 0.2, cz + fn.n[2] * 0.3, 0.18, 0.15, eave * 0.8 + 1.2, B.sides(8), HC.black, G_METAL);
   B.blk(cx + fn.n[0] * 1.2, eave + 1.0, cz + fn.n[2] * 1.2, 0.14, 0.14, 2.2, Math.atan2(fn.n[2], fn.n[0]) + Math.PI / 2, HC.black, G_METAL);
-  if (B.hero) B.frus(cx + fn.n[0] * 2.1, eave - 2.2, cz + fn.n[2] * 2.1, 0.02, 0.02, 3.0, 4, HC.black, G_METAL);
+  if (B.hero) B.frus(cx + fn.n[0] * 2.1, eave - 2.2, cz + fn.n[2] * 2.1, 0.02, 0.02, 3.2, 4, HC.black, G_METAL);
   yield;
 }
 export function* farWarehouse(B, P) { yield* farBlock(B, P, { frac: 0.62, roof: 0.3 }); }
