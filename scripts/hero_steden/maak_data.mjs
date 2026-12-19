@@ -5,14 +5,15 @@ import '../node3d.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const { outlineBox } = await import('../../game/js/landmarkkit.js');
 const { placesXY, nearestPlace } = await import('./plaatsen.mjs');
 const PLACES = placesXY(wgsToWorld);
 const { orthoBest, simplifyRing, cleanRing, jaccard, ringArea } = await import('../../game/js/landmarks/herosteden_ortho.js');
 
-const SRC = process.env.GDE_PROVINCE_SRC || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
-const WORLD = process.env.GDE_WORLD_DATA || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world';
+const SRC = process.env.GDE_PROVINCE_SRC || fileURLToPath(new URL('../../data/cache/province', import.meta.url));
+const WORLD = process.env.GDE_WORLD_DATA || fileURLToPath(new URL('../../data/world', import.meta.url));
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
 const sel = JSON.parse(fs.readFileSync(new URL('./selectie.json', import.meta.url), 'utf8'));
 const want = new Map(sel.map((s) => [s.id, s]));

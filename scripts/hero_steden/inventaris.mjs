@@ -1,17 +1,18 @@
 // Inventaris van de herkenbare grote gebouwen buiten de stad Groningen (hero-steden, zie docs/LANDMARKS-HERO-STEDEN.md).
-//   node scripts/hero_steden/inventaris.mjs [--out=<json>] [--min=<score>]
+//   node scripts/hero_steden/inventaris.mjs [--out=<json>] [--all=<json>] [--top=<n>]   (data via data/cache/province en data/world, of GDE_PROVINCE_SRC, GDE_ATTRS, GDE_3DBAG)
 // Bron (alleen lezen): OSM-tegels van de provincie (data/cache/province, of GDE_PROVINCE_SRC) en building_attrs.json.gz (hoogte per pand).
 import '../node3d.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const { outlineBox } = await import('../../game/js/landmarkkit.js');
 const { placesXY } = await import('./plaatsen.mjs');
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith('--' + k + '=')) || '').slice(k.length + 3) || d;
-const SRC = process.env.GDE_PROVINCE_SRC || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
-const ATTR = process.env.GDE_ATTRS || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world/building_attrs.json.gz';
+const SRC = process.env.GDE_PROVINCE_SRC || fileURLToPath(new URL('../../data/cache/province', import.meta.url));
+const ATTR = process.env.GDE_ATTRS || fileURLToPath(new URL('../../data/world/building_attrs.json.gz', import.meta.url));
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
 
 // plaatsen buiten de stad Groningen (centrum in kaartmeters); binnen STAD_R van het stadscentrum is van de andere agents
@@ -20,7 +21,7 @@ const PLACES = placesXY(wgsToWorld);
 const nearestPlace = (x, y) => { let b = null, d = 1e9; for (const p of PLACES) { const k = Math.hypot(p.x - x, p.y - y); if (k < d) { d = k; b = p; } } return { place: b.n, d }; };
 
 // hoogte uit 3D BAG (per pand-id, h50 = dakhoogte boven maaiveld in meters, hmax = hoogste punt)
-const BAG3 = process.env.GDE_3DBAG || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world/3dbag_province.json.gz';
+const BAG3 = process.env.GDE_3DBAG || fileURLToPath(new URL('../../data/world/3dbag_province.json.gz', import.meta.url));
 const bag3 = new Map();
 { const j = gz(BAG3); for (const r of j.rows) bag3.set(String(r[0]).padStart(16, '0'), { hmax: r[4], h50: r[5] }); }
 const attrs = new Map();
