@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2255 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2256 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -126,8 +126,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | berend_bakkie.js | 6 | Berends bakkie: één voertuigdefinitie voor de scène (cutscenemodels.js, prop 'bakkie') en de missie (M01, missions_nieuw.js), zodat de speler in de scène het... |
 | bewegingrules.js | 149 | Fietstrucs en klimmen (#207): pure regels, geen DOM en geen THREE (scripts/bewegingrules_test.mjs). |
 | bewegingsbonus.js | 8 | De huidige bewegingsbonus van deze speler (collectrewards.js bewegingsBonus), zodat player.js hem leest zonder de hele verzamelketen te importeren. |
-| bezit.js | 224 | Het bezit van de speler (epic #1095, #1097; ontwerp docs/BEZIT-21-11.md 4.1): percelen en panden als compacte ID-verzameling met een kleine toestand, nooit p... |
-| bezitbedrijven.js | 120 | Bedrijven (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel d): links je panden (naam, soort, per dag), rechts het detail met de beste volgende stap (renove... |
+| bezit.js | 226 | Het bezit van de speler (epic #1095, #1097; ontwerp docs/BEZIT-21-11.md 4.1): percelen en panden als compacte ID-verzameling met een kleine toestand, nooit p... |
+| bezitbedrijven.js | 135 | Bedrijven (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel d): links je panden (naam, soort, per dag), rechts het detail met de beste volgende stap (renove... |
 | bezitbeheer.js | 52 | De 'beheer in het pand'-interface van Bezit (epic #1095, #1102) voor de interieurs-epic (betreedbare panden): wie een pand betreedt dat van de speler is, vra... |
 | bezitchain.js | 217 | De koppeling van de productieketens aan het bezit (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md 5.6): wat jouw percelen en je vee als grondstof leveren, we... |
 | bezitcoop.js | 125 | Samen spelen voor Bezit (epic #1095, #1104; ontwerp docs/BEZIT-21-11.md 10, optie A met een zachte claim). |
@@ -223,8 +223,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busbron.js | 81 | De bron van de bussen, in woorden (#922, live bussen als USP): zijn de bussen op de kaart echt (Live), of rijden ze het rooster van het spel (Rooster, de eig... |
 | buscoop.js | 118 | Samen een bus rijden (#444, coöp): rollen, wie er deelneemt aan de dienst, kaartjes valideren en de beloning per halte. |
 | bushalte.js | 242 | Bushaltes in de wereld en een busdienst starten bij elke halte (#985, eigenaarsfeedback 20-11). |
-| business.js | 365 | Bedrijven in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md hoofdstuk 3, 6 en 8): het pand-model (bedrijfstype uit pandsoort en winkelplek), de prijs,... |
+| business.js | 372 | Bedrijven in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md hoofdstuk 3, 6 en 8): het pand-model (bedrijfstype uit pandsoort en winkelplek), de prijs,... |
 | businessexclusion.js | 126 | Wat in Bezit niet te koop is (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md 6.1): de uitsluitlijst met een reden in het Nederlands ("Niet te koop: ..."), no... |
+| businesssatisfaction.js | 101 | Klanttevredenheid van een winkel in Bezit (#1102, besluit eigenaar 19-12). |
 | businessstaff.js | 93 | Personeel van een bedrijf in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md 6.4): de kassier die er al stond blijft en wordt jouw medewerker, je kunt ... |
 | businterieur.js | 159 | De passagiersruimte van een stadsbus (#444, #442, #847): rijen dubbele stoelen met een gangpad, haltestangen, een handrail boven het gangpad en plekken waar ... |
 | businterieur3d.js | 442 | De passagiersruimte van de bus in beeld (#444, #442, #833, #847): stoelen, haltestangen, handrail en reizigers die zitten of staan, door de ramen en de open ... |

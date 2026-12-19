@@ -66,11 +66,11 @@ t('lege staten: niets in de buurt heeft een knop naar de kaart, een lege filter 
 
 const biz = (o = {}) => ({ id: 1, type: 'winkel', cls: 'shop', m2: 140, p: 84000, base: 84000, q: 74, cfg: {}, ...o });
 const mine = (o = {}) => [{ osm: 1, row: { x: 1, y: 1 }, kind: { type: 'winkel', cls: 'shop' }, biz: biz(o), place: 'Hoogkerk' }];
-t('bedrijven: lijst met per dag (±), detail met renovatie als volgende stap, bon, onderhoud en verkoop; tevredenheid ontbreekt', () => {
+t('bedrijven: lijst met per dag (±), detail met renovatie als volgende stap, bon, onderhoud en verkoop en tevredenheid', () => {
   const h = BD.bedrijvenHtml({ mine: mine(), renoHtml: () => '<button class="ds-z-knop" data-bz="reno">Renovatie</button>', verkoopHtml: () => '<button data-bz="verkoop-pand">Verkopen</button>' });
   assert.match(h, /Winkel bij Hoogkerk/); assert.match(h, /Beste volgende stap/); assert.match(h, /data-bz="reno"/); assert.match(h, /Netto per dag \(±\)/); assert.match(h, /Onderhoud/); assert.match(h, /data-bz="verkoop-pand"/);
   assert.match(h, /data-goto-sub="boerderij:tekoop"/);
-  assert.ok(!/Tevredenheid/.test(h), 'geen verzonnen tevredenheid'); assert.match(h, /Klanten en personeel/);
+  assert.match(h, /Tevredenheid/); assert.match(h, /Klanten en personeel/);
   const ok = BD.bedrijvenHtml({ mine: mine({ q: 100 }) });
   assert.match(ok, /Dit pand is in orde/); assert.ok(!/data-bz="reno"/.test(ok));
   assert.equal(BD.bedrijvenHtml({ mine: [] }), '');
