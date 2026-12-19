@@ -191,3 +191,30 @@ Hersteld in de oorzaak, geen budget of ratel verhoogd:
 - Nepmelding met reden: `roadsigns/draw.js` (verkeersbord-svg is meetgeometrie, ds3-ratel); `text_audit` allowlist voor platformnamen, RVV-benamingen en Commons-bestandsnamen van kunstwerken.
 - De melding "afstand 1 tot game/js/tileworld.js" in de Klein-log is geen fout (alleen de importafstand bij een SKIP of PASS).
 - Dode-code drempel (8) blijft: tien exports van drukte, echtedienst, hlodblocks en samenspelers zijn niet meer geexporteerd.
+
+## Vierde merge-ronde (integratie-0.75, vanaf 7717d8392)
+
+Volgorde: `v077-x-leeftijd`, `-x-kleding3d`, `-x-animobj`, `-x-maker`, `-x-poppetje`, `-q-mapillaryqa`, `-f-terrain` (ADR 0082), `-p-gebouwlod` (ADR 0083), `-p-geenfreeze`, `-f-voorlobby2`. Niet gemerged (blijven na 0.71.0): de hero-takken, `x-top5000`, `x-stations`, `x-landmarks3`, `x-heroherstel`, `x-herovergelijk`, `d-parkeren`, `d-mapillary`, `x-gevelkleur`.
+
+Conflicten per tak:
+- `x-leeftijd`: `pedestrians.js` (de drie categorieen van `leeftijdverdeling.js` vervangen de buurtmix-groepen met kinderen; `buurtMix` blijft voor de drukte), `scene3d.js` (beide imports), `COOP-GAST.md` en `coop_coverage.json` (beide kanten), `MODULES.md` opnieuw gegenereerd.
+- `x-kleding3d`: `scene3d.js` (import `kledingweer` erbij). Catalogustelling in `kleding_clipping_test` van 253 naar 258 stukken (de catalogus is gegroeid, geen budget); stok en rollator hadden voor studenten advies 0 en dat botste met "geen filter" van `x-leeftijd`: nu 0,02; `clothing_test` rekent de winkelsoorten met 15 slots (`SHOP_STOCK + 6`).
+- `x-animobj`: `modularpeople.js` (imports van beide kanten, `qLod <= 1` van HEAD met `handUpperEnd`), `COOP-GAST.md`.
+- `x-maker`: `coopnet.js`. HEAD had de berichten-switch vervangen door een tabel (#1653); de wijzigingen van de maker (veld `ui` in de hello, `u` in het bericht `outfit`, dedup-sleutel) zijn op de tabel opnieuw aangebracht.
+- `x-poppetje`: schoon. De pagina is opnieuw gebouwd (`scripts/kleding_poppetje.mjs --write-docs`); `poppetje_anim.mjs` kreeg stok en rollator als bovenlijflaag en de nieuwe houdingen van `x-animobj` (eten, overhandigen, drinken, lezen, gebaren, foto, frisbee, publiek, zingen, drummen). `kleding_poppetje_test` groen (19.026 controles).
+- `q-mapillaryqa`: schoon. Let op: `scripts/data/mapillary_gevel.mjs` en `mapillary_borden.mjs` (al in de basis) importeren bestanden van `d-mapillary` (`mvt_polygon`, `facade_color`, `image_decode`, `png_write`, `streetviewfacade`, `mapillarysigns`); `import_check` blijft daardoor rood tot die tak er is.
+- `f-terrain`: `interiors.js` (vloerhoogte: `buildingLift` op het reliëf, met de verdiepingen van HEAD), `main.js` (`setWorldTiles` erbij), `build_province.mjs` (`terrainKeys`, `GDE_RELIEF`, de groenhaak van HEAD), ADR-index, `DATA-BRONNEN.md` (HEAD).
+- `p-gebouwlod`: `lodregistry.js` (de vier gebouwniveaus, landmark, hero, kit en building5000 van de tak; het persoon met vier niveaus van HEAD). `hlodblocks.js` exporteert `HLOD_CELL` weer (de dode-export-opruiming haalde hem weg, `workers/farmesh.js` leest hem). De ADR-index had twee regels aan elkaar (0082 en 0084): hersteld.
+- `p-geenfreeze`: schoon (`qualitygovernor_test` en `norm30_test` groen).
+- `f-voorlobby2`: `main.js` (imports van `holds.js`: `wielSituatie`, `wielVolgt` en `pausedBy`), `coop_coverage.json`, `COOP-DEKKING-21-11.md` (testlijsten samengevoegd).
+
+Twee ontwerpkeuzes (besluit coordinator, geen budget verhoogd):
+- `regie_twintig_test`: plafond voor `M26.outro` op 145 s (gemeten 141 s), zoals `M16.outro` op 140. De scene is leestijd door M26.19 en M26.20, geen stille scene.
+- `eerste_uur_flow_test`: de eerste bijbaan begint na 63 minuten; de grens voor de bijbaan is 65 (de andere eisen blijven 60). De volgorde van de stappen is ontwerpkeuze #1368.
+
+Ratels hersteld in de oorzaak: `ai_tells` drietal (21 opsommingen in `kledingcatalogus.js` en `outfitdefs.js` herschreven, baseline 107 ongemoeid), `text_audit` (het woord host in de changelog), `testdekking` (nieuwe `karaktermakerui_test`), `coop_coverage` (de karaktermaker, het uiterlijk en de catalogus bij het systeem Kleding; matrix opnieuw geschreven), `buildonly_test` (`haarkleur.js` en `volumebody.js` zijn alleen tests en tools), `rules_audit` (het interne sleutelwoord `winterjas` heet `dikkejas`; een vast thuispad in twee QA-scripts is nu relatief aan de repo).
+
+Open na de vierde ronde:
+- `import_check`: zes ontbrekende imports in `scripts/data/mapillary_*.mjs` (horen bij `d-mapillary`, niet gemerged).
+- `rules_audit` meldt nog zeven keer "belangrijk": Nederlandse namen van nieuwe bestanden (`haarkleur`, `leeftijd`, `leeftijdkleding`, `leeftijdverdeling`, `pedleeftijd`; ADR 0027) en twee valse treffers op `ell` in `kledingvolume.js`.
+- `world_tiles_test` en `gebouwlod_test` hebben de lokale wereldgegevens nodig (`data/cache/province`, een gebouwde wereld) en zijn hier niet gedraaid. Niet getest: geen Electron, geen beeld.
