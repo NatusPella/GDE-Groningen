@@ -3277,6 +3277,10 @@
    "reden": "Alleen beeld: tips bij een missiestap volgen uit de stap van de eigen voortgang van elke speler (per speler, #429) en reizen niet mee."
   },
   {
+   "glob": "statichold3d",
+   "reden": "Alleen beeld: houdt stille groepen (gebouwen, wegen, geparkeerde voertuigen) buiten de matrixwandeling van de eigen scène; lokaal per speler, bewegende medespelerfiguren en gastvoertuigen laten direct los en er reist niets mee."
+  },
+  {
    "glob": "skeletonhold",
    "reden": "Alleen beeld: houdt de botten van verre voetgangers buiten de matrixwandeling van de eigen scène; medespelerfiguren gebruiken deze pedlus niet en er reist niets mee."
   },

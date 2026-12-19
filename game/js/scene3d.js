@@ -84,6 +84,7 @@ import { insideBuilding } from './buildinghit.js';
 import { pullOutOfFacade } from './camsafe.js';
 import { camPoseOk } from './camerahouder.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
+import { updateStaticHold, isStaticHeld } from './scene3d/statichold3d.js'; // vaste groepen buiten de matrixwandeling (?perfoff=standvast)
 import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
@@ -3929,10 +3930,11 @@ export function update3D(dt, world) {
 // visible before this runs, just ahead of the render).
 function skipHiddenMatrixWalk() {
   const kids = scene.children;
+  updateStaticHold(kids);
   for (let i = 0; i < kids.length; i++) {
     const c = kids[i];
     if (c.isLight || c.isCamera) continue;
-    c.matrixWorldAutoUpdate = c.visible;
+    c.matrixWorldAutoUpdate = c.visible && !isStaticHeld(c);
     // 24-11: ook één laag dieper. Een zichtbare groep met verborgen kinderen (de rekwisieten van de trailer en de benchmark, de eierballen,
     // de flavour-props: ~700 van ~2600 knopen met matrixAutoUpdate in de census) liep elk frame mee. Alleen wat wij zelf uitzetten zetten we
     // weer aan, zodat een bewust vastgezette knoop (freezeStatic, de terreintegels) vast blijft.
