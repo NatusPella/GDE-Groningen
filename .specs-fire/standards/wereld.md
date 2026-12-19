@@ -145,3 +145,8 @@ Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld;
 ## Huis van Beppe (S16)
 
 Het huis van Beppe ligt binnen de provincie Groningen (ongeveer 40 m van de grens), zodat het in de gestreamde wereld staat.
+
+## Echte data voor de stad (0.77, #1460)
+
+De stad gebruikt open data die tijdens de ontwikkeling is opgehaald en als compact bestand in de repo staat; het spel haalt niets op (constitution 4). Bomen en straatmeubilair van de gemeente Groningen (`game/data/stadsmeubilair_groningen.json.gz`, CC BY 4.0) komen via `stad_na.mjs` op hun echte plek, met dubbelen binnen 2 m samengevoegd en niet in een gebouw, op een rijbaan of in water (`scripts/world/gemeente_meubilair.mjs`, audit `scripts/world/stadsmeubilair_audit.mjs`). `buurtMix(x, y)` (`game/js/buurtmix.js`, CBS Wijk- en Buurtkaart 2024, alleen geaggregeerde cijfers) stuurt de leeftijd, het tempo en het doel van de voetgangers (nooit boven het gewone doel). Openingstijden komen uit de OSM-tag `opening_hours` (`game/js/openinghours.js`, `game/js/openingreal.js`) met een typestandaard per soort; eigen panden en missiepanden blijven altijd open. Bronnen, methodes en wereldbouw-commando's: [docs/ECHTE-DATA-STAD.md](../../docs/ECHTE-DATA-STAD.md).
+

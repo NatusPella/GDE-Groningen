@@ -75,6 +75,8 @@ export const NETWERK_GOEDGEKEURD = {
 export const NETWERK_LOKAAL = {
   'game/js/wasm/loader.js': { reden: 'de eigen rekenkernen (wasm/gde-kernels.wasm, Rust, ADR 0076) ophalen van dezelfde herkomst als het spel met een relatief pad; geen webadres, geen spelergegevens; bij een fout de JS-terugval' },
   'game/js/audio/scenario.js': { reden: 'de scenariomuziek (./audio/scenario/*.mp3 en ./audio/gmusic/*.mp3) laden uit de eigen spelmap met een relatief pad; geen webadres' },
+  'game/js/openingreal.js': { reden: 'de echte openingstijden (data/openingstijden.json, uit OSM) laden uit de eigen spelmap via location.href; geen webadres, geen spelergegevens' },
+  'game/js/buurtmix.js': { reden: 'de buurtprofielen (data/buurtprofielen.json, geaggregeerde CBS-cijfers) lui laden uit de eigen spelmap via location.href; geen webadres, geen spelergegevens' },
   'game/js/sportplekken.js': { reden: 'de sportplekken (data/sportplekken.json, uit OSM) laden uit de eigen spelmap via location.href; geen webadres' },
   'game/js/bezitlive.js': { reden: 'de Bezit-index (bezit-percelen.json en bezit-panden.json naast de tegels, epic #1095) lui laden uit world/; geen webadres' },
   'game/js/parcelambiencelive.js': { reden: 'dezelfde Bezit-index (bezit-percelen.json en bezit-vormen.json uit world/) als bezitlive.js, voor het decor op niet-gekochte percelen (#1438); geen webadres' },

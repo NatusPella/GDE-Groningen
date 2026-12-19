@@ -50,6 +50,7 @@ import { seatedOf, clearSeated, reactSeated, exitOrder } from './occupants.js';
 import { hornSources, drivenVehicles, hornPedDodge, skimsPast, HORN_PED_SPEED, HORN_PED_COOLDOWN, SKIM_LOOK } from './hornreact.js';
 import { dayState } from './daynight.js';
 import { FLAGS, perfOff } from './devflags.js';
+import { buurtMix, kiesLeeftijdsgroep, TEMPO as LEEFTIJD_TEMPO } from './buurtmix.js'; // echte CBS-cijfers per buurt (docs/ECHTE-DATA-STAD.md)
 import { voetgangerOpties, stapSlaOver, AbstractPool } from './simlagen.js';
 import { getSimBridge } from './simbridge.js';
 import { simStreekAt } from './streekat.js'; // G46: de streek van de plek (dorp, platteland) voor het aantal wandelaars
@@ -249,7 +250,10 @@ function spawnPedsRaw(map, x, y, count, rng, minDist = 0, hidden = true) {
     if (crowdedAt(fx, fy, peds)) continue;
     if (inClearZone(fx, fy, 1)) continue;
 
-    peds.push(new Pedestrian(fx, fy, segAngle + (rng() < 0.5 ? 0 : Math.PI)));
+    const ped = new Pedestrian(fx, fy, segAngle + (rng() < 0.5 ? 0 : Math.PI));
+    // de leeftijd van de buurt (CBS): een studentenwijk heeft jonge, Haren oudere voetgangers; deterministisch per plek (hash2, niet de rng), ?perfoff=buurtmix zet het uit
+    if (!perfOff('buurtmix')) { ped.leeftijdsgroep = kiesLeeftijdsgroep(buurtMix(fx, fy), hash2(fx * 0.73 + 5.1, fy * 1.31 - 2.7)); ped.paceMul = LEEFTIJD_TEMPO[ped.leeftijdsgroep] || 1; }
+    peds.push(ped);
   }
   return peds;
 }
@@ -1272,7 +1276,7 @@ function managePopulation(world, focus = null, n = 1) {
   // simlagen (issue #18): doel per streek en tijd van de dag uit simlagen.js
   // G46: buiten de stad de streek van de plek (streekat.js): een dorp of de polder heeft minder wandelaars dan een woonwijk
   const sa = FLAGS.simlagen ? simStreekAt(world.map, player.x, player.y) : null;
-  const desired = Math.round(aandeel(n) * scaledTarget(sa ? voetgangerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, perfOff('levendig') ? null : sa.streek).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
+  const desired = Math.round((perfOff('buurtmix') ? 1 : buurtMix(player.x, player.y).npcFactor) * aandeel(n) * scaledTarget(sa ? voetgangerOpties(sa.key, hourOf(world), world.weather && world.weather.wet, perfOff('levendig') ? null : sa.streek).target : !night ? POP_DAY : inCentre ? POP_NIGHT_CENTRE : POP_NIGHT_OUT));
   spawnBudget = Math.max(0, desired - walkers);
 
   if (walkers > desired + 3) {

@@ -1,6 +1,6 @@
 // Test van de echte openingstijden (game/js/openingreal.js): de index op plek en soort, de typestandaard, altijd-open en de data van game/data/openingstijden.json.
 import fs from 'node:fs';
-import { createOpeningIndex, standardSpec, TYPE_STANDAARD, isOpenAt, closedLine, openingOf, setOpeningIndex, sourceOf, todayHours } from '../game/js/openingreal.js';
+import { laadOpeningstijden, createOpeningIndex, standardSpec, TYPE_STANDAARD, isOpenAt, closedLine, openingOf, setOpeningIndex, sourceOf, todayHours } from '../game/js/openingreal.js';
 import { parseOpeningHours } from '../game/js/openinghours.js';
 let fails = 0, n = 0;
 const check = (naam, ok, extra = '') => { n++; if (!ok) { fails++; console.error('FOUT', naam, extra); } };
@@ -50,5 +50,9 @@ check('data: rij is x, y, soort, variant, index', data.rijen.every((r) => Number
 // de eerste supermarkt met echte tijden is open op een tijd waarop zijn eigen tijden dat zeggen
 const sm = data.rijen.find((r) => r[2] === 'winkel' && r[3] === 'supermarkt');
 if (sm) { setOpeningIndex(idx2); const s = parseOpeningHours(data.uren[sm[4]]); check('data: plek geeft zijn eigen tijden', isOpenAt('winkel', 'supermarkt', 12, { day: MO, x: sm[0], y: sm[1] }) === (s.always || s.week[MO].some(([a, b]) => 12 >= a && 12 < b))); }
+// de lader haalt het eigen bestand van het spel (een nepfetch, geen netwerk)
+globalThis.fetch = async (u) => ({ ok: true, json: async () => data });
+const geladen = await laadOpeningstijden('file:///spel/index.html');
+check('lader', geladen.size === idx2.size);
 if (fails) { console.error(`${fails} van ${n} fout`); process.exit(1); }
 console.log(`openingreal_test: ${n} gevallen ok`);

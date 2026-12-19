@@ -1,5 +1,5 @@
 // Test van de OSM-openingstijdenparser (game/js/openinghours.js): syntaxis, dagen, nachtzaken, feestdagen, zomer en de Nederlandse meldingen.
-import { parseOpeningHours, isOpenAt, intervalsOn, closedLine, todayLine, hhmm, openingTagOf, nextOpening } from '../game/js/openinghours.js';
+import { parseOpeningHours, isPublicHoliday, isOpenAt, intervalsOn, closedLine, todayLine, hhmm, openingTagOf, nextOpening } from '../game/js/openinghours.js';
 let fails = 0, n = 0;
 const check = (naam, ok, extra = '') => { n++; if (!ok) { fails++; console.error('FOUT', naam, extra); } };
 const SU = 0, MO = 1, TU = 2, WE = 3, TH = 4, FR = 5, SA = 6;
@@ -94,5 +94,6 @@ check('PH met dagen', !open('Mo-Th 12:00-22:00; PH off', MO, 13, { holiday: true
 check('jaar- en datumregels genegeerd', open('Mo-Sa 09:30-16:30; 2026 Dec 31 off; 2027 Jan 01 off', MO, 10));
 check('fallback na dubbele streep', open('Mo-Fr 10:00-22:00 || "Eetcafe"; Mo-Su 09:00-21:00 || "Kiosk"', TU, 12));
 check('open achter de tijden', open('Tu-Fr 08:00-18:00 open; Sa 10:00-17:00 open "Werkplaats gesloten"', SA, 11));
+check('geen nationale feestdag in de spelmaanden', [1, 10, 20, 28, 40].every((d) => !isPublicHoliday(d)));
 if (fails) { console.error(`${fails} van ${n} fout`); process.exit(1); }
 console.log(`openinghours_test: ${n} gevallen ok`);

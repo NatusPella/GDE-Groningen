@@ -9,13 +9,13 @@
 // in de spelmaanden (aug/sep) valt geen nationale feestdag, dus PH_DAYS is leeg en een `PH off` verandert in het spel niets.
 // Samen spelen: alles volgt uit de zonnetijd en de dag van de kalender, voor elke speler gelijk; er gaat niets over het net.
 
-export const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']; // index = weekdayOf
+const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']; // index = weekdayOf
 const DAY_NL = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-export const PH_DAYS = []; // spelkalender: dagen met een nationale feestdag (geen in aug/sep)
+const PH_DAYS = []; // spelkalender: dagen met een nationale feestdag (geen in aug/sep)
 export const isPublicHoliday = (n) => PH_DAYS.includes(n);
 // de zon in de zomer van Groningen (ruime benadering, zomertijd): opkomst en ondergang in uren
-export const SUN = { rise: 5.75, set: 21.5 };
+const SUN = { rise: 5.75, set: 21.5 };
 
 const DAY_RE = /^(mo|tu|we|th|fr|sa|su)\b/i;
 const dayIdx = (s) => DAYS.findIndex((d) => d.toLowerCase() === s.slice(0, 2).toLowerCase());

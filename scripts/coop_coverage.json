@@ -2562,6 +2562,9 @@
   }
  ],
  "nietCoopRelevant": [
+  {"glob": "buurtmix", "reden": "0.77 #1460 echte data: pure functie buurtMix(x, y) over de statische CBS-buurtprofielen (game/data/buurtprofielen.json); elke speler rekent lokaal dezelfde uitkomst voor dezelfde plek (leeftijdsgroep per positie via hash2, geen rng), er gaat niets over het net en de host heeft geen aparte rol (docs/ECHTE-DATA-STAD.md)."},
+  {"glob": "openinghours", "reden": "0.77 #1460 echte data: pure parser van de OSM-openingstijden; dag en uur komen van de zonnetijd en de kalender, voor elke speler gelijk, er gaat niets over het net (docs/ECHTE-DATA-STAD.md)."},
+  {"glob": "openingreal", "reden": "0.77 #1460 echte data: de echte of standaard openingstijden van een pand uit statische data; elke speler ziet dezelfde deur open of dicht bij dezelfde zonnetijd en dag, er gaat niets over het net, een eigen pand of missiepand is altijd open (docs/ECHTE-DATA-STAD.md)."},
   {"glob":"wasm/*","reden":"0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."},
   {"glob": "sim/*", "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."},
   {"glob": "simkernelbridge", "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."},
