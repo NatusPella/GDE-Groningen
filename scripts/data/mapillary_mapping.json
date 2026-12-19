@@ -97,6 +97,7 @@
     "information--parking": "E4",
     "information--parking-for-disabled": "E6",
     "information--dead-end": "L8",
+    "information--end-of-built-up-area": "H2",
     "information--bus-stop": "L3",
     "information--tram-bus-stop": "L3",
     "information--motorway": "G1",
@@ -162,7 +163,16 @@
     "object--traffic-mirror": "verkeersspiegel",
     "object--mirror": "verkeersspiegel",
     "object--bus-stop": "bushalte",
-    "object--bus-shelter": "bushalte"
+    "object--bus-shelter": "bushalte",
+    "object--sign--store": "winkelbord",
+    "object--catch-basin": "kolk",
+    "object--manhole": "putdeksel",
+    "object--banner": "spandoek",
+    "object--junction-box": "verdeelkast",
+    "information--general-directions": "richtingbord",
+    "object--water-valve": "waterafsluiter",
+    "object--sign--advertisement": null,
+    "object--billboard": null
   },
   "meubilairPatronen": [
     { "re": "^object--traffic-light--(?!pedestrian|cyclist|bicycle).*$", "kind": "verkeerslicht" },
@@ -170,7 +180,14 @@
     { "re": "^object--support--traffic-sign-frame$", "kind": "paal" },
     { "re": ".*railroad.*barrier.*|.*crossing-gate.*|.*level-crossing.*barrier.*", "kind": "overwegboom" },
     { "re": ".*bollard.*", "kind": "paaltje" },
-    { "re": ".*mirror.*", "kind": "verkeersspiegel" }
+    { "re": ".*mirror.*", "kind": "verkeersspiegel" },
+    { "re": "^marking--discrete--crosswalk-zebra$", "kind": "markering-zebra" },
+    { "re": "^marking--discrete--crosswalk-plain$", "kind": "markering-zebra" },
+    { "re": "^marking--discrete--stop-line$", "kind": "markering-stoplijn" },
+    { "re": "^marking--discrete--give-way-(row|single)$", "kind": "markering-haaientanden" },
+    { "re": "^marking--discrete--arrow-.*$", "kind": "markering-pijl" },
+    { "re": "^marking--discrete--symbol-bicycle$", "kind": "markering-fietssymbool" },
+    { "re": "^marking--discrete--text-.*$", "kind": "markering-tekst" }
   ],
   "jaar": 2026
 }

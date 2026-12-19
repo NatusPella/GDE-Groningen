@@ -20,6 +20,9 @@ const BAG3D_ATTRIBUTION = '3DBAG door de 3D geoinformation onderzoeksgroep (TU D
 const BAGPAND_ATTRIBUTION = 'Gebouwsoort en bouwjaar: Kadaster (BAG), via PDOK; rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed, via PDOK';
 const GRENZEN_ATTRIBUTION = 'Gemeentegrenzen: Kadaster (Bestuurlijke Gebieden), woonplaatsen: Kadaster (BAG), wijken en buurten: CBS (Gebiedsindelingen), via PDOK';
 
+// positie van verkeersborden en straatmeubilair en gevelkleuren (scripts/data/mapillary_borden.mjs; alleen feiten uit de data, CC BY-SA 4.0; bewuste uitzondering op regel 2 van de constitution, net als PDOK en OSM: een bronvermelding)
+const STRAATBEELD_ATTRIBUTION = 'Straatbeeld-gegevens: Mapillary (CC BY-SA 4.0), mapillary.com';
+
 // De mensen die meehielpen, in volgorde van gemeten effort. AI-assistenten staan bewust
 // niet in deze lijst: die noemen we bij de tech-stack (docs/CREDITS.md). Geen echte namen
 // van anderen dan de eigenaar (constitution 4); handles zijn GitHub-gebruikersnamen.
@@ -92,6 +95,7 @@ ${CONTRIBUTORS.map((c) => `<li><strong>${c.who}</strong> — ${c.role}</li>`).jo
 <p>Gebouwhoogtes en dakvormen: ${BAG3D_ATTRIBUTION}, onder CC BY 4.0. Zie 3dbag.nl.</p>
 <p>${BAGPAND_ATTRIBUTION}. De BAG is publiek domein (CC0), het monumentenregister van de RCE valt onder CC BY 4.0. Zie pdok.nl.</p>
 <p>Terreinhoogte (dijken, wierden, hellingen): ${AHN_ATTRIBUTION}, CC0. Zie ahn.nl en pdok.nl.</p>
+<p>${STRAATBEELD_ATTRIBUTION}. Alleen posities en soorten van borden en straatmeubilair en gemiddelde gevelkleuren; geen foto's.</p>
 <p>Grenzen van gemeenten, woonplaatsen, wijken en buurten (gebieden veroveren): ${GRENZEN_ATTRIBUTION}. Gemeenten, wijken en buurten onder CC BY 4.0, woonplaatsen als Public Domain Mark. Zie pdok.nl.</p>
 <h4>Muziek en stemmen</h4>
 <p>De muziek (G-Music, Nachtstreek, het titelnummer) en alle stemmen zijn gemaakt met Google Gemini (muziek en Gemini TTS via OpenRouter); de themesong, de menumuziek en een deel van de radio komen uit Google Flow Music. De Martinitoren is gemodelleerd met Claude Design. Geluidseffecten worden grotendeels in het spel zelf gesynthetiseerd, aangevuld met opnames van Freesound (zie Geluiden hieronder).</p>

@@ -26,9 +26,12 @@ export function mapillaryVars(text) {
   }
   return out;
 }
+// SECRET, APP_ID en CLIENT_ID zijn geen access tokens: nooit gebruiken. Naast de vaste namen telt elke MAPILLARY*-naam met TOKEN erin
+// (ook de typfout MAPILLARY_ACCESSS_TOKEN) waarvan de waarde met 'MLY|' begint.
+const NOT_TOKEN = /SECRET|APP_?ID|CLIENT_?ID/i;
 function pick(vars) {
   for (const n of PREFERRED) if (vars[n]) return { name: n, value: vars[n] };
-  for (const [n, v] of Object.entries(vars)) if (SHAPE.test(v)) return { name: n, value: v };
+  for (const [n, v] of Object.entries(vars)) if (!NOT_TOKEN.test(n) && /TOKEN/i.test(n) && SHAPE.test(v)) return { name: n, value: v };
   return null;
 }
 

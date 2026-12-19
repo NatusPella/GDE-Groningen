@@ -22,10 +22,17 @@ const t = findToken({ env: NOENV, files: [envFile] });
 ok(t && t.value === TOKEN && t.shapeOk && t.source === '.env', 'token uit de .env, hoofdletterongevoelig, met aanhalingstekens');
 ok(!JSON.stringify(Object.keys(t)).includes('LITELLM'), 'het resultaat bevat geen andere sleutel');
 
+// SECRET, APP_ID en CLIENT_ID zijn geen token; de typfout MAPILLARY_ACCESSS_TOKEN telt wel
+fs.writeFileSync(envFile, `MAPILLARY_CLIENT_SECRET=MLY|geheim|clientgeheim\nMAPILLARY_APP_ID=12345\nMAPILLARY_ACCESSS_TOKEN=${TOKEN}\n`);
+const tt = findToken({ env: NOENV, files: [envFile] });
+ok(tt && tt.value === TOKEN && tt.name === 'MAPILLARY_ACCESSS_TOKEN', 'de typfout-naam met MLY| werkt');
+fs.writeFileSync(envFile, `MAPILLARY_CLIENT_SECRET=MLY|geheim|clientgeheim\nMAPILLARY_APP_ID=12345\n`);
+ok(findToken({ env: NOENV, files: [envFile] }) === null, 'CLIENT_SECRET en APP_ID worden nooit als token gebruikt');
+
 // voorkeursvolgorde
 fs.writeFileSync(envFile, `MAPILLARY_API_TOKEN=MLY|b|2\nMAPILLARY_TOKEN=MLY|a|1\nMAPILLARY_RAAR=MLY|c|3\n`);
 ok(findToken({ env: NOENV, files: [envFile] }).value === 'MLY|a|1', 'MAPILLARY_TOKEN gaat voor');
-fs.writeFileSync(envFile, `MAPILLARY_RAAR=niets\nMAPILLARY_ANDERS=MLY|z|9\n`);
+fs.writeFileSync(envFile, `MAPILLARY_RAAR=niets\nMAPILLARY_ANDERS_TOKEN=MLY|z|9\n`);
 ok(findToken({ env: NOENV, files: [envFile] }).value === 'MLY|z|9', 'een andere MAPILLARY*-variabele telt als hij met MLY| begint');
 fs.writeFileSync(envFile, `LITELLM_API_KEY=sk-x-12345678\nMAPILLARY_RAAR=niets\n`);
 ok(findToken({ env: NOENV, files: [envFile] }) === null, 'zonder passend token: null (en LITELLM_API_KEY wordt nooit teruggegeven)');
@@ -46,7 +53,7 @@ const c = createClient({ token: TOKEN, fetch: bad, sleep: async () => {} });
 let msg = '';
 try { await c.getJson('/images?bbox=1,2,3,4'); } catch (e) { msg = e.message; }
 ok(msg && !msg.includes(TOKEN) && !msg.includes('abcdefghij'), 'de foutmelding bevat het token niet: ' + msg.slice(0, 60));
-ok(seen.every((u) => u.startsWith('https://graph.mapillary.com/')), 'verzoeken gaan alleen naar graph.mapillary.com');
+ok(seen.every((u) => !u.includes(TOKEN) && u.startsWith('https://graph.mapillary.com/')), 'verzoeken gaan alleen naar graph.mapillary.com');
 const boom = async () => { throw new Error('verbinding mislukt voor https://x/?access_token=' + TOKEN); };
 const c2 = createClient({ token: TOKEN, fetch: boom, sleep: async () => {}, retries: 1 });
 try { await c2.getJson('/x'); } catch (e) { msg = e.message; }
@@ -56,7 +63,7 @@ ok(http, 'binaire downloads alleen via https');
 
 // de repo bevat het token nergens (afgeleide data en docs, voor zover aanwezig)
 const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
-for (const f of ['game/data/mapillary_borden.json.gz', 'game/data/mapillary_meubilair.json.gz', 'game/data/gevelkleuren_straatbeeld.json']) {
+for (const f of ['game/data/mapillary_borden.json.gz', 'game/data/mapillary_meubilair.json.gz', 'game/data/gevelkleuren_straatbeeld.json.gz']) {
   const p = path.join(root, f);
   if (!fs.existsSync(p)) continue;
   let b = fs.readFileSync(p); if (f.endsWith('.gz')) b = (await import('node:zlib')).gunzipSync(b);

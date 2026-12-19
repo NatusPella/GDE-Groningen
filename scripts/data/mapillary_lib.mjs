@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import { wgsToRd } from '../../game/js/rdnew.js';
 
+// de snelheden die de bordcatalogus (roadsigns/catalog.js) kent
+const SPEEDS = new Set([5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 130]);
 export const MAPPING = JSON.parse(fs.readFileSync(new URL('./mapillary_mapping.json', import.meta.url), 'utf8'));
 const PATTERNS = MAPPING.patronen.map((p) => ({ re: new RegExp(p.re), id: p.id }));
 const FPATTERNS = MAPPING.meubilairPatronen.map((p) => ({ re: new RegExp(p.re), kind: p.kind }));
@@ -16,7 +18,7 @@ export function classify(value, validIds = null) {
   if (Object.hasOwn(MAPPING.borden, base)) { const id = MAPPING.borden[base]; return id && (!validIds || validIds.has(id)) ? { cat: 'bord', id } : null; }
   for (const p of PATTERNS) {
     const m = p.re.exec(base);
-    if (m) { const id = p.id.replace(/\$(\d)/g, (_, i) => m[+i]); return !validIds || validIds.has(id) ? { cat: 'bord', id } : null; }
+    if (m) { const id = p.id.replace(/\$(\d)/g, (_, i) => m[+i]); const sp = /^A[124]-(\d+)/.exec(id); if (sp && !SPEEDS.has(+sp[1])) return null; return !validIds || validIds.has(id) ? { cat: 'bord', id } : null; }
   }
   if (Object.hasOwn(MAPPING.meubilair, base)) { const k = MAPPING.meubilair[base]; return k ? { cat: 'meubel', kind: k } : null; }
   for (const p of FPATTERNS) if (p.re.test(base)) return { cat: 'meubel', kind: p.kind };

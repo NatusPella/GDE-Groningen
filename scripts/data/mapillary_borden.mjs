@@ -18,7 +18,7 @@ export const GEBIEDEN = {
   kommen: [6.40, 53.10, 6.75, 53.32],        // stad en omgeving
   provincie: [6.15, 52.90, 7.25, 53.50],
 };
-export const OBJECT_VALUES = 'regulatory--*,warning--*,information--*,complementary--*,object--street-light,object--support--utility-pole,object--support--pole,object--bench,object--trash-can,object--bike-rack,object--fire-hydrant,object--mailbox,object--traffic-light--*,object--parking-meter,object--bollard,object--traffic-mirror,object--bus-stop';
+export const OBJECT_VALUES = 'regulatory--*,warning--*,information--*,complementary--*,object--street-light,object--support--utility-pole,object--support--pole,object--bench,object--trash-can,object--bike-rack,object--fire-hydrant,object--mailbox,object--traffic-light--*,object--parking-meter,object--bollard,object--traffic-mirror,object--bus-stop,object--sign--store,object--catch-basin,object--manhole,object--banner,object--junction-box,object--water-valve,marking--discrete--*';
 
 export function buildOutputs(raw, { nowMonths, years = 5, validIds = null } = {}) {
   const bord = [], meubel = [], tally = {}, onbekend = {};
@@ -67,6 +67,7 @@ async function main() {
       if (done % 20 === 0) console.log(`vakken: ${done + skipped}/${cells.length}`);
     } catch (e) { console.error('vak ' + c.join(',') + ': ' + mask(e.message)); }
   }
+  if (client) console.log(`verzoeken gedaan: ${client.requests} (vaste limiet 2 per seconde; x-app-usage ${client.usage})`);
   const raw = [];
   for (const c of cells) { const f = path.join(dirMf, c[0] + '_' + c[1] + '.json'); if (fs.existsSync(f)) raw.push(...JSON.parse(fs.readFileSync(f, 'utf8'))); }
   const now = new Date(), nowMonths = (now.getUTCFullYear() - 2000) * 12 + now.getUTCMonth();

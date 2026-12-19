@@ -1,7 +1,7 @@
 // Kleine client voor de Mapillary Graph API v4 (https://graph.mapillary.com), alleen voor de ONTWIKKELING (constitution 4: het
 // spel haalt niets op). Het token is een geheim (constitution 5):
 //   - het komt ALLEEN uit scripts/lib/mapillary_token.mjs (omgeving, MAPILLARY*-regels van de .env, ~/.gde/mapillary.token);
-//   - het gaat alleen als `access_token` mee naar graph.mapillary.com (HTTPS);
+//   - het gaat alleen als `Authorization: OAuth ...`-header mee naar graph.mapillary.com (HTTPS), nooit in de URL;
 //   - het komt nooit in een log, foutmelding of bestand: elke tekst die we tonen gaat eerst door mask().
 // Verzoeken: hoogstens 2 per seconde, exponentiele backoff bij 429/5xx, User-Agent 'GDE-Groningen-dev/1.0'.
 
@@ -18,7 +18,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Een client. opts.fetch en opts.sleep zijn te vervangen (tests); opts.rps (standaard 2) is het maximum aan verzoeken per seconde.
 export function createClient({ token, fetch: f = globalThis.fetch, sleep: sl = sleep, now = () => Date.now(), rps = 2, retries = 6, base = 'https://' + HOST } = {}) {
   if (!token) throw new Error('geen Mapillary-token (zie docs/ECHTE-DATA-STRAATBEELD.md)');
-  let last = 0, requests = 0;
+  let last = 0, requests = 0, lastUsage = null;
   const gap = 1000 / rps;
   async function request(pathAndQuery, { binary = false, absolute = false } = {}) {
     for (let t = 0; t <= retries; t++) {
@@ -30,8 +30,13 @@ export function createClient({ token, fetch: f = globalThis.fetch, sleep: sl = s
       try {
         let url;
         if (absolute) { if (!/^https:\/\//.test(pathAndQuery)) throw new Error('alleen https'); url = pathAndQuery; } // een miniatuur-URL (CDN van Mapillary): geen token nodig
-        else url = base + pathAndQuery + (pathAndQuery.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(token);
-        res = await f(url, { headers: { 'User-Agent': UA, Accept: binary ? '*/*' : 'application/json' } });
+        else url = base + pathAndQuery;
+        // het token gaat in de header (niet in de URL, zodat het in geen enkele URL-logregel kan komen); alleen naar graph.mapillary.com
+        const headers = { 'User-Agent': UA, Accept: binary ? '*/*' : 'application/json' };
+        if (!absolute) headers.Authorization = 'OAuth ' + token;
+        res = await f(url, { headers });
+        const usage = res.headers && res.headers.get && res.headers.get('x-app-usage');
+        if (usage) lastUsage = usage.slice(0, 120);
       } catch (e) {
         if (t === retries) throw new Error('netwerkfout: ' + mask(e && e.message, token));
         await sl(Math.min(60000, 1000 * 2 ** t));
@@ -53,7 +58,7 @@ export function createClient({ token, fetch: f = globalThis.fetch, sleep: sl = s
     }
     throw new Error('onbereikbaar');
   }
-  return { request, getJson: (p) => request(p), getBinary: (u) => request(u, { binary: true, absolute: true }), get requests() { return requests; } };
+  return { request, getJson: (p) => request(p), getBinary: (u) => request(u, { binary: true, absolute: true }), get requests() { return requests; }, get usage() { return lastUsage; } };
 }
 
 export const qs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
