@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import '../node3d.mjs';
 import { worldDir } from '../lib/worldlocator.mjs';
 import { loadWorld, pointInPoly, distToBuilding } from '../lib/worldtiles.mjs';
-import { snapshotItems, itemId, SNAPSHOT_SOORT } from '../lib/gebouwregister_bronnen.mjs';
+import { snapshotItems, itemId, SNAPSHOT_SOORT, veiligeNaam } from '../lib/gebouwregister_bronnen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const game = (f) => import(pathToFileURL(path.join(ROOT, 'game', 'js', f)).href);
@@ -74,7 +74,7 @@ export async function bouwRapport(wereld, { log = () => {} } = {}) {
     if (kit) { voeg({ soort: 'kit', id: `main:kit@${k}`, sleutel: k, ring: b.pts, prio: -5, builder: `landmarkkit:${kit.k}`, tags: ['tegelkit', `kit-${kit.k}`] }); telling.kit++; }
     let eigen = false;
     try { eigen = !kit && !!L3.hasLandmarkModel(b); } catch { eigen = false; }
-    if (eigen && !bezet.handmatig.has(k)) { voeg({ soort: 'hero', id: `main:landmark@${k}`, sleutel: k, ring: b.pts, prio: -10, builder: `landmarks3d:${b.landmark || b.name || 'model'}`, tags: ['handmatig'] }); telling.handmatig++; }
+    if (eigen && !bezet.handmatig.has(k)) { voeg({ soort: 'hero', id: `main:landmark@${k}`, sleutel: k, ring: b.pts, prio: -10, builder: `landmarks3d:${veiligeNaam(b.landmark || b.name || "model", 0, 0)}`, tags: ['handmatig'] }); telling.handmatig++; }
     let markt = null;
     try { markt = MK.marktKind(b); } catch { markt = null; }
     if (markt) { voeg({ soort: 'hero', id: `main:markt@${k}`, sleutel: k, ring: b.pts, prio: -10, builder: `marktgebouwen:${markt}`, tags: ['markt'] }); telling.markt++; }
@@ -93,7 +93,7 @@ export async function bouwRapport(wereld, { log = () => {} } = {}) {
     perLod[k.lod] = (perLod[k.lod] || 0) + 1;
     const c = R.middelpunt(b);
     perGebouw.set(sl(b), {
-      k: sl(b), n: b.name || '', t: b.type || '', x: Math.round(c[0]), y: Math.round(c[1]), m2: Math.round(oppervlak(b.pts)), h: b.h ? Math.round(b.h * 10) / 10 : null,
+      k: sl(b), n: veiligeNaam(b.name || '', c[0], c[1]), t: b.type || '', x: Math.round(c[0]), y: Math.round(c[1]), m2: Math.round(oppervlak(b.pts)), h: b.h ? Math.round(b.h * 10) / 10 : null,
       w: k.winnaar.id, s: soort, lod: k.lod, tags: k.velden.tags, bron: k.bronnen.map((x) => `${x.soort}:${x.builder || x.id}`), n_b: k.bronnen.length, reden: k.reden,
     });
   }

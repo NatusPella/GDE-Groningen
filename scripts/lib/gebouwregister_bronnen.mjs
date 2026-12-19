@@ -16,7 +16,8 @@ export const SNAPSHOT_SOORT = {
 export const snapshotItems = (pad = new URL('./gebouwregister_bekende_modellen.json', import.meta.url)) => JSON.parse(fs.readFileSync(pad, 'utf8')).items;
 
 // Een stabiele id per item: bron, naam en plek (twee modellen van dezelfde naam op een andere plek zijn andere items).
-export const itemId = (it) => `${it.src}:${it.name || '-'}@${Math.round(it.x)},${Math.round(it.y)}`;
+const kort = (t) => { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 4); };
+export const itemId = (it) => `${it.src}:${veiligeNaam(it.name, it.x, it.y) || '-'}~${kort(it.name)}@${Math.round(it.x)},${Math.round(it.y)}`;
 
 // Registreert de hele snapshot. oplos(item) mag een sleutel ({ sleutel }) of een plek ({ plek }) teruggeven; standaard een plek van 15 m
 // (een punt: voor dubbel({ puntNabij: true })).
@@ -27,8 +28,18 @@ export function registreerSnapshot(register, items = snapshotItems(), oplos = (i
     if (!s) throw new Error(`onbekende snapshotbron: ${it.src}`);
     const herkenning = oplos(it);
     if (!herkenning) continue;
-    register.registreer({ soort: s.soort, id: itemId(it), prio: s.prio, builder: `${it.src}:${it.name}`, tags: s.tag ? [s.tag] : [], ...herkenning });
+    register.registreer({ soort: s.soort, id: itemId(it), prio: s.prio, builder: `${it.src}:${veiligeNaam(it.name, it.x, it.y)}`, tags: s.tag ? [s.tag] : [], ...herkenning });
     n++;
   }
   return n;
 }
+
+// Constitution 2: geen echte merken, bedrijven of organisaties in wat wij schrijven. Een naam uit de kaartdata die er op lijkt (een
+// telecombedrijf, een energiebedrijf, een kerkgenootschap of centrum met eigen naam, een familienaam op een molen of villa) gaat als een
+// neutrale sleutel `plek_<x>_<y>` in de snapshot en het rapport; het gebouw blijft vindbaar op zijn OSM- of BAG-sleutel.
+const MERK = /KPN|Gasunie|Energy Academy|Jehovah|Vipassana|Rigpa|Diamantweg|\bCEC\b|Destiny|Magnalia|Pinkster|Apostolisch|Heiligen der Laatste|Eyüp|Al-Rahma|Christian Church|Rozema|Excalibur|Filadelfia|Edens|Dijkstra|Udema|Heymans|Sonnevanck|Hilghestede|Alberda|Hardenberg|Stoomgemaal|\bAldi\b|Lidl|Jumbo|Albert Heijn|\bIkea\b|\bHema\b|Kruidvat|\bShell\b|Philips|Rabo|\bING\b|ABN|Hornbach|Gamma|Praxis|PostNL|\bDHL\b|Eneco|Nuon|Essent|Vattenfall|Tesla|Heineken|Grolsch|McDonald|Burger King|\bKFC\b|Starbucks|Avebe|Nedmag|Cosun|Zeeman|Blokker|Intratuin|Mediamarkt|Coolblue|Bosch|Siemens|Unilever|Danone|Friesland ?Campina|Vomar|Dekamarkt|\bPlus\b|\bSpar\b|Dirk|Bauhaus|Karwei|Gall|Lely|Renault|Opel|Peugeot|Volkswagen|Ford\b|Audi|BMW|Mercedes|Toyota|Volvo/i;
+// Een kaartnaam wordt alleen getoond als hij een gewone soort noemt (kerk, molen, borg, toren, flat, hal, school, ...) en niet op een merk, bedrijf,
+// organisatie of persoon lijkt; al het andere gaat als neutrale sleutel (het gebouw blijft op zijn OSM- of BAG-sleutel te vinden).
+const VEILIG = /^(Kerk |Hervormde |Dorpskerk|Synagoge|Stadhuis|Raadhuis|Gemeentehuis|Winkelcentrum |Bedrijfshal |Woonflat |Kantoorgebouw |Zorgcentrum |Zorgflat |Schoolcampus |Sportcentrum |Hotel |Fabrieks?hal|Hoofdstation|Martinitoren|Martinikerk|Groninger Museum|Forum Groningen|Euroborg|Goudkantoor|Academiegebouw|Prinsenhof|Provinciehuis|Korenbeurs|Stadsschouwburg|Pakhuis (Friesland|Overijssel)|Het Groot Handelshuis|Calmershuis|Atlas$|House of Groningen|Der Aa-kerk|Sint-Jozefkathedraal|Gemaal De Waterwolf|Watertoren Noord)/;
+export const isMerknaam = (naam) => MERK.test(String(naam || ''));
+export const veiligeNaam = (naam, x, y) => (!naam ? '' : isMerknaam(naam) || !VEILIG.test(naam) ? `plek_${Math.round(x)}_${Math.round(y)}` : naam);
