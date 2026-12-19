@@ -146,7 +146,7 @@ console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).to
   const objs = [];
   for (const fp of F.HERO_FOOTPRINTS) {
     const e = R.heroEntry(fp.entry);
-    const b = { name: e.keys[0], landmark: e.keys[0], pts: mkRing(fp) };
+    const b = { name: fp.key || e.keys[0], landmark: fp.key || e.keys[0], pts: mkRing(fp) };
     const o = Lay.heroLodObject(b, b.pts, null);
     ok(!!o, `laag: ${e.id}${fp.n ? '#' + fp.n : ''} krijgt een hero-object`);
     if (o) { objs.push({ o, fp, b }); o.updateMatrixWorld(true); }
