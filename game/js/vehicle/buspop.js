@@ -75,6 +75,19 @@ export function detachLiveBus(v) {
   return true;
 }
 
+// #1605 (klein, niet genummerd): een lijnbus die meewacht werd opgeruimd. De opruimronde haalde elke bus weg die buiten beeld stond zonder
+// dienst, te lang wachtte of te ver weg was, ook als er iemand op hem wachtte of aan boord zat. Een bus die niet weg mag: de bijbaan Lijn
+// (rideLine, sideJob) en een bus met een eigen opdracht (jobOwner), een bus waar iemand net instapt (instapHoldT, instapketen.js), een bus
+// die door een speler bediend wordt (busBediend, ook van een gast) en een bus die nu bij de halte staat te wachten (halteStaat), zolang
+// die wachttijd normaal is (BUS_HALTE_MAX_S): wie echt vastzit blijft opruimbaar.
+export const BUS_HALTE_MAX_S = 90;
+export function busBlijft(v, nu = Date.now()) {
+  if (!v) return false;
+  if (v.rideLine || v.sideJob || Number.isInteger(v.jobOwner) || v.busBediend) return true;
+  if (v.instapHoldT > nu) return true;
+  return !!(v.halteStaat && v.halteStaat.fase === 'staan' && (v.stuckFor || 0) < BUS_HALTE_MAX_S && (v.waitFor || 0) < BUS_HALTE_MAX_S);
+}
+
 export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax = 220, despawnDist = 300 } = {}) {
   const { map, vehicles } = world;
   const player = hoofdspeler(world);
@@ -87,10 +100,11 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
     const v = vehicles[i];
     // F3r (#1460): een missiebus (Edzo in de colonne van M23) is geen lijnbus; hij verdween zodra hij 63 m van je af reed bij een buslijn
     if (!v.isBus || v.driver === 'player' || v.missionCar) continue;
+    const blijft = busBlijft(v);   // #1605: een bus die meewacht blijft staan (maar een bus ver weg gaat wel mee in de gewone opruiming)
     // buses spawned before the line data had loaded (or before the player came near a line) have no line:
     // out of sight they make room for the line's own buses (#160), else they fill the quota for ever
-    if (line && !v.busRun && !v.wrecked && Math.hypot(v.x - player.x, v.y - player.y) > spawnMin * 0.7) { vehicles.splice(i, 1); continue; }
-    if (stuckClearable(world, v, host.focusAfstand(world, v, player)) || host.focusAfstand(world, v, player) > despawnDist) vehicles.splice(i, 1);
+    if (!blijft && line && !v.busRun && !v.wrecked && Math.hypot(v.x - player.x, v.y - player.y) > spawnMin * 0.7) { vehicles.splice(i, 1); continue; }
+    if ((!blijft && stuckClearable(world, v, host.focusAfstand(world, v, player))) || (host.focusAfstand(world, v, player) > despawnDist && !(v.rideLine || v.sideJob || v.busBediend))) vehicles.splice(i, 1);
     // de bron kent deze bus niet meer (bron weg of lang verouderd): gewone spelbus (#922)
     else if (v.isBus && v.liveId != null && liveBussen && !liveBussen.positie(v.liveId)) detachLiveBus(v);
   }
