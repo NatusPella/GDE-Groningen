@@ -12,5 +12,7 @@ export const BUILD_ONLY = [
   'sportplekken.js', // echte sportplekken als kaartdata voor scripts/world/build_sportplekken.mjs en de test; het spel leest alleen het resultaat
   'randaudit.js', 'streekaudit.js', 'terrainaudit.js', // wereldaudits (scripts/world)
   'missioncurve.js', // #829: branch-aware missiecurve voor audit/tests, niet in het spel
+  'haarkleur.js', // haarkleuren voor de figuurmakers en de galerij (kleding_haar_test); het spel kleurt haar uit look.hair
+  'volumebody.js', // het eigen model als lichaam voor de kledingvolume-tests (kleding_volume_test, kleding_supporter_test); niet in het spel
   'entrancecheck.js', // #1554: ingangsregels voor scripts/interior_entrance_audit.mjs en de test; het spel zelf draait ze niet
 ];
