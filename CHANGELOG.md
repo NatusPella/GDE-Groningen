@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Openingstijden (#1150): winkels, horeca, kantoren en publieke gebouwen gaan alleen open binnen hun tijden (ruime zomertijden; de kroeg tot 3 uur, politie, ziekenhuis en hotel altijd); een dichte deur zegt 'Gesloten. Open van ... tot ...' en het bordje staat op GESLOTEN; je eigen pand en een pand van een missie of scène blijven altijd open, wie binnen is komt er altijd uit; Samen spelen: de zonnetijd is voor iedereen gelijk, dus iedereen ziet dezelfde deur dicht; nog niet in beeld bekeken.
 - Interieurs zonder hapering (#1150, #1555): een pand wordt in kleine stukjes over een paar beelden gepland en gebouwd in plaats van in een keer (het zwaarste stuk was tot 45 ms, nu onder 8 ms), de deurmarkering en de kamer delen hun materialen en die worden bij het laden al klaargezet, er staan hooguit zes mensen binnen en wie je niet ziet staat stil; lokaal per speler, niets over het net; de frametijd in het spel is nog niet gemeten.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.

@@ -166,7 +166,8 @@ for (const s of SHOP_KINDS.filter((x) => x !== 'kermiskraam')) {
   const shop = rectBuilding(7, 10, 3.5, { type: 'retail', shopFront: { type: 'bakker' } });
   const ps = planInterior(shop);
   ok(ps.ok && ps.kind === 'winkel' && ps.sub === 'bakker' && ps.layout.palette.wall === WINKEL.bakker.wall, 'een winkelpand met bakkersgevel wordt een bakker');
-  ok(doorState(ps, 12).open && doorState(ps, 3).open && doorState(ps, 23).open, 'een winkel is altijd open');
+  // openingstijden (eigenaar 19-12): de bakker is overdag open, 's nachts dicht; een eigen pand is altijd open (eigenaar 21-11)
+  ok(doorState(ps, 12).open && !doorState(ps, 3).open && doorState(ps, 3).why === 'gesloten' && !doorState(ps, 23).open && doorState(ps, 3, true).open, 'een bakker is overdag open en s nachts dicht, een eigen pand altijd open');
   const church = rectBuilding(11, 24, 5.5, { type: 'church', entrance: { ...rectBuilding(11, 24, 5.5).entrance, floorH: 10, depth: 10, archetype: 'church' } });
   const pc = planInterior(church);
   ok(pc.ok && pc.kind === 'kerk' && pc.height >= 6, 'een kerk heeft een hoog plafond', JSON.stringify({ ok: pc.ok, why: pc.why, h: pc.height }));

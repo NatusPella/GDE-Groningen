@@ -11,6 +11,7 @@ import { generateLayoutSteps } from './interiorlayout.js';
 import { mulberry32 } from './rng.js';
 import { hasUpper, makeStairs, generateUpperSteps, MIN_FLOOR_H } from './interiorupper.js';
 import { homeLook } from './interiorlook.js';
+import { isOpenAt } from './interioropening.js';
 
 export const MIN_CEILING = 2.1;   // lower than this is no room to stand in (r7: was 2.3; 526 of 8.328 sampled houses have two storeys of 2.25 m in the facade, ceiling 2.1 m)
 export const HOME_UNTYPED_MIN = { w: 3.4, d: 4.5 }; // the smallest hall of a home without an OSM type
@@ -139,13 +140,15 @@ function* planKind(b, ks, opts) {
   };
 }
 
-// Is the door open for the player? Businesses always; homes of others only the "open house" share (the rest is not enterable), owned ones always.
+// Is the door open for the player? Homes of others only the "open house" share (the rest is not enterable), owned ones always.
+// Businesses by their opening hours (interioropening.js, owner 19-12; an own pand stays always open, owner 21-11).
 export function doorState(plan, hour, owned = false) {
   if (plan.kind === 'woning') {
     const open = homeOpen((plan.seed % 1000) / 1000, owned);
     return { open, why: open ? '' : 'slot' };
   }
-  return { open: true, why: '' }; // businesses are always open (owner decision 21-11)
+  const open = !!owned || isOpenAt(plan.kind, plan.sub, hour);
+  return { open, why: open ? '' : 'gesloten' };
 }
 
 export { WALL_T };

@@ -54,7 +54,8 @@ import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js'
 import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter_goal.js'; // waypoint naar de deur en binnen naar de balie
 import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
 import { buildDoorCue, buildDoorCueWarmup } from './interior_door_cue3d.js';
-import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js'; // de deur op scharnieren (#1554)
+import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js';
+import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 19-12) // de deur op scharnieren (#1554)
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
@@ -565,7 +566,7 @@ function cueName(ls) {
 function refreshDoorCue(w, ls, dd, inside, open) {
   const hour = hourOf(w);
   const rT0 = performance.now();
-  const own = S.hooks.owned(ls.b), rT1 = performance.now();
+  const own = S.hooks.owned(ls.b) || S.pinned.has(ls.b), rT1 = performance.now(); // a pand of a scene or mission is open whatever the hour
   const nm = cueName(ls), rT2 = performance.now();
   if (rT2 - rT0 >= 25) hitchlog.note(`interieur: deurmarkering eigendom ${Math.round(rT1 - rT0)} ms, naam ${Math.round(rT2 - rT1)} ms`, rT2 - rT0); // #1534
   const cue = doorCue(ls.plan, { hour, owned: own, name: nm });
@@ -589,7 +590,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   const { plan } = ls, fr = plan.frame;
   const dd = Math.hypot(p.x - fr.ox, p.y - fr.oy);
   const inside = onFoot && ls.walk.inside(p.x, p.y, 0.3);
-  const st = doorState(plan, hourOf(w), S.hooks.owned(ls.b) || inbraakOpen(ls.b)); // #1401: een woning waar ingebroken is staat open
+  const st = doorState(plan, hourOf(w), S.hooks.owned(ls.b) || inbraakOpen(ls.b) || S.pinned.has(ls.b)); // #1401: een woning waar ingebroken is staat open; een pand van een scène altijd
   const atDoor = onFoot && dd < DOOR_REACH && ls.walk.atDoor(p.x, p.y, DOOR_REACH);
   // the door opens for someone who may come in, and for anyone inside who walks to it
   ls.target = (atDoor && (st.open || inside)) || (inside && dd < DOOR_REACH) ? 1 : 0;
@@ -610,7 +611,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   // a closed door says so, once per approach
   if (!st.open && onFoot && dd < 2.4 && !inside && S.time - (S.closedAt.get(ls.b) || -99) > 20) {
     S.closedAt.set(ls.b, S.time);
-    const text = plan.kind === 'woning' ? LOCKED_HOME[plan.seed % LOCKED_HOME.length] : '';
+    const text = plan.kind === 'woning' ? LOCKED_HOME[plan.seed % LOCKED_HOME.length] : closedLine(plan.kind, plan.sub);
     if (text) sfxEvent(w, 'key_lock_turn', fr.ox, fr.oy);   // SFX ronde 6: je voelt aan een dichte voordeur
     if (w.addMessage) w.addMessage(text, 3.2, { kind: 'tip' });
   }
