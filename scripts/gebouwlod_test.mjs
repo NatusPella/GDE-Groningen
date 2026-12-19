@@ -108,6 +108,7 @@ const dir = worldDir();
 if (!dir) { console.log(`gebouwlod_test: ${n} controles groen (SKIP echte tegels: geen gebouwde wereld)`); process.exit(0); }
 const L = await import('./perf/renderstream_lib.mjs');
 const W = L.openWorld(dir);
+if (!W) { console.log(`gebouwlod_test: ${n} controles groen (SKIP echte tegels: geen wereld met de provincie)`); process.exit(0); }
 const paths = L.cameraPaths(W, 12);
 const MB = await import('../game/js/models3d_buildings.js');
 const spots = [['stad', paths.stad[0]], ['stad2', paths.stad[Math.floor(paths.stad.length / 2)]], ['a7', paths.a7 && paths.a7[2]], ['ring', paths.ring[3]]].filter((s) => s[1]);
