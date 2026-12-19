@@ -59,7 +59,7 @@ export function galerij3dData() {
       const bg = bare.m.userData.body.geometry, P = bg.attributes.position.array, Cc = bg.attributes.color.array, bc = [];
       for (let i = 0; i < P.length / 3; i++) bc.push(hexOfLinear(Cc[i * 3], Cc[i * 3 + 1], Cc[i * 3 + 2]));
       const baseKey = put('b' + sha(variant + '|' + bare.lk.parts.hoofd + bare.lk.parts.romp + bare.lk.parts.benen + bare.lk.parts.voeten + '|' + bare.lk.hair + '|' + bare.lk.skin), encode({ pos: P, colors: bc, idx: bg.index.array }));
-      const list = [['basis', full.lk.wearParams.basislaag, ''], ...(d.onlyBase ? [] : full.lk.wearParams.kledingvolume.pieces)];
+      const list = [['basis', d.onlyBase ? { ...full.lk.wearParams.basislaag, hide: null } : full.lk.wearParams.basislaag, ''], ...(d.onlyBase ? [] : full.lk.wearParams.kledingvolume.pieces)];
       if (!pcs) pcs = list;
       const fig = { base: baseKey, niveau: { 0: [], 1: [] } };
       // de verborgen delen van de basislaag (kledingverberg), voor de schakelaar die ze rood toont
