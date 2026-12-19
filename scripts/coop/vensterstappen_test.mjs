@@ -2,13 +2,20 @@
 // coop.page.js en de suites in testbank.mjs worden tegen de bron gecontroleerd (de haken waar de stappen op leunen bestaan echt).
 //   node scripts/coop/vensterstappen_test.mjs
 import fs from 'node:fs';
-import { keurFatbikes, keurPenalty, keurDuif, keurBord, keurFilmpjeWissel, keurBesloten, keurFiguur, keurVenster, VENSTER_SUITES } from './vensterstappen_check.mjs';
+import { keurFatbikes, keurPenalty, keurDuif, keurBord, keurFilmpjeWissel, keurBesloten, keurFiguur, keurMissiesamen, keurVenster, VENSTER_SUITES } from './vensterstappen_check.mjs';
 
 let n = 0, bad = 0;
 const check = (name, ok, info = '') => { n++; if (!ok) { bad++; console.log('FAIL', name, info); } };
 const src = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const page = src('./coop.page.js'), bank = src('./testbank.mjs');
 const game = (f) => src('../../game/js/' + f);
+
+// ---- missiesamen (#1460)
+const msGoed = { host: [{ type: 'ms-uitslag', code: 'M02', begonnen: true, doen: [1, 2], naJ: 1, actief: true, gewonnen: true }, { type: 'ms-uitslag', code: 'M09', begonnen: true, doen: [], naJ: 22, actief: false, gewonnen: false }, { type: 'ms-klaar' }], gast: [{ type: 'ms-verhaal', status: { M02: 'gedaan' } }], gast2: [{ type: 'ms-verhaal', status: { M02: 'gedaan' } }] };
+check('missiesamen: een goede run geeft nul fouten (M09 is niet testbaar)', keurMissiesamen(msGoed).length === 0, keurMissiesamen(msGoed).join(' | '));
+check('missiesamen: een gast die niet meedeed faalt', keurMissiesamen({ ...msGoed, host: [{ ...msGoed.host[0], doen: [1] }, msGoed.host[2]] }).some((x) => /gast2 deed niet mee/.test(x)));
+check('missiesamen: een verhaalstap die niet in zijn verhaal kwam faalt', keurMissiesamen({ ...msGoed, gast: [{ type: 'ms-verhaal', status: { M02: 'vooruit' } }] }).some((x) => /verhaalstap staat niet/.test(x)));
+check('missiesamen: lege logboeken geven fouten', keurMissiesamen({ host: [] }).length > 0 && keurVenster('missiesamen', { host: [] }).length > 0);
 
 // ---- een goede run
 const goed = {

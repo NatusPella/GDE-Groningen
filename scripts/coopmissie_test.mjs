@@ -386,6 +386,11 @@ t('de poort voor een verzoek is dezelfde playerBusy als elke start (#452)', () =
   assert.equal(G.verzoekBlok({ mission: { phase: 'active' } }), G.MISSIE_TEKST.bezig, 'de gastheer speelt zelf een opdracht');
   assert.equal(G.verzoekBlok({ sideJob: { active: true } }), G.MISSIE_TEKST.bijbaan);
   assert.equal(G.verzoekBlok({ padelGame: {} }), G.MISSIE_TEKST.activiteit);
+  // Parallelle verhalen (#1460): wat de gastheer zelf doet gaat een gast niet aan; alleen de eigen bezigheid van de vrager telt
+  assert.equal(G.verzoekBlok({ mission: { phase: 'active' } }, 2), null, 'de opdracht van de gastheer houdt een gast met een andere opdracht niet tegen');
+  assert.equal(G.verzoekBlok({ sideJob: { active: true } }, 2), null, 'de bijbaan van de gastheer ook niet');
+  assert.equal(G.verzoekBlok({ pendingRespawn: {} }, 2), null, 'en het terugzetten van de gastheer niet');
+  assert.equal(G.verzoekBlok({ coopGroepen: { groepen: { g: { id: 'g', deelnemers: [2] } }, volgorde: ['g'] } }, 2), G.MISSIE_TEKST.bezig, 'wie al in een opdracht zit start geen tweede');
   assert.equal(G.verzoekBlok({ wanted: 2 }), G.MISSIE_TEKST.politie, 'de gastheer met sterren houdt zijn eigen start tegen');
   assert.equal(G.verzoekBlok({ wanted: 2 }, 2), null, 'besluit 8: de sterren van de gastheer blokkeren een gast niet');
   assert.equal(G.verzoekBlok({ wanted: 0, coopWanted: { 2: 3 } }, 2), G.MISSIE_TEKST.politie, 'wel zijn eigen sterren');
@@ -490,7 +495,7 @@ t('missions.js dempt beloning en voortgang van een gastheer die niet meedeed (#4
   assert.match(src, /if \(mee\) chainState\(\)\.completed\.add\(chainState\(\)\.index\)/);
   assert.match(src, /if \(mee\) \{\s*world\.stats\.missionsDone\+\+;/);
   assert.match(src, /if \(mee\) hooks\.passed\(world, i\)/);
-  assert.match(src, /if \(world\.coopDeel\) world\.coopDeel\(reward(?:, \{ groepsbasis: rewardRuw, groepsn: aantal \})?\);/, 'de meespelende gasten worden altijd uitbetaald');
+  assert.match(src, /if \(world\.coopDeel\) world\.coopDeel\(reward(?:, \{ groepsbasis: rewardRuw, groepsn: aantal(?:, \.\.\.\(.*?\))? \})?\);/, 'de meespelende gasten worden altijd uitbetaald');
   // de gastheer krijgt dezelfde vraag, elke frame bijgehouden in updateMissions
   assert.match(src, /gastheerVraagTik\(world, dt\);/);
 });

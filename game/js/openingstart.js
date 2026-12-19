@@ -18,13 +18,15 @@ export function groepInSpel(world, opts = {}) {
   if (n && w && w.groepNet === n) return true;
   return !!(w && (w.val || w.verbindt || w.overname || w.solo || w.aansluit || (w.nieuw && w.nieuw.bezig)));
 }
+// De reden die een host met medespelers houdt, als vaste tekst: story.js en de test herkennen hem hieraan.
+export const GROEP_REDEN = 'medespelers in jouw spel (de opening is alleen voor wie hem zelf start)';
 export function openingBlockers(s) {
   const out = [];
   if (!s.started) out.push('spel nog niet gestart');
   if (s.gate) out.push('wachtkamer Samen spelen');
   // #1060: een opening is van wie hem zelf start. Zit er een groep in zijn spel (hij heeft net het spel overgenomen, of er doen medespelers mee),
   // dan speelt hij niet voor hen: hij wacht tot hij weer alleen is.
-  if (s.groep) out.push('medespelers in jouw spel (de opening is alleen voor wie hem zelf start)');
+  if (s.groep) out.push(GROEP_REDEN);
   if (s.missionActive) out.push('missie actief');
   // een andere film dan de spelstart houdt de opening wel tegen; de spelstart zelf niet
   // een gast (#1559) speelt zijn opening na de vlucht-in van zijn eigen spelstart (openingIsNext: !client), dus die film houdt hem wel tegen
@@ -36,6 +38,13 @@ export function openingBlockers(s) {
   if (!s.dataReady) out.push('verhaaldata nog niet geladen');
   return out;
 }
+
+// Samen de missies doen (#1460): de opening wacht tot de host weer alleen is (#1060), maar een groep die samen start blijft. Dan bleef de stap
+// M00 eeuwig open en begon M01 nooit (alleen een softlock-vangnet na een kwartier). Is de groep de ENIGE reden en duurt dat OPENING_GROEP_WACHT_S
+// seconden (een gast die net wegvalt krijgt zo de tijd), dan telt de opening voor deze host als overgeslagen: de klok en de plek van de gezamenlijke
+// wereld blijven staan (openingFinish zonder klokzet), elke gast speelt zijn eigen opening lokaal (#1559).
+export const OPENING_GROEP_WACHT_S = 8;
+export const openingGroepOverslaan = ({ blockers = [], groepS = null }) => blockers.length === 1 && blockers[0] === GROEP_REDEN && groepS != null && groepS >= OPENING_GROEP_WACHT_S;
 
 // De poort van de knop "Opening opnieuw bekijken": `vooraf` (het menu sluiten) draait pas als niets de opening tegenhoudt, anders
 // blijft het menu open en staat de reden erbij (review 20-11 #5). Geeft de reden terug, of '' als `vooraf` gedraaid heeft.

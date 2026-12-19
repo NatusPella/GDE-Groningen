@@ -156,6 +156,32 @@ export function keurFiguur(E) {
   return f;
 }
 
+// Alle verhaalmissies samen in echte vensters (#1460, suite missiesamen): de host start elke opdracht met het debug-handvat en wint hem; elke gast zegt J en moet
+// meedoen, de opdracht moet actief zijn, en wat de gast in zijn eigen SAVE krijgt (verhaalstap via savehook) moet 'gedaan' zijn. NIET_TESTBAAR: opdrachten die een
+// eigen voertuig of opzet vragen en bij de debug-start meteen eindigen (M09, M10, M28; met het overslaan van het filmpje door de testbank): die telt de keuring als notitie, niet als fout (zie het issue-commentaar op #1460).
+export const MISSIESAMEN_NIET_TESTBAAR = ['M09', 'M10', 'M28'];
+export function keurMissiesamen(E) {
+  const f = [];
+  const u = alle(E, 'host', 'ms-uitslag');
+  if (!u.length) return ['missiesamen: de host logde geen enkele opdracht'];
+  if (!eerste(E, 'host', 'ms-klaar') && !eerste(E, 'host', 'ms-tijd-op')) f.push('missiesamen: de host kwam niet door de lijst');
+  const gs = gasten(E);
+  const SLOT = { gast: 1, gast2: 2, gast3: 3 };
+  for (const r of u) {
+    if (MISSIESAMEN_NIET_TESTBAAR.includes(r.code)) continue;
+    if (r.fout || r.begonnen === false) { f.push(`missiesamen ${r.code}: begint niet (${r.fout || 'geen start'})`); continue; }
+    if (!r.actief) f.push(`missiesamen ${r.code}: de opdracht was na het begin niet actief`);
+    if (!r.gewonnen) f.push(`missiesamen ${r.code}: de opdracht was niet te winnen`);
+    for (const n of gs) if (!(r.doen || []).includes(SLOT[n])) f.push(`missiesamen ${r.code}: ${n} deed niet mee (zijn J kwam niet aan na ${r.naJ} s)`);
+  }
+  for (const n of gs) {
+    const v = eerste(E, n, 'ms-verhaal');
+    if (!v || !v.status) { f.push(`missiesamen: ${n} logde zijn verhaalstand niet`); continue; }
+    for (const r of u) if (!MISSIESAMEN_NIET_TESTBAAR.includes(r.code) && (r.doen || []).includes(SLOT[n]) && r.gewonnen && v.status[r.code] !== 'gedaan') f.push(`missiesamen ${r.code}: ${n} deed mee maar de verhaalstap staat niet in zijn eigen verhaal (${v.status[r.code]})`);
+  }
+  return f;
+}
+
 export const VENSTER_SUITES = { fatbikes: keurFatbikes, penaltyserie: keurPenalty, duivenspot: keurDuif, plaatsbord: keurBord, filmpjewissel: keurFilmpjeWissel, besloten: keurBesloten };
 // de suite 'venster' draait alle stappen na elkaar
-export const keurVenster = (suite, E) => (suite === 'figuurkeuze' ? keurFiguur(E) : suite === 'venster' ? Object.values(VENSTER_SUITES).flatMap((k) => k(E)) : VENSTER_SUITES[suite] ? VENSTER_SUITES[suite](E) : []);
+export const keurVenster = (suite, E) => (suite === 'figuurkeuze' ? keurFiguur(E) : suite === 'missiesamen' ? keurMissiesamen(E) : suite === 'venster' ? Object.values(VENSTER_SUITES).flatMap((k) => k(E)) : VENSTER_SUITES[suite] ? VENSTER_SUITES[suite](E) : []);

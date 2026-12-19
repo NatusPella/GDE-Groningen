@@ -1869,7 +1869,8 @@
     "scripts/sessiekeuze_test.mjs",
     "scripts/sessionboot_test.mjs",
     "scripts/coopsolo_test.mjs",
-    "scripts/onlinestart_test.mjs"
+    "scripts/onlinestart_test.mjs",
+    "scripts/openingstart_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

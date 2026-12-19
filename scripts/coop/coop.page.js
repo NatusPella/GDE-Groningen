@@ -386,7 +386,15 @@ async function connect() {
     await sleep(CFG.consentWaitMs || 2500); // en een tijd lang blijft er niets gebeuren
     log('toestemming-wacht', { net: netNow() });
     await act('akkoord');
-    const code = await until(() => { const c = panel().querySelector('.coop-code'); return c && c.textContent.trim(); }, 40000, 'code van de host');
+    let code = await until(() => { const c = panel().querySelector('.coop-code'); return c && c.textContent.trim(); }, 40000, 'code van de host');
+    // Constitutie 10 (G14): op het scherm staat een koppelcode met IP-adres nooit; de echte code zit achter de knop Kopieer de code. Die zet hem op het klembord:
+    // de testbank onderschept dat (geen gebaar nodig, het systeemklembord blijft ongemoeid) en gebruikt dat als code voor de gasten.
+    if (/^GDE2-•/.test(code)) {
+      let gevangen = '';
+      try { Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async (t) => { gevangen = String(t); } }); } catch (e) { /* geen klembord */ }
+      for (let i = 0; i < 20 && !gevangen; i++) { const kb = panel().querySelector('[data-act="kopieer"]'); if (kb) kb.click(); await sleep(250); }
+      if (gevangen) code = gevangen; else log('code-niet-gekopieerd', {});
+    }
     log('code', { code, net: netNow() });
     shot('host-code');
     await wizard(CFG.lijst ? 'lijst' : 'code');
@@ -661,6 +669,60 @@ const PHASES = {
     }
     shot('fatbikes-' + CFG.name);
     log('fatbikes-eind', { wie: CFG.name, geldWinst: geld0 == null ? 0 : (w.money | 0) - geld0, j: jGestuurd, liep, klaar, gewonnen, beloningen: fbMsgs.filter((m) => /Beloning|€|Medaille|medaille|bonus/i.test(m)).slice(-12) }); // F3b: de beloning per meespeler (missions.js succeed: coopDeel)
+  },
+  // #1460: alle opdrachten samen in echte vensters. De host start elke verhaalmissie met het debug-handvat (missionDebug.hervat, als de testbank doet bij
+  // fatbikes), de gasten zeggen J op "Meedoen?" (en op de spoilerwaarschuwing als hun eigen verhaal er nog niet is), de host wint de opdracht
+  // (missionDebug.win: dezelfde succeed als de echte finish) en elk venster logt wat er in zijn eigen spel gebeurde: geld, verhaalstappen, melding.
+  // Keuring: samen_check.mjs keurMissiesamen.
+  async missiesamen({ s = 600, codes = 'M02,M03,M05', wacht = 22 }) {
+    const w = W(); const t0m = performance.now();
+    const M = await imp('missions'), SA = await imp('storyarc'), ST = await imp('story'), CN = await imp('cinematics');
+    // elke speler slaat zijn eigen kopie van een filmpje over (spatie vasthouden, ADR 0069): anders blokkeert de scène van de vorige opdracht het J van de volgende
+    const filmUit = () => { try { if (CN.isCinematicActive() || w.cameraOverride) CN.skipAllCinematics(); } catch (e) { /* geen film */ } };
+    const lijst = String(codes).split(',').filter(Boolean);
+    const stap = () => { try { return ST.getStorySave().done.slice(); } catch (e) { return null; } };
+    const stand = (tag, code) => log('ms-stand', { tag, code, geld: w.money | 0, done: stap(), uitn: w.coopUitnodiging ? { stap: w.coopUitnodiging.stap || null, label: w.coopUitnodiging.label || null, verplicht: !!w.coopUitnodiging.verplicht } : null, missie: (w.coopMissie || w.coopHostMissie || w.mission) ? { actief: !!((w.coopMissie || w.coopHostMissie || {}).actief || (w.mission && w.mission.phase === 'active')), label: ((w.coopMissie || w.coopHostMissie || w.mission) || {}).label || null } : null, nee: !!w.coopMeedoenNee, ja: w.coopMeedoenJa || null, meld: (w.meldingen || []).slice(-3) });
+    if (CFG.role !== 'host') {
+      let j = 0, jT = 0, laatst = null;
+      while (performance.now() - t0m < s * 1000) {
+        filmUit();
+        const u = w.coopUitnodiging;
+        if (u && !u.verplicht && !w.paused && !w.uiPaused && performance.now() - jT > 1500 && j < 400) { key('j', 'KeyJ'); j++; jT = performance.now(); log('ms-j', { stap: u.stap || null, label: u.label || null }); }
+        const nu = (w.coopMissie || w.coopHostMissie || {}).label || null;
+        if (nu !== laatst) { laatst = nu; stand('wissel', null); }
+        await sleep(300);
+      }
+      stand('eind', null);
+      // het verhaal van een gast staat tijdens de sessie in zijn SAVE (coopsave.js), het geheugen volgt pas bij het terugkeren: dus via savehook lezen
+      try { const SH = await imp('savehook'); const st = {}; for (const c of lijst) st[c] = SH.gastVerhaalStatus(w, c); log('ms-verhaal', { status: st }); } catch (e) { log('ms-verhaal', { fout: String(e && e.message || e).slice(0, 100) }); }
+      return;
+    }
+    await until(() => (w.coopRoster || []).length >= (CFG.expect || 2), 120000, 'alle spelers voor missiesamen').catch(() => null);
+    await sleep(4000);
+    for (const code of lijst) {
+      if (performance.now() - t0m > (s - 30) * 1000) { log('ms-tijd-op', { code }); break; }
+      const i = SA.missionIndexOf(code);
+      const def = i >= 0 ? M.getMissionDefs()[i] : null;
+      if (!def) { log('ms-uitslag', { code, fout: 'geen opdracht bij deze stap' }); continue; }
+      stand('voor', code);
+      const geld0 = w.money | 0;
+      let begonnen = false;
+      try { if (w.mission && w.mission.phase === 'active') M.missionDebug.lose(w); begonnen = !!M.missionDebug.hervat(w, i, 0); } catch (e) { log('ms-uitslag', { code, fout: 'hervat gooit: ' + String(e && e.message || e).slice(0, 100) }); continue; }
+      if (!begonnen) { log('ms-uitslag', { code, begonnen: false }); continue; }
+      const verwacht = Math.max(1, (CFG.expect || 2) - 1);
+      const t1 = performance.now(); let doen = [];
+      while (performance.now() - t1 < wacht * 1000) { filmUit(); try { doen = (w.coopMeespelers && w.coopMeespelers()) || []; } catch (e) { doen = []; } if (doen.filter((x) => x !== 0).length >= verwacht) break; await sleep(400); }
+      const naJ = performance.now() - t1;
+      for (let k = 0; k < 6; k++) { filmUit(); await sleep(500); }
+      const actief = !!(w.mission && w.mission.phase === 'active');
+      let gewonnen = false; try { gewonnen = !!M.missionDebug.win(w); } catch (e) { gewonnen = false; }
+      for (let k = 0; k < 14; k++) { filmUit(); await sleep(500); }
+      try { if (w.mission && w.mission.phase === 'active') M.missionDebug.lose(w); } catch (e) { /* al voorbij */ }
+      stand('na', code);
+      log('ms-uitslag', { code, label: def.label, begonnen: true, doen, naJ: Math.round(naJ / 100) / 10, actief, gewonnen, reward: def.reward || 0, geldWinst: (w.money | 0) - geld0 });
+      await sleep(2500);
+    }
+    log('ms-klaar', { lijst });
   },
   // #1061: de penaltyserie Euroborg (#981) als punt-wedstrijd. De host staat bij de spelerspoort en drukt E (uitnodiging); de gasten zeggen J. Iedereen schiet zijn eigen vijf
   // penalty's via het debug-handvat window.__penalty op zijn eigen scherm; de host houdt de ranglijst. Gelogd: de eigen reeks (vijf beurten) en de uitslag van de host.
