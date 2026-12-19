@@ -610,6 +610,7 @@ export function furnitureColliders(items) {
       // straatdetail (streetdetail.js): dezelfde breekbare soorten als de stadse varianten; pieceGeo = het model van de losse kopie
       case 'klikogrijs': case 'klikogroen': case 'klikoblauw': out.push({ kind: 'kliko', x: it.x, y: it.y, r: 0.36, key: it.key, pieceGeo: it.k }); break;
       case 'fietszwart': case 'fietsrood': case 'fietsblauw': out.push({ kind: 'bike', x: it.x, y: it.y, r: 0.26, half: 0.42, angle: it.a, key: it.key, pieceGeo: it.k }); break;
+      case 'bouwhek': out.push({ kind: 'lattenhek', x: it.x, y: it.y, r: 0.06, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'lattenhek': out.push({ kind: 'lattenhek', x: it.x, y: it.y, r: 0.06, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'schutting': out.push({ kind: 'schutting', x: it.x, y: it.y, r: 0.08, half: (it.s || 1) / 2, angle: it.a, key: it.key, pieceGeo: it.k }); break;
       case 'kabelkast': out.push({ kind: 'elecbox', x: it.x, y: it.y, r: 0.3, half: 0.3, angle: it.a, key: it.key, pieceGeo: it.k }); break;

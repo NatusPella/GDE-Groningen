@@ -39,8 +39,8 @@ import { hitchlog } from './hitchlog.js';
 export const GAME_OPTS = { lamps: false, bollards: false, livingBumps: false };
 // draw distance per kind (m)
 // straatdetail (#1353): tekenafstand en maximum per soort; de rest van de regel is die van het meubilair
-const DETAIL_LOD = { klikogrijs: 75, klikogroen: 75, klikoblauw: 75, fietszwart: 80, fietsrood: 80, fietsblauw: 80, lattenhek: 100, tuinhaag: 110, schutting: 110, tuinpad: 80, boomspiegel: 70, plantenbak: 80, kabelkast: 110, afvalzuil: 120, bord30: 130, voorrangsbord: 130, bermpaal: 140, rietpol: 110, hooibaal: 130, brievenbus: 70, huisnummer: 45, carport: 110, pallets: 120, speeltoestel: 120, laadpaal: 80, parkeerautomaat: 80, wegwijzer: 140 };
-const DETAIL_CAP = { klikogrijs: 300, klikogroen: 200, klikoblauw: 150, fietszwart: 160, fietsrood: 160, fietsblauw: 160, lattenhek: 400, tuinhaag: 500, schutting: 200, tuinpad: 600, boomspiegel: 300, plantenbak: 160, kabelkast: 60, afvalzuil: 40, bord30: 40, voorrangsbord: 40, bermpaal: 160, rietpol: 400, hooibaal: 80, brievenbus: 160, huisnummer: 500, carport: 60, pallets: 60, speeltoestel: 30, laadpaal: 80, parkeerautomaat: 60, wegwijzer: 60 };
+const DETAIL_LOD = { klikogrijs: 75, klikogroen: 75, klikoblauw: 75, fietszwart: 80, fietsrood: 80, fietsblauw: 80, lattenhek: 100, bouwhek: 110, tuinhaag: 110, schutting: 110, tuinpad: 80, boomspiegel: 70, plantenbak: 80, kabelkast: 110, afvalzuil: 120, bord30: 130, voorrangsbord: 130, bermpaal: 140, rietpol: 110, hooibaal: 130, brievenbus: 70, huisnummer: 45, carport: 110, pallets: 120, speeltoestel: 120, laadpaal: 80, parkeerautomaat: 80, wegwijzer: 140 };
+const DETAIL_CAP = { klikogrijs: 300, klikogroen: 200, klikoblauw: 150, fietszwart: 160, fietsrood: 160, fietsblauw: 160, lattenhek: 400, bouwhek: 300, tuinhaag: 500, schutting: 200, tuinpad: 600, boomspiegel: 300, plantenbak: 160, kabelkast: 60, afvalzuil: 40, bord30: 40, voorrangsbord: 40, bermpaal: 160, rietpol: 400, hooibaal: 80, brievenbus: 160, huisnummer: 500, carport: 60, pallets: 60, speeltoestel: 30, laadpaal: 80, parkeerautomaat: 60, wegwijzer: 60 };
 // de detaillaag laat zich uitzetten (vergelijkingsbeelden en metingen: window.__noStreetDetail = true voor de bouw van het spel)
 const DETAIL_ON = () => !(typeof window !== 'undefined' && window.__noStreetDetail);
 const LOD = { ...DETAIL_LOD, guardrail: 220, fence: 160, hedge: 160, noise: 420, hectometer: 120, gantry: 650, placesign: 260, wegwijzer: 200, speedbump: 120, bench: 110, bin: 90, bikerack: 100, shelter: 140, bollard: 90, lamp: 200 };
@@ -133,7 +133,7 @@ function bollardGeo() { return rotProp('paaltje', 0); }
 const detailGeo = (id, hoek = 0) => () => rotProp(id, hoek);
 const DETAIL_GEOS = {};
 for (const id of ['klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'boomspiegel', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'brievenbus', 'huisnummer', 'carport', 'pallets', 'speeltoestel', 'laadpaal', 'parkeerautomaat', 'wegwijzer']) DETAIL_GEOS[id] = detailGeo(id);
-for (const id of ['lattenhek', 'tuinhaag', 'schutting', 'tuinpad']) DETAIL_GEOS[id] = detailGeo(id, Math.PI / 2);
+for (const id of ['lattenhek', 'bouwhek', 'tuinhaag', 'schutting', 'tuinpad']) DETAIL_GEOS[id] = detailGeo(id, Math.PI / 2);
 
 const GEOS = { ...DETAIL_GEOS, guardrail: guardrailGeo, fence: fenceGeo, hedge: hedgeGeo, noise: noiseGeo, hectometer: hectometerGeo, speedbump: speedbumpGeo, gantry: gantryGeo, beam: beamGeo, bench: benchGeo, bin: binGeo, bikerack: rackGeo, shelter: shelterGeo, bollard: bollardGeo, placesign: postGeo, wegwijzer: postGeo };
 // het centrale LOD-systeem (lodkit3d.js): de modellen van het straatmeubilair, ook voor de audit (scripts/lod_audit_test.mjs)
@@ -141,7 +141,7 @@ export const furnitureModels = () => Object.keys(GEOS).map((k) => [k, GEOS[k](),
 // de LOD-soort: klein meubilair verdwijnt op 150 m, wat je van ver ziet (een portaal op 650 m, een geluidsscherm) houdt zijn eigen tekenafstand
 export const furnitureLodKind = (k) => ((LOD[k === 'beam' ? 'gantry' : k] || 0) > 150 ? 'propfar' : 'prop');
 // kinds whose instance is hidden once the collider is knocked out (breakables.js owns the tumbling copy)
-const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer', 'bollard', 'shelter', 'hedge', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'lattenhek', 'schutting', 'kabelkast', 'plantenbak', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'brievenbus', 'pallets']);
+const BREAKABLE_DRAWN = new Set(['guardrail', 'fence', 'bench', 'bin', 'bikerack', 'placesign', 'wegwijzer', 'bollard', 'shelter', 'hedge', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'lattenhek', 'bouwhek', 'schutting', 'kabelkast', 'plantenbak', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'brievenbus', 'pallets']);
 const MAT = applyInteriorCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.15 })); // geen meubilair in een binnenruimte (interiorisolation.js)
 
 // 23-11 (centraal LOD-systeem, lodkit3d.js): per soort een set InstancedMeshes, één per niveau, met een dither-crossfade ertussen en
@@ -437,7 +437,7 @@ function* detailSteps(i, j, lin) {
   yield;
   const det = yield* detailForTileSteps({ x0, y0, size: TILE_M, roads, buildings, water, rails, trees });
   // een gemapte heg of hek op dezelfde plek gaat voor (geen dubbele rand)
-  const mine = det.filter((it) => !(it.k === 'tuinhaag' || it.k === 'fence' || it.k === 'lattenhek') || !lin.some((o) => Math.abs(o.x - it.x) < 3 && Math.abs(o.y - it.y) < 3));
+  const mine = det.filter((it) => !(it.k === 'tuinhaag' || it.k === 'fence' || it.k === 'lattenhek' || it.k === 'bouwhek') || !lin.some((o) => Math.abs(o.x - it.x) < 3 && Math.abs(o.y - it.y) < 3));
   return { mine, colliders: furnitureColliders(mine) };
 }
 // De detaillaag van een tegel als taak starten (hoogstens een per tegel); true als hij al klaar is.
@@ -501,7 +501,7 @@ function put(kind, x, z, y, angle, sx = 1, sy = 1, sz = 1) {
 
 // #1426 (S8b): tijdens een film blijven de losse dingen (palen, borden, bakken) uit de zichtlijn van de camera (cinelens.js). Lijnen
 // (hekken, vangrails, hagen, geluidsschermen, portalen) en het wachthuisje niet: half weg ziet er vreemder uit dan erdoor kijken.
-const LENS_LIJN = new Set(['guardrail', 'fence', 'noise', 'lattenhek', 'tuinhaag', 'schutting', 'tuinpad', 'hedge', 'speedbump', 'gantry', 'beam', 'shelter']);
+const LENS_LIJN = new Set(['guardrail', 'fence', 'noise', 'lattenhek', 'bouwhek', 'tuinhaag', 'schutting', 'tuinpad', 'hedge', 'speedbump', 'gantry', 'beam', 'shelter']);
 // S8c (#1484): palen en borden gaan ook weg als ze vlak naast wie er praat staan (cinelens.js lensPaal); een bank of bak blijft daar staan
 const LENS_PAAL = new Set(['lamp', 'placesign', 'wegwijzer', 'hectometer', 'bord30', 'voorrangsbord', 'bermpaal']);
 const inLens = (it) => !LENS_LIJN.has(it.k) && (LENS_PAAL.has(it.k) ? lensPaal(it.x, it.y) : lensBlocks(it.x, it.y));
@@ -537,6 +537,7 @@ export function updateStreetFurniture3D(px, py, force = false) {
       case 'fence': put('fence', it.x, z, it.y, it.a, it.s, 1, 1); break;
       case 'noise': put('noise', it.x, z, it.y, it.a, it.s, it.h || 4, 1); break;
       case 'lattenhek': put('lattenhek', it.x, z, it.y, it.a, it.s || 1, 1, 1); break;
+      case 'bouwhek': put('bouwhek', it.x, z, it.y, it.a, it.s || 1, 1, 1); break;
       case 'tuinhaag': put('tuinhaag', it.x, z, it.y, it.a, it.s || 1, (it.h || 0.9) / 0.9, 1); break;
       case 'hedge': put('hedge', it.x, z, it.y, it.a, it.s, edgeHeight('hedge', it.h) / HEDGE_TOP, 1); break;
       case 'hectometer': put('hectometer', it.x, z, it.y, it.a); break;
@@ -619,7 +620,7 @@ function furniturePiece(c) {
   else if (PIECE_GEO[c.kind]) geo = GEOS[PIECE_GEO[c.kind]]();
   else return null;
   const m = new THREE.Mesh(geo, MAT);
-  if (c.kind === 'hek' || c.kind === 'vangrail' || c.kind === 'lattenhek' || c.kind === 'schutting') m.scale.set((c.half || 0.5) * 2, 1, 1);
+  if (c.kind === 'hek' || c.kind === 'vangrail' || c.kind === 'lattenhek' || c.kind === 'bouwhek' || c.kind === 'schutting') m.scale.set((c.half || 0.5) * 2, 1, 1);
   if (c.kind === 'heg') m.scale.set((c.half || 0.5) * 2, Math.max(0.3, (c.top || 1.4) / HEDGE_TOP), 1);
   if (c.half) m.rotation.y = -(c.angle || 0);
   const g = new THREE.Group();

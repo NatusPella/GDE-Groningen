@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kentekens (#1694): gewone auto's dragen een geel bord met een blauwe NL-band en een verzonnen kenteken met tekens (nooit een echt kenteken: altijd klinkers, die de echte reeks niet kent); voor en achter, een atlas voor alle auto's; nog niet in beeld bekeken.
+- Bouwhek (#1694, #1353): een bouwterrein krijgt een rij gaaspanelen op betonvoeten om de omtrek, met een poort; breekbaar als het lattenhek; Samen spelen: de wereld is van wie het spel opende, stukgereden panelen gaan via het bestaande kapot-bericht; nog niet in beeld bekeken.
 - Stabiel id uit de plek (#1184): winkels, garages, horeca, kits en koe-plekken kunnen een id krijgen dat alleen van hun positie afhangt, met omzetting van opgeslagen ids via hun positie; nog niet in de plaatsing gebruikt (vraagt een gepaarde meting).
 - Gebouwen (#1504): de wereldbouw neemt het aantal bouwlagen van de BAG over voor huizen, flats, winkels en kantoren (huis tot 4, flat tot 14); de echte wereldbouw met BAG-lagen volgt later; getest op een kleine kaart.
 - Bourtange en de Vismarkt (#1221): een ring van voetpaden zonder hoogtedata wordt een aarden wal op volle hoogte (met oprit aan de uiteinden), en de Vismarkt in Groningen is het derde monumentgebied (klinkers, historische gevels, geen auto's op het plein, fietsen mogen); nog niet bekeken, de ringafstanden komen uit de bolwerkpunten van de test.
