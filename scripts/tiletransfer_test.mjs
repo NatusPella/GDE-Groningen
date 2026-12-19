@@ -69,21 +69,21 @@ test('de werker draagt de buffers over voor een kleine tegel en voor de kop van 
   const server = createPartServer((msg, transfer) => posts.push({ msg, transfer: transfer || [] }), { partWeight: 200, single: 300 });
   // groot: kop met raster en blob, daarna delen met alleen rijen
   const groot = decodeBlob(blob(400));
-  assert.ok(server.job(7, groot, true) > 1);
+  assert.ok(server.job(7, groot, null, true) > 1);
   assert.equal(posts[0].transfer.length, 2, 'de kop draagt raster en blob over');
   server.message({ id: 7, pull: 1000 });
   assert.ok(posts.length > 2);
   assert.ok(posts.slice(1).every((p) => p.transfer.length === 0), 'rijendelen hebben niets over te dragen');
   // zonder transfer (?perfoff=tegeloverdracht): geen lijst
   posts.length = 0;
-  server.job(8, decodeBlob(blob(400)), false);
+  server.job(8, decodeBlob(blob(400)), null, false);
   assert.equal(posts[0].transfer.length, 0);
   // klein: in een bericht, met overdracht
   posts.length = 0;
   const klein = decodeBlob(blob(2));
   assert.ok(splitTile(klein, 200, 1e9).tile);
   const s2 = createPartServer((msg, transfer) => posts.push({ msg, transfer: transfer || [] }), { partWeight: 200, single: 1e9 });
-  assert.equal(s2.job(9, klein, true), 1);
+  assert.equal(s2.job(9, klein, null, true), 1);
   assert.equal(posts[0].transfer.length, 2);
 });
 
