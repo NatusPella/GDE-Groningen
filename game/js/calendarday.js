@@ -14,7 +14,8 @@ import { isCinematicActive } from './cinematics.js';
 import { isTrailerRunning } from './trailerstate.js';
 import { playerBusy } from './busy.js';
 import { ochtendKaart } from './ochtendkaart.js'; // #1623
-import { slaapDagStaat } from './dagstaatbed.js'; // #1683: de dagstaat bij het bed
+import { slaapDagStaat, meetDag } from './dagstaatbed.js'; // #1683: de dagstaat bij het bed
+import './dagmetingbron.js'; // #1683: verhaalstappen, prestaties en kilometers in de dagstaat
 
 import { NACHT_SPRONG, nachtVoorbij } from './dagwissel.js'; // #1647: één drempel voor kalender, kasboek, meubels en voetbalagenda
 const NIGHT_JUMP = NACHT_SPRONG;
@@ -79,6 +80,7 @@ export function updateCalendar(dt, w) {
   c.day = clampDay(c.day, boundsCached());
   if (c.day !== was) dayChanged(c.day, was);
   if (c.day !== lastDecl) { setSunDeclination(sunDeclinationDeg(c.day)); lastDecl = c.day; }
+  if (!w.dagBegin) w.dagBegin = meetDag(w); // #1683: de eerste nacht na het starten of laden heeft ook een beginmeting
   maybeCard(w, c, h);
 }
 

@@ -3554,7 +3554,11 @@
   {
    "glob": "dagstaatbed",
    "reden": "S16 #1683: pure dagstaat en spaardoelkeuze; de ochtendmeting staat op de eigen wereld van de speler en niets gaat over het net."
+  },  {
+   "glob": "dagmetingbron",
+   "reden": "v077-s #1683: leest alleen de eigen save, prestaties en kilometers van de speler zelf voor de kaart bij het bed; niets gaat over het net."
   },
+
   {
    "glob": "fotodoel",
    "reden": "S16 #1678 en #1685: pure foto- en filmregels; elke speler maakt zijn eigen foto's en lijstjes, niets gaat over het net."
