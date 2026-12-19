@@ -366,6 +366,14 @@ function syncGlas(mesh, v, daylight) {
   if (g1) g1.opacity = m.opacity;
 }
 
+// #1460: de cabine voor een geparkeerde auto (parked3d.js bakt hem in het blok van de straat): niveau 1 (stoelen, console, dashboard, bekleding per
+// voertuig, zonder rommel), een paar honderd driehoeken minder dan het eenvoudige interieur in de romp. null voor wie geen gewone cabine wil.
+export function parkedCabinGeometry(v) {
+  if (!wantsNormalCabin(v)) return null;
+  return geometryFor(v, 1, true);
+}
+export const cabinSharedMaterial = () => cabinMaterial();
+
 // Eén keer per frame: voertuigen binnen CABIN_LOD_R[2] krijgen hun cabine (eerst gebouwd, daarna alleen
 // zichtbaar of op het juiste detailniveau). meshes: scene3d vehicleMeshes (id -> mesh). Per aanroep worden
 // hooguit CABIN_BUILD_BUDGET nieuwe geometrieën gebouwd, zodat een rij geparkeerde auto's geen hapering
