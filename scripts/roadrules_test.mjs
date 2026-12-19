@@ -80,6 +80,16 @@ ok(R.parseMaxspeed('999') === null, 'onzin');
   ok(Math.abs(R.aiRoadCruise(night, busy, 1, 8, 23) - 30 / 3.6) < 1e-9 && Math.abs(R.aiRoadCruise(night, busy, 1, 8, 12) - 50 / 3.6) < 1e-9, 'AI volgt de nachtlimiet');
 }
 
+// een inrijverbod op een autoweg is een eigen overtreding (roadaccess.js), geen 'voetpad'
+{
+  const RA = await import('../game/js/roadaccess.js');
+  const c3 = { cat: 'normal', type: 'residential', acc: 1 | 2, pts: [[0, 0], [10, 0]] };
+  ok(RA.offenceOf(c3, 'auto') === 'inrijverbod' && RA.offenceOf(c3, 'fiets') === null, 'C3: auto niet, fiets wel', RA.offenceOf(c3, 'auto'));
+  ok(RA.oneWayFor({ oneway: true, type: 'primary', owb: 1 }, 'fiets') === false && RA.oneWayFor({ oneway: true, type: 'primary' }, 'fiets') === true, 'oneway:bicycle=no uit de tags');
+  const { WANTED_WHY } = await import('../game/js/wantedwhy.js');
+  ok(typeof WANTED_WHY.inrijverbod === 'string', 'de politie kan het inrijverbod noemen');
+}
+
 // laadvenster (voetgangersgebied met bezorgtijden)
 {
   const road = { cat: 'foot', type: 'pedestrian', dlv: 'delivery @ (Mo-Sa 06:00-11:00)' };
