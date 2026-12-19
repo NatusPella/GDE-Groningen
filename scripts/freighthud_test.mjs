@@ -47,4 +47,9 @@ ok(/urgentie\(/.test(src), 'sidejob_vracht.js toont de urgentie');
 }
 const src2 = fs.readFileSync(new URL('../game/js/sidejob_vracht.js', import.meta.url), 'utf8');
 ok(/moeMelding\(/.test(src2) && /sfxEvent\(/.test(src2), 'sidejob_vracht.js laat de vermoeidheid horen');
+{
+  const { convoySnelheden } = await import('../game/js/vrachtkonvooinet.js');
+  ok(convoySnelheden({ vkClock: {}, vkSpeeds: [12, 8] }).length === 2 && convoySnelheden({ vkSpeeds: [1] }) === null && convoySnelheden(null) === null, '#1687: de konvooiklok krijgt alleen snelheden in een lopend konvooi');
+  ok(/konvooiKlok\(convoySnelheden|konvooiKlok\(sp,/.test(src2), '#1687: de klok staat in de voortgangsregel van de rit');
+}
 console.log(fails ? `freighthud_test: ${fails} fout(en)` : 'freighthud_test: ok'); process.exit(fails ? 1 : 0);

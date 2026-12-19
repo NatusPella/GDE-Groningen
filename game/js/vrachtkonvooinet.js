@@ -99,6 +99,7 @@ export function convoyTick(w, dt = 0) {
   if (!w.vkClock) w.vkClock = K.newConvoy('lokaal', mySlot(w));
   w.vkClock.members = list.map((s) => w.vkClock.members.find((m) => m.slot === s) || { slot: s, orderId: '', togetherS: 0, drivenS: 0 });
   K.tick(w.vkClock, pos, dt);
+  w.vkSpeeds = Object.values(pos).map((p) => p.speed); // #1687: de konvooiklok van de eigen schermregel (lokaal, niets over het net)
 }
 
 // The bonus for my own run: the part of the price for the time driven together, once per order id. Zero outside a convoy or without a partner.
@@ -112,7 +113,8 @@ export function konvooiBonusVoorRit(w, price, orderId = '') {
   return euro;
 }
 // After a run the clock starts again (the convoy itself stays as long as the players want it).
-export function konvooiRitEinde(w) { if (w.vkClock) w.vkClock = null; }
+export function konvooiRitEinde(w) { if (w.vkClock) w.vkClock = null; w.vkSpeeds = null; }
+export const convoySnelheden = (w) => (w && w.vkClock && Array.isArray(w.vkSpeeds) ? w.vkSpeeds : null);
 
 // --- hand over a trailer -----------------------------------------------------------------------------------------------------------------------------
 // Offer my trailer (the order of my run) to another player. `job` = { order, doneFrac, leg, priceLeft }; `giver` and `receiver` positions come from the register.
@@ -231,4 +233,4 @@ export function convoyPlayerLeft(w, slot) {
   if (w.vkOffer && w.vkOffer.from === slot) w.vkOffer = null;
   if (w.vkGiven && w.vkGiven.to === slot) w.vkGiven = null;
 }
-export function convoyReset(w) { w.vkConvoy = null; w.vkJoined = null; w.vkAsk = null; w.vkOffer = null; w.vkGiven = null; w.vkClock = null; w.vkLast = null; w.vkOwner = null; }
+export function convoyReset(w) { w.vkConvoy = null; w.vkJoined = null; w.vkAsk = null; w.vkOffer = null; w.vkGiven = null; w.vkClock = null; w.vkSpeeds = null; w.vkLast = null; w.vkOwner = null; }

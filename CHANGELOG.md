@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).
 - Besturing (#1616): bij Toetsen herbinden staat naast Rechterhand en Linkerhand nu ook een knop AZERTY (vooruit op Z, links op Q); per speler en lokaal, de oude toetsen schuiven naar de vrijgekomen plek (nog niet in beeld bekeken).
 - Wegwijzer-paddenstoelen (#1694): langs doorgaande wegen buiten de bebouwing staat soms een wit-rode paddenstoel met gele plaatsnaamvelden, zonder merk of embleem (nog niet in beeld bekeken).
 - Samen spelen (#1697): een gast die zelf stuurt (zijn eigen auto of een bijrijder met het stuur) kan zijn voertuig direct vooruit laten tekenen en zacht naar de stand van wie het spel opende laten bijtrekken; het staat nog uit en gaat aan met `?voertuigvoorspel` zodra het in beeld en over een echte verbinding is gemeten. Alleen een tekening op het eigen scherm: geen geld, voortgang of bericht, een andere speler ziet niets anders; bij wegvallen of later aansluiten begint de gast weer bij wie het spel opende.

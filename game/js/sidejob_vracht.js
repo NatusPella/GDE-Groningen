@@ -29,7 +29,7 @@ import { settle, KIND_NAMES } from './vrachtbeurs.js';
 import { getSettings } from './settings.js';
 import { newDriver, applyRealism, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
-import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling, moeMelding } from './freighthud.js'; // #1630, #1687
+import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling, moeMelding, konvooiKlok } from './freighthud.js'; // #1630, #1687
 import { sfxEvent } from './sfx/haken.js'; // #1687: de zucht bij vermoeidheid
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
@@ -38,7 +38,7 @@ import { routeBetween } from './truckpathing.js';
 import { follow, needsReroute, announceLevel } from './vrachtnav.js';
 import { reverseAdvice, shockDamage, ASSIST } from './vrachtgedrag.js';
 import { afleverStaat, staatTekst } from './afleverstaat.js'; // golf4-g1 (vracht 8)
-import { konvooiBonusVoorRit, konvooiRitEinde } from './vrachtkonvooinet.js';
+import { konvooiBonusVoorRit, konvooiRitEinde, convoySnelheden } from './vrachtkonvooinet.js';
 
 const TRACTOR = { name: 'truck', len: 6.6, wid: 2.5, maxSpeed: 24, accel: 3.6, brake: 12, turnRate: 1.5, color: '#2f5c8a' };
 const KP_BACK = 1.6;
@@ -165,6 +165,14 @@ function wegStap(dt, c) {
     if (r.litres > 0) { betaalBanenUitgave(world, r.cost, 'Overige uitgaven', noteMoney); c.msg(`Getankt bij ${out.refuel.stop.name}: ${r.litres} l voor €${r.cost}.`, 3); d.refuelBroke = false; }
     else if (!d.refuelBroke) { d.refuelBroke = true; c.msg('Je hebt te weinig geld om te tanken.', 3); }
   }
+}
+
+// #1687: de konvooiklok in de voortgangsregel, alleen in een konvooi met rijdende leden (elke speler rekent hem zelf uit de gedeelde posities)
+function konvooiRegel(c) {
+  const sp = convoySnelheden(c.world), d = c.data;
+  if (!sp || !d.dest) return '';
+  const k = konvooiKlok(sp, Math.hypot(d.dest.x - v0(c).x, d.dest.y - v0(c).y));
+  return k.tekst ? ` · ${k.tekst}` : '';
 }
 
 export default {
@@ -491,7 +499,7 @@ export default {
       const h = dockHulp(tr, d.dock);
       return { help, regels, marker: { x: d.dock.x, y: d.dock.y }, progress: `Rit ${c.streak + 1} · laaddeur · ${Math.round(h.dist)} m, ${d.hulpTekst || h.tip}`, goal: { label: `Achteruit tegen de laaddeur van ${d.contract.klant}`, desc: `${d.dest.street} · ${d.contract.vracht}` } };
     }
-    return { help, regels, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.order.what} · ${d.order.tons} t · ${urgentie({ deadlineS: d.order.deadlineS, verstrekenS: d.road && d.road.t }).tekst || 'onderweg'} · tank ${Math.round((d.driver.fuelL / d.driver.tankL) * 100)}% · moe ${Math.round(fatigue(d.driver) * 100)}%`, goal: { label: `Naar ${d.contract.klant}`, desc: `${signLabel(d.dest.street, d.nav && d.nav.route ? Math.max(0, d.nav.route.length - (d.navS || 0)) : Math.hypot(v0(c).x - d.dest.x, v0(c).y - d.dest.y))} · ${d.navText || d.contract.vracht}` } };
+    return { help, regels, marker: { x: d.dock ? d.dock.x : d.dest.x, y: d.dock ? d.dock.y : d.dest.y }, progress: `Rit ${c.streak + 1} · ${d.order.what} · ${d.order.tons} t · ${urgentie({ deadlineS: d.order.deadlineS, verstrekenS: d.road && d.road.t }).tekst || 'onderweg'} · tank ${Math.round((d.driver.fuelL / d.driver.tankL) * 100)}% · moe ${Math.round(fatigue(d.driver) * 100)}%${konvooiRegel(c)}`, goal: { label: `Naar ${d.contract.klant}`, desc: `${signLabel(d.dest.street, d.nav && d.nav.route ? Math.max(0, d.nav.route.length - (d.navS || 0)) : Math.hypot(v0(c).x - d.dest.x, v0(c).y - d.dest.y))} · ${d.navText || d.contract.vracht}` } };
   },
 
   stop(c) {
