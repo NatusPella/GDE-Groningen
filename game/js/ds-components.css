@@ -5,8 +5,7 @@
    "Beweging beperken". De anatomie en toestanden staan in DESIGN_SYSTEM.md.
 
    Sinds de UX-audit van 23-11 is er één componentenstelsel: de zeefdruk (.ds-z-*, hieronder). De oudere set
-   (.ds-kaart, .ds-knop, .ds-chip, .ds-streep en de oppervlakken .ds-papier/.ds-glas als component) is uitgefaseerd;
-   de oppervlakken blijven alleen als tokenbereik in ds-tokens.css. */
+   en de tokenbereiken voor papier en glas zijn verwijderd (zie issue 1006). */
 
 /* ---- Typografische rollen ---- */
 .ds-t-display { font-family: var(--ds-font-kop); font-size: var(--ds-t-display); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-kop); text-transform: uppercase; }
