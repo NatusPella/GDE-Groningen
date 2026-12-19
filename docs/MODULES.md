@@ -113,7 +113,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | benchmarkreturn.js | 33 | De benchmark en je save (eigenaar 22-11: "Na de benchmark vraagt de game mij om een nieuw verhaal te beginnen"). |
 | benchmarkui.js | 159 | The benchmark screens in Design System v3 (DESIGN_SYSTEM.md): the CHOICE screen (course, length, commentary) and the REPORT CARD (rapportkaart). |
 | benchsettle.js | 48 | De benchmark begint pas als de wereld rond de eerste plek "settled" is (eigenaar 22-11: "zieke popin bij de eerste benchmark run"). |
-| benchstats.js | 312 | Pure logic of the built-in benchmark (no DOM, no three.js): the fixed route, frame-time statistics, the advised quality profile and the comparison with the p... |
+| benchstats.js | 315 | Pure logic of the built-in benchmark (no DOM, no three.js): the fixed route, frame-time statistics, the advised quality profile and the comparison with the p... |
 | beppe_binnen.js | 471 | Beppe's house from the inside (issue #1063): the door, the one room (the house itself: 5.6 x 7 m), the three things to use (the pan on the stove, the note on... |
 | beppe_boog_rules.js | 136 | Pure rules of the Beppe arc (issue #1063): the phase of the house (closed, alive, memory), derived from the story state and a few per-save marks; which scene... |
 | beppe_boog_texts.js | 135 | The Beppe arc as text (issue #1063): the first visit (where Tessa meets her), the visits while she lives, the quiet news, the farewell in the empty house and... |
