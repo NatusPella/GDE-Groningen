@@ -224,7 +224,7 @@ function shopRecipe(p, sub) {
     if (sub === 'kapper') {
       p.run(H, 'left', 'mirror', 1.6, 0.1, H.v0 + 1.8, H.v1 - 2.5, { h: 1.5, solid: false, y0: 0.9 });
       let first = true;
-      for (let v = H.v0 + 2.4; v < H.v1 - 3.2; v += 1.6) {
+      for (let v = H.v0 + 2.4; v < H.v1 - 3.2 || (first && v < H.v1 - 2.2); v += 1.6) { // ook in een korte hal (achterkamer, 6x8) staat minstens één kapperstoel: dan krijgt hij de plek voor de toonbank
         const ch = p.add('barber_chair', H.u0 + 1.2, v, 0.7, 0.8, FACE.W, { h: 1.0 });
         if (ch && first) { first = false; p.useAt('kappen', ch.u + 1.0, ch.v, 0.9, { face: FACE.W, target: 'kapper' }); }
         // the stylist behind the chair, the customer in it (round 4): both stay in their place and do their thing
