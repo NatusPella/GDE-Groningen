@@ -38,6 +38,10 @@ uit soort en hoogte. Alleen gemeentelijke bomen (42 particuliere en ProRail-bome
 | Laadpalen | 640 | detaillaag, `k: 'laadpaal'` |
 | Fonteinen, bruggen, verkeerslichten | 34 / 436 / 1.479 | alleen in het bestand (geen prop, de bruggen en lichten volgen uit OSM) |
 
+**Wat de stad nu al heeft** (volgens de bouwcode; niet in een gebouwde wereld nagegaan, de coördinator controleert het met `tegelprobe.mjs --kind=furniture` voor en na). De stadstegels bevatten waarschijnlijk geen OSM-meubilair: `stad_laag.mjs` bouwt alleen water, groen, bomen en gebouwen uit OSM, het
+meubilair binnen de dekking van de stad komt uit `game/stad.json` (12 rijen) en `build_province.mjs` laat het OSM-meubilair binnen die dekking weg
+(`outsideCover`). De gemeentedata vult dan een gat: binnen de stad staan alleen regellantaarns en -banken, geen gemeten. Voor de bomen is er wel OSM (5.727 in het gebied), en daar is de samenvoeging van belang.
+
 **Samenvoeging** (`scripts/world/gemeente_meubilair.mjs mergeGemeente`, aangeroepen door `stad_na.mjs tidyCity` voor de stad; uit met
 `GDE_GEEN_GEMEENTE=1`): binnen 2 m van een OSM-object van dezelfde soort is hetzelfde object (de OSM-rij blijft bij meubilair, de gemeenteboom wint bij
 bomen omdat hij soort en hoogte heeft). Daarna het plaatsingsfilter `maakPlaatsingsfilter`: niet in een gebouw, op een rijbaan (rand = de helft van
