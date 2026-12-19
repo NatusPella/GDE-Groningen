@@ -255,7 +255,8 @@ process.on('exit', () => { for (const k of kids) { try { k.kill(); } catch (e) {
 // Dedicated host (doorloop --dedicated): de koploze server van nodehost.mjs met een serverlog (server/events.jsonl: wie is er, elke 10 s).
 async function startServer() {
   const { startKoplozeHost } = await import('./nodehost.mjs');
-  kopl = await startKoplozeHost({ max: 4, clock: 12, localIp: '127.0.0.1' });
+  let versie = ''; try { versie = (/VERSION\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(STAGE, 'js', 'version.js'), 'utf8')) || [])[1] || ''; } catch (e) { /* geen stage-versie */ }
+  kopl = await startKoplozeHost({ max: 4, clock: 12, localIp: '127.0.0.1', versie });
   const dir = path.join(OUT, 'server'); fs.mkdirSync(dir, { recursive: true });
   const events = path.join(dir, 'events.jsonl');
   const schrijf = (o) => fs.appendFileSync(events, JSON.stringify({ wall: Date.now(), who: 'server', ...o }) + '\n');
