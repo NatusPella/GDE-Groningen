@@ -25,7 +25,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSyntax, checkSyntaxAsync } from './lib/syntaxcheck.mjs';
-import { SERIE, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, skipToegestaan, dataCacheAanwezig } from './lib/testloop.mjs';
+import { TEST_LIMIET_SEC, DRUKTE_FACTOR_LOKAAL, SERIE, runProces, pool, maakHartslag, runMetHerkansing, flakeMelding, laadBehoeften, skipReden, skipToegestaan, dataCacheAanwezig } from './lib/testloop.mjs';
 import { heeftVendorCache } from './lib/vendorcache.mjs';
 import { findWorld } from './lib/worldlocator.mjs';
 import { EXCLUDED, SLOW, MISSING_DATA, listFiles, slowFactor } from './run_tests.mjs';
@@ -43,7 +43,7 @@ const ONLY = opt('only', '');
 const DEFAULT_LOCKS = process.env.GDE_LOCKS || path.join(os.homedir(), 'gde-locks');
 const LOCKS = opt('locks', fs.existsSync(DEFAULT_LOCKS) ? DEFAULT_LOCKS : '');
 const JOBS = Math.max(1, Number(opt('jobs', 2)));
-const TEST_MS = Number(opt('test-timeout', 180)) * 1000;
+const TEST_MS = Number(opt('test-timeout', Math.round(TEST_LIMIET_SEC * DRUKTE_FACTOR_LOKAAL))) * 1000; // gedeelde basislimiet (lib/testloop.mjs, #1505)
 const STAMP = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
 const RUN = path.join(BASE, STAMP);
 const split = (s) => String(s || '').split(/\r?\n/);
