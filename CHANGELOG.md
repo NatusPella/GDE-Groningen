@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kaart (playtest 19-12): waar je nog niet was, ligt nu een donkere, grauwe mist zonder namen, grenzen of iconen, met een zachte rand; hij trekt op waar je komt (verder in een auto, boot of vanuit de lucht), bij een uitkijkpunt, met een streekkaart uit de tabakszaak en op het doel van een snelreis. Een oude save begint met wat je al had bezocht. De minikaart toont dezelfde ontdekte kaart.
+- Kaart: de instelling Hele kaart tonen (standaard uit) laat ook het onontdekte deel zien; wie de mist eerder uitzette, krijgt die instelling aan.
+- Kaart: vijf zoomniveaus (provincie, regio, stad, wijk, straat) met per niveau een vast aantal namen en pictogrammen, alleen grote namen ver uitgezoomd en straten pas dichtbij; een korte overgang tussen niveaus en geen losse getallen meer bij een groepje van twee.
+- Kaart: elke soort activiteit heeft een eigen vorm, kleur en symbool (ook goed te onderscheiden bij kleurenblindheid), met een legenda Soorten; het filter Alleen belangrijk (standaard aan) houdt winkels, horeca en diensten tot je inzoomt.
+- Samen spelen: de ontdekte kaart is per speler; met Kaart delen met de groep in de legenda zien je medespelers ook wat jij al ontdekte.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

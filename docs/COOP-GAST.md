@@ -533,6 +533,10 @@ Valt de gastheer weg, dan neemt de **langst verbonden speler** over (`rangschik`
 
 Elke speler kan Reis erheen gebruiken: trein, bus, taxi of boot, met prijs, duur en aanbevolen. Voor een gast verplaatst een rit alleen zijn eigen figuur en vraagt de gastheer het lichaam op de landingsplek te zetten (G4, multiplayerreis.js); dat is geen hostrecht (besluit eigenaar 13-12). Zelf gaan is geen reisoptie meer: dat is Zet waypoint, en dat doet iedereen lokaal in zijn eigen spel (de kaart en het waypoint zijn per speler). Geen nieuw bericht en geen snapshotveld. Een hulp-knop (?) en de toetsen in de knoppen zijn per speler lokaal. Test: kaartpopups_test (gast), kaartreispopup_test. Zie docs/KAART-POPUPS-21-11.md.
 
+## De ontdekte kaart en Kaart delen (playtest 19-12)
+
+De fog of war is per speler: elk scherm vult zijn eigen ontdekkingsmasker (fogmask.js, raster van 100 m) waar die speler komt, en het masker staat in zijn eigen save (veld `kaart`, ook in GAST_VELDEN, zodat een gast hem houdt). De minikaart leest hetzelfde masker. Er gaat niets vanzelf over het net. Kaart delen is een eigen keuze van een speler (knop in de legenda van de kaart): zijn masker gaat als één bericht `kaartdeel` (versie 1, alleen de cellen, geen plek of naam) naar de anderen; wie het spel opende stuurt het van een gast door naar de rest (niet terug naar de afzender). Elk scherm legt er alleen bij wat het nog niet zag, nooit iets weg. Wie later aansluit krijgt de kaart pas bij een volgende deelactie; wie wegvalt houdt zijn eigen kaart. Een oude versie kent het bericht niet en negeert het. Test: fogmask_test, fogshare_test.
+
 ## Uitleg met iconen: de regelwidget (#987)
 
 Code: `regelwidget.js` en `regelwidget.css`; naslag en lijst van plekken in [UITLEG-MET-ICONEN.md](UITLEG-MET-ICONEN.md).
