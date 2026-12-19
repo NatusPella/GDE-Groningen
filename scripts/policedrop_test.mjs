@@ -134,7 +134,7 @@ ok('bedrading', () => {
   assert.ok(/if \(world\.coopRole === 'client'\) return guestDropPrompt\(world\);/.test(wd), 'de gast ziet een prompt bij de drops van de host');
   assert.ok(/staat: dropState\(d\)/.test(lees('coopbronnen.js')), 'de soort gaat mee in het rekwisiet');
   const gl = lees('coopgastlokaal.js');
-  assert.ok(/if \(!zitIn && gastDropE\(world\)\)/.test(gl) && gl.indexOf('gastDropE(world))') < gl.indexOf('if (zitIn) { input.consume'), 'E bij een drop vóór de andere E van de gast');
+  assert.ok(/if \(mag\('drop'\) && gastDropE\(world\)\)/.test(gl) && gl.indexOf('gastDropE(world))') < gl.indexOf('if (zitIn && mag('), 'E bij een drop vóór de andere E van de gast');
   assert.ok(/if \(!plan\.ok\) \{/.test(gl.slice(gl.indexOf('function gastDropE'))), 'de gast kijkt eerst zijn eigen spel na');
 });
 

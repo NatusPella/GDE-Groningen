@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2245 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2246 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -373,7 +373,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
 | coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
-| coopcut.js | 428 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
+| coopcut.js | 432 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
 | coopduel.js | 67 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
@@ -384,7 +384,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopfigures3d.js | 112 | Samen spelen (#95): de figuren van de andere spelers in de wereld. |
 | coopfoci.js | 104 | Samen spelen (#429): spelers mogen uit elkaar. |
 | coopgast.js | 318 | Samen spelen (#291): wat een gast mag doen, met een duidelijke regel per actie. |
-| coopgastlokaal.js | 194 | Samen spelen (#291): wat een gast zelf op zijn eigen scherm doet terwijl de wereld van de host via het net binnenkomt. |
+| coopgastlokaal.js | 199 | Samen spelen (#291): wat een gast zelf op zijn eigen scherm doet terwijl de wereld van de host via het net binnenkomt. |
 | coopgastneer.js | 177 | Samen spelen: een gast kan neergaan en staat fatsoenlijk weer op (kwaliteitsronde 0.70, S13; was S3 taak 4). |
 | coopgate.js | 16 | Samen spelen (#95): de wachtkamer voor het begin van een spel. |
 | coopgeluid.js | 35 | Samen spelen (#434): de geluidsregels die voor een gast net zo gelden als voor de host. |
@@ -686,6 +686,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | garagetoestand.js | 59 | De toestand van een eigen voertuig als statuschips (designsysteem, #980): schade en banden, elk met een pictogram en een woord, nooit alleen kleur. |
 | garageui.js | 559 | Garage section of the pause menu (and the styles of the phone's "Voertuigen" app): every vehicle as a card with a picture of the real model (three-quarter vi... |
 | gastcabine.js | 29 | Het cabine-HUD van een gast die zelf een trein bestuurt (#1584): de host rekent de trein en de dienst en stuurt de afbeelding (treinrijders.js stuurHud, beri... |
+| gastinteractie.js | 99 | Samen spelen (#1460, #429): welke E-route een gast in welke staat mag nemen, en in welke volgorde. |
 | gastnaam.js | 15 | De naam van een gast (golf4-g2, audit3 pakket A): wat bij wie het spel opende de ster zelf raakt (getuige, inbraak, agent aangevallen: reputationlive.js reco... |
 | gastreset.js | 19 | De gaststand van een activiteit opruimen zodra de sessie voor de gast eindigt (golf 4, g4; audit samenspelen B1): valt de host weg, wordt hij weggestemd of s... |
 | gdt.js | 434 | The .gdt tile format, version 1 (docs/PROVINCIE-PLAN.md 2.1, 2.4b; the byte layout is in ARCHITECTURE.md "World tiles"). |
@@ -1147,7 +1148,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
 | multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
 | multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
-| multiplayerwedstrijd.js | 958 | Samen spelen (#443): races en minigames TEGEN elkaar. |
+| multiplayerwedstrijd.js | 959 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
 | multiplayerwizardui.js | 160 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
 | museum3d.js | 274 | The Groninger Museum's ground floor (museumplan.js) as one merged, vertex-coloured mesh: floors, walls with their doorways, ceilings with light panels, the a... |
@@ -1370,7 +1371,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | portalcut3d.js | 207 | Openings where a street, cycleway or footway runs through a building (passages.js): the building materials discard their fragments inside the passage boxes n... |
 | poseclips.js | 561 | Pose-clips voor cutscenes (#955 #956): een bibliotheek van gebaren en handelingen als keyframe-tabellen, zonder mocap en zonder assets. |
 | postfx3d.js | 395 | Post chain per quality preset: 'laag' renders straight to the screen (through an MSAA target + output pass when the canvas has no native AA), 'middel' adds g... |
-| postgame.js | 1036 | The post-game: once the story's ending card has played (story.js, read only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels and the sna... |
+| postgame.js | 1038 | The post-game: once the story's ending card has played (story.js, read only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels and the sna... |
 | postsamples.js | 12 | #658: de MSAA-samplekeuze hing aan de pixelratio, waardoor een adaptieve stap omlaag (pr onder 1,75) juist van 2 naar 4 samples sprong en de post-keten opnie... |
 | praatterug.js | 91 | Praat terug (golf4-g2-npc, audit3 pakket B): één toets (0) om de dichtstbijzijnde voorbijganger te groeten of aan te spreken, en "Sorry, hier" om een getuige... |
 | praatteruglive.js | 181 | De haken van praatterug.js naar het spel (golf4-g2-npc, audit3 pakket B): toets 0 groet of spreekt de dichtstbijzijnde voorbijganger aan, of zegt sorry tegen... |

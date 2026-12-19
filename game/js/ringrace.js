@@ -392,7 +392,7 @@ registreerWedstrijd('ringrace', {
   solo: (w) => startSolo(w), // niemand deed mee: dan is het de gewone race
 });
 // Een gast bij de start van de ring kan de wedstrijd zelf aanvragen (#452).
-zetWedGastHaken('ringrace', { dichtbij: (w) => !run && bijStart(w) });
+zetWedGastHaken('ringrace', { vanuitVoertuig: true, dichtbij: (w) => !run && bijStart(w) });
 
 // De prijs van de dijkrace (M14), die in de missie wordt uitbetaald maar als race telt (#443): hier, zodat missions.js
 // zelf geen loopbaan aanraakt en de balanstest blijft gelden.

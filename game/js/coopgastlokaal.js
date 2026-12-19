@@ -40,6 +40,7 @@ import { tryControle } from './kaartjescontrole.js';
 import { tryWrakduikInteract } from './wrakduikenlive.js';
 import { gesprekActive } from './beppe_gesprek.js';
 import { devWarn } from './devwarn.js';
+import { gastRouteVoorWereld } from './gastinteractie.js'; // welke E-route in welke staat mag (uitstappen wint van elke scène-trigger)
 import { tryPostgameInteract, postgameGastBezig } from './postgame.js'; // de duels van Jelle (fierljeppen, de koe, het skûtsje) doet een gast zelf (golf2 p22b, #1583, #1585)
 
 // Een gast ziet aan het scènebericht van de gastheer dat er een keuze of timing op het paneel staat (#525):
@@ -163,31 +164,35 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   const e = input.wasPressed('e') || input.wasPressed('f');
   // meedrukken op de keuze of timing van de gastheer (#525): vóór E, want bij een timing is E een van de
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen
-  if (gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
+  const mag = (id, uitz = false) => gastRouteVoorWereld(world, id, uitz); // de tabel van gastinteractie.js: een gast in een voertuig van de gastheer neemt geen startroute (p.inVehicle is bij een gast nooit gezet)
+  if (mag('paneel') && gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
   if (input.wasPressed('r') && guestGarageAt(world)) { input.consume('r'); gastOverspuit(world); return true; } // G45: overspuiten in de werkplaats van een garage (de host beslist)
   if (!e) { tryShopInteract(world); return false; } // R: lak en tuning (een melding)
-  if (gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
+  if (mag('opstaan') && gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
   // in een voertuig van de gastheer is E uitstappen: geen winkel, horeca, activiteit, uitkijkpunt of bankje bij de stoeprand waar het voertuig
   // stilstaat (F3b, testbank rijden8: de gast drukte E bij stilstand en bleef zonder melding zitten). Wedstrijd, bijbaan en opdracht blijven voorgaan.
   const zitIn = !!world.coopInVoertuig;
-  if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;
-  if (!zitIn && (gastLoketE(world))) return true; // #1563: een gast reist zelf vanaf een halte of standplaats (eigen scherm, eigen geld, de klok springt niet)
-  if (!zitIn && tryBeppeGardenInteract(world)) return true;
-  if (!zitIn && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
-  if (!zitIn && tryPostgameInteract(world)) return true; // een duel van Jelle starten bij zijn plek: eigen start, eigen voertuig, eigen score en beloning (golf2 p22b)
-  if (tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
-  if (wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
-  if (bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
-  if (missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
-  if (!zitIn && gastDropE(world)) { input.consume('e'); input.consume('f'); return true; } // een drop van de host oppakken (policedrop.js, eigenaar 11-12)
-  if (zitIn) { input.consume('e'); input.consume('f'); return gastGebruik(world); }
-  if (tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
-  if (tryAaien(world)) return true; // S15 (#1474): een kat of hond van wie het spel opende aaien; lokaal, het dier daar verandert niet
-  if (tryViewpointInteract(world)) { input.consume('e'); input.consume('f'); return true; } // #825: een uitkijkpunt onthult de streek
-  const zit = gastZitKeuze(world); // een vrije zitplek dichtbij: de gastheer zet hem erop, als niemand er al zit (#1400)
+  if (mag('winkel') && tryShopInteract(world)) return true;
+  if (mag('automaat') && tryMachineInteract(world)) return true;
+  if (mag('horeca') && tryHorecaInteract(world)) return true;
+  if (mag('loket') && gastLoketE(world)) return true; // #1563: een gast reist zelf vanaf een halte of standplaats (eigen scherm, eigen geld, de klok springt niet)
+  if (mag('beppetuin') && tryBeppeGardenInteract(world)) return true;
+  if (mag('controle') && tryControle(world)) return true; // G17 (#1460): de perronronde van een gast loopt op zijn eigen scherm, met zijn eigen loopbaan en geld (kaartjescontrole.js) // F4j: Beppe's deur, kamer en bankjes: lokaal, uit het eigen verhaal en profiel; de gastheer zet alleen het lichaam door de deur
+  if (mag('postgame') && tryPostgameInteract(world)) return true; // een duel van Jelle starten bij zijn plek: eigen start, eigen voertuig, eigen score en beloning (golf2 p22b)
+  if (mag('wrakduik') && tryWrakduikInteract(world)) return true; // G17 (#1460): wrakduiken op je eigen scherm, ook vanuit de boot van een ander; de vondst is van jou
+  if (mag('wedstrijd', true) && wedGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een wedstrijd starten bij het startpunt: een verzoek aan wie het spel opende (#452)
+  if (mag('bijbaan', true) && bijbaanGastE(world)) { input.consume('e'); input.consume('f'); return true; } // een bijbaan samen: een baan starten bij een startpunt of een krant gooien (#452)
+  if (mag('missie') && missieGastE(world)) { input.consume('e'); input.consume('f'); return true; } // je eigen verhaalopdracht starten bij zijn startpunt: een verzoek aan wie het spel opende (#452)
+  if (mag('drop') && gastDropE(world)) { input.consume('e'); input.consume('f'); return true; } // een drop van de host oppakken (policedrop.js, eigenaar 11-12)
+  if (zitIn && mag('uitstappen')) { input.consume('e'); input.consume('f'); return gastGebruik(world); }
+  if (mag('activiteit') && tryActivityInteractGast(world)) { input.consume('e'); input.consume('f'); return true; } // een lokale activiteit start; de andere geven een melding
+  if (mag('aaien') && tryAaien(world)) return true; // S15 (#1474): een kat of hond van wie het spel opende aaien; lokaal, het dier daar verandert niet
+  if (mag('uitkijkpunt') && tryViewpointInteract(world)) { input.consume('e'); input.consume('f'); return true; } // #825: een uitkijkpunt onthult de streek
+  const zit = mag('zitplek') ? gastZitKeuze(world) : null; // een vrije zitplek dichtbij: de gastheer zet hem erop, als niemand er al zit (#1400)
   if (zit) { input.consume('e'); input.consume('f'); return gastZit(world, zit); }
   input.consume('e');
   input.consume('f');
+  if (!mag('instappen')) return false; // het laatste anker: instappen of meerijden via de gastheer (in een voertuig was uitstappen hierboven al aan de beurt)
   return gastGebruik(world);
 }
 

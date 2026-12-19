@@ -37,7 +37,7 @@ export function tryOnderdeelInteract(world) {
   const inp = world.input;
   if (!inp || !inp.wasPressed || !(inp.wasPressed('e') || inp.wasPressed('f'))) return false;
   const p = hoofdspeler(world);
-  if (!p) return false;
+  if (!p || p.inVehicle) return false; // in een voertuig is E uitstappen (gastinteractie.js HOST_ROUTES); een onderdeel pak je te voet
   const id = onderdeelId(p.x, p.y, ONDERDEEL_R);
   if (!id || gezien(id)) return false;
   inp.consume?.('e');

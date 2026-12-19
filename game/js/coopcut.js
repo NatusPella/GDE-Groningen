@@ -165,24 +165,28 @@ export function leesCutPakket(p, id) {
 }
 
 // De gast: stukjes verzamelen tot de scène compleet is. Geeft het pakket (en vergeet het) zodra alles binnen is.
+export const CUT_DUBBEL_MS = 30000;
 export function nieuwCutVerzamelaar() {
   let huidig = null;
+  const gespeeld = []; // [id, tijd] van de laatste scènes die heel aankwamen: hetzelfde id binnen CUT_DUBBEL_MS (herverbinding, dubbel bericht) speelt niet nog eens af; een nieuwe host (hostwissel) begint zijn tellers weer bij 1, dus oude id's tellen maar even
   return {
     voegToe(b) {
       if (!b || b.k !== 'cut' || !Number.isInteger(b.id) || !Number.isInteger(b.n) || !Number.isInteger(b.i) || typeof b.d !== 'string') return null;
       if (b.n < 1 || b.n > CUT_MAX_CHUNKS || b.i < 0 || b.i >= b.n || b.d.length > CUT_CHUNK) return null;
+      if (gespeeld.some(([i, t]) => i === b.id && Date.now() - t < CUT_DUBBEL_MS)) return null;
       if (!huidig || huidig.id !== b.id || huidig.n !== b.n) huidig = { id: b.id, n: b.n, delen: new Map() };
       huidig.delen.set(b.i, b.d);
       if (huidig.delen.size < huidig.n) return null;
       let s = ''; for (let i = 0; i < huidig.n; i++) s += huidig.delen.get(i);
       const id = huidig.id; huidig = null;
+      gespeeld.push([id, Date.now()]); if (gespeeld.length > 16) gespeeld.shift();
       try {
         const pakket = leesCutPakket(JSON.parse(s), id);
         if (pakket && b.van != null && !deelSceneBekend(pakket.def.id)) return null; // een door een gast gedeelde scene moet in het register van het spel staan (cutregister.js, #1598)
         return pakket;
       } catch (e) { return null; }
     },
-    reset() { huidig = null; },
+    reset() { huidig = null; gespeeld.length = 0; },
   };
 }
 

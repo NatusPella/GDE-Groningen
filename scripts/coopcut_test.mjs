@@ -366,6 +366,17 @@ for (const [i, act] of acts.entries()) {
   ok(cutDeelDoorgeven(host, verstuurd[0], 0) === null && cutDeelDoorgeven(gast, verstuurd[0], 2) === null, 'alleen een gast naar de host; een gast die zelf doorgeeft telt niet');
 }
 
+// 19-12 (#1460): een dubbel aangeboden scène (hetzelfde id nog eens, bijvoorbeeld een herhaald pakket na een herverbinding) speelt niet nog eens af
+{
+  const p = cutPakket({ def: { id: 'mission' }, lines: [{ speaker: 'Tammo', text: 'Een regel.', at: 1, dur: 2 }], duration: 4, anchor: null, cine: { id: 'mission-scene' } });
+  const v = nieuwCutVerzamelaar();
+  let eerste = null; for (const s of cutStukken(77, p)) eerste = v.voegToe(s) || eerste;
+  ok(eerste, 'de scène komt heel aan');
+  let tweede = null; for (const s of cutStukken(77, p)) tweede = v.voegToe(s) || tweede;
+  ok(tweede === null, 'hetzelfde id nog eens (een herhaald pakket) speelt niet dubbel af');
+  let ander = null; for (const s of cutStukken(78, p)) ander = v.voegToe(s) || ander;
+  ok(ander, 'een nieuw id speelt wel');
+}
 console.log(`coopcut_test: ${n} ok`);
 
 

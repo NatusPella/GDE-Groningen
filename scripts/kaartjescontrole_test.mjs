@@ -117,7 +117,7 @@ for (let i = 0; i < 5; i++) {
 ok(gw.money > gGeld && gw.msgs.some((m) => /Perron gecontroleerd/.test(m)), 'gast: het loon van de ronde in zijn eigen geld');
 const fs = await import('node:fs');
 const lus = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
-ok(/import \{ tryControle \} from '\.\/kaartjescontrole\.js'/.test(lus) && /!zitIn && tryControle\(world\)/.test(lus), 'de gastlus start de perronronde met E (te voet)');
+ok(/import \{ tryControle \} from '\.\/kaartjescontrole\.js'/.test(lus) && /mag\('controle'\) && tryControle\(world\)/.test(lus), 'de gastlus start de perronronde met E (te voet)');
 // de twee tellers hebben een eigen naam: Perroncontrole (hier) en Treincontrole (cooptrein.js, een gast als conducteur in de trein)
 const ui = fs.readFileSync(new URL('../game/js/loopbaanui.js', import.meta.url), 'utf8');
 const trein = fs.readFileSync(new URL('../game/js/cooptrein.js', import.meta.url), 'utf8');

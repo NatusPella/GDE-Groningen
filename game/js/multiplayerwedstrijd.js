@@ -813,7 +813,7 @@ export const willenOpnieuw = (world) => { const n = world.coopNet; return n && n
 
 export const gastStaat = (world) => world.coopWedGast || (world.coopWedGast = { uitn: null, spiegel: null, score: null, baan: null, kijk: null, kijkWeg: false, id: null, uitslag: null, nogmaals: false, vraagT: -99 });
 // Haken van het scherm van de gast per soort wedstrijd (kartbaan.js, pitchputt.js): dichtbij(world) -> bool (staat hij bij het startpunt, #452), start(world, start, spiegel) -> bool, eind(world, uitslag, spiegel),
-// tik(world, dt, spiegel) -> true zolang het scherm van de wedstrijd is
+// tik(world, dt, spiegel) -> true zolang het scherm van de wedstrijd is; vanuitVoertuig: true als de wedstrijd in een voertuig begint (anders is E in een voertuig uitstappen)
 const gastHaken = new Map();
 export function zetWedGastHaken(id, h) { gastHaken.set(id, h || {}); }
 const haakVan = (id) => gastHaken.get(id) || {};
@@ -902,10 +902,11 @@ export const VRAAG_WACHT_S = 2;
 export function wedGastE(world) {
   const n = world.coopNet;
   if (!n || n.role !== 'client' || !n.joined || !n.session || world.paused) return false;
-  if (world.coopInVoertuig) return false; // in een voertuig is E uitstappen, geen wedstrijdverzoek (#1560)
   let id = null;
   for (const [k, h] of gastHaken) {
     if (!h.dichtbij || !WEDSTRIJDEN.has(k)) continue;
+    // in een voertuig van de gastheer is E uitstappen; alleen een wedstrijd die vanuit een voertuig begint (haak vanuitVoertuig: heli, boot) en alleen voor wie het stuur heeft
+    if (world.coopInVoertuig && !(h.vanuitVoertuig && world.coopBestuurder)) continue;
     let d = false;
     try { d = !!h.dichtbij(world); } catch (e) { d = false; }
     if (d) { id = k; break; }

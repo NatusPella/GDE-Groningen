@@ -54,8 +54,8 @@ for (const f of ['gamepad.js', 'hud_panel.js']) assert.match(fs.readFileSync(new
 // coopgastlokaal.js laadt three van een CDN; net als coopgastlokaal_test.mjs leest deze test de bron.
 {
   const bron = fs.readFileSync(new URL('../game/js/coopgastlokaal.js', import.meta.url), 'utf8');
-  assert.ok(bron.includes('if (!zitIn && (tryShopInteract(world) || tryMachineInteract(world) || tryHorecaInteract(world))) return true;'), 'geen winkel of horeca vanuit een voertuig');
-  const kort = bron.indexOf('if (zitIn) {'), act = bron.indexOf('if (tryActivityInteractGast(world))'), zit = bron.indexOf('const zit = gastZitKeuze(world);');
+  assert.ok(bron.includes("if (mag('winkel') && tryShopInteract(world)) return true;") && bron.includes("mag('automaat') && tryMachineInteract(world)") && bron.includes("mag('horeca') && tryHorecaInteract(world)"), 'geen winkel of horeca vanuit een voertuig');
+  const kort = bron.indexOf('if (zitIn && mag('+"'uitstappen'"+')) {'), act = bron.indexOf("mag('activiteit') && tryActivityInteractGast(world)"), zit = bron.indexOf("const zit = mag('zitplek')");
   assert.ok(kort > 0 && kort < act && kort < zit, 'in een voertuig gaat E naar uitstappen vóór activiteit, uitkijkpunt en bankje');
 }
 // F3e (#1474): de meerijtip van vóór het instappen bleef staan terwijl de gast zelf reed. Nu een vaste sleutel bij de gast, weg bij instappen.

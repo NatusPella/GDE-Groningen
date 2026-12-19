@@ -213,7 +213,7 @@ await t('in de bron: gastTick, de gastlus, de gast-takken van postgame.js en het
   assert.match(bron('main.js'), /id: 'postgame'[^\n]*tick: updatePostgame, gastTick: true/, 'tickActivityKindsGast roept de hub aan');
   const gl = bron('coopgastlokaal.js');
   assert.match(gl, /updateActivitiesGast\(dt, world\) \|\| postgameGastBezig\(world\)/, 'een lopend duel is bezig, ook voor de host');
-  assert.match(gl, /!zitIn && tryPostgameInteract\(world\)/, 'E bij een plek van Jelle start het duel, behalve als je in een voertuig van een ander zit');
+  assert.match(gl, /mag\('postgame'\) && tryPostgameInteract\(world\)/, 'E bij een plek van Jelle start het duel, behalve als je in een voertuig van een ander zit');
   const pg = bron('postgame.js');
   assert.match(pg, /if \(gast && !isDuel\(def\.id\)\) continue;/, 'een gast heeft drie plekken: de bruggenrace is een wedstrijd, de Fjord is lokaal');
   assert.match(pg, /if \(!gast\) \{ dayWage\(w\); updateGuide\(dt, w\); \}/, 'de dagloon en de gps zijn van het eigen spel van de host');
