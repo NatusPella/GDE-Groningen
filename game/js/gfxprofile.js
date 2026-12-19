@@ -51,7 +51,7 @@ const SETTING_WORDS = {
   quality: (v) => `kwaliteit ${v}`,
   shadows: (v) => (v ? 'schaduwen aan' : 'schaduwen uit'),
   resolution: (v) => `resolutie ${Math.round(v * 100)}%`,
-  autoResolution: (v) => (v ? 'automatische resolutie aan' : 'automatische resolutie uit'),
+  autoResolution: (v) => (v ? 'adaptieve kwaliteit aan' : 'adaptieve kwaliteit uit'),
   drawDistance: (v) => `zichtafstand ${DRAW_DISTANCE_LABELS[v] || v}`,
   worldDensity: (v) => `straat ${(DENSITY_LABELS[v] || v).toLowerCase()}`,
 };

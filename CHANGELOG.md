@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Adaptieve kwaliteit (#1460, was Automatische kwaliteit, standaard aan): bij haperen gaat eerst de renderschaal omlaag (tot 70%), dan het detail op afstand, de schaduwafstand en de drukte op straat, stap voor stap en langzaam weer terug; de kijkafstand blijft altijd boven de ondergrens (zicht 350 m). Verborgen gebouwen, auto's en props achter een huizenrij worden niet meer getekend en de tegels voor je route worden eerder geladen. Alles lokaal per speler: in Samen spelen tekent iedereen voor zichzelf en medespelers en hun voertuigen worden nooit weggelaten. Nog niet in beeld bekeken.
 - Prestatietest: het advies kiest een lichtere stand zodra het langzaamste 1% van de beelden onder 30 fps zakt (was 22 fps), zodat het spel op de aanbevolen stand niet onder 30 fps dipt (ADR 0079); alles lokaal per speler, de benchmark verandert niets in Samen spelen.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.

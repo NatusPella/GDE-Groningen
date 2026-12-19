@@ -798,7 +798,7 @@ function settingsHtml() {
       <!-- 13-12: één keuze (Beeldkwaliteit) zet alles; wie zelf wil stellen vindt de losse knoppen hier bij elkaar. -->
       ${disclosure('video', 'Geavanceerd', 'Resolutie, schaduwen, zichtafstand en drukte los instellen', `
         ${picker('resolution', 'Resolutie', [['1', '100%'], ['0.85', '85%'], ['0.75', '75%'], ['0.6', '60%']])}
-        ${toggle('autoResolution', 'Automatische kwaliteit', 'Bij haperen gaan resolutie en detail tijdelijk omlaag en daarna vanzelf weer omhoog')}
+        ${toggle('autoResolution', 'Adaptieve kwaliteit', 'Bij haperen gaan eerst de resolutie (tot 70%), dan het detail, de schaduwafstand en de drukte stap voor stap omlaag en daarna langzaam weer omhoog; de kijkafstand blijft')}
         ${toggle('shadows', 'Schaduwen', 'Schaduwen geven de wereld diepte; uit is soepeler op een lichte computer')}
         ${picker('drawDistance', 'Zichtafstand', [['kort', 'Kort'], ['normaal', 'Normaal'], ['ver', 'Ver'], ['heelver', 'Heel ver']])}
         ${picker('worldDensity', 'Drukte op straat', Object.entries(DENSITY_LABELS), 'Hoeveel verkeer en voetgangers er rondlopen; rustiger is lichter voor de processor. In Samen spelen telt de drukte van wie het spel opende')}

@@ -18,7 +18,8 @@ export const STREAM_SPEED_MIN = 4; // m/s
 const STREAM_MAX_SPEED = 130; // m/s (een vliegtuig: flightview.js)
 // how many seconds of travel still count as "ahead": STREAM_LEAD_S up to STREAM_LEAD_FAST_FROM m/s, growing to STREAM_LEAD_MAX_S at
 // STREAM_LEAD_FAST_TO m/s (#1460, docs/RENDER-STREAMING.md laag 4: a car on the ring or the A7 needs more than 3 s of tiles ahead)
-export const STREAM_LEAD_S = 3, STREAM_LEAD_MAX_S = 5, STREAM_LEAD_FAST_FROM = 12, STREAM_LEAD_FAST_TO = 30;
+export const STREAM_LEAD_S = 3, STREAM_LEAD_MAX_S = 5;
+const STREAM_LEAD_FAST_FROM = 12, STREAM_LEAD_FAST_TO = 30;
 export function streamLeadSeconds(speed) {
   const k = Math.max(0, Math.min(1, (speed - STREAM_LEAD_FAST_FROM) / (STREAM_LEAD_FAST_TO - STREAM_LEAD_FAST_FROM)));
   return STREAM_LEAD_S + (STREAM_LEAD_MAX_S - STREAM_LEAD_S) * k;
@@ -42,7 +43,7 @@ export function createStreamAhead() {
 // #1460: the route as a hint (navigation, a mission's route: routing.js getRouteAhead). Places within ROUTE_CORRIDOR_M of the next
 // stretch of route get up to ROUTE_BONUS_M of priority: the tiles round the next turn come before the side street straight ahead.
 // The provider is asked every ROUTE_REFRESH_S (it allocates), only while moving; null = no route.
-export const ROUTE_CORRIDOR_M = 60, ROUTE_BONUS_M = 90, ROUTE_REFRESH_S = 0.5, ROUTE_AHEAD_M = 600;
+const ROUTE_CORRIDOR_M = 60, ROUTE_BONUS_M = 90, ROUTE_REFRESH_S = 0.5, ROUTE_AHEAD_M = 600;
 let routeProvider = null;
 export function setStreamRouteProvider(fn) { routeProvider = typeof fn === 'function' ? fn : null; }
 export function noteStreamRoute(s, pts) {

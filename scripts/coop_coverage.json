@@ -3450,6 +3450,34 @@
    "reden": "Alleen beeld: LOD-afstanden per client."
   },
   {
+   "glob": "occlusionraster",
+   "reden": "Alleen beeld: de occlusiebuffer is lokaal per speler; spelers en hun voertuigen worden nooit weggelaten (#1460)."
+  },
+  {
+   "glob": "occlusion3d",
+   "reden": "Alleen beeld: elke client bouwt zijn eigen occlusie; voertuigen met een speler erin worden nooit weggelaten (#1460)."
+  },
+  {
+   "glob": "cullbvh",
+   "reden": "Alleen beeld: de cullingboom is lokaal per speler (#1460)."
+  },
+  {
+   "glob": "qualitygovernor",
+   "reden": "Lokaal per speler: de adaptieve kwaliteit regelt alleen het eigen beeld; de drukte geldt alleen waar de wereld gesimuleerd wordt (simload.js), een gast ziet de snapshot (#1460)."
+  },
+  {
+   "glob": "gputimer",
+   "reden": "Alleen meting: de GPU-tijd van de eigen client (#1460)."
+  },
+  {
+   "glob": "streamlayers",
+   "reden": "Lokaal per speler: elke client laadt de tegels rond zijn eigen camera (#1460)."
+  },
+  {
+   "glob": "portalcull",
+   "reden": "Alleen beeld: portaalculling van interieurs per client (#1460)."
+  },
+  {
    "glob": "modularwear",
    "reden": "Alleen beeld: kledingdelen (politiepet, uniformdetails) volgen uit de look; elke client bouwt ze zelf."
   },

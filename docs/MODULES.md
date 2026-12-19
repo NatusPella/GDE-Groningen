@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2325 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2332 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -459,6 +459,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | crowdplan.js | 179 | Publiek (bouwsteen G0b): de pure kant van een herbruikbaar publiek langs een parcours of rond een plein. |
 | ctxidentiteit.js | 27 | Eigen identiteit per context (#1004, ADR 0040 "eigen identiteit per context"): een proefset van twee, golf en farming. |
 | cuegestures.js | 41 | Automatische gebaren bij een regel (#955 #956): welke pose-clip (poseclips.js) past bij wat er gezegd wordt? Puur en deterministisch: dezelfde tekst, hetzelf... |
+| cullbvh.js | 199 | Hierarchical culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 1). |
 | cutaudio.js | 119 | Sound for staged cutscenes (#117, #173): a pure plan from a scene def. |
 | cutdirector.js | 137 | Directing engine for dialogue scenes (cutscene quality system, docs/CUTSCENE-REGIE-21-11.md): from semantic data (who speaks, to whom, emotion, kind of line)... |
 | cutgates.js | 23 | Poorten voor de losse regiemomenten (landmark-orbit, Ommelanden-scène, …): zo'n scène zet de camera over en pauzeert de wereld, dus hij mag nooit beginnen mi... |
@@ -541,7 +542,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | downloadlink.js | 57 | Download link of the web version (owner feedback 29-11: "een pagina waar je hem ook kan downloaden"): the browser build shows a "Downloaden" row in the main ... |
 | dprwatch.js | 34 | Het venster naar een ander beeldscherm slepen verandert devicePixelRatio (#1459: "op beeldscherm 1 speelt het prima, op beeldscherm 2 moet het spel meer lade... |
 | drachtenrit.js | 123 | De rit naar Tjalke (#411): een zijmissie van één keer. |
-| drawpool.js | 106 | The pure parts of the multi-draw pool (multidraw3d.js): the allocator for ranges inside one big buffer and the culling of the pooled pieces against a frustum. |
+| drawpool.js | 108 | The pure parts of the multi-draw pool (multidraw3d.js): the allocator for ranges inside one big buffer and the culling of the pooled pieces against a frustum. |
 | drift.js | 96 | Drift scoring with combos. |
 | driftzone.js | 319 | Drift zones: three big roundabouts where drifting counts. |
 | drunk.js | 170 | Tipsy after the kroegentocht: world.drunk (0..1) rises at each pub and wears off a couple of minutes later (a respawn sobers you up at once). |
@@ -720,7 +721,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
-| gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
+| gfxprofile.js | 689 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glyphs.js | 245 | Keycaps follow the player's controls. |
@@ -742,6 +743,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gpudiag.js | 412 | Diagnose van de videokaart en de snelheid (0.64.1, Nikky: benchmark 24 fps op een RX 9070 XT). |
 | gpuherstel.js | 216 | Zacht herstel na een verloren WebGL-context (GPU-driver-reset, geheugendruk, GPU-proces dat herstart). |
 | gpuherstelinfo.js | 20 | Beeldherstel naast de technische info (gpudiag.js, Ctrl+Shift+G): hoe vaak de beeldcontext verloren ging, wanneer de wereld voor het laatst opnieuw is opgebo... |
+| gputimer.js | 44 | GPU time of the main pass per frame (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 7) via EXT_disjoint_timer_query_webgl2, for the quality governor (q... |
 | graphgate.js | 19 | #804: wanneer mag de routegraaf opnieuw gebouwd worden? Puur, zodat de wachtregel (lagen eerst een seconde stil, cadans, bovengrens) testbaar is. |
 | grass.js | 1333 | Green areas: merged per-chunk lawn surfaces with a procedural world-space grass shader, translucent kerb/path wear strips along their borders, and instanced ... |
 | greenery.js | 250 | Trees and green at their real place (docs/PROVINCIE-PLAN.md 2.15): species, heights and crown shapes, the rules that pick a species where OSM names none, and... |
@@ -1001,7 +1003,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | locks.js | 80 | Locks (sluizen) where two water bodies of a different peil meet (docs/PROVINCIE-PLAN.md 2.11, "Water"): a chamber with a gate at each end and a level that go... |
 | lod3d.js | 87 | LOD met een dither-overgang op meshes (vettruck 23-11). |
 | lodkit3d.js | 219 | Het centrale LOD-systeem, three.js-kant (besluit eigenaar 23-11: alle modellen krijgen LOD's). |
-| lodlevels.js | 94 | LOD-niveaus met een dither-overgang (vettruck 23-11; eis van de eigenaar: elk model krijgt 2 tot 3 LOD-niveaus). |
+| lodlevels.js | 114 | LOD-niveaus met een dither-overgang (vettruck 23-11; eis van de eigenaar: elk model krijgt 2 tot 3 LOD-niveaus). |
 | lodpace.js | 53 | Het bouwtempo per grafische stand: hoe snel het goede detailniveau binnenkomt (29-11, "de LODing voelt nog niet passend, zeker niet op Ultra"). |
 | lodregistry.js | 150 | Het centrale LOD-register (besluit eigenaar 23-11: alle modellen krijgen LOD's). |
 | lodsimplify.js | 191 | Automatische vereenvoudiging voor het centrale LOD-systeem (lodkit3d.js, besluit eigenaar 23-11: alle modellen krijgen LOD's). |
@@ -1030,7 +1032,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1899 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1901 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1147,7 +1149,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | movablebridges3d.js | 361 | Movable bridges in 3D (state in movablebridges.js): the leaf over the water (one leaf hinged at one end, two for a long bascule, a swing span turning on its ... |
 | muggingrules.js | 111 | Berovingen in een paar wijken, 's avonds en 's nachts (owner's decision of 15 oktober): the wallet is snatched, you lose a share of your money, nobody is hit... |
 | muggings.js | 295 | #888: een veroverde wijk is niet gevaarlijk meer. |
-| multidraw3d.js | 308 | The multi-draw pool for static world geometry (#246). |
+| multidraw3d.js | 312 | The multi-draw pool for static world geometry (#246). |
 | multiplayerballon.js | 198 | Samen spelen (G19, #1460): een gast in de ballonmand van wie het spel opende. |
 | multiplayerbussen.js | 86 | Samen spelen (#922, live bussen): wat een gast van de bussen van de host weet. |
 | multiplayerdressing.js | 49 | Samen spelen (G46, #1499): de stadsdressing van wie het spel opende bij een gast. |
@@ -1218,6 +1220,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | noticetiming.js | 131 | Meldingen: duur en aflopend balkje (opdracht van de eigenaar 21-11). |
 | notifydirector.js | 137 | The notification director (eigenaarsmelding 29-11: "soms heel veel meldingen na elkaar en dan een hele tijd niks"). |
 | notifyqueue.js | 411 | De ene meldingenwachtrij (eigenaarsbesluit 22-11, voortgebouwd op de meldingenpoort van #990/#1069): alle meldingen van het spel (kaarten, prestaties, telefo... |
+| occlusionraster.js | 353 | Occlusion culling without a GPU read-back (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | occupants.js | 173 | Wie zit er in welke auto (#49). |
 | ochtendkaart.js | 37 | De ochtendkaart (#1623): elke ochtend een kaartje met hooguit vier regels uit gegevens die er al zijn: de dag, wat er vandaag is, wat er komt en eventueel re... |
 | offences.js | 161 | Traffic offences an agent can see (#43, step 2): running a red light, driving against the one-way, speeding. |
@@ -1394,6 +1397,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | poolwater.js | 69 | Mooi zwembadwater (#1580): helder blauw, lichtkringen (caustics) op de bodem, baanlijnen en tegels die je door het water ziet, glinsterende reflecties van de... |
 | popinrules.js | 55 | Pop-in regels (#1016). |
 | popstagger.js | 29 | Spreads the periodic population work over several frames (efficiency audit): cars, bikes, scooters, motors and pedestrians used to land on one frame (a 1-4 m... |
+| portalcull.js | 54 | Portal culling for interiors (#1460, v077-p-render; docs/RENDER-STREAMING.md laag 2, docs/INTERIEUR-PERFORMANCE.md eis 4). |
 | portalcut3d.js | 207 | Openings where a street, cycleway or footway runs through a building (passages.js): the building materials discard their fragments inside the passage boxes n... |
 | poseclips.js | 561 | Pose-clips voor cutscenes (#955 #956): een bibliotheek van gebaren en handelingen als keyframe-tabellen, zonder mocap en zonder assets. |
 | positieid.js | 67 | Een stabiel id uit de positie (#1184): winkels, garages, horeca, kits en koe-plekken krijgen een id dat alleen van de plek afhangt (soort + de plek op 0,5 m ... |
@@ -1428,6 +1432,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | puttinglogic.js | 193 | Pitch & putt, the rules and the roll of the ball. |
 | pvparena.js | 331 | Samen spelen (#454): de PvP-minigame, een turf shooter. |
 | qte.js | 64 | De quicktime-stand (#962): Instellingen › Quicktime-events › Normaal / Makkelijk / Overslaan, standaard Makkelijk, per speler (het is een instelling van dit ... |
+| qualitygovernor.js | 178 | The adaptive quality governor: the guarantee "never under 30 fps" (#1460, v077-p-render, ADR 0079; docs/RENDER-STREAMING.md, laag 7). |
 | qualityladder.js | 122 | The quality ladder: one table for what every graphics level sets, what it may cost and which machine it is meant for. |
 | quaywalls.js | 900 | Canal edges built per water polygon: brick quay walls with a stone coping, wet band and algae line, a paving apron hiding the terrain hole edge, and sloped g... |
 | quitconfirmui.js | 75 | De vraag "Weet je het zeker?" bij Afsluiten op het startscherm (#915). |
@@ -1583,8 +1588,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
-| scene3d/cull3d.js | 232 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
+| scene3d/cull3d.js | 305 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
 | scene3d/kissheart3d.js | 97 | Het kushartje: een camerawijzende sprite uit een canvas. |
+| scene3d/occlusion3d.js | 126 | The game side of occlusion culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | scene3d/pedfade3d.js | 48 | Voetgangers verdwijnen en verschijnen met een schermdeur-dither: per materiaal een kloon met een uFade-uniform in 16 stappen, die hetzelfde programma delen. |
 | scene3d/prewarm3d.js | 483 | Licht-variant-warmup: elk lit materiaal heeft twee programmavarianten (met en zonder het nachtlichtrig); hier staan de stand-ins en de scan die ze vooraf com... |
 | scene3d/routeribbon3d.js | 324 | Route-ribbon en wegwijzer-beacon: het chevronlint op de weg voor de actieve route en het paaltje van het eigen waypoint. |
@@ -1907,7 +1913,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storytext.js | 252 | The new story's text (game/storydata/script.json, built from docs/verhaal/nieuw/09-script-akte*.md by scripts/build_story_data.mjs) as the game plays it. |
 | storytravel.js | 141 | Hooks the travel beats (reisbeats.js, reiskeuze.js) into the story director (#97). |
 | straatpraat.js | 108 | Gesprekken van voorbijgangers in beeld (#190): twee wandelaars die dicht bij elkaar lopen praten tegen elkaar in een tekstbel boven hun hoofd, een enkele wan... |
-| streambudget.js | 181 | Where the streamer should look ahead, and how much geometry work a worker may get per frame (#247). |
+| streambudget.js | 215 | Where the streamer should look ahead, and how much geometry work a worker may get per frame (#247). |
+| streamlayers.js | 136 | Streaming per layer (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 4). |
 | streamplanner.js | 225 | Eén framebudget voor al het streamingwerk op de hoofdthread (#1016, #1052, #1008). |
 | streekat.js | 33 | De streek van een plek voor verkeer en voetgangers (G46, #1499): centrum, stad, industrie, dorp of platteland (simlagen.js). |
 | streekaudit.js | 117 | Streekaudit (#61, #66, #67, #68): telt per streek en per stad wat er is (winkels, padel- en golfbanen, vondsten, evenementen, ontmoetingen, straten) en wat o... |
