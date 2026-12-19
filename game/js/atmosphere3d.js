@@ -12,6 +12,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { ATMO_SLOTS, atmosphereParams, packAtmosphere } from './atmosphere.js';
 import { CLOUD_SHADOW, cloudShadowParams } from './cloudshadow.js';
 import { perfOff } from './devflags.js';
+import { TREE_WIND_UNIFORM } from './treewind3d.js'; // only for effectStand()
 
 export const ATMO_ARRAY = new Float32Array(ATMO_SLOTS);
 export const ATMO_UNIFORM = { value: ATMO_ARRAY };
@@ -176,3 +177,16 @@ export function updateCloudShadow(L, weather, sky, level) {
   CLOUD_ARRAY[3] = bound ? 0 : p.strength;
   return p;
 }
+
+// Measurement counters (PERF_DIAG, #1460/#1298 finding "dampkring, wolkenschaduw en boomwind niet gemeten"): which of the three effects is
+// really on right now, so a paired run (?perfoff=atmo|wolkschaduw|boomwind) can show that "met" and "zonder" differ in what the shader gets.
+// aan = the effect reaches the shader (switch not set and strength above zero); the numbers are what the uniforms hold.
+export function effectStand() {
+  const wind = TREE_WIND_UNIFORM.value.z;
+  return {
+    atmo: { aan: !_ctx.off && live.density > 0, dichtheid: live.density },
+    wolkschaduw: { aan: !_cc.off && live.cloud > 0, sterkte: live.cloud },
+    boomwind: { aan: !perfOff('boomwind') && wind > 0, amplitude: wind },
+  };
+}
+if (typeof window !== 'undefined') window.__gdeEffecten = effectStand; // read by scripts/perf (frame counters per variant)
