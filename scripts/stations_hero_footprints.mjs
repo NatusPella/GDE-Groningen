@@ -5,7 +5,7 @@
 // het spoor ligt altijd aan de +z-kant van het model, dus ligt het spoor aan de andere kant dan draait het model 180 graden.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { selectStation } from './lib/stations_select.mjs';
+import { selectStation, distToPolyline } from './lib/stations_select.mjs';
 import { decompose, jaccard, toLocal } from './lib/stations_rects.mjs';
 import { STATION_LOOKS } from '../game/js/landmarks/herostations_looks.js';
 
@@ -19,6 +19,27 @@ const HOOFDSTATION = { x: -46.94, y: 952.82 };
 const DEFAULT_H = { streekstation: 8, stationsgebouw: 11, halte: 3.0, perrondak: 5.4, busoverkapping: 3.4, fietsenstalling: 2.8 };
 // stijl per stationsgebouw: wat op de Mapillary-beelden te zien is (alleen wat het uiterlijk bepaalt; geen beelden, geen personen)
 const STYLE = Object.fromEntries(Object.entries(STATION_LOOKS).filter(([, v]) => v.style.wall).map(([k, v]) => [k, v.style]));
+// perronhoogte (4): een perrondak of halte staat op de vloer van het perron, niet op het maaiveld van het pand. De strookgegevens komen uit
+// de echte kaart (scripts/lib/stationkaart.mjs, met GAME_WORLD) en worden in data/cache/stations-hero/strips.json bewaard; zonder wereld
+// en zonder cache blijft de oude waarde uit de tabel staan.
+const STRIPS = 'data/cache/stations-hero/strips.json';
+let strips = null;
+try {
+  const SK = await import('./lib/stationkaart.mjs');
+  if (SK.heeftStationkaart()) { const K = await SK.laadStationKaart(); strips = K.rows.map((r) => ({ st: r.st, pts: r.p.map((q) => [q[0], q[1], q[3]]) })); fs.writeFileSync(STRIPS, JSON.stringify(strips)); }
+} catch (e) { /* geen wereld */ }
+if (!strips && fs.existsSync(STRIPS)) strips = JSON.parse(fs.readFileSync(STRIPS, 'utf8'));
+let old = new Map();
+try { const m = await import('../game/js/landmarks/herostationfootprints.js'); old = new Map(m.STATION_FOOTPRINTS.map((r) => [r.osm, r.y0])); } catch (e) { /* eerste keer */ }
+const platformTop = (x, y) => {
+  if (!strips) return null;
+  let best = null;
+  for (const sp of strips) for (let i = 0; i < sp.pts.length - 1; i++) {
+    const d = distToPolyline(x, y, [sp.pts[i], sp.pts[i + 1]]);
+    if (d < 8 && (!best || d < best.d)) best = { d, z: sp.pts[i][2] };
+  }
+  return best ? best.z : 0;
+};
 const rows = [];
 for (const st of inv.stations) {
   for (const p of selectStation(st)) {
@@ -43,7 +64,7 @@ for (const st of inv.stations) {
       jacModel = +jaccard(rects, loc).toFixed(2);
     }
     const k = jac >= 0.9 || rects ? 1 : Math.max(0.6, Math.sqrt(jac)); // een L-vormige of scheve omtrek vult zijn rechthoek niet: het model krijgt dan een rechthoek van gelijke oppervlakte
-    rows.push({ st: st.name, type: p.type, style, osm: p.id, bag: p.bag, x: b.x, y: b.y, len: b.len, wid: b.wid, angle: +(b.angle + (flip ? Math.PI : 0)).toFixed(3), h, hSrc, jac: jacModel, jacRect: jac, ...(rects ? { rects } : {}), mlen: +(b.len * k).toFixed(1), mwid: +(b.wid * k).toFixed(1), est: !!p.est, side: p.track.side, clear: +clear.toFixed(1) });
+    rows.push({ st: st.name, type: p.type, style, osm: p.id, bag: p.bag, x: b.x, y: b.y, len: b.len, wid: b.wid, angle: +(b.angle + (flip ? Math.PI : 0)).toFixed(3), h, hSrc, jac: jacModel, jacRect: jac, ...(rects ? { rects } : {}), mlen: +(b.len * k).toFixed(1), mwid: +(b.wid * k).toFixed(1), y0: p.type === 'perrondak' || p.type === 'halte' ? (strips ? platformTop(b.x, b.y) : old.get(p.id) || 0) : 0, est: !!p.est, side: p.track.side, clear: +clear.toFixed(1) });
   }
 }
 const byType = {};

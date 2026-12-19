@@ -99,6 +99,11 @@ for (const r of rows) {
   const h2 = MB.buildBuildingMesh(b2).children.find((c) => c.type === 'HeroLOD');
   const dd = Math.atan2(Math.sin(h2.fp.angle - hero.fp.angle), Math.cos(h2.fp.angle - hero.fp.angle));
   ok(Math.abs(dd) < 0.05, 'gebouwenbouw: dezelfde plek, omtrek omgekeerd: dezelfde richting naar het spoor', dd.toFixed(3));
+  // (4) perronhoogte: een perrondak op het verhoogde perron van Groningen Noord staat op de perronvloer (6,6 m), een halte op 1,0 m
+  const rn = rows.find((r) => r.type === 'perrondak' && r.st === 'Groningen Noord');
+  const hn = MB.buildBuildingMesh(wb({ type: 'roof', h: 1, pts: ringOf(rn) })).children.find((c) => c.type === 'HeroLOD');
+  ok(!!hn && Math.abs(hn.position.y - rn.y0) < 1e-6 && rn.y0 > 6, 'perronhoogte: het perrondak van Groningen Noord staat op de perronvloer', hn ? String(hn.position.y) : 'geen HeroLOD');
+  ok(rows.filter((r) => (r.st === 'Groningen Europapark' || r.st === 'Groningen Noord') && r.type === 'perrondak').every((r) => r.y0 >= 1), 'perronhoogte: elk perrondak van Europapark en Noord staat op de vloer van zijn perron (>= 1,0 m)');
   globalThis.window = globalThis.window || {};
   globalThis.window.__perfOffDyn = new Set(['herolandmarks']);
   const off = MB.buildBuildingMesh(wb({ type: 'train_station', h: 3, pts: ringOf(rows.find((r) => r.type === 'streekstation' && r.st === 'Baflo')) }));

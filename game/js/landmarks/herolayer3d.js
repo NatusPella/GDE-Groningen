@@ -183,6 +183,7 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle };
   // a station model has its track side on +z: the table row says which way round (the live outline's long axis points either way)
   const row = stationRowFor(b);
+  if (row && row.y0) fp.y0 = row.y0; // a canopy over a platform stands on the platform floor (Groningen Noord: 6.6 m), not on the street
   if (row && row.rects) { fp.rects = row.rects; fp.rk = row.osm; } else if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; } // an L-shaped outline: the model is the rectangle of equal area
   if (row) { const d = Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle)); if (Math.abs(d) > Math.PI / 2) fp.angle += Math.PI; }
   let sil = null;
