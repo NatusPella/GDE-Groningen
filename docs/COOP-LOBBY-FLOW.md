@@ -85,6 +85,9 @@ Gebouwd in deze ronde: 1 en 2 voor zover ze bij de flow horen, en het overzicht 
 
 ## Oorzaken van de ontbrekende opening
 
-Zie het onderzoek in het issue; hier de samenvatting per oorzaak, met de test die eerst faalde.
+Gemeten in een echte Electron-run (host plus twee gasten, BelowNormal, wegwerpprofielen, nep-tracker en nep-MQTT op 127.0.0.1, `testbank.mjs --suite=opening --hoofdmenu --gemengd --gasten=2`); de beelden staan in één pagina (zie het eindverslag).
 
-(wordt hieronder aangevuld na de metingen)
+1. **De opening van wie het spel opende speelde nooit voor een groep (gerepareerd).** `groepInSpel` (#1060) liet de opening wachten zodra er medespelers in het spel zaten; bij een start vanuit de wachtkamer zitten die er per definitie. De host zag dus niets, en omdat een gast de scènes van de host naspeelt (`coopcut.js`), kreeg ook niemand iets te zien. Test eerst rood: `scripts/coop/opening_samen_test.mjs`. Oplossing: `openHek` markeert de start als gezamenlijk (`coopgate.js startSamenAan`), `groepInSpel(world, { startSamen })`; een overname of overdracht blijft een blokkade.
+2. **Een gast begint de opening laat en mist de eerste scène (nog niet gerepareerd).** In de run begon de opening bij de host twee seconden na Spel starten, bij beide gasten pas ca. 54 seconden later (`opening-begin`, `wachtte: 53.8`): de gast speelt de scène van de host na zodra zijn eigen wereld bij het ankerpunt geladen is. Hij ziet dan scène 2 en 3 (en 6 tot 9 van de 27 regels, waar de host er 27 telt), niet de trailer. Echte oplossing: een "geladen"-bericht zodat het hek pas opengaat als iedereen klaar is (#1709).
+3. **De gast kan zijn eigen opening overslaan, de host die van de groep niet (zo bedoeld).** Besluit 13-12: overslaan is per speler. De testbank-keuring eiste nog het oude gedrag en is bijgewerkt.
+4. **Joinen kon pas na het laden (gedeeltelijk opgelost).** De sessie bestaat pas als de wereld van de host geladen is. In de run probeerden de gasten het meerdere keren ("gast-probeert-over") en kwamen er vanzelf in; een echte lobby vóór het laden is #1709.

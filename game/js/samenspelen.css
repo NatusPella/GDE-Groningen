@@ -439,7 +439,7 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .sb-lijst h2, .sb-kaart h2 { margin: 0; font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
 .sb-lijstkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
 .sb-rijen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-s-2); max-height: 38vh; overflow: auto; }
-.sb-rij { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 var(--ds-s-3); text-align: left; height: auto; padding: var(--ds-s-2) var(--ds-s-3); }
+.sb-vel .sb-rij { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 var(--ds-s-3); text-align: left; height: auto; padding: var(--ds-s-2) var(--ds-s-3); }
 .sb-rij__naam { font-weight: 800; }
 .sb-rij__meta { grid-column: 1; font-size: var(--ds-t-hulp); text-transform: none; letter-spacing: 0; }
 .sb-rij__act { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: var(--ds-t-label); }
