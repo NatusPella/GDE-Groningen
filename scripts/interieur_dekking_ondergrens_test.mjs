@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { findWorld } from './lib/worldlocator.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -29,7 +30,7 @@ for (const [type, floor] of Object.entries(G.perType)) {
   }
 }
 
-const world = process.env.GAME_WORLD || path.join(ROOT, 'game', 'world');
+const world = findWorld(ROOT) || path.join(ROOT, 'desktop', 'build', 'game', 'world'); // ook een releasebouw (desktop/build) en GDE_GAME_DIR tellen mee
 if (!fs.existsSync(path.join(world, 'index-provincie.json'))) {
   console.log('SKIP het wereld-deel: geen GAME_WORLD of game/world met index-provincie.json');
 } else {
