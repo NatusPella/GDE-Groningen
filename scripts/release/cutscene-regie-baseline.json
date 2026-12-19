@@ -21,7 +21,7 @@
   "CS-V05",
   "CS-V06"
  ],
- "totaal": 1010,
+ "totaal": 1005,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
@@ -47,7 +47,6 @@
    "M18.7": 1,
    "M26.5": 1,
    "M30.intro": 1,
-   "story-opening-keuken": 1,
    "story-opening-trailer": 1
   },
   "CS-C18": {
@@ -273,7 +272,6 @@
    "d16x-route": 1,
    "dlx-brevet": 1,
    "F2": 1,
-   "F5": 1,
    "h10-bestelling": 1,
    "h10-euroborg": 1,
    "h10-lamp": 1,
@@ -364,7 +362,6 @@
    "F2": 1,
    "F3": 1,
    "F4": 1,
-   "F5": 1,
    "F6": 1,
    "h1-vismarkt": 1,
    "h10-bestelling": 1,
@@ -577,7 +574,6 @@
    "M26.5": 1,
    "M26.6": 1,
    "M26.intro": 1,
-   "M26.outro": 1,
    "M27.2": 1,
    "M27.intro": 1,
    "M27.outro": 1,
@@ -931,7 +927,6 @@
    "d8x-touwtje": 1,
    "dlx-windwijzer": 1,
    "F3": 1,
-   "F5": 1,
    "F6": 1,
    "h10-bestelling": 1,
    "h10-euroborg": 1,

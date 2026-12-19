@@ -15,17 +15,23 @@ ok(stap && stap.goal.type === 'reis' && stap.goal.scene === 'h1x-flat', 'h1x-fla
 const [x, y] = wgsToWorld(stap.goal.at[0], stap.goal.at[1]);
 const w = { player: { x: x + 3, y, angle: 0 } };
 let praat = false; const gesproken = [];
-const goals = makeReisGoals({ getWorld: () => w, busy: () => false, talking: () => praat, playLines: (id) => { gesproken.push(id); praat = true; } });
+let klok = 0;   // h1x-flat heeft sinds #1597 een handeling (de dozen naar binnen): de test draait de klok zelf
+const goals = makeReisGoals({ getWorld: () => w, busy: () => false, talking: () => praat, playLines: (id) => { gesproken.push(id); praat = true; }, now: () => klok });
 const b = {}; goals.reis.begin(stap, b);
 ok(goals.reis.met(stap, b) === false, 'bij aankomst: het gesprek staat in de rij, de stap is nog niet af');
 ok(gesproken.length === 1 && gesproken[0] === 'h1x-flat', 'de scène speelt één keer');
 ok(goals.reis.met(stap, b) === false, 'zolang het gesprek loopt blijft het doel van deze stap staan');
 praat = false;
-ok(goals.reis.met(stap, b) === true && gesproken.length === 1, 'gesprek klaar (of afgebroken): de stap is af, zonder tweede keer praten');
-// zonder talking (oude aanroepers, tests) blijft het gedrag gelijk
-const oud = makeReisGoals({ getWorld: () => w, busy: () => false, playLines: () => {} });
-const b2 = {}; oud.reis.begin(stap, b2);
-ok(oud.reis.met(stap, b2) === true, 'zonder talking-haak: meteen af zoals voorheen');
+ok(goals.reis.met(stap, b) === false, 'gesprek klaar: eerst de handeling (#1597), de stap is nog niet af');
+for (let i = 0; i < 40 && !goals.reis.met(stap, b); i++) klok += 0.25;
+ok(b.acted === true && gesproken.length === 1, 'na de handeling is de stap af, zonder tweede keer praten');
+// zonder talking (oude aanroepers, tests) blijft het gedrag gelijk voor een stap zonder handeling
+const zonder = STEPS.find((s) => s.id === 'h1-vismarkt');
+const [x2, y2] = wgsToWorld(zonder.goal.at[0], zonder.goal.at[1]);
+const w2 = { player: { x: x2 + 3, y: y2, angle: 0 } };
+const oud = makeReisGoals({ getWorld: () => w2, busy: () => false, playLines: () => {} });
+const b2 = {}; oud.reis.begin(zonder, b2);
+ok(oud.reis.met(zonder, b2) === true, 'zonder talking-haak en zonder handeling: meteen af zoals voorheen');
 ok(/talking: talkActive/.test(readFileSync(new URL('../game/js/story.js', import.meta.url), 'utf8')), 'story.js geeft talkActive van storytalk.js door');
 const doel = DB_DOEL["h1x-flat"];
 // de doelbalk zet 'Ga naar:' voor een doel zonder eigen werkwoord (goaltext.js); dit doel heeft er een, want je staat er al

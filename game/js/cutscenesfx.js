@@ -420,6 +420,10 @@ S['story-M26.outro'] = {
   cues: [
     // the market claps and laughs once Kus! has been waved away
     { on: 'Ik tel pas', id: 'ev:applause', strength: 0.9 },
+    // het feest (#1387): Edzo toetert één keer, kort, voor de sfeer; Berts duiven landen op het dak van de wagen
+    { on: 'Open.', dt: 0.7, id: 'ev:horn', strength: 0.3, at: [5.2, 3.6] },
+    { on: 'Zeven. Allemaal netjes', dt: -0.6, id: 'ev:coo', at: [1, 1.5] },
+    { on: 'Groningers', dt: 0.4, id: 'ev:coo', at: [0.5, 1] },
   ],
 };
 S['story-M26.4#7-14'] = {
@@ -462,7 +466,13 @@ S['story-F2'] = {
 };
 S['story-F3'] = { amb: 'binnen:woning', cues: [] };
 S['story-F4'] = { amb: 'stad', cues: [] };
-S['story-F5'] = { amb: 'water', cues: [] };
+S['story-F5'] = {
+  amb: 'water',
+  cues: [
+    // #1387: de duif landt op het dak van de wagen bij de kus (regie F5); verder alleen het water
+    { on: 'Dus.', dt: 0.3, id: 'ev:coo', at: [7.4, -4.6] },
+  ],
+};
 S['story-F6'] = { amb: 'stad', cues: [] };
 // de speelbare epiloog (canon eigenaar 11-12): de wagen op de Vismarkt, Tammo op het laatste bankje bij Beppe's huis
 S['story-h16-vrijdag'] = { amb: 'stad', cues: [] };
