@@ -169,11 +169,11 @@ function churchParams(item, t, box, h) {
   const p = { kit: 'church', len, wid, wierde: false, ruin: false, lean: 0, buttress: false };
   if (jewish) Object.assign(p, { tower: 'none', choir: 'flat', brick: 'yellow', roof: 'slate', windows: 'round' });
   else if (postwar) Object.assign(p, { tower: h < 0.55 ? 'free' : 'ridge', choir: 'flat', brick: h < 0.5 ? 'yellow' : 'red', roof: 'slate', windows: 'slot' });
-  else if (catholic) Object.assign(p, { tower: 'spire', choir: 'poly', brick: 'red', roof: 'slate', windows: 'pointed', buttress: true });
+  else if (catholic) Object.assign(p, { tower: 'needle', choir: 'poly', brick: 'red', roof: 'slate', windows: 'pointed', buttress: true });
   else if (medieval) {
     Object.assign(p, {
       tower: len < 17 ? 'ridge' : h < 0.62 ? 'saddle' : h < 0.85 ? 'needle' : 'spire',
-      choir: h < 0.45 ? 'apse' : h < 0.8 ? 'poly' : 'flat', brick: hash(h, 3) < 0.16 ? 'white' : hash(h, 3) < 0.21 ? 'tuf' : 'mop', roof: hash(h, 5) < 0.6 ? 'tile' : 'slate',
+      choir: h < 0.45 ? 'apse' : h < 0.8 ? 'poly' : 'flat', brick: hash(h, 3) < 0.16 ? 'white' : 'mop', roof: hash(h, 5) < 0.6 ? 'tile' : 'slate',
       windows: y && y >= 1250 ? 'pointed' : 'round', wierde: hash(h, 7) < 0.55, buttress: hash(h, 9) < 0.12,
     });
   } else Object.assign(p, { tower: len < 18 ? 'ridge' : h < 0.5 ? 'spire' : 'ridge', choir: h < 0.5 ? 'poly' : 'flat', brick: 'red', roof: 'slate', windows: 'round' });
@@ -318,6 +318,11 @@ function towerBody(B, cx, cz, tw, th, crown, wall, roof, lod) {
     for (let y = th * 0.33; y < th - 4; y += th * 0.33) B.box(cx, y, cz, tw + 0.12, 0.25, tw + 0.12, 0xb8ad98);
   }
   if (crown === 'saddle') saddleRoof(B, cx, hw, th, th + tw * 1.15, roof, wall);
+  else if (crown === 'tent') {
+    // a four-sided pyramid roof (tentdak): photos show it on about half of the village towers, the other half has a saddle roof
+    B.geo(new THREE.ConeGeometry(hw * 1.42, tw * 1.05, 4, 1, true).rotateY(Math.PI / 4), composeMatrix(cx, th + tw * 0.525, cz), roof);
+    if (lod !== LOD_SKY) B.box(cx, th + tw * 1.05 + 0.7, cz, 0.12, 1.4, 0.12, 0xc9a227);
+  }
   else if (crown === 'spire') {
     B.geo(new THREE.ConeGeometry(hw * 1.32, th * 0.75, 8, 1, true).rotateY(Math.PI / 8), composeMatrix(cx, th + th * 0.375, cz), roof);
     if (lod !== LOD_SKY) B.box(cx, th + th * 0.75 + 0.8, cz, 0.12, 1.6, 0.12, 0xc9a227);
@@ -338,11 +343,11 @@ function towerBody(B, cx, cz, tw, th, crown, wall, roof, lod) {
 
 // the shaft height that puts the crown's top at `total`
 function shaftFor(crown, total, tw) {
-  return crown === 'saddle' ? total - tw * 1.15 : crown === 'spire' ? total / 1.75 : crown === 'needle' ? total / 1.6 : crown === 'open' ? total - 7 : total;
+  return crown === 'saddle' ? total - tw * 1.15 : crown === 'tent' ? total - tw * 1.05 : crown === 'spire' ? total / 1.75 : crown === 'needle' ? total / 1.6 : crown === 'open' ? total - 7 : total;
 }
 
 function crownTop(crown, th, tw) {
-  return crown === 'saddle' ? th + tw * 1.15 : crown === 'spire' ? th * 1.75 : crown === 'needle' ? th * 1.6 : crown === 'open' ? th + 7 : th;
+  return crown === 'saddle' ? th + tw * 1.15 : crown === 'tent' ? th + tw * 1.05 : crown === 'spire' ? th * 1.75 : crown === 'needle' ? th * 1.6 : crown === 'open' ? th + 7 : th;
 }
 
 // a ridge along z at the middle of x0..x1 (the roof of a rectangle that is longer across than along)
@@ -371,10 +376,11 @@ function churchFromRects(B, p, lod) {
   const eave = clamp(W * 0.75, 5, 11) * (p.tower === 'free' ? 0.8 : 1);
   const slope = p.windows === 'slot' ? 0.6 : 1.25;
   const ridge = eave + Math.min(hw, nl / 2) * slope;
-  const body = ['saddle', 'spire', 'needle'].includes(p.tower) ? p.tower : (p.windows === 'slot' ? 'flat' : p.total && p.total > 30 ? 'spire' : 'saddle');
+  let body = ['saddle', 'spire', 'needle'].includes(p.tower) ? p.tower : (p.windows === 'slot' ? 'flat' : p.total && p.total > 30 ? 'spire' : 'saddle');
+  if (body === 'saddle' && hash(p.seed || 0.3, 11) < 0.5) body = 'tent';
   const tw = tower ? Math.min(tower.x1 - tower.x0, tower.z1 - tower.z0) : 0;
   // the shaft is capped by what the plan allows: a village tower is at most about 7 times its own width at the crown (the earlier 1.35 x the church length gave 84 m towers on 5 m shafts)
-  const cap = tw ? tw * (body === 'spire' ? 4.2 : body === 'needle' ? 4.5 : body === 'saddle' ? 5.5 : 6) : 99;
+  const cap = tw ? tw * (body === 'spire' ? 4.2 : body === 'needle' ? 4.5 : body === 'saddle' || body === 'tent' ? 5.5 : 6) : 99;
   const towerH = Math.max(Math.min(p.total && tw ? shaftFor(body, p.total, tw) : p.towerH || 20, cap), ridge + 4);
   p.top = ridge;
   p.leanBox = tower ? [tower.x0 - 0.6, tower.x1 + 0.01, tw / 2 + 0.6] : [0, 0, 0];
