@@ -140,7 +140,7 @@ t('de haak van wie het spel opende: te voet, niet neer, geldige plek, korte wach
 // Mutatiebewijs (#1298, 19-12): zonder de regel die de haak zet faalt dit blok (gemeten).
 t('coopnet.js zet de haak van de reisplek bij het begin en wist hem bij het einde (echte host en gast)', () => {
   const s = maakSessie();
-  assert.equal(typeof s.host.coopReisPlek, 'function', 'de gastheer heeft de haak'); assert.equal(typeof s.gasten[0].wereld.coopReisPlek, 'function', 'en de gast');
+  assert.equal(typeof s.host.coopReisPlek, 'function', 'de gastheer heeft de haak (een gast reist via het verzoek)'); assert.ok(!s.gasten[0].wereld.coopReisPlek, 'een gast heeft hem niet');
   CN.stopCoopNet(s.host); CN.stopCoopNet(s.gasten[0].wereld);
   assert.equal(s.host.coopReisPlek, null); assert.equal(s.gasten[0].wereld.coopReisPlek, null);
 });
