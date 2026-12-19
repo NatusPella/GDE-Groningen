@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2258 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2259 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -402,7 +402,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 297 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2862 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2897 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -415,7 +415,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopsolo.js | 37 | Alleen spelen is sinds #554 een sessie van één: dezelfde gastheer-sessie als Samen spelen, maar met ruimte voor alleen de speler zelf (#553, besluit van de e... |
 | coopspeler.js | 126 | Samen spelen (#434): wat een speler laat zien behalve zijn plek. |
 | coopspelers.js | 112 | Samen spelen (#95, #377): de lijst met spelers. |
-| coopspelersui.js | 415 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
+| coopspelersui.js | 419 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
 | coopstate.js | 144 | Coöp fase 1 (#95): spelerstoestand voor twee spelers. |
 | coopstatus.js | 291 | Samen spelen: wat werkt al samen? Eén register `samenStatus` per onderdeel (missie of verhaalstap, bijbaan, activiteit, minigame, voertuig), met de status 'w... |
 | cooptrein.js | 624 | Samen met de trein (#492): een gast stapt bij de gastheer in en rijdt als conducteur of passagier mee. |
@@ -1011,7 +1011,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1914 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1916 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 981 | - |
@@ -1027,7 +1027,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
-| mapview.js | 3940 | - |
+| mapview.js | 3946 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
@@ -1148,7 +1148,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
-| multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
+| multiplayervoorspel.js | 260 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
 | multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 959 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
@@ -1178,7 +1178,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/pairing.js | 84 | Coöp online (#95): de koppelcode voor TCP/UPnP en het framen van berichten. |
 | net/protocol.js | 100 | Coöp fase 4 (#95): protocol bovenop de codec. |
 | net/rtcroom.js | 156 | Samen spelen (#95): WebRTC-datakanaal via een kamercode. |
-| net/serverlijst.js | 273 | Samen spelen (#438): de lijst met openbare sessies. |
+| net/serverlijst.js | 280 | Samen spelen (#438): de lijst met openbare sessies. |
 | net/serverstaat.js | 55 | De wereldstaat van een koploze gastheer (#450, slice C): wat een dedicated host na een herstart moet terugvinden, zonder savegame.js (dat leunt op DOM, canva... |
 | net/session.js | 467 | Coöp fase 4 (#95): hostmodel. |
 | net/sigcrypto.js | 115 | Samen spelen (#95): signaleringsberichten (SDP/ICE) end-to-end versleutelen met de kamercode als sleutelmateriaal (WebCrypto: PBKDF2 → AES-GCM), zodat een op... |
@@ -1587,6 +1587,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | serverbrowserbron.js | 57 | De bron van de Serverbrowser: luistert op de openbare lijst-onderwerpen (dezelfde brokers als de lobby, alleen LEZEN, constitution 4) en geeft elke REFRESH_M... |
 | serverbrowserui.js | 123 | Samen spelen: het scherm Serverbrowser (docs/COOP-LOBBY-FLOW.md, regels in serverbrowser.js). |
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
+| sessionboard.js | 89 | Samen spelen (#1565, #1638, #1690): the session board per activity. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
 | settings.js | 557 | Player settings, persisted per browser. |

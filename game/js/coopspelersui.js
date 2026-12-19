@@ -20,7 +20,7 @@ import { isSoloHost } from './coopsolo.js';
 import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
 import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur, SPELERS_KNOP, groepenVoor } from './coopspelers.js';
-import { wieSpeeltWat, overzichtRegels } from './samenoverzicht.js';
+import { sessionBoard, groupsFromRegistry } from './sessionboard.js'; // het sessiebord per activiteit (#1638, #1690), op basis van samenoverzicht.js
 import { kickVoorstel, requestFigure } from './coopnet.js';
 import { KICK_TEKST } from './multiplayerkick.js'; // verwijderen is een stemming van de anderen (#1569)
 import { figureChoices } from './multiplayerfigure.js';
@@ -238,13 +238,17 @@ function zetPilZone(h) {
   if (!hud) return;
   if (h > 0) hud.style.setProperty('--hud-pil-h', `${Math.ceil(h) + 8}px`); else { hud.style.removeProperty('--hud-pil-h'); pilKey = ''; }
 }
-// "Wie speelt wat" (samenoverzicht.js): per groep wie waaraan meedoet, en wie zijn eigen verhaal volgt. De sessie-opener staat er alleen als kleine aanduiding bij.
+// "Wie speelt wat" als sessiebord per activiteit (sessionboard.js, #1638, #1690): per groep wie waaraan meedoet, daarna wie vist, boert of de beiaard
+// speelt, wie onderweg is en wie zijn eigen verhaal volgt. De groepen komen uit groepenVoor en, als de parallelle verhalen er zijn, uit hun register
+// (world.verhaalGroepen, storygroups.js). De sessie-opener staat er alleen als kleine aanduiding bij.
 function overzichtHtml(world, rijen) {
   if (!rijen || rijen.length < 2) return '';
   const jij = rijen.find((r) => r.jij);
-  const o = wieSpeeltWat({ rijen, groepen: groepenVoor(world, jij ? jij.slot : 0) });
+  const groepen = [...groepenVoor(world, jij ? jij.slot : 0), ...groupsFromRegistry(world.verhaalGroepen)];
+  const ids = new Set(), uniek = groepen.filter((g) => !ids.has(g.id) && ids.add(g.id));
+  const bord = sessionBoard({ rows: rijen, groups: uniek, busy: world.coopBezigVan || {} });
   const opener = rijen.find((r) => r.slot === 0);
-  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><h3>Wie speelt wat</h3><ul>' + overzichtRegels(o).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
+  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><h3>Wie speelt wat</h3><ul>' + bord.lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
 }
 
 export function updateSpelersOverlay(world) {

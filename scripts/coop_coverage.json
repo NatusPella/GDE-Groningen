@@ -2526,6 +2526,28 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "sessiebord",
+   "naam": "Sessiebord per activiteit en medespelers op de kaart",
+   "groep": "Samen spelen",
+   "modules": [
+    "sessionboard"
+   ],
+   "eigenaar": "lokaal",
+   "gast": "Elke speler bouwt zijn eigen bord uit de spelerslijst, de groepen (groepenVoor en, als ze er zijn, de parallelle verhalen) en wie bezig is (bezigvan); de grote kaart zet bij elke zichtbare medespeler zijn groep of activiteit.",
+   "beloning": "Geen.",
+   "wegval": "Wie wegvalt staat onder Verbinding kwijt tot hij terug is of uit de lijst gaat; later aansluiten of een hostwissel bouwt het bord opnieuw uit de lijst.",
+   "test": [
+    "scripts/sessionboard_test.mjs",
+    "scripts/samenoverzicht_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Sessiebord per activiteit en medespelers op de kaart (#1638, #1690, #1565)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

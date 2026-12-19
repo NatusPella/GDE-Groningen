@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 70 systemen: 64 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 71 systemen: 65 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -128,6 +128,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Zomeravondreeks: ladder van races met tune-eisen en prijzengeld | wedstrijd | Per speler: eis met het eigen voertuig, ladder en voortgang per speler; iedereen mag een trede starten via Meedoen?. | Prijzengeld per plek in ieders eigen geld; herhalen betaalt alleen het verschil. | Wie wegvalt telt niet mee; niets blijvend verloren. Routes en bedrading ontbreken nog. | nee | `zomeravondreeks_test` | **deels**, middel, #1155 |
 | **Samen spelen** | | | | | | | |
 | Systeemregister van de beeldlus (gastlijst) | lokaal per apparaat | Een gast draait de geregistreerde gastsystemen (framesystems.js) in de volgorde van het register; wat de host stuurt tekent hij in frameBody. | Geen. | De rol bepaalt elk beeld de modus (guest, host, solo); na wegvallen of een hostwissel draait vanzelf de juiste lijst. | nee | `gastlijst_test`, `systemregistry_test` | OK |
+| Sessiebord per activiteit en medespelers op de kaart | lokaal per apparaat | Elke speler bouwt zijn eigen bord uit de spelerslijst, de groepen (groepenVoor en, als ze er zijn, de parallelle verhalen) en wie bezig is (bezigvan); de grote kaart zet bij elke zichtbare medespeler zijn groep of activiteit. | Geen. | Wie wegvalt staat onder Verbinding kwijt tot hij terug is of uit de lijst gaat; later aansluiten of een hostwissel bouwt het bord opnieuw uit de lijst. | nee | `sessionboard_test`, `samenoverzicht_test` | OK |
 
 ### Gaten
 

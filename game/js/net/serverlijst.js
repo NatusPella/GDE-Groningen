@@ -164,6 +164,11 @@ const PUB_RE = /^[A-Za-z0-9_-]{86,88}$/;
 // woorden komt door; geen IP-adres, geen naam, geen persoonsgegeven. De labels zijn dezelfde als DIFFICULTY in difficulty.js (test).
 export const NIVEAU_LABEL = Object.freeze({ ontspannen: 'Ontspannen', standaard: 'Normaal', uitdagend: 'Pittig' });
 export const schoonNiveau = (x) => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(NIVEAU_LABEL, x) ? x : null);
+// #1638 (voorstel, ADR 0077): 'bezig met' als één woord uit een vaste lijst, zonder namen, plekken of opdrachtnamen; alleen als de opener het zelf aanzet.
+// Wie het veld niet kent (een oudere versie) negeert het; het telt niet mee in de controlesom, net als het wereldniveau.
+export const BEZIG_PUBLIEK = Object.freeze({ verhaal: 'Verhaal', samen: 'Samen op pad', activiteiten: 'Activiteiten', vrij: 'Vrij rondrijden', gemengd: 'Van alles' });
+export const schoonBezig = (x) => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(BEZIG_PUBLIEK, x) ? x : null);
+export const bezigTekst = (b) => (schoonBezig(b) ? `Bezig met: ${BEZIG_PUBLIEK[b]}` : '');
 export const wereldTekst = (niveau) => (schoonNiveau(niveau) ? `Wereld: ${NIVEAU_LABEL[niveau]}` : '');
 const som = (a) => crc16(`${a.v}|${a.n}|${a.s}|${a.m}|${a.g}|${a.p}|${a.i}|${a.h}|${a.t}`);
 
@@ -182,6 +187,8 @@ export function codeer(info) {
   const d = schoonNiveau(info.niveau);
   a.c = som(a);
   if (d) a.d = d;
+  const b = schoonBezig(info.bezig);
+  if (b) a.b = b;
   const tekst = JSON.stringify(a);
   return tekst.length <= LIJST.maxBytes ? tekst : null;
 }
@@ -201,7 +208,7 @@ export function decodeer(tekst, nu) {
   const nm = schoonNaam(o.n);
   if (!nm.ok || nm.naam !== o.n) return { ok: false, reason: 'naam' }; // ook een lege of niet-gefilterde naam telt niet: een host die zijn eigen filter overslaat, komt er niet mee langs
   if (Number.isFinite(nu) && Math.abs(nu - o.t) > LIJST.scheef) return { ok: false, reason: 'tijd' };
-  return { ok: true, a: { naam: o.n, spelers: o.s, max: o.m, versie: o.g, proto: o.p, id: o.i, hostKey: o.h, t: o.t, niveau: schoonNiveau(o.d) } };
+  return { ok: true, a: { naam: o.n, spelers: o.s, max: o.m, versie: o.g, proto: o.p, id: o.i, hostKey: o.h, t: o.t, niveau: schoonNiveau(o.d), bezig: schoonBezig(o.b) } };
 }
 
 // ---------------------------------------------------------------- de lijst bij de speler
@@ -248,7 +255,7 @@ export class Serverlijst {
       const anders = (this.proto != null && x.proto !== this.proto) || (this.versie != null && x.versie !== this.versie);
       const vol = x.spelers >= x.max;
       const ouderdom = Math.max(0, nu - x.gezien);
-      uit.push({ id: x.id, naam: x.naam, spelers: x.spelers, max: x.max, versie: x.versie, hostKey: x.hostKey, niveau: x.niveau || null, anders, vol, kan: !anders && !vol, gezien: x.gezien, ouderdom, dim: ouderdom >= this.o.verloop - this.o.dimLaatste });
+      uit.push({ id: x.id, naam: x.naam, spelers: x.spelers, max: x.max, versie: x.versie, hostKey: x.hostKey, niveau: x.niveau || null, bezig: x.bezig || null, anders, vol, kan: !anders && !vol, gezien: x.gezien, ouderdom, dim: ouderdom >= this.o.verloop - this.o.dimLaatste });
     }
     uit.sort(SORTERING.standaard);
     return uit;
@@ -263,10 +270,10 @@ export class Serverlijst {
 
 // De host: een aankondiging maken zolang de sessie openbaar is. Geeft een functie die elke keer de tekst van dat moment maakt (of null).
 // De hostsleutel komt uit de hub (#795, hub.ensureHostKey); zonder sleutel levert codeer() niets en blijft de sessie dus privé.
-export function maakAankondiger({ naam, versie, proto, hub, id, niveau = null, nu = () => Date.now() }) {
+export function maakAankondiger({ naam, versie, proto, hub, id, niveau = null, bezig = null, nu = () => Date.now() }) {
   return () => {
     const sp = hub ? hub() : null;
     if (!sp) return null;
-    return codeer({ naam, spelers: sp.spelers, max: sp.max, versie, proto, id, hostKey: sp.hostKey, nu: nu(), niveau: typeof niveau === 'function' ? niveau() : niveau });
+    return codeer({ naam, spelers: sp.spelers, max: sp.max, versie, proto, id, hostKey: sp.hostKey, nu: nu(), niveau: typeof niveau === 'function' ? niveau() : niveau, bezig: typeof bezig === 'function' ? bezig() : bezig });
   };
 }

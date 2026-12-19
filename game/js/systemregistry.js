@@ -30,7 +30,7 @@ export function registerSystem(def) {
   if (!modes.length || modes.some((m) => !MODES.has(m))) throw new Error(`systemregistry: ${def.name}: modes must be host, guest or solo`);
   const k = key(def.loop, def.name);
   if (byName.has(k)) throw new Error(`systemregistry: ${def.name} is already registered in ${def.loop}`);
-  const sys = Object.freeze({ name: def.name, loop: def.loop, order: def.order, modes: Object.freeze([...modes]), after: Object.freeze([...(def.after || [])]), errors: def.errors || 'warn', note: def.note || '' });
+  const sys = Object.freeze({ name: def.name, loop: def.loop, order: def.order, modes: Object.freeze([...modes]), after: Object.freeze([...(def.after || [])]), errors: def.errors || 'warn' });
   SYSTEMS.push(sys);
   byName.set(k, sys);
   dueCache.clear();
@@ -66,11 +66,11 @@ export function checkRegistry() {
   for (const s of SYSTEMS) {
     for (const dep of s.after) {
       const d = byName.get(key(s.loop, dep));
-      if (!d) { problems.push(`${s.name} comes after ${dep}, which is not registered in ${s.loop}`); continue; }
+      if (!d) { problems.push(`${s.name} komt na ${dep}, maar dat staat niet in de lus ${s.loop}`); continue; }
       for (const m of s.modes) {
-        if (!d.modes.includes(m)) { problems.push(`${s.name} (${m}) comes after ${dep}, which does not run in ${m}`); continue; }
+        if (!d.modes.includes(m)) { problems.push(`${s.name} (${m}) komt na ${dep}, maar dat draait niet in ${m}`); continue; }
         const l = systemsFor(s.loop, m);
-        if (l.indexOf(d) > l.indexOf(s)) problems.push(`${s.name} (${m}) runs before ${dep}`);
+        if (l.indexOf(d) > l.indexOf(s)) problems.push(`${s.name} (${m}) draait vóór ${dep}`);
       }
     }
   }
