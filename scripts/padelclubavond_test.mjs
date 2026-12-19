@@ -1,7 +1,7 @@
 // Padel: de clubavond (#1665).
 //   node scripts/padelclubavond_test.mjs
 import assert from 'node:assert/strict';
-import { avondParen, avondNieuw, avondVolgende, avondBoek, avondStand, avondRang, avondPrijs, avondTekst, AVOND_TEGENSTANDERS } from '../game/js/padelclubavond.js';
+import { avondStandRegels, avondPaar, avondKaart, avondParen, avondNieuw, avondVolgende, avondBoek, avondStand, avondRang, avondPrijs, avondTekst, AVOND_TEGENSTANDERS } from '../game/js/padelclubavond.js';
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log(`ok ${naam}`); };
 t('drie verschillende paren, stabiel per plek', () => {
@@ -35,5 +35,17 @@ t('de tekst noemt de volgende tegenstander en de kantine', () => {
   assert.match(avondTekst(a), /Wedstrijd 1 van 3: tegen \w+ en \w+/);
   let b = a; for (let i = 0; i < 3; i++) b = avondBoek(b, { voor: 4, tegen: 0 });
   assert.match(avondTekst(b), /kantine/);
+});
+t('het scherm: standregels, het volgende paar en de kaart met prijs', () => {
+  let a = avondNieuw('x');
+  assert.equal(avondPaar(a).id, avondParen('x')[0].id);
+  a = avondBoek(a, { voor: 4, tegen: 1 });
+  const r = avondStandRegels(a);
+  assert.equal(r.length, 4); assert.match(r[0], /^1\. Jij en je maatje: 2 pt, saldo \+3$/);
+  assert.match(avondKaart(a).titel, /na wedstrijd 1 van 3/);
+  a = avondBoek(avondBoek(a, { voor: 4, tegen: 0 }), { voor: 4, tegen: 2 });
+  assert.equal(avondPaar(a), null);
+  const k = avondKaart(a, 240);
+  assert.match(k.titel, /1e/); assert.match(k.body, /€240/); assert.match(k.body, /kantine/);
 });
 console.log(`${n} groepen ok`);

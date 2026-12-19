@@ -1267,8 +1267,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ownedvehicles.js | 1020 | Owned vehicles ("Mijn voertuigen"): the red Fjord Escapade plus everything bought at Ome Harm Occasions / Trap & Toeter (the bought collection itself lives i... |
 | padcombo.js | 67 | Controller-combinaties (besluit 14, 13-12): LT + A herhaalt je laatste actie en LT + Y wisselt snel van voertuig. |
 | paddepoel3d.js | 516 | Winkelcentrum Paddepoel, the covered shopping centre across the Pleiadenlaan from the House of Groningen (home.js, home3d.js). |
-| padel.js | 1098 | Padel courts where OSM has them (game/mapextras.json "padel", built by scripts/add_map_extras.py): a glass cage with blue turf, a net and lights that come on... |
-| padelclubavond.js | 53 | Padel: de clubavond (#1665): drie paren spelen in een halve competitie, jij met je maatje tegen elk paar van de club, daarna borrel in de kantine. |
+| padel.js | 1108 | Padel courts where OSM has them (game/mapextras.json "padel", built by scripts/add_map_extras.py): a glass cage with blue turf, a net and lights that come on... |
+| padelclubavond.js | 72 | Padel: de clubavond (#1665): drie paren spelen in een halve competitie, jij met je maatje tegen elk paar van de club, daarna borrel in de kantine. |
 | padellines.js | 46 | What the padel opponents say during a match (padel.js), as speech bubbles. |
 | padelmatch.js | 601 | Samen spelen (#443): padel tegen elkaar, 2 tegen 2 (met twee spelers: 1 tegen 1 met een AI-maatje; met drie: 2 tegen 1 + AI-maatje). |
 | padelprofielen.js | 94 | Padel: the pair that waits on a court, and how well it plays (pure data and rules, no three.js, no DOM; scripts/padelprofielen_test.mjs). |

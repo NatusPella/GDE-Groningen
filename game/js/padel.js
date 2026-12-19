@@ -15,6 +15,7 @@ import { pointInPolygon, isInWater, clamp, nearestOnRoadList } from './util.js';
 import { currentStep, storyStepBase } from './storyquery.js';
 import { bezetRegel, deelKlaarTekst, voortgangTekst } from './missiefeedback.js';
 import { PADEL_PAIR, PADEL_TWINS } from './padellines.js';
+import { avondNieuw, avondBoek, avondPaar, avondPrijs, avondKaart, avondTekst } from './padelclubavond.js'; // #1665: de clubavond
 import { PADEL_TWEELING, PADEL_PAAR_REGELS, paarVoorPlek, aiProfiel, paarTekst } from './padelprofielen.js';
 import { palaToon, hitStop, cameraStoot, slagTrilling } from './balgevoel.js';
 import { hapticEvent } from './haptics.js';
@@ -76,6 +77,7 @@ const DETAIL_M = 170, VIS_M = 520;
 // #599: het accent komt uit de ene accenttabel (#453); geen eigen blauw meer.
 const ACCENT = mgThema('padel').accent;
 let sites = [];
+let avond = null; // de lopende clubavond van deze speler (lokaal, per speler); #1665
 let game = null;
 let matches = 0;
 let lodT = 0;
@@ -525,7 +527,7 @@ export function padelPrompt(w) {
   const why = blockReason(w, s);
   const rec = getChallengeRecord('padel');
   const sv = why ? null : stapVoortgang();
-  const sub = why || (sv && sv.van > 1 ? `${voortgangTekst(sv.n, sv.van, 'potjes')} · potje ${sv.n + 1} kan nu` : storyTwins() ? 'Durk en Douwe staan al klaar' : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : `Potje padel: ${paarTekst(paarVan(s))}`);
+  const sub = why || (sv && sv.van > 1 ? `${voortgangTekst(sv.n, sv.van, 'potjes')} · potje ${sv.n + 1} kan nu` : storyTwins() ? 'Durk en Douwe staan al klaar' : avond && avond.plek === String(s.id) && !avond.klaar ? avondTekst(avond) : rec && rec.medal ? `Potje padel · record: ${MEDALS[rec.medal].toLowerCase()}` : `Potje padel: ${paarTekst(paarVan(s))}`);
   return { id: s.id, x: s.x, y: s.y, h: 2.4, key: 'E', label: 'Padel spelen', sub, ring: true, dim: !!why };
 }
 
@@ -604,7 +606,9 @@ function startMatch(w, s, { force = false } = {}) {
   if (!force && (p.inVehicle || p.swimming)) return false;
   if (p.inVehicle) p.exitVehicle(w.map, w);
   const twins = storyTwins();
-  const paar = twins ? PADEL_TWEELING : paarVan(s);
+  // #1665: een clubavond: drie potjes tegen drie paren van de club; een nieuwe begint na de laatste of op een andere baan; een opgegeven potje blijft staan
+  if (!twins && (!avond || avond.klaar || avond.plek !== String(s.id))) avond = avondNieuw(s.id);
+  const paar = twins ? PADEL_TWEELING : avondPaar(avond) || paarVan(s);
   const anita = p.character === 'anita';
   const maat = anita ? 'Tammo' : 'Tessa';
   const sim = maakPadel([{ slot: 0, naam: anita ? 'Tessa' : 'Tammo', char: anita ? 'anita' : 'tammo' }], { profiel: aiProfiel(paar, getDifficultyLevel()), aiNamen: [paar.namen[0], maat, paar.namen[1]] });
@@ -612,7 +616,7 @@ function startMatch(w, s, { force = false } = {}) {
   // the seats: you, the first opponent, your partner, the second opponent (padelmatch.js indeling)
   if (!bouwPotje(w, sim, s, null, [anita ? ANITA_APPEARANCE : TAMMO_APPEARANCE, pl[0], anita ? TAMMO_APPEARANCE : ANITA_APPEARANCE, pl[1]])) return false;
   const lines = regelsVan(paar);
-  Object.assign(game, { solo: true, twins, paar, lines, names: paar.namen, lastSay: -9, pointsWon: 0, stopT: 0 });
+  Object.assign(game, { solo: true, twins, avond: !twins, paar, lines, names: paar.namen, lastSay: -9, pointsWon: 0, stopT: 0 });
   game.opp = sim.stoelen.filter((st) => st.team === 1);
   for (const o of game.opp) o.female = !!(lines[o.naam] && lines[o.naam].female);
   showCard(w, { kind: 'tip', kicker: 'Padel', title: twins ? 'Tegen Durk en Douwe' : `Tegen ${paar.titel}`, body: `{A} {D} {W} {S} lopen, {SPACE} slaan als de ring groen is; {SHIFT} erbij is een lob. Een hoge bal sla je vanzelf als smash (voor de servicelijn) of bandeja. Eerst naar ${GAMES_TE_WINNEN} games.`, duration: 8, key: 'padel-help', voice: false });
@@ -779,6 +783,12 @@ function endMatch(w, { quit = false } = {}) {
   }
   banterAfter(`after:padel:${win ? 'pass' : 'fail'}`);
   // #1546: een opdracht met meer potjes zegt hoeveel er nog komen en dat de baan niet wacht (de cooldown telt niet voor de stap)
+  if (g.avond && avond) { // de clubavond: boeken, de stand tonen en na de laatste de prijs en de kantine
+    avond = avondBoek(avond, { voor: sim.games[0], tegen: sim.games[1] });
+    const ap = avondPrijs(avond) > 0 ? loopbaanVerdien(w, 'padel', avondPrijs(avond), { xp: 30, n: 1, uniek: 'avond-' + g.site.id }) : 0;
+    const k = avondKaart(avond, ap);
+    showCard(w, { kind: 'prestatie', kicker: 'Padel', title: k.titel, body: k.body, bodyHtml: k.body.split('\n').join('<br>'), duration: 10, key: 'padel-avond', voice: false });
+  }
   const sv = stapVoortgang();
   if (sv && sv.van > 1 && !sv.klaar) w.addMessage(deelKlaarTekst({ n: sv.n, van: sv.van }), 6, { kind: 'missie', key: 'padel-stap' });
 }

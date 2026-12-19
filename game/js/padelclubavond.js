@@ -50,3 +50,22 @@ export function avondTekst(a) {
   const p = PADEL_PAREN.find((x) => x.id === a.paren[v]);
   return `Wedstrijd ${v + 1} van ${a.paren.length}: tegen ${p.namen[0]} en ${p.namen[1]}`;
 }
+
+// Het scherm van de avond: een regel per deelnemer (rang, naam, punten en saldo), voor de kaart na elke wedstrijd. Jij heet "Jij"; de paren dragen hun titel.
+export function avondStandRegels(a) {
+  return avondStand(a).map((r, i) => {
+    const naam = r.id === 'jij' ? 'Jij en je maatje' : (PADEL_PAREN.find((p) => p.id === r.id) || { titel: r.id }).titel;
+    return `${i + 1}. ${naam}: ${r.punten} pt, saldo ${r.saldo > 0 ? '+' : ''}${r.saldo}`;
+  });
+}
+// Het volgende paar van de avond (het hele paar-object uit PADEL_PAREN), of null als de avond klaar is.
+export function avondPaar(a) {
+  const v = avondVolgende(a);
+  return v < 0 ? null : PADEL_PAREN.find((p) => p.id === a.paren[v]) || null;
+}
+// De kaart na een wedstrijd: titel, tekst en (alleen na de laatste) de prijs.
+export function avondKaart(a, prijs = 0) {
+  const titel = a.klaar ? `De avond is klaar: je staat ${avondRang(a)}e` : `Clubavond: stand na wedstrijd ${a.uitslagen.length} van ${a.paren.length}`;
+  const staart = a.klaar ? (prijs > 0 ? `Prijs: €${prijs}. ${KANTINE_REGEL}` : KANTINE_REGEL) : avondTekst(a);
+  return { titel, body: avondStandRegels(a).join('\n') + '\n' + staart };
+}
