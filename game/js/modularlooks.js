@@ -3,7 +3,7 @@
 // kleuren, en een pet als die erbij hoort. Zo houden Tammo, Tessa, Jelle en de bijrollen hun kleding-identiteit op de nieuwe mensen.
 // Pure data en logica, zonder three.js. Ontbreekt een deel in de rig, dan kiest de mapper het eerstvolgende uit de lijst.
 import { BASE_UNDER } from './kledingvolume.js';
-import { ensureCoverage } from './volumedefs.js';
+import { ensureCoverage, hideSpec } from './volumedefs.js';
 
 
 // Per rig: per kledingsoort de delen in volgorde van voorkeur (deel-id's uit game/models/mensen/<rig>.json).
@@ -120,7 +120,7 @@ export function lookFromAppearance(a, partIds) {
   }
   const lvl = a.vary ? 0 : 1, skinHex = skinColor ?? 0xd9a47a;
   const child = L.age === 'child';
-  wearParams.basislaag = { skin: skinHex, under: BASE_UNDER[Math.floor(hashf(a.seed ?? 1, 90) * BASE_UNDER.length)], female, child, shirt: covColors.top, shorts: covColors.bottom, level: lvl };
+  wearParams.basislaag = { skin: skinHex, under: BASE_UNDER[Math.floor(hashf(a.seed ?? 1, 90) * BASE_UNDER.length)], female, child, shirt: covColors.top, shorts: covColors.bottom, level: lvl, hide: child || a.noHide ? null : hideSpec(vol) };   // een kind draagt zijn kleding in de basislaag: daar wordt niets verborgen
   extras.unshift('basislaag');
   if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: lvl }; }   // als laatste: de punten staan achteraan in het lijf-mesh
   const hat = 'hat' in L && !cop ? L.hat : a.character === 'tammo' ? 'tammo' : cop ? 'police' : L.hat;
@@ -149,7 +149,7 @@ export function pedestrianWear(parts, colors, { female = false, child = false, s
   return {
     wear: ['basislaag', 'kledingvolume'],
     wearParams: {
-      basislaag: { skin, under: BASE_UNDER[Math.floor(hashf(seed, 90) * BASE_UNDER.length)], female, child, shirt: colors.top, shorts: colors.bottom, level: 0 },
+      basislaag: { skin, under: BASE_UNDER[Math.floor(hashf(seed, 90) * BASE_UNDER.length)], female, child, shirt: colors.top, shorts: colors.bottom, level: 0, hide: child ? null : hideSpec(vol) },
       kledingvolume: { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: 0 },
     },
   };

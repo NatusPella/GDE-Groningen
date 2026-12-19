@@ -62,6 +62,14 @@ export function galerij3dData() {
       const list = [['basis', full.lk.wearParams.basislaag, ''], ...(d.onlyBase ? [] : full.lk.wearParams.kledingvolume.pieces)];
       if (!pcs) pcs = list;
       const fig = { base: baseKey, niveau: { 0: [], 1: [] } };
+      // de verborgen delen van de basislaag (kledingverberg), voor de schakelaar die ze rood toont
+      if (list[0][1] && list[0][1].hide && !d.onlyBase) {
+        const full0 = V.buildVolume('basis', full.ctx, { ...list[0][1], hide: null }, 1), cut0 = V.buildVolume('basis', full.ctx, list[0][1], 1), keyOf = (w, k) => [0, 1, 2].map((j) => [0, 1, 2].map((q) => Math.round(w.pos[w.idx[k + j] * 3 + q] * 10000)).join(',')).sort().join('|');
+        const have = new Set(); for (let k = 0; k < cut0.idx.length; k += 3) have.add(keyOf(cut0, k));
+        const pos = [], idx = [];
+        for (let k = 0; k < full0.idx.length; k += 3) if (!have.has(keyOf(full0, k))) for (let j = 0; j < 3; j++) { idx.push(pos.length / 3); for (let q = 0; q < 3; q++) pos.push(full0.pos[full0.idx[k + j] * 3 + q]); }
+        if (idx.length) fig.verborgen = put('h' + sha([variant, JSON.stringify(list[0][1])].join('|')), encode({ pos, colors: new Array(pos.length / 3).fill(0xff2020), idx }));
+      }
       list.forEach(([model, prm, itemId], k) => {
         for (const level of [0, 1]) {
           const w = V.buildVolume(model, full.ctx, prm, level);
@@ -113,7 +121,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1)); const sun = new T
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), new THREE.MeshBasicMaterial({ color: 0x353b44 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
 const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
 const group = new THREE.Group(); scene.add(group);
-const S = { outfit: 0, variant: 'male', level: 1, bouw: 0, show: {}, only: 'alles' };
+const S = { outfit: 0, variant: 'male', level: 1, bouw: 0, show: {}, only: 'alles', hid: false };
 const FB = {};   // sleutel -> { v: 'goed'|'aanpassen'|'weg'|'', t: '' }
 const fb = (k) => (FB[k] = FB[k] || { v: '', t: '' });
 const VIEWS = { voor: [4.4, 1.15, 0], achter: [-4.4, 1.15, 0], zij: [0, 1.15, 4.4] };
@@ -123,6 +131,7 @@ function build() {
   const o = DATA.outfits[S.outfit], fig = o.figuren[S.variant], b = DATA.bouw[S.bouw];
   group.scale.set(b[2], b[3], b[2]);
   if (S.only !== 'kleding') group.add(new THREE.Mesh(geoOf(fig.base), mat));
+  if (S.hid && fig.verborgen) group.add(new THREE.Mesh(geoOf(fig.verborgen), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide })));
   if (S.only !== 'lichaam') for (const p of fig.niveau[S.level]) if (S.show[o.id + '/' + p.k] !== false) group.add(new THREE.Mesh(geoOf(p.key), mat));
   panel();
 }
@@ -143,14 +152,14 @@ function nav() { let kop = ''; $('nav').innerHTML = DATA.outfits.map((o, i) => {
 function bar() {
   const b = (id, t, on) => '<button data-a="' + id + '" class="' + (on ? 'on' : '') + '">' + t + '</button>';
   $('bar').innerHTML = b('voor', 'Voor') + b('achter', 'Achter') + b('zij', 'Zij') + b('l1', 'Dichtbij', S.level === 1) + b('l0', 'Op afstand', S.level === 0) + b('male', 'Man', S.variant === 'male') + b('female', 'Vrouw', S.variant === 'female')
-    + '<select data-a="bouw">' + DATA.bouw.map((x, i) => '<option value="' + i + '"' + (i === S.bouw ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' + b('alles', 'Alles', S.only === 'alles') + b('kleding', 'Alleen kleding', S.only === 'kleding') + b('lichaam', 'Alleen lichaam', S.only === 'lichaam');
+    + '<select data-a="bouw">' + DATA.bouw.map((x, i) => '<option value="' + i + '"' + (i === S.bouw ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' + b('alles', 'Alles', S.only === 'alles') + b('kleding', 'Alleen kleding', S.only === 'kleding') + b('lichaam', 'Alleen lichaam', S.only === 'lichaam') + b('hid', 'Verborgen lichaamsdelen tonen (rood)', S.hid);
 }
 document.addEventListener('click', (e) => {
   const t = e.target; if (!(t instanceof HTMLElement)) return;
   if (t.dataset.o !== undefined) { S.outfit = +t.dataset.o; S.show = {}; const st = DATA.outfits[S.outfit].start; if (st) { S.variant = st.variant; S.bouw = st.bouw; } nav(); bar(); build(); return; }
   if (t.dataset.k) { const f = fb(t.dataset.k); f.v = f.v === t.dataset.v ? '' : t.dataset.v; nav(); panel(); return; }
   const a = t.dataset.a; if (!a || t.tagName === 'SELECT') return;
-  if (a === 'l0' || a === 'l1') { S.level = a === 'l1' ? 1 : 0; look('voor', S.level === 0); } else if (a === 'male' || a === 'female') S.variant = a; else if (a === 'alles' || a === 'kleding' || a === 'lichaam') S.only = a; else look(a, S.level === 0);
+  if (a === 'l0' || a === 'l1') { S.level = a === 'l1' ? 1 : 0; look('voor', S.level === 0); } else if (a === 'male' || a === 'female') S.variant = a; else if (a === 'hid') S.hid = !S.hid; else if (a === 'alles' || a === 'kleding' || a === 'lichaam') S.only = a; else look(a, S.level === 0);
   bar(); build();
 });
 document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.t) fb(t.dataset.t).t = t.value; });
