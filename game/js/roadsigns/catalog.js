@@ -132,7 +132,7 @@ function cSeries() {
     ring('C7', 'Gesloten voor vrachtauto\'s', glyph('truck', 50, 52, 52, bk)),
     ring('C7-A', 'Gesloten voor autobussen', glyph('bus', 50, 52, 50, bk)),
     ring('C7-B', 'Gesloten voor vrachtauto\'s en autobussen', [...glyph('truck', 50, 38, 40, bk), ...glyph('bus', 50, 66, 40, bk)]),
-    ring('C8', 'Gesloten voor motorvoertuigen die niet harder dan 25 km/h kunnen of mogen', glyph('tractor', 50, 52, 52, bk)),
+    ring('C8', 'Gesloten voor motorvoertuigen die niet harder dan 25 km/u kunnen of mogen', glyph('tractor', 50, 52, 52, bk)),
     ring('C9', 'Gesloten voor bromfietsen', glyph('moped', 50, 52, 52, bk)),
     ring('C10', 'Gesloten voor aanhangwagens achter motorvoertuigen', [...glyph('car', 36, 52, 34, bk), ['f', bk, R(56, 42, 24, 14)], ['f', bk, C(68, 60, 4)]]),
     ring('C11', 'Gesloten voor motorfietsen', glyph('moto', 50, 54, 52, bk)),
