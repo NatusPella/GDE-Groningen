@@ -8,7 +8,8 @@ let fails = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
 const road = { oneway: true, type: 'primary', kom: 1, speed: 13.9, width: 6, pts: [[-50, 0], [250, 0]] };
 const car = { speed: 28, x: 30, y: 0, angle: 0, color: '#7a1f1f', model: { name: 'sedan' } };
-const cop = { isPolice: true, x: 30, y: 8, _sees: true, vehicle: true };
+// de agent staat verder dan BOETE_AGENT_M (15 m): dichterbij komt de boete aan het raam (#1624), hier de directe boete
+const cop = { isPolice: true, x: 30, y: 30, _sees: true, vehicle: true };
 const w = {
   time: 100, money: 500, health: 100, wanted: 0, addMessage() {}, police: { searching: false },
   map: { roadsNear: () => [road] }, player: { x: 30, y: 0, inVehicle: car }, vehicles: [car, cop], pedestrians: [],
