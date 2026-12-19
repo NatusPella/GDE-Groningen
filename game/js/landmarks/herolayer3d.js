@@ -29,7 +29,7 @@ export const heroEnabled = () => !perfOff('herolandmarks');
 // Geometry is shared between buildings of the same model and size (the four Euroborg stands are two sizes): one cache of
 // local-frame geometries with a reference count; the building's own turn onto its footprint is the rotation of its object.
 const GEO = new Map();
-const geoKey = (entry, lod, P) => `${entry.id}:${lod}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}`;
+const geoKey = (entry, lod, P) => `${entry.id}:${lod}:${Math.round(P.len * 10)}x${Math.round(P.wid * 10)}${P.rk ? ':' + P.rk : ''}`;
 function acquire(key) { const e = GEO.get(key); if (e) e.refs++; return e ? e.g : null; }
 function store(key, g) { GEO.set(key, { g, refs: 1 }); return g; }
 function release(key) {
@@ -59,7 +59,7 @@ export class HeroLOD extends THREE.LOD {
     super();
     this.type = 'HeroLOD';
     this.entry = entry; this.fp = fp; this.hid = `${entry.id}#${seq++}`;
-    this.P = { len: fp.len, wid: fp.wid, h: entry.realH };
+    this.P = { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk }; // rects: the real outline as rectangles (stations)
     this.position.set(fp.x, 0, fp.y);
     this.rotation.y = -fp.angle; // local frame (x along the long axis) onto the map
     this.autoUpdate = true;
@@ -183,7 +183,7 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle };
   // a station model has its track side on +z: the table row says which way round (the live outline's long axis points either way)
   const row = stationRowFor(b);
-  if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; } // an L-shaped outline: the model is the rectangle of equal area
+  if (row && row.rects) { fp.rects = row.rects; fp.rk = row.osm; } else if (row && row.mlen) { fp.len = row.mlen; fp.wid = row.mwid; } // an L-shaped outline: the model is the rectangle of equal area
   if (row) { const d = Math.atan2(Math.sin(row.angle - fp.angle), Math.cos(row.angle - fp.angle)); if (Math.abs(d) > Math.PI / 2) fp.angle += Math.PI; }
   let sil = null;
   if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.applyMatrix4(new THREE.Matrix4().makeRotationY(fp.angle)); sil.computeBoundingSphere(); }

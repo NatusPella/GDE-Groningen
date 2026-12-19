@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { selectStation } from './lib/stations_select.mjs';
+import { decompose, jaccard, toLocal } from './lib/stations_rects.mjs';
 import { STATION_LOOKS } from '../game/js/landmarks/herostations_looks.js';
 
 const INV = 'data/cache/stations-hero/inventory.json';
@@ -32,8 +33,17 @@ for (const st of inv.stations) {
     const style = STYLE[st.name] && (p.type === 'streekstation' || p.type === 'stationsgebouw') ? { ...STYLE[st.name], over } : p.type === 'perrondak' ? { cast: false } : p.type === 'fietsenstalling' ? { blue: false } : {};
     const b = p.box;
     const jac = +Math.min(1, p.area / (b.len * b.wid)).toFixed(2);
-    const k = jac >= 0.9 ? 1 : Math.max(0.6, Math.sqrt(jac)); // een L-vormige of scheve omtrek vult zijn rechthoek niet: het model krijgt dan een rechthoek van gelijke oppervlakte
-    rows.push({ st: st.name, type: p.type, style, osm: p.id, bag: p.bag, x: b.x, y: b.y, len: b.len, wid: b.wid, angle: +(b.angle + (flip ? Math.PI : 0)).toFixed(3), h, hSrc, jac, mlen: +(b.len * k).toFixed(1), mwid: +(b.wid * k).toFixed(1), est: !!p.est, side: p.track.side, clear: +clear.toFixed(1) });
+    // een omtrek die zijn rechthoek niet vult (L/T/U): de echte omtrek als paar rechthoeken in het lokale vlak (stations_rects.mjs)
+    let rects = null, jacModel = jac;
+    if (jac < 0.9 && (p.type === 'streekstation' || p.type === 'stationsgebouw')) {
+      const bld = st.buildings.find((q) => q.id === p.id);
+      const ang = +(b.angle + (flip ? Math.PI : 0)).toFixed(3);
+      const loc = toLocal(bld.pts, { x: b.x, y: b.y, angle: ang });
+      rects = decompose(loc);
+      jacModel = +jaccard(rects, loc).toFixed(2);
+    }
+    const k = jac >= 0.9 || rects ? 1 : Math.max(0.6, Math.sqrt(jac)); // een L-vormige of scheve omtrek vult zijn rechthoek niet: het model krijgt dan een rechthoek van gelijke oppervlakte
+    rows.push({ st: st.name, type: p.type, style, osm: p.id, bag: p.bag, x: b.x, y: b.y, len: b.len, wid: b.wid, angle: +(b.angle + (flip ? Math.PI : 0)).toFixed(3), h, hSrc, jac: jacModel, jacRect: jac, ...(rects ? { rects } : {}), mlen: +(b.len * k).toFixed(1), mwid: +(b.wid * k).toFixed(1), est: !!p.est, side: p.track.side, clear: +clear.toFixed(1) });
   }
 }
 const byType = {};

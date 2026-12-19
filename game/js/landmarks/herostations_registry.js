@@ -10,7 +10,7 @@ const MAKERS = { streekstation: makeStation, stationsgebouw: makeStation, perron
 const FAR = { streekstation: farStation, stationsgebouw: farStation, perrondak: farCanopy, halte: farCanopy, busoverkapping: farCanopy, fietsenstalling: farCanopy };
 // triangle bounds per type and level (hero-licht: 6 000 to 20 000 for the buildings; a shelter or a bike store of a few square metres carries less)
 export const STATION_TRIS = {
-  streekstation: { tri0: [3000, 25000], tri1: [400, 6500] },
+  streekstation: { tri0: [3000, 30000], tri1: [400, 6500] },
   stationsgebouw: { tri0: [8000, 30000], tri1: [800, 6500] },
   perrondak: { tri0: [3000, 30000], tri1: [300, 6500] },
   halte: { tri0: [900, 20000], tri1: [200, 6500] },

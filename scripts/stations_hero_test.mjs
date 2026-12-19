@@ -32,7 +32,7 @@ ok(!!R.heroEntryFor({ landmark: 'Martinitoren', name: 'Martinitoren', pts: [[210
 ok(R.heroEntryFor({ name: 'Hoofdstation Groningen', pts: [[-107, 942], [14, 942], [14, 964], [-107, 964]] }) !== null, 'het Hoofdstation blijft een eigen hero');
 
 // 1b. het model is een rechthoek op de echte omtrek: de omtrek vult zijn minimale rechthoek (Jaccard omtrek/rechthoek) voor de gebouwen >= 0,9
-for (const r of rows) if (r.type === 'streekstation' || r.type === 'stationsgebouw') { const am = (r.mlen * r.mwid) / (r.len * r.wid * r.jac); ok(r.jac >= 0.9 || (am >= 0.8 && am <= 1.25), `${r.st} ${r.osm}: Jaccard omtrek/rechthoek ${r.jac}, anders een rechthoek van gelijke oppervlakte (verhouding ${am.toFixed(2)})`); }
+for (const r of rows) if (r.type === 'streekstation' || r.type === 'stationsgebouw') ok(r.jac >= 0.9, `${r.st} ${r.osm}: Jaccard model/omtrek ${r.jac} >= 0,9 (${r.rects ? r.rects.length + ' rechthoeken op de echte omtrek, rechthoek alleen ' + r.jacRect : 'een rechthoek'})`);
 
 // 2. per model en niveau
 const seen = new Map();
@@ -40,8 +40,8 @@ let bytes = 0;
 const perType = {};
 for (const r of rows) {
   const e = S.stationEntry(r.entryId);
-  const fp = { len: r.mlen, wid: r.mwid };
-  const mk = `${e.id}:${Math.round(r.mlen * 10)}x${Math.round(r.mwid * 10)}`;
+  const fp = { len: r.mlen, wid: r.mwid, rects: r.rects, rk: r.osm };
+  const mk = `${e.id}:${Math.round(r.mlen * 10)}x${Math.round(r.mwid * 10)}:${r.rects ? r.osm : ''}`;
   if (seen.has(mk)) continue;
   seen.set(mk, r);
   const over = r.style.over || 0;

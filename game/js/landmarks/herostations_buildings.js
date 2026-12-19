@@ -14,9 +14,9 @@ const WALL = {
   render: { color: SC.render, group: G_PLAIN, trim: SC.stuccoWarm },
 };
 
-export function makeStation(S) {
-  const W = WALL[S.wall] || WALL.brick;
-  return function* buildStation(B, P) {
+export function makeStation(S0) {
+  function* buildStation(B, P, S) {
+    const W = WALL[S.wall] || WALL.brick;
     const hx = P.len / 2, hz = P.wid / 2, H = P.h;
     const flat = S.roof === 'flat';
     const rise = flat ? 0.5 : Math.min(H * 0.4, hz * (S.roof === 'hip' ? 0.9 : 1.0));
@@ -78,7 +78,7 @@ export function makeStation(S) {
     }
     yield;
     // entrance, platform side and street side: a door in a stone portal, a porch roof, the sign board
-    for (const key of ['N', 'S']) {
+    if (!S.wing) for (const key of ['N', 'S']) {
       const f = (pav ? sidesOf[2] : sidesOf[0])[key].F;
       const a = f.len / 2 - 0.9;
       B.fbox(f, a - 0.25, a + 1.95, 0.9, 3.0, -0.02, 0.2, W.trim, G_PLAIN, 0.03);
@@ -106,7 +106,7 @@ export function makeStation(S) {
     }
     yield;
     const zs = hz + Math.max(0.3, over) - 0.25; // the platform-side prop line: never beyond the canopy reach (the track clearance)
-    if (B.hero) {
+    if (B.hero && !S.wing) {
       for (const s of [-1, 1]) bench(B, s * hx * 0.5, zs - 0.2, 1.8, 0);
       bin(B, hx * 0.8, zs);
       timetable(B, -hx * 0.25, zs - 0.05);
@@ -115,10 +115,23 @@ export function makeStation(S) {
       bikeRack(B, -hx * 0.5, hx * 0.1, -hz - 1.3, { pitch: 0.4 });
       bikeRack(B, -hx * 0.5, hx * 0.1, -hz - 2.2, { pitch: 0.4 });
       lampPost(B, -hx * 0.55, -hz - 2.5, 4.4, 0.7, Math.PI / 2);
-    } else {
+    } else if (!S.wing) {
       bench(B, 0, zs - 0.2, 1.8, 0);
     }
     yield;
+  }
+  // an L-, T- or U-shaped outline: the model is built as rectangles (P.rects, [cx, cz, len, wid, yaw] in the model plan; stations_rects.mjs),
+  // the largest one is the main body with the canopy and the entrance, the others are wings under a lower roof
+  return function* build(B, P) {
+    if (!P.rects || !P.rects.length) { yield* buildStation(B, P, S0); return; }
+    const limit = P.wid / 2 + (S0.over || 0);
+    for (let i = 0; i < P.rects.length; i++) {
+      const [cx, cz, l, w, yaw] = P.rects[i];
+      B.xf = { cx, cz, c: Math.cos(yaw), s: Math.sin(yaw) };
+      if (i === 0) yield* buildStation(B, { len: l, wid: w, h: P.h }, { ...S0, over: Math.max(0, Math.min(2.4, limit - (cz + w / 2))) });
+      else yield* buildStation(B, { len: l, wid: w, h: P.h * 0.82 }, { ...S0, canopy: 'none', over: 0, clock: false, lantern: false, pavilion: false, wing: true });
+    }
+    B.xf = null;
   };
 }
 
