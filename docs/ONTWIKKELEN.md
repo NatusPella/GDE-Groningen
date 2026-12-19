@@ -270,7 +270,7 @@ Debug hooks on `window` (`window.__x`, read by scripts/perf, the story test and 
 | `?video` | Trailer: neem video op (alleen desktop) |
 | `?near` | Zet het near-vlak van de camera vast op zoveel meter (0,1 tot 10); zonder de vlag is het 0,5 op de grond en groter in de lucht (#917) |
 | `?far` | Zet het far-vlak van de camera vast op zoveel meter (100 tot 20000) (#917) |
-| `?terrain` | Het AHN-reliëf (dijken, wierden, heuvels) rijst uit de grond; wegen, gebouwen en bomen liggen erop (#269; props, gras, water en spoor blijven vlak) |
+| `?terrain` | Standaard (zonder vlag) staat het reliëf aan in een wereld die het gemaskeerde reliëf draagt (`reliefMask` in META, ADR 0082, docs/TERREIN-STANDAARD.md): dijken, wierden, terpen en heuvels rijzen uit de grond, vlak onder en rond de kunstwerken en langs het water. `?terrain` dwingt de oude stand af (met de terreinprofielen `zt` in een oudere wereld), `?terrain=0`, `?perfoff=terrain` of Instellingen > Beeld > Terreinreliëf zetten het uit (#269) |
 | `?vlakbruggen` | Provinciebruggen en viaducten vlak op straatniveau, zonder de hoogteprofielen uit de tegels (om te vergelijken; standaard hebben ze een profiel, #300) |
 | `?mensen` (`oud`, `q`, `q2`) | Standaard zijn alle mensen modulaire mensen van Quaternius (ADR 0050, `modularpeople.js`): voorbijgangers, cutscenes, decorsets, speler en medespelers. `oud` is de noodschakelaar naar de procedurele mensen; `q` alleen voorbijgangers, `q2` ook cutscenes en decorsets (vaste looks via `modularlooks.js`). Agenten en verhaalfiguren met een eigen look blijven procedureel |
 | `?nobatch` | Zet het samenvoegen van meshes uit (scene3d) |

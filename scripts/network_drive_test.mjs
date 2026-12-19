@@ -68,6 +68,9 @@ console.log(`     ${roads.length} main and profiled roads, ${drives} drives`);
 ok(drives > 1000 && !bad.length, 'main and profiled roads driven both ways at speed', `${bad.length} failed: ${bad.slice(0, 5).join('; ')}`);
 
 const wet = await RC.driveWaterCrossings(world);
+// --lijst=<file>: every failure as JSON (#269: to compare the drive with and without the relief road by road)
+const listArg = process.argv.find((q) => q.startsWith('--lijst='));
+if (listArg) (await import('node:fs')).writeFileSync(listArg.slice(8), JSON.stringify({ drives, bad, wet: { drives: wet.drives, fails: wet.fails } }, null, 1));
 ok(wet.drives > 200 && !wet.fails.length, 'the ring\'s water crossings, every lane both ways, strict deck check', `${wet.fails.length} of ${wet.drives}: ${JSON.stringify(wet.fails.slice(0, 2))}`);
 
 console.log(`${n - fails}/${n} network drive checks passed`);

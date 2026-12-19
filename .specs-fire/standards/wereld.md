@@ -62,7 +62,8 @@ tegel-lokaal in cm, delta+zigzag; 8×8 tegels per pack, plus `global` en
 `index.json`; zelfde invoer geeft byte-gelijke tegels. Absolute
 wereldcoördinaten zijn te grof op 40 km: tegel-lokaal bakken en via `toRender()`
 tekenen. Hoogte: HEIGHTS-rij (`z`, `pnet`, `st`, `ly`, optioneel terrein `zt`), AHN
-in RASTER; één vraag `surfaceAt`, `groundHeightAt` als stateloze terugval; één
+in RASTER (standaard gemaskeerd: vlak onder en rond kunstwerken en in en langs het water, `reliefMask` in META, met de vlakke
+`z`; zie ADR 0082 en `scripts/world/reliefmask.mjs`); één vraag `surfaceAt`, `groundHeightAt` als stateloze terugval; één
 `waterAt` met peil per lichaam (`waterlevels.js`).
 
 ## Wat waar ligt

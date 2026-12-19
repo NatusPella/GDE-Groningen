@@ -549,6 +549,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   // beside it. Narrowed at a facade pack by pack, the copies were cut in two ways and lay over each other; this pass
   // gathers the spans of every pack first, and the pack loop cuts every copy by all of them (road_facades.mjs).
   let shared = null;
+  const maskAll = [];
   if (derive) {
     const t0 = Date.now();
     const bagWas = bag3d ? { ...bag3d.stats } : null; // (the BAG counts once, in the pack loop)
@@ -558,7 +559,10 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       if (!files.length) continue;
       const els = [];
       for (const f of files) for (const el of gunzipJson(f).elements) els.push(el);
-      deriveFeatures(packFeats(pk, els, byPack.get(pk), true).feats, { share: { collect } });
+      const pfe = packFeats(pk, els, byPack.get(pk), true).feats;
+      // (#269: the structures and the water of every pack, so the relief mask of a pack also sees a bridge or a canal just over its edge)
+      if (terrain) for (const f of pfe) if (f.kind === 'water' || ((f.kind === 'roads' || f.kind === 'rails') && (f.row.bridge || f.row.tunnel))) maskAll.push(f);
+      deriveFeatures(pfe, { share: { collect } });
     }
     if (bagWas) Object.assign(bag3d.stats, bagWas);
     // (a footprint two packs both hold gives the same span twice)
@@ -664,9 +668,19 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       paint(raster, feats, [bx, by, bx + 8 * G.TILE_M, by + 8 * G.TILE_M]);
     }
     // the standard relief (#269, reliefmask.mjs): flat under and round the pack's structures and along its water; GDE_RELIEF_MASK=0: the full relief
-    const relief = terrain && process.env.GDE_RELIEF_MASK !== '0'
-      ? maskReliefRasters(new Map(want.filter((k) => terrain.has(k)).map((k) => [k, terrain.get(k)])), maskSegments({ roads: feats.filter((f) => f.kind === 'roads').map((f) => f.row), rails: feats.filter((f) => f.kind === 'rails').map((f) => f.row), water: feats.filter((f) => f.kind === 'water').map((f) => f.row) }), stats.reliefMask || (stats.reliefMask = {}), terrainKeys || (terrainKeys = new Set(terrain.keys())))
-      : terrain;
+    // (plus the bridges, tunnels and water of the other packs within 100 m of this one, gathered before the loop: a mask that ends on a
+    // pack edge would leave a step there)
+    let relief = terrain;
+    if (terrain && process.env.GDE_RELIEF_MASK !== '0') {
+      const [pi, pj] = pk.split('_').map(Number);
+      const [bx, by] = G.tileOrigin(pi * 8, pj * 8);
+      const x0 = Math.min(bx, bx + 8 * G.TILE_M) - 100, x1 = Math.max(bx, bx + 8 * G.TILE_M) + 100;
+      const y0 = Math.min(by, by + 8 * G.TILE_M) - 100, y1 = Math.max(by, by + 8 * G.TILE_M) + 100;
+      const near = (f) => f.row.pts.some((p) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1);
+      const all = feats.concat(maskAll.filter(near));
+      const rows = (kind) => all.filter((f) => f.kind === kind).map((f) => f.row);
+      relief = maskReliefRasters(new Map(want.filter((k) => terrain.has(k)).map((k) => [k, terrain.get(k)])), maskSegments({ roads: rows('roads'), rails: rows('rails'), water: rows('water') }), stats.reliefMask || (stats.reliefMask = {}), terrainKeys || (terrainKeys = new Set(terrain.keys())));
+    }
     for (const k of want) {
       const t = tiles.get(k);
       if (cityKeys.has(k)) {
