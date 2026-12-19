@@ -44,24 +44,30 @@ ok(DF.terrainChoice(true, { terrainRelief: false }) === true && DF.terrainChoice
 }
 
 // ------------------------------------------------------------------ the mask
-// a raster of 20 x 20 cells of 10 m with 3 m of relief everywhere, a bridge along y = 100 and a pond in the corner
-const cell = 10, w = 20, h = 20;
+// a raster of 40 x 40 cells of 10 m with 3 m of relief everywhere, a bridge along y = 300 and a pond in the corner
+const cell = 10, w = 40, h = 40;
 const raster = () => T.encodeTerrainRaster({ x0: 0, y0: 0, cell, w, h, values: new Array(w * h).fill(3) });
-const bridge = { pts: [[0, 100], [200, 100]], z: [0.5, 0.5], bridge: true, width: 8 };
+const bridge = { pts: [[0, 300], [150, 300]], z: [0.5, 0.5], bridge: true, width: 8 };
 const street = { pts: [[0, 30], [200, 30]], z: [0, 0], width: 6 };
-const pond = { pts: [[150, 150], [200, 150], [200, 200], [150, 200], [150, 150]] };
+const pond = { pts: [[350, 350], [400, 350], [400, 400], [350, 400], [350, 350]] };
 const segs = RM.maskSegments({ roads: [bridge, street], water: [pond] });
 ok(segs.length === 1 + 1 + 1 + 4 && segs.filter((q) => q.keep).length === 1, 'a bridge, the water and its edges are pieces; a street without a profile keeps the relief under it', segs.length);
 const st = {};
 const masked = RM.maskReliefRasters(new Map([['k', raster()]]), segs, st);
 const F = new T.TerrainField();
 F.add('k', masked.get('k'));
-ok(F.at(100, 100) === 0 && F.at(100, 112) === 0, 'flat on and next to the bridge', `${F.at(100, 100)} ${F.at(100, 112)}`);
+ok(F.at(100, 300) === 0 && F.at(100, 312) === 0, 'flat on and next to the bridge', `${F.at(100, 300)} ${F.at(100, 312)}`);
 ok(Math.abs(F.at(55, 25) - 3) < 1e-6, 'the full relief away from it (the street without a profile follows the relief)', F.at(55, 25));
-const mid = F.at(100, 100 - 4 - 12 - 24);
+const mid = F.at(100, 300 - 4 - 12 - 24);
 ok(mid > 0.3 && mid < 2.7, 'a soft slope in between', mid);
-ok(F.at(175, 175) === 0 && F.at(145, 175) < 3, 'the water lies at its level and the bank rises from it', `${F.at(175, 175)} ${F.at(145, 175)}`);
-ok(F.at(120, 175) === 3 || Math.abs(F.at(120, 175) - 3) < 1e-6, 'the relief is back a few cells from the water', F.at(120, 175));
+{
+  // the slope away from a structure is at most GRADE (5 %): a road along the edge of the mask gets no ramp to jump from
+  let worst = 0;
+  for (let y = 300; y >= 150; y -= 2) worst = Math.max(worst, Math.abs(F.at(100, y - 2) - F.at(100, y)) / 2);
+  ok(worst <= RM.MASK.GRADE + 0.005 && Math.abs(F.at(100, 150) - 3) < 1e-6, 'the relief rises from a structure at most 5 % and is back in full further on', `${worst.toFixed(3)} ${F.at(100, 150)}`);
+}
+ok(F.at(375, 375) === 0 && F.at(345, 375) < 3, 'the water lies at its level and the bank rises from it', `${F.at(375, 375)} ${F.at(345, 375)}`);
+ok(Math.abs(F.at(320, 375) - 3) < 1e-6, 'the relief is back a few cells from the water', F.at(320, 375));
 {
   // a dyke road beside the water keeps its relief (it does not dip to the water); the bank beside it does
   const dyke = { pts: [[100, 0], [100, 200]], z: [0, 0], width: 6 };
@@ -82,18 +88,18 @@ const again = RM.maskReliefRasters(new Map([['k', raster()]]), RM.maskSegments({
 }
 ok(Buffer.from(again.get('k').data).equals(Buffer.from(masked.get('k').data)), 'deterministic: the same tiles give the same relief (every player sees the same)');
 let finite = true;
-for (let x = -5; x <= 205; x += 7) for (let y = -5; y <= 205; y += 7) if (!Number.isFinite(F.at(x, y))) finite = false;
+for (let x = -5; x <= 405; x += 7) for (let y = -5; y <= 405; y += 7) if (!Number.isFinite(F.at(x, y))) finite = false;
 ok(finite, 'no NaN in the masked field');
 
 // ------------------------------------------------------------------ a tile world with the standard relief
 {
   const road = (gid, y, extra = {}) => ({ gid, pts: [[10, y], [60, y], [110, y]], cat: 'normal', type: 'residential', width: 6, lanes: 2, ...extra });
-  const rows = () => [road(0, 30), road(1, 100, { bridge: true })];
+  const rows = () => [road(0, 30), road(1, 300, { bridge: true })];
   const heights = [{ gid: 1, z: [0, 2, 0], st: [1, 1], ly: [1, 1], pnet: 0, zt: [0, -1, 0], stt: [1, 1] }];
   const mk = (meta, withRaster, terrain) => {
     const sections = [{ type: G.SECTION.ROADS, rows: rows() }, { type: G.SECTION.HEIGHTS, rows: structuredClone(heights) }];
     if (withRaster) sections.push({ type: G.SECTION.RASTER, raster: masked.get('k') });
-    const global = { sections: [{ type: G.SECTION.META, json: { counts: { roads: 2 }, meta: { bounds: [-50, -50, 250, 250] }, ...meta } }] };
+    const global = { sections: [{ type: G.SECTION.META, json: { counts: { roads: 2 }, meta: { bounds: [-50, -50, 450, 450] }, ...meta } }] };
     return TW.TileWorld.fromTiles(global, [{ i: 0, j: 0, sections }], { terrain });
   };
   const std = mk({ reliefMask: 1 }, true, 'auto');
@@ -101,9 +107,9 @@ ok(finite, 'no NaN in the masked field');
   ok(JSON.stringify(std.roads[1].z) === '[0,2,0]', 'its bridge keeps the flat profile (not zt)', JSON.stringify(std.roads[1].z));
   const g = std.groundHeightAt(60, 30, 0);
   ok(Math.abs(g - std.terrainAt(60, 30)) < 0.05 && g > 2, 'the street without a profile lies on the relief', g);
-  const b = std.groundHeightAt(60, 100, 2.5);
+  const b = std.groundHeightAt(60, 300, 2.5);
   ok(Math.abs(b - 2) < 0.3, 'the bridge stands at its flat height (the relief under it is 0)', b);
-  const t75 = std.terrainAt(60, 66), g75 = std.groundHeightAt(60, 66, 0);
+  const t75 = std.terrainAt(60, 255), g75 = std.groundHeightAt(60, 255, 0);
   ok(t75 > 0.3 && Math.abs(g75 - t75) < 0.05, 'asked at 0 beside a structure, the ground is the relief (a prop stands on it, not in it)', `${g75} vs ${t75}`);
   const old = mk({}, true, 'auto');
   ok(old.terrainOn === false && old.groundHeightAt(60, 30, 0) === 0, 'an older world stays flat by default');
@@ -113,7 +119,7 @@ ok(finite, 'no NaN in the masked field');
   const noAhnForced = mk({}, false, true);
   ok(noAhn.groundHeightAt(60, 30, 0) === 0 && noAhnForced.groundHeightAt(60, 30, 0) === 0 && noAhnForced.terrain.size === 0, 'without AHN data (no raster) everything stays flat, also forced');
   let nan = false;
-  for (let x = 0; x <= 200; x += 9) for (let y = 0; y <= 200; y += 9) { const z = std.groundHeightAt(x, y, 1); if (!Number.isFinite(z)) nan = true; }
+  for (let x = 0; x <= 400; x += 9) for (let y = 0; y <= 400; y += 9) { const z = std.groundHeightAt(x, y, 1); if (!Number.isFinite(z)) nan = true; }
   ok(!nan, 'no NaN in the height query of the standard world');
 }
 

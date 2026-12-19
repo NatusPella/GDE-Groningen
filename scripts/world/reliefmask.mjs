@@ -4,9 +4,12 @@
 // opgelost (het tweede profiel zt bleef bij knopen van dekken met een andere basis haperen), en ligt het water op zijn vaste peil met
 // een oever die van het water weg omhoog loopt (geen badkuip, geen kier tussen water en grond).
 //   - een kunstwerk: elk stuk weg of spoor met een profiel dat ergens van 0 afwijkt, en elke brug of tunnel: tot STRUCT_IN m buiten
-//     de halve breedte vlak, daarna zacht (smoothstep) tot het volle reliëf op STRUCT_OUT m;
-//   - de rand naar een tegel zonder AHN-raster (een gat in de data, zoals de stadstegel 234_584): vol reliëf tot EDGE_OUT m van de
-//     rand, daar zacht naar 0, de hoogte die het veld buiten een raster geeft (anders een klif op de tegelgrens);
+//     de halve breedte vlak, daarna stijgt het reliëf met hooguit GRADE (5 %, de eerste RAMP m zacht ingezet, zacht afgerond waar het
+//     het volle reliëf raakt): een dijk van 5 m staat zo pas 110 m van een viaduct op hoogte, en een weg die daar langs de rand van
+//     het masker loopt, krijgt geen helling waar een auto op 30 m/s van loskomt (de A28 bij -23,2283 en de Europaweg sprongen bij
+//     een smoothstep over 48 m); voorbij STRUCT_OUT m geldt geen grens meer;
+//   - de rand naar een tegel zonder AHN-raster (een gat in de data, zoals de stadstegel 234_584): naar de rand toe zakt het reliëf met
+//     hooguit GRADE naar 0, de hoogte die het veld buiten een raster geeft (anders een klif op de tegelgrens);
 //   - perrons en overwegen: vlak tot FLAT_IN m, vol reliëf op FLAT_OUT m (een perron en een overweg liggen vlak, zoals in het echt);
 //   - water: in het water vlak (anders stond je midden in een meer op een onzichtbare grond), vanaf de randen van de waterveelhoeken
 //     vlak tot WATER_IN m, vol reliëf op WATER_OUT m; behalve onder een weg of pad op het reliëf (tot KEEP_PAD m naast de rand): een
@@ -14,7 +17,7 @@
 // Zuiver en deterministisch (alleen de tegeldata): iedere speler, ook bij Samen spelen, ziet hetzelfde reliëf.
 import { decodeTerrainRaster, encodeTerrainRaster } from '../../game/js/terrainraster.js';
 
-export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 60, WATER_IN: 1, WATER_OUT: 12, FLAT_IN: 8, FLAT_OUT: 40, KEEP_PAD: 3, EDGE_OUT: 60, PROFILE_MIN: 0.02 });
+export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 252, GRADE: 0.05, RAMP: 30, SOFT: 1.5, WATER_IN: 1, WATER_OUT: 12, FLAT_IN: 8, FLAT_OUT: 40, KEEP_PAD: 3, PROFILE_MIN: 0.02 });
 const BUCKET = 64;
 
 const profiled = (z, i) => Math.abs(z[i] || 0) >= MASK.PROFILE_MIN;
@@ -29,7 +32,7 @@ export function maskSegments({ roads = [], rails = [], water = [], perrons = [],
     const hw = (Number(r.width) || (r.cat === 'rail' || rails.includes(r) ? 4 : 6)) / 2;
     const any = deck || (z && z.some((v) => Math.abs(v) >= MASK.PROFILE_MIN));
     for (let i = 0; i + 1 < r.pts.length; i++) {
-      if (any && (deck || profiled(z, i) || profiled(z, i + 1))) out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw, in: MASK.STRUCT_IN, out: MASK.STRUCT_OUT });
+      if (any && (deck || profiled(z, i) || profiled(z, i + 1))) out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw, in: MASK.STRUCT_IN, out: MASK.STRUCT_OUT, cap: true });
       // a road or track on the relief keeps it under itself, also beside the water (a dyke road along a canal does not dip to the water)
       else out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw: hw + MASK.KEEP_PAD, in: 0, out: 0, keep: true });
     }
@@ -112,28 +115,40 @@ export function wetCells(R, polys) {
 }
 
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+// the highest relief at d m beyond the flat part: GRADE per m, the first RAMP m eased in (no kink at the foot)
+export const capAt = (d) => (d <= 0 ? 0 : d < MASK.RAMP ? (MASK.GRADE * d * d) / (2 * MASK.RAMP) : MASK.GRADE * (d - MASK.RAMP / 2));
+// a smooth min (no kink where the cap meets the relief)
+const smin = (a, b, k = MASK.SOFT) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - (h * h * k) / 4; };
 
 // The weight of the relief at (x, y): 0 on and next to a structure or the water, 1 away from them
 export function maskWeight(index, x, y) {
   const l = index.get(Math.floor(x / BUCKET) * 100003 + Math.floor(y / BUCKET));
   if (!l) return 1;
-  let w = 1, ww = 1, keep = false;
+  return maskAt(index, x, y).w;
+}
+
+// { w, cap } at (x, y): the weight of the relief (perrons, crossings, water edges) and the highest relief the structures allow there
+export function maskAt(index, x, y) {
+  const l = index.get(Math.floor(x / BUCKET) * 100003 + Math.floor(y / BUCKET));
+  if (!l) return { w: 1, cap: Infinity };
+  let w = 1, ww = 1, keep = false, cap = Infinity;
   for (const s of l) {
     const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy;
     const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / l2)) : 0;
     const d = Math.hypot(x - s.ax - dx * t, y - s.ay - dy * t) - s.hw;
     if (s.keep) { if (d <= 0) keep = true; continue; }
     if (d >= s.out) continue;
+    if (s.cap) { const c = capAt(d - s.in); if (c < cap) cap = c; continue; }
     const v = smooth((d - s.in) / (s.out - s.in));
-    if (s.water) { if (v < ww) ww = v; } else if (v < w) { w = v; if (w === 0) return 0; }
+    if (s.water) { if (v < ww) ww = v; } else if (v < w) w = v;
   }
-  return keep ? w : Math.min(w, ww);
+  return { w: keep ? w : Math.min(w, ww), cap };
 }
 
 // Relief rasters (tile key -> encoded raster) with the mask applied: the same cells, a new Map. `stats` counts the cells that were lowered.
-// The weight at (x, y) in the raster with key 'i_j' (RD km of its corner, gdt.js: i grows east, j north = world y down) towards the
-// tiles round it that have no raster in `all` (a Set of keys): 1 away from such an edge, 0 on it
-function edgeWeight(key, R, all, x, y) {
+// The highest relief at (x, y) in the raster with key 'i_j' (RD km of its corner, gdt.js: i grows east, j north = world y down) towards
+// the tiles round it that have no raster in `all` (a Set of keys): 0 on such an edge, rising with GRADE away from it
+function edgeCap(key, R, all, x, y) {
   const [i, j] = key.split('_').map(Number);
   if (!Number.isFinite(i) || !Number.isFinite(j)) return 1;
   const size = R.w * R.cell, x0 = R.x0, y0 = R.y0;
@@ -148,7 +163,7 @@ function edgeWeight(key, R, all, x, y) {
   if (missing(1, 1)) d = Math.min(d, Math.hypot(dE, dN));
   if (missing(-1, -1)) d = Math.min(d, Math.hypot(dW, dS));
   if (missing(1, -1)) d = Math.min(d, Math.hypot(dE, dS));
-  return d >= MASK.EDGE_OUT ? 1 : smooth(d / MASK.EDGE_OUT);
+  return capAt(d);
 }
 
 // `all`: the keys of every raster of the world (the neighbours a raster can lean on); without it no edge is faded
@@ -170,9 +185,12 @@ export function maskReliefRasters(rasters, segs, stats = null, all = null) {
       // two rasters either side of a tile edge meet there at the same weight and the mask leaves no step on the edge)
       const cx = i === 0 ? R.x0 : i === R.w - 1 ? R.x0 + R.w * R.cell : R.x0 + (i + 0.5) * R.cell;
       const cy = j === 0 ? R.y0 : j === R.h - 1 ? R.y0 + R.h * R.cell : R.y0 + (j + 0.5) * R.cell;
-      const w = maskWeight(index, cx, cy) * (all ? edgeWeight(k, R, all, cx, cy) : 1);
-      if (w < 1) lowered++;
-      values[j * R.w + i] = v * w;
+      const m = maskAt(index, cx, cy);
+      const cap = Math.min(m.cap, all ? edgeCap(k, R, all, cx, cy) : Infinity);
+      let z = v * m.w;
+      if (cap < z + MASK.SOFT) z = Math.max(0, smin(z, cap));
+      if (z < v) lowered++;
+      values[j * R.w + i] = z;
     }
     out.set(k, encodeTerrainRaster({ x0: R.x0, y0: R.y0, cell: R.cell, w: R.w, h: R.h, values }));
   }
