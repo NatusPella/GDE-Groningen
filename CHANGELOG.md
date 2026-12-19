@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bourtange en de Vismarkt (#1221): een ring van voetpaden zonder hoogtedata wordt een aarden wal op volle hoogte (met oprit aan de uiteinden), en de Vismarkt in Groningen is het derde monumentgebied (klinkers, historische gevels, geen auto's op het plein, fietsen mogen); nog niet bekeken, de ringafstanden komen uit de bolwerkpunten van de test.
 - Liftportaal (#1306, #1408): de deuren van de twee liften in de gang van de thuisflat schuiven met de liftrit (dicht, rijden, ding, open), het display boven de lift telt mee en lift B komt als je bij het belpaneel staat; per speler en lokaal (nog niet in beeld bekeken).
 - Deurplaatjes en belpaneel (#1306, #1402): de buren in de gang hebben een naamplaatje en het belpaneel bij de voordeur toont alle deuren van de toren met je eigen deur gemarkeerd; alle namen zijn verzonnen (nog niet in beeld bekeken).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
