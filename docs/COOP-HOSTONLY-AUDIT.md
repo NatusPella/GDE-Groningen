@@ -16,7 +16,7 @@ Elke bevinding heeft een issue (`bug`, `impact-hoog`) met de overdracht aan de p
 | Veilig huis en thuis | de deur, kamer, slapen, kleren, voertuigen, onderduiken (safehuis, thuis); inbreken sluit hierop aan (#1401) | #1561 |
 | Gesprekken | praten met voorbijgangers en personages (regel `gesprekken` = nee) | #1562 |
 | Reizen en toestellen | de E bij een halte (`fasttravel.js`), kaartteleport (`mapview.js`), vluchtdienst, vaardienst, vliegschool, hogelandrit | #1563 |
-| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen: opgelost in golf11 (`GAST_ACTIVITEITEN`, `hostonly_gelijk_test.mjs`); foodtruck (deels). Kermis, drift, waterski, racers, fierljep, koe, skûtsje en heli staan in het register op werkt (golf2 p22a en p22b) | #1564 |
+| Activiteiten en minigames | geheimen, wandeling, snackketen, evenementen: opgelost in golf11 (`GAST_ACTIVITEITEN`, `hostonly_gelijk_test.mjs`); foodtruck (opgelost in v077-s-host2: een gast doet zijn eigen dienst, `fjordgast.js`). Kermis, drift, waterski, racers, fierljep, koe, skûtsje en heli staan in het register op werkt (golf2 p22a en p22b) | #1564 |
 | Kermis, drift, waterski, hogelandrit | opgelost: kermis, drift en waterski werken per speler (register werkt); botsauto's en eigen voertuigen met physics in de wereld van wie het spel opende waren de oorzaak (#1564, #1559) | #1581 |
 | Racers (De Fjord) | opgelost (golf2 p22a): een eigen wagen per speler, test `scripts/coop/racers_gast_tcp_test.mjs` | #1582 |
 | Fierljeppen en koe-uitdaging | opgelost (golf2 p22b): de hub draait per speler (`gastTick`), zie COOP-GAST.md | #1583 |
@@ -46,7 +46,6 @@ Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcon
 | activiteit | safehuis | deels (lokaal) |
 | activiteit | thuis | deels (lokaal) |
 | minigame | duif | deels |
-| minigame | pg_foodtruck | deels |
 | missie | boat | deels |
 | missie | stunt | deels |
 | regel | bijbanen | deels |
@@ -58,7 +57,7 @@ Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcon
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 122 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (185 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (186 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 
