@@ -1,4 +1,5 @@
 import { devWarn } from './devwarn.js';
+import { passantHaak } from './passanthulp.js'; // #1679
 import { ademWaarschuwing, duikHudModel, duikGeluiden, makeDuikTikker } from './duikstatus.js'; // #1637, #1689
 import { simHudTik } from './simhud.js'; // de ademmeter staat in de gedeelde strook (#1689)
 import { startLocked } from './startlock.js';
@@ -860,6 +861,7 @@ export class Player {
       this.x += nx * overlap * 0.5; this.y += ny * overlap * 0.5;
       [p.x, p.y] = resolveWalker(p.x - nx * overlap * 0.5, p.y - ny * overlap * 0.5, p.radius || 0.35, map);
       this.shoveX += nx * 6 * dt; this.shoveY += ny * 6 * dt;
+      if (i >= 0 && passantHaak.duw) passantHaak.duw(world, this, p, Math.hypot(this.vx, this.vy)); // #1679: hard tegen een passant op is duwen
     }
     const sh = Math.hypot(this.shoveX, this.shoveY);
     if (sh > MAX_SHOVE) { this.shoveX *= MAX_SHOVE / sh; this.shoveY *= MAX_SHOVE / sh; }

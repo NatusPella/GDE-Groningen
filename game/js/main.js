@@ -257,6 +257,7 @@ import { registerSponsorPanden, linkCareer } from './sponsorpanden.js'; // spons
 import { installBezitInterior } from './bezitinterior.js'; // het beheer van je eigen pand aan de toonbank (#1102)
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryStraatHandeling } from './streetactionlive.js'; // #1681
+import { tryHelpPassant } from './passanthulplive.js'; // #1679
 import { SIT_KIND, SIT_KIND_STAND } from './sitplay.js'; // zitten op stoelen, banken en bankjes (#1400)
 import { tryControle, updateControle } from './kaartjescontrole.js';
 import { registerActivityKind, initActivityKinds, interactActivityKinds, tickActivityKinds, tickActivityKindsGast } from './activityhub.js';
@@ -383,6 +384,7 @@ registerActivityKind(BEPPE_KIND); // het eerbetoonbankje aan de westgrens (#832)
 registerActivityKind(INTERIOR_KIND); // panden die je te voet kunt betreden: winkels, cafés, huizen, kerken ... (#1150)
 registerActivityKind({ id: 'aaien', slot: 'uitje', interact: tryAaien, tickPhase: 'world', tick: updateAaien });
 registerActivityKind({ id: 'straathandeling', slot: 'uitje', interact: tryStraatHandeling }); // #1681
+registerActivityKind({ id: 'passanthulp', slot: 'uitje', interact: tryHelpPassant }); // #1679: een gevallen voetganger overeind helpen
 registerActivityKind(SIT_KIND_STAND); // opstaan gaat vóór elke andere E-handeling (#1400)
 registerActivityKind(SIT_KIND); // gaan zitten, na de winkels en voertuigen
 registerActivityKind({ id: 'kaartjes', slot: 'uitje', interact: tryControle, tickPhase: 'world', tick: updateControle });
