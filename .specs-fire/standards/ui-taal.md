@@ -343,6 +343,10 @@ Touch (F4o): een touchknop die in de situatie van dat moment niets doet (bijvoor
 in plaats van grijs of zonder reactie. De touch-radio volgt dezelfde regel als N: lokaal per speler; in een gedeeld voertuig kiest de
 bestuurder de zender en volgt de passagier.
 
+## Samen spelen vanuit het hoofdmenu: Serverbrowser, dan savegame (19-12)
+
+Samen spelen opent in het hoofdmenu één scherm, de **Serverbrowser** (`serverbrowserui.js`, regels in `serverbrowser.js`): de lijst met openbare sessies (naam, spelers, versie, leeftijd; ververst elke 4 s en met Vernieuwen), **Hosten** (naam, Openbaar standaard uit, aantal spelers) en **Aansluiten met een code** (één veld; plakken mag; een fout zegt wat er mis is). Pas daarna volgt **Kies savegame** (`kiesSamenSpel`): de host kiest de wereld, een gast zijn eigen spel; een nieuw spel krijgt de moeilijkheids- en startwoningkaart. Terug gaat één stap terug. Er staat geen tweede keuzescherm (het oude Een spel openen / Meedoen is weg). Alles Nederlands, toetsenbord, muis en controller, geen IP-adres of wachtwoord in een regel. Het ontwerp met de afgewezen alternatieven staat in [docs/COOP-LOBBY-FLOW.md](../../docs/COOP-LOBBY-FLOW.md).
+
 ## Spelerlijst: stemmen om iemand te verwijderen (ADR 0069, 13-12)
 
 Kicken is geen hostrecht maar een stemming van de andere spelers, en de UI zegt dat ook. In de spelerlijst (Spel > Samen spelen > Spelers) staat bij elke andere speler de knop **Stem om te verwijderen** (nooit "Kick", "Uit het spel zetten" of "host"); de knop is voor iedereen hetzelfde, ook voor wie het spel opende, en hij ontbreekt bij jezelf. Het bevestigingsscherm heet "Stemming starten om <naam> te verwijderen?", met de veilige keuze eerst ("Nee, laat hem") en het vasthouden van 600 ms voor "Houd vast om de stemming te starten" (`spelbevestig.js`); de tekst zegt wat hij verliest (de sessie; hij speelt weer zijn eigen spel) en wat blijft (zijn geld, voortgang en eigen spel), en dat de anderen stemmen.
