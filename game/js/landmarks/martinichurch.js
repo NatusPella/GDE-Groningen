@@ -1,9 +1,21 @@
 import { HC, G_PLAIN, G_BRICK, G_METAL, windowWall, rectBox, wallFrame, windowPane, pinnacle, cornice, courses, farBlock, balustrade } from './herokit.js';
 
 // Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal
-// apse, tall pointed windows with mullions between stepped buttresses, a copper spirelet (flèche) over the crossing, and the west
+// apse, tall pointed windows with mullions between stepped buttresses, and the west
 // front with a big pointed window. The tower is the Martinitoren next door (not part of this model).
-export const MARTINIKERK = { id: 'martinikerk', realH: 40 };
+// Photos and street views (docs/HERO-VERGELIJK-19-12.md): the roof ridge of the choir is about 29 m (estimated from the Martinitoren next to it; the
+// earlier 40 m included a copper flèche over the crossing that the real church does not have), and every bay of the side walls ends in a pointed gable.
+export const MARTINIKERK = { id: 'martinikerk', realH: 29 };
+
+// a row of pointed gables (one per bay) in front of the roof slope along a side wall: brick triangles with a stone coping line
+function gableBays(B, F, eave, h, pitch) {
+  const cols = Math.max(1, Math.round(F.len / pitch)), span = F.len / cols;
+  for (let c = 0; c < cols; c++) {
+    const a0 = c * span + 0.55, a1 = (c + 1) * span - 0.55, am = (a0 + a1) / 2;
+    B.ext([[a0, eave - 0.3], [a1, eave - 0.3], [am, eave + h]], F, -0.6, 0.0, HC.brick, G_BRICK, 0.05);
+    if (B.hero) { B.ext([[a0 + 0.35, eave + 0.1], [a1 - 0.35, eave + 0.1], [am, eave + h - 0.9]], F, 0.0, 0.06, HC.glass, 2); B.fbox(F, a0 - 0.1, a1 + 0.1, eave - 0.3, eave + 0.05, -0.5, 0.12, HC.stone, G_PLAIN, 0.03); }
+  }
+}
 
 const at2 = (F, a, d) => [F.o[0] + F.u[0] * a + F.n[0] * d, F.o[2] + F.u[2] * a + F.n[2] * d];
 export function buttresses(B, F, y0, y1, span, d = 0.9, color = HC.brick) {
@@ -42,7 +54,7 @@ export function* sideWall(B, F, y0, y1, glassH, pitch) {
 }
 
 export function* buildMartinikerk(B, P) {
-  const L = P.len, W = P.wid, k = P.h / 40;
+  const L = P.len, W = P.wid, k = P.h / 30.5;
   const xt = -L / 2 + L * 0.5, tw = Math.min(11, L * 0.14);
   const Wn = W * 0.74, Wc = W * 0.6, Rc = Wc / 2;
   const eaveN = 16 * k, eaveC = 20 * k;
@@ -52,6 +64,7 @@ export function* buildMartinikerk(B, P) {
   for (const s of [-1, 1]) {
     const F = wallFrame(nx0, s * Wn / 2, nx1, s * Wn / 2, [0, 0]);
     yield* sideWall(B, F, 0.9, eaveN, 11.5 * k, 6.3);
+    gableBays(B, F, eaveN, 6.5 * k, 6.3);
   }
   // west front: closed brick gable with a big pointed window and a stepped crest
   const Fw = wallFrame(nx0, -Wn / 2 + 0.7, nx0, Wn / 2 - 0.7, [0, 0]);
@@ -79,6 +92,7 @@ export function* buildMartinikerk(B, P) {
   for (const s of [-1, 1]) {
     const F = wallFrame(cx0, s * Wc / 2, cx1 - ap, s * Wc / 2, [0, 0]);
     yield* sideWall(B, F, 0.95, eaveC, 15 * k, 6.3);
+    gableBays(B, F, eaveC, 6.5 * k, 6.3);
   }
   B.gable(cx0, cx1, -Wc / 2, Wc / 2, eaveC, 10.5 * k, HC.slate, { over: 0.35, ribStep: 0.4 });
   // apse: seven faces of a polygon round the east end, with windows
@@ -95,13 +109,6 @@ export function* buildMartinikerk(B, P) {
   }
   B.frus(cx1, eaveC, 0, Rc / Math.cos(Math.PI / n) + 0.5, 0.4, 9.5 * k, n, HC.slate, G_PLAIN, Math.PI / n, 0.04);
   yield;
-  // flèche over the crossing: an eight-sided copper spirelet on a lead base
-  const fy = eaveN + 6.6 * k, sp = P.h - (fy + 2.4) - 1.5;
-  B.frus(xt, fy, 0, 3.4, 2.6, 2.4, B.sides(8), HC.lead, G_METAL, Math.PI / 8);
-  B.frus(xt, fy + 2.4, 0, 2.5, 0.35, sp, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);
-  B.frus(xt, fy + 2.4 + sp, 0, 0.5, 0.5, 0.5, 8, HC.gold, G_METAL);
-  B.frus(xt, fy + 2.9 + sp, 0, 0.08, 0, 1.0, 6, HC.gold, G_METAL);
-  if (B.hero) for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + (i / 8) * Math.PI * 2; pinnacle(B, xt + Math.cos(a) * 2.7, Math.sin(a) * 2.7, fy, 2.2, 0.28); }
   // pinnacles on the west gable and buttress tops
   if (B.hero) for (const s of [-1, 1]) pinnacle(B, nx0 + 0.5, s * (Wn / 2 - 0.3), eaveN + 0.2, 3.6, 0.45);
   yield;
