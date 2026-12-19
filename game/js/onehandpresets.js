@@ -17,8 +17,14 @@ export const ONE_HAND_PRESETS = {
     uitleg: 'Alles binnen bereik van de linkerhand: toeteren op {R}, sirene op {C}, schakelen op {B} en {V}, kus op {X}.',
     keys: [['h', 'r'], ['l', 'c'], ['.', 'b'], [',', 'v'], ['k', 'x']],
   },
+  // #1616: AZERTY-toetsenbord: lopen op Z Q S D (W en A wisselen met Z en Q, zodat de viertoetsenblok-vorm blijft).
+  azerty: {
+    label: 'AZERTY',
+    uitleg: 'Voor een AZERTY-toetsenbord: vooruit op Z en links op Q, zoals de vingers het gewend zijn.',
+    keys: [['w', 'z'], ['a', 'q']],
+  },
 };
-export const ONE_HAND_ORDER = ['rechts', 'links'];
+export const ONE_HAND_ORDER = ['rechts', 'links', 'azerty'];
 
 // Zet de voorinstelling op een bestaande indeling. Een onbekende naam laat de indeling zoals hij is.
 export function applyOneHandPreset(binds, name) {

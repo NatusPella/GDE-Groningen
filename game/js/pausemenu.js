@@ -2640,7 +2640,7 @@ function runAction(a) {
     root.querySelector('[data-reset-undo]').hidden = true;
     const b = root.querySelector('[data-action="reset"]');
     if (b) b.focus();
-  } else if (a === 'binds-preset-rechts' || a === 'binds-preset-links') {
+  } else if (a.startsWith('binds-preset-') && ONE_HAND_PRESETS[a.slice('binds-preset-'.length)]) {
     const naam = a.slice('binds-preset-'.length);
     setSetting('keyBinds', applyOneHandPreset(getSettings().keyBinds, naam));
     setBindMsg(`${ONE_HAND_PRESETS[naam].label}: ${ONE_HAND_PRESETS[naam].uitleg}`);

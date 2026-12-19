@@ -30,3 +30,12 @@ const pm = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 
 assert.match(pm, /binds-preset-\$\{n\}/, 'de knoppen staan in Besturing');
 assert.match(pm, /applyOneHandPreset\(getSettings\(\)\.keyBinds/, 'de knop past de voorinstelling toe');
 console.log('onehandpresets_test pausemenu OK');
+{
+  setKeyPlatform('desktop');
+  const az = applyOneHandPreset({}, 'azerty');
+  assert.equal(physicalKey(az, 'w'), 'z', 'azerty: vooruit op Z');
+  assert.equal(physicalKey(az, 'a'), 'q', 'azerty: links op Q');
+  assert.equal(physicalKey(az, 'z'), 'w', 'azerty: de oude Z-actie staat op W');
+  assert.equal(physicalKey(az, 'q'), 'a', 'azerty: achterom kijken staat op A');
+  console.log('onehandpresets_test azerty OK');
+}
