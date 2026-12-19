@@ -972,7 +972,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/heroregistry.js | 79 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/herosteden_core.js | 62 | Hero-steden: the generic ring building (docs/LANDMARKS-HERO-STEDEN.md). |
-| landmarks/herosteden_data.js | 155 | Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): de gekozen gebouwen buiten de stad Groningen met hun echte omtrek. |
+| landmarks/herosteden_data.js | 232 | Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): de gekozen gebouwen buiten de stad Groningen met hun echte omtrek. |
 | landmarks/herosteden_flats.js | 41 | Hero-steden, group "flats en torens" (docs/LANDMARKS-HERO-STEDEN.md): a residential tower (toren) and a long slab (strook) on the real outline: window bays, ... |
 | landmarks/herosteden_footprints.js | 4 | Hero-steden: the footprint rows in the shape of herofootprints.js (entry id, key, rectangle of the outline), for the tests and the gallery. |
 | landmarks/herosteden_hallen.js | 90 | Hero-steden, group "hallen en bedrijven" (docs/LANDMARKS-HERO-STEDEN.md): shopping centres, factories and warehouses, a hotel and sports centres on the real ... |

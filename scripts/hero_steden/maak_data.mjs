@@ -46,6 +46,7 @@ for (const s of sel) {
   const b3 = bag3.get(bagId);
   const hTag = parseFloat(t.height) || 0;
   const h = hTag || (b3 && b3.h50) || 0;
+  if (h < 3) { console.log('LAAT VALLEN (geen hoogte in OSM of 3D BAG)', s.slug); continue; }
   const bagArea = bagA.get(bagId) || 0, areaOf = Math.round(ringArea(loc));
   if (bagArea && Math.abs(areaOf - bagArea) / bagArea > 0.25) { console.log('LAAT VALLEN (omtrek is een deel van een groter BAG-pand)', s.slug, areaOf, bagArea); continue; }
   out.push({ slug: s.slug, naam: s.naam, plaats: s.plaats || nearestPlace(PLACES, bx.x, bx.y), cat: s.cat, arch: s.arch, kind: s.kind, osm: s.id, bag: t['ref:bag'] || '', x: r2(bx.x), y: r2(bx.y), len: r1(bx.len), wid: r1(bx.wid), angle: +bx.angle.toFixed(3),

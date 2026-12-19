@@ -991,15 +991,6 @@
   "kind": "factory"
  },
  {
-  "id": 286393106,
-  "slug": "industriemusselkanaal4",
-  "naam": "Bedrijfshal Musselkanaal 4",
-  "plaats": "Musselkanaal",
-  "cat": "industrie",
-  "arch": "fabriek",
-  "kind": "factory"
- },
- {
   "id": 286791840,
   "slug": "flatterapel1",
   "naam": "Woonflat Ter Apel 1",
@@ -1286,5 +1277,698 @@
   "cat": "industrie",
   "arch": "fabriek",
   "kind": "factory"
+ },
+ {
+  "id": 281078310,
+  "slug": "flatveendam1",
+  "naam": "Woonflat Veendam 1",
+  "plaats": "Veendam",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 280428040,
+  "slug": "industrieveendam8",
+  "naam": "Bedrijfshal Veendam 8",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 281084785,
+  "slug": "flatveendam2",
+  "naam": "Woonflat Veendam 2",
+  "plaats": "Veendam",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 193923766,
+  "slug": "zorgwinschoten1",
+  "naam": "Zorgcentrum Winschoten 1",
+  "plaats": "Winschoten",
+  "cat": "zorg",
+  "arch": "ziekenhuis",
+  "kind": "hospital"
+ },
+ {
+  "id": 280317267,
+  "slug": "industrieveendam9",
+  "naam": "Bedrijfshal Veendam 9",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 280312600,
+  "slug": "winkelveendam1",
+  "naam": "Winkelcentrum Veendam 1",
+  "plaats": "Veendam",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 280311075,
+  "slug": "industrieveendam10",
+  "naam": "Bedrijfshal Veendam 10",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278939450,
+  "slug": "flatdelfzijl3",
+  "naam": "Woonflat Delfzijl 3",
+  "plaats": "Delfzijl",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278903302,
+  "slug": "industriedelfzijl7",
+  "naam": "Bedrijfshal Delfzijl 7",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 281044893,
+  "slug": "industrieveendam12",
+  "naam": "Bedrijfshal Veendam 12",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 186581179,
+  "slug": "industrienieuweschans1",
+  "naam": "Bedrijfshal Nieuweschans 1",
+  "plaats": "Nieuweschans",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 279344433,
+  "slug": "flatappingedam1",
+  "naam": "Woonflat Appingedam 1",
+  "plaats": "Appingedam",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 195939014,
+  "slug": "industriewinschoten7",
+  "naam": "Bedrijfshal Winschoten 7",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295744123,
+  "slug": "flathoogezand6",
+  "naam": "Woonflat Hoogezand 6",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278681088,
+  "slug": "industrieleek5",
+  "naam": "Bedrijfshal Leek 5",
+  "plaats": "Leek",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 280312451,
+  "slug": "flatveendam3",
+  "naam": "Woonflat Veendam 3",
+  "plaats": "Veendam",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 279039623,
+  "slug": "industriemarum3",
+  "naam": "Bedrijfshal Marum 3",
+  "plaats": "Marum",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 191464920,
+  "slug": "industriescheemda2",
+  "naam": "Bedrijfshal Scheemda 2",
+  "plaats": "Scheemda",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 281044699,
+  "slug": "industrieveendam13",
+  "naam": "Bedrijfshal Veendam 13",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 864949972,
+  "slug": "schoolterapel1",
+  "naam": "School Ter Apel 1",
+  "plaats": "Ter Apel",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 270330994,
+  "slug": "flattenboer1",
+  "naam": "Woonflat Ten Boer 1",
+  "plaats": "Ten Boer",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286794403,
+  "slug": "flatterapel3",
+  "naam": "Woonflat Ter Apel 3",
+  "plaats": "Ter Apel",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 907324881,
+  "slug": "winkelwinschoten1",
+  "naam": "Winkelcentrum Winschoten 1",
+  "plaats": "Winschoten",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 268584184,
+  "slug": "industriehoogkerk2",
+  "naam": "Bedrijfshal Hoogkerk 2",
+  "plaats": "Hoogkerk",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295744147,
+  "slug": "flathoogezand7",
+  "naam": "Woonflat Hoogezand 7",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 270479632,
+  "slug": "flatbedum1",
+  "naam": "Woonflat Bedum 1",
+  "plaats": "Bedum",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278681140,
+  "slug": "sportleek1",
+  "naam": "Sportcentrum Leek 1",
+  "plaats": "Leek",
+  "cat": "sport",
+  "arch": "sporthal",
+  "kind": "sport"
+ },
+ {
+  "id": 286573686,
+  "slug": "flatstadskanaal3",
+  "naam": "Woonflat Stadskanaal 3",
+  "plaats": "Stadskanaal",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 279034557,
+  "slug": "industriemarum4",
+  "naam": "Bedrijfshal Marum 4",
+  "plaats": "Marum",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 411775246,
+  "slug": "schoolharen2",
+  "naam": "School Haren 2",
+  "plaats": "Haren",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 286790457,
+  "slug": "kantoorterapel5",
+  "naam": "Kantoorgebouw Ter Apel 5",
+  "plaats": "Ter Apel",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 864949973,
+  "slug": "schoolterapel2",
+  "naam": "School Ter Apel 2",
+  "plaats": "Ter Apel",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 286570409,
+  "slug": "winkelstadskanaal1",
+  "naam": "Winkelcentrum Stadskanaal 1",
+  "plaats": "Stadskanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 280316199,
+  "slug": "industriewildervank1",
+  "naam": "Bedrijfshal Wildervank 1",
+  "plaats": "Wildervank",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278683444,
+  "slug": "sportleek2",
+  "naam": "Sportcentrum Leek 2",
+  "plaats": "Leek",
+  "cat": "sport",
+  "arch": "sporthal",
+  "kind": "sport"
+ },
+ {
+  "id": 278939409,
+  "slug": "flatdelfzijl4",
+  "naam": "Woonflat Delfzijl 4",
+  "plaats": "Delfzijl",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286573097,
+  "slug": "winkelstadskanaal2",
+  "naam": "Winkelcentrum Stadskanaal 2",
+  "plaats": "Stadskanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 497341696,
+  "slug": "industriemuntendam1",
+  "naam": "Bedrijfshal Muntendam 1",
+  "plaats": "Muntendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 271235789,
+  "slug": "winkelwinsum1",
+  "naam": "Winkelcentrum Winsum 1",
+  "plaats": "Winsum",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 278639020,
+  "slug": "winkelleek1",
+  "naam": "Winkelcentrum Leek 1",
+  "plaats": "Leek",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 191464928,
+  "slug": "industriescheemda3",
+  "naam": "Bedrijfshal Scheemda 3",
+  "plaats": "Scheemda",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295914357,
+  "slug": "flathoogezand8",
+  "naam": "Woonflat Hoogezand 8",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295744149,
+  "slug": "flathoogezand9",
+  "naam": "Woonflat Hoogezand 9",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278289628,
+  "slug": "flatuithuizen1",
+  "naam": "Woonflat Uithuizen 1",
+  "plaats": "Uithuizen",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278902378,
+  "slug": "industriedelfzijl8",
+  "naam": "Bedrijfshal Delfzijl 8",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 270330917,
+  "slug": "flattenboer2",
+  "naam": "Woonflat Ten Boer 2",
+  "plaats": "Ten Boer",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286679039,
+  "slug": "flatmusselkanaal2",
+  "naam": "Woonflat Musselkanaal 2",
+  "plaats": "Musselkanaal",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286679538,
+  "slug": "winkelmusselkanaal1",
+  "naam": "Winkelcentrum Musselkanaal 1",
+  "plaats": "Musselkanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 295865750,
+  "slug": "kantoorhoogezand2",
+  "naam": "Kantoorgebouw Hoogezand 2",
+  "plaats": "Hoogezand",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 194664731,
+  "slug": "flatwinschoten2",
+  "naam": "Woonflat Winschoten 2",
+  "plaats": "Winschoten",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 280311436,
+  "slug": "industriewildervank2",
+  "naam": "Bedrijfshal Wildervank 2",
+  "plaats": "Wildervank",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286791331,
+  "slug": "flatterapel4",
+  "naam": "Woonflat Ter Apel 4",
+  "plaats": "Ter Apel",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286570457,
+  "slug": "flatstadskanaal4",
+  "naam": "Woonflat Stadskanaal 4",
+  "plaats": "Stadskanaal",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278878777,
+  "slug": "industrieoldehove1",
+  "naam": "Bedrijfshal Oldehove 1",
+  "plaats": "Oldehove",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 279043788,
+  "slug": "industriemarum5",
+  "naam": "Bedrijfshal Marum 5",
+  "plaats": "Marum",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286622175,
+  "slug": "winkelstadskanaal3",
+  "naam": "Winkelcentrum Stadskanaal 3",
+  "plaats": "Stadskanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 286570359,
+  "slug": "winkelstadskanaal4",
+  "naam": "Winkelcentrum Stadskanaal 4",
+  "plaats": "Stadskanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 279565397,
+  "slug": "industriehoogezand5",
+  "naam": "Bedrijfshal Hoogezand 5",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286794487,
+  "slug": "winkelterapel1",
+  "naam": "Winkelcentrum Ter Apel 1",
+  "plaats": "Ter Apel",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 286680310,
+  "slug": "winkelmusselkanaal2",
+  "naam": "Winkelcentrum Musselkanaal 2",
+  "plaats": "Musselkanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 279566649,
+  "slug": "industriehoogezand6",
+  "naam": "Bedrijfshal Hoogezand 6",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286791974,
+  "slug": "flatterapel5",
+  "naam": "Woonflat Ter Apel 5",
+  "plaats": "Ter Apel",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286570389,
+  "slug": "winkelstadskanaal5",
+  "naam": "Winkelcentrum Stadskanaal 5",
+  "plaats": "Stadskanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 268584158,
+  "slug": "industriehoogkerk3",
+  "naam": "Bedrijfshal Hoogkerk 3",
+  "plaats": "Hoogkerk",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278902182,
+  "slug": "industriedelfzijl9",
+  "naam": "Bedrijfshal Delfzijl 9",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 272606542,
+  "slug": "hotelmuntendam1",
+  "naam": "Hotel Muntendam 1",
+  "plaats": "Muntendam",
+  "cat": "hotel",
+  "arch": "hotel",
+  "kind": "hotel"
+ },
+ {
+  "id": 278662737,
+  "slug": "schoolleek3",
+  "naam": "School Leek 3",
+  "plaats": "Leek",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 456103507,
+  "slug": "schoolzuidhorn1",
+  "naam": "School Zuidhorn 1",
+  "plaats": "Zuidhorn",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 286679087,
+  "slug": "flatmusselkanaal3",
+  "naam": "Woonflat Musselkanaal 3",
+  "plaats": "Musselkanaal",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286791531,
+  "slug": "kantoorterapel6",
+  "naam": "Kantoorgebouw Ter Apel 6",
+  "plaats": "Ter Apel",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 276708705,
+  "slug": "flatharen4",
+  "naam": "Woonflat Haren 4",
+  "plaats": "Haren",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295865925,
+  "slug": "industriehoogezand7",
+  "naam": "Bedrijfshal Hoogezand 7",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295747644,
+  "slug": "flathoogezand10",
+  "naam": "Woonflat Hoogezand 10",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286570435,
+  "slug": "flatstadskanaal5",
+  "naam": "Woonflat Stadskanaal 5",
+  "plaats": "Stadskanaal",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295747641,
+  "slug": "flathoogezand11",
+  "naam": "Woonflat Hoogezand 11",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286622440,
+  "slug": "winkelstadskanaal6",
+  "naam": "Winkelcentrum Stadskanaal 6",
+  "plaats": "Stadskanaal",
+  "cat": "winkel",
+  "arch": "winkelcentrum",
+  "kind": "shop"
+ },
+ {
+  "id": 498299453,
+  "slug": "kantoorleek1",
+  "naam": "Kantoorgebouw Leek 1",
+  "plaats": "Leek",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
  }
 ]
