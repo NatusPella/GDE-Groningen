@@ -95,6 +95,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [HUD-TYPO-21-11.md](<HUD-TYPO-21-11.md>) | Typografische schaal van de HUD-kaarten: vijf rollen, audit van alle kaarten en wat de test bewaakt. |
 | [DIALECT-CONTROLE.md](<DIALECT-CONTROLE.md>) | Naslag. De regels staan in de canonieke spec [`.specs-fire/standards/ui-taal.md`](../.specs-fire/standards/… |
 | [EIGENAAR-ACTIELIJST.md](<EIGENAAR-ACTIELIJST.md>) | Eén blok per eigenaar-issue: wat de eigenaar doet, wat er in de repo klaarstaat en wat een agent niet mag of kan. |
+| [ELECTRON-RONDE-19-12.md](<ELECTRON-RONDE-19-12.md>) | Draaiboek voor de grote Electron-ronde aan het eind van de bouwgolf v0.77: staging, sloten, smoke en verhaaltest, spelbot, Samen spelen, perf-A/B, beelden, releasegate-volgorde en de afvinklijst van de squads (#1460). |
 | [FARMING-AUDIT-20-11.md](<FARMING-AUDIT-20-11.md>) | Werkdocument bij de feedback van de eigenaar: audit van de boerderij (schermen, HUD, kaart, wereld), het ontwerp van de lus en de veldstanden, wat er is gebouwd en wat niet (#985, #980). |
 | [FARMING-SPEELRONDE-20-11.md](<FARMING-SPEELRONDE-20-11.md>) | Verslag van een speelronde over de hele boerderijlus (beeldbank, 1280x720): wat is gefixt (water op de rijen, dubbele kaart, HUD-overlap, toestand per veld, pin ver uitgezoomd), wat niet en wat niet gezien is (#985, #980). |
 | [KEYS-AUDIT-20-11.md](<KEYS-AUDIT-20-11.md>) | Naslag (#1003, #985). Telling van toets-iconen, tekstkeycaps en zinnen met toetsnamen per scène, met toetsenbord en controller, en wat is omgezet. |

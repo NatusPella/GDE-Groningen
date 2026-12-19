@@ -18,6 +18,8 @@ export const VENSTERS = ['fatbikes', 'missiesamen', 'penaltyserie', 'duivenspot'
 /** De keuring zoals testbank.mjs hem na de run doet. Puur: alleen de events en de context. */
 export function keurRun({ suite, gasten = 1, E, ctx }) {
   const problems = [], notes = [];
+  // doorloop: de beoordeling is de analyse van scripts/qa/doorloop.mjs (tijdlijn, vastlopers, desyncs, wie zag wat), niet de testbankkeuring
+  if (suite === 'doorloop') return { problems, notes: ['doorloop: geen testbankkeuring; zie rapport.html van scripts/qa/doorloop.mjs'] };
   const H = (E && E.host) || [];
   const keuring = keurTestbank(suite, E, ctx);
   problems.push(...keuring.fouten);
