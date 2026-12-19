@@ -919,7 +919,7 @@ ${keyReuseHtml()}
       ${toggle('onboardingTips', 'Uitleg voor nieuwe spelers', 'Korte tips, elk één keer: je eerste bijbaan, geld en winkels, de kaart en Activiteiten')}
       ${toggle('uitlegIconen', 'Uitleg met iconen en animatie', 'Korte stappen met een toets of icoon en een kleine animatie in plaats van een lap tekst; uit is de oude tekstuitleg')}
       ${picker('qteStand', 'Quicktime-events', [['makkelijk', 'Makkelijk'], ['normaal', 'Normaal'], ['overslaan', 'Overslaan']], 'Makkelijk: langere tijd, minder drukken en een poging extra. Overslaan: het verhaal gaat meteen door. Per speler')}
-      ${picker('readingTime', 'Leestijd van uitleg', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['geen', 'Geen timer']], 'Hoe lang tip- en uitlegkaarten blijven staan; bij "geen timer" wacht een uitlegkaart op een klik of {ENTER}')}
+      ${picker('readingTime', 'Leestijd van uitleg', [['normaal', 'Normaal'], ['ruim', 'Ruim'], ['geen', 'Geen timer']], 'Hoe lang tip- en uitlegkaarten blijven staan; bij "geen timer" wacht een uitlegkaart op een klik of {ENTER}, en een regel in een scène zonder stem op {ENTER} of een tik (niet bij Samen spelen)')}
       ${picker('notifyLevel', 'Meldingen', [['veel', 'Veel'], ['normaal', 'Normaal'], ['weinig', 'Weinig'], ['belangrijk', 'Alleen belangrijk']], 'Hoeveel meldingen er tijdens het spelen in beeld komen; ze komen gespreid. Gevaar en politie komen altijd. Wat je mist staat in het logboek')}
       <div class="m-gh"><span>Terugkijken</span></div>
       <div class="m-li pm-row">${rowName('Tekstlog', 'De laatste uitleg en tips opnieuw lezen')}<button type="button" class="m-bg" data-card-log>Openen</button></div>
@@ -940,7 +940,7 @@ ${keyReuseHtml()}
       ${toggle('reduceFlash', 'Flitsen beperken', 'Geen witte schermflitsen in filmpjes en intro')}
       ${toggle('screenNarration', 'Schermnarratie', 'Leest statuswijzigingen voor via de schermlezer: doel, gezondheid, politie en plaatsnaam')}
       <div class="m-gh"><span>Hulp</span></div>
-      ${picker('tikStand', 'Tikken in plaats van ingedrukt houden', [['uit', 'Uit'], ['rennen', 'Rennen'], ['richten', 'Richten'], ['beide', 'Rennen en richten']], 'Eén tik zet het aan, een tweede tik uit; alleen te voet. Rennen komt ook los als je stilstaat')}
+      ${picker('tikStand', 'Tikken in plaats van ingedrukt houden', [['uit', 'Uit'], ['rennen', 'Rennen'], ['richten', 'Richten'], ['beide', 'Rennen en richten'], ['bewegen', 'Lopen'], ['alles', 'Alles']], 'Eén tik zet het aan, een tweede tik uit; alleen te voet. Lopen houdt een looprichting vast (een tik op de tegenovergestelde toets stopt), Alles ook rennen, richten en sluipen. Rennen komt ook los als je stilstaat')}
       ${picker('helpTime', 'Meer tijd', [['uit', 'Uit'], ['ruimer', '+25%'], ['ruim', '+50%'], ['heel ruim', 'Dubbel']], 'Langere tijdslimieten en vensters in missies en timingspelletjes; Quicktime-events stel je in onder Hints & uitleg')}
       ${picker('helpDamage', 'Minder schade', [['normaal', 'Normaal'], ['minder', 'Minder'], ['veel minder', 'Veel minder']], 'Je eigen voertuig houdt meer over na een klap')}
       ${picker('helpGates', 'Ruimere vliegpoorten', [['normaal', 'Normaal'], ['ruimer', 'Ruimer'], ['ruim', 'Ruim']], 'Grotere ringen en een bredere hoogteband')}

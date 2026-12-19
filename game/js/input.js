@@ -2,7 +2,7 @@ import { blurForGameKey } from './spacegate.js';
 import { keyTranslation } from './controls.js';
 import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
-import { makeLatch, tapActions } from './holdlatch.js';
+import { makeLatch, makeDirLatch, tapActions } from './holdlatch.js';
 import { notePadArrow } from './inputdevice.js';
 import { lookAllowed } from './menugate.js';
 import { devWarn } from './devwarn.js';
@@ -73,7 +73,9 @@ export class Input {
     this.blocked = false; // samen spelen: de wereld loopt door achter een menu, de lokale invoer staat stil (main.js)
     this.stil = 0; // samen spelen: een gast speelt lokaal een activiteit (hengelen); zijn lichaam bij de host staat stil zolang dit > 0 (aftellend per beeld, coopgastlokaal.js)
     // tik in plaats van ingedrukt houden (holdlatch.js): rennen (Shift) en richten (rechtermuis) blijven na één tik aan; alleen te voet
-    this._tik = { rennen: false, richten: false };
+    this._tik = { rennen: false, richten: false, bewegen: false, handelingen: false };
+    this._lb = makeDirLatch(); // #1655: een looprichting blijft aan na een tik (tikstand bewegen of alles)
+    this._lc = makeLatch(); // #1655: sluipen (Ctrl) blijft aan na een tik (tikstand alles)
     this._lr = makeLatch();
     this._la = makeLatch();
     this.latchOk = null; // main.js: mag een tikstand blijven staan (te voet, geen menu of pauze)
@@ -219,8 +221,13 @@ export class Input {
   // niets. Buiten de te-voet-stand (voertuig, menu) en bij 'uit' blijft alles gewoon ingedrukt houden.
   _tikRennen() { return this._tik.rennen && this._voet; }
   _tikRichten() { return this._tik.richten && this._voet; }
-  _tikDruk(k) { if (k === 'shift' && this._tikRennen()) this._lr.press(); }
-  _tikWis() { this._lr.clear(); if (this._la.on) { this._la.clear(); this.mouse.rightDown = false; } }
+  _tikBewegen() { return this._tik.bewegen && this._voet; }
+  _tikDruk(k) {
+    if (k === 'shift' && this._tikRennen()) this._lr.press();
+    else if (k === 'control' && this._tik.handelingen && this._voet) this._lc.press();
+    else if (this._tikBewegen()) this._lb.press(k);
+  }
+  _tikWis() { this._lr.clear(); this._lb.clear(); this._lc.clear(); if (this._la.on) { this._la.clear(); this.mouse.rightDown = false; } }
   // de richtknop (muis, controller, aanraken): een tik is aan, een tweede tik uit
   setAim(down) {
     if (!this._tikRichten()) { if (this._la.on) this._la.clear(); this.mouse.rightDown = !!down; return; }
@@ -300,6 +307,8 @@ export class Input {
     if (this.stil > 0 && (k === ' ' || k === 'shift' || k === 'control')) return false;
     if (this.typing || this.blocked) return false;
     if (k === 'shift' && this._tikRennen()) return this._lr.on; // tikstand: het rennen blijft aan tot de volgende tik
+    if (k === 'control' && this._lc.on && this._voet) return true;
+    if (this._lb.size && this._lb.holds(k)) return true;
     return this.keys.has(k) || this.padKeys.has(k);
   }
   wasPressed(k) { return !this.typing && !this.blocked && this._justPressed.has(k); }
@@ -328,8 +337,9 @@ export class Input {
     const endNow = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const endDt = this._endAt != null ? Math.min(0.05, Math.max(0, (endNow - this._endAt) / 1000)) : 1 / 60;
     this._endAt = endNow;
-    if (this._lr.on || this._la.on || this._tik.rennen || this._tik.richten) {
+    if (this._lr.on || this._la.on || this._lb.size || this._lc.on || this._tik.rennen || this._tik.richten || this._tik.bewegen || this._tik.handelingen) {
       this._voet = this.latchOk ? !!this.latchOk() : true;
+      if (!this._voet) { this._lb.clear(); this._lc.clear(); }
       const [ax, ay] = this.axis();
       this._lr.step({ allowed: this._voet, moving: !!(ax || ay), idleReleases: true, dt: endDt });
       if (this._la.on && !this._voet) { this._la.clear(); this.mouse.rightDown = false; }

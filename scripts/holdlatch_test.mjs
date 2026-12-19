@@ -2,18 +2,31 @@
 //   node scripts/holdlatch_test.mjs
 // Pure logica (standen, schakelaar, stilstand) en de echte Input-klasse met een nagebootst window; schrijft nooit naar opslag.
 import assert from 'node:assert/strict';
-import { TAP_MODES, TAP_DEFAULT, cleanTap, tapActions, makeLatch, IDLE_FRAMES } from '../game/js/holdlatch.js';
+import { makeDirLatch, TAP_MODES, TAP_DEFAULT, cleanTap, tapActions, makeLatch, IDLE_FRAMES } from '../game/js/holdlatch.js';
 
 let n = 0;
 const ok = (c, naam) => { n++; assert.ok(c, naam); };
 
 // standen
-ok(TAP_DEFAULT === 'uit' && TAP_MODES.join() === 'uit,rennen,richten,beide', 'vier standen, standaard uit');
+ok(TAP_DEFAULT === 'uit' && TAP_MODES.join() === 'uit,rennen,richten,beide,bewegen,alles', 'zes standen, standaard uit');
 ok(cleanTap('kapot') === 'uit' && cleanTap(undefined) === 'uit' && cleanTap('beide') === 'beide', 'een onbekende stand valt terug op uit');
 ok(!tapActions('uit').rennen && !tapActions('uit').richten, 'uit neemt niets over');
 ok(tapActions('rennen').rennen && !tapActions('rennen').richten, 'rennen');
 ok(!tapActions('richten').rennen && tapActions('richten').richten, 'richten');
 ok(tapActions('beide').rennen && tapActions('beide').richten, 'beide');
+
+// #1655: lopen en handelingen
+ok(tapActions('bewegen').bewegen && !tapActions('bewegen').rennen && !tapActions('beide').bewegen, 'bewegen staat los van rennen en richten');
+ok(tapActions('alles').rennen && tapActions('alles').richten && tapActions('alles').bewegen && tapActions('alles').handelingen, 'alles neemt alles over');
+ok(!tapActions('beide').handelingen && !tapActions('uit').bewegen, 'uit en beide laten lopen en handelingen met rust');
+const d = makeDirLatch();
+d.press('w'); ok(d.holds('w') && !d.holds('s') && d.size === 1, 'een tik op W houdt vooruit vast');
+d.press('d'); ok(d.holds('w') && d.holds('d') && d.size === 2, 'schuin lopen: twee assen');
+d.press('arrowleft'); ok(!d.holds('d') && !d.holds('arrowleft'), 'een tik op de tegenovergestelde richting stopt alleen');
+d.press('w'); ok(!d.holds('w') && d.size === 0, 'een tweede tik op dezelfde richting zet uit');
+d.press('arrowup'); ok(d.holds('w') && d.holds('arrowup'), 'W en pijl omhoog delen een as');
+ok(d.press('q') === false && d.size === 1, 'een andere toets doet niets');
+d.clear(); ok(d.size === 0, 'wissen');
 
 // de schakelaar: tik aan, tik uit
 const l = makeLatch();
@@ -86,5 +99,24 @@ ok(inp.isDown('shift') && inp.mouse.rightDown, 'beide: rennen en richten blijven
 inp.reset(); // het venster verliest de focus
 S.setSetting('tikStand', 'uit'); ok(!inp.isDown('shift') && !inp.mouse.rightDown, 'uit na beide: alles los');
 
+
+// #1655: de echte Input met tikstand bewegen en alles
+S.setSetting('tikStand', 'bewegen');
+toets('keydown', 'w'); toets('keyup', 'w');
+ok(inp.isDown('w') && inp.axis()[1] === -1, 'bewegen: na een tik en loslaten loopt de speler door');
+inp.endFrame(); ok(inp.isDown('w'), 'bewegen: blijft over beelden heen aan');
+toets('keydown', 's'); toets('keyup', 's');
+ok(!inp.isDown('w') && !inp.isDown('s') && inp.axis()[1] === 0, 'bewegen: een tik op S stopt');
+toets('keydown', 'w'); toets('keyup', 'w');
+inp.latchOk = () => false; inp.endFrame(); inp.latchOk = null;
+ok(!inp.isDown('w'), 'bewegen: een voertuig, menu of pauze wist de richting');
+toets('keydown', 'w'); toets('keyup', 'w'); S.setSetting('tikStand', 'uit');
+ok(!inp.isDown('w'), 'bewegen: de instelling uitzetten wist de richting');
+S.setSetting('tikStand', 'alles'); inp.endFrame();
+toets('keydown', 'Control'); toets('keyup', 'Control');
+ok(inp.isDown('control'), 'alles: sluipen blijft aan na een tik');
+toets('keydown', 'Control'); toets('keyup', 'Control');
+ok(!inp.isDown('control'), 'alles: een tweede tik zet sluipen uit');
+S.setSetting('tikStand', 'uit');
 console.log(`holdlatch_test: ${n} controles ok`);
 process.exit(0);

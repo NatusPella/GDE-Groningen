@@ -55,6 +55,7 @@ import { cinematicHang, poseIsFinite } from './cinelimit.js';
 import { reducedMotion } from './motion.js';
 import { fitCamera } from './cutscript.js';
 import { WARM, createJumpRunner } from './cutscenewarm.js';
+import { makeGesprekspoort } from './gesprekspoort.js'; // #1655: Leestijd 'Geen timer': een regel zonder opname wacht op een toets
 import { markVehiclesInShot, markSightline, clearSightline, clearVehicleHiding } from './cinehide.js';
 import { setLensPose } from './cinelens.js';
 import { escapeHtml as esc } from './htmlescape.js';
@@ -127,6 +128,8 @@ let wijkTimer = 0;
 // hold-to-skip: when Space went down (performance.now ms), and whether the
 // press started during a cutscene - then it is swallowed until its keyup
 let skipHoldSince = null;
+let gesprekDruk = false; // een verse tik sinds het vorige beeld (zie gesprekspoort)
+const poort = makeGesprekspoort();
 let swallowSpace = false;
 let spaceHeld = false; // Space is down since a press we already saw (#1341): only a fresh press skips, never a held key
 let skipShown = -1;
@@ -214,12 +217,14 @@ export function initCinematics(w) {
     skipHoldSince = active.skippable ? performance.now() : null; // #1551: skipping needs the key held for SKIP_HOLD_MS (updateSkipHold shows the ring)
     skipFor = active;
   }, true);
+  // #1655: een tik (Enter, of Spatie of de muis zonder vol te houden) bevestigt een regel die op een toets wacht (gesprekspoort.js)
+  window.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) gesprekDruk = true; }, true);
   window.addEventListener('keyup', (e) => {
     if (e.key !== ' ') return;
     swallowSpace = false;
     spaceHeld = false;
     // #1551: letting go before the hold is full cancels it (a tap does nothing); the ring runs back to empty
-    if (skipHoldSince != null) { skipHoldSince = null; skipFor = null; }
+    if (skipHoldSince != null) { gesprekDruk = true; skipHoldSince = null; skipFor = null; }
   }, true);
   window.addEventListener('blur', () => { swallowSpace = false; spaceHeld = false; skipHoldSince = null; });
   // #1551: ook met de muis of een vinger telt overslaan alleen na vasthouden (dezelfde ring): linkermuisknop of een aanraking op de scène
@@ -233,7 +238,7 @@ export function initCinematics(w) {
     skipHoldSince = performance.now();
     skipFor = active;
   }, true);
-  const pointerEnd = () => { if (pointerHold) { pointerHold = false; if (skipHoldSince != null) { skipHoldSince = null; skipFor = null; } } };
+  const pointerEnd = () => { if (pointerHold) { pointerHold = false; if (skipHoldSince != null) { gesprekDruk = true; skipHoldSince = null; skipFor = null; } } };
   window.addEventListener('pointerup', pointerEnd, true);
   window.addEventListener('pointercancel', pointerEnd, true);
 
@@ -558,6 +563,7 @@ function endJumps(a) {
 }
 
 function begin(spec) {
+  poort.reset(); gesprekDruk = false;
   active = {
     priority: 1, duration: 3, letterbox: true, skippable: true, hideHud: true, pause: false, timeScale: 1,
     ...spec, t: 0,
@@ -786,11 +792,17 @@ export function updateCinematics(dt, w) {
       // Vangnet: een filmpje dat veel wandkloktijd krijgt maar zelf niet vooruitkomt
       // (een vastgelopen intro of scène) mag de game niet blokkeren.
       if (!active._wStart) active._wStart = now;
-      if (cinematicHang({ startedAt: active._wStart, now, worldTime: w && w.time, sceneT: active.t, waitsForInput: !!active.pause }) === 'frozen') { finish(true); return; }
+      if (cinematicHang({ startedAt: active._wStart, now, worldTime: w && w.time, sceneT: active.t, waitsForInput: !!active.pause || poort.wacht }) === 'frozen') { finish(true); return; }
       // #734 (F12): de eerste frames pas laten lopen als de shottegels klaar zijn (met time-out)
       if (active._tilesDone) {
         let nextT = active.t + (active.realtime ? wallDt : dt) * (active.rate ?? 1);
         if (active._jumps) nextT = Math.max(active.t, active._jumps.step(active.t, nextT).t); // een harde sprong wacht onder zwart tot de plek klaar is (hoogstens 1,2 s)
+        // #1655: Geen timer: een regel zonder opname blijft staan tot een tik; niet in Samen spelen (de scène is van iedereen) en niet bij een gastkopie
+        const geenTimer = getSettings().readingTime === 'geen' && !w.coopRole && active.cutId == null && !active.realtime;
+        const wachtte = poort.wacht;
+        nextT = poort.step(active.lines, active.t, nextT, { actief: geenTimer, druk: gesprekDruk }).t;
+        if (poort.wacht && !wachtte) w.addMessage('Druk op Enter om verder te gaan', 2.5);
+        gesprekDruk = false;
         active.t = nextT;
         updateSubtitles();
         if (active.t >= active.duration) finish(false);
