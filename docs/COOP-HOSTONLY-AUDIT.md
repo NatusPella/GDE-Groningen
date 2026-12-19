@@ -31,6 +31,8 @@ Beoordeeld 15-12 (integratie 0.74): `multiplayervoorspel.js` kreeg twee rolcontr
 
 Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcontrole (`coopRole === 'client'`, #1661). Dat is geen host-only-recht maar ontdubbeling: een gast telt de schoppen van de andere spelers niet zelf, want die schoppen op hun eigen machine en het breekbericht komt al binnen; elke speler schopt zijn eigen props.
 
+Beoordeeld 19-12 (integratie 0.74, v077-b-workers): `story.js` kreeg een rolcontrole (`coopRole === 'client' && coopOpeningOverslaan`, #1709). Dat is geen host-only-recht maar een keuze per speler: een gast die in de wachtkamer 'opening overslaan' koos ziet zijn eigen kopie van de opening niet. De opening van de gezamenlijke wereld valt pas weg als iedereen overslaat (`openingVoorIedereenOver`), dus ook de host beslist daar niets alleen. Baseline bijgewerkt.
+
 ## Zo blijft het schoon
 
 - Nieuwe missie, bijbaan, minigame of functie: eerst de Samen-spelen-regel (AGENTS.md); is het "alleen host", dan is dat een bug, geen keuze.
@@ -57,7 +59,7 @@ Beoordeeld 16-12 (integratie 0.74): `breakables.js` `footKicks` kreeg een rolcon
 | stap | blast | deels |
 | voertuig | trein | deels |
 
-Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (186 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
+Code: 123 bestanden in game/js met een rolcontrole, een "alleen de host"-zin of een host-only-markering (187 rolcontroles, 34 zinnen, 52 markeringen). Per bestand: scripts/coop/hostonly_baseline.json.
 
 <!-- hostonly:end -->
 

@@ -58,7 +58,7 @@ export function maakVoorLobby(cfg) {
   });
   L.hub = hub;
   if (cfg.naam) zetAvatar(hub.roster, 0, { naam: cfg.naam });
-  eigen.set(0, leegSpeler()); sync.voegToe(0, cfg.naam || 'Host', { geladen: false });
+  eigen.set(0, leegSpeler()); sync.voegToe(0, cfg.naam || 'Speler', { geladen: false });
 
   const naamVan = (slot) => { const r = lijst(hub.roster).find((x) => x.slot === slot); return r ? r.naam : ''; };
   const verbonden = () => lijst(hub.roster).filter((r) => r.verbinding !== 'lost');
@@ -167,7 +167,7 @@ export function maakVoorLobbyGast(cfg) {
   // Zolang de host (het proces dat de hub draait) langer dan HOST_WEG_S weg is, is de sessie voorbij (er is nog geen wereld om over te nemen).
   G.hostWeg = () => G.fase !== FASE.SPELEN && (!!G.gestopt || ses.status === 'verbroken' || (G.hostWegSinds != null && G.hostWegSinds >= HOST_WEG_S));
   // De melding voor de speler als de sessie voorbij is vóór de wereld er is (host weggevallen of gestopt); daarna terug naar de Serverbrowser.
-  G.hostWegTekst = () => (G.gestopt && G.gestopt !== 'De sessie is gestopt.' ? G.gestopt : 'De sessie is gestopt omdat de host is weggevallen. Kies een andere sessie of open zelf een spel.');
+  G.hostWegTekst = () => (G.gestopt && G.gestopt !== 'De sessie is gestopt.' ? G.gestopt : 'De sessie is gestopt omdat wie het spel opende is weggevallen. Kies een andere sessie of open zelf een spel.');
   // Mag deze speler zijn wereld in? Alleen als zijn eigen wereld klaar is (anders valt hij in een half geladen wereld) én de sessie speelt.
   G.magWereldIn = () => G.eigenGeladen && G.fase === FASE.SPELEN && ses.joined;
   // Moet deze speler nu zijn wereld laden? Zodra het laden begon (of, bij late join, de sessie al speelt).

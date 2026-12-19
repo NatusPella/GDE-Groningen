@@ -126,7 +126,7 @@ await t('de host valt weg tijdens het laden: de gast krijgt een duidelijke meldi
   r.host.hooks.startSpel(); g.hooks.vraagStart(); r.stap(1);
   assert.equal(g.fase(), FASE.LADEN);
   r.links[0].cut(); r.stap(26, 1 / 10);
-  assert.ok(g.st.verloren && /host is weggevallen/.test(g.st.verloren), 'melding: ' + g.st.verloren); assert.equal(g.actief(), false);
+  assert.ok(g.st.verloren && /wie het spel opende is weggevallen/.test(g.st.verloren), 'melding: ' + g.st.verloren); assert.equal(g.actief(), false);
 });
 await t('de host stopt zelf tijdens het laden: de gast hoort de reden en gaat meteen terug', async () => {
   const r = opzet(); const g = r.join('Bram'); r.stap(2);

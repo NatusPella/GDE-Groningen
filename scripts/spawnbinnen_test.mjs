@@ -171,7 +171,7 @@ ok(k({ situatie: 'naar-huis', interieurKlaar: false }).plek === 'buiten', 'een i
   ok(/saveCtx: laadtOpOpslagplek\(d\)/.test(src), 'een save midden in een missie of in de provincie houdt zijn plek (laadtOpOpslagplek)');
   ok(/situatie: 'naar-huis'/.test(src) && /w\.homeLaad = /.test(src) && /w\.coopVrij = /.test(src), 'home.js bedraadt Naar huis, de laadwacht en de gastplek');
   // de save slaat nooit een positie in een niet-geladen interieur op: de flat staat alleen in het spel als de wereld hem bouwt
-  ok(/exitFlatNow\(w\);\n  binnenWacht = null;/.test(src), 'een load breekt eerst een oude flat af en wist de wacht');
+  ok(/exitFlatNow\(w\);\r?\n  binnenWacht = null;/.test(src), 'een load breekt eerst een oude flat af en wist de wacht');
 }
 
 // --- 7. de instelling en het laadscherm -----------------------------------------------------------------------------------

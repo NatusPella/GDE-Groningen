@@ -7,6 +7,10 @@ import * as Z from '../game/js/multiplayerphrases.js';
 import * as N from '../game/js/coopnet.js';
 import * as S from '../game/js/settings.js';
 import { zetInloop } from '../game/js/jnvraag.js'; zetInloop(0); // J en N tellen meteen: de test antwoordt direct na het openen van een vraag (B058)
+// Geen echte opslag (AGENTS.md): setSetting schrijft gde-settings weg; in Node 26 gooit de ingebouwde localStorage zonder bestand een TypeError
+// ('Instellingen: bewaren mislukt'). Een geheugenopslag vangt de schrijfbeurten op; de instellingen zelf staan in het geheugen van settings.js.
+const opslag = new Map();
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => (opslag.has(k) ? opslag.get(k) : null), setItem: (k, v) => { opslag.set(k, String(v)); }, removeItem: (k) => { opslag.delete(k); }, clear: () => opslag.clear() } });
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
