@@ -48,6 +48,7 @@ import { syncAutoStuur } from './autointerieur.js';
 import { syncVoertuigBediening } from './voertuigbediening.js';
 import { syncHaltefiguren } from './haltefiguren3d.js';
 import { seatedOf } from './occupants.js';
+import { hasAiDriver, driverFigureDist, isOpenVehicle } from './driverrule.js';
 import { needsRiderSync, ensureRiderPosed } from './fatbikerider.js';
 import { vehicleSeat, syncBikeRiderPedals, placeSeated, placeSeatedLocal, makeSeatTracker, trackSeat, drawTransition, syncBoatCrew } from './seating3d.js';
 import { vehicleHeight } from './vaultkit.js';
@@ -744,19 +745,9 @@ const crewCtx = {
   },
 };
 
-// Parked, abandoned and bailed-out cars are empty. Must be a real boolean:
-// an undefined .visible does not hide an Object3D.
-function hasAiDriver(v) {
-  if (v.wrecked || v.driver === 'player' || v.castDriver || v.driverOut) return false;
-  if (v.parked) return seatedOf(v).driver === 'waiting'; // iemand wacht in zijn geparkeerde auto (occupants.js)
-  if (v.driver) return true;
-  if (v.isPolice) return !v.hijacked && !v.disabled && !v._roadblock;
-  return !!(v.road || v.racer || v.countryDrive);
-}
-
 function ensureDriverFigure(mesh, v, dist, deadline) {
   if (!mesh.userData.needsDriver) return;
-  if (dist >= DRIVER_FIGURE_DIST && (dist >= DRIVER_PREFETCH_DIST || performance.now() > deadline)) return;
+  if (dist >= DRIVER_FIGURE_DIST && (dist >= DRIVER_PREFETCH_DIST || performance.now() > deadline) && !(isOpenVehicle(v) && dist < DRAW_DIST * 1.5 && performance.now() <= deadline)) return;
   if (modularWaiting()) return; // #1354: de chauffeur wacht op de rigs (geen procedureel model dat later niet wisselt)
   mesh.userData.needsDriver = false;
   const seed = (v.id || 0) * 5.3 + 11;
@@ -3140,7 +3131,7 @@ export function update3D(dt, world) {
       const driverDist = Math.abs(v.x - player.x) + Math.abs(v.y - player.y);
       ensureDriverFigure(mesh, v, driverDist, driverDeadline);
       const df = mesh.userData.driverFigure;
-      if (df) df.visible = hasAiDriver(v) && hystVisible(df.visible, driverDist, DRIVER_FIGURE_DIST);   // met hysterese: een auto die rond 70 m rijdt laat zijn bestuurder niet aan en uit knipperen
+      if (df) df.visible = hasAiDriver(v) && hystVisible(df.visible, driverDist, driverFigureDist(v, DRIVER_FIGURE_DIST));   // met hysterese: een auto die rond 70 m rijdt laat zijn bestuurder niet aan en uit knipperen
       // een boos gebaar achter het stuur als de speler sneed of rakelings langs scheurde (trafficreact.js, #1315)
       if (df && df.visible && v.gestureUntil > world.time && world.time >= v.gestureFrom) { fistOverlay(df, world.time); df.userData.gesturing = true; }
       else if (df && df.userData.gesturing) { df.userData.gesturing = false; seatPose(df, vehicleSeat(v, true).pose); }
