@@ -24,7 +24,7 @@ export const levelOfDivision = (division) => DIVISION_LEVEL[division] || 'amateu
 export const levelName = (id) => (KIT_LEVELS[id] || KIT_LEVELS.amateur).naam;
 
 // Verzonnen lokale sponsors (amateur en semi-prof): geen echte merken. Het sponsorpaneel in beeld is een gekleurd vlak zonder letters; de naam staat in het Club-scherm.
-export const LOCAL_SPONSORS = ['Bakkerij De Gouden Korst', 'Garage Rondje Om', 'Tuincentrum Groene Duim', 'Café De Derde Helft', 'Dakdekker Boven Water', 'Slagerij Worst Case'];
+export const LOCAL_SPONSORS = ['Bakkerij De Gouden Korst', 'Garage Rondje om', 'Tuincentrum Groene Duim', 'Café De Derde Helft', 'Dakdekker Boven Water', 'Slagerij Worst Case'];
 export const SPONSOR_COLORS = [0xe0701e, 0x2f6fb5, 0xc9a227, 0x2e9e5b, 0xc13a2e, 0x6a4a8a, 0x2a9d9a];
 
 // Kleuren: een tenue gebruikt alleen paletkleuren uit KIT_COLORS. Een club heeft zijn kleuren als hex (voetbalclubs.js): de dichtstbijzijnde paletkleur.

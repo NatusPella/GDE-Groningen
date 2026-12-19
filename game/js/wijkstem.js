@@ -12,7 +12,7 @@ const STEMMEN = {
   Oosterparkwijk: { toon: 'stads', regels: ['Het park is mijn achtertuin.', 'Hier wordt nog gewoon gepraat.', 'Zondag is het hier een gezellige boel.'] },
   Herewegbuurt: { toon: 'gezellig', regels: ['Een terrasje op de Hereweg, wat wil je nog meer.', 'Hier is elke winkel een verhaal.', 'Weer een nieuwe zaak, ze komen en gaan.'] },
   Europapark: { toon: 'modern', regels: ['Het station is vlakbij, dus ik ben altijd te laat.', 'Alles is hier nieuw, ook de bomen.', 'Mijn buren ken ik nog niet, ze zijn net verhuisd.'] },
-  'Het blauwe dorp': { toon: 'dorps', regels: ['Een dorp in de stad, zo noemen we het.', 'Bij ons weet iedereen alles, ook als je het niet vraagt.', 'Moi! Je bent nieuw, hè?'] },
+  'Het Blauwe Dorp': { toon: 'dorps', regels: ['Een dorp in de stad, zo noemen we het.', 'Bij ons weet iedereen alles, ook als je het niet vraagt.', 'Moi! Je bent nieuw, hè?'] },
   Zuiderpark: { toon: 'sportief', regels: ['Een rondje in het park, elke ochtend.', 'De eendjes hebben het hier prima naar hun zin.', 'Zuid is best.'] },
   'A-kwartier': { toon: 'gezellig', regels: ['Pak maar een terras, ze zijn er allemaal.', 'Hier hoor je de stad altijd, ook als je slaapt.', 'Gezellig, hè? Te gezellig soms.'] },
   Ebbingekwartier: { toon: 'cultureel', regels: ['Hier staat de kunst op elke hoek.', 'Het museum is zo vlakbij, ik ga nooit.', 'Mooie buurt, rustig tot de zaterdag.'] },
