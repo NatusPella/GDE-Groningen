@@ -20,22 +20,22 @@ export const BESLUIT_TYPEN = Object.freeze(['koop-perceel', 'koop-machine', 'ver
 const ID = /^[0-9a-z]{3,16}$/;
 const LID = /^[0-9a-f]{8}$/;
 
-const heel = (x, lo, hi, d = 0) => (Number.isFinite(Number(x)) ? Math.max(lo, Math.min(hi, Math.round(Number(x)))) : d);
+const clampInt = (x, lo, hi, d = 0) => (Number.isFinite(Number(x)) ? Math.max(lo, Math.min(hi, Math.round(Number(x)))) : d);
 const tekst = (x, n = 24) => String(x == null ? '' : x).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const lidIdOk = (x) => typeof x === 'string' && LID.test(x);
 
-export const nieuweStand = () => ({ v: VERSIE, id: '', naam: '', leden: {}, aanvaard: {}, bes: {}, kas: {}, uit: {}, werk: {}, verlaat: {}, t: 0 });
-const tikT = (s, t) => { const n = heel(t, 0, 1e9, 0); if (n > s.t) s.t = n; return n; };
+export const emptyState = () => ({ v: VERSIE, id: '', naam: '', leden: {}, aanvaard: {}, bes: {}, kas: {}, uit: {}, werk: {}, verlaat: {}, t: 0 });
+const tikT = (s, t) => { const n = clampInt(t, 0, 1e9, 0); if (n > s.t) s.t = n; return n; };
 
 // Een persoon-opslag (in b.maatschap): mijn lid-id, de maatschappen die ik ken en wat ik al boekte. Oud of kapot geeft leeg.
-export const nieuwPersoon = () => ({ v: VERSIE, lid: '', actief: '', stand: {}, geboekt: {} });
+export const emptyPerson = () => ({ v: VERSIE, lid: '', actief: '', stand: {}, geboekt: {} });
 export function normaliseerPersoon(raw) {
-  const p = nieuwPersoon();
+  const p = emptyPerson();
   if (!raw || typeof raw !== 'object') return p;
   if (lidIdOk(raw.lid)) p.lid = raw.lid;
   if (raw.stand && typeof raw.stand === 'object') {
     for (const id of Object.keys(raw.stand).slice(0, 4)) {
-      const s = leesStand(raw.stand[id]);
+      const s = readState(raw.stand[id]);
       if (s) p.stand[s.id] = s;
     }
   }
@@ -44,24 +44,24 @@ export function normaliseerPersoon(raw) {
   return p;
 }
 // Een stand lezen (uit opslag of van het net): alleen geldige ops blijven; een kapotte maatschap is null.
-export function leesStand(raw) {
+export function readState(raw) {
   if (!raw || typeof raw !== 'object' || !ID.test(raw.id || '')) return null;
-  const s = nieuweStand();
+  const s = emptyState();
   try {
-    const bron = { ...nieuweStand(), ...raw };
-    for (const k of ['leden', 'aanvaard', 'bes', 'kas', 'uit', 'werk', 'verlaat']) if (!bron[k] || typeof bron[k] !== 'object') bron[k] = {};
-    for (const b of Object.values(bron.bes)) if (!b || typeof b !== 'object' || !b.stemmen || typeof b.stemmen !== 'object') return null;
-    for (const op of alleOps(bron)) pasOp(s, op);
+    const source = { ...emptyState(), ...raw };
+    for (const k of ['leden', 'aanvaard', 'bes', 'kas', 'uit', 'werk', 'verlaat']) if (!source[k] || typeof source[k] !== 'object') source[k] = {};
+    for (const b of Object.values(source.bes)) if (!b || typeof b !== 'object' || !b.stemmen || typeof b.stemmen !== 'object') return null;
+    for (const op of alleOps(source)) pasOp(s, op);
     s.naam = tekst(raw.naam, 28) || s.naam;
   } catch (e) { return null; }
-  s.t = Math.max(s.t, heel(raw.t, 0, 1e9, 0));
+  s.t = Math.max(s.t, clampInt(raw.t, 0, 1e9, 0));
   return s.id ? s : null;
 }
 
 // Een maatschap oprichten door jou (lid-id `ik`). Geeft de stand en de op om rond te sturen.
-export function maak(id, naam, ik, ikNaam) {
-  const op = { o: 'maak', id, naam: tekst(naam, 28) || 'Maatschap', lid: ik, lnaam: tekst(ikNaam, 24) || 'Boer', t: 1 };
-  const s = nieuweStand();
+export function found(id, label, ik, ikNaam) {
+  const op = { o: 'maak', id, naam: tekst(label, 28) || 'Maatschap', lid: ik, lnaam: tekst(ikNaam, 24) || 'Boer', t: 1 };
+  const s = emptyState();
   pasOp(s, op);
   return { stand: s, op };
 }
@@ -74,17 +74,17 @@ export function pasOp(s, op) {
     case 'maak': {
       if (!ID.test(op.id || '') || !lidIdOk(op.lid)) return false;
       if (s.id && s.id !== op.id) return false;
-      const nieuw = !s.id;
+      const isNew = !s.id;
       s.id = op.id; s.naam = s.naam || tekst(op.naam, 28);
       if (!s.leden[op.lid]) s.leden[op.lid] = { naam: tekst(op.lnaam, 24) || 'Boer', rol: 'oprichter', t: 1 };
       tikT(s, 1);
-      return nieuw;
+      return isNew;
     }
     case 'lid': {                                            // een uitgenodigde aanvaardt, of werkt zijn naam bij
       if (!lidIdOk(op.lid)) return false;
-      const naam = tekst(op.naam, 24) || 'Boer';
-      if (s.aanvaard[op.lid] === naam) return false;
-      s.aanvaard[op.lid] = naam;
+      const label = tekst(op.naam, 24) || 'Boer';
+      if (s.aanvaard[op.lid] === label) return false;
+      s.aanvaard[op.lid] = label;
       return true;
     }
     case 'bes': {
@@ -107,23 +107,23 @@ export function pasOp(s, op) {
     case 'sluit': { const b = s.bes[op.b]; if (!b) return bewaarLos(s, op); if (b.sluit) return false; b.sluit = true; return true; }
     case 'kas': {
       if (!ID.test(op.id || '') || s.kas[op.id] || !lidIdOk(op.lid) || !['inleg', 'opname'].includes(op.soort)) return false;
-      const bedrag = heel(op.bedrag, 1, 1e7, 0);
-      if (!bedrag) return false;
-      s.kas[op.id] = { id: op.id, lid: op.lid, soort: op.soort, bedrag, t: tikT(s, op.t) };
+      const amount = clampInt(op.bedrag, 1, 1e7, 0);
+      if (!amount) return false;
+      s.kas[op.id] = { id: op.id, lid: op.lid, soort: op.soort, bedrag: amount, t: tikT(s, op.t) };
       return true;
     }
     case 'uit': {                                            // een verkoop: elke maat boekt zijn eigen deel van het bedrag (nieuw geld, één keer)
       if (!ID.test(op.id || '') || s.uit[op.id] || !lidIdOk(op.door)) return false;
       const gewichten = {};
-      for (const l of Object.keys(op.gewichten || {}).slice(0, MAX_LEDEN)) if (lidIdOk(l)) gewichten[l] = heel(op.gewichten[l], 0, 1e6, 0);
-      const werkNa = {};
-      for (const l of Object.keys(op.werkNa || {}).slice(0, MAX_LEDEN)) if (lidIdOk(l)) werkNa[l] = heel(op.werkNa[l], 0, 1e7, 0);
-      s.uit[op.id] = { id: op.id, t: tikT(s, op.t), door: op.door, bedrag: heel(op.bedrag, 0, 1e7, 0), gewichten, werkNa, gewas: tekst(op.gewas, 16), kg: heel(op.kg, 0, 1e7, 0) };
+      for (const l of Object.keys(op.gewichten || {}).slice(0, MAX_LEDEN)) if (lidIdOk(l)) gewichten[l] = clampInt(op.gewichten[l], 0, 1e6, 0);
+      const workAfter = {};
+      for (const l of Object.keys(op.werkNa || {}).slice(0, MAX_LEDEN)) if (lidIdOk(l)) workAfter[l] = clampInt(op.werkNa[l], 0, 1e7, 0);
+      s.uit[op.id] = { id: op.id, t: tikT(s, op.t), door: op.door, bedrag: clampInt(op.bedrag, 0, 1e7, 0), gewichten, werkNa: workAfter, gewas: tekst(op.gewas, 16), kg: clampInt(op.kg, 0, 1e7, 0) };
       return true;
     }
     case 'werk': {                                           // het werkteller van een maat: groeit alleen (max)
       if (!lidIdOk(op.lid)) return false;
-      const n = heel(op.n, 0, 1e7, 0);
+      const n = clampInt(op.n, 0, 1e7, 0);
       if (n <= (s.werk[op.lid] || 0)) return false;
       s.werk[op.lid] = n; return true;
     }
@@ -140,10 +140,10 @@ function bewaarLos(s, op) { if (!s.los) s.los = []; if (s.los.length < 30 && ID.
 function schoonArgs(type, a) {
   const o = a && typeof a === 'object' ? a : {};
   switch (type) {
-    case 'koop-perceel': case 'verkoop-perceel': return { perceel: tekst(o.perceel, 40), prijs: heel(o.prijs, 0, 1e7, 0) };
-    case 'koop-machine': case 'verkoop-machine': return { type: tekst(o.type, 24), uid: tekst(o.uid, 16), prijs: heel(o.prijs, 0, 1e7, 0) };
-    case 'contract': return { id: tekst(o.id, 32), gewas: tekst(o.gewas, 16), kg: heel(o.kg, 0, 1e7, 0) };
-    case 'verdeling': { const aandelen = {}; for (const l of Object.keys(o.aandelen || {}).slice(0, MAX_LEDEN)) if (lidIdOk(l)) aandelen[l] = heel(o.aandelen[l], 0, 100, 0); return { modus: MODI.includes(o.modus) ? o.modus : 'gelijk', aandelen }; }
+    case 'koop-perceel': case 'verkoop-perceel': return { perceel: tekst(o.perceel, 40), prijs: clampInt(o.prijs, 0, 1e7, 0) };
+    case 'koop-machine': case 'verkoop-machine': return { type: tekst(o.type, 24), uid: tekst(o.uid, 16), prijs: clampInt(o.prijs, 0, 1e7, 0) };
+    case 'contract': return { id: tekst(o.id, 32), gewas: tekst(o.gewas, 16), kg: clampInt(o.kg, 0, 1e7, 0) };
+    case 'verdeling': { const aandelen = {}; for (const l of Object.keys(o.aandelen || {}).slice(0, MAX_LEDEN)) if (lidIdOk(l)) aandelen[l] = clampInt(o.aandelen[l], 0, 100, 0); return { modus: MODI.includes(o.modus) ? o.modus : 'gelijk', aandelen }; }
     case 'rol': return { lid: lidIdOk(o.lid) ? o.lid : '', rol: ROLLEN.includes(o.rol) ? o.rol : 'maat' };
     case 'lid-aan': case 'lid-uit': return { lid: lidIdOk(o.lid) ? o.lid : '', naam: tekst(o.naam, 24) };
     case 'naam': return { naam: tekst(o.naam, 28) };
@@ -167,7 +167,7 @@ export function alleOps(s) {
   for (const v of Object.values(s.verlaat)) o.push({ o: 'verlaat', ...v });
   return o;
 }
-export function voegSamen(s, ander) { let n = 0; for (const op of alleOps(ander)) if (pasOp(s, op)) n++; return n; }
+export function mergeState(s, ander) { let n = 0; for (const op of alleOps(ander)) if (pasOp(s, op)) n++; return n; }
 
 // --- stemmen --------------------------------------------------------------------------------------------------------------------------------------
 export function stemTelling(b) {
@@ -200,19 +200,19 @@ export function sluitStemming(s, besId) { const op = { o: 'sluit', b: besId }; r
 export function afgeleid(s) {
   const a = { leden: {}, kas: 0, percelen: [], machines: [], contracten: [], modus: 'gelijk', aandelen: {}, inleg: {}, afgekeurd: [], uitstap: {}, naam: s.naam };
   for (const [l, d] of Object.entries(s.leden)) a.leden[l] = { naam: d.naam, rol: d.rol };
-  const tijd = [];
-  for (const b of Object.values(s.bes)) tijd.push({ t: b.t, id: b.id, soort: 'bes', b });
-  for (const k of Object.values(s.kas)) tijd.push({ t: k.t, id: k.id, soort: 'kas', k });
-  for (const v of Object.values(s.verlaat)) tijd.push({ t: v.t, id: v.id, soort: 'verlaat', v });
-  tijd.sort((x, y) => x.t - y.t || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  const timeline = [];
+  for (const b of Object.values(s.bes)) timeline.push({ t: b.t, id: b.id, soort: 'bes', b });
+  for (const k of Object.values(s.kas)) timeline.push({ t: k.t, id: k.id, soort: 'kas', k });
+  for (const v of Object.values(s.verlaat)) timeline.push({ t: v.t, id: v.id, soort: 'verlaat', v });
+  timeline.sort((x, y) => x.t - y.t || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
   const inleg = (l) => (a.inleg[l] || (a.inleg[l] = { in: 0, uit: 0 }));
-  const waardeActiva = () => a.percelen.reduce((z, p) => z + Math.round(p.prijs * VERKOOP_FACTOR), 0) + a.machines.reduce((z, m) => z + Math.round(m.prijs * VERKOOP_FACTOR), 0);
+  const assetValue = () => a.percelen.reduce((z, p) => z + Math.round(p.prijs * VERKOOP_FACTOR), 0) + a.machines.reduce((z, m) => z + Math.round(m.prijs * VERKOOP_FACTOR), 0);
   const vertrek = (l, id) => {                                         // een maat gaat weg
     if (!a.leden[l]) return;
     const ik = inleg(l), recht = Math.max(0, ik.in - ik.uit);
     const totaal = Object.keys(a.leden).reduce((z, x) => z + Math.max(0, inleg(x).in - inleg(x).uit), 0);
-    const waarde = a.kas + waardeActiva();
-    let uitbetaling = totaal > 0 ? Math.min(recht, Math.floor(waarde * recht / totaal)) : 0;   // zijn aandeel in de waarde, hoogstens wat hij inlegde (winst gaat via uitkeringen)
+    const worth = a.kas + assetValue();
+    let uitbetaling = totaal > 0 ? Math.min(recht, Math.floor(worth * recht / totaal)) : 0;   // zijn aandeel in de waarde, hoogstens wat hij inlegde (winst gaat via uitkeringen)
     while (a.kas < uitbetaling && (a.percelen.length || a.machines.length)) {        // te weinig kas: verkoop het oudste bezit tegen de verkoopfactor
       const p = a.percelen.shift() || a.machines.shift();
       a.kas += Math.round(p.prijs * VERKOOP_FACTOR);
@@ -222,7 +222,7 @@ export function afgeleid(s) {
     a.uitstap[l] = { id, bedrag: uitbetaling };
     delete a.leden[l];
   };
-  for (const e of tijd) {
+  for (const e of timeline) {
     if (e.soort === 'kas') {
       const k = e.k, ik = inleg(k.lid);
       if (!a.leden[k.lid]) continue;
@@ -257,60 +257,60 @@ export function afgeleid(s) {
 // --- winstverdeling -----------------------------------------------------------------------------------------------------------------------------------
 // De gewichten waarmee een verkoop wordt verdeeld, volgens de modus: gelijk (elke maat 1), werk (naar het werk sinds de vorige uitkering) of instelbaar (de
 // aandelen uit de stemming). Een loonwerker krijgt niets uit de winst (hij werd al per vak betaald).
-export function werkBasis(s) {
+export function workBaseline(s) {
   const laatste = Object.values(s.uit).sort((x, y) => y.t - x.t || (x.id < y.id ? 1 : -1))[0];
   return laatste ? laatste.werkNa : {};
 }
 export function gewichten(s, a = afgeleid(s)) {
   const maten = Object.keys(a.leden).filter((l) => a.leden[l].rol !== 'loonwerker');
   const w = {};
-  if (a.modus === 'instelbaar') for (const l of maten) w[l] = heel(a.aandelen[l], 0, 100, 0);
-  else if (a.modus === 'werk') { const basis = werkBasis(s); for (const l of maten) w[l] = Math.max(0, (s.werk[l] || 0) - (basis[l] || 0)); }
+  if (a.modus === 'instelbaar') for (const l of maten) w[l] = clampInt(a.aandelen[l], 0, 100, 0);
+  else if (a.modus === 'werk') { const basis = workBaseline(s); for (const l of maten) w[l] = Math.max(0, (s.werk[l] || 0) - (basis[l] || 0)); }
   else for (const l of maten) w[l] = 1;
   if (!Object.values(w).some((x) => x > 0)) for (const l of maten) w[l] = 1;       // niemand werkte of niets ingesteld: gelijk
   return w;
 }
 // Een bedrag verdelen over gewichten in hele euro's, exact (grootste rest eerst, bij gelijk de laagste lid-id): de som is altijd het bedrag.
-export function verdeelBedrag(bedrag, w) {
+export function splitAmount(amount, w) {
   const ids = Object.keys(w).sort();
   const som = ids.reduce((z, l) => z + w[l], 0);
   const uit = {};
-  if (!(bedrag > 0) || !(som > 0)) { for (const l of ids) uit[l] = 0; return uit; }
-  let rest = Math.round(bedrag);
-  const delen = ids.map((l) => { const exact = (Math.round(bedrag) * w[l]) / som; const vloer = Math.floor(exact); rest -= vloer; uit[l] = vloer; return { l, frac: exact - vloer }; });
+  if (!(amount > 0) || !(som > 0)) { for (const l of ids) uit[l] = 0; return uit; }
+  let rest = Math.round(amount);
+  const delen = ids.map((l) => { const exact = (Math.round(amount) * w[l]) / som; const vloer = Math.floor(exact); rest -= vloer; uit[l] = vloer; return { l, frac: exact - vloer }; });
   delen.sort((x, y) => y.frac - x.frac || (x.l < y.l ? -1 : 1));
   for (let i = 0; rest > 0 && delen.length; i = (i + 1) % delen.length, rest--) uit[delen[i].l]++;
   return uit;
 }
 // Een verkoop van de gezamenlijke oogst: de op voor het net en het bedrag per lid. Het geld komt van de markt (nieuw geld), elke maat boekt zijn eigen deel.
-export function verkoopUitkering(s, door, bedrag, id, t, { gewas = '', kg = 0 } = {}) {
+export function verkoopUitkering(s, door, amount, id, t, { gewas = '', kg = 0 } = {}) {
   const a = afgeleid(s);
   if (!a.leden[door] || !ID.test(id || '') || s.uit[id]) return null;
   const w = gewichten(s, a);
-  const werkNa = {};
-  for (const l of Object.keys(a.leden)) werkNa[l] = s.werk[l] || 0;
-  const op = { o: 'uit', id, t: Math.max(s.t + 1, t || 0), door, bedrag: Math.round(bedrag), gewichten: w, werkNa, gewas, kg };
+  const workAfter = {};
+  for (const l of Object.keys(a.leden)) workAfter[l] = s.werk[l] || 0;
+  const op = { o: 'uit', id, t: Math.max(s.t + 1, t || 0), door, bedrag: Math.round(amount), gewichten: w, werkNa: workAfter, gewas, kg };
   return pasOp(s, op) ? op : null;
 }
-export const deelVan = (u, lid) => (u ? (verdeelBedrag(u.bedrag, u.gewichten)[lid] || 0) : 0);
+export const shareOf = (u, lid) => (u ? (splitAmount(u.bedrag, u.gewichten)[lid] || 0) : 0);
 
 // Wat deze speler nog moet boeken (nieuw geld): zijn deel van elke uitkering en de uitbetaling bij vertrek die hij nog niet boekte. `persoon.geboekt` houdt dat vast.
-export function teBoeken(s, persoon) {
+export function dueBookings(s, persoon) {
   const uit = [];
   for (const u of Object.values(s.uit)) {
     const sl = `u:${s.id}:${u.id}`;
-    const d = deelVan(u, persoon.lid);
+    const d = shareOf(u, persoon.lid);
     if (d > 0 && !persoon.geboekt[sl]) uit.push({ sleutel: sl, bedrag: d, soort: 'oogst' });
   }
   const a = afgeleid(s);
   const v = a.uitstap[persoon.lid];
-  if (v && v.bedrag > 0 && !persoon.geboekt[`v:${s.id}:${v.id}`]) uit.push({ sleutel: `v:${s.id}:${v.id}`, bedrag: v.bedrag, soort: 'uitstap' });
+  if (v && v.bedrag > 0 && !persoon.geboekt[`v:${s.id}:${v.id}`]) uit.push({ sleutel: `v:${s.id}:${v.id}`, amount: v.bedrag, soort: 'uitstap' });
   return uit;
 }
-export function markeerGeboekt(persoon, sleutel) { persoon.geboekt[sleutel] = true; }
+export function markBooked(persoon, normKey) { persoon.geboekt[normKey] = true; }
 
 // Samenvatting voor het Boerderij-overzicht: wie werkt waar, de kas en de verdeling.
-export function overzicht(s, werkPerLid = {}) {
+export function summary(s, werkPerLid = {}) {
   const a = afgeleid(s);
   const w = gewichten(s, a), som = Object.values(w).reduce((x, y) => x + y, 0) || 1;
   return {

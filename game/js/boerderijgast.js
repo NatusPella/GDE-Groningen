@@ -11,8 +11,8 @@ import * as B from './boerderij.js';
 import { createBoard, key, mgThema } from './minigamekit.js';
 import { wgsToWorld } from './rdnew.js';
 import { perceelDef } from './percelen.js';
-import { volgendeTaakVoor, neemVakken, veldKlaar, veldLos, veldHoud } from './farmsamennet.js';
-import { TAAK_NAAM } from './veldwerk.js';
+import { nextTaskFor, neemVakken, finishField, releaseField, keepField } from './farmmultiplayer.js';
+import { TASK_NAME } from './fieldwork.js';
 
 export const RONDEN = 4;         // vier werkgangen over de akker
 export const TREFFER = 0.16;     // zo dicht bij het midden van de baan telt de slag
@@ -79,7 +79,7 @@ export function samenVeldBij(w) {
     if (!plek) continue;
     const d = Math.hypot(p.x - plek.x, p.y - plek.y);
     if (d > VELD_REIK || (beste && d >= beste.d)) continue;
-    beste = { v, plek, d, taak: volgendeTaakVoor(w, v.key) };
+    beste = { v, plek, d, taak: nextTaskFor(w, v.key) };
   }
   return beste;
 }
@@ -102,8 +102,8 @@ function einde(w, { stop = false } = {}) {
   game = null;
   if (board) board.hide();
   if (g.samen) {                                                           // samen werken: wat je niet afmaakte laat je los, de rest is al doorgegeven
-    for (const i of g.samen.vakken) veldLos(w, g.samen.key, i);
-    w.addMessage(stop ? 'Je stopt met het werk op het veld.' : `${TAAK_NAAM[g.samen.taak]}: ${g.samen.klaar} van ${g.samen.vakken.length} vakken gedaan. Je loon volgt zodra het veld is afgerekend.`, 5, { kind: 'tip', kicker: 'Samen werken', key: 'samen-klaar' });
+    for (const i of g.samen.vakken) releaseField(w, g.samen.key, i);
+    w.addMessage(stop ? 'Je stopt met het werk op het veld.' : `${TASK_NAME[g.samen.taak]}: ${g.samen.klaar} van ${g.samen.vakken.length} vakken gedaan. Je loon volgt zodra het veld is afgerekend.`, 5, { kind: 'tip', kicker: 'Samen werken', key: 'samen-klaar' });
     return;
   }
   if (stop) { w.addMessage('Je stopt met de bijbaan. Het materiaal is al betaald.', 3); return; }
@@ -162,10 +162,10 @@ export const BOEREN = {
     if (inp && inp.wasPressed(' ')) { druk = true; inp.consume(' '); }
     if (game.flashT > 0) { game.flashT = Math.max(0, game.flashT - dt); if (game.flashT === 0) { game.flash = null; game.bad = false; } }
     const ev = tikKlus(game, dt, druk);
-    if (game.samen) veldHoud(w, game.samen.key, game.samen.vakken.filter((i, k) => k >= game.uitslag.length));   // de vakken die nog moeten blijven van mij
+    if (game.samen) keepField(w, game.samen.key, game.samen.vakken.filter((i, k) => k >= game.uitslag.length));   // de vakken die nog moeten blijven van mij
     if (ev && game.samen) {                                                // elke werkgang is een vak van het gedeelde veld
       const i = game.samen.vakken[game.uitslag.length - 1];
-      if (i !== undefined) { if (ev.raak) { if (veldKlaar(w, game.samen.key, i, game.samen.taak).ok) game.samen.klaar++; } else veldLos(w, game.samen.key, i); }
+      if (i !== undefined) { if (ev.raak) { if (finishField(w, game.samen.key, i, game.samen.taak).ok) game.samen.klaar++; } else releaseField(w, game.samen.key, i); }
     }
     if (ev) { game.flash = ev.raak ? 'Mooi recht' : 'Naast de baan'; game.bad = !ev.raak; game.flashT = 0.7; }
     if (game && game.klaar) { einde(w); return; }
@@ -175,7 +175,7 @@ export const BOEREN = {
   prompt: (w) => {
     if (game) return null;
     const sv = samenVeldBij(w);
-    if (sv) return { id: 'boeren', x: sv.plek.x, y: sv.plek.y, h: 1.0, key: 'E', label: 'Samen werken', sub: sv.taak ? `${TAAK_NAAM[sv.taak]} op ${(perceelDef(sv.v.perceel) || { naam: sv.v.perceel }).naam}` : 'Nu niets te doen', ring: false, dim: !sv.taak };
+    if (sv) return { id: 'boeren', x: sv.plek.x, y: sv.plek.y, h: 1.0, key: 'E', label: 'Samen werken', sub: sv.taak ? `${TASK_NAME[sv.taak]} op ${(perceelDef(sv.v.perceel) || { naam: sv.v.perceel }).naam}` : 'Nu niets te doen', ring: false, dim: !sv.taak };
     if (!dichtbij(w)) return null;
     const p = akkerPlek(w), taak = volgendeKlus();
     const sub = taak ? `${taakNaam(taak)} op je eigen akker` : geenKlus(getBoerderij());

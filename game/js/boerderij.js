@@ -13,7 +13,7 @@
 import { nieuwBedrijf, normaliseerBedrijf, actiefPerceel, perceelDef, bodemFactor, START_PERCEEL, isPerceelId, opslagVrij, bergOp } from './percelen.js';
 import { PRIJS_KG, dagprijs, dagVan, markt } from './gewasmarkt.js';
 import * as CT from './boerderijcontracten.js';
-import * as MS from './maatschap.js';
+import * as MS from './partnership.js';
 import { newJournal, normalizeJournal } from './deliveries.js';
 import { euro } from './geldtekst.js';
 import { nieuweHofwinkel, leesHofwinkel } from './farmshop.js';
@@ -93,7 +93,7 @@ export function nieuweBoerderij() {
     bedrijf: nieuwBedrijf(),                 // percelen, erven, opslag en machinepark (percelen.js, #415 stap 1): oude opslag mist dit en krijgt het leeg
     deliveries: newJournal(),                // leveringen aan een andere opslag (deliveries.js, #1379 X1): wat onderweg is en wat afgerond is; een oude opslag mist dit en krijgt het leeg
     hofwinkel: nieuweHofwinkel(),            // hoeveel de hofwinkel van Zeldenrust vandaag verkocht (farmshop.js, #1373); een oude opslag mist dit en krijgt het leeg
-    maatschap: MS.nieuwPersoon(),            // mijn lid-id en de maatschappen die ik ken (maatschap.js); een oude opslag mist dit en krijgt het leeg, nooit een gedeelde save van een ander
+    maatschap: MS.emptyPerson(),            // mijn lid-id en de maatschappen die ik ken (maatschap.js); een oude opslag mist dit en krijgt het leeg, nooit een gedeelde save van een ander
     contracten: CT.leeg(),                   // het aanbod van vandaag, je actieve leveringscontracten en een begrensde historie (#492)
   };
 }

@@ -5,17 +5,17 @@
 // de gever naar dat van de ontvanger, één keer per verzoek (`afgehandeld`), dus er verdwijnt of ontstaat geen machine en geen geld.
 // Beloning is per speler: wie een stap doet in de keten (veldwerk.js) krijgt die zelf, ook als de machine van een ander is.
 
-export const VERZOEK_SOORTEN = Object.freeze(['uitlenen', 'geven', 'bijrijden', 'koppelen']);
-export const VERZOEK_S = 60;                   // een verzoek vervalt na een minuut zonder antwoord (geen antwoord is nee)
-export const MAX_VERZOEKEN = 24;
+export const REQUEST_KINDS = Object.freeze(['uitlenen', 'geven', 'bijrijden', 'koppelen']);
+export const REQUEST_S = 60;                   // een verzoek vervalt na een minuut zonder antwoord (geen antwoord is nee)
+export const MAX_REQUESTS = 24;
 const ID = /^[0-9a-z]{3,16}$/;
 const WIE = /^[0-9a-f]{8}$/;
 const UID = /^[0-9a-zA-Z_-]{1,24}$/;
 
-export const nieuweDeling = () => ({ verzoeken: {}, bruikleen: {}, rijders: {}, koppeling: {}, eigenaar: {} });
+export const emptyShare = () => ({ verzoeken: {}, bruikleen: {}, rijders: {}, koppeling: {}, eigenaar: {} });
 
 // Wie bezit welke machine volgens deze sessie (opgebouwd uit de machineparken die spelers melden): eigenaar[uid] = lid-id of 'maatschap:<id>'.
-export function meldBezit(d, wie, uids) {
+export function reportOwnership(d, wie, uids) {
   if (!WIE.test(wie)) return;
   for (const [uid, w] of Object.entries(d.eigenaar)) if (w === wie && !uids.includes(uid)) delete d.eigenaar[uid];
   for (const uid of uids) if (UID.test(uid)) d.eigenaar[uid] = wie;
@@ -34,26 +34,26 @@ export function magBedienen(d, uid, wie, { maatschapLeden = [], rol = 'bestuurde
 }
 
 // Een verzoek doen. Geeft { ok, reden, verzoek }.
-export function vraag(d, { id, van, naar, soort, uid, nu }) {
+export function ask(d, { id, van, naar, soort, uid, nu }) {
   if (!ID.test(id || '') || !WIE.test(van || '') || !WIE.test(naar || '') || van === naar) return { ok: false, reden: 'Onbekend verzoek.' };
-  if (!VERZOEK_SOORTEN.includes(soort) || !UID.test(uid || '')) return { ok: false, reden: 'Onbekend verzoek.' };
+  if (!REQUEST_KINDS.includes(soort) || !UID.test(uid || '')) return { ok: false, reden: 'Onbekend verzoek.' };
   if (d.verzoeken[id]) return { ok: false, reden: 'Dat verzoek bestaat al.' };
   const e = d.eigenaar[uid];
   if (soort === 'bijrijden') { if (e !== van && e !== naar && !(d.bruikleen[uid] && d.bruikleen[uid].bij === naar)) return { ok: false, reden: 'Je kunt alleen meerijden op een machine van jezelf of van de ander.' }; }
   else if (soort === 'koppelen') { if (e !== van && e !== naar) return { ok: false, reden: 'De aanhanger is van jou of van de ander.' }; }
   else if (e !== van) return { ok: false, reden: 'Dat is niet jouw machine.' };
-  if (Object.keys(d.verzoeken).length >= MAX_VERZOEKEN) opruimen(d, nu, true);
-  const verzoek = { id, van, naar, soort, uid, t: nu, status: 'open' };
-  d.verzoeken[id] = verzoek;
-  return { ok: true, reden: '', verzoek };
+  if (Object.keys(d.verzoeken).length >= MAX_REQUESTS) opruimen(d, nu, true);
+  const request = { id, van, naar, soort, uid, t: nu, status: 'open' };
+  d.verzoeken[id] = request;
+  return { ok: true, reden: '', verzoek: request };
 }
 
 // De ontvanger antwoordt. Alleen hij mag. Bij ja wordt het verzoek uitgevoerd (lijst van wie wat mag); `gaMachine` in het resultaat zegt wat het machinepark moet doen.
-export function antwoord(d, id, wie, ja, nu) {
+export function reply(d, id, wie, ja, nu) {
   const v = d.verzoeken[id];
   if (!v || v.status !== 'open') return { ok: false, reden: 'Dat verzoek loopt niet meer.' };
   if (v.naar !== wie) return { ok: false, reden: 'Dit verzoek is niet aan jou.' };
-  if (nu - v.t >= VERZOEK_S) { v.status = 'verlopen'; return { ok: false, reden: 'Dat verzoek is verlopen.' }; }
+  if (nu - v.t >= REQUEST_S) { v.status = 'verlopen'; return { ok: false, reden: 'Dat verzoek is verlopen.' }; }
   if (!ja) { v.status = 'nee'; return { ok: true, uitgevoerd: false, reden: '' }; }
   v.status = 'ja';
   let gaMachine = null;
@@ -80,18 +80,18 @@ export function valWeg(d, wie) {
 }
 export function opruimen(d, nu, hard = false) {
   for (const [id, v] of Object.entries(d.verzoeken)) {
-    if (v.status === 'open' && nu - v.t >= VERZOEK_S) v.status = 'verlopen';
-    if (v.status !== 'open' && (hard || nu - v.t >= 4 * VERZOEK_S)) delete d.verzoeken[id];
+    if (v.status === 'open' && nu - v.t >= REQUEST_S) v.status = 'verlopen';
+    if (v.status !== 'open' && (hard || nu - v.t >= 4 * REQUEST_S)) delete d.verzoeken[id];
   }
 }
 // De openstaande verzoeken voor jou, voor de J-of-N-vraag.
-export const openVoor = (d, wie, nu) => Object.values(d.verzoeken).filter((v) => v.naar === wie && v.status === 'open' && nu - v.t < VERZOEK_S);
+export const openVoor = (d, wie, nu) => Object.values(d.verzoeken).filter((v) => v.naar === wie && v.status === 'open' && nu - v.t < REQUEST_S);
 
 // De tekst van een verzoek, voor de vraag en de berichtregel.
-export function verzoekTekst(v, naamVan) {
-  const naam = naamVan(v.van);
-  if (v.soort === 'uitlenen') return `${naam} wil je een machine lenen. Wil je hem gebruiken? {J} = ja, {N} = nee.`;
-  if (v.soort === 'geven') return `${naam} wil je een machine geven. Aannemen? {J} = ja, {N} = nee.`;
-  if (v.soort === 'bijrijden') return `${naam} vraagt of je meerijdt (laden en koppelen). Meedoen? {J} = ja, {N} = nee.`;
-  return `${naam} vraagt of je de aanhanger koppelt. Doen? {J} = ja, {N} = nee.`;
+export function requestText(v, nameOf) {
+  const label = nameOf(v.van);
+  if (v.soort === 'uitlenen') return `${label} wil je een machine lenen. Wil je hem gebruiken? {J} = ja, {N} = nee.`;
+  if (v.soort === 'geven') return `${label} wil je een machine geven. Aannemen? {J} = ja, {N} = nee.`;
+  if (v.soort === 'bijrijden') return `${label} vraagt of je meerijdt (laden en koppelen). Meedoen? {J} = ja, {N} = nee.`;
+  return `${label} vraagt of je de aanhanger koppelt. Doen? {J} = ja, {N} = nee.`;
 }

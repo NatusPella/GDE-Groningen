@@ -5,11 +5,11 @@
 import { GEWASSEN } from './boerderij.js';
 
 export const PERIODES = Object.freeze(['juni', 'juli', 'augustus', 'laat-zomer']);
-export const PERIODE_NAAM = Object.freeze({ juni: 'Juni', juli: 'Juli', augustus: 'Augustus', 'laat-zomer': 'Begin september' });
+export const PERIOD_NAME = Object.freeze({ juni: 'Juni', juli: 'Juli', augustus: 'Augustus', 'laat-zomer': 'Begin september' });
 
 // BRP-naam (gewascategorie uit de Basisregistratie Gewaspercelen, zoals bezit-percelen.json hem kent, in kleine letters zonder accenten) naar een
 // gewas van het spel en een variant. variant: de naam die de speler ziet; factor: relatieve opbrengst en prijs ten opzichte van het basisgewas.
-export const BRP_GEWAS = Object.freeze({
+export const BRP_CROP = Object.freeze({
   aardappelen: { gewas: 'aardappelen', variant: 'Aardappelen', factor: 1 },
   consumptieaardappelen: { gewas: 'aardappelen', variant: 'Consumptieaardappelen', factor: 1 },
   pootaardappelen: { gewas: 'aardappelen', variant: 'Pootaardappelen', factor: 1.15 },
@@ -33,11 +33,11 @@ export const BRP_GEWAS = Object.freeze({
   bloembollen: { gewas: 'uien', variant: 'Bloembollen', factor: 1.2, zeldzaam: true, oostGroningen: true },
   fruit: { gewas: 'fruit', variant: 'Fruit', factor: 1 },
 });
-const sleutel = (naam) => String(naam || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
-export function brpNaarGewas(naam) { return BRP_GEWAS[sleutel(naam)] || null; }
+const normKey = (label) => String(label || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+export function brpToCrop(label) { return BRP_CROP[normKey(label)] || null; }
 
 // Per gewas de klussen per periode: taak (veldwerk.KETEN of verzorging), machine uit percelen.MACHINE_CATALOGUS en een korte tip. Een taak kan in meer periodes staan.
-const K = (taak, machine, tip) => ({ taak, machine, tip });
+const K = (task, machine, tip) => ({ taak: task, machine, tip });
 export const KALENDER = Object.freeze({
   aardappelen: {
     juni: [K('spuiten', 'spuit', 'Spuit tegen de ziekte en houd het onkruid weg.'), K('irrigatie', null, 'Een droge juni vraagt water.')],

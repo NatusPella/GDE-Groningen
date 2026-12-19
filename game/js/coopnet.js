@@ -96,7 +96,7 @@ import { treinGebruik, treinUit, treinTick, treinStop, treinVan, treinVanSlot, g
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg, bezorgIntrek, bezorgIntrekHost } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
 import { convoyEvent, convoyPlayerLeft, convoyReset, convoyTick } from './vrachtkonvooinet.js'; // het konvooi en de overdracht van een oplegger van de vrachtloopbaan (#1576): een gebeurtenis met k 'vk'; een oude client negeert hem
-import { farmEvent, farmTik, farmReset, farmLeave, openFarmSamen } from './farmsamennet.js'; // samen boeren: maatschap, een veld per vak, machines delen (k 'farm')
+import { farmEvent, farmTik, farmReset, farmLeave, openFarmMultiplayer } from './farmmultiplayer.js'; // samen boeren: maatschap, een veld per vak, machines delen (k 'farm')
 import { wedEvent, wedTik, wedReset } from './wedstrijdnet.js'; // de oogstwedstrijd tegen elkaar (#1380): een gebeurtenis met k 'wed'
 import { handelEvent, handelLeave, handelReset, handelTik } from './loopbaanhandelnet.js'; // handel tussen spelers (#1380): een gebeurtenis met k 'handel', net als 'crew'
 import { crewEvent, crewLeave, crewReset, crewTik } from './loopbaansamennet.js'; // samen in een club of op een erf (#1380): een gebeurtenis met k 'crew'; een oude client negeert hem
@@ -526,7 +526,7 @@ export function startHost(world, info, opts = {}) {
   if (!world.coopAvond) world.coopAvond = nieuweAvond(Number(world.time) || 0); // de avond begint met de sessie en blijft bij een hostwissel (#1690)
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   figuurToepassen(world, { stil: true }); // G48: je lichaam is de figuur die je koos
-  try { openFarmSamen(world); } catch (e) { devWarn('coopnet', e); } // samen boeren: mijn lid-id en mijn maatschappen gaan naar de anderen
+  try { openFarmMultiplayer(world); } catch (e) { devWarn('coopnet', e); } // samen boeren: mijn lid-id en mijn maatschappen gaan naar de anderen
   try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } // de claimlaag staat er vanaf het begin, met de eigen percelen (review 22-11, B5)
   world.coopGroepen = world.coopNet.groepen; // de opdrachtstand per groep (#452), ook voor de tests en de kaart
   // Een groep kan ook buiten de missie bestaan: iedereen mag een activiteit starten en is dan de leider van die groep.
@@ -1534,7 +1534,7 @@ export function tickCoopNet(world, dt) {
     if (n.fixed && (s.status === 'ok' || s.status === 'lag')) {
       const sample = s.world();
       if (n.joined) { const hf = assistFactors(getSettings()).time; if (hf !== n.helptijdGemeld) { n.helptijdGemeld = hf; try { n.session.sendEvent({ k: 'helptijd', f: hf }); } catch (e) { devWarn('coopnet', e); } } } // P28: de host rekent de keuzetijd op mijn Meer tijd
-      if (sample && !n.joined) { n.joined = true; try { openFarmSamen(world); } catch (e) { devWarn('coopnet', e); } try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } zetEigenVoertuigenOpzij(world, n); if (n.fade) n.fade('in'); }
+      if (sample && !n.joined) { n.joined = true; try { openFarmMultiplayer(world); } catch (e) { devWarn('coopnet', e); } try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } zetEigenVoertuigenOpzij(world, n); if (n.fade) n.fade('in'); }
       applyHostState(world, s.slot, sample, world.coopRoster, dt);
       const ik = sample && sample.players.find((q) => q.slot === s.slot);
       const zatAl = !!world.coopInVoertuig;
