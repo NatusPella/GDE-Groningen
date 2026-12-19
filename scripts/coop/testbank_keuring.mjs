@@ -31,7 +31,7 @@ export function keurRun({ suite, gasten = 1, E, ctx }) {
     if (SAMEN_SUITES[suite]) problems.push(...keurSuite(suite, E));
     if (suite === 'gastacties') { const rg = H.filter((e) => e && e.type === 'gastrit-gereden-door-gast')[0]; notes.push('rit: het voertuig reed ' + (rg && rg.m) + ' m op de stick van de gast'); }
   }
-  const gekeurd = gasten > 0 ? new Set([...TESTBANK_SUITES, ...VENSTERS, 'boeren', ...Object.keys(SAMEN_SUITES)]) : new Set(['basis', 'net', 'figuren', 'wedstrijd', 'bestuur', 'meerijden', 'uitelkaar', 'verhaal']);
+  const gekeurd = gasten > 0 ? new Set([...TESTBANK_SUITES, ...VENSTERS, 'boeren', ...Object.keys(SAMEN_SUITES)]) : new Set(['basis', 'net', 'figuren', 'wedstrijd', 'bestuur', 'meerijden', 'meerijdengast', 'uitelkaar', 'verhaal']);
   if (!gekeurd.has(suite)) notes.push(`suite ${suite} met ${gasten} Electron-gasten heeft geen eigen keuring: alleen het algemene deel`);
   return { problems, notes };
 }
