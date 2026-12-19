@@ -3717,6 +3717,14 @@
   {
    "glob": "zeilwimpel3d",
    "reden": "Alleen weergave: mast, zeilen, wimpel, windstrepen, donkere vlaagbanen en de startlijn, door elke speler lokaal getekend uit de boot zelf (koers, trim en helling zitten in de momentopname of volgen uit koers en wind); geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "glider",
+   "reden": "Pure regels van het zweefvliegtuig (lier, zinksnelheid, thermiek, scripts/glider_test.mjs): het toestel is een gewoon voertuig (VOERTUIG_MODELLEN 'glider') op het veld Neerwold en wordt op het toestel van de host gesimuleerd zoals de Kist; een gast stapt in (gastinteractie 'instappen') en bestuurt hem met zijn eigen toetsen (bestuurInvoer), de thermiek is een vaste functie van plek, speldag en uur en dus voor iedereen gelijk, de landing krijgt de gast als korte melding en zijn record blijft in zijn eigen save; valt iemand weg dan blijft het toestel staan; niets is een hostrecht."
+  },
+  {
+   "glob": "glider3d",
+   "reden": "Alleen weergave: het model van het zweefvliegtuig, door elke speler lokaal getekend uit het uiterlijk in de momentopname (model 'glider'); geen toestand, beloning of bericht over het net."
   }
  ],
  "opslag": {

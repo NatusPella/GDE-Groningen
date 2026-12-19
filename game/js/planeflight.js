@@ -23,6 +23,9 @@ import { startCameraTake, stopCameraTake, cameraTakeActive } from './cinematics.
 import { DEALER, EELDE_STRIP } from './planeclear.js';
 import { instrumentData, maakPaneel, zomerWind, windRichting, UITLEG_INSTAPPEN, UITLEG_ONTSPANNEN } from './instrumenten.js';
 import { getDifficultyLevel } from './difficulty.js';
+import { GLIDER, GLIDER_MODEL, GLIDER_NAAM, GLIDER_TIP, gliderMelding, maakGliderStaat } from './glider.js'; // het zweefvliegtuig (#1693)
+import { today as kalenderDag } from './calendarday.js';
+import { veldSleutel } from './airfield.js';
 import { assistFor, landingGuide, cockpitData, makeTutorial, stepTutorial, TUTORIAL_SKIP, TUTORIAL_ID } from './planeassist.js';
 import { maakCockpit } from './planecockpit.js';
 import { physicalKey, keyName, tokenKey } from './controls.js';
@@ -43,6 +46,8 @@ const RESPAWN_AT_M = 900;   // #856: binnen deze afstand van Eelde zet de attrac
 
 let strip = null;
 let plane = null;
+let zweef = null;     // het zweefvliegtuig op Neerwold (glider.js)
+let zweefMeldAt = -Infinity, zweefCheckAt = -Infinity;
 let hud = null;
 let cockpit = null;
 let tutorial = null;   // de uitleg van drie stappen, alleen bij de eerste vlucht
@@ -135,6 +140,25 @@ function spawnPlane(w) {
   return v;
 }
 
+// Het zweefvliegtuig staat bij het zweefveld (Neerwold): dichtbij de speler wordt het neergezet, ver weg weer opgeruimd door de wereld.
+const ZWEEF_VELD = 'neerwold', ZWEEF_NABIJ_M = 1800;
+const zweefVeld = (w) => (w.planeVelden || []).find((f) => f.strip && veldSleutel(f) === ZWEEF_VELD) || null;
+function spawnGlider(w) {
+  const veld = zweefVeld(w);
+  if (!veld) return null;
+  const gh = groundOf(w.map), at = veld.strip.point(24);
+  const v = new Vehicle(at.x, at.y, veld.strip.heading, { ...GLIDER_MODEL });
+  v.isPlane = true; v.isGlider = true; v.playerOwned = true;
+  attachPlane(v, at.x, at.y, gh(at.x, at.y), veld.strip.heading);
+  maakGliderStaat(v.plane);
+  v.name = GLIDER_NAAM;
+  w.vehicles.push(v);
+  zweef = v;
+  return v;
+}
+// De thermiek hangt aan het uur van de dag en de speldag (thermiek.js): voor elke speler hetzelfde.
+const gliderCtx = (w) => ({ uur: (((w.clock ?? 12) % 24) + 24) % 24, dag: kalenderDag(w) });
+
 function initPlanes(w) {
   strip = findStrip(w.map) || EELDE_STRIP;
   spawnPlane(w);
@@ -223,7 +247,7 @@ function landingBeoordeel(w, v) {
   const p = v.plane;
   const veld = (w.planeVelden || []).find((f) => f.strip && f.strip.contains(p.x, p.y));
   if (!veld || !p.landData || v.schoolKist) return null;
-  const cijfer = gradeLanding({ ...p.landData, stall: PLANE.stall, strip: veld.strip, x: p.x, y: p.y });
+  const cijfer = gradeLanding({ ...p.landData, stall: v.isGlider ? GLIDER.stall : PLANE.stall, strip: veld.strip, x: p.x, y: p.y });
   return cijfer ? { veld, cijfer } : null;
 }
 
@@ -257,6 +281,7 @@ function updatePlanes(dt, w) {
   for (const v of w.vehicles) {
     if (!v.isPlane) continue;
     if (v !== pv) idlePlane(v, dt, gh);
+    if (v.isGlider) v.gliderCtx = gliderCtx(w);
     const mesh = getVehicleMesh(v.id);
     if (mesh) {
       if (mesh.userData.prop) mesh.userData.prop.rotation.x += dt * (6 + 60 * (v.throttle || 0)) * (v.wrecked ? 0 : 1);
@@ -273,6 +298,17 @@ function updatePlanes(dt, w) {
       if (v) w.planeVelden = veldenVan();
     }
   }
+  // het zweefvliegtuig bij Neerwold: neerzetten zodra de speler in de buurt is
+  if ((!zweef || !w.vehicles.includes(zweef)) && (w.time || 0) - zweefCheckAt > 2) {
+    zweefCheckAt = w.time || 0;
+    const veld = zweefVeld(w), p = hoofdspeler(w);
+    if (veld && p && Math.hypot(p.x - veld.x, p.y - veld.y) < ZWEEF_NABIJ_M) spawnGlider(w);
+  }
+  if (pv && pv.isGlider && pv.plane && (w.time || 0) - zweefMeldAt > 3) { // variometer en de dichtstbijzijnde thermiekbel
+    zweefMeldAt = w.time || 0;
+    const t = gliderMelding(pv.plane, { ...gliderCtx(w), grond: pv.groundZ ?? 0 });
+    if (t) w.addMessage(t, 3.2, { key: 'glider-vario', exact: true });
+  }
   if (pv && pv.isPlane && pv.plane && pv.plane.landing && w.time - msgAt > 3) {
     msgAt = w.time;
     if (!landingKaartToon(w, pv)) w.addMessage(pv.plane.landing === 'zacht' ? 'Zachte landing!' : 'Harde landing, maar heel', 3, { kind: 'tip' });
@@ -286,7 +322,7 @@ function updatePlanes(dt, w) {
     if (r) w.coopMeld(v.coopBestuurder, landingRegel(r.cijfer));
   }
   // uitleg bij het instappen: een keer per sessie per toestel, in tekst
-  if (pv && pv.isPlane && pv !== uitgelegd) { uitgelegd = pv; w.addMessage(assistVoor(pv) ? UITLEG_ONTSPANNEN : UITLEG_INSTAPPEN, 9, { kind: 'tip' }); }
+  if (pv && pv.isPlane && pv !== uitgelegd) { uitgelegd = pv; w.addMessage(pv.isGlider ? GLIDER_TIP.grond : assistVoor(pv) ? UITLEG_ONTSPANNEN : UITLEG_INSTAPPEN, 9, { kind: 'tip' }); }
   else if (!(pv && pv.isPlane)) uitgelegd = null;
   // Q is in het vliegtuig het roer (planecontrol.js) en niet "achterom kijken": zonder deze vlag
   // kantelt de camera naar achteren zodra je links stuurt. Alleen zetten zolang je zelf in de kist

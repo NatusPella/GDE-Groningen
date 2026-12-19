@@ -7,6 +7,7 @@
 // Tests: scripts/planecontrol_test.mjs.
 
 import { makePlane, stepPlane, PLANE } from './arcadeplane.js';
+import { GLIDER, gliderStap } from './glider.js'; // het zweefvliegtuig (#1693): v.isGlider vliegt met gliderStap
 import { autoGear } from './planegear.js';
 import { steerAir, specFor, hitAir, crashAir, landingHit, fallWreck, tickAir, syncAir } from './aircraftdamage.js'; // schademodel (29-11)
 
@@ -78,7 +79,11 @@ export function flyPlaneVehicle(v, dt, isDown, groundAt, onRunway, wind = null, 
   // de standen van de kleppen en het gestel volgen wat het model ervan maakt (kleppen klappen boven hoge snelheid in, het gestel gaat uit bij de grond)
   if (v.planeCtl) { v.planeCtl.flaps = p.speed > PLANE.flapMax ? 0 : v.planeCtl.flaps; if (p.onGround) v.planeCtl.gear = true; }
   const vz0 = p.vz, sp0 = p.speed, was = p.onGround, roll0 = p.roll, pitch0 = p.pitch;
-  stepPlane(p, inp, dt, groundAt, onRunway, specFor(v, PLANE));
+  if (v.isGlider) { // zonder motor: lier, zinksnelheid en thermiek (glider.js); W is de lier
+    const r = gliderStap(p, inp, dt, groundAt, onRunway, { ...(v.gliderCtx || {}), spec: specFor(v, GLIDER) });
+    if (v.planeCtl && (r.events.includes('ontkoppeld') || r.events.includes('landing'))) v.planeCtl.thr = 0; // de lier hoort bij een nieuwe druk op W
+    v.lift = r.lift;
+  } else stepPlane(p, inp, dt, groundAt, onRunway, specFor(v, PLANE));
   // de hulp mag het gas zelf hebben opgevoerd: de balk en de gashendel volgen dat
   if (assist && !p.onGround && v.planeCtl && p.throttle > v.planeCtl.thr) v.planeCtl.thr = p.throttle;
   if (p.landing && !was) p.landData = { sink: -vz0, speed: sp0, hard: p.landing === 'hard' }; // voor de landingskaart (landinggrade.js)

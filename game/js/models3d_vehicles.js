@@ -11,6 +11,7 @@ import { midibusDeurXs } from './businterieur.js';
 import { ZEESCHIP_SHAPE, SLEPER_SHAPE, zeeschipFit, sleperFit } from './zeeschip3d.js';
 import { buildHeliMesh } from './heli3d.js';
 import { buildPlaneMesh } from './plane3d.js';
+import { buildGliderMesh } from './glider3d.js'; // het zweefvliegtuig (#1693)
 import { hash2, hash3 } from './rng.js';
 import { zoneTotals, losseOnderdelen, fietsStaat } from './vehicledamage.js';
 import { staatSleutel } from './studentenfiets.js';
@@ -4269,7 +4270,7 @@ function buildVehicleMeshFor(v) {
   if (v.isBus) return buildBusMesh(v);
   if (v.isBoat) return buildBoatMesh(v);
   if (v.isHeli) return buildHeliMesh(v);
-  if (v.isPlane) return buildPlaneMesh(v);
+  if (v.isPlane) return v.isGlider ? buildGliderMesh(v) : buildPlaneMesh(v);
   if (v.isHeroCar && !hybridKey(v)) return buildFordEscortGroup(v.model.color, v.model.len, v.model.wid, v.wrecked);
   return buildCarMesh(v);
 }
