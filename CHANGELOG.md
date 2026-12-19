@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen (#1560): een gast in zijn eigen opdracht kon met E niet meer in of uit een voertuig stappen (zijn E ging naar de opdracht) en een E die de opdracht niet las, bleef in de rij staan en zette later bij het volgende doel een gesprek of filmpje in gang. In een voertuig is E nu uitstappen, en een ongelezen E gaat terug naar de gast.
 - Samen spelen (#1560): een tweede gast kan nu meerijden in de auto, bus of boot die een andere gast zelf bestuurt (E bij het voertuig); vroeger deed E niets en kon je alleen bij de auto van wie het spel opende meerijden. Stapt de bestuurder uit, dan stapt de meerijder mee uit.
 - Samen spelen (#1560): een gast die op een fiets of in een voertuig zit en op E drukt om uit te stappen, vraagt niet meer per ongeluk de volgende verhaalopdracht of een wedstrijd aan als hij binnen 40 m van het startpunt is; de groep kreeg daardoor soms een filmpje. E is in een voertuig altijd uitstappen.
 - Samen spelen (#1697): een gast die zelf stuurt (zijn eigen auto of een bijrijder met het stuur) kan zijn voertuig direct vooruit laten tekenen en zacht naar de stand van wie het spel opende laten bijtrekken; het staat nog uit en gaat aan met `?voertuigvoorspel` zodra het in beeld en over een echte verbinding is gemeten. Alleen een tekening op het eigen scherm: geen geld, voortgang of bericht, een andere speler ziet niets anders; bij wegvallen of later aansluiten begint de gast weer bij wie het spel opende.

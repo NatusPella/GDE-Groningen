@@ -378,6 +378,7 @@ export function startHost(world, info, opts = {}) {
   // anders blijft world.coopSolo staan en negeert de UI de nieuwe sessie.
   if (world.coopSolo) { world.coopSolo = false; if (world.coopNet) { try { stopCoopNet(world); } catch (e) { devWarn('coopnet', e); } } }
   prepareCoop(world);
+  world.coopGroepRest = (slot) => gebruikGast(world, slot); // een E die de opdracht van zijn groep niet las, is in- of uitstappen (missions.js, #1560)
   const koploos = !!opts.koploos;
   const solo = !!opts.solo; // Alleen spelen (#554): geen gasten, dus de verhaalpersonages blijven staan
   // In elke sessie sturen gasten de metgezel, niet het toetsenbord; zonder gast (ook in een sessie van één) neemt de
@@ -1921,7 +1922,7 @@ export function handleEvent(world, body, van = 0) {
       if (!n || n.role !== 'host' || van < 1) return false;
       // #492: speelt deze gast zijn eigen opdracht, dan is zijn E voor die opdracht (en niet voor het
       // lichaam van de gastheer).
-      if (typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true;
+      if (!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) return true; // in een voertuig is E uitstappen, geen toets voor de opdracht (#1560)
       if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): ook geen trekpoging
       const nu = now(world), at = n.trekAt || (n.trekAt = {});
       if (nu - (at[van] ?? -Infinity) >= TREK_WACHT_S) { // hetzelfde bericht vaker achter elkaar is begrensd
@@ -1930,7 +1931,7 @@ export function handleEvent(world, body, van = 0) {
       }
       return gebruikGast(world, van);
     }
-    case 'gebruik': return !!n && n.role === 'host' && van >= 1 && ((typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
+    case 'gebruik': return !!n && n.role === 'host' && van >= 1 && ((!zitInVoertuig(world, van) && typeof world.coopGroepToets === 'function' && world.coopGroepToets(van, 'e')) || gebruikGast(world, van)); // het oude bericht (docs/COOP-GAST.md): hetzelfde als 'trek' zonder de trekpoging
     case 'zit': { // E van een gast bij een bankje of stoel (#1400): de gastheer beslist, met zijn eigen register en bezetting; een nieuw bericht, een oude gastheer kent het niet en negeert het
       if (!n || n.role !== 'host' || van < 1) return false;
       const fig = figures(world)[van];
@@ -2454,6 +2455,8 @@ const paneelGast = (world, van, toets, balk) => {
 // E van een gast bij de host (na de eigen winkels, activiteiten en wedstrijden): zelf een vrij voertuig instappen of
 // uitstappen (bestuurGebruik), anders als passagier mee in het voertuig van de gastheer (#372, #502). Elke gast is een
 // figuur, dus ook plek 1 gaat hier langs; de oude tak naar de metgezel bestaat niet meer.
+// #1560: zit deze gast in een voertuig (bestuurder of meerijder)? Dan is zijn E uitstappen: de toetsen van een eigen opdracht gaan hem niet voor.
+const zitInVoertuig = (world, slot) => { const f = figures(world)[slot]; return !!(f && f.inVeh); };
 function gebruikGast(world, van) {
   if (recenteDruk(world, van)) return true; // F3w: dezelfde E als zijn vorige wissel (vertraging): niets terugdraaien en geen volgende stap
   if (heistRolGebruik(world, van, activeStage())) return true; // je eigen rolstap van de inbraak (#438)

@@ -79,4 +79,23 @@ t('stapt de bestuurder uit, dan staat de meerijder ook weer buiten (geen spook i
   assert.equal(f1.inVeh, null, 'gast 1 is uitgestapt');
   assert.equal(f2.inVeh, null, 'gast 2 zit niet meer in een voertuig zonder bestuurder');
 });
+t('een gast in zijn eigen opdracht stapt met E gewoon uit zijn voertuig (de toets gaat niet naar de opdracht) en stapt met E weer in', () => {
+  const s = sessie(); s.verbind();
+  const f1 = s.hw.coopFigures[1];
+  const v = sedan(f1.x + 1.6, f1.y); v.parked = true; s.hw.vehicles.push(v);
+  s.step(0.3);
+  s.druk(0); s.step(KRAAK_S + 0.2); s.druk(0); s.step(0.6);
+  assert.equal(f1.inVeh, v, 'hij zit in de auto');
+  // zijn eigen opdracht (missions.js): coopGroepToets slokt elke E van deze gast op, zoals de echte
+  const toetsen = [];
+  s.hw.coopGroepToets = (slot, k) => { if (slot !== 1) return false; toetsen.push(k); return true; };
+  s.step(N.INSTAP_DEMPING_S + 0.2); v.speed = 0;
+  s.druk(0); s.step(0.6);
+  assert.deepEqual(toetsen, [], 'E in een voertuig gaat niet naar de opdracht');
+  assert.equal(f1.inVeh, null, 'hij is uitgestapt');
+  // te voet blijft E voor de opdracht
+  s.step(N.INSTAP_DEMPING_S + 0.2);
+  s.druk(0); s.step(0.6);
+  assert.deepEqual(toetsen, ['e'], 'te voet is E voor de opdracht');
+});
 console.log(`coopmeerijden_gastbestuurder_test: ${n} groepen ok`);
