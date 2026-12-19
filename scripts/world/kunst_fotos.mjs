@@ -1,4 +1,4 @@
-// Haalt per kunstwerk uit game/kunstwerken.json één miniatuur (<= 640 px) van Wikimedia Commons op, ALLEEN tijdens de ontwikkeling en buiten git, en schrijft de
+// Haalt per kunstwerk uit game/artworks.json één miniatuur (<= 640 px) van Wikimedia Commons op, ALLEEN tijdens de ontwikkeling en buiten git, en schrijft de
 // licentie en de auteur-handle naar docs/KUNST-LICENTIES.md. De foto's worden bekeken om soort, afmeting, materiaal en kleur te bepalen; ze komen nooit in de repo.
 //
 //   node scripts/world/kunst_fotos.mjs --lijst=<fotolijst.json van top_kunstwerken.mjs> --uit=<map buiten git> [--licenties=docs/KUNST-LICENTIES.md]

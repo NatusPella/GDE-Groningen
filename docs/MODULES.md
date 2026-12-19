@@ -957,12 +957,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | knockfx3d.js | 288 | Slapstick feedback for the knockdowns that stay non-lethal (H3's stunt evening, pedestrians.js stuntKnock): a puff of dust where someone goes down, comic sta... |
 | krantenrules.js | 129 | De krant- en folderronde ("Krantenwijk", sidejob_krantenwijk.js, #405): de regels zonder DOM en zonder THREE, zodat scripts/krantenrules_test.mjs ze in node ... |
 | krantenstatus.js | 66 | De HUD-stand van de krantenwijk (#985): puur, geen DOM en geen THREE (scripts/krantenhud_test.mjs). |
+| kunst/artwalk.js | 28 | De Kunstroute (v077-x-kunst): het verzamelboekje van de speler met de kunstwerken die hij ontdekte. |
+| kunst/artworks.js | 107 | GEGENEREERD door scripts/world/top_kunstwerken.mjs (niet met de hand bewerken; correcties staan in scripts/world/kunst_overrides.mjs). |
 | kunst/kunst3d.js | 211 | De top 100 kunstwerken van de provincie in de wereld (v077-x-kunst, docs/KUNST-ONTWERP.md). |
 | kunst/kunstdata.js | 185 | Kunstwerken in de openbare ruimte (v077-x-kunst, docs/KUNST-ONTWERP.md): de tabellen en pure regels. |
 | kunst/kunstmodels.js | 429 | De bouwbibliotheek voor kunstwerken in de openbare ruimte (v077-x-kunst, docs/KUNST-ONTWERP.md): één parametrische bouwer per soort (staand, zittend, ruiter,... |
 | kunst/kunstplan.js | 78 | De plaatsing van de kunstwerken op de echte kaart (v077-x-kunst): pure regels, geen three. |
-| kunst/kunstroute.js | 28 | De Kunstroute (v077-x-kunst): het verzamelboekje van de speler met de kunstwerken die hij ontdekte. |
-| kunst/kunstwerken.js | 107 | GEGENEREERD door scripts/world/top_kunstwerken.mjs (niet met de hand bewerken; correcties staan in scripts/world/kunst_overrides.mjs). |
 | landfeel.js | 97 | Landing and dust feel (juice, 23-11): what the feet and the wheels throw up when they touch down or pull away. |
 | landingchallenges.js | 30 | Landingsuitdagingen (#1635): een vaste lijst van zes kleine uitdagingen die een landing op een baan kan halen, naast het cijfer van landinggrade.js. |
 | landinggrade.js | 85 | De landing als moment (golf 4, g4): na elke landing op een baan een cijfer van 1 tot 10 uit de getallen die het vliegmodel al heeft (daalsnelheid, snelheid) ... |

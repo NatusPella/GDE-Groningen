@@ -54,7 +54,7 @@ export function plaatsBeeld(map, rij) {
         if (d < dichtst && d > 0.3) { dichtst = d; hoek = Math.atan2(qy - y, qx - x); }
       }
     }
-  } catch (e) { /* een kaart zonder wegen: de vaste draai blijft */ }
+  } catch (e) { hoek = ((hash(rij.id) % 8) * Math.PI) / 4; } // een kaart zonder wegen: de vaste draai blijft
   return { id: rij.id, x, y, g, hoek, verschoven };
 }
 

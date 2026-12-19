@@ -1,6 +1,6 @@
 // De bouwbibliotheek voor kunstwerken in de openbare ruimte (v077-x-kunst, docs/KUNST-ONTWERP.md): één parametrische bouwer per soort
 // (staand, zittend, ruiter, dier, buste, zuil, fontein, abstract, poort, stele, muur, kinetisch) in plaats van een mesh per beeld.
-// Een rij uit game/kunstwerken.json (soort, sub, materiaal, h, b, sok, kleuren, opt) is genoeg om het beeld te bouwen; de bouwers geven een
+// Een rij uit game/artworks.json (soort, sub, materiaal, h, b, sok, kleuren, opt) is genoeg om het beeld te bouwen; de bouwers geven een
 // BufferGeometry met vertexkleuren (GeoBuilder, het bestaande kleurpad: geen nieuw materiaal of shader), oorsprong op het maaiveld in het
 // midden van de sokkel, +x is de voorkant (waar je het beeld van voren ziet), de breedte loopt langs z, y is omhoog.
 //
@@ -17,7 +17,7 @@ function rngVan(seed) { let s = hash(seed) || 1; return () => { s = (Math.imul(s
 // Zijden per niveau: [gewoon, hero]
 const SEG = { 0: [10, 22], 1: [6, 5], 2: [4, 4] };
 
-// De parameters van een beeld (met standaardwaarden), uit een rij van kunstwerken.json.
+// De parameters van een beeld (met standaardwaarden), uit een rij van artworks.json.
 export function paramsVan(rij, lod = 0, hero = false) {
   const kl = MATERIAAL_KLEUR[rij.materiaal] || MATERIAAL_KLEUR.steen;
   const hoofd = rij.kleuren ? rij.kleuren[0] : kl[0];

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { KUNSTWERKEN as K } from '../../game/js/kunst/kunstwerken.js';
+import { KUNSTWERKEN as K } from '../../game/js/kunst/artworks.js';
 import { ontdekTekst } from '../../game/js/kunst/kunstdata.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -21,7 +21,7 @@ export function galerijHtml() {
 <html lang="nl"><head><meta charset="utf-8"><title>Kunstwerken van de provincie: de top 100</title>
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:1.5rem;color:#222}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px 6px;vertical-align:top}th{background:#f1ede4;position:sticky;top:0}small{color:#555}</style></head><body>
 <h1>Kunstwerken van de provincie: de top 100</h1>
-<p>Gegenereerd door <code>scripts/world/kunst_galerij.mjs</code> uit <code>game/js/kunst/kunstwerken.js</code> (OpenStreetMap, ODbL; Wikidata, CC0). Geen foto's in de repo: de links gaan naar de Commons-pagina of Wikidata. Een beeld van een historisch persoon heeft in het spel geen persoonsnaam en hier alleen een Wikidata-verwijzing. De licenties van de bekeken miniaturen staan in <code>docs/KUNST-LICENTIES.md</code>.</p>
+<p>Gegenereerd door <code>scripts/world/kunst_galerij.mjs</code> uit <code>game/js/kunst/artworks.js</code> (OpenStreetMap, ODbL; Wikidata, CC0). Geen foto's in de repo: de links gaan naar de Commons-pagina of Wikidata. Een beeld van een historisch persoon heeft in het spel geen persoonsnaam en hier alleen een Wikidata-verwijzing. De licenties van de bekeken miniaturen staan in <code>docs/KUNST-LICENTIES.md</code>.</p>
 <table><thead><tr><th>#</th><th>id</th><th>Naam en ontdekregel in het spel</th><th>Plaats</th><th>Soort</th><th>Materiaal</th><th>Maten</th><th>Bekendheid</th><th>Positie</th><th>Bron en licentie</th><th>Links</th></tr></thead>
 <tbody>
 ${rijen}

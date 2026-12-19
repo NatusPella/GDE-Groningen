@@ -2,7 +2,7 @@
 //   node scripts/kunst_data_test.mjs [--info]
 import './node3d.mjs';
 const THREE = await import('three');
-const { KUNSTWERKEN: K } = await import('../game/js/kunst/kunstwerken.js');
+const { KUNSTWERKEN: K } = await import('../game/js/kunst/artworks.js');
 const D = await import('../game/js/kunst/kunstdata.js');
 const P = await import('../game/js/kunst/kunstplan.js');
 const M = await import('../game/js/kunst/kunstmodels.js');
@@ -131,7 +131,7 @@ ok(K.every((r) => galerij.includes(r.id)), 'de galerij toont elk kunstwerk');
 ok(!/<img/i.test(galerij), 'geen foto\'s in de galerij (alleen links)');
 
 // 8. de Kunstroute in de prestaties: een eerste bezoek telt, een tweede niet (de set 'kunstwerken' van de speler)
-const R = await import('../game/js/kunst/kunstroute.js');
+const R = await import('../game/js/kunst/artwalk.js');
 const ach = await import('../game/js/achievements.js');
 ach.initAchievements({ time: 0, player: { x: 0, y: 0 } });
 const voor = R.gevondenIds().size;

@@ -9,7 +9,7 @@ Bronnen, alleen tijdens de ontwikkeling en nooit door het spel zelf: het lokale 
 (SPARQL met de generieke User-Agent `GDE-Groningen-dev/1.0`; klassen beeldhouwwerk, standbeeld, monument, fontein, kunst in de openbare ruimte, muurschildering, gedenkteken). Een kunstwerk
 moet binnen de echte provinciegrens liggen (`game/grenzen.json`, punt-in-polygoon): de eerste versie met een rechthoek leverde beelden uit Drenthe en Friesland op. De plaats is de woonplaats uit
 dezelfde grenzen. Bekendheid is een score: Wikipedia-sitelinks, een Commons-afbeelding, een naam, het formaat en een bonus voor de iconen (`ICONEN`). De stad Groningen krijgt er 45, de rest 55;
-plafonds per soort houden de lijst gevarieerd (geen dertig oorlogsmonumenten). De uitvoer is de gegenereerde module `game/js/kunst/kunstwerken.js` (geen `fetch`, geen JSON-bestand).
+plafonds per soort houden de lijst gevarieerd (geen dertig oorlogsmonumenten). De uitvoer is de gegenereerde module `game/js/kunst/artworks.js` (geen `fetch`, geen JSON-bestand).
 
 **Keuze over namen (constitution 2 en 4).** Een kunstwerk heet zoals zijn titel (Peerd van Ome Loeks, Wisent, Ultra). Een beeld of gedenkteken van een historisch persoon of van een genoemd paar krijgt
 **geen** persoonsnaam in de speltekst: het heet "Standbeeld in het centrum van Groningen", "Borstbeeld in Oude Pekela" of "Gedenkteken in Groningen-Zuid" (`naamZonderPersoon`). De bronnaam staat nergens in
@@ -28,7 +28,7 @@ uit soort, naam en materiaal (`geschat: true`).
 
 Eén parametrische bouwer per soort, geen mesh per beeld: staand (man, vrouw, kind, groep, met opties voor een lange rok of een zuil), zittend (zit, knielend, liggend), ruiter, dier (paard, koe en wisent,
 schaap en ram, zeehond, vis, vogel, olifant), buste, zuil (obelisk, zuil), fontein, abstract (boog, ring, kubus, golf, spiraal, ruit, bollen), poort, stèle (stèle, plaat), muur (muurschildering als mozaïek van
-kleurvlakken op een vrijstaand muurvlak; geen vlakken over elkaar, dus geen z-fighting) en kinetisch (de kubus draait: een apart deel). Een rij uit `kunstwerken.js` is genoeg. Kleuren zijn vertexkleuren in het bestaande
+kleurvlakken op een vrijstaand muurvlak; geen vlakken over elkaar, dus geen z-fighting) en kinetisch (de kubus draait: een apart deel). Een rij uit `artworks.js` is genoeg. Kleuren zijn vertexkleuren in het bestaande
 `vcMaterial` (patina, brons, staal, corten, steen, marmer, beton, glas, kleurig, hout via `MATERIAAL_KLEUR`); geen nieuw materiaal of shader.
 
 | Niveau | Inhoud | Driehoeken |
@@ -49,7 +49,7 @@ import). Zicht: tot 250 m, kleine beelden (< 1,6 m) tot 120 m; niveau 1 vanaf 70
 
 Budget: extra driehoeken per scherm <= 40.000 (gemeten slechtste scherm: ca. 9.000), geheugen per zone < 6 MB.
 
-## Spelwaarde (`kunstroute.js`)
+## Spelwaarde (`artwalk.js`)
 
 Elk kunstwerk is een ontdekking. Binnen ca. 22 m (groter bij een groot beeld) komt er één korte, neutrale regel ("Je ziet een beeld van een paard in Groningen, van groen verweerd brons. (3 van de 100)") als kaart
 in het HUD en het werk staat in het Kunstroute-boekje: de set `kunstwerken` van de prestaties (`recordUnique`, per speler, #429). Geen geld en geen XP. De prestaties Kunstkenner komen bij 25, 50 en 100

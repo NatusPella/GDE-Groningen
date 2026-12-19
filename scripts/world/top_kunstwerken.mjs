@@ -1,6 +1,6 @@
 // Selectie van de 100 bekendste openbare kunstwerken in de provincie Groningen (#kunst, v077-x-kunst).
 //
-//   node scripts/world/top_kunstwerken.mjs [--osm=<map met c-*.json.gz, standaard data/cache/_neu/province>] [--wd=<wikidata.json>] [--uit=game/js/kunst/kunstwerken.js] [--check]
+//   node scripts/world/top_kunstwerken.mjs [--osm=<map met c-*.json.gz, standaard data/cache/_neu/province>] [--wd=<wikidata.json>] [--uit=game/js/kunst/artworks.js] [--check]
 //
 // Bronnen (alleen tijdens de ONTWIKKELING, nooit door het spel zelf): het lokale OSM-extract (tourism=artwork, amenity=fountain, historic=memorial|monument,
 // memorial=*), Wikidata (SPARQL, generieke User-Agent, in --wd gecachet; zonder --wd wordt de opvraag gedaan) met het aantal Wikipedia-sitelinks, de
@@ -11,7 +11,7 @@
 // 'Standbeeld in het centrum van Groningen'. De bronnaam blijft alleen als herkomstverwijzing (Wikidata-nummer) in het bestand, niet als tekst; de
 // kunstenaar wordt niet opgeslagen (de Commons-pagina noemt hem). Een titel van een kunstwerk (Peerd van Ome Loeks, Gasmolecule) blijft wel staan.
 //
-// Uitvoer: game/js/kunst/kunstwerken.js (export KUNSTWERKEN: een lijst rijen van de vorm [ { id, wd, osm, naam, plaats, stad, lat, lon, x, y, soort, sub, materiaal, h, b, score, persoon, bronnen[], commons } ] }
+// Uitvoer: game/js/kunst/artworks.js (export KUNSTWERKEN: een lijst rijen van de vorm [ { id, wd, osm, naam, plaats, stad, lat, lon, x, y, soort, sub, materiaal, h, b, score, persoon, bronnen[], commons } ] }
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -25,7 +25,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const OSM = arg('osm', path.join(ROOT, 'data/cache/_neu/province'));
 const WD = arg('wd', '');
-const UIT = path.resolve(arg('uit', path.join(ROOT, 'game/js/kunst/kunstwerken.js')));
+const UIT = path.resolve(arg('uit', path.join(ROOT, 'game/js/kunst/artworks.js')));
 const CHECK = process.argv.includes('--check');
 
 // De echte provinciegrens en de woonplaatsen (game/grenzen.json, Kadaster/CBS): alleen kunstwerken binnen de provincie; de plaats is de woonplaats.

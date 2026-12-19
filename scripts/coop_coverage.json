@@ -2380,15 +2380,15 @@
    "issue": "#1499"
   },
   {
-   "id": "kunstroute",
+   "id": "artwalk",
    "naam": "Kunstroute: de top 100 kunstwerken in de provincie (beelden, monumenten, fonteinen, muurschilderingen)",
    "groep": "Wereld en sfeer",
    "modules": [
     "kunstdata",
     "kunstmodels",
     "kunstplan",
-    "kunstroute",
-    "kunstwerken",
+    "artwalk",
+    "artworks",
     "kunst3d"
    ],
    "eigenaar": "wereld",
