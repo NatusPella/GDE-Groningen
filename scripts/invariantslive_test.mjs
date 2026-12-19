@@ -8,6 +8,7 @@ const klassen = new Set(['game-started']);
 document.body.classList = { contains: (c) => klassen.has(c), add: (...c) => c.forEach((x) => klassen.add(x)), remove: (...c) => c.forEach((x) => klassen.delete(x)), toggle: (c, aan) => ((aan === undefined ? !klassen.has(c) : aan) ? klassen.add(c) : klassen.delete(c)) };
 const L = await import('../game/js/invariantslive.js');
 const { pausedBy } = await import('../game/js/holds.js');
+const { createFrameGuard } = await import('../game/js/framesafe.js');
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log('ok  ', naam); };
 
@@ -47,5 +48,14 @@ t('#1729: een film die later in hetzelfde beeld eindigt (uiPaused terug op false
     assert.ok(meld.some((m) => /pauze-zonder-houder/.test(m)), 'een pauze zonder houder blijft zichtbaar');
     assert.deepEqual(pausedBy({ coopHold: true }, null), { samen: true });
   } finally { console.warn = oud; }
+});
+t('#1729: de controle loopt via frameGuard.run zoals in main.js en ziet het pauzemenu (de schermen kwamen als derde argument niet aan)', () => {
+  // gemeten in Electron (gemengd, stopHost): Escape opent het pauzemenu, world.paused staat aan, en toch 'pauze-zonder-houder'
+  const fg = createFrameGuard();
+  const w = { player: { x: 0, y: 0, z: 0, inVehicle: null }, vehicles: [], time: 1, paused: true, uiPaused: false };
+  const meld = []; const oud = console.warn; console.warn = (m) => meld.push(String(m));
+  try { for (let i = 0; i < 4; i++) fg.run('invariants', L.invariantTick, 1.1, w, () => ({ pauzemenu: true, kaart: false })); }
+  finally { console.warn = oud; }
+  assert.ok(!meld.some((m) => /pauze-zonder-houder/.test(m)), meld.join(' | '));
 });
 console.log(`invariantslive_test: ${n} ok`);
