@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Liftgeluid (#1408): de liften in de gang van de thuisflat hebben nu geluid (motor, ding, deuren), per speler en lokaal; geluid nog niet gehoord.
+- Startwoning in de flat (#1409): het gekozen appartement geeft de wanden, vloer, bank en kleed van de flat zijn eigen zomerse kleuren; de torenflat van het verhaal blijft zoals hij was; per speler en lokaal (nog niet in beeld bekeken).
 - Liftportaal (#1306, #1408): de deuren van de twee liften in de gang van de thuisflat schuiven met de liftrit (dicht, rijden, ding, open), het display boven de lift telt mee en lift B komt als je bij het belpaneel staat; per speler en lokaal (nog niet in beeld bekeken).
 - Deurplaatjes en belpaneel (#1306, #1402): de buren in de gang hebben een naamplaatje en het belpaneel bij de voordeur toont alle deuren van de toren met je eigen deur gemarkeerd; alle namen zijn verzonnen (nog niet in beeld bekeken).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).

@@ -10,6 +10,7 @@ import { FLAT_DRESSING } from './akte1sets.js';
 import { growthDressing } from './homegrowth.js';
 import { adoptSetLight } from './setlights.js';
 import { dsWereld } from './worldpalette.js';
+import { woonPalet } from './woonpalet.js';
 import { buildNeighbourPlates, buildBellPanel } from './deurplaat3d.js';
 
 // Meshes for Tammo and Tessa's home (home.js): the private garage in the
@@ -399,6 +400,19 @@ export function buildLowerTower3D(tower, levels) {
 // Interior in the flat's local frame (x along the facade, z inward, y up),
 // placed at the flat's origin. flat: layout from home.js; skip: the stock
 // pieces an EIKEA piece replaces (furniture.js).
+// #1409: the chosen start home (startwoning.js) gives the flat its summer palette: walls, laminate, sofa and rug. The tower flat of the story ('toren')
+// keeps its original colours (same anchors and mood as the scenes); only colours change, never the layout. Local per player, nothing over the net.
+const PALET_ORIGINEEL = {};
+export function applyWoonPalet(id, paletId) {
+  for (const k of ['innerWall', 'laminate', 'sofa', 'rug']) if (!PALET_ORIGINEEL[k]) PALET_ORIGINEEL[k] = M[k].color.getHex();
+  const p = id === 'toren' || !paletId ? null : woonPalet(paletId);
+  const set = (k, hex) => { M[k].color.setHex(hex); M[k].emissive.setHex(hex).multiplyScalar(0.2); };
+  set('innerWall', p ? p.wall : PALET_ORIGINEEL.innerWall);
+  set('laminate', p ? p.floor : PALET_ORIGINEEL.laminate);
+  set('sofa', p ? p.fabric : PALET_ORIGINEEL.sofa);
+  set('rug', p ? p.accent : PALET_ORIGINEEL.rug);
+}
+
 export function buildFlat3D(flat, skip = new Set(), groei = null) {
   const g = new THREE.Group();
   const W = flat.w, D = flat.d, T = flat.tower;

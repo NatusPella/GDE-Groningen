@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2255 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2257 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -72,7 +72,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | atmosphere3d.js | 179 | The THREE side of the atmosphere (atmosphere.js, 13-12): the height haze and the in-scatter towards the sun live in the fog chunks, so every material that ha... |
 | attackbuffer.js | 21 | Aanvalsbuffer (A023): een klik die net vóór het einde van de afkoeltijd valt, gaat niet verloren maar wordt uitgevoerd zodra het wapen weer kan. |
 | attention.js | 74 | The HUD's attention budget, in one place: how important each kind of interruption is and how often the game may interrupt the player with something that isn'... |
-| audio.js | 3691 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
+| audio.js | 3706 | De radio en de G-Music-machine wonen in audio/radio.js (#519); de namen die de rest van het spel hier importeert blijven dezelfde. |
 | audio/gmusicpreload.js | 41 | #660: G-Music zette alle 34 nummers (~128 MB) op preload='auto' en hing ze aan de audiograaf, terwijl er één speelt. |
 | audio/paramwrite.js | 46 | AudioParam-events only when something changes (prestatie): setTargetAtTime every frame for a value that did not move floods the audio thread with automation ... |
 | audio/radio.js | 737 | De radio en de G-Music-machine, uit audio.js gehaald (#519): de zenderstand met zijn programma en onderbrekingen, de wachtrij met jingles en nummers, de twee... |
@@ -504,6 +504,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | departuretimeline.js | 131 | De tijdlijn van het vertrekbord (#1085, 21-11): de eerstvolgende treinen van een station als punten op een tijdas van "nu" (de spelklok) naar later. |
 | departuretimelineui.js | 182 | De tijdlijn op het vertrekbord tekenen (#1085, 21-11). |
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
+| deurplaat3d.js | 64 | Door plates and the bell panel, drawn (#1306, #1402): the plates of the neighbours' doors in the hall of the home flat and the bell panel of the portiek (eve... |
 | devflags.js | 187 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
 | dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
@@ -795,8 +796,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | holdingsmodel.js | 322 | Het model achter het beheerscherm van Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.3): één lijst van al je percelen met stand, opbrengst per dag e... |
 | holdlatch.js | 40 | Tik in plaats van ingedrukt houden (21-11, toegankelijkheid): rennen en richten blijven aan na één tik en gaan uit met een tweede tik. |
 | holds.js | 51 | Named holders for flags that several modules share (audit state machines 13-12, finding 37). |
-| home.js | 1650 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
-| home3d.js | 618 | Meshes for Tammo and Tessa's home (home.js): the private garage in the plinth of their flat, the lobby door with the bike rack, the flat's floor as a cutaway... |
+| home.js | 1668 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
+| home3d.js | 642 | Meshes for Tammo and Tessa's home (home.js): the private garage in the plinth of their flat, the lobby door with the bike rack, the flat's floor as a cutaway... |
 | homebase.js | 142 | Thuis per verhaalstap (#1121, pakket "verhuizen"): Tammo en Tessa blijven niet in één flat. |
 | homefootprint.js | 41 | De voetafdruk van de House of Groningen, op één plek (#1554, aanvulling eigenaar 12-12: op bepaalde LOD's clipt de flat door de garage). |
 | homegrowth.js | 84 | Thuis groeit mee (#1372, bijbel 28-11 deel 3 par. |
@@ -955,6 +956,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | legacysave.js | 58 | De kaart "Nieuw verhaal" bij een oude save (22-11, besluit eigenaar). |
 | legacysavecardui.js | 68 | De kaart "Nieuw verhaal" op het scherm (22-11; legacysave.js is de regel en de tekst). |
 | lifecycle.js | 47 | One register for "everything back to rest" (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
+| liftportaal3d.js | 71 | The lift hall of the home flat comes alive (#1306, #1408): the steel leaves of both lifts slide with the doors of the lift state machine (flatnav.js liftTik)... |
 | lightcurve.js | 68 | Smooth day-night keyframes (22-11, audit 20-11 point 6): the nine sun-height keys of daynight.js were blended linearly, which leaves a kink in every colour a... |
 | lightpatch.js | 13 | De nachtlichtenpool houdt in elke belichte shader een vast aantal punt- en spotlichten. |
 | lightphase.js | 18 | De beginfase van een verkeerslicht (#1605 bevinding 23): afgeleid van de speeltijd en een hash van de plek, niet van Math.random. |
