@@ -1,0 +1,79 @@
+# Samen spelen: van hoofdmenu tot in de wereld (Serverbrowser, savegame, wachtkamer)
+
+> Canonieke regels: [.specs-fire/standards/multiplayer.md](../.specs-fire/standards/multiplayer.md) en [ui-taal.md](../.specs-fire/standards/ui-taal.md). Dit document beschrijft de stroom die de speler doorloopt en waarom. Bij tegenspraak wint de spec.
+> Aanleiding: playtest met drie spelers (19-12): "Het samen spelen voelde totaal niet intuïtief, vanaf het hoofdmenu tot we samen in een sessie zaten." Issue #1460 (kwaliteitsronde), vervolg hieronder.
+
+## Wat de speler zei, en wat er aan de hand was
+
+| Wat de speler zei | Wat de code deed (voor deze wijziging) |
+|---|---|
+| Intuïtief? Nee. | Hoofdmenu → eerst een savegame kiezen → naam en akkoord → "Een spel openen / Meedoen / Openbare sessies" (drie keuzes, nog zonder lijst) → laden → pas in het spel een wizard van vier stappen (Wie ben jij, Kiezen, Verbinden) met de echte lijst en het codeveld. De speler moest dus drie keer opnieuw kiezen wat hij al gekozen had. |
+| Serverbrowser met hosten of joinen met een code, auto-refresh. | De lijst en het codeveld bestonden, maar pas na het laden, verstopt in het pauzemenu. |
+| Pas daarna de savegame. | Het savegame kwam als allereerste stap, nog vóór bekend was of je host of gast werd. |
+| Mensen konden pas na het laden joinen. | Een sessie bestaat pas als de wereld van de host geladen is (zie "Wat nog niet kan"). |
+| De openingsscènes niet gezien. | Zie "Oorzaken van de ontbrekende opening". |
+
+## De stroom
+
+```
+Hoofdmenu
+  └─ Samen spelen
+       (de eerste keer: naam en akkoord, bestaand scherm; er gaat niets naar buiten vóór dat akkoord)
+       └─ SERVERBROWSER  (één scherm)
+            ├─ Openbare sessies   naam · spelers · versie · leeftijd van de regel
+            │                     auto-refresh elke 4 s, knop Vernieuwen (en R / F5), zoekveld
+            │                     staten: zoeken · leeg · brokers onbereikbaar · vol · andere versie
+            ├─ Hosten            naam · Openbaar (standaard UIT = privé) · hoeveel spelers (4 t/m 16)
+            └─ Aansluiten met een code   één veld; plakken mag ("Kamercode: K3J9D-8F2MN." werkt); duidelijke fouten
+       └─ KIES SAVEGAME  (pas nu; het bestaande scherm Opgeslagen spellen, nu met een uitleg van wat je kiest)
+            ├─ host:  de wereld waarin de anderen meespelen, of een nieuw spel (met moeilijkheid en startwoning)
+            └─ gast:  je EIGEN spel (geld en voortgang blijven van jou, #429), of een nieuw spel
+       └─ Laden  →  WACHTKAMER in de wereld (hostnaam, spelerslijst, "Spel starten")  →  de opening  →  spelen
+```
+
+Terug werkt overal één stap terug: uit het savegame naar de Serverbrowser, uit de Serverbrowser naar het hoofdmenu. Niets wordt overschreven (Nieuw spel neemt een vrije plek; een bestaande plek blijft de plek, `markStay`).
+
+### Wat de Serverbrowser doet met je keuze
+
+De keuze (`{ soort: 'host' | 'code' | 'lijst', … }`) gaat mee naar de wachtkamer (`requestOpenSamen({ keuze })`). Zodra de wereld laadt en de wachtkamer opent, **voert die zelf uit wat je koos** (`lobbyui.js begin()`): de host opent zijn kamer met zijn naam, privé of openbaar en zijn spelerslimiet; een gast sluit aan met de code of de gekozen rij. Je kiest dus nooit twee keer. Een gast probeert het tot tien keer (elke vijf seconden) met de melding "De sessie wordt nog geopend", omdat de wereld van de host de sessie pas opent als hij geladen is.
+
+### De wachtkamer (in de wereld, vóór de opening)
+
+Hostnaam en spelerslijst met kleur en vorm, "Spel starten" voor iedere speler (een gast vraagt het, de host voert uit: ADR 0069, #642), en voor iedere medespeler **"Stem om te verwijderen"** (geen eigen kickknop voor de host: ADR 0069, aangevuld 19-12). Een nieuwe speler mag tot en met de start aansluiten; daarna ook later (late join, `canJoin`) zonder dat een lopend filmpje of laadwerk van een ander hem blokkeert. Ready-status heet hier "klaar om te starten": wie het hek ziet staan, wacht; de host opent het hek pas met minstens twee spelers (`genoegSpelers`).
+
+## Privacy en veiligheid (constitution 4 en 10)
+
+- Een sessie is **standaard privé**. Openbaar maken is een bewuste keuze van de hostende speler (vinkje in de Serverbrowser, naam door het filter van `net/serverlijst.js`), en gaat pas in de lijst als de kamercode er is (`maakOpenbaar`, #438).
+- De lijst bevat **naam, aantal spelers en versie** (en de publieke hostsleutel voor het aansluiten), nooit een IP-adres of wachtwoord. De Serverbrowser leest alleen (`LijstSignaler.luister`) en alleen na het akkoord.
+- Geen echte persoonsnamen in sessienamen (filter), het spel is 18+, kicken is een stemming van de anderen.
+- De bestaande netcode (`game/js/net/*`, `coopnet.js`) is niet veranderd; de coöp-uitzondering van constitution 4 blijft zoals ze was.
+
+## Modules
+
+| Module | Taak |
+|---|---|
+| `serverbrowser.js` | puur: toestand, lijststatus, codecontrole, hostkeuze, toetsen, rol voor het savegameplan |
+| `serverbrowserbron.js` | de lijstbron met een inplugbare signaler (tests: nagebootste brokers) en de echte brokers |
+| `serverbrowserui.js` | het scherm: toetsenbord, muis en controller (de pijlen en A/B komen als toetsen binnen) |
+| `launchchoice.js` / `launchchoiceui.js` | de volgorde (`askLaunchChoice`: Serverbrowser, dan `opslag`, dan de wachtkamer) en `kiesSamenSpel` (het savegame) |
+| `samenpanel.js` / `lobbyui.js` | de wachtkamer; `begin(keuze)` voert de keuze uit na het laden |
+| (verwijderd) `samenkeuze.js` | het oude scherm met drie knoppen; de Serverbrowser vervangt het, er staat geen derde scherm naast |
+
+## Afgewezen alternatieven
+
+- **Alles in het pauzemenu laten en alleen de teksten verbeteren.** Het probleem was de volgorde en de verstopping, niet de woorden; een speler zoekt Samen spelen in het hoofdmenu.
+- **Het savegame eerst laten, zoals voorheen.** Je weet dan nog niet of je host of gast bent: een host kiest een wereld, een gast zijn eigen voortgang. Dezelfde vraag betekent iets anders.
+- **De lijst en het codeveld op twee schermen.** De speler weet vooraf niet welke van de twee hij nodig heeft; één scherm laat hem de lijst zien en tegelijk de code plakken (dit was al de les van het oude "Meedoen", #527).
+- **Een eigen netwerklaag voor een lobby vóór het laden (zie hieronder).** Te groot voor deze ronde; de keuze vooraf vastleggen en na het laden automatisch uitvoeren haalt de meeste wrijving weg zonder de netcode te raken.
+- **Een kickknop voor de host in de wachtkamer.** Tegen ADR 0069: geen enkel hostrecht.
+- **Openbaar als standaard.** Tegen constitution 10.
+
+## Wat nog niet kan (eerlijk)
+
+**De wachtkamer opent pas als de wereld van de host geladen is.** Wie in de Serverbrowser op Hosten drukt, ziet dus eerst een laadscherm; gasten die sneller zijn dan de host krijgen "de host is nog aan het laden" en proberen het automatisch opnieuw. Een echte lobby vóór het laden vraagt een wereldloze hub: `HostHub` (`net/hub.js`) kan zonder wereld draaien met een lege `sim`, en `startHost` zou zo'n hub kunnen overnemen (`opts.voorHub`), terwijl een gast zijn transport na het laden opnieuw laat aansluiten (`HELLO` met hetzelfde token neemt dezelfde plek, `hub.accept`). Dat vraagt: een wereldloze `startHost`/`startClient`, een "geladen"-bericht zodat het hek pas opengaat als iedereen klaar is, en tests over wegvallen tijdens het laden. Dit is nog niet gebouwd; het staat als vervolg op #1460.
+
+## Oorzaken van de ontbrekende opening
+
+Zie het onderzoek in het issue; hier de samenvatting per oorzaak, met de test die eerst faalde.
+
+(wordt hieronder aangevuld na de metingen)

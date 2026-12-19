@@ -995,7 +995,7 @@ export function mountLobby(root, hooks, opts = {}) {
       while (!closed && state.step === 'verbinden' && Date.now() - t0 < maxVerbindMs) await slaap(pollMs);
       if (closed || state.step === 'verbonden') return state.step === 'verbonden';
       if (state.step !== 'gast-typt' || i === pogingen - 1) return false;
-      set({ t: 'fout', msg: 'De host is nog aan het laden of de sessie is nog niet open. Nieuwe poging over een paar seconden…' });
+      set({ t: 'fout', msg: 'De sessie wordt nog geopend of de wereld laadt nog. Nieuwe poging over een paar seconden…' });
       await slaap(wachtMs);
     }
     return false;

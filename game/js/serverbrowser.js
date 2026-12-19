@@ -16,10 +16,10 @@ export const NAAM_MAX = 24;
 export const TEKST = {
   eyebrow: 'Samen spelen',
   titel: 'Serverbrowser',
-  uitleg: 'Kies een openbare sessie, host zelf een sessie of sluit aan met een code. Pas daarna kies je je savegame.',
+  uitleg: 'Kies een openbare sessie, open zelf een sessie met Hosten of sluit aan met een code. Pas daarna kies je je savegame.',
   lijstKop: 'Openbare sessies',
   laden: 'Zoeken naar openbare sessies…',
-  leeg: 'Er zijn nu geen openbare sessies. Host er zelf een, of sluit aan met een code van een vriend.',
+  leeg: 'Er zijn nu geen openbare sessies. Open er zelf een met Hosten, of sluit aan met de code van een vriend.',
   offline: 'De openbare servers zijn niet bereikbaar. Controleer je internet. Hosten en aansluiten met een code kan nog wel.',
   vernieuw: 'Vernieuwen',
   vernieuwd: (s) => (s < 2 ? 'Zojuist vernieuwd' : `${s} s geleden vernieuwd`),
@@ -140,7 +140,7 @@ export const rolVan = (keuze) => (keuze && keuze.soort === 'host' ? 'host' : keu
 // Kort Nederlands regeltje boven de savegamekeuze, zodat de speler weet waarvoor hij kiest.
 export function savegameHint(keuze) {
   if (!keuze) return '';
-  if (keuze.soort === 'host') return `Je host “${keuze.host.naam}”. Kies het spel waarin de anderen meespelen, of begin een nieuw spel.`;
+  if (keuze.soort === 'host') return `Je opent “${keuze.host.naam}”. Kies het spel waarin de anderen meespelen, of begin een nieuw spel.`;
   if (keuze.soort === 'lijst') return `Je sluit aan bij “${keuze.rij.naam}”. Kies je eigen spel (je geld en voortgang blijven van jou), of begin een nieuw spel.`;
   return 'Je sluit aan met een code. Kies je eigen spel (je geld en voortgang blijven van jou), of begin een nieuw spel.';
 }
