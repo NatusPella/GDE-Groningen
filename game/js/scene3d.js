@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { zetZoekcirkel } from './police/zoekcirkel3d.js'; // #1624: de zoekcirkel van de politieheli overdag
 import { createWaterBatcher } from './scene/waterbatch.js'; import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
@@ -3312,6 +3313,7 @@ export function update3D(dt, world) {
     disposeObject(policeHeliMesh); // #1065: elke politiehelikopter bouwde ca. 12 eigen geometrieen en een lensmateriaal die nooit terugkwamen
     policeHeliMesh = null;
   }
+  zetZoekcirkel(scene, world.policeHeli, world.dayNight ? world.dayNight.night : 0, cam, null, world.time); // #1624: de zoekcirkel overdag
 
   probe.mark('3d:props+wildlife');
   updateSkyProps3D(world, scene, animDt); updateHorizon(scene, cam, viewDist >= 350 && !perfOff('horizon')); // #1320

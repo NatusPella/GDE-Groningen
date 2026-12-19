@@ -21,7 +21,7 @@ export const nieuwStof = () => ({ rest: 0, meeuwT: null });
 // st: nieuwStof(). i: { taak, speed (m/s), werkt (werktuig staat in de grond en de aftakas draait waar nodig), voortgang (0..1), stil (beperkte beweging) }.
 // rand: () => 0..1. Uitkomst: { wolkjes: [{ achter, zij, hoog, snelheid, leven, s0, s1, kleur, alpha }], meeuw } (achter en zij in m vanaf het midden van de machine).
 export function stofStap(st, dt, i, rand = Math.random) {
-  const uit = { wolkjes: [], meeuw: false };
+  const uit = { wolkjes: [], meeuw: false, meeuwActief: false };
   const p = i && STOF[i.taak];
   if (!st || !p || !(dt > 0) || !i.werkt) { if (st) st.meeuwT = null; return uit; }
   const v = Math.abs(Number(i.speed) || 0);
@@ -36,6 +36,7 @@ export function stofStap(st, dt, i, rand = Math.random) {
       });
     }
   }
+  uit.meeuwActief = !!(p.meeuw && (Number(i.voortgang) || 0) >= MEEUW_VANAF);   // de zwerm in beeld (meeuwzwerm.js) volgt dezelfde voorwaarde als de roep
   if (p.meeuw && (Number(i.voortgang) || 0) >= MEEUW_VANAF) {
     if (st.meeuwT == null) st.meeuwT = MEEUW_MIN_S + rand() * MEEUW_SPREID_S;
     st.meeuwT -= dt;

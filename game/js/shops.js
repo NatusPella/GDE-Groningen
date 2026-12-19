@@ -71,6 +71,9 @@ import { clothingSfx } from './clothingsfx.js';
 import { sfxEvent } from './sfx/haken.js';
 import { SCRATCH, LOTTERY, SCRATCH_SMALL } from './gokdata.js'; // #1648: de gokrijen als pure data met een normtest
 import { tikEigenSlaap, vergeetSlaap, isEigenSlaap } from './eigenslaap.js'; // verre eigen voertuigen slapen in (#1043)
+import { verkoperRegel, gerechtSmaak } from './gerechten.js'; // #1671: elk gerecht klinkt anders, de verkoper raadt iets aan
+import { hourOfWorld } from './nightjobs.js';
+import { districtAt } from './districtat.js'; // #1671: de wijk van een winkel (plekkleding.js)
 import { wantedClearCooldownLeft, markWantedCleared } from './heatcooldown.js'; // #838: spuiterij-cooldown
 import { munitieWinst, munitiePrijs, gunResale, vestResale } from './ammorules.js'; // een bijna vol magazijn kost evenredig
 
@@ -951,7 +954,8 @@ function shopMenu(world, s, werf = false) {
     heli: (w) => vehicleSections(w, 'heli', s),
   }[s.type];
   const view = () => markStoryItems(world, s.type, metNaamKorting(build(world)));
-  return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: (werf ? 'Sneller over het water' : s.tagline) + naamKortingRegel(), color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id), refund: (paid) => refundPurchase(world, paid) };
+  return { name: werf ? `${s.name} · werf` : s.name, type: s.type, tagline: (werf ? 'Sneller over het water' : s.tagline) + verkoperRegel(s.type, hourOfWorld(world)) + naamKortingRegel(), // #1671: de verkoper raadt iets aan
+    color: SHOP_TYPES[s.type].color, view, sections: () => view().sections, onBought: (it) => noteStoryPurchase(it.id), refund: (paid) => refundPurchase(world, paid) };
 }
 
 // The menu of a shop of the game (or of a counter that stands for one, garages.js): tests and the garage dealer ask it here.
@@ -1051,7 +1055,7 @@ function foodItem(world, id, label, desc, price, hp, product, eaten) {
 }
 
 function foodSections(world, title, list) {
-  const items = list.map(([id, label, desc, price, hp]) => foodItem(world, 'f-' + id, label, desc, price, hp, 'f_' + id, () => `${label}: lekker! Gezondheid ${Math.round(world.health)}`));
+  const items = list.map(([id, label, desc, price, hp]) => foodItem(world, 'f-' + id, label, desc, price, hp, 'f_' + id, () => `${label}: ${gerechtSmaak(id)}! Gezondheid ${Math.round(world.health)}`));
   return [{ title, items }];
 }
 
@@ -1568,6 +1572,12 @@ function currentChar(world) {
   return hoofdspeler(world).character === 'anita' ? 'anita' : 'tammo';
 }
 
+// #1671: de wijk van een winkel uit zijn sleutel (naam|x,y), of null (een winkel zonder plek of buiten elke wijk houdt zijn eigen aanbod)
+function wijkVanWinkel(world, shopKey) {
+  const m = typeof shopKey === 'string' ? /\|(-?\d+),(-?\d+)$/.exec(shopKey) : null;
+  if (!m || !world || !world.map || !world.map.meta) return null;
+  try { const wk = districtAt(world.map.meta.neighbourhoodPoints || [], +m[1], +m[2]); return wk ? wk.name : null; } catch (e) { return null; }
+}
 // The shared bits the clothing menus (clothingpanel.js) need from this file: money, the character, the preview, the look.
 function clothingCtx(world, shopKey = null) {
   const ch = currentChar(world);
@@ -1575,6 +1585,7 @@ function clothingCtx(world, shopKey = null) {
   const jasDicht = (piece) => { const x = parsePiece(piece); if (x && x.item.slot === 'outer') sfxEvent(world, 'zipper_pull'); }; // SFX ronde 6: een jas gaat dicht
   return {
     ch, name: ch === 'anita' ? 'Tessa' : 'Tammo', shopKey, hexCss,
+    wijk: wijkVanWinkel(world, shopKey), // #1671: de stijl van de wijk kleurt het aanbod (plekkleding.js)
     day: world && world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : 1, // calendarday.js: world.calendar.day
     broke: (price) => broke(world, price),
     pay: (price) => pay(world, price),

@@ -39,7 +39,7 @@ export const KEY_ACTIONS = [
   ['v', 'Filmcamera', 'actie'],
   ['r', 'Lak of garagemenu', 'actie'],
   ['c', 'Eerste persoon aan of uit (in de browser {G}); duif: koeren', 'actie'],
-  ['x', 'Duif: weer mens worden; trekker: werktuig ontkoppelen (stilstaand); te voet: polsstok (vasthouden laadt, loslaten springt; de toets kies je in Instellingen)', 'actie'],
+  ['x', 'Duif: weer mens worden; trekker: werktuig ontkoppelen (stilstaand); trekker of quad buiten het boerenwerk: een aanhanger koppelen of ontkoppelen (stilstaand); te voet: polsstok (vasthouden laadt, loslaten springt; de toets kies je in Instellingen)', 'actie'],
   // 11-12 (besluit eigenaar: toetsen overal aanpasbaar, ook in voertuigen): G was een vaste toets in de bus, de trein, de rondvaartboot en de
   // trekker, en in de browser stond G op de C-actie (eerste persoon), zodat die diensten daar met het toetsenbord niet te starten waren.
   ['g', 'Bus: de dienst overnemen; rondvaartboot: kadedienst starten; trein: de dienst beginnen; trekker: aftakas aan of uit', 'actie'],

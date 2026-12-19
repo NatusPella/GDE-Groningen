@@ -674,6 +674,7 @@ function updatePoliceHeli(dt, world) {
   const step = Math.min(d, HELI_SPOT_SPEED * dt);
   if (d > 0.01) { heli.spotX += dx / d * step; heli.spotY += dy / d * step; }
   heli.spotOn = (world.dayNight?.night ?? 0) > 0.3;
+  heli.ziet = !!pol.seenRecently; // de zoekcirkel overdag (police/zoekcirkel.js): klein en scherp als hij je ziet
   heli.spotK = (heli.spotK || 0) + ((heli.spotOn ? 1 : 0) - (heli.spotK || 0)) * Math.min(1, dt * 2);
 }
 

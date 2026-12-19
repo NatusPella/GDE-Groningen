@@ -80,7 +80,7 @@ t('de toonbank en de vissen zitten in dezelfde categorie eten, met aantallen', (
 t('opeten geeft gezondheid, tot maximaal 100, met de regel van de toonbank', () => {
   const w = wereld(96);
   S.voegEtenToe(w, 'kroket');
-  assert.equal(S.eet(w, 'kroket'), 'Kroket: lekker! Gezondheid 100');
+  assert.equal(S.eet(w, 'kroket'), 'Kroket: knapperig, en de ragout is heet als lava! Gezondheid 100');
   assert.equal(w.health, 100, 'niet boven de 100');
   assert.equal(S.eetVoorraad(w).length, 0, 'opgegeten is op');
 
@@ -95,7 +95,7 @@ t('opeten geeft gezondheid, tot maximaal 100, met de regel van de toonbank', () 
   S.eet(half, 'krentenbol');
   assert.equal(half.health, 53, 'de gezondheid per stuk telt');
   assert.equal(S.eetVoorraad(half)[0].aantal, 1);
-  assert.equal(S.eet(half, 'krentenbol'), 'Krentenbol: lekker! Gezondheid 56', 'de tweede ook');
+  assert.equal(S.eet(half, 'krentenbol'), 'Krentenbol: zacht en zoet, precies goed bij een ochtend! Gezondheid 56', 'de tweede ook');
   assert.equal(S.eet(half, 'krentenbol'), 'Dat heb je niet bij je.', 'zonder voorraad geen hap');
 });
 

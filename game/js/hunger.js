@@ -6,6 +6,7 @@
 // De klok is speltijd: één speluur is een minuut (daynight.js DAY_LENGTH_S = 1440 s per dag). Slapen en eten zetten de teller op nul.
 // Zuiver: geen DOM, geen wereld; hungerlive.js tikt, de save bewaart { h, b } (savegame.js 'honger', per save, per speler; een gast in
 // zijn eigen save). Test: scripts/hunger_test.mjs.
+import { gerechtUren } from './gerechten.js';
 export const HUNGRY_AFTER_H = 12;      // speluren zonder eten tot je trek krijgt (een lange dag)
 export const STARVING_AT_H = 18;       // vanaf hier op het traagst
 export const SLOWEST = 0.88;           // hoogstens 12% trager te voet
@@ -31,7 +32,8 @@ export function tickHunger(state, hours) {
 // Eten: de teller op nul; een snack uit het vet geeft de bonus. Een id met 'f-' (de winkel) telt als hetzelfde eten.
 export function noteMeal(state, foodId = '') {
   const id = String(foodId || '').replace(/^f[-_]/, '');
-  return { h: 0, b: BONUS_FOODS.includes(id) ? BONUS_H : readHunger(state).b };
+  const uren = Math.min(BONUS_H, gerechtUren(id)) || (BONUS_FOODS.includes(id) ? BONUS_H : 0); // #1671: elk gerecht houdt de bonus een eigen tijd vol (gerechten.js)
+  return { h: 0, b: uren > 0 ? uren : readHunger(state).b };
 }
 export const noteSleep = () => ({ h: 0, b: 0 });
 

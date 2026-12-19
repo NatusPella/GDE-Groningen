@@ -38,6 +38,7 @@ import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewone
 import { noteBekend } from './bekendenlive.js';
 import { kennisReactie, kennisContext } from './kennissen.js'; // #1618
 import { wijkRegel } from './wijkstem.js'; // #1671
+import { plekCompliment } from './plekkleding.js'; // #1671
 import { districtAt } from './districtat.js';
 import { displayName } from './speakers.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
@@ -1064,13 +1065,14 @@ function greetWalkingPlayer(world) {
     p.greetUntil = o.until;
     const kleren = worn && outfitSpeaks(Math.random()) ? outfitLine(worn, Math.random(), pl.character) : null;
     const naam = residentGreetNow(p, world, pl);
-    let wijkLijn = '';
-    try { const wk = districtAt((world.map && world.map.meta && world.map.meta.neighbourhoodPoints) || [], pl.x, pl.y); wijkLijn = wk ? wijkRegel(wk.name, Math.random(), Math.random()) : ''; } catch (e) { devWarn('wijkstem', e); }
+    let wijkLijn = '', plekLijn = '';
+    try { const wk = districtAt((world.map && world.map.meta && world.map.meta.neighbourhoodPoints) || [], pl.x, pl.y); wijkLijn = wk ? wijkRegel(wk.name, Math.random(), Math.random()) : ''; plekLijn = wk && worn ? plekCompliment(worn, wk.name, Math.random()) : ''; } catch (e) { devWarn('wijkstem', e); } // #1671: de stem en het kledingcompliment van de wijk
     let burg = '';
     try { burg = burgemeesterGroet({ veroverd: buurtGroetHook.veroverd(pl.x, pl.y), score: reputationScore(), roll: Math.random(), n: Math.floor(world.time) }); } catch (e) { devWarn('g38', e); /* zonder naam: een gewone groet */ }
     if (naam) say(p, world, naam, 3.4, null);
     else if (burg) say(p, world, burg, 3.4, null);
     else if (kleren) say(p, world, kleren, 2.8, null);
+    else if (plekLijn) say(p, world, plekLijn, 2.8, null);   // #1671: je kleren passen bij de wijk
     else if (wijkLijn) say(p, world, wijkLijn, 2.8, null);   // #1671: de stem van de wijk
     else if (o.line) say(p, world, o.line, 2.2, null);
     break;

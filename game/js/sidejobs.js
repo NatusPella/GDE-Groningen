@@ -97,6 +97,7 @@ const gateReason = (job, owner = 0) => nightGate(job.id, hourOfWorld(world)) || 
 export function sideJobGateHint(id) { const job = BY_ID.get(id); return job ? gateReason(job) : null; }
 
 import { markerColors } from './a11y.js';
+import { betaaldAantal, mijlpaalNaRit, mijlpaalTekst } from './taximijlpalen.js'; // #1622
 import { phosphorInBox, PH_JOB } from './mapglyphs.js';
 import { bijbaanPromptToegestaan } from './missiestart.js';
 import { findEnterableVehicle } from './vehicle/enter.js';
@@ -179,6 +180,16 @@ function rec(id) {
   return progress[id] || (progress[id] = { rounds: 0, earned: 0, bestStreak: 0, shifts: 0 });
 }
 
+// #1622: een mijlpaal van de taxi (taximijlpalen.js): na de rit uitbetaald als nieuw geld aan wie de rit reed, één keer per mijlpaal, in de eigen voortgang.
+function taxiMijlpaal(r, w) {
+  const m = mijlpaalNaRit(r.rounds, betaaldAantal({ rounds: Math.max(0, r.rounds - 1), mijl: r.mijl })); // zonder opslag telt de stand van vóór deze rit
+  r.mijl = m.betaald;
+  if (!m.bedrag || !w) return 0;
+  noteMoney('Bijbaantjes'); w.money += m.bedrag;
+  for (const x of m.nieuw) w.addMessage(mijlpaalTekst(x), 5, { kind: 'bijbaan' });
+  return m.bedrag;
+}
+
 export function jobLevel(id) {
   const r = rec(id);
   return niveauVanRondes(Number.isFinite(r.levelRondes) ? r.levelRondes : r.rounds);
@@ -194,6 +205,7 @@ export function boekGastRonde(id, geld = 0, stand = null) {
   r.levelRondes = gewogen + rondeWaarde(gewogen);
   r.rounds++;
   r.earned += Math.max(0, Math.floor(Number(geld) || 0));
+  if (id === 'taxi') taxiMijlpaal(r, world);
   if (world) {
     recordStat(world, 'sjRounds'); recordStat(world, 'sjEarned', Math.max(0, Math.floor(Number(geld) || 0))); recordUnique(world, 'sjJobs', id);
     try { recordJobDone(world); } catch (e) { devWarn('g38', e); }
@@ -595,6 +607,7 @@ function completeRound(c, res = {}) {
     r.levelRondes = gewogen + rondeWaarde(gewogen);
     r.rounds++;
     r.earned += total;
+    if (c.job.id === 'taxi' && hostMee) taxiMijlpaal(r, world);
     if (c.streak > r.bestStreak) r.bestStreak = c.streak;
     recordStat(world, 'sjRounds');
     recordStat(world, 'sjEarned', total);
@@ -1466,6 +1479,7 @@ export function applySideJobSave(w, d) {
   for (const [id, r] of Object.entries(d.jobs || {})) {
     if (!BY_ID.has(id) || !r || typeof r !== 'object') continue;
     progress[id] = { rounds: n(r.rounds), earned: n(r.earned), bestStreak: n(r.bestStreak), shifts: n(r.shifts), levelRondes: n(Number.isFinite(r.levelRondes) ? r.levelRondes : r.rounds) };
+    if (id === 'taxi') progress[id].mijl = betaaldAantal({ rounds: progress[id].rounds, mijl: r.mijl }); // #1622: een oude save telt de behaalde mijlpalen als betaald
   }
   if (Array.isArray(d.seen)) for (const id of d.seen) if (BY_ID.has(id)) seen.add(id);
 }

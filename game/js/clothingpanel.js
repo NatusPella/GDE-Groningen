@@ -231,7 +231,7 @@ function shopItem(ctx, piece, shopKey) {
   const owned = ownsPiece(ch, piece);
   const worn = wornPieces(ch);
   const on = worn[x.item.slot] === piece;
-  const price = shopPrice(piece, shopKey, ctx.day);
+  const price = shopPrice(piece, shopKey, ctx.day, ctx.wijk);
   const sale = saleOn(ctx.day);
   const inSale = !!sale && price < x.item.price;
   return {
@@ -306,8 +306,8 @@ function shopSetItem(ctx, s) {
 // De secties van een kledingwinkel. ctx: { ch, name, day, shopKey, hexCss, broke, pay, apply, previewOf, ownedBySlot, ... }.
 export function shopSections(ctx) {
   const ch = ctx.ch;
-  const stock = shopStock(ctx.shopKey, ctx.day);
-  const profs = shopProfiles(ctx.shopKey);
+  const stock = shopStock(ctx.shopKey, ctx.day, undefined, ctx.wijk);
+  const profs = shopProfiles(ctx.shopKey, ctx.wijk);
   const sale = saleOn(ctx.day);
   const out = [];
   // sets: de oude vaste sets van dit personage, altijd te koop (een stuk daaruit kan dagelijks wisselen, een set blijft)

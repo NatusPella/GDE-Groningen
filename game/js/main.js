@@ -93,6 +93,7 @@ import { updateTrafficLaw } from './trafficlaw.js';
 import { updateOffences } from './offences.js';
 import { updateMotorPolice } from './motorpolice.js';
 import { updateSchadevrij } from './schadevrij.js'; // #1628
+import { updateAanhangers } from './aanhangerlive.js'; // #1628 (B15): een aanhanger achter een trekker of quad
 import { initMissions, updateMissions, cancelActiveMission, setMissionHooks } from './missions.js';
 import { frameEscalatieTekst, FRAME_ESCALATE_AFTER } from './framesafetekst.js';
 import { SOFTLOCK_TEXT } from './softlock.js';
@@ -1814,6 +1815,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     updateOffences(dt, world, { signalsNear: trafficSignalsNear, phaseFor: trafficLightPhaseFor });
     frameGuard.run('updateMotorPolice', updateMotorPolice, dt, world);
     frameGuard.run('updateSchadevrij', updateSchadevrij, dt, world);
+    frameGuard.run('updateAanhangers', updateAanhangers, dt, world);
     resolveVehicleVehicleCollisions(world.vehicles, world);
     tickBurningVehicles(world, dt);
     frameGuard.run('updateRailway', updateRailway, dt, world);

@@ -8,11 +8,13 @@ import { hoofdspeler } from './players.js';
 import { districtAt } from './districtat.js';
 import { CITY_EGGS, eggHash, eggId, eggAnchor, eggCard } from './cityfinds.js';
 import { showCard } from './hudcards.js';
+import { devWarn } from './devwarn.js';
+import { spontaanMelding } from './spontaantellers.js'; // #1671: spontane tellers
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {
   initAchievements, recordStat, setStatMax, recordUnique, unlockAchievement, recordMissionResult,
   getSaveSet, addToSaveSet, isUnlocked, hasUnique, MISSION_GOALS, GOLD_DAMAGE, SILVER_DAMAGE, MEDALS, EIERBAL_TOTAL, formatMissionTime,
-  ACHIEVEMENTS, getAchievementSummary, setStatListener, setUniekListener, setUnlockListener, achievementsGated, lifetimeSnapshot,
+  ACHIEVEMENTS, getAchievementSummary, getStat, setStatListener, setUniekListener, setUnlockListener, achievementsGated, lifetimeSnapshot,
   setGebiedStand,
 } from './achievements.js';
 import { vehicleContacts } from './vehicle.js';
@@ -113,7 +115,7 @@ export function initAchievementTracker(w) {
   initAchievements(w);
   initLoopbaan({ gate: achievementsGated, snapshot: lifetimeSnapshot });
   initVisboek({ snapshot: lifetimeSnapshot });
-  setStatListener(loopbaanOpStat);
+  setStatListener((wr, key, n) => { loopbaanOpStat(wr, key, n); try { const t = spontaanMelding(key, getStat(key), n); if (t && wr && wr.addMessage) wr.addMessage(t, 4, { kind: 'tip', key: 'teller-' + key }); } catch (e) { devWarn('spontaantellers', e); /* een grap mag de statistiek nooit raken */ } }); // #1671: spontane tellers
   initGebieden({ gate: achievementsGated, bron: maakBron(w) }); // gebieden veroveren (#414)
   setUniekListener(gebiedenOpVondst);
   setUnlockListener(speellijstOpPrestatie); // #1672: de speellijsten van het zomerprogramma

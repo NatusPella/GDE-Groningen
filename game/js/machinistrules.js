@@ -5,6 +5,7 @@
 import { medalFrom, clamp } from './minigamekit.js';
 import { seinKleur, seinRood } from './blokseinen.js';
 import { roostertijdOp } from './dienstregeling.js';
+import { planZomerstoringen, stapZomerStoring } from './zomerstoringen.js'; // #1631: hitte en een tak op het spoor (altijd zomer)
 import { scaleTarget } from './difficulty.js'; // #800: medailles en vensters per stand
 
 // railway.js DRIVE_BRAKE: the service brake the plan counts on
@@ -94,7 +95,7 @@ export function upcomingStops(stops, c, dir, range) {
 // A service: the timetable from the moment the player takes the train, or — with a `dienst` from
 // the roster (#492) — the halten and due times of that roster service, so the timetable comes from
 // the dienstregeling and not from the moment of boarding. Zonder dienst blijft de oude route werken.
-export function startService({ stops, c, dir, vmax, time, limit = 6, range, storingen = false, blokken = [], blokPunten = [], dienst = null, mode = 'standaard' }) {
+export function startService({ stops, c, dir, vmax, time, limit = 6, range, storingen = false, zomer = false, blokken = [], blokPunten = [], dienst = null, mode = 'standaard' }) {
   const medalAt = scaledMedalAt(mode), stopTol = scaledStopTol(mode), platformWindow = scaledPlatformWindow(mode);
   // de roostertijd op de plek van de trein: de due-tijden zijn de verschillen uit het rooster
   // (tussen de halten), zodat ze niet van het instapmoment of van deze trein afhangen
@@ -126,7 +127,7 @@ export function startService({ stops, c, dir, vmax, time, limit = 6, range, stor
     // reizigers (#492): wie er nu in de trein zit, hoeveel er meereden en wat de kaartjes opbrachten
     reizigers: 0, totaal: 0, kaart: 0,
     // dienstregeling, storingen en veiligheid (#444): een rood sein of een overweg op een lange etappe
-    storingen: storingen ? planStoringen(plan, c, dir) : [], faults: [], safetyPen: 0, deadman: 0, holdUntil: 0, opened: 0, sein: null,
+    storingen: storingen ? [...planStoringen(plan, c, dir), ...(zomer ? planZomerstoringen(plan, c, dir, plan.length) : [])] : [], faults: [], safetyPen: 0, deadman: 0, holdUntil: 0, opened: 0, sein: null,
     // #800: de stand van deze dienst, met de medaille- en perrondrempels die erbij horen
     mode, medalAt, stopTol, platformWindow,
     // blokseinen (#492): de baanvakken van de route en het laatst geziene seinbeeld
@@ -347,7 +348,11 @@ function stepStoringen(svc, s, ev) {
   for (const g of svc.storingen) {
     if (g.passed) continue;
     const to = (g.s - s.nose) * svc.dir;
-    if (g.kind === 'sein') {
+    if (g.kind === 'hitte' || g.kind === 'tak') {
+      const r = stapZomerStoring(svc, g, s, ev, BRAKE, (kind, pen, tekst) => addFault(svc, kind, pen, s.time, ev, tekst));
+      limit = Math.min(limit, r.limit);
+      if (r.tekst) text = r.tekst;
+    } else if (g.kind === 'sein') {
       if (g.state === 'wacht' && to < SEIN_TRIGGER && to > 0) { g.state = 'rood'; g.trigAt = s.time; ev.push({ kind: 'sein-rood', g }); }
       if (g.state === 'rood') {
         if (to < 90 && s.v < 1) g.wait += dt;

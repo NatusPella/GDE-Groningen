@@ -9,7 +9,7 @@ import { hoofdspeler } from './players.js';
 // kruipt nog naar het erf. Samen spelen: een gast ziet en bestuurt dit niet (zijn eigen bedrijf staat in zijn eigen spel, #429).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { Vehicle, MACHINE_MODELLEN } from './vehicle.js';
-import { getScene } from './scene3d.js';
+import { getScene, getCamera } from './scene3d.js';
 import { wisGrasCellen } from './grass.js';
 import { nearestFacility } from './facilities.js';
 import { wgsToWorld } from './rdnew.js';
@@ -49,6 +49,8 @@ import { mergeGeometries } from './geomerge.js';
 import { nieuwStof, stofStap } from './werkstof.js';
 import { spawnFxPuff } from './fx3d.js';
 import { zetGids } from './werkgids3d.js';
+import { nieuweZwerm, zwermStap } from './meeuwzwerm.js'; // #1633: de zwerm meeuwen boven de ploeg
+import { zetMeeuwen } from './meeuwzwerm3d.js';
 
 import { devWarn } from './devwarn.js';
 import { dsWereld } from './worldpalette.js';
@@ -985,6 +987,11 @@ function stofTik(dt, w, v, rig, m, imp) {
     const x = v.x - ca * (half + k.achter - 2.5) - sa * k.zij, y = v.y - sa * (half + k.achter - 2.5) + ca * k.zij;
     spawnFxPuff(x, gy + k.hoog, y, -ca * k.snelheid, 0.5, -sa * k.snelheid, k.leven, k.s0, k.s1, k.kleur[0], k.kleur[1], k.kleur[2], k.alpha, 1.5, 0.25);
   }
+  // de zwerm in beeld (#1633): alleen als er geploegd of gecultiveerd wordt en er al een stuk is gedaan; afstandsbegrensd tot de camera
+  const cam = getCamera && getCamera();
+  const afstand = cam ? Math.hypot(cam.position.x - v.x, cam.position.z - v.y) : 0;
+  S.zwermV = true;
+  zetMeeuwen(getScene(), zwermStap(S.zwerm || (S.zwerm = nieuweZwerm()), dt, { werkt: !!u.meeuwActief, midden: { x: v.x, y: v.y }, afstandTotCamera: afstand, stil: reducedMotion() }), (x, y) => grond(w, x, y));
   if (u.meeuw) (w.audioEvents || (w.audioEvents = [])).push({ kind: 'caw', x: v.x + (Math.random() - 0.5) * 30, y: v.y + (Math.random() - 0.5) * 30, strength: 0.35 });
 }
 
@@ -1144,6 +1151,8 @@ export function updateBoerderijWereld(dt, w) {
     lading(dt, w, v, rig, m);
     S.huidig = null;
   }
+  if (!S.zwermV && S.zwerm) { zwermStap(S.zwerm, dt, { werkt: false }); zetMeeuwen(getScene(), null); }   // geen eigen machine aan het werk: de zwerm vliegt weg
+  S.zwermV = false;
   if (!S.gidsV) zetGids(getScene(), null);   // gidslijn (#1633): geen eigen machine aan het werk, dan geen lijn
   S.gidsV = null;
   for (const veld of S.velden.values()) if (veld.marker) tikVeldMarker(veld.marker, S.t, reducedMotion());

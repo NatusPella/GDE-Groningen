@@ -18,6 +18,7 @@ import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tuningpurpose.js'; // G38: een mooie eigen auto geeft meer fooi
 import { recordShowroomRide } from './reputationlive.js';
+import { nieuweRoute, routeStap, binnendoorBonus, binnendoorTekst } from './taximijlpalen.js'; // #1622: mijlpalen en de binnendoor-bonus
 import { plannerAanbod, volgendeKeuze, aanbodTekst } from './taxiplanner.js'; // #1622: de centrale biedt drie klanten aan, X kiest een andere
 import { kiesKlantDichtbij, fooiBereik, fooiWaarde, soepelTeller, soepelTekst, onthoudKlant, kiesTerugkeerder, terugkeerTekst } from './taxiklanten.js'; // #1676
 import { bouwNpcInstap, stapNpcInstap, startUitstap, zetNpcDeur } from './npcinstap.js'; // #1533: de klant stapt zichtbaar in
@@ -149,6 +150,7 @@ function zetRit(c, fare, terug, nieuw = true) {
   d.phase = 'pickup';
   d.ped = null;
   d.comfort = 100;
+  d.route = nieuweRoute(); d.routeT = 0;
   d.vomited = false;
   d.prevSpeed = null;
   d.hitAt = -Infinity;
@@ -284,6 +286,13 @@ export default {
 
     // ride
     if (inTaxi) {
+      // #1622: elke halve seconde de weg onder de taxi: hoofdweg of rustige weg (binnendoor-bonus)
+      d.routeT = (d.routeT || 0) + dt;
+      if (d.routeT >= 0.5 && d.route) {
+        const rp = c.world.map.nearestRoadPoint(v.x, v.y, 12, true);
+        routeStap(d.route, Math.abs(speed) * d.routeT, !!(rp && rp.road && rp.road.cat === 'major'));
+        d.routeT = 0;
+      }
       if (d.prevSpeed != null && d.prevSpeed - v.speed > 4 && d.prevSpeed > 4 && world.time - d.hitAt > 1) {
         d.hitAt = world.time;
         const hit = d.fare.careful ? 25 : 14;
@@ -313,7 +322,9 @@ export default {
       // G38: een eigen auto met uitstraling (lak, velgen, spoiler) geeft meer fooi, en vanaf wat glans ook respect (de ene reputatie)
       const flash = showroomOf(v, !!c.ownVehicle);
       const fooi = fooiBereik(d.comfort);
-      const tip = showroomTip(fooi.max > 0 ? rand(fooi.min, fooi.max) : 0, d.comfort >= 40 ? flash : 0);
+      const binnen = d.comfort >= 40 ? binnendoorBonus(d.route) : 0; // #1622
+      if (binnen > 0) c.msg(binnendoorTekst(), 3);
+      const tip = showroomTip(fooi.max > 0 ? rand(fooi.min, fooi.max) : 0, d.comfort >= 40 ? flash : 0) + binnen;
       d.soepel = soepelTeller(d.soepel, ritFoutloos(d) ? 'foutloos' : 'gewoon'); // #1676
       d.stamgasten = onthoudKlant(d.stamgasten, d.fare.who, d.comfort); // #1676: tevreden klanten komen terug
       if (flash >= SHOWROOM_RESPECT && d.comfort >= 40) { if (!c.owner) { try { recordShowroomRide(world); } catch (e) { devWarn('g38', e); /* de fooi staat al */ } } say(world, ped, showroomLine(Math.random()), 3); }

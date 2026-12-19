@@ -3968,10 +3968,6 @@
    "reden": "v077-a #1221: de wal wordt uit dezelfde kaartdata afgeleid (geen toestand): elke speler bouwt dezelfde wal."
   },
   {
-   "glob": "animmachine",
-   "reden": "v077 #1605: pure omzetting van de animatietabel naar een toestandsmachine voor de test; draait lokaal, over het net gaat alleen encodeAnimState, geen hostrecht."
-  },
-  {
    "glob": "bukken",
    "reden": "v077 #1616: pure regel voor bukken met een tik; alleen de eigen houding gaat al over het net (crouching), de instelling is lokaal per speler."
   },
@@ -4033,7 +4029,9 @@
   },
   {
    "glob": "heliaxis",
-   "reden": "v077 #1616: pure curve en dode zone van de analoge heli-stick; lokaal bij wie de stick vasthoudt, een gast stuurt via zijn eigen knoppen, niets over het net, geen hostrecht.",
+   "reden": "v077 #1616: pure curve en dode zone van de analoge heli-stick; lokaal bij wie de stick vasthoudt, een gast stuurt via zijn eigen knoppen, niets over het net, geen hostrecht."
+  },
+  {
    "glob": "divespots",
    "reden": "Pure regels en gemeten data (game/duikplekken.json) voor bodemvondsten en wrakken op de duikplekken: alles volgt uit het id van de plek, dus elke speler vindt dezelfde dingen; wat je vindt staat in je eigen prestatieset (per speler, #429) en niets verdwijnt uit de wereld van wie het spel opende; niets gaat over het net en niets is een hostrecht."
   },
@@ -4072,6 +4070,66 @@
   {
    "glob": "thermiek3d",
    "reden": "Alleen weergave: cumuluswolken boven de thermiekbellen van thermiek.js, door elke speler lokaal getekend; de bellen zijn een vaste functie van cel, speldag en uur, dus iedereen ziet ze op dezelfde plek; geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "taximijlpalen",
+   "reden": "v077-r #1622: pure mijlpaal- en binnendoorregels; per speler (eigen rondeteller en uitbetaling als nieuw geld in de eigen portemonnee, #429), niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "meeuwzwerm",
+   "reden": "v077-r #1633: pure vliegpatronen van een meeuwenzwerm om je eigen werkmachine; alleen beeld op het eigen scherm, per speler lokaal, niets over het net."
+  },
+  {
+   "glob": "meeuwzwerm3d",
+   "reden": "v077-r #1633: tekent de meeuwenzwerm van de eigen machine als instanced vogels; alleen eigen beeld, afstandsbegrensd, geen netwerkstaat."
+  },
+  {
+   "glob": "kaartverkoop",
+   "reden": "v077-r #1631: kaartjes verkopen aan reizigers zonder kaartje door de machinist van de eigen dienst; per speler (eigen dienst, eigen geld #429), niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "zomerstoringen",
+   "reden": "v077-r #1631: hitte en een tak op het spoor als storing in de dienst van de machinist; hoort bij de eigen dienst en score, de crew deelt de uitslag zoals bij het sein, niets in de opslag, geen hostrecht."
+  },
+  {
+   "glob": "busdienstplan",
+   "reden": "v077-r #1631: de dienstplanner bij de halte; per speler en lokaal (eigen kijk op de lijn), niets over het net, elke speler start zijn eigen dienst, geen hostrecht."
+  },
+  {
+   "glob": "aanhangerkoppel",
+   "reden": "v077-r #1628: pure koppelregels van een aanhanger achter trekker of quad; de eigen bestuurder koppelt in zijn eigen voertuigbeeld, geen beloning, niets in de snapshot (open: een gast ziet de kar nog niet), geen hostrecht."
+  },
+  {
+   "glob": "aanhangerlive",
+   "reden": "v077-r #1628: toets en beeld van de aanhanger bij het eigen voertuig van de speler; lokaal per speler, geen netwerkstaat, geen hostrecht."
+  },
+  {
+   "glob": "raamboete",
+   "reden": "v077-r #1624: de boete aan het raam voor de bestuurder zelf (stop en betaal, of rij door voor een ster); per speler, eigen geld (#429); een gast houdt de directe boete van coopVerkeersboete (open), niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "roodgevolg",
+   "reden": "v077-r #1624: toeter en zin bij door rood rijden; per speler (de bestuurder hoort zijn eigen zin, een gast via coopMeld), het kruisende verkeer toetert voor wie in de buurt is, geen geld of ster, geen hostrecht."
+  },
+  {
+   "glob": "zoekcirkel",
+   "reden": "v077-r #1624: pure maten van de dagzoekcirkel van de politieheli; de politie is van de wereld, de ring is lokaal beeld bij wie in de buurt is, per speler, niets over het net."
+  },
+  {
+   "glob": "zoekcirkel3d",
+   "reden": "v077-r #1624: tekent de zoekcirkel van de politieheli overdag; lokaal beeld per speler, afstandsbegrensd, geen netwerkstaat."
+  },
+  {
+   "glob": "plekkleding",
+   "reden": "v077-r #1671: kleding per wijk (winkelaanbod en compliment); de winkel is voor elke speler gelijk, wat je draagt en het compliment zijn van de speler zelf (#429), niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "gerechten",
+   "reden": "v077-r #1671: smaak, bonusduur en verkoperstip per gerecht; per speler (eigen maag en portemonnee, #429), niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "spontaantellers",
+   "reden": "v077-r #1671: een zin bij ronde standen van de eigen levenslange statistiek; per speler (zijn eigen save, #429), geen beloning, niets over het net, geen hostrecht."
   }
  ],
  "opslag": {

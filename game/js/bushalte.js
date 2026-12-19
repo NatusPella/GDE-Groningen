@@ -18,6 +18,8 @@ import { busShiftBlock, startBusDienstBijHalte } from './sidejobs.js';
 import { gateCheck, gateAbort } from './playergate.js';
 import { isCinematicActive } from './cinematics.js';
 import { haltesNabij, dichtsteHalte, halteOpties, haltePrompt, HALTE_ZIEN_R } from './ovmissie.js';
+import { dienstPlan, planKop } from './busdienstplan.js'; // #1631: de dienstplanner, wat je per dienst kunt verwachten
+import { hourOfWorld } from './nightjobs.js';
 import { accentVan } from './sidejobprofiel.js';
 import { zetHalteBron } from './boarding.js';
 import { haltePlek, rijbaanSpeling } from './haltepos.js';
@@ -181,6 +183,7 @@ export function bushaltePrompt(world) {
 function menuVoor(world, h) {
   const opties = halteOpties(h);
   const kleur = accentVan('lijn') || KLEUR;
+  const uur = hourOfWorld(world), plan = dienstPlan(opties, uur); // #1631: de planner
   let reis = null; // één keer per menu uitgerekend: de bus rekent per bestemming zijn lijnen
   return {
     type: 'station', icon: shopIconUrl('station', 92), color: kleur,
@@ -191,10 +194,10 @@ function menuVoor(world, h) {
       reis = reis || fastTravelSection(world, 'bus', { title: 'Meerijden', color: KLEUR, note: 'Kies waar je heen wilt: een korte rit met de bus, je betaalt bij aankomst.' });
       return [reis, {
         title: 'Een busdienst rijden',
-        note: 'Een bus staat bij de halte klaar. Je rijdt de lijn halte na halte: halteren, de deuren met {O}, op de tijd wachten, niet te vroeg weg. Betaald per rit.',
-        items: opties.map((o) => ({
-          id: 'bus-' + o.key, label: o.tekst,
-          desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte`,
+        note: `${planKop(uur)} Een bus staat bij de halte klaar. Je rijdt de lijn halte na halte: halteren, de deuren met {O}, op de tijd wachten, niet te vroeg weg. Betaald per rit.`,
+        items: plan.map(({ optie: o, tekst: planTekst, aanbevolen }) => ({
+          id: 'bus-' + o.key, label: aanbevolen ? `${o.tekst} (aanbevolen)` : o.tekst,
+          desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte · ${planTekst.replace(' (aanbevolen)', '')}`,
           cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: [KLEUR], disabled: rijden || undefined,
           buy() {
             closeShopMenu();
