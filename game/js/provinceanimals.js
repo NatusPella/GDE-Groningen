@@ -13,6 +13,8 @@
 import { spawnWeight } from './dierenregister.js';
 import { fleeFrom } from './dierenplan.js';
 import { knalVlucht } from './knal.js'; // #1627
+import { faunaGewicht } from './faunagrid.js'; // #1460: de waarnemingsdichtheid (GBIF) stuurt waar ree, haas en vos vaker staan
+import { perfOff } from './devflags.js';
 
 export const PROVINCE_KINDS = new Set(['ree', 'vos', 'haas', 'wolf', 'ezel', 'alpaca', 'varken']);
 export const WOLF_STATES = ['zwerf', 'loer', 'aanval', 'vlucht'];
@@ -36,7 +38,8 @@ function newAnimal(kind, x, y, rng, extra = {}) {
 export function spawnProvinceAnimals(ctx, count) {
   const out = [];
   const { rng, streekId, hour } = ctx;
-  const w = (id) => spawnWeight(id, streekId, hour, 'weide');
+  const fp = ctx.player && !perfOff('fauna') ? ctx.player : null;   // ?perfoff=fauna: zonder de data (A/B)
+  const w = (id) => spawnWeight(id, streekId, hour, 'weide') * (fp ? faunaGewicht(id, fp.x, fp.y) : 1);
   // roe deer: a small group on a field away from houses
   if ((count.ree || 0) < LIMIT.ree && rng() < 0.12 * w('ree')) {
     const p = ctx.greenPoint(35, 90);

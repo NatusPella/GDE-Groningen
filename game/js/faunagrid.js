@@ -175,10 +175,44 @@ export function faunaPlan(x, y, habitat, speeldag, opties = {}) {
   return out;
 }
 
+// De gedeelde speeltijd zoals het spel hem nu heeft (faunainstances3d.js zet hem eens per scan), voor code die geen wereld in handen heeft.
+const klok = { dag: 0, uur: 12 };
+export function zetFaunaKlok(dag, uur) { klok.dag = dag | 0; klok.uur = uur; }
+export const faunaLaagwaterNu = () => zeeLaagwaterNu(klok.dag, klok.uur);
+
 // Een weegfactor 0..1.5 voor bestaande spawnregels (provinceanimals.js): hoe sterk de data de groep op deze plek toont.
 // Zonder data blijft het spel zoals het was (1); met data is een plek zonder waarneming iets minder waarschijnlijk (0.5).
 export function faunaGewicht(groep, x, y) {
   if (!DATA) return 1;
   const k = faunaKlasse(groep, x, y);
   return [0.5, 0.8, 1, 1.25, 1.5][k];
+}
+
+// --- wat faunainstances3d.js tekent: soort -> { vorm, schaal, kleur (0xRRGGBB, door dsWereld), vliegt } ---------------------
+// Alleen groepen waarvoor het spel geen eigen model heeft; gans, meeuw, eend, reiger, zeehond, ree, haas en vos zijn de
+// bestaande dieren van wildlife.js (daar stuurt de data alleen de kans, zie provinceanimals.js en wildlife.js).
+export const FAUNA_VORMEN = {
+  kievit: { vorm: 'kleinvogel', schaal: 0.95, kleur: 0x26332f, vliegt: false },
+  grutto: { vorm: 'kleinvogel', schaal: 1.15, kleur: 0xb08a5c, vliegt: false },
+  tureluur: { vorm: 'kleinvogel', schaal: 0.95, kleur: 0x8f7258, vliegt: false },
+  scholekster: { vorm: 'kleinvogel', schaal: 1.05, kleur: 0x2a2a30, vliegt: false },
+  ooievaar: { vorm: 'langpoot', schaal: 1.0, kleur: 0xe9e6dc, vliegt: false },
+  lepelaar: { vorm: 'langpoot', schaal: 0.8, kleur: 0xf2f0e8, vliegt: false },
+  vlinder: { vorm: 'vlinder', schaal: 1.0, kleur: 0xe8b83c, vliegt: true },
+  libel: { vorm: 'libel', schaal: 1.0, kleur: 0x3f8fb8, vliegt: true },
+  vleermuis: { vorm: 'vleermuis', schaal: 1.0, kleur: 0x2c2630, vliegt: true },
+};
+
+// De plekken (ankers van de plannen) rond een punt: een vast raster van stap meter, dichtstbij eerst. Een vast raster, zodat
+// dezelfde plek bij elke scan dezelfde dieren geeft en niets springt als de speler een meter loopt.
+export function faunaPlekken(px, py, straal, stap = FAUNA_STANDAARD.plekM) {
+  const out = [];
+  const i0 = Math.floor((px - straal) / stap), i1 = Math.floor((px + straal) / stap);
+  const j0 = Math.floor((py - straal) / stap), j1 = Math.floor((py + straal) / stap);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const x = (i + 0.5) * stap, y = (j + 0.5) * stap;
+    const d = Math.hypot(x - px, y - py);
+    if (d <= straal) out.push({ x, y, d });
+  }
+  return out.sort((a, b) => a.d - b.d);
 }

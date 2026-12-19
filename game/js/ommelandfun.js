@@ -9,6 +9,7 @@ import { prepareCountryStations } from './stationtravel.js';
 import { prepareShopDoors } from './shops.js';
 import { setExtraSolids } from './countryplan.js';
 import { updateStadsleven, townSolids, townDebug } from './stadsleven.js';
+import { updateFaunaInstances } from './faunainstances3d.js'; // #1460: echte fauna uit GBIF (?perfoff=fauna)
 import { updateCityDressing, dressingSolids, cityDressingDebug } from './citydressing3d.js'; // G44: de stad verandert zichtbaar (citystate)
 
 // The Ommeland extras in one place for main.js, prompts.js and spotcheck.js:
@@ -75,6 +76,7 @@ export function updateOmmelandFun(dt, w) {
   updateTalk(w);
   updateStadsleven(dt, w);
   updateCityDressing(dt, w);
+  updateFaunaInstances(dt, w);
   updateEdgeGuard(dt, w);
   refreshSolids();
 }

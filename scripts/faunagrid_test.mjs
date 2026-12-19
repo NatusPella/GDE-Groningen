@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   setFaunaData, faunaDataGeladen, faunaKlasse, faunaKlasseHalo, faunaPlan, faunaGewicht, uurActief,
-  setZeeLaagwaterBron, zeeLaagwaterNu, FAUNA_GROEPEN, FAUNA_GROEP_IDS, HABITATS,
+  setZeeLaagwaterBron, zeeLaagwaterNu, FAUNA_GROEPEN, FAUNA_GROEP_IDS, HABITATS, FAUNA_VORMEN, faunaPlekken,
 } from '../game/js/faunagrid.js';
 
 let n = 0;
@@ -141,5 +141,20 @@ ok(half.length > 0 && half.every((d) => !blok(d.x)), 'geen dieren op geblokkeerd
 eq(oogst(weideCel, 'weide', { isBlocked: () => true }, 3), [], 'alles geblokkeerd: geen dieren');
 const alleenWater = oogst(waterCel, ['water', 'weide'], { habitatAt: (x, y) => (x > waterCel[0] ? 'water' : 'weide') }, 6);
 ok(alleenWater.length > 0 && alleenWater.filter((d) => d.groep === 'eend').every((d) => d.x > waterCel[0]), 'habitatAt houdt eenden op het water');
+
+// --- de plekken en de vormen voor de 3D-laag ---
+const pl = faunaPlekken(1234, -567, 200, 70);
+eq(pl, faunaPlekken(1234, -567, 200, 70), 'de plekken zijn vast');
+ok(pl.length > 10 && pl.every((p, i) => p.d <= 200 && (i === 0 || pl[i - 1].d <= p.d)), 'plekken binnen de straal, dichtstbij eerst');
+ok(pl.every((p) => Math.floor(p.x / 70) === Math.round((p.x - 35) / 70)), 'een plek ligt midden in zijn vakje van 70 m');
+const getekend = new Set(Object.values(FAUNA_VORMEN).map((v) => v.vorm));
+ok(['kleinvogel', 'langpoot', 'vlinder', 'libel', 'vleermuis'].every((v) => getekend.has(v)), 'alle vormen komen voor');
+for (const [soort, v] of Object.entries(FAUNA_VORMEN)) ok(FAUNA_GROEP_IDS.some((g) => FAUNA_GROEPEN[g].soorten.includes(soort)) && v.schaal > 0 && Number.isInteger(v.kleur), `${soort} hoort bij een groep`);
+
+// --- de bedrading, met de uitzetter ---
+const bron = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+ok(/perfOff\('fauna'\)/.test(bron('../game/js/faunainstances3d.js')) && /perfOff\('fauna'\)/.test(bron('../game/js/provinceanimals.js')) && /perfOff\('fauna'\)/.test(bron('../game/js/wildlife.js')), '?perfoff=fauna in alle drie de haken');
+ok(/updateFaunaInstances/.test(bron('../game/js/ommelandfun.js')) && /updateFaunaInstances/.test(bron('../game/js/coopgastlokaal.js')), 'de 3D-laag draait bij wie het spel opende en bij een gast');
+ok(!/Math\.random/.test(bron('../game/js/faunainstances3d.js').replace(/\/\/.*$/gm, '')), 'faunainstances3d.js gebruikt Math.random niet');
 
 console.log(`faunagrid_test: ${n} controles geslaagd`);
