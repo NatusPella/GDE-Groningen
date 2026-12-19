@@ -384,7 +384,7 @@ function churchFromRects(B, p, lod) {
   for (const r of R) {
     if (r.role === 'tower') continue;
     const w = r.z1 - r.z0, l = r.x1 - r.x0, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
-    const e = r === nave ? eave : eave * 0.85, hr = Math.min(e + Math.min(w, l) / 2 * slope, ridge - 0.3);
+    const e = r === nave ? eave : eave * 0.85, hr = r === nave ? ridge : Math.min(e + Math.min(w, l) / 2 * slope, ridge - 0.3);
     // an apse on a nave end that the outline tapers to (rounded or three-sided)
     let x0 = r.x0, x1 = r.x1;
     const apse = [];
