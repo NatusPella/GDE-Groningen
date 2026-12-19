@@ -387,6 +387,10 @@ export function tileBlob(i, j, list, gid, flags, builder, stats = null, extras =
   const [ox, oy] = G.tileOrigin(i, j);
   const box = [ox, oy, ox + G.TILE_M, oy + G.TILE_M];
   const rows = Object.fromEntries(PER_TILE.map((q) => [q, []]));
+  // the tree areas for the greenery hook (#1460, worldbuilder.js groveOf): cut to the tile, never written into it
+  rows.groves = [];
+  // the buildings of the next tiles that reach into this one (build_province.mjs edgeTiles): no tree in them, not written
+  rows.edgeBuildings = [];
   const mapped = [], heights = [];
   const pieces = extras && extras.junctions ? new Map() : null;
   for (const f of list) {
@@ -401,6 +405,12 @@ export function tileBlob(i, j, list, gid, flags, builder, stats = null, extras =
     if (f.kind === 'water' || f.kind === 'green' || f.kind === 'parcels') {
       const P = clipPoly(f.row.pts, box);
       if (P && P.length >= 4) rows[f.kind].push({ gid: gid[f.kind]++, ...f.row, pts: P });
+      continue;
+    }
+    if (f.kind === 'edgeBuildings') { rows.edgeBuildings.push(f.row); continue; }
+    if (f.kind === 'groves') {
+      const P = clipPoly(f.row.pts, box);
+      if (P && P.length >= 4) rows.groves.push({ ...f.row, pts: P });
       continue;
     }
     for (const piece of clipLine(f.row.pts, box)) {
@@ -445,7 +455,7 @@ export function tileBlob(i, j, list, gid, flags, builder, stats = null, extras =
     junctions.sort((p, q) => (p.k < q.k ? -1 : p.k > q.k ? 1 : 0));
   }
   // what OSM maps, then the tile's own hooks (furniture, greenery: builderhooks.js); they see the tile's box
-  rows.tile = { i, j, x0: ox, y0: oy, size: G.TILE_M };
+  rows.tile = { i, j, x0: ox, y0: oy, size: G.TILE_M, flags };
   const extra = mapped.concat(WB.runHooks('furniture', rows), WB.runHooks('greenery', rows));
   const nav = edgeRows(rows.roads, (r) => r.gid).map(({ a, b, ...rest }) => ({ ...rest, p: [a, b] }));
   const sections = PER_TILE.filter((q) => rows[q].length).map((q) => ({
