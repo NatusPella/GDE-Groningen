@@ -4,6 +4,7 @@
 // progress moves the date on and holds it (calendar.js storyBounds). Saved
 // as `kalender` (savegame.js). Sets the sun's declination for the day, and
 // shows the "Vandaag in Grunn" card on the first morning of a special day.
+import { hoofdspeler } from './players.js';
 import { getStoryBoundsView } from './storyquery.js';
 import { getLedger, ledgerNacht } from './finance.js';
 import { formatDay, specialsOn, specialDay, cardFor, clampDay, storyBounds, sunDeclinationDeg, isSpecial, upcomingSpecials, STEP_DAY, sleepAddsDay } from './calendar.js';
@@ -101,7 +102,7 @@ export function noteSleep(w, fromHour, toHour) {
 // de getijregel voor het station bij de speler (Delfzijl als de plek onbekend is); een fout in de regel houdt de kaart niet tegen
 function getijKaartRegel(w, dag, uur) {
   try {
-    const p = w && w.player;
+    const p = w && hoofdspeler(w);
     return getijRegel(p && Number.isFinite(p.x) && Number.isFinite(p.y) ? stationBij(p.x, p.y) : 'delfzijl', dag, uur);
   } catch (e) { return ''; }
 }

@@ -14,6 +14,7 @@ import { mayStart, noteToast, heldBack } from './narrative.js';
 import { MISSION_IDS, RETIRED_MISSIONS } from './storyarc_basis.js';
 import { HOUSE_ARRIVAL } from './beppe_texts.js';
 import { KEYS } from './storagekeys.js';
+import { icoon } from './icons.js';
 import { iconSvg } from './achievementicons.js';
 import { isOverlayHeld } from './overlayhold.js';
 import { noticeHeld, enqueueNotice, noticeQueue } from './notifyqueue.js'; // een prestatie wacht in de ene meldingenwachtrij tot niets het scherm heeft, en gaat niet verloren (22-11)
@@ -976,7 +977,7 @@ function showNextToast() {
       `<span class="ach-prog-tx ds-m-tik">${balkTekst(plan.impact ? plan.balk.van : plan.balk.naar, plan.balk.totaal)}</span></span>`
     : '';
   // #1175: het icoon in een vak (aria-hidden); de tekst is de Nederlandse kicker/titel/beschrijving voor de schermlezer.
-  el.innerHTML = `<span class="ach-badge" aria-hidden="true"><span class="ach-ico${m(plan.icoon, 'ds-moment-ploft')}">${samen || a.hidden ? TROPHY_SVG : iconSvg(a, 'ach-pic')}</span></span>` +
+  el.innerHTML = `<span class="ach-badge" aria-hidden="true"><span class="ach-ico${m(plan.icoon, 'ds-moment-ploft')}">${samen || a.hidden ? icoon('prestaties', { maat: 24 }) : iconSvg(a, 'ach-pic')}</span></span>` +
     `<span class="ach-txt">` +
     `<span class="ach-kicker${m(plan.icoon, 'ds-moment-binnen')}">${samen ? 'PRESTATIES ONTGRENDELD' : 'PRESTATIE ONTGRENDELD'}${chip}${nog}${samen ? '' : `<span class="ach-pct">${pct >= 1 ? pct : '&lt;1'}% totaal</span>`}</span>` +
     `<span class="ach-title${m(plan.titel, 'ds-moment-binnen')}">${titel}</span><span class="ach-desc${m(plan.beschrijving, 'ds-moment-binnen')}">${escHtml(tekst)}</span>${balk}</span>` +

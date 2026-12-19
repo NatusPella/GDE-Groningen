@@ -185,7 +185,7 @@ function swatchHtml(it) {
 function render() {
   const focusedId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
   const money = Math.max(0, Math.floor(world.money));
-  root.querySelector('.sm-money').textContent = geldEuro(money);
+  root.querySelector('.sm-money').textContent = euro(money);
   const view = shop.view ? shop.view() : { sections: shop.sections(), banner: null };
   const tabs = shopTabs(view.sections);
   tab = keepTab(tabs, tab);
