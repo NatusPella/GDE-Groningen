@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2330 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -188,10 +188,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boattypes.js | 210 | Boat types on Grunn's canals: driving specs (v.model, name stays 'boat' so every isBoat code path keeps working; `kind` picks the hull, the seats and the lig... |
 | boatwake3d.js | 338 | Boat wakes: foam laid down in the world behind the stern (so it stays where the boat was, not glued to the hull), spreading into a Kelvin V with two arms tha... |
 | boatwakemask.js | 27 | Wake foam stays out of the hull (#boot-water 29-11): the foam sheets lie a hand above the water, which is higher than the deck of a scull, a board or a kayak... |
-| boerderij.js | 517 | Eigen boerderij (#415): percelen met gewassen die groeien in speltijd, werk in vaste stappen (ploegen, cultiveren, zaaien, bemesten, spuiten, oogsten, afleve... |
+| boerderij.js | 520 | Eigen boerderij (#415): percelen met gewassen die groeien in speltijd, werk in vaste stappen (ploegen, cultiveren, zaaien, bemesten, spuiten, oogsten, afleve... |
 | boerderijcontracten.js | 233 | Leveringscontracten op de boerderij (#492): per speldag een vast aanbod per gewas, bovenop de dagmarkt van gewasmarkt.js. |
 | boerderijdag.js | 52 | #669: de dagelijkse keuze van de boerderij in één beeld. |
-| boerderijgast.js | 141 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
+| boerderijgast.js | 189 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
 | boerderijlive.js | 537 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
 | boerderijui.js | 590 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
 | boerderijwereld.js | 1798 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
@@ -397,8 +397,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopglue.js | 137 | Dunne koppeling tussen coop.js (pure logica) en het spel (#95). |
 | coopgroep.js | 253 | Samen spelen (#452): wat de spelers samen beslissen. |
 | coophold.js | 94 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
-| coophostwissel.js | 359 | Samen spelen (#439): het spel overdragen aan een andere speler. |
-| coophostwisselnet.js | 703 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
+| coophostwissel.js | 360 | Samen spelen (#439): het spel overdragen aan een andere speler. |
+| coophostwisselnet.js | 707 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
 | coophostwisselwereld.js | 152 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
 | coophud.js | 226 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
 | coophuizen.js | 73 | Samen spelen (#1561): op bezoek bij het veilige huis van een medespeler. |
@@ -406,7 +406,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 303 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2929 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2935 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -453,6 +453,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | creditsstats.js | 76 | De cijfers van de speler in de aftiteling (bijbel 28-11, deel 01 §4.8). |
 | crewroles.js | 70 | Roles tied to the screen and the vehicle (#1375, #1376, #1377): what a crew member may do, which seat he takes, what the Dienstkaart says to him, and what th... |
 | crime.js | 105 | Small offences build up "heat" before they cost a wanted star: one bump into a patrol car or one pedestrian knocked over out of sight of the police is forgiv... |
+| cropcalendar.js | 90 | De zomerkalender van de gewassen (Farming): welke klus hoort bij welk gewas in welk deel van de zomer, met welke machine, en hoe de BRP-gewassen van de echte... |
 | crossingblock.js | 31 | Who blocks the level crossing in front of the train (mission stage 'train', fjordtrain.js). |
 | crowd.js | 91 | Publiek (bouwsteen G0b): het tekenen van een crowd uit crowdplan.js. |
 | crowdplan.js | 179 | Publiek (bouwsteen G0b): de pure kant van een herbruikbaar publiek langs een parcours of rond een plein. |
@@ -592,15 +593,17 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | farmmarker3d.js | 54 | De markering van een veld in de wereld (#985): een paal met een vlag in de kleur van de status op de hoek van het veld, een vorm bovenop (kleur is nooit de e... |
 | farmmodel.js | 132 | Het model achter het overzicht van de eigen boerderij (menu-ronde 21-11, #1013): per veld één kaart met de stand in het woord van de speler (kaal, bewerkt, g... |
 | farmmodels3d.js | 185 | De boerderijplaatjes in 3D (22-11, docs/BOERDERIJ-VISUEEL-22-11.md): laag-poly previewmodellen voor de boerderijschermen: koe, schaap, kip, silo, schuur, kas... |
+| farmmultiplayer.js | 496 | Samen boeren over het net (Farming: maatschap en samen werken aan één veld): de maatschap, het veld per vak en het delen van machines. |
+| farmmultiplayerlive.js | 10 | De koppeling van samen boeren (farmsamennet.js) met de eigen boerderij van deze speler (boerderijlive.js): de maatschap staat in b.maatschap, dus in de eigen... |
 | farmpics.js | 81 | De plaatjes van de boerderijschermen (22-11, docs/BOERDERIJ-VISUEEL-22-11.md): elke kaart krijgt een stilstaand 3D-plaatje van de dingen op het scherm (trekk... |
 | farmpicshtml.js | 52 | De markup van de boerderijplaatjes (22-11, docs/BOERDERIJ-VISUEEL-22-11.md): de plaatsvakken (data-fp) met een groot icoon, de lege staat en de sleutels. |
 | farmrankscenes.js | 50 | De verhaalmomenten van de rangen van de boer (#1373, audit B3): bij elk niveau omhoog van Landbouw een korte praat met een buur van de hoeve, die zegt wat de... |
 | farmshop.js | 54 | De hofwinkel van Hoeve Zeldenrust (#1373, audit B9): wat op het erf van de hoeve ligt verkoop je in de eigen winkel, met een eigen merk, aan klanten van het ... |
 | farmstaff.js | 236 | Personeel, verpachten en de zichtbare weergave voor Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.2 en 5.3): een landarbeider (verzonnen naam, loon... |
-| farmstatus.js | 141 | De stand van elk veld als één klein, puur model (#985): wat staat er, hoe ver is het, wat is de volgende klus. |
+| farmstatus.js | 145 | De stand van elk veld als één klein, puur model (#985): wat staat er, hoe ver is het, wat is de volgende klus. |
 | farmworkers.js | 101 | De zichtbare AI-werkers van Bezit, het pure deel (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.2): welke werkers er nu in beeld komen, waar ze staan lang... |
 | farmworkers3d.js | 105 | De zichtbare AI-werkers van Bezit in de wereld (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.2): een figuur in boerenkleding op een trekker met het werkt... |
-| farmyardwork.js | 33 | Samen boeren: van wie is het erf? (#1476, B13) Puur: geen net, geen DOM, geen opslag. |
+| farmyardwork.js | 38 | Samen boeren: van wie is het erf? (#1476, B13) Puur: geen net, geen DOM, geen opslag. |
 | farprops.js | 283 | - |
 | fasttravel.js | 81 | Snelreizen in de wereld (G49, besluit eigenaar 11-12): je stapt in bij een bushalte, een station of een taxistandplaats, kiest een bestemming, ziet een korte... |
 | fasttravellive.js | 64 | Snelreizen in de wereld (G49): de lijm tussen de halte en de taxistandplaats (bushalte.js, taxirank.js) en de rit van Reis erheen (reiskaart.js reisOptieVoor... |
@@ -610,7 +613,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | fattrail3d.js | 43 | Het vetspoor van de tankwagen (vettruck 23-11): wat er uit de aftapkraan van Us Mem Vet lekt, als platte plassen op het asfalt. |
 | featurereveal.js | 97 | De centrale onthulregel van het menu (22-11, docs/MENU-ONTHULLING-22-11.md): wat de speler in het pauzemenu, op de kaart en in de activiteiten ziet, volgt ui... |
 | featurerevealrun.js | 42 | De dunne laag met de wereld voor de onthulregel van het menu (featurereveal.js, docs/MENU-ONTHULLING-22-11.md): de bron van de poort en van wat de speler al ... |
+| fieldmaplayer.js | 63 | Zichtbaar werk bij samen boeren (Farming: maatschap en samen werken aan één veld): de kaartlaag Land (kleur per fase van een gedeeld veld), de voortgangsstro... |
 | fieldsite.js | 75 | Exacte keuring van een akkerplek (percelen-29-11): ligt het rechthoekige werkveld (vier rijen van 100 m) vrij van water, weg en gebouw? De oude keuring (side... |
+| fieldwork.js | 244 | Samen werken aan één veld (Farming: maatschap en samen werken aan één veld). |
 | fierljep.js | 675 | Fierljeppen: an NPC sprints to a canal, jumps onto a pole standing in the water, climbs it while it tips over and drops onto the far bank - or the pole stall... |
 | finance.js | 162 | Inkomsten en uitgaven (#206): een kasboek dat naast world.money meekijkt. |
 | finitesweep.js | 30 | Niet-eindige posities opruimen (#1065): een NaN of Infinity in x of y van een auto of voetganger (een rare waarde uit een berekening, een botsing, een netwer... |
@@ -719,7 +724,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gepaktinzet.js | 44 | Gepakt worden kost meer dan geld (golf 3, pakket 29, audit "fun" bevinding 8): de boete blijft mild (economy.js bustFine, hoogstens een vijfde van je geld), ... |
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
-| gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
+| gewasmarkt.js | 74 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
 | gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
@@ -827,7 +832,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
-| hud_panel.js | 4042 | - |
+| hud_panel.js | 4044 | - |
 | hudbus.js | 387 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
@@ -1028,9 +1033,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | lrucache.js | 31 | #658: de geoCache van de voertuigmodellen was een onbegrensde Map (kleur zat in de sleutel), dus per sessie groeiden er honderden bodygeometrieën. |
 | luchtverkeer.js | 79 | Luchtverkeer (#492): de toren van het veld als parodie bij de rondvlucht. |
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
+| machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1899 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1900 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1303,6 +1309,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | parkinglots3d.js | 102 | The real parking lots near the player (parkinglots.js): out in the Ommelanden the asphalt on the lot's real outline, everywhere the white lines of its bays. |
 | parkplekken.js | 21 | Parkaankleding (#23): de bekende stadsparken krijgen banken en prullenbakken in een ring rond het hart, met de gezichten naar het midden. |
 | partnerhud.js | 115 | Samen spelen (#95): de partner in beeld. |
+| partnership.js | 322 | De maatschap: een gedeeld boerenbedrijf van meerdere spelers (Farming: maatschap en samen werken aan één veld). |
 | passagecheck.js | 43 | Roads through buildings: every stretch of a street, cycleway or footway that runs inside a building footprint, and what the game makes of it (passages.js). |
 | passages.js | 489 | Building passages: the corridors that footways and streets cut through a footprint (collision.js keeps walkers inside them, vehicle.js and the spot checks tr... |
 | pathbudget.js | 14 | #804: na een spawngolf bouwden tientallen nieuwe voertuigen in hetzelfde frame hun pad op (traffic-piek 274 ms). |
@@ -1324,7 +1331,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | penalty.js | 528 | - |
 | penaltyrules.js | 98 | De regels van de penaltyserie in de Euroborg (#981, Voetbal Sim Light): puur, geen DOM en geen THREE (scripts/penalty_test.mjs). |
 | penaltystatus.js | 65 | De HUD-stand van de penaltyserie (#981): puur, geen DOM en geen THREE (scripts/penalty_test.mjs). |
-| perceelmap.js | 216 | De kaartlaag 'Percelen' (#415): akkers en weilanden te koop, te huur en van jou, elk met een doel (waypoint) bij het aanklikken. |
+| perceelmap.js | 218 | De kaartlaag 'Percelen' (#415): akkers en weilanden te koop, te huur en van jou, elk met een doel (waypoint) bij het aanklikken. |
 | percelen.js | 476 | Percelen en erven (#415, stap 1): akkers en weilanden die je kunt kopen of leasen, een erf (huis, schuur, silo, machineplek) als thuis, opslag van gewassen e... |
 | perrons.js | 174 | Perrons (#436): een perron is een vlakke, loopbare vloer op de hoogte van de spoorvloer plus 1,02 m (bovenkant rail 0,26 m boven het ballastbed, perron 0,76 ... |
 | perrons3d.js | 193 | De perrons en trappen van map.perrons (perrons.js, #436) als beeld: een vloer met een stoeprand en een gemetselde zijkant tot op de grond, een trap (treden, ... |

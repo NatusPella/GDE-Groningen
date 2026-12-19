@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen boeren (#1476, #1005, #1438): spelers kunnen een maatschap vormen met gezamenlijke percelen, machines en een kas, met rollen (maat of loonwerker), een winstverdeling (gelijk, naar werk of afgesproken) en beslissingen per stemming (de voorsteller wint bij gelijk); de maatschap staat bij elke maat in zijn eigen opslag en overleeft een hostwissel. Meer spelers werken tegelijk aan één veld in een keten (ploegen, zaaien, oogsten, laden, afleveren) met een claim per vak, loon naar bijdrage en geen dubbele uitbetaling; een gast start het werk zelf (Samen werken, E bij een gedeeld veld). Machines uitlenen, weggeven of samen bedienen kan met akkoord van de ander. Echte gewassen (BRP) hebben een zomerkalender en de marktprijs een rustig seizoensverloop; gedeelde velden staan op de kaart met hun fase. Samen spelen: per speler, niets alleen de host. Nog niet in Electron bekeken; het scherm om een maatschap te vormen en te stemmen volgt.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

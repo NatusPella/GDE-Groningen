@@ -582,12 +582,17 @@
     "boerrang",
     "boerstory",
     "boerstoryrun",
-    "herdchores"
+    "herdchores",
+    "partnership",
+    "fieldwork",
+    "machineshare",
+    "cropcalendar",
+    "fieldmaplayer"
    ],
    "eigenaar": "speler",
-   "gast": "Eigen akker in het pauzemenu; de klus op het land speel je als lokale minigame (boerderijgast.js).",
-   "beloning": "Opbrengst en Landbouw-niveau per speler; geld in je eigen opslag.",
-   "wegval": "Het gewas groeit lokaal door. Een gast die op de akker van de gastheer meewerkt krijgt per strook loon; de halve strook bij een hostwissel betaalt de host bij netjes stoppen of overdragen uit, en bij wegvallen boekt de gast het laatst gemelde bedrag zelf (boeropen).",
+   "gast": "Eigen erf per speler (pauzemenu, Boerderij) en samen boeren (farmmultiplayer.js, bericht k farm): een maatschap met maten, een veld per vak met een claim per vak, machines delen met akkoord van de ontvanger. Elke speler start zelf het werk (Samen werken, E bij een gedeeld veld), ook een gast; de vaste akker en je eigen akker blijven los daarvan. De klus op het land van je eigen akker speel je als lokale minigame (boerderijgast.js).",
+   "beloning": "Per speler: loon per vak als nieuw geld (groepsbonus 1,5x vanaf twee spelers, geen loon op je eigen veld of dat van je maatschap), de oogst van een eigen veld naar de eigenaar, de oogst van een maatschapsveld naar de maten volgens de verdeling (gelijk, naar werk of afgesproken); elke speler boekt zijn eigen deel één keer (persoon.geboekt en w.coopBoek).",
+   "wegval": "Het gewas groeit lokaal door. De maatschap en de velden staan bij elke deelnemer (ops die alleen groeien, max-samenvoegen), dus een hostwissel of wegvallen verliest niets; een claim verloopt na 20 s; wie later aansluit krijgt de stand van de anderen en boekt zijn gemiste deel zelf. Een gast die op de akker van de gastheer meewerkt krijgt per strook loon; de halve strook bij een hostwissel betaalt de host bij netjes stoppen of overdragen uit, en bij wegvallen boekt de gast het laatst gemelde bedrag zelf (boeropen).",
    "test": [
     "scripts/boerderijgast_test.mjs",
     "scripts/farmyardwork_test.mjs",
@@ -596,11 +601,14 @@
     "scripts/farm_delivery_test.mjs",
     "scripts/deliveries_test.mjs",
     "scripts/farm_gift_test.mjs",
-    "scripts/multiplayer_boerloon_hostwissel_test.mjs"
+    "scripts/multiplayer_boerloon_hostwissel_test.mjs",
+    "scripts/partnership_test.mjs",
+    "scripts/farm_multiplayer_test.mjs",
+    "scripts/farm_chain_sim_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
-    "zoek": "## De velden van de boerderij bij een gast"
+    "zoek": "## Samen boeren: maatschap en één veld"
    },
    "status": "OK",
    "prio": "-"
@@ -2565,9 +2573,18 @@
   }
  ],
  "nietCoopRelevant": [
-  {"glob":"wasm/*","reden":"0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."},
-  {"glob": "sim/*", "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."},
-  {"glob": "simkernelbridge", "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."},
+  {
+   "glob": "wasm/*",
+   "reden": "0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."
+  },
+  {
+   "glob": "sim/*",
+   "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "simkernelbridge",
+   "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."
+  },
   {
    "glob": "homeplanlive",
    "reden": "0.72 #1372: de levende laag van de hoeve- en museumplattegrond; elke speler betreedt zijn eigen woning lokaal, er gaat niets over het net en de host heeft geen aparte rol."
@@ -3643,11 +3660,11 @@
   {
    "glob": "dagstaatbed",
    "reden": "S16 #1683: pure dagstaat en spaardoelkeuze; de ochtendmeting staat op de eigen wereld van de speler en niets gaat over het net."
-  },  {
+  },
+  {
    "glob": "dagmetingbron",
    "reden": "v077-s #1683: leest alleen de eigen save, prestaties en kilometers van de speler zelf voor de kaart bij het bed; niets gaat over het net."
   },
-
   {
    "glob": "fotodoel",
    "reden": "S16 #1678 en #1685: pure foto- en filmregels; elke speler maakt zijn eigen foto's en lijstjes, niets gaat over het net."
