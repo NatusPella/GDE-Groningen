@@ -7,7 +7,7 @@
 //     [--electron=<electron.exe>] [--bot=kort|volledig] [--samen=basis|volledig] [--samen-suites=id,id] [--codes=M02,M03,M05]
 //     [--perf-schakelaars=standvast,werkerbouw,framesnijder,simkern,wasm] [--perf-routes=a7,spoor] [--perf-stand=ultra[,hoog]] [--perf-rondes=5]
 //     [--opwarm=<s>] [--stil-min=<min>] [--beeld-ab=standvast,...|geen] [--beeld-zwaar] [--max-min=<totaal>] [--prioriteit=onder|normaal]
-//     [--bewaar-profielen] [--zonder-slot] [--force]
+//     [--bewaar-profielen] [--zonder-slot] [--zonder-verhaaltest] [--force]
 //   doorloop: de volledige game met de spelbot op host + 2 gasten (en een dedicated server + 2 gasten), met opname per instantie (docs/ELECTRON-RONDE-19-12.md, onderdeel g):
 //     [--dl-matrix=samen@1,eigen@2,twee@3,dedicated@4] [--dl-uur=3] [--dl-gasten=2] [--dl-interval=30] [--dl-speed=2] [--dl-max-beelden=600]
 //     [--dl-venster-gasten=960x540] [--dl-venster-host=1280x720] [--dl-geen-comprimeer] [--dl-geen-video]
@@ -87,7 +87,7 @@ export function leesOpties(argv) {
     samenSuites: lijst('samen-suites', ''), codes: arg('codes', 'M02,M03,M05'), perfSchakelaars: lijst('perf-schakelaars', PERF_SCHAKELAARS.join(',')),
     perfRoutes: arg('perf-routes', 'a7,spoor'), perfStand: lijst('perf-stand', 'ultra'), perfRondes: Number(arg('perf-rondes', 5)), opwarm: Number(arg('opwarm', 60)),
     stilMin: Number(arg('stil-min', 20)), beeldAb: arg('beeld-ab', PERF_SCHAKELAARS.join(',')) === 'geen' ? [] : lijst('beeld-ab', PERF_SCHAKELAARS.join(',')),
-    beeldZwaar: vlag('beeld-zwaar'), maxMin: Number(arg('max-min', 0)), prioriteit: arg('prioriteit', 'onder'), bewaarProfielen: vlag('bewaar-profielen'),
+    beeldZwaar: vlag('beeld-zwaar'), zonderVerhaal: vlag('zonder-verhaaltest'), maxMin: Number(arg('max-min', 0)), prioriteit: arg('prioriteit', 'onder'), bewaarProfielen: vlag('bewaar-profielen'),
     zonderSlot: vlag('zonder-slot'), force: vlag('force'),
     dlMatrix: lijst('dl-matrix', 'samen@1,eigen@2,twee@3,dedicated@4'), dlUur: Number(arg('dl-uur', 3)), dlGasten: Number(arg('dl-gasten', 2)), dlInterval: Number(arg('dl-interval', 30)), dlSpeed: Number(arg('dl-speed', 2)),
     dlMaxBeelden: Number(arg('dl-max-beelden', 600)), dlVensterGasten: arg('dl-venster-gasten', '960x540'), dlVensterHost: arg('dl-venster-host', '1280x720'), dlComprimeer: !vlag('dl-geen-comprimeer'), dlVideo: !vlag('dl-geen-video'),
@@ -158,7 +158,7 @@ export function maakPlan(o, ctx = {}) {
       (r) => { const b = R.beoordeelWereldpoort(R.parseWereldpoort(r.out)); return { status: b.status === 'PASS' ? 'PASS' : 'FAIL', detail: b.detail }; }, 'poort zwarte wereld en fouten per frame');
     el('geocheck', [`--smoke-test=${path.join(dir('smoke', 'geocheck'), 'geocheck.png')}`, `--perf-script=${path.join(ROOT, 'scripts', 'perf', 'geocheck.js')}`], 10 * 60e3,
       (r) => (/"ok":\s*true/.test(r.out) ? { status: 'PASS', detail: '' } : { status: 'FAIL', detail: R.eersteFout(r.out) }), 'geometrie-worker byte voor byte');
-    el('verhaaltest', [`--story-test=${dir('smoke', 'verhaaltest')}`], 45 * 60e3, (r) => {
+    if (!o.zonderVerhaal) el('verhaaltest', [`--story-test=${dir('smoke', 'verhaaltest')}`], 45 * 60e3, (r) => {
       const p = R.parseStoryLog(r.out);
       const ok = p.gehaald && p.result === 'PASS' && !p.nanWaarschuwingen && !p.timeout;
       return { status: ok ? 'PASS' : 'FAIL', detail: ok ? `${p.steps} stappen` : (p.timeout ? 'de verhaaltest meldde zelf een timeout' : !p.gehaald ? 'geen uitslag: ' + R.eersteFout(r.out) : `${p.result}: ${p.failedChecks} mislukte checks, ${p.nanWaarschuwingen} NaN-waarschuwingen\n${p.fails.slice(0, 6).join('\n')}`) };

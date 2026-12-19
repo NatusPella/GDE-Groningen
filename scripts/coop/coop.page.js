@@ -85,7 +85,8 @@ async function bezitAlles({ me, imp, sleep, W, wait = 5000 }) {
 }
 // BEZIT-STAP-END
 const key = (k, code) => { for (const t of [window, document]) { t.dispatchEvent(new KeyboardEvent('keydown', { key: k, code, bubbles: true })); t.dispatchEvent(new KeyboardEvent('keyup', { key: k, code, bubbles: true })); } };
-const panel = () => document.querySelector('.pm-samen');
+// de wachtkamer vóór het laden (#1709, #voorlobby) gaat voor het pauzemenu-paneel zolang hij zichtbaar is
+const panel = () => { const v = document.querySelector('#voorlobby'); return (v && v.style.display !== 'none' && v.querySelector('[data-vl-lobby]')) || document.querySelector('.pm-samen'); };
 const title = () => { const p = panel(); const h = p && p.querySelector('.coop-title'); return h ? h.textContent.trim() : ''; };
 const buttons = () => [...(panel() ? panel().querySelectorAll('[data-act]') : [])].map((b) => b.dataset.act);
 async function until(fn, ms, what) {
@@ -3615,7 +3616,9 @@ try {
   // wachten tot iedereen erbij is (de host ziet het in zijn lijst, een gast in de lijst van de host)
   const expect = CFG.expect || (CFG.role === 'host' ? 2 : 2);
   if (expect > 2) {
-    await until(() => (W().coopRoster || []).length >= expect, CFG.joinWaitS ? CFG.joinWaitS * 1000 : 150000, `alle ${expect} spelers in de lijst`);
+    // in de wachtkamer vóór het laden (#1709) bestaat nog geen sessie in de wereld: tel dan de spelers uit de wachtkamer ("Spelers (N van 8)")
+    const wachtkamerAantal = () => { const m = /Spelers \((\d+) van/.exec((panel() || { innerText: '' }).innerText || ''); return m ? Number(m[1]) : 0; };
+    await until(() => Math.max((W().coopRoster || []).length, wachtkamerAantal()) >= expect, CFG.joinWaitS ? CFG.joinWaitS * 1000 : 150000, `alle ${expect} spelers in de lijst`);
   }
   const T0 = performance.now();
   log('allen-erbij', { expect, roster: (W().coopRoster || []).length });
