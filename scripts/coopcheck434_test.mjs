@@ -95,7 +95,7 @@ punt('passagiers zitten zichtbaar op hun stoel, niet door de carrosserie', () =>
 });
 
 punt('een gast wordt niet teruggezet naar de gastheer', () => {
-  assert.equal(F.MAX_AFSTAND, Infinity, 'geen vaste maximale afstand');
+  assert.equal(F.MAX_AFSTAND, undefined, 'geen maximale afstand meer');
   const reg = F.maakRegister();
   F.zetPlek(reg, 0, 0, 0); F.zetPlek(reg, 2, 400, 0);
   const foci = F.bouwFoci({ x: 0, y: 0 }, reg);
@@ -104,8 +104,8 @@ punt('een gast wordt niet teruggezet naar de gastheer', () => {
   assert.equal(F.losBesluit({ aan: true, slot: 2, bediend: foci.bediend, dHost: 400, geladen: true }).ok, true, 'ver weg en geladen: hij blijft vrij');
   assert.equal(F.losBesluit({ aan: true, slot: 2, bediend: new Set([0]), dHost: 400 }).reden, 'geen-focus');
   const net = lees('../game/js/coopnet.js');
-  assert.match(net, /maxAfstand: MAX_AFSTAND/, 'losVoor gebruikt geen grens meer op de afstand');
-  assert.match(net, /snelheid van de host telt niet mee/, 'de snelheid van de gastheer zet niemand terug');
+  assert.doesNotMatch(net, /maxAfstand|MAX_AFSTAND/, 'losVoor gebruikt geen grens meer op de afstand');
+  assert.doesNotMatch(net, /FIGUUR_BAND|FIGUUR_TERUG_S|bandFiguren/, 'geen band meer');
 });
 
 punt('een gast ziet de missiemarker en kan zelf een opdracht starten', () => {

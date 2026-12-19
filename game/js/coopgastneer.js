@@ -115,7 +115,7 @@ export function gastNeerHost(world, fig, haken = {}) {
 function staOp(world, f, haken) {
   const sterren = f.neerSterren | 0, inMissie = !!f.neerInMissie;
   f.neerTot = null; f.neerSterren = 0; f.neerInMissie = false; f.coopDown = false; f.vx = 0; f.vy = 0;
-  if (haken.opstaan) haken.opstaan(world, f); // bij de groep, op een droge plek (coopnet.js zetBijGroep)
+  if (haken.opstaan) haken.opstaan(world, f); // naast de gastheer na neergaan, op een droge plek (coopnet.js zetBijGroep)
   if (haken.meld) haken.meld(f.slot, { k: 'opgestaan', wanted: sterren, ...(inMissie ? { m: 1 } : null) });
 }
 

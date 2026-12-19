@@ -196,8 +196,8 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
 
 ## Wat een gast wel en niet kan
 
-**Wel:** lopen, ook los van de groep (buiten 150 m krijg je een eigen interessegebied;
-B haalt je bij de groep), winkelen, eten, bijrijden (E), stuur doorgeven (Y), een vrij
+**Wel:** lopen, overal op de kaart en op elke afstand van de anderen (geen waarschuwing, geen
+terugzetten; elke speler houdt een eigen interessegebied; B brengt je op verzoek naar de anderen), winkelen, eten, bijrijden (E), stuur doorgeven (Y), een vrij
 voertuig besturen (ook een vrije heli of een vliegtuig, #525; niet bus of trein), de machines van de boerderij van de ander op diens akker (#415), hengelen, boeren, wapen uit eigen
 save, taxi/bezorgen/krant samen, vracht als bijrijder (E helpt laden en lossen), wedstrijd
 of opdracht aanvragen met E, passief/PvP, roepen.
@@ -250,15 +250,17 @@ HUD laadt).
 
 De figuren van plek 2 en 3 gebruiken dezelfde botsing, water- en terrainregel als
 Tessa; een nieuwe of uitgestapte figuur komt op een droge vrije plek of in de boot.
-De afstandsregel is er één: spelers binnen 150 m van elkaar delen een focus
-(`SAMENVOEG_M`, `game/js/coopfoci.js:9`). Zit een figuur in de groep van de gastheer zelf,
-dan geldt de band van 110 m — waarschuwen boven 80 m, na 4 s terug bij de groep
-(`FIGUUR_BAND`, `FIGUUR_WAARSCHUWING`, `FIGUUR_TERUG_S`, `game/js/coopnet.js:128-132`).
-Hoort hij bij een losse groep (buiten 150 m van de gastheer), dan is de wereld rond die
-groep geladen en loopt hij vrij; alleen bij 300 m zegt het spel één keer dat B hem bij de
-groep brengt (`LOS_MELD_M`, `game/js/coopnet.js:784`). Er is geen vaste maximale afstand
-tussen spelers (`MAX_AFSTAND` oneindig, `game/js/coopfoci.js:10`); het plafond is het
-aantal foci (8) en het tegelbudget (#366, #429).
+Er is geen afstandsregel tussen spelers (besluit eigenaar 19-12, speeltest 0.70.0: iedereen
+moet overal op de kaart kunnen zijn, in freeroam en in missies). Spelers binnen 150 m van
+elkaar delen een focus (`SAMENVOEG_M`, `game/js/coopfoci.js`), elke andere speler heeft een
+eigen focus (`FOCI_MAX` = 16 = het aantal spelers), dus niemand valt buiten en niemand wordt
+gewaarschuwd, geblokkeerd of teruggezet. De oude band (`FIGUUR_BAND`, `FIGUUR_WAARSCHUWING`,
+`FIGUUR_TERUG_S`, `LEASH_DIST`, `MAX_AFSTAND`) is vervangen; een eerdere ADR over de band
+bestaat niet. Wat blijft is netwerk- en streamingbelang (interessefilters, totaalbudget van
+verkeer en voetgangers, kleinere tegelstraal per focus) en het wachten tot de tegels onder je
+voeten er zijn (`wachtFiguren`, zonder terugzetten). Een opdracht eist geen nabijheid: meedoen
+is vrijwillig (J of N). De verboden afstandsteksten staan in `scripts/coop/afstand_teksten.mjs`;
+test `scripts/coop/vrij_rondlopen_test.mjs`.
 
 ## Bestanden
 

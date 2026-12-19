@@ -1529,6 +1529,7 @@
    "wegval": "Een focus verdwijnt met zijn spelers; het totaalbudget blijft begrensd.",
    "test": [
     "scripts/coopfoci_test.mjs",
+    "scripts/coop/vrij_rondlopen_test.mjs",
     "scripts/tilefocus_test.mjs",
     "scripts/coopgaten_test.mjs",
     "scripts/workerpool_test.mjs",

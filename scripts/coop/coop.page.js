@@ -1594,7 +1594,7 @@ const PHASES = {
     log('meerijdengast-eind', { ...meet(), g2Mee, g2Uit, g2Buiten, afstandMax: Math.round(afstandMax * 10) / 10, nanSamples: nan });
   },
   // samen spelen (#366): de figuren van plek 2 en hoger lopen op de echte wereld tegen een gebouw en een gracht aan en dwalen weg:
-  // nooit in een gebouw of in het water, en te ver weg wordt na een paar seconden bij de groep gezet (stepFigures/bandFiguren in coopnet.js)
+  // nooit in een gebouw of in het water, en hoe ver weg ook, hij wordt nooit teruggezet (stepFigures/wachtFiguren in coopnet.js)
   async figuren({ s = 10 }) {
     if (CFG.role !== 'host') { await sleep((3 * s + 6) * 1000); return; }
     const Co = await imp('companion'), U = await imp('util'), w = W(), map = w.map, p = w.player;
