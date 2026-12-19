@@ -97,7 +97,7 @@ function modelVoorDag(s, tn) {
   const names = _namen || (_namen = MODELS.map((m) => m.name));
   const m = MODELS[kiesModel(h32(s.pid, tn.dag | 0, 23), s.klasse, names)];
   s.dagModel = tn.dag;
-  if (m.len <= s.maxLen && m.wid <= s.maxWid) s.model = m;
+  if (m.len <= s.maxLen && m.wid <= s.maxWid && m.len <= s.nomLen + 0.3) s.model = m;
   return s.model;
 }
 
@@ -168,10 +168,10 @@ function decorate(world, s, meet = false, site = false) {
 }
 
 // Ligt (x, y) binnen 25 m van een van de echte plekken in lijst (x, y, x, y, ...)?
-function dichtbijEcht(lijst, x, y) {
+function dichtbijEcht(lijst, x, y, r2 = 625) {
   for (let i = 0; i < lijst.length; i += 2) {
     const dx = lijst[i] - x, dy = lijst[i + 1] - y;
-    if (dx * dx + dy * dy < 625) return true;
+    if (dx * dx + dy * dy < r2) return true;
   }
   return false;
 }
@@ -184,6 +184,31 @@ function buurPlek(x, y, pid, r) {
   return _buur;
 }
 
+// De echte vakken van de gemeente liggen op de parkeerstrook, en die valt in het spel binnen de breedte van de weg (de wegbreedte telt de strook mee).
+// Een auto die in de rijbaan van een gewone weg zou staan schuift (hoogstens 1,2 m) naar de berm; kan dat niet, dan vervalt het vak.
+const _sh = { x: 0, y: 0, ok: true };
+function naarBerm(map, x, y, hw) {
+  _sh.x = x; _sh.y = y; _sh.ok = true;
+  if (!map.roadsNear) return _sh;
+  for (let ronde = 0; ronde < 2; ronde++) {
+    let moved = false;
+    for (const R of map.roadsNear(_sh.x, _sh.y, 10)) {
+      if (R.cat === 'foot' || R.cat === 'cycle' || R.busOnly || R.z || (R.width || 0) < 3) continue;
+      let d = Infinity, qx = 0, qy = 0;
+      for (let k = 0; k < R.pts.length - 1; k++) {
+        const ax = R.pts[k][0], ay = R.pts[k][1], ex = R.pts[k + 1][0] - ax, ey = R.pts[k + 1][1] - ay, L2 = ex * ex + ey * ey || 1;
+        const u = Math.max(0, Math.min(1, ((_sh.x - ax) * ex + (_sh.y - ay) * ey) / L2)), cx = ax + ex * u, cy = ay + ey * u, dd = Math.hypot(_sh.x - cx, _sh.y - cy);
+        if (dd < d) { d = dd; qx = cx; qy = cy; }
+      }
+      const need = R.width / 2 - hw + 0.25;
+      if (d < need && d > 1e-6) { const t = (need - d) / d; _sh.x += (_sh.x - qx) * t; _sh.y += (_sh.y - qy) * t; moved = true; }
+    }
+    if (!moved) break;
+  }
+  _sh.ok = Math.hypot(_sh.x - x, _sh.y - y) <= 1.2;
+  return _sh;
+}
+
 // Raakt een auto de vakken van de buurcel (die losse cel kent deze auto niet)? Alleen bij de rand van de cel; het vak met het hoogste plek-id geeft toe.
 let _raakt = false;
 function raaktBuurcel(x, y, angle, m, pid, x0, y0, strikt = false) {
@@ -193,7 +218,7 @@ function raaktBuurcel(x, y, angle, m, pid, x0, y0, strikt = false) {
     if ((!strikt && id >= pid) || (px >= x0 && px < x0 + CELL && py >= y0 && py < y0 + CELL)) return;
     const [bl, bw] = PLEK_MAAT[decodeVorm(k)];
     _BUUR[0].x = px; _BUUR[0].y = py; _BUUR[0].angle = a; _BUUR[0].model.len = bl; _BUUR[0].model.wid = bw;
-    if (slotOverlaps(_BUUR, x, y, angle, m, 0)) _raakt = true;
+    if (slotOverlaps(_BUUR, x, y, angle, m, 0.35)) _raakt = true;
   });
   return _raakt;
 }
@@ -226,17 +251,19 @@ function* echtePlekken(world, x0, y0, slots) {
     const basis = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
     // onvolmaakt parkeren (parkeerbezetting.js onvolmaakt): vaste hoekfout, zijwaartse afwijking en ruimte per plek, naar de slordigheid van de buurt
     let x = c.x, y = c.y, angle = basis, imp = null;
+    if (c.bron === 0 || c.bron === 2) { const sh = naarBerm(map, x, y, m.wid / 2); if (!sh.ok) { yield; continue; } x = sh.x; y = sh.y; }
     if (!perfOff('parkeerslordig')) {
       const o = onvolmaakt(c.pid, klasse, m.len, m.wid, bl, bw);
       if (o.streep && buurPlek(c.x, c.y, c.pid, bw + 2.2)) { o.streep = false; o.dwars = 0; } // op de streep alleen als er geen buurvak naast ligt
       const cb = Math.cos(basis), sb = Math.sin(basis);
-      const px = c.x + cb * o.langs - sb * o.dwars, py = c.y + sb * o.langs + cb * o.dwars, pa = basis + o.hoek;
-      if (!slotOverlaps(slots, px, py, pa, m, 0.05) && !raaktBuurcel(px, py, pa, m, c.pid, x0, y0, true) && voetafdrukVrij(map, px, py, pa, m)) { x = px; y = py; angle = pa; imp = [o.hoek, o.langs, o.dwars, o.streep]; }
+      let px = x + cb * o.langs - sb * o.dwars, py = y + sb * o.langs + cb * o.dwars; const pa = basis + o.hoek;
+      const sh2 = naarBerm(map, px, py, m.wid / 2 + 0.1); if (sh2.ok) { px = sh2.x; py = sh2.y; }
+      if (!slotOverlaps(slots, px, py, pa, m, 0.2) && !raaktBuurcel(px, py, pa, m, c.pid, x0, y0, true) && voetafdrukVrij(map, px, py, pa, m)) { x = px; y = py; angle = pa; imp = [o.hoek, o.langs, o.dwars, o.streep]; }
     }
-    const vrij = !slotOverlaps(slots, x, y, angle, m, 0.02) && !raaktBuurcel(x, y, angle, m, c.pid, x0, y0) && voetafdrukVrij(map, x, y, angle, m) && !(map.reservedAt && map.reservedAt(x, y)) && monumentTrafficAllowed('cars', x, y);
+    const vrij = !slotOverlaps(slots, x, y, angle, m, 0.1) && !raaktBuurcel(x, y, angle, m, c.pid, x0, y0) && voetafdrukVrij(map, x, y, angle, m) && !(map.reservedAt && map.reservedAt(x, y)) && monumentTrafficAllowed('cars', x, y);
     yield;
     if (!vrij) continue;
-    slots.push(decorate(world, { x, y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: groep !== 'oprit', pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1, imp }));
+    slots.push(decorate(world, { x, y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: groep !== 'oprit', pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1, nomLen: m.len, imp }));
     n++;
   }
 }
@@ -256,9 +283,9 @@ function* genCell(world, st, gx, gy) {
   const x0 = gx * CELL, y0 = gy * CELL;
   const slots = [];
   const dyn = !perfOff('parkeerbezetting');
-  const reeel = []; // x, y van de echte plekken van de gemeente rond deze cel: waar die staan, vervangt de data de verzonnen kantparkeerplekken
+  const reeel = [], overig = []; // x, y van de echte plekken van de gemeente rond deze cel: waar die staan, vervangt de data de verzonnen kantparkeerplekken
   if (PARK.ready && !perfOff('parkeerdata')) {
-    forEachPlek(x0 - 30, y0 - 30, x0 + CELL + 30, y0 + CELL + 30, (x, y, a, kind, zi, bron) => { if (bron === 0) reeel.push(x, y); });
+    forEachPlek(x0 - 30, y0 - 30, x0 + CELL + 30, y0 + CELL + 30, (x, y, a, kind, zi, bron) => { if (bron === 0) reeel.push(x, y); else overig.push(x, y); });
     yield* echtePlekken(world, x0, y0, slots);
   }
   for (const r of map.roadsNear(x0 + CELL / 2, y0 + CELL / 2, CELL * 0.75)) {
@@ -283,7 +310,7 @@ function* genCell(world, st, gx, gy) {
           const x = a[0] + tx * t + nx * off, y = a[1] + ty * t + ny * off;
           if (x < x0 || x >= x0 + CELL || y < y0 || y >= y0 + CELL) continue;
           if (dyn && r.type !== 'residential' && urbanWeight(x, y) < LANDELIJK_W) continue; // buiten de bebouwde kom langs een gewone weg geen kantparkeren (wel op echte plekken en opritten)
-          if (PARK.ready && (dichtbijEcht(reeel, x, y) || verbodNabij(x, y, 6))) continue; // een echte plek of een weg met parkeerverbod
+          if (PARK.ready && (dichtbijEcht(reeel, x, y) || dichtbijEcht(overig, x, y, 16) || verbodNabij(x, y, 6))) continue; // een echte plek of een weg met parkeerverbod
           const fits = slotFits(map, r, x, y, angle, m, nx, ny);
           yield;
           if (fits) {
