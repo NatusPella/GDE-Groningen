@@ -24,7 +24,7 @@ export function kerkenLijst() {
   });
   return list;
 }
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const list = kerkenLijst();
   fs.writeFileSync(path.join(out, 'kerken.json'), JSON.stringify(list));
   const by = {}; for (const c of list) by[c.ctype] = (by[c.ctype] || 0) + 1;

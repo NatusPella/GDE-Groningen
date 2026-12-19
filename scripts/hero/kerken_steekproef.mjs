@@ -30,7 +30,7 @@ export function spreadOrder(list) {
 export const spread = (list, n) => spreadOrder(list).slice(0, n);
 export const steekproef = (list = kerkenLijst(), counts = per) => TYPES.flatMap((t, k) => spread(list.filter((c) => c.ctype === t), counts[k]));
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const all = kerkenLijst(), items = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'game', 'landmarkkits.json'), 'utf8')).items;
   const rows = [];
   for (const [k, t] of TYPES.entries()) {

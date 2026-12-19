@@ -1,75 +1,80 @@
 {
  "academiegebouw": {
   "naam": "Academiegebouw",
-  "status": "ok",
-  "score": 0.5,
+  "status": "verdacht",
+  "score": 0.29,
   "verdacht": [
-   "palet te anders"
+   "palet te anders",
+   "silhouet te anders"
   ],
-  "beelden": 4,
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "deraakerk": {
   "naam": "Der Aa-kerk",
-  "status": "ok",
-  "score": 0.55,
+  "status": "verdacht",
+  "score": 0.36,
   "verdacht": [
-   "palet te anders"
+   "palet te anders",
+   "silhouet te anders"
   ],
-  "beelden": 4,
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "euroborg_1": {
   "naam": "Euroborg",
-  "status": "ok",
-  "score": 0.48,
-  "verdacht": [],
-  "beelden": 1,
+  "status": "verdacht",
+  "score": 0.32,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "euroborg_2": {
   "naam": "Euroborg",
-  "status": "ok",
-  "score": 0.49,
-  "verdacht": [],
-  "beelden": 5,
+  "status": "verdacht",
+  "score": 0.34,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
  },
  "euroborg_3": {
   "naam": "Euroborg",
-  "status": "ok",
-  "score": 0.49,
-  "verdacht": [],
-  "beelden": 5,
+  "status": "verdacht",
+  "score": 0.32,
+  "verdacht": [
+   "silhouet te anders"
+  ],
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
  },
  "euroborg_4": {
   "naam": "Euroborg",
-  "status": "ok",
-  "score": 0.5,
+  "status": "verdacht",
+  "score": 0.34,
   "verdacht": [
-   "ritme te anders"
+   "silhouet te anders"
   ],
-  "beelden": 5,
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
@@ -77,11 +82,10 @@
  "forum": {
   "naam": "Forum Groningen",
   "status": "ok",
-  "score": 0.58,
+  "score": 0.67,
   "verdacht": [],
-  "beelden": 5,
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
@@ -89,63 +93,56 @@
  "goudkantoor": {
   "naam": "Goudkantoor",
   "status": "ok",
-  "score": 0.55,
-  "verdacht": [
-   "palet te anders"
-  ],
-  "beelden": 4,
+  "score": 0.56,
+  "verdacht": [],
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "hoofdstation": {
   "naam": "Hoofdstation Groningen",
-  "status": "ok",
-  "score": 0.47,
-  "verdacht": [
-   "palet te anders"
-  ],
-  "beelden": 4,
-  "bronnen": [
-   "mapillary"
-  ],
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "bronnen": [],
   "datum": "2026-12-19"
  },
  "korenbeurs": {
   "naam": "Korenbeurs",
   "status": "ok",
-  "score": 0.64,
+  "score": 0.46,
   "verdacht": [],
-  "beelden": 4,
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "martinikerk": {
   "naam": "Martinikerk",
-  "status": "ok",
-  "score": 0.59,
+  "status": "verdacht",
+  "score": 0.4,
   "verdacht": [
    "palet te anders"
   ],
-  "beelden": 4,
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "martinitoren": {
   "naam": "Martinitoren",
-  "status": "ok",
-  "score": 0.53,
+  "status": "verdacht",
+  "score": 0.42,
   "verdacht": [
    "palet te anders"
   ],
-  "beelden": 7,
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
@@ -153,104 +150,92 @@
  "museum": {
   "naam": "Groninger Museum",
   "status": "verdacht",
-  "score": 0.31,
+  "score": 0.23,
   "verdacht": [
-   "palet te anders"
+   "palet te anders",
+   "silhouet te anders"
   ],
-  "beelden": 7,
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
  },
  "pakhuis_friesland": {
   "naam": "Pakhuis Friesland",
-  "status": "verdacht",
-  "score": 0.58,
-  "verdacht": [
-   "palet te anders",
-   "ritme te anders"
-  ],
-  "beelden": 4,
-  "bronnen": [
-   "mapillary"
-  ],
+  "status": "geen beeld gevonden",
+  "score": null,
+  "verdacht": [],
+  "beelden": 0,
+  "bronnen": [],
   "datum": "2026-12-19"
  },
  "pakhuis_overijssel": {
   "naam": "Pakhuis Overijssel",
-  "status": "ok",
-  "score": 0.55,
+  "status": "geen beeld gevonden",
+  "score": null,
   "verdacht": [],
-  "beelden": 3,
-  "bronnen": [
-   "mapillary"
-  ],
+  "beelden": 0,
+  "bronnen": [],
   "datum": "2026-12-19"
  },
  "peperbus": {
   "naam": "Sint-Jozefkathedraal",
-  "status": "ok",
-  "score": 0.6,
-  "verdacht": [
-   "ritme te anders"
-  ],
+  "status": "verdacht",
+  "score": 0.43,
+  "verdacht": [],
   "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "prinsenhof": {
   "naam": "Prinsenhof",
-  "status": "verdacht",
-  "score": 0.47,
+  "status": "ok",
+  "score": 0.46,
   "verdacht": [
-   "palet te anders",
-   "silhouet te anders"
+   "palet te anders"
   ],
-  "beelden": 4,
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "provinciehuis": {
   "naam": "Provinciehuis",
   "status": "verdacht",
-  "score": 0.57,
+  "score": 0.33,
   "verdacht": [
-   "palet te anders",
-   "ritme te anders"
+   "silhouet te anders"
   ],
-  "beelden": 4,
+  "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "stadhuis": {
   "naam": "Stadhuis",
   "status": "ok",
-  "score": 0.53,
+  "score": 0.51,
   "verdacht": [
    "ritme te anders"
   ],
   "beelden": 3,
   "bronnen": [
-   "mapillary"
+   "commons"
   ],
   "datum": "2026-12-19"
  },
  "stadsschouwburg": {
   "naam": "Stadsschouwburg",
   "status": "ok",
-  "score": 0.59,
+  "score": 0.58,
   "verdacht": [],
-  "beelden": 5,
+  "beelden": 3,
   "bronnen": [
-   "mapillary",
    "commons"
   ],
   "datum": "2026-12-19"
