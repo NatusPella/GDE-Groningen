@@ -69,9 +69,14 @@ for (const { entry, fp } of instances()) {
 }
 // bytes: ook de verre niveaus (een paar tientallen driehoeken) en het zilhouet (800) per model
 for (const { entry, fp } of instances()) { const B = new K.HeroBuilder(1); for (const _ of entry.far(B, { len: fp.len, wid: fp.wid, h: entry.realH })) void _; totalBytes += (B.triangleCount + 800) * BYTES_PER_TRI; ok(B.triangleCount < 200, `${entry.id}: verre niveau < 200 driehoeken`, String(B.triangleCount)); }
-ok(totalBytes <= LOD.BYTES_BUDGET, `geheugen: alle geometrie samen <= ${LOD.BYTES_BUDGET / 1048576} MB`, (totalBytes / 1048576).toFixed(1) + ' MB');
-console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).toFixed(1)} MB (budget ${LOD.BYTES_BUDGET / 1048576} MB)`);
-
+// geheugen: de ruwe som van alle modellen is geen budget (hij groeit met elk model; docs/LANDMARKS-GEHEUGEN.md); het RESIDENTE slechtste geval is dat wel
+{
+  const all = instances().map(({ entry }) => entry.id);
+  const l0 = [...new Set(all)].map((id) => tri0[id]), l1 = [...new Set(all)].map((id) => tri1[id]);
+  const res = LOD.residentBytes({ l0, l1, sil: all.length, far: all.length });
+  ok(res <= LOD.BYTES_BUDGET, `geheugen: het residente slechtste geval (4 x niveau 0, ${LOD.MAX_HERO1} x niveau 1, silhouetten, verre niveaus) <= ${LOD.BYTES_BUDGET / 1048576} MB`, (res / 1048576).toFixed(1) + ' MB');
+  console.log(`geometrie: ruwe som van alle ${all.length} modellen ${(totalBytes / 1048576).toFixed(1)} MB (geen budget); residente slechtste geval ${(res / 1048576).toFixed(1)} MB (budget ${LOD.BYTES_BUDGET / 1048576} MB)`);
+}
 // determinisme: twee bouwen geven dezelfde punten
 {
   const { entry, fp } = instances()[0];

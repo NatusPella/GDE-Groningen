@@ -55,7 +55,7 @@ const na = walkNodes(straat);
 ok(na <= voor * 0.45, 'straat van 60 mensen: de wandeling wordt minstens 55% korter', `${voor} -> ${na}`);
 console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehouden)`);
 // 4. hero-landmarks (ADR 0077, docs/LANDMARKS-HERO.md): het totaalbudget van de hero-modellen. Hooguit 3 op niveau 0, de rest op niveau 1;
-// samen <= 250 000 driehoeken in beeld, en alle geometrie van alle modellen samen <= 96 MB (40 MB tot stad 3). Het detail staat in landmarks_hero_test.mjs.
+// samen <= 250 000 driehoeken in beeld, en het residente slechtste geval <= 40 MB (de ruwe som van alle modellen is geen budget). Het detail staat in landmarks_hero_test.mjs.
 {
   const HL = await import('./lib/herotest_lib.mjs');
   const HD = await import('../game/js/landmarks/herolod.js');
@@ -76,7 +76,8 @@ console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehoude
     inView = Math.max(inView, near.reduce((sum, p, r) => sum + (r < HD.MAX_HERO0 ? p.a : p.b), 0) + mid.length * 800);
   }
   ok(inView <= HD.TRI_BUDGET, 'hero-landmarks: 3 op niveau 0 en de rest binnen 400 m op niveau 1 binnen het driehoekenbudget', `${inView}`);
-  ok(bytes <= HD.BYTES_BUDGET, `hero-landmarks: alle geometrie samen binnen ${HD.BYTES_BUDGET / 1048576} MB`, `${(bytes / 1048576).toFixed(1)} MB`);
+  const res = HD.residentBytes({ l0: pos.map((p) => p.a), l1: pos.map((p) => p.b), sil: pos.length, far: pos.length });
+  ok(res <= HD.BYTES_BUDGET, `hero-landmarks: het residente slechtste geval binnen ${HD.BYTES_BUDGET / 1048576} MB`, `${(res / 1048576).toFixed(1)} MB (ruwe som ${(bytes / 1048576).toFixed(1)} MB, geen budget)`);
   console.log(`hero-landmarks: ${HL.instances().length} gebouwen, slechtste beeld ${inView} driehoeken, geometrie ${(bytes / 1048576).toFixed(1)} MB`);
 }
 console.log(`${n - bad}/${n} ok`);

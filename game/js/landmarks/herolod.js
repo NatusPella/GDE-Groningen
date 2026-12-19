@@ -16,7 +16,12 @@ export const HYSTERESIS = 0.08;    // 8%: finer only below t*(1-h), coarser only
 export const HERO_RADIUS = Object.freeze({ laag: 0, middel: 80, hoog: 160, ultra: 180 });
 export const MAX_HERO0 = 3;          // at most this many heroes at level 0 at the same time
 export const TRI_BUDGET = 250000;    // triangles of all heroes together (the level each has now)
-export const BYTES_BUDGET = 96 * 1024 * 1024; // geometry bytes of all hero models together (all levels, all landmarks; the bound if everything were resident at once: 40 MB until stad 3 and 2,6 MB per model on average since, see ADR 0077)
+export const BYTES_BUDGET = 40 * 1024 * 1024; // RESIDENT geometry bytes of all heroes together at any moment (docs/LANDMARKS-GEHEUGEN.md); the raw sum of all models is no budget: it grows with every model
+export const MAX_RESIDENT0 = 4;      // level-0 geometries resident at once (the 3 shown plus one in hysteresis)
+export const MAX_HERO1 = 20;         // level-1 (mass) geometries resident at once; the nearest ones within HERO1_RANGE get one
+export const HERO1_RANGE = LOD2_DIST;  // a mass level is built inside this distance (if the instance is among the nearest MAX_HERO1)
+export const HERO1_KEEP = 24;        // a mass level already built stays while its instance is among the nearest HERO1_KEEP (hysteresis of 4 on MAX_HERO1)
+export const MAX_SIL = 64;           // hero silhouettes (the old forms, about 800 triangles) counted in the resident model
 export const BYTES_PER_TRI = 3 * (12 + 8 + 3 + 3); // GeoBuilder.build(): position f32x3, uv f32x2, colour u8x3, normal i8x3 per vertex
 export const SLICE_MS = 8;           // one build slice never takes longer than this
 
@@ -51,7 +56,10 @@ export function allowHero0(list, { maxHero0 = MAX_HERO0, budget = TRI_BUDGET } =
   const want = list.filter((h) => h.wantsHero).sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1));
   const ok = new Set();
   let used = 0;
-  for (const h of list) if (!h.wantsHero) used += h.tris1 || 0; // the rest stand at their mass level (an upper bound)
+  // the rest stand at their mass level (an upper bound), but only what is within the mass distance is in view at that level: with hundreds of
+  // heroes loaded (docs/LANDMARKS-GEHEUGEN.md) the far ones must not use up the budget of the near ones
+  const inView = (h) => h.d === undefined || h.d < LOD1_DIST * (1 + HYSTERESIS);
+  for (const h of list) if (!h.wantsHero && inView(h)) used += h.tris1 || 0;
   for (const h of want) {
     const extra = h.tris0 - (h.tris1 || 0);
     if (ok.size < maxHero0 && used + h.tris1 + extra <= budget) { ok.add(h.id); used += h.tris1 + extra; } else used += h.tris1 || 0;
@@ -69,4 +77,17 @@ export function evictHero0(resident, { max = 4, dropFactor = 2.2 } = {}) {
   keep.sort((a, b) => a.d - b.d);
   for (let i = max; i < keep.length; i++) drop.push(keep[i].id);
   return drop;
+}
+
+// The nearest heroes (at most `max`, within `range` metres of the camera) that may keep a level-1 (mass) geometry: list of { id, d }; ties by id.
+export function nearestHero1(list, { max = MAX_HERO1, range = HERO1_RANGE } = {}) {
+  const c = list.filter((h) => h.d < range).sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1));
+  return new Set(c.slice(0, max).map((h) => h.id));
+}
+
+// The resident geometry bytes of a worst-case moment: the `l0` largest level-0 triangle counts (at most MAX_RESIDENT0), the `l1` largest level-1
+// counts (at most MAX_HERO1), `sil` silhouettes of about 800 triangles and the far levels of `far` instances (`farTris` each).
+export function residentBytes({ l0 = [], l1 = [], sil = 0, far = 0, farTris = 60 }) {
+  const top = (a, n) => a.slice().sort((x, y) => y - x).slice(0, n).reduce((s, v) => s + v, 0);
+  return (top(l0, MAX_RESIDENT0) + top(l1, MAX_HERO1) + Math.min(sil, MAX_SIL) * 800 + far * farTris) * BYTES_PER_TRI;
 }

@@ -968,8 +968,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
 | landmarks/herofootprints.js | 31 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
-| landmarks/herolayer3d.js | 205 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolayer3d.js | 210 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolod.js | 94 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/heroregistry.js | 93 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |

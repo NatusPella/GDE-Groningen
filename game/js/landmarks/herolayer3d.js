@@ -5,7 +5,7 @@ import { getSettings } from '../settings.js';
 import { perfOff } from '../devflags.js';
 import { HeroBuilder } from './herokit.js';
 import { heroEntryFor } from './heroregistry.js';
-import { LEVELS, LOD1_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
+import { LEVELS, LOD1_DIST, HERO1_RANGE, HERO1_KEEP, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, nearestHero1, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
 import { createHeroBuilder } from './herobuild.js';
 
 // Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). One HeroLOD per landmark building: a THREE.LOD whose update()
@@ -22,7 +22,7 @@ const INSTANCES = new Set();
 const _p = new THREE.Vector3(), _c = new THREE.Vector3();
 let seq = 0;
 let version = 0; // bumped when the set of heroes or a triangle count changes: the shared allowance is worked out again
-const SHARED = { ver: -1, x: NaN, y: NaN, z: NaN, step: '', allowed: new Set() };
+const SHARED = { ver: -1, x: NaN, y: NaN, z: NaN, step: '', allowed: new Set(), near1: new Set(), keep1: new Set() };
 
 export const heroEnabled = () => !perfOff('herolandmarks');
 
@@ -127,13 +127,18 @@ export class HeroLOD extends THREE.LOD {
         list.push({ id: h.hid, d: hd, tris0: h.tris[0], tris1: h.tris[1], wantsHero: hr > 0 && hd < hr * (1 + HYSTERESIS) });
       }
       sh.allowed = allowHero0(list);
+      const l1 = list.map((q) => ({ id: q.id, d: q.d }));
+      sh.near1 = nearestHero1(l1); // the nearest few get a mass level, a few more keep it (docs/LANDMARKS-GEHEUGEN.md)
+      sh.keep1 = nearestHero1(l1, { max: HERO1_KEEP });
       sh.ver = version; sh.x = _c.x; sh.y = _c.y; sh.z = _c.z; sh.step = step;
     }
     const allowed = sh.allowed;
     let lv = pickLevel(d, this.level < 0 ? -1 : this.level, r0);
     if (lv === 0 && !allowed.has(this.hid)) lv = 1;
     // what to build: the mass level inside 1.5x its range, the hero level inside 1.5x its radius (when allowed)
-    if (d < LOD1_DIST * 1.5) this._queue(1);
+    const wants1 = sh.near1.has(this.hid);
+    if (d < HERO1_RANGE && wants1) this._queue(1);
+    if (this.geo[1] && !sh.keep1.has(this.hid)) this._drop(1); // let go of what is no longer among the nearest
     if (r0 > 0 && d < r0 * 1.5 && allowed.has(this.hid)) this._queue(0);
     if (this.geo[0] && (r0 === 0 || d > r0 * 2.2)) this._drop0();
     // fall back to the nearest coarser level that exists

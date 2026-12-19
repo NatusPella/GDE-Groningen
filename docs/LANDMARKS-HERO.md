@@ -26,7 +26,7 @@ Het springen tussen niveaus is dus alleen met de hysterese beperkt; meten in Ele
 
 - **Hooguit 3 heroniveaus tegelijk** (`MAX_HERO0`), de dichtstbijzijnde eerst.
 - **Hooguit 250.000 driehoeken** van alle heroes samen in beeld (`TRI_BUDGET`; het slechtste geval nu: drie zwaarste op niveau 0 plus de rest op niveau 1 = ca. 161.000).
-- **Geheugen:** alle geometrie van alle modellen samen 37 MB bij 78 bytes per driehoek, silhouet en verre niveaus meegeteld (budget 96 MB sinds de stad-3-modellen (36 modellen), 40 MB daarvoor; dit is de bovengrens als alles tegelijk resident zou zijn, in het spel is het 6 tot 10 MB); in het spel staat er hooguit vier keer niveau 0 tegelijk in het geheugen en
+- **Geheugen:** alle geometrie van alle modellen samen 37 MB bij 78 bytes per driehoek, silhouet en verre niveaus meegeteld (de som is geen budget meer, het residente deel is: 40 MB, docs/LANDMARKS-GEHEUGEN.md; dit is de oude som als alles tegelijk resident zou zijn, in het spel is het 6 tot 10 MB); in het spel staat er hooguit vier keer niveau 0 tegelijk in het geheugen en
   het wordt na 2,2 x de heroafstand losgelaten (`evictHero0`); geometrie is **gedeeld** per model en maat (de vier Euroborg-tribunes zijn twee maten) met een telling.
 - **Bouwen in plakken** (`herobuild.js`): een model is een generator die tussen gevels en daken `yield`; de planner draait hooguit 8 ms per frame en stopt een plak als de langste stap
   die tot nu toe is gezien er niet meer bij past. De langste stap van elk model in node is 1 tot 6 ms (de test eist 8 ms).
