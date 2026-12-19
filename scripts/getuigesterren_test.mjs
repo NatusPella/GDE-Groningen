@@ -28,7 +28,7 @@ function wereld(peds, wanted = 1) {
   ok(w.wanted === 1, 'een salvo binnen de herhalingstijd telt als één schot', `wanted=${w.wanted}`);
   w.time += C.HERHALING_S; reportCrime(w, 'gunfire', { seen: false });
   ok(w.wanted === 2, 'een herhaling na de herhalingstijd geeft twee sterren', `wanted=${w.wanted}`);
-  ok(w.messages.some((m) => /tweede getuige/.test(m)), 'de reden staat op de kaart', JSON.stringify(w.messages));
+  ok(w.messages.some((m) => /getuige belde/.test(m)), 'de reden staat op de kaart', JSON.stringify(w.messages));
   for (let t = 1; t < 5; t++) { w.time += 3; reportCrime(w, 'gunfire', { seen: false }); }
   ok(w.wanted === 2, 'doorschieten maakt er nooit meer dan twee van', `wanted=${w.wanted}`);
 }
