@@ -285,7 +285,7 @@ export function telBestand(f, src) {
       const v = m[1].trim();
       if (v && !/^var\(/.test(v) && !/^(?:inherit|initial|unset|revert|monospace)\b/.test(v)) font++;
     }
-    for (const m of k.matchAll(/\bfont\s*:\s*[^;}]*?\d+(?:\.\d+)?px[^;}]*?['"]?[A-Za-z][A-Za-z ]+['"]?\s*(?:,|;|\}|$)/gi)) { if (!/var\(/.test(m[0])) font++; }
+    for (const m of k.matchAll(/\bfont\s*:\s*[^;}]*?\d+(?:\.\d+)?px[^;}]*?(?<![\d.])['"]?[A-Za-z][A-Za-z ]+['"]?\s*(?:,|;|\}|$)/gi)) { if (!/var\(/.test(m[0])) font++; }
     let klein = 0;
     if (!/keycap|toetsplaatje|\.key\b|m-kc|\bkbd\b|key-chip|hud-key/i.test(k)) {
       for (const m of k.matchAll(/font-size\s*:\s*([^;}]{1,60})/gi)) {

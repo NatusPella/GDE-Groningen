@@ -54,17 +54,6 @@
   "emoji": 0,
   "svg": 0
  },
- "game/js/bigmoment.css": {
-  "kleur": 0,
-  "glas": 0,
-  "oud": 0,
-  "font": 5,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/busboard3d.js": {
   "kleur": 0,
   "glas": 1,
@@ -163,17 +152,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 1
- },
- "game/js/furniture.js": {
-  "kleur": 0,
-  "glas": 0,
-  "oud": 0,
-  "font": 2,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/garageui.js": {
   "kleur": 0,
@@ -351,17 +329,6 @@
   "emoji": 0,
   "svg": 0
  },
- "game/js/padtest.js": {
-  "kleur": 1,
-  "glas": 0,
-  "oud": 0,
-  "font": 1,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
- },
  "game/js/pausemenu.css": {
   "kleur": 0,
   "glas": 18,
@@ -438,17 +405,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 4
- },
- "game/js/reisrit.js": {
-  "kleur": 0,
-  "glas": 0,
-  "oud": 0,
-  "font": 1,
-  "klein": 1,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 0
  },
  "game/js/saveslotsui.js": {
   "kleur": 0,
@@ -542,7 +498,7 @@
   "kleur": 0,
   "glas": 2,
   "oud": 0,
-  "font": 2,
+  "font": 0,
   "klein": 0,
   "lus": 0,
   "lang": 0,
