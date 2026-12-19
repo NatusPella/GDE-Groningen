@@ -244,6 +244,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [VOETBALKLEDING-22-11.md](<VOETBALKLEDING-22-11.md>) | Voetbalkleding als echte kledingstukken: 25 stukken, de niveau-tabel van amateur tot topniveau, het clubtenue als tijdelijke override, promotie en degradatie, Samen spelen en de tests. |
 | [KLEDING-PREVIEW-22-11.md](<KLEDING-PREVIEW-22-11.md>) | Kledingvoorbeelden: elk stuk los (op een neutrale etalagevorm), een set als rek, het kapsel op een neutrale kop; per plek wat de lijst toont en wat nog in beeld bekeken moet worden. |
 | [KLEDING-BASISMODEL.md](<KLEDING-BASISMODEL.md>) | Het basismodel is onderkleding en alle kleding een eigen laag met volume (19-12): audit, driehoeken per figuur, animatietest, wat nog niet gedaan is. 3D-galerij: `docs/kleding-3d.html`. |
+| [KLEDING-POPPETJE.md](<KLEDING-POPPETJE.md>) | De poppetjesmaker (19-12): één HTML-bestand waarin je alle kleding en bijna alle animaties van het spel op een poppetje zet, met voertuigen en in- en uitstappen. Per animatie de bron in de code. Pagina: `docs/kleding-poppetje.html`. |
 | [MINIMAP-PIJLEN-21-11.md](<MINIMAP-PIJLEN-21-11.md>) | Pijlen op de minikaart naar het doel. |
 | [KAART-HEADING-21-11.md](<KAART-HEADING-21-11.md>) | Wie ben jij op de kaart: plek en kijkrichting per besturingsmodus (#1141). |
 | [VERFIJNING-22-11-MINIGAMES.md](<VERFIJNING-22-11-MINIGAMES.md>) | Verfijnronde 22-11 voor minigames en bijbanen: wrijving, oplossing en bewijs per punt, Samen-regel en wat bewust niet of alleen in beeld. |

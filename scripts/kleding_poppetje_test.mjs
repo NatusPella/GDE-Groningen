@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { poppetjeHtml, ENTRIES } from './kleding_poppetje.mjs';
+import { poppetjeHtml, ENTRIES, docTables, DOC_BEGIN, DOC_END } from './kleding_poppetje.mjs';
 import { collectModules } from './lib/poppetje_modules.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -299,6 +299,16 @@ try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'kleding_animat
   eq(bad, [], 'echte merken of clubs in de tekst van de pagina');
   ok(/De Stadjers/.test(pageText), 'de verzonnen club De Stadjers wordt genoemd');
   console.log(`merken: ${brands.length} echte merken uit het register en ${clubs.length} clubs en sportmerken niet gevonden in de paginatekst`);
+}
+
+// ---- 11. de documentatie ----------------------------------------------------------------------------------------------------------------------------
+{
+  const doc = read(path.join(ROOT, 'docs', 'KLEDING-POPPETJE.md'));
+  const a = doc.indexOf(DOC_BEGIN), b = doc.indexOf(DOC_END);
+  ok(a > 0 && b > a, 'docs/KLEDING-POPPETJE.md mist de markeringen voor de tabellen');
+  ok(doc.slice(a + DOC_BEGIN.length, b).trim() === (await docTables()).trim(), 'de tabellen in docs/KLEDING-POPPETJE.md kloppen niet meer: draai node scripts/kleding_poppetje.mjs --write-docs');
+  for (const e of ANIM.ANIMS) ok(doc.includes('`' + e.id + '`'), `${e.id} staat niet in de documentatie`);
+  ok(/KLEDING-POPPETJE\.md/.test(read(path.join(ROOT, 'docs', 'README.md'))), 'docs/README.md noemt KLEDING-POPPETJE.md');
 }
 
 console.log(`kleding_poppetje_test: ${checks} controles ok, bestand ${(bytes / 1e6).toFixed(2)} MB`);

@@ -81,3 +81,35 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     console.log('kleding-poppetje: actueel');
   } else { fs.writeFileSync(OUT, html); console.log(`geschreven: docs/kleding-poppetje.html (${(html.length / 1e6).toFixed(2)} MB)`); }
 }
+
+// --docs: de bron-tabellen voor docs/KLEDING-POPPETJE.md (animaties van de pagina en wat het spel kent tegenover wat de pagina toont), als markdown. Zonder verdere optie op stdout;
+// met --write-docs staan ze tussen de markeringen in het document zelf (de test keurt dat ze er staan en kloppen).
+export async function docTables() {
+  const ANIM = await import('./lib/poppetje_anim.mjs');
+  const A = await import('../game/js/animstate.js');
+  const FB = await import('../game/js/footballpose.js');
+  const clips = JSON.parse(read(path.join(ROOT, 'game', 'models', 'mensen', 'man.json'))).clips.map((c) => c.name);
+  const lines = ['### Animaties in de pagina', '', '| Animatie | Id | Categorie | Bron in de code |', '|---|---|---|---|'];
+  for (const e of ANIM.ANIMS) lines.push(`| ${e.nl} | \`${e.id}\` | ${e.cat} | ${e.bron} |`);
+  lines.push('| Instappen in het gekozen voertuig | `voertuig-in` | Instappen en uitstappen | seating3d.js trackSeat en drawTransition, vehicledoors3d.js syncVehicleDoors, instapketen.js |');
+  lines.push('| Uitstappen uit het gekozen voertuig | `voertuig-uit` | Instappen en uitstappen | idem, kind exit |');
+  lines.push('| Zitten en rijden in het gekozen voertuig | `voertuig-zit` | Rijden | seating3d.js placeSeated, modularpeople.js seatModular |');
+  lines.push('', '### Wat het spel kent en of de pagina het toont', '', '| Bron in het spel | In de pagina | Animatie |', '|---|---|---|');
+  for (const c of clips) { const e = ANIM.ANIMS.find((x) => x.clip === c || x.bron.includes(c)); lines.push(`| rig-clip \`${c}\` | ${e ? (e.unused ? 'ja (het spel gebruikt hem niet)' : 'ja') : 'nee'} | ${e ? '`' + e.id + '`' : ''} |`); }
+  for (const s of A.STATE_IDS) { const id = ANIM.STATE_DEKKING[s]; lines.push(`| toestand \`${s}\` (animstate.js) | ${id ? 'ja' : 'nee (regie van een filmpje)'} | ${id ? '`' + id + '`' : ''} |`); }
+  for (const u of A.UPPER.filter((x) => x !== 'none')) { const e = ANIM.ANIMS.find((x) => x.upper === u || (u === 'aim' && x.attack === 'aim')); lines.push(`| bovenlijflaag \`${u}\` | ${e ? 'ja' : 'nee'} | ${e ? '`' + e.id + '`' : ''} |`); }
+  for (const s of FB.STATES) { const e = ANIM.ANIMS.find((x) => x.fstate === s); lines.push(`| voetbaltoestand \`${s}\` (footballpose.js) | ${e ? 'ja' : 'nee'} | ${e ? '`' + e.id + '`' : ''} |`); }
+  for (const e of ANIM.ANIMS.filter((x) => x.kind === 'pose')) lines.push(`| houding \`${e.pose}\` (models3d_people.js modularPoseArms) | ja | \`${e.id}\` |`);
+  return lines.join('\n');
+}
+const DOC = path.join(ROOT, 'docs', 'KLEDING-POPPETJE.md');
+export const DOC_BEGIN = '<!-- begin:tabellen -->', DOC_END = '<!-- end:tabellen -->';
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)) && (process.argv.includes('--docs') || process.argv.includes('--write-docs'))) {
+  const tables = await docTables();
+  if (process.argv.includes('--write-docs')) {
+    const cur = read(DOC), a = cur.indexOf(DOC_BEGIN), b = cur.indexOf(DOC_END);
+    if (a < 0 || b < 0) throw new Error('markeringen ontbreken in docs/KLEDING-POPPETJE.md');
+    fs.writeFileSync(DOC, cur.slice(0, a + DOC_BEGIN.length) + '\n\n' + tables + '\n\n' + cur.slice(b));
+    console.log('docs/KLEDING-POPPETJE.md bijgewerkt');
+  } else console.log(tables);
+}
