@@ -31,7 +31,7 @@ export const MINIMUM = {
 };
 
 // Een variant die de eisen van haar soort niet deelt: een gebedshuis heeft geen altaar en banken maar matten en banken langs de wand.
-export const VERVANGT = { 'kerk/gebedshuis': [['bench'], ['rug']] };
+const VERVANGT = { 'kerk/gebedshuis': [['bench'], ['rug']] };
 
 // Welke eisen horen bij deze soort en variant (de soort zelf, daarna de variant; een variant in VERVANGT heeft alleen de eigen eisen)?
 export function minimumFor(kind, sub) {

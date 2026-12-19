@@ -30,7 +30,7 @@ t('vier wielen, de grote voorwielen voorop (de rooier rijdt met het rooiaggregaa
   assert.ok(w.filter((x) => x.position.x > 0).length === 2);
 });
 t('de geometrie is deterministisch (twee bouwsels, dezelfde hash)', () => {
-  const h = () => createHash('sha1').update(Buffer.from(body(buildVehicleMesh({ id: 'x' + Math.random(), health: 100, model: { ...BIETENROOIER_MODEL, color: '#2f8a4a' } })).geometry.attributes.position.array.buffer)).digest('hex');
+  const h = () => createHash('sha1').update(Buffer.from(body(buildVehicleMesh({ id: 'x' + Math.random(), health: 100, model: { ...BIETENROOIER_MODEL } })).geometry.attributes.position.array.buffer)).digest('hex');
   assert.equal(h(), h());
 });
 console.log(`${n - fails}/${n} ok`);
