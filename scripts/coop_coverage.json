@@ -2440,6 +2440,35 @@
    "issue": "#1499"
   },
   {
+   "id": "artwalk",
+   "naam": "Kunstroute: de top 100 kunstwerken in de provincie (beelden, monumenten, fonteinen, muurschilderingen)",
+   "groep": "Wereld en sfeer",
+   "modules": [
+    "kunstdata",
+    "kunstmodels",
+    "kunstplan",
+    "artwalk",
+    "artworks",
+    "kunst3d"
+   ],
+   "eigenaar": "wereld",
+   "gast": "De beelden zijn van de wereld: de plaatsing hangt alleen van de kaart af (deterministisch), dus iedere speler bouwt dezelfde beelden zelf, ook een gast en wie later aansluit; er gaat niets over het net. De ontdekking (verzamelboekje Kunstroute) is per speler en lokaal: wie een beeld ziet, ontdekt het in zijn eigen boekje.",
+   "beloning": "Geen geld en geen XP: ontdekken is de beloning. Per speler (#429) de prestaties Kunstkenner bij 25, 50 en 100 ontdekte kunstwerken (set kunstwerken in achievements.js).",
+   "wegval": "Niets te herstellen: de beelden volgen uit de kaart; het boekje staat in de eigen opslag van elke speler en gaat mee naar elke wereld.",
+   "test": [
+    "scripts/kunst_test.mjs",
+    "scripts/kunst_data_test.mjs",
+    "scripts/kunst_world_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "**Kunstroute (v077, kunst3d.js).**"
+   },
+   "status": "OK",
+   "prio": "-",
+   "issue": "#1460"
+  },
+  {
    "id": "woningmarkt",
    "naam": "Woningen te koop of te huur (alle huizen en appartementen)",
    "groep": "Wereld",
