@@ -25,7 +25,7 @@ Het springen tussen niveaus is dus alleen met de hysterese beperkt; meten in Ele
 ## Budgetten (allemaal in `herolod.js`, getest in `scripts/landmarks_hero_test.mjs` en `scenebudget_test.mjs`)
 
 - **Hooguit 3 heroniveaus tegelijk** (`MAX_HERO0`), de dichtstbijzijnde eerst.
-- **Hooguit 250.000 driehoeken** van alle heroes samen in beeld (`TRI_BUDGET`; het slechtste geval nu: drie zwaarste op niveau 0 plus de rest op niveau 1 = ca. 161.000).
+- **Hooguit 250.000 driehoeken** van alle heroes samen in beeld (`TRI_BUDGET`; het slechtste geval nu: drie zwaarste op niveau 0 plus de rest op niveau 1 = ca. 164.000, na de modelgatenronde van 19-12).
 - **Geheugen:** alle geometrie van alle modellen samen 37 MB bij 78 bytes per driehoek, silhouet en verre niveaus meegeteld (budget 40 MB; dit is de bovengrens als alles tegelijk resident zou zijn, in het spel is het 6 tot 10 MB); in het spel staat er hooguit vier keer niveau 0 tegelijk in het geheugen en
   het wordt na 2,2 x de heroafstand losgelaten (`evictHero0`); geometrie is **gedeeld** per model en maat (de vier Euroborg-tribunes zijn twee maten) met een telling.
 - **Bouwen in plakken** (`herobuild.js`): een model is een generator die tussen gevels en daken `yield`; de planner draait hooguit 8 ms per frame en stopt een plak als de langste stap
@@ -57,7 +57,7 @@ De hoogtes zijn afgerond uit openbare bronnen (Wikipedia, gemeente- en rijksmonu
 | Hoofdstation | Hoofdstation Groningen | -46,94 / 952,82 | 121,6 x 21,7 | 26 | zonder logo; bord met de verzonnen naam Noordrail (alleen een bord, geen tekst) |
 | Euroborg | Euroborg (vier tribunes) | 1803 / 1386 en drie meer | 135,7 x 25,2 en 131,6 x 28,1 | 36 | per tribune: gevel met vinnen, hellende rijen, dak, lichtmasten, vlaggen |
 | Groninger Museum | Groninger Museum | 79,89 / 802,2 | 140 x 46,8 | 32 | bonte panelen van 1,8 m, toren, cilinder |
-| Forum | Forum Groningen | 356,5 / 57,74 | 81,4 x 37,8 | 45 | eigen ontwerp in dezelfde klasse (glazen gevel, kantelend bovenvolume) |
+| Forum | Forum Groningen | 356,5 / 57,74 | 81,4 x 37,8 | 49 | echte vorm (19-12): BAG-omtrek van pand 0014100022188313, 3D BAG-hoogte 49 m, glazen plint onder de overstek, hellende kroon, dakterras; Jaccard 0,985 (docs/FORUM-VORM.html) |
 | Academiegebouw | Academiegebouw | -155,34 / -34,73 | 148,6 x 74,3 | 45 | U-vorm met toren, trapgevels; de omhullende is het hele complex |
 | Der Aa-kerk | Der Aa-kerk | -170,34 / 340,09 | 67,6 x 37 | 58 | westtoren met klokkenverdieping en spits |
 | Prinsenhof | Prinsenhof | 257,2 / -152,86 | 77,7 x 33,6 | 20 | baksteen rond een binnenplaats, trappentoren |
