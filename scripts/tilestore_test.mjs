@@ -90,4 +90,21 @@ await t('een complete wereld laadt gewoon', async (out) => {
   assert.equal(out.length, 0, out.join(' | '));
 });
 
+await t('een mislukte lading gooit de pin-telling niet weg (#1299 punt 11)', async () => {
+  let kapot = true;
+  const source = bron(() => { if (kapot) throw fout(0); return new Uint8Array(10); });
+  const store = new TileStore({ source, index: { packs: index.packs, tiles: { [key]: index.tiles[key] } }, decode: async () => ({ geladen: true }) });
+  store.pin(key);
+  store.pin(key); // twee houders (de stad en een shot)
+  await store.request(key).catch(() => {});
+  await settle();
+  kapot = false;
+  await store.request(key);
+  assert.equal(store.entries.get(key).pins, 2, 'beide pins zijn er nog');
+  store.unpin(key);
+  assert.equal(store.entries.get(key).pinned, true, 'de tweede houder houdt hem vast');
+  store.unpin(key);
+  assert.equal(store.entries.get(key).pinned, false);
+});
+
 console.log(`tilestore_test: ${n}/${n} ok`);

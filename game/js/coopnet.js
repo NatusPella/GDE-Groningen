@@ -1424,7 +1424,7 @@ function heistStapGast(world) {
 
 // #806: zodra twee spelers niet-passief zijn (echt PvP), interpoleert een gast
 // met 60 ms in plaats van 120 ms, zodat reacties sneller in beeld staan.
-function zetPvpVertraging(world) {
+export function zetPvpVertraging(world) {
   const n = world.coopNet;
   if (!n || n.role !== 'client' || !n.session) return;
   const delay = interpDelayVoorPvp(pvpAanDeGang(world.coopPvp));

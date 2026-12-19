@@ -241,7 +241,10 @@ export class TileStore {
     if (!e) {
       const meta = this.index.tiles[key];
       if (!meta || this.brokenPacks.has(meta.pack)) return null;
-      e = { key, meta, state: 'idle', tile: null, pinned: false, wanted: false, last: this.now(), outside: 0, waiters: [], priority: 0, ctl: null };
+      // pins of an entry whose load failed survive on the fresh entry (#1299 punt 11): the holder will still call unpin once
+      const pins = (this._lostPins && this._lostPins.get(key)) || 0;
+      if (pins) this._lostPins.delete(key);
+      e = { key, meta, state: 'idle', tile: null, pinned: pins > 0, pins, wanted: false, last: this.now(), outside: 0, waiters: [], priority: 0, ctl: null };
       this.entries.set(key, e);
     }
     return e;
@@ -387,6 +390,7 @@ export class TileStore {
       if (this._stale(e)) { e.waiters = []; return; }
       const ws = e.waiters;
       e.waiters = [];
+      if (e.pins > 0) (this._lostPins || (this._lostPins = new Map())).set(e.key, e.pins); // a failed load must not throw the pin count away
       this.entries.delete(e.key);
       for (const w of ws) w.reject(err);
       if (!err.cancelled && !(err && err.name === 'AbortError')) throw err;
