@@ -5,7 +5,8 @@
 import fs from 'fs';
 import path from 'path';
 import { wgsToRd, rdToWorld } from '../../game/js/rdnew.js';
-import { MATERIALS, SOURCES, rgbToHex } from '../../game/js/gevelkleur.js';
+import { MATERIALS, SOURCES } from '../../game/js/gevelkleur.js';
+const rgbToHex = (c) => (c[0] << 16) | (c[1] << 8) | c[2];
 import { parseColour, nearestWall } from '../../game/js/buildingprofile.js';
 import { classifyMaterial } from './gevel_kleur.mjs';
 

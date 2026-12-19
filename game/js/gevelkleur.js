@@ -15,7 +15,7 @@ export const DS3 = { satMax: 0.55, valMin: 0.22, valMax: 0.90 };
 export const MATCH_RADIUS = 15; // m, van het midden van de voetafdruk
 
 export const hexToRgb = (n) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-export const rgbToHex = (c) => (c[0] << 16) | (c[1] << 8) | c[2];
+const rgbToHex = (c) => (c[0] << 16) | (c[1] << 8) | c[2];
 
 // bijstel-stap: kleur (0..255) binnen de DS3-band
 export function bijstel(rgb) {
@@ -45,7 +45,6 @@ export function setGevelkleuren(data) {
   INDEX = { data, grid };
   return data.g.length;
 }
-export const gevelkleurenGeladen = () => !!INDEX;
 
 // de landmarkkleur op (x, y) of null: de dichtstbijzijnde binnen MATCH_RADIUS
 export function landmarkKleur(x, y, radius = MATCH_RADIUS) {
@@ -65,8 +64,9 @@ export function landmarkKleur(x, y, radius = MATCH_RADIUS) {
 
 // laadt het bestand (browser en Electron: dezelfde fetch als sportplekken.js); een fout laat de wereld bij de schatting
 export async function loadGevelkleuren(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0; // node: de tests zetten de data zelf (setGevelkleuren)
   try {
-    const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || (typeof location !== 'undefined' ? location.href : 'file:///')).href);
+    const res = await fetch(new URL('data/gevelkleuren_landmarks.json', base || location.href).href);
     if (!res.ok) return 0;
     return setGevelkleuren(await res.json());
   } catch (e) { return 0; }
@@ -88,8 +88,9 @@ export function buurtPrior(x, y) {
   return e ? { rgb: hexToRgb(e.hex), mat: e.mat, n: e.n } : null;
 }
 export async function loadGevelBuurten(base) {
+  if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
-    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || (typeof location !== 'undefined' ? location.href : 'file:///')).href);
+    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || location.href).href);
     if (!res.ok) return 0;
     return setGevelBuurten(await res.json());
   } catch (e) { return 0; }
