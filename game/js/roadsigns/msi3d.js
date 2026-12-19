@@ -20,7 +20,7 @@ const IMAGES = ['MSI-leeg', 'MSI-50', 'MSI-60', 'MSI-70', 'MSI-80', 'MSI-90', 'M
 const AMBER = IMAGES.length; // de cel van de flitsers
 const PANEL = 1.3, BEAM_Y = 7.3, PANEL_Y = 6.4;
 let scene = null, map = null, ledMat = null, meshes = null, housing = null, steel = null, flashTop = null, flashBottom = null;
-let drips = [];
+let drips = [], calm = false;
 let lastBuild = -Infinity, lastTick = -Infinity, lastX = Infinity, lastY = Infinity, worldRef = null;
 
 function cellUV(c) { const u0 = (c % COLS) / COLS, v1 = 1 - Math.floor(c / COLS) / COLS; return [u0, v1 - 1 / COLS, u0 + 1 / COLS, v1]; }
@@ -128,9 +128,11 @@ export function updateMsi3D(px, py, world) {
   worldRef = world || worldRef;
   if (worldRef) { worldRef._msiPx = px; worldRef._msiPy = py; }
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  if (now - lastTick > 1000) { lastTick = now; msiTick(); lastBuild = -Infinity; }
+  if (now - lastTick > 1000) {
+    lastTick = now; msiTick(); lastBuild = -Infinity;
+    calm = flitsenUit(getSettings(), typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
   // de flitsers: elk beeld de fase (goedkoop: alleen zichtbaarheid)
-  const calm = flitsenUit(getSettings(), typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const ph = flasherPhase(now / 1000, calm);
   flashTop.visible = ph.top && flashTop.count > 0;
   flashBottom.visible = ph.bottom && flashBottom.count > 0;
