@@ -142,6 +142,7 @@ const BASE_DEFAULTS = {
   // Drukte op straat (qualityladder.js DENSITIES): het aandeel van het verkeer en de voetgangers dat verschijnt; hoort bij de stand
   // (Laag: rustig, Midden: normaal, Hoog en Ultra: druk). Per apparaat; in Samen spelen telt de drukte van wie de wereld simuleert.
   worldDensity: 'druk',
+  interieurDetail: 'middel', // 19-12: de kleine dingen in een interieur (interiordressing.js): laag, middel, hoog
   // zuinige modus (framecap.js): 30 beelden per seconde, voor batterij en warmte
   zuinig: false,
   mouseSensitivity: 1,
@@ -284,6 +285,7 @@ function load() {
     Object.assign(out, normalizeVolumes(raw, DEFAULTS));
     if (!hasKey(QUALITY_PRESETS, out.quality)) out.quality = DEFAULTS.quality;
     if (!hasKey(VIEW_DISTANCES, out.drawDistance)) out.drawDistance = DEFAULTS.drawDistance;
+    if (!['laag', 'middel', 'hoog'].includes(out.interieurDetail)) out.interieurDetail = DEFAULTS.interieurDetail;
     if (!isValidSetting('gfxAuto', out.gfxAuto)) out.gfxAuto = DEFAULTS.gfxAuto;
     if (!(out.resolution >= 0.5 && out.resolution <= 1)) out.resolution = DEFAULTS.resolution;
     // een bestand van vóór de drukte-instelling: de drukte van de stand waar de rest bij hoort, zodat Laag Laag blijft (qualityladder.js)
@@ -453,7 +455,7 @@ function notify(key) {
 const CHOICES = {
   subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, hintSource: HINT_SOURCE_CHOICES,
   touchControls: TOUCH_CONTROLS_CHOICES, touchGrootte: TOUCH_GROOTTE_KEUZES, touchDoorzicht: TOUCH_DOORZICHT_KEUZES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
-  vliegstand: ['volg', 'ontspannen', 'pittig'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
+  vliegstand: ['volg', 'ontspannen', 'pittig'], interieurDetail: ['laag', 'middel', 'hoog'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS, voetbalIndeling: ['standaard', 'klassiek'],
   onlineFiguur: ONLINE_FIGUREN, hudMarge: HUD_MARGE_KEUZES,
 };

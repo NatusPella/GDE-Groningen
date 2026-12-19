@@ -289,7 +289,7 @@ function* buildSteps(w, rec, sliceMs = BUILD_SLICE_MS) {
   const fr = plan.frame;
   // a floor of a flat (interiorflat.js) stands floorH higher per floor than the ground floor
   const ground = ((w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0) + (plan.flatFloor ? plan.flatFloor * (plan.floorH || 3) : 0);
-  const { geometry, triangles } = yield* buildInteriorGeometrySteps(plan, ground, { x: fr.ox, y: fr.oy }, { sliceMs });
+  const { geometry, triangles } = yield* buildInteriorGeometrySteps(plan, ground, { x: fr.ox, y: fr.oy }, { sliceMs, detail: getSettings().interieurDetail || 'middel' }); // 19-12: Interieurdetail (laag, middel, hoog)
   // the walk grid of the people (addNpcs) is made here too, a unit each, so the first figure does not pay for it in one frame
   let pre = null;
   if (sliceMs < Infinity) {

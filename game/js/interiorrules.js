@@ -140,7 +140,7 @@ function* planKind(b, ks, opts) {
   return {
     ok: true, kind: ks.kind, sub: ks.sub, style, seed, info, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
     doorC: en.c, windows: en.windows || [], doorColor: en.doorColor, frameColor: en.frameColor,
-    levels: upper ? 2 : 1, stairs, floorH, height2, topY: upper ? floorH + height2 : ceiling,
+    levels: upper ? 2 : 1, stairs, floorH, height2, topY: upper ? floorH + height2 : ceiling, era: profile.tijdperk || 0, // (the era fills the set dressing, interiordressing.js)
     flatFloors: layout.use.some((u) => u.id === 'lift') ? flatFloorsOf({ kind: ks.kind, sub: ks.sub, stairs }, profile.lagen) : 1, // #1556: verdiepingen van een flat
   };
 }

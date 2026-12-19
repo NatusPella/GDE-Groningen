@@ -10,7 +10,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { toWorld } from './interiorframe.js';
-import { ITEM_TYPES, footprint, FACE } from './interiorlayout.js';
+import { ITEM_TYPES, footprint, FACE, facadeWindows } from './interiorlayout.js';
+import { dressLayout } from './interiordressing.js';
 import { hash2 } from './rng.js';
 
 export const G_SOLID = 0, G_LAMP = 1, G_GLASS = 2;
@@ -84,6 +85,7 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
   const Hw = up ? plan.topY : H; // the walls go up to the ceiling of the highest floor
   let yOff = 0;
   const lampPts = []; // where the lamps hang, for the baked warm light below
+  let dressed = 0; // boxes of set dressing
   const B = new GeoBuilder(3);
   const pal = layout.palette;
   const P = (u, v, y) => { const [x, z] = toWorld(frame, u, v); return [x - origin.x, baseY + yOff + y, z - origin.y]; };
@@ -248,6 +250,13 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
       drawItem(lay.items[k], k);
       if (due()) { yield 'meubels'; paused(); }
     }
+    // 19-12: the set dressing (interiordressing.js), in the same geometry: plates, cushions, pans, a till, pots on the sills
+    // (within MAX_TRIANGLES: a box is 10 triangles, the floor still to come keeps its share; the furniture always goes first)
+    const room = Math.max(0, Math.floor((MAX_TRIANGLES * 0.97 - B.triangleCount - (st ? st.n * 10 + 80 : 0)) / 10 / (up && lay !== up ? 2 : 1)));
+    const dress = dressLayout(lay, { kind: plan.kind, sub: plan.sub, seed: (plan.seed ^ (lay === up ? 0x2f1 : 0)) >>> 0, era: plan.era || 0, detail: opts.detail, wins: lay === up ? null : facadeWindows(hall, door, plan.windows, plan.doorC), max: room });
+    for (const d of dress) box(d.u0, d.u1, d.v0, d.v1, d.y0, d.y1, d.color, d.grp, d.grp === G_LAMP);
+    dressed += dress.length;
+    if (due()) { yield 'aankleding'; paused(); }
     if (lay === up) for (const r of lay.rails || []) box(r.u0, r.u1, r.v0, r.v1, 0, r.h, WOOD_D);
     yOff = 0;
   };
@@ -297,7 +306,7 @@ export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
   }
   if (due()) { yield 'licht'; paused(); }
   const geometry = B.build();
-  return { geometry, triangles: B.triangleCount, plan };
+  return { geometry, triangles: B.triangleCount, plan, dressed };
 }
 
 // ---------------------------------------------------------------------------------------------------------
