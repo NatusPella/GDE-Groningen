@@ -2010,6 +2010,30 @@
       "steamApiNaam": ""
     },
     {
+      "id": "kunst_25",
+      "titel": "Kunstkenner",
+      "omschrijving": "Ontdek vijfentwintig kunstwerken voor je Kunstroute",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_KUNST_25",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "kunst_50",
+      "titel": "Kunstkenner: de halve honderd",
+      "omschrijving": "Ontdek vijftig kunstwerken voor je Kunstroute",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_KUNST_50",
+      "steamApiNaam": ""
+    },
+    {
+      "id": "kunst_100",
+      "titel": "Kunstkenner: alle honderd",
+      "omschrijving": "Ontdek alle honderd kunstwerken van de Kunstroute",
+      "verborgen": false,
+      "voorstelApiNaam": "ACH_KUNST_100",
+      "steamApiNaam": ""
+    },
+    {
       "id": "vis_100",
       "titel": "Honderd vissen",
       "omschrijving": "Vang honderd vissen",

@@ -1,6 +1,6 @@
 // Selectie van de 100 bekendste openbare kunstwerken in de provincie Groningen (#kunst, v077-x-kunst).
 //
-//   node scripts/world/top_kunstwerken.mjs [--osm=<map met c-*.json.gz>] [--wd=<wikidata.json>] [--uit=game/kunstwerken.json] [--check]
+//   node scripts/world/top_kunstwerken.mjs [--osm=<map met c-*.json.gz>] [--wd=<wikidata.json>] [--uit=game/js/kunst/kunstwerken.js] [--check]
 //
 // Bronnen (alleen tijdens de ONTWIKKELING, nooit door het spel zelf): het lokale OSM-extract (tourism=artwork, amenity=fountain, historic=memorial|monument,
 // memorial=*), Wikidata (SPARQL, generieke User-Agent, in --wd gecachet; zonder --wd wordt de opvraag gedaan) met het aantal Wikipedia-sitelinks, de
@@ -11,7 +11,7 @@
 // 'Standbeeld in het centrum van Groningen'. De bronnaam blijft alleen als herkomstverwijzing (Wikidata-nummer) in het bestand, niet als tekst; de
 // kunstenaar wordt niet opgeslagen (de Commons-pagina noemt hem). Een titel van een kunstwerk (Peerd van Ome Loeks, Gasmolecule) blijft wel staan.
 //
-// Uitvoer: game/kunstwerken.json: { versie, bron, rijen: [ { id, wd, osm, naam, plaats, stad, lat, lon, x, y, soort, sub, materiaal, h, b, score, persoon, bronnen[], commons } ] }
+// Uitvoer: game/js/kunst/kunstwerken.js (export KUNSTWERKEN: een lijst rijen van de vorm [ { id, wd, osm, naam, plaats, stad, lat, lon, x, y, soort, sub, materiaal, h, b, score, persoon, bronnen[], commons } ] }
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -24,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const OSM = arg('osm', 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/_neu/province');
 const WD = arg('wd', '');
-const UIT = path.resolve(arg('uit', path.join(ROOT, 'game/kunstwerken.json')));
+const UIT = path.resolve(arg('uit', path.join(ROOT, 'game/js/kunst/kunstwerken.js')));
 const CHECK = process.argv.includes('--check');
 
 const AANTAL = 100, STAD_AANTAL = 45;
@@ -173,7 +173,7 @@ async function main() {
     return {
       id: 'kw' + String(i + 1).padStart(3, '0'), wd: x.r.wd, osm: x.r.osm, naam, plaats: x.plaats.naam, stad: x.plaats.stad,
       lat: Math.round(x.r.lat * 1e6) / 1e6, lon: Math.round(x.r.lon * 1e6) / 1e6, x: Math.round(px * 10) / 10, y: Math.round(py * 10) / 10,
-      soort: x.c.soort, sub: x.c.sub, materiaal: x.mat, h: x.af.h, b: x.af.b, sok: x.ov && x.ov.sok != null ? x.ov.sok : sokkelHoogte(x.c.soort, x.af.h), ...(x.ov && x.ov.kleuren ? { kleuren: x.ov.kleuren } : {}), ...(x.ov && x.ov.opt ? { opt: x.ov.opt } : {}), geschat: !x.r.img, score: x.score, persoon: x.persoon, bronnen: x.r.bronnen,
+      soort: x.c.soort, sub: x.c.sub, materiaal: x.mat, h: x.af.h, b: x.af.b, sok: x.ov && x.ov.sok != null ? x.ov.sok : sokkelHoogte(x.c.soort, x.af.h), ...(x.ov && x.ov.kleuren ? { kleuren: x.ov.kleuren } : {}), ...(x.ov && x.ov.opt ? { opt: x.ov.opt } : {}), geschat: !x.r.img, score: x.score, persoon: x.persoon, bronnen: x.r.bronnen, licentie: x.r.bronnen.map((b) => (b === 'wikidata' ? 'CC0 (Wikidata)' : 'ODbL (OpenStreetMap)')).join(' + '),
       commons: x.persoon ? '' : commonsLink(x.r.img), wdLink: x.r.wd ? 'https://www.wikidata.org/wiki/' + x.r.wd : '', fotoBestand: x.r.img ? decodeURIComponent(x.r.img.split('/').pop()) : '',
     };
   });
@@ -181,7 +181,8 @@ async function main() {
   // bestandsnaam van de foto is alleen voor het fotoscript (bevat soms een persoonsnaam): niet in het spelbestand
   const spel = { ...uit, rijen: rijen.map(({ fotoBestand, ...rest }) => rest) };
   if (CHECK) { console.log(rijen.length, 'rijen'); return; }
-  fs.writeFileSync(UIT, JSON.stringify(spel, null, 0).replace(/\},\{/g, '},\n{') + '\n');
+  const kop = '// GEGENEREERD door scripts/world/top_kunstwerken.mjs (niet met de hand bewerken; correcties staan in scripts/world/kunst_overrides.mjs).\n// De 100 bekendste openbare kunstwerken van de provincie Groningen: positie (spelwereld-meters), soort, afmetingen, materiaal en bekendheid. Bron: OSM (ODbL) en Wikidata (CC0).\n// Geen persoonsnamen: een beeld van een historisch persoon heet \'Standbeeld in ...\' (docs/KUNST-ONTWERP.md). Een Wikidata-nummer verwijst naar de herkomst.\n';
+  fs.writeFileSync(UIT, kop + `export const KUNSTWERKEN_BRON = ${JSON.stringify(spel.bron)};\nexport const KUNSTWERKEN = [\n${spel.rijen.map((r) => '  ' + JSON.stringify(r)).join(',\n')},\n];\n`);
   const foto = arg('fotolijst', '');
   if (foto) fs.writeFileSync(foto, JSON.stringify(rijen.map((r) => ({ id: r.id, wd: r.wd, bestand: r.fotoBestand, persoon: r.persoon })), null, 1));
   const tel = {}; for (const r of rijen) tel[r.soort] = (tel[r.soort] || 0) + 1;

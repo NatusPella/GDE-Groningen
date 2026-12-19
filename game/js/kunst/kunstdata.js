@@ -16,7 +16,7 @@ export const MATERIALEN = ['brons', 'patina', 'staal', 'corten', 'steen', 'marme
 
 // Kleuren per materiaal: [hoofd, donker, licht] (vertexkleuren; geen nieuw materiaal of shader).
 export const MATERIAAL_KLEUR = {
-  brons: [0x4a3f33, 0x2e2822, 0x6b5a46], patina: [0x4f7f6f, 0x2f4f46, 0x7fae9a], staal: [0x8d949b, 0x5b6269, 0xb9c0c6], corten: [0x8a4a2a, 0x5e301c, 0xb8683a],
+  brons: [0x5c4b3a, 0x3a3128, 0x7d6a52], patina: [0x4f7f6f, 0x2f4f46, 0x7fae9a], staal: [0x8d949b, 0x5b6269, 0xb9c0c6], corten: [0x8a4a2a, 0x5e301c, 0xb8683a],
   steen: [0xaaa393, 0x7d776a, 0xcfc8b8], marmer: [0xe6e2da, 0xbdb8ae, 0xf6f3ec], beton: [0x9a9a96, 0x6f6f6c, 0xbcbcb8], glas: [0x8fc4c8, 0x4f7f86, 0xcfeeee],
   kleurig: [0xc2523b, 0x2f6f9a, 0xe0b23c], hout: [0x7a5a3a, 0x4f3a24, 0xa88458],
 };
@@ -36,8 +36,8 @@ export const KUNST_BUDGET = {
 export const KLEIN_H = 1.6;
 export const LOD_DRIEHOEKEN = {
   // [LOD0 max, LOD1 max, LOD2 max] per soort (gewone beelden); heroes staan in HERO_LOD
-  staand: [1500, 400, 80], zittend: [1500, 400, 80], ruiter: [1500, 400, 80], dier: [1400, 380, 80], buste: [900, 300, 60], zuil: [700, 200, 40], fontein: [1200, 350, 70],
-  abstract: [900, 260, 50], poort: [900, 260, 50], stele: [500, 150, 30], muur: [300, 100, 30], kinetisch: [1000, 300, 60],
+  staand: [1500, 720, 80], zittend: [1500, 400, 80], ruiter: [1500, 500, 80], dier: [1400, 380, 80], buste: [900, 300, 60], zuil: [900, 320, 40], fontein: [1200, 350, 70],
+  abstract: [900, 360, 50], poort: [900, 260, 50], stele: [500, 150, 30], muur: [1500, 220, 30], kinetisch: [1000, 300, 60],
 };
 export const HERO_LOD = [8000, 400, 80];
 export const HERO_AANTAL = 15;
@@ -154,7 +154,7 @@ export function defaultAfmeting(soort, sub, seed, hWd = 0) {
   const [a, z, w] = AF[soort] || AF.abstract;
   const f = (hash(seed + '|h') % 1000) / 1000;
   let h = a + (z - a) * f;
-  if (soort === 'dier') h = { paard: 1.5, koe: 1.3, schaap: 0.8, zeehond: 0.7, vis: 1.2, vogel: 1 }[sub] * (0.85 + 0.4 * f);
+  if (soort === 'dier') h = { paard: 1.5, koe: 1.3, schaap: 0.8, zeehond: 0.7, vis: 1.2, vogel: 1, olifant: 1.6 }[sub] * (0.85 + 0.4 * f);
   if (hWd > 0.3 && hWd < 30) h = hWd;
   const b = w * (0.8 + 0.5 * ((hash(seed + '|b') % 1000) / 1000));
   return { h: Math.round(h * 100) / 100, b: Math.round(b * 100) / 100 };

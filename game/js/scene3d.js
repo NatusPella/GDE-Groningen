@@ -178,6 +178,7 @@ import { litFraction, moonPhase, STAR_SHARE, foliageGlow } from './nightrules.js
 import { qualityLook, SKYLINE_FOG, sunGlow } from './weatherlook.js';
 import { buildCloudLayer, updateCloudLayer } from './cloud3d.js';
 import { initNightLights, setNightLightQuality, updateNightLights, isLightRigOn, nightPoolSize } from './nightlights3d.js';
+import { initKunst, updateKunst } from './kunst/kunst3d.js'; // de top 100 kunstwerken (v077, docs/KUNST-ONTWERP.md)
 import { initAmbience, updateAmbience } from './ambience3d.js'; // wereldsfeer (v077): lichtsnoeren, neon, Witte Paard, schepen, duiven (docs/SFEER-ONTWERP.md)
 import { createFarLOD, lodShared } from './farlod.js';
 import { reshapeHomeTowerRow } from './homefootprint.js';
@@ -1086,6 +1087,7 @@ export function init3D(map) {
   zetVrachtStencilProbe(() => postfx.hasStencil);
   initNightLights(scene);
   initAmbience(scene);
+  initKunst(scene);
   for (const b of gridItems(map.buildingGrid)) if (b.landmark) landmarkBuildings.push(b);
   farLod = createFarLOD(scene, map, {
     flatGeometry: (poly) => poly._geoFlat || (poly._geoFlat = buildPolyGeometry(poly.pts)),
@@ -3893,6 +3895,7 @@ export function update3D(dt, world) {
   }
   updateNightLights(world, vehicleMeshes, focus.x, focus.y, lightState.night || 0, wetness, dt);
   updateAmbience(dt, world, focus, lightState.night || 0);
+  updateKunst(dt, world, focus);
   tickVehicleLooks(vehicleMeshes, focus.x, focus.y, lightState.night || 0, performance.now() / 1000); // underglow en lucht van gepimpte voertuigen (epic Autotuning #1155)
   setParkedGlowNight(lightState.night || 0);
   probe.mark('3d:lights');

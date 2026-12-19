@@ -65,7 +65,7 @@ function sokkel(B, P, breed = null) {
 function mens(B, P, o) {
   const { x = 0, z = 0, y0 = 0, h = P.h, vrouw = false, kind = false, armOmhoog = 0, draai = 0, kleur = P.kleur, jas = true, armen = true } = o;
   const seg = P.seg;
-  const hk = kind ? 0.2 : 0.13;                  // kop / lichaam
+  const hk = kind ? 0.22 : 0.17;                  // kop / lichaam
   const H = h, kopR = H * hk * 0.5, poot = H * 0.46, romp = H * (0.86 - 0.46 - hk * 0.4);
   const cs = Math.cos(draai), sn = Math.sin(draai);
   const T = (lx, ly, lz) => [x + lx * cs - lz * sn, y0 + ly, z + lx * sn + lz * cs];
@@ -103,7 +103,7 @@ function staand(B, P) {
   if (sub === 'groep') {
     const n = P.lod === 2 ? 2 : 3;
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + 0.5, r = P.b * 0.18;
+      const a = (i / n) * Math.PI * 2 + 0.5, r = P.b * 0.3;
       mens(B, P, { x: Math.cos(a) * r, z: Math.sin(a) * r, y0: top, h: P.h * (0.78 + 0.12 * ((i * 7) % 3 / 2)), vrouw: i === 1, armOmhoog: i === 0 ? 1 : 0, draai: a });
     }
     return;
@@ -150,9 +150,9 @@ function paardGeo(B, P, x, y0, s, graas = false) {
   const seg = P.seg, hoekig = P.opt.hoekig;
   const sg = hoekig ? Math.min(seg, 5) : seg;
   const hh = 0.5 * s;
-  sph(B, 0.28 * s, sg, x, y0 + hh * 1.45, 0, P.kleur, 1.7, 0.9, 0.85);                                          // lijf
-  const nek0 = [x + 0.38 * s, y0 + hh * 1.7, 0], nek1 = graas ? [x + 0.78 * s, y0 + hh * 0.7, 0] : [x + 0.62 * s, y0 + hh * 2.45, 0];
-  limb(B, nek0, nek1, 0.1 * s, 0.07 * s, sg, P.kleur);
+  sph(B, 0.3 * s, sg, x, y0 + hh * 1.45, 0, P.kleur, 1.7, 0.95, 0.85);                                          // lijf
+  const nek0 = [x + 0.34 * s, y0 + hh * 1.7, 0], nek1 = graas ? [x + 0.72 * s, y0 + hh * 0.75, 0] : [x + 0.52 * s, y0 + hh * 2.2, 0];
+  limb(B, nek0, nek1, 0.13 * s, 0.085 * s, sg, P.kleur);
   sph(B, 0.11 * s, sg, nek1[0] + (graas ? 0.05 * s : 0.1 * s), nek1[1] - (graas ? 0.04 * s : 0.02 * s), 0, P.kleur, 1.7, 0.8, 0.8);           // kop
   if (!hoekig || P.lod === 0) for (const sgn of [-1, 1]) cyl(B, 0.0, 0.025 * s, 0.09 * s, 4, nek1[0] - 0.02 * s, nek1[1] + 0.1 * s, sgn * 0.045 * s, P.kleur);   // oren
   for (const dx of [-0.26, 0.26]) for (const dz of [-0.11, 0.11]) limb(B, [x + dx * s, y0 + hh * 1.3, dz * s], [x + dx * s * 1.02, y0 + 0.02, dz * s], 0.05 * s, 0.032 * s, Math.min(sg, 7), P.kleur);
@@ -172,9 +172,9 @@ function dier(B, P) {
   if (sub === 'koe') {                                                   // koe, stier, wisent (zware schouder, bult)
     const wis = !!opt.wisent;
     const L = Bw;
-    sph(B, H * 0.38, seg, 0, top + H * 0.55, 0, P.kleur, L / (H * 0.76) * 0.5, 0.95, 0.85);
+    sph(B, H * 0.38, seg, 0, top + H * 0.55, 0, P.kleur, L * 0.42 / (H * 0.38), 0.95, 0.85);
     if (wis) sph(B, H * 0.3, seg, L * 0.18, top + H * 0.72, 0, P.kleur, 1.2, 1.0, 1.0);                          // bult
-    sph(B, H * 0.19, seg, L * 0.46, top + H * 0.5, 0, wis ? P.donker : P.kleur, 1.1, 1.0, 0.9);                  // kop
+    sph(B, H * (wis ? 0.27 : 0.19), seg, L * 0.42, top + H * (wis ? 0.45 : 0.5), 0, wis ? P.donker : P.kleur, 1.0, 1.05, 0.95);                  // kop
     for (const sgn of [-1, 1]) { limb(B, [L * 0.44, top + H * 0.65, sgn * 0.1 * H], [L * 0.5, top + H * 0.78, sgn * 0.2 * H], H * 0.03, H * 0.015, 5, P.licht); } // hoorns
     if (!wis || P.lod === 0) for (const dx of [-0.28, 0.28]) for (const dz of [-0.2, 0.2]) limb(B, [L * dx, top + H * 0.35, dz * H], [L * dx, top + 0.02, dz * H], H * 0.07, H * 0.05, Math.min(seg, 8), P.kleur);
     else box(B, 0, top + H * 0.15, 0, L * 0.9, H * 0.3, H * 0.5, P.kleur);                                    // wisent: poten verzonken in het blok
@@ -192,7 +192,7 @@ function dier(B, P) {
   }
   if (sub === 'schaap') {
     const L = Bw;
-    sph(B, H * 0.33, seg, 0, top + H * 0.55, 0, P.kleur, L / (H * 0.66) * 0.5, 0.95, 0.8);
+    sph(B, H * 0.33, seg, 0, top + H * 0.55, 0, P.kleur, L * 0.4 / (H * 0.33), 0.95, 0.8);
     sph(B, H * 0.15, seg, L * 0.42, top + H * 0.62, 0, P.licht, 1.1, 1, 0.85);
     if (opt.ram) for (const sgn of [-1, 1]) torus(B, H * 0.12, H * 0.035, seg, Math.PI * 1.5, L * 0.4, top + H * 0.68, sgn * H * 0.1, P.licht, 0, Math.PI / 2 + sgn * 0.3, 0);
     for (const dx of [-0.26, 0.26]) for (const dz of [-0.14, 0.14]) limb(B, [L * dx, top + H * 0.32, dz * H], [L * dx, top + 0.02, dz * H], H * 0.05, H * 0.035, Math.min(seg, 6), P.donker);
@@ -200,14 +200,14 @@ function dier(B, P) {
   }
   if (sub === 'zeehond') {
     const L = Bw;
-    sph(B, H * 0.35, seg, 0, top + H * 0.38, 0, P.kleur, L / (H * 0.7) * 0.5, 0.8, 0.85);
+    sph(B, H * 0.35, seg, 0, top + H * 0.38, 0, P.kleur, L * 0.42 / (H * 0.35), 0.8, 0.85);
     sph(B, H * 0.17, seg, L * 0.36, top + H * 0.72, 0, P.kleur);
     for (const sgn of [-1, 1]) box(B, L * 0.15, top + H * 0.2, sgn * H * 0.32, H * 0.3, 0.04, H * 0.14, P.donker, 0, 0, 0.3);
     return;
   }
   if (sub === 'vis') {
     const L = Bw;
-    sph(B, H * 0.3, seg, 0, top + H * 0.6, 0, P.kleur, L / (H * 0.6) * 0.5, 1.0, 0.45);
+    sph(B, H * 0.3, seg, 0, top + H * 0.6, 0, P.kleur, L * 0.45 / (H * 0.3), 1.0, 0.45);
     box(B, -L * 0.52, top + H * 0.62, 0, 0.04, H * 0.45, H * 0.04, P.donker, 0, 0, 0); cyl(B, 0.0, H * 0.22, 0.05, 3, -L * 0.54, top + H * 0.62, 0, P.donker, 0, 0, Math.PI / 2);
     return;
   }
@@ -324,12 +324,12 @@ function abstract(B, P) {
 function poort(B, P) {
   const { h: H, b: W } = P;
   const buis = Math.max(0.12, H * 0.05);
-  for (const sg of [-1, 1]) box(B, 0, H / 2, sg * (W / 2), buis * 1.6, H, buis * 1.6, P.kleur);
-  box(B, 0, H - buis * 0.5, 0, buis * 1.6, buis, W + buis * 1.6, P.kleur);
+  for (const sg of [-1, 1]) box(B, 0, (H - buis) / 2, sg * (W / 2), buis * 1.6, H - buis, buis * 1.6, P.kleur);
+  box(B, 0, H - buis * 0.5, 0, buis * 1.8, buis, W + buis * 1.8, P.kleur);
   if (P.lod < 2) {
-    box(B, 0, H * 0.5, 0, 0.04, 0.05, W, P.licht);
-    for (let i = 1; i < 4; i++) box(B, 0, H * (0.15 + 0.2 * i) * 0.8, 0, 0.03, 0.03, W, P.donker);
-    if (P.lod === 0) for (let i = 0; i < 7; i++) box(B, 0, H * 0.45, -W / 2 + (i + 0.5) * W / 7, 0.03, H * 0.85, 0.03, P.donker);
+    box(B, 0, H * 0.5, 0, 0.04, 0.05, W - buis * 1.6, P.licht);
+    for (let i = 1; i < 4; i++) box(B, 0, H * (0.12 + 0.17 * i), 0, 0.03, 0.03, W - buis * 1.6, P.donker);
+    if (P.lod === 0) for (let i = 0; i < 7; i++) box(B, 0, H * 0.45, -W / 2 + (i + 0.5) * W / 7, 0.02, H * 0.85, 0.02, P.donker);
   }
 }
 
@@ -356,13 +356,14 @@ function muur(B, P) {
   const { h: H, b: W } = P;
   const pal = MUUR_PALET[hash(P.seed) % MUUR_PALET.length];
   box(B, 0, H / 2, 0, 0.22, H, W, 0xe8e2d6);                                                               // het muurvlak
-  box(B, 0, 0.06, 0, 0.3, 0.12, W + 0.1, 0x8f897b);
-  const n = P.lod === 2 ? 3 : P.lod === 1 ? 8 : 20, rnd = P.rnd;
-  for (let i = 0; i < n; i++) {
-    const w = (0.12 + rnd() * 0.3) * W, h = (0.12 + rnd() * 0.35) * H;
-    const z = (rnd() - 0.5) * (W - w), y = h / 2 + rnd() * (H * 0.92 - h) + 0.12;
-    box(B, 0.115 + i * 0.0006, y, z, 0.02, h, w, pal[i % pal.length]);
-    if (P.lod === 0 && i % 3 === 0) { const r = h * 0.3; sph(B, r, 8, 0.13, y, z, pal[(i + 1) % pal.length], 0.06, 1, w / h); }
+  box(B, 0, 0.05, 0, 0.3, 0.14, W + 0.1, 0x8f897b);                                                        // plint
+  // de kleurvlakken liggen als een mozaïek naast elkaar (niet over elkaar: geen z-fighting); op ver zicht groter en minder
+  const kol = P.lod === 2 ? 2 : clamp(Math.round(W / (P.lod === 1 ? 3 : 1.5)), 2, 8), rij = P.lod === 2 ? 1 : clamp(Math.round((H - 0.2) / (P.lod === 1 ? 3 : 1.5)), 1, 5);
+  const cw = (W - 0.3) / kol, ch = (H - 0.5) / rij, rnd = P.rnd;
+  for (let r = 0; r < rij; r++) for (let k = 0; k < kol; k++) {
+    const c = pal[Math.floor(rnd() * pal.length)];
+    box(B, 0.12, 0.3 + ch * (r + 0.5), -W / 2 + 0.15 + cw * (k + 0.5), 0.02, ch * 0.96, cw * 0.96, c);
+    if (P.lod === 0 && rnd() > 0.55) box(B, 0.136, 0.3 + ch * (r + 0.5), -W / 2 + 0.15 + cw * (k + 0.5), 0.012, ch * 0.5, cw * 0.5, pal[(pal.indexOf(c) + 1) % pal.length]);
   }
 }
 
@@ -378,7 +379,7 @@ function kinetisch(B, P, R) {
 
 // De heroes staan in een kring van klinkers met vier paaltjes (bestrating rond het beeld): extra detail dat past bij een plek die iedereen kent.
 function heroKring(B, P) {
-  const R = clamp(Math.max(P.b * 0.7, P.sok > 0.3 ? P.b * 0.6 : P.b * 0.5) + 0.5, 1.2, 6);
+  const sw = clamp(P.b * 0.8, 0.5, 3.2), R = clamp((P.sok > 0.3 ? sw * 0.6 : P.b * 0.5) + 0.55, 1.0, 3.2);
   if (P.lod === 1) { cyl(B, R, R, 0.04, 12, 0, 0.02, 0, 0x8f897b); return; }
   if (P.lod !== 0) return;
   const n = 150;
