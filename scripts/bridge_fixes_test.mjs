@@ -46,6 +46,22 @@ w = mk();
 setBridgeFixes({ fixes: [{ gid: 1, n: 4, z: [0.4, 0.4, 0.4, 0.4] }] });
 ok('explicit profile applied', applyBridgeFix(w.deck) && w.deck.z.every((q) => q === 0.4) && w.deck.st.length === 3 && w.deck.st.every((q) => q === 1) && w.deck.ly.length === 3);
 ok('a profile of the wrong length is refused', (() => { const v = mk().deck; setBridgeFixes({ fixes: [{ gid: 1, z: [0, 0] }] }); return applyBridgeFix(v) === false; })());
+// by place (#1184, #1712): an entry with an id finds its way after a rebuild that handed out other gids
+{
+  const { bridgeFixId, bridgeFixAt } = await import('../game/js/bridgefixes.js');
+  const d = mk().deck;
+  const id = bridgeFixId(d);
+  setBridgeFixes({ versie: 1, fixes: [{ gid: 1, id, n: 4, profiel: 'straat' }] });
+  const moved = { ...mk().deck, gid: 777 };
+  ok('an entry by place finds the way under another gid', applyBridgeFix(moved, 777) && moved.z === undefined, id);
+  const reversed = { ...mk().deck, gid: 778, pts: mk().deck.pts.slice().reverse() };
+  ok('the same way drawn the other way round', !!bridgeFixAt(reversed));
+  ok('a way elsewhere or with another vertex count is left alone', !bridgeFixAt({ ...mk().deck, pts: mk().deck.pts.map(([x, y]) => [x + 5, y]) }) && !bridgeFixAt({ ...mk().deck, pts: [[0, 0], [12, 0], [24, 0]] }));
+  ok('the old gid of an entry by place no longer counts (a rebuild gives it to another way)', !bridgeFixFor(1));
+  const file0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'bridge_fixes.json'), 'utf8'));
+  ok('every entry of the file has an id from its place', file0.fixes.every((f) => typeof f.id === 'string' && /^r/.test(f.id)));
+}
+setBridgeFixes({ versie: 1, fixes: [{ gid: 1, n: 4, profiel: 'straat' }, { gid: 3, n: 3, profiel: 'straat' }, { gid: 2, n: 3, profiel: 'straat' }] });
 ok('the limit used is the road class limit', Math.abs(gradeLimit(mk().deck) + GRADE_TOL - 0.066) < 1e-9);
 
 // --- the file: every entry has a reason, a source and a known profile --------------------------------------------------------------------
