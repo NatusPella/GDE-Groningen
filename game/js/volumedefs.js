@@ -4,6 +4,7 @@
 // oude uiterlijk (kleine delen en patronen in outfitdetail.js, hoofddeksels van het pack).
 // Hoogtes (hem, waist) zijn niveaus van de romp: 0 = heup, 1 = hals; negatief = daaronder (lange jas, rok).
 import { parsePiece, colorHex } from './clothingdata.js';
+import { easeOf } from './kledingdikte.js';
 import { shadeHex } from './kledingvolume.js';
 
 
@@ -113,7 +114,7 @@ export function volumeLook(worn) {
   const out = [];
   // de ruimte van de broek of rok eronder: een lange jas of regenjas ligt daar omheen (anders prikken wijde pijpen door de zoom)
   const bx = worn.bottom ? parsePiece(worn.bottom) : null, bd = bx ? VOLUME_ITEMS[bx.item.id] : null;
-  const lowEase = bd && bd[0] === 'broek' ? ({ skinny: 0.012, recht: 0.02, wijd: 0.045 }[bd[1].wide] ?? 0.02) + (bd[1].wide === 'wijd' ? 0.02 : 0) + 0.012 : bd && bd[0] === 'rok' ? 0.05 : 0;
+  const lowEase = bd && bd[0] === 'broek' ? (easeOf(bx.item.id) ?? ({ skinny: 0.012, recht: 0.02, wijd: 0.045 }[bd[1].wide] ?? 0.02)) + (bd[1].wide === 'wijd' ? 0.02 : 0) + 0.012 : bd && bd[0] === 'rok' ? 0.05 : 0;
   let under = 0;   // de ruimte die de laag eronder al inneemt: een jas ligt om een trui om een hemd (anders prikt het hemd door de jas)
   for (const slot of SLOT_ORDER) {
     const x = worn[slot] ? parsePiece(worn[slot]) : null;
@@ -126,7 +127,8 @@ export function volumeLook(worn) {
     for (const [model, prm] of parts) {
       const color = x.hex;
       const o = { ...prm, color };
-      if (model === 'torso') { if (lowEase > 0.04 && (o.hem ?? 0) < 0.05) o.lowEase = lowEase; const own = o.ease ?? 0.016; o.ease = own + under * 0.6; if (slot === 'top' || slot === 'outer') under = o.ease; }
+      if (model === 'torso') { if (lowEase > 0.04 && (o.hem ?? 0) < 0.05) o.lowEase = lowEase; const own = easeOf(x.item.id) ?? o.ease ?? 0.016; o.ease = own + under * 0.6; if (slot === 'top' || slot === 'outer') under = o.ease; }
+      if (model === 'broek' && easeOf(x.item.id) != null) o.ease = easeOf(x.item.id);   // dikte plus pasvorm (kledingdikte.js)
       if (o.hemY === null) delete o.hemY;
       out.push([model, o, x.item.id]);
     }
