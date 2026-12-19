@@ -12,7 +12,8 @@
 // Samen spelen: niets over het net. De outfit-code (clothing.js) draagt de stukken; elke client leidt het detail zelf uit dezelfde stukken af
 // (DETAIL_VERSION in de galerij: een oudere client toont een nieuw stuk zonder detail en zonder fout).
 import { ITEM_BY_ID, PALETTE, parsePiece, SLOT_IDS, LOOKS, LOOK_BY_ID, colorHex } from './clothingdata.js';
-import { sampleCell, CHANNELS, hasCell } from './outfitatlas.js';
+import { CAT_META } from './kledingcatalogus.js';
+import { sampleCell, sampleCellHi, CHANNELS, hasCell } from './outfitatlas.js';
 import { torsoRings, loftPolygon, polygonRadius } from './torsoshape.js';
 
 export const DETAIL_VERSION = 2;   // 2 = met volume (kledingvolume.js); een oudere client (1) toont het stuk met de platte details
@@ -49,7 +50,7 @@ const PI = Math.PI;
 //        pi is achter); ch = de kleuren van de kanalen a tot d; cols x rows is de bemonstering.
 // box:   een kleine doos op de romp (zak, radio, epaulet), size = [diepte, hoogte, breedte].
 // hbox, hring: kleine onderdelen aan het hoofd (kam, nekflap, rand); armring: een ring om elke onderarm (reflectie, boord).
-const D = (cell, ch, y0, y1, a0, a1, o = {}) => ({ k: 'decal', cell, ch, y0, y1, a0, a1, cols: o.cols ?? 16, rows: o.rows ?? 8, lift: o.lift ?? 0.004, lod: o.lod ?? 0 });
+const D = (cell, ch, y0, y1, a0, a1, o = {}) => ({ k: 'decal', cell, ch, y0, y1, a0, a1, cols: o.cols ?? 16, rows: o.rows ?? 8, lift: o.lift ?? 0.004, lod: o.lod ?? 0, hi: !!o.hi, u0: o.u0 ?? 0, u1: o.u1 ?? 1 });
 const BX = (ang, y, size, color, o = {}) => ({ k: 'box', ang, y, size, color, lift: o.lift ?? 0.002, lod: o.lod ?? 1 });
 const HB = (pos, size, color, o = {}) => ({ k: 'hbox', pos, size, color, lod: o.lod ?? 0 });
 const HR = (dy, rx, rz, h, n, color, o = {}) => ({ k: 'hring', dy, rx, rz, h, n, color, lod: o.lod ?? 0, t: o.t ?? 0.012 });
@@ -145,6 +146,20 @@ export const DETAIL_DEFS = {
   overhemd: { needsBare: true, parts: [D('das', ['bordeaux', 'hemd'], 1.12, 1.44, -0.9, 0.9, { cols: 32, rows: 16, lod: 1, lift: 0.005 }), KRAAG(1.38, 1.47), ZAK(0.5, 1.2, 1.28, 0.8)] },
   polo: { parts: [KRAAG(1.38, 1.47), D('knopen', ['base', 'shade'], 1.24, 1.4, -0.3, 0.3, { cols: 32, rows: 16, lod: 1 })] },
 };
+// blok B (kledingcatalogus.js): stofstructuur en parodielogo's als data uit de meta van het stuk: een patroonvak over de romp, een logo op de borst (leesbaar op L0, weg op L2+ door het lod)
+for (const [id, m] of Object.entries(CAT_META)) {
+  const it = ITEM_BY_ID[id];
+  if (!it || DETAIL_DEFS[id] || !(m.stof || m.logo)) continue;
+  const parts = [];
+  if (m.stof && (it.slot === 'top' || it.slot === 'outer')) parts.push(D(m.stof, ['base', 'shade', 'light'], 0.84, 1.47, -PI, PI, { cols: 32, rows: 8, lod: 1, lift: 0.003 }));
+  if (m.logo && m.plek === 'borst') parts.push(D('logo_' + m.logo, ['contrast', 'light'], 1.2, 1.34, 0.12, 0.76, { cols: 48, rows: 48, lod: 0, lift: 0.007, hi: true, u0: 0.25, u1: 0.75 }), D('tekst_' + m.logo, ['contrast'], 1.06, 1.17, -0.55, 0.55, { cols: 64, rows: 32, lod: 1, lift: 0.006, hi: true }));
+  if (m.logo && m.plek === 'heup') parts.push(D('logo_' + m.logo, ['contrast', 'light'], 0.84, 0.95, 0.4, 0.9, { cols: 36, rows: 36, lod: 1, lift: 0.006, hi: true, u0: 0.25, u1: 0.75 }));
+  if (m.logo && m.plek === 'pet') parts.push(HB([0.11, 0.075, 0], [0.012, 0.03, 0.045], 'contrast', { lod: 0 }));
+  if (it.slot === 'hat' && it.kind === 'band') parts.push(HR(0.07, 0.118, 0.106, 0.03, 10, 'base'));
+  if (parts.length) DETAIL_DEFS[id] = { parts };
+}
+for (const id of ['haarband', 'hoofdband', 'bandana']) DETAIL_DEFS[id] = { parts: [HR(id === 'bandana' ? 0.075 : 0.07, 0.118, 0.106, id === 'hoofdband' ? 0.045 : 0.03, 10, 'base'), ...(id === 'bandana' ? [HB([-0.1, 0.07, 0], [0.04, 0.04, 0.04], 'base', { lod: 1 })] : [])] };
+DETAIL_DEFS.haarclip = { parts: [HB([0.0, 0.1, 0.1], [0.025, 0.012, 0.05], 'goud', { lod: 1 })] };
 export const DETAIL_KEYS = Object.freeze(Object.keys(DETAIL_DEFS));
 for (const [key, def] of Object.entries(DETAIL_DEFS)) {
   const id = key.split('.')[0];
@@ -192,7 +207,7 @@ function colorOfTok(ch, c, base) {
 
 function decalQuads(p, base, surface, out) {
   const cols = p.cols, rows = p.rows;
-  const colorAt = (i, j) => { const c = sampleCell(p.cell, (i + 0.5) / cols, (j + 0.5) / rows); return c === '.' ? null : colorOfTok(p.ch, c, base); };
+  const sm = p.hi ? sampleCellHi : sampleCell, colorAt = (i, j) => { const c = sm(p.cell, p.u0 + (p.u1 - p.u0) * ((i + 0.5) / cols), (j + 0.5) / rows); return c === '.' ? null : colorOfTok(p.ch, c, base); };
   const aAt = (i) => p.a0 + ((p.a1 - p.a0) * i) / cols;
   const yAt = (j) => p.y1 - ((p.y1 - p.y0) * j) / rows;
   const dy = (p.y1 - p.y0) / rows;

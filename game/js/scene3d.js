@@ -1,6 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { zetZoekcirkel } from './police/zoekcirkel3d.js'; // #1624: de zoekcirkel van de politieheli overdag
 import { pedLeeftijd } from './pedcat.js'; import { leeftijdLook, farSchaal } from './pedlook.js'; import { npcLookVoorLeeftijd } from './leeftijdkleding.js'; // de leeftijdscategorie van een voetganger (#1460)
+import { kledingweer } from './outfitgenerator.js';
 import { createWaterBatcher } from './scene/waterbatch.js'; import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
@@ -2743,10 +2744,11 @@ function pedOutfitOpts(p, world) {
   if (p._role === undefined) {
     let area = 'standaard';
     try { area = monumentAreaKey(p.x, p.y) || wijkProfileAt(world.map, p.x, p.y).key; } catch (e) { /* standaard */ }
-    const hour = dayState(world).hour, rain = !!(world.weather && world.weather.intensity > 0.2);
+    const hour = dayState(world).hour;
     const day = world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : 1;
+    const kw = kledingweer(null, hour, day), rain = kw.nat;   // Samen spelen: de kleding volgt een weerklasse uit speldag en uur, niet het lokale weer (outfitgenerator.js)
     p._role = pedRole(p._lookSeed, { area, hour, rain, matchday: wedstrijddagAandeel({ day, hour }, p.x, p.y) });
-    p._outfitCtx = { area, rain, hot: !rain && hour >= 11 && hour < 18 && (!world.weather || (world.weather.overcast || 0) < 0.3) };
+    p._outfitCtx = { area, rain, hot: !rain && hour >= 11 && hour < 18 && kw.klasse === 'mooi' };
   }
   return { role: p._role, outfitCtx: p._outfitCtx };
 }
@@ -2931,7 +2933,7 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     if (ud.qRig) setModularLod(mesh, lodForDistance(Math.hypot(p.x - player.x, p.y - player.y), ud.qLod)); // LOD van een modulaire mens (ADR 0050)
     if (ud.qRig && ud.qLod === 0 && (p.state === 'flee' || p.state === 'angry' || ud.qMoodScene)) { const want = p.state === 'flee' ? 'verbaasd' : p.state === 'angry' ? 'mokkend' : (ud.qMoodBase || ud.qLook.mood); if (setModularMood(mesh, want)) ud.qMoodScene = want !== (ud.qMoodBase || want); }   // verbaasd bij schrikken, mokkend bij boos
     // onderweg iets in de handen: bellen, drinken, eten, of praten met wie naast je loopt (dailyrhythm.js walkingUpper, #1460); een lease
-    if (ud.qRig && ud.qLod === 0 && p.state === 'wander' && !p.pose && !p.carry && !p.scene && !p.isCop && !p.heldWeapon && !p.party && !p.missionCrowd && !p.jobPed) {
+    if (ud.qRig && ud.qLod <= 1 && p.state === 'wander' && !p.pose && !p.carry && !p.scene && !p.isCop && !p.heldWeapon && !p.party && !p.missionCrowd && !p.jobPed) {
       // wie een tas heeft (Pedestrian.hasBag, 30%; een beroving pakt hem af) draagt hem in de hand als hij niets anders doet (#1483)
       const up = walkingUpper(p._lookSeed || 0, world.time, world.dayNight && world.dayNight.hour, p.nightlife || p.eventCrowd || p.dayGroup ? 'groep' : p.leader ? 'volger' : p.hasCompanion ? 'leider' : 'alleen') || (p.hasBag ? 'bag' : null);
       if (up) modularUpper(mesh, up, 0.3);

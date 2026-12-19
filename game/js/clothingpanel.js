@@ -61,7 +61,7 @@ const swatchOf = (piece, hexCss) => { const x = parsePiece(piece); return x && x
 // De kledingcategorie-iconen (shopicons.js, kl_*): een pictogram per slot, zodat de lijst op één blik leest.
 export const SLOT_ICON = {
   hat: 'kl_hoed', glasses: 'kl_bril', face: 'kl_gezicht', neck: 'kl_hals', top: 'kl_shirt', outer: 'kl_jas', bottom: 'kl_broek', shoes: 'schoen',
-  back: 'kl_tas', jewel: 'kl_sieraad', wrist: 'kl_horloge', hands: 'kl_hand', legs: 'kl_sok', guard: 'kl_scheen',
+  back: 'kl_tas', jewel: 'kl_sieraad', wrist: 'kl_horloge', hands: 'kl_hand', legs: 'kl_sok', guard: 'kl_scheen', prop: 'kl_hand',
 };
 const iconOf = (piece) => SLOT_ICON[(parsePiece(piece) || { item: {} }).item.slot] || 'kleding';
 

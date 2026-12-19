@@ -5,6 +5,7 @@
 // Hoogtes (hem, waist) zijn niveaus van de romp: 0 = heup, 1 = hals; negatief = daaronder (lange jas, rok).
 import { parsePiece, colorHex } from './clothingdata.js';
 import { easeOf } from './kledingdikte.js';
+import { CAT_VOLUME } from './kledingcatalogus.js';
 import { shadeHex } from './kledingvolume.js';
 
 
@@ -28,7 +29,7 @@ export const VOLUME_ITEMS = {
   clubshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
   supportershirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false, stripes: 0xe8e6e0 }],   // groen-wit: verticale strepen over romp en mouwen (de tweede kleur is wit)
   wielershirt: ['torso', { hem: 0.04, sleeve: 'kort', collar: 'opstaand', ease: 0.02, hemBand: 0.04, zip: true }],
-  bandshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
+  bandshirt: ['torso', { hem: 0.16, sleeve: 'kort', collar: 'rond', ease: 0.032, hemBand: false }],   // ruimer en langer dan een gewoon T-shirt
   dienstoverhemd: ['torso', { hem: 0.06, sleeve: 'kort', collar: 'kraag', buttons: 5, ease: 0.02, hemBand: false, pockets: POCKET_CHEST }],
   jurk: ['torso', { hem: 0.2, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }, ['rok', { len: 'knie', flare: 0.3, waist: 0.2 }]],
   schort: ['schort', {}],
@@ -54,8 +55,8 @@ export const VOLUME_ITEMS = {
   schipperjas: ['torso', { hem: -0.3, sleeve: 'lang', cuff: true, collar: 'opstaand', hood: true, buttons: 5, ease: 0.03, flare: 0.04, pockets: POCKET_SIDE }],
   // ---- broeken en rokken
   jeans: ['broek', { wide: 'recht', len: 'lang', belt: false, pockets: [{ t0: 0.75, t1: 1.25 }, { t0: -1.25, t1: -0.75 }] }],
-  chino: ['broek', { wide: 'recht', len: 'lang', belt: true }],
-  pantalon: ['broek', { wide: 'recht', len: 'lang', belt: true }],
+  chino: ['broek', { wide: 'recht', len: 'lang', belt: true, cuff: true, waist: 0.17 }],
+  pantalon: ['broek', { wide: 'wijd', len: 'lang', belt: true, waist: 0.24 }],
   werkbroek: ['broek', { wide: 'wijd', len: 'lang', belt: true, thighPocket: true, cuff: true }],
   korte_broek: ['broek', { wide: 'recht', len: 'kort', belt: false }],
   bermuda: ['broek', { wide: 'wijd', len: 'knie', belt: false, thighPocket: true }],
@@ -66,16 +67,17 @@ export const VOLUME_ITEMS = {
   brandweerbroek: ['broek', { wide: 'wijd', len: 'lang', belt: true, thighPocket: true, hemBand: true, stripe: R }],
   wielerbroek: ['broek', { wide: 'skinny', len: 'driekwart', belt: false }],
   // ---- schoenen
-  gympen: ['schoen', { type: 'sneaker' }],
-  hardloopschoen: ['schoen', { type: 'sneaker', sole: 0xe8e6e0, soleH: 0.024 }],
-  instappers: ['schoen', { type: 'leather', heel: 0.01 }],
-  nette_schoenen: ['schoen', { type: 'leather', heel: 0.018 }],
+  gympen: ['schoen', { type: 'sneaker', lace: 4 }],
+  hardloopschoen: ['schoen', { type: 'sneaker', sole: 0xe8e6e0, soleH: 0.024, lace: 3, stripe: true, heelTab: true, collar: true }],
+  instappers: ['schoen', { type: 'leather', heel: 0.01, tassel: true }],
+  nette_schoenen: ['schoen', { type: 'leather', heel: 0.018, lace: 4, toecap: true, pointed: true }],
   laarzen: ['schoen', { type: 'boot', shaft: 0.22 }],
   wandelschoen: ['schoen', { type: 'boot', shaft: 0.09 }],
-  veiligheidsschoen: ['schoen', { type: 'boot', shaft: 0.07, sole: 0x2a2a2e }],
-  noppen_basis: ['schoen', { type: 'cleat' }], noppen_semi: ['schoen', { type: 'cleat' }], noppen_pro: ['schoen', { type: 'cleat' }], noppen_top: ['schoen', { type: 'cleat' }],
+  veiligheidsschoen: ['schoen', { type: 'boot', shaft: 0.07, sole: 0x2a2a2e, lace: 4, toecap: true, collar: true }],
+  noppen_basis: ['schoen', { type: 'cleat', lace: 4 }], noppen_semi: ['schoen', { type: 'cleat', lace: 4, stripe: true, studF: [[0.15, -1], [0.15, 1], [0.38, -1], [0.38, 1], [0.62, -1], [0.62, 1], [0.84, -1], [0.84, 1]] }],
+  noppen_pro: ['schoen', { type: 'cleat', lace: 2, collar: true, heelTab: true, studF: [[0.2, -1], [0.2, 1], [0.5, 0], [0.8, -1], [0.8, 1]] }], noppen_top: ['schoen', { type: 'cleat', lace: 3, collar: true, heelTab: true, stripe: true, pointed: true, studF: [[0.12, -1], [0.12, 1], [0.34, -1], [0.34, 1], [0.56, 0], [0.8, -1], [0.8, 1]] }],
   // ---- hoofddeksels
-  stadjerspet: ['hoed', { type: 'pet' }],
+  stadjerspet: ['hoed', { type: 'pet', knob: true, peak: 0.065, seams: true }],
   pet: ['hoed', { type: 'pet' }],
   platpet: ['hoed', { type: 'platpet' }],
   mutsje: ['hoed', { type: 'mutsje' }],
@@ -91,20 +93,21 @@ export const VOLUME_ITEMS = {
   leesbril: ['bril', { shades: false }],
   zonnebril: ['bril', { shades: true }],
   sjaal: ['sjaal', { kind: 'wol' }],
-  nekdoek: ['sjaal', { kind: 'nekdoek' }],
+  nekdoek: ['sjaal', { kind: 'nekdoek', long: 0.12 }],
   strandsjaal: ['sjaal', { kind: 'strand' }],
   stadssjaal: ['sjaal', { kind: 'wol', stripe: 0xe8e6e0, stripes: 4 }],
   rugzak: ['tas', { type: 'rugzak' }],
   schoudertas: ['tas', { type: 'schouder' }],
-  boodschappentas: ['tas', { type: 'tote' }],
+  boodschappentas: ['tas', { type: 'tote' }],   // de tote bag (kledingcatalogus.js) is groter
   sporttas: ['tas', { type: 'sport' }],
   cameratas: ['tas', { type: 'camera' }],
   clubvlag: ['tas', { type: 'vlag' }],
-  fietshandschoen: ['handschoen', {}],
-  werkhandschoen: ['handschoen', {}],
-  tuinhandschoen: ['handschoen', {}],
+  fietshandschoen: ['handschoen', { tipLen: 0.115, cuffL: 0.03 }],
+  werkhandschoen: ['handschoen', { cuffL: 0.15, thick: 0.006 }],
+  tuinhandschoen: ['handschoen', { cuffL: 0.09, tipLen: 0.2, thick: 0.002 }],
   keepershandschoenen: ['handschoen', { type: 'keeper' }],
 };
+Object.assign(VOLUME_ITEMS, CAT_VOLUME);
 export const VOLUME_MODEL_OF = (itemId) => (VOLUME_ITEMS[itemId] ? VOLUME_ITEMS[itemId][0] : null);
 const SLOT_ORDER = ['bottom', 'shoes', 'top', 'outer', 'hat', 'glasses', 'neck', 'back', 'hands'];
 
@@ -163,21 +166,24 @@ export function ensureCoverage(volume, L, colors = {}) {
 // (los: het lichaam eronder blijft), niet de hals, niet de polsen en enkels, en een schoen bedekt de hele voet. Zonder dekking (null) blijft alles staan.
 const SLEEVE_F = { kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 }, LEG_F = { kort: 0.33, bermuda: 0.5, knie: 0.56, driekwart: 0.78, lang: 1 };
 export function hideSpec(pieces) {
-  const k = [], spec = { k, arm: 0, leg: 0, feet: false };
+  const k = [], spec = { k, arm: 0, leg: 0, feet: false, bareTop: false, bareLow: false };
   for (const [model, prm] of pieces || []) {
     if (!prm || prm.los) continue;
-    if (model === 'torso') {
+    if (model === 'torso' && prm.bikini) spec.bareTop = true;   // een bikinitop dekt maar een deel: de onderkleding van het lijf is dan huid
+    else if (model === 'torso') {
       const hem = prm.hem ?? 0.17, loose = (prm.flare || 0) > 0 || hem < -0.05;
       k.push([Math.max(hem, 0) + (loose ? 0.12 : 0.06), 0.6]);   // een jas met panden: het lijf onder de heup blijft staan
       const end = typeof prm.sleeve === 'number' ? prm.sleeve : SLEEVE_F[prm.sleeve ?? 'lang'] ?? 0;
       if (end) spec.arm = Math.max(spec.arm, end - 0.08);
     } else if (model === 'broek') {
-      k.push([-0.02, (prm.waist ?? 0.2) - 0.06]);
+      if (prm.brief) spec.bareLow = true;   // een slip of bikinibroekje: het lijf eronder is huid
+      else k.push([-0.02, (prm.waist ?? 0.2) - 0.06]);
       const end = typeof prm.len === 'number' ? prm.len : LEG_F[prm.len ?? 'lang'] ?? 0;
       if (end) spec.leg = Math.max(spec.leg, end - 0.08);
-    }   // voeten: de schil van een schoen sluit niet overal om de huidvoet (teen, zijkant), dus de voet blijft altijd staan
+    } else if (model === 'schoen' && (prm.open || (prm.hak || 0) >= 3)) spec.feet = true;   // een hak of open schoen tekent zijn eigen voet
+    // voeten: de schil van een schoen sluit niet overal om de huidvoet (teen, zijkant), dus de voet blijft altijd staan
   }
   const merged = k.filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]).reduce((out, r) => { const l = out[out.length - 1]; if (l && r[0] <= l[1] + 1e-6) l[1] = Math.max(l[1], r[1]); else out.push(r.slice()); return out; }, []);
   spec.k = merged;
-  return merged.length || spec.arm || spec.leg || spec.feet ? spec : null;
+  return merged.length || spec.arm || spec.leg || spec.feet || spec.bareTop || spec.bareLow ? spec : null;
 }

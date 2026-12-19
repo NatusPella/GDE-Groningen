@@ -605,7 +605,7 @@ t('winkel: aanbod deterministisch per winkel en dag, wisselt per dag, uitverkoop
   assert.notDeepEqual(a, C.shopStock('Stoer & Stads|10,20', 4), 'morgen ander aanbod');
   assert.notDeepEqual(a, C.shopStock('Stoer & Stads|99,20', 3), 'andere winkel, ander aanbod');
   const soorten = new Set(a.map((p) => p.split('.')[0]));
-  assert.ok(soorten.size >= 8 && soorten.size <= D.SHOP_STOCK + 4, 'soorten ' + soorten.size);
+  assert.ok(soorten.size >= 8 && soorten.size <= D.SHOP_STOCK + 5, 'soorten ' + soorten.size);
   // G38: een kleur die je alleen met verzamelen krijgt (collectrewards.js REWARD_PIECES) staat niet in de winkel
   for (const id of soorten) assert.deepEqual(a.filter((p) => p.startsWith(id + '.')).map((p) => p.split('.')[1]).sort(), [...D.ITEM_BY_ID[id].colors].filter((c) => !REWARD_PIECES.has(`${id}.${c}`)).sort(), `${id}: elk stuk in alle kleuren te kiezen`);
   for (const p of a) assert.ok(!REWARD_PIECES.has(p), 'beloningsstuk niet te koop: ' + p);

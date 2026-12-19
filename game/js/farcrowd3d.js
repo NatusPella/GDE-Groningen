@@ -11,8 +11,8 @@ import { bakeModularPose, modularReady } from './modularpeople.js';
 import { lodDistances } from './lodregistry.js';
 import { kernelMatrix } from './simkernelbridge.js';
 
-// vanaf hier een verre loper (net voorbij de tweede LOD-grens van de soort person, 60 m bij Ultra); dichterbij weer een gehuide mens
-export const FAR_CROWD_FROM = lodDistances('person')[1] + 15;
+// vanaf hier een verre loper (net voorbij de derde LOD-grens van de soort person, 80 m bij Ultra: het blokfiguur van niveau 3 als instance); dichterbij weer een gehuide mens
+export const FAR_CROWD_FROM = lodDistances('person')[2] + 5;
 export const FAR_CROWD_BACK = FAR_CROWD_FROM - 8;   // hysterese: pas onder deze afstand weer een gehuide mens
 export const VARIANTS = 6;
 const CAP = 192;   // per variant en fase; meer verre lopers dan dit vallen weg (de verste eerst niet, maar zo zelden dat het niet uitmaakt)
@@ -28,7 +28,7 @@ export function createFarCrowd(scene) {
     if (meshes || !modularReady()) return !!meshes;
     mat = markShared(vcMaterial({ roughness: 0.85 }));
     meshes = [false, true].map((female) => Array.from({ length: VARIANTS }, (_, k) => PHASES.map((u) => {
-      const g = bakeModularPose(7000 + k * 131 + (female ? 17 : 0), { female }, 'Walk', u, 2);
+      const g = bakeModularPose(7000 + k * 131 + (female ? 17 : 0), { female }, 'Walk', u, 3);
       const im = new THREE.InstancedMesh(g, mat, CAP);
       im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false;
       im.name = 'farcrowd';

@@ -935,6 +935,9 @@
    "modules": [
     "clothing*",
     "kledingvolume",
+    "kledingdikte",
+    "haarkleur",
+    "personlod",
     "volumedefs",
     "volumebody",
     "footballkit*",

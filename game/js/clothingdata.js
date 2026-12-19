@@ -7,6 +7,7 @@
 // Alles komt uit het wereldpalet-achtige palet hieronder, zonder merken, logo's of opschrift: een stuk is een vorm en een kleur.
 // Alleen zomerkleding (constitutie 3): geen winterjassen, geen sneeuwlaarzen; een regenjas mag, het regent ook in de zomer.
 
+import { CAT_ITEMS, CAT_META, CAT_PALETTE, CAT_LOOKS } from './kledingcatalogus.js';
 import { OUTFIT_ITEMS, OUTFIT_LOOKS, OUTFIT_KIND_LOOK, OUTFIT_POOLS } from './outfitdefs.js';
 
 export const SLOTS = [
@@ -25,6 +26,8 @@ export const SLOTS = [
   // sportslots (22-11, voetbalkleding): achteraan, want de outfit-code leidt het slot af uit het stuk en niet uit de volgorde
   { id: 'legs', label: 'Kousen', empty: 'Geen kousen' },
   { id: 'guard', label: 'Scheenbeschermers', empty: 'Geen scheenbeschermers' },
+  // voorwerp in de hand (kledingcatalogus.js, handprops.js): achteraan, de outfit-code leidt het slot af uit het stuk
+  { id: 'prop', label: 'In de hand', empty: 'Niets in de hand' },
 ];
 export const SLOT_IDS = SLOTS.map((s) => s.id);
 // Zonder deze slots loop je niet de straat op: je kunt ze wisselen, niet uitdoen (een jurk telt voor top en broek).
@@ -42,7 +45,8 @@ export const PALETTE = {
   knalroze: ['Knalroze', 0xd0457a], paars: ['Paars', 0x6a4a8a], bruin: ['Bruin', 0x4a3a2a], donkerbruin: ['Donkerbruin', 0x3b2a1e],
   espresso: ['Espresso', 0x2a1d14], cognac: ['Cognac', 0x5a3d26], zand: ['Zand', 0xb8a27a], kaki: ['Kaki', 0x8a7a5a],
   turquoise: ['Turquoise', 0x2a9d9a], natuur: ['Eigen haarkleur', 0x5a3d26],
-  groenwit: ['Groen-wit', 0x1f8a4c],   // de stadskleuren; de sjaal is gestreept met wit (clothing.js, fansjaal.js)
+  groenwit: ['Groen-wit', 0x1f8a4c],
+  ...CAT_PALETTE,   // de stadskleuren; de sjaal is gestreept met wit (clothing.js, fansjaal.js)
 };
 export const PALETTE_IDS = Object.keys(PALETTE);
 export const PALETTE_INDEX = Object.fromEntries(PALETTE_IDS.map((id, i) => [id, i]));
@@ -90,7 +94,7 @@ export const KIND_LOOK = {
   trackjack: { top: 'jacket', coatOpen: false, forceOpen: false, hood: false },
   bib: { top: 'tee', hood: false },
   cleat1: { shoeType: 'cleat', cleat: 1 }, cleat2: { shoeType: 'cleat', cleat: 2 }, cleat3: { shoeType: 'cleat', cleat: 3 }, cleat4: { shoeType: 'cleat', cleat: 4 },
-  kitsocks: {}, shinguard: {}, captain: {}, keeperglove: {},
+  prop: {}, kitsocks: {}, shinguard: {}, captain: {}, keeperglove: {},
 };
 // Kleine meshes die niet in de rompgeometrie zitten (zie models3d_clothing.js)
 export const ACCESSORY_KINDS = ['chain', 'pearls', 'beads', 'pendant', 'watch', 'band', 'bracelet', 'glove', 'work', 'garden', 'keeperglove'];
@@ -222,6 +226,7 @@ const RAW = [
   ['stadssjaal', 'neck', 'scarf', 'Stadssjaal', 14, 'b', R('straat sport feest'), R('groenwit'), 'Groen en wit gestreept, in dun katoen. De kleuren van de stad, voor op een wedstrijddag'],
   // herkenbare outfits (#1151, outfitdefs.js): politie, supporter, hulpdiensten en beroepen, achteraan zoals altijd
   ...OUTFIT_ITEMS,
+  ...CAT_ITEMS,   // blok B (kledingcatalogus.js): badkleding, schoenen, studenten, bejaarden, sport; achteraan
 ];
 
 // de voetbalkleding als groep: de kast en de winkel tonen ze onder Sport (clothingpanel.js)
@@ -230,6 +235,7 @@ export const ITEMS = RAW.map(([id, slot, kind, label, base, r, profiles, colors,
   id, slot, kind, label, base, rarity: r, profiles, colors, desc, npc: !!npc,
   price: Math.round(base * RARITY[r].mult),
   accessory: ACCESSORY_KINDS.includes(kind),
+  ...(CAT_META[id] ? { cat: CAT_META[id].cat, advies: { student: CAT_META[id].a[0], volwassen: CAT_META[id].a[1], bejaard: CAT_META[id].a[2] }, prop: CAT_META[id].prop || null, stof: CAT_META[id].stof || null, logo: CAT_META[id].logo || null, hak: CAT_META[id].hak ?? null } : {}),
 }));
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
 export const ITEM_INDEX = Object.fromEntries(ITEMS.map((it, i) => [it.id, i]));
@@ -295,7 +301,7 @@ export const LOOKS = [
   { id: 'zomeravond', label: 'Zomeravond', desc: 'Jurk of hemd, een sjaal en een ketting voor een lange avond', pieces: ['jurk.mint', 'strandsjaal.geel', 'ketting.mosterd', 'instappers.cognac'] },
   { id: 'tuindag', label: 'Tuindag', desc: 'Zomerhemd, bermuda en tuinhandschoenen. De buren kijken mee', pieces: ['zomerhemd.olijf', 'bermuda.kaki', 'tuinhandschoen.groen', 'laarzen.donkerbruin', 'platpet.kaki'] },
 ];
-LOOKS.push(...OUTFIT_LOOKS);
+LOOKS.push(...OUTFIT_LOOKS, ...CAT_LOOKS);
 export const LOOK_BY_ID = Object.fromEntries(LOOKS.map((s) => [s.id, s]));
 
 // Winkelregels: hoeveel stukken een winkel tegelijk toont, hoe vaak het aanbod wisselt, welke afdeling in welke soort winkel.

@@ -8,7 +8,6 @@ const THREE = await import('three');
 const M = await import('../game/js/modularpeople.js');
 const C = await import('../game/js/clothing.js');
 const H = await import('../game/js/haarkleur.js');
-const G3 = await import('./lib/kleding_galerij3d.mjs');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -49,12 +48,4 @@ for (const variant of ['male', 'female']) {
 { const x = colors(build('female', heads('female')[0][1], 0x7a3b22)), y = colors(build('female', heads('female')[0][1], 0x7a3b22)); ok(x.every((v, i) => v === y[i]), 'deterministisch'); }
 // de interface
 { const r = H.kleurVanHaar('kort', 'koper'); ok(r.haar === 0xa8481f && r.wenkbrauw === 0x863a19, 'kleurVanHaar'); ok(H.kleurVanHaar('x', 'onbekend') === null, 'onbekende kleur'); }
-// de galerij: kiezer in de pagina en gevlagde haarpunten in de basisfiguur
-{
-  const html = G3.galerij3dHtml();
-  ok(html.includes('data-a="haar"') && html.includes('HAIR_FLAG'), 'haarkleurkiezer in de pagina');
-  const data = G3.galerij3dData(), fig = data.outfits[0].figuren.male, g = data.geos[fig.base];
-  ok(g.pal.some((h) => h & 0x1000000), 'de basisfiguur heeft haarpunten met een vlag in het palet');
-  ok(data.haar.length >= 12, 'palet van de kiezer');
-}
 console.log(`kleding_haar_test: ${n} controles groen`);
