@@ -170,10 +170,10 @@ export function hideSpec(pieces) {
       const end = typeof prm.sleeve === 'number' ? prm.sleeve : SLEEVE_F[prm.sleeve ?? 'lang'] ?? 0;
       if (end) spec.arm = Math.max(spec.arm, end - 0.08);
     } else if (model === 'broek') {
-      k.push([-0.07, (prm.waist ?? 0.2) - 0.06]);
+      k.push([-0.02, (prm.waist ?? 0.2) - 0.06]);
       const end = typeof prm.len === 'number' ? prm.len : LEG_F[prm.len ?? 'lang'] ?? 0;
       if (end) spec.leg = Math.max(spec.leg, end - 0.08);
-    } else if (model === 'schoen') spec.feet = true;
+    }   // voeten: de schil van een schoen sluit niet overal om de huidvoet (teen, zijkant), dus de voet blijft altijd staan
   }
   const merged = k.filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]).reduce((out, r) => { const l = out[out.length - 1]; if (l && r[0] <= l[1] + 1e-6) l[1] = Math.max(l[1], r[1]); else out.push(r.slice()); return out; }, []);
   spec.k = merged;

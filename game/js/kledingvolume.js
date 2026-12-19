@@ -790,7 +790,7 @@ function baseBody(ctx, p, level) {
   // de zone-grenzen zijn dubbele ringen: de strook ertussen heeft hoogte 0 en de kleur springt
   // bedekt: een strook tussen twee ringen blijft weg als beide ringen binnen een bedekt hoogtebereik liggen (minstens 3 cm van de rand van het kledingstuk, zie hideSpec)
   const ys = dense.map((d) => d[0]), covered = (y0, y1) => !!hide && (hide.k || []).some(([a, b]) => y0 >= F.at(a) - 1e-6 && y1 <= F.at(b) + 1e-6);
-  tube(B, rings, null, { capBottom: !hide, skip: (k) => covered(Math.min(ys[k], ys[k + 1]), Math.max(ys[k], ys[k + 1])) });
+  tube(B, rings, null, { capBottom: true, skip: (k) => covered(Math.min(ys[k], ys[k + 1]), Math.max(ys[k], ys[k + 1])) });
   // de hals (het pack houdt alleen de huid van de hals zelf): een koker van de schouders tot onder de kin, zodat een kraag er altijd omheen ligt
   { const nb = spineBone(F, F.yN), nr = [F.yN - 0.035, F.yN + 0.02, F.yN + 0.07].map((y) => neckStation(ctx, F, Math.min(n, 10), y));
     tube(B, nr.map((st) => ({ pts: ringPts(st, -0.006), c: st.c, color: skin, bone: nb }))); }
@@ -814,7 +814,7 @@ function baseBody(ctx, p, level) {
       const cov = hemF > 0 && (s.f < hemF - 1e-6 || (Math.abs(s.f - hemF) < 1e-6 && k === sl.findIndex((x) => Math.abs(x.f - hemF) < 1e-6)));
       return { pts: ringPts(s, cov ? -0.004 : -INSET), c: s.c, color: cov ? hemCol : skin, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint), hidden: false };
     });
-    tube(B, list, null, { skip: (k) => hide && hide.leg && sl[k].f >= 0.24 && sl[k + 1].f <= hide.leg && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
+    tube(B, list, null, { skip: (k) => hide && hide.leg && sl[k].f >= 0.2 && sl[k + 1].f <= hide.leg && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // voeten: een lage huidkleurige schil (de schoen komt erbovenop)
   const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), r = []; for (let k = 0; k < a.length; k += 3 * st) r.push(a[k], a[k + 1], a[k + 2]); return r; };

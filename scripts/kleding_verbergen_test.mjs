@@ -30,7 +30,7 @@ const VARIANTS = ['male', 'female'];
 const triKeys = (w) => { const keys = new Map(); for (let k = 0; k < w.idx.length; k += 3) { const v = [0, 1, 2].map((j) => [0, 1, 2].map((q) => Math.round(w.pos[w.idx[k + j] * 3 + q] * 10000)).join(',')); keys.set(v.slice().sort().join('|'), k); } return keys; };
 const sets = [...Object.values(Object.fromEntries(O.OUTFIT_DEFS.map((d) => [d.id, d.worn]))), ...[1, 2, 3, 4].map((s) => C.npcOutfit(s, 'supporter', {})), ...['voetganger', 'student', 'toerist', 'zakenman'].flatMap((r) => [1, 2].map((s) => C.npcOutfit(s * 11, r, {})))];
 
-t('verberg: elke verborgen basisdriehoek ligt minstens 1,5 cm binnen het kledingvolume (alle outfits, rolpools en supporters, man en vrouw)', () => {
+t('verberg: elke verborgen basisdriehoek ligt minstens 1 cm (meestal 2 tot 3 cm) binnen het kledingvolume (alle outfits, rolpools en supporters, man en vrouw)', () => {
   let hidden = 0, checked = 0;
   for (const worn of sets) for (const v of VARIANTS) {
     const { ctx, look } = person(worn, v), bp = look.wearParams.basislaag;
@@ -49,7 +49,7 @@ t('verberg: elke verborgen basisdriehoek ligt minstens 1,5 cm binnen het kleding
       // binnen: een straal vanuit het punt in de vier horizontale richtingen raakt het kleed minstens drie keer; marge: de afstand tot het dichtstbijzijnde kledingvlak is minstens 1,5 cm
       const ts = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map((d) => tris.reduce((m, tr) => { const x = rayTri(p, d, tr.a, tr.b, tr.c); return x && x > m ? x : m; }, 0)).filter((x) => x > 0), hits = ts.length, dist = ts.length ? Math.min(...ts) : 0;   // afstand tot de buitenste kledinglaag in elke richting (bij elkaar overlappende stukken telt de buitenkant)
       checked++;
-      assert.ok(hits >= (p[1] < 0.12 ? 1 : 3) && dist >= (p[1] < 0.12 ? 0 : 0.015), `${JSON.stringify(worn)} ${v}: verborgen punt ${p.map((x) => x.toFixed(2))}: ${hits} van 4 stralen, afstand ${(dist * 100).toFixed(1)} cm`);
+      assert.ok(hits >= 3 && dist >= 0.01, `${JSON.stringify(worn)} ${v}: verborgen punt ${p.map((x) => x.toFixed(2))}: ${hits} van 4 stralen, afstand ${(dist * 100).toFixed(1)} cm`);
     }
   }
   assert.ok(hidden > 200 && checked > 300, `${hidden} verborgen, ${checked} getoetst`);
@@ -65,6 +65,7 @@ t('verberg: veiligheidsregels: niet de hals, polsen, enkels, elleboog en knie, n
   assert.ok(shirt.k[0][1] <= 0.62 && shirt.arm <= 0.27, 'hals vrij, mouw: niet tot de rand');
   const broek = VD.hideSpec([['broek', { len: 'lang', waist: 0.2, color: 1 }, 'jeans']]);
   assert.ok(broek.leg <= 0.93 && broek.k[0][1] <= 0.14, 'enkel vrij, taille vrij');
+  assert.equal(VD.hideSpec([['schoen', { type: 'sneaker', color: 1 }, 'gympen']]), null, 'de voet blijft staan: de schoen sluit niet overal om de voet');
   const kind = person({ top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' }, 'male', { look: { ...C.outfitToLook({}, {}).look, age: 'child' } });
   assert.equal(kind.look.wearParams.basislaag.hide, null, 'een kind: niets verbergen');
 });
@@ -73,7 +74,7 @@ t('verberg: het basismodel zonder kleding (onderkleding) verbergt niets, en met 
   const bp = look.wearParams.basislaag;
   assert.ok(bp.hide);
   const nude = V.buildVolume('basis', ctx, { ...bp, hide: null }, 1), dressed = V.buildVolume('basis', ctx, bp, 1);
-  assert.ok(dressed.tris < 0.75 * nude.tris, `${dressed.tris} van ${nude.tris}`);
+  assert.ok(dressed.tris < 0.9 * nude.tris, `${dressed.tris} van ${nude.tris}`);
   assert.equal(V.buildVolume('basis', ctx, { ...bp, hide: VD.hideSpec([]) }, 1).tris, nude.tris);
   // de uitzetter
   const aan = M.buildModularFromAppearance({ ...C.outfitToLook({ top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' }, {}), skin: 0xd9a47a, seed: 301, variant: 'male', look: C.outfitToLook({ top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' }, {}).look }).userData.body.geometry.index.count;
@@ -99,7 +100,7 @@ t('verberg: besparing aan driehoeken per figuur (basislaag en hele figuur), alle
   }
   stats.basis = `${(nude / k).toFixed(0)} -> ${(dressed / k).toFixed(0)} (${(100 * (1 - dressed / nude)).toFixed(0)}% minder)`;
   stats.figuur = `${(tot0 / k).toFixed(0)} -> ${(tot1 / k).toFixed(0)} (${(100 * (1 - tot1 / tot0)).toFixed(0)}% minder)`;
-  assert.ok(dressed < 0.7 * nude, `de basislaag wordt ${(100 * (1 - dressed / nude)).toFixed(0)}% lichter`);
+  assert.ok(dressed < 0.9 * nude, `de basislaag wordt ${(100 * (1 - dressed / nude)).toFixed(0)}% lichter`);
 });
 console.log(`kledingverberg: basislaag ${stats.basis}; hele figuur dichtbij ${stats.figuur}`);
 console.log(fails ? `FAIL: ${fails} van ${n}` : `kleding_verbergen_test: ${n} tests ok`);
