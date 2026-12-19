@@ -9,8 +9,8 @@
 
 | Modelsoort | Voor deze tak | Nu |
 |---|---|---|
-| Landmarks | mesh-LOD's (tak `landmarks-aaa-23-11`) | ongewijzigd, niet in dit register |
-| Gebouwen | detail tot de detailring, daarna de verre laag (`farlod.js`), harde wissel | dither-overgang op het gebouwmiddelpunt in beide lagen (`buildingfade.js`, zie 2) |
+| Landmarks | mesh-LOD's (tak `landmarks-aaa-23-11`) | ongewijzigd; sinds 19-12 in het register als `landmark`, `hero`, `kit` en `building5000` (zie [LOD-DEKKING-19-12.md](LOD-DEKKING-19-12.md)) |
+| Gebouwen | detail tot de detailring, daarna de verre laag (`farlod.js`), harde wissel | dither-overgang op het gebouwmiddelpunt in beide lagen (`buildingfade.js`, zie 2) ; sinds 19-12 vier niveaus (N0 detail, N1 massa met dak, N2 blok, N3 HLOD), zie [LOD-GEBOUWEN.md](LOD-GEBOUWEN.md) |
 | Straatmeubilair | één InstancedMesh per soort, eigen tekenafstand | `makeLodInstanced`: LOD-niveaus per soort, dither-crossfade, `prop` (klein, weg op 150 m) of `propfar` (vangrails, schermen, portalen: eigen tekenafstand tot 700 m) |
 | Bomen | hele boom tot de nabije straal, daarna een kroon (80 driehoeken), niets voorbij 260 m | grove kroon voorbij 170 m (20 driehoeken), voorbij 260 m billboards (2 driehoeken, naar de camera, ronde kroon) voor de bossen en parken tot de zichtafstand (hoogstens 700 m, meeschalend met de stand); alle overgangen met dither (`treecrown`) |
 | Boten | geen | `makeLodObject` in `buildBoatMesh`: 2 lichtere niveaus per romp (per materiaalgroep: glas blijft glas), weg op 600 m |

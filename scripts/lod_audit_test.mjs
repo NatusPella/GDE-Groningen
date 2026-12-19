@@ -122,4 +122,27 @@ const tot = (L) => models.reduce((a, m) => a + (m.tris[Math.min(L, m.tris.length
 console.log(`LOD-audit: ${models.length} modellen; driehoeken LOD0 ${tot(0)}, LOD1 ${tot(1)}, LOD2 ${tot(2)}`);
 if (issues.length) { console.log(issues.join('\n')); }
 ok(issues.length === 0, `${issues.length} modellen zonder goede LOD's`);
+
+// --- 5. de regel voor alles in de wereld (19-12, docs/LOD-DEKKING-19-12.md) --------------------------------------------------------
+// Elk type dat massaal voorkomt of zwaarder is dan LOD_RULE.heavyTris heeft minstens LOD_RULE.minLevels niveaus; wat eronder blijft,
+// staat met reden en schatting in LOD_EXCEPTIONS. Een nieuw type onder de regel, of een uitzondering die niet meer nodig is, is rood.
+for (const [kind, k] of Object.entries(R.LOD_KINDS)) ok(k.lod.grenzen.length + 1 >= R.LOD_RULE.minLevels, `soort ${kind}: minstens ${R.LOD_RULE.minLevels} niveaus (${k.lod.grenzen.length + 1})`);
+const ruleIssues = R.lodRuleIssues();
+if (ruleIssues.length) console.log(ruleIssues.join('\n'));
+ok(ruleIssues.length === 0, `${ruleIssues.length} objecttypes onder de regel zonder gedocumenteerde uitzondering`);
+const ids = new Set(R.LOD_COVERAGE.map((e) => e.id));
+ok(ids.size === R.LOD_COVERAGE.length, 'elk type staat één keer in de inventaris');
+for (const e of R.LOD_COVERAGE) ok(e.kind === null || R.LOD_KINDS[e.kind], `${e.id}: soort ${e.kind} bestaat`);
+for (const [id, x] of Object.entries(R.LOD_EXCEPTIONS)) {
+  const e = R.LOD_COVERAGE.find((q) => q.id === id);
+  ok(e && R.ruleShortfall(e), `uitzondering ${id}: het type staat in de inventaris en valt echt onder de regel (anders weg uit de lijst)`);
+  ok(['S', 'M', 'L'].includes(x.kosten) && x.reden && x.reden.length > 20, `uitzondering ${id}: reden en schatting S/M/L`);
+}
+// ratel: de lijst mag alleen korter worden (19-12: 13 types, zie docs/LOD-DEKKING-19-12.md)
+ok(Object.keys(R.LOD_EXCEPTIONS).length <= 13, `de uitzonderingenlijst wordt niet langer (${Object.keys(R.LOD_EXCEPTIONS).length})`);
+// de inventaris klopt met wat hier gebouwd is
+const levelsOf = (pre) => Math.max(...models.filter((m) => m.name.startsWith(pre)).map((m) => m.tris.length));
+ok(levelsOf('furniture:fietszwart') === 3 && R.LOD_COVERAGE.find((e) => e.id === 'fiets-zwart').levels === 3, 'fiets-zwart: drie niveaus, zoals de inventaris zegt');
+ok(levelsOf('boot:kano') === 3 && R.LOD_COVERAGE.find((e) => e.id === 'kano').levels === 3, 'kano: drie niveaus, zoals de inventaris zegt');
+ok(levelsOf('boot:acht') === R.LOD_COVERAGE.find((e) => e.id === 'acht-skiff').levels, 'acht: zoveel niveaus als de inventaris zegt');
 console.log(`lod_audit_test: ${n} controles groen`);

@@ -9,7 +9,10 @@ import { perfOff } from './devflags.js';
 import { buildingLift, roadBaseAt } from './terrainlift.js';
 import { drawHub } from './multidraw3d.js';
 import { farBuildDist, createCooler, RING_KEEP_MAX } from './lodstable.js';
-import { GLSL_BAYER, GLSL_FAR_FRAG } from './buildingfade.js';
+import { GLSL_BAYER, GLSL_FAR_FRAG, GLSL_FAR_LEVEL_HEAD, GLSL_FAR_LEVEL_VERT, BUILDING_FADE_BAND } from './buildingfade.js';
+import { LOD_KINDS, buildingFarEdges } from './lodregistry.js';
+import { lodScale } from './lodkit3d.js';
+import { HLOD_MAX_ERR_PX } from './hlodblocks.js';
 import { FAR_WINDOW_GAIN, WINDOW_AREA } from './litpanes.js';
 
 // Far LOD layer: plain extruded buildings and flat ground (green, paths,
@@ -104,6 +107,9 @@ const shared = {
   uLodKeepN: { value: 0 },
   // de dither-overgang met de detailgebouwen (buildingfade.js): zoveel meter binnen de ring
   uLodBand: { value: 0 }, // scene3d.js zet hem elke frame: BUILDING_FADE_BAND met een verre laag, anders 0 (de harde wissel)
+  // de niveaus van de verre laag (docs/LOD-GEBOUWEN.md): de wissels N1->N2 en N2->N3 (m) en hun banden (buildingfade.js GLSL_FAR_LEVEL_VERT)
+  uBldLvl: { value: new THREE.Vector2(250, 600) },
+  uBldLvlBand: { value: new THREE.Vector2(0, 0) },
   // a streamed tile's flat water is only drawn beyond this radius (see waterStreamMaterial)
   uLodWaterR: { value: 3800 },
   uNightGlow: { value: 0 },
@@ -128,7 +134,8 @@ uniform float uLodBand;
 varying vec3 vFarW;
 varying float vFarSeed;
 varying vec2 vFarWall;
-varying float vFarFade;`)
+varying float vFarFade;
+${GLSL_FAR_LEVEL_HEAD}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
 vFarFade = 1.0;
 vFarW = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -143,7 +150,8 @@ if (lodDist <= uLodDetailR) {
     if (uLodBand <= 0.0 || lodHard > 0.5 || lodDist <= uLodDetailR - uLodBand) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
     else vFarFade = (lodDist - (uLodDetailR - uLodBand)) / uLodBand;
   }
-}`);
+}
+${GLSL_FAR_LEVEL_VERT}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform float uNightGlow, uLitFrac;
@@ -151,6 +159,7 @@ varying vec3 vFarW;
 varying float vFarSeed;
 varying vec2 vFarWall;
 varying float vFarFade;
+varying float vFarOut;
 ${GLSL_BAYER}`)
       .replace('void main() {', `void main() {
 ${GLSL_FAR_FRAG}`)
@@ -327,8 +336,15 @@ function packPolys(P) {
   for (const a of P.i) { ix.set(a, o); o += a.length; }
   return { p, ix, meta: Float64Array.from(P.meta) };
 }
+// N3 (docs/LOD-GEBOUWEN.md): een gebouw wordt zijn doos als de overvulling vanaf de wissel N2->N3 onder HLOD_MAX_ERR_PX blijft, op een
+// scherm van 1080 px hoog met 60 graden beeldhoek (de referentie van hlodblocks_test.mjs en de perfnorm)
+export const N3_FOCAL = 540 / Math.tan(Math.PI / 6);
+export const buildingLevelsOn = () => !perfOff('gebouwlod');
 function packJob(J) {
+  const levels = buildingLevelsOn() && J.b.length ? 1 : 0;
   return {
+    levels, roofs: levels ? Float64Array.from(J.roofs) : null,
+    n3Err: levels ? (HLOD_MAX_ERR_PX * buildingFarEdges(lodScale())[1]) / N3_FOCAL : 0,
     b: J.b.length ? Float64Array.from(J.b) : null, ring: Float64Array.from(J.ring), sp: Float32Array.from(J.sp), sc: Float32Array.from(J.sc),
     segs: J.segs.length ? Float64Array.from(J.segs) : null, green: packPolys(J.green), water: packPolys(J.water),
   };
@@ -349,12 +365,14 @@ function describeBuilding(J, b, lift) {
     const off = J.sp.length / 3;
     for (let i = 0; i < p.length; i++) { J.sp.push(p[i]); J.sc.push(c[i]); }
     J.b.push(1, p.length / 3, off, y0, 0, cx, cy, hard, 0, 0, 0, 0, 0, 0);
+    J.roofs.push(0, 0, 0);
     return;
   }
   const wall = rgb8(s.wallHex), roof = rgb8(s.roofHex);
   const off = J.ring.length;
   for (let i = 0; i < n; i++) J.ring.push(ring[i][0], ring[i][1]);
   J.b.push(0, n, off, y0, y0 + s.depth, cx, cy, hard, wall[0], wall[1], wall[2], roof[0], roof[1], roof[2]);
+  J.roofs.push(s.roofKind || 0, s.eave || 0, s.ridge || 0);
 }
 
 // (#524) De verre laag leest de rasters in plaats van de hele kaartarrays: zo blijft
@@ -490,7 +508,7 @@ export function createFarLOD(scene, map, opts) {
 
   function startJob(t) {
     t.job = {
-      phase: 0, i: 0, b: [], ring: [], sp: [], sc: [], segs: [], green: newPolys(), water: newPolys(), wait: false, res: null, gen: null,
+      phase: 0, i: 0, b: [], ring: [], roofs: [], sp: [], sc: [], segs: [], green: newPolys(), water: newPolys(), wait: false, res: null, gen: null,
     };
     queue.push(t);
   }
@@ -538,7 +556,7 @@ export function createFarLOD(scene, map, opts) {
         // the buffers: in the geometry worker (the tile waits there, the loop goes on with the next tile) or, without one or with
         // ?perfoff=werkerbouw, in steps on this thread inside the same deadline as before
         const input = packJob(J);
-        J.b = J.ring = J.sp = J.sc = J.segs = J.green = J.water = null;
+        J.b = J.ring = J.roofs = J.sp = J.sc = J.segs = J.green = J.water = null;
         if (geoWorkerActive() && !perfOff('werkerbouw')) {
           J.wait = true; J.phase = 5;
           runGeo('farTile', input, (res) => { if (t.job === J) { J.res = res; J.wait = false; } }, Math.max(0, 1 - (t.dist || 0) / 800));
@@ -561,19 +579,22 @@ export function createFarLOD(scene, map, opts) {
     if (t.oldMeshes) { dropMeshes(t.oldMeshes); t.oldMeshes = null; }
     t.meshes = [];
     t.pooled = !perfOff('pool');
-    for (const name of ['building', 'green', 'path', 'road', 'water']) {
+    for (const name of ['building', 'building1', 'building2', 'building3', 'green', 'path', 'road', 'water']) {
       const geo = geometryFromPlain(res[name]);
       if (!geo) continue;
-      const mat = MATS[t.stream && name === 'green' ? 'greenNear' : t.stream && name === 'water' ? 'waterStream' : name];
+      // de niveaus van de gebouwen (docs/LOD-GEBOUWEN.md): hetzelfde materiaal, dus dezelfde pool en dezelfde multidraw; lvl kiest per tegel welke cellen meedoen
+      const lvl = name.startsWith('building') ? +name.slice(8) || 0 : 0;
+      const mat = MATS[t.stream && name === 'green' ? 'greenNear' : t.stream && name === 'water' ? 'waterStream' : lvl ? 'building' : name];
       if (t.pooled) {
         // one cell of the multi-draw pool (multidraw3d.js) instead of a mesh of its own; `visible` follows the distance as before
         const handle = drawHub.add(mat, false, geo, false);
-        t.meshes.push({ handle, userData: { tris: geo.index.count / 3 }, vis: true, set visible(v) { if (v !== this.vis) { this.vis = v; drawHub.setVisible(this.handle, v); } }, get visible() { return this.vis; } });
+        t.meshes.push({ handle, userData: { tris: geo.index.count / 3, lvl }, vis: true, set visible(v) { if (v !== this.vis) { this.vis = v; drawHub.setVisible(this.handle, v); } }, get visible() { return this.vis; } });
         continue;
       }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.matrixAutoUpdate = false;
       mesh.userData.tris = geo.index.count / 3;
+      mesh.userData.lvl = lvl;
       root.add(mesh);
       t.meshes.push(mesh);
     }
@@ -645,6 +666,14 @@ export function createFarLOD(scene, map, opts) {
     baseBuild = null;
   }
 
+  // de verste hoek van een tegel, en of een niveaucel in [d, dFar] (+ marge) iets kan tonen
+  function rectFar(t, px, py) { return Math.hypot(Math.max(Math.abs(t.x0 - px), Math.abs(t.x1 - px)), Math.max(Math.abs(t.y0 - py), Math.abs(t.y1 - py))); }
+  const LEVEL_SLACK = 30;
+  function levelCellOn(lvl, d, dFar) {
+    if (lvl === 1) return d < shared.uBldLvl.value.x + shared.uBldLvlBand.value.x / 2 + LEVEL_SLACK;
+    if (lvl === 3) return dFar > shared.uBldLvl.value.y - shared.uBldLvlBand.value.y / 2 - LEVEL_SLACK;
+    return true;
+  }
   function rectDist(t, px, py) {
     const dx = Math.max(t.x0 - px, 0, px - t.x1), dy = Math.max(t.y0 - py, 0, py - t.y1);
     return Math.hypot(dx, dy);
@@ -671,6 +700,11 @@ export function createFarLOD(scene, map, opts) {
     shared.uLodPlayer.value.set(px, py);
     shared.uLodDetailR.value = detailR;
     shared.uLodInnerR.value = detailR - 8;
+    // de wissels van de niveaus bij deze stand, en hun banden: open zolang de ringband open is (stilstaand de harde wissel, buildingfade.js)
+    const [e1, e2] = buildingFarEdges(lodScale(), detailR);
+    const open = Math.min(1, Math.max(0, shared.uLodBand.value / BUILDING_FADE_BAND)) * LOD_KINDS.building.lod.band;
+    shared.uBldLvl.value.set(e1, e2);
+    shared.uBldLvlBand.value.set(open, open);
     const keep = extra && extra.keep ? extra.keep : null, keepN = keep ? Math.min(RING_KEEP_MAX, keep.length) : 0;
     for (let i = 0; i < keepN; i++) shared.uLodKeep.value[i].set(keep[i][0], keep[i][1]);
     shared.uLodKeepN.value = keepN;
@@ -739,9 +773,12 @@ export function createFarLOD(scene, map, opts) {
       if (t.meshes) {
         const vis = d < visibleDist;
         stats.tiles++;
+        const dFar = vis ? rectFar(t, px, py) : 0;
         for (const m of t.meshes) {
-          m.visible = vis;
-          if (vis) stats.triangles += m.userData.tris;
+          // een niveaucel doet alleen mee als een gebouw van de tegel in zijn venster kan liggen (de shader kiest per gebouw)
+          const on = vis && levelCellOn(m.userData.lvl, d, dFar);
+          m.visible = on;
+          if (on) stats.triangles += m.userData.tris;
         }
         if (vis) stats.visible++;
       }
