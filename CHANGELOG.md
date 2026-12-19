@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuwe kleding: badkleding (zwembroek, badpak, bikini, handdoek, teenslippers), zomerse schoenen en schoenen met hakken van 2 tot 12 cm, een studentenset, kleding voor bejaarden en sportkleding, met merkloze parodiemerken en grappige slogans.
+- Voorbijgangers dragen bij Samen spelen voor iedereen dezelfde kleding.
+- Het basismodel mist geen buik en bovenbenen meer als je alles uitdoet, en laarzen passen op de voet.
+
 - Mensen hebben vier niveaus van detail (dichtbij, nabij, midden en ver): op afstand wordt een figuur een eenvoudig blokfiguur in de kleuren van zijn kleding, en de verre menigte is lichter.
 - Schoenen hebben een afgeronde neus in plaats van een vlakke wand.
 
