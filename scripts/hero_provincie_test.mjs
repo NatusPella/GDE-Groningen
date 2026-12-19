@@ -159,5 +159,17 @@ if (!only) {
   globalThis.window.__perfOffDyn = new Set();
   Lay.dropHeroProvincie(scene);
 }
+// 5. de tabel met plaatsen klopt met de kaartdata (alleen met de caches), de galerij en het document kloppen met de modellen
+if (!only) {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const run = (f, args = []) => spawnSync(process.execPath, [fileURLToPath(new URL(`./${f}`, import.meta.url)), ...args], { encoding: 'utf8' });
+  const sites = run('hero_provincie_sites.mjs', ['--check']);
+  ok(sites.status === 0 || /SKIP/.test(sites.stdout), 'plaatsen: de tabel klopt met de kaartdata (node scripts/hero_provincie_sites.mjs)', (sites.stdout || '').trim().slice(0, 120));
+  const gal = run('hero_provincie_galerij.mjs', ['--check']);
+  ok(gal.status === 0, 'galerij: docs/hero-provincie.html klopt met de modellen (node scripts/hero_provincie_galerij.mjs)', (gal.stdout || '').trim());
+  const doc = run('hero_provincie_doc.mjs', ['--check']);
+  ok(doc.status === 0, 'doc: de tabel in docs/LANDMARKS-HERO-PROVINCIE.md klopt met de modellen (node scripts/hero_provincie_doc.mjs)', (doc.stdout || '').trim());
+}
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
