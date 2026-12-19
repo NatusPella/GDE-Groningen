@@ -74,5 +74,7 @@ is daarom niet direct te vergelijken.)
   meubels per bouwperiode. Winkels krijgen achterin een magazijn en een personeelsruimte, cafés en restaurants een keuken en toiletten,
   gemeentehuis, politiebureau, apotheek, brandweer, bibliotheek en sportschool hun achterkamers. Winkels, horeca en publieke gebouwen
   hebben openingstijden (een opdracht of bijbaan houdt zijn pand altijd open). Dat verandert de dekking niet, wel wat je binnen ziet.
-- **Flats:** een appartementencomplex heeft een portiek met de woning op de begane grond. De kamerplanner kan een trappenhuis en een lift
-  aan de gang leggen (getest), maar het spel bouwt nog geen verdiepingen van een flat: dat blijft open (#1556).
+- **Flats (#1556):** een appartementencomplex (`apartments`, 95,5% betreedbaar) heeft een portiek met de woning op de begane grond.
+  Vanaf drie lagen staat er in de portiek een lift en kun je naar boven: elke verdieping is een gang met de lift, het trappenhuis en de
+  voordeuren met nummer en naambordje (`interiorflat.js`). In de test (74 complexen van 2 tot 13 lagen) kregen er 65 een lift; de rest
+  heeft twee lagen of een portiek smaller dan 4,2 m. De appartementen zelf blijven dicht: aanbellen geeft een reactie van de bewoner.
