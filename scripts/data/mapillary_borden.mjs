@@ -1,7 +1,7 @@
 // Haalt de echte posities van verkeersborden en straatmeubilair uit Mapillary (map_features) en schrijft de afgeleide bestanden
 //   game/data/mapillary_borden.json.gz en game/data/mapillary_meubilair.json.gz   (alleen ONTWIKKELING; docs/ECHTE-DATA-STRAATBEELD.md)
 // Het token komt alleen uit scripts/lib/mapillary_token.mjs en staat nooit in uitvoer.
-//   node scripts/data/mapillary_borden.mjs --gebied=stad|kommen|provincie|<w,s,e,n> [--stap=0.01] [--max=<vakken>] [--cache=data/cache/mapillary]
+//   node scripts/data/mapillary_borden.mjs --gebied=stad|kommen|provincie|<w,s,e,n> (het resultaat bevat alle vakken in de cache) [--stap=0.01] [--max=<vakken>] [--cache=data/cache/mapillary]
 //        [--jaren=5] [--rapport] [--bouw-alleen]
 // Hervatbaar: elk vak komt in <cache>/mf/<w>_<s>.json; een vak dat er al staat wordt overgeslagen. --bouw-alleen leest alleen de cache.
 import fs from 'node:fs';
@@ -69,7 +69,8 @@ async function main() {
   }
   if (client) console.log(`verzoeken gedaan: ${client.requests} (vaste limiet 2 per seconde; x-app-usage ${client.usage})`);
   const raw = [];
-  for (const c of cells) { const f = path.join(dirMf, c[0] + '_' + c[1] + '.json'); if (fs.existsSync(f)) raw.push(...JSON.parse(fs.readFileSync(f, 'utf8'))); }
+  // alle vakken in de cache (ook die van eerdere gebieden): het resultaat groeit mee met elke ronde
+  for (const fn of fs.readdirSync(dirMf).sort()) if (fn.endsWith('.json')) raw.push(...JSON.parse(fs.readFileSync(path.join(dirMf, fn), 'utf8')));
   const now = new Date(), nowMonths = (now.getUTCFullYear() - 2000) * 12 + now.getUTCMonth();
   const out = buildOutputs(raw, { nowMonths, years: Number(arg('jaren', 5)) });
   if (flag('rapport')) {
