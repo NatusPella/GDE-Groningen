@@ -3,7 +3,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, column, balustrade, 
 // Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows
 // with pediments, a central portico of six columns with a tympanum and a flight of steps, a balustrade along the roofline, a
 // hipped slate roof and a central cupola.
-export const STADHUIS = { id: 'stadhuis', realH: 24 };
+export const STADHUIS = { id: 'stadhuis', realH: 26.9 };
 
 export function* buildStadhuis(B, P) {
   const hx = P.len / 2, hz = P.wid / 2, k = P.h / 24;

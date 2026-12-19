@@ -3,8 +3,8 @@ import { HC, G_PLAIN, G_METAL, rectBoxSteps, column, balustrade, cornice, band, 
 // Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of
 // columns, a tympanum and steps, tall round-headed windows, a balustrade along the roofline and a hipped roof; the theatre adds a
 // tall stage house behind the auditorium. Long axis along x, the front to the south (+z).
-export const KORENBEURS = { id: 'korenbeurs', realH: 16 };
-export const STADSSCHOUWBURG = { id: 'stadsschouwburg', realH: 22 };
+export const KORENBEURS = { id: 'korenbeurs', realH: 16.6 };
+export const STADSSCHOUWBURG = { id: 'stadsschouwburg', realH: 28.8 };
 
 function* hall(B, P, { floors, stage, cols }) {
   const hx = P.len / 2, hz = P.wid / 2, k = P.h / (stage ? 22 : 16);

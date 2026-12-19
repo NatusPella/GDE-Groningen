@@ -3,7 +3,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, windowWall, rectBox, wallFrame, windowPa
 // Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal
 // apse, tall pointed windows with mullions between stepped buttresses, a copper spirelet (flèche) over the crossing, and the west
 // front with a big pointed window. The tower is the Martinitoren next door (not part of this model).
-export const MARTINIKERK = { id: 'martinikerk', realH: 40 };
+export const MARTINIKERK = { id: 'martinikerk', realH: 36.2 };
 
 const at2 = (F, a, d) => [F.o[0] + F.u[0] * a + F.n[0] * d, F.o[2] + F.u[2] * a + F.n[2] * d];
 export function buttresses(B, F, y0, y1, span, d = 0.9, color = HC.brick) {

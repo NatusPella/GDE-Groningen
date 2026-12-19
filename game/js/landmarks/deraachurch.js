@@ -3,10 +3,10 @@ import { buttresses, tracery, sideWall } from './martinichurch.js';
 
 // Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets
 // and a slender spire; the nave is a hall with tall pointed windows between buttresses; a lower choir to the east.
-export const DERAAKERK = { id: 'deraakerk', realH: 58 };
+export const DERAAKERK = { id: 'deraakerk', realH: 72.8 };
 
 export function* buildDerAaKerk(B, P) {
-  const L = P.len, W = P.wid, k = P.h / 58;
+  const L = P.len, W = P.wid, k = P.h / DERAAKERK.realH; // the nave and tower stages as before, the spire up to the 3D BAG top
   const tw = Math.min(W * 0.34, 13), tx = -L / 2 + tw / 2;
   const Wn = W * 0.88, eave = 14 * k;
   const nx0 = -L / 2 + tw, nx1 = L / 2 - W * 0.12;

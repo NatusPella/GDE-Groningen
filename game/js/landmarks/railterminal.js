@@ -3,7 +3,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, windowPane, stepGabl
 // Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two
 // corner towers with slate spires, a clock in the gable and a glass-and-steel canopy over the forecourt. No operator logo: the
 // sign carries an invented operator name (Noordrail; as a plain board, text is not drawn). Long axis along x.
-export const HOOFDSTATION = { id: 'hoofdstation', realH: 26, sign: 'Noordrail' };
+export const HOOFDSTATION = { id: 'hoofdstation', realH: 32, sign: 'Noordrail' };
 
 export function* buildHoofdstation(B, P) {
   const hx = P.len / 2, hz = P.wid / 2, k = P.h / 26;

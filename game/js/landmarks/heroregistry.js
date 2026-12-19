@@ -1,3 +1,4 @@
+import { fitPlan } from './herooutline.js';
 import { farBlock, HC, G_BRICK, G_PLAIN, G_METAL } from './herokit.js';
 import { MARTINITOREN, buildMartinitoren } from './martinitoren.js';
 import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.js';
@@ -13,7 +14,7 @@ import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraachurch.js';
 import { PRINSENHOF, buildPrinsenhof, farPrinsenhof, prinsenhofOutline } from './prinsenhof.js';
 import { PROVINCIEHUIS, PROVINCIEHUIS_NIEUWBOUW, buildProvinciehuis, farProvinciehuis, buildNieuwbouw, farNieuwbouw, provinciehuisOutline, nieuwbouwOutline } from './provincehouse.js';
 import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
-import { WAREHOUSE, buildWarehouse, farWarehouse } from './warehouse.js';
+import { WAREHOUSE, WAREHOUSE_FRIESLAND, buildWarehouse, farWarehouse } from './warehouse.js';
 import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farTheatre } from './theatre.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
@@ -35,8 +36,8 @@ const E = (m, key, build, far, extra = {}) => ({ id: m.id, keys: [].concat(key),
 export const HERO_ENTRIES = [
   E(MARTINITOREN, 'Martinitoren', buildMartinitoren, farTower, { reach: 1.6 }),
   E(MARTINIKERK, 'Martinikerk', buildMartinikerk, farMartinikerk, { reach: 1.4, tri1: [1200, 6500] }),
-  E(GOUDKANTOOR, 'Goudkantoor', buildGoudkantoor, farGoudkantoor, { tri0: [6000, 60000], tri1: [1200, 6500] }),
-  E(STADHUIS, 'Stadhuis', buildStadhuis, farStadhuis, { tri0: [6000, 60000], tri1: [1200, 6500] }),
+  E(GOUDKANTOOR, 'Goudkantoor', fitPlan(buildGoudkantoor), farGoudkantoor, { tri0: [6000, 60000], tri1: [1200, 6500] }),
+  E(STADHUIS, 'Stadhuis', fitPlan(buildStadhuis), farStadhuis, { tri0: [6000, 60000], tri1: [1200, 6500] }),
   E(HOOFDSTATION, 'Hoofdstation Groningen', buildHoofdstation, farHoofdstation, { reach: 1.4 }),
   E(EUROBORG, 'Euroborg', buildEuroborg, farEuroborg, { reach: 1.3, tri1: [800, 6500], open: euroborgOpen }),
   E(MUSEUM, 'Groninger Museum', buildMuseum, farMuseum, { reach: 1.3, tri1: [1200, 6500] }),
@@ -47,7 +48,9 @@ export const HERO_ENTRIES = [
   E(PROVINCIEHUIS, 'Provinciehuis', buildProvinciehuis, farProvinciehuis, { reach: 1.2, outline: provinciehuisOutline, ownSilhouette: true }),
   // the 1995 building behind the old house carries the same name: no key of its own, its footprint row picks it (heroEntryFor)
   E(PROVINCIEHUIS_NIEUWBOUW, [], buildNieuwbouw, farNieuwbouw, { reach: 1.2, outline: nieuwbouwOutline, ownSilhouette: true }),
-  E(WAREHOUSE, ['Pakhuis Overijssel', 'Pakhuis Friesland'], buildWarehouse, farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
+  E(WAREHOUSE, 'Pakhuis Overijssel', fitPlan(buildWarehouse), farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
+  // the same warehouse model, 2 m taller (3D BAG): its own entry, so each pakhuis has its real height
+  E(WAREHOUSE_FRIESLAND, 'Pakhuis Friesland', fitPlan(buildWarehouse), farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
   E(KORENBEURS, 'Korenbeurs', buildKorenbeurs, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500] }),

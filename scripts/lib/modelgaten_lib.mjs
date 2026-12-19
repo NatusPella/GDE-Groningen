@@ -319,15 +319,17 @@ export function concat(list) {
 // --- vorm: Jaccard van het bovenaanzicht van een model tegen een omtrek -------------------------------------------------------------
 const inPoly = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const a = R[i], b = R[j]; if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 // het bovenaanzicht: elke cel (cell m) waarboven een vlak ligt hoger dan minH (een straal van boven raakt iets boven minH)
+// ring: een omtrek, of een lijst omtrekken (een complex van panden: de vereniging telt)
 export function planJaccard(P, ring, { cell = 0.5, minH = 1.0 } = {}) {
   const bvh = makeBVH(P);
+  const rings = Array.isArray(ring[0][0]) ? ring : [ring];
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-  for (const p of ring) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+  for (const r of rings) for (const p of r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
   for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); }
   let inter = 0, uni = 0, onlyModel = 0, onlyRing = 0;
   for (let x = x0 + cell / 2; x < x1; x += cell) for (let z = z0 + cell / 2; z < z1; z += cell) {
     const r = rayHit(bvh, [x, 1e4, z], [0, -1, 0]);
-    const m = !!(r && 1e4 - r.t > minH), f = inPoly(ring, x, z);
+    const m = !!(r && 1e4 - r.t > minH), f = rings.some((q) => inPoly(q, x, z));
     if (m && f) inter++;
     if (m || f) uni++;
     if (m && !f) onlyModel++;

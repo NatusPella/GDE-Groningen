@@ -129,7 +129,7 @@ export function* roofOn(B, R, eave, { over = 0.5, inset = 6, pitch = 1.2, color 
   let top = eave;
   let work = 0;
   for (const [ia, ib, ic] of tris) {
-    if ((work += n * n) > 900) { work = 0; yield; } // a slice stays small on the big plans
+    if ((work += n * n) > 500) { work = 0; yield; } // a slice stays small on the big plans
     const A = base[ia], Bp = base[ib], C = base[ic];
     const pt = (i, j) => [A[0] + ((Bp[0] - A[0]) * i + (C[0] - A[0]) * j) / n, A[1] + ((Bp[1] - A[1]) * i + (C[1] - A[1]) * j) / n];
     const V = new Map();
@@ -139,16 +139,18 @@ export function* roofOn(B, R, eave, { over = 0.5, inset = 6, pitch = 1.2, color 
       if (i + j < n - 1) T.push([v(i + 1, j), v(i, j + 1), v(i + 1, j + 1)]);
     }
   }
-  // the flat underside on the same boundary points (every edge in n pieces)
-  const ring = [];
-  for (let i = 0; i < base.length; i++) { const a = base[i], b = base[(i + 1) % base.length]; for (let k = 0; k < n; k++) ring.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }
-  // a fascia 0.15 m deep under the eave line, so the underside never meets the roof face
+  // a fascia 0.15 m deep under the eave line, so the underside never meets the roof face: per edge a fan from its lower corner
+  // up to the n points of the roof edge, so the flat underside keeps the plain outline (a short triangulation)
+  yield;
   const yb = eave - 0.15;
-  const { tris: tb } = triangulate2(ring);
-  for (const [i, j, k] of tb) T.push([[ring[i][0], yb, ring[i][1]], [ring[j][0], yb, ring[j][1]], [ring[k][0], yb, ring[k][1]]]);
-  for (let i = 0; i < ring.length; i++) {
-    const j = (i + 1) % ring.length, a = ring[i], b = ring[j];
-    T.push([[b[0], yb, b[1]], [a[0], yb, a[1]], [a[0], eave, a[1]]], [[b[0], yb, b[1]], [a[0], eave, a[1]], [b[0], eave, b[1]]]);
+  const { tris: tb } = triangulate2(base);
+  for (const [i, j, k] of tb) T.push([[base[i][0], yb, base[i][1]], [base[j][0], yb, base[j][1]], [base[k][0], yb, base[k][1]]]);
+  for (let i = 0; i < base.length; i++) {
+    const a = base[i], b = base[(i + 1) % base.length];
+    const ab = [a[0], yb, a[1]], bb = [b[0], yb, b[1]];
+    const t = (k) => [a[0] + ((b[0] - a[0]) * k) / n, eave, a[1] + ((b[1] - a[1]) * k) / n];
+    for (let k = 0; k < n; k++) T.push([ab, t(k), t(k + 1)]);
+    T.push([ab, t(n), bb]);
   }
   B._solid(T, B._rgb(color, base[0][0] * 1.3 + eave * 2.1 + base[0][1], 0.04), g);
   return { top, ring: base };
@@ -208,3 +210,38 @@ export function deepestPoint(R) {
 // distance from a point to the ring's edge
 export function edgeDistance(R, x, z) { let d = Infinity; for (let i = 0; i < R.length; i++) d = Math.min(d, segDist([x, z], R[i], R[(i + 1) % R.length])); return d; }
 export { G_BRICK };
+
+// The BAG outline of a building is its plan seen from above (bovenaanzicht), cornices and roof overhangs included. A model drawn
+// on the rectangle (walls on the edge, a cornice and an eave beyond it) is larger than the pand; fitPlan shrinks such a model in
+// plan, after it is built, until its mass above minY fits the rectangle (len x wid). The mass is every solid with a plan of at least
+// minArea m2 or minLen m long: a hoist beam, a crane jib or a flagpole stands outside it. It never grows a model and never changes
+// a height; one pass over the new points, in slices of their own.
+export function fitPlan(build, { minY = 1, minArea = 1, minLen = 3 } = {}) {
+  return function* fitted(B, P) {
+    const from = B.groups.map((g) => g.p.length), s0 = B.solids.length;
+    yield* build(B, P);
+    yield; // the fit is a slice of its own
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let si = s0; si < B.solids.length; si++) {
+      const { g, from: a, to: b } = B.solids[si], p = B.groups[g].p;
+      let sx0 = Infinity, sx1 = -Infinity, sz0 = Infinity, sz1 = -Infinity;
+      for (let i = a * 9; i < b * 9; i += 3) {
+        if (p[i + 1] <= minY) continue;
+        const x = p[i], z = p[i + 2];
+        if (x < sx0) sx0 = x; if (x > sx1) sx1 = x; if (z < sz0) sz0 = z; if (z > sz1) sz1 = z;
+      }
+      if (!(sx1 >= sx0)) continue;
+      const dx = sx1 - sx0, dz = sz1 - sz0;
+      if (dx * dz < minArea && Math.max(dx, dz) < minLen) continue;
+      if (sx0 < x0) x0 = sx0; if (sx1 > x1) x1 = sx1; if (sz0 < z0) z0 = sz0; if (sz1 > z1) z1 = sz1;
+    }
+    if (!(x1 > x0) || !(z1 > z0)) return;
+    const sx = Math.min(1, P.len / (x1 - x0)), sz = Math.min(1, P.wid / (z1 - z0));
+    const cx = sx < 1 ? (x0 + x1) / 2 : 0, cz = sz < 1 ? (z0 + z1) / 2 : 0;
+    if (sx === 1 && sz === 1) return;
+    yield;
+    B.groups.forEach((g, gi) => {
+      for (let i = from[gi]; i < g.p.length; i += 3) { g.p[i] = (g.p[i] - cx) * sx; g.p[i + 2] = (g.p[i + 2] - cz) * sz; }
+    });
+  };
+}

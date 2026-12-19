@@ -3,7 +3,8 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, rectBoxSteps, wallFrame, stepGable, corn
 // Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on
 // every floor, a stepped gable on the street face with a hoist beam (takelbalk) and a pulley, a steep tile roof with a ridge, a
 // crane arm on the water side. Long axis along x, the street face to the south (+z), the quay to the north.
-export const WAREHOUSE = { id: 'pakhuis', realH: 16 };
+export const WAREHOUSE = { id: 'pakhuis', realH: 16.9 };
+export const WAREHOUSE_FRIESLAND = { id: 'pakhuis-friesland', realH: 19.2 };
 
 export function* buildWarehouse(B, P) {
   const L = P.len, W = P.wid, hx = L / 2, hz = W / 2, k = P.h / 16;

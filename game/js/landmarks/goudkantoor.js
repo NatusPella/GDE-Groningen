@@ -2,7 +2,7 @@ import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, stepGable, cornice, 
 
 // Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds,
 // quoins, a crowned stepped gable with volutes, a hipped slate roof with dormers and a small octagonal lantern. Compact.
-export const GOUDKANTOOR = { id: 'goudkantoor', realH: 20 };
+export const GOUDKANTOOR = { id: 'goudkantoor', realH: 17.8 };
 
 export function* buildGoudkantoor(B, P) {
   const hx = P.len / 2, hz = P.wid / 2, k = P.h / 20;
