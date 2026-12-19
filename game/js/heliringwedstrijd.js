@@ -228,7 +228,7 @@ registreerWedstrijd('heli', {
   solo: (w) => (soloStart ? soloStart(w) : false), // niemand deed mee: dan is het de gewone Ballonjacht
 });
 // Een gast bij het UMCG-dek kan de wedstrijd zelf aanvragen (#452).
-zetWedGastHaken('heli', { dichtbij: (w) => !run && dichtbij(w, eigenPunt(w)) });
+zetWedGastHaken('heli', { vanuitVoertuig: true, dichtbij: (w) => !run && dichtbij(w, eigenPunt(w)) });
 
 // De E bij het dek (helirun.js tryHeliSpotInteract): met gasten in de sessie eerst "Meedoen?", anders de gewone Ballonjacht. Geeft true als de wedstrijd het afhandelde.
 export function heliRingInteract(w) {

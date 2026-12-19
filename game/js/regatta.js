@@ -399,7 +399,7 @@ registreerWedstrijd('regatta', {
   solo: (w) => start(w),
 });
 // Een gast bij een jachthaven of de Hoornse Plas kan de wedstrijd zelf aanvragen (#452).
-zetWedGastHaken('regatta', { dichtbij: (w) => !run && !!nearestMarina(w) });
+zetWedGastHaken('regatta', { vanuitVoertuig: true, dichtbij: (w) => !run && !!nearestMarina(w) });
 
 
 

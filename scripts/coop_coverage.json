@@ -791,6 +791,7 @@
     "hudmoney",
     "coopbeloning",
     "coopgastlokaal",
+    "gastinteractie",
     "snackketen",
     "snackrules",
     "snackautomaat",
@@ -823,6 +824,7 @@
    "wegval": "Niemand verliest geld: beloning per gebeurtenis, checkpoint per speler.",
    "test": [
     "scripts/coopgastlokaal_test.mjs",
+    "scripts/gastinteractie_test.mjs",
     "scripts/coopbeloning_test.mjs",
     "scripts/shops_test.mjs",
     "scripts/finance_test.mjs"
