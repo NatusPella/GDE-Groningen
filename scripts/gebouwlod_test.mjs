@@ -129,8 +129,13 @@ for (const [name, p] of spots) {
     const e = map.get(it.cx.toFixed(3) + ',' + it.cy.toFixed(3));
     if (!e) { missing++; return; }
     // elk niveau 1..3 precies één keer gedekt door de vensters van dit gebouw
+    // (de verborgen muren van N3 zijn quads van het blok die bij N2 ophouden: een deelvenster met dezelfde start telt niet apart)
     const cover = [0, 0, 0, 0];
-    for (const w of e.wins) { const [f, l] = w.split('-').map(Number); for (let q = f; q <= l; q++) cover[q]++; }
+    const wins = [...e.wins].map((w) => w.split('-').map(Number));
+    for (const [f, l] of wins) {
+      if (wins.some(([f2, l2]) => f2 === f && l2 > l)) continue;
+      for (let q = f; q <= l; q++) cover[q]++;
+    }
     if (cover[1] !== 1 || cover[2] !== 1 || cover[3] !== 1) overlap++;
     const inf = a.info[i];
     total++; if (inf.n1) n1s++; if (inf.n3) n3s++; if (inf.boxed) boxes++;

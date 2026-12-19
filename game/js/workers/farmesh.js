@@ -5,7 +5,7 @@
 // or without workers, on the main thread through the same code (geojobs.js), so both give the same buffers (scripts/farmesh_test.mjs).
 // Samen spelen: local per player; the same tile data gives the same buffers for host and guest.
 import { ShapeUtils, Vector2 } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { footprintBox, boxError, edgeKey, polyArea, HLOD_CELL } from '../hlodblocks.js';
+import { footprintBox, boxError, HLOD_CELL } from '../hlodblocks.js';
 
 class Buf {
   constructor(Type, cap = 1024) { this.a = new Type(cap); this.n = 0; }
@@ -146,14 +146,16 @@ function addSilhouette(B, n, sp, sc, off, y0, cx, cy) {
 //   N1 mass with its roof shape: the walls up to the eaves and a gable or hip roof over the minimal box of the footprint (only for a
 //      pitched roof on a footprint that is nearly that box; anything else is the same as N2 and is not drawn twice);
 //   N2 the extruded block (as before: a pitched roof is a block raised by part of its ridge);
-//   N3 HLOD per block (hlodblocks.js): the walls that coincide with a neighbour at least as high on the same base are left out, a
-//      building whose minimal box lies within n3Err of its footprint is that box, and the colours lean towards the block's mean.
+//   N3 HLOD per block (hlodblocks.js): the walls that coincide with a neighbour at least as high on the same base are left out (in
+//      the block itself: those quads stop at N2), and a building whose minimal box lies within n3Err of its footprint is that box,
+//      its colours leaning towards the area-weighted mean of its block (HLOD_CELL m).
 // A building is drawn by exactly one level at a time (the window [first, last] in the attribute lodLvl): a level that is the same as
 // the next one is not built, the window of that next one starts earlier instead.
 export const RSTRIDE = 3; // roofs: [kind (0 flat, 1 gable, 2 hip), eave (m above y0), ridge (m above the eave)]
 export const ROOF_RECT_MIN = 0.85; // N1: the footprint fills at least this share of its minimal box, else no roof shape
 export const N3_TINT = 0.5; // N3: how far wall and roof colours move to the area-weighted mean of their block (the block mean stays)
 export const N3_BOX_FILL = 0.8; // N3: no box when the footprint fills less of it (boxError is not even tried: it would be too large)
+export const N3_BOX_MAX_N = 48; // N3: a footprint with more corners keeps its walls (boxError samples the box against every edge: per tile time)
 
 // the ring as the far layer draws it (clockwise in x, z: area2 <= 0), as two arrays
 function orientRing(ring, off, n) {
@@ -243,23 +245,47 @@ const orientPts = (pts) => {
 function* buildingLevels(b, ring, sp, sc, roofs, n3Err, B1, B2, B3, info) {
   const nb = b.length / BSTRIDE;
   const R = new Array(nb);
-  const edges = new Map(), blocks = new Map();
+  const blocks = new Map();
+  let E = 0;
+  for (let k = 0; k < nb; k++) if (b[k * BSTRIDE] === 0 && b[k * BSTRIDE + 1] >= 3) E += b[k * BSTRIDE + 1];
+  // the walls of all buildings as two corner keys on a 10 cm grid (as hlodblocks.js edgeKey), smaller first, sorted: walls that
+  // coincide end up next to each other (typed arrays and one sort: no map or string per wall for the GC)
+  const KA = new Float64Array(E), KC = new Float64Array(E), EB = new Int32Array(E), hiddenE = new Uint8Array(E), eOff = new Int32Array(nb);
+  let e = 0;
   for (let k = 0; k < nb; k++) {
     const o = k * BSTRIDE, n = b[o + 1];
     if (b[o] !== 0 || n < 3) continue;
     const r = orientRing(ring, b[o + 2], n);
     R[k] = r;
-    for (let i = 0; i < n; i++) {
+    eOff[k] = e;
+    for (let i = 0; i < n; i++, e++) {
       const j = (i + 1) % n;
-      const key = edgeKey([r.xs[i], r.ys[i]], [r.xs[j], r.ys[j]]);
-      const l = edges.get(key);
-      if (l) l.push(k); else edges.set(key, [k]);
+      const ka = Math.round(r.xs[i] * 10) * 4194304 + Math.round(r.ys[i] * 10), kc = Math.round(r.xs[j] * 10) * 4194304 + Math.round(r.ys[j] * 10);
+      KA[e] = Math.min(ka, kc); KC[e] = Math.max(ka, kc); EB[e] = k;
     }
     const bk = Math.floor(b[o + 5] / HLOD_CELL) * 100003 + Math.floor(b[o + 6] / HLOD_CELL);
     let m = blocks.get(bk);
     if (!m) blocks.set(bk, (m = [0, 0, 0, 0, 0, 0, 0]));
     const a = Math.max(r.area, 1e-3);
     m[0] += a; for (let c = 0; c < 6; c++) m[c + 1] += a * b[o + 8 + c];
+  }
+  // a wall is hidden when another building on the same wall is at least as high on the same base
+  const ord = new Uint32Array(E);
+  for (let q = 0; q < E; q++) ord[q] = q;
+  ord.sort((x, y) => KA[x] - KA[y] || KC[x] - KC[y]);
+  for (let s0 = 0; s0 < E;) {
+    let s1 = s0 + 1;
+    while (s1 < E && KA[ord[s1]] === KA[ord[s0]] && KC[ord[s1]] === KC[ord[s0]]) s1++;
+    if (s1 - s0 > 1) {
+      for (let x = s0; x < s1; x++) {
+        const ex = ord[x], ox = EB[ex] * BSTRIDE;
+        for (let y = s0; y < s1; y++) {
+          const oy = EB[ord[y]] * BSTRIDE;
+          if (y !== x && EB[ord[y]] !== EB[ex] && b[oy + 4] >= b[ox + 4] && Math.abs(b[oy + 3] - b[ox + 3]) < 0.05) { hiddenE[ex] = 1; break; }
+        }
+      }
+    }
+    s0 = s1;
   }
   yield;
   const tint = (v, mean) => Math.round(v + (mean - v) * N3_TINT);
@@ -282,43 +308,47 @@ function* buildingLevels(b, ring, sp, sc, roofs, n3Err, B1, B2, B3, info) {
     const kind = roofs ? roofs[k * RSTRIDE] : 0;
     const hasN1 = kind > 0 && fb && r.area >= ROOF_RECT_MIN * boxArea;
     // N3: the hidden walls (a neighbour at least as high on the same base) and the box
-    const skip = new Uint8Array(n);
+    const skip = hiddenE.subarray(eOff[k], eOff[k] + n);
     let hidden = 0;
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      const l = edges.get(edgeKey([xs[i], ys[i]], [xs[j], ys[j]]));
-      if (!l || l.length < 2) continue;
-      for (const q of l) {
-        if (q === k) continue;
-        const oq = q * BSTRIDE;
-        if (b[oq + 4] >= h && Math.abs(b[oq + 3] - y0) < 0.05) { skip[i] = 1; hidden++; break; }
+    for (let i = 0; i < n; i++) hidden += skip[i];
+    // a box only where it can be within n3Err: the overfill (box minus footprint) lies within err of the outline, so an overfill larger
+    // than perimeter * n3Err + pi * n3Err^2 cannot (a cheap necessary test before the sampled boxError)
+    let perim = 0;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; perim += Math.hypot(xs[j] - xs[i], ys[j] - ys[i]); }
+    const over = boxArea - r.area;
+    const boxed = n > 4 && n <= N3_BOX_MAX_N && !!fb && r.area >= N3_BOX_FILL * boxArea && over <= perim * n3Err + Math.PI * n3Err * n3Err && boxError(pts, fb) <= n3Err;
+    if (info) info.push({ n1: !!hasN1, n3: boxed || hidden > 0, boxed, hidden: boxed ? 0 : hidden });
+    // N2: the block, in the levels no other level takes. Its hidden walls (N3 step 1) are quads of their own that stop at N2, so N3 of a
+    // building in a row is its own block without those walls: no second copy in memory
+    const wr = b[o + 8], wg = b[o + 9], wb = b[o + 10];
+    B2.lvlFirst = hasN1 ? 2 : 1; B2.lvlLast = boxed ? 2 : 3;
+    addWalls(B2, xs, ys, y0, h, wr, wg, wb, cx, cy, boxed || !hidden ? null : skip);
+    addFlatRoof(B2, xs, ys, h, b[o + 11], b[o + 12], b[o + 13], cx, cy, y0);
+    if (!boxed && hidden) {
+      B2.lvlLast = 2;
+      for (let i = 0; i < n; i++) {
+        if (!skip[i]) continue;
+        const j = (i + 1) % n, q = B2.vertCount;
+        B2.vert(xs[i], y0, ys[i], wr, wg, wb, cx, cy, y0, h); B2.vert(xs[j], y0, ys[j], wr, wg, wb, cx, cy, y0, h);
+        B2.vert(xs[i], h, ys[i], wr, wg, wb, cx, cy, y0, h); B2.vert(xs[j], h, ys[j], wr, wg, wb, cx, cy, y0, h);
+        B2.tri(q, q + 1, q + 2); B2.tri(q + 1, q + 3, q + 2);
       }
     }
-    const boxed = n > 4 && !!fb && r.area >= N3_BOX_FILL * boxArea && boxError(pts, fb) <= n3Err;
-    const hasN3 = boxed || hidden > 0;
-    if (info) info.push({ n1: !!hasN1, n3: hasN3, boxed, hidden: boxed ? 0 : hidden });
-    // N2: the block, in the levels no other level takes
-    B2.lvlFirst = hasN1 ? 2 : 1; B2.lvlLast = hasN3 ? 2 : 3;
-    addRing(B2, n, ring, b[o + 2], y0, h, cx, cy, b[o + 8], b[o + 9], b[o + 10], b[o + 11], b[o + 12], b[o + 13]);
     if (hasN1) {
       B1.lvlFirst = 1; B1.lvlLast = 1;
       const e = y0 + roofs[k * RSTRIDE + 1], ridge = roofs[k * RSTRIDE + 2];
-      addWalls(B1, xs, ys, y0, e, b[o + 8], b[o + 9], b[o + 10], cx, cy);
-      addRoofPrism(B1, fb, kind, y0, e, ridge, b[o + 8], b[o + 9], b[o + 10], b[o + 11], b[o + 12], b[o + 13], cx, cy);
+      addWalls(B1, xs, ys, y0, e, wr, wg, wb, cx, cy);
+      addRoofPrism(B1, fb, kind, y0, e, ridge, wr, wg, wb, b[o + 11], b[o + 12], b[o + 13], cx, cy);
     }
-    if (hasN3) {
+    if (boxed) {
+      // N3 step 2: the box, its colours leaning towards the block's mean
       B3.lvlFirst = 3; B3.lvlLast = 3;
       const m = blocks.get(Math.floor(cx / HLOD_CELL) * 100003 + Math.floor(cy / HLOD_CELL));
       const c = [];
       for (let q = 0; q < 6; q++) c.push(tint(b[o + 8 + q], m[q + 1] / m[0]));
-      if (boxed) {
-        const bx = orientPts(fb.corners);
-        addWalls(B3, bx.xs, bx.ys, y0, h, c[0], c[1], c[2], cx, cy);
-        addFlatRoof(B3, bx.xs, bx.ys, h, c[3], c[4], c[5], cx, cy, y0);
-      } else {
-        addWalls(B3, xs, ys, y0, h, c[0], c[1], c[2], cx, cy, skip);
-        addFlatRoof(B3, xs, ys, h, c[3], c[4], c[5], cx, cy, y0);
-      }
+      const bx = orientPts(fb.corners);
+      addWalls(B3, bx.xs, bx.ys, y0, h, c[0], c[1], c[2], cx, cy);
+      addFlatRoof(B3, bx.xs, bx.ys, h, c[3], c[4], c[5], cx, cy, y0);
     }
     yield;
   }
