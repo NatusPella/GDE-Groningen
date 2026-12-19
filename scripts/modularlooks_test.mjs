@@ -49,6 +49,11 @@ ok(lookOf('tammo', { hair: 'mohawk.groen' }).parts.hoofd === 'Punk_Head', 'een h
   for (const it of D.ITEMS) {
     if (it.npc || ['shoes', 'top', 'bottom', 'hat', 'glasses', 'outer', 'dress', 'back', 'neck'].includes(it.slot)) continue;
     for (const ch of ['tammo', 'anita']) {
+      if (it.slot === 'prop') {   // een voorwerp in de hand zit in look.prop van het uiterlijk, niet in de modulaire onderdelen
+        const o = C.outfitToLook({ prop: D.pieceId(it.id, it.colors[0]) }, BASES[ch]);
+        ok(o.look && o.look.prop === it.prop, `${ch}: ${it.id} (prop) zet look.prop op ${it.prop}`);
+        continue;
+      }
       const look = lookOf(ch, { [it.slot]: D.pieceId(it.id, it.colors[0]) });
       ok(look && JSON.stringify(look) !== bare[ch], `${ch}: ${it.id} (${it.slot}/${it.kind}) verandert de look of de onderdelenlijst`);
       if (look && look.wear) for (const id of look.wear) ok(W.wearIds().includes(id), `${it.id}: kledingdeel ${id} bestaat`);

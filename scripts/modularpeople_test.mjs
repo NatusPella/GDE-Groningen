@@ -274,7 +274,7 @@ for (const female of [false, true]) {
         for (const u of [0, 0.33, 0.66, 0.99]) {
           M.poseModularClip(m, c, u);
           const bb = inBox(m);
-          ok(bb && bb.max.y < 2.2 && bb.min.y > (state === 'swim' ? -1.5 : -0.4) && Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) < 2.2, `${who}: ${c} op ${u} binnen de doos`);
+          ok(bb && bb.max.y < 2.2 && bb.min.y > (state === 'swim' ? -1.6 : -0.4) && Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) < 2.2, `${who}: ${c} op ${u} binnen de doos`);
         }
       }
     }

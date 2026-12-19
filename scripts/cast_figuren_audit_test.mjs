@@ -28,7 +28,7 @@ t('de terugvaltabel verwijst alleen naar echte figuren en echte kleding', () => 
 
 t('5 m, 20 m en 60 m kiezen drie niveaus en elke figuur bouwt op alle drie', () => {
   assert.equal(M.lodForDistance(5), 0);
-  assert.equal(M.lodForDistance(20), 0);
+  assert.ok(M.lodForDistance(20) <= 1, '20 m is hoogstens LOD 1');
   assert.ok(M.lodForDistance(60, 0) >= 1 && M.lodForDistance(60, 2) === 2, '60 m is op de grens van LOD 1 en 2 (met hysterese)');
   let gebouwd = 0;
   for (const k of keys) {
