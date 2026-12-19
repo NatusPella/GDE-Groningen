@@ -14,6 +14,20 @@ const EXTRA = {
   bakfiets: { model: { name: 'bike', cargo: true, len: 2.55, wid: 0.72, color: '#2f4a3a' }, isBike: true }, fatbike: { model: { name: 'bike', fat: true, len: 1.95, wid: 0.62, color: '#20221f' }, isBike: true },
   step: { model: { name: 'scooter', len: 1.1, wid: 0.4, color: '#e8e6e0' }, isScooter: true }, bromfiets: { model: { name: 'scooter', moped: true, len: 1.7, wid: 0.62, color: '#e6e1d6' }, isScooter: true },
 };
+// De scene-telling per soort (game/js/scene3d/census3d.js): in het spel `__scene3d.census()`, hier voor een los opgebouwde scène.
+export { sceneCensus } from '../../game/js/scene3d/census3d.js';
+// Keurt een telling (de uitvoer van __scene3d.census()) tegen scenebudget_limits.json. Geeft een lijst afwijkingen (leeg = goed).
+export function checkSceneCensus(c, limits) {
+  const bad = [];
+  for (const k of ['meshes', 'nodes', 'walk']) if (c[k] > limits.totaal[k]) bad.push(`totaal ${k} ${c[k]} > ${limits.totaal[k]}`);
+  for (const [kind, lim] of Object.entries(limits.perSoort || {})) {
+    const t = c.kinds && c.kinds[kind];
+    if (t && t.groups && t.nodes / t.groups > lim.maxGroepKnopen) bad.push(`${kind}: gemiddeld ${(t.nodes / t.groups).toFixed(1)} knopen per groep > ${lim.maxGroepKnopen}`);
+  }
+  const v = limits.vastAandeel;
+  if (v && c.groups && c.held / c.groups < v.minimaalVanGroepen) bad.push(`vastgehouden groepen ${c.held}/${c.groups} < ${v.minimaalVanGroepen}`);
+  return bad;
+}
 export function census(root) {
   let nodes = 0, meshes = 0, frozen = 0, hidden = 0; const mats = new Set(), geos = new Set();
   root.traverse((o) => {
@@ -25,9 +39,18 @@ export function census(root) {
   return { nodes, meshes, frozen, hidden, mats: mats.size, geos: geos.size };
 }
 // Het aantal knopen dat three.js' updateMatrixWorld doorloopt: een knoop met matrixWorldAutoUpdate false telt zelf mee, zijn kinderen niet.
-export function walkNodes(o) {
+// v077 (#1460): zoals three r160 het echt doet. Een knoop die zijn eigen matrix bijwerkt (matrixAutoUpdate) geeft `force` door aan al zijn
+// kinderen, en dan helpt hun matrixWorldAutoUpdate = false niets: alleen een vaste ouder (of een kind dat uit de kinderlijst hangt, zoals
+// skeletonhold.js doet) houdt een boom buiten de wandeling. De oude telling (alleen de vlag) staat er als walkNodesFlag naast.
+export function walkNodes(o, force = false) {
   let n = 1;
-  if (o.matrixWorldAutoUpdate) for (const k of o.children) n += walkNodes(k);
+  const f = force || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate;
+  if (o.matrixWorldAutoUpdate || force) for (const k of o.children) if (k.matrixWorldAutoUpdate || f) n += walkNodes(k, f);
+  return n;
+}
+export function walkNodesFlag(o) {
+  let n = 1;
+  if (o.matrixWorldAutoUpdate) for (const k of o.children) n += walkNodesFlag(k);
   return n;
 }
 export async function vehicleCensus() {
@@ -40,7 +63,14 @@ export async function vehicleCensus() {
   for (const [id, spec] of Object.entries(EXTRA)) rows.push({ id, ...census(buildVehicleMesh({ id: 'c-' + id, health: 100, ...spec })) });
   return rows;
 }
-if (process.argv[1] && process.argv[1].endsWith('nodecensus.mjs')) {
+const checkArg = process.argv.find((a) => a.startsWith('--check='));
+if (process.argv[1] && process.argv[1].endsWith('nodecensus.mjs') && checkArg) {
+  const fs = await import('node:fs');
+  const lim = JSON.parse(fs.readFileSync(new URL('./scenebudget_limits.json', import.meta.url), 'utf8'));
+  const bad = checkSceneCensus(JSON.parse(fs.readFileSync(checkArg.slice(8), 'utf8')), lim);
+  console.log(bad.length ? bad.join('\n') : 'scene-telling binnen de grenzen');
+  process.exit(bad.length ? 1 : 0);
+} else if (process.argv[1] && process.argv[1].endsWith('nodecensus.mjs')) {
   const rows = await vehicleCensus();
   if (process.argv.includes('--json')) console.log(JSON.stringify(rows));
   else { console.log('id nodes meshes frozen hidden mats geos'); for (const r of rows) console.log(r.id, r.nodes, r.meshes, r.frozen, r.hidden, r.mats, r.geos);

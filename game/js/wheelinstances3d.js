@@ -75,6 +75,15 @@ export function beginWheels(scene) {
 }
 
 const _sphere = new THREE.Sphere();
+// Is er een wiel dat hieronder een instantie krijgt (dus zijn wereldmatrix nu nodig heeft)? Dezelfde voorwaarden als de lus, zonder de
+// zichtbaarheid van de tussenliggende ouders (die maakt het alleen strenger: true is dan hooguit een wandeling te veel).
+function wheelDrawn(wheels) {
+  for (const w of wheels) {
+    const m = w.material;
+    if (w.isMesh && !Array.isArray(m) && !m.transparent && w.parent && w.visible && m.visible) return true;
+  }
+  return false;
+}
 
 // one vehicle's group (in the scene, matrices about to be drawn); frustum:
 // the camera's last one, vehicles well outside it add no instances
@@ -82,8 +91,10 @@ export function addVehicleWheels(group, frustum = null) {
   const wheels = group.userData.wheels;
   if (!wheels || !wheels.length) return;
   const ok = group.visible && !!group.parent && !(frustum && !frustum.intersectsSphere(_sphere.set(group.position, 8)));
-  // only a vehicle whose wheels are drawn needs its matrices now (the rest of the street is not walked twice)
-  if (ok || perfOff('wielen')) group.updateMatrixWorld(true);
+  // only a vehicle whose wheels are drawn needs its matrices now (the rest of the street is not walked twice). v077 (#1460): from ~42 m
+  // the LOD (vehiclelod3d.js) hides every wheel by its material and the level draws its own; no matrix is read below then, the render
+  // pass walks the vehicle anyway (?perfoff=wielwandeling walks it here too, the old way)
+  if ((ok && (perfOff('wielwandeling') || wheelDrawn(wheels))) || perfOff('wielen')) group.updateMatrixWorld(true);
   for (const w of wheels) {
     const m = w.material;
     if (!w.isMesh || Array.isArray(m) || m.transparent || !w.parent) { w.layers.set(0); continue; }

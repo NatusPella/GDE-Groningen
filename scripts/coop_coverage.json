@@ -3378,6 +3378,22 @@
    "reden": "Alleen beeld: tips bij een missiestap volgen uit de stap van de eigen voortgang van elke speler (per speler, #429) en reizen niet mee."
   },
   {
+   "glob": "census3d",
+   "reden": "Alleen beeld: telt knopen en meshes van de eigen scène voor de prestatiemeting; leest alleen, er reist niets mee."
+  },
+  {
+   "glob": "ticketmachines3d",
+   "reden": "Alleen beeld: de kaartautomaten van de stations als één vaste laag in de eigen scène (vaste wereld, bij elke speler gelijk); de interactie blijft in stationtravel.js en er reist niets mee."
+  },
+  {
+   "glob": "bobbadge3d",
+   "reden": "Alleen beeld: het gedeelde deinende badgemateriaal van de horeca- en stationbadges; lokaal per speler, geen state en geen netwerkbericht."
+  },
+  {
+   "glob": "statichold3d",
+   "reden": "Alleen beeld: houdt stille groepen (gebouwen, wegen, geparkeerde voertuigen) buiten de matrixwandeling van de eigen scène; lokaal per speler, bewegende medespelerfiguren en gastvoertuigen laten direct los en er reist niets mee."
+  },
+  {
    "glob": "skeletonhold",
    "reden": "Alleen beeld: houdt de botten van verre voetgangers buiten de matrixwandeling van de eigen scène; medespelerfiguren gebruiken deze pedlus niet en er reist niets mee."
   },
