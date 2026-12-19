@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Liftportaal (#1306, #1408): de deuren van de twee liften in de gang van de thuisflat schuiven met de liftrit (dicht, rijden, ding, open), het display boven de lift telt mee en lift B komt als je bij het belpaneel staat; per speler en lokaal (nog niet in beeld bekeken).
+- Deurplaatjes en belpaneel (#1306, #1402): de buren in de gang hebben een naamplaatje en het belpaneel bij de voordeur toont alle deuren van de toren met je eigen deur gemarkeerd; alle namen zijn verzonnen (nog niet in beeld bekeken).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).

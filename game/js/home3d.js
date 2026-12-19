@@ -10,6 +10,7 @@ import { FLAT_DRESSING } from './akte1sets.js';
 import { growthDressing } from './homegrowth.js';
 import { adoptSetLight } from './setlights.js';
 import { dsWereld } from './worldpalette.js';
+import { buildNeighbourPlates, buildBellPanel } from './deurplaat3d.js';
 
 // Meshes for Tammo and Tessa's home (home.js): the private garage in the
 // plinth of their flat, the lobby door with the bike rack, the flat's floor
@@ -156,6 +157,10 @@ export function buildHomeExterior3D(home) {
   plate.rotation.y = -L.angle + Math.PI / 2;
   g.add(plate);
   box(g, M.brass, L.x + lx * 0.18 + ax * 1.7, 1.0, L.y + ly * 0.18 + ay * 1.7, 0.06, 0.12, 0.12, -L.angle);
+  const bell = buildBellPanel(undefined, { home: '1101' }); // the bell panel of the portiek: every door of the tower, the own one marked
+  bell.position.set(L.x + lx * 0.2 + ax * 2.55, 1.35, L.y + ly * 0.2 + ay * 2.55);
+  bell.rotation.y = -L.angle + Math.PI / 2;
+  g.add(bell);
   box(g, M.lampOn, L.x + lx * 0.45, 2.95, L.y + ly * 0.45, 0.3, 0.12, 0.5, -L.angle);
   for (const r of home.rack.rails) segBox(g, M.steel, r.x1, r.y1, r.x2, r.y2, 0.06, 0.62, 0.06);
   for (const r of home.rack.rails) {
@@ -461,6 +466,7 @@ export function buildFlat3D(flat, skip = new Set(), groei = null) {
   doorG.add(doorLamp);
   g.userData.doorCut = { grp: doorG, wall: flat.walls.findIndex((w) => w[1] === w[3] && w[1] >= flat.d - 0.01) };
   g.add(buildLiftHall(D));
+  g.add(buildNeighbourPlates(undefined, { home: '1101' })); // the neighbours' door plates (deurplaat3d.js)
   box(g, M.rug, fd.x, 0.025, fd.z - 0.6, 1.1, 0.01, 0.7);
   // the door to the roof stairs on the hall's side wall, with its sign
   const rd = flat.spots.roof;
@@ -534,10 +540,14 @@ function buildLiftHall(D) {
     box(g, M.doorFrame, L.x + LD.w / 2 + LD.frame / 2, h / 2, z, LD.frame, h, 0.12);
     box(g, M.doorFrame, L.x, h - 0.04, z, LD.w + LD.frame * 2, 0.08, 0.12);
     // two steel leaves with a dark seam and a floor display ("11") above them
-    for (const s of [-1, 1]) box(g, M.steel, L.x + s * LD.w / 4, (h - 0.08) / 2, z - 0.01, LD.w / 2 - 0.01, h - 0.08, 0.05);
+    for (const s of [-1, 1]) {
+      const leaf = box(g, M.steel, L.x + s * LD.w / 4, (h - 0.08) / 2, z - 0.01, LD.w / 2 - 0.01, h - 0.08, 0.05);
+      leaf.userData.liftLeaf = { lift: L.id, side: s, x0: leaf.position.x }; // slides with the doors of the lift state machine (liftportaal3d.js)
+    }
     box(g, M.black, L.x, (h - 0.08) / 2, z - 0.045, 0.02, h - 0.08, 0.02);
     const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.12), new THREE.MeshBasicMaterial({ map: signTexture('11', L.label) }));
     disp.position.set(L.x, h + 0.12, z - 0.07);
+    disp.userData.liftDisplay = L.id;
     disp.rotation.y = Math.PI;
     g.add(disp);
     box(g, M.screen, L.x, h + 0.12, z - 0.05, 0.02, 0.02, 0.01);
