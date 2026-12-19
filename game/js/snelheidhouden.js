@@ -2,7 +2,7 @@
 // above it or the brake (or the handbrake) lets go. On the tractor it holds the working speed so you only steer; for a truck it holds
 // a long stretch, with a limiter at the limit of the road under the wheels (speedlimit.js) so the cruise control never speeds. It is
 // not a retarder: the engine brake is a number of the gearbox and a key for it is for later. Per vehicle (v.hold), per player;
-// a guest at the wheel does not have it yet (his button byte is full): open point, see the changelog.
+// a guest at the wheel has it through the second button byte of the input message (net/codec.js, multiplayerdrivebuttons.js DRIVE_X_CRUISE, #1633).
 export const HOLD_MIN_MS = 2.5;   // m/s: below this there is nothing to hold (walking pace)
 const HOLD_BAND = 0.6;     // m/s under the target: full gas; above: nothing; in between feathered
 export const HOLD_TEXT = { aan: 'Snelheid vasthouden aan', uit: 'Snelheid vasthouden uit', los: 'Snelheid vasthouden los', geen: 'Te langzaam om vast te houden' };

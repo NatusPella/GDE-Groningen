@@ -219,7 +219,7 @@ export class Player {
       if (v.wrecked) { this.exitVehicle(map, world); if (v.blewUp && !v.isBike && !v.isScooter) this.blownOut(world, v); }
       else { // samen spelen (#291): een gast heeft het stuur; zijn invoer staat op zijn eigen figuur (#502)
         const stuur = world && world.coopWielSlot != null && world.coopFigures ? world.coopFigures[world.coopWielSlot] : null;
-        this.driveVehicle(dt, stuur && stuur.inVeh === v ? wielInvoer(stuur.input, (stuur.wielTaps = driveTaps(stuur.wielKeep || (stuur.wielKeep = {}), stuur.input && stuur.input.buttons))) : input, map, world); this.gz = v.z || 0; return; }
+        this.driveVehicle(dt, stuur && stuur.inVeh === v ? wielInvoer(stuur.input, (stuur.wielTaps = driveTaps(stuur.wielKeep || (stuur.wielKeep = {}), stuur.input && stuur.input.buttons, { extra: stuur.input && stuur.input.extra }))) : input, map, world); this.gz = v.z || 0; return; }
     }
 
     // Het dek van een boot is solide: wie erop staat is boven water, niet erin

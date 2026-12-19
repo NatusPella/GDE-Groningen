@@ -213,7 +213,7 @@ export class HostSession extends Base {
     const g = this.guest;
     if (g.lastInputSeq != null && !seqNewer(m.seq, g.lastInputSeq)) return; // oud of dubbel
     g.lastInputSeq = m.seq; g.lastInputAt = this.now;
-    g.input = { mx: m.mx, my: m.my, buttons: m.buttons, yaw: m.yaw };
+    g.input = { mx: m.mx, my: m.my, buttons: m.buttons, yaw: m.yaw, extra: m.extra };
     this.cfg.sim.applyInput(this.slot, g.input, m.seq);
   }
   // Een token bucket per gast (audit 13-12): niet meer dan INB_PER_S berichten per seconde en een RESYNC hoogstens per RESYNC_MIN_S.
@@ -308,7 +308,7 @@ export function negotiate(mine, theirs) {
   const a = Array.isArray(mine) ? mine : [], b = Array.isArray(theirs) ? theirs : [];
   return a.filter((c) => typeof c === 'string' && b.includes(c)).slice(0, 16);
 }
-const neutral = () => ({ mx: 0, my: 0, buttons: 0, yaw: 0 });
+const neutral = () => ({ mx: 0, my: 0, buttons: 0, yaw: 0, extra: 0 });
 
 // ---------------------------------------------------------------- client
 export class SnapBuffer {
@@ -405,7 +405,7 @@ export class ClientSession extends Base {
     else if (this.onevent) this.onevent(b);
   }
   // voor de weergave: invoer van deze frame; wordt met INPUT_HZ verstuurd
-  setInput(mx, my, buttons, yaw) { this.pendingInput = { mx, my, buttons, yaw }; }
+  setInput(mx, my, buttons, yaw, extra = 0) { this.pendingInput = { mx, my, buttons, yaw, extra }; }
   tick(dt) {
     this._tickCommon(dt);
     if (!this.joined) {

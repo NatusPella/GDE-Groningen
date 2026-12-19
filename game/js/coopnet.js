@@ -77,7 +77,7 @@ import { saveGame as bewaarNu } from './savehook.js';
 import { coopVanModel } from './vehicleregister.js'; // de stoelen en passagiers per voertuigmodel (#452)
 import { assistFactors } from './assist.js';
 import { getSettings } from './settings.js';
-import { driveButtons, resetDriveButtons } from './multiplayerdrivebuttons.js';
+import { driveButtons, driveExtra, resetDriveButtons } from './multiplayerdrivebuttons.js';
 import { OFFENCE_KINDS, gastVerkeersboete } from './offences.js';
 import { playerBusy } from './busy.js';
 import { profielNaam, profielKleur } from './lobby.js';
@@ -1449,6 +1449,7 @@ export function tickCoopNet(world, dt) {
     // de richtingaanwijzers en het schakelen (multiplayerdrivebuttons.js); geen nieuw bericht. Een bijrijder zonder stuur stuurt ze niet.
     if (world.coopInVoertuig && (world.coopWiel || world.coopBestuurder)) m.buttons = driveButtons(n.rijKnoppen || (n.rijKnoppen = {}), inp, dt, { manual: getSettings().shiftMode !== 'auto' });
     else if (n.rijKnoppen) resetDriveButtons(n.rijKnoppen);
+    m.extra = world.coopInVoertuig && (world.coopWiel || world.coopBestuurder) ? driveExtra(n.rijKnoppen || (n.rijKnoppen = {}), inp) : 0;   // #1633: de tweede knoppenbyte (versie 1 van de uitbreiding)
     if (world.coopKnoppenHaak) { const kb = world.coopKnoppenHaak(inp); if (kb != null) m.buttons = kb & 0xff; }
     if (world.coopAxisHaak) { const ax = world.coopAxisHaak(inp); if (ax) { m.mx = ax[0]; m.my = ax[1]; } }   // voetbal: de stick draait mee met de camera van deze speler (footballcam.js)
     // de kluis draaien (#438): Spatie zet het cijfer vast, dus je springt of schiet niet en je blijft staan
@@ -1456,7 +1457,7 @@ export function tickCoopNet(world, dt) {
     if (inp && inp.wasPressed && inp.wasPressed('y')) wielGebaar(world); // Y: om het stuur vragen (#291)
     if (inp && inp.wasPressed && inp.wasPressed('b') && !world.paused) bijGroepGebaar(world); // B: bij de groep komen (#429)
     if ((world.coopScene && world.coopScene.filmpje) || world.paused || world.coopHeistDial || duelLokaal(world)) s.setInput(0, 0, 0, m.yaw); /* een duel van Jelle op zijn eigen scherm: zijn stuur is voor zijn eigen boot of brommer, zijn lichaam bij de host staat stil (coopduel.js) */ // de gastheer kijkt een filmpje, de gast zit zelf in een menu, de kaart of een winkel, of draait de kluis (#373, #438)
-    else s.setInput(m.mx, m.my, m.buttons, m.yaw);
+    else s.setInput(m.mx, m.my, m.buttons, m.yaw, m.extra);
     // #1697: wat de host van ons te zien krijgt is ook wat onze eigen tekening vooruitrekent (multiplayervoorspel.js); stil bij een filmpje of pauze
     world.coopEigenInvoer = (world.coopScene && world.coopScene.filmpje) || world.paused || world.coopHeistDial || duelLokaal(world) ? { mx: 0, my: 0, buttons: 0, yaw: m.yaw } : { mx: m.mx, my: m.my, buttons: m.buttons, yaw: m.yaw };
     world.coopRttS = Number.isFinite(s.rtt) ? s.rtt : 0;
