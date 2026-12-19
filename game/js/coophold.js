@@ -3,7 +3,7 @@
 // extra speler alleen als de opdracht hem nodig heeft (coopplayers.holdBeleid). De speler
 // kan opnieuw verbinden; de host kan kiezen niet te wachten (die speler wordt verwijderd).
 // Tekst en keuzes komen uit lobby.js (stap 'verbroken'); tekenen via lobbyui.js.
-import { stopCoopNet, removeGuest } from './coopnet.js';
+import { stopCoopNet, removeGuest, addGuest } from './coopnet.js';
 import { readSession } from './coopsave.js';
 import { mountOverlay } from './coopoverlay.js';
 import { toonHervatKaart } from './coophud.js';
@@ -67,6 +67,7 @@ export async function openHold(world, role, slot = 1, reden = '') {
   let ls = null; try { ls = localStorage; } catch (e) { /* geen opslag */ }
   view = mountLobby(panel, {
     laatsteCode: ls ? readSession(ls).laatsteCode : '', // de gast hoeft de code van de gastheer niet opnieuw te typen
+    addGuest: (tr) => addGuest(world, tr), // #1719: 'Opnieuw verbinden' van de host zet een nieuw aanbod klaar onder dezelfde code; wie antwoordt komt via de hub met zijn token op zijn eigen plek terug (zonder dit hook faalde het aanbod met een fout)
     resumed: () => { const sec = (Date.now() - weg0) / 1000; closeHold(world); if (role === 'client') toonHervatKaart({ seconden: sec, naam: openerNaamVan(world) }); },
     disconnect: (a) => {
       if (a !== 'verbreek') return; // 'Nu zonder ... verder' (host) of 'Stoppen' (gast)

@@ -14,9 +14,10 @@ export function createFrameGuard({ onFirst = null, log = null, every = 600, keep
   let total = 0;
   return {
     // Draait fn; geeft het resultaat terug, of undefined als fn een fout gooide.
-    run(name, fn, a, b) {
+    // drie argumenten: main.js geeft de invariantcontrole (dt, world, schermen) mee; met twee viel de derde stil weg en zag de controle nooit het pauzemenu (#1729)
+    run(name, fn, a, b, c) {
       try {
-        const out = fn(a, b);
+        const out = fn(a, b, c);
         if (escalate && by.size) { const e = by.get(name); if (e && e.streak) e.streak = 0; }
         return out;
       } catch (err) { this.fail(name, err); return undefined; }

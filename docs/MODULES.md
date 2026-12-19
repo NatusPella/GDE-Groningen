@@ -418,7 +418,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopgezocht.js | 182 | Samen spelen (#434): een gezocht-niveau per speler. |
 | coopglue.js | 135 | Dunne koppeling tussen coop.js (pure logica) en het spel (#95). |
 | coopgroep.js | 253 | Samen spelen (#452): wat de spelers samen beslissen. |
-| coophold.js | 94 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
+| coophold.js | 95 | Samen spelen (#95): het scherm als een andere speler wegvalt. |
 | coophostwissel.js | 360 | Samen spelen (#439): het spel overdragen aan een andere speler. |
 | coophostwisselnet.js | 707 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
 | coophostwisselwereld.js | 157 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
@@ -719,7 +719,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | foutvertaling.js | 31 | Vertaaltabel voor bekende fouten (#1617, B061/B070): een foutmelding zegt wat er misging en wat de speler kan doen, in het Nederlands, zonder technisch Engels. |
 | framebudget.js | 263 | Framebudget per deelsysteem (ADR 0075): een ms-budget per systeem, een goedkoop meetpunt, een telling van overschrijdingen en werk dat zichzelf over frames s... |
 | framecap.js | 62 | Zuinige modus (#96): begrenst het aantal beelden per seconde, zodat een telefoon of laptop op batterij minder warm wordt. |
-| framesafe.js | 47 | Veilige updatelus (#1065): een uitzondering in een systeem (een auto met een rare waarde, een missie met een ontbrekend veld) mag niet de rest van het beeld ... |
+| framesafe.js | 48 | Veilige updatelus (#1065): een uitzondering in een systeem (een auto met een rare waarde, een missie met een ontbrekend veld) mag niet de rest van het beeld ... |
 | framesafetekst.js | 11 | P28 (B5): de tekst van de tweede, eerlijke kaart als een systeem elk beeld blijft falen (framesafe.js escalate). |
 | framesystems.js | 40 | The declarations of the registered per-frame systems (#1652). |
 | freeplayphone.js | 66 | De ene wachtrij voor telefoontjes en appjes in vrij spel (G41, besluit eigenaar 11-12): af en toe, hooguit eens per paar minuten, en nooit tijdens actie. |
@@ -774,7 +774,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gevelextras.js | 41 | Gevel- en dakdetails per bouwjaar en soort (#1353, de BAG-velden van #1504): de dakgoot met regenpijp en de erker. |
 | gewasmarkt.js | 74 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
-| gfxprofile.js | 700 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
+| gfxprofile.js | 702 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glider.js | 94 | Het zweefvliegtuig (#1693, #1635): een toestel zonder motor dat op de bestaande vliegtuigcode (arcadeplane.js stepPlane) draait, met een eigen toestelspec, e... |
@@ -870,7 +870,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | holdingreport.js | 40 | Het dagrapport van Bezit als één korte melding (verfijnronde bezit, 22-11): wat bezitlive.dayTick teruggeeft ({ from, to, days, parcels, business, mobile, sn... |
 | holdingsmodel.js | 322 | Het model achter het beheerscherm van Bezit (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.3): één lijst van al je percelen met stand, opbrengst per dag e... |
 | holdlatch.js | 68 | Tik in plaats van ingedrukt houden (21-11, toegankelijkheid): rennen en richten blijven aan na één tik en gaan uit met een tweede tik. |
-| holds.js | 90 | Named holders for flags that several modules share (audit state machines 13-12, finding 37). |
+| holds.js | 101 | Named holders for flags that several modules share (audit state machines 13-12, finding 37). |
 | home.js | 1670 | Thuis: Tammo and Tessa's flat in the House of Groningen tower at the Pleiadenlaan (Paddepoel), with a private garage in its plinth. |
 | home3d.js | 642 | Meshes for Tammo and Tessa's home (home.js): the private garage in the plinth of their flat, the lobby door with the bike rack, the flat's floor as a cutaway... |
 | homebase.js | 142 | Thuis per verhaalstap (#1121, pakket "verhuizen"): Tammo en Tessa blijven niet in één flat. |
@@ -1111,7 +1111,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | loadwait.js | 38 | Ontdekkingsmeldingen (nieuw gebied, nieuwe streek, streekstempel) wachten tot het laadscherm weg is (eigenaar 22-11: "een nieuw gebied ontdekken mag pas na h... |
 | lobby_door.js | 14 | E bij de lobbydeur van het flatgebouw (#1431): deur of voertuig? Puur, zonder wereld; scripts/lobby_door_test.mjs. |
 | lobby.js | 700 | Samen spelen (#95): het uitnodigscherm als toestandsmachine, in de stijl van Watch Dogs 2: je kunt op elk moment iemand uitnodigen (intern de host) of aanslu... |
-| lobbyui.js | 1017 | Samen spelen (#95): het uitnodigscherm voor N spelers, getekend in de menustijl. |
+| lobbyui.js | 1023 | Samen spelen (#95): het uitnodigscherm voor N spelers, getekend in de menustijl. |
 | localmap.js | 98 | De lokale kaart van de minimap (24-11, wens van de eigenaar: "binnen een voetbalwedstrijd toont de minimap het veld, bij padel de baan, bij karten alleen het... |
 | localmapdraw.js | 62 | Het tekenen van de lokale kaart op de minimap-canvas (24-11, localmap.js): de vaste laag één keer op een eigen canvas, per beeld alleen die laag neerleggen e... |
 | localmapvelden.js | 171 | De lokale kaarten van het veld (voetbal), de baan (padel) en het circuit (kartbaan) voor de minimap (24-11, localmap.js). |
@@ -1148,7 +1148,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machineshare.js | 98 | Machines delen en overdragen (Farming: maatschap en samen werken aan één veld). |
 | machinist.js | 312 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1975 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1976 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1291,8 +1291,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerphrases.js | 163 | Samen spelen (#1159, #451): snelle zinnen en emotes. |
 | multiplayerphrasesradial.js | 144 | Samen spelen (#1159): het wiel met snelle zinnen, emotes en doel delen. |
 | multiplayerprelobby.js | 180 | Samen spelen (#1709): de wachtkamer VÓÓR het laden van de wereld. |
-| multiplayerprelobbyflow.js | 143 | Samen spelen (#1709, #1711): de hele stroom van Hosten of Joinen tot in de wereld, zuiver (geen DOM, geen echte sockets): de lijm tussen lobbyui.js (de wacht... |
-| multiplayerprelobbyui.js | 128 | Samen spelen (#1709, #1711): het scherm van de wachtkamer vóór het laden en de overdracht naar de wereld. |
+| multiplayerprelobbyflow.js | 149 | Samen spelen (#1709, #1711): de hele stroom van Hosten of Joinen tot in de wereld, zuiver (geen DOM, geen echte sockets): de lijm tussen lobbyui.js (de wacht... |
+| multiplayerprelobbyui.js | 133 | Samen spelen (#1709, #1711): het scherm van de wachtkamer vóór het laden en de overdracht naar de wereld. |
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayerroom.js | 16 | Samen spelen: de kamer-/verdiepingscode van een speler binnen (#1150, #1556, opdracht 19-12). |
@@ -1318,7 +1318,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/desync.js | 54 | Coöp (#95): desync-hash. |
 | net/diagnose.js | 109 | Samen spelen (#95): "Verbinding testen". |
 | net/diagnoseenv.js | 56 | Samen spelen (#95): de echte metingen voor "Verbinding testen" in de browser/Electron (net/diagnose.js beoordeelt ze). |
-| net/hub.js | 244 | Samen spelen (#95): de host als middelpunt van een ster met N spelers (minimaal 4, instelbaar tot 8). |
+| net/hub.js | 258 | Samen spelen (#95): de host als middelpunt van een ster met N spelers (minimaal 4, instelbaar tot 8). |
 | net/interp.js | 57 | Coöp (#434): vloeiend bewegen bij een gast. |
 | net/ipctransport.js | 35 | Samen spelen (#95): transport met de vorm van memtransport (send, onmessage, isOpen, close) bovenop de IPC-brug van Electron (window.gdeDesktop.coop, preload... |
 | net/joingate.js | 265 | Samen spelen (#583): deelnemen via de openbare lijst zonder de kamercode te publiceren. |
@@ -1327,7 +1327,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/netconfig.js | 40 | Samen spelen (#95): alle openbare servers die de kamercode-route kan gebruiken, in één bestand. |
 | net/pairing.js | 84 | Coöp online (#95): de koppelcode voor TCP/UPnP en het framen van berichten. |
 | net/protocol.js | 107 | Coöp fase 4 (#95): protocol bovenop de codec. |
-| net/rtcroom.js | 156 | Samen spelen (#95): WebRTC-datakanaal via een kamercode. |
+| net/rtcroom.js | 158 | Samen spelen (#95): WebRTC-datakanaal via een kamercode. |
 | net/serverlijst.js | 280 | Samen spelen (#438): de lijst met openbare sessies. |
 | net/serverstaat.js | 55 | De wereldstaat van een koploze gastheer (#450, slice C): wat een dedicated host na een herstart moet terugvinden, zonder savegame.js (dat leunt op DOM, canva... |
 | net/session.js | 474 | Coöp fase 4 (#95): hostmodel. |
@@ -1583,7 +1583,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | puttinglogic.js | 193 | Pitch & putt, the rules and the roll of the ball. |
 | pvparena.js | 331 | Samen spelen (#454): de PvP-minigame, een turf shooter. |
 | qte.js | 64 | De quicktime-stand (#962): Instellingen › Quicktime-events › Normaal / Makkelijk / Overslaan, standaard Makkelijk, per speler (het is een instelling van dit ... |
-| qualitygovernor.js | 178 | The adaptive quality governor: the guarantee "never under 30 fps" (#1460, v077-p-render, ADR 0079; docs/RENDER-STREAMING.md, laag 7). |
+| qualitygovernor.js | 189 | The adaptive quality governor: the guarantee "never under 30 fps" (#1460, v077-p-render, ADR 0079; docs/RENDER-STREAMING.md, laag 7). |
 | qualityladder.js | 122 | The quality ladder: one table for what every graphics level sets, what it may cost and which machine it is meant for. |
 | quaywalls.js | 900 | Canal edges built per water polygon: brick quay walls with a stone coping, wet band and algae line, a paving apron hiding the terrain hole edge, and sloped g... |
 | quitconfirmui.js | 77 | De vraag "Weet je het zeker?" bij Afsluiten op het startscherm (#915). |

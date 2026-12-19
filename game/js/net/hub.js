@@ -12,6 +12,7 @@ import { schoonNaam, maakId, schoonNiveau } from './serverlijst.js';
 import { maakSleutelpaar, sleutelTekst } from './sigcrypto.js';
 import { createRoster, wijsPlekToe, verwijder, zetMax, zetVerbinding, zetAvatar, lijst, lijstEvent, lijstBerichten, WELKOM_BUDGET, charInfo, heeftPlek } from '../coopplayers.js';
 
+const LIJST_POGINGEN = 120; // zo vaak (om de 0,5 s) probeert de hub de lijst nog bij een gast met een volle wachtrij
 export const PENDING_MAX = 20; // s: een verbinding die in zo lang geen geldige hello stuurde (of geweigerd is), wordt gesloten en vergeten
 
 export class HostHub {
@@ -195,17 +196,30 @@ export class HostHub {
     return this.snapCache;
   }
   // De lijst gaat hoogstens één keer per tick naar de gasten: 15 aansluitingen vlak na elkaar zouden anders 15 keer lijst en outfits in de betrouwbare wachtrij (32) zetten.
-  _announceList() { this._lijstOpen = true; if (this.onchange) this.onchange(this.roster); }
+  _announceList() { this.lijstRev = (this.lijstRev || 0) + 1; this._lijstOpen = true; if (this.onchange) this.onchange(this.roster); }
+  // #1737: de lijst gaat naar elke gast die hem nog niet kreeg. Paste hij niet in de betrouwbare wachtrij van die gast (die hoort even niets: laden, een vast hoofdthread),
+  // dan bleef hij voorheen voor altijd weg ("de volgende lijst herstelt het", maar die kwam niet): nu onthoudt de sessie welke versie van de lijst hij kreeg (lijstRev) en
+  // probeert de hub het elke halve seconde opnieuw, begrensd (LIJST_POGINGEN), met een zichtbare waarschuwing als het niet lukt. Een weggevallen gast krijgt hem bij het hervatten (onstatus).
   _stuurLijst() {
-    // Een bericht dat niet past mag de sessie-afhandeling van de host nooit breken (review 22-11, B1): lijstBerichten houdt elk bericht binnen MAX_JSON, de try/catch vangt de rest.
     let evs = [];
-    try { evs = lijstBerichten(this.roster); } catch (e) { evs = []; }
-    for (const s of this.sessions.values()) if (s.guest) for (const ev of evs) { try { s.announce(ev); } catch (e) { /* te groot of gast weg: de volgende lijst herstelt het */ } }
+    try { evs = lijstBerichten(this.roster); } catch (e) { this.laatsteFout = 'lijst: ' + String(e && e.message); evs = []; }
+    const rev = this.lijstRev || 0; let open = false;
+    for (const s of this.sessions.values()) {
+      if (!s.guest || s.lijstRev === rev || s.status === 'lost') continue;
+      let ok = evs.length > 0;
+      for (const ev of evs) { try { if (!s.announce(ev)) ok = false; } catch (e) { ok = false; this.laatsteFout = 'lijst: ' + String(e && e.message); } }
+      if (ok) { s.lijstRev = rev; s.lijstPogingen = 0; s.lijstGemeld = false; continue; }
+      s.lijstPogingen = (s.lijstPogingen || 0) + 1;
+      if (s.lijstPogingen < LIJST_POGINGEN) open = true;
+      else if (!s.lijstGemeld) { s.lijstGemeld = true; console.warn(`samen spelen: de spelerslijst bereikte plek ${s.slot} niet na ${LIJST_POGINGEN} pogingen`); }
+    }
+    if (open) { this._lijstOpen = true; this._lijstWacht = 0.5; }
   }
 
   tick(dt) {
     this.tickN++;
-    if (this._lijstOpen) { this._lijstOpen = false; this._stuurLijst(); }
+    if (this._lijstWacht > 0) this._lijstWacht -= dt; // een mislukte poging wacht een halve seconde
+    if (this._lijstOpen && !(this._lijstWacht > 0)) { this._lijstOpen = false; this._stuurLijst(); }
     for (const s of [...this.pending, ...this.sessions.values()]) s.tick(dt);
     for (const s of [...this.pending]) { // een geweigerde of stille verbinding blijft niet eeuwig staan (elke nieuwe poging was er een erbij)
       s.pendingSinds += dt;

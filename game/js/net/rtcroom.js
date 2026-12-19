@@ -135,7 +135,9 @@ export async function joinRoom(room, env) {
       reply(await encryptBlob(room, JSON.stringify({ type: 'answer', sdp: pc.localDescription.sdp })));
     } catch (e) { fail('Het aanbod klopte niet.'); }
   }
-  return { opened, cancel, failed };
+  // #1719: het handvat noemt zijn transport, net als hostRoom. lobbyui.js (annuleerWachtend) breekt alleen een verbinding af die nog niet open is; zonder
+  // dit veld leek elk join-handvat 'wachtend' en sloot het sluiten van de wachtkamer (overdracht) of van het wachtscherm (hervat) de open verbinding van de gast.
+  return { opened, cancel, failed, get transport() { return transport; } };
 }
 
 // #1059: `verhuisd-naar`. De opvolger die zijn afgesproken kamer niet kon openen zet onder die oude code een versleuteld bericht met de nieuwe kamer;

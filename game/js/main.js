@@ -189,7 +189,7 @@ import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, 
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
-import { modalOpen, radialMoetDicht, wielSituatie, wielVolgt } from './holds.js';
+import { modalOpen, radialMoetDicht, wielSituatie, wielVolgt, pausedBy } from './holds.js';
 import { wisselBezig } from './coophostwissel.js';
 import { invariantTick } from './invariantslive.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
@@ -1482,6 +1482,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // spelen koos, houdt de bestaande lobby: die gaat voor.
     if (!wantsOpenSamen() && !voorActief() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
     fg('updateMapView', () => updateMapView(dt, world));
+    world.pausedScreens = pausedBy(world, world.schermenOpen()); // wie de wereld op dit moment stilzet, bij naam (ook uiPaused en het wachtscherm): een scherm of film dat later in dezelfde beeld eindigt is anders een pauze zonder houder voor de invariantcontrole (#1729)
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
     if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen() || world.coopHold)) document.exitPointerLock(); // coopHold: het wachtscherm heeft knoppen, de muis moet vrij
     fg('radial.sluit', () => { radialStand = wielVolgt(radialStand, radialIsOpen(), wielSituatie(world, hoofdspeler(world))); if (radialStand.sluit) closeRadial(); if (radialIsOpen() && radialMoetDicht({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: !!world.coopHold })) closeRadial(); }); // een wiel blijft niet open onder een menu of de kaart (audit 13-12, nr. 21)
@@ -1653,7 +1654,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       frameGuard.run('update3D', update3D, Math.min(0.1, menuDt), world);
       menuDt = 0;
     }
-    if (DEV) frameGuard.run('invariants', invariantTick, dt, world, () => ({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: isHoldOpen(), wiel: radialIsOpen() })); // dev-modus: de invarianten van invariants.js, hoogstens één regel per seconde per regel
+    if (DEV) frameGuard.run('invariants', invariantTick, dt, world, () => ({ ...(world.pausedScreens || {}), pauzemenu: isPauseMenuOpen() || !!(world.pausedScreens && world.pausedScreens.pauzemenu), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: isHoldOpen(), wiel: radialIsOpen() })); // dev-modus: de invarianten van invariants.js, hoogstens één regel per seconde per regel
     frameGuard.run('updateHud', updateHud, dt, world);
     // a long jump (fast travel, teleport): the load screen while the city streams in
     if (world.devJumpLoad) { world.devJumpLoad = false; resetJumpWatch(); startLoadScreen(world, { kind: 'travel', x: hoofdspeler(world).x, y: hoofdspeler(world).y, mission: world.loadMission }); }

@@ -34,6 +34,17 @@ export const modalOpen = (world, screens = null) => Object.values(screens || {})
 // A wheel (radio, actions) does not stay open under a screen that opened over it (nr. 21): it covered the map and took the first click.
 export const radialMoetDicht = (screens = null) => Object.values(screens || {}).some(Boolean);
 
+// main.js computes world.paused once per frame from the screens, world.uiPaused and world.coopHold. Something that ends later in the same
+// frame (a film that finishes: cinematics.js gives uiPaused back, the wait screen that closes at stopHost) left a pause without a holder for
+// the dev checker (#1729, measured in Electron: uiPaused true and a film running at that moment, both gone by the check). This is what held
+// the world at the moment of that computation, by name, for pauseHolders: the open screens plus 'ui' and 'samen' (world.coopHold).
+export function pausedBy(world, screens = null) {
+  const out = { ...(screens || {}) };
+  if (world && world.uiPaused) out.ui = true;
+  if (world && world.coopHold) out.samen = true;
+  return out;
+}
+
 // Everybody who holds the world still right now, as names: 'laden:<bron>' (world.loadHolds), 'zacht:<bron>'
 // (world.uiZacht, coopgroep.js), 'film' (world.uiHard), 'samen:<bron>' (world.coopHolds) and the open screens the
 // caller knows (`screens`: { pauzemenu: true, kaart: false, ... }). A pause with an empty list has no owner.
