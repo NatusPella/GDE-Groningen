@@ -4,6 +4,7 @@ import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.j
 import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js';
 import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
+import { STEDEN_ENTRIES, stedenEntryFor } from './herosteden_registry.js';
 import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
 import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
@@ -49,6 +50,7 @@ export const HERO_ENTRIES = [
   E(KORENBEURS, 'Korenbeurs', buildKorenbeurs, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500] }),
+  ...STEDEN_ENTRIES, // hero-steden: grote gebouwen buiten de stad Groningen (herosteden_*.js)
 ];
 
 const BY_KEY = new Map();
@@ -65,6 +67,8 @@ const centreOf = (b) => {
   return [x / b.pts.length, y / b.pts.length];
 };
 export function heroEntryFor(b) {
+  const st = stedenEntryFor(b);
+  if (st) return st;
   const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
   if (!key) return null;
   const c = centreOf(b);

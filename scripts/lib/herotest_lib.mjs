@@ -27,7 +27,8 @@ export function buildModel(entry, fp, lod) {
 }
 
 // the footprint instances (Euroborg has four): [{ entry, fp, key }]
-export const instances = () => F.HERO_FOOTPRINTS.map((fp) => ({ entry: R.heroEntry(fp.entry), fp }));
+// the 17 city heroes; the hero-steden models (ids 'steden-...') have their own test, scripts/hero_steden_test.mjs
+export const instances = () => F.HERO_FOOTPRINTS.filter((fp) => !fp.entry.startsWith('steden-')).map((fp) => ({ entry: R.heroEntry(fp.entry), fp }));
 // distinct models: one per entry and footprint size (the layer shares the geometry between buildings of the same size)
 export const modelKey = (fp) => `${fp.entry}:${Math.round(fp.len * 10)}x${Math.round(fp.wid * 10)}`;
 
