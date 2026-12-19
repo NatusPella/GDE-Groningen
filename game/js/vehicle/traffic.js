@@ -26,6 +26,7 @@ import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
 import { instapVast } from '../instapketen.js'; // #1533: wachten op een instappende NPC
+import { simKernelOn, kernelFollow } from '../simkernelbridge.js'; // sim-kern (#1460): de volgafstand op typed arrays, met terugval op het pad hieronder
 import { frameBudget } from '../framebudget.js'; // perf L (#1460): het wegennet verwerkt een grote wijzigingslijst over frames
 // #1048: Math.hypot legt in de hete lus per aanroep een getal op de heap (geen inlining); de wortel van de kwadraten geeft dezelfde afstand zonder afval
 const hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -865,7 +866,7 @@ function trailerObstacles(near, v) {
 }
 // m: a leader this close (bumper to body) was run into, not followed (the stop gap is 1.8 m)
 const WEDGE_GAP = 0.6;
-function followSpeedLimit(v, path, world, decel, chase) {
+export function followSpeedLimit(v, path, world, decel, chase) {
   let vmax = Infinity, leader = null, leaderS = Infinity, leaderGap = Infinity;
   const ignoring = world.time < (v.ignoreUntil || 0) ? v.ignoreId : -1;
   const fx = Math.cos(v.angle), fy = Math.sin(v.angle);
@@ -878,6 +879,7 @@ function followSpeedLimit(v, path, world, decel, chase) {
   // #1048: geindexeerde lus en een vaste lijst voor de drie meetpunten: geen iterator en geen array-literal per buur
   const near = vehiclesNear(world, v.x, v.y, PATH_LEN + 5, _nearVeh);
   const nNear = near.length, nAll = nNear + trailerObstacles(near, v);
+  if (simKernelOn() && kernelFollow(v, path, world, decel, chase, near, nNear, _opl, nAll - nNear, _follow)) return _follow;
   for (let ni = 0; ni < nAll; ni++) {
     const o = ni < nNear ? near[ni] : _opl[ni - nNear];
     if (o === v || o.isBoat || o.sinking || o.id === ignoring || Math.abs((o.z || 0) - (v.z || 0)) > 3) continue;   // (a car in the garage under the street is no leader, parkeergarage.js)
