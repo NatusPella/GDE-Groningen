@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Prestatietest (#1015): een paar korte stilstanden tijdens de meting (laden, beeld opbouwen) zetten het advies niet meer een stand lager; de kaart zegt hoe vaak het beeld even stilstond. Een nieuwe AMD-kaart die Linux alleen als "AMD Radeon Graphics" met een gfx-doel noemt, en de Radeon AI PRO, tellen nu als losse videokaart (geen waarschuwing meer over de verkeerde videokaart). Samen spelen: lokaal per speler. Niet op een RX 9070 XT gemeten.
+- Geheugen (#1040): een geladen tegel houdt niet meer de hele uitgepakte tegel vast voor zijn hoogtekaart, en de tegelwerker geeft die bytes over in plaats van ze te kopiëren (in de stad ca. 9 MB minder per 40 tegels). Samen spelen: lokaal per speler. Nog niet in Electron gemeten.
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).
