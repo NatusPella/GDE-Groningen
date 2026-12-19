@@ -45,6 +45,12 @@ function wereld(peds, wanted = 1) {
   w.time += C.GETUIGE_HERHAAL_VENSTER + 5; reportCrime(w, 'gunfire', { seen: false });
   ok(w.wanted === 1, 'een schot na het venster is weer een eerste waarneming', `wanted=${w.wanted}`);
 }
+// 1d. zonder ster en met één burger als getuige: hoeveel er ook geschoten wordt in een korte tijd, het blijft bij 1 ster
+{
+  const w = wereld([burger(110, 100)], 0);
+  for (let t = 0; t < 12; t++) { w.time += 1.6; reportCrime(w, 'gunfire', { seen: false, severity: 200 }); }
+  ok(w.wanted <= 1, 'een schot dat alleen een burger ziet: maximaal 1 ster', `wanted=${w.wanted}`);
+}
 // 2. nooit bij diefstal of schade
 for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoot']) {
   const w = wereld([burger(110, 100)]);
