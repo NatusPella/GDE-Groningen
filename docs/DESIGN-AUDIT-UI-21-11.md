@@ -89,7 +89,7 @@ Deze lijst komt uit dezelfde telling als de ratel en `node scripts/ds3_dekkingli
 
 <!-- ds3-dekkinglijst:begin -->
 
-Totaal nog te doen: kleur 1, glas 112, oud 0, font 11, klein 1, lus 0, lang 0, emoji 0, svg 31 in 55 bestanden (bewust buiten de telling: 22).
+Totaal nog te doen: kleur 1, glas 111, oud 0, font 11, klein 1, lus 0, lang 0, emoji 0, svg 31 in 54 bestanden (bewust buiten de telling: 22).
 
 | bestand | kleur | glas | oud | font | klein | lus | lang | emoji | svg |
 |---|---|---|---|---|---|---|---|---|---|
@@ -146,7 +146,6 @@ Totaal nog te doen: kleur 1, glas 112, oud 0, font 11, klein 1, lus 0, lang 0, e
 | `game/js/treincabine.js` |  | 1 |  |  |  |  |  |  |  |
 | `game/js/uitjepaneel.js` |  | 1 |  |  |  |  |  |  |  |
 | `game/js/visboekui.js` |  |  |  |  |  |  |  |  | 1 |
-| `game/js/vrachtschermen.js` |  | 1 |  |  |  |  |  |  |  |
 | `game/js/wrakduikenlive.js` |  | 1 |  |  |  |  |  |  |  |
 
 <!-- ds3-dekkinglijst:eind -->
