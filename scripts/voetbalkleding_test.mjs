@@ -31,7 +31,7 @@ t('de catalogus: 25 voetbalstukken achteraan, de oude 67 en het palet onaangeroe
     assert.ok(it.profiles.includes('sport') && !it.npc, `${it.id}: winkelstuk in de afdeling Sport`);
     assert.ok(it.price >= 8 && it.price <= 250, `${it.id}: prijs ${it.price}`);
   }
-  assert.deepEqual(D.SLOT_IDS.slice(12), ['legs', 'guard'], 'de sportslots staan achteraan');
+  assert.deepEqual(D.SLOT_IDS.slice(12, 14), ['legs', 'guard'], 'de sportslots staan achteraan');
   const slots = new Set(D.ITEMS.filter((i) => D.SPORT_IDS.has(i.id)).map((i) => i.slot));
   for (const s of ['top', 'outer', 'bottom', 'legs', 'guard', 'shoes', 'hands', 'wrist']) assert.ok(slots.has(s), 'sportstuk in slot ' + s);
   // shirt: 6 patronen, korte en lange mouw

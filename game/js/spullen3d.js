@@ -22,7 +22,7 @@ export const wapenSpec = (key) => (key && key !== 'fists' ? { kind: 'weapon', we
 // Kleding (22-11, eigenaar: "per kledingstuk een preview van dat kledingstuk, niet van Tammo"): een los stuk toont ALLEEN dat stuk, een set de
 // stukken als nette compositie; clothingpreview.js bouwt ze (zonder personage). `kledingSpec` (het personage in een outfit) blijft voor wie een
 // samenstelling toont (outfit-opslag, pashokje, postuur).
-export const stukSpec = (piece) => (typeof piece === 'string' && /^[a-z_]+\.[a-z]+$/.test(piece) ? { kind: 'piece', piece } : null);
+export const stukSpec = (piece) => (typeof piece === 'string' && /^[a-z0-9_-]+\.[a-z0-9_-]+$/.test(piece) ? { kind: 'piece', piece } : null);
 export const setSpec = (pieces) => { const l = Array.isArray(pieces) ? pieces.filter((p) => typeof p === 'string') : []; return l.length ? { kind: 'pieceset', pieces: l } : null; };
 // Een kapsel ('short.zwart' uit de kapper): op een neutrale kop. hex = de haarkleur (null: de eigen kleur van het personage), char: 'tammo' of 'anita'.
 export const haarSpec = (style, char = 'tammo', hex = null) => (typeof style === 'string' && style ? { kind: 'piece', hair: { style: style.split('.')[0], hex: hex == null ? null : hex, char: char === 'anita' ? 'anita' : 'tammo' } } : null);

@@ -4,6 +4,7 @@ import { vcMaterial, markShared } from './pixelart3d.js';
 import { dsWereld } from './worldpalette.js';
 import { parsePiece, SLOT_IDS } from './clothingdata.js';
 import { outfitToLook } from './clothing.js';
+import { itemGeometry } from './handprops.js';
 
 // The preview of ONE piece of clothing (owner 22-11: "I expect a preview of the piece itself per item, not of Tammo").
 // The builders in models3d_people.js make a piece as part of one skinned body mesh. Here we build a figure that wears only this piece, read the
@@ -47,9 +48,10 @@ export const PLAN = {
   hands: { acc: true, form: 'forearm', arms: 2 },
   legs: { layers: ['sock'] },        // voetbalkousen (22-11): een kous los, zonder been
   guard: { layers: ['guard'] },      // scheenbeschermers: de plaat los
+  prop: { acc: true, prop: true },   // voorwerp in de hand (handprops.js): het voorwerp zelf, zonder hand
 };
 // Layers of the form, and the layers that must NEVER be part of a piece (everything of a character: skin, face, hair)
-export const planFor = (item) => (item.kind === 'captain' ? { layers: ['captainband'] } : PLAN[item.slot]); // de aanvoerdersband is een laag van de arm, geen los mesh
+export const planFor = (item) => (item.kind === 'captain' ? { layers: ['captainband'] } : item.slot === 'hat' && item.kind === 'band' ? { acc: true, detail: true } : PLAN[item.slot]); // de aanvoerdersband is een laag van de arm, geen los mesh
 export const FORM_LAYERS = { head: ['head'], bust: ['top', 'collar'], forearm: ['armskin', 'hand'] };
 export const PERSON_LAYERS = ['head', 'neck', 'face', 'hair', 'facial', 'glasses'];
 
@@ -76,7 +78,7 @@ export function pieceBuild(piece) {
     shirt: torso ? o.shirt : MANNEQUIN,
     opts: {
       seed: 5.3, variant: dress ? 'female' : 'male', look, hairStyle: 'bald', hair: slot === 'face' ? FACIAL_HAIR : MANNEQUIN,
-      pants: slot === 'bottom' ? o.pants : MANNEQUIN, shoes: slot === 'shoes' ? o.shoes : MANNEQUIN, ...(o.cap != null ? { cap: o.cap } : {}), ...(slot === 'top' && o.shirtBands ? { shirtBands: o.shirtBands } : {}),
+      pants: slot === 'bottom' ? o.pants : MANNEQUIN, shoes: slot === 'shoes' ? o.shoes : MANNEQUIN, ...(o.cap != null ? { cap: o.cap } : {}), ...(slot === 'top' && o.shirtBands ? { shirtBands: o.shirtBands } : {}), ...(slot === 'hat' && x.item.kind === 'band' ? { detail: true } : {}),
     },
   };
 }
@@ -137,16 +139,26 @@ function takeLayers(geo, names, keep = null, clip = null) {
 }
 
 // The loose meshes (necklace, watch, gloves) in model space in the rest pose (as the clipping audit does): group unscaled and all bones straight.
-function accessoryTris(group) {
+function accessoryTris(group, detail = false) {
   group.scale.set(1, 1, 1);
   group.traverse((o) => { if (o.isBone) o.rotation.set(0, 0, 0); });
   group.userData.elbowL.rotation.set(0, 0, 0); group.userData.elbowR.rotation.set(0, 0, 0);
   group.updateMatrixWorld(true);
   const P = [], C = [], v = new THREE.Vector3();
-  for (const m of group.userData.clothingMeshes || []) {
+  for (const m of detail ? group.userData.outfitMeshes || [] : group.userData.clothingMeshes || []) {
     const g = m.geometry, p = g.attributes.position, c = g.attributes.color;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); P.push(v.x, v.y, v.z); C.push(Math.round(c.getX(i) * 255), Math.round(c.getY(i) * 255), Math.round(c.getZ(i) * 255)); }
   }
+  return { P, C };
+}
+
+// een voorwerp in de hand (slot prop): de geometrie van handprops.js, losgemaakt van de hand
+function propTris(id) {
+  const g = itemGeometry(id, 3), P = [], C = [];
+  if (!g) return { P, C };
+  const p = g.attributes.position, c = g.attributes.color, ix = g.index;
+  const n = ix ? ix.count : p.count;
+  for (let k = 0; k < n; k++) { const i = ix ? ix.getX(k) : k; P.push(p.getX(i), p.getY(i), p.getZ(i)); C.push(Math.round(c.getX(i) * 255), Math.round(c.getY(i) * 255), Math.round(c.getZ(i) * 255)); }
   return { P, C };
 }
 
@@ -171,7 +183,8 @@ export function pieceParts(piece) {
     const M = lin(MANNEQUIN), gold = lin(BAND_BUCKLE);
     const kind = b.x.item.kind;
     let garment;
-    if (plan.acc) garment = accessoryTris(group);
+    if (plan.prop) garment = propTris(b.x.item.prop);
+    else if (plan.acc) garment = accessoryTris(group, plan.detail);
     else {
       const names = [...plan.layers];
       if (b.slot === 'bottom' && kind === 'skirt') names.splice(names.indexOf('leg'), 1); // a skirt stands on its own: no legs under it

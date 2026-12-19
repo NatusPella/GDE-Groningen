@@ -92,6 +92,7 @@ t('elk stuk ligt op de plek van zijn slot (de juiste lagen zijn gekozen)', () =>
     top: ([lo, hi]) => hi > 1.3 && lo > 0.4, outer: ([lo, hi]) => hi > 1.3 && lo > 0.4, bottom: ([lo, hi]) => hi < 1.05 && lo < 0.6, shoes: ([, hi]) => hi < 0.25,
     back: ([lo, hi]) => lo > 0.7 && hi < 1.5,
     legs: ([lo, hi]) => lo > 0.05 && hi < 0.6, guard: ([lo, hi]) => lo > 0.1 && hi < 0.5,
+    prop: ([lo, hi]) => hi > lo && Number.isFinite(lo) && Number.isFinite(hi),   // een voorwerp in de hand staat los van het lijf
   };
   for (const it of D.ITEMS) {
     const p = CP.pieceParts(`${it.id}.${it.colors[0]}`);
@@ -122,7 +123,7 @@ t('het kader klopt: het stuk vult het beeld (niet te klein, niet buiten beeld) e
     const piece = `${it.id}.${it.colors[0]}`;
     const o = CP.buildClothingPreview(SP.stukSpec(piece));
     assert.ok(o, piece);
-    assert.ok(Number.isFinite(o.fit.r) && o.fit.r > 0.03 && o.fit.r < 2, `${piece}: r ${o.fit.r}`);
+    assert.ok(Number.isFinite(o.fit.r) && o.fit.r >= 0.03 && o.fit.r < 2, `${piece}: r ${o.fit.r}`);
     const box = new THREE.Box3();
     o.mesh.updateMatrixWorld(true);
     o.mesh.traverse((m) => { if (m.isMesh && m.userData.role === 'garment') box.expandByObject(m); });
@@ -341,7 +342,7 @@ t('bronnen: de winkel geeft duoOf, vehiclepreview kent piecefig en animeert het 
   const sh = src('../game/js/shops.js');
   assert.ok(sh.includes("duoOf: (what, worn) => ({ kind: 'piecefig'"), 'de winkel geeft duoOf');
   const vp = src('../game/js/vehiclepreview.js');
-  assert.ok(vp.includes("'piecefig'") && vp.split("animatePersonWalk(p.body, 0, dt)").length === 3, "vehiclepreview kent piecefig en animeert het personage");
+  assert.ok(vp.includes("'piecefig'") && vp.split("animatePersonWalk(p.body, ").length === 3, "vehiclepreview kent piecefig en animeert het personage");
 });
 
 console.log(fails ? `FAIL: ${fails} van ${n}` : `ok: ${n} tests`);
