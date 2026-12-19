@@ -338,13 +338,15 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
   const end = typeof p.sleeve === 'number' ? p.sleeve : SLEEVE_END[p.sleeve ?? 'lang'];
   if (!end) return;
   const cnt = Math.max(2, Math.round(end * (o.level ? 7 : 3.5)) + 1);
+  // p.sleeveStripe = { c: kleur, w: [sectoren t.o.v. de buitenkant] }: een streep in de lengte van schouder tot manchet (trackjacket): 16 zijden, elke zijde (vierhoek) een eigen scherpe kleur
+  const ss = p.sleeveStripe && o.level && stripes == null ? p.sleeveStripe : null, nA = ss ? 16 : o.nA;
   for (const A of F.arms) {
     let fs = Array.from({ length: cnt }, (_, k) => (end * k) / (cnt - 1));
     if (ctx.shape) fs = [...new Set([...fs, ...CAP_F.filter((f) => f < end - 0.02)])].sort((a, b) => a - b);   // de ringen van de schouderkap van de basislaag: de mouw ligt er overal een ease buiten (anders prikt de huid door de mouw)
-    const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
+    const sts = limbStations(ctx, F, A.path, fs, nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028), outer = Math.round((A.sd === 'L' ? 0.75 : 0.25) * nA), flatS = ss ? Array.from({ length: nA }, (_, i) => (ss.w.some((d) => (outer + d + nA) % nA === i) ? ss.c : col)) : null;
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
-    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f) + (ctx.shape ? capBump(s.f) : 0)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : null, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
+    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f) + (ctx.shape ? capBump(s.f) : 0)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : flatS, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
     if (ctx.shape) tube(B, rings.slice().reverse(), null, { capTop: true }); else tube(B, rings);   // modulair: de mouw sluit bovenaan met een deksel (de schouderkap), anders zie je door de opening de huid van de basislaag
     // boord of manchet: een smalle ring met meer volume aan het einde
     if (p.cuff && o.level) {
