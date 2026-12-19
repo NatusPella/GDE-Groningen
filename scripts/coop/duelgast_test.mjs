@@ -215,9 +215,9 @@ await t('in de bron: gastTick, de gastlus, de gast-takken van postgame.js en het
   assert.match(gl, /updateActivitiesGast\(dt, world\) \|\| postgameGastBezig\(world\)/, 'een lopend duel is bezig, ook voor de host');
   assert.match(gl, /!zitIn && tryPostgameInteract\(world\)/, 'E bij een plek van Jelle start het duel, behalve als je in een voertuig van een ander zit');
   const pg = bron('postgame.js');
-  assert.match(pg, /if \(gast && !isDuel\(def\.id\)\) continue;/, 'een gast heeft drie plekken: de bruggenrace is een wedstrijd, de Fjord is lokaal');
-  assert.match(pg, /if \(!gast\) \{ dayWage\(w\); updateGuide\(dt, w\); \}/, 'de dagloon en de gps zijn van het eigen spel van de host');
-  assert.match(pg, /if \(gast\) gastStap\(dt, w\);/, 'zijn eigen lichaam of voertuig draait zijn eigen physics');
+  assert.match(pg, /if \(gast && !isDuel\(def\.id\) && def\.id !== FJORD_ID\) continue;/, 'een gast heeft de drie duels en zijn eigen snackwagen: de bruggenrace is een wedstrijd');
+  assert.match(pg, /dayWage\(w\);[^\n]*\n\s*if \(!gast\) updateGuide\(dt, w\);/, 'de dagomzet is van de eigen opslag van elke speler, de gps van het eigen spel van wie het opende');
+  assert.match(pg, /else if \(gast\) gastStap\(dt, w\);/, 'zijn eigen lichaam of voertuig draait zijn eigen physics');
   assert.match(pg, /if \(r\.gastStart\) gastOpruimen\(r\);/, 'zijn boot of brommer weg en zijn lichaam terug op de plek die de host kent');
   assert.match(pg, /hubOpenVoorSpeler\(\{ forced, finale \}\)/);
   const sk = bron('pg_skutsje.js');

@@ -51,12 +51,9 @@ t('#675: het prestige-bord telt de grote verzamelingen en zegt wat nog ontbreekt
   assert.equal(PRESTIGE.naam, 'Grunn is van jou');
 });
 
-t('#675: de Fjord heeft een samen-regel: lokaal, met een eigen wagen en eigen omzet', () => {
-  assert.equal(S.samenStatus('minigame', 'pg_foodtruck'), 'deels');
-  const k = S.deelsKeuzeVan('fjord');
-  assert.ok(k && k.route === 'lokaal');
-  assert.match(k.reden, /eigen save|eigen wagen/);
-  assert.match(k.reden, /gast/i);
+t('#675 en #1564: de Fjord werkt per speler: een eigen wagen, eigen klanten en een eigen omzet, ook voor een gast', () => {
+  assert.equal(S.samenStatus('minigame', 'pg_foodtruck'), 'werkt');
+  assert.equal(S.deelsKeuzeVan('fjord'), null, 'geen deels-keuze meer: de gast doet zijn eigen dienst (fjordgast.js)');
 });
 
 t('#675: de bedrading zit in postgame, de Fjord en Te doen', () => {

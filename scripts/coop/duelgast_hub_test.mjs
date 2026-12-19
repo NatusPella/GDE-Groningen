@@ -49,7 +49,7 @@ const speler = (x, y) => ({
 // een vlakke kaart zonder water of gebouwen: de vaste sloot (Hoornsediep) van het fierljeppen is de terugval
 const kaart = {
   buildingsNear: () => [], isOpenSpot: () => true, escapeBuilding: (x, y) => [x, y], isOnBridge: () => false, roadsNear: () => [],
-  meta: { landmarks: [] }, hasRoads: () => false, waterAt: () => null, surfaceAt: () => 0,
+  meta: { landmarks: [] }, hasRoads: () => false, nearestRoadPoint: () => null, waterAt: () => null, surfaceAt: () => 0,
 };
 const wereld = (rol) => {
   const w = {
@@ -75,11 +75,11 @@ await t('een gast zonder slotbeeld heeft de hub dicht; met het eigen slotbeeld (
   assert.equal(window.__postgame.open(), true); assert.equal(gast.postgame, true);
 });
 
-await t('een gast krijgt de drie duels van Jelle als plekken, geen bruggenrace en geen Fjord (die zijn wedstrijd en lokaal)', () => {
+await t('een gast krijgt de drie duels van Jelle en zijn eigen snackwagen als plekken, geen bruggenrace (een wedstrijd)', () => {
   const ids = window.__postgame.spots().map((s) => s.id);
   assert.ok(ids.includes('fierljep'), 'het fierljeppen heeft een plek: ' + ids);
-  for (const id of ids) assert.ok(D.isDuel(id), 'alleen duels: ' + id);
-  assert.ok(!ids.includes('bruggen') && !ids.includes('fjord'));
+  for (const id of ids) assert.ok(D.isDuel(id) || id === 'fjord', 'alleen duels en de eigen snackwagen: ' + id);
+  assert.ok(!ids.includes('bruggen') && ids.includes('fjord'));
 });
 
 await t('E bij de plek start het duel voor de gast zelf: zijn lichaam is lokaal, hij is bezig voor de anderen en zijn invoer naar de host is stil', async () => {
@@ -190,7 +190,7 @@ await t('een hostwissel: dezelfde client wordt host en krijgt alle vijf de plekk
   assert.ok(ids.includes('bruggen'), 'de host heeft de volledige hub: ' + ids);
   gast.coopRole = 'client'; gast.coopNet.role = 'client';
   tik(gast, 1.5);
-  assert.ok(window.__postgame.spots().every((s) => D.isDuel(s.id)), 'weer gast: drie plekken');
+  assert.ok(window.__postgame.spots().every((s) => D.isDuel(s.id) || s.id === 'fjord'), 'weer gast: de drie duels en de eigen snackwagen');
 });
 
 console.log(`duelgast_hub_test: ${n - fails}/${n} ${fails ? 'MISLUKT' : 'ok'}`);

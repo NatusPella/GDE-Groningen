@@ -172,7 +172,7 @@ t('de vliegschool werkt voor elke speler, de andere nee-onderdelen houden de gew
   assert.equal(S.toelichtingVan('activiteit', 'kermis'), null, 'de andere nee-onderdelen houden de gewone tekst');
   assert.equal(S.toelichtingVan('activiteit', 'toString'), null);
   assert.equal(S.toelichtingVan('activiteit', null), null);
-  assert.equal(S.samenWaarschuwing(samen(), 'minigame', 'pg_foodtruck').toelichting, null);
+  assert.equal(S.samenWaarschuwing(samen(), 'minigame', 'pg_foodtruck'), null, 'de Fjord werkt per speler (#1564): geen waarschuwing meer');
 });
 
 t('onbekende onderdelen: geen status en geen waarschuwing', () => {
