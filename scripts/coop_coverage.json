@@ -4201,6 +4201,18 @@
   {
    "glob": "spontaantellers",
    "reden": "v077-r #1671: een zin bij ronde standen van de eigen levenslange statistiek; per speler (zijn eigen save, #429), geen beloning, niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "openingreal",
+   "reden": "0.77 #1460 echte data: de echte of standaard openingstijden van een pand uit statische data; elke speler ziet dezelfde deur open of dicht bij dezelfde zonnetijd en dag, er gaat niets over het net, een eigen pand of missiepand is altijd open (docs/ECHTE-DATA-STAD.md)."
+  },
+  {
+   "glob": "openinghours",
+   "reden": "0.77 #1460 echte data: pure parser van de OSM-openingstijden; dag en uur komen van de zonnetijd en de kalender, voor elke speler gelijk, er gaat niets over het net (docs/ECHTE-DATA-STAD.md)."
+  },
+  {
+   "glob": "buurtmix",
+   "reden": "0.77 #1460 echte data: pure functie buurtMix(x, y) over de statische CBS-buurtprofielen (game/data/buurtprofielen.json); elke speler rekent lokaal dezelfde uitkomst voor dezelfde plek (leeftijdsgroep per positie via hash2, geen rng), er gaat niets over het net en de host heeft geen aparte rol (docs/ECHTE-DATA-STAD.md)."
   }
  ],
  "opslag": {

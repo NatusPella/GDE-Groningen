@@ -119,6 +119,22 @@ def facility(t, typ):
     return False
 
 
+# the opening hours of businesses (docs/ECHTE-DATA-STAD.md): every node or way with opening_hours (or the kitchen's), with only the tags that say
+# what kind of place it is. No names, addresses or phone numbers: scripts/world/build_openingstijden.mjs derives game/data/openingstijden.json
+OPENING_KEYS = ("opening_hours", "opening_hours:kitchen")
+OPENING_KIND_KEYS = ("shop", "amenity", "tourism", "leisure", "office", "craft", "healthcare", "cuisine", "brand:wikidata")
+
+
+def has_opening(t):
+    return any(t.get(k) for k in OPENING_KEYS)
+
+
+def opening_row(t, typ, oid, lat, lon):
+    tags = {k: t[k] for k in OPENING_KEYS + OPENING_KIND_KEYS if t.get(k)}
+    tags.pop("brand:wikidata", None)  # (only used to see a chain, never kept)
+    return {"type": typ, "id": oid, "lat": round(lat, R), "lon": round(lon, R), "tags": tags}
+
+
 def slim_tags(t, furniture=False):
     out = {k: v for k, v in t.items() if k in KEEP or k in EXTRA_KEEP or k.startswith("name") or (furniture and k in FURNITURE_KEYS)}
     return out
@@ -190,6 +206,7 @@ class Extract:
         self.way_geom = {}
         self.node_ll = {}
         self.facilities = []
+        self.openings = []
         self.places = []
         self.stations = []
         self.bus = []
@@ -273,6 +290,8 @@ class Extract:
                     continue
                 if facility(t, "node") and self.in_fac(lat, lon) and self.fac_point(*wgs_to_world(lat, lon)):
                     self.facilities.append({"type": "node", "id": o.id, "lat": lat, "lon": lon, "tags": t})
+                if has_opening(t) and self.in_fac(lat, lon):
+                    self.openings.append(opening_row(t, "node", o.id, lat, lon))
                 if not node_kept(t):
                     continue
                 fk = furniture_kind(t)
@@ -315,6 +334,10 @@ class Extract:
                     c = (sum(lats) / len(lats), sum(lons) / len(lons))
                     if self.in_fac(*c):
                         self.facilities.append({"type": "way", "id": o.id, "tags": t, "geometry": [{"lat": p[0], "lon": p[1]} for p in g]})
+                if has_opening(t):
+                    c = (sum(lats) / len(lats), sum(lons) / len(lons))
+                    if self.in_fac(*c):
+                        self.openings.append(opening_row(t, "way", o.id, *c))
                 if not way_kept(t):
                     continue
                 if "building" in t:
@@ -452,9 +475,11 @@ def main():
     write_gz(os.path.join(out, "province.json.gz"), province)
     ex.facilities.sort(key=lambda e: (e["type"], e["id"]))
     write_gz(os.path.join(out, "facilities_raw.json.gz"), {"source": src, "elements": ex.facilities})
+    ex.openings.sort(key=lambda e: (e["type"], e["id"]))
+    write_gz(os.path.join(out, "openingtimes_raw.json.gz"), {"source": src, "elements": ex.openings})
     t3 = time.time()
     print(f"{len(ex.packs)} packs, {ex.n['elements']} elements placed ({size / 1e6:.1f} MB gzip), {len(ex.places)} places, "
-          f"{len(ex.stations)} stations, {len(ex.bus)} bus routes, {len(ex.trains)} train routes, {len(ex.facilities)} facilities, boundary {len(ex.boundary)} ring(s)")
+          f"{len(ex.stations)} stations, {len(ex.bus)} bus routes, {len(ex.trains)} train routes, {len(ex.facilities)} facilities, {len(ex.openings)} with opening hours, boundary {len(ex.boundary)} ring(s)")
     print(f"read {ex.n['nodes']} nodes, {ex.n['ways']} ways, {ex.n['relations']} relations; "
           f"relations {t1 - t0:.1f} s, main pass {t2 - t1:.1f} s, write {t3 - t2:.1f} s -> {os.path.relpath(out, ROOT)}")
 

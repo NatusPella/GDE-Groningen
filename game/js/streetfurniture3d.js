@@ -24,6 +24,8 @@ import { streamPointsOf, nearAnyPlayer } from './playerreach.js';
 import { TILE_M, GRID_X0, GRID_Y0, tileIndexOf } from './gdt.js';
 import { markInstancesDirty } from './util.js';
 import { gridItems } from './spatialgrid.js';
+import { perfOff } from './devflags.js';
+import { hash2 } from './rng.js';
 import { createCalmGate } from './tilestream.js';
 import { dropStaleTiles } from './tilecache.js';
 import { makeLodInstanced } from './lodkit3d.js';
@@ -357,7 +359,9 @@ function* tileSteps(i, j, intro) {
   yield;
   // #314 C2b: het gecombineerde straatmeubilair uit het meubelraster (pinned stad
   // plus gestroomde tegels), niet uit de hele array.
+  const geenGemeente = perfOff('stadsmeubilair'); // ?perfoff=stadsmeubilair: zonder de rijen van de gemeentedata (A/B-meting)
   const mapped = (map.furnitureGrid ? map.furnitureGrid.query(x0 - 50, y0 - 50, x0 + TILE_M + 50, y0 + TILE_M + 50) : []).filter((m) => {
+    if (geenGemeente && m.gem) return false;
     const p = m.pts ? m.pts : [[m.x, m.y]];
     return p.some((q) => q[0] >= x0 - 50 && q[0] < x0 + TILE_M + 50 && q[1] >= y0 - 50 && q[1] < y0 + TILE_M + 50);
   });
@@ -457,6 +461,15 @@ function* detailSteps(i, j, lin) {
   const trees = map.treesNear ? map.treesNear(wx, wy, wr) : [];
   yield;
   const det = yield* detailForTileSteps({ x0, y0, size: TILE_M, roads, buildings, water, rails, trees });
+  // echte speeltoestellen en laadpalen van de gemeente (gemeente_meubilair.mjs, docs/ECHTE-DATA-STAD.md): op hun plek, naast die van de regels (zelfde plek binnen 2 m telt eenmaal)
+  if (!perfOff('stadsmeubilair') && map.furnitureGrid) {
+    for (const m of map.furnitureGrid.query(x0, y0, x0 + TILE_M, y0 + TILE_M)) {
+      if ((m.k !== 'speeltoestel' && m.k !== 'laadpaal') || !m.pts) continue;
+      const [x, y] = m.pts[0];
+      if (x < x0 || x >= x0 + TILE_M || y < y0 || y >= y0 + TILE_M || det.some((o) => o.k === m.k && Math.abs(o.x - x) < 2 && Math.abs(o.y - y) < 2)) continue;
+      if (spotFreeOnMap(map, x, y, { house: 0.8, road: 0.4 })) det.push({ k: m.k, x, y, a: hash2(x, y) * Math.PI * 2 });
+    }
+  }
   // een gemapte heg of hek op dezelfde plek gaat voor (geen dubbele rand)
   const mine = det.filter((it) => !(it.k === 'tuinhaag' || it.k === 'fence' || it.k === 'lattenhek' || it.k === 'bouwhek') || !lin.some((o) => Math.abs(o.x - it.x) < 3 && Math.abs(o.y - it.y) < 3));
   return { mine, colliders: furnitureColliders(mine) };

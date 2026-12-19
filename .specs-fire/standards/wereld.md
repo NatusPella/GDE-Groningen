@@ -208,3 +208,8 @@ de bronnen sluiten zich aan na de hero-merge (nog niemand roept hem aan).
    Geen nieuwe `if` in `buildBuildingMeshRaw`, `builderOf` of `ownBuildingModel`, geen nieuwe `...EntryFor` met een eigen straal.
 7. **Test en rapport:** `scripts/gebouwregister_test.mjs` (regels, voorrang, `dubbel()`, sleutels, determinisme, resetbaar), `scripts/hero_dubbel_test.mjs` (de bekende modelplaatsen als bronnen; het aantal botsingen staat in `scripts/gebouwregister_budget.json` en mag alleen dalen) en
    `scripts/world/gebouwregister_rapport.mjs` (leest de wereld alleen-lezen en schrijft `docs/gebouwregister-rapport.html`).
+
+## Echte data voor de stad (0.77, #1460)
+
+De stad gebruikt open data die tijdens de ontwikkeling is opgehaald en als compact bestand in de repo staat; het spel haalt niets op (constitution 4). Bomen en straatmeubilair van de gemeente Groningen (`game/data/stadsmeubilair_groningen.json.gz`, CC BY 4.0) komen via `stad_na.mjs` op hun echte plek, met dubbelen binnen 2 m samengevoegd en niet in een gebouw, op een rijbaan of in water (`scripts/world/gemeente_meubilair.mjs`, audit `scripts/world/stadsmeubilair_audit.mjs`). `buurtMix(x, y)` (`game/js/buurtmix.js`, CBS Wijk- en Buurtkaart 2024, alleen geaggregeerde cijfers) stuurt de leeftijd, het tempo en het doel van de voetgangers (nooit boven het gewone doel). Openingstijden komen uit de OSM-tag `opening_hours` (`game/js/openinghours.js`, `game/js/openingreal.js`) met een typestandaard per soort; eigen panden en missiepanden blijven altijd open. Bronnen, methodes en wereldbouw-commando's: [docs/ECHTE-DATA-STAD.md](../../docs/ECHTE-DATA-STAD.md).
+
