@@ -71,6 +71,7 @@ for (const level of ['hoog', 'middel', 'laag']) {
 }
 ok(res.hoog.tris > res.middel.tris, 'hoog heeft meer detail dan middel', JSON.stringify(res));
 ok(res.hoog.maxMs <= 40, `bouwtijd per pand ${res.hoog.maxMs} ms (budget ${G.BUILD_MS_BUDGET} ms voor het pakket, ruim 40 ms met de hele gevel in node)`);
+ok(res.hoog.totalMs / 40 <= 10, `gemiddeld ${(res.hoog.totalMs / 40).toFixed(1)} ms per pand met de hele gevel en het pakket (budget ${G.BUILD_MS_BUDGET} ms voor het pakket)`);
 // 3. de schakelaar
 G.setBuildingDetailLevel('hoog');
 globalThis.window = globalThis.window || globalThis;
