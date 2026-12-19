@@ -21,6 +21,7 @@ import {
 import { KEYS } from './storagekeys.js';
 import { L } from './worldframe.js';
 import { isToday } from './calendarday.js';
+import { arcBarksFor } from './sidearcs.js';
 
 // World flavour after docs/groningen-memes.md: nicknames, the Gerrit
 // Krolbrug gag, Ring Zuid navigation, "Kon minder", the Noorderplantsoen in
@@ -163,6 +164,7 @@ export function updateFlavour(dt, w) {
   cows(p);
   events(p, step);
   peerd(p);
+  sideArcTalk(p);
   stolenBikes(p);
   nightRadio(p);
   oosterpark(p);
@@ -461,6 +463,22 @@ function peerd(p) {
   if (!F.peerd) return;
   // no news messages about the statue any more (the owner found them noise); only the barks nearby
   if (d2(p, F.peerd) < 35 && ready('peerd') && Math.random() < 0.2 && bark(F.peerd, PEERD_BARKS, 30)) hold('peerd', 80);
+}
+
+// --- the side-story arcs per area (#1381, #1382) ----------------------------------------------------------------------------
+// Near the place of a finished side story of an arc (sidearcs.js), a passer-by now and then says what changed there. Text only: a bubble
+// without a voice, like the side stories themselves (decision 16). Local per player: it reads this game's mission chain, nothing goes over the network.
+function sideArcTalk(p) {
+  if (!ready('sidearc')) return;
+  hold('sidearc', 4);
+  const defs = getMissionDefs();
+  for (let i = 0; i < defs.length; i++) {
+    const d = defs[i];
+    const lines = d && d.side && d.start ? arcBarksFor(d.mid) : null;
+    if (!lines || d2(p, d.start) > 80 || !isMissionCompleted(i)) continue;
+    if (Math.random() < 0.15 && bark(p, lines)) hold('sidearc', 50 + Math.random() * 30);
+    return;
+  }
 }
 
 // --- fietsers voorrang ------------------------------------------------------------------

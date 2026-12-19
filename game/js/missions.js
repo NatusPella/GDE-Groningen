@@ -81,7 +81,8 @@ import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
 import { buildZij2Defs } from './missionsdata_zij2.js';
-import { zijdingToekennen, zijRijen } from './zijdingen.js'; // #1621: omkering, hart en een ding per zijverhaal
+import { buildArcDefs, arcRequirements } from './sidearcs.js'; // #1381 #1382: side-story arcs per area, after the zij2 missions
+import { zijdingToekennen, zijRijen, zijdingVlag } from './zijdingen.js'; // #1621: omkering, hart en een ding per zijverhaal
 import { actiefVenster, vensterSleutel } from './missionwindow.js'; // G3 B2: meer vensters, vanaf de eerste stap, alleen als (M24)
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
@@ -151,6 +152,8 @@ import('./storycontact.js').then((m) => { contactMod = m; }).catch(() => {});
 // story.js stays a lazy import (it sits in the import cycle): it holds the choices that outlive a mission
 let storyMod = null;
 import('./story.js').then((m) => { storyMod = m; }).catch(() => {});
+// #1381 #1382: a story of a side arc opens once the keepsake of the one before it is in this game's story flags (missiongates.js)
+Object.assign(REQUIREMENTS, arcRequirements((v) => !!(storyMod && storyMod.storyFlag && storyMod.storyFlag(v)), zijdingVlag));
 // a choice of this mission (tag) or of an earlier one (remembered as 'keuze:<tag>')
 const choiceOn = (tag) => !!(chainState().tags && chainState().tags.has(tag)) || !!(storyMod && storyMod.storyFlag('keuze:' + tag));
 
@@ -272,6 +275,7 @@ function buildDefs(world) {
   // losse zijmissies (#400): achter de verhaaldefs, zodat de indices van het verhaal niet schuiven
   list.push(...buildZijDefs({ map, walk }));
   list.push(...buildZij2Defs({ map, walk })); // golf 3 (p29): twaalf zijmissies, alleen achteraan toevoegen
+  list.push(...buildArcDefs({ walk })); // #1381 #1382: the side-story arcs per area (sidearcs.js), only append
   return list;
 }
 

@@ -18,6 +18,7 @@ Daarnaast het **bericht** (`bericht`: van en tekst): een korte "Ik bel je nog" v
 - De tekst blijft zonder stem (besluit 19-12, docs/CANON-BESLUITEN-13-12.md).
 - Alleen achteraan toevoegen aan `ZIJ_DEFS`/`ZIJ2_DEFS` en aan `ZIJDINGEN`: de index van een zijmissie en de vlag `aandenken:zij:<mid>` staan in de save. `scripts/zijdingen_test.mjs` bewaakt dat beide lijsten gelijk lopen.
 - De Te doen-rij "Verzameling" toont de zijverhalen genummerd; een lege plek toont alleen het nummer en "Nog niet gevonden".
+- **Zijbogen per gebied (#1381, #1382).** Een boog is een rij van vijf tot acht zijverhalen rond één bijfiguur in één gebied, op volgorde: het eerste is open, elk volgend gaat open met het ding van het vorige (eis `sidearc:<mid>`, `game/js/sidearcs.js`). Elk gebied krijgt een eigen bestand `game/js/sidearc_<gebied>.js` (plekken, missies, dingen, iconen en praat van voorbijgangers) en een eigen id-voorvoegsel; `sidearcs.js` verzamelt ze voor missions.js, zijdingen.js, missionicons.js en flavour.js. Alleen achteraan toevoegen, aan een boog en aan `SIDE_ARCS`. De bijfiguur krijgt een ingesproken kennismaking als kan-stap (`docs/verhaal/nieuw/09-script-zijbogen.md`); de zijverhalen zelf leiden hem opnieuw in en blijven zonder stem. Nu: Het Juttersboek (Waddenkust en Lauwersmeer, `wad*`) en De Rollende Toonbank (Hogeland en Veenkoloniën, `hog*`). Test: `scripts/sidearcs_test.mjs`.
 
 ## Samen spelen
 

@@ -171,6 +171,11 @@ const CAST = {
   Jikke: { voice: 'Erinome', who: 'oudere vrouw uit het Westerkwartier, kordaat en droog', pool: ['kordaat, droog', 'nuchter'], accent: GRO_ACCENT },
   Hielke: { voice: 'Iapetus', who: 'joviale schipper en bakker uit het Westerkwartier', pool: ['joviaal, trots', 'gemoedelijk'], accent: GRO_ACCENT },
   Hennie: { voice: 'Enceladus', who: 'oude dorpsdichter uit het Westerkwartier, zacht en peinzend', pool: ['zacht, peinzend', 'droog'], accent: GRO_ACCENT },
+  // zijbogen per gebied (19-12, #1381 #1382): voorstel, nog niet ingesproken
+  Aukje: { voice: 'Zephyr', who: 'jutter van de Waddenkust, droog en geduldig', pool: ['droog, geduldig', 'met een knipoog'], accent: GRO_ACCENT },
+  Okke: { voice: 'Achird', who: 'oudere man die het donker telt aan het Lauwersmeer, zacht en traag', pool: ['zacht, traag', 'vreemd, vriendelijk'], accent: GRO_ACCENT },
+  Reinder: { voice: 'Umbriel', who: 'gezellige, stipte man van de rijdende winkel op het Hogeland', pool: ['gezellig, stipt', 'bescheiden'], accent: GRO_ACCENT },
+  Annechien: { voice: 'Despina', who: 'nuchtere, warme aardappelteler uit de Veenkoloniën', pool: ['nuchter, warm', 'trots'], accent: GRO_ACCENT },
   Sipke: { voice: 'Zubenelgenubi', who: 'Groningse man, joviaal', pool: ['joviaal, hartelijk', 'gemoedelijk'], accent: GRO_ACCENT },
   // Aliases voor bestaande personages (zonder prefix)
   Menno: { voice: 'Rasalgethi', who: 'oude Groningse koster in Loppersum, praat plat Gronings', pool: ['nors maar goedmoedig'], accent: GRO_ACCENT },

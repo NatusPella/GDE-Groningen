@@ -39,6 +39,7 @@ import './cutscenes_h7h10.js';
 import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_westerkwartier.js';
+import './cutscenes_sidearcs.js'; // #1381 #1382: the introductions of the side-story arcs per area
 import './cutscenes_u40_h4h11h12.js';
 import './cutscenes_first_days.js';
 import './cutscenes_depth_h5h6h12.js';
@@ -156,6 +157,11 @@ export const NPC = {
   jikke: { name: 'Jikke Mulderij', shirt: 0xe8e03a, skin: SKIN.woodLight, variant: 'female', seed: 8810, look: { age: 'old' } },
   hielke: { name: 'Hielke Wijbenga', shirt: 0x6a8aa8, skin: SKIN.woodMid, variant: 'male', seed: 8811 },
   hennie: { name: 'Hennie Zwiers', shirt: 0xc9b99a, skin: SKIN.woodLight, variant: 'male', seed: 8812, look: { age: 'old' } },
+  // zijbogen per gebied (19-12, #1381 #1382)
+  aukje: { name: 'Aukje Dijkema', shirt: 0xd9a400, skin: SKIN.woodLight, variant: 'female', seed: 9381, hairStyle: 'bun', look: { age: 'old' } },
+  okke: { name: 'Okke Bakker', shirt: 0x1f2a4a, skin: SKIN.woodMid, variant: 'male', seed: 9382, look: { age: 'old' } },
+  reinder: { name: 'Reinder Smeenge', shirt: 0x9a9a92, skin: SKIN.woodLight, variant: 'male', seed: 9383, look: { age: 'old' } },
+  annechien: { name: 'Annechien Lanting', shirt: 0x5a7a3a, skin: SKIN.woodMid, variant: 'female', seed: 9384 },
   egbert: { name: 'Egbert', shirt: 0x4a3a2a, skin: SKIN.woodLight, variant: 'male', seed: 6164, look: { age: 'old' } },
   // alleen een stem (telefoon of marifoon), maar de figurentabel kent elke spreker van het script
   annemarie: { name: 'Annemarie', shirt: 0x8a5a5a, skin: SKIN.woodLight, variant: 'female', seed: 6154 },

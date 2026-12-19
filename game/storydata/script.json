@@ -201,6 +201,22 @@
    "name": "Hennie Zwiers",
    "voice": "Hennie"
   },
+  "aukje": {
+   "name": "Aukje Dijkema",
+   "voice": "Aukje"
+  },
+  "okke": {
+   "name": "Okke Bakker",
+   "voice": "Okke"
+  },
+  "reinder": {
+   "name": "Reinder Smeenge",
+   "voice": "Reinder"
+  },
+  "annechien": {
+   "name": "Annechien Lanting",
+   "voice": "Annechien"
+  },
   "kustwachter": {
    "name": "Kustwachter",
    "voice": "Kustwachter"
@@ -42720,6 +42736,530 @@
      "textOnly": false,
      "rec": "lines",
      "voice": "Hennie"
+    }
+   ]
+  },
+  {
+   "id": "h9g-jutter",
+   "title": "Het juttersboek",
+   "act": 2,
+   "region": "Waddenkust, Noordpolderzijl, het haventje",
+   "vehicle": "te voet",
+   "step": "h9g-jutter",
+   "kind": "key",
+   "regie": [
+    "middag, eb. Een naamkaart toont Aukje Dijkema, jutter. Het kleinste haventje van het land: één steiger, een paar kotters op het slik, een schuurtje met een bord GEVONDEN. Aukje zit op een omgekeerd krat met een dik schrift op haar knieën. Naast haar een krat met spullen, elk met een kaartje en een nummer.",
+    "Aukje bladert in het schrift en haalt een natte schippersmuts uit het krat. Er hangt een kaartje aan: 4112.",
+    "ze geeft Tessa de muts en slaat het schrift open bij een lange lijst zonder namen."
+   ],
+   "lines": [
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Moi. Jullie komen van Klaas. Dat zie ik aan de laarzen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij hebben geen laarzen aan.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Daarom. Klaas stuurt altijd mensen zonder laarzen. Ik ben Aukje. Ik jut.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat is jutten?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Wat de zee terugbrengt, krijgt een nummer en gaat terug naar wie het kwijt is. Alles komt terug.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Nummer vierduizend honderdtwaalf. Een muts, blauw, ruikt naar pijp.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Die is van Klaas.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     }
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Dat weet ik. Hij verliest hem elke maand in het Reitdiep, en dan komt hij hem hier ophalen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hij verliest hem expres?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Klaas zegt dat het de wind is. Ik schrijf op: wind, met een knipoog.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "De rest van mijn boek heeft nog geen eigenaar. Een fles, een klomp, een kist eendjes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij kunnen helpen zoeken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Aukje Dijkema",
+     "key": "aukje",
+     "text": "Dat dacht ik al. Wie geen laarzen heeft, heeft tijd.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Aukje"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Ik koop wel laarzen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    }
+   ]
+  },
+  {
+   "id": "h9g-donker",
+   "title": "De man die het donker telt",
+   "act": 2,
+   "region": "Lauwersmeer, de oever bij Lauwersoog",
+   "vehicle": "te voet",
+   "step": "h9g-donker",
+   "kind": "key",
+   "regie": [
+    "middag, windstil. Een naamkaart toont Okke Bakker, donkerteller. Aan de oever van het Lauwersmeer staat een bankje naast een statief zonder camera. Okke, in een donkerblauwe trui, schrijft in een boekje. Het riet ritselt; verder niets.",
+    "Okke wijst over het water. Aan de overkant, ver weg, staat een enkele lantaarnpaal.",
+    "Okke klapt het boekje dicht en kijkt van Tessa naar Tammo en weer terug."
+   ],
+   "lines": [
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Zachtjes. Het donker slaapt nog.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Het is twee uur 's middags.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Juist. Dan moet je het niet wakker maken. Ik ben Okke. Ik tel het donker.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hoe tel je donker?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Elke nacht kijk ik hoeveel sterren ik zie. Gisteren was het heel donker. Hoger gaat mijn schaal niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Daar staat één lamp. Ik heb hem drie zomers gevraagd of hij uit wil.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Je vraagt het aan een lamp?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Beleefd. Vorige week ging hij uit. Ik denk dat hij het gelezen heeft.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Of iemand van de gemeente.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Dat mag ook. Ik ben niet jaloers.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Jullie mogen een keer 's nachts komen. Met z'n tweeën zie je meer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom met z'n tweeën?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Okke Bakker",
+     "key": "okke",
+     "text": "Dan kijkt de een naar de sterren en de ander naar de een. Dat tel ik niet mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Okke"
+    }
+   ]
+  },
+  {
+   "id": "h7g-winkel",
+   "title": "De winkel die naar je toe komt",
+   "act": 2,
+   "region": "Hogeland, Eenrum, het pleintje bij de kerk",
+   "vehicle": "te voet",
+   "step": "h7g-winkel",
+   "kind": "key",
+   "regie": [
+    "ochtend. Een naamkaart toont Reinder Smeenge, rijdende winkel. Op het pleintje bij de kerk van Eenrum staat een grote bestelbus met een luik en een bord DE ROLLENDE TOONBANK. Reinder, in een grijze stofjas met een potlood achter zijn oor, staat in het luik. Drie dorpelingen wachten, en niemand heeft haast.",
+    "een oudere man koopt één pak beschuit, betaalt met gepast geld en blijft dan gewoon staan.",
+    "Reinder legt twee krentenbollen op de toonbank, zonder dat iemand erom vroeg."
+   ],
+   "lines": [
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Moi. Achteraan, alstublieft. Ook als er niemand voor u staat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Reinder"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Er staan drie mensen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Die staan niet in de rij, die staan te praten. Dat is hier de rij. Reinder, van de winkel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Reinder"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat verkoop je?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Alles wat je vergeten bent. Brood, zeep, veters, een verjaardagskaart voor morgen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Reinder"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Hij heeft al betaald.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Hij komt niet voor de beschuit. Hij komt voor het weer van morgen. Dat verkoop ik gratis.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Reinder"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En hoe wordt het weer morgen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Zoals vandaag, maar dan een dag ouder.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Reinder"
+    },
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Voor jullie. Wie nieuw is in het dorp, krijgt de eerste krentenbol. De tweede is voor de praat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Reinder"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan rijden wij een keer mee.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Reinder Smeenge",
+     "key": "reinder",
+     "text": "Achteraan, alstublieft.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Reinder"
+    }
+   ]
+  },
+  {
+   "id": "h7g-pieper",
+   "title": "Een aardappel zonder naam",
+   "act": 2,
+   "region": "Veenkoloniën, Wildervank, de akker langs de vaart",
+   "vehicle": "te voet",
+   "step": "h7g-pieper",
+   "kind": "key",
+   "regie": [
+    "middag, droog. Een naamkaart toont Annechien Lanting, aardappelteler. Langs een rechte vaart in Wildervank ligt een akker met keurige rijen, elk met een paaltje en een nummer. Annechien, in een tuinbroek met een notitieblok, houdt een aardappel omhoog alsof het een prijs is.",
+    "ze legt de aardappel voorzichtig op een paaltje, als op een sokkel.",
+    "Annechien kijkt naar Tessa, dan naar Tammo die vlak naast haar staat, en schrijft iets op."
+   ],
+   "lines": [
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "Kijk. Rij zeventien. Hij is geel, hij is stevig en hij heeft nog geen naam.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Annechien"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "De buschauffeur zei dat u hulp zocht. Hij rijdt hier elke dag langs.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "Annechien. Ik kweek aardappels. Elke nieuwe krijgt een naam, en die moet kloppen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Annechien"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Noem hem Gele Rakker.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "Te vrolijk. Dit is een aardappel die 's ochtends op tijd opstaat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Annechien"
+    },
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "In de Veenkoloniën is alles recht: de vaart, de weg, de rij. Alleen de namen mogen krom.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Annechien"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom zoveel moeite?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "Een goede aardappel gaat honderd jaar mee. Dan moet de naam dat ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Annechien"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat schrijf je op?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "Een idee. Het is nog te vroeg om het te zeggen. Rassen hebben tijd nodig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Annechien"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wij komen terug.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Annechien Lanting",
+     "key": "annechien",
+     "text": "Dat dacht ik al. Dat staat er ook.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Annechien"
     }
    ]
   }
