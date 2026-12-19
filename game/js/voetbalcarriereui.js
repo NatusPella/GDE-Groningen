@@ -193,7 +193,7 @@ function viewKalender(c, env) {
     return `<li class="ds-z-rij ds-m-rij${i === c.evDone ? ' ds-z-rij--selectie' : ''}" ${rij(i)}><span class="ds-z-rij__naam">${esc(KIND[ev.kind])} ${ev.kind === 'league' ? `ronde ${ev.n}` : ev.n}</span><span class="ds-z-rij__sub">${esc(sub)} · ${isDone ? 'gespeeld' : i === c.evDone ? 'volgende' : 'komt'}</span><span class="ds-z-rij__waarde">${esc(tekst)}</span></li>`;
   }).join('');
   const res = c.result ? `<div class="vb-notitie"><span>Vorig seizoen (${c.result.nr}): ${esc(DIV[c.result.division])} plek ${c.result.rank}, ${esc(c.result.outcome.replace('-', ' en '))}.</span></div>` : '';
-  return `${tussen(`Seizoen ${c.seasonNr}`)}<ol class="ds-z-lijst vb-kalender on">${items}</ol>${res}<p class="vb-tip">Een ronde elke 3 speldagen. Pauze tussen de seizoenen: ${A.BREAK_DAYS} speldagen.</p>`;
+  return `${tussen(`Seizoen ${c.seasonNr}`)}<ol class="vb-kalender on">${items}</ol>${res}<p class="vb-tip">Een ronde elke 3 speldagen. Pauze tussen de seizoenen: ${A.BREAK_DAYS} speldagen.</p>`;
 }
 function viewTraining(c) {
   const done = !O.canTrain(c, c.day - c.seasonStart);
@@ -256,8 +256,8 @@ function viewTransfers(c, env) {
   const bud = C.managerBudget(c, env.getClub);
   const budget = bud ? `${tussen('Budget en jeugdacademie')}<p class="vb-feiten-regel"><span class="vb-feit"><small>Omzet per seizoen</small><b>${euro(bud.revenue)}</b></span><span class="vb-feit"><small>Salarissen</small><b>${euro(bud.salaries)}</b></span><span class="vb-feit"><small>Academie</small><b>${euro(bud.academy)}</b></span><span class="vb-feit"><small>Per saldo</small><b>${bud.net < 0 ? '-' : ''}${euro(Math.abs(bud.net))}</b></span></p><p class="vb-tip">${esc(bud.net < 0 ? `De kas loopt leeg over ${bud.seasonsLeft} ${bud.seasonsLeft === 1 ? 'seizoen' : 'seizoenen'} als dit zo blijft.` : 'De kas groeit dit seizoen.')}${bud.expiring ? esc(` ${bud.expiring} ${bud.expiring === 1 ? 'contract loopt' : 'contracten lopen'} dit seizoen af.`) : ''}</p><p class="vb-acties"><span class="vb-feit"><small>Jeugdacademie</small><b>niveau ${bud.academyLevel} van ${T.ACADEMY_MAX}</b></span> ${bud.nextAcademy != null ? knop('academy', `Verbeter (${euro(bud.nextAcademy)})`, { uit: dicht(gastUit, venster ? (bud.nextAcademy > cash ? 'De clubkas is te klein' : '') : 'Alleen in de pauze tussen de seizoenen') }) : ''}</p><p class="vb-tip">Elk seizoen komen er jeugdspelers bij (zoveel als het niveau), met een contract van drie seizoenen. Uit de kas, niet uit je eigen geld.</p>` : '';
   return `${tammo}${budget}<p class="vb-feiten-regel"><span class="vb-feit"><small>Clubkas</small><b>${euro(cash)}</b></span><span class="vb-feit"><small>Transferperiode</small><b>${venster ? 'nu' : 'in de pauze'}</b></span><span class="vb-tip">De kas is van de club, niet van jou.</span></p>` +
-    `${tussen('Transfervrije spelers')}${marketRows ? `<ul class="ds-z-lijst vb-selectie on">${marketRows}</ul>` : '<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Niemand op de markt</p><p class="ds-z-leeg__tekst">Na elk seizoen komen er nieuwe spelers vrij.</p></div>'}` +
-    `${tussen('Jouw selectie')}<ul class="ds-z-lijst vb-selectie on">${eigen}</ul><p class="vb-tip">Verkopen levert hooguit 80% min 10% belasting op: een koop en verkoop kost altijd geld.</p>`;
+    `${tussen('Transfervrije spelers')}${marketRows ? `<ul class="vb-selectie on">${marketRows}</ul>` : '<div class="ds-z-leeg"><p class="ds-z-leeg__kop">Niemand op de markt</p><p class="ds-z-leeg__tekst">Na elk seizoen komen er nieuwe spelers vrij.</p></div>'}` +
+    `${tussen('Jouw selectie')}<ul class="vb-selectie on">${eigen}</ul><p class="vb-tip">Verkopen levert hooguit 80% min 10% belasting op: een koop en verkoop kost altijd geld.</p>`;
 }
 
 // De uitnodiging of de dichte staat: voor wie de carrière nog niet begon.
