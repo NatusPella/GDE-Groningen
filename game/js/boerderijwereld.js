@@ -42,6 +42,11 @@ import { stadiumVan, statusIdVan, veldStatus, STATUS_IDS, GEWAS_INDEX, zetMachin
 import { plantGeometrie, plantMateriaal, plantLayout, stoppelGeometrie, voorGeometrie } from './farmcrops3d.js';
 import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
+import { gidsLijn } from './werkgids.js';
+import { akkerRand } from './akkerrand.js';
+import { nieuwStof, stofStap } from './werkstof.js';
+import { spawnFxPuff } from './fx3d.js';
+import { zetGids } from './werkgids3d.js';
 
 import { devWarn } from './devwarn.js';
 import { dsWereld } from './worldpalette.js';
@@ -686,6 +691,19 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   for (const [x, y] of [[rijen[0].ax, rijen[0].ay], [rijen[RIJEN - 1].ax, rijen[RIJEN - 1].ay], [rijen[0].bx, rijen[0].by], [rijen[RIJEN - 1].bx, rijen[RIJEN - 1].by]]) {
     const pm = new THREE.Mesh(paal, palenMat); pm.position.set(x, grond(w, x, y) + 0.85, y); group.add(pm);
   }
+  // de rand van de akker (#1633, akkerrand.js): een graskant rondom en lage hekpalen langs de lange kanten, buiten de rijen
+  {
+    const rand = akkerRand(pos, maat, RIJ_AFSTAND);
+    const kant = new THREE.MeshLambertMaterial({ color: dsWereld(0x6f8f4a), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    for (const st of rand.stroken) {
+      const vl = new THREE.Mesh(new THREE.PlaneGeometry(st.lengte, st.breedte), kant);
+      vl.rotation.set(-Math.PI / 2, 0, -st.hoek);
+      vl.position.set(st.x, grond(w, st.x, st.y) + 0.03, st.y);
+      group.add(vl);
+    }
+    const hek = new THREE.CylinderGeometry(0.07, 0.08, 1, 5), hekMat = new THREE.MeshLambertMaterial({ color: dsWereld(0x8a6a3e) });
+    for (const pp of rand.palen) { const hm = new THREE.Mesh(hek, hekMat); hm.position.set(pp.x, grond(w, pp.x, pp.y) + 0.5, pp.y); group.add(hm); }
+  }
   // de voren (geploegd en cultiveren), het gewas per stadium en het stoppelveld: allemaal InstancedMesh, per cel te tonen of te verbergen (#985)
   const g = B.GEWASSEN[stand.gewas];
   const statusId = statusIdVan(stand, uren);
@@ -939,6 +957,37 @@ export function vergeetBoerSlot(slot) {
 farmWageHook.payOpen = (w, slot) => betaalOpenLoon(w, slot);
 farmWageHook.forget = (slot) => vergeetBoerSlot(slot);
 
+// Stof, kluiten en een roepende meeuw bij het werk (#1633, werkstof.js): alleen de eigen machine van wie het spel hier speelt, alleen beeld en geluid.
+function stofTik(dt, w, v, rig, m, imp) {
+  const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
+  const set = WT.werkSet(rig, m, impRec);
+  if (!set || !set.taak) return;
+  const opVeld = Number.isFinite(v._opVeldT) && S.t - v._opVeldT < 0.6;
+  const ws = opVeld && v._werkVeld ? werkOp(v._werkVeld) : null;
+  const voortgang = ws && ws.taak === set.taak ? Math.min(1, ws.werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen(ws.werk))) : 0;
+  const u = stofStap(v._stof || (v._stof = nieuwStof()), dt, { taak: set.taak, speed: v.speed, werkt: opVeld && WT.werktNu(set, rig), voortgang, stil: reducedMotion() });
+  const ca = Math.cos(v.angle), sa = Math.sin(v.angle), half = (v.model && v.model.len ? v.model.len : 4) / 2, gy = grond(w, v.x, v.y);
+  for (const k of u.wolkjes) {
+    const x = v.x - ca * (half + k.achter - 2.5) - sa * k.zij, y = v.y - sa * (half + k.achter - 2.5) + ca * k.zij;
+    spawnFxPuff(x, gy + k.hoog, y, -ca * k.snelheid, 0.5, -sa * k.snelheid, k.leven, k.s0, k.s1, k.kleur[0], k.kleur[1], k.kleur[2], k.alpha, 1.5, 0.25);
+  }
+  if (u.meeuw) (w.audioEvents || (w.audioEvents = [])).push({ kind: 'caw', x: v.x + (Math.random() - 0.5) * 30, y: v.y + (Math.random() - 0.5) * 30, strength: 0.35 });
+}
+
+// De gidslijn (#1633) voor de machine van wie het spel hier speelt: de rij die je nu rijdt, alleen op het eigen scherm en met een werktuig dat werk heeft.
+function gidsTik(w, v, rig, m, imp) {
+  const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
+  const set = WT.werkSet(rig, m, impRec);
+  if (!set || !set.taak) return;
+  const punt = werkPunt(v, set, imp);
+  const id = punt ? veldBij(w, punt) : null;
+  const pos = id ? B.veldPositie(getBoerderij(), id) : null;
+  if (!pos) return;
+  const g = gidsLijn(rijenVan(pos, maatVan(id)), punt, v.angle);
+  S.gidsV = true;
+  zetGids(getScene(), g, (x, y) => grond(w, x, y), (WT.BANDEN[set.taak] || { tol: 2.4 }).tol);
+}
+
 function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const b = getBoerderij();
   const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
@@ -958,6 +1007,7 @@ function werkStapWereld(dt, w, v, rig, m, imp, slot = 0) {
   const binnen = posRijen.some((q) => Math.abs(q.across) <= tol && q.along >= 0 && q.along <= maat.len);
   if (!binnen) return;
   v._werkVeld = id;
+  v._opVeldT = S.t;   // werkcruise (#1633): zo lang dit recent is, staat de machine op het veld
   // Het werk geldt voor het perceel waar de machine rijdt, niet voor het actieve perceel van het bedrijf: de host ploegt perceel A, een gast oogst
   // perceel B. Vroeger zette elke machine het actieve perceel om ("De boerderij werkt nu op ...") en kwam geen van beiden verder.
   B.metVeld(b, id, () => werkOpVeld(dt, w, v, rig, set, id, posRijen, speed, werkt, slot, bonus));
@@ -1056,6 +1106,7 @@ function zegUitleg(w, set, rig, speed) {
 // --- elk beeld ---------------------------------------------------------------------------------------------
 
 export function updateBoerderijWereld(dt, w) {
+  if (w && w.boerWerkBand !== werkBandVoor) w.boerWerkBand = werkBandVoor;   // werkcruise (#1633): player.js vraagt de werkband van de machine van de bestuurder
   if (w && typeof w.coopBoerDeelnemers !== 'function') w.coopBoerDeelnemers = () => boerDeelnemers(); // wie het erf recent bewerkte, voor de teambonus van een gezelschap (careercrewround.js)
   if (!w || !w.map || !hoofdspeler(w) || w.coopRole === 'client' || !(dt > 0)) return;
   S.t += dt;
@@ -1075,9 +1126,12 @@ export function updateBoerderijWereld(dt, w) {
     if (gast) autoBediening(w, v, rig, m, imp);
     rijdt(dt, w, v, m, rig, imp);
     werkStapWereld(dt, w, v, rig, m, imp, gast ? v.coopBestuurder : 0);
+    if (!gast) { gidsTik(w, v, rig, m, imp); stofTik(dt, w, v, rig, m, imp); } else S.gidsV = null;
     lading(dt, w, v, rig, m);
     S.huidig = null;
   }
+  if (!S.gidsV) zetGids(getScene(), null);   // gidslijn (#1633): geen eigen machine aan het werk, dan geen lijn
+  S.gidsV = null;
   for (const veld of S.velden.values()) if (veld.marker) tikVeldMarker(veld.marker, S.t, reducedMotion());
   { const pl = hoofdspeler(w); if (pl && w.coopRole !== 'client') trackActivity(w, 'farm', aanHetBoeren(pl), dt); }   // boeren doe je als Tessa: wissel bij instappen, terug als je van het werk wegloopt
   boerderijHudTik(dt, boerderijHudStand(w));
@@ -1489,6 +1543,12 @@ export function boerderijPrompt(w) {
   return S.prompt || null;
 }
 
+// De werkband en of de machine nu op het veld werkt, voor de werkcruise (werkcruise.js); null buiten een machine met werk. Per bestuurder.
+export function werkBandVoor(v) {
+  if (!v || !v.farm) return null;
+  const st = hudStandVoor(v);
+  return st && st.band ? { band: st.band, opVeld: Number.isFinite(v._opVeldT) && S.t - v._opVeldT < 0.6 } : null;
+}
 // Voor tests en de stand van de boerderij in de wereld.
 // Voor de HUD-strook (farmhud.js): wat je nu doet met je machine, of null als je niet in een machine van je boerderij zit.
 // taak, voortgang (0..1), snelheid met de band van de taak, diesel, lading en wat er nog nodig is.

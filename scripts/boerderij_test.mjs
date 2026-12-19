@@ -302,13 +302,13 @@ t('werk: een eigen machine geeft een ruimere rij; de banden zijn voor een trekke
   for (const [taak, b] of Object.entries(W.BAND)) assert.ok(b.vMax - b.vMin >= 2.5 && b.vMax <= 8 && b.tol >= 2, taak); // een trekker haalt 11 m/s
 });
 
-t('werk: een stuk overslaan is gemist, achteruit rijden maakt geen meters, de klok mislukt het werk', () => {
+t('werk: een stuk overslaan is gemist, achteruit rijden maakt geen meters, de klok van de afleverrit mislukt het werk (een rij-klus heeft er geen, #1633)', () => {
   const s = W.init('zaaien');
   W.step(s, { along: 5, across: 0, speed: 4 }, 0.1); W.step(s, { along: 50, across: 0, speed: 4 }, 0.1);
   assert.ok(s.gemist >= 38);
   const g = s.goed; for (const a of [40, 30, 10]) W.step(s, { along: a, across: 0, speed: 4 }, 0.1);
   assert.equal(s.goed, g);
-  const klok = W.init('ploegen'); let fail = false;
+  const klok = W.init('afleveren'); let fail = false;
   for (let i = 0; i < 4000 && !fail; i++) fail = W.step(klok, { along: -50, across: 30, speed: 0 }, 0.1).some((e) => e.type === 'fail');
   assert.ok(fail);
 });

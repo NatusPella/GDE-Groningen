@@ -97,3 +97,14 @@ export function konvooiKlok(speeds, restM) {
   const min = Math.max(1, Math.ceil(s / 60));
   return { s, tekst: `Konvooi: nog ca. ${min} min op het tempo van de traagste` };
 }
+
+// De rand van het beeld bij vermoeidheid (#1687): onder de eerste trede niets; daarboven een donkere rand die met de moeheid aangroeit tot 0,6, met een
+// trage ademhaling van hoogstens 0,08 erbij (geen knipperen). Bij beperkte beweging blijft de rand vast. Pure functie; vrachtschermen.js tekent hem.
+export function moeBeeld(f, t = 0, stil = false) {
+  const x = Number.isFinite(f) ? Math.max(0, Math.min(1, f)) : 0;
+  const van = MOE_TREDEN[0].vanaf;
+  if (x < van) return { opaciteit: 0 };
+  const basis = 0.15 + 0.45 * ((x - van) / (1 - van));
+  const adem = stil ? 0 : 0.08 * ((x - van) / (1 - van)) * (0.5 + 0.5 * Math.sin((Number.isFinite(t) ? t : 0) * 0.9));
+  return { opaciteit: Math.max(0, Math.min(0.7, basis + adem)) };
+}

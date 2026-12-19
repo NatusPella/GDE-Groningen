@@ -85,4 +85,15 @@ t('een punt ver van elke weg: terugval op de rechte lijn', () => {
   const r = routeBetween(5, 3, 90000, 90000);
   assert.equal(r.real, false);
 });
+t('de afslagstem: een zin per niveau en richting, getallen uitgeschreven, en de lijst heeft elke zin precies een keer (#1574)', () => {
+  assert.equal(N.spreekZin({ level: 1, dir: 'rechts' }), 'Over vijfhonderd meter: sla rechtsaf.');
+  assert.equal(N.spreekZin({ level: 3, dir: 'keren' }), 'Over zestig meter: keer om.');
+  assert.equal(N.spreekZin({ nu: true, dir: 'links' }), 'Nu: sla linksaf.');
+  assert.equal(N.spreekZin({ level: 0 }), '', 'geen niveau, geen zin');
+  assert.equal(N.spreekZin({ arrived: true }), 'Je bent er.');
+  const alle = N.alleSpreekZinnen();
+  assert.equal(new Set(alle).size, alle.length); assert.equal(alle.length, 14);
+  assert.ok(alle.every((z) => !/\d/.test(z)), 'een stem krijgt geen cijfers');
+  assert.ok(!alle.some((z) => /\b(host|tomtom|google)\b/i.test(z)));
+});
 console.log(`vrachtnav_test: ${n} tests`);

@@ -18,6 +18,7 @@ import { reducedMotion } from './motion.js';
 import { taxiAan, taxiUit, TAXIBORD } from './taxibord.js';
 import { showroomOf, showroomTip, SHOWROOM_RESPECT, showroomLine } from './tuningpurpose.js'; // G38: een mooie eigen auto geeft meer fooi
 import { recordShowroomRide } from './reputationlive.js';
+import { plannerAanbod, volgendeKeuze, aanbodTekst } from './taxiplanner.js'; // #1622: de centrale biedt drie klanten aan, X kiest een andere
 import { kiesKlantDichtbij, fooiBereik, fooiWaarde, soepelTeller, soepelTekst, onthoudKlant, kiesTerugkeerder, terugkeerTekst } from './taxiklanten.js'; // #1676
 import { zetKlantAanBoord, ruimKlantOp } from './taxipassagier3d.js'; // #1535: de klant zit zichtbaar achterin
 
@@ -134,6 +135,28 @@ export function kerbFor(map, place) {
   return { road: { x: rp.x, y: rp.y }, walk: side };
 }
 
+// Zet een klant klaar voor de rit (#1622): de ophaalplek, de bestemming en de beginstand. Ook voor een andere keuze met X tijdens het aanrijden.
+function zetRit(c, fare, terug, nieuw = true) {
+  const d = c.data, map = c.world.map;
+  d.lastFare = fare;
+  const from = PLACES[fare.from];
+  const toKey = pick(fare.to);
+  const to = PLACES[toKey];
+  d.fare = fare;
+  d.from = { ...from, ...kerbFor(map, from) };
+  d.to = { ...to, ...kerbFor(map, to) };
+  d.phase = 'pickup';
+  d.ped = null;
+  d.comfort = 100;
+  d.vomited = false;
+  d.prevSpeed = null;
+  d.hitAt = -Infinity;
+  d.dist = Math.hypot(d.to.road.x - d.from.road.x, d.to.road.y - d.from.road.y);
+  c.timeLeft = null;
+  const keuze = d.aanbod && d.aanbod.length > 1 ? ' ' + aanbodTekst(d.aanbod, d.keuze || 0) : '';
+  c.msg(terug ? `Centrale: ${terugkeerTekst(fare.who)} Ophalen bij ${from.name}.${keuze}` : nieuw && !keuze ? `Centrale: ${fare.who} bij ${from.name}. Wie pakt 'm? Jij dus.` : `Centrale: ${keuze.trim() || fare.who} Ophalen bij ${from.name}.`, 4.5);
+}
+
 export default {
   id: 'taxi',
   name: 'Grunn Taxi',
@@ -179,29 +202,16 @@ export default {
 
   round(c) {
     const d = c.data;
-    const map = c.world.map;
     // #1676: de volgende klant staat dichtbij (de taxi staat waar de vorige klant uitstapte), nooit twee keer dezelfde
     const v0 = c.vehicle || hoofdspeler(c.world);
     const afstandNaarKlant = (f) => (PLACES[f.from] && v0 && Number.isFinite(v0.x) ? Math.hypot(PLACES[f.from].x - v0.x, PLACES[f.from].y - v0.y) : null);
     const terugKey = kiesTerugkeerder(d.stamgasten, d.lastFare && d.lastFare.who);
     const terug = terugKey ? FARES.find((f) => f.who === terugKey) : null; // #1676: een stamgast belt weer
-    const fare = terug || kiesKlantDichtbij(FARES, afstandNaarKlant, Math.random, d.lastFare) || pick(FARES);
-    d.lastFare = fare;
-    const from = PLACES[fare.from];
-    const toKey = pick(fare.to);
-    const to = PLACES[toKey];
-    d.fare = fare;
-    d.from = { ...from, ...kerbFor(map, from) };
-    d.to = { ...to, ...kerbFor(map, to) };
-    d.phase = 'pickup';
-    d.ped = null;
-    d.comfort = 100;
-    d.vomited = false;
-    d.prevSpeed = null;
-    d.hitAt = -Infinity;
-    d.dist = Math.hypot(d.to.road.x - d.from.road.x, d.to.road.y - d.from.road.y);
-    c.timeLeft = null;
-    c.msg(terug ? `Centrale: ${terugkeerTekst(fare.who)} Ophalen bij ${from.name}.` : `Centrale: ${fare.who} bij ${from.name}. Wie pakt 'm? Jij dus.`, 3.5);
+    // #1622 (planner): drie klanten, de dichtstbijzijnde (of de stamgast die terugbelt) eerst; met X kies je tijdens het aanrijden een andere
+    d.aanbod = plannerAanbod(FARES, { afstandVan: afstandNaarKlant, stamgast: terug ? terug.who : null, laatste: d.lastFare });
+    d.keuze = 0;
+    const fare = (d.aanbod[0] && d.aanbod[0].fare) || kiesKlantDichtbij(FARES, afstandNaarKlant, Math.random, d.lastFare) || pick(FARES);
+    zetRit(c, fare, !!terug);
   },
 
   needsVehicle: () => true,
@@ -220,6 +230,10 @@ export default {
     zetTaxiStrook(c, inTaxi, speed);
     zetKlantAanBoord(c, d.phase === 'ride' && !!d.fare); // #1535: alleen tijdens de rit zit er een klant achterin
 
+    if (d.phase === 'pickup' && !d.ped && !c.owner && d.aanbod && d.aanbod.length > 1 && world.input && world.input.wasPressed && world.input.wasPressed('x')) {   // #1622: de planner, een andere klant uit het aanbod
+      d.keuze = volgendeKeuze(d.keuze, d.aanbod.length);
+      zetRit(c, d.aanbod[d.keuze].fare, d.aanbod[d.keuze].stamgast, false);
+    }
     if (d.phase === 'pickup') {
       const kerb = d.from.walk;
       const dd = Math.hypot(kerb.x - p.x, kerb.y - p.y);

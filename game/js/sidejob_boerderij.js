@@ -173,7 +173,7 @@ function stelTaakIn(c, taak) {
   d.meeLaden = false; d.bijgesteld = false; // de hulp van een bijrijder geldt per klus (S4b)
   if (d.machine) { c.removeMesh(d.machine); d.machine = null; }
   if (d.machineId) { d.machine = c.addMesh(bouwMachine(d.machineId)); }
-  c.timeLeft = d.ronde.limit;
+  c.timeLeft = Number.isFinite(d.ronde.limit) ? d.ronde.limit : null;   // #1633: een rij-klus op eigen land heeft geen klok
 }
 
 export default {

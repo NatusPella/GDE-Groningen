@@ -37,21 +37,27 @@ export function readHeader(buf) {
 }
 
 // --- invoer: client -> host ---
-// input: { mx, my (-1..1), buttons (u8), yaw (rad) }
+// input: { mx, my (-1..1), buttons (u8), yaw (rad), extra (0..15, optioneel) }
+// Tweede knoppenbyte (#1633): de eerste byte is vol. Achter de 16 bytes kan een 17e staan: hoge nibble = versie van deze uitbreiding (1), lage nibble =
+// vier extra knopbits (multiplayerdrivebuttons.js DRIVE_X_*). Zonder extra bits blijft het bericht precies 16 bytes (zoals voorheen); een oudere host
+// leest alleen de eerste 16 en negeert de rest; een nieuwe host leest bij een onbekende versie geen extra bits.
+export const INPUT_EXTRA_VERSION = 1;
 export function encodeInput(seq, tick, ack, input) {
-  const b = new Uint8Array(16); const v = new DataView(b.buffer);
+  const extra = (input.extra || 0) & 0x0f;
+  const b = new Uint8Array(extra ? 17 : 16); const v = new DataView(b.buffer);
   let o = header(v, T.INPUT, seq, tick, ack);
   v.setInt8(o, Math.round(clamp(input.mx || 0, -1, 1) * 127)); o += 1;
   v.setInt8(o, Math.round(clamp(input.my || 0, -1, 1) * 127)); o += 1;
   v.setUint8(o, (input.buttons || 0) & 0xff); o += 1;
   v.setUint16(o, quantAngle(input.yaw || 0)); o += 2;
+  if (extra) v.setUint8(o, (INPUT_EXTRA_VERSION << 4) | extra);
   return b;
 }
 export function decodeInput(buf) {
   const h = readHeader(buf);
   if (!h || h.type !== T.INPUT || buf.length < 16) return null;
   const v = h.v;
-  return { seq: h.seq, tick: h.tick, ack: h.ack, mx: v.getInt8(11) / 127, my: v.getInt8(12) / 127, buttons: v.getUint8(13), yaw: dequantAngle(v.getUint16(14)) };
+  return { seq: h.seq, tick: h.tick, ack: h.ack, mx: v.getInt8(11) / 127, my: v.getInt8(12) / 127, buttons: v.getUint8(13), yaw: dequantAngle(v.getUint16(14)), extra: buf.length >= 17 && (v.getUint8(16) >> 4) === INPUT_EXTRA_VERSION ? v.getUint8(16) & 0x0f : 0 };
 }
 
 // --- snapshot: host -> client ---
