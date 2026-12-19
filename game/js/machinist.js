@@ -19,6 +19,7 @@ import {
 import { createCabHud, cabView } from './treincabine.js';
 import { getSettings } from './settings.js';
 import { unlockAchievement } from './achievements.js';
+import { nieuweVerkoop, verkoopKaartje, verkoopMelding } from './kaartverkoop.js'; // #1631: kaartjes verkopen aan wie er zonder instapte (solo)
 import { cleanDifficulty } from './difficulty.js'; // #800: de dienst volgt de stand van deze speler
 
 const PIEP_S = 2.4; // zo lang is het waarschuwingssignaal van de deuren (trein_deur_piep)
@@ -121,7 +122,7 @@ function begin(world, t) {
   };
   const plan = (cab) => startService({
     stops: t.route.stops, c: t.c, dir: cab, vmax: t.cfg.vmax * LINE_SPEED_K, time: world.time,
-    range: [lo + t.halfLen, hi - t.halfLen], storingen: true,
+    range: [lo + t.halfLen, hi - t.halfLen], storingen: true, zomer: true,
     blokken: blok ? blok.vakken : [], blokPunten: blok ? blok.punten : [],
     dienst: dienst(cab),
     // #800: de medaille- en perrondrempels van deze dienst volgen de stand; Standaard is oud gedrag
@@ -163,6 +164,11 @@ const STORING_MSG = {
   'sein-groen': 'Het sein springt op groen',
   'overweg-dicht': 'De slagbomen van de overweg gaan dicht',
   'sein-genegeerd': 'Sein op rood genegeerd: veiligheidsfout',
+  'tak-op-spoor': 'Tak op het spoor na de zomerbui: stop ervoor',
+  'tak-weg': 'De baanwachter heeft de tak weggehaald: rijden maar',
+  'tak-genegeerd': 'Tak op het spoor genegeerd: veiligheidsfout',
+  'hitte-beperking': 'Hitte: de rails zetten uit, rustig aan',
+  'hitte-te-hard': 'Te hard over het hete spoor: veiligheidsfout',
   'overweg-te-hard': 'Te hard door de overweg: veiligheidsfout',
   early: 'Te vroeg vertrokken van de halte',
 };
@@ -213,6 +219,12 @@ export function updateMachinist(dt, world, t, cab) {
       break;
     }
   }
+  // #1631: kaartjes verkopen bij een halte met open deuren (toets 3); elk kaartje houdt de deuren langer open
+  if (svc && !svc.finished && input.wasPressed('3')) {
+    input.consume('3');
+    const r = verkoopKaartje(svc.verkoop, svc, world.time, doorsOpen(svc, world.time));
+    if (r.msg) world.addMessage(r.msg, 2.5);
+  }
   if (!board) board = isGastRijder(world) ? STIL : createBoard('machinist');
   if (!hud) hud = isGastRijder(world) ? maakGastHud(world) : createCabHud();
   const vmaxV = t.cfg.vmax * LINE_SPEED_K;
@@ -245,6 +257,7 @@ export function updateMachinist(dt, world, t, cab) {
     const blok = svc.blokken.length ? blokseinenVoor(t) : null; // de bezetting van de vakken, elke frame (#492)
     const events = stepService(svc, dt, { c: t.c, v: t.v, time: world.time, emergency: t.ctl.emergency, nose: t.c + svc.dir * t.halfLen, treinen: blok ? blok.treinen : undefined });
     for (const e of events) {
+      if (e.kind === 'stopped') { svc.verkoop = nieuweVerkoop(e.stop); const vm = verkoopMelding(svc.verkoop); if (vm) world.addMessage(vm, 4); }
       if (e.kind === 'stopped' || e.kind === 'missed') world.addMessage(svc.flash, 3);
       else if (STORING_MSG[e.kind]) world.addMessage(STORING_MSG[e.kind], 3);
     }
