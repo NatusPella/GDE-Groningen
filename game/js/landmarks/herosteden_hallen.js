@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_GLASS, G_METAL, G_BRICK, G_LIT, ringBuild, farOf, entrance, plant, skylights, longestEdge, courses } from './herosteden_core.js';
+import { HC, G_PLAIN, G_GLASS, G_METAL, G_BRICK, G_LIT, ringBuild, farOf, pickFront, entrance, plant, skylights, longestEdge, courses } from './herosteden_core.js';
 import { canopy } from './herosteden_kit.js';
 
 // Hero-steden, group "hallen en bedrijven" (docs/LANDMARKS-HERO-STEDEN.md): shopping centres, factories and warehouses, a hotel and sports
@@ -60,8 +60,8 @@ function* factoryExtras(B, c, d, look) {
 
 function* hotelExtras(B, c, d, look) {
   const { E, L } = c;
-  const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
-  if (front) entrance(B, front.F, front.len * 0.5, { w: 3.4, h: 2.7, canopyDepth: 3.2 });
+  const front = pickFront(E, d, look);
+  if (front) entrance(B, front.F, (front.aFront ?? front.len * 0.5), { w: 3.4, h: 2.7, canopyDepth: 3.2 });
   yield;
   void L;
 }
@@ -69,9 +69,9 @@ function* hotelExtras(B, c, d, look) {
 function* sportExtras(B, c, d, look) {
   const { E, L, wallTop } = c;
   const b = bounds(d), W = b.x1 - b.x0, Dp = b.z1 - b.z0;
-  const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
+  const front = pickFront(E, d, look);
   if (front) {
-    const a = front.len * (look.lobbyAt ?? 0.3), w = look.lobbyW ?? 16;
+    const a = (front.aFront ?? front.len * (look.lobbyAt ?? 0.3)), w = look.lobbyW ?? 16;
     B.fbox(front.F, a - w / 2, a + w / 2, 0.1, 4.6, 0.05, 2.6, HC.glass, G_LIT);
     B.fbox(front.F, a - w / 2 - 0.3, a + w / 2 + 0.3, 4.6, 4.95, 0, 3.0, HC.steel, G_METAL, 0.03);
     if (B.hero) for (let u = a - w / 2; u <= a + w / 2 + 0.01; u += 1.6) B.fbox(front.F, u - 0.04, u + 0.04, 0.1, 4.6, 2.55, 2.65, HC.steel, G_METAL);

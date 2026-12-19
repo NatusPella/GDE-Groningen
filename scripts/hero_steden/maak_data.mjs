@@ -24,11 +24,14 @@ const DAK = process.env.GDE_3DBAG_DAK || fileURLToPath(new URL('../../data/world
 const dak = new Map(); let dakShapes = [];
 if (fs.existsSync(DAK)) { const j = gz(DAK); dakShapes = j.shapes; for (const r of j.rows) dak.set(String(r[0]).padStart(16, '0'), r); } else console.log('GEEN dakdata (GDE_3DBAG_DAK):', DAK);
 const bagA = new Map(); for (const r of gz(path.join(WORLD, 'bag_pand.json.gz')).rows) bagA.set(String(r[0]).padStart(16, '0'), r[3]);
+const FRONT = fs.existsSync(new URL('./voorkant.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('./voorkant.json', import.meta.url), 'utf8')) : {};
 const found = new Map();
+const bAll = []; // [id, cx, cy] of every OSM building way (to find the ones standing inside a hero footprint)
 const entNodes = []; // OSM entrance nodes: [x, y, entrance value] (kaartmeters)
 for (const f of fs.readdirSync(SRC).filter((f) => /^c-?\d+_-?\d+\.json\.gz$/.test(f))) {
   const j = gz(path.join(SRC, f));
   for (const e of j.elements) {
+    if (e.type === 'way' && e.tags && e.tags.building && e.g && e.g.length >= 4) { const [x, y] = wgsToWorld(e.g[0][0], e.g[0][1]); bAll.push([e.id, x, y]); }
     if (e.type === 'way' && want.has(e.id) && e.g && !found.has(e.id)) found.set(e.id, e);
     else if (e.type === 'node' && e.tags && e.tags.entrance) { const [x, y] = wgsToWorld(e.lat, e.lon); entNodes.push([x, y, e.tags.entrance, e.tags.access || '']); }
   }
@@ -71,10 +74,13 @@ for (const s of sel) {
     if (best <= 3 && access !== 'private') ents.push({ l: [+(dx * c + dy * si).toFixed(1), +(-dx * si + dy * c).toFixed(1)], k: kind, d: +best.toFixed(1) });
   }
   ents.sort((a, b) => (a.k === 'main' ? 0 : a.k === 'yes' ? 1 : 2) - (b.k === 'main' ? 0 : b.k === 'yes' ? 1 : 2));
+  // other OSM buildings standing inside this footprint (a garage, a duplicate, a part): the tile builds them too, and they would fight with the hero model
+  const inR = (x, y) => { let q = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { if ((pts[i][1] > y) !== (pts[j][1] > y) && x < ((pts[j][0] - pts[i][0]) * (y - pts[i][1])) / (pts[j][1] - pts[i][1]) + pts[i][0]) q = !q; } return q; };
+  const covers = bAll.filter(([id, x, y]) => id !== s.id && Math.hypot(x - bx.x, y - bx.y) < bx.len && inR(x, y)).map((r) => r[0]);
   const rec = { h, x: bx.x, y: bx.y, angle: bx.angle, ring: pts, local: ortho };
   const roofPlan = planRoof(rec, roof);
   out.push({ slug: s.slug, naam: s.naam, plaats: s.plaats || nearestPlace(PLACES, bx.x, bx.y), cat: s.cat, arch: s.arch, kind: s.kind, osm: s.id, bag: t['ref:bag'] || '', x: r2(bx.x), y: r2(bx.y), len: r1(bx.len), wid: r1(bx.wid), angle: +bx.angle.toFixed(3),
-    shape, roof, roofPlan, entrances: ents.slice(0, 4), cx: r2(cx), cy: r2(cy), h: r1(h), hSrc: hTag ? 'osm' : '3dbag', hmax: b3 ? r1(b3.hmax) : 0, bagArea: bagA.get(bagId) || 0, area: Math.round(ringArea(loc)), year: t.start_date || '',
+    shape, roof, roofPlan, entrances: ents.slice(0, 4), front: FRONT[s.slug] || null, covers, cx: r2(cx), cy: r2(cy), h: r1(h), hSrc: hTag ? 'osm' : '3dbag', hmax: b3 ? r1(b3.hmax) : 0, bagArea: bagA.get(bagId) || 0, area: Math.round(ringArea(loc)), year: t.start_date || '',
     ring: pts.map((p) => [r2(p[0]), r2(p[1])]), local: ortho.map((p) => [r1(p[0]), r1(p[1])]) });
 }
 const body = out.map((o) => '  ' + JSON.stringify(o)).join(',\n');

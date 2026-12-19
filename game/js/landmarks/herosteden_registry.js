@@ -58,3 +58,7 @@ export function stedenCoversKit(it) {
   for (const e of STEDEN_ENTRIES) if (Math.abs(e.steden.x - it.x) < e.steden.len / 2 + 6 && Math.abs(e.steden.y - it.y) < e.steden.len / 2 + 6 && Math.hypot(e.steden.x - it.x, e.steden.y - it.y) < Math.max(e.steden.len, e.steden.wid) * 0.5 + 6) return true;
   return false;
 }
+
+// a tile building that stands inside a hero-steden footprint (a garage, a duplicate, a part of the same pand): it is not drawn, the hero model is that spot
+const COVERED = new Set(); for (const e of STEDEN_ENTRIES) for (const id of e.steden.covers || []) COVERED.add(String(id));
+export const stedenCovers = (b) => !!b && b.osm != null && COVERED.has(String(b.osm));

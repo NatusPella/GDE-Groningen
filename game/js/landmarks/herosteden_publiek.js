@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_GLASS, G_METAL, G_LIT, ringBuild, farOf, entrance, plant, mast, skylights, longestEdge, courses, band } from './herosteden_core.js';
+import { HC, G_PLAIN, G_GLASS, G_METAL, G_LIT, ringBuild, farOf, pickFront, entrance, plant, mast, skylights, longestEdge, courses, band } from './herosteden_core.js';
 import { canopy, colonnade, tent } from './herosteden_kit.js';
 
 // Hero-steden, group "publiek" (docs/LANDMARKS-HERO-STEDEN.md): theatres and arts centres, town halls and offices, schools, hospitals and
@@ -22,11 +22,11 @@ function glassBox(B, F, a, w, h, d, { frame = HC.steel, roof = HC.charcoal, ribs
 function* theaterExtras(B, c, d, look) {
   const { E, L, wallTop, H } = c;
   const b = bounds(d), W = b.x1 - b.x0, Dp = b.z1 - b.z0;
-  const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
-  if (front && look.colonnade) { colonnade(B, front.F, front.a0 + 1, front.len - 1, { ...look.colonnade, h: L.ground + L.plinth }); entrance(B, front.F, front.len * (look.foyerAt ?? 0.5), { w: 3.4, h: 2.7, canopyDepth: 0, step: true }); }
+  const front = pickFront(E, d, look);
+  if (front && look.colonnade) { colonnade(B, front.F, front.a0 + 1, front.len - 1, { ...look.colonnade, h: L.ground + L.plinth }); entrance(B, front.F, (front.aFront ?? front.len * (look.foyerAt ?? 0.5)), { w: 3.4, h: 2.7, canopyDepth: 0, step: true }); }
   else if (front) {
-    glassBox(B, front.F, front.len * (look.foyerAt ?? 0.5), Math.min(front.len * 0.6, look.foyerW ?? 26), Math.min(5.2, c.wallTop * 0.5), 3.2);
-    entrance(B, front.F, front.len * (look.foyerAt ?? 0.5) + 6, { w: 2.4, h: 2.5, canopyDepth: 0, step: true });
+    glassBox(B, front.F, (front.aFront ?? front.len * (look.foyerAt ?? 0.5)), Math.min(front.len * 0.6, look.foyerW ?? 26), Math.min(5.2, c.wallTop * 0.5), 3.2);
+    entrance(B, front.F, (front.aFront ?? front.len * (look.foyerAt ?? 0.5)) + 6, { w: 2.4, h: 2.5, canopyDepth: 0, step: true });
   }
   yield;
   // the fly tower: a plain high block over the back third of the main roof, up to the real height
@@ -45,10 +45,10 @@ function* theaterExtras(B, c, d, look) {
 function* officeExtras(B, c, d, look) {
   const { E, L, wallTop } = c;
   const b = bounds(d);
-  const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
+  const front = pickFront(E, d, look);
   if (front) {
-    glassBox(B, front.F, front.len * (look.portalAt ?? 0.5), look.portalW ?? 9, Math.min(L.ground + 3.4, 7), 2.2, { ribs: 1.5 });
-    entrance(B, front.F, front.len * (look.portalAt ?? 0.5), { w: 3.0, h: 2.7, canopyDepth: 0, step: true });
+    glassBox(B, front.F, (front.aFront ?? front.len * (look.portalAt ?? 0.5)), look.portalW ?? 9, Math.min(L.ground + 3.4, 7), 2.2, { ribs: 1.5 });
+    entrance(B, front.F, (front.aFront ?? front.len * (look.portalAt ?? 0.5)), { w: 3.0, h: 2.7, canopyDepth: 0, step: true });
   }
   yield;
   if (!c.pitched) plant(B, (b.x0 + b.x1) / 2 + 3, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.min(7, (b.x1 - b.x0) * 0.2), Math.min(5, (b.z1 - b.z0) * 0.3), L.parapet - 0.1, { color: HC.stone });
@@ -59,12 +59,12 @@ function* officeExtras(B, c, d, look) {
 function* hospitalExtras(B, c, d, look) {
   const { E, L, wallTop } = c;
   const b = bounds(d);
-  const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
+  const front = pickFront(E, d, look);
   if (front) {
-    glassBox(B, front.F, front.len * (look.portalAt ?? 0.5), look.portalW ?? 14, 5.0, 4.0, { ribs: 1.8 });
-    if (look.tents) { const fa = front.len * (look.portalAt ?? 0.5); for (let i = 0; i < look.tents; i++) { const a = fa + (i - (look.tents - 1) / 2) * 11; tent(B, front.F.o[0] + front.F.u[0] * a + front.F.n[0] * 9, front.F.o[2] + front.F.u[2] * a + front.F.n[2] * 9, 5.2, 2.8); } }
-    else canopy(B, front.F, front.len * (look.portalAt ?? 0.5), (look.portalW ?? 14) + 4, 4.6, 6.0, { color: HC.white });
-    entrance(B, front.F, front.len * (look.portalAt ?? 0.5), { w: 3.2, h: 2.7, canopyDepth: 0, step: false });
+    glassBox(B, front.F, (front.aFront ?? front.len * (look.portalAt ?? 0.5)), look.portalW ?? 14, 5.0, 4.0, { ribs: 1.8 });
+    if (look.tents) { const fa = (front.aFront ?? front.len * (look.portalAt ?? 0.5)); for (let i = 0; i < look.tents; i++) { const a = fa + (i - (look.tents - 1) / 2) * 11; tent(B, front.F.o[0] + front.F.u[0] * a + front.F.n[0] * 9, front.F.o[2] + front.F.u[2] * a + front.F.n[2] * 9, 5.2, 2.8); } }
+    else canopy(B, front.F, (front.aFront ?? front.len * (look.portalAt ?? 0.5)), (look.portalW ?? 14) + 4, 4.6, 6.0, { color: HC.white });
+    entrance(B, front.F, (front.aFront ?? front.len * (look.portalAt ?? 0.5)), { w: 3.2, h: 2.7, canopyDepth: 0, step: false });
   }
   yield;
   // roof plant: three rooms spread over the deck, a stair head and a mast
@@ -77,8 +77,8 @@ function* hospitalExtras(B, c, d, look) {
 function* schoolExtras(B, c, d, look) {
   const { E, L, wallTop } = c;
   const b = bounds(d);
-  const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
-  if (front) entrance(B, front.F, front.len * (look.entranceAt ?? 0.5), { w: 3.4, h: 2.7, canopyDepth: 3.0 });
+  const front = pickFront(E, d, look);
+  if (front) entrance(B, front.F, (front.aFront ?? front.len * (look.entranceAt ?? 0.5)), { w: 3.4, h: 2.7, canopyDepth: 3.0 });
   yield;
   if (!c.pitched) skylights(B, b.x0 + (b.x1 - b.x0) * 0.2, b.x1 - (b.x1 - b.x0) * 0.2, (b.z0 + b.z1) / 2, wallTop + 0.05, 5);
   if (!c.pitched) plant(B, b.x0 + (b.x1 - b.x0) * 0.8, b.z0 + (b.z1 - b.z0) * 0.3, wallTop + 0.05, 5, 3.5, L.parapet - 0.1, { color: HC.stone });

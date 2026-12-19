@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, G_TILE, edgesOf, insetRing, wallShell, parapet, slab, balconies, entrance, plant, mast, skylights, farRing, longestEdge, courses } from './herosteden_kit.js';
+import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, G_TILE, edgesOf, insetRing, wallShell, parapet, slab, balconies, entrance, plant, mast, skylights, farRing, longestEdge, pickFront, courses } from './herosteden_kit.js';
 import { band } from './herokit.js';
 import { awnings, roofDeck } from './herosteden_kit.js';
 import { isPitched, addRoof } from './herosteden_roof.js';
@@ -61,4 +61,4 @@ export function* ringBuild(B, d, look, extras) {
 export function farOf(d, look) {
   return function* far(B) { const L = lookFor(d, look); yield* farRing(B, d.local, d.h, { color: L.wall, group: L.group }); };
 }
-export { HC, G_TILE, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, plant, mast, skylights, balconies, entrance, longestEdge, courses, band };
+export { pickFront, HC, G_TILE, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, plant, mast, skylights, balconies, entrance, longestEdge, courses, band };

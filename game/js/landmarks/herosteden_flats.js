@@ -1,4 +1,4 @@
-import { HC, G_PLAIN, G_METAL, ringBuild, farOf, balconies, entrance, plant, mast, longestEdge } from './herosteden_core.js';
+import { HC, G_PLAIN, G_METAL, ringBuild, farOf, pickFront, balconies, entrance, plant, mast, longestEdge } from './herosteden_core.js';
 import { bayCentres } from './herosteden_kit.js';
 import { band } from './herokit.js';
 
@@ -21,9 +21,8 @@ function* flatExtras(B, c, d, look) {
     }
   }
   // entrance on the street side: the long wall facing +z, at the ground
-  const ei = look.entranceEdge ?? longestEdge(E, 1);
-  const ee = E.edges[ei];
-  if (ee && ee.len > 5) entrance(B, ee.F, ee.len * (look.entranceAt ?? 0.5), { w: look.entranceW ?? 2.8, h: 2.6, canopyDepth: 2.4 });
+  const ee = pickFront(E, d, { frontEdge: look.entranceEdge });
+  if (ee && ee.len > 5) entrance(B, ee.F, (ee.aFront ?? ee.len * (look.entranceAt ?? 0.5)), { w: look.entranceW ?? 2.8, h: 2.6, canopyDepth: 2.4 });
   yield;
   // roof: lift overrun and stair head in the middle, a mast on top (all below ~1.3 m above the parapet)
   const xs = d.local.map((p) => p[0]), zs = d.local.map((p) => p[1]);

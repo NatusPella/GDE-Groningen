@@ -227,3 +227,21 @@ export function roofDeck(B, E, y0, th, color) {
   }
   return false;
 }
+
+// the wall of the entrance: an explicit look.frontEdge, else the wall nearest to d.front (the point of the footprint facing the nearest street, from the
+// tile roads: scripts/hero_steden/plaatsing.mjs), else the longest wall facing +z. The edge gets `aFront`, the place of the door along it.
+export function pickFront(E, d, look = {}) {
+  if (Number.isInteger(look.frontEdge)) return E.edges[look.frontEdge];
+  if (d && d.front && d.front.l) {
+    const [px, pz] = d.front.l;
+    let best = null;
+    for (const e of E.edges) {
+      if (e.len < 5) continue;
+      const F = e.F, vx = F.u[0], vz = F.u[2], t = (px - F.o[0]) * vx + (pz - F.o[2]) * vz, c = Math.max(0, Math.min(e.len, t));
+      const dist = Math.hypot(F.o[0] + vx * c - px, F.o[2] + vz * c - pz);
+      if (!best || dist < best.dist) best = { dist, e, t: c };
+    }
+    if (best) { best.e.aFront = Math.max(best.e.a0 + 3, Math.min(best.e.len - 3, best.t)); return best.e; }
+  }
+  return E.edges[longestEdge(E, 1)];
+}
