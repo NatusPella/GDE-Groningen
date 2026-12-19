@@ -132,7 +132,7 @@ function interact(world) {
 }
 
 // De telefoon (telefoondienstlive.js): de taxi die je belde staat nu voor je neus, hetzelfde menu als bij een standplaats, op jouw plek.
-export function openTaxiMenu(world) {
+function openTaxiMenu(world) {
   if (isShopOpen() || isCinematicActive()) return false;
   const b = gateCheck(world, 'ov');
   if (!b.ok) { world.addMessage(b.reden, 2.8); return false; }
