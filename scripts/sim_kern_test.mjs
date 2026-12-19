@@ -165,7 +165,7 @@ test('hoogte: gelijk aan TerrainField.at op tegels, losse rasters en daarbuiten'
   const n = 500, xs = new Float64Array(n), ys = new Float64Array(n), o = new Float64Array(n);
   for (let i = 0; i < n; i++) { xs[i] = 300 + rnd() * 1500; ys[i] = 50 + rnd() * 1000; }
   sampleHeights(F, xs, ys, n, o);
-  for (let i = 0; i < n; i++) assert.ok(Math.abs(o[i] - Math.fround(field.at(xs[i], ys[i]))) < 1e-4 || Math.abs(o[i] - field.at(xs[i], ys[i])) < 1e-4, `punt ${i}: ${o[i]} vs ${field.at(xs[i], ys[i])}`);
+  for (let i = 0; i < n; i++) assert.ok(Math.abs(o[i] - Math.fround(field.atJs(xs[i], ys[i]))) < 1e-4 || Math.abs(o[i] - field.atJs(xs[i], ys[i])) < 1e-4, `punt ${i}: ${o[i]} vs ${field.atJs(xs[i], ys[i])}`);
 });
 
 test('lopers: lopen naar het doel, houden afstand, komen niet in een gebouw, wijken voor een auto', () => {
