@@ -147,7 +147,7 @@ const gf = path.join(ROOT, 'game/data/gevelkleuren_straatbeeld.json.gz');
 if (fs.existsSync(gf)) {
   const raw = fs.readFileSync(gf), txt = zlib.gunzipSync(raw).toString('utf8'), d = JSON.parse(txt);
   ok(d.v === 1 && d.n === d.x.length && d.n === d.y.length && d.n === d.c.length && d.n === d.k.length && d.n === d.s.length, 'gevelkleuren: kolommen even lang');
-  ok(d.c.every((v) => v >= 0 && v <= 0xffffff) && d.k.every((v) => v >= 1 && v <= 3), 'gevelkleuren: kleuren en aantallen in bereik');
+  ok(d.c.every((v) => v >= 0 && v <= 0xffffff) && d.k.every((v) => v >= 1 && v <= 5), 'gevelkleuren: kleuren en aantallen in bereik');
   ok(!/MLY\||access_token|creator|username/.test(txt) && raw.length < 600 * 1024, 'gevelkleuren: geen token, geen bijdragers, klein (' + raw.length + ' B)');
 }
 console.log(`mapillary_gevel_test: ${n}/${n} ok`);

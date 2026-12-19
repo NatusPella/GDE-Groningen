@@ -80,7 +80,10 @@ export function facadeColor(src, { building, exclude = [], road = [] }, { minPx 
   }
   const cnt = [0, 0, 0];
   lab.forEach((c) => cnt[c]++);
-  const big = cnt.indexOf(Math.max(...cnt));
+  // de grootste groep, tenzij een bijna even grote groep duidelijk verzadigder is (baksteen tegen grijze kozijnen, reflecties en schaduw)
+  const sat = (c) => { const mx = Math.max(...c), mn = Math.min(...c); return mx ? (mx - mn) / mx : 0; };
+  let big = cnt.indexOf(Math.max(...cnt));
+  for (let c = 0; c < 3; c++) if (c !== big && cnt[c] >= 0.6 * cnt[big] && sat(cent[c]) > sat(cent[big]) + 0.1 && !(cent[c][1] > cent[c][0] + 4 && cent[c][1] > cent[c][2] + 4) && !(cent[c][2] > cent[c][0])) big = c;
   const mem = keep.filter((p, i) => lab[i] === big);
   const rgb = [0, 1, 2].map((k) => Math.round(median(mem.map((p) => p[k]))));
   const spread = Math.round(mem.reduce((s, p) => s + Math.abs(p[0] - rgb[0]) + Math.abs(p[1] - rgb[1]) + Math.abs(p[2] - rgb[2]), 0) / mem.length / 3 * 10) / 10;

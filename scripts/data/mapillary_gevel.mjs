@@ -3,7 +3,7 @@
 // (detections) voor de gebouwvlakken, de miniatuur tijdelijk in <cache>/img (buiten git), de mediane gevelkleur (scripts/lib/facade_color.mjs).
 // Uitvoer: game/data/gevelkleuren_straatbeeld.json.gz: alleen positie, kleur, aantal beelden en spreiding (geen foto's, geen bijdragers).
 //   node scripts/data/mapillary_gevel.mjs --osm=<map met c*_*.json.gz> --top=<top1000.json> [--cache=data/cache/mapillary] [--straal=1200] [--max=2000]
-//        [--detecties] [--bladen=<n>] [--bouw-alleen]
+//        [--beelden=3] [--detecties] [--bladen=<n>] [--bouw-alleen]
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -125,8 +125,8 @@ export function aggregate(colours) {
   if (!colours.length) return null;
   const med = [0, 1, 2].map((k) => { const s = colours.map((c) => c[k]).sort((a, b) => a - b); return s[s.length >> 1]; });
   const d = (c) => Math.round((Math.abs(c[0] - med[0]) + Math.abs(c[1] - med[1]) + Math.abs(c[2] - med[2])) / 3);
-  // alleen beelden die het eens zijn (binnen 28 van de mediaan) tellen mee voor de betrouwbaarheid; de kleur is dan hun mediaan
-  const agree = colours.filter((c) => d(c) <= 28);
+  // alleen beelden die het eens zijn (binnen 16 van de mediaan) tellen mee voor de betrouwbaarheid; de kleur is dan hun mediaan
+  const agree = colours.filter((c) => d(c) <= 16);
   if (agree.length >= 1 && agree.length < colours.length) return aggregate(agree);
   return { rgb: med, hex: (med[0] << 16) | (med[1] << 8) | med[2], n: colours.length, spread: Math.max(...colours.map(d)) };
 }
@@ -202,7 +202,7 @@ async function main() {
   const rows = [], sheet = [], stat = { zonderBeeld: 0, zonderVlak: 0, zonderKleur: 0, ok: 0 };
   let nDet = 0, nDl = 0;
   for (const b of blds) {
-    const picks = pickImages(candidates(b.g, nearImgs(b)), 3);
+    const picks = pickImages(candidates(b.g, nearImgs(b)), Number(arg('beelden', 3)));
     if (!picks.length) { stat.zonderBeeld++; continue; }
     const cols = [], previews = [];
     for (const c of picks) {
