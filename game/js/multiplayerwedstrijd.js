@@ -902,6 +902,7 @@ export const VRAAG_WACHT_S = 2;
 export function wedGastE(world) {
   const n = world.coopNet;
   if (!n || n.role !== 'client' || !n.joined || !n.session || world.paused) return false;
+  if (world.coopInVoertuig) return false; // in een voertuig is E uitstappen, geen wedstrijdverzoek (#1560)
   let id = null;
   for (const [k, h] of gastHaken) {
     if (!h.dichtbij || !WEDSTRIJDEN.has(k)) continue;
