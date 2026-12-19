@@ -14,7 +14,7 @@ const VOET_BOOT = ['voet', 'boot'];
 const ALLE = STATEN.slice();
 
 export const GAST_ROUTES = [
-  { id: 'paneel', prio: 10, staten: ALLE, soort: 'paneel', wat: 'keuze of timing van de gastheer: de toets is van het paneel' },
+  { id: 'paneel', prio: 10, staten: ALLE, soort: 'paneel', wat: 'keuze of timing van wie het spel opende: de toets is van het paneel' },
   { id: 'opstaan', prio: 20, staten: VOET, soort: 'lokaal', wat: 'van een bankje opstaan' },
   { id: 'winkel', prio: 30, staten: VOET, soort: 'lokaal', wat: 'winkel (eigen geld en spullen)' },
   { id: 'automaat', prio: 31, staten: VOET, soort: 'lokaal', wat: 'snackautomaat' },
@@ -24,16 +24,16 @@ export const GAST_ROUTES = [
   { id: 'controle', prio: 35, staten: VOET, soort: 'lokaal', wat: 'perronronde (kaartjescontrole)' },
   { id: 'postgame', prio: 36, staten: VOET, soort: 'lokaal', wat: 'duel van Jelle' },
   { id: 'wrakduik', prio: 40, staten: VOET_BOOT, soort: 'lokaal', wat: 'wrakduiken (ook vanaf een boot)' },
-  { id: 'wedstrijd', prio: 50, staten: VOET, uitzondering: 'haak', soort: 'verzoek', wat: 'een wedstrijd starten: een verzoek aan de gastheer, een scène voor iedereen' },
+  { id: 'wedstrijd', prio: 50, staten: VOET, uitzondering: 'haak', soort: 'verzoek', wat: 'een wedstrijd starten: een verzoek aan wie het spel opende, een scène voor iedereen' },
   { id: 'bijbaan', prio: 51, staten: VOET, uitzondering: 'hulp', soort: 'verzoek', wat: 'een bijbaan starten of helpen' },
   { id: 'missie', prio: 52, staten: VOET, soort: 'verzoek', wat: 'je eigen verhaalopdracht starten: een verzoek en een filmpje voor iedereen' },
   { id: 'drop', prio: 60, staten: VOET, soort: 'verzoek', wat: 'een drop oppakken' },
-  { id: 'uitstappen', prio: 70, staten: ['fiets', 'auto', 'boot', 'heli', 'passagier', 'trein'], soort: 'gebruik', wat: 'uitstappen (bij stilstand) via de gastheer' },
+  { id: 'uitstappen', prio: 70, staten: ['fiets', 'auto', 'boot', 'heli', 'passagier', 'trein'], soort: 'gebruik', wat: 'uitstappen (bij stilstand) via wie het spel opende' },
   { id: 'activiteit', prio: 80, staten: VOET, soort: 'lokaal', wat: 'een lokale activiteit starten' },
   { id: 'aaien', prio: 81, staten: VOET, soort: 'lokaal', wat: 'een kat of hond aaien' },
   { id: 'uitkijkpunt', prio: 82, staten: VOET, soort: 'lokaal', wat: 'een uitkijkpunt onthult de streek' },
   { id: 'zitplek', prio: 83, staten: VOET, soort: 'verzoek', wat: 'gaan zitten' },
-  { id: 'instappen', prio: 90, staten: VOET, soort: 'gebruik', wat: 'instappen of meerijden via de gastheer' },
+  { id: 'instappen', prio: 90, staten: VOET, soort: 'gebruik', wat: 'instappen of meerijden via wie het spel opende' },
 ];
 
 const OP_ID = new Map(GAST_ROUTES.map((r) => [r.id, r]));
