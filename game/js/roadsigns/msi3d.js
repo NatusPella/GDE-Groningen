@@ -20,6 +20,7 @@ const IMAGES = ['MSI-leeg', 'MSI-50', 'MSI-60', 'MSI-70', 'MSI-80', 'MSI-90', 'M
 const AMBER = IMAGES.length; // de cel van de flitsers
 const PANEL = 1.3, BEAM_Y = 7.3, PANEL_Y = 6.4;
 let scene = null, map = null, ledMat = null, meshes = null, housing = null, steel = null, flashTop = null, flashBottom = null;
+let drips = [];
 let lastBuild = -Infinity, lastTick = -Infinity, lastX = Infinity, lastY = Infinity, worldRef = null;
 
 function cellUV(c) { const u0 = (c % COLS) / COLS, v1 = 1 - Math.floor(c / COLS) / COLS; return [u0, v1 - 1 / COLS, u0 + 1 / COLS, v1]; }
@@ -60,7 +61,9 @@ export function initMsi3D(sceneRef, mapRef) {
   flashTop = inst(quad(0.2, AMBER), ledMat, 512, 'matrixbord:flitsers-boven');
   flashBottom = inst(quad(0.2, AMBER), ledMat, 512, 'matrixbord:flitsers-onder');
   loadMsi().then((list) => {
-    if (!list) return; // geen portaaldata: het systeem staat uit, de borden langs de weg gelden
+    if (!list) return;
+    drips = (list.drips || []).map((d) => ({ ...d, ux: Math.sin(d.hdg * Math.PI / 180), uy: -Math.cos(d.hdg * Math.PI / 180) }));
+    list = list.portalen; // geen portaaldata: het systeem staat uit, de borden langs de weg gelden
     setMsiPortals(list);
     setMsiConditions(conditionsFor);
     msiTick();
@@ -159,6 +162,16 @@ export function updateMsi3D(px, py, world) {
         }
       }
     });
+  }
+  // de DRIP's (tekstpanelen, NDW): een donker ledpaneel van 4 x 1,6 m op twee poten in de berm, of aan een portaal op 6 m; zonder
+  // tekst (de echte teksten zijn live en worden niet opgehaald)
+  for (const d of drips) {
+    if (Math.abs(d.x - px) > REACH || Math.abs(d.y - py) > REACH) continue;
+    const z = map.groundHeightAt ? map.groundHeightAt(d.x, d.y, 0) : 0, a = Math.atan2(-d.uy, -d.ux), rx = -d.uy, ry = d.ux;
+    const y0 = d.steun === 'portaal' ? PANEL_Y : 3.2;
+    put(housing, d.x, z + y0, d.y, a, 1, 1.7 / (PANEL + 0.16), 4.1 / (PANEL + 0.16));
+    put(meshes.get('MSI-leeg'), d.x - d.ux * 0.26, z + y0, d.y - d.uy * 0.26, a, 1, 1.6 / PANEL, 4 / PANEL);
+    if (d.steun !== 'portaal') for (const sd of [-1, 1]) put(steel, d.x + rx * 1.6 * sd, z + (y0 - 0.85) / 2, d.y + ry * 1.6 * sd, a, 0.18, y0 - 0.85, 0.18);
   }
   for (const m of [...meshes.values(), housing, steel, flashTop, flashBottom]) { m.instanceMatrix.needsUpdate = true; if (m !== flashTop && m !== flashBottom) m.visible = m.count > 0; }
 }

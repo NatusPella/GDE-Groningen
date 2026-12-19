@@ -79,7 +79,8 @@ export async function loadMsi(base) {
   try {
     const res = await fetch(new URL('data/msi_groningen.json', base || (typeof location !== 'undefined' ? location.href : 'file:///')).href);
     if (!res.ok) return null;
-    return (await res.json()).portalen || null;
+    const j = await res.json();
+    return j.portalen ? { portalen: j.portalen, drips: j.drips || [] } : null;
   } catch (e) {
     return null; // zonder portaaldata staat het systeem uit: de borden langs de weg gelden
   }

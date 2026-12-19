@@ -9,6 +9,22 @@ import zlib from 'node:zlib';
 import { wgsToWorld } from '../../game/js/rdnew.js';
 
 const arg = (k, d = null) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
+// standaard uit de gedeelde cache van de wereldbouw (data/cache/ndw, buiten git); --zip en --drip wijzen een ander bestand aan
+const CACHE = arg('cache', 'data/cache/ndw');
+const zipPath = () => arg('zip', CACHE + '/ndw_msi_shapefiles_latest.zip');
+const dripPath = () => arg('drip', CACHE + '/dynamische_route_informatie_paneel.xml.gz');
+
+// De DRIP's (tekstpanelen) uit de DATEX II-tabel van NDW: per paneel de omschrijving, berm of portaal, de plek en de richting
+export function readDrips(xml) {
+  const out = [];
+  for (const m of xml.split('<vms:vmsController ').slice(1)) {
+    const g = (re) => { const r = re.exec(m); return r ? r[1] : null; };
+    const lat = Number(g(/<loc:latitude>([\d.\-]+)</)), lon = Number(g(/<loc:longitude>([\d.\-]+)</));
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    out.push({ lat, lon, hdg: Number(g(/<loc:bearing>([\d.\-]+)</)) || 0, oms: g(/<com:value lang="nl">([^<]*)</) || '', steun: g(/<vms:physicalSupport>([^<]*)</) || '' });
+  }
+  return out;
+}
 
 // een minimale zip-lezer: de centrale map, dan per bestand de lokale kop en deflate
 export function readZip(buf) {
@@ -50,14 +66,14 @@ export function readShpPoints(b) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('extract_msi.mjs')) {
-  const zip = readZip(fs.readFileSync(arg('zip')));
+  const zip = readZip(fs.readFileSync(zipPath()));
   const dbfName = [...zip.keys()].find((k) => k.endsWith('.dbf')), shpName = [...zip.keys()].find((k) => k.endsWith('.shp'));
   const dbf = readDbf(zip.get(dbfName)), pts = readShpPoints(zip.get(shpName));
   if (process.argv.includes('--fields')) { console.log(dbf.fields.map((f) => f.name + ':' + f.type + f.len).join(' ')); console.log(dbf.rows.slice(0, 3)); process.exit(0); }
 }
 
 if (process.argv[1] && process.argv[1].endsWith('extract_msi.mjs') && !process.argv.includes('--fields')) {
-  const zip = readZip(fs.readFileSync(arg('zip')));
+  const zip = readZip(fs.readFileSync(zipPath()));
   const dbf = readDbf(zip.get([...zip.keys()].find((k) => k.endsWith('.dbf')))), pts = readShpPoints(zip.get([...zip.keys()].find((k) => k.endsWith('.shp'))));
   // het gebied van de wereld (provincie Groningen in wereldmeters, rdnew.js) plus 3 km rand
   const X0 = -30000, X1 = 48000, Y0 = -30000, Y1 = 47000;
@@ -79,9 +95,16 @@ if (process.argv[1] && process.argv[1].endsWith('extract_msi.mjs') && !process.a
   const portalen = [...groups.values()].map((g) => ({ x: Math.round(mean(g.xs) * 10) / 10, y: Math.round(mean(g.ys) * 10) / 10, weg: g.weg, baan: g.baan, km: g.km, hdg: Math.round(circ(g.hdg) * 10) / 10, stroken: [...new Set(g.lanes)].sort((a, b) => a - b) }))
     .sort((a, b) => (a.weg < b.weg ? -1 : a.weg > b.weg ? 1 : 0) || (a.baan < b.baan ? -1 : a.baan > b.baan ? 1 : 0) || a.km - b.km);
   const out = arg('out', 'game/data/msi_groningen.json');
-  const doc = { bron: 'NDW open data, ndw_msi_shapefiles_latest.zip (CC0), matrixsignaalgevers van Rijkswaterstaat', datum: arg('datum', new Date().toISOString().slice(0, 10)), msi: dbf.rows.filter((_, i) => pts[i]).length, portalen };
+  // de DRIP's binnen hetzelfde gebied (als het bestand er is)
+  let drips = [];
+  if (fs.existsSync(dripPath())) {
+    drips = readDrips(zlib.gunzipSync(fs.readFileSync(dripPath())).toString('utf8')).map((d) => { const [x, y] = wgsToWorld(d.lat, d.lon); return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, hdg: d.hdg, oms: d.oms, steun: d.steun === 'gantryMounted' ? 'portaal' : 'berm' }; })
+      .filter((d) => d.x >= X0 && d.x <= X1 && d.y >= Y0 && d.y <= Y1).sort((a, b) => (a.oms < b.oms ? -1 : a.oms > b.oms ? 1 : a.x - b.x));
+  }
+  const doc = { bron: 'NDW open data, ndw_msi_shapefiles_latest.zip (CC0), matrixsignaalgevers van Rijkswaterstaat', datum: arg('datum', new Date().toISOString().slice(0, 10)), msi: dbf.rows.filter((_, i) => pts[i]).length, portalen, dripBron: 'NDW open data, dynamische_route_informatie_paneel.xml.gz (CC0)', drips };
   fs.writeFileSync(out, JSON.stringify(doc).replace(/\},\{"x"/g, '},\n{"x"') + '\n');
   const perWeg = {};
   for (const p of portalen) perWeg[p.weg] = (perWeg[p.weg] || 0) + 1;
+  console.log(`drip: ${drips.length} tekstpanelen binnen de wereld`);
   console.log(`msi: ${portalen.length} portalen (${portalen.reduce((s, p) => s + p.stroken.length, 0)} MSI) binnen de wereld: ${Object.entries(perWeg).map(([k, v]) => k + ' ' + v).join(', ')} -> ${out}`);
 }

@@ -43,6 +43,7 @@ const ring = data.portalen.filter((p) => p.weg === 'N7' && p.km >= 195.28 && p.k
 ok(ring.length >= 20, 'de Ring Zuid heeft portalen', String(ring.length));
 ok(ring.every((p) => { const s = msiShow(p); return s.kmh === 80 && !s.flash && s.lanes.every((i) => i === 'MSI-80'); }), 'elk portaal op de Ring Zuid toont altijd 80 (regime, zonder flitsers)');
 ok(ring.every((p) => regimeFor(p) && regimeFor(p).altijd), 'het regime staat als data per wegdeel (altijd aan)');
+ok(Array.isArray(data.drips) && data.drips.length > 10 && data.drips.every((d) => Number.isFinite(d.x) && (d.steun === 'berm' || d.steun === 'portaal')), 'de DRIP-panelen uit dezelfde bron', String(data.drips && data.drips.length));
 ok(data.portalen.every((p) => p.stroken.length >= 1 && p.stroken.length <= 6 && Number.isFinite(p.x) && Number.isFinite(p.hdg)), 'elk portaal heeft stroken, een plek en een richting');
 
 // 4. een limietbron: de limiet achter een portaal is die van het portaal, voor AI, boete en meter gelijk (speedlimit.js)
