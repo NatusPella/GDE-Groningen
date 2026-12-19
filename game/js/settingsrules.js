@@ -13,7 +13,7 @@ export const TAB_KEYS = {
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
-  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'textSize', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
+  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'textSize', 'reduceMotion', 'screenShake', 'cameraDeinen', 'middenstip', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
 
 // Own screens: the difficulty is part of the save (#1169), the binds have their own reset on Besturing, the online identity and the consent for
@@ -59,6 +59,8 @@ export function dependency(key, s) {
       return s.reduceMotion ? { why: 'Minder beweging staat aan: het beeld schudt niet' } : null;
     case 'rumbleStrength':
       return s.rumble ? (s.reduceMotion ? { why: 'Minder beweging staat aan: het trilt niet' } : null) : { why: 'Trillen staat uit' };
+    case 'cameraDeinen':
+      return s.reduceMotion ? { why: 'Minder beweging staat aan: de camera deint niet' } : null;
     case 'reduceFlash':
       return s.reduceMotion ? { why: 'Minder beweging staat aan: er flitst niets' } : null;
     case 'minimapZoom':
@@ -109,6 +111,8 @@ export const SYNONYMS = {
   reduceMotion: 'beweging bewegingsziekte misselijk duizelig draaien animatie',
   screenShake: 'schudden trillen camera schok beving',
   monoGeluid: 'mono gehoor oor links rechts doof slechthorend balans luidspreker',
+  cameraDeinen: 'deinen zwaaien hellen camera bewegingsziekte misselijk',
+  middenstip: 'stip midden houvast bewegingsziekte misselijk richtpunt',
   reduceFlash: 'flits flitsen epilepsie licht knipper fotosensitief',
   rustigDrukwerk: 'rustig drukwerk schuin raster contrast',
   masterVolume: 'volume harder zachter geluid',

@@ -1,5 +1,6 @@
 import { blurForGameKey } from './spacegate.js';
 import { keyTranslation } from './controls.js';
+import { muisTabel } from './muisbinds.js';
 import { onSettingsChange } from './settings.js';
 import { probe } from './hitchprobe.js';
 import { makeLatch, makeDirLatch, tapActions } from './holdlatch.js';
@@ -80,7 +81,10 @@ export class Input {
     this._la = makeLatch();
     this.latchOk = null; // main.js: mag een tikstand blijven staan (te voet, geen menu of pauze)
     this._voet = true;
+    this._muis = muisTabel({}); // #1656: welke muisknop of toets schiet, kijkt achterom of richt (muisbinds.js)
+    this.captureMouse = null; // pausemenu.js: de volgende muisknop wordt de nieuwe binding
     onSettingsChange((st, key) => {
+      if (!key || key === 'muisBinds') this._muis = muisTabel(st.muisBinds);
       if (!key || key === 'keyBinds') this._remap = keyTranslation(st.keyBinds);
       if (!key || key === 'tikStand') { this._tik = tapActions(st.tikStand); this._tikWis(); }
     });
@@ -94,6 +98,9 @@ export class Input {
       const k = e.key.toLowerCase();
       // een tekstveld (kamercode, naam, zoekveld) krijgt alle toetsen, ook WASD, spatie en pijlen: geen speltoets, geen preventDefault
       if (isTextField(e.target) && e.__gde !== 'pad') return;
+      // #1656: een toets die een muishandeling vervangt (Alleen toetsenbord) schiet, kijkt achterom of richt; geen speltoets verder
+      const muisA = e.__gde !== 'pad' && this._muis.toets.size ? this._muis.toets.get(k) : null;
+      if (muisA) { if (!e.repeat) this._muisActie(muisA, true); e.preventDefault(); return; }
       if (e.__gde === 'pad') {
         if (!this.padKeys.has(k) && !this.keys.has(k)) { this._justPressed.add(k); this._tikDruk(k); }
         this.padKeys.add(k);
@@ -122,6 +129,8 @@ export class Input {
     target.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
       if (e.__gde === 'pad') { this.padKeys.delete(k); return; }
+      const muisA = this._muis.toets.size ? this._muis.toets.get(k) : null;
+      if (muisA) { this._muisActie(muisA, false); return; }
       this.keys.delete(k);
       if (e.code && this._byCode.has(e.code)) { this.keys.delete(this._byCode.get(e.code)); this._byCode.delete(e.code); }
       // macOS sends no keyup for keys pressed while Cmd is held
@@ -158,15 +167,12 @@ export class Input {
       // the click that captures the mouse for looking around shouldn't also fire
       const onUi = e.target && e.target.closest && e.target.closest('button, input, select, a, #pause-menu, #start-screen, .phone, [role="dialog"]');
       if (e.button === 1 && !onUi) e.preventDefault(); // no autoscroll: middle button looks back
+      if (this.captureMouse) { const cb = this.captureMouse; this.captureMouse = null; e.preventDefault(); e.stopImmediatePropagation(); cb(e.button); return; }
       if (!onUi && this.tryLock()) return;
-      if (e.button === 0) this.mouse.down = true;
-      if (e.button === 1) this.mouse.middleDown = true;
-      if (e.button === 2) this.setAim(true);
+      this._muisActie(this._muis.knop.get(e.button), true);
     });
     window.addEventListener('mouseup', (e) => {
-      if (e.button === 0) this.mouse.down = false;
-      if (e.button === 1) this.mouse.middleDown = false;
-      if (e.button === 2) this.setAim(false);
+      this._muisActie(this._muis.knop.get(e.button), false);
     });
     window.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('wheel', (e) => {
@@ -176,6 +182,13 @@ export class Input {
       this.mouse.wheel += e.deltaY;
       e.preventDefault();
     }, { passive: false });
+  }
+
+  // #1656: de handeling van een muisknop of van de toets die hem vervangt (muisbinds.js): schieten, achterom kijken, richten
+  _muisActie(actie, down) {
+    if (actie === 'schieten') this.mouse.down = down;
+    else if (actie === 'midden') this.mouse.middleDown = down;
+    else if (actie === 'richten') this.setAim(down);
   }
 
   _translate(e) {

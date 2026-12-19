@@ -118,5 +118,17 @@ ok(inp.isDown('control'), 'alles: sluipen blijft aan na een tik');
 toets('keydown', 'Control'); toets('keyup', 'Control');
 ok(!inp.isDown('control'), 'alles: een tweede tik zet sluipen uit');
 S.setSetting('tikStand', 'uit');
+
+// #1656: muisknoppen en toetsen voor schieten en richten (muisbinds.js)
+S.setSetting('muisBinds', { schieten: 'knop3' });
+muis('mousedown', 0); ok(!inp.mouse.down, 'muisbinds: de linkerknop schiet niet meer als schieten op een zijknop staat');
+muis('mousedown', 3); ok(inp.mouse.down, 'muisbinds: de zijknop schiet'); muis('mouseup', 3); ok(!inp.mouse.down, 'muisbinds: loslaten stopt');
+S.setSetting('muisBinds', { schieten: 'toets:/', richten: 'toets:;' });
+toets('keydown', '/'); ok(inp.mouse.down && !inp.isDown('/'), 'muisbinds: de schuine streep schiet en is geen speltoets'); toets('keyup', '/'); ok(!inp.mouse.down, 'muisbinds: loslaten stopt het schieten');
+toets('keydown', ';'); ok(inp.mouse.rightDown, 'muisbinds: de puntkomma richt'); toets('keyup', ';'); ok(!inp.mouse.rightDown, 'muisbinds: loslaten stopt het richten');
+S.setSetting('muisBinds', {});
+muis('mousedown', 0); ok(inp.mouse.down, 'muisbinds: standaard schiet links weer'); muis('mouseup', 0);
+import { effectsFor } from '../game/js/a11ylogic.js';
+ok(effectsFor({ sway: false }).cameraSway === 0 && effectsFor({}).cameraSway === 1 && effectsFor({ sway: false }).cameraShake > 0, 'cameraDeinen uit zet alleen het deinen uit, niet het schudden');
 console.log(`holdlatch_test: ${n} controles ok`);
 process.exit(0);

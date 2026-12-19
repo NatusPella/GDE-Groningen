@@ -73,6 +73,7 @@ import { radioIsOn, setRadio, channelList, selectChannel, stepChannel, onChannel
 import { channelPickerHtml } from './radiokeuze.js';
 import { isMuted, toggleMute } from './audio.js';
 import { glyphHtml, resetHintUses } from './prompts.js';
+import { MUIS_ACTIES, muisBron, bronNaam, bindMuis, knopBron, toetsBron, normalizeMuisBinds, alleenToetsenbord } from './muisbinds.js'; // #1656
 import { ONE_HAND_PRESETS, ONE_HAND_ORDER, applyOneHandPreset } from './onehandpresets.js';
 import { KEY_ACTIONS, KEY_GROUPS, PAD_REMAPPABLE, PAD_SLOT_NAMES, bindKey, bindButton, physicalKey, defaultKey, physicalButton, isBindableKey, keyName, slotUses, slotUseParts } from './controls.js';
 import { capturePadButton, isPadActive, onPadChange } from './gamepad.js';
@@ -937,6 +938,8 @@ ${keyReuseHtml()}
       ${picker('screenShake', 'Schermschudden', [['aan', 'Aan'], ['minder', 'Minder'], ['uit', 'Uit']], 'Het schudden van het beeld bij klappen, botsingen en aardbevingen; bij Minder beweging staat het uit')}
       ${toggle('rustigDrukwerk', 'Rustig drukwerk', 'Geen schuine kaarten, dubbele randen of rasters, en scherper contrast in tekst')}
       ${toggle('stapAnimatie', 'Instap- en uitstapanimatie', 'Uit: je staat meteen op je stoel, zonder deur open en dicht')}
+      ${toggle('cameraDeinen', 'Camera laten deinen', 'Uit: de camera helt en zwaait niet mee in bochten en bij snelheid; het schudden stel je apart in')}
+      ${toggle('middenstip', 'Vaste stip in het midden', 'Een kleine stip midden in het beeld als houvast tegen bewegingsziekte')}
       ${toggle('reduceFlash', 'Flitsen beperken', 'Geen witte schermflitsen in filmpjes en intro')}
       ${toggle('screenNarration', 'Schermnarratie', 'Leest statuswijzigingen voor via de schermlezer: doel, gezondheid, politie en plaatsnaam')}
       <div class="m-gh"><span>Hulp</span></div>
@@ -1238,6 +1241,8 @@ export function initPauseMenu(w) {
     if (gsub) { const [sec, sub] = gsub.dataset.gotoSub.split(':'); pref.sub[sec] = sub; enterSection(sec); return; }
     const rk = e.target.closest('[data-rebind-key]');
     if (rk) return startKeyRebind(rk);
+    const rm = e.target.closest('[data-rebind-muis]');
+    if (rm) return startMuisRebind(rm);
     const rp = e.target.closest('[data-rebind-pad]');
     if (rp) return startPadRebind(rp);
     const st = e.target.closest('[data-subtab]');
@@ -1930,7 +1935,7 @@ let resetBackup = null;
 
 // #1656: voorinstellingen voor één hand (onehandpresets.js); per speler, lokaal
 function onehandRow() {
-  return `<div class="m-acts td-acts pm-onehand">${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(plainKeyText(ONE_HAND_PRESETS[n].uitleg))}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
+  return `<div class="m-acts td-acts pm-onehand"><button type="button" class="m-bg" data-action="binds-preset-toets" title="Schieten, achterom kijken en richten op toetsen in plaats van op de muis">Alleen toetsenbord</button>${ONE_HAND_ORDER.map((n) => `<button type="button" class="m-bg" data-action="binds-preset-${n}" title="${esc(plainKeyText(ONE_HAND_PRESETS[n].uitleg))}">${esc(ONE_HAND_PRESETS[n].label)}</button>`).join('')}</div>`;
 }
 
 function bindPane(kind, note, extra = '') {
@@ -1971,7 +1976,7 @@ function splitAction(desc) {
 
 function bindRowsKeys() {
   const binds = getSettings().keyBinds;
-  const groups = KEY_GROUPS.map(([g, title]) => `<div class="m-gh"><span>${esc(title)}</span></div>` + KEY_ACTIONS.filter(([, , gr]) => gr === g).map(([k, desc]) => {
+  let groups = KEY_GROUPS.map(([g, title]) => `<div class="m-gh"><span>${esc(title)}</span></div>` + KEY_ACTIONS.filter(([, , gr]) => gr === g).map(([k, desc]) => {
     const phys = physicalKey(binds, k);
     const changed = phys !== defaultKey(k);
     const { hoofd, varianten } = splitAction(desc);
@@ -1980,6 +1985,13 @@ function bindRowsKeys() {
     return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-key="${esc(k)}"${varianten.length ? ` data-ook="${esc(varianten.join('\n'))}"` : ''} aria-label="${esc(desc)}: ${esc(keyName(phys))}. Kies om te wijzigen">` +
       `<span class="nm"><span class="one">${esc(hoofd)}</span>${ook}${changed ? `<span class="mut">Standaard: ${esc(keyName(defaultKey(k)))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(keyName(phys))}</span></button>`;
   }).join('')).join('');
+  const mb = getSettings().muisBinds;
+  groups += `<div class="m-gh"><span>Muis</span></div>` + MUIS_ACTIES.map(([a, desc, std]) => {
+    const bron = muisBron(mb, a);
+    const changed = bron !== std;
+    return `<button type="button" class="m-li pm-bind${changed ? ' pm-changed' : ''}" data-rebind-muis="${esc(a)}" aria-label="${esc(desc)}: ${esc(bronNaam(bron))}. Kies om te wijzigen">` +
+      `<span class="nm"><span class="one">${esc(desc)}</span>${changed ? `<span class="mut">Standaard: ${esc(bronNaam(std))}</span>` : ''}</span><span class="m-kc" data-g-raw>${esc(bronNaam(bron))}</span></button>`;
+  }).join('');
   const note = `Kies een actie en druk op de nieuwe toets. Zit die toets al op iets anders, dan ruilen ze. {ESC}, {ENTER}, {ARROWS} en de muis liggen vast.${defaultKey('control') !== 'control' ? ' In de browser zit bukken en omlaag op {C}: {CTRL}+{W} sluit daar het tabblad.' : ''}`;
   return `<p class="m-note pm-cempty" hidden>Niks gevonden. Probeer een ander woord of een toets.</p><div class="m-list pm-slist">${groups}</div>${bindPane('keys', note)}`;
 }
@@ -2002,7 +2014,7 @@ function bindRowsPad() {
 function renderBinds() {
   if (!root) return;
   const a = document.activeElement;
-  const keep = a && root.contains(a) && a.dataset ? (a.dataset.rebindKey || a.dataset.rebindPad || a.dataset.action) : null;
+  const keep = a && root.contains(a) && a.dataset ? (a.dataset.rebindKey || a.dataset.rebindMuis || a.dataset.rebindPad || a.dataset.action) : null;
   const k = root.querySelector('[data-of="controls"][data-sub="toetsen"]');
   const p = root.querySelector('[data-of="controls"][data-sub="knoppen"]');
   // ook als het tabblad dicht is: een reset op de Besturing-tab moet de lijst verversen
@@ -2013,7 +2025,7 @@ function renderBinds() {
   if (zoek && zoek.value) filterControls(zoek.value);
   syncKeyChanged();
   if (keep) {
-    const el = root.querySelector(`[data-rebind-key="${CSS.escape(keep)}"], [data-rebind-pad="${CSS.escape(keep)}"], [data-action="${CSS.escape(keep)}"]`);
+    const el = root.querySelector(`[data-rebind-key="${CSS.escape(keep)}"], [data-rebind-muis="${CSS.escape(keep)}"], [data-rebind-pad="${CSS.escape(keep)}"], [data-action="${CSS.escape(keep)}"]`);
     if (el) el.focus({ preventScroll: true });
   }
 }
@@ -2039,11 +2051,38 @@ function startKeyRebind(btn) {
     if (!isBindableKey(raw)) { setBindMsg(`${keyName(raw)} kan niet, die ligt vast.`); renderBinds(); return; }
     const res = bindKey(getSettings().keyBinds, canon, raw);
     setSetting('keyBinds', res.binds);
+    setSetting('muisBinds', normalizeMuisBinds(getSettings().muisBinds, res.binds)); // #1656: een toets met een toetsactie kan geen muishandeling blijven
     setBindMsg(res.swapped
       ? `${keyName(raw)} deed eerst "${actionWords(res.swapped)}"; dat zit nu op ${keyName(physicalKey(res.binds, res.swapped))}.`
       : `"${actionWords(canon)}" zit nu op ${keyName(raw)}.`);
     renderBinds();
   };
+}
+
+// #1656: schieten, achterom kijken en richten op een muisknop of een toets; de volgende knop of toets wordt de nieuwe
+function startMuisRebind(btn) {
+  cancelRebind(true);
+  const actie = btn.dataset.rebindMuis;
+  const desc = (MUIS_ACTIES.find(([a]) => a === actie) || [0, actie])[1];
+  btn.classList.add('pm-waiting');
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(desc)}</span><span class="mut">Druk op een muisknop of toets…</span></span><span class="m-kc">…</span>`;
+  setBindMsg('Druk op een muisknop of een toets. {ESC} annuleert.');
+  rebinding = { kind: 'muis', actie };
+  const klaar = (bron) => {
+    rebinding = null; input.captureKey = null; input.captureMouse = null;
+    if (!bron) { renderBinds(); return; }
+    const res = bindMuis(getSettings().muisBinds, getSettings().keyBinds, actie, bron);
+    if (res.fout === 'bezet') setBindMsg(`${bronNaam(bron)} doet al "${actionWords(res.bezetDoor)}"; kies een andere toets of knop.`);
+    else if (res.fout) setBindMsg(`${bronNaam(bron)} kan niet, die ligt vast.`);
+    else {
+      setSetting('muisBinds', res.binds);
+      const ander = res.swapped ? (MUIS_ACTIES.find(([a]) => a === res.swapped) || [0, ''])[1] : '';
+      setBindMsg(res.swapped ? `${bronNaam(bron)} deed eerst "${ander}"; dat zit nu op ${bronNaam(muisBron(res.binds, res.swapped))}.` : `Opgeslagen: ${bronNaam(bron)}.`);
+    }
+    renderBinds();
+  };
+  input.captureKey = (raw) => { if (raw === 'escape') { setBindMsg('Niets veranderd.'); klaar(null); return; } klaar(toetsBron(raw) || 'vast'); };
+  input.captureMouse = (n) => klaar(knopBron(n));
 }
 
 function startPadRebind(btn) {
@@ -2642,13 +2681,19 @@ function runAction(a) {
     root.querySelector('[data-reset-undo]').hidden = true;
     const b = root.querySelector('[data-action="reset"]');
     if (b) b.focus();
+  } else if (a === 'binds-preset-toets') {
+    setSetting('muisBinds', alleenToetsenbord(getSettings().keyBinds));
+    setBindMsg('Alleen toetsenbord: schieten, achterom kijken en richten zitten nu op toetsen (zie Muis in de lijst).');
+    renderBinds();
   } else if (a.startsWith('binds-preset-') && ONE_HAND_PRESETS[a.slice('binds-preset-'.length)]) {
     const naam = a.slice('binds-preset-'.length);
     setSetting('keyBinds', applyOneHandPreset(getSettings().keyBinds, naam));
+    setSetting('muisBinds', normalizeMuisBinds(getSettings().muisBinds, getSettings().keyBinds));
     setBindMsg(`${ONE_HAND_PRESETS[naam].label}: ${ONE_HAND_PRESETS[naam].uitleg}`);
     renderBinds();
   } else if (a === 'binds-reset-keys' || a === 'binds-reset-pad') {
     setSetting(a === 'binds-reset-keys' ? 'keyBinds' : 'padBinds', {});
+    if (a === 'binds-reset-keys') setSetting('muisBinds', {});
     setBindMsg('Alles staat weer op de standaard.');
     renderBinds();
   } else if (a === 'bench-apply' || a === 'bench-dismiss') {

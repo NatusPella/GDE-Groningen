@@ -3134,6 +3134,14 @@
    "reden": "Tekent de routelijn in de wereld van de eigen speler (beeld); de route is lokaal per speler."
   },
   {
+   "glob": "gesprekspoort",
+   "reden": "Wachtpoort voor een regel zonder stem bij Leestijd Geen timer (#1655): zuiver, lokaal bij de speler; staat uit in Samen spelen, de scène is van iedereen."
+  },
+  {
+   "glob": "muisbinds",
+   "reden": "Muisknoppen en toetsen voor schieten, achterom kijken en richten (#1656): zuiver, lokaal per speler in de eigen instellingen; niets in de snapshot of over het net."
+  },
+  {
    "glob": "holdlatch",
    "reden": "Zuivere vasthoudtoets voor een knop (toegankelijkheid): lokaal bij de speler, geen spelstaat."
   },
