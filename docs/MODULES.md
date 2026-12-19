@@ -1553,8 +1553,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d.js | 4490 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
-| scene3d/census3d.js | 47 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
-| scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
+| scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
+| scene3d/cull3d.js | 232 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
 | scene3d/kissheart3d.js | 97 | Het kushartje: een camerawijzende sprite uit een canvas. |
 | scene3d/pedfade3d.js | 48 | Voetgangers verdwijnen en verschijnen met een schermdeur-dither: per materiaal een kloon met een uFade-uniform in 16 stappen, die hetzelfde programma delen. |
 | scene3d/prewarm3d.js | 483 | Licht-variant-warmup: elk lit materiaal heeft twee programmavarianten (met en zonder het nachtlichtrig); hier staan de stand-ins en de scan die ze vooraf com... |
@@ -1562,7 +1562,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d/sailline3d.js | 129 | De vaarroutelijn in de wereld: één mesh op het wateroppervlak (zeefdruk: donkere rand, routekleur, crème chevrons in vaarrichting). |
 | scene3d/shapegeo3d.js | 84 | Vlakgeometrie uit een polygoon (water, groen): earcut met een rasterterugval voor zelfdoorsnijdende contouren. |
 | scene3d/speechbubbles3d.js | 98 | De spraakbellen boven voorbijgangers en vaste sprekers (DOM-billboards), uit scene3d.js gehaald (#497: scene3d.js blijft onder 4500 regels; kwaliteitsronde 0... |
-| scene3d/statichold3d.js | 122 | Vaste groepen buiten de matrixwandeling (v077, #1460, opdracht B1 punt 2): three.js loopt elk frame door elke knoop van de scène (updateMatrixWorld: ~9500 kn... |
+| scene3d/statichold3d.js | 180 | Vaste groepen buiten de matrixwandeling (v077, #1460, opdracht B1 punt 2): three.js loopt elk frame door elke knoop van de scène (updateMatrixWorld: ~9500 kn... |
 | scene3d/turnarrows3d.js | 98 | Routepijlen bij afslagen in de wereld (G41, besluit eigenaar 11-12): een klein low-poly pijlbord dat bij de volgende afslag van je route zweeft, in de routek... |
 | scene3d/variantcatalog3d.js | 74 | Vaste lijst met programmavarianten die de eerste minuut van een spel nodig heeft maar die de scan van prewarm3d.js niet vindt omdat er bij het laden nog geen... |
 | scenerest.js | 60 | De waakhond van safety.js (#435): welk teken van een filmpje of scène hangt er nog, terwijl er geen scène meer loopt? Puur (geen DOM, geen world), zodat scri... |

@@ -19,6 +19,7 @@ function frame(scene) {
   H.updateStaticHold(scene.children);
   for (const c of scene.children) c.matrixWorldAutoUpdate = c.visible && !H.isStaticHeld(c);
   scene.updateMatrixWorld();
+  H.endStaticHoldWalk();
 }
 const scene = new THREE.Scene(); scene.matrixAutoUpdate = false;
 const groepen = [];
@@ -76,5 +77,71 @@ window.__perfOffDyn = new Set(['standvast']);
 frame(scene);
 ok(!groepen.some((q) => H.isStaticHeld(q)), '?perfoff=standvast: alles los');
 window.__perfOffDyn = undefined;
+
+// Stille wortel (tweede ronde): een groep die zelf stilstaat maar bewegende of verborgen kinderen heeft, geeft geen force meer door
+{
+  H.resetStaticHold();
+  // zoals scene3d.js skipHiddenMatrixWalk, met de laag eronder (verborgen kinderen uit de wandeling)
+  const frame2 = (sc) => {
+    H.updateStaticHold(sc.children);
+    for (const c of sc.children) {
+      c.matrixWorldAutoUpdate = c.visible && !H.isStaticHeld(c);
+      if (!c.visible) continue;
+      for (const k of c.children) { if (!k.visible) { if (k.matrixWorldAutoUpdate) { k.matrixWorldAutoUpdate = false; k._hidWalk = true; } } else if (k._hidWalk) { k.matrixWorldAutoUpdate = true; k._hidWalk = false; } }
+    }
+    sc.updateMatrixWorld();
+    H.endStaticHoldWalk(); // na de render: de wortel is weer een gewone groep
+  };
+  const sc = new THREE.Scene(); sc.matrixAutoUpdate = false;
+  // de eierballen: een vaste groep met 40 eieren (elk 3 knopen), 36 verborgen, 4 zichtbaar en deinend
+  const eieren = new THREE.Group(); eieren.name = 'eierballen'; eieren.position.set(10, 0, 20);
+  const ei = [];
+  for (let i = 0; i < 40; i++) { const e = new THREE.Group(); e.position.set(i * 3, 0, 0); const b = box(); b.position.y = 0.75; e.add(b, box()); e.visible = i < 4; eieren.add(e); ei.push(e); }
+  sc.add(eieren);
+  const auto = groep(0); auto.userData.wheels = []; sc.add(auto);
+  const actor = groep(50); actor.userData.cullKind = 'persoon'; sc.add(actor);
+  const vast = groep(60); vast.children[1].matrixAutoUpdate = false; sc.add(vast);
+  for (let f = 0; f < 200; f++) { ei[0].children[0].position.y = 0.75 + Math.sin(f) * 0.1; frame2(sc); }
+  ok(H.isStillRoot(eieren) && eieren.matrixAutoUpdate, 'stilstaande groep met bewegende kinderen: stille wortel (buiten de render een gewone groep)');
+  ok(!H.isStillRoot(auto) && !H.isStillRoot(actor), 'actoren (wielen, cullKind) nooit');
+  ok(!H.isStillRoot(vast), 'een boom met een vaste knoop nooit (die klopte alleen dankzij force)');
+  let calls = 0; const orig = THREE.Object3D.prototype.updateMatrixWorld;
+  THREE.Object3D.prototype.updateMatrixWorld = function (f) { calls++; return orig.call(this, f); };
+  frame2(sc);
+  THREE.Object3D.prototype.updateMatrixWorld = orig;
+  ok(calls <= 1 + 4 * 3 + 2 * 4 + 4, 'de verborgen eieren lopen niet meer mee', `${calls} aanroepen`);
+  console.log(`stille wortel: eierballen ${1 + 40 * 3} knopen -> ${1 + 4 * 3} in de wandeling`);
+  // het deinende ei volgt nog elk frame
+  ei[0].children[0].position.y = 1.5; frame2(sc);
+  ok(Math.abs(ei[0].children[0].matrixWorld.elements[13] - 1.5) < 1e-9, 'een bewegend kind van een stille wortel rekent zichzelf door');
+  // een verborgen ei dat zichtbaar wordt: dezelfde frame goed
+  ei[20].visible = true; frame2(sc);
+  ok(Math.abs(ei[20].children[0].matrixWorld.elements[12] - (10 + 60)) < 1e-9, 'een zichtbaar geworden kind staat in dezelfde frame goed');
+  // de wortel verplaatst: dezelfde frame los en alles goed
+  eieren.position.x = 110; frame2(sc);
+  ok(!H.isStillRoot(eieren) && eieren.matrixAutoUpdate, 'verplaatst: direct los');
+  ok(Math.abs(ei[0].children[0].matrixWorld.elements[12] - 110) < 1e-9, 'de kinderen volgen in dezelfde frame');
+  for (let f = 0; f < 200; f++) { ei[0].children[0].position.y = 0.75 + Math.sin(f) * 0.1; frame2(sc); }
+  ok(H.isStillRoot(eieren), 'weer stil');
+  // een kind erbij: direct los (een vast nieuw kind zou anders nooit gerekend worden)
+  const nieuw = box(); nieuw.position.set(5, 0, 0); nieuw.updateMatrix(); nieuw.matrixAutoUpdate = false; eieren.add(nieuw); frame2(sc);
+  ok(!H.isStillRoot(eieren) && Math.abs(nieuw.matrixWorld.elements[12] - 115) < 1e-9, 'kind erbij: direct los, het nieuwe kind staat goed');
+  for (let f = 0; f < 200; f++) { ei[0].children[0].position.y = 0.75 + Math.sin(f) * 0.1; frame2(sc); }
+  ok(!H.isStillRoot(eieren), 'met een vast kind erbij: geen stille wortel meer');
+  eieren.remove(nieuw);
+  for (let f = 0; f < 200; f++) { ei[0].children[0].position.y = 0.75 + Math.sin(f) * 0.1; frame2(sc); }
+  ok(H.isStillRoot(eieren), 'zonder dat kind weer stil');
+  window.__perfOffDyn = new Set(['stilwortel']);
+  frame2(sc);
+  ok(!H.isStillRoot(eieren) && eieren.matrixAutoUpdate, '?perfoff=stilwortel: los en matrixAutoUpdate weer aan');
+  window.__perfOffDyn = undefined;
+  // verhangen buiten de render: een stille wortel die uit de scène gaat en elders hangt, is gewoon een groep
+  for (let f = 0; f < 200; f++) { ei[0].children[0].position.y = 0.75 + Math.sin(f) * 0.1; frame2(sc); }
+  ok(H.isStillRoot(eieren), 'stil voor het verhangen');
+  sc.remove(eieren);
+  const drager = new THREE.Group(); drager.position.set(0, 7, 0); drager.add(eieren); eieren.position.x = 200; sc.add(drager);
+  frame2(sc);
+  ok(Math.abs(ei[0].children[0].matrixWorld.elements[12] - 200) < 1e-9 && Math.abs(ei[0].children[1].matrixWorld.elements[13] - 7) < 1e-9, 'verhangen en verplaatst: de matrices kloppen');
+}
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

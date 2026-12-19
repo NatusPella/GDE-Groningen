@@ -9,6 +9,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { perfOff } from '../devflags.js';
 import { actorShadowReach } from '../shadowsnap.js';
+import { endStaticHoldWalk } from './statichold3d.js';
 
 const host = { scene: null, cam: null, vehicleMeshes: null, pedMeshes: null, wildlifeMeshes: null, sunDir: null };
 export function bindCullHost(h) { Object.assign(host, h); }
@@ -130,6 +131,7 @@ function verifyCull() {
   void sphere;
 }
 export function restoreCulledActors() {
+  endStaticHoldWalk(); // na de render: de stille wortels van statichold3d.js zijn weer gewone groepen (#1460)
   for (let i = 0; i < culledActors.length; i++) culledActors[i].visible = true;
   culledActors.length = 0;
   for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = true;
