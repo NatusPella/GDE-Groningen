@@ -5,6 +5,7 @@
 // missions.js def id (storyarc.js MISSION_IDS); `fill` is drawn even-odd, so
 // shapes inside a shape are holes.
 import { MISSION_IDS } from './storyarc.js';
+import { ARC_ICONS } from './sidearcs.js'; // #1381 #1382: the side-story arcs per area, after the zij2 missions
 
 const MISSION_ICONS = {
   // H1 Berend telt de krassen: his bakkie
@@ -75,6 +76,8 @@ const ZIJ_ICONS = {
   pauwbijnienoord: { stroke: 'M12 20V9M12 9c-5-1-8-4-9-7 5 0 8 3 9 7zM12 9c5-1 8-4 9-7-5 0-8 3-9 7z' },
   koefietspad: { stroke: 'M5 9h14v8H5zM5 9L3 6M19 9l2-3M8 17v3M16 17v3M9 12h.1M15 12h.1' },
   aakerkklok: { stroke: 'M12 3l7 5v3H5V8zM7 11v9h10v-9M12 14v3' },
+  // the side-story arcs per area (sidearcs.js), in the order missions.js appends them
+  ...ARC_ICONS,
 };
 const ZIJ_IDS = Object.keys(ZIJ_ICONS);
 function missionIcon(i) {
