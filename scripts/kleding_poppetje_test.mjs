@@ -167,6 +167,28 @@ const GAME = { THREE, M: R.M, ML: R.ML, C: R.C, D: R.D, CH: R.CH, A: R.A, MP, F:
   checks += built;
 }
 
+// kledingverberg: zonder verbergen heeft dezelfde mens meer driehoeken; de rekwisieten uit het propregister bouwen
+{
+  const S = BUILD.defaultState(); S.worn = { top: 'overhemd.wit', bottom: 'pantalon.zwart', shoes: 'nette_schoenen.schoenzwart' };
+  const t = (o) => BUILD.buildPerson(GAME, { ...S, ...o }, RIGS).userData.body.geometry.index.count / 3;
+  const met = t({ noHide: false }), zonder = t({ noHide: true });
+  ok(zonder > met, `zonder verbergen (${zonder}) hoort meer driehoeken te hebben dan met (${met})`);
+  const PM = await import('../game/js/propmodels3d.js'), PR = await import('../game/js/propregister.js');
+  let n = 0;
+  for (const [k, e] of Object.entries(PR.PROP_REGISTER)) {
+    if (!e.bouwer) continue;
+    const g = PM.propGeometry(e.bouwer);
+    ok(g && g.attributes.position.count > 0, `rekwisiet ${k} bouwt niet`);
+    for (const x of g.attributes.position.array) if (!Number.isFinite(x)) assert.fail(`rekwisiet ${k}: NaN`);
+    n++;
+  }
+  ok(n >= 60, 'het propregister is compleet');
+  for (const lod of [0, 1, 2]) { const m = BUILD.buildPerson(GAME, S, RIGS); GAME.M.setModularLod(m, lod); ok(m.userData.body.geometry.index.count > 0, 'niveau ' + lod); }
+  const all = GAME.M.modularLodLevels(BUILD.buildPerson(GAME, S, RIGS)).length;
+  ok(all >= 3, 'minstens drie niveaus');
+  console.log(`verbergen: ${met} tegen ${zonder} driehoeken zonder; ${n} rekwisieten bouwen; ${all} niveaus van detail`);
+}
+
 // ---- 7. de animatielijst is die van het spel ------------------------------------------------------------------------------------------------------
 const clipNames = new Set(RIG.man.json.clips.map((c) => c.name));
 eq([...clipNames].sort(), RIG.vrouw.json.clips.map((c) => c.name).sort(), 'man en vrouw hebben dezelfde clips');

@@ -145,7 +145,7 @@ export function makeDriver(G) {
     ud.qPosed = null; ud.qPoseP = null; ud.qPoseName = null; ud.qPoseStart = undefined; ud.qFid = null; ud.qFidGaze = 0;
     ud.qSM = A.createAnimState(entry.start || 'idle');
     ud.qState = { t: 0, phase: 0, walk: 0, run: 0, gaze: 0 };
-    ud.qParams = null; ud.qBlendFrom = null; ud.qLod = 0; ud.animOffset = 0; ud.gazeT = 0; ud.qIdle = entry.idleClip && ud.qRig.clips[entry.idleClip] ? entry.idleClip : 'Idle';
+    ud.qParams = null; ud.qBlendFrom = null; ud.animOffset = 0; ud.gazeT = 0; ud.qIdle = entry.idleClip && ud.qRig.clips[entry.idleClip] ? entry.idleClip : 'Idle';
     ud.crouch = false; ud.qCarry = null; ud.qInSeat = false;
     ud.qUpId = 0; ud.qUpT = 0; ud.qUpOn = false; ud.qSeatT = undefined; ud.qSeatP = undefined; ud.qPedal = 0; ud.qCarryAt = null; ud.qCarryGrip = false; ud.qParams = null;
     M.setModularGrip(mesh, false);
@@ -155,7 +155,7 @@ export function makeDriver(G) {
     mesh.updateMatrixWorld(true);
   }
   // de plaats van de mens: op de vloer, of op een zitting (de zitting is 0,46 m hoog)
-  function place(mesh, entry) { mesh.position.set(0, entry.seat ? SEAT_TOP - M.modularSeatContact(mesh) : 0, 0); mesh.rotation.set(0, 0, 0); }
+  function place(mesh, entry) { mesh.position.set(0, entry.seat ? (G.seatTop ?? SEAT_TOP) - M.modularSeatContact(mesh) : 0, 0); mesh.rotation.set(0, 0, 0); }
   // één stap van dt seconden op tijd t
   function step(mesh, entry, t, dt, opts) {
     const ud = mesh.userData, k = entry.kind;

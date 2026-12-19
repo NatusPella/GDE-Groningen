@@ -14,6 +14,8 @@ Dubbelklik op `docs/kleding-poppetje.html` in Chrome of Edge. De pagina is zelfs
 | Kleding | alle stukken van de catalogus per slot (hoofd, bril, gezicht, hals, sieraad, pols, shirt, jas, broek of rok, schoenen, kousen, scheenbeschermers, handschoenen, tas), met naam, prijs, zeldzaamheid, afdeling en of het een beloning of een figurantenstuk is; per stuk de kleuren van het spelpalet en Goed, Aanpassen of Weg met een tekstveld. Knoppen: alles uit (basismodel), willekeurig, gewone voorbijganger. Startpunten: de 22 looks, de 12 sets van Tammo en Tessa, de uitrusting van de rollen (politie, brandweer, supporter, ...) en een willekeurige uitrusting uit elke rolpool. Bij een voetbalshirt: rugnummer en sponsorpaneel. |
 | Animatie | de lijst hieronder, met zoekveld, categorieën en "willekeurig"; bij een aanval de keuze van het wapen. |
 | Voertuigen | 62 voertuigen uit de winkel van het spel (auto's, bussen, tractor, quad, fietsen, brommers, motoren, boten, helikopter) met kleur, plek (bestuurder links, bijrijder rechts, bestuurder via de rechterdeur) en snelheid; knoppen Instappen, Uitstappen en Zitten en rijden. |
+| Rekwisieten | 73 voorwerpen uit het propregister van het spel (parkbank, autostoel, kraampje, ijscokar, fietsen, kliko's, gitaar, ...) naast of voor de mens; en de zitting voor de zittende animaties: stoeltje, parkbank of autostoel. |
+| Weergave | niveau van detail (L0 tot L2, met driehoekentelling), bedekte lichaamsdelen weglaten of niet (kledingverberg), die delen rood tonen onder doorzichtige kleding, draadmodel, skelet en raster. Wapperen (veerketens) en wind staan er als uitgeschakelde regels: ze zijn nog niet in het spel. |
 | Opslaan | de outfit-code van het spel en een volledige code, plakken om te laden, favorieten, en "Kopieer mijn feedback". |
 
 Onderin: afspelen of pauze, een beeld terug of verder (1/30 s), tijdschuif, snelheid 0,25x tot 2x, herhalen, spiegelen links en rechts, camera volgt. Boven in het beeld: voor, achter, links, rechts, boven en een schermafbeelding (PNG).
@@ -256,8 +258,8 @@ De lijst is `VEHICLE_STOCK` uit `shopdata.js` (62 voertuigen met hun echte model
 
 - **Niet gezien in het spel of Electron.** De pagina is alleen in een browser bekeken; een snelle blik op de belangrijkste tabs en animaties, niet elk stuk in elke kleur.
 - Licht en schaduw wijken af van het spel (eenvoudige verlichting, geen schaduwen, geen wereldpalet).
-- Rekwisieten: alleen een stoeltje en de voertuigen; de props van `propregister.js` (banken, kraampjes, ...) staan er nog niet bij.
-- Lagen verbergen, niveaus (LOD) en veerketens (wapperende kleding en haar) zijn nog geen schakelaars in de pagina, tenzij hieronder staat dat ze er zijn (zie "Schakelaars").
+- Rekwisieten staan los van de animaties: de mens pakt ze niet vast (de poses met een voorwerp, zoals de gitaar, de hengel en de telefoon, brengen hun eigen voorwerp mee).
+- Veerketens (wapperende kleding en haar, wind 0 tot 3) bestaan nog niet in het spel; de regels staan uitgeschakeld in Weergave en worden een schakelaar zodra de spelcode ze heeft. Het niveau van detail volgt de niveaus die `modularLodLevels` kent (nu drie).
 - De kleinste en grootste maten (lang en breed) zijn bekeken op een paar stukken; de kleding is niet voor elke combinatie van lichaamsvorm, stuk en animatie op doorsteken gekeurd (de test meet het rekken van de stof, niet elk doorsteekpunt). De doorsteekmeting van de kleding zelf staat in `kleding_volume_test` en `kleding_clipping_test`.
 - Het gezicht (mond, ogen) beweegt zoals in het spel bij de animatie; er is geen stem.
 

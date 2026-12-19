@@ -10,7 +10,7 @@ export function appearance(G, S) {
   const look = { ...ol.look };
   if (S.old) look.age = 'old';
   if (S.height !== 1) look.heightScale = S.height;
-  return { ...ol, skin: S.skin, seed: S.seed, variant: S.female ? 'female' : 'male', look };
+  return { ...ol, skin: S.skin, seed: S.seed, variant: S.female ? 'female' : 'male', look, noHide: !!S.noHide };
 }
 
 // Een modulaire mens (THREE.Group met de ene SkinnedMesh), of werpt een fout.

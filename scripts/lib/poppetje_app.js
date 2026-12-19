@@ -18,6 +18,10 @@ import * as ANIM from 'poppetje/anim.js';
 import * as CODE from 'poppetje/code.js';
 import * as BUILD from 'poppetje/build.js';
 import * as REG from 'gde/vehicleregister.js';
+import * as PA from 'gde/pixelart3d.js';
+import * as PM from 'gde/propmodels3d.js';
+import * as PR from 'gde/propregister.js';
+import * as V from 'gde/kledingvolume.js';
 import * as SHOP from 'gde/shopdata.js';
 import * as PV from 'gde/garagepics.js';
 
@@ -58,7 +62,8 @@ const S = {
   exact: true,   // precies wat gekozen is (zonder de aanvulling van het spel: elke figuur is gekleed)
   anim: 'staan', weapon: undefined, playing: true, t: 0, speed: 1, loop: true, mirror: false, follow: true, cam: 'voor',
   veh: { key: 'knakker', seat: 0, color: '', speed: 0 },
-  debug: { hidden: false, lod: 'L0', spring: false, wind: 0 },
+  noHide: false, seatProp: 'stoel', props: [],
+  view: { hidden: false, lod: 0, wire: false, bones: false, grid: true, spring: false, wind: 0 },
 };
 
 // ---- three ----------------------------------------------------------------------------------------------------------------------------------------
@@ -84,7 +89,8 @@ let person = null;
 const matProp = new THREE.MeshStandardMaterial({ color: 0x8a6a46, roughness: 0.9 }), matDark = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.9 });
 const box = (w, h, d, x, y, z, m = matProp) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
 function buildChair() { const g = new THREE.Group(); g.add(box(0.46, 0.04, 0.46, -0.12, 0.44, 0), box(0.04, 0.44, 0.46, -0.33, 0.68, 0)); for (const [x, z] of [[-0.31, -0.2], [-0.31, 0.2], [0.07, -0.2], [0.07, 0.2]]) g.add(box(0.04, 0.42, 0.04, x, 0.21, z, matDark)); return g; }
-function showProps(e) { if (e && e.kind === 'vehicle') return; propsGroup.clear(); if (e && e.seat) propsGroup.add(buildChair()); }
+let seatMesh = null;
+function showProps(e) { G.seatTop = SEAT_PROPS[S.seatProp][1]; if (e && e.kind === 'vehicle') return; if (seatMesh) { propsGroup.remove(seatMesh); seatMesh = null; } if (e && e.seat) { seatMesh = S.seatProp === 'stoel' ? buildChair() : new THREE.Mesh(PM.propGeometry(PR.PROP_REGISTER[S.seatProp].bouwer), PROP_MAT); if (S.seatProp !== 'stoel') seatMesh.position.x = -0.05; propsGroup.add(seatMesh); } }
 
 const G = { THREE, M, A, ML, C, D, CH, MP, F, F3 };
 const driver = ANIM.makeDriver(G);
@@ -104,7 +110,8 @@ function rebuild(now = false) {
       if (person) stage.remove(person);
       person = g; stage.add(g);
       M.setModularMood(g, S.mood);
-      applyMirror();
+      if (S.view.lod) M.setModularLod(g, S.view.lod);
+      applyMirror(); applyView();
       tris = g.userData.body.geometry.index.count / 3;
       $('status').textContent = `${S.female ? 'Vrouw' : 'Man'}, ${Math.round(tris)} driehoeken, gebouwd in ${Math.round(performance.now() - t0)} ms`;
       evalAnim(true);
@@ -113,6 +120,49 @@ function rebuild(now = false) {
     building = false;
   };
   if (now) go(); else buildTimer = setTimeout(go, 60);
+}
+// ---- weergave: bedekte lichaamsdelen (kledingverberg), niveaus, draadmodel, skelet ---------------------------------------------------------------------
+let hiddenMesh = null, skelHelper = null, ghostMat = null;
+const redMat = new THREE.MeshBasicMaterial({ color: 0xff2020, side: THREE.DoubleSide });
+// de driehoeken van de basislaag die het spel onder kleding weglaat, als rode huid op hetzelfde skelet (zoals de 3D-galerij)
+function hiddenOverlay() {
+  const lk = person.userData.qLook, prm = lk.wearParams && lk.wearParams.basislaag;
+  if (!prm || !prm.hide) return null;
+  const rig = RIGS[lk.rig], face = rig.man.parts.find((q) => q.id === lk.parts.hoofd).face, ctx = M.wearContext(rig, lk, face);
+  const full = V.buildVolume('basis', ctx, { ...prm, hide: null }, prm.level ?? 1), cut = V.buildVolume('basis', ctx, prm, prm.level ?? 1);
+  const keyOf = (w, k) => [0, 1, 2].map((j) => [0, 1, 2].map((q) => Math.round(w.pos[w.idx[k + j] * 3 + q] * 10000)).join(',')).sort().join('|');
+  const have = new Set(); for (let k = 0; k < cut.idx.length; k += 3) have.add(keyOf(cut, k));
+  const P = [], SI = [], SW = [];
+  for (let k = 0; k < full.idx.length; k += 3) {
+    if (have.has(keyOf(full, k))) continue;
+    for (let j = 0; j < 3; j++) {
+      const v = full.idx[k + j];
+      P.push(full.pos[v * 3], full.pos[v * 3 + 1], full.pos[v * 3 + 2]);
+      const b2 = full.bone2 && full.bone2[v] >= 0 && full.w2[v] > 0;
+      SI.push(full.bone[v], b2 ? full.bone2[v] : 0, 0, 0); SW.push(b2 ? 255 - full.w2[v] : 255, b2 ? full.w2[v] : 0, 0, 0);
+    }
+  }
+  if (!P.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(SI), 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(SW), 4, true));
+  const m = new THREE.SkinnedMesh(g, redMat);
+  m.frustumCulled = false;
+  m.bind(person.userData.body.skeleton, person.userData.body.bindMatrix);
+  return { mesh: m, tris: P.length / 9 };
+}
+function applyView() {
+  if (!person) return;
+  if (hiddenMesh) { hiddenMesh.parent && hiddenMesh.parent.remove(hiddenMesh); hiddenMesh = null; }
+  const body = person.userData.body;
+  if (!ghostMat) { ghostMat = body.material.clone(); ghostMat.transparent = true; ghostMat.opacity = 0.35; ghostMat.depthWrite = false; ghostMat.userData = {}; }
+  const solid = body.userData.solidMat || (body.userData.solidMat = body.material);
+  if (S.view.hidden) { const o = hiddenOverlay(); if (o) { hiddenMesh = o.mesh; person.add(o.mesh); body.userData.hiddenTris = o.tris; } body.material = ghostMat; } else body.material = solid;
+  if (S.view.wire) { const w = body.material.clone(); w.wireframe = true; w.userData = {}; body.material = w; }
+  if (skelHelper) { scene.remove(skelHelper); skelHelper = null; }
+  if (S.view.bones) { skelHelper = new THREE.SkeletonHelper(person); skelHelper.material.depthTest = false; scene.add(skelHelper); }
+  grid.visible = S.view.grid;
 }
 function applyMirror() { if (!person) return; const k = Math.abs(person.scale.z); person.scale.z = S.mirror ? -k : k; }
 
@@ -151,12 +201,12 @@ function loadKit() {
   })();
   return kitLoading;
 }
-function disposeVehicle() { propsGroup.clear(); vehCtx = null; vehKey = ''; }
+function disposeVehicle() { for (const c of [...propsGroup.children]) if (c !== seatMesh && !S.props.some((p) => p.mesh === c)) propsGroup.remove(c); vehCtx = null; vehKey = ''; }
 function vehicleContext(e) {
   const key = [S.veh.key, S.veh.color, S.veh.seat, e.mode, S.veh.speed, person && person.uuid].join('|');
   if (vehCtx && vehKey === key) return vehCtx;
   const entryV = kit.list.find((x) => x.key === S.veh.key) || kit.list[0];
-  propsGroup.clear();
+  disposeVehicle();
   const { v, vm } = kit.VK.makeVehicle(G, entryV, S.veh.color ? D.colorHex(S.veh.color) : null);
   v.speed = e.mode === 'zit' ? S.veh.speed : 0;
   propsGroup.add(vm);
@@ -168,7 +218,7 @@ function vehicleContext(e) {
   return vehCtx;
 }
 let viewR = 1.1;
-function fitVehicle(v) { viewR = Math.max(1.1, (v.model.len || 4) * 0.5 + 1.8); look(S.cam || 'voor'); }
+function fitVehicle(v) { viewR = Math.max(1.1, (v.model.len || 4) * 0.5 + 1.8); const side = kit.VK.SEATS[S.veh.seat].side; VIEWS.schuin = [0.6, 0.3, 0.75 * side]; look('schuin'); }
 function evalVehicle(e) {
   if (!kit) { if (!kitLoading) loadKit().then(() => { renderAll(); evalAnim(); }).catch(() => {}); return; }
   const ctx = vehicleContext(e);
@@ -195,7 +245,7 @@ function setWorn(worn) {
 }
 
 // ---- de bediening -------------------------------------------------------------------------------------------------------------------------
-const tabs = ['Basis', 'Kleding', 'Animatie', 'Voertuigen', 'Opslaan'];
+const tabs = ['Basis', 'Kleding', 'Animatie', 'Voertuigen', 'Rekwisieten', 'Weergave', 'Opslaan'];
 let tab = 'Basis';
 function renderAll() { renderTabs(); renderPanel(); }
 function renderTabs() {
@@ -203,7 +253,7 @@ function renderTabs() {
 }
 function renderPanel() {
   const p = $('panel');
-  p.replaceChildren(...({ Basis: panelBase, Kleding: panelClothes, Animatie: panelAnim, Voertuigen: panelVehicles, Opslaan: panelSave }[tab])());
+  p.replaceChildren(...({ Basis: panelBase, Kleding: panelClothes, Animatie: panelAnim, Voertuigen: panelVehicles, Rekwisieten: panelProps, Weergave: panelView, Opslaan: panelSave }[tab])());
   refreshCode();
 }
 const row = (label, ...ctl) => h('div', { class: 'row' }, h('label', {}, label), h('div', { class: 'ctl' }, ...ctl));
@@ -326,6 +376,47 @@ function pick(id) {
   syncTimeline(); evalAnim(); renderAnimList();
 }
 
+// rekwisieten uit het propregister van het spel (propregister.js, propmodels3d.js): eenvoudige vorm, vertexkleuren, oorsprong op de grond, voorkant +x
+const PROP_MAT = PA.vcMaterial({ roughness: 0.85 });
+const SEAT_PROPS = { stoel: ['Stoeltje (van de pagina)', 0.46], bank: ['Parkbank', 0.47], autostoel: ['Autostoel', 0.4] };
+const propList = Object.entries(PR.PROP_REGISTER).filter(([, e]) => e.bouwer).map(([k, e]) => ({ key: k, nl: e.nl, use: (e.gebruik || []).join(', ') }));
+function addProp(key, x, z, ry) {
+  const e = PR.PROP_REGISTER[key]; if (!e) return;
+  const mesh = new THREE.Mesh(PM.propGeometry(e.bouwer), PROP_MAT);
+  mesh.position.set(x, 0, z); mesh.rotation.y = ry; propsGroup.add(mesh);
+  S.props.push({ key, x, z, ry, mesh });
+}
+function clearProps() { for (const p of S.props) propsGroup.remove(p.mesh); S.props = []; }
+function panelProps() {
+  const out = [];
+  out.push(h('p', { class: 'noot' }, 'Voorwerpen uit het propregister van het spel. Ze worden pas gebouwd als je ze toevoegt. Een rekwisiet staat naast de mens (voorkant naar +x, de mens kijkt dezelfde kant op).'));
+  const sel = h('select', { id: 'propsel' }, ...propList.map((p) => h('option', { value: p.key }, p.nl)));
+  out.push(row('Voorwerp', sel), h('div', { class: 'btns' }, h('button', { onclick: () => { addProp($('propsel').value, 0.9, 0, Math.PI); renderPanel(); } }, 'Toevoegen voor de mens'), h('button', { onclick: () => { addProp($('propsel').value, 0, 1.0, 0); renderPanel(); } }, 'Toevoegen naast de mens'), h('button', { onclick: () => { clearProps(); renderPanel(); } }, 'Alles weg')));
+  S.props.forEach((p, i) => out.push(h('div', { class: 'fav' }, h('button', { onclick: () => { p.ry += Math.PI / 4; p.mesh.rotation.y = p.ry; } }, PR.PROP_REGISTER[p.key].nl + ' (draai)'), h('button', { class: 'x', title: 'weg', onclick: () => { propsGroup.remove(p.mesh); S.props.splice(i, 1); renderPanel(); } }, 'x'))));
+  out.push(h('h3', {}, 'Zitten op'), row('Zitting', seg(Object.entries(SEAT_PROPS).map(([k, v]) => [k, v[0]]), S.seatProp, (v) => { S.seatProp = v; showProps(entry()); evalAnim(); })));
+  out.push(h('p', { class: 'klein' }, 'Geldt voor de zittende animaties (zitten, hengelen zittend). Bij een bank of autostoel zit de mens op het zitvlak van dat voorwerp.'));
+  return out;
+}
+function panelView() {
+  const out = [];
+  const lv = person ? M.modularLodLevels(person) : [];
+  out.push(h('h3', {}, 'Niveau van detail'));
+  out.push(row('Niveau', h('div', { class: 'seg' }, ...lv.map((l) => h('button', { class: l.lod === S.view.lod ? 'on' : '', title: l.distance ? 'vanaf ' + l.distance + ' m' : 'dichtbij', onclick: () => { S.view.lod = l.lod; M.setModularLod(person, l.lod); rebuildStatus(); renderPanel(); } }, 'L' + l.lod + (l.distance ? ' (' + l.distance + ' m)' : ' (dichtbij)'))))));
+  out.push(h('div', { class: 'klein' }, lv.map((l) => { try { return 'L' + l.lod + ': ' + Math.round(l.geometry().index.count / 3) + ' driehoeken'; } catch (e) { return ''; } }).join(' · ')));
+  out.push(h('p', { class: 'klein' }, 'Vanaf niveau 1 doet het spel geen bovenlijflagen en geen IK meer (afstand), en de mens bouwt grover.'));
+  out.push(h('h3', {}, 'Kledingverberg'));
+  out.push(row('Verbergen', h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !S.noHide, onchange: (e) => { S.noHide = !e.target.checked; rebuild(); } }), ' bedekte lichaamsdelen weglaten (zoals het spel)')));
+  out.push(row('Rood tonen', h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: S.view.hidden, onchange: (e) => { S.view.hidden = e.target.checked; applyView(); } }), ' verborgen delen rood, kleding doorzichtig')));
+  out.push(h('h3', {}, 'Beweging van kleding en haar'));
+  out.push(row('Wapperen', h('label', { class: 'chk' }, h('input', { type: 'checkbox', disabled: true }), ' veerketens: nog niet in het spel')));
+  out.push(row('Wind', h('input', { type: 'range', min: 0, max: 3, step: 1, value: 0, disabled: true }), h('span', { class: 'klein' }, '0 tot 3')));
+  out.push(h('h3', {}, 'Beeld'));
+  out.push(row('Draadmodel', h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: S.view.wire, onchange: (e) => { S.view.wire = e.target.checked; applyView(); } }))));
+  out.push(row('Skelet', h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: S.view.bones, onchange: (e) => { S.view.bones = e.target.checked; applyView(); } }))));
+  out.push(row('Raster', h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: S.view.grid, onchange: (e) => { S.view.grid = e.target.checked; applyView(); } }))));
+  return out;
+}
+function rebuildStatus() { if (!person) return; tris = person.userData.body.geometry.index.count / 3; $('status').textContent = `${S.female ? 'Vrouw' : 'Man'}, ${Math.round(tris)} driehoeken, niveau L${person.userData.qLod || 0}`; applyView(); }
 function panelVehicles() {
   const out = [];
   if (!kit) {
@@ -393,11 +484,11 @@ $('t-loop').onchange = (e) => { S.loop = e.target.checked; };
 $('t-mirror').onchange = (e) => { S.mirror = e.target.checked; applyMirror(); };
 $('t-follow').onchange = (e) => { S.follow = e.target.checked; };
 function wrapT() { const e = entry(); if (S.t > e.dur) S.t = S.loop || e.loop ? S.t % e.dur : e.dur; }
-const VIEWS = { voor: [1, 0.12, 0], achter: [-1, 0.12, 0], links: [0, 0.12, -1], rechts: [0, 0.12, 1], boven: [0.08, 1, 0.08] };
+const VIEWS = { voor: [1, 0.12, 0], achter: [-1, 0.12, 0], links: [0, 0.12, -1], rechts: [0, 0.12, 1], boven: [0.08, 1, 0.08], schuin: [0.6, 0.3, -0.75] };
 // afstand waarop een figuur van 2,1 m (en 1,4 m breed) in beeld past, bij de verhouding van het venster
 function fitDistance() { const tv = Math.tan((cam.fov * Math.PI) / 360), th = tv * cam.aspect; const r = viewR / 1.1; return Math.max(1.12 * r / tv, 0.8 * r / th) * 1.04; }
 function look(name) { const v = VIEWS[name], d = fitDistance() * (name === 'boven' ? 0.9 : 1); const n = new THREE.Vector3(...v).normalize(); ctl.target.set(0, 0.95, 0); cam.position.copy(ctl.target).addScaledVector(n, d); ctl.update(); }
-for (const [id, name] of [['v-voor', 'voor'], ['v-achter', 'achter'], ['v-links', 'links'], ['v-rechts', 'rechts'], ['v-boven', 'boven']]) $(id).onclick = () => look(name);
+for (const [id, name] of [['v-voor', 'voor'], ['v-achter', 'achter'], ['v-links', 'links'], ['v-rechts', 'rechts'], ['v-boven', 'boven']]) $(id).onclick = () => { S.cam = name; look(name); };
 $('v-foto').onclick = () => { renderer.render(scene, cam); const a = h('a', { href: canvas.toDataURL('image/png'), download: 'poppetje.png' }); document.body.append(a); a.click(); a.remove(); toast('Schermafbeelding opgeslagen'); };
 
 function size() { const r = $('stagebox').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
@@ -414,6 +505,7 @@ function frame(now) {
     evalAnim();
     $('t-scrub').value = String(Math.min(S.t, e.dur)); $('t-time').textContent = S.t.toFixed(2) + ' / ' + e.dur.toFixed(2) + ' s';
   }
+  if (S.follow && person && entry().kind === 'vehicle') { const want = new THREE.Vector3(person.position.x * 0.5, 0.95, person.position.z * 0.5), d = want.sub(ctl.target).multiplyScalar(Math.min(1, dt * 4)); ctl.target.add(d); cam.position.add(d); }
   ctl.update();
   renderer.render(scene, cam);
 }

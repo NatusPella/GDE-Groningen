@@ -18,7 +18,7 @@ const appSource = (file) => { let s = read(file); for (const [a, b] of Object.en
 const jsonScript = (id, data) => `<script type="application/json" id="${id}">${JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
 
 // de ingangen: de modulaire mens met de kleding, de catalogus, de beloningen en (lazy geladen, later) de voertuigen
-export const ENTRIES = ['modularpeople.js', 'clothing.js', 'collectrewards.js', 'outfitdetail.js', 'models3d_people.js', 'footballpose.js', 'footballpose3d.js', 'seating3d.js', 'vehicledoors3d.js', 'models3d_vehicles.js', 'instapketen.js', 'shopdata.js', 'garagepics.js', 'vehicleregister.js'];
+export const ENTRIES = ['modularpeople.js', 'clothing.js', 'collectrewards.js', 'outfitdetail.js', 'models3d_people.js', 'footballpose.js', 'footballpose3d.js', 'seating3d.js', 'vehicledoors3d.js', 'models3d_vehicles.js', 'instapketen.js', 'shopdata.js', 'garagepics.js', 'vehicleregister.js', 'propregister.js'];
 
 const CSS = `*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#22262c;color:#e8e6e0;display:grid;grid-template-columns:400px 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"head head" "side stage" "side time";height:100vh;overflow:hidden}
 header{grid-area:head;padding:6px 14px;background:#1a1d22;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:16px;margin:0}header .voorbeeld{font-size:12px;color:#e0c06a}small,.klein{font-size:11px;color:#9aa}
