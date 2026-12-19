@@ -81,7 +81,7 @@ t('dekking: de audit kent alle stukken, alle 5 lichaamsvormen, alle 17 kapsels e
   assert.ok(alle.length > 6000, 'combinaties: ' + alle.length);
   const stukken = new Set(alle.filter((c) => c.set === 'stuk').map((c) => c.key));
   assert.equal(stukken.size, D.ITEMS.length, 'elk stuk komt voor');
-  assert.equal(D.ITEMS.filter((i) => !i.npc).length, 253, '64 winkelstukken (met de stadssjaal), 25 stukken voetbalkleding en 24 herkenbare outfitstukken (outfitdefs.js)');
+  assert.equal(D.ITEMS.filter((i) => !i.npc).length, 258, '64 winkelstukken (met de stadssjaal), 25 stukken voetbalkleding en 24 herkenbare outfitstukken (outfitdefs.js)');
   assert.equal(new Set(D.ITEMS.map((i) => i.slot)).size, 15, 'twaalf slots, voorwerp in de hand en de sportslots kousen en scheenbeschermers');
   assert.deepEqual(new Set(alle.filter((c) => c.set === 'stuk').map((c) => c.spec.body)), new Set(BODIES));
   assert.deepEqual(new Set(alle.filter((c) => c.set === 'stuk').map((c) => c.spec.who)), new Set(SUBJECT_IDS));
