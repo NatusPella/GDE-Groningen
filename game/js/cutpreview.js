@@ -113,7 +113,8 @@ export function linesOf(script, ids, looks = {}, slice = null, { lead = 0.6, tai
       if (l.channel === 'app-stil') continue;
       const dur = Math.max(2.2, Math.min(8, 1.3 + l.text.length * 0.058));
       out.push({ speaker: SPEAKER_NAME[l.key] || (looks[l.key] && looks[l.key].name) || l.key, text: l.text, at: t, dur });
-      t += dur + 0.1;
+      // #1658: een stilte uit het script (form.pause, dialogueform.js) vervangt de standaardpauze, net als in missionstory.js timeline; ov en cut blijven buiten de voorvertoning
+      t += dur + (l.form && Number.isFinite(l.form.pause) ? Math.max(0.2, Math.min(3, l.form.pause)) : 0.1);
     }
   }
   return { lines: out, total: t + PREVIEW_END_BREATH + tail };
