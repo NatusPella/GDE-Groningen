@@ -5,9 +5,10 @@ import '../node3d.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { kerkenLijst } from './kerken_lijst.mjs';
-import { fetchMapillary, CACHE } from '../lib/beeld_bronnen.mjs';
+import { fetchMapillary, fetchCommonsGeo, CACHE } from '../lib/beeld_bronnen.mjs';
 import { decodeJpeg, encodePng } from '../lib/jpeg_decode.mjs';
 import { renderModel, cameraFromImage, groupsFromGeometry } from '../lib/model_render.mjs';
+import { compareCommons } from '../lib/gebouw_vergelijk_kern.mjs';
 const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const LK = await import('../../game/js/landmarkkit.js');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
@@ -32,7 +33,7 @@ export const steekproef = (list = kerkenLijst(), counts = per) => TYPES.flatMap(
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const all = kerkenLijst(), items = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'game', 'landmarkkits.json'), 'utf8')).items;
   const rows = [];
-  TYPES.forEach((t, k) => {
+  for (const [k, t] of TYPES.entries()) {
     let got = 0, tried = 0;
     for (const c of spreadOrder(all.filter((q) => q.ctype === t))) {
       if (got >= per[k] || tried >= per[k] * 4) break;
@@ -42,12 +43,21 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
       const b = { slug, lat: c.lat, lon: c.lon, big: Math.max(c.len, c.wid) / 2, fp: { x: p.x, y: p.y, angle: p.angle } };
       let refs = [];
       if (!offline) { try { refs = await fetchMapillary(b, { max: nImg, dir: path.join(CACHE, slug), radius: 110, maxOff: 35 }); } catch (e) { console.log(slug, 'fout', String(e.message).slice(0, 80)); } }
-      if (!refs.length && !offline) continue;
+      let cg = [];
+      if (!offline) { try { cg = await fetchCommonsGeo(b, { max: 2, dir: path.join(CACHE, slug) }); } catch (e) { console.log(slug, 'commons fout', String(e.message).slice(0, 80)); } }
+      if (!refs.length && !cg.length && !offline) continue;
       got++;
-      rows.push({ ...c, o: undefined, slug, beelden: refs.map((r) => ({ id: r.id, side: r.side, d: r.d, at: r.at })) });
+      rows.push({ ...c, o: undefined, slug, beelden: refs.map((r) => ({ id: r.id, side: r.side, d: r.d, at: r.at })), commons: cg.map((r) => ({ titel: r.titel, licentie: r.licentie, handle: r.handle })) });
       console.log(slug.padEnd(10), c.ctype.padEnd(12), (c.name || '-').slice(0, 28).padEnd(28), `${c.len}x${c.wid}`, c.tower, c.choir, 'beelden', refs.length);
       if (outDir) {
         fs.mkdirSync(outDir, { recursive: true });
+        for (const r of cg) {
+          const ph = decodeJpeg(fs.readFileSync(r.file), { maxWidth: 420 });
+          const { render } = compareCommons(b, groups, { w: ph.width, h: ph.height, rgb: ph.rgb }, { renderW: ph.width });
+          const w = ph.width * 2, h = Math.max(ph.height, render.h), rgb = new Uint8Array(w * h * 3).fill(30);
+          for (const [im, ox] of [[{ w: ph.width, h: ph.height, rgb: ph.rgb }, 0], [render, ph.width]]) for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) for (let q = 0; q < 3; q++) rgb[(y * w + ox + x) * 3 + q] = im.rgb[(y * im.w + x) * 3 + q];
+          fs.writeFileSync(path.join(outDir, `${slug}_c${r.n}.png`), encodePng(w, h, rgb));
+        }
         for (const r of refs) {
           const ph = decodeJpeg(fs.readFileSync(r.file), { maxWidth: 420 });
           const [cx, cy] = wgsToWorld(r.la, r.lo);
@@ -58,6 +68,6 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
         }
       }
     }
-  });
+  }
   fs.writeFileSync(path.join(CACHE, 'kerken-steekproef.json'), JSON.stringify(rows));
 }

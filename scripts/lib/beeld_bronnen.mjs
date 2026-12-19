@@ -111,3 +111,42 @@ export async function fetchCommons(b, { max = 3, dir, fetchImpl = globalThis.fet
   }
   return meta.beelden.map((p) => ({ ...p, file: path.join(d, `${p.n}.jpg`) })).filter((p) => fs.existsSync(p.file));
 }
+
+// Commons-foto's met een geotag vlak bij het gebouw (voor kerken zonder categorie in onze tabel); zelfde licentieregels en rustige aanroepen als fetchCommons.
+export async function fetchCommonsGeo(b, { max = 3, dir, fetchImpl = globalThis.fetch, radius = 120, nameRe = /kerk|church|kirche|toren|tower|kapel|chapel|dom\b/i } = {}) {
+  const d = path.join(dir, 'commonsgeo'); fs.mkdirSync(d, { recursive: true });
+  const metaFile = path.join(d, 'meta.json');
+  let meta = null;
+  try { meta = JSON.parse(fs.readFileSync(metaFile, 'utf8')); } catch { /* nog niet gehaald */ }
+  if (!meta) {
+    const api = async (params) => {
+      for (let t = 0; t < 5; t++) {
+        await new Promise((r) => setTimeout(r, 900));
+        const res = await fetchImpl('https://commons.wikimedia.org/w/api.php?' + qs({ format: 'json', origin: '*', ...params }), { headers: { 'User-Agent': UA } });
+        if (res.status === 429 || res.status === 503) { await new Promise((r) => setTimeout(r, 6000 * (t + 1))); continue; }
+        if (!res.ok) throw new Error('Commons HTTP ' + res.status);
+        return res.json();
+      }
+      throw new Error('Commons HTTP 429 (blijft)');
+    };
+    const g = await api({ action: 'query', list: 'geosearch', gscoord: `${b.lat}|${b.lon}`, gsradius: radius, gsnamespace: 6, gslimit: 40 });
+    const titles = ((g.query && g.query.geosearch) || []).map((x) => x.title).filter((t) => !FILE_NO.test(t));
+    meta = { bron: 'Wikimedia Commons (geotag)', beelden: [] };
+    if (titles.length) {
+      const j = await api({ action: 'query', titles: titles.slice(0, 40).join('|'), prop: 'imageinfo', iiprop: 'url|user|extmetadata|size|mime', iiurlwidth: 1024 });
+      const pages = Object.values((j.query && j.query.pages) || {}).sort((x, y) => (x.title < y.title ? -1 : 1));
+      const ranked = [...pages.filter((p) => nameRe.test(p.title)), ...pages.filter((p) => !nameRe.test(p.title))];
+      for (const p of ranked) {
+        const ii = p.imageinfo && p.imageinfo[0]; if (!ii || !/jpeg/.test(ii.mime || '') || !ii.thumburl) continue;
+        const lic = ii.extmetadata && ii.extmetadata.LicenseShortName && ii.extmetadata.LicenseShortName.value;
+        if (!licenseOk(lic) || (ii.width || 0) < 800 || (ii.width || 0) < (ii.height || 0) * 0.7) continue;
+        const n = meta.beelden.length; if (n >= max) break;
+        const file = path.join(d, `${n}.jpg`);
+        try { await new Promise((r) => setTimeout(r, 900)); const r2 = await fetchImpl(ii.thumburl, { headers: { 'User-Agent': UA } }); if (!r2.ok) continue; fs.writeFileSync(file, Buffer.from(await r2.arrayBuffer())); } catch { continue; }
+        meta.beelden.push({ n, titel: p.title, licentie: lic, handle: ii.user, pagina: ii.descriptionurl });
+      }
+    }
+    fs.writeFileSync(metaFile, JSON.stringify(meta));
+  }
+  return meta.beelden.map((p) => ({ ...p, file: path.join(d, `${p.n}.jpg`) })).filter((p) => fs.existsSync(p.file));
+}
