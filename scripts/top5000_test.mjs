@@ -191,6 +191,10 @@ report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) 
   ok(T.setTop5000Street(st), 'straatbeeldtabel geladen');
   ok(Object.keys(st.types).every((k) => TY.TYPES.includes(k)), 'straatbeeldtabel: alleen bekende typen');
   ok(Object.values(st.types).every((v) => ['kozijnWit', 'gepleisterd', 'speklagen'].every((k) => v[k] >= 0 && v[k] <= 1)), 'straatbeeldtabel: aandelen tussen 0 en 1');
+  ok(Object.values(st.types).every((v) => ['kozijnWitNieuw', 'dakkapel'].every((k) => v[k] === undefined || (v[k] >= 0 && v[k] <= 1))), 'straatbeeldtabel: nieuwbouwkozijn en dakkapel tussen 0 en 1');
+  // tweede ronde: elk hoofdtype minstens 25 panden met beeld
+  for (const k of ['villa', 'flat', 'winkel', 'horeca', 'boerderij', 'zorg', 'kantoor', 'fabriek', 'school', 'sport', 'cultuur']) ok((st.types[k].panden || 0) >= 25, `straatbeeldtabel: ${k} minstens 25 panden`);
+  ok(!/januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|winter|sneeuw/i.test(JSON.stringify(st)), 'straatbeeldtabel: geen maandnaam of winterwoord');
   ok(!/\b\d{9,}\b/.test(JSON.stringify(st)), 'straatbeeldtabel: geen beeldnummers');
   // een rij oude bakstenen winkelpanden: witte kozijnen, pleister en speklagen ongeveer in het aandeel van de tabel
   const rows = [];
@@ -207,7 +211,21 @@ report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) 
   }
   ok(n2 === 400 && Math.abs(wit / n2 - st.types.winkel.kozijnWit) < 0.08, `witte kozijnen ${(wit / n2).toFixed(2)} ~ ${st.types.winkel.kozijnWit}`);
   ok(spek > 0 && spek / n2 < st.types.winkel.speklagen + 0.06, `speklagen ${(spek / n2).toFixed(2)} <= ${st.types.winkel.speklagen}`);
-  report.straatbeeld = { witteKozijnen: +(wit / n2).toFixed(2), speklagen: +(spek / n2).toFixed(2) };
+  // nieuwbouw (1985): het lichte kozijn volgt kozijnWitNieuw, en een variant met dakkapellen heeft ze in het aandeel dakkapel
+  const rowsN = [], villaT = TY.TYPES.indexOf('villa');
+  for (let k = 0; k < 400; k++) rowsN.push([710000 + k, 9000 + (k % 20) * 40, 9000 + Math.floor(k / 20) * 40, TY.TYPES.indexOf('winkel'), 0, 20, 0, 0, 1985, 90, 140, 0, 14]);
+  T.setTop5000({ v: 1, types: TY.TYPES, cols: COLS, rows: rowsN });
+  let witN = 0, nN = 0;
+  for (const r of rowsN) { const t = T.top5000For({ pts: [[r[1] - 5, r[2] - 4], [r[1] + 5, r[2] - 4], [r[1] + 5, r[2] + 4], [r[1] - 5, r[2] + 4]] }, r[1], r[2]); if (!t) continue; nN++; if (t.frameHex === T.FRAME_WHITE) witN++; }
+  const vk = TY.VARIANTS.villa.findIndex((v) => v.dakkapel);
+  const rowsD = [];
+  for (let k = 0; k < 400; k++) rowsD.push([720000 + k, 9000 + (k % 20) * 40, 9000 + Math.floor(k / 20) * 40, villaT, vk, 20, 0, 0, 0, 90, 140, 0, 14]);
+  T.setTop5000({ v: 1, types: TY.TYPES, cols: COLS, rows: rowsD });
+  let dk = 0, nD = 0;
+  for (const r of rowsD) { const t = T.top5000For({ pts: [[r[1] - 5, r[2] - 4], [r[1] + 5, r[2] - 4], [r[1] + 5, r[2] + 4], [r[1] - 5, r[2] + 4]] }, r[1], r[2]); if (!t) continue; nD++; if (t.dakkapel) dk++; }
+  ok(nN === 400 && Math.abs(witN / nN - st.types.winkel.kozijnWitNieuw) < 0.08, `licht kozijn nieuwbouw ${(witN / nN).toFixed(2)} ~ ${st.types.winkel.kozijnWitNieuw}`);
+  ok(vk >= 0 && nD === 400 && Math.abs(dk / nD - st.types.villa.dakkapel) < 0.08, `dakkapellen villa ${(dk / nD).toFixed(2)} ~ ${st.types.villa.dakkapel}`);
+  report.straatbeeld = { witteKozijnen: +(wit / n2).toFixed(2), speklagen: +(spek / n2).toFixed(2), nieuwbouwLichtKozijn: nN ? +(witN / nN).toFixed(2) : null, dakkapelVilla: +(dk / nD).toFixed(2) };
 }
 
 // --- 3. de lijst ------------------------------------------------------------------------------------------------------------------------

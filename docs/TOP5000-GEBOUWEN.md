@@ -155,13 +155,72 @@ erker, silo's, lamellen) en dakkapellen op een schuin dak (in een proef van 2.50
 
 ## Straatbeelden (Mapillary)
 
-Per type de best scorende lijstpanden (tot 8 per type, verspreid over de varianten): 141 panden gezocht, 72 met een beeld dat naar het
-pand kijkt (op 8 tot 90 m, kijkrichting binnen 30 graden), ongeveer 50 met het pand goed in beeld. De beelden zijn met het oog beoordeeld
-en alleen de aandelen per type staan in `game/data/top5000_straatbeeld.json`: witte kozijnen (vooral 19e-eeuwse winkel-, horeca-, villa-
-en woonpanden, 70 tot 80 procent), gepleisterde gevels (wit tot creme, 15 tot 30 procent in de binnenstad) en speklagen (neorenaissance,
-vooral cultuur, dienst, raadhuis en school). Moderne kantoren, zorg en scholen zijn glas en metaal; die regels gelden daarom alleen voor
-panden van voor 1940. Geen beelden, geen beeldnummers, geen personen of kentekens in de repo; de cache staat buiten git
-(`data/cache/mapillary-top5000/`).
+Twee rondes. De eerste: per type de best scorende lijstpanden (tot 8 per type), 141 panden gezocht, 72 met een beeld dat naar het pand
+kijkt. De tweede (19-12): per hoofdtype minstens 25 panden met beeld, waar het kon van twee kanten (twee beelden met een kijkrichting
+minstens 60 graden uiteen, op 8 tot 90 m, binnen 30 graden naar het pand). Samen met het oog beoordeeld op bladen van twaalf beelden.
+
+| type | panden gezocht | met beeld | beelden |
+|---|---:|---:|---:|
+| villa | 46 | 25 | 37 |
+| flat | 40 | 25 | 33 |
+| winkel | 31 | 25 | 39 |
+| horeca | 27 | 25 | 42 |
+| boerderij | 171 | 25 | 30 |
+| zorg | 70 | 25 | 34 |
+| kantoor | 34 | 25 | 45 |
+| fabriek | 71 | 25 | 40 |
+| school | 42 | 25 | 35 |
+| sport | 91 | 25 | 33 |
+| cultuur | 35 | 25 | 40 |
+| totaal | 658 | 275 | 408 |
+
+Boerderijen en sporthallen liggen vaak ver van de weg of achter bomen: daar waren veel meer panden nodig. Een deel van de beelden is
+onbruikbaar (nacht, water, regen op de ruit, het pand achter een busje); wat overblijft is genoeg voor aandelen per type, niet voor
+een oordeel per pand. Kerk, kapel, kasteel, molen en ov kregen geen eigen ronde: die vallen onder de typeregels of de hero- en kitagents.
+
+Wat de beelden lieten zien, en wat er in de regels is veranderd (`game/data/top5000_straatbeeld.json`, versie 2):
+
+- **Licht kozijn ook in nieuwbouw** (nieuw veld `kozijnWitNieuw`): moderne baksteenflats en woonzorg hebben vaak wit of licht
+  kozijn (flat 0,55, boerderij 0,6, villa 0,5); kantoren, fabrieken en sporthallen minder (0,2 tot 0,3: donker aluminium).
+- **Dakkapellen als aandeel** (nieuw veld `dakkapel`): niet elk schuin dak van een variant met dakkapellen heeft ze; villa en zorg
+  ongeveer de helft, winkel 0,3, fabriek en sport 0,2.
+- **Oude panden**: witte kozijnen bij villa (0,9), horeca (0,85), boerderij (0,85), zorg en winkel (0,8); pleister bij villa (0,4),
+  horeca (0,35), winkel en cultuur (0,3); speklagen vooral bij cultuur en school (neorenaissance) en winkels rond 1900.
+- **Winkel**: etalage in de plint bij bijna alle winkelpanden (de variant had die al); een luifel bij ongeveer 0,15 (niet ingebouwd).
+  Wederopbouwwinkels (1953 tot 1958) hebben grijze en witte betonbanden.
+- **Boerderij**: de Groningse kop-hals-romp met een hoog schild- of zadeldak op de schuur; het voorhuis is vaak een rood bakstenen
+  herenhuis met wit kozijn en een schilddak. Dat dak is gemeten in de 3D BAG, maar de tegel zei vaak "flat": zie de beeldvergelijking.
+- **Variant per tijdvak**: een pand ouder dan elke variant van zijn type (een 18e-eeuws pand dat nu school is) kreeg een willekeurige
+  variant, soms het scholencomplex van na 1975. Nu krijgt het de variant met het dichtstbijzijnde tijdvak (60 panden anders).
+
+Alleen aandelen per type staan in de repo; geen beelden, geen beeldnummers, geen personen of kentekens. De cache (beelden, bladen,
+het manifest met beeldnummers) staat buiten git in `data/cache/mapillary-top5000/`.
+
+### Beeldvergelijking (100 panden)
+
+De pijplijn van branch v077-x-herovergelijk (`scripts/world/gebouw_beeldvergelijk.mjs`, met de bibliotheken voor camera, render en
+score) op 100 lijstpanden: per pand tot drie Mapillary-beelden, een render van het pand met de tier vanaf dezelfde camera, en een score op
+palet, ritme, rand en dak. 72 panden hadden een bruikbaar beeld (28 geen).
+
+| | ok | verdacht | gemiddelde score |
+|---|---:|---:|---:|
+| eerst | 52 | 20 | 0,519 |
+| na de reparaties | 50 | 22 | 0,510 |
+
+Wat de uitschieters waren, en wat er gerepareerd is:
+
+- **Plat dak op een boerderij of borg** (kop-hals-romp, havezate): de tegel zegt `flat`, de 3D BAG meet een nok 5 m boven de goot. Nu gaat
+  het gemeten schuine dak voor de tegelklasse, met een overspanning tot 26 m (was 16). In beeld nagekeken: de boerderij en de borg hebben
+  nu een schilddak.
+- **Variant uit het verkeerde tijdvak** (school uit 1800 als scholencomplex na 1975): zie hierboven.
+- **Palet te anders** (30 van de verdachten): bijna altijd een pand dat klein of aan de rand van het beeld staat, met bomen, lucht of een
+  auto ervoor. De score is dan vooral de straat, niet het pand. Niet als fout van de generator behandeld.
+
+De score is grof: de camera komt uit de beeldgegevens (positie en kijkrichting tot een paar meter en graden nauwkeurig), en het pand
+beslaat vaak minder dan 5 procent van het beeld. Het gemiddelde zakte iets (0,519 naar 0,510) doordat een pand met een schuin dak in
+de render een ander silhouet heeft dan in een beeld waar het half achter bomen staat. Daarom zijn de reparaties getoetst aan wat de
+beelden zelf laten zien en niet aan de score. Opnieuw draaien kan alleen met de bibliotheken van die branch (buiten git:
+`data/cache/mapillary-top5000/tool/t5vergelijk.mjs`).
 
 Bron: straatbeelden van Mapillary-bijdragers, CC BY-SA 4.0 (https://www.mapillary.com). Het token laadt alleen
 `scripts/lib/mapillary_token.mjs` (branch v077-d-mapillary), alleen als header naar graph.mapillary.com.
@@ -200,10 +259,13 @@ gebouwbatcher ze maakt: per cel van 48 m en materiaal (zonder multidraw-pool), o
 | | driehoeken erbij | waarvan tier | tekenaanroepen erbij (cel / pool) |
 |---|---:|---:|---:|
 | eerst (LOD per pand, Hoog) | +305.805 | 236.900 | +257 (een mesh per pand) |
-| Hoog | +25.927 | 47.264 (basis 13.304, nabij 33.960 voor 8 panden) | -78 / -54 |
-| Middel | +37.805 | 29.052 (basis 13.260, nabij 15.792 voor 5 panden) | -58 / -34 |
-| Laag | +2.367 | 11.512 (alleen de basis) | -23 / +1 |
-| Hoog bij belasting (cpuLevel 2, renderschaal 0,8) | +1.087 | 22.424 (3 nabije panden) | -78 / -54 |
+| Hoog | -31.996 | 46.872 (basis 12.888, nabij 33.984 voor 9 panden) | -52 / -54 |
+| Middel | -21.558 | 27.220 (basis 12.844, nabij 14.376 voor 5 panden) | -32 / -34 |
+| Laag | -46.100 | 11.308 (alleen de basis) | +3 / +1 |
+| Hoog bij belasting (cpuLevel 2, renderschaal 0,8) | -57.016 | 21.852 (3 nabije panden) | -52 / -54 |
+
+Na de dakreparatie (schuin dak uit de 3D BAG in plaats van een plat dak met dakrand en installaties) heeft de straat met tier zelfs
+minder driehoeken dan zonder; de vorige meting, vóór die reparatie: Hoog +25.927, Middel +37.805, Laag +2.367.
 
 Doel van de coördinator: hooguit +0,10 / +0,06 / +0,02 miljoen driehoeken en +30 tekenaanroepen; de test toetst dat. Dat er minder
 tekenaanroepen zijn dan zonder tier, komt doordat een lijstpand het gebouwdetailpakket (een eigen LOD-mesh) niet meer krijgt. Op Middel

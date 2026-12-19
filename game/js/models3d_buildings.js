@@ -386,7 +386,8 @@ function archetypeOf(b) {
 // zal de generator dit lijstpand een schuin dak geven? (dezelfde regel als buildDetailGeometry: gemeten vorm, overspanning <= 16 m)
 // Het dak van een lijstpand: wat de 3D BAG-dakvlakken van de lijst meten, gaat voor de dakklasse van de tegel. Een nok ruim boven de
 // goot is een schuin dak, ook als de tegel "flat" zegt (beeldvergelijking 19-12: boerderijen en borgen met een schilddak stonden plat).
-const topMeasuredPitch = (top) => !!top && top.nok > 0 && top.goot > 0 && top.nok - top.goot > 1.5;
+// Alleen bij een variant met een schuin dak: een flat of scholencomplex met een hoge liftopbouw heeft ook een nok ver boven de goot.
+const topMeasuredPitch = (top) => !!top && top.spec.dak !== 'flat' && top.nok > 0 && top.goot > 0 && top.nok - top.goot > 1.5;
 function topKnownRoof(b, top) {
   if (topMeasuredPitch(top)) return b.rk === 'gable' || b.rk === 'hip' || b.rk === 'mansard' ? b.rk : top.spec.dak === 'hip' ? 'hip' : 'gable';
   return b.rk || (top && top.spec.dak) || null;

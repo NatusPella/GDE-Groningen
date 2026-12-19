@@ -86,7 +86,7 @@ export const top5000Count = () => (INDEX ? INDEX.n : 0);
 // Wat de steekproef van straatbeelden per type liet zien (game/data/top5000_straatbeeld.json, scripts: docs/TOP5000-GEBOUWEN.md):
 // het aandeel witte kozijnen, gepleisterde gevels en speklagen. Per pand deterministisch uit het pand-id; zonder tabel niets.
 let STREET = null;
-export function setTop5000Street(data) { STREET = data && data.v === 1 && data.types ? data.types : null; return !!STREET; }
+export function setTop5000Street(data) { STREET = data && (data.v === 1 || data.v === 2) && data.types ? data.types : null; return !!STREET; }
 export const top5000On = () => !!INDEX && !perfOff('top5000');
 // het lijstpand op (x, y): het midden van de omhullende rechthoek van de voetafdruk, binnen r meter
 export function top5000At(x, y, r = 4) {
@@ -190,7 +190,7 @@ const shade = (hex, f) => {
   const r = Math.min(255, Math.round(((hex >> 16) & 255) * f)), g = Math.min(255, Math.round(((hex >> 8) & 255) * f)), b = Math.min(255, Math.round((hex & 255) * f));
   return (r << 16) | (g << 8) | b;
 };
-const FRAME_WHITE = HABBO_PALETTE.frameWhite; // het witte kozijn van de stad (pixelart3d.js)
+export const FRAME_WHITE = HABBO_PALETTE.frameWhite; // het witte kozijn van de stad (pixelart3d.js)
 const STONE = 0xcdc8bd, HARD = 0x5a5d60, DARK = 0x3a3c3e, METAL = 0x8c9196, CONCRETE = 0x9a978f, LIGHT = 0xe3ddd0, LEAD = 0x5f6a70, COPPER = 0x5f8a7a, SLATE = 0x3e4449, GLASS = 0x7f8f99;
 const isBrick = (hex) => { const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255; return r > g + 25 && r > b + 35; };
 function toneOf(name, c) {
