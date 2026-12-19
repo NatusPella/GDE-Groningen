@@ -1,4 +1,5 @@
 import { HC } from './herokit.js';
+import { PALET } from './herosteden_palet.js';
 
 // Hero-steden: what the buildings LOOK like, as data (docs/LANDMARKS-HERO-STEDEN.md). Per slug an override of BASE_LOOK (herosteden_core.js)
 // and the group's own keys. Source: what the street view (Mapillary, CC BY-SA 4.0; images not kept, only this data) and the building
@@ -50,6 +51,7 @@ Object.assign(LOOKS, {
 
 // Appingedam, de huizen aan het Damsterdiep met hangende keukens (Mapillary, 2 beelden: bakstenen huizen, een crèmewit huis met rode luiken en een leien dak, een verweerde gevel met klimop)
 Object.assign(LOOKS, {
+  gemeentehuiszoutkamp: { bron: 'geschat: klein gemeentehuis, baksteen', floors: 2, ground: 3.2, wall: 0xa95b44, group: 1, win: { w: 1.2, h: 1.6, pitch: 2.8, margin: 0.9 }, tri0: [1500, 60000], tri1: [300, 6500] },
   appingedamkeukens1: { bron: 'mapillary (1 beeld): crèmewit gepleisterd huis met rode luiken en een leien dak aan het water', floors: 3, ground: 3.0, plinth: 0.5, parapet: 0.3, wall: 0xe9e4d4, group: 0, roofTile: 0x4d5561, kitchen: 0xe9e4d4, win: { w: 1.0, h: 1.5, pitch: 2.8, margin: 0.9 }, tri0: [1500, 60000], tri1: [300, 6500] },
   appingedamkeukens2: { bron: 'geschat: baksteen, steil pannendak', floors: 3, ground: 3.0, plinth: 0.5, parapet: 0.3, wall: 0xa4553f, group: 1, kitchen: 0x8a4a38, win: { w: 1.0, h: 1.5, pitch: 2.8, margin: 0.9 }, tri0: [1500, 60000], tri1: [300, 6500] },
   appingedamkeukens3: { bron: 'mapillary (1 beeld): verweerde bakstenen gevel met klimop en smalle hoge ramen', floors: 3, ground: 3.0, plinth: 0.5, parapet: 0.3, wall: 0x9a8a72, group: 1, kitchen: 0x9a8a72, win: { w: 0.9, h: 1.7, pitch: 2.6, margin: 0.9 }, tri0: [1500, 60000], tri1: [300, 6500] },
@@ -82,4 +84,4 @@ export function autoLook(d) {
   }
   return L;
 }
-export const lookOf = (d) => { const a = autoLook(d), o = LOOKS[d.slug] || {}; return { ...a, ...o, win: { ...(a.win || {}), ...(o.win || {}) } }; };
+export const lookOf = (d) => { const a = { ...autoLook(d), ...(PALET[d.slug] || {}) }, o = LOOKS[d.slug] || {}; return { ...a, ...o, win: { ...(a.win || {}), ...(o.win || {}) } }; };

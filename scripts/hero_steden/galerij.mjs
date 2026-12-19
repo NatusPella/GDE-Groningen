@@ -25,7 +25,7 @@ function pack(B) {
 }
 const data = [];
 for (const e of REG.STEDEN_ENTRIES) {
-  const d = e.steden, B1 = build(e, 1), featured = e.look.bron !== 'geschat';
+  const d = e.steden, B1 = build(e, 1), featured = (e.look.bron || '').startsWith('mapillary') && !e.look.bron.startsWith('mapillary-palet') || (e.look.roofPlan === undefined && false);
   const B0 = featured ? build(e, 0) : null, Bc = build(e, 0);
   const far = new K.HeroBuilder(1); for (const _ of e.far(far, { len: d.len, wid: d.wid, h: e.realH })) void _;
   data.push({ slug: d.slug, naam: d.naam, plaats: d.plaats, cat: d.cat, arch: d.arch, h: e.realH, len: d.len, wid: d.wid, area: d.area, bagArea: d.bagArea, jac: +jaccard(toLocal(d), d.local).toFixed(3), shape: d.shape,
