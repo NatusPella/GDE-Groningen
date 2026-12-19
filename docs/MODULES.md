@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2259 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2260 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -385,7 +385,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopfigures3d.js | 112 | Samen spelen (#95): de figuren van de andere spelers in de wereld. |
 | coopfoci.js | 104 | Samen spelen (#429): spelers mogen uit elkaar. |
 | coopgast.js | 318 | Samen spelen (#291): wat een gast mag doen, met een duidelijke regel per actie. |
-| coopgastlokaal.js | 199 | Samen spelen (#291): wat een gast zelf op zijn eigen scherm doet terwijl de wereld van de host via het net binnenkomt. |
+| coopgastlokaal.js | 206 | Samen spelen (#291): wat een gast zelf op zijn eigen scherm doet terwijl de wereld van de host via het net binnenkomt. |
 | coopgastneer.js | 177 | Samen spelen: een gast kan neergaan en staat fatsoenlijk weer op (kwaliteitsronde 0.70, S13; was S3 taak 4). |
 | coopgate.js | 21 | Samen spelen (#95): de wachtkamer voor het begin van een spel. |
 | coopgeluid.js | 35 | Samen spelen (#434): de geluidsregels die voor een gast net zo gelden als voor de host. |
@@ -743,6 +743,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | groepsbonus.js | 42 | 1+1=3 (#492): met meer spelers levert een groep meer op, en elk lid krijgt daar zelf ook meer van. |
 | groepwarp.js | 91 | Samen spelen: als het spel de speler verplaatst (een warp in een missie, een reisscène van het verhaal, de terugkeer na een mislukte missie, de finale op de ... |
 | grotegarage.js | 40 | Het slotje wijst de weg (golf5-h3-racen): "Alleen bij een grote garage" noemt voortaan de dichtstbijzijnde garage van niveau 3 en hoe ver die is, en zet er (... |
+| guestpaint.js | 39 | Samen spelen (#1560): a guest picks the colour for his own paint job in the bay of a garage. |
 | guestsave.js | 10 | #655: een gast met openstaande verdiensten waarvoor het schrijven mislukt (opslag vol/geblokkeerd) probeerde het elke frame opnieuw: elke 16 ms een readSlot ... |
 | gunfirerules.js | 34 | G47 (quality round 0.70, owner's decision 11-12): guns bring stars faster. |
 | gunfx3d.js | 479 | Gunfire effects: muzzle flashes (with a light pop), tracers, impacts that depend on what was hit (brick dust, glass, sparks, dirt, splashes) and bullet holes... |

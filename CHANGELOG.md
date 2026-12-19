@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen (#1560): Een gast kiest in de werkplaats van een garage zelf de kleur voor zijn wagen: Shift+R gaat naar de volgende kleur, R spuit hem over (nog niet in beeld bekeken).
 - Samen spelen (#1638, #1690): Wie speelt wat in de spelerslijst is nu een sessiebord per activiteit: per groep met wie je samen speelt, daarna wie vist, boert of de beiaard speelt, wie onderweg is, wie zijn eigen verhaal volgt en wiens verbinding even weg is. Op de grote kaart staat onder elke medespeler wat hij doet (zijn groep of activiteit). Elke speler ziet een eigen bord; niemand staat vooraan (nog niet in beeld bekeken).
 - Samen spelen (#1697, #1669): een gast die zelf stuurt, voelt zijn auto, bus of vrachtwagen nu direct, ook met vertraging: zijn eigen scherm rekent het voertuig vooruit met de echte topsnelheid, het optrekken en de afstelling van dat voertuig (die stuurt wie het spel opende mee) en trekt het zacht terug naar de echte stand. Staat standaard aan; per speler een tekening op het eigen scherm, zonder geld of voortgang. In pure tests begrensd tot hooguit ruim 4 m bij 150 ms (nog niet in beeld of over een echte verbinding bekeken).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
