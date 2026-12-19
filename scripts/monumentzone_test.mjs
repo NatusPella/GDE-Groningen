@@ -98,11 +98,13 @@ for (const z of Z.HERITAGE_AREAS) {
   const huis = (x, y, type) => ({ id: Math.round(x * 3 + y), pts: [[x, y], [x + 9, y], [x + 9, y + 7], [x, y + 7], [x, y]], h: 2, type, bounds: [x, y, x + 9, y + 7] });
   const kleuren = (g) => { const set = new Set(); let tri = 0, nan = 0; g.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; tri += (o.geometry.index ? o.geometry.index.count : p.count) / 3; for (let i = 0; i < p.array.length; i++) if (Number.isNaN(p.array[i])) nan++; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.color) set.add(m.color.getHex()); }); return { set, tri, nan }; };
   for (const type of ['house', 'commercial', 'shed']) {
-    const bin = kleuren(B.buildBuildingMesh(huis(42470, 22830, type)));
-    const bui = kleuren(B.buildBuildingMesh(huis(100, 100, type)));
+    const hin = huis(42470, 22830, type), hui = huis(100, 100, type);
+    const bin = kleuren(B.buildBuildingMesh(hin));
+    const bui = kleuren(B.buildBuildingMesh(hui));
     ok(bin.nan === 0 && bin.tri > 20, `gebouw ${type} in het gebied: geen NaN, driehoeken`, `${bin.tri} driehoeken`);
     ok([...bin.set].some((c) => Z.HISTORIC_FACADE.roofs.includes(c) || Z.HISTORIC_FACADE.walls.some((w) => Math.abs(((c >> 16) & 255) - ((w >> 16) & 255)) < 90)), `gebouw ${type} in het gebied draagt baksteen- of pannenkleuren`, [...bin.set].map((c) => c.toString(16)).join(','));
-    if (type === 'commercial') ok(bin.tri < bui.tri, 'geen etalage: een winkelpand in het gebied heeft minder driehoeken dan elders', `${bin.tri} < ${bui.tri}`);
+    // geen etalage: de ingang van een winkelpand in het gebied is een gewone deur (b.entrance.shop). Het aantal driehoeken zegt hier niets: de historische gevel krijgt een erker, een goot en gebouwdetail (#1504) die een etalage niet heeft
+    if (type === 'commercial') ok(!(hin.entrance && hin.entrance.shop), 'geen etalage: een winkelpand in het gebied heeft een gewone deur in plaats van een winkelpui', `shop=${hin.entrance && hin.entrance.shop}, buiten het gebied shop=${hui.entrance && hui.entrance.shop}`);
   }
 }
 
