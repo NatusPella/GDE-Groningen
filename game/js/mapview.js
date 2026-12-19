@@ -110,6 +110,7 @@ import {
 import { KEYS } from './storagekeys.js';
 import { grijsBijPassief } from './cooppvp.js';
 import { hoofdspeler } from './players.js';
+import { kunstKaartPins } from './kunst/kunst3d.js'; // de ontdekte kunstwerken op de kaart (alleen na ontdekking)
 import { getViewAnchor } from './viewanchor.js';
 import { gastDoelen } from './coopextra.js';
 import { kaartDoelen, KAART_ANDER_ALPHA } from './coopmissie.js';
@@ -2129,6 +2130,7 @@ function drawDynamicMarkers(ctx, world) {
   for (const h of haltesVoorKaart(hoofdspeler(world))) icon('trein', 'ov-halte', h.x, h.y, `Halte ${h.naam}`, {}, 'Een busdienst starten: loop erheen en druk E');
   // #922: de live bussen van vandaag, met hun lijn en dienst als label
   for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, {}, b.sub); // een gast: de bussen van de host
+  for (const k of kunstKaartPins()) icon(null, 'monument', k.x, k.y, k.naam, {}, 'Kunstroute'); // de ontdekte kunstwerken (kunst/kunst3d.js): alleen na ontdekking, per speler
   // de terugval als er geen live gegevens zijn: de bussen van het spel, duidelijk als Rooster gemarkeerd (busbron.js)
   for (const b of roosterBusMarks(world, 3)) icon(null, 'roosterbus', b.x, b.y, b.label, {}, b.sub);
   for (const q of ommelandMapSpots()) { if (onbekend(q.x, q.y)) continue; icon('ommeland', q.kind, q.x, q.y, q.name, {}, q.sub); }

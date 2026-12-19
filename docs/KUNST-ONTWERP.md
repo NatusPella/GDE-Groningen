@@ -53,7 +53,7 @@ Budget: extra driehoeken per scherm <= 40.000 (gemeten slechtste scherm: ca. 9.0
 
 Elk kunstwerk is een ontdekking. Binnen ca. 22 m (groter bij een groot beeld) komt er één korte, neutrale regel ("Je ziet een beeld van een paard in Groningen, van groen verweerd brons. (3 van de 100)") als kaart
 in het HUD en het werk staat in het Kunstroute-boekje: de set `kunstwerken` van de prestaties (`recordUnique`, per speler, #429). Geen geld en geen XP. De prestaties Kunstkenner komen bij 25, 50 en 100
-(`kunst_25`, `kunst_50`, `kunst_100`, ook in `steam/achievements.json`). `kaartPins(...)` geeft de kaartpictogrammen van alleen de ontdekte werken (fog of war).
+(`kunst_25`, `kunst_50`, `kunst_100`, ook in `steam/achievements.json`). `kunstKaartPins()` (kunst3d.js) geeft de kaartpictogrammen van alleen de ontdekte werken (fog of war); `mapview.js` tekent ze met het bestaande monument-icoon.
 
 ## Samen spelen
 
@@ -72,7 +72,7 @@ hostrecht. Het boekje en de prestaties zijn per speler en lokaal (#429): niemand
 - Niets in het spel in beeld bekeken (geen Electron gebruikt, zoals opgedragen). De modellen zijn wel met een eigen software-renderer vanuit twee hoeken bekeken; de echte look (licht, patina in het zonlicht, schaal naast
   mensen en gebouwen, sokkelhoogte, de klinkerkring) moet in Electron.
 - Maten en kleuren van 37 beelden zonder foto zijn geschat; sommige beelden zijn een benadering (de liggende leeuw van Doezum is gebouwd met het zware-hoefdierlijf; Sint Maarten is een gemanteld staand beeld zonder foto).
-- Het kaartpictogram is als gegevens (`kaartPins`) klaar maar niet in de tekenlaag van `mapview.js` gehaakt; een scherm voor het boekje (alleen de lijst, `boekje(rijen)`) ontbreekt ook; de melding komt als HUD-kaart.
+- Het kaartpictogram (het bestaande monument-icoon, alleen na ontdekking, `kunstKaartPins()` in `mapview.js`) is niet in beeld bekeken; een scherm voor het boekje (alleen de lijst, `boekje(rijen)`) ontbreekt; de melding komt als HUD-kaart.
 - Het foto-doel in de fotomodus (een ontdekking waar het past) is niet gebouwd.
 - De muurschilderingen staan als vrijstaand muurvlak, niet op een bestaande gevel; de echte gevels vragen per schildering een gevelkeuze.
 - Gaten in de lijst: Pieterburen (zeehonden), Bourtange, de Dollard, het Veenkoloniaal monument en andere iconen uit het verzoek hebben geen item in OSM of Wikidata gevonden met een naam die klopte (een zoekopdracht op

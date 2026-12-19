@@ -191,6 +191,12 @@ async function meldOntdekking(world, r) {
   } catch (e) { devWarn('kunst.ontdek', e); }
 }
 
+// De kaartpictogrammen van de ontdekte werken (mapview.js): alleen wat deze speler zag, dus de rest blijft in de mist; leeg tot de gegevens geladen zijn.
+export function kunstKaartPins() {
+  if (!data || !gevondenLokaal.size) return [];
+  return data.filter((r) => gevondenLokaal.has(r.id)).map((r) => ({ id: r.id, x: r.x, y: r.y, naam: r.naam }));
+}
+
 // --- census ----------------------------------------------------------------------------------------------------------------------------
 
 export function kunstCensus() {

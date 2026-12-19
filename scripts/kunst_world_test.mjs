@@ -72,6 +72,9 @@ for (const [id, z] of Object.entries(cs.zones)) {
   ok(z.meshes <= KD.KUNST_BUDGET.drawCallsPerZone, `zone ${id}: hooguit ${KD.KUNST_BUDGET.drawCallsPerZone} draw calls`, String(z.meshes));
   ok(z.driehoekenLod0 <= KD.KUNST_BUDGET.driehoekenPerScherm, `zone ${id}: LOD0 binnen het schermbudget`, String(z.driehoekenLod0));
 }
+const pins = K3.kunstKaartPins();
+ok(pins.length >= 1 && pins.some((q) => q.id === kern.id), 'de speler stond bij een beeld: het staat als kaartpictogram op de kaart', String(pins.length));
+ok(pins.length <= 6, 'ver niet alles ontdekt: alleen wat de speler zag staat op de kaart (fog of war)', String(pins.length));
 ok(cs.wachtrij === 0, 'alle bouwstappen zijn klaar', String(cs.wachtrij));
 const zichtbaar = () => { let t = 0; scene.traverse((o) => { if (o.isMesh && o.userData && o.userData.onderdeel === 'kunst' && o.visible && o.parent && o.parent.visible) t++; }); return t; };
 ok(zichtbaar() >= 1, 'bij de speler is een niveau zichtbaar', String(zichtbaar()));

@@ -959,7 +959,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | krantenstatus.js | 66 | De HUD-stand van de krantenwijk (#985): puur, geen DOM en geen THREE (scripts/krantenhud_test.mjs). |
 | kunst/artwalk.js | 28 | De Kunstroute (v077-x-kunst): het verzamelboekje van de speler met de kunstwerken die hij ontdekte. |
 | kunst/artworks.js | 107 | GEGENEREERD door scripts/world/top_kunstwerken.mjs (niet met de hand bewerken; correcties staan in scripts/world/kunst_overrides.mjs). |
-| kunst/kunst3d.js | 211 | De top 100 kunstwerken van de provincie in de wereld (v077-x-kunst, docs/KUNST-ONTWERP.md). |
+| kunst/kunst3d.js | 217 | De top 100 kunstwerken van de provincie in de wereld (v077-x-kunst, docs/KUNST-ONTWERP.md). |
 | kunst/kunstdata.js | 185 | Kunstwerken in de openbare ruimte (v077-x-kunst, docs/KUNST-ONTWERP.md): de tabellen en pure regels. |
 | kunst/kunstmodels.js | 429 | De bouwbibliotheek voor kunstwerken in de openbare ruimte (v077-x-kunst, docs/KUNST-ONTWERP.md): één parametrische bouwer per soort (staand, zittend, ruiter,... |
 | kunst/kunstplan.js | 78 | De plaatsing van de kunstwerken op de echte kaart (v077-x-kunst): pure regels, geen three. |
@@ -1056,7 +1056,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
-| mapview.js | 3940 | - |
+| mapview.js | 3942 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
