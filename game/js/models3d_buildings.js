@@ -619,7 +619,7 @@ function addKraam(B, e, s0, s1, top, seed) {
   wallBox(B, e, a0, a1, 0, 1.0, 0.1, 0.75, WOOD, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
   wallBox(B, e, a0 - 0.05, a1 + 0.05, 1.0, 1.06, 0.05, 0.85, 0xb08a5c, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_SIDES);
   const nb = Math.max(2, Math.round((a1 - a0) / 0.3)), bw = (a1 - a0) / nb;
-  for (let i = 0; i < nb; i++) wallQuad(B, e, a0 + i * bw, a0 + (i + 1) * bw, 0.05, 0.9, 0.76, i % 2 ? CREAM : RED);
+  for (let i = 0; i < nb; i++) wallQuad(B, e, a0 + i * bw, a0 + (i + 1) * bw, 0.05, 0.9, 0.78, i % 2 ? CREAM : RED);
   const strips = Math.max(2, Math.round((a1 - a0) / 0.4)), sw = (a1 - a0) / strips;
   const up = [e.nx * 0.5, 1, e.ny * 0.5];
   for (let i = 0; i < strips; i++) {
@@ -1026,8 +1026,8 @@ function addFlatRoofDetail(B, b, edges, open, depth, floorCount, archetype, wall
       const [x, z] = toW(am, q.c);
       B.geo(new THREE.BoxGeometry(len, 0.05, 1.0), composeMatrix(x, depth + 0.4, z, tilt, ry, 0, 1, 1, 1, 'YXZ'), 0x1d2940, G_DETAIL);
       const lo = Math.sign(tilt) * 0.38;
-      rbox(am, q.c + lo, yb, len, 0.33, 0.06, 0x9a9ea2);
-      rbox(am, q.c - lo, yb, len, 0.55, 0.06, 0x9a9ea2);
+      rbox(am, q.c + lo, yb, len - 0.04, 0.33, 0.06, 0x9a9ea2); // 2 cm korter dan het paneel: de kopvlakken liggen niet in hetzelfde vlak (#917)
+      rbox(am, q.c - lo, yb, len - 0.04, 0.55, 0.06, 0x9a9ea2);
       placed.push([am - len / 2, am + len / 2, q.c - 0.55, q.c + 0.55]);
     }
   }
@@ -1091,8 +1091,8 @@ function addFlatRoofDetail(B, b, edges, open, depth, floorCount, archetype, wall
 
   const nDrain = A > 40 ? 2 : 1;
   for (let i = 0; i < nDrain; i++) {
-    const s = spot(0.15, 0.15, 0.55, 0.3, placed, 4);
-    if (s) rbox(s.a, s.c, yb, 0.3, 0.13, 0.3, 0x2f3033);
+    const s = spot(0.15, 0.15, rail ? m + 0.1 : 0.55, 0.3, placed, 4); // buiten de reling (#917)
+    if (s) rbox(s.a, s.c, yb, 0.3, 0.23, 0.3, 0x2f3033); // bovenkant op +18 cm: boven alle dakvlekken (+4,5 tot +15 cm), geen gedeeld vlak (#917)
   }
 
   if (huge) {

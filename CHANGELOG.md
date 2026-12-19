@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Gebouwen (#917): geen coplanaire vlakken meer op markt-kramen, zonnepaneelsteunen en dakafvoeren (een geometrie-audit op een kleine kaart vond ze); nog niet in beeld bekeken.
 - Boerderij (#1373): de Bietenbeer B6, een zesrijige bietenrooier met cabine, rooiaggregaat, elevator en bunker, als voertuigmodel (nog niet in de catalogus); nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
