@@ -81,3 +81,12 @@ export function renderModel(groups, place, cam, W, H, { sun = [0.5, 0.8, 0.35], 
 
 // camera voor een Mapillary-beeld: positie (kaartframe x, z), kijkrichting in graden (kompas), ooghoogte en horizontale beeldhoek
 export const cameraFromImage = (x, z, headingDeg, { eyeH = 2, fovDeg = 62 } = {}) => ({ eye: [x, eyeH, z], yaw: (headingDeg * Math.PI) / 180, pitch: 0, fov: (fovDeg * Math.PI) / 180 });
+
+// THREE.BufferGeometry van een kit (positie, kleur als Uint8 sRGB, niet-geindexeerd) -> groepen voor renderModel
+export function groupsFromGeometry(geo) {
+  const pos = geo.attributes.position.array, col = geo.attributes.color && geo.attributes.color.array;
+  const c = new Float32Array(pos.length);
+  const norm = col && col.BYTES_PER_ELEMENT === 1;
+  for (let i = 0; i < pos.length; i++) { const v = col ? (norm ? col[i] / 255 : col[i]) : 0.6; c[i] = Math.pow(v, 2.2); }
+  return [{ p: pos, c }];
+}
