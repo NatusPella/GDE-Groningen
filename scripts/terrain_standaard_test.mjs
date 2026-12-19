@@ -134,6 +134,13 @@ ok(finite, 'no NaN in the masked field');
   const F5 = new T.TerrainField();
   F5.add('5_5', faded.get('5_5'));
   ok(Math.abs(F5.at(500, 500) - 3) < 1e-6 && F5.at(999, 500) < 0.05 && F5.at(970, 500) > 0 && F5.at(970, 500) < 3, 'towards a tile without a raster the relief fades to 0 (the height beyond it)', `${F5.at(999, 500)} ${F5.at(970, 500)}`);
+  // a canal 8 m wide right on the tile edge (x 996..1004): no cell centre of either tile lies in it, the edge cells test the edge itself,
+  // so both sides are water there and the two tiles meet at the same height
+  const flat3 = (x0) => T.encodeTerrainRaster({ x0, y0: 0, cell: 25, w: 40, h: 40, values: new Array(1600).fill(3) });
+  const canal = { pts: [[996, -50], [1004, -50], [1004, 1050], [996, 1050], [996, -50]] };
+  const two = RM.maskReliefRasters(new Map([['0_0', flat3(0)], ['1_0', flat3(1000)]]), RM.maskSegments({ water: [canal] }));
+  const L = T.decodeTerrainRaster(two.get('0_0')), Rr = T.decodeTerrainRaster(two.get('1_0'));
+  ok(L.z[20 * 40 + 39] === 0 && Rr.z[20 * 40] === 0 && L.z[20 * 40 + 38] > 0, 'a canal on the tile edge is water in the edge cells of both tiles (no step on the edge)', `${L.z[20 * 40 + 39]} ${Rr.z[20 * 40]} ${L.z[20 * 40 + 38]}`);
 }
 
 // ------------------------------------------------------------------ Samen spelen: the host's heights over the relief here

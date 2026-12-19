@@ -72,8 +72,10 @@ export function maskIndex(segs) {
   return cells;
 }
 
-// Which cell centres of raster R lie in the water: a scanline per row over the edges of the polygons whose box meets the raster
-// (even-odd, like pointInPolygon), so a sea of 50 000 vertices costs its edges in reach, not its edges per cell.
+// Which cells of raster R lie in the water: a scanline per row over the edges of the polygons whose box meets the raster
+// (even-odd, like pointInPolygon), so a sea of 50 000 vertices costs its edges in reach, not its edges per cell. A cell is tested at
+// its centre, an edge cell at the tile's edge (where maskReliefRasters evaluates it: the cells either side of a tile edge test the
+// same point, so a canal on the edge is water on both sides or on neither).
 export function wetCells(R, polys) {
   const wet = new Uint8Array(R.w * R.h);
   const X0 = R.x0, Y0 = R.y0, X1 = R.x0 + R.w * R.cell, Y1 = R.y0 + R.h * R.cell;
@@ -96,7 +98,7 @@ export function wetCells(R, polys) {
     }
     tmp.fill(0);
     for (let r = 0; r < R.h; r++) {
-      const y = Y0 + (r + 0.5) * R.cell;
+      const y = r === 0 ? Y0 : r === R.h - 1 ? Y1 : Y0 + (r + 0.5) * R.cell;
       xs.length = 0;
       for (let e = 0; e < E.length; e += 4) {
         const ax = E[e], ay = E[e + 1], bx = E[e + 2], by = E[e + 3];
@@ -105,8 +107,11 @@ export function wetCells(R, polys) {
       if (xs.length < 2) continue;
       xs.sort((a, b) => a - b);
       for (let q = 0; q + 1 < xs.length; q += 2) {
-        const c0 = Math.max(0, Math.ceil((xs[q] - X0) / R.cell - 0.5)), c1 = Math.min(R.w - 1, Math.floor((xs[q + 1] - X0) / R.cell - 0.5));
+        const xa = xs[q], xb = xs[q + 1];
+        const c0 = Math.max(1, Math.ceil((xa - X0) / R.cell - 0.5)), c1 = Math.min(R.w - 2, Math.floor((xb - X0) / R.cell - 0.5));
         for (let c = c0; c <= c1; c++) tmp[r * R.w + c] ^= 1;
+        if (xa <= X0 && xb >= X0) tmp[r * R.w] ^= 1;
+        if (R.w > 1 && xa <= X1 && xb >= X1) tmp[r * R.w + R.w - 1] ^= 1;
       }
     }
     for (let k = 0; k < tmp.length; k++) wet[k] |= tmp[k];
