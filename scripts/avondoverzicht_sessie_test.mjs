@@ -1,9 +1,11 @@
 // Samen spelen (#1690): het avondoverzicht bij het einde van de sessie en stemmen als moment.   node scripts/avondoverzicht_sessie_test.mjs
 // Elke speler (host of gast) bouwt zijn eigen overzicht uit wat hij zelf zag; niets wordt bewaard of verstuurd; een kick staat er niet in.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import * as N from '../game/js/coopnet.js';
+import { createLink } from '../game/js/net/memtransport.js';
 import { nieuweAvond, noteActiviteit, noteMoment, avondRegels, noteStemming, toonAvond, noteBeloning, MOMENT_TEKST, MAX_MOMENTEN } from '../game/js/avondoverzicht.js';
 
+// Mutatiebewijs (#1298, 19-12): toonAvond zonder de solo-controle, zonder de hostwissel-controle of een gast zonder noteStemming laten elk een test falen (gemeten).
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); } catch (e) { fails++; console.log('FAIL', naam, '\n  ', e.message); } };
 
@@ -53,11 +55,39 @@ t('wie niets deed ziet niets, en wie te vroeg sluit krijgt geen leeg kaartje', (
   w.coopAvond = nieuweAvond(0); assert.equal(toonAvond(w), null);
 });
 
-t('bedrading in coopnet.js: begin met de sessie, stemuitslag bij host en gast, tonen bij stoppen, niet bij een sessie van één of een hostwissel', () => {
-  const s = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.equal((s.match(/if \(!world\.coopAvond\) world\.coopAvond = nieuweAvond/g) || []).length, 2, 'host en gast');
-  assert.equal((s.match(/noteStemming\(world, /g) || []).length, 2, 'host-uitslag en gast-uitslag');
-  assert.match(s, /!n\.solo && !\(wissel && /); assert.match(s, /toonAvond\(world\)/);
+// De bedrading draait met een echte host en gast over een geheugenlink (geen brontekst): begin met de sessie, stemuitslag bij host en gast, tonen bij stoppen.
+const INFO = { game: 'GDE', proto: 1, version: '1', tiles: '-', story: 'nieuw' };
+const mk = () => ({ player: { x: 0, y: 0, angle: 0, character: 'tammo', vx: 0, vy: 0 }, companion: { x: 1, y: 1, angle: 0, character: 'anita' }, coop: { local: true }, money: 100, wanted: 0, camYaw: 0, time: 0, messages: [], addMessage(m) { this.messages.push(m); } });
+const sessie = (opts = {}) => {
+  const hw = mk(); N.startHost(hw, INFO, { seed: 3, ...opts });
+  const link = createLink({ latency: 0.02, seed: 7 }); N.addGuest(hw, link.a);
+  const gw = mk(); N.startClient(gw, link.b, INFO, {});
+  for (let i = 0; i < 120; i++) { N.tickCoopNet(hw, 1 / 60); N.tickCoopNet(gw, 1 / 60); link.advance(1 / 60); }
+  return { hw, gw };
+};
+t('de avond begint met de sessie, bij host en gast', () => {
+  const { hw, gw } = sessie();
+  assert.ok(hw.coopAvond && gw.coopAvond, 'host en gast hebben een avondoverzicht');
+  assert.deepEqual(hw.coopAvond.momenten, []);
+});
+t('een stemuitslag komt in het overzicht van de gast (de gast leest de uitslag van de host)', () => {
+  const { gw } = sessie();
+  gw.coopStem = { id: 7, soort: 'slapen' };
+  assert.equal(N.handleEvent(gw, { k: 'stemuitslag', id: 7, ok: true }, 0), true);
+  assert.equal(gw.coopAvond.momenten.length, 1);
+  assert.match(avondRegels(gw.coopAvond, 600).join('|'), /samen slapen/);
+});
+t('stoppen toont het overzicht; niet bij een sessie van één en niet bij een hostwissel', () => {
+  const { hw } = sessie();
+  noteMoment(hw.coopAvond, 'slapen', true); noteActiviteit(hw.coopAvond, { titel: 'Race A', namen: ['Tessa'], wint: 'Tessa' });
+  const voor = hw.messages.length;
+  N.stopCoopNet(hw);
+  assert.equal(hw.coopAvond, null, 'de avond is getoond en gewist');
+  assert.ok(hw.messages.length > voor, 'het overzicht kwam als melding');
+  const solo = sessie({ solo: true }).hw; noteMoment(solo.coopAvond, 'slapen', true); 
+  N.stopCoopNet(solo); assert.ok(solo.coopAvond && !solo.messages.some((x) => /Jullie speelden/.test(x)), 'een sessie van één toont geen overzicht');
+  const wis = sessie().hw; noteMoment(wis.coopAvond, 'slapen', true); wis.coopWissel = { overname: true }; 
+  N.stopCoopNet(wis); assert.ok(wis.coopAvond && !wis.messages.some((x) => /Jullie speelden/.test(x)), 'bij een hostwissel blijft de avond staan en komt er nog geen overzicht');
 });
 
 console.log(fails ? `avondoverzicht_sessie_test: ${fails} van ${n} mislukt` : `avondoverzicht_sessie_test: ${n} ok`); process.exit(fails ? 1 : 0);
