@@ -34,7 +34,7 @@ if (onTerrain) {
     const RM = await import('./world/reliefmask.mjs');
     const { TerrainField } = await import('../game/js/terrainraster.js');
     const st = {};
-    const masked = RM.maskReliefRasters(TM.loadReliefRasters(), RM.maskSegments({ roads: data.roads, rails: data.rails || [], water: data.water || [] }), st);
+    const masked = RM.maskReliefRasters(TM.loadReliefRasters(), RM.maskSegments({ roads: data.roads, rails: data.rails || [], water: data.water || [], perrons: data.perrons || [], levelCrossings: data.levelCrossings || [] }), st);
     map.terrain = new TerrainField();
     for (const [k, r] of masked) map.terrain.add(k, r);
     console.log(`(relief masked round the structures and the water: ${st.lowered} of ${st.cells} cells)`);

@@ -64,6 +64,13 @@ ok(F.at(175, 175) === 0 && F.at(145, 175) < 3, 'the water lies at its level and 
 ok(F.at(120, 175) === 3 || Math.abs(F.at(120, 175) - 3) < 1e-6, 'the relief is back a few cells from the water', F.at(120, 175));
 ok(st.cells === w * h && st.lowered > 0, 'the mask counts its cells', JSON.stringify(st));
 const again = RM.maskReliefRasters(new Map([['k', raster()]]), RM.maskSegments({ roads: [bridge, street], water: [pond] }));
+{
+  const flatSegs = RM.maskSegments({ perrons: [{ p: [[20, 60, 3, 1], [80, 60, 3, 1]] }], levelCrossings: [{ x: 150, y: 60 }] });
+  const fl = RM.maskReliefRasters(new Map([['k', raster()]]), flatSegs);
+  const F2 = new T.TerrainField();
+  F2.add('k', fl.get('k'));
+  ok(F2.at(50, 62) === 0 && F2.at(150, 60) === 0 && Math.abs(F2.at(50, 160) - 3) < 1e-6, 'a perron and a level crossing lie flat, the relief is back away from them', `${F2.at(50, 62)} ${F2.at(150, 60)} ${F2.at(50, 160)}`);
+}
 ok(Buffer.from(again.get('k').data).equals(Buffer.from(masked.get('k').data)), 'deterministic: the same tiles give the same relief (every player sees the same)');
 let finite = true;
 for (let x = -5; x <= 205; x += 7) for (let y = -5; y <= 205; y += 7) if (!Number.isFinite(F.at(x, y))) finite = false;
@@ -97,6 +104,16 @@ ok(finite, 'no NaN in the masked field');
   let nan = false;
   for (let x = 0; x <= 200; x += 9) for (let y = 0; y <= 200; y += 9) { const z = std.groundHeightAt(x, y, 1); if (!Number.isFinite(z)) nan = true; }
   ok(!nan, 'no NaN in the height query of the standard world');
+}
+
+// ------------------------------------------------------------------ the track on the relief
+{
+  const RW = await import('../game/js/railway.js');
+  const flatZ = RW.railZ(10, 10);
+  RW.setRailGround((x) => x / 10);
+  ok(Math.abs(RW.railZ(30, 10) - (flatZ + 3)) < 1e-9 && RW.railGroundAt(30, 10) === 3 && RW.railGroundOn(), 'the track (and the trains on it) lie on the ground: its profile over the relief');
+  RW.setRailGround(null);
+  ok(RW.railZ(30, 10) === flatZ && !RW.railGroundOn(), 'and flat without it');
 }
 
 // ------------------------------------------------------------------ saves

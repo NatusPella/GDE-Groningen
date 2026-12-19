@@ -5,18 +5,19 @@
 // een oever die van het water weg omhoog loopt (geen badkuip, geen kier tussen water en grond).
 //   - een kunstwerk: elk stuk weg of spoor met een profiel dat ergens van 0 afwijkt, en elke brug of tunnel: tot STRUCT_IN m buiten
 //     de halve breedte vlak, daarna zacht (smoothstep) tot het volle reliëf op STRUCT_OUT m;
+//   - perrons en overwegen: vlak tot FLAT_IN m, vol reliëf op FLAT_OUT m (een perron en een overweg liggen vlak, zoals in het echt);
 //   - water: in het water vlak (anders stond je midden in een meer op een onzichtbare grond), vanaf de randen van de waterveelhoeken
 //     vlak tot WATER_IN m, vol reliëf op WATER_OUT m.
 // Zuiver en deterministisch (alleen de tegeldata): iedere speler, ook bij Samen spelen, ziet hetzelfde reliëf.
 import { decodeTerrainRaster, encodeTerrainRaster } from '../../game/js/terrainraster.js';
 
-export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 60, WATER_IN: 1, WATER_OUT: 12, PROFILE_MIN: 0.02 });
+export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 60, WATER_IN: 1, WATER_OUT: 12, FLAT_IN: 8, FLAT_OUT: 40, PROFILE_MIN: 0.02 });
 const BUCKET = 64;
 
 const profiled = (z, i) => Math.abs(z[i] || 0) >= MASK.PROFILE_MIN;
 
 // The pieces the relief keeps away from: [{ ax, ay, bx, by, hw, in, out }]
-export function maskSegments({ roads = [], rails = [], water = [] } = {}) {
+export function maskSegments({ roads = [], rails = [], water = [], perrons = [], levelCrossings = [] } = {}) {
   const out = [];
   for (const r of [...roads, ...rails]) {
     if (!r || !r.pts || r.pts.length < 2) continue;
@@ -29,6 +30,12 @@ export function maskSegments({ roads = [], rails = [], water = [] } = {}) {
       out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw, in: MASK.STRUCT_IN, out: MASK.STRUCT_OUT });
     }
   }
+  for (const row of perrons || []) {
+    const P = row && row.p;
+    if (!P) continue;
+    for (let i = 0; i + 1 < P.length; i++) out.push({ ax: P[i][0], ay: P[i][1], bx: P[i + 1][0], by: P[i + 1][1], hw: Math.max(P[i][2] || 2, P[i + 1][2] || 2), in: MASK.FLAT_IN, out: MASK.FLAT_OUT });
+  }
+  for (const c of levelCrossings || []) if (c && Number.isFinite(c.x)) out.push({ ax: c.x, ay: c.y, bx: c.x, by: c.y, hw: 6, in: MASK.FLAT_IN, out: MASK.FLAT_OUT });
   for (const w of water) {
     const P = w && w.pts;
     if (!P || P.length < 3) continue;
