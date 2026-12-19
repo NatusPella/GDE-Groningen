@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2344 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2346 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -333,8 +333,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | clipwrite.js | 31 | Tekst naar het klembord, met een vaste keten (benchmarkrapport 22-11: "Kopiëren werkte niet, Opslaan wel"): 1. |
 | clockpace.js | 63 | Lange dagen, korte nachten (G44, #1499, besluit eigenaar 11-12): de klok loopt 's nachts sneller en overdag iets trager, zodat een speldag precies even lang ... |
 | clocktext.js | 11 | The in-game clock as hh:mm (world.dayNight.hour); a leaf so the phone, the contacts and the pause menu need not import hud_panel.js for it (import cycle, #108). |
-| clothing.js | 814 | Kleding (epic Kleding, 21-11): de logica. |
-| clothingdata.js | 506 | Kleding (epic Kleding, 21-11): de gegevens. |
+| clothing.js | 816 | Kleding (epic Kleding, 21-11): de logica. |
+| clothingdata.js | 512 | Kleding (epic Kleding, 21-11): de gegevens. |
 | clothinghair.js | 103 | Haar (de kapper) in het kledingsysteem: de gegevens. |
 | clothingkit.js | 170 | Voetbalkleding (22-11, docs/VOETBALKLEDING-22-11.md): de niveau-tabel en het bouwen van een tenue uit gewone kledingstukken. |
 | clothingpanel.js | 368 | Kleding (epic Kleding, 21-11): de menu's van de kledingwinkel en de kast, in de vorm van shopui.js (secties met items). |
@@ -383,8 +383,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopduel.js | 73 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
 | coopentities3d.js | 375 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
-| coopextra.js | 1007 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
-| coopextra3d.js | 547 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
+| coopextra.js | 1011 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
+| coopextra3d.js | 552 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
 | coopfigures.js | 70 | Samen spelen (#95): welke figuren van andere spelers staan in de wereld? Pure planning (geen three.js), zodat het testbaar is: coopfigures3d.js maakt, verpla... |
 | coopfigures3d.js | 112 | Samen spelen (#95): de figuren van de andere spelers in de wereld. |
 | coopfoci.js | 104 | Samen spelen (#429): spelers mogen uit elkaar. |
@@ -949,9 +949,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | keycap.js | 158 | One key hint as a keycap: the glyph of a control token (prompts.js, hudcards.js, the Besturing table), and the text form {E} / "druk op E" in running text. |
 | kiekdoarregels.js | 138 | Kiekdoar: de koppen en de pure selectie (#812/#818). |
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
+| kledingcatalogus.js | 241 | Kleding als data (#1151, blok B): badkleding, schoenen met en zonder hak, de studenten-, bejaarden- en sportsets, parodiemerken en het advies per leeftijd. |
 | kledingdikte.js | 25 | Dikte en pasvorm per kledingstuk (besluit eigenaar 19-12: "veel kleding lijkt heel erg dik, zelfs de dunne trui"). |
 | kledingkeuze.js | 28 | Vermomming als keuze (#1639): in de outfitlijst van de kast staat per bewaarde outfit wat hij aan de politie verandert, zodat de speler zelf kiest welke outf... |
-| kledingvolume.js | 952 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
+| kledingvolume.js | 986 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
 | klimstatus.js | 66 | De HUD-stand van de klimtoren (#985): puur, geen DOM en geen THREE (scripts/klimhud_test.mjs). |
 | klimtoren.js | 440 | contexthints.js haalt prompts.js binnen en die weer activities.js (en dus deze module): een statische import sloot een cyclus van twaalf modules. |
 | knal.js | 36 | Dieren horen een knal (#1627, bevinding 13): een schot van een speler jaagt de dieren in de buurt weg, ook als de schutter een gast is. |
@@ -1141,7 +1142,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_vehicles.js | 4656 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 157 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
-| modularpeople.js | 2065 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
+| modularpeople.js | 2069 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
 | modularwear.js | 491 | Kledingdelen bovenop de modulaire mensen (ADR 0052, eis coördinator 23-11): wat het Quaternius-pack niet heeft (een politiepet, de details van een uniform) b... |
 | moneynorm.js | 25 | De geldnorm van het spel (kwaliteitsronde 0.70: S1 #1475, G12 #1460): één bron voor wat een uur spelen oplevert. |
 | monoaudio.js | 14 | Mono-geluid (toegankelijkheid, audit2 bevinding 11): voor wie aan één oor hoort of één luidspreker heeft. |
@@ -1262,10 +1263,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | oudmigratie.js | 140 | The first version of the story is gone (#187): a player of it carries on in the story that is left. |
 | oudwoude.js | 200 | De begraafplaats van Oudwoude voor het afscheid van Beppe (#1397): een kleine, gesloten set hoog boven de stad (zoals radiostudio.js), zodat een scène erheen... |
 | oudwoudescene.js | 92 | Het afscheid van Beppe in Oudwoude (#1397, bijbel 28-11 deel 01 §5.3): een afgesloten set zonder wereld, alleen als cutscene. |
-| outfitatlas.js | 139 | Kleding met meer detail (#1151): de patroonatlas. |
+| outfitatlas.js | 162 | Kleding met meer detail (#1151): de patroonatlas. |
 | outfitdefs.js | 167 | Kleding met meer detail (#1151): de nieuwe stukken, looks en rolpools als pure data, zonder imports (clothingdata.js leest dit bestand). |
-| outfitdetail.js | 473 | Kleding met meer detail (#1151): wat een stuk extra heeft (patronen uit de atlas, reflecterende banden, kragen, zakken, riemen, helmranden), als pure data, e... |
-| outfitreact.js | 85 | Wat je draagt, hoort de straat (golf4-g2-npc, audit3 pakket A en C): voorbijgangers reageren in hun groet op de set of de look die de speler aan heeft, en wi... |
+| outfitdetail.js | 488 | Kleding met meer detail (#1151): wat een stuk extra heeft (patronen uit de atlas, reflecterende banden, kragen, zakken, riemen, helmranden), als pure data, e... |
+| outfitgenerator.js | 181 | Kleding-generator (#1151, blok C): een outfit uit een recept per rol, met een kleurstrategie, hooguit een patroonstuk, contrast tussen boven en onder en een ... |
+| outfitreact.js | 95 | Wat je draagt, hoort de straat (golf4-g2-npc, audit3 pakket A en C): voorbijgangers reageren in hun groet op de set of de look die de speler aan heeft, en wi... |
 | outfitrol.js | 46 | Kleding met meer detail (#1151): welke outfit hoort bij welke rol? De kledingkeuze voor NPC's en scènes: `outfitVoorRol(rol, seed)` geeft de kleding (slot ->... |
 | over.js | 177 | "Wat is er nieuw" and "Over": the changelog loader and the version-seen bookkeeping, shared by the pause menu's Over section and the old start screen (QA/tra... |
 | overlayhold.js | 91 | De DOM-kant van overlayrules.js (#239): kijkt welke overlays in beeld zijn en houdt de rest tegen (class ov-hold, onzichtbaar maar niet weg). |
@@ -1597,7 +1599,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4492 | - |
+| scene3d.js | 4494 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
@@ -2222,7 +2224,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | voiceprewarm.js | 46 | Stemmen vooraf laden (audio-audit 13-12, nr. |
 | voicetiming.js | 39 | Stemtijden vóór het compileren van een scène (#731). |
 | volumebody.js | 83 | Het eigen model (models3d_people.js) als lichaam voor kledingvolume.js (#1151): dezelfde doorsneden-interface (ctx.bone, ctx.points, ctx.cap, ctx.face) als d... |
-| volumedefs.js | 184 | Kleding met volume (#1151): welk stuk uit de catalogus welk 3D-model krijgt en met welke maten. |
+| volumedefs.js | 187 | Kleding met volume (#1151): welk stuk uit de catalogus welk 3D-model krijgt en met welke maten. |
 | vrachtbedrijf.js | 188 | The own truck business (#1575): buy a truck, upgrade and tune it in the garage, hire drivers who run the orders of the freight exchange for you, and service ... |
 | vrachtbeurs.js | 211 | Freight exchange (vrachtbeurs, #1571): the dispatch board of the truck career. |
 | vrachtgedrag.js | 108 | Weight, braking and reversing behaviour of the tractor with a semitrailer (#1572). |

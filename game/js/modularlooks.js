@@ -122,7 +122,7 @@ export function lookFromAppearance(a, partIds) {
   const child = L.age === 'child';
   wearParams.basislaag = { skin: skinHex, under: BASE_UNDER[Math.floor(hashf(a.seed ?? 1, 90) * BASE_UNDER.length)], female, child, shirt: covColors.top, shorts: covColors.bottom, level: lvl, hide: child || a.noHide ? null : hideSpec(vol) };   // een kind draagt zijn kleding in de basislaag: daar wordt niets verborgen
   extras.unshift('basislaag');
-  if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: lvl }; }   // als laatste: de punten staan achteraan in het lijf-mesh
+  if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[0] === 'schoen' ? { ...e[1], skin: skinHex } : e[1], e[2]]), level: lvl }; }   // als laatste: de punten staan achteraan in het lijf-mesh
   const hat = 'hat' in L && !cop ? L.hat : a.character === 'tammo' ? 'tammo' : cop ? 'police' : L.hat;
   return {
     seed: a.seed ?? 1, rig, parts,
@@ -150,7 +150,7 @@ export function pedestrianWear(parts, colors, { female = false, child = false, s
     wear: ['basislaag', 'kledingvolume'],
     wearParams: {
       basislaag: { skin, under: BASE_UNDER[Math.floor(hashf(seed, 90) * BASE_UNDER.length)], female, child, shirt: colors.top, shorts: colors.bottom, level: 0, hide: child ? null : hideSpec(vol) },
-      kledingvolume: { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: 0 },
+      kledingvolume: { pieces: vol.map((e) => [e[0], e[0] === 'schoen' ? { ...e[1], skin } : e[1], e[2]]), level: 0 },
     },
   };
 }

@@ -43,8 +43,8 @@ t('atlas: vakken binnen de textuur, embleemrijen 16 breed, geen dubbele plek, al
 
 t('atlas: het enige woord is het algemene POLITIE (geen korpsnaam of lettertype), het wapen is dat van de verzonnen club', () => {
   const src = fs.readFileSync(new URL('../game/js/outfitatlas.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("wordCell('POLITIE')") && (src.match(/wordCell\(/g) || []).length === 2, 'alleen POLITIE als woord');
-  assert.deepEqual(Object.keys(A.EMBLEM_ROWS).filter((k) => /logo|korps|nationale/i.test(k)), []);
+  assert.ok(src.includes("wordCell('POLITIE')") && (src.match(/wordCell\(/g) || []).length === 3, 'alleen POLITIE als woord');
+  assert.deepEqual(Object.keys(A.EMBLEM_ROWS).filter((k) => /^logo$|korps|nationale/i.test(k)), []);
 });
 
 t('catalogus: de nieuwe stukken staan achteraan, de oude volgorde en het palet zijn onaangeroerd, elk stuk en elke look is geldig', () => {

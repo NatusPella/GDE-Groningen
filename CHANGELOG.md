@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Nieuwe kleding: badkleding (zwembroek, badpak, bikini, handdoek, teenslippers), zomerse schoenen en schoenen met hakken van 2 tot 12 cm, een studentenset, kleding voor bejaarden en sportkleding, met merkloze parodiemerken en grappige slogans.
+- Voorbijgangers dragen bij Samen spelen voor iedereen dezelfde kleding.
+- Schouders kloppen weer: mouwen sluiten op de schouder zonder gaten of huidvlekken en de arm gaat soepel over in de schouder bij armzwaai; laarzen hebben een echte schacht om de spijp en schoenen een opening en een zool.
+- Het basismodel mist geen buik en bovenbenen meer als je alles uitdoet, en laarzen passen op de voet.
+
 - Mensen hebben vier niveaus van detail (dichtbij, nabij, midden en ver): op afstand wordt een figuur een eenvoudig blokfiguur in de kleuren van zijn kleding, en de verre menigte is lichter.
 - Schoenen hebben een afgeronde neus in plaats van een vlakke wand.
 
@@ -17,6 +22,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Een heldere bril (leesbril) heeft geen donker glas meer: je ziet de ogen erdoorheen; de zonnebril blijft donker.
 
 - Er lopen nu studenten, volwassenen en bejaarden rond, elk met eigen lengte, proporties en looptempo; bejaarden lopen langzamer en soms met een stok of rollator. Studenten komen bij de universiteit, in parken, op pleinen en terrassen en in de studentenstraten; bejaarden bij zorgcentra, markten en op bankjes. Er zijn geen minderjarige personages in het spel.
+- Er lopen nu tieners (ca. 15 jaar), studenten, volwassenen en bejaarden rond, elk met eigen lengte, proporties en looptempo; tieners kunnen niets overkomen: geen schot, klap, explosie of auto raakt ze, het verkeer remt ruim voor ze en ze zijn altijd gekleed. Bejaarden zijn gewone volwassenen (met stok of rollator als ze die gebruiken). Tieners komen bij scholen, pleinen, skate- en sportplekken en in woonwijken na schooltijd en in het weekend, nooit 's nachts of in kroegen; studenten bij de universiteit, in parken en op terrassen; bejaarden bij zorgcentra, markten en op bankjes.
 - De basis van elk figuur is nu onderkleding en alle kleding is een eigen laag: een man draagt een gewone boxer, een vrouw een onderbroek en sport-bh, en kinderen zijn altijd gekleed in een T-shirt en korte broek. Jassen, truien, hemden, vesten, schorten, broeken, rokken, schoenen, laarzen, hoeden, helmen, sjaals, tassen, brillen en handschoenen hebben echt volume (kragen, revers, zakken, panden, zolen, randen) en bewegen mee met elleboog en knie. Elke look, elke rol en elke voorbijganger blijft volledig gekleed.
 - Kleding heeft meer detail en is herkenbaar: een groen-wit gestreept supportershirt van De Stadjers met wapen, muts, sjaal en vlag; een politie-uitrusting (lichtblauw zomeroverhemd, donker vest met brede reflecterende band, riem met radio, zwarte broek) die als verkleedset een nepuniform is waar passanten op reageren; brandweer, ambulance, gemeentewerk, bouwvakker, schipper, loonwerker, horeca, toerist, wielrenner en bandshirt. Op 30 tot 50 meter blijven de grote kleurblokken zichtbaar. Rond een wedstrijd lopen supporters in groen-wit rond het stadion. Alles staat in de kledingwinkel met een prijskaartje.
 

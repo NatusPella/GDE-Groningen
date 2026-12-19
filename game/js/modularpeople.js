@@ -17,6 +17,7 @@ import { BODY_TYPES } from './clothinghair.js';
 import { setModularActorHook } from './actoranim.js';
 import { lodLevel, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { buildWear, basis as wearBasis } from './modularwear.js';
+import { hideSpec } from './volumedefs.js';
 import { clusterMesh, dominantBones, blockFigure } from './personlod.js';
 import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
 
@@ -663,7 +664,10 @@ function fitWear(wear, budget) {
 const wearIdsFor = (look, lod) => (look.wear && look.wear.length ? (lod < 2 ? look.wear : look.wear.filter((id) => id === 'basislaag' || id === 'kledingvolume')) : null);
 function wearFor(rig, look, face, id, lod = 0) {
   let prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
-  if (prm && prm.hide && perfOff('kledingverberg')) prm = { ...prm, hide: null };   // ?perfoff=kledingverberg: het volledige lichaam
+  // kledingverberg laat alleen weg wat een stuk echt bedekt: de dekking wordt hier uit de stukken van DEZE look gerekend (de poppetjesmaker bij 'Alles uit' of met een half outfit, of een look die
+  // later is aangepast, hield anders de dekking van standaardkleding vast: gaten in buik en bovenbenen). Zonder kledingvolume blijft het hele lichaam staan.
+  if (prm && prm.hide && id === 'basislaag') { const pcs = look.wearParams && look.wearParams.kledingvolume && look.wearParams.kledingvolume.pieces; prm = { ...prm, hide: pcs && look.wear && look.wear.includes('kledingvolume') ? hideSpec(pcs) : null }; }
+  if (prm && prm.hide && perfOff('kledingverberg')) prm = { ...prm, hide: null };
   if (lod >= 1 && prm && prm.level != null) prm = { ...prm, level: lod >= 2 ? -2 : -1 };   // LOD 1 (vanaf 12 m): zeer grof, LOD 2 (vanaf 30 m): nog grover
   const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
   rig.wearCache = rig.wearCache || new Map();

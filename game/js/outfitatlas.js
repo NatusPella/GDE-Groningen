@@ -49,6 +49,9 @@ const PRINT_RING = [
 
 // een blokletter van 3 x 5 (alleen de letters van het algemene woord POLITIE)
 const FONT = {
+  A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], D: ['##.', '#.#', '#.#', '#.#', '##.'], F: ['###', '#..', '##.', '#..', '#..'], G: ['###', '#..', '#.#', '#.#', '###'],
+  H: ['#.#', '#.#', '###', '#.#', '#.#'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], N: ['##.', '#.#', '#.#', '#.#', '#.#'], R: ['##.', '#.#', '##.', '#.#', '#.#'], S: ['###', '#..', '###', '..#', '###'],
+  U: ['#.#', '#.#', '#.#', '#.#', '###'], W: ['#.#', '#.#', '#.#', '###', '#.#'],
   P: ['###', '#.#', '###', '#..', '#..'], O: ['###', '#.#', '#.#', '#.#', '###'], L: ['#..', '#..', '#..', '#..', '###'],
   I: ['###', '.#.', '.#.', '.#.', '###'], T: ['###', '.#.', '.#.', '.#.', '.#.'], E: ['###', '#..', '###', '#..', '###'],
 };
@@ -60,6 +63,18 @@ function wordCell(word, ch = 'b') {
     return FONT[word[i]][dy][dx] === '#' ? ch : '.';
   };
 }
+
+
+// parodiemerken (kledingcatalogus.js): eigen vormen, geen swoosh, geen drie gelijke strepen, geen klaverblad, zeemeeuw of berg
+const LOGO_DOLLART = mirrorRows(['.......aa.......', '......aaaa......', '.....aaaaaa.....', '....aaabbaaa....', '...aaabbbbaaa...', '..aaaabbbbaaaa..', '.aaaaaabbaaaaaa.', 'aaaaaaaaaaaaaaaa']);
+const LOGO_HUNEBED = ['.aaaaaaaaaaaaaa.', '.aaaaaaaaaaaaaa.', '..bbbbbbbbbbbb..', '.aaa........aaa.', '.aaa........aaa.', '.aaa........aaa.', '.aaa........aaa.', '.aaa........aaa.'];
+const LOGO_WADLOOP = ['.....aaaaaa.....', '...aaaaaaaaaa...', '..aaaaaaaaaaaa..', '.aaabbaaaabbaaa.', '.aabbbbaabbbbaa.', '.aaaaabbbbaaaaa.', '..aaaaaaaaaaaa..', '...aaaaaaaaaa...', '.....aaaaaa.....'];
+const LOGO_GRUNNLAB = ['aaaaaaaaaaaaaa..', 'aaaaaaaaaaaaaaa.', 'aaa..........aaa', 'aaa..bbbbbb..aaa', 'aaa..bb......aaa', 'aaa..bb.bbb..aaa', 'aaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaa'];
+const LOGO_FIETSBEL = ['....aaaaaaaa....', '..aaaaaaaaaaaa..', '.aaa........aaa.', '.aa....bb....aa.', '.aa...bbbb...aa.', '.aa....bb....aa.', '.aaa........aaa.', '..aaaaaaaaaaaa..', '....aaaaaaaa....'];
+const LOGO_PEKELA = ['aaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaa', '................', 'aaaaaa..........', '................', '............bbbb'];
+const LOGO_BOERKOOL = ['.....bbbbbb.....', '...bbaaaaaabb...', '..baaaaaaaaaab..', '.baaabbbbbbaaab.', '.baabaaaaaabaab.', '.baabaabbaabaab.', '.baabaaaaaabaab.', '.baaabbbbbbaaab.', '..baaaaaaaaaab..', '...bbaaaaaabb...', '.....bbbbbb.....'];
+const MERK_WOORDEN = { dollart: 'DOLLART', hunebed: 'HUNEBED', wadloop: 'WADLOOP', grunnlab: 'GRUNNLAB', fietsbel: 'FIETSBEL', pekela: 'PEKELA', boerkool: 'BOERKOOL' };
+const h13 = (x, y) => (x * 7 + y * 13) % 11;
 
 const PATTERNS = {
   effen: () => 'a',
@@ -101,11 +116,19 @@ const PATTERNS = {
   print_golf: emblem(PRINT_GOLF),
   print_berg: emblem(PRINT_BERG),
   print_ring: emblem(PRINT_RING),
+  // stofstructuren (kledingcatalogus.js stof): a = de kleur van het stuk, b = een tint daarnaast
+  stof_rib: (x) => (x % 3 === 0 ? 'b' : 'a'), stof_glitter: (x, y) => (h13(x, y) === 0 ? 'c' : h13(x, y) === 5 ? 'b' : 'a'), stof_linnen: (x, y) => ((x + y * 3) % 5 === 0 || (y % 4 === 0 && x % 3 === 0) ? 'b' : 'a'),
+  stof_teddy: (x, y) => ((x * 5 + y * 3) % 7 < 2 ? 'b' : 'a'), stof_leer: (x, y) => ((x * 3 + y) % 13 === 0 ? 'b' : 'a'), stof_quilt: (x, y) => ((x + y) % 8 === 0 || (x - y + 64) % 8 === 0 ? 'b' : 'a'),
+  stof_denim: (x, y) => ((x + y) % 3 === 0 ? 'b' : 'a'), stof_gebreid: (x, y) => ((x + (y >> 2) * 2) % 6 < 2 ? 'b' : 'a'),
+  print_bloem: (x, y) => { const dx = Math.abs((x % 8) - 3.5), dy = Math.abs((y % 8) - 3.5); return dx + dy < 1.2 ? 'c' : dx + dy <= 2.6 && (dx < 1 || dy < 1) ? 'b' : 'a'; },
+  print_dier: (x, y) => ((x * 13 + y * 7) % 17 < 4 ? 'b' : 'a'),
+  logo_dollart: emblem(LOGO_DOLLART), logo_hunebed: emblem(LOGO_HUNEBED), logo_wadloop: emblem(LOGO_WADLOOP), logo_grunnlab: emblem(LOGO_GRUNNLAB), logo_fietsbel: emblem(LOGO_FIETSBEL), logo_pekela: emblem(LOGO_PEKELA), logo_boerkool: emblem(LOGO_BOERKOOL),
+  ...Object.fromEntries(Object.entries(MERK_WOORDEN).map(([k, w]) => ['tekst_' + k, wordCell(w)])),
 };
 export const CELL_IDS = Object.freeze(Object.keys(PATTERNS));
 export const hasCell = (id) => Object.prototype.hasOwnProperty.call(PATTERNS, id);
 // de rijen van de embleem-vakken, voor de test op de breedte
-export const EMBLEM_ROWS = Object.freeze({ wapen_stad: WAPEN_STAD, embleem_ster: EMBLEEM_STER, kruis: KRUIS, lanyard: LANYARD, print_blik: PRINT_BLIK, print_golf: PRINT_GOLF, print_berg: PRINT_BERG, print_ring: PRINT_RING });
+export const EMBLEM_ROWS = Object.freeze({ wapen_stad: WAPEN_STAD, embleem_ster: EMBLEEM_STER, kruis: KRUIS, lanyard: LANYARD, print_blik: PRINT_BLIK, print_golf: PRINT_GOLF, print_berg: PRINT_BERG, print_ring: PRINT_RING, logo_dollart: LOGO_DOLLART, logo_hunebed: LOGO_HUNEBED, logo_wadloop: LOGO_WADLOOP, logo_grunnlab: LOGO_GRUNNLAB, logo_fietsbel: LOGO_FIETSBEL, logo_pekela: LOGO_PEKELA, logo_boerkool: LOGO_BOERKOOL });
 
 // Waar een vak in de atlas ligt (een vak per plek, in de volgorde van CELL_IDS).
 export function cellRect(id) {

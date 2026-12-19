@@ -431,6 +431,8 @@ export function outfitToLook(worn, base = {}, extras = null) {
     if (a && a.item.kind !== 'captain') acc[key] = [a.item.kind, a.hex];
   }
   if (Object.keys(acc).length) look.acc = acc; else look.acc = null;
+  const prop = px('prop');
+  look.prop = prop && prop.item.prop ? prop.item.prop : null;   // voorwerp in de hand (handprops.js)
   const hair = worn.hair && parseHair(worn.hair);
   if (hair) { out.hairStyle = hair.style; if (hair.hex != null) out.hair = hair.hex; }
   if (worn.body && BODY_TYPES[worn.body]) out.body = worn.body;

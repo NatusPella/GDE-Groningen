@@ -6,6 +6,7 @@
 // Samen spelen: lokaal per speler, uit de eigen outfit (effectiveWorn); niets over het net. Een gast krijgt dezelfde reacties van
 // zijn eigen gastgroet; wat een medespeler aan heeft zie je aan zijn figuur (de outfitcode in coopplayers.js), niet in tekst.
 import { SETS, LOOKS, pieceSlot } from './clothingdata.js';
+import { CAT_LOOKS } from './kledingcatalogus.js';
 
 // Per set (op sleutel, voor Tammo en Tessa gelijk) en per look (op id): drie zinnen die een passant kan zeggen.
 export const OUTFIT_LINES = {
@@ -43,6 +44,15 @@ export const OUTFIT_LINES = {
   'look:student': ['Op weg naar college?', 'Hoodie en rugzak, een echte student.', 'Fiets je naar de campus?'],
   'look:zomerdag': ['Heerlijk weer, hè?', 'Zonnebril op, zo hoort het.', 'Zomer in Grunn, daar doen we het voor.'],
 };
+// de nieuwe looks (kledingcatalogus.js): een paar lichte zinnen per groep
+const CAT_LINES = {
+  stud_: ['Mooie outfit voor een college!', 'Studentenlook, zie ik. Wat studeer je?', 'Lekker comfortabel zo.'],
+  bad_: ['Lekker, een dagje aan het water!', 'Vergeet de zonnebrand niet.', 'Het is er het weer voor.'],
+  oud_: ['Netjes gekleed, hoor.', 'Goedemiddag! Mooi weer voor een wandeling.', 'Dat staat u goed.'],
+  sport_: ['Sportief hoor!', 'Ga je trainen?', 'Veel plezier en niet te hard.'],
+};
+for (const l of CAT_LOOKS) { const g = Object.keys(CAT_LINES).find((k) => l.id.startsWith(k)); if (g && !OUTFIT_LINES['look:' + l.id]) OUTFIT_LINES['look:' + l.id] = CAT_LINES[g]; }
+
 
 const SET_KEYS = [...new Set(SETS.map((s) => s.key))];
 export const OUTFIT_KEYS = [...SET_KEYS.map((k) => 'set:' + k), ...LOOKS.map((l) => 'look:' + l.id)];

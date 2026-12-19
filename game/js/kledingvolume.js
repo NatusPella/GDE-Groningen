@@ -13,7 +13,7 @@
 // ctx.face (ogen, mond). Assen: de mens kijkt langs +x, links is -z, y is omhoog.
 export const VOLUME_VERSION = 1;
 export const VOLUME_MODELS = ['basis', 'torso', 'broek', 'rok', 'schoen', 'hoed', 'sjaal', 'tas', 'bril', 'handschoen', 'schort'];
-export const VOLUME_BUDGET = Object.freeze({ near0: 1350, near1: 2900, margin: 0.003 });
+export const VOLUME_BUDGET = Object.freeze({ near0: 1400, near1: 3000, margin: 0.003 });   // 1350 / 2900 plus de mouwdeksels en de schouderkap-ringen (schoudernaad, v077-x-kleding3d)
 
 const TAU = Math.PI * 2;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -136,6 +136,8 @@ function spineBone(F, y) {
 // bot of botten voor een punt op afstand f (0..1) langs een lid met twee delen (opper, onder) en een gewricht op fraction `joint`
 function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.2) {
   const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = clamp((f - (joint - width)) / (2 * width), 0, 1);
+  // de schouder: de bovenste ringen van een arm delen hun gewicht met de borst (vloeiende schoudergordel bij armzwaai en armen omhoog: de ringen bij de schouder volgen half de romp, geen harde knik of spleet)
+  if (ctx.shape && nameUp.startsWith('UpperArm') && f < SHOULDER_BLEND && t < 0.02) return [a, ctx.bone('Chest').i, Math.round(255 * 0.5 * (1 - f / SHOULDER_BLEND))];
   return t < 0.02 ? [a, -1, 0] : t > 0.98 ? [b, -1, 0] : [a, b, Math.round(t * 255)];
 }
 
@@ -327,18 +329,23 @@ function bandOn(B, sts, ease, F, y0, y1, color, lift = 0.004, n = null) {
 }
 
 // ------------------------------------------------------------------------------------------------ mouwen
+// de schouderkap (deltaspier) van de basislaag: stations en uitstulping, gedeeld met de mouwen
+const SHOULDER_BLEND = 0.12;
+const CAP_F = [0, 0.1];
+const capBump = (f) => 0.01 * Math.sin(Math.PI * clamp(f / 0.34, 0, 1));
 const SLEEVE_END = { geen: 0, kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 };
 function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
   const end = typeof p.sleeve === 'number' ? p.sleeve : SLEEVE_END[p.sleeve ?? 'lang'];
   if (!end) return;
   const cnt = Math.max(2, Math.round(end * (o.level ? 7 : 3.5)) + 1);
   for (const A of F.arms) {
-    const fs = Array.from({ length: cnt }, (_, k) => (end * k) / (cnt - 1));
+    let fs = Array.from({ length: cnt }, (_, k) => (end * k) / (cnt - 1));
+    if (ctx.shape) fs = [...new Set([...fs, ...CAP_F.filter((f) => f < end - 0.02)])].sort((a, b) => a - b);   // de ringen van de schouderkap van de basislaag: de mouw ligt er overal een ease buiten (anders prikt de huid door de mouw)
     const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
-    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : null, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
-    tube(B, rings);
+    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f) + (ctx.shape ? capBump(s.f) : 0)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : null, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
+    if (ctx.shape) tube(B, rings.slice().reverse(), null, { capTop: true }); else tube(B, rings);   // modulair: de mouw sluit bovenaan met een deksel (de schouderkap), anders zie je door de opening de huid van de basislaag
     // boord of manchet: een smalle ring met meer volume aan het einde
     if (p.cuff && o.level) {
       const h = Math.min(0.045, end * total * 0.4), f0 = Math.max(0, end - h / total), fs2 = [f0, end];
@@ -520,7 +527,8 @@ function skirtGarment(ctx, p, level) {
 // type: sneaker | leather | boot | cleat; p.shaft (m) = hoogte van de schacht boven de enkel; p.sole = zoolkleur; p.heel = extra hakhoogte (m)
 function shoeGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x23242a, type = p.type || 'sneaker';
-  const soleCol = p.sole ?? (type === 'sneaker' ? WHITE : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
+  const light = ((col >> 16) & 255) + ((col >> 8) & 255) + (col & 255) > 690;   // een witte schoen krijgt een grijze zool: anders is het een witte klomp zonder zool en zonder neus
+  const soleCol = p.sole ?? (type === 'sneaker' ? (light ? 0xa9adb5 : WHITE) : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
   const heel = p.heel ?? (type === 'leather' ? 0.014 : 0), n = o.level ? 8 : 6;
   for (const L of F.legs) {
     const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), o = []; for (let k = 0; k < a.length; k += 3 * st) o.push(a[k], a[k + 1], a[k + 2]); return o; };
@@ -528,7 +536,7 @@ function shoeGarment(ctx, p, level) {
     // de voet van deze kant: elk punt van het voetdeel hoort bij het dichtstbijzijnde punt dat aan een voetbot hangt (het pack deelt de botten niet netjes over de schoen)
     const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
     // een schoen is laag: de hoge enkel van het pack (boven 10 cm) hoort bij de schacht van een laars, niet bij zool en neus (anders staat er een punt op de hiel)
-    const top = type === 'boot' ? 9 : 0.105;
+    const top = type === 'boot' ? 0.12 : 0.105;
     for (let k = 0; k < all.length; k += 3) { const q = [all[k], all[k + 1], all[k + 2]]; if (q[1] <= top && nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
     if (fpts.length < 30) continue;
     // de lengteas in het grondvlak: het zwaartepunt naar de verste punt (teen), horizontaal
@@ -547,22 +555,48 @@ function shoeGarment(ctx, p, level) {
     const down = Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, dir = add(mul(u, Math.cos(t)), mul(v, Math.sin(t))); return -dir[1]; });
     const eases = (st) => Array.from({ length: n }, (_, i) => 0.018 + (down[i] > 0.55 ? soleH : down[i] > 0.2 ? soleH * 0.4 : 0) + (down[i] > 0.4 && st.f < 0.25 ? heel : 0));
     const cols = Array.from({ length: n }, (_, i) => (down[i] > 0.45 ? soleCol : col));
+    // hakken (kledingcatalogus.js): p.hak en p.plat in cm. De schil buigt om de bal (0,72 van de lengte): de hiel gaat omhoog, de enkel blijft staan; onder de hiel komt een hak
+    // (blok, naald of sleehak). p.open = de banden van een sandaal (delen van de lengte): de rest van de bovenkant is de huid van de voet (p.skin); hideSpec verbergt dan het lijf-voet.
+    const hak = (p.hak || 0) / 100, plat = (p.plat || 0) / 100, pd = lo + (hi - lo) * 0.72, th = hak > 0 ? Math.min(0.85, Math.asin(Math.min(0.95, Math.max(0, hak - plat) / Math.max(0.1, pd - lo)))) : 0;
+    const bend = (q) => {
+      if (!th && !plat) return q;
+      const d = (q[0] - cx) * ax[0] + (q[2] - cz) * ax[2] - pd, w = clamp(1 - (q[1] - ymin) / 0.16, 0, 1), a = th * w, dd = d < 0 ? d * (Math.cos(a) - 1) : 0;
+      return [q[0] + ax[0] * dd, q[1] + (d < 0 ? -d * Math.sin(a) : 0) + plat * w, q[2] + ax[2] * dd];
+    };
+    const skinCol = p.skin ?? 0xd9a47a, strap = (t) => !p.open || p.open.some(([a, b]) => t >= a && t <= b);   // p.open: [[van, tot]] als deel van de lengte (0 hiel, 1 teen)
     const bone = [fb.i, -1, 0];
     // gesloten, afgeronde teenkap en hiel (bug eigenaar: 'kappotte neus'): de laatste doorsnede krimpt in drie stappen naar een punt in plaats van met een vlakke wand te eindigen
     const roundEnd = (st, dir, steps) => steps.map(([sc, sh]) => ({ ...st, c: add(st.c, mul(ax, dir * sh)), r: st.r.map((x) => x * sc), f: dir > 0 ? 1 : 0 }));
     sts.push(...roundEnd(sts[sts.length - 1], 1, o.level ? [[0.88, 0.012], [0.62, 0.022], [0.3, 0.028]] : [[0.6, 0.018]]));
     sts.unshift(...roundEnd(sts[0], -1, o.level ? [[0.62, 0.016], [0.88, 0.008]] : [[0.7, 0.01]]).reverse());
-    const ringsF = sts.map((st) => ({ pts: ringPts(st, eases(st)).map((q) => [q[0], Math.max(0, q[1]), q[2]]), c: st.c, color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone }));
+    const ringsF = sts.map((st, k) => ({ pts: ringPts(st, eases(st)).map((q) => { const b = bend(q); return [b[0], Math.max(0, b[1]), b[2]]; }), c: bend(st.c), color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone,
+      flat: p.open ? cols.map((c, i) => (down[i] > 0.45 ? c : strap(k / (sts.length - 1)) ? col : skinCol)) : null }));
     tube(B, ringsF, null, { capTop: true, capBottom: true });
+    if (hak >= 0.02 || plat >= 0.01) {
+      const axs = [ax, [0, 1, 0], [-ax[2], 0, ax[0]]], hc = p.hakColor ?? shadeHex(col, 0.8), hw = p.wedge ? (pd - lo) * 0.5 : p.stiletto ? 0.008 : 0.016, wd = p.wedge ? 0.036 : p.stiletto ? 0.008 : 0.024;
+      const dh = lo + (p.wedge ? (pd - lo) * 0.5 : 0.026), hy = Math.max(0.004, hak / 2 + 0.002);
+      if (hak >= 0.02) box(B, [cx + ax[0] * dh, hy, cz + ax[2] * dh], [hw, hy, wd], axs, hc, bone);
+      if (plat >= 0.01) box(B, [cx + ax[0] * (pd + (hi - pd) * 0.45), plat / 2 + 0.002, cz + ax[2] * (pd + (hi - pd) * 0.45)], [(hi - pd) * 0.55, plat / 2, 0.04], axs, shadeHex(soleCol, 1.1), bone);
+    }
     // schacht (laars, wandelschoen): een koker om de enkel omhoog
     const shaft = p.shaft ?? (type === 'boot' ? 0.14 : 0);
     if (shaft > 0) {
-      const tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), f1 = 1, f0 = Math.max(0.55, 1 - shaft / tot);
-      const fs = o.level ? [f0, (f0 + 1) / 2, 1] : [f0, 1], stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
+      // de ringen van de schacht op hoogte (van net onder de enkel, in de schoen, tot de schachthoogte boven de zool): ze volgen het onderbeen van het knieskelet naar de enkel
+      const tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), joint = len(sub(L.path[1], L.path[0])) / tot, yK = L.path[1][1], yA = L.path[2][1];
+      const fAt = (y) => clamp(joint + (1 - joint) * ((yK - y) / (yK - yA)), joint + 0.05, 1.12);
+      const yTop = Math.min(yK - 0.05, yA + shaft), fs = (o.level ? [yA, yA + (yTop - yA) * 0.5, yTop] : [yA, yTop]).map(fAt), stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
       const lb = ctx.bone('LowerLeg' + L.sd).i;
-      const lr = stl.map((s, k) => ({ pts: ringPts(s, 0.014 + (k === stl.length - 1 ? 0 : 0.002)), c: s.c, color: col, bone: [lb, -1, 0] }));
+      const lr = stl.map((s, k) => ({ pts: ringPts(s, 0.03 - (k === 0 ? 0.008 : 0) + (k === stl.length - 1 ? 0 : 0.002)),   // buiten een broekspijp (recht 2 cm, wijd 4,5 cm tot de enkel): de laars hoort om de spijp
+   c: s.c, color: col, bone: [lb, -1, 0] }));
       tube(B, lr);
-      if (o.level) { const top = stl[0]; tube(B, [{ pts: ringPts(top, 0.014), c: top.c, color: shadeHex(col, 0.7), bone: [lb, -1, 0] }, { pts: ringPts({ ...top, c: [top.c[0], top.c[1] + 0.03, top.c[2]] }, 0.018), c: [top.c[0], top.c[1] + 0.03, top.c[2]], color: shadeHex(col, 0.7), bone: [lb, -1, 0] }].reverse()); }
+      if (o.level) { const top = stl[stl.length - 1]; tube(B, [{ pts: ringPts(top, 0.03), c: top.c, color: shadeHex(col, 0.7), bone: [lb, -1, 0] }, { pts: ringPts({ ...top, c: [top.c[0], top.c[1] + 0.025, top.c[2]] }, 0.036), c: [top.c[0], top.c[1] + 0.03, top.c[2]], color: shadeHex(col, 0.7), bone: [lb, -1, 0] }].reverse()); }
+    }
+    // de schoenopening (lage gesloten schoen): een gevoerde rand met een donkere binnenkant rond de enkel, zodat de schoen een voet en een opening heeft
+    if (o.level && shaft <= 0 && !p.open && type !== 'cleat') {
+      const yA = L.path[2][1], yK = L.path[1][1], tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), joint = len(sub(L.path[1], L.path[0])) / tot;
+      const fAt = (y) => clamp(joint + (1 - joint) * ((yK - y) / (yK - yA)), joint + 0.05, 1.12), stc = limbStations(ctx, F, L.path, [fAt(yA + 0.012), fAt(yA + 0.04)], o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.05 }), lb2 = ctx.bone('LowerLeg' + L.sd).i;
+      tube(B, [{ pts: ringPts(stc[0], 0.024), c: stc[0].c, color: col, bone: [lb2, -1, 0] }, { pts: ringPts(stc[1], 0.026), c: stc[1].c, color: shadeHex(col, 0.9), bone: [lb2, -1, 0] }]);
+      tube(B, [{ pts: ringPts(stc[1], 0.026), c: stc[1].c, color: shadeHex(col, 0.45), bone: [lb2, -1, 0] }, { pts: ringPts(stc[1], 0.012), c: stc[1].c, color: shadeHex(col, 0.45), bone: [lb2, -1, 0] }], (m, a) => sub(a, m));
     }
     // noppen onder de zool (voetbalschoen): kleine piramides
     if (type === 'cleat' && o.level) for (const [f, side] of [[0.18, -1], [0.18, 1], [0.5, -1], [0.5, 1], [0.8, -1], [0.8, 1]]) {
@@ -874,7 +908,7 @@ function baseBody(ctx, p, level) {
     const sl = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const mkR = (s, c, ease = -0.008) => ({ pts: ringPts(s, ease), c: s.c, color: c, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) });
     const list = [];
-    sl.forEach((s) => { const sleeve = child && s.f <= 0.36, delta = yoke ? 0.01 * Math.sin(Math.PI * clamp(s.f / 0.34, 0, 1)) : 0; list.push(mkR(s, sleeve ? shirt : skin, (yoke ? 0 : sleeve ? -0.004 : -0.01) + delta)); });
+    sl.forEach((s) => { const sleeve = child && s.f <= 0.36, delta = yoke ? capBump(s.f) : 0; list.push(mkR(s, sleeve ? shirt : skin, (yoke ? 0 : sleeve ? -0.004 : -0.01) + delta)); });
     tube(B, list, null, { skip: (k) => hide && hide.arm && sl[k].f >= 0.12 && sl[k + 1].f <= hide.arm && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // benen: van de heup tot de enkel; een boxer (man) of een korte broek (kind) tot f = 0,2 of 0,3
