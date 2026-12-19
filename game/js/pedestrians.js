@@ -35,6 +35,7 @@ import { sorryPlan, sorryReply } from './praatterug.js'; // golf4-g2: praten met
 import { noteMoney } from './finance.js';
 import { residentGreeting } from './residents.js'; // golf4-g2: een vaste bewoner groet met zijn naam, en met de jouwe als hij je kent
 import { noteBekend } from './bekendenlive.js';
+import { kennisReactie, kennisContext } from './kennissen.js'; // #1618
 import { displayName } from './speakers.js';
 import { NIGHTLIFE_SPOTS, readClock, nightlifeScale, dayGroupShare } from './dailyrhythm.js';
 import { venueTargets, groupSize, VENUE_MAX_M } from './venuelife.js'; // G44: volk bij open kroegen, snackbars en kerken
@@ -1024,7 +1025,8 @@ function residentGreetNow(p, world, pl) {
     if (!res) return null;
     const day = world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : -1;
     const gezien = noteBekend('bewoner', res.id, day);
-    line = residentGreeting(res, CHAR_NAME[pl.character] ? displayName(CHAR_NAME[pl.character]) : '', gezien, Math.random());
+    const spelerNaam = CHAR_NAME[pl.character] ? displayName(CHAR_NAME[pl.character]) : '';
+    line = kennisReactie(res, gezien, kennisContext(world, spelerNaam), Math.random(), residentGreeting(res, '', 0, 0).replace(/^Moi! [^.]*\. ?/, ''));   // #1618: standen en een reactie op jouw staat (kennissen.js)
   } catch (e) { devWarn('g2resident', e); }
   return line;
 }
