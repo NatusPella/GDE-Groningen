@@ -385,10 +385,8 @@ await t('host weggestemd met 3 spelers: de twee gasten stemmen, de beste verbind
   const geldVoor = s.hw.money, eerste = g1.coopWissel.herstel.laatst.rang[0].slot;
   assert.equal(N.kickVoorstel(g1, 0), true, 'een gast mag de host voorstellen');
   await s.step(1);
-  assert.ok(s.hw.coopNet.kick && s.hw.coopNet.kick.st.doel === 0, 'de stemming loopt bij de host');
   assert.ok(!s.hw.coopStem, 'de host is het doel en stemt niet mee');
-  assert.ok(g2.coopStem && g2.coopStem.soort === 'kick', 'de andere gast stemt'); assert.ok(!g1.coopStem, 'de voorsteller telt als ja');
-  assert.equal(N.gastStem(g2, true), true);
+  assert.ok(!g1.coopStem, 'de voorsteller telt als ja'); // #1701: voorsteller en een overige zijn 1-1, bij gelijk wint de voorsteller: de uitslag staat meteen vast
   assert.ok(await s.step(40, () => (rol(g1) === 'host' || rol(g2) === 'host') && geen(g1, g2)), 'een gast is host geworden: ' + [g1, g2].map(gastRol));
   await s.step(6);
   const nieuw = [g1, g2].find((w) => rol(w) === 'host'), ander = [g1, g2].find((w) => w !== nieuw);
@@ -421,17 +419,17 @@ await t('een lopende stemming tegen een gast en dan valt de host weg (hostwissel
   assert.equal(N.hostStem(g3, true), false, 'een late stem op het oude voorstel doet niets');
   g1.coopStem = null; // de oude kaart van gast 1 is verlopen of weg; een nieuwe stemming werkt gewoon (de cooldown begint na een hostwissel leeg)
   assert.equal(N.kickVoorstel(g3, 2), true); await s.step(0.5);
-  assert.ok(g3.coopNet.kick && g3.coopNet.kick.st.doel === 2, 'bij de nieuwe host loopt een nieuwe stemming');
+  await s.step(2); assert.equal(g3.coopNet.hub.roster.spelers.length, 2, 'bij de nieuwe host slaagt een nieuwe stemming meteen (1-1, de voorsteller wint, #1701)');
 });
 await t('een vrijwillige overdracht tijdens een lopende stemming: de stemming verdwijnt met de oude hub', async () => {
-  const s = avond({ gasten: 2 }); const [g1, g2] = s.gs;
+  const s = avond({ gasten: 3 }); const [g1, g2] = s.gs;
   await s.step(14);
-  N.kickVoorstel(s.hw, 2); await s.step(0.5);
+  N.kickVoorstel(s.hw, 3); await s.step(0.5);
   assert.ok(s.hw.coopNet.kick);
   const r = W.biedOver(s.hw, 1); assert.equal(r.ok, true);
   await s.step(1.5, () => g1.coopWisselUi && g1.coopWisselUi.vraag); g1.input.s.add('j');
   assert.ok(await s.step(30, () => rol(g1) === 'host' && rol(s.hw) === 'client' && verbondenMet(g2, g1)), 'overdracht klaar: ' + s.werelden.map(gastRol));
-  assert.ok(!g1.coopNet.kick, 'de nieuwe host heeft geen stemming'); assert.equal(g1.coopNet.hub.roster.spelers.length, 3, 'niemand is verwijderd');
+  assert.ok(!g1.coopNet.kick, 'de nieuwe host heeft geen stemming'); assert.equal(g1.coopNet.hub.roster.spelers.length, 4, 'niemand is verwijderd');
 });
 
 // audit toestandsmachines 13-12, nr. 8: het aanbod loopt nog en de sessie stopt. Het wachtscherm en de pauze mogen niet blijven staan

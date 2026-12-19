@@ -1373,12 +1373,13 @@
    "groep": "Wereld",
    "modules": [
     "multiplayerkick",
+    "stemregel",
     "jnvraag"
    ],
    "eigenaar": "gesynct",
-   "gast": "Elke speler kan een stemming starten om een ander te verwijderen; de anderen (niet het doel) stemmen J of N op dezelfde kaart als de tijdstemming. Strikte meerderheid van de overigen, de voorsteller telt als ja.",
+   "gast": "Elke speler kan een stemming starten om een ander te verwijderen; de anderen (niet het doel) stemmen J of N op dezelfde kaart als de tijdstemming. Meerderheid van de overigen, de voorsteller telt als ja en bij exact evenveel voor als tegen wint de voorsteller (#1701; stemregel.js geldt voor elke groepsstemming). Met twee spelers pas 60 s na de laatste stem, met melding aan de te kicken speler.",
    "beloning": "Geen; de verwijderde speler verliest niets en speelt weer zijn eigen spel.",
-   "wegval": "Een stemmer die wegvalt telt niet meer mee; valt de voorsteller of het doel weg, dan vervalt de stemming; hostwissel of stoppen laat de stemming vervallen; een stemming tegen de host is zelf een hostwissel (de cooldown begint dan leeg). Op een dedicated server stemmen alleen de gasten.",
+   "wegval": "Een stemmer die wegvalt telt niet meer mee; valt de voorsteller of het doel weg, dan vervalt de stemming; hostwissel of stoppen laat de stemming vervallen; een stemming tegen de host is zelf een hostwissel (de cooldown begint dan leeg); loopt er dan een wedstrijd of arenaronde, dan wacht de uitslag tot die voorbij is, zodat de deelnemers niets verliezen (#1607). Op een dedicated server stemmen alleen de gasten.",
    "test": [
     "scripts/multiplayerkick_test.mjs",
     "scripts/coop/kickstem_test.mjs",

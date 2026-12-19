@@ -1199,7 +1199,16 @@ function stemStart(world, soort, tekst, naAkkoord, naNee, opts = {}) {
   const n = world.coopNet; if (!n || n.role !== 'host') return false;
   if (n.stem || n.kick) { if (world.addMessage) world.addMessage(STEM_HOST.bezig, 3); return false; }
   const st = stemBegin((n.stemTeller = (n.stemTeller | 0) + 1), soort, tekst, verbondenGasten(n), undefined, opts);
-  if (st.uitslag === 'ja') { if (naAkkoord) naAkkoord(); return true; } // niemand meer te vragen
+  n.laatsteStemTijd = n.hubTijd || 0;
+  if (st.uitslag) { // niemand meer te vragen, of 1-1 en dan wint de voorsteller (#1701): de uitslag staat meteen vast
+    const ok = st.uitslag === 'ja', gasten = verbondenGasten(n), tekst = stemUitslagTekst(ok, st.reden, soort);
+    if (Number.isInteger(opts.vrager) && opts.vrager >= 1 && gasten.includes(opts.vrager)) { n.hub.announce(stemEvent(st, true), opts.vrager); n.hub.announce(stemUitslagEvent(st.id, ok, st.reden), opts.vrager); } // de gast die voorstelde hoort de uitslag en voert zijn eigen deel uit
+    if (gasten.length && world.addMessage) world.addMessage(tekst, 4);
+    if (gasten.length && world.coopMeld) for (const slot of gasten) if (slot !== opts.vrager) world.coopMeld(slot, tekst);
+    const f = ok ? naAkkoord : naNee;
+    if (f) { try { f(); } catch (e) { console.error('stem', e); } }
+    return true;
+  }
   n.stem = { st, ok: naAkkoord || null, nee: naNee || null };
   for (const slot of Object.keys(st.keuze).map(Number)) if (slot >= 1 && st.keuze[slot] === 'wacht') n.hub.announce(stemEvent(st), slot);
   if (Number.isInteger(opts.vrager) && opts.vrager >= 1) n.hub.announce(stemEvent(st, true), opts.vrager); // de voorsteller telt als ja en hoort alleen de uitslag
@@ -1226,7 +1235,7 @@ function stemTikHost(world, n, dt) {
   if (world.coopStem && world.coopStem.host) { const a = jnAntwoord(world, 'stem'); if (a) hostStem(world, a === 'j'); }
   stemTik(st, dt);
   if (!st.uitslag) return;
-  n.stem = null;
+  n.stem = null; n.laatsteStemTijd = n.hubTijd || 0;
   if (world.coopStem && world.coopStem.host) world.coopStem = null;
   const ok = st.uitslag === 'ja';
   for (const slot of nu) n.hub.announce(stemUitslagEvent(st.id, ok, st.reden), slot);
@@ -1236,7 +1245,7 @@ function stemTikHost(world, n, dt) {
   if (f) { try { f(); } catch (e) { console.error('stem', e); } }
 }
 // ---- kicken als stemming (#1569, ADR 0069): geen hostrecht. Elke speler kan een voorstel doen; de andere spelers (zonder het doel) stemmen J of N
-// (multiplayerkick.js), een strikte meerderheid beslist en de voorsteller telt als ja. Wie de sessie draait voert de uitslag alleen uit (removeGuest).
+// (multiplayerkick.js), een meerderheid beslist, bij gelijk wint de voorsteller (#1701), en de voorsteller telt als ja. Wie de sessie draait voert de uitslag alleen uit (removeGuest).
 // De kiezers: de speler op plek 0 (als er een speler is; niet op een dedicated server) en alle verbonden gasten.
 const tokenVan = (n, slot) => { const s = n.hub && n.hub.sessions.get(slot), t = s && s.guest && s.guest.token; return t ? String(t) : ''; };
 // Een token telt hooguit één keer als kiezer: wie meerdere verbindingen met hetzelfde token opent, heeft nog steeds één stem (audit 13-12).
@@ -1251,14 +1260,16 @@ function kickSleutel(n, slot) { // de afkoeling hoort bij het token én bij de p
   return [...(t ? ['t' + t] : []), 's' + slot];
 }
 // seconden dat elke speler in de sessie zit (de klok loopt op de host; plek 0 vanaf het begin)
-const kickSinds = (n) => { const o = {}, nu = n.hubTijd || 0; o[0] = nu; for (const [s, t] of Object.entries(n.sindsTijd || {})) o[s] = nu - t; return o; };
+const stemSindsLaatste = (n) => (n.hubTijd || 0) - (n.laatsteStemTijd || 0); // seconden sinds de laatste stem (een sessie telt vanaf het begin; #1701)
 export function kickVoorstelHost(world, voorsteller, doel) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !n.hub) return { ok: false, tekst: KICK_TEKST.alleen };
   if (!n.kickStaat) n.kickStaat = maakKickStaat();
   const kiezers = kickKiezers(n), sleutel = kickSleutel(n, voorsteller);
-  const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick), sinds: kickSinds(n) });
+  const mag = kickMag({ staat: n.kickStaat, sleutel, voorsteller, doel, spelers: kiezers, bezig: !!(n.stem || n.kick), stemSinds: stemSindsLaatste(n) });
   if (!mag.ok) return mag;
   kickNoteer(n.kickStaat, sleutel); // ook een voorstel dat niet slaagt telt voor de cooldown
+  n.laatsteStemTijd = n.hubTijd || 0;
+  if (kiezers.length < 3 && doel !== voorsteller) { const dm = KICK_TEKST.doelTwee(gastNaam(world, voorsteller)); if (doel >= 1) { if (world.coopMeld) world.coopMeld(doel, dm); } else if (world.addMessage) world.addMessage(dm, 8); } // twee spelers: de te kicken speler hoort het meteen (#1701)
   const naam = gastNaam(world, doel), vNaam = gastNaam(world, voorsteller);
   const st = kickBegin({ id: (n.stemTeller = (n.stemTeller | 0) + 1), doel, voorsteller, kiezers, naam });
   n.kick = { st, naam, vNaam };
@@ -1273,14 +1284,21 @@ export function kickVoorstelHost(world, voorsteller, doel) {
   if (st.uitslag) kickKlaar(world, n);
   return { ok: true };
 }
+// een race, wedstrijd, score of arenaronde loopt bij wie de sessie draait en gaat niet mee in een overname (zelfde regel als bij overdragen)
+function wedstrijdBezig(world, n) { const W = n.wed; return !!((W && (W.r || W.sc || W.lv)) || arenaLoopt(world)); }
+function kickMeldUitslag(world, n, id, doel, ok, reden, naam) {
+  for (const slot of kickKiezers(n)) if (slot >= 1 && slot !== doel) n.hub.announce(stemUitslagEvent(id, ok, reden), slot);
+  if (world.addMessage) world.addMessage(kickUitslagTekst(ok, reden, naam), 5);
+}
 function kickKlaar(world, n) {
   const k = n.kick; if (!k) return;
+  n.laatsteStemTijd = n.hubTijd || 0;
   const st = k.st, ok = st.uitslag === 'ja';
   n.kick = null;
   if (world.coopStem && world.coopStem.host && world.coopStem.id === st.id) world.coopStem = null;
   const reden = st.uitslag === 'vervallen' ? 'vervallen' : st.reden === 'geen antwoord' ? 'geen antwoord' : '';
-  for (const slot of kickKiezers(n)) if (slot >= 1 && slot !== st.doel) n.hub.announce(stemUitslagEvent(st.id, ok, reden), slot);
-  if (world.addMessage) world.addMessage(kickUitslagTekst(ok, reden, k.naam), 5);
+  if (ok && st.doel === 0 && wedstrijdBezig(world, n)) { n.hostWegWacht = { id: st.id, naam: k.naam }; if (world.addMessage) world.addMessage(KICK_TEKST.wegHostWacht, 8); return; } // een wedstrijd draagt een overname niet mee: de uitslag gaat pas naar de gasten als hij voorbij is, zodat de deelnemers niets verliezen (#1607)
+  kickMeldUitslag(world, n, st.id, st.doel, ok, reden, k.naam);
   if (ok && st.doel === 0) { // de host zelf is weggestemd: de gasten starten de overname (hostWeggestemd), daarna stopt zijn hub en speelt hij weer solo in zijn eigen spel (geld en voortgang blijven)
     if (world.addMessage) world.addMessage(KICK_TEKST.wegHost, 8);
     n.stopOver = 1.5; // de uitslag gaat eerst naar de gasten (zoals bij laden)
@@ -1534,6 +1552,7 @@ export function tickCoopNet(world, dt) {
   // Alleen de hub, de kloktellers en de eigen spelerslijst blijven bij; de rest van de
   // hostlus (foci, figuren, hostView, scene- en missieberichten) komt pas als er een
   // gast is. Zo kost Alleen spelen geen netwerk- of snapshotwerk per frame.
+  if (n.hostWegWacht && !wedstrijdBezig(world, n)) { const hw = n.hostWegWacht; n.hostWegWacht = null; kickMeldUitslag(world, n, hw.id, 0, true, '', hw.naam); if (world.addMessage) world.addMessage(KICK_TEKST.wegHost, 8); n.stopOver = 1.5; } // de uitgestelde uitslag tegen de host, nu de wedstrijd voorbij is (#1607)
   if (n.stopOver > 0 && (n.stopOver -= dt) <= 0) { n.stopOver = 0; stopCoopNet(world); return; } // laden of een weggestemde host (#1569; ook als de gasten al weg zijn): de uitslag is eerst naar de gasten gegaan
   if (!n.hub.roster.spelers.some((x) => x.slot >= 1)) {
     // audit toestandsmachines 13-12, nr. 3: de laatste gast vertrok midden in een stemming. Zonder deze tik bleef de stemming voorgoed staan
@@ -1827,7 +1846,7 @@ export function handleEvent(world, body, van = 0) {
         if (!hostWeggestemd(world)) { if (world.addMessage) world.addMessage(KICK_TEKST.hostWeg + ' Er is geen opvolger bereikbaar: de sessie stopt en je speelt weer in je eigen spel.', 6); stopCoopNet(world); }
         return true;
       }
-      if (u.ok && wat === 'cheats') world.coopCheatsOk = true; // eenstemmig ja: cheats aan voor iedereen in deze sessie
+      if (u.ok && wat === 'cheats') world.coopCheatsOk = true; // de groep stemde ja (meerderheid, bij gelijk de voorsteller): cheats aan voor iedereen in deze sessie
       if (world.addMessage) world.addMessage(stemUitslagTekst(u.ok, u.reden, wat), 4);
       if (v) { world.coopVerzoek = null; const f = u.ok ? v.ok : v.nee; if (f) { try { f(); } catch (e) { console.error('stemverzoek', e); } } } // mijn voorstel: nu uitvoeren (of loslaten)
       return true;

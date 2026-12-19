@@ -33,7 +33,7 @@ function sessie(gasten = 1) {
 
 const tijd = (w) => w.clock;
 
-t('een gast stelt slapen voor: de host legt het de groep voor, de voorsteller telt als ja en de klok verspringt bij een eenstemmig ja', () => {
+t('een gast stelt slapen voor: de host legt het de groep voor, de voorsteller telt als ja en de klok verspringt zodra twee van de drie ja zeggen (#1701)', () => {
   const s = sessie(2); s.step(1);
   s.hw.clock = 22;
   let klaar = false;
@@ -45,8 +45,7 @@ t('een gast stelt slapen voor: de host legt het de groep voor, de voorsteller te
   assert.equal(st.keuze[0], 'wacht', 'de opener stemt ook mee, hij is niet de baas');
   assert.ok(s.gs[1].gw.coopStem, 'de andere gast ziet de vraag');
   assert.equal(s.gs[0].gw.coopStem, null, 'de voorsteller krijgt geen vraag');
-  assert.equal(N.gastStem(s.gs[1].gw, true), true);
-  assert.equal(N.hostStem(s.hw, true), true, 'de opener stemt ja');
+  assert.equal(N.gastStem(s.gs[1].gw, true), true, 'de voorsteller en de andere gast: twee van drie');
   s.step(0.5);
   assert.equal(tijd(s.hw), 7.5, 'de klok van de wereld verspringt');
   assert.equal(klaar, true, 'de voorsteller voert zijn eigen deel uit');
@@ -56,9 +55,9 @@ t('een nee of geen antwoord laat de klok staan en loslaten roept naNee', () => {
   let nee = false;
   G.groepAkkoord(s.gs[0].gw, 'slapen', null, () => assert.fail('geen akkoord'), () => { nee = true; }, { uur: 7.5 });
   s.step(0.3);
-  N.gastStem(s.gs[1].gw, false); N.hostStem(s.hw, true);
+  N.gastStem(s.gs[1].gw, false); N.hostStem(s.hw, false);
   s.step(0.5);
-  assert.equal(tijd(s.hw), 22); assert.equal(nee, true);
+  assert.equal(tijd(s.hw), 22); assert.equal(nee, true, 'twee nee tegen de voorsteller');
   const s2 = sessie(2); s2.step(1); s2.hw.clock = 22;
   G.groepAkkoord(s2.gs[0].gw, 'slapen', null, () => assert.fail('geen akkoord'), null, { uur: 7.5 });
   s2.step(G.STEM_SEC + 1);
@@ -78,30 +77,29 @@ t('wie in een scène zit of laadt telt niet mee', () => {
   s2.step(0.3); N.gastStem(s2.gs[1].gw, true); s2.step(0.5);
   assert.equal(tijd(s2.hw), 8, 'ook de opener telt niet mee als hij in een scène zit');
 });
-t('cheats aan vraagt een eenstemmig ja en geldt dan voor iedereen', () => {
+t('cheats aan vraagt een meerderheid (bij gelijk de voorsteller) en geldt dan voor iedereen', () => {
   const s = sessie(2); s.step(1);
   assert.equal(G.cheatsUit(s.hw), true); assert.equal(G.cheatsUit(s.gs[0].gw), true);
   G.groepAkkoord(s.gs[0].gw, 'cheats', null, () => {});
   s.step(0.3);
-  N.gastStem(s.gs[1].gw, true); N.hostStem(s.hw, false); s.step(0.5);
-  assert.equal(G.cheatsUit(s.hw), true, 'een nee: cheats blijven uit');
+  N.gastStem(s.gs[1].gw, false); N.hostStem(s.hw, false); s.step(0.5);
+  assert.equal(G.cheatsUit(s.hw), true, 'twee nee: cheats blijven uit');
   G.groepAkkoord(s.gs[0].gw, 'cheats', null, () => {});
   s.step(0.3);
-  N.gastStem(s.gs[1].gw, true); N.hostStem(s.hw, true); s.step(0.6);
-  assert.equal(G.cheatsUit(s.hw), false, 'iedereen ja: cheats aan');
+  N.gastStem(s.gs[1].gw, true); s.step(0.6);
+  assert.equal(G.cheatsUit(s.hw), false, 'twee van drie ja: cheats aan');
   assert.equal(G.cheatsUit(s.gs[0].gw), false, 'ook bij de gast die het voorstelde'); assert.equal(G.cheatsUit(s.gs[1].gw), false, 'en bij de anderen');
 });
 t('een ander spel laden is een voorstel: bij ja stopt de sessie voor iedereen, de voorsteller laadt daarna zelf', () => {
   const s = sessie(1); s.step(1);
   let laad = false;
   G.groepAkkoord(s.gs[0].gw, 'laden', null, () => { laad = true; });
-  s.step(0.3);
-  assert.ok(s.hw.coopNet.stem && s.hw.coopNet.stem.st.soort === 'laden');
-  N.hostStem(s.hw, true); s.step(3);
+  s.step(3); // #1701: twee spelers, 1-1: bij gelijk wint de voorsteller, er is geen stemvraag meer
+  assert.ok(!s.hw.coopNet || !s.hw.coopNet.stem);
   assert.equal(laad, true, 'de voorsteller mag nu laden'); assert.equal(s.hw.coopNet, null, 'de sessie is gestopt');
 });
 t('de opener doet een voorstel op dezelfde manier als een gast: de anderen stemmen', () => {
-  const s = sessie(1); s.step(1);
+  const s = sessie(2); s.step(1);
   let klaar = false;
   assert.equal(G.groepAkkoord(s.hw, 'onderduiken', null, () => { klaar = true; }), true);
   s.step(0.3); assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag');
@@ -122,12 +120,12 @@ t('achterwaarts compatibel: een nieuwe soort gaat als oude soort over de draad, 
   assert.equal(G.leesStemEvent({ k: 'stem', id: 3, soort: 'moeilijkheid', wat: 'slapen', tekst: 't' }).soort, 'moeilijkheid', 'een wat dat niet bij de draadsoort hoort wordt genegeerd');
 });
 t('een filmpje overslaan voor iedereen is een voorstel van elke speler (#1565): de gast stelt voor, de host stemt mee, bij nee loopt het door', () => {
-  const s = sessie(1); s.step(1);
+  const s = sessie(2); s.step(1);
   assert.equal(G.groepAkkoord(s.gs[0].gw, 'overslaan', null, () => {}), true);
   s.step(0.3);
   assert.ok(s.hw.coopNet.stem && s.hw.coopNet.stem.st.soort === 'overslaan', 'de host legt het voor');
   assert.match(s.hw.coopStem.tekst, /filmpje overslaan/);
-  N.hostStem(s.hw, false); s.step(0.6);
+  N.hostStem(s.hw, false); N.gastStem(s.gs[1].gw, false); s.step(0.6);
   assert.equal(s.hw.coopNet.stem, null, 'de stemming is klaar');
   assert.match(s.gs[0].gw.messages.join(' | '), /filmpje loopt door/, 'bij nee hoort de voorsteller dat het doorloopt');
   // en de host stelt zelf voor: de gast stemt
@@ -135,7 +133,7 @@ t('een filmpje overslaan voor iedereen is een voorstel van elke speler (#1565): 
   assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag van de host');
 });
 t('overslaan: bij ja gaat de stemming door zonder fout, en de bedrading staat er (gast O, host en gast Spatie vasthouden, uitslag bij ja)', () => {
-  const s = sessie(1); s.step(1);
+  const s = sessie(2); s.step(1);
   assert.equal(G.groepAkkoord(s.gs[0].gw, 'overslaan', null, () => {}), true);
   s.step(0.3);
   N.hostStem(s.hw, true); s.step(0.6);
@@ -188,12 +186,12 @@ t('de beloningskaart van een gast: zijn eigen bedrag, de namen gecontroleerd, de
   assert.equal(N.handleEvent(s.hw, { k: 'beloningkaart', titel: 'x', namen: [], basis: 1 }, 1), false, 'een host luistert hier niet naar');
 });
 t('een verhaalstap overslaan is een voorstel van elke speler (besluit 11): de gast stelt voor, de host stemt mee, het filmpje blijft apart', () => {
-  const s = sessie(1); s.step(1);
+  const s = sessie(2); s.step(1);
   assert.equal(G.groepAkkoord(s.gs[0].gw, 'verhaalstap', null, () => {}), true);
   s.step(0.3);
   assert.ok(s.hw.coopNet.stem && s.hw.coopNet.stem.st.soort === 'verhaalstap', 'de host legt het voor, het is geen hostrecht');
   assert.match(s.hw.coopStem.tekst, /verhaalstap overslaan/);
-  N.hostStem(s.hw, false); s.step(0.6);
+  N.hostStem(s.hw, false); N.gastStem(s.gs[1].gw, false); s.step(0.6);
   assert.match(s.gs[0].gw.messages.join(' | '), /verhaalstap loopt door/, 'bij nee hoort de voorsteller dat het doorloopt');
   G.groepAkkoord(s.hw, 'verhaalstap', null, () => {}); s.step(0.3);
   assert.ok(s.gs[0].gw.coopStem, 'de gast ziet de vraag van de host');

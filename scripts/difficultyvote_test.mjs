@@ -72,10 +72,10 @@ ok(!V.touchesWorld(null) && !V.touchesWorld({ type: 'onzin' }), 'onbekende wijzi
 {
   const st = G.stemBegin(1, 'moeilijkheid', 'x', [1, 2], 10, { metOpener: true, vrager: 1 });
   ok(st.keuze[0] === 'wacht' && st.keuze[1] === 'ja' && st.keuze[2] === 'wacht' && !st.uitslag, 'opener en andere gast moeten nog antwoorden', st.keuze);
-  G.stemAntwoord(st, 2, true);
-  ok(!st.uitslag, 'zonder de opener is het nog niet rond');
+  G.stemAntwoord(st, 2, false);
+  ok(!st.uitslag, 'een nee en een ja zonder de opener is nog niet rond');
   G.stemAntwoord(st, 0, false);
-  ok(st.uitslag === 'nee', 'een nee van de opener is nee');
+  ok(st.uitslag === 'nee', 'twee nee tegen de voorsteller (#1701) is nee');
   const alleen = G.stemBegin(2, 'moeilijkheid', 'x', [1], 10, { metOpener: true, vrager: 1 });
   G.stemAntwoord(alleen, 0, true);
   ok(alleen.uitslag === 'ja', 'met z\'n tweeën: ja van de opener is akkoord');

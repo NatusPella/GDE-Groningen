@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as K from '../game/js/multiplayerkick.js';
+import * as S from '../game/js/stemregel.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; };
@@ -18,11 +19,10 @@ t('twee spelers: de voorsteller beslist alleen (de ander is het doel en stemt ni
   const st = begin([0, 1], 0, 1);
   assert.equal(st.uitslag, 'ja'); assert.deepEqual(Object.keys(st.keuze), ['0']);
 });
-t('drie spelers: de voorsteller telt als ja en de derde moet instemmen (twee van twee)', () => {
+t('drie spelers (#1701): de voorsteller en een overige zijn 1-1 en bij exact evenveel wint de voorsteller; een nee verandert dat niet', () => {
   const st = begin([0, 1, 2], 0, 2);
-  assert.equal(st.uitslag, null); assert.deepEqual(K.kickWachtOp(st), [1]);
-  assert.equal(K.kickAntwoord(st, 1, true), true); assert.equal(st.uitslag, 'ja');
-  const nee = begin([0, 1, 2], 0, 2); K.kickAntwoord(nee, 1, false); assert.equal(nee.uitslag, 'nee');
+  assert.equal(st.uitslag, 'ja', 'bij gelijk wint de voorsteller, ook zonder dat de ander antwoordt');
+  assert.equal(K.kickAntwoord(st, 1, false), false, 'de uitslag staat al vast');
 });
 t('vier spelers: twee van de drie overigen; een nee alleen is niet genoeg', () => {
   const st = begin([0, 1, 2, 3], 1, 3);
@@ -31,21 +31,21 @@ t('vier spelers: twee van de drie overigen; een nee alleen is niet genoeg', () =
   const st2 = begin([0, 1, 2, 3], 1, 3); K.kickAntwoord(st2, 0, false); K.kickAntwoord(st2, 2, false); assert.equal(st2.uitslag, 'nee');
 });
 t('het doel stemt niet mee, ook niet als hij een antwoord stuurt', () => {
-  const st = begin([0, 1, 2], 0, 2);
-  assert.equal(K.kickAntwoord(st, 2, false), false); assert.ok(!(2 in st.keuze)); assert.equal(st.uitslag, null);
+  const st = begin([0, 1, 2, 3], 0, 3);
+  assert.equal(K.kickAntwoord(st, 3, false), false); assert.ok(!(3 in st.keuze)); assert.equal(st.uitslag, null);
 });
 t('geen antwoord is nee; wat er is telt mee voor een meerderheid op het einde', () => {
   const st = begin([0, 1, 2, 3], 0, 3);
   assert.equal(K.kickTik(st, 9), null); assert.equal(K.kickTik(st, 2), 'nee'); assert.equal(st.reden, 'geen antwoord');
 });
 t('een stemmer valt weg: hij telt niet meer mee in de noemer', () => {
-  const st = begin([0, 1, 2, 3], 0, 3); // 0 ja, 1 en 2 wachten: nog twee ja nodig... eigenlijk een van de twee
-  K.kickVerval(st, 2); assert.equal(st.uitslag, null); assert.equal(K.kickTelling(st).totaal, 2);
-  K.kickAntwoord(st, 1, true); assert.equal(st.uitslag, 'ja');
+  const st = begin([0, 1, 2, 3], 0, 3); // 0 ja, 1 en 2 wachten: twee van de drie nodig
+  assert.equal(st.uitslag, null); K.kickVerval(st, 2); assert.equal(K.kickTelling(st).totaal, 2);
+  assert.equal(st.uitslag, 'ja', 'nog 1-1 en de voorsteller wint (#1701)');
   const alleen = begin([0, 1, 2], 0, 2); K.kickVerval(alleen, 1); assert.equal(alleen.uitslag, 'ja', 'wie overblijft is de voorsteller: een meerderheid van een');
 });
 t('de voorgestelde speler valt weg: het voorstel vervalt, er verandert niets', () => {
-  const st = begin([0, 1, 2], 0, 2); K.kickVerval(st, 2);
+  const st = begin([0, 1, 2, 3], 0, 3); K.kickVerval(st, 3);
   assert.equal(st.uitslag, 'vervallen'); assert.equal(st.reden, 'doel weg');
 });
 t('de voorsteller valt weg: het voorstel vervalt', () => {
@@ -94,16 +94,17 @@ t('teksten: Nederlands, geen markup, korte naam', () => {
   for (const v of Object.values(K.KICK_TEKST)) if (typeof v === 'string') assert.doesNotMatch(v, /\bhost\b.*\bmag\b|alleen de host/i);
 });
 
-// audit 13-12: verblijfstijd bij twee spelers, afkoeling op token én plek, en opruimen van oude afkoelingen
-t('kickMag: bij twee spelers pas na KICK_MIN_VERBLIJF_S van beiden; bij drie meteen', () => {
+// #1701: bij twee spelers pas een minuut na de laatste stem, afkoeling op token én plek, en opruimen van oude afkoelingen
+t('kickMag: bij twee spelers pas KICK_TWEE_WACHT_S (60 s) na de laatste stem; bij drie meteen', () => {
   const staat = K.maakKickStaat();
-  const jong = { 0: 600, 1: 30 }, rijp = { 0: 600, 1: 300 };
-  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: jong }).reden, 'weinig');
-  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 0, doel: 1, spelers: [0, 1], sinds: jong }).reden, 'weinig', 'ook andersom');
-  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: rijp }).ok, true);
-  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1, 2], sinds: { 0: 5, 1: 5, 2: 5 } }).ok, true, 'drie spelers: geen verblijfstijd nodig');
-  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1] }).ok, true, 'zonder sinds geldt de regel niet (oude aanroepen)');
-  assert.match(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: jong }).tekst, /twee minuten/);
+  assert.equal(K.KICK_TWEE_WACHT_S, 60);
+  const r = K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], stemSinds: 20 });
+  assert.equal(r.reden, 'wacht'); assert.equal(r.rest, 40); assert.match(r.tekst, /Nog 40 seconden/);
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 0, doel: 1, spelers: [0, 1], stemSinds: 0 }).reden, 'wacht', 'ook andersom');
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], stemSinds: 60 }).ok, true);
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1, 2], stemSinds: 5 }).ok, true, 'drie spelers: geen wachttijd');
+  assert.equal(K.kickMag({ staat, sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1] }).ok, true, 'zonder stemSinds geldt de regel niet (oude aanroepen)');
+  assert.match(K.KICK_TEKST.doelTwee('Tessa'), /Tessa stelt voor je uit de sessie te zetten.*Je verliest niets/);
 });
 t('kickNoteer en kickMag met een lijst sleutels: token en plek; oude afkoelingen vallen weg', () => {
   const staat = K.maakKickStaat(), nu = 1_000_000;
@@ -116,14 +117,29 @@ t('kickNoteer en kickMag met een lijst sleutels: token en plek; oude afkoelingen
 });
 t('besluit 9 (#1607): een afwezige host heeft geen eigen kickregel, de stemming is dezelfde', () => {
   // de host (plek 0) is een speler als ieder ander: dezelfde grens op spelers en verblijf, dezelfde meerderheid
-  const jong = { 0: 30, 1: 30 }, oud = { 0: 200, 1: 200 };
-  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: jong }).reden, 'weinig');
-  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], sinds: oud }).ok, true, 'beiden langer dan twee minuten');
-  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1, 2], sinds: jong }).ok, true, 'minimaal drie spelers');
+  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], stemSinds: 30 }).reden, 'wacht');
+  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1], stemSinds: 200 }).ok, true, 'een minuut na de laatste stem');
+  assert.equal(K.kickMag({ staat: K.maakKickStaat(), sleutel: 'a', voorsteller: 1, doel: 0, spelers: [0, 1, 2], stemSinds: 30 }).ok, true, 'minimaal drie spelers');
   // een host die in een scene zit (kickAfwezig) telt niet mee, precies als elke andere kiezer
   const st = begin([0, 1, 2, 3], 1, 3); assert.equal(K.kickAfwezig(st, 0), true); K.kickAntwoord(st, 2, true); assert.equal(st.uitslag, 'ja');
   // geen aparte hostregel in de pure module
   const src = fs.readFileSync(new URL('../game/js/multiplayerkick.js', import.meta.url), 'utf8');
   assert.ok(!/hostAfwezig|afwezigeHost|kickHostAfwezig/i.test(src), 'geen aparte regel voor een afwezige host');
+});
+// #1701: de ene telregel, per soort stemming een tabel: bij exact evenveel voor als tegen wint de voorsteller
+t('stemregel: tabel (ja, nee, wacht) naar vroege uitslag en eindstand', () => {
+  const tabel = [ // ja nee wacht vroeg eind
+    [1, 0, 0, 'ja', 'ja'], [1, 1, 0, 'ja', 'ja'], [1, 2, 0, 'nee', 'nee'], [2, 1, 0, 'ja', 'ja'],
+    [1, 0, 1, 'ja', 'ja'], [1, 0, 2, null, 'nee'], [1, 1, 1, null, 'nee'], [2, 1, 1, 'ja', 'ja'], [1, 3, 0, 'nee', 'nee'], [2, 2, 0, 'ja', 'ja'],
+  ];
+  for (const [ja, nee, wacht, vroeg, eind] of tabel) {
+    assert.equal(S.stemBeslist(ja, nee, wacht), vroeg, `vroeg ${ja}-${nee}-${wacht}`);
+    assert.equal(S.stemEind(ja, nee, wacht), eind, `eind ${ja}-${nee}-${wacht}`);
+  }
+  assert.equal(S.stemBeslist(0, 0, 0), null); assert.equal(S.stemEind(0, 0, 0), 'nee');
+});
+t('stemregel gebruikt de kickstem: bij 1-1 wint de voorsteller, bij een nee van twee van drie niet', () => {
+  assert.equal(begin([0, 1], 0, 1).uitslag, 'ja'); assert.equal(begin([0, 1, 2], 1, 2).uitslag, 'ja');
+  const st = begin([0, 1, 2, 3], 1, 3); K.kickAntwoord(st, 0, false); K.kickAntwoord(st, 2, false); assert.equal(st.uitslag, 'nee');
 });
 console.log(`multiplayerkick_test: ${n}/${n} ok`);

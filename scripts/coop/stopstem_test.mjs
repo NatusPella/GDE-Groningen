@@ -1,5 +1,5 @@
 // Samen spelen, geen host-only (#1603 punt 27, ADR 0069): "Iedereen stoppen" volgt voor iedereen dezelfde regel.
-// Met medespelers in een lopend spel is het een voorstel aan de groep (J of N, iedereen moet akkoord zijn); wie het spel
+// Met medespelers in een lopend spel is het een voorstel aan de groep (J of N, een meerderheid beslist, bij gelijk wint de voorsteller); wie het spel
 // opende stemt mee als een gast het voorstelt en legt het zelf voor als hij het wil, zonder medespelers stopt het meteen.
 //   node scripts/coop/stopstem_test.mjs
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ function sessie(gasten) {
   return { hw, gs, step };
 }
 
-t('de opener legt Iedereen stoppen voor: een nee van een gast laat het spel doorgaan', () => {
+t('de opener legt Iedereen stoppen voor: twee nee-stemmen van drie laten het spel doorgaan (#1701)', () => {
   setGate(false);
   const s = sessie(2); s.step(1);
   assert.equal(N.stopIedereenVoorstel(s.hw), 'voorgesteld');
@@ -38,9 +38,21 @@ t('de opener legt Iedereen stoppen voor: een nee van een gast laat het spel door
   assert.ok(s.gs[0].gw.coopStem && s.gs[1].gw.coopStem, 'beide gasten krijgen de vraag');
   assert.ok(!s.hw.coopStem, 'wie het voorstelt telt als ja en krijgt geen vraag');
   assert.equal(N.stopIedereenVoorstel(s.hw), 'bezig', 'een tweede voorstel tijdens de stemming kan niet');
+  N.gastStem(s.gs[0].gw, false); N.gastStem(s.gs[1].gw, false);
+  s.step(0.5);
+  assert.ok(s.hw.coopNet && s.gs[0].gw.coopNet && s.gs[1].gw.coopNet, 'de meerderheid zei nee: niemand wordt gestopt');
+});
+t('de opener legt het voor: een ja en een nee is twee tegen een, het spel stopt voor iedereen (#1701)', () => {
+  const s = sessie(2); s.step(1);
+  N.stopIedereenVoorstel(s.hw); s.step(0.3);
   N.gastStem(s.gs[0].gw, true); N.gastStem(s.gs[1].gw, false);
   s.step(0.5);
-  assert.ok(s.hw.coopNet && s.gs[0].gw.coopNet && s.gs[1].gw.coopNet, 'niet iedereen akkoord: niemand wordt gestopt');
+  assert.equal(s.hw.coopNet, null); assert.equal(s.gs[0].gw.coopNet, null);
+});
+t('twee spelers, de opener legt het voor: bij 1-1 wint de voorsteller, de gast hoeft niet te antwoorden (#1701)', () => {
+  const s = sessie(1); s.step(1);
+  N.stopIedereenVoorstel(s.hw); s.step(0.5);
+  assert.equal(s.hw.coopNet, null, 'gelijk is de voorsteller');
 });
 t('de opener legt het voor en iedereen is akkoord: iedereen speelt weer zijn eigen spel', () => {
   const s = sessie(2); s.step(1);
@@ -55,7 +67,7 @@ t('zonder medespelers stopt het meteen: er is niemand om te vragen', () => {
   assert.equal(N.stopIedereenVoorstel(s.hw), 'gestopt');
   assert.equal(s.hw.coopNet, null);
 });
-t('een gast stelt het voor: de opener stemt mee en kan het tegenhouden', () => {
+t('een gast stelt het voor: de opener stemt mee en kan het met de andere gast tegenhouden', () => {
   const s = sessie(2); s.step(1);
   assert.equal(N.stopIedereenVoorstel(s.gs[0].gw), 'voorgesteld');
   s.step(0.3);
@@ -63,9 +75,9 @@ t('een gast stelt het voor: de opener stemt mee en kan het tegenhouden', () => {
   assert.equal(st.soort, 'stoppen'); assert.equal(st.keuze[1], 'ja', 'de voorsteller telt als ja');
   assert.ok(s.hw.coopStem && s.hw.coopStem.host, 'de opener krijgt zelf de vraag');
   assert.ok(s.gs[1].gw.coopStem, 'de andere gast krijgt de vraag');
-  N.gastStem(s.gs[1].gw, true);
+  N.gastStem(s.gs[1].gw, false);
   s.step(0.5);
-  assert.ok(s.hw.coopNet, 'zonder het ja van de opener stopt er niets');
+  assert.ok(s.hw.coopNet, 'een nee van twee is nog 1-1 met een wachtende: de uitslag staat nog niet vast');
   N.hostStem(s.hw, false);
   s.step(0.5);
   assert.ok(s.hw.coopNet && s.gs[0].gw.coopNet, 'de opener zei nee: het spel gaat door');

@@ -2339,7 +2339,7 @@ function runAction(a) {
       else status(COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.');
     };
     // wie het laden de sessie voor iedereen laat stoppen, stelt het eerst voor: een gezamenlijke keuze (24-11); een gast verlaat alleen zelf de sessie
-    if (world.coopRole === 'host' && meerSpelers(world)) groepAkkoord(world, 'laden', null, doe, () => status('Niet iedereen is akkoord; er wordt niets geladen.'));
+    if (world.coopRole === 'host' && meerSpelers(world)) groepAkkoord(world, 'laden', null, doe, () => status('De groep is het niet eens; er wordt niets geladen.'));
     else doe();
   } else if (a === 'coop-load-voorstel') {
     // #1566: elke speler kan het laden voorstellen, niet alleen wie het spel opende; dezelfde stemming (J of N, 20 s). Zonder sessie met anderen: gewoon laden.
@@ -2349,7 +2349,7 @@ function runAction(a) {
       if (res.ok) setOpen(false);
       else status(COOP_LOAD_FAIL[res.reason] || 'Laden mislukt.');
     };
-    if (!groepAkkoord(world, 'laden', null, doe, () => status('Niet iedereen is akkoord; er wordt niets geladen.'))) status('Het voorstel is niet verstuurd. Probeer het zo nog eens.');
+    if (!groepAkkoord(world, 'laden', null, doe, () => status('De groep is het niet eens; er wordt niets geladen.'))) status('Het voorstel is niet verstuurd. Probeer het zo nog eens.');
   } else if (a === 'coop-new-cancel') {
     root.querySelector('[data-coop-new-confirm]').hidden = true;
     confirmEl.hidden = false;

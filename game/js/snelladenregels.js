@@ -11,7 +11,7 @@ export const SNEL_TEKST = {
   vraagHost: 'Druk nog eens op {F9}: de anderen moeten eerst akkoord zijn.',
   vraagGast: 'Druk nog eens op {F9}: je verlaat dan de sessie.',
   geladen: 'Snelle savegame geladen',
-  niet: 'Niet iedereen is akkoord; er wordt niets geladen.',
+  niet: 'De groep is het niet eens; er wordt niets geladen.',
   stop: 'De sessie kon niet worden gestopt. Er is niets geladen.',
   opslag: 'Laden mislukt. Je spel is niet veranderd.',
 };

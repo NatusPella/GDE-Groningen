@@ -78,8 +78,8 @@ Sinds #528 is Samen spelen de standaard, niet iets wat je erbij doet (ADR 0022).
   wereldsimulatie, de opvraag van live OV, ADR 0063 en 0067) gaan bij een hostwissel vanzelf over met dezelfde toestand.
 - **Kicken is een stemming van de anderen (ADR [0069](adr/0069-geen-hostrechten.md), 13-12).** Elke speler kan een kickvoorstel doen;
   de overige spelers stemmen J of N (zelfde mechaniek als de groepsstemmingen: 10 seconden, geen antwoord is nee, wie wegvalt telt niet
-  mee). **De speler om wie het gaat stemt niet mee en telt niet mee in de noemer.** Een strikte meerderheid van de overigen beslist en het
-  voorstel telt als de J van de voorsteller (twee spelers: de ander beslist alleen; drie: twee van twee; vier: twee van drie).
+  mee). **De speler om wie het gaat stemt niet mee en telt niet mee in de noemer.** Een meerderheid van de overigen beslist, het
+  voorstel telt als de J van de voorsteller en **bij exact evenveel voor als tegen wint de voorsteller** (#1701, eigenaar 19-12; `stemregel.js`, geldt voor elke groepsstemming). Twee spelers: de voorsteller beslist alleen, daarom pas 60 s na de laatste stem (`KICK_TWEE_WACHT_S`) en met een melding aan de te kicken speler; drie: de voorsteller en een overige, bij 1-1 wint hij; vier: twee van drie.
   Misbruikbeperking: één kickvoorstel per speler per 3 minuten (ook na een mislukt voorstel) en een gekickte speler kan 10 minuten niet
   terug in dezelfde sessie (token op de verbodenlijst, kamercode rouleert; per token, niet per persoon, zonder IP-opslag). Het werkt
   zonder host-speler, dus ook op een dedicated server (`nodehost.mjs`); de uitvoering (verbinding verbreken) doet wie de sessie draait

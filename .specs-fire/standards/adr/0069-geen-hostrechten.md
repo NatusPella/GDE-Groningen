@@ -21,7 +21,7 @@ verwijderd kunnen worden, ongeacht wie of wat de sessie draait.
 - **Een speler uit de sessie verwijderen (kicken) is een stemming van de andere spelers.** Elke speler kan een kickvoorstel doen
   ("Stem om te verwijderen" in de spelerlijst). De spelers die niet de beoogde speler zijn stemmen J of N (zelfde mechaniek als de
   groepsstemmingen: tien seconden, geen antwoord is nee, wie wegvalt telt niet mee). **De speler om wie het gaat stemt niet mee en
-  telt niet mee in de noemer.** Een strikte meerderheid van de overige spelers beslist en het voorstel
+  telt niet mee in de noemer.** Een meerderheid van de overige spelers beslist (bij exact evenveel voor als tegen wint de voorsteller, #1701) en het voorstel
   telt als de J van de voorsteller. Twee spelers: de ander (de voorsteller) beslist alleen. Drie spelers: twee van de twee overigen,
   dus de voorsteller en de derde. Vier spelers: twee van de drie overigen, dus de voorsteller en minstens een van de twee anderen.
 De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij verliest niets (constitution 6, ADR 0007).
@@ -101,7 +101,7 @@ De gekickte krijgt een duidelijke melding en speelt weer zijn eigen spel; hij ve
 ## Aanvulling 13-12: misbruikbescherming van de kickstemming (audit)
 
 De regels van de stemming blijven; er komen drie remmen bij, in `multiplayerkick.js` en `coopnet.js`:
-- **Minimaal drie spelers**, tenzij beide spelers (voorsteller en doel) minstens twee minuten in de sessie zitten (`KICK_MIN_SPELERS`, `KICK_MIN_VERBLIJF_S`). Twee nieuwkomers kunnen elkaar of een derde dus niet meteen wegstemmen. Reden `weinig`.
+- **Twee spelers: wachttijd** (#1701, vervangt de verblijfstijd van twee minuten): met twee spelers beslist de voorsteller alleen (1-1, bij gelijk wint hij), dus een kick kan pas `KICK_TWEE_WACHT_S` (60 s) na de laatste stem in de sessie (`KICK_MIN_SPELERS` blijft de grens van drie), en de te kicken speler krijgt meteen een melding. Reden `wacht`.
 - **Afkoeling en verbod volgen de identiteit, niet de verbinding.** De sleutels zijn het token en de plek (`kickSleutel`); de host houdt een kort geheugen (`KICK_STAAT_MAX`, verlopen regels worden opgeruimd) dat een herverbinding overleeft. Wie opnieuw verbindt, begint dus niet met een lege afkoeling.
 - **Eén stem per verbinding**: kiezers worden op token ontdubbeld (`kickKiezers`), zodat een speler met twee verbindingen niet dubbel telt.
 Dezelfde grens als eerder blijft: geen accounts en geen IP-opslag, dus een geheel nieuw token is niet te herkennen (constitution 10).
