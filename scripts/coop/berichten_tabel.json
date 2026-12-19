@@ -247,6 +247,13 @@
    "net/speelklok.js"
   ]
  },
+ "laadvoortgang": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerloadsync.js",
+   "multiplayerprelobby.js"
+  ]
+ },
  "meedoen": {
   "bewaking": "gast",
   "stuurt": [

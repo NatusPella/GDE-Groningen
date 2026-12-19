@@ -5,6 +5,10 @@ zonder speler op plek 0. Deze pagina is de **beheerdershandleiding** en legt de 
 eigenaarsbeslissingen vast. De code is de waarheid; de regels staan in
 [`multiplayer.md`](../.specs-fire/standards/multiplayer.md).
 
+> Sinds #1460 is er een serverpakket bij de release (`server/gde-server.mjs`, met een configuratiebestand en start-scripts):
+> de handleiding voor beheerders staat in [DEDICATED-SERVER.md](DEDICATED-SERVER.md). Deze pagina blijft de plek voor de
+> beslissingen en de techniek eronder.
+
 ## Snel starten (Node)
 
 ```bash

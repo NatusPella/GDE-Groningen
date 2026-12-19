@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- **Een server hosten (#1460):** bij de release staat per platform een zip, `GDE-Groningen-<versie>-server-<platform>.zip` (Windows, Linux, macOS), waarmee je een sessie dag en nacht laat draaien zonder dat iemand het spel open heeft. Pak uit, pas `server.config.json` aan en start `start-server`; je hebt alleen Node.js 22 of nieuwer nodig (of het geïnstalleerde spel). De server is privé tenzij je zelf voor de openbare lijst kiest, logt geen adressen, heeft geen hostrechten in het spel (kicken blijft een stem van de spelers; de beheerder kan een verbinding blokkeren) en weigert een andere versie. Uitleg per systeem, poorten, firewall en draaien als achtergrondtaak: docs/DEDICATED-SERVER.md. Samen spelen: de server is alleen het netwerkknooppunt (docs/COOP-GAST.md); getest met een nep-client op Windows, nog niet op Linux of macOS en nog niet met echte spelers over internet.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

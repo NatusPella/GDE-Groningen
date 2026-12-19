@@ -2099,6 +2099,28 @@
    "prio": "-"
   },
   {
+   "id": "dedicated-server",
+   "naam": "Dedicated server als pakket (alleen netwerkknooppunt)",
+   "groep": "Sessie en profiel",
+   "modules": [],
+   "eigenaar": "gesynct",
+   "gast": "Een gast ziet een gewone sessie: dezelfde snapshots, voorlobby en later aansluiten. De server is alleen het knooppunt, zonder speler op plek 0 en zonder hostrechten in het spel (kicken is een stem van de spelers).",
+   "beloning": "Geen: per speler (#429); de server bewaart geen spelersgegevens.",
+   "wegval": "Spelers komen en gaan zonder dat de sessie stopt; de server stopt en herstart netjes. Is er geen mens als host, dan bepaalt de server alleen de netwerkknoop.",
+   "test": [
+    "scripts/coop/server_smoke_test.mjs",
+    "scripts/server_config_test.mjs",
+    "scripts/server_pakket_test.mjs",
+    "scripts/nodehost_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Dedicated server als pakket (#1460)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "nietvanbelang",
    "naam": "Beeld, performance, build en tooling zonder spelregel",
    "groep": "Technisch",
