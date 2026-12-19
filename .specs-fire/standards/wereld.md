@@ -145,3 +145,14 @@ Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld;
 ## Huis van Beppe (S16)
 
 Het huis van Beppe ligt binnen de provincie Groningen (ongeveer 40 m van de grens), zodat het in de gestreamde wereld staat.
+
+## Grond uit echte data (#1168)
+
+De grondkleur komt uit de open luchtfoto (PDOK, ontwikkelingsdata buiten git): per tegel een palet van hooguit 32 gemiddelde kleuren
+met een landbedekkingsklasse en één byte per cel van 8 m, BLOB `gk1` (`game/js/groundcolor.js`, ADR 0080). Het spel legt hem in de
+texture van het gebakken licht (kanalen g, b, a) over terrein en grasvlakken; geen extra texture of draw call. De verharding per weg
+(`srf` in de wegrij: asfalt, rode of grijze klinkers, tegels, grind) komt uit de BGT en wint van de hashkeuze in `roadsurface.js`;
+BGT-hekken worden gemapte FURNITURE-rijen (`bgt: 1`). De BGT komt in bulk uit `scripts/world/bgt_bulk.mjs`. Beide zijn een
+stap na de tegelbouw (`scripts/world/groundcolor_bake.mjs`, in de stage), standaard alleen voor de streamende provincietegels.
+Bewijs: `groundcolor_test`, `aerialphoto_test`, `roadsurface_bgt_test`, `scripts/world/grond_realisme_audit.mjs`. Naslag en
+commando's: `docs/GROND-REALISME.md`, bronnen: `docs/DATA-BRONNEN.md`.

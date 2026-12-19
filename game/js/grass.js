@@ -234,6 +234,7 @@ const BUMP = `
 
 const FILL_SURF = {
   key: 'grass1',
+  ground: true, // #1168: de echte grondkleur (luchtfoto) onder de procedurele grasvariatie (terrain3d.js gcApply)
   vertexCommon: 'attribute vec4 aGrass;\nvarying vec4 vGrass;\n',
   vertexMain: 'vGrass = aGrass;\n',
   fragmentCommon: GLSL_NOISE + 'varying vec4 vGrass;\nuniform vec4 uGP, uGP2;\n',

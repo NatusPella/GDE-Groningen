@@ -79,12 +79,15 @@ export function bakeAoGrid(buildings, i, j) {
 
 // Het venster in het spel: een toroidaal raster van AO_WINDOW x AO_WINDOW cellen over wat nu geladen is. Een tegel schrijft zijn 125 x 125
 // cellen op zijn plek (mod 512) en een tegel die wegvalt zet ze weer open; wat niet geladen is, is open. Geen three.js: terrain3d.js
-// legt `data` als texture over de grond en luistert op `onChange`.
+// legt `data` als texture over de grond en luistert op `onChange`. Vier bytes per cel (RGBA): r het licht, g, b, a de grondkleur uit de
+// luchtfoto (groundcolor.js, #1168; 0, 0, 0 = geen kleur). Eén texture voor beide: geen extra texture of sampler in de shader.
 export class AoWindow {
   constructor(n = AO_WINDOW) {
-    this.n = n; this.data = new Uint8Array(n * n).fill(AO_OPEN); this.tiles = new Set(); this.version = 0; this.onChange = null;
+    this.n = n; this.data = new Uint8Array(n * n * 4); this.tiles = new Set(); this.colorTiles = new Set(); this.version = 0; this.onChange = null;
+    for (let k = 0; k < n * n; k++) this.data[k * 4] = AO_OPEN;
   }
   get count() { return this.tiles.size; }
+  get colorCount() { return this.colorTiles.size; }
   _each(i, j, f) {
     const n = this.n;
     for (let b = 0; b < AO_N; b++) {
@@ -94,13 +97,26 @@ export class AoWindow {
   }
   add(i, j, bytes) {
     if (!bytes || bytes.length !== AO_N * AO_N) return false;
-    this._each(i, j, (o, k) => { this.data[o] = bytes[k]; });
+    this._each(i, j, (o, k) => { this.data[o * 4] = bytes[k]; });
     this.tiles.add(i + ',' + j); this._changed();
     return true;
   }
   remove(i, j) {
     if (!this.tiles.delete(i + ',' + j)) return false;
-    this._each(i, j, (o) => { this.data[o] = AO_OPEN; });
+    this._each(i, j, (o) => { this.data[o * 4] = AO_OPEN; });
+    this._changed();
+    return true;
+  }
+  // rgb: Uint8Array(AO_N * AO_N * 3) uit groundColorRgb
+  addColor(i, j, rgb) {
+    if (!rgb || rgb.length !== AO_N * AO_N * 3) return false;
+    this._each(i, j, (o, k) => { this.data[o * 4 + 1] = rgb[k * 3]; this.data[o * 4 + 2] = rgb[k * 3 + 1]; this.data[o * 4 + 3] = rgb[k * 3 + 2]; });
+    this.colorTiles.add(i + ',' + j); this._changed();
+    return true;
+  }
+  removeColor(i, j) {
+    if (!this.colorTiles.delete(i + ',' + j)) return false;
+    this._each(i, j, (o) => { this.data[o * 4 + 1] = this.data[o * 4 + 2] = this.data[o * 4 + 3] = 0; });
     this._changed();
     return true;
   }
@@ -109,8 +125,15 @@ export class AoWindow {
   sample(x, y) {
     const n = this.n, gx = (x - 330) / AO_CELL - 0.5, gy = (y - 75) / AO_CELL - 0.5;
     const x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
-    const at = (cx, cy) => this.data[((((cy % n) + n) % n) * n) + ((((cx % n) + n) % n))];
+    const at = (cx, cy) => this.data[(((((cy % n) + n) % n) * n) + ((((cx % n) + n) % n))) * 4];
     return ((at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy) / 255;
+  }
+  // de grondkleur [r, g, b] (0..255) van de cel op (x, y), of null zonder kleur
+  colorAt(x, y) {
+    const n = this.n, cx = Math.floor((x - 330) / AO_CELL), cy = Math.floor((y - 75) / AO_CELL);
+    const o = (((((cy % n) + n) % n) * n) + ((((cx % n) + n) % n))) * 4;
+    const d = this.data;
+    return d[o + 1] || d[o + 2] || d[o + 3] ? [d[o + 1], d[o + 2], d[o + 3]] : null;
   }
 }
 export const aoWindow = new AoWindow();
