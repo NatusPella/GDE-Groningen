@@ -123,7 +123,7 @@ import { VOLUME_KEYS } from './sfx/volume.js';
 import { makeLean, stepCamFeel } from './camlean.js';
 import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
-import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, qualitySnapshot } from './gfxprofile.js';
+import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, shadowEveryFourth, qualitySnapshot } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
 import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
@@ -3909,7 +3909,7 @@ export function update3D(dt, world) {
   // behind a menu the world stands still: the shadow map from the first
   // frame is reused
   // a busy CPU (cpuLevel 1+) renders the shadow map every other frame
-  renderer.shadowMap.autoUpdate = !(menuCover && menuShadowDone) && !shadowPassSkipped(cpuLevel(), shadowFrame++, focusSpeed, !perfOff('schaduw') && shadowAreaCalm(world, focus.x, focus.y));
+  renderer.shadowMap.autoUpdate = !(menuCover && menuShadowDone) && !(shadowEveryFourth() ? (shadowFrame++ & 3) !== 0 : shadowPassSkipped(cpuLevel(), shadowFrame++, focusSpeed, !perfOff('schaduw') && shadowAreaCalm(world, focus.x, focus.y)));
   if (menuCover) menuShadowDone = true;
   if (sizeDirty) applyRenderSize();
   progSortOn = !perfOff('progsort');
