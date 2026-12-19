@@ -227,7 +227,15 @@ export function initGlyphs() {
     }
     if (queued.size && !timer) timer = requestAnimationFrame(flush);
   });
-  mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  const OBS = { childList: true, subtree: true, characterData: true };
+  mo.observe(document.body, OBS);
+  // Een verborgen venster tekent niets: de waarnemer rust (#1074) en veegt bij terugkeer alles opnieuw.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { mo.disconnect(); queued = new Set(); if (timer) { cancelAnimationFrame(timer); timer = 0; } return; }
+    mo.observe(document.body, OBS);
+    sweepTokens(document.body);
+    refreshGlyphs();
+  });
   sweepTokens(document.body);
   if (document.title) document.title = plainKeyText(document.title);
   onPadChange(() => refreshGlyphs());
