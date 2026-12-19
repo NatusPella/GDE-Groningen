@@ -387,9 +387,9 @@ t('elke loopbaan heeft een weg naar de volgende klus (#435)', () => {
   const ui = fs.readFileSync(JS + 'loopbaanui.js', 'utf8');
   // per bezigheid die je nu kunt doen staat er één knop die het doel zet: de waypoint in het spel
   assert.match(ui, /data-todo-goal="job:\$\{esc\(b\)\}"/, 'de knop zet de bijbaan als doel (waypoint)');
-  assert.match(ui, /lb-volg">Volgende klus<\/span>/, 'de volgende klus heeft een eigen label');
+  assert.match(ui, /lb-volg">Volgende bijbaan<\/span>/, 'de volgende klus heeft een eigen label');
   // en de kaart-van-de-loopbaan zet de eerste klus als doel als je nog niets koos
-  assert.match(ui, /data-todo-goal="job:\$\{esc\(s\.baan\)\}">Eerste klus als doel/, 'ook zonder keuze is er een eerste klus');
+  assert.match(ui, /data-todo-goal="job:\$\{esc\(s\.baan\)\}">Eerste bijbaan als doel/, 'ook zonder keuze is er een eerste klus');
   const pm = fs.readFileSync(JS + 'pausemenu.js', 'utf8');
   assert.match(pm, /if \(panel && tab === 'loopbaan' && todoClick\(e, world, panel, todoApi\)\) return;/, 'de klikken van de loopbaan gaan naar dezelfde todo-afhandeling');
   const td = fs.readFileSync(JS + 'todoui.js', 'utf8');
@@ -471,12 +471,12 @@ t('#846: bij de negentiende eerste klus eenmalig €2.000, de teller en de prest
 t('#846: wat het scherm en Te doen tonen komt uit dezelfde teller', () => {
   const ui = fs.readFileSync(JS + 'loopbaanui.js', 'utf8');
   assert.match(ui, /L\.eersteKlusStand\(profiel\)/, 'het Loopbanen-scherm leest de stand');
-  assert.match(ui, /van \$\{eerste\.totaal\} eerste klussen/, 'de teller staat in het scherm');
+  assert.match(ui, /van \$\{eerste\.totaal\} eerste bijbanen/, 'de teller staat in het scherm');
   assert.match(ui, /L\.DUIZENDPOOT_TITEL/, 'de blijvende titel is zichtbaar bij negentien');
   const todo = fs.readFileSync(JS + 'todo.js', 'utf8');
   assert.match(todo, /\['loopbanen', 'Loopbanen'/, 'de groep Loopbanen staat in Te doen');
   assert.match(todo, /key: 'lb:loopbanen'/, 'één overkoepelende rij');
-  assert.match(todo, /eerste klussen/, 'de rij noemt de teller');
+  assert.match(todo, /eerste bijbanen/, 'de rij noemt de teller');
   assert.match(todo, /L\.DUIZENDPOOT_TITEL/, 'en bij negentien de titel');
   assert.match(todo, /kind: 'place', name: `\$\{info\.naam\} · \$\{eerste\.plek\}`/, 'het doel wijst naar de dichtstbijzijnde startplek');
   const kaarten = fs.readFileSync(JS + 'loopbaankaarten.js', 'utf8');
@@ -487,7 +487,7 @@ t('#846: wat het scherm en Te doen tonen komt uit dezelfde teller', () => {
 
 t('#1010: het Loopbanen-scherm heeft een koprij, kaarten met hoofdactie en een detail met feiten, zonder tellers achter koppen', () => {
   const ui = fs.readFileSync(JS + 'loopbaanui.js', 'utf8');
-  assert.match(ui, /Kies een vak en doe een eerste klus/, 'zonder voortgang staat in de kop één korte uitnodiging');
+  assert.match(ui, /Kies een vak en doe een eerste bijbaan/, 'zonder voortgang staat in de kop één korte uitnodiging');
   assert.match(ui, /lb-balk/, 'de stand staat in één kop met de wissel Tour of Vakken');
   assert.match(ui, /<span class="lb-balk__t"><span class="m-eb">Je loopbaan<\/span><b>\$\{esc\(titel\)\}<\/b><span class="lb-balk__s">/, '#999: de ondertitel staat onder de titel, niet los in het midden');
   assert.match(ui, /\.lb-balk__t \{ display: flex; flex-direction: column;/, '#999: kicker en titel onder elkaar, niet op twee basislijnen naast elkaar');

@@ -21,7 +21,7 @@ const REEKS_MIJLPALEN = [3, 5, 8, 10];
 export function loonOpbouw(f = {}) {
   const pct = (x) => Math.round(((Number.isFinite(x) ? x : 1) - 1) * 100);
   const deel = (naam, x) => { const p = pct(x); return p ? `${naam} ${p > 0 ? '+' : ''}${p}%` : null; };
-  return [`klus €${Math.max(0, Math.round(Number(f.klus) || 0))}`, deel('niveau', f.niveau), deel('reeksbonus', f.reeks), deel('vak', f.vak), deel('extra', f.extra), deel('reputatie', f.reputatie)].filter(Boolean).join(' · ');
+  return [`bijbaan €${Math.max(0, Math.round(Number(f.klus) || 0))}`, deel('niveau', f.niveau), deel('reeksbonus', f.reeks), deel('vak', f.vak), deel('extra', f.extra), deel('reputatie', f.reputatie)].filter(Boolean).join(' · ');
 }
 
 // De bonus (in procenten) die de volgende klus krijgt na `streak` klussen op rij.
@@ -189,8 +189,8 @@ export function reeksMelding(streak) {
   const s = Math.floor(streak) || 0;
   if (!REEKS_MIJLPALEN.includes(s)) return null;
   const pct = reeksBonusPct(s);
-  if (s >= REEKS_MAX) return `Reeks ${s}: het maximum, elke klus nu ${pct}% extra.`;
-  return `Reeks ${s}: de volgende klus betaalt ${pct}% extra.`;
+  if (s >= REEKS_MAX) return `Reeks ${s}: het maximum, elke bijbaan nu ${pct}% extra.`;
+  return `Reeks ${s}: de volgende bijbaan betaalt ${pct}% extra.`;
 }
 
 // De kleine reeksregel die achter elke betaalde klus komt: "reeks 4 (+24%)". Voor de eerste klus nog geen bonus.

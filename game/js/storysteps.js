@@ -126,11 +126,11 @@ export const STORY_STEPS = [
   s('A1', 5, 'hogeland', 'Oogst de bieten bij Hoogkerk.', 'Minigame boer; Tessa herkent de eieren als Oma\'s eieren (zaadje 2).', null, 'Boeren is een loopbaan met rangen (Knecht, Pachter, Boer, Akkerbaas).', { ...keep, unlocks: 'boer' }),
   s('h5-loonwerker', 5, 'hogeland', 'Help loonwerker Eelko bij Uithuizen met de hekken.', 'Eelko geeft elke machine een naam en maait het gras van Zeldenrust als zij een ochtend de hekken doen; hij noemt het Oogstfeest.', 'Eelko', 'Een loonwerker maait voor de hele streek, en zijn machines hebben een naam.', {}),
   s('h5-oogstfeest', 5, 'hogeland', 'Praat op het erf van Zeldenrust met bietenkoningin Mintje over het Oogstfeest.', 'Het Oogstfeest wordt bij hen op het erf gevierd; Mintje wijst de tafels aan, Geesje de eieren en Anneke de soep.', 'Mintje', 'Het Oogstfeest komt naar het erf van Zeldenrust, en de hele streek komt.', {}),
-  s("h5y-wieden", 5, "hogeland", "Doe drie klussen op eigen land bij Zeldenrust.", "Het onkruid staat hoger dan de hekken; boerenwerk is gewoon werk, drie klussen achter elkaar.", null, "Zeldenrust is hun land en het werk is echt.", {}),
+  s("h5y-wieden", 5, "hogeland", "Doe drie bijbanen op eigen land bij Zeldenrust.", "Het onkruid staat hoger dan de hekken; boerenwerk is gewoon werk, drie bijbanen achter elkaar.", null, "Zeldenrust is hun land en het werk is echt.", {}),
   s("h5y-hooi", 5, "hogeland", "Rij drie balenritten voor Foppe.", "Foppe weet het weer; het hooi is droog en moet vandaag binnen.", null, "Het hooi gaat binnen als het droog is.", {}),
   s("h5y-bieten", 5, "hogeland", "Rooi drie keer bieten voor Mintje.", "De bieten moeten voor het Oogstfeest van het land.", null, "Het Oogstfeest wordt met eigen bieten gevierd.", {}),
   s("h5y-kraam", 5, "hogeland", "Doe drie rondes achter de kraam op de boerenmarkt.", "De groenten van Zeldenrust gaan naar de boerenmarkt.", null, "De groenten van het erf worden verkocht.", {}),
-  s("h5y-erf", 5, "hogeland", "Bestier het erf een middag: vier klussen.", "Tante Aaltje en Ypie drinken thee en kijken toe.", null, "Zij kunnen het erf een middag zelf aan.", {}),
+  s("h5y-erf", 5, "hogeland", "Bestier het erf een middag: vier bijbanen.", "Tante Aaltje en Ypie drinken thee en kijken toe.", null, "Zij kunnen het erf een middag zelf aan.", {}),
 
   // ---- H6 Het veld (voetbal)
   s('h6-invaller', 6, 'hogeland', 'Val in bij VV De Hoek op zondag.', 'De linksbuiten van de dorpsclub ligt eruit; Eppo vraagt Tessa en de ploeg heeft haar nodig.', 'Eppo Rozema', 'Voetbal begint met een dorpsclub; Tessa kan voetballen.', {}),

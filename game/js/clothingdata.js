@@ -166,7 +166,7 @@ const RAW = [
   ['armband', 'wrist', 'bracelet', 'Armband', 15, 'g', R('strand chic'), R('turquoise mosterd zwart'), 'Een smalle band van touw en kralen'],
   // handen
   ['fietshandschoen', 'hands', 'glove', 'Fietshandschoenen', 20, 'g', R('sport'), R('zwart rood blauw'), 'Zonder vingertoppen: lekker voor de bel'],
-  ['werkhandschoen', 'hands', 'work', 'Werkhandschoenen', 15, 'g', R('werk'), R('mosterd grijs oranje'), 'Dikke handschoenen voor dikke klussen'],
+  ['werkhandschoen', 'hands', 'work', 'Werkhandschoenen', 15, 'g', R('werk'), R('mosterd grijs oranje'), 'Dikke handschoenen voor dikke bijbanen'],
   ['tuinhandschoen', 'hands', 'garden', 'Tuinhandschoenen', 10, 'g', R('buiten'), R('groen geel roze'), 'Voor de moestuin, de bietenoogst en de buren'],
   // shirt
   ['tshirt', 'top', 'tee', 'T-shirt', 12, 'g', R('straat sport strand'), R('wit zwart blauw rood groen geel grijs roze oranje'), 'Effen. Geen tekst, geen verhaal'],
@@ -286,7 +286,7 @@ export const LOOKS = [
   { id: 'regenmiddag', label: 'Regenmiddag', desc: 'Het regent, en jij loopt erdoorheen', pieces: ['regenjas.mosterd', 'jeans.jeans', 'laarzen.donkerbruin'] },
   { id: 'kantoordag', label: 'Kantoordag', desc: 'Colbert, overhemd en instappers. Je ziet eruit alsof je een afspraak hebt', pieces: ['colbert.marine', 'overhemd.wit', 'chino.zand', 'instappers.cognac', 'horloge.cognac'] },
   { id: 'sportdag', label: 'Sportdag', desc: 'Clubshirt, korte broek en handschoenen voor de fiets', pieces: ['clubshirt.groen', 'korte_broek.marine', 'hardloopschoen.oranje', 'fietshandschoen.zwart', 'pet.wit'] },
-  { id: 'werkpak', label: 'Werkpak', desc: 'Werkjack, werkbroek en werkhandschoenen: klaar voor een klus', pieces: ['werkjack.oranje', 'werkbroek.olijf', 'veiligheidsschoen.donkerbruin', 'werkhandschoen.mosterd'] },
+  { id: 'werkpak', label: 'Werkpak', desc: 'Werkjack, werkbroek en werkhandschoenen: klaar voor een bijbaan', pieces: ['werkjack.oranje', 'werkbroek.olijf', 'veiligheidsschoen.donkerbruin', 'werkhandschoen.mosterd'] },
   { id: 'zomeravond', label: 'Zomeravond', desc: 'Jurk of hemd, een sjaal en een ketting voor een lange avond', pieces: ['jurk.mint', 'strandsjaal.geel', 'ketting.mosterd', 'instappers.cognac'] },
   { id: 'tuindag', label: 'Tuindag', desc: 'Zomerhemd, bermuda en tuinhandschoenen. De buren kijken mee', pieces: ['zomerhemd.olijf', 'bermuda.kaki', 'tuinhandschoen.groen', 'laarzen.donkerbruin', 'platpet.kaki'] },
 ];

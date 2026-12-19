@@ -32,7 +32,7 @@ const HELP_R = 12;         // m: zo dicht staat een helper bij de trekker, de ko
 const MEL_GAP = 3;         // s tussen twee dezelfde meldingen
 const plek = (job) => { const [x, y] = wgsToWorld(job.place.lat, job.place.lon); return { x, y }; };
 const grond = (map, x, y) => map.groundHeightAt(x, y, 0) || 0;
-const terugval = (job) => `Deze klus ligt bij ${job.place.bij} (${job.place.streek}). Ga eerst daarheen, dan staat het startpunt daar.`;
+const terugval = (job) => `Deze bijbaan ligt bij ${job.place.bij} (${job.place.streek}). Ga eerst daarheen, dan staat het startpunt daar.`;
 
 // Eén melding per soort per paar seconden (de regels geven elke stap een gebeurtenis).
 function meld(c, key, text, s = 2.2) {

@@ -79,7 +79,7 @@ function einde(w, { stop = false } = {}) {
   if (!g) return;
   game = null;
   if (board) board.hide();
-  if (stop) { w.addMessage('Je stopt met de klus. Het materiaal is al betaald.', 3); return; }
+  if (stop) { w.addMessage('Je stopt met de bijbaan. Het materiaal is al betaald.', 3); return; }
   const uit = rondAf(w, g.taak, g.fractie, { vrij: true });
   const kg = uit && Number.isFinite(uit.kg) && uit.kg > 0 ? ` ${uit.kg} kg in de schuur.` : '';
   w.addMessage(`${taakNaam(g.taak)}: klaar (${pct(g.fractie)} netjes).${kg}`, 5, { kind: g.fractie >= 0.5 ? 'tip' : 'info', kicker: 'Boerenwerk', key: 'boeren-klaar' });

@@ -102,7 +102,7 @@ function heroHtml(r, { money, gast, bezit }) {
   } else if (r.ripe && r.level === 'self') {
     kop = `${esc(naam)} · oogstklaar`;
     actie = gast ? `<button type="button" class="ds-z-knop" data-vd="kaart" data-id="${esc(r.id)}">Zet op de kaart</button>` : `<button type="button" class="ds-z-knop" data-vd="oogst">Oogsten</button>`;
-    sub = gast ? 'Je speelt mee: de klus doe je in je eigen spel.' : `± ${r.expectedKg.toLocaleString('nl-NL')} kg`;
+    sub = gast ? 'Je speelt mee: de bijbaan doe je in je eigen spel.' : `± ${r.expectedKg.toLocaleString('nl-NL')} kg`;
   } else if (!r.herd && r.level === 'self' && (r.statusId === 'braak' || r.statusId === 'stoppel' || r.statusId === 'geploegd')) {
     const g = B.GEWASSEN[r.plan] || null;
     kop = 'Dit veld ligt open';

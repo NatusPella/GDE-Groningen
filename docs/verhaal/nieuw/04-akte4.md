@@ -127,7 +127,7 @@ Hoort bij [00-OVERZICHT.md](00-OVERZICHT.md). Volledige regels: [09-script-akte4
 
 **Openingsdialoog (de wallen):** BEREND: "Het Beleg van Bourtange. De vesting is van ons." TAMMO: "Wie valt aan?" BEREND: "Ik, met veertig man en een paard van karton." DURK: "Tammo. Wij dagen je uit. Fierljep." (NIEUW) en DURK: "Net fertelle, hè?" (BEHOUDEN).
 
-**Sleutelscène (de kruitkelder):** JELLE: "Mem. Hier is hij. Voor u. Ik heb hem genomen zoals het hoort: netjes, met een bedankje." MEM: "Doe open, jonge." MEM: "Dank je. Nu is hij van mij." JELLE: "Mem. Dat is een inbreuk op onze overeenkomst." MEM: "Er is geen overeenkomst, jonge. Er is een moeder." (NIEUW.)
+**Sleutelscène (de kruitkelder):** JELLE: "Mem. Hier is hij. Voor u. Ik heb hem genomen zoals het hoort: netjes, met een bedankje." MEM: "Doe open, jonge." MEM: "Dank je. Nu is hij van mij." JELLE: "Mem. Dat is een inbreuk op onze overeenkomst." MEM: "Er is geen overeenkomst, jonge. Er is een oma." (NIEUW.)
 
 > **Te beoordelen.** A) De Mem-neemt-af-scène, de speler houdt de bal vast (voorstel; zorgvuldige toon: satire, geen leed). B) Berend heeft hem. C) Niemand: de bal was nooit weg (raad ik af). Bij meer dan 15 minuten speeltijd: splitsen in twee missies.
 

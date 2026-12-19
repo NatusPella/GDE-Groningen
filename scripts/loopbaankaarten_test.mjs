@@ -94,7 +94,7 @@ t('kaartdata: een titel en de eerste klus met startplek per vak', () => {
     assert.equal(k.titel, `Loopbaan in zicht: ${L.vakInfo(id).naam}`);
     // UX 01-12: een plek 'Bij de klus' is geen plek en komt niet achter de zin (kaartVoorVak laat hem weg)
     const plek = L.START[id].plek;
-    assert.equal(k.tekst, `Eerste klus: ${L.START[id].klus}${plek && !/^Bij de klus$/i.test(plek) ? ` · ${plek}` : ''}`);
+    assert.equal(k.tekst, `Eerste bijbaan: ${L.START[id].klus}${plek && !/^Bij de bijbaan$/i.test(plek) ? ` · ${plek}` : ''}`);
   }
   assert.equal(L.kaartVoorVak('bestaatniet'), null);
 });
@@ -133,7 +133,7 @@ t('maybeCareerCards: eenmalig, stil en veilig (null/geen data geeft 0)', () => {
   assert.equal(w.msgs.length, 0);
   assert.equal(maybeCareerCards(w, 'M02'), 1);
   assert.equal(w.msgs.length, 1);
-  assert.match(w.msgs[0].text, /^Loopbaan in zicht: Klussen\. Eerste klus: /);
+  assert.match(w.msgs[0].text, /^Loopbaan in zicht: Bijbanen\. Eerste bijbaan: /);
   assert.equal(w.msgs[0].o.kind, 'tip');
   assert.equal(w.msgs[0].o.kicker, 'Loopbaan');
   assert.equal(w.msgs[0].o.voice, false, 'een stil kaartje: geen TTS');
