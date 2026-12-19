@@ -20,10 +20,10 @@
 import { project } from './busroutes.js';
 import { perfOff } from './devflags.js'; // ?perfoff=dienstregeling: de oude eigen dienst (verzonnen rooster), voor de A/B-meting
 
-export const MAX_SNAP_M = 60;          // m: een halte telt als "op de lijn" binnen deze afstand van de polylijn van de wereld
-export const MIN_GEKOPPELD = 0.5;      // een patroon moet minstens de helft van zijn haltes op de lijn hebben (en minstens twee)
-export const NAAM_NABIJ_M = 70;        // m: een halte van de wereld krijgt de naam van de echte halte binnen deze afstand
-export const DAG_S = 86400;
+const MAX_SNAP_M = 60;          // m: een halte telt als "op de lijn" binnen deze afstand van de polylijn van de wereld
+const MIN_GEKOPPELD = 0.5;      // een patroon moet minstens de helft van zijn haltes op de lijn hebben (en minstens twee)
+const NAAM_NABIJ_M = 70;        // m: een halte van de wereld krijgt de naam van de echte halte binnen deze afstand
+const DAG_S = 86400;
 
 export const dagsoortVan = (weekdag) => (weekdag === 0 ? 'zo' : weekdag === 6 ? 'za' : 'werk');
 export const lijnNummer = (ref) => { const s = String(ref || '').trim(); return /^\d+$/.test(s) ? String(Number(s)) : s.toUpperCase(); };

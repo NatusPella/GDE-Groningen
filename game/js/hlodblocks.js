@@ -13,7 +13,7 @@
 //
 // Samen spelen: local per player (his own camera); the same tiles give the same proxies for every player.
 
-export const HLOD_CELL = 64;
+const HLOD_CELL = 64;
 export const HLOD_MAX_ERR_PX = 1;
 
 function hull(pts) {

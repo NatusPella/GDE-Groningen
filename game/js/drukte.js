@@ -13,9 +13,9 @@
 // hetzelfde bestand en rekent met dezelfde klok. Het verkeer zelf blijft van de wereld van wie het spel opende, zoals voorheen.
 import { perfOff } from './devflags.js'; // ?perfoff=drukte: het oude uurverloop (simlagen.js tijdFactor), voor de A/B-meting
 
-export const KLASSEN_AUTO = ['snelweg', 'ring', 'regionaal', 'straat', 'dorp'];
+const KLASSEN_AUTO = ['snelweg', 'ring', 'regionaal', 'straat', 'dorp'];
 export const INDEX_BODEM = 0.4;     // een rustig segment van een klasse krijgt nog 40% van de drukte van een druk segment
-export const VOET_VLAK = 0.35;      // voetgangers: geen open uurdata; afgeleid van het fietsritme, voor een derde vlak (een model, geen meting)
+const VOET_VLAK = 0.35;      // voetgangers: geen open uurdata; afgeleid van het fietsritme, voor een derde vlak (een model, geen meting)
 
 // Schoolvakantie: de zomervakantie van regio noord 2026 loopt tot en met zondag 16 augustus (dag 1 tot en met 3 van het spel; dag 1 is vrijdag 14 augustus).
 export const VAKANTIE_TOT_DAG = 3;
@@ -72,7 +72,7 @@ export function geschaald(p, klasse, dagtype) {
 
 let P = null;
 export const setProfielen = (p) => { P = validProfielen(p) ? p : null; return !!P; };
-export const getProfielen = () => P;
+const getProfielen = () => P;
 
 // De drukte 0..1 op een segment { klasse, index? (0..1, drukte-index binnen de klasse) } op `uur` (0..24) van een dag met `weekdag` (0 = zondag).
 // opties: { profielen, vakantie } (vakantie: een schoolvakantiedag; zie isVakantie). Zonder profielen: null (de aanroeper valt terug).
@@ -90,7 +90,7 @@ export function drukte(segment, uur, weekdag, { profielen = P, vakantie = false 
 
 // De index van juli en augustus ten opzichte van de gewone maanden: fietsers uit de data (Utrecht 2016), auto's volgens de aanname in het bestand.
 // Op een zaterdag telt de zaterdagindex, op een zondag 1 (geen data).
-export function zomerFactor(p, klasse, dagtype) {
+function zomerFactor(p, klasse, dagtype) {
   const z = p.zomer;
   if (!z) return 1;
   if (klasse === 'fiets') return dagtype === 'werk' ? z.fietsWerk : dagtype === 'za' && z.fietsZa ? z.fietsZa : 1;
