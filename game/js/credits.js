@@ -71,7 +71,7 @@ export const THIRD_PARTY_CARDS = [
   ['3DBAG', 'gebouwhoogtes en daken (CC BY 4.0) · TU Delft en 3DGI · 3dbag.nl'],
   ['Kadaster (BAG) · RCE', 'gebouwsoort, bouwjaar en rijksmonumenten (CC0, CC BY 4.0) · pdok.nl'],
   ['AHN', 'terreinhoogte (CC0) · ahn.nl · pdok.nl'],
-  ['Gemeente Groningen · Rijkswaterstaat · OVapi', 'verkeerstellingen (CC BY 4.0), uurverloop van het verkeer (CC0) en de dienstregeling (CC0)'],
+  ['Gemeente Groningen · OVapi', 'verkeerstellingen (CC BY 4.0), uurverloop van het verkeer en de dienstregeling (CC0)'],
   ['Kadaster · CBS', 'gemeente-, woonplaats-, wijk- en buurtgrenzen (CC BY 4.0, Public Domain) · pdok.nl'],
   ['three.js · Bebas Neue · Big Shoulders Display · Atkinson Hyperlegible · Barlow Condensed', 'MIT-licentie · SIL Open Font License'],
   ['Phosphor Icons', 'alle iconen (MIT-licentie) · phosphoricons.com'],
@@ -93,7 +93,7 @@ ${CONTRIBUTORS.map((c) => `<li><strong>${c.who}</strong> — ${c.role}</li>`).jo
 <p>Gebouwhoogtes en dakvormen: ${BAG3D_ATTRIBUTION}, onder CC BY 4.0. Zie 3dbag.nl.</p>
 <p>${BAGPAND_ATTRIBUTION}. De BAG is publiek domein (CC0), het monumentenregister van de RCE valt onder CC BY 4.0. Zie pdok.nl.</p>
 <p>Terreinhoogte (dijken, wierden, hellingen): ${AHN_ATTRIBUTION}, CC0. Zie ahn.nl en pdok.nl.</p>
-<p>Drukte en dienstregeling: de telcijfers van het autoverkeer van de gemeente Groningen (CC BY 4.0), het uurverloop van het verkeer op de rijkswegen van Rijkswaterstaat (INWEVA, CC0), de fietstellingen van de gemeente Utrecht (CC0) en de open dienstregeling van OVapi (CC0). Het spel haalt deze gegevens zelf niet op; ze zijn tijdens de ontwikkeling verwerkt tot twee kleine bestanden.</p>
+<p>Drukte en dienstregeling: de telcijfers van het autoverkeer van de gemeente Groningen (CC BY 4.0), het uurverloop van het verkeer op de rijkswegen (publiek domein, CC0), de fietstellingen van de gemeente Utrecht (CC0) en de open dienstregeling van OVapi (CC0). Het spel haalt deze gegevens zelf niet op; ze zijn tijdens de ontwikkeling verwerkt tot twee kleine bestanden.</p>
 <p>Grenzen van gemeenten, woonplaatsen, wijken en buurten (gebieden veroveren): ${GRENZEN_ATTRIBUTION}. Gemeenten, wijken en buurten onder CC BY 4.0, woonplaatsen als Public Domain Mark. Zie pdok.nl.</p>
 <h4>Muziek en stemmen</h4>
 <p>De muziek (G-Music, Nachtstreek, het titelnummer) en alle stemmen zijn gemaakt met Google Gemini (muziek en Gemini TTS via OpenRouter); de themesong, de menumuziek en een deel van de radio komen uit Google Flow Music. De Martinitoren is gemodelleerd met Claude Design. Geluidseffecten worden grotendeels in het spel zelf gesynthetiseerd, aangevuld met opnames van Freesound (zie Geluiden hieronder).</p>

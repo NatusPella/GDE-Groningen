@@ -2,6 +2,7 @@
 // Verloop, normalisatie, spitsen, nachtdal, geen NaN, de factoren onder de oude caps, en (met de ruwe bron aanwezig) de top-10 tegenover de bron.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   dagtypeVan, uurWaarde, validProfielen, drukte, geschaald, setProfielen, segmentVan, sleutelNaam, autoFactor, fietsFactor, voetFactor, isVakantie, VAKANTIE_TOT_DAG, INDEX_BODEM,
 } from '../game/js/drukte.js';
@@ -151,7 +152,7 @@ ok(geschaald(P, 'ring', 'werk') === geschaald(P, 'ring', 'werk'), 'het geschaald
 
 // --- de top-10 tegenover de bron (alleen met de ruwe bestanden aanwezig; buiten git) ---
 {
-  const cache = process.env.GDE_DRUKTE_CACHE || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/ov/drukte';
+  const cache = process.env.GDE_DRUKTE_CACHE || path.resolve(fileURLToPath(import.meta.url), '../../../integratie-0.74/data/cache/ov/drukte');
   const raw = path.join(cache, 'uurverdeling_werkdagen_2024.json');
   const tel = path.join(cache, 'telcijfers.csv');
   if (fs.existsSync(raw) && fs.existsSync(tel)) {
