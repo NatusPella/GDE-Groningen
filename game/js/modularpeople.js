@@ -9,6 +9,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { crossfade, footPlant, wheelGrip, STEER_TURN } from './actorlife.js';
+import { gewichtNu } from './animovergangen.js';
 import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper } from './animstate.js';
 import { blinkAmount } from './gait.js';
 import { lookFromAppearance } from './modularlooks.js';
@@ -1004,7 +1005,7 @@ export function animateModular(mesh, speed, dt) {
   const talk = !!(qp && qp.talk);
   if (sm.s !== st.lastS) { st.prevS = st.lastS ?? sm.s; st.prevT = st.stateT || 0; st.lastS = sm.s; st.stateT = 0; }
   st.stateT += step;
-  const k = sm.k;
+  const k = gewichtNu(sm);   // #1310: de mengfactor door de boog van deze overgang (animovergangen.js)
   evalState(ud, rig, st, sm.s, st.stateT, k, talk, walkC, runC, idleC, runOff);
   if (k < 1) evalState(ud, rig, st, st.prevS, st.prevT, 1 - k, talk, walkC, runC, idleC, runOff);
   writeBones(ud, rig);

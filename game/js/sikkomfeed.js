@@ -4,6 +4,8 @@ import { isCinematicActive, sinceCinematic } from './cinematics.js';
 import { mayStart } from './narrative.js';
 import { getStat } from './achievements.js';
 import { kiesKiekdoar } from './kiekdoarregels.js';
+import { filmers } from './fotodoel.js';
+import { hoofdspeler } from './players.js';
 
 const CHECK_INTERVAL = 0.5;
 let checkTimer = 0;
@@ -21,6 +23,7 @@ function snapshot(world) {
   const s = world.stats || {};
   return {
     wanted: world.wanted | 0,
+    filmers: filmers(world.pedestrians, hoofdspeler(world)), // #1626: omstanders met een telefoon (fotodoel.js)
     inRespawn: !!world.pendingRespawn, // #812: een respawn (gepakt of neer) is geen ontsnapping
     kills: s.kills | 0,
     pedKills: s.pedKills | 0,

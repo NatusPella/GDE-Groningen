@@ -2,7 +2,8 @@
 // het temperament per bestuurder en voetgangers die schrikken van een auto op de stoep. Pure test, zonder wereld.
 //   node scripts/trafficreact_test.mjs
 import fs from 'node:fs';
-import { REACT, STARTLE, STARTLE_LINES, DRIVER_LINES, temperOf, classify, reaction, carStartle, reactRoll, lineAudience } from '../game/js/trafficreact.js';
+import { REACT, STARTLE, STARTLE_LINES, DRIVER_LINES, UITROEP, temperOf, classify, reaction, carStartle, reactRoll, lineAudience } from '../game/js/trafficreact.js';
+const ALLE_LIJNEN = [...DRIVER_LINES, ...Object.values(UITROEP).flat()]; // #1315: een uitroep per situatie
 
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
@@ -43,8 +44,8 @@ const ids = { toeter: [...Array(50).keys()].find((i) => temperOf(i) === 'toeter'
   ok(s && s.honk === REACT.honkCutIn && s.gesture === 0 && s.swerve === 0, 'gesneden: korte toeter');
   const g = reaction('rakelings', car({ id: ids.boos }), 100, 0.2);
   ok(g && g.gesture > 0, 'rakelings bij een boze: gebaar');
-  ok(g.line === null || DRIVER_LINES.includes(g.line), 'opmerking is een bekende regel');
-  for (let i = 0; i < 40; i++) { const x = reaction('rakelings', car({ id: ids.boos }), 100, i / 80); if (x && x.line) ok(DRIVER_LINES.includes(x.line), 'regel bekend'); }
+  ok(g.line === null || ALLE_LIJNEN.includes(g.line), 'opmerking is een bekende regel');
+  for (let i = 0; i < 40; i++) { const x = reaction('rakelings', car({ id: ids.boos }), 100, i / 80); if (x && x.line) ok(ALLE_LIJNEN.includes(x.line), 'regel bekend'); }
 }
 {
   const v = car({ id: ids.toeter, _reactAt: 98 });

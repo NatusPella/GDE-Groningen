@@ -126,7 +126,7 @@ function placeable(world, lay) {
 function start(world, p) {
   const inCity = dist(p.x, p.y, CITY_CENTRE.x, CITY_CENTRE.y) < CITY_CENTRE.r + 1200;
   const streek = streekAt(p.x, p.y);
-  const id = pickKind({ hour: clock.hour, wet: clock.wet, inCity, gebied: gebiedOf(streek && streek.id, inCity) }, Math.random());
+  const id = pickKind({ hour: clock.hour, wet: clock.wet, weekend: clock.weekday === 0 || clock.weekday === 6, inCity, gebied: gebiedOf(streek && streek.id, inCity) }, Math.random());
   if (!id) return false;
   const k = EVENT_KINDS[id];
   const spot = spotFor(world, p, k.plek);

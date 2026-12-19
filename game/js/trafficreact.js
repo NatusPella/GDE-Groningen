@@ -29,6 +29,12 @@ export const REACT = {
   honkHeadOn: 1.6,   // s lange toeter bij een spookrijder
   gesture: 2.4,      // s boos gebaar
   swerveHold: 2.2,   // s naar de stoeprand
+  crossReach: 16,    // m vooruit: een mens die dwars voor ons langs rijdt
+  crossLat: 7,       // m opzij waarbinnen hij ons pad kruist
+  crossSpeed: 3,     // m/s: zo snel kruist hij (een stilstaande auto kruist niets)
+  crossAngle: 0.6,   // |cos| onder dit getal telt als dwars
+  stopHold: 1.4,     // s een geremde stop voor wie voorrang nam
+  exclaim: 0.45,     // kans op een uitroep bij een toeter (ook zonder gebaar)
 };
 
 // Temperament per voertuig, vast (zelfde auto reageert twee keer hetzelfde): de meesten toeteren, sommigen maken ook een
@@ -60,6 +66,8 @@ export function classify(v, p) {
     if (relSpeed >= REACT.nearSpeed) return 'rakelings';
   }
   if (fwd <= vHL) return null;
+  // voorrang genomen: een mens kruist dwars voor onze neus langs en wij moeten stoppen (#1315)
+  if (Math.abs(rel) < REACT.crossAngle && fwd - vHL < REACT.crossReach && Math.abs(lat) < REACT.crossLat && ps >= REACT.crossSpeed && vs >= 2 && Math.sin(p.angle - v.angle) * Math.sign(-lat || 1) > 0) return 'voorrang';
   // in onze baan op ons af: een spookrijder (of iemand die inhaalt over onze helft)
   if (rel < -0.7 && fwd < REACT.headOnReach && Math.abs(lat) < REACT.headOnLat && vs - ps * rel >= REACT.headOnClosing) return 'spookrijder';
   // vlak voor ons in dezelfde richting en wij moeten remmen: gesneden
@@ -87,12 +95,19 @@ export function lineAudience(v, spelers, r = 30) {
 // Wat de bestuurder doet. -> { honk (s), gesture (s), swerve (s), line } of null; line is soms een opmerking bij het
 // gebaar (tekstballon boven de auto, world.extraSpeakers, alleen als de speler dichtbij is).
 export const DRIVER_LINES = ['Kiek uut, joh!', 'Hé, rij eens normaal!', 'Waar heb jij je rijbewijs gehaald?', 'Lekker bezig, hoor!', 'Doe even rustig!'];
+// Uitroepen per situatie (#1315): wat een bestuurder roept past bij wat jij deed
+export const UITROEP = Object.freeze({
+  snijden: ['Hé, ik was er eerst!', 'Even kijken in je spiegel, hè!', 'Zo kom je er nooit!'],
+  spookrijder: ['Verkeerde kant, joh!', 'Rechts houden!', 'Ben je de weg kwijt?'],
+  rakelings: ['Dat scheelde een haar!', 'Mijn lak!', 'Zo dichtbij hoeft niet!'],
+  voorrang: ['Voorrang, joh!', 'Ik had voorrang!', 'Kijk eens uit je ogen!'],
+});
 export function reaction(kind, v, now, roll = 0.5) {
   if (!kind || !v) return null;
   if (now - (v._reactAt ?? -99) < REACT.cooldown) return null;
   if (v.isPolice || v.sirenOn || v.isBus || v.isBike || v.isBoat) return null;
   const t = temperOf(v.id);
-  const out = { kind, honk: 0, gesture: 0, swerve: 0, line: null };
+  const out = { kind, honk: 0, gesture: 0, swerve: 0, stop: 0, line: null };
   if (kind === 'spookrijder') {
     out.swerve = REACT.swerveHold;              // iedereen wijkt uit, ook de kalme
     out.honk = t === 'kalm' ? 0 : REACT.honkHeadOn;
@@ -101,12 +116,17 @@ export function reaction(kind, v, now, roll = 0.5) {
     if (t === 'kalm') return null;
     out.honk = REACT.honkCutIn;
     out.gesture = t === 'boos' && roll < 0.7 ? REACT.gesture : 0;
+  } else if (kind === 'voorrang') {
+    out.honk = REACT.honkCutIn + 0.2;
+    out.stop = REACT.stopHold;                   // iedereen trapt even op de rem, ook de kalme
+    out.gesture = t === 'boos' ? REACT.gesture : 0;
   } else if (kind === 'rakelings') {
     if (t === 'kalm' && roll > 0.3) return null;
     out.honk = t === 'toeter' ? REACT.honkCutIn : 0;
     out.gesture = t !== 'toeter' || roll < 0.4 ? REACT.gesture : 0;
   }
-  if (out.gesture && roll < 0.5) out.line = DRIVER_LINES[Math.floor(roll * 2 * DRIVER_LINES.length) % DRIVER_LINES.length];
+  const lijst = UITROEP[kind] || DRIVER_LINES;
+  if ((out.gesture && roll < 0.5) || (out.honk && !out.gesture && roll < REACT.exclaim * 0.5)) out.line = lijst[Math.floor(roll * 6 * lijst.length) % lijst.length];   // een uitroep past bij wat je deed
   return out;
 }
 
