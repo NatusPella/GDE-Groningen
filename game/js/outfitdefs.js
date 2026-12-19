@@ -51,7 +51,7 @@ export const OUTFIT_LOOKS = [
   { id: 'gemeente', label: 'Gemeentewerk', desc: 'Oranje hesje, werkbroek en handschoenen: de stad blijft schoon', pieces: ['tshirt.grijs', 'hivisvest.oranje', 'werkbroek.marine', 'veiligheidsschoen.schoenzwart', 'werkhandschoen.oranje'] },
   { id: 'bouwvakker', label: 'Bouwvakker', desc: 'Geel hesje, helm en werkhandschoenen', pieces: ['tshirt.wit', 'hivisvest.geel', 'werkbroek.olijf', 'veiligheidsschoen.donkerbruin', 'bouwhelm.geel', 'werkhandschoen.mosterd'] },
   { id: 'schipper', label: 'Schipper', desc: 'Gele regenjas en zuidwester, klaar voor het Reitdiep', pieces: ['schipperjas.geel', 'werkbroek.marine', 'laarzen.donkerbruin', 'zuidwester.geel'] },
-  { id: 'loonwerker', label: 'Loonwerker', desc: 'Overall, platte pet en laarzen', pieces: ['zomerhemd.zand', 'overall.blauw', 'laarzen.donkerbruin', 'platpet.kaki', 'werkhandschoen.mosterd'] },
+  { id: 'loonwerker', label: 'Loonwerker', desc: 'Overall, platte pet en laarzen', pieces: ['zomerhemd.zand', 'overall.blauw', 'werkbroek.olijf', 'laarzen.donkerbruin', 'platpet.kaki', 'werkhandschoen.mosterd'] },
   { id: 'horeca', label: 'Horeca', desc: 'Wit overhemd en een zwarte schort met zak', pieces: ['overhemd.wit', 'horecaschort.zwart', 'pantalon.zwart', 'nette_schoenen.schoenzwart'] },
   { id: 'toerist', label: 'Toerist', desc: 'Zonnehoed, cameratas en wandelschoenen', pieces: ['blouse.turquoise', 'bermuda.kaki', 'zonnehoed.creme', 'zonnebril.zwart', 'cameratas.zwart', 'wandelschoen.kaki'] },
   { id: 'wielrenner', label: 'Wielrenner', desc: 'Geel shirt met rits, helm en handschoenen', pieces: ['wielershirt.geel', 'wielerbroek.zwart', 'fietshelm.wit', 'fietshandschoen.zwart', 'hardloopschoen.schoenzwart'] },

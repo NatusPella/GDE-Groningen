@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Kleding heeft meer detail en is herkenbaar: een groen-wit gestreept supportershirt van De Stadjers met wapen, muts, sjaal en vlag; een politie-uitrusting (lichtblauw zomeroverhemd, donker vest met brede reflecterende band, riem met radio, zwarte broek) die als verkleedset een nepuniform is waar passanten op reageren; brandweer, ambulance, gemeentewerk, bouwvakker, schipper, loonwerker, horeca, toerist, wielrenner en bandshirt. Op 30 tot 50 meter blijven de grote kleurblokken zichtbaar. Rond een wedstrijd lopen supporters in groen-wit rond het stadion. Alles staat in de kledingwinkel met een prijskaartje.
+
 - Tikken in plaats van houden (#1655): de instelling Tikken heeft nu ook Lopen (een tik op een looprichting houdt hem vast, een tik op de tegenovergestelde toets stopt) en Alles (ook rennen, richten en sluipen); geen timer bij gesprekken: met Leestijd op Geen timer wacht een regel zonder stem in een scène op Enter of een tik (niet bij Samen spelen); lokaal per speler; nog niet gespeeld.
 - Muisknoppen herbinden (#1656): onder Besturing staat een groep Muis waarin schieten, achterom kijken en richten op een muisknop (ook de zijknoppen) of een toets komen; de voorinstelling Alleen toetsenbord zet ze op toetsen; Camera laten deinen en Vaste stip in het midden zijn eigen schakelaars; lokaal per speler; nog niet in beeld bekeken.
 - Ultrabreed en foutmeldingen (#1617): op een scherm breder dan 2 op 1 schuift de HUD vanzelf van de rand (uit te zetten onder Toegankelijkheid); bekende fouten krijgen in het laadscherm en op de foutkaart een Nederlandse oorzaak en een vervolgstap.
