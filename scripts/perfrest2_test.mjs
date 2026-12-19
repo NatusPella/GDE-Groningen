@@ -37,7 +37,9 @@ ok(treeSyncDue(1, 0, 0, 0, false, 4, 3), 'gestroomde tegel (bronversie): meteen 
 ok(!treeSyncDue(1, 0, 0, 0, false, 3, 3), 'zelfde bronversie: de throttle blijft werken');
 ok(treeSyncDue(1, 0, 0, 0, true, 0, 0), 'verborgen-set gewijzigd: meteen');
 const tilestoreSrc = fs.readFileSync(new URL('../game/js/tilestore.js', import.meta.url), 'utf8');
-ok(/serialQueue\(\(bytes\) => fallback\(bytes, aside\)\)/.test(tilestoreSrc), 'tilestore gebruikt de serialQueue');
+// #651: de hoofdthread decodeert hoogstens een tegel per macrotaak; sinds v077-b-workers-2 doet de workerpool dat (workers/pool.js, de terugvalrij)
+const poolSrc = fs.readFileSync(new URL('../game/js/workers/pool.js', import.meta.url), 'utf8');
+ok(/fallback: \(kind, bytes\) => fallback\(bytes, aside\)/.test(tilestoreSrc) && /one main-thread task per macrotask/.test(poolSrc), 'tilestore laat de terugval over aan de pool, die een tegel per macrotaak doet');
 const policeSrc = fs.readFileSync(new URL('../game/js/police.js', import.meta.url), 'utf8');
 ok(/polLosBudget\(performance\.now\(\)\)/.test(policeSrc), 'de politie gebruikt het LOS-budget');
 const sceneSrc = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');

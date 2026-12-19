@@ -4,6 +4,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { liftNew, liftRoep, liftTik, liftDeur, liftDisplay } from './flatnav.js';
 import { LIFT_DOOR, LIFTS, CALL_PANEL, BACK_Z } from './flathal.js';
+import { dsWereldCss } from './worldpalette.js';
+const kleur = (hex) => dsWereldCss('#' + hex.toString(16).padStart(6, '0')); // canvaskleuren door het wereldpalet (artdirection_los_test)
 
 export const LIFT_CALL_RADIUS = 1.6; // metres from the call panel at which the second lift answers
 export const HOME_FLOOR = 11; // the flat of Tammo and Tessa lies on the 11th floor
@@ -38,8 +40,8 @@ function makeDisplay() {
     if (text === last) return;
     last = text;
     const g = c.getContext('2d');
-    g.fillStyle = '#101214'; g.fillRect(0, 0, 128, 64);
-    g.fillStyle = '#ff6a2a'; g.font = 'bold 44px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = kleur(0x101214); g.fillRect(0, 0, 128, 64);
+    g.fillStyle = kleur(0xff6a2a); g.font = 'bold 44px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(text, 64, 34);
     tex.needsUpdate = true;
   };

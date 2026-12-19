@@ -10,7 +10,7 @@ export const BOD_SCENES = Object.freeze({
   talent: { id: 'bod-terp', scene: 'V3.4b', titel: 'Een bod uit de Terpklasse', regels: [
     ['Mevrouw De Vries-Jansen', 'U speelde goed langs het wad. De Stadjers hebben plek voor iemand die kan afmaken.'],
     ['Tammo', 'Dat klinkt als een compliment met een contract eraan.'],
-    ['Mevrouw De Vries-Jansen', 'Dat is het ook. U hoeft nu niet te antwoorden, maar over een kwartier wel.'],
+    ['Mevrouw De Vries-Jansen', 'Dat is het ook. U hoeft nu nog niet te antwoorden. Over een kwartier wel.'],
   ] },
   terp: { id: 'bod-kroon', scene: 'V3.6b', titel: 'Een bod uit de Kroonklasse', regels: [
     ['Mevrouw De Vries-Jansen', 'De Euroborg wil u laten zien. Een voetbalveld met een dak, zeggen ze, alsof dat bijzonder is.'],

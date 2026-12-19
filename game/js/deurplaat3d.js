@@ -7,6 +7,8 @@ import { belpaneel, gangDeuren, HOME_DEFAULT } from './flatnav.js';
 import { makeTower } from './flatbuilding.js';
 import { BACK_Z, STAIRWELL } from './flathal.js';
 import { FLAT_W } from './flatplan.js';
+import { dsWereldCss } from './worldpalette.js';
+const kleur = (hex) => dsWereldCss('#' + hex.toString(16).padStart(6, '0')); // canvaskleuren door het wereldpalet (artdirection_los_test)
 
 export const HOME_FLOOR = 11;
 // rows (floors, top first) of the bell panel: floor n -> its plates, left to right
@@ -20,12 +22,12 @@ export function bellPanelTexture(floors, ctx = {}) {
   const rows = bellRows(floors, ctx), cols = Math.max(...rows.map((r) => r.plates.length));
   const cw = 170, rh = 46, W = cols * cw + 20, H = rows.length * rh + 20;
   return canvasTex(W, H, (g) => {
-    g.fillStyle = '#8a9096'; g.fillRect(0, 0, W, H);
+    g.fillStyle = kleur(0x8a9096); g.fillRect(0, 0, W, H);
     g.textBaseline = 'middle';
     rows.forEach((r, i) => r.plates.forEach((p, j) => {
       const x = 10 + j * cw, y = 10 + i * rh;
-      g.fillStyle = p.eigen ? '#f1d27a' : '#e9e6dc'; g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
-      g.fillStyle = '#1b1c1f'; g.textAlign = 'left'; g.font = 'bold 22px sans-serif'; g.fillText(p.label, x + 8, y + rh / 2);
+      g.fillStyle = p.eigen ? kleur(0xf1d27a) : kleur(0xe9e6dc); g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+      g.fillStyle = kleur(0x1b1c1f); g.textAlign = 'left'; g.font = 'bold 22px sans-serif'; g.fillText(p.label, x + 8, y + rh / 2);
       g.font = '15px sans-serif'; g.fillText(p.naam, x + 58, y + rh / 2);
     }));
   });
@@ -38,8 +40,8 @@ export function neighbourPlates(floors, ctx = {}) {
 }
 function plateTexture(p) {
   return canvasTex(256, 80, (g) => {
-    g.fillStyle = '#e9e6dc'; g.fillRect(0, 0, 256, 80);
-    g.fillStyle = '#1b1c1f'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    g.fillStyle = kleur(0xe9e6dc); g.fillRect(0, 0, 256, 80);
+    g.fillStyle = kleur(0x1b1c1f); g.textBaseline = 'middle'; g.textAlign = 'left';
     g.font = 'bold 40px sans-serif'; g.fillText(p.label, 12, 40);
     g.font = '22px sans-serif'; g.fillText(p.naam, 100, 40);
   });

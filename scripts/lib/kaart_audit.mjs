@@ -15,7 +15,7 @@ export const LEGENDA = [
   { groep: 'Altijd', kind: 'navdoel', label: 'Doel dat je volgt', dekt: ['navdoel'] },
   { groep: 'Te doen', kind: 'padel', label: 'Minigames', dekt: ['padel', 'pigeon', 'heli', 'act-', 'pg-', 'onderdeel', 'wrakduik', 'streekuitdaging'] },
   { groep: 'Te doen', kind: 'sj-taxi', label: 'Bijbaantjes', dekt: ['sj-'] },
-  { groep: 'Te doen', kind: 'missionIdle', label: 'Klussen', dekt: ['mi-'] },
+  { groep: 'Te doen', kind: 'missionIdle', label: 'Bijbanen', dekt: ['mi-'] },
   { groep: 'Te doen', kind: 'dorp', label: 'Ommeland', dekt: ['dorp', 'dorpKlaar', 'wereldeinde', 'beppe'] },
   { groep: 'Te doen', kind: 'perceel-koop', label: 'Percelen', dekt: ['perceel-'] },
   { groep: 'Te doen', kind: 'perceel-koop', label: 'Te koop', dekt: ['tekoop'] },

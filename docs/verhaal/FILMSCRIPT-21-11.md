@@ -90,7 +90,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 - **M01.1** BUITEN – STAD, MARTINIKERKHOF – DAG · Nul krassen, vijftienhonderd punten: intro · cutscene of gespeeld in de missie
   - Naamkaart: BEREND BOS bij zijn eerste regel.
   - praat: Berend Bos, Tessa, Tammo
-- **M01.2** BUITEN – STAD, MARTINIKERKHOF NAAR DE GROTE MARKT – DAG · Nul krassen, vijftienhonderd punten: de klus · cutscene of gespeeld in de missie
+- **M01.2** BUITEN – STAD, MARTINIKERKHOF NAAR DE GROTE MARKT – DAG · Nul krassen, vijftienhonderd punten: de bijbaan · cutscene of gespeeld in de missie
   - Tessa's telefoon gaat. Een streamer van Kiekdoar filmt zichzelf, ergens op een terras.
   - praat: Streamer, Tessa
 - **M01.3** BUITEN – STAD, GROTE MARKT – AVOND · Nul krassen, vijftienhonderd punten: de Grote Markt · cutscene of gespeeld in de missie
@@ -122,9 +122,9 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h1x-bakkierit: Een bank, twee stoelen en een kast** (activiteit; speler-protagonist Tammo)
 
 
-**Sequentie N1: Een klus voor Sjabbe** (activiteit; speler-protagonist Tammo)
+**Sequentie N1: Een bijbaan voor Sjabbe** (activiteit; speler-protagonist Tammo)
 
-- **N1** BUITEN – STAD, DE HERESTRAAT – DAG · Een klus voor Sjabbe · cutscene of gespeeld in de missie
+- **N1** BUITEN – STAD, DE HERESTRAAT – DAG · Een bijbaan voor Sjabbe · cutscene of gespeeld in de missie
   - Naamkaart: SJABBE bij zijn eerste regel.
   - praat: Sjabbe, Tammo, Tessa
 
@@ -330,7 +330,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-pakketten: Vier bestellingen en geen bezorger** (activiteit; speler-protagonist Tammo)
 
 - **h3x-pakketten** BUITEN – STAD, DE HERESTRAAT – DAG · Vier bestellingen en geen bezorger · cutscene of gespeeld in de missie
-  - overdag. Sjabbe, klusser staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Sjabbe, klusser staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Sjabbe, Tessa, Tammo
 
 **Sequentie h3x-bezorgdag: Een dag bezorgen** (activiteit; speler-protagonist Tammo)
@@ -342,7 +342,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-soep: Soep per fiets** (activiteit; speler-protagonist Tammo)
 
 - **h3x-soep** BUITEN – STAD, DE NOORDERHAVEN – DAG · Soep per fiets · cutscene of gespeeld in de missie
-  - overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Beppe, Tessa, Tammo
 
 **Sequentie h3x-soepronde: De soepronde** (activiteit; speler-protagonist Tammo)
@@ -354,7 +354,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-dobbe: Dobbe is ziek, of doet alsof** (activiteit; speler-protagonist Tammo)
 
 - **h3x-dobbe** BUITEN – STAD, DE VISMARKT – DAG · Dobbe is ziek, of doet alsof · cutscene of gespeeld in de missie
-  - overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Koos Zijlema, Tessa, Tammo
 
 **Sequentie h3x-viskist: De koelkist van Dobbe** (activiteit; speler-protagonist Tammo)
@@ -366,7 +366,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-krant: De wijkkrant moet de deur uit** (activiteit; speler-protagonist Tammo)
 
 - **h3x-krant** BUITEN – STAD, HET NOORDERPLANTSOEN – DAG · De wijkkrant moet de deur uit · cutscene of gespeeld in de missie
-  - overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Meneer Veldkamp, Tessa, Tammo
 
 **Sequentie h3x-krantenwijk: De wijkkrant** (activiteit; speler-protagonist Tammo)
@@ -378,7 +378,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-verhuizing: Studenten die moeten verhuizen** (activiteit; speler-protagonist Tammo)
 
 - **h3x-verhuizing** BUITEN – STAD, HET ACADEMIEGEBOUW – DAG · Studenten die moeten verhuizen · cutscene of gespeeld in de missie
-  - overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Sjoerd, Tessa, Tammo
 
 **Sequentie h3x-verhuisbus: De verhuisbus** (activiteit; speler-protagonist Tammo)
@@ -390,7 +390,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-balie: De balie van het studieloket** (activiteit; speler-protagonist Tammo)
 
 - **h3x-balie** BUITEN – STAD, DE OOSTERPOORT – DAG · De balie van het studieloket · cutscene of gespeeld in de missie
-  - overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Mevrouw Venema, Tessa, Tammo
 
 **Sequentie h3x-studiebalie: Achter de balie** (activiteit; speler-protagonist Tammo)
@@ -402,7 +402,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-kamerkoning: De studentenflat Kamerkoning** (activiteit; speler-protagonist Tammo)
 
 - **h3x-kamerkoning** BUITEN – STAD, HET EBBINGEKWARTIER – DAG · De studentenflat Kamerkoning · cutscene of gespeeld in de missie
-  - overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Floris Veltman, Tessa, Tammo
 
 **Sequentie h3x-kamerdienst: Een dag in Kamerkoning** (activiteit; speler-protagonist Tammo)
@@ -414,7 +414,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 **Sequentie h3x-label: De labelverkoper aan de deur** (activiteit; speler-protagonist Tammo)
 
 - **h3x-label** BUITEN – STAD, DE GROTE MARKT – DAG · De labelverkoper aan de deur · cutscene of gespeeld in de missie
-  - overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
+  - overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.
   - praat: Mevrouw Sikkema, Tessa, Tammo
 
 **Sequentie h3x-labelwerk: De praatjes van Labelwerk** (activiteit; speler-protagonist Tammo)
@@ -532,7 +532,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - praat: Tessa, Tammo
 - **B1.2** BUITEN – STAD – DAG · Autogesprekken akte 1: eigenlijk (pool) · autogesprek
   - praat: Tessa, Tammo
-- **B1.3** BUITEN – STAD – DAG · Autogesprekken akte 1: vraag van de dag (pool; taxi en klussen) · autogesprek
+- **B1.3** BUITEN – STAD – DAG · Autogesprekken akte 1: vraag van de dag (pool; taxi en bijbanen) · autogesprek
   - praat: Tessa, Tammo
 - **A1.1** BUITEN – STAD – DAG · Appjes akte 1 (stil, geen stem) · appjes
 - **O3** BUITEN – STAD, RINGWEG – NACHT · Eerlijk winnen · overgangsscène (BRIDGES)
@@ -688,7 +688,7 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - zes uur 's ochtends. Op het erf naast hoeve Zeldenrust staan emmers in de rij en een kar met hekpalen. Ypie leunt tegen een deur met een koffiemok. Achter hem kijken drie koeien over het hek.
   - praat: Ypie Boekema, Tessa, Tammo
 - **h5d-melken.2** BUITEN – HOGELAND, WARFFUM, HET ERF NAAST ZELDENRUST – MIDDAG · Oma's eieren · cutscene of gespeeld in de missie
-  - middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De klus is gedaan, de koeien liggen in de schaduw.
+  - middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De bijbaan is gedaan, de koeien liggen in de schaduw.
   - praat: Tessa, Tammo, Ypie Boekema
 
 **Sequentie h5-weer: De weerboer van Usquert** (activiteit; speler-protagonist Tammo)

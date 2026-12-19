@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const TABEL_PAD = path.join(root, 'scripts', 'coop', 'berichten_tabel.json');
 // Soorten die niet in handleEvent zitten maar in de sessielaag (net/session.js) of alleen nog ontvangen worden.
-export const BUITEN_HANDLEEVENT = { resync: 'net/session.js' };
+export const BUITEN_HANDLEEVENT = { resync: 'net/session.js', vlzet: 'multiplayerprelobby.js (de wachtkamer vóór het laden: eigen wereldloze hub, #1709)', vlstart: 'multiplayerprelobby.js (de wachtkamer vóór het laden: eigen wereldloze hub, #1709)', vlstaat: 'multiplayerprelobby.js (de wachtkamer vóór het laden: eigen wereldloze hub, #1709)', vlstop: 'multiplayerprelobby.js (de wachtkamer vóór het laden: eigen wereldloze hub, #1709)', laadvoortgang: 'multiplayerprelobby.js (de wachtkamer vóór het laden: eigen wereldloze hub, #1709)' };
 export const ALLEEN_ONTVANGST = { gebruik: 'oud bericht (docs/COOP-GAST.md): nieuwe spelers sturen trek' };
 
 function lijst(dir, uit = []) {

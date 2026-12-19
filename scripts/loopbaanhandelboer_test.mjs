@@ -39,7 +39,7 @@ await t('een koper met een volle opslag zegt nee: niemand betaalt, niets verhuis
     g1.money = 100; g2.money = 300;
     const r = HB.boerHandelBied(g1, slot(g2), 'uien', 3, b1);
     assert.ok(r.ok, r.text);
-    await until(() => /past er niet in je opslag/.test(g2.messages.join('|')), 5000, 'de koper weigert');
+    await until(() => /past niet in je opslag/.test(g2.messages.join('|')), 5000, 'de koper weigert');
     assert.equal(g1.money, 100); assert.equal(g2.money, 300); assert.equal(b1.opslag[b1.thuis].uien, 100); assert.equal(b2.opslag[b2.thuis].uien, undefined);
   } finally { await s.stop(); }
 });

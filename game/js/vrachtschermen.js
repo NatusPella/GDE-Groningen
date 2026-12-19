@@ -9,7 +9,7 @@ const KAART_ZICHTBAAR_S = 9;
 const RAND_MAX = 0.85;
 let kaart = null, kaartT = 0, rand = null;
 
-const doc = () => (typeof document !== 'undefined' ? document : null);
+const doc = () => (typeof document !== 'undefined' && document.body ? document : null); // zonder body (tests met een nep-document) tekent het niets
 
 // kaartje: { rijen: [{ l, n }] } uit ritKaartje. Toont het kaartje KAART_ZICHTBAAR_S seconden (tikVrachtKaart telt af).
 export function toonRitkaartje(k, titel = 'Ritkaartje') {
@@ -56,7 +56,7 @@ export function tikVrachtschermen(dt, f, t = 0) {
     rand.className = 'vracht-moe';
     rand.setAttribute('aria-hidden', 'true');
     rand.style.cssText = 'position:fixed;inset:0;pointer-events:none;display:none;opacity:0;'
-      + 'background:radial-gradient(ellipse at center, transparent 38%, var(--ds-c-glas) 100%);'; // ds3-uitzondering: de vermoeidheidsrand is een beeldeffect over de wereld (vignet), geen UI-vlak
+      + 'box-shadow:inset 0 0 28vmin 6vmin var(--ds-c-glas);'; // de vermoeidheidsrand: een donkere binnenschaduw langs de randen van het beeld (vignet), geen UI-vlak
     const canvas = d.getElementById('game3d');
     if (canvas) canvas.after(rand); else d.body.appendChild(rand);
   }

@@ -99,9 +99,21 @@
     },
     {
       "rule": "engels-restant",
-      "file": "tilestore.js",
-      "ctx": "tile worker",
-      "why": "technische foutmelding voor de ontwikkelaar (bijdrage aan console), geen speltekst"
+      "file": "workers/pool.js",
+      "ctx": "worker error",
+      "why": "technische redentekst van de workerpool (v077-b-workers-2, voorheen tilestore.js 'tile worker'): gaat naar de console en de stats, geen speltekst"
+    },
+    {
+      "rule": "engels-restant",
+      "file": "workers/pool.js",
+      "ctx": "worker message error",
+      "why": "technische redentekst van de workerpool: console en stats, geen speltekst"
+    },
+    {
+      "rule": "engels-restant",
+      "file": "workers/pool.js",
+      "ctx": "kernel error",
+      "why": "technische redentekst van de workerpool: console en stats, geen speltekst"
     },
     {
       "rule": "placeholder",

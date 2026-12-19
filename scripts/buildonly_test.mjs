@@ -10,6 +10,9 @@ import { BUILD_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
+  'lijnbussen.js': 'loopbanen v077 (#1375): de vaste lijndienst op de echte bussen als pure logica; de aansluiting op het verkeer en de busbijbaan volgt (scripts/lijnbussen_test.mjs)',
+  'thuiskeuze.js': 'loopbanen v077 (#1372, #1373): de hoeve en het museum als thuis kiezen, pure laag tussen homegrowth.js en homebase.js; het scherm volgt (scripts/thuiskeuze_test.mjs)',
+  'positieid.js': 'wereld v077 (#1184): stabiel id uit de positie met migratie van oude ids als pure logica; de aansluiting op de plaatsing en de save volgt (scripts/positieid_test.mjs)',
   'homeplans.js': 'verhaal pakket D (#1372): het plan van de hoeve en het museum als pure gegevens en geometrie naast flatbuilding.js; de aansluiting op home3d.js vraagt een beeldronde (scripts/homeplans_test.mjs)',
   'flatbuilding.js': 'woontorens (#1556): gebouwmodel en voetafdruk als pure logica voor de audit en tests; home.js leest alleen homefootprint.js (docs/FLATS-ONTWERP.md)',
   'startschermen.js': 'S14 (#1595, #1615): het plan voor hoogstens twee keuzeschermen bij de start als pure gegevens; de aansluiting op startscreen.js vraagt een beeldronde (scripts/startschermen_test.mjs, docs/BESLUITEN-0.72.md)',

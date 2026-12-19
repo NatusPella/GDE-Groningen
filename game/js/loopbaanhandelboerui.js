@@ -3,6 +3,7 @@
 // Alleen met een sessie en medespelers: zonder anderen toont het blok niets. Een gast handelt met zijn eigen erven, de host met de zijne (geen hostrecht).
 import { holdingButton } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { keyTextHtml } from './keycap.js';
 import { euro } from './geldtekst.js';
 import * as HB from './loopbaanhandelboer.js';
 import { startWedstrijd, startCompetitie, wedView } from './wedstrijdnet.js';
@@ -16,7 +17,7 @@ export function boerHandelHtml(w, bd) {
   const open = v.open.map((o) => `<div class="bd-rij" data-bh-open="${esc(o.id)}"><span class="bd-naam">${o.kg} kg ${esc(o.naam.toLowerCase())} voor ${euro(o.prijs)}, aangeboden aan ${esc(naamVan(o.naarSlot))}</span><span class="bd-acties">${btn('trek', 'Intrekken', ` data-id="${esc(o.id)}"`)}</span></div>`).join('');
   const rijen = v.voorraad.map((r) => `<div class="bd-rij" data-bh-goed="${esc(r.goed)}"><span class="bd-naam"><b>${esc(r.naam)}</b><span class="bd-feiten"><span>${r.kg} kg in je opslag</span><span>${euro(r.prijs)} per 10 kg</span></span></span><span class="bd-acties">${r.kg >= HB.STAP_KG ? v.partners.map((p) => btn('bied', `10 kg aan ${esc(p.naam)}`, ` data-goed="${esc(r.goed)}" data-to="${p.slot}"`)).join(' ') : ''}</span></div>`).join('');
   const wed = wedHtml(w, v.partners.length > 0);
-  return `${wed}<h3 class="m-h3">Handel met medespelers</h3><p class="mut">Verkoop een partij uit je opslag aan een medespeler. De ander zegt J of N; zegt hij ja, dan betaalt hij en staat het in zijn opslag. Past het daar niet, dan gaat het niet door.</p>${rijen || '<p class="bd-melding">Je opslag is leeg.</p>'}${open}`;
+  return `${wed}<h3 class="m-h3">Handel met medespelers</h3><p class="mut">Verkoop een partij uit je opslag aan een medespeler. ${keyTextHtml('De ander zegt {J} of {N}')}; zegt hij ja, dan betaalt hij en staat het in zijn opslag. Past het daar niet, dan gaat het niet door.</p>${rijen || '<p class="bd-melding">Je opslag is leeg.</p>'}${open}`;
 }
 
 // De oogstwedstrijd (wedstrijdnet.js): een knop om er een te beginnen, de stand terwijl hij loopt en de uitslag erna.

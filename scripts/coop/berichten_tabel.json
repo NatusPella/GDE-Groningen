@@ -173,6 +173,13 @@
   "bewaking": "host",
   "stuurt": []
  },
+ "geladen": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerloadsync.js",
+   "multiplayerprelobby.js"
+  ]
+ },
  "gepakt": {
   "bewaking": "gast",
   "stuurt": [
@@ -194,7 +201,8 @@
  "hek": {
   "bewaking": "gast",
   "stuurt": [
-   "coopnet.js"
+   "coopnet.js",
+   "multiplayerprelobbyflow.js"
   ]
  },
  "helptijd": {
@@ -534,6 +542,31 @@
   "stuurt": [
    "coopnet.js",
    "multiplayerwanted.js"
+  ]
+ },
+ "vgnodig": {
+  "bewaking": "gast",
+  "stuurt": [
+   "storygroupsnet.js"
+  ]
+ },
+ "vgnodigklaar": {
+  "bewaking": "gast",
+  "stuurt": [
+   "storygroupsnet.js"
+  ]
+ },
+ "vgroepen": {
+  "bewaking": "gast",
+  "stuurt": [
+   "storygroups.js",
+   "storygroupsnet.js"
+  ]
+ },
+ "vgvraag": {
+  "bewaking": "host",
+  "stuurt": [
+   "storygroupsnet.js"
   ]
  },
  "vk": {

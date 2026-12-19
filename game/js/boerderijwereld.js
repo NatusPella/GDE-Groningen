@@ -45,6 +45,7 @@ import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
 import { gidsLijn } from './werkgids.js';
 import { akkerRand } from './akkerrand.js';
+import { mergeGeometries } from './geomerge.js';
 import { nieuwStof, stofStap } from './werkstof.js';
 import { spawnFxPuff } from './fx3d.js';
 import { zetGids } from './werkgids3d.js';
@@ -689,21 +690,33 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   group.add(cellen);
   // de hoekpalen
   const paal = new THREE.CylinderGeometry(0.12, 0.12, 1.7, 5), palenMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xc8a96a) });
-  for (const [x, y] of [[rijen[0].ax, rijen[0].ay], [rijen[RIJEN - 1].ax, rijen[RIJEN - 1].ay], [rijen[0].bx, rijen[0].by], [rijen[RIJEN - 1].bx, rijen[RIJEN - 1].by]]) {
-    const pm = new THREE.Mesh(paal, palenMat); pm.position.set(x, grond(w, x, y) + 0.85, y); group.add(pm);
+  { // de vier hoekpalen als een InstancedMesh (een knoop)
+    const hoeken = [[rijen[0].ax, rijen[0].ay], [rijen[RIJEN - 1].ax, rijen[RIJEN - 1].ay], [rijen[0].bx, rijen[0].by], [rijen[RIJEN - 1].bx, rijen[RIJEN - 1].by]];
+    const palen = new THREE.InstancedMesh(paal, palenMat, hoeken.length), pmx = new THREE.Matrix4();
+    hoeken.forEach(([x, y], i) => palen.setMatrixAt(i, pmx.makeTranslation(x, grond(w, x, y) + 0.85, y)));
+    palen.instanceMatrix.needsUpdate = true;
+    palen.computeBoundingSphere();
+    group.add(palen);
   }
   // de rand van de akker (#1633, akkerrand.js): een graskant rondom en lage hekpalen langs de lange kanten, buiten de rijen
   {
     const rand = akkerRand(pos, maat, RIJ_AFSTAND);
     const kant = new THREE.MeshLambertMaterial({ color: dsWereld(0x6f8f4a), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    for (const st of rand.stroken) {
-      const vl = new THREE.Mesh(new THREE.PlaneGeometry(st.lengte, st.breedte), kant);
-      vl.rotation.set(-Math.PI / 2, 0, -st.hoek);
-      vl.position.set(st.x, grond(w, st.x, st.y) + 0.03, st.y);
-      group.add(vl);
-    }
+    // de stroken in een samengevoegde geometrie en de palen als InstancedMesh: twee knopen per akker (meshloopscan_test)
+    const strook = new THREE.Object3D();
+    const delen = rand.stroken.map((st) => {
+      strook.rotation.set(-Math.PI / 2, 0, -st.hoek); strook.position.set(st.x, grond(w, st.x, st.y) + 0.03, st.y); strook.updateMatrix();
+      return new THREE.PlaneGeometry(st.lengte, st.breedte).applyMatrix4(strook.matrix);
+    });
+    if (delen.length) { group.add(new THREE.Mesh(mergeGeometries(delen), kant)); for (const d of delen) d.dispose(); }
     const hek = new THREE.CylinderGeometry(0.07, 0.08, 1, 5), hekMat = new THREE.MeshLambertMaterial({ color: dsWereld(0x8a6a3e) });
-    for (const pp of rand.palen) { const hm = new THREE.Mesh(hek, hekMat); hm.position.set(pp.x, grond(w, pp.x, pp.y) + 0.5, pp.y); group.add(hm); }
+    if (rand.palen.length) {
+      const hekken = new THREE.InstancedMesh(hek, hekMat, rand.palen.length), hm = new THREE.Matrix4();
+      rand.palen.forEach((pp, i) => hekken.setMatrixAt(i, hm.makeTranslation(pp.x, grond(w, pp.x, pp.y) + 0.5, pp.y)));
+      hekken.instanceMatrix.needsUpdate = true;
+      hekken.computeBoundingSphere();
+      group.add(hekken);
+    }
   }
   // de voren (geploegd en cultiveren), het gewas per stadium en het stoppelveld: allemaal InstancedMesh, per cel te tonen of te verbergen (#985)
   const g = B.GEWASSEN[stand.gewas];

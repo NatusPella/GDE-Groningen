@@ -14,7 +14,7 @@
 //                speed and heading
 //   FrameQueue   work for the main thread, run with a time budget per frame
 import { decodeBlob, tileIndexOf, tileKey, tileOrigin, tileIndexX, tileIndexY, tileOriginX, tileOriginY, TILE_M } from './gdt.js';
-import { serialQueue } from './decodequeue.js';
+import { serialQueue } from './decodequeue.js'; // eslint-disable-line no-unused-vars -- niet meer gebruikt sinds de workerpool de terugvalrij doet (v077-b-workers-2); opruimen samen met decodequeue.js
 import { hitchlog } from './hitchlog.js';
 import { createPartFlow } from './tileparts.js';
 import { noteWorker, workerSource } from './workers/workerstats.js';

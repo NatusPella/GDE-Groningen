@@ -96,8 +96,9 @@ export function tevredenheidHtml(m, day = 0, owned = 1) {
   const tips = t.redenen.filter((r) => r.tip).slice(0, 2).map((r) => `<p class="bz-hulp">${esc(r.tip)}</p>`).join('');
   const effect = t.factor === 1 ? 'geen invloed op de omzet' : `${t.factor > 1 ? '+' : '−'}${Math.round(Math.abs(t.factor - 1) * 1000) / 10}% omzet`;
   return `<section class="bz-blok" data-tevredenheid="${m.osm}">${tussen('Tevredenheid', 'spelers')}` +
-    `<div class="ds-z-balk${pct < 45 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${pct}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${t.score} · ${esc(t.woord)}</span></div>` +
-    `<p class="bz-hulp">Trend: ${pijl} ${esc(TREND_TEKST[t.trend])} (${effect}).</p>${rijen}${tips}</section>`;
+    `<div class="ds-z-balk${pct < 45 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${pct}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${t.score} · ${esc(t.woord)} ${pijl}</span></div>` +
+    // trend, redenen en tips achter "Waarom" (progressieve onthulling): het Bedrijven-scherm blijft binnen zijn tekstbudget (boerderij_tekstmassa_test)
+    `<details class="bz-meer"><summary>Waarom</summary><p class="bz-hulp">Trend: ${pijl} ${esc(TREND_TEKST[t.trend])} (${effect}).</p>${rijen}${tips}</details></section>`;
 }
 export function klantenHtml(m, day = 0, owned = 1) {
   const k = klantenCijfers(m, day, owned);
