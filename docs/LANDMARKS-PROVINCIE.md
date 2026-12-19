@@ -4,7 +4,7 @@ Spec: [wereld](../.specs-fire/standards/wereld.md). Opdracht van de eigenaar: de
 
 ## A. Landmarks in de provincie
 
-Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2 silhouet; budgetten 16.000 / 4.000 / 900 driehoeken). `game/js/provincelandmarks.js` legt de detaillaag erop (`provDetail`) en bevat de kits die er nog niet waren (`provKit`). Een eigen minimale LOD-structuur was niet nodig: de bestaande drie niveaus en `landmarklayer3d.js` (R0 320 m vol, R1 1100 m massa, daarbuiten één silhouetmesh) dragen de detaillaag; de hero-bouwbibliotheek van de zusteragent (stad) is niet geraakt en niet nodig.
+Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2 silhouet; budgetten 16.000 / 4.000 / 900 driehoeken). `game/js/provincekits.js` legt de detaillaag erop (`provDetail`) en bevat de kits die er nog niet waren (`provKit`). Een eigen minimale LOD-structuur was niet nodig: de bestaande drie niveaus en `landmarklayer3d.js` (R0 320 m vol, R1 1100 m massa, daarbuiten één silhouetmesh) dragen de detaillaag; de hero-bouwbibliotheek van de zusteragent (stad) is niet geraakt en niet nodig.
 
 | Type | Ontwerp | Aantal in de provincie |
 | --- | --- | --- |
@@ -24,13 +24,13 @@ Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2
 
 Het windmolenpark is instanced en is niet aangeraakt.
 
-### Driehoeken (niveau 0 / 1 / 2, `node scripts/provincelandmarks_test.mjs --tabel`)
+### Driehoeken (niveau 0 / 1 / 2, `node scripts/provincekits_test.mjs --tabel`)
 
-De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnieuw te maken met `node scripts/provincelandmarks_galerij.mjs`; voor- en zijaanzicht uit de eigen geometrie, geen render).
+De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnieuw te maken met `node scripts/provincekits_galerij.mjs`; voor- en zijaanzicht uit de eigen geometrie, geen render).
 
 ### Bewijs zonder beeld
 
-`scripts/provincelandmarks_test.mjs`: per type driehoeken per niveau binnen kitbudget en `PROV_BUDGET`, aflopend per niveau, bounding box binnen toleranties van de voetafdruk, silhouet binnen de volle box, niet onder het maaiveld, geen nieuwe z-fighting (coplanaire driehoeken met andere kleur) ten opzichte van de kale kit, niveau 1 zonder nieuwe gedegenereerde of dubbele driehoeken en met een begrensd aandeel niet-manifold ribben, geheugen onder 1,6 MB per kit op niveau 0, determinisme, census over de 705 kits van de provincie en de tegelregels. Niet bekeken in beeld.
+`scripts/provincekits_test.mjs`: per type driehoeken per niveau binnen kitbudget en `PROV_BUDGET`, aflopend per niveau, bounding box binnen toleranties van de voetafdruk, silhouet binnen de volle box, niet onder het maaiveld, geen nieuwe z-fighting (coplanaire driehoeken met andere kleur) ten opzichte van de kale kit, niveau 1 zonder nieuwe gedegenereerde of dubbele driehoeken en met een begrensd aandeel niet-manifold ribben, geheugen onder 1,6 MB per kit op niveau 0, determinisme, census over de 705 kits van de provincie en de tegelregels. Niet bekeken in beeld.
 
 ### Wat in Electron gemeten moet worden
 

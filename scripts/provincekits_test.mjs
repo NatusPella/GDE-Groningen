@@ -1,12 +1,12 @@
-// De landmarks van de provincie (game/js/provincelandmarks.js): per type driehoeken per niveau binnen de grenzen, bounding box binnen
+// De landmarks van de provincie (game/js/provincekits.js): per type driehoeken per niveau binnen de grenzen, bounding box binnen
 // toleranties, geen nieuwe z-fighting ten opzichte van de kale kit, LOD1 zonder gedegenereerde of dubbele driehoeken, geheugenbudget,
 // determinisme, en de census van de typen over alle OSM-kits van de provincie.
-//   node scripts/provincelandmarks_test.mjs [--tabel]
+//   node scripts/provincekits_test.mjs [--tabel]
 import './node3d.mjs';
 import fs from 'node:fs';
 
-const { CASES, K, paramsOf } = await import('./lib/provincelandmarks_cases.mjs');
-const P = await import('../game/js/provincelandmarks.js');
+const { CASES, K, paramsOf } = await import('./lib/provincekits_cases.mjs');
+const P = await import('../game/js/provincekits.js');
 let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 const KIT_BUDGET = [16000, 4000, 900];
@@ -164,5 +164,5 @@ ok(tile('yes', 'Nienoord', 30, 14) && tile('yes', 'Nienoord', 30, 14).k === 'cas
 ok(!tile('yes', 'Huis van Jansen'), 'een gewoon huis blijft een gewoon huis');
 console.log('census:', JSON.stringify(census));
 if (process.argv.includes('--tabel')) console.table(rows);
-console.log(`provincelandmarks_test: ${n - bad}/${n} ok (${CASES.length} typen, ${total} kits in de provincie)`);
+console.log(`provincekits_test: ${n - bad}/${n} ok (${CASES.length} typen, ${total} kits in de provincie)`);
 process.exit(bad ? 1 : 0);

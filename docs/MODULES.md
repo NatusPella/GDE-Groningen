@@ -1420,7 +1420,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | propmodels3d.js | 825 | De gedeelde bouwers van het straatmeubilair (register: propregister.js): één geometrie per soort, gebruikt door de wereld (cityprops.js voor de stad, streetf... |
 | propregister.js | 433 | Het ene register van de gedeelde props (23-11): wat in de wereld op straat staat en wat een cutscene als decor neerzet komt uit dezelfde bouwer, geregistreer... |
 | provinceanimals.js | 204 | The province animals (23-11): where they appear and how they behave. |
-| provincelandmarks.js | 733 | Province landmarks with more polygons (v077-x, "meer polygonen voor de wereld, zeker voor de landmarks"): the detail layer of the landmark kits of landmarkki... |
+| provincekits.js | 733 | Province landmarks with more polygons (v077-x, "meer polygonen voor de wereld, zeker voor de landmarks"): the detail layer of the landmark kits of landmarkki... |
 | provincemap.js | 160 | The province's base map on the full map (mapview.js): the pre-rendered pyramid of scripts/world/province_map.mjs (z0 160 m a pixel ... |
 | provinceworld.js | 211 | The whole province as real tiles (docs/PROVINCIE-PLAN.md F2, scripts/world/build_province.mjs -> index-provincie.json): which tiles the game streams, where t... |
 | pubstatic.js | 8 | #654: syncPub bouwde elke frame alle missie-HUD-data opnieuw, terwijl het statische deel (samen-status, waypoint-tellers, straal) alleen verandert bij een fa... |

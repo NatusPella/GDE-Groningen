@@ -1,12 +1,12 @@
 // De galerij van de provincielandmarks zonder beeldmachine: docs/landmarks-provincie-galerij.html. Per type de gegevens (driehoeken per
-// niveau, toegevoegd door game/js/provincelandmarks.js, afmetingen, geheugen) en twee afgeleide aanzichten (voor en zij) uit de eigen
+// niveau, toegevoegd door game/js/provincekits.js, afmetingen, geheugen) en twee afgeleide aanzichten (voor en zij) uit de eigen
 // geometrie, vlakgevuld met de hoekpuntkleur, verst eerst. Er wordt niets gerenderd door three.js of Electron.
-//   node scripts/provincelandmarks_galerij.mjs
+//   node scripts/provincekits_galerij.mjs
 import './node3d.mjs';
 import fs from 'node:fs';
 
-const { CASES, K, paramsOf } = await import('./lib/provincelandmarks_cases.mjs');
-const P = await import('../game/js/provincelandmarks.js');
+const { CASES, K, paramsOf } = await import('./lib/provincekits_cases.mjs');
+const P = await import('../game/js/provincekits.js');
 const data = JSON.parse(fs.readFileSync(new URL('../game/landmarkkits.json', import.meta.url)));
 
 const lin2srgb = (c) => { const v = c / 255; const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.round(Math.max(0, Math.min(1, s)) * 255); };
@@ -70,7 +70,7 @@ const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>
 h3{margin:0}.n{margin:2px 0 6px;color:#5a584e}.v{display:flex;gap:10px;align-items:flex-end;background:#dfe9ef;border-radius:6px;padding:6px}table{border-collapse:collapse;margin-top:6px}td,th{border:1px solid #d8d0bc;padding:2px 8px;text-align:right}.m{color:#5a584e;margin:4px 0 0}
 .c td:first-child{text-align:left}</style></head><body>
 <h1>Landmarks van de provincie: galerij</h1>
-<p>Gemaakt door <code>node scripts/provincelandmarks_galerij.mjs</code> uit de eigen geometrie (game/js/provincelandmarks.js); het voor- en zijaanzicht is een vlakgevulde projectie, geen render. De harde cijfers staan in <code>scripts/provincelandmarks_test.mjs</code>. Afmetingen in meters, geheugen is de buffergrootte van niveau 0.</p>
+<p>Gemaakt door <code>node scripts/provincekits_galerij.mjs</code> uit de eigen geometrie (game/js/provincekits.js); het voor- en zijaanzicht is een vlakgevulde projectie, geen render. De harde cijfers staan in <code>scripts/provincekits_test.mjs</code>. Afmetingen in meters, geheugen is de buffergrootte van niveau 0.</p>
 <h2>Census (alle ${Object.values(census).reduce((a, b) => a + b, 0)} kits van de provincie)</h2>
 <table class="c"><tr><th>kit en type</th><th>aantal</th></tr>${Object.entries(census).sort().map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
 <h2>Per type</h2>${cards.join('\n')}

@@ -1,5 +1,5 @@
-// The cases of the province landmarks (game/js/provincelandmarks.js): one kit item per type, found deterministically. Used by
-// scripts/provincelandmarks_test.mjs, the census and the gallery (scripts/provincelandmarks_galerij.mjs).
+// The cases of the province landmarks (game/js/provincekits.js): one kit item per type, found deterministically. Used by
+// scripts/provincekits_test.mjs, the census and the gallery (scripts/provincekits_galerij.mjs).
 import fs from 'node:fs';
 
 const K = await import('../../game/js/landmarkkit.js');

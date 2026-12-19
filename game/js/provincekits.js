@@ -16,7 +16,7 @@ import { hash2 as hash } from './rng.js';
 // Pure data in (params from landmarkParams), geometry out (a GeoBuilder, local metres, long axis +x, y up, groups 0 body, 1 glow,
 // 2 glass). Deterministic: only the item's own hash decides, so every player (Samen spelen) sees the same landmark. No real names
 // or logos in the geometry; names are only used to pick a design. Draw cost per level is bounded by the budgets in
-// PROV_BUDGET, enforced by scripts/provincelandmarks_test.mjs.
+// PROV_BUDGET, enforced by scripts/provincekits_test.mjs.
 
 const G_BODY = 0, G_GLOW = 1, G_GLASS = 2;
 export const LOD_FULL = 0, LOD_MASS = 1, LOD_SKY = 2;
@@ -25,7 +25,7 @@ export const PROV_BUDGET = { church: [5200, 900, 160], mill: [3200, 700, 120], b
   sluis: [2200, 500, 90], pub: [1500, 300, 60], gemaal: [1400, 300, 60], sporthal: [2600, 700, 140], opvang: [2000, 500, 90], industry: [4200, 1100, 200], hall: [1800, 500, 90] };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const WATER = 0x4f6f78, WATER_EDGE = 0x8a8470, GRASS = 0x5f7f3a, WOOD = 0x4a3e30, WOOD_LIGHT = 0x8a6a48, SLATE = 0x3e4449, TILE = 0x8f3f2c;
+const POOL_BLUE = 0x4f6f78, WATER_EDGE = 0x8a8470, GRASS = 0x5f7f3a, WOOD = 0x4a3e30, WOOD_LIGHT = 0x8a6a48, SLATE = 0x3e4449, TILE = 0x8f3f2c;
 const WHITE = 0xe6e0d4, CREAM = 0xd8d0c0, STONE = 0xb8ad98, DARK = 0x1c2228, LEAD = 0x3a4855;
 const BRICKS = { mop: 0xa5523a, red: 0xae5c42, yellow: 0xc4a066, tuf: 0x9e9888, white: 0xe6e0d4 };
 const shade = (hex, f) => {
@@ -101,7 +101,7 @@ export const CHURCH_TYPES = ['romaans', 'gotisch', 'klokkenstoel', 'saalkerk'];
 export const MILL_STYLES = ['stellingmolen', 'grondzeiler', 'wipmolen', 'windmotor'];
 export const BORG_STYLES = ['menkema', 'fraeylema', 'nienoord', 'verhildersum', 'generiek'];
 export const FARM_STYLES = ['kophalsromp', 'stolp', 'langhuis'];
-export const STATION_TYPES = ['streekstation', 'halte'];
+export const HALT_TYPES = ['streekstation', 'halte'];
 export const GEMAAL_TYPES = ['klinker', 'lang', 'toren'];
 export const NEW_KINDS = new Set(['fort', 'sluis', 'pub', 'gemaal', 'sporthal', 'opvang']);
 
@@ -179,7 +179,7 @@ export function provDetail(B, S, p, lod) {
     case 'borg': return borgDetail(B, p, lod);
     case 'farm': return farmDetail(B, p, lod);
     case 'industry': return industryDetail(B, p, lod);
-    case 'hall': return stationDetail(B, p, lod);
+    case 'hall': return haltDetail(B, p, lod);
     default:
   }
 }
@@ -225,8 +225,8 @@ function churchFrame(p) {
 }
 function churchDetail(B, p, lod) {
   const f = churchFrame(p), wall = BRICKS[p.brick] || BRICKS.red, type = p.ctype || 'romaans';
-  if (lod === LOD_SKY) { if (type === 'klokkenstoel') klokkenstoel(B, p, f, lod); return; }
-  if (type === 'klokkenstoel') klokkenstoel(B, p, f, lod);
+  if (lod === LOD_SKY) { if (type === 'klokkenstoel') bellFrame(B, p, f, lod); return; }
+  if (type === 'klokkenstoel') bellFrame(B, p, f, lod);
   if (lod !== LOD_FULL) return;
   const { hw, nx0, nx1, eave, ridge } = f;
   const span0 = nx1 - nx0;
@@ -303,7 +303,7 @@ function churchDetail(B, p, lod) {
   }
 }
 // a free-standing timber bell tower (klokkenstoel) a few metres beyond the west gable: four posts with braces, a louvred belfry, a pyramid roof
-function klokkenstoel(B, p, f, lod) {
+function bellFrame(B, p, f, lod) {
   const cx = f.x0 - 7.5, hgt = 8.5, hwid = 2.2;
   if (lod === LOD_SKY) { B.box(cx, hgt / 2 + 1, 0, 3.2, hgt + 2, 3.2, WOOD); return; }
   for (const dx of [-1, 1]) for (const dz of [-1, 1]) cyl(B, 0.18, 0.26, hgt, 6, cx + dx * hwid * 0.8, hgt / 2, dz * hwid * 0.8, WOOD);
@@ -558,7 +558,7 @@ function industryDetail(B, p, lod) {
 }
 
 // --- stations: two types -----------------------------------------------------------------------------------------------------
-function stationDetail(B, p, lod) {
+function haltDetail(B, p, lod) {
   if (lod !== LOD_FULL || !p.stype) return;
   const L = p.len || 20, W = p.wid || 8;
   if (p.stype === 'streekstation') {
@@ -697,8 +697,8 @@ function opvang(B, p, lod) {
   const L = p.len, W = p.wid, he = 3.6;
   B.box(0, he / 2, 0, L, he, W, 0xc4a066);
   gable(B, -L / 2, L / 2, W / 2, he, he + W * 0.34, 0x4a5a62, 0xc4a066);
-  if (lod === LOD_SKY || lod === LOD_MASS) { B.box(0, 0.1, W / 2 + 8, L * 0.7, 0.2, 10, WATER); return; }
-  B.box(0, 0.12, W / 2 + 8, L * 0.7, 0.24, 10, WATER);
+  if (lod === LOD_SKY || lod === LOD_MASS) { B.box(0, 0.1, W / 2 + 8, L * 0.7, 0.2, 10, POOL_BLUE); return; }
+  B.box(0, 0.12, W / 2 + 8, L * 0.7, 0.24, 10, POOL_BLUE);
   for (const s of [-1, 1]) B.box(0, 0.5, W / 2 + 8 + s * 5.2, L * 0.7 + 1, 1.0, 0.5, 0x8a8478);
   for (const s of [-1, 1]) B.box(s * (L * 0.35 + 0.25), 0.5, W / 2 + 8, 0.5, 1.0, 10.4, 0x8a8478);
   B.box(L / 2 + 0.06, 2.4, 0, 0.1, 3.4, W * 0.7, 0x9fc0cc, G_GLASS);
@@ -720,7 +720,7 @@ export function provExtraItems(items, locks = []) {
   // Bourtange: the three bastion anchors of M30 (monumentdecor.js ANKERS.bolwerken), the tip pointing away from the market square
   if ((items || []).some((i) => /Kerk van Bourtange/i.test(i.n || ''))) {
     const [cx, cy] = BOURTANGE_PLEIN;
-    for (const [x, y] of BOURTANGE_BOLWERKEN) out.push({ k: 'fort', n: 'Bolwerk Bourtange', x, y, a: Math.atan2(y - cy, x - cx), t: {} });
+    for (const [x, y] of BOURTANGE_BASTIONS) out.push({ k: 'fort', n: 'Bolwerk Bourtange', x, y, a: Math.atan2(y - cy, x - cx), t: {} });
   }
   for (const l of locks || []) {
     if (!(l.l >= 12) || !Number.isFinite(l.x)) continue;
@@ -729,4 +729,4 @@ export function provExtraItems(items, locks = []) {
   return out;
 }
 export const BOURTANGE_PLEIN = [42470, 22806];
-export const BOURTANGE_BOLWERKEN = [[42574, 22729], [42580, 22889], [42375, 22792]];
+export const BOURTANGE_BASTIONS = [[42574, 22729], [42580, 22889], [42375, 22792]];
