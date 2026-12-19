@@ -5,6 +5,8 @@ import { hoofdspeler } from './players.js';
 import { planTrainTrip, planBoatTrip } from './routing.js';
 import { getBusLines } from './vehicle.js';
 import { busTrip, reisOpties, etaText, TAXI_WAIT_S, OV_MIN_M } from './ovopties.js';
+import { wachtOpHalte, volgendeBusRegel, dienstTijd } from './echtedienstlijm.js';
+import { dienstregelingAan } from './echtedienst.js';
 import { travelSeconds } from './reistijd.js';
 import { lijnLagen } from './ovkaart.js';
 import { travelFactorFor } from './explorationlive.js';
@@ -22,10 +24,14 @@ const cache = { key: '', opts: null };
 // #1460: het voordeel zegt zichzelf, met het percentage (voortgang.md: "de stempelbonus merkt niemand"); het woord streekvoordeel blijft
 const VOORDEEL_LABEL = (factor) => `streekvoordeel, ${Math.round((1 - factor) * 100)}% sneller`;
 
+// De echte dienstregeling in de busplanner (echtedienst.js): de wachttijd tot de volgende bus en de regel "Volgende bus 18: 14:27"; zonder bestand de oude opties.
+const busDienstOpties = (world) => (dienstregelingAan() ? { wacht: (l, i, dir) => wachtOpHalte(world, l, i, dir), volgende: (l, i, dir) => volgendeBusRegel(world, l, i, dir) } : {});
+
 export function reisOptiesVoor(world, target) {
   const p = hoofdspeler(world);
   const voordeel = travelFactorFor(target.x, target.y);
-  const key = `${Math.round(p.x)}|${Math.round(p.y)}|${Math.round(target.x)}|${Math.round(target.y)}|${world.money | 0}|${world.wanted | 0}|${voordeel}`;
+  // de echte dienstregeling maakt de wachttijd van de bus afhankelijk van de tijd: de minuut staat in de sleutel
+  const key = `${Math.round(p.x)}|${Math.round(p.y)}|${Math.round(target.x)}|${Math.round(target.y)}|${world.money | 0}|${world.wanted | 0}|${voordeel}|${dienstregelingAan() ? Math.floor(dienstTijd(world).nu / 60) : 0}`;
   if (cache.key === key) return cache.opts;
   const a = [p.x, p.y], b = [target.x, target.y];
   const direct = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -35,7 +41,7 @@ export function reisOptiesVoor(world, target) {
     routes.auto = { length: direct * 1.25, etaS: travelSeconds(direct * 1.25, 'auto') };
     const guard = (f) => { try { return f(); } catch (e) { return null; } };
     routes.trein = guard(() => planTrainTrip(world.map, a, b, {}));
-    routes.bus = guard(() => busTrip(getBusLines(), a, b));
+    routes.bus = guard(() => busTrip(getBusLines(), a, b, busDienstOpties(world)));
     routes.boot = guard(() => planBoatTrip(world.map, a, b, 'sloep'));
   }
   // #836: een taxi kan ook korte ritten doen: hij komt erbij en wacht even. De optie staat er altijd; kan hij niet (te dichtbij, een
@@ -64,7 +70,7 @@ export function reisOptieVoor(world, target, mode) {
   const routes = {};
   if (mode === 'bus') {
     if (direct < MIN_OV_M) return null;
-    try { routes.bus = busTrip(getBusLines(), a, b); } catch (e) { routes.bus = null; }
+    try { routes.bus = busTrip(getBusLines(), a, b, busDienstOpties(world)); } catch (e) { routes.bus = null; }
     if (!routes.bus) return null;
   } else if (mode === 'taxi') {
     routes.taxi = { length: Math.max(1, direct * 1.25), etaS: travelSeconds(Math.max(1, direct * 1.25), 'auto') + TAXI_WAIT_S };

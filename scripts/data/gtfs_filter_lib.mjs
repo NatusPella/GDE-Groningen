@@ -50,7 +50,8 @@ export function soortVan(routeType) {
 }
 
 // De naam van een halte voor de speler: zonder de plaatsvoorvoegsel-streepjes of dubbele spaties; leeg blijft leeg.
-export const schoonNaam = (n) => String(n || '').replace(/\s+/g, ' ').trim();
+// "Groningen, Hoofdstation (Perron A3)" en "(Perron A1)" zijn voor de reiziger dezelfde halte: de perronaanduiding valt weg.
+export const schoonNaam = (n) => String(n || '').replace(/\s*\((?:perron|perr\.|spoor|halte|vertrek|aankomst)[^)]*\)/gi, '').replace(/\s+/g, ' ').trim();
 
 // Een rit: stops = [{ stop (index in het haltenummeringsbestand), dep (s) }] in rijvolgorde; geeft het patroon (haltes plus offsets) en de start.
 // Offsets zijn seconden vanaf de eerste bewaarde halte, niet dalend gemaakt (een gelijke tijd blijft gelijk).

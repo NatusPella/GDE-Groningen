@@ -322,11 +322,14 @@ import { shopSignKind } from './shopsigns3d.js';
 import { loadBusLines } from './busroutes.js';
 import { markeerLijnVanDries } from './vervoer.js';
 import { setBusLines, attachToNearestRoad, getBusLines, setLiveBussen } from './vehicle.js';
+import { setBusDienst } from './vehicle/buspop.js';
 import { maakBusLive, testBron } from './buslive.js';
 import { createTrainLive } from './trainlive.js';
 import { createServiceSource } from './trainservice.js';
 import { laadRooster as laadTreinRooster, codesUit as treinCodes, dayTypeOf as treinDagsoort } from './trainschedule.js';
 import { weekdayOf } from './calendar.js';
+import { laadDienstregeling } from './echtedienst.js'; // de echte dienstregeling (GTFS, offline): bussen op hun tijd, haltenamen, planner (?perfoff=dienstregeling)
+import { zetDagBron, busDienstBron } from './echtedienstlijm.js';
 import { laadDrukte, isVakantie } from './drukte.js'; // echte drukte (NDW/RWS-telgegevens), ?perfoff=drukte
 import { tikBusMelding } from './busmelding.js'; // de rustige melding bij de eerste live bus (#922)
 import { stapSlaOver } from './simlagen.js';
@@ -434,6 +437,9 @@ const treinDagsoortVan = (w) => treinDagsoort(weekdayOf(calendarToday(w)));
 // Echte drukte (drukte.js, docs/ECHTE-DATA-VERKEER.md): het uurverloop uit telgegevens per weekdag, met schoolvakantie. Alleen de spelklok en de speldag tellen
 // (een gast leest de dag van de gezamenlijke klok, coopDag), dus iedereen ziet dezelfde drukte; geen bericht erbij. ?perfoff=drukte zet het uit.
 laadDrukte();
+laadDienstregeling();      // zacht: zonder bestand rijden de bussen hun eigen dienst
+zetDagBron(calendarToday);
+setBusDienst(busDienstBron);
 const echtDrukte = (w) => { const d = Number.isInteger(w.coopDag) ? w.coopDag : calendarToday(w); return { weekdag: weekdayOf(d), vakantie: isVakantie(d) }; };
 const treinLiveStand = (w) => (w && w.coopRole ? null : treinLive.bron.vertragingen());
 const treinDienstBron = createServiceSource({ rooster: () => treinRooster, routes: getRoutes, dagsoort: treinDagsoortVan, klok: (w) => w.clock || 0, stand: treinLiveStand, opties: treinDienstOpties });

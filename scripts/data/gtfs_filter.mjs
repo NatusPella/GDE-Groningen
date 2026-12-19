@@ -12,7 +12,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import readline from 'node:readline';
 import {
-  splitCsv, secVan, dienstenOp, soortVan, inBox, GEBIED, RAND, DAGSOORTEN, STANDAARD_DAGEN, BUS_DAGEN, RoosterBouwer,
+  splitCsv, secVan, schoonNaam, dienstenOp, soortVan, inBox, GEBIED, RAND, DAGSOORTEN, STANDAARD_DAGEN, BUS_DAGEN, RoosterBouwer,
 } from './gtfs_filter_lib.mjs';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -89,7 +89,7 @@ const b = new RoosterBouwer();
 const sleutelHalte = new Map();
 const idxVan = (stopId) => {
   const h = haltes.get(stopId);
-  const sl = `${h.naam}|${h.lat.toFixed(3)}|${h.lon.toFixed(3)}`;
+  const sl = `${schoonNaam(h.naam)}|${h.lat.toFixed(3)}|${h.lon.toFixed(3)}`;
   if (!sleutelHalte.has(sl)) sleutelHalte.set(sl, b.halte(sl, h.naam, h.lat, h.lon));
   return sleutelHalte.get(sl);
 };

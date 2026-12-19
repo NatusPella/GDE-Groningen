@@ -24,6 +24,7 @@ import { haltePlek, rijbaanSpeling } from './haltepos.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
 import { bijbaanGastStartHalte } from './coopbijbaan.js';
+import { volgendeBusRegel } from './echtedienstlijm.js'; // de echte dienstregeling: "Volgende bus 18: 14:27" bij de halte (docs/ECHTE-DATA-VERKEER.md)
 import { fastTravelSection } from './fasttravellive.js'; // G49: meerijden naar een bestemming vanaf de halte
 
 const POOL = 48;            // palen tegelijk in beeld
@@ -194,7 +195,7 @@ function menuVoor(world, h) {
         note: 'Een bus staat bij de halte klaar. Je rijdt de lijn halte na halte: halteren, de deuren met {O}, op de tijd wachten, niet te vroeg weg. Betaald per rit.',
         items: opties.map((o) => ({
           id: 'bus-' + o.key, label: o.tekst,
-          desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte`,
+          desc: `Eerst ${o.volgende} · nog ${o.haltes} halte${o.haltes === 1 ? '' : 's'} tot de eindhalte${volgendeBusRegel(world, o.line, o.index, o.dir) ? ' · ' + volgendeBusRegel(world, o.line, o.index, o.dir) : ''}`,
           cols: [`${o.haltes} haltes`], verb: 'Rijden ·', price: 0, swatch: [KLEUR], disabled: rijden || undefined,
           buy() {
             closeShopMenu();

@@ -21,6 +21,11 @@ export function getBusLines() { return busLines; }
 let liveBussen = null;
 export function setLiveBussen(src) { liveBussen = src || null; }
 export function getLiveBussen() { return liveBussen; }
+// De echte dienstregeling (echtedienstlijm.js busDienstBron): actief(world, line) = de ritten die nu rijden op de lijn, of null (geen echte dienst voor
+// deze lijn of de bron staat uit: de bussen verschijnen willekeurig zoals voorheen). Met een echte dienst verschijnt een bus alleen waar een rit
+// hoort te zijn, en 's nachts of buiten de dienst niets.
+let busDienst = null;
+export function setBusDienst(src) { busDienst = src || null; }
 const LIVE_HOEK_MAX = Math.PI / 2;
 const LIVE_NABIJ_MAX = 6;          // live bussen per beurt rond de speler (overnemen of verschijnen)
 export const OVERNEEM_M = 300;     // m langs de lijn: zo ver mag een bus van de eigen dienst van de echte bus af staan om hem over te nemen
@@ -140,8 +145,18 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
     if (tries > 0 && host.spawnGiveUp && host.spawnGiveUp(spawnT0, tries)) break;
     const line = near[Math.floor(Math.random() * near.length)];
     const pr = projectOnLine(line, player.x, player.y);
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const at = startAt(line, Math.max(0, Math.min(line.length, pr.s + dir * (spawnMin + Math.random() * (spawnMax - spawnMin) * 0.6))), dir);
+    let dir = Math.random() < 0.5 ? 1 : -1;
+    let sStart = Math.max(0, Math.min(line.length, pr.s + dir * (spawnMin + Math.random() * (spawnMax - spawnMin) * 0.6)));
+    let ritId = null;
+    const echt = busDienst ? busDienst.actief(world, line) : null;
+    if (echt) {
+      // een rit van de dienstregeling die nu rijdt, binnen het spawnbereik langs de lijn, nog niet in de wereld
+      const kand = echt.filter((e) => { const d = Math.abs(e.s - pr.s); return d >= spawnMin * 0.9 && d <= spawnMax && !vehicles.some((q) => q.busRun && q.busRun.ritId === e.id); });
+      if (!kand.length) { busSpawnStats.geenRit = (busSpawnStats.geenRit || 0) + 1; continue; }
+      const e = kand[Math.floor(Math.random() * kand.length)];
+      dir = e.dir; sStart = Math.max(0, Math.min(line.length, e.s)); ritId = e.id;
+    }
+    const at = startAt(line, sStart, dir);
     busSpawnStats.tries++;
     const rp = busSpawnPoint(map, line, at.x, at.y);
     if (!rp) { busSpawnStats.noRoad++; continue; }
@@ -151,6 +166,7 @@ export function manageBusPopulation(world, { target = 4, spawnMin = 90, spawnMax
     if (d < spawnMin || d > spawnMax || !host.spawnSpotFree(vehicles, v) || host.spawnWouldPop(world, v) || lijnBezet(vehicles, line, projectOnLine(line, v.x, v.y).s, dir)) { busSpawnStats.blocked++; continue; }
     busSpawnStats.spawned++;
     v.busRun = makeRunner(line, projectOnLine(line, v.x, v.y).s, dir);
+    if (ritId) v.busRun.ritId = ritId;     // de rit van de dienstregeling die deze bus rijdt (geen tweede bus voor dezelfde rit)
     vehicles.push(v);
     count++;
   }
