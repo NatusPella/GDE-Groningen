@@ -36,7 +36,7 @@ import { refineByNeighbours } from '../../game/js/buildingtype.js';
 import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
-import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
+import { profileFeats, cutZ, cutZt, sameProfileAcrossPacks } from './province_profile.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
 import { buildLevelCrossings } from './stad_spoor.mjs';
 import { levelCrossingKind } from '../../game/js/roadrules.js';
@@ -478,6 +478,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const empty = [], noPack = [];
   const railRows = [];
   const lcNodes = [], lcSeen = new Set();
+  const solvedDecks = new Map();
   const farAcc = { turbines: new Map(), towers: new Map() };
   const roadNet = [], roadSeen = new Set();
   const coast = new Map();
@@ -600,6 +601,10 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     // carries them into its elevation model (tileworld.js, #300); --flat leaves them out
     if (viaducts) {
       const pr = profileFeats(feats);
+      // a bridge over a pack edge is solved in both packs: the second takes the first's profile, so the halves meet at the
+      // tile edge (#1712: the Marneweg had 5,65 m on one side of the cut and 5,81 m on the other)
+      const same = sameProfileAcrossPacks(feats.filter((f) => f.kind === 'roads').map((f) => f.row), solvedDecks);
+      stats.decksShared = (stats.decksShared || 0) + same.reused;
       stats.viaducts = stats.viaducts || { packs: 0, profiled: 0, densified: 0, clearanceBefore: 0, clearanceAfter: 0 };
       const v = stats.viaducts;
       v.packs++; v.profiled += pr.profiled; v.densified += pr.densified; v.clearanceBefore += pr.before.clearance; v.clearanceAfter += pr.after.clearance;

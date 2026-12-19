@@ -95,6 +95,53 @@ const pick = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Arr
 // feats: [{ kind, row }] van een pack. Zet row.z (en dichtere row.pts) op de wegen die een
 // profiel nodig hebben. Geeft { roads, profiled, before, after } terug; before/after zijn de
 // aantallen uit de profielaudit (clearance: wegen onder hun vrije hoogte).
+// One profile per bridge over all packs (#1712). A pack holds the ways of its tiles plus a margin, cut at the margin, and
+// solves them alone: a bridge over a pack edge was solved twice, each time over another part of it, and its halves met at the
+// tile edge with a step (the Marneweg: 5,81 m on one side of the cut, 5,65 m on the other). The first pack's profile is kept
+// by OSM way (`seen`: osm -> [{ pts, z }]); a later pack takes it over where its vertices lie on that line (the overlap, which
+// holds the tile edge), and the difference fades out linearly towards its own far end, so its own ends keep their height.
+export function sameProfileAcrossPacks(roads, seen, { onTol = 0.5 } = {}) {
+  let reused = 0;
+  for (const r of roads) {
+    if (r.osm === undefined || !r.z || !(r.bridge || r.tunnel) || r.pts.length < 2) continue;
+    const list = seen.get(r.osm) || [];
+    const n = r.pts.length;
+    const zA = new Array(n).fill(null);
+    for (const prev of list) for (let i = 0; i < n; i++) {
+      if (zA[i] !== null) continue;
+      const q = nearestOn(prev, r.pts[i][0], r.pts[i][1]);
+      if (q && q.d <= onTol && !q.cap) zA[i] = q.z;
+    }
+    list.push({ pts: r.pts, z: r.z });
+    seen.set(r.osm, list);
+    const on = zA.map((z) => z !== null);
+    if (!on.some(Boolean)) continue;
+    // the distance along the way
+    const s = [0];
+    for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+    const z = r.z.slice();
+    for (let i = 0; i < n; i++) if (on[i]) z[i] = zA[i];
+    // the runs off the line: fade the step at their inner end to nothing at the way's end (or to the next run on the line)
+    let i = 0;
+    while (i < n) {
+      if (on[i]) { i++; continue; }
+      let j = i;
+      while (j < n && !on[j]) j++;
+      const dA = i > 0 ? zA[i - 1] - r.z[i - 1] : null, dB = j < n ? zA[j] - r.z[j] : null;
+      for (let k = i; k < j; k++) {
+        if (dA !== null && dB !== null) { const t = (s[k] - s[i - 1]) / Math.max(1e-6, s[j] - s[i - 1]); z[k] = r.z[k] + dA * (1 - t) + dB * t; }
+        else if (dA !== null) z[k] = r.z[k] + dA * (1 - (s[k] - s[i - 1]) / Math.max(1e-6, s[n - 1] - s[i - 1]));
+        else if (dB !== null) z[k] = r.z[k] + dB * (1 - (s[j] - s[k]) / Math.max(1e-6, s[j]));
+      }
+      i = j;
+    }
+    let moved = false;
+    for (let k = 0; k < n; k++) { const v = Math.round(z[k] * 100) / 100; if (v !== r.z[k]) { r.z[k] = v; moved = true; } }
+    if (moved) reused++;
+  }
+  return { reused };
+}
+
 export function profileFeats(feats, { passes = 6, shipping = true } = {}) {
   const roads = feats.filter((f) => f.kind === 'roads').map((f) => f.row);
   const rails = feats.filter((f) => f.kind === 'rails').map((f) => f.row);
