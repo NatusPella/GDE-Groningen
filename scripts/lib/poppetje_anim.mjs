@@ -34,8 +34,9 @@ add({ id: 'sluipen', cat: 'Lopen', nl: 'Sluipen (gehurkt lopen)', kind: 'state',
 add({ id: 'duwen', cat: 'Lopen', nl: 'Duwen (kar, kast, voertuig)', kind: 'state', params: () => ({ push: true }), speed: () => 0, setup: 'push', dur: 2.7, bron: 'animstate.js push, clip UAL_Push_Loop' });
 add({ id: 'klimmen', cat: 'Lopen', nl: 'Klimmen (ladder, muur)', kind: 'state', params: () => ({ climbing: true }), speed: () => 0, setup: 'climb', dur: 2.7, bron: 'animstate.js climb: het spel gebruikt hier de duwclip (UAL_Push_Loop)' });
 add({ id: 'springen', cat: 'Lopen', nl: 'Springen, vallen en landen', kind: 'state', loop: false, dur: 3, params: (t) => (t < 0.05 ? { jump: true } : t < 0.5 ? { grounded: false, vy: 3 } : t < 1.7 ? { grounded: false, vy: -4 } : {}), speed: () => 0, bron: 'animstate.js jump, fall en land, clips UAL_Jump_Start, UAL_Jump_Loop, UAL_Jump_Land' });
-add({ id: 'zwemmen-stil', cat: 'Lopen', nl: 'Watertrappelen', kind: 'state', params: () => ({ water: true }), speed: () => 0, setup: 'swim', dur: 3.3, bron: 'animstate.js swim, clip UAL_Swim_Idle_Loop' });
-add({ id: 'zwemmen', cat: 'Lopen', nl: 'Zwemmen (borstcrawl)', kind: 'state', params: () => ({ water: true }), speed: () => 1.2, setup: 'swim', dur: 2.7, bron: 'animstate.js swim, clip UAL_Swim_Fwd_Loop' });
+add({ id: 'zwemmen-stil', cat: 'Lopen', nl: 'Watertrappelen', kind: 'state', params: () => ({ water: true }), speed: () => 0, setup: 'swim', water: true, dur: 3.3, bron: 'animstate.js swim, clip UAL_Swim_Idle_Loop; swimcam.js swimMeshPose voor de hoogte op de waterlijn' });
+add({ id: 'zwemmen', cat: 'Lopen', nl: 'Zwemmen (borstcrawl)', kind: 'state', params: () => ({ water: true }), speed: () => 1.2, setup: 'swim', water: true, dur: 2.7, bron: 'animstate.js swim, clip UAL_Swim_Fwd_Loop; swimcam.js swimMeshPose' });
+add({ id: 'duiken', cat: 'Lopen', nl: 'Duiken (onder water zwemmen)', kind: 'state', params: () => ({ water: true }), speed: () => 1.2, setup: 'swim', water: true, dive: 1.2, dur: 2.7, bron: 'swimcam.js swimMeshPose (DIVE_LEAN: voorover naar de diepte) met de zwemclip' });
 add({ id: 'jog-clip', cat: 'Lopen', nl: 'Joggen (clip van het pakket)', kind: 'clip', clip: 'UAL_Jog_Fwd_Loop', bron: 'rig-clip UAL_Jog_Fwd_Loop; gebruikt door footballpose.js (voetballers)' });
 
 // ---- Rust --------------------------------------------------------------------------------------------------------------------------------
@@ -155,7 +156,10 @@ export function makeDriver(G) {
     mesh.updateMatrixWorld(true);
   }
   // de plaats van de mens: op de vloer, of op een zitting (de zitting is 0,46 m hoog)
-  function place(mesh, entry) { mesh.position.set(0, entry.seat ? (G.seatTop ?? SEAT_TOP) - M.modularSeatContact(mesh) : 0, 0); mesh.rotation.set(0, 0, 0); }
+  function place(mesh, entry) {
+    mesh.position.set(0, entry.seat ? (G.seatTop ?? SEAT_TOP) - M.modularSeatContact(mesh) : 0, 0); mesh.rotation.set(0, 0, 0);
+    if (entry.water && G.SW) { const tilt = entry.speed && entry.speed(0) > 0.3 ? G.SW.SWIM_TILT_MOVE : G.SW.SWIM_TILT_REST, sp = G.SW.swimMeshPose(0, tilt, true, 'swim', entry.dive || 0); mesh.position.y = sp.y; mesh.rotation.z = sp.tilt; }   // de waterlijn is y = 0
+  }
   // één stap van dt seconden op tijd t
   function step(mesh, entry, t, dt, opts) {
     const ud = mesh.userData, k = entry.kind;

@@ -13,15 +13,17 @@ export const SEATS = [
 export const DT = 1 / 30;
 export const HOLD = 0.4;   // s zitten voor het uitstappen begint en na het instappen
 
+// Het rondvluchtvliegtuig staat niet in de winkel (planeflight.js PLANE_MODEL: len 8, wid 10,6, kleur #e9e4d3); de test houdt deze maten gelijk aan dat bestand.
+export const PLANE_ENTRY = { key: 'vliegtuig', label: 'Kleine kist (rondvlucht)', type: 'Vliegtuig', kind: 'plane', model: { name: 'plane', len: 8, wid: 10.6, maxSpeed: 70, accel: 14, brake: 10, turnRate: 1, color: '#e9e4d3' }, color: '#e9e4d3', flags: { isPlane: true } };
 // Een voertuiglijst uit de winkel van het spel: sleutel, naam, soort en model.
 export function vehicleList(G) {
-  return Object.entries(G.SHOP.VEHICLE_STOCK).map(([key, e]) => ({ key, label: e.label, type: e.type, kind: e.kind, model: e.model, color: e.color, flags: e.flags || {} }));
+  return [...Object.entries(G.SHOP.VEHICLE_STOCK).map(([key, e]) => ({ key, label: e.label, type: e.type, kind: e.kind, model: e.model, color: e.color, flags: e.flags || {} })), PLANE_ENTRY];
 }
 
 // Het voertuig als in garagepics.js previewVehicle, met plaats en richting: x langs de neus, het spel gebruikt y voor de diepte (three z).
 export function makeVehicle(G, entry, color = null) {
   const v = G.PV.previewVehicle({ kind: entry.kind, model: entry.model, color: color || entry.color, nameIdx: entry.nameIdx || 0, flags: entry.flags });
-  v.isHeli = entry.kind === 'heli'; v.x = 0; v.y = 0; v.z = 0; v.angle = 0; v.speed = 0;
+  v.isHeli = entry.kind === 'heli'; v.isPlane = entry.kind === 'plane'; v.x = 0; v.y = 0; v.z = 0; v.angle = 0; v.speed = 0;
   const vm = G.VM.buildVehicleMesh(v);
   vm.position.set(0, 0, 0); vm.rotation.set(0, 0, 0);
   return { v, vm };

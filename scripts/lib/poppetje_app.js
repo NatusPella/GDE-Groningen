@@ -22,6 +22,7 @@ import * as PA from 'gde/pixelart3d.js';
 import * as PM from 'gde/propmodels3d.js';
 import * as PR from 'gde/propregister.js';
 import * as V from 'gde/kledingvolume.js';
+import * as SW from 'gde/swimcam.js';
 import * as SHOP from 'gde/shopdata.js';
 import * as PV from 'gde/garagepics.js';
 
@@ -89,10 +90,13 @@ let person = null;
 const matProp = new THREE.MeshStandardMaterial({ color: 0x8a6a46, roughness: 0.9 }), matDark = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.9 });
 const box = (w, h, d, x, y, z, m = matProp) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
 function buildChair() { const g = new THREE.Group(); g.add(box(0.46, 0.04, 0.46, -0.12, 0.44, 0), box(0.04, 0.44, 0.46, -0.33, 0.68, 0)); for (const [x, z] of [[-0.31, -0.2], [-0.31, 0.2], [0.07, -0.2], [0.07, 0.2]]) g.add(box(0.04, 0.42, 0.04, x, 0.21, z, matDark)); return g; }
-let seatMesh = null;
-function showProps(e) { G.seatTop = SEAT_PROPS[S.seatProp][1]; if (e && e.kind === 'vehicle') return; if (seatMesh) { propsGroup.remove(seatMesh); seatMesh = null; } if (e && e.seat) { seatMesh = S.seatProp === 'stoel' ? buildChair() : new THREE.Mesh(PM.propGeometry(PR.PROP_REGISTER[S.seatProp].bouwer), PROP_MAT); if (S.seatProp !== 'stoel') seatMesh.position.x = -0.05; propsGroup.add(seatMesh); } }
+let seatMesh = null, waterMesh = null;
+function showProps(e) {
+  if (waterMesh) { propsGroup.remove(waterMesh); waterMesh = null; }
+  if (e && e.water) { waterMesh = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), new THREE.MeshBasicMaterial({ color: 0x2f6fa8, transparent: true, opacity: 0.45, depthWrite: false })); waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.y = 0.01; propsGroup.add(waterMesh); }
+  G.seatTop = SEAT_PROPS[S.seatProp][1]; if (e && e.kind === 'vehicle') return; if (seatMesh) { propsGroup.remove(seatMesh); seatMesh = null; } if (e && e.seat) { seatMesh = S.seatProp === 'stoel' ? buildChair() : new THREE.Mesh(PM.propGeometry(PR.PROP_REGISTER[S.seatProp].bouwer), PROP_MAT); if (S.seatProp !== 'stoel') seatMesh.position.x = -0.05; propsGroup.add(seatMesh); } }
 
-const G = { THREE, M, A, ML, C, D, CH, MP, F, F3 };
+const G = { THREE, M, A, ML, C, D, CH, MP, F, F3, SW };
 const driver = ANIM.makeDriver(G);
 
 // ---- de mens bouwen (met de echte spelcode) --------------------------------------------------------------------------------------------------

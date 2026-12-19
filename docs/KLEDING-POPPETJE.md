@@ -13,7 +13,7 @@ Dubbelklik op `docs/kleding-poppetje.html` in Chrome of Edge. De pagina is zelfs
 | Basis | man of vrouw, volwassen of oud, lichaamsvorm (gemiddeld, smal, breed, lang, kort), lengte (92 tot 108%), acht huidtinten, zeventien kapsels in elf haarkleuren, gezicht (neutraal, vrolijk, mokkend, verbaasd, verdrietig) en het zaad dat de kleur van het ondergoed kiest. Geen kinderen in de maker. |
 | Kleding | alle stukken van de catalogus per slot (hoofd, bril, gezicht, hals, sieraad, pols, shirt, jas, broek of rok, schoenen, kousen, scheenbeschermers, handschoenen, tas), met naam, prijs, zeldzaamheid, afdeling en of het een beloning of een figurantenstuk is; per stuk de kleuren van het spelpalet en Goed, Aanpassen of Weg met een tekstveld. Knoppen: alles uit (basismodel), willekeurig, gewone voorbijganger. Startpunten: de 22 looks, de 12 sets van Tammo en Tessa, de uitrusting van de rollen (politie, brandweer, supporter, ...) en een willekeurige uitrusting uit elke rolpool. Bij een voetbalshirt: rugnummer en sponsorpaneel. |
 | Animatie | de lijst hieronder, met zoekveld, categorieën en "willekeurig"; bij een aanval de keuze van het wapen. |
-| Voertuigen | 62 voertuigen uit de winkel van het spel (auto's, bussen, tractor, quad, fietsen, brommers, motoren, boten, helikopter) met kleur, plek (bestuurder links, bijrijder rechts, bestuurder via de rechterdeur) en snelheid; knoppen Instappen, Uitstappen en Zitten en rijden. |
+| Voertuigen | 63 voertuigen (62 uit de winkel van het spel en het rondvluchtvliegtuig: auto's, bussen, tractor, quad, fietsen, brommers, motoren, boten, helikopter) met kleur, plek (bestuurder links, bijrijder rechts, bestuurder via de rechterdeur) en snelheid; knoppen Instappen, Uitstappen en Zitten en rijden. |
 | Rekwisieten | 73 voorwerpen uit het propregister van het spel (parkbank, autostoel, kraampje, ijscokar, fietsen, kliko's, gitaar, ...) naast of voor de mens; en de zitting voor de zittende animaties: stoeltje, parkbank of autostoel. |
 | Weergave | niveau van detail (L0 tot L2, met driehoekentelling), bedekte lichaamsdelen weglaten of niet (kledingverberg), die delen rood tonen onder doorzichtige kleding, draadmodel, skelet en raster. Wapperen (veerketens) en wind staan er als uitgeschakelde regels: ze zijn nog niet in het spel. |
 | Opslaan | de outfit-code van het spel en een volledige code, plakken om te laden, favorieten, en "Kopieer mijn feedback". |
@@ -63,8 +63,9 @@ Gemaakte keuzes van de pagina (niet van het spel): de loopsnelheden waarmee een 
 | Duwen (kar, kast, voertuig) | `duwen` | Lopen | animstate.js push, clip UAL_Push_Loop |
 | Klimmen (ladder, muur) | `klimmen` | Lopen | animstate.js climb: het spel gebruikt hier de duwclip (UAL_Push_Loop) |
 | Springen, vallen en landen | `springen` | Lopen | animstate.js jump, fall en land, clips UAL_Jump_Start, UAL_Jump_Loop, UAL_Jump_Land |
-| Watertrappelen | `zwemmen-stil` | Lopen | animstate.js swim, clip UAL_Swim_Idle_Loop |
-| Zwemmen (borstcrawl) | `zwemmen` | Lopen | animstate.js swim, clip UAL_Swim_Fwd_Loop |
+| Watertrappelen | `zwemmen-stil` | Lopen | animstate.js swim, clip UAL_Swim_Idle_Loop; swimcam.js swimMeshPose voor de hoogte op de waterlijn |
+| Zwemmen (borstcrawl) | `zwemmen` | Lopen | animstate.js swim, clip UAL_Swim_Fwd_Loop; swimcam.js swimMeshPose |
+| Duiken (onder water zwemmen) | `duiken` | Lopen | swimcam.js swimMeshPose (DIVE_LEAN: voorover naar de diepte) met de zwemclip |
 | Joggen (clip van het pakket) | `jog-clip` | Lopen | rig-clip UAL_Jog_Fwd_Loop; gebruikt door footballpose.js (voetballers) |
 | Zitten (stoel, bank, kruk, stoeprand) | `zitten` | Rust | animstate.js sit, clip UAL_Sitting_Idle_Loop (modularpeople.js modularSeatContact voor de zithoogte) |
 | Zittend praten | `zitten-praten` | Rust | rig-clip UAL_Sitting_Talking_Loop (animstate.js STATE_CLIPS.sit) |
@@ -252,7 +253,7 @@ Vier clips zitten wel in het pakket maar gebruikt de spelcode nergens: `UAL_Walk
 
 ## 5. Voertuigen
 
-De lijst is `VEHICLE_STOCK` uit `shopdata.js` (62 voertuigen met hun echte modellen en namen). Het voertuig is gebouwd met `buildVehicleMesh`; de keten is de echte `trackSeat` en `drawTransition` met `syncVehicleDoors` voor de deuren (de deuren gaan open en dicht zoals in het spel). Plekken: de bestuurder stapt links in, de bijrijder (metgezel) rechts, en een bestuurder die via de rechterdeur instapt schuift door (zoals in het spel). Een fiets, brommer, motor, quad, boot of helikopter heeft geen portier: daar stapt de speler op of over de rand. Achterin en meerdere passagiers hebben in het spel geen eigen keten (het spel zet ze direct op hun stoel); dat toont de pagina niet.
+De lijst is `VEHICLE_STOCK` uit `shopdata.js` (62 voertuigen met hun echte modellen en namen) plus het rondvluchtvliegtuig van `planeflight.js` (de maten staan in de pagina en de test houdt ze gelijk). Het voertuig is gebouwd met `buildVehicleMesh`; de keten is de echte `trackSeat` en `drawTransition` met `syncVehicleDoors` voor de deuren (de deuren gaan open en dicht zoals in het spel). Plekken: de bestuurder stapt links in, de bijrijder (metgezel) rechts, en een bestuurder die via de rechterdeur instapt schuift door (zoals in het spel). Een fiets, brommer, motor, quad, boot of helikopter heeft geen portier: daar stapt de speler op of over de rand. Achterin en meerdere passagiers hebben in het spel geen eigen keten (het spel zet ze direct op hun stoel); dat toont de pagina niet.
 
 ## 6. Eerlijk: wat niet kan en wat niet is gezien
 
@@ -266,5 +267,5 @@ De lijst is `VEHICLE_STOCK` uit `shopdata.js` (62 voertuigen met hun echte model
 ## 7. Tests en onderhoud
 
 - `node scripts/kleding_poppetje.mjs` schrijft de pagina; `--check` keurt dat ze bij de code past; `--docs` toont de tabellen hierboven en `--write-docs` zet ze in dit document.
-- `node scripts/kleding_poppetje_test.mjs` (ca. 25 s, zonder GPU en netwerk): pagina deterministisch en actueel, kleiner dan 20 MB, geen netwerk behalve de three.js-CDN, geen spelsleutels in localStorage, alle 117 stukken en 678 stuk-kleurcombinaties, outfit-code in beide richtingen, animatielijst gelijk aan de spelmodules, elke animatie eindig en zonder scheuren (grootste rek van de kleding 1,8 keer), terugspoelen deterministisch, 62 voertuigen met elk drie ketens zonder NaN, geen echte merken of clubs.
+- `node scripts/kleding_poppetje_test.mjs` (ca. 25 s, zonder GPU en netwerk): pagina deterministisch en actueel, kleiner dan 20 MB, geen netwerk behalve de three.js-CDN, geen spelsleutels in localStorage, alle 117 stukken en 678 stuk-kleurcombinaties, outfit-code in beide richtingen, animatielijst gelijk aan de spelmodules, elke animatie eindig en zonder scheuren (grootste rek van de kleding 1,8 keer), terugspoelen deterministisch, 63 voertuigen met elk drie ketens zonder NaN, geen echte merken of clubs.
 - Samen spelen: dit is geen spelfunctie. De pagina doet niets op het net; de outfit-code is dezelfde als die Samen spelen gebruikt.

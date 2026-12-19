@@ -148,7 +148,7 @@ const THREE = await import('three');
 const RIGS = {};
 for (const r of ['man', 'vrouw']) RIGS[r] = R.M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 const MP = await import('../game/js/models3d_people.js'), FB = await import('../game/js/footballpose.js'), FB3 = await import('../game/js/footballpose3d.js');
-const GAME = { THREE, M: R.M, ML: R.ML, C: R.C, D: R.D, CH: R.CH, A: R.A, MP, F: FB, F3: FB3 };
+const GAME = { THREE, M: R.M, ML: R.ML, C: R.C, D: R.D, CH: R.CH, A: R.A, MP, F: FB, F3: FB3, SW: await import('../game/js/swimcam.js') };
 {
   const t0 = Date.now();
   let built = 0, tris = 0;
@@ -278,7 +278,8 @@ try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'kleding_animat
   const IK = await import('../game/js/instapketen.js'), SHOP = await import('../game/js/shopdata.js'), PV = await import('../game/js/garagepics.js'), REG = await import('../game/js/vehicleregister.js');
   const G2 = { ...GAME, VM, S3, VD3, IK, SHOP, PV, REG };
   const list = VK.vehicleList(G2);
-  eq(list.map((e) => e.key), Object.keys(SHOP.VEHICLE_STOCK), 'elk voertuig uit de winkel van het spel staat in de lijst');
+  eq(list.map((e) => e.key), [...Object.keys(SHOP.VEHICLE_STOCK), 'vliegtuig'], 'elk voertuig uit de winkel van het spel staat in de lijst, plus het rondvluchtvliegtuig');
+  { const src = read(path.join(ROOT, 'game', 'js', 'planeflight.js')), m = src.match(/PLANE_MODEL = \{ name: 'plane', len: ([\d.]+), wid: ([\d.]+), maxSpeed: ([\d.]+), accel: ([\d.]+), brake: ([\d.]+), turnRate: ([\d.]+), color: '(#[0-9a-f]+)' \}/); ok(m, 'PLANE_MODEL niet gevonden in planeflight.js'); const pm = VK.PLANE_ENTRY.model; eq([pm.len, pm.wid, pm.maxSpeed, pm.accel, pm.brake, pm.turnRate, pm.color], [+m[1], +m[2], +m[3], +m[4], +m[5], +m[6], m[7]], 'het vliegtuig heeft de maten van planeflight.js'); }
   ok(list.length >= 60, 'de voertuigenlijst is compleet');
   const drv = VK.makeVehicleDriver(G2);
   const S = BUILD.defaultState(), person = BUILD.buildPerson(GAME, S, RIGS);
