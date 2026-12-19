@@ -152,7 +152,7 @@ import { WAAS, waasMaat, MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwne
 import { STREKEN } from './regioleven.js';
 import { getFogMask, onFogChange } from './fogmasklive.js'; // de ontdekte kaart per speler (playtest 19-12, docs/KAART-ONTWERP.md)
 import { fogLevels, FOG_LEVEL, FOG_TINT, isRevealed, fogShown } from './fogmask.js';
-import { tierFor, tierIndex, tierFade, makeBudget, clusterCountText, CLUSTER_MIN } from './maptiers.js';
+import { tierFor, tierIndex, tierFade, makeBudget, clusterCountText, CLUSTER_MIN, ROAD_TIERS } from './maptiers.js';
 import { activityOf, typeVisible, ACTIVITY_TYPES } from './activitytypes.js';
 import { drawActivityFrame } from './activityshapes.js';
 import { shareMyMap } from './fogshare.js';
@@ -1093,9 +1093,12 @@ function renderTile(L, tx, ty) {
     c.globalAlpha = 1;
   }
 
+  // playtest 19-12: een rustige weghiërarchie per zoomniveau (maptiers.js ROAD_TIERS); de paden van je eigen manier van reizen blijven
+  const tierRoads = ROAD_TIERS[tierFor(z).id];
   const roads = view.roads.filter((r) => {
     if (r.pts.length < 2) return false;
-    return lay.roads.includes(r.cat);
+    if (!lay.roads.includes(r.cat)) return false;
+    return tierRoads.includes(r.cat) || (mode === 'lopen' && r.cat === 'foot') || (mode === 'fiets' && r.cat === 'cycle');
   }).sort((a, b) => ROAD_ORDER[a.cat] - ROAD_ORDER[b.cat]);
   c.lineCap = 'round';
   for (const r of roads) {

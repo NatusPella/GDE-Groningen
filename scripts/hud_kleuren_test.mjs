@@ -230,6 +230,7 @@ BUITEN.add('divefx3d.js'); // het beeld onder water: een effect op de camera (#1
 BUITEN.add('invariantpanel.js'); // het ontwikkelpaneel (F7): alleen met ?dev, niet voor de speler
 BUITEN.add('recapcardrun.js'); // de recapkaart Waar waren we? bouwt op de ds-kaartstijl; eigen kleuren komen uit tokens
 BUITEN.add('departuretimelineui.js'); // de tijdlijn in het vertrekbord: een element van het bord, geen HUD-chroom
+BUITEN.add('vrachtschermen.js'); // het ritkaartje (.ds-z-kaart, tokens) en de vermoeidheidsrand (binnenschaduw in var(--ds-c-glas)): geen eigen kleuren buiten de tokens (#1687)
 BUITEN.add('voetbalcarriereui.js'); // een paneel in het pauzemenu (Loopbanen), geen HUD-chroom
 BUITEN.add('voetbaltvlayer.js'); // de tv-laag van de voetbalwedstrijd (beeld in de wedstrijd, geen HUD-chroom)
 BUITEN.add('multiplayerphrasesradial.js'); // het wiel met snelle zinnen (eigen ds-wielstijl, geen HUD-chroom)

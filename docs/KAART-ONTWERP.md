@@ -151,7 +151,8 @@ Bron: `game/js/activitytypes.js` en `activityshapes.js`.
 
 ## Open en nog niet bekeken
 
-- De weghiërarchie per niveau (`ROAD_TIERS`) staat in de tabel maar de basiskaart tekent de wegen nog met de oude regels; de
-  gebouwcontouren verdwijnen nog niet op de lage niveaus.
+- De weghiërarchie per niveau (`ROAD_TIERS`) geldt voor de vectorwegen van de stad (fiets- en voetpaden pas op straatniveau, behalve
+  voor wie fietst of loopt); buiten de stad toont de provinciekaart ver uitgezoomd nog zijn eigen rasterbeeld. Gebouwcontouren staan
+  er pas vanaf zoom 2,8 (wijk), zoals al in `mapstyle.js`.
 - Nog niet in Electron bekeken: de donkerte en de rand van de mist, de overgang tussen niveaus, de vormen in de legenda, de minikaart
   met mist, de instelling *Hele kaart tonen* en de tijd van de eerste maskeropbouw bij het openen van de kaart.
