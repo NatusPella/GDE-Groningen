@@ -1398,7 +1398,9 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     addPlanRoof(B, plan, depth, Hs, S, hip, chimney ? { t: r(21), side: r(22) < 0.5 ? -1 : 1 } : null);
     const ridgeY = depth + Math.max(...Hs.map((h) => (Number.isFinite(h) ? h : 0)), 0);
     if (rec) rec.ridge = ridgeY;
-    return { geo: B.build(), roofKind, rec, ridge: ridgeY };
+    // het gebouwdetailpakket ook op een dak in vleugels (L-, T- en U-huis): zonder dakframe tekent het de gevelonderdelen
+    const extra = rec && !top && buildingDetailOn() ? buildGebouwdetail(rec, { era, hist: !!hist, archetype, seed, wallHex, roofHex, frame: S.frame }) : null;
+    return { geo: B.build(), roofKind, extra, rec, ridge: ridgeY };
   }
 
   if (roofKind === 'pitched' || roofKind === 'shed') {
