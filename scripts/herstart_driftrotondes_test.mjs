@@ -51,7 +51,7 @@ t('alleen ruime rotondes buiten de stad, ver uit elkaar, de grootste eerst', () 
   ];
   const z = driftRotondes(wegen);
   assert.equal(z.length, 2);
-  assert.equal(z[0].r, 58); assert.equal(z[1].id, 'rot2');
+  assert.equal(z[0].r, 58); assert.match(z[1].id, /^rot-?\d+_-?\d+$/);
   assert.ok(z.every((q) => Math.hypot(q.x, q.y) > 2500));
   assert.deepEqual(driftRotondes(wegen), z, 'stabiel');
   assert.equal(driftRotondes(null).length, 0);

@@ -34,5 +34,5 @@ export function driftRotondes(wegen, bestaand = [], max = 6) {
     gekozen.push(k);
     if (gekozen.length >= max) break;
   }
-  return gekozen.map((k, i) => ({ id: 'rot' + (i + 1), name: k.naam ? 'Rotonde ' + k.naam : 'Rotonde buiten de stad ' + (i + 1), x: Math.round(k.x), y: Math.round(k.y), r: Math.round(k.r + 8), spot: { x: Math.round(k.x), y: Math.round(k.y + k.r + 14) } }));
+  return gekozen.map((k, i) => ({ id: 'rot' + Math.round(k.x) + '_' + Math.round(k.y), name: k.naam ? 'Rotonde ' + k.naam : 'Rotonde buiten de stad ' + (i + 1), x: Math.round(k.x), y: Math.round(k.y), r: Math.round(k.r + 8), spot: { x: Math.round(k.x), y: Math.round(k.y + k.r + 14) } }));
 }
