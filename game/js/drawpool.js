@@ -68,7 +68,8 @@ export function frustumPlanes(me, out = new Float64Array(24)) {
 // are firsts[i] and counts[i]. Writes the visible ones to starts (in bytes: first * bytes) and outCounts and
 // returns how many. Entries with radius < 0 are free slots. `near` (optional) drops entries whose centre is
 // farther than near + radius from (cx, cy, cz).
-export function cullRanges(spheres, firsts, counts, n, planes, bytes, starts, outCounts, maxDist = 0, cx = 0, cy = 0, cz = 0) {
+// occ (optional, #1460): occ(x, y, z, r) true = hidden behind the occluders (occlusion3d.js); only for the main camera.
+export function cullRanges(spheres, firsts, counts, n, planes, bytes, starts, outCounts, maxDist = 0, cx = 0, cy = 0, cz = 0, occ = null) {
   let k = 0;
   const md2 = maxDist > 0 ? maxDist : 0;
   for (let i = 0; i < n; i++) {
@@ -81,6 +82,7 @@ export function cullRanges(spheres, firsts, counts, n, planes, bytes, starts, ou
     }
     if (!vis) continue;
     if (md2) { const dx = x - cx, dy = y - cy, dz = z - cz; const lim = md2 + r; if (dx * dx + dy * dy + dz * dz > lim * lim) continue; }
+    if (occ !== null && occ(x, y, z, r)) continue;
     starts[k] = firsts[i] * bytes;
     outCounts[k] = counts[i];
     k++;

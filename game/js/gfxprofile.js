@@ -6,6 +6,9 @@ import { DRAW_DISTANCE_LABELS } from './viewdist.js';
 import { KEYS } from './storagekeys.js';
 import { FLAGS, perfOff } from './devflags.js';
 import { frameWorkMs } from './framecap.js';
+import { makeGovernor, governorFrame, setPaused as setGovernorPaused, cpuLevelOf, governorSnapshot } from './qualitygovernor.js';
+import { setLodBias } from './lodlevels.js';
+import { gpuFrameMs } from './gputimer.js';
 import { escapeHtml } from './htmlescape.js';
 import { LEVEL_SETTINGS, LADDER_ORDER, LEVEL_LABELS, DENSITY_LABELS, DEVICE_PROFILES, deviceProfileFor, profileOf } from './qualityladder.js';
 
@@ -460,6 +463,7 @@ export const cpuLevel = () => dyn.cpuLevel;
 
 // back to full scale (a new run in scripts/gfx_profile_test.mjs)
 export function resetDynamic() {
+  gov = makeGovernor(); setLodBias(1);
   Object.assign(dyn, { grace: 0, scale: 1, cpuLevel: 0, ms: [], cpu: [], sum: 0, slowGpu: 0, slowCpu: 0, good: 0, cool: 0, upWait: UP_WAIT_MS, upAt: 0, lastUp: -1e9, now: 0, probe: null, scaleLockUntil: 0, scaleLockMs: SCALE_LOCK_MS, lastMeans: [] });
 }
 
@@ -569,6 +573,32 @@ function notePerfFrame(ms, cpuMs) {
   if (typeof window !== 'undefined') window.__gfxPerf = o;
 }
 
+// The adaptive quality governor (qualitygovernor.js, #1460, docs/RENDER-STREAMING.md laag 7): per frame instead of per second,
+// with its knobs fed into what already listens to the scale and cpuLevel (render scale, shadow level and the shadow pass every
+// other frame, facade detail, crowd in simload.js) plus the LOD bias (lodlevels.js) and the shadow distance (shadowDistFactor).
+// cpuLevel never reaches 3 here, so the view distance stays at its floor or above (ADR 0079). ?perfoff=regelaar: the old judge.
+let gov = makeGovernor();
+let govPaused = false, govOn = true;
+// scripts/gfx_profile_test.mjs and qualityladder_test.mjs keep testing the older per-second judge (the same as ?perfoff=regelaar)
+export function setGovernorOn(on) { govOn = !!on; }
+// main.js: a loading screen or a cutscene is no measure of the load
+export function setQualityPaused(on) { govPaused = !!on; }
+export const shadowDistFactor = () => gov.knobs.shadowDist;
+export const qualitySnapshot = () => ({ ...governorSnapshot(gov), regelaar: govOn && !perfOff('regelaar'), aan: !!getSettings().autoResolution, schaal: dyn.scale, cpuLevel: dyn.cpuLevel });
+function governedFrame(ms, cpuMs) {
+  dyn.now += ms;
+  if (dyn.grace > 0) { dyn.grace -= ms; setGovernorPaused(gov, true); return false; }
+  setGovernorPaused(gov, govPaused);
+  if (!governorFrame(gov, ms, cpuMs, gpuFrameMs())) return false;
+  const k = gov.knobs;
+  dyn.probe = null;
+  dyn.scale = k.scale; dyn.cpuLevel = cpuLevelOf(k);
+  setLodBias(k.lodBias);
+  if (typeof window !== 'undefined') window.__gfxDyn = { scale: dyn.scale, cpuLevel: dyn.cpuLevel, median: +gov.ema.toFixed(1), cpu: +cpuMs.toFixed(1), regelaar: gov.level };
+  // the shadow distance and the LOD bias may change while the scale and cpuLevel do not: refresh anyway
+  return true;
+}
+
 // One rendered in-game frame: interval and main-thread ms. True when
 // something changed.
 export function noteFrame(ms, cpuMs) {
@@ -576,6 +606,7 @@ export function noteFrame(ms, cpuMs) {
   const st = getSettings();
   if (!st.autoResolution || FLAGS.dynvast) { // ?dynvast: beeldtools onder last (beeldregressie, hertest, wereldbugs): geen terugval
     dyn.probe = null;
+    if (gov.level) { gov = makeGovernor(); setLodBias(1); }
     if (dyn.scale === 1 && dyn.cpuLevel === 0) return false;
     dyn.scale = 1; dyn.cpuLevel = 0;
     return true;
@@ -586,6 +617,7 @@ export function noteFrame(ms, cpuMs) {
   ms = Math.min(ms, 250); cpuMs = Math.min(cpuMs, 250);
   // Zuinige modus (#96): het bewuste wachten van de frame-cap telt niet als traag beeld (#561).
   const meetMs = frameWorkMs(ms, !!st.zuinig);
+  if (govOn && !perfOff('regelaar')) return governedFrame(meetMs, cpuMs);
   dyn.now += ms;
   if (dyn.grace > 0) { dyn.grace -= ms; if (ms > GRACE_HITCH_MS) return false; }
   if (dyn.cool > 0) { dyn.cool -= ms; return false; }

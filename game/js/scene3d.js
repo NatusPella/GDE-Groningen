@@ -86,7 +86,7 @@ import { camPoseOk } from './camerahouder.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { updateStaticHold, isStaticHeld, staticHoldStats } from './scene3d/statichold3d.js';
 import { sceneCensus } from './scene3d/census3d.js'; // scene-telling per soort // vaste groepen buiten de matrixwandeling (?perfoff=standvast)
-import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
+import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups, renderStreamStats } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
@@ -120,7 +120,7 @@ import { VOLUME_KEYS } from './sfx/volume.js';
 import { makeLean, stepCamFeel } from './camlean.js';
 import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
-import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
+import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, qualitySnapshot } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
 import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
@@ -1083,7 +1083,7 @@ export function init3D(map) {
   bindPrewarmHost({ scene, renderer, cam, postfx, sun, gpuBusy: () => programsThisFrame > 0 || compileQueue.size > 0, linked: (p) => programLinked(p) });
   // F4g (#1460): de losse kopie van een omvergereden prop (breakables.js) per soort voorwarmen, in beide lichtstanden; ?perfoff=omvalwarm = het oude gedrag
   if (!perfOff('omvalwarm')) setBodyWarmer((obj) => { obj.updateMatrixWorld(true); scanForPrewarm(obj, !isLightRigOn(), true); });
-  bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir });
+  bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir, renderer, buildingMeshes, hiddenBuildings, drawDist: () => DRAW_DIST });
   zetVrachtStencilProbe(() => postfx.hasStencil);
   initNightLights(scene);
   for (const b of gridItems(map.buildingGrid)) if (b.landmark) landmarkBuildings.push(b);
@@ -1124,7 +1124,7 @@ export function init3D(map) {
   window.addEventListener('resize', resize3D);
   // #1459: een ander beeldscherm heeft een andere devicePixelRatio, ook zonder resize (1080p op 100 % en 4K op 200 %)
   watchDevicePixelRatio(window, (dpr) => { noteGfxEvent(`beeldscherm dpr ${dpr}`); followDisplayRatio(); });
-  window.__scene3d = { census: () => sceneCensus(scene), holdStats: staticHoldStats, THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
+  window.__scene3d = { census: () => ({ ...sceneCensus(scene), quality: qualitySnapshot(), render: renderStreamStats() }), holdStats: staticHoldStats, THREE, scene, cam, renderer, postfx, farLod, readyCounts, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
 }
 
 // increments each time the scene is drawn to the canvas (blackframe.js)
@@ -1282,10 +1282,10 @@ function applyShadowLevel(level, force = false) {
   if (shadowUpgradeTimer) { clearTimeout(shadowUpgradeTimer); shadowUpgradeTimer = 0; }
   shadowUpgradeAt = 0;
   shadowMapLevel = level;
-  shadowHalf = s.half;
+  shadowHalf = s.half * shadowDistFactor(); // #1460: de adaptieve regelaar mag de schaduwafstand tot 75% verkleinen
   const c = sun.shadow.camera;
-  if (c.right !== s.half) {
-    Object.assign(c, { left: -s.half, right: s.half, top: s.half, bottom: -s.half });
+  if (c.right !== shadowHalf) {
+    Object.assign(c, { left: -shadowHalf, right: shadowHalf, top: shadowHalf, bottom: -shadowHalf });
     c.updateProjectionMatrix();
   }
   shadowBaseRadius = s.radius;
@@ -3907,7 +3907,7 @@ export function update3D(dt, world) {
   if (sizeDirty) applyRenderSize();
   progSortOn = !perfOff('progsort');
   probe.mark('3d:render:pre');
-  cullOffscreenActors();
+  cullOffscreenActors(world, focusSpeed);
   updateLodObjects(cam); // centraal LOD-systeem (lodkit3d.js): losse modellen (treinen, boten) op afstand tot de camera
   skipHiddenMatrixWalk();
   probe.mark('3d:render:cull');

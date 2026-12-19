@@ -76,7 +76,7 @@ function run(g, secs, load, opts = {}) {
   // and without timers both kinds are fair game, in ladder order
   const h = Q.makeGovernor();
   run(h, 30, () => [36, 14], { noTimers: true });
-  assert.ok(h.knobs.scale < 1, 'zonder GPU-timer: de ladder in volgorde');
+  assert.ok(h.downs >= 3 && h.scaleBlockedUntil > 0 && h.knobs.scale === 1 && h.knobs.lodBias < 1, 'zonder timers: de schaal wordt geprobeerd, helpt niet, gaat terug; dan de processorknoppen');
 }
 // 5. an impossible load: everything goes down to its floor and never below
 {
@@ -109,6 +109,28 @@ function run(g, secs, load, opts = {}) {
   const sw = run(h, 120, (t) => [18, 27 + 2 * Math.sin(t / 3000)]);
   const n = sw.filter((f) => f.t > 30000 && f.changed).length;
   assert.ok(n <= 8, `een golvende last: hoogstens 8 wissels in 90 s (was ${n})`);
+}
+// 9. many isolated hitches (a 60 ms frame every 9 frames, 180 ms every 40: streaming, gc) on a fast picture: no steps
+{
+  const g = Q.makeGovernor();
+  let i = 0;
+  for (let t = 0; t < 120000; i++) { const ms = i % 40 === 0 ? 180 : i % 9 === 0 ? 60 : 7; Q.governorFrame(g, ms, ms === 7 ? 4 : ms - 10); t += ms; }
+  assert.equal(g.changes, 0, 'losse haperingen tussen snelle frames zijn geen last');
+}
+// 10. without a GPU timer a frame just over a vsync line looks GPU-bound (35 ms frame, 20 ms work) but a lower scale does not help:
+// the scale steps prove nothing and go back, and the CPU knobs take over
+{
+  const g = Q.makeGovernor();
+  let t = 0;
+  while (t < 40000) {
+    const k = g.knobs;
+    let cpu = 20 * (k.lodBias < 1 ? 0.85 : 1) * (k.density < 1 ? 0.85 : 1) * (k.shadowStep ? 0.9 : 1);
+    const ms = cpu > 16.7 ? 33.4 + (cpu - 16.7) : 16.7; // vsync on 60 Hz: work over 16.7 ms reads as 33 ms or more
+    Q.governorFrame(g, ms, cpu);
+    t += ms;
+  }
+  assert.equal(g.knobs.scale, 1, `de renderschaal staat weer op 100% (was ${g.knobs.scale})`);
+  assert.ok(g.scaleBlockedUntil > 0, 'en blijft een tijd met rust');
 }
 // 8. cpuLevel for the older consumers never comes from the view distance
 assert.equal(Q.cpuLevelOf(Q.BASE_KNOBS), 0);

@@ -175,7 +175,7 @@ import { catalogPending, setPrewarmBig } from './scene3d/prewarm3d.js';
 import { checkFrame } from './blackframe.js';
 import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
-import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel } from './gfxprofile.js';
+import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel, setQualityPaused } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
@@ -1349,6 +1349,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     } catch (err) {
       showFrameError(err);
     }
+    setQualityPaused(isCinematicActive() || !!document.getElementById('load-screen')); // de regelaar oordeelt niet onder een laadscherm of filmpje (#1460)
     if (!world.paused && noteFrame(frameMs, performance.now() - t0)) refreshRenderScale();
     checkFrame(getRenderer(), canvasFrameCount() !== drawnBefore, blackFrameState);
     input.endFrame();

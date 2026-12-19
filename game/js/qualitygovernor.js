@@ -52,7 +52,7 @@ export function makeGovernor() {
     ema: 0, n: 0, tail: new Float32Array(TAIL_N), ti: 0, tn: 0,
     applied: [], knobs: { ...BASE_KNOBS }, level: 0,
     lastDown: -1e9, lastUp: -1e9, goodSince: -1, upWait: UP_WAIT_MS, now: 0, paused: false,
-    changes: 0, downs: 0, ups: 0, bound: 'onbekend',
+    changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
   };
 }
 
@@ -63,7 +63,8 @@ function knobsFrom(g) {
   g.level = g.applied.length;
   return k;
 }
-// the second slowest of the window (~p98 of 90 frames)
+// the second slowest of the window (~p98 of 90 frames); the window holds min(frame, previous frame), so a single hitch between two
+// fast frames is a hitch (streaming, gc: lowering the quality does not help it) and only slowness of two frames in a row counts
 function tailOf(g) {
   let a = 0, b = 0;
   for (let i = 0; i < g.tn; i++) { const v = g.tail[i]; if (v > a) { b = a; a = v; } else if (v > b) b = v; }
@@ -82,13 +83,18 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
   g.now += ms;
   if (g.paused) return false;
   const clipped = Math.min(ms, 2 * TARGET_MS);
-  g.ema = g.n === 0 ? clipped : g.ema + EMA_ALPHA * (clipped - g.ema);
+  // the first frames of a window are a plain mean (one hitch as the very first frame does not start the EMA high)
+  g.ema = g.n < 8 ? (g.ema * g.n + clipped) / (g.n + 1) : g.ema + EMA_ALPHA * (clipped - g.ema);
   g.n++;
-  g.tail[g.ti] = ms; g.ti = (g.ti + 1) % TAIL_N; if (g.tn < TAIL_N) g.tn++;
+  g.tail[g.ti] = Math.min(ms, g.prev); g.ti = (g.ti + 1) % TAIL_N; if (g.tn < TAIL_N) g.tn++;
+  g.prev = ms;
   if (g.n < 8) return false; // a fresh window: a few frames before judging
   const tail = tailOf(g);
-  // which side is the brake? Only with both timers; else both kinds of steps are fair
-  if (gpuMs > 0 && cpuMs > 0) g.bound = gpuMs > cpuMs + 3 ? 'gpu' : cpuMs > gpuMs + 3 ? 'cpu' : 'beide';
+  // which side is the brake? With the GPU timer it is measured; without it, guessed from the gap between the frame and the main
+  // thread's work (as gfxprofile.js did), and a render-scale step then has to prove itself (checkScaleProof)
+  if (gpuMs > 0 && cpuMs > 0) { g.bound = gpuMs > cpuMs + 3 ? 'gpu' : cpuMs > gpuMs + 3 ? 'cpu' : 'beide'; g.guessed = false; }
+  else if (cpuMs > 0) { g.bound = ms - cpuMs > Math.max(6, ms * 0.35) ? 'gpu' : 'cpu'; g.guessed = true; }
+  if (g.proof && checkScaleProof(g)) return true;
   const over = g.ema > EMA_HIGH || tail > TAIL_HIGH;
   if (over) {
     g.goodSince = -1;
@@ -99,6 +105,7 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
     for (let k = 0; k < n; k++) {
       const next = nextStep(g);
       if (next < 0) break;
+      if (STEPS[next].knob === 'scale' && g.guessed) { if (!g.proof) g.proof = { before: g.ema, at: g.now }; else g.proof.at = g.now; }
       g.applied.push(next); did++;
     }
     if (!did) return false;
@@ -129,11 +136,31 @@ function nextStep(g) {
     let earlier = false;
     for (let j = 0; j < i; j++) if (STEPS[j].knob === s.knob && !g.applied.includes(j)) { earlier = true; break; }
     if (earlier) continue;
+    if (s.knob === 'scale' && g.now < g.scaleBlockedUntil) continue;
+    if (g.proof && s.knob !== 'scale') return -1; // a scale step under proof: nothing else moves until it is judged
     if (g.bound === 'cpu' && !s.cpu) continue;
     if (g.bound === 'gpu' && !s.gpu) continue;
     return i;
   }
   return -1;
+}
+
+// A guessed GPU bound: did the render-scale steps pay off? PROOF_GAIN lower EMA proves them; three steps (or the floor) and PROOF_MS
+// after the last one without it and they all go back, and the scale is left alone for scaleBlockMs (doubling up to SCALE_BLOCK_MAX): the
+// processor was the brake after all (a frame just over a vsync line reads as GPU time). Returns true when the knobs changed.
+export const PROOF_MS = 1500, PROOF_GAIN = 0.08, SCALE_BLOCK_MS = 60000, SCALE_BLOCK_MAX = 600000;
+function checkScaleProof(g) {
+  const p = g.proof;
+  if ((p.before - g.ema) / p.before >= PROOF_GAIN) { g.proof = null; g.scaleBlockMs = SCALE_BLOCK_MS; return false; }
+  const scaleSteps = g.applied.filter((i) => STEPS[i].knob === 'scale').length;
+  if (g.now - p.at < PROOF_MS || (scaleSteps < 3 && g.knobs.scale > SCALE_MIN)) return false;
+  g.applied = g.applied.filter((i) => STEPS[i].knob !== 'scale');
+  g.proof = null;
+  g.scaleBlockedUntil = g.now + g.scaleBlockMs;
+  g.scaleBlockMs = Math.min(SCALE_BLOCK_MAX, g.scaleBlockMs * 2);
+  g.changes++; g.lastDown = g.now;
+  knobsFrom(g);
+  return true;
 }
 
 // The game's older cpuLevel (facade detail, every-other-frame shadows, crowd: gfxprofile.js, simload.js, scene3d.js) as the

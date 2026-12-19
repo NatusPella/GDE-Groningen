@@ -5,6 +5,9 @@ import { LADDER_ORDER, LEVEL_SETTINGS, LEVEL_LABELS, DEVICE_PROFILES, PROFILE_OR
   legacyDensity, deviceProfileFor, BUDGETS, BUDGET_TOLERANCE, COUNT_KEYS, TIME_KEYS, checkBudget } from '../game/js/qualityladder.js';
 import { GFX_PRESETS, PRESET_ORDER, presetLabel, currentPreset, describePreset, describeChanges, MOBILE_PROFILES, noteFrame, resetDynamic, dynamicScale, cpuLevel, scaleLocked,
   refineFirstRunPick, currentDeviceProfile, deviceProfileLabel } from '../game/js/gfxprofile.js';
+import { setGovernorOn } from '../game/js/gfxprofile.js';
+// de oude oordeelregel per seconde (?perfoff=regelaar); de regelaar per frame toetst scripts/qualitygovernor_test.mjs (#1460)
+setGovernorOn(false);
 import { isValidSetting, defaultSettings, QUALITY_PRESETS, withTempSettings } from '../game/js/settings.js';
 import { VIEW_DISTANCES } from '../game/js/viewdist.js';
 import { scaledTarget, popShare } from '../game/js/simload.js';

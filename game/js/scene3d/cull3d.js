@@ -10,9 +10,42 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { perfOff } from '../devflags.js';
 import { actorShadowReach } from '../shadowsnap.js';
 import { endStaticHoldWalk } from './statichold3d.js';
+import { prepareOcclusion, occludedSphere, occlusionActive, occlusionStats } from './occlusion3d.js';
+import { focalPx, projectedPx } from '../cullbvh.js';
+import { setLodScreen, lodScreenNow, lodBiasNow } from '../lodlevels.js';
+import { beginGpuFrame, endGpuFrame, gpuFrameMs } from '../gputimer.js';
+import { setPoolOcclusion } from '../multidraw3d.js';
 
-const host = { scene: null, cam: null, vehicleMeshes: null, pedMeshes: null, wildlifeMeshes: null, sunDir: null };
-export function bindCullHost(h) { Object.assign(host, h); }
+const host = { scene: null, cam: null, vehicleMeshes: null, pedMeshes: null, wildlifeMeshes: null, sunDir: null, renderer: null, buildingMeshes: null, hiddenBuildings: null, drawDist: null };
+export function bindCullHost(h) {
+  Object.assign(host, h);
+  // the cells of the multi-draw pools (buildings, roads) in the main pass: hidden behind the occluders (#1460)
+  setPoolOcclusion({ active: () => occlusionActive() && !perfOff('occlusiepool'), test: (x, y, z, r) => { const hid = occludedSphere(x, y, z, r); if (hid) rs.poolOccluded++; return hid; } });
+}
+
+// #1460 (docs/RENDER-STREAMING.md): the layers on top of the frustum test. Small things: an actor or a loose group whose bounding
+// sphere covers fewer than MIN_PX pixels (projectedPx: radius over the distance to its NEAREST point, never an underestimate) sits
+// the frame out (?perfoff=kleinobject). Occlusion: what passed the frustum and lies wholly behind the near buildings
+// (occlusion3d.js, ?perfoff=occlusie). A player's vehicle (own or another player's) is never cut by either (Samen spelen).
+export const MIN_PX = 1.5;
+const rs = { frames: 0, small: 0, occluded: 0, poolOccluded: 0, groupsSmall: 0, groupsOccluded: 0, playerVehicles: 0 };
+const playerVehicleIds = new Set();
+function notePlayerVehicles(world) {
+  playerVehicleIds.clear();
+  const vs = world && world.vehicles;
+  if (!vs) return;
+  for (let i = 0; i < vs.length; i++) {
+    const v = vs[i];
+    // 'player' is this computer's player; a number is a player slot of Samen spelen (coopstate.js); coopBestuurder a guest at the wheel
+    if (v.driver === 'player' || typeof v.driver === 'number' || v.passenger === 'player' || typeof v.passenger === 'number' || v.coopBestuurder != null) playerVehicleIds.add(v.id);
+  }
+  rs.playerVehicles = playerVehicleIds.size;
+}
+let _focal = 0, _ex = 0, _ey = 0, _ez = 0, _small = false;
+// the counters of this layer for __scene3d.census().render and the perf json
+export function renderStreamStats() {
+  return { ...rs, minPx: MIN_PX, focal: Math.round(_focal), lodScreen: lodScreenNow(), lodBias: lodBiasNow(), gpuMs: +(gpuFrameMs() || 0).toFixed(2), occlusion: occlusionStats() };
+}
 
 // Vehicles, people and animals are ~55% of the scene's nodes (each ~30 to 60),
 // and three walks all of them every frame: the matrices, then the frustum test
@@ -36,31 +69,59 @@ function actorRadius(mesh) {
   const dz = Math.max(Math.abs(b.min.z - p.z), Math.abs(b.max.z - p.z));
   return Math.hypot(dx, dy, dz) + 1.5;
 }
-function cullActorCache(cache, reach, kind) {
-  for (const mesh of cache.values()) {
-    if (!mesh.visible || mesh.parent !== host.scene) continue;
-    const ud = mesh.userData;
-    if (ud.cullR === undefined) ud.cullR = actorRadius(mesh);
-    ud.cullKind = kind;
-    _cullSphere.center.copy(mesh.position);
-    _cullSphere.radius = ud.cullR + reach;
-    if (_cullFrustum.intersectsSphere(_cullSphere)) {
-      ud.offscreen = false;
-      // what a seen actor keeps hidden (a driver's figure, lamps that are off, a holstered weapon) is not walked either
-      const kids = mesh.children;
-      for (let i = 0; i < kids.length; i++) kids[i].matrixWorldAutoUpdate = kids[i].visible;
-      continue;
+let _reach = 0, _kind = '', _occ = false;
+function cullActor(mesh, id) {
+  if (!mesh.visible || mesh.parent !== host.scene) return;
+  const ud = mesh.userData;
+  if (ud.cullR === undefined) ud.cullR = actorRadius(mesh);
+  ud.cullKind = _kind;
+  _cullSphere.center.copy(mesh.position);
+  _cullSphere.radius = ud.cullR + _reach;
+  if (_cullFrustum.intersectsSphere(_cullSphere)) {
+    // what a seen actor keeps hidden (a driver's figure, lamps that are off, a holstered weapon) is not walked either (below)
+    // #1460: in view, but too small to show (a sub-pixel cyclist 400 m away) or wholly behind the near buildings
+    if ((_small || _occ) && !(_kind === 'voertuig' && playerVehicleIds.has(id))) {
+      const p = mesh.position;
+      let cut = false;
+      if (_small) {
+        const dx = p.x - _ex, dy = p.y - _ey, dz = p.z - _ez;
+        if (projectedPx(ud.cullR, Math.max(0, Math.sqrt(dx * dx + dy * dy + dz * dz) - ud.cullR), _focal) < MIN_PX) { rs.small++; cut = 'klein'; }
+      }
+      if (!cut && _occ && occludedSphere(p.x, p.y, p.z, ud.cullR, _reach)) { rs.occluded++; cut = 'occlusie'; }
+      if (cut) { ud.offscreen = true; ud.cullWhy = cut; mesh.visible = false; culledActors.push(mesh); return; }
     }
-    ud.offscreen = true;
-    mesh.visible = false;
-    culledActors.push(mesh);
+    ud.offscreen = false;
+    const kids = mesh.children;
+    for (let i = 0; i < kids.length; i++) kids[i].matrixWorldAutoUpdate = kids[i].visible;
+    return;
   }
+  ud.offscreen = true;
+  ud.cullWhy = '';
+  mesh.visible = false;
+  culledActors.push(mesh);
 }
-export function cullOffscreenActors() {
+function cullActorCache(cache, reach, kind) {
+  _reach = reach; _kind = kind;
+  cache.forEach(cullActor); // forEach: no iterator entries per frame
+}
+// world (optional; without it no occlusion and no player-vehicle list) and the focus speed (occlusion is off when fast)
+export function cullOffscreenActors(world = null, speed = 0) {
+  beginGpuFrame(host.renderer); // gputimer.js: the GPU time of the frame for the quality governor (ended in restoreCulledActors)
   if (perfOff('actoren')) return;
   host.cam.updateMatrixWorld();
   _cullProj.multiplyMatrices(host.cam.projectionMatrix, host.cam.matrixWorldInverse);
   _cullFrustum.setFromProjectionMatrix(_cullProj);
+  // #1460: the focal length in CSS pixels (the size the player sees, not the render scale) for the small-object test and the
+  // screen-size LOD selector (lodlevels.js setLodScreen)
+  const cam = host.cam, el = host.renderer && host.renderer.domElement;
+  const hPx = el && el.clientHeight ? el.clientHeight : 1080;
+  _focal = focalPx((cam.fov || 60) / (cam.zoom || 1), hPx);
+  setLodScreen(_focal, perfOff('lodscherm'));
+  _ex = cam.position.x; _ey = cam.position.y; _ez = cam.position.z;
+  _small = !perfOff('kleinobject');
+  _occ = !!world && !perfOff('occlusie') && prepareOcclusion(host, world, speed);
+  notePlayerVehicles(world);
+  rs.frames++;
   const reach = actorShadowReach(host.sunDir);
   cullActorCache(host.vehicleMeshes, reach, 'voertuig');
   cullActorCache(host.pedMeshes, reach, 'persoon');
@@ -105,6 +166,7 @@ function verifyCull() {
   if (!V) return;
   const sphere = new THREE.Sphere();
   for (const m of culledActors) {
+    if (m.userData.cullWhy) { V.bewust = (V.bewust || 0) + 1; continue; } // #1460: klein of verborgen achter gebouwen, geen frustumfout
     V.checked++;
     _cullBox.makeEmpty();
     expandVisible(m, _cullBox, true);
@@ -123,6 +185,7 @@ function verifyCull() {
     }
   }
   for (const g of culledGroups) {
+    if (g.userData.cullWhy) { V.bewust = (V.bewust || 0) + 1; continue; }
     V.checked++;
     _cullBox.makeEmpty();
     expandVisible(g, _cullBox, true);
@@ -131,6 +194,7 @@ function verifyCull() {
   void sphere;
 }
 export function restoreCulledActors() {
+  endGpuFrame();
   endStaticHoldWalk(); // na de render: de stille wortels van statichold3d.js zijn weer gewone groepen (#1460)
   for (let i = 0; i < culledActors.length; i++) culledActors[i].visible = true;
   culledActors.length = 0;
@@ -226,6 +290,15 @@ function cullOffscreenGroups() {
       // the groups are looked through a few at a time: one that is not known yet is drawn as before
       if (working && performance.now() < deadline) k = groupCullInfo(c); else { if (performance.now() >= deadline) working = false; continue; }
     } else k.age++;
-    if (k.sphere && !_cullFrustum.intersectsSphere(k.sphere) && (!k.loose || (c.position.x === k.at[0] && c.position.y === k.at[1] && c.position.z === k.at[2] && c.quaternion.y === k.at[3] && c.scale.x === k.at[4]))) { c.visible = false; culledGroups.push(c); }
+    if (!k.sphere || (k.loose && !(c.position.x === k.at[0] && c.position.y === k.at[1] && c.position.z === k.at[2] && c.quaternion.y === k.at[3] && c.scale.x === k.at[4]))) continue;
+    const sp = k.sphere;
+    if (!_cullFrustum.intersectsSphere(sp)) { c.userData.cullWhy = ''; c.visible = false; culledGroups.push(c); continue; }
+    // #1460: a loose group (street furniture, a ticket machine) under MIN_PX, or any known group wholly behind the near buildings;
+    // the shadow pass shows them again (scene3d.js hookShadowPass), so their shadows stay
+    if (_small && k.loose) {
+      const dx = sp.center.x - _ex, dy = sp.center.y - _ey, dz = sp.center.z - _ez;
+      if (projectedPx(sp.radius, Math.max(0, Math.sqrt(dx * dx + dy * dy + dz * dz) - sp.radius), _focal) < MIN_PX) { rs.groupsSmall++; c.userData.cullWhy = 'klein'; c.visible = false; culledGroups.push(c); continue; }
+    }
+    if (_occ && occludedSphere(sp.center.x, sp.center.y, sp.center.z, sp.radius)) { rs.groupsOccluded++; c.userData.cullWhy = 'occlusie'; c.visible = false; culledGroups.push(c); }
   }
 }
