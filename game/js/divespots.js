@@ -4,11 +4,11 @@
 // per speler #429); er verdwijnt niets uit de wereld en er gaat niets over het net. Een gast duikt en zoekt op zijn eigen scherm.
 import { cellHash } from './dive.js';
 
-export const ZOEK_R = 5;          // m: zo dichtbij moet de duiker bij een vondst zijn
+const ZOEK_R = 5;          // m: zo dichtbij moet de duiker bij een vondst zijn
 export const ZIE_R = 16;          // m: vanaf hier lichten de vondsten op de bodem op
 export const WRAK_ZIE_R = 60;     // m: zo ver zie je een opgeduikt wrak
 export const PLEK_R = 45;         // m: de duikplek zelf (de bodemschijf van divefx3d is 38 m)
-export const BODEM_MARGE = 0.35;  // m: een vondst ligt zo ver boven de bodem
+const BODEM_MARGE = 0.35;  // m: een vondst ligt zo ver boven de bodem
 
 // Verzonnen voorwerpen op de bodem (geen echte merken of personen).
 export const VONDSTEN = [
@@ -25,11 +25,10 @@ export const VONDSTEN = [
 ];
 const WRAKNAMEN = ['De Natte Wiebel', 'De Drijvende Kees', 'De Oude Sloep', 'De Zwaan van Zuid', 'De Stille Tjalk', 'De Gele Kano', 'De Karpervanger', 'De Dubbele Bodem'];
 export const VONDSTEN_PER_PLEK = 3;
-export const WRAK_KANS = 0.34;    // ruim een derde van de plekken heeft een wrak
+const WRAK_KANS = 0.34;    // ruim een derde van de plekken heeft een wrak
 
 let lijst = [];
-export const setDuikplekken = (l) => { lijst = Array.isArray(l) ? l.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y)) : []; return lijst; };
-export const duikplekkenLijst = () => lijst;
+const setDuikplekken = (l) => { lijst = Array.isArray(l) ? l.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y)) : []; return lijst; };
 export function parseDuikplekken(j) { return j && j.v === 1 && Array.isArray(j.plekken) ? setDuikplekken(j.plekken) : []; }
 export const plekNaam = (p) => (p && p.naam) || (p && p.soort === 'kanaal' ? 'Diep kanaal' : 'Open water');
 

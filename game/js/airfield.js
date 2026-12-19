@@ -4,18 +4,18 @@
 // de wind, dus elke speler ziet hetzelfde veld; er gaat niets over het net en niets is een hostrecht (decor is lokaal, per speler).
 import { approachAngleDeg, papiLights, papiAdvice } from './papi.js';
 
-export const LAMP_STAP = 30;           // m tussen twee baanlampen langs de rand
-export const LAMP_BUITEN = 2.2;        // m buiten de rand van de baan
-export const PAPI_ALONG = 0.12;        // deel van de baanlengte vanaf de drempel waar de PAPI staat (de aanvliegzijde)
-export const PAPI_ACROSS = 13;         // m links van de rand van de baan
-export const PAPI_TUSSEN = 8;          // m tussen de vier lampen
+const LAMP_STAP = 30;           // m tussen twee baanlampen langs de rand
+const LAMP_BUITEN = 2.2;        // m buiten de rand van de baan
+const PAPI_ALONG = 0.12;        // deel van de baanlengte vanaf de drempel waar de PAPI staat (de aanvliegzijde)
+const PAPI_ACROSS = 13;         // m links van de rand van de baan
+const PAPI_TUSSEN = 8;          // m tussen de vier lampen
 export const NADER_MAX = 1800;         // m: verder dan dit voor de drempel toont de PAPI niets
-export const WINDZAK_MIN_KNOOP = 0.5;  // m/s: onder dit is de zak slap
+const WINDZAK_MIN_KNOOP = 0.5;  // m/s: onder dit is de zak slap
 
 const vlakke = (n) => Math.round(n * 100) / 100;
 
 // Naamvlaggetjes: de verzonnen clubs van het veld (geen echte clubs of merken). Eelde zelf is een echte plek en heet zo.
-export const VELD_NAMEN = {
+const VELD_NAMEN = {
   eelde: { veld: 'Groningen Airport Eelde', club: 'Vliegclub De Windwijzer', vlaggen: ['Moi uit de lucht', 'De Windwijzer', 'Rotor Roelf', 'Kist Kees'] },
   glimmen: { veld: 'Strip Glimmen', club: 'Vliegclub De Kievit', vlaggen: ['De Kievit', 'Welkom aan de grond'] },
   neerwold: { veld: 'Zweefveld Neerwold', club: 'Zweefclub De Thermiek', vlaggen: ['De Thermiek', 'Omhoog met de zon', 'Geen koe op de baan'] },
@@ -106,7 +106,7 @@ export function veldInrichting(strip, veld) {
 
 // De aanvlucht (#1635): hoe lang volg je het glijpad van de PAPI op weg naar de baan. Per beeld bijwerken met papiStand; na de landing komt de regel op de landingskaart.
 // 'goed' = twee witte lampen, 'bijna' = een of drie. Pas vanaf MIN_AANVLUCHT seconden aan het pad telt het als aanvlucht (een snelle blik erop is geen tocht).
-export const MIN_AANVLUCHT = 6;
+const MIN_AANVLUCHT = 6;
 export const maakAanvlucht = () => ({ t: 0, goed: 0, bijna: 0 });
 export function aanvluchtStap(st, stand, dt) {
   if (!st || !stand || !(dt > 0)) return st;

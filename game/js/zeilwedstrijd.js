@@ -7,7 +7,7 @@ import { wrap } from './zeilrules.js';
 
 export const VLAAG = { min: 0.72, max: 1.38, schaal: 90, snelheid: 0.8, donker: 1.1 };   // m: de maat van een vlaag; deel van de windsnelheid waarmee ze meedrijven
 export const START = { aftel: 12, straf: 5 };                                              // s aanloop en s straf voor te vroeg
-export const FINISH_HALF = 22;                                                             // m: halve breedte van de doelstreep
+const FINISH_HALF = 22;                                                             // m: halve breedte van de doelstreep
 
 const hash = (i, j) => { let h = (Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const smooth = (t) => t * t * (3 - 2 * t);

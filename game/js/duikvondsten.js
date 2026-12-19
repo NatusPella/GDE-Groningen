@@ -15,7 +15,7 @@ function laad() {
   fetch(new URL('duikplekken.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) parseDuikplekken(j); }).catch(() => { geladen = false; });
 }
 const gevonden = (id) => hasUnique(VONDST_SET, id);
-export const duikAlbumVondsten = () => ({ gevonden: uniqueCount(VONDST_SET), totaal: maxVondsten() });
+const duikAlbumVondsten = () => ({ gevonden: uniqueCount(VONDST_SET), totaal: maxVondsten() });
 
 // Wat er rond de duiker te zien is: voor divefx3d (markeringen en wrakken). Geeft { plek, items } of null.
 export function vondstenRondom(px, py) {

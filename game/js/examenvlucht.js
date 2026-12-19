@@ -6,7 +6,7 @@
 import { maakVluchtdienst, veldRoute, dichtstbijVeld, VELDROUTE } from './arcadeplane.js';
 
 export const EXAMEN_ELKE = 3;                 // elke derde vlucht is het examen
-export const EXAMEN_NAAM = 'Examenvlucht';
+const EXAMEN_NAAM = 'Examenvlucht';
 export const EXAMEN_BONUS = { geld: 250, xp: 40 };
 export const EXAMEN_SET = 'vliegexamen';
 export const EXAMEN_STAT = 'vluchtdienst_start';
