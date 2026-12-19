@@ -147,6 +147,22 @@ ok(finite, 'no NaN in the masked field');
   ok(rz(1.2, 0, 0, false) === 1.2 && rz(1.2, 0, 0, true) === 1.2, 'where the relief is flat (a deck, a ramp) nothing changes');
 }
 
+// ------------------------------------------------------------------ Samen spelen: one relief because one world
+{
+  const PR = await import('../game/js/net/protocol.js');
+  const idx = (rasterHash) => ({ global: { hash: 'g1' }, tiles: { '234_584': { hash: 'aa' }, '235_584': { hash: rasterHash } } });
+  const withRelief = TW.worldTilesId(idx('bb')), without = TW.worldTilesId(idx('cc'));
+  ok(withRelief !== without && withRelief === TW.worldTilesId(idx('bb')), 'the world id changes with the tiles (a tile with the relief has another hash than one without)', `${withRelief} ${without}`);
+  const info = (tiles) => ({ game: 'gde', proto: PR.PROTO, version: '1', tiles, story: 'nieuw' });
+  ok(PR.checkHandshake(info(withRelief), info(without)).reason === 'tegels', 'a host with the relief refuses a guest with an older world build without it (and the other way round)');
+  ok(PR.checkHandshake(info(withRelief), info(withRelief)).ok, 'the same world build joins');
+  ok(PR.checkHandshake(info('-'), info(without)).ok && PR.checkHandshake(info(withRelief), info('-')).ok, 'a world that is not loaded yet (the waiting room) leaves it to the version');
+  PR.setWorldTiles(withRelief);
+  const CN = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
+  ok(PR.worldTiles() === withRelief && /tiles === '-' \? worldTiles\(\) : tiles/.test(CN), 'the handshake sends the loaded world id');
+  PR.setWorldTiles(null);
+}
+
 // ------------------------------------------------------------------ saves
 {
   const save = fs.readFileSync(new URL('../game/js/savegame.js', import.meta.url), 'utf8');

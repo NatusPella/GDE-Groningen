@@ -19,7 +19,7 @@ import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
 import { dropWaterDuplicates } from './waterdupes.js';
 import { preparedBounds, preparedTwins } from './workers/tileprep.js';
 import { addMooredBuilding, dropMooredBuilding } from './waterindex.js';
-import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M } from './gdt.js';
+import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M, hash64 } from './gdt.js';
 import { aoWindow, AO_NAME } from './bakedao.js'; // #1319
 import { GC_NAME, groundColorRgb } from './groundcolor.js'; // #1168
 export const GEO_LOG_MAX = 256; // zoveel tegelwissels onthoudt geoLog; een cache die verder achterloopt, begint opnieuw
@@ -151,6 +151,16 @@ function attachProfiles(tile, roadOf) {
 // into the tiles, flat under and round the structures and along the water (scripts/world/reliefmask.mjs), and marks it (META reliefMask).
 // A world without it (older tiles, a build without AHN data) is flat: a property of the data, not a mode.
 export const worldHasRelief = (info = {}) => !!(info && info.reliefMask);
+
+// The identity of a built world for Samen spelen (net/protocol.js checkHandshake): a hash over the hashes of the global block and every
+// tile (pack_tiles.mjs hashes each tile's bytes, its RASTER section with the relief too). Two players with another world build (one with
+// the relief, one without) get another id and the host refuses the guest ('tegels').
+export function worldTilesId(index) {
+  if (!index || !index.tiles) return '-';
+  const parts = [index.global && index.global.hash ? index.global.hash : ''];
+  for (const k of Object.keys(index.tiles).sort()) parts.push(k + ':' + (index.tiles[k].hash || ''));
+  return hash64(new TextEncoder().encode(parts.join('|')));
+}
 
 function boundsOfObj(kind, o) {
   if (kind === 'trees') return [o[0], o[1], o[0], o[1]];
@@ -910,6 +920,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   const split = tiles.map(splitOverlay);
   const world = TileWorld.fromTiles(globalBlob, split.map((x) => x.city), { sparse: sparseIdx }).attachStore(store);
   world.tileIndex = index;
+  world.tilesId = worldTilesId(index);
   registerMemSource('tiles', () => ({ resident: store.residentKeys.length, bytes: store.residentBytes, loads: store.stats.loads, evictions: store.stats.evictions }));   // technische info (#1004)
   // the overlays of the city's tiles (the rows of build_province.mjs the city's data leaves out, merged into their tile by
   // scripts/world/merge_overlays.mjs): into the grids like a streamed tile, held for good with the city

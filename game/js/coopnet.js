@@ -9,6 +9,7 @@
 // van de host zijn er voor gasten nog niet bij.
 
 import { ClientSession, PROTO } from './net/session.js';
+import { worldTiles } from './net/protocol.js';
 import { interpDelayVoorPvp } from './net/interp.js';
 import { HostHub } from './net/hub.js';
 import { VERSION } from './version.js';
@@ -144,7 +145,8 @@ export const VERBODEN_MAX = 64;   // verbannen tokens die de gastheer onthoudt (
 // apparaat, zodat de host ze in de spelerslijst kan zetten en de anderen ze zien.
 // Zonder naam gaat er niets mee (dan geldt de naam van de figuur).
 export function handshakeInfo({ tiles, story }) {
-  const info = { game: 'gde', proto: PROTO, version: String(VERSION), tiles: String(tiles), story: String(story) };
+  // ('-': the loaded world's identity instead, tileworld.js worldTilesId: another world build, with or without the relief, is refused)
+  const info = { game: 'gde', proto: PROTO, version: String(VERSION), tiles: String(tiles === '-' ? worldTiles() : tiles), story: String(story) };
   const p = onlineProfiel();
   // de kleding van dit apparaat (clothing.js): een korte code, optioneel; een oudere client negeert het veld
   const outfit = localOutfitCode();

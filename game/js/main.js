@@ -17,6 +17,7 @@ import { initGpuHerstelInfo } from './gpuherstelinfo.js';
 import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
+import { setWorldTiles } from './net/protocol.js';
 import { tickCoopNet, setCoopTreinen, coopWereldDoorloop, zetSamenKanHaak, groupTune, shareTune } from './coopnet.js';
 import { zetTreinBron, gastRijdtMee, gastTreinNaNet } from './cooptrein.js'; // de gast zoekt de trein van de gastheer op (#492)
 import { meldSamenKan } from './samenplan.js'; // (#684) de positieve "samen kan"-kaart
@@ -969,6 +970,7 @@ async function boot() {
   const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
   if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
+  if (tiles) setWorldTiles(tiles.world.tilesId); // #269: Samen spelen refuses a guest with another world build (also another relief)
   if (tiles && FLAGS.vlakbruggen) tiles.world.streamProfiles = false;
   const layers = (tiles && tiles.index.layers) || {};
   const corLayer = (layers.provincie && layers.provincie.global ? layers.provincie : null) || layers.corridor;
