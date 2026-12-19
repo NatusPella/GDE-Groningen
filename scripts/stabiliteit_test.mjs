@@ -77,6 +77,8 @@ const busInt = src('game/js/businterieur3d.js');
 ok(/REIZIGERS_MAX = 64/.test(busInt) && /reizigersSleutels\.shift\(\)/.test(busInt), 'businterieur3d: de reizigersgeometrie heeft een grens');
 const pm = src('game/js/provincemap.js');
 ok(/IMGS_MAX = 256/.test(pm) && /imgs\.delete\(imgs\.keys\(\)\.next\(\)\.value\)/.test(pm), 'provincemap: de kaartbladen zijn een LRU');
+const gly = src('game/js/glyphs.js');
+ok(/visibilitychange/.test(gly) && /mo\.disconnect\(\)/.test(gly), 'glyphs: de waarnemer rust bij een verborgen venster en veegt bij terugkeer (#1074)');
 
 console.log(`stabiliteit_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
