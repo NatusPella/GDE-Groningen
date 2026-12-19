@@ -1,4 +1,48 @@
 {
+"Stadjer (man)|Altijd die drukte op het Ebbingekwartier.": {
+"src": "phrase_13_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Altijd die drukte op het Ebbingekwartier.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: mopperend, goedmoedig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|De Grote Markt is nooit leeg.": {
+"src": "phrase_25_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "De Grote Markt is nooit leeg.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Die fiets staat daar al een week.": {
+"src": "phrase_17_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Die fiets staat daar al een week.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: droog, geamuseerd.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Dit weer, daar kun je niet over klagen.": {
+"src": "phrase_28_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Dit weer, daar kun je niet over klagen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: lachend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (man)|Doe mor gewoon.": {
 "src": "phrase_5_v0.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -8,6 +52,72 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (man)|Even zitten op het bankje, het is zo warm.": {
+"src": "phrase_21_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Even zitten op het bankje, het is zo warm.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: rustig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Fijne dag nog!": {
+"src": "phrase_18_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Fijne dag nog!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: vriendelijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Goedemorgen!": {
+"src": "phrase_10_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Goedemorgen!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: vriendelijk, terloops.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Heb je de Martinitoren al gezien? Prachtig.": {
+"src": "phrase_20_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Heb je de Martinitoren al gezien? Prachtig.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: enthousiast.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Het is hier altijd gezellig, hoor.": {
+"src": "phrase_33_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Het is hier altijd gezellig, hoor.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: droog, schouderophalend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Het park is vandaag heerlijk rustig.": {
+"src": "phrase_32_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Het park is vandaag heerlijk rustig.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: kalm.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (man)|Hoi, alles goud?": {
 "src": "phrase_1_v0.ogg",
@@ -19,6 +129,72 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (man)|Hé, lang niet gezien!": {
+"src": "phrase_27_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Hé, lang niet gezien!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: vriendelijk, luid.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Ik ben mijn sleutels weer kwijt.": {
+"src": "phrase_19_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Ik ben mijn sleutels weer kwijt.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: zuchtend, grappig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Ik ga een rondje hardlopen langs het Noord-Willemskanaal.": {
+"src": "phrase_30_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Ik ga een rondje hardlopen langs het Noord-Willemskanaal.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: sportief, buiten adem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Ik ga lekker een ijsje halen.": {
+"src": "phrase_15_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Ik ga lekker een ijsje halen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: vrolijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Ik moet nog naar het station!": {
+"src": "phrase_23_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Ik moet nog naar het station!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: druk, haastig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Kijk uit, een fietser!": {
+"src": "phrase_12_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Kijk uit, een fietser!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: luchtig, in het voorbijgaan.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (man)|Kom, we goan derhen.": {
 "src": "phrase_3_v0.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -29,6 +205,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (man)|Kom, we pakken de fiets.": {
+"src": "phrase_31_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Kom, we pakken de fiets.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: vrolijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (man)|Lekker bakkie doen?": {
 "src": "phrase_6_v0.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -38,6 +225,17 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (man)|Lekker, vers brood van de bakker.": {
+"src": "phrase_26_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Lekker, vers brood van de bakker.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: tevreden.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (man)|Ligt aan die kolde wind, geleuf ik.": {
 "src": "phrase_8_v0.ogg",
@@ -58,6 +256,28 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; gemoedelijke Groningse man op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (man)|Mooi weertje, hè?": {
+"src": "phrase_11_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Mooi weertje, hè?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: vriendelijk, terloops.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Nog even en het is weekend.": {
+"src": "phrase_16_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Nog even en het is weekend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: moe, glimlachend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (man)|Nou, mag nait klagen, hoor.": {
 "src": "phrase_7_v0.ogg",
@@ -89,6 +309,50 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (man)|Wat een mooie zonsondergang vandaag.": {
+"src": "phrase_22_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Wat een mooie zonsondergang vandaag.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: verbaasd.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Weet jij waar de bus naartoe gaat?": {
+"src": "phrase_14_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Weet jij waar de bus naartoe gaat?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: nieuwsgierig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Zin in een terrasje?": {
+"src": "phrase_24_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Zin in een terrasje?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: losjes.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (man)|Zou het vanavond nog onweren?": {
+"src": "phrase_29_v0.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Sadaltager",
+"input": "Zou het vanavond nog onweren?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; gemoedelijke Nederlandse man op straat. Tone: bedachtzaam.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (man)|t Is mooi weer vandoag, nait?": {
 "src": "phrase_2_v0.ogg",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -111,6 +375,50 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (oud)|Altijd die drukte op het Ebbingekwartier.": {
+"src": "phrase_13_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Altijd die drukte op het Ebbingekwartier.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: mopperend, goedmoedig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|De Grote Markt is nooit leeg.": {
+"src": "phrase_25_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "De Grote Markt is nooit leeg.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Die fiets staat daar al een week.": {
+"src": "phrase_17_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Die fiets staat daar al een week.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: droog, geamuseerd.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Dit weer, daar kun je niet over klagen.": {
+"src": "phrase_28_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Dit weer, daar kun je niet over klagen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: lachend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (oud)|Doe mor gewoon.": {
 "src": "phrase_5_v2.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -120,6 +428,72 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (oud)|Even zitten op het bankje, het is zo warm.": {
+"src": "phrase_21_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Even zitten op het bankje, het is zo warm.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: rustig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Fijne dag nog!": {
+"src": "phrase_18_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Fijne dag nog!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: vriendelijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Goedemorgen!": {
+"src": "phrase_10_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Goedemorgen!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: vriendelijk, terloops.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Heb je de Martinitoren al gezien? Prachtig.": {
+"src": "phrase_20_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Heb je de Martinitoren al gezien? Prachtig.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: enthousiast.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Het is hier altijd gezellig, hoor.": {
+"src": "phrase_33_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Het is hier altijd gezellig, hoor.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: droog, schouderophalend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Het park is vandaag heerlijk rustig.": {
+"src": "phrase_32_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Het park is vandaag heerlijk rustig.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: kalm.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (oud)|Hoi, alles goud?": {
 "src": "phrase_1_v2.ogg",
@@ -131,6 +505,72 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (oud)|Hé, lang niet gezien!": {
+"src": "phrase_27_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Hé, lang niet gezien!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: vriendelijk, luid.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Ik ben mijn sleutels weer kwijt.": {
+"src": "phrase_19_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Ik ben mijn sleutels weer kwijt.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: zuchtend, grappig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Ik ga een rondje hardlopen langs het Noord-Willemskanaal.": {
+"src": "phrase_30_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Ik ga een rondje hardlopen langs het Noord-Willemskanaal.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: sportief, buiten adem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Ik ga lekker een ijsje halen.": {
+"src": "phrase_15_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Ik ga lekker een ijsje halen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: vrolijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Ik moet nog naar het station!": {
+"src": "phrase_23_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Ik moet nog naar het station!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: druk, haastig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Kijk uit, een fietser!": {
+"src": "phrase_12_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Kijk uit, een fietser!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: luchtig, in het voorbijgaan.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (oud)|Kom, we goan derhen.": {
 "src": "phrase_3_v2.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -141,6 +581,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (oud)|Kom, we pakken de fiets.": {
+"src": "phrase_31_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Kom, we pakken de fiets.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: vrolijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (oud)|Lekker bakkie doen?": {
 "src": "phrase_6_v2.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -150,6 +601,17 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (oud)|Lekker, vers brood van de bakker.": {
+"src": "phrase_26_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Lekker, vers brood van de bakker.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: tevreden.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (oud)|Ligt aan die kolde wind, geleuf ik.": {
 "src": "phrase_8_v2.ogg",
@@ -170,6 +632,28 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; oude Groningse man op straat, een beetje schor. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (oud)|Mooi weertje, hè?": {
+"src": "phrase_11_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Mooi weertje, hè?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: vriendelijk, terloops.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Nog even en het is weekend.": {
+"src": "phrase_16_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Nog even en het is weekend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: moe, glimlachend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (oud)|Nou, mag nait klagen, hoor.": {
 "src": "phrase_7_v2.ogg",
@@ -201,6 +685,50 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (oud)|Wat een mooie zonsondergang vandaag.": {
+"src": "phrase_22_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Wat een mooie zonsondergang vandaag.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: verbaasd.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Weet jij waar de bus naartoe gaat?": {
+"src": "phrase_14_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Weet jij waar de bus naartoe gaat?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: nieuwsgierig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Zin in een terrasje?": {
+"src": "phrase_24_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Zin in een terrasje?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: losjes.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (oud)|Zou het vanavond nog onweren?": {
+"src": "phrase_29_v2.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Enceladus",
+"input": "Zou het vanavond nog onweren?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; oude Nederlandse man op straat, een beetje schor. Tone: bedachtzaam.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (oud)|t Is mooi weer vandoag, nait?": {
 "src": "phrase_2_v2.ogg",
 "model": "google/gemini-3.8-flash-lite-tts",
@@ -223,6 +751,50 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (vrouw)|Altijd die drukte op het Ebbingekwartier.": {
+"src": "phrase_13_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Altijd die drukte op het Ebbingekwartier.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: mopperend, goedmoedig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|De Grote Markt is nooit leeg.": {
+"src": "phrase_25_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "De Grote Markt is nooit leeg.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: droog.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Die fiets staat daar al een week.": {
+"src": "phrase_17_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Die fiets staat daar al een week.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: droog, geamuseerd.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Dit weer, daar kun je niet over klagen.": {
+"src": "phrase_28_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Dit weer, daar kun je niet over klagen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: lachend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (vrouw)|Doe mor gewoon.": {
 "src": "phrase_5_v1.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -232,6 +804,72 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (vrouw)|Even zitten op het bankje, het is zo warm.": {
+"src": "phrase_21_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Even zitten op het bankje, het is zo warm.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: rustig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Fijne dag nog!": {
+"src": "phrase_18_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Fijne dag nog!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: vriendelijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Goedemorgen!": {
+"src": "phrase_10_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Goedemorgen!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: vriendelijk, terloops.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Heb je de Martinitoren al gezien? Prachtig.": {
+"src": "phrase_20_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Heb je de Martinitoren al gezien? Prachtig.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: enthousiast.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Het is hier altijd gezellig, hoor.": {
+"src": "phrase_33_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Het is hier altijd gezellig, hoor.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: droog, schouderophalend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Het park is vandaag heerlijk rustig.": {
+"src": "phrase_32_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Het park is vandaag heerlijk rustig.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: kalm.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (vrouw)|Hoi, alles goud?": {
 "src": "phrase_1_v1.ogg",
@@ -243,6 +881,72 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (vrouw)|Hé, lang niet gezien!": {
+"src": "phrase_27_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Hé, lang niet gezien!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: vriendelijk, luid.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Ik ben mijn sleutels weer kwijt.": {
+"src": "phrase_19_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Ik ben mijn sleutels weer kwijt.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: zuchtend, grappig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Ik ga een rondje hardlopen langs het Noord-Willemskanaal.": {
+"src": "phrase_30_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Ik ga een rondje hardlopen langs het Noord-Willemskanaal.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: sportief, buiten adem.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Ik ga lekker een ijsje halen.": {
+"src": "phrase_15_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Ik ga lekker een ijsje halen.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: vrolijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Ik moet nog naar het station!": {
+"src": "phrase_23_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Ik moet nog naar het station!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: druk, haastig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Kijk uit, een fietser!": {
+"src": "phrase_12_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Kijk uit, een fietser!",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: luchtig, in het voorbijgaan.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (vrouw)|Kom, we goan derhen.": {
 "src": "phrase_3_v1.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -253,6 +957,17 @@
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
 },
+"Stadjer (vrouw)|Kom, we pakken de fiets.": {
+"src": "phrase_31_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Kom, we pakken de fiets.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: vrolijk.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
 "Stadjer (vrouw)|Lekker bakkie doen?": {
 "src": "phrase_6_v1.ogg",
 "model": "google/gemini-3.8-flash-tts",
@@ -262,6 +977,17 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (vrouw)|Lekker, vers brood van de bakker.": {
+"src": "phrase_26_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Lekker, vers brood van de bakker.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: tevreden.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (vrouw)|Ligt aan die kolde wind, geleuf ik.": {
 "src": "phrase_8_v1.ogg",
@@ -282,6 +1008,28 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (vrouw)|Mooi weertje, hè?": {
+"src": "phrase_11_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Mooi weertje, hè?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: vriendelijk, terloops.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Nog even en het is weekend.": {
+"src": "phrase_16_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Nog even en het is weekend.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: moe, glimlachend.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (vrouw)|Nou, mag nait klagen, hoor.": {
 "src": "phrase_7_v1.ogg",
@@ -312,6 +1060,50 @@
 "style": "spoken in Gronings dialect (Grunnegs) exactly as written, warm Groningen accent; kletserige Groningse vrouw op straat. Tone: vriendelijk, terloops, in het voorbijgaan.",
 "post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a pcm_s16le wav",
 "date": "2026-10-05"
+},
+"Stadjer (vrouw)|Wat een mooie zonsondergang vandaag.": {
+"src": "phrase_22_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Wat een mooie zonsondergang vandaag.",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: verbaasd.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Weet jij waar de bus naartoe gaat?": {
+"src": "phrase_14_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Weet jij waar de bus naartoe gaat?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: nieuwsgierig.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Zin in een terrasje?": {
+"src": "phrase_24_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Zin in een terrasje?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: losjes.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
+},
+"Stadjer (vrouw)|Zou het vanavond nog onweren?": {
+"src": "phrase_29_v1.ogg",
+"model": "google/gemini-3.8-flash-lite-tts",
+"via": "litellm",
+"lang": "own",
+"voice": "Despina",
+"input": "Zou het vanavond nog onweren?",
+"style": "spoken in natural, everyday standard Dutch (Nederlands), clear and relaxed, no dialect and no regional accent; kletserige Nederlandse vrouw op straat. Tone: bedachtzaam.",
+"post": "ffmpeg -af silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=40,apad=pad_dur=0.12,loudnorm=I=-18:TP=-1.5:LRA=11:linear=true (two-pass) -ac 1 -ar 24000 -c:a libvorbis -q:a 4 ogg",
+"date": "2026-12-19"
 },
 "Stadjer (vrouw)|t Is mooi weer vandoag, nait?": {
 "src": "phrase_2_v1.ogg",
