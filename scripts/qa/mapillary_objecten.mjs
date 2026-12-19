@@ -16,7 +16,7 @@ import { pagina, feedback } from './lib/qa_html.mjs';
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HIER, '..', '..');
 const FIX = path.join(HIER, 'fixtures', 'mapillary');
-const DEFAULT_WERELD = 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/desktop/build/game/world';
+const DEFAULT_WERELD = path.join(ROOT, 'desktop', 'build', 'game', 'world'); // zonder GAME_WORLD of --wereld: de wereld van de eigen werkboom
 
 export const DROOG_GEBIED = { testwijk: { nl: 'Testwijk (fixture)', bbox: [6.55, 53.22, 6.56, 53.23], soort: 'woonwijk' } };
 

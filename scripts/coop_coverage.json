@@ -935,6 +935,12 @@
    "modules": [
     "clothing*",
     "kledingvolume",
+    "kledingcatalogus",
+    "outfitgenerator",
+    "uiterlijk",
+    "karaktermaker",
+    "karaktermakerui",
+    "karakterkast",
     "kledingdikte",
     "haarkleur",
     "personlod",

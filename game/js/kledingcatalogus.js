@@ -61,12 +61,12 @@ FL('bootschoenen', 'Bootschoenen', 52, 'cognac donkerbruin marine', 'Leer met ve
 FL('mesh_veterschoenen', 'Mesh veterschoenen', 40, 'grijs zwart oranje mint lavendel', 'Luchtig gaas, voor wie lang op pad is', { type: 'sneaker', soleH: 0.026 }, H('uni', [0.6, 0.5, 0.2]));
 FL('ballerinas', "Ballerina's", 26, 'zwart wit roze creme goud', 'Plat en dun, en toch netjes', { type: 'leather', soleH: 0.006, heel: 0 }, H('dames', [0.5, 0.5, 0.4]));
 FL('mary_janes', 'Mary janes', 32, 'zwart wit bordeaux marine', 'Met een bandje over de wreef', { type: 'leather', soleH: 0.012, heel: 0.006 }, H('dames', [0.5, 0.4, 0.2]));
-FL('dad_sneakers', 'Chunky dad sneakers', 56, 'wit grijs creme marine', 'Dik, wit en ruim. De zool kan een gesprek aan', { type: 'sneaker', soleH: 0.044, sole: 0xf0ede6 }, H('uni', [0.65, 0.45, 0.15]));
+FL('dad_sneakers', 'Chunky dad sneakers', 56, 'wit grijs creme marine', 'Dik en wit, ruim van zool. De zool kan een gesprek aan', { type: 'sneaker', soleH: 0.044, sole: 0xf0ede6 }, H('uni', [0.65, 0.45, 0.15]));
 FL('plateau_sneakers', 'Platform sneakers', 50, 'wit zwart roze lavendel', 'Drie centimeter extra, zonder dat iemand het hoeft te merken', { type: 'sneaker', soleH: 0.03, plat: 3, hak: 3 }, H('dames', [0.6, 0.3, 0.02]));
 FL('hightops', 'Hi-tops', 46, 'wit zwart rood marine geel', 'Hoog om de enkel, laag in de prijs', { type: 'boot', shaft: 0.07, soleH: 0.02, sole: 0xe8e6e0 }, H('uni', [0.7, 0.35, 0.05]));
-FL('comfortschoenen', 'Comfortschoenen', 54, 'wit creme grijs schoenzwart', 'Breed, zacht en stevig. Voor de boodschappen en de hele dag', { type: 'leather', soleH: 0.022, heel: 0.01, sole: 0xe8e6e0 }, H('uni', [0.05, 0.3, 0.9]));
-FL('witte_instappers', 'Witte instappers', 42, 'wit creme', 'Wit, licht en altijd schoon', { type: 'leather', heel: 0.01, soleH: 0.012 }, H('uni', [0.1, 0.35, 0.7]));
-FL('slipons', 'Slip-ons', 30, 'wit zwart marine creme', 'Zonder veters, snel erin en eruit', { type: 'sneaker', soleH: 0.016 }, H('uni', [0.7, 0.4, 0.15]));
+FL('comfortschoenen', 'Comfortschoenen', 54, 'wit creme grijs schoenzwart', 'Breed en zacht, toch stevig. Voor de boodschappen en de hele dag', { type: 'leather', soleH: 0.022, heel: 0.01, sole: 0xe8e6e0 }, H('uni', [0.05, 0.3, 0.9]));
+FL('witte_instappers', 'Witte instappers', 42, 'wit creme', 'Wit en licht, altijd schoon', { type: 'leather', heel: 0.01, soleH: 0.012 }, H('uni', [0.1, 0.35, 0.7]));
+FL('slipons', 'Slip-ons', 30, 'wit zwart marine creme', 'Zonder veters: snel erin, snel eruit', { type: 'sneaker', soleH: 0.016 }, H('uni', [0.7, 0.4, 0.15]));
 // met hakken: hakhoogte in cm (0/2/4/6/9/12), de schil buigt om de bal; dichte schoenen hebben een gesloten afgeronde neus
 export const HAK_CM = [0, 2, 4, 6, 9, 12];
 const HK = (fam, naam, prijs, kleuren, desc, hoogtes, def, meta = {}) => { for (const h of hoogtes) A(`${fam}_h${h}`, 'shoes', def.type === 'boot' ? 'boot' : 'leather', `${naam} (${h} cm)`, prijs + h * 2, 'chic feest', kleuren, desc, ['schoen', { soleH: 0.01, ...def, hak: h, ...(def.wedge ? {} : def.stiletto || h >= 9 ? { stiletto: h >= 9 } : {}), ...(def.block ? { stiletto: false } : {}) }], H('dames', [0.5 - h * 0.01, 0.4, 0.05 + (h <= 4 ? 0.2 : 0)], { hak: h, ...meta })); };
@@ -198,17 +198,17 @@ export const CAT_LOOKS = [
   { id: 'stud_legging_bh', label: 'Studente: legging en sport-bh', desc: 'Hoge-taille legging, racerback en slip-ons', pieces: ['legging_hoog.zwart', 'sportbh_racerback.zwart', 'slipons.wit', 'haarband.zwart'] },
   { id: 'stud_crop_short', label: 'Studente: roze crop en short', desc: 'Roze crop longsleeve met sweatshort', pieces: ['crop_longsleeve.roze', 'sweatshort.grijs', 'canvas_sneakers.wit', 'haarclip.goud'] },
   { id: 'stud_festival', label: 'Studente: festival', desc: 'Cami, jeans en een gebloemde halter-top', pieces: ['crop_cami.zwart', 'baggy_jeans.lichtjeans', 'slides.zwart', 'bucket_hat.zand', 'tote.creme'] },
-  { id: 'stud_picknick', label: 'Student: picknick in het park', desc: 'Linnen overhemd, linnen broek en een tote', pieces: ['linnen_overhemd.creme', 'linnen_broek.zand', 'espadrilles.creme', 'tote.zwart'] },
+  { id: 'stud_picknick', label: 'Student: picknick in het park', desc: 'Linnen overhemd met linnen broek, plus een tote', pieces: ['linnen_overhemd.creme', 'linnen_broek.zand', 'espadrilles.creme', 'tote.zwart'] },
   { id: 'stud_roeier', label: 'Student: roeitraining', desc: 'Zwart shirt en legging, of oranje technisch shirt met sweatshort', pieces: ['technisch_shirt.oranje', 'sweatshort.zwart', 'hardloopschoen.schoenzwart'] },
   { id: 'stud_cafe', label: 'Student: terras in de stad', desc: 'Trench, cargobroek, jasje en pet', pieces: ['trench.zand', 'cargo_wijd.olijf', 'canvas_sneakers.zwart', 'sportpet.zwart'] },
   { id: 'stud_academie', label: 'Student: bij het Academiegebouw', desc: 'Henley, gestreept shirt, rugzak', pieces: ['henley.creme', 'baggy_jeans.zwart', 'retro_sneakers.creme', 'rugzak_student.zwart'] },
-  { id: 'stud_straat', label: 'Student: straat', desc: 'Oversized sweater, baggy jeans en sneakers', pieces: ['oversized_sweater.grijs', 'baggy_jeans.jeans', 'dad_sneakers.wit'] },
-  { id: 'stud_hoodie', label: 'Student: hoodie en loafers', desc: 'Hoodie, wijde broek en loafers', pieces: ['oversized_hoodie.olijf', 'wijde_broek.zwart', 'loafers.schoenzwart', 'rugzak_student.marine'] },
+  { id: 'stud_straat', label: 'Student: straat', desc: 'Oversized sweater met baggy jeans, op sneakers', pieces: ['oversized_sweater.grijs', 'baggy_jeans.jeans', 'dad_sneakers.wit'] },
+  { id: 'stud_hoodie', label: 'Student: hoodie en loafers', desc: 'Hoodie met wijde broek, op loafers', pieces: ['oversized_hoodie.olijf', 'wijde_broek.zwart', 'loafers.schoenzwart', 'rugzak_student.marine'] },
   { id: 'stud_quilt', label: 'Student: gewatteerd', desc: 'Dunne gewatteerde jas, jeans en sneakers', pieces: ['henley.wit', 'gewatteerde_jas.zwart', 'baggy_jeans.lichtjeans', 'canvas_sneakers.wit'] },
   { id: 'stud_teddy', label: 'Student: teddy', desc: 'Teddyjas met wijde jeans', pieces: ['tshirt.wit', 'teddy_jas.creme', 'baggy_jeans.jeans', 'retro_sneakers.creme'] },
-  { id: 'stud_leer', label: 'Student: leren jack', desc: 'Leren jack, zwart shirt en wijde broek', pieces: ['tshirt.zwart', 'leren_jack.zwart', 'wijde_broek.zwart', 'loafers.schoenzwart'] },
+  { id: 'stud_leer', label: 'Student: leren jack', desc: 'Leren jack over een zwart shirt, met wijde broek', pieces: ['tshirt.zwart', 'leren_jack.zwart', 'wijde_broek.zwart', 'loafers.schoenzwart'] },
   { id: 'stud_linnen', label: 'Student: linnen op de bank', desc: 'Linnen set op een stenen bank', pieces: ['linnen_overhemd.wit', 'linnen_broek.creme', 'espadrilles.creme'] },
-  { id: 'stud_plooi', label: 'Studente: geplooid mini', desc: 'Plooirokje, sweater en sneakers', pieces: ['oversized_sweater.creme', 'rokje_plooi.zwart', 'canvas_sneakers.wit', 'tote.creme'] },
+  { id: 'stud_plooi', label: 'Studente: geplooid mini', desc: 'Plooirokje met sweater, op sneakers', pieces: ['oversized_sweater.creme', 'rokje_plooi.zwart', 'canvas_sneakers.wit', 'tote.creme'] },
   { id: 'stud_ruches', label: 'Studente: ruches', desc: 'Ruches-rokje met crop en slides', pieces: ['crop_cami.wit', 'rokje_ruches.roze', 'slides.wit'] },
   { id: 'stud_halterjurk', label: 'Studente: halter-minijurk', desc: 'Kort en zwart, voor de avond', pieces: ['halter_minijurk.zwart', 'mules.zwart', 'haarclip.goud'] },
   { id: 'stud_zomerjurk', label: 'Studente: zomerjurkje', desc: 'Gebloemd jurkje en sneakers', pieces: ['zomerjurkje_bloem.roze', 'canvas_sneakers.wit', 'sjaaltje.creme'] },
@@ -218,22 +218,22 @@ export const CAT_LOOKS = [
   { id: 'stud_trackjack2', label: 'Student: trackjacket, twee strepen', desc: 'Marine met twee dunne strepen', pieces: ['tshirt.wit', 'trackjacket_dun.marine', 'trainingsbroek_dun.zwart', 'canvas_sneakers.wit'] },
   { id: 'stud_sportbh', label: 'Studente: sport-bh en short', desc: 'Voor de sportschool en de plas', pieces: ['sportbh_racerback.wit', 'bikeshort.zwart', 'hardloopschoen.oranje', 'bandana.rood'] },
   { id: 'stud_tennis', label: 'Studente: tennis', desc: 'Tennisrokje en polo', pieces: ['polo.wit', 'tennisrokje.wit', 'tennisschoenen.wit', 'sportpet.wit'] },
-  { id: 'stud_boot', label: 'Student: bootschoenen', desc: 'Breton, korte broek en bootschoenen', pieces: ['breton_shirt.marine', 'cargo_kort.kaki', 'bootschoenen.cognac', 'zonnebril.zwart'] },
+  { id: 'stud_boot', label: 'Student: bootschoenen', desc: 'Breton met korte broek, op bootschoenen', pieces: ['breton_shirt.marine', 'cargo_kort.kaki', 'bootschoenen.cognac', 'zonnebril.zwart'] },
   { id: 'stud_slogan', label: 'Student: slogan-shirt', desc: 'Een grappige tekst en een fiets', pieces: ['slogan_shirt.wit', 'korte_broek.blauw', 'mesh_veterschoenen.grijs', 'rugzak_student.zwart'] },
   { id: 'stud_denim', label: 'Student: denim op denim', desc: 'Denim jasje met lichte baggy jeans', pieces: ['tshirt.wit', 'denim_jasje.jeans', 'baggy_jeans.lichtjeans', 'canvas_sneakers.wit'] },
-  { id: 'stud_olijf', label: 'Student: olijfgroen', desc: 'Olijfgroen jasje, shirt en cargobroek', pieces: ['henley.wit', 'olijf_jasje.olijf', 'cargo_wijd.zwart', 'dad_sneakers.wit'] },
+  { id: 'stud_olijf', label: 'Student: olijfgroen', desc: 'Olijfgroen jasje over een shirt, met cargobroek', pieces: ['henley.wit', 'olijf_jasje.olijf', 'cargo_wijd.zwart', 'dad_sneakers.wit'] },
   // badkleding
-  { id: 'bad_zwembroek', label: 'Strand: zwembroek', desc: 'Boardshort, handdoek en teenslippers', pieces: ['zwembroek_board.turquoise', 'teenslippers.zwart', 'handdoek.wit', 'zonnebril.zwart'] },
-  { id: 'bad_bikini', label: 'Strand: bikini', desc: 'Triangeltop, hoge taille en zonnehoed', pieces: ['bikinitop_triangel.koraal', 'bikinibroekje_hoog.koraal', 'jelly_sandalen.roze', 'zonnebril.zwart'] },
+  { id: 'bad_zwembroek', label: 'Strand: zwembroek', desc: 'Boardshort en teenslippers, met een handdoek', pieces: ['zwembroek_board.turquoise', 'teenslippers.zwart', 'handdoek.wit', 'zonnebril.zwart'] },
+  { id: 'bad_bikini', label: 'Strand: bikini', desc: 'Triangeltop met hoge taille, onder een zonnehoed', pieces: ['bikinitop_triangel.koraal', 'bikinibroekje_hoog.koraal', 'jelly_sandalen.roze', 'zonnebril.zwart'] },
   { id: 'bad_badpak', label: 'Strand: badpak', desc: 'Voor baantjes, met zwembril', pieces: ['badpak.marine', 'zwembril.zwart', 'teenslippers.marine'] },
   // bejaarden
   { id: 'oud_heer_vest', label: 'Bejaarde heer: vest en platte pet', desc: 'Vest, overhemd en nette broek, met een stok', pieces: ['overhemd.lichtblauw', 'vest_gebreid.marine', 'lichte_broek.zand', 'comfortschoenen.wit', 'platte_pet_zomer.grijs', 'wandelstok.donkerbruin'] },
-  { id: 'oud_dame_blouse', label: 'Bejaarde dame: bloemenblouse', desc: 'Bloemenblouse, lichte broek en witte instappers', pieces: ['blouse_bloem.roze', 'lichte_broek.creme', 'witte_instappers.wit', 'sjaaltje.creme', 'tote.creme'] },
+  { id: 'oud_dame_blouse', label: 'Bejaarde dame: bloemenblouse', desc: 'Bloemenblouse met lichte broek, op witte instappers', pieces: ['blouse_bloem.roze', 'lichte_broek.creme', 'witte_instappers.wit', 'sjaaltje.creme', 'tote.creme'] },
   { id: 'oud_pullover', label: 'Bejaarde: pullover over overhemd', desc: 'V-hals over een lichtblauw overhemd', pieces: ['overhemd.wit', 'pullover_v.grijs', 'pantalon.grijs', 'nette_schoenen.schoenzwart', 'baret.marine'] },
-  { id: 'oud_rollator', label: 'Bejaarde dame: rollator', desc: 'Marinevest, lichte rok en een rollator', pieces: ['blouse_dier.creme', 'vest_marine.marine', 'rokje_plooi_lang.creme', 'comfortschoenen.wit', 'rollator.grijs'] },
+  { id: 'oud_rollator', label: 'Bejaarde dame: rollator', desc: 'Marinevest met lichte rok, achter een rollator', pieces: ['blouse_dier.creme', 'vest_marine.marine', 'rokje_plooi_lang.creme', 'comfortschoenen.wit', 'rollator.grijs'] },
   { id: 'oud_ritsjas', label: 'Bejaarde heer: lichte ritsjas', desc: 'Dun, met platte pet en een stok', pieces: ['polo.lichtblauw', 'lichte_ritsjas.zand', 'lichte_broek.creme', 'nette_schoenen.donkerbruin', 'platpet.kaki', 'wandelstok.donkerbruin'] },
   // sport
-  { id: 'sport_hardloop', label: 'Hardloper', desc: 'Singlet, hardloopshort en een bidon', pieces: ['singlet.felrood', 'hardloopshort.marine', 'hardloopschoen.oranje', 'hoofdband.wit', 'sportsokken.wit', 'bidon.wit'] },
+  { id: 'sport_hardloop', label: 'Hardloper', desc: 'Singlet met hardloopshort, en een bidon erbij', pieces: ['singlet.felrood', 'hardloopshort.marine', 'hardloopschoen.oranje', 'hoofdband.wit', 'sportsokken.wit', 'bidon.wit'] },
   { id: 'sport_yoga', label: 'Yogales', desc: 'Sport-bh, 7/8-legging en yogamat', pieces: ['sportbh_racerback.lavendel', 'legging_78.zwart', 'slides.zwart', 'yogamat.lavendel'] },
   { id: 'sport_compressie', label: 'Sportschool', desc: 'Compressieshirt en sportlegging', pieces: ['compressieshirt.zwart', 'sportlegging.zwart', 'mesh_veterschoenen.grijs', 'heupgordel.zwart', 'herbruikfles.wit'] },
 ];

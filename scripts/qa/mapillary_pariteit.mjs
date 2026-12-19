@@ -18,7 +18,7 @@ import { BRON } from './lib/mapillary_objecten_lib.mjs';
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HIER, '..', '..');
 export const PUNTEN_BESTAND = path.join(HIER, 'mapillary_pariteit_punten.json');
-const DEFAULT_WERELD = 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/desktop/build/game/world';
+const DEFAULT_WERELD = path.join(ROOT, 'desktop', 'build', 'game', 'world'); // zonder GAME_WORLD of --wereld: de wereld van de eigen werkboom
 
 // De categorieen (WGS84 [w, s, e, n]); 'bruggen' komt uit de wereld zelf (ROADS met bridge).
 export const CATEGORIEEN = {

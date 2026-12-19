@@ -28,7 +28,7 @@ export const OUTFIT_ITEMS = [
   ['hivisvest', 'outer', 'bib', 'Veiligheidshesje', 10, 'g', R('werk'), R('geel oranje'), 'Reflecterende banden over de schouders en om het middel. Gezien worden is hier het werk'],
   // beroepen
   ['operatorpet', 'hat', 'cap', 'Chauffeurspet', 16, 'g', R('werk'), R('marine zwart'), 'Een pet met een gele band, voor wie de bus het dorp in rijdt'],
-  ['overall', 'outer', 'bib', 'Overall', 40, 'g', R('werk buiten'), R('blauw marine olijf'), 'Met borstzak, bretels en knopen. De zak is groter dan je plan'],
+  ['overall', 'outer', 'bib', 'Overall', 40, 'g', R('werk buiten'), R('blauw marine olijf'), 'Met borstzak en bretels, dicht met knopen. De zak is groter dan je plan'],
   ['schipperjas', 'outer', 'raincoat', 'Schipperjas', 44, 'g', R('buiten werk'), R('geel mosterd'), 'Een gele regenjas met een hoge kraag en knopen. Het regent ook in de zomer'],
   ['zuidwester', 'hat', 'cap', 'Zuidwester', 20, 'g', R('buiten'), R('geel mosterd'), 'Met een brede nekflap tegen de bui'],
   ['horecaschort', 'outer', 'bib', 'Horecaschort', 20, 'g', R('werk'), R('zwart wit marine'), 'Met een bandje om het middel en een zak voor het bonnenboekje'],
@@ -44,16 +44,16 @@ export const OUTFIT_ITEMS = [
 
 // De looks voor de kast en de winkel: een hele look dragen is een uitspraak (outfitreact.js), en telt als vermomming (disguise.js).
 export const OUTFIT_LOOKS = [
-  { id: 'agent', label: 'Agent (verkleed)', desc: 'Lichtblauw overhemd, donker vest en pet. De politie vindt er het hare van', pieces: ['dienstoverhemd.lichtblauw', 'dienstvest.marine', 'dienstbroek.zwart', 'dienstpet.marine', 'veiligheidsschoen.schoenzwart', 'horloge.zwart'] },
+  { id: 'agent', label: 'Agent (verkleed)', desc: 'Lichtblauw overhemd met donker vest, en een pet. De politie vindt er het hare van', pieces: ['dienstoverhemd.lichtblauw', 'dienstvest.marine', 'dienstbroek.zwart', 'dienstpet.marine', 'veiligheidsschoen.schoenzwart', 'horloge.zwart'] },
   { id: 'supporter', label: 'Stadjers-supporter', desc: 'Groen-wit gestreept shirt met het wapen, muts, sjaal en vlag', pieces: ['supportershirt.groenwit', 'jeans.nachtblauw', 'supportersmuts.groenwit', 'stadssjaal.groenwit', 'clubvlag.groenwit', 'gympen.wit'] },
   { id: 'brandweer', label: 'Brandweer', desc: 'Rode jas met reflectie, helm en werkhandschoenen', pieces: ['brandweerjas.felrood', 'tshirt.zwart', 'brandweerbroek.zwart', 'brandweerhelm.felrood', 'veiligheidsschoen.schoenzwart', 'werkhandschoen.grijs'] },
   { id: 'ambulance', label: 'Ambulance', desc: 'Geel met reflectie, donkere broek en stevige schoenen', pieces: ['polo.marine', 'ambulancejas.geel', 'werkbroek.marine', 'veiligheidsschoen.schoenzwart'] },
   { id: 'gemeente', label: 'Gemeentewerk', desc: 'Oranje hesje, werkbroek en handschoenen: de stad blijft schoon', pieces: ['tshirt.grijs', 'hivisvest.oranje', 'werkbroek.marine', 'veiligheidsschoen.schoenzwart', 'werkhandschoen.oranje'] },
-  { id: 'bouwvakker', label: 'Bouwvakker', desc: 'Geel hesje, helm en werkhandschoenen', pieces: ['tshirt.wit', 'hivisvest.geel', 'werkbroek.olijf', 'veiligheidsschoen.donkerbruin', 'bouwhelm.geel', 'werkhandschoen.mosterd'] },
+  { id: 'bouwvakker', label: 'Bouwvakker', desc: 'Geel hesje en helm, met werkhandschoenen', pieces: ['tshirt.wit', 'hivisvest.geel', 'werkbroek.olijf', 'veiligheidsschoen.donkerbruin', 'bouwhelm.geel', 'werkhandschoen.mosterd'] },
   { id: 'schipper', label: 'Schipper', desc: 'Gele regenjas en zuidwester, klaar voor het Reitdiep', pieces: ['schipperjas.geel', 'werkbroek.marine', 'laarzen.donkerbruin', 'zuidwester.geel'] },
-  { id: 'loonwerker', label: 'Loonwerker', desc: 'Overall, platte pet en laarzen', pieces: ['zomerhemd.zand', 'overall.blauw', 'werkbroek.olijf', 'laarzen.donkerbruin', 'platpet.kaki', 'werkhandschoen.mosterd'] },
+  { id: 'loonwerker', label: 'Loonwerker', desc: 'Overall en platte pet, op laarzen', pieces: ['zomerhemd.zand', 'overall.blauw', 'werkbroek.olijf', 'laarzen.donkerbruin', 'platpet.kaki', 'werkhandschoen.mosterd'] },
   { id: 'horeca', label: 'Horeca', desc: 'Wit overhemd en een zwarte schort met zak', pieces: ['overhemd.wit', 'horecaschort.zwart', 'pantalon.zwart', 'nette_schoenen.schoenzwart'] },
-  { id: 'toerist', label: 'Toerist', desc: 'Zonnehoed, cameratas en wandelschoenen', pieces: ['blouse.turquoise', 'bermuda.kaki', 'zonnehoed.creme', 'zonnebril.zwart', 'cameratas.zwart', 'wandelschoen.kaki'] },
+  { id: 'toerist', label: 'Toerist', desc: 'Zonnehoed en cameratas, op wandelschoenen', pieces: ['blouse.turquoise', 'bermuda.kaki', 'zonnehoed.creme', 'zonnebril.zwart', 'cameratas.zwart', 'wandelschoen.kaki'] },
   { id: 'wielrenner', label: 'Wielrenner', desc: 'Geel shirt met rits, helm en handschoenen', pieces: ['wielershirt.geel', 'wielerbroek.zwart', 'fietshelm.wit', 'fietshandschoen.zwart', 'hardloopschoen.schoenzwart'] },
   { id: 'festivalband', label: 'Bandshirt', desc: 'Zwart bandshirt, korte broek en het bandje van het festival', pieces: ['bandshirt.zwart', 'korte_broek.marine', 'polsbandje.rood', 'gympen.ecru', 'zonnebril.zwart'] },
   { id: 'student', label: 'Student', desc: 'Hoodie, rugzak en gympen, onderweg naar college of de fiets', pieces: ['hoodie.bordeaux', 'jeans.jeans', 'rugzak.zwart', 'gympen.wit'] },
