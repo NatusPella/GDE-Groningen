@@ -1,0 +1,275 @@
+import { HC, G_PLAIN, G_METAL, G_GLASS, G_LIT } from './herokit.js';
+import { hash2 } from '../rng.js';
+
+// Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the kit for the large modern office buildings. Unlike the older hero models
+// (a rectangle with wings), these follow the REAL outline of the building (BAG/OSM ring, in the model's local frame: x along the long
+// axis of the footprint box, z across, metres, origin at the box centre): the body is the ring itself, extruded, cut into slices along
+// x that each get their own height (stepped massing). Every body is a closed solid (HeroBuilder.ext); windows, frames, parapets and
+// plant are closed boxes on top of the wall, so the shell stays closed and no side is open.
+// Pure: no three.js; the builders are generators (they yield between facades) like the rest of landmarks/.
+
+// --- the outline --------------------------------------------------------------------------------------------------------------
+
+export const ringArea = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+export const ccwRing = (r) => (ringArea(r) >= 0 ? r.slice() : r.slice().reverse());
+
+// keep the part of the ring where nx*x + nz*z <= c (Sutherland-Hodgman against one half-plane); the ring stays counter-clockwise
+export function clipRing(ring, nx, nz, c) {
+  const out = [];
+  const d = (p) => nx * p[0] + nz * p[1] - c;
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i], q = ring[(i + 1) % ring.length], dp = d(p), dq = d(q);
+    if (dp <= 0) out.push(p);
+    if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) { const t = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+  }
+  // drop repeated points: they would give zero-length walls
+  const res = [];
+  for (const p of out) { const l = res[res.length - 1]; if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > 1e-4) res.push(p); }
+  if (res.length > 1 && Math.hypot(res[0][0] - res[res.length - 1][0], res[0][1] - res[res.length - 1][1]) < 1e-4) res.pop();
+  // a cut along an edge of the ring leaves a spike (out and back along the cut line, no area): collinear points go
+  for (let again = true; again && res.length > 3;) {
+    again = false;
+    for (let i = 0; i < res.length && res.length > 3; i++) {
+      const a = res[(i + res.length - 1) % res.length], b = res[i], c = res[(i + 1) % res.length];
+      if (Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-6) { res.splice(i, 1); i--; again = true; }
+    }
+  }
+  return res;
+}
+// the slice x0 <= x <= x1 of the ring
+export const sliceX = (ring, x0, x1) => clipRing(clipRing(ring, 1, 0, x1), -1, 0, -x0);
+
+// miter offset of a counter-clockwise ring by d metres (positive grows); the miter is capped so a sharp corner cannot spike
+export function growRing(ring, d) {
+  const n = ring.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const a = ring[(i + n - 1) % n], b = ring[i], c = ring[(i + 1) % n];
+    const e1 = [b[0] - a[0], b[1] - a[1]], e2 = [c[0] - b[0], c[1] - b[1]];
+    const l1 = Math.hypot(...e1) || 1, l2 = Math.hypot(...e2) || 1;
+    const n1 = [e1[1] / l1, -e1[0] / l1], n2 = [e2[1] / l2, -e2[0] / l2];
+    let bx = n1[0] + n2[0], bz = n1[1] + n2[1];
+    const k = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+    if (k < 0.3) { bx = n2[0] * 2; bz = n2[1] * 2; out.push([b[0] + bx * d * 0.5, b[1] + bz * d * 0.5]); continue; }
+    out.push([b[0] + (bx / k) * d, b[1] + (bz / k) * d]);
+  }
+  return out;
+}
+
+export function pointInRing(x, z, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+
+// The wall frames of a counter-clockwise ring: u runs along the wall (from the end of the edge back to its start), v up, n outward.
+export function edgeFrames(ring, y = 0, minLen = 0.8) {
+  const out = [];
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    if (L < minLen) continue;
+    out.push({ F: { o: [b[0], y, b[1]], u: [-dx / L, 0, -dz / L], v: [0, 1, 0], n: [dz / L, 0, -dx / L], len: L }, a, b, L, i });
+  }
+  return out;
+}
+
+// the ring as an extruded prism from y0 to y1 (closed solid)
+export function prism(B, ring, y0, y1, color, g = G_PLAIN, vary = 0.04) {
+  if (y1 - y0 < 1e-3 || ring.length < 3) return;
+  const F = { o: [0, y0, 0], u: [0, 0, 1], v: [1, 0, 0], n: [0, 1, 0] };
+  B.ext(ring.map((p) => [p[1], p[0]]), F, 0, y1 - y0, color, g, vary);
+}
+
+// --- the massing: slices along x with their own height ------------------------------------------------------------------------
+
+// cuts: x positions where the height changes (ascending, inside the ring's x range); heights: one more than cuts. Returns the slices
+// [{ ring, x0, x1, h, hl, hr }]: hl/hr the heights of the neighbours (0 at the end of the building).
+export function slabs(ring, cuts, heights) {
+  const xs = ring.map((p) => p[0]), X0 = Math.min(...xs) - 1, X1 = Math.max(...xs) + 1;
+  const edges = [X0, ...cuts, X1], out = [];
+  for (let i = 0; i < heights.length; i++) {
+    const r = sliceX(ring, edges[i], edges[i + 1]);
+    if (r.length < 3 || Math.abs(ringArea(r)) < 1) continue;
+    out.push({ ring: r, x0: edges[i], x1: edges[i + 1], h: heights[i], hl: i > 0 ? heights[i - 1] : 0, hr: i < heights.length - 1 ? heights[i + 1] : 0, nl: null, nr: null, idx: i });
+  }
+  for (const s of out) {
+    s.nl = out.find((q) => q.idx === s.idx - 1)?.ring || null;
+    s.nr = out.find((q) => q.idx === s.idx + 1)?.ring || null;
+  }
+  return out;
+}
+
+// the exposed part of a slice's wall, per edge: [{ F, L, lo, hi }]; an edge on a cut is exposed only above the neighbour's roof where the
+// neighbour stands against it (and not at all where it is as tall), and from the ground where no neighbour touches that stretch
+export function exposedWalls(s, y0 = 0) {
+  const out = [];
+  const push = (F, L, lo, a, b) => { if (L >= 0.8 && lo < s.h - 0.5) out.push({ F, L, lo, hi: s.h, a, b }); };
+  for (const e of edgeFrames(s.ring, 0, 0.8)) {
+    const onL = Math.abs(e.a[0] - s.x0) < 1e-3 && Math.abs(e.b[0] - s.x0) < 1e-3;
+    const onR = Math.abs(e.a[0] - s.x1) < 1e-3 && Math.abs(e.b[0] - s.x1) < 1e-3;
+    const nb = onL ? s.nl : onR ? s.nr : null, hn = onL ? s.hl : s.hr;
+    if (!nb) { push(e.F, e.L, y0, e.a, e.b); continue; }
+    // runs along the edge (a to b) where the neighbour is there; u of the frame runs from b back to a, so t = L - u
+    const N = Math.max(2, Math.ceil(e.L / 0.5)), dir = [(e.b[0] - e.a[0]) / e.L, (e.b[1] - e.a[1]) / e.L], side = onL ? -0.05 : 0.05;
+    let start = 0, cur = null;
+    const near = (k) => { const t = ((k + 0.5) / N) * e.L; return pointInRing(e.a[0] + dir[0] * t + side, e.a[1] + dir[1] * t, nb); };
+    const flush = (k0, k1, shared) => {
+      const t0 = (k0 / N) * e.L, t1 = (k1 / N) * e.L, u0 = e.L - t1;
+      const F = { ...e.F, o: [e.F.o[0] + e.F.u[0] * u0, e.F.o[1], e.F.o[2] + e.F.u[2] * u0], len: t1 - t0 };
+      push(F, t1 - t0, shared ? Math.max(y0, hn) : y0, e.a, e.b);
+    };
+    for (let k = 0; k < N; k++) { const sh = near(k); if (cur === null) { cur = sh; start = k; } else if (sh !== cur) { flush(start, k, cur); cur = sh; start = k; } }
+    if (cur !== null) flush(start, N, cur);
+  }
+  return out;
+}
+
+// --- facade parts -------------------------------------------------------------------------------------------------------------
+
+const litOr = (a, y, F) => (hash2(a * 0.71 + y * 1.37, F.o[0] * 0.53 + F.o[2] * 0.29 - y * 0.29) < 0.36 ? G_LIT : G_GLASS);
+
+// Punched windows (square holes in a solid wall): per floor a row of windows, each a glass pane proud of the wall in a frame
+// (hero: sill, head and mullion; mass: one pane per window). o: { fh floor height, pitch, w, h, sill, frame, glass, margin, first }.
+// maxWins limits the count (the pitch grows when the wall is large: the triangle budget). Returns the number of windows.
+export function punched(B, F, L, lo, hi, o) {
+  const { fh = 3.6, w = 1.5, h = 1.9, sill = 0.9, frame = HC.steel, glass = HC.glass, margin = 1.5, first = lo + 1.2, topMargin = 1.2 } = o;
+  const pitch = o.pitch || 3.0;
+  const cols = Math.floor((L - 2 * margin) / pitch);
+  if (cols < 1) return 0;
+  const span = (L - 2 * margin) / cols;
+  let n = 0;
+  for (let y = first; y + h <= hi - topMargin; y += fh) {
+    for (let c = 0; c < cols; c++) {
+      const a = margin + span * (c + 0.5) - w / 2, b = y + sill - 0.9;
+      B.fbox(F, a, a + w, b, b + h, 0, 0.1, glass, litOr(a, b, F));
+      if (B.hero) {
+        B.fbox(F, a - 0.1, a + w + 0.1, b - 0.12, b, 0, 0.22, frame, G_METAL);
+        B.fbox(F, a - 0.1, a + w + 0.1, b + h, b + h + 0.1, 0, 0.18, frame, G_METAL);
+        B.fbox(F, a + w / 2 - 0.035, a + w / 2 + 0.035, b, b + h, 0.1, 0.16, frame, G_METAL);
+      }
+      n++;
+    }
+  }
+  return n;
+}
+// punched() in steps of six floors, yielding between them (a wall of a hundred metres is the heaviest step of a model)
+export function* punchedSteps(B, F, L, lo, hi, o) {
+  const fh = o.fh || 3.6, h = o.h || 1.9, tm = o.topMargin ?? 1.2;
+  let y = o.first ?? lo + 1.2;
+  while (y + h <= hi - tm + 1e-6) {
+    punched(B, F, L, lo, Math.min(hi, y + 5 * fh + h + tm + 0.001), { ...o, first: y });
+    y += 6 * fh;
+    yield;
+  }
+}
+// how many punched windows a wall list gets with a given pitch (to fit the pitch to a budget before building)
+export function countPunched(walls, o) {
+  const { fh = 3.6, h = 1.9, margin = 1.5, first = null, topMargin = 1.2 } = o;
+  const pitch = o.pitch || 3.0;
+  let n = 0;
+  for (const w of walls) {
+    const cols = Math.floor((w.L - 2 * margin) / pitch);
+    if (cols < 1) continue;
+    for (let y = first ?? w.lo + 1.2; y + h <= w.hi - topMargin; y += fh) n += cols;
+  }
+  return n;
+}
+// the smallest pitch >= o.pitch for which the walls hold at most maxWins windows
+export function fitPitch(walls, o, maxWins) {
+  let pitch = o.pitch || 3.0;
+  for (let i = 0; i < 40 && countPunched(walls, { ...o, pitch }) > maxWins; i++) pitch *= 1.06;
+  return pitch;
+}
+
+// A glazed ribbon wall: the wall behind is glass-coloured already (the body), this adds the mullions (hero: every pitch) and, per
+// floor, lit/unlit panes proud of the glass, so the night view has windows that burn.
+export function ribbon(B, F, L, lo, hi, o) {
+  const { fh = 3.6, pitch = 1.8, mullion = HC.steel, glass = HC.glassLight, margin = 0.4, panes = true } = o;
+  let n = 0;
+  const cols = Math.max(1, Math.floor((L - 2 * margin) / pitch)), span = (L - 2 * margin) / cols;
+  if (B.hero) for (let c = 0; c <= cols; c++) { const a = margin + span * c; B.fbox(F, Math.max(0.05, a - 0.04), Math.min(L - 0.05, a + 0.04), lo, hi, 0, 0.14, mullion, G_METAL); }
+  for (let y = lo + 0.1; y + fh <= hi + 0.01; y += fh) {
+    if (B.hero) B.fbox(F, 0.05, L - 0.05, y + fh * 0.62, y + fh * 0.62 + 0.07, 0, 0.12, mullion, G_METAL);
+    if (panes) for (let c = 0; c < cols; c++) {
+      const a = margin + span * c + 0.08;
+      if (!B.hero && c % 2) continue;
+      B.fbox(F, a, a + span - 0.16, y + 0.55, y + fh * 0.58, 0.02, 0.07, glass, litOr(a, y, F));
+      n++;
+    }
+  }
+  return n;
+}
+
+// parapet round the roof edge of the exposed walls at height y (a thin wall, inside the wall plane, plus a coping slab)
+export function parapet(B, walls, y, { h = 0.7, color = HC.stone, coping = HC.whiteStone } = {}) {
+  for (const w of walls) {
+    if (w.hi !== y) continue;
+    B.fbox(w.F, 0, w.L, y, y + h, -0.3, 0, color, G_PLAIN, 0.04);
+    if (B.hero) B.fbox(w.F, -0.05, w.L + 0.05, y + h, y + h + 0.09, -0.36, 0.08, coping, G_PLAIN);
+  }
+}
+
+// plant on a roof: closed boxes at deterministic spots of the slice (inside the ring, away from the edge), tops at most `maxTop`
+export function plant(B, ring, y, { count = 4, seed = 1, maxH = 3.2, color = HC.charcoal, inset = 4 } = {}) {
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  let placed = 0;
+  const ins = growRing(ring, -inset);
+  for (let k = 0; k < 40 && placed < count; k++) {
+    const x = x0 + hash2(k * 3.1 + seed, seed * 1.7) * (x1 - x0), z = z0 + hash2(k * 5.3 + 2, seed * 9.1) * (z1 - z0);
+    const w = 2.2 + hash2(k + seed, 3) * 4, d = 2 + hash2(k, seed + 7) * 3, hh = 1.4 + hash2(k + 5, seed) * (maxH - 1.4);
+    let ok = true;
+    for (const [dx, dz] of [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]) if (!pointInRing(x + dx, z + dz, ins)) { ok = false; break; }
+    if (!ok) continue;
+    B.blk(x, y, z, w, hh, d, 0, k % 2 ? color : HC.steel, G_METAL, 0.05);
+    if (B.hero && hh > 2) B.frus(x + w * 0.25, y + hh, z, 0.35, 0.35, 0.9, B.sides(8), HC.steel, G_METAL);
+    placed++;
+  }
+  return placed;
+}
+
+// a mast: a slim cylinder with a cross bar at the top (G_METAL)
+export function mast(B, x, y, z, h, r = 0.18) {
+  B.frus(x, y, z, r, r * 0.7, h, B.sides(8), HC.steel, G_METAL);
+  if (B.hero) B.blk(x, y + h * 0.78, z, 2.4, 0.12, 0.12, 0, HC.steel, G_METAL);
+}
+
+// An entrance canopy on a wall frame at position a (centre): a flat slab on two slim columns, a glass door zone behind and a plain
+// sign board (the invented name; a board, no lettering, no logo)
+export function entrance(B, F, a, { w = 9, h = 4.2, d = 2.2, sign = null, signW = 7 } = {}) {
+  B.fbox(F, a - w / 2, a + w / 2, 0.15, h - 0.8, 0, 0.16, HC.glass, G_GLASS); // door zone
+  if (B.hero) for (let i = 0; i <= 4; i++) { const x = a - w / 2 + (i * w) / 4; B.fbox(F, x - 0.05, x + 0.05, 0.15, h - 0.8, 0.1, 0.22, HC.steel, G_METAL); }
+  B.fbox(F, a - w / 2 - 0.6, a + w / 2 + 0.6, h, h + 0.22, 0, d, HC.charcoal, G_METAL, 0.02);
+  for (const s of [-1, 1]) B.fbox(F, a + s * (w / 2 - 0.2) - 0.1, a + s * (w / 2 - 0.2) + 0.1, 0, h, d - 0.4, d - 0.2, HC.steel, G_METAL);
+  if (sign) B.fbox(F, a - signW / 2, a + signW / 2, h + 0.4, h + 1.5, 0, 0.18, sign, G_PLAIN);
+  B.fbox(F, a - w / 2 - 1, a + w / 2 + 1, 0, 0.15, 0, d + 0.4, HC.stone, G_PLAIN, 0.03); // the step
+}
+
+// ground-floor glazing: a band of glass with mullions along an exposed wall from 0.5 m to hh
+export function groundGlass(B, F, L, hh, { margin = 1.0, pitch = 2.4, color = HC.glass } = {}) {
+  if (L < 2 * margin + 1) return;
+  B.fbox(F, margin, L - margin, 0.45, hh, 0, 0.12, color, G_GLASS);
+  if (B.hero) {
+    const cols = Math.max(1, Math.round((L - 2 * margin) / pitch));
+    for (let c = 0; c <= cols; c++) { const a = margin + ((L - 2 * margin) * c) / cols; B.fbox(F, a - 0.05, a + 0.05, 0.45, hh, 0.1, 0.2, HC.steel, G_METAL); }
+    B.fbox(F, margin, L - margin, hh - 0.1, hh + 0.05, 0.1, 0.2, HC.steel, G_METAL);
+  }
+}
+
+// the far silhouette: the slices as plain blocks on their boxes (a few dozen triangles)
+export function* farSlabs(B, ring, cuts, heights, color = HC.stone) {
+  const z0 = Math.min(...ring.map((p) => p[1])), z1 = Math.max(...ring.map((p) => p[1]));
+  for (const s of slabs(ring, cuts, heights)) {
+    const xs = s.ring.map((p) => p[0]), zs = s.ring.map((p) => p[1]);
+    const a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs);
+    void z0; void z1;
+    B.blk((a + b) / 2, 0, (c + d) / 2, b - a, s.h, d - c, 0, color, G_PLAIN);
+  }
+  yield;
+}
+
+// triangle-free helpers for tests: the real footprint polygon union of a model's slices
+export const modelRing = (spec) => spec.ring;

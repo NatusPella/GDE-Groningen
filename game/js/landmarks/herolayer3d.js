@@ -180,7 +180,10 @@ export function heroLodObject(b, ring, silGeoWorld) {
   const o = []; for (const p of ring) o.push(p[0], p[1]);
   const bx = outlineBox(o);
   if (!bx) return null;
-  const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: bx.angle };
+  // a model that is not symmetric (the stad-3 offices follow the real outline) is turned to the side of the table's angle
+  let ang = bx.angle;
+  if (entry.angleRef != null && Math.abs(Math.atan2(Math.sin(ang - entry.angleRef), Math.cos(ang - entry.angleRef))) > Math.PI / 2) ang += Math.PI;
+  const fp = { x: bx.x, y: bx.y, len: bx.len, wid: bx.wid, angle: ang };
   let sil = null;
   if (silGeoWorld) { sil = silGeoWorld; sil.translate(-fp.x, 0, -fp.y); sil.applyMatrix4(new THREE.Matrix4().makeRotationY(fp.angle)); sil.computeBoundingSphere(); }
   b._heroLod = new HeroLOD(entry, fp, sil);

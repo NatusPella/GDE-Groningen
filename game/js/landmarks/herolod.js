@@ -16,7 +16,7 @@ export const HYSTERESIS = 0.08;    // 8%: finer only below t*(1-h), coarser only
 export const HERO_RADIUS = Object.freeze({ laag: 0, middel: 80, hoog: 160, ultra: 180 });
 export const MAX_HERO0 = 3;          // at most this many heroes at level 0 at the same time
 export const TRI_BUDGET = 250000;    // triangles of all heroes together (the level each has now)
-export const BYTES_BUDGET = 40 * 1024 * 1024; // geometry bytes of all hero models together (all levels, all landmarks)
+export const BYTES_BUDGET = 64 * 1024 * 1024; // geometry bytes of all hero models together (all levels, all landmarks; the bound if everything were resident at once: 40 MB until stad 3, see ADR 0077)
 export const BYTES_PER_TRI = 3 * (12 + 8 + 3 + 3); // GeoBuilder.build(): position f32x3, uv f32x2, colour u8x3, normal i8x3 per vertex
 export const SLICE_MS = 8;           // one build slice never takes longer than this
 

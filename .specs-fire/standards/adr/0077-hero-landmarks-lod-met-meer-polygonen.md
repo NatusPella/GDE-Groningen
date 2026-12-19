@@ -45,3 +45,7 @@ via niveaus, gedeelde geometrie en budgetten betaald worden, en er mogen geen ni
 - Het Martinitoren-GLB wordt niet meer getoond zolang de schakelaar aan staat (het hero-model vervangt het); `?perfoff=herolandmarks` brengt het terug.
 - Een nieuw heromodel is een module met een `build`-generator, een `far`-generator, een regel in `heroregistry.js`, een voetafdruk in `herofootprints.js` en een hoogte; de test pakt hem vanzelf mee.
 - Waar de data geen voetafdruk heeft (Noorderhaven-pakhuizen, bruggen, standbeelden) is er geen heromodel; dat staat in `docs/LANDMARKS-HERO.md`.
+
+## Aanvulling (stad 3, v077-x)
+
+Met de modellen van stad 3 (Gasdienst Noord, Studiedienst, Pensioenbureau Noord; `docs/LANDMARKS-STAD-3.md`) en elk model dat daarna komt, is het getal "40 MB geometrie van alle modellen samen" te klein: het is een rekenkundige bovengrens (alles tegelijk resident, alle niveaus), geen meting. Het zit nu in `BYTES_BUDGET` op 64 MB. Wat in het spel telt verandert niet: hooguit drie heroes op niveau 0, hooguit 250.000 driehoeken in beeld, hooguit vier keer niveau 0 resident en 40 MB in de census (`residentMB`, gemeten 6 tot 10 MB). Afgewezen: de nieuwe modellen onder het niveau van 15.000 driehoeken houden (ze verdienen het heroniveau juist: 40 tot 50 m gevel per zijde met ramen en kozijnen) en een tweede, eigen budget voor stad 3 (twee tellers voor hetzelfde geheugen).

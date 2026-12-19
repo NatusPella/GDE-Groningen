@@ -69,8 +69,8 @@ for (const { entry, fp } of instances()) {
 }
 // bytes: ook de verre niveaus (een paar tientallen driehoeken) en het zilhouet (800) per model
 for (const { entry, fp } of instances()) { const B = new K.HeroBuilder(1); for (const _ of entry.far(B, { len: fp.len, wid: fp.wid, h: entry.realH })) void _; totalBytes += (B.triangleCount + 800) * BYTES_PER_TRI; ok(B.triangleCount < 200, `${entry.id}: verre niveau < 200 driehoeken`, String(B.triangleCount)); }
-ok(totalBytes <= LOD.BYTES_BUDGET, `geheugen: alle geometrie samen <= 40 MB`, (totalBytes / 1048576).toFixed(1) + ' MB');
-console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).toFixed(1)} MB (budget 40 MB)`);
+ok(totalBytes <= LOD.BYTES_BUDGET, `geheugen: alle geometrie samen <= ${LOD.BYTES_BUDGET / 1048576} MB`, (totalBytes / 1048576).toFixed(1) + ' MB');
+console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).toFixed(1)} MB (budget ${LOD.BYTES_BUDGET / 1048576} MB)`);
 
 // determinisme: twee bouwen geven dezelfde punten
 {

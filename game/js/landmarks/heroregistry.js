@@ -15,6 +15,7 @@ import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provinceh
 import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
 import { WAREHOUSE, buildWarehouse, farWarehouse } from './warehouse.js';
 import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farTheatre } from './theatre.js';
+import { STAD3_ENTRIES } from './stad3registry.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
 // as landmarks3d.js keys its models), the real height (m, public sources, docs/LANDMARKS-HERO.md), the module's builder
@@ -49,6 +50,7 @@ export const HERO_ENTRIES = [
   E(KORENBEURS, 'Korenbeurs', buildKorenbeurs, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500] }),
+  ...STAD3_ENTRIES, // docs/LANDMARKS-STAD-3.md
 ];
 
 const BY_KEY = new Map();
@@ -64,11 +66,26 @@ const centreOf = (b) => {
   for (const p of b.pts) { x += p[0]; y += p[1]; }
   return [x / b.pts.length, y / b.pts.length];
 };
-export function heroEntryFor(b) {
-  const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
-  if (!key) return null;
+// a building without a name in the map data that is one of the place-matched models (stad3registry.js `place`): the centre within
+// place.r of the table's spot and a footprint as long as the model's (so a small neighbour is not taken for the office block)
+const PLACED = HERO_ENTRIES.filter((e) => e.place);
+function heroEntryByPlace(b) {
+  if (!PLACED.length || !b || !b.pts || b.pts.length < 4 || !(b.h > 25)) return null;
   const c = centreOf(b);
   if (!c) return null;
-  for (const f of HERO_FOOTPRINTS) if (f.key === key && Math.hypot(f.x - c[0], f.y - c[1]) < PLACE_R) return BY_KEY.get(key);
+  for (const e of PLACED) {
+    if (Math.hypot(e.place.x - c[0], e.place.y - c[1]) >= e.place.r) continue;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of b.pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    if (Math.hypot(x1 - x0, y1 - y0) > 90) return e;
+  }
+  return null;
+}
+export function heroEntryFor(b) {
+  const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
+  if (!key) return heroEntryByPlace(b);
+  const c = centreOf(b);
+  if (!c) return null;
+  for (const f of HERO_FOOTPRINTS) if ((f.key === key || (f.alt && f.alt.includes(key))) && Math.hypot(f.x - c[0], f.y - c[1]) < PLACE_R) return BY_KEY.get(key);
   return null;
 }
