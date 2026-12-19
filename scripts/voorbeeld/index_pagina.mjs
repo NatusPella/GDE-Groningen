@@ -2,12 +2,11 @@
 // één knop die alle feedback uit de eigen localStorage-sleutel verzamelt en kopieert.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { SCHIL_CSS, FEEDBACK_SLEUTEL, EERLIJK, esc } from './schil.mjs';
 import { git } from './bron.mjs';
 
 // Beelden uit de Electron-rondes: de pagina's blijven waar ze staan, we linken er alleen naartoe (het zijn grote bestanden).
-export function beeldenPaden() {
+export function beeldenPaden(uitMap = path.resolve('docs', 'voorbeeld')) {
   const uit = [];
   try {
     const gemeen = path.resolve(git(['rev-parse', '--path-format=absolute', '--git-common-dir']), '..');
@@ -21,7 +20,7 @@ export function beeldenPaden() {
       if (!fs.existsSync(scr)) continue;
       for (const r of fs.readdirSync(scr)) {
         const f = path.join(scr, r, 'beelden.html');
-        if (fs.existsSync(f)) uit.push({ naam: `${path.basename(k)} / ${r}`, href: pathToFileURL(f).href });
+        if (fs.existsSync(f)) uit.push({ naam: `${path.basename(k)} / ${r}`, href: path.relative(uitMap, f).split(path.sep).join('/') });
       }
     }
   } catch { /* geen beelden gevonden: de sectie blijft leeg */ }
@@ -33,7 +32,7 @@ const KLEDING = { id: 'kleding3d', titel: 'Kleding in 3D', wat: 'De 3D-kleding w
 export function indexHtml(lijst, { beelden = beeldenPaden() } = {}) {
   const kaart = (o) => o.fout
     ? `<article class="vb-k vb-mis"><h2>${esc(o.titel)}</h2><p>${esc(o.wat)}</p><p><b>Niet gebouwd:</b> ${esc(o.fout)}</p></article>`
-    : `<article class="vb-k"><h2><a href="${esc(o.bestand)}">${esc(o.titel)}</a></h2><p>${esc(o.wat)}</p><p class="vb-s"><b>Zit er niet in:</b> ${esc(o.mist)}</p><p class="vb-s">Bron: ${o.ref ? `branch <code>${esc(o.ref)}</code> (${esc(o.sha)})` : 'meerdere branches, zie de pagina'} &middot; ${o.kb} kB</p><p><a class="vb-knop" href="${esc(o.bestand)}">Open ${esc(o.titel.toLowerCase())}</a></p></article>`;
+    : `<article class="vb-k"><h2><a href="${esc(o.bestand)}">${esc(o.titel)}</a></h2><p>${esc(o.wat)}</p><p class="vb-s"><b>Zit er niet in:</b> ${esc(o.mist)}</p><p class="vb-s">Bron: ${(o.bronnen || []).map((b) => `<code>${esc(b.ref)}</code> (${esc(b.sha)})`).join(', ')} &middot; ${o.kb} kB</p><p><a class="vb-knop" href="${esc(o.bestand)}">Open ${esc(o.titel.toLowerCase())}</a></p></article>`;
   const kl = `<article class="vb-k"><h2>${esc(KLEDING.titel)}</h2><p>${esc(KLEDING.wat)}</p><p class="vb-s"><b>Zit er niet in:</b> ${esc(KLEDING.mist)}</p><p><a class="vb-knop" href="${KLEDING.href}">Open kleding-3d.html</a></p></article>`;
   const css = `${SCHIL_CSS}
 body{margin:0;background:var(--ds-c-papier);color:var(--ds-c-inkt);font:15px/1.5 Arial,sans-serif}

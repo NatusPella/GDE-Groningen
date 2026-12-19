@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { REPO, pak, draai, sha } from './bron.mjs';
-import { indexHtml } from './index_pagina.mjs';
+import { indexHtml, beeldenPaden } from './index_pagina.mjs';
 
 const arg = (k, d = '') => { const a = process.argv.find((v) => v.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -28,10 +28,10 @@ export async function bouwPakket({ uit = path.join(REPO, 'docs', 'voorbeeld'), s
     try { res = await mod.bouw(ctx); } catch (e) { log(`${id}: OVERGESLAGEN (${String(e.message).split('\n')[0]})`); lijst.push({ ...mod.meta, fout: String(e.message).split('\n')[0] }); continue; }
     const bestand = id + '.html';
     fs.writeFileSync(path.join(uit, bestand), res.html);
-    lijst.push({ ...mod.meta, bestand, kb: Math.round(Buffer.byteLength(res.html) / 1024), sha: mod.meta.ref ? sha(mod.meta.ref) : '', extra: res.extra || '' });
+    lijst.push({ ...mod.meta, bestand, kb: Math.round(Buffer.byteLength(res.html) / 1024), bronnen: [mod.meta.ref, mod.meta.ref2, mod.meta.ref3].filter(Boolean).map((r) => ({ ref: r, sha: sha(r) })), extra: res.extra || '' });
     log(`${id}: ${bestand}, ${Math.round(Buffer.byteLength(res.html) / 1024)} kB, ${Math.round((Date.now() - t) / 1000)} s`);
   }
-  if (!alleen) fs.writeFileSync(path.join(uit, 'index.html'), indexHtml(lijst));
+  if (!alleen) fs.writeFileSync(path.join(uit, 'index.html'), indexHtml(lijst, { beelden: beeldenPaden(uit) }));
   fs.rmSync(tmp, { recursive: true, force: true });
   return lijst;
 }
