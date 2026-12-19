@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Stabiel id uit de plek (#1184): winkels, garages, horeca, kits en koe-plekken kunnen een id krijgen dat alleen van hun positie afhangt, met omzetting van opgeslagen ids via hun positie; nog niet in de plaatsing gebruikt (vraagt een gepaarde meting).
+- Gebouwen (#1504): de wereldbouw neemt het aantal bouwlagen van de BAG over voor huizen, flats, winkels en kantoren (huis tot 4, flat tot 14); de echte wereldbouw met BAG-lagen volgt later; getest op een kleine kaart.
 - Bourtange en de Vismarkt (#1221): een ring van voetpaden zonder hoogtedata wordt een aarden wal op volle hoogte (met oprit aan de uiteinden), en de Vismarkt in Groningen is het derde monumentgebied (klinkers, historische gevels, geen auto's op het plein, fietsen mogen); nog niet bekeken, de ringafstanden komen uit de bolwerkpunten van de test.
 - Liftportaal (#1306, #1408): de deuren van de twee liften in de gang van de thuisflat schuiven met de liftrit (dicht, rijden, ding, open), het display boven de lift telt mee en lift B komt als je bij het belpaneel staat; per speler en lokaal (nog niet in beeld bekeken).
 - Deurplaatjes en belpaneel (#1306, #1402): de buren in de gang hebben een naamplaatje en het belpaneel bij de voordeur toont alle deuren van de toren met je eigen deur gemarkeerd; alle namen zijn verzonnen (nog niet in beeld bekeken).
