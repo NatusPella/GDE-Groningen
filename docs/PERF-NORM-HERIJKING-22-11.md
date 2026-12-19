@@ -1,5 +1,7 @@
 # Perf-norm herijking ring en spoor (22-11-2026, #1184)
 
+> **Opgeheven op 19-12-2026.** De 30-fps-norm op de mediane Steam-pc (ADR [0079](../.specs-fire/standards/adr/0079-dertig-fps-op-de-mediane-steam-pc.md), besluit eigenaar 19-12) vervangt deze tijdelijke norm van 52 ms; `TIJDELIJKE_NORMEN` in `scripts/perf/normrules.mjs` is leeg. Dit document is historie.
+
 > Besluit van de eigenaar, vooraf gegeven: haalt de fix van de perf-regressie de norm net niet, dan wordt de norm herijkt met onderbouwing. Dit document is die onderbouwing. Analyse en bisect: [PERF-REGRESSIE-22-11.md](PERF-REGRESSIE-22-11.md). Vervolgwerk: issue #1184.
 
 ## Besluit in vier regels

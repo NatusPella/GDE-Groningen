@@ -31,14 +31,11 @@ ok(Object.keys(routeMap({ routes: { foot: schoon } }))[0] === 'foot', 'een bewaa
 ok(routeMap(schoon).frames === 900, 'één losse route werkt ook');
 ok(Object.keys(routeMap(null)).length === 0 && Object.keys(routeMap({})).length === 0, 'lege inputs zijn leeg');
 
-// Tijdelijke herijking (#1184): alleen ring en spoor, alleen in de gate-set release.
+// De tijdelijke herijking van ring en spoor (52 ms, #1184) is opgeheven door de 30-fps-norm (ADR 0079): de tabel is leeg; het mechanisme blijft voor een nieuw besluit.
 const t50 = { frames: 900, avg: 20, p95: 50, p99: 55, max: 80 };
-ok(normForRoute('ring', 'release').norm.maxP95Ms === 52 && normForRoute('spoor', 'release').norm.maxP95Ms === 52, 'ring en spoor: 52 ms in release');
-ok(normForRoute('foot', 'release').norm === NORM && normForRoute('foot', 'release').tijdelijk === null, 'foot is niet verruimd');
-ok(normForRoute('ring', null).norm === NORM && normForRoute('ring', 'andere').norm === NORM, 'zonder of met een andere set geldt de gewone norm');
-ok(normViolations(t50, normForRoute('ring', 'release').norm).length === 0 && normViolations(t50, normForRoute('foot', 'release').norm).length === 1, 'p95 50: ring ok, foot niet');
-ok(normForRoute('ring', 'release').norm.maxMaxMs === NORM.maxMaxMs && normForRoute('ring', 'release').norm.maxCpuP95Ms === NORM.maxCpuP95Ms, 'max en werktijd blijven hard');
-ok(Object.keys(TIJDELIJKE_NORMEN).sort().join() === 'ring,spoor' && Object.values(TIJDELIJKE_NORMEN).every((t) => t.issue && t.sinds && t.reden && t.opheffing && t.set === 'release' && t.doc), 'elke tijdelijke norm heeft reden, datum, issue, opheffing en set');
+ok(Object.keys(TIJDELIJKE_NORMEN).length === 0, 'geen tijdelijke normen meer');
+ok(normForRoute('ring', 'release').norm === NORM && normForRoute('spoor', 'release').tijdelijk === null, 'ring en spoor op de gewone norm, ook in release');
+ok(normViolations(t50, normForRoute('ring', 'release').norm).length === 1, 'p95 50 is voor ring weer een overtreding');
 ok(NORM.maxP95Ms === 37, 'de gewone norm blijft 37 ms');
 
 console.log(fails ? `${fails} FAIL` : 'perf_norm_test ok');

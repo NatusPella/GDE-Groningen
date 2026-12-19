@@ -38,6 +38,13 @@ Niets telde het totaal per deelsysteem in het spel zelf, en vaste intervallen (`
 - **Direct blokkeren in de gate:** de stand is ~20 ms op een stille machine tegen 14 ms budget; blokkeren zou de gate rood zetten zonder dat iemand weet wat eerst te fixen. Eerst rapport.
 - **Budget per frame in plaats van gemiddeld:** pieken (meubilair-tegel 114 tot 1100 ms) horen bij uitstelbaar werk; een gemiddeld budget plus een tel van overschrijdingen en een piekkolom in het rapport meet beide.
 
+## Aanvulling 19-12: de 30-fps-norm (ADR 0079)
+
+De poort is nu "nooit onder 30 fps op de mediane Steam-pc" ([0079](0079-dertig-fps-op-de-mediane-steam-pc.md)): 33,3 ms per frame op het referentieprofiel
+(CPU-throttle 1,5x). Het werkbudget van 14 ms blijft de richting op de meetmachine zonder throttle: met de gemeten overreactie van de throttle (2,0 tot 2,4x
+werktijd bij 1,5x, ADR 0074) wordt 14 ms ongeveer 28 tot 34 ms op de referentie, net binnen het frame van 33,3 ms. Daarom blijft de som <= 14 ms; een
+systeem dat zijn budget overschrijdt is de eerste plek om te kijken als de 30-fps-norm rood is. Het rapport blijft niet blokkerend.
+
 ## Gevolgen
 
 - Een nieuwe `probe.mark`-sectie zonder plaats in `LABELS` laat de test falen: elke sectie krijgt een systeem.

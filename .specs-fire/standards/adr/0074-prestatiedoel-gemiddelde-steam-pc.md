@@ -1,6 +1,6 @@
 # 0074 - Prestatiedoel: de gemiddelde Steam-pc
 
-- **Status:** besloten (eigenaarsbesluit 16-12-2026); het doel is een rapport in de releasegate, nog niet blokkerend
+- **Status:** **vervangen voor het fps-doel door [ADR 0079](0079-dertig-fps-op-de-mediane-steam-pc.md)** (eigenaarsbesluit 19-12-2026: nooit onder 30 fps op de mediane Steam-pc, lokaal gemeten en geëxtrapoleerd). Het 60-fps-doel hieronder is geen doel meer; `perfdoel.mjs` blijft als rapportgereedschap. Oorspronkelijk: besloten (eigenaarsbesluit 16-12-2026), een rapport in de releasegate, niet blokkerend
 - **Datum:** 16-12-2026
 - **Spec:** [testing-standards.md](../testing-standards.md); aanvulling op [0037](0037-perf-norm-30fps.md), verhoudt zich tot [0072](0072-gate-bewijs-van-eerdere-commits-en-stille-perfmeting.md) en [0073](0073-relatieve-perfnorm-met-ijkrun.md)
 - **Meetgereedschap:** `scripts/perf/perfdoel.mjs`, regels in `scripts/perf/perfdoel_rules.mjs`, test `scripts/perfdoel_test.mjs`

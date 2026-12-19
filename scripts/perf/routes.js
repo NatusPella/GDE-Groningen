@@ -16,6 +16,8 @@ for (let i = 0; i < 40 && !document.body.classList.contains('game-started'); i++
 }
 const D = window.__debug; const w = D.world; const p = w.player; const map = w.map;
 const sc = window.__scene3d; const r = sc.renderer;
+// 30-fps norm (ADR 0079): the counters hook.js reads per frame to name the cause of a slow frame: [shader programs, tile work queued]
+window.__perfCounters = () => [r.info.programs ? r.info.programs.length : 0, map && map.store ? map.store.queue.length + map.store.active + (map.tileQueue ? map.tileQueue.size : 0) : 0];
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
 const imp = (f) => import('/js/' + f + '.js');
