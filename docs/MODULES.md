@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2255 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2256 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -468,8 +468,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutscenes_akte1.js | 1080 | Akte 1 of the new story, staged (#147): the intros and outros of the missions as cutscript scenes (cutscript.js, played by cutscenehost.js) instead of two pe... |
 | cutscenes_akte2.js | 435 | Akte 2 of the new story, staged (#147, #163): the intros and outros of M08-M11 as cutscript scenes. |
 | cutscenes_akte3.js | 345 | Akte 3 of the new story, staged: the intros and outros of M12-M16 as cutscript scenes (see cutscenes_akte1.js for the format of a spec). |
-| cutscenes_akte4.js | 1247 | Akte 4 and 5 of the new story, staged (#136, #147): the intros and outros of M17-M20 and M22-M26 as cutscript scenes (see cutscenes_akte1.js for the format o... |
-| cutscenes_akte5.js | 338 | Het slot van akte 5 (verhaal-eind, #1121): de reisstappen F1 tot en met F6 als cutscript-scènes (zie cutscenes_akte1.js voor het formaat van een spec). |
+| cutscenes_akte4.js | 1278 | Akte 4 and 5 of the new story, staged (#136, #147): the intros and outros of M17-M20 and M22-M26 as cutscript scenes (see cutscenes_akte1.js for the format o... |
+| cutscenes_akte5.js | 342 | Het slot van akte 5 (verhaal-eind, #1121): de reisstappen F1 tot en met F6 als cutscript-scènes (zie cutscenes_akte1.js voor het formaat van een spec). |
 | cutscenes_akte6.js | 328 | Deel 4 "Nazomer" of the new story, staged (#361, #136): the intros and outros of M27-M30 and the scenes inside the missions as cutscript scenes (see cutscene... |
 | cutscenes_depth_city_air.js | 325 | De regie van de scènes van de verdieping van H10, H11, H16 en de loopbaan Lucht (29-11, 40-uurbrief): tien reisscènes bij d10x-tjeerd, d10x-wijkronde, d10x-k... |
 | cutscenes_depth_h5h6h12.js | 114 | De regie van de vijftien scènes van de verhaaldiepte voor H5, H6 en H12 (29-11; docs/verhaal/nieuw/09-script-diepte-erf-veld.md). |
@@ -486,7 +486,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cutscenes_wadden.js | 312 | De regie van de Waddenkust-stappen (29-11, #1381): "de rand van het land", tien reisstappen van h9-pont tot h9-vogelhut. |
 | cutscenes_westerkwartier.js | 111 | De regie van de Westerkwartier-stappen (14-12, #1384): "groen, rustig, vol gekheid", drie kan-stappen na h7-toren (h7-rotonde, h7-pannenkoekenschip, h7-houtw... |
 | cutscenes.js | 619 | Cutscenes as data (#136), played by cutscenehost.js through cutscript.js. |
-| cutscenesfx.js | 596 | Cutscene sound as data (feedback eigenaar 24-11): per scene id the ambience bed and the moments you SEE that have a sound in the game itself, with the sfx id... |
+| cutscenesfx.js | 606 | Cutscene sound as data (feedback eigenaar 24-11): per scene id the ambience bed and the moments you SEE that have a sound in the game itself, with the sfx id... |
 | cutscenewarm.js | 241 | Vooruit-warm en wachtpoort voor cutscenes die van plek wisselen (#1016, #1008). |
 | cutscript.js | 1175 | Cutscene direction language (#136): a scene is data, this module turns it into a pure, deterministic sampler. |
 | dagstaatbed.js | 47 | #1683 (vervolg van #1623): de dagstaat bij het bed en het safehouse als spaardoel. |
@@ -1089,7 +1089,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missions_akte5.js | 333 | Act 5 "Ontzet" of the new story arc (docs/verhaal/nieuw/05-akte5.md, 09-script-akte5.md; #163): the new defs 'luik' (M22) and 'colonne' (M23), and how the ar... |
 | missions_akte6.js | 395 | Deel 4 "Nazomer" of the new story (docs/verhaal/nieuw/DEEL4.md, 09-script-akte6.md): the missions M27 inpakken, M28 wisselwoning, M29 terug (the Scheuren ser... |
 | missions_defs.js | 440 | De missiedefinities van de verhaalmissies, uit missions.js gehaald (#502): dit bestand is data, missions.js blijft de runner. |
-| missions_nieuw.js | 425 | The new story arc's missions (storyarc_nieuw.js, docs/verhaal/nieuw): its own defs, appended after the old ones in the order of MISSION_IDS (append-only: ind... |
+| missions_nieuw.js | 426 | The new story arc's missions (storyarc_nieuw.js, docs/verhaal/nieuw): its own defs, appended after the old ones in the order of MISSION_IDS (append-only: ind... |
 | missions.js | 4253 | - |
 | missionsdata_zij.js | 219 | Losse zijmissies naast het verhaal (#400): Overlast bij de snackbar in de Herenstraat. |
 | missionsdata_zij2.js | 212 | Twaalf korte zijmissies in de open wereld (golf 3, pakket 29, audit "fun" bevinding 11): vreemden en eigenaardigheden van 2 tot 4 minuten, verspreid over sta... |
@@ -1459,6 +1459,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | regiondata.js | 6 | Coarse fallback of the province's outline, mainland coast, islands and land borders (world frame, metres), simplified from index-provincie.json global.outlin... |
 | regions.js | 352 | The province and what lies round it, for the full map, the minimap and the HUD: which region a point is in (Groningen, Friesland, Drenthe, Duitsland, Waddenz... |
 | reisbeats.js | 48 | The travel beats of the new story arc (#97, 08-IMPLEMENTATION): per step that follows a jump (> 6.5 km), where it goes, how far, how you can ride along and w... |
+| reishandeling.js | 56 | Een reisstap eindigt met een kleine handeling (fun-audit #1597): na de aankomst en het gesprek doet de speler zelf iets kleins op de plek (de dozen naar binn... |
 | reiskaart.js | 122 | Reisopties op de kaart (#97): de dunne laag tussen de wereld en de pure modules ovopties.js / ovkaart.js. |
 | reiskeuze.js | 90 | The choice at a travel beat (#97): ride along, drive yourself or skip. |
 | reispanel.js | 113 | The travel prompt (#97): the choice at a travel beat with the ways of getting to the next step. |
@@ -1824,7 +1825,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyarc_depth_h5h6h12.js | 150 | Verhaaldiepte voor H5 (het erf), H6 (het veld) en H12 (de bal) (29-11, docs/VERHAAL-DIEPTE-PLAN-29-11.md): vijftien nieuwe hoofdlijnstappen met de id-voorvoe... |
 | storyarc_depth_service_ships.js | 108 | Verhaaldiepte voor H7 (De dienst), H8 (Het water) en H15 (De wagen), 29-11 (docs/VERHAAL-DIEPTE-PLAN-29-11.md): 15 extra hoofdlijnstappen met de id-voorvoegs... |
 | storyarc_loopbanen.js | 112 | De loopbaanhoofdstukken H6 (voetbal, de dorpsclub), H7 (vervoer), H8 (water) en H10 (boer en horeca) als SPEELBARE stappen (29-11, 40-uurbrief): per hoofdstu... |
-| storyarc_nieuw.js | 809 | The story "Een zomer in Grunn" (#1399) in five acts plus Deel 4 "Nazomer" (docs/verhaal/nieuw, 00-OVERZICHT, 08-IMPLEMENTATIE and DEEL4): 30 missions (M01-M3... |
+| storyarc_nieuw.js | 810 | The story "Een zomer in Grunn" (#1399) in five acts plus Deel 4 "Nazomer" (docs/verhaal/nieuw, 00-OVERZICHT, 08-IMPLEMENTATIE and DEEL4): 30 missions (M01-M3... |
 | storyarc_u40_h4h11h12.js | 96 | Extra playable steps for H4 (Het eerste Noorden), H11 (Het recept) and H12 (De bal) (40-hour brief, 29-11): 22 steps with the id prefixes h4y-, h11y- and h12y-. |
 | storyarc_u40_h5h9h15.js | 68 | H5 (het erf), H9 (de lucht en de kust) and H15 (de wagen) made playable (u40, 29-11, docs/SPEELDUUR-29-11.md gap 3). |
 | storyarc.js | 302 | The story arc as data: the five-act story of docs/verhaal/nieuw (storyarc_nieuw.js, field reference in its header), plus what older saves still need from the... |
@@ -1848,7 +1849,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyquery.js | 30 | Leaf: read-only questions about the story (the current step, a flag, the save) for the modules that only need to ask. |
 | storyradio.js | 29 | Story moments that ask the radio for one particular record (muzieklijst C06 and C28, docs/verhaal/MUZIEKLIJST-21-11.md): Rikus plays his night record for Tam... |
 | storyrecap.js | 186 | Story recap per milestone (#1363) and the anchor sentence for a scene that is reached too early (#1393). |
-| storyreis.js | 55 | The goal of a travel step of the new story (T1 train to Winsum, T2 bus to Zoutkamp, ...): be at the place the trip goes to, however you got there (the train ... |
+| storyreis.js | 79 | The goal of a travel step of the new story (T1 train to Winsum, T2 bus to Zoutkamp, ...): be at the place the trip goes to, however you got there (the train ... |
 | storyremind.js | 23 | Herinnering aan het huidige verhaaldoel (verfijning 22-11): wie een doel laat liggen, krijgt na 5 minuten één appje. |
 | storyshop.js | 140 | Story purchases: what the story wants the player to buy right now and in which shops (storyNeed), how the shop menu shows it (markStoryItems: a banner, the q... |
 | storyskip.js | 104 | Missie of stap overslaan bij een soft lock (29-11): de zuivere regels. |
