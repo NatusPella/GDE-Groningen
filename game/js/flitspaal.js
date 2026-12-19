@@ -8,6 +8,7 @@ import { placeTrafficLight } from './trafficlights.js';
 import { noteMoney } from './finance.js';
 import { hoofdspeler } from './players.js';
 import { exempt } from './trafficlaw.js';
+import { legalLimitKmh } from './speedlimit.js';
 import { beleidBoetekorting } from './beleidswinkel.js';
 import { euro } from './geldtekst.js';
 import { hash3 } from './rng.js';
@@ -36,7 +37,7 @@ function pickPoint(road) {
 }
 
 function makeCamera(road, p) {
-  return { x: p.x, y: p.y, angle: p.angle, limitKmh: road.speed ? road.speed * 3.6 : null, lastFine: -Infinity, warned: false };
+  return { x: p.x, y: p.y, angle: p.angle, limitKmh: legalLimitKmh(road, p.x, p.y) || null, lastFine: -Infinity, warned: false };
 }
 
 // De keuze van de wegen en de punten (zonder de stoeprand): pure functie van de wegen, getest in scripts/flitspaal_plek_test.mjs.

@@ -10,6 +10,7 @@ import { stapBusHalte, wisBusHalte } from './busstopai.js';
 import { trafficSignalsNear, trafficLightPhaseMove } from '../trafficlights.js';
 import { roadPriority, junctionArm } from '../junctions.js';
 import { sirenYield, zebraSpeedLimit } from '../trafficyield.js';
+import { cruiseCapMs } from '../speedlimit.js';
 import { hazardRoom } from '../signalcheck.js'; // golf4-g1 (B8): room behind a vehicle with its hazard lights on
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
 import { classify, reaction, reactRoll, lineAudience } from '../trafficreact.js';
@@ -1321,7 +1322,8 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
 
   const decel = chase ? m.brake * 0.7 : aiComfortDecel(v);
   const aLat = chase ? lateralGrip(m) * 0.6 : small ? 2.2 : v.isBus ? 1.6 : 3;
-  let cruise = (v.road.speed || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
+  // het tempo van de weg, nooit boven de limiet die het bord langs de weg toont (speedlimit.js cruiseCapMs, docs/VERKEERSBORDEN.md)
+  let cruise = (cruiseCapMs(v.road, v.x, v.y) || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
   else if (opts && opts.cruise) cruise = opts.cruise;

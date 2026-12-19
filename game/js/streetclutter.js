@@ -4,9 +4,6 @@ import { GeoBuilder, composeMatrix, tubeGeometry, HABBO_PALETTE } from './pixela
 import { isInsideBuilding, isOnRoad } from './pedgeom.js';
 import { isInWater, closestPointOnSegment } from './util.js';
 import { railingItems, hasRailings, RAIL_KIND, RAIL_HALF } from './bridgerails.js';
-import { yieldArms } from './junctions.js';
-import { roadSignSpots } from './roadsignrules.js';
-import { SIGNPOST_MAX_D, signpostSetFor } from './signblades.js';
 import { defaultsOf } from './impactclasses.js';
 
 // Groningen street clutter for cityprops' per-cell meshes: bikes against
@@ -31,27 +28,13 @@ const R = {
   kiosk: [512, 440, 400, 60],
   abriPoster: [128, 256, 128, 192],
 };
-const BLADE_NAMES = ['Centrum', 'Hoofdstation', 'Zernike', 'Haren', 'Noorderplantsoen', 'Hoogkerk'];
 const CHALK_LINES = [
   ['Koffie &', 'appeltaart', '€ 4,50'],
   ['Vandaag:', 'verse', 'aardbeien!'],
   ['Borrel', 'vanaf', '16:00 uur'],
 ];
-BLADE_NAMES.forEach((_, i) => {
-  R['bladeR' + i] = [384, i * 40, 256, 40];
-  R['bladeL' + i] = [640, i * 40, 256, 40];
-});
 CHALK_LINES.forEach((_, i) => { R['chalk' + i] = [512 + i * 104, 256, 100, 150]; });
-R.b6 = [8, 164, 96, 88];
-R.d1 = [112, 164, 88, 88];
 R.bus = [206, 176, 46, 46];
-R.b1 = [256, 176, 80, 80];
-// de nieuwe borden: een rij cellen van 64 px onder de posterzuil, plus het blauwe eenrichtingsbord
-[30, 50, 60, 80, 100].forEach((v, i) => { R['speed' + v] = [i * 64, 448, 64, 64]; });
-R.noentry = [320, 448, 64, 64];
-R.stop = [384, 448, 64, 64];
-R.zebra = [448, 448, 64, 64];
-R.oneway = [336, 176, 64, 80];
 const FLYERS = [
   { bg: '#e8c93a', fg: '#1b1b1b', a: 'FEEST', b: 'Marit' },
   { bg: '#d0457a', fg: '#ffffff', a: 'KAMER', b: 'gezocht' },
@@ -119,20 +102,6 @@ function buildAtlas() {
   g.fillStyle = '#1b1b1b';
   fitText(g, 'Bushalte', x + w / 2 + 5, y + h / 2, w - 24, 26);
 
-  BLADE_NAMES.forEach((name, i) => {
-    for (const dir of ['R', 'L']) {
-      [x, y, w, h] = R['blade' + dir + i];
-      g.fillStyle = '#f4f2ec'; g.fillRect(x, y, w, h);
-      g.strokeStyle = '#b3211c'; g.lineWidth = 3; g.strokeRect(x + 3, y + 3, w - 6, h - 6);
-      g.fillStyle = '#b3211c';
-      const ax = dir === 'R' ? x + w - 22 : x + 22, s = dir === 'R' ? 1 : -1;
-      g.beginPath();
-      g.moveTo(ax + s * 12, y + h / 2); g.lineTo(ax - s * 6, y + 8); g.lineTo(ax - s * 6, y + h - 8);
-      g.fill();
-      fitText(g, name, dir === 'R' ? x + (w - 30) / 2 + 6 : x + 30 + (w - 36) / 2, y + h / 2 + 1, w - 50, 24);
-    }
-  });
-
   CHALK_LINES.forEach((lines, i) => {
     [x, y, w, h] = R['chalk' + i];
     g.fillStyle = '#6b4a2e'; g.fillRect(x, y, w, h);
@@ -163,67 +132,6 @@ function buildAtlas() {
     fitText(g, p.c, px + 64, y + 160, 104, 18, 'normal');
   });
 
-  // B6: give way. Red-bordered white triangle, point down.
-  [x, y, w, h] = R.b6;
-  g.fillStyle = '#c21d1d';
-  g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + w - 2, y + 2); g.lineTo(x + w / 2, y + h - 2); g.closePath(); g.fill();
-  g.fillStyle = '#ffffff';
-  g.beginPath(); g.moveTo(x + 16, y + 11); g.lineTo(x + w - 16, y + 11); g.lineTo(x + w / 2, y + h - 22); g.closePath(); g.fill();
-  // B1: priority road. Yellow diamond, white edge, black line (RVV 1990 bord B1).
-  [x, y, w, h] = R.b1;
-  g.fillStyle = '#ffffff';
-  g.beginPath(); g.moveTo(x + w / 2, y + 1); g.lineTo(x + w - 1, y + h / 2); g.lineTo(x + w / 2, y + h - 1); g.lineTo(x + 1, y + h / 2); g.closePath(); g.fill();
-  g.fillStyle = '#1b1d22';
-  g.beginPath(); g.moveTo(x + w / 2, y + 7); g.lineTo(x + w - 7, y + h / 2); g.lineTo(x + w / 2, y + h - 7); g.lineTo(x + 7, y + h / 2); g.closePath(); g.fill();
-  g.fillStyle = '#f9c80e';
-  g.beginPath(); g.moveTo(x + w / 2, y + 11); g.lineTo(x + w - 11, y + h / 2); g.lineTo(x + w / 2, y + h - 11); g.lineTo(x + 11, y + h / 2); g.closePath(); g.fill();
-  // A1: maximumsnelheid. Rode ring, witte schijf, zwart getal.
-  for (const v of [30, 50, 60, 80, 100]) {
-    [x, y, w, h] = R['speed' + v];
-    g.fillStyle = '#d93f3f'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2 - 1, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2 - 9, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#1b1d22'; fitText(g, String(v), x + w / 2, y + h / 2 + 2, w - 24, v === 100 ? 24 : 30);
-  }
-  // C2: verboden in te rijden. Rode schijf met een witte balk.
-  [x, y, w, h] = R.noentry;
-  g.fillStyle = '#d93f3f'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2 - 1, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ffffff'; g.fillRect(x + 9, y + h / 2 - 6, w - 18, 12);
-  // B7: stop. Rode achthoek, witte rand, wit woord.
-  [x, y, w, h] = R.stop;
-  g.fillStyle = '#ffffff'; g.fillRect(x, y, w, h);
-  g.fillStyle = '#d93f3f';
-  g.beginPath();
-  for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; g.lineTo(x + w / 2 + Math.cos(a) * (w / 2 - 2) / 0.9239, y + h / 2 + Math.sin(a) * (h / 2 - 2) / 0.9239); }
-  g.closePath(); g.fill();
-  g.fillStyle = '#ffffff'; fitText(g, 'STOP', x + w / 2, y + h / 2 + 1, w - 14, 20);
-  // L2: zebrapad. Blauw vierkant, witte driehoek, zwarte voetganger.
-  [x, y, w, h] = R.zebra;
-  g.fillStyle = '#2f6fb0'; g.fillRect(x, y, w, h);
-  g.fillStyle = '#ffffff';
-  g.beginPath(); g.moveTo(x + w / 2, y + 6); g.lineTo(x + w - 6, y + h - 6); g.lineTo(x + 6, y + h - 6); g.closePath(); g.fill();
-  g.fillStyle = '#1b1d22';
-  g.beginPath(); g.arc(x + w / 2, y + 24, 4, 0, Math.PI * 2); g.fill();
-  g.fillRect(x + w / 2 - 3, y + 29, 6, 13);
-  g.fillRect(x + w / 2 - 8, y + 31, 16, 3);
-  g.fillRect(x + w / 2 - 5, y + 42, 3, 10); g.fillRect(x + w / 2 + 2, y + 42, 3, 10);
-  // G7: eenrichtingsweg. Blauw rechthoek met een witte pijl vooruit (voor het verkeer dat de weg in rijdt).
-  [x, y, w, h] = R.oneway;
-  g.fillStyle = '#2f6fb0'; g.fillRect(x, y, w, h);
-  g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.strokeRect(x + 2, y + 2, w - 4, h - 4);
-  g.fillStyle = '#ffffff';
-  g.fillRect(x + w / 2 - 5, y + 30, 10, h - 42);
-  g.beginPath(); g.moveTo(x + w / 2, y + 10); g.lineTo(x + w / 2 - 17, y + 34); g.lineTo(x + w / 2 + 17, y + 34); g.closePath(); g.fill();
-  // D1: roundabout, three white arrows on blue
-  [x, y, w, h] = R.d1;
-  g.fillStyle = '#1f4f9a'; g.beginPath(); g.arc(x + w / 2, y + h / 2, w / 2 - 1, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineWidth = 7;
-  for (let k = 0; k < 3; k++) {
-    const a0 = k * Math.PI * 2 / 3;
-    g.beginPath(); g.arc(x + w / 2, y + h / 2, 22, a0, a0 + 1.4); g.stroke();
-    const ax = x + w / 2 + Math.cos(a0 + 1.55) * 22, ay = y + h / 2 + Math.sin(a0 + 1.55) * 22;
-    const tx = -Math.sin(a0 + 1.55), ty = Math.cos(a0 + 1.55);
-    g.beginPath(); g.moveTo(ax + tx * 9, ay + ty * 9); g.lineTo(ax - ty * 9 - tx * 3, ay + tx * 9 - ty * 3); g.lineTo(ax + ty * 9 - tx * 3, ay - tx * 9 - ty * 3); g.fill();
-  }
   // F17-style bus lane sign
   [x, y, w, h] = R.bus;
   g.fillStyle = '#1f4f9a'; g.fillRect(x, y, w, h);
@@ -475,21 +383,6 @@ function buildElecBox(col) {
   return finish(B);
 }
 
-function buildSignpost(names) {
-  const B = new GeoBuilder(1), T = new GeoBuilder(1);
-  const white = 0xe8e6e0;
-  tube(B, [0, 0, 0], [0, 2.85, 0], 0.045, white, 6);
-  B.geo(new THREE.ConeGeometry(0.06, 0.08, 6), composeMatrix(0, 2.89, 0), 0xb3211c);
-  names.forEach((n, i) => {
-    const dir = i % 2 ? -1 : 1, y = 2.55 - i * 0.3, cx = dir * 0.62;
-    B.box(cx, y, 0, 1.12, 0.22, 0.03, 0xf4f2ec);
-    const regFront = (dir > 0 ? 'bladeR' : 'bladeL') + n, regBack = (dir > 0 ? 'bladeL' : 'bladeR') + n;
-    texQuad(T, [cx, y, 0.016], [1, 0, 0], [0, 1, 0], 1.1, 0.2, regFront);
-    texQuad(T, [cx, y, -0.016], [-1, 0, 0], [0, 1, 0], 1.1, 0.2, regBack);
-  });
-  return finish(B, T);
-}
-
 // Alle verkeersborden op één hoogte: de onderrand van elke plaat zit op SIGN_BOTTOM_Y (2,2 m), dus het midden op 2,2 + de halve plaathoogte.
 // Voorheen zat de onderrand tussen 1,77 m en 2,45 m, dus twee borden naast elkaar hingen scheef.
 export const SIGN_BOTTOM_Y = 2.2;
@@ -502,27 +395,6 @@ function buildPoleSign(region, w, h, top = signCentreY(h)) {
   texQuad(T, [0.041, top, 0], [0, 0, -1], [0, 1, 0], w, h, region);
   return finish(B, T);
 }
-
-// Sign plate of any outline: pts in plate units (-1..1), textured from `region`
-// on the front, plain grey on the back.
-function buildShapedSign(region, pts, w, h, top) {
-  const B = new GeoBuilder(1), T = new GeoBuilder(1);
-  tube(B, [0, 0, 0], [0, top + h / 2, 0], 0.035, STEEL, 5);
-  const [u0, v0, u1, v1] = uvRect(region);
-  const P = (sx, sy, x) => [x, top + sy * h / 2, -sx * w / 2];
-  const UV = (sx, sy) => [u0 + (sx + 1) / 2 * (u1 - u0), v0 + (sy + 1) / 2 * (v1 - v0)];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const a = pts[0], b = pts[i], c = pts[i + 1];
-    T.triOut(P(...a, 0.045), P(...b, 0.045), P(...c, 0.045), [1, 0, 0], 0xffffff, 0, [...UV(...a), ...UV(...b), ...UV(...c)]);
-    B.triOut(P(...a, 0.03), P(...b, 0.03), P(...c, 0.03), [-1, 0, 0], 0x9a9a98);
-  }
-  return finish(B, T);
-}
-
-const TRI_DOWN = [[-1, 1], [1, 1], [0, -1]];
-const DIAMOND = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-const STOP8 = Array.from({ length: 8 }, (_, k) => [Math.cos((k + 0.5) * Math.PI / 4) / 0.9239, Math.sin((k + 0.5) * Math.PI / 4) / 0.9239]);
-const OCTAGON = Array.from({ length: 12 }, (_, k) => [Math.cos(k * Math.PI / 6), Math.sin(k * Math.PI / 6)]);
 
 // --- small litter (merged into the cell mesh, no props) -------------------------
 
@@ -652,27 +524,12 @@ export function initClutter() {
     zuil: buildZuil(),
     abri: buildAbri(),
     elecBoxes: [buildElecBox(0x7d8a7a), buildElecBox(0xb5ae98), buildElecBox(0x6b6e70)],
-    signposts: [[0, 3], [1, 2, 0], [4, 1], [5, 0, 2], [2, 1], [0, 4, 1]].map(buildSignpost),
-    // buiten de stad alleen de echte plaatsen: Haren en Hoogkerk (#436)
-    signpostsTown: [[3, 5], [5, 3], [3, 5, 3]].map(buildSignpost),
     fietsstraat: buildPoleSign('fietsstraat', 0.6, 0.4, signCentreY(0.4)),
     parkeren: buildPoleSign('parkeren', 0.42, 0.42, signCentreY(0.42)),
     stoepborden: CHALK_LINES.map((_, i) => buildStoepbord(i)),
     kiosk: buildKiosk(),
     nietje: buildNietje(),
     railing: buildRailing(),
-    b6: buildShapedSign('b6', TRI_DOWN, 0.75, 0.66, signCentreY(0.66)),
-    d1: buildShapedSign('d1', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    b1: buildShapedSign('b1', DIAMOND, 0.7, 0.7, signCentreY(0.7)),
-    speed30: buildShapedSign('speed30', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    speed50: buildShapedSign('speed50', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    speed60: buildShapedSign('speed60', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    speed80: buildShapedSign('speed80', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    speed100: buildShapedSign('speed100', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    noentry: buildShapedSign('noentry', OCTAGON, 0.6, 0.6, signCentreY(0.6)),
-    stop: buildShapedSign('stop', STOP8, 0.7, 0.7, signCentreY(0.7)),
-    zebra: buildPoleSign('zebra', 0.6, 0.6, signCentreY(0.6)),
-    oneway: buildPoleSign('oneway', 0.5, 0.62, signCentreY(0.62)),
     busSign: buildPoleSign('bus', 0.5, 0.5, signCentreY(0.5)),
     butts: [3, 5, 8, 12].map((n, i) => buildButts(n, i + 1)),
     cans: [0x2f7a3a, 0xb9bcbf, 0xb3211c, 0xd9b21b, 0x2a4f8a].flatMap((c) => [buildCan(c, true), buildCan(c, false)]),
@@ -860,45 +717,6 @@ function row(ctx, geos, kind, cx, cy, tx, ty, n, spacing, angle, r, opts) {
     items.push(item(typeof geos === 'function' ? geos() : geos, kind, x, y, angle, opts));
   }
   return true;
-}
-
-// Where the B1 boards of one junction stand: on every arm of a road with right of way that can be entered, 9 m before the
-// carriageway of the giving-way road, on the right kerb of the traffic that arrives (arm direction u points away from the node).
-export function priorityBoardSpots(yv) {
-  const out = [];
-  const half = (yv.road.width || 6) / 2;
-  for (const o of yv.node.arms) {
-    if (!o.enter || o.road === yv.road || o.rank < 2 || o.rank <= yv.rank || o.road.roundabout) continue;
-    const off = (o.road.width || 6) / 2 + (hasSidewalk(o.road) ? 0.9 : 0.5);
-    out.push({ x: yv.node.x + o.ux * (half + 9) + o.uy * off, y: yv.node.y + o.uy * (half + 9) - o.ux * off, angle: Math.atan2(o.uy, o.ux), road: o.road, arm: o });
-  }
-  return out;
-}
-
-let signCells = null;
-function signSpotsInCell(map, cx0, cy0, CELL) {
-  if (!signCells || signCells.map !== map || signCells.cell !== CELL) {
-    signCells = { map, cell: CELL, byCell: new Map() };
-    for (const sp of roadSignSpots(map)) {
-      const k = Math.floor(sp.x / CELL) + ',' + Math.floor(sp.y / CELL);
-      if (!signCells.byCell.has(k)) signCells.byCell.set(k, []);
-      signCells.byCell.get(k).push(sp);
-    }
-  }
-  return signCells.byCell.get(Math.floor(cx0 / CELL) + ',' + Math.floor(cy0 / CELL)) || [];
-}
-
-let yieldCells = null;
-function yieldsInCell(map, cx0, cy0, CELL) {
-  if (!yieldCells || yieldCells.map !== map || yieldCells.cell !== CELL) {
-    yieldCells = { map, cell: CELL, byCell: new Map() };
-    for (const yv of yieldArms(map)) {
-      const k = Math.floor(yv.node.x / CELL) + ',' + Math.floor(yv.node.y / CELL);
-      if (!yieldCells.byCell.has(k)) yieldCells.byCell.set(k, []);
-      yieldCells.byCell.get(k).push(yv);
-    }
-  }
-  return yieldCells.byCell.get(Math.floor(cx0 / CELL) + ',' + Math.floor(cy0 / CELL)) || [];
 }
 
 // ctx: { map, rng, cx0, cy0, CELL, centreD, roads, items, clear, take, horeca }
@@ -1149,14 +967,9 @@ export function generateClutter(ctx) {
     });
   }
 
-  // de wegwijzers wijzen naar Stad (Centrum, Hoofdstation, Haren ...): buiten de omgeving van de stad staan ze niet, ook
-  // niet in Friesland (#436). In de stad mogen de stadsdistricten op het bord, daarbuiten alleen Haren en Hoogkerk.
-  // De rng wordt wel altijd getrokken, zodat de rest van de tegel niet verspringt.
-  const borden = signpostSetFor(centreD);
-  if (!inner && rng.next() < 0.35 && borden) {
-    const s = spot((r) => (r.cat === 'cycle' || hasSidewalk(r)) && !r.bridge, (r) => (r.width || 4) / 2 + (hasSidewalk(r) ? 0.9 : 0.7), 0.4);
-    if (s) items.push(item(pick(rng, borden === 'city' ? P.signposts : P.signpostsTown), 'signpost', s.x, s.y, s.segA));
-  }
+  // De verkeersborden en de bewegwijzering staan niet meer in de straatrommel: roadsigns/ rekent ze uit het wegennet (een systeem,
+  // docs/VERKEERSBORDEN.md). De rng wordt wel getrokken, zodat de rest van de tegel niet verspringt.
+  rng.next();
 
   if (mid && !inner && rng.next() < 0.45) {
     for (const r of roads) {
@@ -1178,38 +991,6 @@ export function generateClutter(ctx) {
   if (inner && rng.next() < 0.15) {
     const s = spot(isPedestrian, (r) => (r.width || 5) * 0.3, 1.7);
     if (s) items.push(item(P.kiosk, 'kiosk', s.x, s.y, Math.atan2(-s.ny, -s.nx), { axis: s.segA, half: 0.25 }));
-  }
-
-  // B6 (give way) at every arm that gives way, D1 above it at a roundabout;
-  // the same arms carry the haaientanden (roadsurface.js).
-  const b1Done = new Set();
-  for (const yv of yieldsInCell(map, cx0, cy0, CELL)) {
-    const half = (yv.road.width || 6) / 2;
-    const rx = yv.uy, ry = -yv.ux;
-    const along = yv.J + 1.4;
-    const off = half + (hasSidewalk(yv.road) ? 0.9 : 0.5);
-    const x = yv.node.x + yv.ux * along + rx * off, y = yv.node.y + yv.uy * along + ry * off;
-    if (solid(map, x, y) || !clear(x, y, 0.25) || (map.offStreetLevel && map.offStreetLevel(x, y))) continue;
-    take(x, y, 0.25);
-    const face = Math.atan2(yv.uy, yv.ux);
-    items.push(item(yv.stop ? P.stop : P.b6, 'signpost', x, y, face));
-    if (yv.roundabout) items.push(item(P.d1, null, x, y, face));
-    // B1 (priority road) in front of the junction on the road that has the right of way, once per node
-    if (yv.roundabout || b1Done.has(yv.node)) continue;
-    b1Done.add(yv.node);
-    for (const sp of priorityBoardSpots(yv)) {
-      const { x: bx, y: by } = sp;
-      if (solid(map, bx, by) || !clear(bx, by, 0.25) || (map.offStreetLevel && map.offStreetLevel(bx, by))) continue;
-      take(bx, by, 0.25);
-      items.push(item(P.b1, 'signpost', bx, by, sp.angle));
-    }
-  }
-
-  // Snelheid, verboden in te rijden, eenrichting en zebra uit roadsignrules.js (kaartdata): een bord per plek, in zijn eigen cel.
-  for (const sp of signSpotsInCell(map, cx0, cy0, CELL)) {
-    if (solid(map, sp.x, sp.y) || !clear(sp.x, sp.y, 0.25) || (map.offStreetLevel && map.offStreetLevel(sp.x, sp.y))) continue;
-    take(sp.x, sp.y, 0.25);
-    items.push(item(P[sp.kind], 'signpost', sp.x, sp.y, sp.angle));
   }
 
   // Bus lane signs where a bus lane or busway starts.

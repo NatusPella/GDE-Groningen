@@ -34,6 +34,7 @@ import { propGeometry } from './propmodels3d.js'; // de gedeelde props (propregi
 import { detailForTile, detailForTileSteps } from './streetdetail.js'; // de detaillaag voor wijken en dorpen (#1353)
 import { streamPlanner } from './streamplanner.js';
 import { hitchlog } from './hitchlog.js';
+import { initRoadSigns3D, updateRoadSigns3D } from './roadsigns/signs3d.js'; // de verkeersborden (docs/VERKEERSBORDEN.md)
 
 // the game draws its own lamps and path bollards (see above)
 export const GAME_OPTS = { lamps: false, bollards: false, livingBumps: false };
@@ -477,6 +478,7 @@ export function initStreetFurniture3D(sceneRef, mapRef) {
   tiles.clear();
   dirty = true;
   addPropStreamer(streamFurnitureProps);
+  initRoadSigns3D(sceneRef, mapRef);
   initEtalage3D(sceneRef, mapRef); // de etalageruiten van de winkelpuien (etalage3d.js)
   // perf-r3 (24-11): alle soorten nu al, achter het laadscherm: hun LOD-ketens (lodsimplify.js) en shaders kostten na een
   // camerasprong tot ~130 ms in één beeld (3d:roads:meubilair) bij de eerste keer dat een soort in beeld kwam
@@ -508,6 +510,7 @@ const inLens = (it) => !LENS_LIJN.has(it.k) && (LENS_PAAL.has(it.k) ? lensPaal(i
 let lastLens = -1;
 export function updateStreetFurniture3D(px, py, force = false) {
   if (!scene || !map) return;
+  updateRoadSigns3D(px, py);
   pumpTileJobs(px, py); // #1534: de tegeltaken een paar milliseconden verder; een klaar geworden tegel zet dirty
   if (lensVersion() !== lastLens) { lastLens = lensVersion(); force = true; }
   if (!force && !dirty && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE) return;
