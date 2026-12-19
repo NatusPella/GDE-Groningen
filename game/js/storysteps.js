@@ -151,6 +151,8 @@ export const STORY_STEPS = [
   s('h7-rotonde', 7, 'westerkwartier', "Praat met Jikke op de rotonde bij Leek.", "Jikke meet een rotonde waar Leek en Nuis al veertig jaar ruzie over hebben; Tessa stelt een derde naam voor en Jikke denkt erover na.", "Jikke", "In het Westerkwartier is een rotonde een ruzie met een verkeersbord.", {}),
   s('h7-pannenkoekenschip', 7, 'westerkwartier', "Eet een pannenkoek bij Hielke aan het Leekstermeer.", "Hielke bakt aan boord van een schip dat nooit vaart; niks bestaat niet op zijn menu, dus Tammo krijgt alles.", "Hielke", "Aan het Leekstermeer ligt een schip dat blijft liggen, want dan kan het nooit stranden.", {}),
   s('h7-houtwal', 7, 'westerkwartier', "Zit bij Hennie op het bankje langs de houtwal bij Niekerk.", "Hennie schrijft al jaren één gedicht over één houtwal; een merel is zijn redacteur en Tammo vindt het mooi voordat hij het hoorde.", "Hennie", "Een dorpsdichter schrijft over de houtwal en laat een merel de tweede regel schrappen.", {}),
+  s('h7w-voortuin', 7, 'westerkwartier', "Keur met Wietske de voortuinen van Haren.", "Wietske geeft de heg van haar man al achtendertig jaar een negen, zodat hij nooit stopt met knippen; Tessa geeft een negen komma negen.", "Wietske", "In Haren keurt een commissie de voortuinen, en een negen is beter dan een tien.", {}),
+  s('h7w-carnaval', 7, 'westerkwartier', "Wees adjudant van Prins Gosse op het zomercarnaval van Grijpskerk.", "Gosse viert carnaval in augustus, omdat het dan licht is; Tessa houdt de sleutel van het dorp omhoog en Tammo kijkt streng als lijfwacht.", "Gosse", "In Grijpskerk regeert een prins tot de zon ondergaat, en daarna doet hij de boekhouding.", {}),
   s('h7-toren', 7, 'hogeland', 'Lees bij de toren van Bedum de boete van de Commissie.', 'Jantina van het torencomité staat onder het bord: de scheve toren krijgt een boete voor afwijking van de loodlijn, getekend J. Terpstra.', 'Jantina', 'De Commissie van Jelle beboet zelfs een scheve toren, en het dorp tekent bezwaar.', {}),
   s("d7x-wassink", 7, "hogeland", "Ga naar de halte in Winsum, waar mevrouw Wassink wacht.", "Mevrouw Wassink moet voor zessen in Baflo zijn voor haar zus van negentig; de bus is te laat.", null, "Een goede dienst haalt het rooster in.", {}),
   s("d7x-wassinkrit", 7, "hogeland", "Rijd drie ritten op de lijn, op tijd naar Baflo.", "Speelblok: de lijndienst met een klok (bijbaan Lijndienst).", null, "Mevrouw Wassink is op tijd bij haar zus.", {}),
@@ -315,6 +317,10 @@ for (const blok of Object.values(PLAN_BLOKKEN)) {
 for (const [after, blok] of Object.entries(DIEPTE_PLAN)) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 // De verdieping van H10, H11, H16 en de loopbaan Lucht (storysteps_depth_city_air.js): elke stap achter zijn voorganger.
 for (const { after, step } of DIEPTE_PLAN_CA) STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === after) + 1, 0, step);
+// De stad Groningen (19-12, #1383, storyarc_nieuw.js STAD_STAPPEN): twee kan-stappen achter de Euroborg-avond.
+STORY_STEPS.splice(STORY_STEPS.findIndex((x) => x.id === 'd10x-avond') + 1, 0,
+  s('h10s-straatkrant', 10, 'stad', 'Laat je interviewen door Ria voor de Straatkrant in de Oosterparkwijk.', 'Ria maakt al dertig jaar de krant van haar straat, oplage zesendertig; ze vraagt hoe lang ze al samen zijn en schrijft "vrienden" met potlood.', 'Ria', 'In de Stad kent iedereen elkaar: het grootste dorp van het noorden.', {}),
+  s('h10s-beiaard', 10, 'stad', 'Leg een verzoekje in het emmertje van Sieger aan de Martinitoren.', 'Sieger neemt verzoekjes aan via een emmertje; Tammo en Tessa leggen er elk een briefje in en hij speelt ze zo achter elkaar dat niemand hoort waar het ene ophoudt.', 'Sieger', 'De beiaardier speelt om twaalf uur wat de stad hem vraagt.', {}));
 
 // The decision per bridge scene (storyarc_nieuw.js BRIDGES, section 6.3 of the bible): where it plays in the new line.
 export const BRIDGE_PLAN = {

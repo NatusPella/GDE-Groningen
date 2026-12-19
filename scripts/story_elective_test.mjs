@@ -89,7 +89,7 @@ t('het verhaal gaat door zonder kan-stappen en speelt ze nooit vanzelf, tot het 
   assert.ok(seen.includes('M12') && seen.includes('M07') && seen.includes('M15'));
 });
 
-t('een gehaalde missie maakt een kan-stap niet ongedaan: na M07 staan alle negentien open', () => {
+t('een gehaalde missie maakt een kan-stap niet ongedaan: na M07 staan alle drieëntwintig open', () => {
   const r = playTo('M08');
   const open = A.openElectives((id) => r.done.has(id), (i) => r.passed.has(i), () => true);
   assert.deepEqual(open, S.filter((s) => s.elective).map((s) => s.id));

@@ -78,6 +78,19 @@ const ZIJ_ICONS = {
   aakerkklok: { stroke: 'M12 3l7 5v3H5V8zM7 11v9h10v-9M12 14v3' },
   // the side-story arcs per area (sidearcs.js), in the order missions.js appends them
   ...ARC_ICONS,
+  // #1383 en #1384: de bogen van de stad en van het Westerkwartier en Gorecht (missionsdata_zij_gebied2.js), in dezelfde volgorde
+  stkaasweger: { stroke: 'M4 20h16M12 20V6M5 9h14M5 9l-2 5h4zM19 9l-2 5h4z' },
+  stwoonboot: { stroke: 'M3 15h18l-2 4H5zM6 15v-5h8v5M10 10V4M10 4l8 3M12 5.5l-1 2M15 6.4l-1 2' },
+  stspandoek: { stroke: 'M3 5v15M21 5v15M3 7h18v7H3zM7 10.5h10' },
+  stzonnewijzer: { stroke: 'M12 13a8 8 0 1 0 0 .1M12 13l5-5M12 13V6' },
+  stlampionnen: { stroke: 'M2 5c6 3 14 3 20 0M7 7v2M12 8v2M17 7v2M7 13a2 2.5 0 1 0 0-4a2 2.5 0 1 0 0 4M12 14a2 2.5 0 1 0 0-4a2 2.5 0 1 0 0 4M17 13a2 2.5 0 1 0 0-4a2 2.5 0 1 0 0 4' },
+  strondleiding: { stroke: 'M4 11a6 6 0 0 1 12 0zM10 11v8a2 2 0 0 0 4 0M18 8l3-2M18 12h3' },
+  wkkloostertuin: { stroke: 'M12 21V11M12 11c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c3 0 5-2 5-5-3 0-5 2-5 5z' },
+  wktoerclub: { stroke: 'M6 17a3 3 0 1 0 0 .1M18 17a3 3 0 1 0 0 .1M6 17l4-7h5l3 7M10 10l-1-3M14 4h6l-2 2 2 2h-6' },
+  wkmolen: { stroke: 'M9 21l1.5-9h3L15 21M12 12l-6-6M12 12l6-6M12 12l-6 6M12 12l6 6' },
+  wkstilleles: { stroke: 'M3 18c3 1.5 6 1.5 9 0s6-1.5 9 0M6 15h12l-2 2H8zM12 15V4l5 9h-5' },
+  wkcourgette: { stroke: 'M5 17c0-4 6-10 12-12 2 1 2 3 1 5-3 5-9 9-13 7zM17 5l2-2' },
+  wkvlieger: { stroke: 'M12 2l6 7-6 7-6-7zM12 16c-1 2 1 3 0 5M11 18h-2M13 20h2' },
 };
 const ZIJ_IDS = Object.keys(ZIJ_ICONS);
 function missionIcon(i) {

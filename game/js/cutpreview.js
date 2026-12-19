@@ -21,6 +21,7 @@ import './cutscenes_u40_loopbanen.js';
 import './cutscenes_wadden.js';
 import './cutscenes_westerkwartier.js';
 import './cutscenes_sidearcs.js';
+import './cutscenes_stad_gebied.js'; // de stad, gebied 2 (19-12, #1383)
 import './cutscenes_u40_h4h11h12.js';
 import './cutscenes_first_days.js';
 import './cutscenes_depth_h5h6h12.js';

@@ -125,6 +125,8 @@ export const SPEAKERS = {
   jikke: 'Jikke Mulderij', hielke: 'Hielke Wijbenga', hennie: 'Hennie Zwiers',
   // zijbogen per gebied (19-12, #1381 #1382): de jutter, de donkerteller, de rijdende winkel en de aardappelteler
   aukje: 'Aukje Dijkema', okke: 'Okke Bakker', reinder: 'Reinder Smeenge', annechien: 'Annechien Lanting',
+  // vervolg (19-12, #1384) en de stad (19-12, #1383): de Voortuinencommissie van Haren, de Zomerprins van Grijpskerk, de Straatkrant en de beiaardier
+  wietske: 'Wietske Doornbos', gosse: 'Gosse Hoiting', ria: 'Ria Mollema', sieger: 'Sieger Huizinga',
   // verhaaldiepte H5, H6, H12 (29-11): de fietsagent
   joost: 'Joost Ensing',
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
@@ -200,6 +202,10 @@ export const CHARACTERS = {
   okke: { name: 'Okke Bakker', card: 'Telt het donker aan het Lauwersmeer.', step: 'h9g-donker', bio: 'Telt elke nacht het donker aan de oever van het Lauwersmeer, aan de hand van de sterren die hij ziet. Vraagt lampen beleefd of ze uit willen.', quote: 'Het donker slaapt nog.' },
   reinder: { name: 'Reinder Smeenge', card: 'Rijdende winkel De Rollende Toonbank.', step: 'h7g-winkel', bio: 'Rijdt elke week dezelfde ronde over het Hogeland met een winkel op wielen. Verkoopt alles wat je vergeten bent, en het weer van morgen gratis.', quote: 'Achteraan, alstublieft.' },
   annechien: { name: 'Annechien Lanting', card: 'Aardappelteler in Wildervank. Elk ras een naam.', step: 'h7g-pieper', bio: 'Kweekt nieuwe aardappels langs de vaart in Wildervank en geeft elk ras een naam die honderd jaar mee moet. In de Veenkoloniën is alles recht, behalve de namen.', quote: 'Alleen de namen mogen krom.' },
+  wietske: { name: 'Wietske Doornbos', card: 'Voortuinencommissie Haren. Keurt als een stad.', step: 'h7w-voortuin', bio: 'Voorzitter van de Voortuinencommissie van Haren, met zonnehoed, klembord en gouden pen. Geeft de heg van haar eigen man al achtendertig jaar een negen, zodat hij nooit stopt met knippen.', quote: 'Dan is hij af.' },
+  gosse: { name: 'Gosse Hoiting', card: 'Zomerprins van Grijpskerk. Alleen in augustus.', step: 'h7w-carnaval', bio: 'Boekhouder in Grijpskerk en in augustus Prins Gosse de Eerste van het zomercarnaval, in een rode cape met zonnebril. Vindt feest vieren als het licht is logischer.', quote: 'Tot de zon ondergaat.' },
+  ria: { name: 'Ria Mollema', card: 'Maakt de Straatkrant. Oplage zesendertig.', step: 'h10s-straatkrant', bio: 'Maakt al dertig jaar met de hand de Straatkrant van haar straat in de Oosterparkwijk: hoofdredacteur, verslaggever en bezorger. Schrijft alles eerst met potlood.', quote: 'Wat eerst met potlood staat, wordt later inkt.' },
+  sieger: { name: 'Sieger Huizinga', card: 'Beiaardier van de Martinitoren. Verzoekjes via een emmer.', step: 'h10s-beiaard', bio: 'Beiaardier van de Martinitoren. Neemt verzoekjes aan via een emmertje aan een touw en speelt twee briefjes zo achter elkaar dat niemand hoort waar het ene ophoudt.', quote: 'Dat blijft tussen de emmer en mij.' },
   tinus: { name: 'Tinus', card: 'Trekkertrekker. De modder pakt eerst je auto.', step: 'T4', bio: 'Trekkertrekker en re-enactor uit het Westerkwartier. Joviaal, met een schuur en een trekker.', quote: 'De modder pakt eerst je auto. Je plannen komen daarna.' },
 };
 
@@ -680,7 +686,18 @@ import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_DW } from './storyarc_depth_service_sh
 import { DIEPTE_BLOKKEN as DIEPTE_BLOKKEN_CA } from './storyarc_depth_city_air.js';
 for (const [after, blok] of Object.entries(DIEPTE_BLOKKEN_CA)) STEPS.splice(STEPS.findIndex((x) => x.id === after) + 1, 0, ...blok);
 
-// --- Westerkwartier en Gorecht (14-12, #1384): "groen, rustig, vol gekheid", drie kan-stappen na h7-toren met elk een nieuw bijfiguur (docs/verhaal/nieuw/09-script-westerkwartier.md).
+// --- Stad Groningen (19-12, #1383): "het grootste dorp van het noorden", twee kan-stappen na de Euroborg-avond (d10x-avond) met elk een nieuw bijfiguur
+// (docs/verhaal/nieuw/09-script-stad-gebied.md). Reisstappen zonder beloning of ontgrendeling, net als de verdieping van H10 zonder mootAfter: een oude save
+// voorbij H10 krijgt ze als Kan in Te doen (kan-stap). Elke naam wordt in het lead-bericht aangekondigd. De zes zijverhalen van de stad staan in missionsdata_zij_gebied2.js.
+export const STAD_STAPPEN = [
+  A('h10s-straatkrant', 'staart', 'De Straatkrant van de Oosterparkwijk', { type: 'reis', to: 'een straat in de Oosterparkwijk', at: [53.22603, 6.58421], r: 250, scene: 'h10s-straatkrant' }, { built: true, added: true, scenes: ['h10s-straatkrant'],
+    lead: ['A', 'In de Oosterparkwijk maakt Ria Mollema al dertig jaar met de hand een krant voor haar straat. Ze wil ons interviewen, want we zijn nieuw in de wijk. Wij wonen er niet eens.'] }),
+  A('h10s-beiaard', 'staart', 'Een emmertje aan de Martinitoren', { type: 'reis', to: 'de voet van de Martinitoren', at: [53.21900, 6.56800], r: 200, scene: 'h10s-beiaard' }, { built: true, added: true, scenes: ['h10s-beiaard'],
+    lead: ['T', 'Rikus zegt dat de beiaardier van de Martinitoren, Sieger Huizinga, verzoekjes aanneemt. Via een emmertje aan een touw. Rikus doet er elke week een in.'] }),
+];
+STEPS.splice(STEPS.findIndex((x) => x.id === 'd10x-avond') + 1, 0, ...STAD_STAPPEN);
+
+// --- Westerkwartier en Gorecht (14-12, #1384; vervolg 19-12): "groen, rustig, vol gekheid", vijf kan-stappen na h7-toren met elk een nieuw bijfiguur (docs/verhaal/nieuw/09-script-westerkwartier.md).
 // Reisstappen zonder beloning of ontgrendeling met migratie voor oude saves (added: true, mootAfter). Elke naam wordt in het lead-bericht van een bekende aangekondigd.
 export const WESTERKWARTIER_STAPPEN = [
   A('h7-rotonde', 'romp', 'Een rotonde met twee namen', { type: 'reis', to: 'de rotonde bij Leek', at: [53.16, 6.38], r: 300, scene: 'h7-rotonde' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-rotonde'],
@@ -689,6 +706,11 @@ export const WESTERKWARTIER_STAPPEN = [
     lead: ['A', 'Beppe zegt dat aan het Leekstermeer een schip ligt dat nog nooit gevaren heeft. Er worden pannenkoeken gebakken en de schipper heet Hielke. Ik heb honger.'] }),
   A('h7-houtwal', 'romp', 'Een gedicht op de houtwal', { type: 'reis', to: 'het bankje langs de houtwal bij Niekerk', at: [53.22728, 6.35025], r: 300, scene: 'h7-houtwal' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7-houtwal'],
     lead: ['T', 'Dries kent de dorpsdichter van Niekerk, Hennie Zwiers. Hij zit elke middag op een bankje bij een houtwal. Even stil zitten, zegt Dries, daar is het voor.'] }),
+  // vervolg (19-12, gebied 2): twee stappen erbij, nu ook in het Gorecht (Haren) en verder het Westerkwartier in (Grijpskerk)
+  A('h7w-voortuin', 'romp', 'De voortuinen van Haren', { type: 'reis', to: 'een laan met voortuinen in Haren', at: [53.17142, 6.60464], r: 300, scene: 'h7w-voortuin' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7w-voortuin'],
+    lead: ['A', 'Dries zegt dat de Voortuinencommissie van Haren een onpartijdige jury zoekt. De voorzitter heet Wietske Doornbos. Wij kennen daar niemand, dus wij zijn onpartijdig.'] }),
+  A('h7w-carnaval', 'romp', 'Zomercarnaval in Grijpskerk', { type: 'reis', to: 'het dorpsplein van Grijpskerk', at: [53.26237, 6.30755], r: 300, scene: 'h7w-carnaval' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7w-carnaval'],
+    lead: ['T', 'Dries zegt dat Grijpskerk in augustus carnaval viert. De prins heet Gosse Hoiting en hij zoekt een adjudant. Ik heb geen cape, maar ik ga kijken.'] }),
 ];
 STEPS.splice(STEPS.findIndex((x) => x.id === 'h7-toren') + 1, 0, ...WESTERKWARTIER_STAPPEN);
 
@@ -728,6 +750,8 @@ export const ELECTIVE_STEP_IDS = Object.freeze([
   'h7-rotonde', 'h7-pannenkoekenschip', 'h7-houtwal',
   // zijbogen per gebied (#1381 #1382): de kennismaking met de jutter, de donkerteller, de rijdende winkel en de aardappelteler
   'h9g-jutter', 'h9g-donker', 'h7g-winkel', 'h7g-pieper',
+  // gebied 2 (19-12, #1383, #1384): de voortuinen van Haren, het zomercarnaval van Grijpskerk, de Straatkrant en de beiaardier
+  'h7w-voortuin', 'h7w-carnaval', 'h10s-straatkrant', 'h10s-beiaard',
 ]);
 for (const s of STEPS) if (ELECTIVE_STEP_IDS.includes(s.id)) s.elective = true;
 

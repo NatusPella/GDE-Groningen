@@ -82,6 +82,7 @@ import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
 import { buildZij2Defs } from './missionsdata_zij2.js';
 import { buildArcDefs, arcRequirements } from './sidearcs.js'; // #1381 #1382: side-story arcs per area, after the zij2 missions
+import { buildZijGebied2Defs } from './missionsdata_zij_gebied2.js'; // #1383 en #1384: twee bogen van zes zijverhalen
 import { zijdingToekennen, zijRijen, zijdingVlag } from './zijdingen.js'; // #1621: omkering, hart en een ding per zijverhaal
 import { actiefVenster, vensterSleutel } from './missionwindow.js'; // G3 B2: meer vensters, vanaf de eerste stap, alleen als (M24)
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
@@ -276,6 +277,7 @@ function buildDefs(world) {
   list.push(...buildZijDefs({ map, walk }));
   list.push(...buildZij2Defs({ map, walk })); // golf 3 (p29): twaalf zijmissies, alleen achteraan toevoegen
   list.push(...buildArcDefs({ walk })); // #1381 #1382: the side-story arcs per area (sidearcs.js), only append
+  list.push(...buildZijGebied2Defs({ map, walk })); // #1383 en #1384: de stad en het Westerkwartier en Gorecht, alleen achteraan toevoegen
   return list;
 }
 

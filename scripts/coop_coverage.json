@@ -1750,7 +1750,7 @@
     "spaardoel",
     "spaardoelakten",
     "souvenirs",
-    "zijdingen",
+    "zijdingen*",
     "pausemenu",
     "pausesearch",
     "menu*",
@@ -1768,6 +1768,7 @@
    "test": [
     "scripts/spullen_test.mjs",
     "scripts/zijdingen_test.mjs",
+    "scripts/missionsdata_zij_gebied2_test.mjs",
     "scripts/todo_ui_test.mjs",
     "scripts/spelmenu_test.mjs",
     "scripts/lobby_test.mjs"

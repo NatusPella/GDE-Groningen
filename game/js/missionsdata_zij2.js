@@ -30,17 +30,17 @@ export const ZIJ2_PLEKKEN = {
 
 const at = (key, d = [0, 0]) => ({ ll: [ZIJ2_PLEKKEN[key][0] + d[0], ZIJ2_PLEKKEN[key][1] + d[1]], snap: 'walk' });
 const lm = (name, off) => ({ landmark: name, off, snap: 'walk' });
-const startVan = (spec, map, walk) => {
+export const startVan = (spec, map, walk) => {
   if (spec.ll) { const [x, y] = wgsToWorld(spec.ll[0], spec.ll[1]); return walk(x, y); }
   const l = map && map.meta && Array.isArray(map.meta.landmarks) ? map.meta.landmarks.find((q) => q.name === spec.landmark) : null;
   return l ? walk(l.x + spec.off[0], l.y + spec.off[1]) : walk(100 + spec.off[0], 76 + spec.off[1]);
 };
 // drie timingrondes in oplopende moeilijkheid; de laatste ronde lukt altijd (geen failAt)
-const rondes = (t) => t.map(([text, ok, bad], i) => ({ text, speed: 0.7 + i * 0.1, zone: [0.36 + i * 0.02, 0.64 - i * 0.02], ok, bad }));
-const keuze = (who, text, opties) => ({ kind: 'choice', rounds: [{ who, text, options: opties.map(([label, reply]) => ({ label, reply })) }] });
+export const rondes = (t) => t.map(([text, ok, bad], i) => ({ text, speed: 0.7 + i * 0.1, zone: [0.36 + i * 0.02, 0.64 - i * 0.02], ok, bad }));
+export const keuze = (who, text, opties) => ({ kind: 'choice', rounds: [{ who, text, options: opties.map(([label, reply]) => ({ label, reply })) }] });
 
 // een zijmissie: goto naar de plek, een actieve stap (keuze of timing) en een afronding (timing of hold)
-function zij({ mid, label, plek, intro, outro, timeUp, costRow, tagRows, reward, say, stages }) {
+export function zij({ mid, label, plek, intro, outro, timeUp, costRow, tagRows, reward, say, stages }) {
   return { type: 'stages', mid, side: true, label, plek, intro, outro, timeLimit: 300, timeUp, costRow, tagRows, reward, onFoot: true, say, stages };
 }
 

@@ -15,6 +15,7 @@
 // toegekend; er gaat niets over het net. Test: scripts/zijdingen_test.mjs.
 
 import { ARC_ITEMS } from './sidearcs.js'; // #1381 #1382: the side-story arcs per area add their keepsakes after these
+import { ZIJDINGEN_GEBIED2 } from './zijdingen_gebied2.js'; // #1383 en #1384: de bogen van de stad en van het Westerkwartier en Gorecht
 
 export const ZIJ_SOORTEN = Object.freeze({ voorwerp: 'Voorwerp', foto: 'Foto', recept: 'Recept', contact: 'Contact' });
 
@@ -109,6 +110,8 @@ const BASE = {
     hart: 'Elke dag om twaalf uur speelt de koster een walsje, en een paar mensen op het plein stoppen even.',
     bericht: { van: 'De koster', tekst: 'Vandaag speelde ik het walsje iets sneller. De duiven vonden het niet erg. Ik wel, een beetje.' },
   },
+  // de bogen van gebied 2 (missionsdata_zij_gebied2.js), achter de zijmissies van golf 3
+  ...ZIJDINGEN_GEBIED2,
 };
 export const ZIJDINGEN = Object.freeze({ ...BASE, ...ARC_ITEMS });
 

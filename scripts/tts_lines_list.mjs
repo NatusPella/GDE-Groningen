@@ -176,6 +176,11 @@ const CAST = {
   Okke: { voice: 'Achird', who: 'oudere man die het donker telt aan het Lauwersmeer, zacht en traag', pool: ['zacht, traag', 'vreemd, vriendelijk'], accent: GRO_ACCENT },
   Reinder: { voice: 'Umbriel', who: 'gezellige, stipte man van de rijdende winkel op het Hogeland', pool: ['gezellig, stipt', 'bescheiden'], accent: GRO_ACCENT },
   Annechien: { voice: 'Despina', who: 'nuchtere, warme aardappelteler uit de Veenkoloniën', pool: ['nuchter, warm', 'trots'], accent: GRO_ACCENT },
+  // gebied 2 (19-12, #1383, #1384): nog niet opgenomen, zie docs/verhaal/TTS-NIEUW-19-12-gebied2.md
+  Wietske: { voice: 'Kore', who: 'statige oudere vrouw uit Haren, beschaafd en droog', pool: ['statig, beschaafd', 'droog, met een glimlach'], accent: GRO_ACCENT },
+  Gosse: { voice: 'Achird', who: 'plechtige man uit het Westerkwartier die prins is van het zomercarnaval, speels en warm', pool: ['plechtig, speels', 'droog, warm'], accent: GRO_ACCENT },
+  Ria: { voice: 'Zephyr', who: 'vlotte oudere Stadjer die een straatkrant maakt, nieuwsgierig en warm', pool: ['vlot, nieuwsgierig', 'warm, wetend'], accent: GRO_ACCENT },
+  Sieger: { voice: 'Algieba', who: 'rustige beiaardier uit de Stad, met een knipoog', pool: ['rustig, geheimzinnig', 'gul, met een knipoog'], accent: GRO_ACCENT },
   Sipke: { voice: 'Zubenelgenubi', who: 'Groningse man, joviaal', pool: ['joviaal, hartelijk', 'gemoedelijk'], accent: GRO_ACCENT },
   // Aliases voor bestaande personages (zonder prefix)
   Menno: { voice: 'Rasalgethi', who: 'oude Groningse koster in Loppersum, praat plat Gronings', pool: ['nors maar goedmoedig'], accent: GRO_ACCENT },

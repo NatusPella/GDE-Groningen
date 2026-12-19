@@ -21,7 +21,7 @@
   "CS-V05",
   "CS-V06"
  ],
- "totaal": 1005,
+ "totaal": 1014,
  "telling": {
   "CS-C06": {
    "carriere-bezit-start": 2,
@@ -257,7 +257,11 @@
    "W2": 1,
    "Z1": 1,
    "Z2": 1,
-   "Z3": 1
+   "Z3": 1,
+   "h10s-beiaard": 1,
+   "h10s-straatkrant": 1,
+   "h7w-carnaval": 1,
+   "h7w-voortuin": 1
   },
   "CS-C20": {
    "carriere-bezit-start": 1,
