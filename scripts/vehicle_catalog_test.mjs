@@ -9,7 +9,7 @@ await import('../game/js/player.js');
 const { buildVehicleMesh, updateVehicleWheelSpin } = await import('../game/js/models3d_vehicles.js');
 const C = await import('../game/js/vehicle_catalog.js');
 const { VERBODEN_MERKEN, VERBODEN_MODELLEN } = await import('./verboden_automerken.mjs');
-const { KLEUR_TINTEN } = await import('../game/js/vlootdata.js');
+const { KLEUR_TINTEN } = await import('../game/js/fleetdata.js');
 const { vehicleDisplayName } = await import('../game/js/vehiclenames.js');
 const { encodeSnapshot, decodeSnapshot } = await import('../game/js/net/codec.js');
 const { voertuigUiterlijk, uiterlijkSpec } = await import('../game/js/coopworld.js');
@@ -43,7 +43,7 @@ for (const m of C.MODELLEN) {
   ok(m.schaal.len > 3 && m.schaal.len < 6.5 && m.schaal.wid > 1.5 && m.schaal.wid < 2.2 && m.schaal.hoog > 1.3 && m.schaal.hoog < 2.4, `${m.id}: een aannemelijke maat`, JSON.stringify(m.schaal));
 }
 // de eigen namen komen niet uit de lijsten van de code: ook de bronnen zelf bevatten geen echt merk als woord
-for (const f of ['game/js/vehicle_catalog.js', 'game/js/vlootdata.js', 'game/js/vehicle_fleet.js', 'game/js/vehicle_traits.js']) {
+for (const f of ['game/js/vehicle_catalog.js', 'game/js/fleetdata.js', 'game/js/vehicle_fleet.js', 'game/js/vehicle_traits.js']) {
   const woorden = vlak(fs.readFileSync(f, 'utf8')).split(/[^a-z0-9]+/);
   const raak = woorden.filter((w) => VERBODEN_MERKEN.includes(w) && w !== 'man' && w !== 'ram' && w !== 'mini' && w !== 'smart' && w !== 'mercury' && w !== 'master' && w !== 'martin' && w !== 'rover' && w !== 'alfa' && w !== 'romeo' && w !== 'rio' && w !== 'ora');
   ok(raak.length === 0, `${f}: geen echt automerk als woord`, [...new Set(raak)].join(','));

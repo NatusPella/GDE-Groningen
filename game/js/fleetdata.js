@@ -1,6 +1,6 @@
 // De vlootverdeling als data (#1460, 19-12): welke voertuigklasse, kleur en leeftijd het verkeer en de geparkeerde auto's volgen.
 // Naslag en onderbouwing: docs/VLOOT-VERDELING.md. Pure data, Node-safe; vehicle_fleet.js rekent ermee en trafficfleet.js, parkedcars.js
-// en scripts/vloot_verdeling_test.mjs lezen hem. Verhoudingen zijn globale gewichten (ze worden genormaliseerd), geschat op de
+// en scripts/fleet_distribution_test.mjs lezen hem. Verhoudingen zijn globale gewichten (ze worden genormaliseerd), geschat op de
 // samenstelling van het Nederlandse wagenpark (marktaandelen per carrosserie, kleur en leeftijd) en bijgesteld per wijk: veel kleine
 // hatchbacks in de stad, bestelbussen op bedrijventerreinen, SUV's en stationwagens in de villawijken.
 

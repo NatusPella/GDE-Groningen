@@ -1,7 +1,7 @@
-// De vlootverdeling (#1460, docs/VLOOT-VERDELING.md, game/js/vlootdata.js): het rijdende verkeer en de geparkeerde auto's volgen
+// De vlootverdeling (#1460, docs/VLOOT-VERDELING.md, game/js/fleetdata.js): het rijdende verkeer en de geparkeerde auto's volgen
 // binnen tolerantie de aandelen per soort, kleur en leeftijd, per wijkprofiel; alles is deterministisch bij een vast zaad.
-//   node scripts/vloot_verdeling_test.mjs
-import * as D from '../game/js/vlootdata.js';
+//   node scripts/fleet_distribution_test.mjs
+import * as D from '../game/js/fleetdata.js';
 import * as F from '../game/js/vehicle_fleet.js';
 import { MODEL_PER_ID, NU_JAAR } from '../game/js/vehicle_catalog.js';
 import { pickTrafficCar, TRAFFIC_PROFILES, carModel } from '../game/js/trafficfleet.js';
@@ -30,7 +30,7 @@ ok(Object.keys(D.KLEUR_AANDEEL).every((f) => D.KLEUR_TINTEN[f] && D.KLEUR_TINTEN
 for (const p of Object.keys(WIJK)) {
   ok(D.KIND_GEWICHT[p] && D.HATCH_MIX[p] && D.KLEUR_NEIGING[p], `${p}: heeft soorten, hatchmix en kleurneiging`);
   ok(Math.abs(Object.values(D.HATCH_MIX[p]).reduce((a, b) => a + b, 0) - 1) < 1e-9, `${p}: de hatchmix telt op tot 1`);
-  ok(TRAFFIC_PROFILES[p].car === D.KIND_GEWICHT[p], `${p}: het verkeer leest de data uit vlootdata.js`);
+  ok(TRAFFIC_PROFILES[p].car === D.KIND_GEWICHT[p], `${p}: het verkeer leest de data uit fleetdata.js`);
 }
 // de wijkverschillen uit de opdracht
 const sh = (p, k) => norm(D.KIND_GEWICHT[p])[k] || 0;
@@ -136,5 +136,5 @@ for (const profiel of Object.keys(WIJK)) {
   for (const [lijst, z] of [[a, 'det'], [b, 'det']]) { const rng = rngVan(z); for (let i = 0; i < 200; i++) { const p = pickTrafficCar(kaart('Selwerd'), plek('Selwerd'), 0, rng, {}); lijst.push(p.kind + p.model.color + (p.model.mk || '') + (p.model.bouwjaar || '')); } }
   ok(a.join() === b.join(), 'hetzelfde zaad geeft hetzelfde verkeer');
 }
-console.log(`${n - fails}/${n} vloot_verdeling`);
+console.log(`${n - fails}/${n} fleet_distribution`);
 process.exit(fails ? 1 : 0);

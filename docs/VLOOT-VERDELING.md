@@ -3,7 +3,7 @@
 Wens van de eigenaar (19-12): "baseer je voor de voertuigen ook zoveel mogelijk op echte modellen, zonder hun design te stelen, maar net
 zoals GTA; in de stijl/basis zoals we die via het vehicle pack binnen hebben." Issue en voortgang: #1460 (kwaliteitsronde) en het
 issue "Voertuigen: eigen modellen per echte klasse en echte vlootverdeling". Dit document is de naslag; de getallen staan in
-`game/js/vlootdata.js`, de modellen in `game/js/vehicle_catalog.js`.
+`game/js/fleetdata.js`, de modellen in `game/js/vehicle_catalog.js`.
 
 ## Aanpak (GTA)
 
@@ -38,11 +38,11 @@ voor de eerste verkoop van het huidige ontwerp) is korter, smaller en een tikje 
 | Ambulance, bakwagen, tankwagen, foodtruck | 1 elk | ongewijzigd |
 | Stadsbus en midibus, trein | 1 elk | ongewijzigd; de treinkleuren zijn eigen (geen operator van echt) |
 | Trekkers, maaidorser, laadmachine, quad | 1 elk | ongewijzigd |
-| Brandweerwagen en vuilniswagen | **bestonden niet** | 2 vormen op het bakwagen-chassis (`vehicle_truck_vormen.js`), zeldzaam in het verkeer |
+| Brandweerwagen en vuilniswagen | **bestonden niet** | 2 vormen op het bakwagen-chassis (`vehicle_truck_variants.js`), zeldzaam in het verkeer |
 | Streekbus van 12 m, trein met een eigen operator | bestaan niet | open punt (zie onder) |
 | Fietsen, scooters, motoren, boten | 12+ fietstypen, scooter, moped, 3 motoren, 10 bootsoorten | ongewijzigd |
 
-## De verdeling (vlootdata.js)
+## De verdeling (fleetdata.js)
 
 - **Soort per wijkprofiel** (`KIND_GEWICHT`): in de studentenwijk roestbakken en stadsauto's, in de villawijken SUV's, sedans, stationwagens
   en elektrisch, op bedrijventerreinen bestelbussen en vrachtwagens, in het centrum taxi's, bezorgbussen en kleine hatchbacks. De
@@ -56,7 +56,7 @@ voor de eerste verkoop van het huidige ontwerp) is korter, smaller en een tikje 
   (`parked3d.js`), dus elk wijkprofiel heeft een vast zwembad van 48 voorbeelden (quotumverdeling over soort, klasse, kleur en leeftijd,
   daarom de fout van hoogstens een auto per categorie); een vak kiest er een op de hash van zijn plek: dezelfde straat heeft altijd dezelfde auto's.
 
-`scripts/vloot_verdeling_test.mjs` trekt 20.000 auto's per wijkprofiel en toetst soort (2 procentpunt), kleur (1,5), leeftijd (4) en
+`scripts/fleet_distribution_test.mjs` trekt 20.000 auto's per wijkprofiel en toetst soort (2 procentpunt), kleur (1,5), leeftijd (4) en
 hatchmix, plus het zwembad en het determinisme. Fietsen, bussen en trekkers volgen hun eigen tabellen (`trafficfleet.js`,
 `streetlifedata.js`, `countrylife.js`) en zijn hier niet herverdeeld.
 
@@ -74,7 +74,7 @@ verkeerskeuze), een gast ziet hetzelfde model en dezelfde kleur, er is geen per-
 - `scripts/vehicle_catalog_test.mjs`: per model en generatie gebouwd (knopen, meshes en materialen binnen het budget van `scenebudget_test.mjs`,
   vier wielen waarvan twee sturend, deuren met een echt gat, kenmerken aanwezig, lichtbalk bij de politie, wielen draaien), namen tegen de
   verboden lijst (ook bijna-gelijke klank), silhouetten onderling verschillend, de modelcode door de codec.
-- `scripts/vloot_verdeling_test.mjs`: de verdeling.
+- `scripts/fleet_distribution_test.mjs`: de verdeling.
 - `docs/voertuigen-galerij.html`: alle modellen als SVG-zijaanzicht uit de echte geometrie (gegenereerd door `scripts/voertuigen_galerij.mjs`,
   geen beeld van het echte spel).
 

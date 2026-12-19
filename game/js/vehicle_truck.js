@@ -7,7 +7,7 @@
 // h is de gereedschapskist van models3d_vehicles.js (truckKit): bouwers voor geometrie, deuren, wielen en materialen.
 import { fillet, planExtrude, cyl, bar, mirror, handle, grille, taillight, ridge } from './vehicle_kit.js';
 import { REVERSE_LENS } from './vehicle_van.js';
-import { vormBak, vormCabine } from './vehicle_truck_vormen.js'; // de vuilniswagen en de brandweer-tankwagen (#1460)
+import { vormBak, vormCabine } from './vehicle_truck_variants.js'; // de vuilniswagen en de brandweer-tankwagen (#1460)
 
 const RAIL_DARK = 0x2a2b2d;
 

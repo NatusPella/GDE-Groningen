@@ -9,7 +9,7 @@ import { MODS } from './cheatmods.js';
 import { lookModel } from './streekverkeer.js';
 import { pickStreetBike, shabbyHasLight, distToCentre, SHARE_TINT } from './streetlifedata.js';
 import { studentStaat } from './studentenfiets.js';
-import { KIND_GEWICHT } from './vlootdata.js';
+import { KIND_GEWICHT } from './fleetdata.js';
 import { heeftCatalogus, kiesVlootModel } from './vehicle_fleet.js';
 
 const CAR = {
@@ -28,7 +28,7 @@ const CAR = {
   delivery: { name: 'van', livery: 'pakket', len: 5.0, wid: 2.0, maxSpeed: 26, accel: 6.5, brake: 19, turnRate: 2.0 },
   cashvan: { name: 'cashvan', len: 5.2, wid: 2.0, maxSpeed: 28, accel: 6.8, brake: 19, turnRate: 2.0 },
   truck: { name: 'truck', len: 8.5, wid: 2.5, maxSpeed: 22, accel: 4.5, brake: 14, turnRate: 1.5 },
-  // de vuilniswagen en de brandweer-tankwagen (#1460): het bakwagen-chassis met een eigen opbouw (vehicle_truck_vormen.js)
+  // de vuilniswagen en de brandweer-tankwagen (#1460): het bakwagen-chassis met een eigen opbouw (vehicle_truck_variants.js)
   vuilnis: { name: 'truck', vorm: 'vuilnis', len: 8.6, wid: 2.5, maxSpeed: 20, accel: 4.5, brake: 14, turnRate: 1.5 },
   brandweer: { name: 'truck', vorm: 'brandweer', len: 8.8, wid: 2.5, maxSpeed: 24, accel: 5, brake: 15, turnRate: 1.5 },
   newsvan: { name: 'van', livery: 'nieuws', len: 5.0, wid: 2.0, maxSpeed: 27, accel: 7, brake: 19, turnRate: 2.0 },
@@ -129,7 +129,7 @@ export function pickTrafficCar(map, x, y, rng = Math.random, ctx = {}) {
 }
 
 // De auto van een soort verkeer: het catalogusmodel (vehicle_catalog.js) met de rijwaarden van de soort, de kleur en leeftijd uit de
-// vlootverdeling (vlootdata.js, docs/VLOOT-VERDELING.md). Soorten zonder catalogus (pickup, sport, roestbak, tokkie, vracht) blijven zoals ze waren.
+// vlootverdeling (fleetdata.js, docs/VLOOT-VERDELING.md). Soorten zonder catalogus (pickup, sport, roestbak, tokkie, vracht) blijven zoals ze waren.
 export function fleetCar(kind, rng, prof, profKey) {
   const base = carModel(kind, rng, prof.colors);
   if (!heeftCatalogus(kind)) return base;

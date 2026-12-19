@@ -11,7 +11,7 @@
 // modelCode/modelUitCode) mee in het uiterlijkrecord van de snapshot; elke speler ziet dezelfde auto. Een ouder spel negeert het veld.
 
 export const KATALOOG_VERSIE = 1;
-// De vrachtwagenvormen (vehicle_truck_vormen.js): de vuilniswagen en de brandweer-tankwagen; de vorm gaat in het extra-veld van het uiterlijkrecord
+// De vrachtwagenvormen (vehicle_truck_variants.js): de vuilniswagen en de brandweer-tankwagen; de vorm gaat in het extra-veld van het uiterlijkrecord
 export const TRUCK_VORMEN = ['vuilnis', 'brandweer'];
 
 // kind: de naam waaronder de rest van het spel het model kent (CAR in trafficfleet.js, model.name); de klasse is de echte klasse.

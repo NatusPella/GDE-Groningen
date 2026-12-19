@@ -10,7 +10,7 @@ const THREE = await import('three');
 await import('../game/js/player.js');
 const { buildVehicleMesh } = await import('../game/js/models3d_vehicles.js');
 const C = await import('../game/js/vehicle_catalog.js');
-const D = await import('../game/js/vlootdata.js');
+const D = await import('../game/js/fleetdata.js');
 
 const CEL = 0.04, PX = 4;
 const hex = (r, g, b) => '#' + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x * 255))).toString(16).padStart(2, '0')).join('');
@@ -97,7 +97,7 @@ for (const m of C.MODELLEN) {
   kaarten.push(`<section><h3>${m.merk} ${m.naam}</h3><p class="k">${C.KLASSEN[m.klasse].nl}, code ${C.modelCode(m.id)}, bouwjaren ${m.bouw[0]} tot ${m.bouw[1]}</p><div class="rij">${delen.join('')}</div><p class="t">${kenmerken}</p></section>`);
   nr++;
 }
-// de vrachtwagenvormen op het bakwagen-chassis (vehicle_truck_vormen.js)
+// de vrachtwagenvormen op het bakwagen-chassis (vehicle_truck_variants.js)
 for (const [vorm, titel, kl] of [['vuilnis', 'Afvalhap Klikokramer (vuilniswagen)', '#3f8a5a'], ['brandweer', 'Brandweer Tankautospuit', '#b8201f']]) {
   const mesh = buildVehicleMesh({ id: 700 + nr, model: { name: 'truck', vorm, len: vorm === 'vuilnis' ? 8.6 : 8.8, wid: 2.5, color: kl }, health: 100 });
   kaarten.push(`<section><h3>${titel}</h3><p class="k">Vrachtwagen op het bakwagen-chassis, 8,6 tot 8,8 m</p><div class="rij"><figure>${svg(zijaanzicht(mesh))}<figcaption>zijaanzicht</figcaption></figure></div></section>`);

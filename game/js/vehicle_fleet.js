@@ -1,11 +1,11 @@
-// De vloot (#1460, 19-12): welke auto rijdt of staat waar, volgens de verdeling in vlootdata.js (docs/VLOOT-VERDELING.md): de klasse per
+// De vloot (#1460, 19-12): welke auto rijdt of staat waar, volgens de verdeling in fleetdata.js (docs/VLOOT-VERDELING.md): de klasse per
 // wijkprofiel, de kleur (grijs, zwart, wit, blauw en rood als grootste aandelen), de leeftijd (een oudere auto is een oudere generatie
 // met een ander ontwerp en meer vuil en roest, zie vehiclewear.js) en het model uit de catalogus (vehicle_catalog.js).
 // Pure keuzes zonder THREE: trafficfleet.js (rijdend verkeer, met zijn eigen rng), parkedcars.js (deterministisch per vak, via een
 // vast zwembad per wijkprofiel) en de tests gebruiken dit. Samen spelen: wat een auto is volgt uit het voertuig (model, kleur,
 // bouwjaar, generatie) en gaat als modelcode mee in de snapshot; er is geen aparte vlootstaat.
 import { MODELLEN, KLASSEN, NU_JAAR, isOud, catalogusModel } from './vehicle_catalog.js';
-import { KIND_GEWICHT, HATCH_MIX, KLEUR_AANDEEL, KLEUR_TINTEN, KLEUR_NEIGING, KLEUR_PER_SOORT, LEEFTIJD, PARKEER_UIT, PARKEER_POOL } from './vlootdata.js';
+import { KIND_GEWICHT, HATCH_MIX, KLEUR_AANDEEL, KLEUR_TINTEN, KLEUR_NEIGING, KLEUR_PER_SOORT, LEEFTIJD, PARKEER_UIT, PARKEER_POOL } from './fleetdata.js';
 
 // welke catalogusklasse hoort bij welke soort verkeer (de soortnaam van trafficfleet.js CAR); 'hatch' kiest via HATCH_MIX
 export const SOORT_KLASSE = { hatch: null, wagon: 'stationwagen', sedan: 'sedan', suv: 'suv', elektrisch: 'elektrisch', van: 'bestel', delivery: 'bestel', taxi: 'taxi' };

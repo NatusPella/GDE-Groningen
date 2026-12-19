@@ -127,7 +127,7 @@ export function slotFits(map, road, x, y, angle, m, outX, outY) {
   return !map.isOnBridge(x, y);
 }
 
-// Het model van een geparkeerde auto (#1460): de vlootverdeling van de wijk (vlootdata.js), uit een vast zwembad van gedeelde modelobjecten
+// Het model van een geparkeerde auto (#1460): de vlootverdeling van de wijk (fleetdata.js), uit een vast zwembad van gedeelde modelobjecten
 // (parked3d.js bakt een voorbeeld per modelobject); h is de hash van het vak, dus hetzelfde vak heeft altijd dezelfde auto.
 const parkedModel = (map, x, y, h) => parkeerModel(wijkProfileAt(map, x, y).key, carModel, h);
 
