@@ -91,6 +91,8 @@ for (const fn of fs.readdirSync(OSM).sort()) {
         if (inside(g, w.lat, w.lon) || hav(la, lo, w.lat, w.lon) <= 15) { if (!hit || w.sl > hit.sl) hit = w; }
       }
     }
+    let [y0, y1, x0, x1] = [1e9, -1e9, 1e9, -1e9];
+    for (const p of g) { y0 = Math.min(y0, p[0]); y1 = Math.max(y1, p[0]); x0 = Math.min(x0, p[1]); x1 = Math.max(x1, p[1]); }
     const name = names(t);
     const kindKey = t.man_made === 'windmill' ? 'windmill' : t.building;
     const w = (CAT_W[kindKey] || 0) + (AMENITY_W[t.amenity] || 0) + (t.historic ? 2 : 0) + (t.tourism === 'museum' ? 3 : 0);
@@ -103,7 +105,7 @@ for (const fn of fs.readdirSync(OSM).sort()) {
     if (t.heritage || t['ref:rce']) s += 2;
     const dCity = hav(la, lo, CITY.lat, CITY.lon);
     cands.push({
-      id: e.type[0] + e.id, bag: t['ref:bag'] || null, lat: +la.toFixed(6), lon: +lo.toFixed(6), name: name || (hit ? hit.label : ''),
+      id: e.type[0] + e.id, bag: t['ref:bag'] || null, lat: +la.toFixed(6), lon: +lo.toFixed(6), blat: +((y0 + y1) / 2).toFixed(6), blon: +((x0 + x1) / 2).toFixed(6), name: name || (hit ? hit.label : ''),
       kind: t.man_made === 'windmill' ? 'molen' : t.building || 'yes', am: t.amenity || null, area: Math.round(area),
       q: hit ? hit.q : null, rm: hit ? hit.rm : null, sl: hit ? hit.sl : 0, img: hit ? hit.img : null,
       bc: t['building:colour'] || t.colour || null, bm: t['building:material'] || null, year: t.start_date || null,

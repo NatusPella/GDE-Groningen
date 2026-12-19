@@ -26,6 +26,7 @@ export function classifyMaterial(rgb) {
   return s > 0.30 ? 'baksteen-geel' : v > 0.7 ? 'pleister-creme' : 'natuursteen';
 }
 
+export const BINNEN = /(interieur|interior|orgel|organ|preekstoel|plattegrond|\bmap\b|kaart|grafzerk|poster|logo|schilderij|painting|tekening|drawing|luchtfoto|aerial|panorama|detail|klok\b|vitrine|binnen|doopvont|kansel|gewelf|vault|altar|altaar|zaal|hall interior|plafond)/i;
 export function analyseGevel(buf, opt = {}) {
   const img = decodeJpeg(buf);
   // verklein tot 120 breed
@@ -92,12 +93,18 @@ export function analyseGevel(buf, opt = {}) {
   }
   const cnt = new Array(K).fill(0); for (const l of lab) cnt[l]++;
   const order = [...Array(K).keys()].filter((k) => cnt[k]).sort((a, b) => cnt[b] - cnt[a]);
-  const main = order[0], share = cnt[main] / pts.length;
-  const second = order.find((k, i) => i > 0 && cnt[k] > pts.length * 0.12) ?? order[1] ?? main;
+  // een duidelijk warm gekleurd cluster (baksteen, zandsteen) gaat voor het grootste: dak, schaduw en straat trekken het gemiddelde anders naar grijs
+  const chroma = order.find((k) => { const [hh, ss, vv] = hsv(cen[k][0], cen[k][1], cen[k][2]); return cnt[k] >= pts.length * 0.2 && ss >= 0.2 && vv >= 0.25 && (hh < 50 || hh >= 330); });
+  const main = chroma !== undefined ? chroma : order[0], share = cnt[main] / pts.length;
+  const second = order.find((k) => k !== main && cnt[k] > pts.length * 0.12) ?? order.find((k) => k !== main) ?? main;
   const rgb = cen[main].map(Math.round), rgb2 = cen[second].map(Math.round);
   const mat = classifyMaterial(rgb);
   // betrouwbaarheid: veel gevel, een duidelijk hoofdcluster, geen overheersend dak/lucht; foto via de plaats (geo) zakt een niveau
-  let conf = frac < 0.40 || share < 0.30 ? 1 : frac >= 0.55 && share >= 0.42 ? 3 : 2;
+  let conf = frac < 0.30 || share < 0.28 ? 1 : frac >= 0.45 && share >= 0.40 ? 3 : 2;
+  // geen lucht in beeld: waarschijnlijk een binnenopname of een detail; een blauw hoofdcluster is water of lucht
+  let skyN = 0; for (let i = 0; i < N; i++) if (mask[i] === 1) skyN++;
+  const [mh, ms] = hsv(cen[main][0], cen[main][1], cen[main][2]);
+  if (skyN < N * 0.015 || (mh >= 185 && mh <= 265 && ms > 0.22) || (opt.title && BINNEN.test(opt.title))) conf = 1;
   if (opt.via === 'commons-geo' && conf > 1) conf--;
   return { rgb, rgb2, mat, conf, frac: +frac.toFixed(2), share: +share.toFixed(2), mask, w, h, px, gain };
 }
@@ -114,7 +121,7 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs')) {
     const f = path.join(CACHE, 'img', c.id + '.jpg');
     if (!fs.existsSync(f)) continue;
     try {
-      const a = analyseGevel(fs.readFileSync(f), { via: log[c.id] && log[c.id].via });
+      const a = analyseGevel(fs.readFileSync(f), { via: log[c.id] && log[c.id].via, title: log[c.id] && log[c.id].title });
       if (a.rgb) { res[c.id] = { rgb: a.rgb, rgb2: a.rgb2, mat: a.mat, conf: a.conf, frac: a.frac, share: a.share }; order.push(c.id); a.id = c.id; }
       else res[c.id] = { fout: 'te weinig gevel', conf: 0 };
     } catch (e) { res[c.id] = { fout: String(e.message).slice(0, 60), conf: 0 }; }
@@ -122,7 +129,7 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs')) {
   fs.writeFileSync(path.join(CACHE, 'kleur_foto.json'), JSON.stringify(res));
   // contactbladen: 12 per blad (4 x 3), cel 168 x 150: foto (168x112), daaronder hoofd- en bijkleur en het nummer
   const dir = path.join(CACHE, 'bladen'); fs.mkdirSync(dir, { recursive: true });
-  const ids = Object.keys(res); const index = [];
+  const ids = Object.keys(res).sort((a, b) => (res[a].conf || 0) - (res[b].conf || 0) || (a < b ? -1 : 1)); const index = []; // eerst de onzekere (1), dan 2, dan 3
   const sheets = Math.ceil(ids.length / 12);
   for (let b = 0; b < sheets; b++) {
     const CW = 168, CH = 150, W = CW * 4, Hh = CH * 3, out = new Uint8Array(W * Hh * 3).fill(40);

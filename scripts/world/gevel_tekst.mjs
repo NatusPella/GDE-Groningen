@@ -28,6 +28,7 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_tekst.mjs')) {
   const UA = 'GDE-Groningen-dev/1.0';
   const top = JSON.parse(fs.readFileSync(path.join(CACHE, 'top1000.json'), 'utf8'));
   const foto = fs.existsSync(path.join(CACHE, 'kleur_foto.json')) ? JSON.parse(fs.readFileSync(path.join(CACHE, 'kleur_foto.json'), 'utf8')) : {};
+  const over = fs.existsSync('game/data/gevelkleuren_overrides.json') ? JSON.parse(fs.readFileSync('game/data/gevelkleuren_overrides.json', 'utf8')) : {};
   const file = path.join(CACHE, 'tekst.json');
   const out = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,7 +44,7 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_tekst.mjs')) {
     return null;
   };
   // wie heeft (nog) geen bruikbare fotokleur (conf >= 2) en wel een Wikidata-item
-  const need = top.filter((c) => c.q && !(foto[c.id] && foto[c.id].conf >= 2) && !out[c.id]);
+  const need = top.filter((c) => c.q && (!(foto[c.id] && foto[c.id].conf >= 2) || (over[c.id] && over[c.id].verwerp)) && !out[c.id]);
   console.log('zonder fotokleur met item:', need.length);
   const titleOf = {};
   for (let i = 0; i < need.length; i += 50) {

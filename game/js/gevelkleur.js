@@ -71,3 +71,26 @@ export async function loadGevelkleuren(base) {
     return setGevelkleuren(await res.json());
   } catch (e) { return 0; }
 }
+
+// --- buurtprior (optioneel): de mediane gemeten gevel van een cel van 400 m (>= 3 gemeten gebouwen), als betere regionale kans dan de bandbreedtes ---
+let BUURT = null;
+export function setGevelBuurten(data) {
+  if (!data || data.v !== 1 || !Array.isArray(data.b)) { BUURT = null; return 0; }
+  const m = new Map();
+  for (const e of data.b) m.set(e[0] + ',' + e[1], { hex: e[2], mat: data.mat[e[3]], n: e[4] });
+  BUURT = { cel: data.cel || 400, m };
+  return data.b.length;
+}
+// { rgb, mat, n } van de cel op (x, y) of null
+export function buurtPrior(x, y) {
+  if (!BUURT || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const e = BUURT.m.get(Math.floor(x / BUURT.cel) + ',' + Math.floor(y / BUURT.cel));
+  return e ? { rgb: hexToRgb(e.hex), mat: e.mat, n: e.n } : null;
+}
+export async function loadGevelBuurten(base) {
+  try {
+    const res = await fetch(new URL('data/gevelkleuren_buurten.json', base || (typeof location !== 'undefined' ? location.href : 'file:///')).href);
+    if (!res.ok) return 0;
+    return setGevelBuurten(await res.json());
+  } catch (e) { return 0; }
+}

@@ -1,0 +1,3 @@
+{
+  "_uitleg": "Handmatig gecontroleerde correcties op de algoritmische gevelkleur (docs/GEVELKLEUR-BRONNEN.md). Sleutel: OSM-id. Velden: rgb, rgb2, mat, conf (1-3), bron (foto, foto-plaats, tekst, osm), notitie. Een override gaat voor elke andere bron."
+}

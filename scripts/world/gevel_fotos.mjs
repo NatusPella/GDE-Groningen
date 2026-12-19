@@ -1,13 +1,14 @@
 // Haalt per gebouw van de top 1000 (top_gebouwen.mjs) een miniatuur van Wikimedia Commons (ontwikkeling, buiten git, nooit door het spel).
 // Hervatbaar, hoogstens 1 verzoek per seconde, User-Agent 'GDE-Groningen-dev/1.0'. Alleen vrije licenties. Het bronlog (bestandstitel,
 // licentie, Commons-gebruikersnaam als handle) komt in <cache>/bronlog.json; geen echte namen, alleen de handle die Commons toont.
-//   node scripts/world/gevel_fotos.mjs --cache=<map> [--max=<n>]
+//   node scripts/world/gevel_fotos.mjs --cache=<map> [--max=<n>] [--img-only] [--reverse]
 import fs from 'fs';
 import path from 'path';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const CACHE = arg('cache', 'data/cache/gevelkleur');
 const MAX = Number(arg('max', 100000));
+const IMG_ONLY = process.argv.includes('--img-only'); // alleen de miniaturen halen van wat al in het log staat (log wordt niet herschreven)
 const UA = 'GDE-Groningen-dev/1.0';
 const API = 'https://commons.wikimedia.org/w/api.php';
 const IMG = path.join(CACHE, 'img');
@@ -15,7 +16,7 @@ fs.mkdirSync(IMG, { recursive: true });
 const top = JSON.parse(fs.readFileSync(path.join(CACHE, 'top1000.json'), 'utf8'));
 const logFile = path.join(CACHE, 'bronlog.json');
 const log = fs.existsSync(logFile) ? JSON.parse(fs.readFileSync(logFile, 'utf8')) : {};
-const save = () => fs.writeFileSync(logFile, JSON.stringify(log));
+const save = () => { if (!IMG_ONLY) fs.writeFileSync(logFile, JSON.stringify(log)); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let last = 0;
 async function get(url, bin) {
@@ -47,7 +48,7 @@ function usable(ii, title) {
 const IIP = 'prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=500&format=json&formatversion=2';
 
 // fase 1: de hoofdafbeelding (P18) van Wikidata, 50 titels per verzoek
-const todo = top.filter((c) => c.img && !log[c.id]);
+const todo = IMG_ONLY ? [] : top.filter((c) => c.img && !log[c.id]);
 for (let i = 0; i < todo.length; i += 40) {
   const part = todo.slice(i, i + 40);
   const titles = part.map((c) => 'File:' + c.img.replace(/_/g, ' '));
@@ -67,7 +68,7 @@ for (let i = 0; i < todo.length; i += 40) {
   console.log('p18', Math.min(i + 40, todo.length), '/', todo.length);
 }
 // fase 2: geosearch voor wat nog geen foto heeft (dichtstbijzijnde buitenopname)
-const geo = top.filter((c) => !log[c.id] && !log[c.id + '!']);
+const geo = IMG_ONLY ? [] : top.filter((c) => !log[c.id] && !log[c.id + '!']);
 let n = 0;
 for (const c of geo) {
   if (n++ >= MAX) break;
@@ -86,7 +87,7 @@ for (const c of geo) {
 save();
 // fase 3: de miniaturen
 let dl = 0;
-for (const c of top) {
+for (const c of process.argv.includes('--reverse') ? top.slice().reverse() : top) {
   const l = log[c.id];
   const f = path.join(IMG, c.id + '.jpg');
   if (!l || fs.existsSync(f)) continue;

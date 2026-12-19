@@ -12,7 +12,7 @@
 // dakkleuren in models3d_buildings.js): geen nieuwe materialen, geen extra draw calls. Kozijnen en deuren zijn vertexkleur en mogen vrij.
 import { eraOf, USE } from './buildingtype.js';
 import { positieId } from './positieid.js';
-import { landmarkKleur } from './gevelkleur.js';
+import { landmarkKleur, buurtPrior } from './gevelkleur.js';
 
 // --- hash: deterministisch per plek ----------------------------------------------------------------------------------------
 function hashStr(s) {
@@ -289,6 +289,9 @@ export function buildingProfile(b, cx, cy) {
     wall = { k, hex: tones[Math.floor(unit(blockKey, 1) * tones.length)] }; wallSrc = 'osm-materiaal';
   } else {
     const w = wallWeights(kind, style, region);
+    // de buurt: waar gemeten landmarkgevels in dezelfde cel van 400 m een materiaal laten zien, krijgt dat materiaal extra kans (alleen oude gevels)
+    const bp = w && (style === 'historisch' || style === 'vooroorlogs') && (HOME_KINDS.has(kind) || kind === 'winkelpand') ? buurtPrior(cx, cy) : null;
+    if (bp) { const bk = WALL_OF_MAT[bp.mat] || bp.mat; if (WALL_TONES[bk]) w[bk] = (w[bk] || 0) + 0.3; }
     if (w) { const k = pickWeighted(w, unit(blockKey, 1)), tones = WALL_TONES[k]; wall = { k, hex: tones[Math.floor(unit(blockKey, 2) * tones.length)] }; }
     else wallSrc = 'generator';
   }

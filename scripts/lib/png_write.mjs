@@ -24,6 +24,6 @@ export function drawNumber(rgb, W, x, y, n, scale, col, bg) {
   for (let k = 0; k < s.length; k++) {
     const pat = DIGITS[s[k]];
     for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (pat[j * 3 + i] === '1')
-      for (let a = 0; a < scale; a++) for (let b = 0; b < scale; b++) { const o = ((y + scale / 2 + j * scale + a) * W + x + scale / 2 + (k * 4 + i) * scale + b) * 3; rgb[o] = col[0]; rgb[o + 1] = col[1]; rgb[o + 2] = col[2]; }
+      for (let a = 0; a < scale; a++) for (let b = 0; b < scale; b++) { const o = ((y + (scale >> 1) + j * scale + a) * W + x + (scale >> 1) + (k * 4 + i) * scale + b) * 3; rgb[o] = col[0]; rgb[o + 1] = col[1]; rgb[o + 2] = col[2]; }
   }
 }
