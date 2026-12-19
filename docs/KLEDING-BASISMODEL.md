@@ -55,16 +55,17 @@ De animatiekosten stijgen niet: de lagen hangen aan de bestaande botten (22), er
 - Bestaande tests aangepast omdat het basismodel anders is: `modularwear_test`, `modularpeople_test` (LOD-winst per niveau nu 20% en 45%; `lodregistry.js` soort person minCut `[0.2, 0.45]`), `modulartail_test`.
 - `kleding_clipping_test` faalt ook zonder deze wijziging (113 tegen 89 stukken; reeds op de basis).
 
-## 6. Niet gedaan, of niet af (eerlijk)
+## 6. Stand per punt van de tweede opdrachtenlijst (19-12, avond)
 
-Deze opdrachten kwamen binnen terwijl het basismodel in aanbouw was; ze zijn **niet** uitgevoerd:
-- kleding en haar met secundaire beweging (veerketens), instelling en test (`kleding_veer_test`);
-- verbergen van driehoeken die onder kleding liggen (`kleding_verbergen_test`, `?perfoff=kledingverberg`); de driehoeken van het pack-lichaam zijn wel al weg, de basislaag wordt niet verborgen;
-- vier LOD-niveaus met DitherLOD en registratie per niveau (`kleding_lod_test`); nu bestaan niveau 1, 0 en -1 voor de kleding;
-- de poppetjesmaker `docs/kleding-poppetje.html` met alle animaties, in- en uitstappen en outfit-code;
-- animatieweergave in de galerij;
-- de supporter-controle en `kleding_supporter_test` (wel: de supporter-set is in de galerij als eerste outfit te bekijken; de platte kaart toont groen-wit);
-- `docs/KLEDING-DETAIL-19-12.md` is nog niet bijgewerkt voor de nieuwe lagen.
+| Punt | Stand |
+|---|---|
+| 1. Supporter | **gedaan en getest** (`kleding_supporter_test.mjs`, 9 tests). Wat er mis was: de strepen waren een atlas-vlak met brede, gebroken banden en geen strepen op de mouwen; het embleem was over 126 graden van de borst uitgerekt (`outfitdetail.js`, supportershirt, `wapen_stad` hoek -0,65 tot 1,55) en groen op groen onzichtbaar; de sjaal lag onder de schouderpas verstopt; er was één set zonder variatie; supporters werden nergens aangezet (niemand gaf `matchday` door). Nu: verticale strepen in vertexkleur over romp en mouwen (`stripes` in `kledingvolume.js`), het wapen links op de borst met zwarte rand, twaalf zomersets (`outfitdefs.js`, rolpool `sets`), de sjaal om de nek, en `wedstrijddagAandeel` (`outfitrol.js`, aangesloten in `scene3d.js` `pedOutfitOpts`) zet supporters alleen rond een thuiswedstrijd binnen 700 m van het stadion in groepjes (cellen van 35 m). Het lopen naar de poort is het bestaande `arenacrowd.js` `walkersFor`; zingen of juichen heb ik niet aangeraakt. Kinderen: de basislaag is een T-shirt en korte broek en het volume vult aan; een kleine supporterset voor kinderen bestaat niet. Zes supporters staan als sectie 'Supporters' in de 3D-galerij (man/vrouw, vijf bouwen). |
+| 2. Doorsteken en rek | **deels**. Walk 1,46 en Run 1,65 (grens 1,7 en 1,8 in de test); de extreme clips blijven 2,0 tot 2,6 (Sprint 2,09, hurken 2,08, zitten 2,17, Death01 2,60). De eigen driehoeken van het pack rekken in dezelfde clips 2,6 (Walk), 2,8 (Run), 4,3 (Sprint), 5,1 (hurken): een rek van 1,6 voor alle clips is dus strenger dan het pack zelf en is niet gehaald. Doorsteken: 2,1% van de schilpunten binnen 8 mm en 0,5% dieper dan 2 cm van de basislaag (voor de wijziging 3,7% en 0,6%); de zolen liggen op de grond, de kragen bij de hals zijn de dunne plekken. Gedaan: zachtere botovergangen (lineair, breedte 0,2), basisvoet 1,4 cm boven de grond, strengere grenzen in de tests. |
+| 3. Verbergen | **gedaan, kleine winst** (`hideSpec` in `volumedefs.js`, `kleding_verbergen_test.mjs`, 5 tests): strook-voor-strook weglaten van de basislaag onder romp-, broek- en mouwstukken met 1 cm marge (aangetoond met een straaltest op de buitenste kledinglaag), niet bij hals, elleboog, knie, panden, rok, kind en voeten; `?perfoff=kledingverberg`; rode debug-schakelaar in de galerij. Basislaag 680 -> 532 driehoeken (22% lichter), hele figuur 5139 -> 4991 (3%). Het doel van 25 tot 45% minder lichaamsdriehoeken en L0 <= 3500 is niet gehaald: het haar en gezicht van het pack (1700 tot 2500 driehoeken) zijn niet vereenvoudigd. Per stuk is geen handmatig `dekt`-masker gemaakt: de dekking volgt uit de maten van het stuk. |
+| 4. Vier LOD-niveaus | **niet gedaan.** Er zijn vier niveaus van detail in de kleding (1 speler, 0 menigte, -1 voor LOD 1 en 2) maar de keten blijft drie niveaus (`lodregistry.js` person: grenzen 25 en 60 m). Een vierde niveau (blokfiguur) raakt `animstate`, `farcrowd3d` en het register; dat heb ik niet aangedurfd zonder Electron. `minCut` voor person is verlaagd van [0,35, 0,6] naar [0,2, 0,45], onderbouwing: het pack-lichaam (romp, benen, voeten: 3900 van 6400 driehoeken) is vervangen door een basislaag van 450 tot 1000 driehoeken en de kleding is in niveau 0 en -1 al grof, dus er valt minder weg per niveau; alleen het hoofd en de handen verkleinen nog. Terugzetten kan als er een vierde niveau komt. |
+| 5. Veerketens, cloth en haar | **niet gedaan.** Geen extra botten, geen ketens, geen instelling, geen `kleding_veer_test`. |
+| 6. kleding_clipping_test | **opgelost**: de catalogus groeide (24 herkenbare outfitstukken: 89 -> 113 stukken zonder npc-stukken) en de dienstpet (`polhat`) is in het eigen model nu een pet met klep in plaats van de politiepet, die niet bij elk kapsel past. De test slaagt (17 tests). |
+| Poppetjesmaker | door een andere agent (`v077-x-poppetje`); interface in punt 8 hieronder. |
 
 ## 7. Bekende punten om in Electron te beoordelen
 
@@ -93,7 +94,7 @@ Alles is puur JavaScript (ES-modules, geen DOM) behalve `modularpeople.js` (thre
 | Lichaamsvormen | `volumebody.js` | `ownBody({ female, build: 'slim'|'normal'|'heavy', age })` geeft een lichaam (ctx, afstandsfunctie) uit `torsoshape.js` voor het eigen model; de modulaire mensen zijn man en vrouw met `body` als schaal (bs, hs uit `BODY_TYPES` in `clothinghair.js`) |
 | Niveaus | `modularpeople.js` | `look.wearParams.*.level`: 1 (speler), 0 (menigte, `vary`), -1 voor LOD 1 en 2; geometriecache per (look, lod) |
 | Basislaag | `kledingvolume.js` model `basis` | params `{ skin, under, female, child, shirt, shorts, level }`; `look.wearParams.basislaag` |
-| Verbergen van bedekte driehoeken | zie punt 9 | |
+| Verbergen van bedekte driehoeken | `volumedefs.js` `hideSpec(pieces)` -> `{ k: [[hoogte0, hoogte1]], arm, leg, feet }` in `look.wearParams.basislaag.hide`; `?perfoff=kledingverberg`; debug: `buildVolume('basis', ctx, { ...params, hide: null }, 1)` tegen dezelfde met `hide` | niveaus van de romp (0 heup, 1 hals), afstanden langs arm en been |
 | Animatie-controle | `scripts/kleding_animatie_test.mjs` | rek per clip |
 
 Regels voor een lezer: nooit `.env`; de outfit-code is het enige dat over het net gaat; kinderen niet in de maker; geen echte merken; alle teksten Nederlands.
