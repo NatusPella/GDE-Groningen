@@ -110,6 +110,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [PERF-AUDIT-FIXES-13-12.md](<PERF-AUDIT-FIXES-13-12.md>) | Naslag. Prestatie-audit 13-12 (golf 3, p27): reparaties, de tellingen en de ruis van de Electron-meting. |
 | [INBREKEN.md](<INBREKEN.md>) | Ontwerp en naslag. Inbreken in woningen (#1401, ADR 0068): een woning op slot openen met een lockpickbalkje, de regels en de koppeling met interieurs. |
 | [MERGE-NOTITIES-13-12.md](<MERGE-NOTITIES-13-12.md>) | Naslag. Wat de merge-agent bij het samenvoegen van de squadbranches in integratie-0.73 besloot of liet staan (13-12). |
+| [MERGELOG-19-12.md](<MERGELOG-19-12.md>) | Naslag. De tweede merge-ronde van v077 in integratie-0.74 (19-12): keuze per conflictbestand, wat na de merges rood werd en hoe het is opgelost, aandachtspunten voor de derde ronde. |
 | [MUZIEKBRIEF-AKTE4-C19.md](<MUZIEKBRIEF-AKTE4-C19.md>) | Muziekaanvraag C19 voor de eigenaar: de Elf Bruggen, één maat, elf slagen (akte 4, M17, #1128). |
 | [golf3-p31-STAND.md](<golf3-p31-STAND.md>) | Overdracht. Stand van de CI-triage van de rode Tests-run op ci/integratie (pakket 31): wat gerepareerd is en wat nog rood staat. |
 | [golf12-samen-a-STAND.md](<golf12-samen-a-STAND.md>) | Overdracht. Stand van golf 12, samen-a: Samen spelen, niets alleen voor de host (14-12). |
