@@ -89,3 +89,21 @@ export async function laadSpelobjecten(dir, bbox, { lagen = ['index.json', 'inde
   const marge = 30;
   return { objs: uniek.filter((o) => o.x >= bbox[0] - marge && o.x <= bbox[2] + marge && o.y >= bbox[1] - marge && o.y <= bbox[3] + marge), tegels };
 }
+
+// De bruggen en viaducten van de wereld (ROADS-rijen met bridge): het midden van elk stuk in RD, ontdubbeld op ~60 m. Voor de beeldsteekproef.
+export function bruggenUitWereld(dir, bbox, { lagen = ['index.json', 'index-provincie.json'] } = {}) {
+  const wx0 = bbox[0] - RD_ORIGIN_X, wx1 = bbox[2] - RD_ORIGIN_X, wy0 = RD_ORIGIN_Y - bbox[3], wy1 = RD_ORIGIN_Y - bbox[1];
+  const T = new Tegels(dir, lagen), out = [];
+  for (let i = tileIndexX(wx0); i <= tileIndexX(wx1); i++) for (let j = tileIndexY(wy0); j <= tileIndexY(wy1); j++) {
+    for (const r of T.tegel(i, j)[SECTION.ROADS] || []) {
+      if (!r.bridge || !r.pts || r.pts.length < 2 || r.cat === 'foot') continue;
+      const m = r.pts[r.pts.length >> 1];
+      const [x, y] = worldToRd(m[0], m[1]);
+      if (x < bbox[0] || x > bbox[2] || y < bbox[1] || y > bbox[3]) continue;
+      if (out.some((o) => Math.hypot(o.x - x, o.y - y) < 60)) continue;
+      out.push({ x, y, naam: r.name || '' });
+    }
+  }
+  T.sluit();
+  return out.sort((a, b) => a.x - b.x || a.y - b.y);
+}

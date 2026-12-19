@@ -8,6 +8,6 @@ export const GEBIEDEN = {
   dorp: { nl: 'Winsum (dorp)', bbox: [6.505, 53.325, 6.530, 53.337], soort: 'dorp' },
   platteland: { nl: 'Platteland ten oosten van de stad', bbox: [6.700, 53.300, 6.730, 53.315], soort: 'platteland' },
   ring: { nl: 'Zuidelijke ringweg (A7)', bbox: [6.520, 53.188, 6.580, 53.200], soort: 'ring' },
-  kust: { nl: 'Lauwersoog (kust)', bbox: [6.185, 53.360, 6.215, 53.375], soort: 'kust' },
+  kust: { nl: 'Lauwersoog (kust)', bbox: [6.190, 53.395, 6.215, 53.410], soort: 'kust' },
 };
 export const PROVINCIE = [6.15, 52.90, 7.25, 53.50];

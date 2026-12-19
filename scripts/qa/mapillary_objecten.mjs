@@ -62,11 +62,11 @@ const WGS = (x, y) => { const [la, lo] = rdToWgs(x, y); return la.toFixed(5) + '
 function voorstellen(res) {
   const v = [];
   const som = {};
-  for (const g of res) for (const [id, k] of Object.entries(g.perKlas)) { const t = som[id] || (som[id] = { echt: 0, spel: 0, nl: k.nl, meetbaar: k.meetbaar, gemist: 0, gedekt: 0, extra: 0 }); t.echt += k.echt; t.spel += k.spel; t.noot = k.noot; t.gemist += k.nGemist; t.extra += k.nExtra; }
+  for (const g of res) for (const [id, k] of Object.entries(g.perKlas)) { const t = som[id] || (som[id] = { echt: 0, spel: 0, nl: k.nl, meetbaar: k.meetbaar, gemist: 0, gedekt: 0, extra: 0 }); t.echt += k.echt; t.spel += k.spel; t.noot = k.noot; t.geenBron = k.geenBron; t.gemist += k.nGemist; t.extra += k.nExtra; }
   for (const [id, t] of Object.entries(som)) {
     if (!t.meetbaar && t.echt >= 20) v.push(`**${t.nl}**: ${t.echt} echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).`);
-    else if (t.meetbaar && t.echt >= 15 && t.gemist / t.echt > 0.6) v.push(`**${t.nl}**: ${t.gemist} van ${t.echt} echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.${t.noot ? " Let op: " + t.noot + "." : ""}`);
-    if (t.meetbaar && t.spel >= 15 && t.extra / t.spel > 0.5) v.push(`**${t.nl}**: ${t.extra} van ${t.spel} spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).`);
+    else if (t.meetbaar && !t.geenBron && t.echt >= 15 && t.gemist / t.echt > 0.6) v.push(`**${t.nl}**: ${t.gemist} van ${t.echt} echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.${t.noot ? " Let op: " + t.noot + "." : ""}`);
+    if (t.meetbaar && !t.geenBron && t.spel >= 15 && t.extra / t.spel > 0.5) v.push(`**${t.nl}**: ${t.extra} van ${t.spel} spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).`);
   }
   for (const g of res) if (g.totaalReal < 100) v.push(`**${g.nl}**: slechts ${g.totaalReal} Mapillary-objecten; de dekking van Mapillary is hier te dun voor een oordeel (een ander vak kiezen of de beeldmeting gebruiken).`);
   if (!v.length) v.push('Geen automatische voorstellen: alle meetbare klassen halen de drempels.');
@@ -76,9 +76,9 @@ function voorstellen(res) {
 export function maakRapport(res, { titel = 'Mapillary-wereldcontrole: objecten (19-12)', datum = '' } = {}) {
   const klassen = KLASSEN.filter((k) => res.some((g) => g.perKlas[k.id] && (g.perKlas[k.id].echt || g.perKlas[k.id].spel)));
   let md = `# ${titel}\n\nBron: ${BRON}. Vergeleken met de objecten van de gebouwde wereld (straatmeubilair uit de tegels). Straal ${6} m.${datum ? ' Gemeten: ' + datum + '.' : ''}\n\n`;
-  md += `Dekking = deel van de echte objecten met een spelobject binnen 6 m. Precisie = deel van de spelobjecten met een echt object binnen 6 m. **Precisie (waarneembaar)** telt alleen spelobjecten waar Mapillary binnen 40 m iets heeft gezien: Mapillary legt alleen straten vast, dus een bank op een binnenplaats mag ontbreken.\n\n`;
+  md += `Legenda: *ontbreekt (N)* = de wereld heeft geen spelklasse voor N echte objecten; *geen bron (N)* = Mapillary levert die klasse niet, het spel heeft N objecten.\n\nDekking = deel van de echte objecten met een spelobject binnen 6 m. Precisie = deel van de spelobjecten met een echt object binnen 6 m. **Precisie (waarneembaar)** telt alleen spelobjecten waar Mapillary binnen 40 m iets heeft gezien: Mapillary legt alleen straten vast, dus een bank op een binnenplaats mag ontbreken.\n\n`;
   md += `## Overzicht: dekking per klasse en gebied\n\n| Klasse | ${res.map((g) => esc(g.nl)).join(' | ')} |\n|---|${res.map(() => '---:').join('|')}|\n`;
-  for (const k of klassen) md += `| ${k.nl} | ${res.map((g) => { const c = g.perKlas[k.id]; return !c ? '-' : c.geenBron ? `geen Mapillary-klasse (spel ${c.spel})` : c.meetbaar ? `${pctTekst(c.dekking)} (${c.echt})` : `geen spelklasse (${c.echt})`; }).join(' | ')} |\n`;
+  for (const k of klassen) md += `| ${k.nl} | ${res.map((g) => { const c = g.perKlas[k.id]; return !c ? '-' : c.geenBron ? `geen bron (spel ${c.spel})` : c.meetbaar ? `${pctTekst(c.dekking)} (${c.echt})` : `ontbreekt (${c.echt})`; }).join(' | ')} |\n`;
   for (const g of res) {
     md += `\n## ${g.nl}\n\nMapillary-objecten (alle klassen, recent): ${g.totaalReal}; spelobjecten in het vak: ${g.totaalGame}. Niet ingedeeld: ${g.onbekend}.\n\n| Klasse | Echt | Spel | Dekking | Precisie | Precisie (waarneembaar) | Mediaan fout (m) | P90 (m) |\n|---|---:|---:|---:|---:|---:|---:|---:|\n`;
     for (const k of klassen) { const c = g.perKlas[k.id]; if (!c || (!c.echt && !c.spel)) continue; md += `| ${c.nl} | ${c.echt} | ${c.meetbaar ? c.spel : '-'} | ${pctTekst(c.dekking)} | ${pctTekst(c.precisie)} | ${pctTekst(c.precisieWaarneembaar)} | ${c.mediaanFout ?? '-'} | ${c.p90Fout ?? '-'} |\n`; }
@@ -102,7 +102,7 @@ export function maakHtml(res, opts = {}) {
   const cel = (v, drempel) => `<td class="${v === null || v === undefined ? '' : v >= drempel ? 'goed' : 'slecht'}">${pctTekst(v)}</td>`;
   let b = `<p>Vergelijking van ${res.length} gebied(en): echte objecten uit de Mapillary-kaartdata (herkend in straatbeelden) tegen de objecten van het spel. Straal 6 m. Blauwe ring = echt, oranje vlak = spel, rood kruis = het onderwerp van het kaartje.</p>`;
   b += `<h2>Overzicht: dekking per klasse</h2>${feedback('overzicht', 'Overzicht dekking')}<table><tr><th>Klasse</th>${res.map((g) => `<th>${esc(g.nl)}</th>`).join('')}</tr>`;
-  for (const k of klassen) b += `<tr><td>${k.nl}</td>${res.map((g) => { const c = g.perKlas[k.id]; return !c ? '<td>-</td>' : c.geenBron ? `<td class="noot">geen Mapillary-klasse (spel ${c.spel})</td>` : c.meetbaar ? cel(c.dekking, 0.6).replace('</td>', ` <small>(${c.echt})</small></td>`) : `<td class="noot">geen spelklasse (${c.echt})</td>`; }).join('')}</tr>`;
+  for (const k of klassen) b += `<tr><td>${k.nl}</td>${res.map((g) => { const c = g.perKlas[k.id]; return !c ? '<td>-</td>' : c.geenBron ? `<td class="noot">geen bron (spel ${c.spel})</td>` : c.meetbaar ? cel(c.dekking, 0.6).replace('</td>', ` <small>(${c.echt})</small></td>`) : `<td class="noot">ontbreekt (${c.echt})</td>`; }).join('')}</tr>`;
   b += '</table>';
   for (const g of res) {
     b += `<h2>${esc(g.nl)}</h2>${feedback('gebied-' + g.naam, g.nl)}<p>Echt: ${g.totaalReal}; spel: ${g.totaalGame}; niet ingedeeld: ${g.onbekend}.</p><table><tr><th>Klasse</th><th>Echt</th><th>Spel</th><th>Dekking</th><th>Precisie</th><th>Precisie (waarneembaar)</th><th>Mediaan (m)</th><th>P90 (m)</th></tr>`;
