@@ -2387,7 +2387,9 @@
     "venuelife",
     "trafficrhythm",
     "multiplayerdressing",
-    "streekat"
+    "streekat",
+    "ambience*",
+    "concertlight*"
    ],
    "eigenaar": "wereld",
    "gast": "Herkenning, radionieuws en buurtkrantje rekent de gast zelf uit zijn eigen verhaal (livingworld in coopgastlokaal.js, ballon boven de voetgangers van de gastheer). De stadsdressing van de gastheer (posters, borden, kraam, bloembakken, buurtfeest) krijgt hij als bitmasker in het EXTRA-bericht (MISC_DRESSING, multiplayerdressing.js) en bouwt hij zelf op dezelfde plekken (citydressing3d.js in coopgastlokaal.js), ook na later aansluiten. Verkeer, voetgangers (ook de dichtheid van dorp en platteland) en groepjes bij zaken ziet hij via de snapshot; de klok volgt hij via speelklok.",
@@ -2401,7 +2403,9 @@
     "scripts/trafficrhythm_test.mjs",
     "scripts/multiplayerdressing_test.mjs",
     "scripts/streekat_test.mjs",
-    "scripts/milking_test.mjs"
+    "scripts/milking_test.mjs",
+    "scripts/ambience_test.mjs",
+    "scripts/ambience_world_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

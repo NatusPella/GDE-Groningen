@@ -183,7 +183,7 @@ function initProtos() {
     table: buildTable(),
     chairs: [0x2f4a3a, 0x6b2a24, 0x23324a].map(buildChair),
     parasols: [0xe6e1d6, 0x8f2f2a, 0x2f5a3f, 0xc99a3a].map(buildParasol),
-    stalls: [0x8f2f2a, 0x2f5a3f, 0x23428a, 0xc99a3a].map((c, i) => buildStall(c, 17 + i * 31, i)),   // groente, kaas, vis, bloemen
+    stalls: [0x8f2f2a, 0x2f5a3f, 0x23428a, 0xc99a3a, 0x8f2f2a, 0x8f2f2a].map((c, i) => buildStall(c, 17 + i * 31, i)),   // groente, kaas, vis, bloemen, worst, ontbijtkoek (v077: de laatste twee met rood-wit gestreepte luifel)
     sunkenBike: buildSunkenBike(),
     vangrail: buildGuardrail(),
     hek: buildFenceSection(),

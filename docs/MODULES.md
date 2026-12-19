@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2371 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2376 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -48,6 +48,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | akte2_plan.js | 160 | AAA-upgrade van akte 2 (AAA-upgradeplan, M07 tot M11 en de bietencampagne A1): de pure plannen. |
 | akte34_beats.js | 355 | AAA-upgrade van akte 3 en 4, tweede laag (docs/MISSIE-AAA-AKTE3-4.md): wat missions_akte3.js en missions_akte45.js nog niet hadden. |
 | altmarker.js | 74 | Hoogtemarkering voor ringen en waypoints in de lucht (vliegtuig, heli, ballonjacht; eigenaar 29-11: "de hoogte is niet duidelijk"). |
+| ambience3d.js | 411 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
+| ambiencedata.js | 208 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
+| ambiencemodels.js | 406 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
+| ambienceplan.js | 354 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
 | ambientaircraft.js | 473 | Ambient luchtverkeer (29-11): kleine propellerkisten en een enkel regionaal toestel bij Groningen Airport Eelde (taxi, start, rondje, nadering, landing, uitr... |
 | ambientaircraft3d.js | 107 | Ambient luchtverkeer, de THREE-kant (29-11): de modellen van de bestaande vliegtuigen (plane3d.js) in andere kleurstellingen en maten, het gestel (planegear.... |
 | ambientaircraftrun.js | 81 | Ambient luchtverkeer aan de wereld (29-11): de lijm tussen de pure planner (ambientaircraft.js) en het spel. |
@@ -360,6 +364,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | companionboard.js | 78 | Route and rules for the companion boarding a vehicle: walk to the passenger door AROUND the body (never through it), brake, open the door, then sit. |
 | compileplanner.js | 61 | Planner voor shadercompilaties (#1046): verdeelt het voorcompileren van de scène in porties met een tijdbudget, zodat het laadscherm tussen twee porties kan ... |
 | compiletarget.js | 9 | Which scene renderer.compile(obj, camera, target) takes its lights from. |
+| concertlight3d.js | 112 | Concertlicht (v077, docs/SFEER-ONTWERP.md): een rig van volumetrische lichtkegels, kleurwisselende spots en rookwaas voor een podium (het podium van het Open... |
 | containerplan.js | 231 | De plek van het containerlabyrint (M13) in de Eemshaven (#928, #1035). |
 | containerterminal.js | 174 | De containerterminal van M13 in de Eemshaven (#928, #1328), als echte rekwisieten in de wereld: de missie stuurde je naar container 4471, maar op die plek st... |
 | contexthints.js | 104 | Contextual hints (#201): the first time in a vehicle kind or a minigame, one short text card, each once per device (gde-hints-gezien). |
@@ -499,7 +504,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | dagstaatbed.js | 47 | #1683 (vervolg van #1623): de dagstaat bij het bed en het safehouse als spaardoel. |
 | dagwissel.js | 11 | Eén definitie van "er gaat een nacht voorbij" (#1647): kalender (calendarday.js), voetbalagenda, kasboek (finance.js) en meubels (furniture.js) telden een ni... |
 | dailyrhythm.js | 233 | Dagritmes van de stad (#1314, epic Levende stad): waar een voetganger naartoe loopt hangt af van het uur en de dag. |
-| daynight.js | 132 | the sun and the night live in sunrules.js (one definition of night, #107); the summer daylight cycle (#946) lives in the same solar hours |
+| daynight.js | 133 | the sun and the night live in sunrules.js (one definition of night, #107); the summer daylight cycle (#946) lives in the same solar hours |
 | dayroutine.js | 263 | Gewone dagen en flashbacks (#1370, bijbel 03 fase 2): het zuivere datamodel (geen DOM, geen wereld, geen THREE): scripts/dayroutine_test.mjs loopt het in node. |
 | deck.js | 25 | The Steam Deck profile (#64): a 1280x800 handheld played with the controller or the touchscreen, no keyboard. |
 | deckterrain.js | 93 | The terrain a bridge or tunnel is measured from (#78, ?terrain). |
@@ -575,7 +580,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | etalage3d.js | 85 | De etalageruit die breekt, het beeld en de props (golf10, pakket 4; regels en vormen: etalage.js). |
 | eten.js | 115 | Eten (#502): de voorraad die je bij je hebt. |
 | evenementen.js | 274 | Zomerevenementen (#203): een agenda per plaats met kermis, markt, optocht, vuurwerk, concert en wielerronde. |
-| evenementen3d.js | 101 | Props en menigte van de lopende evenementen (#203): lage-poly kramen, parasols, hekken, podium, draaimolen en vlaggetjes rond het midden, en een menigte van ... |
+| evenementen3d.js | 102 | Props en menigte van de lopende evenementen (#203): lage-poly kramen, parasols, hekken, podium, draaimolen en vlaggetjes rond het midden, en een menigte van ... |
 | evenementenact.js | 64 | Evenementen (#203) als activiteit voor de kaarten en de spotcheck: een marker op de plek van elk evenement van vandaag. |
 | evenementenlive.js | 147 | Evenementen in de wereld (#203): de agenda van evenementen.js aan de spelwereld gehangen. |
 | evenementtaken.js | 42 | Gezamenlijke evenementen (#1379, bijbel 28-11 deel 2 §6): Oogstfeest, Waddenbeker, Dag van de Vaart, Zomerkermis en de Bietencampagne geven elke loopbaan die... |
@@ -1084,7 +1089,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
-| marketprops.js | 128 | De props van de Grote Markt en andere pleinen (29-11, eigenaarsmelding: "random dingen die veel te low poly zijn"): het terrasstel (bistrostoel, ronde tafel,... |
+| marketprops.js | 158 | De props van de Grote Markt en andere pleinen (29-11, eigenaarsmelding: "random dingen die veel te low poly zijn"): het terrasstel (bistrostoel, ronde tafel,... |
 | marktfiets.js | 116 | "Fietsroute, stapvoets" signs at the entrances of the bike route over the Grote Markt (rules and the painted lanes: roadaccess.js, roadsurface.js). |
 | marktgebouwen.js | 970 | The buildings round the Grote Markt and the Vismarkt (docs/markt-gebouwen.md). |
 | medalrules.js | 134 | Medailles (#672): één uitleg en één rekenregel voor wat een medaille oplevert, zodat missies, vliegschool, postgame en de losse activiteiten hetzelfde verhaa... |
@@ -1624,7 +1629,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 143 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4493 | - |
+| scene3d.js | 4496 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/cull3d.js | 230 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
