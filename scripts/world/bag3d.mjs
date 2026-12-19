@@ -143,3 +143,26 @@ export function bagMatcher(records) {
   match.stats = stats;
   return match;
 }
+
+// The roof colour of the aerial photo (fetch_dakkleur.mjs, #1504): (pts) => dk (the class of buildingprofile.js ROOF_COLOURS) | 0 for a
+// building outline whose centre lies within 1.5 m of a measured one with an area within 25 %. Without the file: always 0.
+export const DAKKLEUR_FILE = path.join(ROOT, 'data/world/dakkleur.json.gz');
+export function dakkleurMatcher(file = DAKKLEUR_FILE) {
+  if (!file || !fs.existsSync(file)) return () => 0;
+  const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+  const grid = new Map(), C = 4;
+  for (const r of d.rows) { const x = r[0] / 10, y = r[1] / 10, k = `${Math.floor(x / C)},${Math.floor(y / C)}`; (grid.get(k) || grid.set(k, []).get(k)).push([x, y, r[2], r[3]]); }
+  return (pts) => {
+    let cx = 0, cy = 0;
+    for (const p of pts) { cx += p[0] / pts.length; cy += p[1] / pts.length; }
+    const a = polyArea(pts) || 1;
+    let best = 0, bd = 1.5;
+    for (let i = Math.floor((cx - 2) / C); i <= Math.floor((cx + 2) / C); i++) for (let j = Math.floor((cy - 2) / C); j <= Math.floor((cy + 2) / C); j++) {
+      for (const r of grid.get(`${i},${j}`) || []) {
+        const dd = Math.hypot(r[0] - cx, r[1] - cy), ratio = r[2] / a;
+        if (dd <= bd && ratio >= 0.75 && ratio <= 1.34) { bd = dd; best = r[3]; }
+      }
+    }
+    return best;
+  };
+}

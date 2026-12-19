@@ -30,7 +30,7 @@ import { encodeRoadNet } from '../../game/js/roadgraph.js';
 import { Raster, paint, writePyramid, FINE_M } from './province_map.mjs';
 import { bakeCityRoutes, railLines } from './cityroutes.mjs';
 import { collectFarNodes, finishFarProps } from './farprops.mjs';
-import { loadProvinceBag, bagMatcher, monumentMatcher } from './bag3d.mjs';
+import { loadProvinceBag, bagMatcher, monumentMatcher, dakkleurMatcher } from './bag3d.mjs';
 import { refineByNeighbours } from '../../game/js/buildingtype.js';
 import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
@@ -442,7 +442,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const urbanAt = urbanFromGrid(prov.urban);
   // 3D BAG heights and roofs (bag3d.mjs): the same OSM buildings, measured where the BAG has them
   const bag3d = bag.length ? bagMatcher(bag) : null;
-  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), signs: true };
+  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), dakkleur: dakkleurMatcher(), signs: true };
   // tiles per pack
   const byPack = new Map();
   const city = [];

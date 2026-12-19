@@ -153,7 +153,7 @@ export function useClassOfBag(ug, vo) {
 export const STYLES = ['onbekend', 'historisch', 'vooroorlogs', 'wederopbouw', 'jaren70', 'nieuwbouw'];
 // de stijl: de bouwperiode, met systeembouw voor flats en hoogbouw uit 1960-1985
 export function styleOf(b, kind = kindOf(b)) {
-  if (b.mon) return 'historisch';
+  if (b.mon || (b.her && (Number(b.year) || 0) < 1945)) return 'historisch';
   const y = Number(b.year) || 0, era = eraOf(y);
   if (FLAT_KINDS.has(kind) && y >= 1960 && y < 1986) return 'systeembouw';
   return STYLES[era];
