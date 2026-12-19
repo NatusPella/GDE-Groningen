@@ -12,7 +12,7 @@ function* hall(B, P, { floors, stage, cols }) {
   const win = { w: 1.4, h: 3.0 * k, sillH: 1.0, kind: 'round', floors, pitch: 3.6, margin: 1.5, stone: HC.whiteStone, color: HC.whiteStone, group: G_PLAIN };
   const bodyZ0 = stage ? -hz + P.wid * 0.42 : -hz;
   const sides = yield* rectBoxSteps(B, -hx, hx, bodyZ0, hz, 0, eave, { N: win, S: win, W: { ...win, cols }, E: { ...win, cols } }, { plinth: 1.2, stone: HC.sandstone, color: HC.whiteStone, group: G_PLAIN });
-  for (const key of ['N', 'S']) { const f = sides[key].F; band(B, f, 0, f.len, eave / 2 - 0.1, eave / 2 + 0.1, 0.12, HC.sandstone); cornice(B, f, 0, f.len, eave, { h: 0.9, d: 0.8, color: HC.whiteStone }); balustrade(B, { ...f, o: [f.o[0], f.o[1] + 0.9, f.o[2]] }, 0.5, f.len - 0.5, eave + 0.3, { h: 0.9, depth: 0.3, d: 0.5, color: HC.whiteStone }); }
+  for (const key of ['N', 'S']) { yield; const f = sides[key].F; band(B, f, 0, f.len, eave / 2 - 0.1, eave / 2 + 0.1, 0.12, HC.sandstone); cornice(B, f, 0, f.len, eave, { h: 0.9, d: 0.8, color: HC.whiteStone }); balustrade(B, { ...f, o: [f.o[0], f.o[1] + 0.9, f.o[2]] }, 0.5, f.len - 0.5, eave + 0.3, { h: 0.9, depth: 0.3, d: 0.5, color: HC.whiteStone }); }
   yield;
   const f = sides.S.F, cx = f.len / 2, ph = 8.6 * k, span = Math.min(10, f.len * 0.4);
   for (let i = 0; i < 6; i++) { const a = cx - span / 2 + (i / 5) * span; column(B, f.o[0] + f.u[0] * a + f.n[0] * 1.4, f.o[2] + f.u[2] * a + f.n[2] * 1.4, 0.42, 1.2, ph, HC.whiteStone); }

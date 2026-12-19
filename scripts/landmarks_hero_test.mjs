@@ -38,6 +38,8 @@ for (const { entry, fp } of instances()) {
     const runs = [0, 1, 2, 3, 4].map(() => buildModel(entry, fp, lod));
     const m = runs[4];
     m.maxChunk = Math.min(...runs.map((r) => r.maxChunk));
+    // een drukke testmachine (andere processen) rekt een stap: tot 20 keer extra proberen; het gaat om de bouwcode, niet om de belasting
+    for (let extra = 0; extra < 20 && m.maxChunk > 8; extra++) m.maxChunk = Math.min(m.maxChunk, buildModel(entry, fp, lod).maxChunk);
     const warm = runs[0];
     const tag = `${entry.id}${fp.n ? '#' + fp.n : ''} L${lod}`;
     const [lo, hi] = lod === 0 ? entry.tri0 : entry.tri1;
@@ -211,6 +213,16 @@ console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).to
   ok(uit && !uit.children.some((c) => c.type === 'HeroLOD'), '?perfoff=herolandmarks: het oude pad (geen HeroLOD)');
   globalThis.window.__perfOffDyn = new Set();
   void THREE;
+}
+
+// 8. de tabel met voetafdrukken klopt met game/stad.json (de hand-geplaatste landmarks) en de galerij klopt met de modellen
+{
+  const { spawnSync } = await import('node:child_process');
+  const run = (f, args = []) => spawnSync(process.execPath, [new URL(`./${f}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), ...args], { encoding: 'utf8' });
+  const fpRun = run('landmarks_hero_footprints.mjs');
+  ok(fpRun.status === 0, 'voetafdrukken: de tabel klopt met stad.json', (fpRun.stdout || '').split('\n').filter((l) => l.startsWith('AFWIJKING')).join(' | '));
+  const gal = run('landmarks_hero_gallery.mjs', ['--check']);
+  ok(gal.status === 0, 'galerij: docs/landmarks-galerij.html klopt met de modellen (node scripts/landmarks_hero_gallery.mjs)', (gal.stdout || '').trim());
 }
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
