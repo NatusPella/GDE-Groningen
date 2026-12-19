@@ -32,6 +32,7 @@ function grow(t) {
   t.cap = cap;
 }
 const emptyBox = () => new Float64Array([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+const emptyInto = (b) => { b[0] = b[1] = b[2] = Infinity; b[3] = b[4] = b[5] = -Infinity; }; // no array literal per refit
 
 function blockFor(t, x, z) {
   const bi = Math.floor(x / t.blockM), bj = Math.floor(z / t.blockM), key = bi * 100003 + bj;
@@ -87,11 +88,11 @@ function refit(t) {
   const B = t.box;
   for (const tile of t.tiles) {
     if (!tile.dirty) continue;
-    const tb = tile.box; tb.set([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+    const tb = tile.box; emptyInto(tb);
     for (const bi of tile.blocks) {
       const b = t.blocks[bi];
       if (b.dirty) {
-        const bb = b.box; bb.set([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+        const bb = b.box; emptyInto(bb);
         b.maxFar = 0;
         for (const i of b.items) {
           const o = i * 6;
@@ -142,14 +143,17 @@ export const projectedPx = (r, dist, focal) => (dist <= r ? Infinity : (2 * r * 
 // Query: planes (Float64Array(24), drawpool.js frustumPlanes), eye [x, y, z], opts { maxDist, focal, minPx, occluded }.
 // occluded(A, o): is the box A[o..o+5] (min x, y, z, max x, y, z) hidden? (occlusionraster.js boxOccludedAt)
 // out: Uint8Array(>= t.n), written for every live item. Returns t.stats.
-export function treeQuery(t, planes, eye, opts, out) {
+// why (optional Uint8Array): for every culled item the reason, WHY_FRUSTUM, WHY_DISTANCE, WHY_SMALL or WHY_OCCLUDED.
+export const WHY_FRUSTUM = 0, WHY_DISTANCE = 1, WHY_SMALL = 2, WHY_OCCLUDED = 3;
+const WHY_OF = { frustum: WHY_FRUSTUM, distance: WHY_DISTANCE, occluded: WHY_OCCLUDED };
+export function treeQuery(t, planes, eye, opts, out, why = null) {
   refit(t);
   const st = t.stats;
   st.tiles = st.blocks = st.items = st.planeTests = st.visible = st.frustum = st.distance = st.small = st.occluded = st.blockOccluded = 0;
   const maxDist = opts.maxDist || Infinity, md2 = maxDist * maxDist;
   const focal = opts.focal || 0, minPx = opts.minPx || 0, occ = opts.occluded || null;
   const B = t.box;
-  const cullAll = (items, why) => { for (const i of items) { out[i] = 0; st[why]++; } };
+  const cullAll = (items, kind) => { const w = WHY_OF[kind]; for (const i of items) { out[i] = 0; st[kind]++; if (why !== null) why[i] = w; } };
   for (const tile of t.tiles) {
     st.tiles++;
     const tb = tile.box;
@@ -170,11 +174,11 @@ export function treeQuery(t, planes, eye, opts, out) {
       for (const i of b.items) {
         st.items++;
         const o = i * 6;
-        if (bIn === 1 && boxPlanes(planes, B, o, st) === 0) { out[i] = 0; st.frustum++; continue; }
+        if (bIn === 1 && boxPlanes(planes, B, o, st) === 0) { out[i] = 0; st.frustum++; if (why !== null) why[i] = WHY_FRUSTUM; continue; }
         const n2 = near2(eye, B, o);
-        if (!allNear) { const f = t.far[i] > 0 ? t.far[i] : maxDist; if (n2 > f * f) { out[i] = 0; st.distance++; continue; } }
-        if (minPx > 0 && focal > 0) { const r = t.rad[i], d = Math.sqrt(n2); if (d > r && 2 * r * focal < minPx * Math.max(1e-6, d)) { out[i] = 0; st.small++; continue; } } // projectedPx inline (no boxed return)
-        if (occ && occ(B, o)) { out[i] = 0; st.occluded++; continue; }
+        if (!allNear) { const f = t.far[i] > 0 ? t.far[i] : maxDist; if (n2 > f * f) { out[i] = 0; st.distance++; if (why !== null) why[i] = WHY_DISTANCE; continue; } }
+        if (minPx > 0 && focal > 0) { const r = t.rad[i], d = Math.sqrt(n2); if (d > r && 2 * r * focal < minPx * Math.max(1e-6, d)) { out[i] = 0; st.small++; if (why !== null) why[i] = WHY_SMALL; continue; } } // projectedPx inline (no boxed return)
+        if (occ && occ(B, o)) { out[i] = 0; st.occluded++; if (why !== null) why[i] = WHY_OCCLUDED; continue; }
         out[i] = 1; st.visible++;
       }
     }

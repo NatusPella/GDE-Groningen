@@ -48,19 +48,20 @@ export class RangeAllocator {
 // The six planes of a view-projection matrix (column-major, as THREE.Matrix4.elements), normalized, written to
 // out[0..23] as (nx, ny, nz, d) each: a point is inside when nx*x + ny*y + nz*z + d >= 0 for all six.
 // The same planes as THREE.Frustum.setFromProjectionMatrix (WebGL clip space).
+function setPlane(out, i, a, b, c, d) {
+  const l = Math.sqrt(a * a + b * b + c * c) || 1;
+  out[i * 4] = a / l; out[i * 4 + 1] = b / l; out[i * 4 + 2] = c / l; out[i * 4 + 3] = d / l;
+}
 export function frustumPlanes(me, out = new Float64Array(24)) {
   const m0 = me[0], m1 = me[1], m2 = me[2], m3 = me[3], m4 = me[4], m5 = me[5], m6 = me[6], m7 = me[7];
   const m8 = me[8], m9 = me[9], m10 = me[10], m11 = me[11], m12 = me[12], m13 = me[13], m14 = me[14], m15 = me[15];
-  const set = (i, a, b, c, d) => {
-    const l = Math.hypot(a, b, c) || 1;
-    out[i * 4] = a / l; out[i * 4 + 1] = b / l; out[i * 4 + 2] = c / l; out[i * 4 + 3] = d / l;
-  };
-  set(0, m3 - m0, m7 - m4, m11 - m8, m15 - m12);
-  set(1, m3 + m0, m7 + m4, m11 + m8, m15 + m12);
-  set(2, m3 + m1, m7 + m5, m11 + m9, m15 + m13);
-  set(3, m3 - m1, m7 - m5, m11 - m9, m15 - m13);
-  set(4, m3 - m2, m7 - m6, m11 - m10, m15 - m14);
-  set(5, m3 + m2, m7 + m6, m11 + m10, m15 + m14);
+  const set = setPlane; // a module function, not a closure per call (no allocation per frame)
+  set(out, 0, m3 - m0, m7 - m4, m11 - m8, m15 - m12);
+  set(out, 1, m3 + m0, m7 + m4, m11 + m8, m15 + m12);
+  set(out, 2, m3 + m1, m7 + m5, m11 + m9, m15 + m13);
+  set(out, 3, m3 - m1, m7 - m5, m11 - m9, m15 - m13);
+  set(out, 4, m3 - m2, m7 - m6, m11 - m10, m15 - m14);
+  set(out, 5, m3 + m2, m7 + m6, m11 + m10, m15 + m14);
   return out;
 }
 

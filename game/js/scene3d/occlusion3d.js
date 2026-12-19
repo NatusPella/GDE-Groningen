@@ -15,7 +15,7 @@
 import { perfOff } from '../devflags.js';
 import {
   makeOcclusionBuffer, sphereOccludedAt, setOcclusionView, clearOcclusion, occluderFromBuilding, segmentHitsOccluder, rankOccluders,
-  buildOcclusion, boxOccluded, sphereOccluded, occlusionValidFrom, occlusionWanted, erodeFor, OCC_FOV_PAD, OCC_MIN_HALF,
+  buildOcclusion, boxOccluded, boxOccludedAt, sphereOccluded, occlusionValidFrom, occlusionWanted, erodeFor, OCC_FOV_PAD, OCC_MIN_HALF,
 } from '../occlusionraster.js';
 import { buildingBase, ownBuildingModel } from '../models3d_buildings.js';
 
@@ -121,6 +121,8 @@ export const occludedBox = (x0, y0, z0, x1, y1, z1, grow = 0) => active && boxOc
 export const occludedSphere = (x, y, z, r, grow = 0) => active && sphereOccluded(buf, x, y, z, r, grow);
 // a sphere [x, y, z, r] at offset o of a typed array (the multi-draw pools)
 export const occludedSphereAt = (A, o) => active && sphereOccludedAt(buf, A, o);
+// a box [min x, y, z, max x, y, z] at offset o (cullbvh.js trees in cull3d.js)
+export const occludedBoxAt = (A, o) => active && boxOccludedAt(buf, A, o);
 export function occlusionStats() {
   const s = buf.stats;
   return { ...stats, tests: s.tests, hidden: s.hidden, pixels: s.pixels, skipped: s.skipped, w: buf.W, h: buf.H, erode: buf.erode };

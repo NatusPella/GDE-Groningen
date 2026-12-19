@@ -86,7 +86,7 @@ import { camPoseOk } from './camerahouder.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
 import { updateStaticHold, isStaticHeld, staticHoldStats } from './scene3d/statichold3d.js';
 import { sceneCensus } from './scene3d/census3d.js'; // scene-telling per soort // vaste groepen buiten de matrixwandeling (?perfoff=standvast)
-import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups, renderStreamStats } from './scene3d/cull3d.js';
+import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledGroups, culledGroupCount, renderStreamStats } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
@@ -1408,9 +1408,9 @@ function hookShadowPass(shadowMap) {
     // (perfoff=schaduwhaak)
     if ((sc !== scene || !lights.length || !shadowMap.enabled || (!shadowMap.autoUpdate && !shadowMap.needsUpdate)) && !perfOff('schaduwhaak')) { run(lights, sc, camera); return; }
     // the groups cut from the main pass shadow the view too: back in for this pass
-    for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = true;
+    for (let i = 0, n = culledGroupCount(); i < n; i++) culledGroups[i].visible = true;
     if (perfOff('schaduwpas')) {
-      try { run(lights, sc, camera); } finally { for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = false; }
+      try { run(lights, sc, camera); } finally { for (let i = 0, n = culledGroupCount(); i < n; i++) culledGroups[i].visible = false; }
       return;
     }
     probe.mark('3d:render:voorpas');
@@ -1442,7 +1442,7 @@ function hookShadowPass(shadowMap) {
       probe.mark('3d:render:schaduwpas');
       for (let i = 0; i < shadowHidden.length; i++) shadowHidden[i].visible = true;
       shadowHidden.length = 0;
-      for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = false;
+      for (let i = 0, n = culledGroupCount(); i < n; i++) culledGroups[i].visible = false;
     }
   };
 }
