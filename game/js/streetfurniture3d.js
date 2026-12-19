@@ -37,7 +37,8 @@ import { hitchlog } from './hitchlog.js';
 import { initRoadSigns3D, updateRoadSigns3D } from './roadsigns/signs3d.js';
 import { layoutBoard, drawBoardCanvas, SIGN_FONT } from './roadsigns/draw.js';
 import { RVV } from './roadsigns/catalog.js';
-import { wayfindingReady } from './roadsigns/wayfinding.js'; // de verkeersborden (docs/VERKEERSBORDEN.md)
+import { wayfindingReady } from './roadsigns/wayfinding.js';
+import { initMsi3D, updateMsi3D } from './roadsigns/msi3d.js'; // de matrixportalen (docs/SNELWEGBEBORDING.md) // de verkeersborden (docs/VERKEERSBORDEN.md)
 
 // the game draws its own lamps and path bollards (see above)
 export const GAME_OPTS = { lamps: false, bollards: false, livingBumps: false };
@@ -498,6 +499,7 @@ export function initStreetFurniture3D(sceneRef, mapRef) {
   dirty = true;
   addPropStreamer(streamFurnitureProps);
   initRoadSigns3D(sceneRef, mapRef);
+  initMsi3D(sceneRef, mapRef);
   initEtalage3D(sceneRef, mapRef); // de etalageruiten van de winkelpuien (etalage3d.js)
   // perf-r3 (24-11): alle soorten nu al, achter het laadscherm: hun LOD-ketens (lodsimplify.js) en shaders kostten na een
   // camerasprong tot ~130 ms in één beeld (3d:roads:meubilair) bij de eerste keer dat een soort in beeld kwam
@@ -528,9 +530,10 @@ const LENS_PAAL = new Set(['lamp', 'placesign', 'wegwijzer', 'hectometer', 'bord
 const inLens = (it) => !LENS_LIJN.has(it.k) && (LENS_PAAL.has(it.k) ? lensPaal(it.x, it.y) : lensBlocks(it.x, it.y));
 let lastLens = -1;
 let lastWayfinding = false;
-export function updateStreetFurniture3D(px, py, force = false) {
+export function updateStreetFurniture3D(px, py, force = false, world = null) {
   if (!scene || !map) return;
   updateRoadSigns3D(px, py);
+  updateMsi3D(px, py, world);
   // de bewegwijzering kwam binnen na de eerste tegels: die opnieuw, nu met de wegwijzers
   if (wayfindingReady() !== lastWayfinding) { lastWayfinding = wayfindingReady(); tiles.clear(); tileJobs.clear(); dirty = true; }
   pumpTileJobs(px, py); // #1534: de tegeltaken een paar milliseconden verder; een klaar geworden tegel zet dirty

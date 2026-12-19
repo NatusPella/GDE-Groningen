@@ -38,9 +38,10 @@ function komAt(x, y) {
   }
   return v;
 }
-export function legalLimitKmh(road, x, y) {
+// dynamic false: zonder de matrixborden (de vaste borden langs de weg, roadsigns/placement.js)
+export function legalLimitKmh(road, x, y, dynamic = true) {
   if (!road) return 0;
-  if (dynamicLimit) { const d = dynamicLimit(road, x, y); if (d > 0) return d; }
+  if (dynamic && dynamicLimit) { const d = dynamicLimit(road, x, y); if (d > 0) return d; }
   if (road.maxspeed > 0) return road.maxspeed;
   const t = DEFAULT_KMH[road.type];
   if (!t) {

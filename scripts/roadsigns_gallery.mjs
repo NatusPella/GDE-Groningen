@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SIGNS, SERIES } from '../game/js/roadsigns/catalog.js';
+import { SIGNS, SERIES, signById } from '../game/js/roadsigns/catalog.js';
 import { signSvg, boardSvg, layoutBoard, SIGN_FONT } from '../game/js/roadsigns/draw.js';
 import { signTextWidth } from '../game/js/roadsigns/signfont.js';
 
@@ -47,6 +47,26 @@ export function galleryHtml() {
   }
   parts.push('<h2>Bewegwijzering: voorbeelden per type</h2><div class="grid">');
   for (const [t, b] of BOARDS) parts.push(`<div class="c wide">${boardSvg(b, 240)}<div class="n">${esc(t)}</div></div>`);
+  parts.push('</div>');
+  // matrixborden: portalen zoals roadsigns/msi.js ze toont, met en zonder de vier gele flitsers (boven 0,6 s, onder 0,6 s, 0,8 s uit)
+  const lamp = (on) => (on ? '#ffb21a' : '#3a3220');
+  const msi = (id, top = false, bottom = false) => signSvg(signById(id), null, 96).replace('</svg>', `<circle cx="5" cy="5" r="4" fill="${lamp(top)}"/><circle cx="95" cy="5" r="4" fill="${lamp(top)}"/><circle cx="5" cy="95" r="4" fill="${lamp(bottom)}"/><circle cx="95" cy="95" r="4" fill="${lamp(bottom)}"/></svg>`);
+  const PORTALS = [
+    ['Ring Zuid (N7 km 195,3 tot 201): altijd 80, zonder flitsers (vast regime)', ['MSI-80', 'MSI-80', 'MSI-80'], [false, false]],
+    ['Regen: 80 als spelregel, zonder flitsers', ['MSI-80', 'MSI-80'], [false, false]],
+    ['File binnen 2 km: 70, flitsers (fase boven aan)', ['MSI-70', 'MSI-70', 'MSI-70'], [true, false]],
+    ['File binnen 700 m: 50, flitsers (fase onder aan)', ['MSI-50', 'MSI-50', 'MSI-50'], [false, true]],
+    ['Ongeluk op strook 2: pijl, kruis, pijl', ['MSI-pijl-links', 'MSI-kruis', 'MSI-pijl-rechts'], [true, false]],
+    ['Ongeluk op strook 1 (links): kruis, pijl, 50', ['MSI-kruis', 'MSI-pijl-rechts', 'MSI-50'], [false, true]],
+    ['Flitsen beperken (Instellingen): de vier lampen constant aan', ['MSI-70', 'MSI-70'], [true, true]],
+    ['Niets aan de hand: leeg', ['MSI-leeg', 'MSI-leeg', 'MSI-leeg'], [false, false]],
+    ['Einde en strook open', ['MSI-einde', 'MSI-open', 'MSI-60'], [false, false]],
+  ];
+  parts.push('<h2>Matrixborden met en zonder flitsers (portalen, links strook 1)</h2><p>De flitsers zijn amber, boven en onder om de beurt (0,5 Hz per lamp, nooit boven 3 Hz); de lampen hier tonen een moment van de fase. Posities: game/data/msi_groningen.json (NDW, CC0).</p><div class="grid">');
+  for (const [t, lanes, [tp, bt]] of PORTALS) {
+    const flash = !/leeg|regime|Regen|Ring|Einde/.test(t);
+    parts.push(`<div class="c" style="width:${lanes.length * 104 + 16}px"><div style="background:#8d9297;padding:6px;border-radius:3px;display:flex;gap:6px;justify-content:center">${lanes.map((id) => (flash && /MSI-(\d|kruis)/.test(id) ? msi(id, tp, bt) : msi(id))).join('')}</div><div class="n">${esc(t)}</div></div>`);
+  }
   parts.push('</div>');
   // echte borden uit de bouwstap (docs/bewegwijzering_voorbeelden.json, geschreven door scripts/world/bewegwijzering_audit.mjs --write)
   const exFile = path.join(ROOT, 'docs', 'bewegwijzering_voorbeelden.json');
