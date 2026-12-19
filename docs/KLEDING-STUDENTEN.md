@@ -54,3 +54,12 @@ De looks zijn gemaakt naar de referentiebeelden van de eigenaar (silhouetten, la
 - **Boerkool** (bos): "Stevig, groen en niet te stoppen"
 
 Test: scripts/merkparodie_test.mjs (geen echte merknaam, geen echt logo-silhouet, 44 slogans).
+
+## Ronde na de test van de eigenaar (poppetjesmaker)
+
+- Rokken (foto 26, 27, 28, 29): de rok is een eigen schil; het been eronder is het gewone been (modularlooks.js: een rok of jurk gebruikt geen rokbeen van het pack meer). Test: scripts/kleding_rok_test.mjs.
+- Unieke vormen: scripts/kleding_uniek_test.mjs rekent per stuk een vingerafdruk van de vorm en het detail en faalt bij twee gelijke stukken in hetzelfde slot.
+- Ondergoed en badkleding (kledingvolume.js bikiniGarment, slip met p.cut): blote huid onder de bikini (hideSpec bareTop en bareLow).
+- Trackjackets (foto 32, 33): sleeveStripe, een streep in de lengte van de mouw; het parodie-logo komt op de borst, nooit het klaverblad en nooit drie gelijke strepen.
+- Scherpte: het detail is geometrie (geen textuur): logo's 48 x 48 vlakken, woorden 64 x 32; scripts/kleding_scherpte_test.mjs legt het budget vast.
+

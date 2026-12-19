@@ -9,6 +9,11 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Rokken en jurken: de bovenbenen blazen niet meer op (het pack-been van een rok was de oorzaak), de rok hangt als wijde schil om de heup, is voor en achter ruimer en de zoom beweegt licht mee met het been.
+- Geen twee kledingstukken zien er nog hetzelfde uit: schoenen hebben veters, bandjes, kwastjes, neuskappen, zijstrepen, kragen en spitse neuzen; hoeden, brillen, handschoenen, sjaals en tassen hebben eigen maten (de yogamat is een opgerolde mat).
+- Ondergoed en badkleding met echte vorm: bikinitop als driehoek, bandeau of sport met kopjes en bandjes, slip, hipster en bikinibroekje met een beenopening die schuin omhoog loopt, boxershort, bh en bandeautopje.
+- Trackjackets hebben een streep in de lengte van de mouw (een brede of twee dunne) en het plooirokje is er ook in terracotta.
+- Logo's en woorden van de parodiemerken staan scherper op de borst en heup (fijner raster, afgeronde bochten en een eigen lettertype).
 - Nieuwe kleding: badkleding (zwembroek, badpak, bikini, handdoek, teenslippers), zomerse schoenen en schoenen met hakken van 2 tot 12 cm, een studentenset, kleding voor bejaarden en sportkleding, met merkloze parodiemerken en grappige slogans.
 - Voorbijgangers dragen bij Samen spelen voor iedereen dezelfde kleding.
 - De aparte 3D-kleding-galerij (kleding-3d.html) is vervallen: de poppetjesmaker toont alles.
