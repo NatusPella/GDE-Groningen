@@ -13,6 +13,7 @@ const { ndsmAt } = await import('./lib/ahn_ndsm.mjs');
 const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
 const Kit = await import('../game/js/landmarks/stad3kit.js');
 const args = process.argv.slice(2), print = args.includes('--print'), only = args.filter((a) => !a.startsWith('--'));
+if (!fs.existsSync(process.env.GDE_AHN_SRC || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/ahn')) { console.log('SKIP landmarks_stad3_volumes: geen data/cache/ahn (GDE_AHN_SRC)'); process.exit(0); }
 const CELL = 2;
 const inRing = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const distRing = (ring, x, z) => { let m = 1e9; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return m; };
@@ -143,6 +144,14 @@ for (const r of STAD3) {
     if (print) for (let j = 0; j < a.map.NZ; j++) { let s = ''; for (let i = 0; i < a.map.NX; i++) { const k = j * a.map.NX + i; s += !a.map.inside[k] ? ' ' : a.map.lv[k] < 0 ? '?' : String.fromCharCode(97 + a.map.lv[k]); } console.log(s); }
   }
   rows.push({ id: a.id, ground: a.ground, cell: CELL, cells: a.cells, nodata: a.nodata, hmax: a.hmax, hmedian: a.hmedian, levels: a.levels });
+}
+if (args.includes('--check')) {
+  // de tabel tegen de AHN: elk niveau van de tabel heeft een niveau in de data binnen 0,5 m (zonder AHN-tegels: SKIP)
+  const { STAD3_VOLUMES } = await import('../game/js/landmarks/stad3volumes.js');
+  let bad = 0;
+  for (const r of rows) { const c = STAD3_VOLUMES.find((q) => q.id === r.id); if (!c) { bad++; console.log(`ONTBREEKT ${r.id}`); continue; } for (const l of c.levels) if (!r.levels.some((q) => Math.abs(q.h - l.h) <= 0.5)) { bad++; console.log(`AFWIJKING ${r.id}: ${l.h} m niet in de AHN`); } }
+  console.log(`${rows.length} gebouwen gecontroleerd tegen de AHN, ${bad} afwijkingen`);
+  process.exit(bad ? 1 : 0);
 }
 if (!only.length) {
   const body = rows.map((r) => `  { id: '${r.id}', ground: ${r.ground}, cells: ${r.cells}, nodata: ${r.nodata}, hmax: ${r.hmax}, hmedian: ${r.hmedian},\n    levels: [\n${r.levels.map((l) => `      { h: ${l.h}, open: ${l.open}, n: ${l.n}, p10: ${l.p10}, p90: ${l.p90}, rects: ${JSON.stringify(l.rects)} },`).join('\n')}\n    ] },`).join('\n');
