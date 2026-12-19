@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isHandBuilding } from './stad_laag.mjs';
+import * as GM from './gemeente_meubilair.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const centroid = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } return [x / pts.length, y / pts.length]; };
@@ -125,6 +126,23 @@ export async function treesClear(data, extras) {
   return before - data.trees.length;
 }
 
+// Echte data (docs/ECHTE-DATA-STAD.md): de bomen en het straatmeubilair van de gemeente Groningen (game/data/stadsmeubilair_groningen.json.gz) komen op hun
+// echte plek in de stad: de gemeenteboom vervangt de OSM-boom binnen 2 m (soort en hoogte van de gemeente), een bos- of parkvulboom binnen 4 m vervalt, en
+// lichtmasten, abri's, containers en banken komen als meubilair (dubbelen binnen 2 m vallen weg). Niet in een gebouw, rijbaan of water (maakPlaatsingsfilter).
+// Uit met GDE_GEEN_GEMEENTE=1 (A/B-meting van de tegelgrootte).
+export async function gemeenteMeubilair(data, extras = {}) {
+  if (process.env.GDE_GEEN_GEMEENTE === '1' || !fs.existsSync(GM.DATA_FILE)) return {};
+  const GR = await import('../../game/js/greenery.js');
+  const { createWaterIndex } = await import('../../game/js/waterindex.js');
+  const gem = GM.decode(GM.loadData(), (id) => GR.SPECIES_INDEX[id]);
+  const filter = GM.maakPlaatsingsfilter({ roads: data.roads || [], buildings: [...(data.buildings || []), ...((extras && extras.buildings) || [])], water: createWaterIndex(data.water || []) });
+  // alleen wat binnen de dekking van de stadskaart valt: daarbuiten dekken de overlaytegels (citycover.mjs), en die kennen de gemeentedata niet
+  let inside = () => true;
+  if (data.cover) { try { inside = (await import('./citycover.mjs')).cityCoverFromMask(data.cover).inside; } catch { inside = () => true; } }
+  const st = GM.mergeGemeente(data, gem, { ok: (x, y, soort) => inside(x, y) && filter.ok(x, y, soort), fillFlag: GR.TREE_FLAG.fill });
+  return { gemeente: st };
+}
+
 // data: de stadsdata met de OSM-lagen erin (muteert); extras: mapextras.json
 export async function tidyCity(data, extras = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/mapextras.json'), 'utf8'))) {
   const stats = { extrasDup: 0, courts: 0, oldTrees: 0, treesDropped: 0 };
@@ -136,5 +154,6 @@ export async function tidyCity(data, extras = JSON.parse(fs.readFileSync(path.jo
   stats.courts = await cutCourts(data);
   Object.assign(stats, await treeSpecies(data));
   stats.treesDropped = await treesClear(data, extras);
+  Object.assign(stats, await gemeenteMeubilair(data, extras));
   return stats;
 }

@@ -99,13 +99,14 @@ export function decode(data, idx = null) {
   return out;
 }
 
-// De rijen die de kaart kent: furniture { k, pts, v?, gem: 1 } (streetfurniture.js: bench, bin, shelter, lamp; speeltoestel en laadpaal gaan via de detaillaag).
+// De rijen die de kaart kent: furniture { k, pts, v?, gem: 1 } (streetfurniture.js: bench, bin, shelter, lamp; speeltoestel en laadpaal tekent de detaillaag, streetfurniture3d.js detailSteps).
 export function furnitureRows(d) {
   const rows = [];
   for (const [x, y, type] of d.lamps) rows.push({ k: 'lamp', pts: [[x, y]], ...(type === 1 ? { v: 'brug' } : null), gem: 1 });
   for (const [x, y] of d.shelters) rows.push({ k: 'shelter', pts: [[x, y]], gem: 1 });
   for (const [x, y, f] of d.containers) rows.push({ k: 'bin', pts: [[x, y]], v: FRACTIE_NAAM[f], gem: 1 });
-  for (const [x, y, c] of d.play) if (c === 0) rows.push({ k: 'bench', pts: [[x, y]], gem: 1 });
+  for (const [x, y, c] of d.play) { if (c === 0) rows.push({ k: 'bench', pts: [[x, y]], gem: 1 }); else if (c === 1) rows.push({ k: 'speeltoestel', pts: [[x, y]], gem: 1 }); }
+  for (const [x, y] of d.charge) rows.push({ k: 'laadpaal', pts: [[x, y]], gem: 1 });
   return rows;
 }
 
@@ -162,3 +163,43 @@ export function mergeGemeente(data, gem, { ok = () => true, fillFlag = 1 } = {})
 }
 
 export { tileIndexOf, tileKey };
+
+// ---- plaatsingsfilter: niet in een gebouw, rijbaan of water ----
+const segD = (x, y, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9;
+  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2));
+  return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y);
+};
+const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+const CELL = 32;
+function gridOf(list, boundsOf, margin = 0) {
+  const g = new Map();
+  for (const o of list) {
+    const [x0, y0, x1, y1] = boundsOf(o);
+    for (let cx = Math.floor((x0 - margin) / CELL); cx <= Math.floor((x1 + margin) / CELL); cx++) for (let cy = Math.floor((y0 - margin) / CELL); cy <= Math.floor((y1 + margin) / CELL); cy++) {
+      const k = cx + ',' + cy; (g.get(k) || g.set(k, []).get(k)).push(o);
+    }
+  }
+  return { at: (x, y) => g.get(Math.floor(x / CELL) + ',' + Math.floor(y / CELL)) || [] };
+}
+const bnds = (P) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of P) { if (p[0] < a) a = p[0]; if (p[1] < b) b = p[1]; if (p[0] > c) c = p[0]; if (p[1] > d) d = p[1]; } return [a, b, c, d]; };
+
+// roads: [{ pts, width, cat }], buildings: [{ pts }], water: een index met inWater(x, y) (waterindex.js createWaterIndex). Geeft ok(x, y, soort) en reden(x, y, soort).
+// Een auto-weg telt tot de rand van het wegdek (de helft van de breedte minus 1 m verkeersruimte: de OSM-hartlijn en de gedachte breedte zijn niet nauwkeuriger); een voet- of fietspad alleen op zijn hartlijn (0,5 m): een
+// boom of paal naast een pad staat gewoon, en een pad dat de OSM een meter te ver trekt kost geen echte boom.
+export function maakPlaatsingsfilter({ roads = [], buildings = [], water = null, marge = 1 }) {
+  const rg = gridOf(roads, (r) => bnds(r.pts), 8);
+  const bg = gridOf(buildings, (b) => bnds(b.pts), 1);
+  const reden = (x, y, soort) => {
+    if (water && water.inWater(x, y)) return 'water';
+    for (const b of bg.at(x, y)) if (inPoly(x, y, b.pts)) return 'gebouw';
+    for (const r of rg.at(x, y)) {
+      const pad = r.cat === 'foot' || r.cat === 'cycle' || r.cat === 'track';
+      if (r.bridge || r.tunnel) continue;
+      const hw = pad ? 0.5 : Math.max(0.8, (r.width || 4) / 2 - marge);
+      for (let i = 0; i < r.pts.length - 1; i++) if (segD(x, y, r.pts[i], r.pts[i + 1]) < hw) return 'rijbaan';
+    }
+    return null;
+  };
+  return { ok: (x, y, soort) => reden(x, y, soort) === null, reden };
+}

@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { perfOff } from './devflags.js';
 import { highBeamReach, highBeamLight } from './highbeam.js'; // golf4-g1 (B14)
 import { lensActive, lensPaal, lensVersion } from './cinelens.js';
 import { WATER_Y } from './util.js';
@@ -446,7 +447,7 @@ function rebuildVisible(world, px, py) {
   // street lamps claim their spots before the path lamps fill the gaps
   // #314 C2b: de straatlantaarns uit het meubelraster (ook de tegels' lampen)
   for (const m of gridItems(world.map.furnitureGrid)) {
-    if (m.k !== 'lamp' || !m.pts || Math.abs(m.pts[0][0] - px) > LAMP_VIEW || Math.abs(m.pts[0][1] - py) > LAMP_VIEW) continue;
+    if (m.k !== 'lamp' || !m.pts || (m.gem && perfOff('stadsmeubilair')) || Math.abs(m.pts[0][0] - px) > LAMP_VIEW || Math.abs(m.pts[0][1] - py) > LAMP_VIEW) continue;
     const l = m._lamp || (m._lamp = mappedLamp(world.map, m));
     if (!l) continue;
     if (l.broken || isPropBroken(l.key)) { l.broken = true; continue; }
