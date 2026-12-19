@@ -137,4 +137,16 @@ export function zetAfnemerPlekken(fn) { afnemerBron = typeof fn === 'function' ?
 let gastVeldBron = null;
 export function zetGastVeldPlekken(fn) { gastVeldBron = typeof fn === 'function' ? fn : null; }
 export function gastVeldPlekken() { try { return gastVeldBron ? gastVeldBron() || [] : []; } catch (e) { return []; } }
+// De dichtstbijzijnde afnemer voor je lading (#1005, de afleverroute): { naam, afstand } in meters, of null. gewas beperkt tot wie dat gewas afneemt.
+export function dichtstbijzijndeAfnemer(plekken, x, y, gewas = null) {
+  if (!Array.isArray(plekken) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  let best = null;
+  for (const a of plekken) {
+    if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.y)) continue;
+    if (gewas && a.gewas && a.gewas !== gewas) continue;
+    const d = Math.hypot(a.x - x, a.y - y);
+    if (!best || d < best.afstand) best = { naam: a.naam || 'de afnemer', afstand: d, x: a.x, y: a.y };
+  }
+  return best;
+}
 export function afnemerPlekken() { try { return afnemerBron ? afnemerBron() || [] : []; } catch (e) { return []; } }
