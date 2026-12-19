@@ -53,5 +53,26 @@ for (const [id, m] of ver) {
 }
 // 3. op 20 m (niveau 0) wel
 for (const [id, m] of dicht) { zet(m, 20); ronde([m]); ok(getekend() === tel(m), `${id}: op 20 m worden de wielen getekend`, String(getekend())); }
+// 4. v077 (#1460): een voertuig dat geen enkel wiel laat tekenen (LOD op afstand) wordt hier niet extra doorgerekend; dichtbij wel, en met
+// ?perfoff=wielwandeling ook op afstand (de oude stand). De renderpas rekent het voertuig daarna toch door.
+{
+  const spy = (m) => { let c = 0; const real = m.updateMatrixWorld; m.updateMatrixWorld = function (f) { c++; return real.call(this, f); }; return { get n() { return c; }, undo() { delete m.updateMatrixWorld; } }; };
+  for (const [id, m] of ver) {
+    if (!m.userData.lods) continue;
+    zet(m, 60);
+    const s = spy(m); ronde([m]); s.undo();
+    ok(s.n === 0, `${id}: op 60 m geen extra matrixwandeling voor de wielen`, String(s.n));
+  }
+  for (const [id, m] of dicht) {
+    zet(m, 5);
+    const s = spy(m); ronde([m]); s.undo();
+    ok(s.n === 1, `${id}: op 5 m wel (de wielmatrices zijn nodig)`, String(s.n));
+  }
+  globalThis.window.__perfOffDyn = new Set(['wielwandeling']);
+  const [id, m] = ver.find(([, q]) => q.userData.lods);
+  const s = spy(m); ronde([m]); s.undo();
+  ok(s.n === 1, `${id}: ?perfoff=wielwandeling rekent op afstand ook door (A/B)`, String(s.n));
+  delete globalThis.window.__perfOffDyn;
+}
 console.log(bad ? `wielinstancing_lod_test: ${bad} van ${n} mislukt` : `wielinstancing_lod_test: alles goed (${n} controles)`);
 process.exit(bad ? 1 : 0);
