@@ -658,7 +658,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | forsalecard.js | 89 | De perceelkaart bij het aanklikken op de kaartlaag Te koop (epic #1095, #1098): naam, soort, oppervlakte, bodem, ligging, verkoper, verwachte opbrengst, prij... |
 | forsaledraw.js | 98 | Het tekenen van de kaartlaag Te koop (epic #1095, #1098): canvas-kant van forsalemap.js. |
 | forsalemap.js | 94 | De kaartlaag "Te koop" (epic #1095, #1098; ontwerp docs/BEZIT-21-11.md 7): welke percelen er in beeld staan, met stand, prijsstap en vorm. |
-| fotodoel.js | 59 | #1678 en #1685 (vervolg van #1640 en #1626): wat een foto vertelt. |
+| fotodoel.js | 64 | #1678 en #1685 (vervolg van #1640 en #1626): wat een foto vertelt. |
 | fotomodus.js | 255 | Fotomodus (#199): de regels achter pauzeren, vrije camera, scherptediepte, tijd van de dag, weer, filters en de lokale galerij. |
 | fotomodusui.js | 541 | Fotomodus (#199), de laag boven fotomodus.js: pauze, HUD weg, vrije camera (world.cameraOverride), filter, tijd en weer, de foto als bestand op de eigen schi... |
 | fouttoast.js | 70 | De foutmelding van het beeld (showFrameError), als zeefdrukkaart. |
