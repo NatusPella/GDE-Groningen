@@ -53,9 +53,33 @@ ok(late[0].phase === 'compile' && late[1].phase === 'draw', 'fase compile of dra
 ok(late[1].diff.join().includes('instancing') && late[1].diff.join().includes('numPointLights'.slice(0, 0)), 'tweeling met bits genoemd', late[1].diff);
 ok(late[2].diff[0].startsWith('geen tweeling'), 'nieuw materiaaltype: geen tweeling');
 const lines = watch.lines();
-ok(lines.some((l) => l.startsWith('Let op: 2 shaders')) && lines.length === 4, 'regels voor de technische info', lines);
+ok(lines.some((l) => l.startsWith('Let op: 2 shaders')) && lines.length === 5, 'regels voor de technische info', lines);
+ok(lines.some((l) => l.startsWith('Eerste 180 beelden na de start: 2 bij het tekenen gelinkt, 1 voorbereid')), 'regel over de eerste beelden', lines);
 watch.reset();
-ok(watch.stats().total === 0 && !watch.started, 'reset');
+ok(watch.stats().total === 0 && !watch.started && watch.first().length === 0, 'reset');
+
+// #1046: de eerste beelden na de start (de opening). Een link bij het tekenen daar is de stilstand; daarna telt hij niet meer als 'eerste'.
+const fw = createProgramWatch({ firstFrames: 3 });
+fw.frame(); fw.frame();
+ok(fw.stats().frames === 0, 'voor de start telt frame() niet');
+fw.note(prog('MeshStandardMaterial', makeKey({ bits1: base1, bits2: base2 })));
+fw.markStart();
+ok(fw.inFirstFrames, 'na de start: in de eerste beelden');
+fw.note(prog('MeshStandardMaterial', makeKey({ bits1: [...base1, 'instancing'], bits2: base2 }))); // beeld 0: draw
+fw.frame();
+fw.begin(); fw.note(prog('MeshLambertMaterial', makeKey({ shaderID: 'lambert', bits1: base1, bits2: base2 }))); fw.end(); // beeld 1: compile
+fw.frame(); fw.frame();
+fw.note(prog('MeshBasicMaterial', makeKey({ shaderID: 'basic', bits1: base1, bits2: base2 }))); // beeld 3: nog net de eerste
+fw.frame();
+ok(!fw.inFirstFrames, 'na firstFrames beelden voorbij de eerste beelden');
+fw.note(prog('MeshPhongMaterial', makeKey({ shaderID: 'phong', bits1: base1, bits2: base2 }))); // daarna: alleen lateDraw
+fw.frame(); fw.frame();
+const fs1 = fw.stats();
+ok(fs1.firstDraw === 2 && fs1.firstCompile === 1 && fs1.lateDraw === 3 && fs1.frames === 4, 'tellers van de eerste beelden', fs1);
+const eerste = fw.first();
+ok(eerste.length === 2 && eerste[0].frame === 0 && eerste[0].diff.join().includes('+instancing') && eerste[1].frame === 3, 'welke en in welk beeld', eerste);
+fw.reset();
+ok(fw.stats().firstDraw === 0 && fw.stats().frames === 0 && fw.first().length === 0, 'reset leegt de eerste beelden');
 
 // de bedrading: de renderer-hook, de compile-markering, de startmarkering en het blok in de technische info
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -63,6 +87,7 @@ const sc = read('../game/js/scene3d.js');
 ok(/probe\.program\(p\); programWatch\.note\(p\);/.test(sc), 'scene3d: elk nieuw programma gaat langs de teller');
 ok(/programWatch\.begin\(\);[\s\S]{0,900}programWatch\.end\(\)/.test(sc), 'scene3d: precompile markeert compile');
 ok(/programWatch\.markStart\(\)/.test(read('../game/js/main.js')), 'main: de start wordt gemarkeerd');
+ok(/function drainCompileQueue\(\) \{\s*programsThisFrame = 0; programWatch\.frame\(\);/.test(sc), 'scene3d: elk beeld telt mee voor de eerste beelden');
 const { formatReport } = await import('../game/js/gpudiag.js');
 const rapport = formatReport({ programmas: ['Programma\'s: 300 in totaal', 'Let op: 2 shaders zijn pas bij het tekenen gelinkt'] });
 ok(rapport.includes('[Shaderprogramma\'s na de start]') && rapport.includes('Let op: 2 shaders'), 'technische info toont het blok');

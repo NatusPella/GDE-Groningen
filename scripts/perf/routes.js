@@ -351,7 +351,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (hitchAll.length) out.hitchAll = hitchAll;
   if (window.__workerStats) out.workers = window.__workerStats.snapshot(); // v0.77 B2: workertijden per soort (workers/workerstats.js)
   if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0075: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
-  if (window.__programWatch) out.watch = { stats: window.__programWatch.stats(), late: window.__programWatch.late() }; // shaderprogramma's na de start (voorbereid of pas bij het tekenen), per route (v072-perf-f4)
+  if (window.__programWatch) out.watch = { stats: window.__programWatch.stats(), late: window.__programWatch.late(), first: window.__programWatch.first ? window.__programWatch.first() : [] }; // shaderprogramma's na de start (voorbereid of pas bij het tekenen), per route (v072-perf-f4)
   // #1460: de stand van de adaptieve kwaliteitsregelaar en de render-lagen (occlusie, klein, poolcellen) aan het eind van de route
   if (sc && sc.census) { const c = sc.census(); out.watch = { ...(out.watch || {}), quality: c.quality || null, render: c.render || null }; }
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));

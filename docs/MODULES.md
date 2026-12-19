@@ -121,7 +121,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | benchmarkreturn.js | 33 | De benchmark en je save (eigenaar 22-11: "Na de benchmark vraagt de game mij om een nieuw verhaal te beginnen"). |
 | benchmarkui.js | 159 | The benchmark screens in Design System v3 (DESIGN_SYSTEM.md): the CHOICE screen (course, length, commentary) and the REPORT CARD (rapportkaart). |
 | benchsettle.js | 48 | De benchmark begint pas als de wereld rond de eerste plek "settled" is (eigenaar 22-11: "zieke popin bij de eerste benchmark run"). |
-| benchstats.js | 315 | Pure logic of the built-in benchmark (no DOM, no three.js): the fixed route, frame-time statistics, the advised quality profile and the comparison with the p... |
+| benchstats.js | 339 | Pure logic of the built-in benchmark (no DOM, no three.js): the fixed route, frame-time statistics, the advised quality profile and the comparison with the p... |
 | beppe_binnen.js | 471 | Beppe's house from the inside (issue #1063): the door, the one room (the house itself: 5.6 x 7 m), the three things to use (the pan on the stove, the note on... |
 | beppe_boog_rules.js | 136 | Pure rules of the Beppe arc (issue #1063): the phase of the house (closed, alive, memory), derived from the story state and a few per-save marks; which scene... |
 | beppe_boog_texts.js | 135 | The Beppe arc as text (issue #1063): the first visit (where Tessa meets her), the visits while she lives, the quiet news, the farewell in the empty house and... |
@@ -723,7 +723,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gastinteractie.js | 99 | Samen spelen (#1460, #429): welke E-route een gast in welke staat mag nemen, en in welke volgorde. |
 | gastnaam.js | 15 | De naam van een gast (golf4-g2, audit3 pakket A): wat bij wie het spel opende de ster zelf raakt (getuige, inbraak, agent aangevallen: reputationlive.js reco... |
 | gastreset.js | 19 | De gaststand van een activiteit opruimen zodra de sessie voor de gast eindigt (golf 4, g4; audit samenspelen B1): valt de host weg, wordt hij weggestemd of s... |
-| gdt.js | 434 | The .gdt tile format, version 1 (docs/PROVINCIE-PLAN.md 2.1, 2.4b; the byte layout is in ARCHITECTURE.md "World tiles"). |
+| gdt.js | 440 | The .gdt tile format, version 1 (docs/PROVINCIE-PLAN.md 2.1, 2.4b; the byte layout is in ARCHITECTURE.md "World tiles"). |
 | gearbox.js | 265 | Gearbox for player-driven vehicles: cars, vans, trucks, the bus, the tractor, motorbikes and the geared classic moped. |
 | gebabbel.js | 267 | Opgevangen gebabbel per streek, tijd van de dag en weer (#190). |
 | gebieden.js | 511 | Gebieden veroveren (#414): de provincie, haar gemeenten, woonplaatsen, wijken en buurten "doe je" door alles te doen wat er te doen is: de missies, bijbanen,... |
@@ -744,7 +744,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
-| gfxprofile.js | 690 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
+| gfxprofile.js | 700 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glyphs.js | 245 | Keycaps follow the player's controls. |
@@ -763,7 +763,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | goodwill.js | 91 | De positieve hefbomen van de snackwagen (epic #1095, #1102): waarmee je het opneemt tegen Jelle's trucs met bureaucratie, omkoping, prijsdrukken en sabotage ... |
 | gore3d.js | 854 | Carmageddon-style gore behind the "Bloed en ledematen" setting: people hit hard enough burst into chunky body parts, blood sprays and splats on the road and ... |
 | goresync.js | 63 | Bloed en gore voor iedereen (Samen spelen, #944): de val van een fietser, een klap of een aanrijding is wereldtoestand, dus elke speler ziet hem, ook een gast. |
-| gpudiag.js | 412 | Diagnose van de videokaart en de snelheid (0.64.1, Nikky: benchmark 24 fps op een RX 9070 XT). |
+| gpudiag.js | 414 | Diagnose van de videokaart en de snelheid (0.64.1, Nikky: benchmark 24 fps op een RX 9070 XT). |
 | gpuherstel.js | 216 | Zacht herstel na een verloren WebGL-context (GPU-driver-reset, geheugendruk, GPU-proces dat herstart). |
 | gpuherstelinfo.js | 20 | Beeldherstel naast de technische info (gpudiag.js, Ctrl+Shift+G): hoe vaak de beeldcontext verloren ging, wanneer de wereld voor het laatst opnieuw is opgebo... |
 | gputimer.js | 44 | GPU time of the main pass per frame (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 7) via EXT_disjoint_timer_query_webgl2, for the quality governor (q... |
@@ -1488,7 +1488,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | prestige.js | 33 | #675: het laatste bord na het verhaal: "Grunn is van jou". |
 | profileoverlay.js | 120 | Profile overlay (?dev, desktop --dev; F8): the lengthwise profile of the road or rail deck under the player (docs/PROVINCIE-PLAN.md 2.11), so a height fault ... |
 | programwarm.js | 38 | Laadscherm-hulp voor de shaderprogramma's (#985): hoeveel programma's van de renderer nog linken. |
-| programwatch.js | 117 | Programma-sleutelinspectie (#1008, #1046): welke shaderprogramma's ontstaan er NA de start, en waarom miste renderer.compile ze? three r160 maakt een program... |
+| programwatch.js | 131 | Programma-sleutelinspectie (#1008, #1046): welke shaderprogramma's ontstaan er NA de start, en waarom miste renderer.compile ze? three r160 maakt een program... |
 | progress.js | 119 | Voortgang van de game (#898): het rekenwerk. |
 | progressionwire.js | 43 | De haken van G38 (voortgang: reputatie, beloningen van verzamelen) die met de wereld meelopen: één keer aanhaken per wereld, daarna elke twee seconden kijken... |
 | progresslive.js | 60 | Voortgang van de game (#898), de live kant: hier worden de tellingen bij de bronnen opgehaald. |
@@ -2082,14 +2082,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tilecache.js | 36 | Gericht verversen van een cache per kaarttegel (24-11). |
 | tilefocus.js | 48 | Where the tile streamer looks (main.js frameBody -> map.follow). |
 | tilegreenery.js | 167 | Bomen en heggen van een tegel die op de rijbaan zouden staan (#508). |
-| tileparts.js | 221 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
+| tileparts.js | 236 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
 | tileplace.js | 242 | Placement queries over the streamed tiles (docs/PROVINCIE-PLAN.md): the one way the city and the countryside ask "is something standing here" and "where is t... |
 | tileready.js | 317 | Wanneer is een tegel "klaar voor de speler"? (#1354) Puur: geen three.js, geen DOM, geen eigen timers (de aanroeper geeft `now` in ms), zodat scripts/tilerea... |
-| tilestore.js | 646 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
+| tilestore.js | 647 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
-| tileworker.js | 23 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 993 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworker.js | 24 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
+| tileworld.js | 994 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |

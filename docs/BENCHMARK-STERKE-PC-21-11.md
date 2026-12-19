@@ -59,3 +59,7 @@ Laag hapert ook, dus de oorzaak zit in wat alle standen delen.
 4. Meld op welk scherm het spel staat (hoofdscherm of tweede) en de verversingssnelheid (Windows › Beeldscherm › Geavanceerd).
 5. Eerste ingreep als het blok software of een rare backend toont: een nieuwere Electron (nieuwere Chromium, kent RDNA 4 beter)
    of, als hypothese om te proberen, de vlag `--use-angle=d3d11` of `--use-angle=vulkan`. Pas na het blok kiezen.
+
+## Vervolg 19-12: stilstanden sturen het advies niet meer omlaag
+
+Een stilstand (een beeld van 250 ms of langer: een shader die linkt, een golf tegels, de driver) zegt niets over de grafische stand, en een lagere stand neemt hem niet weg. Toch trokken een paar ervan de 1%-low en het gemiddelde omlaag: vijf stilstanden van een halve seconde in 40 s op 60 fps geven een 1%-low van ca. 8 fps, dus "ruw" en een stap omlaag. Het advies leest nu de rustige beelden (`steadyStats` in `benchstats.js`): losse stilstanden (hoogstens 1% van de beelden) gaan eruit en worden apart geteld; de kaart zegt hoe vaak het beeld even stilstond. Een run met meer lange beelden is traag, niet haperend, en houdt alle beelden. Test: `benchstats_test.mjs` (de oude toestand ging omlaag, de nieuwe niet). Niet op een RX 9070 XT gemeten.

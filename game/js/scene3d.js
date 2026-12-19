@@ -3990,7 +3990,7 @@ function compileDosed(obj) {
 }
 // aan het begin van elk beeld: de teller terug en een deel van de wachtrij, het dichtst bij de camera eerst
 function drainCompileQueue() {
-  programsThisFrame = 0;
+  programsThisFrame = 0; programWatch.frame(); // #1046: de eerste beelden na de start tellen
   if (!compileQueue.size) return;
   const list = [];
   for (const o of compileQueue) { o.getWorldPosition(_cqPos); list.push([o, _cqPos.distanceToSquared(cam.position)]); }

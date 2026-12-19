@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { gpuKind, angleBackend, gpuWarning, formatReport, frameSummary, focusVolgende } from '../game/js/gpudiag.js';
-import { classifyGpu } from '../game/js/gfxprofile.js';
+import { classifyGpu, amdGfxDiscrete } from '../game/js/gfxprofile.js';
 
 let fail = 0;
 const ok = (name, cond, extra = '') => { if (!cond) fail++; console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${cond ? '' : ' ' + extra}`); };
@@ -12,6 +12,15 @@ const RX9070 = 'ANGLE (AMD, AMD Radeon RX 9070 XT (0x00007550) Direct3D11 vs_5_0
 ok('RX 9070 XT is een losse kaart', gpuKind(RX9070) === 'discrete');
 ok('RX 9070 XT klasse hoog', classifyGpu({ renderer: RX9070, maxTexture: 16384, cores: 16, memory: 8 }).tier === 'hoog');
 ok('ANGLE-backend D3D11', angleBackend(RX9070) === 'D3D11');
+// #1015: Mesa met een oudere libdrm noemt een nieuwe Radeon alleen bij zijn gfx-doel, met de naam van een iGPU
+const MESA_RDNA4 = 'AMD Radeon Graphics (radeonsi, gfx1201, LLVM 19.1.1, DRM 3.61, 6.12.0)';
+const MESA_780M = 'AMD Radeon Graphics (radeonsi, gfx1103_r1, LLVM 19.1.1, DRM 3.57, 6.8.0)';
+ok('Mesa gfx1201 (RX 9070) is een losse kaart, klasse hoog', gpuKind(MESA_RDNA4) === 'discrete' && classifyGpu({ renderer: MESA_RDNA4, maxTexture: 16384, cores: 16, memory: 8 }).tier === 'hoog');
+ok('Mesa gfx1201 krijgt geen waarschuwing over de verkeerde GPU', gpuWarning(MESA_RDNA4) === null);
+ok('Mesa gfx1103 (780M) blijft een iGPU', gpuKind(MESA_780M) === 'integrated' && classifyGpu({ renderer: MESA_780M, maxTexture: 16384, cores: 16, memory: 8 }).tier === 'middel');
+ok('gfx-doelen: RDNA 1 tot 4 los, APU-doelen niet, geen doel null', amdGfxDiscrete('gfx1010') && amdGfxDiscrete('gfx1100') && amdGfxDiscrete('gfx1200') && amdGfxDiscrete('gfx1036') === false && amdGfxDiscrete('gfx90c') === false && amdGfxDiscrete('gfx1151') === false && amdGfxDiscrete(RX9070) === null && amdGfxDiscrete(MESA_780M) === false);
+const AIPRO = 'ANGLE (AMD, AMD Radeon AI PRO R9700 (0x00007551) Direct3D11 vs_5_0 ps_5_0, D3D11)';
+ok('Radeon AI PRO R9700 is los en hoog', gpuKind(AIPRO) === 'discrete' && classifyGpu({ renderer: AIPRO, maxTexture: 16384, cores: 16, memory: 8 }).tier === 'hoog');
 ok('ANGLE-backend Vulkan en OpenGL', angleBackend('ANGLE (AMD, Radeon RX 9070 XT, Vulkan 1.3)') === 'Vulkan' && angleBackend('ANGLE (NVIDIA, GeForce RTX 5090, OpenGL 4.6)') === 'OpenGL');
 ok('geen ANGLE-tekst geeft leeg', angleBackend('NVIDIA GeForce RTX 4080') === '');
 

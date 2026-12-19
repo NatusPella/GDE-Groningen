@@ -104,17 +104,32 @@ export function createAssembler(head) {
 
 // ---------------------------------------------------------------- the worker's side
 
+// #1040: the buffers a tile message may hand over instead of copying (postMessage transfer list): the raster and blob bytes of its
+// non-row sections. Only a view that owns its whole buffer (gdt.js ownBytes): a shared buffer would detach for every other view on it.
+// The worker keeps nothing of a posted tile or head (the parts hold only rows), so a transferred buffer is never read there again.
+export function tileTransfer(tile) {
+  const out = [];
+  const secs = (tile && tile.sections) || [];
+  for (let k = 0; k < secs.length; k++) {
+    const s = secs[k];
+    const v = s && ((s.raster && s.raster.data) || s.bytes);
+    if (v && ArrayBuffer.isView(v) && v.byteOffset === 0 && v.byteLength === v.buffer.byteLength && v.byteLength > 0 && !out.includes(v.buffer)) out.push(v.buffer);
+  }
+  return out;
+}
+
 // post(msg): to the main thread. job(id, tile): a decoded tile is ready; message(msg): { id, pull: n } or { id, drop: true }.
 // Messages out: { id, tile } (small), or { id, head, n, w } followed by { id, part } for every pull.
+// post(msg, transfer): `transfer` is the list of buffers to hand over (tileTransfer), only when job() got transfer = true.
 export function createPartServer(post, { partWeight = PART_WEIGHT, single = SINGLE_MAX } = {}) {
   const jobs = new Map(); // id -> { parts, next }
   return {
     // extra: fields for the first message ({ ms, prepMs }: the worker's own times for the main thread's counters)
-    job(id, tile, extra = null) {
+    job(id, tile, extra = null, transfer = false) {
       const sp = splitTile(tile, partWeight, single);
-      if (sp.tile) { post({ id, tile: sp.tile, ...extra }); return 1; }
+      if (sp.tile) { post({ id, tile: sp.tile, ...extra }, transfer ? tileTransfer(sp.tile) : []); return 1; }
       jobs.set(id, { parts: sp.parts, next: 0 });
-      post({ id, head: sp.head, n: sp.parts.length, w: sp.headWeight, ...extra });
+      post({ id, head: sp.head, n: sp.parts.length, w: sp.headWeight, ...extra }, transfer ? tileTransfer(sp.head) : []);
       return sp.parts.length + 1;
     },
     message(msg) {

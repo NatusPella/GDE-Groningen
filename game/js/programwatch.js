@@ -61,11 +61,16 @@ const keyCost = (a, b) => diffKeys(a, b).length;
 
 // Houdt bij welke programma's er na de start ontstaan. `phase` is 'compile' (binnen renderer.compile: bewust voorbereid) of 'draw'
 // (bij een tekenopdracht: linkt synchroon, een hapering). note(program) wordt vanuit de renderer-hook (scene3d pinShaderPrograms) geroepen.
-export function createProgramWatch({ now = () => (typeof performance !== 'undefined' ? performance.now() : 0), keep = 120, twins = 80 } = {}) {
-  let markedAt = null, compiling = 0;
+// #1046: de eerste beelden na de start (de opening van een nieuw spel, het eerste beeld van een geladen spel). Een programma dat daar pas bij
+// het tekenen linkt, is precies de stilstand van 10 tot 57 s die de speler ziet; de teller `firstDraw` hoort 0 te zijn (alles voorgecompileerd).
+// 180 beelden is 3 s bij 60 Hz en 6 s bij 30 Hz: de eerste cuts van de opening.
+export const FIRST_FRAMES = 180;
+export function createProgramWatch({ now = () => (typeof performance !== 'undefined' ? performance.now() : 0), keep = 120, twins = 80, firstFrames = FIRST_FRAMES } = {}) {
+  let markedAt = null, compiling = 0, frames = 0;
   const byName = new Map(); // shader naam -> laatste sleutels (voor de tweeling)
   const late = [];
-  const n = { total: 0, beforeStart: 0, lateCompile: 0, lateDraw: 0 };
+  const n = { total: 0, beforeStart: 0, lateCompile: 0, lateDraw: 0, firstDraw: 0, firstCompile: 0, frames: 0 };
+  const first = []; // { frame, name, diff } van de draw-links in de eerste beelden (hoogstens `keep`)
   const twinOf = (name, key) => {
     const list = byName.get(name);
     if (!list) return null;
@@ -77,8 +82,11 @@ export function createProgramWatch({ now = () => (typeof performance !== 'undefi
     begin() { compiling++; },
     end() { if (compiling) compiling--; },
     get compiling() { return compiling > 0; },
-    markStart() { if (markedAt === null) markedAt = now(); },
+    markStart() { if (markedAt === null) { markedAt = now(); frames = 0; } },
     get started() { return markedAt !== null; },
+    // een getekend beeld (scene3d.js, aan het begin van elk beeld); telt alleen na de start, en houdt op te tellen na de eerste beelden
+    frame() { if (markedAt !== null && frames <= firstFrames) { frames++; n.frames = frames; } },
+    get inFirstFrames() { return markedAt !== null && frames <= firstFrames; },
     note(p) {
       if (!p) return;
       const key = String(p.cacheKey || ''), name = p.name || p.type || '?';
@@ -86,6 +94,10 @@ export function createProgramWatch({ now = () => (typeof performance !== 'undefi
       if (markedAt !== null) {
         const phase = compiling > 0 ? 'compile' : 'draw';
         if (phase === 'compile') n.lateCompile++; else n.lateDraw++;
+        if (frames <= firstFrames) {
+          if (phase === 'compile') n.firstCompile++;
+          else { n.firstDraw++; if (first.length < keep) { const t = twinOf(name, key); first.push({ frame: frames, name, diff: t ? t.diff : ['geen tweeling (nieuw soort)'] }); } }
+        }
         if (late.length < keep) {
           const t = twinOf(name, key);
           late.push({ at: +((now() - markedAt) / 1000).toFixed(1), phase, name, diff: t ? t.diff : ['geen tweeling (nieuw soort)'] });
@@ -98,16 +110,18 @@ export function createProgramWatch({ now = () => (typeof performance !== 'undefi
     },
     stats: () => ({ ...n }),
     late: () => late.slice(),
+    first: () => first.slice(),
     // regels voor de technische info
     lines(limit = 12) {
       if (markedAt === null) return [];
-      const out = [`Programma's: ${n.total} in totaal, ${n.beforeStart} voor de start, ${n.lateCompile} na de start voorbereid (compile), ${n.lateDraw} na de start bij het tekenen`];
+      const out = [`Programma's: ${n.total} in totaal, ${n.beforeStart} voor de start, ${n.lateCompile} na de start voorbereid (compile), ${n.lateDraw} na de start bij het tekenen`,
+        `Eerste ${firstFrames} beelden na de start: ${n.firstDraw} bij het tekenen gelinkt, ${n.firstCompile} voorbereid (${n.frames} beelden geteld)`];
       const draws = late.filter((l) => l.phase === 'draw');
       if (draws.length) out.push(`Let op: ${n.lateDraw} shaders zijn pas bij het tekenen gelinkt (elk een mogelijke hapering); de laatste:`);
       for (const l of draws.slice(-limit)) out.push(`  +${l.at} s ${l.name}: ${l.diff.slice(0, 5).join('; ')}`);
       return out;
     },
-    reset() { markedAt = null; compiling = 0; byName.clear(); late.length = 0; n.total = n.beforeStart = n.lateCompile = n.lateDraw = 0; },
+    reset() { markedAt = null; compiling = 0; frames = 0; byName.clear(); late.length = 0; first.length = 0; for (const k in n) n[k] = 0; },
   };
 }
 

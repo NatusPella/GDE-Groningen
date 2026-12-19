@@ -404,6 +404,12 @@ export function blobStrings(bytes, head = blobHeader(bytes)) {
   return out;
 }
 
+// #1040: a raster or a blob was a view (subarray) into the whole inflated tile. That view kept the full inflated buffer alive for as long
+// as the tile was resident (measured on the built city: 42 tiles held 9,4 MB of buffers for 0,5 MB of raster and blob bytes), and a
+// structured clone (the decoder worker's message) copies the WHOLE underlying buffer for every message that carries such a view. Now
+// each section owns a compact copy: the clone copies only its own bytes and the buffer can be transferred (tileparts.js tileTransfer).
+const ownBytes = (v) => (v.byteOffset === 0 && v.byteLength === v.buffer.byteLength ? v : v.slice());
+
 // One section of a blob as data: rows, json, a raster or bytes.
 // aside: the section types whose id column comes back as `gids` (see readTableG)
 export function decodeSection(bytes, sec, strings, i, j, aside = null) {
@@ -414,9 +420,9 @@ export function decodeSection(bytes, sec, strings, i, j, aside = null) {
     case SECTION.RASTER: {
       const w = r.u16(), h = r.u16(), cell = r.f32(), x0 = r.f64(), y0 = r.f64(), codec = r.u8();
       // bytes per cell by codec: 0 u8, 1 int16 cm, 2 float32 (terrainraster.js)
-      return { raster: { w, h, cell, x0, y0, codec, data: r.bytes(sec.rows * (codec === 1 ? 2 : codec === 2 ? 4 : 1)) } };
+      return { raster: { w, h, cell, x0, y0, codec, data: ownBytes(r.bytes(sec.rows * (codec === 1 ? 2 : codec === 2 ? 4 : 1))) } };
     }
-    case SECTION.BLOB: { const name = strings[r.uv()]; return { name, bytes: r.bytes(r.uv()) }; }
+    case SECTION.BLOB: { const name = strings[r.uv()]; return { name, bytes: ownBytes(r.bytes(r.uv())) }; }
     default: {
       const t = readTableG(r, strings, ox, oy, !!aside && aside.includes(sec.type));
       return t.gids ? t : { rows: t.rows };

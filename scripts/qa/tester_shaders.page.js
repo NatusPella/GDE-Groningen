@@ -15,4 +15,4 @@ for (const s of [5, 15, 30, 60, waitS]) {
   if (w > 0) await sleep(w);
   snaps.push({ s: Math.round((performance.now() - t0) / 1000), programs: r.info.programs.length, watch: window.__programWatch.stats() });
 }
-return JSON.stringify({ results: { shaders: { search: location.search, marks: window.__loadMarks || null, programsAtGameStarted: at0, snaps, late: window.__programWatch.late() } } });
+return JSON.stringify({ results: { shaders: { search: location.search, marks: window.__loadMarks || null, programsAtGameStarted: at0, snaps, late: window.__programWatch.late(), first: window.__programWatch.first ? window.__programWatch.first() : [] } } });

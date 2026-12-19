@@ -201,6 +201,15 @@ export function readGpu(gl) {
 
 const lower = (a, b) => PRESET_ORDER[Math.min(PRESET_ORDER.indexOf(a), PRESET_ORDER.indexOf(b))];
 
+// #1015: Mesa (Linux, radeonsi) names a card it does not know yet (an older libdrm and a new generation such as RDNA 4) only
+// "AMD Radeon Graphics (radeonsi, gfx1201, ...)": the name of an iGPU. The gfx target says what the chip is. true: a discrete
+// Radeon (RDNA 1 to 4: Navi 1x, 2x, 3x, 4x), false: an APU's iGPU, null: no gfx target in the string.
+const AMD_DISCRETE_GFX = new Set(['gfx1010', 'gfx1011', 'gfx1012', 'gfx1030', 'gfx1031', 'gfx1032', 'gfx1034', 'gfx1100', 'gfx1101', 'gfx1102', 'gfx1200', 'gfx1201']);
+export function amdGfxDiscrete(renderer) {
+  const m = /\b(gfx\d{2,4}[a-z]?)(?![a-z0-9])/i.exec(String(renderer || '')); // gfx1201, gfx90c, gfx1103_r1
+  return m ? AMD_DISCRETE_GFX.has(m[1].toLowerCase()) : null;
+}
+
 // Pure: the preset a GPU string and machine suggest. ANGLE strings look like
 // "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)".
 export function classifyGpu({ renderer = '', maxTexture = 0, cores = 0, memory = 0 }) {
@@ -215,7 +224,8 @@ export function classifyGpu({ renderer = '', maxTexture = 0, cores = 0, memory =
     else { tier = 'laag'; why = 'intel igpu'; }
   } else if (/radeon|amd/.test(r)) {
     // RX 5000 to 9000 (0.64.1: the RX 9070 XT is strong; a new generation needs no new rule), Radeon Pro, Vega VII, R9
-    if (/rx\s?\d|radeon pro|vii|r9 /.test(r)) { tier = 'hoog'; why = 'radeon'; }
+    // #1015: also the Radeon AI PRO (R9700, RDNA 4) and a new card Mesa names by its gfx target only
+    if (/rx\s?\d|radeon pro|radeon ai pro|vii|r9 /.test(r) || amdGfxDiscrete(r) === true) { tier = 'hoog'; why = 'radeon'; }
     else { tier = 'middel'; why = 'radeon igpu'; }
   } else if (/nvidia|geforce|quadro|rtx|gtx/.test(r)) {
     if (/\bmx\s?\d{3}|\bgt\s?\d{3}\b|\b9\d0m\b/.test(r)) { tier = 'middel'; why = 'geforce instap'; }
