@@ -32,6 +32,7 @@ function walk(dir, exts, out = []) {
 }
 
 export function analyseer(root) {
+  root = path.resolve(root);
   const R = (...p) => path.join(root, ...p);
   const rel = (p) => path.relative(root, p).split(path.sep).join('/');
   const CODE = /\.(js|mjs|cjs|html)$/;
