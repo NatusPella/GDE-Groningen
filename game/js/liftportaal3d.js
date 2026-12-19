@@ -27,6 +27,19 @@ export function tickHallLifts(h, dt, player = null) {
   return ev;
 }
 
+// De geluiden bij de liftgebeurtenissen (#1306): het liftbelletje en de deuren staan in de geluidskaart (sfx/sfxmap.js: elevator_ding en
+// elevator_doors); een motor heeft nog geen opname en blijft stil. Geeft [{ kind: 'fx', name, gain }] voor world.audioEvents, lokaal per speler
+// (audioEvents zijn van dit apparaat, niets over het net). Lift A, waar je uitstapt, klinkt voller dan lift B aan de overkant.
+export const LIFT_GELUID = { deur_open: 'elevator_doors', deur_dicht: 'elevator_doors', ding: 'elevator_ding' };
+export function liftGeluiden(events) {
+  const uit = [];
+  for (const e of events || []) {
+    const name = LIFT_GELUID[e.event];
+    if (name) uit.push({ kind: 'fx', name, gain: e.lift === 'A' ? 1 : 0.6 });
+  }
+  return uit;
+}
+
 // A display texture that redraws only when the text changes.
 function makeDisplay() {
   const c = document.createElement('canvas');

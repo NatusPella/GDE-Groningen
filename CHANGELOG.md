@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Appartement (#1306): het liftbelletje en de liftdeuren in de hal klinken nu (uit de bestaande geluidskaart), lokaal per speler; de motor blijft stil tot er een opname is; nog niet gehoord.
 - Interieurs (#1162): boven een café, kroeg of restaurant met een tweede verdieping woont de uitbater (trap en slaapkamer), net als boven een woning; nog niet in beeld bekeken.
 - Interieurs (#1554): een café en restaurant hebben weer hun bar (de keukenwand haalde hem weg), een kledingwinkel altijd een pashokspiegel en een fietsenwinkel altijd een werkbank; een barman loopt niet meer door de hele zaak voor een kist flessen; het interieurminimum per zaak is data met een test; nog niet in beeld bekeken.
 - Tegels (#1299): een mislukte tegellading gooit de pin-telling niet meer weg, zodat een shot of de stad zijn tegel niet kwijtraakt bij een netwerkfout; nog niet in beeld bekeken.
