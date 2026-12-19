@@ -1,0 +1,98 @@
+{
+  "schema": "gde-perf-referentie",
+  "versie": 1,
+  "adr": "0079",
+  "besluit": "Eigenaar 19-12-2026: stabiel 30 fps op een gemiddelde Steam-pc, nooit eronder; lokaal meten en extrapoleren. Kijkafstanden blijven normaal (eigenaar 19-12): geen grote pop-in, geen kale wereld.",
+  "datum": "2026-12-19",
+  "doc": "docs/REFERENTIEHARDWARE.md",
+  "bronnen": {
+    "steam": "https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam (november 2026, gelezen 19-12-2026)",
+    "cpu": "https://www.cpubenchmark.net (PassMark Single Thread Rating, gelezen 19-12-2026)",
+    "gpu": "https://www.videocardbenchmark.net/high_end_gpus.html (PassMark Average G3D Mark, gelezen 19-12-2026)"
+  },
+  "meetpc": {
+    "cpu": "Intel Core i7-11700KF (8 kernen, 16 threads)",
+    "cpuEnkeldraads": 3357,
+    "gpu": "NVIDIA GeForce RTX 3060 (12 GB)",
+    "gpuG3d": 16871,
+    "ramGB": 16,
+    "scherm": [1920, 1080, 60]
+  },
+  "profielen": {
+    "referentie": {
+      "label": "Mediane Steam-pc",
+      "rol": "norm",
+      "cpu": "6-core desktop, klasse Ryzen 5 3600 / Core i5-10400F (6c/12t)",
+      "cpuEnkeldraads": 2549,
+      "gpu": "GeForce RTX 3060-klasse (8 tot 12 GB VRAM; RTX 4060 ligt iets hoger)",
+      "gpuG3d": 16871,
+      "ramGB": 16,
+      "resolutie": [1920, 1080]
+    },
+    "zwak": {
+      "label": "Zwakke maar ondersteunde pc (ca. 25e percentiel)",
+      "rol": "rapport",
+      "cpu": "Ryzen 5 2600 / Core i5-8400-klasse of een laptop onder aanhoudende last",
+      "cpuEnkeldraads": 2233,
+      "cpuExtraFactor": 1.25,
+      "cpuExtraReden": "laptops en oudere desktops houden hun boostklok niet vast onder aanhoudende last (schatting, niet gemeten)",
+      "gpu": "GeForce GTX 1650-klasse (4 GB VRAM)",
+      "gpuG3d": 7860,
+      "ramGB": 16,
+      "resolutie": [1920, 1080]
+    }
+  },
+  "extrapolatie": {
+    "throttleStap": 0.25,
+    "gpuStap": 0.05,
+    "veiligheid": { "cpu": 1.0, "gpu": 1.2 },
+    "veiligheidReden": "CPU: de throttle is al naar boven afgerond en werkt in het spel zwaarder dan lineair (ADR 0074: 1,5x gaf 2,0 tot 2,4x werktijd), dus geen extra factor. GPU: alleen uit de G3D-verhouding, die voor WebGL onzeker is (+-20%), dus 1,2.",
+    "onzekerheid": { "cpu": 0.15, "gpu": 0.2 }
+  },
+  "norm": {
+    "fpsMin": 30,
+    "frameMs": 33.3,
+    "meetmargeMs": 0.5,
+    "p99Ms": 33.3,
+    "ruisFactor": 1.25,
+    "hitchesPerMin": 0.5,
+    "vastloperMs": 100,
+    "laadvensterS": 15,
+    "warmupS": 2,
+    "minFrames": 300,
+    "bekendeBronnen": ["streaming", "gc", "shader"]
+  },
+  "meting": {
+    "routeDurMs": 45000,
+    "reden": "3 routes van 45 s geven na de opwarming ruim 2 minuten stabiel spel: genoeg om één verklaarde hapering per 2 minuten toe te laten (0,5 per minuut)",
+    "venster": "1920x1080",
+    "sim": "0"
+  },
+  "routes": ["ring", "spoor", "a7"],
+  "informatief": ["foot"],
+  "standaardStand": {
+    "voorlopig": "vlot",
+    "voorlopigReden": "de huidige standaard (Hoog); de eerste stille gate-run bevestigt of verlaagt hem met kiesStandaardStand",
+    "kandidaten": ["hoog", "vlot", "vlot-zonder-schaduw", "vlot-85", "middel", "middel-rustig", "middel-85-rustig"],
+    "varianten": {
+      "vlot-zonder-schaduw": { "basis": "vlot", "wijzig": { "shadows": false } },
+      "vlot-85": { "basis": "vlot", "wijzig": { "shadows": false, "resolution": 0.85 } },
+      "middel-rustig": { "basis": "middel", "wijzig": { "worldDensity": "rustig" } },
+      "middel-85-rustig": { "basis": "middel", "wijzig": { "resolution": 0.85, "worldDensity": "rustig", "shadows": false } }
+    },
+    "verlaagVolgorde": ["shadows", "resolution", "quality", "worldDensity", "drawDistance"]
+  },
+  "kijkafstand": {
+    "ondergrens": { "zichtM": 350, "gebouwDetailM": 140, "bomenM": 130, "propsM": 140, "figurenM": 140 },
+    "reden": "Normaal = de stand 'normaal' van viewdist.js: 350 m zicht met zachte mist, de detailring van 140 m (gebouwen met ramen, straatmeubilair, voetgangers en auto's) en bomen tot 130 m. Kort (150 m) gaf de mistsoep waar de eigenaar over klaagde (24-11). Gras heeft geen vaste straal: dat bewaakt de popin-meting."
+  },
+  "popin": {
+    "routes": ["foot", "a7"],
+    "zichtbaarPerMinMax": 1800,
+    "dichtbijPerMinMax": 240,
+    "lodGatenMax": 0,
+    "verschijnOndergrensM": { "gebouwen": 90, "bomen": 90, "props": 45, "figuren": 30, "gras": 20 },
+    "onderGrensAandeelMax": 0.1,
+    "reden": "Startwaarden 19-12 uit docs/POPIN-21-11.md (foot 16 tot 24 zichtbaar per s, binnen 60 m 5 tot 9 per s, op een drukke machine): de grens houdt de stand van toen als plafond. Verlagen van de grens (strenger) mag; verhogen alleen met besluit van de eigenaar."
+  }
+}

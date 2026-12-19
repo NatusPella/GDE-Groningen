@@ -33,7 +33,7 @@ const PPL = await imp('models3d_people').catch(() => ({}));
 // vaste kwaliteit: geen adaptieve afbouw (een drukke machine zette cpuLevel 3 en de detailstraal op 100 m); zichtafstand uit --view
 const SETm = await imp('settings');
 const GFX = await imp('gfxprofile');
-SETm.withTempSettings({ autoResolution: false, quality: 'hoog', drawDistance: CFG.view || 'kort' });
+SETm.withTempSettings({ autoResolution: false, quality: 'hoog', drawDistance: CFG.view || 'kort', ...(CFG.settings || {}) });
 GFX.resetDynamic();
 let skipOn = true; // de cutscene-routes (CFG.cuts) zetten het overslaan uit
 const skipper = setInterval(() => { if (skipOn && cine.isCinematicActive()) cine.skipCinematic(); }, 100);

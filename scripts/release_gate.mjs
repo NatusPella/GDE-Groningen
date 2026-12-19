@@ -288,10 +288,15 @@ async function fasePerf(ctx) {
     json = fs.existsSync(perfOut) ? fs.readdirSync(perfOut).filter((n) => n.endsWith('.json')).map((n) => path.join(perfOut, n)) : [];
     if (!json.length) return { status: r.code === 0 ? 'SKIP' : 'FAIL', code: r.code === 0 ? 3 : 1, secs: r.secs, detail: `geen perf-json: ${MELDING(r)}`, log: d };
   }
+  // ADR 0079: de 30-fps-norm op de mediane Steam-pc (gemeten met CPU-throttle, GPU geëxtrapoleerd, plus de pop-in-meting) is de poort.
+  // Hij meet zelf (zonder hitchsonde, met de framereeks) of beoordeelt een bewaarde meting (--norm30-dir). Ontbreekt hij, dan is de fase onvolledig.
+  const n30 = await fasePerfNorm30(ctx, d, voorcontrole);
   const args = ['scripts/release/perf_gate.mjs', `--json=${json.join(',')}`, `--out=${d}`, '--set=release'];
   if (ctx.updateBaseline) args.push('--update');
   const r = await runStep('perf-gate', process.execPath, args, { ms: 5 * 60e3, logDir: d });
-  const status = r.code === 0 ? 'PASS' : r.code === 3 ? 'SKIP' : 'FAIL';
+  // de oude poort (37/35/1000 ms en de baseline) blijft als regressiewacht; de 30-fps-norm beslist mee: rood wint, onvolledig is nooit groen
+  const code = r.code !== 0 && r.code !== 3 ? 1 : n30.code === 1 ? 1 : r.code === 3 || n30.code !== 0 ? 3 : 0;
+  const status = code === 0 ? 'PASS' : code === 3 ? 'SKIP' : 'FAIL';
   // ADR 0075: het budgetrapport per deelsysteem naast de norm; nog NIET blokkerend (een fout hier verandert de uitslag niet)
   let budgetTekst = '';
   try {
@@ -309,7 +314,29 @@ async function fasePerf(ctx) {
     const namen = Object.entries(rep.routes || {}).filter(([, v]) => v && v.status === 'herijkt').map(([n]) => `${n} (${(rep.tijdelijkeNormen && rep.tijdelijkeNormen[n] && rep.tijdelijkeNormen[n].issue) || '?'})`);
     if (namen.length) herijkt = `; GEEL, tijdelijk herijkt: ${namen.join(', ')}`;
   } catch { /* geen rapport: de gate zelf meldt dat */ }
-  return { status, code: r.code === 0 ? 0 : r.code === 3 ? 3 : 1, secs: r.secs, detail: r.code === 0 ? `${json.length} perf-run(s) binnen norm en baseline${herijkt}${budgetTekst}${voorcontrole ? `; ${voorcontrole.tekst}` : ''}` : MELDING(r), log: d, rust: Boolean(voorcontrole && voorcontrole.ok) };
+  const oud = r.code === 0 ? `${json.length} perf-run(s) binnen de oude norm en de baseline${herijkt}` : `oude norm/baseline: ${MELDING(r)}`;
+  return { status, code, secs: r.secs + (n30.secs || 0), detail: `30-fps-norm: ${n30.detail}; ${oud}${budgetTekst}${voorcontrole ? `; ${voorcontrole.tekst}` : ''}`, log: d, rust: Boolean(voorcontrole && voorcontrole.ok) };
+}
+
+// De 30-fps-norm (ADR 0079, scripts/perf/norm30.mjs): exit 0 groen, 1 rood, 3 onvolledig. Met --norm30-dir een bewaarde meting opnieuw beoordelen;
+// met --perf-json (hergebruik) en zonder --norm30-dir is er geen meting: onvolledig. GDE_RELEASE_NORM30_ARGS geeft extra argumenten mee.
+export function norm30Args(ctx, d) {
+  const extra = (process.env.GDE_RELEASE_NORM30_ARGS || '').split(/\s+/).filter(Boolean);
+  if (ctx.norm30Dir) return ['scripts/perf/norm30.mjs', '--rapport', `--out=${path.resolve(ctx.norm30Dir)}`, ...extra];
+  if (ctx.perfJson) return null;
+  return ['scripts/perf/norm30.mjs', `--out=${path.join(d, 'norm30')}`, ...extra];
+}
+async function fasePerfNorm30(ctx, d, voorcontrole) {
+  const args = norm30Args(ctx, d);
+  if (!args) return { code: 3, secs: 0, detail: 'niet gemeten (bewaarde perf-json zonder --norm30-dir): onvolledig' };
+  if (!ctx.norm30Dir && !voorcontrole) return { code: 3, secs: 0, detail: 'niet gemeten (geen stille machine)' };
+  const r = await runStep('norm30', process.execPath, args, { ms: 90 * 60e3, logDir: d });
+  let tekst = '';
+  try {
+    const rep = JSON.parse(fs.readFileSync(path.join(ctx.norm30Dir ? path.resolve(ctx.norm30Dir) : path.join(d, 'norm30'), 'norm30-rapport.json'), 'utf8'));
+    tekst = `${rep.verdict.status} op stand ${rep.stand}${rep.verdict.reasons.length ? ` (${rep.verdict.reasons.slice(0, 4).join('; ')})` : ''}`;
+  } catch { tekst = MELDING(r); }
+  return { code: r.code === 0 ? 0 : r.code === 1 ? 1 : 3, secs: r.secs, detail: tekst };
 }
 
 function leesVisualSets() {
@@ -714,6 +741,7 @@ Opties:
   --from=<tag>        diff sinds deze tag (standaard: laatste tag)
   --out=<map>         uitvoermap (standaard: %TEMP%/gde-release/<stamp>-<commit>)
   --perf-json=<paden> bestaande perf-runs hergebruiken (komma)
+  --norm30-dir=<map>  een bewaarde meting van de 30-fps-norm (scripts/perf/norm30.mjs --out=<map>) opnieuw beoordelen (ADR 0079)
   --images=<paden>    bestaande beeldmappen hergebruiken (komma)
   --force=<fases>     fases forceren (komma)
   --skip=<fases>      fases overslaan (komma; wordt als niet-gemeten gemeld)
@@ -762,6 +790,7 @@ async function main() {
     from,
     commit,
     perfJson: arg('perf-json', ''),
+    norm30Dir: arg('norm30-dir', ''),
     images: arg('images', ''),
     updateBaseline: flag('update-baseline'),
     issues: flag('issues') || flag('create-issues'),

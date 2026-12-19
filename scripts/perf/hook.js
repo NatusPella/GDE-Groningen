@@ -15,18 +15,29 @@
   const H = window.__perfHook = { frames: [], longTasks: [], gpuSum: 0, recording: false, gl: null, ext: null, gpuState: 'off' };
   const raf = window.requestAnimationFrame.bind(window);
   let frameTs = -1, cpu = 0;
-  const pending = [];
+  const pending = []; // [query, frame index]
+  // 30-fps norm (ADR 0079, PERF_FRAMES=1): the frame series itself, per frame the GPU ms, whether a load screen was up and, for a slow
+  // frame, its likely cause (gc: the heap dropped; shader: a new program; streaming: tile work queued). Only while recording.
+  const S = { gpu: [], load: [], cause: [], heap: 0, progs: -1, slow: 33.8 };
+  // i: the frame just finished, ts: the start of the next one; the counters moved during frame i's work
+  const note = (i, ts) => {
+    const mem = performance.memory ? performance.memory.usedJSHeapSize : 0;
+    const c = window.__perfCounters ? window.__perfCounters() : null;
+    if (ts - frameTs > S.slow) S.cause[i] = S.heap - mem > 2e6 ? 'gc' : c && S.progs >= 0 && c[0] > S.progs ? 'shader' : c && c[1] > 0 ? 'streaming' : '';
+    S.heap = mem; if (c) S.progs = c[0];
+    S.load[i] = document.getElementById('load-screen') ? 1 : 0;
+  };
   const flush = (ts) => {
-    if (frameTs >= 0 && H.recording) H.frames.push([frameTs, cpu]);
+    if (frameTs >= 0 && H.recording) { H.frames.push([frameTs, cpu]); if (window.__perfFrames) note(H.frames.length - 1, ts); }
     frameTs = ts; cpu = 0;
   };
   const pollGpu = () => {
     const gl = H.gl, ext = H.ext;
     while (pending.length) {
-      const q = pending[0];
+      const [q, fi] = pending[0];
       if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
       pending.shift();
-      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) H.gpuSum += gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
+      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) { const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; H.gpuSum += ms; if (window.__perfFrames) S.gpu[fi] = (S.gpu[fi] || 0) + ms; }
       gl.deleteQuery(q);
     }
   };
@@ -43,7 +54,7 @@
     const t0 = performance.now();
     try { cb(ts); } finally {
       cpu += performance.now() - t0;
-      if (q) { H.gl.endQuery(H.ext.TIME_ELAPSED_EXT); pending.push(q); }
+      if (q) { H.gl.endQuery(H.ext.TIME_ELAPSED_EXT); pending.push([q, H.frames.length]); }
     }
   });
   H.enableGpu = (gl) => {
@@ -59,7 +70,19 @@
       for (const e of list.getEntries()) H.longTasks.push(Math.round(e.duration));
     }).observe({ type: 'longtask', buffered: false });
   } catch (e) { H.longTaskState = 'unavailable'; }
-  H.start = () => { H.frames = []; H.longTasks = []; H.gpuSum = 0; pending.length = 0; H.recording = true; };
+  H.start = () => { H.frames = []; H.longTasks = []; H.gpuSum = 0; pending.length = 0; S.gpu = []; S.load = []; S.cause = []; S.progs = -1; H.recording = true; };
+  // the frame series for the 30-fps norm (scripts/perf/norm30_rules.mjs): frame k is the interval from frame k to k+1, with the work
+  // (cpu), GPU ms and load-screen flag of frame k; boot0 = performance.now() of the first frame (the load window counts from the boot)
+  const series = (f) => {
+    const n = Math.max(0, f.length - 1), r1 = (x) => Math.round(x * 10) / 10;
+    const out = { boot0: f.length ? r1(f[0][0]) : 0, t: [], dt: [], cpu: [], gpu: [], load: [], cause: {} };
+    for (let k = 0; k < n; k++) {
+      out.t.push(r1(f[k][0] - f[0][0])); out.dt.push(r1(f[k + 1][0] - f[k][0])); out.cpu.push(r1(f[k][1]));
+      out.gpu.push(S.gpu[k] === undefined ? -1 : r1(S.gpu[k])); out.load.push(S.load[k] || 0);
+      if (S.cause[k] !== undefined) out.cause[k] = S.cause[k];
+    }
+    return out;
+  };
   // #804: frame pacing. De frame-intervallen horen op veelvouden van de schermperiode (16,7 ms bij
   // 60 Hz) te vallen; valt een interval ertussenin, dan is de cadans niet vsync-gebonden. Daarnaast
   // laat `cpuBovenEenBeeld` zien of de hoofdthread zelf over het beeldbudget gaat: dan is de volgende
@@ -102,6 +125,7 @@
       longTasks: H.longTasks.length, longMax: H.longTasks.length ? Math.max(...H.longTasks) : 0,
       over50: dts.filter((d) => d > 50).length, over100: dts.filter((d) => d > 100).length,
       pacing: pacingStats(f),
+      ...(window.__perfFrames ? { series: series(f) } : {}),
     };
   };
 })();

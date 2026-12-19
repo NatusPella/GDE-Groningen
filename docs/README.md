@@ -207,6 +207,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [PERF-0.67-28-11.md](<PERF-0.67-28-11.md>) | Perf 0.67: de voetroute tegen v0.66.0, oorzaken in calendarday en streetdetail, reparatie en uitkomst (#1428). |
 | [PERF-BUDGET-29-11.md](<PERF-BUDGET-29-11.md>) | Framebudget per systeem (data, waakhond, test), kosten per systeem, top CPU-hotspots en wat nog niet gehaald wordt (#1321, #1317). |
 | [PERF-FRAMEBUDGET-16-12.md](<PERF-FRAMEBUDGET-16-12.md>) | Naslag. Het ontwerpbudget van 14 ms per frame over tien deelsystemen (ADR 0075): tabel, meting op a7 en spoor, wat gekoppeld is en wat volgt. |
+| [PERF-GATE-NORM30.md](<PERF-GATE-NORM30.md>) | Draaiboek: de 30-fps-norm op deze pc draaien en lezen (ADR 0079): dry-run, gate, kandidaat-standen, rapport. |
+| [REFERENTIEHARDWARE.md](<REFERENTIEHARDWARE.md>) | De mediane Steam-pc en het zwakke profiel (Steam-enquête november 2026, PassMark), de factoren en de onzekerheid (ADR 0079). |
 | [PERF-BUDGETS.md](<PERF-BUDGETS.md>) | Naslag. Framebudgetten per systeem naast het doel van 60 beelden per seconde, gemaakt uit `scripts/perf/frame_budget.json` (#1321). |
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept van de changelogregels voor 0.72.0, per werkstroom een eigen kopje. |
 | [BESLUITEN-0.72.md](<BESLUITEN-0.72.md>) | Besluiten voor release 0.72.0 per werkstroom, met afgewezen alternatieven; elk pakket heeft een eigen kopje. |
