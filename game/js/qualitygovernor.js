@@ -1,0 +1,150 @@
+// The adaptive quality governor: the guarantee "never under 30 fps" (#1460, v077-p-render, ADR 0079; docs/RENDER-STREAMING.md,
+// laag 7). Pure: no three.js, no DOM, no clock (the caller feeds frame times), so scripts/qualitygovernor_test.mjs plays synthetic
+// frame series through it (convergence, no oscillation, recovery, floors, reaction time).
+//
+// It watches every frame: an EMA of the frame time (frames clipped at 2x the target, so one hitch does not move it much) and the
+// tail of the last TAIL_N frames (the second slowest, ~p98: a single hitch is a hitch, two slow frames in three seconds are load).
+// When the frame comes close to the 33.3 ms line (EMA > EMA_HIGH or tail > TAIL_HIGH) it lowers one knob, the cheapest and least
+// visible first, and never goes under the floors:
+//   1-6   render scale 100% -> 70% in steps of 5% (helps the GPU only)
+//   7-8   LOD bias 1 -> 0.85 -> 0.7 (lower detail levels sooner; never the view distance or the detail ring of ADR 0079)
+//   9-10  shadows: distance 75%, then the shadow map every other frame and one size smaller
+//   11-12 crowd: traffic, walkers and props 80%, then 60% (simload.js; mission, story and player vehicles are never thinned)
+//   13-14 hero LOD: building facade detail and landmark detail distances 80%, then 65%
+// With a GPU timer, a CPU-bound frame skips the steps that only help the GPU (render scale) and a GPU-bound frame takes them first.
+// Back up is slow: the last step is undone only after UP_HOLD_MS of good frames (EMA < EMA_LOW, tail < TAIL_OK) and at least
+// upWait after the last step down; a step up that has to be undone within FLAP_MS doubles upWait (up to UP_WAIT_MAX): no flapping.
+// Paused under a loading screen and in cutscenes (setPaused); the windows start fresh afterwards.
+//
+// Samen spelen: local per player (every player's own frames and own picture); nothing goes over the net. The crowd knob thins only
+// where this computer simulates (simload.js), exactly like cpuLevel did.
+
+export const TARGET_MS = 1000 / 30;
+export const EMA_HIGH = 26, EMA_LOW = 21, TAIL_HIGH = 30, TAIL_OK = 27;
+export const EMA_ALPHA = 0.12, TAIL_N = 90;
+export const DOWN_GAP_MS = 120;          // at least this long between two steps down (lets a step show its effect)
+export const UP_HOLD_MS = 2500, UP_WAIT_MS = 4000, UP_WAIT_MAX = 64000, FLAP_MS = 12000;
+export const SCALE_MIN = 0.7;
+
+// The ladder, cheapest and least visible first. gpu/cpu: whether the step helps a GPU-bound or a CPU-bound frame.
+export const STEPS = [
+  { knob: 'scale', value: 0.95, gpu: true, cpu: false },
+  { knob: 'scale', value: 0.9, gpu: true, cpu: false },
+  { knob: 'scale', value: 0.85, gpu: true, cpu: false },
+  { knob: 'scale', value: 0.8, gpu: true, cpu: false },
+  { knob: 'scale', value: 0.75, gpu: true, cpu: false },
+  { knob: 'scale', value: 0.7, gpu: true, cpu: false },
+  { knob: 'lodBias', value: 0.85, gpu: true, cpu: true },
+  { knob: 'lodBias', value: 0.7, gpu: true, cpu: true },
+  { knob: 'shadowDist', value: 0.75, gpu: true, cpu: true },
+  { knob: 'shadowStep', value: 1, gpu: true, cpu: true },
+  { knob: 'density', value: 0.8, gpu: false, cpu: true },
+  { knob: 'density', value: 0.6, gpu: false, cpu: true },
+  { knob: 'heroLod', value: 0.8, gpu: true, cpu: true },
+  { knob: 'heroLod', value: 0.65, gpu: true, cpu: true },
+];
+export const BASE_KNOBS = Object.freeze({ scale: 1, lodBias: 1, shadowDist: 1, shadowStep: 0, density: 1, heroLod: 1 });
+// the lowest each knob may go (the floors; the view distance and the detail ring are not knobs at all)
+export const FLOORS = Object.freeze({ scale: SCALE_MIN, lodBias: 0.7, shadowDist: 0.75, shadowStep: 1, density: 0.6, heroLod: 0.65 });
+
+export function makeGovernor() {
+  return {
+    ema: 0, n: 0, tail: new Float32Array(TAIL_N), ti: 0, tn: 0,
+    applied: [], knobs: { ...BASE_KNOBS }, level: 0,
+    lastDown: -1e9, lastUp: -1e9, goodSince: -1, upWait: UP_WAIT_MS, now: 0, paused: false,
+    changes: 0, downs: 0, ups: 0, bound: 'onbekend',
+  };
+}
+
+function knobsFrom(g) {
+  const k = g.knobs;
+  Object.assign(k, BASE_KNOBS);
+  for (const i of g.applied) { const s = STEPS[i]; k[s.knob] = s.value; }
+  g.level = g.applied.length;
+  return k;
+}
+// the second slowest of the window (~p98 of 90 frames)
+function tailOf(g) {
+  let a = 0, b = 0;
+  for (let i = 0; i < g.tn; i++) { const v = g.tail[i]; if (v > a) { b = a; a = v; } else if (v > b) b = v; }
+  return b;
+}
+
+export function setPaused(g, on) {
+  if (g.paused === !!on) return;
+  g.paused = !!on;
+  if (!on) { g.ema = 0; g.n = 0; g.tn = 0; g.ti = 0; g.goodSince = -1; }
+}
+
+// One frame: ms (interval), cpuMs (main-thread work, optional), gpuMs (GPU timer, optional). Returns true when the knobs changed.
+export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
+  if (!(ms > 0)) return false;
+  g.now += ms;
+  if (g.paused) return false;
+  const clipped = Math.min(ms, 2 * TARGET_MS);
+  g.ema = g.n === 0 ? clipped : g.ema + EMA_ALPHA * (clipped - g.ema);
+  g.n++;
+  g.tail[g.ti] = ms; g.ti = (g.ti + 1) % TAIL_N; if (g.tn < TAIL_N) g.tn++;
+  if (g.n < 8) return false; // a fresh window: a few frames before judging
+  const tail = tailOf(g);
+  // which side is the brake? Only with both timers; else both kinds of steps are fair
+  if (gpuMs > 0 && cpuMs > 0) g.bound = gpuMs > cpuMs + 3 ? 'gpu' : cpuMs > gpuMs + 3 ? 'cpu' : 'beide';
+  const over = g.ema > EMA_HIGH || tail > TAIL_HIGH;
+  if (over) {
+    g.goodSince = -1;
+    if (g.now - g.lastDown < DOWN_GAP_MS) return false;
+    // far over: two steps at once
+    const n = g.ema > TARGET_MS * 1.25 ? 2 : 1;
+    let did = 0;
+    for (let k = 0; k < n; k++) {
+      const next = nextStep(g);
+      if (next < 0) break;
+      g.applied.push(next); did++;
+    }
+    if (!did) return false;
+    if (g.now - g.lastUp < FLAP_MS) g.upWait = Math.min(UP_WAIT_MAX, g.upWait * 2);
+    g.lastDown = g.now; g.downs += did; g.changes++;
+    // the tail held the slow frames of before the step: start it again, so one burst is not punished twice
+    g.tn = 0; g.ti = 0;
+    knobsFrom(g);
+    return true;
+  }
+  const good = g.ema < EMA_LOW && tail < TAIL_OK;
+  if (!good) { g.goodSince = -1; return false; }
+  if (g.goodSince < 0) g.goodSince = g.now;
+  if (!g.applied.length) { g.upWait = Math.max(UP_WAIT_MS, g.upWait * 0.999); return false; }
+  if (g.now - g.goodSince < UP_HOLD_MS || g.now - g.lastDown < g.upWait || g.now - g.lastUp < UP_HOLD_MS) return false;
+  g.applied.pop();
+  g.lastUp = g.now; g.ups++; g.changes++; g.goodSince = g.now;
+  knobsFrom(g);
+  return true;
+}
+
+// the first step not yet applied that helps the current bound (in ladder order); -1 when everything is down
+function nextStep(g) {
+  for (let i = 0; i < STEPS.length; i++) {
+    if (g.applied.includes(i)) continue;
+    const s = STEPS[i];
+    // a knob's steps go in order: skip a deeper step of a knob whose earlier step is not applied yet
+    let earlier = false;
+    for (let j = 0; j < i; j++) if (STEPS[j].knob === s.knob && !g.applied.includes(j)) { earlier = true; break; }
+    if (earlier) continue;
+    if (g.bound === 'cpu' && !s.cpu) continue;
+    if (g.bound === 'gpu' && !s.gpu) continue;
+    return i;
+  }
+  return -1;
+}
+
+// The game's older cpuLevel (facade detail, every-other-frame shadows, crowd: gfxprofile.js, simload.js, scene3d.js) as the
+// governor's knobs say it, without its view-distance cut: shadows every other frame (step 10) or the second crowd step = 1,
+// the deepest hero step = 2.
+export function cpuLevelOf(k) {
+  if (k.heroLod <= 0.65) return 2;
+  return k.shadowStep > 0 || k.density < 1 || k.heroLod < 1 ? 1 : 0;
+}
+
+// for __scene3d.census() and the perf json (watch.quality)
+export function governorSnapshot(g) {
+  return { level: g.level, knobs: { ...g.knobs }, ema: +g.ema.toFixed(1), tail: +tailOf(g).toFixed(1), bound: g.bound, downs: g.downs, ups: g.ups, upWaitMs: Math.round(g.upWait), paused: g.paused };
+}
