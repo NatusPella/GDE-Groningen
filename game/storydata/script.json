@@ -25119,7 +25119,8 @@
      "text": "Ik heb de bus op de Markt gezet. Dat mag één keer per jaar, zegt de dienstregeling.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wubbo"
     },
     {
@@ -25128,7 +25129,8 @@
      "text": "Staat dat in de dienstregeling?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -25137,7 +25139,8 @@
      "text": "Vandaag wel. Ik heb hem zelf geschreven.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wubbo"
     },
     {
@@ -25146,7 +25149,8 @@
      "text": "Ik heb gebreid tijdens de blokkade. Een sjaal. Voor jullie wagen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -25154,7 +25158,8 @@
      "text": "Een sjaal voor een wagen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -25163,10 +25168,11 @@
      "text": "Hij staat straks aan de kade. Daar waait het.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
-     }
+     },
+     "rec": "lines"
     },
     {
      "speaker": "Edzo",
@@ -25174,7 +25180,8 @@
      "text": "Open of dicht, Tessa?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wubbo"
     },
     {
@@ -25183,7 +25190,8 @@
      "text": "Open.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     }
    ]
@@ -25207,7 +25215,8 @@
      "text": "De trekker staat weer. De kinderen willen er niet meer af.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tammo",
@@ -25215,7 +25224,8 @@
      "text": "Dat ken ik.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Duivenmelker Bert",
@@ -25223,7 +25233,8 @@
      "text": "Ze komen niet terug, jong. Ze vieren feest.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tammo",
@@ -25231,7 +25242,8 @@
      "text": "Ze hebben een limo stilgezet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Duivenmelker Bert",
@@ -25239,10 +25251,11 @@
      "text": "Dat staat nergens in het boekje.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
-     }
+     },
+     "rec": "lines"
     },
     {
      "speaker": "Tinus",
@@ -25250,7 +25263,8 @@
      "text": "Ik schrijf het erin.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tammo",
@@ -25258,7 +25272,8 @@
      "text": "Zeven. Allemaal netjes in de rij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Duivenmelker Bert",
@@ -25266,7 +25281,8 @@
      "text": "Groningers.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },
@@ -36380,7 +36396,8 @@
      "text": "Moi. Jullie zijn van de wedstrijd. Ga zitten, de koffie is al ingeschonken.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36389,7 +36406,8 @@
      "text": "U bent Ria? Van de Straatkrant?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36398,7 +36416,8 @@
      "text": "Ria Mollema. Hoofdredacteur, verslaggever en bezorger. Oplage zesendertig.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36407,7 +36426,8 @@
      "text": "Zesendertig?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Ria Mollema",
@@ -36415,7 +36435,8 @@
      "text": "De hele straat, plus mijn zus in Haren. Zij leest hem het grondigst.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36424,7 +36445,8 @@
      "text": "Eerste vraag. Waar komen jullie vandaan?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36433,7 +36455,8 @@
      "text": "Ik van een erf bij Siddeburen, hij uit de Stad.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36442,7 +36465,8 @@
      "text": "Mooi. Tweede vraag. Hoe lang zijn jullie al samen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36451,7 +36475,8 @@
      "text": "We zijn vrienden. Al sinds de studie.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36460,10 +36485,11 @@
      "text": "Vrienden. Ik schrijf het met potlood.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36472,7 +36498,8 @@
      "text": "Waarom met potlood?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Ria Mollema",
@@ -36480,7 +36507,8 @@
      "text": "Dertig jaar krant. Wat eerst met potlood staat, wordt later inkt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36489,7 +36517,8 @@
      "text": "En wat staat er volgende week op de voorpagina?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36498,7 +36527,8 @@
      "text": "Een kat op het dak van nummer veertien. Hij zit er al vier dagen en is heel tevreden.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36507,7 +36537,8 @@
      "text": "Dat is geen nieuws.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Ria Mollema",
@@ -36515,7 +36546,8 @@
      "text": "In deze straat wel. Hier kent iedereen elkaar. Dat is de Stad: het grootste dorp van het noorden.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     },
     {
@@ -36524,7 +36556,8 @@
      "text": "Ik doe er een in jullie brievenbus. Ook al wonen jullie niet in de straat.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Ria"
     }
    ]
@@ -36550,7 +36583,8 @@
      "text": "Jullie staan onder mijn emmer. Dat is de plek voor verzoekjes.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36559,7 +36593,8 @@
      "text": "Bent u de beiaardier? Rikus zei dat u om twaalf uur speelt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36568,7 +36603,8 @@
      "text": "Sieger Huizinga. Ik speel als de klok het zegt. Rikus vraagt elke week hetzelfde liedje.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36577,7 +36613,8 @@
      "text": "Welk liedje?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Sieger Huizinga",
@@ -36585,7 +36622,8 @@
      "text": "Dat blijft tussen de emmer en mij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36594,7 +36632,8 @@
      "text": "Wat vragen mensen zoal?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36603,7 +36642,8 @@
      "text": "Een verjaardag. Een afscheid. Eén keer een aanzoek, maar die man stond onder de verkeerde toren.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36612,7 +36652,8 @@
      "text": "Jullie mogen er ook een in doen. Een liedje voor iemand.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36621,7 +36662,8 @@
      "text": "Voor wie dan?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -36630,7 +36672,8 @@
      "text": "Meestal voor wie er naast je staat. Maar dat hoeft niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36639,10 +36682,11 @@
      "text": "Twee briefjes. Ik speel ze achter elkaar, dan hoort niemand waar het ene ophoudt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Sieger"
     },
     {
@@ -36651,7 +36695,8 @@
      "text": "Wat heb jij opgeschreven?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Tessa",
@@ -36659,7 +36704,8 @@
      "text": "Dat blijft tussen de emmer en mij.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43088,7 +43134,8 @@
      "text": "Goedemorgen. Jullie zijn de onpartijdigen. Dat zie ik aan jullie schoenen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43097,7 +43144,8 @@
      "text": "Dries zei dat u een jury zocht.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43106,7 +43154,8 @@
      "text": "Wietske Doornbos, Voortuinencommissie Haren. Wij zijn een dorp, maar we keuren als een stad.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43115,7 +43164,8 @@
      "text": "Wat keuren we?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Wietske Doornbos",
@@ -43123,7 +43173,8 @@
      "text": "Gras, grind en geraniums. En de heg van nummer zeven. Die krijgt altijd een negen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43132,7 +43183,8 @@
      "text": "Waarom geen tien?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43141,7 +43193,8 @@
      "text": "Dan is hij af. En dan stopt mijn man met knippen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43150,7 +43203,8 @@
      "text": "Is dat uw man?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Wietske Doornbos",
@@ -43158,7 +43212,8 @@
      "text": "Achtendertig jaar. Elke zomer dezelfde heg. Elke zomer een negen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43167,7 +43222,8 @@
      "text": "En als wij hem een tien geven?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43176,7 +43232,8 @@
      "text": "Dan moet ik een nieuwe hobby voor hem zoeken. Of een tweede heg.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43185,10 +43242,11 @@
      "text": "Negen komma negen. Dat is bijna een tien.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43197,7 +43255,8 @@
      "text": "Bijna is genoeg. Dan blijft hij nog even knippen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43206,7 +43265,8 @@
      "text": "Jullie doen dat ook, zie ik. Elkaar een negen geven, zodat het nooit af is.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     },
     {
@@ -43215,7 +43275,8 @@
      "text": "Wij keuren niks.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Wietske Doornbos",
@@ -43223,7 +43284,8 @@
      "text": "Natuurlijk niet. Ik schrijf op: onpartijdig.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Wietske"
     }
    ]
@@ -43248,7 +43310,8 @@
      "text": "Halt! Wie betreedt het rijk van de Zomerprins?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43257,7 +43320,8 @@
      "text": "Tessa. En dit is Tammo. Dries stuurde ons.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43266,7 +43330,8 @@
      "text": "Gosse Hoiting. Prins Gosse de Eerste, alleen in augustus. Verder doe ik de boekhouding.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43275,7 +43340,8 @@
      "text": "Carnaval? In augustus?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Gosse Hoiting",
@@ -43283,7 +43349,8 @@
      "text": "Wij vieren het als het licht is. Dat vonden we logischer.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43292,7 +43359,8 @@
      "text": "En wat doet een adjudant?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43301,7 +43369,8 @@
      "text": "Naast de prins staan. Knikken. En de sleutel van het dorp omhooghouden als ik zwaai.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43310,7 +43379,8 @@
      "text": "En ik?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Gosse Hoiting",
@@ -43318,7 +43388,8 @@
      "text": "Jij bent de lijfwacht. Jij kijkt streng naar iedereen die naar de adjudant kijkt.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43327,7 +43398,8 @@
      "text": "Dat lukt wel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Gosse Hoiting",
@@ -43335,10 +43407,11 @@
      "text": "Dat zag ik al. Je doet het de hele middag al.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43347,7 +43420,8 @@
      "text": "Hoe lang duurt zo'n regering?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43356,7 +43430,8 @@
      "text": "Tot de zon ondergaat. Dan geef ik de sleutel terug aan het dorpshuis. Daar weten ze er niks van.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Gosse"
     },
     {
@@ -43365,7 +43440,8 @@
      "text": "Dan houd ik hem tot die tijd vast.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     }
    ]
@@ -43390,7 +43466,8 @@
      "text": "Moi. Jullie komen van Klaas. Dat zie ik aan de laarzen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43399,7 +43476,8 @@
      "text": "Wij hebben geen laarzen aan.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43408,7 +43486,8 @@
      "text": "Daarom. Klaas stuurt altijd mensen zonder laarzen. Ik ben Aukje. Ik jut.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43417,7 +43496,8 @@
      "text": "Wat is jutten?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Aukje Dijkema",
@@ -43425,7 +43505,8 @@
      "text": "Wat de zee terugbrengt, krijgt een nummer en gaat terug naar wie het kwijt is. Alles komt terug.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43434,7 +43515,8 @@
      "text": "Nummer vierduizend honderdtwaalf. Een muts, blauw, ruikt naar pijp.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43443,10 +43525,11 @@
      "text": "Die is van Klaas.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
-     }
+     },
+     "rec": "lines"
     },
     {
      "speaker": "Aukje Dijkema",
@@ -43454,7 +43537,8 @@
      "text": "Dat weet ik. Hij verliest hem elke maand in het Reitdiep, en dan komt hij hem hier ophalen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43463,7 +43547,8 @@
      "text": "Hij verliest hem expres?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43472,7 +43557,8 @@
      "text": "Klaas zegt dat het de wind is. Ik schrijf op: wind, met een knipoog.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43481,7 +43567,8 @@
      "text": "De rest van mijn boek heeft nog geen eigenaar. Een fles, een klomp, een kist eendjes.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43490,7 +43577,8 @@
      "text": "Wij kunnen helpen zoeken.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43499,7 +43587,8 @@
      "text": "Dat dacht ik al. Wie geen laarzen heeft, heeft tijd.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Aukje"
     },
     {
@@ -43508,7 +43597,8 @@
      "text": "Ik koop wel laarzen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     }
    ]
   },
@@ -43532,7 +43622,8 @@
      "text": "Zachtjes. Het donker slaapt nog.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43541,7 +43632,8 @@
      "text": "Het is twee uur 's middags.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43550,7 +43642,8 @@
      "text": "Juist. Dan moet je het niet wakker maken. Ik ben Okke. Ik tel het donker.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43559,7 +43652,8 @@
      "text": "Hoe tel je donker?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Okke Bakker",
@@ -43567,7 +43661,8 @@
      "text": "Elke nacht kijk ik hoeveel sterren ik zie. Gisteren was het heel donker. Hoger gaat mijn schaal niet.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43576,7 +43671,8 @@
      "text": "Daar staat één lamp. Ik heb hem drie zomers gevraagd of hij uit wil.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43585,7 +43681,8 @@
      "text": "Je vraagt het aan een lamp?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Okke Bakker",
@@ -43593,10 +43690,11 @@
      "text": "Beleefd. Vorige week ging hij uit. Ik denk dat hij het gelezen heeft.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43605,7 +43703,8 @@
      "text": "Of iemand van de gemeente.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43614,7 +43713,8 @@
      "text": "Dat mag ook. Ik ben niet jaloers.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43623,7 +43723,8 @@
      "text": "Jullie mogen een keer 's nachts komen. Met z'n tweeën zie je meer.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     },
     {
@@ -43632,7 +43733,8 @@
      "text": "Waarom met z'n tweeën?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Okke Bakker",
@@ -43640,7 +43742,8 @@
      "text": "Dan kijkt de een naar de sterren en de ander naar de een. Dat tel ik niet mee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Okke"
     }
    ]
@@ -43665,7 +43768,8 @@
      "text": "Moi. Achteraan, alstublieft. Ook als er niemand voor u staat.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Reinder"
     },
     {
@@ -43674,7 +43778,8 @@
      "text": "Er staan drie mensen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43683,7 +43788,8 @@
      "text": "Die staan niet in de rij, die staan te praten. Dat is hier de rij. Reinder, van de winkel.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Reinder"
     },
     {
@@ -43692,7 +43798,8 @@
      "text": "Wat verkoop je?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Reinder Smeenge",
@@ -43700,7 +43807,8 @@
      "text": "Alles wat je vergeten bent. Brood, zeep, veters, een verjaardagskaart voor morgen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Reinder"
     },
     {
@@ -43709,7 +43817,8 @@
      "text": "Hij heeft al betaald.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Reinder Smeenge",
@@ -43717,7 +43826,8 @@
      "text": "Hij komt niet voor de beschuit. Hij komt voor het weer van morgen. Dat verkoop ik gratis.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Reinder"
     },
     {
@@ -43726,7 +43836,8 @@
      "text": "En hoe wordt het weer morgen?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43735,10 +43846,11 @@
      "text": "Zoals vandaag, maar dan een dag ouder.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Reinder"
     },
     {
@@ -43747,7 +43859,8 @@
      "text": "Voor jullie. Wie nieuw is in het dorp, krijgt de eerste krentenbol. De tweede is voor de praat.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Reinder"
     },
     {
@@ -43756,7 +43869,8 @@
      "text": "Dan rijden wij een keer mee.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43765,7 +43879,8 @@
      "text": "Achteraan, alstublieft.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Reinder"
     }
    ]
@@ -43790,7 +43905,8 @@
      "text": "Kijk. Rij zeventien. Hij is geel, hij is stevig en hij heeft nog geen naam.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Annechien"
     },
     {
@@ -43799,7 +43915,8 @@
      "text": "De buschauffeur zei dat u hulp zocht. Hij rijdt hier elke dag langs.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43808,7 +43925,8 @@
      "text": "Annechien. Ik kweek aardappels. Elke nieuwe krijgt een naam, en die moet kloppen.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Annechien"
     },
     {
@@ -43817,7 +43935,8 @@
      "text": "Noem hem Gele Rakker.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Annechien Lanting",
@@ -43825,7 +43944,8 @@
      "text": "Te vrolijk. Dit is een aardappel die 's ochtends op tijd opstaat.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Annechien"
     },
     {
@@ -43834,7 +43954,8 @@
      "text": "In de Veenkoloniën is alles recht: de vaart, de weg, de rij. Alleen de namen mogen krom.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Annechien"
     },
     {
@@ -43843,7 +43964,8 @@
      "text": "Waarom zoveel moeite?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Annechien Lanting",
@@ -43851,10 +43973,11 @@
      "text": "Een goede aardappel gaat honderd jaar mee. Dan moet de naam dat ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
      "form": {
       "pause": 0.6
      },
+     "rec": "lines",
      "voice": "Annechien"
     },
     {
@@ -43863,7 +43986,8 @@
      "text": "Wat schrijf je op?",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true
+     "textOnly": false,
+     "rec": "lines"
     },
     {
      "speaker": "Annechien Lanting",
@@ -43871,7 +43995,8 @@
      "text": "Een idee. Het is nog te vroeg om het te zeggen. Rassen hebben tijd nodig.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Annechien"
     },
     {
@@ -43880,7 +44005,8 @@
      "text": "Wij komen terug.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Anita"
     },
     {
@@ -43889,7 +44015,8 @@
      "text": "Dat dacht ik al. Dat staat er ook.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
+     "textOnly": false,
+     "rec": "lines",
      "voice": "Annechien"
     }
    ]

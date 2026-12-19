@@ -171,6 +171,7 @@ export const RELATION_LIST = [
   e('aukje', 'klaas', 'friends', "jutter van Noordpolderzijl", "schipper uit Zoutkamp", "jarenlang", "droog, met een knipoog", "dat Klaas zijn muts elke maand komt halen", "dat Aukje alles opschrijft", "de muts met nummer 4112"),
   e('okke', 'hettie', 'acquaintance', "donkerteller aan het Lauwersmeer", "pontbaas van Lauwersoog", "jarenlang", "zacht", "dat Hettie zijn lamp niet aandoet", "dat Okke het donker telt", "de lamp aan de overkant"),
   e('reinder', 'ypie', 'acquaintance', "rijdende winkel op het Hogeland", "vaste klant", "jarenlang", "gezellig", "dat Ypie elke week een praatje komt halen", "dat Reinder op tijd komt", "de dinsdagronde"),
+  e('annechien', 'fokko', 'family', "nicht uit de Veenkoloniën", "neef, stadsgids", "sinds de kinderjaren", "plagerig, hartelijk", "dat Fokko elk jaar een zak pieper mee naar de stad neemt", "dat Annechien zijn routes te lang vindt", "de aardappels op de Vismarkt"),
   e('annechien', 'buschauffeur', 'acquaintance', "aardappelteler in Wildervank", "buschauffeur", "jarenlang", "vriendelijk", "dat de buschauffeur elke dag langs haar akker rijdt", "dat Annechien zwaait met een aardappel", "de vaart van Wildervank"),
   e('reinder', 'annechien', 'colleagues', "rijdende winkel", "aardappelteler", "jarenlang", "warm, plagerig", "dat Annechien hem aardappels levert", "dat Reinder elke naam doorvertelt", "de zak aardappels in de wagen"),
   // gebied 2 (19-12, #1383, #1384): de kan-stappen en de zijverhalen van de stad en het Westerkwartier en Gorecht

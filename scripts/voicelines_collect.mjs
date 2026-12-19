@@ -229,6 +229,7 @@ export function collect() {
   const sb = src('streetbarks.js');   // street chatter and cop shouts (#1389)
   // the ambient Gronings phrases play game/audio/npc/phrase_<i>_v*.ogg (audio.js)
   lit(sb, 'const GRONINGS_PHRASES = ').forEach((t, i) => add('Voetgangers (praatjes)', 'npc', [`phrase_${i}`], t));
+  lit(sb, 'const STRAAT_PHRASES = ').forEach((t, i) => add('Voetgangers (praatjes)', 'npc', [`phrase_${10 + i}`], t));
   bubble('Voetgangers', lit(pe, 'const SCREAMS = '), { tag: ['in paniek, gillend', 'doodsbang, schreeuwend'] });
   bubble('Voetgangers', lit(pe, 'const HURT_LINES = '), { tag: ['die pijn heeft en boos is', 'kermend, woedend'] });
   bubble('Voetgangers', [...lit(pe, 'const BUMP_LINES = '), ...lit(pe, 'const CAR_BUMP_LINES = ')], { tag: ['die boos is, snauwend', 'geïrriteerd, mopperend', 'verontwaardigd, luid'] });

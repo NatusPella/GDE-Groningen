@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createBarkBag } from '../game/js/barkbag.js';
-import { AMBIENT_LINES, AMBIENT_BUBBLE_LINES, GRONINGS_PHRASES, COP_LINES, AMBIENT_COOLDOWN, ambientLineFits, createAmbientBag, createCopBag } from '../game/js/streetbarks.js';
+import { AMBIENT_LINES, AMBIENT_BUBBLE_LINES, GRONINGS_PHRASES, STRAAT_PHRASES, COP_LINES, AMBIENT_COOLDOWN, ambientLineFits, createAmbientBag, createCopBag } from '../game/js/streetbarks.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lees = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -56,6 +56,7 @@ ok('straatpraat: drie keer zoveel regels als de tien opnames, zonder dubbele', (
   assert.equal(new Set(teksten).size, teksten.length, 'dubbele regel in de pool');
   assert.ok(AMBIENT_LINES.length >= 30, `maar ${AMBIENT_LINES.length} straatregels`);
   assert.equal(GRONINGS_PHRASES.length, 10);
+  assert.equal(STRAAT_PHRASES.length, 24);
 });
 
 ok('straatpraat en politie: elke regel heeft een opname (geen nieuwe TTS nodig)', () => {
@@ -66,8 +67,8 @@ ok('straatpraat en politie: elke regel heeft een opname (geen nieuwe TTS nodig)'
     for (const k of ['~m|', '~f|']) assert.ok(fs.existsSync(path.join(ROOT, 'game/audio/voicelines/lines', man[k + l.text].src)), `bestand ontbreekt: ${man[k + l.text].src}`);
   }
   for (const t of COP_LINES) assert.ok(man['~m|' + t] || man['~f|' + t], `geen opname voor de agentregel "${t}"`);
-  for (let i = 0; i < GRONINGS_PHRASES.length; i++) for (let v = 0; v < 3; v++) assert.ok(fs.existsSync(path.join(ROOT, `game/audio/npc/phrase_${i}_v${v}.ogg`)), `phrase_${i}_v${v}.ogg ontbreekt`);
-  for (const k of ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging', 'aangehouden']) for (const v of [0, 1]) assert.ok(fs.existsSync(path.join(ROOT, `game/audio/police/${k}_v${v}.ogg`)));
+  for (let i = 0; i < GRONINGS_PHRASES.length + STRAAT_PHRASES.length; i++) for (let v = 0; v < 3; v++) assert.ok(fs.existsSync(path.join(ROOT, `game/audio/npc/phrase_${i}_v${v}.ogg`)), `phrase_${i}_v${v}.ogg ontbreekt`);
+  for (const k of ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging', 'aangehouden']) for (const v of [0, 1, 2, 3, 4]) assert.ok(fs.existsSync(path.join(ROOT, `game/audio/police/${k}_v${v}.ogg`)));
 });
 
 ok('straatpraat: in een uur geen regel binnen de afkoeling terug', () => {
@@ -89,7 +90,7 @@ ok('straatpraat: geen mooi-weerpraat in de regen, nachtpraat alleen laat', () =>
   for (let t = 0; t < 2000; t += 14) {
     const l = bag.next(t, { filter: (x) => ambientLineFits(x, { wet: true, night: false }) });
     if (!l) continue;
-    assert.ok(!/weer|weertje/i.test(l.text) || /kolde/.test(l.text), `"${l.text}" in de regen`);
+    assert.ok(!/weertje|\bweer\b(?! kwijt)/i.test(l.text) || /kolde/.test(l.text), `"${l.text}" in de regen`);
     assert.notEqual(l.text, 'Ik ben niet dronken, ik ben Gronings!');
   }
 });

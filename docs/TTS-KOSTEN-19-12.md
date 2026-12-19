@@ -10,7 +10,7 @@ Budget: totaal van deze ronde maximaal $30 (stemronde #1650, goedgekeurd 19-12).
 | 2 | `tts_jobs_nl_heropname_19_12.json`: Tammo en Tessa opnieuw in standaard Nederlands waar de opname nog Gronings was (#1510, #1650) | 240 | 9.447 | 0,099 | 0,113 |
 | 3 | `tts_v077_rest.json`: politie v2 tot v4 (18) en straatzinnen phrase_10 tot 33 met drie stemmen (72) (#1650) | 90 | 2.667 | ca. 0,03 (teller 0,024 plus twee afgebroken pogingen door een 429-cooldown, bovengrens 0,05) | ca. 0,16 |
 
-Totaal ruim onder het budget: **ca. $0,16 van $30** voor 361 clips. Eén opname kost ongeveer een halve cent of minder; de budgetgrens is dus niet de beperking.
+Totaal na ronde 1: **ca. $0,16 van $30** voor 361 clips (ronde 2 hieronder). Eén opname kost ongeveer een halve cent of minder; de budgetgrens is dus niet de beperking.
 
 ## Controle (automatisch, niet beluisterd)
 
@@ -25,3 +25,19 @@ Totaal ruim onder het budget: **ca. $0,16 van $30** voor 361 clips. Eén opname 
 - 66 bestaande opnames die `tts_lines_list.mjs` als heropname meldt (alleen een `lang`-verschil nl/own of een andere logvorm; de clips bestaan en zijn Nederlands) zijn niet opnieuw gemaakt.
 - Zijverhaaltekst (#1621: bewust zonder stem) en gebabbel (305 regels, bewust alleen tekst) niet.
 - Tweede ronde: tekst van de branches `v077-v-gebied1`, `v077-v-gebied2` en `v077-v-slot` (nog niet af).
+
+## Ronde 2 (19-12, 16:00): slotfeest, zijbogen, gebied 2
+
+Branches `v077-v-slot`, `v077-v-gebied1`, `v077-v-gebied2`, `v077-q-spel` en `v077-t-rest` zijn in `v077-tts` samengevoegd (conflicten: beide kanten behouden; `script.json` en `MODULES.md` opnieuw gebouwd uit hun bronnen).
+
+| Batch | Lijst | Regels | Tekens | Kosten ($) | Cumulatief ($) |
+|---|---|---|---|---|---|
+| 4 | `tts_jobs_ronde2_19_12.json`: slotfeest M26.19 en M26.20 (16, Wubbo, Tessa, Geesje, Tinus, Tammo, Bert), zijbogen h9g-jutter, h9g-donker, h7g-winkel, h7g-pieper (51: Aukje Zephyr, Okke Achird, Reinder Umbriel, Annechien Despina), gebied 2 h7w-voortuin, h7w-carnaval, h10s-straatkrant, h10s-beiaard (60: Wietske Kore, Gosse Achird, Ria Zephyr, Sieger Algieba) | 127 | 6.066 | 0,068 | ca. 0,23 |
+
+- De stemmen zijn de vastgelegde keuzes van de coordinator; Achird (Okke, Gosse) en Zephyr (Aukje, Ria) worden gedeeld door telkens twee verschillende figuren uit verschillende gebieden, Sulafat (Oma Trijntje) is vermeden.
+- Na de ronde bouwt `build_story_data.mjs` de regels als ingesproken: 3802 met opname, nog 64 stille appjes. `voice_coverage` 5962/5962.
+- Automatische controle van alle 127 clips: bestand, grootte, duur en tekens per seconde in orde. Niets beluisterd.
+- Politie- en straatclips van batch 3 zijn nu bedraad: `audio.js` (NPC_PHRASE_AUDIO 34 zinnen, politie v0 tot v4), `streetbarks.js` (STRAAT_PHRASES, weer- en dagregels), `voicelines_collect.mjs` en `audio_unused.mjs` kennen ze, `streetbarks_test` dekt ze.
+- Samengevoegde pins en tests aangepast (`voice_lookup_audit_test` 3802 en 2160, `zijdingen`-volgorde, `sidearcs_test`, `missionsdata_zij_gebied2_test`); de achternaam Lanting van Annechien en Fokko is met een familierelatie (neef en nicht) vastgelegd.
+
+Zijverhalen zelf blijven stil (#1621). Wat nog wacht: 73 verhaalregels zonder Groningse spreektekst (`scripts/gronings_spoken.json`) en gebabbel (bewust alleen tekst).

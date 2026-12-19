@@ -303,7 +303,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | characterdossiers_gebied2.js | 93 | Dossiers: de bijfiguren van gebied 2 (19-12): de stad Groningen (#1383) en het Westerkwartier en Gorecht (#1384). |
 | characterdossiers_leads.js | 252 | Dossiers: the two leads and the core cast around them (Rikus, Jelle, Oma Trijntje, Mem, Beppe). |
 | characterdossiers_minor.js | 434 | Dossiers: minor and cameo figures (side jobs, roles with a fixed job, the Ommeland, radio and media), the family around the duo (mostly offscreen), the candi... |
-| characterdossiers_relations.js | 206 | Dossier relations: every relation is declared ONCE as an edge (A to B and B to A are derived, so they can never disagree; see characterdossiers_base.js edge/... |
+| characterdossiers_relations.js | 207 | Dossier relations: every relation is declared ONCE as an edge (A to B and B to A are derived, so they can never disagree; see characterdossiers_base.js edge/... |
 | characterdossiers_story.js | 369 | Dossiers: the supporting cast of the story (allies, helpers and Jelle's people). |
 | characterdossiers.js | 34 | Character dossiers: one casting card per character, the single source for who they are. |
 | characters.js | 309 | The cast for the pause menu's Verhaal › Personages: who they are, their best-known line, what they are to Tammo and Tessa, the missions you play with them an... |
@@ -1886,7 +1886,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streekverkeer.js | 70 | Verkeerstreken (cheats): what each one does to the traffic, as pure data, and how the traffic dies out instead of vanishing. |
 | streetaction.js | 75 | Straatscènes aanraakbaar (#1681, vervolg op #1619): vijf tot acht straatscènes (streetevents.js) hebben een handeling met gevolg in je naam (reputationlive.j... |
 | streetactionlive.js | 44 | Straatscènes aanraakbaar (#1681): E bij de rolfiguur van een straatscène doet de handeling (streetaction.js), geeft een tikje op je naam (reputationlive.js r... |
-| streetbarks.js | 57 | What passers-by and police on foot say out loud, with enough variety that a long session doesn't hear the same line every minute (kwaliteitsronde 0.70, audio... |
+| streetbarks.js | 86 | What passers-by and police on foot say out loud, with enough variety that a long session doesn't hear the same line every minute (kwaliteitsronde 0.70, audio... |
 | streetclutter.js | 1293 | Groningen street clutter for cityprops' per-cell meshes: bikes against facades and bridge railings, kliko's, underground waste containers, bollards, planters... |
 | streetdetail.js | 528 | Straatdetail (28-11, #1353): de detaillaag voor wijken en dorpen, een tegel tegelijk en deterministisch. |
 | streetdetailprops3d.js | 402 | Straatdetail (28-11, #1353): de bouwers van de kleine props die wijken en dorpen levend maken: kliko's, fietsen, tuinhekjes, schuttingen, tuinpaden, plantenb... |
@@ -2273,7 +2273,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | zeilrules.js | 218 | Watersport (#197): de regels voor zeilen met wind, de nieuwe bootsoorten (roeiboot, zeilboot, speedboot), zwemmen in open water en een regatta op het vaarnet... |
 | zeilvaren.js | 195 | Zeilvaren in de open wereld (#197): een boot met model.zeil (zeilboot) vaart op de wind uit zeilrules.js. |
 | zijdingen_gebied2.js | 85 | De omkering, het hart, het ding en het bericht van de twee bogen uit missionsdata_zij_gebied2.js (#1383 stad, #1384 Westerkwartier en Gorecht), in het formaa... |
-| zijdingen.js | 152 | Zijverhalen met een omkering, een hart en een ding (#1621, backlog AAA 13-12, vergelijk-zijverhalen G1, G3, G4, G7). |
+| zijdingen.js | 151 | Zijverhalen met een omkering, een hart en een ding (#1621, backlog AAA 13-12, vergelijk-zijverhalen G1, G3, G4, G7). |
 | zitcam.js | 25 | De camera van wie zit (#1400). |
 | zoektekst.js | 17 | Zoeken in een scherm (#435): de zoekvelden van Besturing en Spullen werken hetzelfde. |
 | zomeravondreeks.js | 60 | De Zomeravondreeks (#1155, pakket 2): een ladder van vijf races op dezelfde racemotor (racers.js createRace) met een opklimmende tune-eis (tuningpurpose.js) ... |

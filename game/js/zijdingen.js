@@ -110,10 +110,9 @@ const BASE = {
     hart: 'Elke dag om twaalf uur speelt de koster een walsje, en een paar mensen op het plein stoppen even.',
     bericht: { van: 'De koster', tekst: 'Vandaag speelde ik het walsje iets sneller. De duiven vonden het niet erg. Ik wel, een beetje.' },
   },
-  // de bogen van gebied 2 (missionsdata_zij_gebied2.js), achter de zijmissies van golf 3
-  ...ZIJDINGEN_GEBIED2,
 };
-export const ZIJDINGEN = Object.freeze({ ...BASE, ...ARC_ITEMS });
+// volgorde = die van missions.js: golf 3, de bogen per gebied (sidearcs.js), dan de bogen van gebied 2
+export const ZIJDINGEN = Object.freeze({ ...BASE, ...ARC_ITEMS, ...ZIJDINGEN_GEBIED2 });
 
 export const zijdingVoor = (mid) => ZIJDINGEN[mid] || null;
 export const zijdingVlag = (mid) => 'aandenken:zij:' + mid;

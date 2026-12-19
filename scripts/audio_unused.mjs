@@ -68,7 +68,7 @@ const audioJs = fs.readFileSync(path.join(GAME, 'js', 'audio.js'), 'utf8');
 const fixed = new Set();
 for (const [, d, k] of audioJs.matchAll(/variants\('(\w+)', '(\w+)'\)/g)) for (const s of ['', '_v1', '_v2']) fixed.add(`voicelines/${d}/${k}${s}.ogg`);
 const arr = (name) => [...audioJs.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'(\w+)'/g)].map((x) => x[1]);
-for (const k of arr('POLICE_BARK_KEYS')) for (const v of [0, 1]) fixed.add(`police/${k}_v${v}.ogg`);
+for (const k of arr('POLICE_BARK_KEYS')) for (const v of [0, 1, 2, 3, 4]) fixed.add(`police/${k}_v${v}.ogg`);
 for (const k of arr('SIKKOM_AUDIO_KEYS')) for (const v of [0, 1]) fixed.add(`nieuws/${k}_v${v}.ogg`);
 const npcN = +audioJs.match(/NPC_PHRASE_AUDIO = Array\.from\(\{ length: (\d+) \}/)[1];
 for (let i = 0; i < npcN; i++) for (const v of [0, 1, 2]) fixed.add(`npc/phrase_${i}_v${v}.ogg`);

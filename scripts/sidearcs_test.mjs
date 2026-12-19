@@ -67,7 +67,7 @@ for (const a of SIDE_ARCS) {
 
 // de dingen: elk zijverhaal heeft omkering, hart, ding en bericht in zijdingen.js, achter de oude, in dezelfde volgorde
 ok(Object.keys(ARC_ITEMS).join() === ARC_MIDS.join(), 'een ding per zijverhaal, in de volgorde van de bogen');
-ok(Object.keys(ZIJDINGEN).slice(-ARC_MIDS.length).join() === ARC_MIDS.join(), 'zijdingen.js zet de dingen van de bogen achter de eigen');
+ok(Object.keys(ZIJDINGEN).slice(Object.keys(ZIJDINGEN).indexOf(ARC_MIDS[0])).slice(0, ARC_MIDS.length).join() === ARC_MIDS.join(), 'zijdingen.js zet de dingen van de bogen achter de eigen');
 for (const a of SIDE_ARCS) {
   ok(new Set(a.missions.map((m) => ARC_ITEMS[m.mid].soort)).size >= 3, `${a.id}: minstens drie soorten dingen in de boog`);
   ok(a.missions.some((m) => (ARC_ITEMS[m.mid].bericht.tekst + ARC_ITEMS[m.mid].omkering + m.intro.join(' ')).includes(a.figure.split(' ')[0])), `${a.id}: de bijfiguur ${a.figure} komt in de boog voor`);

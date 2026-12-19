@@ -1,6 +1,7 @@
 // De twee bogen van zes zijverhalen (game/js/missionsdata_zij_gebied2.js en zijdingen_gebied2.js, #1383 en #1384): vorm, veiligheid
 // (nooit falen, nooit geweld), de plekken in het juiste gebied, het verhaal per zijmissie (omkering, hart, ding, bericht) en de wiring.
 // Puur: geen wereld.   node scripts/missionsdata_zij_gebied2_test.mjs
+import { ARC_MIDS } from '../game/js/sidearcs.js'; // de zijbogen per gebied komen tussen golf 3 en gebied 2
 import fs from 'node:fs';
 import { buildZijGebied2Defs, ZIJ_GEBIED2_DEFS, ZIJ_GEBIED2_STAD, ZIJ_GEBIED2_WK, ZIJ_GEBIED2_PLEKKEN } from '../game/js/missionsdata_zij_gebied2.js';
 import { ZIJ_DEFS } from '../game/js/missionsdata_zij.js';
@@ -66,7 +67,7 @@ for (const id of ZIJ_GEBIED2_DEFS) {
   ok(d.bericht.van === naam, id + ': het bericht komt van de bijfiguur zelf', d.bericht.van + ' / ' + naam);
 }
 for (const groep of [ZIJ_GEBIED2_STAD, ZIJ_GEBIED2_WK]) ok(new Set(groep.map((id) => ZIJDINGEN[id].soort)).size >= 3, 'elke boog heeft minstens drie soorten dingen');
-ok(zijVerzameling(() => false).totaal === ZIJ_DEFS.length + ZIJ2_DEFS.length + ZIJ_GEBIED2_DEFS.length, 'de verzameling telt de nieuwe plekken mee');
+ok(zijVerzameling(() => false).totaal === ZIJ_DEFS.length + ZIJ2_DEFS.length + ARC_MIDS.length + ZIJ_GEBIED2_DEFS.length, 'de verzameling telt de nieuwe plekken mee');
 // de wiring: missions.js voegt ze achter golf 3 toe, missionicons kent ze in dezelfde volgorde
 const mis = fs.readFileSync(new URL('../game/js/missions.js', import.meta.url), 'utf8');
 ok(mis.indexOf('buildZij2Defs({ map, walk })') < mis.indexOf('buildZijGebied2Defs({ map, walk })') && mis.indexOf('buildZijGebied2Defs({ map, walk })') > 0, 'missions.js voegt ze achter golf 3 toe');
