@@ -29,8 +29,8 @@ function* flatExtras(B, c, d, look) {
   const xs = d.local.map((p) => p[0]), zs = d.local.map((p) => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
   const ph = L.parapet - 0.1;
-  plant(B, cx, cz, wallTop + 0.05, Math.min(5.5, (Math.max(...xs) - Math.min(...xs)) * 0.25), Math.min(4, (Math.max(...zs) - Math.min(...zs)) * 0.3), ph, { color: L.wall });
-  if (B.hero) mast(B, cx + 1.2, cz + 1.0, wallTop + 0.05 + ph, Math.min(1.4, 0.02 * d.h));
+  if (!c.pitched) plant(B, cx, cz, wallTop + 0.05, Math.min(5.5, (Math.max(...xs) - Math.min(...xs)) * 0.25), Math.min(4, (Math.max(...zs) - Math.min(...zs)) * 0.3), ph, { color: L.wall });
+  if (B.hero && !c.pitched) mast(B, cx + 1.2, cz + 1.0, wallTop + 0.05 + ph, Math.min(1.4, 0.02 * d.h));
   void G_PLAIN; void G_METAL; void band;
 }
 

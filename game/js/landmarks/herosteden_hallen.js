@@ -25,9 +25,9 @@ function* shopExtras(B, c, d, look) {
     for (let i = 0; i < ne; i++) entrance(B, e.F, e.a0 + ((e.len - e.a0) * (i + 0.5)) / ne, { w: 3.6, h: 2.8, canopyDepth: 3.0 });
     yield;
   }
-  skylights(B, b.x0 + W * 0.12, b.x1 - W * 0.12, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.max(3, Math.round(W / 14)));
-  plant(B, b.x0 + W * 0.3, b.z0 + Dp * 0.25, wallTop + 0.05, 6, 4, L.parapet - 0.1, { color: HC.stone });
-  plant(B, b.x0 + W * 0.7, b.z0 + Dp * 0.75, wallTop + 0.05, 6, 4, L.parapet - 0.1, { color: HC.stone });
+  if (!c.pitched) skylights(B, b.x0 + W * 0.12, b.x1 - W * 0.12, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.max(3, Math.round(W / 14)));
+  if (!c.pitched) plant(B, b.x0 + W * 0.3, b.z0 + Dp * 0.25, wallTop + 0.05, 6, 4, L.parapet - 0.1, { color: HC.stone });
+  if (!c.pitched) plant(B, b.x0 + W * 0.7, b.z0 + Dp * 0.75, wallTop + 0.05, 6, 4, L.parapet - 0.1, { color: HC.stone });
   yield;
   void G_GLASS;
 }
@@ -46,8 +46,8 @@ function* factoryExtras(B, c, d, look) {
     }
     yield;
   }
-  skylights(B, b.x0 + W * 0.1, b.x1 - W * 0.1, b.z0 + Dp * 0.35, wallTop + 0.05, Math.max(3, Math.round(W / 16)), { w: 3, d: 3 });
-  skylights(B, b.x0 + W * 0.1, b.x1 - W * 0.1, b.z0 + Dp * 0.65, wallTop + 0.05, Math.max(3, Math.round(W / 16)), { w: 3, d: 3 });
+  if (!c.pitched) skylights(B, b.x0 + W * 0.1, b.x1 - W * 0.1, b.z0 + Dp * 0.35, wallTop + 0.05, Math.max(3, Math.round(W / 16)), { w: 3, d: 3 });
+  if (!c.pitched) skylights(B, b.x0 + W * 0.1, b.x1 - W * 0.1, b.z0 + Dp * 0.65, wallTop + 0.05, Math.max(3, Math.round(W / 16)), { w: 3, d: 3 });
   // silos (look.silos: [{ x, z, r }]) up to the real height, a chimney
   for (const s of look.silos || []) {
     B.frus(s.x, 0, s.z, s.r, s.r, H - 0.6, B.sides(20), L.silo ?? HC.stone, G_PLAIN, 0, 0.03);
@@ -78,8 +78,8 @@ function* sportExtras(B, c, d, look) {
     entrance(B, front.F, a, { w: 3.2, h: 2.7, canopyDepth: 0, step: true });
   }
   yield;
-  skylights(B, b.x0 + W * 0.1, b.x1 - W * 0.1, b.z0 + Dp * 0.5, wallTop + 0.05, Math.max(4, Math.round(W / 10)), { w: 2.4, d: 6, h: 0.7 });
-  plant(B, b.x0 + W * 0.85, b.z0 + Dp * 0.2, wallTop + 0.05, 6, 4, L.parapet - 0.1, { color: HC.stone });
+  if (!c.pitched) skylights(B, b.x0 + W * 0.1, b.x1 - W * 0.1, b.z0 + Dp * 0.5, wallTop + 0.05, Math.max(4, Math.round(W / 10)), { w: 2.4, d: 6, h: 0.7 });
+  if (!c.pitched) plant(B, b.x0 + W * 0.85, b.z0 + Dp * 0.2, wallTop + 0.05, 6, 4, L.parapet - 0.1, { color: HC.stone });
   yield;
   void canopy; void courses; void G_PLAIN;
 }

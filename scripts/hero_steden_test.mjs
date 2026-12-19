@@ -68,6 +68,18 @@ for (const e of REG.STEDEN_ENTRIES) {
     }
     t.push(m);
   }
+  // dak tegen 3D BAG: vorm, hoogte van goot en nok binnen 1 m, helling (klasse) en het dakvlakaandeel
+  if (e.look && d.roofPlan) {
+    const rp = d.roofPlan, W = rp.wings, top = Math.max(...W.map((w) => w.H)), slopeOf = (w) => (Math.atan((2 * w.H) / (w.c1 - w.c0)) * 180) / Math.PI;
+    const main = W[0];
+    ok(Math.abs(d.roof.eave + top - d.roof.ridge) <= 1, `${d.slug}: dak: goot en nok binnen 1 m van 3D BAG`, `${(d.roof.eave + top).toFixed(1)} / ${d.roof.ridge}`);
+    ok(d.roof.shape === 'shed' ? W.every((w) => w.shed) : W.some((w) => w.hip[0] || w.hip[1]) === (d.roof.shape === 'hip' || d.roof.shape === 'mansard') || W.length > 1, `${d.slug}: dak: de vorm (${d.roof.shape}) is die van 3D BAG`);
+    ok(Math.abs(slopeOf(main) - d.roof.slope) <= 12 || main.H >= (d.roof.ridge - d.roof.eave) - 0.05, `${d.slug}: dak: helling-klasse binnen 12 graden of de gemeten hoogte`, `${slopeOf(main).toFixed(0)} / ${d.roof.slope}`);
+    const share = rp.pitchedArea / rp.area, want = Math.max(0.15, 1 - d.roof.flat / 100);
+    ok(share >= want * 0.9 - 0.001, `${d.slug}: dak: het hellende dakoppervlak (${(share * 100).toFixed(0)}%) haalt 90% van het gemeten deel (${(want * 100).toFixed(0)}%)`);
+    ok(Math.abs(rp.area - d.area) / d.area < 0.2, `${d.slug}: dak: het dakplan dekt de omtrek (${rp.area} / ${d.area} m2)`);
+    rows.pitched = (rows.pitched || 0) + 1;
+  }
   // 2. LOD 3: ver
   const far = new K.HeroBuilder(1); for (const _ of e.far(far, { len: d.len, wid: d.wid, h: e.realH })) void _;
   ok(far.triangleCount < 200, `${d.slug} L3: minder dan 200 driehoeken`, String(far.triangleCount));
@@ -99,6 +111,7 @@ for (const e of REG.STEDEN_ENTRIES) {
     ok(!MERK.test(Object.values(L.lookOf(d)).filter((v) => typeof v === 'string').join(' ')), `${d.slug}: de uiterlijkdata bevat geen merk`);
     ok(!names.has(d.naam), `${d.slug}: de naam is uniek`, d.naam); names.add(d.naam);
     const R2 = await import('../game/js/landmarks/heroregistry.js');
+    ok(R2.heroEntryFor({ pts: [[0, 0], [1, 0], [1, 1]], osm: d.osm })?.id === e.id, `${d.slug}: het tegelgebouw wordt aan zijn OSM-id gekoppeld`);
     ok(R2.heroEntryFor({ pts: d.ring.concat([d.ring[0]]) })?.id === e.id, `${d.slug}: een gesloten omtrek (laatste punt = eerste) wordt ook herkend`);
   }
   const { stedenLandmarks } = await import('../game/js/landmarks/herosteden_markers.js');

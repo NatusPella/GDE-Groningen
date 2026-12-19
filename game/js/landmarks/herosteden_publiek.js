@@ -38,7 +38,7 @@ function* theaterExtras(B, c, d, look) {
     B.blk(cx, H - 0.35, cz, sx + 0.3, 0.35, sz + 0.3, 0, HC.stone, G_PLAIN, 0.03);
     if (B.hero) { courses(B, { o: [cx - sx / 2, wallTop, cz + sz / 2], u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1], len: sx }, 0.2, sx - 0.2, 0.2, h - 0.5, { step: 1.0 }); yield; }
   }
-  skylights(B, b.x0 + W * 0.15, b.x1 - W * 0.15, b.z1 - Dp * 0.2, wallTop + 0.05, 4);
+  if (!c.pitched) skylights(B, b.x0 + W * 0.15, b.x1 - W * 0.15, b.z1 - Dp * 0.2, wallTop + 0.05, 4);
   void G_GLASS;
 }
 
@@ -51,8 +51,8 @@ function* officeExtras(B, c, d, look) {
     entrance(B, front.F, front.len * (look.portalAt ?? 0.5), { w: 3.0, h: 2.7, canopyDepth: 0, step: true });
   }
   yield;
-  plant(B, (b.x0 + b.x1) / 2 + 3, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.min(7, (b.x1 - b.x0) * 0.2), Math.min(5, (b.z1 - b.z0) * 0.3), L.parapet - 0.1, { color: HC.stone });
-  if (B.hero) mast(B, (b.x0 + b.x1) / 2 - 3, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.min(1.4, d.h * 0.02));
+  if (!c.pitched) plant(B, (b.x0 + b.x1) / 2 + 3, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.min(7, (b.x1 - b.x0) * 0.2), Math.min(5, (b.z1 - b.z0) * 0.3), L.parapet - 0.1, { color: HC.stone });
+  if (B.hero && !c.pitched) mast(B, (b.x0 + b.x1) / 2 - 3, (b.z0 + b.z1) / 2, wallTop + 0.05, Math.min(1.4, d.h * 0.02));
   yield;
 }
 
@@ -70,7 +70,7 @@ function* hospitalExtras(B, c, d, look) {
   // roof plant: three rooms spread over the deck, a stair head and a mast
   const W = b.x1 - b.x0, Dp = b.z1 - b.z0, ph = L.parapet - 0.1;
   for (const [fx, fz, sx, sz] of [[0.3, 0.5, 8, 5], [0.62, 0.35, 6, 4], [0.5, 0.7, 5, 4]]) plant(B, b.x0 + W * fx, b.z0 + Dp * fz, wallTop + 0.05, Math.min(sx, W * 0.15), Math.min(sz, Dp * 0.15), ph, { color: HC.stone });
-  if (B.hero) mast(B, b.x0 + W * 0.5, b.z0 + Dp * 0.5, wallTop + 0.05, Math.min(1.2, d.h * 0.02));
+  if (B.hero && !c.pitched) mast(B, b.x0 + W * 0.5, b.z0 + Dp * 0.5, wallTop + 0.05, Math.min(1.2, d.h * 0.02));
   yield;
 }
 
@@ -80,8 +80,8 @@ function* schoolExtras(B, c, d, look) {
   const front = E.edges[look.frontEdge ?? longestEdge(E, 1)];
   if (front) entrance(B, front.F, front.len * (look.entranceAt ?? 0.5), { w: 3.4, h: 2.7, canopyDepth: 3.0 });
   yield;
-  skylights(B, b.x0 + (b.x1 - b.x0) * 0.2, b.x1 - (b.x1 - b.x0) * 0.2, (b.z0 + b.z1) / 2, wallTop + 0.05, 5);
-  plant(B, b.x0 + (b.x1 - b.x0) * 0.8, b.z0 + (b.z1 - b.z0) * 0.3, wallTop + 0.05, 5, 3.5, L.parapet - 0.1, { color: HC.stone });
+  if (!c.pitched) skylights(B, b.x0 + (b.x1 - b.x0) * 0.2, b.x1 - (b.x1 - b.x0) * 0.2, (b.z0 + b.z1) / 2, wallTop + 0.05, 5);
+  if (!c.pitched) plant(B, b.x0 + (b.x1 - b.x0) * 0.8, b.z0 + (b.z1 - b.z0) * 0.3, wallTop + 0.05, 5, 3.5, L.parapet - 0.1, { color: HC.stone });
   yield;
   void G_GLASS; void band;
 }

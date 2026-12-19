@@ -1,6 +1,7 @@
-import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, edgesOf, insetRing, wallShell, parapet, slab, balconies, entrance, plant, mast, skylights, farRing, longestEdge, courses } from './herosteden_kit.js';
+import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, G_TILE, edgesOf, insetRing, wallShell, parapet, slab, balconies, entrance, plant, mast, skylights, farRing, longestEdge, courses } from './herosteden_kit.js';
 import { band } from './herokit.js';
 import { awnings, roofDeck } from './herosteden_kit.js';
+import { isPitched, addRoof } from './herosteden_roof.js';
 import { simplifyRing } from './herosteden_ortho.js';
 
 // Hero-steden: the generic ring building (docs/LANDMARKS-HERO-STEDEN.md). One generator for every building of the group files: the
@@ -18,10 +19,11 @@ export function lookFor(d, look) { return { ...BASE_LOOK, ...look, win: { ...BAS
 
 // the generator: ctx passed to extras = { E, d, L, H, wallTop, B, levels }
 export function* ringBuild(B, d, look, extras) {
-  const L = lookFor(d, look), H = L.roofAt === 'hmax' ? d.hmax : d.h;
+  const L = lookFor(d, look), H = isPitched(d.roof) && d.roofPlan ? d.roof.ridge : L.roofAt === 'hmax' ? d.hmax : d.h;
   const ring = B.hero || d.local.length <= 24 ? d.local : simplifyRing(d.local, L.l1Tol ?? 2.5, 4); // the mass level: a coarser outline
   const E = edgesOf(ring);
-  const top = L.mainH ?? (L.roofAt === 'hmax' ? d.hmax : H); // the top of the main volume (a theatre's fly tower, a hall's lantern rise above it: the group's extras)
+  const pitched = isPitched(d.roof) && !!d.roofPlan; // a real pitched roof (3D BAG): the walls end at its eaves, the wings carry it up to the ridge
+  const top = pitched ? d.roof.eave : L.mainH ?? (L.roofAt === 'hmax' ? d.hmax : H); // the top of the main volume (a theatre's fly tower, a hall's lantern rise above it: the group's extras)
   const wallTop = top - L.parapet;
   // window budget: a building with more bays than `maxWin` gets wider bays (the triangle budget of the hero level, ~80 triangles a window)
   const bays = E.edges.reduce((s, e) => s + (e.len - e.a0 < (B.hero ? (L.minWin ?? 2.4) : (L.l1MinWin ?? 4.5)) ? 0 : Math.max(1, Math.floor((e.len - e.a0 - L.win.margin) / L.win.pitch))), 0);
@@ -51,11 +53,12 @@ export function* ringBuild(B, d, look, extras) {
   // roof deck and parapet
   roofDeck(B, E, wallTop - 0.3, 0.35, L.roofColor);
   parapet(B, E, wallTop, L.parapet, { color: L.parapetColor ?? L.wall, group: L.group, coping: L.copingColor });
+  const wings = pitched ? addRoof(B, d, top, L.roofTile ?? (L.group === 1 ? HC.tile : 0x6d7378), L.group === 1 ? G_TILE : G_PLAIN) : 0;
   yield;
-  if (extras) yield* extras(B, { E, d, L, H, wallTop, levels, upperH, nUp, pitch: L.win.pitch * coarse });
+  if (extras) yield* extras(B, { E, d, L, H, wallTop, levels, upperH, nUp, pitch: L.win.pitch * coarse, pitched: wings > 0 });
 }
 
 export function farOf(d, look) {
   return function* far(B) { const L = lookFor(d, look); yield* farRing(B, d.local, d.h, { color: L.wall, group: L.group }); };
 }
-export { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, plant, mast, skylights, balconies, entrance, longestEdge, courses, band };
+export { HC, G_TILE, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, plant, mast, skylights, balconies, entrance, longestEdge, courses, band };
