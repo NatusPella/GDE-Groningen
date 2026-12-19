@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2244 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2258 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -372,12 +372,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbronnen.js | 24 | Samen spelen (#452): wat de host een gast laat zien aan tijdelijke rekwisieten en doelen. |
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
-| coopclient.js | 178 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
+| coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
 | coopcut.js | 428 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
 | coopduel.js | 67 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
-| coopentities3d.js | 374 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
+| coopentities3d.js | 375 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
 | coopextra.js | 1006 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
 | coopextra3d.js | 546 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
 | coopfigures.js | 70 | Samen spelen (#95): welke figuren van andere spelers staan in de wereld? Pure planning (geen three.js), zodat het testbaar is: coopfigures3d.js maakt, verpla... |
@@ -401,7 +401,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 294 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2843 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2844 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -503,7 +503,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | departuretimeline.js | 131 | De tijdlijn van het vertrekbord (#1085, 21-11): de eerstvolgende treinen van een station als punten op een tijdas van "nu" (de spelklok) naar later. |
 | departuretimelineui.js | 182 | De tijdlijn op het vertrekbord tekenen (#1085, 21-11). |
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
-| devflags.js | 185 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
+| devflags.js | 187 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
 | dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
 | dienstrang.js | 14 | Het rangmoment aan het eind van een dienst (story.js, GOALS.dienst; H6, H7, H8, H10): de scene speelt precies één keer, en alleen als het kalm is. |
@@ -1144,8 +1144,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
-| multiplayervoorspel.js | 204 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
-| multiplayerwanted.js | 148 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
+| multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
+| multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 957 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
 | multiplayerwizardui.js | 160 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
@@ -1511,7 +1511,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | rooms3d.js | 187 | Binnensets (bouwsteen G0b): het tekenen van de kroeg, de woonkamer en de garage uit roomspec.js. |
 | roomspec.js | 175 | Binnensets (bouwsteen G0b): de pure kant van de drie nieuwe kamers waar een dialoog binnen speelt, naast kantoor, serverkamer, Loket en Oma's keuken (stagese... |
 | routeribbon.js | 50 | De route-ribbon (scene3d.js): de gele chevronstrook die de volgende 80 m van de route op de weg legt. |
-| routing.js | 1244 | - |
+| routing.js | 1245 | - |
 | runsummary.js | 85 | Run summary (QA, 13-12; dev runs only): one object per run with what went wrong, so a test run, a bot run or an evening of playing with ?dev ends with a shor... |
 | ruralarea.js | 60 | De streek van het platteland voor het veld- en dierendecor (#1438): de acht streken van regioleven.js plus twee voor het landschap erbij (de Hondsrug in het ... |
 | safehuisplek.js | 297 | Safehouses (#414): waar een huisje mag staan. |
@@ -1692,6 +1692,19 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | signalement.js | 70 | Signalement (#43, steps 4 and 5): what the police are told about you. |
 | signblades.js | 26 | Welke namen mogen op een wegwijzer, en hoe ver van het centrum (#436). |
 | sikkomfeed.js | 78 | - |
+| sim/animals.js | 86 | Sim-kern (#1460, v077-b): dieren op typed arrays: schrikken (fleeFrom uit dierenplan.js), vluchten en dwalen rond een thuispunt. |
+| sim/collide.js | 161 | Sim-kern (#1460, v077-b): botsingsqueries op platte typed arrays. |
+| sim/follow.js | 144 | Sim-kern (#1460, v077-b): volgafstand van het verkeer (de kern van followSpeedLimit in vehicle/traffic.js) als stap over alle auto's op typed arrays. |
+| sim/graph.js | 92 | Sim-kern (#1460, v077-b): A* op een CSR-graaf met typed arrays. |
+| sim/grid.js | 68 | Sim-kern (#1460, v077-b): ruimtelijke hash als dicht raster op typed arrays (counting sort), per stap of per frame opnieuw gebouwd. |
+| sim/heap.js | 48 | Sim-kern (#1460, v077-b): binaire min-heap op typed arrays (prioriteit f, waarde n). |
+| sim/height.js | 80 | Sim-kern (#1460, v077-b): de terreinhoogte (terrainraster.js sampleRaster/TerrainField.at) als dichte typed arrays, voor bulkvragen (honderden auto's, voetga... |
+| sim/kernel.js | 57 | Sim-kern (#1460, v077-b, voorbereiding op de Rust/WASM-kern van v077-a): de enige ingang. |
+| sim/meshwrite.js | 23 | Sim-kern (#1460, v077-b): de dunne laag van sim naar mesh. |
+| sim/transfer.js | 36 | Sim-kern (#1460, v077-b): berichtenlaag voor een worker (of later WASM-module): invoer in, uitvoer uit, als losse typed arrays die als transferables kunnen r... |
+| sim/walkers.js | 95 | Sim-kern (#1460, v077-b): voetgangersbeweging op typed arrays. |
+| sim/worker.js | 15 | Sim-kern (#1460, v077-b): module-worker rond de sim-kern. |
+| sim/workerhost.js | 23 | Sim-kern (#1460, v077-b): de hoofdthreadkant van sim/worker.js. |
 | simambient.js | 87 | Voetgangers (en later auto's) op het worker-contract (issue #58, #18): zuivere keuzes voor wie als ambient agent naar de simworker mag. |
 | simbridge.js | 168 | Koppeling tussen de echte voetgangers en de simulatieworker (issue #58). |
 | simcontract.js | 62 | Message contract between the main thread and the simulation worker (simhost.js <-> simworker.js, issue #58). |
@@ -1702,6 +1715,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | simicons.js | 16 | De pictogrammen van de light sims (#985): 24x24 lijnpaden, één bron voor de strook (simhud.js) en de modellen per sim. |
 | simicoon.js | 17 | De pictogrammen voor de cijfers van de light-sim-strook (#985, #980): één bron voor de icoonpaden (24x24, lijn, currentColor) die de modellen per sim (kartst... |
 | simkernel.js | 132 | The pure simulation core behind the worker (issue #58). |
+| simkernelbridge.js | 95 | Sim-kern (#1460, v077-b): de brug tussen de wereld (objecten per entiteit) en de sim-kern (game/js/sim/*, typed arrays). |
 | simkolom3d.js | 23 | De lichtkolom van de light sims in de wereld (#985): een zachte gele kolom boven het volgende doel (een brievenbus, een zaak, een deur), zodat je het van een... |
 | simlagen.js | 209 | Simulatielagen voor verkeer en voetgangers (issue #18): per streek en afstand tot de speler hoeveel er echt gesimuleerd wordt. |
 | simload.js | 52 | Load-adaptive simulation: while adaptive quality reports CPU-bound frames (gfxprofile.js cpuLevel 1-2) the city thins out: fewer spawned cars, cyclists and w... |
