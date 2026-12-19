@@ -32,7 +32,7 @@ export function askQuitConfirm({ onYes = () => {}, onNo = () => {} } = {}) {
     <div class="os-knoppen"><button type="button" class="os-knop os-doorgaan" data-qc="nee" aria-keyshortcuts="Escape">${QUIT_TEXT.nee} <span class="sk-toets-in">${keyLabelHtml(QUIT_TEXT.toetsNee)}</span></button><button type="button" class="os-knop os-alleen" data-qc="ja" aria-keyshortcuts="J">${QUIT_TEXT.ja} <span class="sk-toets-in">${keyLabelHtml(QUIT_TEXT.toetsJa)}</span></button></div>
   </section>`;
   document.body.appendChild(el);
-  try { sfxLinks.uiFx('ui_popup_open'); } catch (e) { /* geen geluid is geen ramp */ } // #1651: het venster gaat open
+  sfxLinks.uiFx('ui_popup_open'); // #1651: het venster gaat open
   const klaar = (ja) => {
     if (open !== el) return; // een tweede klik of toets op dezelfde vraag doet niets meer
     window.removeEventListener('keydown', onKey, true);

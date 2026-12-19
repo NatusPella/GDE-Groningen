@@ -16,7 +16,7 @@ const VAST = new Set(['escape', 'enter', 'meta', 'alt', 'altgraph', 'capslock', 
 
 export const knopBron = (n) => (Number.isInteger(n) && n >= 0 && n <= 4 ? 'knop' + n : null);
 export const toetsBron = (k) => (typeof k === 'string' && k && !VAST.has(k) && !/^f\d+$/.test(k) ? 'toets:' + k : null);
-export const geldigeBron = (b) => typeof b === 'string' && (/^knop[0-4]$/.test(b) || (b.startsWith('toets:') && toetsBron(b.slice(6)) === b));
+const geldigeBron = (b) => typeof b === 'string' && (/^knop[0-4]$/.test(b) || (b.startsWith('toets:') && toetsBron(b.slice(6)) === b));
 export const bronNaam = (b) => (NAMEN[b] || (typeof b === 'string' && b.startsWith('toets:') ? b.slice(6).toUpperCase().replace(' ', 'SPATIE') : '?'));
 
 export function muisBron(binds, actie) {

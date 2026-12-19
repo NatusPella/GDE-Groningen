@@ -73,6 +73,7 @@ import { radioIsOn, setRadio, channelList, selectChannel, stepChannel, onChannel
 import { channelPickerHtml } from './radiokeuze.js';
 import { isMuted, toggleMute } from './audio.js';
 import { glyphHtml, resetHintUses } from './prompts.js';
+import { sfxLinks } from './latehooks.js'; // #1651
 import { MUIS_ACTIES, muisBron, bronNaam, bindMuis, knopBron, toetsBron, normalizeMuisBinds, alleenToetsenbord } from './muisbinds.js'; // #1656
 import { ONE_HAND_PRESETS, ONE_HAND_ORDER, applyOneHandPreset } from './onehandpresets.js';
 import { KEY_ACTIONS, KEY_GROUPS, PAD_REMAPPABLE, PAD_SLOT_NAMES, bindKey, bindButton, physicalKey, defaultKey, physicalButton, isBindableKey, keyName, slotUses, slotUseParts } from './controls.js';
@@ -1247,7 +1248,7 @@ export function initPauseMenu(w) {
     const rp = e.target.closest('[data-rebind-pad]');
     if (rp) return startPadRebind(rp);
     const st = e.target.closest('[data-subtab]');
-    if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') { renderVerhaalPanel(); try { sfxLinks.uiFx('ui_page_turn'); } catch (e) { /* geen geluid is geen ramp */ } } if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen'), snack: q('snack'), club: q('club') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); return; }
+    if (st) { showSubtab(st.dataset.of, st.dataset.subtab); if (st.dataset.of === 'verhaal') { renderVerhaalPanel(); sfxLinks.uiFx('ui_page_turn'); } if (st.dataset.of === 'boerderij' && st.dataset.subtab !== 'boerderij') { const q = (sub) => root.querySelector(`[data-panel="boerderij"] [data-sub="${sub}"]`); renderBezitPanels({ overzicht: q('overzicht'), bedrijven: q('bedrijven'), tekoop: q('tekoop'), woningen: q('woningen'), snack: q('snack'), club: q('club') }, world); } if (st.dataset.of === 'controls') renderBinds(); if (st.dataset.of === 'spel' || st.dataset.of === 'samen') afterSpelSub(); return; }
     if (e.target.closest('[data-story-skip]')) {
       vraagMissieOverslaan();
       return;
@@ -1875,7 +1876,7 @@ function enterSection(id) {
   if (id === 'bezit') id = 'boerderij';
   if (!sectionIds().includes(id)) id = sectionIds()[0];
   showTab(id, 'home');
-  if (id === 'spullen') { try { sfxLinks.uiFx('ui_bag_open'); } catch (e) { /* geen geluid is geen ramp */ } } // #1651: de rugzak gaat open
+  if (id === 'spullen') { sfxLinks.uiFx('ui_bag_open'); } // #1651: de rugzak gaat open
   focusSheet();
 }
 
