@@ -548,9 +548,18 @@ export function keurVerhaal(E, ctx) {
 export function keurOpening(E, ctx) {
   const r = rapport(), H = E.host || [], G = E.gast || [], one = (Ev, t) => of(Ev, t)[0];
   const sk = one(H, 'samenkeuze'), sp = one(H, 'spelkeuze'), gsk = one(G, 'samenkeuze');
-  r.check(sk && sk.knoppen === 'host,gast,terug', 'menu: Samen spelen opent niet de keuze Gastheer worden / Meedoen: ' + J(sk && sk.knoppen));
-  r.check(gsk && gsk.knoppen === 'host,gast,terug', 'menu: de gast ziet de keuze niet');
-  r.check(sp && sp.titel === 'Kies jullie spel' && /Leeg/.test(sp.kaarten || ''), 'spelkeuze: de gastheer krijgt niet het scherm Opgeslagen spellen met lege plekken: ' + J(sp));
+  const sb = one(H, 'serverbrowser'), gsb = one(G, 'serverbrowser');
+  if (sb || gsb) { // docs/COOP-LOBBY-FLOW.md: de Serverbrowser vervangt Gastheer worden / Meedoen; het savegame komt pas daarna
+    const heeft = (e) => e && /Serverbrowser/.test(e.tekst) && /Openbare sessies/.test(e.tekst) && /Hosten/.test(e.tekst) && /Aansluiten met een code/.test(e.tekst);
+    r.check(heeft(sb), 'serverbrowser: de host ziet niet lijst, Hosten en Aansluiten met een code op één scherm: ' + J(sb && sb.tekst));
+    r.check(heeft(gsb), 'serverbrowser: de gast ziet niet lijst, Hosten en Aansluiten met een code op één scherm');
+    const cf = one(G, 'code-fouten'); r.check(cf && /code/i.test(cf.leeg) && cf.onzin && cf.onzin.length > 10, 'serverbrowser: een lege of onzincode geeft geen duidelijke fout: ' + J(cf));
+    r.check(sb && sb.status && !/onbereikbaar/.test(sb.status), 'serverbrowser: de lijststatus is onverwacht: ' + J(sb && sb.status));
+  } else {
+    r.check(sk && sk.knoppen === 'host,gast,terug', 'menu: Samen spelen opent niet de keuze Gastheer worden / Meedoen: ' + J(sk && sk.knoppen));
+    r.check(gsk && gsk.knoppen === 'host,gast,terug', 'menu: de gast ziet de keuze niet');
+    r.check(sp && sp.titel === 'Kies jullie spel' && /Leeg/.test(sp.kaarten || ''), 'spelkeuze: de gastheer krijgt niet het scherm Opgeslagen spellen met lege plekken: ' + J(sp));
+  }
   const tt = one(G, 'tekstveld-typen'), tp = one(G, 'tekstveld-plakken'), tm = one(G, 'tekstveld-menu'), tmp = one(G, 'tekstveld-menu-plakken');
   r.check(tt && tt.waarde === 'wasd e' && tt.focus, 'tekstveld: W, A, S, D en spatie komen niet in het veld: ' + J(tt));
   r.check(tp && tp.waarde === '127.0.0.1:41234-ABC', 'tekstveld: Ctrl+V plakt niet: ' + J(tp));
