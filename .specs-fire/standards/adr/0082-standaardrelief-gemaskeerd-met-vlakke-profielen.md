@@ -14,7 +14,7 @@ brug of oprit in de data kan zo'n fout opnieuw maken.
 ## Besluit
 
 Het standaardreliëf (`terrain: 'auto'`, zonder vlag) is het AHN-reliëf met een masker dat de wereldbouw in de tegels zet: vlak (0)
-onder en tot 12 m naast elk kunstwerk en zacht vol tot 60 m (bruggen, viaducten, tunnels, opritten, spoorbruggen, alles met een
+onder en tot 12 m naast elk kunstwerk en daarna met hooguit 5 % omhoog naar het volle reliëf (bruggen, viaducten, tunnels, opritten, spoorbruggen, alles met een
 hoogteprofiel), in het water en tot 12 m langs de oever, rond perrons en overwegen, en zacht naar 0 naar een tegel zonder AHN-raster.
 De naden tussen tegels worden gesloten (beide randcellen de hoogste). Daarover blijven de vlakke profielen (`z`) gelden: wat op de
 vlakke wereld klopt (de onderdoorgangen, de brughoogtes, de vaarwegen), klopt ook op het standaardreliëf. Een wereld met dit masker
@@ -32,6 +32,6 @@ draagt `reliefMask: 1` in de globale META; een oudere wereld blijft vlak. `?terr
 ## Gevolgen
 
 - Een dijk of wierde loopt vlak uit naar een kunstwerk of het water toe: een brug over een kanaal naast een dijk ligt op de vlakke
-  hoogte en de dijk zakt er binnen 60 m naar af. Dat is minder echt dan `zt`, maar heeft geen sprong.
+  hoogte en de dijk zakt er met hooguit 5 % naar af. Dat is minder echt dan `zt`, maar heeft geen sprong.
 - De wereldbouw moet AHN hebben (`data/world/ahn`); zonder AHN (CI, web zonder data) blijft de wereld vlak, zoals nu.
 - Een nieuwe soort kunstwerk zonder hoogteprofiel valt niet onder het masker: zet hem in `maskSegments`.
