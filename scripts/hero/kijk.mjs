@@ -9,7 +9,7 @@ import { compareCommons } from '../lib/gebouw_vergelijk_kern.mjs';
 import { CACHE } from '../lib/beeld_bronnen.mjs';
 const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const [, , slug, out, wArg = '512', fovArg = '65'] = process.argv;
-const b = allBuildings().find((x) => x.slug === slug);
+const b = (await allBuildings()).find((x) => x.slug === slug);
 const dir = path.join(CACHE, slug, 'mapillary');
 const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
 const groups = b.build(0);

@@ -1,7 +1,7 @@
 // Goedkope beeldvergelijking van elk custom gebouw (heroes, kerken, provinciekits) met een referentiebeeld: Mapillary-straatbeeld
 // en/of een vrije Commons-foto. Er komen geen beelden in git; alleen scores, paletten en profielen.
 //   node scripts/world/gebouw_beeldvergelijk.mjs --gebouw=alle [--bron=mapillary|commons|beide] [--max=4] [--uit=<map>] [--alleen-nieuw] [--droog] [--kijk]
-//   --gebouw   een slug (martinitoren), een naam of 'alle'; komma's geven meer
+//   --gebouw   een slug (martinitoren), een naam, 'alle', of een soort: heroes, kerken (steekproef van 27), kits (100 andere provinciekits); komma's geven meer
 //   --alleen-nieuw   sla gebouwen over die met hetzelfde model al een score hebben (voor de merge-agent: alleen wat nieuw of gewijzigd is)
 //   --droog    zonder netwerk: synthetische referenties (zelfde model en een bewust vervormd model) voor de test
 //   --kijk     schrijf per beeld een PNG (foto | render) naar --uit (standaard data/cache/gebouwvergelijk/uit); buiten git
@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { allBuildings, modelHash } from '../lib/gebouw_bronnen.mjs';
-import { fetchMapillary, fetchCommons, CACHE } from '../lib/beeld_bronnen.mjs';
+import { fetchMapillary, fetchCommons, fetchCommonsGeo, CACHE } from '../lib/beeld_bronnen.mjs';
 import { compareMapillary, compareCommons, loadPhoto, summarize } from '../lib/gebouw_vergelijk_kern.mjs';
 import { renderModel, cameraFromLookAt } from '../lib/model_render.mjs';
 import { compareImages } from '../lib/beeld_metrics.mjs';
@@ -32,7 +32,9 @@ const sbs = (a, b) => { // twee beelden naast elkaar
   return { w, h, rgb };
 };
 
-const list = allBuildings().filter((b) => which.includes('alle') || which.includes(b.slug) || which.includes(b.name) || which.includes(b.fp.entry));
+const SOORT = { heroes: 'hero', hero: 'hero', kerken: 'kerk', kerk: 'kerk', kits: 'kit', kit: 'kit' };
+const soort = [...new Set(which.map((w) => SOORT[w]).filter(Boolean))];
+const list = (await allBuildings({ soort: soort.length ? soort : null })).filter((b) => soort.length || which.includes('alle') || which.includes(b.slug) || which.includes(b.name) || which.includes(b.fp.entry));
 const t00 = Date.now();
 for (const b of list) {
   const t0 = Date.now();
@@ -52,7 +54,7 @@ for (const b of list) {
       refs.push({ bron: 'droog', id: 'zelfde-model' });
     } else {
       if (bron === 'mapillary' || bron === 'beide') {
-        for (const ref of await fetchMapillary(b, { max, dir: path.join(CACHE, b.slug) })) {
+        for (const ref of await fetchMapillary(b, { max, dir: path.join(CACHE, b.slug), radius: b.kind === 'hero' ? 70 : 110, maxOff: b.kind === 'hero' ? 28 : 35 })) {
           const photo = loadPhoto(ref.file);
           const { res, render } = compareMapillary(b, groups, ref, photo);
           items.push({ bron: 'mapillary', ref: { id: ref.id, side: ref.side, d: ref.d, at: ref.at }, res });
@@ -61,7 +63,7 @@ for (const b of list) {
         }
       }
       if (bron === 'commons' || bron === 'beide') {
-        for (const ref of await fetchCommons(b, { max: 3, dir: path.join(CACHE, b.slug) }).catch((e) => { console.log(b.slug, 'commons:', e.message); return []; })) {
+        for (const ref of await (b.kind === 'hero' ? fetchCommons(b, { max: 3, dir: path.join(CACHE, b.slug) }) : fetchCommonsGeo(b, { max: 2, dir: path.join(CACHE, b.slug), nameRe: b.kind === 'kerk' ? undefined : /molen|mill|borg|boerderij|farm|toren|tower|kasteel|castle/i })).catch((e) => { console.log(b.slug, 'commons:', e.message); return []; })) {
           const photo = loadPhoto(ref.file);
           const { res, render } = compareCommons(b, groups, photo);
           items.push({ bron: 'commons', ref: { titel: ref.titel, licentie: ref.licentie, handle: ref.handle }, res });
