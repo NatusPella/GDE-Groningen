@@ -14,6 +14,7 @@ import { isInWater } from './util.js';
 import { wgsToWorld } from './rdnew.js';
 import { buildHomePlan3D, disposeHomeExterior } from './home3d.js';
 import { growthSnapNow } from './homegrowthlive.js';
+import { addFolk, updateFolk } from './homeplanfolk3d.js';
 import { PLAN_ENTRANCES, planForInterior, planDressing, planStage, planToLocal, planToWorld, clampToPlan, planDoorUse, entranceNear, entryPoint, interiorOpen } from './homeplans.js';
 
 const WALL_CAM_ABOVE = 0.7;   // m boven de bovenkant van de muren: de camera kijkt van boven in de ruimte, de voorkant z = 0 is open
@@ -105,7 +106,9 @@ export function enterHomePlanNow(w, interior, { force = false, snap = undefined 
   const g = buildHomePlan3D(plan, planDressing(plan, sn).items);
   g.position.set(st.ox, st.floorY, st.oy);
   scene.add(g);
-  S.inside = { interior, plan, st, group: g, outside: { x: door.x, y: door.y, angle: door.angle } };
+  // de bewoners (#1162): Oma, Lammert, Tinus lopen rond in hun eigen huis; lokaal, per speler
+  const folk = addFolk(g, plan, [...interior].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7));
+  S.inside = { interior, plan, st, group: g, folk, outside: { x: door.x, y: door.y, angle: door.angle } };
   const [x, y] = planToWorld(st, plan.entry[0], plan.entry[1]);
   resetWalker(hoofdspeler(w), x, y, st.floorY + 0.02, -Math.PI / 2);
   w.camYaw = -Math.PI / 2;
@@ -151,6 +154,7 @@ export function updateHomePlan(dt, w) {
   const c = clampToPlan(i.plan, lx, lz);
   const [x, y] = planToWorld(i.st, c.lx, c.lz);
   p.x = x; p.y = y; p.gz = i.st.floorY + 0.02; p.z = Math.max(0, Math.min(p.z || 0, 2));
+  updateFolk(i.folk, dt);
 }
 
 // De volgcamera (world.camAdjust, three.js-assen): boven de muren en niet achter de voordeurwand; zoals de flat een stukje dichterbij.
