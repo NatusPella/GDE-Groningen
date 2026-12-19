@@ -130,12 +130,12 @@ function spineBone(F, y) {
   const s = F.spine;
   if (y <= s[0][1]) return [s[0][0].i, -1, 0];
   if (y >= s[3][1]) return [s[3][0].i, -1, 0];
-  for (let k = 0; k < 3; k++) if (y <= s[k + 1][1]) { const t = smooth((y - s[k][1]) / (s[k + 1][1] - s[k][1])); return t < 0.02 ? [s[k][0].i, -1, 0] : t > 0.98 ? [s[k + 1][0].i, -1, 0] : [s[k][0].i, s[k + 1][0].i, Math.round(t * 255)]; }
+  for (let k = 0; k < 3; k++) if (y <= s[k + 1][1]) { const t = clamp((y - s[k][1]) / (s[k + 1][1] - s[k][1]) , 0, 1); return t < 0.02 ? [s[k][0].i, -1, 0] : t > 0.98 ? [s[k + 1][0].i, -1, 0] : [s[k][0].i, s[k + 1][0].i, Math.round(t * 255)]; }
   return [s[3][0].i, -1, 0];
 }
 // bot of botten voor een punt op afstand f (0..1) langs een lid met twee delen (opper, onder) en een gewricht op fraction `joint`
-function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.14) {
-  const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = smooth((f - (joint - width)) / (2 * width));
+function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.2) {
+  const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = clamp((f - (joint - width)) / (2 * width), 0, 1);
   return t < 0.02 ? [a, -1, 0] : t > 0.98 ? [b, -1, 0] : [a, b, Math.round(t * 255)];
 }
 
@@ -831,7 +831,7 @@ function baseBody(ctx, p, level) {
     for (let k = 0; k < fpts.length; k += 3) { const d = (fpts[k] - cx) * ax[0] + (fpts[k + 2] - cz) * ax[2]; lo = Math.min(lo, d); hi = Math.max(hi, d); }
     const fr = o.level ? [0, 0.3, 0.65, 1] : [0, 1], nn = o.level ? 6 : 5;
     const sts = fr.map((f) => { const d = lo + (hi - lo) * f, c0 = [cx + ax[0] * d, (ymin + ymax) / 2, cz + ax[2] * d], sl = sliceOf(fpts, c0, ax, nn, (hi - lo) / fr.length * 0.7 + 0.01, 0.04, 0.16); return { ...sl, a: ax }; });
-    tube(B, sts.map((st) => ({ pts: ringPts(st, -0.004).map((q) => [q[0], Math.max(0.002, q[1]), q[2]]), c: st.c, color: skin, bone: [fb.i, -1, 0] })), null, { capTop: true, capBottom: true });
+    tube(B, sts.map((st) => ({ pts: ringPts(st, -0.004).map((q) => [q[0], Math.max(0.014, q[1]), q[2]]), c: st.c, color: skin, bone: [fb.i, -1, 0] })), null, { capTop: true, capBottom: true });
   }
   return B;
 }
