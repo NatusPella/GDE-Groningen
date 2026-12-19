@@ -8,6 +8,7 @@
 import { MELD_RIJ } from './reportlink.js';
 import { DOWNLOAD_RIJ } from './downloadlink.js';
 import { UPDATE_TEKST } from './updatecheck.js'; // dezelfde uitleg als de knop in Over
+import { euro } from './geldtekst.js';
 
 // De rijen. heeftSave: er is een spel om mee door te gaan; desktop: Afsluiten bestaat alleen in de app; web: Downloaden bestaat alleen in de webbouw; aantal: opgeslagen spellen.
 // update: de stand van updatecheck.js (updateStand()) of null.
@@ -109,6 +110,6 @@ export function heldRegels(summary, nu = Date.now()) {
     naam: s.name || 'Je spel',
     wie: s.character || 'Tammo',
     stap,
-    meta: [speel, `€${Math.round(Number(s.money) || 0).toLocaleString('nl-NL')}`, wanneer].filter(Boolean).join(' · '),
+    meta: [speel, `${euro(s.money)}`, wanneer].filter(Boolean).join(' · '),
   };
 }

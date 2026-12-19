@@ -23,6 +23,7 @@ import {
 } from './penaltyrules.js';
 import { hoofdspeler } from './players.js';
 import { characterEnter, karakterEind } from './voetbalkarakter.js'; // de speler schiet als Tessa (dunne laag, #981); zonder haak gebeurt er niets
+import { euro } from './geldtekst.js';
 
 // Penaltyserie in de Euroborg (#981, Voetbal Sim Light): vijf penalty's op het doel van Grunn-achtig (een verzonnen club, geen echte spelers). De Euroborg is een echt
 // gebouw; het veld ligt binnen de tribunes en het stadion is rondom dicht, dus je start bij de spelerspoort aan de zuidkant en wordt het veld op gebracht. A/D richt
@@ -413,7 +414,7 @@ function beloonOnline(w, res) {
   recordStat(w, 'penaltySeries');
   const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
   loopbaanVerdien(w, 'buiten', jij.geld, { xp: jij.xp, n: 1, uniek: 'penalty', deel: false });
-  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
 }
 
 // --- camera en HUD --------------------------------------------------------------------------------------------------------------

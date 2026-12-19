@@ -20,6 +20,7 @@ import { scaleFine } from './difficulty.js';
 import { noteMoney } from './finance.js';
 import { devWarn } from './devwarn.js';
 import { pasGepaktToe } from './gepaktinzet.js'; // #1597: de buit en de bekendheid van de gast zelf
+import { euro as geldEuro } from './geldtekst.js';
 
 export const NEER_S = 4;              // s dat een neergegane gast ligt voor hij bij de groep opstaat
 export const TERUGVAL_S = 10;         // s: hoort de gast niets van de host, dan staat hij zelf op (oude host)
@@ -30,12 +31,12 @@ const LICHAAM_R = 0.35;
 export const NEER_TEKST = {
   host: (naam) => `${naam} is neergegaan.`,
   op: 'Je staat weer op bij de groep.',
-  boete: (euro) => `Je staat weer op bij de groep. Boete (gezocht): €${euro.toLocaleString('nl-NL')}.`,
-  rekening: (euro) => `Je staat weer op bij de groep. Rekening van de dokter: €${euro.toLocaleString('nl-NL')}.`,
+  boete: (euro) => `Je staat weer op bij de groep. Boete (gezocht): ${geldEuro(euro)}.`,
+  rekening: (euro) => `Je staat weer op bij de groep. Rekening van de dokter: ${geldEuro(euro)}.`,
   missie: 'Je staat weer op bij de groep. Tijdens een missie kost dat niets.',
 };
 export const GEPAKT_TEKST = {
-  boete: (euro) => `Gepakt door de politie. Boete: €${euro.toLocaleString('nl-NL')}.`,
+  boete: (euro) => `Gepakt door de politie. Boete: ${geldEuro(euro)}.`,
   missie: 'Gepakt door de politie. Tijdens een missie kost dat niets.',
 };
 

@@ -1,3 +1,4 @@
+import { euro } from './geldtekst.js';
 // Pure rekenregels voor het Spel-menu (ontwerp docs/ontwerp/SPEL-UI-24-11.md): de status in de kopband, de strook Aandacht,
 // wat je verliest bij terugzetten, laden, overschrijven en nieuw spel, en de bon van opgepakt en buiten westen.
 // Geen DOM, geen wereld, geen opslag: scripts/spelstatus_test.mjs draait het in node. De dunne laag die de wereld leest staat in
@@ -7,7 +8,7 @@
 // voortgang aan en er gaat niets over het netwerk.
 
 const num = (n, d = 0) => (Number.isFinite(Number(n)) ? Number(n) : d);
-export const euro = (n) => '€' + Math.round(num(n)).toLocaleString('nl-NL');
+export { euro };
 
 // Onder deze gezondheid is het getal rood (met een woord erbij, nooit alleen kleur).
 export const GEZONDHEID_LAAG = 35;

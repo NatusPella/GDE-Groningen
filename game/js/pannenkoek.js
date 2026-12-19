@@ -15,6 +15,7 @@ import { getPancakeBoatSpot } from './cityprops.js';
 import { PANNENKOEK_LINES } from './minigamelines3.js';
 import { PAN, TOPPINGS, MEDAL_AT, scaledMedalAt, createPan, usePan, serve, stepPan, goldenNow, pannenkoekMedal } from './pannenkoekrules.js';
 import { pushAudioEvent } from './pedgeom.js';
+import { euro } from './geldtekst.js';
 
 // Pannenkoekenschip De Gouden Pan (the moored boat of the city props, #23):
 // you are the cook for two minutes. [1] [2] [3] pour batter, flip and plate
@@ -90,7 +91,7 @@ function eindeOnline(w, g, quit, extern, res) {
 function beloonOnline(w, res) {
   const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
   loopbaanVerdien(w, 'horeca', jij.geld, { xp: jij.xp, n: 1, uniek: 'pannenkoekenschip', deel: false });
-  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
 }
 
 function updateGame(w, dt) {

@@ -7,6 +7,7 @@ import { bijbaanKaartModel } from './coopbijbaan.js';
 import { kaartSting, spelersVerbonden } from './stings.js';
 import { spelerNaam, verbondenGasten, gastStaat, wedGastStuur, wedOpnieuw, wedHostAntwoord, willenOpnieuw, uitnodigingTekst, WEDSTRIJDEN } from './multiplayerwedstrijd.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro } from './geldtekst.js';
 
 const ORDINAAL = ['', '1e', '2e', '3e', '4e'];
 
@@ -57,7 +58,7 @@ function baanModel(G) {
 function uitslagModel(rijen, jij, rol, wie, kanOpnieuw, gevraagd = false) {
   const regels = rijen.map((x) => `${ORDINAAL[x.plek] || x.plek + 'e'}  ${x.naam}${x.ai ? ' (AI)' : ''}  ${x.tekst ? x.tekst : x.fin ? fmtTime(x.tijd) : x.weg ? 'niet meer erbij' : 'niet gefinisht'}${x.beste != null ? `  beste ronde ${fmtTime(x.beste)}` : ''}`); // x.tekst: de score van een golfronde
   let eigen = '';
-  if (jij) eigen = jij.weg ? 'Je reed niet uit.' : jij.fin ? `Jij werd ${ORDINAAL[jij.plek] || jij.plek + 'e'}${jij.geld > 0 ? `: beloning €${jij.geld.toLocaleString('nl-NL')}` : ''}.` : rijen.some((x) => /boven/.test(x.tekst || '')) ? 'Je kwam niet boven.' : rijen.some((x) => x.tekst) ? 'Je had niet alle banen af.' : 'Je haalde de finish niet.';
+  if (jij) eigen = jij.weg ? 'Je reed niet uit.' : jij.fin ? `Jij werd ${ORDINAAL[jij.plek] || jij.plek + 'e'}${jij.geld > 0 ? `: beloning ${euro(jij.geld)}` : ''}.` : rijen.some((x) => /boven/.test(x.tekst || '')) ? 'Je kwam niet boven.' : rijen.some((x) => x.tekst) ? 'Je had niet alle banen af.' : 'Je haalde de finish niet.';
   const opnieuw = rol === 'host'
     ? (kanOpnieuw ? `{J} = nog een keer${wie.length ? ` (${wie.join(', ')} wil${wie.length > 1 ? 'len' : ''} ook)` : ''}, {N} = sluiten` : '{N} = sluiten')
     : (!kanOpnieuw ? '{N} = sluiten' : gevraagd ? 'Je wilt nog een keer: wacht tot de race opnieuw begint. {N} = sluiten' : '{J} = ik wil nog een keer, {N} = sluiten');

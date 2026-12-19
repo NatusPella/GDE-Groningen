@@ -9,6 +9,7 @@
 // geen overval of geweld (satire, geen leed: ook een staking en een ziek dier zijn zonder beeld van leed).
 
 import { hashUnit, hashPick, clamp, finite } from './bezithash.js';
+import { euro } from './geldtekst.js';
 
 export const INSPECTORATE = 'Inspectiedienst Noordrand';
 export const UNION = 'Bond Kassa Vrij Noord';
@@ -52,7 +53,7 @@ export function activeSpan(def, key, day) {
 export const droughtOn = (region, day) => activeSpan(EVENT_DEFS.droogte, region, day);
 
 const districtName = (r) => (r === 'veenkolonien' ? 'Veenkoloniën' : String(r || 'de streek').replace(/^./, (c) => c.toUpperCase()));   // zoals bezitnews.DISTRICT_NAME (geen import: bezitnews importeert dit bestand)
-const euroTxt = (v) => `€${Math.round(v).toLocaleString('nl-NL')}`;   // zoals geldtekst.euro (punt voor duizendtallen), zonder import in dit pure bestand
+const euroTxt = euro;
 const fill = (text, o = {}) => text.replace(/\{(\w+)\}/g, (_, k) => (o[k] !== undefined ? o[k] : `{${k}}`));
 
 // ---- opbrengst: droogte, stortbui, mieren en wespen op een perceel ----
