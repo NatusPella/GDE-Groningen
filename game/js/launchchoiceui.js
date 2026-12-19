@@ -14,6 +14,7 @@ import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan
 import { updateStand, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // menu-meta 0.70: nieuwe versie ook in het hoofdmenu
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { devWarn } from './devwarn.js';
 import { menuMelding } from './menumelding.js';
 import { savegameHint } from './serverbrowser.js';
 import { openMelding } from './reportlink.js';
@@ -338,7 +339,7 @@ export async function kiesSamenSpel(rol, keuze = null, { moeilijkheid = null } =
   if (typeof document === 'undefined' || !document.body) return true;
   const [SG, S, UI] = await Promise.all([import('./savegame.js'), import('./saveslots.js'), import('./saveslotsui.js')]);
   const { listSlots, freeSlot, markStay } = S;
-  try { SG.ensureLatestSlot(); } catch (e) { /* geen opslag: dan is er niets te kiezen */ }
+  try { SG.ensureLatestSlot(); } catch (e) { devWarn('launchchoiceui', e); } // geen opslag: dan is er niets te kiezen
   const aantal = (() => { try { return listSlots(null).length; } catch (e) { return 0; } })();
   const plan = samenKeuzePlan({ aantal, rol });
   const hint = keuze ? savegameHint(keuze) : plan.hint;

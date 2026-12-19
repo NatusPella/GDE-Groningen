@@ -7,7 +7,7 @@
 //   groepen: groepenVoor() uit coopspelers.js ({ id, label, leider, deelnemers })
 //   knooppunt: de plek van wie de sessie opende (het netwerkknooppunt), standaard 0
 
-export const EIGEN_VERHAAL = 'Eigen verhaal';
+const EIGEN_VERHAAL = 'Eigen verhaal';
 export const KNOOPPUNT_TEKST = 'opende de sessie'; // kleine aanduiding, geen rol
 
 const bijNaam = (a, b) => String(a.naam).localeCompare(String(b.naam), 'nl', { sensitivity: 'base' }) || a.slot - b.slot;

@@ -452,3 +452,7 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .sb-vernieuwd { font-size: var(--ds-t-hulp); }
 .sb-klein { min-height: var(--ds-hoogte-tab); padding: 0 var(--ds-s-3); font-size: var(--ds-t-label); }
 @media (max-width: 760px) { .sb-kolommen { grid-template-columns: minmax(0, 1fr); } }
+.cs-overzicht { margin-top: var(--ds-s-3); padding-top: var(--ds-s-3); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
+.cs-overzicht h3 { margin: 0 0 var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
+.cs-overzicht ul { margin: 0; padding-left: 1.2em; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+.cs-overzicht small { display: block; margin-top: var(--ds-s-1); font-size: var(--ds-t-hulp); }

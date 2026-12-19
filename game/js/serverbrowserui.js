@@ -8,6 +8,7 @@ import { escapeHtml as esc } from './htmlescape.js';
 import { leeftijdTekst, wereldTekst } from './net/serverlijst.js';
 import { MIN_MAX, ABS_MAX } from './coopplayers.js';
 import { VERSION } from './version.js';
+import { devWarn } from './devwarn.js';
 
 let rootEl = null;
 export const isServerbrowserOpen = () => !!rootEl;
@@ -69,7 +70,7 @@ export function openServerbrowser(env = {}) {
       window.removeEventListener('keydown', onKey, true);
       if (bron) bron.stop();
       rootEl.remove(); rootEl = null;
-      try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) { /* weg */ }
+      try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) { devWarn('serverbrowserui', e); }
       klaar(uitkomst);
     };
     const doe = (ev) => { s = reduceBrowser(s, ev); teken(); if (s.keuze) sluit(s.keuze); else if (s.terug) sluit(null); };

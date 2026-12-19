@@ -8,6 +8,7 @@ import { REFRESH_MS } from './serverbrowser.js';
 import { LijstSignaler } from './net/brokers.js';
 import * as CONFIG from './net/netconfig.js';
 import { KEYS } from './storagekeys.js';
+import { devWarn } from './devwarn.js';
 
 // env: { maakSignaler(), versie, verborgen: [ids], nu(), setInterval, clearInterval, topic (testnaad) }
 // onStand({ rijen, bereikbaar, alleFout, sindsMs, nu }). Geeft { ververs(), stop() }.
@@ -28,7 +29,7 @@ export function startLijstBron(env, onStand) {
     try {
       sig = env.maakSignaler();
       const topic = env.topic || await topicFor(LIJST.sleutel);
-      if (gestopt) { try { sig.close(); } catch (e) { /* al weg */ } return; }
+      if (gestopt) { try { sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } return; }
       sig.luister(topic, (tekst) => lijst.ontvang(tekst));
     } catch (e) { sig = null; }
     stand();
@@ -37,7 +38,7 @@ export function startLijstBron(env, onStand) {
   timer = zet(stand, env.refreshMs || REFRESH_MS);
   return {
     ververs() { stand(); },
-    stop() { gestopt = true; if (timer != null) wis(timer); timer = null; try { sig && sig.close(); } catch (e) { /* al weg */ } },
+    stop() { gestopt = true; if (timer != null) wis(timer); timer = null; try { sig && sig.close(); } catch (e) { devWarn('serverbrowserbron', e); } },
   };
 }
 
