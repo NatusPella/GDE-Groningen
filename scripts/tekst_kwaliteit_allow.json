@@ -20,6 +20,12 @@
       "why": "diagnosemelding voor ontwikkelaars (audiodiag, het geluidsrapport); komt niet als speltekst in beeld"
     },
     {
+      "rule": "eenheid",
+      "file": "volumebody.js",
+      "term": "Foot",
+      "why": "botnaam van het skelet (UpperLeg/LowerLeg/Foot), geen eenheid en niet zichtbaar voor de speler"
+    },
+    {
       "rule": "dubbele-spatie",
       "file": "countrybuilding.js",
       "ctx": "vec3(",
@@ -126,6 +132,24 @@
       "file": "ragdollmodular.js",
       "term": "Foot",
       "why": "botnaam van het skelet (UpperLeg/LowerLeg/Foot), geen eenheid en niet zichtbaar voor de speler"
+    },
+    {
+      "rule": "eenheid",
+      "file": "kledingvolume.js",
+      "term": "Foot",
+      "why": "botnaam van het skelet (UpperLeg/LowerLeg/Foot), geen eenheid en niet zichtbaar voor de speler"
+    },
+    {
+      "rule": "eenheid",
+      "file": "personlod.js",
+      "term": "Foot",
+      "why": "botnaam van het skelet (UpperLeg/LowerLeg/Foot), geen eenheid en niet zichtbaar voor de speler"
+    },
+    {
+      "rule": "dubbele-spatie",
+      "file": "buildingfade.js",
+      "ctx": "bfBayer4",
+      "why": "GLSL-code in een sjabloontekst (shader), geen speltekst"
     }
   ]
 }
