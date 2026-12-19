@@ -1,0 +1,48 @@
+{
+ "note": "Wat in het serverpakket (GDE-Groningen-<versie>-server-<platform>.zip) komt, gelezen door scripts/server_pakket.mjs en bewaakt door scripts/server_pakket_test.mjs. De server draait zonder kaart, tegels, beeld en geluid: alleen de netcode (game/js: de statische imports van de ingangen) en de TCP-kant van de app.",
+ "top": "GDE-Groningen-server",
+ "ingangen": [
+  "game/js/coopnet.js",
+  "game/js/coopglue.js",
+  "game/js/net/koploos.js",
+  "game/js/net/ipctransport.js",
+  "game/js/net/serverlijst.js",
+  "game/js/net/brokers.js",
+  "game/js/net/netconfig.js",
+  "game/js/net/sigcrypto.js",
+  "game/js/net/serverstaat.js",
+  "game/js/net/upnp.js",
+  "game/js/net/pairing.js"
+ ],
+ "stempel": "game/js/version.js",
+ "vast": {
+  "alle": [
+   ["server/gde-server.mjs", "server/gde-server.mjs"],
+   ["server/config.mjs", "server/config.mjs"],
+   ["server/log.mjs", "server/log.mjs"],
+   ["scripts/coop/nodehost.mjs", "scripts/coop/nodehost.mjs"],
+   ["desktop/coopcore.cjs", "desktop/coopcore.cjs"],
+   ["server/server.config.json", "server.config.json"],
+   ["server/pakket/LEESMIJ.txt", "LEESMIJ.txt"],
+   ["docs/DEDICATED-SERVER.md", "HANDLEIDING.md"],
+   ["LICENSE", "LICENSE"],
+   ["NOTICE.md", "NOTICE.md"]
+  ],
+  "windows": [
+   ["server/pakket/start-server.bat", "start-server.bat"],
+   ["server/pakket/dienst-installeren.bat", "dienst-installeren.bat"]
+  ],
+  "linux": [
+   ["server/pakket/start-server.sh", "start-server.sh", "uitvoerbaar"],
+   ["server/pakket/gde-server.service", "gde-server.service"],
+   ["server/pakket/Dockerfile.voorbeeld", "Dockerfile.voorbeeld"]
+  ],
+  "macos": [
+   ["server/pakket/start-server.sh", "start-server.sh", "uitvoerbaar"],
+   ["server/pakket/nl.gde.server.plist", "nl.gde.server.plist"]
+  ]
+ },
+ "platforms": ["windows", "linux", "macos"],
+ "verboden": ["three", "/world/", ".gdt", "scene3d", "postfx3d", "renderer", "models3d", "audio.js", ".mp3", ".webm", ".glb", ".png"],
+ "maxBytes": 12582912
+}

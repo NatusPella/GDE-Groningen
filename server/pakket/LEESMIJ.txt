@@ -1,0 +1,30 @@
+GDE Groningen - Zomer vol misdaad: dedicated server @VERSIE@
+=========================================================
+
+Een server is een sessie zonder speler. Spelers sluiten er met Meedoen op aan met een uitnodigingscode.
+De server heeft geen rechten in het spel: kicken is een stem van de spelers, tijd, reizen en cheats zijn
+gezamenlijke keuzes. Hij verbindt, synchroniseert en stuurt door.
+
+Starten
+  Windows:        dubbelklik op start-server.bat
+  Linux en macOS: ./start-server.sh        (eenmalig: chmod +x start-server.sh)
+
+Wat je nodig hebt
+  Node.js 22 of nieuwer (nodejs.org). Geen Node, maar het spel wel geinstalleerd? Dan gebruiken de
+  start-scripts het spel zelf als Node (ELECTRON_RUN_AS_NODE; zet GDE_EXE op het pad als het niet gevonden wordt).
+  Geen wereldbestanden nodig: de server draait zonder kaart en tegels.
+
+Instellen
+  Pas server.config.json aan (sessienaam, maximaal aantal spelers, wachtwoord, poort). Controleren zonder te
+  starten: node server/gde-server.mjs --check
+  De sessie is standaard prive: er gaat niets naar een openbare lijst. "openbaar": true is een bewuste keuze.
+
+Tijdens het draaien (typ in het venster)
+  status | spelers | code | blokkeer speler-<n> | herstart | stop
+
+De uitnodigingscode bevat het adres van deze server: deel hem alleen met de spelers die mee mogen doen.
+De log bevat geen adressen en geen namen, alleen aantallen en labels als speler-2.
+
+Op de achtergrond draaien, poorten, firewall, updaten en problemen oplossen: HANDLEIDING.md
+(ook: docs/DEDICATED-SERVER.md in het project). Voorbeelden in deze map: gde-server.service (Linux),
+nl.gde.server.plist (macOS), dienst-installeren.bat (Windows), Dockerfile.voorbeeld.

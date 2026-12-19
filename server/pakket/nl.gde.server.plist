@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Voorbeeld van een launchd-taak voor de GDE-server (macOS). Pas de paden aan (ProgramArguments en WorkingDirectory).
+     cp nl.gde.server.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/nl.gde.server.plist
+     stoppen: launchctl unload ~/Library/LaunchAgents/nl.gde.server.plist
+     Zet bij een achtergrondtaak "uitnodigingInLog" op false als de code niet in de logbestanden mag komen. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>nl.gde.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>--no-warnings</string>
+    <string>server/gde-server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/jouwnaam/gde-server</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/tmp/gde-server.out</string>
+  <key>StandardErrorPath</key><string>/tmp/gde-server.err</string>
+</dict>
+</plist>

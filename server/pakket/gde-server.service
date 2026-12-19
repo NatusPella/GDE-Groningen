@@ -1,0 +1,27 @@
+# Voorbeeld van een systemd-unit voor de GDE-server (Linux). Pas de paden en de gebruiker aan.
+#   sudo cp gde-server.service /etc/systemd/system/gde-server.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now gde-server
+#   status: systemctl status gde-server    stoppen: sudo systemctl stop gde-server    herstarten: sudo systemctl restart gde-server
+# Let op: de uitnodigingscode (met het adres) staat in de uitvoer en dus in het journaal. Zet in server.config.json
+# "uitnodigingInLog": false als je dat niet wilt en deel dan het adres en de poort zelf; de log is altijd zonder adressen.
+[Unit]
+Description=GDE Groningen dedicated server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gde
+WorkingDirectory=/opt/gde-server
+ExecStart=/usr/bin/node --no-warnings server/gde-server.mjs --config=/opt/gde-server/server.config.json
+Restart=on-failure
+RestartSec=5
+# Niets op schijf schrijven buiten wat de configuratie vraagt
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/gde-server
+
+[Install]
+WantedBy=multi-user.target
