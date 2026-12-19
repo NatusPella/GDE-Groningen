@@ -180,6 +180,8 @@ const BASE_DEFAULTS = {
   showSubtitles: true,
   // [sirene], [claxon]...: korte tekst bij belangrijke geluiden (soundcaptions.js)
   soundCaptions: false,
+  // Omgevingsgeluid volgt de echte wereld (sfx/omgevingsgeluid.js, RIVM-geluidskaarten in game/data/geluid_lden.bin): snelweg, spoor, industrie en vliegtuigen klinken waar ze echt lawaai maken, het platteland klinkt stil; lokaal per speler, standaard aan.
+  omgevingsgeluid: true,
   monoGeluid: false, // beide kanalen samengevoegd (monoaudio.js); lokaal per speler
   // schermnarratie (#802): statuswijzigingen (doel, gezondheid, politie, plaats) in een aria-live-regio
   screenNarration: false,
@@ -297,6 +299,7 @@ function load() {
     if (typeof out.showSubtitles !== 'boolean') out.showSubtitles = DEFAULTS.showSubtitles;
     if (!['volg', 'ontspannen', 'pittig'].includes(out.vliegstand)) out.vliegstand = DEFAULTS.vliegstand;
     if (typeof out.luchtverkeersleiding !== 'boolean') out.luchtverkeersleiding = DEFAULTS.luchtverkeersleiding;
+    if (typeof out.omgevingsgeluid !== 'boolean') out.omgevingsgeluid = DEFAULTS.omgevingsgeluid;
     if (!['slim', 'alles', 'minimaal'].includes(out.hudMode)) out.hudMode = DEFAULTS.hudMode;
     if (!['nooit', 'lucht', 'altijd'].includes(out.minimapNorth)) out.minimapNorth = DEFAULTS.minimapNorth;
     if (!(out.minimapZoom >= 0.6 && out.minimapZoom <= 1.6)) out.minimapZoom = DEFAULTS.minimapZoom;

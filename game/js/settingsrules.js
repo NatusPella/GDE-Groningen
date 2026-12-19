@@ -7,7 +7,7 @@
 // the audit (scripts/instellingen_audit_test.mjs) keeps this list and the rows in pausemenu.js equal, so there is no hidden and no double option.
 export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'brightness', 'worldColor', 'quality'],
-  sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid'],
+  sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid', 'omgevingsgeluid'],
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['mouseSensitivity', 'invertY', 'invertPadY', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
@@ -108,6 +108,7 @@ export const SYNONYMS = {
   subtitleContrast: 'ondertitel contrast leesbaar wit zwart',
   reduceMotion: 'beweging bewegingsziekte misselijk duizelig draaien animatie',
   screenShake: 'schudden trillen camera schok beving',
+  omgevingsgeluid: 'omgevingsgeluid omgeving geluid echte wereld snelweg spoor industrie vliegtuigen stilte platteland wierde rivm',
   monoGeluid: 'mono gehoor oor links rechts doof slechthorend balans luidspreker',
   reduceFlash: 'flits flitsen epilepsie licht knipper fotosensitief',
   rustigDrukwerk: 'rustig drukwerk schuin raster contrast',

@@ -16,6 +16,9 @@ import { RAIN_KEYS, rainTargets, summerTargets, thunderPick } from './weermap.js
 import { roomTone, ROOM_TONES, roomReverb } from './binnenklank.js';
 import { breezeTargets } from './sfxfeel.js';
 import { monumentAudioScale } from '../heritagearea.js';
+import { getSettings } from '../settings.js';
+import { perfOff } from '../devflags.js';
+import { omgevingsNiveaus, laadGeluid, geluidData } from './omgevingsgeluid.js';   // het echte omgevingsgeluid (RIVM-kaarten, docs/GELUID-LDEN.md)
 
 // Place-aware ambience: looping beds crossfaded by where/when the listener
 // is, scheduled ambient events (birds, gulls, clinks, thunder), the
@@ -38,7 +41,7 @@ const place = {
 export function getPlace() { return place; }
 
 const beds = {};
-const skIn = {}, skOut = {};   // hergebruikt: setTargets draait elk beeld
+const skIn = {}, skOut = {}, ogOut = {};   // hergebruikt: setTargets draait elk beeld
 const BED_DEFS = {
   city: { buf: 'bed_city' },
   // file: de opname van game/audio/sfx (weermap.js, #988); is die er niet (of nog niet geladen), dan klinkt de procedurele buf
@@ -103,6 +106,7 @@ function runQueue() {
 
 export function initAmbience(kit, world) {
   K = kit;
+  laadGeluid().catch(() => {});   // zonder het bestand klinkt de omgeving zoals voorheen
   const ctx = K.ctx;
   for (const [key, d] of Object.entries(BED_DEFS)) {
     const gain = ctx.createGain();
@@ -449,6 +453,17 @@ function setTargets(world) {
   const havenF = { industrial: place.industrial, waterD: place.waterD, streek: place.streek, sea: place.sea, closed };
   beds.haven.target = havenNiveau(havenF) * HAVEN_PEAK * (1 - rain * 0.3) * paused;
   beds.stadNacht.target += verkeerDagNiveau(place.traffic, place.density, day, place.rural, cabin) * paused * (K.samples && K.samples.has('stad_nacht_nl') ? 1 : 0);
+  // echt omgevingsgeluid (instelling Omgevingsgeluid, ?perfoff=omgevingsgeluid): de lagen van de omgeving volgen de geluidskaarten van
+  // de echte wereld; alleen een ondergrens (max), dus nabij de snelweg nooit stilte en op een wierde een hoog vogel- en windbed
+  if (geluidData() && getSettings().omgevingsgeluid !== false && !perfOff('omgevingsgeluid')) {
+    const hp = hoofdspeler(world), hs = hp.inVehicle || hp;
+    const og = omgevingsNiveaus(hs.x, hs.y, hour, null, ogOut), z = cabin * paused;
+    const wegBed = K.samples && K.samples.has('stad_nacht_nl') ? beds.stadNacht : beds.city;
+    wegBed.target = Math.max(wegBed.target, og.weg * 0.14 * z);
+    beds.industrie.target = Math.max(beds.industrie.target, (og.industrie * 0.09 + og.spoor * 0.04) * z);
+    beds.polder.target = Math.max(beds.polder.target, og.bed * 0.1 * (1 - rain * 0.7) * z);
+    beds.vogels.target = Math.max(beds.vogels.target, og.vogels * 0.2 * (1 - rain) * z * day);
+  }
   // occlusie: in de flat of een gesloten voertuig klinkt het buitengeluid dof (en in de flat zachter); het binnengeluid blijft
   // het stadion: gezoem dat meegroeit met de spanning; buiten gedempt door de tribunes en met de afstand (arenasound.js outsideMix)
   const sb = arenaBed(K.listener.x, K.listener.z, { indoors, closed });

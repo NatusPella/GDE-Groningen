@@ -826,6 +826,7 @@ function settingsHtml() {
         ${picker('subtitleVlak', 'Dichtheid van het vlak', [['vol', 'Vol'], ['zacht', 'Zacht'], ['licht', 'Licht']], 'Hoe goed je er doorheen kijkt; bij Contrast ondertitels Hoog is het vlak altijd vol')}
         ${picker('subtitleContrast', 'Contrast ondertitels', [['normaal', 'Normaal'], ['hoog', 'Hoog']], 'Hoog: wit op bijna zwart, met zwaardere letters')}
         ${toggle('soundCaptions', 'Geluiden beschrijven', 'Een korte tekst als [sirene] of [claxon] bij belangrijke geluiden')}`, true)}
+      ${toggle('omgevingsgeluid', 'Omgevingsgeluid volgt de echte wereld', 'De snelweg, het spoor, bedrijventerreinen en vliegtuigen klinken waar ze in het echt het meeste lawaai maken; op het platteland en op de wierden is het stil, met vogels en wind. Gebaseerd op openbare geluidskaarten, ingebouwd in het spel; er wordt niets opgehaald')}
       ${toggle('monoGeluid', 'Mono-geluid', 'Links en rechts samengevoegd, voor wie aan één oor hoort of één luidspreker heeft')}`, `
       <aside class="m-pane"><div class="pm-pane-top"><span class="m-eb">Zo ziet het eruit</span></div>
         <div class="pm-subprev" data-sub-preview><img class="pm-subprev-img" src="img/laad/vismarkt.jpg" alt="" decoding="async"><span class="pm-subtxt"><b>Tammo:</b> Rustig an, rustig an.</span></div>
