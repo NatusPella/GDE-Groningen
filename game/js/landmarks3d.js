@@ -9,6 +9,7 @@ import { kitItemFromBuilding, landmarkParams, landmarkGeometry, LOD_FULL } from 
 import { hash2 } from './rng.js';
 import { heroLodObject, heroEnabled } from './landmarks/herolayer3d.js';
 import { heroEntryFor } from './landmarks/heroregistry.js';
+import { placePointFor } from './shopspots.js';
 
 // Procedural models for the named Groningen landmarks, one merged
 // vertex-coloured geometry per building (five shared materials). Geometry is
@@ -1763,9 +1764,12 @@ function kitBuilder(B, b, ring) {
   }
   src.dispose();
 }
+const PLACE_KEEPS = new Set(['pub', 'sporthal', 'opvang']);
 const kitFor = (b) => {
   if (b._kitItem !== undefined) return b._kitItem ? kitBuilder : null;
   b._kitItem = b.pts && b.pts.length >= 3 ? kitItemFromBuilding(b) : null;
+  // a pub, sports hall or seal centre with a place in it keeps its own building (the door and the interior hang on the generic facade, b.entrance)
+  if (b._kitItem && PLACE_KEEPS.has(b._kitItem.k) && placePointFor(b.pts)) b._kitItem = null;
   return b._kitItem ? kitBuilder : null;
 };
 const builderOf = (b) => (b.model && MODELS[b.model]) || (b.landmark && BUILDERS[b.landmark]) || (b.name && NAMED[b.name]) || kitFor(b) || null;
