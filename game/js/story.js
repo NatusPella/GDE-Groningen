@@ -94,7 +94,7 @@ import { REMEMBRANCE } from './beppe_texts.js';
 import { SERIES, GAME_TITLE, STORY_TITLE } from './logo.js';
 import { registerNarrative, mayStart, narrativeBusy, narrativeState } from './narrative.js';
 import { storyLines, talkLines, radioContacts, appsAt, storyDataReady, readingTime, scene as storyScene, allScenes } from './storytext.js';
-import { openingRaaktWereld, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate } from './openingstart.js';
+import { openingRaaktWereld, openingBlockers, openingCover, groepInSpel, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, openingGroepOverslaan } from './openingstart.js';
 import { updateStoryTalk, stopTalk, playTalk, talkActive } from './storytalk.js';
 import { bridgeActive } from './storybridgerun.js';
 import { milestoneFlagsFor, milestoneFlagsForDone } from './storymilestones.js';
@@ -408,6 +408,14 @@ const GOALS = {
         // #986: de opening is de eerste film na het laadscherm; de vlucht-in van de spelstart houdt hem niet tegen
         // (openingstart.js). De reden van het wachten staat in de waarschuwing, zodat een vastloper zegt waarop hij wacht.
         const blockers = wachtOp;
+        // Samen de missies doen (#1460): alleen de groep houdt de opening tegen: na een korte wachttijd telt hij als overgeslagen, anders blijft M00 voor de groep eeuwig open
+        const alleenGroep = wachtOp.length === 1 && openingGroepOverslaan({ blockers: wachtOp, groepS: Infinity });
+        if (alleenGroep) { if (b.groepSinds == null) b.groepSinds = performance.now(); } else b.groepSinds = null;
+        if (alleenGroep && openingGroepOverslaan({ blockers: wachtOp, groepS: (performance.now() - b.groepSinds) / 1000 })) {
+          openingFinish(b);
+          world.addMessage('Jullie spelen samen: de openingsfilm slaan we over.', 4);
+          return true;
+        }
         if (!blockers.length) { b.phase = 'play'; b.playAt = performance.now(); markeerStartStap(world, 'opening-speelt'); if (!playOpening(b)) b.phase = 'done'; }
         else if (world.time - rt.enteredAt > 40) {
           // #718: niet meer definitief overslaan als de wereld even niet rustig wordt (laden, rijden bij de

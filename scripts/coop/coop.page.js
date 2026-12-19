@@ -318,7 +318,15 @@ async function connect() {
     await sleep(CFG.consentWaitMs || 2500); // en een tijd lang blijft er niets gebeuren
     log('toestemming-wacht', { net: netNow() });
     await act('akkoord');
-    const code = await until(() => { const c = panel().querySelector('.coop-code'); return c && c.textContent.trim(); }, 40000, 'code van de host');
+    let code = await until(() => { const c = panel().querySelector('.coop-code'); return c && c.textContent.trim(); }, 40000, 'code van de host');
+    // Constitutie 10 (G14): op het scherm staat een koppelcode met IP-adres nooit; de echte code zit achter de knop Kopieer de code. Die zet hem op het klembord:
+    // de testbank onderschept dat (geen gebaar nodig, het systeemklembord blijft ongemoeid) en gebruikt dat als code voor de gasten.
+    if (/^GDE2-•/.test(code)) {
+      let gevangen = '';
+      try { Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async (t) => { gevangen = String(t); } }); } catch (e) { /* geen klembord */ }
+      for (let i = 0; i < 20 && !gevangen; i++) { const kb = panel().querySelector('[data-act="kopieer"]'); if (kb) kb.click(); await sleep(250); }
+      if (gevangen) code = gevangen; else log('code-niet-gekopieerd', {});
+    }
     log('code', { code, net: netNow() });
     shot('host-code');
     await wizard(CFG.lijst ? 'lijst' : 'code');
