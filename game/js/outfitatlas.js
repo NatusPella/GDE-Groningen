@@ -146,6 +146,40 @@ export function texel(id, x, y) {
 export function sampleCell(id, u, v) {
   return texel(id, Math.min(W - 1, Math.floor(u * W)), Math.min(H - 1, Math.floor(v * H)));
 }
+
+// ------------------------------------------------------------------------------------------------ hoge resolutie (dichtbij)
+// De vakken van 32 x 16 zijn grof voor logo's en woorden. Dichtbij bemonstert het detail een stuk fijner zonder dat het vak groter wordt:
+//  - emblemen en logo's: gewogen stem van de vier dichtstbijzijnde texels (bilineair), de klasse met het meeste gewicht wint. Zo worden trappen bochten en diagonalen (kleine geometrie, geen textuur: geen moire);
+//  - woorden: een eigen lettertype van 5 x 7 op een raster van 64 x 32 (het 3 x 5-lettertype van het vak blijft voor de politie-tekst en de verte).
+export const HI = Object.freeze({ wordW: 64, wordH: 32 });
+const FONT57 = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'], D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'], F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'], G: ['.####', '#....', '#....', '#.###', '#...#', '#...#', '.###.'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'], K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'], N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'], O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'], R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'], S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'], U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
+};
+const hiWords = {};
+for (const [k, w] of Object.entries(MERK_WOORDEN)) {
+  const tw = w.length * 6 - 1, x0 = Math.floor((HI.wordW - tw) / 2), y0 = 12, g = Array.from({ length: HI.wordH }, () => new Array(HI.wordW).fill('.'));
+  [...w].forEach((ch, i) => FONT57[ch].forEach((row, dy) => [...row].forEach((c, dx) => { if (c === '#') g[y0 + dy][x0 + i * 6 + dx] = 'b'; })));
+  hiWords['tekst_' + k] = g;
+}
+const SMOOTH = new Set(['wapen_stad', 'embleem_ster', 'kruis', 'lanyard', 'print_blik', 'print_golf', 'print_berg', 'print_ring', ...Object.keys(MERK_WOORDEN).map((k) => 'logo_' + k)]);
+export function sampleCellHi(id, u, v) {
+  const g = hiWords[id];
+  if (g) return g[Math.min(HI.wordH - 1, Math.floor(v * HI.wordH))][Math.min(HI.wordW - 1, Math.floor(u * HI.wordW))];
+  if (!SMOOTH.has(id)) return sampleCell(id, u, v);
+  const fx = u * W - 0.5, fy = v * H - 0.5, i0 = Math.floor(fx), j0 = Math.floor(fy), tx = fx - i0, ty = fy - j0, votes = {};
+  for (const [di, dj, wt] of [[0, 0, (1 - tx) * (1 - ty)], [1, 0, tx * (1 - ty)], [0, 1, (1 - tx) * ty], [1, 1, tx * ty]]) {
+    const c = texel(id, Math.max(0, Math.min(W - 1, i0 + di)), Math.max(0, Math.min(H - 1, j0 + dj)));
+    votes[c] = (votes[c] || 0) + wt;
+  }
+  let best = '.', bw = -1;
+  for (const c of Object.keys(votes)) if (votes[c] > bw + 1e-9 || (Math.abs(votes[c] - bw) < 1e-9 && c !== '.')) { best = c; bw = votes[c]; }
+  return best;
+}
 // De hele atlas als bytes (0 doorzichtig, 1 tot 4 kanaal a tot d, 5 reflecterend): één plaat voor de galerij en de test.
 export function rasterAtlas() {
   const out = new Uint8Array(ATLAS.width * ATLAS.height);
