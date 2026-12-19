@@ -10,7 +10,7 @@ import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
 import { pierSpots } from './railvalley.js';
 import { gridItems } from './spatialgrid.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
-import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
+import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, crossingHasBoom, crossingHasLight, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
 import { WATER_Y } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { addStaticCollider } from './breakables.js';
@@ -581,6 +581,9 @@ function buildCrossings() {
       group.add(panel);
       for (const sign of r.oneway ? [1] : [1, -1]) {
         const a = buildApproach(r, sign);
+        // #1460: een overweg zonder bomen of zonder lichten (OSM crossing:barrier=no, crossing:light=no) toont ze niet
+        a.noBoom = !crossingHasBoom(r);
+        a.noLight = !crossingHasLight(r);
         group.add(a.root);
         parts.push(a);
       }
@@ -611,10 +614,10 @@ function updateCrossings(px, py, night) {
     if (!near) continue;
     const phase = c.warn ? Math.floor(c.flash * 1.9) % 2 : -1;
     const ease = c.boom * c.boom * (3 - 2 * c.boom);
-    view.parts.forEach((p, i) => { p.pivot.visible = !(c.snapped && c.snapped[i]); });
+    view.parts.forEach((p, i) => { p.pivot.visible = !p.noBoom && !(c.snapped && c.snapped[i]); });
     for (const p of view.parts) {
-      p.lamps[0].material = phase === 0 ? LAMP_ON : LAMP_OFF;
-      p.lamps[1].material = phase === 1 ? LAMP_ON : LAMP_OFF;
+      p.lamps[0].material = phase === 0 && !p.noLight ? LAMP_ON : LAMP_OFF;
+      p.lamps[1].material = phase === 1 && !p.noLight ? LAMP_ON : LAMP_OFF;
       p.pivot.rotation.z = 1.45 * (1 - ease);
     }
   }

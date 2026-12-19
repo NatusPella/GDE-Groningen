@@ -11,6 +11,7 @@
 //
 // De elementen zijn die van de packcaches ({ type, id, tags, g: [[lat, lon]] } voor wegen, lat/lon voor knopen),
 // zonder knoop-id's: een knoop is een punt in het wereldraam (op de cm).
+import { levelCrossingKind } from '../../game/js/roadrules.js';
 import { wgsToWorld, legacyToWorld } from '../../game/js/rdnew.js';
 
 const STATION_NAMES = { Groningen: 'Groningen Hoofdstation' };
@@ -320,7 +321,12 @@ export function cityRail({ elements, roads, bounds, project = wgsToWorld }) {
   }
 
   // overwegen
-  const lcNodes = elements.filter((e) => e.type === 'node' && (e.tags || {}).railway === 'level_crossing' && e.lat !== undefined).map((e) => project(e.lat, e.lon));
+  // (#1460: elk punt houdt de soort van zijn knoop: crossing:barrier/light/bell, roadrules.js levelCrossingKind)
+  const lcNodes = elements.filter((e) => e.type === 'node' && (e.tags || {}).railway === 'level_crossing' && e.lat !== undefined).map((e) => {
+    const p = project(e.lat, e.lon);
+    p.kind = levelCrossingKind(e.tags);
+    return p;
+  });
   const groups = [];
   for (const p of lcNodes) {
     const g = groups.find((q) => hyp(q.cx - p[0], q.cy - p[1]) < 18);
@@ -355,12 +361,19 @@ export function cityRail({ elements, roads, bounds, project = wgsToWorld }) {
       const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
       const ux = Math.cos(ang), uy = Math.sin(ang), ox = hits[0][0], oy = hits[0][1];
       const ts = hits.map((h) => (h[0] - ox) * ux + (h[1] - oy) * uy);
-      roadsOut.push({
+      const entry = {
         x: r2(ox), y: r2(oy), angle: Math.round(ang * 1e4) / 1e4,
         t0: r2(Math.min(...ts)), t1: r2(Math.max(...ts)),
         width: road.width === undefined ? 6 : road.width, cat: road.cat, name: road.name === undefined ? null : road.name,
         oneway: !!road.oneway,
-      });
+      };
+      // de soort van de knoop die het dichtst bij deze weg ligt (alleen wat OSM zegt; zonder tags beslist railway.js per weg)
+      let kn = null, kd = Infinity;
+      for (const p of g.pts) { const d = hyp(p[0] - ox, p[1] - oy); if (d < kd && p.kind) { kd = d; kn = p.kind; } }
+      if (kn && kn.barrier) entry.barrier = kn.barrier;
+      if (kn && kn.light !== null) entry.light = kn.light;
+      if (kn && kn.bell !== null) entry.bell = kn.bell;
+      roadsOut.push(entry);
     }
     if (!roadsOut.length) continue;
     let s0 = null, bd = Infinity;

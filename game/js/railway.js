@@ -204,8 +204,13 @@ export function getRoutes() { return routes; }
 export function getLevelCrossings() { return crossings; }
 // Overwegen naar de Nederlandse praktijk: op een weg met twee rijrichtingen staat ook aan de overkant een paar lichten (voor de
 // tegenliggers); op een drukke weg (major) sluiten volledige bomen beide rijstroken af.
+// #1460: waar OSM de soort kent (crossing:barrier full/half/no, crossing:light, crossing:bell; stad_spoor.mjs, roadrules.js
+// levelCrossingKind) wint die: volle bomen, halve bomen of geen bomen (alleen lichten, of alleen het andreaskruis).
 export const crossingLeftUnit = (r) => !r.oneway && (r.cat === 'major' || r.cat === 'normal') && r.width >= 6;
-export const crossingFullBarrier = (r) => crossingLeftUnit(r) && r.cat === 'major';
+export const crossingFullBarrier = (r) => (r.barrier ? r.barrier === 'full' && !r.oneway : crossingLeftUnit(r) && r.cat === 'major');
+export const crossingHasBoom = (r) => r.barrier !== 'no';
+export const crossingHasLight = (r) => r.light !== false;
+export const crossingHasBell = (c) => !c.roads.length || c.roads.some((r) => r.bell !== false);
 
 // De blokseinen van de route van deze trein (#492): de baanvakken tussen de seinen, de punten
 // waarop de bezetting getoetst wordt en de andere treinen die een vak kunnen bezetten. De
@@ -958,7 +963,7 @@ function stapOverwegen(dt, world) {
       if (c.bellT <= 0) {
         c.bellT = BELL_INTERVAL;
         const p = hoofdspeler(world);
-        if (Math.hypot(p.x - c.x, p.y - c.y) < 130) audio(world, { kind: 'crossing_bell', x: c.x, y: c.y });
+        if (Math.hypot(p.x - c.x, p.y - c.y) < 130 && crossingHasBell(c)) audio(world, { kind: 'crossing_bell', x: c.x, y: c.y });
       }
     } else {
       c.boom = Math.max(0, c.boom - dt / BOOM_UP_S);
@@ -1165,7 +1170,7 @@ function boomsOf(c) {
       const len = (r.oneway || small ? r.width : half) + 0.3;
       const px = r.x + r.ux * tEdge + rx * (half + 0.55) + ux * 0.3;
       const py = r.y + r.uy * tEdge + ry * (half + 0.55) + uy * 0.3;
-      c._booms.push({ c, i: c._booms.length, ax: px - rx * 0.1, ay: py - ry * 0.1, bx: px - rx * (len + 0.1), by: py - ry * (len + 0.1) });
+      c._booms.push({ c, i: c._booms.length, ax: px - rx * 0.1, ay: py - ry * 0.1, bx: px - rx * (len + 0.1), by: py - ry * (len + 0.1), none: !crossingHasBoom(r) });
     }
   }
   // de linker bomen van de volledige overwegbomen komen erachter aan, in dezelfde volgorde als railway3d ze bouwt
@@ -1190,7 +1195,7 @@ export function loweredBoomsNear(x, y, r = 30) {
   const out = [];
   for (const c of crossings) {
     if (c.boom < 0.6 || Math.abs(c.x - x) > r + 15 || Math.abs(c.y - y) > r + 15) continue;
-    for (const b of boomsOf(c)) if (!(c.snapped && c.snapped[b.i])) out.push(b);
+    for (const b of boomsOf(c)) if (!b.none && !(c.snapped && c.snapped[b.i])) out.push(b); // (een overweg zonder bomen houdt niemand tegen)
   }
   return out;
 }
