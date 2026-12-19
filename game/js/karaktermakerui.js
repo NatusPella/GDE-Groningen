@@ -1,11 +1,12 @@
 // Karaktermaker (19-12): het beginscherm van een nieuw spel. Een rustige kaart in de stijl van de moeilijkheidskaart (DS3: .os-kaart, .dk-rij,
 // toets en controller kiezen, geen muis nodig): links Tammo en Tessa naast elkaar in 3D (de echte figuurbouwer, createSharedPreview), rechts de keuzes.
-// Pijl omhoog en omlaag kiezen een rij, links en rechts wisselen de waarde (ook met de controller), Enter bevestigt een knop, Escape slaat over (standaard).
+// De pijltoetsen kiezen een rij en wisselen de waarde (ook met de controller), Enter bevestigt een knop, Escape slaat over (standaard).
 // De regels staan in karaktermaker.js (puur, getest); dit bestand tekent alleen. Een testrun slaat de kaart over (startscreen.js).
 // Samen spelen: de keuze is lokaal; wat anderen zien gaat later als korte code mee (coopnet.js). Niets hiervan gaat over het net tijdens het kiezen.
 import { escapeHtml as esc } from './htmlescape.js';
 import { trapTabInCard } from './listnav.js';
 import { icoon } from './icons.js';
+import { keyTextHtml } from './keycap.js';
 import { openMaker, rijenVoor, stapRij, willekeurig, standaard, voorbeeld, zetWachtend, DRAAI_STAPPEN } from './karaktermaker.js';
 import { defaultUiterlijk, CHAR_NAAM } from './uiterlijk.js';
 
@@ -13,7 +14,7 @@ export const MAKER_TEKST = {
   eyebrow: 'Voor je begint', titel: 'Hoe zien Tammo en Tessa eruit?',
   uitleg: 'Kies hun uiterlijk. Je kunt ook niets kiezen: dan blijven ze zoals ze zijn. Kleding en haar wissel je later thuis in de kast of in de winkel.',
   willekeurig: 'Willekeurig', standaard: 'Standaard', overslaan: 'Overslaan', klaar: 'Klaar',
-  hulp: ['Omhoog en omlaag: kiezen', 'Links en rechts: veranderen', 'Enter: bevestigen', 'Escape: overslaan'],
+  hulp: ['{ARROWS} kiezen en wijzigen', '{ESC} overslaan'],
 };
 const STIJL_ID = 'km-stijl';
 const CSS = `.km-kaart{width:min(1040px,100%)}.km-binnen{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.2fr);gap:18px;align-items:start}
@@ -22,7 +23,7 @@ const CSS = `.km-kaart{width:min(1040px,100%)}.km-binnen{display:grid;grid-templ
 .km-rijen{display:flex;flex-direction:column;gap:6px;max-height:min(56vh,480px);overflow-y:auto;padding:2px 4px 6px 2px}.km-knoppen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 @media (max-width:760px){.km-binnen{grid-template-columns:1fr}.km-fig canvas{height:30vh}}`;
 
-const helpHtml = (l) => `<p class="sk-hulp">${l.map((h) => `<span>${esc(h)}</span>`).join('')}</p>`;
+const helpHtml = (l) => `<p class="sk-hulp">${l.map((h) => `<span>${keyTextHtml(esc(h))}</span>`).join('')}</p>`;
 export function kaartHtml(st, rijen) {
   const rij = (r, i) => `<button type="button" class="dk-rij" data-i="${i}" data-rij="${esc(String(r.id))}">
       <span class="dk-rij-naam">${esc(r.label)}</span>

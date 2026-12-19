@@ -9,6 +9,8 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Je kiest nu het uiterlijk van Tammo en Tessa aan het begin van een nieuw spel: bouw, lengte, huid, haar, ogen en baard, voor allebei alles te kiezen. Kleding en haar wissel je in de kast en de winkel; de kast heeft acht plekken voor eigen outfits. In Samen spelen zie je elkaars uiterlijk.
+
 - De basis van elk figuur is nu onderkleding en alle kleding is een eigen laag: een man draagt een gewone boxer, een vrouw een onderbroek en sport-bh, en kinderen zijn altijd gekleed in een T-shirt en korte broek. Jassen, truien, hemden, vesten, schorten, broeken, rokken, schoenen, laarzen, hoeden, helmen, sjaals, tassen, brillen en handschoenen hebben echt volume (kragen, revers, zakken, panden, zolen, randen) en bewegen mee met elleboog en knie. Elke look, elke rol en elke voorbijganger blijft volledig gekleed.
 - Kleding heeft meer detail en is herkenbaar: een groen-wit gestreept supportershirt van De Stadjers met wapen, muts, sjaal en vlag; een politie-uitrusting (lichtblauw zomeroverhemd, donker vest met brede reflecterende band, riem met radio, zwarte broek) die als verkleedset een nepuniform is waar passanten op reageren; brandweer, ambulance, gemeentewerk, bouwvakker, schipper, loonwerker, horeca, toerist, wielrenner en bandshirt. Op 30 tot 50 meter blijven de grote kleurblokken zichtbaar. Rond een wedstrijd lopen supporters in groen-wit rond het stadion. Alles staat in de kledingwinkel met een prijskaartje.
 

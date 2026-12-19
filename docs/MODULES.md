@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2335 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2340 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -335,9 +335,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | clocktext.js | 11 | The in-game clock as hh:mm (world.dayNight.hour); a leaf so the phone, the contacts and the pause menu need not import hud_panel.js for it (import cycle, #108). |
 | clothing.js | 814 | Kleding (epic Kleding, 21-11): de logica. |
 | clothingdata.js | 506 | Kleding (epic Kleding, 21-11): de gegevens. |
-| clothinghair.js | 103 | Haar (de kapper) in het kledingsysteem: de gegevens. |
+| clothinghair.js | 108 | Haar (de kapper) in het kledingsysteem: de gegevens. |
 | clothingkit.js | 170 | Voetbalkleding (22-11, docs/VOETBALKLEDING-22-11.md): de niveau-tabel en het bouwen van een tenue uit gewone kledingstukken. |
-| clothingpanel.js | 368 | Kleding (epic Kleding, 21-11): de menu's van de kledingwinkel en de kast, in de vorm van shopui.js (secties met items). |
+| clothingpanel.js | 370 | Kleding (epic Kleding, 21-11): de menu's van de kledingwinkel en de kast, in de vorm van shopui.js (secties met items). |
 | clothingpreview.js | 328 | The preview of ONE piece of clothing (owner 22-11: "I expect a preview of the piece itself per item, not of Tammo"). |
 | clothingsfx.js | 31 | De geluiden van kleding (epic Kleding, ronde 4): kleding ritselt bij aan- en uittrekken, een rits bij een jas, het gordijn van het pashokje. |
 | cloud3d.js | 87 | Wolken aan de hemel (#194, #195): een laag lage-poly wolkjes die met de camera meeloopt en langzaam rondtrekt. |
@@ -406,18 +406,18 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 303 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2929 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2932 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
-| coopplayers.js | 267 | Samen spelen (#95): N spelers. |
+| coopplayers.js | 269 | Samen spelen (#95): N spelers. |
 | cooppvp.js | 117 | Samen spelen (#447): de passieve stand en spelers tegen elkaar (PvP), naar het voorbeeld van een passive mode. |
 | cooproles.js | 239 | Coöp fase 2 (#95): verhaal en cutscenes met twee spelers. |
 | coopruim.js | 16 | Samen spelen (#95): opruimen van wat een gast in de scene zette. |
 | coopsave.js | 127 | Samen spelen (#95): wat een sessie onthoudt. |
 | coopscene.js | 182 | Samen spelen (#95): wat de host op het scherm heeft (een filmpje, de regel die iemand zegt, een keuze in een gesprek) en hoe een gast dat meekijkt. |
 | coopsolo.js | 37 | Alleen spelen is sinds #554 een sessie van één: dezelfde gastheer-sessie als Samen spelen, maar met ruimte voor alleen de speler zelf (#553, besluit van de e... |
-| coopspeler.js | 126 | Samen spelen (#434): wat een speler laat zien behalve zijn plek. |
+| coopspeler.js | 135 | Samen spelen (#434): wat een speler laat zien behalve zijn plek. |
 | coopspelers.js | 112 | Samen spelen (#95, #377): de lijst met spelers. |
 | coopspelersui.js | 429 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
 | coopstate.js | 144 | Coöp fase 1 (#95): spelerstoestand voor twee spelers. |
@@ -932,6 +932,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kapotrichting.js | 46 | Samen spelen: hoe een prop kapotging, niet alleen dát (golf5-h1). |
 | kapperkeuze.js | 43 | De kapper aan de stoel (epic Autotuning ronde 4, #1155): een dunne adapter tussen het kapsel-menu (shops.js hairSections) en de kapsels van het kledingsystee... |
 | karakterbonus.js | 249 | Karakterbonus (#1005, #981): wat een speelbaar personage extra kan. |
+| karakterkast.js | 38 | Karaktermaker (19-12): het haar in de kast, in de vorm van de menu's van clothingpanel.js (secties met items). |
+| karaktermaker.js | 227 | Karaktermaker (19-12): de stappen van de maker, in drie standen met dezelfde gegevens: 'begin' (het begin van het spel: lichaam, huid, haar, gezicht en start... |
+| karaktermakerui.js | 149 | Karaktermaker (19-12): het beginscherm van een nieuw spel. |
 | kartbaan.js | 939 | - |
 | kartbaandata.js | 84 | The real kart track of Ulrum (issue #176): OpenStreetMap way 474012393 ("Kartbaan Ulrum", highway=raceway, sport=karting), the ring of its vertices as [lat, ... |
 | kartbaanspoor.js | 14 | The track of Karten in Ulrum in the game's own frame (pure, no THREE): kartbaan.js draws and drives on it, and multiplayerwedstrijd.js (an online race, #443)... |
@@ -1158,7 +1161,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerdressing.js | 49 | Samen spelen (G46, #1499): de stadsdressing van wie het spel opende bij een gast. |
 | multiplayerdrivebuttons.js | 75 | Samen spelen: the buttons of a guest who drives (golf4-g1, audit 3 B1). |
 | multiplayerfeel.js | 169 | Game feel per player in Samen spelen (13-12). |
-| multiplayerfigure.js | 121 | Samen spelen (G48, besluit eigenaar 11-12): every player picks his own figure: Tammo, Tessa or his own figure (the online avatar of #455: name, colour and cl... |
+| multiplayerfigure.js | 122 | Samen spelen (G48, besluit eigenaar 11-12): every player picks his own figure: Tammo, Tessa or his own figure (the online avatar of #455: name, colour and cl... |
 | multiplayergelijken.js | 114 | Samen spelen als gelijken (#1690, vervolg op #1638): de Moi-toets, reizen naar een gekozen speler en de contextping. |
 | multiplayergoal.js | 104 | Samen spelen (#1159): een navigatiedoel (waypoint) delen. |
 | multiplayerhostwisselui.js | 151 | Samen spelen (#439): het spel overdragen, het deel dat je ziet en de echte route. |
@@ -1337,6 +1340,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | perrons.js | 174 | Perrons (#436): een perron is een vlakke, loopbare vloer op de hoogte van de spoorvloer plus 1,02 m (bovenkant rail 0,26 m boven het ballastbed, perron 0,76 ... |
 | perrons3d.js | 193 | De perrons en trappen van map.perrons (perrons.js, #436) als beeld: een vloer met een stoeprand en een gemetselde zijkant tot op de grond, een trap (treden, ... |
 | personagedossier.js | 114 | Het dossier van Verhaal > Personages als markup (personages-ui 22-11): een vaste kop (portret, naam, rol, status), korte feiten met een icoon, "Samen in" als... |
+| personlod.js | 148 | Lichtere niveaus van een geklede figuur (docs/KLEDING-BASISMODEL.md sectie 9, besluit eigenaar 19-12: vier LOD-niveaus). |
 | petfollow.js | 58 | Hoe een huisdier je volgt (besluit V10, #1463): puur, zonder THREE of DOM (scripts/pets_test.mjs). |
 | pets.js | 134 | Je huisdieren in de wereld (besluit V10 van de kwaliteitsronde 0.70, #1463): een kat of hond uit de dierenhoek van de Avondwinkel loopt met je mee. |
 | pg_bruggenrace.js | 412 | AAA bijbanen (PG-bruggen): publiek langs de kade bij de start en de laatste brug, een startsein, een sting bij elke brug en een waarschuwing in de laatste mi... |
@@ -1682,7 +1686,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | shopids.js | 35 | Stabiele winkel-ids (#1184): tot nu telt shops.js nameBranches de winkels per type op in de volgorde van plaatsing (`type-0`, `type-1`, ...). |
 | shoplist.js | 215 | Pure list model of the shop screen (issue #170), no DOM and no world: which icon an item gets, its status chip ("kan ik kopen" / "heb ik al" / "te duur" ...)... |
 | shopmodels3d.js | 266 | Small procedural shop products for the shop preview (shopui.js via vehiclepreview.js): snacks, drinks, papers, lottery tickets, the stamp card, EIKEA vests a... |
-| shops.js | 2915 | - |
+| shops.js | 2923 | - |
 | shopsign.js | 62 | Het uithangbord van een winkel (issue #156), de pure kant: waar het bord op de gevel komt, welke tekst en welke kleuren. |
 | shopsigncanvas.js | 30 | The canvas of a shop sign (shopsigns3d.js hangs it on the facade; the QA pages draw it alone). |
 | shopsigns3d.js | 84 | De naam van de winkel op de gevel (issue #156, 3D-kant): voor panden binnen bereik met een echte winkel erin (b.shopFront.name, gezet door models3d_buildings... |
@@ -1849,7 +1853,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | startkaart.js | 326 | Eén standaard startkaart voor alle activiteiten (#678): doel, medaille-eisen, beloning, samen-status en je record. |
 | startlock.js | 15 | Het gezamenlijke aftellen van een wedstrijd houdt alleen de wagens van de deelnemers stil (audit-samenspelen K4). |
 | startschermen.js | 46 | De keuzeschermen bij de start, als data (#1595 punt 12, #1615): hoogstens twee in plaats van vier. |
-| startscreen.js | 1088 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
+| startscreen.js | 1097 | trailer.js (2500 lines) is only loaded when a trailer or benchmark really runs |
 | startwoning.js | 93 | De startwoning (#1409): in het begin kiest de speler welk appartement Tammo en Tessa huren. |
 | startwoningui.js | 69 | De kaart "Waar wonen jullie?" bij een nieuw spel (#1409): vier appartementen in Paddepoel (startwoning.js is de regel). |
 | statemachine.js | 140 | A small table-driven state machine (audit state machines 13-12, docs/STATEMACHINE-FIXES-13-12.md). |
@@ -2065,6 +2069,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | u40_kennismaking_data.js | 153 | De kennismaking (H1 tot en met H3) krijgt speelbare inhoud erbij (29-11, de 40-uurbrief): gewone dagen met echte klusjes en verkenning. |
 | ufo3d.js | 80 | De schotel en de straal (#333). |
 | uiscale.js | 72 | HUD scale. |
+| uiterlijk.js | 329 | Karaktermaker (19-12): het uiterlijk van Tammo en Tessa als gegevens. |
 | uitjepaneel.js | 115 | #633: één presentatie voor de uitjes die geen eigen paneel hadden (snackketen, veilige huizen, evenementen; het reuzenrad gebruikt hetzelfde bord als de kerm... |
 | uitjescene.js | 48 | #720: één standaard voor activiteitenscènes. |
 | uitleg.js | 126 | Uitleg met iconen en animatie (#989): het dunne component .ds-uitleg (ds-components.css). |

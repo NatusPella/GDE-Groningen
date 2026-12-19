@@ -243,6 +243,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [KLEDING-CLIPPING-22-11.md](<KLEDING-CLIPPING-22-11.md>) | Kleding en clipping: waarom de pet van Tammo door zijn hoofd stak, de audit van 6.100 combinaties, de reparaties en de test. |
 | [VOETBALKLEDING-22-11.md](<VOETBALKLEDING-22-11.md>) | Voetbalkleding als echte kledingstukken: 25 stukken, de niveau-tabel van amateur tot topniveau, het clubtenue als tijdelijke override, promotie en degradatie, Samen spelen en de tests. |
 | [KLEDING-PREVIEW-22-11.md](<KLEDING-PREVIEW-22-11.md>) | Kledingvoorbeelden: elk stuk los (op een neutrale etalagevorm), een set als rek, het kapsel op een neutrale kop; per plek wat de lijst toont en wat nog in beeld bekeken moet worden. |
+| [KARAKTERMAKER.md](<KARAKTERMAKER.md>) | De karaktermaker (19-12): het uiterlijk van Tammo en Tessa aan het begin, in de kast en in het pashokje; alles voor beide personages, de save, Samen spelen (`avatar.ui`) en wat nog niet getekend wordt. |
 | [KLEDING-BASISMODEL.md](<KLEDING-BASISMODEL.md>) | Het basismodel is onderkleding en alle kleding een eigen laag met volume (19-12): audit, driehoeken per figuur, animatietest, wat nog niet gedaan is. 3D-galerij: `docs/kleding-3d.html`. |
 | [MINIMAP-PIJLEN-21-11.md](<MINIMAP-PIJLEN-21-11.md>) | Pijlen op de minikaart naar het doel. |
 | [KAART-HEADING-21-11.md](<KAART-HEADING-21-11.md>) | Wie ben jij op de kaart: plek en kijkrichting per besturingsmodus (#1141). |
