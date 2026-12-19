@@ -30,6 +30,7 @@ import { getSettings } from './settings.js';
 import { newDriver, applyRealism, refuel, addFine, addDamage, damageSpeedFactor, crashCost, fatigue, inspect, BREAK_S, DRIVE_MAX_S } from './vrachtrijden.js';
 import { signLabel } from './vrachtnav.js';
 import { urgentie, etappeStand, etappeMelding, ritKaartje, rijtijdVan, insteekBeoordeling, moeMelding } from './freighthud.js'; // #1630, #1687
+import { toonRitkaartje, tikVrachtschermen, ruimVrachtschermen } from './vrachtschermen.js'; // #1687: het ritkaartje als scherm en de rand bij vermoeidheid
 import { sfxEvent } from './sfx/haken.js'; // #1687: de zucht bij vermoeidheid
 import { worldPlaceAt, worldPlaceNamed } from './worldplaces.js';
 import { vracht, takeChosen, takeTakeover } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank bewaren in de save (#1575)
@@ -148,6 +149,7 @@ function wegStap(dt, c) {
   if (em) c.msg(em, 4);
   const moe = moeMelding(d.moeTrede || 0, fatigue(d.driver)); // #1687: een zucht en een melding per trede van vermoeidheid
   d.moeTrede = moe.trede;
+  tikVrachtschermen(dt, fatigue(d.driver), world.time || 0); // #1687: de rand wordt donkerder naarmate je moeier wordt
   if (moe.tekst) { c.msg(moe.tekst, 4); sfxEvent(world, moe.geluid, v.x, v.y); }
   const placeXY = (name) => { const p = worldPlaceNamed(name); return p && Number.isFinite(p.x) ? { x: p.x, y: p.y } : null; };
   const out = roadStep(d.road, { dt, speed: v.speed, x: v.x, y: v.y, placeXY, own: !!c.ownVehicle });
@@ -299,6 +301,7 @@ export default {
     // de deadline van de opdracht telt voor het loon (te laat kost een deel); de klus zelf mislukt pas ruim daarna, met de verplichte pauzes erbij
     c.timeLeft = 120 + order.deadlineS * 1.7 + BREAK_S * (1 + Math.floor(order.deadlineS / DRIVE_MAX_S));
     c.msg(`Klus: ${order.what} naar ${contract.klant}${plan.real ? ` (${dest.name}, ${order.km} km)` : ''}${order.kind !== 'normal' ? `, ${KIND_NAMES[order.kind]}${order.label ? ` (${order.label})` : ''}` : ''}, ${order.tons} t, binnen ${Math.ceil(order.deadlineS / 60)} min, €${order.price}. Rij achteruit onder de oplegger.`, 5);
+    toonRitkaartje(ritKaartje(order)); // #1687: het kaartje staat een paar seconden in beeld (alleen bij wie de rit rijdt)
     const kaart = ritKaartje(order).rijen.find((r) => r.l === 'Etappes'); // #1687: een lange rit in etappes, met een pauze als grens
     if (kaart) c.msg(`Lange rit: ${kaart.n}. Op elke grens past een pauze.`, 4);
     if (isGastWereld(c.world)) c.msg(`Ritkosten €${kosten.totaal}: tol €${kosten.tol}, onderhoud €${kosten.onderhoud}; diesel tank je zelf bij een truckstop. Die kosten gaan niet van jouw geld af in deze rit; het loon van de rit komt per ronde binnen.`, 5.5);
@@ -495,6 +498,7 @@ export default {
   },
 
   stop(c) {
+    ruimVrachtschermen();
     if (c.world && c.world.vrachtJob) c.world.vrachtJob = null;
     if (c.vehicle && c.data.base) Object.assign(c.vehicle.model, c.data.base); // de eigen truck houdt zijn eigen prestaties (#492)
     clearTrailer(c);

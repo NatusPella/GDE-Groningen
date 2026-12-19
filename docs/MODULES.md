@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2246 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2247 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -669,7 +669,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | freeswap.js | 34 | Free swap (V5f, kwaliteitsronde 0.70): outside missions the player may switch between Tammo and Tessa with {B}, like the duo games the reference knows. |
 | freightchain.js | 137 | Goods that travel between careers (#1379): a farmer (or the snack van) sends goods, a ship or a truck carries them, another player receives them. |
 | freightdock.js | 142 | Laadplekken voor de oplegger (kwaliteitsronde 0.70, S11b, #1478): waar de oplegger klaarstaat, waar je hem achteruit tegen een laaddeur lost, en of hij een g... |
-| freighthud.js | 100 | Vracht: wat de rit al uitrekent, zichtbaar maken (#1630). |
+| freighthud.js | 111 | Vracht: wat de rit al uitrekent, zichtbaar maken (#1630). |
 | freightlive.js | 101 | Goods between careers in the running game (#1379): the glue between freightchain.js (pure) and the stores of this player. |
 | freightui.js | 54 | The screen of goods between careers (#1379): what a carrier sees (offers to take along, the chains, the hold), what a consignee answers and what a shipper of... |
 | funlines.js | 91 | What is said at the free-roam activities and on the car radio: carbid schieten (carbid.js), the botsautootjes on the kermis (kermis.js) and the Radio Proat t... |
@@ -1673,7 +1673,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejob_tjalke.js | 165 | Zijmissie "De rit naar Tjalke" (#411): één keer, van een café in de stad over de A7 naar het westen, met een paar biertjes op (world.drunk, drunk.js: een lic... |
 | sidejob_veer.js | 111 | Bijbaantje veerdienst (#192): de overtocht uit bijbaanregels.js op het Diepenring-water. |
 | sidejob_verhuizing.js | 438 | Bijbaantje: studentenverhuizing tijdens de KEI-week. |
-| sidejob_vracht.js | 505 | Bijbaantje: vrachtwagenchauffeur voor "Hunze Vrachtvervoer". |
+| sidejob_vracht.js | 509 | Bijbaantje: vrachtwagenchauffeur voor "Hunze Vrachtvervoer". |
 | sidejob_zeeschip.js | 139 | Zeeschip bij Lauwersoog en de Eemshaven (#438): de wereldkant van zeeschipvaart.js. |
 | sidejobbeats.js | 225 | AAA bijbanen, tweede ronde: een herkenbaar begin en eind (ritueel), een klant met een eigen praatje, en een reeks die je ziet groeien. |
 | sidejobfarm_rules.js | 338 | Bijbanen op het land (besluit eigenaar 11-12, punt 5): hooien, melken en fruit plukken als korte klussen op het platteland. |
@@ -2157,6 +2157,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vrachtrit.js | 88 | The glue of the truck career (#1570 to #1574): plan one run from the freight exchange (which order, where to), and the per-frame step of the road (tachograph... |
 | vrachtruimte.js | 426 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's (#847): de pure indeling in voertuigcoördinaten (x naar voren, y omhoog, z naar... |
 | vrachtruimte3d.js | 411 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's, zichtbaar door een open of losse (achter)deur of klep (#847). |
+| vrachtschermen.js | 72 | Vracht in beeld (#1687, #1630): het ritkaartje als scherm bij de start van een rit en een rand die donkerder wordt als de chauffeur moe is. |
 | vrachtstaat.js | 77 | The state of the truck career of this player (#1570 tot en met #1576): the fleet with its drivers, the tachograph and the tank, the order he picked at the fr... |
 | vrachtui.js | 133 | The three screens of the truck career (#1570 to #1576): Beurs (the freight exchange), Wagenpark (the fleet) and Konvooi, in the Loopbanen panel under the vak... |
 | vrijgezellen.js | 118 | Vrijgezellenfeestjes (#403): een gezellig groepje loopt door de uitgaansgebieden, één in bruidsachtige kleding en de rest gek verkleed in hetzelfde thema (ha... |

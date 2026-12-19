@@ -2621,6 +2621,10 @@
    "reden": "Golf 0.72 #1672: pure rangtabel van records met alleen de spelnaam (geen adres of ander veld); elke speler rekent dezelfde regel op de eigen en de ontvangen records, niets in de snapshot, geen hostrecht."
   },
   {
+   "glob": "vrachtschermen",
+   "reden": "Golf 0.72 #1687: het ritkaartje en de moeheidsrand op het eigen scherm van de chauffeur van de rit; per speler, alleen beeld, niets in de snapshot, geen hostrecht."
+  },
+  {
    "glob": "werkgids*",
    "reden": "Golf 0.72 #1633: gidslijn op het eigen scherm (meetkunde en een lint op de grond); per speler, alleen beeld van de eigen machine, niets in de snapshot, geen hostrecht."
   },
