@@ -1,5 +1,8 @@
 # Gebouwsoort en gevelstijl uit BAG en RCE (#1504)
 
+Vervolg (19-12): het gebouwprofiel, de echte daken uit de 3D BAG-dakvlakken en de dakkleur uit de luchtfoto staan in
+[GEBOUWEN-REALISME.md](GEBOUWEN-REALISME.md).
+
 Naslag bij [ADR 0070](../.specs-fire/standards/adr/0070-bag-gebruiksdoel-en-bouwjaar-bepalen-type-en-stijl.md). Alleen tijdens het bouwen van de wereld; het spel haalt niets op.
 
 ## Data

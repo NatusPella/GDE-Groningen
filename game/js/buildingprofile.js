@@ -247,14 +247,18 @@ function wallWeights(kind, style, region) {
   if (kind === 'boerderij') { w['baksteen-rood'] = (w['baksteen-rood'] || 0) + 0.25; w['pleister-wit'] = (w['pleister-wit'] || 0) + 0.1; }
   return w;
 }
+// De verdeling per stijl is gemeten op de luchtfoto (fetch_dakkleur.mjs, 19-12: 9.400 schuine daken in de 14 wijken van
+// gebouwtype_plekken.json, afgerond): Groningen heeft veel donkere, gesmoorde pannen, ook voor 1945. Agrarisch heeft te weinig metingen
+// (12) en is een schatting. Alleen de terugval: met de luchtfoto in de tegel (dk) geldt de gemeten kleur van het pand zelf.
 function roofWeights(kind, style) {
-  if (kind === 'boerderij' || (kind === 'schuur' && (style === 'historisch' || style === 'vooroorlogs'))) return { 'pannen-rood': 0.4, 'pannen-oranje': 0.15, 'blauw-geglazuurd': 0.15, 'pannen-antraciet': 0.15, riet: 0.05, groen: 0.1 };
+  if (kind === 'boerderij' || (kind === 'schuur' && (style === 'historisch' || style === 'vooroorlogs'))) return { 'pannen-rood': 0.3, 'pannen-antraciet': 0.25, grijs: 0.2, groen: 0.1, 'blauw-geglazuurd': 0.1, riet: 0.05 };
   switch (style) {
-    case 'historisch': return { 'pannen-rood': 0.45, 'pannen-oranje': 0.15, 'blauw-geglazuurd': 0.1, 'pannen-antraciet': 0.1, grijs: 0.1, 'pannen-bruin': 0.1 };
-    case 'vooroorlogs': return { 'pannen-rood': 0.5, 'pannen-oranje': 0.15, 'pannen-antraciet': 0.15, 'pannen-bruin': 0.1, 'blauw-geglazuurd': 0.1 };
-    case 'wederopbouw': return { 'pannen-rood': 0.45, 'pannen-antraciet': 0.3, 'pannen-bruin': 0.25 };
-    case 'jaren70': case 'systeembouw': return { 'pannen-bruin': 0.4, 'pannen-antraciet': 0.45, 'pannen-rood': 0.15 };
-    case 'nieuwbouw': return { 'pannen-antraciet': 0.6, 'pannen-rood': 0.2, 'pannen-bruin': 0.15, zonnepanelen: 0.05 };
+    case 'historisch': return { 'pannen-antraciet': 0.48, grijs: 0.17, 'pannen-bruin': 0.12, 'pannen-rood': 0.1, 'pannen-oranje': 0.08, zonnepanelen: 0.03, riet: 0.02 };
+    case 'vooroorlogs': return { 'pannen-antraciet': 0.49, grijs: 0.2, 'pannen-rood': 0.11, 'pannen-oranje': 0.1, 'pannen-bruin': 0.06, zonnepanelen: 0.02, riet: 0.02 };
+    case 'wederopbouw': return { 'pannen-antraciet': 0.5, grijs: 0.34, 'pannen-rood': 0.06, 'pannen-oranje': 0.03, 'pannen-bruin': 0.02, zonnepanelen: 0.03, riet: 0.02 };
+    case 'systeembouw': return { grijs: 0.6, 'pannen-antraciet': 0.32, 'pannen-bruin': 0.04, zonnepanelen: 0.02, 'pannen-oranje': 0.02 };
+    case 'jaren70': return { 'pannen-antraciet': 0.54, grijs: 0.28, zonnepanelen: 0.06, 'pannen-rood': 0.05, 'pannen-bruin': 0.03, 'pannen-oranje': 0.02, riet: 0.02 };
+    case 'nieuwbouw': return { 'pannen-antraciet': 0.45, grijs: 0.28, zonnepanelen: 0.09, 'pannen-rood': 0.07, 'pannen-bruin': 0.04, 'pannen-oranje': 0.04, riet: 0.02, groen: 0.01 };
     default: return null;
   }
 }

@@ -60,6 +60,17 @@ officiële tegeldownloads (`scripts/world/fetch_3dbag.py`), samengevat in
 tegels. De 3DBAG is zelf gemaakt uit de BAG (Kadaster, publiek domein) en de
 AHN (CC0).
 
+Sinds #1504 ook de dakvlakken van LoD 2.2 (`lod22_2d`: `b3_azimut`, `b3_hellingshoek`, `b3_h_min`, `b3_h_max`, en
+`b3_h_nok`, `b3_n_nok` uit de pandtabel), samengevat per pand tot dakvorm, goot, nok en nokrichting
+(`scripts/world/fetch_3dbag_dak.py` naar `data/world/3dbag_dak.json.gz`; geen geometrie).
+
+## Dakkleur — luchtfoto (Beeldmateriaal Nederland, PDOK)
+
+De dakkleur per pand komt uit de open luchtfoto van Beeldmateriaal Nederland via PDOK (WMS `luchtfotorgb`, laag
+`Actueel_orthoHR`), onder [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl). Alleen tijdens de
+ontwikkeling opgehaald (`scripts/world/fetch_dakkleur.mjs`); de beelden blijven buiten de repo. In de repo staat per
+dak alleen een kleurklasse en een mediane kleur (`data/world/dakkleur.json.gz`), zonder adres of ander kenmerk.
+
 ## Soort en bouwjaar van gebouwen, rijksmonumenten — Kadaster (BAG) en RCE (PDOK)
 
 Het soort gebouw (woning, flat, winkel, kantoor, industrie, school, zorg) en de gevelstijl volgen de bouwperiode:
