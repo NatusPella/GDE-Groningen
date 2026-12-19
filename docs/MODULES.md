@@ -1291,14 +1291,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | parcelindex.js | 151 | Perceel- en pandindex voor Bezit (epic #1095, #1096): leest bezit-percelen.json en bezit-panden.json (gebouwd door scripts/world/bezit_index.mjs bij het bouw... |
 | parceloutline.js | 116 | De randen van je percelen op de minikaart en de grote kaart (percelen-29-11, melding eigenaar: "Op de mini-map zie je de randen van je percelen niet"). |
 | parked3d.js | 293 | Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static meshes: every 64 m chunk bakes its cars into one geometry per material (a few draw ... |
-| parkedcars.js | 671 | Kerbside parking along residential streets: half a car length up on the stoep, clear of the traffic lane. |
+| parkedcars.js | 732 | Kerbside parking along residential streets: half a car length up on the stoep, clear of the traffic lane. |
 | parkedfade.js | 47 | Zachte intrede van geparkeerde auto's (#1423). |
 | parkedprebuild.js | 39 | Geparkeerde auto's voorbouwen in idle-tijd (#1534). |
 | parkedsyncguard.js | 16 | Idle-guard voor syncParkedLayer (#1590): staat de speler stil, is de lijst slapende auto's even groot en staat er niets te bakken, dan hoeft de lus over alle... |
-| parkeerbeleid.js | 106 | Parkeerbeleid van de gemeente Groningen in het spel (docs/ECHTE-DATA-PARKEREN.md). |
-| parkeerbezetting.js | 168 | Hoe vol de parkeerplekken staan (docs/ECHTE-DATA-PARKEREN.md). |
+| parkeerbeleid.js | 111 | Parkeerbeleid van de gemeente Groningen in het spel (docs/ECHTE-DATA-PARKEREN.md). |
+| parkeerbezetting.js | 196 | Hoe vol de parkeerplekken staan (docs/ECHTE-DATA-PARKEREN.md). |
 | parkeerbon.js | 95 | The yellow note under the wiper (golf4-g1, audit voertuigen B10). |
-| parkeerdata.js | 183 | De parkeerdata van het spel (docs/ECHTE-DATA-PARKEREN.md): twee databestanden die scripts/world/build_parkeren.mjs maakt, data/parkeren_groningen.json.gz par... |
+| parkeerdata.js | 193 | De parkeerdata van het spel (docs/ECHTE-DATA-PARKEREN.md): twee databestanden die scripts/world/build_parkeren.mjs maakt, data/parkeren_groningen.json.gz par... |
 | parkeergarage.js | 599 | Parkeergarages (#418): ondergrondse garages op de plekken waar ze in de kaart staan (het Forum, de Ossenmarkt), met een poort op straat. |
 | parkeerpaal.js | 78 | De Parkeerpaal (verzonnen merk; docs/ECHTE-DATA-PARKEREN.md): bij elke parkeerautomaat van de gemeente Groningen koop je met E tijd voor je eigen auto in de ... |
 | parkinglots.js | 192 | Parking at the real places (facilities.js): the bays of every mapped parking lot (amenity=parking surface areas, street-side bays) laid out in rows on its re... |
@@ -1922,7 +1922,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streetactionlive.js | 44 | Straatscènes aanraakbaar (#1681): E bij de rolfiguur van een straatscène doet de handeling (streetaction.js), geeft een tikje op je naam (reputationlive.js r... |
 | streetbarks.js | 57 | What passers-by and police on foot say out loud, with enough variety that a long session doesn't hear the same line every minute (kwaliteitsronde 0.70, audio... |
 | streetclutter.js | 1293 | Groningen street clutter for cityprops' per-cell meshes: bikes against facades and bridge railings, kliko's, underground waste containers, bollards, planters... |
-| streetdetail.js | 571 | Straatdetail (28-11, #1353): de detaillaag voor wijken en dorpen, een tegel tegelijk en deterministisch. |
+| streetdetail.js | 580 | Straatdetail (28-11, #1353): de detaillaag voor wijken en dorpen, een tegel tegelijk en deterministisch. |
 | streetdetailprops3d.js | 416 | Straatdetail (28-11, #1353): de bouwers van de kleine props die wijken en dorpen levend maken: kliko's, fietsen, tuinhekjes, schuttingen, tuinpaden, plantenb... |
 | streeteventlive.js | 345 | Straatgebeurtenissen in de wereld (#1316): de regels staan in streetevents.js (puur), dit zet ze neer. |
 | streetevents.js | 361 | Straatgebeurtenissen (#1316, epic Levende stad): kleine, korte scènes die af en toe ergens in de stad opduiken en weer verdwijnen als je wegrijdt. |
