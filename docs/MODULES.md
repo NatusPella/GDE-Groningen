@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2322 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -89,7 +89,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | autoslot.js | 52 | A parked car is locked, and may have an alarm (golf4-g1, audit voertuigen B9). |
 | avatarlabel3d.js | 56 | Het naamlabel boven de figuur van een speler bij Samen spelen: een kaartje met de online-naam in zijn kleur. |
 | avondoverzicht.js | 99 | Samen spelen: het avondoverzicht (#1638). |
-| bakedao.js | 117 | Gebakken licht per tegel (#1319): een occlusieraster van de grond rond de gebouwen, in de wereldbouw uitgerekend en als BLOB 'ao1' in de tegel gezet. |
+| bakedao.js | 140 | Gebakken licht per tegel (#1319): een occlusieraster van de grond rond de gebouwen, in de wereldbouw uitgerekend en als BLOB 'ao1' in de tegel gezet. |
 | bakeround.js | 166 | De bakronde van akte 5 (M25 de oefenronde in Oma's keuken, M26 de drie rondes op de Grote Markt): Oma's recept is een volgorde. |
 | bales.js | 22 | #939: hooibalen zijn geen decor maar obstakels. |
 | balgevoel.js | 41 | Ball sports feel (golf 4): what a hit sounds and feels like, as pure rules (no three.js, no DOM; scripts/balgevoel_test.mjs). |
@@ -449,7 +449,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | countryside.js | 1408 | - |
 | countrysigns.js | 136 | Blue Dutch road signs for the Ommelanden: place-name boards at the village ends and direction blades (name, km, arrow) at junctions. |
 | countrywalls.js | 146 | Hedges and fences of the Ommeland fields as low walls: line segments with a height, registered per prop tile by countryside.js while the tile is loaded. |
-| credits.js | 123 | Third-party credits and the parody disclaimer, shown in the pause menu's Over section, the old start screen (QA/trailer) and after the ending. |
+| credits.js | 127 | Third-party credits and the parody disclaimer, shown in the pause menu's Over section, the old start screen (QA/trailer) and after the ending. |
 | creditsstats.js | 76 | De cijfers van de speler in de aftiteling (bijbel 28-11, deel 01 §4.8). |
 | crewroles.js | 70 | Roles tied to the screen and the vehicle (#1375, #1376, #1377): what a crew member may do, which seat he takes, what the Dienstkaart says to him, and what th... |
 | crime.js | 105 | Small offences build up "heat" before they cost a wanted star: one bump into a patrol car or one pedestrian knocked over out of sight of the police is forgiv... |
@@ -742,7 +742,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gpuherstel.js | 216 | Zacht herstel na een verloren WebGL-context (GPU-driver-reset, geheugendruk, GPU-proces dat herstart). |
 | gpuherstelinfo.js | 20 | Beeldherstel naast de technische info (gpudiag.js, Ctrl+Shift+G): hoe vaak de beeldcontext verloren ging, wanneer de wereld voor het laatst opnieuw is opgebo... |
 | graphgate.js | 19 | #804: wanneer mag de routegraaf opnieuw gebouwd worden? Puur, zodat de wachtregel (lagen eerst een seconde stil, cadans, bovengrens) testbaar is. |
-| grass.js | 1333 | Green areas: merged per-chunk lawn surfaces with a procedural world-space grass shader, translucent kerb/path wear strips along their borders, and instanced ... |
+| grass.js | 1334 | Green areas: merged per-chunk lawn surfaces with a procedural world-space grass shader, translucent kerb/path wear strips along their borders, and instanced ... |
 | greenery.js | 250 | Trees and green at their real place (docs/PROVINCIE-PLAN.md 2.15): species, heights and crown shapes, the rules that pick a species where OSM names none, and... |
 | greenwater.js | 277 | Water altijd boven groen (#918) en verharding boven groen (#883): de driehoeken van een groenvlak die in water of op de verharding liggen gaan eruit, zodat g... |
 | grenzen.js | 91 | De echte grenzen van de provincie Groningen (#414): het compacte game/grenzen.json lezen en punt-in-polygoon doen. |
@@ -750,6 +750,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | groepsbonus.js | 42 | 1+1=3 (#492): met meer spelers levert een groep meer op, en elk lid krijgt daar zelf ook meer van. |
 | groepwarp.js | 91 | Samen spelen: als het spel de speler verplaatst (een warp in een missie, een reisscène van het verhaal, de terugkeer na een mislukte missie, de finale op de ... |
 | grotegarage.js | 40 | Het slotje wijst de weg (golf5-h3-racen): "Alleen bij een grote garage" noemt voortaan de dichtstbijzijnde garage van niveau 3 en hoe ver die is, en zet er (... |
+| groundcolor.js | 87 | Grondkleur per tegel uit de echte luchtfoto (#1168): per cel van 8 m de gemiddelde kleur van de grond (zonder gebouwen, wegen, water, schaduw en wolken) en e... |
 | groupclock.js | 56 | Samen spelen (#1710): de klok als groepen verschillende dingen willen. |
 | groupscene.js | 132 | Samen spelen (#1710): scenes, dialogen, pauzes en missie-entiteiten per groep. |
 | guestsave.js | 10 | #655: een gast met openstaande verdiensten waarvoor het schrijven mislukt (opslag vol/geblokkeerd) probeerde het elke frame opnieuw: elke 16 ms een readSlot ... |
@@ -1529,7 +1530,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadshards.js | 62 | Glas en spijkers op de weg (#41): een auto die total loss gaat laat een strooiveld glasscherven achter; rijd je erdoorheen, dan kan een band lek gaan (v.flat... |
 | roadsignrules.js | 166 | Waar welk verkeersbord staat, afgeleid uit de kaartdata (type, eenrichting, kruisingen, voetpaden): zuivere functies zonder scene, voor streetclutter.js (de ... |
 | roadstructures3d.js | 772 | Civil works under and beside the roads that are not at street level (see elevation.js): viaduct decks with piers and abutments, embankment slopes, retaining ... |
-| roadsurface.js | 1783 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
+| roadsurface.js | 1787 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
 | roadview.js | 27 | Welke wegen tekenen: alleen die binnen de detailring (DRAW_DIST). |
 | roeicoach.js | 67 | De coach op de fiets naast de roeiacht (#28): zodra een acht in de buurt vaart, fietst een coach over de weg langs de kant mee en kijkt waar de boot heen gaat. |
 | romancepace.js | 80 | Het tempo van de romantiek tussen Tammo en Tessa (29-11): elk moment dat meer is dan vriendschap staat hier als data met de vroegste stap waarop het mag (`va... |
@@ -1953,7 +1954,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | taxirank.js | 134 | Taxistandplaatsen in de wereld (G49, snelreizen): een paal met een geel TAXI-bord op elke echte standplaats (facilities.js, soort 'taxi'), een E-prompt en ee... |
 | taxistatus.js | 104 | De HUD-stand van de taxi-bijbaan (#985): puur, geen DOM en geen THREE (scripts/taxihud_test.mjs). |
 | terraceseats.js | 67 | Terrasstoelen als zitplek voor voorbijgangers (#1314): cityprops.js meldt de stoelen van de terrassen per cel aan, pedroutes.js laat een wandelaar die bij ho... |
-| terrain3d.js | 470 | Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000) + single-color MeshLambertMaterial that used to live in scene3d.js's init3D(). |
+| terrain3d.js | 489 | Replaces the old flat 2-triangle "fallback floor" PlaneGeometry(6000,6000) + single-color MeshLambertMaterial that used to live in scene3d.js's init3D(). |
 | terrainaudit.js | 188 | Height audit of the road net over the AHN terrain (#78), pure: the script scripts/world/terrain_streek_audit.mjs hands it roads and a sampler. |
 | terraincache.js | 225 | The baked terrain ground (a build artefact, scripts/world/bake_terrain.mjs). |
 | terrainlift.js | 43 | What stands on the relief rides up with it (#269, ?terrain). |
@@ -1984,7 +1985,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 23 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 982 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworld.js | 986 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |

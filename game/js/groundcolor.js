@@ -7,19 +7,16 @@
 import { AO_N } from './bakedao.js';
 
 export const GC_NAME = 'gk1';          // de naam van de BLOB in de tegel
-export const GC_VERSION = 1;
+const GC_VERSION = 1;
 export const GC_NONE = 255;            // cel zonder kleur (geen foto, een gebouw): het spel tekent daar zijn eigen grond
 export const GC_MAX_PALETTE = 32;      // kleuren per tegel (32 met de egalisatie: ~6 kB per tegel na de compressie, gemeten)
 // bovengrens van een BLOB (ruw, vóór de compressie van het pakket): versie, palet en één byte per cel; de test bewaakt hem
 export const GC_MAX_BYTES = 2 + GC_MAX_PALETTE * 4 + AO_N * AO_N;
 
-// Landbedekkingsklassen (de vierde byte van een paletkleur). Nummers liggen vast: ze staan in de tegels. De Nederlandse naam is
-// wat audits en docs tonen.
+// Landbedekkingsklassen (de vierde byte van een paletkleur). Nummers liggen vast: ze staan in de tegels. De Nederlandse namen
+// staan in scripts/world/grond_realisme_audit.mjs (CLASS_LABEL).
 export const GC_CLASS = Object.freeze({
   unknown: 0, arable: 1, grassland: 2, sand: 3, peat: 4, clay: 5, saltmarsh: 6, mudflat: 7, forest: 8, built: 9, water: 10, paved: 11,
-});
-export const GC_CLASS_LABEL = Object.freeze({
-  0: 'onbekend', 1: 'akker', 2: 'grasland', 3: 'zand', 4: 'veen', 5: 'klei', 6: 'kwelder', 7: 'wad', 8: 'bos', 9: 'bebouwd', 10: 'water', 11: 'verhard',
 });
 
 // palette: [[r, g, b, klasse], ...] (0..255), cells: Uint8Array(AO_N * AO_N) met een paletindex of GC_NONE. Rij b, kolom a: de cel op

@@ -17,12 +17,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import * as G from '../../game/js/gdt.js';
-import { GC_NAME, GC_CLASS, GC_CLASS_LABEL, GC_MAX_BYTES, decodeGroundColor, groundColorRgb } from '../../game/js/groundcolor.js';
+import { GC_NAME, GC_CLASS, GC_MAX_BYTES, decodeGroundColor, groundColorRgb } from '../../game/js/groundcolor.js';
 import { worldDir } from '../lib/worldlocator.mjs';
 import { hsv, deriveGroundColor } from './groundcolor_bake.mjs';
 import { aerialTile, aerialPath } from './aerialphoto.mjs';
 import { readBgt } from './bgt_fetch.mjs';
 
+const GC_CLASS_LABEL = Object.freeze({
+  0: 'onbekend', 1: 'akker', 2: 'grasland', 3: 'zand', 4: 'veen', 5: 'klei', 6: 'kwelder', 7: 'wad', 8: 'bos', 9: 'bebouwd', 10: 'water', 11: 'verhard',
+});
 export const COLOR_TOL = 14;           // RGB-afstand per klasse tussen palet en bron
 export const TILE_MAX_LEN = 420_000;   // B gecomprimeerd: de grootste stadstegel was 336 kB vóór de bak
 export const GROWTH_MAX = 0.5;         // de hele wereld groeit hooguit 50% (eigenaar: 'de game mag best iets groter worden')

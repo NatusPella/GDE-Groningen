@@ -10,6 +10,7 @@ Spec: [.specs-fire/standards/wereld.md](../.specs-fire/standards/wereld.md); lic
 | AHN (PDOK, Rijkswaterstaat) | maaiveld, dijken, wierden | CC0 | `fetch_ahn.py` | `data/cache/ahn`, `data/world/ahn` |
 | 3D BAG (TU Delft) | gebouwhoogtes en dakvormen | CC BY 4.0 | `fetch_3dbag.py` | `data/cache/3dbag-province` |
 | BAG (Kadaster, PDOK) | bouwjaar, gebruiksdoel | CC0 | `fetch_bag_pand.mjs` | `data/world/bag_pand.json.gz` |
+| BGT (PDOK, Kadaster en bronhouders) | verharding per weg (`roadsurface_bgt.mjs`); fietspadkilometers in de audit | CC0 | `bgt_fetch.mjs` | `data/cache/bgt` of `$GDE_BGT_DIR` |
 | **Luchtfoto RGB (PDOK, Beeldmateriaal Nederland)** | **grondkleur per cel van 8 m (`groundcolor.js`); dakkleur per pand (gebouwbouw)** | **CC BY 4.0** | **`aerialphoto.mjs`** | **`data/cache/luchtfoto` of `$GDE_AERIAL_DIR`** |
 
 ## Luchtfoto (#1168)
@@ -41,3 +42,12 @@ const dak = polygonMedianRgb(pand.pts, { inset: 0.5 });   // { rgb: [r, g, b], n
 Ophalen (alleen de coördinator of een agent met een eigen opdracht): `node scripts/world/aerialphoto.mjs --fetch --city` (58 tegels,
 ~20 s) of `--province` (~3.000 tegels, ~20 min bij 4 verzoeken tegelijk). Zonder `--fetch` geeft het script alleen het plan.
 De wereld wordt gevonden via `scripts/lib/worldlocator.mjs` (`GAME_WORLD` enzovoort).
+
+## BGT (#1168)
+
+- **Dienst:** `https://api.pdok.nl/lv/bgt/ogc/v1` (OGC API Features), lagen `wegdeel`, `ondersteunendwegdeel`, `waterdeel`; alleen
+  geldige objecten met een vaste peildatum (`datetime=2026-12-01T00:00:00Z`), 1000 per pagina, RD New.
+- **Licentie:** CC0 (publiek domein); vermelding uit beleefdheid in de aftiteling. Geen persoonsgegevens.
+- **Uittreksel:** per tegel `<dir>/<laag>/<sleutel>.json.gz` met alleen functie, fysiek voorkomen en de buitenring(en) op 0,1 m in het
+  wereldframe. Gemeten: ~10 MB GeoJSON per 1000 wegdelen (~24 s per pagina), het uittreksel ~0,5 MB per stadstegel; de 58 stadstegels
+  met drie lagen 16 MB.

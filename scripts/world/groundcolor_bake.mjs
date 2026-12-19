@@ -336,7 +336,8 @@ export async function bakeWorld(dir, { tiles = null, plan = false, city = false,
       for (const [key, t] of Object.entries(index.tiles).sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
         if (t.ov || t.in || key.startsWith('o') || (tiles && !tiles.has(key))) continue;
         out.tiles++;
-        const pf = aerialPath(key), hasPhoto = fs.existsSync(pf), hasBgt = fs.existsSync(bgtPath('wegdeel', key));
+        // een tegel zonder LAND (vlag 1) is zee: daar is geen grond om te kleuren (build_province.mjs)
+        const pf = aerialPath(key), hasPhoto = (t.flags & 1) !== 0 && fs.existsSync(pf), hasBgt = fs.existsSync(bgtPath('wegdeel', key));
         if (hasPhoto) out.withPhoto++;
         if (hasBgt) out.withBgt++;
         if (plan || (!hasPhoto && !hasBgt)) continue;
