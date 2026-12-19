@@ -127,7 +127,8 @@ Groen, blauw, zonnepanelen en riet worden als data bewaard maar op de dichtstbij
 (een eigen riet- of groene pan is een latere keuze voor de beeldsquad; het profiel heeft de klasse al).
 
 Gemeten (19-12): de 14 wijken van `scripts/world/gebouwtype_plekken.json`, 100 vakken, 15.568 daken (945 niet: half buiten een vak of te
-weinig pixels). De hele provincie: zie "Voor de coordinator".
+weinig pixels). De hele provincie (19-12, 6.542 vakken, 81 minuten, ca. 1 GB beelden in de cache): **353.010 daken gemeten**, 21.374
+niet (half buiten een vak of te weinig pixels).
 
 ## Gevelkleur en -materiaal
 
@@ -203,8 +204,8 @@ positieId.
   bovengrens): **67,6 MB naar 68,3 MB (+0,9 %)**, grootste tegel 336 kB naar 339 kB; decodeertijd van alle tegels in node 3,77 s naar
   3,89 s (+3 %). Geen verruiming van een grenswaarde nodig; de webversie groeit niet in het eerste-startpakket (alleen de streamende
   tegels worden iets groter). De ruimte die de eigenaar gaf (+30 tot +50 %) is dus niet gebruikt.
-- **Repo**: `data/world/3dbag_dak.json.gz` 3,75 MB; `data/world/dakkleur.json.gz` 0,18 MB voor de 14 wijken, naar schatting 4 tot 6 MB
-  voor de hele provincie (zeven getallen per dak).
+- **Repo**: `data/world/3dbag_dak.json.gz` 3,75 MB; `data/world/dakkleur.json.gz` 4,05 MB voor de hele provincie (353.010 daken, zeven
+  getallen per dak).
 
 ## Samen spelen
 
@@ -227,8 +228,8 @@ een bezit) gebruikt dezelfde positieId en `migreerId` voor oude volgorde-id's.
 2. **De audit op de nieuwe wereld**: `GAME_WORLD=<map> node scripts/world/gebouwrealisme_audit.mjs --grootte --json=data/cache/gebouwrealisme.json`
    (ca. 2 minuten; met `--grootte` ca. 4 minuten), dan `node scripts/world/gebouwrealisme_kleurplaat.mjs`. Verwacht: dakvorm "nu" gelijk
    aan "na" in de tabel hierboven; dakkleur "spel nu" gelijk aan "na".
-3. **De dakkleur van de hele provincie** staat al in `data/world/dakkleur.json.gz` als de agent hem heeft kunnen afmaken (zie de stand op
-   #1504); anders: `GAME_WORLD=<map> node scripts/world/fetch_dakkleur.mjs --province` (6.542 vakken, ca. 2 uur, ca. 1,5 GB beelden in
+3. **De dakkleur van de hele provincie** staat al in `data/world/dakkleur.json.gz` (19-12, 353.010 daken). Opnieuw (alleen bij een
+   nieuwe luchtfoto of andere voetafdrukken): `GAME_WORLD=<map> node scripts/world/fetch_dakkleur.mjs --province` (6.542 vakken, ca. 80 minuten, ca. 1 GB beelden in
    `data/cache/luchtfoto`; hervat vanzelf uit de cache, `--offline` rekent alleen uit de cache).
 4. **De dakvlakken verversen** (alleen bij een nieuwe 3D BAG-versie): `python scripts/world/fetch_3dbag_dak.py --province
    [--province-src <data/cache/province/province.json.gz>]` (436 tegels, ca. 20 minuten, per tegel 5 tot 35 MB even op schijf).
