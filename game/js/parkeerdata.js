@@ -180,3 +180,13 @@ export function fietsstallingNabij(x, y, r = 30) {
   }
   return best;
 }
+
+// De parkeerautomaten van de gemeente met het punt in de doos [x0, x1) x [y0, y1): voor de straatmeubilairlaag (streetdetail.js zet er een Parkeerpaal op).
+export function automatenIn(x0, y0, x1, y1) {
+  const out = [];
+  for (let cx = Math.floor(x0 / CEL); cx <= Math.floor((x1 - 1e-6) / CEL); cx++) for (let cy = Math.floor(y0 / CEL); cy <= Math.floor((y1 - 1e-6) / CEL); cy++) {
+    const a = automaatGrid.get(key(cx, cy));
+    if (a) for (const m of a) if (m.x >= x0 && m.x < x1 && m.y >= y0 && m.y < y1) out.push(m);
+  }
+  return out;
+}

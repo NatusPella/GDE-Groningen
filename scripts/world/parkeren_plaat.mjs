@@ -39,22 +39,40 @@ if (process.argv.includes('--tabel')) {
   }
   console.log(out);
 }
+// vaste SVG-weergaven: drie tijden van een uitsnede rond het midden van Paddepoel (voor wie geen scripts kan of wil draaien)
+const CX = -1667, CY = -1000, UW = 400, UH = 300;
+const TIJDEN = [['dinsdagnacht 03:00', 3, 2], ['dinsdagmiddag 14:00', 14, 2], ['zaterdagmiddag 14:00', 14, 6]];
+const GK = { betaald: '#6e8fb8', vergunning: '#9a7bb8', laad: '#58b878', deelauto: '#58b8b0', laden: '#d8b04a', invalide: '#4a7fd8', taxi: '#e0c850', arts: '#c85a5a', kiss: '#d88a4a', overig: '#8a8f96', oprit: '#a88a6a' };
+const STATISCH = TIJDEN.map(([naam, uur, dag]) => {
+  let el = '', bezet = 0, tot = 0;
+  for (const r of rows) {
+    const [x, y, a, len, wid, pid, k, g, h, streep, m] = r;
+    if (Math.abs(x - CX) > UW / 2 || Math.abs(y - CY) > UH / 2) continue;
+    tot++;
+    const b = B.h32(pid, 100, 11) < B.bezettingKansDag(KL[k], uur, dag, false);
+    const tf = `translate(${(x - CX + UW / 2).toFixed(1)} ${(y - CY + UH / 2).toFixed(1)}) rotate(${(a * 57.2958).toFixed(0)})`;
+    el += `<rect transform="${tf}" x="${(-len / 2).toFixed(2)}" y="${(-wid / 2).toFixed(2)}" width="${len}" height="${wid}" fill="${b ? kleuren[m] : 'none'}" stroke="${b && (Math.abs(h) > 7 || streep) ? '#ff9a2e' : b ? 'none' : GK[GR[g]] || '#888'}" stroke-width="${b ? 0.35 : 0.2}"/>`;
+    if (b) bezet++;
+  }
+  return `<figure><svg viewBox="0 0 ${UW} ${UH}" role="img" aria-label="Paddepoel, ${naam}">${el}</svg><figcaption>${naam}: ${bezet} van ${tot} plekken bezet</figcaption></figure>`;
+}).join('');
 const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Parkeren in Paddepoel: plekken, bezetting en slordigheid</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>
-body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#1b1d20;color:#e8e6de;display:grid;grid-template-columns:1fr 340px;height:100vh}
+body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#1b1d20;color:#e8e6de}#app{display:grid;grid-template-columns:1fr 340px;height:100vh}#statisch{padding:12px 16px 24px}#statisch .rij{display:flex;flex-wrap:wrap;gap:12px}#statisch figure{margin:0}#statisch svg{background:#2a2d31;border:1px solid #3a3e44;width:420px;height:auto}figcaption{font-size:12px;color:#a9a69c}
 #kaart{position:relative;overflow:hidden}canvas{display:block;width:100%;height:100%;background:#2a2d31;cursor:grab}
 aside{overflow:auto;padding:12px;background:#22252a;border-left:1px solid #3a3e44}h1{font-size:16px;margin:0 0 6px}h2{font-size:14px;margin:14px 0 4px}
 label{display:block;margin:4px 0}.leg span{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px}.f{border:1px solid #3a3e44;border-radius:6px;padding:6px;margin:6px 0}
 textarea{width:100%;box-sizing:border-box;background:#1b1d20;color:#e8e6de;border:1px solid #3a3e44}button{background:#3a6ea5;color:#fff;border:0;padding:6px 10px;border-radius:4px;cursor:pointer}
 #info{position:absolute;left:8px;bottom:8px;background:#000a;padding:4px 8px;border-radius:4px;font-size:12px}small{color:#a9a69c}</style></head><body>
-<div id="kaart"><canvas id="c"></canvas><div id="info"></div></div>
+<div id="app"><div id="kaart"><canvas id="c"></canvas><div id="info"></div></div>
 <aside><h1>Paddepoel: parkeren in het spel</h1><small>Bovenaanzicht, noord boven. Alle plekken uit de gemeentedata (CC BY 4.0) en OpenStreetMap (ODbL), de bezetting van het spel en de afwijking per auto. Slepen en scrollen om te verplaatsen en in te zoomen.</small>
 <h2>Tijd</h2><label>Uur: <b id="uurt"></b><input id="uur" type="range" min="0" max="24" step="0.25" value="14" style="width:100%"></label>
 <label>Dag: <select id="dag"><option value="2">dinsdag</option><option value="4">donderdag (koopavond)</option><option value="5">vrijdag</option><option value="6">zaterdag</option><option value="0">zondag</option></select></label>
 <label><input id="vak" type="checkbox"> schoolvakantie (dag 1-3 van het spel)</label><label><input id="afw" type="checkbox" checked> afwijkingen markeren (oranje: meer dan 7 graden of op de streep)</label>
 <h2>Bezetting per soort</h2><canvas id="g" width="320" height="120" style="width:320px;height:120px;cursor:default"></canvas><div id="tel"></div>
 <h2>Legenda</h2><div class="leg" id="leg"></div>
-<h2>Feedback</h2><small>Kies per onderdeel en kopieer alles in een keer.</small><div id="fb"></div><button id="kop">Kopieer mijn feedback</button> <span id="ok"></span></aside>
+<h2>Feedback</h2><small>Kies per onderdeel en kopieer alles in een keer.</small><div id="fb"></div><button id="kop">Kopieer mijn feedback</button> <span id="ok"></span></aside></div>
+<section id="statisch"><h1>Vaste weergave (zonder scripts): winkelcentrum en omgeving in drie tijden</h1><small>Dezelfde plekken en dezelfde bezetting als de interactieve kaart, een uitsnede van 400 bij 300 meter. Grijs is een lege plek, gekleurd een auto, oranje omlijnd een afwijking van meer dan 7 graden of een auto op de streep.</small><div class="rij">${STATISCH}</div></section>
 <script>
 "use strict";
 ${ESC(bez)}
