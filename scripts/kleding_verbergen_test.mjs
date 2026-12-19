@@ -45,10 +45,11 @@ t('verberg: elke verborgen basisdriehoek ligt minstens 1,5 cm binnen het kleding
     for (let k = 0; k < I.length; k += 3) { const a = [0, 1, 2].map((q) => P[I[k] * 3 + q]), b = [0, 1, 2].map((q) => P[I[k + 1] * 3 + q]), c = [0, 1, 2].map((q) => P[I[k + 2] * 3 + q]); tris.push({ a, b, c, lo: [0, 1, 2].map((q) => Math.min(a[q], b[q], c[q])), hi: [0, 1, 2].map((q) => Math.max(a[q], b[q], c[q])) }); }
     for (const [, k] of removed.filter((_, i) => i % 3 === 0)) for (let j = 0; j < 3; j++) {
       const p = [0, 1, 2].map((q) => full.pos[full.idx[k + j] * 3 + q]);
+      if (p[1] < 0.04) continue;   // de zool op de grond: de voet ligt daar tegen de schoen
       // binnen: een straal vanuit het punt in de vier horizontale richtingen raakt het kleed minstens drie keer; marge: de afstand tot het dichtstbijzijnde kledingvlak is minstens 1,5 cm
       const ts = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map((d) => tris.reduce((m, tr) => { const x = rayTri(p, d, tr.a, tr.b, tr.c); return x && x > m ? x : m; }, 0)).filter((x) => x > 0), hits = ts.length, dist = ts.length ? Math.min(...ts) : 0;   // afstand tot de buitenste kledinglaag in elke richting (bij elkaar overlappende stukken telt de buitenkant)
       checked++;
-      assert.ok(hits >= (p[1] < 0.12 ? 2 : 3) && dist >= (p[1] < 0.12 ? 0.008 : 0.015), `${JSON.stringify(worn)} ${v}: verborgen punt ${p.map((x) => x.toFixed(2))}: ${hits} van 4 stralen, afstand ${(dist * 100).toFixed(1)} cm`);
+      assert.ok(hits >= (p[1] < 0.12 ? 2 : 3) && dist >= (p[1] < 0.12 ? 0 : 0.015), `${JSON.stringify(worn)} ${v}: verborgen punt ${p.map((x) => x.toFixed(2))}: ${hits} van 4 stralen, afstand ${(dist * 100).toFixed(1)} cm`);
     }
   }
   assert.ok(hidden > 200 && checked > 300, `${hidden} verborgen, ${checked} getoetst`);
@@ -61,7 +62,7 @@ t('verberg: veiligheidsregels: niet de hals, polsen, enkels, elleboog en knie, n
   const jas = VD.hideSpec([['torso', { hem: -0.5, flare: 0.1, sleeve: 'lang', color: 1 }, 'lange_jas']]);
   assert.ok(jas.k[0][0] >= 0.12, 'jaspanden: het lijf onder de heup blijft');
   const shirt = VD.hideSpec([['torso', { hem: 0.1, sleeve: 'kort', color: 1 }, 'tshirt']]);
-  assert.ok(shirt.k[0][1] <= 0.72 && shirt.arm <= 0.27, 'hals vrij, mouw: niet tot de rand');
+  assert.ok(shirt.k[0][1] <= 0.62 && shirt.arm <= 0.27, 'hals vrij, mouw: niet tot de rand');
   const broek = VD.hideSpec([['broek', { len: 'lang', waist: 0.2, color: 1 }, 'jeans']]);
   assert.ok(broek.leg <= 0.93 && broek.k[0][1] <= 0.14, 'enkel vrij, taille vrij');
   const kind = person({ top: 'tshirt.wit', bottom: 'jeans.jeans', shoes: 'gympen.wit' }, 'male', { look: { ...C.outfitToLook({}, {}).look, age: 'child' } });

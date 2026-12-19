@@ -166,7 +166,7 @@ export function hideSpec(pieces) {
     if (!prm || prm.los) continue;
     if (model === 'torso') {
       const hem = prm.hem ?? 0.17, loose = (prm.flare || 0) > 0 || hem < -0.05;
-      k.push([Math.max(hem, 0) + (loose ? 0.12 : 0.06), 0.7]);   // een jas met panden: het lijf onder de heup blijft staan
+      k.push([Math.max(hem, 0) + (loose ? 0.12 : 0.06), 0.6]);   // een jas met panden: het lijf onder de heup blijft staan
       const end = typeof prm.sleeve === 'number' ? prm.sleeve : SLEEVE_F[prm.sleeve ?? 'lang'] ?? 0;
       if (end) spec.arm = Math.max(spec.arm, end - 0.08);
     } else if (model === 'broek') {
