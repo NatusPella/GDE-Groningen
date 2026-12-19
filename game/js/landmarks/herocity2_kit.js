@@ -104,7 +104,7 @@ function* bays(B, F, S, fy0, fy1, D, firstFloor) {
     const pitch = w.pitch, nc = Math.max(1, Math.round(avail / pitch)), cw = avail / nc;
     let mark = B.triangleCount;
     for (let c = 0; c < nc; c++) {
-      if (B.triangleCount - mark > 600) { mark = B.triangleCount; yield; }
+      if (B.triangleCount - mark > 400) { mark = B.triangleCount; yield; }
       const a0 = m + c * cw;
       const g = litGroup(F, a0, fy0);
       if (g === G_LIT) eb(B, F, a0 + 0.06, a0 + cw - 0.06, fy0 + 0.1, fy1 - 0.1, 0, 0.04, S.glass, G_LIT);
@@ -124,7 +124,7 @@ function* bays(B, F, S, fy0, fy1, D, firstFloor) {
   if (ww < 0.5 || wh < 0.6) return 0;
   let prev = m, mark = B.triangleCount;
   for (let c = 0; c < nb; c++) {
-    if (B.triangleCount - mark > 600) { mark = B.triangleCount; yield; }
+    if (B.triangleCount - mark > 400) { mark = B.triangleCount; yield; }
     const wa = m + span * c + (span - ww) / 2;
     eb(B, F, prev, wa, sy, fy1, 0, r, S.wall, S.wallGroup); // pier
     eb(B, F, wa, wa + ww, sy + wh, fy1, 0, r, S.wall, S.wallGroup); // lintel zone
@@ -180,7 +180,7 @@ function* facade(B, poly, y0, y1, S, D, opts = {}) {
     for (const F of frames) {
       if (F.len < 3.2) continue;
       panes += yield* bays(B, F, S, Math.max(zy0, mn), zy1, D, f === 0);
-      if (B.triangleCount - last > 700) { last = B.triangleCount; yield; }
+      if (B.triangleCount - last > 450) { last = B.triangleCount; yield; }
     }
     yield;
   }
@@ -243,10 +243,10 @@ function* balconies(B, poly, y0, y1, S, D) {
 function roofTop(B, poly, roofY, h, S, D, seed) {
   const R = S.roof;
   const inner = offsetPoly(poly, -0.28);
-  if (R.kind === 'flat' && inner) {
+  if (inner) {
     ring(B, poly, inner, roofY, roofY + (R.parapet ?? 0.7), S.trim, G_PLAIN);
   }
-  const top = roofY + (R.kind === 'flat' && inner ? (R.parapet ?? 0.7) : 0);
+  const top = roofY + (inner ? (R.parapet ?? 0.7) : 0);
   const hasHouse = h - roofY > 0.8;
   const hh = hasHouse ? h - roofY : 0;
   const spots = roofSpots(poly, 3.6, 3.6, 1.6, 1 + Math.round(S.plant / 2), seed);
@@ -276,26 +276,43 @@ function roofTop(B, poly, roofY, h, S, D, seed) {
   void k; void top;
 }
 
-// The roof of a site, from the 3D BAG: the roof class of the building (slanted or horizontal) decides pitched or flat; a pitched roof
-// is cut into wings (herocity2_wings.js: L, T and U plans, ridge direction) with the ridge height over the eaves measured from the
-// BAG heights (hmax at the ridge, h50 the median roof height: eave = 2 h50 - hmax for a plain gable). roof.kind 'flat' forces a flat
-// roof, 'hip' hips the free wing ends. Cached per site.
-export const roofPlanOf = (site) => roofPlan(site.poly.map((q) => [q[0], q[1]]), null, 40, { maxLines: 28, maxWings: 8 });
+// The roof of a site, from the 3D BAG roof planes (data/world/3dbag_dak.json.gz via scripts/data/hero_stad2_sites.mjs: site.rd =
+// [shape 0 flat / 1 gable / 2 hip / 3 mansard / 4 shed, eave m, ridge m, ridge direction (local degrees) or null, pitch, flat %]).
+// A pitched roof stands on the eaves of the data with the ridge at the real height; its plan is cut into wings (herocity2_wings.js:
+// L, T and U plans, the main ridge in the measured direction, hipped ends where a wing is free for a hip or mansard). Without roof
+// data the BAG class and h50 decide (older rule). roof.kind 'flat' forces a flat roof. Cached per site.
+export const roofPlanOf = (site) => {
+  const rd = site.rd && Number.isFinite(site.rd[3]) ? site.rd[3] : null;
+  const opts = { maxLines: 40, maxWings: 8 };
+  // a many-cornered plan that is too intricate for the grid: the same plan on a coarser outline (the roof is pulled back into the walls)
+  for (const tol of [0, 1.0, 2.0]) {
+    const pts = (tol ? simplifyRing(site.poly, tol, 3) : site.poly).map((q) => [q[0], q[1]]);
+    if (pts.length < 4) continue;
+    const p = roofPlan(pts, rd, 250, opts);
+    if (planCarries(p)) return p;
+  }
+  return null;
+};
 const RS = new WeakMap();
 export function roofSpec(site, S) {
   if (RS.has(site)) return RS.get(site);
   const h = site.h, R = S.roof;
-  const slanted = site.rc ? site.rc === 'slanted' : R.kind === 'hip' || R.kind === 'gable';
   let out = null;
-  // a tall slab with a "slanted" class has a lift head or an installation on a flat roof, not a pitched roof: pitched only up to 24 m
-  if (R.kind !== 'flat' && slanted && (h <= 24 || R.kind === 'hip' || R.kind === 'gable') && (!site.h50 || h - site.h50 >= 1.2)) {
-    // the plan is worked out by scripts/data/hero_stad2_sites.mjs and stored in the site (site.rp): the search over the grid is the slowest step
+  const rd = site.rd; // [shape, eave, ridge, ridge direction, pitch, flat %]
+  const shape = rd ? rd[0] : (site.rc === 'slanted' && h <= 24 && (!site.h50 || h - site.h50 >= 1.2) ? 1 : 0);
+  const eave = rd && rd[1] > 0 ? rd[1] : (site.h50 ? 2 * site.h50 - h : 0);
+  if (R.kind !== 'flat' && shape >= 1 && h - eave >= 0.8) {
     const plan = site.rp !== undefined ? site.rp : roofPlanOf(site);
     if (planCarries(plan)) {
       const half = plan.mainShort / 2;
-      let H = site.h50 ? 2 * (h - site.h50) : half * 0.7;
-      H = Math.max(0.8, Math.min(H, half * 0.95, h * 0.35));
-      out = { plan, H, roofY: h - H, heights: wingHeights(plan, H), hip: R.kind === 'hip' };
+      const ridge = rd && rd[2] >= eave + 0.8 && rd[2] <= h * 1.02 ? rd[2] : h; // the ridge of the data; a bigger real height is a tower or a lift on top
+      let H = Math.max(0.8, Math.min(ridge - eave, half * 1.1));
+      let house = null;
+      if (h - (eave + H) > Math.max(1, h * 0.04)) {
+        const spot = roofSpots(site.poly, 3.0, 3.0, 1.0, 1, seedOf(site))[0];
+        if (spot) house = { x: spot[0], z: spot[1], top: h }; else H = Math.min(h - eave, half * 1.1 + 1000);
+      }
+      out = { plan, H, roofY: eave, house, shape, heights: wingHeights(plan, H), hip: R.kind === 'hip' || shape === 2 || shape === 3 };
     }
   }
   RS.set(site, out);
@@ -334,7 +351,8 @@ export function roofLevel(site, S) {
   const h = site.h, sp = roofSpec(site, S);
   if (sp) return sp.roofY;
   const par = offsetPoly(site.poly, -0.28) ? (S.roof.parapet ?? 0.7) : 0; // an outline that cannot be inset gets no parapet
-  const base = S.roofY ?? (site.h50 && site.h50 >= h * 0.75 ? site.h50 : h * 0.93);
+  const eaveD = site.rd && site.rd[0] === 0 && site.rd[1] >= h * 0.6 && site.rd[1] <= h ? site.rd[1] : null; // the flat roof level of the 3D BAG roof planes
+  const base = S.roofY ?? eaveD ?? (site.h50 && site.h50 >= h * 0.75 ? site.h50 : h * 0.93);
   if (h - base < 0.8 || !roofSpots(site.poly, 3.6, 3.6, 1.6, 1, seedOf(site)).length) return h - par;
   return Math.min(base, h - 0.8);
 }
@@ -378,7 +396,7 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
     yield;
   }
   // the top band, the roof
-  if (!flat) wingSolids(B, site, rs, S.roof.tile ?? HC.tile);
+  if (!flat) { wingSolids(B, site, rs, S.roof.tile ?? HC.tile); if (rs.house) B.blk(rs.house.x, roofY, rs.house.z, 3.0, rs.house.top - roofY, 3.0, 0, HC.stone, G_PLAIN, 0.05); }
   else roofTop(B, poly, roofY, h, S, Dn, seed);
   yield;
   if (hero) entrance(B, poly, site, S, bh || 0, Dn);

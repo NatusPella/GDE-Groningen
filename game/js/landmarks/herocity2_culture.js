@@ -9,7 +9,8 @@ export const CULTUUR = [
   { osm: 269780468, id: 'kwadraat', key: 'Het Kwadraat', preset: 'winkel', style: { wall: 0xd1c8b4 } , geschat: true },
   { osm: 268619947, id: 'woonwinkel_vesta', key: 'Woonwinkelcentrum Vesta', preset: 'winkel', style: { wall: 0xbfc3c4, floorH: 6.5 } , geschat: true },
   { osm: 269062937, id: 'winkelcentrum_lewenborg', key: 'Winkelcentrum Lewenborg', preset: 'winkel', style: { wall: 0xb8764f, floorH: 4.6 } , geschat: true },
-  { osm: 29091243, id: 'retailpark_noord', key: 'Retailpark Noord', preset: 'winkel', style: { wall: 0x4f6fa8, wallGroup: 3, floorH: 11 } , geschat: true },
+  { osm: 29091243, id: 'retailpark_noord', key: 'Retailpark Noord', preset: 'winkel', style: { wall: 0xf0c224, wallGroup: 0, trim: 0x1d3f8f, floorH: 11, win: { h: 3.5, pitch: 6 } },
+    look: 'grote winkeldoos in felgeel (ca. #f0c224) met een blauw geribbeld volume (ca. #1d3f8f), een hoge glazen strook boven een open overdekte parkeerstrook en een glazen entree; vlaggenmasten; zonder opschrift (het opschrift van de echte winkel is weggelaten)' },
   { osm: 270164644, id: 'hotel_binnenstad', key: 'Hotel Binnenstad', preset: 'baksteen_naoorlogs', style: { wall: 0xb8b0a0, floorH: 3.0, win: { h: 1.5, pitch: 2.6 } } , geschat: true },
   { osm: 453936500, id: 'hotel_zuidwest', key: 'Hotel Zuidwest', preset: 'glas', style: { wall: 0xc4bfb2, floorH: 3.2, win: { pitch: 2.8 } } , geschat: true },
 ];

@@ -12,7 +12,8 @@ export const MORE = [
   { group: 'onderwijs', osm: 47461267, id: 'gomarus_1975', key: 'Gomaruscollege (1975)', preset: 'baksteen_naoorlogs', style: { floorH: 3.6 } },
   { group: 'zorg', osm: 269551851, id: 'blauwborgje', key: 'Verpleeghuis Blauwbörgje', preset: 'ziekenhuis', style: { wall: 0xc4a87a, floorH: 3.4, win: { h: 1.6, pitch: 2.4 } } },
   { group: 'zorg', osm: 47479339, id: 'zorgcentrum_talma', key: 'Zorgcentrum Talma', preset: 'ziekenhuis', style: { wall: 0xb8704a, floorH: 3.2, win: { h: 1.5, pitch: 2.4 } } },
-  { group: 'hoogbouw', osm: 268841014, id: 'de_frontier', key: 'De Frontier', preset: 'flat_wit', style: { wall: 0xdad5c6 } },
+  { group: 'hoogbouw', osm: 268841014, id: 'de_frontier', key: 'De Frontier', preset: 'flat_wit', style: { wall: 0xb9a176, trim: 0x8f949a, floorH: 3.0, win: { w: 1.7, h: 1.9, pitch: 3.0, sill: 0.8 }, balcony: null, base: { h: 3.4, mode: 'plain' } },
+    look: 'lange blokken in geelbruine baksteen (ca. #b9a176), drie lagen, brede ramen met grijze kozijnen, grijze luifels boven de voordeuren, rijtjeswoningen op de begane grond' },
   { group: 'hoogbouw', osm: 220563026, id: 'korrezoom', key: 'Korrezoom', preset: 'flat_baksteen', style: { wall: 0xa05a42 } },
   { group: 'hoogbouw', osm: 47479476, id: 'menno_lutterhuis', key: 'Menno Lutterhuis', preset: 'flat_beton', style: { wall: 0xc2bdae } },
   { group: 'hoogbouw', osm: 47461017, id: 'venusflat', key: 'Venusflat', preset: 'flat_baksteen', style: { wall: 0xa86a4a } },
@@ -31,5 +32,6 @@ export const MORE = [
   { group: 'cultuur', osm: 269711283, id: 'oosterpoort_hal', key: 'Concertzaal Oosterpoort', preset: 'beton', style: { wall: 0xb2a99a, floorH: 5.2, base: { h: 4.6, mode: 'glass' } }, geschat: true, plaats: 'OSM-knoop theatre, Trompsingel 27; het grootste pand binnen 40 m' },
   { group: 'cultuur', osm: 269711285, id: 'oosterpoort_vleugel', key: 'Concertzaal Oosterpoort (vleugel)', preset: 'beton', style: { wall: 0xb8afa0, floorH: 5.0 }, geschat: true, plaats: 'tweede pand van hetzelfde complex' },
   { group: 'cultuur', osm: 269709055, id: 'oosterpoort_kantoor', key: 'Concertzaal Oosterpoort (kantoor)', preset: 'baksteen_naoorlogs', style: { wall: 0xa86a4a, floorH: 5.0 }, geschat: true, plaats: 'derde pand van hetzelfde complex' },
-  { group: 'sport', osm: 47479531, id: 'martiniplaza', key: 'Expositie- en sporthal Martiniplaza', preset: 'hal', style: { wall: 0xc4c8c8, floorH: 6.0 }, geschat: true, plaats: 'OSM-knoop leisure=sports_centre en amenity=theatre' },
+  { group: 'sport', osm: 47479531, id: 'martiniplaza', key: 'Expositie- en sporthal Martiniplaza', preset: 'hal', style: { wall: 0xc8b46c, floorH: 6.0, trim: 0xa8955a },
+    look: 'blokken bekleed met gouden/okerkleurige tegels (ca. #c8b46c), hoekige volumes, een hoger blok naast het theater; daarachter een witte hotelflat' },
 ];

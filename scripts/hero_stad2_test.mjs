@@ -22,23 +22,35 @@ ok(new Set(ALL_SPECS.map((s) => s.id)).size === ALL_SPECS.length, 'ids zijn unie
 ok(new Set(ALL_SPECS.map((s) => s.osm)).size === ALL_SPECS.length, 'OSM-ways zijn uniek (geen gebouw twee keer)');
 
 const rows = [];
-const roofStats = { pitched: 0, slanted: 0 };
+const roofStats = { pitched: 0, total: 0, match: 0, dirOk: 0, dirN: 0, planFail: [] };
 const tHero = [];
 for (const e of REG.STAD2_ENTRIES) {
   const s = e.site, fp = e.fp;
   ok(s.jac >= 0.95, `${e.id}: de vereenvoudigde omtrek dekt de BAG-omtrek (Jaccard >= 0,95)`, String(s.jac));
   ok(GEO.isSimple(s.poly), `${e.id}: de omtrek is een enkelvoudige veelhoek`);
   ok(GEO.signedArea(s.poly) < 0, `${e.id}: de omtrek loopt met de klok mee`);
-  // dakvorm tegen 3D BAG (klasse en hoogte; de dakvlakken per deel, LoD 2.2, zijn lokaal niet aanwezig): een schuin dak alleen bij een
-  // schuine BAG-dakklasse, de nok op de BAG-hoogte (binnen 1 m) en de dakrand op de uit h50 afgeleide goot (2 h50 - hmax, binnen 1,5 m, tenzij begrensd)
+  // dakvorm tegen de 3D BAG-dakvlakken (data/world/3dbag_dak.json.gz: vorm, goot, nok, nokrichting per pand): een schuin dak alleen waar de data
+  // er een heeft, de goot op de datagoot (binnen 1 m), de nok binnen 1 m van de data of op de hoogte met een toren eroverheen, en de
+  // nokrichting van de hoofdvleugel binnen 15 graden (modulo 180); over alle gebouwen telt de overeenkomst per gebouw (klasse en richting)
   const rs = KIT.roofSpec(s, KIT.styleOf(e.style));
-  if (rs) {
-    ok(s.rc === 'slanted' || !s.rc, `${e.id}: schuin dak alleen bij een schuine BAG-dakklasse`, String(s.rc));
-    ok(Math.abs(rs.roofY + rs.H - s.h) <= 1, `${e.id}: de nok ligt op de BAG-hoogte (binnen 1 m)`);
-    if (s.h50 && rs.H > 0.8 && rs.H < s.h * 0.35 - 0.01 && rs.H < rs.plan.mainShort / 2 * 0.95 - 0.01) ok(Math.abs(rs.roofY - (2 * s.h50 - s.h)) <= 1.5, `${e.id}: de goot volgt h50`);
-    roofStats.pitched++;
+  if (s.rd) {
+    const dataPitched = s.rd[0] >= 1;
+    roofStats.total++;
+    let match = !!rs === dataPitched;
+    if (dataPitched && !rs) roofStats.planFail.push(e.id);
+    if (rs) {
+      roofStats.pitched++;
+      ok(Math.abs(rs.roofY - s.rd[1]) <= 1, `${e.id}: de goot ligt op de goot van de 3D BAG-dakdata (binnen 1 m)`, `${rs.roofY} tegen ${s.rd[1]}`);
+      ok(rs.roofY + rs.H <= s.h + 1 && (Math.abs(rs.roofY + rs.H - s.rd[2]) <= 1 || rs.house || rs.roofY + rs.H >= s.h - 1), `${e.id}: de nok volgt de data of de toren staat erboven`);
+      if (Number.isFinite(s.rd[3])) {
+        const w0 = rs.plan.wings[0], th = Math.atan2(rs.plan.uy, rs.plan.ux) * 180 / Math.PI, dir = (((th + (w0.alongU ? 0 : 90)) % 180) + 180) % 180;
+        const d = Math.abs(((dir - s.rd[3] + 270) % 180) - 90);
+        if (d > 15) match = false;
+        roofStats.dirOk += d <= 15 ? 1 : 0; roofStats.dirN++;
+      }
+    }
+    roofStats.match += match ? 1 : 0;
   }
-  if (s.rc === 'slanted') roofStats.slanted++;
   const m = {};
   for (const lod of snel ? [0] : [0, 1]) {
     let mod = buildModel(e, fp, lod);
@@ -108,6 +120,7 @@ if (rapport) {
 }
 const sorted = tHero.slice().sort((a, b) => a - b);
 console.log(`${REG.STAD2_ENTRIES.length} gebouwen; bouwtijd niveau 0: mediaan ${(sorted[Math.floor(sorted.length / 2)] || 0).toFixed(1)} ms, max ${(sorted[sorted.length - 1] || 0).toFixed(1)} ms`);
-console.log(`daken: ${roofStats.pitched} schuin (per deel uit de dakplan), van ${roofStats.slanted} met een schuine BAG-dakklasse`);
+ok(roofStats.match / Math.max(1, roofStats.total) >= 0.9, 'dakklasse en nokrichting komen voor minstens 90% van de gebouwen overeen met de 3D BAG-dakdata', `${roofStats.match}/${roofStats.total}`);
+console.log(`daken: ${roofStats.pitched} schuin gebouwd; klasse en nokrichting stemmen overeen met de 3D BAG-dakdata bij ${roofStats.match} van ${roofStats.total} gebouwen (nokrichting ${roofStats.dirOk}/${roofStats.dirN}); geen dakplan: ${roofStats.planFail.join(' ') || '-'}`);
 console.log(`${n - bad}/${n} gelukt, ${bad} mislukt`);
 process.exit(bad ? 1 : 0);

@@ -28,7 +28,7 @@ for (const c of chunks) {
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     if (Math.abs(cx) > 9000 || Math.abs(cy) > 9000) continue;
     const t = e.tags, b = bag.get(t['ref:bag']);
-    rows.push({ id: e.id, tags: t, pts, c: [+cx.toFixed(1), +cy.toFixed(1)], area: Math.round(area(pts)), h: b ? +(b.hmax - 0).toFixed(1) : null, hg: b ? b.hg : null, roof: b ? b.roof : null, h50: b ? b.h50 : null, year: b ? b.year : null });
+    rows.push({ id: e.id, bagid: t['ref:bag'] || null, tags: t, pts, c: [+cx.toFixed(1), +cy.toFixed(1)], area: Math.round(area(pts)), h: b ? +(b.hmax - 0).toFixed(1) : null, hg: b ? b.hg : null, roof: b ? b.roof : null, h50: b ? b.h50 : null, year: b ? b.year : null });
   }
 }
 fs.writeFileSync(out, JSON.stringify(rows));

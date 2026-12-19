@@ -1,0 +1,30 @@
+// Hero-landmarks stad 2, vervolg: bedrijfs-, winkel- en kantoorgebouwen en flats uit de lijst "nog niet gebouwd" van docs/LANDMARKS-HERO-STAD2.md
+// (zie herocity2_education.js voor de velden). De namen zijn verzonnen werktitels (geen echte bedrijven); het uiterlijk is een schatting
+// uit type en bouwjaar (geschat: true), de omtrek en hoogte zijn echt.
+export const COMMERCE = [
+  { group: 'cultuur', osm: 47459290, id: 'bouwmarkt_oost', key: 'Bouwmarkt Oost', preset: 'winkel', style: { wall: 0xc9c2b2, floorH: 5.5 }, geschat: true },
+  { group: 'cultuur', osm: 131197590, id: 'gemeentekantoor_zuid', key: 'Gemeentekantoor Zuid', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 270112914, id: 'winkelblok_zuidoost', key: 'Winkelblok Zuidoost', preset: 'winkel', style: { wall: 0xc9c2b2, floorH: 5.5 }, geschat: true },
+  { group: 'cultuur', osm: 270099336, id: 'winkelblok_noord', key: 'Winkelblok Noord', preset: 'winkel', style: { wall: 0xc9c2b2, floorH: 5.5 }, geschat: true },
+  { group: 'cultuur', osm: 268554624, id: 'bedrijfsgebouw_the_rock', key: 'Bedrijfsgebouw Zernikelaan', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 270112643, id: 'kantoorblok_1979', key: 'Kantoorblok 1979', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 269671063, id: 'kantoorblok_1990', key: 'Kantoorblok 1990', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 1392760295, id: 'datacentrum_noord', key: 'Datacentrum Noord', preset: 'hal_baksteen', style: { wall: 0xa2583d, floorH: 6 }, geschat: true },
+  { group: 'cultuur', osm: 588634808, id: 'bedrijfsgebouw_zernike', key: 'Bedrijfsgebouw Zernike', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 268620673, id: 'bedrijfsgebouw_rozenburg', key: 'Bedrijfsgebouw Zuidwest', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 268554504, id: 'bedrijfsgebouw_atomion', key: 'Bedrijfsgebouw Zernike West', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 268957141, id: 'kantoorblok_europapark', key: 'Kantoorblok Europapark', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 270164700, id: 'kantoorblok_1958', key: 'Kantoorblok 1958', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 1358376992, id: 'kantoorblok_hunze_oost', key: 'Kantoorblok Stationsgebied Oost', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 1358376991, id: 'kantoorblok_hunze_west', key: 'Kantoorblok Stationsgebied West', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 269669468, id: 'kantoorblok_1988', key: 'Kantoorblok 1988', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 268957348, id: 'kantoorblok_2008', key: 'Kantoorblok 2008', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 269709175, id: 'kantoorblok_1975', key: 'Kantoortoren 1975', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'cultuur', osm: 270166180, id: 'kantoorblok_1996', key: 'Kantoorblok 1996', preset: 'glas', style: { wall: 0xb6b09f }, geschat: true },
+  { group: 'cultuur', osm: 269669577, id: 'kantoorblok_1986', key: 'Kantoorblok 1986', preset: 'beton', style: { wall: 0xbab4a6 }, geschat: true },
+  { group: 'hoogbouw', osm: 983881233, id: 'libertas', key: 'Libertas', preset: 'flat_wit', style: { wall: 0xe0dccf }, geschat: true },
+  { group: 'hoogbouw', osm: 983517870, id: 'de_kroon', key: 'De Kroon', preset: 'flat_wit', style: { wall: 0xe0dccf }, geschat: true },
+  { group: 'hoogbouw', osm: 269643061, id: 'hoendiepflat_ii', key: 'Hoendiepflat II', preset: 'flat_wit', style: { wall: 0xe0dccf }, geschat: true },
+  { group: 'hoogbouw', osm: 47461045, id: 'bernlef', key: 'Bernlef', preset: 'flat_wit', style: { wall: 0xe0dccf }, geschat: true },
+  { group: 'cultuur', osm: 269493727, id: 'winkelblok_1994', key: 'Winkelblok 1994', preset: 'winkel', style: { wall: 0xc9c2b2, floorH: 5.5 }, geschat: true },
+];

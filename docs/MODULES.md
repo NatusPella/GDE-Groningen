@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2359 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2360 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -967,19 +967,20 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
 | landmarks/herocity2_care.js | 20 | Hero-landmarks stad 2, groep zorg: het UMCG-terrein en andere zorggebouwen (zie herocity2_education.js voor de velden). |
-| landmarks/herocity2_culture.js | 16 | Hero-landmarks stad 2, groep cultuur en winkels: podia, buurt- en winkelgebouwen, hotels (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_commerce.js | 31 | Hero-landmarks stad 2, vervolg: bedrijfs-, winkel- en kantoorgebouwen en flats uit de lijst "nog niet gebouwd" van docs/LANDMARKS-HERO-STAD2.md (zie herocity... |
+| landmarks/herocity2_culture.js | 17 | Hero-landmarks stad 2, groep cultuur en winkels: podia, buurt- en winkelgebouwen, hotels (zie herocity2_education.js voor de velden). |
 | landmarks/herocity2_data.js | 5 | Gegenereerd door scripts/data/hero_stad2_sites.mjs uit de OSM-gebouwlaag en de BAG-hoogte (hmax, h50): niet met de hand bewerken. |
-| landmarks/herocity2_education.js | 56 | Hero-landmarks stad 2, groep onderwijs: de universiteit, hogescholen, colleges en scholen van de stad (centrum en Zernike). |
+| landmarks/herocity2_education.js | 60 | Hero-landmarks stad 2, groep onderwijs: de universiteit, hogescholen, colleges en scholen van de stad (centrum en Zernike). |
 | landmarks/herocity2_geom.js | 155 | Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): pure plan geometry for polygons in the local frame of a model (metres, x along the long axis of the foo... |
-| landmarks/herocity2_highrise.js | 33 | Hero-landmarks stad 2, groep hoogbouw: woontorens, flats en torens van de stad (zie herocity2_education.js voor de velden). |
-| landmarks/herocity2_housing.js | 69 | Hero-landmarks stad 2, groep hoogbouw (vervolg): de overige flats, woontorens en hotels vanaf 28 m (zie herocity2_education.js voor de velden). |
-| landmarks/herocity2_kit.js | 430 | - |
-| landmarks/herocity2_more.js | 36 | Hero-landmarks stad 2, vervolg: gebouwen uit de lijst "nog niet gebouwd" van docs/LANDMARKS-HERO-STAD2.md, elk met zijn eigen groep (zie herocity2_education.... |
+| landmarks/herocity2_highrise.js | 35 | Hero-landmarks stad 2, groep hoogbouw: woontorens, flats en torens van de stad (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_housing.js | 70 | Hero-landmarks stad 2, groep hoogbouw (vervolg): de overige flats, woontorens en hotels vanaf 28 m (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_kit.js | 448 | - |
+| landmarks/herocity2_more.js | 38 | Hero-landmarks stad 2, vervolg: gebouwen uit de lijst "nog niet gebouwd" van docs/LANDMARKS-HERO-STAD2.md, elk met zijn eigen groep (zie herocity2_education.... |
 | landmarks/herocity2_points.js | 40 | Hero-landmarks stad 2: the best-known of the buildings get a discovery point like the other landmarks (cinematics.js checkLandmarks: close enough and the sig... |
 | landmarks/herocity2_presets.js | 29 | Hero-landmarks stad 2: stijlvoorbeelden per bouwtype en tijdperk (herocity2_kit.js, STYLE_DEFAULTS). |
 | landmarks/herocity2_registry.js | 64 | Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): the registry of the buildings of the city outside the first seventeen (education, care, culture, sport,... |
-| landmarks/herocity2_specs.js | 13 | Hero-landmarks stad 2: alle gebouwspecs per groep (de voetafdrukken komen uit herocity2_data.js, gegenereerd door scripts/data/hero_stad2_sites.mjs). |
-| landmarks/herocity2_sport.js | 16 | Hero-landmarks stad 2, groep sport: zwembaden, ijsbaan, sporthallen (zie herocity2_education.js voor de velden). |
+| landmarks/herocity2_specs.js | 14 | Hero-landmarks stad 2: alle gebouwspecs per groep (de voetafdrukken komen uit herocity2_data.js, gegenereerd door scripts/data/hero_stad2_sites.mjs). |
+| landmarks/herocity2_sport.js | 17 | Hero-landmarks stad 2, groep sport: zwembaden, ijsbaan, sporthallen (zie herocity2_education.js voor de velden). |
 | landmarks/herocity2_wings.js | 265 | Copy of game/js/roofwings.js from branch v077-g-realisme (read with git show, not merged): the pure roof plan for L/T/U footprints, used by herocity2_kit.js. |
 | landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |

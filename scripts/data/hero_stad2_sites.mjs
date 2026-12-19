@@ -4,6 +4,7 @@
 //   node scripts/data/hero_stad2_sites.mjs <city.json van de scan>
 import '../node3d.mjs';
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 const { outlineBox } = await import('../../game/js/landmarkkit.js');
 const G = await import('../../game/js/landmarks/herocity2_geom.js');
@@ -13,6 +14,10 @@ const { ALL_SPECS } = await import('../../game/js/landmarks/herocity2_specs.js')
 
 const src = process.argv[2];
 // ingangen en wegen (alleen lezen): de OSM-ingangsknopen (scripts/data/osm_pbf_nodes.mjs, via NODES=<json>) en de wegen van de scan (<city>.ent.json)
+// de dakvormen per pand (3D BAG-dakvlakken, data/world/3dbag_dak.json.gz van branch v077-g-realisme; DAK=<pad>): [id, vorm, goot dm, nok dm, nokrichting, helling, nokken, plat %]
+const dakFile = process.env.DAK;
+const DAK = new Map();
+if (dakFile && fs.existsSync(dakFile)) for (const r of JSON.parse(zlib.gunzipSync(fs.readFileSync(dakFile))).rows) DAK.set(String(r[0]), r);
 const nodesFile = process.env.NODES, entFile = src.replace(/\.json$/, '') + '.ent.json';
 const ENT = nodesFile && fs.existsSync(nodesFile) ? JSON.parse(fs.readFileSync(nodesFile, 'utf8')).filter((n) => n.tags.entrance) : [];
 const ROADS = fs.existsSync(entFile) ? JSON.parse(fs.readFileSync(entFile, 'utf8')).roads : [];
@@ -66,6 +71,10 @@ for (const sp of ALL_SPECS) {
   if (!h) { console.log('geen hoogte', sp.id); bad++; continue; }
   const site = { id: sp.id, osm: sp.osm, cen: cenOf(w.pts), c: [r2(bx.x), r2(bx.y)], angle: +bx.angle.toFixed(4), len: r2(bx.len), wid: r2(bx.wid), h: r2(h), h50: w.h50 != null ? r2(w.h50) : null, area: w.area, year: w.year || null, rc: w.roof || null, jac: +j.toFixed(3), poly, D: 4, pm: 1 };
   site.tri = K.triangulate2(poly).tris;
+  { // het dak uit de 3D BAG: vorm, goot, nok en de nokrichting in het lokale frame (graden, 0 tot 180)
+    const r = w.bagid ? DAK.get(String(w.bagid).replace(/^0+/, '')) : null;
+    if (r) { const local = Number.isFinite(r[4]) ? (((r[4] - bx.angle * 180 / Math.PI) % 180) + 180) % 180 : null; site.rd = [r[1], r2(r[2] / 10), r2(r[3] / 10), local === null ? null : r2(local), r[5] || 0, r[7]]; }
+  }
   { const rp = KIT.roofPlanOf(site); site.rp = rp ? { ux: +rp.ux.toFixed(5), uy: +rp.uy.toFixed(5), cover: +rp.cover.toFixed(3), mainShort: +rp.mainShort.toFixed(2), area: +rp.area.toFixed(1), wings: rp.wings.map((w) => ({ ...w, a0: r2(w.a0), a1: r2(w.a1), c0: r2(w.c0), c1: r2(w.c1) })) } : null; }
   if (ent) { // in het lokale frame, dan op de dichtstbijzijnde gevel van de vereenvoudigde omtrek (a = meters vanaf het begin van die gevel)
     const lx = (ent.w[0] - bx.x) * ca + (ent.w[1] - bx.y) * sa, lz = -(ent.w[0] - bx.x) * sa + (ent.w[1] - bx.y) * ca;
