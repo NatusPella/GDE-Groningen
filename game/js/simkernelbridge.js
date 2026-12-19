@@ -195,3 +195,8 @@ export function unpackWalkers(K, peds) {
   }
   return moved;
 }
+
+// De stap en de bulkvragen van de sim-kern in Rust (ADR 0076, docs/WASM-KERNEN.md): dezelfde uitkomst als de JS-kern (bitgelijk, getest), met de JS-kern als
+// terugval bij een laad- of runtimefout en met ?perfoff=wasm (de loader) als uitzetter. De brug roept stepKernel aan in plaats van stepSim.
+export { stepSimAuto as stepKernel, sampleHeightsAuto, writeInstanceMatricesAuto, resolveCirclesAuto } from './wasm/simwasm.js';
+export { wasmStatus as kernelBackend } from './wasm/loader.js';

@@ -104,6 +104,11 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
+      - name: Rust-rekenkernen (wasm32-target)
+        continue-on-error: true
+        run: rustup target add wasm32-unknown-unknown
+
       - name: Stage, AppImage en tar.gz
         working-directory: desktop
         env:

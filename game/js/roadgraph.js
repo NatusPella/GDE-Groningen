@@ -25,6 +25,7 @@
 // 6 unclassified, 7 residential / living street.
 
 import { isPtsClosed } from './roadclosures.js';
+import { astarNearWasm } from './wasm/graphwasm.js';
 
 export const KIND_OF_TYPE = {
   motorway: 1, motorway_link: 2, trunk: 3, trunk_link: 2, primary: 3, primary_link: 2, secondary: 4, secondary_link: 2,
@@ -409,6 +410,19 @@ export function roadPathNear(from, to, maxNodes = 2500) {
   if (!G || !from || !to) return null;
   if (from.a === to.a && from.b === to.b && (!from.one || to.da >= from.da)) return [[from.x, from.y], [to.x, to.y]];
   const tx = to.x, ty = to.y;
+  // WASM-kern (#1460, ADR 0076): dezelfde begrensde A* in Rust; undefined (niet geladen, ?perfoff=wasm of een fout) = de JS-lus hieronder
+  {
+    const sd = [[from.b, from.db]];
+    if (!from.one) sd.push([from.a, from.da]);
+    const wr = astarNearWasm('road.fwd', { n: G.N, x: G.x, y: G.y, start: G.fwd.start, to: G.fwd.to, len: G.fwd.len }, sd, tx, ty, to.a, to.one ? -1 : to.b, maxNodes);
+    if (wr === null) return null;
+    if (wr) {
+      const pts = [[from.x, from.y]];
+      for (const n of wr.nodes) pts.push([G.x[n], G.y[n]]);
+      if (wr.hit) pts.push([to.x, to.y]);
+      return pts;
+    }
+  }
   const h = (n) => Math.hypot(G.x[n] - tx, G.y[n] - ty);
   const dist = new Map(), prev = new Map(), done = new Set();
   const heap = [];

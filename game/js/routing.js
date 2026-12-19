@@ -19,6 +19,7 @@ import { roadNetReady, roadGraphBuilt, roadGraphVersion, snapRoad, roadCostsFor,
 import { playerBusy } from './busy.js';
 import { walkPathHook } from './latehooks.js';
 import { simKernelOn, routingHeap } from './simkernelbridge.js';
+import { astarCsrWasm } from './wasm/graphwasm.js';
 import { poiLayerPlace, poiLayerPlaces } from './facilities.js';
 import { mayBuildGraph } from './graphgate.js';
 import { createTtlCache } from './ttlcache.js';
@@ -393,11 +394,27 @@ class Heap {
 // resort when a one-way the city map cuts off at its edge leaves no way) (true/false kept for walk/drive)
 // A snap's alts (pieces tied with it at a junction) are starts and goals too; `used` holds the ones the last way ran from and to.
 let used = null;
+// WASM-A* (wasm/src/path.rs gde_astar_csr). undefined = niet beschikbaar of mislukt: de JS-lus doet het dan. Het pad staat in een hergebruikte Int32Array.
+function wasmAstar(adjKey, G, adj, seedList, goals, gx, gy, initBest) {
+  const ns = seedList.length / 2;
+  if (!ns || !goals.size) return undefined;
+  const sn = new Int32Array(ns), sc = new Float64Array(ns);
+  for (let i = 0; i < ns; i++) { sn[i] = seedList[2 * i]; sc[i] = seedList[2 * i + 1]; }
+  const gn = [], ge = [];
+  for (const [n, l] of goals) for (const e of l) { gn.push(n); ge.push(e.extra); }
+  const path = G._wasmPath && G._wasmPath.length >= G.N ? G._wasmPath : (G._wasmPath = new Int32Array(G.N));
+  const r = astarCsrWasm('route.' + adjKey, { n: G.N, x: G.x, y: G.y, start: adj.start, to: adj.to, len: adj.len }, { nodes: sn, cost: sc, count: ns },
+    { nodes: Int32Array.from(gn), extra: Float64Array.from(ge), count: gn.length }, gx, gy, 2 * SNAP_TIE_M, 0.1, path, initBest);
+  if (r) r.path = path;
+  return r;
+}
+
 function astar(fromSnap, toSnap, walkMode, nodesOut = null) {
   const G = graph;
   const mode = walkMode === true ? 'walk' : walkMode === false ? 'drive' : walkMode;
   const adj = SOFT_ADJ[mode] ? G[SOFT_ADJ[mode]] : mode === 'walk' ? G.walk : mode === 'bike' ? G.bike : mode === 'mixed' ? G.mixed : mode === 'free' ? G.free : mode === 'driveAvoid' ? G.driveAvoid : G.drive;
   walkMode = mode === 'walk' || mode === 'bike' || mode === 'walkSoft' || mode === 'bikeSoft';
+  const adjKey = SOFT_ADJ[mode] ? mode : mode === 'walk' || mode === 'bike' || mode === 'mixed' || mode === 'free' || mode === 'driveAvoid' ? mode : 'drive';
   const stamp = ++G.stamp;
   const gx = toSnap.x, gy = toSnap.y;
   // the alts lie within the tie distance of the snap itself, from both ends
@@ -415,10 +432,13 @@ function astar(fromSnap, toSnap, walkMode, nodesOut = null) {
   const froms = fromSnap.alts ? [fromSnap, ...fromSnap.alts] : [fromSnap];
   const tos = toSnap.alts ? [toSnap, ...toSnap.alts] : [toSnap];
   const startOf = new Map();
+  // de zaden eerst als lijst (zonder dubbelen, het laagste g wint): zowel de WASM-kern als de JS-lus beginnen daarmee
+  const seedBest = new Map(), seedList = [];
   const seed = (n, g, c) => {
-    if (G.seen[n] === stamp && G.g[n] <= g) return;
+    if (seedBest.get(n) <= g) return;
+    seedBest.set(n, g);
     startOf.set(n, c);
-    relax(n, g, -1);
+    seedList.push(n, g);
   };
   for (const c of froms) {
     const fr = G.roadNodes.get(c.road);
@@ -441,19 +461,45 @@ function astar(fromSnap, toSnap, walkMode, nodesOut = null) {
       if (d < best) { best = d; bestEnd = -2; startC = f; endC = t; }
     }
   }
-  while (heap.size) {
-    if (heap.peekF() >= best) break;
-    const n = heap.pop();
-    if (G.done[n] === stamp) continue;
-    G.done[n] = stamp;
-    settled++;
-    const gn = G.g[n];
-    const gl = goals.get(n);
-    if (gl) for (const e of gl) if (gn + e.extra < best) { best = gn + e.extra; bestEnd = n; endC = e.c; }
-    for (let e = adj.start[n], end = adj.start[n + 1]; e < end; e++) {
-      const m = adj.to[e];
-      if (G.done[m] === stamp) continue;
-      relax(m, gn + adj.len[e] + (closureFn && !walkMode ? closureFn(G.x[m], G.y[m]) : 0), n);
+  // WASM-kern (#1460, ADR 0076): dezelfde A* in Rust, tenzij de afsluitingsfunctie per knoop meetelt (een JS-terugroep) of ?perfoff=wasm
+  let wr;
+  if (!(closureFn && !walkMode)) wr = wasmAstar(adjKey, G, adj, seedList, goals, gx, gy, best);
+  if (wr) {
+    settled = wr.settled;
+    if (wr.pathLen > 0) {
+      bestEnd = wr.endNode; best = wr.cost;
+      let ex = Infinity;
+      for (const e of goals.get(bestEnd)) if (e.extra < ex) { ex = e.extra; endC = e.c; }
+      const P = wr.path;
+      const pts = [[endC.x, endC.y]];
+      for (let i = wr.pathLen - 1; i >= 0; i--) {
+        pts.push([G.x[P[i]], G.y[P[i]]]);
+        if (nodesOut) nodesOut.push(P[i]);
+      }
+      startC = startOf.get(P[0]);
+      pts.push([startC.x, startC.y]);
+      pts.reverse();
+      if (nodesOut) nodesOut.reverse();
+      if (!nodesOut) stats.lastSettled = settled;
+      used = { from: startC, to: endC };
+      return pts;
+    }
+  } else {
+    for (let i = 0; i < seedList.length; i += 2) relax(seedList[i], seedList[i + 1], -1);
+    while (heap.size) {
+      if (heap.peekF() >= best) break;
+      const n = heap.pop();
+      if (G.done[n] === stamp) continue;
+      G.done[n] = stamp;
+      settled++;
+      const gn = G.g[n];
+      const gl = goals.get(n);
+      if (gl) for (const e of gl) if (gn + e.extra < best) { best = gn + e.extra; bestEnd = n; endC = e.c; }
+      for (let e = adj.start[n], end = adj.start[n + 1]; e < end; e++) {
+        const m = adj.to[e];
+        if (G.done[m] === stamp) continue;
+        relax(m, gn + adj.len[e] + (closureFn && !walkMode ? closureFn(G.x[m], G.y[m]) : 0), n);
+      }
     }
   }
   if (!nodesOut) stats.lastSettled = settled;

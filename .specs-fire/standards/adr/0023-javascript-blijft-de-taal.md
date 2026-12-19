@@ -4,7 +4,7 @@
 - **Datum:** 2026-11-07
 - **Spec:** `.specs-fire/standards/tech-stack.md` (§ Taal)
 - **Gebied:** de hele codebase, tooling, CI
-- **Gerelateerd:** #637, de branch `ts-poc` (waar dit besluit eerder als 0022 gedraft stond), #593
+- **Gerelateerd:** [0076](0076-rust-wasm-voor-zware-rekenkernen.md) (uitzondering: pure rekenkernen in Rust naar WASM, besloten 19-12), #637, de branch `ts-poc` (waar dit besluit eerder als 0022 gedraft stond), #593
 
 ## Context
 
@@ -23,6 +23,8 @@ De POC maakt ook zichtbaar wat "landen" zou kosten: `three-imports` (174 modules
 - **Het besluit laten staan zonder het in main te zetten**: dat is de huidige toestand en die kost elke sessie opnieuw tijd (dit issue).
 
 ## Gevolgen
+
+- **Uitzondering (19-12, ADR 0076):** pure rekenkernen (ruimtelijke queries, kortste pad, tegeldecoder, simulatiestap) mogen in Rust naar WASM, met een JS-terugval als referentie. Spelcode, UI en render blijven JavaScript; er komt nog steeds geen TypeScript.
 
 - `tech-stack.md` § Taal is de regel: JavaScript (ES-modules), geen TypeScript en geen build-stap voor de gamecode; deze ADR noemt de reden en het afgewezen alternatief.
 - `ts-poc` en `three-imports` worden als historie gearchiveerd (niet gemerged); de POC-bevindingen staan in `docs/archief/2026-11/typescript-poc.md`.

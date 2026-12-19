@@ -132,6 +132,11 @@ jobs:
         continue-on-error: true
         run: npm install --no-save --no-package-lock --no-audit --no-fund --prefix .tools esbuild@0.25.5
 
+      # De Rust-rekenkernen (ADR 0076): de stage bouwt game/wasm/gde-kernels.wasm als de target er is; zonder target (of bij een fout) draait het spel op de JS-terugval.
+      - name: Rust-rekenkernen (wasm32-target)
+        continue-on-error: true
+        run: rustup target add wasm32-unknown-unknown
+
       - name: Webversie bouwen
         env:
           GDE_PREBUILT_WORLD: ${{ runner.temp }}/gde-world/world
