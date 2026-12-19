@@ -459,7 +459,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | crowdplan.js | 179 | Publiek (bouwsteen G0b): de pure kant van een herbruikbaar publiek langs een parcours of rond een plein. |
 | ctxidentiteit.js | 27 | Eigen identiteit per context (#1004, ADR 0040 "eigen identiteit per context"): een proefset van twee, golf en farming. |
 | cuegestures.js | 41 | Automatische gebaren bij een regel (#955 #956): welke pose-clip (poseclips.js) past bij wat er gezegd wordt? Puur en deterministisch: dezelfde tekst, hetzelf... |
-| cullbvh.js | 199 | Hierarchical culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 1). |
+| cullbvh.js | 203 | Hierarchical culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 1). |
 | cutaudio.js | 119 | Sound for staged cutscenes (#117, #173): a pure plan from a scene def. |
 | cutdirector.js | 137 | Directing engine for dialogue scenes (cutscene quality system, docs/CUTSCENE-REGIE-21-11.md): from semantic data (who speaks, to whom, emotion, kind of line)... |
 | cutgates.js | 23 | Poorten voor de losse regiemomenten (landmark-orbit, Ommelanden-scène, …): zo'n scène zet de camera over en pauzeert de wereld, dus hij mag nooit beginnen mi... |
@@ -542,7 +542,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | downloadlink.js | 57 | Download link of the web version (owner feedback 29-11: "een pagina waar je hem ook kan downloaden"): the browser build shows a "Downloaden" row in the main ... |
 | dprwatch.js | 34 | Het venster naar een ander beeldscherm slepen verandert devicePixelRatio (#1459: "op beeldscherm 1 speelt het prima, op beeldscherm 2 moet het spel meer lade... |
 | drachtenrit.js | 123 | De rit naar Tjalke (#411): een zijmissie van één keer. |
-| drawpool.js | 108 | The pure parts of the multi-draw pool (multidraw3d.js): the allocator for ranges inside one big buffer and the culling of the pooled pieces against a frustum. |
+| drawpool.js | 109 | The pure parts of the multi-draw pool (multidraw3d.js): the allocator for ranges inside one big buffer and the culling of the pooled pieces against a frustum. |
 | drift.js | 96 | Drift scoring with combos. |
 | driftzone.js | 319 | Drift zones: three big roundabouts where drifting counts. |
 | drunk.js | 170 | Tipsy after the kroegentocht: world.drunk (0..1) rises at each pub and wears off a couple of minutes later (a respawn sobers you up at once). |
@@ -1220,7 +1220,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | noticetiming.js | 131 | Meldingen: duur en aflopend balkje (opdracht van de eigenaar 21-11). |
 | notifydirector.js | 137 | The notification director (eigenaarsmelding 29-11: "soms heel veel meldingen na elkaar en dan een hele tijd niks"). |
 | notifyqueue.js | 411 | De ene meldingenwachtrij (eigenaarsbesluit 22-11, voortgebouwd op de meldingenpoort van #990/#1069): alle meldingen van het spel (kaarten, prestaties, telefo... |
-| occlusionraster.js | 353 | Occlusion culling without a GPU read-back (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
+| occlusionraster.js | 379 | Occlusion culling without a GPU read-back (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | occupants.js | 173 | Wie zit er in welke auto (#49). |
 | ochtendkaart.js | 37 | De ochtendkaart (#1623): elke ochtend een kaartje met hooguit vier regels uit gegevens die er al zijn: de dag, wat er vandaag is, wat er komt en eventueel re... |
 | offences.js | 161 | Traffic offences an agent can see (#43, step 2): running a red light, driving against the one-way, speeding. |
@@ -1590,7 +1590,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
 | scene3d/cull3d.js | 305 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
 | scene3d/kissheart3d.js | 97 | Het kushartje: een camerawijzende sprite uit een canvas. |
-| scene3d/occlusion3d.js | 126 | The game side of occlusion culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
+| scene3d/occlusion3d.js | 128 | The game side of occlusion culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | scene3d/pedfade3d.js | 48 | Voetgangers verdwijnen en verschijnen met een schermdeur-dither: per materiaal een kloon met een uFade-uniform in 16 stappen, die hetzelfde programma delen. |
 | scene3d/prewarm3d.js | 483 | Licht-variant-warmup: elk lit materiaal heeft twee programmavarianten (met en zonder het nachtlichtrig); hier staan de stand-ins en de scan die ze vooraf com... |
 | scene3d/routeribbon3d.js | 324 | Route-ribbon en wegwijzer-beacon: het chevronlint op de weg voor de actieve route en het paaltje van het eigen waypoint. |
@@ -1991,11 +1991,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tileparts.js | 221 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
 | tileplace.js | 242 | Placement queries over the streamed tiles (docs/PROVINCIE-PLAN.md): the one way the city and the countryside ask "is something standing here" and "where is t... |
 | tileready.js | 317 | Wanneer is een tegel "klaar voor de speler"? (#1354) Puur: geen three.js, geen DOM, geen eigen timers (de aanroeper geeft `now` in ms), zodat scripts/tilerea... |
-| tilestore.js | 583 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
+| tilestore.js | 646 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 23 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
-| tileworld.js | 982 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
+| tileworld.js | 987 | TileWorld: the GameMap query API (buildingsNear, roadsNear, waterNear, nearestRoadPoint, groundHeightAt, isOnBridge, escapeBuilding, isOpenSpot, ...) over st... |
 | timewarn.js | 23 | Waarschuwing als de missie- of klustijd bijna op is (#985): een melding en een piep bij 30 en 10 s. |
 | timingassist.js | 65 | #957: de timing-balken (stagetiming.js, heist.js) waren te streng: de groene zone was smal en de naald snel, ook op de ontspannen stand. |
 | todo.js | 919 | "Te doen": one catalogue of everything there is to do, for the pause menu (Overzicht, Te doen), the map's marker card and search. |
