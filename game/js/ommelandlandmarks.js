@@ -5,6 +5,7 @@ import { createLandmarkLayer } from './landmarklayer3d.js';
 import { installeerUitkijkpunten } from './verkenpunten.js';
 import { monumentPois } from './heritagearea.js';
 import { stationFit } from './propfilter.js';
+import { provExtraItems } from './provincekits.js';
 
 // The landmark kits in today's Ommeland (LK1): the candidates from
 // game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city
@@ -55,7 +56,7 @@ function prepareLandmarks(items, map) {
       const twin = mills.find((m) => near(m, it, 20));
       if (twin) { if (!twin.n && it.n) twin.n = it.n; twin.t = { ...it.t, ...twin.t }; continue; }
       mills.push({ ...it, t: { ...it.t } });
-    } else if (['tower', 'castle', 'farm', 'silo', 'factory', 'pakhuis', 'flat', 'townhall', 'station', 'school', 'museum'].includes(it.k)) other.push(it);
+    } else if (['tower', 'castle', 'farm', 'silo', 'factory', 'pakhuis', 'flat', 'townhall', 'station', 'school', 'museum', 'fort', 'sluis'].includes(it.k)) other.push(it);
   }
   const out = [];
   for (const c of churches) {
@@ -135,11 +136,15 @@ export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null
       // het spoor van de tegels gepast en wacht daarvoor op een achtergrondvenster over de hele provincie (tot twee minuten): tot dan stond
       // er nergens een kit en was een kerk als de Jacobikerk in Uithuizen een flatblok van 27 m met woningramen (het tegelpand onder de kit).
       const lone = j.items.filter(lonelyKitItem);
+      // v077-x: the bastion kits of Bourtange and a bank building at each lock of sluizen.json (provincekits.js provExtraItems); they come
+      // with the full list below, the locks are read meanwhile (a local file, no address)
+      const locksP = fetch(new URL('sluizen.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((x) => (x && x.sluizen) || []).catch(() => []);
       S.list = prepareLandmarks(j.items.filter((it) => !lonelyKitItem(it)), world.map);
       setKitList(S.list); // (the tiles' own church kits leave the churches of this list alone, #406)
       S.layer = createLandmarkLayer(scene, S.list);
       // a church without an outline of its own is fitted to the tiles' church there: then the whole list, in place of the first
       const full = await withTiles(world.map, lone.map((it) => [it.x, it.y]), () => prepareLandmarks(j.items, world.map), { radius: 60, token: 'kits' });
+      full.push(...prepareLandmarks(provExtraItems(j.items, await locksP), world.map));
       if (S.layer) S.layer.dispose();
       S.list = full;
       setKitList(S.list);

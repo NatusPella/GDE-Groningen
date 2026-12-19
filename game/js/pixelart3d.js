@@ -125,6 +125,7 @@ export function composeMatrix(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, s
   return new THREE.Matrix4().compose(_v.set(x, y, z), _q, _s.set(sx, sy, sz));
 }
 
+let unitBox = null;
 export class GeoBuilder {
   constructor(groupCount = 1) {
     this.groups = [];
@@ -184,6 +185,15 @@ export class GeoBuilder {
   // `color` may be fn(x, y, z) -> hex, evaluated at each triangle centroid.
   geo(geometry, matrix, color, group = 0) {
     const src = geometry.index ? geometry.toNonIndexed() : geometry;
+    this._geoKeep(src, matrix, color, group);
+    if (src !== geometry) src.dispose();
+    geometry.dispose();
+    return this;
+  }
+
+  // The body of geo() on a non-indexed geometry that stays alive (the shared unit box of box(): no toNonIndexed and no dispose per box).
+  _geoKeep(src, matrix, color, group = 0) {
+    const geometry = src;
     const pos = src.attributes.position;
     const uv = src.attributes.uv;
     const colorFn = typeof color === 'function' ? color : null;
@@ -201,14 +211,14 @@ export class GeoBuilder {
       if (flip) this._push(group, A, C, B, rgb, uvs && [uvs[0], uvs[1], uvs[4], uvs[5], uvs[2], uvs[3]]);
       else this._push(group, A, B, C, rgb, uvs);
     }
-    if (src !== geometry) src.dispose();
-    geometry.dispose();
     return this;
   }
 
-  // Axis-aligned-in-local-space box: centre, size, optional rotation.
+  // Axis-aligned-in-local-space box: centre, size, optional rotation. One shared unit box scaled by the matrix (same vertices and uvs as a
+  // BoxGeometry of that size: the uvs of a box do not depend on its size), so a box costs no geometry allocation.
   box(x, y, z, sx, sy, sz, color, group = 0, rx = 0, ry = 0, rz = 0) {
-    return this.geo(new THREE.BoxGeometry(sx, sy, sz), composeMatrix(x, y, z, rx, ry, rz), color, group);
+    if (!unitBox) unitBox = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+    return this._geoKeep(unitBox, composeMatrix(x, y, z, rx, ry, rz, sx, sy, sz), color, group);
   }
 
   get triangleCount() {
