@@ -88,6 +88,8 @@ export const FALLBACK_OUTFITS = Object.freeze({
   daan: { top: 'jacket', bottom: 'jeans', shoeType: 'sneaker' },           // glimmend jasje bij de gitaar
   femke: { top: 'jacket', bottom: 'jeans', shoeType: 'sneaker' },          // gele keepersjack
   hennie: { top: 'jacket', bottom: 'trousers', shoeType: 'leather' },      // linnen jasje
+  gosse: { top: 'coat', bottom: 'trousers', shoeType: 'leather' },        // de carnavalsprins van Grijpskerk: rode cape boven nette broek
+  ria: { top: 'cardigan', bottom: 'trousers', shoeType: 'leather' },       // maakt de Straatkrant met potlood: een vest, zoals thuis aan tafel
 });
 
 // Vul de NPC-tabel aan. Een figuur met eigen `look.top` blijft ongemoeid (met de hand gekozen); anders komen de velden uit het blad onder

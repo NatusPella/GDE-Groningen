@@ -38,7 +38,7 @@ ok(roomTone('winkel', 'bakker') === roomTone('winkel'), 'een winkelvariant zonde
 
 // --- de koppeling in de bronnen ---
 const amb = read('game/js/sfx/ambience.js'), aud = read('game/js/audio.js'), ints = read('game/js/interiors.js');
-ok(/roomTone\(world\.insideKind, world\.insideSub\)/.test(amb) && amb.includes("from './binnenklank.js'"), 'ambience.js leest de kamertoon uit binnenklank.js');
+ok(/roomTone\(kamerSoort\(world\), world\.insideSub\)/.test(amb) && amb.includes("from './binnenklank.js'"), 'ambience.js leest de kamertoon uit binnenklank.js');
 ok(/musicLowpassFor\(hz, \{ diegetic, insideKind: world\.insideKind, insideSub: world\.insideSub/.test(aud), 'audio.js dempt de radio via musicLowpassFor (roomMusicHz)');
 ok(/w\.insideSub = /.test(ints) && /w\.insideKind = /.test(ints), 'interiors.js zet insideKind en insideSub');
 
