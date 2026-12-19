@@ -42,4 +42,18 @@ for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
   assert.deepEqual(p, [], `${f}: ${p.join('; ')}`);
   n++;
 }
+// #1505: elke job met een eigen runner heeft een timeout-minutes (een vastgelopen job kost anders tot 6 uur aan minuten)
+export function jobsZonderTimeout(txt) {
+  const jobs = txt.replace(/\r\n/g, '\n').split(/^jobs:\s*$/m)[1] || '';
+  const out = [];
+  for (const blok of jobs.split(/^  (?=[\w-]+:\s*$)/m).slice(1)) {
+    if (/^    runs-on:/m.test(blok) && !/^    timeout-minutes:/m.test(blok)) out.push(blok.split(':')[0]);
+  }
+  return out;
+}
+assert.deepEqual(jobsZonderTimeout('jobs:\n  a:\n    runs-on: x\n    timeout-minutes: 5\n  b:\n    runs-on: x\n'), ['b']);
+for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+  const z = jobsZonderTimeout(fs.readFileSync(path.join(dir, f), 'utf8'));
+  assert.deepEqual(z, [], `${f}: jobs zonder timeout-minutes: ${z.join(', ')}`);
+}
 console.log(`workflow_yaml_test: ${n} workflows geldig`);

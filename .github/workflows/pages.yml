@@ -8,6 +8,12 @@ name: Pages (marketing)
 
 on:
   workflow_dispatch:
+    inputs:
+      zonder_spel:
+        description: 'Ja, publiceer ALLEEN de marketingpagina en haal /play/ weg (voor het spel: pages-deploy.yml)'
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -20,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && inputs.zonder_spel == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -39,7 +45,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.actor == github.repository_owner
+    if: github.actor == github.repository_owner && inputs.zonder_spel == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

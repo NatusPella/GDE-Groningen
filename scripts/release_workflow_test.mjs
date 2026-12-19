@@ -71,6 +71,10 @@ const sh = read('desktop/release.sh');
 ok(/release\/release_notes\.mjs/.test(sh) && /--log-uit=dist/.test(sh), 'release.sh (terugval) gebruikt dezelfde notitiebouwer');
 ok(!/short notes|korte notities met link/i.test(sh.replace(/^\s*#.*$/gm, '')), 'release.sh heeft geen "alleen een link"-terugval meer');
 
+// #1614: de webzip breekt de release niet halverwege; de marketingworkflow haalt het spel alleen weg na een bewuste keuze
+ok(/if ! npm run web:zip/.test(sh) && /WEBZIP=""/.test(sh), 'release.sh --web: een mislukte webzip stopt de release niet');
+ok(/zonder_spel/.test(read('.github/workflows/pages.yml')) && (read('.github/workflows/pages.yml').match(/inputs\.zonder_spel == true/g) || []).length === 2, 'pages.yml (marketing) haalt /play/ alleen weg met een bewuste keuze op beide jobs');
+
 const kleineLog = '## [1.2.3] - 2026-01-01\n\nEen mooie versie met nieuwe dingen.\n\n### Nieuw\n\n- Eerste punt van de log.\n- Tweede punt van de log.\n\n## [1.2.2] - 2025-12-01\n\n- Oud punt.\n';
 ok(changelogSection(kleineLog, '1.2.3').includes('Tweede punt van de log.') && !changelogSection(kleineLog, '1.2.3').includes('Oud punt'), 'changelogSection pakt precies één sectie');
 ok(changelogSection(kleineLog, '9.9.9') === '', 'een ontbrekende sectie is leeg');

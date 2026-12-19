@@ -157,9 +157,13 @@ fi
 WEBZIP=""
 if [ -n "$WEB" ]; then
   # stages into ../web-dist itself (build/ stays as it is)
-  npm run web:zip
+  # #1614: de webzip is een extra en mag de release niet halverwege breken (geen zip-programma op Windows, itch.io-limiet,
+  # ffmpeg weg): bij een fout meldt het script dat en gaat de release door; draai later `npm run web:zip`.
   WEBZIP="../GDE-Groningen-$VERSION-web.zip"
-  [ -f "$WEBZIP" ] || { echo "Web zip missing"; exit 1; }
+  if ! npm run web:zip || [ ! -f "$WEBZIP" ]; then
+    echo "WAARSCHUWING: webzip mislukt; de release gaat door zonder. Draai later: cd desktop && npm run web:zip"
+    WEBZIP=""
+  fi
   rm -rf ../web-dist
 fi
 

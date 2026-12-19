@@ -55,7 +55,7 @@ export class Reliable {
     if (this.pending.length >= this.maxPending) return false;
     const seq = this.nextSend; this.nextSend = (this.nextSend + 1) & 0xffff || 1;
     const bytes = encodeJson(T.EVENT, seq, tick, this.sendEpoch, body);
-    this.pending.push({ seq, bytes, at: now });
+    this.pending.push({ seq, bytes, at: now, body });
     emit(bytes); return true;
   }
   // bevestiging: cumulatief, alles vóór `expected` is binnen
@@ -90,6 +90,8 @@ export class Reliable {
     emit(encodeSimple(T.ACK, this.recvEpoch, 0, this.expected));
     return out;
   }
+  // Wat nog niet bevestigd is en een `k` uit `soorten` heeft: de bodies, voor een reset die de wachtrij leegt (een beloning aan een gast die weg was mag niet verdwijnen).
+  onbevestigd(soorten) { return this.pending.filter((p) => p.body && soorten.has(p.body.k)).map((p) => p.body); }
   // de zendkant helemaal opnieuw (hervatten met een nieuw welkom): nieuw tijdperk, volgnummer 1, niets meer in de wachtrij. De ontvangkant blijft zoals hij was: wat de ander nog stuurt komt gewoon aan.
   reset() { this.pending = []; this.nextSend = 1; this.sendEpoch = this.sendEpoch % 255 + 1; }
 }
