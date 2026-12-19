@@ -3,6 +3,7 @@ import { offsetPoly, simplifyRing, roofSpots, pointInPoly, area, edgeFrames } fr
 
 const edgeFramesOf = (poly) => edgeFrames(poly);
 import { hash2 } from '../rng.js';
+import { PRESETS } from './herostad2_presets.js';
 
 // Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): one generic builder for the large recognisable buildings of the city
 // (campus buildings, hospitals, schools, halls, towers, flats) on the REAL outline (BAG polygon, simplified), driven by a style
@@ -26,6 +27,8 @@ export const STYLE_DEFAULTS = {
 
 const merge = (a, b) => ({ ...a, ...b, win: { ...a.win, ...(b.win || {}) }, roof: { ...a.roof, ...(b.roof || {}) } });
 export const styleOf = (s) => merge(STYLE_DEFAULTS, s || {});
+// a spec: its preset (herostad2_presets.js) with its own style on top
+export const resolveStyle = (sp) => { const p = (sp.preset && PRESETS[sp.preset]) || {}, o = sp.style || {}; return merge(merge(STYLE_DEFAULTS, p), { ...o, win: { ...(p.win || {}), ...(o.win || {}) }, roof: { ...(p.roof || {}), ...(o.roof || {}) } }); };
 
 // --- parts -----------------------------------------------------------------------------------------------------------------
 
@@ -35,7 +38,7 @@ const TRI = new WeakMap();
 function prism(B, poly, y0, y1, color, g, vary = 0.05) {
   if (y1 - y0 < 1e-3) return;
   let t = TRI.get(poly);
-  if (!t) { t = triangulate2(poly); TRI.set(poly, t); }
+  if (!t) { t = triangulate2(poly); TRI.set(poly, t); } // (site.tri hands the stored triangulation in, see buildSite)
   const T = [], P = (q, y) => [q[0], y, q[1]];
   // triangulate2 gives counter-clockwise (x, z) triples, which face down in 3D: the top cap is reversed
   for (const [i, j, k] of t.tris) { T.push([P(poly[i], y1), P(poly[k], y1), P(poly[j], y1)], [P(poly[i], y0), P(poly[j], y0), P(poly[k], y0)]); }
@@ -75,10 +78,12 @@ function band(B, poly, y0, y1, r, color, g = G_PLAIN) {
   return !!out;
 }
 
+const ty0 = (sy, wh) => sy + wh;
+
 // --- facade ----------------------------------------------------------------------------------------------------------------
 
 // Windows of one edge, one floor zone [fy0, fy1] (the band rings are the caller's): returns the number of panes
-function bays(B, F, S, fy0, fy1, D, firstFloor) {
+function* bays(B, F, S, fy0, fy1, D, firstFloor) {
   const L = F.len, m = 0.55, r = S.relief, w = S.win;
   const avail = L - 2 * m;
   if (avail < 1.6) return 0;
@@ -96,7 +101,9 @@ function bays(B, F, S, fy0, fy1, D, firstFloor) {
   }
   if (mode === 'curtain') {
     const pitch = w.pitch, nc = Math.max(1, Math.round(avail / pitch)), cw = avail / nc;
+    let mark = B.triangleCount;
     for (let c = 0; c < nc; c++) {
+      if (B.triangleCount - mark > 600) { mark = B.triangleCount; yield; }
       const a0 = m + c * cw;
       const g = litGroup(F, a0, fy0);
       if (g === G_LIT) eb(B, F, a0 + 0.06, a0 + cw - 0.06, fy0 + 0.1, fy1 - 0.1, 0, 0.04, S.glass, G_LIT);
@@ -114,8 +121,9 @@ function bays(B, F, S, fy0, fy1, D, firstFloor) {
   const nb = Math.max(1, Math.floor(avail / w.pitch)), span = avail / nb;
   const ww = Math.min(w.w, span - 0.7), wh = Math.min(w.h, fh - w.sill - 0.45), sy = fy0 + w.sill;
   if (ww < 0.5 || wh < 0.6) return 0;
-  let prev = m;
+  let prev = m, mark = B.triangleCount;
   for (let c = 0; c < nb; c++) {
+    if (B.triangleCount - mark > 600) { mark = B.triangleCount; yield; }
     const wa = m + span * c + (span - ww) / 2;
     eb(B, F, prev, wa, sy, fy1, 0, r, S.wall, S.wallGroup); // pier
     eb(B, F, wa, wa + ww, sy + wh, fy1, 0, r, S.wall, S.wallGroup); // lintel zone
@@ -128,9 +136,15 @@ function bays(B, F, S, fy0, fy1, D, firstFloor) {
       eb(B, F, wa, mid - 0.03, ty - 0.025, ty + 0.025, 0.05, 0.1, S.frame, G_PLAIN);
       eb(B, F, mid + 0.03, wa + ww, ty - 0.025, ty + 0.025, 0.05, 0.1, S.frame, G_PLAIN);
     }
+    if (D >= 4) { // glazing bars (sash windows) and a keystone: the richest setting, for the smaller buildings
+      for (const f of [1 / 3, 2 / 3]) eb(B, F, wa + ww * f - 0.02, wa + ww * f + 0.02, sy, ty0(sy, wh), 0.05, 0.1, S.frame, G_PLAIN);
+      for (const f of [0.3, 0.8]) eb(B, F, wa, wa + ww, sy + wh * f - 0.02, sy + wh * f + 0.02, 0.05, 0.1, S.frame, G_PLAIN);
+      eb(B, F, wa + ww / 2 - 0.12, wa + ww / 2 + 0.12, sy + wh + 0.02, sy + wh + 0.4, r, r + 0.06, S.trim, G_PLAIN);
+      for (const q of [0.12, 0.88]) eb(B, F, wa + ww * q - 0.07, wa + ww * q + 0.07, sy - 0.1 - 0.25, sy - 0.1, 0.04, r + 0.04, S.trim, G_PLAIN);
+    }
     if (D >= 3) { // jambs: thin reveals either side and a head cap over the lintel
-      eb(B, F, wa - 0.1, wa, sy, sy + wh, 0, r * 0.5, S.trim, G_PLAIN);
-      eb(B, F, wa + ww, wa + ww + 0.1, sy, sy + wh, 0, r * 0.5, S.trim, G_PLAIN);
+      eb(B, F, wa, wa + 0.1, sy, sy + wh, 0.05, 0.11, S.trim, G_PLAIN);
+      eb(B, F, wa + ww - 0.1, wa + ww, sy, sy + wh, 0.05, 0.11, S.trim, G_PLAIN);
     }
     prev = wa + ww;
   }
@@ -164,8 +178,8 @@ function* facade(B, poly, y0, y1, S, D, opts = {}) {
     const zy0 = S.mode === 'curtain' ? fy0 + 0.45 : fy0, zy1 = fy1;
     for (const F of frames) {
       if (F.len < 3.2) continue;
-      panes += bays(B, F, S, Math.max(zy0, mn), zy1, D, f === 0);
-      if (B.triangleCount - last > 1500) { last = B.triangleCount; yield; }
+      panes += yield* bays(B, F, S, Math.max(zy0, mn), zy1, D, f === 0);
+      if (B.triangleCount - last > 700) { last = B.triangleCount; yield; }
     }
     yield;
   }
@@ -195,13 +209,13 @@ function entrance(B, poly, S, yBase, D) {
 }
 
 // balconies on the long edges: a slab per bay on every `step` floors and a rail
-function balconies(B, poly, y0, y1, S, D) {
+function* balconies(B, poly, y0, y1, S, D) {
   const bc = S.balcony;
   if (!bc) return;
   const nf = Math.max(1, Math.round((y1 - y0) / S.floorH)), fh = (y1 - y0) / nf, r = S.relief;
   for (const F of edgeFramesOf(poly)) {
     if (F.len < (bc.minEdge ?? 9)) continue;
-    const nb = Math.max(1, Math.floor((F.len - 2) / (bc.w + (bc.gap ?? 2.4))));
+    const nb = Math.max(1, Math.floor((F.len - 2) / ((bc.w + (bc.gap ?? 2.4)) * (S.pm || 1))));
     const span = (F.len - 2) / nb;
     for (let f = bc.fromFloor ?? 1; f < nf; f += bc.step ?? 1) {
       const fy = y0 + f * fh;
@@ -212,6 +226,7 @@ function balconies(B, poly, y0, y1, S, D) {
         if (D >= 2) eb(B, F, a, a + bc.w, fy + 0.18, fy + 1.1, bc.depth - 0.06, bc.depth, S.glass, G_GLASS);
       }
     }
+    yield;
   }
 }
 
@@ -239,8 +254,9 @@ function roofTop(B, poly, roofY, h, S, D, seed) {
   // plant: air-handling boxes (hero level only) and round vents
   if (B.hero) {
     const units = roofSpots(poly, 2.6, 1.6, 0.9, S.plant + 2, seed + 7).filter((u) => !spots.slice(0, 1).some((q) => Math.abs(q[0] - u[0]) < 5.5 && Math.abs(q[1] - u[1]) < 5.5));
-    units.slice(0, S.plant).forEach(([x, z], i) => {
-      const uh = 1.0 + hash2(x, z) * 1.1;
+    const room = h - roofY - 0.3; // plant boxes never poke above the real height
+    if (room >= 0.7) units.slice(0, S.plant).forEach(([x, z], i) => {
+      const uh = Math.min(room - (D >= 2 ? 0.2 : 0), 1.0 + hash2(x, z) * 1.1);
       B.blk(x, roofY, z, 2.6, uh, 1.6, 0, HC.steel, G_METAL, 0.06);
       if (D >= 2) B.frus(x, roofY + uh, z, 0.5, 0.5, 0.18, B.sides(12), HC.charcoal, G_METAL);
       void i;
@@ -260,22 +276,26 @@ function pitchedRoof(B, poly, roofY, ridge, S, D) {
 
 // --- the models ------------------------------------------------------------------------------------------------------------
 
-// roof level: the roof edge below the real top (a lift head or mast reaches the real height h); without a head the parapet tops out at h
+const seedOf = (site) => Math.round(Math.abs(site.c[0] * 3 + site.c[1])) % 997 + 1;
+// roof level: the roof edge below the real top (a lift head or mast reaches the real height h); without a head (or a spot to put one)
+// the parapet tops out at h
 export function roofLevel(site, S) {
   const h = site.h;
   if (S.roof.kind !== 'flat') return h - Math.min(h * 0.35, S.roof.ridge ?? Math.min((site.wid / 2) * 0.55, 6));
-  const par = S.roof.parapet ?? 0.7;
+  const par = offsetPoly(site.poly, -0.28) ? (S.roof.parapet ?? 0.7) : 0; // an outline that cannot be inset gets no parapet
   const base = S.roofY ?? (site.h50 && site.h50 >= h * 0.75 ? site.h50 : h * 0.93);
-  return h - base < 0.8 ? h - par : Math.min(base, h - 0.8);
+  if (h - base < 0.8 || !roofSpots(site.poly, 3.6, 3.6, 1.6, 1, seedOf(site)).length) return h - par;
+  return Math.min(base, h - 0.8);
 }
 
 // the hero and mass build of one site; yields between the parts (herobuild.js slices the work)
 export function* buildSite(B, site, S0, D = site.D || 2) {
   const S = styleOf(S0), poly = site.poly, h = site.h;
-  if (site.pm && site.pm !== 1) S.win = { ...S.win, pitch: S.win.pitch * site.pm };
+  if (site.tri && !TRI.has(poly)) TRI.set(poly, { tris: site.tri });
+  if (site.pm && site.pm !== 1) { S.win = { ...S.win, pitch: S.win.pitch * site.pm }; S.pm = site.pm; }
   const roofY = roofLevel(site, S);
   const hero = B.hero, Dn = hero ? D : 0;
-  const seed = Math.round(Math.abs(site.c[0] * 3 + site.c[1])) % 997 + 1;
+  const seed = seedOf(site);
   const bh = S.base ? S.base.h : 0;
   const tier = S.tier && S.tier.inset ? { from: Math.min(roofY - S.floorH, S.tier.from ?? roofY * 0.8), poly: null } : null;
   if (tier) tier.poly = offsetPoly(poly, -S.tier.inset);
@@ -295,7 +315,7 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
   if (hero) {
     yield* facade(B, poly, bh || 0, bodyTop, S, Dn, { noFirstBand: bh > 0, minY: bh > 0 ? -1 : 0.55 });
     yield;
-    balconies(B, poly, bh || 0, bodyTop, S, Dn);
+    yield* balconies(B, poly, bh || 0, bodyTop, S, Dn);
     if (tier && tier.poly) yield* facade(B, tier.poly, bodyTop, roofY, S, Dn);
     yield;
   } else {
@@ -331,10 +351,11 @@ function* groundFloor(B, poly, S, bh, D, hero) {
 // the mass level: a pane strip per floor and edge, the floor lines as rings
 function massFacade(B, poly, y0, y1, S) {
   const nf = Math.max(1, Math.round((y1 - y0) / S.floorH)), fh = (y1 - y0) / nf;
-  const fr = edgeFramesOf(poly);
-  for (let f = 0; f < nf; f++) {
+  const fr = edgeFramesOf(poly).filter((F) => F.len >= 4);
+  const stride = Math.max(1, Math.ceil((nf * fr.length * 12) / 4200)); // the mass level stays small: one strip per `stride` floors
+  for (let f = 0; f < nf; f += stride) {
     const fy0 = y0 + f * fh;
-    for (const F of fr) { if (F.len < 4) continue; eb(B, F, 0.5, F.len - 0.5, fy0 + fh * 0.3, fy0 + fh * 0.78, 0, 0.05, S.glass, litGroup(F, 0.5, fy0)); }
+    for (const F of fr) eb(B, F, 0.5, F.len - 0.5, fy0 + fh * 0.3, fy0 + fh * (0.78 + 0.9 * (stride - 1)), 0, 0.05, S.glass, litGroup(F, 0.5, fy0));
   }
 }
 

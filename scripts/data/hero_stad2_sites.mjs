@@ -38,11 +38,12 @@ for (const sp of ALL_SPECS) {
   const h = sp.h ?? w.h ?? (w.tags.height ? +w.tags.height : (w.tags['building:levels'] ? +w.tags['building:levels'] * 3.2 : null));
   if (!h) { console.log('geen hoogte', sp.id); bad++; continue; }
   const site = { id: sp.id, osm: sp.osm, cen: cenOf(w.pts), c: [r2(bx.x), r2(bx.y)], angle: +bx.angle.toFixed(4), len: r2(bx.len), wid: r2(bx.wid), h: r2(h), h50: w.h50 != null ? r2(w.h50) : null, area: w.area, year: w.year || null, jac: +j.toFixed(3), poly, D: 4, pm: 1 };
+  site.tri = K.triangulate2(poly).tris;
   // detail: the richest setting (D 4 to 1, then wider bay pitch) with at most 58 000 triangles at the hero level
   for (const [D, pm] of [[4, 1], [3, 1], [2, 1], [2, 1.4], [1, 1.4], [1, 2], [1, 3], [1, 4.5]]) {
     const B = new K.HeroBuilder(0);
     site.D = D; site.pm = pm;
-    for (const _ of KIT.buildSite(B, site, sp.style)) void _; // eslint-disable-line no-unused-vars
+    for (const _ of KIT.buildSite(B, site, KIT.resolveStyle(sp))) void _; // eslint-disable-line no-unused-vars
     site.tris = B.triangleCount;
     if (B.triangleCount <= 58000) break;
   }

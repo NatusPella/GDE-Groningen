@@ -1,6 +1,6 @@
 import { STAD2_SITES } from './herostad2_data.js';
 import { ALL_SPECS } from './herostad2_specs.js';
-import { buildSite, farSite } from './herostad2_kit.js';
+import { buildSite, farSite, resolveStyle } from './herostad2_kit.js';
 
 // Hero-landmarks stad 2 (docs/LANDMARKS-HERO-STAD2.md): the registry of the buildings of the city outside the first seventeen
 // (education, care, culture, sport, towers and flats, shops, hotels). One entry per building with the same shape as the entries of
@@ -16,10 +16,11 @@ const cellKey = (cx, cy) => cx * 100003 + cy;
 for (const sp of ALL_SPECS) {
   const site = STAD2_SITES[sp.id];
   if (!site) continue;
+  const style = resolveStyle(sp);
   const entry = {
-    id: 's2_' + sp.id, keys: [], group: sp.group, key: sp.key, site, style: sp.style,
+    id: 's2_' + sp.id, keys: [], group: sp.group, key: sp.key, site, style,
     realH: site.h,
-    build: (B) => buildSite(B, site, sp.style), far: (B) => farSite(B, site, sp.style),
+    build: (B) => buildSite(B, site, style), far: (B) => farSite(B, site, style),
     tri0: [Math.round(site.tris * 0.9), 60000], tri1: [200, 6500],
     reach: 1 + Math.min(0.5, site.h / 150),
     fp: { x: site.c[0], y: site.c[1], len: site.len, wid: site.wid, angle: site.angle },
