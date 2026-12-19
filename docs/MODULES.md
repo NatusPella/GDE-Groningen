@@ -211,7 +211,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | bridgehit.js | 117 | Ships against bridges (#9): pure rules, no scene and no world. |
 | bridgehitworld.js | 145 | Ships against bridges in the world (#9): the rules are in bridgehit.js. |
 | bridgerails.js | 189 | Bridge railings: one list of 2 m railing sections per bridge way, shared by streetclutter.js (which draws each section as a breakable 'bridgerail' prop) and ... |
-| builderhooks.js | 235 | The F1c hooks of the world builder (worldbuilder.js registerHook; run per tile by scripts/world/build_corridor.mjs): trees and green (docs 2.15) and street f... |
+| builderhooks.js | 244 | The F1c hooks of the world builder (worldbuilder.js registerHook; run per tile by scripts/world/build_corridor.mjs): trees and green (docs 2.15) and street f... |
 | buildingcap.js | 65 | Height limits per building type (issue #179). |
 | buildingfade.js | 65 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
 | buildingheights.js | 111 | Building heights and roof shapes (docs/PROVINCIE-PLAN.md 0.1): the fallback chain from measured to guessed, and what the renderer makes of it. |

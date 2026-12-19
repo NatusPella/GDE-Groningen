@@ -145,3 +145,7 @@ Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld;
 ## Huis van Beppe (S16)
 
 Het huis van Beppe ligt binnen de provincie Groningen (ongeveer 40 m van de grens), zodat het in de gestreamde wereld staat.
+
+## Bomen op hun echte plek (#1460)
+
+De groenhaak van de wereldbouwer (`game/js/builderhooks.js`, regels in `game/js/treeplacement.js`, bouw-only) zet bomen in deze volgorde van zekerheid: een gemapte boom (OSM `natural=tree`, `tree_row`, met soort en hoogte uit de tags) gaat voor een kroon uit het AHN-kroonhoogtemodel (DSM min DTM, `scripts/world/canopy_trees.mjs`, `fetch_ahn.py --chm`), en die gaat voor de regel van het gebied (bos 9 m, kerkhof, boomgaard in rijen, erfsingel, struweel, park, tuin, achtertuin). Waar een tegel het kroonhoogtemodel heeft, gelden de gebiedsregels daar niet. Nooit een nieuwe boom op een rijbaan, in een gebouw (ook een gebouw van de buurtegel dat over de rand reikt), in water of op het spoor; hoogstens 4095 nieuwe bomen per tegel; de stadsbouw vult geen parken, tuinen en achtertuinen. Nieuwe soorten staan achteraan in `SPECIES` (els, knotwilg, fruitboom), altijd in zomerloof. Bewijs: `node scripts/treeplacement_test.mjs` en `node scripts/world/boomrealisme_audit.mjs` (dichtheid per klasse, bosomtrek, AHN-vergelijking, bytes en decodeertijd); detail en meting in `docs/BOMEN-REALISME.md`.

@@ -7,6 +7,9 @@
 //   the wood, forest and cemetery outlines are filled (greenery.js fillPolygon, 9 m; a cemetery 18 m with glades),
 //   clear of ways, buildings, water, track and the mapped trees; the new trees
 //   go into the tile's tree rows with ids of their own (FILL_GID0 + tile + n).
+//   #1460 (docs/BOMEN-REALISME.md): the crowns of the AHN canopy model where the
+//   build has it, else the area rules of treeplacement.js (orchard, farmyard belt,
+//   scrub, park, garden, back gardens); the city's tiles keep the rules of before.
 // furniture: nothing to store. The rule furniture (guardrails, gantries,
 //   hectometre posts) is made in the game per tile from the tile's roads
 //   (streetfurniture3d.js furnitureForTile), the same items in every build;
@@ -20,6 +23,8 @@ import { pointInPolygon as inPoly, segDist as segDistXY } from './util.js';
 
 export const FILL_GID0 = 20_000_000;
 const RURAL_MAX = 18;
+// build_province.mjs FLAG.OVERLAY: the part of a city tile the city's own data leaves empty
+const OVERLAY_FLAG = 64;
 // (the glades of a cemetery follow the position, with one salt, so they run on across the edge of a tile)
 const FILL_RULES = { forest: { spacing: 9 }, cemetery: { spacing: 18, open: 0.3, salt: 7 } };
 
@@ -38,8 +43,9 @@ const tx = (t) => (Array.isArray(t) ? t[0] : t[0] ?? t.x);
 //     null where the build has no model for the tile (then the area rules fill it, as before)
 //   coverAt(x, y): true where the city's own tiles cover the spot (an overlay tile leaves it to them: no tree of this
 //     build is put there)
-//   city: the city layer's build (stad_laag.mjs): the parks, gardens and back gardens keep only their mapped trees (the
-//     city's parks hold the minigames, missions and hidden things, laid out round the trees that are there)
+//   city: the city layer's build (stad_laag.mjs): the woods and cemeteries are filled as before, the rest keeps its mapped
+//     trees (the city's parks hold the minigames, missions and hidden things, laid out round the trees that are there;
+//     and a first visit of the web version loads the city's tiles, which should not grow)
 //   clearings: { lines, circles } kept clear of new trees (scripts/world/greenery.mjs gameplayClearings)
 //   legacy: only what the hook did before #1460 (for the before/after measurement)
 let CTX = { crownsFor: null, coverAt: null, city: false, clearings: null, legacy: false };
@@ -83,6 +89,10 @@ export function greeneryHook(rows) {
   const at = mapped.map((t) => [tx(t), t[1]]);
   const inRow = findRows(at);
   const churches = buildings.filter((b) => b.type === 'church' || b.type === 'chapel' || b.type === 'cathedral').map((b) => b.pts.reduce((a, p) => [a[0] + p[0] / b.pts.length, a[1] + p[1] / b.pts.length], [0, 0]));
+  // the city's tiles (the city layer's build, or an overlay: the part of a city tile the city's data leaves empty) are what a
+  // first visit of the web version loads: they keep the rules of before #1460 for their areas and take from the canopy
+  // model only the heights of their mapped trees (the extra data of #1460 only streams)
+  const cityTile = CTX.city || ((tile.flags || 0) & OVERLAY_FLAG) !== 0;
   // the AHN canopy model of the tile (null: none)
   const crowns = CTX.crownsFor ? CTX.crownsFor(tile.i, tile.j) : null;
   const merged = crowns ? TP.mergeCrowns(at, crowns) : null;
@@ -132,7 +142,7 @@ export function greeneryHook(rows) {
   };
   // the canopy model's crowns OSM does not have: real trees at their measured place and height (a crown over a road, a
   // roof or water is the road's tree leaning over it, a roof or a bridge: left out)
-  if (merged) {
+  if (merged && !cityTile) {
     for (const c of merged.extra) {
       const x = Math.round(c.x * 10) / 10, y = Math.round(c.y * 10) / 10;
       if (!keep(x, y, 2.5, true)) continue;
@@ -158,15 +168,14 @@ export function greeneryHook(rows) {
   // woods and cemeteries (the city's rules, scripts/world/greenery.mjs FILL_RULES: a wood 9 m apart, a cemetery 18 m with glades);
   // the glades of a cemetery follow the position, with one salt, so they run on across the edge of a tile
   green.forEach((g, gi) => { if (g.kind === 'forest' || g.kind === 'cemetery') fill(g.pts, TP.GROVE_RULES[g.kind], g.kind, { salt: gi % 97 }); });
+  if (cityTile) return [];
   for (const g of groves) if (g.cls === 'orchard') fill(g.pts, TP.GROVE_RULES.orchard, 'orchard', { points: TP.orchardRows(g.pts, { axis: g.axis, keep: () => true }) });
   // a tile edge cut the yard: no belt along the cut (the yard goes on next door)
   const onEdge = (a, b) => { const x0 = tile.x0 ?? 0, y0 = tile.y0 ?? 0, S = tile.size || 1000; const on = (v, o) => Math.abs(v - o) < 0.05 || Math.abs(v - o - S) < 0.05; return (on(a[0], x0) && on(b[0], x0) && Math.abs(a[0] - b[0]) < 0.05) || (on(a[1], y0) && on(b[1], y0) && Math.abs(a[1] - b[1]) < 0.05); };
   for (const g of groves) if (g.cls === 'farmyard') fill(g.pts, TP.GROVE_RULES.belt, 'belt', { ctx: { farm: true, rural: true }, points: TP.beltAlong(g.pts, { cut: onEdge, skip: (x, y) => R.dist(x, y, 14, roadHalf) < 10 }) });
-  if (!CTX.city) {
-    green.forEach((g, gi) => { if (g.kind === 'park' || g.kind === 'garden') fill(g.pts, TP.GROVE_RULES[g.kind], g.kind === 'garden' ? 'garden' : 'park', { salt: gi % 97 }); });
-    for (const g of groves) if (g.cls === 'scrub') fill(g.pts, TP.GROVE_RULES.scrub, 'scrub');
-    for (const g of groves) if (g.cls === 'residential') fill(g.pts, TP.GROVE_RULES.yard, 'yard', { points: TP.yardTrees(g.pts, { roadDist: (x, y) => R.dist(x, y, TP.GROVE_RULES.yard.back + 1, roadHalf) }) });
-  }
+  green.forEach((g, gi) => { if (g.kind === 'park' || g.kind === 'garden') fill(g.pts, TP.GROVE_RULES[g.kind], g.kind === 'garden' ? 'garden' : 'park', { salt: gi % 97 }); });
+  for (const g of groves) if (g.cls === 'scrub') fill(g.pts, TP.GROVE_RULES.scrub, 'scrub');
+  for (const g of groves) if (g.cls === 'residential') fill(g.pts, TP.GROVE_RULES.yard, 'yard', { points: TP.yardTrees(g.pts, { roadDist: (x, y) => R.dist(x, y, TP.GROVE_RULES.yard.back + 1, roadHalf) }) });
   return [];
 }
 

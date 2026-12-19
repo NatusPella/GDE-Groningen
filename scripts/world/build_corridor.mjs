@@ -455,7 +455,7 @@ export function tileBlob(i, j, list, gid, flags, builder, stats = null, extras =
     junctions.sort((p, q) => (p.k < q.k ? -1 : p.k > q.k ? 1 : 0));
   }
   // what OSM maps, then the tile's own hooks (furniture, greenery: builderhooks.js); they see the tile's box
-  rows.tile = { i, j, x0: ox, y0: oy, size: G.TILE_M };
+  rows.tile = { i, j, x0: ox, y0: oy, size: G.TILE_M, flags };
   const extra = mapped.concat(WB.runHooks('furniture', rows), WB.runHooks('greenery', rows));
   const nav = edgeRows(rows.roads, (r) => r.gid).map(({ a, b, ...rest }) => ({ ...rest, p: [a, b] }));
   const sections = PER_TILE.filter((q) => rows[q].length).map((q) => ({

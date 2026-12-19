@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bomen op hun echte plek (#1460): een bos dat de kaart als natuurbos kent is nu ook bos (getekend en gevuld), een boomgaard krijgt rijen lage fruitbomen, een boerenerf een singel van es en eik, struweel lage elzen en berken, parken en tuinen buiten de stad verspreide bomen en een woonwijk hier en daar een boom in de achtertuin; buiten staan langs sloten knotwilgen en elzen, langs landwegen populieren, essen en eiken, en een naaldbos heeft dennen. Met het AHN-kroonhoogtemodel staat een boom op de gemeten plek met de gemeten hoogte. Altijd zomers groen. Samen spelen: de bomen zitten in de wereldtegels, iedereen ziet dezelfde; zichtbaar na de volgende wereldbouw, nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

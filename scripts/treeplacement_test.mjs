@@ -130,7 +130,12 @@ BHK.setGreeneryContext({});
   // de stadsbouw vult geen parken, tuinen en achtertuinen (de minigames en missies liggen om de bomen die er staan)
   BHK.setGreeneryContext({ city: true });
   const city = base(); BHK.greeneryHook(city);
-  ok(!city.trees.some((t) => inside(t, square(2350, -400, 200)) || inside(t, square(2350, -150, 300))), 'stad: park en achtertuinen alleen met hun gemapte bomen');
+  ok(!city.trees.some((t) => inside(t, square(2350, -400, 200)) || inside(t, square(2350, -150, 300)) || inside(t, square(2700, -800, 100))), 'stad: park, boomgaard en achtertuinen alleen met hun gemapte bomen');
+  ok(city.trees.some((t) => inside(t, square(2500, -800, 150))), 'stad: het bos wordt gevuld zoals voor #1460');
+  // een overlaytegel (het lege deel van een stadstegel, FLAG.OVERLAY 64) is een stadstegel: het eerste bezoek van de webversie laadt hem
+  BHK.setGreeneryContext({});
+  const ovl = base(); ovl.tile = { ...tile, flags: 64 }; BHK.greeneryHook(ovl);
+  ok(ovl.trees.length === city.trees.length, 'overlaytegel: dezelfde bomen als de stadsbouw');
   // waar de stadstegels tekenen zet een overlaytegel niets
   BHK.setGreeneryContext({ coverAt: (x) => x < 2600 });
   const ov = base(); BHK.greeneryHook(ov);
@@ -161,6 +166,10 @@ BHK.setGreeneryContext({});
   const noHeight = base(); noHeight.trees[0].tags = { genus: 'Alnus' };
   BHK.greeneryHook(noHeight);
   ok(noHeight.trees[0][3] === 132 && noHeight.trees[0][4] & GR.TREE_FLAG.ahn, 'zonder OSM-hoogte: de gemeten hoogte van zijn kroon');
+  // een stadstegel neemt uit het model alleen de hoogtes van zijn gemapte bomen (de extra data van #1460 stroomt alleen)
+  BHK.setGreeneryContext({ city: true, crownsFor: () => crowns });
+  const cityCh = base(); cityCh.trees[0].tags = { genus: 'Alnus' }; BHK.greeneryHook(cityCh);
+  ok(cityCh.trees[0][3] === 132 && !cityCh.trees.some((t) => t[4] & GR.TREE_FLAG.ahn && t.gid > 1), 'stad met model: alleen de hoogte, geen extra kronen');
 }
 BHK.setGreeneryContext({});
 
