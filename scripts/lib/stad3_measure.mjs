@@ -30,7 +30,7 @@ const distSeg = (px, pz, s) => {
   return Math.hypot(px - (s.x0 + t * dx), pz - (s.z0 + t * dz));
 };
 // de dekking van de omtrek: het deel van de omtrek (in lengte) met een buitenwand van het model binnen `tol` m en op hoogte 1,5 m
-export function perimeterCoverage(ring, segs, tol) {
+export function perimeterCoverage(ring, segs, tol, skip = null) {
   const cw = Kit.ccwRing(ring), step = 0.5;
   let total = 0, covered = 0;
   for (let i = 0; i < cw.length; i++) {
@@ -39,6 +39,7 @@ export function perimeterCoverage(ring, segs, tol) {
     const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; // naar buiten
     for (let t = step / 2; t < L; t += step) {
       const px = a[0] + ((b[0] - a[0]) * t) / L, pz = a[1] + ((b[1] - a[1]) * t) / L;
+      if (skip && skip(px, pz)) continue; // open terrain inside the outline (a courtyard, a gateway): there is no wall to find
       total += step;
       let hit = false;
       for (const s of segs) {

@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { verticalSegments, perimeterCoverage, footprintJaccard } from './lib/stad3_measure.mjs';
 
 const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
+const { STAD3_VOLUMES } = await import('../game/js/landmarks/stad3volumes.js');
 const { STAD3_ENTRIES, STAD3_FOOTPRINTS } = await import('../game/js/landmarks/stad3registry.js');
 const { STAD3_PLACES } = await import('../game/js/landmarks/stad3places.js');
 const Kit = await import('../game/js/landmarks/stad3kit.js');
@@ -95,7 +96,10 @@ for (const fp of F.HERO_FOOTPRINTS.filter((f) => f.ring)) {
     ok(Math.abs(b.y1 - HEIGHT_REF[e.id]) <= HEIGHT_REF[e.id] * 0.05 && b.y0 >= -0.01, `${tag}: hoogte ${b.y1.toFixed(1)} m binnen 5% van de bronhoogte ${HEIGHT_REF[e.id]} m`);
     const dx = Math.max(b.x1 - fp.len / 2, -b.x0 - fp.len / 2), dz = Math.max(b.z1 - fp.wid / 2, -b.z0 - fp.wid / 2);
     ok(dx <= 3 && dz <= 3, `${tag}: omhullende binnen de voetafdruk + 3 m`, `dx ${dx.toFixed(2)} dz ${dz.toFixed(2)}`);
-    const cov = perimeterCoverage(row.ring, verticalSegments(m.B), 0.7);
+    const vol = STAD3_VOLUMES.find((q) => q.id === e.id);
+    const openRects = vol ? vol.levels.filter((l) => l.open).flatMap((l) => l.rects) : [];
+    const skipOpen = (px, pz) => openRects.some((q) => px > q[0] - 1.5 && px < q[1] + 1.5 && pz > q[2] - 1.5 && pz < q[3] + 1.5);
+    const cov = perimeterCoverage(row.ring, verticalSegments(m.B), 0.7, skipOpen);
     ok(cov >= 0.99, `${tag}: omtrekdekking >= 99% (buitenwand op elk stuk van de BAG-omtrek)`, (cov * 100).toFixed(2) + '%');
     const J = footprintJaccard(row.ring, m.B);
     ok(J >= 0.9, `${tag}: voetafdruk tegen de BAG-omtrek, Jaccard >= 0,9`, J.toFixed(3));
@@ -156,8 +160,8 @@ for (const fp of F.HERO_FOOTPRINTS.filter((f) => f.ring)) {
 
 // 6. de bordjes: een plank zonder letters (de verzonnen naam staat in het register, niet in de geometrie)
 {
-  const M = [await import('../game/js/landmarks/energyhq.js'), await import('../game/js/landmarks/studyoffice.js'), await import('../game/js/landmarks/pensionoffice.js')];
-  ok(M[0].GASDIENST.sign === 'Gasdienst Noord' && M[1].STUDIEDIENST.sign === 'Studiedienst' && M[2].PENSIOENBUREAU.sign === 'Pensioenbureau Noord', 'de drie bordnamen: Gasdienst Noord, Studiedienst, Pensioenbureau Noord');
+  const O = await import('../game/js/landmarks/stad3offices.js');
+  ok(O.GASDIENST.sign === 'Gasdienst Noord' && O.STUDIEDIENST.sign === 'Studiedienst' && O.PENSIOENBUREAU.sign === 'Pensioenbureau Noord', 'de drie bordnamen: Gasdienst Noord, Studiedienst, Pensioenbureau Noord');
 }
 
 console.log(`${n - bad}/${n} ok`);
