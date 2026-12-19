@@ -8,7 +8,7 @@
 //  4. nooit in een 18+-plek (kroeg, club, sekshop, casino, wapenwinkel, politieverhoor, uitgaansgebied) en niet in een missie met geweld
 // Samen spelen: de categorie van een NPC komt uit zijn zaad en de gastheer stuurt hem mee (coopextra.js); een medespeler is nooit een kind (Tammo en Tessa zijn student).
 
-import { categorieVan, leeftijdVan, migreerLeeftijd } from './leeftijd.js';
+import { categorieVan, leeftijdVan, migreerLeeftijd, hulpmiddelVan } from './leeftijd.js';
 
 export const KIND_VERBODEN_PLEKKEN = Object.freeze(['kroeg', 'cafe_nacht', 'club', 'uitgaan', 'sekshop', 'casino', 'wapenwinkel', 'politieverhoor', 'industrie', 'gokhal', 'coffeeshop']);
 export const KIND_VERKEER = Object.freeze({ zijmarge: 3.2, kijkVooruit: 42, remFactor: 0.8, snelheidInBuurt: 6 });   // m, m, aandeel van de rem, m/s binnen de marge
@@ -34,11 +34,20 @@ export function pedLeeftijd(ped, gewichten = null) {
   return ped.ageCat;
 }
 export const pedIsKind = (ped) => pedLeeftijd(ped) === 'kind';
+// Het hulpmiddel van een bejaarde (stok of rollator), vastgelegd bij zijn geboorte (pedleeftijd.js zetLeeftijd) of uit het zaad; anders null.
+export function pedHulpmiddel(ped) {
+  if (!ped || pedLeeftijd(ped) !== 'bejaard') return null;
+  if (ped.hulpmiddel === undefined) ped.hulpmiddel = hulpmiddelVan(ped._lookSeed ?? 0, 1);
+  return ped.hulpmiddel || null;
+}
+// Kwetsbare voetgangers (besluit 19-12): kinderen en tieners, en bejaarden met een hulpmiddel. Zij zijn nooit slachtoffer van geweld of verkeer (niet te raken, niet te beroven of als doelwit
+// te kiezen), het verkeer remt ruim voor ze, en bij een klap of schot krijgen ze een korte schrikreactie zonder schade, ragdoll of bloed. Elke harde regel hieronder vraagt dit.
+export const pedBeschermd = (ped) => pedIsKind(ped) || !!pedHulpmiddel(ped);
 
 // 1. niet te raken. Elke plek waar iets een voetganger kan schaden, vraagt dit eerst.
-export const kanGeraaktWorden = (ped) => !pedIsKind(ped);
-export const kanDoelwitZijn = (ped) => !pedIsKind(ped);
-export const kanBerooptWorden = (ped) => !pedIsKind(ped);
+export const kanGeraaktWorden = (ped) => !pedBeschermd(ped);
+export const kanDoelwitZijn = (ped) => !pedBeschermd(ped);
+export const kanBerooptWorden = (ped) => !pedBeschermd(ped);
 export const kanUitgekleedWorden = (ped) => !pedIsKind(ped);
 export const magInMissieMetGeweld = (ped) => !pedIsKind(ped);
 export function filterDoelwitten(lijst) { return (lijst || []).filter(kanDoelwitZijn); }
@@ -60,7 +69,7 @@ export function verversKinderen(peds, px, py, straal = 110) {
     if (p.state === 'dead' || p.hidden) continue;
     const dx = p.x - px, dy = p.y - py;
     if (dx * dx + dy * dy > r2) continue;
-    if (pedIsKind(p)) nabij.push(p);
+    if (pedBeschermd(p)) nabij.push(p);
   }
   return nabij;
 }
@@ -76,9 +85,9 @@ export function kindLook(look, ctx = {}) {
   const l = { ...(look || {}) };
   l.age = 'child';
   l.ageCat = 'kind';
-  l.top = 'tee';
-  l.bottom = 'shorts';
-  l.volume = null;            // de kledingvolumes van volwassen stukken (pak, jas) gaan er niet op; ensureCoverage vult T-shirt en korte broek aan
+  if (!l.top) l.top = 'tee';             // alle kleding past op een kind (besluit 19-12); alleen wat ontbreekt wordt T-shirt en korte broek
+  if (!l.bottom) l.bottom = 'shorts';
+  if (Array.isArray(l.volume)) { l.volume = l.volume.filter((e) => !kindVerboden(e && e[2], ctx)); if (!l.volume.length) l.volume = null; }   // de guard: nooit een verboden stuk
   l.detail = null;
   l.acc = null;               // geen sieraden, horloge of handschoenen
   l.facial = 'none';
@@ -93,9 +102,9 @@ export function kindLook(look, ctx = {}) {
 export function kledingVeiligVoorKind(look) {
   if (!look) return false;
   if (look.top == null || look.bottom == null) return false;
-  if (look.volume && look.volume.length) return false;
+  if (Array.isArray(look.volume) && look.volume.some((e) => kindVerboden(e && e[2], { water: !!look.badkleding }))) return false;
   if (look.badkleding) return look.top === 'uvshirt' && (look.bottom === 'badshort' || look.bottom === 'badpak_mouw');
-  return look.top === 'tee' && (look.bottom === 'shorts');
+  return !KIND_BADKLEDING.includes(look.top) && !KIND_BADKLEDING.includes(look.bottom);
 }
 
 // 4. plekken.
@@ -106,3 +115,37 @@ export function categorieVoorPlek(cat, plek) { return migreerLeeftijd(cat) === '
 // Een dialoogregel van een kind mag geen 18+-inhoud verwachten (alleen wat het spel al kent): hier de lijst met woorden die in kinderregels niet mogen.
 export const KIND_TEKST_VERBODEN = Object.freeze(/\b(bier|wijn|wodka|jenever|sigaret|shag|joint|wiet|casino|gokken|gokkast|sex|seks|bloot|neuken|dood\s?schieten|schiet je dood)/i);
 export const kindTekstOk = (t) => !KIND_TEKST_VERBODEN.test(String(t || ''));
+
+// ---- de kind-guard voor kleding (besluit eigenaar 19-12): alle kleding past technisch op elke leeftijd, maar een kind of tiener krijgt NOOIT ondergoed- of minimale sets,
+// geen volwassen-bedoelde stukken (lingerie, bikini, sport-bh alleen, crop top alleen) en nooit zichtbaar ondergoed. Badkleding alleen als badshort met UV-shirt of badpak met mouwen,
+// en alleen in een water- of strandcontext. Deze guard geldt voor elke weg waarlangs een kind gekleed wordt: NPC-selectie, outfit-code van buiten (net, save) en looks.
+export const KIND_BADKLEDING = Object.freeze(['badshort', 'uvshirt', 'badpak_mouw']);
+const KIND_VERBODEN_STUK = /^(bikini|lingerie|ondergoed|onderbroek|boxer|boxershort|slip|string|bh|sportbh|sport_bh|beha|crop|croptop|crop_top|topje|badpak|zwembroek|badbroek|badshort_kort|monokini|hotpants|korset|negligé|negligee|nachtjapon|pyjama_kort)(\b|_|$)/i;
+const stukId = (p) => String(p == null ? '' : p).split('.')[0];
+// Is dit stuk (id of 'id.kleur') verboden voor een kind? ctx.water: badshort, UV-shirt en badpak met mouwen mogen dan wel.
+export function kindVerboden(stuk, ctx = {}) {
+  const id = stukId(stuk);
+  if (!id) return false;
+  if (KIND_BADKLEDING.includes(id)) return !(ctx.water || ctx.strand || ctx.zwembad);
+  return KIND_VERBODEN_STUK.test(id);
+}
+// Een outfit (slot -> 'stuk.kleur') voor een kind: verboden stukken eruit, en altijd compleet gekleed (bovenstuk, onderstuk behalve bij een jurk, schoenen).
+// In een watercontext: badshort met UV-shirt (of badpak met mouwen). Geeft een nieuw object; de invoer blijft zoals hij was.
+export function kindWorn(worn, ctx = {}) {
+  const w = {};
+  for (const [slot, piece] of Object.entries(worn && typeof worn === 'object' ? worn : {})) { if (typeof piece === 'string' && !kindVerboden(piece, ctx)) w[slot] = piece; }
+  const water = !!(ctx.water || ctx.strand || ctx.zwembad);
+  if (water && !(w.top && /^(uvshirt|badpak_mouw)\b/.test(w.top))) { w.top = 'uvshirt.wit'; w.bottom = 'badshort.blauw'; delete w.outer; }
+  const jurk = w.top && /^jurk\b/.test(w.top);
+  if (!w.top) w.top = 'tshirt.wit';
+  if (!w.bottom && !jurk) w.bottom = 'korte_broek.blauw';
+  if (!w.shoes) w.shoes = 'gympen.ecru';
+  return w;
+}
+// Een kind in deze outfit: zonder één verboden stuk, met bovenstuk en onderstuk of jurk? (voor tests en de fuzz van outfit-codes)
+export function kindOutfitVeilig(worn, ctx = {}) {
+  if (!worn || typeof worn !== 'object') return false;
+  for (const piece of Object.values(worn)) if (typeof piece === 'string' && kindVerboden(piece, ctx)) return false;
+  const jurk = worn.top && /^jurk\b/.test(worn.top);
+  return !!worn.top && (!!worn.bottom || !!jurk);
+}

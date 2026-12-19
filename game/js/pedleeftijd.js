@@ -3,7 +3,7 @@
 // De buurtbron is los gekoppeld: wie buurtmix.js (CBS-profielen per buurt) laadt, roept zetBuurtBron((x, y) => mixVan(index.at(x, y))) aan; zonder bron geldt het landelijk gemiddelde.
 // Samen spelen: de gastheer bepaalt de categorie en stuurt hem mee (coopextra.js, uiterlijkvlag); een gast gebruikt `zetLeeftijdVanNet`.
 
-import { leeftijdVan, migreerLeeftijd, profielVan, CATEGORIEEN } from './leeftijd.js';
+import { leeftijdVan, migreerLeeftijd, profielVan, hulpmiddelVan, leeftijdCodeVan, leeftijdVanCode } from './leeftijd.js';
 import { leeftijdVerdeling, plekVoorWijk, isSchoolvakantie } from './leeftijdverdeling.js';
 import { dayState } from './daynight.js';
 import { wijkProfileAt } from './trafficfleet.js';
@@ -44,12 +44,22 @@ export function zetLeeftijd(ped, world, x = ped.x, y = ped.y) {
   }
   if (ped.ageCat === 'kind' && !Number.isFinite(ped.ageT)) ped.ageT = leeftijdVan(ped._lookSeed ?? 0, { cat: 'kind' }).t;
   const p = profielVan(ped.ageCat);
-  if (ped.paceMul == null) ped.paceMul = p.loopSnelheid;   // kinderen lopen sneller, bejaarden langzamer
+  if (ped.ageCat === 'bejaard' && ped.hulpmiddel === undefined) {
+    // bij een zorgcentrum lopen veel bejaarden met een rollator, in een park en op een plein of markt vaker met een stok
+    let factor = 1;
+    try { const wereld = world.map && world.map.meta, dicht = (lijst) => Array.isArray(lijst) && lijst.some((q) => Math.hypot(q.x - x, q.y - y) < NABIJ_M); factor = dicht(wereld && (wereld.careHomes || wereld.zorgcentra)) ? 4 : 1; } catch (e) { factor = 1; }
+    ped.hulpmiddel = hulpmiddelVan(ped._lookSeed ?? 0, factor);
+  }
+  if (ped.paceMul == null) ped.paceMul = ped.hulpmiddel ? p.loopSnelheid * 0.85 : p.loopSnelheid;   // kinderen lopen sneller, bejaarden langzamer (met hulpmiddel 0,6)
   return ped.ageCat;
 }
 
-// Van het net: de gastheer stuurt de categorie als een getal 1..4 (0 = onbekend); de gast zet hem zonder te rekenen.
-export const leeftijdCode = (cat) => CATEGORIEEN.indexOf(migreerLeeftijd(cat)) + 1;
+// Van het net: de gastheer stuurt de categorie als een getal (leeftijd.js leeftijdCodeVan: 1 tot 4, 5 en 6 een bejaarde met stok of rollator, 0 onbekend); de gast zet hem zonder te rekenen.
+export const leeftijdCode = (ped) => leeftijdCodeVan(typeof ped === 'string' ? { ageCat: ped } : ped);
 export function zetLeeftijdVanNet(ped, code) {
-  if (code >= 1 && code <= 4) { ped.ageCat = CATEGORIEEN[code - 1]; if (ped.ageCat === 'kind') ped.ageT = leeftijdVan(ped._lookSeed ?? 0, { cat: 'kind' }).t; }
+  const l = leeftijdVanCode(code);
+  if (!l) return;
+  ped.ageCat = l.cat;
+  if (l.cat === 'kind') ped.ageT = leeftijdVan(ped._lookSeed ?? 0, { cat: 'kind' }).t;
+  if (l.cat === 'bejaard') ped.hulpmiddel = l.hulpmiddel;
 }

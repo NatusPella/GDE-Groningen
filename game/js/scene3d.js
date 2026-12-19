@@ -1,5 +1,5 @@
 import { hoofdspeler } from './players.js';
-import { pedLeeftijd } from './kindveilig.js'; import { leeftijdLook, farSchaal } from './pedlook.js'; // de leeftijdscategorie van een voetganger (#1460)
+import { pedLeeftijd } from './kindveilig.js'; import { leeftijdLook, farSchaal } from './pedlook.js'; import { npcLookVoorLeeftijd } from './leeftijdkleding.js'; // de leeftijdscategorie van een voetganger (#1460)
 import { createWaterBatcher } from './scene/waterbatch.js'; import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
@@ -2759,7 +2759,7 @@ function fanLook(p, world) {
 function pedModularAppearance(p, outfit, sd, skin, world) {
   const female = (sd & 1) === 1, base = { seed: sd, skin, variant: female ? 'female' : 'male', vary: true, skinVary: !p.skin };
   if (!outfit) return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : null };
-  const cat = pedLeeftijd(p), n = npcLook(p._lookSeed, cat === 'kind' ? 'voetganger' : outfit.role, { ...(outfit.outfitCtx || {}), hair: true, body: cat !== 'kind', old: cat === 'bejaard', leeftijd: cat }, {});   // leeftijd.js: kind, student, volwassen of bejaard
+  const cat = pedLeeftijd(p), n = npcLookVoorLeeftijd(p._lookSeed, cat === 'kind' ? 'voetganger' : outfit.role, { ...(outfit.outfitCtx || {}), hair: true, body: cat !== 'kind', old: cat === 'bejaard', leeftijd: cat }, {}, cat);   // leeftijd.js: kind, student, volwassen of bejaard
   const lf = leeftijdLook(cat, p, n, cat === 'kind' ? null : fanLook(p, world), female);
   return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: lf.hair, hairStyle: lf.hairStyle, body: lf.body, look: lf.look };
 }

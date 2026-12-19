@@ -4,7 +4,7 @@
 //  student   gekleurd haar vaker; jongvolwassen proporties
 //  volwassen zoals npcLook
 //  bejaard   grijs of wit haar, stoep, langzamer, bril en platte pet vaker, een stok of rollator als rekwisiet (alleen als de animatie het kent: look.prop)
-import { kindLook, pedLeeftijd } from './kindveilig.js';
+import { kindLook, pedLeeftijd, pedHulpmiddel } from './kindveilig.js';
 import { legacyVan, leeftijdsVorm, haarKeuze } from './leeftijd.js';
 
 const GEVERFD = [0xd14a8f, 0x3a7bd5, 0x2fb59a, 0x8a4fd1, 0xe0642a, 0xc83a3a];
@@ -23,7 +23,8 @@ export function leeftijdLook(cat, p, n, extra, female) {
     if (h.kleur === 'geverfd') hair = GEVERFD[Math.floor(((seed * 7.77) % 1 + 1) % 1 * GEVERFD.length)];
   } else if (cat === 'bejaard') {
     look.stoep = vorm.stoep; look.gang = vorm.gang;
-    if (vorm.rekwisiet) look.prop = vorm.rekwisiet;   // 'stok' | 'rollator' (animatie-agent: wanneer de set bestaat, hangt hij er in een hand)
+    const hm = pedHulpmiddel(p) ?? vorm.rekwisiet;
+    if (hm) look.prop = hm;   // 'stok' | 'rollator' (animatie-agent: wanneer de set bestaat, hangt hij er in een hand)
     if (vorm.bril) look.glasses = true;
   }
   return { look, hair, hairStyle, body, vorm };

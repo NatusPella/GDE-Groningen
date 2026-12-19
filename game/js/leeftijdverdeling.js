@@ -4,11 +4,11 @@
 // weekdag: 0 = zondag .. 6 = zaterdag (calendar.js weekdayOf). Schoolvakantie: dagen 1 tot en met 3 van de verzonnen kalender (opties.dag) of opties.vakantie.
 // Hard: kinderen en tieners zijn er niet 's nachts, niet in kroegen, uitgaansgebieden en op industrieterreinen; een bejaarde in het uitgaanscentrum om 02:00 is een kleine kans.
 
-import { CATEGORIEEN, STANDAARD_VERDELING } from './leeftijd.js';
+import { CATEGORIEEN, STANDAARD_VERDELING, hulpmiddelVan } from './leeftijd.js';
 
 export const PLEKKEN = Object.freeze(['standaard', 'woonwijk', 'binnenstad', 'studentenwijk', 'universiteit', 'school', 'speelplek', 'park', 'plein', 'zwembad', 'strand',
   'cafe', 'kroeg', 'uitgaan', 'industrie', 'zorgcentrum', 'markt', 'kerk', 'supermarkt', 'station', 'winkelstraat', 'sport',
-  'terras', 'studentenstraat', 'academiegebouw', 'roeiclub']);   // de laatste vier: sfeerbeelden van de eigenaar (19-12) voor de student
+  'terras', 'studentenstraat', 'academiegebouw', 'roeiclub', 'grotemarkt', 'bankje']);   // de laatste vier: sfeerbeelden van de eigenaar (19-12) voor de student
 // plekken waar nooit een kind of tiener staat (kroegen, clubs, uitgaansgebieden, industrie; ook casino, sekshop, wapenwinkel, politieverhoor: geen straatplek, zie kindveilig.js)
 export const PLEKKEN_ZONDER_KINDEREN = Object.freeze(['cafe', 'kroeg', 'uitgaan', 'industrie']);
 export const SCHOOLVAKANTIE_DAGEN = 3;
@@ -96,6 +96,8 @@ const PLEK = {
   station: () => [0.5, 1.4, 1.3, 0.5],
   winkelstraat: () => [0.8, 1.1, 1.1, 1.2],
   sport: () => [1.6, 1.4, 1, 0.3],
+  grotemarkt: (u) => [0.6, 1.3, 1, u >= 9 && u < 17 ? 2.2 : 1],   // bankjes en terrassen op de Grote Markt
+  bankje: (u) => [0.5, 1, 1, u >= 9 && u < 18 ? 2.6 : 1],
   terras: (u) => [0.5, u >= 12 ? 2.6 : 1.2, 1.1, 0.8],
   studentenstraat: () => [0.3, 3.6, 0.7, 0.3],
   academiegebouw: (u, wd) => [0.1, isWeekend(wd) ? 1.5 : 4, 0.8, 0.5],
@@ -156,4 +158,25 @@ export function studentGroep(seed, plek = 'standaard', uur = 14, weekdag = 3) {
   else { gedrag = k(['lopen', 'lopen', 'fietsen', 'zitten']); zit = gedrag === 'zitten' ? 'bank' : null; }
   if ((plek === 'uitgaan') || (avond && uur >= 22)) { gedrag = 'lopen'; zit = null; }   // 's avonds laat: kleine groepen op weg naar het uitgaan
   return { grootte, gedrag, zit, zomer: true, vrijdagavond: weekdag === 5 && avond };
+}
+
+// De bejaarde als groep (sfeerbeelden van de eigenaar, 19-12; alleen afgeleide regels, rookwaren blijven weg): 2 tot 4 samen, overdag en in de zomer, op een bankje of muurtje bij een terras, plein, markt, park of
+// zorgcentrum, of langzaam lopend (gang 0,6 tot 0,8) met rollator of stok. Pure functie uit het zaad: { grootte, gedrag, zit, houding, hulpmiddel }.
+// gedrag: zitten | lopen_langzaam | rusten (stoppen en even op de rollator zitten) | oversteken (rustig, het verkeer geeft extra marge) | praten.
+// houding (zitpose-suggestie voor de animatie-agent, 'bankzitting bejaard'): licht voorovergebogen, handen op de knieen of in de schoot, benen gekruist.
+// Wie een hulpmiddel gebruikt is een kwetsbare voetganger (kindveilig.js pedBeschermd).
+export function bejaardenGroep(seed, plek = 'standaard', uur = 12, weekdag = 3) {
+  const r = (k) => hashg(seed, 500 + k);
+  const overdag = uur >= 9 && uur < 18;
+  const zorg = plek === 'zorgcentrum';
+  const grootte = zorg || plek === 'park' ? 2 + Math.floor(r(1) * 2) : 2 + Math.floor(r(1) * 3);   // zorg en park: 2 tot 3 (met rollator); elders 2 tot 4
+  const zitplek = ['terras', 'plein', 'grotemarkt', 'markt', 'park', 'bankje', 'zorgcentrum', 'binnenstad', 'kerk'].includes(plek);
+  const kansZit = zitplek && overdag ? 0.55 : 0.1;
+  let gedrag = r(2) < kansZit ? 'zitten' : r(3) < 0.5 ? 'lopen_langzaam' : r(3) < 0.75 ? 'rusten' : 'oversteken';
+  if (!overdag && gedrag === 'zitten') gedrag = 'lopen_langzaam';
+  const hulpmiddel = hulpmiddelVan(seed, zorg ? 4 : 1);
+  if (gedrag === 'rusten' && hulpmiddel !== 'rollator') gedrag = 'lopen_langzaam';   // rusten op de rollator kan alleen met een rollator
+  const zit = gedrag === 'zitten' ? (plek === 'terras' ? 'terras' : r(4) < 0.5 ? 'bank' : 'muurtje') : gedrag === 'rusten' ? 'rollator' : null;
+  const houding = zit ? (r(5) < 0.4 ? 'handen_knie' : r(5) < 0.75 ? 'handen_schoot' : 'benen_gekruist') : null;
+  return { grootte, gedrag, zit, houding, hulpmiddel, tempo: hulpmiddel ? 0.6 + 0.2 * r(6) : 0.7 + 0.1 * r(6), voorovergebogen: true, zomer: true };
 }

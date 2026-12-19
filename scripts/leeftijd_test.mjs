@@ -178,10 +178,12 @@ await t('veiligheid: schrikreactie zonder schade; verkeersmarge groter dan voor 
 await t('veiligheid: kleding van een kind is altijd compleet; badkleding alleen in water', () => {
   const bloot = { top: 'dress', bottom: 'skirt', volume: [['pak', 1]], detail: {}, acc: { j: 1 }, facial: 'beard', hat: 'police', age: 'adult' };
   const droog = K.kindLook(bloot, {}), nat = K.kindLook(bloot, { strand: true });
-  assert.ok(K.kledingVeiligVoorKind(droog) && droog.top === 'tee' && droog.bottom === 'shorts' && droog.age === 'child' && droog.ageCat === 'kind' && !droog.acc && droog.facial === 'none' && droog.hat === null);
+  assert.ok(K.kledingVeiligVoorKind(droog) && droog.top === 'dress' && droog.bottom === 'skirt' && droog.age === 'child' && droog.ageCat === 'kind' && !droog.acc && droog.facial === 'none' && droog.hat === null, 'alle kleding past: wat er is blijft');
+  assert.ok(K.kindLook({ age: 'adult' }, {}).top === 'tee' && K.kindLook({ age: 'adult' }, {}).bottom === 'shorts', 'wat ontbreekt: T-shirt en korte broek');
+  assert.deepEqual(K.kindLook({ volume: [['top', 1, 'bikini'], ['top', 1, 'tshirt']] }, {}).volume, [['top', 1, 'tshirt']], 'de guard haalt verboden stukken uit de volumes');
   assert.ok(K.kledingVeiligVoorKind(nat) && nat.top === 'uvshirt' && nat.bottom === 'badshort', 'strand: badshort met UV-shirt');
-  assert.ok(!K.kledingVeiligVoorKind({ top: null, bottom: null }) && !K.kledingVeiligVoorKind(null) && !K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', volume: [['pak']] }));
-  assert.ok(!K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', badkleding: true }), 'badkleding is een UV-shirt of badpak met mouwen');
+  assert.ok(!K.kledingVeiligVoorKind({ top: null, bottom: null }) && !K.kledingVeiligVoorKind(null) && !K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', volume: [['top', 1, 'bikini']] }) && K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', volume: [['pak', 1, 'colbert']] }), 'een kinderpak mag');
+  assert.ok(!K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', badkleding: true }) && !K.kledingVeiligVoorKind({ top: 'uvshirt', bottom: 'badshort' }), 'badkleding is een UV-shirt of badpak met mouwen, en alleen in water');
   assert.ok(K.KIND_BAD_STUKKEN.vrouw.every((x) => /mouw/.test(x)) && K.KIND_BAD_STUKKEN.man.includes('uvshirt'));
 });
 
@@ -220,10 +222,10 @@ await t('veiligheid in de echte code: een explosie raakt een kind niet', async (
 
 await t('veiligheid in de code: elke plek die schaadt vraagt het aan kindveilig', () => {
   const need = [
-    ['game/js/combat.js', [/if \(pedIsKind\(t\)\) continue;[^\n]*\n\s*damagePed\(world, t/, /if \(pedIsKind\(q\)\) continue;/, /function damagePed\([^\n]*\n\s*if \(pedIsKind\(ped\)\)/]],
-    ['game/js/aimassist.js', [/kind === 'ped' && pedIsKind\(t\)/]],
-    ['game/js/pedestrians.js', [/if \(pedIsKind\(ped\)\) \{ if \(b\) kindSchrik/, /if \(pedIsKind\(ped\)\) \{ \[ped\.x, ped\.y\] = resolveBuildingCollisions/, /verversKinderen\(peds/, /zetLeeftijd\(np, spawnWorld/]],
-    ['game/js/railway.js', [/function hitPedestrian\([^\n]*\n[^\n]*\n[^\n]*\n\s*if \(pedIsKind\(ped\)\) return;/]],
+    ['game/js/combat.js', [/if \(pedBeschermd\(t\)\) continue;[^\n]*\n\s*damagePed\(world, t/, /if \(pedBeschermd\(q\)\) continue;/, /function damagePed\([^\n]*\n\s*if \(pedBeschermd\(ped\)\)/]],
+    ['game/js/aimassist.js', [/kind === 'ped' && pedBeschermd\(t\)/]],
+    ['game/js/pedestrians.js', [/if \(pedBeschermd\(ped\)\) \{ if \(b\) kindSchrik/, /if \(pedBeschermd\(ped\)\) \{ \[ped\.x, ped\.y\] = resolveBuildingCollisions/, /verversKinderen\(peds/, /zetLeeftijd\(np, spawnWorld/]],
+    ['game/js/railway.js', [/function hitPedestrian\([^\n]*\n[^\n]*\n[^\n]*\n\s*if \(pedBeschermd\(ped\)\) return;/]],
     ['game/js/vehicle/traffic.js', [/kinderenNabij\(\)/, /KIND_VERKEER\.zijmarge/, /kindRemSnelheid\(/]],
     ['game/js/vehiclehit.js', [/ageCat === 'kind'/, /isKindCat\(/]],
   ];
@@ -232,14 +234,14 @@ await t('veiligheid in de code: elke plek die schaadt vraagt het aan kindveilig'
   assert.ok(read('game/js/scene3d.js').split('\n').length < 4500, 'scene3d.js < 4500 regels');
 });
 
-await t('geen kind in de kledingstukken die niet voor kinderen zijn (stukVoorLeeftijd)', () => {
-  assert.equal(L.stukVoorLeeftijd({ id: 'pak' }, 'kind'), false); assert.equal(L.stukVoorLeeftijd({ id: 'tshirt', leeftijden: ['kind', 'student'] }, 'kind'), true);
-  assert.equal(L.stukVoorLeeftijd({ id: 'pak' }, 'volwassen'), true); assert.equal(L.stukVoorLeeftijd({ id: 'x', leeftijden: ['bejaard'] }, 'student'), false);
+await t('alle kleding past op elke leeftijd (stukVoorLeeftijd)', () => {
+  assert.equal(L.stukVoorLeeftijd({ id: 'pak' }, 'kind'), true, 'alles past op elke leeftijd'); assert.equal(L.stukVoorLeeftijd({ id: 'x', advies: { kind: 0.1 } }, 'kind'), true);
+  assert.equal(L.stukVoorLeeftijd({ id: 'pak' }, 'volwassen'), true); assert.equal(L.stukVoorLeeftijd({ id: 'x', advies: { bejaard: 0 } }, 'bejaard'), false, 'alleen een uitdrukkelijke 0 sluit uit; de NPC-selectie houdt er nog 0,02 van over');
 });
 
 await t('samen spelen: de categorie reist mee in het uiterlijkbericht', async () => {
   const X = await import('../game/js/coopextra.js');
-  const lf = (s) => /lf: p\.ageCat/.test(s) && /\(u\.lf & 7\) << 3/.test(s) && /u\.lf = \(fl >> 3\) & 7/.test(s);
+  const lf = (s) => /lf: leeftijdCodeVan\(p\)/.test(s) && /\(u\.lf & 7\) << 3/.test(s) && /u\.lf = \(fl >> 3\) & 7/.test(s);
   assert.ok(lf(read('game/js/coopextra.js')));
   assert.ok(X.B_UITERLIJK === 2);
   const P = await import('../game/js/pedleeftijd.js');
@@ -273,6 +275,87 @@ await t('studenten: groepjes van 2 tot 6, zitgedrag in park en studentenstraat, 
   assert.ok(s(16, wd.zo, 'park') > s(16, wd.zo, 'standaard') * 1.5 && s(15, wd.di, 'studentenstraat') > 2 * s(15, wd.di, 'standaard'));
   assert.ok(D(23, 5, 'uitgaan').student > D(23, 2, 'uitgaan').student, 'vrijdagavond bij het uitgaan');
   assert.equal(D(23, 5, 'uitgaan').kind, 0);
+});
+
+await t('kwetsbare voetgangers: bejaarden met stok of rollator zijn ook nooit slachtoffer (kogel, explosie, kogel langs)', async () => {
+  const C = await import('../game/js/combat.js'), { Pedestrian } = await import('../game/js/pedestrians.js');
+  const schiet = (cat, hulp) => {
+    const ped = new Pedestrian(10, 0, 0); ped.ageCat = cat; if (hulp !== undefined) ped.hulpmiddel = hulp; ped.x = 10; ped.y = 0;
+    const world = { map: { buildingsNear: () => [], wallsNear: () => [], roadsNear: () => [] }, bullets: [{ x: 5, y: 0, vx: 60, vy: 0, damage: 50, traveled: 0, range: 100, owner: 'player', z: 1.2 }], pedestrians: [ped], vehicles: [], particles: [], time: 1, stats: { kills: 0, pedKills: 0 }, wanted: 0, input: { mouse: {} }, addMessage() {}, weapon: 'pistol' };
+    C.updateBullets(0.1, world); return ped;
+  };
+  for (const h of ['stok', 'rollator']) assert.equal(schiet('bejaard', h).state, 'wander', `bejaarde met ${h}: geraakt`);
+  assert.equal(schiet('bejaard', null).state, 'dead', 'een bejaarde zonder hulpmiddel is gewoon een burger (de proef bewijst iets)');
+  assert.ok(K.pedBeschermd({ ageCat: 'bejaard', hulpmiddel: 'stok' }) && K.pedBeschermd({ ageCat: 'kind' }) && !K.pedBeschermd({ ageCat: 'bejaard', hulpmiddel: null }) && !K.pedBeschermd({ ageCat: 'volwassen' }) && !K.pedBeschermd({ ageCat: 'student' }));
+  assert.ok(!K.kanGeraaktWorden({ ageCat: 'bejaard', hulpmiddel: 'rollator' }) && !K.kanDoelwitZijn({ ageCat: 'bejaard', hulpmiddel: 'stok' }));
+  const metHulp = SEEDS.filter((s) => L.hulpmiddelVan(s) !== null).length / SEEDS.length;
+  assert.ok(metHulp > 0.15 && metHulp < 0.35, `ca. een kwart van de bejaarden: ${metHulp}`);
+  assert.ok(SEEDS.filter((s) => L.hulpmiddelVan(s, 4) !== null).length > 2 * SEEDS.filter((s) => L.hulpmiddelVan(s) !== null).length * 0.9, 'bij een zorgcentrum meer');
+  for (const c of [1, 2, 3, 4, 5, 6]) assert.equal(L.leeftijdCodeVan({ ageCat: L.leeftijdVanCode(c).cat, hulpmiddel: L.leeftijdVanCode(c).hulpmiddel }), c, 'code rondje');
+});
+
+await t('bejaarden als groep: 2 tot 4 samen, zitten overdag op bankje of muurtje, rusten op de rollator, langzaam', () => {
+  const g = (plek, u = 13) => SEEDS.map((s) => V.bejaardenGroep(s, plek, u, 3));
+  for (const plek of ['terras', 'grotemarkt', 'park', 'zorgcentrum', 'markt']) { const x = g(plek); assert.ok(x.every((e) => e.grootte >= 2 && e.grootte <= 4), plek); }
+  assert.ok(g('zorgcentrum').every((e) => e.grootte <= 3), 'zorgcentrum: 2 tot 3');
+  const t1 = g('terras'); assert.ok(t1.filter((e) => e.gedrag === 'zitten').length > 0.35 * SEEDS.length && t1.some((e) => e.zit === 'terras'));
+  assert.ok(g('plein').some((e) => e.zit === 'muurtje') && g('plein').some((e) => e.zit === 'bank'));
+  assert.ok(g('plein').filter((e) => e.houding).every((e) => ['handen_knie', 'handen_schoot', 'benen_gekruist'].includes(e.houding)));
+  assert.ok(g('park').filter((e) => e.gedrag === 'rusten').every((e) => e.hulpmiddel === 'rollator' && e.zit === 'rollator'));
+  assert.ok(g('park', 2).every((e) => e.gedrag !== 'zitten'), 'niet in het holst van de nacht op een bankje');
+  assert.ok(g('park').every((e) => e.tempo >= 0.6 && e.tempo <= 0.8 + 1e-9 && e.voorovergebogen));
+  assert.ok(g('zorgcentrum').filter((e) => e.hulpmiddel).length > g('standaard').filter((e) => e.hulpmiddel).length);
+  assert.deepEqual(V.bejaardenGroep(9, 'terras', 13, 3), V.bejaardenGroep(9, 'terras', 13, 3));
+  for (const p of ['grotemarkt', 'bankje']) assert.ok(D(13, 3, p).bejaard > D(13, 3, 'standaard').bejaard);
+});
+
+await t('kind-guard: fuzz met willekeurige outfits en outfit-codes, in elke richting', async () => {
+  const C = await import('../game/js/clothing.js'), CD = await import('../game/js/clothingdata.js'), LK = await import('../game/js/leeftijdkleding.js');
+  const ids = CD.ITEMS.map((i) => i.id), slots = CD.SLOT_IDS;
+  const extra = ['bikini', 'lingerie', 'ondergoed', 'onderbroek', 'sportbh', 'croptop', 'string', 'badpak', 'badshort', 'uvshirt', 'badpak_mouw', 'boxershort', 'bh'];
+  let s = 12345; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const kies = (l) => l[Math.floor(rnd() * l.length)];
+  let geblokt = 0;
+  for (let i = 0; i < 3000; i++) {
+    const worn = {};
+    for (const sl of slots) if (rnd() < 0.5) { const id = rnd() < 0.2 ? kies(extra) : kies(ids); worn[sl] = `${id}.${kies(['wit', 'zwart', 'blauw', 'rood', 'x'])}`; }
+    if (rnd() < 0.1) worn.top = 'jurk.rood';
+    const water = rnd() < 0.3, w = K.kindWorn(worn, { water });
+    assert.ok(K.kindOutfitVeilig(w, { water }), `fuzz ${i}: ${JSON.stringify(w)}`);
+    for (const p of Object.values(w)) if (!water) assert.ok(!K.KIND_BADKLEDING.includes(String(p).split('.')[0]), 'badkleding alleen in water');
+    if (Object.values(worn).some((p) => K.kindVerboden(p, { water }))) geblokt++;
+    assert.ok(Object.keys(w).length >= 2 && w.top, 'altijd gekleed');
+  }
+  assert.ok(geblokt > 100, 'de fuzz raakt verboden stukken (anders bewijst hij niets)');
+  // outfit-codes van buiten: willekeurige codes en gedecodeerde outfits gaan door de guard
+  const afwijkend = ['', 'zzz', 'k3', 'x'.repeat(200), null, 42, 'k3-----000000000000'];
+  for (const c of afwijkend) assert.doesNotThrow(() => LK.outfitCodeVoorLeeftijd(c, 'kind'));
+  for (let i = 0; i < 300; i++) {
+    const worn = {}; for (const sl of slots) if (rnd() < 0.6) { const it = kies(CD.ITEMS.filter((x) => x.slot === sl)); worn[sl] = `${it.id}.${kies(it.colors)}`; }
+    const code = C.encodeOutfit(worn), uit = LK.outfitCodeVoorLeeftijd(code, 'kind');
+    if (uit) assert.ok(K.kindOutfitVeilig(C.decodeOutfit(uit)), `code ${code}`);
+    assert.equal(LK.outfitCodeVoorLeeftijd(code, 'volwassen'), code, 'een volwassene (speler, karaktermaker) kiest alles');
+  }
+  assert.ok(K.kindVerboden('bikini.rood') && K.kindVerboden('lingerie') && K.kindVerboden('sportbh.zwart') && K.kindVerboden('croptop') && !K.kindVerboden('tshirt.wit') && !K.kindVerboden('korte_broek.blauw'));
+  assert.ok(K.kindVerboden('badshort.blauw') && !K.kindVerboden('badshort.blauw', { water: true }) && K.kindVerboden('uvshirt.wit') && !K.kindVerboden('badpak_mouw', { strand: true }));
+  const nat = K.kindWorn({ top: 'tshirt.wit', bottom: 'jeans.blauw' }, { strand: true }); assert.ok(/^uvshirt/.test(nat.top) && /^badshort/.test(nat.bottom));
+});
+
+await t('kleding: alles past op elke leeftijd, het advies is een kans, geen filter', async () => {
+  const CD = await import('../game/js/clothingdata.js'), LK = await import('../game/js/leeftijdkleding.js');
+  for (const it of CD.ITEMS) for (const c of L.CATEGORIEEN) { assert.ok(L.stukVoorLeeftijd(it, c), `${it.id} ${c}`); assert.ok(LK.adviesGewicht(it, c) >= 0.02, `${it.id} ${c} gewicht`); }
+  assert.equal(LK.adviesGewicht({ id: 'x', advies: { bejaard: 0 } }, 'bejaard'), 0.02, 'gewicht laag, nooit nul');
+  assert.equal(LK.adviesGewicht({ id: 'x', advies: { kind: 3 } }, 'kind'), 3);
+  assert.ok(LK.adviesGewicht(CD.ITEM_BY_ID.colbert, 'kind') < 0.3 && LK.adviesGewicht(CD.ITEM_BY_ID.colbert, 'kind') > 0, 'een kind zelden in een pak, wel toegestaan');
+  // een NPC-outfit met advies: kinderen vallen nooit onder de guard door; een bejaarde krijgt weinig wielerkleding maar het kan
+  let kinderPak = 0, bejaardWieler = 0;
+  for (const sd of SEEDS.slice(0, 600)) {
+    const k = LK.adviesOutfit(sd, 'zakenman', {}, 'kind'); assert.ok(K.kindOutfitVeilig(k), `kind ${JSON.stringify(k)}`); if (k.outer && /^colbert/.test(k.outer)) kinderPak++;
+    const b = LK.adviesOutfit(sd, 'sporter', {}, 'bejaard'); assert.ok(b.top && b.shoes); if (Object.values(b).some((p) => /wieler|hardloop|voetbal|noppen|opwarm/.test(p))) bejaardWieler++;
+  }
+  const vol = SEEDS.slice(0, 600).filter((sd) => Object.values(LK.adviesOutfit(sd, 'sporter', {}, 'volwassen')).some((p) => /wieler|hardloop|voetbal|noppen|opwarm/.test(p))).length;
+  assert.ok(bejaardWieler < vol, `bejaarden dragen minder wielerkleding (${bejaardWieler} tegen ${vol})`);
+  assert.ok(kinderPak >= 0);
 });
 
 console.log(`${n - fails}/${n} ok`);

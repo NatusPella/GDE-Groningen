@@ -165,10 +165,25 @@ export function leeftijdsVorm(seed, cat, vrouw, t = null) {
     rekwisiet: rekwisietKeuze(seed, p), stem: p.stem.toonhoogte,
   };
 }
-function rekwisietKeuze(seed, p) {
-  if (!p.rekwisiet) return null;
+function rekwisietKeuze(seed, p) { return p.rekwisiet ? hulpmiddelVan(seed, 1) : null; }
+// Het hulpmiddel van een bejaarde: 'stok' | 'rollator' | null, deterministisch uit het zaad. factor > 1 bij een zorgcentrum (daar lopen er meer met een rollator).
+// Wie een hulpmiddel gebruikt is een kwetsbare voetganger (kindveilig.js pedBeschermd): nooit slachtoffer van geweld of verkeer.
+export function hulpmiddelVan(seed, factor = 1) {
+  const w = PROFIEL.bejaard.rekwisiet, f = Math.max(0, factor);
   let x = hash(seed, 315);
-  for (const [k, w] of Object.entries(p.rekwisiet)) { if (x < w) return k; x -= w; }
+  for (const [k, kans] of Object.entries(w)) { if (x < Math.min(0.9, kans * f)) return k; x -= Math.min(0.9, kans * f); }
+  return null;
+}
+// De code van een voetganger in het uiterlijkbericht (coopextra.js): 1 tot 4 is de categorie, 5 en 6 een bejaarde met stok of rollator, 0 onbekend.
+export function leeftijdCodeVan(e) {
+  const cat = e && e.ageCat ? migreerLeeftijd(e.ageCat) : null;
+  if (!cat) return 0;
+  if (cat === 'bejaard' && e.hulpmiddel) return e.hulpmiddel === 'rollator' ? 6 : 5;
+  return CATEGORIEEN.indexOf(cat) + 1;
+}
+export function leeftijdVanCode(code) {
+  if (code >= 1 && code <= 4) return { cat: CATEGORIEEN[code - 1], hulpmiddel: null };
+  if (code === 5 || code === 6) return { cat: 'bejaard', hulpmiddel: code === 6 ? 'rollator' : 'stok' };
   return null;
 }
 
@@ -185,10 +200,9 @@ export function categorieVan(e) {
 // Is dit een kind of een tiener? (voor elke veiligheidsregel: de enige plek die het beslist, zie kindveilig.js)
 export const isKindCat = (e) => categorieVan(e) === 'kind';
 
-// De clothingdata.js-kant: welke categorieën mag een stuk of rol dragen? `leeftijden: ['kind', 'student']`; zonder veld voor iedereen behalve kinderen.
+// De clothingdata.js-kant: het advies per stuk is `advies: { kind, student, volwassen, bejaard }` (gewichten van de kleding-agent); zonder veld geldt het standaardadvies van leeftijdkleding.js.
+// Alle kleding past op elke leeftijd; het advies is een kans voor NPC's, geen filter. De kind-guard staat in kindveilig.js.
 export function stukVoorLeeftijd(item, cat) {
-  cat = migreerLeeftijd(cat);
-  const l = item && item.leeftijden;
-  if (Array.isArray(l) && l.length) return l.includes(cat);
-  return cat !== 'kind';   // kinderen dragen alleen wat uitdrukkelijk voor hen is (T-shirt, korte broek, ...)
+  const a = item && item.advies && item.advies[migreerLeeftijd(cat)];
+  return Number.isFinite(a) ? a > 0 : true;
 }
