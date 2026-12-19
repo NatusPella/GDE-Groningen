@@ -130,6 +130,8 @@ export function laneFields(hw, tags, defaultWidth, dual = true) {
 
 // OSM landuse to the countryside's land use
 export const PARCEL_USE = { farmland: 'akker', meadow: 'weide', orchard: 'boomgaard' };
+// a mapped lawn from this size on may be a real pasture (fromOsm ctx.grassland: the BRP says farmed grass)
+export const GRASSLAND_MIN_M2 = 10000;
 
 // the width (m) of an open ditch, drain or brook that OSM gives no width for
 export const DITCH_WIDTH = EDGE_CLASSES.ditch.width; // de ene tabel van de randen (edgeclasses.js)
@@ -659,7 +661,7 @@ const closed = (P) => P.length > 3 && P[0][0] === P[P.length - 1][0] && P[0][1] 
 // A raw OSM element (Overpass JSON: `geometry` [{lat, lon}] or the slim
 // caches' `g` [[lat, lon]]) as features: [{ kind, row }]. ctx: { urbanAt(x, y)
 // (0..1), village(x, y), signs (keep mapped signals, signs, crossings, gates), bag3d(pts, tags) (the 3D BAG record of a building:
-// { hmax, hg, h50?, roof? }, scripts/world/bag3d.mjs) }.
+// { hmax, hg, h50?, roof? }, scripts/world/bag3d.mjs), grassland(pts) (true: the BRP has farmed grass there) }.
 export function fromOsm(el, ctx = {}) {
   const tags = el.tags || {};
   const g = el.g || (el.geometry ? el.geometry.filter(Boolean).map((p) => [p.lat, p.lon]) : null);
@@ -758,6 +760,11 @@ export function fromOsm(el, ctx = {}) {
   if (use && closed(P) && ctx.parcels !== false) {
     const A = Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
     if (A >= 2000) out.push({ kind: 'parcels', row: { pts: P, use } });
+  } else if (tags.landuse === 'grass' && ctx.grassland && closed(P) && ctx.parcels !== false) {
+    // OSM landuse=grass that the BRP Gewaspercelen knows as farmed grassland (scripts/world/brp_gewas.mjs): a real pasture, so the
+    // herds graze it too. Its own use 'grasland' keeps it out of the buyable parcels of Bezit (bezit_index.mjs USE_TO_KIND): their ids stay.
+    const A = Math.abs(P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    if (A >= GRASSLAND_MIN_M2 && ctx.grassland(P)) out.push({ kind: 'parcels', row: { pts: P, use: 'grasland' } });
   }
   const gk = tags.leisure || tags.landuse;
   if (gk && closed(P)) {

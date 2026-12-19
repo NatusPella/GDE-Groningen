@@ -43,6 +43,17 @@ import { levelCrossingKind } from '../../game/js/roadrules.js';
 import { loadCanopyModel } from './canopy_trees.mjs';
 import { setGreeneryContext } from '../../game/js/builderhooks.js';
 import { writeBezitIndex, PARCEL_FILE, BUILDING_FILE, SHAPE_FILE } from './bezit_index.mjs';
+import { readBrp, decodeBrp, brpIndex, cropOfParcel } from './brp_gewas.mjs';
+
+// The BRP Gewaspercelen (data/cache/brp, fetch_brp.mjs; ontwikkelingsdata buiten git): a mapped lawn of a hectare or more that the BRP
+// knows as farmed grass becomes a pasture parcel (worldbuilder.js fromOsm). Without the file the build is as before.
+function grasslandCtx() {
+  const brp = readBrp();
+  if (!brp) { console.log('  BRP: geen data/cache/brp (node scripts/world/fetch_brp.mjs); geen echte graslanden'); return {}; }
+  const ix = brpIndex(decodeBrp(brp));
+  console.log(`  BRP ${brp.year}: ${ix.size} gewaspercelen voor de graslanden`);
+  return { grassland: (P) => { const c = cropOfParcel(ix, P); return !!c && c.look === 'gras'; } };
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PROVINCE_BUILDER = 1;
@@ -457,7 +468,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const urbanAt = urbanFromGrid(prov.urban);
   // 3D BAG heights and roofs (bag3d.mjs): the same OSM buildings, measured where the BAG has them
   const bag3d = bag.length ? bagMatcher(bag) : null;
-  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), dakkleur: dakkleurMatcher(), signs: true };
+  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), dakkleur: dakkleurMatcher(), signs: true, ...grasslandCtx() };
   // #1460 trees at their real place (docs/BOMEN-REALISME.md): the AHN canopy model where data/world/ahn_chm has the tile
   // (else the area rules), nothing where the city's own tiles draw, the city layer's parks as OSM maps them.
   // greenery: { city (stad_laag.mjs), clearings (main: the minigame courses), legacy (only the old hook), canopy: false }
@@ -497,7 +508,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const railRows = [];
   const lcNodes = [], lcSeen = new Set();
   const solvedDecks = new Map();
-  const farAcc = { turbines: new Map(), towers: new Map() };
+  const farAcc = { turbines: new Map(), towers: new Map(), lines: new Map() };
   const roadNet = [], roadSeen = new Set();
   const coast = new Map();
   const locks = new Map();

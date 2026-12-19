@@ -670,7 +670,7 @@ export function mappedFromOsm(elements, { hedges = false } = {}) {
 // by rule): [{ k, pts: [[x, y]], v?, osm }] with k signals (a traffic light
 // or a signalised crossing: junction_tiles.mjs snaps it onto its road), stop,
 // giveway, crossing (v: zebra, marked, uncontrolled), gate (v: the barrier),
-// postbox. Nothing draws them yet.
+// postbox, speedcam (a real speed camera). Nothing draws them yet.
 export const GATE_KINDS = new Set(['gate', 'lift_gate', 'swing_gate', 'block', 'cycle_barrier', 'cattle_grid']);
 export function mappedSignsFromOsm(el) {
   const t = el.tags || {};
@@ -682,6 +682,7 @@ export function mappedSignsFromOsm(el) {
   else if (t.highway === 'crossing' && ['zebra', 'marked', 'uncontrolled'].includes(t.crossing)) { k = 'crossing'; v = t.crossing; }
   else if (GATE_KINDS.has(t.barrier)) { k = 'gate'; v = t.barrier; }
   else if (t.amenity === 'post_box') k = 'postbox';
+  else if (t.highway === 'speed_camera') k = 'speedcam';   // een echte flitspaal (de plek; flitspaal.js kiest nu nog zelf, zie docs/ECHTE-WERELD-DEKKING.md)
   if (!k) return [];
   const [x, y] = wgsToWorld(el.lat, el.lon).map((q) => Math.round(q * 100) / 100);
   return [{ k, pts: [[x, y]], ...(v ? { v } : null), osm: el.id }];

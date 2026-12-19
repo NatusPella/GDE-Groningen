@@ -166,3 +166,11 @@ BGT-hekken worden gemapte FURNITURE-rijen (`bgt: 1`). De BGT komt in bulk uit `s
 stap na de tegelbouw (`scripts/world/groundcolor_bake.mjs`, in de stage), standaard alleen voor de streamende provincietegels.
 Bewijs: `groundcolor_test`, `aerialphoto_test`, `roadsurface_bgt_test`, `scripts/world/grond_realisme_audit.mjs`. Naslag en
 commando's: `docs/GROND-REALISME.md`, bronnen: `docs/DATA-BRONNEN.md`.
+
+## Echte wereld: gewassen, graslanden, hoogspanning (#1460)
+
+De wereld volgt waar het kan een openbare bron (docs/ECHTE-WERELD-DEKKING.md, bronnen in docs/DATA-BRONNEN.md). Het echte gewas
+per perceel en de graslanden komen uit de BRP Gewaspercelen (`scripts/world/fetch_brp.mjs`, ontwikkelingsdata in `data/cache/brp`,
+nooit door het spel opgehaald): kolom 9 van `bezit-percelen.json`, PARCELS met `use: 'grasland'` (buiten Bezit) en de rotatie per
+streek in `ruralarea.js`. Hoogspanningsdraden volgen de `power=line`-ways van het extract (`farprops.mjs`). Bewijs:
+`echte_wereld_realisme_audit.mjs`, `gewas_realisme_audit.mjs`; tests `brp_gewas_test`, `farprops_lines_test`, `echte_wereld_test`.

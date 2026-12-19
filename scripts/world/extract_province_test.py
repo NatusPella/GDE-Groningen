@@ -34,7 +34,8 @@ check(len(rings) == 1 and rings[0][0] == rings[0][-1] and len(rings[0]) == 5, f"
 check(len(X.join_rings([[a, b, c, a]])) == 1, "a closed way is a ring")
 check(X.join_rings([[a, b], [c, d]]) == [], "an open chain is dropped")
 
-check(X.way_kept({"building": "yes"}) and X.way_kept({"highway": "residential"}) and not X.way_kept({"power": "line"}), "way filter")
+check(X.way_kept({"building": "yes"}) and X.way_kept({"highway": "residential"}) and not X.way_kept({"power": "minor_line"}), "way filter")
+check(X.way_kept({"power": "line"}), "de hoogspanningslijnen blijven (farprops.mjs: draden langs de echte route)")
 check(X.node_kept({"natural": "tree"}) and X.node_kept({"amenity": "bench"}) and not X.node_kept({"addr:street": "x"}), "node filter")
 check(X.facility({"amenity": "fuel"}, "node") and not X.facility({"amenity": "bench"}, "node"), "facility filter")
 check(X.facility({"highway": "residential", "parking:lane:both": "parallel"}, "way") and not X.facility({"highway": "track", "parking:lane:both": "x"}, "way"),

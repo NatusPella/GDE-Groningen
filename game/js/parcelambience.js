@@ -165,6 +165,18 @@ export function herdMembers(h) {
   return out.slice(0, MAX_HERD);
 }
 
+// ---- het echte gewas (BRP) ----
+// p.crop komt uit de perceelindex (parcelindex.js, gebouwd door scripts/world/bezit_index.mjs uit de BRP Gewaspercelen): het gewas dat er dit
+// jaar echt staat. Een akkergewas staat dan op elk gewaskavel van het perceel (elke cyclus hetzelfde), gras maakt er een weide van (hooi, vee),
+// fruit een boomgaard. 'overig' (bollen, groenten, natuur) of geen BRP: de rotatie van de streek en de OSM-soort, zoals voorheen.
+export const realCropOf = (p) => (p && typeof p.crop === 'string' && p.crop !== 'overig' && LOOK[p.crop] ? p.crop : null);
+export function landKindOf(p) {
+  const real = realCropOf(p);
+  if (!real) return p.kind;
+  const soort = LOOK[real].soort;
+  return soort === 'weiland' ? 'w' : soort === 'boomgaard' ? 'b' : 'a';
+}
+
 // ---- het ontwerp van een perceel ----
 // p: { id, kind: 'w'|'a'|'b', ha, x, y }; poly: de omtrek in wereldmeters of null (dan is er nog geen ontwerp). Geeft null voor een klein perceel of
 // een omtrek die te smal is; anders { id, kind, a (draaiing), plots: [...], herds, shrubs }.
@@ -208,33 +220,35 @@ function designWith(p, poly, INSET, MIN_PLOT) {
   raw.sort((m, n) => (n.u1 - n.u0) * (n.v1 - n.v0) - (m.u1 - m.u0) * (m.v1 - m.v0) || m.k - n.k || m.u0 - n.u0);
   const kept = raw.slice(0, MAX_PLOTS).sort((m, n) => m.k - n.k || m.u0 - n.u0);
   if (!kept.length) return null;
-  const crops = cropSetOf(ruralAreaAt(p.x, p.y));   // de gewassen van de streek (ruralarea.js)
+  const real = realCropOf(p);
+  const kind = landKindOf(p);
+  const crops = real && LOOK[real].soort === 'akker' ? [real] : cropSetOf(ruralAreaAt(p.x, p.y));   // het echte gewas, anders die van de streek (ruralarea.js)
   const plots = kept.map((r, i) => {
     const Rp = rngOf(hash32(`amb|${p.id}|${i}`));
     const roll = Rp();
-    const role = p.kind === 'w' ? (roll < 0.4 ? 'hay' : roll < 0.78 ? 'graze' : 'rough')
-      : p.kind === 'b' ? (roll < 0.6 ? 'hay' : 'rough')
+    const role = kind === 'w' ? (roll < 0.4 ? 'hay' : roll < 0.78 ? 'graze' : 'rough')
+      : kind === 'b' ? (roll < 0.6 ? 'hay' : 'rough')
       : (roll < 0.78 ? 'crop' : roll < 0.9 ? 'hay' : 'fallow');
     const [cx, cy] = toWorld(a, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2);
     return { key: `${p.id}#${i}`, i, k: r.k, u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1, role, cx, cy, len: r.u1 - r.u0, wid: r.v1 - r.v0, cycle: CYCLE_DAYS[Math.floor(Rp() * CYCLE_DAYS.length)], off: Math.floor(Rp() * 40), crop0: Math.floor(Rp() * CROPS.length), tint: Rp(), crops };
   });
   // een weide met vee heeft altijd minstens een graasplek (een perceel van weiland zonder dieren is precies wat we willen vullen)
-  if (p.kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
-  if (p.kind === 'a' && !plots.some((q) => q.role === 'crop')) plots[0].role = 'crop';
+  if (kind === 'w' && !plots.some((q) => q.role === 'graze')) plots[Math.floor(R() * plots.length)].role = 'graze';
+  if (kind === 'a' && !plots.some((q) => q.role === 'crop')) plots[0].role = 'crop';
   const herds = [];
   const streek = streekIdOf(p.x, p.y);
   for (const q of plots) {
     if (q.role !== 'graze' || herds.length >= 2) continue;
     const Rh = rngOf(hash32(`herd|${q.key}`)), r = Rh();
     if (Rh() >= (FAUNA[streek] || FAUNA.default).herdChance) continue;   // de Veenkoloniën: weinig vee, dus niet elke graasplek heeft een kudde
-    let kind = pickHerdKind(herdWeights(streek, { ha: p.ha, len: q.len, wid: q.wid }), r);
-    if (p.kind === 'w' && p.ha <= 3 && Rh() < 0.12) kind = 'fowl';   // een kleine weide bij een erf: kippen en ganzen
+    let herd = pickHerdKind(herdWeights(streek, { ha: p.ha, len: q.len, wid: q.wid }), r);
+    if (kind === 'w' && p.ha <= 3 && Rh() < 0.12) herd = 'fowl';   // een kleine weide bij een erf: kippen en ganzen
     const seed = Math.floor(Rh() * 1e9);
     // de rechthoek (wereldassen) waarbinnen de dieren grazen: het ingeschreven vierkant van het gedraaide kavel (kippen blijven dicht bij elkaar)
-    const hw = kind === 'fowl' ? Math.min(6, Math.max(4, Math.min(q.len, q.wid) * 0.2)) : Math.max(4, Math.min(q.len, q.wid) * 0.38);
-    const h = { plot: q.key, kind, n: 0, x: q.cx, y: q.cy, rect: [q.cx - hw, q.cy - hw, q.cx + hw, q.cy + hw], seed, area: q.len * q.wid, streek };
+    const hw = herd === 'fowl' ? Math.min(6, Math.max(4, Math.min(q.len, q.wid) * 0.2)) : Math.max(4, Math.min(q.len, q.wid) * 0.38);
+    const h = { plot: q.key, kind: herd, n: 0, x: q.cx, y: q.cy, rect: [q.cx - hw, q.cy - hw, q.cx + hw, q.cy + hw], seed, area: q.len * q.wid, streek };
     h.n = herdMembers(h).length;
-    if (kind === 'horse' || kind === 'pony' || kind === 'donkey') { const Rt = rngOf(seed ^ 0x7a), ang = Rt() * Math.PI * 2; h.trough = [q.cx + Math.cos(ang) * hw * 0.55, q.cy + Math.sin(ang) * hw * 0.55, ang]; }   // een waterbak waar ze af en toe gaan drinken
+    if (herd === 'horse' || herd === 'pony' || herd === 'donkey') { const Rt = rngOf(seed ^ 0x7a), ang = Rt() * Math.PI * 2; h.trough = [q.cx + Math.cos(ang) * hw * 0.55, q.cy + Math.sin(ang) * hw * 0.55, ang]; }   // een waterbak waar ze af en toe gaan drinken
     herds.push(h);
   }
   const shrubs = [];
@@ -244,7 +258,7 @@ function designWith(p, poly, INSET, MIN_PLOT) {
     const vr = q.v0 - lane / 2;
     for (let u = q.u0; u <= q.u1; u += 3.2) { const [x, y] = toWorld(a, u, vr); if (insideInset(x, y, poly, INSET * 0.6)) shrubs.push([x, y, 0.8 + 0.5 * ((hash32(`${p.id}|s|${Math.round(u)}`) % 100) / 100)]); }
   }
-  return { id: p.id, kind: p.kind, ha: p.ha, a, plots, herds, shrubs };
+  return { id: p.id, kind: p.kind, ha: p.ha, a, plots, herds, shrubs, ...(real ? { crop: real } : {}) };
 }
 
 // Heeft dit ontwerp iets te zien? (elk perceel > 2 ha met een bruikbare omtrek moet dat hebben)

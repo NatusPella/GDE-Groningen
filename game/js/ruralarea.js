@@ -21,20 +21,22 @@ export function ruralAreaAt(x, y) {
   return s ? s.id : 'default';
 }
 
-// De gewassen die in de rotatie van een streek op de akkers staan (decor: koolzaad en mais zijn er alleen als beeld, niet in de markt van de boerderij).
-// Een gewas vaker in de lijst telt zwaarder in de rotatie.
+// De gewassen die in de rotatie van een streek op de akkers staan, waar een perceel geen echt gewas uit de BRP heeft (parcelambience.js
+// realCropOf). Een gewas vaker in de lijst telt zwaarder. De lijsten zijn de akkergewassen van de BRP Gewaspercelen 2025 per streek naar
+// oppervlak (20 plekken, gespreid); opnieuw maken met: node scripts/world/gewas_realisme_audit.mjs --sets (docs/ECHTE-WERELD-DEKKING.md).
+// Koolzaad en mais zijn alleen beeld, niet in de markt van de boerderij.
 export const CROP_SETS = {
-  veenkolonien: ['aardappelen', 'aardappelen', 'bieten', 'graan', 'uien'],            // zetmeelaardappelen, bieten en tarwe
-  oldambt: ['graan', 'graan', 'koolzaad', 'bieten', 'uien'],                          // de zware klei: tarwe, koolzaad en uien
-  eemsdelta: ['graan', 'koolzaad', 'bieten', 'uien'],
-  hogeland: ['graan', 'graan', 'koolzaad', 'bieten', 'aardappelen'],
-  hunsingo: ['graan', 'koolzaad', 'bieten', 'aardappelen', 'uien'],
-  lauwerskust: ['graan', 'koolzaad', 'aardappelen', 'uien'],
-  waddenkust: ['graan', 'graan', 'koolzaad', 'uien', 'bieten'],                        // zeeklei: tarwe en koolzaad achter de dijk
-  westerkwartier: ['mais', 'mais', 'aardappelen', 'graan'],                           // zand- en veengrond: voermais
-  westerwolde: ['aardappelen', 'mais', 'bieten', 'graan'],
-  hondsrug: ['mais', 'aardappelen', 'graan', 'bieten'],
-  default: ['aardappelen', 'bieten', 'graan', 'uien'],
+  default: ['graan', 'mais', 'aardappelen', 'bieten', 'graan', 'mais', 'aardappelen', 'graan', 'mais', 'aardappelen', 'uien', 'graan', 'mais', 'aardappelen', 'graan', 'mais', 'bieten', 'aardappelen', 'graan', 'mais'],
+  eemsdelta: ['graan', 'aardappelen', 'graan', 'bieten', 'graan', 'mais', 'graan', 'aardappelen', 'graan', 'bieten', 'uien', 'graan', 'aardappelen', 'graan', 'graan', 'mais', 'bieten', 'graan', 'aardappelen', 'graan'],
+  hogeland: ['graan', 'aardappelen', 'bieten', 'graan', 'aardappelen', 'uien', 'graan', 'aardappelen', 'graan', 'bieten', 'mais', 'graan', 'aardappelen', 'graan', 'aardappelen', 'uien', 'graan', 'bieten', 'aardappelen', 'graan'],
+  hondsrug: ['aardappelen', 'graan', 'bieten', 'aardappelen', 'mais', 'graan', 'aardappelen', 'uien', 'aardappelen', 'graan', 'bieten', 'aardappelen', 'mais', 'aardappelen', 'graan', 'aardappelen', 'bieten', 'mais', 'graan', 'aardappelen'],
+  hunsingo: ['graan', 'aardappelen', 'mais', 'graan', 'bieten', 'graan', 'aardappelen', 'graan', 'mais', 'graan', 'uien', 'graan', 'aardappelen', 'mais', 'graan', 'bieten', 'graan', 'aardappelen', 'mais', 'graan'],
+  lauwerskust: ['graan', 'aardappelen', 'bieten', 'graan', 'aardappelen', 'graan', 'aardappelen', 'mais', 'graan', 'aardappelen', 'bieten', 'graan', 'uien', 'aardappelen', 'graan', 'aardappelen', 'graan', 'bieten', 'aardappelen', 'graan'],
+  oldambt: ['graan', 'aardappelen', 'graan', 'bieten', 'graan', 'graan', 'koolzaad', 'graan', 'mais', 'graan', 'aardappelen', 'bieten', 'graan', 'graan', 'uien', 'graan', 'aardappelen', 'graan', 'bieten', 'graan'],
+  veenkolonien: ['aardappelen', 'graan', 'bieten', 'aardappelen', 'graan', 'aardappelen', 'bieten', 'graan', 'aardappelen', 'mais', 'uien', 'aardappelen', 'graan', 'bieten', 'aardappelen', 'graan', 'aardappelen', 'bieten', 'graan', 'aardappelen'],
+  waddenkust: ['graan', 'aardappelen', 'bieten', 'graan', 'aardappelen', 'uien', 'graan', 'aardappelen', 'graan', 'aardappelen', 'bieten', 'graan', 'aardappelen', 'graan', 'uien', 'aardappelen', 'graan', 'bieten', 'aardappelen', 'graan'],
+  westerkwartier: ['mais', 'aardappelen', 'mais', 'mais', 'graan', 'mais', 'aardappelen', 'mais', 'bieten', 'mais', 'aardappelen', 'mais', 'mais', 'aardappelen', 'mais', 'mais', 'graan', 'mais', 'aardappelen', 'mais'],
+  westerwolde: ['aardappelen', 'graan', 'bieten', 'aardappelen', 'mais', 'graan', 'aardappelen', 'bieten', 'aardappelen', 'graan', 'uien', 'aardappelen', 'bieten', 'aardappelen', 'graan', 'mais', 'aardappelen', 'bieten', 'graan', 'aardappelen'],
 };
 export const cropSetOf = (streek) => CROP_SETS[streek] || CROP_SETS.default;
 

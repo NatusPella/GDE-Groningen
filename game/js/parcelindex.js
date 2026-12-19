@@ -4,7 +4,8 @@
 // als de speler iets met Bezit doet: lui, nooit bij het starten. De omtrek van een perceel staat in een apart, lui nageladen bestand (bezit-vormen.json: createShapeIndex, shapeOf); zonder dat blijft de schets.
 //
 // places: [naam, x, y, woningen?] (woningen per woonplaats, #1103).
-// Een perceel: { id, x, y (binnenpunt, RD-wereldmeters), ax, ay (ankerpunt), ha, kind: 'w'|'a'|'b', access: 'weg'|'pad'|'wegNabij'|'padNabij'|'geen' }
+// Een perceel: { id, x, y (binnenpunt, RD-wereldmeters), ax, ay (ankerpunt), ha, kind: 'w'|'a'|'b', access: 'weg'|'pad'|'wegNabij'|'padNabij'|'geen',
+// crop: het echte gewas van dit jaar uit de BRP ('aardappelen' .. 'gras', 'fruit', 'overig') of null }
 
 export const GRID_M = 1000;
 const gridKey = (cx, cy) => cx * 100003 + cy;
@@ -12,11 +13,12 @@ const gridKey = (cx, cy) => cx * 100003 + cy;
 export function createParcelIndex(file) {
   const kinds = (file && file.kinds) || ['w', 'a', 'b'];
   const access = (file && file.access) || ['weg', 'pad', 'wegNabij', 'padNabij', 'geen'];
+  const crops = (file && Array.isArray(file.crops)) ? file.crops : null;   // het echte gewas (BRP, scripts/world/brp_gewas.mjs); een oude bouw heeft het niet
   const rows = (file && Array.isArray(file.rows) && file.v === 1) ? file.rows : [];
   const list = [], byId = new Map(), grid = new Map();
   for (const r of rows) {
     if (!Array.isArray(r) || typeof r[0] !== 'string' || !Number.isFinite(r[1]) || !Number.isFinite(r[2])) continue;
-    const p = { id: r[0], x: r[1], y: r[2], ha: r[3] / 100, kind: kinds[r[4]] || 'a', access: access[r[5]] || 'geen', ax: r[6], ay: r[7] };
+    const p = { id: r[0], x: r[1], y: r[2], ha: r[3] / 100, kind: kinds[r[4]] || 'a', access: access[r[5]] || 'geen', ax: r[6], ay: r[7], crop: crops && Number.isInteger(r[8]) ? crops[r[8]] || null : null };
     list.push(p);
     byId.set(p.id, p);
     const k = gridKey(Math.floor(p.x / GRID_M), Math.floor(p.y / GRID_M));
