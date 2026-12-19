@@ -52,3 +52,10 @@ export function uitDriehoeken(driehoeken, { stap = 0.02 } = {}) {
   return { s: +s.toPrecision(6), n, tris: n / 3, t: 1, p: b64(P16), c: b64(Uint8Array.from(kleur)), bbox: [mx[0] - min[0], mx[1] - min[1], mx[2] - min[2]].map((v) => +v.toFixed(3)), min: min.map((v) => +v.toFixed(3)) };
 }
 export const srgbUitLineair = toSrgb;
+
+// Een BufferGeometry (of meer, met een verschuiving) als wortel voor serialiseer(): voor generatoren die losse geometrie teruggeven.
+export function geometrieWortel(...delen) {
+  const m = ([tx = 0, ty = 0, tz = 0] = []) => ({ elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, tx, ty, tz, 1] });
+  const meshes = delen.map(([geometry, at]) => ({ isMesh: true, visible: true, name: '', parent: null, geometry, material: { color: { r: 1, g: 1, b: 1 } }, matrixWorld: m(at) }));
+  return { updateMatrixWorld() {}, traverse(fn) { meshes.forEach(fn); } };
+}
