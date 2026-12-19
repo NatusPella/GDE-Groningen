@@ -70,11 +70,11 @@ export const STEP_DOEL = Object.freeze({
   'h5-loonwerker': 'Ga naar het loonbedrijf bij Uithuizen',
   'h5-oogstfeest': 'Ga naar het erf van Zeldenrust',
   // H5, H9 en H15 speelbaar (u40, 29-11): rondes van de bijbaan van de streek
-  'h5y-wieden': 'Doe drie klussen op het boerenland',
+  'h5y-wieden': 'Doe drie bijbanen op het boerenland',
   'h5y-hooi': 'Rij drie balenritten voor Foppe',
   'h5y-bieten': 'Doe drie bietenrondes voor Mintje',
   'h5y-kraam': 'Doe drie rondes bij de marktkraam',
-  'h5y-erf': 'Bestier het erf: vier klussen',
+  'h5y-erf': 'Bestier het erf: vier bijbanen',
   'h9y-veer': 'Vaar drie overtochten met het veer',
   'h9y-loods': 'Doe twee loodsritten bij Lauwersoog',
   'h9y-strand': 'Loop drie rondes als strandwacht',

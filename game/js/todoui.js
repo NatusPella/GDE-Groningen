@@ -580,7 +580,7 @@ function allHtml() {
     SHOWN.map(([g, label]) => `<button type="button" class="m-chip" role="radio" data-todo-kind="${g}" aria-checked="${ui.kind === g}">${label} <span>${counts[g]}</span></button>`).join('') + '</div>';
   const hero = activiteitenHero(filter, chips);
   if (!total) {
-    return `<div class="ds-zeef ds-z-leeg td-leeg"><span class="ds-z-leeg__beeld">${svg(ICON.pin)}</span><div class="ds-z-leeg__kop">Nog niets te doen in de buurt</div><p class="ds-z-leeg__tekst">Loop of rij door Grunn: klussen, minigames en uitjes verschijnen hier zodra je ze tegenkomt. Op de kaart zie je waar je heen kunt.</p><button type="button" class="ds-z-knop" data-goto="map">Naar de kaart</button></div>`;
+    return `<div class="ds-zeef ds-z-leeg td-leeg"><span class="ds-z-leeg__beeld">${svg(ICON.pin)}</span><div class="ds-z-leeg__kop">Nog niets te doen in de buurt</div><p class="ds-z-leeg__tekst">Loop of rij door Grunn: bijbanen, minigames en uitjes verschijnen hier zodra je ze tegenkomt. Op de kaart zie je waar je heen kunt.</p><button type="button" class="ds-z-knop" data-goto="map">Naar de kaart</button></div>`;
   }
   if (ui.near) {
     const label = ((SHOWN.find(([g]) => g === ui.kind) || [])[1] || '');

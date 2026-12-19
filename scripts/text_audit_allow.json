@@ -601,6 +601,28 @@
       "rule": "instellingnaam",
       "file": "CHANGELOG.md",
       "why": "de changelog is geschiedenis: oudere regels noemen de instelling nog bij zijn oude naam; geen speltekst"
+    },
+    {
+      "rule": "klus",
+      "file": "CHANGELOG.md",
+      "why": "de changelog is geschiedenis: oudere regels noemen het woord nog; geen speltekst (besluit 19-12)"
+    },
+    {
+      "rule": "klus",
+      "file": "loopbaanbarks_data.js",
+      "why": "ingesproken loopbaanzinnen (14 regels met opname): de tekst wijzigen maakt ze stil; ze gaan mee in de volgende TTS-ronde en verdwijnen dan uit deze lijst (besluit 19-12, #1674)"
+    },
+    {
+      "rule": "klus",
+      "file": "missionstory.js",
+      "ctx": "Laatste klus?",
+      "why": "ingesproken regel met opname; volgt in de volgende TTS-ronde (besluit 19-12, #1674)"
+    },
+    {
+      "rule": "klus",
+      "file": "pausemenu.js",
+      "ctx": "data-route",
+      "why": "data-route=\"klus\" is een id in markup, geen speltekst (besluit 19-12)"
     }
   ]
 }

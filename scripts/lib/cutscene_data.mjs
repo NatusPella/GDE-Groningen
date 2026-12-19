@@ -5,6 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+// Regienoot van de carrièrescènes (#1325): ze hebben geen script.json-scène, hun regie staat als beats en shots in game/js/careerdebut.js (footballSpec, farmSpec).
+const CARRIERE_REGIE = {
+  'carriere-voetbal-start': ['Het veld in het park: de trainer loopt van ver naar het duo toe en geeft de regie aan de gebaren (wijzen, heupen, schouderophalen); Tammo draagt het mapje, Tessa knikt of leunt. Close-ups op Tammo bij het zaakwaarnemer-grapje en op Tessa bij Gestopt; de bal rolt op de regel van de club; het slot is een rennende dolly met het duo achter de trainer aan.'],
+  'carriere-bezit-start': ['Het perceel aan de weg: de buurman komt van zijn trekker naar het duo (wijst, zwaait, haalt de schouders op), de koeien kijken van de overkant mee; Tessa draagt de akte. Close-ups op Tammo (geen verstand) en Tessa (Beppe had koeien), een lage dolly bij Een plekje en een slotclose op Tammo; de buurman loopt naar zijn trekker voor de koffie.'],
+};
+
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lees = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const SPEAKER_NAAM = { T: 'Tammo', A: 'Anita' };
@@ -77,7 +83,7 @@ export async function loadUnits({ root = ROOT } = {}) {
       if (j >= 0) p = j + 1;
       return { ...ver, speaker: t.speaker, text: t.text, at: t.at, dur: t.dur };
     });
-    const regie = ids.flatMap((id) => (sceneById.get(id) || {}).regie || []);
+    const regie = ids.length ? ids.flatMap((id) => (sceneById.get(id) || {}).regie || []) : (CARRIERE_REGIE[e.id] || []);
     const act = ids.length && sceneById.get(ids[0]) ? sceneById.get(ids[0]).act : 0;
     for (const id of ids) if (e.group !== 'Thuisavonden' && !dekking.has(id)) dekking.set(id, e.id);
     units.push({

@@ -26,7 +26,7 @@ function bouw() {
   el.hidden = true;
   el.innerHTML = '<header class="bd-hud__kop"><span class="bd-hud__icoon"></span>' +
     '<span class="bd-hud__taak ds-t-subkop"></span><span class="ds-z-chip bd-hud__veld"></span></header>' +
-    '<div class="ds-z-balk ds-z-balk--rij bd-hud__voortgang" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Voortgang van de klus"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label"></span></div>' +
+    '<div class="ds-z-balk ds-z-balk--rij bd-hud__voortgang" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Voortgang van de bijbaan"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label"></span></div>' +
     '<div class="bd-hud__rij"><div class="bd-hud__snel"><span class="bd-hud__baan" aria-hidden="true"><span class="bd-hud__zone"></span><span class="bd-hud__naald"></span></span><span class="ds-t-hulp bd-hud__snelte"></span></div>' +
     '<div class="ds-z-balk ds-z-balk--rij bd-hud__diesel" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Diesel"><span class="ds-z-balk__label">Diesel</span><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label bd-hud__dieselte"></span></div>' +
     '<span class="ds-t-hulp bd-hud__lading"></span></div>' +

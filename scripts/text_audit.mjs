@@ -258,6 +258,8 @@ const FIXED = [
   { rule: 'de-grunn', re: /\bde Grunn\b(?!e|\w)/i, note: "'de Grunn' mag niet; het is 'Grunn'" },
   // samen spelen heeft geen rolnaam (eigenaar, 20-10): wie het spel opende heet bij zijn naam (Tammo, Tessa, de profielnaam) of 'de ander'
   // een werkronde binnen een bijbaan heet 'ronde'; 'klus' is alleen voor het Klusjesbord en Bezit (besluit 0.72, docs/BESLUITEN-0.72.md, #1674)
+  // besluit eigenaar 19-12 (#1674, #1657): in speltekst heet het overal 'bijbaan'; het losse woord 'klus' of 'klussen' wordt afgekeurd (woorden als klusjesman zijn iets anders en matchen niet)
+  { rule: 'klus', re: /(?<![\p{L}\p{N}-])klus(?:sen)?(?![\p{L}\p{N}])/iu, note: "zeg 'bijbaan' (besluit 19-12); 'klusjesman' en dergelijke zijn iets anders" },
   { rule: 'bijbaan-klus', re: /(?<![\p{L}])klus(?:sen)?(?![\p{L}])[^.!?\n]{0,48}(?<![\p{L}])bijbaan\p{L}*|(?<![\p{L}])bijbaan\p{L}*[^.!?\n]{0,48}(?<![\p{L}])klus(?:sen)?(?![\p{L}])/iu, note: "een werkronde in een bijbaan heet 'ronde' (klus is alleen voor het Klusjesbord en Bezit; docs/WOORDENLIJST.md)" },
   // één naam voor één instelling: Instellingen noemt hem 'Minder beweging' (#1657, audit-uiux 9); 'Beweging beperken' staat alleen in code-commentaar
   { rule: 'instellingnaam', re: /(?<![\p{L}])Beweging beperken(?![\p{L}])/u, note: "de instelling heet 'Minder beweging' (docs/WOORDENLIJST.md)" },

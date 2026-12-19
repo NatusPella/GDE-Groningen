@@ -65,7 +65,7 @@ ok(typeof storyCounts === 'function', 'storyCounts bestaat nog');
 {
   const alles = HELP_TOPICS.flatMap((t) => t.lines).join('\n');
   ok(!/Onderin staat je (doel|eerste klus)/.test(alles), 'de hulp zegt niet meer dat het doel onderin staat');
-  ok(/Bovenin[^.]*staat je doel/.test(alles) && /Bovenin staat je eerste klus/.test(alles), 'de hulp zegt dat het doel bovenin staat, zoals de uitlegkaart');
+  ok(/Bovenin[^.]*staat je doel/.test(alles) && /Bovenin staat je eerste bijbaan/.test(alles), 'de hulp zegt dat het doel bovenin staat, zoals de uitlegkaart');
   ok(/Je doel staat bovenin/.test(lees('onboarding.js')), 'de uitlegkaart en de hulp zeggen hetzelfde');
 }
 

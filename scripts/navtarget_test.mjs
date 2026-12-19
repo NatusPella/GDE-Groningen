@@ -53,7 +53,7 @@ const types = (r) => r.alle.map((d) => d.type + ':' + d.rol);
 {
   const r = nav({ klus: bij(100, 0), missie: bij(300, 0, { fase: 'active', opKaart: true }), uitdaging: bij(0, 400), eigen: bij(0, 800, { soort: 'place' }) });
   ok(r.actief.type === 'klus' && r.actief.glyph === 'ruit', 'klus is actief, een ruit');
-  ok(r.verborgen.some((v) => v.type === 'missie' && v.reden === 'klus actief'), 'de missie is verborgen tijdens een klus');
+  ok(r.verborgen.some((v) => v.type === 'missie' && v.reden === 'bijbaan actief'), 'de missie is verborgen tijdens een klus');
   ok(!r.alle.some((d) => d.type === 'uitdaging' || d.type === 'missie'), 'geen uitdaging of missie naast de klus');
   ok(navColor(r.actief, PALETTES.uit) === PALETTES.uit.job, 'een klus houdt zijn eigen kleur');
 }
@@ -128,7 +128,7 @@ const types = (r) => r.alle.map((d) => d.type + ':' + d.rol);
   ok(eigenGlyph('place') !== eigenGlyph('mission'), 'een plek en een missie hebben een andere vorm');
   const zichtbaar = ['missie', 'eigen', 'klus', 'zorg', 'heli'].map((t) => NAV_TYPES[t].glyph);
   ok(new Set(zichtbaar).size === zichtbaar.length, 'missie, eigen doel, klus, zorg en heli hebben elk een eigen vorm (nooit alleen kleur)');
-  ok(navTekst({ type: 'klus', rol: 'actief', afstand: 420 }) === 'Klus, 420 m' && /wacht/.test(navTekst({ type: 'eigen', rol: 'secundair', afstand: 90 })), 'de tekst voor de schermlezer');
+  ok(navTekst({ type: 'klus', rol: 'actief', afstand: 420 }) === 'Bijbaan, 420 m' && /wacht/.test(navTekst({ type: 'eigen', rol: 'secundair', afstand: 90 })), 'de tekst voor de schermlezer');
 }
 // 16. de kompasboog: meetkunde (vaste afstand tot de rand, markers schuiven uit elkaar, één boog) en tekenen (ook zonder beweging)
 {

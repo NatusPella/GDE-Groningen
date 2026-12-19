@@ -123,7 +123,7 @@ export const OPTION_DEFS = Object.freeze([
     stappen: [stap('volg', 'Volg het niveau'), stap('ontspannen', 'Ontspannen'), stap('standaard', 'Normaal'), stap('uitdagend', 'Pittig')], presets: ['volg', 'volg', 'volg'] },
   { key: 'footballDuration', groep: 'voetbal', scope: 'lokaal', label: 'Duur van een wedstrijd', uitleg: 'Eigen = wat je op het keuzescherm van de wedstrijd koos.',
     stappen: [stap('eigen', 'Eigen keuze'), stap('kort', 'Kort'), stap('normaal', 'Normaal')], presets: ['eigen', 'eigen', 'eigen'] },
-  { key: 'income', groep: 'geld', scope: 'lokaal', label: 'Beloning van missies', uitleg: 'Hoeveel geld een missie, een herhaalde klus en een medaille opleveren. Prijzen in winkels en garages blijven gelijk, zodat de balans niet kantelt.',
+  { key: 'income', groep: 'geld', scope: 'lokaal', label: 'Beloning van missies', uitleg: 'Hoeveel geld een missie, een herhaalde bijbaan en een medaille opleveren. Prijzen in winkels en garages blijven gelijk, zodat de balans niet kantelt.',
     stappen: [stap(0.75, 'Een kwart minder'), stap(0.9, 'Minder'), stap(1, 'Gewoon'), stap(1.15, 'Meer'), stap(1.25, 'Een kwart meer')], presets: [1.15, 1, 0.9] },
   { key: 'fines', groep: 'geld', scope: 'lokaal', label: 'Boete bij aanhouding', uitleg: 'Hoeveel geld de politie afpakt als je wordt gepakt (nooit meer dan een vijfde van wat je bij je hebt). Prijzen in winkels en garages blijven gelijk.',
     stappen: [stap(0.5, 'De helft'), stap(0.75, 'Minder'), stap(1, 'Gewoon'), stap(1.5, 'Hoger')], presets: [0.5, 1, 1.5] },

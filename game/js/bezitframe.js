@@ -50,7 +50,7 @@ export const klusHtml = (k) => `<button type="button" class="bz-klus bz-klus--${
 export function strookHtml(alle) {
   if (!alle || !alle.length) return '';
   const s = strook(alle);
-  const meer = s.meer ? `<details class="bz-meer"><summary class="bz-klus__meer" aria-label="Alle klussen">+${s.meer} meer</summary><div class="bz-meer__lijst" role="dialog" aria-label="Alle klussen">${alle.map(klusHtml).join('')}</div></details>` : '';
+  const meer = s.meer ? `<details class="bz-meer"><summary class="bz-klus__meer" aria-label="Alle bijbanen">+${s.meer} meer</summary><div class="bz-meer__lijst" role="dialog" aria-label="Alle bijbanen">${alle.map(klusHtml).join('')}</div></details>` : '';
   return `<div class="bz-nu" aria-label="Nu te doen"><div class="bz-nu__kop">${IC('klembord', 'bz-ic')}<span>Nu te doen</span></div>${s.items.map(klusHtml).join('')}${meer}</div>`;
 }
 

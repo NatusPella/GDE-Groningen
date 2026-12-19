@@ -78,7 +78,7 @@ export const VAKKEN = [
   { id: 'landbouw', groep: 'werk', naam: 'Landbouw', icoon: 'trekker', eenheid: 'oogsten', uniek: 'diensten',
     wat: 'Met de trekker het land op: rooien, balen en de oogst naar de fabriek.',
     titels: ['Veldhulp', 'Zaaier', 'Trekkerrijder', 'Loonwerker', 'Akkerbouwer', 'Bietenbaron van Oldambt'] },
-  { id: 'klus', groep: 'werk', naam: 'Klussen', icoon: 'hamer', eenheid: 'klussen', uniek: 'diensten',
+  { id: 'klus', groep: 'werk', naam: 'Bijbanen', icoon: 'hamer', eenheid: 'bijbanen', uniek: 'diensten',
     wat: 'Alles wat nergens anders bij hoort.',
     titels: ['Hulpje', 'Klusser', 'Allrounder', 'Vakman', 'Uitvoerder', 'Meesterklusser'] },
 
@@ -141,7 +141,7 @@ export const START = {
   horeca: { baan: 'vigilantia', plek: 'Bij het café', klus: 'Eén dienst in de horeca.' },
   kermis: { baan: 'kermisdraai', plek: 'Bij de kermisattractie', klus: 'Eén attractie draaiende houden.' },
   landbouw: { baan: 'bietenoogst', plek: 'Bij de akker', klus: 'Eén oogst: vier rijen bieten rooien en naar de fabriek brengen.' },
-  klus: { baan: 'helix', plek: 'Bij de klus', klus: 'Eén klus voor een van de bedrijven in de stad.' },
+  klus: { baan: 'helix', plek: 'Bij de bijbaan', klus: 'Eén bijbaan voor een van de bedrijven in de stad.' },
   padel: { baan: null, plek: 'Op de dichtstbijzijnde padelbaan', klus: 'Eén potje padel, gewonnen of verloren.' },
   golf: { baan: null, plek: 'Het Stadspark of een golfbaan', klus: 'Eén ronde discgolf of pitch & putt.' },
   hengelen: { baan: null, plek: 'Aan de kant van elk water', klus: 'Hengel één vis aan de kant (I).' },
@@ -156,12 +156,12 @@ export const startVan = (vak) => START[vak] || null;
 export const LANDBOUW_GIDS = {
   titel: 'Zo werkt de landbouw',
   stappen: [
-    'Losse missies en bijbanen, zoals Loonwerk: bietenoogst of de Balenrit, zijn klussen op andermans land: je doet één oogst of rit en krijgt loon en punten. Daarna is die akker weer van de buurman.',
+    'Losse missies en bijbanen, zoals Loonwerk: bietenoogst of de Balenrit, zijn bijbanen op andermans land: je doet één oogst of rit en krijgt loon en punten. Daarna is die akker weer van de buurman.',
     'Je eigen boerderij is blijvend: op Eigen boerderij koop of huur je percelen, kies je per perceel een gewas en werk je de taken (ploegen, zaaien, oogsten) zelf of met de loonwerker.',
     'Je eigen percelen staan met een groene omtrek op de kaart. Beweeg eroverheen voor de naam, de grootte en de grond; klik erop voor een doel of om erheen te rijden.',
     'Begin klein: de akker De Zonnehoek is van jou. Zaai een gewas, oogst het en verkoop aan de afnemer; van de opbrengst huur je meer land of machines.',
   ],
-  verschil: 'Missie = één betaalde klus op het land van een ander. Eigen boerderij = jouw land, jouw teeltplan en je eigen opbrengst, elke dag opnieuw.',
+  verschil: 'Missie = één betaalde bijbaan op het land van een ander. Eigen boerderij = jouw land, jouw teeltplan en je eigen opbrengst, elke dag opnieuw.',
 };
 // De eerste klus is begonnen: een vak met voortgang telt als gestart, ook als het profiel van voor #431 is.
 export const isGestart = (profiel, vak) => !!(profiel && Array.isArray(profiel.gestart) && profiel.gestart.includes(vak));
@@ -276,7 +276,7 @@ export function kaartVoorVak(vak) {
   const info = BY_ID.get(vak);
   const start = startVan(vak);
   if (!info || !start) return null;
-  return { vak, titel: `Loopbaan in zicht: ${info.naam}`, tekst: `Eerste klus: ${start.klus}${start.plek && !/^Bij de klus$/i.test(start.plek) ? ` · ${start.plek}` : ''}` }; // UX 01-12: 'Bij de klus' was geen plek en hing los achter de zin
+  return { vak, titel: `Loopbaan in zicht: ${info.naam}`, tekst: `Eerste bijbaan: ${start.klus}${start.plek && !/^Bij de bijbaan$/i.test(start.plek) ? ` · ${start.plek}` : ''}` }; // UX 01-12: 'Bij de bijbaan' was geen plek en hing los achter de zin
 }
 export const kaartGezien = (profiel, vak) => !!(profiel && Array.isArray(profiel.kaarten) && profiel.kaarten.includes(vak));
 export function markeerKaart(profiel, vak) {
@@ -435,7 +435,7 @@ export function volgendeStap(profiel, vak, ind = null) {
   if (plekken > 0 && info.uniek) opties.push(tel(plekken, info.uniek));
   if (info.eenheid === 'km' && KM_XP[vak]) opties.push(`${Math.max(1, Math.ceil(d.nodig / KM_XP[vak]))} km`);
   else if (rondes > 0) opties.push(tel(rondes, info.eenheid));
-  const hoe = opties.length > 1 ? opties.join(' of ') : opties[0] || 'een volgende klus';
+  const hoe = opties.length > 1 ? opties.join(' of ') : opties[0] || 'een volgende bijbaan';
   const tekst = `Nog ${Math.round(d.nodig)} ${Math.round(d.nodig) === 1 ? 'punt' : 'punten'} tot niveau ${d.volgendNiveau} (${d.volgend}): ${hoe}.`;
   return { vak, niveau: d.niveau, volgendNiveau: d.volgendNiveau, titel: d.volgend, nodig: Math.round(d.nodig), plekken, rondes, tekst, waar: baan, banen, plek, eenheid: info.eenheid };
 }

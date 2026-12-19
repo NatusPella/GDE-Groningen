@@ -99,7 +99,7 @@ t('starten en stoppen: het werk is van de gast en de oogst gaat naar zijn eigen 
   assert.equal(BOEREN.interact(gast), true, 'de volgende klus');
   assert.equal(BOEREN.quit(gast), undefined);
   assert.equal(BOEREN.isActive(), false, 'stoppen laat niets hangen');
-  assert.ok(gast.messages.some((m) => /Je stopt met de klus/.test(m)));
+  assert.ok(gast.messages.some((m) => /Je stopt met de bijbaan/.test(m)));
 });
 
 console.log(`boerderijgast_test: ${n}/${n} ok`);

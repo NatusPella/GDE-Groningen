@@ -94,8 +94,8 @@ function berendTalk(w, c) {
     line: `Nieuw op het Klusjesbord. Kom mor. Klusje: "${m.label}". €${m.pay}, contant.${done}${needs}`,
     actions: [
       // a later story mission asks first (todo.js); the menu closes for that question
-      { label: 'Klus aannemen', primary: true, run: () => { closePauseMenu(); playMission(w, idx, () => w.addMessage(`Route naar ${m.label}`, 3)); } },
-      { label: 'Andere klus', run: () => { c.offer = (idx + 1) % list.length; talk(c); } },
+      { label: 'Bijbaan aannemen', primary: true, run: () => { closePauseMenu(); playMission(w, idx, () => w.addMessage(`Route naar ${m.label}`, 3)); } },
+      { label: 'Andere bijbaan', run: () => { c.offer = (idx + 1) % list.length; talk(c); } },
     ],
   };
 }
