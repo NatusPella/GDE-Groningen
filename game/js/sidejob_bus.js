@@ -16,6 +16,7 @@ import { busHudModel, haltePop, UITLEG_ID } from './busstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
 import { reducedMotion } from './motion.js';
 import { sfxEvent } from './sfx/haken.js';
+import { kiesVoorval, nieuwVoorval } from './busvoorval.js'; // #1631: af en toe iets kleins in de bus bij een halte
 import { lijnHulpWaarom, hulpTip } from './bijbaanhulp.js';
 
 const STOP_R = 9;
@@ -209,6 +210,7 @@ export default {
     d.alighting = [];
     d.prevSpeed = null;
     d.hitAt = -Infinity;
+    d.voorval = nieuwVoorval(); // #1631: per rondje opnieuw
     d.help = 0; d.hulpHalte = -1; // samen spelen (G17): hoe vaak het hulpje bij een halte hielp, en bij welke halte het laatst
     const slack = Math.max(1, 1.15 - 0.02 * Math.min(c.streak, 5) - 0.02 * (c.level - 1));
     let t = 0;
@@ -280,6 +282,8 @@ export default {
       if (late <= LATE_OK) d.onTime++;
       if (!c.owner) { const pp = haltePop(stop.name, late); simHudPop(pp.tekst, pp.geluid); zetUitlegGezien(UITLEG_ID); } // #985
       c.msg(`${stop.line}${late > LATE_OK ? ` (${Math.round(late)} s te laat)` : ''}`, 3.6);
+      const voorval = kiesVoorval(d.voorval || (d.voorval = nieuwVoorval())); // #1631: hoogstens één klein voorval per halte, nooit twee achter elkaar
+      if (voorval) c.msg(voorval.tekst, 4.5);
       const door = busDoor(v);
       d.door = door;
       const out = Math.floor(Math.random() * 3);

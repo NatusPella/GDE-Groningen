@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2250 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2251 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -236,6 +236,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busservice.js | 102 | Bus-sim bovenop busroutes.js (#15): dienstregeling, punctualiteit, in- en uitstappen en de score van een rit. |
 | busstatus.js | 69 | De HUD-stand van de bus-bijbaan, stadsbus lijn 3 (#985): puur, geen DOM en geen THREE (scripts/bushud_test.mjs). |
 | busstop.js | 105 | Halteren van een lijnbus in het verkeer (wens eigenaar 23-11): afremmen, aan de stoeprand bij de halte stoppen, deuren open, wachten, knipperen en weer invoe... |
+| busvoorval.js | 31 | Voorvallen in de bus (#1631, mensen in het OV): af en toe gebeurt er bij een halte iets kleins in de bus, zodat de lijn leeft. |
 | busy.js | 64 | The one "is the player busy" gate. |
 | buurtgroet.js | 43 | #1679 (vervolg van #1642): de straat kent je naam. |
 | cabin3d.js | 390 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
@@ -1653,7 +1654,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejob_binnenvaart.js | 160 | Binnenvaartschip De Drie Zusters (#1376, W3): de wereldkant van binnenvaartrules.js. |
 | sidejob_boa.js | 225 | Zijmissie: BOA voor een dag. |
 | sidejob_boerderij.js | 402 | Eigen boerderij (#415) op het sidejob-contract van sidejobs.js: je werkt op je eigen perceel bij Hoogkerk, taak na taak (ploegen, zaaien, bemesten, oogsten, ... |
-| sidejob_bus.js | 413 | Bijbaantje: stadsbus lijn 3. |
+| sidejob_bus.js | 417 | Bijbaantje: stadsbus lijn 3. |
 | sidejob_cabaret.js | 205 | Zijmissie: cabaret in de Stadsschouwburg. |
 | sidejob_farmchores.js | 519 | Bijbanen op het land (besluit eigenaar 11-12, punt 5): hooien, melken en fruit plukken op het sidejob-contract van sidejobs.js. |
 | sidejob_fietsdepot.js | 282 | Bijbaantje: fietsenhandhaving bij het Hoofdstation. |
