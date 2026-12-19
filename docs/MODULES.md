@@ -875,7 +875,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interior_counter_goal.js | 59 | Waypoint naar de balie (wens eigenaar 29-11: "Misschien moet het waypoint van al die dingen bij de balie zijn (binnen) ipv aan de gevel?"). |
 | interior_door_cue.js | 44 | De deur laat zien dat je naar binnen kunt (wens eigenaar 29-11: "de deur mag wel iets meer laten zien dat je naar binnen kunt"). |
 | interior_door_cue3d.js | 86 | De tekening van de deur-cue (interior_door_cue.js): een zacht pulserend deurkader, een mat voor de deur, een bordje OPEN of GESLOTEN en bij een glazen pui ee... |
-| interioractivity.js | 229 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
+| interioractivity.js | 232 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
 | interiorbuild3d.js | 565 | Draws one interior (epic Interieurs, #1150): the shell of the hall (floor, ceiling, walls with the doorway and the windows of the facade, lamps) and every it... |
 | interiorbuy.js | 45 | What you can buy at the counter of an interior that has no menu of its own (epic Interieurs, #1150): one small product per shop or café type, with price and ... |
 | interiorcam.js | 127 | De volgcamera in een binnenruimte (#1517): een kortere arm en meubels in de camerastraal. |
@@ -890,11 +890,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorglass.js | 771 | Window glass with interior mapping: every pane shows a fake room (ray/box intersection in pane-local metres) behind fresnel-weighted reflections. |
 | interiorisolation.js | 87 | Binnenruimte-isolatie in het spel (eigenaar 22-11: "ik zie nog dingen uit de wereld door de interieurs heenkomen, los dat structureel op"). |
 | interiorkinds.js | 222 | The interior kinds (epic Interieurs, #1150) as data: what a building type becomes inside, how big the hall must be, when the door is open, what is heard insi... |
-| interiorlayout.js | 1355 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
+| interiorlayout.js | 1359 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
 | interiorload.js | 48 | Wanneer een interieur gebouwd wordt (#1550): niet meer alleen binnen 24 m, maar binnen 24 m EN met zicht op een raam of de deur, of vlakbij, of omdat een scè... |
 | interiorlook.js | 96 | The look of the rooms behind the windows, as plain numbers (epic Interieurs, #1150). |
 | interiormap.js | 66 | The map layer "Betreedbaar" (epic Interieurs, #1150, round 2): the places you can walk into, as a small door badge on the full map. |
-| interiornpc.js | 99 | The people in an interior (epic Interieurs, #1150): the look of each role as plain data (what buildPersonMesh wants), deterministic from the building seed an... |
+| interiornpc.js | 101 | The people in an interior (epic Interieurs, #1150): the look of each role as plain data (what buildPersonMesh wants), deterministic from the building seed an... |
 | interiorplaces.js | 119 | Named places that can be entered (epic Interieurs, #1150; wish of the owner 28-11: "Ook alle kerken en belangrijke gebouwen"). |
 | interiorplanner.js | 30 | Which interiors live right now (epic Interieurs, #1150): the rule of the stream planner for interiors, as a pure function so a walk along a street can be sim... |
 | interiorprops_data.js | 31 | GEGENEREERD door scripts/akte1/meubels_converteer.mjs uit de CC0-packs van Quaternius (zie docs/MEUBEL-LICENTIES.md). |
@@ -1135,7 +1135,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_buildings.js | 1846 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
-| models3d_people.js | 3006 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
+| models3d_people.js | 3013 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
 | models3d_vehicles.js | 4679 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
@@ -2153,7 +2153,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vignetprops3d.js | 138 | De props van de levende vignetten (vignetten.js): een picknickkleed, een wegwerpbarbecue, een rolkoffer, een bierkrat-achtig fietskrat, een terrastafel met s... |
 | vignetten.js | 455 | Levende vignetten (v077, epic Wereld leeft, #1181): kleine, vaste tafereeltjes op de echte plekken van de stad. |
 | vignetten3d.js | 53 | De props van de levende vignetten in beeld (v077, vignettenlive.js): de geometrie komt uit het propregister (propmodels3d.js propGeometry, gedeeld en eenmaal... |
-| vignettenlive.js | 338 | Levende vignetten in de wereld (v077, epic Wereld leeft): de regels staan in vignetten.js (puur), dit zet ze neer. |
+| vignettenlive.js | 340 | Levende vignetten in de wereld (v077, epic Wereld leeft): de regels staan in vignetten.js (puur), dit zet ze neer. |
 | visboek.js | 104 | Het visboek van de speler (#412): welke soorten hij ving, hoe zwaar de zwaarste was, waar en op welk watertype. |
 | visboeklive.js | 102 | Het visboek van deze speler in de eigen opslag (gde-visboek-v1, #412): geladen bij de eerste vraag, vertraagd geschreven, samengevoegd met wat een tweede tab... |
 | visboekui.js | 149 | Visboek (#412): het onderdeel Visboek van het pauzemenu. |

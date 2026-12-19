@@ -22,6 +22,7 @@ import { readClock } from './dailyrhythm.js';
 import { perfOff } from './devflags.js';
 import { getSettings } from './settings.js';
 import { setPatrolZone } from './policemounts.js';
+import { PED_SKIN_TONES } from './pedlooks.js';
 import {
   PLEKKEN, PLEK_IDS, plekXY, actieveVignetten, rollenVan, naarWereld, figuurLook, budgetKies, concertPubliek, CONCERT, WEDSTRIJD,
   wedstrijdSupporters, wedstrijdKraam, drukteRollen, ACTIVEER_R, WEG_R, MAX_ACTIEF, BEWEGEND, VIGNETTEN,
@@ -117,6 +118,7 @@ function makeActor(world, key, r, x, y, angle, seedBase) {
   const ped = new Pedestrian(x, y, angle);
   ped.state = 'idle';
   ped._lookSeed = ((Number.isFinite(r.seed) ? r.seed : seedBase) % 99991) / 97 + 0.5;   // vast per figuur: dezelfde kleding bij elke terugkeer
+  ped.skin = PED_SKIN_TONES[Math.floor((((Number.isFinite(r.seed) ? r.seed : seedBase) * 2654435761) >>> 0) / 4294967296 * PED_SKIN_TONES.length)];   // en dezelfde huidtint
   const l = figuurLook(r.look, r.seed);
   if (l.clothing) ped.clothing = l.clothing;
   if (l.look) ped.look = l.look;

@@ -101,12 +101,12 @@ const hexOf = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
 // -> { clothing: '#rrggbb' | null, look: object | null }, deterministisch uit het zaad van de figuur.
 export function figuurLook(kind, seed) {
   const s = Number.isFinite(seed) ? seed : 1;
-  if (kind === 'kind') return { clothing: ['#e0701a', '#3f8ac8', '#d6336c', '#f2c400', '#4aa05a'][Math.floor(hash3(s, 7, 1) * 5)], look: { age: 'child' } };
+  if (kind === 'kind') return { clothing: ['#e0701a', '#3f8ac8', '#d6336c', '#f2c400', '#4aa05a'][Math.floor(hash3(s, 7, 1) * 5)], look: { age: 'child', vary: true } };
   if (kind === 'fan') {
     const flip = hash3(s, 7, 2) < 0.5;
     return {
       clothing: FAN_SHIRTS[Math.floor(hash3(s, 7, 3) * FAN_SHIRTS.length)],
-      look: { scarf: true, scarfColor: flip ? CITY_COLORS.green : CITY_COLORS.white, scarfStripe: flip ? CITY_COLORS.white : CITY_COLORS.green, scarfStripes: 3 + Math.floor(hash3(s, 7, 4) * 3), scarfLong: hash3(s, 7, 5) < 0.6 },
+      look: { vary: true, scarf: true, scarfColor: flip ? CITY_COLORS.green : CITY_COLORS.white, scarfStripe: flip ? CITY_COLORS.white : CITY_COLORS.green, scarfStripes: 3 + Math.floor(hash3(s, 7, 4) * 3), scarfLong: hash3(s, 7, 5) < 0.6 },
     };
   }
   if (kind === 'student') return { clothing: STUDENT_SHIRTS[Math.floor(hash3(s, 7, 6) * STUDENT_SHIRTS.length)], look: null };

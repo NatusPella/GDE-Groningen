@@ -189,6 +189,12 @@ ok(live.includes('levendeVignetten') && read('game/js/settings.js').includes('le
 ok(!/Math\.random/.test(read('game/js/vignetten.js').replace(/\/\/.*$/gm, '')), 'vignetten.js gebruikt geen Math.random');
 ok(read('game/js/policemounts.js').includes('export function setPatrolZone'), 'de politieruiters lopen via de bestaande patrouille');
 
+// 11b. de overgang in een houding en de variatie van kinderen en fans
+ok(/mengGewicht\(ud\.qPoseW, 'uit'\)/.test(people) && /POSE_FADE_S = 0\.3/.test(people), 'een houding komt in 0,3 s binnen met de boog uit animovergangen.js');
+ok(/vary: !!p\.look\.vary/.test(read('game/js/scene3d.js')), 'figuren met een eigen look krijgen de variatie (haar, gezicht, lengte)');
+ok(V.figuurLook('kind', 4).look.vary && V.figuurLook('fan', 4).look.vary, 'kinderen en fans variëren in uiterlijk');
+ok(read('game/js/interioractivity.js').includes("snackkok: [") && read('game/js/interiorlayout.js').includes("npcAt('snackkok'"), 'de snackbar heeft een kok en klanten die eten');
+
 // 12. de plaatsing in een wereld met een lege kaart: groepen verschijnen rond de speler, binnen budget, en verdwijnen als hij wegloopt
 const L = await import('../game/js/vignettenlive.js');
 const { plekXY } = V;

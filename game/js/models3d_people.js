@@ -6,6 +6,7 @@ import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
 import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld, modularHandOnRod } from './modularpeople.js';
+import { mengGewicht } from './animovergangen.js'; // de boog van een houdingswissel (v077)
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
 import { buildHairStyle } from './models3d_hair.js';
@@ -2525,6 +2526,7 @@ const UMBRELLA_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.06,
 // De state-machine kiest de basis (zitten = de zit-clip, hurken = de hurkclip, praten = idle met gebaren); de armen volgen daarna met IK
 // naar punten in de assen van de mens (x voor, y omhoog, z naar rechts, ongeschaald), met een prop in de hand waar het hoort. Geen pose
 // zonder basis: wat geen eigen clip heeft blijft in rust met de ademhaling van de clip, nooit een stijve T-pose.
+const POSE_FADE_S = 0.3;
 const POSE_SIT = new Set(['sit', 'fish', 'drummen']);
 // Houdingen van de levende vignetten (game/js/vignetten.js POSES_NIEUW): eten, drinken, lezen, gebaren, foto, overhandigen, frisbee, publiek (meespringen,
 // handen omhoog, klappen) en de band (zingen, drummen). Elk met IK naar punten in de assen van de mens en kleine gedeelde props (een kroket, een beker, een boek,
@@ -2572,7 +2574,12 @@ function modularPosed(mesh, ud, pose, speed, dt) {
   if (!pose) return;
   if (ud.qLod > 0) { modularPropsOff(ud); return; }   // vanaf het eerste LOD-niveau (25 m): de basis van de houding, zonder IK en props
   mesh.updateMatrixWorld(true);
-  modularPoseArms(mesh, ud, pose, 1);
+  // een nette overgang in de houding (v077, animovergangen.js): de armen en props komen in 0,3 s met de boog 'uit' (snel weg van de rust, zacht
+  // aankomen) in plaats van in één beeld; een nieuwe houding zet het gewicht weer op nul. Wie al staat (een vaste houding van een tafereel)
+  // merkt er niets van; zonder dt (een aanroep zonder tijd) is het meteen 1.
+  if (ud.qPoseSeen !== pose) { ud.qPoseSeen = pose; ud.qPoseW = 0; }
+  if (ud.qPoseW < 1) ud.qPoseW = Math.min(1, ud.qPoseW + (Number.isFinite(dt) ? Math.max(0, dt) / POSE_FADE_S : 1));
+  modularPoseArms(mesh, ud, pose, ud.qPoseW >= 1 ? 1 : mengGewicht(ud.qPoseW, 'uit'));
   mesh.updateMatrixWorld(true);
 }
 // De armen en props van een houding, met gewicht k (0..1: 1 bij een vaste houding, een verloop bij een alledaags gebaar).
