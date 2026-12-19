@@ -6,7 +6,7 @@
 // De pure delen (gpuKind, angleBackend, gpuWarning, formatReport) draaien ook in Node: scripts/gpudiag_test.mjs.
 import { FLAGS } from './devflags.js';
 import { VERSION } from './version.js';
-import { classifyGpu, currentPreset, presetLabel, dynamicScale, cpuLevel } from './gfxprofile.js';
+import { classifyGpu, currentPreset, presetLabel, dynamicScale, cpuLevel, amdGfxDiscrete } from './gfxprofile.js';
 import { readLastRun } from './benchstats.js';
 import { audioBlokTekst } from './audiodiag.js';
 import { writeClipboardText } from './clipwrite.js';
@@ -29,7 +29,9 @@ export function gpuKind(renderer) {
   if (!r.trim()) return 'onbekend';
   if (SOFTWARE_RE.test(r)) return 'software';
   if (/apple/i.test(r)) return 'integrated';
-  if (/rx\s?\d|radeon pro|arc\(tm\) [ab]\d|arc [ab]\d|geforce|nvidia|quadro|rtx|gtx/i.test(r) && !INTEGRATED_RE.test(r)) return 'discrete';
+  const gfx = amdGfxDiscrete(r); // #1015: Mesa names a new Radeon "AMD Radeon Graphics (radeonsi, gfx1201)", like an iGPU
+  if (gfx !== null && /amd|radeon/i.test(r)) return gfx ? 'discrete' : 'integrated';
+  if (/rx\s?\d|radeon pro|radeon ai pro|arc\(tm\) [ab]\d|arc [ab]\d|geforce|nvidia|quadro|rtx|gtx/i.test(r) && !INTEGRATED_RE.test(r)) return 'discrete';
   if (INTEGRATED_RE.test(r)) return 'integrated';
   return 'discrete';
 }
