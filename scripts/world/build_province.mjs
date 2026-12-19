@@ -26,7 +26,8 @@ import { edgeFromOsm } from '../../game/js/worldedge.js';
 import { features, tileBlob, railRoute, busLines, writeLayer, ommelandBox, loadSources, boxOutlines, urbanField, clipLine } from './build_corridor.mjs';
 import { LINES, packOf } from './corridor.mjs';
 import { annotateProvinceWater, annotateCityWater } from '../../game/js/waterlevels.js';
-import { encodeRoadNet } from '../../game/js/roadgraph.js';
+import { encodeRoadNet, decodeRoadNet } from '../../game/js/roadgraph.js';
+import { buildWayfinding, encodeWayfinding } from '../../game/js/roadsigns/wayfinding.js';
 import { Raster, paint, writePyramid, FINE_M } from './province_map.mjs';
 import { bakeCityRoutes, railLines } from './cityroutes.mjs';
 import { collectFarNodes, finishFarProps } from './farprops.mjs';
@@ -35,8 +36,10 @@ import { refineByNeighbours } from '../../game/js/buildingtype.js';
 import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
-import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
+import { profileFeats, cutZ, cutZt, sameProfileAcrossPacks } from './province_profile.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
+import { buildLevelCrossings } from './stad_spoor.mjs';
+import { levelCrossingKind } from '../../game/js/roadrules.js';
 import { writeBezitIndex, PARCEL_FILE, BUILDING_FILE, SHAPE_FILE } from './bezit_index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -474,6 +477,8 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const blobs = new Map();
   const empty = [], noPack = [];
   const railRows = [];
+  const lcNodes = [], lcSeen = new Set();
+  const solvedDecks = new Map();
   const farAcc = { turbines: new Map(), towers: new Map() };
   const roadNet = [], roadSeen = new Set();
   const coast = new Map();
@@ -569,6 +574,8 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     for (const f of files) { stats.sourceMB += fs.statSync(f).size / 1e6; for (const el of gunzipJson(f).elements) els.push(el); }
     for (const el of els) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
     collectFarNodes(els, farAcc);
+    // the level crossings (#1712): the nodes of every pack, matched to the track and the roads once all packs are read
+    for (const el of els) if (el.type === 'node' && el.tags && el.tags.railway === 'level_crossing' && el.lat !== undefined && !lcSeen.has(el.id)) { lcSeen.add(el.id); const p = wgsToWorld(el.lat, el.lon); p.kind = levelCrossingKind(el.tags); lcNodes.push(p); }
     const pf = packFeats(pk, els, want);
     let feats = pf.feats;
     const packLocks = pf.packLocks;
@@ -594,6 +601,10 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     // carries them into its elevation model (tileworld.js, #300); --flat leaves them out
     if (viaducts) {
       const pr = profileFeats(feats);
+      // a bridge over a pack edge is solved in both packs: the second takes the first's profile, so the halves meet at the
+      // tile edge (#1712: the Marneweg had 5,65 m on one side of the cut and 5,81 m on the other)
+      const same = sameProfileAcrossPacks(feats.filter((f) => f.kind === 'roads').map((f) => f.row), solvedDecks);
+      stats.decksShared = (stats.decksShared || 0) + same.reused;
       stats.viaducts = stats.viaducts || { packs: 0, profiled: 0, densified: 0, clearanceBefore: 0, clearanceAfter: 0 };
       const v = stats.viaducts;
       v.packs++; v.profiled += pr.profiled; v.densified += pr.densified; v.clearanceBefore += pr.before.clearance; v.clearanceAfter += pr.after.clearance;
@@ -711,7 +722,12 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   // the city's routes run on over the province's track, and the track outside the city's data (cityroutes.mjs)
   const stationList = [...stations.entries()].map(([key, s]) => ({ key, ...s })).sort((a, b) => (a.key < b.key ? -1 : 1));
   const far = finishFarProps(farAcc);
-  const rail = { ...bakeCityRoutes({ stations: stationList, routes }, { province: true, root }), rails: railLines(railRows, cityCover ? cityCover.inside : () => false, cityCover ? cityCover.rails : []), ...far };
+  // the province's level crossings (#1712): outside the city's cover (the city has its own, meta.levelCrossings); the game
+  // adds them to the map's with the land file (corridorrail.js applyCityRoutes), so railway.js gives them booms and bells
+  const levelCrossings = buildLevelCrossings(lcNodes, railRows, roadNet, (x, y) => inSet(x, y) && !(cityCover && cityCover.inside(x, y)));
+  for (const c of levelCrossings) c.prov = 1; // (railway3d.js sets its height from the ground when it streams in)
+  stats.levelCrossings = levelCrossings.length;
+  const rail = { levelCrossings, ...bakeCityRoutes({ stations: stationList, routes }, { province: true, root }), rails: railLines(railRows, cityCover ? cityCover.inside : () => false, cityCover ? cityCover.rails : []), ...far };
   const global = {
     builder: PROVINCE_BUILDER, source: prov.source, places,
     // the tiles carry the real ditches (worldbuilder.js fromOsm waterway=ditch|drain|stream): the game turns its painted ones off (countryfield.js)
@@ -744,6 +760,13 @@ export function writeProvince(out, built) {
     const gz = zlib.gzipSync(JSON.stringify(encodeRoadNet(built.roadNet)), { level: 9 });
     gz.writeUInt32LE(0, 4);
     fs.writeFileSync(path.join(out, 'provincie-roads.json.gz'), gz);
+    // de bewegwijzering (roadsigns/wayfinding.js, docs/BEWEGWIJZERING.md): gerouteerd over dezelfde rijen, ~15 s
+    try {
+      const enc = encodeWayfinding(buildWayfinding(decodeRoadNet(encodeRoadNet(built.roadNet)), global.places || []));
+      const wz = zlib.gzipSync(JSON.stringify(enc), { level: 9 });
+      wz.writeUInt32LE(0, 4);
+      fs.writeFileSync(path.join(out, 'wegwijzers.json.gz'), wz);
+    } catch (e) { console.warn('wegwijzers niet geschreven:', e.message); }
   }
   return r;
 }

@@ -25,7 +25,7 @@ export const WHY_GROEP = {
   drunkDriving: 'dronken',
   overlast: 'schade',
   gunfire: 'schieten',
-  fietspad: 'verkeer', voetpadAuto: 'verkeer', voetpadFiets: 'verkeer', snelweg: 'verkeer',
+  fietspad: 'verkeer', voetpadAuto: 'verkeer', voetpadFiets: 'verkeer', snelweg: 'verkeer', inrijverbod: 'verkeer',
   getuigeDiefstal: 'getuige', getuigeDiefstalFiets: 'getuige', getuigeDiefstalScooter: 'getuige', getuigeDiefstalBoot: 'getuige', getuigeSchot: 'getuige', getuige: 'getuige', bestuurder: 'getuige',
   inbraakBewoner: 'inbraak', inbraakLawaai: 'inbraak',
 };

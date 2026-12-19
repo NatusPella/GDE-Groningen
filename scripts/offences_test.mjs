@@ -11,7 +11,7 @@ ok(!crossedStopLine(8, 0, 9, 0, 0, head), 'not yet over');
 ok(!crossedStopLine(8, 9, 12, 9, 0, head), 'far beside the line');
 ok(!crossedStopLine(12, 0, 8, 0, Math.PI, head), 'the other way');
 
-const road = { oneway: true, type: 'primary', speed: 13.9, pts: [[0, 0], [100, 0]] };
+const road = { oneway: true, cat: 'major', type: 'primary', vmax: 50, speed: 13.9, pts: [[0, 0], [100, 0]] }; // vmax: the legal limit (roadrules.js, #1460)
 ok(againstOneWay(road, 50, 1, Math.PI), 'against the one-way');
 ok(!againstOneWay(road, 50, 1, 0), 'with it');
 ok(!againstOneWay({ ...road, oneway: false }, 50, 1, Math.PI), 'a two-way road');

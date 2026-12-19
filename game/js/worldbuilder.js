@@ -18,6 +18,7 @@ import { segDist } from './util.js';
 import { ACC } from './navgraph.js';
 import { EDGE_CLASSES } from './edgeclasses.js';
 import { typeFromBag, floorsOf, bagLevels } from './buildingtype.js';
+import { parseMaxspeed, parseConditional, CYC, SW } from './roadrules.js';
 
 export const WB_VERSION = 1;
 export const LEVEL_M = 3.1;
@@ -152,6 +153,63 @@ export function accessMask(hw, cat, tags) {
   return mask === def ? null : mask;
 }
 
+// The rules of a road from its tags (game/js/roadrules.js reads them; docs/WEGEN-REALISME.md): the limit (per direction,
+// with a condition), the zone (woonerf, fietsstraat, zone 30, voetgangersgebied), the loading window of a car-free
+// street, cyclists both ways on a one-way street, cycle lanes and tracks, sidewalks, surface, lighting and the
+// clearance. Only the keys that apply: a road without these tags gets nothing (and the NL default at run time).
+const LOAD_KEYS = ['motor_vehicle:conditional', 'vehicle:conditional', 'motorcar:conditional', 'access:conditional'];
+export function ruleFields(hw, tags) {
+  const out = {};
+  if (!tags) return out;
+  const v = parseMaxspeed(tags.maxspeed);
+  if (v) out.vmax = v;
+  const f = parseMaxspeed(tags['maxspeed:forward']), b = parseMaxspeed(tags['maxspeed:backward']);
+  if (f) out.vmaxF = f;
+  if (b) out.vmaxB = b;
+  const c = tags['maxspeed:conditional'];
+  if (c && parseConditional(c).length) out.vmaxC = String(c);
+  const zt = String(tags['zone:maxspeed'] || tags['maxspeed:type'] || tags.maxspeed || '').toLowerCase();
+  if (tags.bicycle_road === 'yes' || tags.cyclestreet === 'yes') out.zone = 'fietsstraat';
+  else if (hw === 'pedestrian') out.zone = 'voetgangers';
+  else if (hw !== 'living_street' && (zt === 'nl:living_street' || tags.maxspeed === 'walk')) out.zone = 'woonerf';
+  else if (zt === 'nl:30' || zt === 'nl:zone30') out.zone = 'zone30';
+  for (const k of LOAD_KEYS) if (tags[k] && parseConditional(tags[k]).length) { out.dlv = String(tags[k]); break; }
+  const cw = (k) => String(tags[k] || '');
+  if (tags['oneway:bicycle'] === 'no' || /^opposite/.test(cw('cycleway'))) out.owb = 1;
+  let cyc = 0;
+  const bits = (val, right) => {
+    if (val === 'lane' || val === 'opposite_lane') return right ? CYC.LANE_R : CYC.LANE_L;
+    if (val === 'track' || val === 'opposite_track' || val === 'separate') return right ? CYC.TRACK_R : CYC.TRACK_L;
+    if (val === 'shared_lane' || val === 'shoulder') return CYC.SHARED;
+    return 0;
+  };
+  const both = cw('cycleway:both') || cw('cycleway');
+  if (both && both !== 'no' && both !== 'opposite') {
+    // (cycleway=opposite_lane on a one-way street is the lane against the flow: on the left)
+    if (both === 'opposite_lane' || both === 'opposite_track') cyc |= bits(both, false);
+    else cyc |= bits(both, true) | bits(both, false);
+  }
+  if (cw('cycleway:right')) cyc = (cyc & ~(CYC.LANE_R | CYC.TRACK_R)) | bits(cw('cycleway:right'), true);
+  if (cw('cycleway:left')) cyc = (cyc & ~(CYC.LANE_L | CYC.TRACK_L)) | bits(cw('cycleway:left'), false);
+  if (cyc) out.cyc = cyc;
+  const swv = cw('sidewalk') || cw('sidewalk:both');
+  let sw = swv === 'both' || swv === 'yes' || swv === 'separate' ? SW.RIGHT | SW.LEFT : swv === 'right' ? SW.RIGHT : swv === 'left' ? SW.LEFT : swv === 'no' || swv === 'none' ? SW.NONE : 0;
+  for (const [k, bit] of [['sidewalk:right', SW.RIGHT], ['sidewalk:left', SW.LEFT]]) {
+    const s = cw(k);
+    if (s === 'yes' || s === 'separate') sw = (sw | bit) & ~SW.NONE;
+    else if (s === 'no') sw &= ~bit;
+  }
+  if (sw === 0 && (cw('sidewalk:right') === 'no' || cw('sidewalk:left') === 'no')) sw = SW.NONE;
+  if (sw) out.sw = sw;
+  if (tags.surface) out.surf = String(tags.surface);
+  if (hw === 'service' && tags.service) out.svc = String(tags.service); // alley, parking_aisle, driveway (road_streetspace.mjs)
+  if (tags.lit === 'yes' || tags.lit === '24/7' || tags.lit === 'automatic') out.lit = 1;
+  const mh = parseFloat(String(tags.maxheight || '').replace(',', '.'));
+  if (Number.isFinite(mh) && mh > 0 && mh < 10) out.maxheight = Math.round(mh * 100) / 100;
+  if (tags['bridge:name']) out.bridgeName = String(tags['bridge:name']);
+  return out;
+}
+
 const intTag = (tags, k) => { const v = parseInt(String(tags[k] !== undefined ? tags[k] : '0').split(';')[0], 10); return Number.isFinite(v) ? v : 0; };
 
 // One road row. src: { pts, highway, tags?, width?, oneway?, name?, bridge?,
@@ -194,6 +252,8 @@ export function buildRoad(src, ctx = {}) {
     const acc = accessMask(hw, spec.cat, tags);
     if (acc !== null) row.acc = acc;
     if (lane) Object.assign(row, lane);
+    Object.assign(row, ruleFields(hw, tags));
+    if (spec.cat === 'major' || spec.cat === 'normal' || spec.cat === 'minor') row.kom = ctx.village ? 1 : 0;
     if (src.osm !== undefined) row.osm = src.osm;
     // for applyDuals; the packer drops `_` keys
     Object.defineProperty(row, '_tags', { value: tags, enumerable: false, writable: true });

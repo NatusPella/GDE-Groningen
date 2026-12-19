@@ -6,6 +6,7 @@
 // emergency services are left alone. Pure logic apart from reading the world.
 import { travelModeOf, offenceOf, marktFietsHint, MARKT } from './roadaccess.js';
 import { weekdayOf } from './calendar.js';
+import { loadingWindowOpen, momentOf } from './roadrules.js'; // #1712: het laadvenster van een autovrije straat
 import { playerBusy } from './busy.js';
 import { noteMoney } from './finance.js';
 import { noteWantedWhy } from './wantedwhy.js';
@@ -96,6 +97,11 @@ export function updateTrafficLaw(dt, world) {
       const z = (v ? v.z : p.gz) || 0;
       const road = roadUnder(world.map, x, y, z);
       found = road ? offenceOf(road, mode) : null;
+      // #1712: binnen het laadvenster van een autovrije straat (bord: uitgezonderd laden en lossen 06-11 uur) mag een auto erin
+      if (found && mode === 'auto' && road.dlv) {
+        const wd = world.calendar && Number.isFinite(world.calendar.day) ? weekdayOf(world.calendar.day) : -1;
+        if (loadingWindowOpen(road, momentOf(world.clock, wd), true)) found = null;
+      }
       state.road = found ? road : null;
       if (!found && mode === 'fiets' && road && !marktHinted) {
         const hour = ((world.clock % 24) + 24) % 24;

@@ -29,7 +29,7 @@ import { TileStore, FrameQueue, HttpRangeSource, inflateRaw, makeWorkerDecoder, 
 import { BACKGROUND_PRIORITY, BG_FOLLOW_MS, BG_GEO_M, BG_JUNCTION_FLUSH_MS, BG_PROMOTE_M, addPriority, backgroundHeld, whenReady, JUMP_BUDGET_MS, JUMP_RING_M } from './tilestream.js';
 import { thinPath } from './lodstable.js';
 import { TerrainField } from './terrainraster.js';
-import { applyBridgeFix, bridgeFixCount, bridgeFixGids, loadBridgeFixes } from './bridgefixes.js';
+import { applyBridgeFix, bridgeFixCount, bridgeFixPlaceCount, bridgeFixGids, loadBridgeFixes } from './bridgefixes.js';
 import { extendElevation, shrinkElevation } from './elevation.js';
 import { joinMeta } from './poisections.js';
 import { RULES } from './junctions.js';
@@ -150,6 +150,8 @@ function attachProfiles(tile, roadOf, terrain = false) {
   }
   // the corrections of single bridges (game/bridge_fixes.json), also for a way the heights section has no row for
   if (bridgeFixCount() && !terrain) for (const gid of bridgeFixGids()) { const r = roadOf(gid); if (r && !r.zAttached) applyBridgeFix(r, gid); }
+  // the entries by place (#1184, #1712): every road of the tile is looked up by the middle of its ends
+  if (bridgeFixPlaceCount() && !terrain) for (const s of tile.sections) if (s.type === SECTION.ROADS) for (const { gid } of rowsOf('roads', s)) { const r = roadOf(gid); if (r && !r.zAttached && !r.bridgeFixed) applyBridgeFix(r, gid); }
 }
 
 function boundsOfObj(kind, o) {

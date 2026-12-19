@@ -11,6 +11,7 @@
 //
 // De elementen zijn die van de packcaches ({ type, id, tags, g: [[lat, lon]] } voor wegen, lat/lon voor knopen),
 // zonder knoop-id's: een knoop is een punt in het wereldraam (op de cm).
+import { levelCrossingKind, crossingBeacons } from '../../game/js/roadrules.js';
 import { wgsToWorld, legacyToWorld } from '../../game/js/rdnew.js';
 
 const STATION_NAMES = { Groningen: 'Groningen Hoofdstation' };
@@ -320,57 +321,13 @@ export function cityRail({ elements, roads, bounds, project = wgsToWorld }) {
   }
 
   // overwegen
-  const lcNodes = elements.filter((e) => e.type === 'node' && (e.tags || {}).railway === 'level_crossing' && e.lat !== undefined).map((e) => project(e.lat, e.lon));
-  const groups = [];
-  for (const p of lcNodes) {
-    const g = groups.find((q) => hyp(q.cx - p[0], q.cy - p[1]) < 18);
-    if (g) { g.pts.push(p); g.cx = g.pts.reduce((a, q) => a + q[0], 0) / g.pts.length; g.cy = g.pts.reduce((a, q) => a + q[1], 0) / g.pts.length; }
-    else groups.push({ pts: [p], cx: p[0], cy: p[1] });
-  }
-  const railSegs = [];
-  for (const r of rails) for (let i = 0; i < r.pts.length - 1; i++) railSegs.push([r.pts[i], r.pts[i + 1]]);
-  const levelCrossings = [];
-  for (const g of groups) {
-    const { cx, cy } = g;
-    if (!inside([cx, cy], 0)) continue;
-    const nearRails = railSegs.filter((s) => Math.min(hyp(s[0][0] - cx, s[0][1] - cy), hyp(s[1][0] - cx, s[1][1] - cy)) < 60);
-    const roadsOut = [];
-    for (const road of roads) {
-      if (road.bridge || road.tunnel) continue;
-      const pts = road.pts;
-      if (!pts.some((p) => hyp(p[0] - cx, p[1] - cy) < 80)) continue;
-      const hits = [];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        for (const s of nearRails) {
-          const r = segIntersectClosed(a, b, s[0], s[1]);
-          if (r === null) continue;
-          const hx = a[0] + (b[0] - a[0]) * r[0], hy = a[1] + (b[1] - a[1]) * r[0];
-          if (hyp(hx - cx, hy - cy) > 16) continue;
-          hits.push([hx, hy, a, b]);
-        }
-      }
-      if (!hits.length) continue;
-      const [a, b] = [hits[0][2], hits[0][3]];
-      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-      const ux = Math.cos(ang), uy = Math.sin(ang), ox = hits[0][0], oy = hits[0][1];
-      const ts = hits.map((h) => (h[0] - ox) * ux + (h[1] - oy) * uy);
-      roadsOut.push({
-        x: r2(ox), y: r2(oy), angle: Math.round(ang * 1e4) / 1e4,
-        t0: r2(Math.min(...ts)), t1: r2(Math.max(...ts)),
-        width: road.width === undefined ? 6 : road.width, cat: road.cat, name: road.name === undefined ? null : road.name,
-        oneway: !!road.oneway,
-      });
-    }
-    if (!roadsOut.length) continue;
-    let s0 = null, bd = Infinity;
-    for (const s of nearRails) { const d = hyp((s[0][0] + s[1][0]) / 2 - cx, (s[0][1] + s[1][1]) / 2 - cy); if (d < bd) { bd = d; s0 = s; } }
-    levelCrossings.push({
-      x: r1(cx), y: r1(cy),
-      railAngle: Math.round(Math.atan2(s0[1][1] - s0[0][1], s0[1][0] - s0[0][0]) * 1e4) / 1e4,
-      roads: roadsOut,
-    });
-  }
+  // (#1460: elk punt houdt de soort van zijn knoop: crossing:barrier/light/bell, roadrules.js levelCrossingKind)
+  const lcNodes = elements.filter((e) => e.type === 'node' && (e.tags || {}).railway === 'level_crossing' && e.lat !== undefined).map((e) => {
+    const p = project(e.lat, e.lon);
+    p.kind = levelCrossingKind(e.tags);
+    return p;
+  });
+  const levelCrossings = buildLevelCrossings(lcNodes, rails, roads, (x, y) => inside([x, y], 0));
 
   // ongelijkvloers: waar het spoor over een weg moet
   const lcPts = levelCrossings.map((c) => [c.x, c.y]);
@@ -417,4 +374,128 @@ export function cityRail({ elements, roads, bounds, project = wgsToWorld }) {
   }
   const cut = cutPathsAtRails(roads, rails, lifts, lcPts);
   return { rails, stations, levelCrossings, railRoutes, railLifts: lifts, cut };
+}
+
+// The level crossings (railway=level_crossing nodes, grouped within 18 m) with the roads over them: where each road cuts the
+// track, its span and its kind (crossing:barrier/light/bell, #1460). lcNodes: [x, y] with .kind; keep(x, y): inside the map.
+// The city (cityRail) and the province (build_province.mjs, #1712) use the same function.
+export function buildLevelCrossings(lcNodes, rails, roads, keep = () => true) {
+  const groups = [];
+  for (const p of lcNodes) {
+    const g = groups.find((q) => hyp(q.cx - p[0], q.cy - p[1]) < 18);
+    if (g) { g.pts.push(p); g.cx = g.pts.reduce((a, q) => a + q[0], 0) / g.pts.length; g.cy = g.pts.reduce((a, q) => a + q[1], 0) / g.pts.length; }
+    else groups.push({ pts: [p], cx: p[0], cy: p[1] });
+  }
+  const levelCrossings = [];
+  // roads and track by 100 m cell (every cell a segment's box touches): the province has ~10^5 roads, long straight
+  // segments and a few hundred crossings
+  const binSegs = (rows, skip) => {
+    const cell = new Map();
+    for (const row of rows) {
+      if (!row.pts || skip(row)) continue;
+      for (let i = 0; i < row.pts.length - 1; i++) {
+        const a = row.pts[i], b = row.pts[i + 1];
+        const i0 = Math.floor(Math.min(a[0], b[0]) / 100), i1 = Math.floor(Math.max(a[0], b[0]) / 100);
+        const j0 = Math.floor(Math.min(a[1], b[1]) / 100), j1 = Math.floor(Math.max(a[1], b[1]) / 100);
+        if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) continue;
+        for (let ci = i0; ci <= i1; ci++) for (let cj = j0; cj <= j1; cj++) { const k = ci * 1e6 + cj; (cell.get(k) || cell.set(k, []).get(k)).push([a, b, row]); }
+      }
+    }
+    return (x, y) => { const out = new Set(); const i = Math.floor(x / 100), j = Math.floor(y / 100); for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const sg of cell.get((i + di) * 1e6 + j + dj) || []) out.add(sg); return [...out]; };
+  };
+  const segD = (s, x, y) => { const [a, b] = s, dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; const t = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0; return hyp(a[0] + dx * t - x, a[1] + dy * t - y); };
+  const railsAt = binSegs(rails, () => false);
+  // the ends of the car roads, for the beacons' walk past a way's end
+  const endMap = new Map();
+  for (const r of roads) if (r.pts && r.pts.length > 1 && !r.bridge && !r.tunnel && (r.cat === 'major' || r.cat === 'normal' || r.cat === 'minor')) for (const p of [r.pts[0], r.pts[r.pts.length - 1]]) { const k = endKey(p); (endMap.get(k) || endMap.set(k, []).get(k)).push(r); }
+  const endsOf = (k) => endMap.get(k);
+  const roadsAt = binSegs(roads, (r) => r.bridge || r.tunnel);
+  for (const g of groups) {
+    const { cx, cy } = g;
+    if (!keep(cx, cy)) continue;
+    const nearRails = railsAt(cx, cy).filter((s) => segD(s, cx, cy) < 60);
+    const roadsOut = [];
+    for (const road of new Set(roadsAt(cx, cy).filter((sg) => segD(sg, cx, cy) < 80).map((sg) => sg[2]))) {
+      const pts = road.pts;
+      const hits = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        for (const s of nearRails) {
+          const r = segIntersectClosed(a, b, s[0], s[1]);
+          if (r === null) continue;
+          const hx = a[0] + (b[0] - a[0]) * r[0], hy = a[1] + (b[1] - a[1]) * r[0];
+          if (hyp(hx - cx, hy - cy) > 16) continue;
+          hits.push([hx, hy, a, b, i + r[0]]);
+        }
+      }
+      if (!hits.length) continue;
+      const [a, b] = [hits[0][2], hits[0][3]];
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const ux = Math.cos(ang), uy = Math.sin(ang), ox = hits[0][0], oy = hits[0][1];
+      const ts = hits.map((h) => (h[0] - ox) * ux + (h[1] - oy) * uy);
+      const entry = {
+        x: r2(ox), y: r2(oy), angle: Math.round(ang * 1e4) / 1e4,
+        t0: r2(Math.min(...ts)), t1: r2(Math.max(...ts)),
+        width: road.width === undefined ? 6 : road.width, cat: road.cat, name: road.name === undefined ? null : road.name,
+        oneway: !!road.oneway,
+      };
+      // de soort van de knoop die het dichtst bij deze weg ligt (alleen wat OSM zegt; zonder tags beslist railway.js per weg)
+      let kn = null, kd = Infinity;
+      for (const p of g.pts) { const d = hyp(p[0] - ox, p[1] - oy); if (d < kd && p.kind) { kd = d; kn = p.kind; } }
+      if (kn && kn.barrier) entry.barrier = kn.barrier;
+      if (kn && kn.light !== null) entry.light = kn.light;
+      if (kn && kn.bell !== null) entry.bell = kn.bell;
+      // the approach beacons (#1712, RVV J11 with 3/2/1 stripes at 240/160/80 m) outside the built-up area, along the road
+      const bk = entry.barrier === 'full' ? [] : crossingBeacons(road);
+      if (bk.length) {
+        const sides = road.oneway ? [-1] : [-1, 1];
+        const beacons = [];
+        for (const dir of sides) for (const { d, stripes } of bk) { const q = alongRoad(pts, hits[0][4], dir * d, (entry.width || 6) / 2 + 1, endsOf, road); if (q) beacons.push([r1(q[0]), r1(q[1]), Math.round(q[2] * 1e3) / 1e3, stripes]); }
+        if (beacons.length) entry.beacons = beacons;
+      }
+      roadsOut.push(entry);
+    }
+    if (!roadsOut.length || !nearRails.length) continue;
+    let s0 = null, bd = Infinity;
+    for (const s of nearRails) { const d = segD(s, cx, cy); if (d < bd) { bd = d; s0 = s; } }
+    levelCrossings.push({
+      x: r1(cx), y: r1(cy),
+      railAngle: Math.round(Math.atan2(s0[1][1] - s0[0][1], s0[1][0] - s0[0][0]) * 1e4) / 1e4,
+      roads: roadsOut,
+    });
+  }
+
+  return levelCrossings;
+}
+
+// A point `dist` metres along a road from parameter u (segment index + fraction) of `pts`, negative = backwards, set `side`
+// metres to the right of the traffic that drives towards u; [x, y, heading towards u] or null. Past the end of the way the
+// walk goes on along the way that shares that end (ends(key) -> rows), so a road split at a junction still gets its beacons.
+const endKey = (p) => `${Math.round(p[0] * 10)},${Math.round(p[1] * 10)}`;
+function alongRoad(pts, u, dist, side, ends = null, self = null) {
+  let i = Math.min(Math.floor(u), pts.length - 2), f = u - i, left = Math.abs(dist);
+  let fwd = dist > 0, P = pts, cur = self, hops = 0;
+  let x = P[i][0] + (P[i + 1][0] - P[i][0]) * f, y = P[i][1] + (P[i + 1][1] - P[i][1]) * f;
+  while (left > 0) {
+    const nx = fwd ? P[i + 1] : P[i];
+    const L = hyp(nx[0] - x, nx[1] - y);
+    if (L >= left) {
+      x += (nx[0] - x) * (left / L); y += (nx[1] - y) * (left / L);
+      // heading towards the crossing: against the walk
+      const ax = fwd ? P[i][0] - P[i + 1][0] : P[i + 1][0] - P[i][0], ay = fwd ? P[i][1] - P[i + 1][1] : P[i + 1][1] - P[i][1];
+      const h = Math.atan2(ay, ax);
+      return [x + Math.sin(h) * side, y - Math.cos(h) * side, h];
+    }
+    left -= L; x = nx[0]; y = nx[1];
+    if (fwd) i++; else i--;
+    if (i > P.length - 2 || i < 0) {
+      // the end of this way: on along the one way that carries on from here (not at a junction of three or more)
+      const nb = ends ? (ends(endKey(nx)) || []).filter((r) => r !== cur) : [];
+      if (nb.length !== 1 || ++hops > 6) return null;
+      cur = nb[0]; P = cur.pts;
+      fwd = endKey(P[0]) === endKey(nx);
+      i = fwd ? 0 : P.length - 2;
+    }
+  }
+  return null;
 }

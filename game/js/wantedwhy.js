@@ -17,6 +17,7 @@ export const WANTED_WHY = {
   voetpadAuto: 'Auto op het voetpad: de politie zag het',
   voetpadFiets: 'Fiets op het voetpad: de politie zag het',
   snelweg: 'Op de snelweg: de politie zag het',
+  inrijverbod: 'Een inrijverbod genegeerd: de politie zag het', // #1460: een weg die niet voor auto's is (bord C2, C3, C12)
   getuigeDiefstal: 'Een getuige heeft de politie gebeld: je stal een auto',
   getuigeDiefstalFiets: 'Een getuige heeft de politie gebeld: je stal een fiets',
   getuigeDiefstalScooter: 'Een getuige heeft de politie gebeld: je stal een scooter',
