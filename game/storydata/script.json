@@ -918,8 +918,9 @@
      "text": "Wij brengen hem. Eerst even een bijbaan op de Grote Markt, dan naar uw zus.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": true,
-     "voice": "Anita"
+     "textOnly": false,
+     "voice": "Anita",
+     "rec": "lines"
     },
     {
      "speaker": "Berend Bos",
