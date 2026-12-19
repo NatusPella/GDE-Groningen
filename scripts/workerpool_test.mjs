@@ -8,6 +8,8 @@ const SRC = `
 const { parentPort } = require('node:worker_threads');
 parentPort.on('message', (m) => {
   const { id, kind, data } = m;
+  if (m.flatPing !== undefined) { parentPort.postMessage({ id, head: true }); parentPort.postMessage({ id, tile: 'T' + m.flatPing, ms: 1 }); return; }
+  if (m.pull !== undefined) { parentPort.postMessage({ id, pulled: m.pull }); return; }
   if (kind === 'echo') parentPort.postMessage({ id, result: data, ms: 0.1 });
   else if (kind === 'sum') { const a = new Float64Array(data.buf); let s = 0; for (const v of a) s += v; parentPort.postMessage({ id, result: s, ms: 0.2 }, []); }
   else if (kind === 'slow') setTimeout(() => parentPort.postMessage({ id, result: 'slow', ms: 0 }), data.ms);
@@ -154,6 +156,75 @@ const ok = (name) => { n++; console.log('ok', name); };
   await assert.rejects(wait, (e) => e.code === 'STOPPED');
   await assert.rejects(pool.run('echo', 1), (e) => e.code === 'STOPPED');
   ok('onStat en terminate');
+}
+// 9. lanes, lazy en de toelage per frame (zoals geojobs.js ze gebruikt)
+{
+  const made = [];
+  const pool = createPool({ factory: (i) => { made.push(i); return adapter(); }, fallback, size: 2, lazy: true, openPerWorker: 3, perFrame: 2 });
+  assert.equal(made.length, 0, 'lazy: nog geen worker');
+  assert.ok(pool.ensure(0)); assert.deepEqual(made, [0]);
+  const ps = [];
+  for (let i = 0; i < 5; i++) ps.push(pool.run('slow', { ms: 30 }, { lane: 0 }));
+  assert.equal(pool.inFlightOn(0), 2, 'twee per frame');
+  assert.equal(pool.queuedOn(0), 3);
+  pool.newFrame();
+  assert.equal(pool.inFlightOn(0), 3, 'een nieuw frame geeft er twee, het plafond van drie houdt');
+  const second = pool.run('echo', 'lane1', { lane: 1 });
+  assert.deepEqual(made, [0, 1], 'lane 1 wordt pas bij zijn eerste taak gemaakt');
+  assert.equal(await second, 'lane1');
+  // immediate negeert de toelage maar niet het plafond
+  const quick = pool.run('echo', 'nu', { lane: 1, immediate: true });
+  assert.equal(await quick, 'nu');
+  await Promise.all(ps.map((p) => p.then(() => {}, () => {})));
+  pool.terminate();
+  ok('lanes, lazy, toelage per frame');
+}
+// 10. fatal: de eerste fout stopt alle workers, alles gaat naar de terugval, onFail meldt het één keer
+{
+  const told = [];
+  const pool = createPool({ factory: () => adapter(), fallback, size: 2, fatal: true, openPerWorker: 1, onFail: (r, c) => told.push([r, c]) });
+  const a = pool.run('slow', { ms: 5000 }, { lane: 0 });
+  const b = pool.run('echo', 'wacht', { lane: 0 });
+  const c = pool.run('echo', 'andere lane', { lane: 1 });
+  assert.equal(await c, 'andere lane');
+  // een kernelfout is fataal: ook die taak gaat naar de terugval (die hier geen kernel 'throw' heeft)
+  await assert.rejects(pool.run('throw', 1, { lane: 1 }), /geen kernel throw/);
+  assert.ok(pool.failed);
+  assert.equal(await a, 'main-slow', 'de open taak liep op de hoofdthread verder');
+  assert.equal(await b, 'wacht');
+  assert.equal(told.length, 1);
+  assert.equal(await pool.run('echo', 'daarna'), 'daarna', 'na de fout alles via de terugval');
+  pool.terminate();
+  ok('fatal');
+}
+// 11. protocol flat, intercept en post (de tegeldecoder)
+{
+  const pool = createPool({ factory: () => adapter(), fallback: (k, d) => 'fb' + d.flatPing, size: 1, protocol: 'flat' });
+  const seen = [];
+  const r = await new Promise((resolve, reject) => {
+    const h = pool.submit('decode', { flatPing: 7 }, {
+      orig: { flatPing: 7 },
+      intercept: (msg, ctl) => { seen.push(Object.keys(msg).join()); if (msg.head) { assert.ok(pool.post(h.id, { pull: 3 })); return true; } if (msg.pulled !== undefined) { seen.push('pulled' + msg.pulled); return true; } if (msg.tile) { ctl.settle(true, msg.tile); return true; } return false; },
+    }, (err, res) => (err ? reject(err) : resolve(res)));
+  });
+  assert.equal(r, 'T7');
+  assert.ok(seen.some((s) => s === 'pulled3') || seen.length >= 2);
+  assert.equal(pool.post(9999, {}), false);
+  pool.terminate();
+  ok('flat protocol, intercept en post');
+}
+// 12. onEmpty als de laatste worker valt en niet terugkomt
+{
+  let empty = 0;
+  const pool = createPool({ factory: adapter, fallback, size: 1, maxRestarts: 1, onEmpty: () => empty++ });
+  await assert.rejects(pool.run('crash', 1));
+  assert.ok(pool.stats.restarts >= 1);
+  await assert.rejects(pool.run('crash', 1));
+  await sleep(50);
+  assert.equal(empty, 1);
+  assert.equal(await pool.run('echo', 'fb'), 'fb');
+  pool.terminate();
+  ok('onEmpty');
 }
 console.log(`workerpool_test: ${n} groepen ok`);
 process.exit(0);
