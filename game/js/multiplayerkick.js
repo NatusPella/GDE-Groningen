@@ -134,6 +134,7 @@ export const KICK_TEKST = {
   // wat de verwijderde speler ziet; hij verliest niets en speelt weer zijn eigen spel (constitutie 6, ADR 0007)
   weg: 'De andere spelers hebben gestemd: je bent uit deze sessie gezet. Je speelt weer in je eigen spel, waar je gebleven was. Je geld en je voortgang zijn niet aangeraakt. Over tien minuten kun je weer meedoen.',
   // de stemming slaagt tegen wie de sessie draait: het spel gaat eerst over naar de volgende speler (hostwissel), daarna is hij uit de sessie
+  wegHostWacht: 'De andere spelers hebben gestemd dat je uit deze sessie gaat. Er loopt nog een wedstrijd: die maak je eerst af, daarna gaat het spel over naar de volgende speler.',
   hostWeg: 'De groep heeft gestemd: het spel gaat over naar de volgende speler.',
   wegHost: 'De andere spelers hebben gestemd: je bent uit deze sessie gezet en het spel gaat verder zonder jou. Je speelt weer in je eigen spel, waar je gebleven was. Je geld en je voortgang zijn niet aangeraakt.',
   knop: 'Stem om te verwijderen',

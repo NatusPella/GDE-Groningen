@@ -1252,14 +1252,20 @@ export function kickVoorstelHost(world, voorsteller, doel) {
   if (st.uitslag) kickKlaar(world, n);
   return { ok: true };
 }
+// een race, wedstrijd, score of arenaronde loopt bij wie de sessie draait en gaat niet mee in een overname (zelfde regel als bij overdragen)
+function wedstrijdBezig(world, n) { const W = n.wed; return !!((W && (W.r || W.sc || W.lv)) || arenaLoopt(world)); }
+function kickMeldUitslag(world, n, id, doel, ok, reden, naam) {
+  for (const slot of kickKiezers(n)) if (slot >= 1 && slot !== doel) n.hub.announce(stemUitslagEvent(id, ok, reden), slot);
+  if (world.addMessage) world.addMessage(kickUitslagTekst(ok, reden, naam), 5);
+}
 function kickKlaar(world, n) {
   const k = n.kick; if (!k) return;
   const st = k.st, ok = st.uitslag === 'ja';
   n.kick = null;
   if (world.coopStem && world.coopStem.host && world.coopStem.id === st.id) world.coopStem = null;
   const reden = st.uitslag === 'vervallen' ? 'vervallen' : st.reden === 'geen antwoord' ? 'geen antwoord' : '';
-  for (const slot of kickKiezers(n)) if (slot >= 1 && slot !== st.doel) n.hub.announce(stemUitslagEvent(st.id, ok, reden), slot);
-  if (world.addMessage) world.addMessage(kickUitslagTekst(ok, reden, k.naam), 5);
+  if (ok && st.doel === 0 && wedstrijdBezig(world, n)) { n.hostWegWacht = { id: st.id, naam: k.naam }; if (world.addMessage) world.addMessage(KICK_TEKST.wegHostWacht, 8); return; } // een wedstrijd draagt een overname niet mee: de uitslag gaat pas naar de gasten als hij voorbij is, zodat de deelnemers niets verliezen (#1607)
+  kickMeldUitslag(world, n, st.id, st.doel, ok, reden, k.naam);
   if (ok && st.doel === 0) { // de host zelf is weggestemd: de gasten starten de overname (hostWeggestemd), daarna stopt zijn hub en speelt hij weer solo in zijn eigen spel (geld en voortgang blijven)
     if (world.addMessage) world.addMessage(KICK_TEKST.wegHost, 8);
     n.stopOver = 1.5; // de uitslag gaat eerst naar de gasten (zoals bij laden)
@@ -1511,6 +1517,7 @@ export function tickCoopNet(world, dt) {
   // Alleen de hub, de kloktellers en de eigen spelerslijst blijven bij; de rest van de
   // hostlus (foci, figuren, hostView, scene- en missieberichten) komt pas als er een
   // gast is. Zo kost Alleen spelen geen netwerk- of snapshotwerk per frame.
+  if (n.hostWegWacht && !wedstrijdBezig(world, n)) { const hw = n.hostWegWacht; n.hostWegWacht = null; kickMeldUitslag(world, n, hw.id, 0, true, '', hw.naam); if (world.addMessage) world.addMessage(KICK_TEKST.wegHost, 8); n.stopOver = 1.5; } // de uitgestelde uitslag tegen de host, nu de wedstrijd voorbij is (#1607)
   if (n.stopOver > 0 && (n.stopOver -= dt) <= 0) { n.stopOver = 0; stopCoopNet(world); return; } // laden of een weggestemde host (#1569; ook als de gasten al weg zijn): de uitslag is eerst naar de gasten gegaan
   if (!n.hub.roster.spelers.some((x) => x.slot >= 1)) {
     // audit toestandsmachines 13-12, nr. 3: de laatste gast vertrok midden in een stemming. Zonder deze tik bleef de stemming voorgoed staan

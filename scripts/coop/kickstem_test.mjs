@@ -250,4 +250,15 @@ t('het einde van de sessie wist de kaart "Wachten op" en een open vraag van een 
   N.stopCoopNet(s.hw);
   for (const k of ['coopWachtOp', 'coopGastVraag', 'coopStemSoort', 'coopStemDoel']) assert.equal(s.hw[k], null, k);
 });
+t('de host wordt weggestemd tijdens een wedstrijd: de uitslag wacht tot de wedstrijd voorbij is, de deelnemers verliezen niets (#1607)', () => {
+  const s = sessie(2); stap(s, 1);
+  const nn = s.hw.coopNet; nn.wed = { r: { id: 'race' } };
+  assert.equal(N.kickVoorstel(s.gs[0].gw, 0), true); stap(s, 0.5);
+  assert.equal(N.gastStem(s.gs[1].gw, true), true); stap(s, 3);
+  assert.ok(s.hw.coopNet, 'de host blijft zolang de wedstrijd loopt'); assert.ok(nn.hostWegWacht, 'de uitslag wacht');
+  assert.ok(tekstIn(s.hw, /Er loopt nog een wedstrijd/));
+  assert.ok(!s.gs[1].gw.messages.some((m) => /spel gaat over|Er is geen opvolger/.test(m)), 'de gasten starten de overname nog niet');
+  nn.wed = null; stap(s, 3);
+  assert.equal(s.hw.coopNet, null, 'na de wedstrijd stopt de hub van de oude host'); assert.ok(tekstIn(s.hw, /je bent uit deze sessie gezet/));
+});
 console.log(`kickstem_test: ${n}/${n} ok`);
