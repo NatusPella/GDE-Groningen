@@ -32,5 +32,13 @@
    "tekenaanroepen": 7,
    "voor": "1521 knopen, 1140 meshes, 1330 tekenaanroepen (1140 meshes en 190 sprites)"
   }
+ },
+ "programmas": {
+  "note": "Grenzen op het aantal programma-sleutels (scripts/perf/programkeys.mjs, three r160 nagebootst) en de materialen per laag, gekeurd door scripts/programkeys_test.mjs. Gemeten 19-12: voertuigen uit het register en twee modulaire mensen (man en vrouw) samen 8 sleutels.",
+  "voertuigenEnMensen": 8,
+  "stationLaag": {
+   "materialen": 7,
+   "programmas": 2
+  }
  }
 }
