@@ -16,6 +16,8 @@ const CELL = 16;
 
 export const BAG_PAND_FILE = path.join(ROOT, 'data/world/bag_pand.json.gz');
 export const MONUMENTS_FILE = path.join(ROOT, 'data/world/rijksmonumenten.json.gz');
+// the real roofs (3D BAG LoD 2.2 roof planes, fetch_3dbag_dak.py, #1504): shape, eaves, ridge and the ridge's direction per pand
+export const ROOFS_FILE = path.join(ROOT, 'data/world/3dbag_dak.json.gz');
 
 // the file's rows as records: { id, c: [x, y], a, hmax, h50?, hg, roof?, lv?, year? } (older files have 8 columns: no lv, year)
 export function loadProvinceBag(file = PROVINCE_BAG, pandFile = BAG_PAND_FILE) {
@@ -29,7 +31,29 @@ export function loadProvinceBag(file = PROVINCE_BAG, pandFile = BAG_PAND_FILE) {
     if (r[9]) o.year = r[9];
     return o;
   });
-  return pandFile ? withPand(recs, pandFile) : recs;
+  const out = pandFile ? withPand(recs, pandFile) : recs;
+  return withRoofs(out);
+}
+
+// The roof of each pand from the 3D BAG roof planes (fetch_3dbag_dak.py; rows [id, rs, eave dm, ridge dm, rd, slope, nok, flat %]) on the
+// records that have heights: rs (0 flat, 1 gable, 2 hip, 3 mansard, 4 shed), eave and ridge (m above the ground), rd (the ridge's
+// direction in the world frame, degrees) and pt (the pitch). Without the file the records stay as they were (the old fallback chain).
+// recs: [{ id: string, ... }] (also the city's 3dbag.json.gz records) -> the same array
+export function withRoofs(recs, file = ROOFS_FILE) {
+  if (!file || !fs.existsSync(file) || !recs.length) return recs;
+  const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+  const byId = new Map(recs.map((r) => [String(r.id).replace(/^0+/, ''), r]));
+  let n = 0;
+  for (const r of d.rows) {
+    const o = byId.get(String(r[0]));
+    if (!o || o.hmax === undefined) continue;
+    o.rs = r[1]; o.eave = r[2] / 10; o.ridge = r[3] / 10;
+    if (r[4] !== null && r[4] !== undefined) o.rd = r[4];
+    if (r[5]) o.pt = r[5];
+    n++;
+  }
+  recs.roofsJoined = n;
+  return recs;
 }
 
 // BAG per pand (#1504, fetch_bag_pand.mjs): the use (ug, a mask of buildingtype.js USE), the count of objects (vo) and the

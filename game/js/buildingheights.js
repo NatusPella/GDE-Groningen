@@ -33,9 +33,23 @@ export function roofOf(attrs) {
 // fits: whether the renderer can put a pitched roof on the footprint
 // (pitchedFits); where it cannot, the walls go half way up the roof.
 // area: the footprint in m2 (else the 3D BAG record's own `a`), for the big-footprint rule below.
+// the 3D BAG roof planes (scripts/world/fetch_3dbag_dak.py: rs) as the renderer's roof
+export const DAK_SHAPES = ['flat', 'gable', 'hip', 'mansard', 'shed'];
+
 export function heightOf(osm, bag, levels, fits = true, area = bag && bag.a) {
   if (bag && Number.isFinite(bag.hmax) && Number.isFinite(bag.hg)) {
     const hm = Math.max(2, bag.hmax - bag.hg);
+    // measured roof planes (#1504): the real shape and the real eaves beat the type (slanted) and the guess from the median
+    if (Number.isFinite(bag.rs) && DAK_SHAPES[bag.rs]) {
+      let roof = DAK_SHAPES[bag.rs];
+      if (roof !== 'flat' && Number.isFinite(bag.h50) && bigLowBulk(hm, bag.h50 - bag.hg, area)) {
+        return { hm: round2(Math.max(2.4, bag.h50 - bag.hg)), eave: round2(Math.max(2.4, bag.h50 - bag.hg)), src: '3dbag', roof: 'flat' };
+      }
+      let eave = roof === 'flat' || !Number.isFinite(bag.eave) ? hm : Math.min(hm, Math.max(2.4, bag.eave));
+      if (roof !== 'flat' && hm - eave < 0.4) { roof = 'flat'; eave = hm; }
+      if (roof !== 'flat' && !fits) { eave = (eave + hm) / 2; roof = 'flat'; }
+      return { hm: round2(hm), eave: round2(eave), src: '3dbag', roof };
+    }
     let roof = roofOf(osm && osm.roof ? osm : bag) || roofOf(bag);
     let eave = hm;
     if (roof && roof !== 'flat' && Number.isFinite(bag.h50)) {

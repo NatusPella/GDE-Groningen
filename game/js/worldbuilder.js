@@ -394,6 +394,8 @@ export function buildBuilding(src, ctx = {}) {
   const bl = rec && process_env_bagtype() ? bagLevels(b.type, rec) : null;
   if (bl) { b.h = bl; b.lsrc = 'bag'; }
   if (hf.rk) b.rk = hf.rk;
+  // the ridge's direction from the 3D BAG roof planes (#1504): the generator lays the ridge that way where the span allows it
+  if (rec && Number.isFinite(rec.rd) && b.rk && b.rk !== 'flat') b.rd = rec.rd;
   b.roof = src.roofShape || (src.hip ? 'hipped' : roofH > 0 ? 'gabled' : 'flat');
   return capBuilding(b);
 }
