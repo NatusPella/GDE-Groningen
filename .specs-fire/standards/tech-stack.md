@@ -12,6 +12,7 @@ is de kaart.
 ### Taal
 
 **Primair**: JavaScript (ES-modules, `import`/`export`, geen TypeScript, geen build-stap voor de gamecode). TypeScript is onderzocht (POC op `ts-poc`) en afgewezen: zie ADR [0023](adr/0023-javascript-blijft-de-taal.md) (status voorgesteld; tot de eigenaar beslist blijft main JavaScript).
+**Rekenkernen (uitzondering, ADR [0076](adr/0076-rust-wasm-voor-zware-rekenkernen.md))**: pure rekenkernen (ruimtelijke queries en botsing, kortste pad, tegeldecoder) staan in Rust (`wasm/`, crate `gde-kernels`, stable `wasm32-unknown-unknown`, geen extra crates) en gaan als WASM mee; JavaScript blijft de taal van alle spelcode en elke kern heeft een JS-terugval (`game/js/wasm/ref/`) als referentie. De .wasm staat niet in git (`node scripts/wasm_build.mjs`); zonder cargo draait het spel op de terugval.
 **Node**: v24 op de ontwikkelmachine; de scripts draaien op Node 18 of hoger.
 
 ### Engine en rendering
@@ -56,6 +57,7 @@ end-to-end versleutelde datachannel. Geen accounts, geen server van ons.
 | Node | 18 | 24 |
 | npm | 9 | mee met Node |
 | Python 3 | 3.10 (kaartscripts) | aanwezig |
+| Rust (alleen voor `wasm/`, optioneel) | stable met target `wasm32-unknown-unknown` | 1.100.1 |
 
 ## Externe bronnen (alleen lezen, geen spelersgegevens)
 
