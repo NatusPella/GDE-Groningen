@@ -93,6 +93,8 @@ export const NETWERK_LOKAAL = {
   'game/js/buslive.js': { reden: 'alleen met de testvlag ?livebus=opname (beeldrun scripts/qa/livebussen_beeld.mjs): het opgenomen antwoord van de bron (livebus/opname-N.pb) naast het spel afspelen; geen webadres (de echte bron loopt via livebussen.js, #922)' },
   'game/js/ommelandlandmarks.js': { reden: 'de landmarkkits (landmarkkits.json) en de sluizen (sluizen.json, voor de sluisgebouwen) lezen uit de eigen spelmap via location.href; geen webadres, geen spelergegevens' },
   'game/js/duikvondsten.js': { reden: 'de gemeten duikplekken (game/duikplekken.json, uit de waterkaart van de tegels) lui laden uit de eigen spelmap via location.href; geen webadres' },
+  'game/js/mapillarysigns.js': { reden: 'de uit Mapillary afgeleide bordenlijst (data/mapillary_*.json.gz, gebouwd tijdens de ontwikkeling) lezen uit de eigen spelmap via location.href; geen webadres, het spel haalt niets van Mapillary op' },
+  'game/js/streetviewfacade.js': { reden: 'de afgeleide gevelkleuren (data/gevelkleuren_straatbeeld.json.gz, gebouwd tijdens de ontwikkeling) lezen uit de eigen spelmap via location.href; geen webadres, het spel haalt niets van een straatbeeldbron op' },
   'game/js/animalmodels.js': { reden: 'de omgezette diermodellen (game/models/dieren/*.json, Quaternius CC0, ADR 0050/0053) laden uit de eigen spelmap; geen webadres' },
 };
 const THREE_CDN = /from\s+(['"])https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\w.]+\/build\/three\.module\.js\1/;
