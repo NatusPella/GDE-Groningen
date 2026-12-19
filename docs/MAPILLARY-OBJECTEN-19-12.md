@@ -8,33 +8,33 @@ Dekking = deel van de echte objecten met een spelobject binnen 6 m. Precisie = d
 
 ## Overzicht: dekking per klasse en gebied
 
-| Klasse | Binnenstad Groningen | Winsum (dorp) | Helpman (woonwijk) | Lauwersoog (kust) | Oosterpoort (stadsrand) | Paddepoel (woonwijk) | Platteland ten oosten van de stad | Zuidelijke ringweg (A7) | Vinkhuizen (woonwijk) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Lantaarnpaal | 0% (1982) | 33% (534) | 0% (2482) | 0% (292) | 0% (2945) | 1% (1932) | 0% (52) | 1% (2506) | 0% (581) |
-| Paal / nutspaal | ontbreekt (130) | ontbreekt (65) | ontbreekt (236) | ontbreekt (283) | ontbreekt (651) | ontbreekt (148) | ontbreekt (35) | ontbreekt (412) | ontbreekt (150) |
-| Verkeerslicht | 0% (310) | 5% (19) | 0% (124) | 0% (11) | 0% (361) | 0% (99) | 0% (1) | 24% (70) | 0% (58) |
-| Bank | 0% (327) | 4% (45) | 0% (62) | 7% (15) | 0% (89) | 0% (89) | 13% (8) | 8% (25) | 0% (10) |
-| Afvalbak | 0% (746) | 1% (118) | 0% (157) | 0% (36) | 1% (176) | 0% (251) | 0% (19) | 0% (93) | 0% (82) |
-| Fietsenrek | 0% (210) | 0% (4) | 0% (80) | n.v.t. (0) | 0% (31) | 0% (14) | n.v.t. (0) | 0% (19) | 0% (3) |
-| Brandkraan | ontbreekt (21) | ontbreekt (17) | ontbreekt (3) | ontbreekt (5) | ontbreekt (12) | ontbreekt (14) | ontbreekt (3) | ontbreekt (5) | ontbreekt (7) |
-| Brievenbus | 0% (24) | 4% (24) | 0% (4) | 0% (7) | 0% (5) | 0% (9) | 14% (7) | 0% (1) | 13% (8) |
-| Bushalte / abri | geen bron (spel 0) | geen bron (spel 2) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 1) | geen bron (spel 0) |
-| Zebrapad / oversteek | 0% (417) | 27% (52) | 0% (99) | 7% (28) | 0% (138) | 1% (219) | 0% (4) | 18% (126) | 18% (38) |
-| Haaientanden (voorrang) | 0% (76) | 18% (28) | 0% (11) | 0% (37) | 0% (50) | 2% (55) | 14% (7) | 5% (19) | 0% (7) |
-| Stopstreep | ontbreekt (202) | ontbreekt (17) | ontbreekt (57) | ontbreekt (11) | ontbreekt (88) | ontbreekt (58) | ontbreekt (2) | ontbreekt (22) | ontbreekt (17) |
-| Wegpijl | ontbreekt (263) | ontbreekt (14) | ontbreekt (226) | ontbreekt (39) | ontbreekt (367) | ontbreekt (182) | ontbreekt (1) | ontbreekt (273) | ontbreekt (119) |
-| Vangrail | geen bron (spel 0) | geen bron (spel 20) | geen bron (spel 1250) | geen bron (spel 0) | geen bron (spel 1255) | geen bron (spel 990) | geen bron (spel 0) | geen bron (spel 3755) | geen bron (spel 298) |
-| Hek | geen bron (spel 157) | geen bron (spel 313) | geen bron (spel 266) | geen bron (spel 850) | geen bron (spel 203) | geen bron (spel 268) | geen bron (spel 6) | geen bron (spel 203) | geen bron (spel 28) |
-| Paaltje | geen bron (spel 0) | geen bron (spel 393) | geen bron (spel 0) | geen bron (spel 1) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 32) | geen bron (spel 32) |
-| Verkeersbord | 3% (1349) | 5% (672) | 1% (1949) | 0% (675) | 1% (2003) | 1% (1743) | 3% (87) | 0% (2306) | 1% (545) |
-| Camera | ontbreekt (53) | ontbreekt (4) | ontbreekt (55) | ontbreekt (7) | ontbreekt (58) | ontbreekt (14) | ontbreekt (0) | ontbreekt (65) | ontbreekt (16) |
-| Laadpaal | geen bron (spel 93) | geen bron (spel 44) | geen bron (spel 75) | geen bron (spel 3) | geen bron (spel 32) | geen bron (spel 65) | geen bron (spel 0) | geen bron (spel 123) | geen bron (spel 73) |
-| Parkeerautomaat | 0% (49) | n.v.t. (0) | 0% (9) | n.v.t. (0) | 0% (7) | 0% (4) | n.v.t. (0) | 100% (1) | n.v.t. (0) |
-| Reclame / winkelbord | ontbreekt (2598) | ontbreekt (349) | ontbreekt (1489) | ontbreekt (385) | ontbreekt (1680) | ontbreekt (1022) | ontbreekt (47) | ontbreekt (1211) | ontbreekt (320) |
-| Putdeksel | ontbreekt (898) | ontbreekt (96) | ontbreekt (155) | ontbreekt (6) | ontbreekt (252) | ontbreekt (75) | ontbreekt (5) | ontbreekt (72) | ontbreekt (13) |
-| Straatkolk | ontbreekt (777) | ontbreekt (112) | ontbreekt (173) | ontbreekt (9) | ontbreekt (401) | ontbreekt (195) | ontbreekt (4) | ontbreekt (170) | ontbreekt (18) |
-| Verkeerskegel / afzetting | ontbreekt (348) | ontbreekt (14) | ontbreekt (205) | ontbreekt (152) | ontbreekt (212) | ontbreekt (169) | ontbreekt (0) | ontbreekt (196) | ontbreekt (34) |
-| Verdeelkast | 1% (410) | 0% (101) | 1% (184) | 0% (59) | 0% (250) | 0% (234) | 0% (13) | 0% (221) | 0% (85) |
+| Klasse | Binnenstad Groningen | Winsum (dorp) | Helpman (woonwijk) | Lauwersoog (kust) | Oosterpoort (stadsrand) | Paddepoel (woonwijk) | Platteland ten oosten van de stad | Provincie Groningen (steekproef: 170 vakken van 0,01 graad) | Zuidelijke ringweg (A7) | Vinkhuizen (woonwijk) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Lantaarnpaal | 0% (1982) | 33% (534) | 0% (2482) | 0% (292) | 0% (2945) | 1% (1932) | 0% (52) | 3% (2307) | 1% (2506) | 0% (581) |
+| Paal / nutspaal | ontbreekt (130) | ontbreekt (65) | ontbreekt (236) | ontbreekt (283) | ontbreekt (651) | ontbreekt (148) | ontbreekt (35) | ontbreekt (1381) | ontbreekt (412) | ontbreekt (150) |
+| Verkeerslicht | 0% (310) | 5% (19) | 0% (124) | 0% (11) | 0% (361) | 0% (99) | 0% (1) | 5% (259) | 24% (70) | 0% (58) |
+| Bank | 0% (327) | 4% (45) | 0% (62) | 7% (15) | 0% (89) | 0% (89) | 13% (8) | 0% (252) | 8% (25) | 0% (10) |
+| Afvalbak | 0% (746) | 1% (118) | 0% (157) | 0% (36) | 1% (176) | 0% (251) | 0% (19) | 1% (702) | 0% (93) | 0% (82) |
+| Fietsenrek | 0% (210) | 0% (4) | 0% (80) | n.v.t. (0) | 0% (31) | 0% (14) | n.v.t. (0) | 0% (45) | 0% (19) | 0% (3) |
+| Brandkraan | ontbreekt (21) | ontbreekt (17) | ontbreekt (3) | ontbreekt (5) | ontbreekt (12) | ontbreekt (14) | ontbreekt (3) | ontbreekt (74) | ontbreekt (5) | ontbreekt (7) |
+| Brievenbus | 0% (24) | 4% (24) | 0% (4) | 0% (7) | 0% (5) | 0% (9) | 14% (7) | 5% (132) | 0% (1) | 13% (8) |
+| Bushalte / abri | geen bron (spel 0) | geen bron (spel 2) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 1) | geen bron (spel 0) |
+| Zebrapad / oversteek | 0% (417) | 27% (52) | 0% (99) | 7% (28) | 0% (138) | 1% (219) | 0% (4) | 7% (315) | 18% (126) | 18% (38) |
+| Haaientanden (voorrang) | 0% (76) | 18% (28) | 0% (11) | 0% (37) | 0% (50) | 2% (55) | 14% (7) | 8% (154) | 5% (19) | 0% (7) |
+| Stopstreep | ontbreekt (202) | ontbreekt (17) | ontbreekt (57) | ontbreekt (11) | ontbreekt (88) | ontbreekt (58) | ontbreekt (2) | ontbreekt (119) | ontbreekt (22) | ontbreekt (17) |
+| Wegpijl | ontbreekt (263) | ontbreekt (14) | ontbreekt (226) | ontbreekt (39) | ontbreekt (367) | ontbreekt (182) | ontbreekt (1) | ontbreekt (318) | ontbreekt (273) | ontbreekt (119) |
+| Vangrail | geen bron (spel 0) | geen bron (spel 20) | geen bron (spel 1250) | geen bron (spel 0) | geen bron (spel 1255) | geen bron (spel 990) | geen bron (spel 0) | geen bron (spel 5577) | geen bron (spel 3755) | geen bron (spel 298) |
+| Hek | geen bron (spel 157) | geen bron (spel 313) | geen bron (spel 266) | geen bron (spel 850) | geen bron (spel 203) | geen bron (spel 268) | geen bron (spel 6) | geen bron (spel 5312) | geen bron (spel 203) | geen bron (spel 28) |
+| Paaltje | geen bron (spel 0) | geen bron (spel 393) | geen bron (spel 0) | geen bron (spel 1) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 0) | geen bron (spel 228) | geen bron (spel 32) | geen bron (spel 32) |
+| Verkeersbord | 3% (1349) | 5% (672) | 1% (1949) | 0% (675) | 1% (2003) | 1% (1743) | 3% (87) | 1% (3696) | 0% (2306) | 1% (545) |
+| Camera | ontbreekt (53) | ontbreekt (4) | ontbreekt (55) | ontbreekt (7) | ontbreekt (58) | ontbreekt (14) | ontbreekt (0) | ontbreekt (54) | ontbreekt (65) | ontbreekt (16) |
+| Laadpaal | geen bron (spel 93) | geen bron (spel 44) | geen bron (spel 75) | geen bron (spel 3) | geen bron (spel 32) | geen bron (spel 65) | geen bron (spel 0) | geen bron (spel 218) | geen bron (spel 123) | geen bron (spel 73) |
+| Parkeerautomaat | 0% (49) | n.v.t. (0) | 0% (9) | n.v.t. (0) | 0% (7) | 0% (4) | n.v.t. (0) | 0% (11) | 100% (1) | n.v.t. (0) |
+| Reclame / winkelbord | ontbreekt (2598) | ontbreekt (349) | ontbreekt (1489) | ontbreekt (385) | ontbreekt (1680) | ontbreekt (1022) | ontbreekt (47) | ontbreekt (1792) | ontbreekt (1211) | ontbreekt (320) |
+| Putdeksel | ontbreekt (898) | ontbreekt (96) | ontbreekt (155) | ontbreekt (6) | ontbreekt (252) | ontbreekt (75) | ontbreekt (5) | ontbreekt (560) | ontbreekt (72) | ontbreekt (13) |
+| Straatkolk | ontbreekt (777) | ontbreekt (112) | ontbreekt (173) | ontbreekt (9) | ontbreekt (401) | ontbreekt (195) | ontbreekt (4) | ontbreekt (464) | ontbreekt (170) | ontbreekt (18) |
+| Verkeerskegel / afzetting | ontbreekt (348) | ontbreekt (14) | ontbreekt (205) | ontbreekt (152) | ontbreekt (212) | ontbreekt (169) | ontbreekt (0) | ontbreekt (570) | ontbreekt (196) | ontbreekt (34) |
+| Verdeelkast | 1% (410) | 0% (101) | 1% (184) | 0% (59) | 0% (250) | 0% (234) | 0% (13) | 0% (544) | 0% (221) | 0% (85) |
 
 ## Binnenstad Groningen
 
@@ -332,6 +332,50 @@ Grootste afwijkingen:
 - Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 244209, 591475; WGS84 53.30229, 6.72537
 - Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 244210, 591537; WGS84 53.30285, 6.72540
 
+## Provincie Groningen (steekproef: 170 vakken van 0,01 graad)
+
+Mapillary-objecten (alle klassen, recent): 19953; spelobjecten in het vak: 68842. Niet ingedeeld: 3584.
+
+| Klasse | Echt | Spel | Dekking | Precisie | Precisie (waarneembaar) | Mediaan fout (m) | P90 (m) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Lantaarnpaal | 2307 | 567 | 3% | 13% | 44% | 3.25 | 5.25 |
+| Paal / nutspaal | 1381 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Verkeerslicht | 259 | 33 | 5% | 36% | 44% | 4.25 | 5.25 |
+| Bank | 252 | 182 | 0% | 1% | 2% | 5.25 | 5.25 |
+| Afvalbak | 702 | 61 | 1% | 7% | 14% | 4.75 | 5.75 |
+| Fietsenrek | 45 | 13 | 0% | 0% | 0% | - | - |
+| Brandkraan | 74 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Brievenbus | 132 | 2011 | 5% | 0% | 1% | 2.75 | 4.25 |
+| Zebrapad / oversteek | 315 | 51 | 7% | 51% | 59% | 4.25 | 5.25 |
+| Haaientanden (voorrang) | 154 | 50 | 8% | 32% | 53% | 4.75 | 5.75 |
+| Stopstreep | 119 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Wegpijl | 318 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Vangrail | 0 | 5577 | n.v.t. | 0% | 0% | - | - |
+| Hek | 0 | 5312 | n.v.t. | 0% | 0% | - | - |
+| Paaltje | 0 | 228 | n.v.t. | 0% | 0% | - | - |
+| Verkeersbord | 3696 | 683 | 1% | 5% | 22% | 3.75 | 5.25 |
+| Camera | 54 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Laadpaal | 0 | 218 | n.v.t. | 0% | 0% | - | - |
+| Parkeerautomaat | 11 | 89 | 0% | 0% | 0% | - | - |
+| Reclame / winkelbord | 1792 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Putdeksel | 560 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Straatkolk | 464 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Verkeerskegel / afzetting | 570 | - | n.v.t. | n.v.t. | n.v.t. | - | - |
+| Verdeelkast | 544 | 142 | 0% | 0% | 0% | - | - |
+
+Grootste afwijkingen:
+
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207428, 577310; WGS84 53.17991, 6.17140
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207429, 577296; WGS84 53.17978, 6.17141
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207453, 577314; WGS84 53.17994, 6.17177
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207456, 577300; WGS84 53.17981, 6.17181
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207470, 577317; WGS84 53.17996, 6.17203
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207485, 577295; WGS84 53.17976, 6.17226
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207511, 577277; WGS84 53.17960, 6.17263
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207512, 577261; WGS84 53.17945, 6.17264
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207517, 577277; WGS84 53.17960, 6.17273
+- Lantaarnpaal (ontbreekt), dichtstbijzijnde spelobject: meer dan 40 m; RD 207518, 577257; WGS84 53.17942, 6.17273
+
 ## Zuidelijke ringweg (A7)
 
 Mapillary-objecten (alle klassen, recent): 12052; spelobjecten in het vak: 23382. Niet ingedeeld: 2883.
@@ -423,32 +467,28 @@ Grootste afwijkingen:
 
 ## Voorstellen
 
-- **Lantaarnpaal**: 13104 van 13306 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen. Let op: het spel zet geen regellantaarns (GAME_OPTS lamps: false); alleen gemapte lantaarns tellen.
-- **Paal / nutspaal**: 2110 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Verkeerslicht**: 1035 van 1053 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Verkeerslicht**: 77 van 99 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
-- **Bank**: 664 van 670 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Afvalbak**: 1675 van 1678 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Afvalbak**: 75 van 140 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
-- **Fietsenrek**: 361 van 361 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Fietsenrek**: 25 van 47 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
-- **Brandkraan**: 87 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Brievenbus**: 86 van 89 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Zebrapad / oversteek**: 1074 van 1121 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Haaientanden (voorrang)**: 282 van 290 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Haaientanden (voorrang)**: 76 van 144 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
-- **Stopstreep**: 474 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Wegpijl**: 1484 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Verkeersbord**: 11205 van 11329 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen. Let op: alleen de 30- en voorrangsborden van het straatdetail; de overige borden (roadsignrules) zijn niet meegeteld.
-- **Verkeersbord**: 475 van 914 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
-- **Camera**: 272 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Parkeerautomaat**: 69 van 70 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
-- **Parkeerautomaat**: 64 van 91 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
-- **Reclame / winkelbord**: 9101 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Putdeksel**: 1572 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Straatkolk**: 1859 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Verkeerskegel / afzetting**: 1330 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
-- **Verdeelkast**: 1552 van 1557 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Lantaarnpaal**: 15334 van 15613 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen. Let op: het spel zet geen regellantaarns (GAME_OPTS lamps: false); alleen gemapte lantaarns tellen.
+- **Paal / nutspaal**: 3491 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Verkeerslicht**: 1281 van 1312 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Verkeerslicht**: 92 van 132 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
+- **Bank**: 915 van 922 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Afvalbak**: 2373 van 2380 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Fietsenrek**: 406 van 406 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Brandkraan**: 161 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Brievenbus**: 212 van 221 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Zebrapad / oversteek**: 1367 van 1436 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Haaientanden (voorrang)**: 423 van 444 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Stopstreep**: 593 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Wegpijl**: 1802 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Verkeersbord**: 14854 van 15025 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen. Let op: alleen de 30- en voorrangsborden van het straatdetail; de overige borden (roadsignrules) zijn niet meegeteld.
+- **Camera**: 326 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Parkeerautomaat**: 80 van 81 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
+- **Parkeerautomaat**: 94 van 180 spelobjecten liggen waar Mapillary wel kijkt maar niets ziet (verdacht: te veel of verschoven).
+- **Reclame / winkelbord**: 10893 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Putdeksel**: 2132 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Straatkolk**: 2323 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Verkeerskegel / afzetting**: 1900 echte objecten, maar de tegels hebben er geen categorie voor. Voorstel: een plaatsregel of een kaartlaag uit deze data (alleen bij een nieuw spelonderdeel dat het nodig heeft).
+- **Verdeelkast**: 2096 van 2101 echte objecten ontbreken in het spel (minder dan 40% dekking). Voorstel: bijplaatsen vanuit de Mapillary-posities (mapillary_borden.mjs-patroon) of de regel verfijnen.
 
 Mapillary-klassen zonder indeling hier (kandidaten voor een nieuwe klasse): object--traffic-sign--back (6079), object--traffic-sign--direction-back (1952), marking--discrete--other-marking (1566), object--support--traffic-sign-frame (1422), object--sign--back (391), marking--discrete--symbol--bicycle (349), object--sign--information (214), marking--discrete--text--other (189), object--traffic-sign--temporary-front (53), object--water-valve (51), marking--discrete--text (51), marking--discrete--text--bus (37).
 

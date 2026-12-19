@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient, readToken, tileBbox, mapFeaturesIn, mask } from '../lib/mapillary_api.mjs';
 import { wgsToRd, rdToWgs } from '../../game/js/rdnew.js';
-import { KLASSEN, OBJECT_VALUES, BRON, parseFeature, vergelijk, kaartje, pctTekst, esc, rijenNaarObjecten } from './lib/mapillary_objecten_lib.mjs';
+import { KLASSEN, OBJECT_VALUES, BRON, parseFeature, vergelijk, kaartje, pctTekst, esc, rijenNaarObjecten, somKlassen } from './lib/mapillary_objecten_lib.mjs';
 import { GEBIEDEN, PROVINCIE } from './lib/gebieden.mjs';
 import { pagina, feedback } from './lib/qa_html.mjs';
 
@@ -147,6 +147,7 @@ async function main() {
   if (arg('gebied') === 'provincie') gebieden = [['provincie', { nl: 'Provincie Groningen', bbox: PROVINCIE, soort: 'provincie' }]];
   else gebieden = kiesGebieden(arg('gebied', droog ? 'testwijk' : 'paddepoel,binnenstad'), tabel);
   let client = null;
+  if (arg('gebied') === 'provincie') gebieden = [];
   if (!droog) {
     const token = readToken();
     if (!token) console.error('Geen Mapillary-token gevonden: alleen vakken uit de cache werken.');
@@ -174,6 +175,7 @@ async function main() {
     fs.writeFileSync(f, JSON.stringify(keep));
     console.log(`${naam}: echt ${r.totaalReal}, spel ${r.totaalGame}` + (client ? `, verzoeken ${client.requests}` : ''));
   }
+  if (arg('gebied') === 'provincie') await provincie({ uit, cache, wereld, client, laadSpelobjecten, jaren, klassen });
   // rapport uit alle resultaten in de map
   const alle = fs.readdirSync(uit).filter((n) => /^gebied-.*\.json$/.test(n)).sort().map((n) => JSON.parse(fs.readFileSync(path.join(uit, n), 'utf8')));
   for (const g of alle) { g._real = (g._punten?.real || []).map((p) => ({ rx: p[0], ry: p[1], klas: p[2] })); g._spel = (g._punten?.spel || []).map((p) => ({ x: p[0], y: p[1], kind: p[2] })); }
@@ -186,6 +188,37 @@ async function main() {
   }
   console.log('rapport: ' + path.join(uit, 'rapport.html'));
 }
+// De provincie als steekproef: in elk blok van 0,05 x 0,05 graad (circa 3,3 x 5,5 km) het middelste vak van 0,01 graad (hervatbaar: een blok met een
+// resultaat wordt overgeslagen); eind: gebied-provincie.json met de sommen. Zuinig met de limieten: 264 vakken in plaats van circa 6600. --blok=<graden> kiest een andere maaswijdte.
+async function provincie({ uit, cache, wereld, client, laadSpelobjecten, jaren, klassen }) {
+  const dir = path.join(uit, 'prov');
+  fs.mkdirSync(dir, { recursive: true });
+  const [w0, s0, e0, n0] = PROVINCIE;
+  let k = 0, over = 0;
+  const stap = Number(arg('blok', 0.05));
+  for (let s = s0; s < n0 - 1e-9; s += stap) for (let w = w0; w < e0 - 1e-9; w += stap) {
+    const m = (stap - 0.01) / 2, bb = [+(w + m).toFixed(3), +(s + m).toFixed(3), +(w + m + 0.01).toFixed(3), +(s + m + 0.01).toFixed(3)];
+    const f = path.join(dir, 'blok-' + bb[0] + '_' + bb[1] + '.json');
+    if (fs.existsSync(f)) { over++; continue; }
+    const [x0, y0] = wgsToRd(bb[1], bb[0]), [x1, y1] = wgsToRd(bb[3], bb[2]);
+    const sp = await laadSpelobjecten(wereld, [Math.min(x0, x1) - 60, Math.min(y0, y1) - 60, Math.max(x0, x1) + 60, Math.max(y0, y1) + 60], { regels: !flag('zonder-regels') });
+    let r;
+    if (!sp.tegels) r = { leeg: true, bbox: bb, perKlas: {}, totaalReal: 0, totaalGame: 0 }; // buiten de wereld: niets ophalen
+    else {
+      const features = await haalFeatures({ bbox: bb, cache, client, ververs: false });
+      r = meetGebied({ naam: 'blok', def: { nl: 'blok', bbox: bb, soort: 'provincie' }, features, spel: sp.objs, jaren, klassen });
+      delete r._real;
+    }
+    fs.writeFileSync(f, JSON.stringify(r));
+    if (++k % 10 === 0) console.log('provincie: ' + k + ' blokken gedaan' + (client ? ', verzoeken ' + client.requests : ''));
+  }
+  const blokken = fs.readdirSync(dir).filter((n) => /^blok-/.test(n)).map((n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'))).filter((b) => !b.leeg);
+  const perKlas = somKlassen(blokken);
+  const tot = (k) => blokken.reduce((a, b) => a + (b[k] || 0), 0);
+  fs.writeFileSync(path.join(uit, 'gebied-provincie.json'), JSON.stringify({ naam: 'provincie', nl: 'Provincie Groningen (steekproef: ' + blokken.length + ' vakken van 0,01 graad)', soort: 'provincie', bbox: PROVINCIE, perKlas, onbekend: tot('onbekend'), totaalReal: tot('totaalReal'), totaalGame: tot('totaalGame'), onbekendeKlassen: [], _punten: { real: [], spel: [] } }));
+  console.log('provincie: ' + blokken.length + ' blokken met wereld, ' + over + ' overgeslagen');
+}
+
 // alleen de punten rond de afwijkingen (voor de kaartjes), klein gehouden
 function afwijkingsPunten(r) {
   const a = [];

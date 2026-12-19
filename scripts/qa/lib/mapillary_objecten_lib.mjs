@@ -102,6 +102,8 @@ export function rijenNaarObjecten(rows, worldToRd) {
 }
 
 // ---------------------------------------------------------------- vergelijking
+// foutverdeling in vakjes van 0,5 m tot 6 m (12 vakjes), zodat gebieden samengevoegd kunnen worden
+const histogram = (fouten) => { const h = new Array(12).fill(0); for (const d of fouten) h[Math.min(11, Math.floor(d / 0.5))]++; return h; };
 const mediaan = (a) => { if (!a.length) return null; const s = a.slice().sort((p, q) => p - q), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const pct = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]; };
 const rond = (v, n = 1) => (v === null || v === undefined ? null : Math.round(v * 10 ** n) / 10 ** n);
@@ -143,6 +145,7 @@ export function vergelijk(real, game, { straal = STRAAL, waarneembaar = WAARNEEM
       precisieWaarneembaar: meetbaar && waar ? rond(waarOk / waar, 3) : null,
       waarneembaar: waar,
       mediaanFout: rond(mediaan(fouten), 2), p90Fout: rond(pct(fouten, 90), 2),
+      nGedekt: gedekt.length, nOk: ok, nWaar: waar, nWaarOk: waarOk, foutHist: histogram(fouten),
       afwijkingen: ver(gemist).slice(0, topN).concat(ver(extra).slice(0, topN)),
       nGemist: gemist.length, nExtra: extra.length,
     };
@@ -170,3 +173,23 @@ export function kaartje({ cx, cy, half = 40, real = [], game = [], maat = 180 })
 // WGS84 voor een kaartcoordinaat in de tekst (alleen weergave)
 export const rdTekst = (x, y) => `RD ${Math.round(x)}, ${Math.round(y)}`;
 export { esc, mediaan };
+
+// Gebieden samentellen (de provincie in blokken): sommen van de tellers; mediaan en P90 uit de foutverdeling (vakjes van 0,5 m)
+export function somKlassen(lijst) {
+  const uit = {};
+  for (const g of lijst) for (const [id, c] of Object.entries(g.perKlas)) {
+    const t = uit[id] || (uit[id] = { nl: c.nl, noot: c.noot, geenBron: c.geenBron, meetbaar: c.meetbaar, echt: 0, spel: 0, nGedekt: 0, nOk: 0, nWaar: 0, nWaarOk: 0, nGemist: 0, nExtra: 0, foutHist: new Array(12).fill(0), afwijkingen: [] });
+    for (const k of ['echt', 'spel', 'nGedekt', 'nOk', 'nWaar', 'nWaarOk', 'nGemist', 'nExtra']) t[k] += c[k];
+    c.foutHist.forEach((v, i) => { t.foutHist[i] += v; });
+    t.afwijkingen.push(...c.afwijkingen);
+  }
+  for (const t of Object.values(uit)) {
+    t.dekking = t.meetbaar && t.echt ? rond(t.nGedekt / t.echt, 3) : null;
+    t.precisie = t.meetbaar && t.spel ? rond(t.nOk / t.spel, 3) : null;
+    t.precisieWaarneembaar = t.meetbaar && t.nWaar ? rond(t.nWaarOk / t.nWaar, 3) : null;
+    const tot = t.foutHist.reduce((a, b) => a + b, 0), kwant = (q) => { if (!tot) return null; let a = 0; for (let i = 0; i < 12; i++) { a += t.foutHist[i]; if (a >= q * tot) return (i + 0.5) * 0.5; } return 6; };
+    t.mediaanFout = kwant(0.5); t.p90Fout = kwant(0.9);
+    t.afwijkingen = t.afwijkingen.sort((a, b) => (b.afstand === null ? 99 : b.afstand) - (a.afstand === null ? 99 : a.afstand) || a.x - b.x || a.y - b.y).slice(0, 12);
+  }
+  return uit;
+}

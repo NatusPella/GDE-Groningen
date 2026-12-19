@@ -142,17 +142,19 @@ export function vergelijkPunt(mlyImg, spelImg) {
   const m = metrieken(naarRaster(mlyImg)), s = metrieken(naarRaster(spelImg));
   return { m, s, ...vergelijkMetrieken(m, s), tekst: beschrijfAfwijking(m, s) };
 }
+// Nulmeting (19-12, 304 echte Mapillary-beelden uit de steekproef): twee willekeurige beelden scoren gemiddeld 0,43, hetzelfde beeld 1,0.
+export const NULMETING = 0.43;
 export function maakPariteitRapport(rijen, { titel = 'Mapillary-pariteit: beeld voor beeld (19-12)', slechtste = 40 } = {}) {
   const cats = perCategorie(rijen);
   const gem = rijen.length ? Math.round((rijen.reduce((s, r) => s + r.score, 0) / rijen.length) * 1000) / 1000 : null;
   const slecht = rijen.slice().sort((a, b) => a.score - b.score || a.id.localeCompare(b.id)).slice(0, slechtste);
   let md = `# ${titel}\n\nBron: ${BRON}. Per punt staat het spel op dezelfde plek en in dezelfde richting als een Mapillary-beeld (dag, helder). Goedkope metrieken (kleurpalet in Lab, bovenrand, helderheidsritme, weg, aandelen groen/grijs/rood-bruin): score 0 (anders) tot 1 (gelijk). Geen foto's in dit rapport.\n\n`;
-  md += `Punten vergeleken: ${rijen.length}. Gemiddelde score: ${gem}.\n\n## Per categorie\n\n| Categorie | n | Score | Palet | Bovenrand | Ritme | Weg | Aandelen |\n|---|---:|---:|---:|---:|---:|---:|---:|\n`;
+  md += `Punten vergeleken: ${rijen.length}. Gemiddelde score: ${gem}. Ter vergelijking: twee willekeurige Mapillary-beelden scoren gemiddeld ${NULMETING} (nulmeting op 304 echte beelden), hetzelfde beeld 1. Een spelbeeld rond die waarde lijkt niet op de plek.\n\n## Per categorie\n\n| Categorie | n | Score | Palet | Bovenrand | Ritme | Weg | Aandelen |\n|---|---:|---:|---:|---:|---:|---:|---:|\n`;
   for (const c of cats) md += `| ${c.cat} | ${c.n} | ${c.score} | ${c.delen.palet} | ${c.delen.skyline} | ${c.delen.ritme} | ${c.delen.weg} | ${c.delen.aandelen} |\n`;
   md += `\n## De ${slecht.length} slechtste punten\n\n`;
   for (const r of slecht) md += `- **${r.id}** (${r.cat}, score ${r.score}; RD ${Math.round(r.rx)}, ${Math.round(r.ry)}, kijkrichting ${r.kijk} graden): ${r.tekst.join('; ')}\n`;
   md += `\nBeperkingen: de metrieken zien geen gebouwen, bomen of borden; een lage score is een aanwijzing om te kijken (het beoordelingspakket), geen oordeel. Mapillary-beelden hebben zomerlicht en een lens van de maker; de vergelijking gebruikt het midden van het beeld op 16:9.\n`;
-  let b = `<p>Het spel (links in elk schema: oranje) tegenover een Mapillary-beeld (blauw), op dezelfde plek, richting en beeldhoek. Score 0 tot 1. Gemiddeld ${gem}. Het schema toont de bovenrand van de bebouwing en de breedte van de weg onderin.</p>`;
+  let b = `<p>Het spel (links in elk schema: oranje) tegenover een Mapillary-beeld (blauw), op dezelfde plek, richting en beeldhoek. Score 0 tot 1. Gemiddeld ${gem}; twee willekeurige foto's scoren ${NULMETING}. Het schema toont de bovenrand van de bebouwing en de breedte van de weg onderin.</p>`;
   b += `<h2>Per categorie</h2>${feedback('categorieen', 'Scores per categorie')}<table><tr><th>Categorie</th><th>n</th><th>Score</th><th>Palet</th><th>Bovenrand</th><th>Ritme</th><th>Weg</th><th>Aandelen</th></tr>`;
   for (const c of cats) b += `<tr><td>${esc(c.cat)}</td><td>${c.n}</td><td class="${c.score < 0.6 ? 'slecht' : 'goed'}">${c.score}</td><td>${c.delen.palet}</td><td>${c.delen.skyline}</td><td>${c.delen.ritme}</td><td>${c.delen.weg}</td><td>${c.delen.aandelen}</td></tr>`;
   b += `</table><h2>De ${slecht.length} slechtste punten</h2><table><tr><th>Punt</th><th>Schema</th><th>Wat wijkt af</th><th>Feedback</th></tr>`;
