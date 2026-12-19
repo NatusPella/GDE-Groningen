@@ -12,6 +12,17 @@ export const PRIJS_KG = { aardappelen: 0.26, bieten: 0.12, graan: 0.18, gras: 0.
 export const MAX_SCHOM = 0.2;      // de dagprijs blijft binnen twintig procent van de basisprijs
 export const MIN_PRIJS = 0.01;     // nooit gratis of negatief
 export const DAG_UREN = 24;        // een speldag is vierentwintig speluren
+// Seizoensverloop (Farming, altijd zomer): een rustige golf over het boekjaar van 100 speldagen, per gewas een eigen fase (rond de oogst is het aanbod
+// groot en de prijs laag, daarna trekt hij aan). Op dag nul is de golf nul, dus een nieuwe boerderij begint op de basisprijs. Hooguit SEIZOEN_AMP.
+export const SEIZOEN_DAGEN = 100;
+export const SEIZOEN_AMP = 0.03;
+export const SEIZOEN_FASE = { aardappelen: 0.0, bieten: 0.15, graan: 0.3, gras: 0.45, uien: 0.6, fruit: 0.75 };
+export function seizoensFactor(gewasId, dag) {
+  const f = SEIZOEN_FASE[gewasId];
+  if (f === undefined) return 0;
+  const d = Math.max(0, Math.floor(getal(dag)));
+  return SEIZOEN_AMP * (Math.sin(2 * Math.PI * (d / SEIZOEN_DAGEN + f)) - Math.sin(2 * Math.PI * f));
+}
 
 const getal = (x, d = 0) => (Number.isFinite(x) ? x : d);
 
@@ -47,7 +58,7 @@ export function dagprijs(gewasId, dag) {
   if (!(basis > 0)) return 0;
   const d = alsDag(dag);
   if (d === 0) return Math.round(basis * 100) / 100;
-  const prijs = basis * (1 + (ruis(gewasId, d) * 2 - 1) * MAX_SCHOM);
+  const prijs = basis * (1 + (ruis(gewasId, d) * 2 - 1) * MAX_SCHOM * 0.65 + seizoensFactor(gewasId, d));
   return Math.max(MIN_PRIJS, Math.round(prijs * 100) / 100);
 }
 

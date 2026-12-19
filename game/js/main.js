@@ -283,6 +283,7 @@ import { tryQuickWaypoint } from './snelwaypoint.js'; // #836: T zet of wist je 
 import { initAchievementTracker, updateAchievementTracker } from './achievementtracker.js';
 import { initOmverrijden } from './omverrijden.js';
 import { initBoerderij, boerderijTijd, boerderijKlokNul } from './boerderijlive.js';
+import './farmmultiplayerlive.js'; // samen boeren: de maatschap staat in de eigen boerderijopslag
 import { initBezit, dayTick as bezitDagTik, getBezit, getIndexNow as getBezitIndexNow, claimOfKey, sendClaim, setStadionVerliesHaak } from './bezitlive.js';
 import { setBezitDifficultyProvider } from './bezitdifficulty.js';
 // Bezit leest zijn moeilijkheid via difficulty.js: alleen de omzet (incomeFactor, per speler, 0,75 tot 1,25); aankoopprijs en kosten blijven op 1: er is geen prijsoptie (besluit moeilijkheid #1169).

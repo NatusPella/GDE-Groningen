@@ -698,7 +698,7 @@ export function bijbaanGastE(world) {
 // B13 (#1476): bij het erf zegt een gast waar hij wel kan werken (zijn eigen akker). Lui geladen: coopbijbaan blijft zo Node-safe.
 function boerderijErfMelding(world, otherRuns) {
   import('./boerderijlive.js').then((m) => {
-    const tekst = yardText(yardPath({ role: 'guest', hasPlot: m.heeftEigenAkker(), otherRuns }));
+    const tekst = yardText(yardPath({ role: 'guest', hasPlot: m.heeftEigenAkker(), otherRuns, hasSharedField: !!(world.farmSamen && Object.keys(world.farmSamen.velden).length) }));
     if (tekst && world.addMessage) world.addMessage(tekst, 6);
   }).catch(() => { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener('Het loonwerk'), 4); });
 }

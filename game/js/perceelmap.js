@@ -4,7 +4,7 @@ import { getBoerderij } from './boerderijlive.js';
 import { perceelLijst, START_PERCEEL, stand, kaartSoort, kaartOnderschrift, perceelDef } from './percelen.js';
 import { wgsToWorld } from './rdnew.js';
 import { INK, inkA } from './mapstyle.js';
-import { veldStatus, KAART_STIJL, GROEI_STANDEN, watNu, machinePlekken, afnemerPlekken, gastVeldPlekken, STATUS } from './farmstatus.js';
+import { veldStatus, KAART_STIJL, GROEI_STANDEN, watNu, machinePlekken, afnemerPlekken, gastVeldPlekken, samenVeldPlekken, STATUS } from './farmstatus.js';
 import { iconInner } from './icons.js';
 import { getBezit, getIndexNow, ensureIndex } from './bezitlive.js';
 import { bezitVersion } from './bezitmarker.js';
@@ -53,6 +53,8 @@ export function perceelMapSpots() {
   }
   // S13 (#1486): als gast op de boerderij van een medespeler: zijn velden met hun stand (je eigen boerderij heeft daar niets)
   for (const g of gastVeldPlekken()) if (STATUS[g.statusId] && Number.isFinite(g.x) && Number.isFinite(g.y)) out.push({ kind: `perceel-eigen-${g.statusId}`, x: g.x, y: g.y, name: 'Veld van je medespeler', sub: `${STATUS[g.statusId].naam} · samen boeren`, id: `gast-${Math.round(g.x)},${Math.round(g.y)}`, goal: { kind: 'place', name: 'Veld van je medespeler', sub: 'Perceel', x: g.x, y: g.y } });
+  // samen boeren (landlaag.js): de gedeelde velden van de maatschap en van medespelers, met de fase van het veld als kleur, letter en patroon
+  for (const g of samenVeldPlekken()) if (STATUS[g.statusId] && Number.isFinite(g.x) && Number.isFinite(g.y)) out.push({ kind: `perceel-eigen-${g.statusId}`, x: g.x, y: g.y, name: g.naam, sub: g.sub, id: g.id, goal: { kind: 'place', name: g.naam, sub: 'Gedeeld veld', x: g.x, y: g.y } });
   out.push(...bezitKaartSpots(b));   // epic Bezit: de percelen die je in de provincie kocht (op de kaart en de minikaart)
   // #985: je machines in de wereld (trekker, maaidorser, laadmachine) met hun dieselstand
   for (const m of machinePlekken()) out.push({ kind: 'perceel-machine', x: m.x, y: m.y, name: m.naam, sub: `Van jou · diesel ${Math.round(m.diesel * 100)}%${m.diesel <= 0.15 ? ' (bijna leeg)' : ''}`, id: m.uid, goal: { kind: 'place', name: m.naam, sub: 'Machine', x: m.x, y: m.y } });

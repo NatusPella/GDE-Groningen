@@ -17,6 +17,7 @@ import { sfeerStijl, sfeerBandHtml, SFEER_BAND_CSS } from './carrieresfeer.js';
 import { dagKeuze, dagKeuzeTekst } from './boerderijdag.js';
 import { koopVraag, tweedeDruk } from './tweedruk.js';
 import { kaartenBlok, zetUitlegGezien } from './farmcards.js';
+import { partnershipHtml, partnershipClick } from './partnershipui.js'; // samen boeren: de maatschap van je medespelers
 import { boerHandelHtml, boerHandelKlik } from './loopbaanhandelboerui.js'; // #1380: opslag aanbieden aan een medespeler
 import { getBezit } from './bezitlive.js';
 import { frameView, frameHtml } from './bezitframe.js';
@@ -347,7 +348,7 @@ function erf(b, geld) {
   }).join('');
   return `<div class="pm-pane-top"><span class="m-eb">Boerderij De Zonnehoek</span><h2 class="m-h2 td-h2">${icoon('erf', 'pa-ico big')}Erf</h2></div>` + bedrijfRegel(bd) +
     `<p class="mut">Je thuis is ${esc(PC.erfDef(bd.thuis).naam)}.</p>${meerHtml('Een erf heeft een huis, een schuur, soms silo\'s en plekken voor machines. De Zonnehoek blijft altijd van jou; de oogst uit de werkschuur kun je op je thuis bewaren.', 'Uitleg erf')}` +
-    `<div class="bd-live" data-fp-start="gebouw:schuur" aria-hidden="true"></div>${rijen}` + hofwinkelBlok() + kuddeBlok() + handelBlok(bd) +
+    `<div class="bd-live" data-fp-start="gebouw:schuur" aria-hidden="true"></div>${rijen}` + hofwinkelBlok() + kuddeBlok() + handelBlok(bd) + maatschapBlok() +
     '<p class="bd-melding" aria-live="polite">' + esc(melding) + '</p>';
 }
 
@@ -387,6 +388,7 @@ function bank(b, geld) {
 
 let wereld = null;
 // Handel met medespelers (#1380): zonder sessie of medespelers leeg; elke speler handelt met zijn eigen erven.
+const maatschapBlok = () => { try { return partnershipHtml(wereld); } catch (e) { return ''; } };
 const handelBlok = (bd) => { try { return boerHandelHtml(wereld, bd); } catch (e) { return ''; } };
 function detail(b, geld) {
   if (gekozen === 'velden') {
@@ -534,7 +536,9 @@ export function renderBoerderijPanel(el, world, sluit = null) {
       const mc = e.target.closest('[data-mc]');
       const vd = e.target.closest('[data-vd]');
       const bh = e.target.closest('[data-bh]');
-      if (bh && !bh.disabled) { const r = boerHandelKlik(cur, bh.dataset, getBedrijf()); melding = r.text || ''; opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); return; }
+      const ms = e.target.closest('[data-ms]');
+      if (ms && !ms.disabled) { const r = partnershipClick(cur, ms.dataset); melding = r.text || ''; opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); }
+      else if (bh && !bh.disabled) { const r = boerHandelKlik(cur, bh.dataset, getBedrijf()); melding = r.text || ''; opnieuw(); const nu = el.querySelector(`[data-bd="${gekozen}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); return; }
       if (vd) { veldenActie(cur, vd.dataset); opnieuw(); const nu = el.querySelector(`[data-vd="${vd.dataset.vd}"][data-id="${vd.dataset.id}"]`) || el.querySelector(`[data-vd="${vd.dataset.vd}"]`); if (nu && nu.focus) nu.focus({ preventScroll: true }); }
       else if (mc && !tweedeDrukStap(mc.dataset)) {
         const mcSel = `[data-mc="${mc.dataset.mc}"]${mc.dataset.id ? `[data-id="${mc.dataset.id}"]` : mc.dataset.type ? `[data-type="${mc.dataset.type}"]` : ''}`;

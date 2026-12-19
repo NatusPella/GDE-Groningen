@@ -151,6 +151,12 @@
    "coopduelvoertuig.js"
   ]
  },
+ "farm": {
+  "bewaking": "handler",
+  "stuurt": [
+   "farmmultiplayer.js"
+  ]
+ },
  "figuur": {
   "bewaking": "host",
   "stuurt": [
