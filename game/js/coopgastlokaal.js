@@ -4,7 +4,8 @@ import { hoofdspeler } from './players.js';
 // en spullen (winkels voor spullen voor jezelf, de muurkroket, horeca) en een paar losse activiteiten (hengelen, boeren, pannenkoeken
 // bakken, de beiaard; GAST_ACTIVITEITEN in coopgast.js, #429; docs/COOP-GAST.md). Wat hier niet door E wordt opgepakt, gaat als
 // "gebruik" naar de host: in- of uitstappen als bijrijder.
-import { tryShopInteract } from './shops.js';
+import { tryShopInteract, PAINTS } from './shops.js';
+import { guestPaintKey } from './guestpaint.js'; // #1560: de kleurkeuze van een gast in de werkplaats
 import { tryMachineInteract } from './snackautomaat.js';
 import { tryHorecaInteract } from './horeca.js';
 import { gastGebruik, gastBus, gastTrein, gastZit, gastOppak, gastOverspuit, gastTreinToetsen } from './coopnet.js';
@@ -166,7 +167,13 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   // paneeltoetsen en dan hoort hij bij het paneel, niet bij instappen
   const mag = (id, uitz = false) => gastRouteVoorWereld(world, id, uitz); // de tabel van gastinteractie.js: een gast in een voertuig van de gastheer neemt geen startroute (p.inVehicle is bij een gast nooit gezet)
   if (mag('paneel') && gastPaneel(world, input)) { input.consume('e'); input.consume('f'); input.consume(' '); return true; }
-  if (input.wasPressed('r') && guestGarageAt(world)) { input.consume('r'); gastOverspuit(world); return true; } // G45: overspuiten in de werkplaats van een garage (de host beslist)
+  if (input.wasPressed('r') && guestGarageAt(world)) { // G45: overspuiten in de werkplaats van een garage; #1560: Shift+R kiest de kleur, R spuit hem (guestpaint.js)
+    input.consume('r');
+    const k = guestPaintKey(world, PAINTS, !!(input.isDown && input.isDown('shift')));
+    if (k.tekst && world.addMessage) world.addMessage(k.tekst, 3);
+    if (k.spray) gastOverspuit(world, k.kleur);
+    return true;
+  }
   if (!e) { tryShopInteract(world); return false; } // R: lak en tuning (een melding)
   if (mag('opstaan') && gastZitKeuze(world, true)) { input.consume('e'); input.consume('f'); return gastZit(world, 'op'); } // wie zit, staat op met E: de gastheer laat hem opstaan (#1400)
   // in een voertuig van de gastheer is E uitstappen: geen winkel, horeca, activiteit, uitkijkpunt of bankje bij de stoeprand waar het voertuig

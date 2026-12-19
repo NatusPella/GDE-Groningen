@@ -19,7 +19,7 @@ import { hoofdspeler } from './spelersregister.js';
 // De J/N-uitnodiging en de meldingen van een wedstrijd zijn er al (#443): de arena gebruikt ze opnieuw in plaats van een
 // eigen bericht (PROTO en CODEC_VERSION blijven 2).
 import { maakUitnodiging, antwoord, tikUitnodiging, jaSlots, uitEvent, verzoekBlok, verbondenGasten, registreerWedstrijd, zetWedGastHaken, WED_TEKST } from './multiplayerwedstrijd.js';
-import { noteMoney } from './finance.js';
+import { earnMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 
 const nuVan = (w) => (Number.isFinite(w.time) ? w.time : 0);
 const isHost = (w) => w.coopRole === 'host' && !!w.coopPvp;
@@ -411,7 +411,7 @@ function arenaBeloon(world, ar, bel = arenaBeloningPerTeam(ar)) {
   world.pvpArenaBetaald = ar;
   if (!world.coopRole) return 0; // buiten Samen spelen bestaat de arena niet
   const eigen = arenaBeloning(ar, 0);
-  if (eigen) { world.money = (world.money || 0) + bel[eigen.team].geld; noteMoney('Overig inkomsten'); }
+  if (eigen) earnMoney(world, bel[eigen.team].geld, 'pvp', { guestSave: false }); // #1653: de schrijfpoort (wallet.js)
   let n = 0;
   if (world.coopDeel) for (const b of bel) {
     const slots = ar.deeln.filter((d) => d.slot > 0 && d.team === b.team).map((d) => d.slot);

@@ -72,7 +72,7 @@ ok(kickFactor(99) === 1.25 && kickFactor(0) === 0.7, 'grenzen');
   ok(hitFromNet({ x: 1, y: 2, z: 'a', soort: 'doel' }) === null && hitFromNet({ x: 1, y: 2, z: 1, soort: '<b>' }) === null && hitFromNet(null) === null, 'een onzinbericht tekent niets');
   ok(hitNetDue(undefined, 5) && !hitNetDue(5, 5 + HIT_NET_GAP / 2) && hitNetDue(5, 5 + HIT_NET_GAP) && hitNetDue(9, 1), 'hooguit eens per HIT_NET_GAP s per gast (een nieuwe sessie met een lagere klok mag meteen)');
   const net = readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  ok(/case 'raak':/.test(net) && /world\.coopRaak = \(slot/.test(net) && /world\.coopRaak = null/.test(net), 'coopnet stuurt raak naar de schutter, de gast tekent hem en het einde van de sessie ruimt de haak op');
+  ok(/'raak': \(world, body, van, n\) =>/.test(net) && /world\.coopRaak = \(slot/.test(net) && /world\.coopRaak = null/.test(net), 'coopnet stuurt raak naar de schutter, de gast tekent hem en het einde van de sessie ruimt de haak op');
 }
 console.log(`combatfeel_test: ${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

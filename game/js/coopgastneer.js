@@ -17,7 +17,7 @@
 import { deathFine, bustFineIn, NEER_MELDING } from './economy.js';
 import { missionFailFine } from './missioncheckpoint.js';
 import { scaleFine } from './difficulty.js';
-import { noteMoney } from './finance.js';
+import { chargeMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { devWarn } from './devwarn.js';
 import { pasGepaktToe } from './gepaktinzet.js'; // #1597: de buit en de bekendheid van de gast zelf
 
@@ -147,7 +147,7 @@ export function gastOpgestaan(world, body) {
   const inMissie = !!(body && body.m);
   const boete = missionFailFine(Math.floor(scaleFine(deathFine(sterren, world.money || 0, null))), inMissie);
   world.coopNeer = null; world.health = 100; world.armor = 0;
-  if (boete > 0) { noteMoney(sterren > 0 ? 'Boetes' : 'Ziekenhuis'); world.money = Math.max(0, (world.money || 0) - boete); }
+  if (boete > 0) chargeMoney(world, boete, sterren > 0 ? 'fine' : 'hospital'); // #1653: de schrijfpoort (wallet.js)
   if (world.addMessage) world.addMessage(boete > 0 ? (sterren > 0 ? NEER_TEKST.boete : NEER_TEKST.rekening)(boete) : inMissie ? NEER_TEKST.missie : NEER_TEKST.op, 4);
   return boete;
 }
@@ -158,7 +158,7 @@ export function gastGepaktBoete(world, body) {
   const sterren = Math.max(1, Math.min(5, (body && body.wanted) | 0));
   const inMissie = !!(body && body.m);
   const boete = missionFailFine(Math.floor(scaleFine(bustFineIn(sterren, world.money || 0, null))), inMissie);
-  if (boete > 0) { noteMoney('Boetes'); world.money = Math.max(0, (world.money || 0) - boete); }
+  if (boete > 0) chargeMoney(world, boete, 'fine');
   if (world.addMessage) world.addMessage(boete > 0 ? GEPAKT_TEKST.boete(boete) : GEPAKT_TEKST.missie, 5);
   // #1597: net als bij wie het spel opende gaat de verse buit van de gast zelf in beslag en staat hij een tijd bekend bij de politie (per speler,
   // in zijn eigen wereldstand; tijdens een missie kost het niets). Een gast die geen buit had, merkt alleen de bekendheid.

@@ -6,7 +6,7 @@
 import { crewBeginRonde, crewInzet, crewBoek, crewEindeRonde } from './loopbaansamennet.js';
 import { isOpgeheven } from './loopbaansamen.js';
 import { maakBoekhouding } from './coopbeloning.js';
-import { noteMoney } from './finance.js';
+import { earnMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 
 export const OOGSTWEDSTRIJD_PRIJZEN = [0, 60, 35, 20, 10];   // euro per plek (index = plek): nieuw geld in de eigen portemonnee van wie meedeed, zoals PRIJZEN bij de kartrace
 export const OOGSTWEDSTRIJD_MIN_KG = 1;                      // wie niets binnenhaalde deed niet mee
@@ -69,9 +69,7 @@ function boekPrijs(w, resultaat, mijnSlot, id, sleutel, naam) {
   if (!w || !rij || !(rij.prijs > 0) || typeof id !== 'string' || !id) return 0;
   const boek = w.coopBoek || (w.coopBoek = maakBoekhouding());
   if (!boek.claim(`${sleutel}:${id}`.slice(0, 48))) return 0;
-  noteMoney('Wedstrijden');
-  w.money = (w.money || 0) + rij.prijs;
-  if (w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + rij.prijs;
+  earnMoney(w, rij.prijs, 'race'); // #1653: de schrijfpoort; bij een gast ook in world.coopVerdiend
   if (typeof w.addMessage === 'function') w.addMessage(`Plek ${rij.plek} in ${naam}: €${rij.prijs}.`, 4);
   return rij.prijs;
 }

@@ -3,6 +3,7 @@
 // een geblokkeerde speler telt niet. Pure en mock-test, geen Electron; het afspelen zelf (radio.js, audio) is niet in beeld bekeken.
 //   node scripts/radiogroup_test.mjs
 import assert from 'node:assert/strict';
+import { staatInGastlijst } from './coop/gastlijst.mjs';
 import fs from 'node:fs';
 import { createLink } from '../game/js/net/memtransport.js';
 import * as R from '../game/js/radiogroup.js';
@@ -171,11 +172,11 @@ t('de haken: radio.js en main.js kennen de groep, het net kent het bericht', () 
   const lees = (f) => fs.readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8');
   assert.match(lees('radio.js'), /setRadioGroup/); assert.match(lees('radio.js'), /groep: true/);
   assert.match(lees('main.js'), /setRadioGroup\(\{ bron/);
-  assert.match(lees('coopnet.js'), /case 'zender'/);
+  assert.match(lees('coopnet.js'), /'zender': \(world, body, van, n\) =>/);
   // F4j (testbank samenradio): de gamelus van een gast stopte vóór updateRadio, dus N, Shift+N, Alt+N, het wiel en het volgen van de
   // bestuurder deden bij een gast niets. De gasttak roept de radio nu zelf aan.
-  const gastTak = lees('main.js').split('\n').find((l) => l.includes("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal"));
-  assert.ok(gastTak && /updateRadio\(dt, world\)/.test(gastTak), 'de gasttak van main.js draait de radio');
+  // #1652: de gasttak is het systeemregister (framesystems.js); main.js koppelt de radio
+  assert.ok(staatInGastlijst('updateRadio') && /bindSystem\('gameplay', 'updateRadio', \(w, dt\) => updateRadio\(dt, w\)\)/.test(lees('main.js')), 'de gasttak van main.js draait de radio');
   // een gast in de auto van de gastheer heeft zelf geen inVehicle: zonder coopInVoertuig wisselde zijn N toch de zender
   assert.match(lees('radio.js'), /radioPassenger\(world, \(p && p\.inVehicle\) \|\| !!\(world && world\.coopInVoertuig\)\)/);
   // de zender van de bestuurder (groep) komt wel door de poort van de meerijder; zonder dit volgde een meerijder nooit

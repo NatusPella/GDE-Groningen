@@ -4,6 +4,7 @@
 // De punten met een scherm of een echte Electron-sessie (camera omhoog/omlaag) verwijzen naar de testbankstap die
 // ze dekt; alles wat puur is, wordt hier echt doorgerekend.
 import './node3d.mjs';
+import { staatInGastlijst } from './coop/gastlijst.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as I from '../game/js/net/interp.js';
@@ -197,12 +198,10 @@ punt('de opening: elke rol één keer, geen dubbel persoon die gek meedoet', () 
 
 punt('safehouse en garage zijn er ook bij de gast', () => {
   const main = lees('../game/js/main.js');
-  assert.match(main, /updateGarages\(dt, world, true\)/, 'de gast bouwt de garages');
-  const start = main.indexOf('updateGastLokaal(world, dt)');
-  assert.ok(start > 0, 'de gast-tak van updateGameplay staat er');
-  const gat = main.slice(start, start + 1200);
-  assert.match(gat, /updateHomeExterior/, 'het safehouse in de gast-tak van updateGameplay');
-  assert.match(gat, /updateGarages/, 'en de garages ook');
+  // #1652: de gast-tak van updateGameplay is het systeemregister (framesystems.js); main.js koppelt de systemen
+  assert.match(main, /bindSystem\('gameplay', 'updateGarages', \(w, dt\) => updateGarages\(dt, w, true\)\)/, 'de gast bouwt de garages');
+  assert.ok(staatInGastlijst('updateHomeExterior'), 'het safehouse in de gast-tak van updateGameplay');
+  assert.ok(staatInGastlijst('updateGarages'), 'en de garages ook');
 });
 
 punt('de garagemarker bij de spuitdienst van een opdracht', () => {

@@ -55,8 +55,8 @@
       "notitie": "De bijbaankit zet en leest de blokkade voor de volgende minigame."
     },
     "money": {
-      "eigenaar": "game/js/economy.js",
-      "notitie": "economy.js kent de prijzen en boetes; het saldo hoort daar achter één API."
+      "eigenaar": "game/js/wallet.js",
+      "notitie": "#1653: wallet.js is de enige schrijfpoort (earnMoney, spendMoney, chargeMoney, setMoney met een redencode); economy.js kent de prijzen en boetes en betaalt via de poort."
     },
     "particles": {
       "eigenaar": "game/js/main.js",
@@ -800,20 +800,6 @@
     },
     {
       "veld": "money",
-      "bestand": "game/js/coopbus.js",
-      "max": 1,
-      "reden": "past het saldo aan buiten economy.js om",
-      "issue": "#498"
-    },
-    {
-      "veld": "money",
-      "bestand": "game/js/coopnet.js",
-      "max": 5,
-      "reden": "past het saldo aan buiten economy.js om; G11 (#1460): de gast boekt zelf het open akkerloon als wie het spel opende wegvalt (boerOpenZelf); G14 (#1460): de gast boekt zijn eigen flitsboete en omverrijgeld (berichten flits en omver, #429)",
-      "issue": "#498"
-    },
-    {
-      "veld": "money",
       "bestand": "game/js/flitspaal.js",
       "max": 1,
       "reden": "past het saldo aan buiten economy.js om",
@@ -838,13 +824,6 @@
       "bestand": "game/js/missions.js",
       "max": 4,
       "reden": "past het saldo aan buiten economy.js om; de vierde is de uitbetaling per speler bij de museumkraak (#438)",
-      "issue": "#498"
-    },
-    {
-      "veld": "money",
-      "bestand": "game/js/multiplayerpvpwereld.js",
-      "max": 1,
-      "reden": "past het saldo aan buiten economy.js om",
       "issue": "#498"
     },
     {
@@ -1874,13 +1853,6 @@
       "bestand": "game/js/coopgastneer.js",
       "max": 4,
       "reden": "de gast loopt schade van de host af tot 0 en staat met volle gezondheid weer op (ook de terugval na 10 s)",
-      "issue": "#1486"
-    },
-    {
-      "veld": "money",
-      "bestand": "game/js/coopgastneer.js",
-      "max": 2,
-      "reden": "past het saldo aan buiten economy.js om: de boete bij neergaan met sterren in het eigen spel van de gast (deathFine, S1) en de boete als de politie hem pakt (gastGepaktBoete, G45: uit coopnet.js hierheen, met geen kosten tijdens een missie)",
       "issue": "#1486"
     },
     {

@@ -2,7 +2,7 @@
 // hostwissel van coophostwisselnet.js) over het geheugentransport van scripts/coop/netsessie.mjs, met één speler die het spel opende
 // en twee gasten. De acties: tikken, een bericht van een willekeurige plek met willekeurige velden (ook rommel: NaN, reuzen,
 // lange teksten, verkeerde typen), J of N drukken, een speler die wegvalt, een nieuwe speler, het spel overdragen.
-// De soorten berichten (case '...') en de veldnamen komen uit de bron van coopnet.js: een nieuw bericht doet dus vanzelf mee.
+// De soorten berichten (de sleutels van EVENT_HANDLERS, #1653) en de veldnamen komen uit de bron van coopnet.js: een nieuw bericht doet dus vanzelf mee.
 // Keuring: geen bericht mag gooien, elke wereld houdt eindige waarden, en na afloop is er precies één speler die het spel host.
 // Niemand is hier bijzonder: elk bericht gaat naar elke wereld, van elke plek (geen host-only).
 import '../../node3d.mjs';
@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import { mulberry } from './fuzzlib.mjs';
 
 const BRON = fs.readFileSync(new URL('../../../game/js/coopnet.js', import.meta.url), 'utf8');
-const deel = BRON.slice(BRON.indexOf('export function handleEvent('));
-export const SOORTEN = [...new Set([...deel.matchAll(/case '([a-zA-Z]+)':/g)].map((m) => m[1]))];
+const deel = BRON.slice(BRON.indexOf('const EVENT_HANDLERS = '));
+export const SOORTEN = [...new Set([...deel.matchAll(/^  '([a-zA-Z]+)': \(world, body, van, n\) =>/gm)].map((m) => m[1]))];
 const VELDEN = [...new Set([...BRON.matchAll(/\b(?:body|b|ev|msg)\.([a-zA-Z]\w{0,14})\b/g)].map((m) => m[1]))].filter((v) => v !== 'k').slice(0, 160);
 const WOORDEN = ['open', 'ja', 'nee', 'start', 'stop', 'weg', 'join', 'bod', 'koop', 'hand', 'handja', 'handnee', 'politie', 'vraag', 'antwoord', 'uitslag', 'kick', 'tammo', 'anita', '', 'x'];
 // rommel die niet in JSON past staat als tekst in de actie en wordt hier weer een waarde

@@ -66,8 +66,8 @@ t('bedrading: kaart, rit en net', () => {
   assert.match(rr, /if \(gast\) \{ reisVerzoek\(world, spot, a\.prijs\); return; \}/, 'de landing van een gast gaat via de host');
   assert.match(rr, /if \(!gast\) \{[^}\n]*world\.money -= a\.prijs;[^}\n]*\}/, 'alleen wie niet als gast reist betaalt bij de landing');
   const cn = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.match(cn, /case 'reis': return .*reisHost\(world, van, body\)/);
-  assert.match(cn, /case 'reisok': return .*reisOk\(world, body\)/);
+  assert.match(cn, /'reis': \(world, body, van, n\) => \{ return .*reisHost\(world, van, body\)/);
+  assert.match(cn, /'reisok': \(world, body, van, n\) => \{ return .*reisOk\(world, body\)/);
   const mv = fs.readFileSync(new URL('../game/js/mapview.js', import.meta.url), 'utf8');
   assert.ok(!mv.includes('een rit verplaatst alleen zijn eigen figuur'), 'de kaart houdt een gast niet meer tegen');
 });

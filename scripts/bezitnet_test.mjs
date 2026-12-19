@@ -3,6 +3,7 @@
 //   node scripts/bezitnet_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { staatInGastlijst } from './coop/gastlijst.mjs';
 import * as N from '../game/js/bezitnet.js';
 import * as L from '../game/js/bezitlive.js';
 import * as BL from '../game/js/boerderijlive.js';
@@ -114,7 +115,7 @@ t('berichten blijven klein: een sync van 150 ID\'s past ruim in MAX_JSON (2048)'
 });
 t('coopnet.js: de sleutel bezit is aangesloten en een vertrek ruimt claims op (broncontrole)', () => {
   const src = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("case 'bezit': return bezitEvent(world, body, van);") && src.includes('bezitLeave(world, slot)'));
+  assert.ok(src.includes("'bezit': (world, body, van, n) => { return bezitEvent(world, body, van); }") && src.includes('bezitLeave(world, slot)'));
 });
 
 // ---- de dagtik: per speler, niet dubbel bij een hostwissel, niet bij een gast ----
@@ -138,11 +139,13 @@ t('dagtik: dezelfde dag telt een keer, een stap terug (hostwissel) telt niet dub
 });
 t('dagtik: een gast draait hem niet (main.js: het gastpad komt eerder terug; broncontrole)', () => {
   const src = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-  const guest = src.indexOf("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal");
+  // #1652: het gastpad is het systeemregister (framesystems.js) en keert daarna terug
+  const guest = src.indexOf("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { runLoop('gameplay', 'guest'");
   const tick = src.indexOf('bezitDagTik(world)');
   assert.ok(guest > 0 && tick > guest, 'het gastpad staat vóór de dagtik');
   const guestLine = src.slice(guest, src.indexOf('\n', guest));
   assert.ok(!guestLine.includes('bezitDagTik') && guestLine.includes('return; }'), 'het gastpad keert terug zonder de dagtik');
+  assert.ok(!staatInGastlijst('bezitDagTik'), 'de dagtik staat niet in de gastlijst');
 });
 
 // ---- meewerken in een snackwagen: { k: 'bezit', a: 'snack-work', spot, hours, to } (gast -> host -> eigenaar) ----

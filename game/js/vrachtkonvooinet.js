@@ -9,7 +9,7 @@
 // Messages (a): nodig (owner to a player: join my convoy?), antwoord (yes or no), welkom (owner to a member, with the member list), leden (the list to
 // all members), weg (a member leaves), stop (the convoy ends), hand (a trailer offered to a player), handja (accepted), handnee (refused).
 // scripts/coop/vrachtkonvooi_test.mjs.
-import { noteMoney } from './finance.js';
+import { earnMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { jnAntwoord } from './jnvraag.js';
 import { sessionTransport } from './bezitnet.js';
 import * as K from './vrachtkonvooi.js';
@@ -215,7 +215,7 @@ function handle(w, b) {
       if (!g || g.to !== from || g.orderId !== b.o) return true;
       w.vkGiven = null;
       const euro = payOnceOnce(g.key, g.share);
-      if (euro > 0) { noteMoney('Vracht'); w.money = (w.money || 0) + euro; if (w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + euro; say(w, `Oplegger overgedragen: €${euro} voor je stuk van de rit.`, 4); }
+      if (euro > 0) { earnMoney(w, euro, 'freight'); /* #1653: bij een gast ook in world.coopVerdiend */ say(w, `Oplegger overgedragen: €${euro} voor je stuk van de rit.`, 4); }
       w.vrachtOverdragen = { orderId: b.o };
       return true;
     }

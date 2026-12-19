@@ -588,6 +588,12 @@
    "coopnet.js"
   ]
  },
+ "vparam": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayervoorspel.js"
+  ]
+ },
  "wacht": {
   "bewaking": "gast",
   "stuurt": [

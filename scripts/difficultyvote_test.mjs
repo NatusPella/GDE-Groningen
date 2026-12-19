@@ -85,7 +85,7 @@ ok(!V.touchesWorld(null) && !V.touchesWorld({ type: 'onzin' }), 'onbekende wijzi
 // bedrading van het bericht (coopnet.js)
 {
   const cn = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  ok(/case 'moeilijkheidverzoek'/.test(cn) && /cleanWorldProposal\(body\.opties\)/.test(cn) && /metOpener: true, vrager: van/.test(cn), 'de host keurt het voorstel en legt het de groep voor, met zijn eigen stem');
+  ok(/'moeilijkheidverzoek': \(world, body, van, n\) =>/.test(cn) && /cleanWorldProposal\(body\.opties\)/.test(cn) && /metOpener: true, vrager: van/.test(cn), 'de host keurt het voorstel en legt het de groep voor, met zijn eigen stem');
   ok(/world\.coopMoeilijkheidVoorstel = \(opties\) => vraagMoeilijkheid/.test(cn) && /k: 'moeilijkheidverzoek'/.test(cn), 'de gast stuurt het voorstel');
   ok(/export function hostStem/.test(cn) && /slot >= 1 && !nu\.has\(slot\)/.test(cn), 'de host antwoordt met J of N en valt niet uit zijn eigen stemming');
 }

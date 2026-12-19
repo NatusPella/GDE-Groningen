@@ -153,6 +153,7 @@ import { STREKEN } from './regioleven.js';
 import { wgsToWorld } from './rdnew.js';
 import { icoon } from './icons.js';
 import { escapeHtml as escHtml } from './htmlescape.js';
+import { activityLabelFor } from './sessionboard.js'; // #1638: de activiteit van een medespeler op de kaart
 const kaartPx = (px) => canvasPx(px, getSettings().textSize); // #1617: kaartlabels volgen de Tekstgrootte, nooit onder 12 px
 
 // Jij op de kaart (#1141): de bestuurde entiteit (duif, heli, trein, voertuig) geeft plek en richting; het lichaam leent de rest.
@@ -2187,7 +2188,7 @@ function drawDynamicMarkers(ctx, world) {
   const mijnTitel = teken ? ` · ${teken.titel}` : '';
   icon(null, 'player', ik.x, ik.y, 'Jij', { angle: ik.angle }, hier ? `Je staat hier · ${hier}${mijnTitel}` : `Je staat hier${mijnTitel}`, { self: true, hier });
   // medespelers (samen spelen, #95): eigen kleur en vorm, naam en status bij de aanwijzer
-  for (const p of world.coopPartners || []) if (p.zichtbaar) icon(null, 'partner', p.x, p.y, p.naam, { angle: p.heading, kleur: grijsBijPassief(world.coopPvp, p.slot) ? INK.passiefGrijs : p.kleur, vorm: p.vorm }, p.tekst + (grijsBijPassief(world.coopPvp, p.slot) ? ' · passief' : '')); // passief is grijs zodra er PvP in het spel is (#447)
+  for (const p of world.coopPartners || []) if (p.zichtbaar) icon(null, 'partner', p.x, p.y, p.naam, { angle: p.heading, kleur: grijsBijPassief(world.coopPvp, p.slot) ? INK.passiefGrijs : p.kleur, vorm: p.vorm }, partnerSub(world, p)); // passief is grijs zodra er PvP in het spel is (#447)
   for (const m of world.coopPingMarks || []) icon(null, 'partner', m.x, m.y, m.naam ? `${m.naam}: ${m.tekst}` : m.tekst, { angle: 0, kleur: m.kleur, vorm: m.vorm }, 'roep');
   // de voortgangsstrook rechtsboven is van de chip (#463): een pin die daaronder
   // valt is onleesbaar en niet aanwijsbaar en wijkt dus; de belangrijke pins
@@ -3864,6 +3865,11 @@ export function initMapView(world) {
   }
 }
 
+// #1638: onder de naam van een medespeler wat hij doet (zijn groep, zijn activiteit of onderweg) naast de stand uit het snapshot (te voet, neer)
+function partnerSub(world, p) {
+  const a = activityLabelFor(world, p.slot);
+  return (a && a !== p.tekst ? `${a} · ${p.tekst}` : p.tekst) + (grijsBijPassief(world.coopPvp, p.slot) ? ' · passief' : '');
+}
 export { isMapOpen } from './pausestate.js';
 
 let closeHandler = null;

@@ -126,3 +126,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0074](0074-prestatiedoel-gemiddelde-steam-pc.md) | Prestatiedoel: de gemiddelde Steam-pc (60 fps op 1080p High en Ultra, geen frame boven 33,3 ms; CPU-throttle 1,5x); rapport, nog niet blokkerend | besloten |
 | [0075](0075-framebudget-per-deelsysteem.md) | Framebudget per deelsysteem: ms-budget, meetpunt, budgetgestuurde tikken en uitstelbaar werk (0074 is het prestatiedoel van de perfdoel-squad) | besloten |
 | [0076](0076-rust-wasm-voor-zware-rekenkernen.md) | Rust naar WASM voor zware rekenkernen (meetkunde, raster, kortste pad, tegelvarints, sim-kern) met JS-terugval; JavaScript blijft de taal van de spelcode (uitzondering op 0023) | besloten |
+| [0077](0077-openbare-lijst-bezig-met.md) | Openbare sessielijst: één woord 'bezig met' uit een vaste lijst, opt-in van de opener; wacht op de aanvulling van constitution 4 (0076 is Rust en wasm, v077-a-wasm) | voorgesteld |

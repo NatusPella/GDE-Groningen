@@ -31,7 +31,7 @@ ok(/gastTick: true/.test(tuin.slice(tuin.indexOf('export const BEPPE_KIND'))), '
 ok(/if \(w\.coopRole === 'client'\) \{ updateBeppeGardenGast\(dt, w\); return; \}/.test(tuin), 'een gast bouwt de plek rond zijn eigen lichaam en draait de deur en de kamer lokaal');
 ok(/const dAny = nearestPlayerDist\(w\);\s*if \(!built && dAny < BUILD_R\) build\(\);\s*else if \(built && dAny > DROP_R\)/.test(tuin), 'de gastheer bouwt de plek (met muren) zodra een van de spelers in de buurt is');
 ok(/w\.beppeDeurGast = \(fig, a\) =>/.test(tuin), 'de gastheer zet de haak voor de deur van een gast');
-ok(/case 'beppe': return !!n && n\.role === 'host' && van >= 1 && \(body\.a === 'in' \|\| body\.a === 'uit'\)/.test(lees('coopnet.js')), 'het net kent het bericht beppe (alleen de gastheer, in of uit)');
+ok(/'beppe': \(world, body, van, n\) => \{ return !!n && n\.role === 'host' && van >= 1 && \(body\.a === 'in' \|\| body\.a === 'uit'\)/.test(lees('coopnet.js')), 'het net kent het bericht beppe (alleen de gastheer, in of uit)');
 ok(/if \(mag\('beppetuin'\) && tryBeppeGardenInteract\(world\)\) return true;/.test(lees('coopgastlokaal.js')), 'een gast gebruikt de deur, de kamer en de bankjes met E');
 ok(/const spot = guestDoorSpot\(lx, lz, a\);/.test(binnen), 'de gastheer volgt de pure deurregel');
 ok(/if \(guest && !askDoor\(w, 'in'\)\) return false;/.test(binnen) && /if \(inside\.remote && !silent\) askDoor\(w, 'uit'\);/.test(binnen), 'een gast vraagt de gastheer om zijn lichaam door de deur te zetten');

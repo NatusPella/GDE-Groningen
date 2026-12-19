@@ -13,7 +13,7 @@ import { buyTruck, buyUpgrade, service, hireDriver, fireDriver, candidates, disp
 import { repair, repairCost, refuel } from './vrachtrijden.js';
 import { betaalBanenUitgave } from './sidejobwereld.js';
 import { noteMoney } from './finance.js';
-import { ontvang } from './economy.js';
+import { earnMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { convoyInvite, convoyAnswer, convoyLeave, convoyMembers, trailerOffer, trailerAnswer } from './vrachtkonvooinet.js';
 import { rankOf, readOrder } from './vrachtbeurs.js';
 import { ASSIST } from './vrachtgedrag.js';
@@ -112,7 +112,7 @@ export function vrachtActie(world, act, data, rank) {
 // Collect the runs of the hired drivers that are done (call before drawing): the net pay goes into the wallet, once. Returns the euros.
 export function vrachtOogst(world) {
   const s = vracht(), res = collect(s.fleet, (world && world.time) || 0);
-  if (res.total > 0 && world) { noteMoney('Vracht'); ontvang(world, res.total); if (world.coopNet && world.coopNet.role === 'client') world.coopVerdiend = (world.coopVerdiend || 0) + res.total; if (world.addMessage) world.addMessage(`Je chauffeurs leverden €${res.total} op.`, 4); }
+  if (res.total > 0 && world) { earnMoney(world, res.total, 'freight'); /* #1653: bij een gast ook in world.coopVerdiend */ if (world.addMessage) world.addMessage(`Je chauffeurs leverden €${res.total} op.`, 4); }
   return res.total;
 }
 
