@@ -880,7 +880,7 @@ export function kitItemFromBuilding(b, ring = null) {
   const named = name && (/museum/i.test(name) ? 'museum' : /stadhuis|gemeentehuis/i.test(name) ? 'townhall'
     : /^(borg |huize )?nienoord$/i.test(name) && PUB_NAMED.has(type) ? 'castle'
     : PUB_NAMED.has(type) && /dorpshuis|herberg|kroeg|dorpscaf|buurthuis/i.test(name) ? 'pub' : /zeehond/i.test(name) && PUB_NAMED.has(type) ? 'opvang'
-    : /ijsbaan|zwembad|zwemhal|sporthal|sportcomplex/i.test(name) && PUB_NAMED.has(type) ? 'sporthal' : /gemaal/i.test(name) && (PUB_NAMED.has(type) || type === 'industrial') ? 'gemaal'
+    : /kardinge|zwembad|zwemhal|sporthal|sportcomplex/i.test(name) && PUB_NAMED.has(type) ? 'sporthal' : /gemaal/i.test(name) && (PUB_NAMED.has(type) || type === 'industrial') ? 'gemaal'
     : /boerderij|stolp|hoeve/i.test(name) && FARM_NAMED.has(type) ? 'farm' : /pakhuis/i.test(name) && PAKHUIS_NAMED.has(type) ? 'pakhuis' : null);
   if (!named && !KIT_TYPES.has(type)) return null;
   const pts = ring || b.pts;

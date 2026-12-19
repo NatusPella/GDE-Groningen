@@ -40,6 +40,7 @@ for (const level of ['hoog', 'middel', 'laag']) {
   const L = G.gebouwdetailLevel();
   const ts = straat(level === 'hoog' ? 3000 : level === 'middel' ? 4000 : 5000);
   const census = {};
+  let draws = 0, nodes = 0;
   let tris = 0, maxTris = 0, maxMs = 0, withExtra = 0, nan = 0;
   const t0 = performance.now();
   for (const b of ts) {
@@ -56,12 +57,15 @@ for (const level of ['hoog', 'middel', 'laag']) {
       const pos = ex.attributes.position.array;
       for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) { nan++; break; }
       ok(!!lod && lod.isLOD && lod.levels.length === 2 && lod.levels[1].distance === L.dist, `${b.id}: THREE.LOD met afstand ${L.dist}`);
+      draws += ex.groups.filter((q) => q.count > 0).length; nodes += 3; // de LOD, het mesh en de lege knoop
+      ok(ex.groups.length <= 4, `${b.id}: ${ex.groups.length} materiaalgroepen`);
       ok(t3 <= L.cap, `${b.id}: ${t3} driehoeken boven de cap ${L.cap}`);
     } else ok(!lod, `${b.id}: LOD zonder geometrie`);
   }
-  res[level] = { tris, maxTris, withExtra, maxMs: +maxMs.toFixed(1), totalMs: +(performance.now() - t0).toFixed(0), perPand: withExtra ? Math.round(tris / withExtra) : 0, census };
+  res[level] = { tris, maxTris, withExtra, maxMs: +maxMs.toFixed(1), totalMs: +(performance.now() - t0).toFixed(0), perPand: withExtra ? Math.round(tris / withExtra) : 0, draws, nodes, census };
   ok(nan === 0, `${level}: niet-eindige posities`);
   ok(tris <= G.SCENE_TRI_BUDGET, `${level}: ${tris} extra driehoeken voor 40 panden boven het scenebudget`);
+  ok(draws <= withExtra * 4 && nodes <= withExtra * 3, `${level}: ${draws} draw calls en ${nodes} knopen voor ${withExtra} panden`);
   if (level === 'laag') ok(withExtra === 0 && tris === 0, 'laag: geen extra geometrie');
   else ok(withExtra >= 30, `${level}: ${withExtra} van 40 panden kregen detail`);
 }
@@ -79,6 +83,55 @@ ok(G.gebouwdetailOn(), 'weer aan zonder de schakelaar');
 // 4. determinisme op geometrie
 const s1 = straat(7500), s2 = straat(7500);
 for (let i = 0; i < 6; i++) { M.buildBuildingMesh(s1[i]); M.buildBuildingMesh(s2[i]); ok((s1[i]._geo3dParts.extraTris || 0) === (s2[i]._geo3dParts.extraTris || 0), `pand ${i}: zelfde driehoeken bij twee bouwbeurten`); }
+
+// 5. geen z-fighting: driehoeken van het pakket die in hetzelfde vlak liggen als een driehoek van de gevel (of van het pakket zelf), met een andere
+// kleur en een overlap, flikkeren. Vlakken op 1 cm, dubbelzijdig materiaal telt beide kanten.
+function planes(geo, tag, out) {
+  const pos = geo.attributes.position, col = geo.attributes.color;
+  for (let i = 0; i < pos.count; i += 3) {
+    const a = [pos.getX(i), pos.getY(i), pos.getZ(i)], b = [pos.getX(i + 1), pos.getY(i + 1), pos.getZ(i + 1)], c = [pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2)];
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
+    const l = Math.hypot(nx, ny, nz); if (l < 1e-6) continue; nx /= l; ny /= l; nz /= l;
+    if (nx < -1e-6 || (Math.abs(nx) < 1e-6 && (ny < -1e-6 || (Math.abs(ny) < 1e-6 && nz < 0)))) { nx = -nx; ny = -ny; nz = -nz; }
+    const key = `${Math.round(nx * 50)},${Math.round(ny * 50)},${Math.round(nz * 50)},${Math.round((nx * a[0] + ny * a[1] + nz * a[2]) / 0.01)}`;
+    if (!out.has(key)) out.set(key, []);
+    out.get(key).push({ tag, a, b, c, n: [nx, ny, nz], col: [col.getX(i), col.getY(i), col.getZ(i)] });
+  }
+}
+function inside(p, t) {
+  const ax = Math.abs(t.n[0]) > 0.5 ? [1, 2] : Math.abs(t.n[1]) > 0.5 ? [0, 2] : [0, 1];
+  const s = (p1, p2, p3) => (p1[ax[0]] - p3[ax[0]]) * (p2[ax[1]] - p3[ax[1]]) - (p2[ax[0]] - p3[ax[0]]) * (p1[ax[1]] - p3[ax[1]]);
+  const d1 = s(p, t.a, t.b), d2 = s(p, t.b, t.c), d3 = s(p, t.c, t.a);
+  return !((d1 < -1e-6 || d2 < -1e-6 || d3 < -1e-6) && (d1 > 1e-6 || d2 > 1e-6 || d3 > 1e-6));
+}
+{
+  G.setGebouwdetailLevel('hoog');
+  let hits = 0, checked = 0;
+  for (const b of straat(9000).slice(0, 30)) {
+    M.buildBuildingMesh(b);
+    const P0 = b._geo3dParts;
+    if (!P0.extra) continue;
+    const moved = P0.extraMoved; // het extra mesh staat rond het pandmiddelpunt: terug naar wereldmeters
+    const ex = P0.extra.clone();
+    if (moved) { const bb = b.bounds; ex.translate((bb[0] + bb[2]) / 2, 0, (bb[1] + bb[3]) / 2); }
+    const m = new Map();
+    planes(P0.detail, 'g', m); planes(ex, 'x', m);
+    for (const list of m.values()) {
+      if (list.length < 2 || list.length > 300) continue;
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const A = list[i], Bq = list[j];
+        if (A.tag === 'g' && Bq.tag === 'g') continue;
+        if (Math.abs(A.col[0] - Bq.col[0]) < 3 && Math.abs(A.col[1] - Bq.col[1]) < 3 && Math.abs(A.col[2] - Bq.col[2]) < 3) continue;
+        const ca = [(A.a[0] + A.b[0] + A.c[0]) / 3, (A.a[1] + A.b[1] + A.c[1]) / 3, (A.a[2] + A.b[2] + A.c[2]) / 3], cb = [(Bq.a[0] + Bq.b[0] + Bq.c[0]) / 3, (Bq.a[1] + Bq.b[1] + Bq.c[1]) / 3, (Bq.a[2] + Bq.b[2] + Bq.c[2]) / 3];
+        checked++;
+        if (inside(ca, Bq) || inside(cb, A)) hits++;
+      }
+    }
+  }
+  ok(hits <= 6, `z-fighting tussen pakket en gevel: ${hits} paren (van ${checked} vlakgelijke paren)`);
+  console.log(`z-fighting pakket tegen gevel: ${hits} paren`);
+}
 console.log('extra driehoeken per straat van 40 panden:', JSON.stringify(res));
 console.log(`gebouwdetail_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

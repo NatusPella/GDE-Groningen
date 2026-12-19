@@ -41,7 +41,7 @@ add('fort:bolwerk', 'fort', { k: 'fort', n: 'Bolwerk Bourtange', x: 42574, y: 22
 add('sluis:oever', 'sluis', { k: 'sluis', n: '', x: 8000, y: 5000, a: 0.3, kolk: 22, w: 8, t: {} }, 'sluiswachtershuis en kadeuitrusting');
 add('pub:dorpshuis', 'pub', { k: 'pub', n: 'Dorpshuis Proef', x: 8200, y: 5000, o: rect(16, 9), t: { building: 'yes' } }, 'dorpshuis met terras');
 for (const g of ['klinker', 'lang', 'toren']) add(`gemaal:${g}`, 'gemaal', search({ k: 'gemaal', n: 'Gemaal Proef', x: 8400, y: 5000, o: rect(9, 6), t: { building: 'industrial' } }, (p) => p.gtype === g), g);
-add('sporthal:ijsbaan', 'sporthal', { k: 'sporthal', n: 'IJsbaan Proef', x: 8600, y: 5000, o: rect(70, 35), t: { building: 'yes' } }, 'overdekte ijsbaan');
+add('sporthal:hal', 'sporthal', { k: 'sporthal', n: 'Kardinge Proef', x: 8600, y: 5000, o: rect(70, 35), t: { building: 'yes' } }, 'sporthal met tongdak');
 add('sporthal:zwembad', 'sporthal', { k: 'sporthal', n: 'Zwembad Proef', x: 8800, y: 5000, o: rect(55, 30), t: { building: 'yes' } }, 'zwemhal met glijbaan');
 add('opvang:zeehond', 'opvang', { k: 'opvang', n: 'Zeehondenopvang', x: 9000, y: 5000, o: rect(28, 14), t: { building: 'yes' } }, 'opvang met bassins');
 // industry and stations

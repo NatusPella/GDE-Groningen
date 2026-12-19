@@ -16,7 +16,7 @@ Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2
 | Sluizen | sluiswachtershuis, bolders, lantaarn, ladder bij elke schutsluis van `sluizen.json` (de kolk en deuren blijven `sluizen.js`) | 60 |
 | Dorpshuis en kroeg | kit voor een tegelpand met die naam, terras met parasols en lichtbord zonder tekst; een pand met een plek erin (winkel, café) houdt zijn eigen gevel, zodat deur en binnenkant blijven werken | tegelregel |
 | Gemalen | drie typen: klinker (schilddak), lang (lichtkap), toren | tegelregel |
-| Kardinge | overdekte ijsbaan of zwemhal met tongdak, glazen entree, schoorsteen en glijbaan | tegelregel |
+| Kardinge | sport- of zwemhal met tongdak, glazen entree, schoorsteen en glijbaan | tegelregel |
 | Pieterburen | zeehondenopvang als gebouw: huis met glazen gevel, bassins en rotsen met twee zeehondvormen | tegelregel |
 | Eemshaven | centrale-silhouet (ketelhuis, turbinehal, twee schoorstenen met vliegtuiglichten, pijpenrekken) zonder bedrijfsnaam | 1 |
 | Lauwersoog | visafslag met luifel en kisten, scheepslift met portaal | 1 + 1 |
@@ -37,7 +37,7 @@ De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnie
 - Of de sluiskits (hoek `a` uit `sluizen.json`, kant van de oever) goed op de oever staan; een draai van een kwartslag is te verwachten voor sommige sluizen.
 - De bouwtijd van een kit in het spel (in Node 2 tot 5 ms warm, een kit per frame binnen 380 m) en de framestabiliteit bij het wandelen langs Menkemaborg, Uithuizen en Bourtange.
 - Of de grafzerken op een wierde niet in een weg of tuin vallen (de wierde zelf wordt al op wegen getoetst).
-- Of de tegelregels (dorpshuis, gemaal, ijsbaan, zeehonden) in de echte tegels pandnamen vinden; in de test staan ze op synthetische rijen.
+- Of de tegelregels (dorpshuis, gemaal, sporthal, zeehonden) in de echte tegels pandnamen vinden; in de test staan ze op synthetische rijen.
 - Beeld van elk type in dag en avond (lichtbronnen: venster en lampen in de glow-groep).
 
 ## B. Gebouwdetail van woningen en winkels
