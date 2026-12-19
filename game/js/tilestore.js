@@ -19,6 +19,7 @@ import { hitchlog } from './hitchlog.js';
 import { createPartFlow } from './tileparts.js';
 import { noteWorker, workerSource } from './workers/workerstats.js';
 import { createPool } from './workers/pool.js';
+import { makePartCache, touchPart, dropPart, evictable, overHardCap, warmupPlan, MUST_KEEP_M, MUST_HAVE_BONUS } from './streamlayers.js';
 
 // #582: a hanging tile fetch or a dead decoder worker must never freeze the
 // world or leave the four load slots taken. Every bound is in milliseconds and
@@ -200,7 +201,10 @@ export class FrameQueue {
 // (hysteresis in prefetch) go first.
 // #1040: budget 28e6 (was 40e6) and the hysteresis from 35% of it (was 50%): beyond the ring a tile is held for holdMs and then dropped as soon
 // as the resident bytes pass ~9.8e6 raw (was 20e6 = ~640 tiles of far-away heap held for nothing); the cap lowers the heap at the hard limit by 30%.
-const DEFAULTS = { budgetBytes: 28e6, evictFrom: 0.35, concurrency: 4, holdMs: 10000, unloadMargin: 300, readMs: READ_GUARD_MS, decodeMs: DECODE_GUARD_MS };
+// #1460 (streamlayers.js, ADR 0081): a hard cap above the soft budget (hardBytes, default 1.5x): past it even a wanted tile beyond
+// MUST_KEEP_M of the focus goes (least recently seen, then farthest), never a pinned one; the tiles that touch the must-keep ring around
+// the focus are asked for first (MUST_HAVE_BONUS); warmupKeys orders the tiles of a jump (view first). layered: false = the old store.
+const DEFAULTS = { budgetBytes: 28e6, evictFrom: 0.35, concurrency: 4, holdMs: 10000, unloadMargin: 300, readMs: READ_GUARD_MS, decodeMs: DECODE_GUARD_MS, hardBytes: 0, layered: true };
 
 export class TileStore {
   // index: parsed index.json; decode(bytes) -> Promise<tile> (default: inflate + decode on this thread)
@@ -216,7 +220,10 @@ export class TileStore {
     this.gen = 0;
     this.residentBytes = 0;
     this.listeners = { tile: [], drop: [] };
-    this.stats = { loads: 0, hits: 0, cancels: 0, evictions: 0, late: 0, maxQueue: 0, bytes: 0, errors: 0 };
+    this.stats = { loads: 0, hits: 0, cancels: 0, evictions: 0, late: 0, maxQueue: 0, bytes: 0, errors: 0, hardEvictions: 0 };
+    if (!(this.hardBytes > 0)) this.hardBytes = this.budgetBytes * 1.5;
+    this.parts = makePartCache(this.budgetBytes / 1e6, this.hardBytes / 1e6); // streamlayers.js: the resident tiles as parts (MB, distance, seen)
+    this.focusX = NaN; this.focusY = NaN;
     // a pack the source does not have (404) is not coming back this session:
     // its tiles are skipped and the warning is said once per pack (brokenPacks)
     this.brokenPacks = new Set();
@@ -373,6 +380,7 @@ export class TileStore {
       // the next prefetch dropped it at once and the load was for nothing
       if (!e.wanted) e.outside = e.last;
       this.residentBytes += e.meta.raw;
+      touchPart(this.parts, e.key, 'terrain', e.meta.raw / 1e6, this._focusDist(e), e.last);
       this.stats.loads++;
       this.stats.bytes += len;
       for (const f of this.listeners.tile) f(tile, e.key);
@@ -401,10 +409,60 @@ export class TileStore {
       if (this.residentBytes <= this.budgetBytes) break;
       this._drop(e);
     }
+    // #1460: still past the hard cap (the wanted ring alone is too big: a fast flight, many foci): the LRU of streamlayers.js, wanted
+    // tiles included, never within MUST_KEEP_M of the focus and never a pinned one
+    if (!this.layered || !overHardCap(this.parts)) return;
+    for (const key of evictable(this.parts)) {
+      if (this.residentBytes <= this.budgetBytes) break;
+      const e = this.entries.get(key);
+      if (!e || e.state !== 'ready' || e.pinned) continue;
+      this.stats.hardEvictions++;
+      this._drop(e);
+    }
+  }
+
+  // #1460: a wanted set larger than the hard cap (foci far apart, a long ahead at speed) is cut to the best scores (the must-keep ring
+  // first) so the store never asks for more than it may keep: no load that the hard cap would evict at once (no churn)
+  _trimWant(want) {
+    let sum = 0;
+    for (const key of want.keys()) { const m = this.index.tiles[key]; if (m) sum += m.raw; }
+    let pinned = 0;
+    for (const e of this.entries.values()) if (e.pinned && e.state === 'ready' && !want.has(e.key)) pinned += e.meta.raw;
+    const cap = this.hardBytes - pinned;
+    if (sum <= cap) return;
+    const list = [...want].sort((a, b) => a[1] - b[1]);
+    let acc = 0;
+    for (const [key] of list) {
+      const m = this.index.tiles[key];
+      acc += m ? m.raw : 0;
+      if (acc > cap) want.delete(key);
+    }
+    this.stats.trimmed = (this.stats.trimmed || 0) + 1;
+  }
+
+  // the distance from the last prefetch focus to the nearest point of the entry's tile (0 inside; Infinity before any prefetch)
+  _focusDist(e) {
+    if (!Number.isFinite(this.focusX)) return Infinity;
+    const x0 = tileOriginX(e.meta.i), y0 = tileOriginY(e.meta.j);
+    const dx = Math.max(x0 - this.focusX, 0, this.focusX - x0 - TILE_M), dy = Math.max(y0 - this.focusY, 0, this.focusY - y0 - TILE_M);
+    return Math.hypot(dx, dy);
+  }
+
+  // #1460: the keys of a jump in the order of streamlayers.js warmupPlan (the tile under the arrival, then the ones in view, then the rest)
+  warmupKeys(x, y, radius, vx = 0, vy = 0) {
+    const keys = this.keysAround(x, y, radius);
+    if (!this.layered || keys.length < 2) return keys;
+    // the plan works in metres round the arrival (WARM_RADIUS_M): the tile centres are scaled into it, only the order counts here
+    const k = (radius + TILE_M) / 150;
+    const parts = keys.map((key) => { const m = this.index.tiles[key]; return { key, layer: 'terrain', x: x + (tileOriginX(m.i) + TILE_M / 2 - x) / k, y: y + (tileOriginY(m.j) + TILE_M / 2 - y) / k }; });
+    const out = warmupPlan(parts, x, y, vx, vy).map((p) => p.key);
+    if (out.length < keys.length) { const seen = new Set(out); for (const key of keys) if (!seen.has(key)) out.push(key); }
+    return out;
   }
 
   _drop(e) {
     this.entries.delete(e.key);
+    dropPart(this.parts, e.key);
     this.residentBytes -= e.meta.raw;
     this.stats.evictions++;
     for (const f of this.listeners.drop) f(e.key);
@@ -418,6 +476,7 @@ export class TileStore {
     this.gen++;
     const speed = Math.hypot(vx, vy);
     const r = radius + speed * ahead;
+    this.focusX = x; this.focusY = y;
     // #651: scalaire indexen en origin, zodat de hot loop geen arrays alloceert
     const i0 = tileIndexX(x - r), j0 = tileIndexY(y - r), i1 = tileIndexX(x + r), j1 = tileIndexY(y + r);
     const want = new Map();
@@ -430,6 +489,8 @@ export class TileStore {
       if (d - half > r && !bonus) return;
       let score = d;
       if (speed > 0.5 && d > 1) score -= speed * 8 * ((cx - x) * vx + (cy - y) * vy) / (d * speed);
+      // #1460 must-have first: a tile that reaches into the must-keep ring around the focus (the ground under the player) before any other
+      if (this.layered) { const nx = Math.max(cx - TILE_M / 2 - x, 0, x - cx - TILE_M / 2), ny = Math.max(cy - TILE_M / 2 - y, 0, y - cy - TILE_M / 2); if (nx * nx + ny * ny <= MUST_KEEP_M * MUST_KEEP_M) score -= MUST_HAVE_BONUS.terrain; }
       score -= bonus;
       if (!want.has(key) || score < want.get(key)) want.set(key, score);
     };
@@ -446,6 +507,7 @@ export class TileStore {
         if (!want.has(key) || d < want.get(key)) want.set(key, d);
       }
     }
+    if (this.layered) this._trimWant(want);
     const now = this.now();
     // #651: één scan over de entries i.p.v. drie (wanted bijwerken, aflopende
     // aanvragen afbreken en de hysteresis-evictie in dezelfde ronde).
@@ -454,6 +516,7 @@ export class TileStore {
     for (const e of this.entries.values()) {
       const was = e.wanted;
       e.wanted = want.has(e.key);
+      if (e.state === 'ready' && this.layered) { const p = this.parts.parts.get(e.key); if (p) { p.dist = this._focusDist(e); p.seen = e.wanted ? now : e.last; } }
       if (e.wanted) { e.outside = 0; e.last = now; continue; }
       if (was) e.outside = now;
       if (e.state === 'queued' || e.state === 'loading') { if (!e.waiters.length) this._maybeAbort(e); } // een prefetch zonder wachtenden stopt zelf

@@ -23,6 +23,9 @@ const MIRROR = ['envMapIntensity', 'emissiveIntensity', 'opacity', 'roughness', 
 const SHADOW_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
 const _pm = new THREE.Matrix4();
 const _planes = new Float64Array(24);
+// occlusion for the main pass (#1460): { active(), test(x, y, z, r) }, set by cull3d.js; null = none
+let poolOcclusion = null;
+export function setPoolOcclusion(o) { poolOcclusion = o || null; }
 
 function growTyped(a, n) {
   const b = new a.constructor(n);
@@ -186,13 +189,14 @@ class DrawPool extends THREE.BatchedMesh {
     this.spheres[h.slot * 4 + 3] = on ? h.r : -1;
   }
 
-  select(camera) {
+  select(camera, occ = null) {
     _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     frustumPlanes(_pm.elements, _planes);
-    this._multiDrawCount = cullRanges(this.spheres, this.firsts, this.counts, this.slotTop, _planes, 4, this._multiDrawStarts, this._multiDrawCounts);
+    this._multiDrawCount = cullRanges(this.spheres, this.firsts, this.counts, this.slotTop, _planes, 4, this._multiDrawStarts, this._multiDrawCounts, 0, 0, 0, 0, occ);
   }
 
-  onBeforeRender(renderer, scene, camera) { this.select(camera); }
+  // the main pass also leaves out the cells hidden behind the occluders (#1460, occlusion3d.js); the shadow pass never does
+  onBeforeRender(renderer, scene, camera) { this.select(camera, poolOcclusion !== null && poolOcclusion.active() ? poolOcclusion.test : null); }
 
   onBeforeShadow(renderer, object, camera, shadowCamera) { this.select(shadowCamera); }
 }

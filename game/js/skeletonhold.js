@@ -23,3 +23,11 @@ export function holdSkeleton(mesh, hold) {
   if (hold && at >= 0) home.children.splice(at, 1);
   else if (!hold && at < 0) home.children.unshift(arm);
 }
+
+// Een figuur die verborgen in een voertuig zit (de bestuurder en de voorpassagier verder dan ~70 m, scene3d.js; v077 #1460): de auto
+// beweegt, dus three geeft `force` door en de ~36 botten liepen elk frame mee terwijl er niets van getekend wordt. Zolang hij verborgen
+// is, hangt zijn pose vast; wordt hij weer zichtbaar (in de voertuiglus, vóór de render), dan laat dezelfde aanroep hem los en rekent de
+// wandeling van die frame de botten door: het beeld is gelijk. ?perfoff=figuurvast laat hem altijd los (de oude stand).
+export function holdHiddenFigure(fig) {
+  holdSkeleton(fig, !fig.visible && !perfOff('figuurvast'));
+}

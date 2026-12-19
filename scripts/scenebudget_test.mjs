@@ -5,7 +5,8 @@ import './node3d.mjs';
 import fs from 'node:fs';
 const THREE = await import('three');
 const M = await import('../game/js/modularpeople.js');
-const { census, vehicleCensus, walkNodes } = await import('./perf/nodecensus.mjs');
+const { census, vehicleCensus, walkNodes, sceneCensus, checkSceneCensus } = await import('./perf/nodecensus.mjs');
+const limits = JSON.parse(fs.readFileSync(new URL('./perf/scenebudget_limits.json', import.meta.url), 'utf8'));
 const { holdSkeleton } = await import('../game/js/skeletonhold.js');
 
 let n = 0, bad = 0;
@@ -73,6 +74,57 @@ console.log(`knopen in de wandeling: ${voor} -> ${na} (60 mensen, 40 vastgehoude
   ok(inView <= HD.TRI_BUDGET, 'hero-landmarks: 3 op niveau 0 en de rest op niveau 1 binnen het driehoekenbudget', `${inView}`);
   ok(bytes <= HD.BYTES_BUDGET, 'hero-landmarks: alle geometrie samen binnen 40 MB', `${(bytes / 1048576).toFixed(1)} MB`);
   console.log(`hero-landmarks: ${HL.instances().length} gebouwen, slechtste beeld ${inView} driehoeken, geometrie ${(bytes / 1048576).toFixed(1)} MB`);
+}
+// 4b. de scene-telling en de grenzen per soort: een scène boven de grens wordt afgekeurd, een scène in rust niet
+{
+  const sc = new THREE.Scene();
+  const bx = () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  for (let i = 0; i < 20; i++) { const g = new THREE.Group(); g.name = 'building'; g.add(bx(), bx()); sc.add(g); }
+  const goed = sceneCensus(sc);
+  ok(goed.kinds.building.groups === 20 && goed.kinds.building.meshes === 40 && goed.walk === 61, 'sceneCensus telt groepen, meshes en wandeling', JSON.stringify(goed));
+  ok(checkSceneCensus({ ...goed, held: goed.groups }, limits).length === 0, 'een kleine scène in rust is binnen de grenzen');
+  const zwaar = { ...goed, meshes: limits.totaal.meshes + 1, walk: limits.totaal.walk + 1, held: 0 };
+  ok(checkSceneCensus(zwaar, limits).length === 3, 'te veel meshes, wandeling en geen vastgehouden groepen: drie afkeuringen', checkSceneCensus(zwaar, limits).join('; '));
+  const dik = { ...goed, held: goed.groups, kinds: { building: { groups: 1, nodes: 99, meshes: 99, walk: 99, held: 0 } } };
+  ok(checkSceneCensus(dik, limits).length === 1, 'een gebouw van 99 knopen per groep wordt afgekeurd');
+}
+// 5. v077 (#1460): de wandeling volgt three r160 echt: een bewegende groep geeft `force` door, een vlag op zijn kind spaart dan niets
+{
+  const g = new THREE.Group(), k = new THREE.Group();
+  k.add(new THREE.Object3D(), new THREE.Object3D());
+  g.add(k);
+  k.matrixWorldAutoUpdate = false;
+  ok(walkNodes(g) === 4, 'een kind met matrixWorldAutoUpdate false onder een bewegende groep loopt toch mee', `${walkNodes(g)}`);
+  g.matrixAutoUpdate = false; g.matrixWorldNeedsUpdate = false;
+  ok(walkNodes(g) === 1, 'onder een vaste groep wel niet (het kind wordt niet bezocht)', `${walkNodes(g)}`);
+}
+// 6. een verborgen bestuurder in een rijdende auto (holdHiddenFigure): zijn botten lopen niet mee; zichtbaar weer wel, met de juiste matrices
+{
+  await import('../game/js/player.js');
+  const { buildVehicleMesh } = await import('../game/js/models3d_vehicles.js');
+  const { holdHiddenFigure } = await import('../game/js/skeletonhold.js');
+  const sc = new THREE.Scene(); sc.matrixAutoUpdate = false;
+  const auto = buildVehicleMesh({ id: 'c-fig', health: 100, model: { name: 'sedan', len: 4.4, wid: 1.8, color: '#3060a0' } });
+  const df = M.buildModularPerson(3000, { female: false, skin: 0xa8754f, shirt: 0x3f6ea8 });
+  (auto.userData.body || auto).add(df);
+  sc.add(auto);
+  const vol = walkNodes(sc);
+  df.visible = false; holdHiddenFigure(df);
+  const vast = walkNodes(sc);
+  ok(vol - vast >= 30, 'verborgen bestuurder: minstens 30 knopen minder in de wandeling van de auto', `${vol} -> ${vast}`);
+  auto.position.set(12, 0, -4); auto.rotation.y = 0.7;
+  df.visible = true; holdHiddenFigure(df);
+  ok(walkNodes(sc) === vol, 'weer zichtbaar: de hele boom loopt weer mee');
+  sc.updateMatrixWorld();
+  const hand = df.userData.qBones[df.userData.qBones.length - 1];
+  const echt = hand.matrixWorld.clone();
+  hand.updateWorldMatrix(true, false);
+  ok(echt.equals(hand.matrixWorld), 'na het loslaten kloppen de botmatrices in dezelfde frame (de auto reed intussen door)');
+  globalThis.window.__perfOffDyn = new Set(['figuurvast']);
+  df.visible = false; holdHiddenFigure(df);
+  ok(walkNodes(sc) === vol, '?perfoff=figuurvast: de oude stand (verborgen bestuurder loopt mee)');
+  delete globalThis.window.__perfOffDyn;
+  console.log(`auto met verborgen bestuurder: ${vol} -> ${vast} knopen in de wandeling`);
 }
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

@@ -10,7 +10,7 @@ import { RAY_CHUNK_TRIS, rayChunks, segmentHitsChunk } from './scene/raychunks.j
 import { setBlobHost, initBlobPool, addBlobShadow, zetBlobPool } from './scene/blobschaduw.js'; // #497: de blobschaduw-pool
 import { setSpeechBubbleHost, syncSpeechBubbles } from './scene3d/speechbubbles3d.js'; // #497: de spraakbellen (DOM-billboards)
 import { FLAGS, perfOff } from './devflags.js';
-import { holdSkeleton } from './skeletonhold.js';
+import { holdSkeleton, holdHiddenFigure } from './skeletonhold.js';
 import { sfxLinks } from './latehooks.js';
 import { MODS } from './cheatmods.js';
 import { gridItems } from './spatialgrid.js';
@@ -84,7 +84,9 @@ import { insideBuilding } from './buildinghit.js';
 import { pullOutOfFacade } from './camsafe.js';
 import { camPoseOk } from './camerahouder.js';
 import { bindPrewarmHost, scanForPrewarm, withLightRig, prewarmLightVariants, prewarmQueued } from './scene3d/prewarm3d.js';
-import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledActors, culledGroups } from './scene3d/cull3d.js';
+import { updateStaticHold, isStaticHeld, staticHoldStats } from './scene3d/statichold3d.js';
+import { sceneCensus } from './scene3d/census3d.js'; // scene-telling per soort // vaste groepen buiten de matrixwandeling (?perfoff=standvast)
+import { bindCullHost, cullOffscreenActors, restoreCulledActors, knownGroupSphere, verifyShadowBox, culledGroups, culledGroupCount, renderStreamStats } from './scene3d/cull3d.js';
 export { toggleLightRig } from './scene3d/prewarm3d.js';
 import { seaExtra } from './golven.js';
 import { sleepingParkedCars, setParkedRadius } from './parkedcars.js'; import { createParkedPrebuild } from './parkedprebuild.js'; // #1534
@@ -119,7 +121,7 @@ import { VOLUME_KEYS } from './sfx/volume.js';
 import { makeLean, stepCamFeel } from './camlean.js';
 import { effectsFor, shakeAmount } from './a11ylogic.js';
 import { reducedMotion } from './motion.js';
-import { dynamicScale, cpuLevel, currentPreset } from './gfxprofile.js';
+import { dynamicScale, cpuLevel, currentPreset, shadowDistFactor, qualitySnapshot } from './gfxprofile.js';
 import { setAnimalLodPreset } from './meshlod.js';
 import { setLodPreset, updateLodObjects, lodFadeMaterial, lodScale } from './lodkit3d.js'; import { setLodViewSpeed } from './lod3d.js'; // #1423
 import { GLSL_DETAIL_HEAD_VERT, GLSL_DETAIL_VERT, GLSL_DETAIL_HEAD_FRAG, GLSL_DETAIL_FRAG, BUILDING_FADE_BAND, fadeBandStep } from './buildingfade.js';
@@ -1087,7 +1089,7 @@ export function init3D(map) {
   bindPrewarmHost({ scene, renderer, cam, postfx, sun, gpuBusy: () => programsThisFrame > 0 || compileQueue.size > 0, linked: (p) => programLinked(p) });
   // F4g (#1460): de losse kopie van een omvergereden prop (breakables.js) per soort voorwarmen, in beide lichtstanden; ?perfoff=omvalwarm = het oude gedrag
   if (!perfOff('omvalwarm')) setBodyWarmer((obj) => { obj.updateMatrixWorld(true); scanForPrewarm(obj, !isLightRigOn(), true); });
-  bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir });
+  bindCullHost({ scene, cam, vehicleMeshes, pedMeshes, wildlifeMeshes, sunDir, renderer, buildingMeshes, hiddenBuildings, drawDist: () => DRAW_DIST });
   zetVrachtStencilProbe(() => postfx.hasStencil);
   initNightLights(scene);
   initAmbience(scene);
@@ -1130,7 +1132,7 @@ export function init3D(map) {
   window.addEventListener('resize', resize3D);
   // #1459: een ander beeldscherm heeft een andere devicePixelRatio, ook zonder resize (1080p op 100 % en 4K op 200 %)
   watchDevicePixelRatio(window, (dpr) => { noteGfxEvent(`beeldscherm dpr ${dpr}`); followDisplayRatio(); });
-  window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, census: () => ({ hero: heroCensus() }), buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), interiors: () => interiorCensus(), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
+  window.__scene3d = { THREE, scene, cam, renderer, postfx, farLod, readyCounts, census: () => ({ ...sceneCensus(scene), quality: qualitySnapshot(), render: renderStreamStats(), hero: heroCensus() }), holdStats: staticHoldStats, buildingHas: (b) => buildingMeshes.has(b), buildingMesh: (b) => buildingMeshes.get(b), buildingHidden: (b) => hiddenBuildings.has(b), actors: () => ({ vehicles: vehicleMeshes, peds: pedMeshes, wildlife: wildlifeMeshes, culled: culledActors }), setBlobPool: (on) => { zetBlobPool(on); }, cullPass: () => { cullOffscreenActors(); skipHiddenMatrixWalk(); }, restorePass: restoreCulledActors, dists: () => ({ DRAW_DIST, buildingDetailR, facadeDetailDist, roadDetailR, viewDist, speed: focusSpeed, lead: streamAhead.lead }), interiors: () => interiorCensus(), batches: () => ({ buildings: buildingBatcher.info(), facades: facadeBatcher.info(), roads: roadBatcher.info(), shores: shoreBatcher.info(), pool: drawHub.stats() }) };
 }
 
 // increments each time the scene is drawn to the canvas (blackframe.js)
@@ -1289,10 +1291,10 @@ function applyShadowLevel(level, force = false) {
   if (shadowUpgradeTimer) { clearTimeout(shadowUpgradeTimer); shadowUpgradeTimer = 0; }
   shadowUpgradeAt = 0;
   shadowMapLevel = level;
-  shadowHalf = s.half;
+  shadowHalf = s.half * shadowDistFactor(); // #1460: de adaptieve regelaar mag de schaduwafstand tot 75% verkleinen
   const c = sun.shadow.camera;
-  if (c.right !== s.half) {
-    Object.assign(c, { left: -s.half, right: s.half, top: s.half, bottom: -s.half });
+  if (c.right !== shadowHalf) {
+    Object.assign(c, { left: -shadowHalf, right: shadowHalf, top: shadowHalf, bottom: -shadowHalf });
     c.updateProjectionMatrix();
   }
   shadowBaseRadius = s.radius;
@@ -1415,9 +1417,9 @@ function hookShadowPass(shadowMap) {
     // (perfoff=schaduwhaak)
     if ((sc !== scene || !lights.length || !shadowMap.enabled || (!shadowMap.autoUpdate && !shadowMap.needsUpdate)) && !perfOff('schaduwhaak')) { run(lights, sc, camera); return; }
     // the groups cut from the main pass shadow the view too: back in for this pass
-    for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = true;
+    for (let i = 0, n = culledGroupCount(); i < n; i++) culledGroups[i].visible = true;
     if (perfOff('schaduwpas')) {
-      try { run(lights, sc, camera); } finally { for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = false; }
+      try { run(lights, sc, camera); } finally { for (let i = 0, n = culledGroupCount(); i < n; i++) culledGroups[i].visible = false; }
       return;
     }
     probe.mark('3d:render:voorpas');
@@ -1449,7 +1451,7 @@ function hookShadowPass(shadowMap) {
       probe.mark('3d:render:schaduwpas');
       for (let i = 0; i < shadowHidden.length; i++) shadowHidden[i].visible = true;
       shadowHidden.length = 0;
-      for (let i = 0; i < culledGroups.length; i++) culledGroups[i].visible = false;
+      for (let i = 0, n = culledGroupCount(); i < n; i++) culledGroups[i].visible = false;
     }
   };
 }
@@ -3149,13 +3151,13 @@ export function update3D(dt, world) {
       const driverDist = Math.abs(v.x - player.x) + Math.abs(v.y - player.y);
       ensureDriverFigure(mesh, v, driverDist, driverDeadline);
       const df = mesh.userData.driverFigure;
-      if (df) df.visible = hasAiDriver(v) && hystVisible(df.visible, driverDist, DRIVER_FIGURE_DIST);   // met hysterese: een auto die rond 70 m rijdt laat zijn bestuurder niet aan en uit knipperen
+      if (df) { df.visible = hasAiDriver(v) && hystVisible(df.visible, driverDist, DRIVER_FIGURE_DIST); holdHiddenFigure(df); }   // met hysterese: een auto die rond 70 m rijdt laat zijn bestuurder niet aan en uit knipperen
       // een boos gebaar achter het stuur als de speler sneed of rakelings langs scheurde (trafficreact.js, #1315)
       if (df && df.visible && v.gestureUntil > world.time && world.time >= v.gestureFrom) { fistOverlay(df, world.time); df.userData.gesturing = true; }
       else if (df && df.userData.gesturing) { df.userData.gesturing = false; seatPose(df, vehicleSeat(v, true).pose); }
       ensurePassengerFigure(mesh, v, driverDist, driverDeadline);
       const pf = mesh.userData.passengerFigure;
-      if (pf) pf.visible = df ? df.visible && seatedOf(v).passengers.length > 0 : false;
+      if (pf) { pf.visible = df ? df.visible && seatedOf(v).passengers.length > 0 : false; holdHiddenFigure(pf); } // verborgen: botten uit de wandeling (#1460)
       if (v.isBike || v.isScooter) syncBikeRider(mesh, v, world.time);
       if (v._mount || v._riderAway) syncPoliceMount(mesh, v, animDt);
     }
@@ -3916,7 +3918,7 @@ export function update3D(dt, world) {
   if (sizeDirty) applyRenderSize();
   progSortOn = !perfOff('progsort');
   probe.mark('3d:render:pre');
-  cullOffscreenActors();
+  cullOffscreenActors(world, focusSpeed);
   updateLodObjects(cam); // centraal LOD-systeem (lodkit3d.js): losse modellen (treinen, boten) op afstand tot de camera
   skipHiddenMatrixWalk();
   probe.mark('3d:render:cull');
@@ -3942,10 +3944,11 @@ export function update3D(dt, world) {
 // visible before this runs, just ahead of the render).
 function skipHiddenMatrixWalk() {
   const kids = scene.children;
+  updateStaticHold(kids);
   for (let i = 0; i < kids.length; i++) {
     const c = kids[i];
     if (c.isLight || c.isCamera) continue;
-    c.matrixWorldAutoUpdate = c.visible;
+    c.matrixWorldAutoUpdate = c.visible && !isStaticHeld(c);
     // 24-11: ook één laag dieper. Een zichtbare groep met verborgen kinderen (de rekwisieten van de trailer en de benchmark, de eierballen,
     // de flavour-props: ~700 van ~2600 knopen met matrixAutoUpdate in de census) liep elk frame mee. Alleen wat wij zelf uitzetten zetten we
     // weer aan, zodat een bewust vastgezette knoop (freezeStatic, de terreintegels) vast blijft.

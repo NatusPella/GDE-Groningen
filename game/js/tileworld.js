@@ -13,6 +13,7 @@
 // elevation model keep to the pinned set until the F1 builder gives them a
 // tile home.
 import { registerMemSource } from './memwatch.js';
+import { perfOff } from './devflags.js';
 import { GameMap, SpatialGrid, loadMap, markDryRoad, dropNeedlessDeck } from './mapdata.js';
 import { polygonBounds, pointInPolygon } from './util.js';
 import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
@@ -797,13 +798,17 @@ export class TileWorld extends GameMap {
   // now, nearest first, and resolve when they are in or after budgetMs (true = all in). The rows
   // go through the normal frame budget (follow), nothing is worked in one go, and a tile that
   // never comes does not hold the caller (#1052). Best effort: a stopped store resolves false.
-  warmAhead(x, y, { radius = JUMP_RING_M, budgetMs = JUMP_BUDGET_MS, token = 'jump', wait = null } = {}) {
+  // #1460: with a view direction (vx, vy) the order is that of streamlayers.js warmupPlan (TileStore.warmupKeys): the tile under the
+  // arrival, then the ones in view, then the rest; without one (or with ?perfoff=streamlagen) nearest first as before.
+  warmAhead(x, y, { radius = JUMP_RING_M, budgetMs = JUMP_BUDGET_MS, token = 'jump', wait = null, vx = 0, vy = 0 } = {}) {
     const st = this.store;
     if (!st || !Number.isFinite(x) || !Number.isFinite(y)) return Promise.resolve(true);
-    const keys = st.keysAround(x, y, radius);
-    for (const k of keys) {
-      const m = st.index.tiles[k], [ox, oy] = tileOrigin(m.i, m.j);
-      st.request(k, { priority: Math.hypot(ox + TILE_M / 2 - x, oy + TILE_M / 2 - y), token }).catch(() => {});
+    const planned = st.warmupKeys && (vx || vy) ? st.warmupKeys(x, y, radius, vx, vy) : null;
+    const keys = planned || st.keysAround(x, y, radius);
+    for (let n = 0; n < keys.length; n++) {
+      const k = keys[n], m = st.index.tiles[k], [ox, oy] = tileOrigin(m.i, m.j);
+      const d = Math.hypot(ox + TILE_M / 2 - x, oy + TILE_M / 2 - y);
+      st.request(k, { priority: planned ? Math.min(d, n * 50) : d, token }).catch(() => {});
     }
     const frame = wait || (() => new Promise((r) => { const t = setTimeout(r, 50); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { clearTimeout(t); r(); }); }));
     return whenReady(st, keys, { budgetMs, wait: frame }).then((ok) => ok && !this.tileQueue.items.length);
@@ -890,7 +895,7 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   // laadt de sparse productiewereld en streamt de stad.
   const dense = !!opts.dense;
   const sparseIdx = dense ? null : (index.sparse || null);
-  const store = new TileStore({ source, index, decode, ...opts });
+  const store = new TileStore({ source, index, decode, layered: !perfOff('streamlagen'), ...opts }); // #1460: ?perfoff=streamlagen = no hard cap, no must-have order
   const g = index.global;
   // the global block is read and decoded while the city tiles come in (it is only needed once they are all there)
   const globalRead = Promise.resolve().then(async () => decodeBlob(await inflateRaw(await source.read(index.packs[g.pack].file, g.off, g.len))));

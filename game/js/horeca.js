@@ -7,6 +7,7 @@ import { noteMoney } from './finance.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { horecaNaamBij } from './horecazaken.js';
 import { kiesNaam, naamVan } from './horecanamen.js';
+import { bobBadgeMaterial, tickBadgeTime } from './bobbadge3d.js';
 
 const TRIGGER_RADIUS = 4;
 const USE_COOLDOWN = 60;
@@ -193,21 +194,13 @@ function drawFoodBadge() {
 }
 
 let badgeMaterial = null;
-const badgeTime = { value: 0 };
 
 // The badges of every horeca spot in view as one InstancedMesh: a quad that
 // faces the camera like a sprite, bobbing in the vertex shader (aPhase).
+// Shader and program are shared with the station badges (bobbadge3d.js, #1460).
 function badgeMat() {
   if (badgeMaterial) return badgeMaterial;
-  badgeMaterial = new THREE.MeshBasicMaterial({ map: drawFoodBadge(), transparent: true, depthWrite: false, fog: true });
-  badgeMaterial.onBeforeCompile = (sh) => {
-    sh.uniforms.uBadgeTime = badgeTime;
-    sh.vertexShader = 'uniform float uBadgeTime;\nattribute float aPhase;\n' + sh.vertexShader.replace('#include <project_vertex>', `
-      vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 2.3 + sin(uBadgeTime + aPhase) * 0.06, 0.0, 1.0);
-      mvPosition.xy += position.xy;
-      gl_Position = projectionMatrix * mvPosition;`);
-  };
-  badgeMaterial.customProgramCacheKey = () => 'horeca-badge';
+  badgeMaterial = bobBadgeMaterial(drawFoodBadge());
   return badgeMaterial;
 }
 
@@ -223,7 +216,7 @@ export function horecaBadges3D(list) {
   m.renderOrder = 1;
   m.userData.spots = list;
   m.userData.at = null;
-  m.onBeforeRender = () => { badgeTime.value = (performance.now() / 650) % (Math.PI * 2000); };
+  m.onBeforeRender = tickBadgeTime;
   return m;
 }
 

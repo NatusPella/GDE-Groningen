@@ -76,17 +76,37 @@ export function lodSpeedFactor(speed) {
 
 // De opgave bij snelheid `speed`: dezelfde opgave bij factor 1, anders een gecachete kopie met grenzen, weg en band met de factor
 // vermenigvuldigd. Een geldige opgave blijft geldig (alles schaalt even mee).
+// #1460 (docs/RENDER-STREAMING.md laag 3): één selector op schermgrootte. De grenzen in de opgaven zijn gekozen voor het
+// referentiebeeld (LOD_REF_FOCAL: 1080 px hoog, 60 graden verticaal); een smaller beeldveld (richtkijker) of een groter scherm
+// laat een model groter ogen, dus schuiven de grenzen mee met de brandpuntsafstand in pixels (setLodScreen), binnen
+// [LOD_SCREEN_MIN, LOD_SCREEN_MAX]. De adaptieve regelaar (qualitygovernor.js) zet setLodBias: < 1 = eerder een lager niveau.
+// De bias raakt `weg` niet: wat verdwijnt, verdwijnt niet eerder (de ondergrenzen van ADR 0079). ?perfoff=lodscherm: factor 1.
+export const LOD_REF_FOCAL = 1080 / (2 * Math.tan(Math.PI / 6));
+export const LOD_SCREEN_MIN = 0.75, LOD_SCREEN_MAX = 2;
+let lodBias = 1, lodScreen = 1;
+export function setLodBias(b) { lodBias = Number.isFinite(b) ? Math.min(1, Math.max(0.5, b)) : 1; }
+export function setLodScreen(focalPx, off = false) {
+  lodScreen = off || !(focalPx > 0) ? 1 : Math.min(LOD_SCREEN_MAX, Math.max(LOD_SCREEN_MIN, focalPx / LOD_REF_FOCAL));
+}
+export const lodBiasNow = () => lodBias;
+export const lodScreenNow = () => lodScreen;
+// the factor on the level edges: speed x screen x bias, rounded to the step (one cached spec per step, no new object per frame)
+export function lodEdgeFactor(speed) {
+  return Math.round((lodSpeedFactor(speed) * lodScreen * lodBias) / LOD_SPEED_STEP) * LOD_SPEED_STEP;
+}
+
 const speedSpecs = new WeakMap();
 export function lodSpecAtSpeed(lod, speed) {
-  const f = lodSpeedFactor(speed);
+  const f = lodEdgeFactor(speed);
   if (f === 1) return lod;
   let per = speedSpecs.get(lod);
   if (!per) speedSpecs.set(lod, per = new Map());
-  const key = Math.round(f / LOD_SPEED_STEP);
+  const key = Math.round(f / LOD_SPEED_STEP) * 1000 + Math.round(lodBias * 100);
   let out = per.get(key);
   if (!out) {
-    out = { ...lod, grenzen: lod.grenzen.map((g) => g * f), band: (lod.band ?? LOD_BAND) * f };
-    if (lod.weg != null) out.weg = lod.weg * f;
+    // the band never gets narrower than its spec (a short band jumps); `weg` follows speed and screen, not the bias
+    out = { ...lod, grenzen: lod.grenzen.map((g) => g * f), band: (lod.band ?? LOD_BAND) * Math.max(1, f) };
+    if (lod.weg != null) out.weg = lod.weg * Math.max(f / lodBias, 1e-3);
     per.set(key, out);
   }
   return out;

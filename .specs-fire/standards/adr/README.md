@@ -129,4 +129,8 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0077](0077-hero-landmarks-lod-met-meer-polygonen.md) | Hero-landmarks: vier niveaus met een heroniveau van 15.000 tot 60.000 driehoeken, procedureel op de echte voetafdruk, binnen het budget (3 heroes, 250.000 driehoeken, 40 MB, plakken, hysterese, geen nieuwe shaders) | besloten |
 | [0078](0078-interieurs-prestatie-eerst.md) | Interieurs: prestatie eerst, plannen en bouwen in plakken, gedeelde voorgecompileerde materialen, budget per interieur | besloten |
 | [0079](0079-dertig-fps-op-de-mediane-steam-pc.md) | Prestatienorm: nooit onder 30 fps op de mediane Steam-pc (lokaal gemeten, CPU-throttle 1,5x, GPU geëxtrapoleerd x 1,2), normale kijkafstanden als ondergrens, pop-in in de gate; blokkerend, vervangt 0074 voor het fps-doel en de tijdelijke 52 ms van #1184 | besloten |
+<<<<<<< HEAD
 | [0080](0080-grondkleur-uit-luchtfoto-in-de-tegel.md) | Grondkleur uit de luchtfoto als gemiddelden in de tegel (palet per tegel, in de texture van het gebakken licht), verharding uit de BGT | voorgesteld |
+=======
+| [0081](0081-render-en-streamingbudget.md) | Render- en streamingbudget: software-occlusie, culling en LOD op schermgrootte, voorspellend laden, een regelaar die de kijkafstand laat staan (#1460) | voorgesteld |
+>>>>>>> v077-p-render

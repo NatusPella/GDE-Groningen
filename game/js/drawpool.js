@@ -48,19 +48,20 @@ export class RangeAllocator {
 // The six planes of a view-projection matrix (column-major, as THREE.Matrix4.elements), normalized, written to
 // out[0..23] as (nx, ny, nz, d) each: a point is inside when nx*x + ny*y + nz*z + d >= 0 for all six.
 // The same planes as THREE.Frustum.setFromProjectionMatrix (WebGL clip space).
+function setPlane(out, i, a, b, c, d) {
+  const l = Math.sqrt(a * a + b * b + c * c) || 1;
+  out[i * 4] = a / l; out[i * 4 + 1] = b / l; out[i * 4 + 2] = c / l; out[i * 4 + 3] = d / l;
+}
 export function frustumPlanes(me, out = new Float64Array(24)) {
   const m0 = me[0], m1 = me[1], m2 = me[2], m3 = me[3], m4 = me[4], m5 = me[5], m6 = me[6], m7 = me[7];
   const m8 = me[8], m9 = me[9], m10 = me[10], m11 = me[11], m12 = me[12], m13 = me[13], m14 = me[14], m15 = me[15];
-  const set = (i, a, b, c, d) => {
-    const l = Math.hypot(a, b, c) || 1;
-    out[i * 4] = a / l; out[i * 4 + 1] = b / l; out[i * 4 + 2] = c / l; out[i * 4 + 3] = d / l;
-  };
-  set(0, m3 - m0, m7 - m4, m11 - m8, m15 - m12);
-  set(1, m3 + m0, m7 + m4, m11 + m8, m15 + m12);
-  set(2, m3 + m1, m7 + m5, m11 + m9, m15 + m13);
-  set(3, m3 - m1, m7 - m5, m11 - m9, m15 - m13);
-  set(4, m3 - m2, m7 - m6, m11 - m10, m15 - m14);
-  set(5, m3 + m2, m7 + m6, m11 + m10, m15 + m14);
+  const set = setPlane; // a module function, not a closure per call (no allocation per frame)
+  set(out, 0, m3 - m0, m7 - m4, m11 - m8, m15 - m12);
+  set(out, 1, m3 + m0, m7 + m4, m11 + m8, m15 + m12);
+  set(out, 2, m3 + m1, m7 + m5, m11 + m9, m15 + m13);
+  set(out, 3, m3 - m1, m7 - m5, m11 - m9, m15 - m13);
+  set(out, 4, m3 - m2, m7 - m6, m11 - m10, m15 - m14);
+  set(out, 5, m3 + m2, m7 + m6, m11 + m10, m15 + m14);
   return out;
 }
 
@@ -68,7 +69,9 @@ export function frustumPlanes(me, out = new Float64Array(24)) {
 // are firsts[i] and counts[i]. Writes the visible ones to starts (in bytes: first * bytes) and outCounts and
 // returns how many. Entries with radius < 0 are free slots. `near` (optional) drops entries whose centre is
 // farther than near + radius from (cx, cy, cz).
-export function cullRanges(spheres, firsts, counts, n, planes, bytes, starts, outCounts, maxDist = 0, cx = 0, cy = 0, cz = 0) {
+// occ (optional, #1460): occ(spheres, o) true = the entry at offset o is hidden behind the occluders (occlusion3d.js); only for
+// the main camera. Array and offset, not four doubles, so the call boxes nothing.
+export function cullRanges(spheres, firsts, counts, n, planes, bytes, starts, outCounts, maxDist = 0, cx = 0, cy = 0, cz = 0, occ = null) {
   let k = 0;
   const md2 = maxDist > 0 ? maxDist : 0;
   for (let i = 0; i < n; i++) {
@@ -81,6 +84,7 @@ export function cullRanges(spheres, firsts, counts, n, planes, bytes, starts, ou
     }
     if (!vis) continue;
     if (md2) { const dx = x - cx, dy = y - cy, dz = z - cz; const lim = md2 + r; if (dx * dx + dy * dy + dz * dz > lim * lim) continue; }
+    if (occ !== null && occ(spheres, o)) continue;
     starts[k] = firsts[i] * bytes;
     outCounts[k] = counts[i];
     k++;

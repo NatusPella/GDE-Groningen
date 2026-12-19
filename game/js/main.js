@@ -46,7 +46,7 @@ import { loadTileWorld } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
 import { createRitWarm } from './ritwarm.js';
 import { flightTileOpts } from './flightview.js';
-import { createStreamBudget, noteStreamWorldPart } from './streambudget.js';
+import { createStreamBudget, noteStreamWorldPart, setStreamRouteProvider } from './streambudget.js';
 import { streamPlanner } from './streamplanner.js';
 import { setHoldProbe } from './tilestream.js';
 import { installActivityProbe } from './placementurgency.js';
@@ -155,6 +155,7 @@ const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, waterAt: werfW
 import { routePenalty } from './evenementen.js';
 import { setRouteClosures, getActiveRoute, getRouteAhead } from './routing.js';
 let radialStand = { open: false, key: '' }; // #1616: het wiel sluit als de situatie wisselt (holds.js wielVolgt)
+setStreamRouteProvider((len) => getRouteAhead(len)); // #1460: de route als hint voor het vooruitladen (streambudget.js streamRank)
 let routeSigDone = '';
 import { updateStationLife, allStations, shouldPollLiveTrains } from './stationlife.js';
 import { createBoard as createStationBoard } from './minigamekit.js';
@@ -177,7 +178,7 @@ import { catalogPending, setPrewarmBig } from './scene3d/prewarm3d.js';
 import { checkFrame } from './blackframe.js';
 import { setCameraOverride } from './cinematics.js';
 import { setHoldGrass } from './grass.js';
-import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel } from './gfxprofile.js';
+import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, cpuLevel, setQualityPaused } from './gfxprofile.js';
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
@@ -255,7 +256,9 @@ import { initOmmelandFun, updateOmmelandFun, tryOmmelandInteract } from './ommel
 import { BEPPE_KIND } from './beppe_garden.js';
 import { assignRealSetResolver, assignHeroLookProvider } from './cutscenehost.js';
 import { resolveRealSet } from './realsetrun.js'; // cutscenes en binnenmissies spelen in een echt pand (docs/CUTSCENE-INTERIEURS-22-11.md)
-import { INTERIOR_KIND, assignInteriorHooks } from './interiors.js'; // echt binnen lopen door de voordeur van panden (#1150)
+import { INTERIOR_KIND, assignInteriorHooks, insideInterior } from './interiors.js'; // echt binnen lopen door de voordeur van panden (#1150)
+import { setPortalSource } from './scene3d/cull3d.js';
+setPortalSource(insideInterior); // #1460: portaalculling zolang de camera in een interieur is (interiorportals.js, portalcull.js)
 import { registerSponsorPanden, linkCareer } from './sponsorpanden.js'; // sponsorpanden van het voetbal in de Bezit-pandindex
 import { installBezitInterior } from './bezitinterior.js'; // het beheer van je eigen pand aan de toonbank (#1102)
 import { tryAaien, updateAaien } from './aaien.js';
@@ -1363,6 +1366,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     } catch (err) {
       showFrameError(err);
     }
+    setQualityPaused(isCinematicActive() || !!document.getElementById('load-screen')); // de regelaar oordeelt niet onder een laadscherm of filmpje (#1460)
     if (!world.paused && noteFrame(frameMs, performance.now() - t0)) refreshRenderScale();
     checkFrame(getRenderer(), canvasFrameCount() !== drawnBefore, blackFrameState);
     input.endFrame();

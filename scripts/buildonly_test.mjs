@@ -51,6 +51,7 @@ const KEEP = {
   'fotodoel.js': 'foto als speldoel (#1678, #1685): wat een foto vertelt als pure regels (scripts/fotodoel_test.mjs); de koppeling met de fotomodus staat in fotodoellive.js (#1626)',
   'phonediensten.js': 'telefoondiensten (#1685): auto, boot, heli en taxi laten komen als pure plannen (scripts/phonediensten_test.mjs); de taxicentrale staat in de telefoon (telefoondienstlive.js, #1626)',
   'recordsbord.js': 'records van medespelers (#1672): pure regels, de aanroeper en het protocolkanaal volgen (scripts/recordsbord_test.mjs)',
+  'hlodblocks.js': 'render-streaming v077 (#1460, ADR 0081): HLOD per blok voor de verre gebouwlaag als pure logica (gedeelde muren weg, dozen op afstand); de aansluiting op workers/farmesh.js volgt (scripts/hlodblocks_test.mjs, docs/RENDER-STREAMING.md)',
   'thermiek.js': 'thermiekbellen (#1693): lift en wijzer als pure functie van plek, speldag en uur (scripts/thermiek_test.mjs); de aansluiting op de vliegmodellen volgt',
   'werkcruise.js': 'werkcruise (#1633): de trekker houdt de werksnelheid vast als pure regel per speler (scripts/werkcruise_test.mjs); de aansluiting op de voertuiglus volgt',
   'wijkklussen.js': 'klussenbord per wijk (#1671): pure regel op districtAt (scripts/wijkklussen_test.mjs); het klussenbord in de telefoon gebruikt hem (phone.js wijkKlusActie, #1671)',

@@ -1,0 +1,44 @@
+{
+ "note": "Bovengrenzen voor de scene-telling (game/js/scene3d/census3d.js, `__scene3d.census()` in het spel, v077 #1460). Gemeten vóór de ronde in Electron (stad, 1080p High): ~4943 meshes, ~9463 knopen, matrixwandeling 7,65 ms. De grenzen zijn het doel van de ronde; scripts/perf/nodecensus.mjs --check=<census.json> keurt een opgeslagen telling en scripts/scenebudget_test.mjs bewaakt de logica.",
+ "totaal": {
+  "meshes": 2500,
+  "nodes": 5500,
+  "walk": 3500
+ },
+ "perSoort": {
+  "los": {
+   "maxGroepKnopen": 40
+  },
+  "building": {
+   "maxGroepKnopen": 12
+  },
+  "road": {
+   "maxGroepKnopen": 8
+  },
+  "water": {
+   "maxGroepKnopen": 6
+  }
+ },
+ "vastAandeel": {
+  "minimaalVanGroepen": 0.5,
+  "toelichting": "minstens de helft van de groepen bovenin de scène staat in rust buiten de matrixwandeling"
+ },
+ "lagen": {
+  "note": "Grenzen per samengevoegde of geïnstancede laag, gekeurd door de eigen test op een vaste opstelling (deterministisch, zonder GPU).",
+  "stationMachines": {
+   "opstelling": "190 kaartautomaten (scripts/ticketmachines_test.mjs)",
+   "knopen": 12,
+   "meshes": 7,
+   "tekenaanroepen": 7,
+   "voor": "1521 knopen, 1140 meshes, 1330 tekenaanroepen (1140 meshes en 190 sprites)"
+  }
+ },
+ "programmas": {
+  "note": "Grenzen op het aantal programma-sleutels (scripts/perf/programkeys.mjs, three r160 nagebootst) en de materialen per laag, gekeurd door scripts/programkeys_test.mjs. Gemeten 19-12: voertuigen uit het register en twee modulaire mensen (man en vrouw) samen 8 sleutels.",
+  "voertuigenEnMensen": 8,
+  "stationLaag": {
+   "materialen": 7,
+   "programmas": 2
+  }
+ }
+}
