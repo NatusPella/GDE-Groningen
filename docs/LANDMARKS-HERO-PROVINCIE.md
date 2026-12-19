@@ -280,10 +280,15 @@ Het script `scripts/world/gebouw_beeldvergelijk.mjs` van die tak bestaat nu. Het
 
 Wat "verdacht" betekent voor het vervolg: het palet van de huizen (het bakstenen model is te rood of te donker naast het straatbeeld) en het ritme van de gevels (de ramen staan te regelmatig). Nog niet bijgesteld in deze ronde; de volledige run over alle 391 plaatsen (ca. 7 s per plaats met netwerk) is niet gedaan.
 
-## H. Geheugen (budget ADR 0077: alle heroes samen binnen 40 MB)
+## H. Geheugen (budget ADR 0077: alle heroes samen binnen 40 MB resident)
 
-- Stad: 37,4 MB als alle 17 modellen op alle niveaus tegelijk resident zouden zijn (de bovengrens uit `landmarks_hero_test`); in het spel 4 tot 7 MB (census).
-- Provincie: 173 modellen, alle niveaus samen 198 MB als bovengrens (nooit resident); het slechtste cluster in het spel (vier heroes op niveau 0 plus alle massaniveaus binnen 600 m) is 12,4 MB bij de datacenters van de Eemshaven. De stad en de provincie liggen 8 tot 40 km uit elkaar, dus de som van een stadscluster (hoogstens ca. 7 MB) en het zwaarste provinciecluster (12,4 MB) is ca. 20 MB. De 40 MB als bovengrens van alle modellen op alle niveaus gaat met de provincie niet meer op (237 MB samen); wat het geheugen begrenst is het gedeelde evictiebeleid (hooguit vier keer niveau 0 resident, niveau 0 weg na 2,2 x de heroafstand). Dat verschil staat in ADR 0077 (uitbreiding).
+Het besluit is een harde grens voor het residente geheugen van alle hero-geometrie samen op de client (stad en provincie). De grens wordt gehandhaafd door de bouwcache met LRU in `herolayer3d.js` (met `evictByBytes` in `herolod.js`): hooguit 3 heroes op niveau 0 (4 resident, samen hoogstens 16 MB), massaniveaus binnen 400 tot 600 m (samen hoogstens 12 MB, een massaniveau gaat los voorbij 1.650 m), de rest op niveaus van enkele tientallen driehoeken. De provinciebouwers vallen er vanzelf onder: ze zijn generatoren die in plakken worden gebouwd en delen hun geometrie per model.
+
+- **Scenario in de test** (`hero_provincie_test.mjs` 4b): de camera loopt door de clusters (datacenters, ketelgebouw, tankrij, gaseenheden, Delfzijl, Hoogkerk) met de 17 stadsheroes aanwezig: alle hero-geometrie samen is hoogstens **14,2 MB** resident (bij het ketelgebouw), hooguit 3 heroes op niveau 0.
+- Het slechtste cluster zonder LRU (vier zwaarste heroes plus alle massaniveaus binnen 600 m) is 12,4 MB bij de datacenters.
+- Bovengrens van alle modellen op alle niveaus tegelijk: provincie 198 MB, stad 37,4 MB; dat wordt nooit resident en is geen budget.
+- Het grootste model (het ketelgebouw) heeft 59.940 driehoeken (4,7 MB); een lager plafond voor de grootste modellen of meer instancing bleek niet nodig. Tanks en datacenters delen hun geometrie per maat al (een geometrie, meerdere plaatsen).
+- Het rekenmodel van de stad staat in `docs/LANDMARKS-GEHEUGEN.md`.
 
 ## E. Samen spelen
 

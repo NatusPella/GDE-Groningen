@@ -5,7 +5,7 @@ import { getSettings } from '../settings.js';
 import { perfOff } from '../devflags.js';
 import { HeroBuilder } from './herokit.js';
 import { heroEntryFor } from './heroregistry.js';
-import { LEVELS, LOD1_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
+import { LEVELS, LOD1_DIST, LOD2_DIST, heroStep, heroRadius, pickLevel, allowHero0, evictHero0, evictByBytes, L0_BYTES, L1_BYTES, BYTES_PER_TRI, HYSTERESIS } from './herolod.js';
 import { createHeroBuilder } from './herobuild.js';
 
 // Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). One HeroLOD per landmark building: a THREE.LOD whose update()
@@ -110,6 +110,7 @@ export class HeroLOD extends THREE.LOD {
     this.level = -2;
   }
   _drop0() { this._drop(0); }
+  _drop1() { this._drop(1); }
   update(camera) {
     this.getWorldPosition(_p);
     _c.setFromMatrixPosition(camera.matrixWorld);
@@ -136,6 +137,7 @@ export class HeroLOD extends THREE.LOD {
     if (d < LOD1_DIST * 1.5) this._queue(1);
     if (r0 > 0 && d < r0 * 1.5 && allowed.has(this.hid)) this._queue(0);
     if (this.geo[0] && (r0 === 0 || d > r0 * 2.2)) this._drop0();
+    if (this.geo[1] && d > LOD2_DIST * 1.1) this._drop1(); // the mass level goes too, so the resident cache stays bounded over a long walk
     // fall back to the nearest coarser level that exists
     let show = lv;
     while (show < LEVELS - 1 && !this.geo[show]) show++;
@@ -168,6 +170,14 @@ function heroFrame() {
   const st = getSettings(), step = heroStep(st.quality, st.drawDistance);
   for (const h of INSTANCES) if (h.geo[0]) res.push({ id: h.hid, d: h.dist, r0: heroRadius(step, h.entry.reach) });
   if (res.length > 4) { const drop = new Set(evictHero0(res)); for (const h of INSTANCES) if (drop.has(h.hid)) h._drop0(); }
+  // the byte budgets of the resident cache (herolod.js: level 0 within 16 MB, the mass level within 12 MB, the farthest goes first)
+  const l0 = [], l1 = [];
+  for (const h of INSTANCES) {
+    if (h.geo[0]) l0.push({ id: h.hid, d: h.dist, bytes: h.tris[0] * BYTES_PER_TRI, keep: heroRadius(step, h.entry.reach) });
+    if (h.geo[1]) l1.push({ id: h.hid, d: h.dist, bytes: h.tris[1] * BYTES_PER_TRI, keep: LOD1_DIST });
+  }
+  if (l0.length > 1) { const d0 = new Set(evictByBytes(l0, L0_BYTES)); if (d0.size) for (const h of INSTANCES) if (d0.has(h.hid)) h._drop0(); }
+  if (l1.length > 1) { const d1 = new Set(evictByBytes(l1, L1_BYTES)); if (d1.size) for (const h of INSTANCES) if (d1.has(h.hid)) h._drop1(); }
 }
 
 // The hero object of a landmark building, or null (no entry, switched off, no footprint). ring: the sanitized footprint [[x, y], ...];

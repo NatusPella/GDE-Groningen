@@ -168,6 +168,41 @@ if (!only) {
   globalThis.window.__perfOffDyn = new Set();
   Lay.dropHeroProvincie(scene);
 }
+// 4b. het resident geheugen van ALLE hero-geometrie samen (stad en provincie) in het slechtste scenario: de camera loopt door de dichtste
+// clusters (Eemshaven: datacenters, ketelgebouw, tanks en gaseenheden; Delfzijl; Hoogkerk) terwijl de 17 stadsheroes ook bestaan;
+// het census telt alle geometrie die op dat moment in het geheugen staat (budget 40 MB, ADR 0077 en 0079)
+if (!only) {
+  const THREE = await import('three');
+  const Lay = await import('../game/js/landmarks/heroprovincie_layer3d.js');
+  const HL = await import('../game/js/landmarks/herolayer3d.js');
+  const CityF = await import('../game/js/landmarks/herofootprints.js');
+  const CityR = await import('../game/js/landmarks/heroregistry.js');
+  const scene = new THREE.Scene();
+  const mkRing = (fp) => { const c = Math.cos(fp.angle), s = Math.sin(fp.angle), hx = fp.len / 2, hz = fp.wid / 2; return [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([x, z]) => [fp.x + x * c - z * s, fp.y + x * s + z * c]); };
+  const city = [];
+  for (const fp of CityF.HERO_FOOTPRINTS) { const e = CityR.heroEntry(fp.entry); const b = { name: e.keys[0], landmark: e.keys[0], pts: mkRing(fp) }; const o = HL.heroLodObject(b, b.pts, null); if (o) { o.updateMatrixWorld(true); city.push(o); } }
+  const world = { map: { buildingsNear: () => [] } };
+  const at = (id) => PROV_SITES.find((q) => q.id === id);
+  const route = ['eemshaven-datacenter-a', 'eemshaven-kolenketel', 'eemshaven-tank-1', 'eemshaven-gasunit-1', 'eemshaven-datacenter-d', 'delfzijl-fabriekshal', 'hoogkerk-fabriekshal'].map(at).filter(Boolean);
+  const cam = new THREE.PerspectiveCamera();
+  let peak = 0, peakL0 = 0, where = '';
+  for (const st of route) {
+    for (const off of [[40, 0], [150, 60], [320, -80]]) {
+      cam.position.set(st.x + off[0], 30, st.y + off[1]); cam.updateMatrixWorld(true);
+      Lay.updateHeroProvincie(world, scene, { x: cam.position.x, y: cam.position.z }, null);
+      const grp = scene.children.find((c) => c.name === 'heroprovincie');
+      for (let i = 0; i < 70; i++) { for (const o of [...(grp ? grp.children : []), ...city]) o.update(cam); await new Promise((r) => setTimeout(r, 5)); }
+      const c = HL.heroCensus();
+      if (c.residentMB > peak) { peak = c.residentMB; where = st.id; }
+      peakL0 = Math.max(peakL0, c.levels[0]);
+    }
+  }
+  console.log(`resident geheugen, slechtste scenario (stad plus provincie, camera door de clusters): ${peak.toFixed(1)} MB bij ${where}, hooguit ${peakL0} heroes op niveau 0 tegelijk`);
+  ok(peak <= 40, 'resident geheugen van alle heroes samen <= 40 MB in het slechtste scenario', peak.toFixed(1));
+  ok(peakL0 <= 3, 'hooguit 3 heroes op niveau 0 in het scenario', String(peakL0));
+  Lay.dropHeroProvincie(scene);
+}
+
 // 5. de tabel met plaatsen klopt met de kaartdata (alleen met de caches), de galerij en het document kloppen met de modellen
 if (!only) {
   const { spawnSync } = await import('node:child_process');
