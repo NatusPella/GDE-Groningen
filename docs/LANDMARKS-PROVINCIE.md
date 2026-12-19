@@ -22,7 +22,7 @@ Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2
 | Lauwersoog | visafslag met luifel en kisten, scheepslift met portaal | 1 + 1 |
 | Stations | twee typen: streekstation (luifel, klok, dakruiter) en halte (glazen kap) | 22 |
 
-Het windmolenpark is instanced en is niet aangeraakt.
+Het windmolenpark is instanced en is niet aangeraakt. Schakelaar: `?perfoff=provincekits` zet de detaillaag en de nieuwe kits uit (de oude kits staan er dan weer, bij het laden van de lijst).
 
 ### Driehoeken (niveau 0 / 1 / 2, `node scripts/provincekits_test.mjs --tabel`)
 

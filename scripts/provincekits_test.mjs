@@ -162,6 +162,16 @@ ok(tile('yes', 'Zwembad Proef', 40, 30) && tile('yes', 'Zwembad Proef', 40, 30).
 ok(tile('yes', 'Zeehondenopvang', 20, 12) && tile('yes', 'Zeehondenopvang', 20, 12).k === 'opvang', 'tegelrij met zeehonden wordt opvang');
 ok(tile('yes', 'Nienoord', 30, 14) && tile('yes', 'Nienoord', 30, 14).k === 'castle', 'tegelrij Nienoord wordt een borg');
 ok(!tile('yes', 'Huis van Jansen'), 'een gewoon huis blijft een gewoon huis');
+// de schakelaar ?perfoff=provincekits: geen detaillaag, geen nieuwe kits
+globalThis.window = globalThis.window || globalThis;
+globalThis.window.__perfOffDyn = new Set(['provincekits']);
+{
+  const it = { k: 'church', n: 'Schakelaarkerk', x: 1, y: 2, o: [-10, -4, 10, -4, 10, 4, -10, 4], t: { start_date: '1150' } };
+  const q = K.landmarkParams(it);
+  ok(q && !q.prov && !q.ctype, 'uit: een kerk krijgt geen provincietype');
+  ok(K.landmarkParams({ k: 'gemaal', n: 'G', x: 1, y: 2, t: {} }) === null, 'uit: geen nieuwe kits');
+}
+globalThis.window.__perfOffDyn = new Set();
 console.log('census:', JSON.stringify(census));
 if (process.argv.includes('--tabel')) console.table(rows);
 console.log(`provincekits_test: ${n - bad}/${n} ok (${CASES.length} typen, ${total} kits in de provincie)`);

@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix } from './pixelart3d.js';
 import { hash2 as hash } from './rng.js';
+import { perfOff } from './devflags.js';
 import { provParams, provKitParams, provDetail, provKit, isProvKit, replacesMill, wipMill, NEW_KINDS } from './provincekits.js';
 
 // Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building
@@ -144,10 +145,10 @@ export function landmarkParams(item, fit = null) {
   else if (item.k === 'silo' || item.k === 'factory' || item.k === 'pakhuis') p = industryParams(item, t, box, h);
   else if (item.k === 'flat') p = flatParams(item, t, box, h);
   else if (['townhall', 'station', 'school', 'museum'].includes(item.k)) p = hallParams(item, t, box, h);
-  else if (NEW_KINDS.has(item.k)) p = provKitParams(item, box, h);
+  else if (NEW_KINDS.has(item.k) && !perfOff('provincekits')) p = provKitParams(item, box, h); // (?perfoff=provincekits: the old kits only)
   if (!p) return null;
   const q = { ...base, ...p, ...(look ? look.p : {}) };
-  if (!q.prov) provParams(item, q, h);
+  if (!q.prov) { if (!perfOff('provincekits')) provParams(item, q, h); }
   else if (item.a != null) q.angle = item.a;
   return q;
 }
