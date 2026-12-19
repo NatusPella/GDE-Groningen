@@ -308,6 +308,7 @@ import { BOERDERIJ_WERELD_KIND } from './boerderijwereld.js';
 import { probe } from './hitchprobe.js';
 import { frameBudget, SYS } from './framebudget.js'; // ADR 0075: budget per deelsysteem, gevoed door de probe-secties
 import { hitchlog } from './hitchlog.js';
+import { trackUnderpass, underpassWatch } from './underpasswatch.js'; // onderdoor-hapering (playtest 19-12): telhaak watch.hitch.onderdoor en een notitie in de haperingenlog
 import { camJumpLog } from './camjumplog.js';
 import { initSafety, updateSafety } from './safety.js';
 import { groepAkkoord, meerSpelers, isGast } from './coopgroep.js';
@@ -1358,7 +1359,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       const p = hoofdspeler(world);
       let plek = '';
       try { plek = placeLabel(world, p.x, p.y).name || ''; } catch (e) { plek = ''; /* de plek is een extra */ }
-      const scene = [world.paused ? 'pauze' : '', world.cineJumpLoading || loadHeld(world) ? 'laden' : '', cineNuVlag() ? 'film' : '', p.inVehicle ? 'voertuig' : '', world.coopNet ? 'samen' : ''].filter(Boolean).join('+');
+      const scene = [world.paused ? 'pauze' : '', world.cineJumpLoading || loadHeld(world) ? 'laden' : '', cineNuVlag() ? 'film' : '', p.inVehicle ? 'voertuig' : '', world.coopNet ? 'samen' : '', underpassWatch.near(performance.now()) ? 'onderdoor' : ''].filter(Boolean).join('+');
       return { plek, scene, x: Math.round(p.x), y: Math.round(p.y) };
     },
     memory: () => {
@@ -1390,6 +1391,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     laatsteFrameMs = frameWorkMs(frameMs, zuinig);
     last = now;
     syncHitchlog();
+    try { trackUnderpass(hoofdspeler(world), world.map, frameMs, now, hitchlog.note); } catch (e) { devWarn('underpasswatch', e); }
     probe.begin(now);
     probe.mark('frame'); // #804: het gat tussen twee frames (GPU-wacht) krijgt een eigen naam, zodat de volgende sectie niet van de vorige frame-mark erft
     const t0 = performance.now();

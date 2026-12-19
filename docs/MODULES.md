@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2481 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2482 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1122,7 +1122,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 312 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 541 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1957 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1959 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1413,7 +1413,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | passanthulp.js | 65 | De twee haken van #1679 die nog los hingen: helpPassant (iemand overeind helpen die ligt) en passantDuwen (iemand omver lopen). |
 | passanthulplive.js | 35 | E bij een voetganger die ligt = overeind helpen, en te voet tegen een voetganger opbotsen = duwen (#1679, regels in passanthulp.js). |
 | pathbudget.js | 14 | #804: na een spawngolf bouwden tientallen nieuwe voertuigen in hetzelfde frame hun pad op (traffic-piek 274 ms). |
-| pathgraphbuild.js | 186 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
+| pathgraphbuild.js | 199 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
 | pausemenu.js | 3463 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
@@ -1669,7 +1669,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | rooms3d.js | 187 | Binnensets (bouwsteen G0b): het tekenen van de kroeg, de woonkamer en de garage uit roomspec.js. |
 | roomspec.js | 175 | Binnensets (bouwsteen G0b): de pure kant van de drie nieuwe kamers waar een dialoog binnen speelt, naast kantoor, serverkamer, Loket en Oma's keuken (stagese... |
 | routeribbon.js | 50 | De route-ribbon (scene3d.js): de gele chevronstrook die de volgende 80 m van de route op de weg legt. |
-| routing.js | 1291 | - |
+| routing.js | 1292 | - |
 | runsummary.js | 85 | Run summary (QA, 13-12; dev runs only): one object per run with what went wrong, so a test run, a bot run or an evening of playing with ?dev ends with a shor... |
 | ruralarea.js | 62 | De streek van het platteland voor het veld- en dierendecor (#1438): de acht streken van regioleven.js plus twee voor het landschap erbij (de Hondsrug in het ... |
 | safehuisplek.js | 297 | Safehouses (#414): waar een huisje mag staan. |
@@ -2203,6 +2203,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | uitleg.js | 126 | Uitleg met iconen en animatie (#989): het dunne component .ds-uitleg (ds-components.css). |
 | uitlegdata.js | 121 | De data van de uitleg met iconen en animatie (uitleg.js, #989). |
 | uitlegkaarten.js | 16 | De regelkaart van Even pinnen (M02, #989): drie stappen als iconen in plaats van de zin "Schud de politie af: rij een garage in". |
+| underpasswatch.js | 67 | Onderdoor-wachter (playtest 19-12, #1460: "na het onderdoor rijden onder een autobrug stond het scherm een paar seconden stil"). |
 | unlockbase.js | 20 | Voertuigen die aan een prestatie hangen (politieauto na "Foetsie", politieboot na "Heel Grunn zoekt je"): prestaties gelden voor het hele profiel (gde-presta... |
 | unlockgate.js | 160 | De gedeelde ontgrendelpoort (#1131, WP8 van de verhaal-epic; één poort voor het verhaal, Bezit en de voetbalcarrière). |
 | unlockrule.js | 48 | De ene regel voor "wanneer is iets speelbaar" (#1537, epic #1542): alles hangt aan de verhaalvoortgang (unlockgate.js), behalve wat hier met een reden in de ... |

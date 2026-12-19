@@ -354,6 +354,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (window.__programWatch) out.watch = { stats: window.__programWatch.stats(), late: window.__programWatch.late(), first: window.__programWatch.first ? window.__programWatch.first() : [] }; // shaderprogramma's na de start (voorbereid of pas bij het tekenen), per route (v072-perf-f4)
   // #1460: de stand van de adaptieve kwaliteitsregelaar en de render-lagen (occlusie, klein, poolcellen) aan het eind van de route
   if (sc && sc.census) { const c = sc.census(); out.watch = { ...(out.watch || {}), quality: c.quality || null, render: c.render || null }; }
+  if (window.__onderdoorWatch) (out.watch || (out.watch = {})).hitch = { onderdoor: window.__onderdoorWatch.stats() }; // onderdoor-hapering (playtest 19-12): doorgangen onder een dek of door een tunnel, het zwaarste beeld tot 3 s erna en de haperingen (>= 250 ms) daarin (game/js/underpasswatch.js)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));
   if (window.__perfDepth) { out.slowDraws = [...slowDraws].sort((a, b) => b[1].ms - a[1].ms).slice(0, 25).map(([k, e]) => [k, e.n, Math.round(e.ms), Math.round(e.max)]); slowDraws.clear(); }
   // PERF_DIAG=1: de zichtbare gewone meshes aan het eind van de route, per eigenaar en reden (waarom een weg nog los tekent: transparant materiaal, noBatch, nog niet samengevoegd)

@@ -96,6 +96,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 - Wijken (#1353): oudere woningen krijgen soms een erker, en schuine daken een dakgoot met regenpijp die per bouwperiode verschilt (zink, aluminium, antraciet); dezelfde gevel bij elke speler; nog niet in beeld bekeken.
 - Gebouwen (#917): geen coplanaire vlakken meer op markt-kramen, zonnepaneelsteunen en dakafvoeren (een geometrie-audit op een kleine kaart vond ze); nog niet in beeld bekeken.
 - Boerderij (#1373): de Bietenbeer B6, een zesrijige bietenrooier met cabine, rooiaggregaat, elevator en bunker, als voertuigmodel (nog niet in de catalogus); nog niet in beeld bekeken.
+- Onderdoor rijden (#1713): na het rijden onder een brug of door een tunnel hapert het beeld niet meer doordat de routeplanner zijn kaart in te grote stukken opnieuw opbouwde; elke onderdoorgang komt nu als notitie in de haperingenlog, zodat een melding de plek noemt; lokaal per speler; de stilstand van enkele seconden zelf is nog niet in Electron nagemeten.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

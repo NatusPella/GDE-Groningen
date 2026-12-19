@@ -8,12 +8,22 @@
 // consts = { THROUGH_BUILDING_COST, SERVICE_COST, OFFROAD_COST, STEPS_COST, MOTORWAY_AVOID, BIKE_COST, MOTORWAY_TYPES }
 export const ROADS_PER_STEP = 250;
 const EDGES_PER_STEP = 40000;
+// Onderdoor-hapering (playtest 19-12): een vaste stap van 250 wegen kostte 30 tot 105 ms als de doorsteektoets (throughOf) zijn geheugen kwijt was,
+// en de componentenstappen liepen in één keer over 120.000 knopen. Met h.now (de klok van de aanroeper) yieldt de bouw ook zodra een stap
+// STEP_MS duurt; zonder h.now blijven de vaste stappen. Zelfde graaf: een yield verandert niets aan de uitkomst (pathgraphbuild_test).
+const STEP_MS = 2;
+const CLOCK_EVERY = 8; // wegen (en x 512 knopen of kanten) tussen twee klokvragen
 
 export function* graphBuildSteps(graphRoads, h) {
   const { THROUGH_DEEP_FACTOR = 1, THROUGH_BUILDING_COST, SERVICE_COST, OFFROAD_COST, STEPS_COST, MOTORWAY_AVOID, BIKE_COST, MOTORWAY_TYPES } = h.consts;
   // de snelste route (21-11): wat het voertuig officieel niet mag (tegen de richting in, een voetpad, fietspad, snelweg, buslaan) is met
   // een lichte toeslag toegestaan; alleen trappen blijven duur voor wie niet loopt. Zie docs/ROUTEREGELS.md.
   const SOFT = h.consts.SOFT_COST, SOFT_ROAD = h.consts.SOFT_ROAD_COST;
+  const now = typeof h.now === 'function' ? h.now : null;
+  let stepT = now ? now() : 0;
+  // is de lopende stap op? (alleen met een klok); na elke yield begint de stap opnieuw (lap())
+  const due = () => !!now && now() - stepT >= (h.stepMs || STEP_MS);
+  const lap = () => { if (now) stepT = now(); };
   const ids = new Map();
   const xs = [], ys = [];
   const roadNodes = new Map();
@@ -32,7 +42,7 @@ export function* graphBuildSteps(graphRoads, h) {
     return id;
   };
   for (let ri = 0; ri < graphRoads.length; ri++) {
-    if (ri && ri % ROADS_PER_STEP === 0) yield 'wegen';
+    if (ri && (ri % ROADS_PER_STEP === 0 || (ri % CLOCK_EVERY === 0 && due()))) { yield 'wegen'; lap(); }
     const road = graphRoads[ri];
     const n = road.pts.length;
     const rn = new Int32Array(n);
@@ -87,19 +97,20 @@ export function* graphBuildSteps(graphRoads, h) {
       }
     }
   }
-  yield 'wegen klaar';
+  yield 'wegen klaar'; lap();
   const N = xs.length;
   // een CSR van 100.000+ kanten is een enkele stap te groot: ook hier een yield per blok kanten
   const csr = function* (flat, extra = null) {
+    lap();
     const m = flat.length / 3;
     const offsets = new Int32Array(N + 1);
-    for (let e = 0; e < m; e++) { offsets[flat[e * 3] + 1]++; if (e && e % EDGES_PER_STEP === 0) yield 'tellen'; }
+    for (let e = 0; e < m; e++) { offsets[flat[e * 3] + 1]++; if (e && (e % EDGES_PER_STEP === 0 || (e % (CLOCK_EVERY * 512) === 0 && due()))) { yield 'tellen'; lap(); } }
     for (let i = 0; i < N; i++) offsets[i + 1] += offsets[i];
     const fill = offsets.slice(0, N);
     const to = new Int32Array(m), len = new Float32Array(m);
     const road = extra ? new Int32Array(m) : null;
     for (let e = 0; e < m; e++) {
-      if (e && e % EDGES_PER_STEP === 0) yield 'vullen';
+      if (e && (e % EDGES_PER_STEP === 0 || (e % (CLOCK_EVERY * 512) === 0 && due()))) { yield 'vullen'; lap(); }
       const k = fill[flat[e * 3]]++;
       to[k] = flat[e * 3 + 1];
       len[k] = flat[e * 3 + 2];
@@ -107,10 +118,11 @@ export function* graphBuildSteps(graphRoads, h) {
     }
     return { start: offsets, to, len, road };
   };
-  const components = (adj) => {
+  const components = function* (adj) {
     const comp = new Int32Array(N).fill(-1);
     const stack = [];
     let best = -1, bestSize = 0, id = 0;
+    let visited = 0;
     for (let s0 = 0; s0 < N; s0++) {
       if (comp[s0] >= 0 || adj.start[s0] === adj.start[s0 + 1]) continue;
       comp[s0] = id;
@@ -119,6 +131,7 @@ export function* graphBuildSteps(graphRoads, h) {
       while (stack.length) {
         const u = stack.pop();
         size++;
+        if (++visited % (CLOCK_EVERY * 512) === 0 && due()) { yield 'componenten'; lap(); }
         for (let e = adj.start[u]; e < adj.start[u + 1]; e++) {
           const v = adj.to[e];
           if (comp[v] < 0) { comp[v] = id; stack.push(v); }
@@ -140,11 +153,11 @@ export function* graphBuildSteps(graphRoads, h) {
   for (let i = 0; i < drive.length; i += 3) { driveUndirected.push(drive[i], drive[i + 1], drive[i + 2], drive[i + 1], drive[i], drive[i + 2]); if (i && i % (EDGES_PER_STEP * 3) === 0) yield 'drive-ongericht'; }
   yield 'undirected';
   const driveFree = yield* csr(driveUndirected); driveUndirected = null; yield 'free';
-  const walkComp = components(walkAdj); yield 'walkcomp';
-  const driveComp = components(driveFree); yield 'drivecomp';
+  const walkComp = yield* components(walkAdj); yield 'walkcomp'; lap();
+  const driveComp = yield* components(driveFree); yield 'drivecomp'; lap();
   const driveAdj = yield* csr(drive, driveRoad); drive = null; yield 'drive';
   const driveAvoidAdj = yield* csr(driveAvoid, driveRoad); driveAvoid = driveRoad = null; yield 'avoid';
-  const bikeComp = components(yield* csr(bikeUndirected)); bikeUndirected = null; yield 'bikecomp';
+  const bikeComp = yield* components(yield* csr(bikeUndirected)); bikeUndirected = null; yield 'bikecomp';
   const mixedAdj = yield* csr(mixed); mixed = null;
   const walkSoftAdj = yield* csr(walkSoft); walkSoft = null; yield 'walk-snelste';
   const bikeSoftAdj = yield* csr(bikeSoft); bikeSoft = null; yield 'bike-snelste';

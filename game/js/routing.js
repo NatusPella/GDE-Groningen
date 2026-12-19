@@ -245,7 +245,8 @@ function startGraphBuild(map) {
   // platte testkaarten zonder raster vallen terug op hun eigen wegenlijst
   const graphRoads = map.orderedRoads ? map.orderedRoads() : map['roads'] || [];
   syncThroughCache(map);
-  const hooks = { ...GRAPH_HOOKS, throughOf: (road, i, ax, ay, bx, by) => throughOf(map, road, i, ax, ay, bx, by) };
+  // now: de bouwstappen houden zich ook aan een tijdslimiet, niet alleen aan een aantal wegen (pathgraphbuild.js STEP_MS, onderdoor-hapering 19-12)
+  const hooks = { ...GRAPH_HOOKS, throughOf: (road, i, ax, ay, bx, by) => throughOf(map, road, i, ax, ay, bx, by), now: () => performance.now() };
   // de versies van het begin: verandert er tijdens de bouw iets, dan is de nieuwe graaf meteen weer verouderd en volgt een nieuwe bouw
   return { map, graphRoads, gen: graphBuildSteps(graphRoads, hooks), roadVer: map._roadVer || 0, buildingVer: map._buildingVer || 0, ms: performance.now() - t0, steps: 0 };
 }
