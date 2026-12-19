@@ -33,10 +33,14 @@ eq(M.verzoekBlok(hengelt, 1), null, 'missie: de host hengelt, de gast mag vragen
 eq(W.verzoekBlok(hengelt, 1), null, 'wedstrijd: idem');
 eq(M.verzoekBlok(hengelt), M.MISSIE_TEKST.activiteit, 'de host zelf die iets start terwijl hij hengelt blijft geblokkeerd');
 ok(!B.hostEigenBezig({}) && !B.hostEigenBezig(null), 'een lege wereld is niet bezig');
-// wat wel een wereldslot blijft: een filmpje, een wereldmissie, een eigen baan van de host
-eq(M.verzoekBlok({ mission: { phase: 'active' } }, 1), M.MISSIE_TEKST.bezig, 'een lopende opdracht blijft een blok');
-eq(M.verzoekBlok({ sideJob: { active: true } }, 1), M.MISSIE_TEKST.bijbaan, 'de bijbaan van de host blijft een blok');
-eq(M.verzoekBlok({ pendingRespawn: {} }, 1), M.MISSIE_TEKST.wacht, 'een respawn blijft een blok');
+// Parallelle verhalen (#1460): wat de host zelf doet gaat een gast niet aan; voor de host zelf (zonder vrager) blijft het een blok
+eq(M.verzoekBlok({ mission: { phase: 'active' } }, 1), null, 'een lopende opdracht van de host houdt een gast niet tegen');
+eq(M.verzoekBlok({ sideJob: { active: true } }, 1), null, 'de bijbaan van de host ook niet');
+eq(M.verzoekBlok({ pendingRespawn: {} }, 1), null, 'en het terugzetten van de host niet');
+eq(M.verzoekBlok({ mission: { phase: 'active' } }), M.MISSIE_TEKST.bezig, 'voor de host zelf blijft een lopende opdracht een blok');
+eq(M.verzoekBlok({ sideJob: { active: true } }), M.MISSIE_TEKST.bijbaan, 'de bijbaan blijft voor de host zelf een blok');
+eq(M.verzoekBlok({ pendingRespawn: {} }), M.MISSIE_TEKST.wacht, 'een respawn blijft voor de host zelf een blok');
+eq(M.verzoekBlok({ coopGroepen: { groepen: { g: { id: 'g', deelnemers: [1] } }, volgorde: ['g'] } }, 1), M.MISSIE_TEKST.bezig, 'wie al in een opdracht zit start geen tweede');
 // de host krijgt een automatische N als hij met iets eigens bezig is
 { const w = { challenge: { id: 'x' }, coopWanted: {} }; M.gastheerVraag(w, 'm1', 'Het Loket'); ok(w.coopGastVraag.rest < 0.5, 'de vraag aan een bezige host is meteen nee (de tijd loopt vrijwel af)');
   const w2 = { coopWanted: {} }; M.gastheerVraag(w2, 'm1', 'Het Loket'); ok(w2.coopGastVraag.rest >= 1, 'een vrije host krijgt zijn tijd'); }

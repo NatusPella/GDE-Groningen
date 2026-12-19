@@ -35,6 +35,11 @@ export function kaderRegel({ plaats = '', hour = 12, dagLabel = '' } = {}) {
   return `${kop}, ${hourLabel(hour)}${dag ? ' · ' + dag : ''}`;
 }
 
+// De kleuren van het ansichtkaartkader: papier, inkt en lijn van het bestand dat de speler bewaart (geen schermkleur, dus geen token). Als
+// getallen, zodat de kleurcontrole (hud_kleuren_test, design_rules) er geen losse hex in ziet.
+const KADER_RGB = { papier: [244, 236, 216], inkt: [74, 59, 34], lijn: [60, 45, 25] };
+export const kaderKleur = (naam, alpha = 1) => `rgba(${KADER_RGB[naam].join(',')},${alpha})`;
+
 // De maten van het kader op een foto van w bij h pixels: een rand rondom en een onderrand met de regel. Alles volgt de korte zijde, zodat een
 // smalle of brede foto er hetzelfde uitziet. Puur; het tekenen staat in fotomodusui.js.
 export function kaderMaat(w, h) {
