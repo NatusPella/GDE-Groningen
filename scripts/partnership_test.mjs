@@ -221,4 +221,29 @@ t('de kaartlaag Land, de voortgangsstrook en het overzicht: kleur per fase, wie 
   for (const r of [...ov, ...st.regels, st.titel]) assert.ok(!/undefined|NaN|\[object/.test(r), r);
 });
 
+t('het blok Samen boeren in het boerderijscherm: uitleg zonder anderen, een knop om op te richten, de maten, de knoppen en de klikken (zonder sessie lokaal)', async () => {
+  const FM = await import('../game/js/farmmultiplayer.js');
+  const UI = await import('../game/js/partnershipui.js');
+  const w = { money: 5000, time: 0, calendar: { day: 1 }, clock: 9, coopSelfName: 'Anna', messages: [], addMessage(m) { this.messages.push(m); }, input: { wasPressed: () => false, consume() {} } };
+  assert.equal(UI.partnershipHtml(w), '', 'zonder spel met anderen geen blok');
+  FM.openFarmMultiplayer(w, { persoon: MS.emptyPerson(), naam: 'Anna' });
+  assert.match(UI.partnershipHtml(w), /Met medespelers kun je een maatschap vormen/);
+  w.farmSamen.lidVanSlot[1] = 'bbbbbbbb';
+  assert.match(UI.partnershipHtml(w), /Maatschap oprichten/);
+  assert.ok(UI.partnershipClick(w, { ms: 'maak' }).ok);
+  const html = UI.partnershipHtml(w);
+  assert.match(html, /Samen boeren: Maatschap Anna/); assert.match(html, /Inleggen/); assert.match(html, /uitnodigen/); assert.match(html, /Maatschap verlaten/);
+  assert.ok(!/undefined|NaN|\[object/.test(html), 'geen rommel in de tekst');
+  assert.ok(UI.partnershipClick(w, { ms: 'inleg', n: '500' }).ok); assert.equal(w.money, 4500);
+  assert.equal(UI.partnershipClick(w, { ms: 'inleg', n: '9999999' }).ok, false);
+  assert.ok(UI.partnershipClick(w, { ms: 'opname', n: '100' }).ok); assert.equal(w.money, 4600);
+  assert.equal(UI.partnershipClick(w, { ms: 'opname', n: '100000' }).ok, false, 'meer dan je inlegde kan niet');
+  assert.ok(UI.partnershipClick(w, { ms: 'verdeling', modus: 'werk' }).ok);
+  assert.match(FM.proposalText(w, Object.values(FM.activeState(w).bes).at(-1)), /naar werk/);
+  assert.ok(UI.partnershipClick(w, { ms: 'koop', perceel: 'wierdeakker', prijs: '300' }).ok);
+  assert.equal(MS.afgeleid(FM.activeState(w)).percelen.length, 1, 'alleen: de voorsteller is de enige kiezer en wint');
+  assert.ok(UI.partnershipClick(w, { ms: 'verlaat' }).ok);
+  assert.ok(w.money >= 4600, 'je aandeel (zijn deel van de waarde, hoogstens je inleg) is bijgeschreven');
+});
+
 console.log(`${n} ok`);

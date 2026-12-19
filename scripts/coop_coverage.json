@@ -587,7 +587,8 @@
     "fieldwork",
     "machineshare",
     "cropcalendar",
-    "fieldmaplayer"
+    "fieldmaplayer",
+    "partnershipui"
    ],
    "eigenaar": "speler",
    "gast": "Eigen erf per speler (pauzemenu, Boerderij) en samen boeren (farmmultiplayer.js, bericht k farm): een maatschap met maten, een veld per vak met een claim per vak, machines delen met akkoord van de ontvanger. Elke speler start zelf het werk (Samen werken, E bij een gedeeld veld), ook een gast; de vaste akker en je eigen akker blijven los daarvan. De klus op het land van je eigen akker speel je als lokale minigame (boerderijgast.js).",

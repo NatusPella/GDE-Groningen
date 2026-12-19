@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2330 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2331 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -193,7 +193,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boerderijdag.js | 52 | #669: de dagelijkse keuze van de boerderij in één beeld. |
 | boerderijgast.js | 189 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
 | boerderijlive.js | 537 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
-| boerderijui.js | 590 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
+| boerderijui.js | 594 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
 | boerderijwereld.js | 1798 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
 | boerrang.js | 64 | De rangen van de boer (#1373, audit B3): wat elk niveau van het vak Landbouw opent. |
 | boerstory.js | 60 | Het verhaal rond de boer (#1373, audit B2 en B4): het bezoek aan hoeve Zeldenrust (N5, Oom Hindrik en Tante Aaltje) en daarna de akte bij de notaris (N5.2), ... |
@@ -593,7 +593,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | farmmarker3d.js | 54 | De markering van een veld in de wereld (#985): een paal met een vlag in de kleur van de status op de hoek van het veld, een vorm bovenop (kleur is nooit de e... |
 | farmmodel.js | 132 | Het model achter het overzicht van de eigen boerderij (menu-ronde 21-11, #1013): per veld één kaart met de stand in het woord van de speler (kaal, bewerkt, g... |
 | farmmodels3d.js | 185 | De boerderijplaatjes in 3D (22-11, docs/BOERDERIJ-VISUEEL-22-11.md): laag-poly previewmodellen voor de boerderijschermen: koe, schaap, kip, silo, schuur, kas... |
-| farmmultiplayer.js | 496 | Samen boeren over het net (Farming: maatschap en samen werken aan één veld): de maatschap, het veld per vak en het delen van machines. |
+| farmmultiplayer.js | 535 | Samen boeren over het net (Farming: maatschap en samen werken aan één veld): de maatschap, het veld per vak en het delen van machines. |
 | farmmultiplayerlive.js | 10 | De koppeling van samen boeren (farmsamennet.js) met de eigen boerderij van deze speler (boerderijlive.js): de maatschap staat in b.maatschap, dus in de eigen... |
 | farmpics.js | 81 | De plaatjes van de boerderijschermen (22-11, docs/BOERDERIJ-VISUEEL-22-11.md): elke kaart krijgt een stilstaand 3D-plaatje van de dingen op het scherm (trekk... |
 | farmpicshtml.js | 52 | De markup van de boerderijplaatjes (22-11, docs/BOERDERIJ-VISUEEL-22-11.md): de plaatsvakken (data-fp) met een groot icoon, de lege staat en de sleutels. |
@@ -1310,6 +1310,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | parkplekken.js | 21 | Parkaankleding (#23): de bekende stadsparken krijgen banken en prullenbakken in een ring rond het hart, met de gezichten naar het midden. |
 | partnerhud.js | 115 | Samen spelen (#95): de partner in beeld. |
 | partnership.js | 322 | De maatschap: een gedeeld boerenbedrijf van meerdere spelers (Farming: maatschap en samen werken aan één veld). |
+| partnershipui.js | 48 | Het blok "Samen boeren" in het tabblad Erf en opslag van de boerderij (Farming: maatschap en samen werken aan één veld): een maatschap oprichten, medespelers... |
 | passagecheck.js | 43 | Roads through buildings: every stretch of a street, cycleway or footway that runs inside a building footprint, and what the game makes of it (passages.js). |
 | passages.js | 489 | Building passages: the corridors that footways and streets cut through a footprint (collision.js keeps walkers inside them, vehicle.js and the spot checks tr... |
 | pathbudget.js | 14 | #804: na een spawngolf bouwden tientallen nieuwe voertuigen in hetzelfde frame hun pad op (traffic-piek 274 ms). |
