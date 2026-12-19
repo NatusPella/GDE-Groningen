@@ -232,7 +232,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | businterieur.js | 159 | De passagiersruimte van een stadsbus (#444, #442, #847): rijen dubbele stoelen met een gangpad, haltestangen, een handrail boven het gangpad en plekken waar ... |
 | businterieur3d.js | 442 | De passagiersruimte van de bus in beeld (#444, #442, #833, #847): stoelen, haltestangen, handrail en reizigers die zitten of staan, door de ramen en de open ... |
 | buslive.js | 271 | Live bussen (#395, #922), de bedrading: de stand van de echte bussen bijhouden, de uitzetter uit Instellingen respecteren en de opvraag doen (in Electron via... |
-| busmap.js | 114 | De live bussen op de kaart (#922): de echte busposities zijn de USP, dus ze staan met hun dienst en lijn op de minikaart en de grote kaart, met een eigen ico... |
+| busmap.js | 140 | De live bussen op de kaart (#922): de echte busposities zijn de USP, dus ze staan met hun dienst en lijn op de minikaart en de grote kaart, met een eigen ico... |
 | busmelding.js | 30 | De rustige HUD-melding bij de eerste live bus (#922): "Live bus: lijn 3 rijdt hier nu echt, richting ...". |
 | busride.js | 285 | Een lijnrit als toestandsmachine (#15): de bus volgt een busroutes.js-lijn langs de haltes volgens de dienstregeling van busservice.js. |
 | busroutes.js | 311 | Buslijnen als routemodel (#80): een lijn is een gekettinkte polylijn met haltes op boogafstand, en een rit (runner) die er heen en weer of rond overheen gaat. |
@@ -372,7 +372,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbezig.js | 50 | Samen spelen (#429): wie bezig is met een eigen activiteit (hengelen, boeren, pannenkoeken bakken, de beiaard) is zichtbaar voor de anderen. |
 | coopbezig3d.js | 82 | Samen spelen (#429): wie van de andere spelers hengelt, pannenkoeken bakt of de beiaard speelt, staat in beeld met zijn hengel, pan of klepels in de hand. |
 | coopbezit.js | 323 | Samen spelen (#449): je eigen voertuig of pand meenemen naar de wereld van een ander ("bezorgen en delen"). |
-| coopbijbaan.js | 725 | Samen spelen (#452): bijbanen samen doen. |
+| coopbijbaan.js | 738 | Samen spelen (#452): bijbanen samen doen. |
 | coopboot.js | 104 | Samen spelen (#434): een boot bij de gast beweegt glad. |
 | coopbronnen.js | 24 | Samen spelen (#452): wat de host een gast laat zien aan tijdelijke rekwisieten en doelen. |
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
@@ -600,6 +600,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | farmstatus.js | 141 | De stand van elk veld als één klein, puur model (#985): wat staat er, hoe ver is het, wat is de volgende klus. |
 | farmworkers.js | 101 | De zichtbare AI-werkers van Bezit, het pure deel (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.2): welke werkers er nu in beeld komen, waar ze staan lang... |
 | farmworkers3d.js | 105 | De zichtbare AI-werkers van Bezit in de wereld (epic #1095, #1101; ontwerp docs/BEZIT-21-11.md 5.2): een figuur in boerenkleding op een trekker met het werkt... |
+| farmyardwork.js | 33 | Samen boeren: van wie is het erf? (#1476, B13) Puur: geen net, geen DOM, geen opslag. |
 | farprops.js | 283 | - |
 | fasttravel.js | 81 | Snelreizen in de wereld (G49, besluit eigenaar 11-12): je stapt in bij een bushalte, een station of een taxistandplaats, kiest een bestemming, ziet een korte... |
 | fasttravellive.js | 64 | Snelreizen in de wereld (G49): de lijm tussen de halte en de taxistandplaats (bushalte.js, taxirank.js) en de rit van Reis erheen (reiskaart.js reisOptieVoor... |
@@ -1045,7 +1046,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
-| mapview.js | 3940 | - |
+| mapview.js | 3942 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
@@ -1170,6 +1171,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
+| multiplayersuccession.js | 88 | Hostwissel en wegvallen: de tijden en de teksten die de spelers zien (#1474, S3). |
 | multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
 | multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 959 | Samen spelen (#443): races en minigames TEGEN elkaar. |
@@ -2089,7 +2091,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle.js | 2507 | - |
 | vehicle/boatspots.js | 300 | Waar mag een boot staan of varen? (#boot-spawn 21-11) Eén centrale regel voor ALLE bootspawns: een boot hoort aan een kade, steiger of haven, of op echt beva... |
 | vehicle/boatwater.js | 496 | De boten: spawnen op het water, varen (wandel, vaarnet, voorrang) en aanleggen (#497). |
-| vehicle/buspop.js | 162 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
+| vehicle/buspop.js | 164 | Buspopulatie (#497), uit vehicle.js gehaald: de streeklijnen op de grotere doorgaande wegen, de live-bussen (#395) en de dienstbussen (#160/#322). |
 | vehicle/busstopai.js | 58 | Lijm tussen de verkeers-AI (traffic.js) en het halteren van een lijnbus (busstop.js, wens eigenaar 23-11). |
 | vehicle/ditchsweep.js | 57 | A ditch is a trap for a car, not a line it can skip (owner: "sommige sloten kan de auto soms overheen rijden"). |
 | vehicle/enter.js | 124 | #497: de instap- en vindregels van vehicle.js, als eigen pure module. |

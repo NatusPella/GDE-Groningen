@@ -590,6 +590,7 @@
    "wegval": "Het gewas groeit lokaal door. Een gast die op de akker van de gastheer meewerkt krijgt per strook loon; de halve strook bij een hostwissel betaalt de host bij netjes stoppen of overdragen uit, en bij wegvallen boekt de gast het laatst gemelde bedrag zelf (boeropen).",
    "test": [
     "scripts/boerderijgast_test.mjs",
+    "scripts/farmyardwork_test.mjs",
     "scripts/farmfieldguest_test.mjs",
     "scripts/boerderij_test.mjs",
     "scripts/farm_delivery_test.mjs",
@@ -1996,6 +1997,7 @@
    "groep": "Sessie en profiel",
    "modules": [
     "coophostwissel*",
+    "multiplayersuccession",
     "multiplayerhostwisselui",
     "simhandover",
     "simhost"
@@ -2011,7 +2013,8 @@
     "scripts/coop/viersp_hostwissel_test.mjs",
     "scripts/multiplayer_hostwissel_trekker_test.mjs",
     "scripts/multiplayer_boerloon_hostwissel_test.mjs",
-    "scripts/multiplayer_hostwissel_boerderij_test.mjs"
+    "scripts/multiplayer_hostwissel_boerderij_test.mjs",
+    "scripts/multiplayersuccession_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

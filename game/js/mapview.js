@@ -37,7 +37,7 @@ import { getOnderdeelSpotsForRender } from './onderdelenlive.js'; // #837
 import { getWrakduikSpotsForRender } from './wrakduikenlive.js'; // #839
 import { getStreekuitdagingSpotsForRender } from './streekuitdaginglive.js'; // #835
 import { getStationsForRender } from './stationtravel.js';
-import { liveBusMarks, roosterBusMarks } from './busmap.js';
+import { liveBusMarks, roosterBusMarks, gekaapteBusMarks } from './busmap.js';
 import { haltesVoorKaart } from './bushalte.js';
 import { reisOptiesVoor, tekenLijnen, lijnLagen } from './reiskaart.js';
 import { kaartRijen } from './ovkaart.js';
@@ -2131,6 +2131,7 @@ function drawDynamicMarkers(ctx, world) {
   for (const b of liveBusMarks(hoofdspeler(world), 4, undefined, world)) icon(null, 'livebus', b.x, b.y, b.label, {}, b.sub); // een gast: de bussen van de host
   // de terugval als er geen live gegevens zijn: de bussen van het spel, duidelijk als Rooster gemarkeerd (busbron.js)
   for (const b of roosterBusMarks(world, 3)) icon(null, 'roosterbus', b.x, b.y, b.label, {}, b.sub);
+  for (const b of gekaapteBusMarks(world, 4)) icon(null, 'kaapbus', b.x, b.y, b.label, {}, b.sub); // een gekaapte live bus (#1493)
   for (const q of ommelandMapSpots()) { if (onbekend(q.x, q.y)) continue; icon('ommeland', q.kind, q.x, q.y, q.name, {}, q.sub); }
   // het eerbetoonbankje (#832): een eigen icoon, altijd zichtbaar zodat de plek
   // aan de westgrens te vinden is (ook voordat je er geweest bent)
@@ -3233,6 +3234,7 @@ const LEGEND = [
     { kind: 'station', label: 'Treinstation', note: 'reizen met de trein, een treindienst rijden', layers: ['trein'] },
     { kind: 'ov-halte', label: 'Bushalte', note: 'een busdienst starten', layers: ['trein'] },
     { kind: 'livebus', label: 'Live bus', note: 'een echte bus op zijn echte plek, met lijn en richting; uit te zetten in Instellingen' },
+    { kind: 'kaapbus', label: 'Gekaapte bus', note: 'een live bus die jij of een medespeler hebt overgenomen: hij rijdt nu zijn eigen dienst' },
     { kind: 'roosterbus', label: 'Rooster', note: 'de terugval: een bus uit het rooster van het spel, alleen als er geen live gegevens zijn' },
   ] },
   { group: 'Onderweg', folded: true, rows: [

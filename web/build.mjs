@@ -17,6 +17,7 @@ import { stripJs, tokens } from './strip.mjs';
 import { loadEsbuild, minifyMode, minifyFiles, bundleRequested } from '../scripts/lib/esbuildstep.mjs';
 import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { modulePreloadTags, preloadStats, reachableFromMain } from './preload.mjs';
+import { packFiles, packList } from '../scripts/lib/modulepack.mjs';
 import { fileURLToPath } from 'url';
 import { cleanCounterCode } from '../game/js/webcount.js';
 import { SITE_URL, START_PAGE, OG_IMAGE, OG_IMAGE_MAX_BYTES, applyToGamePage, headTags, sitemapXml, robotsTxt, directeKnoppen } from './seo.mjs';
@@ -197,6 +198,20 @@ async function main() {
     fs.writeFileSync(gamePage, applyToGamePage(fs.readFileSync(gamePage, 'utf8'), { site }));
   }
 
+  // 2c. #1490: the module pack (--pack or GDE_PACK=1, default off): the modules of the first wave in ONE file that the service worker
+  // unpacks into its cache, so the first start asks for a few dozen files instead of ~1,800. The loose modules stay (fallback without a
+  // service worker, ?nosw); the pack leaves every module byte for byte as it is (no rewriting, unlike a bundler: ADR 0066).
+  let packName = '';
+  if (process.argv.includes('--pack') || process.env.GDE_PACK === '1') {
+    const all = walk(OUT).map(rel).sort();
+    const reach = reachableFromMain(all, (f) => fs.readFileSync(path.join(OUT, f), 'utf8'));
+    const list = packList(all, modulePreloadTags(all, { reachable: reach }));
+    const buf = packFiles(list.map((f) => ({ path: f, data: fs.readFileSync(path.join(OUT, f)) })));
+    packName = `js/modules-${sha(buf).slice(0, 12)}.pack`;
+    fs.writeFileSync(path.join(OUT, packName), buf);
+    console.log(`modulepak: ${list.length} modules in ${packName} (${mb(buf.length)})`);
+  }
+
   // 3. loader + service worker, stamped with the version and a content hash
   // (the cache name) so every build replaces the previous cache
   const files = walk(OUT).sort();
@@ -209,12 +224,12 @@ async function main() {
   const shell = shellFiles(files.map(rel));
   // ADR 0055: the code of the anonymous page count comes from GDE_COUNTER_CODE (GitHub variable); empty or invalid = no counting
   const counterCode = cleanCounterCode(process.env.GDE_COUNTER_CODE || '');
-  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_PRECACHE__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY)).split('__GDE_HOME__').join(JSON.stringify(PLAY ? '../' : ''));
+  const stamp = (src) => src.split('__GDE_CACHE__').join(cacheName).split('__GDE_SIZES__').join(JSON.stringify(sizes)).split('__GDE_PRECACHE__').join(JSON.stringify(shell)).split('__GDE_COUNTER__').join(JSON.stringify(counterCode)).split('__GDE_SILENT__').join(String(OPUS_ONLY)).split('__GDE_PACK__').join(packName).split('__GDE_HOME__').join(JSON.stringify(PLAY ? '../' : ''));
   fs.writeFileSync(path.join(OUT, 'web.js'), stamp(fs.readFileSync(path.join(HERE, 'web.js'), 'utf8')));
   fs.writeFileSync(path.join(OUT, 'sw.js'), stamp(fs.readFileSync(path.join(HERE, 'sw.js'), 'utf8')));
   // #757: modulepreload-hints voor de gewone modules (dev/QA/trailer niet)
   const reachable = reachableFromMain(files.map(rel), (f) => fs.readFileSync(path.join(OUT, f), 'utf8')); // review 22-11 N1: alleen wat vanaf main.js bereikbaar is
-  const tags = modulePreloadTags(files.map(rel), { reachable }).join('\n');
+  const tags = packName ? '' : modulePreloadTags(files.map(rel), { reachable }).join('\n'); // met een pak komen de modules uit de cache: geen 1.800 hints
   const stats = preloadStats(files.map(rel), (f) => fs.statSync(path.join(OUT, f)).size, { reachable });
   console.log('modulepreload: ' + stats.files + ' modules, ' + mb(stats.bytes) + ' in één golf');
   const html = path.join(OUT, 'index.html');

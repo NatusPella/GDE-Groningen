@@ -17,7 +17,8 @@ import { adoptSnapshot } from './storygroupsnet.js';
 import { jnAntwoord } from './jnvraag.js';
 import { wantedVan, zetWantedVan } from './coopgezocht.js';
 import { OudeHost, NieuweHost, HW, HERSTEL, TIJD, maakMomentopname, leesVerbind, bodTekst, pauzeTekst, mislukTekst, vraagWachtTekst, jijTekst, gemistTekst, verbindMisluktTekst,
-  HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
+  HerstelOntvanger, maakHerstel, rangschik, herstelInterval, beurtOp, STILTE_S, BEURT_S, EERSTE_EXTRA_S, weggevallenTekst, weggestemdTekst, jijWeggestemdTekst, jijOvernameTekst, sluitAanTekst, overnameMisluktTekst, overTekst, terugHostTekst } from './coophostwissel.js';
+import { turnChangeText } from './multiplayersuccession.js';
 import { vraagOverdrachtVerstuurd, vraagOverdrachtBinnen } from './coopspelers.js';
 import { weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { figures } from './coopclient.js';
@@ -332,7 +333,6 @@ function verbindMet(world, kamer, wens = null, opt = {}) {
 // start de wereld op de momentopname en opent zijn kamer; de anderen sluiten daar aan. Lukt dat niet binnen een beurt (BEURT_S), dan is de
 // volgende opvolger aan de beurt. Alleen met een kamercode (de lijst en de codes gaan niet over een IP-adres) en niet zonder gasten.
 const POGING_S = 1.5;       // s tussen twee pogingen om bij de kamer van de opvolger aan te sluiten
-const EERSTE_EXTRA_S = 15;  // s: extra beurttijd voor de eerste opvolger (kamer openen + verbinden + één mislukte poging)
 const POGING_MAX_S = 6;    // s: de wachttijd tussen twee pogingen groeit (uitstel) tot hoogstens dit (#1059)
 const PROBE_MAX_S = 12;     // s: een poging die zo lang hangt (de verbinding komt niet op gang) wordt losgelaten en opnieuw gedaan; anders vrat één hangende poging de hele beurt van de opvolger (#1059)
 const UITSTEL_S = 8;        // s: komt de eigen beurt terwijl er nog een poging naar de opvolger loopt, dan wacht de gast hier hoogstens zo lang op voor hij zelf host wordt
@@ -442,7 +442,11 @@ function valTik(world) {
   const beurt = beurtOp(v.lijst, w.nu - v.t0);
   if (beurt >= v.lijst.length) { losPoging(v); valKlaar(world, v.tekst.mislukt); return; }
   const kand = v.lijst[beurt];
-  if (v.beurt !== beurt) { v.beurt = beurt; v.volgende = w.nu; }
+  if (v.beurt !== beurt) {
+    // de beurt gaat naar de volgende opvolger (de eerste kreeg zijn kamer niet open): zeg het, geen stille wissel (#1474)
+    if (beurt > 0) meld(world, turnChangeText({ naam: v.namen(kand.slot), ik: kand.slot === v.ik, beurt, totaal: v.lijst.length }), 6);
+    v.beurt = beurt; v.volgende = w.nu;
+  }
   if (v.probe && w.nu - v.probe.t0 > PROBE_MAX_S + 2) { losPoging(v); v.fouten++; v.volgende = w.nu + pogingWacht(v.fouten); } // een poging die blijft hangen
   if (kand.slot === v.ik) {
     // Eerst afmaken wat al onderweg is: een poging naar de rechtmatige opvolger die bijna binnen is gaat voor de eigen beurt (uitstel, begrensd).
