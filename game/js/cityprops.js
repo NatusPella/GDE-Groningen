@@ -25,6 +25,7 @@ import { registerOutdoorSeats, unregisterOutdoorSeats, seatsOfCell } from './sit
 import { applyInteriorCut } from './interiorcut3d.js';
 import { terraceChairGeometry, terraceTableGeometry, terraceParasolGeometry, addStallWares } from './marketprops.js'; // terrasstel en marktwaren met de vorm die je op 3 m verwacht (29-11)
 import { lensActive, lensBlocks, lensStand, lensVersion } from './cinelens.js';
+import { slice } from './workers/mainslices.js';
 import { propGeometry, fietsenrekGeometry } from './propmodels3d.js'; // bank, afvalbak en fietsenrek: het ene register (propregister.js)
 
 // Ambient city life: benches, bins, bike racks, café terraces, market stalls,
@@ -700,8 +701,13 @@ function lensPass(activeCells) {
   }
 }
 
-function registerItems(cell, list, mesh) {
+// as steps (a yield per REG_SLICE items) so a cell with hundreds of props does not land in one frame (workers/mainslices.js); `live`
+// says the cell was not dropped or rebuilt in between
+const REG_SLICE = 24;
+function* registerItems(cell, list, mesh, live) {
+  let n = 0;
   for (const it of list) {
+    if ((++n % REG_SLICE) === 0) { yield; if (!live()) return; }
     const d = it.prop;
     if (!d) continue;
     const key = propKey(d.kind, d.x, d.y);
@@ -781,15 +787,15 @@ function buildCellMeshes(cell) {
   runGeo('cityMerge', mergeJob([cell.items, cell.market]), ([r, mr]) => {
     if (cell.buildToken !== token || !cell.active) return;
     probe.mark('cp-merge-start');
+    const live = () => cell.buildToken === token && cell.active;
+    const regs = [];
     const g = mergedGeometry(r);
     if (g) {
       cell.mesh = new THREE.Mesh(g, material);
       cell.mesh.castShadow = true;
       cell.mesh.receiveShadow = true;
       group.add(cell.mesh);
-      probe.mark('cp-reg-start');
-      registerItems(cell, cell.items, cell.mesh);
-      probe.mark('cp-reg-items');
+      regs.push([cell.items, cell.mesh]);
     }
     const mg = mergedGeometry(mr);
     if (mg) {
@@ -797,12 +803,14 @@ function buildCellMeshes(cell) {
       cell.marketMesh.castShadow = true;
       cell.marketMesh.receiveShadow = true;
       group.add(cell.marketMesh);
-      registerItems(cell, cell.market, cell.marketMesh);
-      probe.mark('cp-reg-market');
+      regs.push([cell.market, cell.marketMesh]);
     }
-    registerWalls(cell);
-    probe.mark('cp-reg-walls');
     probe.mark('cp-merge');
+    // the props of the cell (makeProp per item) in slices inside the streaming budget, nearest cell first; ?perfoff=framesnijder runs it at once
+    slice(function* () {
+      for (const [list, mesh] of regs) { yield* registerItems(cell, list, mesh, live); if (!live()) return; yield; }
+      if (live()) registerWalls(cell);
+    }, { priority: 1 - near, label: 'cityprops' });
   }, near);
 }
 

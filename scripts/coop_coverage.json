@@ -1515,7 +1515,8 @@
     "scripts/tileprep_test.mjs",
     "scripts/tileprep_world_test.mjs",
     "scripts/mainslices_test.mjs",
-    "scripts/farmesh_test.mjs"
+    "scripts/farmesh_test.mjs",
+    "scripts/dspbank_pool_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

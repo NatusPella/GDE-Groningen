@@ -320,7 +320,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | citydressing.js | 82 | De stad verandert zichtbaar (G44, #1499, besluit eigenaar 11-12): wat citystate.js als doorgevoerd rekent (een poster, een bord, een kraam, een bankje, een b... |
 | citydressing3d.js | 150 | De stadsdressing in de wereld (G44, #1499): een poster, bord, kraam, bankje of buurtfeest dat citystate.js als doorgevoerd rekent (world.stadDressing, gezet ... |
 | cityfinds.js | 102 | De verstopte eierballen van de stad als verzamelobjecten met een verhaal (G49, besluit eigenaar 11-12): per wijk 3 tot 5, elk met een kort verhaaltje of grap... |
-| cityprops.js | 1052 | Ambient city life: benches, bins, bike racks, café terraces, market stalls, canal anglers. |
+| cityprops.js | 1060 | Ambient city life: benches, bins, bike racks, café terraces, market stalls, canal anglers. |
 | citystate.js | 201 | De stadsstand per speler (#1371, bijbel 03 2.1) en de thuisstanden die daarop meegroeien (#1372, bijbel 03 2.2): het zuivere datamodel (geen DOM, geen wereld... |
 | clearzone.js | 66 | Clear zones (issue #176): corridors where no pedestrians, traffic or loose props belong, such as the kart track at Kardinge. |
 | clearzonesweep.js | 56 | Keeps the clear zones (clearzone.js) empty of people, traffic and props: a pedestrian is led out of the corridor, an AI vehicle is taken out of the world, a ... |
@@ -700,7 +700,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | geheimen.js | 579 | Geheimpjes: eight hidden little things in town, each found once per playthrough for a small reward, counted by the hidden achievement 'geheimen_alle' (achiev... |
 | geldtekst.js | 4 | QoL (#985): één plek voor bedragen in tekst, zodat "€25.000" overal met duizendscheiding staat (nl-NL). |
 | geoframe.js | 9 | WGS84 -> game frame: RD New shifted to the old origin (rdnew.js). |
-| geojobs.js | 237 | Geometry jobs (geokernels.js) in a module worker, so streaming the city props and the Ommeland water never blocks a frame on building buffers. |
+| geojobs.js | 164 | Geometry jobs (geokernels.js) in a module worker, so streaming the city props and the Ommeland water never blocks a frame on building buffers. |
 | geokernels.js | 158 | Geometry jobs that run in the geometry worker (geoworker.js) or, as a fallback, on the main thread (geojobs.js): data in, typed arrays out. |
 | geomerge.js | 42 | Merges simple three.js geometries (position + normal; uv and color when every part has them) into one non-indexed BufferGeometry: one draw call for a prop ma... |
 | geoplain.js | 15 | Leaf module: wraps the plain arrays a geometry job returns (geokernels.js) in a BufferGeometry; roadsurface.js and quaywalls.js use it without importing the ... |
@@ -1594,8 +1594,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sfx/cutmusic.js | 55 | De muziek onder een cutscene, runtime (aaa30): de regels staan in sfx/cutmix.js (puur). |
 | sfx/cutmuziek.js | 12 | Per scène de stand van de muziek (muziek: 'vol' / 'laag' / 'uit'), voor de regie (aaa30). |
 | sfx/cutstil.js | 28 | Voertuiggeluid tijdens een cutscene (eigenaar 29-11: "soms blijft het motorgeluid tijdens een cutscene spelen"). |
-| sfx/dsp.js | 879 | Procedural sample bank: every buffer is synthesized in plain JS (noise, oscillators, RBJ biquads, envelopes) the first time it is needed, then cached per Aud... |
-| sfx/dspworker.js | 10 | - |
+| sfx/dsp.js | 885 | Procedural sample bank: every buffer is synthesized in plain JS (noise, oscillators, RBJ biquads, envelopes) the first time it is needed, then cached per Aud... |
+| sfx/dspworker.js | 13 | The sound renderer's worker (sfx/dsp.js createBank, on workers/pool.js): { id, kind: 'render', data: { name, rate } } in, { id, result: { name, sr, chs }, ms... |
 | sfx/engineworklet.js | 415 | Engine + road-noise synthesis for audio.js. |
 | sfx/foley.js | 743 | Footsteps, close-combat/weapon handling, vehicle detail sounds and police radio. |
 | sfx/fxbank.js | 506 | Extra synthesized one-shots (issue #173), registered in the sample bank of dsp.js: a real carbid boom, a bigger explosion, shop bell, bridge, rail and ship s... |
@@ -1924,7 +1924,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | tileparts.js | 221 | A decoded tile in bounded parts from the decoder worker to the main thread (golf 3, F7 streaming). |
 | tileplace.js | 242 | Placement queries over the streamed tiles (docs/PROVINCIE-PLAN.md): the one way the city and the countryside ask "is something standing here" and "where is t... |
 | tileready.js | 317 | Wanneer is een tegel "klaar voor de speler"? (#1354) Puur: geen three.js, geen DOM, geen eigen timers (de aanroeper geeft `now` in ms), zodat scripts/tilerea... |
-| tilestore.js | 636 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
+| tilestore.js | 583 | Streams .gdt tiles (docs/PROVINCIE-PLAN.md 2.4, 2.4b): one code path for the browser, Electron and Node; only the byte source differs. |
 | tilestream.js | 183 | How tiles are asked for and worked in, without a burst on the main thread (#1052). |
 | tilewatermask.js | 356 | The ground shader's view of the province's water. |
 | tileworker.js | 23 | Tile decoding off the main thread (tilestore.js makeWorkerDecoder): inflate + decode. |
@@ -2218,7 +2218,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | woonwarenhuis.js | 11 | Het woonwarenhuis van Grunn: een verzonnen naam zonder klankgelijkenis met een echt merk (constitution 2, besluit V6 van de kwaliteitsronde 0.70, #1483). |
 | workers/farmesh.js | 198 | The pure side of the far LOD layer (farlod.js): from packed descriptors to vertex, colour and index buffers, no scene and no materials. |
 | workers/mainslices.js | 38 | The one frame slicer of the game (v0.77 B2): work that has to stay on the main thread is queued here as a function or a generator and runs in slices inside t... |
-| workers/pool.js | 224 | Generic worker pool (v0.77 B2, ADR 0075): task ids, priority, cancelling, backpressure, error handling and a fallback to the main thread when Worker is missi... |
+| workers/pool.js | 323 | Generic worker pool (v0.77 B2, ADR 0075): task ids, priority, lanes, cancelling, backpressure, per-frame dispatch allowance, error handling and a fallback to... |
 | workers/slicer.js | 100 | Frame slicer (v0.77 B2, ADR 0075): work that stays on the main thread is spread over frames in slices of a time budget, instead of one spike. |
 | workers/tileprep.js | 64 | Tile preparation off the main thread (v0.77 B2): the pure part of TileWorld.addTileSteps that needs only the rows of one tile. |
 | workers/workerstats.js | 32 | PERF_DIAG counters for work that leaves the main thread (v0.77 B2): how long the workers worked, how long the main thread waited for them and what stayed on ... |

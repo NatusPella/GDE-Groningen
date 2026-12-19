@@ -55,12 +55,28 @@ export function budgetRows(route, budget = BUDGET_MS, frameBudget = FRAME_BUDGET
   return { frameBudget, frameMs: frameMs === null ? null : +frameMs.toFixed(2), sumMs: sum, rows, over: rows.filter((r) => r.status !== 'ok').map((r) => r.system), workP95: route.cpuP95 ?? null, workP95Norm: NORM.maxCpuP95Ms };
 }
 
+// v0.77 B2: wat de workers deden naast de hoofdthread (window.__workerStats.snapshot(), workers/workerstats.js): per soort het aantal,
+// de totale en langste werktijd in de worker en de wachttijd; de snijder van de hoofdthread en de geometriejobs erbij.
+export function workerRows(w) {
+  if (!w || !w.jobs) return null;
+  const rows = Object.entries(w.jobs).map(([kind, j]) => ({ kind, n: j.n, totalMs: j.ms, avgMs: j.n ? +(j.ms / j.n).toFixed(2) : 0, maxMs: j.maxMs, waitMs: j.waitMs, maxWaitMs: j.maxWaitMs }));
+  const geo = w.sources && w.sources.geo;
+  if (geo && geo.byKind) for (const [kind, k] of Object.entries(geo.byKind)) rows.push({ kind: 'geo:' + kind, n: k.n, totalMs: +(k.execMs || 0).toFixed(1), avgMs: k.n ? +((k.execMs || 0) / k.n).toFixed(2) : 0, maxMs: +(k.execMax || 0).toFixed(1), waitMs: null, maxWaitMs: +(k.waitMax || 0).toFixed(1) });
+  const sl = w.sources && w.sources.slicer;
+  return { rows, slicer: sl ? { units: sl.units, ms: +(sl.ms || 0).toFixed(1), maxUnitMs: +(sl.maxUnitMs || 0).toFixed(2), starved: sl.starved } : null };
+}
+
 export function formatRoute(name, r) {
   const L = [`== ${name}   (som secties ${r.sumMs} ms${r.frameMs !== null ? `, frame ${r.frameMs} ms` : ''}, budget ${r.frameBudget} ms${r.workP95 !== null ? `; werktijd-p95 ${r.workP95} ms, norm ${r.workP95Norm}` : ''})`];
   for (const x of [...r.rows].sort((a, b) => b.avg - a.avg)) {
     if (!x.avg && !x.budget) continue;
     L.push(`  ${x.system.padEnd(10)} budget ${String(x.budget).padStart(4)}  gemeten ${x.avg.toFixed(2).padStart(6)}  ${x.delta > 0 ? '+' : ''}${x.delta.toFixed(2).padStart(6)}  ${x.status.padEnd(12)}` +
       `${x.peak !== null ? ` piek ${x.peak} ms (${x.peakLabel})` : ''}${x.overFrames !== null ? ` frames over ${x.overFrames}` : ''}${x.top ? `  grootste ${x.top}` : ''}`);
+  }
+  if (r.workers && r.workers.rows.length) {
+    L.push('  workers (werk buiten de hoofdthread):');
+    for (const x of r.workers.rows) L.push(`    ${x.kind.padEnd(16)} n ${String(x.n).padStart(5)}  totaal ${String(x.totalMs).padStart(8)} ms  gem ${String(x.avgMs).padStart(6)}  max ${String(x.maxMs).padStart(7)}${x.maxWaitMs ? `  max wacht ${x.maxWaitMs}` : ''}`);
+    if (r.workers.slicer) L.push(`    snijder hoofdthread: ${r.workers.slicer.units} eenheden, ${r.workers.slicer.ms} ms, langste ${r.workers.slicer.maxUnitMs} ms, uitgehongerd ${r.workers.slicer.starved}`);
   }
   return L.join('\n');
 }
@@ -76,7 +92,7 @@ export function buildReport(files) {
     for (const [name, route] of Object.entries(routeMap(json))) {
       if (!route) continue;
       const r = budgetRows(route);
-      if (r) routes[name] = r; else rep.notities.push(`${base}:${name} zonder hitch-secties (draai met --hitch)`);
+      if (r) { const w = workerRows(route.workers); if (w) r.workers = w; routes[name] = r; } else rep.notities.push(`${base}:${name} zonder hitch-secties (draai met --hitch)`);
     }
     rep.runs[base] = routes;
   }

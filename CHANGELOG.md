@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Prestaties (#1460): de verre gebouwen, wegen, groen en water van een tegel worden nu in de rekenworker tot buffers gebouwd en de hoofdthread wikkelt ze alleen nog in; de straatprops van een cel komen in plakken binnen het streamingbudget. De geometrie-, tegel- en geluidswerkers lopen op één gedeeld werkerframework. Met `?perfoff=werkerbouw` en `?perfoff=framesnijder` zijn de oude paden te vergelijken.
 - Prestaties (#1460): het uitpakken van de tegels laat de rekenwerkers nu ook de omtrekdozen van gebouwen, wegen en water en de dubbele meren van een tegel uitrekenen, zodat de hoofdthread bij het inrijden van een nieuw gebied minder te doen heeft. Voor een eerlijke vergelijking kan dat met `?perfoff=werkerbouw` uit; er is een algemeen werkerframework met wachtrij, prioriteit en terugval, en een snijder die werk over frames verdeelt.
 
 - Samen spelen (#1697): een gast die zelf stuurt (zijn eigen auto of een bijrijder met het stuur) kan zijn voertuig direct vooruit laten tekenen en zacht naar de stand van wie het spel opende laten bijtrekken; het staat nog uit en gaat aan met `?voertuigvoorspel` zodra het in beeld en over een echte verbinding is gemeten. Alleen een tekening op het eigen scherm: geen geld, voortgang of bericht, een andere speler ziet niets anders; bij wegvallen of later aansluiten begint de gast weer bij wie het spel opende.
