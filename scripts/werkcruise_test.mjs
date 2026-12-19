@@ -1,7 +1,7 @@
 // Werkcruise (#1633): pure regel, per speler. node scripts/werkcruise_test.mjs
 import assert from 'node:assert/strict';
 import { BAND } from '../game/js/werkgang.js';
-import { doelSnelheid, nieuw, wissel, stap, CRUISE_MIN_START } from '../game/js/werkcruise.js';
+import { doelSnelheid, nieuw, wissel, stap, cruiseTik, CRUISE_TEKST, CRUISE_MIN_START } from '../game/js/werkcruise.js';
 
 const band = BAND.ploegen;
 let n = 0; const t = (naam, f) => { f(); n++; console.log('ok ' + naam); };
@@ -38,5 +38,17 @@ t('een speler met cruise heeft geen invloed op een andere: de toestand staat in 
   stap(a, { speed: 3, band, brake: 1 });
   assert.equal(a.aan, true, 'de invoertoestand wordt niet aangepast'); assert.equal(b.aan, false);
   assert.equal(stap(b, { speed: 3, band, throttle: 0.4 }).throttle, 0.4, 'zonder cruise gaat de invoer ongewijzigd door');
+});
+t('cruiseTik: knop aan op het veld, houdt gas, rem zet uit; een los voertuig of zonder band blijft aan de gewone knop', () => {
+  const v = { farm: 'm1', speed: 3 };
+  assert.equal(cruiseTik({ speed: 3 }, { druk: true, band }).gebruikt, false, 'geen machine van het erf');
+  assert.equal(cruiseTik(v, { druk: true, band: null }).gebruikt, false, 'zonder band valt de knop terug op snelheid vasthouden');
+  const aan = cruiseTik(v, { druk: true, band });
+  assert.equal(aan.gebruikt, true); assert.equal(aan.tekst, CRUISE_TEKST.aan); assert.ok(aan.throttle > 0);
+  v.speed = 1.2; assert.ok(cruiseTik(v, { band }).throttle > aan.throttle - 0.01, 'te langzaam: meer gas');
+  const rem = cruiseTik(v, { band, brake: 1 });
+  assert.equal(rem.tekst, CRUISE_TEKST.rem); assert.equal(v._werkcruise.aan, false);
+  assert.equal(cruiseTik(v, { druk: true, band, opVeld: false }).tekst, CRUISE_TEKST['geen veld']);
+  v.speed = 0; assert.equal(cruiseTik(v, { druk: true, band }).tekst, CRUISE_TEKST['staat stil']);
 });
 console.log(n + ' tests ok');

@@ -14,6 +14,9 @@
 // this frame" by comparing with the byte before. Pure: no DOM, no world.
 export const DRIVE_SHIFT = 1, DRIVE_HANDBRAKE = 2, DRIVE_HORN = 4, DRIVE_TRICK = 8, DRIVE_LEFT = 16, DRIVE_RIGHT = 32, DRIVE_GEAR_UP = 64, DRIVE_GEAR_DOWN = 128;
 export const TAP_HOLD_S = 0.3;
+// De tweede knoppenbyte (#1633, net/codec.js: 4 bits naast een versienibble): de eerste is vol. Bits flippen bij elke druk, net als het schakelen.
+//   bit 0 het knopje van snelheid vasthouden / de werkcruise (de min-toets)
+export const DRIVE_X_CRUISE = 1;
 
 const down = (inp, k) => !!(inp && inp.isDown && inp.isDown(k));
 const tapped = (inp, k) => !!(inp && inp.wasPressed && inp.wasPressed(k));
@@ -34,17 +37,26 @@ export function driveButtons(st, inp, dt = 0, { manual = false } = {}) {
   return (down(inp, 'shift') ? DRIVE_SHIFT : 0) | (down(inp, ' ') ? DRIVE_HANDBRAKE : 0) | (down(inp, 'h') ? DRIVE_HORN : 0) |
     (down(inp, 'control') ? DRIVE_TRICK : 0) | (st.signal || 0) | (st.gear || 0);
 }
+// De gast, elk beeld achter het stuur: de tweede byte. st is dezelfde bewaarplek als bij driveButtons.
+export function driveExtra(st, inp) {
+  if (!st) return 0;
+  if (tapped(inp, '-')) st.extra = (st.extra || 0) ^ DRIVE_X_CRUISE;
+  return (st.extra || 0) & 0x0f;
+}
 // Out of the vehicle: the next ride starts clean (the host takes the first byte of a ride as his baseline).
-export function resetDriveButtons(st) { if (st) { st.holdT = 0; st.signal = 0; st.gear = 0; } }
+export function resetDriveButtons(st) { if (st) { st.holdT = 0; st.signal = 0; st.gear = 0; st.extra = 0; } }
 
 // The host, once per frame per driving guest: which keys were pressed this frame. keep is any object that lives as long as
 // the ride (the rider entry); the first byte of a ride is the baseline and presses nothing.
-export function driveTaps(keep, buttons, { manual = false } = {}) {
+export function driveTaps(keep, buttons, { manual = false, extra = 0 } = {}) {
   const b = (buttons | 0) & 0xff, taps = {};
   if (!keep) return taps;
   const prev = keep.driveByte;
   keep.driveByte = b;
+  const pe = keep.driveExtra, e = (extra | 0) & 0x0f;
+  keep.driveExtra = e;
   if (prev == null) return taps;
+  if (pe != null && ((e ^ pe) & DRIVE_X_CRUISE)) taps['-'] = true;   // de min-toets van de gast (snelheid vasthouden, de werkcruise)
   const sig = b & (DRIVE_LEFT | DRIVE_RIGHT), was = prev & (DRIVE_LEFT | DRIVE_RIGHT);
   if (sig && sig !== was) taps[sig === DRIVE_LEFT ? '[' : sig === DRIVE_RIGHT ? ']' : 'p'] = true;
   const gears = (b ^ prev) & (DRIVE_GEAR_UP | DRIVE_GEAR_DOWN);

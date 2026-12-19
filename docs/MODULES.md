@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2259 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2266 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -41,6 +41,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | airprofile.js | 241 | Het hoogteprofiel van de luchtroute (#1038, eigenaar 21-11: "Het path voor de heli moet wel boven de gebouwen uitkomen"): de rechte luchtlijn van de neus naa... |
 | airring.js | 61 | De ringen langs de luchtroute (waymarkers3d.js) staan VAST in de wereld (eigenaar 29-11: "rare ringen die ook van je weggaan"). |
 | airstory.js | 110 | Lucht (#1377, bijbel 28-11 deel 2 hoofdstuk 5 en deel 1 H9): heli, vliegtuig en nu ook de ballon als eigen verhaalstuk. |
+| akkerrand.js | 27 | De rand van je eigen akker (#1633): een graskant rondom en lage hekpalen langs de lange kanten, zodat het land geen kale strook op het gras is. |
 | akte1_aaa.js | 118 | AAA-upgrade van akte 1 (AAA-upgradeplan, M01 tot M06): de laag tussen de bouwstenen en de runner. |
 | akte1_plan.js | 144 | AAA-upgrade van akte 1 (AAA-upgradeplan, M01 tot M06): de pure delen. |
 | akte1sets.js | 132 | De aankleding van de ruimtes van akte 1 (vertical slice, 23-11) als pure data: welk meubel uit het interieurregister (propregister.js INTERIEUR_REGISTER) waa... |
@@ -192,7 +193,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | boerderijgast.js | 141 | Samen spelen (#434): een gast werkt op zijn eigen akker, in de wereld van wie het spel opende. |
 | boerderijlive.js | 536 | Eigen boerderij (#415): de haken van het spel naar boerderij.js. |
 | boerderijui.js | 585 | Eigen boerderij (#415): het onderdeel Boerderij van het pauzemenu. |
-| boerderijwereld.js | 1723 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
+| boerderijwereld.js | 1783 | Het werk met je eigen machines in de wereld (#415, stap 2): je erf (huis, schuur, silo, dieselvat) met je trekkers, maaidorser en laadmachine op de machinepl... |
 | boerrang.js | 64 | De rangen van de boer (#1373, audit B3): wat elk niveau van het vak Landbouw opent. |
 | boerstory.js | 60 | Het verhaal rond de boer (#1373, audit B2 en B4): het bezoek aan hoeve Zeldenrust (N5, Oom Hindrik en Tante Aaltje) en daarna de akte bij de notaris (N5.2), ... |
 | boerstoryrun.js | 62 | De akte bij de notaris (N5.2) en de schenking van hoeve Zeldenrust spelen (#1373, audit B2/B4): wacht op een rustig moment na het bezoek aan de hoeve (N5), s... |
@@ -237,6 +238,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busservice.js | 102 | Bus-sim bovenop busroutes.js (#15): dienstregeling, punctualiteit, in- en uitstappen en de score van een rit. |
 | busstatus.js | 69 | De HUD-stand van de bus-bijbaan, stadsbus lijn 3 (#985): puur, geen DOM en geen THREE (scripts/bushud_test.mjs). |
 | busstop.js | 105 | Halteren van een lijnbus in het verkeer (wens eigenaar 23-11): afremmen, aan de stoeprand bij de halte stoppen, deuren open, wachten, knipperen en weer invoe... |
+| busvoorval.js | 31 | Voorvallen in de bus (#1631, mensen in het OV): af en toe gebeurt er bij een halte iets kleins in de bus, zodat de lijn leeft. |
 | busy.js | 64 | The one "is the player busy" gate. |
 | buurtgroet.js | 43 | #1679 (vervolg van #1642): de straat kent je naam. |
 | cabin3d.js | 390 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
@@ -403,7 +405,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 297 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2868 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2869 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -674,7 +676,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | freeswap.js | 34 | Free swap (V5f, kwaliteitsronde 0.70): outside missions the player may switch between Tammo and Tessa with {B}, like the duo games the reference knows. |
 | freightchain.js | 137 | Goods that travel between careers (#1379): a farmer (or the snack van) sends goods, a ship or a truck carries them, another player receives them. |
 | freightdock.js | 142 | Laadplekken voor de oplegger (kwaliteitsronde 0.70, S11b, #1478): waar de oplegger klaarstaat, waar je hem achteruit tegen een laaddeur lost, en of hij een g... |
-| freighthud.js | 100 | Vracht: wat de rit al uitrekent, zichtbaar maken (#1630). |
+| freighthud.js | 111 | Vracht: wat de rit al uitrekent, zichtbaar maken (#1630). |
 | freightlive.js | 101 | Goods between careers in the running game (#1379): the glue between freightchain.js (pure) and the stores of this player. |
 | freightui.js | 54 | The screen of goods between careers (#1379): what a carrier sees (offers to take along, the chains, the hold), what a consignee answers and what a shipper of... |
 | funlines.js | 91 | What is said at the free-roam activities and on the car radio: carbid schieten (carbid.js), the botsautootjes on the kermis (kermis.js) and the Radio Proat t... |
@@ -1135,7 +1137,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerballon.js | 198 | Samen spelen (G19, #1460): een gast in de ballonmand van wie het spel opende. |
 | multiplayerbussen.js | 86 | Samen spelen (#922, live bussen): wat een gast van de bussen van de host weet. |
 | multiplayerdressing.js | 49 | Samen spelen (G46, #1499): de stadsdressing van wie het spel opende bij een gast. |
-| multiplayerdrivebuttons.js | 63 | Samen spelen: the buttons of a guest who drives (golf4-g1, audit 3 B1). |
+| multiplayerdrivebuttons.js | 75 | Samen spelen: the buttons of a guest who drives (golf4-g1, audit 3 B1). |
 | multiplayerfeel.js | 169 | Game feel per player in Samen spelen (13-12). |
 | multiplayerfigure.js | 121 | Samen spelen (G48, besluit eigenaar 11-12): every player picks his own figure: Tammo, Tessa or his own figure (the online avatar of #455: name, colour and cl... |
 | multiplayergelijken.js | 114 | Samen spelen als gelijken (#1690, vervolg op #1638): de Moi-toets, reizen naar een gekozen speler en de contextping. |
@@ -1167,7 +1169,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | navpijl.js | 313 | De doelmarkering aan de rand van de minimap (#1078; docs/MINIMAP-PIJLEN-21-11.md), compact (ronde 4): de minimale set. |
 | navtarget.js | 197 | Eén bron voor "welk doel volg ik" (#1078, 21-11): de lijst van de doelen die de minikaart, de grote kaart, de routelijn (2D en 3D) en de HUD laten zien, met ... |
 | net/brokers.js | 304 | Samen spelen (#95): serverloze signalering via openbare brokers (in de stijl van Trystero): BitTorrent-trackers (WebSocket, JSON), MQTT-brokers (WebSocket, b... |
-| net/codec.js | 294 | Coöp fase 4 (#95): compacte binaire codec voor invoer en toestand-snapshots. |
+| net/codec.js | 300 | Coöp fase 4 (#95): compacte binaire codec voor invoer en toestand-snapshots. |
 | net/desync.js | 54 | Coöp (#95): desync-hash. |
 | net/diagnose.js | 109 | Samen spelen (#95): "Verbinding testen". |
 | net/diagnoseenv.js | 56 | Samen spelen (#95): de echte metingen voor "Verbinding testen" in de browser/Electron (net/diagnose.js beoordeelt ze). |
@@ -1353,7 +1355,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | planegear.js | 71 | Landingsgestel van het arcade-vliegtuig (plane3d.js): de poten en wielen klappen zichtbaar in en uit. |
 | planestage.js | 325 | The stages of a mission with the small plane (M15 Laag over het graan, docs/verhaal/nieuw): board Roelfien's plane on its own strip, fly low through gates (t... |
 | platformnaam.js | 15 | De platformregel van het foutrapport (#1610, audit2-platforms 15): "browser" zei niet of het Safari op een iPhone of de Android-app was. |
-| player.js | 1485 | - |
+| player.js | 1494 | - |
 | playerapi.js | 204 | Spelbot (issue #186), the page side: ?autoplay (devflags.js) opens window.__bot. |
 | playergate.js | 94 | Het ene slot voor alles wat de speler overneemt (29-11, bug van een tester: een busdienst startte terwijl hij in een andere missie zat). |
 | playerreach.js | 43 | Props en toetsing rond elke speler (golf5-h1, Samen spelen): een prop bestaat zolang íémand van de sessie erbij in de buurt is, niet alleen de speler van dit... |
@@ -1663,7 +1665,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejob_binnenvaart.js | 160 | Binnenvaartschip De Drie Zusters (#1376, W3): de wereldkant van binnenvaartrules.js. |
 | sidejob_boa.js | 225 | Zijmissie: BOA voor een dag. |
 | sidejob_boerderij.js | 402 | Eigen boerderij (#415) op het sidejob-contract van sidejobs.js: je werkt op je eigen perceel bij Hoogkerk, taak na taak (ploegen, zaaien, bemesten, oogsten, ... |
-| sidejob_bus.js | 413 | Bijbaantje: stadsbus lijn 3. |
+| sidejob_bus.js | 417 | Bijbaantje: stadsbus lijn 3. |
 | sidejob_cabaret.js | 205 | Zijmissie: cabaret in de Stadsschouwburg. |
 | sidejob_farmchores.js | 519 | Bijbanen op het land (besluit eigenaar 11-12, punt 5): hooien, melken en fruit plukken op het sidejob-contract van sidejobs.js. |
 | sidejob_fietsdepot.js | 282 | Bijbaantje: fietsenhandhaving bij het Hoofdstation. |
@@ -1680,11 +1682,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejob_rondvaarttour.js | 126 | Uitje: ontspannen rondvaart. |
 | sidejob_snackbar.js | 222 | Bijbaan: Overlast bij de snackbar (#400). |
 | sidejob_stad.js | 339 | Zijmissies uit stadmissies.js (#26) op het sidejob-contract van sidejobs.js. |
-| sidejob_taxi.js | 368 | Bijbaantje: Grunn Taxi. |
+| sidejob_taxi.js | 382 | Bijbaantje: Grunn Taxi. |
 | sidejob_tjalke.js | 165 | Zijmissie "De rit naar Tjalke" (#411): één keer, van een café in de stad over de A7 naar het westen, met een paar biertjes op (world.drunk, drunk.js: een lic... |
 | sidejob_veer.js | 111 | Bijbaantje veerdienst (#192): de overtocht uit bijbaanregels.js op het Diepenring-water. |
 | sidejob_verhuizing.js | 438 | Bijbaantje: studentenverhuizing tijdens de KEI-week. |
-| sidejob_vracht.js | 513 | Bijbaantje: vrachtwagenchauffeur voor "Hunze Vrachtvervoer". |
+| sidejob_vracht.js | 517 | Bijbaantje: vrachtwagenchauffeur voor "Hunze Vrachtvervoer". |
 | sidejob_zeeschip.js | 139 | Zeeschip bij Lauwersoog en de Eemshaven (#438): de wereldkant van zeeschipvaart.js. |
 | sidejobbeats.js | 225 | AAA bijbanen, tweede ronde: een herkenbaar begin en eind (ritueel), een klant met een eigen praatje, en een reeks die je ziet groeien. |
 | sidejobfarm_rules.js | 338 | Bijbanen op het land (besluit eigenaar 11-12, punt 5): hooien, melken en fruit plukken als korte klussen op het platteland. |
@@ -1909,6 +1911,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | taxibord.js | 22 | Het taxibord op het dak van een taxi van een bijbaan (sidejob_taxi.js en de nachttaxi van sidejob_rideworld.js), voor de gasten van Samen spelen (kwaliteitsr... |
 | taxiklanten.js | 78 | #1676 (vervolg van #1622): de taxidienst zonder dode minuten. |
 | taxipassagier3d.js | 96 | De klant van de taxi-bijbaan zit zichtbaar achterin (#1535). |
+| taxiplanner.js | 44 | De planner van de taxi (#1622, #1676): de centrale biedt drie klanten aan en jij kiest. |
 | taxirank.js | 134 | Taxistandplaatsen in de wereld (G49, snelreizen): een paal met een geel TAXI-bord op elke echte standplaats (facilities.js, soort 'taxi'), een E-prompt en ee... |
 | taxistatus.js | 104 | De HUD-stand van de taxi-bijbaan (#985): puur, geen DOM en geen THREE (scripts/taxihud_test.mjs). |
 | terraceseats.js | 67 | Terrasstoelen als zitplek voor voorbijgangers (#1314): cityprops.js meldt de stoelen van de terrassen per cel aan, pedroutes.js laat een wandelaar die bij ho... |
@@ -2165,12 +2168,13 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vrachtkosten.js | 57 | Vrachtkosten (#492): wat één rit van de vrachtbijbaan kost. |
 | vrachtmarkt.js | 125 | Vrachtmarkt (#492): de vrachtbijbaan kiest geen random klant meer, maar een contract met een type, een tarief per kilometer en een laad- en lostijd. |
 | vrachtmodel.js | 82 | The view models of the three screens of the truck career (#1570 to #1576): the freight exchange (Beurs), the fleet (Wagenpark) and the convoy (Konvooi). |
-| vrachtnav.js | 111 | Navigation for the truck run (#1574): follow a route (a list of points in world metres) and tell the driver what comes next: how far is left, when the next t... |
+| vrachtnav.js | 134 | Navigation for the truck run (#1574): follow a route (a list of points in world metres) and tell the driver what comes next: how far is left, when the next t... |
 | vrachtplaces.js | 92 | Places for the truck career (#1571): real towns, villages and districts in Groningen, Drenthe and Friesland (constitution 2: real places are allowed), with a... |
 | vrachtrijden.js | 174 | Driving and rest times of the truck driver, in an arcade version of the tachograph (#1573). |
 | vrachtrit.js | 88 | The glue of the truck career (#1570 to #1574): plan one run from the freight exchange (which order, where to), and the per-frame step of the road (tachograph... |
 | vrachtruimte.js | 426 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's (#847): de pure indeling in voertuigcoördinaten (x naar voren, y omhoog, z naar... |
 | vrachtruimte3d.js | 411 | De laadruimte van busjes, vrachtwagens, foodtrucks en de kofferbak van auto's, zichtbaar door een open of losse (achter)deur of klep (#847). |
+| vrachtschermen.js | 72 | Vracht in beeld (#1687, #1630): het ritkaartje als scherm bij de start van een rit en een rand die donkerder wordt als de chauffeur moe is. |
 | vrachtstaat.js | 77 | The state of the truck career of this player (#1570 tot en met #1576): the fleet with its drivers, the tachograph and the tank, the order he picked at the fr... |
 | vrachtui.js | 133 | The three screens of the truck career (#1570 to #1576): Beurs (the freight exchange), Wagenpark (the fleet) and Konvooi, in the Loopbanen panel under the vak... |
 | vrijgezellen.js | 118 | Vrijgezellenfeestjes (#403): een gezellig groepje loopt door de uitgaansgebieden, één in bruidsachtige kleding en de rest gek verkleed in hetzelfde thema (ha... |
@@ -2210,9 +2214,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | werf.js | 167 | Scheepswerf De Kielhaal (#398): af en toe wordt hier een zeeschip te water gelaten. |
 | werf3d.js | 167 | Scheepswerf De Kielhaal in beeld (#398): de helling, het schip dat erop ligt en van de kade glijdt, de plons en de watertong die over de kade spoelt. |
 | werflive.js | 172 | Scheepswerf De Kielhaal in de wereld (#398): de agenda (evenementen.js, soort 'tewaterlating') zegt wanneer er een schip klaarligt, dit bestand laat het te w... |
-| werkcruise.js | 42 | Werkcruise (#1633): de trekker houdt zelf de werksnelheid vast tijdens veldwerk, zodat je kunt sturen en kijken in plaats van gas te doseren. |
+| werkcruise.js | 74 | Werkcruise (#1633): de trekker houdt zelf de werksnelheid vast tijdens veldwerk, zodat je kunt sturen en kijken in plaats van gas te doseren. |
 | werkgang.js | 110 | Werk op het land (#415): één taak van de boerderij als regels. |
+| werkgids.js | 39 | Gidslijn (#1633): een lichte lijn op de grond langs het midden van de rij die je nu moet rijden, zodat je recht blijft zonder naar de cellen te turen. |
+| werkgids3d.js | 34 | Gidslijn in beeld (#1633, meetkunde in werkgids.js): één plat lint op de grond, hergebruikt, dus geen nieuwe objecten per beeld. |
 | werkkleding.js | 52 | Werkkleding (golf4-g2-npc, audit3 kleding B4): bij het begin van een dienst trek je automatisch de kleren van het vak aan, bij het einde heb je je eigen kler... |
+| werkstof.js | 46 | Stof, kluiten en meeuwen bij veldwerk (#1633): wat een trekker op het land achter zich laat, als pure regel zonder THREE of klok. |
 | werktuigen.js | 207 | Werktuigen achter de machines van de boerderij (#415, stap 2): ploeg, cultivator, zaaimachine, mestverspreider, spuit, maaier en een aanhanger, koppelen en o... |
 | werktuigen3d.js | 109 | De werktuigen van de boerderij in 3D (#415 stap 2), laag-poly: ploeg, cultivator, zaaimachine, mestverspreider, spuit, maaier en aanhanger. |
 | whatsnew.js | 48 | "Wat is er nieuw" after an update: the title screen opens the changelog when this install last ran another version. |

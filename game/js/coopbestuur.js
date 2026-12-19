@@ -389,7 +389,7 @@ export function bestuurTick(world, dt) {
     }
     // golf4-g1 (B1): wat de gast dit beeld indrukte (richtingaanwijzer, schakelen) uit zijn knoppenbyte; r.taps is ook voor indicators.js
     const ruw = invoerVan(world, +slot);
-    r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons, { manual: !!v.coopHandmatig });
+    r.taps = geblokkeerd ? {} : driveTaps(r, ruw && ruw.buttons, { manual: !!v.coopHandmatig, extra: ruw && ruw.extra });
     v.coopHandmatig = v.coopHandmatig || !!(r.taps['.'] || r.taps[',']); // hij schakelt zelf: deze rit is handgeschakeld (player.js)
     // een gast die nog instapt (deur open, naar zijn stoel) trekt niet op: zelfde wacht als bij de speler en de verkeers-AI (instapketen.js, geen hostrecht)
     gastInstapWacht(world, v);
