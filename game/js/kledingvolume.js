@@ -199,7 +199,7 @@ const LV = (level) => (level < -1 ? { nT: 5, nA: 4, nL: 4, step: 0.34, level: 0 
 // schouderhoogte, vrouw 1,02, kind 0,94: samen met de schouderkap van de arm 1,3 / 1,2 / 1,1 keer de heupbreedte), een zachte helling van de schouder naar de hals
 // (trapezius) en een ronde hals (man 0,39, vrouw 0,31, kind 0,28 keer de halve heupbreedte als straal). Dit is een correctie van de maat van het lijf, niet van het skelet.
 const SH_TABLE = [[-0.17, 0.95], [-0.07, 1.06], [-0.01, 1.1], [0.03, 1.09], [0.06, 1.0], [0.075, 0.85], [0.09, 0.6], [0.105, 0.42], [0.12, 0.39]];   // [hoogte boven schouderbot, breedte per halve heupbreedte (man)]
-export const YOKE = { top: 0.12, neck: { man: 0.42, vrouw: 0.35, kind: 0.33 }, wide: { man: 1, vrouw: 0.93, kind: 0.86 } };
+export const YOKE = { top: 0.12, neck: { man: 0.42, vrouw: 0.35, kind: 0.33 }, wide: { man: 1.1, vrouw: 1.06, kind: 0.9 } };
 const shKind = (ctx) => (ctx.shape && ctx.shape.child ? 'kind' : ctx.shape && ctx.shape.female ? 'vrouw' : 'man');
 function tableAt(dy) {
   if (dy <= SH_TABLE[0][0]) return SH_TABLE[0][1];
@@ -231,7 +231,8 @@ function yokeShape(grid, ctx, F, n) {
 export function torsoField(ctx, F, n, thick = 0.045) {
   if (!ctx.shape || n === 48) return torsoFieldRaw(ctx, F, n, thick);
   return memoOf(ctx, 'fr:' + n + ':' + (ctx.shape.child ? 'k' : ctx.shape.female ? 'v' : 'm'), () => {
-    const fine = torsoFieldRaw(ctx, F, 48, thick), k = 1 / Math.cos(Math.PI / Math.max(4, n));
+    // dunne plakken hebben weinig punten per zijde: de dalen tussen punten opvullen (een bovengrens van het lijf, nooit eronder), drie keer 1-2-1
+    const fine = torsoFieldRaw(ctx, F, 48, thick).map((row) => { let r = row.r; for (let pass = 0; pass < 3; pass++) r = r.map((x, i) => Math.max(x, 0.5 * x + 0.25 * (r[(i + 47) % 48] + r[(i + 1) % 48]))); return { y: row.y, c: row.c, r }; }), k = 1 / Math.cos(Math.PI / Math.max(4, n));
     return fine.map((row) => ({ y: row.y, c: row.c, r: Array.from({ length: n }, (_, i) => { const f = (i * 48) / n, i0 = Math.floor(f) % 48, i1 = (i0 + 1) % 48, t = f - Math.floor(f); return (row.r[i0] + (row.r[i1] - row.r[i0]) * t) * k; }) }));
   });
 }
@@ -278,7 +279,7 @@ function neckStation(ctx, F, n, y) {
 // De doorsneden van het pack zijn de maat van het gekleede pack-lijf; het lichaam van het basismodel is er BODY_SHIFT (de dikte van de pack-kleding) binnen. Kleding ligt dikte + pasvorm
 // (kledingdikte.js) buiten het lichaam: voor de modulaire mens (ctx.shape) is de doorsnede dus al verschoven, voor het eigen model (geen ctx.shape) blijft de oude maat.
 export const BODY_SHIFT = 0.012;
-export const MIN_EASE = 0.004;
+export const MIN_EASE = 0.006;
 
 // ------------------------------------------------------------------------------------------------ de schil van de romp (voor reliëf: zakken, revers, banden)
 // Een punt op de schil op hoogte y, hoek t (0 = voor, pi/2 = links van het figuur) en `lift` boven de schil.

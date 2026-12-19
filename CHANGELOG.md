@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Het basislichaam heeft schouders: een duidelijke schoudergordel met schouderkap en een zachte helling naar een dunne, ronde hals (man en vrouw, alle bouwen, ook kinderen en ouderen); de voeten hebben hiel, wreef en teen.
+- Kleding zit dunner op het lichaam: een T-shirt ligt op een centimeter van de huid, een dunne trui en een overhemd er vlak boven; een hoodie is ruim door zijn pasvorm, niet door dikke stof.
+- Een heldere bril (leesbril) heeft geen donker glas meer: je ziet de ogen erdoorheen; de zonnebril blijft donker.
+
 - De basis van elk figuur is nu onderkleding en alle kleding is een eigen laag: een man draagt een gewone boxer, een vrouw een onderbroek en sport-bh, en kinderen zijn altijd gekleed in een T-shirt en korte broek. Jassen, truien, hemden, vesten, schorten, broeken, rokken, schoenen, laarzen, hoeden, helmen, sjaals, tassen, brillen en handschoenen hebben echt volume (kragen, revers, zakken, panden, zolen, randen) en bewegen mee met elleboog en knie. Elke look, elke rol en elke voorbijganger blijft volledig gekleed.
 - Kleding heeft meer detail en is herkenbaar: een groen-wit gestreept supportershirt van De Stadjers met wapen, muts, sjaal en vlag; een politie-uitrusting (lichtblauw zomeroverhemd, donker vest met brede reflecterende band, riem met radio, zwarte broek) die als verkleedset een nepuniform is waar passanten op reageren; brandweer, ambulance, gemeentewerk, bouwvakker, schipper, loonwerker, horeca, toerist, wielrenner en bandshirt. Op 30 tot 50 meter blijven de grote kleurblokken zichtbaar. Rond een wedstrijd lopen supporters in groen-wit rond het stadion. Alles staat in de kledingwinkel met een prijskaartje.
 
