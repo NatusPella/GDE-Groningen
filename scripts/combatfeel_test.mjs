@@ -1,6 +1,10 @@
 // Schietgevoel (game/js/combatfeel.js): vaste hand per houding en de raakbevestiging.
 import { readFileSync } from 'node:fs';
-import { steadiness, kickFactor, STEADY, makeHitMark, markHit, hitMarkActive, hitMarkOpacity, hitMarkScale, HIT_MARK_S, hitNetBody, hitFromNet, hitNetDue, HIT_NET_GAP } from '../game/js/combatfeel.js';
+import './node3d.mjs';
+import { shotSpread, steadiness, kickFactor, STEADY, makeHitMark, markHit, hitMarkActive, hitMarkOpacity, hitMarkScale, HIT_MARK_S, hitNetBody, hitFromNet, hitNetDue, HIT_NET_GAP } from '../game/js/combatfeel.js';
+const { updateBullets } = await import('../game/js/combat.js');
+// Mutatiebewijs (#1298, 19-12): (1) hitConfirm zonder de b.dader-tak, (2) zonder de owner-controle, (3) SHOT_JITTER 0,05, (4) jitter zonder de houdingsfactor: elk laat deze test falen.
+// Wat nog bronscan is: de aimassist-DOM-regels en de coopnet-bedrading van 'raak' (geen DOM-stub of hub in deze test).
 let n = 0, fails = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { fails++; console.log(`FAIL ${name} ${info}`); } };
 
@@ -18,17 +22,28 @@ ok(steadiness(-6.8, false) === STEADY.sprint, 'richting maakt niet uit');
   for (let v = 0; v <= 10; v += 0.1) { const s = steadiness(v, false); ok(s >= prev - 1e-9, 'monotoon', v); prev = s; }
 }
 ok(STEADY.crouch < STEADY.still && STEADY.still < STEADY.walk && STEADY.walk < STEADY.sprint, 'volgorde van de houdingen');
-// de spreiding bij stilstaan is wat ze altijd was (0,02 rad): SHOT_JITTER * still
+// de spreiding bij stilstaan is wat ze altijd was (0,02 rad), en de spreiding volgt het lichaam dat schiet (ook dat van een gast)
 {
-  const src = readFileSync(new URL('../game/js/combat.js', import.meta.url), 'utf8');
-  const m = /const SHOT_JITTER = ([0-9.]+);/.exec(src);
-  ok(!!m && Math.abs(Number(m[1]) * STEADY.still - 0.02) < 0.0005, 'stilstaan houdt de oude spreiding van 0,02 rad', m && m[1]);
-  ok(src.includes('* SHOT_JITTER * steady'), 'combat.js schaalt de spreiding met de houding');
-  ok(src.includes('steadiness(Math.hypot(p.vx || 0, p.vy || 0), p.crouching, !!v)'), 'de houding komt van het lichaam dat schiet (ook dat van een gast)');
-  ok(/if \(b\.dader\) \{ if \(world\.coopRaak\) world\.coopRaak\(b\.dader, x, y, [^;]+, kind\); return; \}/.test(src), 'de kogel van een gast tekent niets bij de gastheer, maar gaat als raak naar de gast (#1290)');
-  // vier keer in de bron: de definitie en drie aanroepen
-  ok(src.split('hitConfirm(world, b, ').length - 2 === 3, 'drie haken: voetganger, voertuig, medespeler');
-  ok(!src.includes('hitConfirm(world, b, w.'), 'een muur geeft geen raakbevestiging');
+  ok(Math.abs(shotSpread({ vx: 0, vy: 0 }).jitter - 0.02) < 0.0005, 'stilstaan houdt de oude spreiding van 0,02 rad', shotSpread({}).jitter);
+  const stil = shotSpread({ vx: 0, vy: 0 }), sprint = shotSpread({ vx: 7, vy: 0 }), gebukt = shotSpread({ vx: 0, vy: 0, crouching: true });
+  ok(gebukt.jitter < stil.jitter && stil.jitter < sprint.jitter, 'de spreiding schaalt met de houding van het lichaam');
+  ok(shotSpread({ vx: 6, vy: 8 }).steady === shotSpread({ vx: 10, vy: 0 }).steady, 'de snelheid is de grootte van vx en vy samen');
+  ok(shotSpread({ vx: 7, vy: 0 }, true).steady === 1 && shotSpread(null).steady === STEADY.still, 'vanuit een voertuig 1; zonder lichaam telt als stil');
+}
+// de raakbevestiging in combat.js (#1290): een kogel van de gastheer tekent bij hemzelf, een kogel van een gast gaat als 'raak' naar die gast,
+// een muur en een kogel van een ander geven niets. Echte updateBullets met een nepwereld (mutatiebewijs: zonder b.dader-tak tekent de gastheer de raak van de gast).
+{
+  const w0 = (extra = {}) => ({ time: 5, bullets: [], particles: [], vehicles: [], pedestrians: [{ x: 10, y: 10, radius: 0.4, state: 'walk', health: 100, maxHealth: 100, vx: 0, vy: 0, z: 0 }], stats: { kills: 0, copKills: 0, pedKills: 0 }, wanted: 0, player: { x: 0, y: 0, radius: 0.4 }, map: { buildingsNear: () => [], wallsNear: () => [] }, messages: [], addMessage() {}, audioEvents: [], ...extra });
+  const schiet = (w, extra = {}) => { w.bullets.push({ x: 8, y: 10, vx: 40, vy: 0, damage: 1, owner: 'player', range: 30, traveled: 0, ...extra }); for (let i = 0; i < 6 && w.bullets.length; i++) updateBullets(0.016, w); };
+  const eigen = w0(); schiet(eigen);
+  ok(eigen.hitMark && hitMarkActive(eigen.hitMark, 5) && eigen.hitMark.kind === 'doel', 'de gastheer ziet de raak van zijn eigen kogel op een voetganger');
+  const raak = [];
+  const gast = w0({ coopRaak: (...a) => raak.push(a) }); schiet(gast, { dader: 2 });
+  ok(!gast.hitMark && raak.length === 1 && raak[0][0] === 2 && raak[0][4] === 'doel', 'de kogel van een gast tekent niets bij de gastheer maar gaat als raak naar de gast', JSON.stringify(raak));
+  const vreemd = w0({ coopRaak: (...a) => raak.push(a) }); raak.length = 0; schiet(vreemd, { owner: 'police' });
+  ok(!vreemd.hitMark && raak.length === 0, 'een kogel van de politie geeft geen raakbevestiging');
+  const muur = w0({ pedestrians: [], map: { buildingsNear: () => [], wallsNear: () => [{ x1: 9, y1: 5, x2: 9, y2: 15, h: 5, z: 0 }] } }); schiet(muur);
+  ok(!muur.hitMark, 'een muur geeft geen raakbevestiging');
 }
 // terugslag: gedempt gevolg van de houding, begrensd
 ok(kickFactor(STEADY.crouch) === 0.7, 'gebukt: 30% minder terugslag', kickFactor(STEADY.crouch));

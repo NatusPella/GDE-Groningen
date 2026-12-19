@@ -19,6 +19,15 @@ export function steadiness(speed = 0, crouching = false, inVehicle = false) {
   return STEADY.walk + (STEADY.sprint - STEADY.walk) * clamp((s - WALK_SPEED) / (SPRINT_SPEED - WALK_SPEED), 0, 1);
 }
 
+// Base random spread of a single bullet (rad, full width) at a walk: standing still is what it always was (0.02), crouched is tighter, a sprint is wider.
+export const SHOT_JITTER = 0.0267;
+// The spread factor of the body that fires (a guest's body too): its own speed and stance, or the vehicle it sits in.
+export function shotSpread(body, inVehicle = false) {
+  const b = body || {};
+  const steady = steadiness(Math.hypot(b.vx || 0, b.vy || 0), b.crouching, !!inVehicle);
+  return { steady, jitter: SHOT_JITTER * steady };
+}
+
 // The kick follows the stance less strongly than the spread: a sprint must not throw the view away.
 export const kickFactor = (steady) => clamp(0.4 + 0.6 * steady, 0.7, 1.25);
 
