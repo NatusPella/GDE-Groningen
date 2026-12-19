@@ -27,8 +27,10 @@ export const KIND_IDS = Object.keys(KINDS);
 // A home keeps its r6 minimum of 2.6 x 3.2 m (8.3 m2, as much floor as 3 x 2.8 m: a narrow terraced house is a home, not a cupboard).
 export const MIN_USABLE = 3.0;
 export const SUB_HALL = {
-  'garage:schuur': { minW: 3.0, minD: 3.0, ceil: 2.4 },
-  'garage:box': { minW: 3.0, minD: 3.0, ceil: 2.5 }, // the door of a garage box sits in the gable (3 m wide) or in the long side (3 m deep): both work
+  // 19-12 (dekking omhoog waar het goedkoop kan): a shed or box counts like a home, from 8.2 m2 of floor and 2.6 m on its short side. A garage box of
+  // 3 x 6 m outside is 2.4 x 5.4 m inside, so that stays shut; one of 3.2 x 5 m (2.6 x 4.4 m inside, room for a car and a workbench) opens now.
+  'garage:schuur': { minW: 3.0, minD: 2.75, ceil: 2.4 }, // a shed is entered on its long side: wide and shallow (was 3 x 3)
+  'garage:box': { minW: 2.6, minD: 4.0, ceil: 2.5 }, // the door of a garage box sits in the gable: narrow and deep
   'garage:stal': { minW: 3.6, minD: 5, ceil: 3.2 },
   'garage:kas': { minW: 3.0, minD: 3.0, ceil: 2.6 },
   'woning:appartement': { minW: 4, minD: 6 },
@@ -86,7 +88,7 @@ export const NOT_ENTERABLE = new Set(['roof', 'carport', 'ruins', 'construction'
   'gazebo', 'railway_car', 'grandstand', 'dock', 'poldergemaal', 'pumping_station', 'pavilion']);
 // the reason a type stays shut (audit and docs). SMALL_WHY: a type that is enterable but whose hall in this building is below MIN_USABLE (a shed, a box,
 // a greenhouse, a narrow house) stays shut with the 'small' reason of interiorrules.js (WHY.small); there is no separate door logic: the door stays a picture.
-export const SMALL_WHY = 'binnenmaat kleiner dan 3 x 3 m: geen kamer om in te staan';
+export const SMALL_WHY = 'binnenmaat kleiner dan ongeveer 3 x 3 m (8,2 m2): geen kamer om in te staan';
 export const NOT_ENTERABLE_WHY = {
   roof: 'alleen een dak', carport: 'open, geen wanden', ruins: 'ruine', construction: 'bouwplaats', silo: 'opslag zonder kamer', water_tower: 'toren zonder kamer', guardhouse: 'wachthuisje van een paar vierkante meter',
   static_caravan: 'caravan', houseboat: 'woonboot: ligt op het water', tent: 'tent', toilets: 'toiletgebouwtje', kiosk: 'kiosk te klein voor een hal', storage_tank: 'tank', dugout: 'dug-out', dovecote: 'duiventil', bunker: 'bunker, dicht',

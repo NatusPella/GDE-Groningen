@@ -90,6 +90,36 @@ for (const c of cases) {
 ok(planned >= 200, 'minstens 200 interieurs van de steekproef zijn gepland', String(planned));
 ok(roomsPlans >= 2, 'de steekproef heeft woningen met kamers uit de kamerplanner (gang, badkamer)', String(roomsPlans));
 
+// --- 1b. minstens 200 per soort (opdracht coördinator 19-12): plannen en bouwen in plakken onder de grens, ook met de achterkamers van winkels
+// en horeca (magazijn, personeelsruimte, keuken, toiletten) en de kleinere schuren en garageboxen; de geometrie blijft één mesh met drie groepen
+const PER_KIND = Number((process.argv.find((a) => a.startsWith('--per-soort=')) || '').split('=')[1]) || 200;
+const perKind = {};
+for (const kind of KIND_IDS) {
+  const K = KINDS[kind], subs = subsFor(kind), r = perKind[kind] = { n: 0, ok: 0, planUnit: 0, geoUnit: 0, tri: 0, backRooms: 0 };
+  for (let i = 0; i < PER_KIND; i++) {
+    const sub = subs[i % subs.length], f = (i % 10) / 9;
+    const w = K.minW - 0.6 + f * 12 + rnd() * 2, d = K.minD - 0.6 + f * 14 + rnd() * 2;
+    const c = building(kind, sub, w, d, rnd);
+    c.b.gid = 500000 + i;
+    r.n++;
+    let [planMs, plan] = maxUnit(planInteriorSteps(c.b, { spot: c.spot }));
+    if (planMs > UNIT_MS) [planMs, plan] = best3(() => maxUnit(planInteriorSteps(c.b, { spot: c.spot })));
+    if (!plan.ok) continue;
+    r.ok++;
+    if (plan.layout.rooms.some((q) => ['magazijn', 'personeel', 'toiletten', 'keuken', 'opslag'].includes(q.id))) r.backRooms++;
+    let [geoMs, g] = maxUnit(B3.buildInteriorGeometrySteps(plan, 0, { x: 0, y: 0 }, { sliceMs: SLICE }));
+    if (geoMs > UNIT_MS) { g.geometry.dispose(); [geoMs, g] = best3(() => maxUnit(B3.buildInteriorGeometrySteps(plan, 0, { x: 0, y: 0 }, { sliceMs: SLICE }))); }
+    ok(planMs <= UNIT_MS, `${kind}/${sub} ${w.toFixed(0)}x${d.toFixed(0)}: geen planplak boven ${UNIT_MS} ms (200 per soort)`, planMs.toFixed(1));
+    ok(geoMs <= UNIT_MS, `${kind}/${sub} ${w.toFixed(0)}x${d.toFixed(0)}: geen bouwplak boven ${UNIT_MS} ms (200 per soort)`, geoMs.toFixed(1));
+    ok(g.geometry.groups.length <= 3, `${kind}/${sub}: een geometrie met hooguit drie groepen (drie draw calls)`, String(g.geometry.groups.length));
+    r.planUnit = Math.max(r.planUnit, planMs); r.geoUnit = Math.max(r.geoUnit, geoMs); r.tri = Math.max(r.tri, g.triangles);
+    g.geometry.dispose();
+  }
+  ok(r.ok >= Math.min(PER_KIND, 200) * 0.6, `${kind}: de meeste van de ${r.n} maten zijn te plannen`, `${r.ok} van ${r.n}`);
+}
+for (const kind of ['winkel', 'horeca']) ok(perKind[kind].backRooms >= 20, `${kind}: grotere panden hebben achterkamers (magazijn, personeel, keuken, toiletten)`, String(perKind[kind].backRooms));
+if (verbose) for (const [k, r] of Object.entries(perKind)) console.log(`${k.padEnd(12)} ${r.ok}/${r.n} gepland, plan-plak max ${r.planUnit.toFixed(1)} ms, bouw-plak max ${r.geoUnit.toFixed(1)} ms, ${r.tri} driehoeken max, ${r.backRooms} met achterkamers`);
+
 // --- 2. het echte bouwpad van het spel (interiors.js) en de tellers -------------------------------------------------------------------
 const player = { x: 0, y: -3, z: 0, angle: 0, inVehicle: null, swimming: false, dead: false, gz: 0 };
 let near = [];
@@ -179,4 +209,4 @@ ok(sharedMats.size <= 3, 'alle interieurs delen dezelfde drie materialen (eis 3:
 const rows = Object.entries(perType).sort(([a], [b]) => a.localeCompare(b));
 if (verbose) for (const [k, r] of rows) console.log(k.padEnd(22), `plan-plak ${(r.planUnit ?? 0).toFixed(1)} ms, bouw-plak ${(r.geoUnit ?? 0).toFixed(1)} ms, bouw in een keer ${(r.geoAll ?? 0).toFixed(1)} ms, ${r.tri ?? '-'} driehoeken, ${r.meshes ?? '-'} meshes, ${r.nodes ?? '-'} knopen, ${r.drawCalls ?? '-'} draw calls, ${r.materials ?? '-'} materialen, ${r.programs ?? '-'} programma's`);
 if (bad) { console.error(`interior_perf_budget_test: ${bad} van ${n} controles faalden`); process.exit(1); }
-console.log(`interior_perf_budget_test: ${n} controles ok (${planned} interieurs gepland, ${censused} via het spel geteld)`);
+console.log(`interior_perf_budget_test: ${n} controles ok (${planned} interieurs gepland, ${Object.values(perKind).reduce((a, r) => a + r.ok, 0)} in de ronde van ${PER_KIND} per soort, ${censused} via het spel geteld)`);

@@ -29,7 +29,8 @@ export const ROOM_SETS = {
   werken: [['desk', 'back', 1.3, 0.65, 0.75, 0.4, { chair: true }], ['bookcase', 'left', 1.0, 0.35, 2.0, 0.5], ['plant', 'right', 0.5, 0.5, 1.0, 0.8]],
   opslag: [['rack', 'back', 1.8, 0.6, 2.2, 0.5, { run: 4 }], ['rack', 'left', 1.8, 0.6, 2.2, 0.5], ['crate', 'mid', 0.6, 0.6, 0.6, 0.5]],
   personeel: [['table', 'mid', 1.2, 0.8, 0.75, 0.5, { chairs: 2 }], ['locker', 'back', 0.5, 0.45, 1.8, 0.5, { run: 3 }], ['coffee', 'left', 0.5, 0.4, 1.0, 0.5]],
-  vergaderen: [['table', 'mid', 2.2, 1.0, 0.75, 0.5, { chairs: 3 }], ['board', 'back', 1.6, 0.1, 1.2, 0.5]],
+  kleden: [['locker', 'back', 0.5, 0.45, 1.8, 0.5, { run: 5 }], ['bench', 'mid', 1.6, 0.45, 0.45, 0.5], ['mirror', 'left', 0.8, 0.06, 1.2, 0.5, { solid: false }]],
+  vergaderen: [['table', 'mid', 2.2, 1.0, 0.75, 0.5, { chairs: 3 }], ['board', 'back', 1.6, 0.1, 1.2, 0.5, { y0: 0.9, solid: false }]],
   wachten: [['bench', 'left', 1.6, 0.5, 0.45, 0.5], ['bench', 'right', 1.6, 0.5, 0.45, 0.5], ['newsrack', 'back', 0.7, 0.35, 1.2, 0.5], ['plant', 'back', 0.6, 0.6, 1.2, 0.1]],
   lezen: [['bookcase', 'back', 1.0, 0.35, 2.0, 0.5, { run: 5 }], ['table', 'mid', 1.4, 0.8, 0.75, 0.5, { chairs: 2 }]],
   trap: [],
@@ -79,6 +80,8 @@ export function furnishRooms(p, rp, { era = 0, fillFront = true, resident = 'bew
   return areas;
 }
 
+// One room of a recipe (the back rooms of a shop or a cafe, interiorlayout.js backRooms) with the set of its role
+export function furnishRoomAs(p, r, era = 0) { furnishRoom(p, r, ERA_LOOK[era] || ERA_LOOK[0], false); }
 function furnishRoom(p, r, look, isFront) {
   for (const [type, side, w, d, h, at, o] of ROOM_SETS[r.role] || []) {
     if (isFront && side === 'front') continue;
@@ -86,6 +89,7 @@ function furnishRoom(p, r, look, isFront) {
     if (o && o.solid === false) props.solid = false;
     if (o && o.color !== undefined) props.color = o.color;
     if (o && o.tag) props.tag = o.tag;
+    if (o && o.y0 !== undefined) props.y0 = o.y0; // a board on the wall: from 0,9 m up, under any ceiling
     if (o && o.fabric) props.color = look.fabric ?? p.pickFabric;
     if (o && o.fabric2) props.color = p.pickFabric2;
     if (side === 'mid') {

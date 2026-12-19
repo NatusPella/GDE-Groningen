@@ -43,6 +43,25 @@ kleinste van drie (tot acht) metingen.
 Voor de plakken was de zwaarste bouw van een interieur in een frame 25 tot 45 ms (supermarkt, apotheek, elektronica) plus het plan
 (tot 18 ms bij een gemeentehuis met etage). Nu is elke plak onder 8 ms; de meeste onder 4 ms.
 
+**200 per soort (tweede ronde 19-12):** na de achterkamers van winkels, horeca en publieke gebouwen en de kleinere schuren en garageboxen
+plant en bouwt de test per soort 200 maten (van onder de kleinste hal tot ca. 14 bij 16 m erboven). Langste plak per soort (één machine,
+met de terugval naar de kleinste van drie metingen boven 8 ms):
+
+| Soort | Gepland van 200 | Plan-plak max | Bouw-plak max | Driehoeken max | Met achterkamers |
+| --- | --- | --- | --- | --- | --- |
+| winkel | 181 | 2,6 ms | 4,4 ms | 8.464 | 70 |
+| horeca | 184 | 7,0 | 2,7 | 5.090 | 145 |
+| kantoor | 185 | 6,9 | 7,7 | 6.984 | (vergaderkamer, kantoorkamers) |
+| woning | 169 | 2,9 | 2,9 | 3.628 | 70 (kamerplanner) |
+| kerk | 200 | 5,6 | 6,1 | 3.090 | - |
+| station | 182 | 7,0 | 7,8 | 2.212 | - |
+| bibliotheek | 184 | 7,0 | 7,2 | 10.306 | - |
+| garage | 194 | 7,4 | 7,8 | 6.928 | - |
+| publiek | 178 | 6,7 | 7,9 | 4.666 | - |
+
+De maxima rond 7 tot 8 ms zijn uitschieters van een drukke machine (de mediaan ligt onder 3 ms); de test vangt ze met de kleinste van
+drie metingen. Draai `node scripts/interior_perf_budget_test.mjs --verbose` voor de rij per soort.
+
 ## Wat in Electron nog gemeten moet worden (nog niet bekeken)
 
 - De frametijd bij het binnenkomen van een supermarkt, een gemeentehuis en een woning (hitchlog en de perf-route), met als eis geen

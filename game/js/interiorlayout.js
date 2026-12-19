@@ -12,7 +12,7 @@
 // clearance), partition walls keep their doorways open.
 import { mulberry32 } from './rng.js';
 import { planRooms } from './interiorrooms.js';
-import { applyRoomWalls, furnishRooms, ERA_LOOK } from './interiorroomfill.js';
+import { applyRoomWalls, furnishRooms, furnishRoomAs, ERA_LOOK } from './interiorroomfill.js';
 import { WINKEL } from './winkelkit.js';
 import { KINDS } from './interiorkinds.js';
 import { fillBigHall } from './interiorfill.js';
@@ -146,12 +146,13 @@ export const lampGrid = (p) => {
 };
 
 // a loose customer or guest on a free spot of the floor (not in front of the door)
-export function scatterPeople(p, role, n, pose = 'stand', margin = 0.9) {
+export function scatterPeople(p, role, n, pose = 'stand', margin = 0.9, area = p.hall) {
   let tries = 0;
+  const W = area.u1 - area.u0, D = area.v1 - area.v0;
   while (n > 0 && tries++ < 40) {
-    const u = p.hall.u0 + margin + p.rnd() * (p.W - 2 * margin), v = p.hall.v0 + 1.8 + p.rnd() * Math.max(0.1, p.D - 2.6);
+    const u = area.u0 + margin + p.rnd() * (W - 2 * margin), v = area.v0 + 1.8 + p.rnd() * Math.max(0.1, D - 2.6);
     const r = { u0: u - 0.35, u1: u + 0.35, v0: v - 0.35, v1: v + 0.35 };
-    if (!p.fits(r) || p.npc.some((q) => Math.hypot(q.u - u, q.v - v) < 1.4)) continue;
+    if (!p.fits(r, area) || p.npc.some((q) => Math.hypot(q.u - u, q.v - v) < 1.4)) continue;
     p.npcAt(role, u, v, Math.floor(p.rnd() * 4), pose);
     n--;
   }
@@ -159,9 +160,34 @@ export function scatterPeople(p, role, n, pose = 'stand', margin = 0.9) {
 
 const SERVICE = new Set(['bakker', 'slager', 'snackbar', 'bloemist', 'kapper', 'kiosk']);
 
+// 19-12 (planner voor winkels en horeca): kamers langs de achterwand van de hal, elk met een eigen deuropening naar de voorruimte en een dichte
+// wand ertussen, ingericht met de set van hun rol (interiorroomfill.js ROOM_SETS). parts: [{ id, role, share }] van links naar rechts.
+// -> de voorruimte (de rest van het recept speelt daar). Alleen in een hal zonder trap (de trap staat achterin).
+function backRooms(p, depth, parts) {
+  const H = p.hall, W = p.W;
+  const kv = H.v1 - depth, t = PART_T / 2, tot = parts.reduce((s, q) => s + q.share, 0);
+  let u = H.u0;
+  parts.forEach((q, i) => {
+    const last = i === parts.length - 1, u1 = last ? H.u1 : u + W * q.share / tot;
+    p.partition('u', kv, u, u1, (u + u1) / 2, 0.9);
+    if (i > 0) p.wall('v', u, kv + t, H.v1);
+    const r = { id: q.id, role: q.role, u0: u + (i > 0 ? t : 0), u1: u1 - (last ? 0 : t), v0: kv + t, v1: H.v1 };
+    p.rooms.push(r);
+    furnishRoomAs(p, r, p.profile ? p.profile.tijdperk : 0);
+    u = u1;
+  });
+  return { u0: H.u0, u1: H.u1, v0: H.v0, v1: kv - t };
+}
+// A shop of 8 m deep and more gets a stockroom at the back, from 7 m wide also a staff room (winkelvloer, magazijn, personeelsruimte)
+function shopBack(p, sub) {
+  if (p.stairs || sub === 'kiosk' || p.D < 8 || p.W < 4) return null;
+  const depth = Math.min(3.2, Math.max(2.4, p.D * 0.22));
+  return backRooms(p, depth, p.W >= 7 ? [{ id: 'magazijn', role: 'opslag', share: 0.6 }, { id: 'personeel', role: 'personeel', share: 0.4 }] : [{ id: 'magazijn', role: 'opslag', share: 1 }]);
+}
+
 function shopRecipe(p, sub) {
   const T = WINKEL[sub] || WINKEL.tweedehands;
-  const H = p.hall, W = p.W, D = p.D;
+  const H = shopBack(p, sub) || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0, big = W * D > 300;
   const shelfH = 1.2 + T.row * 0.9;
   const accent = T.accent;
   const service = SERVICE.has(sub) || D < 5;
@@ -170,7 +196,7 @@ function shopRecipe(p, sub) {
     const cw = Math.min(W - 1.6, Math.max(2.2, W * 0.55));
     const cv = H.v1 - Math.min(2.3, Math.max(1.7, D * 0.35));
     const cu = H.u0 + W / 2 + (p.rnd() - 0.5) * Math.max(0, W - cw - 1.2);
-    const counter = p.add('counter', cu, cv, cw, 0.7, FACE.DOOR, { h: T.counter[0] || 1, color: T.accent, glass: sub === 'bakker' || sub === 'slager' }, p.hall);
+    const counter = p.add('counter', cu, cv, cw, 0.7, FACE.DOOR, { h: T.counter[0] || 1, color: T.accent, glass: sub === 'bakker' || sub === 'slager' }, H);
     if (counter) {
       p.npcAt('winkelier', cu, (cv + 0.35 + H.v1) / 2, FACE.DOOR, 'stand');
       p.useAt('kopen', cu, cv - 0.35 - 0.7, 1.4, { face: FACE.BACK, target: sub });
@@ -209,12 +235,12 @@ function shopRecipe(p, sub) {
     const cl = Math.min(2.6, Math.max(1.6, D * 0.3));
     let cv = H.v0 + 1.4 + cl / 2;
     let cu = sideLeft ? H.u0 + 1.5 : H.u1 - 1.5;
-    let counter = p.add('counter', cu, cv, cl, 0.7, sideLeft ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+    let counter = p.add('counter', cu, cv, cl, 0.7, sideLeft ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, H);
     // #1525: in a narrow hall (5 m) the desk by the door clips the free door space and the shop had no till at all: try just behind the door clearance
     // (same side, then the other side), so every shop that is entered has a place to pay
     for (const [sl, back] of counter ? [] : [[sideLeft, true], [!sideLeft, false], [!sideLeft, true]]) {
       const v2 = H.v0 + (back ? DOOR_CLEAR_D + 0.2 : 1.4) + cl / 2, u2 = sl ? H.u0 + 1.5 : H.u1 - 1.5;
-      counter = p.add('counter', u2, v2, cl, 0.7, sl ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, p.hall);
+      counter = p.add('counter', u2, v2, cl, 0.7, sl ? FACE.E : FACE.W, { h: T.counter[0] || 1, color: T.accent }, H);
       if (counter) { sideLeft = sl; cv = v2; cu = u2; break; }
     }
     if (counter) {
@@ -227,12 +253,12 @@ function shopRecipe(p, sub) {
       if (cabin) p.useAt('passen', cabin.u + (sideLeft ? -1.1 : 1.1), cabin.v, 1.2, { face: sideLeft ? FACE.E : FACE.W, target: sub });
     }
     if (sub === 'elektronica') p.run(H, 'back', 'tvwall', 1.4, 0.15, H.u0 + 0.5, H.u1 - 0.5, { h: 1.0, y0: 1.5, solid: false, color: T.accent });
-    const skipS = p.W * p.D > 300 ? 0.5 : 0.08; // r8: a shop hall of 20 m and more keeps within the triangle budget (12.000): a few gaps in the shelf runs
+    const skipS = big ? 0.5 : 0.08; // r8: a shop hall of 20 m and more keeps within the triangle budget (12.000): a few gaps in the shelf runs
     p.run(H, 'back', 'shelf', 1.0, 0.45, H.u0, H.u1, { h: sub === 'elektronica' ? 1.3 : shelfH, color: T.accent, row: T.row }, 0.04, skipS);
     p.run(H, sideLeft ? 'right' : 'left', 'shelf', 1.0, 0.45, wareFrom, H.v1 - 0.6, { h: shelfH, color: T.accent, row: T.row }, 0.04, skipS);
     if (sub === 'supermarkt' || sub === 'souvenir') for (let i = 0; i < 2; i++) p.add('crate', H.u0 + W * (0.3 + 0.4 * p.rnd()), H.v0 + 1.8 + p.rnd() * 0.6, 0.6, 0.4, FACE.DOOR, { h: 0.45, color: [0xf0a030, 0x5fa040, 0xd03a30][Math.floor(p.rnd() * 3)] });
     if (sub === 'supermarkt') {
-      p.run(H, sideLeft ? 'left' : 'right', 'fridge', 1.1, 0.7, H.v0 + 4.2, H.v1 - 0.6, { h: 2.0, color: 0xcfd8de }, 0.04, p.W * p.D > 300 ? 0.4 : 0);
+      p.run(H, sideLeft ? 'left' : 'right', 'fridge', 1.1, 0.7, H.v0 + 4.2, H.v1 - 0.6, { h: 2.0, color: 0xcfd8de }, 0.04, big ? 0.4 : 0);
       for (let i = 0; i < 3; i++) p.add('trolley', (sideLeft ? H.u1 - 0.7 : H.u0 + 0.7), H.v0 + 0.9 + i * 0.1, 0.5, 0.9, FACE.DOOR, { h: 1.0, solid: true });
     }
     if (sub === 'kleding') {
@@ -246,7 +272,7 @@ function shopRecipe(p, sub) {
     const iw = (T.island[0] || 0) * (0.85 + p.rnd() * 0.3), ih = T.island[1] || 0;
     if (iw > 0.2) {
       const mu = H.u0 + W / 2 + (p.rnd() - 0.5) * Math.max(0, W - 6) * 0.4;
-      for (let v = wareFrom + 0.3 + p.rnd() * 0.6; v < H.v1 - 1.9; v += (p.W * p.D > 300 ? 3.4 : 2.5) + p.rnd() * 0.4) {
+      for (let v = wareFrom + 0.3 + p.rnd() * 0.6; v < H.v1 - 1.9; v += (big ? 3.4 : 2.5) + p.rnd() * 0.4) {
         const n = W >= 7.5 && iw < 2.2 ? 2 : 1;
         for (let k = 0; k < n; k++) {
           if (sub === 'kleding') p.add('rack', mu + (n === 1 ? 0 : (k - 0.5) * 2.8), v, Math.min(iw, 1.6), 0.5, FACE.DOOR, { h: 1.6, color: T.accent });
@@ -256,16 +282,27 @@ function shopRecipe(p, sub) {
     }
   }
   // loose customers
-  scatterPeople(p, 'klant', Math.min(sub === 'supermarkt' ? 5 : 3, Math.floor(p.W * p.D / (sub === 'supermarkt' ? 20 : 28))) * (p.rnd() < 0.8 ? 1 : 0));
+  scatterPeople(p, 'klant', Math.min(sub === 'supermarkt' ? 5 : 3, Math.floor(W * D / (sub === 'supermarkt' ? 20 : 28))) * (p.rnd() < 0.8 ? 1 : 0), 'stand', 0.9, H);
   p.palette = { wall: T.wall, floor: T.floor, floorPattern: T.floorPattern, accent: T.accent, ceil: 0xf2efe8, sign: T.sign };
 }
 
 function horecaRecipe(p, sub) {
-  const H = p.hall, W = p.W, D = p.D;
   const dark = sub === 'kroeg';
   // the bar along the left or right wall, the keeper behind it
   const left = p.rnd() < 0.5;
-  const bl = Math.min(D - 3.2, Math.max(2.4, D * 0.55)), b0 = H.v1 - 0.6 - bl;
+  // 19-12: the back rooms first, then the bar in front of them (the kitchen wall used to come after the bar and took it away: cafes without a bar).
+  // A cafe or restaurant: the kitchen behind the bar, from 7 m wide the toilets next to it; a pub: the toilets and a store room.
+  let back = null;
+  if (!p.stairs && p.D >= 8.5 && p.W >= (sub === 'kroeg' ? 7 : 5)) { // the room in front keeps 6 m for the bar and the tables
+    const wide = p.W >= 7, depth = Math.min(3, Math.max(2.2, p.D * 0.22));
+    const kitchen = sub === 'kroeg' ? { id: 'opslag', role: 'opslag', share: 0.6 } : { id: 'keuken', role: 'keuken', share: 0.62 };
+    const wc = { id: 'toiletten', role: 'wc', share: 0.38 };
+    const parts = wide ? [kitchen, wc] : [kitchen];
+    back = backRooms(p, sub === 'kroeg' ? Math.min(depth, 2.2) : depth, left ? parts : parts.slice().reverse());
+  }
+  const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
+  const endGap = back ? 1.1 : 0.6; // clear of the doorways of the back rooms
+  const bl = Math.min(D - 2.6 - endGap, Math.max(2.4, D * 0.55)), b0 = H.v1 - endGap - bl;
   const bu = left ? H.u0 + 1.55 : H.u1 - 1.55;
   const bar = p.add('bar', bu, b0 + bl / 2, bl, 0.7, left ? FACE.E : FACE.W, { h: 1.1, color: dark ? 0x4a3322 : 0x8a6440 }, H);
   if (bar) {
@@ -292,12 +329,6 @@ function horecaRecipe(p, sub) {
   }
   if (sub === 'kroeg') p.add('dartboard', 0, H.v1 - 0.03, 0.5, 0.06, FACE.DOOR, { h: 0.5, y0: 1.6, solid: false });
   else p.add('poster', H.u0 + W / 2, H.v1 - 0.02, 1.4, 0.04, FACE.DOOR, { h: 0.9, y0: 1.5, solid: false, color: 0xe8d9b0 });
-  // restaurants and cafes: a kitchen door at the back
-  if (sub !== 'kroeg' && D >= 7 && W >= 5) {
-    const kv = H.v1 - 2.2;
-    p.partition('u', kv, p.hall.u0, p.hall.u1, left ? H.u1 - 1.6 : H.u0 + 1.6, 1.0);
-    p.rooms.push({ id: 'keuken', role: 'keuken', u0: H.u0, u1: H.u1, v0: kv + PART_T / 2, v1: H.v1 });
-  }
   seats.slice(0, 4).forEach((c, i) => { if (p.rnd() < 0.7) p.npcAt('gast', c.u, c.v, c.face, 'sit', { seat: i }); });
   p.palette = { wall: dark ? 0x7a3f34 : 0xf0d3a0, floor: dark ? 0x5a3326 : 0xd9a05a, floorPattern: 0, accent: dark ? 0xb8402a : 0xd0652a, ceil: dark ? 0x3a2a22 : 0xf0e6d4 };
 }
@@ -523,7 +554,9 @@ function terminalRecipe(p, sub) {
 }
 
 function libraryRecipe(p) {
-  const H = p.hall, W = p.W, D = p.D;
+  // 19-12: a library of 12 m deep and more has an office and a book store behind the reading room
+  const back = !p.stairs && p.D >= 12 && p.W >= 6 ? backRooms(p, 3, p.W >= 8 ? [{ id: 'kantoor', role: 'werken', share: 0.5 }, { id: 'magazijn', role: 'opslag', share: 0.5 }] : [{ id: 'magazijn', role: 'opslag', share: 1 }]) : null;
+  const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
   const desk = p.add('counter', H.u0 + 2.2, H.v0 + 2.0, 2.4, 0.7, FACE.BACK, { h: 1.1, color: 0x6a4a2e }, H);
   if (desk) { p.npcAt('bibliothecaris', H.u0 + 2.2, H.v0 + 2.0 - 0.35 - 0.4, FACE.BACK, 'stand'); p.useAt('balie', H.u0 + 2.2, H.v0 + 2.0 + 0.35 + 0.8, 1.4, { face: FACE.DOOR }); }
   p.run(H, 'back', 'bookcase', 1.0, 0.4, H.u0, H.u1, { h: 2.3 });
@@ -638,6 +671,18 @@ function garageRecipe(p, sub) {
   p.palette = { wall: 0xcfd2d4, floor: 0x6a6c6e, floorPattern: 0, accent: 0xc98a16, ceil: 0xb8bcc0 };
 }
 
+// 19-12: the rooms behind the counter hall of a town hall, police station, pharmacy or fire station (spreekkamer, verhoorkamer, kantoor, magazijn, kleedkamer)
+const PUBLIC_BACK = {
+  gemeente: [{ id: 'spreekkamer', role: 'vergaderen', share: 0.5 }, { id: 'kantoor', role: 'werken', share: 0.5 }],
+  politie: [{ id: 'verhoorkamer', role: 'vergaderen', share: 0.5 }, { id: 'kantoor', role: 'werken', share: 0.5 }],
+  apotheek: [{ id: 'magazijn', role: 'opslag', share: 0.6 }, { id: 'personeel', role: 'personeel', share: 0.4 }],
+  brandweer: [{ id: 'kleedkamer', role: 'kleden', share: 0.55 }, { id: 'kantine', role: 'personeel', share: 0.45 }],
+};
+function publicBack(p, sub) {
+  const parts = PUBLIC_BACK[sub];
+  if (!parts || p.stairs || p.D < 10 || p.W < 6) return null;
+  return backRooms(p, Math.min(3.4, Math.max(2.6, p.D * 0.22)), p.W >= 8 ? parts : parts.slice(0, 1));
+}
 function publicRecipe(p, sub) {
   if (sub === 'sportschool') return gymRecipe(p, sub);
   if (sub === 'school') return classroomRecipe(p, sub);
@@ -647,7 +692,7 @@ function publicRecipe(p, sub) {
   if (sub === 'aula') return aulaRecipe(p, sub);
   if (sub === 'raadhuis') return townHallRecipe(p, sub);
   if (sub === 'borg') return borgRecipe(p, sub);
-  const H = p.hall, W = p.W, D = p.D;
+  const H = publicBack(p, sub) || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
   const n = Math.max(1, Math.min(3, Math.floor((W - 1) / 2.6)));
   const clerk = sub === 'apotheek' ? 'apotheker' : sub === 'brandweer' ? 'brandweerman' : 'baliemedewerker';
   for (let i = 0; i < n; i++) {
@@ -666,7 +711,7 @@ function publicRecipe(p, sub) {
   if (sub === 'brandweer') { p.add('locker', H.u1 - 0.5, H.v0 + 1.6, 0.5, 0.5, FACE.W, { h: 1.9 }); p.npcAt('brandweerman', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   if (sub === 'politie') { p.add('flag', H.u1 - 0.4, H.v1 - 0.5, 0.2, 0.2, FACE.W, { h: 2.4 }); p.npcAt('agent', H.u0 + 0.9, H.v1 - 1.0, FACE.DOOR, 'stand'); }
   p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
-  scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 40)), 'sit');
+  scatterPeople(p, 'bezoeker', Math.min(2, Math.floor(W * D / 40)), 'sit', 0.9, H);
   p.palette = { wall: sub === 'politie' ? 0xdfe6ee : 0xe8e4da, floor: 0x8a8e92, floorPattern: 1, accent: sub === 'politie' ? 0x2a3f6a : sub === 'brandweer' ? 0xb8322a : 0x6a5a48, ceil: 0xf4f4f2 };
 }
 
@@ -1152,7 +1197,9 @@ function studentRecipe(p) {
 // A gym (round 4): a reception desk by the door, treadmills along one wall, benches and weight racks, a mirror wall, mats, lockers. Sporters
 // run, lift, rest and wander; the trainer walks the floor.
 function gymRecipe(p, sub) {
-  const H = p.hall, W = p.W, D = p.D;
+  // 19-12: two changing rooms at the back of a gym of 12 m deep and more
+  const back = !p.stairs && p.D >= 12 && p.W >= 6 ? backRooms(p, 3, p.W >= 8 ? [{ id: 'kleedkamer-dames', role: 'kleden', share: 0.5 }, { id: 'kleedkamer-heren', role: 'kleden', share: 0.5 }] : [{ id: 'kleedkamer', role: 'kleden', share: 1 }]) : null;
+  const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
   const cl = Math.min(2.2, Math.max(1.4, D * 0.3)), cv = H.v0 + 1.4 + cl / 2;
   // the desk stands against the side wall that has room beside the door (right first, else left); the machines take the other side
   let right = true, cu = H.u1 - 1.5;
@@ -1173,8 +1220,8 @@ function gymRecipe(p, sub) {
   p.add('sink', right ? H.u1 - 0.4 : H.u0 + 0.4, H.v1 - 0.45, 0.5, 0.5, right ? FACE.W : FACE.E, { h: 0.9, tag: 'waterpunt' });
   p.add('plant', H.u0 + 0.5, H.v0 + 0.8, 0.6, 0.6, FACE.DOOR, { h: 1.2 });
   p.add('bench', H.u0 + 0.5, H.v0 + 1.4, 1.0, 0.45, FACE.E, { h: 0.45 });
-  scatterPeople(p, 'sporter', Math.min(5, Math.max(2, Math.floor(W * D / 14))), 'stand');
-  scatterPeople(p, 'trainer', 1, 'stand');
+  scatterPeople(p, 'sporter', Math.min(5, Math.max(2, Math.floor(W * D / 14))), 'stand', 0.9, H);
+  scatterPeople(p, 'trainer', 1, 'stand', 0.9, H);
   p.palette = { wall: 0xe6eaea, floor: 0x4a5058, floorPattern: 1, accent: 0x2a7a8a, ceil: 0xdcdedf };
 }
 
