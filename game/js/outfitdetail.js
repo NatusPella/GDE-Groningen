@@ -25,6 +25,7 @@ export const REFLECT = 0xdde4a6; // lichtgele reflecterende tint: één kleur vo
 const NAMED = {
   wit: 0xe8e6e0, zwart: 0x1c1c1e, goud: 0xc9a24a, zilver: 0xc8ccd0, geel: 0xe6c84a, felrood: 0xc13a2e, marine: 0x1f2a4a, groen: 0x1e9e56, donkergroen: 0x1e6e44,
   lens: 0x8a8f98, antraciet: 0x26262a, bordeaux: 0x7a1f1f, reflect: REFLECT, groenwit: 0x1f8a4c,
+  leder: 0x16181c, koper: 0xb8a060, hout: 0x5a4632, bandgrijs: 0x3a3a3e, hemd: 0xd8d4cc,
 };
 export function shadeHex(hex, f) {
   const c = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
@@ -41,6 +42,7 @@ export function resolveColor(tok, base) {
   return NAMED[tok] != null ? NAMED[tok] : base;
 }
 
+export const DETAIL_NAMES = Object.freeze(Object.keys(NAMED));
 const PI = Math.PI;
 // ------------------------------------------------------------------------------------------------ de onderdelen (pure data)
 // decal: een patroonvak uit de atlas op het oppervlak van de romp; y0 tot y1 (hoogte, zoals de ringen in torsoshape.js), a0 tot a1 (hoek, 0 is voor,
@@ -75,21 +77,21 @@ export const DETAIL_DEFS = {
   dienstvest: { parts: [
     D('reflect_band', ['base'], 1.1, 1.3, -PI, PI, { cols: 16, rows: 16 }),                               // de brede reflecterende borstband
     D('tekst_politie', ['base', 'wit'], 1.12, 1.28, PI - 1.3, PI + 1.3, { cols: 32, rows: 16, lift: 0.005, lod: 1 }),   // het algemene woord, op de rug
-    D('embleem_ster', [0xc8ccd0, 0, 0x1f2a4a], 1.2, 1.3, -0.2, 1.2, { cols: 32, rows: 16, lift: 0.006, lod: 1 }),
+    D('embleem_ster', ['zilver', 0, 'marine'], 1.2, 1.3, -0.2, 1.2, { cols: 32, rows: 16, lift: 0.006, lod: 1 }),
     ZAK(0.62, 0.98, 1.06), ZAK(-0.62, 0.98, 1.06),
-    D('riem', [0x16181c, 0, 0xb8a060], 0.86, 1.02, -PI, PI, { cols: 16, rows: 16, lift: 0.006, lod: 1 }),
-    BX(1.5, 0.97, [0.04, 0.1, 0.05], 0x16181c), BX(-1.35, 0.94, [0.045, 0.14, 0.06], 0x1a1c20), BX(0.7, 1.3, [0.025, 0.07, 0.035], 0x16181c),
+    D('riem', ['leder', 0, 'koper'], 0.86, 1.02, -PI, PI, { cols: 16, rows: 16, lift: 0.006, lod: 1 }),
+    BX(1.5, 0.97, [0.04, 0.1, 0.05], 'leder'), BX(-1.35, 0.94, [0.045, 0.14, 0.06], 'leder'), BX(0.7, 1.3, [0.025, 0.07, 0.035], 'leder'),
   ] },
   // ---- supporter van de verzonnen club De Stadjers
   supportershirt: { parts: [
     D('streep_v', ['base', 'wit'], 0.84, 1.47, -PI, PI, { cols: 32, rows: 1, lift: 0.0035 }),
-    D('wapen_stad', [0x1e9e56, 0xf2f2ee, 0xc9a24a], 1.17, 1.33, -0.65, 1.55, { cols: 32, rows: 16, lift: 0.007, lod: 1 }),
+    D('wapen_stad', ['groen', 'wit', 'goud'], 1.17, 1.33, -0.65, 1.55, { cols: 32, rows: 16, lift: 0.007, lod: 1 }),
     D('naad', ['base', 'wit'], 1.4, 1.47, -1.0, 1.0, { cols: 4, rows: 2, lod: 1 }),
   ] },
-  supportersmuts: { parts: [HB([-0.005, 0.15, 0], [0.05, 0.05, 0.05], 0xf2f2ee, { lod: 1 }), HR(0.04, 0.117, 0.105, 0.022, 10, 0xf2f2ee)] },
+  supportersmuts: { parts: [HB([-0.005, 0.15, 0], [0.05, 0.05, 0.05], 'wit', { lod: 1 }), HR(0.04, 0.117, 0.105, 0.022, 10, 'wit')] },
   clubvlag: { parts: [
-    BX(PI, 1.5, [0.016, 1.0, 0.016], 0x5a4632, { lift: 0.03, lod: 0 }),
-    BX(PI, 1.88, [0.012, 0.28, 0.14], 0x1e9e56, { lift: 0.032, lod: 0 }),
+    BX(PI, 1.5, [0.016, 1.0, 0.016], 'hout', { lift: 0.03, lod: 0 }),
+    BX(PI, 1.88, [0.012, 0.28, 0.14], 'groen', { lift: 0.032, lod: 0 }),
   ] },
   // ---- hulpdiensten
   brandweerjas: { parts: [
@@ -108,7 +110,7 @@ export const DETAIL_DEFS = {
   veiligheidsjas: { parts: HIVIS(true) },
   // ---- beroepen
   uniformjas: { parts: [
-    ...ZAKKEN(0.98, 1.06), D('print_ring', [0xe6c84a, 0xe6c84a], 1.2, 1.28, -0.35, 1.45, { cols: 32, rows: 16, lift: 0.006, lod: 1 }),
+    ...ZAKKEN(0.98, 1.06), D('print_ring', ['geel', 'geel'], 1.2, 1.28, -0.35, 1.45, { cols: 32, rows: 16, lift: 0.006, lod: 1 }),
     BX(1.15, 1.4, [0.012, 0.012, 0.07], 'zilver'), BX(-1.15, 1.4, [0.012, 0.012, 0.07], 'zilver'), AR(-0.16, 0.052, 0.02, 6, 'geel'),
   ] },
   operatorpet: { parts: [HR(0.04, 0.116, 0.104, 0.02, 10, 'geel', { lod: 1 }), HB([0.11, 0.09, 0], [0.01, 0.028, 0.03], 'zilver', { lod: 1 })] },
@@ -125,7 +127,7 @@ export const DETAIL_DEFS = {
   schort: { parts: [ZAK(0, 0.9, 1.0, 0.9)] },
   bouwhelm: { parts: [HB([0, 0.135, 0], [0.18, 0.026, 0.03], 'shade'), HB([0.1, 0.03, 0], [0.04, 0.012, 0.19], 'shade', { lod: 1 })] },
   zonnehoed: { parts: [HR(0.062, 0.17, 0.165, 0.01, 10, 'base', { t: 0.07 }), HR(0.07, 0.112, 0.1, 0.02, 10, 'shade', { lod: 1, t: 0.012 })] },
-  cameratas: { parts: [D('diag', ['base', 0x3a3a3e], 0.92, 1.4, -1.3, 1.3, { cols: 32, rows: 16, lod: 1 }), BX(0.35, 0.98, [0.07, 0.07, 0.11], 0x1c1c1e), BX(0.35, 0.98, [0.12, 0.045, 0.045], 'lens')] },
+  cameratas: { parts: [D('diag', ['base', 'bandgrijs'], 0.92, 1.4, -1.3, 1.3, { cols: 32, rows: 16, lod: 1 }), BX(0.35, 0.98, [0.07, 0.07, 0.11], 'zwart'), BX(0.35, 0.98, [0.12, 0.045, 0.045], 'lens')] },
   // ---- sport en feest
   wielershirt: { parts: [
     D('kleurblok', ['base', 'wit'], 1.2, 1.4, -PI, PI, { cols: 16, rows: 4 }), D('rits', ['base', 'zwart', 'zilver'], 1.2, 1.44, -0.8, 0.8, { cols: 32, rows: 16, lod: 1 }),
@@ -140,7 +142,7 @@ export const DETAIL_DEFS = {
   hoodie: { parts: [D('zak', ['base', 'shade'], 0.84, 1.0, -0.9, 0.9, { cols: 32, rows: 8, lod: 1, lift: 0.006 }), BX(0.22, 1.3, [0.006, 0.1, 0.008], 'wit'), BX(-0.22, 1.3, [0.006, 0.1, 0.008], 'wit')] },
   rugzak: { parts: [D('bretel_plat', ['base', 'shade'], 1.05, 1.42, -1.1, 1.1, { cols: 32, rows: 4, lod: 1, lift: 0.006 })] },
   colbert: { parts: [D('revers', ['base', 'shade'], 1.18, 1.42, -1.0, 1.0, { cols: 32, rows: 16, lod: 1 }), D('knopen', ['base', 'shade'], 0.9, 1.2, -0.5, 0.5, { cols: 32, rows: 16, lod: 1 }), ...ZAKKEN(0.96, 1.04), BX(0.62, 1.2, [0.008, 0.02, 0.05], 'wit')] },
-  overhemd: { needsBare: true, parts: [D('das', [0x7a1f1f, 0xd8d4cc], 1.12, 1.44, -0.9, 0.9, { cols: 32, rows: 16, lod: 1, lift: 0.005 }), KRAAG(1.38, 1.47), ZAK(0.5, 1.2, 1.28, 0.8)] },
+  overhemd: { needsBare: true, parts: [D('das', ['bordeaux', 'hemd'], 1.12, 1.44, -0.9, 0.9, { cols: 32, rows: 16, lod: 1, lift: 0.005 }), KRAAG(1.38, 1.47), ZAK(0.5, 1.2, 1.28, 0.8)] },
   polo: { parts: [KRAAG(1.38, 1.47), D('knopen', ['base', 'shade'], 1.24, 1.4, -0.3, 0.3, { cols: 32, rows: 16, lod: 1 })] },
 };
 export const DETAIL_KEYS = Object.freeze(Object.keys(DETAIL_DEFS));

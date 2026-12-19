@@ -471,7 +471,11 @@ export const ROLE_POOLS = {
 // de nieuwe rollen met een vaste uitrusting; ambulance en brandweerman (#1152) gebruiken dezelfde uitrusting
 ROLE_POOLS.ambulance = ROLE_POOLS.ambulancedienst;
 ROLE_POOLS.brandweerman = ROLE_POOLS.brandweer;
-export const UNIFORM_ROLES = new Set([...Object.keys(OUTFIT_POOLS), 'ambulance', 'brandweerman']);
+ROLE_POOLS.agent = ROLE_POOLS.politie;
+ROLE_POOLS.vuilnisophaler = ROLE_POOLS.gemeentewerker;
+ROLE_POOLS.visser = ROLE_POOLS.schipper;
+ROLE_POOLS.bus = ROLE_POOLS.buschauffeur;
+export const UNIFORM_ROLES = new Set([...Object.keys(OUTFIT_POOLS), 'ambulance', 'brandweerman', 'agent', 'vuilnisophaler', 'visser', 'bus']);
 
 // Kleurstemmingen voor NPC's: één stemming per figuur (uit zijn zaad), zodat shirt, broek en jas bij elkaar passen; elke kleur in de
 // stemming weegt zwaar, de rest weegt 1 en komt af en toe als accent. Een stemming is een lijst paletkleuren (PALETTE).

@@ -10,6 +10,8 @@
 //   ctx.surface(punt, richting, delen)  het verste punt van het lijf vanaf `punt` langs `richting` (binnen 4 cm ernaast)
 // scripts/modularwear_test.mjs bouwt elk deel op beide rigs en houdt het aan zijn norm. Samen spelen: puur beeld, volgt uit de look.
 
+import { resolveColor as resolveDetailColor, entriesOfLook, buildQuads, CHEST_Y as DETAIL_CHEST_Y, HEAD_Y as DETAIL_HEAD_Y, NECK_Y as DETAIL_NECK_Y } from './outfitdetail.js';
+
 export const WEAR_REGISTER = {
   politiepet: {
     nl: 'Politiepet', slot: 'hoofd',
@@ -30,6 +32,10 @@ export const WEAR_REGISTER = {
   kousen: { nl: 'Kousen en scheenbeschermers', slot: 'benen', params: true, norm: { tris: [20, 320], kleuren: 1, eisen: ['kous om beide onderbenen', 'scheenbeschermer voor op het scheenbeen'] } },
   aanvoerdersband: { nl: 'Aanvoerdersband', slot: 'romp', params: true, norm: { tris: [20, 120], kleuren: 1, eisen: ['band om de linkerbovenarm', 'kleur van de band zichtbaar'] } },
   baard: { nl: 'Baard of snor', slot: 'hoofd', params: true, norm: { tris: [20, 160], kleuren: 1, eisen: ['snor boven de mond', 'baard rond kin en kaken', 'kleur van het haar'] } },
+  outfitdetail: {
+    nl: 'Kleding met detail (patronen, banden, kragen, zakken, helmranden)', slot: 'romp', params: true,
+    norm: { tris: [8, 1100], kleuren: 1, eisen: ['vlakken 4 mm boven de romp, voor en achter, op de hoogte van het stuk', 'reflecterende banden en strepen uit de patroonatlas', 'kleine onderdelen (zak, riem, kam, rand) aan romp en hoofd'] },
+  },
   voetbalshirt: {
     nl: 'Voetbalshirt (patroon, rugnummer, sponsor)', slot: 'romp', params: true,
     norm: { tris: [8, 520], kleuren: 2, eisen: ['strepen, helften en hoepels als vlakken 4 mm boven het shirt, voor en achter', 'rugnummer van zeven-segmentcijfers op de rug', 'naamstrook boven het nummer', 'sponsorpaneel op de borst'] },
@@ -397,7 +403,52 @@ function aanvoerdersband(ctx, p) {
   return B;
 }
 
-const BUILDERS = { ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
+
+// --- kleding met detail (#1151): de patronen, banden, kragen en zakken van outfitdetail.js op de modulaire romp ----------------------------
+// p = { detail: [[sleutel, kleur]], level } (clothing.js look.detail; level 0 voor de menigte). De ontwerpen zijn in de maten van het eigen model (torsoshape.js);
+// hier worden hoogte en hoofdkader naar deze rig geschaald en de straal komt uit het profiel van de romp (zoals het voetbalshirt), dus op de stof en niet erin.
+function outfitdetail(ctx, p) {
+  const B = builder();
+  const entries = p && p.detail ? entriesOfLook(p.detail) : [];
+  if (!entries.length) return B;
+  const level = p.level === 0 ? 0 : 1;
+  const hips = ctx.bone('Hips'), neck = ctx.bone('Neck'), chest = ctx.bone('Chest'), head = ctx.bone('Head');
+  const yw = hips.p[1] + 0.04, yt = neck.p[1] - 0.02, N = 24, cache = new Map();
+  const mapY = (y) => yw + ((y - 0.83) / (1.485 - 0.83)) * (yt - yw);
+  const radii = (ym) => { const k = Math.round(ym * 100); if (!cache.has(k)) cache.set(k, ctx.profile([0, ym, 0], [0, 1, 0], N, ['romp'], KIT_BONES)); return cache.get(k); };
+  const surface = (y, a) => {
+    const r = radii(mapY(y)), s = ((((a / (Math.PI * 2)) * N) % N) + N) % N, i0 = Math.floor(s), f = s - i0;
+    return r[i0 % N] * (1 - f) + r[(i0 + 1) % N] * f;
+  };
+  const g = buildQuads(entries, surface, level);
+  // de romp: punten van het eigen model (x voor, z naar het links van de figuur) naar deze rig (links is -z)
+  for (const q of g.chest) {
+    const pts = q.q.map((v) => B.v([v[0], mapY(v[1] + DETAIL_CHEST_Y), -v[2]], q.c, chest.i));
+    B.quadDir(pts[0], pts[1], pts[2], pts[3], [q.out[0], q.out[1], -q.out[2]]);
+  }
+  // het hoofd: het kader van de kruin (capFrame) in plaats van de maten van het eigen hoofd
+  const f = ctx.cap;
+  if (f) {
+    const sx = f.rx / 0.108, sz = f.rz / 0.098, hl = DETAIL_HEAD_Y - DETAIL_NECK_Y;
+    for (const q of g.head) {
+      const pts = q.q.map((v) => B.v([f.cx + v[0] * sx, f.cy + (v[1] - hl - 0.04), f.zc + v[2] * sz], q.c, head.i));
+      B.quadDir(pts[0], pts[1], pts[2], pts[3], q.out);
+    }
+  }
+  // een ring om elke bovenarm (reflectie, boord): zoals de band van het politieuniform, op 42% van schouder naar elleboog
+  for (const e of entries) for (const part of e.def.parts) {
+    if (part.k !== 'armring' || part.lod > level) continue;
+    const color = resolveDetailColor(part.color, e.hex);
+    for (const sd of ['L', 'R']) {
+      const up = ctx.bone('UpperArm' + sd), lo = ctx.bone('LowerArm' + sd);
+      const as = sub(lo.p, up.p), c = add(up.p, mul(as, 0.42));
+      band(B, c, as, ctx.profile(c, as, 12, ['romp'], ['UpperArm' + sd, 'LowerArm' + sd]), Math.max(0.025, part.h + 0.01), 0.004, 0.005, color, up.i);
+    }
+  }
+  return B;
+}
+
+const BUILDERS = { outfitdetail, ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
 export function buildWear(id, ctx, params = null) {
   const f = BUILDERS[id];
   if (!f || !WEAR_REGISTER[id]) return null;

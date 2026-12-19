@@ -8,6 +8,7 @@ import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, S
 import { animateModular, plantFeetModular, modularSeatContact, buildModularFromAppearance, modularReady, modularHandSocket, MODULAR_GRIP_AT, modularAttackPose, modularHoldPose, setModularGrip, modularReach, modularTurn, modularSetState, modularPlaceProp, modularHandPoint, setModularMood, modularUpper, modularCarry, modularReachWorld, modularHandOnRod } from './modularpeople.js';
 import { idlePose } from './idleclips.js';
 import { attachAccessories } from './models3d_clothing.js';
+import { attachOutfitDetail } from './models3d_outfitdetail.js';
 import { buildHairStyle } from './models3d_hair.js';
 import { BODY_TYPES } from './clothinghair.js';
 import { npcLook } from './clothing.js';
@@ -1371,6 +1372,9 @@ export function buildPersonMesh(shirt, skin, opts = {}) {
   if (L.umbrella !== null && L.umbrella !== undefined) attachUmbrella(ud, L.umbrella);
   if (L.acc && L.acc.j) { ud.neckPath = neckPath(L); ud.neckKey = `${L.build}|${L.female ? 1 : 0}|${L.age === 'old' ? 1 : 0}`; }
   if (L.acc) attachAccessories(group, L.acc);
+  // kleding met detail (#1151, clothing.js look.detail): in het eigen model alleen op verzoek (opts.detail, de galerij en het voorbeeld); in het modulaire model (modularwear.js,
+  // het gewone pad) zit het detail in de geometrie van het ene lijf-mesh en kost het geen drawcall
+  if (L.detail && opts.detail === true) attachOutfitDetail(group, L.detail, L, opts.role && !(opts.outfitCtx && opts.outfitCtx.detail) ? 0 : 1);
   const sb = opts.shirtBands;
   if (sb && ((sb.bands && sb.bands.length) || (sb.cells && sb.cells.length) || sb.number || sb.sponsor)) attachShirtBands(rig.chest, torsoRings(L), sb);
 

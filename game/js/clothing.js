@@ -583,14 +583,14 @@ export function npcOutfit(seed, role = 'voetganger', ctx = {}) {
 // Welke rol een voetganger heeft: gewogen per buurtprofiel (trafficfleet.js WIJK_PROFILE) en uur van de dag, deterministisch uit zijn zaad.
 // Een gewone voetganger blijft de meerderheid; studenten rond de campus, zakenlieden in het centrum, feestgangers in de avond.
 const AREA_ROLES = {
-  standaard: { voetganger: 64, student: 6, toerist: 3, sporter: 4, zakenman: 3, bouwvakker: 3, boer: 3, winkelier: 3, feestganger: 3, ambtenaar: 3, wandelaar: 5 },
+  standaard: { voetganger: 64, student: 6, toerist: 3, sporter: 4, zakenman: 3, bouwvakker: 3, boer: 3, winkelier: 3, feestganger: 3, ambtenaar: 3, wandelaar: 5, gemeentewerker: 2, wielrenner: 1, horecamedewerker: 1, loonwerker: 1 },
   student: { voetganger: 34, student: 44, toerist: 2, sporter: 6, zakenman: 1, bouwvakker: 1, winkelier: 2, feestganger: 6, ambtenaar: 2, wandelaar: 2 },
   chic: { voetganger: 52, student: 3, toerist: 5, sporter: 8, zakenman: 12, bouwvakker: 1, winkelier: 6, feestganger: 5, ambtenaar: 5, wandelaar: 3 },
   bakfiets: { voetganger: 68, student: 6, toerist: 2, sporter: 8, zakenman: 3, bouwvakker: 2, winkelier: 3, feestganger: 2, ambtenaar: 3, wandelaar: 3 },
-  industrie: { voetganger: 38, student: 1, toerist: 0, sporter: 2, zakenman: 8, bouwvakker: 42, winkelier: 1, feestganger: 0, boer: 6, ambtenaar: 2 },
+  industrie: { gemeentewerker: 4, loonwerker: 2, voetganger: 38, student: 1, toerist: 0, sporter: 2, zakenman: 8, bouwvakker: 42, winkelier: 1, feestganger: 0, boer: 6, ambtenaar: 2 },
   // een monumentgebied (heritagearea.js, Vesting Bourtange): wandelaars en toeristen in zomerkleding, een paar figuranten in historische kleding
   monument: { voetganger: 38, toerist: 26, wandelaar: 16, historisch: 8, student: 2, sporter: 2, winkelier: 2 },
-  centrum: { voetganger: 42, student: 8, toerist: 14, sporter: 2, zakenman: 8, bouwvakker: 1, winkelier: 7, feestganger: 8, ambtenaar: 12, wandelaar: 3 },
+  centrum: { horecamedewerker: 4, marktkoopman: 2, wielrenner: 1, festivalganger: 2, gemeentewerker: 1, voetganger: 42, student: 8, toerist: 14, sporter: 2, zakenman: 8, bouwvakker: 1, winkelier: 7, feestganger: 8, ambtenaar: 12, wandelaar: 3 },
 };
 export function pedRole(seed, ctx = {}) {
   const base = AREA_ROLES[ctx.area] || AREA_ROLES.standaard;
@@ -602,7 +602,9 @@ export function pedRole(seed, ctx = {}) {
     let w = w0;
     if (role === 'zakenman' || role === 'winkelier' || role === 'ambtenaar') w *= day ? 1.4 : 0.15;
     if (role === 'bouwvakker') w *= h >= 6 && h < 17 ? 1.4 : 0.1;
-    if (role === 'feestganger') w *= evening ? 4 : 0.3;
+    if (role === 'feestganger' || role === 'festivalganger') w *= evening ? 4 : 0.3;
+    if (role === 'gemeentewerker') w *= h >= 5 && h < 13 ? 2.2 : 0.1;   // de vuilophaal en het onderhoud werken vroeg
+    if (role === 'horecamedewerker' || role === 'marktkoopman') w *= day ? 1.5 : 0.3;
     if (role === 'boer') w *= h >= 6 && h < 19 ? 1.3 : 0.2;
     if (role === 'historisch') w *= h >= 10 && h < 18 ? 1.5 : 0.1; // de figuranten lopen overdag rond
     if (role === 'wandelaar') w *= (day ? 1.2 : 0.3) * (ctx.rain ? 0.5 : 1);
@@ -610,6 +612,8 @@ export function pedRole(seed, ctx = {}) {
     if (role === 'student' && ctx.rain) w *= 0.9;
     list.push([role, w]);
   }
+  // wedstrijddag (#1151): rond het stadion lopen supporters in groen-wit; ctx.matchday is het aandeel 0 tot 1 van de menigte
+  if (ctx.matchday > 0) { const tot = list.reduce((a, e) => a + e[1], 0); list.push(['supporter', tot * 1.2 * Math.min(1, ctx.matchday)]); }
   return pickWeighted(list, r);
 }
 

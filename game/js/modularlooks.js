@@ -81,6 +81,8 @@ export function lookFromAppearance(a, partIds) {
   if (L.scarf) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
   if (L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
   else if (L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
+  // kleding met detail (#1151, outfitdetail.js): patronen, banden, kragen, zakken en helmranden; gewone voorbijgangers (a.vary) krijgen alleen de grote kleurblokken
+  if (!cop && L.detail && L.detail.length) { extras.push('outfitdetail'); wearParams.outfitdetail = { detail: L.detail, level: a.vary ? 0 : 1 }; }
   // sieraden en kleine kleding (#1611): wat de speler koopt komt als kledingdeel op het lijf (modularwear.js)
   if (!cop) {
     const acc = L.acc || {};
