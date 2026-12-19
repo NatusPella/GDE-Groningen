@@ -40,9 +40,9 @@ export function pedHulpmiddel(ped) {
   if (ped.hulpmiddel === undefined) ped.hulpmiddel = hulpmiddelVan(ped._lookSeed ?? 0, 1);
   return ped.hulpmiddel || null;
 }
-// Kwetsbare voetgangers (besluit 19-12): kinderen en tieners, en bejaarden met een hulpmiddel. Zij zijn nooit slachtoffer van geweld of verkeer (niet te raken, niet te beroven of als doelwit
+// Beschermde voetgangers (besluit 19-12): de Tiener (categorie 'kind'). Hij is nooit slachtoffer van geweld of verkeer (niet te raken, niet te beroven of als doelwit
 // te kiezen), het verkeer remt ruim voor ze, en bij een klap of schot krijgen ze een korte schrikreactie zonder schade, ragdoll of bloed. Elke harde regel hieronder vraagt dit.
-export const pedBeschermd = (ped) => pedIsKind(ped) || !!pedHulpmiddel(ped);
+export const pedBeschermd = (ped) => pedIsKind(ped);   // alleen de Tiener; een bejaarde (ook met stok of rollator) is voor schade, doelwit, beroving en verkeer een volwassene (besluit eigenaar 19-12)
 
 // 1. niet te raken. Elke plek waar iets een voetganger kan schaden, vraagt dit eerst.
 export const kanGeraaktWorden = (ped) => !pedBeschermd(ped);

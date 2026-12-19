@@ -273,17 +273,17 @@ await t('studenten: groepjes van 2 tot 6, zitgedrag in park en studentenstraat, 
   assert.equal(D(23, 5, 'uitgaan').kind, 0);
 });
 
-await t('kwetsbare voetgangers: bejaarden met stok of rollator zijn ook nooit slachtoffer (kogel, explosie, kogel langs)', async () => {
+await t('bejaarden (ook met stok of rollator) zijn volwassenen voor schade; hulpmiddel blijft een animatie-gegeven', async () => {
   const C = await import('../game/js/combat.js'), { Pedestrian } = await import('../game/js/pedestrians.js');
   const schiet = (cat, hulp) => {
     const ped = new Pedestrian(10, 0, 0); ped.ageCat = cat; ped.hulpmiddel = hulp === undefined ? null : hulp; ped.x = 10; ped.y = 0;
     const world = { map: { buildingsNear: () => [], wallsNear: () => [], roadsNear: () => [] }, bullets: [{ x: 5, y: 0, vx: 60, vy: 0, damage: 50, traveled: 0, range: 100, owner: 'player', z: 1.2 }], pedestrians: [ped], vehicles: [], particles: [], time: 1, stats: { kills: 0, pedKills: 0 }, wanted: 0, input: { mouse: {} }, addMessage() {}, weapon: 'pistol' };
     C.updateBullets(0.1, world); return ped;
   };
-  for (const h of ['stok', 'rollator']) assert.equal(schiet('bejaard', h).state, 'wander', `bejaarde met ${h}: geraakt`);
-  assert.equal(schiet('bejaard', null).state, 'dead', 'een bejaarde zonder hulpmiddel is gewoon een burger (de proef bewijst iets)');
-  assert.ok(K.pedBeschermd({ ageCat: 'bejaard', hulpmiddel: 'stok' }) && K.pedBeschermd({ ageCat: 'kind' }) && !K.pedBeschermd({ ageCat: 'bejaard', hulpmiddel: null }) && !K.pedBeschermd({ ageCat: 'volwassen' }) && !K.pedBeschermd({ ageCat: 'student' }));
-  assert.ok(!K.kanGeraaktWorden({ ageCat: 'bejaard', hulpmiddel: 'rollator' }) && !K.kanDoelwitZijn({ ageCat: 'bejaard', hulpmiddel: 'stok' }));
+  for (const h of ['stok', 'rollator', null]) assert.equal(schiet('bejaard', h).state, 'dead', `bejaarde met ${h}: gedraagt zich als een volwassene`);
+  assert.equal(schiet('kind').state, 'wander', 'de Tiener blijft beschermd');
+  assert.ok(!K.pedBeschermd({ ageCat: 'bejaard', hulpmiddel: 'stok' }) && K.pedBeschermd({ ageCat: 'kind' }) && !K.pedBeschermd({ ageCat: 'bejaard', hulpmiddel: null }) && !K.pedBeschermd({ ageCat: 'volwassen' }) && !K.pedBeschermd({ ageCat: 'student' }));
+  assert.ok(K.kanGeraaktWorden({ ageCat: 'bejaard', hulpmiddel: 'rollator' }) && K.kanDoelwitZijn({ ageCat: 'bejaard', hulpmiddel: 'stok' }) && K.kanBerooptWorden({ ageCat: 'bejaard', hulpmiddel: 'stok' }) && !K.kanDoelwitZijn({ ageCat: 'kind' }));
   const metHulp = SEEDS.filter((s) => L.hulpmiddelVan(s) !== null).length / SEEDS.length;
   assert.ok(metHulp > 0.15 && metHulp < 0.35, `ca. een kwart van de bejaarden: ${metHulp}`);
   assert.ok(SEEDS.filter((s) => L.hulpmiddelVan(s, 4) !== null).length > 2 * SEEDS.filter((s) => L.hulpmiddelVan(s) !== null).length * 0.9, 'bij een zorgcentrum meer');

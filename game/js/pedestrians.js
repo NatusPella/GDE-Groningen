@@ -376,7 +376,6 @@ export function releaseFromScene(ped) {
 export function kindSchrik(ped, world, x, y) {
   if (ped.state === 'dead' || ped.state === 'flee' && ped.stateUntil > world.time + 1) return;
   startFlee(ped, world, x, y);
-  if (ped.ageCat === 'bejaard') ped.fleeSpeed = Math.min(ped.fleeSpeed, 1.5); // een bejaarde met stok of rollator loopt weg zoveel hij kan: zonder schade
 }
 
 function startFlee(ped, world, x, y, followPlayer = false) {

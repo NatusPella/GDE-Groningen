@@ -64,7 +64,7 @@ textarea{width:100%;background:#1e2227;color:#e8e6e0;border:1px solid #444;borde
 <aside>
 <h2>Vier categorieën</h2><p class="klein">De tiener is één groep van ca. 15 jaar (14 tot 16, 1,60 tot 1,75 m). De kleur van de lijn naast de figuren is een liniaal: elke streep is 0,5 m, de rode lijn is 1,80 m.</p>
 <table><tr><th>Groep</th><th>Lengte man / vrouw</th><th>Hoofd</th><th>Been</th><th>Schouder</th><th>Tempo</th><th>Stoep</th><th>Rimpels</th></tr>${rijen}</table>
-<div class="veilig"><b>Veiligheid.</b> Tieners, en bejaarden met stok of rollator, zijn nooit slachtoffer: niet te raken, aan te rijden, op te blazen, te beroven of als doelwit te kiezen; het verkeer remt ruim voor ze. Een kind is altijd gekleed (nooit ondergoed; badkleding alleen badshort met UV-shirt of badpak met mouwen, in water), en nooit in een kroeg, club of op een industrieterrein.</div>
+<div class="veilig"><b>Veiligheid.</b> Tieners zijn nooit slachtoffer: niet te raken, aan te rijden, op te blazen, te beroven of als doelwit te kiezen; het verkeer remt ruim voor ze. Een kind is altijd gekleed (nooit ondergoed; badkleding alleen badshort met UV-shirt of badpak met mouwen, in water), en nooit in een kroeg, club of op een industrieterrein.</div>
 <h2>Waar ze verschijnen (zonder buurtprofiel)</h2><p class="klein">Aandeel per categorie op een plek en tijd uit leeftijdverdeling.js. Tieners: nooit 's nachts en nooit in kroegen, uitgaan of industrie; uit school rond 15:00; schoolvakantie dag 1 tot 3.</p>
 <table><tr><th>Plek</th><th>Dag en uur</th><th>Kind</th><th>Student</th><th>Volw.</th><th>Bejaard</th></tr>${spawn}</table>
 <h2>Mijn feedback</h2><p class="klein">Kies per groep Goed, Aanpassen of Weg en schrijf eventueel een opmerking. De knop onderaan kopieert alles als tekst.</p>
