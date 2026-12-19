@@ -1,5 +1,5 @@
 // Het vliegveld (#1635, #1693): lampen, PAPI, windzak, vlaggetjes.   node scripts/airfield_test.mjs
-import { baanLampen, baanMarkering, papiPlek, papiStand, windzakStand, windzakPlek, vlaggetjes, veldNamen, veldSleutel, lampenBranden, veldInrichting, NADER_MAX } from '../game/js/airfield.js';
+import { maakAanvlucht, aanvluchtStap, aanvluchtScore, aanvluchtRegel, baanLampen, baanMarkering, papiPlek, papiStand, windzakStand, windzakPlek, vlaggetjes, veldNamen, veldSleutel, lampenBranden, veldInrichting, NADER_MAX } from '../game/js/airfield.js';
 import { makeStrip } from '../game/js/planecontrol.js';
 import { veldBaan } from '../game/js/arcadeplane.js';
 import { EELDE_STRIP } from '../game/js/planeclear.js';
@@ -55,5 +55,17 @@ ok(eelde.lampen.length > 40 && eelde.papi && eelde.windzak && eelde.vlaggen.leng
 const glimmen = veldBaan({ x: 3744.4, y: 11939.8, heading: 0, lengte: 420, breedte: 80 });
 const g = veldInrichting(glimmen, { naam: 'Glimmen' });
 ok(g.lampen.length > 20 && g.papi.kasten.length === 4, 'Glimmen ook');
+// aanvlucht
+const av = maakAanvlucht();
+ok(aanvluchtScore(av) === null && aanvluchtRegel(av) === '', 'te kort: geen score');
+for (let i = 0; i < 100; i++) aanvluchtStap(av, goed, 0.1);
+ok(aanvluchtScore(av) === 100 && /precies op het pad/.test(aanvluchtRegel(av)), 'twee wit hele tijd: 100%', aanvluchtRegel(av));
+const av2 = maakAanvlucht();
+for (let i = 0; i < 100; i++) aanvluchtStap(av2, i < 50 ? goed : hoog, 0.1);
+ok(aanvluchtScore(av2) === 50 && /op en neer/.test(aanvluchtRegel(av2)), 'half goed half te hoog', aanvluchtScore(av2));
+const av3 = maakAanvlucht();
+for (let i = 0; i < 100; i++) aanvluchtStap(av3, laag, 0.1);
+ok(aanvluchtScore(av3) === 0 && /ver van het pad/.test(aanvluchtRegel(av3)), 'altijd te laag: 0');
+ok(aanvluchtStap(null, goed, 1) === null && aanvluchtStap(av3, null, 1) === av3, 'onzin verandert niets');
 console.log(bad ? `${bad} van ${n} controles mislukt` : `airfield_test: ${n} controles ok`);
 process.exit(bad ? 1 : 0);

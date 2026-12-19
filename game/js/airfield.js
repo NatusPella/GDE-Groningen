@@ -103,3 +103,22 @@ export function veldInrichting(strip, veld) {
   if (!strip) return null;
   return { lampen: baanLampen(strip), markering: baanMarkering(strip), papi: papiPlek(strip), windzak: windzakPlek(strip), vlaggen: vlaggetjes(strip, veld), namen: veldNamen(veld) };
 }
+
+// De aanvlucht (#1635): hoe lang volg je het glijpad van de PAPI op weg naar de baan. Per beeld bijwerken met papiStand; na de landing komt de regel op de landingskaart.
+// 'goed' = twee witte lampen, 'bijna' = een of drie. Pas vanaf MIN_AANVLUCHT seconden aan het pad telt het als aanvlucht (een snelle blik erop is geen tocht).
+export const MIN_AANVLUCHT = 6;
+export const maakAanvlucht = () => ({ t: 0, goed: 0, bijna: 0 });
+export function aanvluchtStap(st, stand, dt) {
+  if (!st || !stand || !(dt > 0)) return st;
+  const wit = stand.lampen.filter(Boolean).length;
+  st.t += dt;
+  if (wit === 2) st.goed += dt; else if (wit === 1 || wit === 3) st.bijna += dt;
+  return st;
+}
+export const aanvluchtScore = (st) => (st && st.t >= MIN_AANVLUCHT ? Math.round(((st.goed + st.bijna * 0.5) / st.t) * 100) : null);
+export function aanvluchtRegel(st) {
+  const s = aanvluchtScore(st);
+  if (s === null) return '';
+  const woord = s >= 80 ? 'precies op het pad' : s >= 50 ? 'een beetje op en neer' : 'ver van het pad';
+  return `Aanvlucht ${s}% op het PAPI-pad: ${woord}.`;
+}
