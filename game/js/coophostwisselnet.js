@@ -102,7 +102,7 @@ export function pasMomentopnameToe(world, m, d = {}, opt = {}) {
   const eigen = opt.slot > 0 ? m.spelers.find((s) => s.slot === opt.slot) : null;
   world.wanted = eigen ? eigen.wanted | 0 : m.wanted.niveau;
   if (world.police) world.police.heat = eigen ? 0 : (m.wanted.hitte || 0);
-  if (m.groepen) adoptSnapshot(world, m.groepen); // de verhaalgroepen blijven zoals ze waren; hostTick ruimt wie niet meer in de lijst staat op
+  if (m.groepen) adoptSnapshot(world, m.groepen, { spelers: m.spelers, nieuweHost: opt.slot > 0 ? opt.slot : null, nu: Number.isFinite(world.time) ? world.time : 0 }); // de verhaalgroepen blijven zoals ze waren; hostTick ruimt wie niet meer in de lijst staat op
   const erf = world.coopOverdracht = { opdracht: m.opdracht, kapot: m.kapot, voertuigen: m.voertuigen, spelers: m.spelers, zaad: m.zaad };
   // de plek waar het spel stond: de nieuwe host komt daar (bij een overname op zijn eigen plek in de lijst), de anderen volgen via de band.
   // Een lopende opdracht zet hem zelf bij haar start (zetOpdracht), dus dan geen tweede verplaatsing. Wordt een gast host, dan blijft hij

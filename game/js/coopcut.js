@@ -1,6 +1,7 @@
 import { hoofdspeler } from './players.js';
 import { deelSceneBekend } from './cutregister.js';
-import { recipientsFor } from './groupscene.js'; // #1710: een scene gaat alleen naar de groep van wie hem speelt
+import { recipientsFor, startScene, endScene } from './groupscene.js';
+import { groupIdOf } from './storygroups.js'; // #1710: een scene gaat alleen naar de groep van wie hem speelt
 // Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. De gastheer speelt een
 // scène (playScript in cutscenehost.js) en stuurt de scène zelf mee als data (de beschrijving, de regels, het anker en
 // de titelkaart); de gast speelt precies dezelfde scène op zijn eigen scherm, in zijn eigen wereld. Of de scène voor iedereen
@@ -245,6 +246,7 @@ export function cutHostStart(w, id, pakket) {
   n.cutNu = id; n.cutTikAt = null; n.cutLaatsteT = null;
   w.coopCutRol = cutsceneScene({ rol }, hoofdspeler(w) || {}, pakket && pakket.def); // de gastheer speelt de hoofdrol lokaal zelf (#455)
   n.cutOntvangers = cutOntvangers(w, n, 0); // de groep van de speler die dit filmpje speelt (null = iedereen)
+  if (w.verhaalGroepen && groupIdOf(w.verhaalGroepen, 0)) startScene(w.verhaalGroepen, groupIdOf(w.verhaalGroepen, 0), { id, kind: 'cutscene' }, Number.isFinite(w.time) ? w.time : 0, { replace: true }); // het filmpje is van de groep (verzoekBlok, de klok en het wegvallen)
   let ok = true; for (const s of stukken) ok = stuurScene(n, s, n.cutOntvangers) && ok;
   cutSpoor(w, 'host-start', id, stukken.length, ok);
   return ok;
@@ -261,6 +263,7 @@ export function cutHostEnd(w, id, overgeslagen) {
   const n = w && w.coopNet;
   if (!n || n.role !== 'host' || !n.hub || n.cutNu !== id) return false;
   n.cutNu = null; w.coopCutRol = null;
+  if (w.verhaalGroepen && groupIdOf(w.verhaalGroepen, 0)) endScene(w.verhaalGroepen, groupIdOf(w.verhaalGroepen, 0), id);
   cutSpoor(w, 'host-einde', id, !!overgeslagen);
   const naar = n.cutOntvangers || null; n.cutOntvangers = null;
   return stuurScene(n, cutEinde(id, overgeslagen), naar);
