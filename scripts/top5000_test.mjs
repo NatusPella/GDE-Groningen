@@ -102,6 +102,13 @@ for (const c of S.cases) {
   ok(p.top5000Tris[1] <= cap && cap <= T.LEVELS[1].max * 1.3, `${id}: basis binnen het plafond`, `${p.top5000Tris[1]} > ${cap}`);
   const trE = [];
   const ex = extraOf(c.b, trE);
+  // in wereldcoördinaten, net als de gevel (parts.detail): de mesh heeft geen eigen positie en de nabije mesh voegt ze zo samen
+  for (const gg of [p.top5000Basis, ex.geo]) {
+    if (!gg) continue;
+    gg.computeBoundingBox();
+    const bx = gg.boundingBox, mx = (bx.min.x + bx.max.x) / 2, mz = (bx.min.z + bx.max.z) / 2, B = c.b.bounds || boundsOf(c.b.pts);
+    ok(mx > B[0] - 3 && mx < B[2] + 3 && mz > B[1] - 3 && mz < B[3] + 3, `${id}: detail op het pand (wereldcoördinaten)`, `${mx.toFixed(1)},${mz.toFixed(1)}`);
+  }
   ok(ex.tris <= T.LEVELS[0].max, `${id}: nabij detail binnen 6.000`, ex.tris);
   const open = [...tr, ...trE].filter((v) => !closed(v.tris));
   ok(open.length === 0, `${id}: gesloten volumes`, open.slice(0, 3).map((v) => v.part).join(','));
