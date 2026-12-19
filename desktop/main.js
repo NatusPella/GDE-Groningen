@@ -175,7 +175,10 @@ function buildMenu() {
 // webPreferences: context isolation on, Node off and the sandbox on
 function pageWebPreferences() {
   // #656: een geminimaliseerd/achtergrondvenster niet op volle snelheid laten doorrenderen (GDE_NO_THROTTLE=1: alleen testruns met beeldbewijs)
-  return { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE && !TEST_VISIBLE, preload: path.join(__dirname, 'preload.js') };
+  const prefs = { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: !process.env.GDE_NO_THROTTLE && !TEST_VISIBLE, preload: path.join(__dirname, 'preload.js') };
+  // #1594: codecache vanaf de eerste start meten (A/B met scripts/perf/loadcheck.sh); alleen in een ontwikkel- of testrun, standaard Electron-gedrag voor spelers
+  if (devtools && process.env.GDE_V8_CACHE === 'bypassHeatCheck') prefs.v8CacheOptions = 'bypassHeatCheck';
+  return prefs;
 }
 
 // #587: the page never chooses what the OS opens. An http(s) link goes to the
