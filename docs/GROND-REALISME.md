@@ -5,9 +5,9 @@ uit de luchtfoto, het detail uit BGT/Top10NL en het AHN-reliëf. Bronnen en lice
 
 ## 1. Luchtfoto als ontwikkelingsdata
 
-- Script: `scripts/world/luchtfoto.mjs` (ophalen met `--fetch`, lezen met `luchtfotoPixels(bbox)` en `polygonMedianRgb(pts)`),
-  JPEG-lezer `scripts/lib/jpeg_baseline.mjs` (de repo heeft geen beeldbibliotheek), test `scripts/luchtfoto_test.mjs`.
+- Script: `scripts/world/aerialphoto.mjs` (ophalen met `--fetch`, lezen met `aerialPixels(bbox)` en `polygonMedianRgb(pts)`),
+  JPEG-lezer `scripts/lib/jpeg_baseline.mjs` (de repo heeft geen beeldbibliotheek), test `scripts/aerialphoto_test.mjs`.
 - Laag `2025_ortho25`, 1 m per pixel, één JPEG per spelegel van 1 km: `<dir>/2025_ortho25/1m/<sleutel>.jpg`,
-  `<dir>` = `$GDE_LUCHTFOTO_DIR` of `data/cache/luchtfoto` (gitignored).
-- De gebouwbouw (dakkleur per pand, branch v077-g-realisme) leest dezelfde cache; zet `GDE_LUCHTFOTO_DIR` op één gedeelde map
+  `<dir>` = `$GDE_AERIAL_DIR` of `data/cache/luchtfoto` (gitignored).
+- De gebouwbouw (dakkleur per pand, branch v077-g-realisme) leest dezelfde cache; zet `GDE_AERIAL_DIR` op één gedeelde map
   zodat niemand twee keer downloadt.

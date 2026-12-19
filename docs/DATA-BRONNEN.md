@@ -10,7 +10,7 @@ Spec: [.specs-fire/standards/wereld.md](../.specs-fire/standards/wereld.md); lic
 | AHN (PDOK, Rijkswaterstaat) | maaiveld, dijken, wierden | CC0 | `fetch_ahn.py` | `data/cache/ahn`, `data/world/ahn` |
 | 3D BAG (TU Delft) | gebouwhoogtes en dakvormen | CC BY 4.0 | `fetch_3dbag.py` | `data/cache/3dbag-province` |
 | BAG (Kadaster, PDOK) | bouwjaar, gebruiksdoel | CC0 | `fetch_bag_pand.mjs` | `data/world/bag_pand.json.gz` |
-| **Luchtfoto RGB (PDOK, Beeldmateriaal Nederland)** | **grondkleur per cel van 8 m (`grondkleur.js`); dakkleur per pand (gebouwbouw)** | **CC BY 4.0** | **`luchtfoto.mjs`** | **`data/cache/luchtfoto` of `$GDE_LUCHTFOTO_DIR`** |
+| **Luchtfoto RGB (PDOK, Beeldmateriaal Nederland)** | **grondkleur per cel van 8 m (`groundcolor.js`); dakkleur per pand (gebouwbouw)** | **CC BY 4.0** | **`aerialphoto.mjs`** | **`data/cache/luchtfoto` of `$GDE_AERIAL_DIR`** |
 
 ## Luchtfoto (#1168)
 
@@ -21,7 +21,7 @@ Spec: [.specs-fire/standards/wereld.md](../.specs-fire/standards/wereld.md); lic
   "Luchtfoto: Beeldmateriaal Nederland via PDOK (CC BY 4.0)" in Over en de aftiteling, naast OSM, AHN en 3D BAG.
 - **Verzoek:** een gewone GET zonder account, sleutel of spelergegevens, User-Agent `gde-wereldbouw/1 (open data, luchtfoto via PDOK, bouwtijd)`.
 - **Tegelindeling:** één JPEG per spelegel van 1 km (sleutel = RD-km van de zuidwesthoek, `gdt.js`), RD New (EPSG:28992), noord boven,
-  1000 x 1000 pixels. Pad: `<dir>/2025_ortho25/1m/<sleutel>.jpg`, met `<dir>` = `$GDE_LUCHTFOTO_DIR` of `data/cache/luchtfoto`.
+  1000 x 1000 pixels. Pad: `<dir>/2025_ortho25/1m/<sleutel>.jpg`, met `<dir>` = `$GDE_AERIAL_DIR` of `data/cache/luchtfoto`.
   Pixel (c, r) ligt op wereld x = `tileOriginX(i) + (c + 0,5)`, y = `tileOriginY(j) + (r + 0,5)`.
 - **Grootte:** ~0,44 MB per tegel (gemeten op `234_581`); de 58 stadstegels ~25 MB, de provincie (2.978 tegels + stad) ~1,3 GB.
 - **Privacy:** op 1 m per pixel zijn personen en kentekens niet te herkennen. Er gaat geen pixel in een tegel: de grond krijgt het
@@ -30,14 +30,14 @@ Spec: [.specs-fire/standards/wereld.md](../.specs-fire/standards/wereld.md); lic
 
 ### Hergebruik in andere bouwstappen
 
-`scripts/world/luchtfoto.mjs` leest de cache zonder netwerk:
+`scripts/world/aerialphoto.mjs` leest de cache zonder netwerk:
 
 ```js
-import { luchtfotoPixels, polygonMedianRgb } from './luchtfoto.mjs';
-const P = luchtfotoPixels([minx, miny, maxx, maxy]);      // wereldframe; { x0, y0, res, w, h, rgb, valid }
+import { aerialPixels, polygonMedianRgb } from './aerialphoto.mjs';
+const P = aerialPixels([minx, miny, maxx, maxy]);      // wereldframe; { x0, y0, res, w, h, rgb, valid }
 const dak = polygonMedianRgb(pand.pts, { inset: 0.5 });   // { rgb: [r, g, b], n } of null zonder foto
 ```
 
-Ophalen (alleen de coördinator of een agent met een eigen opdracht): `node scripts/world/luchtfoto.mjs --fetch --city` (58 tegels,
+Ophalen (alleen de coördinator of een agent met een eigen opdracht): `node scripts/world/aerialphoto.mjs --fetch --city` (58 tegels,
 ~20 s) of `--province` (~3.000 tegels, ~20 min bij 4 verzoeken tegelijk). Zonder `--fetch` geeft het script alleen het plan.
 De wereld wordt gevonden via `scripts/lib/worldlocator.mjs` (`GAME_WORLD` enzovoort).

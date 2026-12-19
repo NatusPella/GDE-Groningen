@@ -3,18 +3,18 @@
 // gaan nooit mee in een build; de tegels krijgen alleen afgeleide gemiddelden (grondkleur.js), nooit de foto zelf.
 // Bron, licentie en tegelindeling: docs/DATA-BRONNEN.md en docs/GROND-REALISME.md.
 //
-//   node scripts/world/luchtfoto.mjs                         plan: tegels, verzoeken, schijf (geen netwerk)
-//   node scripts/world/luchtfoto.mjs --fetch --tiles 234_581,235_581
-//   node scripts/world/luchtfoto.mjs --fetch --city          de 58 stadstegels (index.json van de wereld)
-//   node scripts/world/luchtfoto.mjs --fetch --province      alle tegels van index-provincie.json (+ de stad)
+//   node scripts/world/aerialphoto.mjs                         plan: tegels, verzoeken, schijf (geen netwerk)
+//   node scripts/world/aerialphoto.mjs --fetch --tiles 234_581,235_581
+//   node scripts/world/aerialphoto.mjs --fetch --city          de 58 stadstegels (index.json van de wereld)
+//   node scripts/world/aerialphoto.mjs --fetch --province      alle tegels van index-provincie.json (+ de stad)
 //   opties: --res 1 (m per pixel; 0,25 is de bron), --layer 2025_ortho25, --limit N, --jobs 4
 //   hervatbaar: een opgehaalde tegel blijft staan; een mislukte wordt 3x opnieuw geprobeerd en gemeld.
 //
 // Tegelindeling: één JPEG per spelegel van 1 km (gdt.js: sleutel = RD-km van de zuidwesthoek), RD New (EPSG:28992), noord boven:
 // pixel (c, r) ligt op wereld x = tileOriginX(i) + (c + 0,5) res, y = tileOriginY(j) + (r + 0,5) res. Pad:
-//   <dir>/<layer>/<res>m/<sleutel>.jpg,  <dir> = $GDE_LUCHTFOTO_DIR of <repo>/data/cache/luchtfoto
+//   <dir>/<layer>/<res>m/<sleutel>.jpg,  <dir> = $GDE_AERIAL_DIR of <repo>/data/cache/luchtfoto
 //
-// Voor andere bouwstappen (dakkleur per pand, grondkleur): luchtfotoPixels(bbox) en polygonMedianRgb(pts) lezen de cache
+// Voor andere bouwstappen (dakkleur per pand, grondkleur): aerialPixels(bbox) en polygonMedianRgb(pts) lezen de cache
 // zonder netwerk. Een pixel buiten Nederland (de bufferstrook in Duitsland) of zonder foto is niet geldig (valid 0).
 //
 // Privacy (constitutie 4): op 1 m per pixel zijn mensen en kentekens niet te zien; en er gaat geen pixel in de wereld, alleen
@@ -28,13 +28,13 @@ import { tileOrigin, tileFromKey, tileKey, tileIndexX, tileIndexY, TILE_M } from
 import { RD_ORIGIN_X, RD_ORIGIN_Y } from '../../game/js/rdnew.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const LUCHTFOTO_WMS = 'https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0';
-export const LUCHTFOTO_LAYER = '2025_ortho25'; // vaste jaargang: dezelfde bouw geeft dezelfde wereld (een zomerse vlucht, bladeren aan)
-export const LUCHTFOTO_RES = 1; // m per pixel
+export const AERIAL_WMS = 'https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0';
+export const AERIAL_LAYER = '2025_ortho25'; // vaste jaargang: dezelfde bouw geeft dezelfde wereld (een zomerse vlucht, bladeren aan)
+export const AERIAL_RES = 1; // m per pixel
 const UA = 'gde-wereldbouw/1 (open data, luchtfoto via PDOK, bouwtijd)';
 
-export const luchtfotoDir = (env = process.env) => env.GDE_LUCHTFOTO_DIR || path.join(ROOT, 'data', 'cache', 'luchtfoto');
-export const luchtfotoPath = (key, { layer = LUCHTFOTO_LAYER, res = LUCHTFOTO_RES, dir = luchtfotoDir() } = {}) =>
+export const aerialDir = (env = process.env) => env.GDE_AERIAL_DIR || path.join(ROOT, 'data', 'cache', 'luchtfoto');
+export const aerialPath = (key, { layer = AERIAL_LAYER, res = AERIAL_RES, dir = aerialDir() } = {}) =>
   path.join(dir, layer, `${res}m`, `${key}.jpg`);
 
 // RD-bbox van een spelegel: [minx, miny, maxx, maxy] in RD-meters
@@ -44,19 +44,19 @@ export function tileRdBbox(key) {
   return [ox + RD_ORIGIN_X, RD_ORIGIN_Y - (oy + TILE_M), ox + TILE_M + RD_ORIGIN_X, RD_ORIGIN_Y - oy];
 }
 
-export function getMapUrl(key, { layer = LUCHTFOTO_LAYER, res = LUCHTFOTO_RES } = {}) {
+export function getMapUrl(key, { layer = AERIAL_LAYER, res = AERIAL_RES } = {}) {
   const n = Math.round(TILE_M / res);
   const q = new URLSearchParams({ SERVICE: 'WMS', VERSION: '1.3.0', REQUEST: 'GetMap', LAYERS: layer, STYLES: '', CRS: 'EPSG:28992',
     BBOX: tileRdBbox(key).join(','), WIDTH: String(n), HEIGHT: String(n), FORMAT: 'image/jpeg' });
-  return `${LUCHTFOTO_WMS}?${q}`;
+  return `${AERIAL_WMS}?${q}`;
 }
 
 // ------------------------------------------------------------- lezen (geen netwerk)
 
 const decoded = new Map(); // sleutel|layer|res -> { n, rgb } of null; klein LRU (een tegel van 1 m is 3 MB)
 const LRU = 24;
-export function luchtfotoTile(key, opts = {}) {
-  const f = luchtfotoPath(key, opts), id = f;
+export function aerialTile(key, opts = {}) {
+  const f = aerialPath(key, opts), id = f;
   if (decoded.has(id)) { const v = decoded.get(id); decoded.delete(id); decoded.set(id, v); return v; }
   let v = null;
   if (fs.existsSync(f)) { const im = decodeJpeg(fs.readFileSync(f)); v = { n: im.width, rgb: im.rgb, res: TILE_M / im.width }; }
@@ -70,8 +70,8 @@ const isNoData = (r, g, b) => (r > 250 && g > 250 && b > 250) || (r < 3 && g < 3
 
 // De ruwe RGB-pixels in een wereld-bbox [minx, miny, maxx, maxy] (wereldframe, y naar het zuiden), op `res` m per pixel
 // (standaard die van de cache), naaste pixel. { x0, y0, res, w, h, rgb: Uint8Array(w h 3), valid: Uint8Array(w h) }.
-export function luchtfotoPixels(bbox, opts = {}) {
-  const res = opts.res || LUCHTFOTO_RES;
+export function aerialPixels(bbox, opts = {}) {
+  const res = opts.res || AERIAL_RES;
   const [minx, miny, maxx, maxy] = bbox;
   const w = Math.max(1, Math.ceil((maxx - minx) / res)), h = Math.max(1, Math.ceil((maxy - miny) / res));
   const rgb = new Uint8Array(w * h * 3), valid = new Uint8Array(w * h);
@@ -79,7 +79,7 @@ export function luchtfotoPixels(bbox, opts = {}) {
     const y = miny + (r + 0.5) * res, tj = tileIndexY(y);
     for (let c = 0; c < w; c++) {
       const x = minx + (c + 0.5) * res, ti = tileIndexX(x);
-      const T = luchtfotoTile(tileKey(ti, tj), opts);
+      const T = aerialTile(tileKey(ti, tj), opts);
       if (!T) continue;
       const [ox, oy] = tileOrigin(ti, tj);
       const pc = Math.min(T.n - 1, Math.floor((x - ox) / T.res)), pr = Math.min(T.n - 1, Math.floor((y - oy) / T.res));
@@ -106,7 +106,7 @@ function inPoly(pts, x, y) {
 export function polygonMedianRgb(pts, opts = {}) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  const P = luchtfotoPixels([x0, y0, x1, y1], opts);
+  const P = aerialPixels([x0, y0, x1, y1], opts);
   const inset = opts.inset || 0;
   const ch = [[], [], []];
   for (let r = 0; r < P.h; r++) for (let c = 0; c < P.w; c++) {
@@ -135,10 +135,10 @@ function distToEdge(pts, x, y) {
 // ------------------------------------------------------------- ophalen (alleen met --fetch)
 
 async function fetchTile(key, opts) {
-  const f = luchtfotoPath(key, opts);
+  const f = aerialPath(key, opts);
   if (fs.existsSync(f) && fs.statSync(f).size > 0) return 'cache';
   fs.mkdirSync(path.dirname(f), { recursive: true });
-  for (let poging = 1; poging <= 3; poging++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const r = await fetch(getMapUrl(key, opts), { headers: { 'User-Agent': UA } });
       const type = r.headers.get('content-type') || '';
@@ -147,10 +147,10 @@ async function fetchTile(key, opts) {
       decodeJpeg(b); // een kapotte download komt niet in de cache
       fs.writeFileSync(f + '.part', b);
       fs.renameSync(f + '.part', f);
-      return 'nieuw';
+      return 'new';
     } catch (e) {
-      if (poging === 3) throw e;
-      await new Promise((ok) => setTimeout(ok, 1500 * poging));
+      if (attempt === 3) throw e;
+      await new Promise((ok) => setTimeout(ok, 1500 * attempt));
     }
   }
   return 'mislukt';
@@ -163,7 +163,7 @@ function tilesFromIndex(file) {
 
 async function main(argv) {
   const arg = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); if (a) return a.split('=')[1]; const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
-  const opts = { layer: arg('layer', LUCHTFOTO_LAYER), res: Number(arg('res', LUCHTFOTO_RES)) };
+  const opts = { layer: arg('layer', AERIAL_LAYER), res: Number(arg('res', AERIAL_RES)) };
   const { worldDir } = await import('../lib/worldlocator.mjs');
   const W = worldDir();
   let keys = [];
@@ -173,23 +173,23 @@ async function main(argv) {
   keys = [...new Set(keys)].sort();
   const limit = Number(arg('limit', 0));
   if (limit) keys = keys.slice(0, limit);
-  const have = keys.filter((k) => fs.existsSync(luchtfotoPath(k, opts))).length;
+  const have = keys.filter((k) => fs.existsSync(aerialPath(k, opts))).length;
   const perTile = opts.res >= 2 ? 0.12 : opts.res >= 1 ? 0.42 : 1.6; // MB per JPEG, gemeten (1 m: 436 kB op 234_581)
-  console.log(`luchtfoto ${opts.layer} op ${opts.res} m/pixel: ${keys.length} tegels (${have} al in de cache), ~${Math.round((keys.length - have) * perTile)} MB nieuw, map ${path.join(luchtfotoDir(), opts.layer, opts.res + 'm')}`);
+  console.log(`luchtfoto ${opts.layer} op ${opts.res} m/pixel: ${keys.length} tegels (${have} al in de cache), ~${Math.round((keys.length - have) * perTile)} MB nieuw, map ${path.join(aerialDir(), opts.layer, opts.res + 'm')}`);
   if (!argv.includes('--fetch')) { console.log('plan; niets opgehaald (voeg --fetch toe)'); return; }
   const jobs = Math.max(1, Math.min(8, Number(arg('jobs', 4))));
-  const fout = [];
-  let k = 0, nieuw = 0;
+  const failed = [];
+  let k = 0, fresh = 0;
   await Promise.all(Array.from({ length: jobs }, async () => {
     while (k < keys.length) {
       const key = keys[k++];
-      try { if ((await fetchTile(key, opts)) === 'nieuw') nieuw++; } catch (e) { fout.push(`${key}: ${e.message}`); }
-      if ((nieuw + fout.length) % 50 === 0 && nieuw) process.stdout.write(`  ${nieuw} nieuw, ${fout.length} mislukt\n`);
+      try { if ((await fetchTile(key, opts)) === 'new') fresh++; } catch (e) { failed.push(`${key}: ${e.message}`); }
+      if ((fresh + failed.length) % 50 === 0 && fresh) process.stdout.write(`  ${fresh} nieuw, ${failed.length} mislukt\n`);
     }
   }));
-  console.log(`klaar: ${nieuw} nieuw, ${fout.length} mislukt`);
-  for (const f of fout.slice(0, 20)) console.log('  ' + f);
-  if (fout.length) process.exitCode = 1;
+  console.log(`klaar: ${fresh} nieuw, ${failed.length} mislukt`);
+  for (const f of failed.slice(0, 20)) console.log('  ' + f);
+  if (failed.length) process.exitCode = 1;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main(process.argv.slice(2));

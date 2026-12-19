@@ -1,10 +1,10 @@
-// Test: de luchtfoto-lezer van de wereldbouw (scripts/world/luchtfoto.mjs, scripts/lib/jpeg_baseline.mjs; #1168).
+// Test: de luchtfoto-lezer van de wereldbouw (scripts/world/aerialphoto.mjs, scripts/lib/jpeg_baseline.mjs; #1168).
 // Geen netwerk en geen echte foto: een kleine JPEG wordt hier gemaakt (alleen DC, vlakke blokken) en via een tijdelijke cache gelezen.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { decodeJpeg } from './lib/jpeg_baseline.mjs';
-import { luchtfotoPixels, polygonMedianRgb, tileRdBbox, getMapUrl, luchtfotoPath } from './world/luchtfoto.mjs';
+import { aerialPixels, polygonMedianRgb, tileRdBbox, getMapUrl, aerialPath } from './world/aerialphoto.mjs';
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
@@ -52,8 +52,8 @@ for (const rs of [0, 1]) {
   ok(im.width === 16 && im.height === 16, `maat ${im.width}x${im.height}`);
   for (let b = 0; b < 4; b++) {
     const px = (b % 2) * 8 + 3, py = Math.floor(b / 2) * 8 + 5, o = (py * 16 + px) * 3;
-    const want = toRgb(ycc[b]), got = [im.rgb[o], im.rgb[o + 1], im.rgb[o + 2]];
-    ok(want.every((v, k) => Math.abs(v - got[k]) <= 1), `restart ${rs} blok ${b}: ${got} != ${want}`);
+    const expected = toRgb(ycc[b]), got = [im.rgb[o], im.rgb[o + 1], im.rgb[o + 2]];
+    ok(expected.every((v, k) => Math.abs(v - got[k]) <= 1), `restart ${rs} blok ${b}: ${got} != ${expected}`);
   }
 }
 let refused = false;
@@ -66,23 +66,23 @@ const url = getMapUrl('236_579', { res: 2 });
 ok(/BBOX=236000%2C579000%2C237000%2C580000/.test(url) && /WIDTH=500/.test(url) && /CRS=EPSG%3A28992/.test(url), 'GetMap-URL: ' + url);
 ok(!/[?&](email|user|token)=/i.test(url), 'geen spelergegevens in de URL');
 
-// 3) luchtfotoPixels en polygonMedianRgb uit een tijdelijke cache (16 px over 1 km: 62,5 m per pixel)
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-luchtfoto-'));
+// 3) aerialPixels en polygonMedianRgb uit een tijdelijke cache (16 px over 1 km: 62,5 m per pixel)
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-aerial-'));
 try {
   const opts = { dir, layer: 'test', res: 62.5 };
-  const f = luchtfotoPath('234_581', opts);
+  const f = aerialPath('234_581', opts);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, flatJpeg(2, 2, ycc));
-  const P = luchtfotoPixels([330, 75, 1330, 1075], opts);
+  const P = aerialPixels([330, 75, 1330, 1075], opts);
   ok(P.w === 16 && P.h === 16, `pixels ${P.w}x${P.h}`);
   ok(P.valid.every((v) => v === 1), 'alle pixels in de tegel zijn geldig');
-  const Q = luchtfotoPixels([-670, 75, 330, 1075], opts);
+  const Q = aerialPixels([-670, 75, 330, 1075], opts);
   ok(Q.valid.every((v) => v === 0), 'een tegel zonder foto geeft geen geldige pixels');
   const m = polygonMedianRgb([[330, 1075], [830, 1075], [830, 575], [330, 575]], opts); // het blok linksonder (zuid = grotere y)
-  const want = toRgb(ycc[2]);
-  ok(m && m.rgb.every((v, k) => Math.abs(v - want[k]) <= 1), `mediaan linksonder ${m && m.rgb} != ${want}`);
+  const expected = toRgb(ycc[2]);
+  ok(m && m.rgb.every((v, k) => Math.abs(v - expected[k]) <= 1), `mediaan linksonder ${m && m.rgb} != ${expected}`);
   ok(polygonMedianRgb([[-600, 100], [-500, 100], [-500, 200]], opts) === null, 'geen foto: geen mediaan');
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 
-if (fails) { console.log(`luchtfoto_test: ${fails} fout(en)`); process.exit(1); }
-console.log('luchtfoto_test: ALLES OK');
+if (fails) { console.log(`aerialphoto_test: ${fails} fout(en)`); process.exit(1); }
+console.log('aerialphoto_test: ALLES OK');
