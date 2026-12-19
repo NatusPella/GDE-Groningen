@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2253 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2254 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -327,7 +327,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | climbrules.js | 196 | Klimtoren Zernike: the rules of the climbing tower (pure, no DOM, no THREE; node-tested in scripts/minigames2_test.mjs). |
 | clipwrite.js | 31 | Tekst naar het klembord, met een vaste keten (benchmarkrapport 22-11: "Kopiëren werkte niet, Opslaan wel"): 1. |
 | clockpace.js | 63 | Lange dagen, korte nachten (G44, #1499, besluit eigenaar 11-12): de klok loopt 's nachts sneller en overdag iets trager, zodat een speldag precies even lang ... |
-| clocktext.js | 9 | The in-game clock as hh:mm (world.dayNight.hour); a leaf so the phone, the contacts and the pause menu need not import hud_panel.js for it (import cycle, #108). |
+| clocktext.js | 11 | The in-game clock as hh:mm (world.dayNight.hour); a leaf so the phone, the contacts and the pause menu need not import hud_panel.js for it (import cycle, #108). |
 | clothing.js | 802 | Kleding (epic Kleding, 21-11): de logica. |
 | clothingdata.js | 490 | Kleding (epic Kleding, 21-11): de gegevens. |
 | clothinghair.js | 103 | Haar (de kapper) in het kledingsysteem: de gegevens. |
@@ -373,7 +373,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
 | coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
-| coopcut.js | 447 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
+| coopcut.js | 450 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
 | coopduel.js | 67 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
@@ -395,13 +395,13 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coophostwissel.js | 359 | Samen spelen (#439): het spel overdragen aan een andere speler. |
 | coophostwisselnet.js | 703 | Samen spelen (#439): het spel overdragen, de koppeling met de wereld en het netwerk. |
 | coophostwisselwereld.js | 152 | Samen spelen (#439): de haken tussen het overdragen en de wereld van het spel (deps van coophostwisselnet.js). |
-| coophud.js | 192 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
+| coophud.js | 226 | Samen spelen (#95): de kleine stukjes beeld rond een sessie. |
 | coophuizen.js | 73 | Samen spelen (#1561): op bezoek bij het veilige huis van een medespeler. |
 | coopidentiteit.js | 34 | Samen spelen: één identiteitstabel voor de online-avatar en de partnerlabels (#636). |
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
-| coopmissie.js | 297 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2860 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopmissie.js | 303 | Samen spelen (#452): de opdrachtstand per groep. |
+| coopnet.js | 2875 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -414,7 +414,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopsolo.js | 37 | Alleen spelen is sinds #554 een sessie van één: dezelfde gastheer-sessie als Samen spelen, maar met ruimte voor alleen de speler zelf (#553, besluit van de e... |
 | coopspeler.js | 126 | Samen spelen (#434): wat een speler laat zien behalve zijn plek. |
 | coopspelers.js | 112 | Samen spelen (#95, #377): de lijst met spelers. |
-| coopspelersui.js | 415 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
+| coopspelersui.js | 429 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
 | coopstate.js | 144 | Coöp fase 1 (#95): spelerstoestand voor twee spelers. |
 | coopstatus.js | 291 | Samen spelen: wat werkt al samen? Eén register `samenStatus` per onderdeel (missie of verhaalstap, bijbaan, activiteit, minigame, voertuig), met de status 'w... |
 | cooptrein.js | 624 | Samen met de trein (#492): een gast stapt bij de gastheer in en rijdt als conducteur of passagier mee. |
@@ -740,7 +740,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | groepwarp.js | 91 | Samen spelen: als het spel de speler verplaatst (een warp in een missie, een reisscène van het verhaal, de terugkeer na een mislukte missie, de finale op de ... |
 | grotegarage.js | 40 | Het slotje wijst de weg (golf5-h3-racen): "Alleen bij een grote garage" noemt voortaan de dichtstbijzijnde garage van niveau 3 en hoe ver die is, en zet er (... |
 | groupclock.js | 56 | Samen spelen (#1710): de klok als groepen verschillende dingen willen. |
-| groupscene.js | 123 | Samen spelen (#1710): scenes, dialogen, pauzes en missie-entiteiten per groep. |
+| groupscene.js | 132 | Samen spelen (#1710): scenes, dialogen, pauzes en missie-entiteiten per groep. |
 | guestsave.js | 10 | #655: een gast met openstaande verdiensten waarvoor het schrijven mislukt (opslag vol/geblokkeerd) probeerde het elke frame opnieuw: elke 16 ms een readSlot ... |
 | gunfirerules.js | 34 | G47 (quality round 0.70, owner's decision 11-12): guns bring stars faster. |
 | gunfx3d.js | 479 | Gunfire effects: muzzle flashes (with a light pop), tracers, impacts that depend on what was hit (brick dust, glass, sparks, dirt, splashes) and bullet holes... |
@@ -1089,7 +1089,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missions_akte6.js | 395 | Deel 4 "Nazomer" of the new story (docs/verhaal/nieuw/DEEL4.md, 09-script-akte6.md): the missions M27 inpakken, M28 wisselwoning, M29 terug (the Scheuren ser... |
 | missions_defs.js | 440 | De missiedefinities van de verhaalmissies, uit missions.js gehaald (#502): dit bestand is data, missions.js blijft de runner. |
 | missions_nieuw.js | 423 | The new story arc's missions (storyarc_nieuw.js, docs/verhaal/nieuw): its own defs, appended after the old ones in the order of MISSION_IDS (append-only: ind... |
-| missions.js | 4253 | - |
+| missions.js | 4255 | - |
 | missionsdata_zij.js | 219 | Losse zijmissies naast het verhaal (#400): Overlast bij de snackbar in de Herenstraat. |
 | missionsdata_zij2.js | 212 | Twaalf korte zijmissies in de open wereld (golf 3, pakket 29, audit "fun" bevinding 11): vreemden en eigenaardigheden van 2 tot 4 minuten, verspreid over sta... |
 | missionstats.js | 45 | #497: de cijferregels van een missie zijn pure opmaak. |
@@ -1524,7 +1524,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | samenhub.js | 186 | Samen spelen (#527): de hub met drie stappen, als regels. |
 | samenhubui.js | 154 | Samen spelen (#527): de hub met drie stappen in beeld. |
 | samenkamerui.js | 72 | Samen spelen: de tabbladen Uitnodigen en Sessie van de kamer (ontwerp 24-11, hoofdstuk 5i). |
-| samenoverzicht.js | 68 | Samen spelen: "wie speelt wat" (docs/COOP-LOBBY-FLOW.md, basis voor de sessiebord-issues #1638 en #1690). |
+| samenoverzicht.js | 89 | Samen spelen: "wie speelt wat" (docs/COOP-LOBBY-FLOW.md, basis voor de sessiebord-issues #1638 en #1690). |
 | samenpanel.js | 168 | Samen spelen (#95): het onderdeel "Samen" in het pauzemenu (alleen met ?coop). |
 | samenplan.js | 30 | Samen spelen (#684): de positieve kant. |
 | samenposten.js | 116 | Samen spelen (#983, #429, #439): posten die tegelijk bezet moeten worden. |
@@ -1836,8 +1836,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | storyeikea.js | 179 | k-eikea (storyarc.js): furnishing the new flat. |
 | storyfacades.js | 21 | Story buildings with a facade of their own: the invented web agency Wiebelwerk sits in a real building (interiorkinds.js STORY_BUILDINGS, gid 20095387, Laan ... |
 | storyfun.js | 547 | Story steps around the free-roam extras (storyarc.js): any activity step's closing `scene` (where the player is, once the shop or minigame is done), the bump... |
-| storygroups.js | 359 | Samen spelen (#1708, #1710): parallelle verhalen. |
-| storygroupsnet.js | 94 | Samen spelen (#1708): de verhaalgroepen (storygroups.js) op het netwerk. |
+| storygroups.js | 390 | Samen spelen (#1708, #1710): parallelle verhalen. |
+| storygroupslive.js | 45 | Samen spelen (#1708, #1710): de verhaalgroepen (storygroups.js) voor de live game. |
+| storygroupsnet.js | 172 | Samen spelen (#1708): de verhaalgroepen (storygroups.js) op het netwerk. |
 | storyjump.js | 49 | De sprong naar een verhaalstap (story.js devJumpTo, #249): wat er eerst moet stoppen en waar de speler komt te staan. |
 | storyketentest.js | 254 | Playthrough test of the whole story chain (22-11, #1121): plays every step from the opening (M00) up to F6, also the travel, home and between steps that the ... |
 | storylegacy.js | 82 | The step order of the release before the chapter line (28-11), for old saves. |

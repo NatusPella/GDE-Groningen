@@ -253,7 +253,7 @@ Tessa; een nieuwe of uitgestapte figuur komt op een droge vrije plek of in de bo
 De afstandsregel is er één: spelers binnen 150 m van elkaar delen een focus
 (`SAMENVOEG_M`, `game/js/coopfoci.js:9`). Zit een figuur in de groep van de gastheer zelf,
 dan geldt de band van 110 m — waarschuwen boven 80 m, na 4 s terug bij de groep
-(`FIGUUR_BAND`, `FIGUUR_WAARSCHUWING`, `FIGUUR_TERUG_S`, `game/js/coopnet.js:128-132`).
+(`FIGUUR_BAND`, `FIGUUR_WAARSCHUWING`, `FIGUUR_TERUG_S`, `game/js/coopnet.js:132-136`).
 Hoort hij bij een losse groep (buiten 150 m van de gastheer), dan is de wereld rond die
 groep geladen en loopt hij vrij; alleen bij 300 m zegt het spel één keer dat B hem bij de
 groep brengt (`LOS_MELD_M`, `game/js/coopnet.js:784`). Er is geen vaste maximale afstand
@@ -305,3 +305,7 @@ bij de gastheer en boot) staat in `coopbestuurflow_test`. Electron
 - Dempen (zinnen en emotes) en blokkeren (ook pings en gedeelde doelen) per speler, in het geheugen en op naam, zonder opslag; ze blijven na een hostwissel gelden. Rate limit door host en ontvanger.
 - Een doel delen (`multiplayergoal.js`) is een voorstel met J of N; in een voertuig deelt de navigator met de bestuurder en de bestuurder met wie meerijdt.
 - Elke verhaalstap die geen missie is heeft een regel in `storymultiplayer.js`; zonder regel faalt `multiplayerstorysteps_test.mjs`.
+
+## Parallelle verhalen (#1708, #1710)
+
+Elke speler zit in een story group (`game/js/storygroups.js`); de standaard is één groep voor de hele sessie, zodat alles werkt als voorheen. "Samen met ..." (uitnodiging, J of N) en "Mijn eigen verhaal" zijn keuzes van elke speler; de host is alleen het netwerkknooppunt en voert uit. Regels: een filmpje, paneel of pauze is van de groep (`groupscene.js`, `coopcut.js`, `coopWereldDoorloop`); een opdracht van een andere groep blokkeert niemand (`verzoekBlok`); NPC's en voertuigen van een missie dragen `storyGroup` en `storyRun`; een tijdsprong is een stem van alle verbonden spelers en een missieklok zet de wereldklok alleen als iedereen in de groep zit (`groupclock.js`, `storygroupslive.js`); het register reist mee in de momentopname van een hostwissel en wordt op naam hernummerd (`storygroupsnet.js`). Tests: `scripts/storygroups_test.mjs` (puur) en `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode). Berichten `vgroepen`, `vgvraag`, `vgnodig`, `vgnodigklaar` hebben versie 1; een oude client negeert ze.

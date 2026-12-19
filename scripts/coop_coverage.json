@@ -2501,21 +2501,20 @@
     "groupclock"
    ],
    "eigenaar": "gesynct",
-   "gast": "Elke speler zit in een groep (Samen met ... of Mijn eigen verhaal); het register gaat als klein bericht (vgroepen, versieveld) naar iedereen. Scenes, dialogen en pauzes zijn per groep (de leden), NPC's, voertuigen en doelen dragen groep en run: andere groepen zien ze als achtergrond zonder te botsen.",
+   "gast": "De standaard is één groep (alles zoals voorheen); elke speler kan Samen met ... (uitnodiging met J of N) of Mijn eigen verhaal kiezen in Spelers (Tab, pauzemenu, wachtkamer). Het register (vgroepen, versieveld) gaat naar iedereen; filmpjes en het paneel van de host gaan alleen naar de eigen groep, de wereld loopt door voor de anderen, een opdracht van een andere groep blokkeert niemand (verzoekBlok), NPC's en voertuigen dragen groep en run, een missieklok is een groepsuur in de HUD.",
    "beloning": "Per speler en groep (#429): wie bij de stap hoorde en nog lid is; eigen voortgang blijft van de speler (geparkeerd als hij zich bij een andere groep voegt).",
-   "wegval": "Wie wegvalt houdt zijn plek in de groep; de groep speelt door. Hostwissel: het register zit in de momentopname, elk verhaal gaat ongestoord door. Splitsen midden in een missie geeft de vertrekker een eigen kopie van de stand met een eigen run.",
+   "wegval": "Wie wegvalt houdt zijn plek in de groep; de groep speelt door. Hostwissel: het register zit in de momentopname en wordt op naam hernummerd; een lege lijst opdrachtgroepen na de wissel wist niets (MISSION_GRACE_S). Splitsen midden in een missie geeft de vertrekker een eigen run; een losgemaakte groep keert na de opdracht terug.",
    "test": [
     "scripts/storygroups_test.mjs",
+    "scripts/storygroups_live_test.mjs",
     "scripts/samenoverzicht_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "## Parallelle verhalen en groepen (#1708, #1710)"
    },
-   "status": "deels",
-   "prio": "hoog",
-   "issue": "#1708",
-   "gat": "Het register, de berichten, scenes per groep in coopcut, de momentopname en de klokregels bestaan en zijn puur getest (storygroups_test). Nog niet gehaakt in de live game: het J/N-scherm op een uitnodiging en de keuze in de spelerslijst, de dialoog- en uiPaused-pauze per groep en playerBusy/verzoekBlok per groep, de missie-spawns met groep en run in missions.js, de weergaveklok in de HUD, en hernummering van slots bij een hostwissel. Niet met host en twee gasten in Electron bekeken."
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [
