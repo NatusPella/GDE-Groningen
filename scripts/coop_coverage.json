@@ -3709,6 +3709,14 @@
   {
    "glob": "airfield3d",
    "reden": "Alleen weergave van airfield.js: lampen, PAPI, windzak en vlaggetjes op de velden van world.planeVelden, lokaal per speler; geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "zeilwedstrijd",
+   "reden": "Pure wedstrijdregels voor het zeilen (vlagen, startlijn met straf voor te vroeg, doelstreep, wie de schoot bedient): de vlagen zijn een vaste functie van plek en tijd, dus iedereen voelt en ziet dezelfde banen; de straf staat per deelnemer bij de wedstrijdlaag (regatta.js, host rekent per deelnemer zoals de tonnen) en de gast krijgt zijn straf als korte melding; een gast zonder schootstoetsen krijgt de beste trim, dus niemand verliest door zijn invoer; valt iemand weg, dan stopt alleen zijn eigen deelname; niets is een hostrecht."
+  },
+  {
+   "glob": "zeilwimpel3d",
+   "reden": "Alleen weergave: mast, zeilen, wimpel, windstrepen, donkere vlaagbanen en de startlijn, door elke speler lokaal getekend uit de boot zelf (koers, trim en helling zitten in de momentopname of volgen uit koers en wind); geen toestand, beloning of bericht over het net."
   }
  ],
  "opslag": {
