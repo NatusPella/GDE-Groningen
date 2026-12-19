@@ -145,13 +145,15 @@ if (process.argv.includes('--alt')) {
 // van het artikel. Alleen als de naam of het soort (kerk, molen, toren, station ...) in het artikel terugkomt. Log: bronlog_alt_8.json (zelfde vorm als --alt), tekst in tekst.json.
 if (process.argv.includes('--wiki')) {
   const unc = new Set(JSON.parse(fs.readFileSync('game/data/gevelkleuren_landmarks.json', 'utf8')).g.filter((e) => e[6] < 2).map((e) => e[0]));
-  const altFile = path.join(CACHE, 'bronlog_alt_8.json');
+  const wp = (arg('wpart', '8/1')).split('/').map(Number); // --wpart=k/n: verdeel over n processen (log bronlog_alt_<k>.json, tekst tekst_wiki_<k>.json)
+  const altFile = path.join(CACHE, `bronlog_alt_${wp[0]}.json`);
   const alt = fs.existsSync(altFile) ? JSON.parse(fs.readFileSync(altFile, 'utf8')) : {};
-  const tekstFile = path.join(CACHE, 'tekst.json');
+  const tekstFile = path.join(CACHE, `tekst_wiki_${wp[0]}.json`);
+  const tekst0 = fs.existsSync(path.join(CACHE, 'tekst.json')) ? JSON.parse(fs.readFileSync(path.join(CACHE, 'tekst.json'), 'utf8')) : {};
   const tekst = fs.existsSync(tekstFile) ? JSON.parse(fs.readFileSync(tekstFile, 'utf8')) : {};
   const ALT = path.join(IMG, 'alt'); fs.mkdirSync(ALT, { recursive: true });
   const KIND_WOORD = { church: /kerk|kapel|basiliek|kathedraal/i, chapel: /kerk|kapel/i, cathedral: /kathedraal|kerk/i, molen: /molen/i, windmill: /molen/i, train_station: /station/i, university: /universiteit|faculteit|academie/i, hospital: /ziekenhuis|kliniek/i, school: /school|college/i, civic: /raadhuis|gemeentehuis|stadhuis|provinciehuis/i };
-  const need = top.filter((c) => unc.has(c.id) && !alt[c.id]);
+  const need = top.filter((c, i) => i % wp[1] === (wp[1] > 1 ? wp[0] - 10 : 0) && unc.has(c.id) && !alt[c.id]);
   console.log('wiki: te doen', need.length);
   let k0 = 0;
   for (const c of need) {
@@ -169,7 +171,7 @@ if (process.argv.includes('--wiki')) {
     alt[c.id] = [];
     if (hit) {
       const cl = hit.extract ? classifyText(hit.extract) : null;
-      if (cl && !(tekst[c.id] && tekst[c.id].mat)) tekst[c.id] = { ...cl, bron: 'nl.wikipedia-geo', titel: hit.title };
+      if (cl && !(tekst0[c.id] && tekst0[c.id].mat)) tekst[c.id] = { ...cl, bron: 'nl.wikipedia-geo', titel: hit.title };
       if (hit.pageimage) {
         const ij = await get(`${API}?action=query&titles=${encodeURIComponent('File:' + hit.pageimage)}&${IIP}`);
         const ip = ij && ij.query && (ij.query.pages || [])[0];

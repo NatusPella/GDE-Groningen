@@ -11,7 +11,7 @@ zonder spelergegevens, nooit door het spel zelf); het spel leest alleen twee kle
 
 | Bestand | Inhoud | Grootte |
 |---|---|---|
-| `game/data/gevelkleuren_landmarks.json` | per gebouw: OSM-id, plek (wereldmeters), gevel- en bijkleur (RGB als getal), materiaal, betrouwbaarheid 1-3, bronvlag. Geen namen. | {{GROOTTE}} kB |
+| `game/data/gevelkleuren_landmarks.json` | per gebouw: OSM-id, plek (wereldmeters), gevel- en bijkleur (RGB als getal), materiaal, betrouwbaarheid 1-3, bronvlag. Geen namen. | 48 kB |
 | `game/data/gevelkleuren_buurten.json` | optionele buurtprior: cellen van 400 m met >= 3 gemeten gevels (mediane kleur, overheersend materiaal) | 1 kB |
 | `game/data/gevelkleuren_overrides.json` | handmatig nagekeken correcties (zie "Controle door kijken") | 14 kB |
 | `docs/GEVELKLEUR-FOTOLOG.md` | per fotokleur: de Commons-pagina, de licentie en de handle (gegenereerd) | |
@@ -54,7 +54,7 @@ Alle tussenbestanden staan in `data/cache/gevelkleur` (gitignored). Opnieuw make
 **1. Selectie (`top_gebouwen.mjs`).** Alle panden uit de OSM-tegels (438.000) worden gekoppeld aan Wikidata-items binnen het pand of binnen 15 m van het midden van de voetafdruk.
 Score: soort (kerk, kathedraal, molen, kasteel, station, stadhuis, universiteit, ziekenhuis, theater, museum, stadion en meer, met gewicht), naam, `historic`, oppervlak, en
 per Wikidata-item `2,5 x log2(1 + sitelinks)` voor bekendheid, +1,5 voor een rijksmonument en +2 voor een hoofdafbeelding. Verdeling: eerst de beste 250 binnen 4,5 km van
-het centrum van Groningen (nu {{STAD}} in de lijst), daarna de rest op score over de hele provincie. Windturbines zijn geen panden en vallen af. Elk gekozen pand heeft een
+het centrum van Groningen (nu 331 in de lijst), daarna de rest op score over de hele provincie. De bij naam genoemde landmarks (Martinitoren, Martinikerk, Goudkantoor, Stadhuis, Provinciehuis, Hoofdstation, Euroborg, Groninger Museum, Academiegebouw, Der Aa-kerk, Forum, Prinsenhof, de borgen, Bourtange, Korenbeurs, Stadsschouwburg en meer) krijgen +12 en staan er altijd in als OSM een pand met die naam kent (Euroborg en de Der Aa-kerk staan niet als benoemd pand in de OSM-tegels). Windturbines zijn geen panden en vallen af. Elk gekozen pand heeft een
 OSM-id (en waar bekend het BAG-pand-id via `ref:bag`), en de plek is het midden van de omhullende rechthoek van de voetafdruk, zoals het profiel hem gebruikt.
 
 **2. Kleur uit foto's (`gevel_kleur.mjs`).** De Python-venv van de repo (`data/cache/venv`) heeft geen PIL of numpy en pip kon in de afgeschermde omgeving niet installeren
@@ -71,7 +71,7 @@ OSM-id (en waar bekend het BAG-pand-id via `ref:bag`), en de plek is het midden 
 
 **3. Foto's zoeken (`gevel_fotos.mjs`).** Eerst de hoofdafbeelding (P18) van het Wikidata-item, 40 titels per verzoek. Daarna per gebouw zonder zo'n foto de dichtstbijzijnde
 Commons-opname rond de plek (straal 35-90 m, titels met interieur-, orgel-, kaart- en detailwoorden worden overgeslagen). **Tweede ronde (`--alt`)** voor gebouwen zonder zekere kleur: tot 5 kandidaten,
-de beste op betrouwbaarheid; betrouwbaarheid 2 alleen bij een sterke gevel (3) of als twee kandidaten dezelfde kleur geven (binnen 45 RGB).
+de beste op betrouwbaarheid; betrouwbaarheid 2 alleen bij een sterke gevel (3) of als twee kandidaten dezelfde kleur geven (binnen 45 RGB). Daarnaast `--alt --cat`: voor gebouwen met een Wikidata-item met een Commons-categorie (P373) tot 8 foto's uit die categorie, en `--wiki`: het Wikipedia-artikel binnen 120 m dat bij naam of soort past, met zijn artikelafbeelding en materiaaltekst. Zwart-wit foto's (gemiddelde verzadiging < 0,05) tellen niet; een beeld dat voor meer dan 60% uit lucht of wit vlak bestaat krijgt betrouwbaarheid 1. Een kandidaat wordt alleen gebruikt als hij bij het nakijken is bevestigd (`_altBevestigd`).
 
 **4. Tekst (`gevel_tekst.mjs`).** Waar geen foto bruikbaar is: de nl-Wikipedia-inleiding van het Wikidata-item, daarna de omschrijving in het Rijksmonumentenregister (monumentnummer uit P359), geclassificeerd op
 trefwoorden ("rode baksteen", "wit gepleisterd", "Bentheimer zandsteen", "gele baksteen" enzovoort). De tint komt dan uit de mediane gemeten kleur van dat materiaal in de foto's met betrouwbaarheid >= 2.
@@ -83,9 +83,17 @@ het soort gebouw). Daarna de buurttabel (cellen van 400 m met >= 3 metingen), he
 ## Controle door kijken
 
 Contactbladen van 12 miniaturen met het berekende hoofd- en bijkleurvlak en de betrouwbaarheid, genummerd (`data/cache/gevelkleur/bladen`, niet in git). Alle bladen met betrouwbaarheid 1 zijn bekeken
-(28 bladen, 329 foto's) plus een steekproef van de rest (4 van de bladen met betrouwbaarheid 2 en 3; 48 foto's), samen {{BEKEKEN}} van {{TOTAAL_BLADEN}} bladen. Foutenquote:
+(28 bladen, 329 foto's) plus een steekproef van de rest (4 van de bladen met betrouwbaarheid 2 en 3; 48 foto's), samen 32 van de 71 bladen met hoofdfoto's (45%), plus 12 van de 18 bladen met kandidaatfoto's uit de omgeving en 2 bladen met Wikipedia-afbeeldingen. Foutenquote:
 
-{{FOUTEN}}
+| Groep | Bekeken | Fout of bijgesteld | Quote |
+|---|---|---|---|
+| Hoofdafbeelding, betrouwbaarheid 1 | 329 | 68 verkeerd onderwerp (binnenopname, landschap, ander gebouw), 96 kleur te grijs of te donker (handmatig gecorrigeerd), 53 bevestigd, 112 niet gemarkeerd | 50% fout of bijgesteld |
+| Hoofdafbeelding, betrouwbaarheid 2 en 3 (steekproef) | 48 | 7 fout (verkeerd onderwerp of kleur) | 15% |
+| Kandidaatfoto uit de omgeving, betrouwbaarheid 2 en 3 | 85 | 45 afgekeurd, 40 bevestigd | 53% fout; daarom wordt een kandidaat alleen gebruikt als hij bevestigd is |
+| Wikipedia-afbeelding van het gebouw | 20 | 3 afgekeurd | 15% |
+
+De foutenquote van wat in het bestand terechtkomt is daardoor lager dan die van de ruwe uitkomst: foto's met betrouwbaarheid 1 tellen niet mee als ze niet zijn bevestigd (alleen de hoofdafbeelding blijft als betrouwbaarheid 1 staan),
+kandidaten alleen na bevestiging. De 15% bij betrouwbaarheid 2 en 3 is de verwachte restfout van de hoofdfoto's die niet zijn nagekeken (ongeveer 540 foto's).
 
 Fouten zijn gecorrigeerd in `game/data/gevelkleuren_overrides.json`: `verwerp` (de foto is een binnenopname, een landschap of een ander onderwerp; dan beslist de tekst, OSM of de prior), een handmatige kleur
 (`rgb`, `mat`; geschat door de miniatuur te bekijken, dus een schatting en geen meting; de bijkleur is 65% van de hoofdkleur) en `_bevestigd` (goed bevonden: betrouwbaarheid 1 wordt 2).
@@ -93,7 +101,21 @@ Een foto van de plek met betrouwbaarheid 1 die niet bevestigd is telt niet mee (
 
 ## Resultaat
 
-{{RESULTAAT}}
+1000 gebouwen, 331 in de stad Groningen. Bronnenmix van de gekozen kleur (bestand `game/data/gevelkleuren_landmarks.json`, 48 kB):
+
+| Bron | Gebouwen |
+|---|---|
+| Foto, hoofdafbeelding of afbeelding van het artikel van het gebouw | 641 |
+| Foto van de plek (Commons rond het gebouw, alleen bevestigd) | 68 |
+| Tekst (Wikipedia of Rijksmonumentenregister) | 36 |
+| OSM-tag (`building:colour`, `building:material`) | 9 |
+| Prior (buurt of soort gebouw) | 246 |
+
+Van de 709 gebouwen met fotokleur zijn 99 met de hand bijgesteld of bevestigd (overrides). Betrouwbaarheid: 300 keer 1, 614 keer 2, 86 keer 3. **Dekking (betrouwbaarheid >= 2 of tekstbron): 72%, het doel van 85% is niet gehaald.**
+Reden: 179 van de gekozen gebouwen zijn alleen in OSM bekend (benoemde kerken, molens, universiteits- en ziekenhuisgebouwen zonder Wikidata-item) en hebben geen eigen hoofdafbeelding;
+een foto uit de omgeving gaf voor die gebouwen te vaak een ander onderwerp (53% fout bij kandidaten uit de omgeving), dus zij houden de prior. Wie meer dekking wil: Mapillary (zie onder),
+of de lijst vervangen door gebouwen die wel een Wikidata-hoofdafbeelding hebben (dan stijgt de dekking, maar de lijst bevat dan minder benoemde kerken en molens).
+Materialen: baksteen rood 287, bruin 224, donker 96, oranje 69, geel 68; natuursteen 95; beton 97; pleister 52; overig 12 (metaal, hout, glas). De bijkleur van een handmatig bijgestelde foto is 65% van de hoofdkleur.
 
 ## Gebruik in het spel
 

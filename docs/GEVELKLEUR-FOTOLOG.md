@@ -18,6 +18,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w47348681 | [File:NH-tsjerke Ulrum.JPG](https://commons.wikimedia.org/wiki/File:NH-tsjerke_Ulrum.JPG) | Public domain | Drewes | hoofdafbeelding Wikidata |
 | w47488507 | [File:Stephanuskerk Noorddijk.jpg](https://commons.wikimedia.org/wiki/File:Stephanuskerk_Noorddijk.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
 | w269024105 | [File:Kerk te Engelbert.jpg](https://commons.wikimedia.org/wiki/File:Kerk_te_Engelbert.jpg) | Public domain | JoeyT | hoofdafbeelding Wikidata |
+| w47477426 | [File:20080430 Hoofdstation Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20080430_Hoofdstation_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | afbeelding van het Wikipedia-artikel van het gebouw |
 | w47470547 | [File:Der Aa-kerk Groningen.jpg](https://commons.wikimedia.org/wiki/File:Der_Aa-kerk_Groningen.jpg) | Public domain | - | hoofdafbeelding Wikidata |
 | w53613420 | [File:Kerkharen.jpg](https://commons.wikimedia.org/wiki/File:Kerkharen.jpg) | Public domain | Iijjccoo | Commons-categorie van het gebouw |
 | w285636308 | [File:Sint-Willibrorduskerk (Oude Pekela) 06.JPG](https://commons.wikimedia.org/wiki/File:Sint-Willibrorduskerk_(Oude_Pekela)_06.JPG) | CC0 | Gerardus | Commons-categorie van het gebouw |
@@ -135,6 +136,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w268584179 | [File:Hoogkerk - gereformeerde kerk (rechts).jpg](https://commons.wikimedia.org/wiki/File:Hoogkerk_-_gereformeerde_kerk_(rechts).jpg) | CC BY-SA 3.0 | Hardscarf | hoofdafbeelding Wikidata |
 | w49819388 | [File:Voormalige synagoge in Winschoten 1854.jpg](https://commons.wikimedia.org/wiki/File:Voormalige_synagoge_in_Winschoten_1854.jpg) | CC BY-SA 3.0 nl | HildaMorassi | hoofdafbeelding Wikidata |
 | w47479642 | [File:Molukse kerk in de Wijert noord.jpg](https://commons.wikimedia.org/wiki/File:Molukse_kerk_in_de_Wijert_noord.jpg) | Public domain | JoeyT | hoofdafbeelding Wikidata |
+| w270328588 | [File:Romanogotische kloosterkerk van Ten Boer.jpg](https://commons.wikimedia.org/wiki/File:Romanogotische_kloosterkerk_van_Ten_Boer.jpg) | Public domain | - | afbeelding van het Wikipedia-artikel van het gebouw |
 | w270163862 | [File:Oude Boteringestraat Groningen.jpg](https://commons.wikimedia.org/wiki/File:Oude_Boteringestraat_Groningen.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
 | w50983337 | [File:KerkMiddelstum.jpg](https://commons.wikimedia.org/wiki/File:KerkMiddelstum.jpg) | CC BY-SA 3.0 | Fransvannes | hoofdafbeelding Wikidata |
 | w97631594 | [File:Peper of Geertruitsgasthui4.jpg](https://commons.wikimedia.org/wiki/File:Peper_of_Geertruitsgasthui4.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
@@ -181,6 +183,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w278999992 | [File:De kerk van Opende.jpg](https://commons.wikimedia.org/wiki/File:De_kerk_van_Opende.jpg) | CC BY-SA 3.0 | Uberprutser | hoofdafbeelding Wikidata |
 | w279759242 | [File:Herv kerk grootegast 18773.jpg](https://commons.wikimedia.org/wiki/File:Herv_kerk_grootegast_18773.jpg) | CC BY-SA 3.0 | Cgfwg | hoofdafbeelding Wikidata |
 | w278289493 | [File:Uithuizen Zionskerk.jpg](https://commons.wikimedia.org/wiki/File:Uithuizen_Zionskerk.jpg) | CC BY-SA 4.0 | Tulp8 | hoofdafbeelding Wikidata |
+| w279759128 | [File:Hervormde kerk (Sebaldeburen).JPG](https://commons.wikimedia.org/wiki/File:Hervormde_kerk_(Sebaldeburen).JPG) | CC BY-SA 4.0 | Baykedevries | afbeelding van het Wikipedia-artikel van het gebouw |
 | w50984645 | [File:Gereformeerde kerk.jpg](https://commons.wikimedia.org/wiki/File:Gereformeerde_kerk.jpg) | CC BY-SA 4.0 | Kokkedino | hoofdafbeelding Wikidata |
 | w47469213 | [File:Groningen Guyotplein 2.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Guyotplein_2.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w94774416 | [File:Groningen Oude Boteringestraat 33.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Oude_Boteringestraat_33.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
@@ -215,7 +218,9 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w295910059 | [File:Sappemeer - Noorderstraat 53 - doopsgezinde kerk.jpg](https://commons.wikimedia.org/wiki/File:Sappemeer_-_Noorderstraat_53_-_doopsgezinde_kerk.jpg) | CC BY-SA 4.0 | Hardscarf | hoofdafbeelding Wikidata |
 | w272631607 | [File:20090228 Church Ezinge NL 1.jpg](https://commons.wikimedia.org/wiki/File:20090228_Church_Ezinge_NL_1.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
 | w278861221 | [File:Enumatil, grifformeard-frijmakke tsjerke.jpg](https://commons.wikimedia.org/wiki/File:Enumatil,_grifformeard-frijmakke_tsjerke.jpg) | CC BY-SA 4.0 | RomkeHoekstra | Commons, dichtstbijzijnde buitenopname |
+| w278288850 | [File:Jacobikerk Uithuizen.jpg](https://commons.wikimedia.org/wiki/File:Jacobikerk_Uithuizen.jpg) | Public domain | Gouwenaar | afbeelding van het Wikipedia-artikel van het gebouw |
 | w270480254 | [File:Stolperstein voor Rink Klaver (Bedum).jpg](https://commons.wikimedia.org/wiki/File:Stolperstein_voor_Rink_Klaver_(Bedum).jpg) | CC BY-SA 4.0 | - | Commons, dichtstbijzijnde buitenopname |
+| w270477605 | [File:Bedum Walfriduskerk.jpg](https://commons.wikimedia.org/wiki/File:Bedum_Walfriduskerk.jpg) | Public domain | A3diet | afbeelding van het Wikipedia-artikel van het gebouw |
 | w278155129 | [File:Irene Zandeweer.JPG](https://commons.wikimedia.org/wiki/File:Irene_Zandeweer.JPG) | CC BY-SA 4.0 | Zark90 | hoofdafbeelding Wikidata |
 | w270164737 | [File:Groningen Akerkhof 22.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Akerkhof_22.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w270304856 | [File:Garmerwolde, Dorpsweg 69 - Hervormde Kerk - 2015 -009.JPG](https://commons.wikimedia.org/wiki/File:Garmerwolde,_Dorpsweg_69_-_Hervormde_Kerk_-_2015_-009.JPG) | CC BY-SA 4.0 | Pa3ems | Commons, dichtstbijzijnde buitenopname |
@@ -244,6 +249,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w47350334 | [File:Kerk Niekerk.jpg](https://commons.wikimedia.org/wiki/File:Kerk_Niekerk.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
 | w269062914 | [File:Lindenhoeve - Sander de Jong.jpg](https://commons.wikimedia.org/wiki/File:Lindenhoeve_-_Sander_de_Jong.jpg) | CC BY-SA 3.0 | Spinal83 | hoofdafbeelding Wikidata |
 | w278850965 | [File:20080510 Church Saaksum NL.jpg](https://commons.wikimedia.org/wiki/File:20080510_Church_Saaksum_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
+| w278934511 | [File:0488 Delfzijl.JPG](https://commons.wikimedia.org/wiki/File:0488_Delfzijl.JPG) | CC BY-SA 3.0 | Willemjans | afbeelding van het Wikipedia-artikel van het gebouw |
 | w195008778 | [File:Edens, molenaarswoning in Winschoten.jpg](https://commons.wikimedia.org/wiki/File:Edens,_molenaarswoning_in_Winschoten.jpg) | CC BY-SA 3.0 nl | HildaMorassi | Commons, dichtstbijzijnde buitenopname |
 | w47479013 | [File:20120326 Paterswoldseweg 531 (Kerk van Jezus Christus van de Heiligen der Laatste Dagen) Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20120326_Paterswoldseweg_531_(Kerk_van_Jezus_Christus_van_de_Heiligen_der_Laatste_Dagen)_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
 | w272623374 | [File:Reinghes Stede - winter - voorzijde.jpg](https://commons.wikimedia.org/wiki/File:Reinghes_Stede_-_winter_-_voorzijde.jpg) | CC BY-SA 3.0 | Hardscarf | hoofdafbeelding Wikidata |
@@ -275,6 +281,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w272630205 | [File:Werk-woonhuis.JPG](https://commons.wikimedia.org/wiki/File:Werk-woonhuis.JPG) | CC BY-SA 3.0 nl | Baykedevries | hoofdafbeelding Wikidata |
 | w270480519 | [File:Bedum - RK-rouwkapel.jpg](https://commons.wikimedia.org/wiki/File:Bedum_-_RK-rouwkapel.jpg) | CC BY-SA 3.0 | Hardscarf | hoofdafbeelding Wikidata |
 | w276391797 | [File:Neptunus (links).jpg](https://commons.wikimedia.org/wiki/File:Neptunus_(links).jpg) | CC BY-SA 3.0 nl | Hardscarf | hoofdafbeelding Wikidata |
+| w49882320 | [File:Oosternieland - Nicolaaskerk - exterieur (2).jpg](https://commons.wikimedia.org/wiki/File:Oosternieland_-_Nicolaaskerk_-_exterieur_(2).jpg) | CC BY-SA 4.0 | Hardscarf | afbeelding van het Wikipedia-artikel van het gebouw |
 | w272631866 | [File:Ezinge, Torenstraat.jpg](https://commons.wikimedia.org/wiki/File:Ezinge,_Torenstraat.jpg) | CC BY-SA 3.0 | N. Verdi | hoofdafbeelding Wikidata |
 | w195118960 | [File:Pakhuis en koffiebranderij in Winschoten 1898 - 2.jpg](https://commons.wikimedia.org/wiki/File:Pakhuis_en_koffiebranderij_in_Winschoten_1898_-_2.jpg) | CC BY-SA 3.0 nl | HildaMorassi | hoofdafbeelding Wikidata |
 | w270112732 | [File:Aweg 12 - 18428.jpg](https://commons.wikimedia.org/wiki/File:Aweg_12_-_18428.jpg) | CC BY-SA 3.0 | ZanderZ | hoofdafbeelding Wikidata |
@@ -423,6 +430,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w278624035 | [File:Zijldijk Fivelweg 29 Doopsgezinde kerk.JPG](https://commons.wikimedia.org/wiki/File:Zijldijk_Fivelweg_29_Doopsgezinde_kerk.JPG) | CC BY-SA 3.0 nl | Willemjans | hoofdafbeelding Wikidata |
 | w50983731 | [File:Middelstum - doopsgezinde kerk en pastorie.jpg](https://commons.wikimedia.org/wiki/File:Middelstum_-_doopsgezinde_kerk_en_pastorie.jpg) | CC0 | Hardscarf | hoofdafbeelding Wikidata |
 | w269671328 | [File:20130305 Lodewijkstraat 2 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20130305_Lodewijkstraat_2_Groningen_NL.jpg) | CC BY-SA 4.0 | Wutsje | Commons, dichtstbijzijnde buitenopname |
+| w268450386 | [File:Smitsborg 2018.jpg](https://commons.wikimedia.org/wiki/File:Smitsborg_2018.jpg) | CC BY-SA 4.0 | - | afbeelding van het Wikipedia-artikel van het gebouw |
 | w675437473 | [File:20130718 Oostersingel 65 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20130718_Oostersingel_65_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | Commons, dichtstbijzijnde buitenopname |
 | w270111885 | [File:20140401 Hoendiepskade 21-22 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20140401_Hoendiepskade_21-22_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | Commons, dichtstbijzijnde buitenopname |
 | w270164720 | [File:20100415 Emmaplein 6 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20100415_Emmaplein_6_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
@@ -447,6 +455,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w270164698 | [File:Groningen Vismarkt 56.jpg](https://commons.wikimedia.org/wiki/File:Groningen_Vismarkt_56.jpg) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w276800505 | [File:Glimmen Rijksstraatweg 17.JPG](https://commons.wikimedia.org/wiki/File:Glimmen_Rijksstraatweg_17.JPG) | CC BY-SA 3.0 | Willemjans | hoofdafbeelding Wikidata |
 | w278289304 | [File:Ottoma Uithuizen.jpg](https://commons.wikimedia.org/wiki/File:Ottoma_Uithuizen.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
+| w279695834 | [File:Kerk Harkstede.jpg](https://commons.wikimedia.org/wiki/File:Kerk_Harkstede.jpg) | Public domain | Gouwenaar | afbeelding van het Wikipedia-artikel van het gebouw |
 | w94190533 | [File:De Rollen - Sander de Jong.jpg](https://commons.wikimedia.org/wiki/File:De_Rollen_-_Sander_de_Jong.jpg) | CC BY-SA 3.0 | Spinal83 | hoofdafbeelding Wikidata |
 | w270164547 | [File:20120909 Vismarkt 16 Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20120909_Vismarkt_16_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
 | r3614013 | [File:Ossenmarkt 5 - 18611.jpg](https://commons.wikimedia.org/wiki/File:Ossenmarkt_5_-_18611.jpg) | CC BY-SA 3.0 | ZanderZ | hoofdafbeelding Wikidata |
@@ -504,7 +513,9 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w285641960 | [File:Oude Pekela - Koren- en pelmolen De Onrust 02.JPG](https://commons.wikimedia.org/wiki/File:Oude_Pekela_-_Koren-_en_pelmolen_De_Onrust_02.JPG) | CC BY-SA 4.0 | Dickelbers | Commons, dichtstbijzijnde buitenopname |
 | w270164121 | [File:Oude Ebbingestraat hoek Butjesstraat Groningen.jpg](https://commons.wikimedia.org/wiki/File:Oude_Ebbingestraat_hoek_Butjesstraat_Groningen.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
 | w279348961 | [File:Solwerderstraat48 Appingedam.jpg](https://commons.wikimedia.org/wiki/File:Solwerderstraat48_Appingedam.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
+| w1474773795 | [File:Oosterstraat 11 - Willem Lodewijk Gymnasium.jpg](https://commons.wikimedia.org/wiki/File:Oosterstraat_11_-_Willem_Lodewijk_Gymnasium.jpg) | CC BY-SA 4.0 | Hardscarf | afbeelding van het Wikipedia-artikel van het gebouw |
 | w268554425 | [File:20100616 Fortuna Vinkhuizen Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20100616_Fortuna_Vinkhuizen_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
+| w278151148 | [File:Koren-pelmolen De Grote Geert.jpg](https://commons.wikimedia.org/wiki/File:Koren-pelmolen_De_Grote_Geert.jpg) | CC BY 3.0 | Molenaar01 | afbeelding van het Wikipedia-artikel van het gebouw |
 | w49066843 | [File:Molen Aeolus uit 1846.JPG](https://commons.wikimedia.org/wiki/File:Molen_Aeolus_uit_1846.JPG) | CC BY-SA 3.0 nl | Baykedevries | Commons, dichtstbijzijnde buitenopname |
 | w270328589 | [File:Ten Post Olle Widde.jpg](https://commons.wikimedia.org/wiki/File:Ten_Post_Olle_Widde.jpg) | CC BY-SA 4.0 | Fransvannes | Commons, dichtstbijzijnde buitenopname |
 | w278958771 | [File:Molen de Kievit in Grijpskerk.jpg](https://commons.wikimedia.org/wiki/File:Molen_de_Kievit_in_Grijpskerk.jpg) | CC BY-SA 3.0 | Jan dijkstra | Commons-categorie van het gebouw |
@@ -522,6 +533,8 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w272614934 | [File:Noordbroek Zuiderstraat63.jpg](https://commons.wikimedia.org/wiki/File:Noordbroek_Zuiderstraat63.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
 | w270166808 | [File:20110217 Steentilstraat 2 (vm filiaal De Gruyter) Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20110217_Steentilstraat_2_(vm_filiaal_De_Gruyter)_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
 | w278623139 | [File:Alberdaheerd - voorhuis.jpg](https://commons.wikimedia.org/wiki/File:Alberdaheerd_-_voorhuis.jpg) | CC BY-SA 3.0 | Hardscarf | hoofdafbeelding Wikidata |
+| w278958932 | [File:Westerhorner-Grijpskerk.JPG](https://commons.wikimedia.org/wiki/File:Westerhorner-Grijpskerk.JPG) | CC BY-SA 3.0 | Alex93 | afbeelding van het Wikipedia-artikel van het gebouw |
+| w270303672 | [File:Germania Thesinge.jpg](https://commons.wikimedia.org/wiki/File:Germania_Thesinge.jpg) | Public domain | Gouwenaar | afbeelding van het Wikipedia-artikel van het gebouw |
 | w272614898 | [File:Noordbroek Zuiderstraat10.jpg](https://commons.wikimedia.org/wiki/File:Noordbroek_Zuiderstraat10.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
 | w270145924 | [File:Groningen Noorderbinnensingel 43-49.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Noorderbinnensingel_43-49.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w270111727 | [File:Groningen Westerbinnensingel 48.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Westerbinnensingel_48.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
@@ -532,12 +545,15 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w272614952 | [File:Noordbroek Noorderstraat4.jpg](https://commons.wikimedia.org/wiki/File:Noordbroek_Noorderstraat4.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
 | w286104861 | [File:Bellingwolde boerderij met graanzolder 02 2008 03 23.JPG](https://commons.wikimedia.org/wiki/File:Bellingwolde_boerderij_met_graanzolder_02_2008_03_23.JPG) | CC BY-SA 3.0 | Aquilo | Commons-categorie van het gebouw |
 | w1559386785 | [File:Pastorie Sint-Josephkerk Delfzijl.jpg](https://commons.wikimedia.org/wiki/File:Pastorie_Sint-Josephkerk_Delfzijl.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
+| w286569431 | [File:Refajaziekenhuis Stadskanaal1.jpg](https://commons.wikimedia.org/wiki/File:Refajaziekenhuis_Stadskanaal1.jpg) | CC0 | Gouwenaar | afbeelding van het Wikipedia-artikel van het gebouw |
 | w278913640 | [File:Molen De Fortuin 1.jpg](https://commons.wikimedia.org/wiki/File:Molen_De_Fortuin_1.jpg) | CC BY-SA 3.0 | Dh3201 | hoofdafbeelding Wikidata |
+| w270303666 | [File:20130823 Langelandstermolen Garmerwolde Gn NL.jpg](https://commons.wikimedia.org/wiki/File:20130823_Langelandstermolen_Garmerwolde_Gn_NL.jpg) | CC BY-SA 3.0 | Wutsje | afbeelding van het Wikipedia-artikel van het gebouw |
 | w276392007 | [File:Ulrum - Stationsweg 1.jpg](https://commons.wikimedia.org/wiki/File:Ulrum_-_Stationsweg_1.jpg) | CC BY-SA 3.0 nl | Hardscarf | hoofdafbeelding Wikidata |
 | w270068508 | [File:Stadsschouwburg, Groningen 1276.jpg](https://commons.wikimedia.org/wiki/File:Stadsschouwburg,_Groningen_1276.jpg) | CC BY-SA 4.0 | C messier | hoofdafbeelding Wikidata |
 | w285650058 | [File:RijksmonumentNL-520997-HHindersstraat97-OP.jpg](https://commons.wikimedia.org/wiki/File:RijksmonumentNL-520997-HHindersstraat97-OP.jpg) | CC BY-SA 4.0 | BR212 | hoofdafbeelding Wikidata |
 | w286548870 | [File:Oldambtster boerderij Scheepswerfstraat Stadskanaal.jpg](https://commons.wikimedia.org/wiki/File:Oldambtster_boerderij_Scheepswerfstraat_Stadskanaal.jpg) | Public domain | Gouwenaar | hoofdafbeelding Wikidata |
 | w270164882 | [File:20090628 Sint Walburgstraat 1 Martinikerkhof 26 (Pictura) Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20090628_Sint_Walburgstraat_1_Martinikerkhof_26_(Pictura)_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | Commons, dichtstbijzijnde buitenopname |
+| w1266905365 | [File:20080430 Hoofdstation Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20080430_Hoofdstation_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | afbeelding van het Wikipedia-artikel van het gebouw |
 | w272630718 | [File:Feerwerd - pastorie.jpg](https://commons.wikimedia.org/wiki/File:Feerwerd_-_pastorie.jpg) | CC BY-SA 3.0 | Hardscarf | hoofdafbeelding Wikidata |
 | w278939321 | [File:Abel Tasmanschool Delfzijl.jpg](https://commons.wikimedia.org/wiki/File:Abel_Tasmanschool_Delfzijl.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |
 | w195008797 | [File:Edens, molenaarswoning in Winschoten.jpg](https://commons.wikimedia.org/wiki/File:Edens,_molenaarswoning_in_Winschoten.jpg) | CC BY-SA 3.0 nl | HildaMorassi | Commons-categorie van het gebouw |
@@ -588,6 +604,7 @@ Per gebouw met een fotokleur: de Commons-pagina, de licentie en de handle (gebru
 | w270165115 | [File:Groningen Lopende Diep 10.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Lopende_Diep_10.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w270165247 | [File:20110217 Hoge der A 5 (Libau) Groningen NL.jpg](https://commons.wikimedia.org/wiki/File:20110217_Hoge_der_A_5_(Libau)_Groningen_NL.jpg) | CC BY-SA 3.0 | Wutsje | hoofdafbeelding Wikidata |
 | w278151156 | [File:Koren-pelmolen De Grote Geert.jpg](https://commons.wikimedia.org/wiki/File:Koren-pelmolen_De_Grote_Geert.jpg) | CC BY 3.0 | Molenaar01 | hoofdafbeelding Wikidata |
+| w53778128 | [File:Wedderborg Zuidwest zijde.jpg](https://commons.wikimedia.org/wiki/File:Wedderborg_Zuidwest_zijde.jpg) | CC BY-SA 4.0 | Uberprutser | afbeelding van het Wikipedia-artikel van het gebouw |
 | w270146129 | [File:Groningen Nieuwe Kerkhof 22.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Nieuwe_Kerkhof_22.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w612032396 | [File:Groningen Rode Weeshuistraat 119.JPG](https://commons.wikimedia.org/wiki/File:Groningen_Rode_Weeshuistraat_119.JPG) | CC BY-SA 3.0 nl | CWKramer | hoofdafbeelding Wikidata |
 | w272616332 | [File:Noordbroek Hoofdstraat82.jpg](https://commons.wikimedia.org/wiki/File:Noordbroek_Hoofdstraat82.jpg) | CC0 | Gouwenaar | hoofdafbeelding Wikidata |

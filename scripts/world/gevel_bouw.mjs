@@ -17,6 +17,7 @@ const top = rd(path.join(CACHE, 'top1000.json'), []);
 const foto = rd(path.join(CACHE, 'kleur_foto.json'), {});
 const log = rd(path.join(CACHE, 'bronlog.json'), {});
 const tekst = rd(path.join(CACHE, 'tekst.json'), {});
+for (const f of fs.readdirSync(CACHE)) if (/^tekst_wiki_\d+\.json$/.test(f)) Object.assign(tekst, rd(path.join(CACHE, f), {})); // gevel_fotos.mjs --wiki
 const over = rd('game/data/gevelkleuren_overrides.json', {});
 const alt = rd(path.join(CACHE, 'kleur_alt.json'), {});
 const bevestigd = new Set(over._bevestigd || []);

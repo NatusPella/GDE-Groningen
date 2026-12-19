@@ -136,8 +136,9 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs') && process.ar
   }
   fs.writeFileSync(path.join(CACHE, 'kleur_alt.json'), JSON.stringify(res));
   // contactbladen van de gekozen kandidaat
-  const dir = path.join(CACHE, 'bladen_alt'); fs.mkdirSync(dir, { recursive: true });
-  const ids = sheet.sort((a, b) => res[a].conf - res[b].conf || (a < b ? -1 : 1)), index = [];
+  const VIA = arg('via', ''); // --via=wikipedia: alleen de bladen van die herkomst met betrouwbaarheid >= 2
+  const dir = path.join(CACHE, VIA ? 'bladen_' + VIA : 'bladen_alt'); fs.mkdirSync(dir, { recursive: true });
+  const ids = (VIA ? sheet.filter((id) => res[id].lg.via === VIA && res[id].conf >= 2) : sheet).sort((a, b) => res[a].conf - res[b].conf || (a < b ? -1 : 1)), index = [];
   for (let b = 0; b < Math.ceil(ids.length / 12); b++) {
     const CW = 168, CH = 150, W = CW * 4, Hh = CH * 3, out = new Uint8Array(W * Hh * 3).fill(40);
     for (let k = 0; k < 12; k++) {
