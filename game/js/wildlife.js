@@ -29,6 +29,8 @@ import { urbanWeight } from './provinceworld.js';
 import { inBebouwdeKom } from './worldplaces.js';
 import { recordUnique } from './achievements.js';
 import { hitchlog } from './hitchlog.js';
+import { faunaLaagwaterNu } from './faunagrid.js'; // #1460: zeehonden liggen alleen bij laag water op de plaat
+import { perfOff } from './devflags.js';
 
 // Ambient trailer-parody wildlife: seagulls over the Diepenring,
 // ducks and geese on the canals, pigeon flocks on the squares, the odd
@@ -182,7 +184,7 @@ function spawnWaterLife(map, player, streekId, count, quality, rng) {
         const x = spot.x + (rng() - 0.5) * 4, y = spot.y + (rng() - 0.5) * 4;
         if (!pointInPolygon(x, y, spot.poly.pts)) continue;
         // one in three lies on the shore (close to the water) and crawls back into the water when scared
-        const land = rng() < 0.34 && randomOpenPointNear(map, spot.x, spot.y, 1.5, 5, rng);
+        const land = rng() < 0.34 && (perfOff('fauna') || faunaLaagwaterNu() > 0.5) && randomOpenPointNear(map, spot.x, spot.y, 1.5, 5, rng);
         if (land) out.push({ kind: 'zeehond', x: land[0], y: land[1], angle: Math.atan2(y - land[1], x - land[0]) + Math.PI + (rng() - 0.5), speed: 0, poly: spot.poly, state: 'kant', bobSeed: rng() * Math.PI * 2, wanderTarget: { x, y }, waypointTimer: 0 });
         else out.push({ kind: 'zeehond', x, y, angle: rng() * Math.PI * 2, speed: 0, poly: spot.poly, state: 'rust', bobSeed: rng() * Math.PI * 2, wanderTarget: { x, y }, waypointTimer: 3 + rng() * 6 });
       }

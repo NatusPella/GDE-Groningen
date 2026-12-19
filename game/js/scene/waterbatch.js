@@ -33,6 +33,7 @@ export function createWaterBatcher(scene) {
   const stats = { cells: 0, merged: 0, surfaces: 0, builds: 0 };
 
   function surfaceOf(group, material) {
+    if (group.userData && group.userData.zee) return null; // de zee gaat op en neer met het getij: eigen mesh (tidewater.js)
     const s = group.children[0];
     if (!s || !s.isMesh || s.material !== material || !s.geometry || !s.geometry.index) return null;
     const a = s.geometry.attributes;

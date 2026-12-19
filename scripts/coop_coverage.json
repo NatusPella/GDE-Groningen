@@ -2807,6 +2807,37 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "echte-data-omgeving",
+   "naam": "Echte data: getij, omgevingsgeluid en dieren",
+   "groep": "Wereld",
+   "modules": [
+    "getij",
+    "getij_constanten",
+    "getij_harmonisch",
+    "tidewater",
+    "wadplaten",
+    "wadplaten3d",
+    "faunagrid",
+    "faunainstances3d"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Precies hetzelfde: het getij, de platen, het omgevingsgeluid en de dieren volgen alleen de gedeelde kalenderdag, de klok en een vaste hasj van de plek; elke speler rekent het lokaal uit de databestanden en er gaat geen bericht over het netwerk. Het geluid volgt het eigen oor van elke speler.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: er is geen toestand in een save. Wie later aansluit of de host wordt ziet direct hetzelfde getij en dezelfde dieren.",
+   "test": [
+    "scripts/getij_test.mjs",
+    "scripts/wadplaten_test.mjs",
+    "scripts/faunagrid_test.mjs",
+    "scripts/omgevingsgeluid_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Echte data: getij, omgevingsgeluid en dieren (#1460)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

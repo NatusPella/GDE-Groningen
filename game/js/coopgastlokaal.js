@@ -35,6 +35,7 @@ import { recordStarSafe } from './reputationlive.js';
 import { tryUitkijk } from './inbraakuitkijklive.js'; // #1401: een gast als uitkijk bij een inbraak van een medespeler
 import { gastPraatTerug, updatePraatTerugGast } from './praatteruglive.js'; // golf4-g2: een gast praat en groet lokaal met de voorbijgangers van de host
 import { updateCityDressing } from './citydressing3d.js';
+import { updateFaunaInstances } from './faunainstances3d.js'; // #1460: de echte fauna volgt de gedeelde speeltijd, geen bericht
 import { tryAaien, updateAaien } from './aaien.js';
 import { tryBeppeGardenInteract } from './beppe_garden.js';
 import { tryControle } from './kaartjescontrole.js';
@@ -130,6 +131,7 @@ export function updateGastLokaal(world, dt = 1 / 60) {
   try { if (starsRisen(starWatch, world.wanted)) recordStarSafe(world); } catch (e) { devWarn('coopgastlokaal.naam', e); } // elke nieuwe ster kost deze gast zelf een stukje van zijn naam
   try { updatePraatTerugGast(world, dt); } catch (e) { devWarn('coopgastlokaal.praat', e); }
   try { updateLivingWorld(dt, world); } catch (e) { devWarn('coopgastlokaal.livingworld', e); } // G44: herkend worden naar je eigen verhaal, je eigen radionieuws
+  try { updateFaunaInstances(dt, world); } catch (e) { devWarn('coopgastlokaal.fauna', e); }
   try { updateCityDressing(dt, world); } catch (e) { devWarn('coopgastlokaal.dressing', e); } // G46: de posters, borden en kramen van de stad van de gastheer
   const input = world.input;
   if (world.coopWedstrijd && wedGastTik(world, dt)) return true; // een race tegen de anderen op zijn eigen scherm (#443): de invoer is van de kart
