@@ -33,11 +33,13 @@ function encode({ pos, colors, idx }) {
   Buffer.from(p16.buffer).copy(buf, 0); Buffer.from(ci.buffer).copy(buf, p16.byteLength); Buffer.from(i16.buffer).copy(buf, p16.byteLength + nv + pad);
   return { n: nv, t: idx.length / 3, pal, b: buf.toString('base64') };
 }
+const HAIR_FLAG = 0x1000000;   // in het palet van de basisfiguur: dit punt is haar of wenkbrauw (de pagina kleurt het om)
+export const HAAR_KLEUREN = [['standaard', null], ['zwart', 0x1b1a1a], ['donkerbruin', 0x3b2a1e], ['bruin', 0x5a3a22], ['kastanje', 0x7a3b22], ['blond', 0xc9a45a], ['platinablond', 0xe6dcc0], ['koper', 0xa8481f], ['grijs', 0x8a8a8a], ['wit', 0xe8e8e8], ['blauw', 0x2e5fa8], ['roze', 0xd96aa0], ['groen', 0x3a9a5a], ['paars', 0x7a4aa8]];
 const hexOfLinear = (r, g, b) => new THREE.Color().setRGB(r, g, b).getHex();
-const person = (worn, variant, strip) => {
+const person = (worn, variant, strip, hair) => {
   const ol = C.outfitToLook(worn, {});
   const look = strip ? { ...ol.look, volume: null, detail: null, glasses: false, shades: false, scarf: false, bag: null, acc: null, hat: null, facial: 'none' } : ol.look;
-  const m = M.buildModularFromAppearance({ ...ol, skin: 0xd9a47a, seed: 5, variant, look, ...(strip ? { cap: undefined, noWear: true } : {}) });
+  const m = M.buildModularFromAppearance({ ...ol, skin: 0xd9a47a, seed: 5, variant, look, ...(hair != null ? { hair } : {}), ...(strip ? { cap: undefined, noWear: true } : {}) });
   const rig = m.userData.qRig, lk = m.userData.qLook, face = rig.man.parts.find((q) => q.id === lk.parts.hoofd).face;
   return { m, ol, lk, ctx: M.wearContext(rig, lk, face) };
 };
@@ -57,7 +59,10 @@ export function galerij3dData() {
     for (const variant of ['male', 'female']) {
       const bare = person(worn, variant, true), full = person(worn, variant, false);
       const bg = bare.m.userData.body.geometry, P = bg.attributes.position.array, Cc = bg.attributes.color.array, bc = [];
-      for (let i = 0; i < P.length / 3; i++) bc.push(hexOfLinear(Cc[i * 3], Cc[i * 3 + 1], Cc[i * 3 + 2]));
+      // haar (en wenkbrauwen): de punten die van kleur wisselen als de haarkleur wisselt; die krijgen een vlag in het palet, zodat de pagina ze kan omkleuren (haarkleurkiezer)
+      const alt = person(worn, variant, true, 0x2255aa).m.userData.body.geometry.attributes.color.array, alt2 = person(worn, variant, true, 0xaa5522).m.userData.body.geometry.attributes.color.array;
+      let hairN = 0;
+      for (let i = 0; i < P.length / 3; i++) { const isHair = Math.abs(alt[i * 3] - alt2[i * 3]) + Math.abs(alt[i * 3 + 1] - alt2[i * 3 + 1]) + Math.abs(alt[i * 3 + 2] - alt2[i * 3 + 2]) > 1e-4; if (isHair) hairN++; bc.push(hexOfLinear(Cc[i * 3], Cc[i * 3 + 1], Cc[i * 3 + 2]) | (isHair ? HAIR_FLAG : 0)); }
       const baseKey = put('b' + sha(variant + '|' + bare.lk.parts.hoofd + bare.lk.parts.romp + bare.lk.parts.benen + bare.lk.parts.voeten + '|' + bare.lk.hair + '|' + bare.lk.skin), encode({ pos: P, colors: bc, idx: bg.index.array }));
       const list = [['basis', d.onlyBase ? { ...full.lk.wearParams.basislaag, hide: null } : full.lk.wearParams.basislaag, ''], ...(d.onlyBase ? [] : full.lk.wearParams.kledingvolume.pieces)];
       if (!pcs) pcs = list;
@@ -91,7 +96,7 @@ export function galerij3dData() {
     if (O.detailLook(worn)) entry.stukken.push({ k: pcs.length, naam: 'Patronen en banden (vlakken op het volume)', model: 'detail', soort: 'Vlakken', item: '' });
     outfits.push(entry);
   }
-  memo = { versie: { detail: O.DETAIL_VERSION, volume: V.VOLUME_VERSION }, budget: { menigte: V.VOLUME_BUDGET.near0, dichtbij: V.VOLUME_BUDGET.near1 }, bouw: BODIES, outfits, geos };
+  memo = { versie: { detail: O.DETAIL_VERSION, volume: V.VOLUME_VERSION }, budget: { menigte: V.VOLUME_BUDGET.near0, dichtbij: V.VOLUME_BUDGET.near1 }, bouw: BODIES, haar: HAAR_KLEUREN, outfits, geos };
   return memo;
 }
 
@@ -109,11 +114,12 @@ const PAGE_JS = `import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const $ = (id) => document.getElementById(id);
-const decode = (g) => { const raw = Uint8Array.from(atob(g.b), (c) => c.charCodeAt(0)), nv = g.n, pad = nv % 2, p16 = new Int16Array(raw.buffer, 0, nv * 3), ci = raw.subarray(nv * 6, nv * 6 + nv), i16 = new Uint16Array(raw.buffer, nv * 6 + nv + pad, g.t * 3);
-  const col = new THREE.Color(), pos = new Float32Array(nv * 3), cols = new Float32Array(nv * 3), pal = g.pal.map((h) => new THREE.Color(h));
+const HAIR_FLAG = 0x1000000;
+const decode = (g, hair) => { const raw = Uint8Array.from(atob(g.b), (c) => c.charCodeAt(0)), nv = g.n, pad = nv % 2, p16 = new Int16Array(raw.buffer, 0, nv * 3), ci = raw.subarray(nv * 6, nv * 6 + nv), i16 = new Uint16Array(raw.buffer, nv * 6 + nv + pad, g.t * 3);
+  const col = new THREE.Color(), pos = new Float32Array(nv * 3), cols = new Float32Array(nv * 3), pal = g.pal.map((h) => { if (!(h & HAIR_FLAG)) return new THREE.Color(h); const c0 = new THREE.Color(h & 0xffffff); if (hair == null) return c0; const top = g.pal.filter((x) => x & HAIR_FLAG).map((x) => new THREE.Color(x & 0xffffff)).reduce((m, c) => (c.r + c.g + c.b > m.r + m.g + m.b ? c : m)); const k = (c0.r + c0.g + c0.b) / Math.max(1e-6, top.r + top.g + top.b); return new THREE.Color(hair).multiplyScalar(k); });
   for (let i = 0; i < nv * 3; i++) pos[i] = p16[i] / 1000; for (let i = 0; i < nv; i++) { const c = pal[ci[i]]; cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(i16), 1)); geo.computeVertexNormals(); return geo; };
-const cache = new Map(); const geoOf = (key) => { if (!cache.has(key)) cache.set(key, decode(DATA.geos[key])); return cache.get(key); };
+const cache = new Map(); const geoOf = (key) => { const ck = key[0] === 'b' ? key + '|' + S.hair : key; if (!cache.has(ck)) cache.set(ck, decode(DATA.geos[key], key[0] === 'b' ? S.hair : null)); return cache.get(ck); };
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3037);
 const cam = new THREE.PerspectiveCamera(35, 1, 0.05, 60); const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(0, 0.9, 0); ctl.enableDamping = true;
@@ -121,7 +127,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1)); const sun = new T
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), new THREE.MeshBasicMaterial({ color: 0x353b44 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
 const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
 const group = new THREE.Group(); scene.add(group);
-const S = { outfit: 0, variant: 'male', level: 1, bouw: 0, show: {}, only: 'alles', hid: false };
+const S = { hair: null, outfit: 0, variant: 'male', level: 1, bouw: 0, show: {}, only: 'alles', hid: false };
 const FB = {};   // sleutel -> { v: 'goed'|'aanpassen'|'weg'|'', t: '' }
 const fb = (k) => (FB[k] = FB[k] || { v: '', t: '' });
 const VIEWS = { voor: [4.4, 1.15, 0], achter: [-4.4, 1.15, 0], zij: [0, 1.15, 4.4] };
@@ -151,7 +157,7 @@ function panel() {
 function nav() { let kop = ''; $('nav').innerHTML = DATA.outfits.map((o, i) => { const k = o.groep && o.groep !== kop ? '<h2 class="klein">' + o.groep + '</h2>' : ''; kop = o.groep || kop; return k + '<button data-o="' + i + '" class="' + (i === S.outfit ? 'on' : '') + '">' + o.label + '<span class="v">' + (fb(o.id).v ? fb(o.id).v : '') + '</span></button>'; }).join(''); }
 function bar() {
   const b = (id, t, on) => '<button data-a="' + id + '" class="' + (on ? 'on' : '') + '">' + t + '</button>';
-  $('bar').innerHTML = b('voor', 'Voor') + b('achter', 'Achter') + b('zij', 'Zij') + b('l1', 'Dichtbij', S.level === 1) + b('l0', 'Op afstand', S.level === 0) + b('male', 'Man', S.variant === 'male') + b('female', 'Vrouw', S.variant === 'female')
+  $('bar').innerHTML = '<select data-a="haar" title="Haarkleur (wenkbrauwen volgen)">' + DATA.haar.map((x, i) => '<option value="' + i + '"' + (x[1] === S.hair ? ' selected' : '') + '>Haar: ' + x[0] + '</option>').join('') + '</select>' + b('voor', 'Voor') + b('achter', 'Achter') + b('zij', 'Zij') + b('l1', 'Dichtbij', S.level === 1) + b('l0', 'Op afstand', S.level === 0) + b('male', 'Man', S.variant === 'male') + b('female', 'Vrouw', S.variant === 'female')
     + '<select data-a="bouw">' + DATA.bouw.map((x, i) => '<option value="' + i + '"' + (i === S.bouw ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' + b('alles', 'Alles', S.only === 'alles') + b('kleding', 'Alleen kleding', S.only === 'kleding') + b('lichaam', 'Alleen lichaam', S.only === 'lichaam') + b('hid', 'Verborgen lichaamsdelen tonen (rood)', S.hid);
 }
 document.addEventListener('click', (e) => {
@@ -163,7 +169,7 @@ document.addEventListener('click', (e) => {
   bar(); build();
 });
 document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.t) fb(t.dataset.t).t = t.value; });
-document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.a === 'bouw') { S.bouw = +t.value; build(); } else if (t.dataset && t.dataset.s) { S.show[t.dataset.s] = t.checked; build(); } });
+document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.a === 'haar') { S.hair = DATA.haar[+t.value][1]; build(); } else if (t.dataset && t.dataset.a === 'bouw') { S.bouw = +t.value; build(); } else if (t.dataset && t.dataset.s) { S.show[t.dataset.s] = t.checked; build(); } });
 function tekst() {
   const regels = ['Feedback kledinggalerij (detailversie ' + DATA.versie.detail + ', volume ' + DATA.versie.volume + ')'];
   for (const o of DATA.outfits) {
