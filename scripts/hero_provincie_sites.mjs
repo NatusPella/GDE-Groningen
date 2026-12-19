@@ -1,0 +1,179 @@
+// Hero-landmarks provincie (docs/LANDMARKS-HERO-PROVINCIE.md): de plaatsen en maten van de modellen uit de kaartdata halen.
+//   node scripts/hero_provincie_sites.mjs [--cache=<map met c*.json.gz>] [--bag=<3dbag_province.json.gz>] [--check]
+// Leest de OSM-pakketten van de provincie (data/cache/province, de uitvoer van scripts/world/extract_province.py) en de 3D BAG-
+// hoogtes (data/world/3dbag_province.json.gz, alleen lezen), kiest de gebouwen en installaties van de lijst hieronder (OSM-id),
+// berekent de minimale omhullende rechthoek (landmarkkit.outlineBox), de omtrek in het eigen vlak van het model en de hoogte, en
+// schrijft game/js/landmarks/heroprovincie_sites.js (gegenereerd, niet met de hand aanpassen). Zonder de caches: SKIP (de
+// gegenereerde tabel staat in git, zodat tests en het spel geen kaartdata nodig hebben). --check vergelijkt alleen.
+// Constitution 2: de namen hieronder zijn eigen, verzonnen werktitels (geen echte bedrijven); echte plaatsen mogen.
+import './node3d.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const { outlineBox } = await import('../game/js/landmarkkit.js');
+const { wgsToWorld } = await import('../game/js/rdnew.js');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (k) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : null; };
+const has = (k) => process.argv.includes('--' + k);
+
+const cands = (rel) => [path.join(ROOT, rel), path.join(ROOT, '..', '..', '..', rel), path.join(ROOT, '..', 'integratie-0.74', rel), path.join(ROOT, '..', '..', '..', '.claude', 'worktrees', 'integratie-0.74', rel)];
+const firstDir = (list) => list.find((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
+const firstFile = (list) => list.find((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } });
+const CACHE = arg('cache') || firstDir(cands('data/cache/province'));
+const BAG = arg('bag') || firstFile(cands('data/world/3dbag_province.json.gz'));
+const OUT = path.join(ROOT, 'game/js/landmarks/heroprovincie_sites.js');
+if (!CACHE || !BAG) { console.log('hero_provincie_sites: SKIP (geen data/cache/province of 3dbag_province.json.gz)'); process.exit(0); }
+
+// ---- de lijst: familie van het model, OSM-weg (of een punt voor een schoorsteen), verzonnen werktitel ----------------------------
+// fam: powerhall boilerhouse ccgt tank silo stack tower datacenter hall gemaal hangar visafslag watertower expo
+// h: weglaten = 3D BAG (hoogste punt min maaiveld), een getal = OSM-hoogte of eigen bron (zie docs), 'bag' = forceer 3D BAG
+const LIST = [
+  // Eemshaven: energie
+  { id: 'eemshaven-ketelhuis-oost', fam: 'powerhall', way: 267631975, name: 'Ketelhuis Eemshaven Oost' },
+  { id: 'eemshaven-turbinehal-oost', fam: 'powerhall', way: 267631981, name: 'Turbinehal Eemshaven Oost' },
+  { id: 'eemshaven-schoorsteen-oost', fam: 'stack', pt: [53.4366, 6.8810], h: 110, name: 'Schoorsteen Eemshaven Oost' },
+  { id: 'eemshaven-kolenketel', fam: 'boilerhouse', way: 267631996, name: 'Ketelgebouw Eemshaven Noord' },
+  { id: 'eemshaven-gasunit-1', fam: 'ccgt', way: 259788727, name: 'Gasunit Noordkust 1' },
+  { id: 'eemshaven-gasunit-2', fam: 'ccgt', way: 259788728, name: 'Gasunit Noordkust 2' },
+  { id: 'eemshaven-gasunit-3', fam: 'ccgt', way: 259788729, name: 'Gasunit Noordkust 3' },
+  // Eemshaven: tankpark en datacenters
+  ...[267632002, 267632005, 267632008, 267631998, 267631999, 267632000, 267632001, 267632007, 267632003, 267632004, 267632006]
+    .map((w, i) => ({ id: 'eemshaven-tank-' + (i + 1), fam: 'tank', way: w, name: 'Tank Eemshaven ' + (i + 1) })),
+  { id: 'eemshaven-datacenter-a', fam: 'datacenter', way: 452352451, name: 'Datacenter Eemshaven A' },
+  { id: 'eemshaven-datacenter-b', fam: 'datacenter', way: 881474214, name: 'Datacenter Eemshaven B' },
+  { id: 'eemshaven-datacenter-c', fam: 'datacenter', way: 881474216, name: 'Datacenter Eemshaven C' },
+  { id: 'eemshaven-datacenter-d', fam: 'datacenter', way: 452352450, name: 'Datacenter Eemshaven D' },
+  { id: 'eemshaven-datacenter-e', fam: 'datacenter', way: 452352449, name: 'Datacenter Eemshaven E' },
+  { id: 'eemshaven-opslag-hoog', fam: 'hall', way: 267632412, name: 'Opslaghal Eemshaven' },
+  // Delfzijl: Chemie Park en zeehaven
+  { id: 'delfzijl-procestoren-1', fam: 'tower', way: 278901782, name: 'Proceshal Chemiepark 1' },
+  { id: 'delfzijl-procestoren-2', fam: 'tower', way: 278904906, name: 'Proceshal Chemiepark 2' },
+  { id: 'delfzijl-schoorsteen', fam: 'stack', pt: [53.3094, 6.9870], h: 70, name: 'Schoorsteen Afvalcentrale Delfzijl' },
+  { id: 'delfzijl-fabriekshal', fam: 'hall', way: 278901880, name: 'Fabriekshal Chemiepark' },
+  // Hoogkerk: de voormalige suikerfabriek (silo's en ketelhuis)
+  { id: 'hoogkerk-silo-1', fam: 'silo', way: 268594021, name: 'Suikersilo 1' },
+  { id: 'hoogkerk-silo-2', fam: 'silo', way: 268594022, name: 'Suikersilo 2' },
+  { id: 'hoogkerk-silo-3', fam: 'silo', way: 268598888, name: 'Suikersilo 3' },
+  { id: 'hoogkerk-silo-4', fam: 'silo', way: 268598890, name: 'Suikersilo 4' },
+  { id: 'hoogkerk-fabriekshal', fam: 'hall', way: 268596825, name: 'Fabriekshal Hoogkerk' },
+  // Stad: watertorens en de schoorsteen bij de Oosterhaven
+  { id: 'groningen-watertoren-noord', fam: 'watertower', way: 47469345, name: 'Watertoren Noord' },
+  { id: 'groningen-watertoren-oost', fam: 'watertower', way: 47468805, name: 'Watertoren Oost' },
+  // Kust: Lauwersoog
+  { id: 'lauwersoog-visafslag', fam: 'visafslag', way: 272879932, name: 'Visafslag Lauwersoog' },
+  { id: 'lauwersoog-waddencentrum', fam: 'expo', way: 1164538644, h: 9, est: true, name: 'Waddencentrum Lauwersoog' },
+  // Gemalen
+  { id: 'gemaal-rozema', fam: 'gemaal', way: 278831354, name: 'Gemaal Rozema' },
+  { id: 'gemaal-stad-en-lande', fam: 'gemaal', way: 47459275, name: 'Gemaal Stad en Lande' },
+  { id: 'gemaal-duurswold', fam: 'gemaal', way: 48353805, name: 'Gemaal Duurswold' },
+  { id: 'gemaal-waterwolf', fam: 'gemaal', way: 278879378, name: 'Gemaal De Waterwolf' },
+  // Oostwold: de hangars van het vliegveld
+  { id: 'oostwold-hangar-1', fam: 'hangar', way: 190113940, name: 'Hangar Oostwold 1' },
+  { id: 'oostwold-hangar-2', fam: 'hangar', way: 703279260, name: 'Hangar Oostwold 2' },
+];
+
+// ---- de kaartdata laden -----------------------------------------------------------------------------------------------------
+const need = new Set(LIST.filter((s) => s.way).map((s) => s.way));
+const ways = new Map();
+for (const f of fs.readdirSync(CACHE)) {
+  if (!/^c-?\d+_-?\d+\.json\.gz$/.test(f)) continue;
+  const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(CACHE, f))));
+  for (const e of d.elements) if (e.type === 'way' && need.has(e.id) && e.g && !ways.has(e.id)) ways.set(e.id, e);
+}
+const bag = JSON.parse(zlib.gunzipSync(fs.readFileSync(BAG)));
+const BH = new Map(bag.rows.map((r) => [r[0], r]));
+
+// Douglas-Peucker op een gesloten ring (lokale meters), tot hooguit `max` punten
+function simplify(ring, max = 36) {
+  let tol = 0.9;
+  const dp = (pts, t) => {
+    if (pts.length < 3) return pts;
+    const a = pts[0], b = pts[pts.length - 1];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9;
+    let m = -1, di = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = Math.abs((b[0] - a[0]) * (a[1] - pts[i][1]) - (a[0] - pts[i][0]) * (b[1] - a[1])) / L;
+      if (d > m) { m = d; di = i; }
+    }
+    if (m <= t) return [a, b];
+    return [...dp(pts.slice(0, di + 1), t).slice(0, -1), ...dp(pts.slice(di), t)];
+  };
+  // a closed ring: split at the point farthest from the first, simplify both chains
+  let far = 1, fd = -1;
+  for (let i = 1; i < ring.length; i++) { const d = Math.hypot(ring[i][0] - ring[0][0], ring[i][1] - ring[0][1]); if (d > fd) { fd = d; far = i; } }
+  const c1 = ring.slice(0, far + 1), c2 = ring.slice(far).concat([ring[0]]);
+  let out = ring;
+  for (let i = 0; i < 14; i++) {
+    out = [...dp(c1, tol).slice(0, -1), ...dp(c2, tol).slice(0, -1)];
+    if (out.length <= max) break;
+    tol *= 1.5;
+  }
+  return out;
+}
+const area = (r) => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+
+// a 3D BAG row by position (a way without a ref:bag): the nearest row within 8 m whose footprint area is within 30%
+const nearBag = (x, y, a) => { let best = null, bd = 8; for (const r of bag.rows) { const d = Math.hypot(r[1] - x, r[2] - y); if (d < bd && Math.abs(r[3] - a) / a < 0.3) { bd = d; best = r; } } return best; };
+const sites = [];
+for (const s of LIST) {
+  let ring, tags = {}, bagH = null, bagId = null;
+  if (s.way) {
+    const e = ways.get(s.way);
+    if (!e) { console.log('NIET GEVONDEN: way ' + s.way + ' (' + s.id + ')'); continue; }
+    tags = e.tags || {};
+    ring = e.g.slice(0, e.g[0][0] === e.g[e.g.length - 1][0] && e.g[0][1] === e.g[e.g.length - 1][1] ? -1 : undefined).map(([la, lo]) => wgsToWorld(la, lo));
+    if (tags['ref:bag']) { bagId = Number(tags['ref:bag']); const r = BH.get(bagId); if (r) bagH = Math.round((r[4] - r[6]) * 10) / 10; }
+  } else {
+    const [x, y] = wgsToWorld(s.pt[0], s.pt[1]);
+    const r = s.h * 0.05 + 1.3; // no outline in the data: a circle from the height (the foundation of a stack of that height)
+    ring = Array.from({ length: 24 }, (_, i) => [x + Math.cos((i / 24) * Math.PI * 2) * r, y + Math.sin((i / 24) * Math.PI * 2) * r]);
+  }
+  const o = []; for (const p of ring) o.push(p[0], p[1]);
+  const bx = outlineBox(o);
+  if (s.way && bagH == null) { const r = nearBag(bx.x, bx.y, Math.abs(area(ring))); if (r) { bagH = Math.round((r[4] - r[6]) * 10) / 10; bagId = r[0]; } }
+  const c = Math.cos(bx.angle), sn = Math.sin(bx.angle);
+  let local = ring.map(([px, py]) => { const dx = px - bx.x, dy = py - bx.y; return [dx * c + dy * sn, -dx * sn + dy * c]; });
+  if (area(local) < 0) local.reverse();
+  const poly = simplify(local).map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
+  const oh = parseFloat(tags.height || '');
+  const h = s.h ?? (s.pt ? null : (Number.isFinite(bagH) && bagH > 2 ? bagH : Number.isFinite(oh) ? oh : null));
+  if (h == null) { console.log('GEEN HOOGTE: ' + s.id); continue; }
+  const aPoly = Math.abs(area(local));
+  const circ = Math.PI * Math.pow(Math.sqrt(aPoly / Math.PI), 2);
+  const mr = local.reduce((m, p) => m + Math.hypot(p[0], p[1]), 0) / local.length;
+  const sd = Math.sqrt(local.reduce((m, p) => m + Math.pow(Math.hypot(p[0], p[1]) - mr, 2), 0) / local.length);
+  const round = !s.pt && local.length >= 12 && sd / mr < 0.04 && aPoly / (bx.len * bx.wid) > 0.7 && Math.abs(bx.len - bx.wid) / bx.len < 0.12;
+  void circ;
+  sites.push({
+    id: s.id, fam: s.fam, name: s.name, x: +bx.x.toFixed(2), y: +bx.y.toFixed(2), len: +bx.len.toFixed(1), wid: +bx.wid.toFixed(1), angle: +bx.angle.toFixed(3),
+    h: Math.round(h * 10) / 10, hSrc: s.est ? 'geschat' : s.h != null ? 'opgegeven' : (bagH != null && h === bagH ? '3dbag' : 'osm'), osm: s.way ? 'way/' + s.way : 'punt', bag: bagId,
+    round: !!round || !!s.pt, area: Math.round(aPoly), osmH: Number.isFinite(oh) ? oh : null, poly,
+  });
+}
+
+// modellen: gelijke gebouwen (familie, hoogte, maat binnen 0,4 m) delen een model en dus de geometrie
+const models = [];
+for (const s of sites) {
+  let m = models.find((q) => q.fam === s.fam && Math.abs(q.h - s.h) < 0.6 && Math.abs(q.len - s.len) < 0.4 && Math.abs(q.wid - s.wid) < 0.4 && q.round === s.round && (s.round || q.poly.length === s.poly.length));
+  if (!m) { m = { id: s.fam + '-' + s.id, fam: s.fam, h: s.h, len: s.len, wid: s.wid, round: s.round, poly: s.poly, sites: [] }; models.push(m); }
+  m.sites.push(s.id);
+  s.model = m.id;
+  s.len = m.len; s.wid = m.wid;
+}
+
+const head = `// Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en
+// 3D BAG (CC BY, hoogtes); niet met de hand aanpassen). x, y in kaartmeters, angle de hoek van de lange as, len x wid de minimale
+// omhullende rechthoek van de omtrek, poly de omtrek in het eigen vlak van het model (x langs de lange as), h de hoogte in meters.
+// De namen zijn verzonnen werktitels (geen echte bedrijven); de plaatsen zijn echt.
+`;
+const body = `export const HERO_PROV_MODELS = ${JSON.stringify(models.map(({ id, fam, h, len, wid, round, poly }) => ({ id, fam, h, len, wid, round, poly })), null, 0).replace(/\},\{/g, '},\n{')};\n\nexport const HERO_PROV_SITES = ${JSON.stringify(sites.map(({ poly, ...r }) => r), null, 0).replace(/\},\{/g, '},\n{')};\n`;
+if (has('check')) {
+  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+  console.log(cur === head + body ? 'hero_provincie_sites: tabel klopt' : 'hero_provincie_sites: tabel wijkt af van de kaartdata');
+  process.exit(cur === head + body ? 0 : 1);
+}
+fs.writeFileSync(OUT, head + body);
+console.log(`${sites.length} plaatsen, ${models.length} modellen -> ${path.relative(ROOT, OUT)}`);
+for (const m of models) console.log(m.id.padEnd(34), m.fam.padEnd(10), `${m.len} x ${m.wid} m, h ${m.h}`, m.round ? 'rond' : `omtrek ${m.poly.length} pt`, 'x' + m.sites.length);

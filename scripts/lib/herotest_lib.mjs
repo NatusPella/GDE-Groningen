@@ -142,8 +142,16 @@ export function coplanarPairs(B, { tol = 0.004, minArea = 0.02 } = {}) {
     if (A.n[0] * Bq.n[0] + A.n[1] * Bq.n[1] + A.n[2] * Bq.n[2] < 0.999) return;
     const a = A.bb, b = Bq.bb;
     if (a[0] >= b[2] || b[0] >= a[2] || a[1] >= b[3] || b[1] >= a[3]) return;
-    const ov = polyArea(clip(A.P, Bq.P));
+    const poly = clip(A.P, Bq.P);
+    const ov = polyArea(poly);
     if (ov > minArea) {
+      // two planes with slightly different normals (a wall that is a degree off an axis against an axis-aligned part) count as one
+      // plane by their offsets alone; the real gap at the overlap is measured at its centre
+      let cu = 0, cv = 0; for (const q of poly) { cu += q[0]; cv += q[1]; } cu /= poly.length; cv /= poly.length;
+      const ax = A.ax, [i1, i2] = ax === 0 ? [1, 2] : ax === 1 ? [0, 2] : [0, 1];
+      const pt = [0, 0, 0]; pt[i1] = cu; pt[i2] = cv;
+      pt[ax] = (A.d - A.n[i1] * cu - A.n[i2] * cv) / A.n[ax];
+      if (Math.abs(Bq.n[0] * pt[0] + Bq.n[1] * pt[1] + Bq.n[2] * pt[2] - Bq.d) > tol * 2) return;
       // the spot: the centre of the first triangle's centroid, a hair in front
       const c = [(A.a[0] + A.b[0] + A.c[0]) / 3 + A.n[0] * 0.01, (A.a[1] + A.b[1] + A.c[1]) / 3 + A.n[1] * 0.01, (A.a[2] + A.b[2] + A.c[2]) / 3 + A.n[2] * 0.01];
       if (hidden(c)) return;

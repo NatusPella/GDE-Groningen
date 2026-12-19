@@ -213,6 +213,7 @@ import { leadFor, modeOf } from './tileready.js'; // #1354: wat staat er per niv
 import { programsPending } from './programwarm.js';
 import { queueNear } from './benchsettle.js';
 import { updateOmmelandLandmarks } from './ommelandlandmarks.js';
+import { updateHeroProvincie } from './landmarks/heroprovincie_layer3d.js';
 import { setCountryNight, setCountryFacadeLevel } from './countrybuilding.js';
 import { edgeDistance, setCountryBounds } from './countryfield.js';
 import { propRayHit, CAM_PROP_PAD } from './camprops.js'; // camera trekt in voor bomen en vaste props
@@ -3066,7 +3067,7 @@ export function update3D(dt, world) {
     (x, y, m) => !buildingAt(world.map, x, y, m) && !isInWater(world.map, x, y));
   if (!world.cinemaLean) updateWerf3D(scene, world.werf, (x, y) => (world.map.spawnZ ? world.map.spawnZ(x, y) : 0));
   if (!world.cinemaLean) updateCountryside(dt, world, scene, cam, viewDist);
-  updateOmmelandLandmarks(world, scene, focus, setBuildingHidden);
+  updateOmmelandLandmarks(world, scene, focus, setBuildingHidden); updateHeroProvincie(world, scene, focus, setBuildingHidden);
   probe.mark('3d:rail+country');
 
   if (!world.cinemaLean) syncParkedLayer(scene, sleepingParkedCars(world), buildVehicleActor, focus, DRAW_DIST);
