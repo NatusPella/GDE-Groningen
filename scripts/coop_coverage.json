@@ -2782,6 +2782,29 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "voertuigglas",
+   "naam": "Voertuigruiten en het interieur van buiten (#1460)",
+   "groep": "Uiterlijk",
+   "modules": [
+    "voertuigglas",
+    "voertuigbekleding"
+   ],
+   "eigenaar": "lokaal",
+   "gast": "Beeld, door elke client zelf afgeleid uit wat er al over het net gaat: het voertuigtype (model.name, isAmbulance) bepaalt de glasvariant (voertuigglas.js), de voertuig-id de bekleding en de rommel (voertuigbekleding.js, FNV-hash), de daglichtfactor de dekking. Geen nieuw bericht: een gast ziet bij een voertuig van een andere speler dezelfde ruiten, dezelfde stoelkleur en dezelfde tas als de host.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: alles is een deterministische functie van id, type en het uur van de dag. Wie later aansluit of na een hostwissel een voertuig opnieuw bouwt, krijgt hetzelfde glas en dezelfde bekleding.",
+   "test": [
+    "scripts/voertuig_ruiten_test.mjs",
+    "scripts/voertuig_interieur_buiten_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Voertuigruiten en interieur van buiten (#1460)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

@@ -38,6 +38,7 @@ import { attachPlates } from './kenteken3d.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel, buildBietenrooierGeo, bietenrooierWheels } from './vehicle_farm.js';
 import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
+import { GLAS_VARIANTEN, DAMAGED_GLASS_MAX_OPACITY, glasDekking, glasVariant } from './voertuigglas.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
 
 // Low-poly vehicles. Group origin = vehicle centre at ground level (y=0),
@@ -57,7 +58,7 @@ const WRECKED_COLOR = 0x1f1d1b;
 const G_BODY = 0, G_GLASS = 1, G_LAMP = 2;
 const TRIM = 0x1f2022;
 const CHROME = 0xb9bcbf;
-const GLASS = 0x2b3740;
+const GLASS = 0x6c8797; // #1460: lichter blauwgrijs glas (was 0x2b3740); de dekking staat in voertuigglas.js
 const HEADLAMP = 0xf2efe4;
 const REVERSE_LENS = VAN.REVERSE_LENS;
 const TAIL = 0xa3211b;
@@ -136,19 +137,18 @@ function toHex(c, fallback) {
 // terwijl de ruiten er wel in zaten (zelfde mesh als de sedan, 28 glasdriehoeken). Iets dichter glas
 // leest als glas en laat het interieur nog steeds zien (#442). De hemelweerkaatsing gaat mee omlaag:
 // met een lage ruwheid werd de ruit bij een schuine blik op de lucht een witte plaat.
-const GLASS_OPACITY = 0.62;
-const GLASS_ROUGHNESS = 0.55;
+const GLASS_OPACITY = GLAS_VARIANTEN.standaard.dag; // #1460: 0,30 overdag (was 0,62), zie voertuigglas.js
+const GLASS_ROUGHNESS = 0.5;
 // #1536: een ruit die barst wordt dichter, maar nooit ondoorzichtig: de bovengrens houdt passagiers en bestuurder zichtbaar
-export const DAMAGED_GLASS_MAX_OPACITY = 0.82;
+export { DAMAGED_GLASS_MAX_OPACITY };
 export function damagedGlassOpacity(k) {
-  const t = Number.isFinite(k) ? Math.max(0, Math.min(1, k)) : 0;
-  return Math.min(DAMAGED_GLASS_MAX_OPACITY, GLASS_OPACITY + t * 0.4);
+  return glasDekking('standaard', 1, k);
 }
 export function vehicleMaterials(wrecked = false) {
   return [
     vcMaterial(wrecked ? { roughness: 0.95, metalness: 0.05 } : { roughness: 0.5, metalness: 0.1 }),
     // een wrak: donker glas; cabin3d.js zet het open (doorzichtig, wrakGlasOrigineel) zodra de wrakcabine bestaat (#1536)
-    wrecked ? vcMaterial({ roughness: 0.9, metalness: 0, color: 0x3a3a3a }) : vcMaterial({ roughness: GLASS_ROUGHNESS, metalness: 0, envMapIntensity: 0.12, transparent: true, opacity: GLASS_OPACITY, depthWrite: false }),
+    wrecked ? vcMaterial({ roughness: 0.9, metalness: 0, color: 0x3a3a3a }) : vcMaterial({ roughness: GLASS_ROUGHNESS, metalness: 0, envMapIntensity: 0.3, transparent: true, opacity: GLASS_OPACITY, depthWrite: false }),
     new THREE.MeshBasicMaterial({ vertexColors: true, color: wrecked ? 0x202020 : 0xffffff }),
   ];
 }
@@ -4354,11 +4354,25 @@ function buildVehicleMeshFor(v) {
 // drops the mesh (parent null) and are pruned by pruneVehicleMeshes().
 const meshRegistry = new Map();
 
+// #1460: de glasvariant van dit voertuig (voertuigglas.js: standaard, getint, donker) op het glasmateriaal van de romp; het glas blijft per voertuig een
+// eigen materiaal (schade en wrak zetten het om), maar met dezelfde waarden per variant.
+function zetGlasVariant(group, v) {
+  const b = group.userData.body || group.userData.deurBody;
+  const m = b && Array.isArray(b.material) ? b.material[1] : null;
+  if (!m || !m.transparent) return;
+  const variant = glasVariant(v);
+  m.userData.glasVariant = variant;
+  m.userData.glasStap = 1;
+  m.color.setHex(GLAS_VARIANTEN[variant].tint);
+  m.opacity = glasDekking(variant, 1, 0);
+}
+
 export function buildVehicleMesh(v) {
   const group = buildVehicleMeshFor(v);
   zetStuurwielen(group, v);
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
   group.userData.vehicleId = v.id;
+  zetGlasVariant(group, v);
   group.userData.builtAt = performance.now();
   if (kentekenOpAuto(v)) attachPlates(group, { id: v.id, len: v.model.len }); // #1694: een kenteken met tekens in plaats van een gele balk
   meshRegistry.set(v.id, group);
@@ -4596,12 +4610,13 @@ function syncDamageMaterials(mesh, v) {
   const mats = mesh.userData.body && mesh.userData.body.material;
   if (!Array.isArray(mats)) return;
   const k = Math.min(1, v.damage.glass);
-  mats[1].color.setScalar(1 - k * 0.3);
+  mats[1].color.setHex(GLAS_VARIANTEN[mats[1].userData.glasVariant || 'standaard'].tint).multiplyScalar(1 - k * 0.3);
   mats[1].roughness = GLASS_ROUGHNESS + k * 0.4;
   // crazed glass is harder to see through, but never opaque (#1536): the opacity is capped and the glass stays transparent
   mats[1].transparent = true;
   mats[1].depthWrite = false;
-  mats[1].opacity = damagedGlassOpacity(k);
+  mats[1].userData.glasSchade = Math.round(k * 20) / 20;
+  mats[1].opacity = glasDekking(mats[1].userData.glasVariant || 'standaard', mats[1].userData.glasStap ?? 1, k);
   mats[0].roughness = 0.5 + Math.min(1, v.damage.total / 3) * 0.25;
 }
 

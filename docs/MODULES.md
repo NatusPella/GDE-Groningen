@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2491 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2493 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -261,7 +261,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busvoorval.js | 31 | Voorvallen in de bus (#1631, mensen in het OV): af en toe gebeurt er bij een halte iets kleins in de bus, zodat de lijn leeft. |
 | busy.js | 64 | The one "is the player busy" gate. |
 | buurtgroet.js | 43 | #1679 (vervolg van #1642): de straat kent je naam. |
-| cabin3d.js | 390 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
+| cabin3d.js | 431 | De cabine van een auto, bestelbus, vrachtwagen, trekker, helikopter, vliegtuig of machine van buiten gezien (#389, #442, #833, #847): vloer, binnenwanden, st... |
 | calendar.js | 283 | The game's calendar: one Groningen summer, 2026 (docs/verhaal/KALENDER.md). |
 | calendarday.js | 162 | Today in the game (calendar.js has the calendar itself): world.calendar = { day, seen }. |
 | camerahouder.js | 28 | Eén houder per camerastand (P28, robuustheidsaudit B3): wie world.cameraOverride zet, noemt zich (bron) en laat alleen los wat hij zelf zette. |
@@ -306,7 +306,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | careertour.js | 62 | De carrière-tour (verhaalkern 21-11): Tammo en Tessa proberen allerlei loopbanen om een plekje in de wereld te vinden. |
 | carillon.js | 167 | Carillon in de Martinitoren: at the foot of the tower on the Grote Markt the carillonneur lets you play the bells. |
 | carillonrules.js | 113 | Carillon in de Martinitoren: the rules of the bell-playing minigame (pure, no DOM, no THREE, no audio; node-tested in scripts/carillon_test.mjs). |
-| carinterior.js | 300 | Low-poly car interior for the first-person camera (#833) and the "Binnenin" film camera (V): dashboard, steering wheel, instrument pod, two front seats, a re... |
+| carinterior.js | 302 | Low-poly car interior for the first-person camera (#833) and the "Binnenin" film camera (V): dashboard, steering wheel, instrument pod, two front seats, a re... |
 | carinteriorlayout.js | 318 | Layout of the car interior (dashboard, wheel, seats) in vehicle-local metres: +x forward, +z right, y up from the ground. |
 | carjackvictim.js | 139 | Autodiefstal (#49): wat de bestuurder doet nadat hij uit zijn auto is gehaald. |
 | carrieresfeer.js | 243 | Sfeer per loopbaan (#492): elk vak krijgt een eigen kleurvlak, motief en icoon in de loopbaan-UI, zodat een boerderij anders voelt dan een perron of een piste. |
@@ -1234,7 +1234,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 3013 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
 | models3d_spullen.js | 395 | Kleine procedurele modellen voor de Spullen-viewer (#1086), voor alles wat shopmodels3d.js (eten, meubels, onderdelen) en models3d_people.js (wapens, persone... |
-| models3d_vehicles.js | 4732 | Low-poly vehicles. |
+| models3d_vehicles.js | 4747 | Low-poly vehicles. |
 | models3d_weapons.js | 535 | De wapenmodellen van het spel (21-11, Spullen-wensen): één bron voor de hand van het figuur (setHeldWeapon), de eerste-persoonhanden (firstpersonhands.js), d... |
 | modularlooks.js | 122 | Van een bestaande look (buildPersonMesh-opties: shirt, skin, hair, variant, pants, shoes, hairStyle, look.top/bottom/shoeType/hat, character) naar een modula... |
 | modularpeople.js | 1913 | Modulaire mensen op basis van Quaternius (ADR 0050, CC0; fase 1 = voorbijgangers achter ?mensen=q). |
@@ -1404,7 +1404,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | parcelfield3d.js | 373 | De tekenlaag van het veld- en dierendecor (parcelfield.js, #1438 golf 2): sloten, hekken, palen met draad, schuilhutten, silo's, kapschuren, hooibergen, wind... |
 | parcelindex.js | 153 | Perceel- en pandindex voor Bezit (epic #1095, #1096): leest bezit-percelen.json en bezit-panden.json (gebouwd door scripts/world/bezit_index.mjs bij het bouw... |
 | parceloutline.js | 116 | De randen van je percelen op de minikaart en de grote kaart (percelen-29-11, melding eigenaar: "Op de mini-map zie je de randen van je percelen niet"). |
-| parked3d.js | 293 | Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static meshes: every 64 m chunk bakes its cars into one geometry per material (a few draw ... |
+| parked3d.js | 302 | Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static meshes: every 64 m chunk bakes its cars into one geometry per material (a few draw ... |
 | parkedcars.js | 538 | Kerbside parking along residential streets: half a car length up on the stoep, clear of the traffic lane. |
 | parkedfade.js | 47 | Zachte intrede van geparkeerde auto's (#1423). |
 | parkedprebuild.js | 39 | Geparkeerde auto's voorbouwen in idle-tijd (#1534). |
@@ -2307,6 +2307,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vliegschoolrules.js | 668 | Vliegschool (#397): de lessen, de banen en het oordeel, puur: geen DOM, geen THREE, geen wereld. |
 | vluchtroute.js | 33 | De straat reageert op gevaar (#1627, bevindingen 3 en 20): een voetganger die schrikt vlucht langs de stoep, niet over het asfalt onder het verkeer door, en ... |
 | voertuigbediening.js | 277 | De bediening van voertuigen die je ziet en voelt (#442): een stuur dat meedraait op fiets, step en brommer, de ploeg en de aftakas van de trekker (T en G; de... |
+| voertuigbekleding.js | 35 | De bekleding en wat er rondslingert in een voertuig, deterministisch per voertuig (#1460). |
+| voertuigglas.js | 59 | De ruiten van voertuigen (#1460, eigenaar 19-12: "de ramen van auto's zijn niet doorzichtig, dus je kunt niet naar binnen kijken"). |
 | voertuigwissel.js | 31 | LT + Y (besluit 14, 13-12): snel van voertuig wisselen. |
 | voetbal.js | 1139 | - |
 | voetbalagenda.js | 40 | De agenda van de voetbalcarrière in speldagen (#1108, ADR 0042): puur, geen DOM (scripts/voetbal_agenda_test.mjs). |

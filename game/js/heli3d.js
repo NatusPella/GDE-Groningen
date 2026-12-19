@@ -104,7 +104,7 @@ export function buildHeliMesh(v) {
   const paint = hexOf(v.model && v.model.color, 0xc23b2e);
   const mats = [
     vcMaterial(wrecked ? { roughness: 0.95, metalness: 0.05 } : { roughness: 0.45, metalness: 0.12 }),
-    wrecked ? vcMaterial({ roughness: 0.9, color: 0x3a3a3a }) : vcMaterial({ roughness: 0.25, envMapIntensity: 0.35, transparent: true, opacity: 0.45, depthWrite: false }),
+    wrecked ? vcMaterial({ roughness: 0.9, color: 0x3a3a3a }) : vcMaterial({ roughness: 0.25, envMapIntensity: 0.35, transparent: true, opacity: 0.32, depthWrite: false }),
     new THREE.MeshBasicMaterial({ vertexColors: true, color: wrecked ? 0x202020 : 0xffffff }),
   ];
   const group = new THREE.Group();

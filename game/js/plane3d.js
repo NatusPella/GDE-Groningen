@@ -71,7 +71,7 @@ export function buildPlaneMesh(v) {
   // #851: the canopy looked like an opaque dark block; lighter glass with less opacity reads as glass.
   const glass = wrecked
     ? new THREE.MeshLambertMaterial({ color: 0x1c1d20 })
-    : new THREE.MeshLambertMaterial({ color: 0x9fbed2, transparent: true, opacity: 0.42, depthWrite: false });
+    : new THREE.MeshLambertMaterial({ color: 0x9fbed2, transparent: true, opacity: 0.32, depthWrite: false });
   const dark = new THREE.MeshLambertMaterial({ color: 0x1c1d20 });
   const g = new THREE.Group();
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {

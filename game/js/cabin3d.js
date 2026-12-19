@@ -20,6 +20,8 @@ import { vehicleSeat } from './seating3d.js';
 import { carBodyFit } from './models3d_vehicles.js';
 import { hasCarInterior, interiorLayout, interiorKlasse, klasseStijl, wrakStijl, innerShell } from './carinteriorlayout.js';
 import { isCockpitKlasse } from './cockpitlayout.js';
+import { zetGlasDaglicht } from './voertuigglas.js';
+import { bekledingVoor, bekledingKleur, wilBekleding } from './voertuigbekleding.js';
 
 // Afstandstrap (#833): Chebyshev-afstand tot de speler (max |dx|, |dy|), de maat die syncCabins al gebruikte.
 // 0 = dichtbij (vol interieur), 1 = midden, 2 = ver, -1 = voorbij de verste. Puur, zodat scripts/cabin_test.mjs
@@ -27,7 +29,7 @@ import { isCockpitKlasse } from './cockpitlayout.js';
 export const CABIN_LOD_R = [14, 38, 64];   // m: tot 14 lod 0, tot 38 lod 1, tot 64 lod 2; verder weg niets
 const CABIN_BUILD_BUDGET = 3;              // nieuwe geometrieën per syncCabins-aanroep (#833): geen hapering
 export const CABIN_R = CABIN_LOD_R[2];     // oude naam: de verste afstand waarop een cabine nog te zien is
-const FLOOR = 0x23262b, WALL = 0x383d44, LINING = 0x4a4f58, DARK = 0x23262b, GREY = 0x3a3f46, SEAT = 0x4a4f58, TRIM = 0x6a707a;
+const FLOOR = 0x2c3036, WALL = 0x464c54, LINING = 0x5a606a, DARK = 0x23262b, GREY = 0x3a3f46, SEAT = 0x4a4f58, TRIM = 0x6a707a;
 const WRECK_GLASS_OPACITY = 0.14;          // het glas van een wrak is gebarsten/weggeslagen: je kijkt erdoor naar binnen
 const geoCache = new Map();
 let material = null;
@@ -42,7 +44,7 @@ export function cabinLodAt(afstand) {
 
 function cabinMaterial() {
   if (!material) {
-    material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide, emissive: 0x20232a });
+    material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide, emissive: 0x2a2e36 });
     material.userData.shared = true;
   }
   return material;
@@ -72,6 +74,16 @@ export const CABINE_FLANK_RUIMTE = 0.26;
 // Boven de raamlijn buigt het dak snel naar binnen: dakhemel en stijlen staken als donkere rand boven het dak uit (hatch en suv, #1349).
 export const CABINE_DAK_RUIMTE = 0.45;
 export const CABINE_DAK_HOOGTE = 0.2;    // m onder het hoogste punt van het dak (romp.roof): de voorkant van het dak loopt schuin af
+// Wat er rondslingert (#1460), deterministisch per voertuig (voertuigbekleding.js): een tas op de bijrijdersstoel, een jas over de achterbank, een kratje
+// op de achterbank. Zonder achterbank (bestelbus, vrachtwagen) wordt het altijd de tas. Een paar dozen: hooguit 36 driehoeken, alleen op niveau 0.
+function rommelBox(B, rommel, L, sy, floorY) {
+  const pass = L.seats[L.seats.length - 1];
+  const r = rommel > 1 && !L.rear ? 1 : rommel;
+  if (r === 1 && L.seats.length > 1) B.box(pass.x + 0.02, sy + 0.1, pass.z, 0.26, 0.2, 0.36, 0x8a6a42);
+  else if (r === 2) B.box(L.rear.x - 0.2, L.rear.y + 0.12, 0.0, 0.1, 0.4, Math.min(1.0, L.rear.w * 0.6), 0x55704f, 0, 0, 0, 0.12);
+  else if (r === 3) B.box(L.rear.x + 0.02, L.rear.y + 0.07, 0.3, 0.34, 0.24, 0.42, 0xc08a2e);
+}
+
 export function buildCabinGeometry(seat, len, wid, klasse, romp = null, lod = 0, opts = null) {
   const g = bouwCabineRuw(seat, len, wid, klasse, romp, lod, opts);
   if (romp && !isCockpitKlasse(klasse) && g && g.attributes && g.attributes.position) {
@@ -87,7 +99,8 @@ function bouwCabineRuw(seat, len, wid, klasse, romp = null, lod = 0, opts = null
   const naam = (opts && opts.naam) || '';
   const cockpit = isCockpitKlasse(klasse);
   const L = interiorLayout(seat, len, wid, cockpit ? null : romp, klasse, naam);
-  const K = klasseStijl(klasse, L, seat);
+  const bk = opts && opts.bekleding;
+  const K = klasseStijl(klasse, L, seat, bk ? bekledingKleur(bk.stijl) : null);
   if (K.rear !== undefined) L.rear = K.rear;
   const B = new GeoBuilder(1);
   const S = innerShell(seat, len, wid, L, cockpit ? null : romp);
@@ -162,6 +175,7 @@ function bouwCabineRuw(seat, len, wid, klasse, romp = null, lod = 0, opts = null
   }
   const c = L.console;
   B.box(c.x + sh, c.y, c.z, c.d, c.h, c.w, DARK);
+  if (bk && bk.rommel) rommelBox(B, bk.rommel, L, sy, floorY);
   for (const e of K.extras) B.box(e.at[0] + (e.at[0] > seat.x + 0.2 ? sh : 0), e.at[1], e.at[2], e.b[0], e.b[1], e.b[2], e.color);
   // dakhemel, A-stijlen en de binnenspiegel: de binnenkant van een gewone personenauto leest ook van
   // buiten door de voorruit (#442). Alleen met een romp (auto's) of een eigen binnenhuid (cockpits, #847).
@@ -255,11 +269,12 @@ function geometryFor(v, lod, allowBuild) {
   // komen uit een ondiepe kopie zonder wrecked (#847)
   const romp = cockpit ? null : (v.wrecked ? carBodyFit({ ...v, wrecked: false }) : carBodyFit(v));
   const naam = naamVan(v);
+  const bk = !v.wrecked && wilBekleding(klasse) ? bekledingVoor(v.id) : null; // #1460: bekleding en rommel per voertuig, gedeeld per variant
   const key = [klasse, naam, v.model.len, v.model.wid, seat.x.toFixed(2), seat.y.toFixed(2), seat.z.toFixed(2),
-    romp ? [romp.belt, romp.roof, romp.xA, romp.xB].map((n) => n.toFixed(2)).join(',') : '', lod, v.wrecked ? 'w' : ''].join('|');
+    romp ? [romp.belt, romp.roof, romp.xA, romp.xB].map((n) => n.toFixed(2)).join(',') : '', lod, v.wrecked ? 'w' : '', bk && lod < 2 ? `b${bk.stijl}${lod === 0 ? 'r' + bk.rommel : ''}` : ''].join('|'); // ver (niveau 2) is alleen donker blok: geen bekleding in de sleutel
   let g = geoCache.get(key);
   if (!g && allowBuild) {
-    const opts = { naam };
+    const opts = { naam, bekleding: bk };
     g = markShared(v.wrecked
       ? buildWreckCabinGeometry(seat, v.model.len, v.model.wid, klasse, romp, lod, opts)
       : buildCabinGeometry(seat, v.model.len, v.model.wid, klasse, romp, lod, opts));
@@ -329,17 +344,42 @@ function setWreckGlass(mesh, aan) {
       m.opacity = o.opacity;
       m.depthWrite = o.depthWrite;
       delete m.userData.wrakGlasOrigineel;
+      delete m.userData.glasStap;     // het glas volgt weer de dag (syncGlas)
       m.needsUpdate = true;
     }
   }
 }
+
+// #1460: het glas wordt 's nachts dichter (voertuigglas.js): alleen voor voertuigen binnen bereik, en alleen als de daglichtstap of de schade
+// wijzigt (geen werk per frame). Ook de lichtere LOD-niveaus (lod1) krijgen dezelfde dekking. Een wrak houdt zijn open glas.
+function syncGlas(mesh, v, daylight) {
+  const ud = mesh.userData;
+  if (ud.wrakGlas) return;
+  const rb = ud.body || ud.deurBody;
+  const mats = rb && rb.material;
+  const m = Array.isArray(mats) ? mats[1] : null;
+  if (!m || !m.userData || !m.userData.glasVariant) return;
+  const schade = v.damage && Number.isFinite(v.damage.glass) ? Math.min(1, v.damage.glass) : 0;
+  if (!zetGlasDaglicht(m, daylight, schade)) return;
+  const l1 = ud.lods && ud.lods.m1 && ud.lods.m1.material;
+  const g1 = Array.isArray(l1) ? l1[1] : null;
+  if (g1) g1.opacity = m.opacity;
+}
+
+// #1460: de cabine voor een geparkeerde auto (parked3d.js bakt hem in het blok van de straat): niveau 1 (stoelen, console, dashboard, bekleding per
+// voertuig, zonder rommel), een paar honderd driehoeken minder dan het eenvoudige interieur in de romp. null voor wie geen gewone cabine wil.
+export function parkedCabinGeometry(v) {
+  if (!wantsNormalCabin(v)) return null;
+  return geometryFor(v, 1, true);
+}
+export const cabinSharedMaterial = () => cabinMaterial();
 
 // Eén keer per frame: voertuigen binnen CABIN_LOD_R[2] krijgen hun cabine (eerst gebouwd, daarna alleen
 // zichtbaar of op het juiste detailniveau). meshes: scene3d vehicleMeshes (id -> mesh). Per aanroep worden
 // hooguit CABIN_BUILD_BUDGET nieuwe geometrieën gebouwd, zodat een rij geparkeerde auto's geen hapering
 // geeft; wie nog niet gebouwd is blijft die ene frame verborgen (#833). Een wrak wisselt naar zijn eigen
 // wrakgeometrie en houdt de normale cabine verborgen (#847).
-export function syncCabins(world, meshes, px, py) {
+export function syncCabins(world, meshes, px, py, daylight = 1) {
   let budget = CABIN_BUILD_BUDGET;
   for (const v of world.vehicles) {
     const mesh = meshes.get(v.id);
@@ -348,6 +388,7 @@ export function syncCabins(world, meshes, px, py) {
     // eerst de afstand (Chebyshev, zonder Math.hypot; Math.max maakt een NaN-positie meteen onzichtbaar)
     const dx = Math.abs(v.x - px), dy = Math.abs(v.y - py);
     const lod = cabinLodAt(Math.max(dx, dy));
+    if (lod >= 0) syncGlas(mesh, v, daylight);
     const wanted = wantsCabin(v);
     if (lod < 0 || !wanted) {
       if (cab) cab.visible = false;

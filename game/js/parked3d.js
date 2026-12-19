@@ -4,6 +4,8 @@ import { lookCode } from './vehiclelook.js';
 import { perfOff } from './devflags.js';
 import { bornTime, patchParkedFade, PARKED_ALWAYS } from './parkedfade.js'; // #1423: auto's dithert in
 import { parkedSyncNeeded } from './parkedsyncguard.js'; // #1590: idle-guard
+import { parkedCabinGeometry, cabinSharedMaterial, wantsNormalCabin } from './cabin3d.js'; // #1460: de cabine van een geparkeerde auto
+import { zetGlasDaglicht } from './voertuigglas.js'; // #1460: het glas van de geparkeerde auto's wordt 's nachts dichter
 
 // Sleeping parked cars (parkedcars.js) drawn as a handful of merged, static
 // meshes: every 64 m chunk bakes its cars into one geometry per material
@@ -25,13 +27,14 @@ let root = null;
 // Vehicle meshes get their own (identical) material instances; the bake
 // folds equivalent ones together so a chunk is ~3 draw calls, not 3 per car.
 const canon = new Map();
+const glasCanon = []; // de gedeelde glasmaterialen (een per variant en dekking), voor de dag-nachtwissel
 const fadeNow = { value: 0 }; // uParkedNow (s): de klok van de intrede
 let fadeSince = -1; // s van de eerste synchronisatie
 function canonical(m) {
   const key = [m.type, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.roughness, m.metalness,
     m.vertexColors, m.map ? m.map.uuid : '', m.transparent, m.opacity, m.side].join('|');
   let c = canon.get(key);
-  if (!c) { c = m.clone(); patchParkedFade(c, fadeNow); canon.set(key, c); } // een eigen kopie: de dither mag de levende voertuigen niet raken
+  if (!c) { c = m.clone(); patchParkedFade(c, fadeNow); canon.set(key, c); if (c.userData && c.userData.glasVariant) glasCanon.push(c); } // een eigen kopie: de dither mag de levende voertuigen niet raken
   return c;
 }
 
@@ -57,11 +60,13 @@ function protoFor(v, buildActor) {
   actor.rotation.set(0, 0, 0);
   actor.updateMatrixWorld(true);
   const parts = [], shadows = [], glows = [];
+  const slim = wantsNormalCabin(v);
   let skippedTris = 0;
   const shadowMesh = actor.userData.shadow;
   actor.traverse((o) => {
     if (o.isMesh && o.name === 'lookGlow') { glows.push({ geo: o.geometry, matrix: o.matrixWorld.clone(), material: o.material }); return; } // de underglow: een eigen laag, alleen 's nachts
     if (!o.isMesh || !o.visible) return;
+    if (slim && o.name === 'interieurSimpel') { skippedTris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; return; } // #1460: de cabine (niveau 1, per auto) vervangt het zware eenvoudige interieur
     if (lodDuplicate(o)) { skippedTris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; return; } // #1548: de lichtere niveaus (lod1, lod2) hangen onder de romp en zijn kopieen van het volle model
     // parked: lamp lenses unlit (index 2 is the vehicles' unshaded lamp material)
     const lamp = Array.isArray(o.material) && o.material[2];
@@ -75,7 +80,8 @@ function protoFor(v, buildActor) {
     const entry = { geo: o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, matrix: o.matrixWorld.clone(), material: o.material };
     (o === shadowMesh ? shadows : parts).push(entry);
   });
-  p = { parts, shadows, glows, skippedTris };
+  const bm = actor.userData.body ? actor.userData.body.matrixWorld.clone() : new THREE.Matrix4();
+  p = { parts, shadows, glows, skippedTris, slim, bodyMatrix: bm };
   protos.set(key, p);
   if (protos.size > PROTO_MAX) protos.delete(protos.keys().next().value);
   return p;
@@ -163,6 +169,7 @@ function* bakeJob(chunk, buildActor) {
     const p = protoFor(v, buildActor);
     _car.makeRotationY(-v.angle).setPosition(v.x, 0, v.y);
     for (const part of p.parts) bake(body, part, _m.multiplyMatrices(_car, part.matrix), v);
+    if (p.slim) { const g = parkedCabinGeometry(v); if (g) bake(body, { geo: g, material: cabinSharedMaterial(), matrix: p.bodyMatrix }, _m.multiplyMatrices(_car, p.bodyMatrix), v); } // de cabine van deze auto (bekleding per id)
     for (const part of p.shadows) bake(shade, part, _m.multiplyMatrices(_car, part.matrix), v);
     for (const part of p.glows) bake(glow, part, _m.multiplyMatrices(_car, part.matrix), v);
   }
@@ -196,6 +203,8 @@ function* bakeJob(chunk, buildActor) {
 
 // 's nachts aan, overdag uit: de underglow van de geparkeerde auto's (een laag per blok, geen losse lichten).
 export function setParkedGlowNight(night) {
+  const dag = 1 - Math.max(0, Math.min(1, night || 0));
+  for (const g of glasCanon) zetGlasDaglicht(g, dag, 0); // goedkoop: alleen bij een nieuwe daglichtstap
   const on = night > 0.3;
   if (on === glowNight) return;
   glowNight = on;

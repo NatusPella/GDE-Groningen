@@ -142,7 +142,7 @@ for (const [naam, spec, lak, hero] of cases) {
   const glas = body.geometry.groups.some((g) => g.materialIndex === 1 && g.count > 0);
   ok(glas, `${naam}: het model heeft glasvlakken`);
   const glasKleuren = hexes(body.geometry.attributes.color);
-  ok(glasKleuren.some((h) => near(h, 0x2b3740)), `${naam}: de ramen hebben de glastint`);
+  ok(glasKleuren.some((h) => near(h, 0x6c8797)), `${naam}: de ramen hebben de glastint`);
   if (!hero) ok(true, `${naam}: geen heldenauto, dus de gewone bouwer`);
 }
 

@@ -62,7 +62,7 @@ for (const [name, model, flags] of cases) {
   check(name + ': geen schaduwkosten', cab.castShadow === false);
   // een tweede voertuig van dezelfde soort (en dezelfde hybride romp: een sportauto wisselt per id tussen twee rompen, objecten 23-11) hergebruikt de geometrie
   const hk = hybridKey(v);
-  const v2 = Object.assign(new Vehicle(0, 0, 0, model.name === 'sport' && hk ? { ...model, qcar: hk } : model), flags);
+  const v2 = Object.assign(new Vehicle(0, 0, 0, model.name === 'sport' && hk ? { ...model, qcar: hk } : model), flags, { id: v.id }); // zelfde id: dezelfde bekleding en rommel (voertuigbekleding.js), dus dezelfde gedeelde geometrie
   const mesh2 = buildVehicleMesh(v2);
   C.syncCabins({ vehicles: [v2] }, new Map([[v2.id, mesh2]]), 0, 0);
   check(name + ': geometrie gedeeld met een tweede voertuig', mesh2.userData.cabin && mesh2.userData.cabin.geometry === g);
@@ -136,7 +136,7 @@ for (const [name, model, flags] of cases) {
   check('sync: lod 1 heeft minder driehoeken', triangles(g1) < tri0, `${tri0} -> ${triangles(g1)}`);
   check('sync: naam en tekenwijze blijven', cab.name === 'cabine' && cab.renderOrder === 11 && cab.userData.noBatch === true);
   // dezelfde auto op een andere plek in de file: dezelfde gedeelde geometrie per niveau
-  const v2 = new Vehicle(0, 0, 0, { ...model });
+  const v2 = Object.assign(new Vehicle(0, 0, 0, { ...model }), { id: v.id }); // zelfde bekleding
   const mesh2 = buildVehicleMesh(v2);
   C.syncCabins({ vehicles: [v2] }, new Map([[v2.id, mesh2]]), C.CABIN_LOD_R[0], 0);
   check('sync: lod 1-geometrie gedeeld tussen twee auto\'s', mesh2.userData.cabin && mesh2.userData.cabin.geometry === g1);

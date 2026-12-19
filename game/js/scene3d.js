@@ -3617,7 +3617,7 @@ export function update3D(dt, world) {
   // third-person follow: achter de speler of het voertuig, met een muur-bewuste pull-in en een
   // harde snee bij een teleport in plaats van een lange glijvlucht door de bebouwing
   syncDoorsNear(world, vehicleMeshes, player.x, player.y, animDt, doorAsk);
-  syncCabins(world, vehicleMeshes, player.x, player.y);
+  syncCabins(world, vehicleMeshes, player.x, player.y, lightBase.daylight);
   syncAutoStuur(world, vehicleMeshes, player.x, player.y, animDt);
   syncVoertuigBediening(world, vehicleMeshes, player.x, player.y, animDt);
   // wachtenden en reizigers bij halte en perron (boarding3d.js): gewone NPC-figuren met kleding uit de rolpool, uit een vaste pool
