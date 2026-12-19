@@ -42,11 +42,11 @@ const SINGLE = [
 const COLORS = { rode: 0xc8102e, rood: 0xc8102e, blauwe: 0x1d4f9c, blauw: 0x1d4f9c, witte: 0xeeeeea, wit: 0xeeeeea, gele: 0xe8c030, geel: 0xe8c030, groene: 0x2e7d4f, groen: 0x2e7d4f, zwarte: 0x2b2f36, zwart: 0x2b2f36, grijze: 0x8a8580, oranje: 0xe07b1f, violette: 0x7a6a98, marineblauwe: 0x223a66 };
 const hatColorOf = (txt) => { const m = /(\w+)\s+(?:platte pet|muts|pet|schippersmuts)\b/.exec(txt); return m && COLORS[m[1]] != null ? COLORS[m[1]] : null; };
 
-// De leeftijdsklasse uit het blad: het pack kent kind, volwassen en oud.
+// De leeftijdsklasse uit het blad: volwassen of oud (er zijn geen kinderen, #1460).
 export function ageClass(d) {
   const a = Number(d && d.age);
   if (!Number.isFinite(a)) return 'adult';
-  return a >= 65 ? 'old' : a <= 14 ? 'child' : 'adult';
+  return a >= 65 ? 'old' : 'adult';   // geen minderjarige personages (leeftijd.js): een dossierleeftijd onder de 18 wordt als jongvolwassene gebouwd
 }
 
 // Het blad -> de `look` van de outfit; alleen de velden die het blad echt noemt, de rest laat de mapper kiezen.

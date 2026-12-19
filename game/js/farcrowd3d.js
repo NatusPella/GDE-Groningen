@@ -41,16 +41,16 @@ export function createFarCrowd(scene) {
     get ready() { return build(); },
     begin() { if (!build()) return; counts.length = 0; for (let i = 0; i < 2 * VARIANTS * 2; i++) counts.push(0); },
     // x en y zijn kaartmeters, z de hoogte van de grond; angle de looprichting van de voetganger (zoals scene3d.js: rotation.y = -angle)
-    add(x, z, y, angle, seed, female) {
+    add(x, z, y, angle, seed, female, schaal = 1) {   // schaal: bejaarden iets kleiner (pedlook.js farSchaal)
       if (!meshes) return false;
       const r = female ? 1 : 0, v = (seed >>> 0) % VARIANTS, f = (Math.floor(t * 2 + (seed % 97) / 97 * 2) & 1);
       const slot = (r * VARIANTS + v) * 2 + f;
       if (counts[slot] >= CAP) return false;
       const im = meshes[r][v][f], at = counts[slot]++;
       // sim-kern (#1460): de matrix rechtstreeks in de instantiearray (geen Quaternion en Matrix4 per voetganger); terugval op THREE
-      if (kernelMatrix(im.instanceMatrix.array, at, x, z, y, angle, 1)) return true;
+      if (kernelMatrix(im.instanceMatrix.array, at, x, z, y, angle, schaal)) return true;
       _q.setFromAxisAngle(_up, -angle);
-      _m.compose(_p.set(x, z, y), _q, _s);
+      _m.compose(_p.set(x, z, y), _q, _s.set(schaal, schaal, schaal));
       im.setMatrixAt(at, _m);
       return true;
     },

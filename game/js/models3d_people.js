@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 import { HABBO_PALETTE, SkinBuilder, loftGeometry, composeMatrix, vcMaterial, markShared, tubeGeometry } from './pixelart3d.js';
 import { hash2 } from './rng.js';
+import { migreerLeeftijd, legacyVan } from './leeftijd.js'; // de drie categorieën (#1460)
 import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
@@ -130,7 +131,9 @@ function resolveLook(shirt, skin, opts) {
   const character = opts.character || null;
   const cop = !character && (shirt === COP_BLUE || shirt === COP_CAR_BLUE);
   const female = opts.variant ? opts.variant === 'female' : (!cop && r(1) < 0.5);
-  const age = character || cop ? 'adult' : choose(r(15), [['young', 0.3], ['adult', 0.52], ['old', 0.18]]);
+  // leeftijd.js: student, volwassen of bejaard (opts.ageCat of een oude waarde); age blijft de oude naam voor de vergelijkingen hieronder
+  const ageCat = character || cop ? 'volwassen' : opts.ageCat ? migreerLeeftijd(opts.ageCat) : migreerLeeftijd(choose(r(15), [['young', 0.3], ['adult', 0.52], ['old', 0.18]]));
+  const age = legacyVan(ageCat);
   const build = character ? 'avg' : choose(r(14), [['slim', 0.3], ['avg', 0.5], ['heavy', 0.2]]);
   const rainy = !character && !cop && rainLevel > 0.35;
 
@@ -180,7 +183,7 @@ function resolveLook(shirt, skin, opts) {
   const shoeType = cop ? 'boot' : choose(r(18), [['sneaker', 0.45], ['leather', 0.35], ['boot', 0.2]]);
   const heightBase = female ? 0.94 : 1;
   return {
-    seed, r, cop, female, age, build, top, bottom, hairStyle, hat, hoodUp, facial, character,
+    seed, r, cop, female, age, ageCat, build, top, bottom, hairStyle, hat, hoodUp, facial, character,
     hair,
     hatColor: pick(HAT_COLORS, r(9)),
     pants,

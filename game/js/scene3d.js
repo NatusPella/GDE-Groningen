@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { pedLeeftijd } from './pedcat.js'; import { leeftijdLook, farSchaal } from './pedlook.js'; import { npcLookVoorLeeftijd } from './leeftijdkleding.js'; // de leeftijdscategorie van een voetganger (#1460)
 import { createWaterBatcher } from './scene/waterbatch.js'; import { shoreItems, registerShoreItems, dropShoreItems } from './scene/shoreitems.js'; // de oeveritems die de shoreBatcher samenvoegt
 import { coveredDrawDue } from './loadlogic.js';
 import { fadeStepDt, fadeInStep, fadeOutStep } from './pedfade.js';
@@ -2758,10 +2759,10 @@ function fanLook(p, world) {
 function pedModularAppearance(p, outfit, sd, skin, world) {
   const female = (sd & 1) === 1, base = { seed: sd, skin, variant: female ? 'female' : 'male', vary: true, skinVary: !p.skin };
   if (!outfit) return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : null };
-  const n = npcLook(p._lookSeed, outfit.role, { ...(outfit.outfitCtx || {}), hair: true, body: true, old: hashOld(sd) }, {});
-  return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: n.hair, hairStyle: n.hairStyle, body: n.body, look: { ...n.look, ...fanLook(p, world), age: hashOld(sd) ? 'old' : n.look.age } };
+  const cat = pedLeeftijd(p), n = npcLookVoorLeeftijd(p._lookSeed, outfit.role, { ...(outfit.outfitCtx || {}), hair: true, body: true, old: cat === 'bejaard', leeftijd: cat }, {}, cat);   // leeftijd.js: kind, student, volwassen of bejaard
+  const lf = leeftijdLook(cat, p, n, fanLook(p, world), female);
+  return { ...base, shirt: p.clothing ? colorFromHex(p.clothing) : n.shirt, pants: n.pants, shoes: n.shoes, hair: lf.hair, hairStyle: lf.hairStyle, body: lf.body, look: lf.look };
 }
-const hashOld = (sd) => ((Math.sin(sd * 12.9898 + 23 * 78.233) * 43758.5453) % 1 + 1) % 1 < 0.2;
 
 function buildPedActor(p, world) {
   // stable per-ped look, so a ped doesn't change clothes when it streams back in
@@ -2778,7 +2779,7 @@ function buildPedActor(p, world) {
       : buildModularFromAppearance(pedModularAppearance(p, outfit, sd, skin, world));
     if (q) { q.userData.lookSeed = p._lookSeed; addBlobShadow(q, 0.85, 0.85); if (p.carry) attachCarry(q, p.carry); return enableShadows(q, false); }   // lookSeed = de sleutel van houdingen (setPedPose) en de lijn van de hondenuitlater, zoals bij het eigen model   // dragen en wapens: modularpeople.js modularHoldPose, modularHandSocket
   }
-  const mesh = buildPersonActor(p.clothing ? colorFromHex(p.clothing) : 0xcaa46a, p.skin ? colorFromHex(p.skin) : 0xe0b48a, p.look ? { seed: p._lookSeed, look: p.look } : outfit ? { seed: p._lookSeed, ...outfit } : { seed: p._lookSeed });
+  const mesh = buildPersonActor(p.clothing ? colorFromHex(p.clothing) : 0xcaa46a, p.skin ? colorFromHex(p.skin) : 0xe0b48a, p.look ? { seed: p._lookSeed, look: p.look } : outfit ? { seed: p._lookSeed, ageCat: pedLeeftijd(p), ...outfit } : { seed: p._lookSeed });
   if (p.carry) attachCarry(mesh, p.carry);
   return enableShadows(mesh, false);
 }
@@ -2850,7 +2851,7 @@ function syncPedestrianMeshes(world, player, animDt, realDt = animDt) {
     if (farOn && d2 > (pedMeshes.has(p) ? FAR_CROWD_FROM * FAR_CROWD_FROM : FAR_CROWD_BACK * FAR_CROWD_BACK) && farCrowdOk(p)) {
       if (p._lookSeed === undefined) p._lookSeed = Math.random() * 1000;
       const sd = Math.floor(p._lookSeed * 7);
-      if (farCrowd.add(p.x, p.gz || 0, p.y, p.angle || 0, sd, (sd & 1) === 1)) { _pedFar.add(p); continue; }
+      if (farCrowd.add(p.x, p.gz || 0, p.y, p.angle || 0, sd, (sd & 1) === 1, farSchaal(p, (sd & 1) === 1))) { _pedFar.add(p); continue; }
     }
     seen.add(p);
     if (pedMeshes.has(p)) {

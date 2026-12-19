@@ -27,6 +27,7 @@ import { registerPoseSource, unregisterPoseSource, prunePoseSources } from './mo
 import { knockDown, isKnockedDown } from './ragdoll.js';
 import { splatterPed, bleedPed, bloodSpray, GIB_SPEED } from './gore3d.js';
 import { vehicleHitLaunch, gorePlan, isMinorPed } from './vehiclehit.js';
+import { zetLeeftijd } from './pedleeftijd.js';
 import { knockFx } from './knockfx3d.js';
 import { getSettings } from './settings.js';
 import { straightBlocked, grabApplies, applyGrab } from './police/copfoot.js';
@@ -249,7 +250,9 @@ function spawnPedsRaw(map, x, y, count, rng, minDist = 0, hidden = true) {
     if (crowdedAt(fx, fy, peds)) continue;
     if (inClearZone(fx, fy, 1)) continue;
 
-    peds.push(new Pedestrian(fx, fy, segAngle + (rng() < 0.5 ? 0 : Math.PI)));
+    const np = new Pedestrian(fx, fy, segAngle + (rng() < 0.5 ? 0 : Math.PI));
+    if (spawnWorld) zetLeeftijd(np, spawnWorld, fx, fy); // kind, student, volwassen of bejaard naar plek, uur en weekdag (leeftijdverdeling.js)
+    peds.push(np);
   }
   return peds;
 }
