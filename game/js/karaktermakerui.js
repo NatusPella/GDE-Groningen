@@ -8,9 +8,9 @@ import { trapTabInCard } from './listnav.js';
 import { icoon } from './icons.js';
 import { keyTextHtml } from './keycap.js';
 import { openMaker, rijenVoor, stapRij, willekeurig, standaard, voorbeeld, zetWachtend, DRAAI_STAPPEN } from './karaktermaker.js';
-import { defaultUiterlijk, CHAR_NAAM } from './uiterlijk.js';
+import { CHAR_NAAM } from './uiterlijk.js';
 
-export const MAKER_TEKST = {
+const MAKER_TEKST = {
   eyebrow: 'Voor je begint', titel: 'Hoe zien Tammo en Tessa eruit?',
   uitleg: 'Kies hun uiterlijk. Je kunt ook niets kiezen: dan blijven ze zoals ze zijn. Kleding en haar wissel je later thuis in de kast of in de winkel.',
   willekeurig: 'Willekeurig', standaard: 'Standaard', overslaan: 'Overslaan', klaar: 'Klaar',
@@ -24,7 +24,7 @@ const CSS = `.km-kaart{width:min(1040px,100%)}.km-binnen{display:grid;grid-templ
 @media (max-width:760px){.km-binnen{grid-template-columns:1fr}.km-fig canvas{height:30vh}}`;
 
 const helpHtml = (l) => `<p class="sk-hulp">${l.map((h) => `<span>${keyTextHtml(esc(h))}</span>`).join('')}</p>`;
-export function kaartHtml(st, rijen) {
+function kaartHtml(st, rijen) {
   const rij = (r, i) => `<button type="button" class="dk-rij" data-i="${i}" data-rij="${esc(String(r.id))}">
       <span class="dk-rij-naam">${esc(r.label)}</span>
       <span class="dk-rij-waarde"><span class="dk-chev">${icoon('terug')}</span><output>${esc(String(r.tekst != null ? r.tekst : (r.opties.find((o) => o.id === r.waarde) || {}).label || ''))}</output><span class="dk-chev">${icoon('volgende')}</span></span>
@@ -51,7 +51,7 @@ async function figuurSpec(st, ch, M) {
 
 let open = null;
 // Resolvet met { overgeslagen } of { gekozen }; de keuze wacht in karaktermaker.js (zetWachtend) tot het nieuwe spel er is.
-export function openCharacterMaker() {
+function openCharacterMaker() {
   if (open) return open.promise;
   if (typeof document === 'undefined' || !document.body) return Promise.resolve({ overgeslagen: true });
   let st = openMaker('begin');
@@ -146,4 +146,3 @@ export async function askNewGameLook({ testmodus = false } = {}) {
   if (testmodus) return false;
   try { const r = await openCharacterMaker(); return !!(r && r.gekozen); } catch (e) { console.warn('karaktermaker', e); return false; }
 }
-export { defaultUiterlijk, DRAAI_STAPPEN };
