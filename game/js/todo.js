@@ -61,6 +61,7 @@ import { akteDoelen, thuisDoelen } from './spaardoelakten.js'; // golf 3 (p29): 
 import { VEHICLE_STOCK } from './shopdata.js';
 import { getOwnedEntries } from './shops.js';
 import { storyGateProgress, storyFlag } from './storyquery.js';
+import { zijVerzameling, ZIJ_SOORTEN } from './zijdingen.js'; // #1621: aandenkens van de zijverhalen, genummerd met lege plekken
 import { verzameling, SOORTEN } from './souvenirs.js'; // golf 3 (p29): aandenkens van de scènestappen
 import { getBoerderij, boerderijTodo } from './boerderijlive.js';
 import { eerstePerceelTodo } from './bezitlive.js';
@@ -702,12 +703,15 @@ function spaardoelItems(world) {
 
 // Golf 3 (p29): de verzameling aandenkens van de scènestappen als één rij (voorwerp, foto, recept, contact); alleen als er al iets in zit.
 function verzamelingItems() {
-  let z; try { z = verzameling((v) => storyFlag(v)); } catch (e) { return []; }
-  if (!z.n) return [];
+  let z; let zij; try { z = verzameling((v) => storyFlag(v)); zij = zijVerzameling((v) => storyFlag(v)); } catch (e) { return []; }
+  const n = z.n + zij.n; const totaal = z.totaal + zij.totaal;
+  if (!n) return [];
+  // zijverhalen: genummerd, een lege plek toont alleen het nummer (#1621, G4)
+  const zijRows = zij.plekken.map((p) => (p.vol ? [`Zijverhaal ${p.nr} (${ZIJ_SOORTEN[p.soort]})`, p.naam] : [`Zijverhaal ${p.nr}`, 'Nog niet gevonden']));
   return [{
-    key: 'verzameling', group: 'loopbanen', icon: 'landmark', title: `Verzameling: ${z.n} van ${z.totaal}`, status: '', medal: null,
-    meta: z.items.slice(-2).map((i) => i.naam).join(' · '), record: `${Math.floor((z.n / z.totaal) * 100)}%`, goal: null, goto: null,
-    detail: { kicker: 'Verzameling', text: 'Elke plek in het verhaal laat iets achter. Dit heb je tot nu toe.', rows: z.items.map((i) => [SOORTEN[i.soort], i.naam]) },
+    key: 'verzameling', group: 'loopbanen', icon: 'landmark', title: `Verzameling: ${n} van ${totaal}`, status: '', medal: null,
+    meta: [...z.items, ...zij.plekken.filter((p) => p.vol)].slice(-2).map((i) => i.naam).join(' \u00b7 '), record: `${Math.floor((n / totaal) * 100)}%`, goal: null, goto: null,
+    detail: { kicker: 'Verzameling', text: 'Elke plek in het verhaal laat iets achter, en elk zijverhaal een ding. Dit heb je tot nu toe.', rows: [...z.items.map((i) => [SOORTEN[i.soort], i.naam]), ...zijRows] },
   }];
 }
 

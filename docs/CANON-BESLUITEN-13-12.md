@@ -19,3 +19,10 @@ Bron: Fable-verhaalaudit (audit-verhaal.md). Besluit per punt, met de reden.
 15. **Sander Poelman:** krijgt een afloop (zijn veertig eierballen worden nooit geleverd), hij gaat er niet uit.
 
 Uitvoering: golf3-p29. Alle gewijzigde speltekst op een TTS-lijst; opnames door de coördinator, pas als het budget het toelaat.
+
+## Aanvulling 19-12 (v076-sport, reviewer-panelprincipe: drie leesrondes, meerderheid)
+
+16. **Zijverhalen blijven zonder stem** (#1621). Het databestand zei dat al, de vijftien teksten zijn kort en veranderen met elk nieuw zijverhaal; een TTS-ronde per zijverhaal is de kosten niet waard. Mocht de eigenaar later stem willen, dan gaat dat via een TTS-lijst, niet via dit besluit.
+17. **Elk zijverhaal heeft een omkering, een hart, een ding en een bericht** (docs/ZIJVERHAAL-SJABLOON.md). Het ding is een aandenken in de verzameling, nooit geld: de geldkromme verandert niet.
+18. **Een frase per streek** (#1641): elke streek heeft één korte, verzonnen groetfrase in algemeen Nederlands met een streekwoord dat de speler kan raden; geen Gronings dialect in de frase, want Gronings alleen met zorg. "Grunn" blijft de naam van de stad, nooit "de Grunn". Zie game/js/streekfrasen.js.
+19. **Bankjesboek** (#1641): een bankje is een rustplek met een kort, verzonnen gastenboekje; elke zitting levert één regel van een anonieme voorbijganger (geen echte namen, geen leed). Zie game/js/bankjesboek.js.

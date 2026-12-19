@@ -80,6 +80,7 @@ import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
 import { buildZij2Defs } from './missionsdata_zij2.js';
+import { zijdingToekennen, zijRijen } from './zijdingen.js'; // #1621: omkering, hart en een ding per zijverhaal
 import { actiefVenster, vensterSleutel } from './missionwindow.js'; // G3 B2: meer vensters, vanaf de eerste stap, alleen als (M24)
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
@@ -1314,6 +1315,10 @@ function succeed(world, def) {
     if (def.heist) world.stats.heistsDone++; // #818: Kiekdoar ziet een geslaagde overval
     world.addMessage(`${def.label} geklaard! ${replay ? 'Klusloon ' : ''}+€${base}${tip ? ` en €${tip} fooi` : ''}${adj.text}${cons.text}`, 4);
     toonNasleep(world, def); // AAA akte 3 en 4: wat er daarna gebeurt (alleen tekst)
+    if (def.side && !replay && storyMod && storyMod.markStoryFlag) { // #1621: een zijverhaal laat een ding achter in je verzameling, per speler
+      const z = zijdingToekennen(def.id || def.mid, (v) => storyMod.storyFlag(v), (v) => storyMod.markStoryFlag(v));
+      if (z.nieuw) { world.addMessage(`Nieuw in je verzameling: ${z.ding.naam}`, 4); world.addMessage(`${z.ding.bericht.van}: ${z.ding.bericht.tekst}`, 5, { kind: 'missie' }); }
+    }
     if (tegen) world.addMessage(`Tegen elkaar: jouw deel van de buit is €${hostDeel}${buit.winnaar === 0 ? '. De grootste buit was van jou.' : '.'}`, 4);
     // AAA slot (akte 5 en 6): een finale krijgt een groot slotakkoord en een nasleep van een paar regels; alleen beeld en geluid bij deze speler
     if (def.slotSting) { try { stingen.push(world, def.slotSting); } catch (e) { /* een sting mag de afloop nooit raken */ } }
@@ -1328,6 +1333,7 @@ function succeed(world, def) {
     // what the mission cost on the way (Het Loket: the entry fee), so the card is honest about a reward of 0
     if (def.costRow && !replay) stats.push(def.costRow);
     if (!replay) stats.push(...consequenceAdjust(def).rows);
+    if (def.side && !replay) stats.push(...zijRijen(def.id || def.mid)); // #1621: wat het verhaal bleek te zijn en wat er daarna veranderde
     const nasleep = slotRij(def.label); // de nasleep: wie reageert, onder de beloning
     if (nasleep) stats.push(nasleep);
     if (def.dodge && chainState().dodge) stats.push(...slotLines(chainState().dodge, 'host').slice(1)); // M08: de koerier na een val
