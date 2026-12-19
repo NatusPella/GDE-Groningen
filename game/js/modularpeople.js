@@ -521,10 +521,17 @@ export function wearContext(rig, look, face) {
     const known = r.filter((x) => x > 0), avg = known.length ? known.reduce((x, y) => x + y, 0) / known.length : 0.05;
     return r.map((x) => x || avg);
   };
-  // de ruwe punten van delen van het lijf (voor kledingvolume.js, dat zelf doorsneden neemt): alleen vertices die vooral aan een van de botten `only` hangen
+  // de punten van het oppervlak van delen van het lijf (voor kledingvolume.js, dat zelf doorsneden neemt): de hoekpunten en een raster van hoogstens 3 cm over elke
+  // driehoek (de benen van het pack hebben tussen knie en enkel geen hoekpunten); alleen driehoeken waarvan minstens twee hoekpunten vooral aan een van de botten `only` hangen
   const points = (slots, only = null) => {
-    const keep = only ? new Set(only.map((nm) => bones.findIndex((b) => b.name === nm))) : null, out = [];
-    for (const p of vertsOf(slots)) for (let k = p.vStart; k < p.vStart + p.vCount; k++) if (!keep || keep.has(domBone(k))) out.push(rig.pos[k * 3], rig.pos[k * 3 + 1], rig.pos[k * 3 + 2]);
+    const keep = only ? new Set(only.map((nm) => bones.findIndex((b) => b.name === nm))) : null, out = [], pos = rig.pos;
+    for (const p of vertsOf(slots)) for (let t = p.iStart; t < p.iStart + p.iCount; t += 3) {
+      const v = [p.vStart + rig.idx[t], p.vStart + rig.idx[t + 1], p.vStart + rig.idx[t + 2]];
+      if (keep && v.filter((k) => keep.has(domBone(k))).length < 2) continue;
+      const A = [pos[v[0] * 3], pos[v[0] * 3 + 1], pos[v[0] * 3 + 2]], B = [pos[v[1] * 3], pos[v[1] * 3 + 1], pos[v[1] * 3 + 2]], C = [pos[v[2] * 3], pos[v[2] * 3 + 1], pos[v[2] * 3 + 2]];
+      const e = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2]), Math.hypot(C[0] - B[0], C[1] - B[1], C[2] - B[2])), n = Math.max(1, Math.min(12, Math.ceil(e / 0.03)));
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const u = i / n, w = j / n, z = 1 - u - w; out.push(A[0] * z + B[0] * u + C[0] * w, A[1] * z + B[1] * u + C[1] * w, A[2] * z + B[2] * u + C[2] * w); }
+    }
     return out;
   };
   const surface = (pt, dir, slots) => {

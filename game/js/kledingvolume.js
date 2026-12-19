@@ -12,6 +12,7 @@
 // Het ctx-contract (modularpeople.js wearContext): ctx.bone(naam) -> { i, p }, ctx.points(slots, botten?) -> platte lijst xyz, ctx.cap (hoofdkader),
 // ctx.face (ogen, mond). Assen: de mens kijkt langs +x, links is -z, y is omhoog.
 export const VOLUME_VERSION = 1;
+export const VOLUME_MODELS = ['torso', 'broek', 'rok', 'schoen', 'hoed', 'sjaal', 'tas', 'bril', 'handschoen', 'schort'];
 export const VOLUME_BUDGET = Object.freeze({ near0: 1200, near1: 2500, margin: 0.01 });
 
 const TAU = Math.PI * 2;
@@ -44,11 +45,11 @@ export function basisOf(as) {
 
 // ------------------------------------------------------------------------------------------------ de bouwer
 function mesh() {
-  const pos = [], col = [], bone = [], bone2 = [], w2 = [], idx = [];
+  const pos = [], col = [], bone = [], bone2 = [], w2 = [], idx = [], hid = [];   // hid: 1 = binnenrand (een mouwopening in de schouder, de bovenkant van een pijp): hoort verborgen onder een ander deel te liggen
   const B = {
-    pos, col, bone, bone2, w2, idx,
+    pos, col, bone, bone2, w2, idx, hid,
     // b2 = -1 of w = 0: één bot; anders deelt het punt zijn gewicht met een tweede bot (w van 0 tot 255)
-    v(p, c, b, b2 = -1, w = 0) { pos.push(p[0], p[1], p[2]); col.push(c); bone.push(b); bone2.push(b2); w2.push(b2 < 0 ? 0 : w); return pos.length / 3 - 1; },
+    v(p, c, b, b2 = -1, w = 0) { pos.push(p[0], p[1], p[2]); col.push(c); bone.push(b); bone2.push(b2); w2.push(b2 < 0 ? 0 : w); hid.push(0); return pos.length / 3 - 1; },
     P: (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]],
     tri(a, b, c) { idx.push(a, b, c); },
     // een vierhoek met de voorkant naar `want` (het materiaal tekent alleen de voorkant)
@@ -162,7 +163,7 @@ function ringPts(st, ease, nOverride = null) {
 // een koker door een rij ringen (elke ring: { pts, color, bone: [b, b2, w] }); `open` laat boven- en onderkant open, anders worden ze afgesloten
 function tube(B, rings, want, { capTop = false, capBottom = false, flip = false } = {}) {
   const n = rings[0].pts.length;
-  const ids = rings.map((r) => r.pts.map((p, i) => B.v(p, Array.isArray(r.color) ? r.color[i] : r.color, r.bone[0], r.bone[1], r.bone[2])));
+  const ids = rings.map((r) => r.pts.map((p, i) => { const id = B.v(p, Array.isArray(r.color) ? r.color[i] : r.color, r.bone[0], r.bone[1], r.bone[2]); if (r.hidden) B.hid[id] = 1; return id; }));
   for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, mid = mul(add(add(B.P(ids[k][i]), B.P(ids[k][j])), add(B.P(ids[k + 1][i]), B.P(ids[k + 1][j]))), 0.25);
     const ax = rings[k].c || mul(rings[k].pts.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / n);
@@ -196,10 +197,13 @@ function torsoField(ctx, F, n, thick = 0.045) {
   m.set(n, grid);
   return grid;
 }
-function torsoStations(ctx, F, y0, y1, n, step) {
-  const grid = torsoField(ctx, F, n), out = [], cnt = Math.max(2, Math.round((y1 - y0) / step) + 1);
-  for (let k = 0; k < cnt; k++) {
-    const y = y0 + ((y1 - y0) * k) / (cnt - 1);
+function torsoStations(ctx, F, y0, y1, n, step, lowStep = 0.14) {
+  const grid = torsoField(ctx, F, n), out = [], ys = [];
+  // boven de heup om de `step`, eronder (een lange jas, een rok) om de `lowStep`: daar verandert het lijf weinig
+  for (let y = y0; y < y1 - 1e-6; y += y < F.yH ? lowStep : step) ys.push(y);
+  ys.push(y1);
+  if (ys.length < 2) ys.unshift(y0 - 0.01);
+  for (const y of ys) {
     let i = Math.floor((y - grid[0].y) / 0.04);
     i = clamp(i, 0, grid.length - 2);
     const t = clamp((y - grid[i].y) / 0.04, 0, 1), A = grid[i], Bq = grid[i + 1];
@@ -247,7 +251,8 @@ function emboss(B, ctx, sts, ease, F, { y0, y1, t0, t1, rows = 2, cols = 1, lift
     const ec = edgeColor ?? shadeHex(color, 0.7), out = (y, t) => { const b = spineBone(F, y); return B.v(shellAt(sts, ease, y, t, lift * 0.1), ec, b[0], b[1], b[2]); };
     const sides = [[[y1, t0], [y1, t1]], [[y0, t1], [y0, t0]], [[y1, t1], [y0, t1]], [[y0, t0], [y1, t0]]];
     for (const [a, b] of sides) {
-      const ia = B.v(shellAt(sts, ease, a[0], a[1], lift), ec, spineBone(F, a[0])[0]), ib = B.v(shellAt(sts, ease, b[0], b[1], lift), ec, spineBone(F, b[0])[0]);
+      const ba = spineBone(F, a[0]), bb = spineBone(F, b[0]);
+      const ia = B.v(shellAt(sts, ease, a[0], a[1], lift), ec, ba[0], ba[1], ba[2]), ib = B.v(shellAt(sts, ease, b[0], b[1], lift), ec, bb[0], bb[1], bb[2]);
       const oa = out(a[0], a[1]), ob = out(b[0], b[1]);
       B.quad(ia, ib, ob, oa, sub(mul(add(B.P(ia), B.P(ib)), 0.5), cen));
     }
@@ -271,7 +276,7 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor) {
     const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
-    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
+    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, hidden: k === 0, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
     tube(B, rings);
     // boord of manchet: een smalle ring met meer volume aan het einde
     if (p.cuff && o.level) {
@@ -303,26 +308,29 @@ function collar(B, ctx, F, o, kind, col, col2, ease, N) {
   }
 }
 function hood(B, ctx, F, o, col, col2, N, up) {
-  const n = o.level ? 9 : 5, rows = o.level ? 4 : 3;
-  const yy = [-0.11, -0.05, 0.03, 0.085].slice(4 - rows), rx = [0.07, 0.1, 0.115, 0.095].slice(4 - rows), rz = [0.1, 0.135, 0.145, 0.125].slice(4 - rows), cx = [0.03, 0.05, 0.05, 0.04].slice(4 - rows);
-  const ids = yy.map((dy, j) => Array.from({ length: n }, (_, i) => {
-    const t = Math.PI * (0.62 + (0.76 * i) / (n - 1));   // de achterste helft: van links naar rechts om de nek
-    return B.v([N.c[0] - cx[j] + Math.cos(t) * rx[j], N.y + dy + (up ? 0.04 : 0), N.c[2] - Math.sin(t) * rz[j]], j === rows - 1 ? col2 : col, N.bone[0], N.bone[1], N.bone[2]);
+  const n = o.level ? 9 : 5, bone = N.bone;
+  // de onderste ringen liggen op de schil van de bovenrug (de capuchon hangt op de schouders), de bovenste om de achterkant van de nek
+  const sts = torsoStations(ctx, F, N.y - 0.2, N.y + 0.02, o.nT, 0.05), shellEase = 0.02;
+  const rows = o.level ? [{ dy: -0.12, k: 'shell', lift: 0.03 }, { dy: -0.05, k: 'shell', lift: 0.045 }, { dy: 0.03, k: 'ell', rx: 0.115, rz: 0.145, cx: 0.05 }, { dy: 0.085, k: 'ell', rx: 0.095, rz: 0.125, cx: 0.04 }] : [{ dy: -0.1, k: 'shell', lift: 0.035 }, { dy: 0.02, k: 'ell', rx: 0.115, rz: 0.145, cx: 0.05 }, { dy: 0.085, k: 'ell', rx: 0.095, rz: 0.125, cx: 0.04 }];
+  const ids = rows.map((r, j) => Array.from({ length: n }, (_, i) => {
+    const t = Math.PI * (0.62 + (0.76 * i) / (n - 1)), y = N.y + r.dy;   // de achterste helft: van links naar rechts om de nek
+    const p = r.k === 'shell' ? shellAt(sts, shellEase, y, t, r.lift) : [N.c[0] - r.cx + Math.cos(t) * r.rx, y + (up ? 0.04 : 0), N.c[2] - Math.sin(t) * r.rz];
+    return B.v(p, j === rows.length - 1 ? col2 : col, bone[0], bone[1], bone[2]);
   }));
-  const cen = [N.c[0] - 0.05, N.y, N.c[2]];
-  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n - 1; i++) B.quad(ids[j][i], ids[j + 1][i], ids[j + 1][i + 1], ids[j][i + 1], sub(mul(add(B.P(ids[j][i]), B.P(ids[j + 1][i + 1])), 0.5), cen));
+  const cen = [N.c[0] - 0.05, N.y, N.c[2]], rn = rows.length;
+  for (let j = 0; j < rn - 1; j++) for (let i = 0; i < n - 1; i++) B.quad(ids[j][i], ids[j + 1][i], ids[j + 1][i + 1], ids[j][i + 1], sub(mul(add(B.P(ids[j][i]), B.P(ids[j + 1][i + 1])), 0.5), cen));
   // de rand van de capuchon aan de voorkant: een smalle band langs de bovenrand
   if (o.level) for (let i = 0; i < n - 1; i++) {
-    const a = B.P(ids[rows - 1][i]), b = B.P(ids[rows - 1][i + 1]);
-    const a2 = B.v(add(a, [0.012, 0.004, 0]), shadeHex(col2, 0.75), N.bone[0], N.bone[1], N.bone[2]), b2 = B.v(add(b, [0.012, 0.004, 0]), shadeHex(col2, 0.75), N.bone[0], N.bone[1], N.bone[2]);
-    B.quad(ids[rows - 1][i], ids[rows - 1][i + 1], b2, a2, [1, 0.5, 0]);
+    const a = B.P(ids[rn - 1][i]), b = B.P(ids[rn - 1][i + 1]);
+    const a2 = B.v(add(a, [0.012, 0.004, 0]), shadeHex(col2, 0.75), bone[0], bone[1], bone[2]), b2 = B.v(add(b, [0.012, 0.004, 0]), shadeHex(col2, 0.75), bone[0], bone[1], bone[2]);
+    B.quad(ids[rn - 1][i], ids[rn - 1][i + 1], b2, a2, [1, 0.5, 0]);
   }
 }
 function lapels(B, sts, ease, F, N, col, lift = 0.01) {
   for (const sg of [1, -1]) {
     const yTop = N.y - 0.03, yBot = N.y - 0.2, tIn = 0.12, tOut = 0.5;
-    const pt = (y, t, l) => shellAt(sts, ease, y, sg * t, l);
-    const a = B.v(pt(yTop, tIn * 0.6, lift), col, F.chest.i), b = B.v(pt(yTop + 0.015, tOut * 0.75, lift), col, F.chest.i), c = B.v(pt(yBot + 0.03, tOut, lift), col, F.chest.i), d = B.v(pt(yBot, tIn * 0.4, lift), col, F.chest.i);
+    const pt = (y, t, l) => { const b = spineBone(F, y); return B.v(shellAt(sts, ease, y, sg * t, l), col, b[0], b[1], b[2]); };   // dezelfde botten als de schil eronder
+    const a = pt(yTop, tIn * 0.6, lift), b = pt(yTop + 0.015, tOut * 0.75, lift), c = pt(yBot + 0.03, tOut, lift), d = pt(yBot, tIn * 0.4, lift);
     B.quad(a, b, c, d, [1, 0, 0]);
   }
 }
@@ -340,7 +348,7 @@ function torsoGarment(ctx, p, level) {
   const easeRing = (st) => Array.from({ length: n }, (_, i) => easeAt(st.y, (i / n) * TAU));
   const rings = sts.map((s) => ({ pts: ringPts(s, easeRing(s)), c: s.c, color: col, bone: s.bone }));
   // het bovenste stuk: van de schouders naar de hals (de pas); de halsring hoort bij de kraag of is de halsboord
-  const neckRing = { pts: ringPts(N, ease0 * 0.8), c: N.c, color: p.collar === 'geen' || !p.collar ? col2 : col, bone: N.bone };
+  const neckRing = { pts: ringPts(N, ease0 * 0.8), c: N.c, color: p.collar === 'geen' || !p.collar ? col2 : col, bone: N.bone, hidden: !!(p.collar && p.collar !== 'geen') || !!p.hood };
   rings.push(neckRing);
   tube(B, rings);
   // zoom: een smalle rand onderaan met meer volume (boord, omslag, zoom)
@@ -381,8 +389,8 @@ function bottomGarment(ctx, p, level) {
   // de romp van de heup: van de tailleband tot de kruis (een koker om beide benen)
   const sts = torsoStations(ctx, F, F.crotch + 0.01, waistY, n, o.level ? 0.06 : 0.14);
   const trunkEase = MIN_EASE + 0.001;   // vast: een hemd of jas (ease >= 2 cm) ligt altijd om de tailleband heen
-  const lin = (st) => ({ pts: ringPts(st, trunkEase), c: st.c, color: col, bone: st.bone });
-  const rings = sts.slice().reverse().map(lin).reverse();
+  const lin = (st, hidden = false) => ({ pts: ringPts(st, trunkEase), c: st.c, color: col, hidden, bone: st.bone });
+  const rings = sts.map((st, k) => lin(st, k === 0));
   tube(B, rings);
   // het kruis (de onderkant van de romp): een schuin vlak tussen de benen
   const cb = rings[0], nR = n, mid = B.v(cb.c, col, cb.bone[0], cb.bone[1], cb.bone[2]);
@@ -397,7 +405,7 @@ function bottomGarment(ctx, p, level) {
   if (o.level) for (const z of p.pockets || []) emboss(B, ctx, sts, trunkEase, F, { y0: z.y0 ?? waistY - 0.13, y1: z.y1 ?? waistY - 0.04, t0: z.t0, t1: z.t1, rows: 2, cols: 1, lift: z.lift ?? 0.007, color: z.color ?? col2, edge: true });
   if (p.rokPanel) { /* een rok heeft geen benen: zie skirtGarment */ }
   // de benen
-  const end = typeof p.len === 'number' ? p.len : LEG_END[p.len ?? 'lang'], cnt = Math.max(2, Math.round(end * (o.level ? 8 : 4)) + 1);
+  const end = typeof p.len === 'number' ? p.len : LEG_END[p.len ?? 'lang'], cnt = Math.max(3, Math.round(end * (o.level ? 6 : 4)) + 1);
   for (const L of F.legs) {
     const fs = Array.from({ length: cnt }, (_, k) => 0.06 + ((end - 0.06) * k) / (cnt - 1));
     const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.07 });
@@ -405,7 +413,7 @@ function bottomGarment(ctx, p, level) {
     // een rij kleuren per ring voor een zijstreep (trainingsbroek, brandweerbroek): de buitenkant van het been
     const outerIdx = (L.sd === 'L' ? 0.75 : 0.25) * o.nL;
     const colors = (f) => Array.from({ length: o.nL }, (_, i) => (p.stripe != null && Math.min(Math.abs(i - outerIdx), o.nL - Math.abs(i - outerIdx)) < 0.6 ? p.stripe : col));
-    const lr = stl.map((s) => ({ pts: ringPts(s, e0 + flare(s.f)), c: s.c, color: colors(s.f), bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint) }));
+    const lr = stl.map((s, k) => ({ pts: ringPts(s, e0 + flare(s.f)), c: s.c, color: colors(s.f), hidden: k === 0, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint) }));
     tube(B, lr);
     // omslag of boord aan de pijp
     if (o.level && (p.cuff || p.hemBand)) {
@@ -451,7 +459,7 @@ function skirtGarment(ctx, p, level) {
 function shoeGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x23242a, type = p.type || 'sneaker';
   const soleCol = p.sole ?? (type === 'sneaker' ? WHITE : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
-  const heel = p.heel ?? (type === 'leather' ? 0.014 : 0), n = o.level ? 10 : 6;
+  const heel = p.heel ?? (type === 'leather' ? 0.014 : 0), n = o.level ? 8 : 6;
   for (const L of F.legs) {
     const fb = ctx.bone('Foot' + L.sd), all = bodyPoints(ctx, ['voeten'], null), mine = bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), other = bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), fpts = [];
     // de voet van deze kant: elk punt van het voetdeel hoort bij het dichtstbijzijnde punt dat aan een voetbot hangt (het pack deelt de botten niet netjes over de schoen)
@@ -474,7 +482,7 @@ function shoeGarment(ctx, p, level) {
     const sts = fracs.map((f) => { const d = lo + (hi - lo) * f, c0 = [cx + ax[0] * d, (ymin + ymax) / 2, cz + ax[2] * d], sl = sliceOf(fpts, c0, ax, n, (hi - lo) / fracs.length * 0.7 + 0.01, 0.04, 0.16); return { ...sl, a: ax, f }; });
     const [u, v] = basisOf(ax);
     const down = Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, dir = add(mul(u, Math.cos(t)), mul(v, Math.sin(t))); return -dir[1]; });
-    const eases = (st) => Array.from({ length: n }, (_, i) => 0.014 + (down[i] > 0.55 ? soleH : down[i] > 0.2 ? soleH * 0.4 : 0) + (down[i] > 0.4 && st.f < 0.25 ? heel : 0));
+    const eases = (st) => Array.from({ length: n }, (_, i) => 0.018 + (down[i] > 0.55 ? soleH : down[i] > 0.2 ? soleH * 0.4 : 0) + (down[i] > 0.4 && st.f < 0.25 ? heel : 0));
     const cols = Array.from({ length: n }, (_, i) => (down[i] > 0.45 ? soleCol : col));
     const bone = [fb.i, -1, 0];
     const ringsF = sts.map((st) => ({ pts: ringPts(st, eases(st)), c: st.c, color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone }));
@@ -600,7 +608,7 @@ const spineFn = (F) => (pt) => spineBone(F, pt[1]);
 // ------------------------------------------------------------------------------------------------ sjaal, das, nekdoek
 function scarfGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x7a2e2e, stripe = Number.isFinite(p.stripe) ? p.stripe : null;
-  const N = neckStation(ctx, F, o.level ? 12 : 8, F.yN - 0.025), n = N.r.length, m = o.level ? 5 : 4, bone = N.bone;
+  const N = neckStation(ctx, F, o.level ? 10 : 8, F.yN - 0.025), n = N.r.length, m = o.level ? 4 : 3, bone = N.bone;
   const R = N.r.reduce((a, b) => Math.max(a, b), 0) + (p.kind === 'nekdoek' ? 0.02 : 0.03), rt = p.kind === 'nekdoek' ? 0.022 : p.kind === 'strand' ? 0.018 : 0.032, loops = p.kind === 'wol' || !p.kind ? 2 : 1;
   for (let l = 0; l < loops; l++) {
     const dy = l * 0.035 - (loops - 1) * 0.0175;
@@ -652,6 +660,7 @@ function bagGarment(ctx, p, level) {
     const hipY = F.at(0.0), side = shellAt(sts, ease, hipY, Math.PI / 2, 0.01), w = kind === 'sport' ? [0.26, 0.1, 0.09] : [0.14, 0.15, 0.05];
     box(B, [side[0] + 0.02, hipY - (kind === 'sport' ? 0.03 : 0.12), side[2] - w[2]], w, AX3, col, sf);
     if (o.level && kind === 'sport') box(B, [side[0] + 0.02, hipY + 0.07, side[2] - w[2]], [0.2, 0.018, 0.03], AX3, col2, sf);
+    if (o.level && kind === 'tote') box(B, [side[0] + 0.02, hipY - 0.15, side[2] - w[2] * 2 - 0.006], [w[0] * 0.6, w[1] * 0.35, 0.006], AX3, col2, sf);   // een opgestikte zak
     const handle = [[side[0] - 0.05, hipY + 0.04, side[2] - w[2]], [side[0] - 0.03, hipY + 0.12, side[2] - w[2]], [side[0] + 0.05, hipY + 0.12, side[2] - w[2]], [side[0] + 0.07, hipY + 0.04, side[2] - w[2]]];
     ribbon(B, handle.map((q) => [q[0] + 0.02, q[1] + (kind === 'tote' ? 0.0 : 0), q[2]]), 0.03, strapCol, sf, [0, 0, -1]);
   } else if (kind === 'vlag') {
@@ -659,6 +668,7 @@ function bagGarment(ctx, p, level) {
     box(B, [back[0] - 0.03, F.at(1.05), back[2] + 0.05], [0.007, 0.65, 0.007], AX3, 0x5a4632, sf);
     box(B, [back[0] - 0.03, F.at(1.05) + 0.52, back[2] + 0.05 - 0.14], [0.004, 0.14, 0.14], AX3, col, sf);
     box(B, [back[0] - 0.034, F.at(1.05) + 0.52, back[2] + 0.05 - 0.14], [0.002, 0.14, 0.02], AX3, WHITE, sf);
+    if (o.level) box(B, [back[0] - 0.03, F.at(1.05) + 0.67, back[2] + 0.05], [0.014, 0.014, 0.014], AX3, GOLD, sf);   // de knop boven op de stok
   }
   return B;
 }
@@ -686,11 +696,11 @@ function glassesGarment(ctx, p, level) {
 
 // ------------------------------------------------------------------------------------------------ handschoenen
 function gloveGarment(ctx, p, level) {
-  const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x2a2a2e, col2 = p.color2 ?? shadeHex(col, 0.7), big = p.type === 'keeper', n = o.level ? 8 : 5;
+  const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x2a2a2e, col2 = p.color2 ?? shadeHex(col, 0.7), big = p.type === 'keeper', n = o.level ? 7 : 5;
   for (const A of F.arms) {
     const a = norm(sub(A.wr.p, A.lo.p)), tip = add(A.wr.p, mul(a, big ? 0.2 : 0.17)), path = [A.lo.p, A.wr.p, tip];
     const l1 = len(sub(path[1], path[0])), tot = l1 + len(sub(path[2], path[1]));
-    const fs = o.level ? [(l1 - 0.06) / tot, (l1 - 0.005) / tot, (l1 + 0.04) / tot, (l1 + 0.1) / tot, 0.985] : [(l1 - 0.05) / tot, (l1 + 0.06) / tot, 0.985];
+    const fs = o.level ? [(l1 - 0.06) / tot, (l1 - 0.005) / tot, (l1 + 0.06) / tot, 0.985] : [(l1 - 0.05) / tot, (l1 + 0.06) / tot, 0.985];
     const sts = limbStations(ctx, F, path, fs, n, ['LowerArm' + A.sd, 'Wrist' + A.sd], ['romp'], 0.03, { fallback: 0.04 });
     const k = big ? 0.014 : 0.01;
     tube(B, sts.map((s, i) => ({ pts: ringPts(s, k + (i === 0 ? 0.004 : i === sts.length - 1 ? -0.002 : 0.002) * 1), c: s.c, color: i === 0 ? col2 : col, bone: [s.f * tot < l1 ? A.lo.i : A.wr.i, -1, 0] })), null, { capTop: true });
@@ -749,5 +759,5 @@ export function buildVolume(model, ctx, params = {}, level = 1) {
   const f = BUILD[model];
   if (!f) return null;
   const B = f(ctx, params || {}, level === 0 ? 0 : 1);
-  return { id: model, pos: B.pos, col: B.col, bone: B.bone, bone2: B.bone2, w2: B.w2, idx: B.idx, tris: B.idx.length / 3 };
+  return { id: model, pos: B.pos, col: B.col, bone: B.bone, bone2: B.bone2, w2: B.w2, hid: B.hid, idx: B.idx, tris: B.idx.length / 3 };
 }
