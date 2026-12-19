@@ -9,6 +9,7 @@ import { icoon } from './icons.js';
 import { keyTextHtml } from './keycap.js';
 import { openMaker, rijenVoor, stapRij, willekeurig, standaard, voorbeeld, zetWachtend, DRAAI_STAPPEN } from './karaktermaker.js';
 import { CHAR_NAAM } from './uiterlijk.js';
+import { devWarn } from './devwarn.js';
 
 const MAKER_TEKST = {
   eyebrow: 'Voor je begint', titel: 'Hoe zien Tammo en Tessa eruit?',
@@ -82,7 +83,7 @@ function openCharacterMaker() {
     for (const ch of st.chars) {
       const f = el.querySelector(`.km-fig[data-ch="${ch}"]`);
       if (f) { if (ch === st.ch) f.setAttribute('data-actief', ''); else f.removeAttribute('data-actief'); }
-      try { previews[ch].show(await figuurSpec(st, ch, M)); } catch (e) { /* zonder 3D blijft de kaart bruikbaar */ }
+      try { previews[ch].show(await figuurSpec(st, ch, M)); } catch (e) { devWarn('karaktermakerui: 3D-voorbeeld', e); }
     }
   }
   const toon = (focusAt) => {
@@ -97,8 +98,8 @@ function openCharacterMaker() {
   const sluit = (res) => {
     window.removeEventListener('keydown', onKey, true);
     open = null;
-    if (previews) for (const ch of Object.keys(previews)) { try { previews[ch].dispose(); } catch (e) { /* al weg */ } }
-    try { el.remove(); } catch (e) { /* al weg */ }
+    if (previews) for (const ch of Object.keys(previews)) { try { previews[ch].dispose(); } catch (e) { devWarn('karaktermakerui: dispose', e); } }
+    try { el.remove(); } catch (e) { devWarn('karaktermakerui: remove', e); }
     klaar(res);
   };
   const doeKnop = (id) => {

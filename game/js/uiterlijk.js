@@ -10,6 +10,7 @@
 import { HAIR_STYLE_IDS, HAIR_COLORS, HAIR_LABELS, BODY_IDS, BODY_TYPES } from './clothinghair.js';
 import { DEFAULT_WORN, ITEM_BY_ID, ITEMS, parsePiece } from './clothingdata.js';
 import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
+import { devWarn } from './devwarn.js';
 
 export const UITERLIJK_VERSIE = 1;
 export const CHAR_IDS = ['tammo', 'anita'];
@@ -224,7 +225,7 @@ const leeg = () => ({
 let store = leeg();
 const listeners = new Set();
 export function onUiterlijkChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { /* een luisteraar mag het uiterlijk niet breken */ } } };
+const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { devWarn('uiterlijk: luisteraar', e); } } };
 
 export function resetUiterlijk() { store = leeg(); emit(); }
 export const getUiterlijk = (ch) => ({ ...store[isChar(ch) ? ch : 'tammo'].u, startkleur: { ...store[isChar(ch) ? ch : 'tammo'].u.startkleur } });

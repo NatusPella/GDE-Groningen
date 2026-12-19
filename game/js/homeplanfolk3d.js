@@ -3,6 +3,7 @@
 import { buildPersonMesh, animatePersonWalk } from './models3d_people.js';
 import { npcLook } from './interiornpc.js';
 import { makeFolk, stepFolk } from './homeplanfolk.js';
+import { devWarn } from './devwarn.js';
 
 // Zet de bewoners in de groep van het plan (plan-assen: x langs de voorkant, z naar achteren). Geeft { folk, figs } of null.
 export function addFolk(group, plan, seed = 1) {
@@ -26,6 +27,6 @@ export function updateFolk(state, dt) {
   for (const { f, fig } of state.figs) {
     fig.position.set(f.u, 0.02, f.v);
     fig.rotation.y = f.yaw;
-    try { animatePersonWalk(fig, f.moving ? 1.1 : 0, dt); } catch (e) { /* idles */ }
+    try { animatePersonWalk(fig, f.moving ? 1.1 : 0, dt); } catch (e) { devWarn('homeplanfolk3d: animatie', e); }
   }
 }
