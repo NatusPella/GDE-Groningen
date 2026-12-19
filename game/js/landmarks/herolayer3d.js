@@ -21,6 +21,8 @@ const builder = createHeroBuilder();
 const INSTANCES = new Set();
 const _p = new THREE.Vector3(), _c = new THREE.Vector3();
 let seq = 0;
+let version = 0; // bumped when the set of heroes or a triangle count changes: the shared allowance is worked out again
+const SHARED = { ver: -1, x: NaN, y: NaN, z: NaN, step: '', allowed: new Set() };
 
 export const heroEnabled = () => !perfOff('herolandmarks');
 
@@ -80,8 +82,10 @@ export class HeroLOD extends THREE.LOD {
     this.tris[3] = fg.userData.tris;
     this._setGeo(3, fg);
     INSTANCES.add(this);
+    version++;
   }
   _setGeo(i, g) {
+    version++;
     if (this.mesh[i]) { this.remove(this.mesh[i]); this.mesh[i] = null; }
     this.geo[i] = g;
     if (!g) return;
@@ -113,13 +117,19 @@ export class HeroLOD extends THREE.LOD {
     const st = getSettings();
     const step = heroStep(st.quality, st.drawDistance);
     const r0 = heroRadius(step, this.entry.reach);
-    // the global rules: at most three heroes at level 0, and the shared triangle budget
-    const list = [];
-    for (const h of INSTANCES) {
-      const hr = heroRadius(step, h.entry.reach);
-      list.push({ id: h.hid, d: h === this ? d : (h.dist = h.position.distanceTo(_c)), tris0: h.tris[0], tris1: h.tris[1], wantsHero: hr > 0 && h.position.distanceTo(_c) < hr * (1 + HYSTERESIS) });
+    // the global rules: at most three heroes at level 0, and the shared triangle budget; worked out once per camera position
+    // (every hero asks with the same camera, and a standing camera asks again every frame): no allocation in the steady state
+    const sh = SHARED;
+    if (sh.ver !== version || sh.x !== _c.x || sh.y !== _c.y || sh.z !== _c.z || sh.step !== step) {
+      const list = [];
+      for (const h of INSTANCES) {
+        const hr = heroRadius(step, h.entry.reach), hd = h.dist = h.position.distanceTo(_c);
+        list.push({ id: h.hid, d: hd, tris0: h.tris[0], tris1: h.tris[1], wantsHero: hr > 0 && hd < hr * (1 + HYSTERESIS) });
+      }
+      sh.allowed = allowHero0(list);
+      sh.ver = version; sh.x = _c.x; sh.y = _c.y; sh.z = _c.z; sh.step = step;
     }
-    const allowed = allowHero0(list);
+    const allowed = sh.allowed;
     let lv = pickLevel(d, this.level < 0 ? -1 : this.level, r0);
     if (lv === 0 && !allowed.has(this.hid)) lv = 1;
     // what to build: the mass level inside 1.5x its range, the hero level inside 1.5x its radius (when allowed)
@@ -139,6 +149,7 @@ export class HeroLOD extends THREE.LOD {
   }
   dispose() {
     INSTANCES.delete(this);
+    version++;
     for (let i = 0; i < LEVELS; i++) if (this.geo[i] && this.keys[i]) release(this.keys[i]);
     if (this.geo[2]) this.geo[2].dispose(); // the silhouette is this building's own
   }

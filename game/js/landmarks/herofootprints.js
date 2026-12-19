@@ -19,5 +19,9 @@ export const HERO_FOOTPRINTS = [
   { entry: 'deraakerk', key: 'Der Aa-kerk', x: -170.34, y: 340.09, len: 67.6, wid: 37, angle: -0.329 },
   { entry: 'prinsenhof', key: 'Prinsenhof', x: 257.2, y: -152.86, len: 77.7, wid: 33.6, angle: -2.595 },
   { entry: 'provinciehuis', key: 'Provinciehuis', x: 326.39, y: -45.63, len: 63.2, wid: 57.3, angle: 1.04 },
+  { entry: 'pakhuis', key: 'Pakhuis Overijssel', x: -932.08, y: 531.02, len: 23.9, wid: 9.7, angle: 1.139 },
+  { entry: 'pakhuis', key: 'Pakhuis Friesland', x: -919.41, y: 530.2, len: 14.4, wid: 12.7, angle: 4.28 },
+  { entry: 'korenbeurs', key: 'Korenbeurs', x: -105.49, y: 311.24, len: 61.5, wid: 25.1, angle: -0.442 },
+  { entry: 'stadsschouwburg', key: 'Stadsschouwburg', x: 466.73, y: -157.19, len: 61.4, wid: 29.6, angle: -0.573 },
   { entry: 'peperbus', key: 'Sint-Jozefkathedraal', x: 532.56, y: 504.08, len: 55.6, wid: 32.7, angle: 0.977 },
 ];

@@ -62,6 +62,9 @@ De hoogtes zijn afgerond uit openbare bronnen (Wikipedia, gemeente- en rijksmonu
 | Der Aa-kerk | Der Aa-kerk | -170,34 / 340,09 | 67,6 x 37 | 58 | westtoren met klokkenverdieping en spits |
 | Prinsenhof | Prinsenhof | 257,2 / -152,86 | 77,7 x 33,6 | 20 | baksteen rond een binnenplaats, trappentoren |
 | Provinciehuis | Provinciehuis | 326,39 / -45,63 | 63,2 x 57,3 | 42 | toren met klok en koperen lantaarn; het Aa-Paleis is dit gebouw, de nieuwbouw erachter niet gedaan |
+| Pakhuis Overijssel en Pakhuis Friesland | Pakhuis Overijssel, Pakhuis Friesland | -932,08 / 531,02 en -919,41 / 530,2 | 23,9 x 9,7 en 14,4 x 12,7 | 16 | kleine pakhuizen met luiken, trapgevel, takelbalk en kraan; 4.000 tot 7.000 driehoeken |
+| Korenbeurs | Korenbeurs | -105,49 / 311,24 | 61,5 x 25,1 | 16 | neoclassicistisch met portiek |
+| Stadsschouwburg | Stadsschouwburg | 466,73 / -157,19 | 61,4 x 29,6 | 22 | neoclassicistisch met portiek en een hoog toneelhuis erachter |
 | Sint-Jozefkathedraal (de Peperbus) | Sint-Jozefkathedraal | 532,56 / 504,08 | 55,6 x 32,7 | 66 | de ronde westtoren met kegeldak is de "peperbus" |
 
 De driehoekstabel per niveau staat in de galerij (gegenereerd: `node scripts/landmarks_hero_gallery.mjs`).
@@ -69,7 +72,7 @@ De driehoekstabel per niveau staat in de galerij (gegenereerd: `node scripts/lan
 ### Nog niet gedaan (eerlijk)
 
 - **Noorderhaven-pakhuizen en Waagstraat/Vismarkt-gevels:** de kaartdata heeft hier geen benoemde panden met bruikbare omtrekken (het zijn rijen huizen zonder naam); zonder voetafdruk geen
-  plaatsing. Aanpak voor later: een gevelrij-module die over een straatlijn werkt (`herokit.stepGable` en `windowWall` zijn er al).
+  plaatsing. De twee benoemde pakhuizen die de data wel kent (Pakhuis Overijssel en Friesland, aan de Westerhaven) zijn gedaan. Aanpak voor later: een gevelrij-module die over een straatlijn werkt (`herokit.stepGable` en `windowWall` zijn er al).
 - **De blauwe loopbrug, de Verbindingskanaalbrug, de Visserbrug:** bruggen zijn geen gebouwen; ze komen uit de bruggenlaag (`roadstructures3d.js`), niet uit deze laag. Aparte opdracht.
 - **Het Witte Paard (Ome Loeks), Ebbingekwartier:** geen voetafdruk; een standbeeld is een prop (propregister), het Ebbingekwartier zijn losse BAG-panden. Latere ronde.
 - **Een eigen verre impostor met textuur:** niveau 3 is nu geometrie (blok + spits), geen billboard. Een billboard vraagt een textuurtoestand per gezichtshoek; dat staat in ADR 0077 als afgewezen voor nu.

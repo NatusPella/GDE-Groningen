@@ -13,6 +13,8 @@ import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraachurch.js';
 import { PRINSENHOF, buildPrinsenhof, farPrinsenhof } from './prinsenhof.js';
 import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provincehouse.js';
 import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
+import { WAREHOUSE, buildWarehouse, farWarehouse } from './warehouse.js';
+import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farTheatre } from './theatre.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
 // as landmarks3d.js keys its models), the real height (m, public sources, docs/LANDMARKS-HERO.md), the module's builder
@@ -43,6 +45,9 @@ export const HERO_ENTRIES = [
   E(DERAAKERK, 'Der Aa-kerk', buildDerAaKerk, farDerAaKerk, { reach: 1.2 }),
   E(PRINSENHOF, 'Prinsenhof', buildPrinsenhof, farPrinsenhof, { reach: 1.1 }),
   E(PROVINCIEHUIS, 'Provinciehuis', buildProvinciehuis, farProvinciehuis, { reach: 1.2 }),
+  E(WAREHOUSE, ['Pakhuis Overijssel', 'Pakhuis Friesland'], buildWarehouse, farWarehouse, { tri0: [4000, 60000], tri1: [600, 6500], reach: 1 }),
+  E(KORENBEURS, 'Korenbeurs', buildKorenbeurs, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
+  E(STADSSCHOUWBURG, 'Stadsschouwburg', buildStadsschouwburg, farTheatre, { tri0: [6000, 60000], tri1: [800, 6500] }),
   E(PEPERBUS, 'Sint-Jozefkathedraal', buildPeperbus, farPeperbus, { reach: 1.4, tri1: [1000, 6500] }),
 ];
 
