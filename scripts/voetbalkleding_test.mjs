@@ -20,7 +20,7 @@ const KIT_IDS = [...D.SPORT_IDS];
 
 t('de catalogus: 25 voetbalstukken achteraan, de oude 67 en het palet onaangeroerd, elk stuk geldig, de stadssjaal als laatste', () => {
   assert.equal(KIT_IDS.length, 25);
-  assert.equal(D.ITEMS.length, 93);
+  assert.ok(D.ITEMS.length >= 93, 'de catalogus groeit alleen achteraan (outfitdefs.js, #1151)');
   assert.equal(D.ITEM_INDEX.stadssjaal, 92, 'nieuwe stukken staan achteraan: de stadssjaal na de voetbalstukken');
   assert.equal(sha(D.ITEMS.slice(0, 67).map((i) => i.id).join(',')), '49830dbafc854dd1', 'de volgorde van de oude stukken is vast (outfit-code)');
   assert.equal(sha(D.PALETTE_IDS.slice(0, 39).join(',')), 'ce0c86d255c618c9', 'het palet is append-only');

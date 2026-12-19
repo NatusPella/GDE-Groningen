@@ -27,6 +27,21 @@ export const OUTFIT_LINES = {
   'look:werkpak': ['Zo, aan het werk?', 'Een klusje, zie ik.', 'Dat is een echte werker.'],
   'look:zomeravond': ['Mooie avond voor een jurk.', 'Een lange zomeravond, hè?', 'Die ketting staat je goed.'],
   'look:tuindag': ['Tuinieren, zeker?', 'De buren kijken mee, hè?', 'Jij hebt groene vingers, zie ik.'],
+  // herkenbare outfits (#1151, outfitdefs.js): een passant ziet aan je kleren wat je bent, of wat je speelt
+  'look:agent': ['Is dat een echt uniform? Dat lijkt me niet.', 'Agent? Laat maar eens een legitimatie zien.', 'Dat is een verkleedpak, hè? Pas maar op.'],
+  'look:supporter': ['Groen-wit! Tot in de kist!', 'Mooi wapen op die borst. Wie wint er zondag?', 'Een echte Stadjers-fan, zie ik.'],
+  'look:brandweer': ['Brandweer? Waar is de brand?', 'Mooie helm, hoor.', 'Gelukkig, de brandweer is er.'],
+  'look:ambulance': ['Haast je je naar iemand toe?', 'Prettig dat jullie er zijn.', 'Mooie jas, die gele.'],
+  'look:gemeente': ['Fijn dat de stad schoon blijft.', 'Aan het werk, zie ik. Goed zo.', 'Dat oranje zie je van ver.'],
+  'look:bouwvakker': ['Veilig werken, hè?', 'Helm op, goed zo.', 'Waar wordt er gebouwd?'],
+  'look:schipper': ['Een schipper! Ga je het Reitdiep op?', 'Mooie gele jas, en het regent niet eens.', 'Goede vaart!'],
+  'look:loonwerker': ['Loonwerker? Het gras moet gemaaid.', 'Mooie overall, hoor.', 'Veel werk op het land?'],
+  'look:horeca': ['Mag ik een bestelling doen?', 'Gezellig, jouw terras.', 'Netjes, die schort.'],
+  'look:toerist': ['Zoek je de Martinitoren? Rechtdoor!', 'Mooie hoed, daar word je blij van.', 'Welkom in Grunn!'],
+  'look:wielrenner': ['Lekker aan het fietsen?', 'Mooi shirt, dat gele.', 'Veel snelheid, maar let op de fietspaden.'],
+  'look:festivalband': ['Mooi shirt! Ken ik die band?', 'Op weg naar het festival?', 'Zing je straks mee?'],
+  'look:student': ['Op weg naar college?', 'Hoodie en rugzak, een echte student.', 'Fiets je naar de campus?'],
+  'look:zomerdag': ['Heerlijk weer, hè?', 'Zonnebril op, zo hoort het.', 'Zomer in Grunn, daar doen we het voor.'],
 };
 
 const SET_KEYS = [...new Set(SETS.map((s) => s.key))];
@@ -56,8 +71,12 @@ export function outfitLine(worn, roll = 0, ch = null) {
 const NIGHT_FROM = 21, NIGHT_TO = 5;
 const INCOGNITO_STARE = 0.4;
 export const isNightHour = (h) => Number.isFinite(h) && (h >= NIGHT_FROM || h < NIGHT_TO);
+// Een nepuniform valt op, op elk uur: passanten kijken je na, en zeggen het ook (OUTFIT_LINES look:agent). De politie zelf reageert via de vermomming (disguise.js).
+const NEPUNIFORM_STARE = 0.5;
 export function outfitStare(worn, hour, ch = null) {
-  return outfitKey(worn, ch) === 'set:incognito' && isNightHour(hour) ? INCOGNITO_STARE : 0;
+  const k = outfitKey(worn, ch);
+  if (k === 'look:agent') return NEPUNIFORM_STARE;
+  return k === 'set:incognito' && isNightHour(hour) ? INCOGNITO_STARE : 0;
 }
 
 // Hoe vaak een groet over de outfit gaat als er een is (de rest blijft "Moi!").

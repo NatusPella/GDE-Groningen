@@ -12,11 +12,12 @@
 //  - NPC's gebruiken dezelfde stukken en dezelfde compositie (npcOutfit, outfitToLook): deterministisch uit zaad en rol.
 import {
   SLOT_IDS, REQUIRED_SLOTS, ITEMS, ITEM_BY_ID, ITEM_INDEX, SETS, SET_BY_ID, LOOKS, LOOK_BY_ID, KIND_LOOK, PALETTE_IDS, PALETTE_INDEX,
-  DEFAULT_WORN, ROLE_POOLS, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
+  DEFAULT_WORN, ROLE_POOLS, UNIFORM_ROLES, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
   parsePiece, pieceLabel, colorHex, colorName, setsFor, setKeyFor,
 } from './clothingdata.js';
 import { REWARD_PIECES } from './collectrewards.js'; // G38: stukken die je alleen met verzamelen krijgt
 import { kitShirtSpec, patternGeometry, npcFootballer } from './clothingkit.js';
+import { detailLook } from './outfitdetail.js'; // #1151: meer detail per stuk (kraag, banden, zakken, patronen) als lijst voor het model
 import { HAIR_STYLE_IDS, HAIR_COLORS, HAIR_COLOR_BY_ID, HAIR_STYLES, DEFAULT_HAIR, NPC_HAIR, NPC_HAIR_COLORS, parseHair, BODY_IDS, BODY_TYPES, NPC_BODY } from './clothinghair.js';
 
 export const CHARS = ['tammo', 'anita'];
@@ -432,6 +433,7 @@ export function outfitToLook(worn, base = {}, extras = null) {
   const hair = worn.hair && parseHair(worn.hair);
   if (hair) { out.hairStyle = hair.style; if (hair.hex != null) out.hair = hair.hex; }
   if (worn.body && BODY_TYPES[worn.body]) out.body = worn.body;
+  look.detail = detailLook(worn); // [[sleutel, kleur]] of null: models3d_outfitdetail.js tekent de extra vlakken
   out.shirt = shirt;
   out.look = look;
   return out;
@@ -552,13 +554,15 @@ export function npcOutfit(seed, role = 'voetganger', ctx = {}) {
     let id = pickWeighted(list, r);
     // het weer: bij regen vaker een jas, bij hitte korte broeken en geen jas
     if (slot === 'outer' && ctx.rain && !id && r() < 0.5) id = 'regenjas';
-    if (slot === 'outer' && ctx.hot && id && id !== 'veiligheidsjas' && id !== 'koksjas') id = null;
+    if (slot === 'outer' && ctx.hot && id && id !== 'veiligheidsjas' && id !== 'koksjas' && !UNIFORM_ROLES.has(role)) id = null;
     if (slot === 'bottom' && ctx.hot && (id === 'jeans' || id === 'pantalon') && r() < 0.5) id = 'korte_broek';
     if (slot === 'bottom' && ctx.rain && id === 'korte_broek') id = 'jeans';
     if (!id) continue;
     const item = ITEM_BY_ID[id];
     if (!item) continue;
-    const color = pickColor(item, mood, r);
+    // een rol met vaste kleuren (outfitdefs.js: een agent is lichtblauw en donkerblauw) kiest alleen uit de kleuren van de pool
+    const entry = list.find((e) => e[0] === id), only = entry && Array.isArray(entry[2]) ? entry[2].filter((c) => item.colors.includes(c)) : null;
+    const color = only && only.length ? only[Math.floor(r() * only.length)] : pickColor(item, mood, r);
     worn[slot] = `${id}.${color}`;
   }
   // een jurk dekt shirt en broek: geen losse jurk onder een korte broek
