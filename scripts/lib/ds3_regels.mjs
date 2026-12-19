@@ -205,7 +205,16 @@ export const SVG_GEOMETRIE = [
   [/^game\/js\/forsalecard\.js$/, 'de omtrek van een perceel op de Te koop-kaart is de echte vorm uit de data (#1233): geometrie, geen icoon'],
   [/^game\/js\/pigeonguide\.js$/, 'de richtingspijl naar de volgende plek draait mee met de hoek (data), met omtrek en schaduw: geometrie, geen icoon'],
 ];
-const svgGeometrie = (f) => SVG_GEOMETRIE.some(([re]) => re.test(f));
+// Eigen pictogrammen en silhouetten waarvoor de gebundelde Phosphor-set (206 namen, game/js/phosphordata.js) geen equivalent heeft:
+// voertuig- en wapensilhouetten, het HUD-portret, het streeppatroon, de wedstrijd- en bijbaanpictogrammen en de kleine reeksen
+// per scherm. Een glyph die wel een Phosphor-naam heeft, gaat via icons.js; de rest wacht op de Phosphor-pakketmap voor
+// scripts/ui/phosphor_kies.mjs (ADR 0041). Elke regel noemt wat er staat; een nieuw bestand met een eigen <svg> telt wel mee.
+export const SVG_EIGEN_VORM = [
+  [/^game\/js\/garageui\.js$/, 'voertuigsilhouetten in de garage (auto, bus, boot, vliegtuig): vormen op 48x48 zonder Phosphor-equivalent'],
+  [/^game\/js\/hud_panel\.js$/, 'HUD-portret met haarpad, het streeppatroon (raster), de wapensilhouetten (48x24), de richtingspijl en het voertuigicoon die per frame hun pad krijgen, en de zoekniveau-ster met eigen vulregels'],
+  [/^game\/js\/(?:missionicons|shopicons|calendar|achievementicons|achievementsui|loopbaanui|visboekui|golficons|farmcards|simhud|hudcards|prompts|regelwidget|pigeonmode)\.js$/, 'eigen pictogrammenreeks (missiesoorten, winkelsoorten, kalenderdagen, prestatiesoorten, loopbanen, vissoorten, golfslagen, veldstanden, regelwidgets, duivenmodus): per glyph zonder Phosphor-equivalent in de gebundelde set, de rest wacht op de pakketmap'],
+];
+const svgGeometrie = (f) => SVG_GEOMETRIE.some(([re]) => re.test(f)) || SVG_EIGEN_VORM.some(([re]) => re.test(f));
 
 export function bewustReden(f) {
   if (BEWUST[f]) return BEWUST[f];
