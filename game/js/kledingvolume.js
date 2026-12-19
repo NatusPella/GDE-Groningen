@@ -13,7 +13,7 @@
 // ctx.face (ogen, mond). Assen: de mens kijkt langs +x, links is -z, y is omhoog.
 export const VOLUME_VERSION = 1;
 export const VOLUME_MODELS = ['basis', 'torso', 'broek', 'rok', 'schoen', 'hoed', 'sjaal', 'tas', 'bril', 'handschoen', 'schort'];
-export const VOLUME_BUDGET = Object.freeze({ near0: 1350, near1: 2900, margin: 0.003 });
+export const VOLUME_BUDGET = Object.freeze({ near0: 1400, near1: 3000, margin: 0.003 });   // 1350 / 2900 plus de mouwdeksels en de schouderkap-ringen (schoudernaad, v077-x-kleding3d)
 
 const TAU = Math.PI * 2;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -331,7 +331,7 @@ function bandOn(B, sts, ease, F, y0, y1, color, lift = 0.004, n = null) {
 // ------------------------------------------------------------------------------------------------ mouwen
 // de schouderkap (deltaspier) van de basislaag: stations en uitstulping, gedeeld met de mouwen
 const SHOULDER_BLEND = 0.12;
-const CAP_F = [0, 0.1, 0.17];
+const CAP_F = [0, 0.1];
 const capBump = (f) => 0.01 * Math.sin(Math.PI * clamp(f / 0.34, 0, 1));
 const SLEEVE_END = { geen: 0, kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 };
 function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
@@ -893,7 +893,7 @@ function baseBody(ctx, p, level) {
   // armen: van de schouder tot de pols; bij een kind een shirtmouw tot halverwege de bovenarm
   for (const A of F.arms) {
     const cnt = o.level ? 5 : 3, fs = Array.from({ length: cnt }, (_, k) => (0.985 * k) / (cnt - 1));
-    if (yoke) { fs.splice(1, 0, 0.1, 0.17); fs[fs.length - 1] = 1.1; }   // een schouderkap (deltaspier) bij de schouder, en de arm loopt tot over de pols zodat er geen gat naar de hand is
+    if (yoke) { fs.splice(1, 0, 0.1); fs[fs.length - 1] = 1.1; }   // een schouderkap (deltaspier) bij de schouder, en de arm loopt tot over de pols zodat er geen gat naar de hand is
     const sl = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const mkR = (s, c, ease = -0.008) => ({ pts: ringPts(s, ease), c: s.c, color: c, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) });
     const list = [];
