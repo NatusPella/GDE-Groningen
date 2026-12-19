@@ -1,3 +1,4 @@
+import { zetUitStoel } from './holds.js';
 import { releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -1123,7 +1124,7 @@ function arrive(w) {
   // #961: een landhalte zet je op de perronvloer (1,02 m), niet op de grond
   // ernaast; op een stadstation is dit 0.
   p.gz = Number.isFinite(to.arrive.z) ? to.arrive.z : 0;
-  p.inVehicle = null; p.water = null; p.swimming = false; p.climb = null;
+  zetUitStoel(w, p); p.water = null; p.swimming = false; p.climb = null;
   const c = w.companion;
   if (c && c.state !== 'dead' && !meerSpelers(w)) { // met meer spelers reist alleen jezelf; de anderen blijven (#452)
     if (c.inVehicle) { c.inVehicle.passenger = null; c.inVehicle = null; }

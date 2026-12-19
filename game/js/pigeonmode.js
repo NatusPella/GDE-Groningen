@@ -1,3 +1,4 @@
+import { zetUitStoel } from './holds.js';
 import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { districtAt } from './districtat.js';
@@ -1775,7 +1776,7 @@ export function stopPigeonMode(w = world) {
   pl.angle = angle;
   pl.vx = 0; pl.vy = 0; pl.z = 0; pl.vz = 0;
   pl.gz = map.groundHeightAt ? map.groundHeightAt(spot.x, spot.y, 0) || 0 : 0;
-  pl.inVehicle = null;
+  zetUitStoel(w, pl);   // #1606: ook v.driver leeg
   pl.water = null; pl.swimming = false; pl.climb = null;
   placeCompanion(w, spot.x, spot.y, angle);
   releaseCamera(w, 'duif');

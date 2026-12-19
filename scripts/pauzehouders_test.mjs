@@ -1,36 +1,59 @@
-// Schermen die de wereld pauzeren zolang ze open zijn (laadscherm, reisscène, tuningwerkplaats; #1292, #1299 punt 7).
-// phone.js refreshPause schreef world.uiPaused elk beeld opnieuw, zodat de pauze na één beeld verdween: de houders staan
-// nu in world.loadHolds (loadlogic.js) en tellen in die berekening mee. Gedrag, geen bronregels (#1298).
+// #1606 punt 37: de pauze volgt uit houders (loadlogic.js houdPauze, pauzeVanHouders) en wie uit een stoel gaat laat v.driver los (holds.js zetUitStoel).
 //   node scripts/pauzehouders_test.mjs
 import assert from 'node:assert/strict';
-import { setLoadHold, loadHeld } from '../game/js/loadlogic.js';
+import { houdPauze, pauzeVanHouders, setLoadHold } from '../game/js/loadlogic.js';
+import { zetUitStoel } from '../game/js/holds.js';
+let n = 0;
+const t = (naam, fn) => { fn(); n++; console.log('ok  ' + naam); };
 
-let n = 0, fails = 0;
-const t = (naam, fn) => { n++; try { fn(); console.log('ok    ' + naam); } catch (e) { fails++; console.log('FAIL  ' + naam + ' :: ' + e.message); } };
-// dezelfde berekening als refreshPause: alleen de houders (de andere schermen staan dicht)
-const refresh = (world) => { world.uiPaused = loadHeld(world); };
-
-t('een open werkplaats houdt de pauze over beelden heen, dicht niet meer', () => {
-  const world = {};
-  setLoadHold(world, 'tuning', true);
-  for (let i = 0; i < 5; i++) { refresh(world); assert.equal(world.uiPaused, true, `beeld ${i}`); }
-  setLoadHold(world, 'tuning', false);
-  refresh(world);
-  assert.equal(world.uiPaused, false);
+t('twee schermen die elkaar overlappen wissen elkaars pauze niet', () => {
+  const w = { uiPaused: false };
+  houdPauze(w, 'laadscherm', true);
+  houdPauze(w, 'afspeelvooruit', true);
+  assert.equal(w.uiPaused, true);
+  houdPauze(w, 'laadscherm', false);
+  assert.equal(w.uiPaused, true, 'het tweede scherm houdt nog');
+  houdPauze(w, 'afspeelvooruit', false);
+  assert.equal(w.uiPaused, false);
 });
-t('zonder houders geen pauze, ook niet zonder wereld', () => {
-  assert.equal(loadHeld({}), false);
-  assert.equal(loadHeld(null), false);
+t('een filmpauze en een houder gelden naast elkaar', () => {
+  const w = { cinematicPause: true };
+  assert.equal(pauzeVanHouders(w), true);
+  houdPauze(w, 'x', true);
+  w.cinematicPause = false;
+  assert.equal(pauzeVanHouders(w), true);
+  houdPauze(w, 'x', false);
+  assert.equal(w.uiPaused, false);
 });
-t('twee houders laten elkaar niet los', () => {
-  const world = {};
-  setLoadHold(world, 'tuning', true);
-  setLoadHold(world, 'laadscherm', true);
-  setLoadHold(world, 'tuning', false);
-  assert.equal(loadHeld(world), true, 'het laadscherm houdt de wereld nog stil');
-  setLoadHold(world, 'laadscherm', false);
-  assert.equal(loadHeld(world), false);
+t('een verlopen vorige stand komt nooit meer terug', () => {
+  const w = { uiPaused: true };            // een andere schrijver liet dit staan
+  houdPauze(w, 'ringcheck-lap', true);
+  houdPauze(w, 'ringcheck-lap', false);
+  assert.equal(w.uiPaused, false);
 });
-
-console.log(fails ? `pauzehouders_test: ${fails} van ${n} mislukt` : `pauzehouders_test: ${n}/${n} ok`);
-process.exit(fails ? 1 : 0);
+t('uiHard (een filmpje voor iedereen) houdt vast', () => {
+  const w = { uiHard: true };
+  assert.equal(houdPauze(w, 'a', false), true);
+});
+t('zonder wereld geen fout', () => { assert.equal(pauzeVanHouders(null), false); setLoadHold(null, 'a', true); });
+t('zetUitStoel maakt stoel en bestuurder samen leeg', () => {
+  const v = { driver: 'player', passengers: [] };
+  const p = { inVehicle: v };
+  assert.equal(zetUitStoel({}, p), v);
+  assert.equal(p.inVehicle, null);
+  assert.equal(v.driver, null);
+});
+t('zetUitStoel haalt een passagier en de metgezel uit het voertuig', () => {
+  const c = { };
+  const v = { driver: 'ai', passenger: c, passengers: [c] };
+  c.inVehicle = v;
+  zetUitStoel({}, c);
+  assert.equal(v.driver, 'ai');
+  assert.equal(v.passenger, null);
+  assert.equal(v.passengers.length, 0);
+});
+t('zetUitStoel zonder voertuig of lichaam is veilig', () => {
+  assert.equal(zetUitStoel({}, { inVehicle: null }), null);
+  assert.equal(zetUitStoel({}, null), null);
+});
+console.log(`pauzehouders: alle ${n} checks groen`);

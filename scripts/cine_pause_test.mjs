@@ -25,9 +25,9 @@ ok(/pause: false, timeScale: 1,/.test(bron), 'het standaardgedrag is niet pauzer
 // 2. de eigenaar in cinematics: pauze aan bij begin, vorige stand terug bij het einde
 const on = blok(bron, 'function pauseOn() {', 'function pauseOff()');
 const off = blok(bron, 'function pauseOff() {', 'export function getCinemaCamMode');
-ok(/world\.uiPaused = true/.test(on) && /world\.cinematicPause = true/.test(on), 'pauseOn zet world.uiPaused (en de eigen vlag)');
-ok(/pausePrevUi = !!world\.uiPaused/.test(on), 'de vorige stand wordt bewaard');
-ok(/world\.uiPaused = pausePrevUi/.test(off) && /world\.cinematicPause = false/.test(off), 'pauseOff zet de vorige stand terug');
+ok(/pauzeVanHouders\(world\)/.test(on) && /world\.cinematicPause = true/.test(on), 'pauseOn zet de eigen vlag en leidt world.uiPaused af (#1606)');
+ok(!/pausePrevUi/.test(on), 'er wordt geen vorige stand meer bewaard (#1606)');
+ok(/pauzeVanHouders\(world\)/.test(off) && /world\.cinematicPause = false/.test(off), 'pauseOff laat de pauze uit de houders volgen (#1606)');
 const begin = blok(bron, 'function begin(spec) {', 'function finish(');
 ok(/attachVoices\(active\);\s*if \(active\.pause\) pauseOn\(\);/.test(begin), 'begin zet de pauze meteen als de scène dat vraagt');
 const finish = blok(bron, 'function finish(skipped, replaced = false) {', 'function updateSkipHold');

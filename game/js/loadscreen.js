@@ -15,7 +15,7 @@ import { loadScreenHtml, missionPicture } from './loadscene.js';
 import { createGate, gateTick, fadeMs, wachtOpGastheer } from './loadgate.js';
 import { openerNaam } from './coopplayers.js';
 import { registerNoticeHold, noticeQueue } from './notifyqueue.js';
-import { JUMP_M as JM, loadKind, stepProgress, startProgress, loadPending, loadStepAt, easeBar, setLoadHold, retargetProgress, warmPlan } from './loadlogic.js';
+import { JUMP_M as JM, loadKind, stepProgress, startProgress, loadPending, loadStepAt, easeBar, setLoadHold, houdPauze, retargetProgress, warmPlan } from './loadlogic.js';
 
 export const JUMP_M = JM;
 
@@ -94,9 +94,7 @@ export function startLoadScreen(world, opts = {}) {
   // laadscherm nog seconden traag bleef. De straal is de boot van de prewarm-lus
   // (PREWARM_R, 110 m) met een lange looptijd: het scherm dekt de eerste frames.
   { const w = warmPlan(kind); prewarmStreamAt(x, y, w.secs, w.radius); } // #1292 punt 5: ook de korte hop warmt een kleine ring
-  const wasPaused = !!world.uiPaused;
-  world.uiPaused = true;
-  setLoadHold(world, 'laadscherm', true); // phone.js refreshPause keeps uiPaused on while this hold stands
+  houdPauze(world, 'laadscherm', true); // phone.js refreshPause keeps uiPaused on while this hold stands (#1606: geen vorige stand meer onthouden)
   zachtePauze(world, 'laden', true); // met meer spelers loopt de wereld door (#452)
   const fill = el.querySelector('.ls-bar i');
   const barEl = el.querySelector('.ls-bar');
@@ -122,8 +120,7 @@ export function startLoadScreen(world, opts = {}) {
     // Opent er tijdens de fade al een nieuw laadscherm, dan houdt dat de pauze vast en laat dit scherm hem staan.
     const release = () => {
       if (active) return;
-      setLoadHold(world, 'laadscherm', false);
-      world.uiPaused = wasPaused;
+      houdPauze(world, 'laadscherm', false);
       zachtePauze(world, 'laden', false);
     };
     setTimeout(() => { el.remove(); release(); }, ms);

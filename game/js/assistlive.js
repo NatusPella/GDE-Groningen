@@ -7,6 +7,7 @@ import { getSettings, setSetting } from './settings.js';
 import { KEYS } from './storagekeys.js';
 import { AUTOPLAY, STORY_TEST } from './devflags.js';
 import { zachtePauze } from './coopgroep.js';
+import { houdPauze } from './loadlogic.js';
 import { maakWidget } from './regelwidget.js'; // #989: wat de hulp verandert als icoon met een woord, niet als zin
 
 let data = null;
@@ -89,7 +90,7 @@ function closeOffer(choice, tel = true) {
   clearTimeout(offerTimer);
   d.el.hidden = true;
   if (d.world) {
-    d.world.uiPaused = false;
+    houdPauze(d.world, 'hulpaanbod', false);
     zachtePauze(d.world, 'hulpaanbod', false);
     if (d.world.input) d.world.input.reset();
   }
@@ -120,7 +121,7 @@ export function maybeOfferHelp(world, stepId, fails) {
   dlg.world = world;
   dlg.stepId = stepId;
   dlg.prevFocus = document.activeElement;
-  world.uiPaused = true;
+  houdPauze(world, 'hulpaanbod', true);
   zachtePauze(world, 'hulpaanbod', true); // met meer spelers loopt de wereld door (#452)
   if (document.pointerLockElement) document.exitPointerLock();
   dlg.el.hidden = false;

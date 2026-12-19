@@ -237,6 +237,21 @@ export function setLoadHold(world, source, on) {
   if (on) holds[source] = true; else delete holds[source];
 }
 export const loadHeld = (world) => !!(world && world.loadHolds && Object.keys(world.loadHolds).length);
+// #1606 punt 37: een scherm dat de wereld stilzet onthield vroeger de 'vorige stand' van world.uiPaused en zette die terug. Twee schermen
+// die elkaar overlapten wisten elkaars pauze dan uit (of zetten een verlopen stand terug), en op een pad waar phone.js refreshPause niet
+// draait bleef de pauze hangen. Nu houdt elk scherm een eigen houder (setLoadHold) en leidt de pauze zich af van wie er nog houdt:
+// een houder, een filmpje voor iedereen (uiHard) of een filmscène met pauze (cinematicPause). Wie een houder laat vallen roept dit aan.
+// Puur: alleen world.loadHolds, uiHard en cinematicPause; de dialogen die refreshPause kent (phone.js) blijven daar hun eigen vlag.
+export function pauzeVanHouders(world) {
+  if (!world) return false;
+  world.uiPaused = loadHeld(world) || !!world.uiHard || !!world.cinematicPause;
+  return world.uiPaused;
+}
+// Eén scherm: houder aan of uit en meteen de pauze erop afgeleid. Geeft de nieuwe stand van world.uiPaused.
+export function houdPauze(world, source, on) {
+  setLoadHold(world, source, on);
+  return pauzeVanHouders(world);
+}
 
 // A second jump while the screen is already up (a respawn or a mission start right after fast travel, a save loaded
 // twice): the wait starts again for the new place. The bar keeps what it showed (it never goes back); the calm

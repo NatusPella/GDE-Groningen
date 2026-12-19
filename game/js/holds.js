@@ -48,3 +48,19 @@ export function pauseHolders(world, screens = null) {
   for (const [k, v] of Object.entries(screens || {})) if (v) out.push(k);
   return out;
 }
+
+// #1606 punt 37: p.inVehicle en v.driver zeggen hetzelfde. De duif, de treinreis en de ballon zetten p.inVehicle op null en lieten
+// v.driver = 'player' staan: de dev-checker (invariants.js 'bestuurder-en-stoel') meldde een voertuig met een bestuurder die er niet zit.
+// Eén plek om iemand uit zijn stoel te zetten, voor de speler of de metgezel: de stoel én de bestuurder (of passagier) gaan samen leeg.
+// Geeft het voertuig waar hij uit ging, of null.
+export function zetUitStoel(_world, body) {
+  if (!body) return null;
+  const v = body.inVehicle || null;
+  if (v && typeof v === 'object') {
+    if ((v.driver === 'player' && !(_world && body === _world.companion)) || v.driver === body) v.driver = null;
+    if (v.passenger === body) v.passenger = null;
+    if (Array.isArray(v.passengers)) { const i = v.passengers.indexOf(body); if (i >= 0) v.passengers.splice(i, 1); }
+  }
+  body.inVehicle = null;
+  return v;
+}

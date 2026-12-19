@@ -52,6 +52,7 @@ import { DRIFT_ZONE, DRIFT_MEDAL_AT } from './driftzone.js';
 import { getGoal, setGoal, clearGoal } from './goal.js';
 import { drawMapIcon } from './hud_panel.js';
 import { zachtePauze } from './coopgroep.js';
+import { houdPauze } from './loadlogic.js';
 import { samenWaarschuwing } from './coopstatus.js';
 import { missieMagVanuitMenu, MISSIE_VIA_STARTPUNT } from './coopgast.js';
 import { kiesSpaardoel, eigenTypen } from './spaardoel.js'; // audit speelbaarheid 23-11: iets om voor te sparen
@@ -884,7 +885,7 @@ function closeDialog(go) {
   const d = dlg;
   d.el.hidden = true;
   if (d.world) {
-    d.world.uiPaused = !!d.prevUiPaused;
+    houdPauze(d.world, 'afspeelvooruit', false);
     zachtePauze(d.world, 'afspeelvooruit', false);
     if (d.world.input) d.world.input.reset();
   }
@@ -904,8 +905,7 @@ function confirmPlayAhead(world, ahead, onGo) {
   dlg.onGo = onGo;
   dlg.world = world;
   dlg.prevFocus = document.activeElement;
-  dlg.prevUiPaused = !!world.uiPaused;
-  world.uiPaused = true;
+  houdPauze(world, 'afspeelvooruit', true);   // #1606: een houder in plaats van de vorige stand
   zachtePauze(world, 'afspeelvooruit', true); // met meer spelers loopt de wereld door (#452)
   if (document.pointerLockElement) document.exitPointerLock();
   el.hidden = false;

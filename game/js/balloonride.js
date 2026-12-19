@@ -11,6 +11,7 @@
 //
 // Samen spelen: de brander draait bij wie het spel opende. Een gast zit mee als passagier (vehicle_balloon.js stapIn met gast) en krijgt zijn eigen
 // loon en punten via loopbaanVerdien (deel: true). Valt de piloot weg (pilotWeg), dan landt de ballon zacht met de gast aan boord.
+import { zetUitStoel } from './holds.js';
 import { claimCamera, releaseCamera } from './camerahouder.js';
 import { hoofdspeler } from './players.js';
 import { playerBusy } from './busy.js';
@@ -157,7 +158,7 @@ function startRide(w, c) {
   w.balloonRide = { craft: c, t: 0, camYaw: null, flown: 0, prevHide: !!w.cinematicHidePlayers, rewarded: false };
   w.cinematicHidePlayers = true; // de speler en zijn metgezel zitten in de mand (balloonride3d.js tekent ze daar)
   releaseCamera(w, 'ballon');
-  if (p) { p.vx = 0; p.vy = 0; p.inVehicle = null; }
+  if (p) { p.vx = 0; p.vy = 0; zetUitStoel(w, p); }
   c.maxZ = c.flight.z; c.startX = c.x; c.startY = c.y; c.airT = 0;
   // Een mand die met een lege tank landde bleef leeg: tankOp werd nergens aangeroepen, dus opnieuw instappen gaf een brander die niets
   // deed (kwaliteitsronde 0.70). Wie op de grond (niet op het water) instapt, krijgt een volle tank van de grondploeg.
@@ -305,7 +306,7 @@ export function stopBalloonRide(w, { force = false } = {}) {
   let sp = { x: c.x + 2.6, y: c.y + 0.6 };
   if (oever) sp = oever;
   else if (map && map.openSpotNear) { try { const o = map.openSpotNear(sp.x, sp.y); if (o && Number.isFinite(o.x)) sp = o; } catch (e) { /* de eerste plek blijft */ devWarn('balloonride', e); } }
-  if (p) { p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.z = 0; p.vz = 0; p.gz = groundAt(w, sp.x, sp.y); p.inVehicle = null; }
+  if (p) { p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.z = 0; p.vz = 0; p.gz = groundAt(w, sp.x, sp.y); zetUitStoel(w, p); }
   const comp = w.companion;
   if (comp) { comp.x = sp.x + 1.1; comp.y = sp.y + 0.4; comp.vx = 0; comp.vy = 0; comp.z = 0; comp.gz = p ? p.gz : 0; }
   w.cinematicHidePlayers = r.prevHide;
