@@ -163,5 +163,26 @@ export function bezettingKansDag(klasse, uur, jsDag, vakantie = false, drukte = 
     else if (klasse === 'woon' || klasse === 'wijk' || klasse === 'schil') p *= 1 - 0.08 * dag;
     else if (klasse === 'centrum' || klasse === 'evenement') p = Math.min(1, p * (1 + 0.1 * dag));
   }
-  return Math.max(0, Math.min(1, p * drukte));
+  return Math.max(0, Math.min(1, p * drukte * drukteFactor(klasse, h, jsDag, vakantie)));
+}
+
+// ---- Aansluiting op het drukte-model van het verkeer (branch v077-d-verkeer, game/js/drukte.js) ----
+// drukte(segment { klasse, index }, uur, weekdag (0 = zondag), { vakantie }) geeft 0..1 (of null zonder profielen). Dit bestand importeert dat
+// module niet (het staat nog niet op deze basis); wie de branches samenvoegt roept na het laden van de profielen EEN keer aan:
+//     import { drukte } from './drukte.js';  zetDrukteBron(drukte);      // bijvoorbeeld in main.js naast setProfielen
+// Daarna mengt bezettingKansDag het verkeer erdoor: ritgebonden plekken (kantoor, P+R, winkel, centrum, station, evenement, garage, terrein) volgen voor
+// DRUKTE_GEWICHT het uurverloop van de wegen; plekken van bewoners (woon, wijk, schil, oprit, dorp) lopen er tegenin (veel verkeer = bewoners weg).
+export const DRUKTE_GEWICHT = 0.35;
+const RIT = new Set(['kantoor', 'pr', 'winkel', 'centrum', 'station', 'evenement', 'garage', 'terrein']);
+const BEWONER = new Set(['woon', 'wijk', 'schil', 'oprit', 'dorp']);
+const SEGMENT = { kantoor: { klasse: 'regionaal' }, pr: { klasse: 'ring' }, winkel: { klasse: 'straat' }, centrum: { klasse: 'straat' }, station: { klasse: 'ring' }, evenement: { klasse: 'straat' }, garage: { klasse: 'straat' }, terrein: { klasse: 'straat' } };
+let drukteBron = null;
+export const zetDrukteBron = (fn) => { drukteBron = typeof fn === 'function' ? fn : null; };
+// Factor 0..1 op de bezettingskans (1 = geen invloed). bron: een functie als drukte(); standaard de gezette bron; zonder bron: 1.
+export function drukteFactor(klasse, uur, jsDag, vakantie = false, bron = drukteBron, gewicht = DRUKTE_GEWICHT) {
+  if (!bron || !(RIT.has(klasse) || BEWONER.has(klasse))) return 1;
+  const d = bron(SEGMENT[klasse] || { klasse: 'straat' }, uur, jsDag, { vakantie });
+  if (!Number.isFinite(d)) return 1;
+  const v = Math.max(0, Math.min(1, d));
+  return RIT.has(klasse) ? 1 - gewicht + gewicht * v : 1 - 0.2 * gewicht * v;
 }

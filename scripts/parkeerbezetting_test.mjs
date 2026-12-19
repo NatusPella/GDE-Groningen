@@ -193,6 +193,19 @@ const pb = [PB[0] - RING, PB[1] - RING, PB[2] + RING, PB[3] + RING];
   ok(imp > all.length * 0.6, 'de meeste vakken hebben een eigen afwijking', imp);
 }
 
+// ---- aansluiting op het drukte-model van het verkeer (v077-d-verkeer drukte.js): een stand-in met dezelfde vorm ----
+{
+  const { drukteFactor, zetDrukteBron, DRUKTE_GEWICHT } = await import('../game/js/parkeerbezetting.js');
+  const stand = (seg, uur, weekdag, { vakantie = false } = {}) => { const werk = weekdag > 0 && weekdag < 6; const piek = Math.exp(-((uur - 8.5) ** 2) / 8) + Math.exp(-((uur - 17) ** 2) / 8); return Math.min(1, (werk ? 1 : 0.5) * piek * (vakantie ? 0.8 : 1)); };
+  ok(drukteFactor('kantoor', 8.5, 2, false, null) === 1 && drukteFactor('kantoor', 3, 2, false, undefined) === 1, 'zonder bron geen invloed');
+  ok(drukteFactor('kantoor', 8.5, 2, false, stand) > drukteFactor('kantoor', 3, 2, false, stand), 'ritgebonden plekken volgen het verkeer');
+  ok(drukteFactor('woon', 8.5, 2, false, stand) < drukteFactor('woon', 3, 2, false, stand), 'bewonersplekken lopen tegen het verkeer in');
+  ok(drukteFactor('kantoor', 3, 2, false, stand) >= 1 - DRUKTE_GEWICHT - 1e-9 && drukteFactor('woon', 8.5, 2, false, stand) >= 0.9, 'de invloed is begrensd');
+  ok(drukteFactor('kantoor', 8.5, 2, false, () => null) === 1 && drukteFactor('invalide', 8.5, 2, false, stand) === 1, 'een bron zonder profielen (null) en soorten zonder koppeling laten de kans staan');
+  const voor = bezettingKansDag('kantoor', 3, 2);
+  zetDrukteBron(stand); const na = bezettingKansDag('kantoor', 3, 2), piek = bezettingKansDag('kantoor', 11, 2); zetDrukteBron(null);
+  ok(na < voor && bezettingKansDag('kantoor', 3, 2) === voor && piek > 0.5, 'zetDrukteBron werkt en laat zich weer uitzetten');
+}
 // perfoff=parkeerbezetting en zonder data: de oude vaste vulling blijft werken
 D.initParkeerdata(null, null);
 { const w = mkWereld(0, 0, 100, 3); vul(w, 300); ok(P.sleepingParkedCars(w).size === 0, 'zonder data en zonder wegen blijft een lege kaart leeg (geen fout)'); }

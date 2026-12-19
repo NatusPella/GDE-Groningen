@@ -46,7 +46,7 @@ function plekContext(v) {
   const groep = p && p.bron === 0 ? GROEPEN[decodeGroep(p.soort)] : null;
   const terrein = terreinOp(v.x, v.y);
   const zone = zoneNabij(v.x, v.y, 25);
-  return { groep: groep || (zone && !terrein ? 'betaald' : null), zone: groep || !terrein ? zone : null, terrein: groep ? null : terrein };
+  return { groep: groep || (zone && !terrein ? 'betaald' : null), zone: groep || !terrein ? zone : null, terrein: groep ? null : terrein, terreinZone: terrein ? zone : null };
 }
 
 // Every frame (from updateOffences); pay(slot, v, soort) settles the note: slot 0 is the host himself. Met eleid (de instelling Parkeerbeleid)
@@ -71,7 +71,7 @@ export function updateParkeerbon(dt, world, pay, beleid = false) {
       if (st.sinds != null) { // net weggereden: een parkeerterrein vraagt bij het uitrijden zijn tarief
         const nu = beleid ? nuMinuten(world) : null;
         const c = st.ctx;
-        if (nu != null && c && c.terrein && nu - st.sinds >= 5) { const kind = terreinBon(c.terrein, nu - st.sinds); if (kind) { pay(v.coopBezit && Number.isFinite(v.coopBezit.slot) ? v.coopBezit.slot : 0, v, kind); n++; } }
+        if (nu != null && c && c.terrein && nu - st.sinds >= 5) { const kind = terreinBon(c.terrein, nu - st.sinds, c.terreinZone); if (kind) { pay(v.coopBezit && Number.isFinite(v.coopBezit.slot) ? v.coopBezit.slot : 0, v, kind); n++; } }
         st.sinds = null; st.ctx = null;
       }
       continue;

@@ -69,6 +69,14 @@ ok(terreinKosten(garage, 61) === 500 && terreinKosten(garage, 10 * 60) === 1800 
 ok(terreinBon(garage, 61) === 'parkeerTerrein6' && terreinBon(garage, 600) === 'parkeerTerrein18' && terreinBon(klein, 30) === 'parkeerTerrein2' && terreinBon(gratis, 99) === null, 'het bedrag gaat als een van de zes soorten over de lijn');
 ok(TERREIN_STAPPEN.every((s) => BON_SOORTEN['parkeerTerrein' + s] && BON_SOORTEN['parkeerTerrein' + s][0] === s), 'elke stap heeft zijn bon');
 
+// terreinen zonder fee-tag: de omgeving beslist (AANNAME)
+{
+  const open = { type: 0, fee: 2, toegang: 0, prive: false }, prive = { type: 0, fee: 2, toegang: 4, prive: false };
+  ok(terreinTarief(open, centrum).soort === 'terrein' && terreinTarief(open, null) === null && terreinTarief(open, { cent: 0 }) === null, 'onbekend terrein: betaald in een betaalzone, anders gratis');
+  ok(terreinTarief(prive, centrum) === null && terreinTarief({ ...open, prive: true }, centrum) === null, 'privéterrein of toegang alleen voor vergunning of klanten: nooit betaald');
+  ok(terreinBon(open, 61, centrum) === 'parkeerTerrein4' && terreinBon(open, 61, null) === null && terreinTarief({ type: 0, fee: 0 }, centrum) === null, 'fee=no blijft gratis, ook in een betaalzone');
+}
+
 // ---- bon via de simulatie: updateParkeerbon met beleid ----
 const au = D.PARK.automaten.find((a) => a.zone >= 0 && gem.zones[a.zone].cent === 450 && gem.zones[a.zone].maxMin === 120 && betaaldNu(gem.zones[a.zone], 3, 14)) || D.PARK.automaten[0];
 const mkWereld = (uur, dag, extra = {}) => {

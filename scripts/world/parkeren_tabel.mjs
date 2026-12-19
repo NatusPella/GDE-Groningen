@@ -19,3 +19,14 @@ D.forEachPlek(-1e5, -1e5, 1e5, 1e5, (x, y, a, k, z, bron) => { const r = rij(wel
 for (const t of D.PARK.terreinen) { const r = rij(welke(t.x, t.y)); r.terreinen++; if (t.fee === 1) r.betaald++; else if (t.fee === 0) r.gratis++; else r.onbekend++; if (t.type === 2 || t.type === 3 || t.type === 5) r.garages++; if (t.parkRide) r.pr++; }
 console.log('| gemeente | plekken | gemeentevakken | OSM-plekken | opritten | terreinen | betaald (fee=yes) | gratis (fee=no) | onbekend | garages | P+R | invalide | laadpalen |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const [n, r] of Object.entries(T).sort((a, b) => b[1].plekken - a[1].plekken)) console.log(`| ${n} | ${r.plekken} | ${r.gemeentevakken} | ${r.osmplekken} | ${r.opritten} | ${r.terreinen} | ${r.betaald} | ${r.gratis} | ${r.onbekend} | ${r.garages} | ${r.pr} | ${r.invalide} | ${r.laad} |`);
+
+// terreinen zonder fee-tag: wat de omgeving ervan maakt (parkeerbeleid.terreinTarief met de zone rond het terrein)
+import { terreinTarief, TOEGANG_PRIVE } from '../../game/js/parkeerbeleid.js';
+let onb = 0, betaald = 0, prive = 0, gratis = 0;
+for (const t of D.PARK.terreinen) {
+  if (t.fee !== 2 || welke(t.x, t.y) !== 'Groningen') continue;
+  onb++;
+  const k = terreinTarief(t, D.zoneNabij(t.x, t.y, 40));
+  if (k) betaald++; else if (t.prive || TOEGANG_PRIVE.has(t.toegang)) prive++; else gratis++;
+}
+console.log('\nTerreinen in Groningen zonder fee-tag: ' + onb + '; afgeleid betaald (binnen een betaalzone of garage of P+R): ' + betaald + ', privé of beperkte toegang: ' + prive + ', gratis: ' + gratis);

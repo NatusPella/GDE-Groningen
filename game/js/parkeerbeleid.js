@@ -67,21 +67,26 @@ export function koopStap(zone, nuMin, betaaldTot = 0, stapMin = 30) {
 }
 
 // Wat een parkeerterrein (OSM, parkeerdata.terreinOp) kost: centen per uur, een dagmaximum en wat het is. null = gratis of onbekend.
-export function terreinTarief(t) {
+// zone (optioneel): de betaalzone van de gemeente rond het terrein (parkeerdata.zoneNabij). Een terrein zonder fee-tag in OSM (fee 2) is
+// betaald als het in een betaalzone ligt en voor iedereen open is, een garage is betaald, al het andere (woonwijk, bedrijf, privé, klanten) gratis (AANNAME).
+export const TOEGANG_PRIVE = new Set([4, 5, 6, 7, 8]); // private, permit, no, delivery, destination (parkeerdata ACCESS)
+export function terreinTarief(t, zone = null) {
   if (!t) return null;
   const garage = t.type === 2 || t.type === 3 || t.type === 5 || t.type === 7; // multi-storey, underground, garage, rooftop
   if (t.parkRide) return { soort: 'pr', cent: 100, dagMax: 500 };
-  if (t.fee === 1 || (t.fee === 2 && garage)) return garage ? { soort: 'garage', cent: 250, dagMax: 1800 } : { soort: 'terrein', cent: 150, dagMax: 900 };
+  const open = !t.prive && !TOEGANG_PRIVE.has(t.toegang);
+  const inZone = t.fee === 2 && open && !!zone && zone.cent > 0;
+  if (t.fee === 1 || (t.fee === 2 && garage) || inZone) return garage ? { soort: 'garage', cent: 250, dagMax: 1800 } : { soort: 'terrein', cent: 150, dagMax: 900 };
   return null;
 }
-export function terreinKosten(t, minuten) {
-  const k = terreinTarief(t);
+export function terreinKosten(t, minuten, zone = null) {
+  const k = terreinTarief(t, zone);
   if (!k || !(minuten > 0)) return 0;
   return Math.min(Math.ceil(minuten / 60) * k.cent, k.dagMax);
 }
 // De kleinste bon-soort die het bedrag dekt (de bedragen gaan als soort over de lijn: geen vrij bedrag in een bericht).
-export function terreinBon(t, minuten) {
-  const cent = terreinKosten(t, minuten);
+export function terreinBon(t, minuten, zone = null) {
+  const cent = terreinKosten(t, minuten, zone);
   if (cent <= 0) return null;
   const euro = Math.max(2, cent / 100);
   const stap = TERREIN_STAPPEN.find((s) => s >= euro) || TERREIN_STAPPEN[TERREIN_STAPPEN.length - 1];
