@@ -282,6 +282,8 @@ export function tryPostgameInteract(w) {
   if (!(input.wasPressed('e') || input.wasPressed('f'))) return false;
   const s = nearestSpot(w);
   if (!s) return false;
+  const inV = hoofdspeler(w).inVehicle; // in een voertuig dat bij dit duel hoort start E het duel; in elk ander voertuig is E uitstappen (niet 'Stap eerst uit' en de E kwijt)
+  if (inV && !(s.def.vehicle && s.def.vehicle(inV))) return false;
   input.consume('e');
   input.consume('f');
   const why = blockReason(w) || vehicleProblem(w, s);

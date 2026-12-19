@@ -71,6 +71,18 @@ await t('gastStaat leest het snapshot: voet, fiets, auto, boot, heli, passagier 
   assert.equal(G.gastVoertuigSoort({ coopZitId: 7, coopHost: { voertuigen: [{ id: 7, soort: 'fiets' }] } }), 'fiets');
 });
 
+// ---------------------------------------------------------------- 2. de hostkant: elke E-route die E verbruikt heeft een voertuigcheck
+await t('hostkant: elke E-route bewaakt dat E in een voertuig uitstappen blijft (voertuigcheck in de dichtbij-functie)', () => {
+  for (const r of G.HOST_ROUTES) {
+    const bron = fs.readFileSync(new URL(`../game/js/${r.bestand}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const m = bron.match(new RegExp(`(?:export )?function ${r.fn}\\(`));
+    assert.ok(m, `${r.id}: functie ${r.fn} staat niet in ${r.bestand}`);
+    const van = m.index, tot = bron.indexOf('\n}\n', van);
+    const body = bron.slice(van, tot < 0 ? van + 3000 : tot);
+    assert.match(body, /inVehicle|inVeh\b/, `${r.id}: ${r.fn} in ${r.bestand} heeft geen voertuigcheck: E in een voertuig wordt hier verbruikt in plaats van uitstappen`);
+  }
+});
+
 // ---------------------------------------------------------------- 3. het gedrag, met een echte gastheer en een echte gast
 const { createLink } = await import('../game/js/net/memtransport.js');
 const N = await import('../game/js/coopnet.js');

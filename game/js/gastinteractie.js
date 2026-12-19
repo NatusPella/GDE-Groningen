@@ -72,3 +72,27 @@ export const gastRouteVoorWereld = (world, id, uitz = false) => gastRouteMag(id,
 export function routesInStaat(staat, uitz = false) {
   return GAST_ROUTES.filter((r) => gastRouteMag(r.id, staat, uitz && !!r.uitzondering)).sort((a, b) => a.prio - b.prio);
 }
+
+// De hostkant van dezelfde regel (wie het spel opende, en elke speler in zijn eigen spel): een E-route die E verbruikt terwijl de speler
+// in een voertuig zit, neemt de E af van uitstappen (player.js handelt die pas na de interacties af). Elke route hieronder heeft daarom
+// een voertuigcheck in de functie die bepaalt of hij in de buurt is (`fn` in `bestand`). scripts/gastinteractie_test.mjs leest de bron en
+// keurt dat. Een route die bewust vanuit een voertuig begint (de vrachtwagen bij een duel, de boot bij een wrak) heeft zijn eigen check.
+export const HOST_ROUTES = [
+  { id: 'onderdeel', bestand: 'onderdelenlive.js', fn: 'tryOnderdeelInteract' },
+  { id: 'postgame', bestand: 'postgame.js', fn: 'tryPostgameInteract' },
+  { id: 'wrakduik', bestand: 'wrakduiken.js', fn: 'kanDuiken' },
+  { id: 'controle', bestand: 'kaartjescontrole.js', fn: 'magControleren' },
+  { id: 'heli', bestand: 'helirun.js', fn: 'nearSpot' },
+  { id: 'winkel', bestand: 'shops.js', fn: 'nearestShop' },
+  { id: 'horeca', bestand: 'horeca.js', fn: 'nearestHorecaSpot' },
+  { id: 'station', bestand: 'stationtravel.js', fn: 'nearestStation' },
+  { id: 'automaat', bestand: 'snackautomaat.js', fn: 'nearestMachine' },
+  { id: 'straatleven', bestand: 'streetlife.js', fn: 'nearestFolk' },
+  { id: 'verslaggever', bestand: 'streetlife.js', fn: 'nearestReporter' },
+  { id: 'drop', bestand: 'weapondrops.js', fn: 'nearestDrop' },
+  { id: 'padel', bestand: 'padel.js', fn: 'nearestSpot' },
+  { id: 'trein', bestand: 'traindrive.js', fn: 'boardable' },
+  { id: 'dorpsuitje', bestand: 'dorpsuitjes.js', fn: 'nearestAct' },
+  { id: 'garage', bestand: 'garages.js', fn: 'tryGarageInteract' },
+  { id: 'bijbaan', bestand: 'sidejobs.js', fn: 'trySideJobInteract' },
+];
