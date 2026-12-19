@@ -4,7 +4,7 @@
 //   node scripts/blokseinen_test.mjs
 import assert from 'node:assert/strict';
 import {
-  SEIN_OP_ETAPPE, SEIN_MARGE, SEIN_HALF_W, blokgrenzen, baanvakken, vakPunten, wagenOpPunt, vakBezet, seinBeeld, seinKleur, seinPalen, stopMarkers, SEIN_OPZIJ,
+  SEIN_OP_ETAPPE, SEIN_MARGE, SEIN_HALF_W, blokgrenzen, baanvakken, vakPunten, wagenOpPunt, vakBezet, seinBeeld, seinKleur, seinPalen, stopMarkers, SEIN_OPZIJ, seinBeeldInBuurt,
 } from '../game/js/blokseinen.js';
 
 let n = 0, fails = 0;
@@ -141,6 +141,24 @@ const trein = (...cars) => ({ cars });
   const m = stopMarkers(stops, recht);
   ok(m.length === stops.length * 2 && m.filter((x) => x.name === 'B').every((x) => bijna(x.x, 3000)), 'bij elke halte een marker per rijrichting, op de plek van de neus');
   ok(stopMarkers([null, { name: 'x' }], recht).length === 0, 'een halte zonder plek krijgt geen marker');
+}
+
+// --- 8. #1695: het beeld langs de baan kiest de palen in de buurt en geeft elke paal de kleur van zijn sein
+{
+  const palen = seinPalen(vakken, recht), markers = stopMarkers(stops, recht);
+  const basis = { palen, markers, vakken, punten, px: 3000, py: 0, straal: 400 };
+  const leeg = seinBeeldInBuurt({ ...basis, treinen: [] });
+  ok(leeg.palen.length > 0 && leeg.palen.every((p) => Math.abs(p.x - 3000) <= 400 + 1), 'alleen palen binnen de straal');
+  ok(leeg.palen.every((p) => p.kleur === 'groen' || p.kleur === null), 'zonder treinen is elk sein groen');
+  ok(leeg.markers.length === 2 && leeg.markers.every((m) => m.name === 'B'), 'de markers van halte B staan in de buurt, de andere niet');
+  const bezet = seinBeeldInBuurt({ ...basis, straal: 2000, treinen: [trein(wagen(2900, 20))] });
+  const naarVak = (dir, sein) => bezet.palen.find((p) => p.dir === dir && bijna(p.at, sein));
+  const vakB = vakken.find((v) => v.van <= 2900 && v.tot > 2900);
+  ok(naarVak(1, vakB.van).kleur === 'rood', 'het sein voor een bezet vak staat op rood');
+  const vorig = vakken.find((v) => bijna(v.tot, vakB.van));
+  ok(vorig && naarVak(1, vorig.van) && naarVak(1, vorig.van).kleur === 'geel', 'het sein daarvoor staat op geel');
+  ok(seinBeeldInBuurt({ ...basis, treinen: [], max: 3 }).palen.length <= 3, 'het aantal palen is begrensd');
+  ok(seinBeeldInBuurt({ ...basis, treinen: [], px: 0, py: 5000 }).palen.length === 0, 'ver van het spoor: niets te tekenen');
 }
 
 console.log(fails ? `${fails} failure(s) van ${n}` : `blokseinen: ${n} checks ok`);

@@ -20,6 +20,7 @@ const CHUNK = 250;
 let VIEW = RAIL_VIEW.min; // the view distance for rails and trains (railViewDistance)
 import { railChunkAllowed, railChunkCooled, RAIL_CHUNK_BUDGET_MS, RAIL_SYNC_MOVE_M } from './railbudget.js';
 import { dsWereld } from './worldpalette.js';
+import { updateSeinpalen3d } from './seinpalen3d.js';
 
 // #651: een tijdsbudget in plaats van een vast aantal chunks per frame
 export const railChunkStats = { disposed: 0, skipped: 0, frames: 0, chunks: 0, maxChunks: 0, lastMs: 0, budget: RAIL_CHUNK_BUDGET_MS };
@@ -925,5 +926,6 @@ export function updateRailway3D(dt, world, focus, viewDist) {
   syncChunks(px, py);
   updateCrossings(px, py, night);
   updateTrains(px, py, night, world, dt);
+  updateSeinpalen3d(scene, px, py, dt);
 }
 
