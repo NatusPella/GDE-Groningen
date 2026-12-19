@@ -134,7 +134,7 @@ function updatePlane(dt, world) {
   if (!pv) pv = buildPlaneVoice();
   pv.active = true;
 
-  const running = !!v.driver && !v.wrecked && !v.sinking;
+  const running = !!v.driver && !v.wrecked && !v.sinking && !v.isGlider;   // een zweefvliegtuig heeft geen motor: alleen wind en wielen (glider.js)
   const speed = Math.abs(v.speed || 0);
   const vmax = (v.model && v.model.maxSpeed) || 70;
   const p = v.plane || {};
@@ -144,7 +144,7 @@ function updatePlane(dt, world) {
   const thr = world.paused ? 0 : v.throttle || 0;
   st.rpm = rpmStep(st.rpm, planeRpmTarget({ running, throttle: thr, speed, vmax }), Math.min(dt, 0.1));
   const inside = v === mine;
-  const q = planeParams({ rpm: st.rpm, speed, vmax, onGround: !!v.onGround, surface: v.surface, stalled: !!p.stalled, airborne: !!v.airborne, inside });
+  const q = planeParams({ rpm: st.rpm, speed, vmax, onGround: !!v.onGround, surface: v.surface, stalled: !!p.stalled, airborne: !!v.airborne, stallV: v.isGlider ? 15 : 22, inside });
 
   const ge = gearEvent(st.gear, v.gear !== false, v.airborne);
   if (ge) shot('vliegtuig_gestel', 0.8);
