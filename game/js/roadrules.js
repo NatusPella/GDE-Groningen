@@ -176,10 +176,61 @@ export function cruiseCapMs(road, ctx = {}) {
   return lim > 0 ? Math.min(own, lim / 3.6) : own;
 }
 
+// The cruise speed of the traffic AI on a road it drives `dir` (vehicle/traffic.js): the class speed (or fallback), capped
+// by the legal limit with the built-up area of the road (roadKom). Cached per road and direction while no condition (a
+// time of day) is on the road; with one, the clock decides each time.
+export function aiRoadCruise(road, map, dir = 1, fallback = 8, clockHours = 12) {
+  if (!road) return fallback;
+  const own = road.speed || fallback;
+  if (road.vmaxC) {
+    const lim = roadLimitKmh(road, { builtUp: roadKom(map, road), dir, ...momentOf(clockHours) });
+    return lim > 0 ? Math.min(own, lim / 3.6) : own;
+  }
+  const k = dir < 0 ? '_capB' : '_capF';
+  let lim = road[k];
+  if (lim === undefined) { lim = roadLimitKmh(road, { builtUp: roadKom(map, road), dir }); road[k] = lim; }
+  return lim > 0 ? Math.min(own, lim / 3.6) : own;
+}
+
 // The built-up area by the buildings beside the road (the rule roadsignrules.js used): three or more within 45 m.
 export function builtUpAt(map, x, y) {
   const near = map && map.buildingsNear ? map.buildingsNear(x, y, 45) : [];
   return near.length >= 3;
+}
+
+// Inside the built-up area? The road's own flag (the world builder's kom), else once per road by the buildings round
+// its middle (cached on the road, a property the packer never sees).
+export function roadKom(map, road) {
+  if (!road) return null;
+  if (road.kom === 0 || road.kom === 1) return road.kom === 1;
+  if (road._kom === undefined) {
+    if (!map || !road.pts || !road.pts.length) return null;
+    const p = road.pts[Math.floor(road.pts.length / 2)];
+    road._kom = builtUpAt(map, p[0], p[1]);
+  }
+  return road._kom;
+}
+
+// The direction (1 along pts, -1 against) of a heading on the road's nearest segment to (x, y).
+export function dirOnRoad(road, x, y, angle) {
+  if (!road || !road.pts || road.pts.length < 2) return 1;
+  let best = Infinity, dot = 1;
+  const p = road.pts;
+  for (let i = 0; i < p.length - 1; i++) {
+    const ax = p[i][0], ay = p[i][1], dx = p[i + 1][0] - ax, dy = p[i + 1][1] - ay, l2 = dx * dx + dy * dy;
+    if (l2 < 1e-9) continue;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y);
+    if (d < best) { best = d; dot = Math.cos(angle) * dx + Math.sin(angle) * dy; }
+  }
+  return dot < 0 ? -1 : 1;
+}
+
+// The moment the conditions ask about: { minute, weekday } from the game clock (hours) and the weekday (0 Su .. 6 Sa,
+// calendar.js weekdayOf; -1 unknown).
+export function momentOf(clockHours, weekday = -1) {
+  const h = Number.isFinite(clockHours) ? ((clockHours % 24) + 24) % 24 : 12;
+  return { minute: Math.floor(h * 60), weekday: Number.isFinite(weekday) ? weekday : -1 };
 }
 
 // ------------------------------------------------------------------ access in time

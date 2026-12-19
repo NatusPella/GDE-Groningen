@@ -1,6 +1,7 @@
 import { gridItems } from './spatialgrid.js';
 import { speedOutcome, SPEED_MARGIN_KMH, FINE_COOLDOWN, FLITS_TEKST, FLITS_TRIGGER_RADIUS, FLITS_LIMIET_ZONDER_BORD, flitsGastenTik } from './flitspaalrules.js';
 import { dist } from './util.js';
+import { limitKmh } from './speedlimit.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, vcMaterial } from './pixelart3d.js';
 import { makeProp, addProp, removeProp } from './breakables.js';
@@ -36,7 +37,7 @@ function pickPoint(road) {
 }
 
 function makeCamera(road, p) {
-  return { x: p.x, y: p.y, angle: p.angle, limitKmh: road.speed ? road.speed * 3.6 : null, lastFine: -Infinity, warned: false };
+  return { x: p.x, y: p.y, angle: p.angle, limitKmh: limitKmh(road) || null, /* de wettelijke limiet (roadrules.js), als het bord naast de meter */ lastFine: -Infinity, warned: false };
 }
 
 // De keuze van de wegen en de punten (zonder de stoeprand): pure functie van de wegen, getest in scripts/flitspaal_plek_test.mjs.

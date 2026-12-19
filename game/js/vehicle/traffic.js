@@ -22,6 +22,8 @@ import { vehiclesNear } from '../vehicleindex.js';
 import { consumePathBudget } from '../pathbudget.js';
 import { roadFitsBody } from './roadfit.js';
 import { isRoadClosed } from '../roadclosures.js';
+import { roadAllowed } from '../roadaccess.js';
+import { aiRoadCruise } from '../roadrules.js'; // #1460: de AI houdt zich aan de wettelijke limiet en aan inrijverboden
 import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
@@ -284,6 +286,9 @@ export function canUseRoad(v, r, map = fitMap, depth = 4) {
   if (r.cat === 'cycle' && !small) return false;
   if (v.isMotor && !motorRoadAllowed(v.model, r)) return false; // brommers and motors keep off the fietspad
   if (r.busOnly && !busLaneUser(v)) return false;
+  // #1460: een inrijverbod uit de tags (C2/C3/C12: motor_vehicle=no, access=private, alleen fietsers) geldt ook voor de AI; de bus
+  // heeft zijn eigen net hieronder, en een auto van een missie volgt de speler (zoals de bus van M23 hieronder)
+  if (!v.isBus && !v.missionCar && roadAllowed(r, small ? 'fiets' : 'auto') === false) return false;
   // #322: een bus blijft op zijn lijn of het busnet. F3n: niet de bus van een missie (Edzo in de colonne van M23): die volgt de
   // speler over elke weg waar hij past (de regels voor een auto hieronder), anders reed hij rondjes op het busnet naast de colonne
   if (v.isBus && !v.missionCar && !busMagWeg(r, v.busRun ? v.busRun.line : null, v.model.wid)) return false;
@@ -1321,7 +1326,8 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
 
   const decel = chase ? m.brake * 0.7 : aiComfortDecel(v);
   const aLat = chase ? lateralGrip(m) * 0.6 : small ? 2.2 : v.isBus ? 1.6 : 3;
-  let cruise = (v.road.speed || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
+  // #1460: de klassesnelheid, nooit boven de wettelijke limiet van deze weg in deze richting (roadrules.js, dezelfde als het bord)
+  let cruise = aiRoadCruise(v.road, map, v.dir || 1, small ? m.maxSpeed : 8, world.clock) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
   else if (opts && opts.cruise) cruise = opts.cruise;

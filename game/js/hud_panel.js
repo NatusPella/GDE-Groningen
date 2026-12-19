@@ -107,7 +107,7 @@ import { airCard, cutTitle } from './airguidecard.js'; // #1038: één kaart in 
 import { getAirNeed } from './airprofile.js';
 import { gastDoelen } from './coopextra.js';
 import { kaartDoelen, KAART_ANDER_ALPHA } from './coopmissie.js';
-import { limitSign, limitRoad, LIMIT_LABEL } from './speedlimit.js'; // golf4-g1 (audit voertuigen B3): the limit beside the meter
+import { limitSign, limitRoad, limitCtx, LIMIT_LABEL } from './speedlimit.js'; // golf4-g1 (audit voertuigen B3): the limit beside the meter
 import { roadUnder, sirenExempt } from './trafficlaw.js';
 import { vehicleMode, travelModeOf, roadAllowed, minimapScale, minimapTopSpeed, northUp, MINIMAP_MODE } from './roadaccess.js';
 import { cellNeedsRebuild } from './tilecache.js';
@@ -1507,7 +1507,7 @@ function updateLimitSign(world, v) {
   const chip = els.limitChip;
   if (!chip) return;
   const road = v === world.trainCam ? null : limitRoad(els.limitRoadState, 0.016 * 4, (x, y, z) => (world.map ? roadUnder(world.map, x, y, z) : null), v.x, v.y, v.z || 0);
-  const sign = limitSign({ speedMs: v.speed || 0, road, mode: v === world.trainCam ? 'ov' : vehicleMode(v), exempt: sirenExempt(v) });
+  const sign = limitSign({ speedMs: v.speed || 0, road, mode: v === world.trainCam ? 'ov' : vehicleMode(v), exempt: sirenExempt(v), ctx: limitCtx(world.map, road, v.x, v.y, v.angle, world.clock) });
   const key = sign.show ? sign.kmh + sign.state : '';
   if (key === els.limitKey) return;
   els.limitKey = key;

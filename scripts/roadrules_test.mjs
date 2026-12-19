@@ -63,6 +63,20 @@ ok(R.parseMaxspeed('999') === null, 'onzin');
   }
 }
 
+// de context aan boord: richting, bebouwde kom, het moment, en de kruissnelheid van de AI
+{
+  const road = { cat: 'major', type: 'primary', speed: 18, pts: [[0, 0], [100, 0]] };
+  ok(R.dirOnRoad(road, 50, 0, 0) === 1 && R.dirOnRoad(road, 50, 0, Math.PI) === -1, 'richting op de weg');
+  const busy = { buildingsNear: () => [1, 2, 3] }, empty = { buildingsNear: () => [] };
+  ok(R.roadKom(busy, { ...road }) === true && R.roadKom(empty, { ...road }) === false, 'kom uit de gebouwen');
+  ok(R.roadKom(empty, { ...road, kom: 1 }) === true, 'de weg weet het zelf');
+  ok(R.momentOf(25.5).minute === 90 && R.momentOf(undefined).minute === 720, 'moment uit de klok');
+  ok(Math.abs(R.aiRoadCruise({ ...road }, busy) - 50 / 3.6) < 1e-9, 'AI binnen de kom op 50');
+  ok(R.aiRoadCruise({ ...road }, empty) === 18, 'AI buiten de kom op de klassesnelheid (80 is meer)');
+  const night = { ...road, vmax: 50, vmaxC: '30 @ (22:00-06:00)' };
+  ok(Math.abs(R.aiRoadCruise(night, busy, 1, 8, 23) - 30 / 3.6) < 1e-9 && Math.abs(R.aiRoadCruise(night, busy, 1, 8, 12) - 50 / 3.6) < 1e-9, 'AI volgt de nachtlimiet');
+}
+
 // laadvenster (voetgangersgebied met bezorgtijden)
 {
   const road = { cat: 'foot', type: 'pedestrian', dlv: 'delivery @ (Mo-Sa 06:00-11:00)' };

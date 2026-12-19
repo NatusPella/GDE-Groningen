@@ -101,7 +101,8 @@ const BIKE_BOTH_WAYS = new Set(['residential', 'living_street', 'unclassified', 
 export function oneWayFor(road, mode) {
   if (!road || !road.oneway) return false;
   if (mode === 'lopen') return false;
-  if (mode === 'fiets') return !!road.roundabout || !BIKE_BOTH_WAYS.has(road.type || '');
+  // #1460: oneway:bicycle=no uit de tags (owb) zegt het precies; zonder die tag de regel per wegsoort
+  if (mode === 'fiets') return road.owb ? false : !!road.roundabout || !BIKE_BOTH_WAYS.has(road.type || '');
   return true;
 }
 
