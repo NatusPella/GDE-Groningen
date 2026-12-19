@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Interieurs zonder hapering (#1150, #1555): een pand wordt in kleine stukjes over een paar beelden gepland en gebouwd in plaats van in een keer (het zwaarste stuk was tot 45 ms, nu onder 8 ms), de deurmarkering en de kamer delen hun materialen en die worden bij het laden al klaargezet, er staan hooguit zes mensen binnen en wie je niet ziet staat stil; lokaal per speler, niets over het net; de frametijd in het spel is nog niet gemeten.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

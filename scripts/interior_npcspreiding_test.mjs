@@ -22,6 +22,7 @@ const I = await import('../game/js/interiors.js');
 const { building } = await import('./interior_fixtures.mjs');
 const { mulberry32 } = await import('../game/js/rng.js');
 const { streamPlanner } = await import('../game/js/streamplanner.js');
+const { sliceFrame } = await import('../game/js/workers/mainslices.js'); // het plan en de bouw lopen in plakken van de framesnijder (INTERIEUR-PERFORMANCE eis 2)
 
 const { b } = building('winkel', 'supermarkt', 13, 16, mulberry32(5));
 const player = { x: 6.5, y: -8, z: 0, angle: 0, inVehicle: null, swimming: false, dead: false, gz: 0 };
@@ -34,6 +35,7 @@ let vorige = 0;
 for (let i = 0; i < 60; i++) {
   plan.openFrame({ frameMs: 16.7 });
   I.updateInteriors(1 / 60, w);
+  sliceFrame();
   const s = I.interiorStats();
   perFrame.push(s.npcs - vorige); vorige = s.npcs;
 }

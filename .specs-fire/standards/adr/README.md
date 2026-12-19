@@ -125,3 +125,4 @@ deze lijst voordat een andere sessie begint te schrijven:
 | [0073](0073-relatieve-perfnorm-met-ijkrun.md) | Een relatieve perf-norm met een ijkrun naast de absolute norm (voorstel, eerst meten) | voorgesteld |
 | [0074](0074-prestatiedoel-gemiddelde-steam-pc.md) | Prestatiedoel: de gemiddelde Steam-pc (60 fps op 1080p High en Ultra, geen frame boven 33,3 ms; CPU-throttle 1,5x); rapport, nog niet blokkerend | besloten |
 | [0075](0075-framebudget-per-deelsysteem.md) | Framebudget per deelsysteem: ms-budget, meetpunt, budgetgestuurde tikken en uitstelbaar werk (0074 is het prestatiedoel van de perfdoel-squad) | besloten |
+| [0078](0078-interieurs-prestatie-eerst.md) | Interieurs: prestatie eerst, plannen en bouwen in plakken, gedeelde voorgecompileerde materialen, budget per interieur | besloten |

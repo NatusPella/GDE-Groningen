@@ -105,7 +105,9 @@ Dagelijks leven (epic #1181, `worldlife.js`, docs/WERELD-LEVEN-21-11.md): markt,
 8. Een pand dat je kunt betreden (interieurs, ADR 0044, `docs/INTERIEURS-21-11.md`) heeft zijn interieur IN het pand, binnen de
    voetafdruk en achter de voordeur van de gevel; nooit een teleport naar een apart gebied. Een nieuwe soort is data
    (`interiorkinds.js`) plus een recept (`interiorlayout.js`) en een tekenaar per itemtype (`interiorbuild3d.js`), deterministisch
-   uit het pandzaad, lui gebouwd en bij vertrek vrijgegeven, met een test op geldigheid en budget.
+   uit het pandzaad, lui gebouwd en bij vertrek vrijgegeven, met een test op geldigheid en budget. Prestatie gaat voor dekking (ADR 0078,
+   `docs/INTERIEUR-PERFORMANCE.md`): plannen en bouwen in plakken van de framesnijder (geen plak boven 8 ms), een vast budget per
+   interieur (`interiorcensus.js`, `interior_perf_budget_test.mjs`), hooguit twee interieurs en zes mensen, niets per pand in de tegels.
 9. Bewijs: determinisme, `world_tiles_test`, `tileworld_test`, `province_test`,
    `poisections_test`, `gebieden_test`, en beeld op de vaste plekken.
 

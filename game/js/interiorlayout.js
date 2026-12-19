@@ -1290,7 +1290,13 @@ function unreachable(L, startAt = null) {
 // Thin out a layout until everything is reachable: a person nobody can reach is dropped, and for a spot or a
 // room the nearest piece of furniture that is not the heart of the place is taken away. Deterministic.
 export function repairLayout(L, startAt = null) {
+  const it = repairLayoutSteps(L, startAt);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+// one unit per round of the repair (each round walks the grid once): the frame slicer can stop between them (INTERIEUR-PERFORMANCE eis 2)
+export function* repairLayoutSteps(L, startAt = null) {
   for (let k = 0; k < 60; k++) {
+    if (k) yield 'herstel';
     const bad = unreachable(L, startAt);
     if (!bad.length) return true;
     const t = bad[0];
@@ -1313,9 +1319,18 @@ const FABRIC = [0x8a2a2a, 0x4a6a3a, 0xcbb894, 0x2a3a66, 0xc8943c, 0x7a7a80, 0x9a
 // The generator. spec: { kind, sub, seed (integer), hall: {u0,u1,v0,v1}, door: {w,h}, height, look? }
 // Always returns a valid layout: it thins out the furniture (density 1 -> 0) until the validation passes.
 export function generateLayout(spec) {
+  const it = generateLayoutSteps(spec);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+// The same as a generator (docs/INTERIEUR-PERFORMANCE.md, eis 2): one unit per attempt at a density, so the frame slicer can plan a big
+// hall over several frames. The outcome is the same as generateLayout (same seed, same attempts).
+export function* generateLayoutSteps(spec) {
   const recipe = RECIPES[spec.kind];
   if (!recipe) return null;
+  let first = true;
   for (const density of [1, 0.6, 0.3, 0]) {
+    if (!first) yield 'indeling';
+    first = false;
     const st = spec.stairs || null;
     const reserved = st ? [{ u0: -spec.door.w / 2 - 0.5, u1: spec.door.w / 2 + 0.5, v0: spec.hall.v0 - 0.5, v1: spec.hall.v0 + DOOR_CLEAR_D }, { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - 1.0, v1: st.vTop }] : null;
     const p = new Plan(spec.hall, spec.door, mulberry32((spec.seed >>> 0) ^ 0x9e3779b9), spec.height, density, reserved);
@@ -1343,7 +1358,9 @@ export function generateLayout(spec) {
     // (a seated one may sit in a seat; r8: a loose seated person that ended up in a plant or a cabinet is dropped too)
     const SIT_ON = new Set(['chair', 'stool', 'bench', 'sofa', 'pew', 'barber_chair', 'bed']);
     L.npc = L.npc.filter((n) => !L.items.some((it) => it.solid && !(n.pose === 'sit' && SIT_ON.has(it.type)) && boxesMeet(body(n), rectOf(it))) && !L.walls.some((w) => boxesMeet(body(n), w)));
-    repairLayout(L);
+    yield 'recept';
+    yield* repairLayoutSteps(L);
+    yield 'herstel';
     const bads = validateLayout(L);
     if (!bads.length) return L;
     generateLayout.lastBad = bads; // for the tests: why the last attempt failed

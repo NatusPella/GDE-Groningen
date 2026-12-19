@@ -80,7 +80,7 @@ export function inPassages(plan, passages) {
 // --- het spel geeft de doorgangen mee ---------------------------------------------------------------------------------------
 {
   const src = fs.readFileSync(new URL('../game/js/interiors.js', import.meta.url), 'utf8');
-  ok(/passagesOf\(S\.world\.map, b\)/.test(src) && /planInterior\(b, \{[^}]*passages[^}]*\}\)/.test(src), 'interiors.js planOf plant met de doorgangen van het pand');
+  ok(/passagesOf\(S\.world\.map, b\)/.test(src) && /planInterior(?:Steps)?\(b, \{[^}]*passages[^}]*\}\)/.test(src), 'interiors.js planOf plant met de doorgangen van het pand');
 }
 
 // --- de echte tegels ---------------------------------------------------------------------------------------------------------

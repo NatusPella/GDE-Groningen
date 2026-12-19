@@ -19,8 +19,16 @@ export const MAX_TRIANGLES = 12000;
 export const solidMaterial = vcMaterial({ side: THREE.DoubleSide, emissive: 0x3a352c, emissiveIntensity: 1 });
 export const lampMaterial = new THREE.MeshBasicMaterial({ color: 0xfff1d6 });
 export const glassMaterial = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
-export const leafMaterial = vcMaterial({ side: THREE.DoubleSide, emissive: 0x2a2620, emissiveIntensity: 1 });
-for (const m of [solidMaterial, lampMaterial, glassMaterial, leafMaterial]) m.userData.shared = true;
+for (const m of [solidMaterial, lampMaterial, glassMaterial]) m.userData.shared = true;
+// warm-up (scene3d.js queueWarmupObject, INTERIEUR-PERFORMANCE eis 3): the programs of every interior compile at load, so walking into the
+// first building links no new shader. The door leaf uses solidMaterial too (one program less).
+export function buildInteriorWarmup() {
+  const g = new THREE.Group();
+  const geo = new THREE.PlaneGeometry(0.1, 0.1);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(geo.attributes.position.count * 3).fill(1), 3));
+  for (const m of [solidMaterial, lampMaterial, glassMaterial]) g.add(new THREE.Mesh(geo, m));
+  return g;
+}
 
 const shade = (hex, f) => {
   const r = Math.min(255, Math.round(((hex >> 16) & 255) * f)), g = Math.min(255, Math.round(((hex >> 8) & 255) * f)), b = Math.min(255, Math.round((hex & 255) * f));
@@ -35,10 +43,10 @@ const PRODUCTS = [0xd8423a, 0xf2c24a, 0x4f9a52, 0xf2efe6, 0x3a6ad8, 0xd88a3a, 0x
 // a warm tint overall, and a pool of brighter, warmer light around every lamp (a smooth falloff), so a room has light and shade and not one flat
 // colour. Costs nothing at run time (the colours are in the geometry already). strength 0 switches it off (the contact sheet compares).
 export const WARM = [1.06, 0.99, 0.87], AMBIENT = 0.88, POOL_GAIN = 0.34, POOL_R = 5.2;
-export function bakeWarmLight(group, lamps, strength = 1) {
+export function bakeWarmLight(group, lamps, strength = 1, from = 0, to = Infinity) {
   if (!group || !group.p || !strength) return;
-  const p = group.p, c = group.c, n = p.length / 3;
-  for (let i = 0; i < n; i++) {
+  const p = group.p, c = group.c, n = Math.min(to, p.length / 3);
+  for (let i = from; i < n; i++) {
     let pool = 0;
     for (const L of lamps) {
       const dx = p[i * 3] - L[0], dy = p[i * 3 + 1] - L[1], dz = p[i * 3 + 2] - L[2], d2 = dx * dx + dy * dy + dz * dz;
@@ -54,7 +62,22 @@ export function bakeWarmLight(group, lamps, strength = 1) {
   }
 }
 
+// The whole interior in one call (tests, a scene that needs the room now): the steps below without a pause.
 export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
+  const it = buildInteriorGeometrySteps(plan, baseY, origin, { ...opts, sliceMs: Infinity });
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+
+// INTERIEUR-PERFORMANCE (docs/INTERIEUR-PERFORMANCE.md, eis 2): the same build as a generator that pauses (yield) whenever it has worked
+// opts.sliceMs since the last pause, so the frame slicer (workers/mainslices.js) spreads one interior over frames instead of one spike.
+// A unit is never cut: the longest unit is sliceMs plus one wall, one item or one block of the light bake (BAKE_CHUNK vertices).
+export const BAKE_CHUNK = 3000;
+export function* buildInteriorGeometrySteps(plan, baseY, origin, opts = {}) {
+  const sliceMs = Number.isFinite(opts.sliceMs) ? opts.sliceMs : Infinity;
+  const clock = opts.now || (() => performance.now());
+  let lastPause = sliceMs < Infinity ? clock() : 0;
+  const due = () => sliceMs < Infinity && clock() - lastPause >= sliceMs;
+  const paused = () => { lastPause = sliceMs < Infinity ? clock() : 0; };
   const { frame, hall, layout, door } = plan;
   const H = plan.height;
   const up = layout.upper || null, st = plan.stairs || null;
@@ -200,8 +223,9 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     }
   }
 
+  if (due()) { yield 'schil'; paused(); }
   // --- partitions, lamps, items and rails, per floor -------------------------------------------------------
-  const drawLevel = (lay, off, hh) => {
+  const drawLevel = function* (lay, off, hh) {
     yOff = off;
     for (const w of lay.walls) box(w.u0, w.u1, w.v0, w.v1, 0, w.h, shade(wallC, 0.97));
     for (const o of lay.openings) {
@@ -218,14 +242,17 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
         box(u - 0.25, u + 0.25, v - 0.25, v + 0.25, hh - 0.7, hh - 0.52, shade(lm.color, 0.9), G_LAMP, true);
       } else box(u - 0.45, u + 0.45, v - 0.2, v + 0.2, hh - 0.05, hh - 0.01, lm.color, G_LAMP, true);
     }
-    for (let k = 0; k < lay.items.length; k++) drawItem(lay.items[k], k);
+    for (let k = 0; k < lay.items.length; k++) {
+      drawItem(lay.items[k], k);
+      if (due()) { yield 'meubels'; paused(); }
+    }
     if (lay === up) for (const r of lay.rails || []) box(r.u0, r.u1, r.v0, r.v1, 0, r.h, WOOD_D);
     yOff = 0;
   };
-  drawLevel(layout, 0, H);
+  yield* drawLevel(layout, 0, H);
   if (up) {
     flatQuad(hall.u0, hall.u1, hall.v0, hall.v1, plan.topY, DOWN, pal.ceil);
-    drawLevel(up, plan.floorH, plan.height2);
+    yield* drawLevel(up, plan.floorH, plan.height2);
     // the stair: steps from the ground floor to the landing, and a handrail on the inner side
     const rampL = st.vRamp - st.vBot;
     for (let i = 0; i < st.n; i++) box(st.u0, st.u1, st.vBot + i * rampL / st.n, st.vBot + (i + 1) * rampL / st.n, 0, (i + 1) * st.rise / st.n, i % 2 ? WOOD : WOOD_L);
@@ -261,7 +288,12 @@ export function buildInteriorGeometry(plan, baseY, origin, opts = {}) {
     else q(P(u0, v0, y0), P(u0, v1, y0), P(u0, v1, y1), P(u0, v0, y1), neg(du), shade(color, 0.9), grp);
   }
 
-  bakeWarmLight(B.groups[G_SOLID], lampPts, opts.warm ?? 1);
+  const solid = B.groups[G_SOLID], nv = solid.p.length / 3;
+  for (let from = 0; from < nv; from += BAKE_CHUNK) {
+    if (due()) { yield 'licht'; paused(); }
+    bakeWarmLight(solid, lampPts, opts.warm ?? 1, from, from + BAKE_CHUNK);
+  }
+  if (due()) { yield 'licht'; paused(); }
   const geometry = B.build();
   return { geometry, triangles: B.triangleCount, plan };
 }

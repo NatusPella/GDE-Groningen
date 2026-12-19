@@ -7,9 +7,9 @@ import { hash2 } from './rng.js';
 import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf, STORY_BUILDINGS } from './interiorkinds.js';
 import { frameOf, findHall, synthEntrance, synthEntranceBest, WALL_T } from './interiorframe.js';
 import { allowsLandmark, infoFor } from './interiorplaces.js';
-import { generateLayout } from './interiorlayout.js';
+import { generateLayoutSteps } from './interiorlayout.js';
 import { mulberry32 } from './rng.js';
-import { hasUpper, makeStairs, generateUpper, MIN_FLOOR_H } from './interiorupper.js';
+import { hasUpper, makeStairs, generateUpperSteps, MIN_FLOOR_H } from './interiorupper.js';
 import { homeLook } from './interiorlook.js';
 
 export const MIN_CEILING = 2.1;   // lower than this is no room to stand in (r7: was 2.3; 526 of 8.328 sampled houses have two storeys of 2.25 m in the facade, ceiling 2.1 m)
@@ -66,23 +66,30 @@ export function ceilingOf(kind, entrance, sub = null) {
 // opts.spot: the kindOfFacility result of the place in this building; opts.owned: the player owns or rents it
 // opts.passages: the passages through the building (passages.js passagesOf; the game always gives them, interiors.js planOf): the hall stays out of them
 export function planInterior(b, opts = {}) {
+  const it = planInteriorSteps(b, opts);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+// The same plan as a generator (docs/INTERIEUR-PERFORMANCE.md, eis 2): it pauses after the hall search and between the attempts of the
+// layout, so interiors.js plans a building in slices of the frame slicer (workers/mainslices.js) instead of in one frame. Same outcome.
+export function* planInteriorSteps(b, opts = {}) {
   if (!b || !b.pts) return { ok: false, why: 'none' };
   if (b.rooms || b.interior || (b.landmark && !allowsLandmark(b))) return { ok: false, why: 'landmark' };
   const ks = kindOfBuilding(b, opts.spot || null);
   if (!ks) return { ok: false, why: 'type' };
-  const first = planKind(b, ks, opts);
+  const first = yield* planKind(b, ks, opts);
   if (first.ok || !['small', 'low', 'nodoor', 'passage'].includes(first.why) || opts.spot) return first;
   // r7: the hall of the main kind is too small: a small building without a fitting kind becomes a shed or a garage box (deterministic from the building)
   let gate = null;
   for (const fk of fallbackKinds(b, ks)) {
-    const alt = planKind(b, fk, opts);
+    yield 'terugval';
+    const alt = yield* planKind(b, fk, opts);
     if (alt.ok) return alt;
     if (alt.why === 'passage' && !gate) gate = alt;
   }
   return gate || first; // (a shed that would fit but for the passage: the building is a gate, not too small)
 }
 
-function planKind(b, ks, opts) {
+function* planKind(b, ks, opts) {
   // no door from the facade builder (churches, schools, halls with a roller door): the best edge gets one
   const sub = ks.sub || null, bij = ks.kind === 'garage' && SUB_HALL['garage:' + sub];
   // 28-11: a made door of a church (kerk, kapel, gebedshuis) sits on the edge with the biggest hall; the others on the shortest or longest edge
@@ -101,6 +108,7 @@ function planKind(b, ks, opts) {
   const hall = findHall(b.pts, frame, blocked ? { ...hallOpts, blocked } : hallOpts);
   // (a hall that only fails because of a passage says so: the building is a gate or a drive-through, not too small)
   if (!hall) return { ok: false, why: blocked && findHall(b.pts, frame, hallOpts) ? 'passage' : 'small', kind: ks.kind };
+  yield 'hal';
   const seed = interiorSeed(b);
   const openPlan = !!STORY_BUILDINGS[b.gid];
   const info = infoFor(b, ks.kind, sub, seed); // 28-11: the text of the info board of a church, a town hall, a borg, a museum or a mill
@@ -114,13 +122,14 @@ function planKind(b, ks, opts) {
   if (opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
-      layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan });
+      layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan });
+      yield 'etage';
       height2 = Math.max(2.3, Math.min(floorH - 0.15, (en.depth || floorH * 2) - floorH - 0.15));
-      upper = layout ? generateUpper({ kind: ks.kind, sub: ks.sub, seed, hall, door, height2, look }, layout, stairs) : null;
+      upper = layout ? yield* generateUpperSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height2, look }, layout, stairs) : null;
       if (!upper) { stairs = null; layout = null; }
     }
   }
-  if (!layout) layout = generateLayout({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan });
+  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan });
   if (!layout) return { ok: false, why: 'layout', kind: ks.kind, sub: ks.sub, hall, door, height: ceiling };
   layout.upper = upper;
   return {
