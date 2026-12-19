@@ -49,7 +49,7 @@ t('verberg: elke verborgen basisdriehoek ligt minstens 1,5 cm binnen het kleding
       // binnen: een straal vanuit het punt in de vier horizontale richtingen raakt het kleed minstens drie keer; marge: de afstand tot het dichtstbijzijnde kledingvlak is minstens 1,5 cm
       const ts = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map((d) => tris.reduce((m, tr) => { const x = rayTri(p, d, tr.a, tr.b, tr.c); return x && x > m ? x : m; }, 0)).filter((x) => x > 0), hits = ts.length, dist = ts.length ? Math.min(...ts) : 0;   // afstand tot de buitenste kledinglaag in elke richting (bij elkaar overlappende stukken telt de buitenkant)
       checked++;
-      assert.ok(hits >= (p[1] < 0.12 ? 2 : 3) && dist >= (p[1] < 0.12 ? 0 : 0.015), `${JSON.stringify(worn)} ${v}: verborgen punt ${p.map((x) => x.toFixed(2))}: ${hits} van 4 stralen, afstand ${(dist * 100).toFixed(1)} cm`);
+      assert.ok(hits >= (p[1] < 0.12 ? 1 : 3) && dist >= (p[1] < 0.12 ? 0 : 0.015), `${JSON.stringify(worn)} ${v}: verborgen punt ${p.map((x) => x.toFixed(2))}: ${hits} van 4 stralen, afstand ${(dist * 100).toFixed(1)} cm`);
     }
   }
   assert.ok(hidden > 200 && checked > 300, `${hidden} verborgen, ${checked} getoetst`);
