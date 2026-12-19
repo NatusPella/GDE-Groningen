@@ -587,3 +587,25 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 - [VISUEEL-AAA-13-12.md](VISUEEL-AAA-13-12.md): Visuele fideliteit bij optimale performance (13-12, golf3-f4)
 - [BESLUITEN-0.72.md](BESLUITEN-0.72.md): Besluiten die de agents bij 0.72.0 namen volgens de triagevoorstellen, per squad (S07 voertuigen)
 - [CHANGELOG-0.72-concept.md](CHANGELOG-0.72-concept.md): Concept-regels voor de changelog van 0.72.0, door de coördinator over te nemen
+
+## Wereld, data en kaart (19-12)
+
+- [BEWEGWIJZERING.md](BEWEGWIJZERING.md): Bewegwijzering
+- [DATA-BRONNEN.md](DATA-BRONNEN.md): Databronnen van de wereldbouw
+- [ECHTE-DATA-OMGEVING.md](ECHTE-DATA-OMGEVING.md): Echte data voor de omgeving: getij, omgevingsgeluid en dieren (#1460)
+- [ECHTE-DATA-VERKEER.md](ECHTE-DATA-VERKEER.md): Echte data voor het verkeer: drukte en de volledige dienstregeling (19-12-2026)
+- [ECHTE-WERELD-DEKKING.md](ECHTE-WERELD-DEKKING.md): Echte wereld: dekking per kenmerk (19-12)
+- [GEBOUWEN-REALISME.md](GEBOUWEN-REALISME.md): Gebouwen realistischer: het gebouwprofiel (#1504)
+- [GELUID-LDEN.md](GELUID-LDEN.md): Omgevingsgeluid uit de geluidskaarten (Lden)
+- [GROND-REALISME.md](GROND-REALISME.md): Grond en kaartdetail uit echte kaart- en 3D-data (#1168, #1460)
+- [INTERIEUR-DEKKING.md](INTERIEUR-DEKKING.md): Interieurdekking per bouwtype (19-12)
+- [INTERIEUR-PERFORMANCE.md](INTERIEUR-PERFORMANCE.md): Interieurs: prestatie eerst (19-12)
+- [KAART-ONTWERP.md](KAART-ONTWERP.md): Kaartontwerp: fog of war, zoomniveaus en activiteitssoorten (playtest 19-12)
+- [KUNST-LICENTIES.md](KUNST-LICENTIES.md): Licenties van de kunstwerkfoto's (ontwikkeling)
+- [SNELWEGBEBORDING.md](SNELWEGBEBORDING.md): Snelwegbebording, matrixborden en de Ring
+- [TTS-KOSTEN-19-12.md](TTS-KOSTEN-19-12.md): TTS-kosten 19-12 (opdracht eigenaar: "alle TTS gemaakt")
+- [VERKEERSBORDEN.md](VERKEERSBORDEN.md): Verkeersborden volgens het RVV 1990
+- [VOERTUIG-INTERIEURS.md](VOERTUIG-INTERIEURS.md): Voertuigruiten en interieurs (#1739, #1460)
+- [WEGEN-REALISME.md](WEGEN-REALISME.md): Wegen, markeringen, overwegen en bruggen volgens de echte wereld
+- [WERELDBOUW-DRAAIBOEK-19-12.md](WERELDBOUW-DRAAIBOEK-19-12.md): Wereldbouw-draaiboek 19-12: de ontwikkelingsdata en de volgorde van commando's
+- [bewegwijzering_steekproef.md](bewegwijzering_steekproef.md): Bewegwijzering: steekproef
