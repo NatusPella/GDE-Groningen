@@ -81,6 +81,7 @@ export const NETWERK_LOKAAL = {
   'game/js/modularpeople.js': { reden: 'de omgezette mensen (game/models/mensen/*.json en *.bin, Quaternius CC0, ADR 0050) laden uit de eigen spelmap via import.meta.url; geen webadres' },
   'game/js/soccerfield3d.js': { reden: 'de voetbalvelden (game/voetbalvelden.json, uit OSM) lui laden uit de eigen spelmap; geen webadres' },
   'game/js/horecazaken.js': { reden: 'de horecazaken (game/horecazaken.json, uit OSM) lui laden uit de eigen spelmap; geen webadres' },
+  'game/js/top5000.js': { reden: 'de lijst van de top 5000 herkenbare gebouwen (game/data/top5000.json.gz) en de straatbeeldtabel (game/data/top5000_straatbeeld.json), eigen data uit scripts/world/top5000_selectie.mjs, docs/TOP5000-GEBOUWEN.md, lezen uit de eigen spelmap via location.href; geen webadres, geen spelergegevens' },
   'game/js/facadecolour.js': { reden: 'de gevelkleuren van herkenbare gebouwen (game/data/gevelkleuren_landmarks.json en gevelkleuren_buurten.json, eigen data uit foto-, tekst- en OSM-metingen tijdens de ontwikkeling, docs/GEVELKLEUR-BRONNEN.md) lezen uit de eigen spelmap via location.href; geen webadres' },
   'game/js/bridgefixes.js': { reden: 'de brugcorrecties (game/bridge_fixes.json, eigen data uit de metingen van de wereld) lezen uit de eigen spelmap via location.href, net als vaarnet_fixes.json; geen webadres' },
   'game/js/radio.js': { reden: 'de zenderlijst leest het eigen manifest (game/audio/gmusic/manifest.json) uit de spelmap als de audio-elementen er nog niet zijn (#1432); geen webadres' },
