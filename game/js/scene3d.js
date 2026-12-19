@@ -192,6 +192,7 @@ import { cameraFocus } from './tilefocus.js';
 import { initMovableBridges3D, syncMovableBridges3D, updateMovableBridges3D, openBridgeRoads } from './movablebridges3d.js';
 import { chamberLiftAt } from './sluizen.js';
 import { surfaceLift, surfaceLiftAt, waterSurfaceAt } from './waterlevels.js';
+import { tickGetij } from './getijwater.js'; // #1460: de zee volgt het getij
 import { markerBaseY } from './beacon_base.js'; // 29-11: ringen en bakens op het water staan op het water
 import { updateSluizen3D } from './sluizen3d.js';
 import { initStreetFurniture3D, updateStreetFurniture3D } from './streetfurniture3d.js';
@@ -1350,6 +1351,7 @@ function buildWaterMesh(poly, y, map) {
   y += surfaceLift(poly, map);
   mesh.position.y = y;
   group.add(mesh);
+  group.userData.zee = poly.kind === 'zee'; // het getij schuift dit vlak (getijwater.js), de waterbatcher laat het met rust
   // from the geometry worker the banks and quays join the surface a few frames later
   let sync = true;
   requestShore(poly, map, { waterY: y, apronMaterial: terrainMaterialOf() }, (shore) => {
@@ -3024,6 +3026,7 @@ export function update3D(dt, world) {
     syncWater(waterNearDrawn(world.map, focus.x, focus.y, Math.max(DRAW_DIST, viewDist)), waterMeshes, WATER_Y, world.map, focus.x, focus.y);
   }
   const waterNight = world.dayNight ? world.dayNight.night : 0;
+  tickGetij(world, waterMeshes);
   updateWaterMaterial(waterMaterial, world.time, world.weather ? world.weather.intensity : 0, waterNight, seaExtra(world));
   updateShore(waterNight, cam);
   if (!NO_BATCH) (waterBatcher ||= createWaterBatcher(scene)).update(waterMeshes, waterMaterial, () => plan.grant('road', 1) >= 0.5);

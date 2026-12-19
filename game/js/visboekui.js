@@ -12,6 +12,17 @@ import { hengelNaam, aasNaam, lijnsterkte } from './hengeltuig.js';
 import { fillBars } from './motion.js';
 import { sfeerVan, sfeerStijl, sfeerBandHtml, SFEER_BAND_CSS } from './carrieresfeer.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { getijTabel } from './getij.js'; // #1460: de getijtabel bij Waddenzee en Dollard
+import { getijDagUur } from './getijwater.js';
+
+// De getijtabel (#1460): per meetpunt de stand nu en het eerstvolgende hoog- en laagwater, uit de echte getijconstanten (getij.js)
+const nap = (h) => (h >= 0 ? '+' : '\u2212') + Math.abs(h).toFixed(1).replace('.', ',') + ' m';
+function getijBlok() {
+  const { dag, uur } = getijDagUur();
+  const rijen = getijTabel(dag, uur).map((r) => `<li><span class="nm">${esc(r.naam)}</span><span class="wat">Nu ${r.stijgend ? 'stijgend' : 'dalend'} (${nap(r.nu)} NAP)</span>` +
+    `<span class="rec">Hoogwater ${esc(r.hw ? r.hw.tijd + ' (' + nap(r.hw.h) + ')' : '-')} \u00b7 laagwater ${esc(r.lw ? r.lw.tijd + ' (' + nap(r.lw.h) + ')' : '-')}</span></li>`).join('');
+  return `<p class="mut vb-regel">Getij: bij laag water vallen de platen droog en liggen de zeehonden erop. Stand t.o.v. NAP.</p><ul class="vb-soorten">${rijen}</ul>`;
+}
 
 const nl = (n) => Math.round(n).toLocaleString('nl-NL');
 const kg = (v) => v.toFixed(v < 1 ? 2 : 1).replace('.', ',') + ' kg';
@@ -121,7 +132,7 @@ function detailHtml(boek, id) {
   const soorten = soortenVan(id).map((x) => soort(x.id)).sort((a, b) => a.zeldzaam - b.zeldzaam || a.naam.localeCompare(b.naam, 'nl'));
   return band() + `<div class="pm-pane-top"><span class="m-eb">Water</span><h2 class="m-h2 td-h2">${icoon('pa-ico big', t.id)}${esc(t.naam)}</h2></div>` +
     `<div class="lb-kop"><p class="lb-titel"><b>${p.gevangen} van ${p.totaal}</b> <span class="mut">soorten ${p.gevangen === p.totaal ? '· compleet' : 'gevangen'}</span></p><p class="mut">${esc(t.wat)}</p>${kopLoopbaan}</div>` +
-    `<ul class="vb-soorten">${soorten.map((s) => soortRij(boek, s)).join('')}</ul>`;
+    (id === 'wad' ? getijBlok() : '') + `<ul class="vb-soorten">${soorten.map((s) => soortRij(boek, s)).join('')}</ul>`;
 }
 
 export function renderVisboekPanel(el) {

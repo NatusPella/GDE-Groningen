@@ -86,3 +86,27 @@ export function stationBij(x, y) {
   for (const k in PLEK) { const d = Math.hypot(PLEK[k][0] - x, PLEK[k][1] - y); if (d < bd) { bd = d; best = k; } }
   return best;
 }
+
+// Schaal van het spel: 0,55 m spel per m getij; NAP 0 ligt 0,93 m boven de boezem (NAP -0,93) op WATER_Y (getijwater.js)
+export const ZEE_SCHAAL = 0.55;
+export const ZEE_NUL = 0.93;
+export const zeeOpstuwing = (hNap) => Math.max(0, ZEE_NUL + ZEE_SCHAAL * hNap);
+
+// Een korte regel voor de ochtendkaart en de kaart: "Aan zee: hoogwater om 14:20, laagwater om 20:45 (Delfzijl)."
+const klokTekst = (u) => { const m = Math.round(((u % 24) + 24) % 24 * 60) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+export function getijRegel(station, dag, uur) {
+  const s = getijStand(station, dag, uur);
+  if (!s.volgendHW || !s.volgendLW) return '';
+  const hw = `hoogwater om ${klokTekst(s.volgendHW.uur)}`, lw = `laagwater om ${klokTekst(s.volgendLW.uur)}`;
+  const d = (e) => (e.uur - uur + 48) % 24; // uren vanaf nu
+  return `Aan zee: ${d(s.volgendHW) <= d(s.volgendLW) ? hw + ', ' + lw : lw + ', ' + hw} (${STATIONS[station].naam}).`;
+}
+
+// Een getijtabel voor het boekje: per station de eerstvolgende hoog- en laagwaterstanden (tijd en stand t.o.v. NAP)
+export function getijTabel(dag, uur) {
+  return Object.keys(STATIONS).map((id) => {
+    const s = getijStand(id, dag, uur);
+    return { id, naam: STATIONS[id].naam, stijgend: s.stijgend, nu: s.h, hw: s.volgendHW && { tijd: klokTekst(s.volgendHW.uur), h: s.volgendHW.h }, lw: s.volgendLW && { tijd: klokTekst(s.volgendLW.uur), h: s.volgendLW.h } };
+  });
+}
+

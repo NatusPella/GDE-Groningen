@@ -14,6 +14,7 @@ import { isCinematicActive } from './cinematics.js';
 import { isTrailerRunning } from './trailerstate.js';
 import { playerBusy } from './busy.js';
 import { ochtendKaart } from './ochtendkaart.js'; // #1623
+import { getijRegel, stationBij } from './getij.js'; // #1460: de ochtendkaart zegt wanneer het hoog en laag water is
 import { slaapDagStaat, meetDag } from './dagstaatbed.js'; // #1683: de dagstaat bij het bed
 import './dagmetingbron.js'; // #1683: verhaalstappen, prestaties en kilometers in de dagstaat
 
@@ -97,11 +98,19 @@ export function noteSleep(w, fromHour, toHour) {
   if (c.day !== was) dayChanged(c.day, was);
 }
 
+// de getijregel voor het station bij de speler (Delfzijl als de plek onbekend is); een fout in de regel houdt de kaart niet tegen
+function getijKaartRegel(w, dag, uur) {
+  try {
+    const p = w && w.player;
+    return getijRegel(p && Number.isFinite(p.x) && Number.isFinite(p.y) ? stationBij(p.x, p.y) : 'delfzijl', dag, uur);
+  } catch (e) { return ''; }
+}
+
 function maybeCard(w, c, h) {
   if (h < CARD_FROM || h >= CARD_UNTIL || (w.time || 0) < graceUntil) return;
   const s = cardFor(c.day, c.seen);
   // #1623: zonder speciale kaart krijgt elke ochtend toch een kaartje (hooguit vier regels uit wat er al is), één keer per dag
-  const o = s ? null : ochtendKaart({ info: formatDay(c.day), special: specialDay(c.day), komt: upcomingSpecials(c.day, 3), dag: c.day });
+  const o = s ? null : ochtendKaart({ info: formatDay(c.day), special: specialDay(c.day), komt: upcomingSpecials(c.day, 3), extra: [getijKaartRegel(w, c.day, h)], dag: c.day });
   if (!s && (!o || c.seen.includes(o.id))) return;
   if (typeof document !== 'undefined' && !document.body.classList.contains('game-started')) return;
   if (playerBusy(w, ['missionPhase', 'sideJob', 'challenge', 'race', 'pigeon', 'heliRun']).busy) return;
