@@ -6,7 +6,7 @@ import { profileOf, fitsProfile, decayFactor } from '../game/js/signalement.js';
 import { wantedPhase } from '../game/js/wantedstate.js';
 let fails = 0, n = 0;
 const ok = (c, name) => { n++; if (!c) { fails++; console.log('FAIL', name); } };
-const road = { oneway: true, type: 'primary', speed: 13.9, width: 6, pts: [[-50, 0], [250, 0]] };
+const road = { oneway: true, type: 'primary', kom: 1, speed: 13.9, width: 6, pts: [[-50, 0], [250, 0]] };
 const car = { speed: 28, x: 30, y: 0, angle: 0, color: '#7a1f1f', model: { name: 'sedan' } };
 const cop = { isPolice: true, x: 30, y: 8, _sees: true, vehicle: true };
 const w = {
