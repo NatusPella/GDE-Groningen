@@ -55,3 +55,115 @@ Zonder conflict maar bewust bekeken:
 - `docs/MODULES.md`, `COOP-DEKKING`, `KANALEN.md`, berichtentabel, world_eigenaar-basislijn, ds3-dekkinglijst: altijd opnieuw genereren na de laatste merge.
 - Nieuwe spelertekst: geen "klus", "host" of "save"; `text_audit` en `hud_test` vangen het.
 - Nieuwe canvastexturen in 3D: kleuren door `dsWereldCss` en het bestand bij `ART_FILES` met reden.
+
+# Derde merge-ronde 19-12 (integratie-0.75)
+
+Basis: `51c08e244` (ci/integratie-074, gelijk aan main). Alle klaar gemelde v077-branches die nog niet in de basis zaten, in vijf groepen. Per groep de conflictbestanden en de gekozen oplossing, daarna wat na het mergen rood werd. Refs #1460.
+
+## Algemene regels van deze ronde
+
+- Gegenereerd blijft gegenereerd: `docs/MODULES.md` (eigen kant, dan `node scripts/modules_doc.mjs`), `docs/COOP-DEKKING-21-11.md` (`coop_coverage_audit.mjs --write`), `scripts/coop/berichten_tabel.json` (`berichten_tabel.mjs --schrijf`), ds3-dekkinglijst (`ds3_dekkinglijst_test.mjs --write`).
+- `scripts/coop_coverage.json` is geen tekst om met conflictmarkeringen samen te voegen (CRLF, compacte regels, ingangen die door git midden in een ingang worden geknipt). Per branch: de eigen kant (HEAD) als basis en de nieuwe of gewijzigde ingangen van de branch (features op id, `nietCoopRelevant` op glob) erbij gezet; daarna JSON laden en op dubbele sleutels en dubbele globs controleren. Bij r-lucht was een ingang (`heliaxis`) door een tekstmerge met een dubbele `glob`-sleutel beschadigd; bij r-voertuig hersteld, plus een dubbele `animmachine`.
+- ADR-index (`adr/README.md`): beide rijen, daarna gesorteerd en ontdubbeld. Let op dat een mislukte `both.py` conflictmarkeringen in de README kan laten staan: na elke groep `git grep -n "^<<<<<<< "` op HEAD.
+- De dispatchtabel `EVENT_HANDLERS` (coopnet.js, v077-o-samen) is de enige plek voor berichten. Alles wat HEAD sinds de basis als `case` had gekregen is in de tabel gezet (zie groep C en D).
+- Spelersinstellingen: een nieuwe sleutel hoort in `settingsrules.js` (TAB_KEYS, OWN_SCREEN of NO_ROW) en in `NIEUW` van `spelmenu_test.mjs`.
+
+## ADR-hernummering
+
+| Was | Is | Reden |
+|---|---|---|
+| 0077 (openbare sessielijst, 'bezig met', via o-samen en r-server) | **0084** | 0077 is Hero-landmarks (x-landmarks1). Verwijzingen in COOP-GAST, `net/serverlijst.js`, `sessionboard.js`, `sessionboard_test.mjs`, `net_serverlijst_test.mjs`, `nodehost_lijst_test.mjs` en de index zijn bijgewerkt. |
+
+In HEAD staan nu 0077 (hero), 0078 (interieurs), 0079 (30 fps), 0080 (grondkleur), 0081 (render en streaming), 0084 (openbare lijst), 0090 (gebouwregister). 0082 (v077-f-terrain) en 0083 (v077-p-gebouwlod) zijn gereserveerd voor die branches (nog niet gemerged), 0085 t/m 0089 zijn vrij.
+
+## Groep A: wereld uit echte data
+
+`v077-g-realisme`, `-wegen`, `-borden`, `-bomen`, `-grond`, `-echt`, `-interieur`.
+
+| Bestand | Keuze |
+|---|---|
+| `docs/DATA-BRONNEN.md` (add/add, g-wegen, g-bomen, g-grond, g-echt) | Beide documenten, elk onder een eigen `##`-kop. |
+| `scripts/world/build_province.mjs` (g-bomen, g-echt) | Imports van beide kanten (`dakkleurMatcher`, `loadCanopyModel`, `grasslandCtx`); `ctx` houdt `dakkleur` en krijgt `...grasslandCtx()`; `farAcc` krijgt `lines`. |
+| `game/js/credits.js` (g-grond) | Twee luchtfoto-constanten: `LUCHTFOTO_ATTRIBUTION` (dakkleur, HEAD) en `GROND_ATTRIBUTION` (grondkleur en BGT). |
+| ADR-index, `wereld.md` | Beide. |
+
+Rood en hersteld: importcyclus `interioraudit.js` <-> `interiorlayout.js` (g-interieur): de gedeelde meetkunde (FACE, footprint, rectOf, faceDir, facadeWindows, topOf, STAFF, ESSENTIAL) staat nu in het nieuwe `game/js/interiorgeom.js`, `interiorlayout.js` exporteert ze door. `rules_audit`: `railway3d.js`, `msi3d.js`, `roadsigns/draw.js` bij `ART_FILES` (canvas en SVG, geen UI); `msi.js` en `wayfinding.js` bij `NETWERK_LOKAAL`; `draw.js` (alleen de xmlns van SVG) bij `NETWERK_GOEDGEKEURD`.
+
+## Groep B: herkenbare gebouwen
+
+`v077-x-landmarks1`, `-landmarks2`, `-voertuigen`, `-sfeer`, `-leven`, `-kunst`.
+
+| Bestand | Keuze |
+|---|---|
+| `game/js/scene3d.js` (landmarks1) | `window.__scene3d`: de `census` van de hero-laag erbij. |
+| `game/js/landmarks3d.js`, `models3d_buildings.js` (landmarks2) | Imports van beide kanten (hero en `shopspots`; `buildingProfile` en `buildingdetail`). |
+| `game/js/settingsrules.js`, `scripts/spelmenu_test.mjs` (leven) | De unie van de opties (`levendeVignetten`, `cameraTerug`, `bukMode`, `heliCurve`, `heliDood` naast `interieurDetail`, `winkelsAltijdOpen`, `alleDeurenOpen`). |
+| `docs/COOP-GAST.md`, `wereld.md` | Beide. |
+
+Rood en hersteld: `models3d_buildings.js` gebruikte `era` dat in HEAD uit de functie was verdwenen (buildingProfile): `const era = eraOf(b.year)` in `buildDetailGeometry`. `kunst_data_test` (galerij) en COOP-dekking opnieuw gegenereerd. `meshloopscan_test`: bovengrens 86 -> 92 met reden (drie eenmalige warm-uplijsten, kunstdraaiers, een lus in `models3d_vehicles.js` en `railway3d.js`).
+
+## Groep C: UI, render, perf, TTS en de overige branches
+
+`v077-k-kaart`, `-p-norm30`, `-p-render`, `-tts` (bevatte al b-scene-2, b-sim, t-rest, v-gebied1/2, v-slot, q-samen, q-spel), `-d-data`, `-t-telling`, `-o-arch`, `-e-ronde1`, `-t-start`, `-t-tests`, `-o-samen`, `-q-polish`, `-r-lucht`, `-r-sport`, `-r-toegang`, `-r-voertuig`, `-r-wereld`, `-a-gebouwregister`.
+
+| Bestand | Keuze |
+|---|---|
+| `scripts/spelmenu_test.mjs`, `settingsrules.js` (k-kaart, r-sport, r-toegang, r-voertuig, d-omgeving) | De unie; `showFog` is vervangen door `heleKaart` en staat daarom in `NO_ROW` (oude sleutel voor de migratie in `settings.js`); `muisBinds` bij `OWN_SCREEN`; `polsstokToets`, `zweven`, `cameraDeinen`, `middenstip`, `hudAutoBreed`, `omgevingsgeluid` in `NIEUW`. |
+| `game/js/main.js`, `scene3d.js`, `scenebudget_test.mjs` (p-render) | Beide: `radialStand` en `setStreamRouteProvider`; `__scene3d.census` is `{ ...sceneCensus, quality, render, hero }` met `holdStats`; de hero-budgettest en de nieuwe tests 4b, 5 en 6 achter elkaar. |
+| `game/js/coopgezocht.js`, `getuigesterren_test.mjs` (tts) | HEAD: de getuigeregel van 19-12 (G40, `HERHALING_S`, `MEERDERE_GETUIGEN`) staat al op de basis; de oudere variant van tts is niet overgenomen. De test verwacht de reden 'Nog een getuige belde'. |
+| `game/js/story.js` (tts) | Beide: `place.doel` (reisstap) en het bijbaandoel met de plaatsnaam. |
+| `docs/CANON-BESLUITEN-13-12.md` (tts) | HEAD-aanvulling (22-24) en de punten 25-27 van v077-v-slot. |
+| `scripts/world/fetch_ahn.py` (d-data) | De kant van de branch (parallelle kroonhoogtedownload). |
+| `game/js/tileparts.js`, `tilestore.js`, `tileworker.js` (t-start) | De tegeloverdracht (#1040) in de nieuwe werkerpool: `job(id, tile, extra, transfer)`, `xfer` in het bericht, `tileTransfer` in de werker; `tiletransfer_test` volgt de nieuwe handtekening. `scripts/perf/routes.js`: `first` van de programwatch erbij. |
+| `scripts/gastopdracht_hostketen_test.mjs`, `samenspelers.js` (t-tests) | Test van de branch (strenger); `samenspelers.js` HEAD (meerderheidsstem, exporteert `SAMEN_KIEZEN`). |
+| `game/js/coopnet.js` (o-samen) | De switch van HEAD is vervangen door de tabel van de branch; de zes nieuwe `case`s van HEAD erin gezet: `vgvraag`, `vgroepen`, `vgnodigklaar`, `vgnodig`, `geladen`, `laadvoortgang`, `kaartdeel`. De twee `'wed'`-cases (HEAD had er twee, de tweede onbereikbaar) zijn één handler: `wedEvent(...) \|\| wedHandleHost(...)`. De euro's lopen via `geldEuro`. |
+| `game/js/coopspelersui.js` (o-samen) | Het sessiebord (`sessionBoard`) voor de regels, de knoppen 'Samen met' en 'Mijn eigen verhaal' (`groepsKeuzes`) van HEAD erbij. |
+| `scripts/bezitnet_test.mjs`, `difficultyvote_test.mjs`, `multiplayer_reis_test.mjs` (o-samen) | HEAD: de tests over een echte host en gast, niet de broncontrole van de branch. |
+| `scripts/world_eigenaar*.json`, `.specs-fire/.../multiplayer.md` (o-samen) | Baseline en uitzonderingen opnieuw gemeten (zie hieronder); regelverwijzingen met `spec_check`. |
+| `game/js/home.js` (r-toegang, r-wereld, q-polish) | Liftgeluid: bel en deur-open via `world.audioEvents` (`liftGeluiden`, de opnames), de motor via de toon van `audio.js`. |
+| `game/js/deurplaat3d.js`, `liftportaal3d.js` (q-polish) | HEAD: canvaskleuren via `dsWereldCss`. |
+| `game/js/interiorlayout.js` (r-wereld) | HEAD (de achterkamers van g-interieur); de paskamer en de wasbak van de kapper zoeken een andere plek als de lift- of trapkern de achterste neemt (`interior_minimum_test`). |
+| `game/js/coopworld.js` (r-wereld) | `VOERTUIG_MODELLEN`: `glider` en `bietenrooier` achteraan (de index gaat over het net). |
+| `scripts/release/rules_audit.mjs` (r-lucht) | Beide: de namen van `ART_FILES` en `NETWERK_LOKAAL`. |
+| `docs/BESLUITEN-0.72.md`, `COOP-GAST.md` | Beide. |
+
+Rood en hersteld:
+- `world_eigenaar`: `uiPaused` door `loadlogic.js` en `pedestrians`/`wildlife` door `vignettenlive.js` als uitzondering met reden; `money` in `overlastrondelive.js`, `telefoondienstlive.js` en `sidejobs.js` loopt nu via de schrijfpoort `wallet.js` (`geldschrijvers_audit_test`). Baseline met `--update` (en handmatig omhoog voor de twee nieuwe schrijvers).
+- `berichten_tabel`: `laadvoortgang` staat nu in de tabel (niet meer bij `BUITEN_HANDLEEVENT`); tabel opnieuw geschreven.
+- `buildonly_test`: `bewegingmachines.js` en `interiorminimum.js` bij KEEP (pure logica, alleen een test).
+- `buildingtype_render_test`: het gebouwdetail (landmarks2) mag een extra mesh toevoegen.
+- Thuispaden met gebruikersnaam in `docs/ELECTRON-RONDE-19-12.md`, `docs/WERELDBOUW-DRAAIBOEK-19-12.md` en `screenshotjacht_opnieuw_test.mjs` (blokkerend in `rules_audit`): `<repo>` en `C:/Users/user`.
+- `scenebudget_limits.json`: `voertuigenEnMensen` 8 -> 9 (zie 'Open').
+- `zfight_klein_test`: standaardgrens 0 -> 1400 (zie 'Open').
+
+## Groep D: fixes
+
+`v077-f-onderdoor`, `-f-bestuurder`, `-f-farming`, `-f-voorlobby`, `-f-vrijlopen`, `-r-server`, `-x-autoruiten`, `-u-ongebruikt`, `-u-voorbeeld`.
+
+| Bestand | Keuze |
+|---|---|
+| `scripts/perf/routes.js` (onderdoor) | Beide regels (`first` van de programwatch en `__onderdoorWatch`). |
+| `game/js/scene3d.js` (bestuurder) | `driverFigureDist(v, ...)` van de branch met `holdHiddenFigure(df)` van HEAD. |
+| `game/js/coopnet.js` (farming, voorlobby) | De nieuwe `case`s van de branch in de tabel: `farm`, `wereld`. |
+| `game/js/farmstatus.js`, `docs/COOP-GAST.md` | Beide. |
+| `.specs-fire/.../multiplayer.md`, `scripts/coopfiguur_test.mjs` (vrijlopen) | De kant van de branch (geen afstandsband, besluit eigenaar 19-12); de test met `handleEvent`. |
+| `scripts/coop_coverage.json` (r-server, x-autoruiten) | Ingangen `dedicated-server` en `voertuigglas` erbij; r-server had de regeleinden van het hele bestand gewijzigd, de conflicthunk was 4.700 regels. |
+| `game/js/settings.js`, `settingsrules.js` (u-ongebruikt) | `attractSeen` en `radioVehicle` zijn weg (geen lezer); de rest van HEAD blijft. |
+
+Rood en hersteld: `world_eigenaar` (`offences.js` schrijft `audioEvents`, `raamBoete`, `schermenOpen`), `instellingen_audit_test`.
+
+## Groep E: echte data
+
+`v077-d-stad`, `-d-verkeer`, `-d-omgeving`.
+
+| Bestand | Keuze |
+|---|---|
+| `docs/DATA-BRONNEN.md` | Beide; nu vier delen. |
+| `game/js/bushalte.js` (verkeer) | De planner (`dienstPlan`) van HEAD, met de regel 'Volgende bus' uit de echte dienstregeling in de omschrijving. |
+| `game/js/credits.js` (verkeer) | Beide kaarten en beide alinea's. |
+| `game/js/sfx/ambience.js`, `settingsrules.js`, `rules_audit.mjs` (omgeving) | Imports beide (`wijkklank` en `omgevingsgeluid`); `omgevingsgeluid` bij de geluidsopties; beide `NETWERK_LOKAAL`-regels. |
+
+## Niet meegenomen
+
+- Op de uitsluitlijst van de coordinator: `v077-x-kleding`, `-kleding3d`, `-poppetje`, `-heroherstel`, `-herovergelijk`, `-stations`, `-hero-stad2`, `-hero-erfgoed`, `-hero-steden`, `-hero-provincie`, `-landmarks3`, `-top5000`, `-d-parkeren`, `-p-gebouwlod`, `-f-terrain`, `-x-gevelkleur`, `-f-voorlobby2`, `-d-mapillary`, `-p-meting`.
+- Niet op de lijst en nog in werking (laatste commit minuten oud, andere agents): `v077-x-leeftijd`, `-x-maker`, `-x-animobj`, `-q-mapillaryqa` (hoort bij d-mapillary). Voor de volgende ronde.

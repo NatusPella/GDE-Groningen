@@ -13,7 +13,7 @@
     <string>--no-warnings</string>
     <string>server/gde-server.mjs</string>
   </array>
-  <key>WorkingDirectory</key><string>/Users/jouwnaam/gde-server</string>
+  <key>WorkingDirectory</key><string>/Users/user/gde-server</string>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>StandardOutPath</key><string>/tmp/gde-server.out</string>

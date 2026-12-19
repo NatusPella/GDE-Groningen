@@ -12,6 +12,7 @@ import * as VW from './fieldwork.js';
 import * as MD from './machineshare.js';
 import { jnAntwoord, jnKlaar } from './jnvraag.js';
 import { perceelDef } from './percelen.js';
+import { earnMoney, spendMoney } from './wallet.js';
 
 export const MAX_FIELDS = 12;
 export const HART_S = 6;                     // zo vaak gaat de stand van een veld dat veranderde nog eens rond (heelt een verloren bericht)
@@ -219,7 +220,7 @@ export function inleg(w, amount) {
   if (!s || !(b > 0) || !MS.afgeleid(s).leden[f.persoon.lid]) return { ok: false, text: 'Je zit niet in een maatschap.' };
   if (!(w.money >= b)) return { ok: false, text: 'Zo veel geld heb je niet.' };
   const id = newId(w);
-  w.money -= b;
+  spendMoney(w, b, 'other'); // #1653: de schrijfpoort van world.money
   const op = { o: 'kas', id, lid: f.persoon.lid, soort: 'inleg', bedrag: b, t: s.t + 1 };
   MS.pasOp(s, op); share(w, s, op);
   return { ok: true, text: '' };
@@ -266,8 +267,7 @@ function book(w, normKey, amount, post = 'Landbouw') {
   if (!(b > 0) || f.persoon.geboekt[normKey] || !w.coopBoek.claim(normKey.slice(0, 48))) return 0;
   f.persoon.geboekt[normKey] = true;
   noteMoney(post);
-  w.money = (w.money || 0) + b;
-  if (w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + b;
+  earnMoney(w, b, 'farm'); // #1653: de schrijfpoort; een gast boekt het ook voor zijn eigen save (coopVerdiend)
   f.markeer();
   return b;
 }

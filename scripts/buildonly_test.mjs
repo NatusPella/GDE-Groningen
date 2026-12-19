@@ -10,6 +10,8 @@ import { BUILD_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
+  'openinghours.js': 'echte data v077 (d-stad): de openingstijden van OSM (opening_hours) als pure parser en controle; de aansluiting op de winkeldeuren volgt in een latere ronde (scripts/openinghours_test.mjs)',
+  'openingreal.js': 'echte data v077 (d-stad): de echte openingstijden per betreedbaar pand uit data/openingstijden.json; de aansluiting op de winkeldeuren volgt in een latere ronde (scripts/openingreal_test.mjs)',
   'bewegingmachines.js': 'animatie v077 (#1605): de animatietabel als toestandsmachine voor de test, pure logica; het spel speelt de animaties nog uit animovergangen.js (scripts/bewegingmachines_test.mjs)',
   'interiorminimum.js': 'interieurs v077 (#1694, #1554): wat er in elke soort zaak minstens moet staan, als pure data en controle; alleen de test legt hem over alle hallen (scripts/interior_minimum_test.mjs)',
   'lijnbussen.js': 'loopbanen v077 (#1375): de vaste lijndienst op de echte bussen als pure logica; de aansluiting op het verkeer en de busbijbaan volgt (scripts/lijnbussen_test.mjs)',

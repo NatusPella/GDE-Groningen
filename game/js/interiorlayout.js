@@ -279,6 +279,16 @@ function shopRecipe(p, sub) {
       if (cabin) p.useAt('passen', cabin.u + (cabinLeft ? -1.1 : 1.1), cabin.v, 1.2, { face: cabinLeft ? FACE.E : FACE.W, target: sub });
     }
     if (sub === 'elektronica') p.run(H, 'back', 'tvwall', 1.4, 0.15, H.u0 + 0.5, H.u1 - 0.5, { h: 1.0, y0: 1.5, solid: false, color: T.accent });
+    // eerst de werkbank achterin, daarna de plank (interiorminimum.js); zit daar een deur naar de achterkamers, dan langs de zijwand van de toonbank, niet naast de winkelier
+    let werkbank = null;
+    if (sub === 'fietsen') {
+      werkbank = p.add('workbench', H.u0 + W / 2, H.v1 - 0.5, 2.2, 0.7, FACE.DOOR, { h: 1.0 });
+      for (let v = H.v1 - 1.2; !werkbank && v > H.v0 + 3.4; v -= 0.7) for (const kant of [sideLeft, !sideLeft]) {
+        if (kant === sideLeft && v < cv + 1.9) continue; // niet naast de winkelier
+        werkbank = p.add('workbench', kant ? H.u0 + 0.5 : H.u1 - 0.5, v, 2.2, 0.7, kant ? FACE.E : FACE.W, { h: 1.0 });
+        if (werkbank) break;
+      }
+    }
     const skipS = big ? 0.5 : 0.08; // r8: a shop hall of 20 m and more keeps within the triangle budget (12.000): a few gaps in the shelf runs
     p.run(H, 'back', 'shelf', 1.0, 0.45, H.u0, H.u1, { h: sub === 'elektronica' ? 1.3 : shelfH, color: T.accent, row: T.row }, 0.04, skipS);
     p.run(H, sideLeft ? 'right' : 'left', 'shelf', 1.0, 0.45, wareFrom, H.v1 - 0.6, { h: shelfH, color: T.accent, row: T.row }, 0.04, skipS);
@@ -295,10 +305,6 @@ function shopRecipe(p, sub) {
     }
     if (sub === 'fietsen') {
       for (let v = H.v0 + 3; v < H.v1 - 1.2; v += 1.1) p.add('bike', sideLeft ? H.u1 - 0.45 : H.u0 + 0.45, v, 1.7, 0.6, sideLeft ? FACE.W : FACE.E, { h: 1.0, color: T.accent });
-      // de werkbank staat achterin; zit daar de plank, dan langs de zijwand tegenover de fietsen (interiorminimum.js)
-      if (!p.add('workbench', H.u0 + W / 2, H.v1 - 0.5, 2.2, 0.7, FACE.DOOR, { h: 1.0 })) {
-        for (const v of [H.v1 - 2.0, H.v1 - 3.4, H.v0 + 3.0]) if (p.add('workbench', sideLeft ? H.u0 + 0.5 : H.u1 - 0.5, v, 2.2, 0.7, sideLeft ? FACE.E : FACE.W, { h: 1.0 })) break;
-      }
     }
     // islands (the shop table of winkelkit: island [w, h]) in rows down the middle
     const iw = (T.island[0] || 0) * (0.85 + p.rnd() * 0.3), ih = T.island[1] || 0;
@@ -325,7 +331,7 @@ function horecaRecipe(p, sub) {
   // 19-12: the back rooms first, then the bar in front of them (the kitchen wall used to come after the bar and took it away: cafes without a bar).
   // A cafe or restaurant: the kitchen behind the bar, from 7 m wide the toilets next to it; a pub: the toilets and a store room.
   let back = null;
-  if (!p.stairs && p.D >= 8.5 && p.W >= (sub === 'kroeg' ? 7 : 5)) { // the room in front keeps 6 m for the bar and the tables
+  if ((!p.stairs || p.D >= 11) && p.D >= 8.5 && p.W >= (sub === 'kroeg' ? 7 : 5)) { // the room in front keeps 6 m for the bar and the tables
     const wide = p.W >= 7, depth = Math.min(3, Math.max(2.2, p.D * 0.22));
     const kitchen = sub === 'kroeg' ? { id: 'opslag', role: 'opslag', share: 0.6 } : { id: 'keuken', role: 'keuken', share: 0.62 };
     const wc = { id: 'toiletten', role: 'wc', share: 0.38 };
