@@ -548,6 +548,10 @@ function shoeGarment(ctx, p, level) {
     const eases = (st) => Array.from({ length: n }, (_, i) => 0.018 + (down[i] > 0.55 ? soleH : down[i] > 0.2 ? soleH * 0.4 : 0) + (down[i] > 0.4 && st.f < 0.25 ? heel : 0));
     const cols = Array.from({ length: n }, (_, i) => (down[i] > 0.45 ? soleCol : col));
     const bone = [fb.i, -1, 0];
+    // gesloten, afgeronde teenkap en hiel (bug eigenaar: 'kappotte neus'): de laatste doorsnede krimpt in drie stappen naar een punt in plaats van met een vlakke wand te eindigen
+    const roundEnd = (st, dir, steps) => steps.map(([sc, sh]) => ({ ...st, c: add(st.c, mul(ax, dir * sh)), r: st.r.map((x) => x * sc), f: dir > 0 ? 1 : 0 }));
+    sts.push(...roundEnd(sts[sts.length - 1], 1, o.level ? [[0.88, 0.012], [0.62, 0.022], [0.3, 0.028]] : [[0.6, 0.018]]));
+    sts.unshift(...roundEnd(sts[0], -1, o.level ? [[0.62, 0.016], [0.88, 0.008]] : [[0.7, 0.01]]).reverse());
     const ringsF = sts.map((st) => ({ pts: ringPts(st, eases(st)).map((q) => [q[0], Math.max(0, q[1]), q[2]]), c: st.c, color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone }));
     tube(B, ringsF, null, { capTop: true, capBottom: true });
     // schacht (laars, wandelschoen): een koker om de enkel omhoog
