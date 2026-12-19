@@ -6,6 +6,7 @@
 import { keyTextHtml } from './keycap.js';
 import { hoofdspeler } from './players.js';
 import * as C from './voetbalcarriere.js';
+import { bodScene, kiesBod } from './voetbalbod.js';   // het verhaalbod met een keuze per rang (#1374)
 import * as O from './voetbalontwikkeling.js';
 import * as A from './voetbalagenda.js';
 import * as S from './voetbalseason.js';
@@ -103,7 +104,8 @@ function viewOverzicht(c, env) {
       `<div class="vb-hero__keuze">${links}${rechts}</div></article>`;
   }
   const reg = voorstel ? `<div class="vb-notitie"><b>${esc(voorstel.wie)}:</b> <span>${esc(voorstel.tekst)}</span> ${link('tab:training', 'Training')}</div>` : '';
-  const bod = c.offer ? `<article class="ds-z-kaart ds-z-kaart--bord ds-z-kaart--recht ds-m-binnen on"><h3 class="ds-z-kaart__titel">Een club biedt</h3><p class="ds-z-kaart__tekst"><strong>${esc(C.nameOf(env.getClub, c.offer.club))}</strong> biedt een contract van ${c.offer.seasons} seizoen${c.offer.seasons === 1 ? '' : 'en'}. Jij kiest, geen druk.</p><p class="vb-acties">${knop('offer:accept', 'Bod aannemen', { uit: c.evDone === 0 ? '' : 'Alleen aan het begin van een seizoen' })} ${knop('offer:decline', 'Blijven', { ghost: true })}</p></article>` : '';
+  const bodGesprek = (cc) => { const sc = bodScene(cc); return sc ? `<ul class="vb-tip">${sc.regels.map(([wie, tekst]) => `<li><b>${esc(wie)}:</b> ${esc(tekst)}</li>`).join('')}</ul>` : ''; };
+  const bod = c.offer ? `<article class="ds-z-kaart ds-z-kaart--bord ds-z-kaart--recht ds-m-binnen on"><h3 class="ds-z-kaart__titel">Een club biedt</h3><p class="ds-z-kaart__tekst"><strong>${esc(C.nameOf(env.getClub, c.offer.club))}</strong> biedt een contract van ${c.offer.seasons} seizoen${c.offer.seasons === 1 ? '' : 'en'}. Jij kiest, geen druk.</p>${bodGesprek(c)}<p class="vb-acties">${knop('offer:accept', 'Bod aannemen', { uit: c.evDone === 0 ? '' : 'Alleen aan het begin van een seizoen' })} ${knop('offer:decline', 'Blijven', { ghost: true })}</p></article>` : '';
   return `${bod}<div class="vb-raster"><div class="vb-kolom">${card}${reg}</div><div class="vb-kolom">${standKlein(c, env)}${spelerKaart(c, env)}</div></div>`;
 }
 // Een korte clubnaam voor een kop: de clubdata heeft `kort`; een naam zonder data blijft de volle naam.
@@ -371,7 +373,7 @@ function act(a) {
   else if (a.startsWith('share:buy:')) { const [, , club, share] = a.split(':'); V.buyShare(wereld, club, Number(share)); }
   else if (a.startsWith('share:sell:')) V.sellShare(wereld, a.slice(11));
   else if (a === 'offer:accept') { const r = C.acceptOffer(c); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
-  else if (a === 'offer:decline') V.replaceCareer(C.declineOffer(c));
+  else if (a === 'offer:decline') { const r = kiesBod(c, 'blijf'); V.replaceCareer(r.ok ? r.career : C.declineOffer(c)); }
   else if (a.startsWith('buy:')) { const r = C.managerBuy(c, a.slice(4), V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a.startsWith('renew:')) { const r = C.managerRenew(c, a.slice(6), V.getClub, 1); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
   else if (a.startsWith('sell:')) { const r = C.managerSell(c, a.slice(5), V.getClub); if (r.ok) V.replaceCareer(r.career); melding(a, r); }
