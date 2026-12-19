@@ -9,7 +9,7 @@ export const TAB_KEYS = {
   video: ['resolution', 'autoResolution', 'zuinig', 'shadows', 'drawDistance', 'worldDensity', 'brightness', 'worldColor', 'quality'],
   sound: ['masterVolume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'showSubtitles', 'subtitleSize', 'subtitleBox', 'subtitleVlak', 'subtitleContrast', 'soundCaptions', 'monoGeluid'],
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'webTelling', 'updateControle', 'haperlog'],
-  besturing: ['mouseSensitivity', 'invertY', 'invertPadY', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
+  besturing: ['polsstokToets', 'zweven', 'mouseSensitivity', 'invertY', 'invertPadY', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
@@ -96,6 +96,8 @@ export function silenceWarning(s) {
 
 // Search synonyms per setting (the menu search looks in the label and the note; players use other words)
 export const SYNONYMS = {
+  polsstokToets: 'polsstok sprong oversteek sloot fierljeppen vrije toets',
+  zweven: 'zweven zweefdoek glijden vallen hoogte',
   minimapRoute: 'route lijn navigatie gps kaartje weg',
   routeArrows: 'route pijl pijlen afslag navigatie gps richting',
   colorBlind: 'kleurenblindheid kleurenblind rood groen blauw geel daltonisme',

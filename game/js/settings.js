@@ -41,6 +41,8 @@ const BASE_DEFAULTS = {
   ritCamera: 'cabine', // de camera van de taxi- en treinrit (C of Y tijdens de rit): cabine, achter, zij of boven; lokaal per speler (ritpad.js)
   masterVolume: 1,
   musicVolume: 1,
+  polsstokToets: 'x', // #1667: de toets voor de polsstok te voet (vasthouden laadt, loslaten springt): x, u, j, i of uit; lokaal per speler (polsstok.js)
+  zweven: true, // #1667: Spatie vasthouden in de lucht na een val van minstens 4 m zweeft zacht naar beneden (zweefstand.js); lokaal per speler
   voetbalIndeling: 'standaard', // #1634: de toetsen van de voetbalwedstrijd: standaard of klassiek (J K L); lokaal per speler (voetbalrules.js INDELINGEN)
   footballCameraCuts: FOOTBALL_CUTS_DEFAULT, // camerawisselingen in de voetbalwedstrijd (footballcam.js): uit, bij een dode bal of tv-uitzending; lokaal per speler
   sfxVolume: 0.75,

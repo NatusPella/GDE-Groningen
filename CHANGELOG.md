@@ -10,7 +10,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 ## [Unreleased]
 
 - Golf (#1673, #1666): vier oefenranges naast de grootste banen (dichtst bij de vlag, punten en medaille) en drie midgetgolfplekken met elk zes banen (blokken, een draaiende molen, rand die terugkaatst); alleen de regels en data, nog niet in beeld bekeken of gespeeld; per speler lokaal.
-- Bewegen (#1667): de polsstok als vrije oversteek (boog stopt bij muren en bruggen, landt alleen op vaste grond) en zweven vanaf een hoge plek (vaste daalsnelheid, zachte landing, begrensde duur); alleen de pure regels, nog niet aan een toets of animatie gehangen.
+- Bewegen (#1667): de polsstok als vrije oversteek (boog stopt bij muren en bruggen, landt alleen op vaste grond) en zweven vanaf een hoge plek (vaste daalsnelheid, zachte landing, begrensde duur); op de toets X (vasthouden laadt, loslaten springt; de toets en het zweven staan in Instellingen, Besturing) en Spatie vasthouden in de lucht na een val van 4 m; de bestaande sprongpose en het zwiergeluid; lokaal per speler, nog niet voor een gast; nog niet gespeeld.
 - Racen (#1629): Delete vasthouden herstart de ringrace (solo) zonder uitslag; rotondes buiten de stad kunnen driftzones worden (regels klaar, nog niet aan de wereld gehangen); de rollenbank van Henk past op lage schermen.
 - Padel (#1665): de clubavond met drie paren, stand, prijs en kantineregel (pure laag, nog niet in een scherm).
 
