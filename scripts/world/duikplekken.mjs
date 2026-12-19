@@ -25,7 +25,7 @@ const MAX_PER_NAAM = 4;
 const MAX_NAAMLOOS = 10;   // water zonder naam in de tegels: hooguit zoveel plekken, de genoemde meren gaan voor
 const r1 = (v) => Math.round(v * 10) / 10;
 
-const index = JSON.parse(fs.readFileSync(path.join(WORLD, 'index-provincie.json'), 'utf8'));
+let index = null;   // pas gelezen als het script zelf draait: de test importeert alleen de functies
 const fds = new Map();
 function loadBlob(k) {
   const t = index.tiles[k];
@@ -74,6 +74,7 @@ export function kiesPlekken(kandidaten) {
 
 // Alleen uitvoeren als het script zelf draait (de test importeert de functies).
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  index = JSON.parse(fs.readFileSync(path.join(WORLD, 'index-provincie.json'), 'utf8'));
   const seen = new Set(), kandidaten = [];
   for (const k of Object.keys(index.tiles)) {
     if (!index.tiles[k].n) continue;

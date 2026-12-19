@@ -130,6 +130,7 @@ import { updateParkingLots3D } from './parkinglots3d.js';
 import { updateMarinas3D } from './marinas3d.js';
 import { updateWaterplekken3D } from './waterplekken3d.js';
 import { updateDiveFx } from './divefx3d.js'; // onderwaterbeeld van een duiker (#1578)
+import { updateDuikvondsten } from './duikvondsten.js'; // bodemvondsten en opgeduikte wrakken op de duikplekken (#1578, #1637)
 import { updateStreekplekken3D } from './streekplekken3d.js';
 import { loadVaarnet, vaarPrefetch } from './vaarload.js';
 import { isShopOpen } from './shopui.js';
@@ -1835,6 +1836,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       updateMarinas3D(world);
       updateWaterplekken3D(world);
       frameGuard.run('updateDiveFx', updateDiveFx, world, dt);
+      frameGuard.run('updateDuikvondsten', updateDuikvondsten, world);
       updateStreekplekken3D(world);
       updateFlitspaal(dt, world);
       updateFlavour(dt, world);

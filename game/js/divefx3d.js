@@ -12,6 +12,8 @@ import { duikplekken } from './wrakduiken.js';
 import { waterDepthOf, underwaterLook, bedColor, lifeCounts, cellHash, lightLook, wreckY } from './dive.js';
 import { devWarn } from './devwarn.js';
 import { dayState } from './daynight.js';
+import { vondstenRondom, ZIE_R, WRAK_ZIE_R } from './duikvondsten.js'; // vondsten en wrakken van de gemeten duikplekken (#1578, #1637)
+import { buildFishModel, animateFishModel } from './fishmodels.js'; // de bestaande vismodellen van het visboek (#1637)
 
 const LICHT_CAUSTIC = 0xbfffee, LICHT_STRALEN = 0xcffff0; // additieve lichtkleuren onder water (#1637), geen wereldmateriaal
 const QUALITY = { laag: 0, middel: 1, hoog: 2 };
@@ -19,7 +21,8 @@ let quality = 2;
 try { quality = QUALITY[getSettings().quality] ?? 2; } catch (e) { devWarn('divefx3d', e); }
 onSettingsChange((st) => { quality = QUALITY[st.quality] ?? 2; });
 
-let wrakken = null;
+let wrakken = null, extraWrakken = null, markers = null, visModellen = null;
+const VIS_SOORTEN = ['voorn', 'baars', 'brasem', 'karper', 'snoek', 'paling'], MARK_N = 8, EXTRA_WRAK_N = 2;
 let caustic = null, causticTex = null, rays = null;
 let overlay = null, group = null, bed = null, plants = null, fish = null, bubbles = null, bedTex = null, bedMat = null;
 const dummy = new THREE.Object3D();
@@ -63,6 +66,17 @@ function ensure(scene) {
   rays.frustumCulled = false; group.add(rays);
   const wm = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xbfd8cc, fog: false });
   wrakken = duikplekken().map((pl) => { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.userData.plek = pl; m.rotation.y = (pl.x * 0.37) % 6.28; m.rotation.z = 0.12; m.visible = false; group.add(m); return m; });
+  // de wrakken van de duikplekken (duikplekken.js): twee exemplaren die meeverhuizen met de dichtstbijzijnde plek
+  extraWrakken = [];
+  for (let k = 0; k < EXTRA_WRAK_N; k++) { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.visible = false; group.add(m); extraWrakken.push(m); }
+  // bodemvondsten: een glinsterend ruitje boven wat er ligt, tot je het hebt opgepakt
+  markers = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0xffe6a0, fog: false }), MARK_N);
+  markers.frustumCulled = false; markers.count = 0; group.add(markers);
+  // vissen met de echte vismodellen van het visboek (zes soorten); het bouwen mag falen, dan blijven de kegels staan
+  visModellen = [];
+  try {
+    for (const id of VIS_SOORTEN) { const m = buildFishModel(id); if (m) { m.visible = false; group.add(m); visModellen.push(m); } }
+  } catch (e) { devWarn('divefx3d vis', e); visModellen = []; }
   scene.add(group);
   return true;
 }
@@ -123,6 +137,19 @@ export function updateDiveFx(world, dt = 1 / 60) {
     rays.instanceMatrix.needsUpdate = true;
   }
   for (const m of wrakken) { const pl = m.userData.plek; m.visible = Math.hypot(pl.x - p.x, pl.y - p.y) < 90; if (m.visible) m.position.set(pl.x, wreckY(surface, pl.wrak.diepteM, depth, Math.hypot(pl.x - p.x, pl.y - p.y)), pl.y); } // de wrakken van wrakduiken.js, op de bodem
+  // duikplekken: wrakken en vondsten van de dichtstbijzijnde plek
+  const rond = vondstenRondom(p.x, p.y);
+  let nw = 0, nm = 0;
+  if (rond) for (const it of rond.items) {
+    if (it.soort === 'wrak' && nw < extraWrakken.length && it.d < WRAK_ZIE_R) {
+      const m = extraWrakken[nw++]; m.visible = true; m.rotation.set(0, it.hoek, 0.12);
+      m.position.set(it.x, wreckY(surface, it.diepte, depth, it.d), it.y);
+    } else if (it.soort === 'vondst' && !it.gevonden && nm < MARK_N && it.d < ZIE_R) {
+      dummy.position.set(it.x, surface - it.diepte + 0.25 + Math.sin(t * 2 + nm) * 0.06, it.y); dummy.rotation.set(0, t * 1.2, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); markers.setMatrixAt(nm++, dummy.matrix);
+    }
+  }
+  for (let k = nw; k < extraWrakken.length; k++) extraWrakken[k].visible = false;
+  markers.count = nm; markers.instanceMatrix.needsUpdate = true;
   const cnt = lifeCounts(depth, quality);
   // planten: vaste cellen rond de duiker, alleen waar water is
   let n = 0;
@@ -134,8 +161,20 @@ export function updateDiveFx(world, dt = 1 / 60) {
     dummy.position.set(x, floorY + h / 2, y); dummy.rotation.set(Math.sin(t * 1.3 + i) * 0.08, 0, Math.cos(t * 1.1 + j) * 0.08); dummy.scale.set(1, h, 1); dummy.updateMatrix(); plants.setMatrixAt(n++, dummy.matrix);
   }
   plants.count = n; plants.instanceMatrix.needsUpdate = true;
-  fish.count = cnt.fish;
-  for (let k = 0; k < cnt.fish; k++) {
+  // met de echte modellen: een zwerm van hooguit zes (zeven bij hoge kwaliteit), de kegels doen alleen nog mee als de modellen ontbreken
+  const modellen = quality > 0 && visModellen.length && cnt.fish > 0 ? Math.min(visModellen.length, Math.ceil(cnt.fish / 2)) : 0;
+  for (let k = 0; k < visModellen.length; k++) {
+    const m = visModellen[k];
+    m.visible = k < modellen;
+    if (!m.visible) continue;
+    const dir = k % 2 ? 1 : -1, rr = 4 + cellHash(k, 0, 9) * 10, a = t * (0.2 + cellHash(k, 0, 8) * 0.15) * dir + k * 1.7;
+    const fy = surface - 0.8 - cellHash(k, 0, 5) * Math.max(0.5, Math.min(depth, 12) - 1.4);
+    m.position.set(p.x + Math.cos(a) * rr, fy, p.y + Math.sin(a) * rr);
+    m.rotation.y = -Math.atan2(dir * Math.cos(a), -dir * Math.sin(a));
+    animateFishModel(m, { state: 'zwem', speed: 0.4 }, t + k);
+  }
+  fish.count = modellen ? 0 : cnt.fish;
+  for (let k = 0; k < (modellen ? 0 : cnt.fish); k++) {
     const rr = 4 + cellHash(k, 0, 9) * 10, a = t * (0.25 + cellHash(k, 0, 8) * 0.2) * (k % 2 ? 1 : -1) + k * 1.7;
     const fy = surface - 0.8 - cellHash(k, 0, 5) * Math.max(0.5, Math.min(depth, 12) - 1.4);
     dummy.position.set(p.x + Math.cos(a) * rr, fy, p.y + Math.sin(a) * rr);
