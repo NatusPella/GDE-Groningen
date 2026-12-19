@@ -14,7 +14,7 @@ const niveauVan = (r) => (r && r.niveau) || (r && r.verbinding === 'lost' ? 'weg
 // verbinding: drie streepjes en een woord
 export const signaalHtml = (niveau) => `<span class="ss-sig ss-sig--${niveau}"><i aria-hidden="true"><b></b><b></b><b></b></i>${esc(NIVEAU_TEKST[niveau] || NIVEAU_TEKST.goed)}</span>`;
 export const vormHtml = (r, klas = '') => `<span class="ss-vorm${klas ? ' ' + klas : ''}${niveauVan(r) === 'weg' ? ' ss-vorm--weg' : ''}" style="color:${esc(veiligeKleur(r.kleur))}" aria-hidden="true">${VORM_TEKEN[r.vorm] || '●'}</span>`;
-export const standHtml = (r) => (typeof r.passief !== 'boolean' ? '' : r.passief
+const standHtml = (r) => (typeof r.passief !== 'boolean' ? '' : r.passief
   ? '<span class="ss-stand ss-stand--passief">Passief</span>' : '<span class="ss-stand ss-stand--actief">Actief</span>');
 const afstand = (r) => (!r.jij && r.afstandTekst ? `${esc(r.afstandTekst)}${r.richting ? ` ${esc(r.richting.pijl)} ${esc(r.richting.woord)}` : ''}` : '');
 
@@ -91,7 +91,7 @@ export function uitnodigenHtml({ code = '', openbaar = false, openbaarNaam = '',
 }
 
 // Sessie: wat is ingesteld (door wie het spel draait, want de sessie draait op zijn computer), hoe jullie samen kiezen, en het logboek. opts: { naam, openbaar, max, wachtwoord, rol, openerNaam, logboek: [{ titel, namen, tijd }] }
-export const SAMEN_KIEZEN = Object.freeze([
+const SAMEN_KIEZEN = Object.freeze([
   ['Slapen, tijd verzetten of reizen met tijdverlies', 'Iedereen kan het voorstellen; iedereen stemt', 'Voor iedereen'],
   ['Een ander spel laden', 'Wie als opener laadt, stelt het eerst voor; stopt de sessie voor iedereen', 'Voor iedereen'],
   ['Cheats aan', 'Iedereen kan het voorstellen; iedereen moet ja zeggen', 'Voor iedereen'],

@@ -20,7 +20,7 @@ export function steadiness(speed = 0, crouching = false, inVehicle = false) {
 }
 
 // Base random spread of a single bullet (rad, full width) at a walk: standing still is what it always was (0.02), crouched is tighter, a sprint is wider.
-export const SHOT_JITTER = 0.0267;
+const SHOT_JITTER = 0.0267;
 // The spread factor of the body that fires (a guest's body too): its own speed and stance, or the vehicle it sits in.
 export function shotSpread(body, inVehicle = false) {
   const b = body || {};
