@@ -11,6 +11,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 - Nieuwe kleding: badkleding (zwembroek, badpak, bikini, handdoek, teenslippers), zomerse schoenen en schoenen met hakken van 2 tot 12 cm, een studentenset, kleding voor bejaarden en sportkleding, met merkloze parodiemerken en grappige slogans.
 - Voorbijgangers dragen bij Samen spelen voor iedereen dezelfde kleding.
+- De aparte 3D-kleding-galerij (kleding-3d.html) is vervallen: de poppetjesmaker toont alles.
 - Schouders kloppen weer: mouwen sluiten op de schouder zonder gaten of huidvlekken en de arm gaat soepel over in de schouder bij armzwaai; laarzen hebben een echte schacht om de spijp en schoenen een opening en een zool.
 - Het basismodel mist geen buik en bovenbenen meer als je alles uitdoet, en laarzen passen op de voet.
 

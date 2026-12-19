@@ -1,8 +1,7 @@
 // Bouwt de kledinggalerijen (#1151): docs/kleding-galerij.html (alle herkenbare outfits als platte patroonkaarten: voor, rug, op afstand, met de onderdelenlijst, het
-// kleurhistogram en de begroting, plus de hele patroonatlas) en docs/kleding-3d.html (de 3D-galerij met draaibare figuren, de stukken met driehoekenaantallen en
-// feedbackknoppen, zie scripts/lib/kleding_galerij3d.mjs). Deterministisch.
-//   node scripts/kleding_galerij.mjs          schrijft beide bestanden
-//   node scripts/kleding_galerij.mjs --check  controleert dat ze bij de code passen (exit 1 zo niet)
+// kleurhistogram en de begroting, plus de hele patroonatlas) (de 3D-galerij is vervallen: gebruik de poppetjesmaker docs/kleding-poppetje.html). Deterministisch.
+//   node scripts/kleding_galerij.mjs          schrijft het bestand
+//   node scripts/kleding_galerij.mjs --check  controleert dat het bij de code past (exit 1 zo niet)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,10 +9,8 @@ import { OUTFIT_DEFS, outfitCard, cardRegion, histogram, detailFor, detailBudget
 import { ATLAS, CELL_IDS, cellRect, texel, CHANNELS } from '../game/js/outfitatlas.js';
 import { pieceLabel, piecePrice } from '../game/js/clothingdata.js';
 import './node3d.mjs';   // de 3D-galerij bouwt de echte figuren (modulaire mens, kledingvolume.js) in node
-export const { galerij3dHtml } = await import('./lib/kleding_galerij3d.mjs');
 
 const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'kleding-galerij.html');
-const FILE3D = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'kleding-3d.html');
 const css = (hex) => '#' + (hex >>> 0).toString(16).padStart(6, '0');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -59,7 +56,7 @@ export function galerijHtml() {
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#22262c;color:#e8e6e0}h1{font-size:22px}h2{font-size:17px;margin:0 0 4px}section{background:#2c3138;border-radius:8px;padding:14px;margin:0 0 18px}
 .k{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}figure{margin:0}figcaption{font-size:12px;color:#aab}table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #444;padding:2px 6px;text-align:left}.fout{color:#ff8a7a}.goed{color:#8fd49a}code{color:#c9a24a}</style></head><body>
 <h1>Kleding met detail: herkenbare outfits</h1>
-<p>Gegenereerd door <code>scripts/kleding_galerij.mjs</code> (detailversie ${DETAIL_VERSION}). Alle kaarten zijn platte patroonkaarten: wat je ziet is de kleurverdeling over hoofd, romp, benen en schoenen, niet de mesh. Afstand is wat blijft op 30 tot 50 m (alleen de grote kleurblokken); dichtbij toont ook kragen, zakken, riem, embleem en tekst. Alles is nog niet bekeken in het spel. De kleding met volume (jassen, broeken, schoenen, hoeden) staat in de 3D-galerij: <a href="kleding-3d.html">kleding-3d.html</a>.</p>
+<p>Gegenereerd door <code>scripts/kleding_galerij.mjs</code> (detailversie ${DETAIL_VERSION}). Alle kaarten zijn platte patroonkaarten: wat je ziet is de kleurverdeling over hoofd, romp, benen en schoenen, niet de mesh. Afstand is wat blijft op 30 tot 50 m (alleen de grote kleurblokken); dichtbij toont ook kragen, zakken, riem, embleem en tekst. Alles is nog niet bekeken in het spel. De kleding met volume (jassen, broeken, schoenen, hoeden) staat in de poppetjesmaker: <a href="kleding-poppetje.html">kleding-poppetje.html</a>.</p>
 <p>Budget per figuur: hoogstens ${DETAIL_BUDGET.trisNear} driehoeken dichtbij, ${DETAIL_BUDGET.trisFar} op afstand, vier extra meshes in het eigen model en nul extra drawcalls in het modulaire model (het zit in de geometrie van het lijf), nul extra materialen.</p>`);
   for (const d of OUTFIT_DEFS) {
     const near = outfitCard(d.worn, { side: 'voor', level: 1 }), back = outfitCard(d.worn, { side: 'rug', level: 1 }), far = outfitCard(d.worn, { side: 'voor', level: 0 });
@@ -81,7 +78,7 @@ export function galerijHtml() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  const files = [[FILE, galerijHtml(), 'docs/kleding-galerij.html'], [FILE3D, galerij3dHtml(), 'docs/kleding-3d.html']];
+  const files = [[FILE, galerijHtml(), 'docs/kleding-galerij.html']];
   if (process.argv.includes('--check')) {
     let bad = 0;
     for (const [file, html, naam] of files) {
@@ -89,6 +86,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
       if (cur !== html) { console.log(`${naam} klopt niet meer: draai node scripts/kleding_galerij.mjs`); bad++; }
     }
     if (bad) process.exit(1);
-    console.log('kleding-galerij: actueel (platte kaarten en 3D)');
+    console.log('kleding-galerij: actueel (platte kaarten)');
   } else for (const [file, html, naam] of files) { fs.writeFileSync(file, html); console.log(`geschreven: ${naam} (${html.length} tekens)`); }
 }

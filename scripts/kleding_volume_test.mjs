@@ -16,7 +16,6 @@ const VD = await import('../game/js/volumedefs.js');
 const VB = await import('../game/js/volumebody.js');
 const CL = await import('./lib/volume_clearance.mjs');
 const PP = await import('../game/js/models3d_people.js');
-const G3 = await import('./kleding_galerij.mjs');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 M.PERSON_LOD.fit = false;   // de tests lezen de punten van de kledingdelen in het mesh terug: zonder de budgetvereenvoudiging van het niveau
 
@@ -347,19 +346,6 @@ t('migratie: een oude save of look zonder onderstuk of schoenen krijgt het stand
   assert.equal(C.encodeOutfit(oud), C.encodeOutfit({ ...oud }), 'de code draagt alleen stukken');
 });
 
-// ---- 7. de galerij
-t('galerij: docs/kleding-3d.html is gegenereerd, deterministisch, zelfstandig (importmap, ingebedde geometrie, orbit, feedback) en klopt met de code', () => {
-  const f = new URL('../docs/kleding-3d.html', import.meta.url);
-  assert.ok(fs.existsSync(f), 'docs/kleding-3d.html ontbreekt: node scripts/kleding_galerij.mjs');
-  const cur = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), html = G3.galerij3dHtml();
-  assert.equal(cur, html, 'draai node scripts/kleding_galerij.mjs');
-  assert.equal(G3.galerij3dHtml(), html, 'tweemaal genereren geeft hetzelfde');
-  for (const s of ['importmap', 'OrbitControls', 'Kopieer mijn feedback', 'Goed', 'Aanpassen', 'Weg', 'Op afstand', 'Voor', 'Achter']) assert.ok(html.includes(s), s);
-  for (const d of O.OUTFIT_DEFS) assert.ok(html.includes(`"${d.id}"`), d.id);
-  assert.ok(html.length < 6.5e6, `${(html.length / 1e6).toFixed(1)} MB`);
-  const VERBODEN = /\b(nike|adidas|puma|fc groningen|euroborg|nationale politie|politie nederland|heineken|grolsch|albert heijn|jumbo|hema)\b/i;
-  assert.ok(!VERBODEN.test(html.replace(/<script type="module">[\s\S]*?<\/script>/g, '')), 'echte naam in de galerij');
-});
 
 console.log(`volume-statistiek: menigte max ${stats.max0}, dichtbij max ${stats.max1} (${stats.outfit1}) min ${stats.min1}, alles tegelijk ${stats.worst0} / ${stats.worst1}; binnen 8 mm ${stats.thin}%, dieper dan 2 cm ${stats.deep}%, diepste ${stats.worstClear} cm, grootste rek ${stats.stretch}; dun: ${stats.thinBy}`);
 console.log(fails ? `FAIL: ${fails} van ${n}` : `kleding_volume_test: ${n} tests ok`);

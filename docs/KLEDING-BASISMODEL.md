@@ -1,7 +1,7 @@
 # Kleding: basismodel is onderkleding, alle kleding een eigen laag (19-12)
 
 Issue: #1151 en #1460. Besluit eigenaar 19-12: "het base model heeft al te veel kleding: man alleen een onderbroek, vrouw onderbroek en BH; alle kleding als 3D model extra".
-Galerij met alle outfits en feedbackknoppen: [kleding-3d.html](kleding-3d.html) (gegenereerd met `node scripts/kleding_galerij.mjs`). Eerste item is het basismodel zelf.
+Alle outfits, feedback en animaties: de poppetjesmaker [kleding-poppetje.html](kleding-poppetje.html) (de aparte 3D-galerij kleding-3d.html is vervallen, 19-12; besluit eigenaar). Eerste item is het basismodel zelf.
 **Niets hiervan is in Electron of in het echte spel bekeken.** Alles hieronder is gemeten in node (pure rekenlaag, de echte modulaire mens, de skinning van three zonder GPU) en bekeken in de eigen 3D-galerij en in een eigen renderer.
 
 ## 1. Audit: wat zat in het basislichaam
@@ -90,7 +90,6 @@ Alles is puur JavaScript (ES-modules, geen DOM) behalve `modularpeople.js` (thre
 | Geometrie van een laag | `kledingvolume.js` | `buildVolume(model, ctx, maten, niveau)` -> `{ pos, col (sRGB hex per punt), bone, bone2, w2 (0..255), idx, hid, tris }` in de rustassen van de rig (meters, mens kijkt langs +x, links is -z); niveau 1 = dichtbij, 0 = menigte, -1 = zeer grof; `BASE_UNDER` (ondergoedpalet), `VOLUME_MODELS`, `VOLUME_BUDGET` |
 | De hele mens | `modularpeople.js` | `buildModularFromAppearance({ ...outfitToLook(worn), skin, seed, variant: 'male'|'female', look, vary (menigte), body ('gemiddeld'|'smal'|'breed'|'lang'|'kort'), noWear })`; `m.userData.body.geometry` = het ene lijf-mesh (rustpositie, vertexkleuren, skinIndex/skinWeight), `m.userData.qLook` = de look (`wear` = ['basislaag', ..., 'kledingvolume'], `wearParams`), `M.wearContext(rig, look, face)` = het ctx voor `buildVolume` |
 | Animatie | `modularpeople.js` | `modularClipNames(m)` (33 clips: Idle, Walk, Run, Wave, UAL_*), `poseModularClip(m, naam, u)` (u 0..1) en daarna `m.updateMatrixWorld(true)`; skinning per punt met `m.userData.body.applyBoneTransform(i, v)`. De clipdata staat in `rig.clips[naam]` (quats Int16 /32767 per bot per frame, pos per frame) en de botten in `rig.man.bones` (naam, `inv` = inverse bindmatrix) voor een eigen implementatie in HTML |
-| Compacte geometrie voor HTML | `scripts/lib/kleding_galerij3d.mjs` | `encode({ pos, colors, idx })`: int16 millimeter-punten, uint8 kleurindex met palet (sRGB), uint16 indexen, base64; decoder in de pagina (`decode`) |
 | Lichaamsvormen | `volumebody.js` | `ownBody({ female, build: 'slim'|'normal'|'heavy', age })` geeft een lichaam (ctx, afstandsfunctie) uit `torsoshape.js` voor het eigen model; de modulaire mensen zijn man en vrouw met `body` als schaal (bs, hs uit `BODY_TYPES` in `clothinghair.js`) |
 | Niveaus | `modularpeople.js` | `look.wearParams.*.level`: 1 (speler), 0 (menigte, `vary`), -1 voor LOD 1 en 2; geometriecache per (look, lod) |
 | Basislaag | `kledingvolume.js` model `basis` | params `{ skin, under, female, child, shirt, shorts, level }`; `look.wearParams.basislaag` |
