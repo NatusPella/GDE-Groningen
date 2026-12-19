@@ -147,6 +147,7 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
     if (b !== hoofdspeler(world)) b.coopVoertuig = !!p.inVeh; // wie in een voertuig zit, tekenen we niet los: coopzitten3d.js zet hem op zijn stoel in het voertuig (#372, #434)
     b.z = !p.inVeh && Number.isFinite(p.z) ? p.z : 0; b.crouching = !!p.crouch && !p.inVeh; // springen en bukken (#434)
     if (b !== hoofdspeler(world) || world.coopRole === 'client') stepRemoteSwim(b, { surface: world.map ? waterSurfaceAt(world.map, p.x, p.y) : null, z: b.z, inWater: !p.inVeh && !!world.map && inMapWater(world.map, p.x, p.y), speed: ok ? Math.hypot(vx, vy) : 0, dt }); // zwemmen: de gastheer ligt op de waterlijn (z), de ontvanger rekent kanteling en zwemstand zelf uit (swimcam.js)
+    if (b !== hoofdspeler(world)) b.coopRoom = p.room | 0; // 19-12 (#1556): de verdieping/het appartement van die speler (0: buiten of een gewoon interieur)
     applySitRecord(b, p); // zitten (#1400): het veld `sit` van het snapshot; een oude gastheer stuurt het niet en dan staat iedereen gewoon
     if (b !== hoofdspeler(world)) { // wat de gastheer van JOUW lichaam weet is niet leidend voor je eigen scherm; een ander lichaam wel (#369)
       if (Number.isFinite(p.health)) b.health = Math.max(0, Math.min(255, Math.round(p.health)));

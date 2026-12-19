@@ -192,8 +192,19 @@ export function encodeSnapshot(seq, tick, ackInput, snap) {
   v.setUint8(countAt, sent);
   v.setUint8(o++, looks.length);
   for (const l of looks) o = writeLook(b, v, o, l);
+  // 19-12 (#1556): de kamer-/verdiepingscode per speler (multiplayerroom.js, 2 bytes), alleen als er iemand op een verdieping of in een appartement
+  // is: dan blijft een gewone snapshot byte voor byte zoals hij was. Blok: ROOM_TAG, aantal, per speler slot u8 + code u16.
+  const rooms = players.filter((p) => (p.room | 0) > 0 && (p.slot & 0xff) < MAX_PLAYERS).slice(0, MAX_PLAYERS);
+  if (rooms.length) {
+    const out = new Uint8Array(o + 2 + rooms.length * 3); out.set(b.subarray(0, o));
+    const w = new DataView(out.buffer);
+    w.setUint8(o++, ROOM_TAG); w.setUint8(o++, rooms.length);
+    for (const p of rooms) { w.setUint8(o++, p.slot & 0xff); w.setUint16(o, p.room & 0xffff); o += 2; }
+    return out;
+  }
   return b.subarray(0, o);
 }
+export const ROOM_TAG = 0x52; // 'R': het blok met kamercodes achter de uiterlijkrecords
 // #1592: één snapshot-object per tick gaat naar elke gast; alleen de kop (seq, tijd, ack) verschilt per gast. De romp wordt voor
 // hetzelfde object maar één keer gecodeerd, elke volgende gast krijgt een kopie met zijn eigen kop. Zelfde bytes als encodeSnapshot.
 let gedeeld = { snap: null, bytes: null };
@@ -251,6 +262,11 @@ export function decodeSnapshot(buf, looksCache = null) {
     if (nl > MAX_LOOKS) return null;
     const looks = [];
     for (let i = 0; i < nl; i++) { const r = readLook(buf, v, o); if (!r) return null; o = r.o; looks.push(r.look); }
+    if (o < buf.length && v.getUint8(o) === ROOM_TAG) { // de kamercodes (19-12): per speler een verdieping/appartement, onbekende slots weigeren
+      o++; const nr = v.getUint8(o++);
+      if (nr > MAX_PLAYERS || o + nr * 3 > buf.length) return null;
+      for (let i = 0; i < nr; i++) { const slot = v.getUint8(o++), code = v.getUint16(o); o += 2; const p = players.find((q) => q.slot === slot); if (!p) return null; p.room = code; }
+    }
     if (o !== buf.length) return null;
     // wie een cache meegeeft (Map id -> uiterlijk) krijgt bij elk voertuig het laatst bekende uiterlijk als e.look
     if (looksCache) { for (const l of looks) { looksCache.set(l.id, l); if (looksCache.size > 400) looksCache.delete(looksCache.keys().next().value); } for (const e of entities) if (e.kind < VEH_KINDS) e.look = looksCache.get(e.id) || null; }
