@@ -71,6 +71,7 @@ import { createVisuals, FALLBACK_AD_NAMES } from './footballscene.js';
 import { quality as footballQuality } from './footballquality.js';
 import { kitChoice } from './footballkit.js';
 import { devWarn } from './devwarn.js';
+import { euro } from './geldtekst.js';
 // de haken van de dunne karakterlaag (voetbalkarakter.js): bonus en teksten van Tessa, en de wissel per speler via karakterbonus.js
 zetVoetbalKarakterHaken({ bonus: (k) => ({ sprint: voetbalSprint(k), schot: voetbalSchot(k), aanname: voetbalAanname(k) }), voorActiviteit: (id) => (characterForActivity(id) ? { start: (w) => enterActivity(w, id), eind: (w) => endActivity(w, id) } : null), regels: TESSA_LINES.voetbal });
 
@@ -1013,8 +1014,8 @@ function beloonLokaal(w, g, rij, jij = null) {
     const x = guestCareerExtra(rij, eigenKlasse() || 'talent', voetbalBeloning({ plek: rij.plek, nul: /-0\b/.test(rij.tekst || '') }).geld);
     if (x.geld > 0 || x.xp > 0) loopbaanVerdien(w, 'buiten', x.geld, { xp: x.xp, n: 0, deel: false });
   }
-  if (jij && jij.geld > 0) { loopbaanVerdien(w, 'buiten', jij.geld, { xp: jij.xp, n: 0, uniek: 'voetbal-samen', deel: false }); w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4); }
-  else if (!g.online) { const b = voetbalBeloning({ plek: rij.plek, nul: /-0\b/.test(rij.tekst || '') }); if (b.geld > 0) { loopbaanVerdien(w, 'buiten', b.geld, { xp: b.xp, n: 0, deel: false }); w.addMessage(`Beloning: €${b.geld.toLocaleString('nl-NL')}`, 4); } }
+  if (jij && jij.geld > 0) { loopbaanVerdien(w, 'buiten', jij.geld, { xp: jij.xp, n: 0, uniek: 'voetbal-samen', deel: false }); w.addMessage(`Beloning: ${euro(jij.geld)}`, 4); }
+  else if (!g.online) { const b = voetbalBeloning({ plek: rij.plek, nul: /-0\b/.test(rij.tekst || '') }); if (b.geld > 0) { loopbaanVerdien(w, 'buiten', b.geld, { xp: b.xp, n: 0, deel: false }); w.addMessage(`Beloning: ${euro(b.geld)}`, 4); } }
   const stats = [['Stand', `${r.gf}-${r.ga}`], ['Jouw doelpunten', String(r.eigen)]];
   if (r.medaille) stats.push(['Medaille', MEDALS[r.medaille]]);
   if (r.medaille < 3) stats.push(['Volgende', MEDAILLE_TEKSTEN[r.medaille]]);

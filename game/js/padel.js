@@ -40,6 +40,7 @@ import { registerLocalMap } from './localmap.js';
 import { claimCamera, releaseCamera } from './camerahouder.js';
 import { maakPadelKaart } from './localmapvelden.js';
 import { dsWereld } from './worldpalette.js';
+import { euro } from './geldtekst.js';
 
 // Padel courts where OSM has them (game/mapextras.json "padel", built by
 // scripts/add_map_extras.py): a glass cage with blue turf, a net and lights
@@ -986,7 +987,7 @@ function endOnline(w, { quit = false, extern = false } = {}) {
   const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
   if (jij.plek === 1) unlockAchievement(w, 'padel_winst');
   loopbaanVerdien(w, 'padel', jij.geld, { xp: jij.xp, n: 1, uniek: 'padel-samen', deel: false }); // the prize is per place; the guests get theirs from the host
-  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
 }
 
 registreerWedstrijd('padel', {

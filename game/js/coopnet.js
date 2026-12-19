@@ -117,6 +117,7 @@ import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerij
 import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
 import { devWarn } from './devwarn.js';
 import { wisVoertuigVoorspelling } from './multiplayervoorspel.js';
+import { euro as geldEuro } from './geldtekst.js';
 
 // (#684) De positieve "samen kan"-kaart naast de eerste "Meedoen?" is HUD-werk (samenplan.js →
 // hudcards.js) en dat laadt niet in elke Node-test. main.js zet de haak, net als bij de bestuurhaken;
@@ -1879,7 +1880,7 @@ export function handleEvent(world, body, van = 0) {
       } // je deed niet mee: geen deel (#429)
       const deel = Math.floor(Number(body.deel)) || 0;
       // gestopt (#390): de gastheer stopte de missie uit het pauzemenu, voor iedereen; het is geen mislukking
-      const tekst = body.gestopt ? `${naam} heeft ${body.label} gestopt, voor iedereen. ${naam} kan hem opnieuw starten.` : body.ok ? `${body.label} gelukt! ${naam} en jij hebben het samen gedaan.${deel > 0 ? ` Jouw deel: €${deel.toLocaleString('nl-NL')}.` : ''}` : `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} probeert het misschien opnieuw.`;
+      const tekst = body.gestopt ? `${naam} heeft ${body.label} gestopt, voor iedereen. ${naam} kan hem opnieuw starten.` : body.ok ? `${body.label} gelukt! ${naam} en jij hebben het samen gedaan.${deel > 0 ? ` Jouw deel: ${geldEuro(deel)}.` : ''}` : `${body.label} mislukt${body.reden ? ': ' + String(body.reden).slice(0, 60) : ''}. ${naam} probeert het misschien opnieuw.`;
       if (world.addMessage) world.addMessage(tekst.slice(0, 160), 5);
       // 13-12: wie meedeed krijgt hetzelfde moment als wie het spel opende (het grote moment met zijn eigen deel als oplopende beloning
       // en de tik in de hand), niet alleen een regel tekst. Wie toekeek zonder antwoord deed niet mee en krijgt geen moment.
@@ -2042,7 +2043,7 @@ export function handleEvent(world, body, van = 0) {
       if (!(uit.fine > 0)) return true; // geen geld: geen boete van €0 op het scherm (zoals bij de gastheer)
       noteMoney('Boetes');
       world.money = Math.max(0, (world.money || 0) - uit.fine);
-      if (world.addMessage) world.addMessage(FLITS_TEKST.boete(`€${uit.fine.toLocaleString('nl-NL')}`, body.kmh, body.lim), 4);
+      if (world.addMessage) world.addMessage(FLITS_TEKST.boete(`${geldEuro(uit.fine)}`, body.kmh, body.lim), 4);
       return true;
     }
     case 'omver': { // G14 (#429): je reed met je voertuig iets omver in het spel van de gastheer: een paar euro, in je eigen geld
@@ -2206,7 +2207,7 @@ export function handleEvent(world, body, van = 0) {
       if (typeof body.job === 'string' && body.job && world.sideJobActions && world.sideJobActions.boekGastRonde) { try { world.sideJobActions.boekGastRonde(body.job.slice(0, 24), betaald, { reeks: Number(body.reeks), dienst: Number(body.dienst) }); } catch (e) { console.error(e); } } // baanniveau, rondes en naam komen in de eigen save van de gast (#1609)
       // #685: dezelfde basis en factor als de gastheer, met het eigen niveau er apart bij; de uitleg
       // van 1+1=3 staat één keer bij de eerste gedeelde beloning
-      let bericht = `Beloning: €${betaald.toLocaleString('nl-NL')}`;
+      let bericht = `Beloning: ${geldEuro(betaald)}`;
       const gbasis = Math.floor(Number(body.basis)), gn = Math.max(2, Math.floor(Number(body.n) || 2));
       if (Number.isFinite(gbasis) && gbasis > 0) {
         const hostDeel = Math.min(Math.max(gbasis, geld), MAX_REWARD);
@@ -2568,7 +2569,7 @@ export function meldOpenLoon(world, slot, geld, xp) {
   const n = world.coopNet; if (!n || n.role !== 'host' || !(slot > 0)) return false;
   return n.hub.announce({ k: 'boeropen', geld: Math.max(0, Math.floor(Number(geld) || 0)), xp: Math.max(0, Math.round(Number(xp) || 0)) }, slot);
 }
-export const BOER_OPEN_TEKST = (euro) => `Je laatste stuk akkerwerk is uitbetaald: €${euro.toLocaleString('nl-NL')}.`;
+export const BOER_OPEN_TEKST = (euro) => `Je laatste stuk akkerwerk is uitbetaald: ${geldEuro(euro)}.`;
 export function boerOpenZelf(world) {
   const o = world.coopBoerOpen; world.coopBoerOpen = null;
   if (!o || !(o.geld > 0)) return 0;

@@ -140,6 +140,7 @@ import { noteMoney } from './finance.js';
 import { lateInstapVoor } from './coopmeedoen.js';
 import { gastheerMee, gastheerVraagTik } from './coopmissie.js';
 import { missieStatus, waarschuwVoorStart } from './coopstatus.js';
+import { euro } from './geldtekst.js';
 
 // Samen spelen: een warp, een reisscène of de finale neemt de gasten mee (groepwarp.js, audit speelbaarheid 23-11)
 zetGroepWarpHaken({ lichamen: gastLichamen, los: bestuurLos });
@@ -3268,7 +3269,7 @@ function stopDijkRun(world) {
 function eindDijkRace(world, res) {
   if (res && res.jij) {
     const jij = res.jij;
-    if (jij.geld > 0) world.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+    if (jij.geld > 0) world.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
     dijkPrijs(world, jij.geld, jij.xp);
   }
   stopDijkRun(world);

@@ -7,6 +7,7 @@
 // activiteiten (discgolf, kartbaan, skatepark, ...) en de missiebeloning gebruiken dezelfde regels.
 import { medalBonus, PG_PRIZE } from './economy.js';
 import { cleanDifficulty } from './difficulty.js'; // #800: plaatsmedailles per stand
+import { euro as geldEuro } from './geldtekst.js';
 
 export const MEDAILLES = ['geen medaille', 'Brons', 'Zilver', 'Goud'];
 
@@ -36,7 +37,7 @@ export function medailleBedrag(soort, medal, opts = {}) {
     const van = Math.max(0, Math.min(m, heel(opts.van)));
     const geld = van >= m ? 0 : medalBonus(reward, van, m);
     return { geld, xp: 0, eenmalig: true, tekst: geld > 0
-      ? `${MEDAILLES[m]} · +€${geld.toLocaleString('nl-NL')} medaillebonus (eenmalig)`
+      ? `${MEDAILLES[m]} · +${geldEuro(geld)} medaillebonus (eenmalig)`
       : `${MEDAILLES[m]} · bonus al gehaald` };
   }
   if (soort === 'vliegschool') {
@@ -48,7 +49,7 @@ export function medailleBedrag(soort, medal, opts = {}) {
   if (soort === 'postgame') {
     const geld = PG_PRIZE[m] || 0;
     const xp = heel(opts.xp);
-    return { geld, xp, eenmalig: true, tekst: `${MEDAILLES[m]} · +€${geld.toLocaleString('nl-NL')}${xp ? ` · +${xp} punten` : ''}` };
+    return { geld, xp, eenmalig: true, tekst: `${MEDAILLES[m]} · +${geldEuro(geld)}${xp ? ` · +${xp} punten` : ''}` };
   }
   if (soort === 'activiteit') {
     const geld = heel(opts.geld);

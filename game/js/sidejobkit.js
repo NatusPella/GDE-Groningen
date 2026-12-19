@@ -14,10 +14,11 @@ import { nearestOnRoads } from './tileplace.js';
 import { getVehicleMesh } from './models3d_vehicles.js';
 import { TAMMO_APPEARANCE, ANITA_APPEARANCE } from './models3d_people.js';
 import { rand } from './rng.js';
+import { euro } from './geldtekst.js';
 
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export { rand } from './rng.js';
-export const euro = (n) => '€' + Math.round(n).toLocaleString('nl-NL');
+export { euro };
 export { afstandNaast } from './coopbijbaan.js'; // de afstand tot de host of een meespelende gast (samen spelen, #452)
 
 export function fmtClock(s) {

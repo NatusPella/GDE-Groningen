@@ -27,6 +27,7 @@ import {
   courseHoles, simulateFlight, DISCS, DISC_ORDER, RELEASES, suggestDisc, newCard, finishHole, cardTotals, courseMedal, holeName, relText, powerForBasket,
   MEDAL_REL, MAX_OVER_PAR, CIRCLE_M,
 } from './discgolfrules.js';
+import { euro } from './geldtekst.js';
 
 // Discgolf in het Stadspark: nine holes on the meadows between the canal and
 // the paths of the real park, tee to basket. Aim with A/D (turn) and W/S
@@ -599,7 +600,7 @@ function eindeOnline(w, g, quit, extern, res) {
   unlockAchievement(w, 'discgolf_klaar');
   const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
   loopbaanVerdien(w, 'golf', jij.geld, { xp: jij.xp, n: 1, uniek: 'discgolf', deel: false }); // the prize is per place; the guests get theirs from the host
-  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
 }
 
 function endCtp(w, g) {

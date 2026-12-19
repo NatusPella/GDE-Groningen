@@ -9,6 +9,9 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Scène-regie (#1539): de releasegate draait nu ook de scène-regie-audit (zichtlijn, stem zonder bron, cast in een rekwisiet, dubbele voertuigen en gebaren) met --strict, naast de cutscene-linter. Samen spelen: geen speleffect, alleen een poort.
+- Bedragen (#1654): alle euro-bedragen in speltekst komen uit een formatter (geldtekst.euro): 12.500 met punt, nooit meer NaN of een kaal getal; de losse eigen versies in ruim dertig bestanden zijn weg en een bronscan in geldtekst_test houdt dat zo. Samen spelen: tekst, geen verschil per speler.
+- Bewegingsmachines (#1540): één toestandsvorm voor mens, voertuigdeur, vogel en zeehond, met een prioriteitentabel (cutscene boven val boven gebaar boven lopen) en de animatietabel als echte toestandsmachine (animmachine.js, bewegingmachines.js); instappen in een bus of boot loopt nu door naar bestuurder en blijft niet meer hangen. Samen spelen: lokale data per speler, het net draagt alleen de bestaande deur- en instapbits; test bewegingmachines_test.
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).

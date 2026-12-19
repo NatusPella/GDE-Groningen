@@ -22,6 +22,7 @@ import { BOAT_KINDS } from './boattypes.js';
 import { hoofdspeler } from './players.js';
 import { lichaamVan, bestuurInstappenIn, bestuurLos } from './coopbestuur.js';
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedHostBaan, wedBaanStand, wedScoreStop, wedHostStopRegel, wedHostVerlaat } from './multiplayerwedstrijd.js';
+import { euro } from './geldtekst.js';
 
 // Zeilregatta (#197): een activiteit die de speler NIET overneemt. Zit je in een zeilboot bij een
 // jachthaven, dan start E de regatta: vier tonnen op open water, twee rondes, in volgorde ronden.
@@ -278,7 +279,7 @@ function eindeBaan(w, r, res) {
   if (!res) { w.addMessage('Regatta gestopt', 2.5); return; }
   const jij = res.jij;
   if (jij) loopbaanVerdien(w, 'race', jij.geld, { xp: jij.xp, n: 1, uniek: r.plas ? PLAS.record : 'regatta', deel: false });
-  if (jij && jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij && jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
   const stats = res.rijen.map((x) => [`${x.plek}. ${x.naam}`, x.tekst || '']);
   gameUi.showBanner({
     kind: jij && jij.plek === 1 ? 'pass' : 'fail',

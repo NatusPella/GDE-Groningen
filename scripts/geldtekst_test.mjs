@@ -14,4 +14,15 @@ for (const f of ['afleverstaat', 'boerderijdag', 'boerderijui', 'garageui', 'hen
   assert.ok(!lokaal.test(t), `${f}.js heeft weer een eigen euro-functie`);
   assert.ok(/geldtekst\.js/.test(t), `${f}.js gebruikt geldtekst.js`);
 }
+// #1654: nergens meer een eigen euro-opmaak met toLocaleString: één formatter (geldtekst.euro) voor het hele spel.
+{
+  const dir = new URL('../game/js/', import.meta.url);
+  const eigen = [];
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.js') || f === 'geldtekst.js') continue;
+    const t = fs.readFileSync(new URL(f, dir), 'utf8');
+    if (/€\$\{[\w.]+\.toLocaleString\('nl-NL'\)\}/.test(t) || /'€' \+ [\w.]+\.toLocaleString/.test(t) || /const \w*(?:euro|Euro)\w* = \(\w+\) => .*€.*toLocaleString/.test(t)) eigen.push(f);
+  }
+  assert.deepEqual(eigen, [], 'eigen euro-opmaak in: ' + eigen.join(', '));
+}
 console.log('geldtekst_test OK');
