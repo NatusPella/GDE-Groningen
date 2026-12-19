@@ -1,17 +1,17 @@
 import { farBlock, HC, G_BRICK, G_PLAIN, G_METAL } from './herokit.js';
 import { MARTINITOREN, buildMartinitoren } from './martinitoren.js';
-import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinikerk.js';
+import { MARTINIKERK, buildMartinikerk, farMartinikerk } from './martinichurch.js';
 import { GOUDKANTOOR, buildGoudkantoor, farGoudkantoor } from './goudkantoor.js';
-import { STADHUIS, buildStadhuis, farStadhuis } from './stadhuis.js';
+import { STADHUIS, buildStadhuis, farStadhuis } from './townhall.js';
 import { HERO_FOOTPRINTS } from './herofootprints.js';
-import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './hoofdstation.js';
+import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './mainstation.js';
 import { EUROBORG, buildEuroborg, farEuroborg } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
 import { FORUM, buildForum, farForum } from './forum.js';
 import { ACADEMIEGEBOUW, buildAcademiegebouw, farAcademiegebouw } from './academiegebouw.js';
-import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraakerk.js';
+import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraachurch.js';
 import { PRINSENHOF, buildPrinsenhof, farPrinsenhof } from './prinsenhof.js';
-import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provinciehuis.js';
+import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provincehouse.js';
 import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,

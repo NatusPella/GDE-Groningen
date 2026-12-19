@@ -1,5 +1,5 @@
 import { HC, G_PLAIN, G_BRICK, G_METAL, rectBox, wallFrame, windowPane, pinnacle, cornice, courses, farBlock, louvre, disc, turret } from './herokit.js';
-import { buttresses, tracery, sideWall } from './martinikerk.js';
+import { buttresses, tracery, sideWall } from './martinichurch.js';
 
 // Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets
 // and a slender spire; the nave is a hall with tall pointed windows between buttresses; a lower choir to the east.
