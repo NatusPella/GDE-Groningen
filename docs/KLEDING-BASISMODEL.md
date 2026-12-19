@@ -73,3 +73,27 @@ Deze opdrachten kwamen binnen terwijl het basismodel in aanbouw was; ze zijn **n
 - Sneakers en schoenen zijn laag; het pack heeft hoge enkels die er niet meer zijn (de schil houdt de enkel op 10 cm).
 - Kleine huidspikkels op de zoom van een shirt waar basislaag en shirt dicht bij elkaar liggen.
 - De schouder- en nekzone (kraag, capuchon) is in rust gecontroleerd, niet bij alle poses.
+
+## 8. Interface-overzicht voor de poppetjesmaker en andere lezers (stabiel)
+
+Alles is puur JavaScript (ES-modules, geen DOM) behalve `modularpeople.js` (three.js). In node: `import './scripts/node3d.mjs'` en daarna `import()` van de modules; de rigs laden met `registerModularRig('man'|'vrouw', json, bin)` uit `game/models/mensen/`.
+
+| Wat | Waar | Vorm |
+|---|---|---|
+| Stukken en slots | `clothingdata.js` | `ITEMS` (id, slot, kind, label, base prijs, `price`, kleuren, desc), `SLOTS`/`SLOT_IDS` (hat, glasses, face, neck, jewel, top, outer, bottom, shoes, back, wrist, hands, legs, guard), `ITEM_BY_ID`, `parsePiece('jack.blauw')`, `pieceLabel`, `piecePrice` |
+| Kleuren | `clothingdata.js` | `PALETTE` (id -> [naam, hex]), `colorHex(id)` |
+| Looks en rolpools | `clothingdata.js`, `outfitdefs.js` | `LOOKS` (id, label, pieces), `ROLE_POOLS` (rol -> slot -> [[stuk, gewicht, kleuren]] of `sets` voor de supporter), `outfitVoorRol(rol, seed)`, `supportersVoorWedstrijd(seed, n)` (`outfitrol.js`) |
+| Outfit-code | `clothing.js` | `encodeOutfit(worn)` / `decodeOutfit(code)`: `worn` is slot -> 'stuk.kleur'; versie `k1` + per stuk vier tekens base 36 (itemnummer = volgorde in `ITEMS`, kleurnummer = volgorde in `PALETTE`); append-only catalogus |
+| Van outfit naar uiterlijk | `clothing.js` | `outfitToLook(worn, base)` geeft `{ shirt, pants, shoes, cap, look }` met `look.volume` ([[model, maten, itemId]]), `look.detail` (patronen) en de oude soortvelden (`look.top`, `look.bottom`, `look.shoeType`) |
+| Lagen met volume | `volumedefs.js` | `VOLUME_ITEMS` (itemId -> [model, maten, evt. tweede deel]), `volumeLook(worn)`, `ensureCoverage(volume, look, kleuren)` (vult bovenstuk, onderstuk, schoenen aan) |
+| Geometrie van een laag | `kledingvolume.js` | `buildVolume(model, ctx, maten, niveau)` -> `{ pos, col (sRGB hex per punt), bone, bone2, w2 (0..255), idx, hid, tris }` in de rustassen van de rig (meters, mens kijkt langs +x, links is -z); niveau 1 = dichtbij, 0 = menigte, -1 = zeer grof; `BASE_UNDER` (ondergoedpalet), `VOLUME_MODELS`, `VOLUME_BUDGET` |
+| De hele mens | `modularpeople.js` | `buildModularFromAppearance({ ...outfitToLook(worn), skin, seed, variant: 'male'|'female', look, vary (menigte), body ('gemiddeld'|'smal'|'breed'|'lang'|'kort'), noWear })`; `m.userData.body.geometry` = het ene lijf-mesh (rustpositie, vertexkleuren, skinIndex/skinWeight), `m.userData.qLook` = de look (`wear` = ['basislaag', ..., 'kledingvolume'], `wearParams`), `M.wearContext(rig, look, face)` = het ctx voor `buildVolume` |
+| Animatie | `modularpeople.js` | `modularClipNames(m)` (33 clips: Idle, Walk, Run, Wave, UAL_*), `poseModularClip(m, naam, u)` (u 0..1) en daarna `m.updateMatrixWorld(true)`; skinning per punt met `m.userData.body.applyBoneTransform(i, v)`. De clipdata staat in `rig.clips[naam]` (quats Int16 /32767 per bot per frame, pos per frame) en de botten in `rig.man.bones` (naam, `inv` = inverse bindmatrix) voor een eigen implementatie in HTML |
+| Compacte geometrie voor HTML | `scripts/lib/kleding_galerij3d.mjs` | `encode({ pos, colors, idx })`: int16 millimeter-punten, uint8 kleurindex met palet (sRGB), uint16 indexen, base64; decoder in de pagina (`decode`) |
+| Lichaamsvormen | `volumebody.js` | `ownBody({ female, build: 'slim'|'normal'|'heavy', age })` geeft een lichaam (ctx, afstandsfunctie) uit `torsoshape.js` voor het eigen model; de modulaire mensen zijn man en vrouw met `body` als schaal (bs, hs uit `BODY_TYPES` in `clothinghair.js`) |
+| Niveaus | `modularpeople.js` | `look.wearParams.*.level`: 1 (speler), 0 (menigte, `vary`), -1 voor LOD 1 en 2; geometriecache per (look, lod) |
+| Basislaag | `kledingvolume.js` model `basis` | params `{ skin, under, female, child, shirt, shorts, level }`; `look.wearParams.basislaag` |
+| Verbergen van bedekte driehoeken | zie punt 9 | |
+| Animatie-controle | `scripts/kleding_animatie_test.mjs` | rek per clip |
+
+Regels voor een lezer: nooit `.env`; de outfit-code is het enige dat over het net gaat; kinderen niet in de maker; geen echte merken; alle teksten Nederlands.
