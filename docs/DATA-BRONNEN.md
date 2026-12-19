@@ -10,7 +10,7 @@ Spec: [.specs-fire/standards/wereld.md](../.specs-fire/standards/wereld.md); lic
 | AHN (PDOK, Rijkswaterstaat) | maaiveld, dijken, wierden | CC0 | `fetch_ahn.py` | `data/cache/ahn`, `data/world/ahn` |
 | 3D BAG (TU Delft) | gebouwhoogtes en dakvormen | CC BY 4.0 | `fetch_3dbag.py` | `data/cache/3dbag-province` |
 | BAG (Kadaster, PDOK) | bouwjaar, gebruiksdoel | CC0 | `fetch_bag_pand.mjs` | `data/world/bag_pand.json.gz` |
-| BGT (PDOK, Kadaster en bronhouders) | verharding per weg (`roadsurface_bgt.mjs`); fietspadkilometers in de audit | CC0 | `bgt_fetch.mjs` | `data/cache/bgt` of `$GDE_BGT_DIR` |
+| BGT (PDOK, Kadaster en bronhouders) | verharding en klinkerkleur per weg, klasse van de grondkleur, hekken; fietspadkilometers en dekking in de audit | CC0 | `bgt_bulk.mjs` (provincie), `bgt_fetch.mjs` (losse tegels) | `data/cache/bgt` of `$GDE_BGT_DIR` |
 | **Luchtfoto RGB (PDOK, Beeldmateriaal Nederland)** | **grondkleur per cel van 8 m (`groundcolor.js`); dakkleur per pand (gebouwbouw)** | **CC BY 4.0** | **`aerialphoto.mjs`** | **`data/cache/luchtfoto` of `$GDE_AERIAL_DIR`** |
 
 ## Luchtfoto (#1168)
@@ -44,6 +44,14 @@ Ophalen (alleen de coördinator of een agent met een eigen opdracht): `node scri
 De wereld wordt gevonden via `scripts/lib/worldlocator.mjs` (`GAME_WORLD` enzovoort).
 
 ## BGT (#1168)
+
+**Bulk (de hele provincie):** `scripts/world/bgt_bulk.mjs` gebruikt de downloaddienst van PDOK, `https://api.pdok.nl/lv/bgt/download/v1_0`:
+`POST /full/custom` met `{ featuretypes, format: 'gmllight', geofilter: 'POLYGON((...))' }` (RD New) geeft een `downloadRequestId`;
+`GET /full/custom/<id>/status` tot `COMPLETED`, dan de zip via `_links.download.href`. Per blok van 5 x 5 km, veertien lagen (wegdeel,
+ondersteunendwegdeel, waterdeel, ondersteunendwaterdeel, onbegroeidterreindeel, begroeidterreindeel, scheiding, overigescheiding,
+overbruggingsdeel, kunstwerkdeel, tunneldeel, vegetatieobject, paal, straatmeubilair; geen pand). Gemeten 19-12: PDOK maakt een blok in
+~10 s, ~0,1 GB zip per blok in de stad, ~1 uur voor de 155 blokken met 3 tegelijk. De zip bevat ook historie: alleen objecten zonder
+`eindRegistratie` en met status `bestaand` gaan in het uittreksel. Licentie CC0. De lijst van lagen staat in `/dataset` (timeliness).
 
 - **Dienst:** `https://api.pdok.nl/lv/bgt/ogc/v1` (OGC API Features), lagen `wegdeel`, `ondersteunendwegdeel`, `waterdeel`; alleen
   geldige objecten met een vaste peildatum (`datetime=2026-12-01T00:00:00Z`), 1000 per pagina, RD New.

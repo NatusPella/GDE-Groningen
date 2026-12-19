@@ -22,8 +22,9 @@ Samen spelen, en de eerste start van de webversie mag niet groeien.
   met één byte per cel: BLOB `gk1` (`game/js/groundcolor.js`), ~5 kB per tegel na de compressie van het pakket.
 - In het spel gaat de kleur in de bestaande texture van het gebakken licht (`bakedao.js`, `RGBAFormat`: r licht, g, b, a kleur) en
   mengt de terreinshader en de grasvlakshader hem over hun procedurele kleur (`gcApply`, 72%); fijne variatie blijft erboven.
-- De verharding per weg komt uit de BGT-wegdelen (`fysiek_voorkomen`) onder de as, als veld `srf` in de wegrij; de kleur van klinkers
-  blijft de keuze van het spel.
+- De verharding per weg komt uit de BGT-wegdelen (`fysiek_voorkomen`, en `plus-fysiekVoorkomen` voor rode of grijze klinkers) onder
+  de as, als veld `srf` in de wegrij. De BGT komt in bulk per blok van 5 km uit de downloaddienst van PDOK (`bgt_bulk.mjs`); hij
+  bepaalt ook de klasse van de grondkleur (boven OSM) en levert hekken als gemapte FURNITURE-rijen.
 - Een stap na de tegelbouw (`groundcolor_bake.mjs`, in de stage), met een cache. Standaard alleen de provincietegels (die streamen);
   de gepinde stadstegels alleen met `GDE_GROUNDCOLOR_CITY=1`.
 
@@ -37,6 +38,8 @@ Samen spelen, en de eerste start van de webversie mag niet groeien.
   dezelfde levenscyclus per tegel.
 - **De verharding uit de luchtfoto.** Gemeten op de 58 stadstegels: asfalt en klinkers hebben op 1 m dezelfde helderheid (p50 147),
   rode fietspaden zijn nauwelijks rood (r - g ~ -2). Een fotoregel zou meer fout dan goed doen.
+- **De BGT per tegel uit de OGC-API.** ~24 s per 1000 wegdelen; de provincie zou dagen kosten. De downloaddienst doet een blok van
+  25 km² in ~1 min.
 - **De stadstegels standaard mee.** ~0,4 MB extra bij de eerste start (ook web); de eigenaar stond groei toe, maar alleen streamend.
 
 ## Gevolgen

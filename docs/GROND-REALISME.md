@@ -39,28 +39,44 @@ en rood fietspadasfalt is nauwelijks rood: een fotoregel zou meer fout dan goed 
 
 ## 2. Wat de coördinator draait (wereldbouw)
 
-Volgorde, eenmalig per machine (de caches staan buiten git en blijven staan):
+De caches staan buiten git en blijven staan. Stand 19-12 in `.claude/worktrees/integratie-0.74/data/cache/` (gitignored):
 
-```text
-node scripts/world/aerialphoto.mjs --fetch --province      ~3.000 tegels, ~1,3 GB, ~20 min (4 verzoeken tegelijk); hervatbaar
-node scripts/world/bgt_fetch.mjs --fetch --city             58 tegels x 3 lagen, ~16 MB, ~15 min (gemeten); alleen nodig met GDE_GROUNDCOLOR_CITY=1
-```
+| Cache | Stand | Commando (hervatbaar) |
+|---|---|---|
+| `luchtfoto/2025_ortho25/1m` | 2.994 van 3.036 tegels (591 MB); de laatste 42 lopen | `node scripts/world/aerialphoto.mjs --fetch --province` (~20 min van leeg) |
+| `bgt/<laag>/<tegel>.json.gz` | loopt: 155 blokken van 5 km, dichtste eerst (stad en dorpen), ~1 uur voor alles | `node scripts/world/bgt_bulk.mjs --world=<wereld> --dir=<cache> --jobs=3` |
+
+**Lopende downloads (19-12, gestart door v077-g-grond, losgekoppeld, lage prioriteit):**
+
+- BGT-bulk: PID **28860**, log `integratie-0.74/data/cache/bgt_bulk.log` (per blok een regel, aan het eind `klaar: ... blokken, ...
+  mislukt, ... objecten`). Stoppen: alleen deze PID. Opnieuw starten hervat (een blok met `_bulk/<blok>.done` wordt overgeslagen).
+- Luchtfoto, de rest van de provincie: PID **20164**, log `integratie-0.74/data/cache/luchtfoto_fetch.log`.
 
 De stage (`cd desktop && npm run stage`, ook met `GDE_PREBUILT_WORLD`) doet daarna zelf `groundcolor_bake.mjs` op de gekopieerde
-wereld (stap `bakeGroundColor` in `desktop/build.mjs`, vóór het terreinbakken): ~0,7 s per tegel zonder cache (de provincie ~35 min
-de eerste keer), daarna uit `data/cache/groundcolor` (~2 s voor 100 tegels). Los op een bestaande wereld:
+wereld (stap `bakeGroundColor` in `desktop/build.mjs`, vóór het terreinbakken), met wat er dan is: een tegel zonder foto krijgt geen
+grondkleur, een tegel zonder BGT houdt zijn OSM-wegdek en geen BGT-hekken. ~0,7 s per tegel zonder cache (de provincie ~35 min de
+eerste keer), daarna uit de cache (`GDE_GROUNDCOLOR_CACHE`, anders `data/cache/groundcolor`). Los op een bestaande wereld:
 
 ```text
-node scripts/world/groundcolor_bake.mjs --world=<map> [--city]     idempotent; --plan telt alleen
-node scripts/world/grond_realisme_audit.mjs --world=<map> --base=<wereld vóór de bak> --ahn=data/world/ahn --osm=data/cache/province
+node scripts/world/groundcolor_bake.mjs --world=<map> [--city] [--no-city-bgt]     idempotent; --plan telt alleen
+node scripts/world/grond_realisme_audit.mjs --world=<map> --base=<wereld vóór de bak> --ahn=data/world/ahn --osm=data/cache/province [--require-bgt=0.95]
 ```
 
-- Een gedeelde cache: zet `GDE_AERIAL_DIR` en `GDE_BGT_DIR` op één map, zodat de gebouwbouw (dakkleur) en de grondbouw niet twee keer
-  downloaden. De 99 tegels van deze sessie staan in `.claude/worktrees/v077-g-grond/data/cache/luchtfoto` en `.../data/cache/bgt`.
+- `GDE_AERIAL_DIR`, `GDE_BGT_DIR`, `GDE_GROUNDCOLOR_CACHE` wijzen de caches aan (standaard `data/cache/...` van de checkout die de
+  stage draait). De gebouwbouw (dakkleur) leest dezelfde luchtfoto's.
 - `GDE_GROUNDCOLOR=0` slaat de stap over. Zonder cache meldt de stage "skipped" en blijft de wereld zoals hij was.
-- Standaard alleen de **provincietegels** (die streamen). De 58 gepinde stadstegels laadt het spel bij de start, ook de webversie;
-  die zouden ~6 kB grondkleur en ~1 kB verharding per tegel krijgen (~0,4 MB bij de eerste start). Alleen met
-  `GDE_GROUNDCOLOR_CITY=1` (besluit van de coördinator/eigenaar; dan ook `bgt_fetch.mjs --fetch --city`).
+- **Eerste start (ook web):** de grondkleur gaat standaard alleen in de streamende **provincietegels**; de 58 gepinde stadstegels
+  krijgen hem alleen met `GDE_GROUNDCOLOR_CITY=1` (~6 kB per tegel, ~0,35 MB). Hun wegdek en hekken uit de BGT krijgen ze wel
+  standaard: gemeten +52 kB (+0,7%) op de 7,6 MB van de stad. `GDE_BGT_CITY=0` laat ook dat weg.
+
+### Wat er uit de BGT in de wereld komt
+
+| BGT-laag | In het spel | Waar |
+|---|---|---|
+| wegdeel (fysiek voorkomen, plus-fysiek voorkomen) | wegdek per weg: asfalt, klinkers (gebakken: rood, beton: grijs), tegels, grind | `srf` in de wegrij, `roadsurface.js` |
+| begroeid / onbegroeid terreindeel, ondersteunend wegdeel (berm, trottoir), ondersteunend waterdeel (oever) | klasse van de grondkleur per 8 m (bouwland, grasland, bos, zand, verhard) boven OSM | `gk1` |
+| scheiding, type hek (lijnen) | gemapte hekken (zoals een OSM-hek), niet door huizen, over spoor of dubbel met een OSM-hek | FURNITURE `{ k: 'fence', bgt: 1 }` |
+| waterdeel, ondersteunendwaterdeel, overbruggingsdeel, kunstwerkdeel, tunneldeel, vegetatieobject, paal, straatmeubilair, overigescheiding | nog niet: ze staan in het uittreksel voor een volgende stap | - |
 
 ## 3. Gemeten (19-12)
 
@@ -96,11 +112,14 @@ taluds op vol detail (de AHN-rasters zijn 25 m en 10 m), en de water-landovergan
 
 ## 5. Wat niet af is
 
-- BGT-detail in de wereld zelf: trottoirs, fietspaden, parkeervlakken en bermen als eigen vlakken, sloten en greppels met hun echte
-  breedte, wegmarkering (zebrapaden, haaientanden, stopstrepen), perceelgrenzen en erfafscheidingen (BGT `scheiding`, BRK-percelen
-  zonder eigenaren). Het ophalen kan (`bgt_fetch.mjs`, ook `--collections`), de afleiding niet. BGT voor de hele provincie is zwaar:
-  ~10 MB GeoJSON per 1000 wegdelen, ~24 s per pagina.
-- Top10NL: niet gebruikt.
+- BGT-vlakken als eigen geometrie: trottoirs, fietspaden, parkeervakken en bermen zijn nu alleen klasse en kleur per 8 m (te grof
+  voor een stoep van 2 m); een eigen vlakkenlaag in de tegel vraagt een tekenpad (draw calls) en is niet gedaan.
+- Sloten en greppels met hun echte breedte (BGT waterdeel): de waterrijen komen uit OSM; ze vervangen raakt water-, boot- en
+  wateraudits en is niet gedaan. Het uittreksel staat klaar.
+- Wegmarkering, perceelgrenzen (BRK, zonder eigenaren) en muren, hagen en palen uit de BGT; Top10NL.
+- AHN-detail voor kades, greppels en taluds, en de overgang van water naar land aan de kust.
 - Niet in beeld gezien: geen Electron of browser in deze opdracht. De shaderwijziging (terrain3d.js) is alleen op syntax en met de
-  tests van de pure delen gecontroleerd; de kleur over terrein en gras moet in een beeldrun worden bekeken (`node scripts/beeld/...`
-  op een stage met de bak).
+  tests van de pure delen gecontroleerd; de kleur over terrein en gras, de klinkerkleur en de BGT-hekken moeten in een beeldrun
+  worden bekeken.
+- `prop_conflict_audit` op een wereld met de BGT-hekken (vensters buiten de BGT-dekking van dat moment): geen verschil met de basis
+  op de hekken; de echte toets is de releasegate op de nieuwe wereld.

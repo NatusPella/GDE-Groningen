@@ -9,7 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
-- Grond uit de echte kaart (#1168): velden, weiden, bos en zand krijgen hun kleur uit de open luchtfoto (gemiddelden per 8 m, altijd zomers, geen foto in het spel), en fietspaden, stoepen en straten hun verharding (asfalt, klinkers, tegels, grind) uit de BGT; eerst op het platteland dat binnenstroomt, de stad blijft zoals hij was. Samen spelen: iedereen ziet dezelfde grond. Nog niet in beeld bekeken.
+- Grond uit de echte kaart (#1168): velden, weiden, bos en zand krijgen hun kleur uit de open luchtfoto (gemiddelden per 8 m, altijd zomers, geen foto in het spel), en fietspaden, stoepen en straten hun verharding (asfalt, rode of grijze klinkers, tegels, grind) uit de BGT, in de hele provincie; hekken uit de BGT staan waar ze echt staan. De grondkleur komt eerst op het platteland dat binnenstroomt (de stad laadt niet zwaarder bij de start). Samen spelen: iedereen ziet dezelfde grond. Nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

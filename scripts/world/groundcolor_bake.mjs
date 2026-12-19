@@ -399,7 +399,7 @@ const inflate = (b) => new Uint8Array(zlib.inflateRawSync(b));
 
 // city: ook de grondkleur in de gepinde stadstegels (index.json); hun wegdek en hekken uit de BGT krijgen ze altijd. Standaard niet: die laadt het spel bij de start (ook de webversie), en de
 // eerste start mag niet groeien; de provincie streamt (de eis van de eigenaar bij 'de game mag groter worden').
-export async function bakeWorld(dir, { tiles = null, plan = false, city = false, cityBgt = true, log = () => {}, cacheDir = path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
+export async function bakeWorld(dir, { tiles = null, plan = false, city = false, cityBgt = true, log = () => {}, cacheDir = process.env.GDE_GROUNDCOLOR_CACHE || path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
   const { repack } = await import('./merge_overlays.mjs');
   const out = { tiles: 0, withPhoto: 0, withBgt: 0, baked: 0, cached: 0, bytes: 0, maxBytes: 0, roads: 0, fences: 0, ms: 0 };
   const roadMemo = new Map(), lookup = bgtLookup('wegdeel');
