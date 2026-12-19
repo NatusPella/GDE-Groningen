@@ -26,6 +26,9 @@ export function makeVehicle(G, entry, color = null) {
   v.isHeli = entry.kind === 'heli'; v.isPlane = entry.kind === 'plane'; v.x = 0; v.y = 0; v.z = 0; v.angle = 0; v.speed = 0;
   const vm = G.VM.buildVehicleMesh(v);
   vm.position.set(0, 0, 0); vm.rotation.set(0, 0, 0);
+  // een fiets, brommer of motor wordt met een eigen berijder gebouwd (verkeer); zoals in het spel verdwijnt die zodra de speler instapt (scene3d.js), de poppetjesmaker zet zijn eigen mens erop
+  for (const k of ['riderMesh', 'riderFig']) if (vm.userData[k]) vm.userData[k].visible = false;
+  for (const c of vm.children) if (c.userData && (c.userData.pelvis || c.userData.legL || c.userData.qRig)) c.visible = false;   // het procedurele figuur van de berijder (een mens met bot-aliassen)
   return { v, vm };
 }
 

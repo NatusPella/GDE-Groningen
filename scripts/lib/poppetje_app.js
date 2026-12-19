@@ -490,7 +490,7 @@ $('t-follow').onchange = (e) => { S.follow = e.target.checked; };
 function wrapT() { const e = entry(); if (S.t > e.dur) S.t = S.loop || e.loop ? S.t % e.dur : e.dur; }
 const VIEWS = { voor: [1, 0.12, 0], achter: [-1, 0.12, 0], links: [0, 0.12, -1], rechts: [0, 0.12, 1], boven: [0.08, 1, 0.08], schuin: [0.6, 0.3, -0.75] };
 // afstand waarop een figuur van 2,1 m (en 1,4 m breed) in beeld past, bij de verhouding van het venster
-function fitDistance() { const tv = Math.tan((cam.fov * Math.PI) / 360), th = tv * cam.aspect; const r = viewR / 1.1; return Math.max(1.12 * r / tv, 0.8 * r / th) * 1.04; }
+function fitDistance() { const tv = Math.tan((cam.fov * Math.PI) / 360), th = tv * cam.aspect; const r = viewR / 1.1; return Math.max(1.12 * r / tv, 0.8 * r / th) * 0.95; }
 function look(name) { const v = VIEWS[name], d = fitDistance() * (name === 'boven' ? 0.9 : 1); const n = new THREE.Vector3(...v).normalize(); ctl.target.set(0, 0.95, 0); cam.position.copy(ctl.target).addScaledVector(n, d); ctl.update(); }
 for (const [id, name] of [['v-voor', 'voor'], ['v-achter', 'achter'], ['v-links', 'links'], ['v-rechts', 'rechts'], ['v-boven', 'boven']]) $(id).onclick = () => { S.cam = name; look(name); };
 $('v-foto').onclick = () => { renderer.render(scene, cam); const a = h('a', { href: canvas.toDataURL('image/png'), download: 'poppetje.png' }); document.body.append(a); a.click(); a.remove(); toast('Schermafbeelding opgeslagen'); };
@@ -520,5 +520,5 @@ try {
   size(); look('voor');
   renderAll(); syncTimeline(); showProps(entry()); rebuild(true);
   requestAnimationFrame(frame);
-  window.__poppetje = { S, M, C, D, driver, ANIM, rebuild, pick, look, evalAnim, setWorn, loadCode, fullCode, outfitCode, get person() { return person; }, scene, THREE };
+  window.__poppetje = { S, M, C, D, driver, ANIM, cam, ctl, rebuild, pick, look, evalAnim, setWorn, loadCode, fullCode, outfitCode, get person() { return person; }, scene, THREE };
 } catch (e) { window.__poppetjeFout('De pagina kon niet starten.', e); }
