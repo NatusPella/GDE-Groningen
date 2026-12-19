@@ -17,6 +17,7 @@ import { GameMap, SpatialGrid, loadMap, markDryRoad, dropNeedlessDeck } from './
 import { polygonBounds, pointInPolygon } from './util.js';
 import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
 import { dropWaterDuplicates } from './waterdupes.js';
+import { preparedBounds, preparedTwins } from './workers/tileprep.js';
 import { addMooredBuilding, dropMooredBuilding } from './waterindex.js';
 import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M } from './gdt.js';
 import { aoWindow, AO_NAME } from './bakedao.js'; // #1319
@@ -83,7 +84,9 @@ export function splitOverlay(tile) {
     if (!ov) { cityS.push(s); continue; }
     any = true;
     const pick = (want) => {
-      const part = { ...s, rows: s.rows.filter((r, k) => to[k] === want) };
+      const { bnd, twins, ...base } = s; // the worker's row boxes and twins (workers/tileprep.js) are indexed by the rows of the whole section
+      void bnd; void twins;
+      const part = { ...base, rows: s.rows.filter((r, k) => to[k] === want) };
       if (s.gids) part.gids = s.gids.filter((g, k) => to[k] === want);
       return part;
     };
@@ -504,8 +507,11 @@ export class TileWorld extends GameMap {
       const kind = KIND_OF.get(s.type);
       if (!kind) continue;
       // the same lake mapped twice is drawn once (waterdupes.js, #231)
-      const twins = kind === 'water' ? dropWaterDuplicates(s.rows) : null;
+      // (a tile the decoder worker prepared brings them, workers/tileprep.js; else this thread works them out)
+      const twins = kind === 'water' ? (preparedTwins(s) || dropWaterDuplicates(s.rows)) : null;
+      let ri = -1; // the row's place in the section: the prepared boxes are indexed by it
       for (const { gid, obj } of rowsOf(kind, s)) {
+        ri++;
         if (twins && twins.size && twins.has(obj)) continue;
         // #1092: een randrij zonder bron-id is niet uit de kaartdata (een oude wereld, een verzonnen rij): niet laden
         if (isProceduralEdgeRow(kind, obj, gid)) { this.proceduralEdgesSkipped = (this.proceduralEdgesSkipped || 0) + 1; continue; }
@@ -515,7 +521,7 @@ export class TileWorld extends GameMap {
           e = { obj };
           this._res[kind].set(gid, e);
           if (kind === 'water' && obj.kind === 'sloot' && obj.pts) obj.pts = repairRibbonRing(obj.pts); // een strik in een slootlint (bocht), geen driehoeken in het water
-          if (kind === 'buildings' || kind === 'roads' || kind === 'water' || kind === 'green' || kind === 'rails' || kind === 'parcels') obj.bounds = boundsOfObj(kind, obj);
+          if (kind === 'buildings' || kind === 'roads' || kind === 'water' || kind === 'green' || kind === 'rails' || kind === 'parcels') obj.bounds = preparedBounds(s, ri) || boundsOfObj(kind, obj);
           if (kind === 'water') { obj.tile = true; promoteMainWaterway(obj); this._waterVer = (this._waterVer || 0) + 1; newWater.push(obj); }
           if (kind === 'roads') { obj._ord = 1e7 + (this._ordSeq = (this._ordSeq || 0) + 1); newRoads.push(obj); this._roadVer = (this._roadVer || 0) + 1; }
           // (#754) laagversies: de routinggraaf hangt aan wegen en gebouwen; een tegel
@@ -857,7 +863,7 @@ export class TileWorld extends GameMap {
 // terrainCache: the build may have baked the terrain arrays next to the tiles
 // (scripts/world/bake_terrain.mjs); read them alongside the city tiles and
 // hand them to the scene as world.terrainCache, or null when absent/stale.
-export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, extra = [], terrain = false, terrainCache = false, ...opts } = {}) {
+export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrain = false, terrainCache = false, ...opts } = {}) {
   await loadBridgeFixes(); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
@@ -918,6 +924,9 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   for (const k of loose) store.pin(k);
   await Promise.all(loose.map((k) => store.request(k, { priority: 0 })));
   world.tileQueue.run(1e9);
+  // From here on the decoder workers also prepare the row boxes and water twins of the tiles that stream in (workers/tileprep.js,
+  // ?perfoff=werkerbouw leaves it to this thread); the city's own tiles above went without: fromTiles does not read them.
+  if (prep) decode.prep = true;
   // De eerste opbouw is klaar: laat de stad los zodat de store haar kan streamen.
   if (unpinCity) for (const k of keys) store.unpin(k);
   // the baked ground belongs to exactly this world; when it does not fit the

@@ -281,6 +281,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (window.__hitchlog) window.__hitchlog.clear(); // #1534: de haperingenlog per route
   // PERF_HITCH_MS: leg elk beeld vanaf zoveel ms vast (gap of werk) met de zwaarste onderdelen, niet alleen de 40 laatste haperingen
   const hitchAll = []; if (window.__hitchlog && window.__perfHitchMs) window.__hitchlog.configure({ threshold: window.__perfHitchMs, onEntry: (e) => { if (hitchAll.length < 20000) hitchAll.push({ gap: e.gap, cpu: e.cpu, top: e.top, programs: e.programs }); } });
+  if (window.__workerStats) window.__workerStats.reset();
   if (window.__frameBudget) window.__frameBudget.reset(); // ADR 0075
   if ((window.__perfProfile || '').split(',').includes(name)) console.log('[profile] ' + Math.min(DURR - 2000, 15000));
   // perf-k: PERF_HIDE=hud+...: diagnose, wat kost de DOM van het spel de hoofdthread (de laag krijgt display:none voor de route)
@@ -346,6 +347,7 @@ async function run(name, setup, move, teardown, opts = {}) {
   if (whyLog.length) out.whyLog = whyLog;
   if (window.__perfDiag) out.work = { umwPerFrame: +(work.umw / frames).toFixed(0), ftoPerFrame: +(work.fto / frames).toFixed(0), skPerFrame: +(work.sk / frames).toFixed(1) };
   if (hitchAll.length) out.hitchAll = hitchAll;
+  if (window.__workerStats) out.workers = window.__workerStats.snapshot(); // v0.77 B2: workertijden per soort (workers/workerstats.js)
   if (window.__frameBudget) out.budget = window.__frameBudget.snapshot(); // ADR 0075: runtime-meetpunt per deelsysteem (scripts/perf/budget_report.mjs)
   if (window.__programWatch) out.watch = { stats: window.__programWatch.stats(), late: window.__programWatch.late() }; // shaderprogramma's na de start (voorbereid of pas bij het tekenen), per route (v072-perf-f4)
   if (window.__hitchlog) out.hitchlog = window.__hitchlog.entries().map((e) => ({ gap: e.gap, cpu: e.cpu, top: e.top, recent: e.recent }));

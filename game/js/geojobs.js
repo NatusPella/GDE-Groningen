@@ -1,4 +1,5 @@
 import { STORY_TEST, FLAGS } from './devflags.js';
+import { workerSource } from './workers/workerstats.js';
 import { makeGeoQueue, geoPush, geoTake, GEO_OPEN_PER_WORKER, GEO_DISPATCH_PER_FRAME } from './streambudget.js';
 
 // Geometry jobs (geokernels.js) in a module worker, so streaming the city
@@ -46,6 +47,7 @@ let fellBack = false;
 // the open worker jobs (the trailer recordings wait until it is 0, scripts/trailer/lib/clip.page.js)
 export const geoOpenCount = () => open.size;
 export const geoStats = { worker: 0, sync: 0, maxRoundTrip: 0, maxOpen: 0, queued: 0, maxQueued: 0, maxInFlight: 0, queueMaxMs: 0, byKind: {} };
+workerSource('geo', () => geoStats); // PERF_DIAG: the geometry workers' round trips, queue waits and kernel times (workers/workerstats.js)
 const kindStat = (k) => geoStats.byKind[k] || (geoStats.byKind[k] = { n: 0, maxMs: 0, sumMs: 0, maxOpen: 0 });
 
 // A set-up job goes first; otherwise the job the player can see now wins, and

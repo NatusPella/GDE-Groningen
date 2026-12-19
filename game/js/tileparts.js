@@ -65,6 +65,7 @@ export function splitTile(tile, partWeight = PART_WEIGHT, single = SINGLE_MAX) {
       if (to <= from) return;
       const part = { s: k, rows: s.rows.slice(from, to), w };
       if (s.gids) part.gids = s.gids.slice(from, to);
+      if (s.bnd) part.bnd = s.bnd.slice(4 * from, 4 * to); // workers/tileprep.js: the boxes travel with their rows
       parts.push(part);
       from = to; w = 0;
     };
@@ -73,8 +74,9 @@ export function splitTile(tile, partWeight = PART_WEIGHT, single = SINGLE_MAX) {
       w += ws[r];
     }
     cut(ws.length);
-    const { rows, gids, ...rest } = s;
+    const { rows, gids, bnd, ...rest } = s;
     void rows;
+    if (bnd) rest.bn = true; // the head says the boxes come with the parts (the assembler makes the array)
     return gids ? { ...rest, rows: [], gids: [], n: s.rows.length } : { ...rest, rows: [], n: s.rows.length };
   });
   return { head: { ...tile, sections: headSections }, parts, weight: total, headWeight: headW };
@@ -84,14 +86,15 @@ export function splitTile(tile, partWeight = PART_WEIGHT, single = SINGLE_MAX) {
 export function createAssembler(head) {
   const sections = head.sections.map((s) => {
     if (!splittable(s) || s.n === undefined) return s;
-    const { n, ...rest } = s;
-    void n;
+    const { n, bn, ...rest } = s;
+    if (bn) rest.bnd = new Float64Array(4 * n);
     return s.gids ? { ...rest, rows: [], gids: [] } : { ...rest, rows: [] };
   });
   return {
     add(part) {
       const s = sections[part.s];
       if (!s || !Array.isArray(s.rows)) throw new Error('tegeldeel voor een onbekende sectie ' + part.s);
+      if (part.bnd && s.bnd) s.bnd.set(part.bnd, 4 * s.rows.length);
       for (let i = 0; i < part.rows.length; i++) s.rows.push(part.rows[i]);
       if (part.gids) { if (!s.gids) s.gids = []; for (let i = 0; i < part.gids.length; i++) s.gids.push(part.gids[i]); }
     },
@@ -106,11 +109,12 @@ export function createAssembler(head) {
 export function createPartServer(post, { partWeight = PART_WEIGHT, single = SINGLE_MAX } = {}) {
   const jobs = new Map(); // id -> { parts, next }
   return {
-    job(id, tile) {
+    // extra: fields for the first message ({ ms, prepMs }: the worker's own times for the main thread's counters)
+    job(id, tile, extra = null) {
       const sp = splitTile(tile, partWeight, single);
-      if (sp.tile) { post({ id, tile: sp.tile }); return 1; }
+      if (sp.tile) { post({ id, tile: sp.tile, ...extra }); return 1; }
       jobs.set(id, { parts: sp.parts, next: 0 });
-      post({ id, head: sp.head, n: sp.parts.length, w: sp.headWeight });
+      post({ id, head: sp.head, n: sp.parts.length, w: sp.headWeight, ...extra });
       return sp.parts.length + 1;
     },
     message(msg) {

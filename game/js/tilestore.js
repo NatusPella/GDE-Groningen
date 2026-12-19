@@ -17,6 +17,7 @@ import { decodeBlob, tileIndexOf, tileKey, tileOrigin, tileIndexX, tileIndexY, t
 import { serialQueue } from './decodequeue.js';
 import { hitchlog } from './hitchlog.js';
 import { createPartFlow } from './tileparts.js';
+import { noteWorker, workerSource } from './workers/workerstats.js';
 
 // #582: a hanging tile fetch or a dead decoder worker must never freeze the
 // world or leave the four load slots taken. Every bound is in milliseconds and
@@ -536,8 +537,10 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
     const rec = { w: null, dood: false };
     rec.w = new Worker(url, { type: 'module' });
     rec.w.onmessage = (e) => {
-      const { id, tile, error } = (e && e.data) || {};
+      const { id, tile, error, ms, prepMs } = (e && e.data) || {};
       const j = open.get(id);
+      // PERF_DIAG (workers/workerstats.js): the worker's own time per tile (inflate + decode + prep) and what the prep part was
+      if (j && ms !== undefined) { noteWorker('tileDecode', ms, performance.now() - j.t0); if (prepMs) noteWorker('tilePrep', prepMs); }
       if (!j || j.rec !== rec) {
         // nobody waits for this tile any more: the worker need not keep its parts
         if (flow && e && e.data && e.data.head) { flow.forget(id); try { rec.w.postMessage({ id, drop: true }); } catch (err) { rec.gone = true; /* worker weg */ } }
@@ -597,9 +600,11 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
       sterf(rec, 'tile worker timeout'); // the worker's other jobs also go to the main thread
       hoofdthread(bytes).then(resolve, reject);
     }, grens(timeoutMs, BOOT_WORKER_FACTOR));
-    open.set(id, { resolve, reject, timer, rec, bron: bytes });
+    open.set(id, { resolve, reject, timer, rec, bron: bytes, t0: performance.now() });
     if (flow) flow.expect(id, { post: (m) => rec.w.postMessage(m), prio: entry ? () => entry.priority : null });
-    try { rec.w.postMessage(flow ? { id, bytes: copy, aside, skip, parts: true } : { id, bytes: copy, aside, skip }, [copy.buffer]); }
+    // decode.prep (set by the caller, TileWorld streaming): the worker also works out the row boxes and water twins (workers/tileprep.js)
+    const prep = decode.prep === true;
+    try { rec.w.postMessage(flow ? { id, bytes: copy, aside, skip, parts: true, prep } : { id, bytes: copy, aside, skip, prep }, [copy.buffer]); }
     catch (e) {
       clearTimeout(timer);
       open.delete(id);
@@ -617,6 +622,8 @@ export function makeWorkerDecoder(url, size = 2, aside = null, opts = {}) {
   // once a frame (TileWorld.follow): pull the next parts within `allowMs`; gives the estimated ms of what arrived since the last call
   decode.pump = (allowMs, rowsWaiting = false) => (flow ? flow.pump(allowMs, rowsWaiting) : 0);
   decode.flow = flow;
+  decode.prep = false;
+  if (flow) workerSource('tileParts', () => flow.stats);
   return decode;
 }
 
