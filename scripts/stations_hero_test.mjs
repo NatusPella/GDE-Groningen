@@ -34,6 +34,10 @@ ok(R.heroEntryFor({ name: 'Hoofdstation Groningen', pts: [[-107, 942], [14, 942]
 // 1b. het model is een rechthoek op de echte omtrek: de omtrek vult zijn minimale rechthoek (Jaccard omtrek/rechthoek) voor de gebouwen >= 0,9
 for (const r of rows) if (r.type === 'streekstation' || r.type === 'stationsgebouw') ok(r.jac >= 0.9, `${r.st} ${r.osm}: Jaccard model/omtrek ${r.jac} >= 0,9 (${r.rects ? r.rects.length + ' rechthoeken op de echte omtrek, rechthoek alleen ' + r.jacRect : 'een rechthoek'})`);
 
+// 1c. het model staat bij het echte station: een stationsgebouw hooguit 30 m van een OSM-perron (de strook die het spel bijzet ligt langs het spoor
+// tot ca. 100 m ernaast: docs/STATIONS-HERO.md); de perronsets staan op de strook zelf (sectie 4)
+for (const r of rows) if (r.type === 'streekstation' || r.type === 'stationsgebouw') ok(r.dPlat <= 30, `${r.st} ${r.osm}: ${r.dPlat} m van het echte perron (<= 30 m)`);
+
 // 2. per model en niveau
 const seen = new Map();
 let bytes = 0;

@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2353 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2355 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -225,7 +225,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | busboard3d.js | 184 | Lijnnummer en volgende bestemming op de bus (#160), de wereldkant: een LED-bestemmingsbord op de voorkant en zijkanten van elke bus met een lijn en de tekstk... |
 | busbron.js | 81 | De bron van de bussen, in woorden (#922, live bussen als USP): zijn de bussen op de kaart echt (Live), of rijden ze het rooster van het spel (Rooster, de eig... |
 | buscoop.js | 118 | Samen een bus rijden (#444, coöp): rollen, wie er deelneemt aan de dienst, kaartjes valideren en de beloning per halte. |
-| bushalte.js | 242 | Bushaltes in de wereld en een busdienst starten bij elke halte (#985, eigenaarsfeedback 20-11). |
+| bushalte.js | 244 | Bushaltes in de wereld en een busdienst starten bij elke halte (#985, eigenaarsfeedback 20-11). |
 | business.js | 372 | Bedrijven in Bezit (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md hoofdstuk 3, 6 en 8): het pand-model (bedrijfstype uit pandsoort en winkelplek), de prijs,... |
 | businessexclusion.js | 126 | Wat in Bezit niet te koop is (epic #1095, #1102; ontwerp docs/BEZIT-21-11.md 6.1): de uitsluitlijst met een reden in het Nederlands ("Niet te koop: ..."), no... |
 | businesssatisfaction.js | 101 | Klanttevredenheid van een winkel in Bezit (#1102, besluit eigenaar 19-12). |
@@ -974,11 +974,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herostationfootprints.js | 46 | Stations-hero: de voetafdrukken van de stationsmodellen (docs/STATIONS-HERO.md), gemaakt met scripts/stations_hero_footprints.mjs uit de OSM-omtrekken (x, y ... |
 | landmarks/herostations_buildings.js | 139 | Stations-hero: the station BUILDINGS (docs/STATIONS-HERO.md): the small regional station (streekstation) and the large station building (stationsgebouw, a ma... |
 | landmarks/herostations_canopies.js | 190 | Stations-hero: the station CANOPIES and shelters (docs/STATIONS-HERO.md): the platform roof (perrondak), the platform shelter (halte), the bus shelter row (b... |
-| landmarks/herostations_layer3d.js | 26 | Stations-hero: the free-standing station objects (docs/STATIONS-HERO.md), the ones that have no building to be carried by: - platform sets on the platform st... |
+| landmarks/herostations_layer3d.js | 43 | Stations-hero: the free-standing station objects (docs/STATIONS-HERO.md), the ones that have no building to be carried by: - platform sets on the platform st... |
+| landmarks/herostations_links.js | 71 | Stations-hero: the ends of the station footbridges and tunnels (docs/STATIONS-HERO.md): the stair-and-lift tower of a footbridge and the lift head with canop... |
 | landmarks/herostations_looks.js | 15 | Stations-hero: wat de stationsgebouwen er in het echt uitzien, als data (docs/STATIONS-HERO.md). |
 | landmarks/herostations_platform.js | 65 | Stations-hero: where the platform sets stand on the platform rows of the map (docs/STATIONS-HERO.md). |
-| landmarks/herostations_registry.js | 68 | Stations-hero: the registry of the station models (docs/STATIONS-HERO.md). |
-| landmarks/herostations_sites.js | 94 | Stations-hero: de vrijstaande stationsplekken (abri's bij busknooppunten en P+R, kiosken, fietsenstallingen), gemaakt met scripts/stations_sites.mjs uit de O... |
+| landmarks/herostations_registry.js | 71 | Stations-hero: the registry of the station models (docs/STATIONS-HERO.md). |
+| landmarks/herostations_sites.js | 101 | Stations-hero: de vrijstaande stationsplekken (abri's bij busknooppunten en P+R, kiosken, fietsenstallingen), gemaakt met scripts/stations_sites.mjs uit de O... |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
@@ -986,6 +987,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/prinsenhof.js | 47 | Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window bays under steep tile roofs wi... |
 | landmarks/provincehouse.js | 58 | Provinciehuis (Martinikerkhof, 1915): a brick administrative palace with sandstone dressings: a front range with a central gabled bay and a tall square tower... |
 | landmarks/railterminal.js | 65 | Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two corner towers with slate spires, ... |
+| landmarks/stationborden.js | 40 | Stations-hero: de vertrekborden bij abri's, zuilen en perrons (docs/STATIONS-HERO.md). |
 | landmarks/stationkit.js | 122 | Stations-hero: the shared parts of the station models (docs/STATIONS-HERO.md). |
 | landmarks/theatre.js | 37 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of columns, a tympanum and steps, ... |
 | landmarks/townhall.js | 50 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |

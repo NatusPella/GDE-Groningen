@@ -51,6 +51,11 @@ for (const st of inv.stations) {
     const clear = p.track.dist == null ? 0 : p.track.dist - p.box.wid / 2;
     const over = p.type === 'streekstation' || p.type === 'stationsgebouw' ? Math.max(0, Math.min(2.4, +(Math.floor((clear - 1.65 - 0.5) * 10) / 10).toFixed(1))) : 0;
     const flip = p.track.side < 0;
+    // waar staat het stuk ten opzichte van het echte perron (OSM) en de perronstrook die het spel zelf bijzet (stationtravel.js)? Het model staat bij het
+    // echte gebouw; de strook ligt langs het spoor tot ca. 100 m ernaast (docs/STATIONS-HERO.md, "De perronstrook van het spel")
+    const dPlat = Math.min(...st.platforms.filter((q) => q.pts).map((q) => distToPolyline(p.box.x, p.box.y, q.pts)), 999);
+    const mine = strips ? strips.filter((q) => q.st === st.name || (st.name === 'Groningen' && /Hoofdstation/.test(q.st || ''))) : [];
+    const dStrook = mine.length ? Math.min(...mine.map((q) => distToPolyline(p.box.x, p.box.y, q.pts.map((a) => [a[0], a[1]])))) : null;
     const style = STYLE[st.name] && (p.type === 'streekstation' || p.type === 'stationsgebouw') ? { ...STYLE[st.name], over } : p.type === 'perrondak' ? { cast: false } : p.type === 'fietsenstalling' ? { blue: false } : {};
     const b = p.box;
     const jac = +Math.min(1, p.area / (b.len * b.wid)).toFixed(2);
@@ -64,7 +69,7 @@ for (const st of inv.stations) {
       jacModel = +jaccard(rects, loc).toFixed(2);
     }
     const k = jac >= 0.9 || rects ? 1 : Math.max(0.6, Math.sqrt(jac)); // een L-vormige of scheve omtrek vult zijn rechthoek niet: het model krijgt dan een rechthoek van gelijke oppervlakte
-    rows.push({ st: st.name, type: p.type, style, osm: p.id, bag: p.bag, x: b.x, y: b.y, len: b.len, wid: b.wid, angle: +(b.angle + (flip ? Math.PI : 0)).toFixed(3), h, hSrc, jac: jacModel, jacRect: jac, ...(rects ? { rects } : {}), mlen: +(b.len * k).toFixed(1), mwid: +(b.wid * k).toFixed(1), y0: p.type === 'perrondak' || p.type === 'halte' ? (strips ? platformTop(b.x, b.y) : old.get(p.id) || 0) : 0, est: !!p.est, side: p.track.side, clear: +clear.toFixed(1) });
+    rows.push({ st: st.name, type: p.type, style, osm: p.id, bag: p.bag, x: b.x, y: b.y, len: b.len, wid: b.wid, angle: +(b.angle + (flip ? Math.PI : 0)).toFixed(3), h, hSrc, jac: jacModel, jacRect: jac, ...(rects ? { rects } : {}), mlen: +(b.len * k).toFixed(1), mwid: +(b.wid * k).toFixed(1), y0: p.type === 'perrondak' || p.type === 'halte' ? (strips ? platformTop(b.x, b.y) : old.get(p.id) || 0) : 0, dPlat: Math.round(dPlat), dStrook: dStrook == null ? null : Math.round(dStrook), est: !!p.est, side: p.track.side, clear: +clear.toFixed(1) });
   }
 }
 const byType = {};
