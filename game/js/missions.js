@@ -1291,7 +1291,8 @@ function succeed(world, def) {
   const hostDeel = tegen ? (buit.geld[0] || 0) : reward;
   if (!tegen) {
     if (mee) { noteMoney('Missies'); world.money += reward; }
-    if (world.coopDeel) world.coopDeel(reward, { groepsbasis: rewardRuw, groepsn: aantal }); // samen spelen (#365): de meespelende gasten krijgen hun deel, ook als de gastheer toekijkt
+    // Parallelle verhalen (#1460): de opdracht van een gastgroep betaalt zijn eigen groep (het register van de opdracht van de gastheer kent haar niet)
+    if (world.coopDeel) world.coopDeel(reward, { groepsbasis: rewardRuw, groepsn: aantal, ...(chainState(world) && chainState(world).groepKeten && world.mission && world.mission.id ? { opdracht: world.mission.id } : null) }); // samen spelen (#365): de meespelende gasten krijgen hun deel, ook als de gastheer toekijkt
     if (world.coopUitslag) world.coopUitslag(true, def.label, '', reward); // en horen dat het gelukt is (#371)
   } else {
     if (mee) { noteMoney('Missies'); world.money += hostDeel; }

@@ -1,7 +1,7 @@
 // #986: de openingsscène van een nieuw spel speelt als eerste film na het laadscherm.
 // node scripts/openingstart_test.mjs
 import fs from 'node:fs';
-import { OPENING_REDEN, openingBlockers, openingReady, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, OPENING_END_HOUR, openingCover, OPENING_WACHT_S } from '../game/js/openingstart.js';
+import { OPENING_REDEN, openingBlockers, openingReady, openingIsNext, openingActEnd, openingFinish, openingReplayBlockers, openingReplayGate, OPENING_END_HOUR, openingCover, OPENING_WACHT_S, GROEP_REDEN, OPENING_GROEP_WACHT_S, openingGroepOverslaan } from '../game/js/openingstart.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
 
 let n = 0, fails = 0;
@@ -107,6 +107,17 @@ ok(/<span class="hud-key">SPATIE<\/span> ?<span>vast om over te slaan<\/span>/.t
   const css = fs.readFileSync(new URL('../game/js/hud_panel.css', import.meta.url), 'utf8');
   ok(css.includes('body.opening-wacht.game-started:not(.intro-montage):not(.cine-hide-hud)::after { content: \'\'; position: fixed; inset: 0; z-index: 14;'), '#1470: het zwarte vlak alleen na de spelstart en niet meer zodra een film loopt (anders bleef de film zwart)');
 }
+
+// Samen de missies doen (#1460): een host met medespelers in zijn spel bleef eeuwig op stap M00 hangen (de opening wacht tot hij weer alleen is),
+// dus M01 en alles erna begon nooit voor de groep. Is de groep de enige reden, dan telt de opening na een korte wachttijd als overgeslagen.
+const groepBlock = openingBlockers(met({ groep: true }));
+ok(groepBlock.length === 1 && groepBlock[0] === GROEP_REDEN, 'medespelers in het spel is de enige reden (GROEP_REDEN)', groepBlock.join('|'));
+ok(!openingGroepOverslaan({ blockers: groepBlock, groepS: 1 }), 'de eerste seconden wacht de opening nog (een gast die net weggaat)');
+ok(openingGroepOverslaan({ blockers: groepBlock, groepS: OPENING_GROEP_WACHT_S }), 'blijft de groep de enige reden, dan wordt de opening overgeslagen en gaat het verhaal door');
+ok(!openingGroepOverslaan({ blockers: [...groepBlock, 'missie actief'], groepS: 999 }), 'een andere reden erbij: niet overslaan');
+ok(!openingGroepOverslaan({ blockers: [], groepS: 999 }), 'zonder groep valt er niets over te slaan');
+ok(!openingGroepOverslaan({ blockers: groepBlock, groepS: null }), 'zonder meting (groepS null) wacht de opening');
+ok(/openingGroepOverslaan\(/.test(story), 'story.js laat de opening van een host met een groep overslaan');
 
 console.log(`${n - fails}/${n} ok`);
 process.exit(fails ? 1 : 0);

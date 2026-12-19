@@ -197,6 +197,9 @@ export function verzoekBlok(world, van = 0) {
   if (!world) return MISSIE_TEKST.wacht;
   if (van !== null && wantedVan(world, van >= 1 ? van : 0) > 0) return MISSIE_TEKST.politie;
   if (wedstrijdLoopt(world)) return MISSIE_TEKST.wedstrijd;
+  // Parallelle verhalen (#1460): een gast start zijn eigen opdracht naast die van een ander. De opdracht, het filmpje, de bijbaan en het terugzetten van de
+  // gastheer gaan hem niet aan (verhaal en voortgang zijn per speler of groep, de gastheer is alleen het netwerk); alleen zijn eigen groep houdt hem tegen.
+  if (van >= 1) return groepVan(world.coopGroepen, van) ? MISSIE_TEKST.bezig : null;
   if (playerBusy(world, ['cinematic']).busy) return MISSIE_TEKST.filmpje;
   if (playerBusy(world, ['mission', 'activeRace', 'missionPhase', 'race']).busy) return MISSIE_TEKST.bezig;
   if (playerBusy(world, ['sideJob']).busy || gastSideJob(world)) return MISSIE_TEKST.bijbaan;
