@@ -332,10 +332,14 @@ function millDetail(B, S, p, lod) {
   const H = p.height, st = p.mstyle || 'grondzeiler';
   if (lod === LOD_MASS) return;
   if (st === 'windmotor') {
-    for (let y = 1; y < H; y += 1.25) B.box(0, y, 0, 0.06, 0.06, 2.0 - y * 0.07, 0x6a6e70, G_BODY, 0, 0, 0); // rungs across the lattice
+    // rungs round the lattice, on its four faces (they ran through the middle and touched no leg); a leg leans 0.07 per metre
+    for (let y = 1; y < H; y += 1.25) {
+      const e = 0.9 + (y - H / 2) * 0.07;
+      for (const s of [-1, 1]) { B.box(s * e, y, 0, 0.06, 0.06, 2 * e + 0.1, 0x6a6e70); B.box(0, y, s * e, 2 * e + 0.1, 0.06, 0.06, 0x6a6e70); }
+    }
     B.box(0, 0.25, 0, 3.0, 0.5, 3.0, 0x7a7e80);
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(dx * 1.4, 0.3, dz * 1.4, 0.5, 0.6, 0.5, 0x8c8a82);
-    B.box(0, H + 0.9, 0, 0.5, 0.5, 0.5, 0x5a5e60);
+    B.box(0, H + 0.65, 0, 0.5, 0.5, 0.5, 0x5a5e60); // the gearbox on the head
     B.box(-3.5, H + 0.3, 0, 0.1, 0.06, 2.4, 0x6a6e70); // the tail vane's boom
     return;
   }
@@ -350,7 +354,7 @@ function millDetail(B, S, p, lod) {
   }
   if (st === 'grondzeiler') {
     // the earth bank round a ground sailer, with the door and steps cut into it, and the thatch courses
-    cyl(B, 4.9, 8.6, 2.1, 8, 0, 1.05, 0, GRASS, G_BODY, true);
+    cyl(B, 4.9, 8.6, 2.1, 8, 0, 1.05, 0, GRASS, G_BODY, false); // closed on top: the open ring between bank and body was a slit to the ground
     cyl(B, 5.1, 5.1, 0.12, 8, 0, 2.1, 0, 0x6e6a60);
     B.box(0, 1.0, 5.6, 1.4, 2.0, 2.0, 0x8a8470);
     for (let i = 0; i < 4; i++) B.box(0, 0.12 + i * 0.3, 6.2 + (3 - i) * 0.26, 1.3, 0.24, 0.5, 0x8a8478);
@@ -373,6 +377,7 @@ function millDetail(B, S, p, lod) {
   }
   B.box(-8.5, H * 0.45, 0, 0.3, H * 0.9, 0.3, WOOD, G_BODY, 0, 0, -0.62);
   B.box(-7.7, 1.0, 0, 0.3, 0.3, 2.0, WOOD);
+  for (const z of [-0.85, 0.85]) B.box(-7.7, 0.45, z, 0.22, 0.9, 0.22, WOOD); // the winch bar's two posts
   cyl(B, 0.7, 0.7, 0.14, 10, -9.6, 1.55, 0, WOOD, G_BODY, false, Math.PI / 2, 0, 0);
   B.box(-3.2, H - 1.8, 0, 0.14, 0.5, 3.6, 0x2a2d30); // the cap's weather boards
   cone(B, 1.0, 1.2, 6, 0.3, H + 3.3, 0, 0x2a2d30, G_BODY, false); // a small cap on the roof ridge
@@ -381,12 +386,20 @@ function millDetail(B, S, p, lod) {
 // a wipmolen (small drainage mill): a four-legged trestle, a tapered boarded body above it, the sails on a short axle
 function wipFrame(B, p, lod) {
   const H = p.height;
-  if (lod !== LOD_FULL) { B.box(0, H * 0.35, 0, 3.4, H * 0.7, 3.4, 0x4a3e30); return; }
+  if (lod !== LOD_FULL) {
+    B.box(0, H * 0.29, 0, 3.4, H * 0.58, 3.4, 0x4a3e30);
+    B.geo(new THREE.CylinderGeometry(1.1, 1.5, H * 0.34 + 0.1, 8), composeMatrix(0, H * 0.75 - 0.05, 0), 0x2c2824); // the body the cap rests on
+    return;
+  }
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     B.geo(new THREE.CylinderGeometry(0.1, 0.18, H * 0.55, 5), composeMatrix(dx * 1.25, H * 0.275, dz * 1.25, dz * 0.12, 0, -dx * 0.12), WOOD);
   }
-  for (const y of [0.9, H * 0.3]) { B.box(0, y, 0, 3.3, 0.14, 0.14, WOOD_LIGHT); B.box(0, y, 0, 0.14, 0.14, 3.3, WOOD_LIGHT); }
-  B.box(0, H * 0.58, 0, 3.0, 0.22, 3.0, WOOD);
+  // the braces run between the legs (they crossed in the middle, touching nothing); the legs lean out 0.12 per metre
+  for (const y of [0.9, H * 0.3]) {
+    const e = 1.25 + (y - H * 0.275) * 0.12;
+    for (const s of [-1, 1]) { B.box(0, y, s * e, 2 * e + 0.2, 0.14, 0.14, WOOD_LIGHT); B.box(s * e, y, 0, 0.14, 0.14, 2 * e + 0.2, WOOD_LIGHT); }
+  }
+  B.box(0, H * 0.565 + 0.03, 0, 3.4, H * 0.03 + 0.16, 3.4, WOOD); // the deck rests on the leg tops
   B.geo(new THREE.CylinderGeometry(1.1, 1.5, H * 0.34, 8), composeMatrix(0, H * 0.58 + H * 0.17, 0), 0x2c2824);
   B.box(0, H - 1.1, 0, 1.8, 0.2, 1.8, 0x3e4449);
   B.box(-1.5, H * 0.45, 0, 0.14, H * 0.8, 0.14, WOOD, G_BODY, 0, 0, -0.5);
@@ -531,10 +544,10 @@ function industryDetail(B, p, lod) {
     if (lod === LOD_FULL) {
       for (const s of [-1, 1]) { cyl(B, 3.6, 3.6, 4, 8, L * 0.3, 106, s * W * 0.22, 0xb02a24); cyl(B, 3.55, 3.55, 4, 8, L * 0.3, 92, s * W * 0.22, 0xb02a24); B.box(L * 0.3, 112, s * W * 0.22, 0.2, 0.2, 0.2, 0xf2d24a, G_GLOW); }
       for (let i = 0; i < 12; i++) { B.box(-L * 0.18 - L * 0.1 + i * 2.4 * 0, 3 + i * (bh - 6) / 12, W * 0.4 + 0.1, L * 0.22, 0.4, 0.2, 0x7a7e80); }
-      for (let i = 0; i < 8; i++) B.box(-L * 0.05 + i * 6, 6, W * 0.42, 0.8, 12, 0.8, 0x8c8a82);
+      for (let i = 0; i < 8; i++) B.box(-L * 0.05 + i * 6, 6.25, W * 0.52, 0.8, 12.5, 0.8, 0x8c8a82); // the posts under the pipe racks
       B.box(0, 8, W * 0.52, L * 0.8, 1.0, 1.0, 0x7a6a40); B.box(0, 12, W * 0.52, L * 0.8, 1.0, 1.0, 0x7a6a40); // pipe racks
       B.box(L * 0.1, 29, 0, L * 0.3, 0.8, W * 0.74, 0x6a6e70);
-      for (let i = 0; i < 10; i++) B.box(-L * 0.18 + (i - 5) * 3.2, bh * 0.55, W * 0.4 + 0.15, 1.2, 4.6, 0.1, 0x1c2228, G_GLASS);
+      for (let i = 0; i < 6; i++) B.box(-L * 0.18 + (i - 2.5) * 3.2, bh * 0.55, W * 0.4 + 0.05, 1.2, 4.6, 0.1, 0x1c2228, G_GLASS); // on the boiler house only
     }
     return;
   }
@@ -544,7 +557,7 @@ function industryDetail(B, p, lod) {
     B.box(0, 5.4, W / 2 + 3, L + 2, 0.3, 6, 0x6a6e70);
     for (let i = 0; i <= 8; i++) B.box(-L / 2 + (L * i) / 8, 2.7, W / 2 + 5.6, 0.3, 5.4, 0.3, 0x4a4d50);
     B.box(0, 4.2, W / 2 + 0.2, L * 0.6, 1.2, 0.2, 0xf2ead4, G_GLOW);
-    for (let i = 0; i < 12; i++) B.box(-L * 0.3 + i * 1.6, 0.5 + (i % 3) * 0.5, W / 2 + 3.2, 1.2, 0.5, 0.9, [0x3a78b8, 0xd8a24a, 0xc23f3f][i % 3]);
+    for (let i = 0; i < 12; i++) B.box(-L * 0.3 + i * 1.6, 0.25 + (i % 3) * 0.25, W / 2 + 3.2, 1.2, 0.5 + (i % 3) * 0.5, 0.9, [0x3a78b8, 0xd8a24a, 0xc23f3f][i % 3]); // crate stacks from the quay
     B.box(L / 2 + 1.5, 6, W / 2 + 4, 0.5, 12, 0.5, 0xd8a24a); B.box(L / 2 - 1.5, 12, W / 2 + 4, 6, 0.4, 0.4, 0xd8a24a);
     return;
   }
@@ -566,7 +579,7 @@ function haltDetail(B, p, lod) {
     B.box(0, 3.4, W / 2 + 2.2, L * 0.9, 0.2, 4.4, 0x3e4449);
     for (let i = 0; i <= 6; i++) B.box(-L * 0.45 + (L * 0.9 * i) / 6, 1.7, W / 2 + 3.9, 0.18, 3.4, 0.18, 0x2f4a3a);
     cyl(B, 0.5, 0.5, 0.1, 12, 0, 4.6, W / 2 + 0.2, 0xf2ead4, G_GLOW, false, Math.PI / 2, 0, 0);
-    B.box(0, 7.0, 0, 1.2, 1.4, 1.2, 0x8a6a48); cone(B, 1.1, 1.4, 4, 0, 8.4, 0, 0x2a2d30, G_BODY, false);
+    B.box(0, 6.0, 0, 1.2, 3.4, 1.2, 0x8a6a48); // the turret stands in the roof (it hung above the ridge) cone(B, 1.1, 1.4, 4, 0, 8.4, 0, 0x2a2d30, G_BODY, false);
     B.box(L * 0.2, 0.5, W / 2 + 3.2, 1.8, 0.1, 0.5, WOOD_LIGHT); B.box(L * 0.2, 0.25, W / 2 + 3.2, 1.6, 0.3, 0.4, 0x4a4d50);
     for (let i = 0; i < 3; i++) B.box(-L * 0.3 + i * 2.2, 1.7, W / 2 + 0.07, 1.0, 1.7, 0.07, 0x2f4a3a);
   } else if (lod === LOD_FULL) {
@@ -630,6 +643,7 @@ function sluis(B, p, lod) {
   for (let i = 0; i < 6; i++) cyl(B, 0.14, 0.2, 0.7, 6, -K / 2 + (K * (i + 0.5)) / 6, 0.35, W / 2 + 1.2, 0x2a2d30);
   cyl(B, 0.08, 0.1, 4.5, 6, K / 2 + 1.5, 2.25, W / 2 + 1.8, 0x2a2d30); B.box(K / 2 + 1.5, 4.6, W / 2 + 1.8, 0.5, 0.25, 0.5, 0xf2ead4, G_GLOW);
   for (let i = 0; i < 6; i++) B.box(-K / 2 - 0.4, 0.2 + i * 0.4, W / 2 + 0.6, 0.1, 0.08, 0.7, 0x4a4d50);
+  for (const s of [-1, 1]) B.box(-K / 2 - 0.4, 1.2, W / 2 + 0.6 + s * 0.37, 0.1, 2.4, 0.06, 0x4a4d50); // the ladder's stiles
   B.box(0, 0.15, W / 2 + 2.4, K * 0.8, 0.3, 0.9, 0x8a8478);
 }
 
@@ -650,7 +664,7 @@ function pub(B, p, lod) {
   for (let i = 0; i < 3; i++) {
     const x = -L * 0.25 + i * 2.6;
     cyl(B, 0.05, 0.05, 2.3, 5, x, 1.15, W / 2 + 3.4, 0x6e6a60); cone(B, 1.4, 0.5, 8, x, 2.45, W / 2 + 3.4, [0xd8a24a, 0xc23f3f, 0x3a78b8][i], G_BODY, false);
-    B.box(x - 0.6, 0.4, W / 2 + 3.4, 0.5, 0.06, 1.0, WOOD_LIGHT); B.box(x + 0.6, 0.4, W / 2 + 3.4, 0.5, 0.06, 1.0, WOOD_LIGHT);
+    B.box(x - 0.6, 0.22, W / 2 + 3.4, 0.5, 0.44, 1.0, WOOD_LIGHT); B.box(x + 0.6, 0.22, W / 2 + 3.4, 0.5, 0.44, 1.0, WOOD_LIGHT); // benches on the ground
   }
 }
 
@@ -668,7 +682,7 @@ function gemaal(B, p, lod) {
   // tall arched windows, an iron door, the outlet pipes on the water side, a lit lamp over the door
   const nw = Math.max(1, Math.floor(L / 3.2));
   for (let i = 0; i < nw; i++) { const x = -L / 2 + (L * (i + 0.5)) / nw; for (const s of [-1, 1]) { B.box(x, 1.9, s * (W / 2 + 0.05), 0.9, 2.2, 0.08, LEAD, G_GLASS); B.box(x, 3.1, s * (W / 2 + 0.05), 1.1, 0.14, 0.1, STONE); B.box(x, 0.78, s * (W / 2 + 0.07), 1.2, 0.14, 0.1, STONE); } }
-  B.box(L / 2 + 0.05, 1.2, 0, 0.1, 2.3, 1.1, 0x4a4d50); B.box(L / 2 + 0.3, 3.0, 0, 0.3, 0.3, 0.3, 0xf2ead4, G_GLOW);
+  B.box(L / 2 + 0.05, 1.2, 0, 0.1, 2.3, 1.1, 0x4a4d50); B.box(L / 2 + 0.3, 3.0, 0, 0.3, 0.3, 0.3, 0xf2ead4, G_GLOW); B.box(L / 2 + 0.1, 3.0, 0, 0.2, 0.08, 0.08, 0x2a2d30);
   for (const s of [-1, 1]) cyl(B, 0.42, 0.42, 3.2, 8, 0, 1.0, s * (W / 2 + 1.7), 0x4a6a70, G_BODY, false, Math.PI / 2, 0, 0);
   B.box(0, 0.2, -(W / 2 + 3.4), 3.0, 0.4, 1.4, 0x6e6a60);
 }

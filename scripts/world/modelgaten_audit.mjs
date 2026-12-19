@@ -172,7 +172,13 @@ if (want('sample')) {
 
 // --- oordeel -----------------------------------------------------------------------------------------------------------------------
 const gated = rows.filter((r) => r.group === 'hero' || r.group === 'kit');
-const bad = gated.filter((r) => r.coverage < MIN_COVER || r.missingFaces > 0 || r.openSolids > 0 || r.floating > 0);
+// kits zijn driehoekensoep zonder massieven: hun open randen zijn T-naden en tellen niet; een bewust open kit (KIT_OPEN) mag tot zijn
+// eigen ondergrens, met de opgegeven ontbrekende vlakken
+const isBad = (r) => {
+  const o = r.group === 'kit' ? L.KIT_OPEN[r.id] : null;
+  return r.coverage < (o ? o.min : MIN_COVER) || r.missingFaces > (o ? o.faces || 0 : 0) || (r.group === 'hero' && r.openSolids > 0) || r.floating > 0;
+};
+const bad = gated.filter(isBad);
 const sample = rows.find((r) => r.group === 'sample');
 const summary = { models: gated.length, withHoles: gated.filter((r) => r.holes > 0).length, under: bad.length, sampleUnder: sample ? sample.under : null };
 if (has('json')) console.log(JSON.stringify({ rows, summary }, null, 1));

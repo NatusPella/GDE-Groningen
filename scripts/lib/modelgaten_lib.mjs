@@ -143,6 +143,9 @@ export function sideCoverage(bvh, _ring = null, { cell = 0.5, step = 1, D = null
       let cr = 0, ch = 0;
       for (let y = 0.5; y < H - 0.3; y += step) {
         if (open.some((o) => sx >= o.box[0] && sx <= o.box[3] && y >= o.box[1] && y <= o.box[4] && sz >= o.box[2] && sz <= o.box[5])) { openRays++; continue; }
+        // de straal moet in open lucht beginnen: ligt er in de beginsel iets boven y (de voet van een schuine molenromp, een
+        // aarden wal, een bank), dan begint hij in of onder een vlak en loopt hij door het holle binnenste; die telt niet
+        if (y <= top[ei * NZ + ej]) { passRays++; continue; }
         const r = rayHit(bvh, [sx, y, sz], [di, 0, dj], cell * 0.5 + depth);
         if (!r) {
           // geen vlak binnen D: staat de straal daar onder het gebouw (er ligt iets boven hem), dan is hij door een gat naar binnen
@@ -340,3 +343,16 @@ export function toLocal(pts, fp) {
   const c = Math.cos(fp.angle), s = Math.sin(fp.angle);
   return pts.map(([x, y]) => { const dx = x - fp.x, dz = y - fp.y; return [dx * c + dz * s, -dx * s + dz * c]; });
 }
+
+// --- bewust open (docs/MODELGATEN-19-12.md) ---------------------------------------------------------------------------------------
+// Kitmodellen met een deel dat in het echt ook open is: wie erdoor kijkt ziet erachter een gesloten muur, het maaiveld of het water.
+// De dekking mag daar onder de norm, tot `min`; meer gaten dan dat is wel een fout. De heromodellen geven hun open delen zelf op
+// (entry.open, nu alleen de Euroborg: de tribune is open naar het veld).
+export const KIT_OPEN = {
+  'church:klokkenstoel L0': { min: 0.9, reason: 'een vrijstaande klokkenstoel: vier palen met schoren en een open klokkenkamer; erachter staat de gesloten kerk' },
+  'church:klokkenstoel L1': { min: 0.97, reason: 'de klokkenstoel op niveau 1: vier palen onder het klokkenhuis' },
+  'fort:bolwerk L0': { min: 0.93, reason: 'de wachttoren staat op vier palen; onder de kast door zie je het bolwerk' },
+  'fort:bolwerk L1': { min: 0.86, faces: 1, reason: 'de wachttoren op vier palen (niveau 1 zonder schoren en ladder): de ruimte onder de kast is een open vlak van 2 m' },
+  'pub:dorpshuis L0': { min: 0.97, reason: 'het terras: parasols op een paal en banken, open onder de schermen; erachter de gesloten gevel' },
+  'opvang:zeehond L0': { min: 0.98, reason: 'de vlonder op palen langs de gevel en het open bassin; erachter de gesloten gevel en de bassinrand' },
+};

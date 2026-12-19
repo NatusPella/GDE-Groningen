@@ -257,8 +257,9 @@ function saddleRoof(B, cx, hw, he, hr, color, wall) {
   const o = 0.3;
   B.quadOut([cx - hw - o, he, -hw - o], [cx - hw - o, he, hw + o], [cx, hr, hw + o], [cx, hr, -hw - o], [-1, 1, 0], color);
   B.quadOut([cx + hw + o, he, -hw - o], [cx, hr, -hw - o], [cx, hr, hw + o], [cx + hw + o, he, hw + o], [1, 1, 0], color);
-  B.triOut([cx - hw, he, hw], [cx + hw, he, hw], [cx, hr, hw], [0, 0, 1], wall);
-  B.triOut([cx - hw, he, -hw], [cx, hr, -hw], [cx + hw, he, -hw], [0, 0, -1], wall);
+  // the gables reach the eave line of the roof sheets (they stopped at the wall: a wedge-shaped slit under each slope)
+  B.triOut([cx - hw - o, he, hw], [cx + hw + o, he, hw], [cx, hr, hw], [0, 0, 1], wall);
+  B.triOut([cx - hw - o, he, -hw], [cx, hr, -hw], [cx + hw + o, he, -hw], [0, 0, -1], wall);
 }
 
 // Glas in lood: blauwgrijs met een middenstijl, geen egaal zwart gat in de gevel (#1193, hertest Usquert: "zwarte gaten")
@@ -360,8 +361,10 @@ function church(B, p, lod) {
   if (cw) {
     const r = hw * 0.92, segs = p.choir === 'apse' ? 8 : 4;
     const ce = eave * (p.choir === 'apse' ? 0.85 : 0.95);
-    B.geo(new THREE.CylinderGeometry(r, r, ce, segs, 1, false, 0, Math.PI).rotateY(Math.PI / 2), composeMatrix(nx1, ce / 2, 0), wall);
-    B.geo(new THREE.ConeGeometry(r + 0.35, ridge - ce, segs, 1, true, 0, Math.PI).rotateY(Math.PI / 2), composeMatrix(nx1, ce + (ridge - ce) / 2, 0), roof);
+    // a half cylinder from theta 0 to pi already lies on +x (x = r sin theta): the old extra quarter turn laid it sideways, half inside
+    // the nave and with its open cut face showing east of it (modelgaten-audit, 19-12)
+    B.geo(new THREE.CylinderGeometry(r, r, ce, segs, 1, false, 0, Math.PI), composeMatrix(nx1, ce / 2, 0), wall);
+    B.geo(new THREE.ConeGeometry(r + 0.35, ridge - ce, segs, 1, true, 0, Math.PI), composeMatrix(nx1, ce + (ridge - ce) / 2, 0), roof);
   }
   // the tower
   if (tw) {
@@ -510,7 +513,7 @@ function mill(B, S, p, lod) {
     }
     if (lod === LOD_FULL) for (let y = 2; y < H; y += 2.5) B.box(0, y, 0, 2.2 - y * 0.08, 0.06, 2.2 - y * 0.08, 0x6a6e70);
     B.box(0, H + 0.2, 0, 0.8, 0.5, 0.8, 0x5a5e60);
-    B.box(-2.4, H + 0.3, 0, 3.4, 1.6, 0.06, 0x8a2a22);
+    B.box(-2.1, H + 0.3, 0, 3.4, 1.6, 0.06, 0x8a2a22); // the tail vane, fixed to the head
     // the rosette turns: 18 blades round a hub
     for (let i = 0; i < 18; i++) {
       const a = (i / 18) * Math.PI * 2;
@@ -592,6 +595,7 @@ function borg(B, p, lod) {
   }
   B.box(0, 1.5, W / 2 + 0.1, 1.6, 3, 0.12, 0x2f4a3a);
   B.box(0, 3.3, W / 2 + 0.35, 0.3, 0.3, 0.3, 0xf2ead4, G_GLOW);
+  B.box(0, 3.3, W / 2 + 0.12, 0.08, 0.08, 0.26, 0x2a2d30); // the lamp's bracket to the wall
 }
 
 // --- everyday landmarks (issue #164): farms, silos and factories, flats, town halls, stations, schools ---
@@ -729,11 +733,13 @@ function industry(B, p, lod) {
   const n = Math.max(2, Math.round(L / 9));
   for (let i = 0; i < n; i++) {
     const x0 = -L / 2 + (L * i) / n, x1 = -L / 2 + (L * (i + 1)) / n;
-    // each tooth: a steep glazed north face, a gentle slope south
-    B.quadOut([x0, he, -W / 2], [x0, he + 2.6, -W / 2], [x1, he + 2.6, -W / 2], [x1, he, -W / 2], [0, 0, -1], 0x6e6a66);
-    B.quadOut([x0, he, W / 2], [x1, he, W / 2], [x1, he + 2.6, W / 2], [x0, he + 2.6, W / 2], [0, 0, 1], 0x6e6a66);
+    // each tooth: a steep glazed face at x0 (it was missing: you looked into the hall under every tooth), a gentle slope down
+    // to x1, and a triangular end on both long sides (the old end walls were rectangles sticking up past the slope)
+    B.quadOut([x0, he, -W / 2], [x0, he + 2.6, -W / 2], [x0, he + 2.6, W / 2], [x0, he, W / 2], [-1, 0, 0], 0x6e6a66);
+    B.triOut([x0, he, -W / 2], [x0, he + 2.6, -W / 2], [x1, he, -W / 2], [0, 0, -1], 0x6e6a66);
+    B.triOut([x0, he, W / 2], [x1, he, W / 2], [x0, he + 2.6, W / 2], [0, 0, 1], 0x6e6a66);
     B.quadOut([x0, he + 2.6, -W / 2], [x0, he + 2.6, W / 2], [x1, he, W / 2], [x1, he, -W / 2], [0, 1, 0], 0x4e5a60);
-    if (lod === LOD_FULL) B.box((x0 + x1) / 2, he + 1.3, W / 2 + 0.06, (x1 - x0) * 0.7, 1.4, 0.06, 0xbfd0d6, G_GLASS);
+    if (lod === LOD_FULL) B.box(x0 - 0.04, he + 1.3, 0, 0.06, 1.4, W * 0.8, 0xbfd0d6, G_GLASS); // the glazing of the steep face
   }
   p.top = he + 2.6;
   if (p.chimney) {
