@@ -12,3 +12,11 @@ Geraadpleegd, niet in de repo:
 
 - `https://opendata.ndw.nu/Matrixsignaalinformatie.xml.gz`: de actuele beelden per MSI (een momentopname). Daaruit komt het vaste regime van de Ring in `roadsigns/msi.js REGIME`, als getallen, niet als bestand.
 - Referentiefoto's van Wikimedia Commons: alleen links, in docs/SNELWEGBEBORDING.md.
+
+## Wegen, overwegen en bruggen (#1460, #1712)
+
+Geen bron buiten OSM. De wegregels (maxspeed met richting en voorwaarde, zone, laadvenster, fiets tegen de richting in,
+fietsstroken, trottoirs, wegdek, maxheight) en de overwegsoort (crossing:barrier/light/bell) komen uit dezelfde
+Geofabrik-extract van OpenStreetMap (ODbL, zie docs/LICENTIES.md), alleen met meer tags bewaard (`scripts/world/fetch_corridor.py KEEP`).
+De breedte van stegen komt uit de gebouwen van die extract (en 3D BAG, al in gebruik). BGT en NWB (PDOK) zijn niet gebruikt.
+Zie docs/WEGEN-REALISME.md.
