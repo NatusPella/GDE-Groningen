@@ -210,7 +210,7 @@ const DS3_GEEN = /^game\/(?:world|audio|models|img|storydata|fonts)\//;
 /**
  * Alle UI via het designsysteem (opdracht eigenaar 21-11): een nieuwe regel in spelerzichtbare UI mag geen harde kleur
  * (hex of rgb()), geen glas-op-donker (--gron-green, .gm, backdrop-filter, verloop), geen oude componentklasse
- * (.ds-kaart, .ds-knop, .ds-chip, .ds-papier, .ds-glas) en geen tekst onder 13 px bevatten, en geen los lettertype;
+ * (de verwijderde oude set .ds-kaart, .ds-knop, .ds-chip, .ds-papier, .ds-glas) en geen tekst onder 13 px bevatten, en geen los lettertype;
  * gebruik var(--ds-c-...) en de .ds-z-componenten. Dezelfde telling als scripts/ds3_ratel_test.mjs (de ratel),
  * per diffregel. Een regel met 'ds3-uitzondering' (met reden) en een bestand in BEWUST (scripts/lib/ds3_regels.mjs) zijn vrij.
  */

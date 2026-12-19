@@ -146,6 +146,11 @@ html .pad-g.pad-kn[data-set="ps"] { font-family: var(--ds-font-knoppen-b, 'GDE K
 html .pad-g.pad-kn[data-set="deck"] { font-family: var(--ds-font-knoppen-deck, 'GDE Knoppen Deck'), var(--ds-font-tekst) !important; }
 html .pad-g.pad-kn.pad-dp { background: transparent; box-shadow: none; }
 
+/* #1656: een vaste stip in het midden van het beeld (instelling Vaste stip in het midden); onder menu's en filmscènes weg */
+#middenstip { display: none; position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.7); pointer-events: none; z-index: 5; }
+html.middenstip #middenstip { display: block; }
+body.cine-hide-hud #middenstip { display: none; }
+
 /* de maat van het toetsglyph in het stopvenster volgt de tekst (ds-keycap.css, .mg-stopask is een hintrij) */
 
 /* Toets-, muis- en knopglyphs: de maat staat in ds-keycap.css (een factor van de tekst, tokens --ds-kc-* in ds-tokens.css), niet hier. */

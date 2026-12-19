@@ -205,7 +205,16 @@ export const SVG_GEOMETRIE = [
   [/^game\/js\/forsalecard\.js$/, 'de omtrek van een perceel op de Te koop-kaart is de echte vorm uit de data (#1233): geometrie, geen icoon'],
   [/^game\/js\/pigeonguide\.js$/, 'de richtingspijl naar de volgende plek draait mee met de hoek (data), met omtrek en schaduw: geometrie, geen icoon'],
 ];
-const svgGeometrie = (f) => SVG_GEOMETRIE.some(([re]) => re.test(f));
+// Eigen pictogrammen en silhouetten waarvoor de gebundelde Phosphor-set (206 namen, game/js/phosphordata.js) geen equivalent heeft:
+// voertuig- en wapensilhouetten, het HUD-portret, het streeppatroon, de wedstrijd- en bijbaanpictogrammen en de kleine reeksen
+// per scherm. Een glyph die wel een Phosphor-naam heeft, gaat via icons.js; de rest wacht op de Phosphor-pakketmap voor
+// scripts/ui/phosphor_kies.mjs (ADR 0041). Elke regel noemt wat er staat; een nieuw bestand met een eigen <svg> telt wel mee.
+export const SVG_EIGEN_VORM = [
+  [/^game\/js\/garageui\.js$/, 'voertuigsilhouetten in de garage (auto, bus, boot, vliegtuig): vormen op 48x48 zonder Phosphor-equivalent'],
+  [/^game\/js\/hud_panel\.js$/, 'HUD-portret met haarpad, het streeppatroon (raster), de wapensilhouetten (48x24), de richtingspijl en het voertuigicoon die per frame hun pad krijgen, en de zoekniveau-ster met eigen vulregels'],
+  [/^game\/js\/(?:missionicons|shopicons|calendar|achievementicons|achievementsui|loopbaanui|visboekui|golficons|farmcards|simhud|hudcards|prompts|regelwidget|pigeonmode)\.js$/, 'eigen pictogrammenreeks (missiesoorten, winkelsoorten, kalenderdagen, prestatiesoorten, loopbanen, vissoorten, golfslagen, veldstanden, regelwidgets, duivenmodus): per glyph zonder Phosphor-equivalent in de gebundelde set, de rest wacht op de pakketmap'],
+];
+const svgGeometrie = (f) => SVG_GEOMETRIE.some(([re]) => re.test(f)) || SVG_EIGEN_VORM.some(([re]) => re.test(f));
 
 export function bewustReden(f) {
   if (BEWUST[f]) return BEWUST[f];
@@ -271,13 +280,20 @@ export function telBestand(f, src) {
     let glas = 0;
     if (/--gron-green/.test(k)) glas++;
     // een echte blur of saturatie achter het paneel; `backdrop-filter: none` is juist de zeefdrukvariant
-    if (/backdrop-filter\s*:\s*(?!none)/.test(k)) glas++;
+    if (/backdrop-filter\s*:\s*(?!\s*none)/.test(k)) glas++;
     // een zacht verloop (glans of schaduwvlak); een rasterstip, een streeppatroon (repeating-) en een mask (alleen alfa) zijn geen glas
-    if (/(?:radial|linear|conic)-gradient\(/.test(k) && stijl && !/repeating-|mask|--ds-raster|1\.1px/.test(k)) glas++;
+    // ds3-effect: een schermeffect (vignet, uitfaadrand, bliksem) is geen chroom; de regel zegt dat zelf in een commentaar
+    if (/(?:radial|linear|conic)-gradient\(/.test(k) && stijl && !/repeating-|mask|--ds-raster|1\.1px/.test(k) && !/ds3-effect/.test(ruw[i] || '')) glas++;
     // het donkere glas (.gm); .gm-zeef is de zeefdrukvariant daarvan. Een CSS-regel die binnen .gm alleen een token zet
     // (`.gm { --ds-kc-floor: 24px; }`, ds-keycap.css) tekent geen glas: dat is een bereik, geen paneel.
     const alleenToken = css && /\{\s*(?:--[\w-]+\s*:[^;{}]*;\s*)+\}\s*$/.test(k);
-    if (/(?:^|[\s"'`{,.>+~(])\.gm(?![\w-])|class\s*=\s*["'`][^"'`]*\bgm\b|classList\.(?:add|toggle)\(\s*['"]gm['"]/.test(k) && !/gm-zeef/.test(k) && !alleenToken) glas++;
+    // een .gm-regel is glas als hij het donkere vlak tekent (achtergrond, vervaging); een regel die alleen structuur
+    // zet (user-select, focus, marges, lettertype binnen .gm) is een bereik, geen paneel. `gm-stage` is de zoomcontainer.
+    const gmSelector = /(?:^|[\s"'`{,.>+~(])\.gm(?![\w-])/.test(k);
+    const gmTekent = /background(?:-color)?\s*:\s*(?!\s*none)|backdrop-filter\s*:\s*(?!\s*none)/.test(k);
+    const gmMarkup = /class\s*=\s*["'`][^"'`]*\bgm(?![\w-])|classList\.(?:add|toggle)\(\s*['"]gm['"]/.test(k);
+    if (((gmSelector && gmTekent) || gmMarkup) && !/gm-zeef/.test(k) && !alleenToken) glas++;
+    if (/ds3-effect/.test(ruw[i] || '')) glas = 0; // een schermeffect (vignet, camera-effect, uitfaadrand) is geen chroom
     let oud = 0;
     if (/(?<![\w-])ds-(?:kaart|knop|chip|papier|glas|streep)\b/.test(k)) oud++; // een eigenschap (--ds-kaart-rand) is een token, geen oude klasse
     let font = 0;
@@ -285,7 +301,7 @@ export function telBestand(f, src) {
       const v = m[1].trim();
       if (v && !/^var\(/.test(v) && !/^(?:inherit|initial|unset|revert|monospace)\b/.test(v)) font++;
     }
-    for (const m of k.matchAll(/\bfont\s*:\s*[^;}]*?\d+(?:\.\d+)?px[^;}]*?['"]?[A-Za-z][A-Za-z ]+['"]?\s*(?:,|;|\}|$)/gi)) { if (!/var\(/.test(m[0])) font++; }
+    for (const m of k.matchAll(/\bfont\s*:\s*[^;}]*?\d+(?:\.\d+)?px[^;}]*?(?<![\d.])['"]?[A-Za-z][A-Za-z ]+['"]?\s*(?:,|;|\}|$)/gi)) { if (!/var\(/.test(m[0])) font++; }
     let klein = 0;
     if (!/keycap|toetsplaatje|\.key\b|m-kc|\bkbd\b|key-chip|hud-key/i.test(k)) {
       for (const m of k.matchAll(/font-size\s*:\s*([^;}]{1,60})/gi)) {

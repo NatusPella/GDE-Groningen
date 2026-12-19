@@ -50,6 +50,8 @@ function apply(s, key) {
   html.classList.toggle('subc-hoog', s.subtitleContrast === 'hoog');
   for (const size of Object.keys(TEXT_SIZES)) html.classList.toggle('text-' + size, s.textSize === size);
   html.style.setProperty('--text-scale', String(textScale(s.textSize)));
+  html.classList.toggle('middenstip', !!s.middenstip);
+  if (s.middenstip && typeof document !== 'undefined' && !document.getElementById('middenstip')) { const d = document.createElement('div'); d.id = 'middenstip'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); }
   html.classList.toggle('reduce-flash', flitsenUit(s, reducedMotion())); // Minder beweging zet de flitsen ook uit (11-12)
   // 21-11: de dichtheid van het ondertitelvak (--sub-vlak, 0..1; in Hoog altijd vol) en vormen bij kleur (wantedsterren met cijfer)
   html.style.setProperty('--sub-vlak', String(vlakAlpha(s.subtitleVlak, s.subtitleContrast)));

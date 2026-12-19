@@ -45,8 +45,8 @@ let msg = '';
 let sel = null;
 let lastW = null;
 let st = { pending: null }; // cheat waiting for its confirming press (#161)
-const TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7"/></svg>';
-const TROPHY_OFF = TROPHY.replace('</svg>', '<path d="M4 4l16 16"/></svg>');
+const TROPHY = icoon('prestaties');
+const TROPHY_OFF = TROPHY.replace('</svg>', '<path d="M40 40L216 216" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>');
 
 function hintOf(c) {
   if (c.hint) return c.hint;

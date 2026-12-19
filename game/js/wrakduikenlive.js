@@ -17,7 +17,7 @@ function speelDuikScene(plek) {
   if (typeof document === 'undefined' || !document.body) return;
   const el = document.createElement('div');
   el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:80;opacity:0;background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--ds-c-licht-groen) 35%, transparent), color-mix(in srgb, var(--ds-c-glas) 88%, transparent) 70%)';
+  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:80;opacity:0;background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--ds-c-licht-groen) 35%, transparent), color-mix(in srgb, var(--ds-c-glas) 88%, transparent) 70%) /* ds3-effect: vignet of rand die uitfaadt */';
   const txt = document.createElement('div');
   txt.textContent = `Je duikt naar ${plek.wrak.naam}…`;
   txt.style.cssText = 'position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:800 24px var(--ds-font-zeef-kop);letter-spacing:1px;color:var(--ds-c-ink-inkt);background:var(--ds-c-ink-papier);padding:6px 18px;border:var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt);border-radius:8px;box-shadow:var(--ds-schaduw-hard);white-space:nowrap';

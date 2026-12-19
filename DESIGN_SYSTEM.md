@@ -342,13 +342,13 @@ The wording, the players list (hold Tab), passive mode, Meedoen?, host handover 
 
 ## The design system: summer screen print (decided 20 November, ADR 0040)
 
-> **Status.** This chapter is the target and the vocabulary. The owner chose it in three question rounds on 20 November; the work is the epic of ADR 0040 (#991 and on; [ADR 0040](.specs-fire/standards/adr/0040-zomerse-zeefdruk-als-designsysteem.md)). The tokens and components exist (`ds-tokens.css`, `ds-components.css`, `ds-galerij.html`); screens move over one by one, and what still uses glass or the older paper components is listed in [docs/DESIGN-SCHULD.md](docs/DESIGN-SCHULD.md). Until a screen has moved, the chapters on glass chrome, menus and components below describe what its code does. When one of them disagrees with this chapter about the *target*, this chapter wins. The hex values are provisional until the owner has approved the HUD in the game.
+> **Status.** This chapter is the target and the vocabulary. The owner chose it in three question rounds on 20 November; the work is the epic of ADR 0040 (#991 and on; [ADR 0040](.specs-fire/standards/adr/0040-zomerse-zeefdruk-als-designsysteem.md)). The tokens and components exist (`ds-tokens.css`, `ds-components.css`, `ds-galerij.html`); screens move over one by one, and what still uses glass or the older paper components is listed in [docs/DESIGN-SCHULD.md](docs/DESIGN-SCHULD.md). Until a screen has moved, the chapters on glass chrome, menus and components below describe what its code does. When one of them disagrees with this chapter about the *target*, this chapter wins. The hex values are fixed (HUD trial judged on the tokens and the tests, 19 December; the owner trusts the coordinator's analysis).
 
 **One material everywhere: a summer screen print.** HUD, menus, phone, map, load screens and big moments all read as one hand-pulled poster: cream paper, hard ink, a hard offset shadow instead of a glow, misregistration as the signature, a halftone for empty or unavailable. Dark glass and the paper receipt are retired as surfaces as screens move over; the mechanism (`ds-tokens.css`, `ds-components.css`, `ds-galerij.html`) carries the screen-print values.
 
 ### Inks (the whole palette)
 
-| Ink | Provisional hex | Role | Never |
+| Ink | Hex | Role | Never |
 |---|---|---|---|
 | `papier` | `#f3ead3` | every surface, also behind HUD numbers as a plate | flat white |
 | `inkt` | `#1d1b17` | text, outlines, hard shadows | pure black |
@@ -439,18 +439,18 @@ They live in `game/js/ds-tokens.css` and `game/js/ds-components.css`, which `gam
 
 ### Colour roles
 
-One palette (`--ds-c-*`), a handful of roles, two surfaces. A component reads the role (`--ds-tx`, `--ds-probleem-vlak`, ...), never a palette colour, so it works on paper and on glass (`.ds-papier`, `.ds-glas`; paper is the default).
+One palette (`--ds-c-*`), a handful of roles, one surface (the screen print on paper). A component reads the role (`--ds-tx`, `--ds-probleem-vlak`, ...), never a palette colour.
 
-| Role | Means | On paper | On glass | Never |
-|---|---|---|---|---|
-| `ink` (`--ds-tx`) | text, edges | `#1d1b17` | cream `#f0ede4` | flat black |
-| `paper` (`--ds-bg`, `--ds-bg-2`) | card and quiet fill | `#f5efe0`, `#ebe2cb` | `#17301f`, `#1f3a28` | white card on paper |
-| `primair` (kentekengeel) | the one thing you can do now: primary button, "Kan nu" chip | `#f9c80e` with an ink edge | same yellow | a status, a link or an icon on paper (1,4:1 against the paper; the edge carries it) |
-| `bord` (bordgroen) | navigation, card header band, selection edge | `#0e6b3c` on white text | `#3fc97a` on `#0c140e` | a button fill (that is yellow) |
-| `probleem` | something is wrong, with numbers | `#fbe1dc` fill, `#8c1d18` text, `#b3261e` edge | `#3a1816` fill, `#f5b5ad` text, `#d93f3f` edge | decoration; a second red |
-| `selectie` | neutral selection or focus of a choice | bordgroen edge on `#dcebdd` | `#3fc97a` edge on `#1d3a23` | the only cue (add the check mark) |
-| `succes` | done, right, earned | `#14582f` on `#dcefdc` | `#3fc97a` | without a check or a word |
-| `waarschuwing` | be careful, time running out | `#7a4a00` on `#fdebc8` | `#ffbe46` on `#3a2a0c` | without an icon and a word |
+| Role | Means | On paper | Never |
+|---|---|---|---|
+| `ink` (`--ds-tx`) | text, edges | `#1d1b17` | flat black |
+| `paper` (`--ds-bg`, `--ds-bg-2`) | card and quiet fill | `#f5efe0`, `#ebe2cb` | white card on paper |
+| `primair` (kentekengeel) | the one thing you can do now: primary button, "Kan nu" chip | `#f9c80e` with an ink edge | a status, a link or an icon on paper (1,4:1 against the paper; the edge carries it) |
+| `bord` (bordgroen) | navigation, card header band, selection edge | `#0e6b3c` on white text | a button fill (that is yellow) |
+| `probleem` | something is wrong, with numbers | `#fbe1dc` fill, `#8c1d18` text, `#b3261e` edge | decoration; a second red |
+| `selectie` | neutral selection or focus of a choice | bordgroen edge on `#dcebdd` | the only cue (add the check mark) |
+| `succes` | done, right, earned | `#14582f` on `#dcefdc` | without a check or a word |
+| `waarschuwing` | be careful, time running out | `#7a4a00` on `#fdebc8` | without an icon and a word |
 
 Rules that come with it:
 
@@ -488,26 +488,6 @@ Every pair the components draw, computed from the tokens by `scripts/ds_tokens_t
 | papier | `--ds-selectie` on `--ds-bg` | `--ds-c-bord` | `--ds-c-papier` | 3 | 5.74 |
 | papier | `--ds-probleem` on `--ds-bg` | `--ds-c-rood` | `--ds-c-papier` | 3 | 5.70 |
 | papier | `--ds-waarschuwing` on `--ds-bg` | `--ds-c-amber` | `--ds-c-papier` | 3 | 4.52 |
-| glas | `--ds-tx` on `--ds-bg` | `--ds-c-creme` | `--ds-c-glas-2` | 4.5 | 12.13 |
-| glas | `--ds-tx` on `--ds-bg-2` | `--ds-c-creme` | `--ds-c-glas-3` | 4.5 | 10.59 |
-| glas | `--ds-tx-zacht` on `--ds-bg` | `--ds-c-creme-zacht` | `--ds-c-glas-2` | 4.5 | 7.06 |
-| glas | `--ds-tx-zacht` on `--ds-bg-2` | `--ds-c-creme-zacht` | `--ds-c-glas-3` | 4.5 | 6.16 |
-| glas | `--ds-probleem-tx` on `--ds-probleem-vlak` | `--ds-c-rood-glas-tx` | `--ds-c-rood-glas-vlak` | 4.5 | 9.15 |
-| glas | `--ds-probleem-tx` on `--ds-bg` | `--ds-c-rood-glas-tx` | `--ds-c-glas-2` | 4.5 | 8.18 |
-| glas | `--ds-succes-tx` on `--ds-succes-vlak` | `--ds-c-licht-groen` | `--ds-c-sel-glas-vlak` | 4.5 | 5.86 |
-| glas | `--ds-succes-tx` on `--ds-bg` | `--ds-c-licht-groen` | `--ds-c-glas-2` | 4.5 | 6.66 |
-| glas | `--ds-waarschuwing-tx` on `--ds-waarschuwing-vlak` | `--ds-c-amber-glas-tx` | `--ds-c-amber-glas-vlak` | 4.5 | 8.38 |
-| glas | `--ds-selectie-tx` on `--ds-selectie-vlak` | `--ds-c-creme` | `--ds-c-sel-glas-vlak` | 4.5 | 10.67 |
-| glas | `--ds-primair-tx` on `--ds-primair` | `--ds-c-inkt` | `--ds-c-geel` | 4.5 | 10.89 |
-| glas | `--ds-primair-tx` on `--ds-primair-hover` | `--ds-c-inkt` | `--ds-c-geel-hover` | 4.5 | 12.21 |
-| glas | `--ds-primair-tx` on `--ds-primair-druk` | `--ds-c-inkt` | `--ds-c-geel-druk` | 4.5 | 8.50 |
-| glas | `--ds-kop-tx` on `--ds-kop-bg` | `--ds-c-licht-groen` | `--ds-c-glas` | 4.5 | 8.78 |
-| glas | `--ds-tab-actief-tx` on `--ds-tab-actief-bg` | `--ds-c-glas` | `--ds-c-creme` | 4.5 | 15.99 |
-| glas | `--ds-rand` on `--ds-bg` | `--ds-c-creme-zacht` | `--ds-c-glas-2` | 3 | 7.06 |
-| glas | `--ds-selectie` on `--ds-bg` | `--ds-c-licht-groen` | `--ds-c-glas-2` | 3 | 6.66 |
-| glas | `--ds-probleem` on `--ds-bg` | `--ds-c-rood-glas` | `--ds-c-glas-2` | 3 | 3.20 |
-| glas | `--ds-waarschuwing` on `--ds-bg` | `--ds-c-amber-glas-tx` | `--ds-c-glas-2` | 3 | 8.59 |
-| glas | `--ds-primair-rand` on `--ds-bg` | `--ds-c-geel` | `--ds-c-glas-2` | 3 | 8.99 |
 <!-- ds-contrast:end -->
 
 ### Type, space, shape, elevation, stroke
@@ -537,7 +517,7 @@ Elevation is only a soft shadow: `--ds-schaduw-laag` (a pressed or flat element)
 Classes in `ds-components.css` (block, `__part`, `--modifier`). The list below is checked against the CSS and against the gallery (`scripts/ds_tokens_test.mjs`).
 
 <!-- ds-componenten:start -->
-Since the UX audit of 23 November there is one component set, the screen print (`.ds-z-*`). The older set (`.ds-kaart`, `.ds-knop`, `.ds-chip`, `.ds-streep`, and `.ds-papier`/`.ds-glas` as components) is gone; paper and glass remain only as token scopes in `ds-tokens.css`.
+Since the UX audit of 23 November there is one component set, the screen print (`.ds-z-*`). The older set is gone, including the paper and glass token scopes (#1006).
 
 | Class | What | Parts | Modifiers and states |
 |---|---|---|---|
@@ -732,7 +712,7 @@ The time for a text is `2 s + characters / 15`, limited to 4 to 10 s and then ro
 7. **Consequence before the choice.** A screen that asks for a decision shows the numbers first (cost, gain, time, payback, risk) in a chip row or a `.ds-z-bon`.
 8. **More than one card shape per screen type.** Offers are cards with chips and a time streep, shops are receipts, careers are a ladder, characters are a character card, long lists are `.ds-z-rij` rows. The same card is not repeated on every screen.
 9. **Motion** at most 250 ms, ease-out, off when reduced; a screen opening may fade in once (`.ds-kaart--in`), nothing loops.
-10. **Two surfaces only.** Paper for shop, offers, missions, careers and anything you read and decide; glass for the pause rail, the map layer and the HUD. Do not put a glass card on paper or the reverse without the scope class.
+10. **One surface.** The screen print on paper for everything you read and decide, in the HUD, the pause rail and the map layer too as the older glass is converted (#1064).
 11. **Checks.** `scripts/release/design_rules.mjs` (`checkDsLine`, `checkDsFiles`) enforces rules 1, 2 and 9 on the two files and the contrast, motion and focus checks in `scripts/ds_tokens_test.mjs`; the rest is review and the checklist below.
 
 Extra checklist items for a screen (on top of "New UI checklist"): [ ] roles only, no palette colour; [ ] one yellow primary; [ ] hero or its reason named; [ ] empty and locked states drawn in the gallery; [ ] every status has an icon and a word; [ ] tab, shift-tab and a controller reach everything with one visible ring; [ ] seen with "Minder beweging" on; [ ] Samen spelen: the six questions. Every new screen passes `node scripts/ds3_dekking_test.mjs` (a ratchet on hard colours, dark glass, old classes, loose fonts and text under 13 px) and `rules_audit` blocks new ones in a diff; a deliberate exception carries a `ds3-uitzondering` comment with its reason (see docs/DESIGN-AUDIT-UI-21-11.md).

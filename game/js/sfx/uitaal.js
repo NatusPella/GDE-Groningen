@@ -55,6 +55,7 @@ export function toastGeluid(m) {
   if (/^Verzamelen/i.test(kicker)) return 'ui_verzameld';
   if (kind === 'politie' || kind === 'gevaar') return 'ui_gevaar';
   if (kind === 'tip' || kind === 'missie' || kind === 'reis') return 'ui_toast';
+  if (kicker && kind !== 'prestatie') return 'ui_notify_pop'; // #1651: een gewone melding met een kopje springt open met een zacht plopje
   return null;
 }
 

@@ -6,6 +6,7 @@
 // vijf outfits, en de sets die compleet zijn.
 import { SLOTS, SLOT_IDS, SPORT_IDS, PROFILES, RARITY, SETS, LOOKS, setsFor, parsePiece, pieceLabel, pieceSlot, colorHex, colorName } from './clothingdata.js';
 import { soundForSlot } from './clothingsfx.js';
+import { vermommingTekst } from './kledingkeuze.js'; // #1639: de outfitlijst zegt welke outfit een vermomming is
 import { disguiseStars, pieceDisguises, DISGUISE_TEXT } from './disguise.js'; // golf4-g2: alleen een ander bovenstuk of een hele set haalt een ster weg
 import {
   ownsPiece, ownedPieces, givePiece, effectiveWorn, wornPieces, wearPiece, takeOffSlot, takeOffBlock, wearSet, setPriceFor, missingOf, setBonus,
@@ -149,6 +150,8 @@ export function outfitMessageFor(naam, missing = []) {
   return outfitMessage(naam, missing.length, first ? `${lower(pieceLabel(first))}${rest > 0 ? ` en ${rest} ander${rest > 1 ? 'e' : ''}` : ''}` : '');
 }
 
+const vermomSuffix = (sterren) => { const t = vermommingTekst(sterren); return t ? ` · ${t}` : ''; };
+
 export function wardrobeSections(ctx) {
   const ch = ctx.ch;
   const sections = [];
@@ -159,7 +162,7 @@ export function wardrobeSections(ctx) {
     sections.push({
       title: 'Outfits', keys: true, note: 'Eén druk en je staat er anders bij, ook onderweg met {6}. Bewaar de nieuwe met "Bewaar" hieronder',
       items: presets.map((p, i) => (p ? {
-        id: 'cp-' + i, icon: 'kl_outfit', label: p.name, desc: Object.values(p.worn).map((x) => (parsePiece(x) || { item: { label: '' } }).item.label).filter(Boolean).join(', '),
+        id: 'cp-' + i, icon: 'kl_outfit', label: p.name, desc: Object.values(p.worn).map((x) => (parsePiece(x) || { item: { label: '' } }).item.label).filter(Boolean).join(', ') + vermomSuffix(disguiseStars(worn, p.worn, { ch, stealth: setBonus(ch).stealth })),
         price: 0, keepFocus: true, verb: 'Aantrekken',
         tag: presetIsWorn(ch, i) ? 'Aan' : '',
         preview: ctx.previewOf({ ...p.worn }),

@@ -9,6 +9,7 @@ import { FLAGS } from './devflags.js';
 import { RAGE_CHOICES } from './roadragerules.js';
 import { SUBTITLE_CONTRASTS, TEXT_SIZES, SHAKE_STANDEN, SUBTITLE_VLAKKEN } from './a11ylogic.js';
 import { TAP_MODES } from './holdlatch.js';
+import { normalizeMuisBinds } from './muisbinds.js';
 import { HUD_MARGE_KEUZES } from './hudlook.js';
 import { TOUCH_GROOTTE_KEUZES, TOUCH_DOORZICHT_KEUZES } from './touchlogic.js';
 import { cleanHelpSetting } from './assist.js';
@@ -164,6 +165,7 @@ const BASE_DEFAULTS = {
   // controls (controls.js): rebound keyboard keys and controller buttons,
   // only the changed ones; the rest of the controller and accessibility
   keyBinds: {},
+  muisBinds: {}, // #1656: muisknoppen en toetsen voor schieten, achterom kijken en richten (muisbinds.js); alleen wat afwijkt
   padBinds: {},
   padLayout: 'auto',
   padLookSensitivity: 1,
@@ -186,8 +188,11 @@ const BASE_DEFAULTS = {
   // ondertitels op wit-op-zwart met een zwaardere letter ('normaal' | 'hoog'), kaart- en meldingstekst ('normaal' | 'groot' | 'extragroot') en geen schermflitsen (a11y.js)
   subtitleContrast: 'normaal',
   textSize: 'normaal',
+  hudAutoBreed: true, // #1617: een ultrabreed scherm schuift de HUD vanzelf van de rand (hudlook.js ultrabreedExtra)
   hudMarge: 'normaal', // #1617: de HUD van de schermrand af ('normaal' | 'ruim' | 'extra'), voor overscan en ultrabrede schermen
   reduceFlash: false,
+  cameraDeinen: true, // #1656: de camera helt en zwaait mee met snelheid en bochten (a11ylogic.js cameraSway); uit laat het schudden met rust
+  middenstip: false, // #1656: een vaste stip in het midden van het beeld als houvast tegen bewegingsziekte (a11y.js)
   // 21-11, toegankelijkheid; alles lokaal per speler en nooit over het net (Samen spelen). Een oud bestand zonder deze sleutels valt op de
   // standaard terug, dus een versiesprong in savemigrate.js is niet nodig (settings_toegankelijk_test.mjs).
   // schermschudden: 'aan', 'minder' of 'uit' (a11ylogic.js SHAKE_STANDEN); Beweging beperken zet het ook uit
@@ -242,7 +247,7 @@ const DEFAULTS = { ...BASE_DEFAULTS, ...deckDefaults(isSteamDeck()) };
 // `multiplayerConsentRemembered` niet: na een herstel vroeg het spel opnieuw om toestemming
 // terwijl het antwoord bewaard bleef, en je kleur sprong terug (#985 punt 6).
 // #1169: de moeilijkheid hoort bij de save, niet bij de voorkeuren van het apparaat: herstellen zet hem niet terug.
-const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'multiplayerConsentRemembered']);
+const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'muisBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'multiplayerConsentRemembered']);
 const SHIFT_CHOICES = ['auto', 'manual', 'clutch'];
 const ONLINE_FIGUREN = ['', 'tammo', 'anita', 'own']; // G48, zelfde lijst als multiplayerfigure.js FIGURES (plus '')
 // eigen sleutels, geen in-operator: "toString" of "constructor" uit een met de hand bewerkt bestand is geen keuze (review 22-11)
@@ -286,6 +291,7 @@ function load() {
     // een bestand van vóór de drukte-instelling: de drukte van de stand waar de rest bij hoort, zodat Laag Laag blijft (qualityladder.js)
     out.worldDensity = hasKey(DENSITIES, raw.worldDensity) ? raw.worldDensity : (stored ? legacyDensity(out) : DEFAULTS.worldDensity);
     out.keyBinds = normalizeKeyBinds(out.keyBinds);
+    out.muisBinds = normalizeMuisBinds(out.muisBinds, out.keyBinds);
     out.padBinds = normalizePadBinds(out.padBinds);
     if (!SUBTITLE_CONTRASTS.includes(out.subtitleContrast)) out.subtitleContrast = DEFAULTS.subtitleContrast;
     if (!HUD_MARGE_KEUZES.includes(out.hudMarge)) out.hudMarge = DEFAULTS.hudMarge;

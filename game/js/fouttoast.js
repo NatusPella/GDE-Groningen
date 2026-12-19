@@ -4,6 +4,7 @@ import { icoon } from './icons.js';
 import { errorReport } from './errorlog.js';
 import { DEV } from './devflags.js';
 import { writeClipboardText } from './clipwrite.js';
+import { foutZin } from './foutvertaling.js';
 
 let errorShown = false;
 
@@ -12,7 +13,8 @@ export function frameErrorModel(err) {
   const raw = err && err.message ? String(err.message) : err == null || err === '' ? 'Onbekende fout' : String(err);
   return {
     titel: 'Er ging iets mis',
-    tekst: 'Het spel loopt door. Kopieer het foutrapport en meld het via ‘Fout of idee?’ in het pauzemenu.',
+    // #1617: een bekende fout noemt zijn oorzaak en de vervolgstap (foutvertaling.js); een onbekende houdt de standaardtekst
+    tekst: foutZin(err) || 'Het spel loopt door. Kopieer het foutrapport en meld het via ‘Fout of idee?’ in het pauzemenu.',
     details: raw.slice(0, 400),
   };
 }

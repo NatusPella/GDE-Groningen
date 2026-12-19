@@ -42,6 +42,11 @@ const NONE = { crowd: 0, room: 0.25, machine: 0, musicHz: OUTDOOR_MUSIC_HZ };
 // de ambience-id van een soort pand ('winkel', 'horeca', ... of null)
 export const ambienceOf = (kind) => (KINDS[kind] ? KINDS[kind].ambience : null);
 
+// #1651: de vloer onder je voeten in een pand, voor de opnamegroepen step_tile, step_parquet en step_carpet (sfxmap.js): tegels in winkel, horeca,
+// stationshal en garage, tapijt op kantoor en in de bibliotheek, parket in een woning en een kerk. Onbekend of buiten: null (de gewone binnenstap).
+export const VLOER_PER_TOON = { winkel: 'tile', horeca: 'tile', station: 'tile', garage: 'tile', kantoor: 'carpet', bibliotheek: 'carpet', woning: 'parquet', kerk: 'parquet' };
+export const vloerVan = (kind) => VLOER_PER_TOON[ambienceOf(kind)] || null;
+
 // de niveaus van een pand: { crowd, room, machine, musicHz }; een onbekende soort of buiten krijgt de neutrale kamertoon
 export function roomTone(kind, sub = null) {
   const base = ROOM_TONES[ambienceOf(kind)];
