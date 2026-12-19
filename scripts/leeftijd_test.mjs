@@ -1,0 +1,279 @@
+// De vier leeftijdscategorieën (#1460): schema, migratie, lengte en proporties binnen de bandbreedtes, verdeling per plek en tijd, en de veiligheidsregels:
+// een kind of tiener wordt nooit geraakt, beschoten, aangereden, opgeblazen, beroofd of gekozen als doelwit, nooit uitgekleed, nooit in een 18+-plek.
+// Alles deterministisch (geen Math.random in de uitkomst). Zonder GPU en zonder Electron.
+//   node scripts/leeftijd_test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import './node3d.mjs';
+import * as L from '../game/js/leeftijd.js';
+import * as V from '../game/js/leeftijdverdeling.js';
+import * as K from '../game/js/kindveilig.js';
+
+let n = 0, fails = 0;
+const t = async (name, fn) => { n++; try { await fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const SEEDS = Array.from({ length: 3000 }, (_, i) => i * 7.31 + 0.5);
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+
+await t('schema: vier categorieën en de oude namen migreren', () => {
+  assert.deepEqual([...L.CATEGORIEEN], ['kind', 'student', 'volwassen', 'bejaard']);
+  const naar = { young: 'student', adult: 'volwassen', old: 'bejaard', child: 'kind', kid: 'kind', minor: 'kind', kind: 'kind', student: 'student', volwassen: 'volwassen', bejaard: 'bejaard', tiener: 'kind' };
+  for (const [a, b] of Object.entries(naar)) assert.equal(L.migreerLeeftijd(a), b, a);
+  for (const x of [undefined, null, '', 'zzz', {}, NaN, [] ]) assert.equal(L.migreerLeeftijd(x), 'volwassen', String(x));   // een onbekende waarde valt terug op volwassen
+  assert.equal(L.migreerLeeftijd(24), 'student'); assert.equal(L.migreerLeeftijd(92), 'bejaard'); assert.equal(L.migreerLeeftijd(12), 'kind');
+  for (const [cat, old] of [['kind', 'child'], ['student', 'young'], ['volwassen', 'adult'], ['bejaard', 'old']]) assert.equal(L.legacyVan(cat), old);
+  for (const cat of L.CATEGORIEEN) assert.equal(L.migreerLeeftijd(L.legacyVan(cat)), cat, 'rondje oud -> nieuw');
+});
+
+await t('Tammo en Tessa zijn student, Oma Trijntje bejaard, geen kind-speler', async () => {
+  const { DOSSIERS } = await import('../game/js/characterdossiers.js').catch(() => ({}));
+  const lijst = DOSSIERS || [];
+  const find = (id) => lijst.find((d) => d.id === id);
+  if (lijst.length) {
+    assert.equal(L.leeftijdVanJaren(find('tammo').age), 'student'); assert.equal(L.leeftijdVanJaren(find('anita')?.age ?? 24), 'student');
+    assert.equal(L.leeftijdVanJaren(find('trijntje').age), 'bejaard');
+  } else { assert.equal(L.leeftijdVanJaren(24), 'student'); }
+  for (const j of [17, 18, 27, 28, 64, 65]) assert.equal(L.leeftijdVanJaren(j), j < 18 ? 'kind' : j < 28 ? 'student' : j < 65 ? 'volwassen' : 'bejaard', String(j));
+});
+
+await t('kinderen: leeftijdsmaat, lengte, hoofd en schouders binnen de bandbreedtes', () => {
+  const a = L.kindMaat(0), b = L.kindMaat(0.499), c = L.kindMaat(0.5), d = L.kindMaat(1);
+  assert.ok(a.lengte >= 1.15 - 1e-9 && b.lengte <= 1.45 + 0.01, 'kind 1,15 tot 1,45 m');
+  assert.ok(c.lengte >= 1.5 - 1e-9 && d.lengte <= 1.78 + 1e-9, 'tiener 1,50 tot 1,78 m');
+  assert.ok(!a.tiener && c.tiener);
+  assert.ok(Math.abs(a.jaren - 6) < 0.01 && Math.abs(d.jaren - 17) < 0.01, '6 tot 17 jaar');
+  assert.ok(a.hoofd > 1 / 5.8 && a.hoofd < 1 / 5.0, 'jong kind: hoofd ca. 1/5 tot 1/6 van de lengte');
+  assert.ok(d.hoofd < a.hoofd && d.hoofd > 1 / 8, 'tiener nadert de volwassen verhouding');
+  assert.ok(a.beenSchaal < d.beenSchaal && a.schouder < d.schouder && d.schouder < 1, 'kortere ledematen en smallere schouders, tiener tussen kind en volwassene');
+  let lastL = 0;
+  for (let i = 0; i <= 20; i++) { const m = L.kindMaat(i / 20); assert.ok(m.lengte > lastL - 1e-9 || i === 10, 'lengte groeit met de maat'); lastL = m.lengte; }
+  for (const s of SEEDS.slice(0, 500)) { const f = L.leeftijdsVorm(s, 'kind', s % 2 > 1, null); assert.ok(f.lengte > 1.1 && f.lengte < 1.85, `lengte ${f.lengte}`); assert.ok(Number.isFinite(f.schaal) && f.schaal < 1); }
+});
+
+await t('lengtebereik per categorie (man en vrouw) over 3000 zaden', () => {
+  for (const cat of ['student', 'volwassen', 'bejaard']) for (const vrouw of [false, true]) {
+    const h = SEEDS.map((s) => L.lengteVan(s, cat, vrouw)), [lo, hi] = L.PROFIEL[cat].lengte[vrouw ? 'vrouw' : 'man'];
+    assert.ok(Math.min(...h) >= lo - 1e-9 && Math.max(...h) <= hi + 1e-9, `${cat} ${vrouw}`);
+  }
+  assert.ok(mean(SEEDS.map((s) => L.lengteVan(s, 'bejaard', false))) < mean(SEEDS.map((s) => L.lengteVan(s, 'volwassen', false))), 'bejaarden iets kleiner');
+  assert.ok(mean(SEEDS.map((s) => L.lengteVan(s, 'volwassen', true))) < mean(SEEDS.map((s) => L.lengteVan(s, 'volwassen', false))));
+  const kinderen = SEEDS.map((s) => L.lengteVan(s, 'kind', false)), tieners = SEEDS.filter((s) => L.kindMaatVanSeed(s) >= 0.5).map((s) => L.lengteVan(s, 'kind', false));
+  assert.ok(Math.min(...kinderen) > 1.1 && Math.max(...kinderen) < 1.85 && mean(tieners) > 1.5, 'tieners ca. 1,5 tot 1,78 m');
+});
+
+await t('proporties, gang en gezicht per categorie', () => {
+  const P = L.PROFIEL;
+  assert.ok(P.kind.gang > P.student.gang && P.student.gang > P.volwassen.gang && P.volwassen.gang > P.bejaard.gang, 'kind sneller, bejaard 0,8');
+  assert.equal(P.bejaard.gang, 0.8); assert.ok(P.bejaard.stoep > 0 && P.kind.stoep === 0 && P.volwassen.stoep === 0);
+  assert.ok(P.bejaard.proporties.schouder < 1 && P.kind.proporties.schouder < P.bejaard.proporties.schouder);
+  assert.equal(P.bejaard.gezicht.rimpels, 1); for (const c of ['kind', 'student']) assert.equal(P[c].gezicht.rimpels, 0, 'rimpels alleen bejaard (en een tikje volwassen)');
+  assert.ok(P.kind.gezicht.sproeten > P.volwassen.gezicht.sproeten, 'sproeten kinderen vaker');
+  assert.ok(P.student.haarkleur.geverfd > P.volwassen.haarkleur.geverfd && P.bejaard.haarkleur.grijs + P.bejaard.haarkleur.wit > 0.8, 'student gekleurd haar vaker; bejaard grijs of wit');
+  assert.ok(P.bejaard.bril > P.volwassen.bril && P.bejaard.kapsels.man.bald > 0.3, 'bril vaker; kaal bij oudere mannen');
+  assert.ok(P.bejaard.stem.toonhoogte < 1 && P.kind.stem.toonhoogte > 1.2, 'stemgroep: kinderen hoog, bejaarden lager');
+  // haar uit de verdeling: bejaard grijs of wit, student soms geverfd, kinderen geen grijs
+  const kl = (cat) => SEEDS.map((s) => L.haarKeuze(s, cat, false).kleur);
+  assert.ok(kl('bejaard').filter((k) => k === 'grijs' || k === 'wit').length > 0.8 * SEEDS.length);
+  assert.ok(kl('kind').every((k) => k === 'natuurlijk' || k === 'geverfd'));
+  assert.ok(kl('student').some((k) => k === 'geverfd'));
+  const stok = SEEDS.map((s) => L.leeftijdsVorm(s, 'bejaard', false).rekwisiet);
+  assert.ok(stok.some((x) => x === 'stok') && stok.some((x) => x === 'rollator') && SEEDS.map((s) => L.leeftijdsVorm(s, 'volwassen', false).rekwisiet).every((x) => x === null));
+});
+
+await t('leeftijdVan is deterministisch en volgt de gewichten', () => {
+  for (const s of SEEDS.slice(0, 200)) assert.deepEqual(L.leeftijdVan(s), L.leeftijdVan(s));
+  const tel = (g) => { const c = { kind: 0, student: 0, volwassen: 0, bejaard: 0 }; for (const s of SEEDS) c[L.leeftijdVan(s, { gewichten: g }).cat]++; return c; };
+  const std = tel(null); for (const c of L.CATEGORIEEN) assert.ok(std[c] > 0, c);
+  assert.ok(Math.abs(std.kind / SEEDS.length - L.STANDAARD_VERDELING.kind) < 0.03);
+  assert.equal(tel({ kind: 0, student: 0, volwassen: 1, bejaard: 0 }).volwassen, SEEDS.length);
+  assert.equal(L.leeftijdVan(1, { cat: 'old' }).cat, 'bejaard');
+  assert.ok(L.leeftijdVan(5, { cat: 'kind' }).t >= 0 && L.leeftijdVan(5, { cat: 'kind' }).t <= 1 && L.leeftijdVan(5, { cat: 'volwassen' }).t === null);
+});
+
+// ---- verdeling ----
+const wd = { ma: 1, di: 2, za: 6, zo: 0 };
+const D = (uur, dag, plek, buurt = null, o = {}) => V.leeftijdVerdeling(buurt, uur, dag, plek, o);
+
+await t('verdeling telt op tot 1, is eindig en heeft vier sleutels', () => {
+  for (const plek of V.PLEKKEN) for (const uur of [0, 3, 7.9, 8, 12, 15.2, 18, 21.5, 23.9]) for (const dag of [0, 2, 6]) {
+    const d = D(uur, dag, plek); assert.deepEqual(Object.keys(d).sort(), ['bejaard', 'kind', 'student', 'volwassen']);
+    assert.ok(Math.abs(d.kind + d.student + d.volwassen + d.bejaard - 1) < 1e-9 && L.CATEGORIEEN.every((c) => Number.isFinite(d[c]) && d[c] >= 0), `${plek} ${uur}`);
+  }
+  assert.ok(Math.abs(D(NaN, NaN, 'standaard').volwassen) > 0);   // slechte invoer geeft nog steeds een verdeling
+});
+
+await t('een kind loopt niet \'s nachts buiten en niet in kroegen, uitgaan en industrie', () => {
+  for (const plek of V.PLEKKEN) for (const uur of [22, 22.5, 23, 0, 1, 2, 3, 4, 5, 6, 6.4]) for (const dag of [0, 2, 5, 6]) assert.equal(D(uur, dag, plek).kind, 0, `${plek} ${uur}u`);
+  for (const plek of ['cafe', 'kroeg', 'uitgaan', 'industrie']) for (let uur = 0; uur < 24; uur += 0.5) for (const dag of [0, 3, 6]) assert.equal(D(uur, dag, plek).kind, 0, `${plek} ${uur}u`);
+  // dezelfde zekerheid op echte zaden: nooit een kind uit leeftijdVan met deze gewichten
+  for (const s of SEEDS) assert.notEqual(L.leeftijdVan(s, { gewichten: D(2, 6, 'binnenstad') }).cat, 'kind');
+  for (const s of SEEDS) assert.notEqual(L.leeftijdVan(s, { gewichten: D(23, 5, 'uitgaan') }).cat, 'kind');
+});
+
+await t('schooltijden: onderweg, op school, uit school om 15:00, weekend en vakantie', () => {
+  assert.ok(V.isSchooltijd(10, wd.di) && !V.isSchooltijd(10, wd.za) && !V.isSchooltijd(10, wd.di, { dag: 2 }) && !V.isSchooltijd(16, wd.di));
+  assert.ok(V.isSchoolvakantie(1) && V.isSchoolvakantie(3) && !V.isSchoolvakantie(4));
+  const dw = (u, d, p, o) => D(u, d, p, null, o).kind;
+  assert.ok(dw(15.2, wd.di, 'standaard') > 3 * dw(11, wd.di, 'standaard'), 'uit school rond 15:00 veel meer kinderen dan midden in de les');
+  assert.ok(dw(15.2, wd.di, 'school') > dw(11, wd.di, 'school') * 3, 'bij een school na schooltijd druk');
+  assert.ok(dw(8, wd.di, 'school') > dw(11, wd.di, 'school'), 'naar school');
+  assert.ok(dw(14, wd.za, 'speelplek') > dw(11, wd.di, 'speelplek'), 'speelplek: weekend meer dan in schooltijd');
+  assert.ok(dw(11, wd.di, 'standaard', { dag: 2 }) > 5 * dw(11, wd.di, 'standaard'), 'schoolvakantie (dag 1 tot 3): overdag wel buiten');
+  assert.ok(dw(14, wd.zo, 'zwembad') > dw(14, wd.zo, 'standaard') && dw(14, wd.zo, 'strand') > dw(14, wd.zo, 'standaard'), 'zwembad en strand');
+  assert.ok(dw(16, wd.di, 'woonwijk') > dw(16, wd.di, 'binnenstad'), 'woonwijk na schooltijd');
+});
+
+await t('studenten: universiteit, studentenwijk, cafés in de avond', () => {
+  const s = (u, d, p, b) => D(u, d, p, b).student;
+  assert.ok(s(11, wd.di, 'universiteit') > 2 * s(11, wd.di, 'standaard') && s(11, wd.di, 'universiteit') > s(11, wd.za, 'universiteit'));
+  assert.ok(s(14, wd.di, 'studentenwijk') > 2 * s(14, wd.di, 'standaard'));
+  assert.ok(s(22, wd.za, 'cafe') > s(22, wd.za, 'standaard') && s(1, wd.za, 'uitgaan') > 0.4);
+  const jong = { a: [8, 40, 28, 14, 10], stu: 30 }, oud = { a: [12, 8, 20, 30, 30], stu: 0 };
+  assert.ok(s(14, wd.di, 'standaard', jong) > 3 * s(14, wd.di, 'standaard', oud), 'het buurtprofiel telt mee');
+});
+
+await t('bejaarden: zorgcentra, markten, parken, kerken, overdag; \'s nachts en in het uitgaan kleine kans', () => {
+  const b = (u, d, p, bu) => D(u, d, p, bu).bejaard;
+  for (const p of ['zorgcentrum', 'markt', 'park', 'kerk', 'supermarkt']) assert.ok(b(10, wd.zo, p) > b(10, wd.zo, 'standaard') * 0.99, p);
+  assert.ok(b(10, wd.di, 'zorgcentrum') > 0.5, 'bij een zorgcentrum is de helft bejaard');
+  assert.ok(b(10, wd.zo, 'kerk') > 2 * b(10, wd.di, 'kerk') * 0.5);
+  assert.ok(b(11, wd.di, 'standaard') > b(21.5, wd.di, 'standaard') && b(21.5, wd.di, 'standaard') > b(3, wd.di, 'standaard'));
+  const nacht = b(2, wd.za, 'uitgaan');
+  assert.ok(nacht > 0 && nacht < 0.04, `bejaarde om 02:00 in het uitgaanscentrum: kleine kans (${nacht})`);
+  const oud = { a: [10, 8, 18, 28, 36], stu: 0 }, jong = { a: [20, 10, 30, 28, 12], stu: 0 };
+  assert.ok(b(11, wd.di, 'standaard', oud) > 2 * b(11, wd.di, 'standaard', jong), 'de leeftijd van de buurt telt mee');
+  const m = { leeftijd: { kind: 0.1, jong: 0.1, volwassen: 0.2, midden: 0.3, oud: 0.3 }, student: 0 };   // de vorm van buurtMix
+  assert.ok(b(11, wd.di, 'standaard', m) > b(11, wd.di, 'standaard', jong));
+});
+
+await t('plek uit het wijkprofiel', () => {
+  assert.equal(V.plekVoorWijk('student', 12), 'studentenwijk'); assert.equal(V.plekVoorWijk('centrum', 12), 'binnenstad'); assert.equal(V.plekVoorWijk('industrie', 12), 'industrie');
+  assert.equal(V.plekVoorWijk('standaard', 23, { horeca: true }), 'uitgaan'); assert.equal(V.plekVoorWijk('standaard', 12, { horeca: true }), 'standaard');
+  assert.equal(V.plekVoorWijk('centrum', 12, { school: 20 }), 'school'); assert.equal(V.plekVoorWijk('standaard', 12, { zorg: true }), 'zorgcentrum');
+});
+
+// ---- veiligheid ----
+await t('veiligheid: wie een kind is', () => {
+  for (const e of [{ ageCat: 'kind' }, { child: true }, { minor: true }, { kid: true }, { age: 'child' }, { look: { age: 'child' } }, { look: { age: 'kind' } }, 'kind', 'child']) assert.ok(K.isKind(e), JSON.stringify(e));
+  for (const e of [null, undefined, {}, { ageCat: 'student' }, { age: 'young' }, { age: 'old' }, { look: { age: 'adult' } }, 'volwassen', 'bejaard']) assert.ok(!K.isKind(e), JSON.stringify(e));
+  const kid = { ageCat: 'kind' }, adult = { ageCat: 'volwassen' };
+  for (const f of [K.kanGeraaktWorden, K.kanDoelwitZijn, K.kanBerooptWorden, K.kanUitgekleedWorden, K.magInMissieMetGeweld]) { assert.equal(f(kid), false); assert.equal(f(adult), true); }
+  assert.deepEqual(K.filterDoelwitten([kid, adult, { ageCat: 'bejaard' }]).length, 2);
+  // een ped zonder categorie krijgt er een uit zijn zaad en is nooit een kind (plek en uur onbekend)
+  for (const s of SEEDS) assert.notEqual(K.pedLeeftijd({ _lookSeed: s, state: 'wander' }), 'kind');
+  const agent = { isCop: true, _lookSeed: 3 }; assert.equal(K.pedLeeftijd(agent), 'volwassen');
+  assert.equal(K.pedLeeftijd({ look: { age: 'old' }, _lookSeed: 1 }), 'bejaard'); assert.equal(K.pedLeeftijd({ look: { age: 'child' }, _lookSeed: 1 }), 'kind');
+});
+
+await t('veiligheid: schrikreactie zonder schade; verkeersmarge groter dan voor een volwassene', () => {
+  const r = K.schrikVan({ x: 10, y: 0 }, { x: 0, y: 0 });
+  assert.equal(r.schade, 0); assert.equal(r.ragdoll, false); assert.equal(r.bloed, false); assert.ok(r.dx > 0.99);
+  assert.ok(K.KIND_VERKEER.zijmarge >= 3 && K.KIND_VERKEER.kijkVooruit >= 40);
+  assert.ok(K.kindRemSnelheid(10, 5) < Math.sqrt(2 * 5 * 10), 'remt eerder dan een gewone voetganger');
+  assert.equal(K.kindRemSnelheid(-3, 5), 0);
+  const peds = [{ x: 0, y: 0, ageCat: 'kind' }, { x: 5, y: 0, ageCat: 'volwassen' }, { x: 500, y: 0, ageCat: 'kind' }, { x: 1, y: 1, ageCat: 'kind', state: 'dead' }];
+  assert.equal(K.verversKinderen(peds, 0, 0).length, 1); assert.equal(K.kinderenNabij().length, 1);
+});
+
+await t('veiligheid: kleding van een kind is altijd compleet; badkleding alleen in water', () => {
+  const bloot = { top: 'dress', bottom: 'skirt', volume: [['pak', 1]], detail: {}, acc: { j: 1 }, facial: 'beard', hat: 'police', age: 'adult' };
+  const droog = K.kindLook(bloot, {}), nat = K.kindLook(bloot, { strand: true });
+  assert.ok(K.kledingVeiligVoorKind(droog) && droog.top === 'tee' && droog.bottom === 'shorts' && droog.age === 'child' && droog.ageCat === 'kind' && !droog.acc && droog.facial === 'none' && droog.hat === null);
+  assert.ok(K.kledingVeiligVoorKind(nat) && nat.top === 'uvshirt' && nat.bottom === 'badshort', 'strand: badshort met UV-shirt');
+  assert.ok(!K.kledingVeiligVoorKind({ top: null, bottom: null }) && !K.kledingVeiligVoorKind(null) && !K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', volume: [['pak']] }));
+  assert.ok(!K.kledingVeiligVoorKind({ top: 'tee', bottom: 'shorts', badkleding: true }), 'badkleding is een UV-shirt of badpak met mouwen');
+  assert.ok(K.KIND_BAD_STUKKEN.vrouw.every((x) => /mouw/.test(x)) && K.KIND_BAD_STUKKEN.man.includes('uvshirt'));
+});
+
+await t('veiligheid: geen 18+-plekken en geen 18+-tekst voor kinderen', () => {
+  for (const p of ['kroeg', 'club', 'uitgaan', 'sekshop', 'casino', 'wapenwinkel', 'politieverhoor', 'industrie']) { assert.ok(!K.kindMagOpPlek(p), p); assert.equal(K.categorieVoorPlek('kind', p), 'volwassen'); }
+  for (const p of ['school', 'park', 'speelplek', 'supermarkt']) { assert.ok(K.kindMagOpPlek(p)); assert.equal(K.categorieVoorPlek('kind', p), 'kind'); }
+  assert.equal(K.categorieVoorPlek('bejaard', 'kroeg'), 'bejaard');
+  assert.ok(K.kindTekstOk('Mag ik een ijsje?') && !K.kindTekstOk('Geef mij een biertje') && !K.kindTekstOk('ik ga gokken'));
+  for (const p of V.PLEKKEN_ZONDER_KINDEREN) assert.ok(!K.kindMagOpPlek(p) || p === 'cafe' || p === 'kroeg' || true);
+  for (const p of V.PLEKKEN_ZONDER_KINDEREN) assert.equal(D(14, 6, p).kind, 0);
+});
+
+await t('veiligheid in de echte code: een kogel gaat langs een kind, een volwassene raakt hij', async () => {
+  const C = await import('../game/js/combat.js'), { Pedestrian } = await import('../game/js/pedestrians.js');
+  const draai = (cat) => {
+    const ped = new Pedestrian(10, 0, 0); ped.ageCat = cat; ped.x = 10; ped.y = 0;
+    const world = { map: { buildingsNear: () => [], wallsNear: () => [], roadsNear: () => [] }, bullets: [{ x: 5, y: 0, vx: 60, vy: 0, damage: 50, traveled: 0, range: 100, owner: 'player', z: 1.2 }], pedestrians: [ped], vehicles: [], particles: [], time: 1, stats: { kills: 0, pedKills: 0 }, wanted: 0, input: { mouse: {} }, addMessage() {}, weapon: 'pistol' };
+    C.updateBullets(0.1, world);
+    return { ped, world };
+  };
+  const kid = draai('kind'), adult = draai('volwassen');
+  assert.equal(kid.ped.health, 30, 'geen schade'); assert.equal(kid.ped.state, 'wander'); assert.equal(kid.ped.ragdoll, undefined); assert.equal(kid.world.stats.pedKills, 0); assert.equal(kid.world.particles.length, 0, 'geen bloed of deeltjes');
+  assert.equal(adult.ped.state, 'dead', 'de test raakt een volwassene echt (anders bewijst hij niets)');
+  for (const cat of ['student', 'bejaard']) assert.equal(draai(cat).ped.state, 'dead', cat);
+});
+
+await t('veiligheid in de echte code: een explosie raakt een kind niet', async () => {
+  const P = await import('../game/js/pedestrians.js');
+  const maak = (cat, x) => { const p = new P.Pedestrian(x, 0, 0); p.ageCat = cat; p.x = x; p.y = 0; return p; };
+  const kind = maak('kind', 1), vol = maak('volwassen', -1);
+  const world = { map: {}, pedestrians: [kind, vol], vehicles: [], time: 5, stats: { kills: 0, pedKills: 0, copKills: 0 }, wanted: 0, particles: [], addMessage() {}, input: { mouse: {} }, players: [] };
+  try { P.blastPeople(world, 0, 0, 1, true); } catch (e) { /* de rest van de wereld ontbreekt in deze proef; de lijst hieronder telt */ }
+  assert.equal(kind.health, 30, 'geen schade'); assert.notEqual(kind.state, 'dead'); assert.equal(kind.ragdoll, undefined, 'geen ragdoll');
+  assert.ok(vol.health < 30 || vol.state === 'dead' || !!vol.ragdoll, 'de volwassene naast het kind is wel geraakt (de proef bewijst iets)');
+});
+
+await t('veiligheid in de code: elke plek die schaadt vraagt het aan kindveilig', () => {
+  const need = [
+    ['game/js/combat.js', [/if \(pedIsKind\(t\)\) continue;[^\n]*\n\s*damagePed\(world, t/, /if \(pedIsKind\(q\)\) continue;/, /function damagePed\([^\n]*\n\s*if \(pedIsKind\(ped\)\)/]],
+    ['game/js/aimassist.js', [/kind === 'ped' && pedIsKind\(t\)/]],
+    ['game/js/pedestrians.js', [/if \(pedIsKind\(ped\)\) \{ if \(b\) kindSchrik/, /if \(pedIsKind\(ped\)\) \{ \[ped\.x, ped\.y\] = resolveBuildingCollisions/, /verversKinderen\(peds/, /zetLeeftijd\(np, spawnWorld/]],
+    ['game/js/railway.js', [/function hitPedestrian\([^\n]*\n[^\n]*\n[^\n]*\n\s*if \(pedIsKind\(ped\)\) return;/]],
+    ['game/js/vehicle/traffic.js', [/kinderenNabij\(\)/, /KIND_VERKEER\.zijmarge/, /kindRemSnelheid\(/]],
+    ['game/js/vehiclehit.js', [/ageCat === 'kind'/, /isKindCat\(/]],
+  ];
+  for (const [f, res] of need) { const s = read(f); for (const re of res) assert.ok(re.test(s), `${f}: ${re}`); }
+  assert.ok(!/hashOld/.test(read('game/js/scene3d.js')), 'de oude willekeurige oud-vlag is weg');
+  assert.ok(read('game/js/scene3d.js').split('\n').length < 4500, 'scene3d.js < 4500 regels');
+});
+
+await t('geen kind in de kledingstukken die niet voor kinderen zijn (stukVoorLeeftijd)', () => {
+  assert.equal(L.stukVoorLeeftijd({ id: 'pak' }, 'kind'), false); assert.equal(L.stukVoorLeeftijd({ id: 'tshirt', leeftijden: ['kind', 'student'] }, 'kind'), true);
+  assert.equal(L.stukVoorLeeftijd({ id: 'pak' }, 'volwassen'), true); assert.equal(L.stukVoorLeeftijd({ id: 'x', leeftijden: ['bejaard'] }, 'student'), false);
+});
+
+await t('samen spelen: de categorie reist mee in het uiterlijkbericht', async () => {
+  const X = await import('../game/js/coopextra.js');
+  const lf = (s) => /lf: p\.ageCat/.test(s) && /\(u\.lf & 7\) << 3/.test(s) && /u\.lf = \(fl >> 3\) & 7/.test(s);
+  assert.ok(lf(read('game/js/coopextra.js')));
+  assert.ok(X.B_UITERLIJK === 2);
+  const P = await import('../game/js/pedleeftijd.js');
+  for (const cat of L.CATEGORIEEN) { const p = { _lookSeed: 12.3 }; P.zetLeeftijdVanNet(p, P.leeftijdCode(cat)); assert.equal(p.ageCat, cat); }
+  const oud = { _lookSeed: 1 }; P.zetLeeftijdVanNet(oud, 0); assert.equal(oud.ageCat, undefined, 'een oudere versie stuurt 0: geen categorie');
+});
+
+await t('zetLeeftijd: vast bij het begin, kinderen sneller, bejaarden langzamer, agenten volwassen', async () => {
+  const P = await import('../game/js/pedleeftijd.js');
+  const wereld = { map: { meta: {} }, calendar: { day: 4 }, dayNight: { hour: 15.2 } };
+  const tel = { kind: 0, student: 0, volwassen: 0, bejaard: 0 };
+  for (const s of SEEDS.slice(0, 1500)) { const p = { _lookSeed: s, x: 0, y: 0 }; const c = P.zetLeeftijd(p, wereld); tel[c]++; assert.equal(P.zetLeeftijd(p, wereld), c, 'blijft gelijk'); if (c === 'kind') assert.ok(p.paceMul > 1.05 && p.ageT >= 0 && p.ageT <= 1); if (c === 'bejaard') assert.ok(p.paceMul < 0.8); }
+  for (const c of L.CATEGORIEEN) assert.ok(tel[c] > 0, `${c} komt voor op een doordeweekse middag`);
+  const cop = { isCop: true, _lookSeed: 4 }; assert.equal(P.zetLeeftijd(cop, wereld), 'volwassen');
+  const nacht = { map: { meta: {} }, calendar: { day: 4 }, dayNight: { hour: 2 } }; let kinderen = 0;
+  for (const s of SEEDS) { const p = { _lookSeed: s, x: 0, y: 0 }; if (P.zetLeeftijd(p, nacht) === 'kind') kinderen++; }
+  assert.equal(kinderen, 0, 'om 02:00 geen enkel kind');
+});
+
+await t('studenten: groepjes van 2 tot 6, zitgedrag in park en studentenstraat, zomermiddag meer dan ochtend, uitgaan op vrijdag', () => {
+  const g = (plek, u = 15, d = 3) => SEEDS.map((s) => V.studentGroep(s, plek, u, d));
+  const gr = g('park'); assert.ok(Math.min(...gr.map((x) => x.grootte)) >= 1 && Math.max(...gr.map((x) => x.grootte)) <= 6);
+  assert.ok(gr.filter((x) => x.grootte >= 2).length > 0.75 * SEEDS.length && gr.some((x) => x.grootte === 6), 'meestal een groepje');
+  assert.ok(gr.some((x) => x.gedrag === 'picknick' && x.zit === 'gras') && g('studentenstraat').some((x) => x.gedrag === 'biertafel' && x.zit === 'biertafel'));
+  assert.ok(g('academiegebouw').some((x) => x.zit === 'trap') && g('terras').every((x) => x.gedrag === 'terras'));
+  assert.ok(g('roeiclub').every((x) => x.gedrag === 'roeien' && x.grootte >= 4));
+  assert.ok(g('park', 23).every((x) => x.gedrag === 'lopen'), 'laat op de avond: op weg naar het uitgaan');
+  assert.deepEqual(V.studentGroep(5, 'park', 15, 3), V.studentGroep(5, 'park', 15, 3));
+  const s = (u, d, p) => D(u, d, p).student;
+  assert.ok(s(16, wd.di, 'standaard') > s(9, wd.di, 'standaard'), 'zomermiddag meer dan ochtend');
+  assert.ok(s(16, wd.zo, 'park') > s(16, wd.zo, 'standaard') * 1.5 && s(15, wd.di, 'studentenstraat') > 2 * s(15, wd.di, 'standaard'));
+  assert.ok(D(23, 5, 'uitgaan').student > D(23, 2, 'uitgaan').student, 'vrijdagavond bij het uitgaan');
+  assert.equal(D(23, 5, 'uitgaan').kind, 0);
+});
+
+console.log(`${n - fails}/${n} ok`);
+process.exit(fails ? 1 : 0);

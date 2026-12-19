@@ -11,6 +11,7 @@ import { vcMaterial, markShared } from './pixelart3d.js';
 import { crossfade, footPlant, wheelGrip, STEER_TURN } from './actorlife.js';
 import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper } from './animstate.js';
 import { blinkAmount } from './gait.js';
+import { leeftijdsVorm } from './leeftijd.js'; // lengte, hoofd en breedte van kind en tiener uit de leeftijdsmaat (#1460)
 import { lookFromAppearance, pedestrianWear } from './modularlooks.js';
 import { perfOff } from './devflags.js';
 import { BODY_TYPES } from './clothinghair.js';
@@ -189,7 +190,7 @@ export function buildModularFromAppearance(a) {
   const bt = look.body && BODY_TYPES[look.body];
   look.scale = (rig.man.schaal || 1) * Math.max(0.92, Math.min(1.08, ((a.look && a.look.heightScale) || 1) * (bt ? bt.hs : 1))) * (look.old ? 0.985 : 1);
   // elke gewone figuur (geen verhaalfiguur of speler) krijgt lengte en bouw uit zijn zaad
-  if (a.vary) { const sz = personSize(rig, look.seed, { old: look.old, child: !!(a.look && a.look.age === 'child') }); look.scale = sz.scale * (bt ? Math.max(0.92, Math.min(1.08, bt.hs)) : 1); look.wide = sz.wide; }
+  if (a.vary) { const sz = personSize(rig, look.seed, { old: look.old, child: !!(a.look && a.look.age === 'child'), ageT: a.look && a.look.ageT, female: look.rig === 'vrouw' }); look.scale = sz.scale * (bt ? Math.max(0.92, Math.min(1.08, bt.hs)) : 1); look.wide = sz.wide; if (sz.headScale) look.headScale = sz.headScale; }
   const g = buildModularPerson(look.seed, { look });
   if (g && a.vary) g.userData.qFidget = true;   // alledaagse gebaren voor wie stilstaat: alleen de gewone figuren, niet de speler of een verhaalfiguur
   if (g && bt) { g.scale.x *= Math.max(0.9, Math.min(1.15, bt.bs || 1)); g.scale.z = g.scale.x; } // breder of smaller postuur
@@ -287,8 +288,10 @@ export function modularLook(seed, opts = {}) {
 // De maat van een mens uit zijn zaad (stabiel, geloofwaardig): lengte (man ca. 1,70 tot 1,93 m, vrouw 1,58 tot 1,79 m, ouderen iets
 // kleiner), bouw (breedte van schouders en middel 0,94 tot 1,08 keer) en kinderen op 55 tot 80 procent van de lengte. Elke speler
 // rekent hetzelfde uit het zaad, dus een gast ziet dezelfde lengte en bouw.
-export function personSize(rig, seed, { child = false, old = false } = {}) {
+export function personSize(rig, seed, { child = false, old = false, ageT = null, female = false } = {}) {
   const base = rig.man.schaal || 1;
+  // kind en tiener met een leeftijdsmaat (leeftijd.js, #1460): de lengte in m uit de maat (kind 1,15-1,45, tiener 1,50-1,78), hoofd en breedte meeschalend; het skelet blijft hetzelfde
+  if (child && Number.isFinite(ageT)) { const f = leeftijdsVorm(seed, 'kind', female, ageT); return { scale: f.schaal, wide: f.proporties.breedte, headScale: f.proporties.hoofd }; }
   if (child) return { scale: base * (0.56 + 0.22 * hashf(seed, 42)), wide: 0.93 + 0.06 * hashf(seed, 41) };
   const tall = ((2 * hashf(seed, 22) - 1) + 0.5 * (2 * hashf(seed, 43) - 1)) / 1.5;   // iets klokvormig: de meesten rond het gemiddelde
   return { scale: base * (1 + (rig.man.variatie ?? 0.02) * 2.3 * tall) * (old ? 0.985 : 1), wide: 0.94 + 0.14 * hashf(seed, 41) + (old ? 0.02 : 0) };
@@ -849,7 +852,7 @@ export function buildModularPerson(seed, opts = {}) {
   group.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton([...sk.bones, ...extra], inverses), new THREE.Matrix4());
   if (look.face) { const hb = sk.bones[rig.man.bones.findIndex((b) => b.name === 'Head')]; hb.scale.x *= look.face[0]; hb.scale.y *= look.face[1]; hb.scale.z *= look.face[2]; }   // gezichtsvorm: smaller, breder, langer (uit het zaad)
-  if (look.child) sk.bones[rig.man.bones.findIndex((b) => b.name === 'Head')].scale.multiplyScalar(1.22);   // kinderen: groter hoofd bij het lijf
+  if (look.child) sk.bones[rig.man.bones.findIndex((b) => b.name === 'Head')].scale.multiplyScalar(look.headScale || 1.22);   // kinderen: groter hoofd bij het lijf
   for (const b of extra) b.scale.y = 0;   // pas na het binden (de inverse van schaal 0 bestaat niet): mond dicht, ogen open
   group.scale.setScalar(look.scale);
   if (look.wide && look.wide !== 1) { group.scale.x *= look.wide; group.scale.z = group.scale.x; }   // bouw: breder of smaller (personSize)

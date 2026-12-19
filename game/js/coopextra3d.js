@@ -2,6 +2,7 @@
 // groeten, feesten en praten; dieren in de buurt; de verkeerslichten van de host; kapotte en omgevallen objecten.
 // De gegevens komen uit world.coopExtra (coopextra.js, gevuld door coopnet.js); de plekken van voetgangers uit de snapshot
 // (world.coopHost.voetgangers). De host blijft leidend: de gast leest alleen. Alleen three.js en bestaande bouwers.
+import { CATEGORIEEN } from './leeftijd.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk, waveOverlay, juichOverlay, setHeldWeapon, applyAttackPose, applyHitReaction } from './models3d_people.js';
@@ -46,13 +47,13 @@ const NIET_LANGER_WACHTEN = 1.0; // s: zolang wachten we op het uiterlijk voor w
 
 function bouwPop(p, ui) {
   const seed = ui ? ui.zaad : p.id * 3.7 + 11;
-  const opts = ui && ui.look ? { seed, look: ui.look } : { seed };
+  const opts = ui && ui.look ? { seed, look: ui.look } : { seed, ...(ui && ui.lf >= 1 && ui.lf <= 4 ? { ageCat: CATEGORIEEN[ui.lf - 1] } : {}) };   // de categorie van de gastheer (leeftijd.js)
   const m = buildPersonMesh(ui ? hex(ui.kleding) : p.agent ? 0x1c3fae : SHIRT_TERUG, ui ? hex(ui.huid) : HUID_TERUG, opts);
   m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   if (ui && ui.draagt) { try { attachCarry(m, ui.draagt); } catch (e) { devWarn('coopextra3d', e); } }
   return m;
 }
-const sigVan = (ui) => (ui ? `${ui.kleding}|${ui.huid}|${ui.zaad}|${ui.draagt || ''}|${ui.look ? JSON.stringify(ui.look) : ''}` : 'terug');
+const sigVan = (ui) => (ui ? `${ui.kleding}|${ui.huid}|${ui.zaad}|${ui.draagt || ''}|${ui.lf || 0}|${ui.look ? JSON.stringify(ui.look) : ''}` : 'terug');
 
 export function syncGastVoetgangers(world, lijst, dt) {
   const scene = getScene(); if (!scene) return { echt: 0, rest: 0, ligt: 0, wapen: 0, vecht: 0 };

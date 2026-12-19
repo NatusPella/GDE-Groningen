@@ -1,4 +1,5 @@
 import { hoofdspeler } from './players.js';
+import { pedIsKind } from './kindveilig.js'; // kinderen en tieners overkomt niets (#1460)
 import { gridItems } from './spatialgrid.js';
 // Railway simulation: shuttle trains on the routes baked into stad.json
 // (scripts/add_railways.py), level crossings that warn/close ahead of them,
@@ -1068,6 +1069,7 @@ function hitCompanion(c, t, car, push, world) {
 function hitPedestrian(ped, t, car, push, world) {
   ped.x += push.nx * push.depth;
   ped.y += push.ny * push.depth;
+  if (pedIsKind(ped)) return; // een kind wordt nooit aangereden (kindveilig.js): het wordt alleen opzij geduwd
   if (t.v < 2 || ped.state === 'dead' || ped.scene) return;
   const tv = t.v * t.dir;
   ped.knockVX = Math.cos(car.angle) * tv * 0.8 + push.nx * 3;

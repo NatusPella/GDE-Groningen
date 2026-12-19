@@ -1,8 +1,10 @@
+import { kindMaat } from './leeftijd.js';
 // De vorm van de romp (pure ringen en doorsnede), gedeeld met outfitdetail.js: de kleding met detail volgt hetzelfde oppervlak (#1151).
 export function torsoRings(L) {
   const f = L.female, heavy = L.build === 'heavy', slim = L.build === 'slim';
   const belly = heavy ? 1.32 : L.age === 'old' && !f ? 1.12 : 1;
   const sh = f ? 0.172 : 0.198;
+  const sw = L.age === 'child' ? kindMaat(L.ageT ?? 0.5).schouder : L.age === 'old' ? 0.96 : 1;   // leeftijd.js: een kind heeft smallere schouders (skelet en hoogtes blijven), een bejaarde iets smaller
   return [
     { y: 0.83, d: 0.075, w: 0.09 },
     { y: 0.9, d: 0.1, w: f ? 0.168 : 0.158 },
@@ -13,7 +15,7 @@ export function torsoRings(L) {
     { y: 1.41, d: f ? 0.085 : 0.095, w: sh, sq: 0.75 },
     { y: 1.455, d: 0.074, w: sh * 0.8, sq: 0.8 },
     { y: 1.485, d: 0.058, w: 0.064 },
-  ].map((rg) => (slim ? { ...rg, w: rg.w * 0.95 } : heavy ? { ...rg, w: rg.w * 1.06, d: rg.d * 1.06 } : rg));
+  ].map((rg) => (slim ? { ...rg, w: rg.w * 0.95 } : heavy ? { ...rg, w: rg.w * 1.06, d: rg.d * 1.06 } : rg)).map((rg) => (sw === 1 ? rg : { ...rg, w: rg.w * sw, d: rg.d * (1 + (sw - 1) * 0.5) }));
 }
 
 
