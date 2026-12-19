@@ -158,7 +158,7 @@ export const FLAG_DOCS = Object.freeze({
   dynvast: 'dynvast: de adaptieve kwaliteit staat vast (renderschaal 1, cpuLevel 0): voor beeldtools onder last (beeldregressie, hertest, wereldbugs), zodat een beeld geen terugvalmist toont',
   benchwacht: 'benchwacht=0: de benchmark wacht tussen twee shots niet tot de volgende plek geladen is (de oude meting, om te vergelijken)',
   livebus: 'Live bussen in een testrun (buslive.js testBron): livebus=echt vraagt de echte bron op, livebus=opname speelt het opgenomen antwoord af (livebus/opname-N.pb naast het spel), livebus=blok en livebus=traag doen een geblokkeerde of trage bron na; zonder deze vlag vraagt een testrun nooit iets op',
-  voertuigvoorspel: 'Samen spelen (#1697): een gast die zelf stuurt tekent zijn eigen voertuig vooruit (multiplayervoorspel.js eigenVoertuigStand) en trekt het zacht naar de host; staat uit tot het in beeld en over een echte verbinding is gemeten',
+  voertuigvoorspel: 'Samen spelen (#1697): een gast die zelf stuurt tekent zijn eigen voertuig vooruit (multiplayervoorspel.js eigenVoertuigStand) en trekt het zacht naar de stand van wie het spel opende; staat uit tot het in beeld en over een echte verbinding is gemeten',
   perfoff: 'A/B-meting: zet prestatiestappen uit, namen gescheiden door +, bv. perfoff=schaduw+actoren (devflags.js, scripts/perf/ab.mjs)',
 });
 

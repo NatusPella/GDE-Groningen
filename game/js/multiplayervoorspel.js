@@ -206,6 +206,8 @@ export function voorspeldVoertuig(world, p, dt, { model = null, tune = null, soo
 // (world.coopHost, van het vorige beeld); geeft { x, y, angle, speed } voor het eigen lichaam en de tekening, en zet world.coopVoertuigStand voor
 // coopentities3d.js syncHostEntities (dat zet het meegebouwde voertuig op die plek). Zonder stuur, voertuig in de lijst, of een toegestane soort: null en
 // de stand wordt gewist, dus de kale snapshot. De staat zit op de wereld en gaat nooit over het net of de schijf.
+// Het einde van een sessie (coopnet.js): de voorspelling en de stand van het eigen voertuig vallen weg; zo blijft dit bestand de enige schrijver.
+export function wisVoertuigVoorspelling(world) { world.coopVoertuigVoorspel = null; world.coopVoertuigStand = null; }
 export function eigenVoertuigStand(world, p, dt) {
   if (!world || world.coopRole !== 'client') return null;
   const wis = () => { world.coopVoertuigStand = null; return null; };
