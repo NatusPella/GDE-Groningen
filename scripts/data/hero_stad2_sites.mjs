@@ -66,6 +66,7 @@ for (const sp of ALL_SPECS) {
   if (!h) { console.log('geen hoogte', sp.id); bad++; continue; }
   const site = { id: sp.id, osm: sp.osm, cen: cenOf(w.pts), c: [r2(bx.x), r2(bx.y)], angle: +bx.angle.toFixed(4), len: r2(bx.len), wid: r2(bx.wid), h: r2(h), h50: w.h50 != null ? r2(w.h50) : null, area: w.area, year: w.year || null, rc: w.roof || null, jac: +j.toFixed(3), poly, D: 4, pm: 1 };
   site.tri = K.triangulate2(poly).tris;
+  { const rp = KIT.roofPlanOf(site); site.rp = rp ? { ux: +rp.ux.toFixed(5), uy: +rp.uy.toFixed(5), cover: +rp.cover.toFixed(3), mainShort: +rp.mainShort.toFixed(2), area: +rp.area.toFixed(1), wings: rp.wings.map((w) => ({ ...w, a0: r2(w.a0), a1: r2(w.a1), c0: r2(w.c0), c1: r2(w.c1) })) } : null; }
   if (ent) { // in het lokale frame, dan op de dichtstbijzijnde gevel van de vereenvoudigde omtrek (a = meters vanaf het begin van die gevel)
     const lx = (ent.w[0] - bx.x) * ca + (ent.w[1] - bx.y) * sa, lz = -(ent.w[0] - bx.x) * sa + (ent.w[1] - bx.y) * ca;
     const r = distRing([lx, lz], poly);

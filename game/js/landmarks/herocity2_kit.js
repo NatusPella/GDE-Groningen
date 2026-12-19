@@ -280,6 +280,7 @@ function roofTop(B, poly, roofY, h, S, D, seed) {
 // is cut into wings (herocity2_wings.js: L, T and U plans, ridge direction) with the ridge height over the eaves measured from the
 // BAG heights (hmax at the ridge, h50 the median roof height: eave = 2 h50 - hmax for a plain gable). roof.kind 'flat' forces a flat
 // roof, 'hip' hips the free wing ends. Cached per site.
+export const roofPlanOf = (site) => roofPlan(site.poly.map((q) => [q[0], q[1]]), null, 40, { maxLines: 28, maxWings: 8 });
 const RS = new WeakMap();
 export function roofSpec(site, S) {
   if (RS.has(site)) return RS.get(site);
@@ -288,7 +289,8 @@ export function roofSpec(site, S) {
   let out = null;
   // a tall slab with a "slanted" class has a lift head or an installation on a flat roof, not a pitched roof: pitched only up to 24 m
   if (R.kind !== 'flat' && slanted && (h <= 24 || R.kind === 'hip' || R.kind === 'gable') && (!site.h50 || h - site.h50 >= 1.2)) {
-    const plan = roofPlan(site.poly.map((q) => [q[0], q[1]]), null, 40, { maxLines: 28, maxWings: 8 });
+    // the plan is worked out by scripts/data/hero_stad2_sites.mjs and stored in the site (site.rp): the search over the grid is the slowest step
+    const plan = site.rp !== undefined ? site.rp : roofPlanOf(site);
     if (planCarries(plan)) {
       const half = plan.mainShort / 2;
       let H = site.h50 ? 2 * (h - site.h50) : half * 0.7;
@@ -378,6 +380,7 @@ export function* buildSite(B, site, S0, D = site.D || 2) {
   // the top band, the roof
   if (!flat) wingSolids(B, site, rs, S.roof.tile ?? HC.tile);
   else roofTop(B, poly, roofY, h, S, Dn, seed);
+  yield;
   if (hero) entrance(B, poly, site, S, bh || 0, Dn);
   yield;
 }
