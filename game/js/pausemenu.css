@@ -520,11 +520,11 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* achter de live preview: het silhouet en een stilstaand beeld uit dezelfde renderer (#435) */
 #pause-menu .gar-stage > svg { position: absolute; inset: 0; margin: auto; width: 168px; height: 168px; opacity: 0.85; pointer-events: none; }
 #pause-menu .gar-stage .gar-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#pause-menu .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding-top: 4px; font-size: 18px; color: var(--mut); pointer-events: none; }
+#pause-menu .gar-stage .gar-hint { position: static; flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding-top: 4px; font-size: max(18px, var(--menu-min)); color: var(--mut); pointer-events: none; }
 /* de toets- of padplaatjes in de draaihint blijven klein naast de 18 px-tekst (#610) */
-#pause-menu .gar-stage .gar-hint .m-kc { min-width: 26px; height: 26px; padding: 0 6px; font-size: 15px; }
+#pause-menu .gar-stage .gar-hint .m-kc { min-width: 26px; height: 26px; padding: 0 6px; font-size: max(15px, var(--menu-min)); }
 #pause-menu .gar-dot { display: inline-block; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-c-creme) 50%, transparent); vertical-align: -2px; }
-#pause-menu .gar-msg { font-size: 18px; min-height: 24px; }
+#pause-menu .gar-msg { font-size: max(18px, var(--menu-min)); min-height: 24px; }
 /* Review 0.62: menu.css maakt .m-pane > .m-acts.td-acts plakkerig (position: sticky) voor
    de detailkolommen met een lange lijst. In de garage schoof KOPEN of LATEN AFLEVEREN
    daardoor over de laatste regel van WAAR. De actie staat nu boven de feiten
@@ -533,16 +533,16 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 /* #892: de tekst onder het model heeft drie blokken met een eigen kop, in de taal van de
    vernieuwde schermen (pm-sec/pm-stats), zonder de marge van een volle pagina. */
 #pause-menu .gar-viewer .pm-sec { margin: 14px 0 4px; }
-#pause-menu .gar-viewer .pm-sec h3 { font-size: 20px; }
-#pause-menu .gar-viewer .pm-sec span { font-size: 15px; }
+#pause-menu .gar-viewer .pm-sec h3 { font-size: max(20px, var(--menu-min)); }
+#pause-menu .gar-viewer .pm-sec span { font-size: max(15px, var(--menu-min)); }
 #pause-menu .gar-viewer .pm-stats { margin: 0 0 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #pause-menu .gar-viewer .pm-stat { padding: 8px 12px; }
 #pause-menu .gar-viewer .pm-stat b { font-size: 28px; }
-#pause-menu .gar-where { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 18px; }
-#pause-menu .gar-where b { font-family: var(--ds-font-kop); font-weight: normal; font-size: 24px; letter-spacing: 0.04em; color: var(--g); }
-#pause-menu .gar-look { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; }
-#pause-menu .gar-look .mut { font-size: 16px; }
-#pause-menu .gar-meme { font-size: 17px; line-height: 1.35; }
+#pause-menu .gar-where { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: max(18px, var(--menu-min)); }
+#pause-menu .gar-where b { font-family: var(--ds-font-kop); font-weight: normal; font-size: max(24px, var(--menu-min)); letter-spacing: 0.04em; color: var(--g); }
+#pause-menu .gar-look { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: max(18px, var(--menu-min)); }
+#pause-menu .gar-look .mut { font-size: max(16px, var(--menu-min)); }
+#pause-menu .gar-meme { font-size: max(17px, var(--menu-min)); line-height: 1.35; }
 #pause-menu .m-main > .m-list.gar-list { width: clamp(440px, 54%, 700px); display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); /* 22-11: het blad is 784 px breed bij ui-schaal 1,5; 700 vast liet het paneel 60 px over */ grid-auto-rows: min-content; gap: 12px; align-content: start; }
 #pause-menu .gar-list .m-gh, #pause-menu .gar-list .m-note { grid-column: 1 / -1; }
 /* 720p and 1366: two columns, so the viewer keeps room for the name and the button */
@@ -567,7 +567,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 #pause-menu .gar-card .gar-ph .gar-turn.on { opacity: 1; }
 #pause-menu .gar-st { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 #pause-menu .gar-st svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; color: var(--mut); }
-#pause-menu .gar-st .v { font-size: 22px; }
+#pause-menu .gar-st .v { font-size: max(22px, var(--menu-min)); }
 
 /* Prestaties */
 #pause-menu .pa-list { width: clamp(320px, calc(100% - 420px), 640px); }
@@ -862,7 +862,7 @@ html.sub-box #pause-menu .pm-subtxt { background: color-mix(in srgb, var(--ds-c-
 html.touch-device #pause-menu .sp-tabkey { display: none; }
 #pause-menu .sp-detail-cat { display: inline-flex; align-items: center; gap: 10px; }
 #pause-menu .sp-detail-cat .pm-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-#pause-menu .sp-detail-sub { font-size: 22px; line-height: 1.35; color: var(--ink); }
+#pause-menu .sp-detail-sub { font-size: max(22px, var(--menu-min)); line-height: 1.35; color: var(--ink); }
 /* Samen spelen (#527): de hub met drie stappen in het vak van Spel > Samen spelen. Zelfde maten en knoppen als de
    lobby eronder (.m-bp/.m-bg), zodat het als een scherm voelt en niet als een tweede menu. */
 #pause-menu .pm-hub { display: flex; flex-direction: column; gap: 14px; min-height: 0; }

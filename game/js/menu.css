@@ -15,6 +15,9 @@
   /* #868: de menutekst wordt met --mz verkleind; deze vloer houdt kleine regels op
      12 schermpixels, net als --hud-min in de HUD. */
   --menu-min: calc(13px / var(--mz));
+  /* 1024x600 (zie issue 1013): de stage zoomt dan 0,53; de tekstrollen van het menu houden hun ontwerpmaat en nooit minder dan 13 schermpixels */
+  --ds-t-body: max(20px, var(--menu-min));
+  --ds-t-label: max(16px, var(--menu-min));
   --mt: 7.4%; --mb: 11.1%;
   font-family: var(--ds-font-tekst); font-size: 20px; line-height: 1.45; color: var(--ink);
   -webkit-font-smoothing: antialiased;
