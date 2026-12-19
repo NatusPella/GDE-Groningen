@@ -24,9 +24,14 @@ export function vondstenRondom(px, py) {
 }
 export { ZIE_R, WRAK_ZIE_R };
 
+let gemeld = null;   // de duikplek waar de speler al op gewezen is
 export function updateDuikvondsten(world) {
   laad();
   const p = hoofdspeler(world);
+  if (p && p.swimming && p.dive && !(p.dive.depth > 0.8)) {   // aan de oppervlakte op een duikplek: eenmalig een wenk
+    const plek = duikplekNabij(p.x, p.y);
+    if (plek && plek.id !== gemeld) { gemeld = plek.id; world.addMessage(`${plekNaam(plek)}: een duikplek. Duik met {CTRL} en zoek de bodem af`, 4, { kind: 'tip' }); }
+  }
   if (!p || !p.dive || !(p.dive.depth > 0.8)) return false;
   const r = vondstenRondom(p.x, p.y);
   if (!r) return false;
