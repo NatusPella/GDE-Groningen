@@ -167,6 +167,12 @@ export const RELATION_LIST = [
   e('jikke', 'dries', 'acquaintance', "voorzitter heemkundekring van Leek", "buschauffeur", "jarenlang", "droog, vriendelijk", "dat Dries drie keer om de rotonde rijdt", "dat Jikke de rotonde elke dag meet", "de rotonde bij Leek"),
   e('hielke', 'beppe', 'acquaintance', "schipper en bakker aan het Leekstermeer", "buurvrouw uit het Westerkwartier", "jarenlang", "joviaal", "dat Beppe elke zomer een pannenkoek komt eten", "dat Hielke zijn schip nooit laat varen", "het Leekstermeer"),
   e('hennie', 'dries', 'acquaintance', "dorpsdichter van Niekerk", "buschauffeur", "jarenlang", "zacht, droog", "dat Dries de bus langs de houtwal rijdt", "dat Hennie elke middag op zijn bankje zit", "de houtwal bij Niekerk"),
+  // de zijbogen per gebied (19-12, #1381 #1382)
+  e('aukje', 'klaas', 'friends', "jutter van Noordpolderzijl", "schipper uit Zoutkamp", "jarenlang", "droog, met een knipoog", "dat Klaas zijn muts elke maand komt halen", "dat Aukje alles opschrijft", "de muts met nummer 4112"),
+  e('okke', 'hettie', 'acquaintance', "donkerteller aan het Lauwersmeer", "pontbaas van Lauwersoog", "jarenlang", "zacht", "dat Hettie zijn lamp niet aandoet", "dat Okke het donker telt", "de lamp aan de overkant"),
+  e('reinder', 'ypie', 'acquaintance', "rijdende winkel op het Hogeland", "vaste klant", "jarenlang", "gezellig", "dat Ypie elke week een praatje komt halen", "dat Reinder op tijd komt", "de dinsdagronde"),
+  e('annechien', 'buschauffeur', 'acquaintance', "aardappelteler in Wildervank", "buschauffeur", "jarenlang", "vriendelijk", "dat de buschauffeur elke dag langs haar akker rijdt", "dat Annechien zwaait met een aardappel", "de vaart van Wildervank"),
+  e('reinder', 'annechien', 'colleagues', "rijdende winkel", "aardappelteler", "jarenlang", "warm, plagerig", "dat Annechien hem aardappels levert", "dat Reinder elke naam doorvertelt", "de zak aardappels in de wagen"),
   e('bram', 'tjalling', 'colleagues', "afslager van Zoutkamp", "havenmeester van Zoutkamp", "jarenlang", "kortaf", "dat Tjalling de kade beheert", "dat Bram alleen bedragen zegt", "de visafslag"),
   e('menno', 'dina', 'colleagues', "reddingsvrijwilliger", "sluiswachter", "jarenlang", "vriendelijk", "dat Dina bij de sluis wacht", "dat Menno elke boei bij naam kent", "de boeien bij de sluis"),
   e('sipke', 'hettie', 'acquaintance', "wadgids", "pontbaas", "jarenlang", "droog", "dat Hettie telt wie er mee gaat", "dat Sipke op de minuut vertrekt", "de vertrektijden"),

@@ -907,6 +907,18 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - donderdag, laat in de ochtend. Ze rijden mee in de streekbus. Tammo wacht tot een oude vrouw met een tas is uitgestapt voor hij zelf van de trede stapt. Tessa ziet het door het raam.
   - praat: Buschauffeur, Tammo, Tessa
 
+**Sequentie h7g-winkel: De winkel die naar je toe komt** (activiteit; speler-protagonist Tammo)
+
+- **h7g-winkel** BUITEN – HOGELAND, EENRUM, HET PLEINTJE BIJ DE KERK – OCHTEND · De winkel die naar je toe komt · cutscene of gespeeld in de missie
+  - ochtend. Een naamkaart toont Reinder Smeenge, rijdende winkel. Op het pleintje bij de kerk van Eenrum staat een grote bestelbus met een luik en een bord DE ROLLENDE TOONBANK. Reinder, in een grijze stofjas met een potloo
+  - praat: Reinder Smeenge, Tessa, Tammo
+
+**Sequentie h7g-pieper: Een aardappel zonder naam** (activiteit; speler-protagonist Tammo)
+
+- **h7g-pieper** BUITEN – VEENKOLONIËN, WILDERVANK, DE AKKER LANGS DE VAART – MIDDAG · Een aardappel zonder naam · cutscene of gespeeld in de missie
+  - middag, droog. Een naamkaart toont Annechien Lanting, aardappelteler. Langs een rechte vaart in Wildervank ligt een akker met keurige rijen, elk met een paaltje en een nummer. Annechien, in een tuinbroek met een notitieb
+  - praat: Annechien Lanting, Tessa, Tammo
+
 **Sequentie D1: De laatste bus naar huis** (activiteit; speler-protagonist Tammo)
 
 - **D1** BINNEN – STAD, HET BUSSTATION – AVOND · De laatste bus naar huis · cutscene of gespeeld in de missie
@@ -1412,11 +1424,23 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
   - avondrood. Op de kade van de Eemshaven staan grote grijze dozen, windmolens aan de horizon en een bord: VEER NAAR HET EILAND, VERTREK ALS HET KAN. Hettie is met haar fluitje en een thermoskan meegereisd en zit op een kra
   - praat: Hettie, Tessa, Tammo
 
+**Sequentie h9g-jutter: Het juttersboek** (activiteit; speler-protagonist Tammo)
+
+- **h9g-jutter** BUITEN – WADDENKUST, NOORDPOLDERZIJL, HET HAVENTJE – MIDDAG · Het juttersboek · cutscene of gespeeld in de missie
+  - middag, eb. Een naamkaart toont Aukje Dijkema, jutter. Het kleinste haventje van het land: één steiger, een paar kotters op het slik, een schuurtje met een bord GEVONDEN. Aukje zit op een omgekeerd krat met een dik schri
+  - praat: Aukje Dijkema, Tessa, Tammo
+
 **Sequentie h9-vogelhut: Een nacht vol sterren** (activiteit; speler-protagonist Tammo)
 
 - **h9-vogelhut** BUITEN – LAUWERSMEER, DE VOGELKIJKHUT – NACHT · Een nacht vol sterren · cutscene of gespeeld in de missie
   - nacht, helder. Bij de vogelkijkhut aan het Lauwersmeer is het stil. Tessa en Tammo zitten naast elkaar op de bank in de hut, met een kaart tussen hen in en een thermoskan. Op de achtergrond klinkt zacht de radio van Riku
   - praat: Rikus, Tessa, Tammo
+
+**Sequentie h9g-donker: De man die het donker telt** (activiteit; speler-protagonist Tammo)
+
+- **h9g-donker** BUITEN – LAUWERSMEER, DE OEVER BIJ LAUWERSOOG – MIDDAG · De man die het donker telt · cutscene of gespeeld in de missie
+  - middag, windstil. Een naamkaart toont Okke Bakker, donkerteller. Aan de oever van het Lauwersmeer staat een bankje naast een statief zonder camera. Okke, in een donkerblauwe trui, schrijft in een boekje. Het riet ritselt
+  - praat: Okke Bakker, Tessa, Tammo
 
 **Sequentie h9y-veer: De overtocht van Hettie** (activiteit; speler-protagonist Tammo)
 
@@ -2197,8 +2221,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 
 | Personage | Akte 1 | Akte 2 | Akte 3 | Akte 4 | Akte 5 | Deel 4 |
 |---|---|---|---|---|---|---|
-| Tessa | 76 | 143 | 45 | 37 | 47 | 21 |
-| Tammo | 76 | 138 | 45 | 36 | 39 | 23 |
+| Tessa | 76 | 147 | 45 | 37 | 47 | 21 |
+| Tammo | 76 | 142 | 45 | 36 | 39 | 23 |
 | Jelle Terpstra | 6 | 17 | 12 | 8 | 15 | 4 |
 | Rikus | 11 | 5 | 5 | 7 | 11 | 4 |
 | Berend Bos | 5 | 1 |  | 15 | 12 | 8 |
@@ -2275,6 +2299,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Marten |  | 1 |  |  |  |  |
 | Jaap Roorda |  |  |  |  |  | 1 |
 | Harmke |  | 1 |  |  |  |  |
+| Reinder Smeenge |  | 1 |  |  |  |  |
+| Annechien Lanting |  | 1 |  |  |  |  |
 | Jantina |  | 1 |  |  |  |  |
 | Jikke Mulderij |  | 1 |  |  |  |  |
 | Hielke Wijbenga |  | 1 |  |  |  |  |
@@ -2285,6 +2311,8 @@ Dit is de indeling van vóór de hoofdstuklijn; de hoofdstukken hierboven zijn l
 | Bram |  |  | 1 |  |  |  |
 | Menno |  |  | 1 |  |  |  |
 | Egbert |  |  | 1 |  |  |  |
+| Aukje Dijkema |  | 1 |  |  |  |  |
+| Okke Bakker |  | 1 |  |  |  |  |
 | Student |  |  | 1 |  |  |  |
 | Kermisexploitant |  |  | 1 |  |  |  |
 | Stien |  |  |  | 1 |  |  |

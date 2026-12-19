@@ -123,6 +123,8 @@ export const SPEAKERS = {
   willemien: 'Willemien', buurvrouw: 'Buurvrouw',
   // Westerkwartier en Gorecht (14-12, #1384): de voorzitter van de heemkundekring, de pannenkoekenschipper en de dorpsdichter
   jikke: 'Jikke Mulderij', hielke: 'Hielke Wijbenga', hennie: 'Hennie Zwiers',
+  // zijbogen per gebied (19-12, #1381 #1382): de jutter, de donkerteller, de rijdende winkel en de aardappelteler
+  aukje: 'Aukje Dijkema', okke: 'Okke Bakker', reinder: 'Reinder Smeenge', annechien: 'Annechien Lanting',
   // verhaaldiepte H5, H6, H12 (29-11): de fietsagent
   joost: 'Joost Ensing',
   // Waddenkust en Lauwersmeer (29-11, #1381): de pontbaas, de visafslager, de reddingsvrijwilliger, de wadgids en de dijkgraaf
@@ -194,6 +196,10 @@ export const CHARACTERS = {
   jikke: { name: 'Jikke Mulderij', card: 'Heemkundekring Leek en Nuis. Meet de rotonde elke dag.', step: 'h7-rotonde', bio: 'Voorzitter van de heemkundekring van Leek en Nuis. Meet elke dag een rotonde waar twee dorpen al veertig jaar over ruziën, en geniet daar stiekem van.', quote: 'De meter weet het niet.' },
   hielke: { name: 'Hielke Wijbenga', card: 'Schipper en bakker. Zijn schip vaart nooit.', step: 'h7-pannenkoekenschip', bio: 'Schipper en pannenkoekenbakker aan het Leekstermeer. Zijn schip ligt vast aan de kade, want het meer is te mooi om te veranderen. Niks bestaat niet op zijn menu.', quote: 'Een schip dat blijft liggen, kan nooit stranden.' },
   hennie: { name: 'Hennie Zwiers', card: 'Dorpsdichter van Niekerk. Eén onderwerp: de houtwal.', step: 'h7-houtwal', bio: 'Dorpsdichter van Niekerk. Schrijft al jaren over één houtwal, drinkt thee uit de dop van zijn thermosfles en laat een merel zijn redacteur zijn.', quote: 'De merel schrapt altijd de tweede regel.' },
+  aukje: { name: 'Aukje Dijkema', card: 'Jutter in Noordpolderzijl. Alles krijgt een nummer.', step: 'h9g-jutter', bio: 'Jutter in het kleinste haventje van het land. Wat de zee terugbrengt, krijgt een nummer in haar boek en gaat terug naar wie het kwijt is. Het tij heeft geen kast.', quote: 'Alles komt terug.' },
+  okke: { name: 'Okke Bakker', card: 'Telt het donker aan het Lauwersmeer.', step: 'h9g-donker', bio: 'Telt elke nacht het donker aan de oever van het Lauwersmeer, aan de hand van de sterren die hij ziet. Vraagt lampen beleefd of ze uit willen.', quote: 'Het donker slaapt nog.' },
+  reinder: { name: 'Reinder Smeenge', card: 'Rijdende winkel De Rollende Toonbank.', step: 'h7g-winkel', bio: 'Rijdt elke week dezelfde ronde over het Hogeland met een winkel op wielen. Verkoopt alles wat je vergeten bent, en het weer van morgen gratis.', quote: 'Achteraan, alstublieft.' },
+  annechien: { name: 'Annechien Lanting', card: 'Aardappelteler in Wildervank. Elk ras een naam.', step: 'h7g-pieper', bio: 'Kweekt nieuwe aardappels langs de vaart in Wildervank en geeft elk ras een naam die honderd jaar mee moet. In de Veenkoloniën is alles recht, behalve de namen.', quote: 'Alleen de namen mogen krom.' },
   tinus: { name: 'Tinus', card: 'Trekkertrekker. De modder pakt eerst je auto.', step: 'T4', bio: 'Trekkertrekker en re-enactor uit het Westerkwartier. Joviaal, met een schuur en een trekker.', quote: 'De modder pakt eerst je auto. Je plannen komen daarna.' },
 };
 
@@ -685,6 +691,26 @@ export const WESTERKWARTIER_STAPPEN = [
 ];
 STEPS.splice(STEPS.findIndex((x) => x.id === 'h7-toren') + 1, 0, ...WESTERKWARTIER_STAPPEN);
 
+// --- Side-story arcs per area (19-12, #1381 #1382): four optional steps, each the voiced introduction of an invented figure of a side arc (game/js/sidearcs.js;
+// docs/verhaal/nieuw/09-script-zijbogen.md). Travel steps without reward or unlock, migrated for old saves (added: true, mootAfter) like their neighbours.
+// Every name is announced in the lead message by someone the player already knows (Klaas, Hettie, Ypie, the bus driver of N7).
+export const SIDEARC_STEPS_COAST = [
+  A('h9g-jutter', 'staart', 'Het juttersboek', { type: 'reis', to: 'het haventje van Noordpolderzijl', at: [53.43292, 6.58250], r: 300, scene: 'h9g-jutter' }, { built: true, mootAfter: 'M17', added: true, scenes: ['h9g-jutter'],
+    lead: ['T', 'Klaas belde vanuit Zoutkamp. In het haventje van Noordpolderzijl woont een jutter, Aukje. Ze heeft iets van hem gevonden en hij durft het niet zelf te halen.'] }),
+  A('h9g-donker', 'staart', 'De man die het donker telt', { type: 'reis', to: 'de oever van het Lauwersmeer', at: [53.39702, 6.21934], r: 300, scene: 'h9g-donker' }, { built: true, mootAfter: 'M17', added: true, scenes: ['h9g-donker'],
+    lead: ['A', 'Hettie zegt dat er aan het Lauwersmeer een man woont die het donker telt. Okke heet hij. Hij zoekt mensen die niet bang zijn voor stilte.'] }),
+];
+export const SIDEARC_STEPS_PLAINS = [
+  A('h7g-winkel', 'romp', 'De winkel die naar je toe komt', { type: 'reis', to: 'het pleintje bij de kerk van Eenrum', at: [53.36265, 6.46122], r: 300, scene: 'h7g-winkel' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7g-winkel'],
+    lead: ['A', 'Ypie zegt dat er op dinsdag een winkel naar Eenrum rijdt. Een hele winkel op wielen, van een man die Reinder heet. Ik wil zien wat hij heeft.'] }),
+  A('h7g-pieper', 'romp', 'Een aardappel zonder naam', { type: 'reis', to: 'de akker langs de vaart in Wildervank', at: [53.07840, 6.86289], r: 300, scene: 'h7g-pieper' }, { built: true, mootAfter: 'M11', added: true, scenes: ['h7g-pieper'],
+    lead: ['A', 'De buschauffeur van de streekbus rijdt elke dag langs de vaart in Wildervank. Daar woont een vrouw, Annechien, met een nieuwe aardappel en nog geen naam. Ze zoekt hulp.'] }),
+];
+// the jutter before the night in the bird hide, the dark-counter after it (keeps the milestone gaps of story_pace.js under 3.5 hours)
+STEPS.splice(STEPS.findIndex((x) => x.id === 'h9-veer') + 1, 0, SIDEARC_STEPS_COAST[0]);
+STEPS.splice(STEPS.findIndex((x) => x.id === 'h9-vogelhut') + 1, 0, SIDEARC_STEPS_COAST[1]);
+STEPS.splice(STEPS.findIndex((x) => x.id === 'N7') + 1, 0, ...SIDEARC_STEPS_PLAINS);
+
 // Kan-stappen (kwaliteitsronde 0.70, G12 #1460; #1357, #1359, #1360; besluit coördinator A2 optie a): in de twee gaten van het middenstuk (M10 tot M12
 // en M15 tot M07, docs/kwaliteit-0.70/systemen/verhaal-kern.md) zijn deze reis- en dienststappen niet meer verplicht. Het verhaal gaat zonder ze door
 // (storyarc.js nextStoryStep); ze blijven speelbaar via Te doen en Verhaal > Opdrachten en tellen mee als ze gespeeld zijn. Gekozen: stappen zonder
@@ -699,6 +725,8 @@ export const ELECTIVE_STEP_IDS = Object.freeze([
   'h9-kip', 'h9-afslag', 'h9-zeehonden', 'h9-dijkgraaf', 'h9-veer', 'd10x-tjeerd', 'd10x-wijkronde', 'd10x-avond',
   // Westerkwartier en Gorecht (#1384): de rotonde, het pannenkoekenschip en de houtwal
   'h7-rotonde', 'h7-pannenkoekenschip', 'h7-houtwal',
+  // zijbogen per gebied (#1381 #1382): de kennismaking met de jutter, de donkerteller, de rijdende winkel en de aardappelteler
+  'h9g-jutter', 'h9g-donker', 'h7g-winkel', 'h7g-pieper',
 ]);
 for (const s of STEPS) if (ELECTIVE_STEP_IDS.includes(s.id)) s.elective = true;
 
