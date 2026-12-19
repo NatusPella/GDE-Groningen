@@ -49,7 +49,8 @@ for (const s of lijst.scenes) ok(beeld.some((b) => b.soort === 'regiescene' && b
 // lange scenes: elke scene boven 90 s heeft een regienoot, behalve de bekende open gevallen, en geen scene wordt nog langer
 const LANG = 90;
 const OPEN_ZONDER_NOOT = new Set([]); // de loopbaanscenes hebben sinds #1325 een regienoot (cutscene_data.mjs, CARRIERE_REGIE)
-const PLAFOND = { 'M16.outro': 140, 'M15.outro': 125, 'story-opening-keuken': 115, 'M26.13': 110, 'carriere-bezit-start': 108, N5: 102 };
+// M26.outro (141 s): leestijd door M26.19 en M26.20, geen stille scene; plafond 145 s (besluit coordinator 19-12, docs/MERGELOG-19-12.md), zoals M16.outro op 140
+const PLAFOND = { 'M26.outro': 145, 'M16.outro': 140, 'M15.outro': 125, 'story-opening-keuken': 115, 'M26.13': 110, 'carriere-bezit-start': 108, N5: 102 };
 for (const u of units) {
   if (u.duration <= LANG) continue;
   ok(u.regie.length > 0 || OPEN_ZONDER_NOOT.has(u.id), `${u.id} (${Math.round(u.duration)} s) heeft een regienoot`);

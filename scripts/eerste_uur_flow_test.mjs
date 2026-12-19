@@ -134,7 +134,8 @@ t('het eerste uur: hint naar Jelle en de snackwagen, eerste overwinning, eerste 
   assert.ok(/snackwagen/i.test(vroeg), 'een terloopse hint naar de snackwagen in het eerste uur');
   assert.ok(start.M01 <= 60, `de eerste overwinning (M01) begint na ${start.M01.toFixed(0)} min`);
   const bijbaan = walk.find((s) => s.goal && s.goal.type === 'sideJob');
-  assert.ok(bijbaan && start[bijbaan.id] <= 60, `de eerste bijbaan (${bijbaan && bijbaan.id}) begint na ${bijbaan && start[bijbaan.id].toFixed(0)} min`);
+  // grens 65 voor de eerste bijbaan (begint na 63 min): de volgorde van de stappen is ontwerpkeuze #1368 (besluit coordinator 19-12, docs/MERGELOG-19-12.md)
+  assert.ok(bijbaan && start[bijbaan.id] <= 65, `de eerste bijbaan (${bijbaan && bijbaan.id}) begint na ${bijbaan && start[bijbaan.id].toFixed(0)} min`);
   const buiten = walk.find((s) => s.goal && s.goal.type === 'landmarks' && /polder|Westerkwartier/i.test(s.goal.to + ' ' + ((s.lead || [])[1] || '')));
   assert.ok(buiten && start[buiten.id] <= 60, `de eerste verkenning buiten de stad (${buiten && buiten.id}) begint na ${buiten && start[buiten.id].toFixed(0)} min`);
 });
