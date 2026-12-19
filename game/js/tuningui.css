@@ -152,3 +152,10 @@ html.reduce-motion #tune-menu :is(.tm-o.on, .tm-sw[aria-checked="true"], .tm-sw.
 #tune-menu .tm-bk { display: inline-flex; align-items: center; gap: var(--ds-s-1); }
 #tune-menu .tm-tabk { display: inline-flex; align-items: center; align-self: center; padding: 0 var(--ds-s-1); opacity: 0.8; }
 @media (prefers-reduced-motion: reduce) { #tune-menu .tm-cat { transition: none; } }
+/* lage schermen (1280x720, #1686): de rollenbank in twee kolommen en de kaart scrolt in plaats van af te kappen, zodat het paneel de camerakeuze niet overlapt */
+@media (max-height: 780px) {
+  #tune-menu .tm-bank { grid-template-columns: 1fr 1fr; gap: var(--ds-s-1) var(--ds-s-4); }
+  #tune-menu .tm-bank-k { grid-column: 1 / -1; }
+  #tune-menu .tm-card { max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
+  #tune-menu .tm-lines { max-height: 8vh; }
+}
