@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { LAGEN_WEGEN } from './stad_laag.mjs';
 import { loadReliefRasters } from './terrain.mjs';
 import { poiLayers } from './poilagen.mjs';
-import { withRoofs } from './bag3d.mjs';
+import { withRoofs, dakkleurMatcher } from './bag3d.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { GameMap, applyMapExtras } = await import('../../game/js/mapdata.js');
@@ -53,7 +53,7 @@ export function cleanRow(o) {
 }
 
 // --- building attributes (scripts/world/building_attrs.py, docs/PROVINCIE-PLAN.md 0.1)
-export const ATTR_KEYS = ['hm', 'hsrc', 'roof', 'colour', 'rcolour', 'mat', 'rmat', 'year', 'bag', 'hmax', 'h50', 'hg', 'eave', 'rk', 'rd'];
+export const ATTR_KEYS = ['hm', 'hsrc', 'roof', 'colour', 'rcolour', 'mat', 'rmat', 'year', 'bag', 'hmax', 'h50', 'hg', 'eave', 'rk', 'rd', 'dk'];
 
 export function loadAttrs(root = ROOT) {
   const f = path.join(root, 'data/world/building_attrs.json.gz');
@@ -63,7 +63,9 @@ export function loadAttrs(root = ROOT) {
   const bag = fs.existsSync(bf) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(bf)).toString('utf8')) : [];
   // the real roofs (3D BAG roof planes, fetch_3dbag_dak.py, #1504): shape, eaves and ridge direction; without the file nothing changes
   withRoofs(bag, path.join(root, 'data/world/3dbag_dak.json.gz'));
-  return { osm, bag };
+  // the roof colour of the aerial photo (fetch_dakkleur.mjs, #1504): (pts) => dk | 0
+  const dakkleur = dakkleurMatcher(path.join(root, 'data/world/dakkleur.json.gz'));
+  return { osm, bag, dakkleur };
 }
 
 const polyArea = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length]; a += x0 * y1 - x1 * y0; } return Math.abs(a / 2); };
@@ -127,6 +129,8 @@ export function joinAttrs(buildings, attrs) {
       if (g3.year && !f.year) f.year = Math.round(g3.year);
       if (Number.isFinite(g3.rd) && f.rk && f.rk !== 'flat') f.rd = g3.rd;
     }
+    const dk = attrs.dakkleur ? attrs.dakkleur(b.pts) : 0;
+    if (dk > 0) f.dk = dk;
     src[f.hsrc]++;
     out.set(b, f);
   }
