@@ -135,15 +135,16 @@ export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null
       // S9c (#1487): de kits met een eigen omtrek (bijna alle) staan meteen. Alleen een kerk of station zonder omtrek wordt op de kerk of
       // het spoor van de tegels gepast en wacht daarvoor op een achtergrondvenster over de hele provincie (tot twee minuten): tot dan stond
       // er nergens een kit en was een kerk als de Jacobikerk in Uithuizen een flatblok van 27 m met woningramen (het tegelpand onder de kit).
-      // v077-x: the fort of Bourtange (on its church) and a bank building at each lock of sluizen.json (provincekits.js provExtraItems)
-      const locks = await fetch(new URL('sluizen.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((x) => (x && x.sluizen) || []).catch(() => []);
-      const all = [...j.items, ...provExtraItems(j.items, locks)];
-      const lone = all.filter(lonelyKitItem);
-      S.list = prepareLandmarks(all.filter((it) => !lonelyKitItem(it)), world.map);
+      const lone = j.items.filter(lonelyKitItem);
+      // v077-x: the bastion kits of Bourtange and a bank building at each lock of sluizen.json (provincekits.js provExtraItems); they come
+      // with the full list below, the locks are read meanwhile (a local file, no address)
+      const locksP = fetch(new URL('sluizen.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((x) => (x && x.sluizen) || []).catch(() => []);
+      S.list = prepareLandmarks(j.items.filter((it) => !lonelyKitItem(it)), world.map);
       setKitList(S.list); // (the tiles' own church kits leave the churches of this list alone, #406)
       S.layer = createLandmarkLayer(scene, S.list);
       // a church without an outline of its own is fitted to the tiles' church there: then the whole list, in place of the first
-      const full = await withTiles(world.map, lone.map((it) => [it.x, it.y]), () => prepareLandmarks(all, world.map), { radius: 60, token: 'kits' });
+      const full = await withTiles(world.map, lone.map((it) => [it.x, it.y]), () => prepareLandmarks(j.items, world.map), { radius: 60, token: 'kits' });
+      full.push(...prepareLandmarks(provExtraItems(j.items, await locksP), world.map));
       if (S.layer) S.layer.dispose();
       S.list = full;
       setKitList(S.list);
