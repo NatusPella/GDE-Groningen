@@ -28,3 +28,9 @@ Uitvoering: golf3-p29. Alle gewijzigde speltekst op een TTS-lijst; opnames door 
 19. **Bankjesboek** (#1641): een bankje is een rustplek met een kort, verzonnen gastenboekje; elke zitting levert één regel van een anonieme voorbijganger (geen echte namen, geen leed). Zie game/js/bankjesboek.js.
 20. **Het Loket (M03) houdt zijn leges van 150 euro** (#1615, audit-fun 20): het verhaal leunt erop (Tessa legt de rest bij) en de geldkromme blijft gelijk. Wat de speler ervoor terugkrijgt wordt nu gezegd: het werkbewijs en de brommer in de winkel (nasleep in missions_nieuw.js).
 21. **Stilte in gesprekken** (#1658): een scène van acht of meer beurten krijgt één `{pause=0.6}` (0,9 s bij een emotioneel slot) na de beste grap of de scherpste zin, alleen op [NIEUW]-regels zodat opnames niet stil vallen. Een stilte van 1,0 s of meer kan shots laten verschuiven; M30.1 staat daarom op 0,8 s.
+
+## Aanvulling 19-12 (v077-s-verhaal; eigenaar, via de coördinator)
+
+22. **Sticker en flyer (#1691):** de sticker FCG en de flyer Vera hebben verzonnen namen (DNL en Marit); geen echte club of artiest. Staat al in `streetclutter.js`, bewaakt door `besluiten_tekst_13_12_test`.
+23. **Kapitein Klaas woont in Zoutkamp (#1698):** zijn woonboot ligt in de haven van Zoutkamp; de Noorderhaven in Stad blijft een plek waar hij vaak komt. Dossier (`characterdossiers_story.js`), script en dit besluit volgen elkaar; Oma blijft aan de Noorderhaven (besluit 6).
+24. **Bijbaan, niet klus (#1674, #1657):** in speltekst heet het overal "bijbaan"; "klus" wordt afgekeurd in `text_audit`, met een allowlist met reden voor woorden als "klusjesman" en "klusbus" (iets anders) en voor namen in code.

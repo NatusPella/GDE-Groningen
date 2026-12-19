@@ -36,7 +36,7 @@ export const GLYPH = { ster: 'ster', vlag: 'vlag', ruit: 'tas', kruis: 'ehbo', r
 // volg: telt mee voor "het actieve doel". glyph: de vorm. label: de korte naam voor de afstandsregel en de schermlezer.
 export const NAV_TYPES = {
   heli: { rank: 100, volg: true, glyph: 'ring', label: 'Heli' },
-  klus: { rank: 90, volg: true, glyph: 'ruit', label: 'Klus' },
+  klus: { rank: 90, volg: true, glyph: 'ruit', label: 'Bijbaan' },
   missie: { rank: 80, volg: true, glyph: 'ster', label: 'Missie' },
   groep: { rank: 78, volg: true, glyph: 'ster', label: 'Missie van de groep' },
   eigen: { rank: 70, volg: true, glyph: 'vlag', label: 'Jouw doel' }, // glyph hangt van de soort doel af: zie eigenGlyph
@@ -101,7 +101,7 @@ export function resolveNavTargets(s) {
   if (!s.klus) voeg('uitdaging', s.uitdaging); // zoals de minikaart: een klus gaat voor een uitdaging
   const m = s.missie;
   if (valid(m)) {
-    if (s.klus) verberg('missie', 'klus actief');
+    if (s.klus) verberg('missie', 'bijbaan actief');
     else if (m.fase === 'cooldown') verberg('missie', 'afgerond');
     else if (m.fase === 'active') voeg('missie', m, { id: 'missie' });
     else if (m.opKaart) voeg('verhaal', m, { id: 'missie', rankPlus: 1 }); // een missie op de kaart die nog niet loopt is de volgende stap

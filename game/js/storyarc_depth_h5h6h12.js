@@ -43,7 +43,7 @@ export function diepteBlokken(FLAT_AT) {
     ],
     'h5-ypie': [
       A('h5d-melken', 'romp', 'Een ochtend op het erf', dienst(PLEK.erfNaast.to, PLEK.erfNaast.at, PLEK.erfNaast.r, 'h5d-melken', { job: 'boerderij', rounds: 3 }), { ...H5A, scenes: ['h5d-melken', 'h5d-melken.2'],
-        lead: ['A', 'Ypie zegt dat het erf om zes uur begint, en dat wij mogen meedoen. Kalfjes, hekken, erf: drie klussen bij boerderij De Zonnehoek. Ik ken dit werk, jij leert het.'],
+        lead: ['A', 'Ypie zegt dat het erf om zes uur begint, en dat wij mogen meedoen. Kalfjes, hekken, erf: drie bijbanen bij boerderij De Zonnehoek. Ik ken dit werk, jij leert het.'],
         done: ['T', 'Het erf is gedaan, en ik weet nu van wie de eieren zijn. Zeg het nog niet tegen Geesje.'] }),
     ],
     'h5-weer': [
@@ -123,7 +123,7 @@ export const DIEPTE_DOEL = {
 const p = (id, ch, area, goal, fn, knows) => ({ id, ch, area, goal, fn, figure: null, knows });
 export const DIEPTE_PLAN = {
   J3: [p('h5d-joost', 5, 'stad', 'Ga naar het portiek in Paddepoel voor agent Joost.', 'Joost Ensing, fietspatrouille, zoekt een mand en heeft een duif op zijn helm; Veldkamp zegt Zo.', 'De politie van de buurt is vriendelijk en komt altijd een beetje te laat.')],
-  'h5-ypie': [p('h5d-melken', 5, 'hogeland', 'Werk drie klussen op het erf van Ypie.', 'Kalfjes, hekken en het erf; Tessa ziet dat de eieren van Hindrik Oma Trijntjes eieren zijn.', 'De eieren van het erf zijn dezelfde als die van Oma Trijntje.')],
+  'h5-ypie': [p('h5d-melken', 5, 'hogeland', 'Werk drie bijbanen op het erf van Ypie.', 'Kalfjes, hekken en het erf; Tessa ziet dat de eieren van Hindrik Oma Trijntjes eieren zijn.', 'De eieren van het erf zijn dezelfde als die van Oma Trijntje.')],
   'h5-weer': [p('h5d-hooi', 5, 'hogeland', 'Rij drie ritten hooi voor Foppe.', 'Foppe voorspelt een bui om vier uur; het hooi is er voor drieën af.', 'Op een erf telt het weer, en Foppe heeft het bijna altijd goed.')],
   'h5-oogstfeest': [
     p('h5d-sleutel', 5, 'hogeland', 'Geef Tessa de sleutel van de rode auto op het dorpsplein.', 'Tammo legt de sleutel in Tessa\'s hand, met één regel over het stuur.', 'Tammo vertrouwt Tessa zijn auto toe, en dat zegt veel.'),

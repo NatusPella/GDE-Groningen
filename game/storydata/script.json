@@ -915,11 +915,10 @@
     {
      "speaker": "Tessa",
      "key": "A",
-     "text": "Wij brengen hem. Eerst even een klus op de Grote Markt, dan naar uw zus.",
+     "text": "Wij brengen hem. Eerst even een bijbaan op de Grote Markt, dan naar uw zus.",
      "tag": "NIEUW",
      "channel": "stem",
-     "textOnly": false,
-     "rec": "lines",
+     "textOnly": true,
      "voice": "Anita"
     },
     {
@@ -964,7 +963,7 @@
   },
   {
    "id": "M01.2",
-   "title": "Nul krassen, vijftienhonderd punten: de klus",
+   "title": "Nul krassen, vijftienhonderd punten: de bijbaan",
    "act": 1,
    "region": "Stad, Martinikerkhof naar de Grote Markt",
    "vehicle": "Berends bakkie",
@@ -2241,7 +2240,7 @@
   },
   {
    "id": "N1",
-   "title": "Een klus voor Sjabbe",
+   "title": "Een bijbaan voor Sjabbe",
    "act": 1,
    "region": "Stad, de Herestraat",
    "vehicle": "te voet",
@@ -6920,7 +6919,7 @@
   },
   {
    "id": "B1.3",
-   "title": "Autogesprekken akte 1: vraag van de dag (pool; taxi en klussen)",
+   "title": "Autogesprekken akte 1: vraag van de dag (pool; taxi en bijbanen)",
    "act": 1,
    "region": "Stad",
    "vehicle": "Escapade",
@@ -30036,7 +30035,7 @@
    "step": "h5d-melken",
    "kind": "key",
    "regie": [
-    "middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De klus is gedaan, de koeien liggen in de schaduw.",
+    "middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De bijbaan is gedaan, de koeien liggen in de schaduw.",
     "Tessa legt het ei terug op het stro, heel voorzichtig, alsof het iets kan vertellen."
    ],
    "lines": [
@@ -36912,7 +36911,7 @@
    "step": "h3x-pakketten",
    "kind": "key",
    "regie": [
-    "overdag. Sjabbe, klusser staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Sjabbe, klusser staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -36991,7 +36990,7 @@
    "step": "h3x-soep",
    "kind": "key",
    "regie": [
-    "overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -37070,7 +37069,7 @@
    "step": "h3x-dobbe",
    "kind": "key",
    "regie": [
-    "overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -37149,7 +37148,7 @@
    "step": "h3x-krant",
    "kind": "key",
    "regie": [
-    "overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -37228,7 +37227,7 @@
    "step": "h3x-verhuizing",
    "kind": "key",
    "regie": [
-    "overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -37307,7 +37306,7 @@
    "step": "h3x-balie",
    "kind": "key",
    "regie": [
-    "overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -37390,7 +37389,7 @@
    "step": "h3x-kamerkoning",
    "kind": "key",
    "regie": [
-    "overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {
@@ -37469,7 +37468,7 @@
    "step": "h3x-label",
    "kind": "key",
    "regie": [
-    "overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
+    "overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel."
    ],
    "lines": [
     {

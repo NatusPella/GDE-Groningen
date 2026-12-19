@@ -75,8 +75,8 @@ t('sidejobs.js gebruikt de regels: tempobonus als fooi, reeks via reeksNaTegensl
   assert.match(bron, /c\.streak = reeksNaTegenslag\(c\.streak, soort\)/);
   assert.match(bron, /reeksNaTegenslag\(c\.streak, 'aanrijding'\)/);
   assert.ok(!/c\.streak = 0;/.test(bron.split('function makeCtx')[1]), 'geen harde reset meer buiten de regels');
-  assert.match(bron, /\['Klussen', String\(c\.round\)\]/);
-  assert.match(bron, /Klus \$\{c\.round\} klaar · reeks \$\{c\.streak\}/);
+  assert.match(bron, /\['Bijbanen', String\(c\.round\)\]/);
+  assert.match(bron, /Bijbaan \$\{c\.round\} klaar · reeks \$\{c\.streak\}/);
   // de klok van de ronde wordt zonder allocatie bijgehouden (één vergelijking per frame)
   assert.match(bron, /if \(!\(c\.timeBudget >= c\.timeLeft\)\) c\.timeBudget = c\.timeLeft;/);
 });

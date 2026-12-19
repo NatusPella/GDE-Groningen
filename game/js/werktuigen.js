@@ -100,7 +100,7 @@ export function ontbreekt(set, rig, toetsen = { pto: 'G', hef: 'T' }) {
 
 // Past het werktuig of de machine bij het gewas dat nu op het veld staat? Voor oogsten telt het gewas dat op het veld staat; gras is voor de maaier, de rest voor de maaidorser.
 export function pastBij(set, taak, gewas) {
-  if (!set || set.taak !== taak) return { ok: false, reden: 'Dit werktuig doet een andere klus.' };
+  if (!set || set.taak !== taak) return { ok: false, reden: 'Dit werktuig doet een andere bijbaan.' };
   if (taak === 'oogsten') {
     if (set.gewas && !set.gewas.includes(gewas)) return { ok: false, reden: 'De maaier is voor gras; voor dit gewas heb je de maaidorser nodig.' };
     if (set.nietGewas && set.nietGewas.includes(gewas)) return { ok: false, reden: 'De maaidorser kan geen gras maaien: neem de maaier achter een trekker.' };

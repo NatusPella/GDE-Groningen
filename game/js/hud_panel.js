@@ -160,7 +160,7 @@ export const ROUTE_COLORS = { user: INK.routeUser, mission: INK.yellow, job: INK
 // its own mark in the minimap's edge arrow, so they never differ by colour
 // alone: verhaal/missie solid, jouw doel dashes, klus dots, opknappen dash-dot.
 const ROUTE_DASH = { mission: null, user: [2.2, 1.6], job: [0.01, 1.7], care: [2.6, 1.2, 0.01, 1.2] };
-export const routeLabel = (r) => (r.kind === 'user' ? 'Doel' : r.kind === 'job' ? 'Klus' : r.kind === 'care' ? (r.target && r.target.why === 'repair' ? 'Garage' : 'Opknappen') : 'Missie');
+export const routeLabel = (r) => (r.kind === 'user' ? 'Doel' : r.kind === 'job' ? 'Bijbaan' : r.kind === 'care' ? (r.target && r.target.why === 'repair' ? 'Garage' : 'Opknappen') : 'Missie');
 
 let els = null;
 // #802: schermnarratie — een eigen aria-live-regio en een begrensde wachtrij

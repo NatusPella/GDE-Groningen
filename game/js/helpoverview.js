@@ -23,7 +23,7 @@ export const HELP_TOPICS = [
     'Alles staat met uitleg onder {ESC} › Instellingen › Hints & uitleg › Kaartsignalen.',
   ] },
   { id: 'eerstedag', title: 'Je eerste dag in Grunn', lines: [
-    'Bovenin staat je eerste klus; volg de gele route. Daarna kun je zelf kiezen wat je doet.',
+    'Bovenin staat je eerste bijbaan; volg de gele route. Daarna kun je zelf kiezen wat je doet.',
     'Kleding wisselen kan in je thuis of in een kledingwinkel; met de politie op je hielen kan een andere outfit of de spuiterij je uit de nest helpen.',
     'Je garage repareert, spuit en levert je eigen voertuigen af; op de kaart zie je welke garage bij je in de buurt is.',
     'Met {5} zet je een routepunt naar je eigen doel en met de kaart kun je ook een taxi nemen of met bus en trein reizen.',

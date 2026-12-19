@@ -60,7 +60,7 @@ const FURNITURE = [
     perk: 'Terugkijken en het Kiekdoar Journaal', stat: ['Kiekdoar TV', 'Gespeelde verhaalscènes terugkijken'], replaces: true,
     at: { x: 3.7, z: 1.0, rot: 0, fit: 'w', size: 1.7 }, solid: [2.8, 0.2, 4.6, 1.35], use: { x: 5.25, z: 1.35 } },
   { id: 'prikbord', short: 'Woar Bin\'k', label: 'Wandkaart "Woar Bin\'k"', price: 19, desc: 'Heel Grunn aan de muur, punaises erbij',
-    perk: 'Kies een bestemming: GPS staat klaar', stat: ['Routeplanner', 'Winkels, klussen, stations'],
+    perk: 'Kies een bestemming: GPS staat klaar', stat: ['Routeplanner', 'Winkels, bijbanen, stations'],
     at: { x: 0.1, y: 0.5, z: 6.7, rot: Math.PI / 2, fit: 'w', size: 1.1 }, use: { x: 0.95, z: 6.7 } },
   { id: 'frituur', short: 'Vetpot', label: 'Frituurpan "Vetpot"', price: 129, desc: 'Twee manden, heet in één minuut',
     perk: 'Eierbal thuis: +20 pantser, sneller weer trek', stat: ['Frituur thuis', 'Elke 15 s, pantser tot 60'], replaces: true,
@@ -438,7 +438,7 @@ export function furniturePrompt(k, w) {
     case 'f-tv': return tv ? ['Uitzetten', `Kiekdoar TV: ${tv.title}`] : ['Tv kijken', 'Kiekdoar TV: terugkijken en het journaal'];
     case 'f-prikbord': return ['Wandkaart', 'Kies waar je heen wilt, de GPS doet de rest'];
     case 'f-plant': return state.stek ? ['Stekjes verkopen', `${state.stek} ${state.stek > 1 ? 'dagen' : 'dag'} gegroeid: €${state.stek * STEK_PAY}`] : ['Stekkie', 'Nog geen stekjes. Morgen weer kijken'];
-    case 'f-bureau': return ['Pc aan', 'Klussen, kasboek en de flat inrichten'];
+    case 'f-bureau': return ['Pc aan', 'Bijbanen, kasboek en de flat inrichten'];
     default: return null;
   }
 }
@@ -601,7 +601,7 @@ function newsLines(w) {
   const found = eggs.filter((e) => e.found).length;
   const say = (text) => ({ speaker: 'Nieuwslezer', text, src: null, dur: 0 });
   const out = [say('Goeienavond Grunn, dit is het Kiekdoar Journaal.')];
-  out.push(say(st.missionsDone ? `De mysterieuze klussers uit Paddepoel hebben al ${st.missionsDone} klussen op hun naam.` : 'Rustig in Stad. Verdacht rustig.'));
+  out.push(say(st.missionsDone ? `De mysterieuze klussers uit Paddepoel hebben al ${st.missionsDone} bijbanen op hun naam.` : 'Rustig in Stad. Verdacht rustig.'));
   out.push(say(st.playerWrecks ? `Garages juichen: al ${st.playerWrecks} auto's afgeschreven in de stad.` : 'Opvallend: nog geen auto afgeschreven. Garages maken zich zorgen.'));
   if (eggs.length) out.push(say(found ? `Eierbaljager gesignaleerd: ${found} van de ${eggs.length} verstopte eierballen zijn al weg.` : `Ergens in Stad liggen ${eggs.length} eierballen verstopt. Niemand weet waar.`));
   if (st.copKills) out.push(say('De politie zoekt nog altijd getuigen. Bellen kan, maar niemand doet het.'));
@@ -737,11 +737,11 @@ function pcMenu(w) {
     };
   });
   return {
-    name: 'Warkplak', type: 'eikea', color: '#1e9e56', tagline: 'Ubbo draait. Klus, kasboek of de boel verschuiven',
+    name: 'Warkplak', type: 'eikea', color: '#1e9e56', tagline: 'Ubbo draait. Bijbaan, kasboek of de boel verschuiven',
     sections: () => {
       const s = summary(getLedger());
       return [
-        { title: 'Klus', items: [{ id: 'klus', label: 'Beste bijbaantje zoeken', desc: 'Ubbo zet de dichtstbijzijnde klus op de GPS', verb: 'Zoeken', price: 0, keepFocus: true, buy() { closeShopMenu(); bestJob(w); return 'Route staat'; } }] },
+        { title: 'Bijbaan', items: [{ id: 'klus', label: 'Beste bijbaantje zoeken', desc: 'Ubbo zet de dichtstbijzijnde bijbaan op de GPS', verb: 'Zoeken', price: 0, keepFocus: true, buy() { closeShopMenu(); bestJob(w); return 'Route staat'; } }] },
         { title: 'Kasboek', note: 'Alles wat je verdient en uitgeeft', items: [
           { id: 'kas-v', label: 'Vandaag', desc: `Binnen ${euro(s.todayIn)}, uit ${euro(s.todayOut)}`, plain: true, price: 0, buy: () => '' },
           { id: 'kas-w', label: 'Deze week', desc: `Binnen ${euro(s.weekIn)}, uit ${euro(s.weekOut)}`, plain: true, price: 0, buy: () => '' },
@@ -755,7 +755,7 @@ function pcMenu(w) {
 
 function bestJob(w) {
   const spots = getSideJobSpotsForRender();
-  if (!spots.length) { w.addMessage('Ubbo vindt geen klussen. Raar', 3); return; }
+  if (!spots.length) { w.addMessage('Ubbo vindt geen bijbanen. Raar', 3); return; }
   const p = hoofdspeler(w);
   const s = spots.reduce((b, o) => (!b || Math.hypot(o.x - p.x, o.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y) ? o : b), null);
   setUserWaypoint(s.x, s.y, s.job.name);

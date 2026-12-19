@@ -126,7 +126,7 @@ function getMomentTitle(moment) {
 
 function getDeeperExplanation(moment, info) {
   const duur = moment.duurTyp || 0;
-  const uren = !duur ? 'een eerste klus' : duur >= 60 ? `ca. ${Math.round(duur / 60 * 10) / 10} uur` : `ca. ${duur} min`;
+  const uren = !duur ? 'een eerste bijbaan' : duur >= 60 ? `ca. ${Math.round(duur / 60 * 10) / 10} uur` : `ca. ${duur} min`;
 
   if (moment.moment === 'intro') {
     return `Start de eerste stappen van ${info.naam} (${uren}).`;
