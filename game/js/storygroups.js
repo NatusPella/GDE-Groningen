@@ -14,6 +14,7 @@
 //   - story.run is de instantie van de lopende missie van deze groep: NPC's, voertuigen en doelen dragen die (groupscene.js), zodat twee groepen die
 //     dezelfde missie spelen elk hun eigen exemplaar hebben en niemand een ander blokkeert of dubbel spawnt.
 //   - story.joined is wie bij het begin van de huidige stap erbij was of later meedeed; zij krijgen de beloning (#429).
+//   - auto: de groep die een opdracht losmaakte (followMissionGroups) en na de opdracht terugkeert; null bij een eigen keuze (Mijn eigen verhaal blijft zo).
 //   - away: leden die tijdelijk weg zijn (verbinding verbroken); ze houden hun plek in de groep tot ze definitief weggaan.
 // Per speler (#429): own[slot] = { step, mission, label } is zijn eigen voortgang. Voegt hij zich bij een andere groep, dan wordt zijn eigen stand
 // geparkeerd (parked[slot]) en komt terug als hij "Mijn eigen verhaal" kiest zonder groepsstand.
@@ -24,6 +25,7 @@ export const MAX_MEMBERS = 16;
 export const MAX_SLOT = 63;
 export const INVITE_SEC = 20;      // een uitnodiging "Samen met ..." vervalt na zoveel seconden zonder antwoord (geen antwoord is nee)
 export const MAX_INVITES = 12;
+export const MISSION_GRACE_S = 20; // zoveel seconden wacht een nieuwe host op de opdrachtgroepen na een hostwissel
 export const OWN_LABEL = 'Mijn eigen verhaal';
 
 const LABEL_MAX = 80, MISSION_MAX = 48;
@@ -58,7 +60,7 @@ export function allTogether(reg, connected) {
 function newGroup(reg, members, story, nu) {
   if (reg.order.length >= MAX_GROUPS) return null;
   const id = `g${++reg.seq}`;
-  const g = { id, members: uniq(members), label: '', story: story || emptyStory(nu), scene: null, clock: null, away: [] };
+  const g = { id, members: uniq(members), label: '', story: story || emptyStory(nu), scene: null, clock: null, away: [], auto: null };
   if (!g.story.run) g.story.run = nextRun(reg);
   g.story.joined = uniq([...g.story.joined, ...g.members]);
   reg.groups[id] = g; reg.order.push(id);
@@ -84,10 +86,19 @@ function removeFromGroup(reg, slot) {
 // ---- joining the session and "Mijn eigen verhaal"
 // Een speler komt in de sessie: hij begint met zijn eigen verhaal (een groep van één) met zijn eigen voortgang (#429), tenzij hij al ergens zit.
 // ownStory is zijn eigen stand uit zijn savegame ({ step, mission, label }); zonder is hij bij het begin.
-export function join(reg, slot, ownStory = null, nu = 0) {
+// together: de standaard van een sessie. Wie binnenkomt speelt samen met de eerste groep (iedereen in één groep: alles loopt zoals voorheen); "Mijn eigen verhaal"
+// is een keuze. Zonder together (of zonder groep om bij aan te sluiten) begint hij met zijn eigen verhaal.
+export function join(reg, slot, ownStory = null, nu = 0, { together = false } = {}) {
   if (!reg || !isSlot(slot)) return null;
   const had = groupOf(reg, slot);
   if (had) { had.away = had.away.filter((s) => s !== slot); touch(reg); return had; }
+  const first = together ? groups(reg).find((g) => g.members.length < MAX_MEMBERS) : null;
+  if (first) {
+    reg.own[slot] = { step: Math.max(0, Math.floor(Number(ownStory && ownStory.step) || (reg.own[slot] && reg.own[slot].step) || 0)), mission: null, label: '' };
+    first.members = uniq([...first.members, slot]); first.story.joined = uniq([...first.story.joined, slot]); reg.of[slot] = first.id;
+    touch(reg);
+    return first;
+  }
   const o = ownStory || {};
   reg.own[slot] = { step: Math.max(0, Math.floor(Number(o.step) || (reg.own[slot] && reg.own[slot].step) || 0)), mission: o.mission ? text(String(o.mission), MISSION_MAX) : null, label: text(o.label, LABEL_MAX) };
   const g = newGroup(reg, [slot], { ...emptyStory(nu), step: reg.own[slot].step, mission: reg.own[slot].mission, label: reg.own[slot].label }, nu);
@@ -106,7 +117,7 @@ export function goOwn(reg, slot, nu = 0) {
 
 // Een groep splitsen: `slots` verlaten de groep en vormen samen een nieuwe groep. Beide helften spelen de lopende missie door waar de groep was.
 // Alleen wie in `slots` zit gaat mee; blijft er niemand over, dan is er niets te splitsen (geen lege groep). Geeft { group, left } of { group: null }.
-export function split(reg, gid, slots, nu = 0) {
+export function split(reg, gid, slots, nu = 0, { auto = false } = {}) {
   const g = reg && reg.groups[gid];
   const leave = uniq(slots).filter((s) => g && g.members.includes(s));
   if (!g || !leave.length || leave.length >= g.members.length || reg.order.length >= MAX_GROUPS) return { group: null, left: [] };
@@ -117,6 +128,7 @@ export function split(reg, gid, slots, nu = 0) {
   for (const s of leave) removeFromGroup(reg, s);
   g.story.joined = g.story.joined.filter((s) => g.members.includes(s));
   const ng = newGroup(reg, leave, story, nu);
+  if (ng && auto) ng.auto = g.id;
   for (const s of leave) reg.own[s] = { step: story.step, mission: story.mission, label: story.label };
   touch(reg);
   return { group: ng, left: leave };
@@ -166,6 +178,7 @@ export function joinGroup(reg, slot, gid, nu = 0) {
   if (mine && old.members.length === 1) reg.parked[slot] = { step: mine.step, mission: mine.mission, label: mine.label };
   const out = old ? removeFromGroup(reg, slot) : null;
   target.members = uniq([...target.members, slot]);
+  target.auto = null; // een bewuste keuze: de groep keert niet meer vanzelf terug
   target.story.joined = uniq([...target.story.joined, slot]);
   reg.of[slot] = target.id;
   touch(reg);
@@ -295,6 +308,7 @@ export function snapshot(reg) {
       s: [g.story.step, g.story.mission, g.story.label, g.story.run, Math.round(g.story.since * 10) / 10, g.story.joined.slice()],
       sc: g.scene ? [g.scene.id, g.scene.kind, Math.round(g.scene.since * 10) / 10] : null,
       k: g.clock ? [Math.round(g.clock.offset * 100) / 100] : null,
+      au: g.auto || null,
     })),
     o: Object.keys(reg.own).map((k) => [Number(k), reg.own[k].step, reg.own[k].mission, reg.own[k].label]),
     p: Object.keys(reg.parked).map((k) => [Number(k), reg.parked[k].step, reg.parked[k].mission, reg.parked[k].label]),
@@ -318,6 +332,7 @@ export function restore(snap) {
       story: { step: Math.max(0, Math.floor(Number(step) || 0)), mission: mission ? text(String(mission), MISSION_MAX) : null, label: text(label, LABEL_MAX), run: text(String(run || ''), 12), since: Number.isFinite(since) ? since : 0, joined: uniq(joined).filter((s) => members.includes(s)) },
       scene: Array.isArray(x.sc) && Number.isFinite(x.sc[0]) ? { id: x.sc[0], kind: text(String(x.sc[1]), 12), since: Number.isFinite(x.sc[2]) ? x.sc[2] : 0 } : null,
       clock: Array.isArray(x.k) && Number.isFinite(x.k[0]) ? { offset: x.k[0] } : null,
+      auto: typeof x.au === 'string' ? text(x.au, 12) : null,
     };
     reg.groups[id] = g; reg.order.push(id);
     for (const s of members) reg.of[s] = id;
@@ -338,21 +353,37 @@ export function readRegistryEvent(b, current = null) {
 export const snapshotBytes = (reg) => JSON.stringify(snapshot(reg) || {}).length;
 
 // ---- koppeling met de bestaande opdrachtgroepen (#452, coopmissie.js): wie samen een opdracht speelt, zit in dezelfde story group
-// missionGroups: [{ id, label, index, deelnemers: [slot] }]. De opdrachtgroep is de bron van wie meespeelt; het register volgt.
+// missionGroups: [{ id, label, index, deelnemers: [slot], leider }]. De opdrachtgroep is de bron van wie meespeelt; het register volgt.
+// - Wie samen een opdracht speelt komt in één groep (samengevoegd).
+// - Wie in die groep zit maar niet meedoet (een kijker die N zei) blijft erin, zoals voorheen: de scènes gaan nog naar iedereen. Alleen als een tweede
+//   opdracht tegelijk loopt met leden van dezelfde groep, wordt de eerste groep losgemaakt (auto): twee opdrachten tegelijk zijn twee verhalen.
+// - Een losgemaakte groep zonder opdracht en zonder scène keert terug naar waar ze vandaan kwam (tenzij iemand bewust van groep wisselde).
 export function followMissionGroups(reg, missionGroups, nu = 0) {
   if (!reg) return;
-  for (const mg of missionGroups || []) {
-    const ds = uniq(mg.deelnemers).filter((s) => groupOf(reg, s));
-    if (!ds.length) continue;
+  const lijst = (missionGroups || []).map((mg) => ({ mg, ds: uniq(mg.deelnemers).filter((s) => groupOf(reg, s)) })).filter((x) => x.ds.length);
+  for (const { mg, ds } of lijst) {
     const gids = new Set(ds.map((s) => groupIdOf(reg, s)));
     let target = reg.groups[groupIdOf(reg, mg.leider != null && ds.includes(mg.leider) ? mg.leider : ds[0])];
     for (const gid of gids) if (gid !== target.id && reg.groups[gid]) target = merge(reg, target.id, gid, nu).group || target;
-    // een groep die méér leden heeft dan de opdracht: de overige leden gaan eruit (de opdrachtgroep wint, die kiest wie meedoet)
-    const extra = target.members.filter((s) => !ds.includes(s));
-    if (extra.length && extra.length < target.members.length) {
-      const sp = split(reg, target.id, extra, nu);
-      if (sp.group) target = reg.groups[groupIdOf(reg, ds[0])] || target;
+    const rivals = lijst.some((o) => o.mg !== mg && o.mg.id !== mg.id && o.ds.some((s) => target.members.includes(s) && !ds.includes(s)));
+    if (rivals && ds.length < target.members.length) {
+      const sp = split(reg, target.id, ds, nu, { auto: true });
+      if (sp.group) target = sp.group;
     }
     if (target.story.mission !== mg.id) setStory(reg, target.id, { mission: mg.id, label: mg.label || '', step: Number.isInteger(mg.index) ? mg.index : undefined }, nu);
   }
+  // een opdracht die niet meer loopt: de stap eindigt hier zonder beloning (de uitbetaling loopt via de beloningslaag van de host, finishStep geeft de lijst)
+  // Na een hostwissel is de lijst van opdrachtgroepen even leeg (de nieuwe host zet ze terug): een opdracht die deze host nog nooit zag of die pas kort geleden
+  // begon, blijft staan; ze vervalt pas als ze hier eerst liep en nu weg is, of als ze na MISSION_GRACE_S nog steeds niet terugkwam.
+  const live = new Set(lijst.map((x) => x.mg.id));
+  const seen = reg.seen || (reg.seen = new Set());
+  if (reg.t0 == null) reg.t0 = nu;
+  for (const id of live) seen.add(id);
+  const ended = [];
+  for (const g of groups(reg)) if (g.story.mission && !live.has(g.story.mission) && (seen.has(g.story.mission) || nu - reg.t0 > MISSION_GRACE_S)) { const r = failStep(reg, g.id, nu); if (r) ended.push(r.run); }
+  for (const g of groups(reg)) {
+    if (g.auto && !g.story.mission && !g.scene && reg.groups[g.auto] && g.id !== g.auto) merge(reg, g.auto, g.id, nu);
+    else if (g.auto && !reg.groups[g.auto]) g.auto = null;
+  }
+  return ended;
 }

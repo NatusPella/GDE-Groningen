@@ -43,6 +43,15 @@ export function recipientsFor(reg, fromSlot, connected, except = null) {
   return sceneRecipients(reg, gid, connected, except);
 }
 
+// Stuurt een bericht naar de lijst slots (null = naar iedereen, het oude gedrag); de host zelf (0) speelt lokaal en krijgt niets over het net.
+export function sendTo(announce, body, slots) {
+  if (!slots) return announce(body);
+  let ok = true;
+  for (const s of slots) if (s !== 0) ok = announce(body, s) && ok;
+  return ok;
+}
+export { allTogether };
+
 // ---- pauze en bezig
 // Pauzeert deze speler (hard: het scherm staat stil) door een scene of dialoog? Alleen als zijn eigen groep er een heeft.
 export const pausedFor = (reg, slot) => { const s = sceneOf(reg, slot); return !!s; };

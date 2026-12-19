@@ -220,14 +220,28 @@ t('protocol: versieveld, achterwaarts consistent, begrensd en niet te vertrouwen
   assert.equal(sg.join(vol, 9, null, 0), null); assert.equal(sg.groups(vol).length, 8, 'hoogstens 8 groepen');
 });
 
-t('opdrachtgroepen (#452) en verhaalgroepen blijven in de pas', () => {
+t('opdrachtgroepen (#452) en verhaalgroepen blijven in de pas; kijkers blijven in de groep, twee opdrachten tegelijk worden twee verhalen', () => {
   const reg = start();
   sg.followMissionGroups(reg, [{ id: '3|Rondje', label: 'Rondje', index: 3, deelnemers: [0, 1], leider: 0 }, { id: '8|Taxi', label: 'Taxi', index: 8, deelnemers: [2], leider: 2 }], 1);
   assert.ok(sg.sameGroup(reg, 0, 1)); assert.ok(!sg.sameGroup(reg, 0, 2));
   assert.equal(sg.groupOf(reg, 0).story.label, 'Rondje'); assert.equal(sg.groupOf(reg, 2).story.mission, '8|Taxi');
-  sg.followMissionGroups(reg, [{ id: '3|Rondje', label: 'Rondje', index: 3, deelnemers: [0], leider: 0 }], 2); // B stapte uit de opdracht: hij gaat eruit
-  assert.ok(!sg.sameGroup(reg, 0, 1), 'B is een eigen verhaal gestart');
-  assert.equal(sg.groupOf(reg, 0).story.mission, '3|Rondje');
+  const ended = sg.followMissionGroups(reg, [{ id: '3|Rondje', label: 'Rondje', index: 3, deelnemers: [0], leider: 0 }], 2);
+  assert.equal(ended.length, 1, 'de Taxi-opdracht is voorbij'); assert.equal(sg.groupOf(reg, 2).story.mission, null);
+  assert.ok(sg.sameGroup(reg, 0, 1), 'B zei N en kijkt mee: hij blijft in de groep, zoals voorheen');
+  // standaard samen: iedereen in één groep; twee opdrachten tegelijk maken er twee verhalen van, en daarna keert het terug
+  const samen = sg.createRegistry(); for (const s of alle) sg.join(samen, s, null, 0, { together: true });
+  assert.equal(sg.groups(samen).length, 1, 'de standaard: alles in één groep');
+  sg.followMissionGroups(samen, [{ id: '3|Rondje', label: 'Rondje', index: 3, deelnemers: [0], leider: 0 }], 1);
+  assert.equal(sg.groups(samen).length, 1, 'één opdracht met kijkers splitst niets');
+  sg.followMissionGroups(samen, [{ id: '3|Rondje', label: 'Rondje', index: 3, deelnemers: [0], leider: 0 }, { id: '5|Taxi', label: 'Taxi', index: 5, deelnemers: [1], leider: 1 }], 2);
+  assert.equal(sg.groups(samen).length, 2, 'twee opdrachten tegelijk: twee verhalen');
+  assert.equal(sg.groupOf(samen, 0).story.mission, '3|Rondje'); assert.equal(sg.groupOf(samen, 1).story.mission, '5|Taxi'); assert.ok(sg.sameGroup(samen, 1, 2));
+  sg.followMissionGroups(samen, [], 3);
+  assert.equal(sg.groups(samen).length, 1, 'na de opdrachten keert de losgemaakte groep terug (iedereen weer samen)');
+  // een bewuste keuze blijft staan
+  sg.followMissionGroups(samen, [{ id: '3|Rondje', deelnemers: [0], leider: 0 }, { id: '5|Taxi', deelnemers: [1], leider: 1 }], 4);
+  sg.goOwn(samen, 2, 5); sg.followMissionGroups(samen, [], 6);
+  assert.deepEqual(sg.groups(samen).map((g) => g.members.join()).sort(), ['0,1', '2'], 'de losgemaakte groep keert terug, wie bewust een eigen verhaal koos blijft alleen');
 });
 
 t('wie speelt wat: groepen, eigen verhaal en wie in een filmpje zit', () => {
@@ -251,11 +265,13 @@ t('netwerk: knooppunt houdt een kopie en stuurt alleen bij een wijziging; elke s
   const w = {}, net = hub();
   assert.equal(nt.hostTick(w, net, 0), true); assert.equal(net.sent.filter((x) => x.b.k === 'vgroepen').length, 2, 'naar de gasten 1 en 2, niet naar zichzelf');
   net.sent.length = 0; assert.equal(nt.hostTick(w, net, 1), false); assert.equal(net.sent.length, 0, 'geen wijziging, geen verkeer');
+  assert.equal(sg.groups(w.verhaalGroepen).length, 1, 'de standaard van een sessie: iedereen in één groep');
+  assert.equal(nt.hostMessage(w, net, { k: 'vgvraag', a: 'eigen' }, 2, 1), true); assert.equal(sg.groups(w.verhaalGroepen).length, 2);
   // gast C (2) nodigt gast B (1) uit: de host voert uit maar beslist niets
   assert.equal(nt.hostMessage(w, net, { k: 'vgvraag', a: 'nodig', naar: 1 }, 2, 2), true);
   assert.deepEqual(net.sent.find((x) => x.b.k === 'vgnodig').s, 1);
   assert.equal(nt.hostMessage(w, net, { k: 'vgvraag', a: 'antwoord', ja: true, van: 2 }, 1, 3), true);
-  assert.ok(sg.sameGroup(w.verhaalGroepen, 1, 2)); assert.ok(!sg.sameGroup(w.verhaalGroepen, 0, 1));
+  assert.ok(sg.sameGroup(w.verhaalGroepen, 1, 2)); assert.ok(!sg.sameGroup(w.verhaalGroepen, 0, 1), 'B verliet de groep van A voor die van C');
   assert.equal(nt.hostMessage(w, net, { k: 'vgvraag', a: 'nodig', naar: 9 }, 2, 3), false, 'onbekende speler');
   assert.equal(nt.hostMessage(w, net, { k: 'vgvraag', a: 'eigen' }, 1, 4), true); assert.ok(sg.isSolo(w.verhaalGroepen, 1));
   // een gast leest het bericht en krijgt hetzelfde register
@@ -266,15 +282,16 @@ t('netwerk: knooppunt houdt een kopie en stuurt alleen bij een wijziging; elke s
 });
 t('netwerk: wie wegvalt houdt zijn plek, wie vertrekt gaat eruit; de host kan wisselen zonder dat een groep het merkt', () => {
   const w = {}, net = hub(); nt.hostTick(w, net, 0);
-  const reg = w.verhaalGroepen; sg.setStory(reg, sg.groupIdOf(reg, 1), { mission: 'Y', step: 5 }, 1);
-  net.roster[1].verbinding = 'lost'; nt.hostTick(w, net, 1); assert.ok(sg.groupOf(reg, 1).away.includes(1)); assert.equal(sg.groupOf(reg, 1).story.mission, 'Y');
-  net.roster[1].verbinding = 'ok'; nt.hostTick(w, net, 2); assert.equal(sg.groupOf(reg, 1).away.length, 0);
+  const reg = w.verhaalGroepen; const mg = [{ id: 'Y', label: 'Missie Y', index: 5, deelnemers: [1], leider: 1 }];
+  nt.hostTick(w, net, 0.5, mg);
+  net.roster[1].verbinding = 'lost'; nt.hostTick(w, net, 1, mg); assert.ok(sg.groupOf(reg, 1).away.includes(1)); assert.equal(sg.groupOf(reg, 1).story.mission, 'Y');
+  net.roster[1].verbinding = 'ok'; nt.hostTick(w, net, 2, mg); assert.equal(sg.groupOf(reg, 1).away.length, 0);
   // de host (slot 0) valt weg; de momentopname gaat over een nieuwe host die de lijst heeft
   const mo = leesMomentopname(JSON.stringify(maakMomentopname({ groepen: sg.snapshot(reg), spelers: [], tijd: {}, wanted: {}, ver: {} })));
   assert.ok(mo && mo.groepen, 'de verhaalgroepen zitten in de momentopname');
   const nieuw = {}; assert.equal(nt.adoptSnapshot(nieuw, mo.groepen), true);
   const net2 = hub(); net2.roster = [{ slot: 1, verbinding: 'ok' }, { slot: 2, verbinding: 'ok' }];
-  nt.hostTick(nieuw, net2, 10);
+  nt.hostTick(nieuw, net2, 10); nt.hostTick(nieuw, net2, 12);
   assert.equal(sg.groupOf(nieuw.verhaalGroepen, 1).story.mission, 'Y'); assert.equal(sg.groupOf(nieuw.verhaalGroepen, 1).story.step, 5);
   assert.equal(sg.groupOf(nieuw.verhaalGroepen, 0), null, 'de oude host staat niet meer in de lijst');
   assert.equal(maakMomentopname({ groepen: { v: 99 } }).groepen, null); assert.equal(maakMomentopname({}).groepen, null, 'een oude host heeft geen groepen');
