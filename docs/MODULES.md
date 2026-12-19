@@ -1580,7 +1580,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | seating3d.js | 649 | het zadel ligt zo ver onder het heupgewricht van het eigen model (fietsstoel: seat.y + HIP_Y is de heup, het zadel 0,84 bij 1,02) |
 | seawater.js | 44 | The open sea as water for boats (#233). |
 | seededrandom.js | 14 | Seeded random (mulberry32): één klein bestand, zodat devflags.js het kan laden zonder de hele spelbot-logica (botlogic.js, 82 kB) voor elke speler binnen te ... |
-| seinpalen3d.js | 91 | Seinpalen en stopmarkers langs het spoor (#1695). |
+| seinpalen3d.js | 95 | Seinpalen en stopmarkers langs het spoor (#1695). |
 | semitrailer.js | 101 | Vrachtwagen met oplegger: pure logica (geen THREE, geen DOM). |
 | serverbrowser.js | 155 | Samen spelen: de Serverbrowser (docs/COOP-LOBBY-FLOW.md). |
 | serverbrowserbron.js | 57 | De bron van de Serverbrowser: luistert op de openbare lijst-onderwerpen (dezelfde brokers als de lobby, alleen LEZEN, constitution 4) en geeft elke REFRESH_M... |

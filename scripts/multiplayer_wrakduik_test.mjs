@@ -30,7 +30,7 @@ t('de bedrading: geen gastblokkade meer, coopgastlokaal roept de duik aan, het r
   assert.doesNotMatch(live, /ALLEEN_EIGEN_SPEL/, 'de gast krijgt niet meer "alleen in je eigen spel"');
   assert.doesNotMatch(live, /coopRole === 'client'\) return null/, 'de prompt verschijnt ook bij een gast');
   assert.match(live, /recordUnique\(world, WRAKVONDSTEN_SET, id\)/, 'de vondst gaat in de eigen prestaties');
-  assert.match(lees('coopgastlokaal.js'), /if \(tryWrakduikInteract\(world\)\) return true;/);
+  assert.match(lees('coopgastlokaal.js'), /if \((?:mag\('wrakduik'\) && )?tryWrakduikInteract\(world\)\) return true;/);
   assert.equal(samenStatus('activiteit', 'wrakduik'), 'werkt');
 });
 

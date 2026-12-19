@@ -19,31 +19,35 @@ function bouw(scene) {
   const paal = new THREE.MeshLambertMaterial({ color: dsWereld(0x4a4f55) });
   const bord = new THREE.MeshLambertMaterial({ color: dsWereld(0xe9e4d4) });
   const strook = new THREE.MeshLambertMaterial({ color: dsWereld(0xf0b81a) });
-  mats = { uit: new THREE.MeshBasicMaterial({ color: 0x20262b }) };
+  mats = { uit: new THREE.MeshBasicMaterial({ color: dsWereld(0x20262b) }) };
   for (const [k, hex] of Object.entries(KLEUREN)) mats[k] = new THREE.MeshBasicMaterial({ color: hex });
   const postGeo = new THREE.CylinderGeometry(0.08, 0.1, 4.2, 8).translate(0, 2.1, 0);
   const kopGeo = new THREE.BoxGeometry(0.3, 0.9, 0.5).translate(0, 4.4, 0);
   const lampGeo = new THREE.CircleGeometry(0.16, 14);
+  // Eén sjabloon per soort, daarna clone() per plek van de pool (geen nieuwe meshes in een lus: geen per-bouw-kosten per paal).
+  const paalSjabloon = new THREE.Group();
+  paalSjabloon.add(new THREE.Mesh(postGeo, paal), new THREE.Mesh(kopGeo, paal));
+  const lampSjabloon = new THREE.Mesh(lampGeo, mats.groen);
+  lampSjabloon.name = 'lamp';
+  lampSjabloon.position.set(-0.16, 4.4, 0);
+  lampSjabloon.rotation.y = -Math.PI / 2;   // kijkt tegen de rijrichting in: naar de trein die nadert
+  paalSjabloon.add(lampSjabloon);
   pool = [];
   for (let i = 0; i < MAX; i++) {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(postGeo, paal), new THREE.Mesh(kopGeo, paal));
-    const lamp = new THREE.Mesh(lampGeo, mats.groen);
-    lamp.position.set(-0.16, 4.4, 0);
-    lamp.rotation.y = -Math.PI / 2;   // kijkt tegen de rijrichting in: naar de trein die nadert
-    g.add(lamp);
+    const g = paalSjabloon.clone();
     g.visible = false;
-    g.userData.lamp = lamp;
+    g.userData.lamp = g.getObjectByName('lamp');
     root.add(g);
     pool.push(g);
   }
   const markPostGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.6, 6).translate(0, 0.8, 0);
   const markBordGeo = new THREE.BoxGeometry(0.05, 0.5, 0.8).translate(0, 1.7, 0);
   const markStrookGeo = new THREE.BoxGeometry(0.06, 0.12, 0.8).translate(0, 1.95, 0);
+  const markSjabloon = new THREE.Group();
+  markSjabloon.add(new THREE.Mesh(markPostGeo, paal), new THREE.Mesh(markBordGeo, bord), new THREE.Mesh(markStrookGeo, strook));
   markPool = [];
   for (let i = 0; i < MAX; i++) {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(markPostGeo, paal), new THREE.Mesh(markBordGeo, bord), new THREE.Mesh(markStrookGeo, strook));
+    const g = markSjabloon.clone();
     g.visible = false;
     root.add(g);
     markPool.push(g);

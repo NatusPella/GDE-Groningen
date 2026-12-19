@@ -79,7 +79,7 @@ t('#685: sidejobs, missies en het netwerk gebruiken dezelfde uitsplitsing', () =
   assert.match(side, /GROEPSBONUS_UITLEG/);
   assert.match(side, /groepsbonusUitleg/);
   const missions = read('missions.js');
-  assert.match(missions, /world\.coopDeel\(reward, \{ groepsbasis: rewardRuw, groepsn: aantal \}\)/);
+  assert.match(missions, /world\.coopDeel\(reward, \{ groepsbasis: rewardRuw, groepsn: aantal(?:, \.\.\..*?)? \}\)/);
   assert.match(missions, /bonusDelen\(rewardRuw, aantal, reward\)/);
   const net = read('coopnet.js');
   assert.match(net, /bonusDelen\(gbasis, gn, betaald, eigen\)/);

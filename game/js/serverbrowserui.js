@@ -32,16 +32,16 @@ export function openServerbrowser(env = {}) {
       `<div class="sb-kolommen">` +
       `<section class="sb-lijst" aria-label="${esc(TEKST.lijstKop)}"><div class="sb-lijstkop"><h2>${esc(TEKST.lijstKop)}</h2>` +
       `<button type="button" class="ds-z-knop ds-z-knop--secundair sb-klein" data-act="ververs">${esc(TEKST.vernieuw)}</button></div>` +
-      `<input type="search" class="sb-veld" data-veld="zoek" aria-label="${esc(TEKST.zoekLabel)}" placeholder="${esc(TEKST.zoekLabel)}" autocomplete="off" maxlength="40">` +
+      `<input type="search" class="sb-veld" data-veld="zoek" data-osk="zoek" aria-label="${esc(TEKST.zoekLabel)}" placeholder="${esc(TEKST.zoekLabel)}" autocomplete="off" maxlength="40">` +
       `<p class="sb-status" role="status" data-sb-status></p><ul class="sb-rijen" data-sb-rijen></ul><p class="sb-melding" role="alert" data-sb-fout></p></section>` +
       `<div class="sb-rechts">` +
       `<section class="sb-kaart" aria-label="${esc(TEKST.hostenKop)}"><h2>${esc(TEKST.hostenKop)}</h2><p class="sb-hulp">${esc(TEKST.hostenUitleg)}</p>` +
-      `<label class="sb-label">${esc(TEKST.naamLabel)}<input type="text" class="sb-veld" data-veld="host-naam" maxlength="24" autocomplete="off" value="${esc(s.host.naam)}"></label>` +
+      `<label class="sb-label">${esc(TEKST.naamLabel)}<input type="text" class="sb-veld" data-veld="host-naam" data-osk="naam" maxlength="24" autocomplete="off" value="${esc(s.host.naam)}"></label>` +
       `<label class="sb-vink"><input type="checkbox" data-veld="host-openbaar"> <span>${esc(TEKST.openbaarLabel)}</span></label><p class="sb-hulp">${esc(TEKST.openbaarHulp)}</p>` +
       `<label class="sb-label">${esc(TEKST.limietLabel)}<select class="sb-veld" data-veld="host-max">${opties.map((n) => `<option value="${n}"${n === s.host.max ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
       `<p class="sb-melding" role="alert" data-sb-hostfout></p><button type="button" class="ds-z-knop" data-act="host">${esc(TEKST.hostenKnop)}</button></section>` +
       `<section class="sb-kaart" aria-label="${esc(TEKST.codeKop)}"><h2>${esc(TEKST.codeKop)}</h2>` +
-      `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="80"></label>` +
+      `<label class="sb-label">${esc(TEKST.codeLabel)}<input type="text" class="sb-veld" data-veld="code" data-osk="tekst" placeholder="${esc(TEKST.codePlaats)}" autocomplete="off" spellcheck="false" maxlength="80"></label>` +
       `<p class="sb-melding" role="alert" data-sb-codefout></p><button type="button" class="ds-z-knop" data-act="code">${esc(TEKST.codeKnop)}</button></section>` +
       `</div></div>` +
       `<footer class="sb-voet"><button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="terug">${esc(TEKST.terug)}</button><span class="sb-vernieuwd" data-sb-vernieuwd></span></footer></section>`;

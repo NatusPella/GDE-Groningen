@@ -69,6 +69,8 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [CHANGELOG-0.72-concept.md](<CHANGELOG-0.72-concept.md>) | Concept-regels voor de changelog van 0.72.0 (door de coördinator over te nemen), nu de vrachtwagenschakelaar. |
 | [VERFIJNING-22-11-BEZIT.md](<VERFIJNING-22-11-BEZIT.md>) | Verfijnronde Bezit, boerderij, snackwagen en economie: tabel wrijving, oplossing en bewijs, wat bewust niet, wat nog in beeld bekeken moet worden. |
 | [COOP-GAST.md](<COOP-GAST.md>) | Canonieke regels: [.specs-fire/standards/multiplayer.md](../.specs-fire/standards/multiplayer.md). Dit docu… |
+| [COOP-LOBBY-FLOW.md](<COOP-LOBBY-FLOW.md>) | De stroom van het hoofdmenu tot in de wereld bij Samen spelen: Serverbrowser, savegame-keuze, wachtkamer, kicken als stem. |
+| [ZIJVERHAAL-SJABLOON.md](<ZIJVERHAAL-SJABLOON.md>) | Sjabloon voor een zijverhaal (#1621): omkering, hart, ding in je verzameling en een bericht van de bijfiguur. |
 | [COOP-DEKKING-21-11.md](<COOP-DEKKING-21-11.md>) | Werkdocument. Audit-matrix: per systeem van de hele game de zes vragen over Samen spelen (bezit, gast, beloning, wegvallen en hostwissel, enkelspeler-aanname, dekking), gegenereerd uit scripts/coop_coverage.json. |
 | [COOP-HOSTONLY-AUDIT.md](<COOP-HOSTONLY-AUDIT.md>) | Audit 13-12 (besluit eigenaar: niets alleen voor de host): wat nog alleen de host kan, per bevinding met issue; de test scripts/coop/hostonly_audit_test.mjs meldt nieuwe host-only paden. |
 | [SAMEN-SWEEP-22-11.md](<SAMEN-SWEEP-22-11.md>) | Werkdocument. Samen-sweep van alles sinds v0.64.0: wat de sweep vond en herstelde, de controles en het draaiboek voor de 3-instantie-run (testbank-stappen en verwachte uitkomst), bron: sectie sweep22 in scripts/coop_coverage.json. |
