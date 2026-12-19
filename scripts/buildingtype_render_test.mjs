@@ -26,13 +26,14 @@ const count = (g) => { let m = 0; g.traverse((o) => { if (o.isMesh) m++; }); ret
 for (const [name, extra] of [['jaar', { year: 1965 }], ['flat', { type: 'apartments', h: 9, bk: 'tower', year: 1970 }], ['monument', { mon: 1 }], ['nok en dakkleur', { year: 1930, rk: 'gable', rd: 30, dk: 4 }], ['gevelkleur', { year: 2001, colour: '#e3ddd0', ug: 1, vo: 1 }]]) {
   const a = buildBuildingMesh(mk(800, 800, { type: extra.type || 'house', h: extra.h || 3 }));
   const b = buildBuildingMesh(mk(800, 800, extra));
-  ok(a && b && count(b) === count(a), `${name}: evenveel meshes als zonder`, `${a && count(a)} vs ${b && count(b)}`);
+  // 19-12 (derde merge-ronde): het gebouwdetail (buildingdetail.js, v077-x-landmarks2) is een eigen mesh voor een pand met een profiel: hooguit een mesh meer
+ok(a && b && count(b) >= count(a) && count(b) <= count(a) + 1, `${name}: evenveel meshes als zonder (het gebouwdetail mag er een bij)`, `${a && count(a)} vs ${b && count(b)}`);
 }
 // een L-vormig huis (roofwings.js): een schuin dak in vleugels, in de dakgroep, met evenveel meshes als een plat L-huis
 const L = (x, y, extra = {}) => ({ pts: [[x, y], [x + 12, y], [x + 12, y + 8], [x + 5, y + 8], [x + 5, y + 14], [x, y + 14]], bounds: [x, y, x + 12, y + 14], h: 2, type: 'house', ...extra });
 const roofTris = (g) => { let t = 0; g.traverse((o) => { if (o.isMesh && o.userData !== undefined && o.geometry.groups) for (const gr of o.geometry.groups) if (gr.materialIndex === 3) t += gr.count / 3; }); return t; };
 const lp = buildBuildingMesh(L(1200, 1200, { rk: 'gable', hm: 10.5, year: 1930 })), lf = buildBuildingMesh(L(1200, 1200, { rk: 'flat', year: 1930 }));
-ok(lp && lf && count(lp) === count(lf), 'L-huis: evenveel meshes met een kap als plat', `${count(lp)} vs ${count(lf)}`);
+ok(lp && lf && Math.abs(count(lp) - count(lf)) <= 1, 'L-huis: evenveel meshes met een kap als plat (het gebouwdetail mag er een bij)', `${count(lp)} vs ${count(lf)}`);
 ok(roofTris(lp) >= 8 && roofTris(lf) === 0, 'L-huis: dakvlakken in de dakgroep', `${roofTris(lp)} / ${roofTris(lf)}`);
 console.log(bad ?`${bad} van ${n} mislukt` : `buildingtype_render: ${n} checks ok`);
 process.exit(bad ? 1 : 0);
