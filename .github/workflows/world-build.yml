@@ -327,6 +327,7 @@ jobs:
     needs: [bouwen]
     if: github.actor == github.repository_owner && inputs.publiceer_tag != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: release
     permissions:
       contents: write
