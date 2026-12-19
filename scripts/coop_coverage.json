@@ -1115,6 +1115,7 @@
     "routing",
     "gebieden*",
     "verkenpunten",
+    "streekfrasen",
     "explorationlive",
     "loadwait",
     "districtat",
@@ -1740,6 +1741,7 @@
     "spaardoel",
     "spaardoelakten",
     "souvenirs",
+    "zijdingen",
     "pausemenu",
     "pausesearch",
     "menu*",
@@ -1756,6 +1758,7 @@
    "wegval": "Niets te herstellen; het menu leest de actuele lijst.",
    "test": [
     "scripts/spullen_test.mjs",
+    "scripts/zijdingen_test.mjs",
     "scripts/todo_ui_test.mjs",
     "scripts/spelmenu_test.mjs",
     "scripts/lobby_test.mjs"
@@ -2208,6 +2211,7 @@
     "sitspots*",
     "sitactions*",
     "sitplay*",
+    "bankjesboek",
     "interiorseats*"
    ],
    "eigenaar": "speler",

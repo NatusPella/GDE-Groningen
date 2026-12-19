@@ -139,3 +139,19 @@ export function stopMarkers(stops = [], routePoint, opzij = SEIN_OPZIJ) {
   }
   return uit;
 }
+
+// #1695: wat het beeld langs de baan nodig heeft. De palen en markers die binnen `straal` meter van (px, py) staan, met voor elke paal de kleur
+// die zijn sein nu toont (rood, geel of groen; null als er geen vak is). Puur: routePoint(at) geeft [x, y]; `palen` en `markers` zijn de
+// lijsten uit seinPalen en stopMarkers (de oproeper bewaart ze op de route, ze hangen alleen van de route af). De kleur is hetzelfde
+// oordeel als dat van de machinist (seinKleur), dus wat de speler buiten ziet is wat de bordcomputer zegt. Op afstand eerst, hooguit `max`.
+export function seinBeeldInBuurt({ palen = [], markers = [], vakken = [], punten = [], treinen = [], px = 0, py = 0, straal = 320, max = 24, marge = SEIN_MARGE } = {}) {
+  const dichtbij = (o) => Math.hypot(o.x - px, o.y - py);
+  const pal = palen.map((p) => ({ p, d: dichtbij(p) })).filter((o) => o.d <= straal).sort((a, b) => a.d - b.d).slice(0, max).map(({ p }) => {
+    // een trein die vlak voor deze paal staat ziet dit sein als eerste (de paal staat op de grens van het vak)
+    const sein = p.dir > 0 ? p.vak.van : p.vak.tot;
+    const b = seinKleur({ vakken, punten, treinen, c: sein - p.dir, halfLen: 0, dir: p.dir, marge });
+    return { x: p.x, y: p.y, hoek: p.hoek, dir: p.dir, at: p.at, kleur: b.sein == null ? null : b.kleur };
+  });
+  const mk = markers.filter((m) => dichtbij(m) <= straal).slice(0, max);
+  return { palen: pal, markers: mk };
+}

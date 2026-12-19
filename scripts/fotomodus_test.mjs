@@ -128,6 +128,7 @@ check('galerijnoot volgt het maximum', /\(3\)/.test(F.galerijNoot(3, 3)));
   check('kapotte camera geeft geen NaN in het sluitergeluid', Number.isFinite(F.shutterEvent({ cam: { x: NaN, y: Infinity } }).x));
   check('balk staat aan bij het begin', sp.bar === true);
   check('B zet de balk weg en weer terug', F.toggleBar(sp) === false && F.toggleBar(sp) === true);
+  check('K zet het kader aan en weer uit, standaard uit', sp.kader === false && F.toggleKader(sp) === true && F.toggleKader(sp) === false);
   const ui = fs.readFileSync(new URL('../game/js/fotomodusui.js', import.meta.url), 'utf8');
   check('takeShot zet het sluitergeluid in de wereldgebeurtenissen', ui.includes('.push(F.shutterEvent(photo.p))'));
   check('in de app gaat de foto via saveFoto, in het web via een download', ui.includes('d.saveFoto(file') && ui.includes('a.download = file'));

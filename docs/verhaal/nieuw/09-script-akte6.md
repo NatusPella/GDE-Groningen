@@ -86,7 +86,7 @@ WILLEMIEN: In de gang. Waar je hem ziet als je weggaat. En als je terugkomt. [NI
 TESSA: En de eierballen? Die staan er mooi. [NIEUW]
 WILLEMIEN: Trijntjes recept. Het is een bal. [NIEUW]
 TAMMO: Een eierbal. Dat is anders. [NIEUW]
-TESSA: Dansen? [NIEUW]
+TESSA: Dansen? {pause=0.6} [NIEUW]
 TAMMO: Nee. [NIEUW]
 TESSA: Tammo. [NIEUW]
 (regie: ze steekt haar hand uit. Hij kijkt ernaar, naar de lampjes en naar het erf.)
@@ -135,7 +135,7 @@ GEESJE: Ik zie alles vanaf mijn toren. Dit is geen toren. Het is een hooiberg. I
 BERT: Veertig duiven. Ze luisteren naar niemand. Behalve naar die jongen. Tammo, kom maar. [NIEUW]
 DURK: Wij zijn de stormram. Wij hebben er ook niets tegen. [NIEUW]
 DOUWE: …tegen. [NIEUW]
-TESSA: Zeven mensen die niet weglopen. {pause=1.0} [NIEUW]
+TESSA: Zeven mensen die niet weglopen. {pause=0.8} [NIEUW]
 TESSA: Ik weet niet wat ik moet zeggen. [NIEUW]
 BEREND: Zeg: aanvallen. Dat is wat een generaal zegt. {pause=0.6} [NIEUW]
 TESSA: Aanvallen. [NIEUW]
@@ -211,7 +211,7 @@ TESSA: Een pand, de bieten, Veendam. Een tweede wagen voor Willemien. Jelle wil 
 TAMMO: Dan beginnen we overal. [NIEUW]
 (regie: op de galerij kijkt meneer Veldkamp om het hoekje, een duif op zijn arm.)
 VELDKAMP: De duiven vragen of jullie blijven. [NIEUW]
-TESSA: Zeg maar van wel. [NIEUW]
+TESSA: Zeg maar van wel. {pause=0.6} [NIEUW]
 TAMMO: Als ze van het luik afblijven. [NIEUW]
 
 ## [F6] De kaart op het luik – Stad, Vismarkt – snackwagen

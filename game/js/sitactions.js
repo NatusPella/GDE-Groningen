@@ -12,6 +12,7 @@ const env = {
   freeFor: () => () => true,    // (w, b) => (x, y) => vrij om op te staan?
   warp: () => {},               // (w, dt) de klok loopt extra
   padActive: () => false,       // speelt de speler met een controller? (dan geen T-tip)
+  boek: null,                   // (seat) => regel uit het bankjesboek van die plek (#1641), of null
 };
 export function setSitEnv(o) { Object.assign(env, o); }
 
@@ -39,6 +40,7 @@ export function sitDown(w) {
   const seat = nearestFreeSeat(w, p);
   if (!seat) { if (nearestSeatAny(w, p)) note(w, SIT_TEXT.bezet); return false; }
   startSit(w, p, seat);
+  if (seat.kind === 'bench' && env.boek) { let r = ''; try { r = env.boek(seat); } catch (e) { r = ''; } if (r) note(w, r); } // #1641: het bankjesboek
   return true;
 }
 

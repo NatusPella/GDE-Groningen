@@ -17,6 +17,7 @@ import {
   areaName, areaForPoint, strekenStand,
 } from './verkenpunten.js';
 import { flushLoadWait } from './loadwait.js';
+import { streekFrase } from './streekfrasen.js';
 import { streekAt } from './regioleven.js';
 import { streekEvenementVandaag } from './ommelandpaspoort.js';
 import { loadSeen, markSeen, seenStore } from './evenementen.js';
@@ -139,6 +140,8 @@ function refreshStamps(world) {
 function announceArea(world, area) {
   if (!world) return;
   announceSighting({ kind: 'region', name: areaName(area), line: 'De naam staat nu op je kaart.', key: area });
+  const frase = streekFrase(area); // #1641: een frase per streek, één keer, bij de eerste ontdekking
+  if (frase && typeof world.addMessage === 'function') world.addMessage(`${areaName(area)}: ${frase}`, 5);
 }
 
 // Per frame (regiolevenrt.js voor de opener, coopgastlokaal.js voor een gast): de eigen plek langs
