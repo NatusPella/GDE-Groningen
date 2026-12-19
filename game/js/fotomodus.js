@@ -49,6 +49,7 @@ export function createPhoto(player = { x: 0, y: 0, z: 1.7 }, hour = 12) {
     hour, weather: null,                  // null = laat het weer zoals het is
     filter: 'geen',
     grid: false,
+    kader: false,                         // K: een ansichtkaartkader met plaatsnaam om de foto die je bewaart (#1678)
     bar: true,                            // de knoppenbalk onderin (B: weg voor een schone kijk, #1640)
   };
 }
@@ -105,6 +106,7 @@ export function shutterEvent(p) {
 }
 
 // De balk onderin weg of terug (B). Een nieuwe foto zet hem niet terug: wie hem wegzette wil een schone kijk.
+export function toggleKader(p) { p.kader = !p.kader; return p.kader; }
 export function toggleBar(p) { p.bar = p.bar === false; return p.bar; }
 
 export const setFilter = (p, id) => { p.filter = FILTER_IDS.includes(id) ? id : 'geen'; return p; };

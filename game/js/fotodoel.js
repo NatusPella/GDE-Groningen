@@ -35,6 +35,16 @@ export function kaderRegel({ plaats = '', hour = 12, dagLabel = '' } = {}) {
   return `${kop}, ${hourLabel(hour)}${dag ? ' · ' + dag : ''}`;
 }
 
+// De maten van het kader op een foto van w bij h pixels: een rand rondom en een onderrand met de regel. Alles volgt de korte zijde, zodat een
+// smalle of brede foto er hetzelfde uitziet. Puur; het tekenen staat in fotomodusui.js.
+export function kaderMaat(w, h) {
+  const kort = Math.max(1, Math.min(w, h));
+  const rand = Math.max(6, Math.round(kort * 0.025));
+  const onder = Math.max(rand * 3, Math.round(kort * 0.085));
+  const letter = Math.max(10, Math.round(onder * 0.42));
+  return { rand, onder, letter, binnenW: Math.max(1, w - 2 * rand), binnenH: Math.max(1, h - rand - onder) };
+}
+
 // Omstanders die filmen: na een stunt of een achtervolging pakken ze hun telefoon. peds: { x, y, state, isCop }; speler: { x, y }.
 export const FILM_BEREIK_M = 40, FILM_MAX = 3;
 export function filmers(peds, speler) {

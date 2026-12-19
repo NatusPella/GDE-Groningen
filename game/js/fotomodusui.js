@@ -9,6 +9,7 @@
 import { claimCamera, releaseCamera } from './camerahouder.js';
 import { icoon } from './icons.js';
 import * as F from './fotomodus.js';
+import { kaderRegel, kaderMaat } from './fotodoel.js';
 import { glyphHtml, keyLabelHtml, braceKeysHtml } from './keycap.js';
 import { getRenderer } from './scene3d.js';
 import { wijkProfileAt } from './trafficfleet.js';
@@ -66,11 +67,12 @@ function onKey(e) {
   else if (k === 'b') { F.toggleBar(photo.p); say(photo.p.bar ? 'Balk terug' : 'Balk weg, B zet hem terug'); }
   else if (k === 'f') { F.cycleFilter(photo.p, e.shiftKey ? -1 : 1); say(F.FILTERS.find((x) => x.id === photo.p.filter).naam); }
   else if (k === 'g') photo.p.grid = !photo.p.grid;
+  else if (k === 'k') say(F.toggleKader(photo.p) ? 'Kader met plaatsnaam aan' : 'Kader uit');
   else if (k === 'h') { F.resetFreeCam(photo.p); say('Camera weer bij Tammo'); }
   else if ((k === 't' || k === ',' || k === '.') && photo.sessie) say('Tijd en weer staan vast in Samen spelen');
   else if (k === 't') { F.cycleWeather(photo.p, 1); applyWeather(); say(`Weer: ${F.weatherLabel(photo.p)}`); }
   else stepSetting(k);
-  if (['m', 'tab', 'p', 'v', 'c', 'e', 'q', 'r', 'o', 'n', 'u', 'h', 'b'].includes(k) || k === 'f' || k === 'g' || k === 't') e.stopImmediatePropagation();
+  if (['m', 'tab', 'p', 'v', 'c', 'e', 'q', 'r', 'o', 'n', 'u', 'h', 'b'].includes(k) || k === 'f' || k === 'g' || k === 't' || k === 'k') e.stopImmediatePropagation();
 }
 function stepSetting(k) {
   const p = photo.p;
@@ -190,7 +192,7 @@ const KEYBTN = (k, label) => `<span class="foto-key"><span class="foto-kc" style
 const BAR_HTML =
   '<div class="foto-info" aria-live="off"></div>' +
   '<div class="foto-row foto-row-move"><span class="foto-lbl">Vrije camera</span>' + KEYBTN('W A S D', 'Lopen') + KEYBTN('Muis slepen', 'Kijken') + KEYBTN('Pijlen', 'Kijken') + KEYBTN('Spatie', 'Omhoog') + KEYBTN('Ctrl', 'Omlaag') + KEYBTN('Shift', 'Sneller') + KEYBTN('H', 'Bij Tammo') + '</div>' +
-  '<div class="foto-row"><span class="foto-lbl">Beeld</span>' + KEYBTN('F', 'Filter') + KEYBTN('T', 'Weer') + KEYBTN(', .', 'Tijd') + KEYBTN('[ ]', 'Inzoomen') + KEYBTN('C V', 'Kantelen') + KEYBTN('Z X', 'Scherpte') + KEYBTN('G', 'Raster') + KEYBTN('B', 'Balk weg') + '</div>' +
+  '<div class="foto-row"><span class="foto-lbl">Beeld</span>' + KEYBTN('F', 'Filter') + KEYBTN('T', 'Weer') + KEYBTN(', .', 'Tijd') + KEYBTN('[ ]', 'Inzoomen') + KEYBTN('C V', 'Kantelen') + KEYBTN('Z X', 'Scherpte') + KEYBTN('G', 'Raster') + KEYBTN('K', 'Kader') + KEYBTN('B', 'Balk weg') + '</div>' +
   '<div class="foto-acts"><button type="button" class="foto-btn foto-go" data-foto-shoot>Foto maken <span class="foto-kc" style="display:inline-flex;vertical-align:middle">' + keyLabelHtml('Enter') + '</span></button><button type="button" class="foto-btn" data-foto-map hidden>Map openen</button><button type="button" class="foto-btn" data-foto-stop>Terug <span class="foto-kc" style="display:inline-flex;vertical-align:middle">' + keyLabelHtml('Esc') + '</span></button></div>';
 
 let barInfo = '';
@@ -286,6 +288,23 @@ function flits() {
   setTimeout(() => d.remove(), 360);
 }
 
+// Het ansichtkaartkader (#1678): de foto zelf blijft staan, het kader komt eromheen op een nieuw canvas met dezelfde maat; de foto krimpt een
+// klein beetje. Onderin de regel "Groeten uit Grunn - plaats, uur". Alleen het bestand en de miniatuur; het scherm blijft schoon.
+function tekenKader(out, plaats, hour) {
+  const m = kaderMaat(out.width, out.height);
+  const kopie = document.createElement('canvas');
+  kopie.width = out.width; kopie.height = out.height;
+  kopie.getContext('2d').drawImage(out, 0, 0);
+  const c = out.getContext('2d');
+  c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, out.width, out.height);
+  c.drawImage(kopie, m.rand, m.rand, m.binnenW, m.binnenH);
+  c.strokeStyle = 'rgba(60,45,25,0.45)'; c.lineWidth = Math.max(1, m.rand * 0.12);
+  c.strokeRect(m.rand, m.rand, m.binnenW, m.binnenH);
+  c.fillStyle = '#4a3b22'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `italic ${m.letter}px Georgia, serif`;
+  c.fillText(kaderRegel({ plaats, hour }), out.width / 2, out.height - m.onder / 2 + m.rand / 4, out.width - 2 * m.rand);
+}
+
 function takeShot(world) {
   const r = getRenderer();
   if (!r) return;
@@ -302,6 +321,8 @@ function takeShot(world) {
   ctx.drawImage(src, 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (photo.p.dof > 0) blurEdges(out, photo.p.dof);
+  const place = placeName(world);
+  if (photo.p.kader) tekenKader(out, place, photo.p.hour);
   const th = document.createElement('canvas');
   th.width = 160; th.height = Math.max(1, Math.round(160 * src.height / Math.max(1, src.width)));
   th.getContext('2d').drawImage(out, 0, 0, th.width, th.height);
@@ -310,7 +331,6 @@ function takeShot(world) {
   const st = store();
   const list = F.loadGallery(st);
   counter = F.volgendNummer(list, counter); // boven alle nummers in de galerij: een weggehaalde nieuwste foto geeft geen dubbele bestandsnaam
-  const place = placeName(world);
   const file = F.shotFileName(place, counter);
   const shot = F.makeShot({ id: 'f' + counter, plaats: place, dagLabel: '', hour: photo.p.hour, weather: photo.p.weather, filter: photo.p.filter, thumb, file });
   // #1460: de galerijregel en "Opgeslagen als ..." pas als toBlob het bestand echt heeft; mislukte dat, dan stond er een

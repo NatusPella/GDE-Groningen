@@ -23,6 +23,9 @@ ok(F.gekiektDoelen(cam, doelen, ['molen']).map((d) => d.id).join() === 'toren', 
 ok(F.kaderRegel({ plaats: 'de Vismarkt', hour: 14.5 }) === 'Groeten uit Grunn - de Vismarkt, 14:30', F.kaderRegel({ plaats: 'de Vismarkt', hour: 14.5 }));
 ok(F.kaderRegel({ hour: 9 }) === 'Groeten uit Grunn, 09:00' && !/undefined|null|NaN/.test(F.kaderRegel({ plaats: undefined, hour: NaN })), 'zonder plaats of uur nooit undefined');
 ok(/· dag 3/.test(F.kaderRegel({ plaats: 'x', hour: 1, dagLabel: 'dag 3' })), 'met dagLabel');
+const km = F.kaderMaat(1920, 1080);
+ok(km.rand > 0 && km.onder > km.rand && km.binnenW === 1920 - 2 * km.rand && km.binnenH === 1080 - km.rand - km.onder, 'kader: de foto past binnen de randen', JSON.stringify(km));
+ok(F.kaderMaat(0, 0).binnenW >= 1 && F.kaderMaat(1080, 1920).rand === km.rand, 'kader: kapotte maat en staand beeld geven dezelfde rand als liggend');
 // filmers
 const ped = (x, y, extra = {}) => ({ x, y, state: 'wander', ...extra });
 ok(F.filmers([ped(5, 0), ped(10, 0), ped(15, 0), ped(20, 0)], { x: 0, y: 0 }) === 3, 'hooguit drie filmers');
