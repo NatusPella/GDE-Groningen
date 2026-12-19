@@ -3701,6 +3701,14 @@
   {
    "glob": "duikvondsten",
    "reden": "Dunne laag voor het oppakken van een duikvondst: de eigen duiker zwemt over een vondst, de vondst gaat in zijn eigen prestatieset en de melding is voor zijn eigen scherm; een gast duikt en zoekt lokaal (zijn eigen zwemstaat), valt iemand weg dan verliest niemand iets; niets over het net, niets is een hostrecht."
+  },
+  {
+   "glob": "airfield",
+   "reden": "Pure indeling van een vliegveld (baanlampen, PAPI, windzak, naamvlaggetjes, scripts/airfield_test.mjs): alles volgt uit de baan en de wind, dus elke speler ziet hetzelfde veld; het decor is lokaal per speler, de PAPI toont wat de eigen camera ziet en niets gaat over het net; valt iemand weg of sluit hij later aan dan verandert er niets, en niets is een hostrecht."
+  },
+  {
+   "glob": "airfield3d",
+   "reden": "Alleen weergave van airfield.js: lampen, PAPI, windzak en vlaggetjes op de velden van world.planeVelden, lokaal per speler; geen toestand, beloning of bericht over het net."
   }
  ],
  "opslag": {
