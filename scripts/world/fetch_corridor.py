@@ -42,6 +42,11 @@ KEEP = {
     "roof:colour", "building:material", "roof:material", "start_date", "ref:bag", "amenity", "religion", "historic",
     "place", "population", "alt_name", "name:gos", "type", "route", "network", "from", "to", "via", "operator:type",
     "leaf_type", "denotation", "seamark:type", "lock", "seasonal", "tidal", "coastline", "boundary", "admin_level",
+    # the rules of a road and its crossings (game/js/roadrules.js, docs/WEGEN-REALISME.md)
+    "maxspeed:forward", "maxspeed:backward", "maxspeed:conditional", "maxspeed:type", "zone:maxspeed", "zone:traffic",
+    "bicycle_road", "cyclestreet", "oneway:bicycle", "motor_vehicle:conditional", "vehicle:conditional", "access:conditional",
+    "motorcar:conditional", "crossing", "crossing:markings", "crossing_ref", "crossing:barrier", "crossing:light",
+    "crossing:bell", "crossing:saltire", "crossing:activation", "bridge:name", "traffic_calming", "ele",
 }
 R = 6  # decimals (~0.1 m): the tiles keep 1 cm, the source should not round coarser than OSM's own 1e-7
 

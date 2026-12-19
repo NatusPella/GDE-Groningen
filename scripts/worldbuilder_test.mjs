@@ -63,5 +63,27 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (WB.fromOsm({ type: 'way', id: 4, tags: { landuse: 'farmland' }, g: sq(0.004) }, { parcels: false }).some((q) => q.kind === 'parcels')) fail('parcels can be left out');
 }
 
+// the rules of a road from its tags (roadrules.js, docs/WEGEN-REALISME.md)
+{
+  const pts = [[0, 0], [50, 0]];
+  const road = (tags, ctx = {}) => WB.buildRoad({ pts, highway: tags.highway, tags }, ctx);
+  const a = road({ highway: 'residential', maxspeed: '30', lit: 'yes', surface: 'sett', sidewalk: 'both' }, { village: true });
+  if (a.vmax !== 30 || a.lit !== 1 || a.surf !== 'sett' || a.sw !== 3 || a.kom !== 1) fail('limit, light, surface, sidewalks and kom from the tags', JSON.stringify(a));
+  const b = road({ highway: 'primary', 'maxspeed:forward': '70', 'maxspeed:backward': '50', 'maxspeed:conditional': '50 @ (22:00-06:00)' });
+  if (b.vmaxF !== 70 || b.vmaxB !== 50 || b.vmax !== undefined || !b.vmaxC || b.kom !== 0) fail('limit per direction with a condition', JSON.stringify(b));
+  const c = road({ highway: 'residential', oneway: 'yes', 'oneway:bicycle': 'no', bicycle_road: 'yes' });
+  if (c.owb !== 1 || c.zone !== 'fietsstraat') fail('a fietsstraat with cyclists both ways', JSON.stringify(c));
+  const d = WB.buildRoad({ pts, highway: 'pedestrian', tags: { highway: 'pedestrian', 'motor_vehicle:conditional': 'delivery @ (Mo-Sa 06:00-11:00)' } });
+  if (d.zone !== 'voetgangers' || !d.dlv || d.kom !== undefined) fail('a pedestrian street with its loading window', JSON.stringify(d));
+  const e = road({ highway: 'tertiary', 'cycleway:right': 'lane', 'cycleway:left': 'track', sidewalk: 'no' });
+  if (e.cyc !== (1 | 8) || e.sw !== 4) fail('cycle lane right, track left, no sidewalk', JSON.stringify(e));
+  const f = road({ highway: 'tertiary', cycleway: 'lane' });
+  if (f.cyc !== 3) fail('cycleway=lane is both sides', JSON.stringify(f));
+  const g = road({ highway: 'service', maxspeed: 'nonsense', maxheight: '3,4' });
+  if (g.vmax !== undefined || g.maxheight !== 3.4) fail('an unreadable limit stays out, maxheight is read', JSON.stringify(g));
+  const h = road({ highway: 'residential' });
+  for (const k of ['vmax', 'vmaxF', 'zone', 'dlv', 'owb', 'cyc', 'sw', 'surf', 'lit']) if (h[k] !== undefined) fail(`no ${k} without its tag`);
+}
+
 console.log(fails ? `${fails} failure(s)` : 'worldbuilder: ok');
 process.exit(fails ? 1 : 0);
