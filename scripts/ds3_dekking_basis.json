@@ -21,17 +21,6 @@
   "emoji": 0,
   "svg": 1
  },
- "game/js/achievements.js": {
-  "kleur": 0,
-  "glas": 0,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 1
- },
  "game/js/achievementsui.js": {
   "kleur": 0,
   "glas": 0,
@@ -86,17 +75,6 @@
   "lang": 0,
   "emoji": 0,
   "svg": 0
- },
- "game/js/cheatsui.js": {
-  "kleur": 0,
-  "glas": 0,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 1
  },
  "game/js/choicepanel.js": {
   "kleur": 0,
@@ -154,17 +132,6 @@
   "svg": 1
  },
  "game/js/garageui.js": {
-  "kleur": 0,
-  "glas": 0,
-  "oud": 0,
-  "font": 0,
-  "klein": 0,
-  "lus": 0,
-  "lang": 0,
-  "emoji": 0,
-  "svg": 1
- },
- "game/js/gfxprofile.js": {
   "kleur": 0,
   "glas": 0,
   "oud": 0,
