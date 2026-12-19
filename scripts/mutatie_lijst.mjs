@@ -4,7 +4,7 @@ export const MUTANTEN = [
   ['economy.js', 'Math.floor(Math.max(0, money) * 0.2)', 'Math.floor(Math.max(0, money) * 0.9)', 'boete is hooguit een vijfde van je geld'],
   ['economy.js', 'return 40 + wanted * 50;', 'return 40 + wanted * 5;', 'prijs nieuwe kentekens per ster'],
   ['economy.js', 'Math.max(3, Math.round(dmg * 0.2 + dents * 2))', 'Math.max(0, Math.round(dmg * 0.2 + dents * 2))', 'ondergrens reparatie tweewieler'],
-  ['economy.js', '(world.money || 0) < b) return false;', '(world.money || 0) < 0) return false;', 'betaal weigert zonder dekking'],
+  ['wallet.js', 'balance(w) < b) return false;', 'balance(w) < 0) return false;', 'betaal weigert zonder dekking (spendMoney, #1653)'],
   ['economy.js', '!v.playerOwned && !v.isHeroCar', '!v.isHeroCar', 'eigen auto is geen geleende missieauto'],
   ['net/codec.js', 'if (np > MAX_PLAYERS) return null;', '', 'snapshot met te veel spelers wordt geweigerd'],
   ['net/codec.js', 'if (o !== buf.length) return null;', '', 'snapshot met restbytes wordt geweigerd'],
