@@ -38,7 +38,7 @@ function tick() {
     const rol = world.coopRole || null;
     if (world.loadCount !== lastLoad || rol !== lastRole) { lastLoad = world.loadCount; lastRole = rol; watch.noteLoad(); }
     current = watch.check(world, { busy: playerBusy(world).busy, cinematic: isCinematicActive(), menuOpen: isPauseMenuOpen() || isMapOpen() }, TICK_MS / 1000);
-    for (const b of meaning.check(world, { cinematic: isCinematicActive(), screens: { pauzemenu: isPauseMenuOpen(), kaart: isMapOpen() } })) if (!current.some((u) => u.id === b.id)) current.push({ id: b.id, ernst: 'fout', tekst: b.detail });
+    for (const b of meaning.check(world, { cinematic: isCinematicActive(), screens: typeof world.schermenOpen === 'function' ? world.schermenOpen() : { pauzemenu: isPauseMenuOpen(), kaart: isMapOpen() } })) if (!current.some((u) => u.id === b.id)) current.push({ id: b.id, ernst: 'fout', tekst: b.detail });
     draw();
     summary.tick();
   } catch (e) { return; }
