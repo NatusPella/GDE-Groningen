@@ -58,7 +58,7 @@ t('#871: de acties plakken onderaan en de kamercode bovenaan', () => {
   assert.doesNotMatch(regel(pauseCss, '#pause-menu .pm-samen .coop-code'), /position:\s*sticky/, 'de bon zelf plakt niet meer');
   assert.match(regel(pauseCss, '#pause-menu .pm-samen .coop-code-band > .coop-code'), /position:\s*static/);
   assert.match(regel(pauseCss, '#pause-menu.gm .pm-samen .coop-code-band'), /background:\s*var\(--ds-zeef-bg\)/, 'in zeefdruk is de strook papier, niet doorzichtig');
-  const strook = regel(lees('../game/js/samenspelen.css'), ':is(#pause-menu .pm-samen, .coop-hold) .coop-code-band');
+  const strook = regel(lees('../game/js/samenspelen.css'), ':is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .coop-code-band');
   assert.match(strook, /display:\s*block/); assert.match(strook, /padding:\s*0 0 var\(--ds-s-3\)/, 'ruimte voor de harde schaduw van de bon binnen de strook');
 });
 
@@ -103,9 +103,9 @@ t('F4e (#1460): het label van het wachtwoordveld loopt niet uit zijn vak, ook ni
   heeft(geenKader, 'box-shadow: none'); heeft(geenKader, 'background: none');
   heeft(regel(pauseCss, '#pause-menu.gm .m-inp'), 'box-shadow: inset'); // de rand van het pauzemenu bestaat nog (anders is deze regel overbodig)
   // het label staat op een eigen regel en breekt af; de invoer mag krimpen en heeft geen vaste minimale breedte meer van 13em
-  const label = regelMet(samenCss, ':is(#pause-menu .pm-samen, .coop-hold) .m-inp .ss-label', /flex:/);
+  const label = regelMet(samenCss, ':is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .m-inp .ss-label', /flex:/);
   for (const d of ['flex: 1 1 100%', 'overflow-wrap: anywhere', 'white-space: normal', 'min-width: 0']) heeft(label, d);
-  const invoer = regel(samenCss, ':is(#pause-menu .pm-samen, .coop-hold) .m-inp :is(.coop-wachtwoord, .coop-lijst-zoek)');
+  const invoer = regel(samenCss, ':is(#pause-menu .pm-samen, .coop-hold, #voorlobby) .m-inp :is(.coop-wachtwoord, .coop-lijst-zoek)');
   heeft(invoer, 'min-width: min(10em, 100%)'); heeft(invoer, 'width: auto');
   assert.doesNotMatch(label + invoer, /nowrap|text-overflow/, 'geen afkappen');
 });
