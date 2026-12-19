@@ -16,7 +16,6 @@ import { cleanDifficulty, setActiveDifficulty, setActiveLevel, onDifficultyChang
 import { READING_TIME_CHOICES } from './cardtime.js';
 import { LEVELS as NOTIFY_LEVELS } from './notifydirector.js';
 import { deckDefaults, isSteamDeck } from './deck.js';
-import { cleanRemembered } from './radiovehicle.js';
 import { VOLUME_KEYS, normalizeVolumes, volumeValue } from './sfx/volume.js';
 import { DRUNK_FX_CHOICES, RUMBLE_STRENGTH_RANGE } from './settingsrules.js';
 import { DENSITIES, legacyDensity, levelSettings } from './qualityladder.js';
@@ -36,8 +35,6 @@ export const QUALITY_PRESETS = {
 };
 
 const BASE_DEFAULTS = {
-  // de radiozender die de speler per voertuigsoort koos (radiovehicle.js, #988): { boer: 'wierde', ... }; hoort bij dit apparaat en niet bij de save
-  radioVehicle: {},
   ritCamera: 'cabine', // de camera van de taxi- en treinrit (C of Y tijdens de rit): cabine, achter, zij of boven; lokaal per speler (ritpad.js)
   masterVolume: 1,
   musicVolume: 1,
@@ -228,9 +225,6 @@ const BASE_DEFAULTS = {
   // toestemmingsscherm. Alleen de keuze van het scherm; zonder dit vinkje komt
   // de vraag één keer per sessie en gaat er niets naar buiten voor het akkoord.
   multiplayerConsentRemembered: false,
-  // unused since the attract intro plays at every launch; kept so old
-  // settings files load unchanged
-  attractSeen: false,
 };
 // on the Steam Deck the first start has bigger text and controller hints (deck.js); the player's own choices win
 const DEFAULTS = { ...BASE_DEFAULTS, ...deckDefaults(isSteamDeck()) };
@@ -242,7 +236,7 @@ const DEFAULTS = { ...BASE_DEFAULTS, ...deckDefaults(isSteamDeck()) };
 // `multiplayerConsentRemembered` niet: na een herstel vroeg het spel opnieuw om toestemming
 // terwijl het antwoord bewaard bleef, en je kleur sprong terug (#985 punt 6).
 // #1169: de moeilijkheid hoort bij de save, niet bij de voorkeuren van het apparaat: herstellen zet hem niet terug.
-const KEEP_ON_RESET = new Set(['difficulty', 'attractSeen', 'keyBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'multiplayerConsentRemembered']);
+const KEEP_ON_RESET = new Set(['difficulty', 'keyBinds', 'padBinds', 'onlineMeedoen', 'samenZinnen', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'multiplayerConsentRemembered']);
 const SHIFT_CHOICES = ['auto', 'manual', 'clutch'];
 const ONLINE_FIGUREN = ['', 'tammo', 'anita', 'own']; // G48, zelfde lijst als multiplayerfigure.js FIGURES (plus '')
 // eigen sleutels, geen in-operator: "toString" of "constructor" uit een met de hand bewerkt bestand is geen keuze (review 22-11)
@@ -305,7 +299,6 @@ function load() {
     for (const k of ['helpTime', 'helpDamage', 'helpGates']) out[k] = cleanHelpSetting(k, out[k]);
     out.difficulty = cleanDifficulty(out.difficulty); // #800: onbekend of kapot valt terug op standaard
     if (!['cabine', 'achter', 'zij', 'boven'].includes(out.ritCamera)) out.ritCamera = DEFAULTS.ritCamera;
-    out.radioVehicle = cleanRemembered(raw.radioVehicle); // een ontbrekende of kapotte waarde wordt leeg: elke soort valt dan terug op zijn eigen zender
     if (!COLOR_BLIND_MODES.includes(out.colorBlind)) out.colorBlind = DEFAULTS.colorBlind;
     if (!WORLD_COLOR_MODES.includes(out.worldColor)) out.worldColor = DEFAULTS.worldColor;
     if (!FOOTBALL_CUTS.includes(out.footballCameraCuts)) out.footballCameraCuts = DEFAULTS.footballCameraCuts;
@@ -462,7 +455,7 @@ const RANGES = {
 export function isValidSetting(key, value) {
   if (key === 'helpTime' || key === 'helpDamage' || key === 'helpGates') return cleanHelpSetting(key, value) === value;
   if (key === 'gfxAuto') return typeof value === 'string' && (value === '' || /^\d+:[a-z]+$/.test(value));
-  // een instelling met een object als standaard (radioVehicle: de zender per soort voertuig) blijft een gewoon object (22-11, na het samenvoegen met de radio per voertuig)
+  // een instelling met een object als standaard (bijvoorbeeld de toetsenindeling) blijft een gewoon object (22-11)
   if (hasKey(DEFAULTS, key) && DEFAULTS[key] && typeof DEFAULTS[key] === 'object' && !Array.isArray(DEFAULTS[key])) return !!value && typeof value === 'object' && !Array.isArray(value);
   if (hasKey(CHOICES, key)) return CHOICES[key].includes(value);
   if (hasKey(KEYED, key)) return typeof value === 'string' && hasKey(KEYED[key], value);

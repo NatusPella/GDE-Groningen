@@ -195,7 +195,7 @@ ok(/const inOthersVehicle = \(\) => !!\(world && world\.coopRole === 'client' &&
 ok(/if \(!on && !auto && !groep\) setRadio\(true/.test(radioSrc), 'radio.js: een radio die uit stond blijft uit bij het instappen');
 ok(!/radioVehicle/.test(read('game/js/savegame.js')), 'savegame.js: de keuze per soort staat niet in de save');
 const settingsSrc = read('game/js/settings.js');
-ok(/radioVehicle: \{\}/.test(settingsSrc) && /out\.radioVehicle = cleanRemembered\(raw\.radioVehicle\)/.test(settingsSrc), 'settings.js: een standaard en een schoonmaakstap voor oude of kapotte bestanden');
+ok(!/radioVehicle/.test(settingsSrc), 'settings.js: geen onthouden zender per soort meer (#1518: de zender blijft bij in- en uitstappen; de instelling had geen lezer)');
 ok(/updateRadioVehicle\(world\)/.test(read('game/js/main.js')), 'main.js: de voertuigradio loopt elk beeld mee');
 const hudSrc = read('game/js/hud_panel.js');
 ok(/class="sp-zender"/.test(hudSrc) && /function updateChannelChip/.test(hudSrc) && /noticeBar\(els\.nowPlaying/.test(hudSrc), 'hud_panel.js: de zender bij de snelheidsmeter en het balkje op de radiokaart');

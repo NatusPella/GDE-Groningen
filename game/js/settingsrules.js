@@ -20,7 +20,7 @@ export const TAB_KEYS = {
 // Samen spelen are never reset (#528), and the Samen spelen tab draws its own panel.
 export const OWN_SCREEN = ['difficulty', 'keyBinds', 'padBinds', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'onlineMeedoen', 'samenZinnen', 'multiplayerConsentRemembered'];
 // Settings that are set elsewhere than as a row of Instellingen (a key in the game, the start card, an old file, the measurement at the first start).
-export const NO_ROW = ['ritCamera', 'startKeuze', 'attractSeen', 'radioVehicle', 'samenRol', 'gfxAuto'];
+export const NO_ROW = ['ritCamera', 'startKeuze', 'samenRol', 'gfxAuto'];
 
 export const tabOfKey = (key) => Object.keys(TAB_KEYS).find((t) => TAB_KEYS[t].includes(key)) || null;
 

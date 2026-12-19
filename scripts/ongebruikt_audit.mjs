@@ -157,12 +157,15 @@ export function analyseer(root) {
     for (const x of spelTekst.matchAll(/\{([^{}]*)\}\s*=\s*FLAGS\b/g)) nameList(x[1]).forEach((n) => gelezenVlag.add(n));
     for (const k of sleutels) {
       if (gelezenVlag.has(k)) continue;
+      if ((dev.match(new RegExp(`\\b(?:has|val)\\(\\s*['"]${k}['"]`, 'g')) || []).length > 1) continue; // gelezen binnen devflags.js zelf (afgeleide vlag)
       c.vlaggenZonderLezer.push({ vlag: k, inTools: toolWoorden.has(k) });
     }
-    const gelezen = new Set([...spelTekst.matchAll(/perfOff\(\s*['"]([\w-]+)['"]/g)].map((x) => x[1]));
+    const rauw = spelFiles.filter((f) => /\.m?js$/.test(f)).map((f) => src.get(f)).join('\n'); // zonder strip: een /* in een regelcommentaar slokt anders code op
+    const gelezen = new Set([...rauw.matchAll(/perfOff\(\s*['"]([\w-]+)['"]/g)].map((x) => x[1]));
+    for (const x of rauw.matchAll(/perfoff\s*\.\s*includes\(\s*['"]([\w-]+)['"]/g)) gelezen.add(x[1]);
     c.perfoffTotaal = gelezen.size;
     const genoemd = new Set();
-    for (const t of [toolTekst, ...walk(R('docs'), /\.md$/).filter((f) => /PERF|ONTWIKKEL|METING/i.test(f)).map((f) => fs.readFileSync(f, 'utf8'))]) {
+    for (const t of [toolFiles.filter((f) => !/ongebruikt_audit/.test(f)).map((f) => src.get(f)).join('\n'), ...walk(R('docs'), /\.md$/).filter((f) => /PERF|ONTWIKKEL|METING/i.test(f)).map((f) => fs.readFileSync(f, 'utf8'))]) {
       for (const x of t.matchAll(/perfoff=([\w+-]+)/g)) for (const n of x[1].split('+')) if (n) genoemd.add(n);
     }
     c.perfoffDood = [...genoemd].filter((n) => !gelezen.has(n) && /^[a-zà-ÿ]{3,}$/.test(n) && !['vlag', 'naam', 'stap'].includes(n)).sort();
@@ -178,9 +181,18 @@ export function analyseer(root) {
   for (const f of datas) {
     const naam = path.basename(f);
     if (spelAlles.includes(naam)) continue;
+    const voor = naam.split('.')[0]; // een map-scan met een patroon (/^humor(\.[a-z0-9]+)?\.json$/) laadt een hele reeks bestanden
+    if (naam.includes('.') && voor.length >= 4 && (toolAlles.includes('^' + voor) || spelAlles.includes('^' + voor))) { d.alleenTools.push(rel(f)); continue; }
     // module in storydata wordt via import geladen: telt als gebruikt als hij bereikbaar is
     if (modSet.has(f) ? reachSpel.has(f) : false) continue;
     (toolAlles.includes(naam) ? d.alleenTools : d.ongebruikt).push(rel(f));
+  }
+  // redactionele data (humorpaneel, verhaalbijbel): alleen door docs genoemd, geen spelcode: apart rapporteren, niet als fout
+  d.alleenDocs = [];
+  if (d.ongebruikt.length) {
+    const docTekst = [...walk(R('docs'), /\.md$/), ...walk(R('.specs-fire'), /\.md$/)].map((x) => fs.readFileSync(x, 'utf8')).join('\n');
+    d.alleenDocs = d.ongebruikt.filter((x) => docTekst.includes(path.basename(x)));
+    d.ongebruikt = d.ongebruikt.filter((x) => !d.alleenDocs.includes(x));
   }
 
   // --- e) instellingen
@@ -262,7 +274,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (lijst) for (const x of r.b.perModule.filter((y) => y.geheel.length)) console.log(`   geheel ongebruikt ${x.file}: ${x.geheel.join(', ')}`);
   console.log(`c) vlaggen zonder lezer in de spelcode: ${r.c.vlaggenZonderLezer.length}; ?perfoff-namen genoemd maar nergens gelezen: ${r.c.perfoffDood.length} (gelezen namen: ${r.c.perfoffTotaal})`);
   if (lijst) { console.log('   vlaggen: ' + r.c.vlaggenZonderLezer.map((x) => x.vlag + (x.inTools ? '*' : '')).join(', ') + '  (* = alleen door tools genoemd)'); console.log('   perfoff dood: ' + r.c.perfoffDood.join(', ')); }
-  console.log(`d) databestanden: ${r.d.totaal}, door niemand genoemd: ${r.d.ongebruikt.length}, alleen door scripts: ${r.d.alleenTools.length}`);
+  console.log(`d) databestanden: ${r.d.totaal}, door niemand genoemd: ${r.d.ongebruikt.length}, alleen in docs (redactioneel): ${r.d.alleenDocs.length}, alleen door scripts: ${r.d.alleenTools.length}`);
   if (lijst) { console.log('   ongebruikt: ' + r.d.ongebruikt.join(', ')); console.log('   alleen tools: ' + r.d.alleenTools.join(', ')); }
   console.log(`e) instellingen: ${r.e.totaal}, zonder lezer buiten settings.js: ${r.e.zonderLezer.length}`);
   if (lijst) console.log('   ' + r.e.zonderLezer.join(', '));

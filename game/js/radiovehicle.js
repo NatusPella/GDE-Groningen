@@ -1,6 +1,6 @@
 // De radio in een voertuig (22-11, #988, ADR 0046): bij het instappen hoor je de zender die bij het voertuig past, en bij het
 // uitstappen komt de wereldradio terug. Puur en node-veilig (geen DOM, geen opslag, geen audio): radio.js (de glue) wisselt de zender,
-// settings.js bewaart wat de speler per voertuigsoort koos (`radioVehicle`, in gde-settings en niet in de save) en
+// de oude onthouden keuze per soort (rememberChoice, cleanRemembered) is niet meer aan settings.js gekoppeld (19-12), en
 // scripts/radiovehicle_test.mjs loopt alles in node.
 //
 // De regel: elke voertuigsoort heeft een geordende lijst voorkeurszenders; de eerste die nu te kiezen is (open: genoeg nummers, en een

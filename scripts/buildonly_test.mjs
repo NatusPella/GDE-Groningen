@@ -35,7 +35,6 @@ const KEEP = {
   'ds-galerij.js': 'game/ds-galerij.html is een meegeleverde ontwikkelpagina (designsysteem, #980)',
   'inputglyphs.js': 'toets- en knopglyphs (Kenney, CC0): wordt gebruikt door de designsysteemgalerij, de koppeling aan het spel volgt',
   'inputglyphs_data.js': 'gegevens voor inputglyphs.js',
-  'mapfog.js':'naslag van de oude stadsmist; de kaart gebruikt kaartontdekking.js (#899)',
   'cutpreviewui.js': 'game/cutpreview.html is een meegeleverde ontwikkelpagina',
   'modelquality.js': 'kwaliteitsnorm voor modellen (29-11): de audit (animal_quality_audit.mjs, propquality_test.mjs) en marketprops.js lezen hem; het spel zelf laadt hem niet',
   'chaptermilestones.js': 'mijlpaal per hoofdstuk als data (bijbel 28-11, 29-11): docs en tests lezen hem; de koppeling met het hoofdstukscherm volgt',

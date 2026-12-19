@@ -1,7 +1,6 @@
 {
  "versie": 1,
  "onbereikbaar": [
-  "game/js/agendaregels.js",
   "game/js/builderhooks.js",
   "game/js/buildingheights.js",
   "game/js/chaptermilestones.js",
@@ -12,7 +11,6 @@
   "game/js/floatingorigin.js",
   "game/js/hintregistry.js",
   "game/js/lijnbussen.js",
-  "game/js/mapfog.js",
   "game/js/marinas.js",
   "game/js/missioncurve.js",
   "game/js/modelquality.js",
@@ -100,34 +98,12 @@
   "wasm/simwasm.js:slotPtr",
   "workers/slicer.js:SLICE_DEFAULTS"
  ],
- "exportsAlleenTests": 7956,
+ "exportsAlleenTests": 7959,
  "vlaggenZonderLezer": [
-  "benchmarkRuns",
-  "oudeopening",
-  "zonderreizen"
+  "benchmarkRuns"
  ],
- "perfoffDood": [
-  "doodnaam",
-  "echt",
-  "eenworker",
-  "simkern"
- ],
- "dataOngebruikt": [
-  "game/storydata/humor.akte2.json",
-  "game/storydata/humor.akte3.json",
-  "game/storydata/humor.akte4.json",
-  "game/storydata/humor.akte5.json",
-  "game/storydata/humor.eind.json",
-  "game/storydata/humor.inspiratie.json",
-  "game/storydata/humor.jelle.json",
-  "game/storydata/humor.k.json",
-  "game/storydata/humor.ronde4.json",
-  "game/storydata/humor.ronde5.json",
-  "game/storydata/humor.sprint2211.json"
- ],
- "instellingenZonderLezer": [
-  "attractSeen",
-  "radioVehicle"
- ],
+ "perfoffDood": [],
+ "dataOngebruikt": [],
+ "instellingenZonderLezer": [],
  "cssKlassenOngebruikt": 268
 }
