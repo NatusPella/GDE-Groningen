@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2322 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2323 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -214,7 +214,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | builderhooks.js | 96 | The F1c hooks of the world builder (worldbuilder.js registerHook; run per tile by scripts/world/build_corridor.mjs): trees and green (docs 2.15) and street f... |
 | buildingcap.js | 65 | Height limits per building type (issue #179). |
 | buildingfade.js | 65 | De dither-overgang tussen een detailgebouw en zijn kopie in de verre laag (23-11, centraal LOD-systeem). |
-| buildingheights.js | 125 | Building heights and roof shapes (docs/PROVINCIE-PLAN.md 0.1): the fallback chain from measured to guessed, and what the renderer makes of it. |
+| buildingheights.js | 129 | Building heights and roof shapes (docs/PROVINCIE-PLAN.md 0.1): the fallback chain from measured to guessed, and what the renderer makes of it. |
 | buildinghit.js | 46 | Ligt een punt in een gebouwvoetafdruk? Zuiver (alleen util.js): de router (routing.js) en de 3D-routelijn (pathlane.js) delen dezelfde toets, zonder dat de s... |
 | buildingprofile.js | 347 | Het gebouwprofiel (#1504, docs/GEBOUWEN-REALISME.md): per pand wat de generator moet tekenen, afgeleid uit de rijvelden die de wereldbouw uit openbare bronne... |
 | buildingtype.js | 179 | Het soort en de stijl van een pand uit de BAG (#1504, ADR 0070). |
@@ -1124,7 +1124,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
 | models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
-| models3d_buildings.js | 1870 | Procedural Groningen buildings. |
+| models3d_buildings.js | 1910 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 2896 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
@@ -1537,6 +1537,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | rondvaartchase.js | 1258 | Missie 8, "Alles klopt, behalve de papieren": een heel rondje Diepenring met toeristen aan boord. |
 | rondvaartlines.js | 193 | The guided tour, in sailing order, shared by the H13 mission and the relaxed tour (sidejob_rondvaarttour.js). |
 | rondvaartstatus.js | 74 | De HUD-stand van de rondvaartgids (#985): puur, geen DOM en geen THREE (scripts/rondvaarthud_test.mjs). |
+| roofwings.js | 263 | Pitched roofs on footprints that are not one rectangle (#1504, docs/GEBOUWEN-REALISME.md): an L, a T, a U or a house with a wing. |
 | roomclock.js | 18 | The little room under the Martinitoren closes after ROOM_MAX_S seconds of real time, whatever the game's time scale (slow motion, a hitching frame rate) does. |
 | rooms3d.js | 187 | Binnensets (bouwsteen G0b): het tekenen van de kroeg, de woonkamer en de garage uit roomspec.js. |
 | roomspec.js | 175 | Binnensets (bouwsteen G0b): de pure kant van de drie nieuwe kamers waar een dialoog binnen speelt, naast kantoor, serverkamer, Loket en Oma's keuken (stagese... |

@@ -8,6 +8,8 @@
 //   osm_levels  OSM building:levels (+ roof:levels) x 3.1 m
 //   default     the map's own guess (b.h levels x 3.1 m)
 
+import { roofPlan, planCarries } from './roofwings.js';
+
 export const LEVEL_M = 3.1;
 
 // 3D BAG b3_dak_type and OSM roof:shape to the renderer's roof:
@@ -115,7 +117,9 @@ export function pitchedFits(pts) {
     const area = (u1 - u0) * (v1 - v0);
     if (!best || area < best.area) best = { area, short: Math.min(u1 - u0, v1 - v0) };
   }
-  return !!best && Math.abs(area2) / 2 / best.area >= 0.85 && best.short <= 16;
+  if (best && Math.abs(area2) / 2 / best.area >= 0.85 && best.short <= 16) return true;
+  // an L, T or U carries a pitched roof in wings (roofwings.js) when the wings cover most of it
+  return planCarries(roofPlan(pts));
 }
 
 // a BAG id as the 3D BAG and OSM write it (leading zeros, a prefix)

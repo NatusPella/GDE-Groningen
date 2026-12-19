@@ -28,5 +28,11 @@ for (const [name, extra] of [['jaar', { year: 1965 }], ['flat', { type: 'apartme
   const b = buildBuildingMesh(mk(800, 800, extra));
   ok(a && b && count(b) === count(a), `${name}: evenveel meshes als zonder`, `${a && count(a)} vs ${b && count(b)}`);
 }
-console.log(bad ? `${bad} van ${n} mislukt` : `buildingtype_render: ${n} checks ok`);
+// een L-vormig huis (roofwings.js): een schuin dak in vleugels, in de dakgroep, met evenveel meshes als een plat L-huis
+const L = (x, y, extra = {}) => ({ pts: [[x, y], [x + 12, y], [x + 12, y + 8], [x + 5, y + 8], [x + 5, y + 14], [x, y + 14]], bounds: [x, y, x + 12, y + 14], h: 2, type: 'house', ...extra });
+const roofTris = (g) => { let t = 0; g.traverse((o) => { if (o.isMesh && o.userData !== undefined && o.geometry.groups) for (const gr of o.geometry.groups) if (gr.materialIndex === 3) t += gr.count / 3; }); return t; };
+const lp = buildBuildingMesh(L(1200, 1200, { rk: 'gable', hm: 10.5, year: 1930 })), lf = buildBuildingMesh(L(1200, 1200, { rk: 'flat', year: 1930 }));
+ok(lp && lf && count(lp) === count(lf), 'L-huis: evenveel meshes met een kap als plat', `${count(lp)} vs ${count(lf)}`);
+ok(roofTris(lp) >= 8 && roofTris(lf) === 0, 'L-huis: dakvlakken in de dakgroep', `${roofTris(lp)} / ${roofTris(lf)}`);
+console.log(bad ?`${bad} van ${n} mislukt` : `buildingtype_render: ${n} checks ok`);
 process.exit(bad ? 1 : 0);

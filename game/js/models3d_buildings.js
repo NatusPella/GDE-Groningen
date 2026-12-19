@@ -5,6 +5,7 @@ import { hasLandmarkModel, buildLandmarkGeometry, landmarkLodObject, LANDMARK_MA
 import { facadeLook, rankForType } from './winkelkit.js';
 import { shopSpotFor, placePointFor } from './shopspots.js';
 import { capBuilding, ringArea } from './buildingcap.js';
+import { roofPlan, planCarries, wingFaces, wingHeights, planToWorld } from './roofwings.js';
 import { glassMaterial, setGlassNight, paneUV, PANE_HOME, PANE_GROUND, PANE_SHOP, PANE_OFFICE } from './interiorglass.js';
 import { pointInPolygon, segDist as segDistXY, WATER_Y } from './util.js';
 import { passagesOf, doorsOf } from './passages.js';
@@ -859,6 +860,30 @@ function addPitchedRoof(B, R, baseY, H, S, opts) {
   }
 }
 
+// The roof of a plan (roofwings.js): every wing its own slopes, the main wing with soffits; the same colours and groups as
+// addPitchedRoof, so no material or draw call more. A chimney on the main ridge.
+function addPlanRoof(B, plan, baseY, Hs, S, hip, chimney) {
+  const W = (q) => planToWorld(plan, q);
+  plan.wings.forEach((w, i) => {
+    for (const f of wingFaces(w, baseY, Hs[i], { hip, under: i === 0 })) {
+      const p = f.p.map(W), out = W(f.out);
+      const col = f.kind === 'roof' ? S.roof : f.kind === 'wall' ? S.wall : f.kind === 'under' ? shade(S.roof, 0.55) : S.fascia;
+      const grp = f.kind === 'roof' ? G_ROOF : f.kind === 'wall' ? G_WALL : G_DETAIL;
+      if (p.length === 4) B.quadOut(p[0], p[1], p[2], p[3], out, col, grp, f.uv || null);
+      else B.triOut(p[0], p[1], p[2], out, col, grp, f.uv || null);
+    }
+  });
+  if (chimney) {
+    const w = plan.wings[0], H = Hs[0], half = (w.c1 - w.c0) / 2, slope = H / half, cMid = (w.c0 + w.c1) / 2;
+    const ca = w.a0 + (w.a1 - w.a0) * (0.2 + 0.6 * chimney.t), cc = cMid + chimney.side * Math.min(0.7, half * 0.35);
+    const yBase = baseY + H - Math.abs(cc - cMid) * slope - 0.4, hC = baseY + H + 0.9 - yBase;
+    const c = W(w.alongU ? [ca, cc, yBase + hC / 2] : [cc, ca, yBase + hC / 2]);
+    const A = W(w.alongU ? [1, 0, 0] : [0, 1, 0]), ry = Math.atan2(-A[2], A[0]);
+    B.box(c[0], c[1], c[2], 0.6, hC, 0.6, shade(S.wallHex, 0.85), G_DETAIL, 0, ry, 0);
+    B.box(c[0], yBase + hC + 0.04, c[2], 0.72, 0.08, 0.72, STONE, G_DETAIL, 0, ry, 0);
+  }
+}
+
 // --- flat roof clutter ---------------------------------------------------------------
 
 const ROOF_PATCH = [0x4e4f53, 0x7a7a7d, 0x5f5b56, 0x6a6c6e];
@@ -1293,12 +1318,15 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   }
 
   const frame = rectangularFrame(edges);
+  // an L, T or U: the footprint in wings, each with its own roof (roofwings.js); what no wing covers stays flat
+  const plan = !frame && archetype !== 'church' && archetype !== 'industrial' && !houseboat ? roofPlan(edges.map((e) => [e.ax, e.ay]), prof.ridgeDir) : null;
+  const carries = planCarries(plan);
   let roofKind = 'flat';
   // the roof the data knows (3D BAG b3_dak_type, OSM roof:shape; b.rk from
   // scripts/world/building_heights.mjs) wins over the guess by type
   const known = b.rk;
-  if (frame && archetype !== 'church') {
-    const shortSpan = Math.min(frame.u1 - frame.u0, frame.v1 - frame.v0);
+  if ((frame || carries) && archetype !== 'church') {
+    const shortSpan = frame ? Math.min(frame.u1 - frame.u0, frame.v1 - frame.v0) : plan.mainShort;
     if (known === 'flat') roofKind = 'flat';
     else if ((known === 'gable' || known === 'hip' || known === 'mansard') && shortSpan <= 16) roofKind = 'pitched';
     else if ((known === 'shed' || known === 'sawtooth') && shortSpan <= 24 && shortSpan >= 3) roofKind = 'shed';
@@ -1312,6 +1340,18 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     else if (industrial && shortSpan <= 24 && shortSpan >= 3 && r(16) < 0.55) roofKind = 'shed';
     // een monumentgebied (heritagearea.js): een pannendak op alles wat een dak kan dragen, geen plat dak met installaties
     if (hist && roofKind !== 'pitched' && shortSpan <= 18 && shortSpan >= 3) roofKind = 'pitched';
+    if (!frame && roofKind === 'shed') roofKind = 'flat';
+  }
+
+  if (!frame && roofKind === 'pitched') {
+    const m = plan.wings[0], half = (m.c1 - m.c0) / 2;
+    const measured = b.hm ? b.hm - depth : null;
+    const H = measured !== null ? Math.max(0.4, Math.min(8, measured)) : Math.min(7, half * Math.tan(archetype === 'house' ? 0.8 + r(17) * 0.2 : 0.7 + r(17) * 0.15));
+    const hip = known === 'hip' || (!known && prof.roof === 'hip');
+    const Hs = wingHeights(plan, H);
+    const chimney = r(20) < (hist ? hist.chimney : prof.chimney !== null ? prof.chimney : 0.6);
+    addPlanRoof(B, plan, depth, Hs, S, hip, chimney ? { t: r(21), side: r(22) < 0.5 ? -1 : 1 } : null);
+    return { geo: B.build(), roofKind };
   }
 
   if (roofKind === 'pitched' || roofKind === 'shed') {
