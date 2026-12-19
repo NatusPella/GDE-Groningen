@@ -105,7 +105,7 @@ function stapCameras() {
   const punten = laadPunten(puntenBestand());
   const f = path.join(out, 'camerapunten.json');
   fs.writeFileSync(f, JSON.stringify(camerapunten(punten), null, 1));
-  const cmd = `node scripts/kwaliteit/beeldregressie.mjs --run --punten=${f} --out=${path.join(out, 'electron')} --game-dir=<stage>\\game --geen-vergelijk`;
+  const cmd = `node scripts/kwaliteit/beeldregressie.mjs --run --punten=${f} --out=${path.join(out, 'electron')} --game-dir=<stage>\\game --geen-vergelijk --limiet-min=200`;
   console.log(punten.length + ' camerapunten -> ' + f + '\nElectron (nachtronde, niet hier): ' + cmd + '\nspelbeelden daarna in ' + path.join(out, 'electron', 'nieuw') + '\\mly-<id>.png');
   return { f, cmd };
 }

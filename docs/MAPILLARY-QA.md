@@ -68,8 +68,8 @@ Wat de spelkant niet meetelt (staat ook in elk rapport): de plaatsing van `stree
 node scripts/qa/mapillary_pariteit.mjs --stap=punten --per-cat=37
 # 2. camerapunten voor de bestaande beeldregressie (node, direct klaar)
 node scripts/qa/mapillary_pariteit.mjs --stap=cameras --out=<ronde>\pariteit
-# 3. NACHTRONDE, Electron, exclusief slot (het spel op dezelfde plek, richting en beeldhoek; dag, helder; ~1 uur voor ~300 punten):
-node scripts/kwaliteit/beeldregressie.mjs --run --punten=<ronde>\pariteit\camerapunten.json --out=<ronde>\pariteit\electron --game-dir=<stage>\game --geen-vergelijk
+# 3. NACHTRONDE, Electron, exclusief slot (het spel op dezelfde plek, richting en beeldhoek; dag, helder; naar schatting 1,5 tot 3 uur voor ~300 punten; de standaardlimiet van 40 minuten is te kort, vandaar --limiet-min):
+node scripts/kwaliteit/beeldregressie.mjs --run --punten=<ronde>\pariteit\camerapunten.json --out=<ronde>\pariteit\electron --game-dir=<stage>\game --geen-vergelijk --limiet-min=200
 # 4. miniaturen ophalen (netwerk, ~5 min, hervatbaar; PNG via System.Drawing, dus op Windows)
 node scripts/qa/mapillary_pariteit.mjs --stap=beelden
 # 5. vergelijken (node, seconden): rapport, 40 slechtste, beoordelingspakket
@@ -97,7 +97,7 @@ en een blok in `maakPlan` naast `if (wil('beeld'))`:
 if (wil('pariteit')) {
   const d = path.join(out, 'pariteit');
   voeg({ onderdeel: 'pariteit', id: 'cameras', titel: 'Mapillary-pariteit: camerapunten (node)', cmd: node, cwd: ROOT, ms: 5 * 60e3, args: ['scripts/qa/mapillary_pariteit.mjs', '--stap=cameras', `--out=${d}`] });
-  voeg({ onderdeel: 'pariteit', id: 'opname', titel: 'Mapillary-pariteit: spelbeelden op de plek van 300 Mapillary-beelden', cmd: node, cwd: ROOT, ms: 150 * 60e3, args: ['scripts/kwaliteit/beeldregressie.mjs', '--run', `--punten=${path.join(d, 'camerapunten.json')}`, `--out=${path.join(d, 'electron')}`, `--game-dir=${game}`, '--geen-vergelijk'] });
+  voeg({ onderdeel: 'pariteit', id: 'opname', titel: 'Mapillary-pariteit: spelbeelden op de plek van 300 Mapillary-beelden', cmd: node, cwd: ROOT, ms: 210 * 60e3, args: ['scripts/kwaliteit/beeldregressie.mjs', '--run', `--punten=${path.join(d, 'camerapunten.json')}`, `--out=${path.join(d, 'electron')}`, `--game-dir=${game}`, '--geen-vergelijk', '--limiet-min=200'] });
   voeg({ onderdeel: 'pariteit', id: 'vergelijk', titel: 'Mapillary-pariteit: vergelijken (node, miniaturen uit data/cache)', cmd: node, cwd: ROOT, ms: 30 * 60e3, args: ['scripts/qa/mapillary_pariteit.mjs', '--stap=vergelijk', `--out=${d}`] });
 }
 ```
