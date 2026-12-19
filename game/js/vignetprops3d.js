@@ -88,21 +88,20 @@ function terrastafel() {
   return B.build();
 }
 
-// Een klein podium met een zwart dek, een trussbrug met vier lampen, twee luidsprekerkasten en een achterwand met groen-witte band.
+// Een laag buitenpodium (het dek is maar 12 cm hoog: de band staat er gewoon op de grond bovenop) met een trussbrug met vier lampen, twee
+// luidsprekerkasten en een achterwand met een groen-witte band.
 function podium() {
   const B = new GeoBuilder(1);
-  B.box(0, 0.5, 0, 6.0, 0.12, 4.0, 0x3a3d40);            // dek
-  for (const x of [-1, 1]) for (const z of [-1, 1]) B.box(x * 2.8, 0.22, z * 1.8, 0.2, 0.44, 0.2, STAAL);   // poten
-  B.box(0, 0.22, -2.0, 6.0, 0.44, 0.04, 0x2a2c30);        // schort
-  B.box(-1.9, 2.4, 0, 0.12, 3.9, 0.12, STAAL);            // staander links
-  B.box(1.9, 2.4, 0, 0.12, 3.9, 0.12, STAAL);
-  B.box(0, 4.3, 0, 0.18, 0.18, 4.0, DONKER);               // truss
-  B.box(0, 4.3, 0, 0.18, 0.18, 4.0, DONKER);
-  for (const z of [-1.4, -0.45, 0.45, 1.4]) { B.box(0, 4.1, z, 0.22, 0.22, 0.22, DONKER); B.box(0.12, 4.02, z, 0.06, 0.1, 0.1, 0xf6e6a0); }   // lampen
-  for (const z of [-1, 1]) B.box(0.5, 1.0, z * 2.3, 0.7, 1.0, 0.6, DONKER);   // luidsprekerkasten
-  B.box(-0.5, 2.0, 0, 0.1, 2.8, 5.6, 0x24262a);           // achterwand
-  B.box(-0.44, 3.05, 0, 0.04, 0.4, 5.6, GROEN);            // band
-  B.box(-0.44, 2.65, 0, 0.04, 0.4, 5.6, WIT);
+  B.box(0, 0.06, 0, 6.0, 0.12, 4.0, 0x3a3d40);            // dek
+  B.box(3.0, 0.06, 0, 0.04, 0.12, 4.0, 0x2a2c30);         // voorrand
+  B.box(-1.9, 2.1, -2.0, 0.12, 4.2, 0.12, STAAL);         // staander links
+  B.box(-1.9, 2.1, 2.0, 0.12, 4.2, 0.12, STAAL);          // staander rechts
+  B.box(-1.9, 4.2, 0, 0.18, 0.18, 4.1, DONKER);            // truss
+  for (const z of [-1.4, -0.45, 0.45, 1.4]) { B.box(-1.7, 4.0, z, 0.22, 0.22, 0.22, DONKER); B.box(-1.58, 3.94, z, 0.06, 0.1, 0.1, 0xf6e6a0); }   // lampen
+  for (const z of [-1, 1]) B.box(2.2, 0.62, z * 2.6, 0.7, 1.0, 0.6, DONKER);   // luidsprekerkasten
+  B.box(-2.5, 1.8, 0, 0.1, 3.4, 5.6, 0x24262a);           // achterwand
+  B.box(-2.44, 2.6, 0, 0.04, 0.4, 5.6, GROEN);            // band
+  B.box(-2.44, 2.2, 0, 0.04, 0.4, 5.6, WIT);
   return B.build();
 }
 

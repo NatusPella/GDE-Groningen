@@ -1632,6 +1632,30 @@
    "prio": "-"
   },
   {
+   "id": "levendevignetten",
+   "naam": "Wereld leeft: levende vignetten, concert en wedstrijddag",
+   "groep": "Wereld",
+   "modules": [
+    "vignetten",
+    "vignettenlive",
+    "vignetten3d",
+    "vignetprops3d"
+   ],
+   "eigenaar": "wereld",
+   "gast": "De figuren komen via de gewone snapshot (plek, richting, houding) en de props (kleed, barbecue, koffers, podium, vlaggen, snackkraam) als tijdelijke rekwisieten van de host; wat er staat volgt uit speldag, uur en weer en is dus voor elke speler dezelfde plek en tijd.",
+   "beloning": "Geen: sfeer, geen geld of voortgang.",
+   "wegval": "Niets te bewaren: een gast die later aansluit ziet de lopende groepen; bij een hostwissel leidt de nieuwe host dezelfde vignetten uit dezelfde dag en hetzelfde uur af.",
+   "test": [
+    "scripts/vignetten_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Wereld leeft: levende vignetten"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
    "id": "wapens",
    "naam": "Wapens, PvP en passive mode",
    "groep": "Wereld",

@@ -1415,3 +1415,13 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 - *Tests:* `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode in twee groepen, J/N, filmpje alleen naar de eigen groep, pauze, verzoekBlok, tags, HUD-uur, hernummering).
 
 *Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: de J/N-kaart en de knoppen onder Wie speelt wat, een filmpje van groep 1 terwijl groep 2 rijdt, M11 of M13 in een groep terwijl de ander overdag speelt, een hostwissel met twee lopende groepen. Niet gedaan: botsing tussen een missievoertuig van groep A en spelers van groep B (de tags en `visibility` bestaan, het verkeer- en botsingspad is niet aangepast), en de dialoogpauze per groep (dialogen pauzeren de wereld in dit spel niet; alleen filmpjes en schermen die `uiPaused` zetten).
+
+## Wereld leeft: levende vignetten, concert en wedstrijddag (v077, #1181)
+
+**Van wie:** van de **wereld van wie het spel opende**. Elke plek (Noorderplantsoen, Grote Markt, Vismarkt, Poelestraat, het station, de kade, de Oosterpoort, de Euroborg) heeft op een bepaalde speldag, uur en weer dezelfde groep: de keuze is een functie van `hash3(dag, plek, blok)` (`vignetten.js`), zonder Math.random, dus bij host en gast, en na een hostwissel, hetzelfde. Er is geen nieuw bericht en geen nieuw veld; PROTO en CODEC_VERSION blijven. Beloning en voortgang: geen (sfeer).
+
+- **Wat ziet een gast:** de figuren (gewone voetgangers met een vaste houding: eten, drinken, lezen, gebaren, foto, meespringen, zingen, drummen ...) via de gewone snapshot; de props (kleed, barbecue, rolkoffers, terrastafel, podium, vlaggen, snackkraam) als tijdelijke rekwisieten (`registreerRekwisieten('vignet')`, soorten achteraan in `REKW_SOORTEN`); de politieruiters zijn gewone politie-eenheden in de snapshot.
+- **Wie rekent:** `updateVignetten` staat in `updateGameplay` (een gast draait dat niet) en plant voor de plekken rond ALLE spelers (`hoofdspeler` en `medespelers`), net als de straatgebeurtenissen. Elke speler kan het voor zichzelf uitzetten onder Instellingen, Spel ("Wereld leeft"); op de host bepaalt die instelling wat er voor iedereen staat.
+- **Budget:** hooguit 96 figuren tegelijk (`MAX_ACTIEF`), hooguit 60 bewegende binnen 42 m (`MAX_GEANIMEERD`); verder staan ze stil in hun basishouding en vallen onder de gewone afstands-LOD. Het concert deelt drie clips met een eigen fase per figuur.
+- **Wegvallen, later aansluiten, hostwissel:** niets te bewaren. Een gast die later aansluit ziet de lopende groepen; de nieuwe host leidt dezelfde vignetten uit dezelfde dag en hetzelfde uur af.
+- **Test:** `scripts/vignetten_test.mjs` (pure regels, budget, bedrading).

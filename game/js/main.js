@@ -308,6 +308,8 @@ import { updateAtc } from './atc.js';
 import { initFlavour3D, updateFlavour3D } from './flavour3d.js';
 import { updateStreetEvents } from './streeteventlive.js';
 import { updateStreetEvents3D } from './streetevents3d.js';
+import { updateVignetten } from './vignettenlive.js'; // levende vignetten op de echte plekken (v077, vignetten.js)
+import { updateVignetten3D } from './vignetten3d.js';
 import { prepareHomeMap, initHome, updateHome, updateHomeExterior, tryHomeInteract, homeSpawnPoint, parkHeroAtHome, garagePoortToestand } from './home.js';
 import { updateDrunk } from './drunk.js';
 import { updateHelis } from './heliflight.js';
@@ -1536,6 +1538,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     fg('updateMonumentDecor', () => updateMonumentDecor(animDt, world, getScene())); // de aankleding van Vesting Bourtange (monumentdecor3d.js, #953)
     fg('updateFlavour3D', () => updateFlavour3D(animDt, world));
     fg('updateStreetEvents3D', () => updateStreetEvents3D(world, getScene())); // de props van de actieve straatgebeurtenis (streetevents3d.js)
+    fg('updateVignetten3D', () => updateVignetten3D(world, getScene())); // de props van de levende vignetten (vignetten3d.js)
     probe.mark('cityprops');
     fg('updateAmbientAircraft', () => updateAmbientAircraft(animDt, world)); fg('updateAmbientAircraft3D', () => updateAmbientAircraft3D(world, animDt, getScene(), getCamera())); // ambient luchtverkeer (ambientaircraft.js): vast uit de spelklok, geen bericht
     probe.mark('ambientaircraft');
@@ -1859,6 +1862,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     frameGuard.run('updateWeather', updateWeather, dt, world);
     updateWorldEvents(dt, world);
     frameGuard.run('updateStreetEvents', updateStreetEvents, dt, world); // straatgebeurtenissen (#1316): alleen de host, een gast ziet ze via snapshot en rekwisieten
+    frameGuard.run('updateVignetten', updateVignetten, dt, world); // levende vignetten (vignettenlive.js): plek-gebonden, deterministisch per dag en uur; ?perfoff=vignetten
     updateMuggings(dt, world);
     updateRoadRage(dt, world);
     updateClearZones(dt, world);

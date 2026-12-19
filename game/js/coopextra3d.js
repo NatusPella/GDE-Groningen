@@ -366,6 +366,10 @@ const REKW_BOUW = {
   kraampje: () => propRekwisiet('kraampje'),
   ijscokar: () => propRekwisiet('ijscokar'),
   gitaarkoffer: () => propRekwisiet('gitaarkoffer'),
+  // de props van de levende vignetten van de host (vignettenlive.js): dezelfde geometrie uit het propregister
+  picknickkleed: () => propRekwisiet('picknickkleed'), wegwerpbarbecue: () => propRekwisiet('wegwerpbarbecue'), rolkoffer: () => propRekwisiet('rolkoffer'),
+  fietskrat: () => propRekwisiet('fietskrat'), terrastafel: () => propRekwisiet('terrastafel'), podium: () => propRekwisiet('podium'),
+  groenwitvlag: () => propRekwisiet('groenwitvlag'), snackkraamgw: () => propRekwisiet('snackkraamgw'), fietszwart: () => propRekwisiet('fietszwart'), bank: () => propRekwisiet('bank'),
   // de ritten van de host (sidejob_rideworld.js, #1481): dezelfde bouwers als bij de host
   balenwagen: (r) => buildHayWagon(r.staat),
   hooibaal: () => buildFallenBale(),
@@ -385,7 +389,7 @@ function propRekwisiet(id) {
   g.add(new THREE.Mesh(propGeometry(id), propRekwMat));
   return g;
 }
-const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'taxibord', ...RIT_REKW]); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
+const REKW_OP_GROND = new Set(['wapendrop', 'spijkermat', 'kraampje', 'ijscokar', 'gitaarkoffer', 'taxibord', 'picknickkleed', 'wegwerpbarbecue', 'rolkoffer', 'fietskrat', 'terrastafel', 'podium', 'groenwitvlag', 'snackkraamgw', 'fietszwart', 'bank', ...RIT_REKW]); // de rest meldt zijn eigen hoogte (binnen, in de lucht)
 const rekw = new Map(); // soort|id -> { groep, soort }
 // Geluid van straatscènes bij de gast (#1316): de host stuurt geen geluid, maar de rekwisieten van de scène komen wel mee. De gast speelt zelf,
 // lokaal, het muziekje bij een gitaarkoffer en het belletje bij een ijscokar, met dezelfde pauzes als bij wie het spel opende. Zo is er niets

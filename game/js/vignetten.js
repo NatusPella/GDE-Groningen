@@ -90,7 +90,7 @@ export const BEWEGEND = new Set(['eten', 'drinken', 'lezen', 'gebaren', 'foto', 
 
 // De uitzonderingen op prioriteit en overgang: een vignethouding is een vaste houding (setPedPose) en wordt door elke echte gebeurtenis (schot,
 // aanrijding, ruzie, de speler die erlangs rent) onderbroken. animovergangen.js regelt de zachte overgang naar en uit een houding.
-export const HOUDING_PRIORITEIT = 'gebaar';   // bewegingmachines.js PRIORITEIT: boven lopen, onder vallen en cutscenes
+export const HOUDING_PRIORITEIT = 'gebaar';   // PRIORITEIT in bewegingmachines.js van v077-t-rest: boven lopen, onder vallen en cutscenes; deze branch kent dat bestand nog niet, de naam is alleen de afspraak
 
 // ---- de figuren: kleding en kapsel -------------------------------------------------------------------------------------------------------------
 // look: 'gewoon' (de kleding van de buurt uit clothing.js), 'kind' (een kind: kleiner, groter hoofd), 'fan' (groen-wit, met sjaal),
@@ -289,7 +289,7 @@ export function concertPubliek(dag, n) {
     const u = perRij > 1 ? inRij / (perRij - 1) - 0.5 : 0, breed = 1.0 + perRij * 0.62;
     const dx = 4.5 + rij * 1.15, dy = u * breed * 2 + (hash3(dag, i, 3) - 0.5) * 0.35;
     const clip = rij === 0 ? pickOf(CONCERT.clips.slice(0, 2), hash3(dag, i, 4)) : pickOf(CONCERT.clips, hash3(dag, i, 4));
-    out.push({ rol: 'publiek', dx: -dx, dy, da: 0, pose: clip, look: hash3(dag, i, 5) < 0.55 ? 'student' : 'gewoon', fase: hash3(dag, i, 6) * Math.PI * 2, rij });
+    out.push({ rol: 'publiek', dx, dy, da: Math.PI, pose: clip, look: hash3(dag, i, 5) < 0.55 ? 'student' : 'gewoon', fase: hash3(dag, i, 6) * Math.PI * 2, rij });
     inRij++;
   }
   return out;

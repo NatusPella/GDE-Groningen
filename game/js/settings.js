@@ -67,6 +67,8 @@ const BASE_DEFAULTS = {
   // minuut op de lijn); standaard aan. Alleen publieke vertragingen ophalen, niets van de speler versturen; uit of zonder
   // bron toont het bord het rooster zonder vertraging.
   liveTreinen: true,
+  // Levende vignetten (vignettenlive.js, v077): kleine tafereeltjes op de echte plekken (picknick, terras, markt, concert, wedstrijddag); lokaal per speler. Uit = geen vignetten en geen extra figuranten.
+  levendeVignetten: true,
   // Luchtverkeersleiding (atc.js, 29-11): de toren en de verkeersinformatie praten mee tijdens het vliegen (opstijgen, landen, verkeer, weer, noodmeldingen); lokaal per speler. Uit = geen meldingen, ook geen ondertitel.
   luchtverkeersleiding: true,
   vliegstand: 'volg', // golf 4 g4: het vliegmodel los van de moeilijkheid: volg, ontspannen of pittig (planeassist.js)

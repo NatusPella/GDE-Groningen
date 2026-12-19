@@ -344,7 +344,7 @@ export const PROP_REGISTER = {
   },
   podium: {
     nl: 'Podium met lampen', bouwer: 'podium', gebruik: ['straat'],
-    norm: { tris: [220, 332], kleuren: 8, maat: [6, 4.39, 5.6], eisen: ['dek op poten','trussbrug met lampen','luidsprekerkasten en achterwand'] },
+    norm: { tris: [170, 260], kleuren: 6, maat: [6.02, 4.29, 5.8], eisen: ['dek op poten','trussbrug met lampen','luidsprekerkasten en achterwand'] },
   },
   groenwitvlag: {
     nl: 'Groen-witte vlag', bouwer: 'groenwitvlag', gebruik: ['straat'],
