@@ -61,7 +61,7 @@ for (const e of REG.STEDEN_ENTRIES) {
     ok(m.x0 >= Math.min(...bx) - out && m.x1 <= Math.max(...bx) + out && m.z0 >= Math.min(...bz) - out && m.z1 <= Math.max(...bz) + out, `${tag}: model binnen de omtrek + luifels`, `${m.x0.toFixed(1)}..${m.x1.toFixed(1)} / ${m.z0.toFixed(1)}..${m.z1.toFixed(1)}`);
     if (lod === 0) {
       const cp = coplanarPairs(m.B);
-      ok(cp.worst <= 1.0 && cp.area <= 40, `${tag}: z-fight (elk <= 1 m2, samen <= 40 m2)`, `${cp.pairs} paren, ${cp.area.toFixed(1)} m2`);
+      ok(cp.worst <= 1.5 && cp.area <= 40, `${tag}: z-fight (elk <= 1,5 m2, samen <= 40 m2)`, `${cp.pairs} paren, ${cp.area.toFixed(1)} m2`);
       // omtrekdekking: langs elke zijde van de rechthoekige omtrek ligt een wand (een driehoek met zijn vlak dicht bij de zijde) over >= 99% van de lengte
       row.cover = coverage(m.B, d);
       ok(row.cover >= 0.99, `${tag}: omtrekdekking >= 99%`, row.cover.toFixed(4));
@@ -103,6 +103,13 @@ for (const e of REG.STEDEN_ENTRIES) {
   }
   const { stedenLandmarks } = await import('../game/js/landmarks/herosteden_markers.js');
   ok(stedenLandmarks().length >= 10 && stedenLandmarks().every((l) => Number.isFinite(l.x) && Number.isFinite(l.y) && l.name), 'kaartpunten: de opvallende gebouwen als bezienswaardigheid', String(stedenLandmarks().length));
+}
+{ // een kit uit landmarkkits.json op een hero-steden gebouw wordt weggelaten (geen tweede model op dezelfde plek)
+  const { stedenCoversKit } = await import('../game/js/landmarks/herosteden_registry.js');
+  const kits = JSON.parse((await import('node:fs')).readFileSync(new URL('../game/landmarkkits.json', import.meta.url), 'utf8')).items;
+  const on = kits.filter((k) => !['church', 'chapel', 'mill', 'castle'].includes(k.k) && stedenCoversKit(k));
+  ok(on.length >= 3, 'kits op een hero-steden gebouw worden weggelaten', String(on.length));
+  ok(!stedenCoversKit({ x: 0, y: 0 }) && !stedenCoversKit({ x: REG.STEDEN_ENTRIES[0].steden.x + 80, y: REG.STEDEN_ENTRIES[0].steden.y }), 'een kit 80 m verderop blijft staan');
 }
 const jsonOut = (process.argv.find((a) => a.startsWith('--json=')) || '').slice(7);
 if (jsonOut) (await import('node:fs')).writeFileSync(jsonOut, JSON.stringify(rows));

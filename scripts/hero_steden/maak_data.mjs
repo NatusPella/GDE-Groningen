@@ -9,7 +9,7 @@ const { wgsToWorld } = await import('../../game/js/rdnew.js');
 const { outlineBox } = await import('../../game/js/landmarkkit.js');
 const { placesXY, nearestPlace } = await import('./plaatsen.mjs');
 const PLACES = placesXY(wgsToWorld);
-const { orthoBest, simplifyRing, jaccard, ringArea } = await import('../../game/js/landmarks/herosteden_ortho.js');
+const { orthoBest, simplifyRing, cleanRing, jaccard, ringArea } = await import('../../game/js/landmarks/herosteden_ortho.js');
 
 const SRC = process.env.GDE_PROVINCE_SRC || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/cache/province';
 const WORLD = process.env.GDE_WORLD_DATA || 'C:/Users/abuis/GIT/GDE-Groningen/.claude/worktrees/integratie-0.74/data/world';
@@ -41,10 +41,13 @@ for (const s of sel) {
     const poly = simplifyRing(loc, 0.8, 1.4), jp = jaccard(loc, poly);
     if (jp - 0.0007 * poly.length > jo - 0.0007 * ortho.length) { ortho = poly; shape = 'poly'; }
   }
+  ortho = cleanRing(ortho);
   const bagId = String(t['ref:bag'] || '').padStart(16, '0');
   const b3 = bag3.get(bagId);
   const hTag = parseFloat(t.height) || 0;
   const h = hTag || (b3 && b3.h50) || 0;
+  const bagArea = bagA.get(bagId) || 0, areaOf = Math.round(ringArea(loc));
+  if (bagArea && Math.abs(areaOf - bagArea) / bagArea > 0.25) { console.log('LAAT VALLEN (omtrek is een deel van een groter BAG-pand)', s.slug, areaOf, bagArea); continue; }
   out.push({ slug: s.slug, naam: s.naam, plaats: s.plaats || nearestPlace(PLACES, bx.x, bx.y), cat: s.cat, arch: s.arch, kind: s.kind, osm: s.id, bag: t['ref:bag'] || '', x: r2(bx.x), y: r2(bx.y), len: r1(bx.len), wid: r1(bx.wid), angle: +bx.angle.toFixed(3),
     shape, cx: r2(cx), cy: r2(cy), h: r1(h), hSrc: hTag ? 'osm' : '3dbag', hmax: b3 ? r1(b3.hmax) : 0, bagArea: bagA.get(bagId) || 0, area: Math.round(ringArea(loc)), year: t.start_date || '',
     ring: pts.map((p) => [r2(p[0]), r2(p[1])]), local: ortho.map((p) => [r1(p[0]), r1(p[1])]) });

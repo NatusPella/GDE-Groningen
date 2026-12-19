@@ -47,3 +47,11 @@ export function stedenEntryFor(b) {
   b._stedenEntry = hit;
   return hit;
 }
+
+// a landmark kit item of landmarkkits.json (flat, school, factory ...) that stands on a hero-steden building: the hero model is that building,
+// so the kit is left out (no second model on the same spot; ommelandlandmarks.js prepareLandmarks)
+export function stedenCoversKit(it) {
+  if (!it || !Number.isFinite(it.x)) return false;
+  for (const e of STEDEN_ENTRIES) if (Math.abs(e.steden.x - it.x) < e.steden.len / 2 + 6 && Math.abs(e.steden.y - it.y) < e.steden.len / 2 + 6 && Math.hypot(e.steden.x - it.x, e.steden.y - it.y) < Math.max(e.steden.len, e.steden.wid) * 0.5 + 6) return true;
+  return false;
+}

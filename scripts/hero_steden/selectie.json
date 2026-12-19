@@ -611,5 +611,680 @@
   "cat": "hotel",
   "arch": "hotel",
   "kind": "hotel"
+ },
+ {
+  "id": 47350102,
+  "slug": "industriezoutkamp1",
+  "naam": "Bedrijfshal Zoutkamp 1",
+  "plaats": "Zoutkamp",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 279565398,
+  "slug": "industriehoogezand1",
+  "naam": "Bedrijfshal Hoogezand 1",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 957894250,
+  "slug": "kantoorhoogkerk1",
+  "naam": "Kantoorgebouw Hoogkerk 1",
+  "plaats": "Hoogkerk",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 278874983,
+  "slug": "industriedelfzijl1",
+  "naam": "Bedrijfshal Delfzijl 1",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 53618422,
+  "slug": "kantoorharen1",
+  "naam": "Kantoorgebouw Haren 1",
+  "plaats": "Haren",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 286779154,
+  "slug": "industriemusselkanaal1",
+  "naam": "Bedrijfshal Musselkanaal 1",
+  "plaats": "Musselkanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295865554,
+  "slug": "industriehoogezand2",
+  "naam": "Bedrijfshal Hoogezand 2",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 285639686,
+  "slug": "industriepekela1",
+  "naam": "Bedrijfshal Pekela 1",
+  "plaats": "Pekela",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295920802,
+  "slug": "industriesappemeer1",
+  "naam": "Bedrijfshal Sappemeer 1",
+  "plaats": "Sappemeer",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 285650195,
+  "slug": "industriepekela2",
+  "naam": "Bedrijfshal Pekela 2",
+  "plaats": "Pekela",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 279042732,
+  "slug": "industriemarum1",
+  "naam": "Bedrijfshal Marum 1",
+  "plaats": "Marum",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278901874,
+  "slug": "industriedelfzijl2",
+  "naam": "Bedrijfshal Delfzijl 2",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 280310766,
+  "slug": "industrieveendam1",
+  "naam": "Bedrijfshal Veendam 1",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286791199,
+  "slug": "kantoorterapel1",
+  "naam": "Kantoorgebouw Ter Apel 1",
+  "plaats": "Ter Apel",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 268594000,
+  "slug": "industriehoogkerk1",
+  "naam": "Bedrijfshal Hoogkerk 1",
+  "plaats": "Hoogkerk",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278642418,
+  "slug": "industrieleek1",
+  "naam": "Bedrijfshal Leek 1",
+  "plaats": "Leek",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295866724,
+  "slug": "kantoorhoogezand1",
+  "naam": "Kantoorgebouw Hoogezand 1",
+  "plaats": "Hoogezand",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 280310274,
+  "slug": "industrieveendam2",
+  "naam": "Bedrijfshal Veendam 2",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286679038,
+  "slug": "flatmusselkanaal1",
+  "naam": "Woonflat Musselkanaal 1",
+  "plaats": "Musselkanaal",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 195376472,
+  "slug": "industriewinschoten1",
+  "naam": "Bedrijfshal Winschoten 1",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 191464919,
+  "slug": "industriescheemda1",
+  "naam": "Bedrijfshal Scheemda 1",
+  "plaats": "Scheemda",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 280312566,
+  "slug": "industrieveendam3",
+  "naam": "Bedrijfshal Veendam 3",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286623877,
+  "slug": "industriestadskanaal1",
+  "naam": "Bedrijfshal Stadskanaal 1",
+  "plaats": "Stadskanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 279039683,
+  "slug": "industriemarum2",
+  "naam": "Bedrijfshal Marum 2",
+  "plaats": "Marum",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 496934241,
+  "slug": "industrieveendam4",
+  "naam": "Bedrijfshal Veendam 4",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 280527192,
+  "slug": "industrieveendam5",
+  "naam": "Bedrijfshal Veendam 5",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 285636851,
+  "slug": "flatpekela1",
+  "naam": "Woonflat Pekela 1",
+  "plaats": "Pekela",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286790611,
+  "slug": "industrieterapel1",
+  "naam": "Bedrijfshal Ter Apel 1",
+  "plaats": "Ter Apel",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 281044645,
+  "slug": "industrieveendam6",
+  "naam": "Bedrijfshal Veendam 6",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278874985,
+  "slug": "industriedelfzijl3",
+  "naam": "Bedrijfshal Delfzijl 3",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286779182,
+  "slug": "industriemusselkanaal2",
+  "naam": "Bedrijfshal Musselkanaal 2",
+  "plaats": "Musselkanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286779012,
+  "slug": "industriemusselkanaal3",
+  "naam": "Bedrijfshal Musselkanaal 3",
+  "plaats": "Musselkanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286623932,
+  "slug": "industriestadskanaal2",
+  "naam": "Bedrijfshal Stadskanaal 2",
+  "plaats": "Stadskanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 281044730,
+  "slug": "industrieveendam7",
+  "naam": "Bedrijfshal Veendam 7",
+  "plaats": "Veendam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278874987,
+  "slug": "industriedelfzijl4",
+  "naam": "Bedrijfshal Delfzijl 4",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 195398155,
+  "slug": "industriewinschoten2",
+  "naam": "Bedrijfshal Winschoten 2",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278928279,
+  "slug": "flatzuidhorn1",
+  "naam": "Woonflat Zuidhorn 1",
+  "plaats": "Zuidhorn",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286792032,
+  "slug": "kantoorterapel2",
+  "naam": "Kantoorgebouw Ter Apel 2",
+  "plaats": "Ter Apel",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 278662696,
+  "slug": "flatleek1",
+  "naam": "Woonflat Leek 1",
+  "plaats": "Leek",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 279344454,
+  "slug": "industrieappingedam1",
+  "naam": "Bedrijfshal Appingedam 1",
+  "plaats": "Appingedam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286792005,
+  "slug": "kantoorterapel3",
+  "naam": "Kantoorgebouw Ter Apel 3",
+  "plaats": "Ter Apel",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 278682291,
+  "slug": "industrieleek2",
+  "naam": "Bedrijfshal Leek 2",
+  "plaats": "Leek",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286393106,
+  "slug": "industriemusselkanaal4",
+  "naam": "Bedrijfshal Musselkanaal 4",
+  "plaats": "Musselkanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286791840,
+  "slug": "flatterapel1",
+  "naam": "Woonflat Ter Apel 1",
+  "plaats": "Ter Apel",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 286795091,
+  "slug": "flatterapel2",
+  "naam": "Woonflat Ter Apel 2",
+  "plaats": "Ter Apel",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 278640492,
+  "slug": "flatleek2",
+  "naam": "Woonflat Leek 2",
+  "plaats": "Leek",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 276708701,
+  "slug": "flatharen1",
+  "naam": "Woonflat Haren 1",
+  "plaats": "Haren",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 272615890,
+  "slug": "flatnoordbroek1",
+  "naam": "Woonflat Noordbroek 1",
+  "plaats": "Noordbroek",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 195197197,
+  "slug": "industriewinschoten3",
+  "naam": "Bedrijfshal Winschoten 3",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295910883,
+  "slug": "industriesappemeer2",
+  "naam": "Bedrijfshal Sappemeer 2",
+  "plaats": "Sappemeer",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 286791043,
+  "slug": "kantoorterapel4",
+  "naam": "Kantoorgebouw Ter Apel 4",
+  "plaats": "Ter Apel",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 286677483,
+  "slug": "industriemusselkanaal5",
+  "naam": "Bedrijfshal Musselkanaal 5",
+  "plaats": "Musselkanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278912801,
+  "slug": "industriezuidhorn1",
+  "naam": "Bedrijfshal Zuidhorn 1",
+  "plaats": "Zuidhorn",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278854365,
+  "slug": "flatdelfzijl1",
+  "naam": "Woonflat Delfzijl 1",
+  "plaats": "Delfzijl",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295865910,
+  "slug": "industriehoogezand3",
+  "naam": "Bedrijfshal Hoogezand 3",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278681189,
+  "slug": "industrieleek3",
+  "naam": "Bedrijfshal Leek 3",
+  "plaats": "Leek",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 195376492,
+  "slug": "industriewinschoten4",
+  "naam": "Bedrijfshal Winschoten 4",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278874993,
+  "slug": "industriedelfzijl5",
+  "naam": "Bedrijfshal Delfzijl 5",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278289648,
+  "slug": "industrieuithuizen1",
+  "naam": "Bedrijfshal Uithuizen 1",
+  "plaats": "Uithuizen",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 278904558,
+  "slug": "industriedelfzijl6",
+  "naam": "Bedrijfshal Delfzijl 6",
+  "plaats": "Delfzijl",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 295920296,
+  "slug": "industriesappemeer3",
+  "naam": "Bedrijfshal Sappemeer 3",
+  "plaats": "Sappemeer",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 281206415,
+  "slug": "industriestadskanaal3",
+  "naam": "Bedrijfshal Stadskanaal 3",
+  "plaats": "Stadskanaal",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 276688239,
+  "slug": "sportharen1",
+  "naam": "Sportcentrum Haren 1",
+  "plaats": "Haren",
+  "cat": "sport",
+  "arch": "sporthal",
+  "kind": "sport"
+ },
+ {
+  "id": 286779072,
+  "slug": "kantoormusselkanaal1",
+  "naam": "Kantoorgebouw Musselkanaal 1",
+  "plaats": "Musselkanaal",
+  "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 278629659,
+  "slug": "industrieleek4",
+  "naam": "Bedrijfshal Leek 4",
+  "plaats": "Leek",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 279567026,
+  "slug": "industriehoogezand4",
+  "naam": "Bedrijfshal Hoogezand 4",
+  "plaats": "Hoogezand",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 195376440,
+  "slug": "industriewinschoten5",
+  "naam": "Bedrijfshal Winschoten 5",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 184359272,
+  "slug": "flatwinschoten1",
+  "naam": "Woonflat Winschoten 1",
+  "plaats": "Winschoten",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295909124,
+  "slug": "flathoogezand1",
+  "naam": "Woonflat Hoogezand 1",
+  "plaats": "Hoogezand",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 195376484,
+  "slug": "industriewinschoten6",
+  "naam": "Bedrijfshal Winschoten 6",
+  "plaats": "Winschoten",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
+ },
+ {
+  "id": 276713008,
+  "slug": "flatharen2",
+  "naam": "Woonflat Haren 2",
+  "plaats": "Haren",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 295910210,
+  "slug": "flatsappemeer1",
+  "naam": "Woonflat Sappemeer 1",
+  "plaats": "Sappemeer",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 272893945,
+  "slug": "flatzoutkamp1",
+  "naam": "Woonflat Zoutkamp 1",
+  "plaats": "Zoutkamp",
+  "cat": "flat",
+  "arch": "strook",
+  "kind": "tower"
+ },
+ {
+  "id": 276688155,
+  "slug": "schoolharen1",
+  "naam": "School Haren 1",
+  "plaats": "Haren",
+  "cat": "school",
+  "arch": "school",
+  "kind": "school"
+ },
+ {
+  "id": 279312323,
+  "slug": "industrieappingedam2",
+  "naam": "Bedrijfshal Appingedam 2",
+  "plaats": "Appingedam",
+  "cat": "industrie",
+  "arch": "fabriek",
+  "kind": "factory"
  }
 ]

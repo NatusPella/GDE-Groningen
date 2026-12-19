@@ -74,8 +74,13 @@ export function* wallShell(B, E, levels, { t = 0.5, color = HC.brick, group = G_
         const wl = L.spec.maxLen ? Math.max(1, Math.round((a1 - a0) / L.spec.maxLen)) : Math.max(1, Math.round((a1 - a0) / 30));
         for (let k = 0; k < wl; k++) {
           const s0 = a0 + ((a1 - a0) * k) / wl, s1 = a0 + ((a1 - a0) * (k + 1)) / wl;
-          windowWall(B, F, s0, s1, y0, L.y1, { t, color, group, stone, ...L.spec, w: Math.min(L.spec.w ?? 1.2, s1 - s0 - 0.9) }); // a window never wider than its wall
-          if (wl > 1) yield;
+          const sp = { t, color, group, stone, ...L.spec, w: Math.min(L.spec.w ?? 1.2, s1 - s0 - 0.9) }; // a window never wider than its wall
+          const fl = sp.floors ?? 1, parts = fl > 6 ? Math.ceil(fl / 4) : 1; // a tall tower wall in a few vertical pieces, a yield between them
+          for (let q = 0; q < parts; q++) {
+            const f0 = Math.round((fl * q) / parts), f1 = Math.round((fl * (q + 1)) / parts), fh = (L.y1 - y0) / fl;
+            windowWall(B, F, s0, s1, y0 + f0 * fh, y0 + f1 * fh, { ...sp, floors: f1 - f0 });
+            if (parts > 1 || wl > 1) yield;
+          }
         }
       }
       if (ledge && B.hero && L.y1 - L.y0 > 1) band(B, F, a0, a1, L.y1 - 0.06, L.y1 + 0.06, 0.07, ledge);
@@ -198,4 +203,27 @@ export function tent(B, x, z, r, h, color = HC.white) {
 export function awnings(B, F, a0, a1, y, { pitch = 4, w = 3.4, d = 1.3, color = 0xc65a2a } = {}) {
   const n = Math.max(1, Math.floor((a1 - a0) / pitch));
   for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * (i + 0.5)) / n; B.fbox(F, a - w / 2, a + w / 2, y, y + 0.14, 0, d, color, G_PLAIN, 0.06); }
+}
+
+// is the polygon [[x, z], ...] simple (no two edges cross)? O(n^2), for the rings of a building (a few dozen to ~150 points)
+export function isSimple(P) {
+  const n = P.length, ccw = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3) return false;
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const c = P[j], d = P[(j + 1) % n];
+      if (ccw(a, b, c) * ccw(a, b, d) < 0 && ccw(c, d, a) * ccw(c, d, b) < 0) return false;
+    }
+  }
+  return true;
+}
+// the roof deck: the ring moved inward by the first distance that gives a simple polygon (a narrow wing can fold the inset over itself)
+export function roofDeck(B, E, y0, th, color) {
+  for (const d of [0.4, 0.25, 0.12]) {
+    const r = insetRing(E, d);
+    if (isSimple(r)) { slab(B, r, y0, th, color, G_PLAIN, 0.04); return true; }
+  }
+  return false;
 }

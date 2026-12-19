@@ -6,6 +6,7 @@ import { installeerUitkijkpunten } from './verkenpunten.js';
 import { monumentPois } from './heritagearea.js';
 import { stationFit } from './propfilter.js';
 import { provExtraItems } from './provincekits.js';
+import { stedenCoversKit } from './landmarks/herosteden_registry.js';
 
 // The landmark kits in today's Ommeland (LK1): the candidates from
 // game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city
@@ -70,6 +71,7 @@ function prepareLandmarks(items, map) {
   for (const m of mills) out.push(landmarkParams(m));
   for (const t of other) {
     if (t.k === 'tower' && churches.some((c) => near(c, t, 45))) continue;
+    if (stedenCoversKit(t)) continue; // a hero-steden model stands on this building (landmarks/herosteden_registry.js)
     // een station zonder omtrek is een punt op het spoor: evenwijdig aan en naast het spoor, niet erover (propfilter.js)
     if (t.k === 'station' && !t.o) {
       const fit = stationFit(map, t);

@@ -109,3 +109,22 @@ export function simplifyRing(pts, tol = 0.5, minEdge = 1.2) {
   }
   return r;
 }
+
+// remove vertices that lie within `tol` metres of the line between their neighbours (a straight wall drawn with a bend: it would make two wall
+// pieces that overlap at the bend)
+export function cleanRing(pts, tol = 0.25) {
+  let r = pts.slice();
+  for (let g = 0; g < 200; g++) {
+    let k = -1, m = tol;
+    for (let i = 0; i < r.length && r.length > 4; i++) {
+      const a = r[(i + r.length - 1) % r.length], b = r[i], c = r[(i + 1) % r.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1e-9;
+      const d = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / L;
+      const along = ((b[0] - a[0]) * (c[0] - a[0]) + (b[1] - a[1]) * (c[1] - a[1])) / (L * L);
+      const sinA = Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) / ((Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9) * (Math.hypot(c[0] - b[0], c[1] - b[1]) || 1e-9));
+      if ((d < m || (sinA < 0.14 && d < Math.max(m, 1.0))) && along > 0 && along < 1) { m = Math.min(m, d); k = i; } // a bend under 8 degrees that moves the wall under a metre is a straight wall
+    }
+    if (k < 0) break;
+    r.splice(k, 1);
+  }
+  return r;
+}

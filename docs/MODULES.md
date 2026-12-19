@@ -972,16 +972,16 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/heroregistry.js | 79 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/herosteden_core.js | 62 | Hero-steden: the generic ring building (docs/LANDMARKS-HERO-STEDEN.md). |
-| landmarks/herosteden_data.js | 81 | Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): de gekozen gebouwen buiten de stad Groningen met hun echte omtrek. |
+| landmarks/herosteden_data.js | 155 | Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): de gekozen gebouwen buiten de stad Groningen met hun echte omtrek. |
 | landmarks/herosteden_flats.js | 41 | Hero-steden, group "flats en torens" (docs/LANDMARKS-HERO-STEDEN.md): a residential tower (toren) and a long slab (strook) on the real outline: window bays, ... |
 | landmarks/herosteden_footprints.js | 4 | Hero-steden: the footprint rows in the shape of herofootprints.js (entry id, key, rectangle of the outline), for the tests and the gallery. |
 | landmarks/herosteden_hallen.js | 90 | Hero-steden, group "hallen en bedrijven" (docs/LANDMARKS-HERO-STEDEN.md): shopping centres, factories and warehouses, a hotel and sports centres on the real ... |
-| landmarks/herosteden_kit.js | 202 | Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): the shared parts for the large buildings outside the city of Groningen. |
+| landmarks/herosteden_kit.js | 230 | Hero-steden (docs/LANDMARKS-HERO-STEDEN.md): the shared parts for the large buildings outside the city of Groningen. |
 | landmarks/herosteden_look.js | 64 | Hero-steden: what the buildings LOOK like, as data (docs/LANDMARKS-HERO-STEDEN.md). |
 | landmarks/herosteden_markers.js | 11 | Hero-steden: the buildings as map points and discoveries (map.meta.landmarks, like the city's landmarks: map marker, fast travel, the discovery message when ... |
-| landmarks/herosteden_ortho.js | 112 | Rechthoekige omtrek uit een gewone omtrek, in het vlak van de omhullende rechthoek (x en z langs de assen). |
+| landmarks/herosteden_ortho.js | 131 | Rechthoekige omtrek uit een gewone omtrek, in het vlak van de omhullende rechthoek (x en z langs de assen). |
 | landmarks/herosteden_publiek.js | 92 | Hero-steden, group "publiek" (docs/LANDMARKS-HERO-STEDEN.md): theatres and arts centres, town halls and offices, schools, hospitals and care centres on the r... |
-| landmarks/herosteden_registry.js | 50 | Hero-steden: registry (docs/LANDMARKS-HERO-STEDEN.md). |
+| landmarks/herosteden_registry.js | 58 | Hero-steden: registry (docs/LANDMARKS-HERO-STEDEN.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
@@ -1257,7 +1257,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | offstagerun.js | 165 | F3v (#1460): a mission opponent that has to reach a goal (the racer of M14, a fleeing car) keeps going when nobody can see it. |
 | omakeuken3d.js | 238 | #956: Oma Trijntje's kitchen at the Noorderhaven as a room for M25, where the practice round of eierballen is baked and Jelle makes his offer. |
 | ommelandfun.js | 106 | The Ommeland extras in one place for main.js, prompts.js and spotcheck.js: the wereldeinden (worldends.js), the dorpsuitjes (dorpsuitjes.js), the street life... |
-| ommelandlandmarks.js | 170 | The landmark kits in today's Ommeland (LK1): the candidates from game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city map, a church's node ... |
+| ommelandlandmarks.js | 172 | The landmark kits in today's Ommeland (LK1): the candidates from game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city map, a church's node ... |
 | ommelandlines.js | 151 | Text of the Ommeland extras (worldends.js, dorpsuitjes.js, pg_koe.js) as pure data, so scripts/voicelines_collect.mjs can read it in Node. |
 | ommelandmap.js | 72 | The Ommeland's own places on the full map and the minimap (layer 'ommeland'): the dorpsuitjes of every village the player has been near (its station's things... |
 | ommelandpaspoort.js | 168 | Ommeland-paspoort (#681): one overview per village with its uitje, eierbal, vondst and summer event, the same progress language as Veroverd and a "nearly com... |

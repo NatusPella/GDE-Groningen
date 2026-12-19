@@ -1,6 +1,6 @@
 import { HC, G_PLAIN, G_BRICK, G_GLASS, G_METAL, G_LIT, edgesOf, insetRing, wallShell, parapet, slab, balconies, entrance, plant, mast, skylights, farRing, longestEdge, courses } from './herosteden_kit.js';
 import { band } from './herokit.js';
-import { awnings } from './herosteden_kit.js';
+import { awnings, roofDeck } from './herosteden_kit.js';
 import { simplifyRing } from './herosteden_ortho.js';
 
 // Hero-steden: the generic ring building (docs/LANDMARKS-HERO-STEDEN.md). One generator for every building of the group files: the
@@ -46,10 +46,10 @@ export function* ringBuild(B, d, look, extras) {
   // floor bands: a ledge at every `bandEvery`-th floor line (hero)
   if (B.hero && L.bandEvery) {
     const fh = upperH / nUp;
-    for (const e of E.edges) for (let k = L.bandEvery; k < nUp; k += L.bandEvery) band(B, e.F, e.a0, e.len, L.ground + L.plinth + k * fh - 0.07, L.ground + L.plinth + k * fh + 0.07, 0.08, L.band);
+    for (const e of E.edges) if (e.len - e.a0 > 0.3) for (let k = L.bandEvery; k < nUp; k += L.bandEvery) band(B, e.F, e.a0, e.len, L.ground + L.plinth + k * fh - 0.07, L.ground + L.plinth + k * fh + 0.07, 0.08, L.band);
   }
   // roof deck and parapet
-  slab(B, insetRing(E, 0.4), wallTop - 0.3, 0.35, L.roofColor, G_PLAIN, 0.04);
+  roofDeck(B, E, wallTop - 0.3, 0.35, L.roofColor);
   parapet(B, E, wallTop, L.parapet, { color: L.parapetColor ?? L.wall, group: L.group, coping: L.copingColor });
   yield;
   if (extras) yield* extras(B, { E, d, L, H, wallTop, levels, upperH, nUp, pitch: L.win.pitch * coarse });
