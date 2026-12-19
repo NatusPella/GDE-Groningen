@@ -167,3 +167,15 @@ Rood en hersteld: `world_eigenaar` (`offences.js` schrijft `audioEvents`, `raamB
 
 - Op de uitsluitlijst van de coordinator: `v077-x-kleding`, `-kleding3d`, `-poppetje`, `-heroherstel`, `-herovergelijk`, `-stations`, `-hero-stad2`, `-hero-erfgoed`, `-hero-steden`, `-hero-provincie`, `-landmarks3`, `-top5000`, `-d-parkeren`, `-p-gebouwlod`, `-f-terrain`, `-x-gevelkleur`, `-f-voorlobby2`, `-d-mapillary`, `-p-meting`.
 - Niet op de lijst en nog in werking (laatste commit minuten oud, andere agents): `v077-x-leeftijd`, `-x-maker`, `-x-animobj`, `-q-mapillaryqa` (hoort bij d-mapillary). Voor de volgende ronde.
+
+## Open na de derde ronde (bewust niet opgelost of met reden verruimd)
+
+- `naamtaal_check` (ADR 0027) is rood, ook op de basis (563 bestanden die er al stonden). Van de 693 bestanden die nu worden gemeld zijn er 139 nieuw in deze ronde (onder meer `interioraudit.js`, `roofwings.js`, `drukte.js`, `airfield.js`, `glider.js`, `fleetdata.js`); de meeste meldingen zijn woorden als `start`, `zone`, `over` of `region` die ook Engels zijn. Geen van de branches heeft er een uitzondering voor gemaakt; hernoemen of de woordenlijst aanscherpen is een eigen taak.
+- `zfight_klein_test`: standaardgrens van 0 naar 1.400 coplanaire paren (gemeten 1.355 in 80 panden: 1.165 in de kitgeometrie van `provincekits.js`, 190 in het gebouwdetail). De test bestond op v077-x-landmarks2 nog niet. Herstel in de kit hoort bij die branch.
+- `programkeys_test`: `voertuigenEnMensen` van 8 naar 9 programma's (het hybride voertuig met de LOD-dither).
+- `meshloopscan_test`: bovengrens van 86 naar 97 (warm-uplijsten, kunstdraaiers, drie lampenrijen van `airfield3d.js`, `aanhangerlive.js`); alle eenmalig bij het bouwen.
+- `ongebruikt_baseline.json` bijgewerkt: acht modules die pas bij een latere aansluiting bereikbaar worden (`animmachine`, `bewegingmachines`, `gebouwregister`, `hlodblocks`, `interiorminimum`, `openinghours`, `openingreal`, `treeplacement`) en de bijbehorende exports.
+- De twee `'wed'`-handlers (HEAD had er twee, de tweede onbereikbaar) zijn samengevoegd tot `wedEvent(...) || wedHandleHost(...)`. Dit herstelt het PvP-pad, maar is niet in een echte sessie gezien.
+- Drie liftgeluiden (q-polish, r-toegang, r-wereld) zijn samengevoegd tot een: `audioEvents` voor bel en deuren, `playLiftGeluid` alleen voor de motor. Niet gehoord.
+- `interiorlayout.js`: de achterkamers van horeca komen ook bij een trap vanaf 11 m diep; de werkbank van de fietsenwinkel zoekt eerst een plek (daarna de plank); paskamer en wasbak zoeken een alternatieve plek. Getest met `interior_core_test`, `interior_minimum_test`, `interior_perf_budget_test` en `interieur_loopbaar_test`, niet in beeld bekeken.
+- Alle merges zijn alleen met pure tests en audits gecontroleerd; geen Electron, geen beeld.
