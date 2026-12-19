@@ -4,7 +4,7 @@
 // stad.json meta.neighbourhoodPoints (zie ook de wijkregels in banterlines.js). Een wijk zonder stem is geen fout: dan groet iedereen gewoon.
 // Samen spelen: lokaal bij wie de passant ziet; de wijk volgt uit de plek van de speler (districtat.js), niet uit de host.
 const STEMMEN = {
-  Binnenstad: { toon: 'druk', regels: ['Het is hier weer een gekkenhuis, hè.', 'Martinitoren staat er nog, dus alles is goed.', 'Zoveel fietsen, en nergens een plek.'] },
+  Binnenstad: { toon: 'druk', regels: ['Het is hier weer een drukte van jewelste, hè.', 'Martinitoren staat er nog, dus alles is goed.', 'Zoveel fietsen, en nergens een plek.'] },
   Oosterpoort: { toon: 'studentikoos', regels: ['Er is vanavond weer een optreden, kom je?', 'Hier is alles een kwartier later dan afgesproken.', 'Mijn fiets? Die staat op het podium.'] },
   Paddepoel: { toon: 'gemoedelijk', regels: ['Paddepoel is gewoon de beste wijk.', 'Hier groet je elkaar nog, hè.', 'Een flat met uitzicht op de volgende flat.'] },
   Selwerd: { toon: 'nuchter', regels: ['Het is hier rustig. Dat bevalt me wel.', 'Mooi weer voor een rondje om de flat.', 'Wij redden ons wel, hoor.'] },

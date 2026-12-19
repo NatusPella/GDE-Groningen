@@ -9,6 +9,7 @@
 //    in de auto; rijdt het voertuig toch (onderbreking), dan grijpt de klant vast en zit meteen (instappen) of de keten stopt (wrak).
 // Samen spelen: de klant en het voertuig zijn van de wereld van wie het spel opende (de bijbaan is van wie hem startte); een gast ziet de
 // figuur lopen via de snapshot en de deur via de gewone deurstand. Geen beloning en geen voortgang hier.
+import { devWarn } from './devwarn.js';
 import { ensureDoors, wantDoor } from './vehicledoors.js';
 import { bouwKeten, faseOp, instapPunten, heeftDeurFase, onderbreking, kanOptrekken, houdVast, deurOpenOp } from './instapketen.js';
 
@@ -97,7 +98,7 @@ function eindig(job) {
   job.ped.x = s.x; job.ped.y = s.y;
   job.ped.scripted = false;
   zetNpcDeur(job, 0);
-  if (job.onEind) { try { job.onEind(job.ped); } catch (e) { /* de klant loopt gewoon verder */ } }
+  if (job.onEind) { try { job.onEind(job.ped); } catch (e) { devWarn('npcinstap', e); } }
   job.ped = null;
 }
 export function tickNpcUit(world, dt) {

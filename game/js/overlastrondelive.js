@@ -3,6 +3,7 @@
 import { hoofdspeler } from './players.js';
 import { playerBusy } from './busy.js';
 import { setUserWaypoint, clearUserWaypoint } from './routing.js';
+import { devWarn } from './devwarn.js';
 import { maakRonde, stapRonde, rondeRegel } from './overlastronde.js';
 
 const BUSY = ['cinematic', 'respawn', 'heliRun', 'pigeon', 'train', 'padel', 'activityGame', 'race', 'challenge', 'mission'];
@@ -25,12 +26,12 @@ export function startRonde(world) {
   if (!a.mag) return { ok: false, text: a.reden };
   world.overlastronde = a.ronde;
   const v = a.ronde.route[0];
-  try { setUserWaypoint(v.x, v.y, v.wijk); } catch (e) { /* zonder kaart: de regel in beeld volstaat */ }
+  try { setUserWaypoint(v.x, v.y, v.wijk); } catch (e) { devWarn('overlastronde', e); }
   return { ok: true, text: `De Overlastronde begint: vijf wijken, een kwartier. ${a.ronde.boekje}` };
 }
 
 export function stopRonde(world) {
-  if (world && world.overlastronde) { world.overlastronde = null; try { clearUserWaypoint(); } catch (e) { /* geen kaart */ } }
+  if (world && world.overlastronde) { world.overlastronde = null; try { clearUserWaypoint(); } catch (e) { devWarn('overlastronde', e); } }
 }
 
 // Elk beeld: de stap van de ronde. Geeft de gebeurtenis (voor de test).
@@ -44,7 +45,7 @@ export function tickRonde(world, dt) {
   if (!ev) return null;
   if (ev.bedrag > 0) world.money = (world.money || 0) + ev.bedrag;
   world.addMessage(ev.tekst + (ev.bedrag ? ` +€${ev.bedrag}` : ''), 5);
-  if (r.status !== 'bezig') { try { clearUserWaypoint(); } catch (e) { /* geen kaart */ } }
-  else if (r.volgende !== was) { const v = r.route[r.volgende]; try { setUserWaypoint(v.x, v.y, v.wijk); } catch (e) { /* geen kaart */ } }
+  if (r.status !== 'bezig') { try { clearUserWaypoint(); } catch (e) { devWarn('overlastronde', e); } }
+  else if (r.volgende !== was) { const v = r.route[r.volgende]; try { setUserWaypoint(v.x, v.y, v.wijk); } catch (e) { devWarn('overlastronde', e); } }
   return ev;
 }
