@@ -65,7 +65,7 @@ if (typeof window !== 'undefined') {
 // How long a line stays up when nothing is spoken: reading time, a bit slower than the recorded pace.
 // Verfijning 22-11: een lange regel kreeg altijd hoogstens 8 s (het plafond viel bij 115 tekens), dus een regel van 200 tekens
 // stond in 26 tekens per seconde in beeld. Plafond nu 12 s; de leesstand uit Instellingen (Leestijd: ruim) rekt de tijd van
-// een regel zonder opname 1,5 keer op; 'geen timer' kan hier niet wachten (een scène loopt door) en telt als 'ruim'.
+// een regel zonder opname 1,5 keer op; 'geen timer' telt hier als 'ruim'; het wachten op een toets doet cinematics.js (gesprekspoort.js, #1655).
 export const READING_CAP_S = 12;
 export const READING_RUIM = 1.5;
 export function readingTime(text, mode = 'normaal') {

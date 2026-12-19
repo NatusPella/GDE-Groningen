@@ -147,11 +147,11 @@ export function canvasPx(px, size, min = 12) {
 // What the two comfort settings turn off. `reduceMotion` also covers the OS setting (passed in by the caller).
 // Minder beweging (besluit eigenaar 11-12) zet camera-schudden, de zwaai, de bewegingsonscherpte (de snelheidsstrepen, landfeel.js
 // streakAmount volgt cameraSway) en de schermflitsen uit; Flitsen beperken blijft daarnaast voor wie alleen de flitsen weg wil.
-export function effectsFor({ reduceMotion = false, reduceFlash = false, shake = SHAKE_STANDAARD } = {}) {
+export function effectsFor({ reduceMotion = false, reduceFlash = false, shake = SHAKE_STANDAARD, sway = true } = {}) {
   const geenFlits = reduceFlash || reduceMotion;
   return {
     cameraShake: reduceMotion ? 0 : shakeFactor(shake),
-    cameraSway: reduceMotion ? 0 : 1,
+    cameraSway: reduceMotion || sway === false ? 0 : 1, // #1656: het deinen heeft ook een eigen schakelaar (cameraDeinen), los van het schudden
     screenFlash: geenFlits ? 0 : 1,
     // a flash that cannot go away must at least stay slow and dim (WCAG 2.3.1: no more than three flashes a second)
     flashMaxPerSecond: geenFlits ? 0 : 3,

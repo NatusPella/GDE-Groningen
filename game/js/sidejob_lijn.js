@@ -8,6 +8,7 @@ import { startAt, nearestLine } from './busroutes.js';
 import { spawnJobVehicle, pick } from './sidejobkit.js';
 import { queueHalte } from './haltefiguren.js';
 import { pushAudioEvent } from './pedgeom.js';
+import { sfxEvent } from './sfx/haken.js';
 import { drukteFactor } from './busservice.js';
 import { hourOf } from './streetlifedata.js';
 import { makeRide, planRide, startRide, takeOverService, updateRide, rideStop, stopPos, busUitslagTekst } from './busride.js';
@@ -158,6 +159,7 @@ export default {
       } else if (e.type === 'depart') { if (bc && bc.laatste) { busCoopBetaal(c.world, v, bc.laatste, d.ride.tevreden.sat); bc.laatste = null; }
       } else if (e.type === 'doorsopen') {
         if (bc) { nieuweHalte(bc, e.board); bc.laatste = { board: e.board, alight: e.alight }; }
+        sfxEvent(c.world, 'tram_doors', v.x, v.y); // #1651: de deuren sissen open (opnamegroep tram_doors, ook voor de lijnbus)
         queueHalte(c.world, v, e);
         c.msg(e.last ? `${e.stop.name}: eindhalte, ${e.alight} reizigers stappen uit.` : `${e.oordeel ? e.oordeel.tekst + '. ' : ''}${e.alight} uit, ${e.board} in.${e.kneel ? ' Lage instap, fijn.' : ''}${e.voordeur ? ' Mooi voor de deur.' : ''} Sluit de deuren met {O}.`, 3);
       } else if (e.type === 'request') c.msg(`Een reiziger drukte op de halteknop: stoppen bij ${e.stop.name}.`, 2.6);

@@ -32,7 +32,7 @@ export const FILE_SURFACES = [...STEP_SURFACES, 'binnen', 'ren'];
 export const FILE_VARIANTS = 6;
 // What the world tells the feet that the map cannot: true while the player is upstairs in the flat (set each frame by worldevents.js, which knows home.js;
 // foley.js may not import it without closing an import cycle).
-export const stepContext = { indoors: false };
+export const stepContext = { indoors: false, vloer: null }; // vloer (#1651): 'tile', 'parquet' of 'carpet' in een pand (binnenklank.js vloerVan)
 const FILE_KNOWN = new Set(FILE_SURFACES);
 // running (not a surface of its own) uses the 'ren' recordings on these hard surfaces
 const RUN_ON = new Set(['klinkers', 'asfalt', 'binnen']);

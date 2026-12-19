@@ -16,6 +16,8 @@ import { RAIN_KEYS, rainTargets, summerTargets, thunderPick } from './weermap.js
 import { roomTone, ROOM_TONES, roomReverb } from './binnenklank.js';
 import { breezeTargets } from './sfxfeel.js';
 import { monumentAudioScale } from '../heritagearea.js';
+import { wijkNiveaus } from './wijkklank.js'; // #1651: het karakter van de wijk (terras, fietsen, kinderen, bedrijf, vogels, water, feest) per uur
+import { districtAt } from '../districtat.js';
 
 // Place-aware ambience: looping beds crossfaded by where/when the listener
 // is, scheduled ambient events (birds, gulls, clinks, thunder), the
@@ -307,7 +309,7 @@ function scan(world) {
 
   const v = rijdtIn(world);
   const closed = !!v && !v.isBike && !v.isScooter && !v.isBoat;
-  K.setReverb(place.density, place.open, closed, roomReverb(world.insideKind, world.insideSub));
+  K.setReverb(place.density, place.open, closed, roomReverb(kamerSoort(world), world.insideSub));
 }
 
 // Out in the Ommeland the city's green and trees are gone: the meadows all
@@ -374,9 +376,21 @@ function smooth01(a, b, x) {
 }
 
 const rainOut = {}, sumOut = {};
+// #1651: de wijk van de luisteraar, hoogstens eens per seconde of na 40 m (districtAt zoekt het dichtstbijzijnde wijkpunt); de niveaus per laag
+const wijkIn = { naam: null, x: -1e9, y: -1e9, at: -1e9 }, wijkOut = {};
+function wijkVan(world, x, y, nu) {
+  if (nu - wijkIn.at < 1 && Math.hypot(x - wijkIn.x, y - wijkIn.y) < 40) return wijkIn.naam;
+  wijkIn.at = nu; wijkIn.x = x; wijkIn.y = y;
+  const pts = world.map && world.map.meta && world.map.meta.neighbourhoodPoints;
+  const b = pts ? districtAt(pts, x, y) : null;
+  wijkIn.naam = b ? b.name : null;
+  return wijkIn.naam;
+}
 // the facts and the result of the wind bed (sfx/sfxfeel.js): own objects, nothing new per frame
 const windIn = { open: 0, green: 0, coast: 0, sea: false, rain: 0, breeze: 0, hour: 12, closed: false, paused: 1 }, windOut = { level: 0, lp: 2500 };
 const EIGEN_FILTER = new Set(['wind', 'rain', 'regenLicht', 'regenBui', 'regenPlens']);
+let wijkBedrijf = 0;
+const kamerSoort = (w) => w.insideKind || (w.insideParkeergarage ? 'garage' : null); // de soort kamer voor toon en galm (binnenklank.js)
 function setTargets(world) {
   const dn = world.dayNight || { hour: 12, night: 0 };
   const night = dn.night || 0, day = 1 - night, hour = dn.hour;
@@ -396,7 +410,8 @@ function setTargets(world) {
   const S = K.samples, recRain = !!S && RAIN_KEYS.every((k) => S.has(k)) && S.has('regen_dak') && S.has('regen_auto');
   // een cutscene binnen (cutscenesfx.js, cutscenehost.js zet world.cutsceneAmb): de set is binnen, ook als de speler buiten staat
   const sa = world.cutsceneAmb || null;
-  const indoors = (sa ? !!sa.binnen : stepContext.indoors) && !closed;
+  // #1651: de parkeergarage (parkeergarage.js zet world.insideParkeergarage) is een kamer met galm, ook met een auto om je heen
+  const indoors = ((sa ? !!sa.binnen : stepContext.indoors) && !closed) || (!sa && !!world.insideParkeergarage);
   if (recRain) {
     const rt = rainTargets(rain, { closed, indoors }, paused, rainOut);
     beds.rain.target = 0;
@@ -420,8 +435,8 @@ function setTargets(world) {
   beds.binnen.target = indoors ? 0.25 * paused : 0;
   // in a pand (interiors.js, #1150, #1164): the room tone per kind (sfx/binnenklank.js): a bar and a station hall have people in them, a library and a church do not, a garage hums
   let roomMachine = 0;
-  if (indoors && (sa ? sa.room : world.insideKind)) {
-    const rt = sa ? (ROOM_TONES[sa.room] || roomTone(null)) : roomTone(world.insideKind, world.insideSub);
+  if (indoors && (sa ? sa.room : kamerSoort(world))) {
+    const rt = sa ? (ROOM_TONES[sa.room] || roomTone(null)) : roomTone(kamerSoort(world), world.insideSub);
     if (rt.crowd) beds.crowd.target = Math.max(beds.crowd.target, rt.crowd * paused);
     beds.binnen.target = rt.room * paused;
     roomMachine = rt.machine;
@@ -432,6 +447,17 @@ function setTargets(world) {
     const kd = Math.hypot(K.listener.x - kermisMid.x, K.listener.z - kermisMid.y);
     beds.kermis.target = Math.pow(clamp(1 - kd / 200, 0, 1), 1.5) * 0.4 * (1 - rain * 0.5) * cabin * paused;
   } else beds.kermis.target = 0;
+  // #1651: het dagritme van de wijk (sfx/wijkklank.js) tilt de bestaande lagen op: een terras in de binnenstad, studenten op de fiets en een feestje,
+  // kinderen en vogels in een woonwijk, machines op een bedrijventerrein. Buiten de stad (geen wijk) en binnen een pand blijft alles zoals het was.
+  if (!indoors) {
+    const wp = hoofdspeler(world), wn = wijkNiveaus(wijkVan(world, wp.x, wp.y, Date.now() / 1000), hour, { regen: rain, cabine: closed }, wijkOut);
+    const zacht = paused * (1 - rain * 0.5);
+    beds.terrace.target = Math.max(beds.terrace.target, wn.terras * 0.16 * zacht);
+    beds.crowd.target = Math.max(beds.crowd.target, (wn.feest * 0.16 + wn.kinderen * 0.1 + wn.fietsen * 0.06) * zacht);
+    beds.vogels.target = Math.max(beds.vogels.target, wn.vogels * 0.16 * zacht * day);
+    beds.lap.target = Math.max(beds.lap.target, wn.water * 0.16 * zacht);
+    wijkBedrijf = wn.bedrijf * 0.14 * paused;
+  } else wijkBedrijf = 0;
   // kikkers aan het water op een zomernacht (opname), in het groen of op het platteland; regen en een gesloten voertuig dempen ze
   beds.kikkers.target = night * clamp(1 - place.waterD / 45, 0, 1) * Math.max(place.green, place.trees * 0.6, place.rural * 0.8) * 0.2 * (1 - rain) * cabin * paused;
 
@@ -444,6 +470,7 @@ function setTargets(world) {
   beds.polder.target = sk.polder * (1 - rain * 0.7) * paused;
   beds.riet.target = sk.riet * (1 - rain * 0.6) * paused;
   beds.industrie.target = Math.max(sk.industrie, roomMachine) * paused;
+  beds.industrie.target = Math.max(beds.industrie.target, wijkBedrijf); // #1651: bedrijventerrein
 
   // de haven (verre scheepsbrom) en verkeer overdag (dezelfde opname als 's nachts, zachter): nieuwe lagen van de audit van 21-11
   const havenF = { industrial: place.industrial, waterD: place.waterD, streek: place.streek, sea: place.sea, closed };

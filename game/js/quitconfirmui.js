@@ -3,6 +3,7 @@
 // overlay van de startkeuze (.os-overlay, onlineconsent.css). Annuleren heeft de voorselectie, zodat een
 // verdwaalde Enter niets sluit. Geen opslag, geen netwerk. Samen spelen: lokaal, het sluit alleen dit venster.
 import { keyLabelHtml } from './keycap.js';
+import { sfxLinks } from './latehooks.js';
 
 export const QUIT_TEXT = {
   eyebrow: 'Afsluiten',
@@ -31,6 +32,7 @@ export function askQuitConfirm({ onYes = () => {}, onNo = () => {} } = {}) {
     <div class="os-knoppen"><button type="button" class="os-knop os-doorgaan" data-qc="nee" aria-keyshortcuts="Escape">${QUIT_TEXT.nee} <span class="sk-toets-in">${keyLabelHtml(QUIT_TEXT.toetsNee)}</span></button><button type="button" class="os-knop os-alleen" data-qc="ja" aria-keyshortcuts="J">${QUIT_TEXT.ja} <span class="sk-toets-in">${keyLabelHtml(QUIT_TEXT.toetsJa)}</span></button></div>
   </section>`;
   document.body.appendChild(el);
+  sfxLinks.uiFx('ui_popup_open'); // #1651: het venster gaat open
   const klaar = (ja) => {
     if (open !== el) return; // een tweede klik of toets op dezelfde vraag doet niets meer
     window.removeEventListener('keydown', onKey, true);

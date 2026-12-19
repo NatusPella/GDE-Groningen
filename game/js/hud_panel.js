@@ -524,7 +524,8 @@ export function initHud(world) {
   initPrompts(root);
   fitEdge(root);
   onUiScaleChange(() => fitEdge(root));
-  onSettingsChange((st, key) => { if (key === 'hudMarge') fitEdge(root); });
+  onSettingsChange((st, key) => { if (key === 'hudMarge' || key === 'hudAutoBreed') fitEdge(root); });
+  window.addEventListener('resize', () => fitEdge(root)); // #1617: een ultrabreed venster schuift de HUD mee
   watchRightStack(root, topRight, race, root.querySelector('.hud-vehname'), root.querySelector('.hud-cards'));
   watchInput();
 }
@@ -579,7 +580,7 @@ function watchLocatie(root, fcol, location, topLeft) {
 
 // The HUD's margin to the screen edge: title-safe on a TV, tight on 720p (hudlook.js)
 function fitEdge(root) {
-  root.style.setProperty('--hud-edge', hudEdge(window.innerWidth, window.innerHeight, getUiScale(), getSettings().hudMarge) + 'px');
+  root.style.setProperty('--hud-edge', hudEdge(window.innerWidth, window.innerHeight, getUiScale(), getSettings().hudMarge, getSettings().hudAutoBreed !== false) + 'px');
 }
 
 // De onderkant van de berichten van zone A, in HUD px: zone B (de plaatsnaam en

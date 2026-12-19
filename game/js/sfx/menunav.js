@@ -109,7 +109,7 @@ export function decide(st, ev) {
         return { sound: 'slider', u: Math.max(0, Math.min(1, ev.u ?? 0)) };
       }
       if (i.checkbox) return { sound: 'toggle', on: !!ev.checked };
-      return i.root === 'pause' ? tick(1400) : NONE;
+      return i.root === 'pause' ? { ...tick(1400), zacht: true } : NONE;
     }
     case 'key': {
       if (!st.visible || ev.repeat) return NONE;

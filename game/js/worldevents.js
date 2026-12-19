@@ -17,6 +17,7 @@ import { inHomeFlat } from './home.js';
 import { GROTE_MARKT } from './flavour.js';
 import { showFor } from './evenementen.js';
 import { stepContext } from './sfx/steps.js';
+import { vloerVan } from './sfx/binnenklank.js';
 import { updateMarktSigns } from './marktfiets.js';
 import {
   QUAKE, rollQuakeGap, mayQuake, rollQuake, quakeEnvelope, quakeStrength, quakeDust, bikeWobble, QUAKE_BARKS, quakeNewsText, distinctPicks,
@@ -64,7 +65,8 @@ export function initWorldEvents(w) {
 export function updateWorldEvents(dt, w) {
   if (!dt || w.paused || !hoofdspeler(w) || !w.map) return;
   world = w;
-  stepContext.indoors = inHomeFlat() || !!w.insideBuilding; // ... or in a pand (interiors.js, #1150): the street sounds muffled, the room tone comes up   // the feet hear a floor indoors (sfx/foley.js)
+  stepContext.indoors = inHomeFlat() || !!w.insideBuilding || !!w.insideParkeergarage; // ... or in a pand (interiors.js, #1150): the street sounds muffled, the room tone comes up   // the feet hear a floor indoors (sfx/foley.js)
+  stepContext.vloer = w.insideParkeergarage ? 'tile' : w.insideBuilding && !inHomeFlat() ? vloerVan(w.insideKind) : null; // #1651: tegels, tapijt of parket onder de voeten in een pand
   updateQuake(dt, w);
   updateAlgae(dt, w);
   updateFireworks(dt, w);

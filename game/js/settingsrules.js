@@ -13,12 +13,12 @@ export const TAB_KEYS = {
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
   display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'heleKaart'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
-  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'textSize', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
+  a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'hudAutoBreed', 'textSize', 'reduceMotion', 'screenShake', 'cameraDeinen', 'middenstip', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };
 
 // Own screens: the difficulty is part of the save (#1169), the binds have their own reset on Besturing, the online identity and the consent for
 // Samen spelen are never reset (#528), and the Samen spelen tab draws its own panel.
-export const OWN_SCREEN = ['difficulty', 'keyBinds', 'padBinds', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'onlineMeedoen', 'samenZinnen', 'multiplayerConsentRemembered'];
+export const OWN_SCREEN = ['difficulty', 'keyBinds', 'muisBinds', 'padBinds', 'onlineNaam', 'onlineKleur', 'onlineFiguur', 'onlineMeedoen', 'samenZinnen', 'multiplayerConsentRemembered'];
 // Settings that are set elsewhere than as a row of Instellingen (a key in the game, the start card, an old file, the measurement at the first start).
 export const NO_ROW = ['ritCamera', 'startKeuze', 'attractSeen', 'radioVehicle', 'samenRol', 'gfxAuto', 'showFog']; // showFog: de oude schakelaar, vervangen door heleKaart (settings.js zet een oude keuze over)
 
@@ -59,6 +59,8 @@ export function dependency(key, s) {
       return s.reduceMotion ? { why: 'Minder beweging staat aan: het beeld schudt niet' } : null;
     case 'rumbleStrength':
       return s.rumble ? (s.reduceMotion ? { why: 'Minder beweging staat aan: het trilt niet' } : null) : { why: 'Trillen staat uit' };
+    case 'cameraDeinen':
+      return s.reduceMotion ? { why: 'Minder beweging staat aan: de camera deint niet' } : null;
     case 'reduceFlash':
       return s.reduceMotion ? { why: 'Minder beweging staat aan: er flitst niets' } : null;
     case 'minimapZoom':
@@ -105,12 +107,15 @@ export const SYNONYMS = {
   uiScale: 'lettergrootte groter kleiner schaal zoom interface',
   touchGrootte: 'aanraken knoppen groter kleiner grootte touch telefoon tablet duim',
   touchDoorzicht: 'aanraken knoppen doorzichtig transparant dekking touch telefoon tablet',
+  hudAutoBreed: 'ultrabreed breed scherm automatisch schuiven hud 21:9 rand',
   hudMarge: 'schermrand overscan ultrabreed tv marge afstand rand hud',
   textSize: 'lettergrootte tekst groter leesbaar lezen',
   subtitleContrast: 'ondertitel contrast leesbaar wit zwart',
   reduceMotion: 'beweging bewegingsziekte misselijk duizelig draaien animatie',
   screenShake: 'schudden trillen camera schok beving',
   monoGeluid: 'mono gehoor oor links rechts doof slechthorend balans luidspreker',
+  cameraDeinen: 'deinen zwaaien hellen camera bewegingsziekte misselijk',
+  middenstip: 'stip midden houvast bewegingsziekte misselijk richtpunt',
   reduceFlash: 'flits flitsen epilepsie licht knipper fotosensitief',
   rustigDrukwerk: 'rustig drukwerk schuin raster contrast',
   masterVolume: 'volume harder zachter geluid',

@@ -252,5 +252,18 @@ t('randpijl van de minikaart (#1005): één pijl naar het dichtstbijzijnde oogst
   assert.equal(a, b, 'binnen een seconde dezelfde lijst'); assert.notEqual(b, c, 'daarna opnieuw'); assert.ok(a.every((q) => q.kind === 'perceel-eigen-rijp'));
   assert.equal(PM.oogstklaarSpots(3), PM.oogstklaarSpots(3.2) , 'tijd teruggezet: opnieuw rekenen, dan weer vast'); PM.resetOogstklaarSpots();
 });
+// #1005: de afleverroute in de HUD-strook: de dichtstbijzijnde afnemer voor je lading, met de afstand
+t('afleverroute: dichtstbijzijnde afnemer', () => {
+  const plekken = [{ naam: 'Suikerfabriek', gewas: 'bieten', x: 1000, y: 0 }, { naam: 'Graanhandel', gewas: 'tarwe', x: 300, y: 400 }, { naam: 'Kapot', x: NaN, y: 0 }];
+  assert.equal(S.dichtstbijzijndeAfnemer(plekken, 0, 0, 'bieten').naam, 'Suikerfabriek', 'het gewas bepaalt wie afneemt');
+  assert.equal(S.dichtstbijzijndeAfnemer(plekken, 0, 0, 'tarwe').afstand, 500);
+  assert.equal(S.dichtstbijzijndeAfnemer(plekken, 0, 0).naam, 'Graanhandel', 'zonder gewas de dichtstbijzijnde');
+  assert.equal(S.dichtstbijzijndeAfnemer([], 0, 0), null); assert.equal(S.dichtstbijzijndeAfnemer(null, 0, 0), null); assert.equal(S.dichtstbijzijndeAfnemer(plekken, NaN, 0), null);
+  assert.equal(H.afstandTekst(437), '440 m'); assert.equal(H.afstandTekst(5), '10 m'); assert.equal(H.afstandTekst(1540), '1,5 km'); assert.equal(H.afstandTekst(NaN), '');
+  const m = H.hudModel({ taak: null, lading: { kg: 3000 }, afnemer: { naam: 'Graanhandel', afstand: 520 }, snelheid: 2 });
+  assert.ok(m.nu.includes('Graanhandel') && m.nu.includes('520 m'), 'de strook noemt de afnemer en de afstand: ' + m.nu);
+  assert.ok(H.hudModel({ taak: null, lading: { kg: 3000 }, snelheid: 2 }).nu.includes('de afnemer'), 'zonder bekende plek de oude zin');
+  assert.notEqual(H.hudSig({ lading: { kg: 1 }, afnemer: { naam: 'A', afstand: 100 } }), H.hudSig({ lading: { kg: 1 }, afnemer: { naam: 'A', afstand: 300 } }), 'de strook ververst als de afstand verandert');
+});
 console.log(`farmstatus_test: ${n - fails}/${n}`);
 process.exit(fails ? 1 : 0);

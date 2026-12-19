@@ -4329,7 +4329,7 @@ function applyCameraOverride(dt, world, lx, ly, lz) {
   cam.lookAt(_camLook);
   if (t <= 0.5) applyDrunkCamera(cam);
   if (fovPunch) { cam.fov -= fovPunch; fovPunch = 0; }
-  const feelOpts = effectsFor({ reduceMotion: reducedMotion() || getSettings().speedFeel === false });
+  const feelOpts = effectsFor({ reduceMotion: reducedMotion() || getSettings().speedFeel === false, sway: getSettings().cameraDeinen !== false });
   const targetFov = valid && o.fov ? o.fov : (baseFov + stepCamFeel(camLean, cam, world && hoofdspeler(world) && hoofdspeler(world).inVehicle, valid, dt, feelOpts)) * (1 - 0.72 * scopeBlend);
   setSpeedStreak(valid ? 0 : streakAmount(camLean.speedFov + camLean.fov, feelOpts)); // landfeel.js: radial smear at the edge when fast
   if (cam.fov !== targetFov) {

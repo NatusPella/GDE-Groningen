@@ -2,15 +2,43 @@
 // Voor wie een toets of knop niet lang kan indrukken. Puur: geen DOM, geen klok (scripts/holdlatch_test.mjs). input.js houdt de
 // schakelaars bij, main.js zegt wanneer ze mogen blijven staan. Lokaal per speler; er gaat niets over het net.
 // De waarden van de instelling `tikStand` zijn Nederlands (wat de speler kiest), de code is Engels.
-export const TAP_MODES = ['uit', 'rennen', 'richten', 'beide'];
+export const TAP_MODES = ['uit', 'rennen', 'richten', 'beide', 'bewegen', 'alles'];
 export const TAP_DEFAULT = 'uit';
 export const cleanTap = (v) => (TAP_MODES.includes(v) ? v : TAP_DEFAULT);
 
-// welke acties de tikstand overneemt: rennen (Shift te voet) en richten (de richtknop)
+// welke acties de tikstand overneemt: rennen (Shift te voet), richten (de richtknop), bewegen (een looprichting blijft aan na een tik,
+// #1655) en handelingen (sluipen/Ctrl blijft aan na een tik). 'beide' is rennen en richten; 'alles' is alle vier.
 export const tapActions = (mode) => {
   const m = cleanTap(mode);
-  return { rennen: m === 'rennen' || m === 'beide', richten: m === 'richten' || m === 'beide' };
+  return {
+    rennen: m === 'rennen' || m === 'beide' || m === 'alles',
+    richten: m === 'richten' || m === 'beide' || m === 'alles',
+    bewegen: m === 'bewegen' || m === 'alles',
+    handelingen: m === 'alles',
+  };
 };
+
+// Looprichtingen: per as (voor/achter, links/rechts) twee toetsen, WASD en pijlen. Een tik op een richting laat hem aan; een tik op dezelfde
+// richting zet hem uit; een tik op de tegenovergestelde richting stopt alleen (geen omkeer, zo schiet je niet achteruit door).
+const AS = { w: ['y', -1], arrowup: ['y', -1], s: ['y', 1], arrowdown: ['y', 1], a: ['x', -1], arrowleft: ['x', -1], d: ['x', 1], arrowright: ['x', 1] };
+export const isDirKey = (k) => Object.prototype.hasOwnProperty.call(AS, k);
+export function makeDirLatch() {
+  const on = { x: 0, y: 0 };
+  return {
+    on,
+    get size() { return (on.x ? 1 : 0) + (on.y ? 1 : 0); },
+    // true als de toets de lopende richting beïnvloedt
+    press(k) {
+      if (!isDirKey(k)) return false;
+      const [as, tek] = AS[k];
+      on[as] = on[as] === tek ? 0 : on[as] === 0 ? tek : 0;
+      return true;
+    },
+    // houdt de toets (of zijn tegenhanger) de richting vast?
+    holds(k) { if (!isDirKey(k)) return false; const [as, tek] = AS[k]; return on[as] === tek; },
+    clear() { on.x = 0; on.y = 0; },
+  };
+}
 
 // Rennen komt vanzelf los als je een poos stilstaat: anders loopt het later onverwacht weg.
 export const IDLE_FRAMES = 45;

@@ -105,6 +105,16 @@ function playerSurface(world, p) {
 const stepMemory = {};
 function stepVoice(surface, out, gain, rate, prio, lp, run, rec) {
   const smp = K.samples;
+  // #1651: in een pand klinkt de vloer (step_tile, step_parquet, step_carpet) in plaats van de algemene binnenstap
+  if (smp && surface === 'binnen' && stepContext.vloer && !run) {
+    const f = 'step_' + stepContext.vloer + '_';
+    const v0 = Math.floor(Math.random() * 3);
+    const vloerVorig = stepMemory[f];
+    const v = vloerVorig === v0 ? (v0 + 1) % 3 : v0;
+    stepMemory[f] = v;
+    const buffer = smp.buffer(f + v);
+    if (buffer) { K.buf(f + v, { out, gain: gain * FILE_GAIN * sampleTrim(f + v), rate, prio, lp, buffer }); return true; }
+  }
   if (smp) {
     for (const name of fileStepNames(surface, Math.random(), stepMemory, run)) {
       const buffer = smp.buffer(name);
