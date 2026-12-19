@@ -16,7 +16,7 @@ import { frameBudget, SYS } from './framebudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
 import { tickOvHint } from './ovhintlive.js';
-import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
+import { laadBlokkade, wachtRegel, openingVoorIedereenOver } from './multiplayerloadsync.js'; import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
 import { startMeerijden } from './reisrit.js';
 import { FLAGS } from './devflags.js';
 import { setMeetHook } from './namecard.js';
@@ -399,13 +399,21 @@ const GOALS = {
       // #1470: dat wachten telt vanaf de spelstart (de spelklok loopt al in het hoofdmenu), en een zwart vlak dekt de wereld af tot de film loopt
       const gestart = document.body.classList.contains('game-started');
       if (gestart && b.startAt == null) b.startAt = performance.now();
-      const wachtOp = b.phase === 'wait' ? openingBlockers({
+      // #1711: een groep die samen start wacht (begrensd) tot elke speler zijn wereld geladen heeft; late aansluiters en wie wegvalt houden niets tegen
+      const ln = world.coopNet, lb = b.phase === 'wait' && ln && ln.role === 'host' && ln.laadSync && startSamenAan() ? laadBlokkade(ln.laadSync, world.coopRoster || [], performance.now() / 1000) : null;
+      if (lb && lb.blockers.length && lb.stand && !b.laadMeld) { b.laadMeld = true; const r = wachtRegel(lb.stand.wachtOp); if (r && world.addMessage) world.addMessage(r, 6); } else if (!lb || !lb.blockers.length) b.laadMeld = false;
+      const wachtOp = b.phase === 'wait' ? openingBlockers({ laden: !!(lb && lb.blockers.length),
         started: gestart, client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world, { startSamen: startSamenAan() }),
         missionActive: isMissionActive(), cinematicActive: isCinematicActive(), startActive: isCinematicActive('start'), sinceCinematicS: sinceCinematic(),
         narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: storyDataReady(),
       }) : [];
       document.body.classList.toggle('opening-wacht', openingCover({ phase: b.phase, sinceStartS: b.startAt == null ? null : (performance.now() - b.startAt) / 1000,
         sincePlayS: b.playAt == null ? null : (performance.now() - b.playAt) / 1000, filmOn: isCinematicActive(), blockers: wachtOp }));
+      // Opening overslaan per speler (wachtkamer, #1709): een gast die het koos ziet zijn eigen kopie niet; de host speelt hem pas niet als ook alle anderen overslaan
+      if (b.phase === 'wait' && gestart) {
+        const allen = ln && ln.role === 'host' && ln.laadSync && openingVoorIedereenOver(ln.laadSync, [{ slot: 0, verbinding: 'ok' }, ...(world.coopRoster || []).filter((r) => r.slot >= 1)]);
+        if (world.coopRole === 'client' && world.coopOpeningOverslaan || allen) { openingFinish(b); return true; }
+      }
       if (b.phase === 'wait') {
         // #986: de opening is de eerste film na het laadscherm; de vlucht-in van de spelstart houdt hem niet tegen
         // (openingstart.js). De reden van het wachten staat in de waarschuwing, zodat een vastloper zegt waarop hij wacht.

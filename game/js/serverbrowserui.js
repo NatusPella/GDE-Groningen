@@ -11,6 +11,9 @@ import { VERSION } from './version.js';
 import { devWarn } from './devwarn.js';
 
 let rootEl = null;
+// #1709: een melding die de Serverbrowser bij het volgende openen toont (de host viel weg of stopte tijdens het laden: je komt hier terug)
+let wachtMelding = '';
+export const zetServerbrowserMelding = (tekst) => { wachtMelding = String(tekst || '').slice(0, 200); };
 export const isServerbrowserOpen = () => !!rootEl;
 
 // env: { maakSignaler(), verborgen, rtc, direct, naam } (testnaad en de echte brokers uit main.js); opts: { voorkeur: laatst gebruikte keuze }
@@ -47,6 +50,7 @@ export function openServerbrowser(env = {}) {
       `<footer class="sb-voet"><button type="button" class="ds-z-knop ds-z-knop--ghost" data-act="terug">${esc(TEKST.terug)}</button><span class="sb-vernieuwd" data-sb-vernieuwd></span></footer></section>`;
     document.body.appendChild(rootEl);
     const q = (sel) => rootEl.querySelector(sel);
+    if (wachtMelding) { q('[data-sb-fout]').textContent = wachtMelding; wachtMelding = ''; }
     const teken = () => {
       const lijst = zichtbaar(s);
       const status = q('[data-sb-status]');

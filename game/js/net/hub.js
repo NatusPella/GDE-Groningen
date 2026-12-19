@@ -76,6 +76,32 @@ export class HostHub {
     return { ok: true, openbaar: true, naam: r.naam, id: this.id };
   }
 
+  // De wachtkamer voor het laden (#1709, multiplayerprelobby.js): deze hub bestond al zonder wereld. Zodra de wereld er is, neemt startHost hem over
+  // met zijn echte `sim` en terugroepers; de sessie (id, hostsleutel, plekken, tokens, openbare regel) blijft dezelfde, dus een gast die al
+  // binnen is hoeft niet opnieuw te joinen: zijn bestaande transport hervat met hetzelfde token (accept: `old.rebind`). seed, info en caps blijven
+  // die van de wachtkamer (de sessies hebben ze bij het welkom al gebruikt). Elke gast die al een plek heeft, krijgt nu zijn onJoin (zijn figuur
+  // in de wereld), want die kon er vóór het laden niet zijn. Geeft het aantal overgenomen gasten.
+  neemOver(cfg) {
+    const { info, seed, caps, ...rest } = cfg || {}; // deze drie bepalen wat een gast bij het welkom kreeg: niet wijzigen
+    this.cfg = { ...this.cfg, ...rest };
+    let n = 0;
+    for (const [slot, ses] of [...this.sessions]) {
+      if (slot < 1 || !ses.guest) continue;
+      const r = this.roster.spelers.find((s) => s.slot === slot); if (!r) continue;
+      n++;
+    }
+    return n;
+  }
+  // Na startHost (de wereld bestaat nu volledig): elke overgenomen gast krijgt zijn onJoin, zoals bij een gewone aansluiting.
+  meldBestaandeGasten() {
+    for (const [slot, ses] of [...this.sessions]) {
+      if (slot < 1 || !ses.guest) continue;
+      const r = this.roster.spelers.find((s) => s.slot === slot); if (!r) continue;
+      if (this.cfg.onJoin) this.cfg.onJoin(slot, r.char, r.avatar || null);
+    }
+    this._announceList();
+  }
+
   // Een nieuwe verbinding van een gast. Er is nog geen plek: die komt bij zijn eerste geldige hello.
   // Een gast die terugkomt met zijn token (nieuwe verbinding na wegvallen) krijgt zijn eigen plek terug,
   // tenzij de host hem verboden heeft (#589): dan gaat hij de gewone weigering in en komt hij er niet meer in.

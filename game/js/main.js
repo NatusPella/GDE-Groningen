@@ -190,7 +190,8 @@ import { launchPlan, launchKind, skipStartChoice, askLaunchChoice, applyLaunchMo
 import { openHoofdmenu, openToestemming, kiesSamenSpel } from './launchchoiceui.js';
 import { startMenuAchtergrond } from './menuachtergrond.js';
 import { openOnlineStart } from './onlineconsentui.js';
-import { openServerbrowser } from './serverbrowserui.js';
+import { openServerbrowser, zetServerbrowserMelding } from './serverbrowserui.js';
+import { openVoorLobby, voorTick, voorActief } from './multiplayerprelobbyui.js'; // #1709: de wachtkamer vóór het laden en de overdracht aan de wereld
 import { echteSignaler, verborgenIds } from './serverbrowserbron.js';
 import { requestOpenSamen } from './samenpanel.js';
 import { gateOn, setGate } from './coopgate.js';
@@ -833,7 +834,12 @@ function beginOnlineStartQuestion() {
       // Samen spelen (docs/COOP-LOBBY-FLOW.md): eerst de Serverbrowser (lijst, Hosten, Join met code), dan pas het savegame, dan de wachtkamer.
       sessie: () => openServerbrowser({ maakSignaler: echteSignaler, verborgen: verborgenIds(), rtc: true, direct: !!(window.gdeDesktop && window.gdeDesktop.isDesktop) }),
       opslag: (rol, keuze) => kiesSamenSpel(rol, keuze, { moeilijkheid: newGameDifficultyPlan() }),
-      samen: (rol, keuze) => requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze }),
+      // #1709: met een keuze van de Serverbrowser opent de wachtkamer vóór het laden (de wereld laadt intussen door); zonder keuze (oude aanroep) de wachtkamer in het spel
+      samen: (rol, keuze) => {
+        if (keuze && typeof keuze === 'object' && keuze.soort) return openVoorLobby(keuze, { onTerug: (melding) => { if (melding) zetServerbrowserMelding(melding); } });
+        requestOpenSamen(rol === 'host' ? { rol: 'host', gate: true, keuze } : { rol: 'gast', gate: true, lijst: rol === 'lijst', keuze });
+        return true;
+      },
       bewaar: (modus) => bewaarKeuze(modus),
       bewaarRol: (rol) => bewaarRol(rol),
     }).then((modus) => { applyLaunchMode(modus); return modus; });
@@ -1383,7 +1389,8 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     const onlineNu = magOnline() && getLaunchMode() !== 'alleen'; // Alleen spelen houdt het netwerk dicht (launchchoice.js)
     soloWachtS = onlineNu ? soloWachtS + dt : 0;
     const soloKlaar = !onlineNu || sessionBootDone(world) || (soloWachtS > 12 && !sessionBootBezig(world));
-    if (!world.coopNet && !wisselBezig(world.coopWissel) && !wantsOpenSamen() && !isPauseMenuOpen() && !document.getElementById('load-screen') && document.body.classList.contains('game-started')
+    if (voorActief() || document.getElementById('voorlobby')) fg('voorlobby', () => voorTick(world, { addMessage: (t, s) => world.addMessage && world.addMessage(t, s) })); // #1709: wereld gebouwd, dezelfde sessie gaat mee
+    if (!world.coopNet && !voorActief() && !wisselBezig(world.coopWissel) && !wantsOpenSamen() && !isPauseMenuOpen() && !document.getElementById('load-screen') && document.body.classList.contains('game-started')
       && !FLAGS.coop && soloKlaar
       && !FLAGS.storytest && !FLAGS.trailer && !FLAGS.perf && !FLAGS.benchmark && !FLAGS.spotsonly && !FLAGS.autoplay && !FLAGS.preview && !FLAGS.menutest) {
       startSoloHost(world, { seed: world.seed ?? 1 });
@@ -1404,7 +1411,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     // zoekt het spel een sessie of opent het er zelf een. Zonder toestemming gebeurt hier niets; de wereld
     // loopt gewoon door terwijl er gezocht wordt (sessionboot.js). Wie in het titelscherm al voor Samen
     // spelen koos, houdt de bestaande lobby: die gaat voor.
-    if (!wantsOpenSamen() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
+    if (!wantsOpenSamen() && !voorActief() && getLaunchMode() !== 'alleen') fg('sessionBootTick', () => sessionBootTick(world, { onHold: (rol, slot, reden) => openHold(world, rol, slot, reden) }));
     fg('updateMapView', () => updateMapView(dt, world));
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
     if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen() || world.coopHold)) document.exitPointerLock(); // coopHold: het wachtscherm heeft knoppen, de muis moet vrij

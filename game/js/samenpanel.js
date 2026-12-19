@@ -35,7 +35,7 @@ const samenLeegHtml = () => '<div class="cs-leeg"><span class="cs-leeg-beeld">' 
 
 // Aansluiten als gast terwijl je eigen opening of een filmpje nog loopt (bijvoorbeeld bij opnieuw aansluiten): wie op Aansluiten drukt
 // kiest ervoor, dus je eigen filmpje stopt en je sluit meteen aan. Herstel na een val of een nieuwe start wacht nog wel (#429).
-function eigenFilmpjeOverslaan(world, kan) {
+export function eigenFilmpjeOverslaan(world, kan) {
   if (kan.ok || !kan.filmpje || !isCinematicActive()) return kan;
   try { skipCinematic(); } catch (e) { return kan; }
   if (world.cameraOverride) releaseCamera(world); // whoever holds it: this module only ends a camera, it never claims one (camerahouder.js)

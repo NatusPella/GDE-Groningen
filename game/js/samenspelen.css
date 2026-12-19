@@ -457,3 +457,11 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .cs-overzicht h3 { margin: 0 0 var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
 .cs-overzicht ul { margin: 0; padding-left: 1.2em; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
 .cs-overzicht small { display: block; margin-top: var(--ds-s-1); font-size: var(--ds-t-hulp); }
+
+/* ---- Wachtkamer vóór het laden (multiplayerprelobbyui.js, #1709): de balk met Opening overslaan en wie er nog laadt ---- */
+.vl-vel { max-width: min(760px, 94vw); }
+.vl-balk { display: flex; flex-direction: column; gap: var(--ds-s-2); padding-top: var(--ds-s-3); border-top: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); }
+.vl-vink { display: flex; align-items: center; gap: var(--ds-s-2); font-size: var(--ds-t-hulp); }
+.vl-status { margin: 0; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); }
+.vl-balk--vast { position: fixed; left: 50%; bottom: var(--ds-s-4); transform: translateX(-50%); z-index: var(--ds-z-menu, 10000); max-width: min(560px, 92vw); padding: var(--ds-s-3) var(--ds-s-4);
+  background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }

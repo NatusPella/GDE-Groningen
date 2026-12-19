@@ -2050,6 +2050,10 @@
     "multiplayerwizard*",
     "playercards",
     "samenhub*",
+    "multiplayerprelobby",
+    "multiplayerloadsync",
+    "multiplayerprelobbyflow",
+    "multiplayerprelobbyui",
     "samenkeuze",
     "samenpanel",
     "samenplan",
@@ -2076,6 +2080,9 @@
     "scripts/samen_sweep_test.mjs",
     "scripts/coop/gastneer_test.mjs",
     "scripts/coop/duik_gast_test.mjs",
+    "scripts/coop/voorlobby_test.mjs",
+    "scripts/coop/openingsync_test.mjs",
+    "scripts/coop/voorstroom_integratie_test.mjs",
     "scripts/multiplayervoorspel_voertuig_test.mjs"
    ],
    "regel": {
