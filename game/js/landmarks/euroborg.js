@@ -5,6 +5,8 @@ import { HC, G_PLAIN, G_METAL, G_GLASS, G_LIT, wallFrame } from './herokit.js';
 // truss ribs, light masts at both ends, flag masts on the roof edge. Local frame: x along the stand, the pitch on the +z side.
 export const EUROBORG = { id: 'euroborg', realH: 36 };
 
+// the facade is clad in vertical bronze-tan louvres over dark glass (photos, docs/HERO-VERGELIJK-19-12.md), not charcoal
+const FACADE = 0xb19b7c;
 const SEAT = [0x2f7a45, 0xe9e5dc, 0x2f7a45, 0x1d1c1a];
 
 export function* buildEuroborg(B, P) {
@@ -14,7 +16,7 @@ export function* buildEuroborg(B, P) {
   const Fb = wallFrame(-hx, -hz, hx, -hz, [0, 0]);
   B.fbox(Fb, 0, Fb.len, 0, 1.2, -0.8, 0.2, HC.stone, G_PLAIN, 0.04);
   // the closed back wall runs up to the underside of the roof (the fins stop at fh; above them the wall closes the gap to the roof)
-  B.fbox(Fb, 0, Fb.len, 1.2, fh + 2.6, -0.9, -0.5, HC.charcoal, G_PLAIN, 0.03);
+  B.fbox(Fb, 0, Fb.len, 1.2, fh + 2.6, -0.9, -0.5, FACADE, G_PLAIN, 0.03);
   const step = B.hero ? 2.25 : 4.5;
   for (let a = step / 2, i = 0; a < Fb.len; a += step, i++) {
     B.fbox(Fb, a - 0.35, a + 0.35, 1.2, fh, -0.5, 0.15, i % 3 === 2 ? HC.white : 0x2f7a45, G_PLAIN, 0.04);
