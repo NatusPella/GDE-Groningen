@@ -38,6 +38,7 @@ for (const type of ['house', 'apartments', 'retail', 'commercial', 'industrial',
     for (const [w, d, h] of [[8, 11, 3], [14, 22, 9], [6, 30, 6]]) cases.push([`${type}-${year}-${w}x${d}x${h}`, next(w, d, { type, year, h })]);
 for (const roof of ['flat', 'gabled', 'hipped', 'mansard', 'shed']) cases.push([`dak-${roof}`, next(9, 12, { roof, h: 6 })]);
 for (const bk of ['tower', 'slab', 'block', 'row']) cases.push([`vorm-${bk}`, next(12, 40, { type: 'apartments', bk, h: 24, year: 1972 })]);
+for (let i = 0; i < 24; i++) cases.push([`erkerwoning-${i}`, next(14, 10, { type: 'house', year: 1900 + (i % 4) * 10, h: 3 })]); // oudere woningen met erker, goot en regenpijp (#1353)
 cases.push(['monument', next(10, 14, { mon: 1, h: 9, year: 1700 })]);
 
 // alle driehoeken van een mesh in wereldcoordinaten, met hun uiterlijk

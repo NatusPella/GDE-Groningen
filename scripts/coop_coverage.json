@@ -3682,6 +3682,10 @@
    "reden": "v077-a #1184: een id uit de positie hangt alleen van de plek af, dus host en gast komen op hetzelfde id zonder iets te sturen; de wereld blijft van wie het spel opende."
   },
   {
+   "glob": "gevelextras",
+   "reden": "v077-r #1353: erker, dakgoot en regenpijp komen deterministisch uit het bouwjaar en de kaartdata van het pand: elke speler bouwt dezelfde gevel, geen toestand en niets over het net."
+  },
+  {
    "glob": "rampartsynth",
    "reden": "v077-a #1221: de wal wordt uit dezelfde kaartdata afgeleid (geen toestand): elke speler bouwt dezelfde wal."
   }
