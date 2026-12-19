@@ -158,6 +158,12 @@ overwegen draaien bij wie het spel opende, de gast ziet de bomen via het bestaan
   voetgangersgebied blijft een overtreding).
 - Bruggen: de aansluiting en doorrijhoogte worden gemeten; de vier gevallen hierboven zijn nog niet opgelost; C17-borden
   (maxheight) horen bij de borden-agent; `bridge_fixes.json` met vaste gid's is niet vervangen door positie-id's.
+- Marneweg (16 cm), diagnose: de brug is op de tegelgrens (tegel 213_597 / 213_598, x = -20037,3) in twee rijen geknipt
+  (gid 20001681 en 20001403) en elke helft kreeg een eigen hoogteprofiel: 5,65 m aan de ene kant van de knip, 5,81 m aan
+  de andere. Oplossing hoort in het provincieprofiel (`province_profile.mjs`/`profile.mjs`): de knoop op de tegelgrens als
+  gedeelde knoop meenemen in één oplossing, of na het knippen de z op de knip gelijk trekken. Ernaast ligt de
+  fietsbrug (gid 20001691) met een bult (0 -> 2,8 -> 0,47 -> 0 m over 23 m); zelfde soort oorzaak vermoed. Niet aangeraakt
+  zonder wereldbouw om het te controleren.
 - BGT/NWB (PDOK): niet gebruikt; de breedte komt uit OSM en de gevels. Een BGT-wegdeelvlak zou de stegenregel exact maken.
 - Spitsstrook, parkeervakken, invalidenplaats, bushaltemarkering, drempels, verkeerseilanden: niet getekend.
 - Niet in beeld bekeken (geen Electron in deze ronde).
