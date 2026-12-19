@@ -21,3 +21,22 @@ export function building(kind, sub, w, d, rnd) {
   const spot = kind === 'horeca' || kind === 'publiek' || kind === 'garage' || sub === 'appartement' ? { kind, sub } : null;
   return { b, spot };
 }
+
+// 19-12: de steekproef van de loopbaarheids-, aankleding- en galerijtests: per soort `per` panden over alle varianten, van de kleinste hal
+// tot ca. 12 bij 14 m erboven, homes op een en twee lagen, flats met drie lagen en meer (lift). Deterministisch uit de seed.
+export function sampleCases(kinds, KINDS, per, rnd) {
+  const out = [];
+  for (const kind of kinds) {
+    const K = KINDS[kind], subs = subsFor(kind);
+    for (let i = 0; i < per; i++) {
+      const sub = subs[i % subs.length], f = (i % 10) / 9;
+      const w = K.minW - 0.6 + f * 12 + rnd() * 2, d = K.minD - 0.6 + f * 14 + rnd() * 2;
+      const c = building(kind, sub, w, d, rnd);
+      c.b.gid = 700000 + out.length;
+      if (kind === 'woning' && !sub && i % 2) { c.b.entrance = { ...c.b.entrance, floors: 1 }; c.b.year = 1890 + (i % 5) * 25; }
+      if (sub === 'appartement' && Math.floor(i / 3) % 2 === 0) { c.b.type = 'apartments'; c.b.lv = 3 + (Math.floor(i / 3) % 6); }
+      out.push({ kind, sub, w, d, ...c });
+    }
+  }
+  return out;
+}

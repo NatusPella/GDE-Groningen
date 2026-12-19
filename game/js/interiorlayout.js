@@ -16,12 +16,16 @@ import { applyRoomWalls, furnishRooms, furnishRoomAs, ERA_LOOK } from './interio
 import { WINKEL } from './winkelkit.js';
 import { KINDS } from './interiorkinds.js';
 import { fillBigHall } from './interiorfill.js';
+import { clearLayoutSteps } from './interioraudit.js';
 
 export const FACE = { DOOR: 0, E: 1, BACK: 2, W: 3 }; // the way the front of an item looks: toward the door wall, +u, the back wall, -u
 export const CELL = 0.25;
 export const PLAYER_R = 0.3;
 export const PART_T = 0.12; // partition thickness
 export const DOOR_CLEAR_D = 1.6; // free depth behind the door
+// 19-12 (owner: geen blokkades voor deuren of ramen): the clear zone of a door is its width plus DOOR_SIDE each side, DOOR_ZONE_D deep on
+// both sides; nothing taller than the sill stands within WINDOW_D of a window (interioraudit.js proves it, interieur_loopbaar_test.mjs)
+export const DOOR_SIDE = 0.6, DOOR_ZONE_D = 1.2, WINDOW_D = 0.5, SHOPWIN_D = 1.5;
 
 // every item type the generator can place; interiorbuild3d.js draws each of them (the test keeps them equal)
 export const ITEM_TYPES = [
@@ -40,6 +44,37 @@ const boxesMeet = (a, b, g = 0) => a.u0 < b.u1 + g && a.u1 > b.u0 - g && a.v0 < 
 // unit vector (du, dv) a face looks along
 export const faceDir = (face) => [[0, -1], [1, 0], [0, 1], [-1, 0]][face & 3];
 
+// the reserved zone behind the front door: its width plus DOOR_SIDE each side, DOOR_CLEAR_D deep
+const frontReserve = (hall, door) => ({ u0: -door.w / 2 - DOOR_SIDE, u1: door.w / 2 + DOOR_SIDE, v0: hall.v0 - 0.5, v1: hall.v0 + DOOR_CLEAR_D });
+// The windows of the facade in the frame of the hall: [{ u0, u1, sill, top, shop }] (plan.windows lie along the facade, doorC is the door on
+// it; a window inside the door gap belongs to the door). A shop window starts low and is tall.
+export function facadeWindows(hall, door, windows, doorC = 0) {
+  const out = [];
+  for (const w of windows || []) {
+    const u = w.c - doorC, a = Math.max(hall.u0, u - w.w / 2), b = Math.min(hall.u1, u + w.w / 2);
+    if (b - a < 0.25) continue;
+    if (door && door.w > 0 && a >= -door.w / 2 - 1e-6 && b <= door.w / 2 + 1e-6) continue;
+    const sill = Math.max(0, w.y0 || 0);
+    out.push({ u0: a, u1: b, sill, top: w.y1, shop: sill < 0.6 && w.y1 - w.y0 > 1.6, v0: hall.v0 });
+  }
+  return out;
+}
+const SHOWS_BACK = new Set(['shelf', 'gondola', 'rack', 'bookcase', 'cabinet', 'fridge', 'toolwall', 'wardrobe', 'locker', 'showcase']);
+// the top of an item above the floor
+export const topOf = (it) => (it.y0 !== undefined && !it.solid ? it.y0 + (it.h || 0) : (it.h || 1));
+// Does an item stand in front of a window: within WINDOW_D and above its sill (a rug lies flat, a low cabinet under the sill may), or a shelf
+// that shows its back to a shop window?
+export function blocksWindow(it, wins) {
+  if (!it.solid && it.y0 === undefined && (it.h || 0) <= 0.06) return false;
+  const r = rectOf(it), top = topOf(it), lo = it.y0 !== undefined && !it.solid ? it.y0 : 0;
+  for (const w of wins) {
+    if (r.u0 >= w.u1 - 1e-3 || r.u1 <= w.u0 + 1e-3 || top <= w.sill + 0.02 || lo >= w.top) continue;
+    if (r.v0 < w.v0 + WINDOW_D - 1e-3) return true;
+    if (w.shop && it.face === FACE.BACK && SHOWS_BACK.has(it.type) && r.v0 < w.v0 + SHOPWIN_D - 1e-3) return true;
+  }
+  return false;
+}
+
 export class Plan {
   constructor(hall, door, rnd, height, density, reserved = null) {
     this.hall = { ...hall };
@@ -55,7 +90,8 @@ export class Plan {
     this.use = [];      // spots of use { id, u, v, r, face }
     this.lamps = [];
     this.stairs = null;
-    this.reserved = reserved || [{ u0: -door.w / 2 - 0.5, u1: door.w / 2 + 0.5, v0: hall.v0 - 0.5, v1: hall.v0 + DOOR_CLEAR_D }];
+    this.reserved = reserved || [frontReserve(hall, door)];
+    this.windows = []; // the windows of the facade (facadeWindows): nothing above the sill in front of them
   }
 
   get W() { return this.hall.u1 - this.hall.u0; }
@@ -82,6 +118,7 @@ export class Plan {
     const it = { type, u, v, w, d, h: 1, face, solid: true, ...props };
     const deco = it.solid ? null : (it.y0 === undefined ? { floor: true } : { y0: it.y0 });
     if (!this.fits(rectOf(it), area, 0.04, deco)) return null;
+    if (this.windows.length && blocksWindow(it, this.windows)) return null;
     this.items.push(it);
     return it;
   }
@@ -120,7 +157,7 @@ export class Plan {
     seg(from, doorAt - doorW / 2);
     seg(doorAt + doorW / 2, to);
     this.openings.push(axis === 'u' ? { u: doorAt, v: at, w: doorW, axis, h: 2.1 } : { u: at, v: doorAt, w: doorW, axis, h: 2.1 });
-    const c = axis === 'u' ? { u0: doorAt - doorW / 2 - 0.35, u1: doorAt + doorW / 2 + 0.35, v0: at - 0.9, v1: at + 0.9 } : { u0: at - 0.9, u1: at + 0.9, v0: doorAt - doorW / 2 - 0.35, v1: doorAt + doorW / 2 + 0.35 };
+    const c = axis === 'u' ? { u0: doorAt - doorW / 2 - DOOR_SIDE, u1: doorAt + doorW / 2 + DOOR_SIDE, v0: at - DOOR_ZONE_D, v1: at + DOOR_ZONE_D } : { u0: at - DOOR_ZONE_D, u1: at + DOOR_ZONE_D, v0: doorAt - doorW / 2 - DOOR_SIDE, v1: doorAt + doorW / 2 + DOOR_SIDE };
     this.reserved.push(c);
     // whatever was placed in the wall or in the doorway before the partition is taken away
     const wallsNow = axis === 'u' ? [{ u0: from, u1: doorAt - doorW / 2, v0: at - t, v1: at + t }, { u0: doorAt + doorW / 2, u1: to, v0: at - t, v1: at + t }] : [{ u0: at - t, u1: at + t, v0: from, v1: doorAt - doorW / 2 }, { u0: at - t, u1: at + t, v0: doorAt + doorW / 2, v1: to }];
@@ -301,7 +338,7 @@ function horecaRecipe(p, sub) {
     back = backRooms(p, sub === 'kroeg' ? Math.min(depth, 2.2) : depth, left ? parts : parts.slice().reverse());
   }
   const H = back || p.hall, W = H.u1 - H.u0, D = H.v1 - H.v0;
-  const endGap = back ? 1.1 : 0.6; // clear of the doorways of the back rooms
+  const endGap = back ? 1.25 : 0.6; // clear of the doorways of the back rooms (19-12: their clear zone of 1.2 m)
   const bl = Math.min(D - 2.6 - endGap, Math.max(2.4, D * 0.55)), b0 = H.v1 - endGap - bl;
   const bu = left ? H.u0 + 1.55 : H.u1 - 1.55;
   const bar = p.add('bar', bu, b0 + bl / 2, bl, 0.7, left ? FACE.E : FACE.W, { h: 1.1, color: dark ? 0x4a3322 : 0x8a6440 }, H);
@@ -753,8 +790,8 @@ function corridorWing(p, o = {}) {
   const sides = [];
   for (const side of [-1, 1]) {
     const stairHere = st && ((st.side === 'left') === (side < 0));
-    const vEnd = stairHere ? Math.min(H.v1, st.vBot - 1.0) : H.v1; // the stairwell is open to the corridor end
-    const n = Math.min(o.maxPerSide || 4, Math.floor((vEnd - vStart) / roomD));
+    const vEnd = stairHere ? Math.min(H.v1, st.vBot - 1.3) : H.v1; // the stairwell is open to the corridor end (19-12: a landing of 1.2 m)
+    const n = Math.min(o.maxPerSide || 4, Math.floor((vEnd - vStart) / roomD + (stairHere ? 0.08 : 0))); // (by the stairwell a room may be a few percent short of roomD)
     if (n >= 1) sides.push({ side, vEnd, n });
   }
   if (sides.reduce((s, x) => s + x.n, 0) < 2) return null;
@@ -1350,7 +1387,7 @@ export function validateLayout(L, startAt = null) {
   return bad;
 }
 
-const ESSENTIAL = new Set(['counter', 'bar', 'altar', 'carlift']);
+export const ESSENTIAL = new Set(['counter', 'bar', 'altar', 'carlift']);
 
 // What cannot be reached: people and spots of use on the free floor, and the rooms. { kind, i, u, v }
 function unreachable(L, startAt = null) {
@@ -1406,8 +1443,9 @@ export function* generateLayoutSteps(spec) {
     if (!first) yield 'indeling';
     first = false;
     const st = spec.stairs || null;
-    const reserved = st ? [{ u0: -spec.door.w / 2 - 0.5, u1: spec.door.w / 2 + 0.5, v0: spec.hall.v0 - 0.5, v1: spec.hall.v0 + DOOR_CLEAR_D }, { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - 1.0, v1: st.vTop }] : null;
+    const reserved = st ? [frontReserve(spec.hall, spec.door), { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - DOOR_ZONE_D, v1: st.vTop }] : null;
     const p = new Plan(spec.hall, spec.door, mulberry32((spec.seed >>> 0) ^ 0x9e3779b9), spec.height, density, reserved);
+    p.windows = facadeWindows(spec.hall, spec.door, spec.windows, spec.doorC); // 19-12: nothing above the sill in front of a window
     p.stairs = st;
     p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
     p.look = spec.look || null;
@@ -1436,6 +1474,8 @@ export function* generateLayoutSteps(spec) {
     yield 'recept';
     yield* repairLayoutSteps(L);
     yield 'herstel';
+    yield* clearLayoutSteps(L, { windows: p.windows }); // 19-12: the zones of doors, windows and landings free, a standing spot at every counter
+    yield 'vrij';
     const bads = validateLayout(L);
     if (!bads.length) return L;
     generateLayout.lastBad = bads; // for the tests: why the last attempt failed

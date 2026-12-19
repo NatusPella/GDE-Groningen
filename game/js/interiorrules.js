@@ -127,14 +127,14 @@ function* planKind(b, ks, opts) {
   if (opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
-      layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan, profile });
+      layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan, profile, windows: en.windows || [], doorC: en.c });
       yield 'etage';
       height2 = Math.max(2.3, Math.min(floorH - 0.15, (en.depth || floorH * 2) - floorH - 0.15));
       upper = layout ? yield* generateUpperSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height2, look }, layout, stairs) : null;
       if (!upper) { stairs = null; layout = null; }
     }
   }
-  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan, profile });
+  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan, profile, windows: en.windows || [], doorC: en.c });
   if (!layout) return { ok: false, why: 'layout', kind: ks.kind, sub: ks.sub, hall, door, height: ceiling };
   layout.upper = upper;
   return {

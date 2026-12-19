@@ -105,11 +105,18 @@ function furnishRoom(p, r, look, isFront) {
     if (o && o.run) {
       const n = Math.min(o.run, Math.floor((b - a - 0.3) / (w + 0.04)));
       const start = a + 0.15 + (b - a - 0.3 - n * (w + 0.04)) * at;
-      for (let k = 0; k < n; k++) p.onWall(r, side, type, start + w / 2 + k * (w + 0.04), w, d, props);
+      let placed = 0;
+      for (let k = 0; k < n; k++) if (p.onWall(r, side, type, start + w / 2 + k * (w + 0.04), w, d, props)) placed++;
+      // 19-12: a run that does not fit where it should (the clear zone of a door, a piece placed earlier) slides along the wall in half units
+      for (let x = a + 0.05 + w / 2; placed < n && x <= b - 0.05 - w / 2 + 1e-6; x += (w + 0.04) / 2) if (p.onWall(r, side, type, x, w, d, props)) placed++;
       continue;
     }
-    const along = Math.max(a + w / 2 + 0.05, Math.min(b - w / 2 - 0.05, a + (b - a) * at));
-    const it = p.onWall(r, side, type, along, w, d, props);
+    // (19-12: where the clear zone of a door takes its place, the piece tries the other end of the wall and its middle)
+    let it = null;
+    for (const t of [at, 0.15, 0.85, 0.5]) {
+      it = p.onWall(r, side, type, Math.max(a + w / 2 + 0.05, Math.min(b - w / 2 - 0.05, a + (b - a) * t)), w, d, props);
+      if (it) break;
+    }
     if (it && o && o.chair) {
       const [du, dv] = [[0, -1], [1, 0], [0, 1], [-1, 0]][it.face & 3];
       p.add('chair', it.u + du * (d / 2 + 0.35), it.v + dv * (d / 2 + 0.35), 0.42, 0.42, (it.face + 2) & 3, { h: 0.9 }, r);
