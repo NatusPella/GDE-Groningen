@@ -342,13 +342,13 @@ The wording, the players list (hold Tab), passive mode, Meedoen?, host handover 
 
 ## The design system: summer screen print (decided 20 November, ADR 0040)
 
-> **Status.** This chapter is the target and the vocabulary. The owner chose it in three question rounds on 20 November; the work is the epic of ADR 0040 (#991 and on; [ADR 0040](.specs-fire/standards/adr/0040-zomerse-zeefdruk-als-designsysteem.md)). The tokens and components exist (`ds-tokens.css`, `ds-components.css`, `ds-galerij.html`); screens move over one by one, and what still uses glass or the older paper components is listed in [docs/DESIGN-SCHULD.md](docs/DESIGN-SCHULD.md). Until a screen has moved, the chapters on glass chrome, menus and components below describe what its code does. When one of them disagrees with this chapter about the *target*, this chapter wins. The hex values are provisional until the owner has approved the HUD in the game.
+> **Status.** This chapter is the target and the vocabulary. The owner chose it in three question rounds on 20 November; the work is the epic of ADR 0040 (#991 and on; [ADR 0040](.specs-fire/standards/adr/0040-zomerse-zeefdruk-als-designsysteem.md)). The tokens and components exist (`ds-tokens.css`, `ds-components.css`, `ds-galerij.html`); screens move over one by one, and what still uses glass or the older paper components is listed in [docs/DESIGN-SCHULD.md](docs/DESIGN-SCHULD.md). Until a screen has moved, the chapters on glass chrome, menus and components below describe what its code does. When one of them disagrees with this chapter about the *target*, this chapter wins. The hex values are fixed (HUD trial judged on the tokens and the tests, 19 December; the owner trusts the coordinator's analysis).
 
 **One material everywhere: a summer screen print.** HUD, menus, phone, map, load screens and big moments all read as one hand-pulled poster: cream paper, hard ink, a hard offset shadow instead of a glow, misregistration as the signature, a halftone for empty or unavailable. Dark glass and the paper receipt are retired as surfaces as screens move over; the mechanism (`ds-tokens.css`, `ds-components.css`, `ds-galerij.html`) carries the screen-print values.
 
 ### Inks (the whole palette)
 
-| Ink | Provisional hex | Role | Never |
+| Ink | Hex | Role | Never |
 |---|---|---|---|
 | `papier` | `#f3ead3` | every surface, also behind HUD numbers as a plate | flat white |
 | `inkt` | `#1d1b17` | text, outlines, hard shadows | pure black |

@@ -537,7 +537,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | drift.js | 96 | Drift scoring with combos. |
 | driftzone.js | 319 | Drift zones: three big roundabouts where drifting counts. |
 | drunk.js | 170 | Tipsy after the kroegentocht: world.drunk (0..1) rises at each pub and wears off a couple of minutes later (a respawn sobers you up at once). |
-| ds-galerij.js | 98 | Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. |
+| ds-galerij.js | 75 | Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. |
 | dsbutton.js | 47 | Toets in de knop (DS3, 21-11): een knop met een toets of controllerknop toont die als keycap-glyph BINNEN de knop, nooit als losse hint ernaast. |
 | dsmicro.js | 151 | Microanimaties (DS3): de pure helpers achter game/js/ds-micro.css (DESIGN_SYSTEM.md, "Microanimaties (DS3)"). |
 | dsscroll.js | 113 | DS3 scrollaanwijzing: zet .ds-scroll en data-boven/data-onder op elk scrollgebied, zodat ds-scroll.css de rand laat vervagen waar nog inhoud is. |
@@ -660,7 +660,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | forsalemap.js | 94 | De kaartlaag "Te koop" (epic #1095, #1098; ontwerp docs/BEZIT-21-11.md 7): welke percelen er in beeld staan, met stand, prijsstap en vorm. |
 | fotodoel.js | 59 | #1678 en #1685 (vervolg van #1640 en #1626): wat een foto vertelt. |
 | fotomodus.js | 255 | Fotomodus (#199): de regels achter pauzeren, vrije camera, scherptediepte, tijd van de dag, weer, filters en de lokale galerij. |
-| fotomodusui.js | 541 | Fotomodus (#199), de laag boven fotomodus.js: pauze, HUD weg, vrije camera (world.cameraOverride), filter, tijd en weer, de foto als bestand op de eigen schi... |
+| fotomodusui.js | 542 | Fotomodus (#199), de laag boven fotomodus.js: pauze, HUD weg, vrije camera (world.cameraOverride), filter, tijd en weer, de foto als bestand op de eigen schi... |
 | fouttoast.js | 70 | De foutmelding van het beeld (showFrameError), als zeefdrukkaart. |
 | framebudget.js | 263 | Framebudget per deelsysteem (ADR 0075): een ms-budget per systeem, een goedkoop meetpunt, een telling van overschrijdingen en werk dat zichzelf over frames s... |
 | framecap.js | 62 | Zuinige modus (#96): begrenst het aantal beelden per seconde, zodat een telefoon of laptop op batterij minder warm wordt. |

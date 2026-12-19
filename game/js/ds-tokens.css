@@ -235,7 +235,7 @@
 html.reduce-motion { --ds-m-snel: 0ms; --ds-m: 0ms; --ds-m-max: 0ms; --ds-m-kort: 0ms; --ds-m-midden: 0ms; --ds-m-lang: 0ms; --ds-m-staffel: 0ms; --ds-moment-stap: 0ms; --ds-moment-duur: 0ms; --ds-moment-max: 0ms; --ds-moment-leven: 0ms; --ds-laad-stempel: 0ms; --ds-laad-staffel: 0ms; --ds-laad-wissel: 0ms; }
 
 /* ===== Zomerse zeefdruk (ADR 0040, issue 991). Additief: de oudere rollen blijven werken tot
-   elk scherm is omgebouwd. De waarden zijn voorlopig tot de HUD-proef (issue 993) is gekeurd. ===== */
+   elk scherm is omgebouwd. De waarden zijn vast: de HUD-proef (issue 993) is op 19-12 beoordeeld aan de hand van de contrasttabel en de tests. ===== */
 :root {
   /* Vijf inkten; gevaarrood en --mk-* komen uit ADR 0010. */
   --ds-c-ink-papier: #f3ead3;
