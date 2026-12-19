@@ -220,6 +220,39 @@ if (list) {
   report.lijst = { kB: +(bytes / 1024).toFixed(1), panden: list.rows.length };
 }
 
+// --- 3b. dubbele dekking: geen lijstpand dat een hero-tak al tekent (scripts/world/top5000_heroes.json, uit de documenten van de
+// takken hero-stad2, hero-steden, landmarks3, hero-provincie, hero-erfgoed en stations), en de bron voor het gebouwregister --------
+const HJ = path.join(ROOT, 'scripts', 'world', 'top5000_heroes.json');
+const heroes = fs.existsSync(HJ) ? JSON.parse(fs.readFileSync(HJ, 'utf8')) : null;
+ok(!!heroes && heroes.bronnen.length === 6, `hero-lijsten van alle zes takken (${heroes ? heroes.bronnen.map((q) => q.tak).join(', ') : 'geen'}${heroes && heroes.ontbreekt.length ? '; ontbreekt ' + heroes.ontbreekt.join(', ') : ''})`);
+const HK = await import('./world/top5000_heroes.mjs');
+{
+  const md = '| Gebouw | OSM-way | m2 |\n|---|---|---|\n| Pand | 268957113 | 1993 |\n\nzie way/47468749 en OSM 269709175, BAG 0014100010921060\n| Station | x, y (kaart) | Status |\n|---|---|---|\n| Stad | -43, 1007 | gebouwd |\n| Dorp | 5, 6 | geen pand |\n';
+  const k = HK.sleutelsUit(md, 'station');
+  ok(k.osm.join() === '47468749,268957113,269709175' && k.bag.join() === '0014100010921060' && k.plek.length === 1 && k.plek[0].x === -43, 'hero-sleutels uit een document (OSM-kolom, way/, OSM n, BAG, gebouwde stations)', JSON.stringify(k));
+}
+const heroKeySet = new Set(), heroPlek = [];
+if (heroes) for (const q of heroes.bronnen) { for (const x of q.bag) heroKeySet.add('bag:' + x); for (const x of q.osm) heroKeySet.add('osm:' + Number(x)); heroPlek.push(...q.plek); }
+const heroSterker = (keys) => keys.some((k) => heroKeySet.has(k));
+if (list && heroes) {
+  const c = Object.fromEntries(list.cols.map((k, i) => [k, i]));
+  const dubbel = list.rows.filter((r) => heroKeySet.has(T.top5000Sleutel(r[c.id])));
+  ok(dubbel.length === 0, `geen lijstpand met de sleutel van een hero (${heroKeySet.size} sleutels): ${dubbel.length}`, dubbel.slice(0, 5).map((r) => r[c.id]).join(','));
+  const R = heroes.stationStraal;
+  const bijStation = list.rows.filter((r) => heroPlek.some((p) => { const d = Math.hypot(p.x - r[c.x], p.y - r[c.y]); return d < R.alles || (list.types[r[c.t]] === 'ov' && d < R.ov); }));
+  ok(bijStation.length === 0, `geen lijstpand op een hero-station (${heroPlek.length} stations): ${bijStation.length}`);
+  // de bron zoals gebouwregister.js (ADR 0090) hem leest: soort, id, een leesbare sleutel, plek, LOD-soort
+  T.setTop5000(list);
+  const bronnen = list.rows.map((r) => T.top5000Bron({ id: r[c.id], x: r[c.x], y: r[c.y], type: list.types[r[c.t]], v: r[c.v] }));
+  ok(bronnen.every((b) => b.soort === 'top5000' && /^(bag:\d{16}|osm:\d+)$/.test(b.sleutel) && b.lod === 'building5000' && Number.isFinite(b.plek.x)), 'elke lijstregel geeft een registerbron (soort top5000, BAG- of OSM-sleutel)');
+  ok(new Set(bronnen.map((b) => b.id)).size === bronnen.length && new Set(bronnen.map((b) => b.sleutel)).size === bronnen.length, 'registerbronnen: unieke ids en sleutels');
+  // de pure keuze: dezelfde invoer, hetzelfde antwoord; een sterkere bron op dezelfde sleutel wint
+  const r0 = list.rows[0], e0 = T.kiesTop5000({}, r0[c.x], r0[c.y]);
+  ok(!!e0 && e0.id === r0[c.id] && T.kiesTop5000({}, r0[c.x], r0[c.y]) === e0, 'kiesTop5000: het lijstpand op zijn plek, deterministisch');
+  ok(T.kiesTop5000({}, r0[c.x], r0[c.y], (keys) => keys.includes(T.top5000Sleutel(r0[c.id]))) === null, 'kiesTop5000: een sterkere bron met dezelfde sleutel wint');
+  report.dubbeleDekking = { heroSleutels: heroKeySet.size, stations: heroPlek.length, perTak: heroes.bronnen.map((q) => ({ tak: q.tak, bag: q.bag.length, osm: q.osm.length, plekken: q.plek.length })), dubbel: dubbel.length, bijStation: bijStation.length };
+}
+
 // --- 4. echte panden uit een gebouwde wereld ---------------------------------------------------------------------------------------------
 const WORLD = arg('world', process.env.GAME_WORLD || path.resolve(ROOT, '..', '..', '..', 'game', 'world'));
 const { heeftTegels, leesTegelRijen } = await import('./lib/tegelrijen.mjs');
@@ -237,6 +270,25 @@ if (list && heeftTegels(WORLD)) {
     if (e && !seen.has(e.id)) { seen.add(e.id); matched.push({ b, e }); }
   }
   report.wereld = { tegelpanden: buildings.length, gevonden: matched.length };
+  // dubbele dekking via de tegels: een hero op OSM-id kan in de lijst op BAG-id staan (en andersom); geen tegelpand met een hero-sleutel
+  // mag de tier krijgen
+  if (heroes) {
+    let heroPanden = 0;
+    const fout = [];
+    for (const b of buildings) {
+      const keys = [];
+      if (b.bag) keys.push('bag:' + String(b.bag).replace(/\D/g, '').padStart(16, '0'));
+      if (b.osm) keys.push('osm:' + Number(b.osm));
+      if (!heroSterker(keys)) continue;
+      heroPanden++;
+      if (!b.pts || b.pts.length < 3) continue;
+      const bb = b.bounds || boundsOf(b.pts);
+      const t = T.top5000For({ pts: b.pts, bag: b.bag, osm: b.osm }, (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2);
+      if (t) fout.push(b.bag || b.osm);
+    }
+    ok(fout.length === 0, `geen hero-pand uit de tegels met de tier (${heroPanden} hero-panden gevonden): ${fout.length}`, fout.slice(0, 5).join(','));
+    if (report.dubbeleDekking) Object.assign(report.dubbeleDekking, { heroPandenInTegels: heroPanden, metTier: fout.length });
+  }
   console.log(`wereld ${WORLD}: ${buildings.length} panden, ${matched.length} van de 5000 gevonden op hun plek`);
   ok(matched.length >= 4000, `>= 4000 van de lijst gevonden in de tegels (${matched.length})`);
   // steekproef: per type de eerste N (op lijstvolgorde: hoogste score eerst)

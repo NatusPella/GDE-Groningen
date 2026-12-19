@@ -40,10 +40,38 @@ hero in de wereld; die vallen hier af, dus die typen zijn klein.
 Minimum per gemeente: max(120, 0,6 x het aandeel van de gemeente in de kandidaten); daarna de beste score. Een pand zonder gemeente doet
 niet mee. Een BAG-pand dat in OSM twee keer staat (een way en een relation) telt een keer.
 
-Uitgesloten (run van 19-12): hero 23 (het midden van het pand in de gedraaide voetafdruk van een hero, plus 2 m), eigen model of
-marktpand 1.142, kit 240. Kandidaten na uitsluiting: 16.461 uit 316.064 tegelpanden.
+Uitgesloten (run van 19-12, tweede ronde): de hero-lijsten van de andere v077-takken 748 (zie "Dubbele dekking"), hero 13 (het midden van
+het pand in de gedraaide voetafdruk van een hero, plus 2 m), eigen model of marktpand 758, kit 196. Kandidaten na uitsluiting: 16.151.
+Tegen de eerste ronde vielen er 286 panden af; de volgende kandidaten op score namen hun plek in.
 
-Bestand: `game/data/top5000.json.gz`, 107,8 kB (110.362 bytes). Kolommen `id, x, y, t, v, s, f, lv, jaar, goot, nok, kleur, hmax`:
+### Dubbele dekking
+
+`scripts/world/top5000_heroes.mjs` leest met `git show` (alleen lezen, niets samengevoegd) de hero-documenten van zes takken en schrijft
+de sleutels naar `scripts/world/top5000_heroes.json`: BAG-pand-id's (16 cijfers), OSM-way-id's (`way/n`, `OSM n` en elke kolom met OSM
+in de kop) en voor de stations de kaartplek van elk station waar iets gebouwd is.
+
+| tak | document | BAG | OSM | plekken |
+|---|---|---:|---:|---:|
+| v077-x-hero-stad2 | docs/LANDMARKS-HERO-STAD2.md | 0 | 252 | 0 |
+| v077-x-hero-steden | docs/LANDMARKS-HERO-STEDEN.md | 224 | 284 | 0 |
+| v077-x-landmarks3 | docs/LANDMARKS-STAD-3.md | 7 | 12 | 0 |
+| v077-x-hero-provincie | docs/LANDMARKS-HERO-PROVINCIE.md | 0 | 137 | 0 |
+| v077-x-hero-erfgoed | docs/LANDMARKS-HERO-ERFGOED.md | 234 | 236 | 0 |
+| v077-x-stations | docs/STATIONS-HERO.md | 9 | 40 | 23 |
+
+De selectie sluit een pand uit als zijn BAG-id of OSM-way in die lijst staat, als het binnen 30 m van een station ligt, of als het een
+OV-pand binnen 150 m van een station is (het stationsgebouw staat niet op de perronplek). De test (`scripts/top5000_test.mjs`, deel 3b)
+toetst dat geen lijstpand een hero-sleutel of een stationsplek heeft (0 van 1.416 sleutels en 23 stations), en dat geen van de 941
+hero-panden die hij in de tegels terugvindt de tier krijgt, ook niet als de hero op OSM-id staat en de lijst op BAG-id (of andersom).
+Daarbij kwam een kerk in Uithuizen boven: de lijst had op dat midden een oude OSM-way als kantoor. Nu doet een tegelpand met een andere
+OSM-way dan het lijstpand niet mee, net als bij een ander BAG-nummer.
+
+Klaar voor het gebouwregister (ADR 0090, `gebouwregister.js` op v077-a-gebouwregister): `top5000Bron(regel)` geeft de bron zoals hij
+zich straks registreert (soort `top5000`, sleutel `bag:` + 16 cijfers of `osm:n`, een plek van 6 m, bouwer `top5000`, LOD-soort
+`building5000`), en `kiesTop5000(pand, x, y, sterker)` is de pure keuze die `top5000For` nu al gebruikt: het lijstpand op zijn plek,
+tenzij een sterkere bron (gameplay, hero, kit) een van zijn sleutels heeft. De test geeft daar de hero-lijsten aan mee.
+
+Bestand: `game/data/top5000.json.gz`, 106,7 kB (109.272 bytes). Kolommen `id, x, y, t, v, s, f, lv, jaar, goot, nok, kleur, hmax`:
 het BAG-nummer (of een OSM-id als er geen BAG is), het midden in wereldmeters, type, variant, score, bronvlaggen (bitmasker), lagen,
 bouwjaar, goot en nok in dm, de gevelkleur-id en het hoogste punt. Geen namen, geen architect, geen bedrijfsnamen. Score 2,06 tot 39,65.
 
@@ -51,24 +79,24 @@ bouwjaar, goot en nok in dm, de gevelkleur-id en het hoogste punt. Geen namen, g
 
 | type | panden | varianten |
 |---|---:|---:|
-| villa (villa of herenhuis) | 1.123 | 5 |
-| flat | 760 | 4 |
-| winkel | 696 | 3 |
-| horeca | 663 | 3 |
-| boerderij | 439 | 3 |
-| zorg | 317 | 3 |
-| kantoor | 302 | 4 |
-| fabriek | 175 | 4 |
-| school | 167 | 4 |
-| sport | 139 | 3 |
-| cultuur | 113 | 3 |
+| villa (villa of herenhuis) | 1.102 | 5 |
+| flat | 838 | 4 |
+| horeca | 701 | 3 |
+| winkel | 673 | 3 |
+| boerderij | 426 | 3 |
+| zorg | 305 | 3 |
+| kantoor | 305 | 4 |
+| school | 165 | 4 |
+| fabriek | 157 | 4 |
+| sport | 134 | 3 |
+| cultuur | 105 | 3 |
 | dienst (brandweer, politie, post) | 48 | 3 |
-| raadhuis | 20 | 2 |
-| kerk | 9 | 4 |
-| kapel | 8 | 2 |
-| kasteel | 7 | 2 |
-| parkeergarage | 7 | 2 |
-| ov | 5 | 2 |
+| raadhuis | 18 | 2 |
+| kerk | 7 | 4 |
+| kapel | 4 | 2 |
+| kasteel | 4 | 2 |
+| parkeergarage | 4 | 2 |
+| ov | 2 | 2 |
 | molen | 2 | 2 |
 
 ### Verdeling per gemeente
@@ -76,19 +104,19 @@ bouwjaar, goot en nok in dm, de gevelkleur-id en het hoogste punt. Geen namen, g
 | gemeente | panden | minimum |
 |---|---:|---:|
 | Groningen | 2.329 | 754 |
-| Het Hogeland | 643 | 319 |
+| Het Hogeland | 642 | 319 |
 | Westerkwartier | 396 | 396 |
-| Eemsdelta | 373 | 294 |
+| Eemsdelta | 370 | 294 |
 | Midden-Groningen | 371 | 371 |
-| Oldambt | 255 | 253 |
+| Oldambt | 261 | 253 |
 | Stadskanaal | 194 | 194 |
 | Westerwolde | 187 | 187 |
 | Veendam | 144 | 144 |
-| Pekela | 108 | 120 |
+| Pekela | 106 | 120 |
 
-Pekela heeft minder kandidaten dan het minimum. Bronvlaggen: rijksmonument 1.866, erfgoed 492, historisch 169, Wikidata 271,
-Wikipedia 96, naam 2.255, gemeten gevelkleur 442, centrum 2.880, plein 52, kruispunt 901, water 1.472, skyline 2.350, vorm 3.362,
-3D BAG-dak 4.941.
+Pekela heeft minder kandidaten dan het minimum. Bronvlaggen: rijksmonument 1.788, erfgoed 433, historisch 121, Wikidata 234,
+Wikipedia 67, naam 2.167, gemeten gevelkleur 356, centrum 2.924, plein 51, kruispunt 903, water 1.460, skyline 2.284, vorm 3.303,
+3D BAG-dak 4.946.
 
 ## Generator
 
@@ -106,9 +134,20 @@ erker, silo's, lamellen) en dakkapellen op een schuin dak (in een proef van 2.50
   straatbeeldtabel voor witte kozijnen, pleister en speklagen.
 - Materialen: alleen `detailMaterial` en `glassMaterial` (twee groepen), geen nieuw programma. De UV is nul (zie de commentaarregel in
   `top5000.js`).
-- Drie niveaus in een `THREE.LOD`: dichtbij (tot 60 m) 1.500 tot 6.000 driehoeken, afstand (60 tot 220 m) 200 tot 800, silhouet
-  (vanaf 220 m) hoogstens 100. Per kwaliteitsstand (`QUALITY`, gezet door `scene3d.js`): Hoog zo, Middel het nabije niveau tot 45 m,
-  Laag zonder nabij niveau (het afstandsniveau vanaf 0 m). Een volume dat het plafond zou overschrijden, valt weg; de volgorde is de prioriteit.
+- Twee lagen, geen LOD per pand (19-12, na de meting van de dichtste straat: +0,31 miljoen driehoeken en +257 tekenaanroepen met een
+  `THREE.LOD` per pand):
+  - de basis: kroning, risaliet en schoorstenen, als gewone kindmesh van het pand. De gebouwbatcher (`staticbatch3d.js`) voegt hem per
+    cel van 48 m samen met de rest van het pand en de multidraw-pool (`multidraw3d.js`) tekent hem in dezelfde aanroep: geen extra
+    tekenaanroep. Plafond per stand (Hoog 220, Middel 140, Laag 64 driehoeken voor een pand van 14 x 14 m), naar de wortel van het
+    oppervlak kleiner of groter (0,5 tot 1,6 keer).
+  - het nabije detail: gevelvlak, kroon, plint, entree, dakkapellen, lisenen, banden, omlijsting, speklagen, hoeken en pijpen (1.500 tot
+    6.000 driehoeken samen met de basis), alleen voor de dichtstbijzijnde panden: Hoog 10 tot 60 m en samen hoogstens 34.000 driehoeken,
+    Middel 5 tot 45 m en 16.000, Laag geen. Bij belasting minder (`gfxprofile.js` cpuLevel 1, 2, 3: 70, 50, 30 procent; een renderschaal
+    onder 0,85: nog eens 60 procent). `top5000near.js` kiest ze in `onBeforeRender` (eens per beeld, opnieuw na 4 m of 30 beelden),
+    bouwt hooguit twee per beeld lui, bewaart er hooguit 48, en voegt ze samen tot een mesh met twee groepen: twee tekenaanroepen.
+  - de gevel zelf wordt niet zwaarder dan het profiel: bij een hogere gemeten wand (meer lagen) wordt de travee breder, zodat het aantal
+    ramen per gevel gelijk blijft; op Laag houdt het pand het aantal lagen van het profiel.
+  Een volume dat het plafond zou overschrijden, valt weg; de volgorde is de prioriteit.
 - `?perfoff=top5000` zet de tier uit (ook `window.__perfOffDyn`). Geen schakelaar in Instellingen. Zonder lijst tekent alles het gewone
   profiel.
 - Samen spelen: de tier is wereldmodel, deterministisch uit de lijst en het pand-id; er gaat niets over het net en iedere speler bouwt
@@ -129,36 +168,50 @@ Bron: straatbeelden van Mapillary-bijdragers, CC BY-SA 4.0 (https://www.mapillar
 
 ## Galerij
 
-`docs/top5000-galerij.html` (485 kB, zelfstandig, geen CDN): per type tot 60 panden (760 in totaal), hoogste score eerst. Links de
+`docs/top5000-galerij.html` (448 kB, zelfstandig, geen CDN): per type tot 60 panden (747 in totaal), hoogste score eerst. Links de
 voetafdruk uit de tegels, rechts een gevelschema van de generator. Per pand Goed, Aanpassen of Weg en een tekstveld; het oordeel blijft in
 de browser (`localStorage`, sleutel `top5000-galerij-feedback`) en **Kopieer mijn feedback** zet alles als tabel op het klembord. Opnieuw
 maken: `node scripts/world/top5000_galerij.mjs --world=<map met tegels>`.
 
 ## Prestaties (node, 19-12)
 
-Gemeten met `node scripts/top5000_test.mjs --n=30` op de gebouwde wereld van de hoofdmap (13-12, 450.545 tegelpanden; 4.981 van de 5000
-lijstpanden gevonden op hun plek), steekproef 411 panden (de 30 best scorende per type).
+Gemeten met `node scripts/top5000_test.mjs --n=30` op de gebouwde wereld van de hoofdmap (13-12, 450.545 tegelpanden; 4.986 van de 5000
+lijstpanden gevonden op hun plek), steekproef 397 panden (de 30 best scorende per type).
 
 | meting | waarde |
 |---|---|
-| bouwtijd tier per pand (beste van twee) | gemiddeld 0,89 tot 0,96 ms over drie runs, mediaan 0,82 ms, p99 2,9 tot 3,7 ms |
-| bouwtijd tier, enkele meting (met GC-pauzes) | gemiddeld 1,45 ms, p99 11,8 ms |
-| heel pand met tier / zonder | gemiddeld 15,8 / 10,2 ms (p99 102 / 68 ms) |
-| driehoeken dichtbij, gemiddeld per type | 2.423 (fabriek) tot 5.940 (raadhuis); 368 van 411 panden >= 1.500 |
-| driehoeken afstand / silhouet | 180 tot 653 / 0 tot 48 |
-| gesloten volumes, omtrek >= 99 %, Jaccard >= 0,9 | 411, 410, 411 van 411 |
-| nok binnen 5 % van de 3D BAG | 407 van 409 |
-| gevelkleur uit de data | 67 van 67 |
-| tegelgroei | 0 bytes (de tier leest de tegels zoals ze zijn); de lijst is 107,8 kB, de straatbeeldtabel 2 kB |
-| dichte straat (binnenstad, 250 m ten oosten van de Grote Markt; alles binnen 250 m, zonder frustum) | 596 panden, 315 met tier; Hoog 1,00 miljoen driehoeken met, 0,70 miljoen zonder (+0,30 miljoen, tier 0,23 miljoen); Middel tier 0,19 miljoen; Laag tier 0,07 miljoen; +257 tekenaanroepen |
+| bouwtijd tier per pand (basis en nabij detail, beste van twee) | gemiddeld 0,60 ms, mediaan 0,53 ms, p99 1,8 ms |
+| bouwtijd tier, enkele meting (met GC-pauzes) | gemiddeld 1,14 ms |
+| heel pand met tier / zonder (de basis; het nabije detail komt later) | gemiddeld 6,5 / 9,9 ms |
+| driehoeken nabij detail, gemiddeld per type | 684 (ov) tot 5.903 (raadhuis); 342 van 397 panden >= 1.500 met de basis |
+| driehoeken basis (Hoog) | 0 tot 140 gemiddeld per type |
+| gesloten volumes, omtrek >= 99 %, Jaccard >= 0,9 | 397 van 397 |
+| nok binnen 5 % van de 3D BAG | 391 van 394 |
+| gevelkleur uit de data | 43 van 43 |
+| tegelgroei | 0 bytes (de tier leest de tegels zoals ze zijn); de lijst is 106,7 kB, de straatbeeldtabel 2 kB |
 
-De bouwtijd per pand haalt het doel van 1 ms gemiddeld; een groot pand (veel ramen, kozijnen en hoeken) zit op 2 tot 3 ms. De dichte
-straat is een bovengrens: de LOD tekent dichtbij alleen tot 60 m en de camera ziet niet alles. Wat er in een echte straat bij 30 fps
-gebeurt, moet in Electron gemeten worden (tekenaanroepen per lijstpand: een extra mesh met twee groepen).
+### De dichtste straat
+
+Dezelfde meting als eerst: het venster van 250 m met de meeste lijstpanden (binnenstad, rond (375, 125)), alles binnen 250 m gebouwd,
+zonder frustum, met de camera in het midden voor de keuze van de nabije panden; 596 panden, 321 met tier. Tekenaanroepen zoals de
+gebouwbatcher ze maakt: per cel van 48 m en materiaal (zonder multidraw-pool), of per materiaal (met de pool); het gebouwdetailpakket
+(een LOD per pand binnen zijn straal) en het nabije detail van de top 5000 tellen los. Vergeleken met hetzelfde zonder tier, per stand.
+
+| | driehoeken erbij | waarvan tier | tekenaanroepen erbij (cel / pool) |
+|---|---:|---:|---:|
+| eerst (LOD per pand, Hoog) | +305.805 | 236.900 | +257 (een mesh per pand) |
+| Hoog | +25.927 | 47.264 (basis 13.304, nabij 33.960 voor 8 panden) | -78 / -54 |
+| Middel | +37.805 | 29.052 (basis 13.260, nabij 15.792 voor 5 panden) | -58 / -34 |
+| Laag | +2.367 | 11.512 (alleen de basis) | -23 / +1 |
+| Hoog bij belasting (cpuLevel 2, renderschaal 0,8) | +1.087 | 22.424 (3 nabije panden) | -78 / -54 |
+
+Doel van de coördinator: hooguit +0,10 / +0,06 / +0,02 miljoen driehoeken en +30 tekenaanroepen; de test toetst dat. Dat er minder
+tekenaanroepen zijn dan zonder tier, komt doordat een lijstpand het gebouwdetailpakket (een eigen LOD-mesh) niet meer krijgt. Op Middel
+is de winst kleiner dan op Hoog omdat het gebouwdetailpakket daar al lichter is.
 
 ## Niet gezien
 
 Alles hierboven is gemeten in node; niets is in Electron of in beeld bekeken (behalve de galerij, als schema). In Electron beoordelen:
-of de tier de gevels herkenbaar beter maakt, of er z-fighting is met de gevelgenerator (kozijnen, banden op ramen), de overgangen tussen
-de drie niveaus (bij 60 en 220 m, met 10 procent hysterese), de fps in de binnenstad met en zonder `?perfoff=top5000`, en of de witte kozijnen
+of de tier de gevels herkenbaar beter maakt, of er z-fighting is met de gevelgenerator (kozijnen, banden op ramen), het opduiken van het nabije
+detail als de camera beweegt (een pand krijgt zijn detail in een keer, zonder overgang), de fps in de binnenstad met en zonder `?perfoff=top5000`, en of de witte kozijnen
 en pleistergevels passen bij de buren. Interieurs komen later.

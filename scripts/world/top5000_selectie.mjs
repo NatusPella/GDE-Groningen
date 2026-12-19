@@ -186,7 +186,14 @@ for (const it of kitItems) {
   const o = it.o ? Array.from({ length: it.o.length / 2 }, (_, i) => [it.o[2 * i], it.o[2 * i + 1]]) : null;
   kitG.add(it.x, it.y, { x: it.x, y: it.y, o, k: it.k });
 }
-function excludedBy(b, type, hm) {
+// de hero-lijsten van de andere v077-takken (scripts/world/top5000_heroes.mjs): BAG- en OSM-sleutels, en de stations als plek
+const HEROES = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'world', 'top5000_heroes.json'), 'utf8'));
+const HERO_BAG = new Set(HEROES.bronnen.flatMap((q) => q.bag.map(Number)));
+const HERO_OSM = new Set(HEROES.bronnen.flatMap((q) => q.osm.map((o) => 'w' + Number(o))));
+const HERO_PLEK = HEROES.bronnen.flatMap((q) => q.plek);
+function excludedBy(b, type, hm, bid) {
+  if ((bid && HERO_BAG.has(bid)) || HERO_OSM.has(b.id)) return 'heroTak';
+  for (const p of HERO_PLEK) { const d = Math.hypot(p.x - b.cx, p.y - b.cy); if (d < HEROES.stationStraal.alles || (type === 'ov' && d < HEROES.stationStraal.ov)) return 'heroTak'; }
   const name = b.t.name || '';
   const fake = { type: b.t.building === 'yes' && b.t.amenity === 'place_of_worship' ? 'yes' : b.t.building, name, pts: b.P, hm, h: Math.max(1, Math.round(hm / 3)) };
   if (HERO_NAMES.has(name) || isHeroBuilding(fake)) return 'hero';
@@ -246,7 +253,7 @@ const yearOf = (s) => { const m = /(\d{4})/.exec(String(s || '')); return m ? Nu
 const bagId = (s) => (/^\d{16}$/.test(String(s || '')) ? Number(s) : null);
 
 const cands = [];
-const excluded = { hero: 0, model: 0, kit: 0 };
+const excluded = { hero: 0, heroTak: 0, model: 0, kit: 0 };
 const exclList = [];
 for (const b of blds.values()) {
   const t = b.t;
@@ -288,7 +295,7 @@ for (const b of blds.values()) {
   if (D && D.rs) flags |= FLAGS.dak3dbag;
   // gewone woonhuizen en loodsen zonder kenmerk zijn niet herkenbaar
   if ((type === 'villa' || type === 'fabriek' || type === 'boerderij' || type === 'winkel') && !(flags & (FLAGS.rijksmonument | FLAGS.erfgoed | FLAGS.wikidata | FLAGS.historisch | FLAGS.gevelkleur)) && s < 9) continue;
-  const why = excludedBy(b, type, hm);
+  const why = excludedBy(b, type, hm, bid);
   if (why) { excluded[why]++; if (s >= 10) exclList.push({ id: b.id, why, type, s: +s.toFixed(1) }); continue; }
   const gem = gemeenteOf(b.cx, b.cy);
   if (!gem) continue; // buiten de provincie (een pand over de grens in de tegel)

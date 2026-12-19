@@ -121,12 +121,42 @@ export async function loadTop5000(base) {
 // Wat de gewone generator van het lijstpand overneemt (models3d_buildings.js): de variant, het gevelritme, de laagindeling,
 // de wandhoogte uit de gemeten goot of nok, een gevelkleur uit de typologie als de data niets weet, en de dakvorm als de 3D BAG
 // er geen heeft. Eens per pand, niet-opsombaar op b bewaard.
+// --- het gebouwregister (ADR 0090) ----------------------------------------------------------------------------------------------
+// Zo meldt een lijstpand zich straks in gebouwregister.js: soort 'top5000' (voorrang gameplay > hero > kit > top5000 > profiel), sleutel
+// het BAG-pand-id (anders de OSM-way), een kleine plek als terugval, de bouwer en de LOD-soort. Puur: alleen uit de lijstregel.
+export function top5000Sleutel(id) {
+  if (typeof id === 'number' && id > 0) return 'bag:' + String(id).padStart(16, '0');
+  const m = /^w(\d+)$/.exec(String(id));
+  return m ? 'osm:' + Number(m[1]) : null;
+}
+export function top5000Bron(e) {
+  return { soort: 'top5000', id: 'top5000:' + e.id, sleutel: top5000Sleutel(e.id), plek: { x: e.x, y: e.y, r: 6 }, builder: 'top5000', lod: 'building5000',
+    tags: [e.type, VARIANTS[e.type][e.v].key] };
+}
+// De keuze voor een pand, zonder register (tot gebouwregister.js er is): het lijstpand op zijn plek, tenzij een sterkere bron het pand
+// heeft. sterker(sleutels) geeft true als een gameplay-, hero- of kitbron een van zijn sleutels heeft (de test geeft de hero-lijsten
+// van de andere takken mee). Puur: dezelfde lijst, hetzelfde pand en dezelfde sterkere bronnen geven altijd hetzelfde antwoord.
+export function kiesTop5000(b, cx, cy, sterker = null) {
+  const e = top5000At(cx, cy);
+  if (!e) return null;
+  if (b.bag && typeof e.id === 'number' && Number(b.bag) !== e.id) return null;
+  // net zo voor een lijstpand op zijn OSM-way: een tegelpand met een andere way is een ander pand (de kerk van Uithuizen kreeg zo het
+  // midden van een oude way als kantoor)
+  if (b.osm && typeof e.id === 'string' && e.id[0] === 'w' && e.id !== 'w' + Number(b.osm)) return null;
+  if (sterker) {
+    const keys = [top5000Sleutel(e.id)];
+    if (b.bag) keys.push('bag:' + String(b.bag).replace(/\D/g, '').padStart(16, '0'));
+    if (b.osm) keys.push('osm:' + Number(b.osm));
+    if (sterker(keys.filter(Boolean), e)) return null;
+  }
+  return e;
+}
+
 export function top5000For(b, cx, cy) {
   if (!top5000On()) return null;
   if (b._top5000 !== undefined) return b._top5000;
-  let e = top5000At(cx, cy);
-  // een tegelpand met een ander BAG-nummer is een buurpand (een ander pand met bijna hetzelfde midden)
-  if (e && b.bag && typeof e.id === 'number' && Number(b.bag) !== e.id) e = null;
+  // een tegelpand met een ander BAG-nummer is een buurpand (een ander pand met bijna hetzelfde midden): kiesTop5000
+  const e = kiesTop5000(b, cx, cy);
   let out = null;
   if (e) {
     const spec = VARIANTS[e.type][e.v];
