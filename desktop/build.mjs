@@ -219,7 +219,7 @@ function packWorld() {
 // #1168): a BLOB 'gk1' and a field `srf` on the road rows of the staged tiles. Development data only: without the caches
 // (scripts/world/aerialphoto.mjs --fetch, scripts/world/bgt_fetch.mjs --fetch) the tiles stay as they are and the game keeps its own
 // ground and paving. GDE_GROUNDCOLOR=0 skips it; only the streamed province tiles by default (the pinned city tiles load at start,
-// web too), GDE_GROUNDCOLOR_CITY=1 adds them.
+// web too), GDE_GROUNDCOLOR_CITY=1 adds them; their BGT paving and fences (~50 kB in all) come by default, GDE_BGT_CITY=0 leaves them out.
 function bakeGroundColor(worldDir, root) {
   const dir = process.env.GDE_AERIAL_DIR || path.join(root, 'data', 'cache', 'luchtfoto');
   const bgt = process.env.GDE_BGT_DIR || path.join(root, 'data', 'cache', 'bgt');
@@ -228,7 +228,7 @@ function bakeGroundColor(worldDir, root) {
     console.log('ground colour: skipped (no aerial photo or BGT cache; scripts/world/aerialphoto.mjs --fetch --province)');
     return;
   }
-  const r = spawnSync(process.execPath, [script, '--world=' + worldDir, '--quiet', ...(process.env.GDE_GROUNDCOLOR_CITY === '1' ? ['--city'] : [])], { stdio: 'inherit', cwd: root });
+  const r = spawnSync(process.execPath, [script, '--world=' + worldDir, '--quiet', ...(process.env.GDE_GROUNDCOLOR_CITY === '1' ? ['--city'] : []), ...(process.env.GDE_BGT_CITY === '0' ? ['--no-city-bgt'] : [])], { stdio: 'inherit', cwd: root });
   if (r.status !== 0) throw new Error('baking the ground colour failed (set GDE_GROUNDCOLOR=0 to stage without it)');
 }
 

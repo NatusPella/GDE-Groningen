@@ -1,6 +1,6 @@
 // Audit: grond en kaartdetail uit echte data (#1168), deterministisch op een gebouwde wereld, zonder beeld:
 //   node scripts/world/grond_realisme_audit.mjs [--world=<map>] [--base=<wereld zonder de bak>] [--sample=20]
-//        [--ahn=<data/world/ahn van een checkout>] [--osm=<data/cache/province>] [--json=<bestand>]
+//        [--ahn=<data/world/ahn van een checkout>] [--osm=<data/cache/province>] [--require-bgt=0.95] [--json=<bestand>]
 // 1. Grondkleur (BLOB gk1): elke BLOB is geldig en binnen GC_MAX_BYTES; de kleur per klasse is plausibel (grasland groen, bos
 //    donkerder dan grasland, nergens sneeuwwit buiten verharding en zand); en, op een steekproef met foto in de cache, wijkt de
 //    gemiddelde kleur per klasse na het palet hooguit COLOR_TOL af van het gemiddelde van de bron (de foto zonder palet).
@@ -11,6 +11,8 @@
 //    spel minstens DYKE_RATIO daarvan halen, bij minstens DYKE_SHARE van de dijken.
 // 4. Paden en verharding tegen de BGT (met een BGT-cache): fietspadkilometers in de tegels (OSM) tegen het fietspadoppervlak van de
 //    BGT gedeeld door 2,5 m, en welk deel van de wegen een verharding uit de BGT kreeg.
+// 5. Dekking van de BGT (bgt_bulk.mjs): welk deel van de landtegels alle lagen heeft, en hoeveel wegrijen en hekken er in de
+//    wereld uit komen; met --require-bgt=0.95 een harde grens.
 // Harde fouten: exit 1. Zonder wereld: SKIP.
 import '../node3d.mjs';
 import fs from 'node:fs';
@@ -224,6 +226,32 @@ if (ahnDir && osmDir && fs.existsSync(path.join(ahnDir, 'index.json')) && fs.exi
     console.log(`paden (${tilesBgt} tegels met BGT): fietspad ${osmCycleKm.toFixed(1)} km in de tegels tegen ${bgtCycleKm.toFixed(1)} km in de BGT (oppervlak / 2,5 m), verhouding ${ratio.toFixed(2)}; voetpad ${osmFootKm.toFixed(1)} km tegen ${(bgtFootM2 / 1e4).toFixed(1)} ha; ${srfRows} van ${roadRows} wegen (geen hoofdweg) met een verharding uit de BGT`);
     if (bgtCycleKm > 5 && (ratio < 0.5 || ratio > 2)) fail(`fietspadkilometers wijken te veel af van de BGT (verhouding ${ratio.toFixed(2)}, grens 0,5 - 2)`);
   } else console.log('paden: niet gemeten (geen BGT-cache; scripts/world/bgt_fetch.mjs --fetch --city)');
+}
+
+// ---------------------------------------------------------------- 5: dekking van de BGT over de provincie (bgt_bulk.mjs)
+{
+  const { BULK_COLLECTIONS } = await import('./bgt_bulk.mjs');
+  const { bgtPath } = await import('./bgt_fetch.mjs');
+  let land = 0, full = 0, roads = 0, fences = 0, srf = 0;
+  const missing = [];
+  for (const { key, t, z, layer } of tilesOf(W)) {
+    if (!(t.flags & 1)) continue;
+    land++;
+    if (BULK_COLLECTIONS.every((c) => fs.existsSync(bgtPath(c, key)))) full++;
+    else if (missing.length < 8) missing.push(key);
+    if (fs.existsSync(bgtPath('wegdeel', key))) roads++;
+    const blob = G.decodeBlob(new Uint8Array(zlib.inflateRawSync(z)));
+    const furn = blob.sections.find((q) => q.type === G.SECTION.FURNITURE);
+    for (const r of (furn && furn.rows) || []) if (r.bgt) fences++;
+    const rd = blob.sections.find((q) => q.type === G.SECTION.ROADS);
+    for (const r of (rd && rd.rows) || []) if (r.srf) srf++;
+    void layer;
+  }
+  const share = land ? full / land : 0;
+  report.dekking = { landtegels: land, metAlleLagen: full, aandeel: +share.toFixed(3), metWegdelen: roads, hekkenUitBgt: fences, wegrijenMetVerharding: srf };
+  console.log(`BGT-dekking: ${full} van ${land} landtegels hebben alle ${BULK_COLLECTIONS.length} lagen (${(share * 100).toFixed(0)}%), ${roads} hebben wegdelen; in de wereld ${srf} wegrijen met een verharding en ${fences} hekken uit de BGT${missing.length ? '; zonder bv. ' + missing.join(', ') : ''}`);
+  const need = opt('require-bgt', null);
+  if (need !== null && share < Number(need)) fail(`BGT-dekking ${(share * 100).toFixed(0)}% onder de geeiste ${Number(need) * 100}%`);
 }
 
 if (opt('json', null)) fs.writeFileSync(opt('json'), JSON.stringify(report, null, 1));

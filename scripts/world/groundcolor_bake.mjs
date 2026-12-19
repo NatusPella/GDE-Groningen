@@ -28,6 +28,7 @@ import { GC_NAME, GC_NONE, GC_CLASS, GC_MAX_PALETTE, encodeGroundColor } from '.
 import { aerialTile, aerialPath, AERIAL_LAYER } from './aerialphoto.mjs';
 import { bgtLookup, roadSurfaceFromBgt } from './roadsurface_bgt.mjs';
 import { bgtPath } from './bgt_fetch.mjs';
+import { pointInPolygon } from '../../game/js/polygon.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BAKE_VERSION = 2; // omhoog bij een wijziging in de afleiding: de cache rekent dan alles opnieuw
@@ -72,6 +73,49 @@ export function bgtClass(collection, f) {
   return 0;
 }
 export const BGT_LAND = ['begroeidterreindeel', 'onbegroeidterreindeel', 'ondersteunendwaterdeel', 'ondersteunendwegdeel', 'wegdeel'];
+
+// Hekken uit de BGT (laag scheiding, type 'hek') als FURNITURE-rijen { k: 'fence', pts, bgt: 1 }; streetfurniture.js zet ze neer
+// zoals een gemapt OSM-hek (niet over een rijbaan of in het water). Een hek staat in de tegel van zijn middelste punt (een vlak over
+// de rand zit in beide uittreksels), korter dan MIN_FENCE telt niet, en een hek binnen 2 m van een OSM-hek is hetzelfde hek.
+const MIN_FENCE = 4;
+export function fenceRows(features, tileKeyOf, key, osmFences = [], blocked = () => false) {
+  const out = [];
+  const near = (x, y) => osmFences.some((pts) => { for (let k = 0; k + 1 < pts.length; k++) if (segDist(x, y, pts[k], pts[k + 1]) < 2) return true; return false; });
+  for (const f of features || []) {
+    if (f.f !== 'hek' || f.g !== 'l') continue;
+    const pts = f.p[0];
+    let L = 0; for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    if (L < MIN_FENCE) continue;
+    const m = pts[pts.length >> 1];
+    if (tileKeyOf(m[0], m[1]) !== key || near(m[0], m[1])) continue;
+    // een hek dat door een huis of over het spoor loopt (de BGT tekent het tot de gevel, de tegel heeft een eigen footprint): niet
+    let bad = false;
+    for (let k = 0; k + 1 < pts.length && !bad; k++) {
+      const [ax, ay] = pts[k], [bx, by] = pts[k + 1], l = Math.hypot(bx - ax, by - ay);
+      for (let s = 0; s <= l && !bad; s += 1.5) bad = blocked(ax + ((bx - ax) * s) / (l || 1), ay + ((by - ay) * s) / (l || 1));
+    }
+    if (bad) continue;
+    out.push({ k: 'fence', pts, bgt: 1 });
+  }
+  return out;
+}
+// gebouwen (met 0,5 m marge via de omhullende eerst) en spoor (3 m) van een tegel als test op een punt
+function blockedBy(tile) {
+  const rows = (type) => { const q = tile.sections.find((z) => z.type === type); return (q && q.rows) || []; };
+  const boxes = rows(G.SECTION.BUILDINGS).filter((b) => b.pts && b.pts.length > 2).map((b) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of b.pts) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    return { pts: b.pts, b: [x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5] };
+  });
+  const rails = rows(G.SECTION.RAILS).filter((r) => r.pts && r.pts.length > 1).map((r) => r.pts);
+  return (x, y) => boxes.some((q) => x >= q.b[0] && x <= q.b[2] && y >= q.b[1] && y <= q.b[3] && pointInPolygon(x, y, q.pts))
+    || rails.some((pts) => { for (let k = 0; k + 1 < pts.length; k++) if (segDist(x, y, pts[k], pts[k + 1]) < 3) return true; return false; });
+}
+function segDist(x, y, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+}
 
 // ------------------------------------------------------------------ rasteren (puur)
 
@@ -314,6 +358,13 @@ export function rebuildBlob(bytes, { blob = null, tables = null } = {}) {
     }
     all.push({ type: s.type, version: s.version, rows: s.rows, body: bytes.subarray(s.offset, s.offset + s.length) });
   }
+  // een tabel die de tegel nog niet had (bv. FURNITURE voor de hekken uit de BGT): achteraan erbij
+  if (tables) for (const [type, rows] of tables) {
+    if (head.sections.some((s) => s.type === type) || !rows.length) continue;
+    const w = new G.Writer();
+    G.writeTable(w, rows, table, ox, oy);
+    all.push({ type, version: 1, rows: rows.length, body: w.out() });
+  }
   if (blob && blob[1]) {
     const w = new G.Writer(blob[1].length + 16);
     w.uv(table.id(name)); w.uv(blob[1].length); w.bytes(blob[1]);
@@ -346,14 +397,16 @@ export function deriveKey(tile, photoBytes, bgtBytes = null) {
 
 const inflate = (b) => new Uint8Array(zlib.inflateRawSync(b));
 
-// city: ook de gepinde stadstegels (index.json). Standaard niet: die laadt het spel bij de start (ook de webversie), en de
+// city: ook de grondkleur in de gepinde stadstegels (index.json); hun wegdek en hekken uit de BGT krijgen ze altijd. Standaard niet: die laadt het spel bij de start (ook de webversie), en de
 // eerste start mag niet groeien; de provincie streamt (de eis van de eigenaar bij 'de game mag groter worden').
-export async function bakeWorld(dir, { tiles = null, plan = false, city = false, log = () => {}, cacheDir = path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
+export async function bakeWorld(dir, { tiles = null, plan = false, city = false, cityBgt = true, log = () => {}, cacheDir = path.join(ROOT, 'data', 'cache', 'groundcolor') } = {}) {
   const { repack } = await import('./merge_overlays.mjs');
-  const out = { tiles: 0, withPhoto: 0, withBgt: 0, baked: 0, cached: 0, bytes: 0, maxBytes: 0, roads: 0, ms: 0 };
+  const out = { tiles: 0, withPhoto: 0, withBgt: 0, baked: 0, cached: 0, bytes: 0, maxBytes: 0, roads: 0, fences: 0, ms: 0 };
   const roadMemo = new Map(), lookup = bgtLookup('wegdeel');
   const t0 = Date.now();
-  for (const file of city ? ['index.json', 'index-provincie.json'] : ['index-provincie.json']) {
+  for (const file of ['index.json', 'index-provincie.json']) {
+    const pinned = file === 'index.json'; // de stadstegels: wegdek en hekken standaard wel (~0,9 kB per tegel), de grondkleur (~6 kB) alleen met city
+    if (pinned && !city && !cityBgt) continue;
     const f = path.join(dir, file);
     if (!fs.existsSync(f)) continue;
     const index = JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -369,10 +422,11 @@ export async function bakeWorld(dir, { tiles = null, plan = false, city = false,
         if (t.ov || t.in || key.startsWith('o') || (tiles && !tiles.has(key))) continue;
         out.tiles++;
         // een tegel zonder LAND (vlag 1) is zee: daar is geen grond om te kleuren (build_province.mjs)
-        const pf = aerialPath(key), hasPhoto = (t.flags & 1) !== 0 && fs.existsSync(pf), hasBgt = fs.existsSync(bgtPath('wegdeel', key));
+        const pf = aerialPath(key), hasPhoto = (!pinned || city) && (t.flags & 1) !== 0 && fs.existsSync(pf), hasBgt = fs.existsSync(bgtPath('wegdeel', key));
+        const hasFences = fs.existsSync(bgtPath('scheiding', key));
         if (hasPhoto) out.withPhoto++;
         if (hasBgt) out.withBgt++;
-        if (plan || (!hasPhoto && !hasBgt)) continue;
+        if (plan || (!hasPhoto && !hasBgt && !hasFences)) continue;
         const raw = slice(t);
         const tile = G.decodeBlob(raw);
         let body = null;
@@ -407,6 +461,20 @@ export async function bakeWorld(dir, { tiles = null, plan = false, city = false,
           }
           if (changed) tables = new Map([[G.SECTION.ROADS, roads.rows]]);
         }
+        // hekken uit de BGT (alleen in de bulkdownload); eerdere BGT-rijen eruit, zodat de stap herhaalbaar is
+        if (hasFences) {
+          const furn = tile.sections.find((q) => q.type === G.SECTION.FURNITURE);
+          const own = ((furn && furn.rows) || []).filter((r) => !r.bgt);
+          const fences = fenceRows(JSON.parse(zlib.gunzipSync(fs.readFileSync(bgtPath('scheiding', key)))).features,
+            (x, y) => G.tileKey(G.tileIndexX(x), G.tileIndexY(y)), key, own.filter((r) => r.k === 'fence' && r.pts).map((r) => r.pts),
+            blockedBy(tile));
+          const before = ((furn && furn.rows) || []).filter((r) => r.bgt).length;
+          if (fences.length || before) {
+            tables = tables || new Map();
+            tables.set(G.SECTION.FURNITURE, [...own, ...fences]);
+            out.fences += fences.length;
+          }
+        }
         if (!body && !tables) continue;
         replace.set(key, rebuildBlob(raw, { blob: body ? [GC_NAME, body] : null, tables }));
         log(`  ${key}: ${body ? body.length : 0} B grondkleur${tables ? ', wegdek' : ''}`);
@@ -427,14 +495,14 @@ async function main(argv) {
   const dir = arg('world');
   if (!dir) { console.log('gebruik: node scripts/world/groundcolor_bake.mjs --world=<map> [--plan] [--tiles=a_b,c_d] [--quiet]'); process.exit(2); }
   const r = await bakeWorld(path.resolve(dir), {
-    tiles: arg('tiles') ? new Set(arg('tiles').split(',')) : null, plan: argv.includes('--plan'), city: argv.includes('--city'),
+    tiles: arg('tiles') ? new Set(arg('tiles').split(',')) : null, plan: argv.includes('--plan'), city: argv.includes('--city'), cityBgt: !argv.includes('--no-city-bgt'),
     log: argv.includes('--verbose') ? console.log : () => {},
   });
   if (argv.includes('--plan')) {
     console.log(`grondkleur: ${r.withPhoto} van ${r.tiles} tegels hebben een luchtfoto; ~${Math.round((r.withPhoto * 0.7) / 60)} min zonder cache (~0,7 s per tegel)`);
     return;
   }
-  if (!argv.includes('--quiet') || r.withPhoto || r.withBgt) console.log(`grondkleur: ${r.baked} berekend, ${r.cached} uit de cache, ${r.withPhoto} van ${r.tiles} tegels met foto; gemiddeld ${r.withPhoto ? Math.round(r.bytes / r.withPhoto) : 0} B, max ${r.maxBytes} B per tegel (ruw); ${r.withBgt} tegels met BGT, ${r.roads} wegrijen met een verharding uit de BGT; ${(r.ms / 1000).toFixed(0)} s`);
+  if (!argv.includes('--quiet') || r.withPhoto || r.withBgt) console.log(`grondkleur: ${r.baked} berekend, ${r.cached} uit de cache, ${r.withPhoto} van ${r.tiles} tegels met foto; gemiddeld ${r.withPhoto ? Math.round(r.bytes / r.withPhoto) : 0} B, max ${r.maxBytes} B per tegel (ruw); ${r.withBgt} tegels met BGT, ${r.roads} wegrijen met een verharding uit de BGT, ${r.fences} hekken; ${(r.ms / 1000).toFixed(0)} s`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main(process.argv.slice(2));

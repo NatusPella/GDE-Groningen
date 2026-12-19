@@ -5,7 +5,7 @@
 import * as G from '../game/js/gdt.js';
 import { AO_N, AoWindow } from '../game/js/bakedao.js';
 import { GC_NAME, GC_NONE, GC_CLASS, GC_MAX_PALETTE, GC_MAX_BYTES, encodeGroundColor, decodeGroundColor, groundColorRgb } from '../game/js/groundcolor.js';
-import { deriveGroundColor, quantize, withBlobSection, classFromColor, summerColor, deriveKey, fillPolygon, bgtClass } from './world/groundcolor_bake.mjs';
+import { deriveGroundColor, quantize, withBlobSection, classFromColor, summerColor, deriveKey, fillPolygon, bgtClass, fenceRows, rebuildBlob } from './world/groundcolor_bake.mjs';
 
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
@@ -121,6 +121,17 @@ const r2 = G.decodeBlob(b2);
 ok(r2.sections.filter((s) => s.name === GC_NAME).length === 1 && r2.sections.find((s) => s.name === GC_NAME).bytes.join() === onlyWater.join(), 'nogmaals: vervangen, niet verdubbeld');
 ok(withBlobSection(b1, GC_NAME, null).length < b1.length && !G.decodeBlob(withBlobSection(b1, GC_NAME, null)).sections.some((s) => s.name === GC_NAME), 'weghalen kan');
 ok(r1.i === 3 && r1.j === -2 && r1.flags === 1, 'kop van de tegel ongewijzigd');
+
+// 7b) hekken uit de BGT: een nieuwe FURNITURE-sectie komt erbij, alleen 'hek' als lijn, in de tegel van zijn midden, niet dubbel met OSM
+const [fx, fy] = G.tileOrigin(3, -2);
+const fk = G.tileKey(3, -2), keyOf = (x, y) => G.tileKey(G.tileIndexX(x), G.tileIndexY(y));
+const hek = (pts, f = 'hek', g = 'l') => ({ f, g, p: [pts] });
+const fr = fenceRows([hek([[fx + 10, fy + 10], [fx + 30, fy + 10]]), hek([[fx + 10, fy + 50], [fx + 12, fy + 50]]), hek([[fx + 10, fy + 60], [fx + 40, fy + 60]], 'muur'),
+  hek([[fx - 30, fy + 70], [fx - 10, fy + 70]]), hek([[fx + 10, fy + 90], [fx + 40, fy + 90]])], keyOf, fk, [[[fx, fy + 91], [fx + 50, fy + 91]]]);
+ok(fr.length === 1 && fr[0].k === 'fence' && fr[0].bgt === 1 && fr[0].pts[0][1] === fy + 10, 'fenceRows: alleen het lange hek in deze tegel, niet bij een OSM-hek: ' + JSON.stringify(fr));
+const b3 = rebuildBlob(blob, { tables: new Map([[G.SECTION.FURNITURE, fr]]) });
+const r3 = G.decodeBlob(b3).sections.find((s) => s.type === G.SECTION.FURNITURE);
+ok(r3 && r3.rows.length === 1 && r3.rows[0].k === 'fence' && Math.abs(r3.rows[0].pts[1][0] - (fx + 30)) < 0.2, 'een nieuwe tabel komt in de tegel');
 
 // 8) maskers: een polygoon vult precies de cellen waarvan het middelpunt erin ligt
 const grid = new Uint8Array(100);
