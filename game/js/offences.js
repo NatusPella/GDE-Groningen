@@ -10,7 +10,7 @@ import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
 import { updateParkeerbon, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
 import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
-import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH, limitKmh, limitCtx } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
+import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH, legalLimitKmh, limitCtx } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
 export const OFFENCE_FINE = { roodLicht: 50, tegenVerkeer: 60, teHard: 45, zonderKnipper: 0, parkeerbon: BON_BEDRAG }; // zonderKnipper: only a word (B8); the kinds go over the wire by index, so new ones go at the end
 const OFFENCE_TEXT = {
@@ -109,8 +109,8 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
   const road = s.road;
   if (road && speed > MOVING_MS && v.speed > 0 && oneWayFor(road, mode) && againstOneWay(road, v.x, v.y, v.angle)) s.wrong += dt; else s.wrong = 0;
   if (s.wrong >= WRONG_WAY_S) { paid += report('tegenVerkeer', v.x, v.y); s.wrong = 0; }
-  // the legal limit of this road in this direction now (roadrules.js, the number on the sign beside the meter), not the AI's class speed
-  const limit = road ? limitKmh(road, limitCtx(world.map, road, v.x, v.y, v.angle, world.clock)) : 0;
+  // de wettelijke limiet van deze weg in deze richting nu: dezelfde als het bord langs de weg, de AI en het bordje bij de meter
+  const limit = road ? legalLimitKmh(road, v.x, v.y, limitCtx(world.map, road, v.x, v.y, v.angle, world.clock)) : 0;
   if (mode === 'auto' && speedingBy(speed, limit)) s.fast += dt; else s.fast = 0;
   if (s.fast >= SPEED_S) { paid += report('teHard', v.x, v.y); s.fast = 0; }
   return paid;

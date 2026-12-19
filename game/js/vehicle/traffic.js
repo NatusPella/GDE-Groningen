@@ -10,6 +10,7 @@ import { stapBusHalte, wisBusHalte } from './busstopai.js';
 import { trafficSignalsNear, trafficLightPhaseMove } from '../trafficlights.js';
 import { roadPriority, junctionArm } from '../junctions.js';
 import { sirenYield, zebraSpeedLimit } from '../trafficyield.js';
+import { cruiseCapMs } from '../speedlimit.js';
 import { hazardRoom } from '../signalcheck.js'; // golf4-g1 (B8): room behind a vehicle with its hazard lights on
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
 import { classify, reaction, reactRoll, lineAudience } from '../trafficreact.js';
@@ -23,7 +24,7 @@ import { consumePathBudget } from '../pathbudget.js';
 import { roadFitsBody } from './roadfit.js';
 import { isRoadClosed } from '../roadclosures.js';
 import { roadAllowed } from '../roadaccess.js';
-import { aiRoadCruise } from '../roadrules.js'; // #1460: de AI houdt zich aan de wettelijke limiet en aan inrijverboden
+import { momentOf } from '../roadrules.js'; // #1460: de AI houdt zich aan de wettelijke limiet en aan inrijverboden
 import { pursueDirectNow, pursueControls, pursueGap } from './pursuit.js';
 import { roadNetReady, snapRoad, roadPath } from '../roadgraph.js';
 import { offstageTick, OFFSTAGE } from '../offstagerun.js';
@@ -1326,8 +1327,8 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
 
   const decel = chase ? m.brake * 0.7 : aiComfortDecel(v);
   const aLat = chase ? lateralGrip(m) * 0.6 : small ? 2.2 : v.isBus ? 1.6 : 3;
-  // #1460: de klassesnelheid, nooit boven de wettelijke limiet van deze weg in deze richting (roadrules.js, dezelfde als het bord)
-  let cruise = aiRoadCruise(v.road, map, v.dir || 1, small ? m.maxSpeed : 8, world.clock) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
+  // #1460: het tempo van de weg, nooit boven de wettelijke limiet in deze richting (speedlimit.js, dezelfde als het bord langs de weg)
+  let cruise = (cruiseCapMs(v.road, v.x, v.y, v.road.vmaxC || v.road.vmaxB || v.road.vmaxF ? { dir: v.dir || 1, ...momentOf(world.clock) } : undefined) || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
   else if (opts && opts.cruise) cruise = opts.cruise;

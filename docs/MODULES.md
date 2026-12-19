@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2322 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2326 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1029,7 +1029,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1899 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1902 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1361,7 +1361,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | placelines.js | 22 | One-liners under the HUD's big place name (zone B) when you arrive somewhere new: the city's landmarks here, the wijken from cinematics.js (Rikus's lines), t... |
 | placementurgency.js | 72 | Hoe urgent is een plaatsingsvenster (tileplace.js withTiles)? (#1052, #1016) Puur: geen three.js, geen DOM, zodat scripts/placementurgency_test.mjs elke rege... |
 | placenear.js | 55 | P28 (robuustheidsaudit B1): één plaatsing die weet dat de tegels er misschien nog niet zijn. |
-| placesigns.js | 174 | Place name boards and junction signposts on province scale (docs/PROVINCIE-PLAN.md 2.14, issue #73). |
+| placesigns.js | 102 | Place name boards and junction signposts on province scale (docs/PROVINCIE-PLAN.md 2.14, issue #73). |
 | plakjes.js | 31 | The plakjesbord of the new story (docs/verhaal/nieuw 00-OVERZICHT "Het plakjesbord"): Jelle buys Grunn up slice by slice. |
 | plane3d.js | 227 | 3D-kant van het arcade-vliegtuig (planeflight.js): een low-poly tweezitter "Kist Kees", +x is voorwaarts, wielen op y = 0. |
 | planeassist.js | 179 | De ontspannen vliegmodus, de pure kant (29-11, melding eigenaar: "het vliegtuig is te verwarrend, de besturing is moeilijk"): welke moeilijkheidsstand welke ... |
@@ -1516,7 +1516,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ritwarm.js | 65 | De rit naar het verhaaldoel voorverwarmen (#1052, #1046, kwaliteitsronde 0.70 S9b). |
 | rival.js | 197 | De concurrent van de snackwagen (epic #1095, #1102): Jelle Terpstra's snackimperium "Us Mem Snacks" (verzonnen; Jelle is een verhaalpersonage, vriendelijk-ve... |
 | rng.js | 24 | Gedeelde hash- en ruishulpen. |
-| roadaccess.js | 185 | How you travel and which roads are for you. |
+| roadaccess.js | 189 | How you travel and which roads are for you. |
 | roadbudget.js | 64 | #804: de roadlus respecteerde de budgetdeadline alleen voor de eerste weg en bouwde daarna alle "goedkope" wegen in één frame door (hitchpieken van 0,9-1,7 s... |
 | roadclosures.js | 77 | Dichtgezette wegen (#1049): wegstukken waar een auto niet langs kan (door een gebouw of door het water, een straat waar de gevel tegen de auto staat, een sto... |
 | roadclosures3d.js | 75 | De afzettingen van dichtgezette wegen (roadclosures.js, #1049): een rood-witte slagboom op twee palen dwars over de rijbaan, met een vast botslichaam (geen o... |
@@ -1526,9 +1526,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadprofile.js | 269 | The vertical design rules for roads (docs/PROVINCIE-PLAN.md 2.11) and the network they apply to, shared by the height solver (scripts/world/profile.mjs), the... |
 | roadrage.js | 312 | Verkeersruzie (rules in roadragerules.js, issue #44): after a hard bump or long honking an ordinary driver may get out, shout, and swing at you with his fist... |
 | roadragerules.js | 154 | Verkeersruzie (issue #44) en wapens oppakken (issue #52). |
-| roadrules.js | 341 | The rules of a road (docs/WEGEN-REALISME.md): the one source of truth for the legal speed limit, the access in time (inrijverbod, voetgangersgebied with a lo... |
+| roadrules.js | 342 | The rules of a road (docs/WEGEN-REALISME.md): the one source of truth for the legal speed limit, the access in time (inrijverbod, voetgangersgebied with a lo... |
 | roadshards.js | 62 | Glas en spijkers op de weg (#41): een auto die total loss gaat laat een strooiveld glasscherven achter; rijd je erdoorheen, dan kan een band lek gaan (v.flat... |
-| roadsignrules.js | 166 | Waar welk verkeersbord staat, afgeleid uit de kaartdata (type, eenrichting, kruisingen, voetpaden): zuivere functies zonder scene, voor streetclutter.js (de ... |
+| roadsigns/catalog.js | 443 | De catalogus van de Nederlandse verkeerstekens (RVV 1990, bijlage 1) plus de bewegwijzering, de onderborden, de spoorwegtekens en de snelwegtekens die het sp... |
+| roadsigns/draw.js | 217 | Tekent een bord uit de catalogus (catalog.js): het kader van de vorm, het pictogram en de eigen tekst van het bord (plaatsnaam, wegnummer, wegwijzerregels). |
+| roadsigns/placement.js | 261 | Waar welk verkeersbord staat, uit het wegennet en de kaartdata (docs/VERKEERSBORDEN.md). |
+| roadsigns/signfont.js | 13 | Gegenereerd door node scripts/roadsigns_font.mjs uit game/fonts/BarlowCondensed-SemiBold.ttf (SIL OFL 1.1, game/fonts/LICENSE.md). |
+| roadsigns/signs3d.js | 147 | De verkeersborden in 3D (docs/VERKEERSBORDEN.md): de borden van roadsigns/placement.js als instanced meshes. |
+| roadsigns/wayfinding.js | 386 | De bewegwijzering (docs/BEWEGWIJZERING.md): welke plaatsen een wegwijzer noemt, met welke pijl en hoeveel km, gerouteerd over het echte wegennet van de provi... |
 | roadstructures3d.js | 772 | Civil works under and beside the roads that are not at street level (see elevation.js): viaduct decks with piers and abutments, embankment slopes, retaining ... |
 | roadsurface.js | 1859 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
 | roadview.js | 27 | Welke wegen tekenen: alleen die binnen de detailring (DRAW_DIST). |
@@ -1724,7 +1729,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sightline.js | 104 | Zichtlijn van een filmcamera (epic #1539, #1514): één bron voor "staat er iets tussen camera en gezicht?" en "staat dit punt in beeld?". |
 | signalcheck.js | 29 | Signals count in the street (golf4-g1, audit voertuigen B8). |
 | signalement.js | 70 | Signalement (#43, steps 4 and 5): what the police are told about you. |
-| signblades.js | 26 | Welke namen mogen op een wegwijzer, en hoe ver van het centrum (#436). |
 | sikkomfeed.js | 78 | - |
 | sim/animals.js | 105 | Sim-kern (#1460, v077-b): dieren op typed arrays: schrikken (fleeFrom uit dierenplan.js), vluchten en dwalen rond een thuispunt. |
 | sim/collide.js | 198 | Sim-kern (#1460, v077-b): botsingsqueries op platte typed arrays. |
@@ -1807,7 +1811,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | spawnbinnen.js | 218 | Binnenspawn (wens van de eigenaar, 22-11): verschijnt de speler bij een thuisplek, dan staat hij BINNEN in de woning en niet beneden voor de deur. |
 | speakers.js | 112 | Speaker colours for every subtitle surface (cutscenes, bubbles, calls, banter, the phone). |
 | speech.js | 249 | The one talking channel. |
-| speedlimit.js | 37 | The speed limit of the road under the wheels, for the little round sign beside the speedometer (golf4-g1, audit 3 B3), and the ONE margin both the agent (off... |
+| speedlimit.js | 83 | The speed limit of the road under the wheels, for the little round sign beside the speedometer (golf4-g1, audit 3 B3), and the ONE margin both the agent (off... |
 | speellijsten.js | 54 | Zomerprogramma, speellijsten (#1672): vier lijsten van bestaande uitdagingen (prestaties) met een omroeper en een eindbeloning. |
 | speellijstenlive.js | 17 | Zomerprogramma (#1672): koppelt de speellijsten (speellijsten.js) aan de prestaties. |
 | speeltijd.js | 18 | Speeltijd (#1647): hoeveel speluren zijn er echt gespeeld tussen twee metingen van de klok? Slapen, de trein en een cheat zetten de klok in een keer vooruit;... |
@@ -1918,14 +1922,14 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streetaction.js | 75 | Straatscènes aanraakbaar (#1681, vervolg op #1619): vijf tot acht straatscènes (streetevents.js) hebben een handeling met gevolg in je naam (reputationlive.j... |
 | streetactionlive.js | 44 | Straatscènes aanraakbaar (#1681): E bij de rolfiguur van een straatscène doet de handeling (streetaction.js), geeft een tikje op je naam (reputationlive.js r... |
 | streetbarks.js | 57 | What passers-by and police on foot say out loud, with enough variety that a long session doesn't hear the same line every minute (kwaliteitsronde 0.70, audio... |
-| streetclutter.js | 1293 | Groningen street clutter for cityprops' per-cell meshes: bikes against facades and bridge railings, kliko's, underground waste containers, bollards, planters... |
+| streetclutter.js | 1074 | Groningen street clutter for cityprops' per-cell meshes: bikes against facades and bridge railings, kliko's, underground waste containers, bollards, planters... |
 | streetdetail.js | 571 | Straatdetail (28-11, #1353): de detaillaag voor wijken en dorpen, een tegel tegelijk en deterministisch. |
 | streetdetailprops3d.js | 416 | Straatdetail (28-11, #1353): de bouwers van de kleine props die wijken en dorpen levend maken: kliko's, fietsen, tuinhekjes, schuttingen, tuinpaden, plantenb... |
 | streeteventlive.js | 345 | Straatgebeurtenissen in de wereld (#1316): de regels staan in streetevents.js (puur), dit zet ze neer. |
 | streetevents.js | 361 | Straatgebeurtenissen (#1316, epic Levende stad): kleine, korte scènes die af en toe ergens in de stad opduiken en weer verdwijnen als je wegrijdt. |
 | streetevents3d.js | 55 | De props van een straatgebeurtenis in beeld (#1316): de geometrie komt uit het propregister (propmodels3d.js propGeometry, gedeeld en eenmaal gebouwd), het m... |
 | streetfurniture.js | 690 | Street furniture from OSM and from rules (docs/PROVINCIE-PLAN.md 2.14), one tile at a time and deterministic: the same tile data gives the same items in ever... |
-| streetfurniture3d.js | 636 | Street furniture in the game (docs/PROVINCIE-PLAN.md 2.14): the items of streetfurniture.js furnitureForTile, generated per 1 km tile round the player (cache... |
+| streetfurniture3d.js | 664 | Street furniture in the game (docs/PROVINCIE-PLAN.md 2.14): the items of streetfurniture.js furnitureForTile, generated per 1 km tile round the player (cache... |
 | streetlife.js | 479 | Open-wereldleven, batch 1: the people on foot and what you can do with them. |
 | streetlife3d.js | 163 | Models for the street life (streetlifedata.js): what walkers carry (a sofa, a mattress, a plant, a bundle of De Reep), Bernhard's cart and the crate and cup ... |
 | streetlifedata.js | 333 | Open-wereldleven, batch 1: the pure rules behind the ambient street life. |
@@ -2102,7 +2106,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle/roadfit.js | 142 | Past een auto tussen de gebouwen en door het water? (#1047, docs/VERKEER-AUDIT-21-11.md) De verkeers-AI mocht elke weg op die breed genoeg was (canUseRoad). |
 | vehicle/rollenbank.js | 60 | De rollenbank van Henk (golf5-h3-racen): drie gemeten cijfers uit de echte afstelling van de speler, zonder testbaan: 0-100 km/u, topsnelheid en de remweg va... |
 | vehicle/shotreact.js | 34 | Het verkeer merkt een schot of een knal (golf5-h5, audit npc-verkeer 4). |
-| vehicle/traffic.js | 1447 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
+| vehicle/traffic.js | 1448 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
 | vehicle/trafficstuck.js | 32 | Wanneer mag een vastzittend AI-voertuig uit de wereld (#1047, docs/VERKEER-AUDIT-21-11.md)? Een auto die lang tegen een obstakel staat, steeds op een doodlop... |
 | vehicle/trailer.js | 95 | De aanhangerhoek van de gelede bus (#497), uit vehicle.js gehaald: de afstandssampled trail, de oplegger-relatie en de pose van de achterunit. |
 | vehicle/tuning.js | 145 | De prestatie-afstelling van de speler (#497), uit vehicle.js gehaald: de snelheden, acceleratie, remkracht, rolweerstand en de draaisnelheid per voertuigsoort. |
@@ -2228,7 +2232,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wandelstatus.js | 69 | De HUD-stand van de wandeling in Winsum (#985): puur, geen DOM en geen THREE (scripts/wandelhud_test.mjs). |
 | wantedlevels.js | 200 | Wanted per star level (#43), pure data and rules. |
 | wantedstate.js | 23 | The wanted state as one word (#43): 'rustig' (no stars), 'achtervolging' (stars, a unit sees you or just did) or 'zoeken' (stars, the units have lost you and... |
-| wantedwhy.js | 72 | Why the police come (#391): a star that arrives without a word looks like bad luck. |
+| wantedwhy.js | 73 | Why the police come (#391): a star that arrives without a word looks like bad luck. |
 | wantedwhyicon.js | 56 | Het waarom van een ster als icoon naast de kaart (#1675, vervolg op #989): zonder tekst te lezen zie je of je een voetganger raakte, of een getuige belde, of... |
 | wasm/graphwasm.js | 80 | A* over wegennetten in WASM (kern b, ADR 0076) voor routing.js (astar) en roadgraph.js (roadPathNear). |
 | wasm/kernels.js | 160 | De rekenkernen achter een gewone JS-interface (ADR 0076): met WASM als die geladen is, anders (of na een fout) de JS-terugval in ref/. |

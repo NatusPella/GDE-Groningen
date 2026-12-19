@@ -58,19 +58,14 @@ De extract houdt die tags (`scripts/world/fetch_corridor.py KEEP`), ook de overw
 
 Gelijk aan de tabel `DEFAULT_KMH` van de borden-agent (v077-g-borden, `speedlimit.js`).
 
-## Afstemming met de borden-agent (v077-g-borden)
+## Afstemming met de borden-agent (v077-g-borden, samengevoegd)
 
-Beide branches maakten één limietbron; bij het mergen moet er één overblijven. Voorstel (kost een kwartier):
-
-1. `speedlimit.js legalLimitKmh(road, x, y)` van de borden blijft de ingang voor de borden en de matrixborden
-   (`setDynamicLimit`, `setKomSource`).
-2. Stap 2 en 3 daarin (`road.maxspeed`, `DEFAULT_KMH`) worden `roadLimitKmh(road, { builtUp: road.kom ?? komAt(x, y), dir, ...moment })`
-   uit `roadrules.js`; dat leest ook `road.maxspeed`, dus geen veldnaam hoeft te wijken. De wereldbouwer schrijft `vmax`.
-3. `limitKmh`/`limitCtx` (deze branch) en `legalLimitKmh` (borden) wijzen naar dezelfde functie; de AI gebruikt
-   `aiRoadCruise` (deze branch: per richting, nacht, kom) of `cruiseCapMs` (borden) met dezelfde limiet.
-
-De conflicten zitten in `speedlimit.js`, `offences.js`, `flitspaal.js`, `hud_panel.js` en `vehicle/traffic.js` (beide
-branches vervangen `road.speed * 3,6` door de wettelijke limiet). `roadrules.js` heeft geen conflict.
+`v077-g-borden` is op deze branch samengevoegd. Eén ingang: `speedlimit.js legalLimitKmh(road, x, y, ctx)`, die de borden
+(`roadsigns/placement.js`), het bordje bij de meter, de boete, de flitspaal en de AI (`cruiseCapMs`) lezen. Volgorde: matrixbord
+(`setDynamicLimit`), dan de wegdata via `roadrules.js roadLimitKmh` (vmax per richting, `maxspeed:conditional`, `road.maxspeed`),
+dan de standaardtabel (`roadrules.js defaultLimitKmh`, gelijk aan de tabel van de borden) met de kom uit `road.kom`, anders de
+plaatsbron (`setKomSource`), anders de gebouwen rond de weg (`limitCtx`), anders het tempo van de weg. `roadrules_test`
+controleert dat bord en regel voor elke wegsoort binnen en buiten de kom gelijk zijn.
 
 ## Markering (`roadsurface.js`)
 

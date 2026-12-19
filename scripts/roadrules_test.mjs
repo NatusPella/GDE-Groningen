@@ -54,16 +54,17 @@ ok(R.parseMaxspeed('999') === null, 'onzin');
   ok(R.roadLimitKmh({ cat: 'minor', type: 'service' }) === 0, 'dienstweg zonder limiet');
   ok(R.cruiseCapMs({ cat: 'normal', type: 'residential', speed: 11 }) < 8.4, 'AI houdt zich aan 30');
   ok(Math.abs(R.cruiseCapMs({ cat: 'major', type: 'motorway', speed: 25 }) - 25) < 1e-9, 'AI op de snelweg op klassesnelheid');
-  // dezelfde defaults als de borden (roadsignrules.js) met een bekende kom
-  const signs = await import('../game/js/roadsignrules.js');
-  const mapIn = { buildingsNear: () => [1, 2, 3] }, mapOut = { buildingsNear: () => [] };
-  for (const type of ['residential', 'tertiary', 'secondary', 'primary']) {
-    for (const [map, kom] of [[mapIn, true], [mapOut, false]]) {
-      const sign = signs.speedLimitKmh(map, { cat: 'normal', type }, 0, 0);
-      const ours = R.roadLimitKmh({ cat: 'normal', type }, { builtUp: kom });
-      ok(sign === 0 || type === 'residential' ? true : sign === ours, `bord en regel gelijk: ${type} ${kom ? 'binnen' : 'buiten'}`, `${sign} vs ${ours}`);
+  // dezelfde limiet als de borden (speedlimit.js legalLimitKmh, de ingang van de borden-agent) met een bekende kom
+  const signs = await import('../game/js/speedlimit.js');
+  for (const type of ['residential', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway', 'living_street', 'service']) {
+    for (const kom of [1, 0]) {
+      const sign = signs.legalLimitKmh({ cat: 'normal', type, kom }, 0, 0);
+      const ours = R.roadLimitKmh({ cat: 'normal', type }, { builtUp: !!kom });
+      ok(sign === ours, `bord en regel gelijk: ${type} ${kom ? 'binnen' : 'buiten'}`, `${sign} vs ${ours}`);
     }
   }
+  ok(signs.legalLimitKmh({ cat: 'normal', type: 'residential', kom: 1, vmax: 50 }, 0, 0) === 50, 'het bord leest vmax uit de wereldbouw');
+  ok(signs.legalLimitKmh({ cat: 'normal', type: 'primary', kom: 1, vmaxC: '30 @ (22:00-06:00)' }, 0, 0, { minute: 23 * 60 }) === 30, 'het bord volgt de nachtlimiet');
 }
 
 // de context aan boord: richting, bebouwde kom, het moment, en de kruissnelheid van de AI

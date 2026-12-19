@@ -3,7 +3,7 @@
 // marking the Dutch practice puts on it, and the kind of a level crossing. Pure: a road row (worldbuilder.js buildRoad)
 // and a moment in, numbers out. The speed sign beside the meter (speedlimit.js), the agent's fine (offences.js), the
 // speed camera (flitspaal.js), the traffic AI (vehicle/traffic.js) and the markings (roadsurface.js) all ask here, and the
-// road signs (roadsignrules.js, the signs agent) read the same function: one limit per road, never two.
+// road signs (roadsigns/placement.js via speedlimit.js legalLimitKmh) read the same function: one limit per road, never two.
 //
 // Road fields the world builder writes from the OSM tags (all optional: an older world has none and gets the defaults):
 //   vmax        km/h from `maxspeed`                       vmaxF / vmaxB  km/h from `maxspeed:forward/backward`
@@ -130,7 +130,7 @@ const CAR_CATS = new Set(['major', 'normal', 'minor']);
 // The NL default per road type, without a tag: erftoegangsweg 30 inside (zone 30) and 60 outside, gebiedsontsluitingsweg
 // 50 inside and 80 (60 for a tertiary) outside, autoweg 70 inside and 100 outside, autosnelweg 100 (130 only where it is
 // tagged), woonerf 15; a service road or track none (the same table as speedlimit.js DEFAULT_KMH of the signs agent).
-// builtUp: true, false or null (unknown: the type decides, the way roadsignrules.js did when it had no buildings).
+// builtUp: true, false or null (unknown: the type decides).
 export function defaultLimitKmh(type, builtUp = null, zone = null) {
   if (zone === 'woonerf') return 15;
   if (zone === 'fietsstraat' || zone === 'zone30') return 30;
@@ -155,7 +155,8 @@ export function defaultLimitKmh(type, builtUp = null, zone = null) {
 // builtUp }; 0 for a road without a car limit (foot, cycle). The tagged value wins over the default, a direction's own
 // value over the general one, and a condition that holds now (night, wet) over both.
 export function roadLimitKmh(road, ctx = {}) {
-  if (!road || !CAR_CATS.has(road.cat)) return 0;
+  // (a road without cat, as the signs' tests make them, goes by its type: defaultLimitKmh gives 0 for a path)
+  if (!road || (road.cat !== undefined ? !CAR_CATS.has(road.cat) : !road.type)) return 0;
   const dir = ctx.dir === -1 ? -1 : 1;
   // (road.maxspeed: dezelfde km/h onder de naam die de borden-agent gebruikt, docs/WEGEN-REALISME.md 'Afstemming')
   let lim = (dir > 0 ? road.vmaxF : road.vmaxB) || road.vmax || (road.maxspeed > 0 ? road.maxspeed : 0);
@@ -166,7 +167,7 @@ export function roadLimitKmh(road, ctx = {}) {
     }
   }
   if (lim) return lim;
-  const builtUp = road.kom === 1 || road.kom === 0 ? road.kom === 1 : ctx.builtUp === undefined ? null : ctx.builtUp;
+  const builtUp = road.kom === 1 || road.kom === 0 || road.kom === true || road.kom === false ? !!road.kom : ctx.builtUp === undefined ? null : ctx.builtUp;
   return defaultLimitKmh(road.type, builtUp, road.zone || null);
 }
 
@@ -193,7 +194,7 @@ export function aiRoadCruise(road, map, dir = 1, fallback = 8, clockHours = 12) 
   return lim > 0 ? Math.min(own, lim / 3.6) : own;
 }
 
-// The built-up area by the buildings beside the road (the rule roadsignrules.js used): three or more within 45 m.
+// The built-up area by the buildings beside the road (the rule the old road signs used): three or more within 45 m.
 export function builtUpAt(map, x, y) {
   const near = map && map.buildingsNear ? map.buildingsNear(x, y, 45) : [];
   return near.length >= 3;

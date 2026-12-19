@@ -34,6 +34,10 @@ import { propGeometry } from './propmodels3d.js'; // de gedeelde props (propregi
 import { detailForTile, detailForTileSteps } from './streetdetail.js'; // de detaillaag voor wijken en dorpen (#1353)
 import { streamPlanner } from './streamplanner.js';
 import { hitchlog } from './hitchlog.js';
+import { initRoadSigns3D, updateRoadSigns3D } from './roadsigns/signs3d.js';
+import { layoutBoard, drawBoardCanvas, SIGN_FONT } from './roadsigns/draw.js';
+import { RVV } from './roadsigns/catalog.js';
+import { wayfindingReady } from './roadsigns/wayfinding.js'; // de verkeersborden (docs/VERKEERSBORDEN.md)
 
 // the game draws its own lamps and path bollards (see above)
 export const GAME_OPTS = { lamps: false, bollards: false, livingBumps: false };
@@ -234,29 +238,45 @@ function rebuildSigns(gantries) {
 
 // --- place name boards and signposts: one mesh over a canvas atlas
 
-const BOARD_W = 256, BOARD_H = 96, BOARD_COLS = 4, BOARD_ROWS = 16;
+const BOARD_W = 256, BOARD_H = 160, BOARD_COLS = 4, BOARD_ROWS = 16;
 let boardAtlas = null, boardTex = null, boardMat = null;
+// het plaatsnaambord (H1, einde kom H2) is blauw met witte letters en een witte rand (RVV 1990); een wegwijzer komt uit roadsigns/draw.js
+// (de bewegwijzering, met pijlen onder de echte hoeken), gerekt naar de cel: het vlak in de wereld heeft de echte verhouding
 function drawBoard(ctx, col, row, it) {
-  const x = col * BOARD_W, y = row * BOARD_H, sign = it.k === 'wegwijzer';
-  // a place name board is white with black letters, a signpost is blue
-  ctx.fillStyle = sign ? '#1f4fa0' : '#f4f4f0';
-  ctx.fillRect(x, y, BOARD_W, BOARD_H);
-  ctx.strokeStyle = sign ? '#f4f4f0' : '#202428';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(x + 3, y + 3, BOARD_W - 6, BOARD_H - 6);
-  ctx.fillStyle = sign ? '#f4f4f0' : '#202428';
-  ctx.textBaseline = 'middle';
-  const n = Math.max(1, it.text.length), h = (BOARD_H - 10) / n;
-  ctx.font = `bold ${Math.min(34, Math.floor(h * 0.7))}px sans-serif`;
-  // a place name stands in the middle; signpost lines run from the left
-  if (!sign) ctx.textAlign = 'center';
-  it.text.forEach((t, i) => ctx.fillText(t, sign ? x + 14 : x + BOARD_W / 2, y + 5 + h * (i + 0.5) + 1, BOARD_W - 26));
-  ctx.textAlign = 'left';
-  if (it.end) { // "einde bebouwde kom": a red diagonal across the name
-    ctx.strokeStyle = '#c4282d';
-    ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(x + 14, y + BOARD_H - 12); ctx.lineTo(x + BOARD_W - 14, y + 12); ctx.stroke();
+  const x = col * BOARD_W, y = row * BOARD_H;
+  if (it.board) {
+    const vh = layoutBoard(it.board).vh;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, BOARD_H / (BOARD_W * vh / 100));
+    drawBoardCanvas(ctx, it.board, 0, 0, BOARD_W, BOARD_W * vh / 100);
+    ctx.restore();
+    return;
   }
+  ctx.fillStyle = RVV.blue;
+  ctx.fillRect(x, y, BOARD_W, BOARD_H);
+  ctx.strokeStyle = RVV.white;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(x + 6, y + 6, BOARD_W - 12, BOARD_H - 12);
+  ctx.fillStyle = RVV.white;
+  ctx.textBaseline = 'middle';
+  const n = Math.max(1, it.text.length), h = (BOARD_H - 16) / n;
+  ctx.font = `600 ${Math.min(90, Math.floor(h * 0.62))}px ${SIGN_FONT}`;
+  ctx.textAlign = 'center';
+  it.text.forEach((t, i) => ctx.fillText(t, x + BOARD_W / 2, y + 8 + h * (i + 0.5) + 2, BOARD_W - 30));
+  ctx.textAlign = 'left';
+  if (it.end) { // H2 "einde bebouwde kom": een rode schuine balk door de naam
+    ctx.strokeStyle = RVV.red;
+    ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(x + 18, y + BOARD_H - 16); ctx.lineTo(x + BOARD_W - 18, y + 16); ctx.stroke();
+  }
+}
+// de maat van een bord (m) en de hoogte van de onderrand: een plaatsnaambord 1,5 x 0,5 m (de verhouding van H1 met een korte naam),
+// een wegwijzer volgens zijn opbouw (draw.js layoutBoard); onderrand 2,2 m (voetpad, fietspad) of 1,5 m in de berm voor de grote borden
+function boardDims(it) {
+  if (!it.board) return { w: 1.5, hh: 0.5, clear: 1.95 };
+  const L = layoutBoard(it.board), w = it.board.kind === 'K7' || it.board.kind === 'K7-bevestiging' ? 1.6 : 2.2;
+  return { w, hh: w * L.vh / 100, clear: it.board.kind === 'K6' || it.board.kind === 'K-plattegrond' || it.board.kind === 'K7-bevestiging' ? 1.5 : 2.2 };
 }
 
 function rebuildBoards(boards) {
@@ -288,8 +308,8 @@ function rebuildBoards(boards) {
     const col = slot % BOARD_COLS, row = Math.floor(slot / BOARD_COLS);
     const tekst = bordTekst(b.text);
     drawBoard(ctx, col, row, { ...b, text: tekst });
-    const w = b.k === 'wegwijzer' ? 1.8 : 1.5, hh = b.k === 'wegwijzer' ? 0.3 * tekst.length + 0.15 : 0.5;
-    const q = boardQuads(b, slot, BACK_CELL, BOARD_COLS, BOARD_ROWS, w, hh, (b.z || 0) + 2.2 - hh / 2);
+    const { w, hh, clear } = boardDims(b);
+    const q = boardQuads(b, slot, BACK_CELL, BOARD_COLS, BOARD_ROWS, w, hh, (b.z || 0) + clear);
     pos.push(...q.pos); uv.push(...q.uv);
   });
   boardTex.needsUpdate = true;
@@ -477,6 +497,7 @@ export function initStreetFurniture3D(sceneRef, mapRef) {
   tiles.clear();
   dirty = true;
   addPropStreamer(streamFurnitureProps);
+  initRoadSigns3D(sceneRef, mapRef);
   initEtalage3D(sceneRef, mapRef); // de etalageruiten van de winkelpuien (etalage3d.js)
   // perf-r3 (24-11): alle soorten nu al, achter het laadscherm: hun LOD-ketens (lodsimplify.js) en shaders kostten na een
   // camerasprong tot ~130 ms in één beeld (3d:roads:meubilair) bij de eerste keer dat een soort in beeld kwam
@@ -506,8 +527,12 @@ const LENS_LIJN = new Set(['guardrail', 'fence', 'noise', 'lattenhek', 'bouwhek'
 const LENS_PAAL = new Set(['lamp', 'placesign', 'wegwijzer', 'hectometer', 'bord30', 'voorrangsbord', 'bermpaal']);
 const inLens = (it) => !LENS_LIJN.has(it.k) && (LENS_PAAL.has(it.k) ? lensPaal(it.x, it.y) : lensBlocks(it.x, it.y));
 let lastLens = -1;
+let lastWayfinding = false;
 export function updateStreetFurniture3D(px, py, force = false) {
   if (!scene || !map) return;
+  updateRoadSigns3D(px, py);
+  // de bewegwijzering kwam binnen na de eerste tegels: die opnieuw, nu met de wegwijzers
+  if (wayfindingReady() !== lastWayfinding) { lastWayfinding = wayfindingReady(); tiles.clear(); tileJobs.clear(); dirty = true; }
   pumpTileJobs(px, py); // #1534: de tegeltaken een paar milliseconden verder; een klaar geworden tegel zet dirty
   if (lensVersion() !== lastLens) { lastLens = lensVersion(); force = true; }
   if (!force && !dirty && Math.hypot(px - lastX, py - lastY) < REBUILD_MOVE) return;
@@ -549,10 +574,13 @@ export function updateStreetFurniture3D(px, py, force = false) {
         gantries.push(it);
         break;
       }
-      case 'placesign': case 'wegwijzer':
-        put(it.k, it.x, z, it.y, it.a);
+      case 'placesign': case 'wegwijzer': {
+        // de paal (2,2 m in het model) tot in het bord
+        const d = boardDims(it);
+        put(it.k, it.x, z, it.y, it.a, 1, (d.clear + d.hh * 0.85) / 2.2, 1);
         boards.push({ ...it, z });
         break;
+      }
       default: if (GEOS[it.k]) put(it.k, it.x, z, it.y, it.a);
     }
   }
