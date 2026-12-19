@@ -49,7 +49,7 @@ t('de loop begint bij de opening en eindigt op M05, zonder een stap over te slaa
   assert.ok(ids.length >= 20, `${ids.length} stappen tot M05`);
 });
 t('de kernstappen van H1 tot M05 staan in de volgorde van de hoofdstuklijn', () => {
-  const kern = ['M00', 'h1-vismarkt', 'M01', 'N1', 'N3', 'W1', 'N2', 'h2-scooters', 'J1', 'h2-bon', 'M02', 'N4', 'M03', 'h3-omroeper', 'h3-bert', 'h3-koos', 'M05'];
+  const kern = ['M00', 'h1-vismarkt', 'M01', 'N3', 'N1', 'W1', 'N2', 'h2-scooters', 'J1', 'h2-bon', 'M02', 'N4', 'M03', 'h3-omroeper', 'h3-bert', 'h3-koos', 'M05'];
   assert.deepEqual(ids.filter((id) => kern.includes(id)), kern);
 });
 t('elke stap is gebouwd, zit in een open deel en heeft een titel', () => {
@@ -119,6 +119,24 @@ t('de eerste mijlpaal (M01) valt binnen het eerste uur en de typische duur tot M
   assert.ok(mist.length <= 2, `geen duur voor: ${mist.join(', ')}`);
   assert.ok(bijM01 != null && bijM01 >= 15 && bijM01 <= 60, `M01 na ${bijM01 && bijM01.toFixed(0)} minuten typisch`);
   assert.ok(min >= 60 && min <= 300, `${min.toFixed(0)} minuten typisch tot M05`);
+});
+
+// #1368: de vier eisen van de bijbel voor het eerste uur, gemeten op de typische speelduur (playtime_table): een terloopse hint naar Jelle (Us Mem
+// Snacks, de chat van JelleWâld) en naar de snackwagen (de keuken van de opening), een eerste kleine overwinning (M01), een eerste bijbaan (een
+// stap met rondes) en een eerste verkenning buiten de stad (de polder rond Beppe aan de westrand, Westerkwartier) beginnen binnen 60 minuten.
+t('het eerste uur: hint naar Jelle en de snackwagen, eerste overwinning, eerste bijbaan en eerste verkenning buiten de stad beginnen binnen 60 minuten', () => {
+  let min = 0;
+  const start = {};
+  for (const s of walk) { start[s.id] = min; const r = table[s.id]; min += r ? r.typ : 0; }
+  const tekstTot = (grens) => walk.filter((s) => start[s.id] <= grens).flatMap((s) => s.scenes || []).map((id) => SCENES.get(id)).filter(Boolean).flatMap((sc) => sc.lines.map((l) => l.text)).join(' ');
+  const vroeg = tekstTot(60);
+  assert.ok(/Us Mem Snacks/.test(vroeg) && /Jelle/.test(vroeg), 'een terloopse hint naar Jelle en Us Mem Snacks in het eerste uur');
+  assert.ok(/snackwagen/i.test(vroeg), 'een terloopse hint naar de snackwagen in het eerste uur');
+  assert.ok(start.M01 <= 60, `de eerste overwinning (M01) begint na ${start.M01.toFixed(0)} min`);
+  const bijbaan = walk.find((s) => s.goal && s.goal.type === 'sideJob');
+  assert.ok(bijbaan && start[bijbaan.id] <= 60, `de eerste bijbaan (${bijbaan && bijbaan.id}) begint na ${bijbaan && start[bijbaan.id].toFixed(0)} min`);
+  const buiten = walk.find((s) => s.goal && s.goal.type === 'landmarks' && /polder|Westerkwartier/i.test(s.goal.to + ' ' + ((s.lead || [])[1] || '')));
+  assert.ok(buiten && start[buiten.id] <= 60, `de eerste verkenning buiten de stad (${buiten && buiten.id}) begint na ${buiten && start[buiten.id].toFixed(0)} min`);
 });
 
 await Promise.all(pend);

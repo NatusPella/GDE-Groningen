@@ -330,12 +330,13 @@ export const STEPS = [
     story: { intro: ['M01.1', 'M01.2'], outro: ['M01.6'], replay: ['M01.7'] },
     scenes: ['M01.1', 'M01.2', 'M01.3', 'M01.4', 'M01.5', 'M01.6', 'M01.7'],
     lead: ['A', 'Honderdvijftig euro verdienen: Berend wacht bij het Martinikerkhof met zijn bakkie. Nul krassen, hè.'] }),
+  // #1368 (19-12): de eerste verkenning buiten de stad valt in het eerste uur: soep bij Beppe aan de westrand en de polder rond haar huis komen direct na M01 (ca. 41 tot 63 minuten), vóór de tweede ronde van het bakkie en Sjabbe
+  A('N3', 'kop', 'Soep bij Beppe', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'N3' }, { built: true, mootAfter: 'N4', scenes: ['N3'], lead: ['T', 'Mijn Friese oma Beppe belde: of Tessa meekomt voor soep. Naar haar huis aan de westrand van de stad. Eerst eten, dan praten.'] }),
+  ...DB.h1Verken, // de polder rond Beppe verkennen
   ...DB.h1Bakkie, // de tweede ronde van het bakkie: Berend en twee verhuisrondes
   A('N1', 'kop', 'Een bijbaan voor Sjabbe', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'N1' }, { built: true, mootAfter: 'N4', scenes: ['N1'], lead: ['A', 'Sjabbe heeft een bijbaan: een kopieermachine de trap op. Dertig euro, en ik vraag niks. De Herestraat, deze middag.'] }),
   ...DB.h1Kopieer, // Sjabbes drie bezorgrondes
-  A('N3', 'kop', 'Soep bij Beppe', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'N3' }, { built: true, mootAfter: 'N4', scenes: ['N3'], lead: ['T', 'Mijn Friese oma Beppe belde: of Tessa meekomt voor soep. Naar haar huis aan de westrand van de stad. Eerst eten, dan praten.'] }),
   // W1 (#1124): het frietmoment om half drie dat de opening mist
-  ...DB.h1Verken, // de polder rond Beppe verkennen
   A('W1', 'kop', 'Half drie', { type: 'home' }, { built: true, added: true, mootAfter: 'M03', scenes: ['W1'], lead: ['A', "Het ruikt naar olie in de flat, midden in de nacht. Even naar huis: ik wil je iets laten proeven."], homeScene: { id: 'W1', big: 'Half drie', clock: 2.5, variant: 'friet' } }),
   A('N2', 'kop', 'Een duif op de gang', { type: 'home' }, { built: true, mootAfter: 'N4', scenes: ['N2'], lead: ['T', 'Er zit een duif op de deurmat en een oude man op de gang. Terug naar de flat, even kijken.'], homeScene: { id: 'N2', big: 'Een duif op de gang', clock: 18.5, variant: 'duif' } }),
   // chapter line 28-11 (#1369 H2): the rival from the street and the officer who measures; both new steps, silent until the next recording round (docs/verhaal/TTS-NIEUW-28-11.md)
