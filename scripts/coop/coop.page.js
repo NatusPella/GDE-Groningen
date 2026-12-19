@@ -3494,6 +3494,81 @@ const PHASES = {
     log('rit-eigen', { soort, naar, res, duurS: Math.round((performance.now() - t1) / 100) / 10, voor, na: { x: Math.round(w0.player.x), y: Math.round(w0.player.y) }, afstandDoel: Math.round(Math.hypot(w0.player.x - dest.x, w0.player.y - dest.y)) });
     while (performance.now() - t0 < s * 1000) { waarneem('na'); await sleep(2000); }
   },
+  // Doorloop (scripts/qa/doorloop.mjs, docs/ELECTRON-RONDE-19-12.md): elke instantie neemt zijn eigen tijdlijn en beelden op, op dezelfde wandklok
+  // (epoch-ms in `wall`). rol 'bot': de spelbot speelt het verhaal; rol 'volg': loopt mee en zegt J op uitnodigingen. groep 'eigen' kiest "Mijn eigen verhaal".
+  // Elke `interval` s een tik met een beeld (dl-p0001, aansluitend genummerd voor de video) en bij elke gebeurtenis een beeld (dl-e0001-<soort>), met een plafond.
+  async doorloop({ s = 14400, rol = 'bot', groep = 'samen', interval = 30, maxBeelden = 600, maxGebeurtenis = 400, until = 'T1', speed = 2, seed = 1, part = 'all', vastS = 120 }) {
+    let stop = false, nTik = 0, nEv = 0, fpsF = 0, fpsT = performance.now(), laatsteEv = 0, laatsteJ = 0;
+    const raf = () => { fpsF++; if (!stop) requestAnimationFrame(raf); }; requestAnimationFrame(raf);
+    log('dl-start', { epoch: Date.now(), instantie: CFG.name, rol, groep, seed, interval, s });
+    window.addEventListener('error', (e) => { log('dl-gebeurtenis', { soort: 'pagefout', msg: String((e && e.message) || e).slice(0, 300) }); });
+    window.addEventListener('unhandledrejection', (e) => { log('dl-gebeurtenis', { soort: 'pagefout', msg: String((e && e.reason && e.reason.message) || e && e.reason || '').slice(0, 300) }); });
+    const lees = () => {
+      let st = null; try { st = window.__bot && window.__bot.status(); } catch (e) { st = null; }
+      const w = W() || {}; const ses = net() && net().session;
+      const fig = w.coopFigures || {};
+      const anderen = Object.entries(fig).map(([slot, f]) => (f && Number.isFinite(f.x) && Number.isFinite(f.y) ? { slot: Number(slot), x: Math.round(f.x), y: Math.round(f.y) } : null)).filter(Boolean).slice(0, 8);
+      const partner = w.coopRole === 'client' && w.companion && Number.isFinite(w.companion.x) ? [Math.round(w.companion.x), Math.round(w.companion.y)] : null;
+      return {
+        spelt: st ? st.t : null, stap: st && st.story ? (st.story.end ? 'einde' : st.story.id) : null,
+        missie: st && st.mission && st.mission.active ? `${st.mission.id}:${st.mission.stage || ''}` : null,
+        pos: st ? [st.player.x, st.player.y] : (w.player ? [Math.round(w.player.x), Math.round(w.player.y)] : null),
+        geld: st ? st.player.money : (Number.isFinite(w.money) ? w.money : null),
+        blok: st ? Object.keys(st.blocking).filter((k) => st.blocking[k] === true) : [],
+        coopRol: w.coopRole || null, anderen, partner, spelers: (w.coopRoster || []).length || null, verbinding: ses && ses.status ? String(ses.status) : null, net: netNow(),
+      };
+    };
+    const beeld = (naam, soort) => { log('dl-beeld', { naam, soort }); shot(naam); };
+    const gebeurtenis = (soort, extra = {}, { beeldNa = 0, dwing = false } = {}) => {
+      const nu = performance.now(); let naam = null;
+      if (nEv < maxGebeurtenis && (dwing || nu - laatsteEv > 3000)) { nEv++; laatsteEv = nu; naam = `dl-e${String(nEv).padStart(4, '0')}-${soort}`; }
+      log('dl-gebeurtenis', { soort, beeld: naam, ...extra });
+      if (naam) { if (beeldNa) setTimeout(() => { if (!stop) beeld(naam, soort); }, beeldNa); else beeld(naam, soort); }
+    };
+    let vorig = null, sindsWissel = performance.now(), vastGemeld = false, tikTot = 0;
+    const lus = async () => {
+      while (!stop) {
+        const x = lees(); const nu = performance.now();
+        if (vorig) {
+          if (x.stap !== vorig.stap) gebeurtenis('stap', { van: vorig.stap, naar: x.stap });
+          if ((x.missie || null) !== (vorig.missie || null)) gebeurtenis(x.missie ? 'missie-start' : 'missie-einde', { missie: x.missie || vorig.missie });
+          const cine = x.blok.includes('cinematic'), cineV = vorig.blok.includes('cinematic');
+          if (cine && !cineV) gebeurtenis('cutscene-begin', { stap: x.stap }, { beeldNa: 1500 }); else if (!cine && cineV) gebeurtenis('cutscene-einde', { stap: x.stap });
+          const lad = x.blok.includes('loading'), ladV = vorig.blok.includes('loading');
+          if (lad && !ladV) gebeurtenis('laden-begin'); else if (!lad && ladV) gebeurtenis('laden-einde');
+          if (x.coopRol !== vorig.coopRol) gebeurtenis('rol-wissel', { van: vorig.coopRol, naar: x.coopRol }, { dwing: true });
+          if (x.spelers !== vorig.spelers) gebeurtenis('spelers', { van: vorig.spelers, naar: x.spelers });
+          const sig = `${x.stap}|${x.missie}|${x.pos ? Math.round(x.pos[0] / 8) + ',' + Math.round(x.pos[1] / 8) : ''}`;
+          const sigV = `${vorig.stap}|${vorig.missie}|${vorig.pos ? Math.round(vorig.pos[0] / 8) + ',' + Math.round(vorig.pos[1] / 8) : ''}`;
+          if (sig !== sigV || x.blok.length) { sindsWissel = nu; vastGemeld = false; }
+          else if (!vastGemeld && nu - sindsWissel > vastS * 1000) { vastGemeld = true; gebeurtenis('vastloper', { stilS: Math.round((nu - sindsWissel) / 1000), stap: x.stap, pos: x.pos }, { dwing: true }); }
+        }
+        if (rol === 'volg' && (window.__debug && window.__debug.world) && W().coopUitnodiging && nu - laatsteJ > 3000) { laatsteJ = nu; key('j', 'KeyJ'); gebeurtenis('uitnodiging-j', {}, { dwing: true }); }
+        if (nu - tikTot >= interval * 1000) {
+          tikTot = nu; nTik++; const dt = Math.max(1, nu - fpsT); const fps = Math.round(fpsF * 10000 / dt) / 10; fpsF = 0; fpsT = nu;
+          const naam = nTik <= maxBeelden ? `dl-p${String(nTik).padStart(4, '0')}` : null;
+          log('dl-tik', { n: nTik, ...x, fps, beeld: naam });
+          if (naam) beeld(naam, 'periodiek');
+        }
+        vorig = x; await sleep(1000);
+      }
+    };
+    const klaarLus = lus();
+    // zonder groepsknop (de keuze bestaat pas met parallelle verhalen, #1710) meldt de run dat eerlijk en speelt in de standaardgroep
+    if (groep === 'eigen' && CFG.role !== 'host') {
+      await sleep(12000); await openSamen(); await sleep(800);
+      const b = [...document.querySelectorAll('button,[role=button],a,.btn')].find((e) => /Mijn eigen verhaal/i.test(e.textContent || ''));
+      if (b) b.click();
+      log('dl-groep', { gevraagd: groep, gelukt: !!b }); await sleep(600); await closeMenu();
+    }
+    let r = null;
+    if (rol === 'bot') {
+      window.__botCfg = { part, until, maxGameS: Math.max(7200, s * Math.max(1, speed) * 1.2), maxWallS: s, stuckS: 45, shots: 40, speed, waitS: 60, invulnerable: !!CFG.invuln, seed };
+      r = await Promise.race([window.__botMain(), sleep((s + 30) * 1000).then(() => 'tijd')]).catch((e) => { gebeurtenis('botfout', { msg: String(e && e.message || e).slice(0, 300) }, { dwing: true }); return 'fout'; });
+    } else await PHASES.volg({ s, tot: 'weg' });
+    log('dl-einde', { r: typeof r === 'string' ? r : (r && r.result) || null, epoch: Date.now() });
+    await sleep(2500); stop = true; await klaarLus;
+  },
   // een gast loopt achter Tammo aan (de metgezel op deze client), zoals een speler die meespeelt
   async volg({ s = 600, tot = 'tijd' }) {
     const B = window.__bot; const end = performance.now() + s * 1000; let n = 0, ver = 0;

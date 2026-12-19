@@ -21,6 +21,8 @@
 //   --bewaar-fixture[=<pad>]: een groene run als fixture (events, context, uitslag) naar scripts/coop/fixtures/<suite>.json.gz; de keuring
 //           draait daarop zonder Electron opnieuw in scripts/testbank_fixtures_test.mjs (borging, #1460). Elke run schrijft ook ctx.json.
 //   --gasten=1|2 (Electron-gasten, host + gasten <= 3 sloten), --mock=N (extra headless gasten in dit proces, voor de 4e speler)
+//   doorloop (scripts/qa/doorloop.mjs): de volledige game met de spelbot op elke instantie, host + 2 gasten (of --dedicated: een koploze server + 2 gasten), met een eigen tijdlijn en beelden per instantie;
+//           --dl-modus=samen|eigen|twee --dl-s=14400 --dl-interval=30 --dl-seed=<n> --dl-speed=2 --dl-max-beelden=600 --venster-gasten=960x540
 //   --menu: begin bij het hoofdmenu (ingang Samen spelen), --duration=20, --invuln
 //   GDE_COOP_ELECTRON_ARGS=<vlag,...>: extra Chromium-vlaggen voor de instanties (zie LOCKS)
 // Neemt Electron-sloten uit de slotenmap (GDE_LOCKS, standaard ~/gde-locks) (max. 3 totaal) en geeft ze altijd vrij. GDE_COOP_TEST=1: geen UPnP,
@@ -47,9 +49,22 @@ const SUITE = arg('suite', 'basis');
 const DURATION = Number(arg('duration', 20));
 const MENU = flag('menu') || SUITE !== 'basis';
 const HOOFDMENU = flag('hoofdmenu'); // docs/COOP-LOBBY-FLOW.md: het echte hoofdmenu (startkeuze=vraag) met de Serverbrowser, in plaats van het oude startscherm
-const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' || SUITE === 'treinrit' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' || SUITE === 'meerijdengast' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
+const GASTEN = Math.max(0, Math.min(3, Number(arg('gasten', SUITE === 'verhaal' || SUITE === 'treinrit' || SUITE === 'doorloop' ? 2 : SUITE === 'ritreis' ? 1 : SUITE === 'figuren' || SUITE === 'uitelkaar' || SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijden' || SUITE === 'meerijdengast' ? 0 : 1))));  // 0: alleen de host in Electron en headless gasten (mock) erbij
 const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 'figuren' || SUITE === 'uitelkaar' ? 3 : SUITE === 'bestuur' || SUITE === 'wedstrijd' || SUITE === 'meerijdengast' ? 2 : SUITE === 'meerijden' ? 1 : SUITE === 'net' ? (GASTEN > 1 ? 1 : GASTEN === 1 ? 2 : 3) : GASTEN === 0 ? 1 : 0)) || 0); // vier spelers: host + Electron-gasten + headless gasten
+// doorloop: wie speelt zelf met de spelbot (bot) en wie loopt mee (volg), en in welke groep. samen: de host speelt, de gasten lopen mee; eigen: iedereen speelt zijn eigen verhaal;
+// twee: host en gast 1 samen, gast 2 zijn eigen verhaal. Met --dedicated spelen beide gasten hun eigen verhaal op de koploze server.
+function doorloopProgramma(me) {
+  const modus = DEDICATED ? 'eigen' : arg('dl-modus', 'samen');
+  const s = Number(arg('dl-s', 14400));
+  const rol = me === 'host' ? 'bot' : modus === 'samen' ? 'volg' : modus === 'eigen' ? 'bot' : me === 'gast' ? 'volg' : 'bot';
+  const groep = me === 'host' ? 'samen' : modus === 'samen' ? 'samen' : modus === 'eigen' ? 'eigen' : me === 'gast' ? 'samen' : 'eigen';
+  const opties = { s, rol, groep, interval: Number(arg('dl-interval', 30)), maxBeelden: Number(arg('dl-max-beelden', 600)), speed: Number(arg('dl-speed', 2)), seed: 1 + SEEDOFF, until: arg('dl-until', 'T1'), part: arg('dl-part', 'all') };
+  return [[0, 'wacht', { s: 6 }], [8, 'doorloop', opties], ...(me === 'host' ? [[8 + s + 40, 'stopHost', {}]] : [])];
+}
 const SECOND = GASTEN > 1 ? 'gast2' : 'gast'; // wie in de suite 'net' een slecht netwerk krijgt en later vertrekt
+const DEDICATED = flag('dedicated'); // doorloop: een koploze server (nodehost.mjs) in plaats van een Electron-host
+const SEEDOFF = Number(arg('dl-seed', 0)) || 0; // andere zaden voor de instanties van een volgende doorloop
+const GASTVENSTER = arg('venster-gasten', ''); // bv. 960x540: kleinere vensters voor de gasten (minder CPU en geheugen bij 3+ vensters)
 const TEGELIJK = flag('tegelijk'); // alle gasten starten meteen na de host en voeren de code tegelijk in (zoals vrienden in een groepsapp), niet één voor één
 const PUBLIEK = flag('publiek'); // de kamercode-route over de echte openbare brokers en STUN-servers (alleen internet nodig, geen nep-tracker)
 const GEMENGD = flag('gemengd'); // docs/COOP-LOBBY-FLOW.md (met --hoofdmenu): de host maakt de sessie openbaar, gast 1 sluit aan met de code, gast 2 via de lijst van de Serverbrowser (nep-MQTT, zonder internet)
@@ -164,6 +179,7 @@ const P = {
   plaatsbord: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'plaatsbord', { s: 24 }], ...(me === 'host' ? [[36, 'stopHost', {}]] : [])]])), // een echt plaatsbord of wegwijzer omver
   filmpjewissel: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'filmpjewissel', { s: 12 }], [70, 'wacht', { s: 8 }]]])), // hostwissel tijdens een filmpje (route kamer)
   figuurkeuze: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [[0, 'wacht', { s: 6 }], [8, 'figuurkeuze', { s: 34 }], ...(me === 'host' ? [[46, 'stopHost', {}]] : [])]])), // #1502 (G48): wie speel je: bezet kan niet met reden, na het vrijgeven wel (keuring: vensterstappen_check.mjs keurFiguur)
+  doorloop: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, doorloopProgramma(me)])), // scripts/qa/doorloop.mjs: de volledige game met de spelbot, per instantie een tijdlijn en beelden
   besloten: { host: [[0, 'wacht', { s: 6 }], [8, 'stopHost', {}], [20, 'besloten', {}], [34, 'wacht', { s: 2 }]], gast: [[0, 'wacht', { s: 36 }]], gast2: [[0, 'wacht', { s: 36 }]] }, // het keuzescherm Besloten spelen buiten een sessie
   venster: Object.fromEntries(SPELERS_ELECTRON.map((me) => [me, [
     [0, 'wacht', { s: 6 }], [8, 'plaatsbord', { s: 24 }], [36, 'duivenspot', { s: 40 }], [80, 'penaltyserie', { s: 100 }], [186, 'fatbikes', { s: 150 }],
@@ -199,6 +215,7 @@ const kids = [];
 const botCode = fs.readFileSync(path.join(ROOT, 'scripts', 'bot', 'bot.page.js'), 'utf8');
 let trackerPort = 0, mqttPort = 0;
 function start(name, cfg, seed, extraArgs = []) {
+  seed += SEEDOFF;
   const dir = path.join(OUT, name); fs.mkdirSync(dir, { recursive: true });
   const events = path.join(dir, 'events.jsonl'); fs.writeFileSync(events, '');
   const script = path.join(dir, '_page.js');
@@ -212,7 +229,7 @@ function start(name, cfg, seed, extraArgs = []) {
   delete env.ELECTRON_RUN_AS_NODE;
   const extra = [...EXTRA_ARGS, ...extraArgs];
   if (ROUTE === 'kamer' && !PUBLIEK) extra.push('--disable-features=WebRtcHideLocalIpsWithMdns', '--allow-loopback-in-peer-connection'); // kandidaten op de loopback, zonder mDNS-naam en zonder firewall
-  const child = spawn(ELECTRON, ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=' + (process.env.GDE_COOP_WINDOW || '1280x720'), '--coop', `--autoplay=${seed}`,
+  const child = spawn(ELECTRON, ['.', '--windowed', '--stil', '--force-device-scale-factor=1', '--window-size=' + (name !== 'host' && GASTVENSTER ? GASTVENSTER : (process.env.GDE_COOP_WINDOW || '1280x720')), '--coop', `--autoplay=${seed}`,
     `--smoke-test=${path.join(dir, 'shots.png')}`, `--perf-script=${script}`, `--bot-events=${events}`, ...extra], { cwd: path.join(ROOT, 'desktop'), env, stdio: ['ignore', 'pipe', 'pipe'] });
   try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* geen rechten: gewone prioriteit */ }
   let out = '';
@@ -227,11 +244,27 @@ function start(name, cfg, seed, extraArgs = []) {
     res({ code, ...r });
   }));
   kids.push(child);
+  fs.writeFileSync(path.join(dir, 'instantie.json'), JSON.stringify({ naam: name, startEpochMs: Date.now(), pid: child.pid, venster: name !== 'host' && GASTVENSTER ? GASTVENSTER : (process.env.GDE_COOP_WINDOW || '1280x720'), seed, suite: SUITE, rol: cfg.role })); // gedeelde klok voor de tijdlijn (doorloop)
   return { events, done, child, dir };
 }
 const readEvents = (f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
 const waitFor = async (f, type, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const e = readEvents(f).find((x) => x.type === type); if (e) return e; await new Promise((r) => setTimeout(r, 500)); } return null; };
 process.on('exit', () => { for (const k of kids) { try { k.kill(); } catch (e) { /* weg */ } } });
+
+// Dedicated host (doorloop --dedicated): de koploze server van nodehost.mjs met een serverlog (server/events.jsonl: wie is er, elke 10 s).
+async function startServer() {
+  const { startKoplozeHost } = await import('./nodehost.mjs');
+  kopl = await startKoplozeHost({ max: 4, clock: 12, localIp: '127.0.0.1' });
+  const dir = path.join(OUT, 'server'); fs.mkdirSync(dir, { recursive: true });
+  const events = path.join(dir, 'events.jsonl');
+  const schrijf = (o) => fs.appendFileSync(events, JSON.stringify({ wall: Date.now(), who: 'server', ...o }) + '\n');
+  fs.writeFileSync(path.join(dir, 'instantie.json'), JSON.stringify({ naam: 'server', startEpochMs: Date.now(), suite: SUITE, rol: 'server' }));
+  schrijf({ type: 'code', code: kopl.code });
+  kopl.logTimer = setInterval(() => { try { const l = kopl.spelers(); schrijf({ type: 'server-tik', spelers: l.length, verbindingen: l.map((r) => r.verbinding) }); } catch (e) { schrijf({ type: 'server-fout', msg: String(e && e.message || e) }); } }, 10000);
+  let klaar; const done = new Promise((r) => { klaar = r; });
+  kopl.klaar = async () => { clearInterval(kopl.logTimer); schrijf({ type: 'server-einde' }); try { await kopl.stop(); } catch (e) { /* al weg */ } klaar({ result: 'OK', code: 0, dedicated: true }); };
+  return { events, done, child: { kill() {} }, dir };
+}
 
 // ---------------------------------------------------------------- start
 const T0 = Date.now();
@@ -244,7 +277,8 @@ if (ROUTE === 'kamer' && !PUBLIEK) {
 }
 await takeSlots(1 + GASTEN);
 console.log('uitvoer:', OUT);
-const host = start('host', { role: 'host', waitS: 300, joinWaitS: 400 }, 11);
+let kopl = null;
+const host = DEDICATED ? await startServer() : start('host', { role: 'host', waitS: 300, joinWaitS: 400 }, 11);
 const code = await waitFor(host.events, 'code', 240000);
 const problems = [];
 const notes = [];
@@ -264,6 +298,8 @@ const guestArgs = SUITE === 'touch' || SUITE === 'net' ? ['--url-flags=touch=1']
 if (code && GASTEN >= 1) guest = start('gast', { role: 'gast', code: guestCode }, 22, guestArgs);
 if (code && GASTEN > 1) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest) await waitFor(guest.events, 'verbonden', 240000); } /* pas als de vorige gast er echt is: op een drukke computer kwam gast2 anders eerder aan en kreeg plek 1 */ guest2 = start('gast2', { role: 'gast', code: guestCode }, 33); }
 if (code && GASTEN > 2) { if (TEGELIJK) { /* meteen */ } else { await new Promise((r) => setTimeout(r, 15000)); if (guest2) await waitFor(guest2.events, 'verbonden', 240000); } guest3 = start('gast3', { role: 'gast', code: guestCode }, 44); } // de vierde speler (#983) // pas als de eerste gast er is: zo is de plek voorspelbaar
+
+if (kopl) Promise.all([guest, guest2, guest3].filter(Boolean).map((g) => g.done)).then(() => kopl.klaar());
 
 // headless gasten (de vierde speler): komen erbij zodra de twee Electron-gasten er zijn; in de suite 'net' met een slecht netwerk
 const mocks = [];
