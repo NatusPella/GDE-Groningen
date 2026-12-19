@@ -36,4 +36,10 @@ t('stilstaan of een andere taak zet de meeuwenklok terug', () => {
   assert.equal(st.meeuwT, null);
   assert.deepEqual(stofStap(null, 1, { taak: 'ploegen' }).wolkjes, []);
 });
+t('de zwerm in beeld volgt dezelfde voorwaarde (#1633)', () => {
+  assert.equal(stofStap(nieuwStof(), 0.1, { taak: 'ploegen', speed: 3, werkt: true, voortgang: 0.5 }, rand).meeuwActief, true);
+  assert.equal(stofStap(nieuwStof(), 0.1, { taak: 'ploegen', speed: 3, werkt: true, voortgang: 0 }, rand).meeuwActief, false);
+  assert.equal(stofStap(nieuwStof(), 0.1, { taak: 'oogsten', speed: 3, werkt: true, voortgang: 0.5 }, rand).meeuwActief, false);
+  assert.equal(stofStap(nieuwStof(), 0.1, { taak: 'ploegen', speed: 3, werkt: false, voortgang: 0.5 }, rand).meeuwActief, false);
+});
 console.log(n + ' tests ok');
