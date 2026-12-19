@@ -199,8 +199,8 @@ const LV = (level) => (level < -1 ? { nT: 5, nA: 4, nL: 4, step: 0.34, level: 0 
 // schouderhoogte, vrouw 1,02, kind 0,94: samen met de schouderkap van de arm 1,3 / 1,2 / 1,1 keer de heupbreedte), een zachte helling van de schouder naar de hals
 // (trapezius) en een ronde hals (man 0,39, vrouw 0,31, kind 0,28 keer de halve heupbreedte als straal). Dit is een correctie van de maat van het lijf, niet van het skelet.
 const SH_TABLE = [[-0.17, 0.95], [-0.07, 1.06], [-0.01, 1.1], [0.03, 1.09], [0.06, 1.0], [0.075, 0.85], [0.09, 0.6], [0.105, 0.42], [0.12, 0.39]];   // [hoogte boven schouderbot, breedte per halve heupbreedte (man)]
-export const YOKE = { top: 0.12, neck: { man: 0.42, vrouw: 0.35, kind: 0.33 }, wide: { man: 1.1, vrouw: 1.06, kind: 0.9 } };
-const shKind = (ctx) => (ctx.shape && ctx.shape.child ? 'kind' : ctx.shape && ctx.shape.female ? 'vrouw' : 'man');
+export const YOKE = { top: 0.12, neck: { man: 0.42, vrouw: 0.35 }, wide: { man: 1.1, vrouw: 1.06 } };   // geen kindermaat meer (besluit eigenaar: alleen student, volwassene en bejaarde)
+const shKind = (ctx) => (ctx.shape && ctx.shape.female ? 'vrouw' : 'man');
 function tableAt(dy) {
   if (dy <= SH_TABLE[0][0]) return SH_TABLE[0][1];
   for (let k = 0; k < SH_TABLE.length - 1; k++) if (dy <= SH_TABLE[k + 1][0]) { const t = (dy - SH_TABLE[k][0]) / (SH_TABLE[k + 1][0] - SH_TABLE[k][0]); return SH_TABLE[k][1] + (SH_TABLE[k + 1][1] - SH_TABLE[k][1]) * smooth(t); }

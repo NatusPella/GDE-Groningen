@@ -9,14 +9,14 @@ const V = await import('../game/js/kledingvolume.js');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const BANDS = {
-  man: { ratio: [1.25, 1.45], hals: [0.11, 0.14] }, vrouw: { ratio: [1.12, 1.3], hals: [0.09, 0.115] }, kind: { ratio: [1.0, 1.2], hals: [0.08, 0.1] },
+  man: { ratio: [1.25, 1.45], hals: [0.11, 0.14] }, vrouw: { ratio: [1.12, 1.3], hals: [0.09, 0.115] },
 };
 const SHAPES = [];
 for (const variant of ['male', 'female']) for (const body of ['gemiddeld', 'smal', 'breed', 'lang', 'kort']) SHAPES.push({ variant, body, age: 'adult' });
-SHAPES.push({ variant: 'male', body: 'gemiddeld', age: 'old' }, { variant: 'female', body: 'gemiddeld', age: 'old' }, { variant: 'male', body: 'gemiddeld', age: 'child' }, { variant: 'female', body: 'gemiddeld', age: 'child' });
+SHAPES.push({ variant: 'male', body: 'gemiddeld', age: 'old' }, { variant: 'female', body: 'gemiddeld', age: 'old' });
 const N = 48;
 for (const sh of SHAPES) {
-  const f = basisFiguur(sh), F = V.frameOf(f.ctx), g = V.torsoField(f.ctx, F, N), kind = sh.age === 'child' ? 'kind' : sh.variant === 'male' ? 'man' : 'vrouw', B = BANDS[kind];
+  const f = basisFiguur(sh), F = V.frameOf(f.ctx), g = V.torsoField(f.ctx, F, N), kind = sh.variant === 'male' ? 'man' : 'vrouw', B = BANDS[kind];
   const half = (y) => { const r = g.reduce((b, x) => (Math.abs(x.y - y) < Math.abs(b.y - y) ? x : b)); let s = 0, c = 0; for (let i = 0; i < N; i++) if (Math.abs(Math.sin((i / N) * 2 * Math.PI)) > 0.9) { s += r.r[i]; c++; } return s / c; };
   const label = `${sh.variant} ${sh.body} ${sh.age}`;
   const hip = 2 * V.hipHalf(g, F, N) + 0.04, shoulder = 2 * half(F.shoulderY) + 0.06, neck = 2 * V.neckRadius(f.ctx, F, 12);
