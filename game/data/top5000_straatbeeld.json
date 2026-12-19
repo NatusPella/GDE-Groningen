@@ -1,0 +1,29 @@
+{
+ "v": 1,
+ "bron": "Steekproef van straatbeelden van Mapillary-bijdragers (CC BY-SA 4.0), december 2026: per type de best scorende lijstpanden, 141 panden gezocht, 72 met een beeld dat naar het pand kijkt (ongeveer 50 met het pand goed in beeld), met het oog beoordeeld. Alleen aandelen per type; geen beelden, geen beeldnummers, geen personen of kentekens.",
+ "velden": {
+  "kozijnWit": "aandeel witte kozijnen bij een pand van voor 1940",
+  "gepleisterd": "aandeel gepleisterde of geschilderde gevels (wit tot creme) bij een bakstenen variant van voor 1940",
+  "speklagen": "aandeel bakstenen gevels met lichte banden natuursteen (neorenaissance) bij een pand van voor 1940"
+ },
+ "types": {
+  "winkel": { "kozijnWit": 0.7, "gepleisterd": 0.3, "speklagen": 0.1, "beelden": 7 },
+  "horeca": { "kozijnWit": 0.75, "gepleisterd": 0.3, "speklagen": 0.1, "beelden": 7 },
+  "villa": { "kozijnWit": 0.8, "gepleisterd": 0.3, "speklagen": 0.05, "beelden": 7 },
+  "flat": { "kozijnWit": 0.75, "gepleisterd": 0.15, "speklagen": 0.1, "beelden": 7 },
+  "dienst": { "kozijnWit": 0.7, "gepleisterd": 0.3, "speklagen": 0.3, "beelden": 6 },
+  "kantoor": { "kozijnWit": 0.6, "gepleisterd": 0.2, "speklagen": 0.15, "beelden": 5 },
+  "cultuur": { "kozijnWit": 0.6, "gepleisterd": 0.1, "speklagen": 0.35, "beelden": 4 },
+  "school": { "kozijnWit": 0.7, "gepleisterd": 0.05, "speklagen": 0.25, "beelden": 4 },
+  "zorg": { "kozijnWit": 0.6, "gepleisterd": 0.15, "speklagen": 0.15, "beelden": 4 },
+  "raadhuis": { "kozijnWit": 0.7, "gepleisterd": 0.25, "speklagen": 0.3, "beelden": 2 },
+  "kapel": { "kozijnWit": 0.5, "gepleisterd": 0.2, "speklagen": 0.05, "beelden": 3 },
+  "kerk": { "kozijnWit": 0.3, "gepleisterd": 0.1, "speklagen": 0.05, "beelden": 2 },
+  "fabriek": { "kozijnWit": 0.3, "gepleisterd": 0, "speklagen": 0.05, "beelden": 3 },
+  "boerderij": { "kozijnWit": 0.8, "gepleisterd": 0.05, "speklagen": 0, "beelden": 1 },
+  "kasteel": { "kozijnWit": 0.8, "gepleisterd": 0.2, "speklagen": 0, "beelden": 2 },
+  "sport": { "kozijnWit": 0.4, "gepleisterd": 0, "speklagen": 0.1, "beelden": 2 },
+  "ov": { "kozijnWit": 0.6, "gepleisterd": 0.1, "speklagen": 0.2, "beelden": 2 },
+  "parkeergarage": { "kozijnWit": 0.3, "gepleisterd": 0, "speklagen": 0, "beelden": 4 }
+ }
+}

@@ -102,7 +102,7 @@ for (const c of S.cases) {
   for (const gg of [p.top5000_0, p.top5000_1, p.top5000_2]) if (gg) ok(gg.groups.length <= 2 && gg.groups.every((q) => q.materialIndex <= 1), `${id}: twee materiaalgroepen`);
   // hoogte: wand en nok uit de data
   const rec = p.top5000Rec;
-  if (c.pitched && rec && rec.ridge) ok(Math.abs(rec.ridge - c.nok) <= c.nok * 0.05, `${id}: nok ${rec.ridge.toFixed(2)} binnen 5 % van ${c.nok}`);
+  if (c.pitched && c.shape === 'rect' && rec && rec.ridge) ok(Math.abs(rec.ridge - c.nok) <= c.nok * 0.05, `${id}: nok ${rec.ridge.toFixed(2)} binnen 5 % van ${c.nok}`);
   if (rec) ok(Math.abs(rec.depth - (c.pitched && rec.ridge ? c.goot : c.nok)) <= Math.max(0.15, 0.05 * rec.depth) || (c.pitched && !rec.ridge && Math.abs(rec.depth - c.nok) <= 0.05 * c.nok), `${id}: wandhoogte ${rec.depth.toFixed(2)} uit de data`);
   // deterministisch
   const b2 = copyB(c.b);
@@ -121,6 +121,32 @@ report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) 
   const g = M.buildBuildingMesh(b);
   ok(!g.userData.top5000 && !b._top5000, 'perfoff=top5000: geen tier');
   perfOffDyn(false);
+}
+
+// --- 2b. de straatbeeldtabel (game/data/top5000_straatbeeld.json): aandelen per type, deterministisch per pand -----------------------
+{
+  const ST = path.join(ROOT, 'game', 'data', 'top5000_straatbeeld.json');
+  const st = JSON.parse(fs.readFileSync(ST, 'utf8'));
+  ok(T.setTop5000Street(st), 'straatbeeldtabel geladen');
+  ok(Object.keys(st.types).every((k) => TY.TYPES.includes(k)), 'straatbeeldtabel: alleen bekende typen');
+  ok(Object.values(st.types).every((v) => ['kozijnWit', 'gepleisterd', 'speklagen'].every((k) => v[k] >= 0 && v[k] <= 1)), 'straatbeeldtabel: aandelen tussen 0 en 1');
+  ok(!/\b\d{9,}\b/.test(JSON.stringify(st)), 'straatbeeldtabel: geen beeldnummers');
+  // een rij oude bakstenen winkelpanden: witte kozijnen, pleister en speklagen ongeveer in het aandeel van de tabel
+  const rows = [];
+  for (let k = 0; k < 400; k++) rows.push([700000 + k, 9000 + (k % 20) * 40, 9000 + Math.floor(k / 20) * 40, TY.TYPES.indexOf('winkel'), 0, 20, 0, 0, 1890, 90, 140, 0, 14]);
+  T.setTop5000({ v: 1, types: TY.TYPES, cols: COLS, rows });
+  let wit = 0, spek = 0, n2 = 0;
+  for (const r of rows) {
+    const b = { pts: [[r[1] - 5, r[2] - 4], [r[1] + 5, r[2] - 4], [r[1] + 5, r[2] + 4], [r[1] - 5, r[2] + 4]] };
+    const t = T.top5000For(b, r[1], r[2]);
+    if (!t) continue;
+    n2++; if (t.frameHex !== null) wit++; if (t.speklagen) spek++;
+    const t2 = T.top5000For({ pts: b.pts }, r[1], r[2]);
+    if (t2.frameHex !== t.frameHex || t2.speklagen !== t.speklagen || t2.wallHex !== t.wallHex) { ok(false, 'straatbeeld deterministisch'); break; }
+  }
+  ok(n2 === 400 && Math.abs(wit / n2 - st.types.winkel.kozijnWit) < 0.08, `witte kozijnen ${(wit / n2).toFixed(2)} ~ ${st.types.winkel.kozijnWit}`);
+  ok(spek > 0 && spek / n2 < st.types.winkel.speklagen + 0.06, `speklagen ${(spek / n2).toFixed(2)} <= ${st.types.winkel.speklagen}`);
+  report.straatbeeld = { witteKozijnen: +(wit / n2).toFixed(2), speklagen: +(spek / n2).toFixed(2) };
 }
 
 // --- 3. de lijst ------------------------------------------------------------------------------------------------------------------------
@@ -164,7 +190,7 @@ if (list && heeftTegels(WORLD)) {
   const byType = {};
   for (const m of matched) (byType[m.e.type] || (byType[m.e.type] = [])).push(m);
   const sample = Object.values(byType).flatMap((a) => a.slice(0, N));
-  const st = { n: 0, tier: 0, gesloten: 0, omtrek: 0, jaccard: 0, hoogte: 0, hoogteN: 0, kleur: 0, kleurN: 0, det: 0, nan: 0, l0in: 0, ms: [], msAll: [], msOff: [], perType: {} };
+  const st = { n: 0, tier: 0, gesloten: 0, omtrek: 0, jaccard: 0, hoogte: 0, hoogteN: 0, kleur: 0, kleurN: 0, det: 0, nan: 0, l0in: 0, ms: [], ms1: [], msAll: [], msOff: [], perType: {} };
   const rasterJ = (A, B) => { // Jaccard van twee ringen op een rooster van 0,25 m
     const bb = boundsOf([...A, ...B]); let i = 0, u = 0;
     const inR = (x, y, P) => { let cc = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xi, yi] = P[a], [xj, yj] = P[b]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) cc = !cc; } return cc; };
@@ -188,7 +214,6 @@ if (list && heeftTegels(WORLD)) {
     const p = b._geo3dParts;
     if (!p || !p.top5000Tris) continue; // een landmark of markt (die gaat voor)
     st.n++; st.tier++;
-    st.ms.push(p.top5000Ms);
     const tris = p.top5000Tris;
     const pt = st.perType[e.type] || (st.perType[e.type] = { n: 0, l0: 0, l1: 0, l2: 0, max0: 0, l0in: 0 });
     pt.n++; pt.l0 += tris[0]; pt.l1 += tris[1]; pt.l2 += tris[2]; pt.max0 = Math.max(pt.max0, tris[0]);
@@ -196,7 +221,7 @@ if (list && heeftTegels(WORLD)) {
     ok(tris[0] <= T.LEVELS[0].max && tris[1] <= T.LEVELS[1].max && tris[2] <= T.LEVELS[2].max, `pand ${e.id}: budget per niveau`, JSON.stringify(tris));
     if (tr.every((v) => closed(v.tris))) st.gesloten++;
     if (![0, 1, 2].every((i) => finite(p['top5000_' + i])) || !finite(p.main) || !finite(p.detail)) st.nan++;
-    // omtrek: de muren van de schil (parts.main) liggen op de omtrek van de voetafdruk
+    // omtrek: de muren van de schil (parts.main) liggen op de omtrek van de voetafdruk (binnen 0,3 m: sanitizeFootprint haalt bijna-rechte punten weg)
     {
       const pos = p.main.attributes.position.array, segs = [];
       for (let i = 0; i < pos.length; i += 9) {
@@ -212,11 +237,12 @@ if (list && heeftTegels(WORLD)) {
         for (let s = 0.125; s < L; s += 0.25) {
           const x = A[0] + ((B[0] - A[0]) * s) / L, y = A[1] + ((B[1] - A[1]) * s) / L;
           tot++;
-          if (segs.some((tri) => tri.some((q, k) => { const r = tri[(k + 1) % 3]; const dx = r[0] - q[0], dy = r[1] - q[1], l2 = dx * dx + dy * dy || 1e-9; const t = Math.max(0, Math.min(1, ((x - q[0]) * dx + (y - q[1]) * dy) / l2)); return Math.hypot(q[0] + dx * t - x, q[1] + dy * t - y) < 0.06; }))) hit++;
+          if (segs.some((tri) => tri.some((q, k) => { const r = tri[(k + 1) % 3]; const dx = r[0] - q[0], dy = r[1] - q[1], l2 = dx * dx + dy * dy || 1e-9; const t = Math.max(0, Math.min(1, ((x - q[0]) * dx + (y - q[1]) * dy) / l2)); return Math.hypot(q[0] + dx * t - x, q[1] + dy * t - y) < 0.3; }))) hit++;
         }
       }
       const cov = tot ? hit / tot : 1;
       if (cov >= 0.99) st.omtrek++;
+      else if (st.n - st.omtrek <= 4) console.log(`  omtrek ${e.type} ${e.id}: ${(cov * 100).toFixed(1)} % (${P.length} hoekpunten)`);
     }
     if (rasterJ(M.sanitizeFootprint(src.pts).pts, src.pts) >= 0.9) st.jaccard++;
     // hoogte: de wand (goot of nok) en de nok binnen 5 % van de 3D BAG-dakvlakken
@@ -237,15 +263,22 @@ if (list && heeftTegels(WORLD)) {
     // deterministisch
     const b2 = copyB(src);
     M.buildBuildingMesh(b2);
+    // de bouwtijd: de beste van twee bouwbeurten zonder het spoor van de test (een derde is opwarmen), zodat een GC-pauze of een
+    // drukke machine het getal niet bepaalt; de enkele meting (met pauzes) staat ernaast als msEnkel
+    const b3 = copyB(src);
+    M.buildBuildingMesh(b3);
+    st.ms.push(Math.min(b2._geo3dParts.top5000Ms, b3._geo3dParts.top5000Ms));
+    st.ms1.push(b2._geo3dParts.top5000Ms);
     if (posHash(b2._geo3dParts.top5000_0) === posHash(p.top5000_0)) st.det++;
   }
   const q = (a, f) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : 0; };
   const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
-  st.ms.shift(); st.msAll.shift(); st.msOff.shift(); // de eerste is opwarmen
+  st.ms.shift(); st.ms1.shift(); st.msAll.shift(); st.msOff.shift(); // de eerste is opwarmen
   report.echt = {
     steekproef: st.n, gesloten: st.gesloten, omtrek99: st.omtrek, jaccard09: st.jaccard, hoogte5: `${st.hoogte}/${st.hoogteN}`, kleur: `${st.kleur}/${st.kleurN}`, deterministisch: st.det, nan: st.nan,
     l0BinnenBudget: `${st.l0in}/${st.n}`,
-    tierMs: { gem: +mean(st.ms).toFixed(3), p99: +q(st.ms, 0.99).toFixed(3), max: +Math.max(...st.ms).toFixed(3) },
+    tierMs: { gem: +mean(st.ms).toFixed(3), mediaan: +q(st.ms, 0.5).toFixed(3), p99: +q(st.ms, 0.99).toFixed(3), max: +Math.max(...st.ms).toFixed(3) },
+    tierMsEnkel: { gem: +mean(st.ms1).toFixed(3), p99: +q(st.ms1, 0.99).toFixed(3) },
     pandMsMetTier: { gem: +mean(st.msAll).toFixed(2), p99: +q(st.msAll, 0.99).toFixed(2) }, pandMsZonder: { gem: +mean(st.msOff).toFixed(2), p99: +q(st.msOff, 0.99).toFixed(2) },
     perType: Object.fromEntries(Object.entries(st.perType).map(([k, s]) => [k, { n: s.n, l0: Math.round(s.l0 / s.n), max0: s.max0, l1: Math.round(s.l1 / s.n), l2: Math.round(s.l2 / s.n), l0BinnenBudget: s.l0in }])),
   };

@@ -1381,7 +1381,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
 
   if (!frame && roofKind === 'pitched') {
     const m = plan.wings[0], half = (m.c1 - m.c0) / 2;
-    const measured = b.hm ? b.hm - depth : null;
+    const measured = top && top.nok > depth ? top.nok - depth : b.hm ? b.hm - depth : null; // top 5000: de nok uit de 3D BAG
     const H = measured !== null ? Math.max(0.4, Math.min(8, measured)) : Math.min(7, half * Math.tan(archetype === 'house' ? 0.8 + r(17) * 0.2 : 0.7 + r(17) * 0.15));
     const hip = known === 'hip' || (!known && prof.roof === 'hip');
     const Hs = wingHeights(plan, H);
@@ -1396,7 +1396,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
     const R = frameMapper(frame, prof.ridgeDir);
     const pitch = roofKind === 'shed' ? 0.26 : (archetype === 'house' ? 0.8 + r(17) * 0.2 : 0.7 + r(17) * 0.15);
     // a measured ridge (b.hm over the walls) sets the roof's height
-    const measured = b.hm && roofKind === 'pitched' ? b.hm - depth : null;
+    const measured = roofKind !== 'pitched' ? null : top && top.nok > depth ? top.nok - depth : b.hm ? b.hm - depth : null;
     const H = measured !== null ? Math.max(0.4, Math.min(8, measured)) : Math.min(roofKind === 'shed' ? 3 : 7, R.half * Math.tan(pitch));
     const detached = !edges.some((e) => e.party);
     const endsOpen = [sideOpen(edges, [-R.A[0], 0, -R.A[2]], R.half), sideOpen(edges, R.A, R.half)];
@@ -1584,7 +1584,8 @@ function pickColors(b, box, archetype, fine) {
     const f = historicFamily(fine);
     // een gemeten gevel (facadecolour.js: foto, tekst; top 5000) gaat ook in een monumentgebied voor de familiekleur
     const own = prof.wallSrc === 'landmark' ? prof.wallHex : null;
-    return { wallHex: own !== null ? own : f.wall[Math.floor(fine * f.wall.length) % f.wall.length], roofHex: photoRoof !== null ? photoRoof : f.roof, frame: f.frame };
+    const topH = topOf(b);
+    return { wallHex: own !== null ? own : f.wall[Math.floor(fine * f.wall.length) % f.wall.length], roofHex: photoRoof !== null ? photoRoof : f.roof, frame: topH && topH.frameHex !== null ? topH.frameHex : f.frame };
   }
   if (archetype === 'industrial') {
     const topI = topOf(b);
@@ -1610,7 +1611,7 @@ function pickColors(b, box, archetype, fine) {
   return {
     wallHex: top && top.wallHex !== null && !measured ? top.wallHex : prof.wallHex !== null ? prof.wallHex : fam.wall[Math.floor(fine * fam.wall.length)],
     roofHex: prof.roofHex !== null ? prof.roofHex : fam.roof,
-    frame: prof.frame !== null ? prof.frame : fam.frame,
+    frame: top && top.frameHex !== null ? top.frameHex : prof.frame !== null ? prof.frame : fam.frame, // top 5000: het kozijn uit de straatbeeldtabel
   };
 }
 // de toon van een plat dak: de luchtfoto (profiel) of de hash van de plek, zoals altijd (dezelfde keuze voor het nabije en het verre mesh)
@@ -1977,8 +1978,8 @@ function buildBuildingMeshRaw(b) {
     if (top) {
       // de typologielaag in drie niveaus (top5000.js), om het midden van de voetafdruk gelegd zoals het gebouwdetailpakket
       const t5 = buildTop5000(built.rec, top, { edges: box.edges, cx: box.cx, cy: box.cy, w: box.w, d: box.d, depth, top: built.ridge || depth, hmax: top.hmax,
-        flat: built.roofKind !== 'pitched', wallHex, roofHex, frame });
-      t5.levels.forEach((l, i) => { if (l.geo) { l.geo.translate(-box.cx, 0, -box.cy); l.geo.computeBoundingSphere(); } parts['top5000_' + i] = l.geo || null; });
+        flat: built.roofKind !== 'pitched', wallHex, roofHex, frame, ox: box.cx, oz: box.cy });
+      t5.levels.forEach((l, i) => { if (l.geo) l.geo.computeBoundingSphere(); parts['top5000_' + i] = l.geo || null; });
       parts.top5000Tris = t5.levels.map((l) => l.tris);
       parts.top5000Parts = t5.parts;
       parts.top5000Ms = t5.ms;

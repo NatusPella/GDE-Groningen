@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { perfOff } from './devflags.js';
 import { dsWereld } from './worldpalette.js';
+import { HABBO_PALETTE } from './pixelart3d.js';
 import { TYPES, VARIANTS, idUnit } from './top5000types.js';
 import { WALL_TONES } from './buildingprofile.js';
 
@@ -44,6 +45,10 @@ export function setTop5000(data) {
   return data.rows.length;
 }
 export const top5000Count = () => (INDEX ? INDEX.n : 0);
+// Wat de steekproef van straatbeelden per type liet zien (game/data/top5000_straatbeeld.json, scripts: docs/TOP5000-GEBOUWEN.md):
+// het aandeel witte kozijnen, gepleisterde gevels en speklagen. Per pand deterministisch uit het pand-id; zonder tabel niets.
+let STREET = null;
+export function setTop5000Street(data) { STREET = data && data.v === 1 && data.types ? data.types : null; return !!STREET; }
 export const top5000On = () => !!INDEX && !perfOff('top5000');
 // het lijstpand op (x, y): het midden van de omhullende rechthoek van de voetafdruk, binnen r meter
 export function top5000At(x, y, r = 4) {
@@ -62,6 +67,8 @@ export function top5000At(x, y, r = 4) {
 export async function loadTop5000(base) {
   if (typeof fetch !== 'function' || (typeof location === 'undefined' && !base)) return 0;
   try {
+    // de straatbeeldtabel is klein en los: zonder die tabel tekent de tier gewoon de typologie
+    fetch(new URL('data/top5000_straatbeeld.json', base || location.href).href).then((r) => (r.ok ? r.json() : null)).then(setTop5000Street, () => {});
     const res = await fetch(new URL('data/top5000.json.gz', base || location.href).href);
     if (!res.ok) return 0;
     const buf = new Uint8Array(await res.arrayBuffer());
@@ -79,13 +86,23 @@ export async function loadTop5000(base) {
 export function top5000For(b, cx, cy) {
   if (!top5000On()) return null;
   if (b._top5000 !== undefined) return b._top5000;
-  const e = top5000At(cx, cy);
+  let e = top5000At(cx, cy);
+  // een tegelpand met een ander BAG-nummer is een buurpand (een ander pand met bijna hetzelfde midden)
+  if (e && b.bag && typeof e.id === 'number' && Number(b.bag) !== e.id) e = null;
   let out = null;
   if (e) {
     const spec = VARIANTS[e.type][e.v];
     const u = (k) => idUnit(e.id, k);
     const tones = spec.wand && WALL_TONES[spec.wand];
-    out = { ...e, spec, u, wallHex: tones ? tones[Math.floor(u(3) * tones.length) % tones.length] : null,
+    let wallHex = tones ? tones[Math.floor(u(3) * tones.length) % tones.length] : null, frameHex = null, speklagen = false;
+    const st = STREET && STREET[e.type];
+    if (st) {
+      const brick = /^baksteen/.test(spec.wand || ''), old = !e.year || e.year < 1940;
+      if (brick && old && u(7) < (st.gepleisterd || 0)) { const P = WALL_TONES[u(8) < 0.5 ? 'pleister-wit' : 'pleister-creme']; wallHex = P[Math.floor(u(11) * P.length) % P.length]; }
+      if (old && u(9) < (st.kozijnWit || 0)) frameHex = FRAME_WHITE;
+      speklagen = brick && old && wallHex !== null && !WALL_TONES['pleister-wit'].includes(wallHex) && !WALL_TONES['pleister-creme'].includes(wallHex) && u(10) < (st.speklagen || 0);
+    }
+    out = { ...e, spec, u, wallHex, frameHex, speklagen,
       rhythm: { bay: spec.rhythm.bay * (0.94 + u(4) * 0.12), w: spec.rhythm.w * (0.94 + u(5) * 0.12), hRatio: spec.rhythm.hRatio } };
   }
   Object.defineProperty(b, '_top5000', { value: out, enumerable: false, writable: true, configurable: true });
@@ -104,6 +121,7 @@ const shade = (hex, f) => {
   const r = Math.min(255, Math.round(((hex >> 16) & 255) * f)), g = Math.min(255, Math.round(((hex >> 8) & 255) * f)), b = Math.min(255, Math.round((hex & 255) * f));
   return (r << 16) | (g << 8) | b;
 };
+const FRAME_WHITE = HABBO_PALETTE.frameWhite; // het witte kozijn van de stad (pixelart3d.js)
 const STONE = 0xcdc8bd, HARD = 0x5a5d60, DARK = 0x3a3c3e, METAL = 0x8c9196, CONCRETE = 0x9a978f, LIGHT = 0xe3ddd0, LEAD = 0x5f6a70, COPPER = 0x5f8a7a, SLATE = 0x3e4449, GLASS = 0x7f8f99;
 const isBrick = (hex) => { const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255; return r > g + 25 && r > b + 35; };
 function toneOf(name, c) {
@@ -116,8 +134,9 @@ function toneOf(name, c) {
 
 // --- een snelle bouwer ---------------------------------------------------------------------------------------------------------
 // Hetzelfde uitvoerformaat als GeoBuilder (pixelart3d.js: positie, genormaliseerde int8-normaal, uint8-vertexkleur in de wereldkleur
-// van dsWereld, meter-UV, een groep per materiaal), maar rechtstreeks in getypeerde rijen: de bouwtijd van een pand blijft zo onder
-// 1 ms (GeoBuilder met gewone rijen haalde 1,5 tot 2 ms voor de drie niveaus).
+// van dsWereld, een groep per materiaal), maar rechtstreeks in getypeerde rijen en al om het midden van het pand gelegd (ox, oz): de
+// bouwtijd van een pand blijft zo onder 1 ms (GeoBuilder met gewone rijen haalde 1,5 tot 2 ms voor de drie niveaus). De UV is nul:
+// detailMaterial leest geen UV en glassMaterial (interiorglass.js) leest alleen uv.y < -10 als ruitcode; nul is gewoon glas.
 const _rgb = new Map();
 function rgbBytes(hex) {
   let c = _rgb.get(hex);
@@ -130,31 +149,29 @@ function rgbBytes(hex) {
 }
 // een bouwer per niveau, hergebruikt (het bouwen is synchroon): alleen build() maakt nieuwe rijen
 let SCRATCH = null;
-const scratch = (lvl) => { if (!SCRATCH) SCRATCH = [0, 1, 2].map(() => new FastGeo(2, 4096)); return SCRATCH[lvl].reset(); };
+const scratch = (lvl, ox, oz) => { if (!SCRATCH) SCRATCH = [0, 1, 2].map(() => new FastGeo(2, 4096)); return SCRATCH[lvl].reset(ox, oz); };
 class FastGeo {
   constructor(groups = 2, cap = 1024) {
     this.groups = [];
-    for (let i = 0; i < groups; i++) this.groups.push({ p: new Float32Array(cap * 9), c: new Uint8Array(cap * 9), uv: new Float32Array(cap * 6), n: 0 });
+    for (let i = 0; i < groups; i++) this.groups.push({ p: new Float32Array(cap * 9), c: new Uint8Array(cap * 9), nr: new Int8Array(cap * 9), n: 0 });
     this.triangleCount = 0;
   }
-  reset() { for (const G of this.groups) G.n = 0; this.triangleCount = 0; return this; }
+  reset(ox = 0, oz = 0) { for (const G of this.groups) G.n = 0; this.triangleCount = 0; this.ox = ox; this.oz = oz; return this; }
   _tri(gi, a, b, c, rgb) {
     const G = this.groups[gi];
     if ((G.n + 1) * 9 > G.p.length) {
       const grow = (arr, k) => { const o = new arr.constructor(arr.length * 2); o.set(arr); return o; };
-      G.p = grow(G.p); G.c = grow(G.c); G.uv = grow(G.uv);
+      G.p = grow(G.p); G.c = grow(G.c); G.nr = grow(G.nr);
     }
     const o = G.n * 9, P = G.p, C = G.c;
     P[o] = a[0]; P[o + 1] = a[1]; P[o + 2] = a[2]; P[o + 3] = b[0]; P[o + 4] = b[1]; P[o + 5] = b[2]; P[o + 6] = c[0]; P[o + 7] = c[1]; P[o + 8] = c[2];
     for (let k = 0; k < 9; k += 3) { C[o + k] = rgb[0]; C[o + k + 1] = rgb[1]; C[o + k + 2] = rgb[2]; }
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, U = G.uv, q = G.n * 6;
-    if (Math.abs(ny / nl) > 0.75) { U[q] = a[0]; U[q + 1] = a[2]; U[q + 2] = b[0]; U[q + 3] = b[2]; U[q + 4] = c[0]; U[q + 5] = c[2]; }
-    else {
-      const hl = Math.sqrt(nx * nx + nz * nz) || 1, tx = -nz / hl, tz = nx / hl;
-      U[q] = a[0] * tx + a[2] * tz; U[q + 1] = a[1]; U[q + 2] = b[0] * tx + b[2] * tz; U[q + 3] = b[1]; U[q + 4] = c[0] * tx + c[2] * tz; U[q + 5] = c[1];
-    }
+    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, N = G.nr;
+    const ix = Math.round((nx / nl) * 127), iy = Math.round((ny / nl) * 127), iz = Math.round((nz / nl) * 127);
+    N[o] = N[o + 3] = N[o + 6] = ix; N[o + 1] = N[o + 4] = N[o + 7] = iy; N[o + 2] = N[o + 5] = N[o + 8] = iz;
+    if (this.ox || this.oz) { P[o] -= this.ox; P[o + 3] -= this.ox; P[o + 6] -= this.ox; P[o + 2] -= this.oz; P[o + 5] -= this.oz; P[o + 8] -= this.oz; }
     G.n++; this.triangleCount++;
   }
   triOut(a, b, c, out, color, group = 0) {
@@ -177,17 +194,10 @@ class FastGeo {
     let start = 0;
     this.groups.forEach((G, i) => {
       if (!G.n) return;
-      pos.set(G.p.subarray(0, G.n * 9), start * 3); col.set(G.c.subarray(0, G.n * 9), start * 3); uv.set(G.uv.subarray(0, G.n * 6), start * 2);
+      pos.set(G.p.subarray(0, G.n * 9), start * 3); col.set(G.c.subarray(0, G.n * 9), start * 3); nor.set(G.nr.subarray(0, G.n * 9), start * 3);
       geometry.addGroup(start, G.n * 3, i);
       start += G.n * 3;
     });
-    for (let i = 0; i < pos.length; i += 9) {
-      const ux = pos[i + 3] - pos[i], uy = pos[i + 4] - pos[i + 1], uz = pos[i + 5] - pos[i + 2], vx = pos[i + 6] - pos[i], vy = pos[i + 7] - pos[i + 1], vz = pos[i + 8] - pos[i + 2];
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-      const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-      nx = Math.round((nx / l) * 127); ny = Math.round((ny / l) * 127); nz = Math.round((nz / l) * 127);
-      for (let k = 0; k < 9; k += 3) { nor[i + k] = nx; nor[i + k + 1] = ny; nor[i + k + 2] = nz; }
-    }
     geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true));
     geometry.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
@@ -213,15 +223,24 @@ const wp = (e, s, y, d) => [e.ax + e.tx * s + e.nx * d, y, e.ay + e.ty * s + e.n
 // een dichte balk tegen een gevelrand: s langs de rand, d naar buiten, y omhoog
 function ebox(c, e, s0, s1, y0, y1, d0, d1, color, group = G_DETAIL) {
   if (s1 - s0 < 1e-3 || y1 - y0 < 1e-3 || d1 - d0 < 1e-3) return;
-  vol(c, (X) => {
-    const n = [e.nx, 0, e.ny], t = [e.tx, 0, e.ty];
-    X.quadOut(wp(e, s0, y0, d1), wp(e, s1, y0, d1), wp(e, s1, y1, d1), wp(e, s0, y1, d1), n, color, group);
-    X.quadOut(wp(e, s0, y0, d0), wp(e, s1, y0, d0), wp(e, s1, y1, d0), wp(e, s0, y1, d0), [-n[0], 0, -n[2]], color, group);
-    X.quadOut(wp(e, s0, y1, d0), wp(e, s1, y1, d0), wp(e, s1, y1, d1), wp(e, s0, y1, d1), [0, 1, 0], color, group);
-    X.quadOut(wp(e, s0, y0, d0), wp(e, s1, y0, d0), wp(e, s1, y0, d1), wp(e, s0, y0, d1), [0, -1, 0], color, group);
-    X.quadOut(wp(e, s0, y0, d0), wp(e, s0, y0, d1), wp(e, s0, y1, d1), wp(e, s0, y1, d0), [-t[0], 0, -t[2]], color, group);
-    X.quadOut(wp(e, s1, y0, d0), wp(e, s1, y0, d1), wp(e, s1, y1, d1), wp(e, s1, y1, d0), t, color, group);
-  });
+  vol(c, (X) => boxQuads(X, e, s0, s1, y0, y1, d0, d1, color, group));
+}
+// de zes zijden van een balk in een randframe, met hergebruikte hoekpunten (de bouwer kopieert ze): geen rijen per hoek
+const BK = [0, 1, 2, 3, 4, 5, 6, 7].map(() => [0, 0, 0]), BN = [0, 1, 2, 3, 4, 5].map(() => [0, 0, 0]);
+function boxQuads(X, e, s0, s1, y0, y1, d0, d1, color, group) {
+  // hoek k: bit 0 = s1, bit 1 = y1, bit 2 = d1
+  for (let k = 0; k < 8; k++) {
+    const s = k & 1 ? s1 : s0, d = k & 4 ? d1 : d0, P = BK[k];
+    P[0] = e.ax + e.tx * s + e.nx * d; P[1] = k & 2 ? y1 : y0; P[2] = e.ay + e.ty * s + e.ny * d;
+  }
+  const N = BN;
+  N[0][0] = e.nx; N[0][2] = e.ny; N[1][0] = -e.nx; N[1][2] = -e.ny; N[2][1] = 1; N[3][1] = -1; N[4][0] = -e.tx; N[4][2] = -e.ty; N[5][0] = e.tx; N[5][2] = e.ty;
+  X.quadOut(BK[4], BK[5], BK[7], BK[6], N[0], color, group);
+  X.quadOut(BK[0], BK[1], BK[3], BK[2], N[1], color, group);
+  X.quadOut(BK[2], BK[3], BK[7], BK[6], N[2], color, group);
+  X.quadOut(BK[0], BK[1], BK[5], BK[4], N[3], color, group);
+  X.quadOut(BK[0], BK[4], BK[6], BK[2], N[4], color, group);
+  X.quadOut(BK[1], BK[5], BK[7], BK[3], N[5], color, group);
 }
 // een dicht driehoekig prisma tegen de gevel (fronton, topgevel): basis s0..s1 op hoogte y, top op y + h, diepte d0..d1
 function eprism(c, e, s0, s1, y, h, d0, d1, color) {
@@ -296,7 +315,7 @@ const PARTS = {
       ebox(c, e, -k.out, e.len + k.out, y0, y1, -0.02, k.out, col);
       // tandlijst: blokjes onder de lijst (alleen dichtbij)
       if (k.tand && c.lvl === 0) {
-        const n = Math.floor(e.len / 0.5);
+        const n = Math.floor(e.len / 0.6);
         for (let i = 0; i < n; i++) { const s = (i + 0.5) * (e.len / n); ebox(c, e, s - 0.09, s + 0.09, y0 - 0.16, y0, -0.02, k.out * 0.6, shade(col, 0.92)); }
       }
     }
@@ -317,9 +336,20 @@ const PARTS = {
     }
   },
   banden(c) {
-    if (!c.spec.banden || c.floorCount < 2) return;
+    if (!c.spec.banden) return;
+    // per verdieping een band; in een hal (een laag, hoger dan 4,5 m) de naden van de wandpanelen op een derde en twee derde
+    const ys = [];
+    if (c.floorCount >= 2) for (let f = 1; f < c.floorCount; f++) ys.push(f * c.floorH);
+    else if (c.spec.hal && c.depth > 4.5) ys.push(c.depth / 3, (2 * c.depth) / 3);
+    if (!ys.length) return;
     const col = isBrick(c.wallHex) ? shade(c.wallHex, 1.35) : shade(c.wallHex, 0.82);
-    for (const e of longOpen(c, 2.4)) for (let f = 1; f < c.floorCount; f++) ebox(c, e, -0.06, e.len + 0.06, f * c.floorH - 0.07, f * c.floorH + 0.08, -0.02, 0.07, col);
+    for (const e of longOpen(c, 2.4)) for (const y of ys) ebox(c, e, -0.06, e.len + 0.06, y - 0.07, y + 0.08, -0.02, 0.07, col);
+  },
+  // speklagen: lichte banden natuursteen in de baksteen (neorenaissance, 1870-1920), op de lange gevels tussen plint en kroon
+  speklagen(c) {
+    if (!c.t.speklagen) return;
+    const y0 = c.spec.plint ? Math.min(c.spec.plint.h, c.depth * 0.3) + 0.5 : 0.8, y1 = c.depth - (c.spec.kroon ? c.spec.kroon.h : 0.1) - 0.3;
+    for (const e of longOpen(c, 3)) for (let y = y0; y < y1; y += 0.75) ebox(c, e, 0, e.len, y, y + 0.14, -0.02, 0.025, STONE);
   },
   // de omlijsting boven en naast de ramen (de dorpel en de roeden tekent de gevelgenerator al)
   omlijsting(c) {
@@ -492,6 +522,23 @@ const PARTS = {
       if (c.lvl === 0) obox(c, x, z, 1, 0, 0.4, 0.53, y1, y1 + 0.12, STONE);
     }
   },
+  // hoeken: hoekblokken (kwaders) om en om op een oude gevel, een hoekprofiel op een nieuwe
+  hoeken(c) {
+    const old = (c.t.year && c.t.year < 1940) || c.spec.omlijsting === 'klassiek' || c.spec.omlijsting === 'boog';
+    const col = old ? (isBrick(c.wallHex) ? LIGHT : shade(c.wallHex, 0.8)) : METAL;
+    const y0 = c.spec.plint ? Math.min(c.spec.plint.h, c.depth * 0.3) : 0.1, y1 = c.depth - (c.spec.kroon ? c.spec.kroon.h : 0.1);
+    for (const e of longOpen(c, 2.5)) {
+      for (const s of [0, e.len]) {
+        const sg = s ? -1 : 1;
+        if (!old) { ebox(c, e, Math.min(s, s + sg * 0.22), Math.max(s, s + sg * 0.22), y0, y1, -0.02, 0.06, col); continue; }
+        const n = Math.max(2, Math.floor((y1 - y0) / 0.55));
+        for (let i = 0; i < n; i += 2) {
+          const w = (i / 2) % 2 ? 0.32 : 0.52, ya = y0 + ((y1 - y0) * i) / n, yb = y0 + ((y1 - y0) * (i + 1)) / n;
+          ebox(c, e, Math.min(s, s + sg * w), Math.max(s, s + sg * w), ya, yb, -0.02, 0.05, col);
+        }
+      }
+    }
+  },
   // regenpijpen op de hoeken en een goot langs elke open rand (een plat dak: alleen de pijpen)
   pijpen(c) {
     const col = c.t.year && c.t.year < 1945 ? 0x6f767b : 0x4a4e52;
@@ -560,7 +607,7 @@ const PARTS = {
 // volgorde = prioriteit; per niveau welke onderdelen meedoen
 const ORDER = [
   ['kroning', [0, 1, 2]], ['risaliet', [0, 1, 2]], ['entree', [0, 1]], ['gevelvlak', [0, 1]], ['kroon', [0, 1]], ['plint', [0, 1]], ['schoorstenen', [0, 1]],
-  ['lisenen', [0]], ['banden', [0]], ['omlijsting', [0]], ['pijpen', [0]],
+  ['lisenen', [0]], ['banden', [0]], ['omlijsting', [0]], ['speklagen', [0]], ['hoeken', [0]], ['pijpen', [0]],
 ];
 export const PART_NAMES = ORDER.map(([n]) => n);
 
@@ -581,7 +628,7 @@ export function buildTop5000(rec, t, g, { trace = TRACE, levels = [0, 1, 2] } = 
   const windows = rec && rec.windows ? rec.windows.slice().sort((p, q) => (p.e === main ? 0 : 1) - (q.e === main ? 0 : 1)) : [];
   for (const lvl of [0, 1, 2]) {
     if (!levels.includes(lvl)) { out.push({ geo: null, tris: 0 }); continue; }
-    const X = scratch(lvl);
+    const X = scratch(lvl, g.ox || 0, g.oz || 0);
     const c = { X, spec: t.spec, t, u: t.u, open: (rec && rec.open) || g.edges.filter((e) => !e.party && e.len >= 1.6), edges: g.edges, main, door, windows,
       floorH: rec ? rec.floorH : g.depth, floorCount: rec ? rec.floorCount : 1, bay: (rec && rec.bay) || t.rhythm.bay, roof: rec && rec.roof,
       depth: g.depth, top: Math.max(g.depth, g.top || g.depth), hmax: Math.max(g.hmax || 0, g.top || 0, g.depth), flat: !!g.flat, cx: g.cx, cy: g.cy, w: g.w, d: g.d,

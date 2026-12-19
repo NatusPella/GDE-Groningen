@@ -35,9 +35,10 @@ export const VARIANTS = {
       entree: { kind: 'luifel', w: 4.5, d: 2.2 }, kroning: { kind: 'toren', pos: 'hoek', size: 0.22, spits: 'plat' }, wand: 'baksteen-geel', dak: 'gable' }),
   ],
   kapel: [
-    V({ key: 'kapel-baksteen', hal: true, rhythm: { bay: 3.2, w: 1.0, hRatio: 0.6 }, plint: { h: 0.5, out: 0.08, tone: 'steen' }, omlijsting: 'boog', entree: { kind: 'portaal', w: 1.8, d: 1.0 },
+    V({ key: 'kapel-baksteen', hal: true, rhythm: { bay: 3.2, w: 1.0, hRatio: 0.6 }, plint: { h: 0.5, out: 0.08, tone: 'steen' }, lisenen: { every: 1, w: 0.5, out: 0.3, tone: 'wand' }, banden: true, omlijsting: 'boog', entree: { kind: 'portaal', w: 1.8, d: 1.0 },
       kroning: { kind: 'dakruiter', pos: 'voor', size: 0.16 }, wand: 'baksteen-rood', dak: 'gable' }),
     V({ key: 'aula-modern', jaar: [1950, 9999], hal: true, rhythm: { bay: 2.6, w: 1.6, hRatio: 0.7 }, plint: { h: 0.35, out: 0.05, tone: 'donker' }, kroon: { h: 0.45, out: 0.35, tone: 'donker' },
+      lisenen: { every: 1, w: 0.3, out: 0.12, tone: 'donker' },
       omlijsting: 'strak', entree: { kind: 'luifel', w: 4, d: 2.5 }, wand: 'baksteen-bruin', dak: 'flat' }),
   ],
   school: [
@@ -101,7 +102,8 @@ export const VARIANTS = {
       entree: { kind: 'luik', w: 1.8, d: 0.4 }, wand: 'baksteen-bruin', dak: 'gable' }),
     V({ key: 'silo', jaar: [1900, 9999], rhythm: { bay: 5.0, w: 0.9, hRatio: 0.3 }, plint: { h: 0.6, out: 0.04, tone: 'beton' }, kroon: { h: 0.5, out: 0.1, tone: 'beton' }, kroning: { kind: 'opbouw', pos: 'midden', size: 0.3 },
       gevelvlak: 'silo', wand: 'beton', dak: 'flat' }),
-    V({ key: 'hal-modern', jaar: [1960, 9999], rhythm: { bay: 6.0, w: 3.2, hRatio: 0.25 }, plint: { h: 0.9, out: 0.03, tone: 'beton' }, kroon: { h: 0.5, out: 0.08, tone: 'metaal' },
+    V({ key: 'hal-modern', jaar: [1960, 9999], hal: true, rhythm: { bay: 6.0, w: 3.2, hRatio: 0.25 }, plint: { h: 0.9, out: 0.03, tone: 'beton' }, kroon: { h: 0.5, out: 0.08, tone: 'metaal' },
+      lisenen: { every: 1, w: 0.3, out: 0.12, tone: 'metaal' }, banden: true,
       entree: { kind: 'kap', w: 5, d: 2.5 }, wand: 'metaal', dak: 'flat' }),
   ],
   boerderij: [
@@ -139,8 +141,10 @@ export const VARIANTS = {
   ],
   sport: [
     V({ key: 'sporthal', jaar: [1960, 9999], hal: true, rhythm: { bay: 5.5, w: 3.5, hRatio: 0.25 }, plint: { h: 1.2, out: 0.04, tone: 'baksteen' }, kroon: { h: 0.6, out: 0.15, tone: 'metaal' },
+      lisenen: { every: 1, w: 0.3, out: 0.14, tone: 'metaal' }, banden: true, gevelvlak: 'lamellen',
       entree: { kind: 'kap', w: 6, d: 3 }, wand: 'metaal', dak: 'flat' }),
     V({ key: 'zwembad', jaar: [1960, 9999], hal: true, rhythm: { bay: 4.0, w: 3.2, hRatio: 0.6 }, plint: { h: 0.6, out: 0.04, tone: 'donker' }, kroon: { h: 0.8, out: 0.3, tone: 'licht' },
+      lisenen: { every: 1, w: 0.35, out: 0.12, tone: 'licht' }, banden: true,
       entree: { kind: 'kap', w: 7, d: 3.5 }, kroning: { kind: 'lantaarn', pos: 'midden', size: 0.3 }, wand: 'baksteen-geel', dak: 'flat' }),
     V({ key: 'gymzaal-oud', jaar: [0, 1960], hal: true, rhythm: { bay: 3.6, w: 1.6, hRatio: 0.45 }, plint: { h: 0.8, out: 0.08, tone: 'donker' }, lisenen: { every: 1, w: 0.4, out: 0.15, tone: 'wand' },
       omlijsting: 'strak', entree: { kind: 'luifel', w: 2.8, d: 1.4 }, wand: 'baksteen-rood', dak: 'gable' }),
@@ -149,6 +153,7 @@ export const VARIANTS = {
     V({ key: 'stationsgebouw', jaar: [1860, 1940], rhythm: { bay: 3.0, w: 1.5, hRatio: 0.62 }, plint: { h: 0.9, out: 0.1, tone: 'steen' }, banden: true, kroon: { h: 0.4, out: 0.3, tand: true, tone: 'licht' },
       omlijsting: 'boog', risaliet: { w: 0.28, out: 0.4, rise: 2.4, crown: 'topgevel' }, entree: { kind: 'luifel', w: 10, d: 3.5 }, kroning: { kind: 'dakruiter', pos: 'midden', size: 0.12 }, schoorstenen: 2, wand: 'baksteen-rood', dak: 'gable' }),
     V({ key: 'busstation', jaar: [1950, 9999], hal: true, rhythm: { bay: 4.0, w: 3.4, hRatio: 0.7 }, plint: { h: 0.3, out: 0.03, tone: 'donker' }, kroon: { h: 0.5, out: 1.2, tone: 'metaal' },
+      lisenen: { every: 1, w: 0.25, out: 0.1, tone: 'metaal' },
       entree: { kind: 'kap', w: 12, d: 5 }, wand: 'glas', dak: 'flat' }),
   ],
   kasteel: [
@@ -158,7 +163,7 @@ export const VARIANTS = {
       entree: { kind: 'trap', w: 2.0, d: 1.4 }, kroning: { kind: 'koepel', pos: 'midden', size: 0.14 }, schoorstenen: 2, wand: 'pleister-wit', dak: 'hip' }),
   ],
   molen: [
-    V({ key: 'molenromp', hal: true, rhythm: { bay: 3.0, w: 0.8, hRatio: 0.3 }, plint: { h: 0.6, out: 0.08, tone: 'donker' }, entree: { kind: 'stoep', w: 1.2, d: 0.9 }, kroning: { kind: 'kap', pos: 'midden', size: 0.6 },
+    V({ key: 'molenromp', hal: true, rhythm: { bay: 3.0, w: 0.8, hRatio: 0.3 }, plint: { h: 0.6, out: 0.08, tone: 'donker' }, banden: true, lisenen: { every: 1, w: 0.3, out: 0.1, tone: 'donker' }, entree: { kind: 'stoep', w: 1.2, d: 0.9 }, kroning: { kind: 'kap', pos: 'midden', size: 0.6 },
       wand: 'baksteen-donker', dak: 'flat' }),
     V({ key: 'molenschuur', rhythm: { bay: 3.0, w: 1.0, hRatio: 0.45 }, plint: { h: 0.5, out: 0.06, tone: 'donker' }, entree: { kind: 'luik', w: 2.0, d: 0.4 }, wand: 'hout', dak: 'gable' }),
   ],
