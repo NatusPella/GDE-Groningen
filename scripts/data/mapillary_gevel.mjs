@@ -223,7 +223,7 @@ async function main() {
     stat.ok++;
     const [rx, ry] = wgsToRd(b.lat, b.lon);
     rows.push({ id: b.id, rx: Math.round(rx * 10) / 10, ry: Math.round(ry * 10) / 10, hex: agg.hex, n: agg.n, spread: agg.spread, top: b.top !== null });
-    sheet.push({ img: previews[0].img, quad: previews[0].quad, colours: cols, final: agg.rgb, id: b.id });
+    sheet.push({ img: previews[0].img, quad: previews[0].quad, colours: cols, final: agg.rgb, id: b.id, n: agg.n });
   }
   console.log(`detecties nieuw ${nDet}, miniaturen nieuw ${nDl}, panden met kleur ${stat.ok} (zonder beeld ${stat.zonderBeeld}, zonder gevelvlak in beeld ${stat.zonderVlak}, zonder kleur ${stat.zonderKleur})` + (client ? `, verzoeken ${client.requests}, x-app-usage ${client.usage}` : ''));
   fs.writeFileSync(path.join(cache, 'gevel_rijen.json'), JSON.stringify(rows));
@@ -234,8 +234,10 @@ async function main() {
   const nB = Number(arg('bladen', 0));
   if (nB) {
     fs.mkdirSync(path.join(cache, 'bladen'), { recursive: true });
-    const stap = Math.max(1, Math.floor(sheet.length / (nB * 12)));
-    const pick = sheet.filter((_, i) => i % stap === 0).slice(0, nB * 12);
+    // de controle gaat over de panden die het spel gebruikt (betrouwbaarheid 2 of meer); met --alle ook de rest
+    const pool = process.argv.includes('--alle') ? sheet : sheet.filter((x) => x.n >= 2);
+    const stap = Math.max(1, Math.floor(pool.length / (nB * 12)));
+    const pick = pool.filter((_, i) => i % stap === 0).slice(0, nB * 12);
     for (let i = 0; i < nB; i++) { const part = pick.slice(i * 12, i * 12 + 12); if (part.length) fs.writeFileSync(path.join(cache, 'bladen', 'blad_' + (i + 1) + '.png'), contactSheet(part)); }
     fs.writeFileSync(path.join(cache, 'bladen', 'volgorde.json'), JSON.stringify(pick.map((p) => p.id)));
   }

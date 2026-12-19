@@ -56,6 +56,10 @@ const r3 = facadeColor(scene({ cast: [0.88, 1, 1.15] }), polys);
 ok(r3.wb && dist(r3.rgb, [150, 70, 52]) < dist(facadeColor(scene({ cast: [0.88, 1, 1.15] }), { ...polys, road: [] }).rgb, [150, 70, 52]) + 1, 'de witbalans uit het asfalt corrigeert de kleurzweem (niet slechter)');
 ok(facadeColor(scene(), { building: [[[0, 0], [0.02, 0], [0.02, 0.02]]], exclude: [], road: [] }) === null, 'te weinig pixels: geen resultaat');
 ok(dist(facadeColor(scene({ brick: [225, 218, 200] }), polys).rgb, [225, 218, 200]) < 16, 'witte gevel blijft wit');
+const bomen = scene(); for (let y = 100; y < 380; y++) for (let x = 90; x < 600; x++) if (((x >> 3) + (y >> 3)) % 4) { const o = (y * 640 + x) * 4; bomen.data[o] = 20; bomen.data[o + 1] = 38; bomen.data[o + 2] = 28; }
+ok(facadeColor(bomen, polys) === null, 'een gevel die achter (donkere) bomen staat geeft geen kleur');
+const grijzeLucht = scene({ brick: [200, 205, 215] });
+ok(facadeColor(grijzeLucht, polys) === null, 'lichte, blauwachtige vlakken (overtrokken lucht) tellen niet als gevel');
 
 // --- segmenten uit detecties ---
 const b64 = (rings) => encodePolygonTile(rings).toString('base64');
