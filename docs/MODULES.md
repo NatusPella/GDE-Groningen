@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2326 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2328 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -1528,8 +1528,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadragerules.js | 154 | Verkeersruzie (issue #44) en wapens oppakken (issue #52). |
 | roadrules.js | 342 | The rules of a road (docs/WEGEN-REALISME.md): the one source of truth for the legal speed limit, the access in time (inrijverbod, voetgangersgebied with a lo... |
 | roadshards.js | 62 | Glas en spijkers op de weg (#41): een auto die total loss gaat laat een strooiveld glasscherven achter; rijd je erdoorheen, dan kan een band lek gaan (v.flat... |
-| roadsigns/catalog.js | 443 | De catalogus van de Nederlandse verkeerstekens (RVV 1990, bijlage 1) plus de bewegwijzering, de onderborden, de spoorwegtekens en de snelwegtekens die het sp... |
+| roadsigns/catalog.js | 444 | De catalogus van de Nederlandse verkeerstekens (RVV 1990, bijlage 1) plus de bewegwijzering, de onderborden, de spoorwegtekens en de snelwegtekens die het sp... |
 | roadsigns/draw.js | 217 | Tekent een bord uit de catalogus (catalog.js): het kader van de vorm, het pictogram en de eigen tekst van het bord (plaatsnaam, wegnummer, wegwijzerregels). |
+| roadsigns/msi.js | 134 | De matrixsignaalgevers (MSI) boven de snelweg en de Ring (docs/SNELWEGBEBORDING.md): de portalen op de echte plekken (game/data/msi_groningen.json, uit de op... |
+| roadsigns/msi3d.js | 180 | De matrixportalen in 3D (docs/SNELWEGBEBORDING.md): de portalen van roadsigns/msi.js op de echte plekken boven de rijbaan, met per strook een LED-beeld uit d... |
 | roadsigns/placement.js | 261 | Waar welk verkeersbord staat, uit het wegennet en de kaartdata (docs/VERKEERSBORDEN.md). |
 | roadsigns/signfont.js | 13 | Gegenereerd door node scripts/roadsigns_font.mjs uit game/fonts/BarlowCondensed-SemiBold.ttf (SIL OFL 1.1, game/fonts/LICENSE.md). |
 | roadsigns/signs3d.js | 147 | De verkeersborden in 3D (docs/VERKEERSBORDEN.md): de borden van roadsigns/placement.js als instanced meshes. |
@@ -1811,7 +1813,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | spawnbinnen.js | 218 | Binnenspawn (wens van de eigenaar, 22-11): verschijnt de speler bij een thuisplek, dan staat hij BINNEN in de woning en niet beneden voor de deur. |
 | speakers.js | 112 | Speaker colours for every subtitle surface (cutscenes, bubbles, calls, banter, the phone). |
 | speech.js | 249 | The one talking channel. |
-| speedlimit.js | 83 | The speed limit of the road under the wheels, for the little round sign beside the speedometer (golf4-g1, audit 3 B3), and the ONE margin both the agent (off... |
+| speedlimit.js | 86 | The speed limit of the road under the wheels, for the little round sign beside the speedometer (golf4-g1, audit 3 B3), and the ONE margin both the agent (off... |
 | speellijsten.js | 54 | Zomerprogramma, speellijsten (#1672): vier lijsten van bestaande uitdagingen (prestaties) met een omroeper en een eindbeloning. |
 | speellijstenlive.js | 17 | Zomerprogramma (#1672): koppelt de speellijsten (speellijsten.js) aan de prestaties. |
 | speeltijd.js | 18 | Speeltijd (#1647): hoeveel speluren zijn er echt gespeeld tussen twee metingen van de klok? Slapen, de trein en een cheat zetten de klok in een keer vooruit;... |
@@ -1929,7 +1931,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | streetevents.js | 361 | Straatgebeurtenissen (#1316, epic Levende stad): kleine, korte scènes die af en toe ergens in de stad opduiken en weer verdwijnen als je wegrijdt. |
 | streetevents3d.js | 55 | De props van een straatgebeurtenis in beeld (#1316): de geometrie komt uit het propregister (propmodels3d.js propGeometry, gedeeld en eenmaal gebouwd), het m... |
 | streetfurniture.js | 690 | Street furniture from OSM and from rules (docs/PROVINCIE-PLAN.md 2.14), one tile at a time and deterministic: the same tile data gives the same items in ever... |
-| streetfurniture3d.js | 664 | Street furniture in the game (docs/PROVINCIE-PLAN.md 2.14): the items of streetfurniture.js furnitureForTile, generated per 1 km tile round the player (cache... |
+| streetfurniture3d.js | 667 | Street furniture in the game (docs/PROVINCIE-PLAN.md 2.14): the items of streetfurniture.js furnitureForTile, generated per 1 km tile round the player (cache... |
 | streetlife.js | 479 | Open-wereldleven, batch 1: the people on foot and what you can do with them. |
 | streetlife3d.js | 163 | Models for the street life (streetlifedata.js): what walkers carry (a sofa, a mattress, a plant, a bundle of De Reep), Bernhard's cart and the crate and cup ... |
 | streetlifedata.js | 333 | Open-wereldleven, batch 1: the pure rules behind the ambient street life. |

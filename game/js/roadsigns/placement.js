@@ -48,7 +48,7 @@ export function onCarriageway(map, x, y, margin = 0.3) {
 }
 
 // de onderrand: 2,2 m waar voetgangers of fietsers onder het bord door lopen (kom, stoep), anders 1,5 m (berm)
-const clearOf = (road, x, y) => ((road.cat === 'major' || road.cat === 'normal') && legalLimitKmh(road, x, y) <= 50 ? MOUNT.clearFoot : MOUNT.clearVerge);
+const clearOf = (road, x, y) => ((road.cat === 'major' || road.cat === 'normal') && legalLimitKmh(road, x, y, false) <= 50 ? MOUNT.clearFoot : MOUNT.clearVerge);
 
 // Het bord naast een arm van een knoop: travel +1 voor verkeer dat van de knoop af rijdt (langs +u), -1 voor verkeer dat naar de
 // knoop rijdt; along m vanaf de knoop. Rechts van het verkeer (y naar het zuiden: rechts van (ux, uy) is (-uy, ux)), kijkend naar het verkeer.
@@ -73,7 +73,7 @@ function alongArm(a, s) {
   }
   return null;
 }
-const limitOnArm = (a, s = 25) => { const p = alongArm(a, s); return p ? legalLimitKmh(a.road, p.x, p.y) : 0; };
+const limitOnArm = (a, s = 25) => { const p = alongArm(a, s); return p ? legalLimitKmh(a.road, p.x, p.y, false) : 0; };
 
 // Waar de B1-borden van een voorrangskruispunt staan: op elke arm van een voorrangsweg die je op kunt rijden, 9 m voor de rijbaan
 // van de weg die voorrang verleent, rechts van het aankomende verkeer
@@ -211,7 +211,7 @@ export function roadSignsForMap(map) {
         // verkeer rijdt in richting travel*(ux, uy) naar de overweg toe
         const tx = ux * travel, ty = uy * travel, off = (road.width || 6) / 2 + LATERAL;
         const at = (d) => ({ x: cx - tx * (half + d) - ty * off, y: cy - ty * (half + d) + tx * off, a: Math.atan2(-ty, -tx) });
-        const kom = legalLimitKmh(road, cx, cy) <= 50;
+        const kom = legalLimitKmh(road, cx, cy, false) <= 50;
         if (kom) { push('J10', at(60), road, null, 'overweg'); continue; }
         push('J10', at(242), road, null, 'overweg');
         for (const [d, n] of [[240, 3], [160, 2], [80, 1]]) push('SPOOR-baken-' + n, at(d), road, null, 'overweg');

@@ -3052,7 +3052,7 @@ export function update3D(dt, world) {
   updateMovableBridges3D(focus.x, focus.y, waterNight);
   updateSluizen3D(scene, focus.x, focus.y, waterNight);
   probe.mark('3d:roads:batch+sluizen');
-  if (!world.cinemaLean) updateStreetFurniture3D(focus.x, focus.y);
+  if (!world.cinemaLean) updateStreetFurniture3D(focus.x, focus.y, false, world);
   probe.mark('3d:roads:meubilair');
   syncTrees(world, focus.x, focus.y);
   syncTreeImpostors(world, focus.x, focus.y);

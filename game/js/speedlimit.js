@@ -35,9 +35,12 @@ function komAt(x, y) {
 }
 const round5 = (kmh) => (kmh >= MIN_LIMIT_KMH ? Math.round(kmh / 5) * 5 : 0);
 const NO_CTX = {};
+// ctx false (or { dynamic: false }): zonder de matrixborden (de vaste borden langs de weg, roadsigns/placement.js)
 export function legalLimitKmh(road, x, y, ctx = NO_CTX) {
   if (!road) return 0;
-  if (dynamicLimit) { const d = dynamicLimit(road, x, y); if (d > 0) return d; }
+  const dynamic = ctx !== false && !(ctx && ctx.dynamic === false);
+  if (typeof ctx !== 'object' || ctx === null) ctx = NO_CTX;
+  if (dynamic && dynamicLimit) { const d = dynamicLimit(road, x, y); if (d > 0) return d; }
   if (!road.type) return road.cat === undefined || road.cat === 'major' || road.cat === 'normal' || road.cat === 'minor' ? round5(road.speed > 0 ? road.speed * 3.6 : 0) : 0;
   if (road.kom === undefined) {
     let builtUp = komAt(x, y);
