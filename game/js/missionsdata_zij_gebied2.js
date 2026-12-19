@@ -57,14 +57,14 @@ export const ZIJ_GEBIED2_BRON = [
   }),
   zij({
     mid: 'stwoonboot', label: 'Vlaggetjes aan de Noorderhaven', plek: at('stwoonboot'),
-    intro: ['Aan de Noorderhaven ligt woonboot De Vlijt van Okko Bronsema. Morgen is de schouw van de woonboten en zijn vlaggenlijn hangt nog in de knoop op het dak.', 'Doel: ga naar de kade, kies de volgorde van de vlaggetjes en hijs de lijn op het goede moment, zodat hij strak over de boot hangt.'],
-    outro: 'De lijn hangt strak van de mast tot de kade. Okko zwaait naar de overkant, en achter een raam aan de overkant zwaait iemand terug.',
-    timeUp: 'de vlaggetjes hangen nog in de knoop, en Okko noemt dat een kunstwerk', costRow: ['Gehesen', 'Elf vlaggetjes over De Vlijt'], reward: 120,
+    intro: ['Aan de Noorderhaven ligt woonboot De Vlijt van Obbe Bronsema. Morgen is de schouw van de woonboten en zijn vlaggenlijn hangt nog in de knoop op het dak.', 'Doel: ga naar de kade, kies de volgorde van de vlaggetjes en hijs de lijn op het goede moment, zodat hij strak over de boot hangt.'],
+    outro: 'De lijn hangt strak van de mast tot de kade. Obbe zwaait naar de overkant, en achter een raam aan de overkant zwaait iemand terug.',
+    timeUp: 'de vlaggetjes hangen nog in de knoop, en Obbe noemt dat een kunstwerk', costRow: ['Gehesen', 'Elf vlaggetjes over De Vlijt'], reward: 120,
     tagRows: { 'vlag-strak': ['De vlaggenlijn', 'Strak als een waslijn op maandag'], 'vlag-slap': ['De vlaggenlijn', 'Een beetje slap, maar wel vrolijk'] },
     say: 'De Noorderhaven, een woonboot en een vlaggenlijn in de knoop.',
     stages: [
-      { kind: 'goto', target: at('stwoonboot'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar woonboot De Vlijt aan de Noorderhaven', say: 'De boot met de geraniums op het dak. Okko staat ernaast met een bol touw.' },
-      { ...keuze('Okko Bronsema', 'Welke volgorde? Daar ligt de jury wakker van.', [['Alle kleuren door elkaar', 'Het lijkt op een verjaardag. Okko vindt dat een goed teken.'], ['Rood, wit en blauw, steeds weer', 'Netjes. Een buurman salueert vanaf de brug.'], ['Van klein naar groot', 'De kleinste vlaggetjes vooraan, de grootste bij de mast. Heel overzichtelijk.']]), kicker: 'De volgorde', label: 'Kies de volgorde van de vlaggetjes', say: 'Er bestaat geen foute volgorde. Wel een vrolijke.' },
+      { kind: 'goto', target: at('stwoonboot'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar woonboot De Vlijt aan de Noorderhaven', say: 'De boot met de geraniums op het dak. Obbe staat ernaast met een bol touw.' },
+      { ...keuze('Obbe Bronsema', 'Welke volgorde? Daar ligt de jury wakker van.', [['Alle kleuren door elkaar', 'Het lijkt op een verjaardag. Obbe vindt dat een goed teken.'], ['Rood, wit en blauw, steeds weer', 'Netjes. Een buurman salueert vanaf de brug.'], ['Van klein naar groot', 'De kleinste vlaggetjes vooraan, de grootste bij de mast. Heel overzichtelijk.']]), kicker: 'De volgorde', label: 'Kies de volgorde van de vlaggetjes', say: 'Er bestaat geen foute volgorde. Wel een vrolijke.' },
       { kind: 'timing', kicker: 'De lijn', help: 'trek als de wind even stil valt', goodAt: 2, tagGood: 'vlag-strak', tagLow: 'vlag-slap', label: 'Hijs de vlaggenlijn tot aan de mast', say: 'Trekken als het waait helpt niet. Wacht op de stilte.', rounds: rondes([['Het eerste stuk gaat omhoog.', 'Het blijft hangen.', 'Het zakt weer een stukje.'], ['Een windvlaag pakt de vlaggetjes.', 'De lijn houdt.', 'Een vlaggetje draait zich om.'], ['De mast is bijna bereikt.', 'Strak.', 'Bijna strak, en heel feestelijk.']]) },
     ],
   }),
@@ -170,7 +170,7 @@ export const ZIJ_GEBIED2_BRON = [
     say: 'Noordlaren, het Zuidlaardermeer, een steiger en een bootje dat niet terug wil.',
     stages: [
       { kind: 'goto', target: at('wkstilleles'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar de steiger van de zeilschool bij Noordlaren', say: 'Aan het eind van de steiger staat Roelina met een fluitje dat ze niet gebruikt.' },
-      { ...keuze('Roelina Wubs', 'Er is geen wind. Hoe krijgen we ze terug?', [['Wachten op een briesje', 'Roelina kijkt naar het water. Het water kijkt terug.'], ['Met de rubberboot erheen', 'De motor slaat aan. De twee in het bootje kijken alsof ze gestoord worden.'], ['Een lange lijn vanaf de steiger', 'Roelina knikt. Dat is de rustigste manier.']]), kicker: 'De aanpak', label: 'Kies hoe je het bootje terughaalt', say: 'Er is geen haast. Alleen een les die eigenlijk al voorbij is.' },
+      { ...keuze('Roelina Wubs', 'Er is geen wind. Hoe krijgen we ze terug?', [['Wachten op een briesje', 'Roelina kijkt naar het water. Het water kijkt terug.'], ['Met de rubberboot erheen', 'De motor slaat aan. De twee in het bootje kijken alsof ze gewekt worden.'], ['Een lange lijn vanaf de steiger', 'Roelina knikt. Dat is de rustigste manier.']]), kicker: 'De aanpak', label: 'Kies hoe je het bootje terughaalt', say: 'Er is geen haast. Alleen een les die eigenlijk al voorbij is.' },
       { kind: 'timing', kicker: 'De lijn', help: 'gooi als het bootje naar je toe draait', goodAt: 2, tagGood: 'lijn-raak', tagLow: 'lijn-nat', label: 'Gooi de lijn naar het bootje', say: 'Mik op de boeg, niet op de zeilers.', rounds: rondes([['Het bootje draait een kwartslag.', 'De lijn vliegt goed.', 'Hij valt in het water.'], ['Een eend zwemt ertussen.', 'Over de eend heen.', 'De eend kijkt beledigd.'], ['De boeg wijst naar de steiger.', 'Raak.', 'Raak, na een nat begin.']]) },
     ],
   }),

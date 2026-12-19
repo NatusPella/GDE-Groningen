@@ -201,6 +201,22 @@
    "name": "Hennie Zwiers",
    "voice": "Hennie"
   },
+  "wietske": {
+   "name": "Wietske Doornbos",
+   "voice": "Wietske"
+  },
+  "gosse": {
+   "name": "Gosse Hoiting",
+   "voice": "Gosse"
+  },
+  "ria": {
+   "name": "Ria Mollema",
+   "voice": "Ria"
+  },
+  "sieger": {
+   "name": "Sieger Huizinga",
+   "voice": "Sieger"
+  },
   "kustwachter": {
    "name": "Kustwachter",
    "voice": "Kustwachter"
@@ -36156,6 +36172,319 @@
    ]
   },
   {
+   "id": "h10s-straatkrant",
+   "title": "De Straatkrant van de Oosterparkwijk",
+   "act": 2,
+   "region": "Stad, Oosterparkwijk, een tafeltje op de stoep",
+   "vehicle": "te voet",
+   "step": "h10s-straatkrant",
+   "kind": "key",
+   "regie": [
+    "late ochtend, zon op de stoep. In een straat in de Oosterparkwijk staat een klaptafel met twee koppen koffie en een stapel gekopieerde krantjes onder een steen. Een naamkaart toont Ria Mollema, de Straatkrant. Ria zit erachter in een gebloemde blouse, met een schrift en een potlood achter haar oor.",
+    "Ria slaat het schrift open. Bovenaan staat met potlood: NIEUW IN DE WIJK.",
+    "Tessa kijkt naar Tammo. Tammo kijkt naar zijn koffie."
+   ],
+   "lines": [
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Moi. Jullie zijn van de wedstrijd. Ga zitten, de koffie is al ingeschonken.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "U bent Ria? Van de Straatkrant?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Ria Mollema. Hoofdredacteur, verslaggever en bezorger. Oplage zesendertig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Zesendertig?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "De hele straat, plus mijn zus in Haren. Zij leest hem het grondigst.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Eerste vraag. Waar komen jullie vandaan?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Ik van een erf bij Siddeburen, hij uit de Stad.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Mooi. Tweede vraag. Hoe lang zijn jullie al samen?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "We zijn vrienden. Al sinds de studie.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Vrienden. Ik schrijf het met potlood.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Waarom met potlood?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Dertig jaar krant. Wat eerst met potlood staat, wordt later inkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wat staat er volgende week op de voorpagina?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Een kat op het dak van nummer veertien. Hij zit er al vier dagen en is heel tevreden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat is geen nieuws.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "In deze straat wel. Hier kent iedereen elkaar. Dat is de Stad: het grootste dorp van het noorden.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    },
+    {
+     "speaker": "Ria Mollema",
+     "key": "ria",
+     "text": "Ik doe er een in jullie brievenbus. Ook al wonen jullie niet in de straat.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Ria"
+    }
+   ]
+  },
+  {
+   "id": "h10s-beiaard",
+   "title": "Een emmertje aan de Martinitoren",
+   "act": 2,
+   "region": "Stad, de Grote Markt, aan de voet van de toren",
+   "vehicle": "te voet",
+   "step": "h10s-beiaard",
+   "kind": "key",
+   "regie": [
+    "even voor twaalf uur. Aan de voet van de Martinitoren hangt een emmertje aan een lang touw dat tot boven in de toren loopt; het tikt zachtjes tegen de stenen. Een naamkaart toont Sieger Huizinga, beiaardier. Sieger is een lange man in een grijs vest, met een potlood achter zijn oor en een half broodje in zijn hand.",
+    "Sieger pakt het emmertje en houdt het hun voor. Er liggen twee opgevouwen briefjes in.",
+    "Tessa schrijft iets op een briefje en vouwt het dubbel. Tammo schrijft iets en vouwt het vier keer. Ze leggen hun briefje tegelijk in het emmertje en kijken allebei een andere kant op.",
+    "Sieger stapt de deur van de toren in. Even later slaat de klok twaalf. Over de Grote Markt klinkt een melodie die halverwege in een andere overgaat, zonder dat je hoort waar."
+   ],
+   "lines": [
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Jullie staan onder mijn emmer. Dat is de plek voor verzoekjes.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Bent u de beiaardier? Rikus zei dat u om twaalf uur speelt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Sieger Huizinga. Ik speel als de klok het zegt. Rikus vraagt elke week hetzelfde liedje.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Welk liedje?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Dat blijft tussen de emmer en mij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Wat vragen mensen zoal?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Een verjaardag. Een afscheid. Eén keer een aanzoek, maar die man stond onder de verkeerde toren.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Jullie mogen er ook een in doen. Een liedje voor iemand.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Voor wie dan?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Meestal voor wie er naast je staat. Maar dat hoeft niet.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Sieger Huizinga",
+     "key": "sieger",
+     "text": "Twee briefjes. Ik speel ze achter elkaar, dan hoort niemand waar het ene ophoudt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Sieger"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat heb jij opgeschreven?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dat blijft tussen de emmer en mij.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Kon minder.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": false,
+     "rec": "lines"
+    }
+   ]
+  },
+  {
    "id": "h4y-markt",
    "title": "De boerenmarkt van Warffum",
    "act": 2,
@@ -42547,6 +42876,308 @@
      "textOnly": false,
      "rec": "lines",
      "voice": "Hennie"
+    }
+   ]
+  },
+  {
+   "id": "h7w-voortuin",
+   "title": "De voortuinen van Haren",
+   "act": 2,
+   "region": "Gorecht, Haren, een laan met voortuinen",
+   "vehicle": "te voet",
+   "step": "h7w-voortuin",
+   "kind": "key",
+   "regie": [
+    "ochtend, zon over keurige hagen. In een laan in Haren staat Wietske Doornbos op de stoep, in een linnen jurk met een zonnehoed, een klembord en een gouden pen. Een naamkaart toont Wietske Doornbos, Voortuinencommissie Haren. Bij nummer zeven knipt een man heel langzaam een heg in de vorm van een bol.",
+    "de man bij nummer zeven knipt één takje. Hij doet een stap achteruit, kijkt, en doet weer een stap vooruit.",
+    "Tessa schrijft iets op het formulier. Wietske kijkt mee en trekt een wenkbrauw op. Er staat: 9,9."
+   ],
+   "lines": [
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Goedemorgen. Jullie zijn de onpartijdigen. Dat zie ik aan jullie schoenen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dries zei dat u een jury zocht.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Wietske Doornbos, Voortuinencommissie Haren. Wij zijn een dorp, maar we keuren als een stad.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wat keuren we?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Gras, grind en geraniums. En de heg van nummer zeven. Die krijgt altijd een negen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Waarom geen tien?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Dan is hij af. En dan stopt mijn man met knippen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Is dat uw man?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Achtendertig jaar. Elke zomer dezelfde heg. Elke zomer een negen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En als wij hem een tien geven?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Dan moet ik een nieuwe hobby voor hem zoeken. Of een tweede heg.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Negen komma negen. Dat is bijna een tien.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Bijna is genoeg. Dan blijft hij nog even knippen.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Jullie doen dat ook, zie ik. Elkaar een negen geven, zodat het nooit af is.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Wij keuren niks.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Wietske Doornbos",
+     "key": "wietske",
+     "text": "Natuurlijk niet. Ik schrijf op: onpartijdig.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Wietske"
+    }
+   ]
+  },
+  {
+   "id": "h7w-carnaval",
+   "title": "Zomercarnaval in Grijpskerk",
+   "act": 2,
+   "region": "Westerkwartier, Grijpskerk, het dorpsplein",
+   "vehicle": "te voet",
+   "step": "h7w-carnaval",
+   "kind": "key",
+   "regie": [
+    "middag, warm. Op het dorpsplein van Grijpskerk staat een hooiwagen vol slingers en balen hooi. Kinderen in korte broek gooien confetti. Een naamkaart toont Gosse Hoiting, Prins Gosse de Eerste. Gosse staat op de wagen in een rode cape met een steek en een zonnebril.",
+    "Gosse geeft Tessa een grote kartonnen sleutel. Ze houdt hem omhoog. Het plein juicht, de kinderen gooien confetti en een hond blaft mee.",
+    "Tessa kijkt opzij naar Tammo. Tammo kijkt heel streng naar een kind met confetti."
+   ],
+   "lines": [
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Halt! Wie betreedt het rijk van de Zomerprins?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Tessa. En dit is Tammo. Dries stuurde ons.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Gosse Hoiting. Prins Gosse de Eerste, alleen in augustus. Verder doe ik de boekhouding.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Carnaval? In augustus?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Wij vieren het als het licht is. Dat vonden we logischer.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "En wat doet een adjudant?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Naast de prins staan. Knikken. En de sleutel van het dorp omhooghouden als ik zwaai.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "En ik?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Jij bent de lijfwacht. Jij kijkt streng naar iedereen die naar de adjudant kijkt.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tammo",
+     "key": "T",
+     "text": "Dat lukt wel.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true
+    },
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Dat zag ik al. Je doet het de hele middag al.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "form": {
+      "pause": 0.6
+     },
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Hoe lang duurt zo'n regering?",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
+    },
+    {
+     "speaker": "Gosse Hoiting",
+     "key": "gosse",
+     "text": "Tot de zon ondergaat. Dan geef ik de sleutel terug aan het dorpshuis. Daar weten ze er niks van.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Gosse"
+    },
+    {
+     "speaker": "Tessa",
+     "key": "A",
+     "text": "Dan houd ik hem tot die tijd vast.",
+     "tag": "NIEUW",
+     "channel": "stem",
+     "textOnly": true,
+     "voice": "Anita"
     }
    ]
   }

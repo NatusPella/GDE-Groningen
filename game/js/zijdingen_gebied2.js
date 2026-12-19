@@ -16,9 +16,9 @@ export const ZIJDINGEN_GEBIED2 = Object.freeze({
   },
   stwoonboot: {
     soort: 'foto', naam: 'De Vlijt in vol ornaat', regel: 'Elf vlaggetjes, één geranium, en in de hoek een raam aan de overkant waar iemand zwaait.',
-    omkering: 'Okko deed niet mee om te winnen: hij versierde zijn boot elk jaar voor zijn buurvrouw aan de overkant, die haar raam zelden uit komt en er de hele zomer naar kijkt.',
+    omkering: 'Obbe deed niet mee om te winnen: hij versierde zijn boot elk jaar voor zijn buurvrouw aan de overkant, die haar raam zelden uit komt en er de hele zomer naar kijkt.',
     hart: 'Dit jaar hangt aan haar raam ook een vlaggetje, en de jury geeft ze samen een oorkonde voor de mooiste overkant.',
-    bericht: { van: 'Okko', tekst: 'Ze vroeg of ik volgend jaar een lijn naar haar raam span. Met vlaggetjes. Ik zei ja voordat ik had gerekend.' },
+    bericht: { van: 'Obbe', tekst: 'Ze vroeg of ik volgend jaar een lijn naar haar raam span. Met vlaggetjes. Ik zei ja voordat ik had gerekend.' },
   },
   stspandoek: {
     soort: 'voorwerp', naam: 'Een strook van het spandoek', regel: 'Er staat alleen TROUW op, van trouwen. Menko zegt dat het ook over de club gaat.',
@@ -65,7 +65,7 @@ export const ZIJDINGEN_GEBIED2 = Object.freeze({
   },
   wkstilleles: {
     soort: 'foto', naam: 'Twee zeilers en geen wind', regel: 'Een stil meer, een slap zeil en twee mensen die niet terug wilden. De mooiste foto van de zomer.',
-    omkering: 'Het bootje lag niet stil door gebrek aan wind: de twee leerlingen wilden nog niet terug, omdat ze midden op het meer eindelijk eens niet gestoord werden.',
+    omkering: 'Het bootje lag niet stil door gebrek aan wind: de twee leerlingen wilden nog niet terug, omdat ze midden op het meer eindelijk eens met rust werden gelaten.',
     hart: 'Roelina geeft nu elke week een les zonder les: een uur stil liggen op het meer. Er is een wachtlijst.',
     bericht: { van: 'Roelina', tekst: 'De stille les zit vol. Er meldde zich een stel dat zei dat ze gewoon vrienden zijn. Ik heb ze in hetzelfde bootje gezet.' },
   },

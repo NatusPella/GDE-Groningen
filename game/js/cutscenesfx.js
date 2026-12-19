@@ -488,6 +488,11 @@ S['story-h5-oogstfeest'] = { amb: 'ommeland', cues: [] };
 S['story-h6-scheids'] = { amb: 'dorp', cues: [] };
 S['story-h6-cafe'] = { amb: 'dorp', cues: [{ t: 3.0, id: 'sfx:bar_glass_clink', at: [2.0, 1.5] }] };
 S['story-h7-toren'] = { amb: 'dorp', cues: [] };
+// Westerkwartier en Gorecht, vervolg (cutscenes_westerkwartier.js, 19-12, #1384) en de stad (cutscenes_stad_gebied.js, #1383)
+S['story-h7w-voortuin'] = { amb: 'dorp', cues: [] };
+S['story-h7w-carnaval'] = { amb: 'dorp', cues: [] };
+S['story-h10s-straatkrant'] = { amb: 'stad', cues: [] };
+S['story-h10s-beiaard'] = { amb: 'stad', cues: [{ on: 'Kon minder', dt: -1.5, id: 'sfx:church_bell', at: [0.0, 12.0], gain: 0.8 }] };
 S['story-h14-kanaal'] = { amb: 'dorp', cues: [] };
 S['story-h14-terapel'] = { amb: 'ommeland', cues: [] };
 

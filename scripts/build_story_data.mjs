@@ -83,6 +83,12 @@ export const SPEAKER_TABLE = {
   JIKKE: sp('jikke', 'Jikke Mulderij', 'Jikke'),
   HIELKE: sp('hielke', 'Hielke Wijbenga', 'Hielke'),
   HENNIE: sp('hennie', 'Hennie Zwiers', 'Hennie'),
+  // vervolg Westerkwartier en Gorecht (#1384, 19-12): de Voortuinencommissie van Haren en de Zomerprins van Grijpskerk; geen opnames (docs/verhaal/TTS-NIEUW-19-12-gebied2.md)
+  WIETSKE: sp('wietske', 'Wietske Doornbos', 'Wietske'),
+  GOSSE: sp('gosse', 'Gosse Hoiting', 'Gosse'),
+  // stad Groningen, het grootste dorp (09-script-stad-gebied.md, #1383, 19-12): de Straatkrant en de beiaardier; geen opnames
+  RIA: sp('ria', 'Ria Mollema', 'Ria'),
+  SIEGER: sp('sieger', 'Sieger Huizinga', 'Sieger'),
   KUSTWACHTER: sp('kustwachter', 'Kustwachter'),
   KERMISEXPLOITANT: sp('kermisexploitant', 'Kermisexploitant'),
   DEURWAARDER: sp('deurwaarder', 'Deurwaarder'),
@@ -218,10 +224,10 @@ function applyHumor(scenes) {
 }
 
 export function parseScripts() {
-  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16|hogeland|wadden|westerkwartier|u40-loopbanen|u40-kennismaking|u40-h4h11h12|diepte-begin|diepte-erf-veld|diepte-dienst-water|diepte-stad-lucht)\.md$/.test(f)).sort();
+  const files = fs.readdirSync(SRC).filter((f) => /^09-script-(akte\d|voetbal|h4h6|h7h10|h11h16|hogeland|wadden|westerkwartier|stad-gebied|u40-loopbanen|u40-kennismaking|u40-h4h11h12|diepte-begin|diepte-erf-veld|diepte-dienst-water|diepte-stad-lucht)\.md$/.test(f)).sort();
   const scenes = [];
   for (const f of files) {
-    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : f === '09-script-hogeland.md' ? 2 : f === '09-script-wadden.md' ? 3 : f === '09-script-westerkwartier.md' ? 2 : f === '09-script-u40-kennismaking.md' ? 1 : f === '09-script-u40-loopbanen.md' ? 2 : f === '09-script-u40-h4h11h12.md' ? 2 : f === '09-script-diepte-stad-lucht.md' ? 2 : f === '09-script-diepte-dienst-water.md' ? 2 : f === '09-script-diepte-erf-veld.md' ? 2 : f === '09-script-diepte-begin.md' ? 1 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
+    const act = f === '09-script-voetbal.md' ? 6 : (f === '09-script-h4h6.md' || f === '09-script-h7h10.md') ? 2 : f === '09-script-h11h16.md' ? 5 : f === '09-script-hogeland.md' ? 2 : f === '09-script-wadden.md' ? 3 : f === '09-script-westerkwartier.md' ? 2 : f === '09-script-stad-gebied.md' ? 2 : f === '09-script-u40-kennismaking.md' ? 1 : f === '09-script-u40-loopbanen.md' ? 2 : f === '09-script-u40-h4h11h12.md' ? 2 : f === '09-script-diepte-stad-lucht.md' ? 2 : f === '09-script-diepte-dienst-water.md' ? 2 : f === '09-script-diepte-erf-veld.md' ? 2 : f === '09-script-diepte-begin.md' ? 1 : Number(/akte(\d)/.exec(f)[1]);        // de voetbalscènes (#1374) horen bij Deel 4, na de verhaallijn
     let scene = null;
     for (const raw of fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/)) {
       const h = raw.match(/^## \[([^\]]+)\] (.*)$/);

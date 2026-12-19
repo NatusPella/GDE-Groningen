@@ -1,4 +1,4 @@
-// De regie van de Westerkwartier-stappen (game/js/cutscenes_westerkwartier.js, #1384):
+// De regie van de Westerkwartier-stappen (game/js/cutscenes_westerkwartier.js, #1384) en de stadsstappen van gebied 2 (cutscenes_stad_gebied.js, #1383):
 //   node scripts/regie_westerkwartier_test.mjs
 // Zuiver, zonder spel. Wat dit bewaakt: elke nieuwe of herschreven reisstap van H7 heeft een scène (geen kale
 // ondertitelregels); elke beat en shot vindt zijn regel, de scène bouwt, valideert en samplet; wie in de tekst spreekt staat in beeld
@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { compileScene, validateScene } from '../game/js/cutscript.js';
 import { MORE_SPECS as SPECS, missionScene } from '../game/js/cutscenes_akte1.js';
 import '../game/js/cutscenes_westerkwartier.js';
+import '../game/js/cutscenes_stad_gebied.js';
 import { propKindIssue } from '../game/js/cutscenemodels.js';
 import { PROP_KINDS } from '../game/js/cutscript.js';
 import { STEPS } from '../game/js/storyarc_nieuw.js';
@@ -25,7 +26,7 @@ const scene = (id) => data.scenes.find((s) => s.id === id);
 const srcMission = read('game/js/missionstory.js');
 
 // de stappen van dit werk (H7 tot en met H10) die een scène met regels hebben en nieuw of herschreven zijn
-export const IDS = ['h7-rotonde', 'h7-pannenkoekenschip', 'h7-houtwal'];
+export const IDS = ['h7-rotonde', 'h7-pannenkoekenschip', 'h7-houtwal', 'h7w-voortuin', 'h7w-carnaval', 'h10s-straatkrant', 'h10s-beiaard']; // gebied 2 (19-12, #1383, #1384): ook de stad (cutscenes_stad_gebied.js)
 // een stap die bewust een gesprek tijdens het rijden of lopen is (geen scène nodig): geen in dit werk
 export const BEWUST_PRAAT = [];
 
