@@ -195,8 +195,8 @@ overwegen draaien bij wie het spel opende, de gast ziet de bomen via het bestaan
 ## Open
 
 - Het andreaskruis als los bord en de slingers bij voet- en fietsoverwegen: niet getekend.
-- Laadvenster: `loadingWindowOpen` is er, maar de navigatie en de boete vragen het nog niet (een bezorger in een
-  voetgangersgebied blijft een overtreding).
+- Laadvenster: de wet (`trafficlaw.js`) geeft binnen het venster geen overtreding meer voor een auto in een autovrije straat;
+  de navigatie routeert er nog niet doorheen.
 - Bruggen: de drie te lage doorrijhoogtes en de fietsbrug naast de Marneweg (zie Bruggen); C17-borden (maxheight) horen bij
   de borden.
 - De hoogte van weg en spoor op een provincie-overweg: de packoplosser pint ze niet (`province_profile.mjs` geeft geen

@@ -93,6 +93,21 @@ ok(R.parseMaxspeed('999') === null, 'onzin');
   ok(typeof WANTED_WHY.inrijverbod === 'string', 'de politie kan het inrijverbod noemen');
 }
 
+// het laadvenster in de wet (trafficlaw.js): binnen het venster geen overtreding voor een auto in een autovrije straat
+{
+  const L = await import('../game/js/trafficlaw.js');
+  const road = { cat: 'foot', type: 'pedestrian', width: 6, pts: [[0, 0], [100, 0]], dlv: 'delivery @ (06:00-11:00)' };
+  const map = { roadsNear: () => [road] };
+  const at = (clock) => {
+    L.resetTrafficLaw();
+    const w = { map, clock, time: 0, health: 100, wanted: 0, player: { x: 50, y: 0, inVehicle: { isBike: false, x: 50, y: 0 } }, addMessage: () => {}, pedestrians: [{ isCop: true, state: 'walk', x: 60, y: 0 }], vehicles: [] };
+    for (let t = 0; t < L.GRACE_S + 5; t += 0.1) L.updateTrafficLaw(0.1, w);
+    return w.wanted;
+  };
+  ok(at(8) === 0, 'een auto in de winkelstraat om 8 uur (laadvenster): geen ster');
+  ok(at(14) === 1, 'om 14 uur wel', at(14));
+}
+
 // laadvenster (voetgangersgebied met bezorgtijden)
 {
   const road = { cat: 'foot', type: 'pedestrian', dlv: 'delivery @ (Mo-Sa 06:00-11:00)' };
