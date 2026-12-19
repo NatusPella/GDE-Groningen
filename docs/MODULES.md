@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2244 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2250 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -372,12 +372,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopbronnen.js | 24 | Samen spelen (#452): wat de host een gast laat zien aan tijdelijke rekwisieten en doelen. |
 | coopbus.js | 173 | Samen een bus rijden, de lijm met het spel (#444, coöp): bij de gastheer (die de wereld draait) bepaalt dit wie er aan boord zit, laat een medespeler de deur... |
 | coopcheckpoint.js | 27 | Samen spelen (#448): checkpoints. |
-| coopclient.js | 178 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
+| coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
 | coopcut.js | 428 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
 | coopduel.js | 67 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
-| coopentities3d.js | 374 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
+| coopentities3d.js | 375 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
 | coopextra.js | 1006 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
 | coopextra3d.js | 546 | Samen spelen (#428): de rest van de wereld van de host bij een gast, getekend. |
 | coopfigures.js | 70 | Samen spelen (#95): welke figuren van andere spelers staan in de wereld? Pure planning (geen three.js), zodat het testbaar is: coopfigures3d.js maakt, verpla... |
@@ -401,7 +401,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 294 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2843 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2844 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -503,7 +503,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | departuretimeline.js | 131 | De tijdlijn van het vertrekbord (#1085, 21-11): de eerstvolgende treinen van een station als punten op een tijdas van "nu" (de spelklok) naar later. |
 | departuretimelineui.js | 182 | De tijdlijn op het vertrekbord tekenen (#1085, 21-11). |
 | derive.js | 269 | What the map works out from raw footprints, roads, water and rails before it draws or collides with them: doubled footprints, roof steps, platform roofs (can... |
-| devflags.js | 185 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
+| devflags.js | 187 | Hidden developer switches: ?dev (desktop --dev) opens the story dev panel, ?storytest (desktop --story-test) runs the automated story test. |
 | devwarn.js | 30 | Dev-only diagnostic warnings for recovered errors (coding-standards.md). |
 | dialogueform.js | 87 | Dialoogvorm (#1134, WP11): overlap, onderbreking en stilte in een gesprek, als drie optionele tags per regel in het 09-script (`{ov=0.3}`, `{cut=1.4}`, `{pau... |
 | dienstrang.js | 14 | Het rangmoment aan het eind van een dienst (story.js, GOALS.dienst; H6, H7, H8, H10): de scene speelt precies één keer, en alleen als het kalm is. |
@@ -1144,8 +1144,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | multiplayerpvpwereld.js | 581 | Samen spelen (#447): spelers tegen elkaar in de wereld van wie het spel opende. |
 | multiplayerreis.js | 95 | Samen spelen: reizen via de kaart door een gast (G4, kwaliteitsronde 0.70, #1460). |
 | multiplayersorry.js | 52 | Samen spelen: "Sorry, hier" tegen een bellende getuige door een gast (#1692, ADR 0069). |
-| multiplayervoorspel.js | 204 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
-| multiplayerwanted.js | 148 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
+| multiplayervoorspel.js | 224 | Samen spelen (#1697, vervolg op #1669): het eigen lopen van een gast voelt direct, ook met 80 ms vertraging. |
+| multiplayerwanted.js | 155 | Samen spelen (G45, #1498, #1500): the wanted rules a guest has in his own game, like the opener has in his. |
 | multiplayerwedstrijd.js | 957 | Samen spelen (#443): races en minigames TEGEN elkaar. |
 | multiplayerwizard.js | 226 | Samen spelen (#1011): de stap-voor-stap-flow als regels. |
 | multiplayerwizardui.js | 160 | Samen spelen (#1011): de wizard in beeld, als HTML-tekst. |
@@ -2171,6 +2171,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | wantedstate.js | 23 | The wanted state as one word (#43): 'rustig' (no stars), 'achtervolging' (stars, a unit sees you or just did) or 'zoeken' (stars, the units have lost you and... |
 | wantedwhy.js | 72 | Why the police come (#391): a star that arrives without a word looks like bad luck. |
 | wantedwhyicon.js | 56 | Het waarom van een ster als icoon naast de kaart (#1675, vervolg op #989): zonder tekst te lezen zie je of je een voetganger raakte, of een getuige belde, of... |
+| wasm/kernels.js | 160 | De rekenkernen achter een gewone JS-interface (ADR 0076): met WASM als die geladen is, anders (of na een fout) de JS-terugval in ref/. |
+| wasm/loader.js | 95 | Laadt de Rust-rekenkernen (wasm/, ADR 0076): feature-detectie, een synchroon opvraagbare stand en een belofte om op te wachten. |
+| wasm/ref/gdt.js | 32 | JS-terugval en referentie van de tegelkernen (wasm/src/gdt.rs, ADR 0076): XXH32 (die van gdt.js) en de varint-stromen. |
+| wasm/ref/geom.js | 76 | JS-terugval en referentie van de meetkundekernen (wasm/src/geom.rs, ADR 0076). |
+| wasm/ref/grid.js | 71 | JS-terugval en referentie van het CSR-raster (wasm/src/grid.rs, ADR 0076). |
+| wasm/ref/path.js | 119 | JS-terugval en referentie van de padkernen (wasm/src/path.rs, ADR 0076). |
 | water3d.js | 488 | #865: gebouwen die in het water staan (werelddata: de waterpolygoon ligt over de gebouwvoet). |
 | waterdupes.js | 63 | The same water mapped twice (#231): OSM often has a lake both as a multipolygon and as natural=water (Hoeksmeer: two rows of 141 and 136 ha over each other),... |
 | wateredge.js | 57 | #936/#949: de rand van het water. |

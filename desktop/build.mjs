@@ -15,6 +15,30 @@ import { bundleGame, verifyBundle } from '../scripts/lib/esbuildbundle.mjs';
 import { assertStageOut } from '../scripts/lib/stageout.mjs';
 import { loadLock, lockProblem, serializeLock, sha256, LOCK_FILE } from '../scripts/lib/vendorlock.mjs';
 
+// Zet game/wasm/gde-kernels.wasm in de stage. Bron: de gebouwde .wasm van deze checkout (scripts/wasm_build.mjs); de stage bouwt hem als hij
+// ontbreekt of niet bij wasm/src past en cargo er is. GDE_WASM=0: niet; GDE_WASM=1: verplicht (de releasestage).
+function stageWasm(out) {
+  const mode = process.env.GDE_WASM;
+  if (mode === '0') return;
+  const root = path.join(HERE, '..');
+  const script = path.join(root, 'scripts', 'wasm_build.mjs');
+  if (!fs.existsSync(path.join(root, 'wasm', 'Cargo.toml')) || !fs.existsSync(script)) { if (mode === '1') throw new Error('wasm: wasm/ ontbreekt'); return; }
+  const have = path.join(root, 'game', 'wasm', 'gde-kernels.wasm');
+  const check = spawnSync(process.execPath, [script, '--check'], { stdio: 'ignore' });
+  if (check.status !== 0) spawnSync(process.execPath, [script, ...(mode === '1' ? ['--require'] : [])], { stdio: 'inherit', cwd: root });
+  const fresh = spawnSync(process.execPath, [script, '--check'], { stdio: 'ignore' }).status === 0;
+  if (!fresh) {
+    if (mode === '1') throw new Error('wasm: de .wasm ontbreekt of is verouderd (GDE_WASM=1 eist hem)');
+    console.log('wasm: geen verse .wasm, de stage gebruikt de JS-terugval');
+    fs.rmSync(path.join(out, 'wasm'), { recursive: true, force: true });
+    return;
+  }
+  fs.mkdirSync(path.join(out, 'wasm'), { recursive: true });
+  for (const f of ['gde-kernels.wasm', 'gde-kernels.json']) fs.copyFileSync(path.join(root, 'game', 'wasm', f), path.join(out, 'wasm', f));
+  console.log('wasm: ' + fs.statSync(have).size + ' bytes in de stage');
+}
+
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 import { createRequire } from 'module';
 createRequire(import.meta.url)('./envcompat.js'); // GTE_* -> GDE_*
@@ -218,6 +242,9 @@ async function main() {
   // build-only modules of game/js (scripts/lib/buildonly.mjs) stay out of the app
   const skipJs = new Set(BUILD_ONLY.map((f) => path.join(SRC, 'js', f)));
   fs.cpSync(SRC, OUT, { recursive: true, filter: (p) => path.basename(p) !== 'tts.json' && !skipJs.has(p) });
+  // de Rust-rekenkernen (ADR 0076): bouw de .wasm als cargo er is (GDE_WASM=0 slaat over, GDE_WASM=1 eist hem) en zet hem naast het spel;
+  // zonder .wasm draait het spel op de JS-terugval (game/js/wasm/loader.js), dus een stage zonder cargo is geen fout
+  stageWasm(OUT);
   // the start screen's "Wat is er nieuw" panel reads the changelog
   fs.copyFileSync(path.join(HERE, '..', 'CHANGELOG.md'), path.join(OUT, 'CHANGELOG.md'));
   // the vendored three.js and fonts must ship with their licence texts
