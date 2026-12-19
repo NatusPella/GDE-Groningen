@@ -24,7 +24,7 @@ import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
 import { eraOf } from './buildingtype.js';
 import { buildGebouwdetail, buildingDetailOn, buildingDetailLevel, roofRecord } from './buildingdetail.js';
-import { top5000For, top5000Depth, buildTop5000, LEVELS as TOP5000_LEVELS } from './top5000.js';
+import { top5000For, top5000Depth, buildTop5000, top5000Quality } from './top5000.js';
 import { buildingProfile } from './buildingprofile.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
@@ -1978,11 +1978,12 @@ function buildBuildingMeshRaw(b) {
     if (top) {
       // de typologielaag in drie niveaus (top5000.js), om het midden van de voetafdruk gelegd zoals het gebouwdetailpakket
       const t5 = buildTop5000(built.rec, top, { edges: box.edges, cx: box.cx, cy: box.cy, w: box.w, d: box.d, depth, top: built.ridge || depth, hmax: top.hmax,
-        flat: built.roofKind !== 'pitched', wallHex, roofHex, frame, ox: box.cx, oz: box.cy });
+        flat: built.roofKind !== 'pitched', wallHex, roofHex, frame, ox: box.cx, oz: box.cy }, { levels: top5000Quality().levels });
       t5.levels.forEach((l, i) => { if (l.geo) l.geo.computeBoundingSphere(); parts['top5000_' + i] = l.geo || null; });
       parts.top5000Tris = t5.levels.map((l) => l.tris);
       parts.top5000Parts = t5.parts;
       parts.top5000Ms = t5.ms;
+      parts.top5000Dist = top5000Quality().dist;
       parts.top5000Rec = built.rec; // voor de test (scripts/top5000_test.mjs): dezelfde invoer opnieuw bouwen
     }
   }
@@ -2002,9 +2003,11 @@ function buildBuildingMeshRaw(b) {
   if (top && (parts.top5000_0 || parts.top5000_1 || parts.top5000_2)) {
     const lod = new THREE.LOD();
     lod.position.set(box.cx, 0, box.cy);
-    TOP5000_LEVELS.forEach((L, i) => {
+    // de afstanden van de kwaliteitsstand waarin de niveaus gebouwd zijn (top5000.js QUALITY); een ontbrekend niveau is leeg
+    parts.top5000Dist.forEach((dist, i) => {
       const g = parts['top5000_' + i];
-      lod.addLevel(g ? new THREE.Mesh(g, [detailMaterial, glassMaterial]) : new THREE.Object3D(), L.dist, i ? 0.1 : 0);
+      if (!g && i < 2 && parts.top5000Dist[i + 1] === dist) return; // laag: geen nabij niveau, het afstandsniveau begint bij 0 m
+      lod.addLevel(g ? new THREE.Mesh(g, [detailMaterial, glassMaterial]) : new THREE.Object3D(), dist, i ? 0.1 : 0);
     });
     group.add(lod);
     group.userData.top5000 = lod;

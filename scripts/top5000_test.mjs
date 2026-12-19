@@ -123,6 +123,22 @@ report.synthetisch = Object.fromEntries(Object.entries(synthStats).map(([k, s]) 
   perfOffDyn(false);
 }
 
+// de kwaliteitsstand: laag zonder nabij niveau (het afstandsniveau vanaf 0 m), middel tot 45 m, hoog tot 60 m
+{
+  const c = S.cases.find((q) => q.type === 'school');
+  for (const [q, n0, d1] of [['laag', 0, 0], ['middel', 1, 45], ['hoog', 1, 60]]) {
+    T.setTop5000Quality(q);
+    const b = copyB(c.b);
+    const g = M.buildBuildingMesh(b);
+    const lod = g.userData.top5000, p = b._geo3dParts;
+    ok(!!lod && (p.top5000Tris[0] > 0 ? 1 : 0) === n0, `kwaliteit ${q}: nabij niveau ${n0 ? 'aan' : 'uit'}`, JSON.stringify(p.top5000Tris));
+    ok(!!lod && lod.levels[0].distance === 0 && lod.levels[0].object.isMesh, `kwaliteit ${q}: dichtbij een mesh`);
+    if (q !== 'laag') ok(lod.levels[1].distance === d1, `kwaliteit ${q}: tweede niveau vanaf ${d1} m`, lod.levels[1].distance);
+    else ok(lod.levels.length === 2 && lod.levels[1].distance === 220, 'kwaliteit laag: twee niveaus (0 en 220 m)');
+  }
+  T.setTop5000Quality('hoog');
+}
+
 // --- 2b. de straatbeeldtabel (game/data/top5000_straatbeeld.json): aandelen per type, deterministisch per pand -----------------------
 {
   const ST = path.join(ROOT, 'game', 'data', 'top5000_straatbeeld.json');
@@ -299,8 +315,9 @@ if (list && heeftTegels(WORLD)) {
   const [ci, cj] = bestK.split(',').map(Number);
   const cx = (ci + 0.5) * W, cy = (cj + 0.5) * W;
   const inView = buildings.filter((b) => b.pts && b.bounds && Math.hypot((b.bounds[0] + b.bounds[2]) / 2 - cx, (b.bounds[1] + b.bounds[3]) / 2 - cy) < 250);
-  const count = (on) => {
+  const count = (on, q = 'hoog') => {
     perfOffDyn(!on);
+    T.setTop5000Quality(q);
     let tris = 0, tier = 0, draws = 0, panden = 0;
     for (const src of inView) {
       const b = copyB(src);
@@ -312,15 +329,16 @@ if (list && heeftTegels(WORLD)) {
       draws += 2;
       if (p.extra && d <= 80) { tris += trisOf(p.extra); draws++; }
       if (p.top5000Tris) {
-        const lvl = d < T.LEVELS[1].dist ? 0 : d < T.LEVELS[2].dist ? 1 : 2;
+        const D = p.top5000Dist, lvl = d < D[1] ? 0 : d < D[2] ? 1 : 2;
         tier += p.top5000Tris[lvl]; tris += p.top5000Tris[lvl]; if (p.top5000Tris[lvl]) draws++; panden++;
       }
     }
     perfOffDyn(false);
+    T.setTop5000Quality('hoog');
     return { tris, tier, draws, panden };
   };
-  const on = count(true), off = count(false);
-  report.straat = { midden: [Math.round(cx), Math.round(cy)], lijstpandenInVenster: bestN, pandenBinnen250m: inView.length, metTier: on, zonderTier: off, extraDriehoeken: on.tris - off.tris };
+  const on = count(true), off = count(false), mid = count(true, 'middel'), low = count(true, 'laag');
+  report.straat = { midden: [Math.round(cx), Math.round(cy)], lijstpandenInVenster: bestN, pandenBinnen250m: inView.length, metTier: on, zonderTier: off, extraDriehoeken: on.tris - off.tris, middel: mid, laag: low };
   console.log(`dichte straat rond (${Math.round(cx)}, ${Math.round(cy)}): ${inView.length} panden binnen 250 m, ${on.panden} met tier; driehoeken met ${on.tris}, zonder ${off.tris} (+${on.tris - off.tris}), tier ${on.tier}`);
   ok(on.tier <= 250000, `tier in een dichte straat ${on.tier} <= 250.000 driehoeken`);
 } else {

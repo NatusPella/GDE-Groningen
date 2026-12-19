@@ -22,7 +22,13 @@ export const LEVELS = [
   { name: 'afstand', dist: 60, min: 200, max: 800 },
   { name: 'silhouet', dist: 220, min: 0, max: 100 },
 ];
-export const BUILD_MS_BUDGET = 1; // per pand, alle drie de niveaus, gemeten in node (scripts/top5000_test.mjs)
+export const BUILD_MS_BUDGET = 1;
+// Per kwaliteitsstand (settings.js, scene3d.js applyQuality): welke niveaus er zijn en vanaf welke afstand. Laag heeft geen nabij niveau
+// (het afstandsniveau staat dan ook dichtbij), middel trekt het nabije niveau in tot 45 m. Geldt voor panden die daarna gebouwd worden.
+export const QUALITY = { laag: { levels: [1, 2], dist: [0, 0, 220] }, middel: { levels: [0, 1, 2], dist: [0, 45, 220] }, hoog: { levels: [0, 1, 2], dist: [0, 60, 220] } };
+let quality = 'hoog';
+export function setTop5000Quality(name) { quality = QUALITY[name] ? name : 'hoog'; }
+export const top5000Quality = () => QUALITY[quality]; // per pand, alle drie de niveaus, gemeten in node (scripts/top5000_test.mjs)
 
 // --- de lijst --------------------------------------------------------------------------------------------------------------------
 let INDEX = null;

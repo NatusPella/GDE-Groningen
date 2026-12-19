@@ -107,7 +107,8 @@ erker, silo's, lamellen). Elk onderdeel is een gesloten volume. Alles op de echt
 - Materialen: alleen `detailMaterial` en `glassMaterial` (twee groepen), geen nieuw programma. De UV is nul (zie de commentaarregel in
   `top5000.js`).
 - Drie niveaus in een `THREE.LOD`: dichtbij (tot 60 m) 1.500 tot 6.000 driehoeken, afstand (60 tot 220 m) 200 tot 800, silhouet
-  (vanaf 220 m) hoogstens 100. Een volume dat het plafond zou overschrijden, valt weg; de volgorde is de prioriteit.
+  (vanaf 220 m) hoogstens 100. Per kwaliteitsstand (`QUALITY`, gezet door `scene3d.js`): Hoog zo, Middel het nabije niveau tot 45 m,
+  Laag zonder nabij niveau (het afstandsniveau vanaf 0 m). Een volume dat het plafond zou overschrijden, valt weg; de volgorde is de prioriteit.
 - `?perfoff=top5000` zet de tier uit (ook `window.__perfOffDyn`). Geen schakelaar in Instellingen. Zonder lijst tekent alles het gewone
   profiel.
 - Samen spelen: de tier is wereldmodel, deterministisch uit de lijst en het pand-id; er gaat niets over het net en iedere speler bouwt
@@ -140,7 +141,7 @@ lijstpanden gevonden op hun plek), steekproef 411 panden (de 30 best scorende pe
 
 | meting | waarde |
 |---|---|
-| bouwtijd tier per pand (beste van twee) | gemiddeld 0,89 ms, mediaan 0,82 ms, p99 2,9 ms |
+| bouwtijd tier per pand (beste van twee) | gemiddeld 0,89 tot 0,96 ms over drie runs, mediaan 0,82 ms, p99 2,9 tot 3,7 ms |
 | bouwtijd tier, enkele meting (met GC-pauzes) | gemiddeld 1,45 ms, p99 11,8 ms |
 | heel pand met tier / zonder | gemiddeld 15,8 / 10,2 ms (p99 102 / 68 ms) |
 | driehoeken dichtbij, gemiddeld per type | 2.423 (fabriek) tot 5.940 (raadhuis); 368 van 411 panden >= 1.500 |
@@ -149,7 +150,7 @@ lijstpanden gevonden op hun plek), steekproef 411 panden (de 30 best scorende pe
 | nok binnen 5 % van de 3D BAG | 407 van 409 |
 | gevelkleur uit de data | 67 van 67 |
 | tegelgroei | 0 bytes (de tier leest de tegels zoals ze zijn); de lijst is 107,8 kB, de straatbeeldtabel 2 kB |
-| dichte straat (binnenstad, 250 m ten oosten van de Grote Markt; alles binnen 250 m, zonder frustum) | 596 panden, 315 met tier; 1,00 miljoen driehoeken met, 0,70 miljoen zonder (+0,30 miljoen, tier 0,23 miljoen); +257 tekenaanroepen |
+| dichte straat (binnenstad, 250 m ten oosten van de Grote Markt; alles binnen 250 m, zonder frustum) | 596 panden, 315 met tier; Hoog 1,00 miljoen driehoeken met, 0,70 miljoen zonder (+0,30 miljoen, tier 0,23 miljoen); Middel tier 0,19 miljoen; Laag tier 0,07 miljoen; +257 tekenaanroepen |
 
 De bouwtijd per pand haalt het doel van 1 ms gemiddeld; een groot pand (veel ramen, kozijnen en hoeken) zit op 2 tot 3 ms. De dichte
 straat is een bovengrens: de LOD tekent dichtbij alleen tot 60 m en de camera ziet niet alles. Wat er in een echte straat bij 30 fps
