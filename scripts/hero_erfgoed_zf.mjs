@@ -1,0 +1,10 @@
+import './node3d.mjs';
+import { buildModel, coplanarPairs } from './lib/herotest_lib.mjs';
+const I = await import('../game/js/landmarks/heroerfgoed_index.js');
+const id = process.argv[2];
+const e = I.ERFGOED_ENTRIES.find((x) => x.id === id), fp = I.ERFGOED_FOOTPRINTS.find((x) => x.entry === id);
+const m = buildModel(e, fp, 0);
+const cp = coplanarPairs(m.B);
+console.log(cp.pairs, cp.area.toFixed(1));
+const bb = (si) => { const so = m.B.solids[si], p = m.B.groups[so.g].p; const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (let i = so.from * 9; i < so.to * 9; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], p[i + k]); b[k + 3] = Math.max(b[k + 3], p[i + k]); } return b.map((v) => +v.toFixed(2)); };
+for (const t of cp.top.slice(0, 3)) console.log(t.ov.toFixed(2), JSON.stringify(t.n), t.solids.map((s) => `#${s} g${m.B.solids[s].g} ` + bb(s).join(',')).join('  |  '));
