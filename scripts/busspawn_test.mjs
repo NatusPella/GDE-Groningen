@@ -180,6 +180,38 @@ const rondjeLive = (w, n = 20) => {
   }
   V.setLiveBussen(null);
 }
+// 5. de echte dienstregeling (echtedienst.js, buspop.js setBusDienst): een bus verschijnt alleen waar een rit nu hoort te rijden
+{
+  const { setBusDienst } = await import('../game/js/vehicle/buspop.js');
+  const hoofd = road('Hoofdweg', 0, { type: 'tertiary', width: 8 });
+  const kaartje = kaart([hoofd]);
+  const lijn = B.prepareLine({ id: 'd', ref: '5', pts: [[-600, 0], [600, 0]], stops: [] });
+  V.setBusLines([lijn]);
+  // geen enkele rit rijdt (de nacht, buiten de dienst): geen bus, hoe vaak de spawner het ook probeert
+  setBusDienst({ actief: () => [] });
+  let w = wereld(kaartje);
+  rondje(w, 80);
+  ok(w.vehicles.filter((v) => v.isBus).length === 0, 'de echte dienst kent geen rit: er verschijnt geen bus');
+  // een lijn zonder echte tegenhanger (null): de oude spawn
+  setBusDienst({ actief: () => null });
+  w = wereld(kaartje);
+  rondje(w, 80);
+  ok(w.vehicles.filter((v) => v.isBus).length > 0, 'een lijn zonder echte dienst: de bussen verschijnen zoals voorheen');
+  // twee ritten die nu rijden, op 300 m en 450 m: de bussen verschijnen op hun plek, in hun richting, elke rit één keer
+  const ritten = [{ id: 'werk:1:100', dir: 1, s: 760, v: 8, pat: 1 }, { id: 'werk:2:200', dir: -1, s: 880, v: 8, pat: 2 }];
+  setBusDienst({ actief: () => ritten });
+  w = wereld(kaartje);
+  rondje(w, 120);
+  const b = w.vehicles.filter((v) => v.isBus && v.busRun);
+  ok(b.length >= 1 && b.length <= 2, 'hooguit een bus per rit', String(b.length));
+  ok(b.every((v) => v.busRun.ritId && ritten.some((r) => r.id === v.busRun.ritId && r.dir === v.busRun.dir)), 'elke bus draagt zijn rit en rijdt in de richting van die rit', b.map((v) => v.busRun.ritId).join());
+  ok(new Set(b.map((v) => v.busRun.ritId)).size === b.length, 'geen twee bussen voor dezelfde rit');
+  // een rit die al in de wereld rijdt krijgt geen tweede bus
+  const aantal = b.length;
+  rondje(w, 60);
+  ok(w.vehicles.filter((v) => v.isBus && v.busRun && v.busRun.ritId).length === aantal, 'geen tweede bus voor een rit die al rijdt');
+  setBusDienst(null);
+}
 V.setBusLines([]);
 console.log(`busspawn_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

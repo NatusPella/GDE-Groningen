@@ -24,7 +24,7 @@ import { haltePlek, rijbaanSpeling } from './haltepos.js';
 import { isInsideBuilding } from './pedgeom.js';
 import { isInWater } from './util.js';
 import { bijbaanGastStartHalte } from './coopbijbaan.js';
-import { volgendeBusRegel } from './echtedienstlijm.js'; // de echte dienstregeling: "Volgende bus 18: 14:27" bij de halte (docs/ECHTE-DATA-VERKEER.md)
+import { volgendeBusRegel, volgendeBijHalte } from './echtedienstlijm.js'; // de echte dienstregeling: "Volgende bus 18: 14:27" bij de halte (docs/ECHTE-DATA-VERKEER.md)
 import { fastTravelSection } from './fasttravellive.js'; // G49: meerijden naar een bestemming vanaf de halte
 
 const POOL = 48;            // palen tegelijk in beeld
@@ -175,6 +175,9 @@ export function bushaltePrompt(world) {
   if (pr) {
     const pl = plaats(h); pr.x = pl.x; pr.y = pl.y;
     if (bezig.ok) pr.sub = 'Meerijden naar een bestemming, of zelf een busdienst rijden';
+    // het halteboord: de eerstvolgende bus uit de echte dienstregeling (alleen met een echte dienst voor een lijn langs deze halte)
+    const vb = volgendeBijHalte(world, [...new Set(h.ingangen.map((e) => e.line))], h.x, h.y)[0];
+    if (vb) pr.sub = [pr.sub, vb.regel].filter(Boolean).join(' · ');
   }
   return pr;
 }
