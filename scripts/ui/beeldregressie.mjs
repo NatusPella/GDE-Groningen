@@ -37,7 +37,7 @@ export const RUSTIG_ACHTERVOEGSEL = '--rustig';
 export const GROEPEN = [
   { id: 'eerste-set', scenes: 'scripts/ui/beeldregressie_scenes.js', schermen: ['menu-garage', 'menu-todo', 'menu-verhaal', 'menu-telefoon', 'samen-hub'], eerste: true },
   { id: 'momenten', scenes: 'scripts/ui/beeldregressie_momenten_scenes.js', schermen: ['moment-geslaagd', 'moment-mislukt', 'moment-opgepakt', 'moment-gebied', 'moment-wanted'] },
-  { id: 'afronding', scenes: 'scripts/ui/ds_afronding_scenes.js', schermen: ['spullen', 'loopbaan', 'veroverd', 'controls', 'samenkeuze', 'samen-starten-consent', 'telefoon-bericht', 'telefoon-nieuws', 'bord-discgolf', 'bord-kartbaan', 'bord-skatepark', 'bord-stopvenster', 'winkel', 'laadscherm'] },
+  { id: 'afronding', scenes: 'scripts/ui/ds_afronding_scenes.js', schermen: ['spullen', 'loopbaan', 'veroverd', 'controls', 'serverbrowser', 'samen-starten-consent', 'telefoon-bericht', 'telefoon-nieuws', 'bord-discgolf', 'bord-kartbaan', 'bord-skatepark', 'bord-stopvenster', 'winkel', 'laadscherm'] },
   { id: 'hud', scenes: 'scripts/ui/shots_scenes.js', schermen: ['hud-voet', 'hud-gezocht', 'hud-trein'] },
   { id: 'kaart', scenes: 'scripts/ui/menukaart_scenes.js', schermen: ['kaart-uitleg', 'kaart-na'] },
   { id: 'samen-gast', scenes: 'scripts/ui/spelers_scenes.js', schermen: ['wachtkamer-host', 'wachtkamer-gast', 'spelers-tab-gast', 'tab-lijst'] },

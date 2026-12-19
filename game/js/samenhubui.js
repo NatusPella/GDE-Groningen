@@ -21,7 +21,7 @@ const ACT_NAAM = { [ACT.MEEDOEN]: 'kies-gast', [ACT.HOSTEN]: 'kies-host', [ACT.B
 const RIJ_ICOON = { rol: 'volgende', spelers: 'spelers', openbaar: 'doel', besloten: 'slot', gasten: 'plus', eerder: 'herstart' };
 const KEUZE_ICOON = { [ACT.MEEDOEN]: 'spelers', [ACT.HOSTEN]: 'plus', [ACT.BESLOTEN]: 'slot' };
 
-// Eén hub tegelijk: dezelfde module-stand als samenkeuze.js, zodat de Escape van het pauzemenu weet of de hub
+// Eén hub tegelijk: dezelfde module-stand als serverbrowserui.js, zodat de Escape van het pauzemenu weet of de hub
 // open is zonder het DOM te hoeven vragen.
 let open = null;
 

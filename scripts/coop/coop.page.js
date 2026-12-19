@@ -234,8 +234,75 @@ async function vulNaamkaart() {
   await sleep(600);
 }
 
+// docs/COOP-LOBBY-FLOW.md: het ECHTE hoofdmenu (GDE_STARTKEUZE=vraag) als speler: Samen spelen, Serverbrowser, Kies savegame, laden, wachtkamer.
+// De host kiest Hosten, een gast plakt de code of kiest een rij; het savegame is bij een leeg profiel meteen Nieuw spel. De wachtkamer voert de keuze zelf uit.
+async function toLobbyHoofdmenu() {
+  const it = await until(() => document.querySelector('.sp-hm-wrap [data-hm="samen"]'), 240000, 'hoofdmenu-ingang Samen spelen');
+  await sleep(1200);
+  log('hoofdmenu', { items: [...document.querySelectorAll('.sp-hm-wrap [data-hm]')].map((e) => e.dataset.hm).join(','), uitleg: (it.innerText || '').slice(0, 120) });
+  shot('hoofdmenu');
+  it.click();
+  const eerst = await until(() => document.querySelector('.os-kaart') || document.querySelector('#serverbrowser .sb-vel'), 12000, 'de naamkaart of de Serverbrowser');
+  if (eerst.closest && eerst.closest('.os-kaart') || (eerst.classList && eerst.classList.contains('os-kaart'))) await vulNaamkaart();
+  await until(() => document.querySelector('#serverbrowser .sb-vel'), 12000, 'de Serverbrowser');
+  await sleep(1500);
+  const sb = document.querySelector('#serverbrowser');
+  log('serverbrowser', { tekst: sb.innerText.slice(0, 700), status: (sb.querySelector('[data-sb-status]') || {}).textContent || '', rijen: sb.querySelectorAll('.sb-rij').length, knoppen: [...sb.querySelectorAll('[data-act]')].map((b) => b.dataset.act).filter((x, i, a) => a.indexOf(x) === i).join(',') });
+  shot('serverbrowser');
+  if (CFG.role === 'host') {
+    const naam = sb.querySelector('[data-veld="host-naam"]'); naam.value = CFG.lijst ? 'Testspel' : ''; naam.dispatchEvent(new Event('input', { bubbles: true }));
+    if (CFG.lijst) { const v = sb.querySelector('[data-veld="host-openbaar"]'); v.checked = true; v.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(500);
+    sb.querySelector('[data-act="host"]').click();
+  } else if (CFG.lijst) {
+    const rij = await until(() => document.querySelector('#serverbrowser .sb-rij'), 90000, 'een rij in de Serverbrowser');
+    log('serverbrowser-rij', { tekst: rij.innerText.slice(0, 200) }); shot('serverbrowser-lijst'); rij.click();
+  } else {
+    const veld = sb.querySelector('[data-veld="code"]');
+    // een fout moet duidelijk zijn: eerst leeg, dan onzin, dan de echte code (zoals een speler die plakt)
+    sb.querySelector('[data-act="code"]').click(); await sleep(300);
+    const fout1 = (sb.querySelector('[data-sb-codefout]') || {}).textContent || '';
+    veld.value = 'onzin'; veld.dispatchEvent(new Event('input', { bubbles: true })); sb.querySelector('[data-act="code"]').click(); await sleep(300);
+    const fout2 = (sb.querySelector('[data-sb-codefout]') || {}).textContent || '';
+    log('code-fouten', { leeg: fout1, onzin: fout2 }); shot('serverbrowser-codefout');
+    veld.value = (CFG.route === 'kamer' ? 'Kamercode: ' : '') + CFG.code; veld.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300);
+    sb.querySelector('[data-act="code"]').click();
+  }
+  // Kies savegame: bij een leeg profiel valt er niets te kiezen; anders het scherm Opgeslagen spellen. Daarna de startwoningkaart van een nieuw spel.
+  const eind = Date.now() + 90000; let nieuw = false, woning = false, spelkeuze = false;
+  while (Date.now() < eind) {
+    const nw = document.querySelector('#saveslots .ssl-card.empty [data-do="new"]');
+    if (nw && !spelkeuze) { spelkeuze = true; log('spelkeuze', { titel: (document.querySelector('#ssl-title') || {}).textContent, hint: (document.querySelector('#saveslots .ssl-intro') || {}).textContent }); await sleep(1200); shot('spelkeuze'); nw.click(); nieuw = true; await sleep(800); continue; }
+    const w = document.querySelector('#online-start .sw-keuze');
+    if (w && !woning) { woning = true; log('startwoning', { tekst: (document.querySelector('#online-start') || {}).innerText.slice(0, 160) }); await sleep(600); (document.querySelector('#online-start .sw-keuze[data-voorkeur]') || w).click(); await sleep(600); continue; }
+    if (document.body.classList.contains('game-started') || (panel() && !panel().closest('[hidden]'))) break;
+    if (Math.round((Date.now() - eind + 90000) / 1000) % 10 === 0) log('wacht-na-hoofdmenu', { body: document.body.className.slice(0, 160), overlays: ['#serverbrowser', '#saveslots', '#online-start', '.sp-hm-wrap', '#load-screen', '#start-screen.visible'].filter((s) => document.querySelector(s)).join(','), openSamen: !!W().openSamenOnStart });
+    await sleep(900);
+  }
+  log('na-savegame', { spelkeuze, woning, loading: !!document.getElementById('load-screen') });
+  let skipping = !CFG.watchOpening;
+  (async () => { while (skipping) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
+  await until(() => panel() && buttons().length, 480000, 'wachtkamer na het hoofdmenu (body: ' + document.body.className + ')'); // de wachtkamer voert de keuze uit; het paneel mag al achter het tabblad Spelers staan
+  skipping = false;
+  log('menu-lobby', { titel: title(), knoppen: buttons() });
+  shot('lobby-start');
+}
+// De wachtkamer voert de keuze van de Serverbrowser zelf uit (lobbyui.js begin): hier alleen kijken en wachten, zoals een speler.
+async function hoofdmenuVerbinden() {
+  if (CFG.role === 'host') {
+    const code = await until(() => { const c = panel().querySelector('.coop-code'); return c && c.textContent.trim(); }, 180000, 'code van de host (de wachtkamer opent zelf)');
+    log('code', { code, net: netNow() }); shot('host-code');
+    log('start-alleen', { knop: !!panel().querySelector('[data-act="start-spel"]'), uit: !!(panel().querySelector('[data-act="start-spel"]') || {}).disabled, tekst: panel().innerText.slice(0, 500) });
+    await until(() => title() === 'Je speelt samen', CFG.waitS ? CFG.waitS * 1000 : 300000, 'een gast');
+  } else {
+    log('gast-wacht', { titel: title(), tekst: panel().innerText.slice(0, 400) }); shot('gast-verbindt');
+    await until(() => title() === 'Je speelt samen', 150000, 'verbinding met de host');
+  }
+}
+
 async function toLobby() {
   await until(() => W() && W().player, 90000, 'world (spel geladen)');
+  if (CFG.hoofdmenu) { await toLobbyHoofdmenu(); return; }
   if (CFG.viaMenu) {
     // viaMenu: zoals een speler, met de ingang 'Samen spelen' in het hoofdmenu; het spel start en de lobby staat open
     // pas klikken als het menu zichtbaar is (zoals een speler): wie eerder klikt, krijgt het hoofdmenu later alsnog over het spel heen
@@ -304,7 +371,8 @@ async function connect() {
   }
   log('start', { role: CFG.role, route: CFG.route, viaMenu: !!CFG.viaMenu, net: netNow() });
   log('scherm', { titel: title(), knoppen: buttons() });
-  if (CFG.role === 'host') {
+  if (CFG.hoofdmenu) await hoofdmenuVerbinden();
+  else if (CFG.role === 'host') {
     if (buttons().includes('kies-host')) await act('kies-host');
     log('scherm', { titel: title(), knoppen: buttons(), tekst: panel().innerText.slice(0, 400) });
     await wizard('prive');

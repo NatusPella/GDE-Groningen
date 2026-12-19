@@ -22,7 +22,7 @@ import { WORLD_OPTIONS, cleanWorldProposal, applyWorldProposal, describeWorldPro
 import { holdBeleid, vereistVoor, leesLijstEvent, leesOutfitsEvent, voegOutfitsSamen, leesWelkomstLijst, lijst, zetAvatar, zetFiguur } from './coopplayers.js';
 import { cameraRelative, stepSlot2, sharedCamera } from './coop.js';
 import { coopStep, missieGastVerzoek } from './coopglue.js';
-import { gateOn, setGate, hekBericht } from './coopgate.js';
+import { gateOn, setGate, hekBericht, markeerStartSamen } from './coopgate.js';
 import { WIEL_TEKST, WIEL_HOST_TEKST, WIEL_VERZOEK_S, kanUitstappen, paneelIndrukken, recenteDruk, onthoudDruk } from './coopgast.js';
 import { nieuwCutVerzamelaar, cutGastSpeel, cutGastStop, cutDeelDoorgeven, cutGastDoorspelen, cutGastVervangen, cutGastBezet, cutGastWacht, cutGastWachtTik, leesCutTijd, cutSpoor } from './coopcut.js';
 import { jnAntwoord } from './jnvraag.js';
@@ -2641,6 +2641,7 @@ export function verbiedGast(world, slot = 1) {
 // de gastheer start het spel: de wachtkamer is open, iedereen begint samen
 export function openHek(world) {
   setGate(false);
+  markeerStartSamen(); // de groep begint samen: de opening is van iedereen (openingstart.js)
   const n = world.coopNet;
   if (n && n.role === 'host' && n.hub) n.hub.announce({ k: 'hek', aan: false });
 }

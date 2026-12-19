@@ -53,7 +53,7 @@ await probeer('samen-meedoen', async () => {
   const h = document.querySelector('[data-hub-keuze="hosten"], [data-hub-keuze="host"]'); if (h) { h.click(); await shot('samen-hosten', 2500); }
   PM.closePauseMenu(); await sleep(500);
 });
-await probeer('samenkeuze', async () => { const M = await imp('samenkeuze'); M.openSamenKeuze({}); await shot('samenkeuze', 1200); tap('Escape', 'Escape'); await sleep(500); });
+await probeer('serverbrowser', async () => { const M = await imp('serverbrowserui'); M.openServerbrowser({}); await shot('serverbrowser', 1200); tap('Escape', 'Escape'); await sleep(500); });
 await probeer('consent', async () => { const M = await imp('onlineconsentui'); M.openOnlineStart({ naam: '' }); await shot('samen-starten-consent', 1500); tap('Escape', 'Escape'); await sleep(500); });
 // telefoon: de parodie-apps als meldingen
 const P = await imp('phonefeed');

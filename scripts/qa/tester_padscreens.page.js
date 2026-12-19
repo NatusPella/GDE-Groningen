@@ -97,7 +97,7 @@ async function titelItem(act, laag) {
   } else out.schermen.push({ naam: 'titel > ' + act, geopend: false });
   if (laag && vis(laag)) { await tap('b'); await sleep(400); }
 }
-await titelItem('samen', '#samenkeuze');
+await titelItem('samen', '#serverbrowser');
 // Alleen spelen opens Opgeslagen spellen only when there is a saved game (else it starts a new one): a throwaway one for this check
 const SL = await import('/js/saveslots.js');
 const { SAVE_VERSION } = await import('/js/savemigrate.js');

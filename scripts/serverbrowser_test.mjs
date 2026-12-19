@@ -1,0 +1,132 @@
+// Serverbrowser (docs/COOP-LOBBY-FLOW.md): lijst, vernieuwen, lege en onbereikbare stand, hosten, join met code, keuzes.
+// Nagebootste brokers, geen netwerk en geen DOM.   node scripts/serverbrowser_test.mjs
+import assert from 'node:assert/strict';
+import { codeer } from '../game/js/net/serverlijst.js';
+import { PROTO } from '../game/js/net/protocol.js';
+import { createBrowser, reduceBrowser, leesCode, leesHost, lijstStatus, zichtbaar, rolVan, savegameHint, browserToets, REFRESH_MS, ONBEREIKBAAR_NA_MS } from '../game/js/serverbrowser.js';
+import { startLijstBron } from '../game/js/serverbrowserbron.js';
+
+let n = 0, fails = 0;
+const t = (naam, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); } };
+let klok = 1_000_000;
+const nu = () => klok;
+// een geldige hostsleutel: 65 bytes, base64url (zie net/sigcrypto.js SLEUTEL_BYTES)
+const sleutel = Buffer.from(new Uint8Array(65).map((_, i) => (i === 0 ? 4 : (i * 7) % 256))).toString('base64url');
+const regel = (o = {}) => codeer({ naam: 'Zomeravond', spelers: 1, max: 8, versie: '0.76.0', proto: PROTO, id: 'abcdefghij', hostKey: sleutel, nu: klok, ...o });
+
+// een nagebootste broker: bewaart de luisteraar, levert aankondigingen af op commando
+function nepSignaler({ status = 'wacht' } = {}) {
+  const s = { luisteraar: null, dicht: false, status, topic: null,
+    luister(topic, cb) { s.topic = topic; s.luisteraar = cb; },
+    bereikbaar: () => s.status === 'ok', alleFout: () => s.status === 'fout',
+    close() { s.dicht = true; },
+    lever(tekst) { s.luisteraar(tekst); } };
+  return s;
+}
+const bron = (sig, onStand, extra = {}) => {
+  let tik = null;
+  const h = startLijstBron({ maakSignaler: () => sig, versie: '0.76.0', nu, topic: 'testtopic', setInterval: (f) => { tik = f; return 1; }, clearInterval: () => { tik = null; }, ...extra }, onStand);
+  return { ...h, tik: () => tik && tik() };
+};
+
+const stand = []; const sig = nepSignaler({ status: 'ok' });
+const b = bron(sig, (s) => stand.push(s));
+await new Promise((r) => setImmediate(r));
+t('geen sessies bij een bereikbare broker is "leeg" (en niet "laden" of "offline")', () => {
+  const s = stand.at(-1); assert.equal(s.rijen.length, 0); assert.equal(lijstStatus(s), 'leeg');
+});
+t('een aankondiging komt bij de volgende vernieuwing in de lijst, met naam, spelers, max en versie', () => {
+  sig.lever(regel()); klok += 1000; b.tik();
+  const s = stand.at(-1); assert.equal(s.rijen.length, 1);
+  const r = s.rijen[0]; assert.equal(r.naam, 'Zomeravond'); assert.equal(r.spelers, 1); assert.equal(r.max, 8); assert.equal(r.versie, '0.76.0'); assert.equal(r.kan, true);
+  assert.equal(r.room, '@abcdefghij', 'de rij draagt geen kamercode, alleen een verwijzing naar het id');
+  assert.ok(!/hostKey.*ip|\d+\.\d+\.\d+\.\d+/i.test(JSON.stringify(r)), 'geen IP-adres in een rij');
+});
+t('de lijst volgt de tijd: een sessie die niet meer aankondigt verdwijnt na het verloop', () => {
+  klok += 60000; b.tik(); assert.equal(stand.at(-1).rijen.length, 0); assert.equal(lijstStatus(stand.at(-1)), 'leeg');
+});
+t('een kapotte of vervalste regel komt er niet in', () => {
+  sig.lever('niet json'); sig.lever(regel().replace('Zomeravond', 'Zomeravond2')); klok += 1000; b.tik();
+  assert.equal(stand.at(-1).rijen.length, 0);
+});
+t('handmatig vernieuwen geeft meteen een stand', () => {
+  const k = stand.length; b.ververs(); assert.equal(stand.length, k + 1);
+});
+t('stoppen sluit de broker en geeft geen standen meer', () => {
+  const k = stand.length; b.stop(); b.tik(); assert.equal(sig.dicht, true); assert.equal(stand.length, k);
+});
+
+t('brokers onbereikbaar: alleFout of te lang zonder antwoord geeft "offline"; eerst "laden"', () => {
+  assert.equal(lijstStatus({ rijen: [], bereikbaar: false, alleFout: false, sindsMs: 1000 }), 'laden');
+  assert.equal(lijstStatus({ rijen: [], bereikbaar: false, alleFout: true, sindsMs: 1000 }), 'offline');
+  assert.equal(lijstStatus({ rijen: [], bereikbaar: false, alleFout: false, sindsMs: ONBEREIKBAAR_NA_MS }), 'offline');
+  assert.equal(lijstStatus({ rijen: [{}], bereikbaar: false, alleFout: true, sindsMs: 99999 }), 'ok', 'wat we al zagen blijft zichtbaar');
+});
+t('een bron zonder werkende signaler valt niet om: de stand is gewoon "laden"/"offline"', () => {
+  const s2 = []; const h = startLijstBron({ maakSignaler: () => { throw new Error('geen websocket'); }, versie: '0.76.0', nu, topic: 'x', setInterval: () => 1, clearInterval() {} }, (x) => s2.push(x));
+  return Promise.resolve().then(() => { assert.ok(s2.length >= 1); assert.equal(lijstStatus(s2.at(-1)), 'laden'); h.stop(); });
+});
+
+// de toestandsmachine
+const rij = (o = {}) => ({ id: 'aaaaaaaaaa', naam: 'Zomeravond', spelers: 2, max: 8, versie: '0.76.0', hostKey: sleutel, kan: true, vol: false, anders: false, gezien: 1, ...o });
+const lees = (rijen, extra = {}) => reduceBrowser(createBrowser({ rtc: true, direct: false }), { t: 'lijst', rijen, bereikbaar: true, nu: 5, ...extra });
+t('Hosten is standaard privé en spelerslimiet staat tussen de grenzen', () => {
+  const s = createBrowser({ rtc: true }); assert.equal(s.host.openbaar, false); assert.ok(s.host.max >= 4 && s.host.max <= 16);
+  const r = reduceBrowser(reduceBrowser(s, { t: 'host-max', n: 99 }), { t: 'host-ga' });
+  assert.equal(r.keuze.soort, 'host'); assert.equal(r.keuze.host.openbaar, false); assert.equal(r.keuze.host.max, 16);
+});
+t('een openbare sessie vraagt een naam en die gaat door het filter', () => {
+  let s = reduceBrowser(createBrowser({ rtc: true }), { t: 'host-openbaar', aan: true });
+  s = reduceBrowser(s, { t: 'host-ga' }); assert.ok(!s.keuze); assert.match(s.hostFout, /naam/);
+  s = reduceBrowser(reduceBrowser(s, { t: 'host-naam', tekst: 'Kanker' }), { t: 'host-ga' }); assert.ok(!s.keuze); assert.ok(s.hostFout.length > 0);
+  s = reduceBrowser(reduceBrowser(s, { t: 'host-naam', tekst: 'Gezellige avond' }), { t: 'host-ga' });
+  assert.deepEqual(s.keuze, { soort: 'host', host: { naam: 'Gezellige avond', openbaar: true, max: s.host.max } });
+});
+t('een privé sessie zonder naam krijgt een standaardnaam', () => {
+  const s = reduceBrowser(createBrowser({ rtc: true }), { t: 'host-ga' }); assert.equal(s.keuze.host.naam, 'Open spel');
+});
+t('Join met code: leeg, onzin, te kort en plakken met uitleg geven duidelijke fouten', () => {
+  const s0 = createBrowser({ rtc: true });
+  assert.match(reduceBrowser(s0, { t: 'code-ga' }).codeFout, /code/i);
+  assert.ok(reduceBrowser(reduceBrowser(s0, { t: 'code-typ', tekst: 'hallo' }), { t: 'code-ga' }).codeFout.length > 5);
+  const s = reduceBrowser(reduceBrowser(s0, { t: 'code-typ', tekst: 'Kamercode: K3J9D-8F2MN.' }), { t: 'code-ga' });
+  assert.equal(s.codeFout, ''); assert.equal(s.keuze.soort, 'code'); assert.equal(s.keuze.invoer.room, 'K3J9D8F2MN');
+});
+t('de fout van het codeveld verdwijnt zodra je verder typt', () => {
+  let s = reduceBrowser(createBrowser({ rtc: true }), { t: 'code-ga' }); assert.ok(s.codeFout);
+  s = reduceBrowser(s, { t: 'code-typ', tekst: 'K' }); assert.equal(s.codeFout, '');
+});
+t('een IP-koppelcode werkt alleen in de desktop-app, met uitleg', () => {
+  assert.equal(leesCode('GDE2-abc', { rtc: true, direct: false }).ok, false);
+});
+t('een rij kiezen geeft een keuze met id en naam; een volle of andere versie niet; een verdwenen rij vraagt vernieuwen', () => {
+  const s = lees([rij(), rij({ id: 'bbbbbbbbbb', vol: true, kan: false }), rij({ id: 'cccccccccc', anders: true, kan: false })]);
+  assert.equal(reduceBrowser(s, { t: 'rij-kies', id: 'aaaaaaaaaa' }).keuze.rij.naam, 'Zomeravond');
+  assert.match(reduceBrowser(s, { t: 'rij-kies', id: 'bbbbbbbbbb' }).fout, /vol/);
+  assert.match(reduceBrowser(s, { t: 'rij-kies', id: 'cccccccccc' }).fout, /versie/);
+  assert.match(reduceBrowser(s, { t: 'rij-kies', id: 'dddddddddd' }).fout, /Vernieuw/);
+});
+t('zoeken filtert de lijst en de volgorde zet aansluitbare sessies eerst', () => {
+  const s = lees([rij({ id: 'bbbbbbbbbb', naam: 'Vol spel', vol: true, kan: false }), rij(), rij({ id: 'cccccccccc', naam: 'Zomerkamp' })]);
+  assert.equal(zichtbaar(s)[0].kan, true);
+  assert.deepEqual(zichtbaar(reduceBrowser(s, { t: 'zoek', tekst: 'kamp' })).map((r) => r.naam), ['Zomerkamp']);
+});
+t('de rol voor het savegame-plan volgt de keuze (host kiest de wereld, de rest zijn eigen spel)', () => {
+  assert.equal(rolVan({ soort: 'host' }), 'host'); assert.equal(rolVan({ soort: 'code' }), 'gast'); assert.equal(rolVan({ soort: 'lijst' }), 'lijst'); assert.equal(rolVan(null), 'gast');
+  assert.match(savegameHint({ soort: 'lijst', rij: { naam: 'Zomeravond' } }), /eigen spel/);
+  assert.match(savegameHint({ soort: 'host', host: { naam: 'X' } }), /meespelen/);
+});
+t('toetsen: Escape en Backspace gaan terug, maar Backspace in een veld wist alleen een teken', () => {
+  assert.deepEqual(browserToets('Escape', { inVeld: true }), { terug: true });
+  assert.equal(browserToets('Backspace', { inVeld: true }), null);
+  assert.deepEqual(browserToets('Backspace'), { terug: true });
+  assert.deepEqual(browserToets('F5'), { ververs: true });
+  assert.equal(browserToets('r', { inVeld: true }), null, 'een r typen in het zoekveld vernieuwt niet');
+});
+t('de teksten zijn Nederlands en noemen geen merk of IP-adres', async () => {
+  const { TEKST } = await import('../game/js/serverbrowser.js');
+  const alles = JSON.stringify(TEKST); assert.ok(!/\bkick\b|\bhost-?only\b/i.test(alles));
+});
+assert.ok(REFRESH_MS >= 2000 && REFRESH_MS <= 10000, 'auto-refresh elke paar seconden');
+console.log(`serverbrowser_test: ${n - fails}/${n} ok`);
+process.exit(fails ? 1 : 0);

@@ -14,6 +14,9 @@ import { menuItems, startFocus, menuToets, uitkomstVan, nieuwSpelPlan, ladenPlan
 import { updateStand, openUpdate, UPDATE_TEKST } from './updatecheck.js'; // menu-meta 0.70: nieuwe versie ook in het hoofdmenu
 import { isPauseMenuOpen } from './pausestate.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { devWarn } from './devwarn.js';
+import { menuMelding } from './menumelding.js';
+import { savegameHint } from './serverbrowser.js';
 import { openMelding } from './reportlink.js';
 import { wenkVoorMenu, wenkGezien } from './beginschermwenk.js';
 import { DOWNLOAD_TEKST, hasDownloadPage, openDownload, uitnodigingMag, uitnodigingGezien } from './downloadlink.js';
@@ -179,18 +182,6 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
     try { el.remove(); } catch (e) { /* al weg */ }
     klaar(modus);
   };
-  // wat de boot straks doet met de keuze voor Samen spelen: een gekozen plek blijft de plek, Nieuw spel een verse plek (nooit een overschrijving)
-  const gekozenSamen = (keuze) => {
-    // staat er al een verse plek klaar (Nieuw spel gekozen, daarna Terug uit naam, akkoord of sessiekeuze), dan komt er geen tweede bij
-    const heeft = (metSave || aantal > 0) && !SG.isFreshStart();
-    const g = samenGekozen(keuze, { heeftSave: heeft, vrijePlek: !!freeSlot(null) });
-    if (g.actie === 'vol') { zegt(g.tekst); zet(nu); return; }
-    if (g.actie === 'nieuwe-plek' && !startNewSlot()) { zegt('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); zet(nu); return; }
-    // een verse plek van een eerdere keuze (Terug uit de sessiekeuze) mag de boot niet als "Nieuw spel" op deze plek laten beginnen: de gekozen plek is een bestaand spel
-    if (g.soort === 'plek') { S.clearFresh(null); markStay(null, g.n); }
-    if (g.soort === 'geen') { zet(nu); return; }
-    sluit('samen');
-  };
   // taak 5b: de moeilijkheidskaart boven het menu; zolang hij open is doet het menu zelf niets (toetsen en klikken).
   // Geeft false als de speler met Escape of B terugging: dan blijft het menu staan en begint er niets (fase 3, #1484).
   let kiestNiveau = false;
@@ -207,18 +198,7 @@ export async function openHoofdmenu({ index = 0, moeilijkheid = null } = {}) {
   const doe = (id) => {
     if (kiestNiveau) return;
     if (id === 'doorgaan') { sluit(uitkomstVan(id)); return; }
-    if (id === 'samen') {
-      // 28-11: eerst de opslagkeuze (lokaal, er gaat niets over het netwerk), daarna naam, akkoord en de sessiekeuze (launchchoice.js askLaunchChoice)
-      const plan = samenKeuzePlan({ aantal: listSlots(null).length, rol: rolVoorkeur(getSettings()) });
-      if (plan.actie === 'nieuw') { gekozenSamen('nieuw'); return; }
-      openSaveSlots({
-        mode: 'start', pick: true, nieuwEerst: true, eyebrow: plan.eyebrow, titel: plan.titel, hint: plan.hint, loadLabel: plan.loadLabel,
-        onPick: (n) => gekozenSamen(n),
-        onNew: () => gekozenSamen('nieuw'),
-        onClose: () => zet(nu),
-      });
-      return;
-    }
+    if (id === 'samen') { sluit('samen'); return; } // de Serverbrowser volgt in askLaunchChoice (launchchoice.js); het savegame pas daarna (kiesSamenSpel)
     if (id === 'nieuw') {
       const plan = nieuwSpelPlan({ heeftSave: metSave || (aantal > 0 && !SG.isFreshStart()), vrijePlek: !!freeSlot(null) });
       if (plan.actie === 'vol') { zegt(plan.tekst); return; }
@@ -341,6 +321,47 @@ export function openToestemming({ zet = undefined } = {}) {
   open = { promise, el, kind: 'toestemming' };
   vink.focus();
   return promise;
+}
+
+// De kaarten die bij een nieuw spel horen (moeilijkheid, startwoning). Geeft false als de speler met Escape of B terugging.
+// Dezelfde twee kaarten als bij Nieuw spel in het hoofdmenu: ook wie Samen een nieuw spel begint kiest zijn niveau (hertest 19-12).
+async function nieuwSpelKaarten(moeilijkheid) {
+  if (moeilijkheid) {
+    try { const D = await import('./difficultyui.js'); if ((await D.askDifficultyInMenu({ plan: moeilijkheid })) === false) return false; } catch (e) { console.warn('moeilijkheid bij Samen spelen', e); }
+  }
+  try { const K = await import('./startwoningui.js'); return (await K.openStartwoningKaart({ overMenu: true })) !== null; } catch (e) { console.warn('startwoning bij Samen spelen', e); return true; }
+}
+
+// Samen spelen, stap 2 (docs/COOP-LOBBY-FLOW.md): Kies savegame, pas NA het kiezen van Hosten of Aansluiten in de Serverbrowser.
+// Wie host kiest de wereld waarin de anderen meespelen; wie aansluit kiest zijn eigen spel (of begint een nieuw spel) voor zijn eigen geld en voortgang
+// (#429). Nooit een overschrijving: Nieuw spel neemt een vrije plek. Resolvet true (de plek staat vast) of false (Terug: de Serverbrowser blijft).
+export async function kiesSamenSpel(rol, keuze = null, { moeilijkheid = null } = {}) {
+  if (typeof document === 'undefined' || !document.body) return true;
+  const [SG, S, UI] = await Promise.all([import('./savegame.js'), import('./saveslots.js'), import('./saveslotsui.js')]);
+  const { listSlots, freeSlot, markStay } = S;
+  try { SG.ensureLatestSlot(); } catch (e) { devWarn('launchchoiceui', e); } // geen opslag: dan is er niets te kiezen
+  const aantal = (() => { try { return listSlots(null).length; } catch (e) { return 0; } })();
+  const plan = samenKeuzePlan({ aantal, rol });
+  const hint = keuze ? savegameHint(keuze) : plan.hint;
+  const gekozen = async (k) => {
+    // staat er al een verse plek klaar (Nieuw spel gekozen, daarna Terug), dan komt er geen tweede bij
+    const heeft = aantal > 0 && !SG.isFreshStart();
+    const g = samenGekozen(k, { heeftSave: heeft, vrijePlek: !!freeSlot(null) });
+    if (g.actie === 'vol') { menuMelding(g.tekst); return false; }
+    if (g.soort === 'nieuw' && !(await nieuwSpelKaarten(moeilijkheid))) return false;
+    if (g.actie === 'nieuwe-plek' && !SG.startNewSlot()) { menuMelding('Er kon geen nieuwe plek worden gemaakt; je spellen zijn niet veranderd.'); return false; }
+    if (g.soort === 'plek') { S.clearFresh(null); markStay(null, g.n); } // een bestaand spel blijft de plek
+    return g.soort !== 'geen';
+  };
+  if (plan.actie === 'nieuw') return gekozen('nieuw'); // zonder enig opgeslagen spel valt er niets te kiezen
+  return new Promise((klaar) => {
+    UI.openSaveSlots({
+      mode: 'start', pick: true, nieuwEerst: true, eyebrow: plan.eyebrow, titel: plan.titel, hint, loadLabel: plan.loadLabel,
+      onPick: (n) => { gekozen(n).then(klaar); },
+      onNew: () => { gekozen('nieuw').then(klaar); },
+      onClose: () => klaar(false),
+    });
+  });
 }
 
 // De poort voor alles wat met Samen spelen begint buiten de keuzekaart (het hoofdmenu, het paneel in het pauzemenu): is er nog

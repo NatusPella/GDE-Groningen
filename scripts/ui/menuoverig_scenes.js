@@ -21,7 +21,7 @@ w.devInvuln = true; D.input.canLock = () => false;
 if (document.pointerLockElement) document.exitPointerLock();
 const shot = async (name, wait = 1200) => { await sleep(wait); console.log('[capture] ' + name); await sleep(700); done.push(name); };
 const probeer = async (naam, fn) => { try { await fn(); } catch (e) { done.push(naam + ' FOUT ' + (e && e.message)); } };
-await probeer('samenkeuze', async () => { const M = await imp('samenkeuze'); M.openSamenKeuze({}); await shot('samenkeuze', 1500); tap('Escape', 'Escape'); await sleep(500); });
+await probeer('serverbrowser', async () => { const M = await imp('serverbrowserui'); M.openServerbrowser({}); await shot('serverbrowser', 1500); tap('Escape', 'Escape'); await sleep(500); });
 await probeer('saveslots', async () => { const M = await imp('saveslotsui'); M.openSaveSlots({}); await shot('opgeslagen-spellen', 2500); tap('Escape', 'Escape'); await sleep(600); });
 await probeer('onlinestart', async () => { const M = await imp('onlineconsentui'); M.openOnlineStart({ naam: '' }); await shot('samen-starten', 1500); tap('Escape', 'Escape'); await sleep(500); const o = document.querySelector('.os-overlay'); if (o) o.remove(); });
 await probeer('menumelding', async () => { const PM = await imp('pausemenu'); const M = await imp('menumelding'); PM.openPauseMenu('spel'); await sleep(1200); M.menuMelding('Opgeslagen: Spel van 20 nov'); await shot('menumelding', 800); PM.closePauseMenu(); await sleep(400); });

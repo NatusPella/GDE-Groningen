@@ -19,7 +19,8 @@ import { pingGebaar, zetPassiefGebaar, kanPassiefKiezen, passiefStandVan, setPla
 import { isSoloHost } from './coopsolo.js';
 import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
-import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur, SPELERS_KNOP } from './coopspelers.js';
+import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur, SPELERS_KNOP, groepenVoor } from './coopspelers.js';
+import { wieSpeeltWat, overzichtRegels } from './samenoverzicht.js';
 import { kickVoorstel, requestFigure } from './coopnet.js';
 import { KICK_TEKST } from './multiplayerkick.js'; // verwijderen is een stemming van de anderen (#1569)
 import { figureChoices } from './multiplayerfigure.js';
@@ -237,6 +238,15 @@ function zetPilZone(h) {
   if (!hud) return;
   if (h > 0) hud.style.setProperty('--hud-pil-h', `${Math.ceil(h) + 8}px`); else { hud.style.removeProperty('--hud-pil-h'); pilKey = ''; }
 }
+// "Wie speelt wat" (samenoverzicht.js): per groep wie waaraan meedoet, en wie zijn eigen verhaal volgt. De sessie-opener staat er alleen als kleine aanduiding bij.
+function overzichtHtml(world, rijen) {
+  if (!rijen || rijen.length < 2) return '';
+  const jij = rijen.find((r) => r.jij);
+  const o = wieSpeeltWat({ rijen, groepen: groepenVoor(world, jij ? jij.slot : 0) });
+  const opener = rijen.find((r) => r.slot === 0);
+  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><h3>Wie speelt wat</h3><ul>' + overzichtRegels(o).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
+}
+
 export function updateSpelersOverlay(world) {
   if (typeof document === 'undefined') return;
   muteWorld = world;
@@ -325,6 +335,7 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
         `<div class="ss-md"><div class="ss-kol">${tabelHtml(rijen, { sel: gekozen, wachtkamer: ctx.wachtkamer })}${jijStrookHtml({ passief: passiefStandVan(world), kan: kanPassiefKiezen(world), tekstUitleg: PVP_TEKST.uitleg, roep: PING_TOETSEN })}</div>${detailHtml(gekozenRij, { rol, muteStaat, openerNaam: opener })}</div>`
       : kop) +
       (ctx.wachtkamer && rijen.length ? wachtkamerVoetHtml(startKnop({ rol: rol === 'host' ? 'host' : 'gast', spelers: rijen.map((r) => ({ naam: r.naam, verbinding: r.verbinding })), bezig: startBezig, gevraagd: startGevraagd, opener })) : '') +
+      overzichtHtml(world, rijen) +
       profielHtml(world);
     const veld = root.querySelector('.cs-profiel-naam'); if (veld && veld.value !== naamInvoer) veld.value = naamInvoer;
     restore();

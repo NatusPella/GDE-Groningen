@@ -423,3 +423,37 @@ html.reduce-motion .cp-meedoen-tijd b { transition: none; }
 .cs-leeg-hulp { align-self: stretch; margin-top: var(--ds-s-4); padding-top: var(--ds-s-4); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); text-align: left; }
 .cs-leeg-hulp-kop { font-family: var(--ds-font-kop); font-size: var(--ds-t-label); letter-spacing: 0.06em; text-transform: uppercase; }
 .cs-leeg-hulp ol { margin: var(--ds-s-2) 0 0; padding-left: 1.4em; display: grid; gap: var(--ds-s-2); list-style: decimal; font-size: max(17px, var(--menu-min, 17px)); line-height: var(--ds-lh-tekst); }
+
+/* ---- Serverbrowser (serverbrowserui.js, docs/COOP-LOBBY-FLOW.md): één scherm voor lijst, Hosten en Aansluiten met een code ---- */
+.sb-wrap { position: fixed; inset: 0; z-index: var(--ds-z-menu, 10000); display: flex; align-items: center; justify-content: center; }
+.sb-vel { box-sizing: border-box; width: min(1080px, 94vw); max-height: 92vh; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-5);
+  background: var(--ds-zeef-bg); color: var(--ds-zeef-tx); font-family: var(--ds-font-zeef-tekst); border: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); box-shadow: var(--ds-schaduw-hard); }
+.sb-kop h1 { margin: 0; font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-kop); line-height: var(--ds-lh-kop); letter-spacing: var(--ds-ls-label); }
+.sb-kop p, .sb-hulp { margin: var(--ds-s-1) 0 0; font-size: var(--ds-t-hulp); line-height: var(--ds-lh-tekst); }
+.sb-eyebrow { font-family: var(--ds-font-kop); font-size: var(--ds-t-label); letter-spacing: 0.06em; text-transform: uppercase; }
+.sb-kolommen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-4); align-items: start; }
+.sb-kolommen > *, .sb-kaart > *, .sb-lijst > * { min-width: 0; max-width: 100%; }
+@media (min-width: 1500px) { .sb-kolommen { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.sb-lijst, .sb-kaart { display: flex; flex-direction: column; gap: var(--ds-s-2); padding: var(--ds-s-3); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
+.sb-rechts { display: flex; flex-direction: column; gap: var(--ds-s-4); }
+.sb-lijst h2, .sb-kaart h2 { margin: 0; font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
+.sb-lijstkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
+.sb-rijen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-s-2); max-height: 38vh; overflow: auto; }
+.sb-vel .sb-rij { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 var(--ds-s-3); text-align: left; height: auto; padding: var(--ds-s-2) var(--ds-s-3); }
+.sb-rij__naam { font-weight: 800; }
+.sb-rij__meta { grid-column: 1; font-size: var(--ds-t-hulp); text-transform: none; letter-spacing: 0; }
+.sb-rij__act { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: var(--ds-t-label); }
+.sb-rij--uit { opacity: 0.6; }
+.sb-veld { box-sizing: border-box; width: 100%; min-height: var(--ds-hoogte-tab); padding: 0 var(--ds-s-3); font: inherit; color: var(--ds-zeef-tx); background: var(--ds-zeef-bg); border: var(--ds-lijn) solid var(--ds-c-ink-inkt); border-radius: var(--ds-r); }
+.sb-veld:focus-visible, .sb-vel :is(button, input, select):focus-visible { outline: var(--ds-lijn-zeef) solid var(--ds-c-ink-inkt); outline-offset: 2px; }
+.sb-label { display: grid; gap: var(--ds-s-1); font-size: var(--ds-t-hulp); }
+.sb-vink { display: flex; align-items: center; gap: var(--ds-s-2); }
+.sb-status, .sb-melding { margin: 0; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+.sb-melding:empty, .sb-status[hidden] { display: none; }
+.sb-voet { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
+.sb-vernieuwd { font-size: var(--ds-t-hulp); }
+.sb-klein { min-height: var(--ds-hoogte-tab); padding: 0 var(--ds-s-3); font-size: var(--ds-t-label); }
+.cs-overzicht { margin-top: var(--ds-s-3); padding-top: var(--ds-s-3); border-top: var(--ds-lijn) solid var(--ds-c-ink-inkt); }
+.cs-overzicht h3 { margin: 0 0 var(--ds-s-2); font-family: var(--ds-font-zeef-kop); font-size: var(--ds-t-subkop); }
+.cs-overzicht ul { margin: 0; padding-left: 1.2em; font-size: var(--ds-t-body); line-height: var(--ds-lh-tekst); }
+.cs-overzicht small { display: block; margin-top: var(--ds-s-1); font-size: var(--ds-t-hulp); }
