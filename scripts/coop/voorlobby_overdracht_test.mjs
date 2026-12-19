@@ -3,8 +3,10 @@
 // geladen wordt -> Spel starten -> de wereld wordt gebouwd (lange beelden, geen tikken) -> overdracht -> eerste snapshots.
 // Eis: de gast blijft 'ok' en krijgt snapshots, ook na lange beelden tijdens het bouwen van de wereld.   node scripts/coop/voorlobby_overdracht_test.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createLink, makeRng } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
+import { readSession } from '../../game/js/coopsave.js';
 import { maakVoorStroom } from '../../game/js/multiplayerprelobbyflow.js';
 import { FASE } from '../../game/js/multiplayerprelobby.js';
 import { readHeader, T } from '../../game/js/net/codec.js';
@@ -99,6 +101,46 @@ t('#1719: de gast bouwt zijn wereld terwijl de host de zijne al heeft: hij krijg
   assert.equal(hw.coopNet.hub.roster.spelers.find((s) => s.slot === 1).verbinding, 'ok');
   assert.ok(kreeg > 30, 'de snapshots komen aan na de bevestiging: ' + kreeg);
   assert.ok(hw.coopFigures && hw.coopFigures[1], 'zijn figuur staat nu in de wereld van de host');
+});
+t('#1719 (Electron i1): de verbinding sterft na de overdracht (ICE failed); herstel kan alleen via de bewaarde kamercode: die staat er, en met een nieuw transport en hetzelfde token hervatten host en gast', () => {
+  const geheugen = new Map(); const opslag = { getItem: (k) => (geheugen.has(k) ? geheugen.get(k) : null), setItem: (k, v) => geheugen.set(k, String(v)), removeItem: (k) => geheugen.delete(k) };
+  let klok = 0;
+  const host = maakVoorStroom({ info: INFO, naam: 'Anne', nu: () => klok, rand: makeRng(3), opslag });
+  const hub = host.hooks.startHost('kamer', () => {});
+  host.hooks.onCode('XCAHV-JZC7Q'); // lobbyui.js meldt de code zodra de kamer open is
+  assert.equal(readSession(opslag).laatsteCode, 'XCAHV-JZC7Q', 'de code is bewaard: het wachtscherm (coophold.js) leest hem bij herstel');
+  const l = createLink({ latency: 0.03, seed: 30 }); host.hooks.addGuest(l.a);
+  const gast = maakVoorStroom({ info: INFO, naam: 'Bram', nu: () => klok, rand: makeRng(30), opslag });
+  gast.hooks.startClient(l.b, 'kamer', undefined); gast.hooks.onCode('XCAHV-JZC7Q');
+  const ls = (sec, dt = 0.1) => { for (let i = 0; i < sec / dt; i++) { klok += dt; host.tick(dt); gast.tick(dt); l.advance(dt); } };
+  ls(2); host.hooks.startSpel(); gast.hooks.vraagStart(); ls(1);
+  const hw = mkWorld(), gw = mkWorld(); host.bootKlaar(); setGate(false);
+  host.neemOverHost((o) => N.startHost(hw, INFO, { voorHub: o.hub, laadSync: o.laadSync, seed: o.seed })); gast.bootKlaar(); ls(1);
+  const sessie = gast.st.gast.ses;
+  gast.neemOverGast((o) => N.startClient(gw, o.transport, INFO, { voorSessie: o.session, voorToken: o.token }));
+  const stap = (dt, link) => { N.tickCoopNet(hw, dt); N.tickCoopNet(gw, dt); link.advance(dt); hw.time += dt; gw.time += dt; };
+  for (let i = 0; i < 60; i++) stap(1 / 60, l);
+  assert.equal(sessie.status, 'ok');
+  // de verbinding sterft (zoals ICE 'failed' bij fps 1): geen berichten meer, beide kanten zetten elkaar op lost
+  l.cut(); for (let i = 0; i < 60 * 8; i++) stap(1 / 60, l);
+  assert.equal(sessie.status, 'lost'); assert.equal(hw.coopNet.hub.roster.spelers.find((s) => s.slot === 1).verbinding, 'lost');
+  assert.equal(host.heeftVerlorenGast(), true, 'de host weet dat er een gast weg is en zet een nieuw aanbod klaar (lobbyui heraanbod)');
+  // het wachtscherm: de code staat in de opslag, de host zet een nieuw aanbod klaar (addGuest), de gast bindt zijn sessie aan het nieuwe transport (rebind) en hervat met zijn token
+  assert.ok(readSession(opslag).laatsteCode, 'zonder bewaarde code kan het wachtscherm niets aanbieden');
+  const l2 = createLink({ latency: 0.03, seed: 77 }); N.addGuest(hw, l2.a); sessie.rebind(l2.b);
+  for (let i = 0; i < 60 * 6; i++) stap(1 / 60, l2);
+  assert.equal(sessie.status, 'ok', 'gast na herstel: ' + sessie.status);
+  assert.equal(hw.coopNet.hub.roster.spelers.find((s) => s.slot === 1).verbinding, 'ok');
+  assert.equal(hw.coopNet.hub.roster.spelers.length, 2, 'dezelfde plek, geen tweede speler');
+  assert.equal(host.heeftVerlorenGast(), false);
+});
+t('pauze-zonder-houder bij Stoppen: wie de wereld stilzet wordt per beeld bewaard (pausedScreens) en de invariantcontrole gebruikt die lijst; het wachtscherm van de host kan een aanbod doen (addGuest)', () => {
+  const rd = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+  const main = rd('game/js/main.js');
+  assert.ok(/world\.pausedScreens = world\.schermenOpen\(\);\s*[^\n]*\n\s*world\.paused = /.test(main), 'pausedScreens wordt gezet vlak vóór world.paused');
+  assert.ok(/\.\.\.\(world\.pausedScreens \|\| \{\}\)/.test(main), 'de invariantcontrole kent pausedScreens');
+  assert.ok(/addGuest: \(tr\) => addGuest\(world, tr\)/.test(rd('game/js/coophold.js')), 'het wachtscherm van de host heeft addGuest');
+  assert.ok(/heraanbod/.test(rd('game/js/lobbyui.js')) && /heraanbod/.test(rd('game/js/multiplayerprelobbyui.js')));
 });
 console.log(`voorlobby_overdracht_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

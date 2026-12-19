@@ -18,11 +18,13 @@ import { bootVoortgang, zetVoortgangHaak } from './startscreen.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { devWarn } from './devwarn.js';
 
-let stroom = null, view = null, rootEl = null, balkEl = null, ticker = null, laatsteTik = 0, verlorenGemeld = false;
+let stroom = null, view = null, rootEl = null, balkEl = null, ticker = null, herstelTimer = null, laatsteTik = 0, verlorenGemeld = false;
+const HERSTEL_MS = 8000; // zo vaak zet de host een nieuw aanbod klaar zolang een gast weg is
 export const voorActief = () => !!(stroom && stroom.actief());
 
 function ruim() {
   if (ticker) { clearInterval(ticker); ticker = null; }
+  if (herstelTimer) { clearInterval(herstelTimer); herstelTimer = null; }
   zetVoortgangHaak(null);
   if (view) { try { view.close(); } catch (e) { devWarn('multiplayerprelobbyui', e); } view = null; }
   if (rootEl) { rootEl.remove(); rootEl = null; }
@@ -47,7 +49,7 @@ export function openVoorLobby(keuze, { naam = '', onTerug = null } = {}) {
   if (stroom) { stroom.stop(); ruim(); }
   laatsteMelding = ''; verlorenGemeld = false;
   const info = handshakeInfo({ tiles: '-', story: 'nieuw' });
-  stroom = maakVoorStroom({ info, naam: naam || (info.avatar && info.avatar.naam) || '', nu: () => performance.now() / 1000, devWarn });
+  stroom = maakVoorStroom({ info, naam: naam || (info.avatar && info.avatar.naam) || '', nu: () => performance.now() / 1000, devWarn, opslag: (() => { try { return localStorage; } catch (e) { return null; } })() });
   setGate(true); // de eigen opening wacht tot de sessie in de wereld staat (story.js: wachtkamer Samen spelen)
   rootEl = document.createElement('div');
   rootEl.id = 'voorlobby'; rootEl.className = 'gm gm-zeef sb-wrap vl-wrap';
@@ -68,6 +70,9 @@ export function openVoorLobby(keuze, { naam = '', onTerug = null } = {}) {
   // het laadscherm meldt zijn voortgang; de eerste keer meteen met wat er al is
   zetVoortgangHaak((p) => { if (stroom) stroom.meldVoortgang(p); });
   view = mountLobby(root, stroom.hooks, { wizard: true, keuze: null, startGate: true, spelNaam: '', toegestemd: true });
+  // #1719: valt een gast weg (ook na de overdracht, tijdens het laden), dan staat er een nieuw aanbod onder dezelfde code, zodat zijn wachtscherm hem terugbrengt
+  herstelTimer = setInterval(() => { try { if (stroom && stroom.rol() === 'host' && view && view.heraanbod && stroom.heeftVerlorenGast()) view.heraanbod(); } catch (e) { devWarn('multiplayerprelobbyui', e); } }, HERSTEL_MS);
+  if (herstelTimer.unref) herstelTimer.unref();
   ticker = setInterval(() => { const nu = performance.now(); const dt = Math.min(0.5, (nu - (laatsteTik || nu)) / 1000 || 0.1); laatsteTik = nu; if (stroom) { stroom.tick(dt); if (stroom.st.verloren && !verlorenGemeld) { verlorenGemeld = true; laatsteMelding = stroom.st.verloren; } } }, 100);
   if (ticker.unref) ticker.unref();
   tekenBalk();

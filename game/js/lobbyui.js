@@ -1002,6 +1002,12 @@ export function mountLobby(root, hooks, opts = {}) {
   }
   return {
     event: set, state: () => state, begin,
+    // #1719: een nieuw aanbod onder dezelfde kamercode voor een speler die wegviel terwijl zijn plek bezet bleef (de normale lus opent er alleen een bij een vrije plek).
+    // De terugkerende speler vindt zijn plek via zijn token. Geeft true als er een aanbod klaarstaat.
+    heraanbod: async () => {
+      if (closed || !hub || state.rol !== ROLES.HOST || state.route !== ROUTES.KAMER) return false;
+      try { await hostStart(); return true; } catch (e) { devWarn('lobbyui', e); return false; }
+    },
     // #1011: Esc/B in de wizard. Alleen de stappen 0 tot 2 nemen de toets; wachten en verbinden (stap 3) laten het menu sluiten zoals altijd
     wizTerug: () => {
       if (!wizard) return false;

@@ -10,6 +10,7 @@
 // Samen spelen: elke speler laadt zijn eigen wereld in zijn eigen tempo en niemand houdt een ander tegen. De gastheer (het proces dat de hub
 // draait) heeft geen extra recht: ook een gast kan Spel starten vragen en de opening per speler overslaan.
 import { maakVoorLobby, maakVoorLobbyGast, FASE } from './multiplayerprelobby.js';
+import { readSession, writeSession, toSession } from './coopsave.js';
 
 const VOORTGANG_STAP = 2; // een nieuwe voortgang wordt pas gemeld bij minstens zoveel procent verschil (geen bericht per beeld)
 
@@ -51,7 +52,9 @@ export function maakVoorStroom(deps = {}) {
       return gast.ses;
     },
     setMax: (n) => (st.lobby ? st.lobby.hub.setMax(n) : n),
-    onCode: (code) => { hooks.laatsteCode = code; if (deps.onCode) deps.onCode(code); },
+    // De kamercode moet bewaard worden zoals bij elke andere sessie (samenpanel.js): het wachtscherm (coophold.js) leest hem als de verbinding wegvalt
+    // (ICE 'failed' tijdens het laden, #1719) en zet er een nieuw aanbod onder, zodat gast en host met hun token hervatten. Zonder code bleef een weggevallen sessie voor altijd weg.
+    onCode: (code) => { hooks.laatsteCode = code; if (deps.opslag) { try { writeSession(deps.opslag, toSession(readSession(deps.opslag), { code })); } catch (e) { if (deps.devWarn) deps.devWarn('multiplayerprelobbyflow', e); } } if (deps.onCode) deps.onCode(code); },
     canJoin: () => ({ ok: true }),
     joined: () => {},
     // Spel starten: elke speler mag het vragen; het laden begint als iedereen die verbonden is klaar is. De host zet zichzelf klaar.
@@ -105,6 +108,9 @@ export function maakVoorStroom(deps = {}) {
       if (st.gast) st.gast.eigenGeladen = true;
       return true;
     },
+    // Zit er een gast in de sessie die weggevallen is (zijn plek is bezet, hij komt met zijn token terug)? Dan moet de host een nieuw aanbod onder dezelfde code klaarzetten
+    // (lobbyui.js heraanbod): de gast probeert zelf opnieuw via het wachtscherm, maar kan alleen binnen als er een aanbod staat.
+    heeftVerlorenGast: () => !!(st.lobby && st.lobby.hub.roster.spelers.some((x) => x.slot >= 1 && x.verbinding === 'lost')),
     // Elke tik: de sessies draaien (er is nog geen wereld die ze tikt), de gast zet zichzelf klaar, en een verdwenen host sluit de sessie.
     tick(dt) {
       if (!st.actief || st.overgenomen) return;
