@@ -29,6 +29,7 @@ import { farmSpeed, shortLine, characterForActivity, trackActivity, personaLine 
 import { getBoerderij, getBedrijf, neemTaak, rondAf, draaiMachine, tankMachine, zetVeldPositie, wisVeldPositie, leverLading, erfNaarSchuur, schuurNaarErf, zetBoerderijTodoBron } from './boerderijlive.js';
 import { loopbaanDeel } from './loopbaanlive.js';
 import { setErfOogst } from './bezithooks.js';
+import { koppelBoerHandel } from './loopbaanhandelboer.js';
 import { erfOogstKlaar, oogstInzet } from './careercrewround.js';
 import { getBezit, doeDierklus, dierklusAanbod } from './bezitlive.js';
 import { herdsOf } from './livestock.js';
@@ -1083,6 +1084,7 @@ export function updateBoerderijWereld(dt, w) {
   boerderijHudTik(dt, boerderijHudStand(w));
   if (S.t - (S.oogstT || 0) >= MELD_OOGST_S) { S.oogstT = S.t; meldOogstklaar(w, b); }   // #804: Object.keys en veldStand per perceel hoeven niet elk beeld; een oogstklaar veld mag een halve seconde later gemeld worden
   S.prompt = bepaalPrompt(w);
+  if (!w.handelOpslag) koppelBoerHandel(w);   // #1380: de opslag van je erven is de voorraad van de handel tussen spelers
   if (w.coopMachineGebruik !== gastHaak(w)) w.coopMachineGebruik = gastHaak(w);   // coopnet.js: de E van een gast in een machine van de boerderij
 }
 

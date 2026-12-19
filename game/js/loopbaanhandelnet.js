@@ -117,6 +117,8 @@ function verwerk(w, t, b) {
   switch (b.a) {
     case 'aanbod': { // een medespeler biedt iets aan: J om te kopen, N om te laten
       if (h.vraag || !H.GOED_RE.test(String(b.goed))) return true;
+      // een opslag die niet genoeg ruimte heeft (de erven van de boerderij): meteen nee, zodat niemand betaalt voor goederen die nergens heen kunnen
+      { const o = opslag(w); if (typeof o.ruimte === 'function' && o.ruimte() < Math.floor(Number(b.aantal) || 0)) { stuur(w, t, from, { a: 'weiger', id: b.id }); if (w.addMessage) w.addMessage(`${naamVan(w, from)} bood je ${b.aantal}x ${b.goed}, maar zo veel past er niet in je opslag.`, 4); return true; } }
       h.vraag = { aanbod: { id: b.id, goed: String(b.goed), aantal: b.aantal, prijs: b.prijs }, van: from, sinds: klok(w) };
       if (w.addMessage) w.addMessage(`${naamVan(w, from)} biedt ${b.aantal}x ${b.goed} voor €${b.prijs}. {J} kopen, {N} laten.`, AANBOD_S);
       return true;

@@ -96,6 +96,7 @@ import { treinGebruik, treinUit, treinTick, treinStop, treinVan, treinVanSlot, g
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg, bezorgIntrek, bezorgIntrekHost } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
 import { convoyEvent, convoyPlayerLeft, convoyReset, convoyTick } from './vrachtkonvooinet.js'; // het konvooi en de overdracht van een oplegger van de vrachtloopbaan (#1576): een gebeurtenis met k 'vk'; een oude client negeert hem
+import { wedEvent, wedTik, wedReset } from './wedstrijdnet.js'; // de oogstwedstrijd tegen elkaar (#1380): een gebeurtenis met k 'wed'
 import { handelEvent, handelLeave, handelReset, handelTik } from './loopbaanhandelnet.js'; // handel tussen spelers (#1380): een gebeurtenis met k 'handel', net als 'crew'
 import { crewEvent, crewLeave, crewReset, crewTik } from './loopbaansamennet.js'; // samen in een club of op een erf (#1380): een gebeurtenis met k 'crew'; een oude client negeert hem
 import { clubEvent, clubLeave, clubStop } from './voetbalclubnet.js'; // de clubberichten tussen spelers (#1374, voetbalclubnet.js): voorstellen, antwoorden, overdrachten; een oudere client negeert ze
@@ -1409,6 +1410,7 @@ export function tickCoopNet(world, dt) {
   }
   outfitLijstTik(world);
   convoyTick(world, dt); // een vraag om mee te rijden verloopt als nee, J of N antwoordt; de konvooiklok loopt op de plekken van de spelers (#1576)
+  wedTik(world);
   handelTik(world, dt); // een aanbod verloopt als nee, J of N antwoordt; onbevestigde betalingen worden herhaald (#1380)
   crewTik(world, dt); // een vraag "Meedoen in mijn club?" verloopt als nee, J of N antwoordt (#1380)
   if (n.role === 'host') { n.tZender = (n.tZender || 0) + dt; if (n.tZender >= 1) { n.tZender = 0; tuneBoardTick(world, n); } }
@@ -1609,6 +1611,7 @@ export function handleEvent(world, body, van = 0) {
   const n = world.coopNet;
   switch (body.k) {
     case 'vk': return convoyEvent(world, body, van); // konvooi en oplegger overdragen (vrachtkonvooinet.js): niemand is host-only, de host geeft alleen door met de echte afzender
+    case 'wed': return wedEvent(world, body, van); // oogstwedstrijd: start en standen van wie meedoet (wedstrijdnet.js); de host geeft het alleen door
     case 'handel': return handelEvent(world, body, van); // een aanbod, levering of betaling tussen twee spelers (loopbaanhandelnet.js)
     case 'crew': return crewEvent(world, body, van); // een club of erf met meer spelers: uitnodiging, antwoord, teambonus (loopbaansamennet.js)
     case 'club': return clubEvent(world, body, van); // een clubbericht van een speler naar een andere (voetbalclubnet.js); de host geeft het alleen door
@@ -2805,6 +2808,7 @@ export function stopCoopNet(world) {
   world.coopVoorspel = null; world.coopEigenInvoer = null; wisVoertuigVoorspelling(world); // #1697
   wisInbraak(world); // de open woningen van deze sessie vallen weg: een gast neemt ze niet mee naar zijn eigen spel (audit 13-12)
   convoyReset(world); // een konvooi bestaat alleen in een sessie; elke betaling is per sleutel geboekt, dus niets gaat verloren (#1576)
+  wedReset(world);
   handelReset(world); // wat nog gereserveerd was komt terug bij de verkoper (#1380)
   crewReset(world); // een gezelschap bestaat alleen in een sessie; alles is per gebeurtenis geboekt, dus niemand verliest iets (#1380)
   try { clubStop(world); } catch (e) { devWarn('coopnet', e); }
