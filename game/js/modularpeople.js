@@ -10,7 +10,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { vcMaterial, markShared } from './pixelart3d.js';
 import { crossfade, footPlant, wheelGrip, STEER_TURN } from './actorlife.js';
 import { gewichtNu } from './animovergangen.js';
-import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper } from './animstate.js';
+import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper, upperItemOf } from './animstate.js';
 import { blinkAmount } from './gait.js';
 import { lookFromAppearance, pedestrianWear } from './modularlooks.js';
 import { perfOff } from './devflags.js';
@@ -20,6 +20,8 @@ import { lodLevel, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { buildWear, basis as wearBasis } from './modularwear.js';
 import { hideSpec } from './volumedefs.js';
 import { clusterMesh, dominantBones, blockFigure } from './personlod.js';
+import { handUpperAction, handUpperEnd } from './handprops.js';
+import { variantOf } from './propgrips.js';
 import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
 
 const rigs = new Map();               // 'man' | 'vrouw' -> gedecodeerde rig
@@ -1127,7 +1129,7 @@ function writeBones(ud, rig) {
 }
 
 export function animateModular(mesh, speed, dt) {
-  if (mesh && mesh.userData.qGrip && !mesh.userData.qInSeat && !mesh.userData.gunKey && !mesh.userData.qCarryGrip) setModularGrip(mesh, false);   // uitgestapt (en geen wapen of voorwerp in de hand, cutscenegrip.js): handen weer open
+  if (mesh && mesh.userData.qGrip && !mesh.userData.qInSeat && !mesh.userData.gunKey && !mesh.userData.qCarryGrip && !mesh.userData.qHandGrip) setModularGrip(mesh, false);   // uitgestapt (en geen wapen of voorwerp in de hand, cutscenegrip.js): handen weer open
   const ud = mesh.userData, rig = ud.qRig, st = ud.qState;
   if (!rig) return;
   const s = Number.isFinite(speed) ? Math.max(0, speed) : 0;
@@ -1190,7 +1192,7 @@ export function animateModular(mesh, speed, dt) {
   }
   // bovenlijflaag (zwaaien, richten, dragen, telefoneren, drinken, ...) als laatste: de IK leest de pose van romp en hoofd hierboven
   if (ud.qLod <= 1 && (sm.upper || sm.upperPrev)) applyUpperLayers(mesh, ud, rig, sm, step);
-  else if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; }
+  else if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; handUpperEnd(HAND_API, mesh, ud); }
 }
 
 // ---- voeten op de grond --------------------------------------------------------------------------
@@ -1921,7 +1923,15 @@ export const modularUpperName = (mesh) => (mesh && mesh.userData && mesh.userDat
 // Samen spelen: de actie van een medespeler (id uit het snapshot, animstate.js encodeUpper) op zijn figuur; 0 laat haar vervallen.
 export function modularRemoteUpper(mesh, id) {
   const ud = mesh && mesh.userData;
+  if (ud && (id | 0) > 0) ud.qUpVariant = upperItemOf(id);   // het voorwerp uit het net (0: dat van het zaad)
   return !!(ud && ud.qSM && applyRemoteUpper(ud.qSM, id));
+}
+// Kies het voorwerp van een eet- of drinkactie (propgrips.js ITEMS; null = het voorwerp van het zaad); gaat mee in het snapshot (animstate.js encodeUpper).
+export function modularUpperItem(mesh, act, item) {
+  const ud = mesh && mesh.userData, v = item ? variantOf(act, item) : 0;
+  if (!ud || !ud.qSM) return 0;
+  ud.qUpVariant = v; ud.qSM.upperItem = v;
+  return v;
 }
 // Hoe de last gedragen wordt (streetlife3d.js CARRY): 'front', 'up' of 'low'.
 export function modularCarry(mesh, mode = 'front', at = null) {
@@ -1980,6 +1990,8 @@ function aimUpright(mesh, ud, w) {
   }
   mesh.updateMatrixWorld(true);
 }
+// De functies van deze module die handprops.js nodig heeft (geen kringverwijzing: handprops.js importeert modularpeople.js niet)
+const HAND_API = { reachWorld: modularReachWorld, handOnRod: modularHandOnRod, handPoint: modularHandPoint, handAxes: modularHandAxes, palm: HAND_PALM, place: modularPlaceProp, turn: modularTurn, lean: modularLean, setGrip: setModularGrip };
 // Past één actie toe met gewicht w (0..1). De basispose staat er al; mesh.updateMatrixWorld is gedaan.
 function applyUpperAction(mesh, ud, rig, name, w) {
   const side = ud.qLeft ? 'L' : 'R', t = upperClock(ud), pole = [0, -1, 0.9];
@@ -1988,12 +2000,15 @@ function applyUpperAction(mesh, ud, rig, name, w) {
     case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) { overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); aimUpright(mesh, ud, w); } break; }
     case 'talk': case 'gesture': talkGestures(ud, rig, t, w); break;
     case 'carry': modularHoldPose(mesh, ud.qCarry || 'front', w, ud.qCarryAt); break;
+    case 'stok': case 'rollator': handUpperAction(HAND_API, mesh, ud, name, w, side, t); break;   // loophulpen (handprops.js)
     case 'bag': {
+      if (handUpperAction(HAND_API, mesh, ud, name, w, side, t)) break;   // handprops.js
       modularReach(mesh, side, handAt(side, UP_BAGHAND, _ua), w, pole);
       holdUp(mesh, ud, 'bag', side, [0, 0.02, 0], [0, 0, 0]);
       break;
     }
     case 'phone': {
+      if (handUpperAction(HAND_API, mesh, ud, name, w, side, t)) break;
       // lopend of staand bellen: de telefoon bij het oor, het hoofd een beetje schuin
       modularReach(mesh, side, handAt(side, UP_EAR, _ua), w, pole);
       holdUp(mesh, ud, 'phone', side, [0, 0, 0.03], [0, 0, 0.12]);
@@ -2001,6 +2016,7 @@ function applyUpperAction(mesh, ud, rig, name, w) {
       break;
     }
     case 'drink': case 'eat': {
+      if (handUpperAction(HAND_API, mesh, ud, name, w, side, t)) break;
       // 4 s per ronde: omhoog (0 tot 0,8 s), nippen of happen (tot 2,2 s), omlaag (tot 3 s), rust
       const c = t % 4, up = sstep(0, 0.8, c) * (1 - sstep(2.2, 3, c)), sip = sstep(0.8, 1.3, c) * (1 - sstep(1.9, 2.2, c));
       const at = [UP_LOW[0] + (UP_MOUTH[0] - UP_LOW[0]) * up, UP_LOW[1] + (UP_MOUTH[1] - UP_LOW[1]) * up, UP_LOW[2] + (UP_MOUTH[2] - UP_LOW[2]) * up];
@@ -2018,7 +2034,7 @@ function applyUpperLayers(mesh, ud, rig, sm, step) {
   if (sm.upper !== ud.qUpId) { ud.qUpId = sm.upper; if (sm.upper) ud.qUpT = 0; }   // bij uitfaden loopt de klok van de vorige door
   ud.qUpT = (ud.qUpT || 0) + step;
   layerWeights(sm, _lw);
-  if (_lw.upper <= 0.002 && _lw.upperPrev <= 0.002) { if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; } return; }
+  if (_lw.upper <= 0.002 && _lw.upperPrev <= 0.002) { if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; handUpperEnd(HAND_API, mesh, ud); } return; }
   upperPropsOff(ud);
   ud.qUpOn = true;
   mesh.updateMatrixWorld(true);

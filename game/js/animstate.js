@@ -45,7 +45,7 @@ export const STATES = {
 export const STATE_IDS = Object.keys(STATES);            // volgorde = netwerk-id; alleen achteraan toevoegen
 // Bovenlijflagen (met een botmasker: borst, armen, nek en hoofd; benen en heup blijven van de basislaag).
 // De volgorde is het netwerk-id van de laag (zie encodeUpper): alleen achteraan toevoegen.
-export const UPPER = ['none', 'carry', 'phone', 'talk', 'gesture', 'wave', 'drink', 'eat', 'aim', 'bag'];
+export const UPPER = ['none', 'carry', 'phone', 'talk', 'gesture', 'wave', 'drink', 'eat', 'aim', 'bag', 'stok', 'rollator'];   // stok en rollator (#1460): achteraan toegevoegd, het id gaat over het net
 // Per bovenlijfactie (docs/ANIMATIE-LAGEN.md): prio (hoger wint), fadeIn en fadeOut in seconden, hands (welke handen: 'R', 'L' of 'RL'),
 // bases = de toestanden waarop de actie mag meedraaien (zonder bases: de toestanden met layers.upper). Een actie die op de nieuwe
 // toestand niet past (zwemmen, vallen, instappen) valt weg met haar eigen fadeOut. Eén actie tegelijk: de hoogste prio wint, bij gelijke
@@ -61,6 +61,8 @@ export const UPPER_ACTIONS = {
   eat: { prio: 3, fadeIn: 0.5, fadeOut: 0.5, hands: 'R', bases: ['idle', 'locomotion', 'start', 'stop', 'turn', 'sit'] },
   aim: { prio: 5, fadeIn: 0.12, fadeOut: 0.2, hands: 'RL', bases: MOVING },
   bag: { prio: 1, fadeIn: 0.4, fadeOut: 0.4, hands: 'R', bases: MOVING },
+  stok: { prio: 2, fadeIn: 0.5, fadeOut: 0.5, hands: 'R', bases: MOVING },
+  rollator: { prio: 4, fadeIn: 0.6, fadeOut: 0.6, hands: 'RL', bases: MOVING },
 };
 export const UPPER_MASK = ['Abdomen', 'Torso', 'Chest', 'Neck', 'Head', 'ShoulderL', 'UpperArmL', 'LowerArmL', 'WristL', 'ShoulderR', 'UpperArmR', 'LowerArmR', 'WristR'];
 
@@ -158,7 +160,7 @@ export function createAnimState(state = 'idle') {
   return {
     s: IDX[state] ?? 0, prev: IDX[state] ?? 0, k: 1, fade: 0,   // k: 0..1 van vorige naar huidige
     t: 0, nt: 0, done: false,                                    // seconden in de state, genormaliseerde tijd (0..1)
-    inVehicle: false, upper: 0, upperW: 1, upperPrev: 0, upperDur: 0.25, upperLease: Infinity,
+    inVehicle: false, upper: 0, upperItem: 0, upperW: 1, upperPrev: 0, upperDur: 0.25, upperLease: Infinity,
     speed: 0, dir: 0, tier: 0, acc: 0, skip: 0,
     blend: { idle: 1, walk: 0, run: 0, sprint: 0 },
   };
@@ -303,8 +305,15 @@ export function zetHandelingParams(qp, crouching, eDown, time, paused, pickupUnt
 
 // Bovenlijfactie over het netwerk (Samen spelen): één byte, het id uit UPPER (0 = geen). De zender zet hem in de ongebruikte
 // stoelbyte van de speler te voet (net/codec.js, bit 0x80); een oudere ontvanger leest de stoel alleen bij een speler in een voertuig.
-export const encodeUpper = (sm) => (sm.upper > 0 && sm.upper < UPPER.length ? sm.upper : 0);
-export const upperName = (id) => (id > 0 && id < UPPER.length ? UPPER[id] : null);
+// Optioneel voorwerp (#1460): bij drink en eat de bits 4..6 van het id = welk voorwerp (propgrips.js ITEMS, 1..7; 0 = het voorwerp dat het zaad van
+// de figuur kiest). Zonder voorwerp is de byte gelijk aan die van vroeger; een oudere ontvanger kent een id boven 9 niet en laat de actie vervallen.
+export const UPPER_ITEM_ACTIONS = ['drink', 'eat'];
+export const encodeUpper = (sm) => {
+  if (!(sm.upper > 0 && sm.upper < UPPER.length)) return 0;
+  return UPPER_ITEM_ACTIONS.includes(UPPER[sm.upper]) && sm.upperItem > 0 && sm.upperItem < 8 ? sm.upper | (sm.upperItem << 4) : sm.upper;
+};
+export const upperName = (id) => (id > 0 && id < 128 && (id & 15) > 0 && (id & 15) < UPPER.length && ((id >> 4) === 0 || UPPER_ITEM_ACTIONS.includes(UPPER[id & 15])) ? UPPER[id & 15] : null);
+export const upperItemOf = (id) => ((id | 0) >> 4) & 7;
 // Zet een ontvangen actie op een lokale machine (zonder de prioriteitsregel: de ander heeft haar al gekozen, wel met de
 // toestandscontrole); een onbekend id (een nieuwere zender) of 0 laat de actie vervallen. De lease laat haar vanzelf aflopen als de
 // pakketten wegvallen.
@@ -314,6 +323,7 @@ export function applyRemoteUpper(sm, id, lease = 0.6) {
   if (!upperAllowed(name, STATE_IDS[sm.s])) return false;
   const i = UPPER.indexOf(name);
   if (i !== sm.upper) switchUpper(sm, i);
+  sm.upperItem = upperItemOf(id);
   sm.upperLease = lease;
   return true;
 }
