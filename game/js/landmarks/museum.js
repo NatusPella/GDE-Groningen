@@ -1,59 +1,84 @@
-import { HC, G_PLAIN, G_METAL, G_GLASS, G_LIT, wallFrame, farBlock, windowPane } from './herokit.js';
+import { HC, G_PLAIN, G_METAL, G_GLASS, G_LIT, wallFrame } from './herokit.js';
 import { hash2 } from '../rng.js';
+import { outlineFor, simplifyRing, prism, edgeFrame, offsetSafe, clipX } from './herooutline.js';
 
-// Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green,
-// white) with deliberately uneven windows, a tall tower with a yellow-gold tiled skin, angular roofs. The cladding is a grid of
-// 3 m panels, each its own colour, set 4 cm proud so every joint casts a line. Long axis along x.
+// Groninger Museum on its outline (game/stad.json, docs/MODELGATEN-19-12.md): the islands in the canal as the map draws them,
+// from west to east: the west pavilion with its angular blue and red roof wedges, the low glass bridge, the big central block with
+// the gold-yellow tower, the round drum with a spiral of windows, and the low east pavilion. One low plinth body on the whole
+// outline (the bridges), the pavilions rise from it on their own part of the outline (5 cm inside, so no face is shared), all clad
+// in a grid of coloured panels (yellow, pink, red, blue, green, white) with uneven window slits. Long axis along x.
 export const MUSEUM = { id: 'museum', realH: 32 };
 const PANEL = [0xe8c23a, 0xd9568a, 0xc2392f, 0x3a6fb0, 0x4c9a6a, 0xe9e5dc, 0xe8c23a, 0xf0a030];
+const museumOutline = outlineFor('museum');
+// the parts along x, in the table footprint's metres (140 m long): [x0, x1, height at k = 1]
+const PARTS = [[-70.5, -37.9, 13], [-27.9, 16.45, 9], [37.25, 70.5, 7]];
+const DRUM = { x: 26.2, z: 0, r: 5.4, h: 18 };
+const TOWER = { x: -6, z: 0, s: 14, h: 25 };
 
-// cladded wall: panels cell x cell over a0..a1, y0..y1 on frame F, a window slit here and there
+// panels on one wall: cell x cell over a0..a1, y0..y1 on frame F, set proud of the wall, a window slit here and there
 function clad(B, F, a0, a1, y0, y1, cell, seed, hue) {
-  B.fbox(F, a0, a1, y0, y1, -0.5, 0, HC.white, G_PLAIN, 0.03);
   const nx = Math.max(1, Math.round((a1 - a0) / cell)), ny = Math.max(1, Math.round((y1 - y0) / cell));
   const dx = (a1 - a0) / nx, dy = (y1 - y0) / ny;
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const r = hash2(seed + i * 1.7, j * 2.3 + seed * 0.3);
-    const slit = r > 0.9;
+    if (r > 0.9 && B.hero) { B.fbox(F, a0 + i * dx + 0.2, a0 + (i + 1) * dx - 0.2, y0 + j * dy + 0.3, y0 + (j + 1) * dy - 0.3, 0.01, 0.04, HC.glass, hash2(i, j) < 0.4 ? G_LIT : G_GLASS); continue; }
     const c = PANEL[Math.floor(hash2(i * 3.1 + seed, j * 1.3 + hue) * PANEL.length)];
-    if (slit && B.hero) { B.fbox(F, a0 + i * dx + 0.2, a0 + (i + 1) * dx - 0.2, y0 + j * dy + 0.3, y0 + (j + 1) * dy - 0.3, -0.3, 0.02, HC.glass, hash2(i, j) < 0.4 ? G_LIT : G_GLASS); continue; }
     B.fbox(F, a0 + i * dx + 0.04, a0 + (i + 1) * dx - 0.04, y0 + j * dy + 0.04, y0 + (j + 1) * dy - 0.04, 0, 0.05 + (B.hero ? r * 0.04 : 0), c, G_PLAIN, 0.05);
   }
 }
-
-function* pavilion(B, cx, cz, sx, sz, y0, h, seed, cell) {
-  const faces = [wallFrame(cx - sx / 2, cz - sz / 2, cx + sx / 2, cz - sz / 2, [cx, cz]), wallFrame(cx + sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2, [cx, cz]), wallFrame(cx - sx / 2, cz + sz / 2, cx + sx / 2, cz + sz / 2, [cx, cz]), wallFrame(cx - sx / 2, cz - sz / 2, cx - sx / 2, cz + sz / 2, [cx, cz])];
-  for (const [i, F] of faces.entries()) { clad(B, F, i % 2 ? 0.5 : 0, F.len - (i % 2 ? 0.5 : 0), y0, y0 + h, cell, seed + i * 7, seed); yield; }
+function* cladRing(B, R, y0, y1, cell, seed, skipX = null) {
+  for (let i = 0; i < R.length; i++) {
+    const F = edgeFrame(R, i, 0);
+    if (F.len < 1.2) continue;
+    if (skipX !== null && Math.abs(F.u[0]) < 0.05 && skipX.some((x) => Math.abs(F.o[0] - x) < 0.3)) continue; // a cut, not a wall
+    clad(B, F, 0.1, F.len - 0.1, y0, y1, cell, seed + i * 7, seed);
+    if (i % 4 === 3) yield;
+  }
 }
 
 export function* buildMuseum(B, P) {
-  const L = P.len, W = P.wid, hx = L / 2, hz = W / 2, k = P.h / 32;
+  const k = P.h / MUSEUM.realH, sx = P.len / 140, sz = P.wid / 46.8;
   const cell = B.hero ? 1.8 : 6;
-  // plinth and long low hall
-  B.blk(0, 0, 0, L * 0.96, 1.2, W * 0.9, 0, HC.stone, G_PLAIN, 0.04);
-  yield* pavilion(B, -hx * 0.45, 0, L * 0.4, W * 0.72, 1.2, 9 * k, 3, cell);
+  const R = simplifyRing(museumOutline(P), 0.3);
+  const base = 4.5 * k;
+  prism(B, R, 0, base, HC.white, G_PLAIN);
   yield;
-  // angular roofs: wedges in blue, red, pink, over the hall
-  const roofs = [[-hx * 0.45, 0, L * 0.4, W * 0.72, 10.2 * k, 6 * k, 0x3a6fb0, 0], [-hx * 0.55, 0, L * 0.22, W * 0.5, 16.2 * k, 5 * k, 0xc2392f, 0.25]];
-  for (const [rx, rz, rl, rw, y, rh, col, tilt] of roofs) {
-    B.ext([[-rw / 2, 0], [rw / 2, 0], [rw / 2 - rw * (0.2 + tilt), rh], [-rw / 2, rh * 0.55]], { o: [rx + rl / 2, y, rz], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] }, 0, rl, col, G_METAL, 0.04);
-    if (B.hero) for (let a = 0.5; a < rl; a += 1.5) B.ext([[-rw / 2 - 0.02, 0.06], [rw / 2 + 0.02, 0.06], [rw / 2 - rw * (0.2 + tilt) + 0.02, rh + 0.06], [-rw / 2 - 0.02, rh * 0.55 + 0.06]], { o: [rx + rl / 2 - a, y, rz], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] }, 0, 0.05, 0xf1e9d3, G_PLAIN);
+  yield* cladRing(B, R, 0.3, base - 0.2, cell, 3);
+  // the pavilions on their part of the outline
+  for (const [pi, [a, b, h]] of PARTS.entries()) {
+    const part = clipX(R, a * sx, b * sx);
+    const inner = part && offsetSafe(part, -0.05);
+    if (!inner) continue;
+    prism(B, inner, base - 0.3, h * k, HC.white, G_PLAIN);
+    yield* cladRing(B, inner, base, h * k - 0.1, cell, 11 + pi * 13, [a * sx, b * sx]);
   }
   yield;
-  // the tower pavilion: tall box clad in gold-yellow panels, with a pink cap
-  yield* pavilion(B, hx * 0.1, 0, 14, 14, 1.2, 25 * k, 11, cell);
-  B.ext([[-7.4, 0], [7.4, 0], [4, 5 * k], [-7.4, 3 * k]], { o: [hx * 0.1 + 7.4, 25 * k + 1.2, 0], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] }, 0, 14.8, 0xd9568a, G_METAL, 0.04);
+  // angular roof wedges over the west pavilion, in blue and red
+  const wx0 = PARTS[0][0] * sx + 2, wx1 = PARTS[0][1] * sx - 2, ww = 26 * sz;
+  for (const [y, rh, col, tilt, f0, f1] of [[13 * k, 6 * k, 0x3a6fb0, 0, 0, 1], [18 * k, 5 * k, 0xc2392f, 0.25, 0.15, 0.6]]) {
+    const x0 = wx0 + (wx1 - wx0) * f0, x1 = wx0 + (wx1 - wx0) * f1;
+    B.ext([[-ww / 2, 0], [ww / 2, 0], [ww / 2 - ww * (0.2 + tilt), rh], [-ww / 2, rh * 0.55]], { o: [x1, y - 0.1, 0], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] }, 0, x1 - x0, col, G_METAL, 0.04);
+  }
   yield;
-  // the central cylinder: a tiled drum with a spiral of windows and a flat gold roof
-  const R = Math.min(7, W * 0.17);
-  const cxx = hx * 0.5;
-  B.frus(cxx, 1.2, 0, R, R, 18 * k, B.sides(20), 0xe8c23a, G_PLAIN, 0, 0.05);
-  if (B.hero) for (let i = 0; i < 18; i++) { const a = i * 0.7, y = 2.5 + i * (15 * k) / 18; B.blk(cxx + Math.cos(a) * (R + 0.02), y, Math.sin(a) * (R + 0.02), 0.08, 1.1, 2.0, a + Math.PI / 2 * 0, HC.glass, i % 3 ? G_GLASS : G_LIT); }
-  B.frus(cxx, 19.2 * k, 0, R + 0.6, R + 0.6, 0.5, B.sides(20), HC.gold, G_METAL);
-  // a lower pavilion on the east, a bridge deck of glass (balustrade) towards the entrance
-  yield* pavilion(B, hx * 0.78, 0, L * 0.18, W * 0.6, 1.2, 7 * k, 17, cell);
-  B.blk(0, 0.4, hz - 3, L * 0.5, 0.25, 3.0, 0, HC.steel, G_METAL);
-  if (B.hero) for (let a = -L * 0.25; a <= L * 0.25; a += 1.2) B.blk(a, 0.6, hz - 1.6, 0.06, 1.1, 0.06, 0, HC.steel, G_METAL);
+  // the gold-yellow tower on the central block, with a pink cap up to the top
+  const ts = TOWER.s * Math.min(sx, sz), tx = TOWER.x * sx, th = TOWER.h * k;
+  const tower = [[tx - ts / 2, -ts / 2], [tx + ts / 2, -ts / 2], [tx + ts / 2, ts / 2], [tx - ts / 2, ts / 2]];
+  prism(B, tower, PARTS[1][2] * k - 0.3, th, HC.white, G_PLAIN);
+  yield* cladRing(B, tower, PARTS[1][2] * k, th - 0.1, cell, 41);
+  B.ext([[-ts / 2 - 0.4, 0], [ts / 2 + 0.4, 0], [ts / 2 * 0.55, P.h - th], [-ts / 2 - 0.4, (P.h - th) * 0.6]], { o: [tx + ts / 2 + 0.4, th - 0.05, 0], u: [0, 0, 1], v: [0, 1, 0], n: [-1, 0, 0] }, 0, ts + 0.8, 0xd9568a, G_METAL, 0.04);
+  yield;
+  // the drum: a tiled cylinder with a spiral of windows and a flat gold roof
+  const dr = DRUM.r * Math.min(sx, sz), dx = DRUM.x * sx;
+  B.frus(dx, base - 0.3, DRUM.z, dr, dr, DRUM.h * k - base + 0.3, B.sides(20), 0xe8c23a, G_PLAIN, 0, 0.05);
+  if (B.hero) for (let i = 0; i < 18; i++) { const a = i * 0.7, y = base + 1 + i * (DRUM.h * k - base - 3) / 18; B.blk(dx + Math.cos(a) * (dr + 0.03), y, Math.sin(a) * (dr + 0.03), 0.08, 1.1, 2.0, -a, HC.glass, i % 3 ? G_GLASS : G_LIT); }
+  B.frus(dx, DRUM.h * k, DRUM.z, dr + 0.4, dr + 0.4, 0.5, B.sides(20), HC.gold, G_METAL);
   yield;
 }
-export function* farMuseum(B, P) { yield* farBlock(B, P, { frac: 0.45, roof: 0.2 }); }
+export function* farMuseum(B, P) {
+  const k = P.h / MUSEUM.realH, sx = P.len / 140, sz = P.wid / 46.8;
+  const R = simplifyRing(museumOutline(P), 1.5);
+  prism(B, R, 0, 9 * k, 0xe9e5dc, G_PLAIN);
+  const ts = TOWER.s * Math.min(sx, sz), tx = TOWER.x * sx;
+  B.blk(tx, 0, 0, ts, P.h, ts, 0, 0xe8c23a, G_PLAIN);
+  yield;
+}

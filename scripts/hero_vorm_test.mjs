@@ -17,9 +17,7 @@ const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${n
 // Vorm: nog niet op de echte omtrek; de waarde mag niet onder de ondergrens zakken (docs/MODELGATEN-19-12.md, tabel "vorm").
 export const SHAPE_KNOWN = {
   martinitoren: { min: 0.86, reason: 'de toren blijft zoals hij is (opdracht): de BAG-omtrek heeft de traptoren en de steunberen als uitstulpingen' },
-  hoofdstation: { min: 0.66, reason: 'nog de rechthoek met overkapping; de BAG-omtrek is de stationshal zonder perronkappen' },
-  euroborg: { min: 0.81, reason: 'de lange tribunes (#1, #3) uit de handlaag: de hoeken van het stadion staan in de rechthoek' },
-  museum: { min: 0.62, reason: 'de paviljoens staan nog als rechthoeken in de omtrek van de handlaag' },
+  euroborg: { min: 0.81, reason: 'de lange tribunes (#1, #3) hebben in de handlaag afgeschuinde hoeken; het tribunemodel (rijen, dak, masten) staat op de rechthoek. Buigen naar de omtrek liet stoelblokken zweven (geprobeerd 19-12)' },
 };
 // Hoogte: waar de 3D BAG de echte top mist (een slanke spits valt tussen de laserpunten door).
 export const HEIGHT_KNOWN = {

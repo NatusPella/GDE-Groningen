@@ -9,7 +9,7 @@ import { HERO_FOOTPRINTS } from '../../game/js/landmarks/herofootprints.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // de modellen die hun omtrek uit de BAG halen (de rest staat op een rechthoek binnen hun voetafdruk)
-export const OUTLINE_ENTRIES = ['academiegebouw', 'prinsenhof', 'provinciehuis', 'provinciehuis-nieuwbouw', 'korenbeurs', 'stadsschouwburg', 'deraakerk', 'peperbus', 'martinikerk', 'hoofdstation'];
+export const OUTLINE_ENTRIES = ['academiegebouw', 'prinsenhof', 'provinciehuis', 'provinciehuis-nieuwbouw', 'korenbeurs', 'stadsschouwburg', 'deraakerk', 'peperbus', 'martinikerk', 'hoofdstation', 'museum'];
 const TOL = 0.3;
 
 const BAG = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/lib/hero_bag_footprints.json'), 'utf8')).footprints;

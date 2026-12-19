@@ -1,7 +1,7 @@
 // Hero-landmarks: het complex achter elk heromodel vastleggen (docs/MODELGATEN-19-12.md, vorm-audit). Een herogebouw is in de BAG
 // vaak meer dan een pand (een vleugel, een aanbouw, een toren met een eigen pand-id). Het complex is het heropand plus elk OSM-gebouw
-// (de BAG-import) met dezelfde naam of hetzelfde wikidata-kenmerk binnen 150 m, plus wat daar binnen 1 m tegenaan ligt met dezelfde
-// naam; panden die zelf een eigen heromodel hebben (het oude Provinciehuis en de nieuwbouw van 1995) blijven apart. Per complex de
+// (de BAG-import) met dezelfde naam of hetzelfde wikidata-kenmerk dat binnen 1 m aan het complex grenst, en een pand zonder naam
+// van hetzelfde bouwjaar dat grotendeels (80%) binnen de voetafdruk van de hero ligt en eraan grenst (een hal, een aanbouw); panden die zelf een eigen heromodel hebben (het oude Provinciehuis en de nieuwbouw van 1995) blijven apart. Per complex de
 // omtrekken en de 3D BAG-hoogte (top = hmax - maaiveld, het dak = mediaan - maaiveld) per pand. Alleen lezen; schrijft
 // scripts/lib/hero_complex_footprints.json zodat scripts/hero_vorm_test.mjs zonder cache draait.
 //   node scripts/world/hero_complex.mjs [--src <map met c*_*.json.gz>] [--bag3d <3dbag.json.gz>]
@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { wgsToWorld } from '../../game/js/rdnew.js';
+import { HERO_FOOTPRINTS } from '../../game/js/landmarks/herofootprints.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -33,7 +34,7 @@ for (const f of fs.readdirSync(src)) {
     if (e.tags.layer && +e.tags.layer < 0) continue;
     const pts = e.g.map(([la, lo]) => wgsToWorld(la, lo).map(r2));
     if (pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
-    cands.push({ osm: e.id, ref: e.tags['ref:bag'] || null, name: e.tags.name || null, wd: e.tags.wikidata || null, pts, c: centre(pts), a: Math.abs(area(pts)) });
+    cands.push({ osm: e.id, ref: e.tags['ref:bag'] || null, b: e.tags.building, name: e.tags.name || null, wd: e.tags.wikidata || null, pts, c: centre(pts), a: Math.abs(area(pts)) });
   }
 }
 const bag3d = new Map(JSON.parse(zlib.gunzipSync(fs.readFileSync(bag3dPath))).map((b) => [b.id, b]));
@@ -57,6 +58,22 @@ for (const h of heroes) {
     for (let grew = true; grew;) {
       grew = false;
       for (const k of pool) if (!take.includes(k) && take.some((t) => ringGap(k.pts, t.pts) <= 1 || ringGap(t.pts, k.pts) <= 1)) { take.push(k); grew = true; }
+    }
+    // a pand without a name that lies for the most part inside the footprint of the hero and touches it (a hall or a yard
+    // building inside the station block) belongs to the complex as well
+    const fp = HERO_FOOTPRINTS.filter((f) => f.entry === h.entry)[h.n ? h.n - 1 : 0] || HERO_FOOTPRINTS.find((f) => f.entry === h.entry);
+    if (fp) {
+      const c = Math.cos(fp.angle), s = Math.sin(fp.angle);
+      const inBox = ([x, y]) => { const dx = x - fp.x, dy = y - fp.y, u = dx * c + dy * s, v = -dx * s + dy * c; return Math.abs(u) <= fp.len / 2 + 0.5 && Math.abs(v) <= fp.wid / 2 + 0.5; };
+      for (const k of cands) {
+        if (take.includes(k) || k.name || heroRefs.has(k.ref) || Math.hypot(k.c[0] - sc[0], k.c[1] - sc[1]) > 200) continue;
+        if (!k.ref || /^(roof|house|apartments|residential|garage|shed)$/.test(k.b)) continue; // a canopy or a house next door is no part
+        const y0 = bag3d.get(seed.ref), y1 = bag3d.get(k.ref);
+        if (!y0 || !y1 || y0.year !== y1.year) continue; // built in the same year as the hero pand
+        if (k.pts.filter(inBox).length < k.pts.length * 0.8) continue;
+        if (!take.some((t) => ringGap(k.pts, t.pts) <= 1 || ringGap(t.pts, k.pts) <= 1)) continue;
+        take.push(k);
+      }
     }
     for (const k of take) members.push({ ref_bag: k.ref, osm_way: k.osm, name: k.name, area: r2(k.a), pts: k.pts, h3d: heights(k.ref) });
   }

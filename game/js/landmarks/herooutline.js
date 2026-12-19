@@ -306,3 +306,18 @@ export function centreOf(R) {
   for (let i = 0; i < R.length; i++) { const p = R[i], q = R[(i + 1) % R.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; z += (p[1] + q[1]) * c; }
   return { x: x / (3 * a), z: z / (3 * a) };
 }
+// The part of a ring between x0 and x1 (Sutherland-Hodgman against the two vertical lines); null when nothing is left
+export function clipX(R, x0, x1) {
+  const cut = (P, keep, xc) => {
+    const out = [];
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], ia = keep(a[0]), ib = keep(b[0]);
+      if (ia) out.push(a);
+      if (ia !== ib) { const t = (xc - a[0]) / (b[0] - a[0]); out.push([xc, a[1] + t * (b[1] - a[1])]); }
+    }
+    return out;
+  };
+  let P = cut(R, (x) => x >= x0, x0);
+  if (P.length >= 3) P = cut(P, (x) => x <= x1, x1);
+  return P.length >= 3 && Math.abs(ringArea(P)) > 0.5 ? ccwRing(P) : null;
+}
