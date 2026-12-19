@@ -7,7 +7,7 @@ import { HERO_FOOTPRINTS } from './herofootprints.js';
 import { HOOFDSTATION, buildHoofdstation, farHoofdstation } from './railterminal.js';
 import { EUROBORG, buildEuroborg, farEuroborg, euroborgOpen } from './euroborg.js';
 import { MUSEUM, buildMuseum, farMuseum } from './museum.js';
-import { FORUM, buildForum, farForum } from './forum.js';
+import { FORUM, buildForum, farForum, forumOutline } from './forum.js';
 import { ACADEMIEGEBOUW, buildAcademiegebouw, farAcademiegebouw } from './academiegebouw.js';
 import { DERAAKERK, buildDerAaKerk, farDerAaKerk } from './deraachurch.js';
 import { PRINSENHOF, buildPrinsenhof, farPrinsenhof } from './prinsenhof.js';
@@ -40,7 +40,7 @@ export const HERO_ENTRIES = [
   E(HOOFDSTATION, 'Hoofdstation Groningen', buildHoofdstation, farHoofdstation, { reach: 1.4 }),
   E(EUROBORG, 'Euroborg', buildEuroborg, farEuroborg, { reach: 1.3, tri1: [800, 6500], open: euroborgOpen }),
   E(MUSEUM, 'Groninger Museum', buildMuseum, farMuseum, { reach: 1.3, tri1: [1200, 6500] }),
-  E(FORUM, 'Forum Groningen', buildForum, farForum, { reach: 1.2 }),
+  E(FORUM, 'Forum Groningen', buildForum, farForum, { reach: 1.2, outline: forumOutline, ownSilhouette: true }),
   E(ACADEMIEGEBOUW, 'Academiegebouw', buildAcademiegebouw, farAcademiegebouw, { reach: 1.4 }),
   E(DERAAKERK, 'Der Aa-kerk', buildDerAaKerk, farDerAaKerk, { reach: 1.2 }),
   E(PRINSENHOF, 'Prinsenhof', buildPrinsenhof, farPrinsenhof, { reach: 1.1 }),

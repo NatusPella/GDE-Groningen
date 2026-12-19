@@ -1849,6 +1849,7 @@ export function heroLandmarkObject(b, ring, edges) {
   if (!heroEnabled() || !heroEntryFor(b)) return null;
   if (b._heroLod) return b._heroLod;
   let sil = null;
-  try { sil = hasLandmarkModel(b) ? buildLandmarkGeometry(b, ring, edges, 2) : null; } catch (e) { sil = null; }
+  // a hero on its real shape (the Forum) keeps that shape at every distance: no old silhouette as level 2, its mass level stands in
+  try { sil = hasLandmarkModel(b) && !heroEntryFor(b).ownSilhouette ? buildLandmarkGeometry(b, ring, edges, 2) : null; } catch (e) { sil = null; }
   return heroLodObject(b, ring, sil);
 }
