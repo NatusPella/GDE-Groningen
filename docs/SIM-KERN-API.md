@@ -5,8 +5,8 @@ wereldobjecten, en een dunne brug (`game/js/simkernelbridge.js`) die objecten in
 module later 1-op-1 vervangen. Daarom is de API **functioneel**: invoer is typed arrays plus een tijdstap, uitvoer zijn typed arrays; geen callbacks (op een
 optionele `openGround` bij dieren na), geen objecten die tussen aanroepen leven, geen `Math.random` (eigen xorshift).
 
-Schakelaar: `?perfoff=simkern` zet de kern uit (A/B). Nu geschakeld: de heap van A* in `routing.js` (`simKernelOn()`); de overige modules zijn de
-vervanging voor de object-paden en worden stap voor stap aangesloten (zie "Stand").
+Schakelaar: `?perfoff=simkern` zet de kern uit (A/B). Standaard AAN. Elke aansluiting vraagt `simKernelOn()` en heeft een terugval op het oude JS-pad:
+een fout in een kernpad roept `simKernelFail(plek, fout)` aan (eenmalige `console.warn`), zet de hele kern uit voor de rest van de sessie en de beller rekent het oude pad. Voor tests: `setSimKernelEnabled(bool)`.
 
 Samen spelen: elke speler rekent zijn eigen wereldkopie; er gaat niets over het net en het protocol is niet gewijzigd. Remote spelers en -voertuigen zijn
 gewone entiteiten in de lijsten die de brug inpakt (`F_PLAYER` markeert een mens achter het stuur). Een gast zonder lokale simulatie pakt zijn snapshotentiteiten
@@ -96,6 +96,25 @@ De zware specs (`aiopts_sim_test`, `verkeer_*test`, `junction_sim_test`, `drive_
 - Float64 overal, behalve `HeightField.z` (Float32) en `len` in de graaf (Float32): reken in Rust in f64 na de lezing, dan zijn de uitkomsten gelijk.
 - Een WASM-geheugen kan de arena zijn: de typed arrays zijn views op een `WebAssembly.Memory`; `transfer.js` blijft hetzelfde.
 
-## Stand en open punten
-- Geschakeld in het spel: `routing.js` gebruikt `routingHeap()` (zelfde uitkomst, geen allocatie per A*-aanroep) tenzij `?perfoff=simkern`.
-- Nog aan te sluiten (volgende stap, eerst in Electron meten): `packCars` + `stepFollow` naast `followSpeedLimit` in `vehicle/traffic.js`; `packWalkers`/`stepWalkers` voor lopers ver van de speler; `HeightField` naast `TerrainField`; `writeInstanceMatrices` voor de samengevoegde voertuig- en personenlagen.
+## Aansluitingen in het gameplaypad (standaard aan, terugval op het oude pad)
+
+| Waar | Kern | Oude pad blijft als terugval | Test (kern aan = kern uit, exact gelijk) |
+| --- | --- | --- | --- |
+| `routing.js` `astar()` | `routingHeap()` (TypedHeap) | `Heap` | `sim_kern_test` (heap, A* = Dijkstra) |
+| `vehicle/traffic.js` `followSpeedLimit` | `kernelFollow` -> `followOne`: de buren, de oplegger-lichamen (`F_TRAILER`) en `hazardRoom` (`room`) worden per aanroep ingepakt | de lus in `followSpeedLimit` | `sim_kern_aansluiting_test` (400 scenes met opleggers, alarmlichten, kruipen, inhalen, negeren, achtervolging) |
+| `collision.js` `resolveBuildingCollisions` | `kernelRingQuery`: dichtstbijzijnde rand en binnen-test op een gecachte platte ring (WeakMap op `b.pts`) | de lus met `closestPointOnSegment` en `pointInPolygon` | idem (1500 punten, concaaf, op de rand) |
+| `terrainraster.js` `TerrainField.at` | `HeightField` als spiegel (`add`/`replace`/`drop` volgen de Map) | `atJs` (het oude pad, ook de referentie) | idem (toevoegen, vervangen, weghalen, hergebruikt slot) |
+| `pedestrians.js` `dodgePlayerVehicle` | `kernelDodge` -> `dodgeHeading` | de formule ter plekke | idem |
+| `dierenplan.js` `fleeFrom` | `kernelFlee` -> `fleeCalc` | de formule ter plekke | idem (alle soorten) |
+| `farcrowd3d.js` `add` | `kernelMatrix` -> `writeInstanceMatrix` direct in `instanceMatrix.array` | Quaternion en `Matrix4.compose` | idem (tegen THREE tot op float-afronding) |
+
+Bewust nog niet aangesloten, met reden:
+- `stepWalkers`, `stepAnimals` en de worker (`transfer.js`, `worker.js`): deze rekenen een eigen bewegings- en afstandsmodel en zijn dus geen 1-op-1 vervanging van de toestandsmachines in `pedestrians.js` en `provinceanimals.js` (die hun keuzes met `Math.random`, routes en spraak verweven). Aansluiten zou het gedrag veranderen; daar is geen parity-test voor mogelijk. De exacte rekenregels daaruit (opzij stappen, schrikken) zijn wel aangesloten.
+- `separatePeds` (`pedroutes.js`): afhankelijk van de volgorde in de SpatialGrid-cellen en een `walkable(map)`-callback; een parity-vervanger vraagt dezelfde celvolgorde. Volgende stap.
+- De worker-variant is bedoeld voor werk dat een frame later mag aankomen (verre voetgangers, dieren); daar is nog geen gebruiker voor zonder Electron-meting.
+- Het uit een stap lopende `stepFollow` (alle auto's in een keer) vervangt `followSpeedLimit` per auto niet: de padbouw per auto gebeurt in `updateTrafficAI` vlak voor de aanroep. De per-auto-aansluiting gebruikt dezelfde kern (`followOne`).
+
+## Stand
+- Test: `node scripts/sim_kern_test.mjs` (kern) en `node scripts/sim_kern_aansluiting_test.mjs` (parity per aansluiting, terugval, schakelaar).
+- Niet gedraaid (geen wereld in de worktree): `aiopts_sim_test` (pure deel groen), `junction_sim_test`, `verkeer_alloc_test`, `drive_audit`, `navgraph_test`.
+- Nog niet bekeken in beeld: alles in Electron (zie het commentaar op #1460).
