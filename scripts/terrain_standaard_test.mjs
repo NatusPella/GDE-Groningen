@@ -94,6 +94,8 @@ ok(finite, 'no NaN in the masked field');
   ok(Math.abs(g - std.terrainAt(60, 30)) < 0.05 && g > 2, 'the street without a profile lies on the relief', g);
   const b = std.groundHeightAt(60, 100, 2.5);
   ok(Math.abs(b - 2) < 0.3, 'the bridge stands at its flat height (the relief under it is 0)', b);
+  const t75 = std.terrainAt(60, 66), g75 = std.groundHeightAt(60, 66, 0);
+  ok(t75 > 0.3 && Math.abs(g75 - t75) < 0.05, 'asked at 0 beside a structure, the ground is the relief (a prop stands on it, not in it)', `${g75} vs ${t75}`);
   const old = mk({}, true, 'auto');
   ok(old.terrainOn === false && old.groundHeightAt(60, 30, 0) === 0, 'an older world stays flat by default');
   const off = mk({ reliefMask: 1 }, true, false);

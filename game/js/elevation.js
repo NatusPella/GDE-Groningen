@@ -574,6 +574,9 @@ function groundHeightBase(elev, x, y, zHint, stepUp, frame) {
   }
   // below every surface here (pushed into the side of a cutting): stay put,
   // the walls move it back; never pop up to the street
+  // (?terrain, #269: under the relief itself, outside every cutting, the ground is the relief: a prop or a walker asked at 0 on a
+  // dyke stands on it, not inside it)
+  if (frame && ground && lowest === Infinity) return t0;
   return Math.min(zHint, lowest < Infinity ? lowest : t0);
 }
 
