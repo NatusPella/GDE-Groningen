@@ -2625,6 +2625,14 @@
    "reden": "Golf 0.72 #1687: het ritkaartje en de moeheidsrand op het eigen scherm van de chauffeur van de rit; per speler, alleen beeld, niets in de snapshot, geen hostrecht."
   },
   {
+   "glob": "werkstof",
+   "reden": "Golf 0.72 #1633: stof en een roepende meeuw bij het werk van de eigen machine; per speler, alleen beeld en geluid op het eigen scherm, niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "akkerrand",
+   "reden": "Golf 0.72 #1633: pure meetkunde van de graskant en de hekpalen rond een veld; elke speler bouwt dezelfde rand uit dezelfde veldlijst (MISC_VELDEN), niets extra over het net, geen hostrecht."
+  },
+  {
    "glob": "werkgids*",
    "reden": "Golf 0.72 #1633: gidslijn op het eigen scherm (meetkunde en een lint op de grond); per speler, alleen beeld van de eigen machine, niets in de snapshot, geen hostrecht."
   },

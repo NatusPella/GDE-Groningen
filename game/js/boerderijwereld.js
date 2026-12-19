@@ -43,6 +43,9 @@ import { plantGeometrie, plantMateriaal, plantLayout, stoppelGeometrie, voorGeom
 import { maakVeldMarker, tikVeldMarker } from './farmmarker3d.js';
 import { boerderijHudKlaar, boerderijHudTik } from './farmhud.js';
 import { gidsLijn } from './werkgids.js';
+import { akkerRand } from './akkerrand.js';
+import { nieuwStof, stofStap } from './werkstof.js';
+import { spawnFxPuff } from './fx3d.js';
 import { zetGids } from './werkgids3d.js';
 
 import { devWarn } from './devwarn.js';
@@ -688,6 +691,19 @@ function bouwVeldMesh(w, id, pos, b, sv = null) {   // sv: de stand van een veld
   for (const [x, y] of [[rijen[0].ax, rijen[0].ay], [rijen[RIJEN - 1].ax, rijen[RIJEN - 1].ay], [rijen[0].bx, rijen[0].by], [rijen[RIJEN - 1].bx, rijen[RIJEN - 1].by]]) {
     const pm = new THREE.Mesh(paal, palenMat); pm.position.set(x, grond(w, x, y) + 0.85, y); group.add(pm);
   }
+  // de rand van de akker (#1633, akkerrand.js): een graskant rondom en lage hekpalen langs de lange kanten, buiten de rijen
+  {
+    const rand = akkerRand(pos, maat, RIJ_AFSTAND);
+    const kant = new THREE.MeshLambertMaterial({ color: dsWereld(0x6f8f4a), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    for (const st of rand.stroken) {
+      const vl = new THREE.Mesh(new THREE.PlaneGeometry(st.lengte, st.breedte), kant);
+      vl.rotation.set(-Math.PI / 2, 0, -st.hoek);
+      vl.position.set(st.x, grond(w, st.x, st.y) + 0.03, st.y);
+      group.add(vl);
+    }
+    const hek = new THREE.CylinderGeometry(0.07, 0.08, 1, 5), hekMat = new THREE.MeshLambertMaterial({ color: dsWereld(0x8a6a3e) });
+    for (const pp of rand.palen) { const hm = new THREE.Mesh(hek, hekMat); hm.position.set(pp.x, grond(w, pp.x, pp.y) + 0.5, pp.y); group.add(hm); }
+  }
   // de voren (geploegd en cultiveren), het gewas per stadium en het stoppelveld: allemaal InstancedMesh, per cel te tonen of te verbergen (#985)
   const g = B.GEWASSEN[stand.gewas];
   const statusId = statusIdVan(stand, uren);
@@ -941,6 +957,23 @@ export function vergeetBoerSlot(slot) {
 farmWageHook.payOpen = (w, slot) => betaalOpenLoon(w, slot);
 farmWageHook.forget = (slot) => vergeetBoerSlot(slot);
 
+// Stof, kluiten en een roepende meeuw bij het werk (#1633, werkstof.js): alleen de eigen machine van wie het spel hier speelt, alleen beeld en geluid.
+function stofTik(dt, w, v, rig, m, imp) {
+  const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
+  const set = WT.werkSet(rig, m, impRec);
+  if (!set || !set.taak) return;
+  const opVeld = Number.isFinite(v._opVeldT) && S.t - v._opVeldT < 0.6;
+  const ws = opVeld && v._werkVeld ? werkOp(v._werkVeld) : null;
+  const voortgang = ws && ws.taak === set.taak ? Math.min(1, ws.werk.gedaan / (WT.KLAAR_AANDEEL * WT.totaalCellen(ws.werk))) : 0;
+  const u = stofStap(v._stof || (v._stof = nieuwStof()), dt, { taak: set.taak, speed: v.speed, werkt: opVeld && WT.werktNu(set, rig), voortgang, stil: reducedMotion() });
+  const ca = Math.cos(v.angle), sa = Math.sin(v.angle), half = (v.model && v.model.len ? v.model.len : 4) / 2, gy = grond(w, v.x, v.y);
+  for (const k of u.wolkjes) {
+    const x = v.x - ca * (half + k.achter - 2.5) - sa * k.zij, y = v.y - sa * (half + k.achter - 2.5) + ca * k.zij;
+    spawnFxPuff(x, gy + k.hoog, y, -ca * k.snelheid, 0.5, -sa * k.snelheid, k.leven, k.s0, k.s1, k.kleur[0], k.kleur[1], k.kleur[2], k.alpha, 1.5, 0.25);
+  }
+  if (u.meeuw) (w.audioEvents || (w.audioEvents = [])).push({ kind: 'caw', x: v.x + (Math.random() - 0.5) * 30, y: v.y + (Math.random() - 0.5) * 30, strength: 0.35 });
+}
+
 // De gidslijn (#1633) voor de machine van wie het spel hier speelt: de rij die je nu rijdt, alleen op het eigen scherm en met een werktuig dat werk heeft.
 function gidsTik(w, v, rig, m, imp) {
   const impRec = imp ? recFrom(getBedrijf(), imp.uid) : null;
@@ -1093,7 +1126,7 @@ export function updateBoerderijWereld(dt, w) {
     if (gast) autoBediening(w, v, rig, m, imp);
     rijdt(dt, w, v, m, rig, imp);
     werkStapWereld(dt, w, v, rig, m, imp, gast ? v.coopBestuurder : 0);
-    if (!gast) gidsTik(w, v, rig, m, imp); else S.gidsV = null;
+    if (!gast) { gidsTik(w, v, rig, m, imp); stofTik(dt, w, v, rig, m, imp); } else S.gidsV = null;
     lading(dt, w, v, rig, m);
     S.huidig = null;
   }
