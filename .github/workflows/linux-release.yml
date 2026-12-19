@@ -144,6 +144,15 @@ jobs:
           rm -rf squashfs-root
           test -s "$APPIMAGE.zsync"
 
+      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld. De inhoud is gewone
+      # JavaScript; hij komt hier uit dezelfde bron als de Windows-zip van desktop/release.sh (--server). Eerst de rooktest op deze runner.
+      - name: Serverpakket (Linux)
+        run: |
+          VERSION="${TAG#v}"
+          node scripts/server_pakket_test.mjs
+          node scripts/server_pakket.mjs --platform=linux --versie="$VERSION" --uit=desktop/dist
+          test -s "desktop/dist/GDE-Groningen-$VERSION-server-linux.zip"
+
       - name: Controleren
         working-directory: desktop
         run: |
@@ -163,7 +172,7 @@ jobs:
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
-          gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-x86_64.AppImage" "dist/GDE-Groningen-$VERSION-x86_64.AppImage.zsync" "dist/GDE-Groningen-$VERSION-linux.tar.gz" --clobber
+          gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-x86_64.AppImage" "dist/GDE-Groningen-$VERSION-x86_64.AppImage.zsync" "dist/GDE-Groningen-$VERSION-linux.tar.gz" "dist/GDE-Groningen-$VERSION-server-linux.zip" --clobber
           if [ "${{ inputs.arm64 }}" = "true" ]; then
             test -s "dist/GDE-Groningen-$VERSION-aarch64.AppImage"
             test -s "dist/GDE-Groningen-$VERSION-linux-arm64.tar.gz"
@@ -178,6 +187,7 @@ jobs:
             desktop/dist/GDE-Groningen-*-x86_64.AppImage
             desktop/dist/GDE-Groningen-*-x86_64.AppImage.zsync
             desktop/dist/GDE-Groningen-*-linux.tar.gz
+            desktop/dist/GDE-Groningen-*-server-linux.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 14

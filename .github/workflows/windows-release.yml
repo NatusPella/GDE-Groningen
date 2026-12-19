@@ -135,6 +135,15 @@ jobs:
           VERSION="${TAG#v}"
           npx electron-builder --win portable --arm64 --publish never --config.portable.artifactName="GDE-Groningen-$VERSION-windows-arm64-portable.exe" --config.publish.provider=github --config.publish.owner="${{ github.repository_owner }}" --config.publish.repo="${{ github.event.repository.name }}"
 
+      # De dedicated server (#1460): een zip met alleen de netcode en start-scripts, zonder Electron, kaart of beeld (zelfde bron als de
+      # Linux- en macOS-zips). De pakkettest keurt de inhoud tegen het manifest.
+      - name: Serverpakket (Windows)
+        run: |
+          VERSION="${TAG#v}"
+          node scripts/server_pakket_test.mjs
+          node scripts/server_pakket.mjs --platform=windows --versie="$VERSION" --uit=desktop/dist
+          test -s "desktop/dist/GDE-Groningen-$VERSION-server-windows.zip"
+
       - name: Controleren
         working-directory: desktop
         run: |
@@ -153,7 +162,7 @@ jobs:
         working-directory: desktop
         run: |
           VERSION="${TAG#v}"
-          gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-setup.exe" "dist/GDE-Groningen-$VERSION-windows.zip" "dist/GDE-Groningen-$VERSION-windows-portable.exe" --clobber
+          gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-setup.exe" "dist/GDE-Groningen-$VERSION-windows.zip" "dist/GDE-Groningen-$VERSION-windows-portable.exe" "dist/GDE-Groningen-$VERSION-server-windows.zip" --clobber
           if [ "${{ inputs.arm64 }}" = "true" ]; then
             test -s "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"
             gh release upload "$TAG" "dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe" --clobber
@@ -167,7 +176,7 @@ jobs:
         run: |
           VERSION="${TAG#v}"
           gh release download "$TAG" -p SHA256SUMS.txt -D dist --clobber || true
-          FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe"
+          FILES="dist/GDE-Groningen-$VERSION-windows-setup.exe dist/GDE-Groningen-$VERSION-windows.zip dist/GDE-Groningen-$VERSION-windows-portable.exe dist/GDE-Groningen-$VERSION-server-windows.zip"
           if [ "${{ inputs.arm64 }}" = "true" ]; then FILES="$FILES dist/GDE-Groningen-$VERSION-windows-arm64-portable.exe"; fi
           if [ -f dist/SHA256SUMS.txt ]; then
             grep -v -E 'GDE-Groningen-.*windows.*(portable\.exe|setup\.exe|windows\.zip)$' dist/SHA256SUMS.txt > dist/SHA256SUMS.new || true
@@ -186,6 +195,7 @@ jobs:
             desktop/dist/GDE-Groningen-*-windows-setup.exe
             desktop/dist/GDE-Groningen-*-windows.zip
             desktop/dist/GDE-Groningen-*-windows-portable.exe
+            desktop/dist/GDE-Groningen-*-server-windows.zip
             desktop/dist/GDE-Groningen-*-windows-arm64-portable.exe
           if-no-files-found: error
           compression-level: 0

@@ -78,6 +78,15 @@ losse wijziging.
 
 ## Sneller releasen: bewijs per SHA en parallelle fasen (ADR 0071)
 
+**Serverpakket (#1460).** De dedicated-server-zips (`GDE-Groningen-<versie>-server-<platform>.zip`, handleiding in
+[DEDICATED-SERVER.md](DEDICATED-SERVER.md)) zijn geen aparte fase: de rook-controle zit in static. `scripts/server_pakket_test.mjs`
+keurt de inhoud tegen het manifest (`server/pakket-manifest.json`: geen beeld, kaart of geluid, de juiste start-scripts) en
+`scripts/coop/server_smoke_test.mjs` (draait mee via `coop_licht_test`, ca. 25 s) bouwt het pakket, pakt het uit, start de server als
+subproces op een willekeurige poort (alleen 127.0.0.1, geen internet), laat een nep-client joinen en vertrekken, blokkeert er een,
+weigert een oude versie en een ontbrekend wachtwoord, herstart en controleert dat log en uitvoer geen IP-adres of koppelcode bevatten.
+`desktop/release.sh --server` draait beide nog eens vlak voor het bouwen van de Windows-zip; de Linux- en macOS-zips draaien
+de pakkettest in hun workflow.
+
 Gemeten bij 0.71.0: static 54 minuten, world 89 minuten, daarna perf, beeld en review, allemaal achter elkaar. CI draaide
 dezelfde suite al in vier delen. ADR [0071](../.specs-fire/standards/adr/0071-gate-bewijs-per-sha-en-parallelle-fasen.md)
 haalt die dubbele en opeenvolgende tijd weg zonder een eis te verzwakken. De regel die alles bepaalt: **bewijs geldt voor

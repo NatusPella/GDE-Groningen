@@ -9,6 +9,8 @@
 #   --linux   also build the Linux AppImage + tar.gz (Steam Deck) and upload them
 #   --web     also build the web zip (../GDE-Groningen-<version>-web.zip);
 #             only made locally, never uploaded or published
+#   --server  also build the dedicated-server zip for Windows (GDE-Groningen-<version>-server-windows.zip, #1460) and upload it;
+#             the Linux and macOS server zips come from the Actions workflows (linux-release.yml, mac-release.yml)
 #   --world   also upload the staged map tiles as gde-world.tgz (the input of .github/workflows/mac-release.yml)
 #   --steam   copy the builds into ../steam/content/ for SteamPipe before dist/
 #             is cleaned (nothing contacts Steam; see ../steam/README.md)
@@ -28,8 +30,8 @@ if ! command -v gh >/dev/null 2>&1; then
   done
 fi
 command -v gh >/dev/null 2>&1 || { echo "gh (GitHub CLI) not found on PATH or in Program Files/GitHub CLI: install it or add it to PATH."; exit 127; }
-USAGE="usage: npm run release -- patch|minor|major|current [--linux] [--web] [--steam] [--world]"
-BUMP=""; LINUX=""; WEB=""; STEAM=""; WORLD=""
+USAGE="usage: npm run release -- patch|minor|major|current [--linux] [--web] [--steam] [--world] [--server]"
+BUMP=""; LINUX=""; WEB=""; STEAM=""; WORLD=""; SERVER=""
 for a in "$@"; do
   case "$a" in
     patch|minor|major|current) [ -z "$BUMP" ] || { echo "$USAGE"; exit 1; }; BUMP="$a" ;;
@@ -37,6 +39,7 @@ for a in "$@"; do
     --web) WEB=1 ;;
     --steam) STEAM=1 ;;
     --world) WORLD=1 ;;
+    --server) SERVER=1 ;;
     *) echo "$USAGE"; exit 1 ;;
   esac
 done
@@ -147,6 +150,16 @@ if [ -n "$LINUX" ]; then
   TARGZ="dist/GDE-Groningen-$VERSION-linux.tar.gz"
   [ -f "$APPIMAGE" ] && [ -f "$TARGZ" ] || { echo "Linux build output missing"; exit 1; }
   UPLOADS="$UPLOADS $APPIMAGE $TARGZ"
+fi
+
+if [ -n "$SERVER" ]; then
+  # De dedicated server (#1460): alleen JavaScript, geen Electron en geen wereld. De rooktest start het uitgepakte pakket als echt
+  # proces met een nep-client; faalt hij, dan gaat er geen release uit. docs/DEDICATED-SERVER.md is de handleiding in het pakket.
+  ( cd .. && node scripts/server_pakket_test.mjs && node scripts/coop/server_smoke_test.mjs ) || { echo "De serverrooktest is rood: geen release."; exit 1; }
+  ( cd .. && node scripts/server_pakket.mjs --platform=windows --versie="$VERSION" --uit=desktop/dist ) || { echo "Serverpakket bouwen mislukt."; exit 1; }
+  SERVERZIP="dist/GDE-Groningen-$VERSION-server-windows.zip"
+  [ -s "$SERVERZIP" ] || { echo "Build output missing: $SERVERZIP"; exit 1; }
+  UPLOADS="$UPLOADS $SERVERZIP"
 fi
 
 if [ -n "$WORLD" ]; then
