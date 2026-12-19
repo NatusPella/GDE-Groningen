@@ -263,6 +263,7 @@ function brandRegex(term) {
 export const MERKEN_BESTAND_OK = {
   'web/build.mjs': 'bouwscript van de webversie: de plaatshouders (__GDE_*__) en pad/optie-namen zijn geen speltekst; de woorden die het merkenregister raakt zijn technische namen (platformnamen op de downloadpagina staan in web/start/index.html en zijn platformnamen, geen merken in speltekst)',
   'game/js/credits.js': 'credits en privacyverklaring noemen de echte diensten (jsDelivr, Google Fonts, STUN) bij naam; dat is een bronvermelding, geen speltekst',
+  'game/data/dienstregeling_groningen.json': 'echte haltenamen en bestemmingen: plaatsen (zoals de luchthaven Schiphol als eindpunt van een treinrit), geen merken; constitutie 2 staat echte plaatsen toe; de vervoerder staat niet in het bestand',
 };
 
 /**
