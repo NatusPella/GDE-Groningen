@@ -10,7 +10,7 @@
 
 export const MATERIALS = ['baksteen-rood', 'baksteen-oranje', 'baksteen-bruin', 'baksteen-donker', 'baksteen-geel', 'pleister-wit', 'pleister-creme',
   'natuursteen', 'beton', 'hout', 'metaal', 'glas'];
-export const SOURCES = ['foto', 'foto-plaats', 'tekst', 'osm', 'prior'];
+export const SOURCES = ['foto', 'foto-plaats', 'tekst', 'osm', 'prior', 'mapillary'];
 export const DS3 = { satMax: 0.55, valMin: 0.22, valMax: 0.90 };
 export const MATCH_RADIUS = 15; // m, van het midden van de voetafdruk
 

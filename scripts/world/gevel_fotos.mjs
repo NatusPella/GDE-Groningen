@@ -187,3 +187,38 @@ if (process.argv.includes('--wiki')) {
   fs.writeFileSync(altFile, JSON.stringify(alt)); fs.writeFileSync(tekstFile, JSON.stringify(tekst));
   console.log('wiki klaar', Object.values(alt).filter((l) => l.length).length, 'met foto');
 }
+
+// --naam: voor gebouwen met een OSM-naam zonder zekere kleur: de Commons-zoekopdracht op die naam (bestanden met coordinaten), alleen resultaten binnen 400 m van het gebouw;
+// tot 4 kandidaten (bronlog_alt_<k>.json, --npart=k/n). De naam wordt alleen gebruikt om te zoeken, nergens opgeslagen in de uitvoer.
+if (process.argv.includes('--naam')) {
+  const np = (arg('npart', '20/1')).split('/').map(Number);
+  const unc = new Set(JSON.parse(fs.readFileSync('game/data/gevelkleuren_landmarks.json', 'utf8')).g.filter((e) => e[6] < 2).map((e) => e[0]));
+  const altFile = path.join(CACHE, `bronlog_alt_${np[0]}.json`);
+  const alt = fs.existsSync(altFile) ? JSON.parse(fs.readFileSync(altFile, 'utf8')) : {};
+  const ALT = path.join(IMG, 'alt'); fs.mkdirSync(ALT, { recursive: true });
+  const need = top.filter((c, i) => c.name && unc.has(c.id) && i % np[1] === (np[1] > 1 ? np[0] - 20 : 0) && !alt[c.id]);
+  console.log('naam: te doen', need.length);
+  let k0 = 0;
+  for (const c of need) {
+    const j = await get(`${API}?action=query&generator=search&gsrsearch=${encodeURIComponent(c.name)}&gsrnamespace=6&gsrlimit=30&prop=coordinates|imageinfo&coprop=&iiprop=url|extmetadata|size|mime&iiurlwidth=500&format=json&formatversion=2`);
+    const pages = ((j && j.query && j.query.pages) || []);
+    const got = [];
+    for (const p of pages) {
+      if (got.length >= 4) break;
+      const co = p.coordinates && p.coordinates[0];
+      if (!co || BAD_TITLE.test(p.title)) continue;
+      const d = Math.hypot((co.lat - (c.blat || c.lat)) * 111320, (co.lon - (c.blon || c.lon)) * 111320 * Math.cos(c.lat * Math.PI / 180));
+      if (d > 400) continue;
+      const u = p.imageinfo ? usable(p.imageinfo[0], p.title) : null;
+      if (u) got.push({ ...u, via: 'commons-naam', afstand: Math.round(d) });
+    }
+    alt[c.id] = [];
+    for (let k = 0; k < got.length; k++) {
+      const buf = await get(got[k].thumb, true);
+      if (buf && buf[0] === 0xff && buf[1] === 0xd8) { fs.writeFileSync(path.join(ALT, `${c.id}_${k}.jpg`), buf); alt[c.id].push(got[k]); }
+    }
+    if (++k0 % 10 === 0) { fs.writeFileSync(altFile, JSON.stringify(alt)); console.log('naam', k0, '/', need.length); }
+  }
+  fs.writeFileSync(altFile, JSON.stringify(alt));
+  console.log('naam klaar', Object.values(alt).filter((l) => l.length).length, 'met foto');
+}

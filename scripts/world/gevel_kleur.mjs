@@ -27,6 +27,40 @@ export function classifyMaterial(rgb) {
 }
 
 export const BINNEN = /(interieur|interior|orgel|organ|preekstoel|plattegrond|\bmap\b|kaart|grafzerk|poster|logo|schilderij|painting|tekening|drawing|luchtfoto|aerial|panorama|detail|klok\b|vitrine|binnen|doopvont|kansel|gewelf|vault|altar|altaar|zaal|hall interior|plafond)/i;
+// k-means (k = 4) op gevelpixels [[r,g,b],...]: het hoofdcluster (een duidelijk warm cluster gaat voor het grootste), de bijkleur en het aandeel van het hoofdcluster
+export function dominant(pts) {
+  const lum = (p) => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
+  const sorted = pts.slice().sort((a, b) => lum(a) - lum(b));
+  const K = 4;
+  let cen = Array.from({ length: K }, (_, k) => sorted[Math.floor(((k + 0.5) / K) * sorted.length)].slice());
+  let lab = new Int32Array(pts.length);
+  for (let it = 0; it < 12; it++) {
+    const sum = Array.from({ length: K }, () => [0, 0, 0, 0]);
+    for (let p = 0; p < pts.length; p++) {
+      let bi = 0, bd = 1e9;
+      for (let k = 0; k < K; k++) { const d = (pts[p][0] - cen[k][0]) ** 2 + (pts[p][1] - cen[k][1]) ** 2 + (pts[p][2] - cen[k][2]) ** 2; if (d < bd) { bd = d; bi = k; } }
+      lab[p] = bi; const s = sum[bi]; s[0] += pts[p][0]; s[1] += pts[p][1]; s[2] += pts[p][2]; s[3]++;
+    }
+    for (let k = 0; k < K; k++) if (sum[k][3]) cen[k] = [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]];
+  }
+  const cnt = new Array(K).fill(0); for (const l of lab) cnt[l]++;
+  const order = [...Array(K).keys()].filter((k) => cnt[k]).sort((a, b) => cnt[b] - cnt[a]);
+  // een duidelijk warm gekleurd cluster (baksteen, zandsteen) gaat voor het grootste: dak, schaduw en straat trekken het gemiddelde anders naar grijs
+  const chroma = order.find((k) => { const [hh, ss, vv] = hsv(cen[k][0], cen[k][1], cen[k][2]); return cnt[k] >= pts.length * 0.2 && ss >= 0.2 && vv >= 0.38 && (hh < 50 || hh >= 330); });
+  const main = chroma !== undefined ? chroma : order[0], share = cnt[main] / pts.length;
+  const second = order.find((k) => k !== main && cnt[k] > pts.length * 0.12) ?? order.find((k) => k !== main) ?? main;
+  const rgb = cen[main].map(Math.round), rgb2 = cen[second].map(Math.round);
+  return { rgb, rgb2, share, cen: cen[main] };
+}
+
+// Schaduw: een gevel in de schaduw geeft in de foto een te donkere en grijze baksteen. De kleur van het spel is de albedo bij zonlicht, dus een donkere
+// meting (helderheid < 0,42) wordt opgetild (x 1,3, hoogstens tot 0,62); lichtere kleuren blijven zoals gemeten.
+export function liftShade(rgb) {
+  const mx = Math.max(...rgb) / 255;
+  if (mx >= 0.42) return rgb.slice();
+  const f = Math.min(1.3, 0.62 / Math.max(mx, 0.05));
+  return rgb.map((v) => Math.min(255, Math.round(v * f)));
+}
 export function analyseGevel(buf, opt = {}) {
   const img = decodeJpeg(buf);
   // verklein tot 120 breed
@@ -54,7 +88,7 @@ export function analyseGevel(buf, opt = {}) {
   for (let i = 0; i < N; i++) {
     if (mask[i]) continue;
     const y = (i / w) | 0;
-    if (H[i] >= 65 && H[i] <= 175 && Sa[i] > 0.14 && V[i] > 0.12) mask[i] = 2;
+    if (H[i] >= 55 && H[i] <= 175 && Sa[i] > 0.12 && V[i] > 0.12) mask[i] = 2; // groen en olijf: bomen, gras, klimop
     else if (y > h * 0.88 || (y > h * 0.72 && Sa[i] < 0.12 && V[i] < 0.62)) mask[i] = 3;
     else if (V[i] < 0.20 || (px[i * 3 + 2] > px[i * 3] + 10 && V[i] < 0.5 && Sa[i] > 0.15)) mask[i] = 4;
     else if (V[i] > 0.96 && Sa[i] < 0.08) mask[i] = 5;
@@ -77,37 +111,19 @@ export function analyseGevel(buf, opt = {}) {
   const frac = pts.length / Math.max(1, central);
   if (pts.length < 30) return { rgb: null, conf: 0, frac, mask, w, h, px, gain };
   // k-means (k=4), deterministisch: begin op de kwantielen van de helderheid
-  const lum = (p) => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
-  const sorted = pts.slice().sort((a, b) => lum(a) - lum(b));
-  const K = 4;
-  let cen = Array.from({ length: K }, (_, k) => sorted[Math.floor(((k + 0.5) / K) * sorted.length)].slice());
-  let lab = new Int32Array(pts.length);
-  for (let it = 0; it < 12; it++) {
-    const sum = Array.from({ length: K }, () => [0, 0, 0, 0]);
-    for (let p = 0; p < pts.length; p++) {
-      let bi = 0, bd = 1e9;
-      for (let k = 0; k < K; k++) { const d = (pts[p][0] - cen[k][0]) ** 2 + (pts[p][1] - cen[k][1]) ** 2 + (pts[p][2] - cen[k][2]) ** 2; if (d < bd) { bd = d; bi = k; } }
-      lab[p] = bi; const s = sum[bi]; s[0] += pts[p][0]; s[1] += pts[p][1]; s[2] += pts[p][2]; s[3]++;
-    }
-    for (let k = 0; k < K; k++) if (sum[k][3]) cen[k] = [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]];
-  }
-  const cnt = new Array(K).fill(0); for (const l of lab) cnt[l]++;
-  const order = [...Array(K).keys()].filter((k) => cnt[k]).sort((a, b) => cnt[b] - cnt[a]);
-  // een duidelijk warm gekleurd cluster (baksteen, zandsteen) gaat voor het grootste: dak, schaduw en straat trekken het gemiddelde anders naar grijs
-  const chroma = order.find((k) => { const [hh, ss, vv] = hsv(cen[k][0], cen[k][1], cen[k][2]); return cnt[k] >= pts.length * 0.2 && ss >= 0.2 && vv >= 0.25 && (hh < 50 || hh >= 330); });
-  const main = chroma !== undefined ? chroma : order[0], share = cnt[main] / pts.length;
-  const second = order.find((k) => k !== main && cnt[k] > pts.length * 0.12) ?? order.find((k) => k !== main) ?? main;
-  const rgb = cen[main].map(Math.round), rgb2 = cen[second].map(Math.round);
+  const { rgb, rgb2, share, cen: cenMain } = dominant(pts);
   const mat = classifyMaterial(rgb);
   // betrouwbaarheid: veel gevel, een duidelijk hoofdcluster, geen overheersend dak/lucht; foto via de plaats (geo) zakt een niveau
   let conf = frac < 0.30 || share < 0.28 ? 1 : frac >= 0.45 && share >= 0.40 ? 3 : 2;
   // geen lucht in beeld: waarschijnlijk een binnenopname of een detail; een blauw hoofdcluster is water of lucht
   let skyN = 0; for (let i = 0; i < N; i++) if (mask[i] === 1) skyN++;
-  const [mh, ms] = hsv(cen[main][0], cen[main][1], cen[main][2]);
+  const [mh, ms] = hsv(cenMain[0], cenMain[1], cenMain[2]);
   // zwart-wit (oude foto's: de kleur zegt niets), of grotendeels lucht of wit vlak (poster, tekening, beeld): onbruikbaar
+  let greenN = 0; for (let i = 0; i < N; i++) if (mask[i] === 2) greenN++;
   let satSum = 0; for (let i = 0; i < N; i++) satSum += Sa[i];
   if (satSum / N < 0.05) conf = 0;
   else if (skyN > N * 0.6) conf = Math.min(conf, 1);
+  if (conf > 1 && greenN > N * 0.5) conf = 1; // een landschap of tuin met een gebouw erin: de kleur zegt weinig over de gevel
   if (conf > 0 && (skyN < N * 0.015 || (mh >= 185 && mh <= 265 && ms > 0.22) || (opt.title && BINNEN.test(opt.title)))) conf = 1;
   if (opt.via === 'commons-geo' && conf > 1) conf--;
   return { rgb, rgb2, mat, conf, frac: +frac.toFixed(2), share: +share.toFixed(2), mask, w, h, px, gain };
@@ -129,7 +145,7 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs') && process.ar
     if (!an.length) continue;
     an.sort((x, y) => y.a.conf - x.a.conf || x.k - y.k);
     const best = an[0], agree = an.filter((o) => o !== best && o.a.conf >= 2 && Math.hypot(o.a.rgb[0] - best.a.rgb[0], o.a.rgb[1] - best.a.rgb[1], o.a.rgb[2] - best.a.rgb[2]) < 45).length;
-    const cat = best.lg.via === 'commons-categorie' || best.lg.via === 'wikipedia'; // een foto uit de categorie van het gebouw zelf: het onderwerp is zeker
+    const cat = best.lg.via === 'commons-categorie' || best.lg.via === 'wikipedia' || best.lg.via === 'commons-naam'; // een foto uit de categorie van het gebouw zelf: het onderwerp is zeker
     const conf = cat ? best.a.conf : best.a.conf >= 3 || (best.a.conf >= 2 && agree >= 1) ? 2 : 1;
     res[id] = { rgb: best.a.rgb, rgb2: best.a.rgb2, mat: best.a.mat, conf, k: best.k, agree, lg: best.lg };
     sheet.push(id);
@@ -174,8 +190,9 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs') && process.ar
   }
   fs.writeFileSync(path.join(CACHE, 'kleur_foto.json'), JSON.stringify(res));
   // contactbladen: 12 per blad (4 x 3), cel 168 x 150: foto (168x112), daaronder hoofd- en bijkleur en het nummer
-  const dir = path.join(CACHE, 'bladen'); fs.mkdirSync(dir, { recursive: true });
-  const ids = Object.keys(res).sort((a, b) => (res[a].conf || 0) - (res[b].conf || 0) || (a < b ? -1 : 1)); const index = []; // eerst de onzekere (1), dan 2, dan 3
+  const LIJST = arg('lijst', ''); // --lijst=<json met ids>: alleen bladen voor die gebouwen (in die volgorde), map bladen_lijst
+  const dir = path.join(CACHE, LIJST ? 'bladen_lijst' : 'bladen'); fs.mkdirSync(dir, { recursive: true });
+  const ids = LIJST ? JSON.parse(fs.readFileSync(LIJST, 'utf8')).filter((id) => res[id] && res[id].rgb) : Object.keys(res).sort((a, b) => (res[a].conf || 0) - (res[b].conf || 0) || (a < b ? -1 : 1)); const index = []; // eerst de onzekere (1), dan 2, dan 3
   const sheets = Math.ceil(ids.length / 12);
   for (let b = 0; b < sheets; b++) {
     const CW = 168, CH = 150, W = CW * 4, Hh = CH * 3, out = new Uint8Array(W * Hh * 3).fill(40);
