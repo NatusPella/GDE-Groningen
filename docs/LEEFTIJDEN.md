@@ -23,7 +23,7 @@ Alles staat in `game/js/leeftijd.js` (pure module): `CATEGORIEEN`, `PROFIEL`, `k
 - `modularpeople.js`: `personSize(rig, seed, { child, ageT, female })` schaalt een kind op de lengte uit de maat (gecompenseerd voor het grotere hoofd, 5%), breedte en `headScale` (hoofdbot 1,04 tot 1,42); het skelet en de basisbotten van het net blijven gelijk, alleen de schaal en de hoofdbot per figuur.
 - `torsoshape.js`: smallere schouders voor kind en bejaard (`kindMaat(t).schouder`, 0,96).
 - `pedlook.js`: `leeftijdLook(cat, ped, npcLook, fan, female)` (kind: kind-guard; student: geverfd haar; bejaard: stoep, gang, bril, `look.prop` 'stok' of 'rollator') en `farSchaal` (verre menigte: `farcrowd3d.js` kreeg een `schaal`-parameter).
-- `scene3d.js` `pedModularAppearance` gebruikt de categorie van de voetganger (`pedLeeftijd`) in plaats van de oude willekeurige oud-vlag; scene3d.js blijft onder 4500 regels (4492 regels).
+- `scene3d.js` `pedModularAppearance` gebruikt de categorie van de voetganger (`pedLeeftijd`) in plaats van de oude willekeurige oud-vlag; scene3d.js blijft onder 4500 regels (4491 regels).
 - Kleding: **alle kleding past op elke categorie** (hetzelfde basismodel). `leeftijdkleding.js`: `adviesGewicht(item, cat)` leest `item.advies = { kind, student, volwassen, bejaard }` (de kleding-agent levert de gewichten; zonder veld geldt een standaardadvies: kind in een pak 0,15, dienstkleding 0,05; bejaard in wielerkleding 0,2; altijd minstens 0,02), `adviesOutfit(seed, rol, ctx, cat)` vervangt een stuk met kans (1 - gewicht) door een ander uit de pool van de rol, en `npcLookVoorLeeftijd` is de vervanger van `npcLook` in `scene3d.js`. Het advies is een kans, geen filter; de speler en de karaktermaker (volwassen) kiezen alles.
 
 ## 3. Spawn en verdeling
