@@ -133,7 +133,7 @@ export function applyHostState(world, me, sample, roster = null, dt = 0) {
     const r = roster && roster.find((x) => x.slot === p.slot);
     if (!b) { b = ensureFigure(world, p.slot, r && r.char, r && r.avatar); }
     // G11 (#1460): zwemt of zweeft de gast in een lokale activiteit (LICHAAM_LOKAAL), dan is de plek van zijn eigen lichaam van zijn eigen scherm
-    if (eigenLichaamLokaal(world) && b === hoofdspeler(world)) { n++; continue; }
+    if ((eigenLichaamLokaal(world) || (b.interiorRoom | 0) > 0) && b === hoofdspeler(world)) { n++; continue; } // (19-12: ook op een verdieping of in een appartement, interiors.js: die ruimte is van de gast zelf)
     // (#455) de online-avatar uit de spelerslijst blijft kloppen, ook als hij pas later binnenkwam
     else if (r && r.avatar && figures(world)[p.slot] === b) { b.avatar = { ...(b.avatar || {}), ...r.avatar }; const av = avatarVan(b, p.slot); b.naam = av.naam; b.kleur = av.kleur; }
     // snelheid uit de verplaatsing, zodat het model loopt (de gast simuleert zelf niets)

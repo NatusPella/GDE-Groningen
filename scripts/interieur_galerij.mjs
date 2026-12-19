@@ -139,7 +139,7 @@ ${cards.join('\n')}
 </body></html>
 `;
 if (process.argv.includes('--check')) {
-  const same = existsSync(OUT) && readFileSync(OUT, 'utf8') === html;
+  const same = existsSync(OUT) && readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') === html; // (git kan het bestand met CRLF uitchecken)
   console.log(same ? `interieur_galerij: ${cards.length} plattegronden, bestand klopt` : 'interieur_galerij: docs/interieur-galerij.html is niet bijgewerkt (draai zonder --check)');
   process.exit(same && !badTotal ? 0 : 1);
 }

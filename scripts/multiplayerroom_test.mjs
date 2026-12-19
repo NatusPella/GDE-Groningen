@@ -66,6 +66,7 @@ t('de host zet de code in het record, de gast op de figuur, de figuur volgt de r
   assert.match(src('coopclient.js'), /b\.coopRoom = p\.room \| 0/);
   assert.match(src('coopfigures3d.js'), /sameRoom\(f\.coopRoom, mijn\)/);
   assert.match(src('interiors.js'), /p\.interiorRoom = S\.inside && S\.inside\.room/);
+  assert.match(src('coopclient.js'), /b\.interiorRoom \| 0\) > 0\) && b === hoofdspeler/, 'een gast op een verdieping houdt zijn eigen plek');
   assert.doesNotMatch(src('multiplayerroom.js'), /isHost|coopRole/, 'geen hostrecht');
 });
 

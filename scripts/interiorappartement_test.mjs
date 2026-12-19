@@ -8,6 +8,7 @@
 //   3  alle verdiepingen onderling bereikbaar, met de lift en ook met de trap (op en af); liftlanding en trapaanloop vrij;
 //   4  het pad van het spel (interiors.js): de lift omhoog, aanbellen/naar binnen, in het appartement op de hoogte van de verdieping,
 //      één ruimte tegelijk in de scene, terug naar de gang voor dezelfde deur; de kamercode voor Samen spelen (multiplayerroom.js);
+//   3b kantoren en publieke gebouwen van 2 tot 10 lagen: een etage (2) of een kern met lift en trap (3+), elke verdieping bereikbaar en loopbaar;
 //   5  bouwtijd per verdieping en per appartement in plakken onder 8 ms (eis 2), hooguit twee interieurs tegelijk (MAX_LIVE).
 // Draai: node scripts/interiorappartement_test.mjs [--verbose]
 import './node3d.mjs';
@@ -149,6 +150,68 @@ ok(aptUnit <= INTERIOR_BUDGET.frameUnitMs && floorUnit <= INTERIOR_BUDGET.frameU
   ok(checked >= 40, 'genoeg flats op bereikbaarheid getest', String(checked));
 }
 
+// --- 3b. kantoren en publieke gebouwen van 2 tot 10 lagen (eigenaar 19-12: "gebouwen met meer verdiepingen kun je ook in") ---------------
+// twee lagen: de etage met de trap (interiorupper.js); drie en meer: een kern met lift en trappenhuis op elke verdieping (interiorflat.js coreFloorPlan)
+let coreBuildings = 0, coreFloors = 0, coreUnit = 0, twoLevel = 0;
+{
+  const rc = mulberry32(1219);
+  const KS = [['kantoor', null], ['publiek', 'gemeente'], ['publiek', 'school'], ['publiek', 'ziekenhuis'], ['publiek', 'hotel']];
+  let gid = 910000;
+  for (const [kind, sub] of KS) for (let i = 0; i < 24; i++) {
+    const c = building(kind, sub, 9 + rc() * 16, 10 + rc() * 14, rc);
+    const lagen = 2 + (i % 9);
+    c.b.gid = gid++; c.b.lv = lagen; c.b.levels = lagen;
+    const plan = planInterior(c.b, { spot: c.spot });
+    if (!plan.ok) continue;
+    if (lagen === 2) { if (plan.levels === 2) twoLevel++; ok(!plan.core, `${kind}/${sub} ${plan.seed}: twee lagen is een etage, geen kern`); continue; }
+    if (!plan.core) continue;
+    coreBuildings++;
+    const N = plan.flatFloors;
+    ok(N === Math.min(F.FLAT_MAX_FLOORS, lagen), `${kind}/${sub} ${plan.seed}: zoveel verdiepingen als lagen`, `${N} van ${lagen}`);
+    const plans = [plan];
+    for (let f = 1; f < N; f++) plans.push(F.flatFloorPlan(plan, f, N));
+    ok(plans.every(Boolean), `${kind}/${sub} ${plan.seed}: elke verdieping heeft een indeling`);
+    if (!plans.every(Boolean)) continue;
+    const ids = (f) => new Set(plans[f].layout.use.map((u) => u.id));
+    const reach = (useLift) => {
+      const seen = new Set([0]), q = [0];
+      while (q.length) {
+        const f = q.pop(), s = ids(f), next = [];
+        if (useLift && s.has('lift')) next.push(F.liftTarget(f, N));
+        if (!useLift && s.has('trap')) next.push(F.stairTarget(f));
+        if (!useLift && s.has('trapop')) next.push(f + 1);
+        for (const t of next) if (t < N && !seen.has(t)) { seen.add(t); q.push(t); }
+      }
+      return seen.size;
+    };
+    ok(reach(true) === N && reach(false) === N, `${kind}/${sub} ${plan.seed}: elke verdieping met de lift en met de trap`, `${reach(true)}/${reach(false)} van ${N}`);
+    // de kern staat op elke verdieping op dezelfde plek (de schacht loopt recht door)
+    const liftAt = (f) => plans[f].layout.items.find((it) => it.tag === 'lift');
+    ok(plans.every((_, f) => liftAt(f) && Math.abs(liftAt(f).u - liftAt(0).u) < 1e-6 && Math.abs(liftAt(f).v - liftAt(0).v) < 1e-6), `${kind}/${sub} ${plan.seed}: de lift staat op elke verdieping recht boven elkaar`);
+    for (let f = 1; f < N; f++) {
+      const L = plans[f].layout, lift = L.use.find((u) => u.id === 'lift');
+      const a = A.auditLayout(L, { wins: [], startAt: { u: lift.u, v: lift.v } });
+      ok(!a.bad.length, `${kind}/${sub} ${plan.seed} verdieping ${f}: loopbaar vanaf de lift, landing en trap vrij`, show(a.bad));
+      ok(['trap', 'lift'].every((id) => L.use.some((u) => u.id === id)) && (f + 1 >= N || L.use.some((u) => u.id === 'trapop')), `${kind}/${sub} ${plan.seed} verdieping ${f}: lift en trap op en af`);
+      coreFloors++;
+    }
+    // deterministisch: dezelfde verdieping bij elke speler
+    if (N > 2) ok(JSON.stringify(F.flatFloorPlan(plan, 2, N).layout.items) === JSON.stringify(plans[2].layout.items), `${kind}/${sub} ${plan.seed}: de verdieping is vast`);
+    // bouwen in plakken (eis 2), een op de vier panden
+    if (coreBuildings % 4 === 1) {
+      const fp = plans[Math.min(N - 1, 1 + (coreBuildings % (N - 1)))];
+      const [ms, g] = best3(() => B3.buildInteriorGeometrySteps(fp, 0, { x: 0, y: 0 }, { sliceMs: 2 }));
+      coreUnit = Math.max(coreUnit, ms);
+      ok(g && g.triangles <= B3.MAX_TRIANGLES, `${kind}/${sub} ${plan.seed}: een verdieping blijft onder het driehoekbudget`, String(g && g.triangles));
+      if (g) g.geometry.dispose();
+    }
+  }
+  ok(coreBuildings >= 60, 'genoeg kantoren en publieke gebouwen van 3 tot 10 lagen', String(coreBuildings));
+  ok(coreFloors >= 300, 'genoeg verdiepingen getest', String(coreFloors));
+  ok(twoLevel >= 5, 'gebouwen van twee lagen hebben een etage', String(twoLevel));
+  ok(coreUnit < 8, 'een verdieping van een kantoor bouwen in plakken onder 8 ms (eis 2)', `${coreUnit.toFixed(1)} ms`);
+}
+
 // --- 4. het pad van het spel ------------------------------------------------------------------------------------------------------
 const player = { x: 0, y: -3, z: 0, gz: 0, vz: 0, angle: 0, inVehicle: null, swimming: false, dead: false };
 let near = [];
@@ -213,6 +276,6 @@ ok(med <= 8, 'in of uit een appartement kost (mediaan) hooguit 8 ms', med.toFixe
 ok(R.roomCode(0, 0) === R.ROOM_NONE && R.roomCode(3, 0) !== R.roomCode(3, 305) && R.roomFloor(R.roomCode(12, 1207)) === 12 && R.roomApt(R.roomCode(12, 1207)) === 7, 'de kamercode: verdieping en appartement in twee bytes');
 ok(R.roomCode(63, 9999) <= 0xffff && R.sameRoom(R.roomCode(2, 201), R.roomCode(2, 201)) && !R.sameRoom(R.roomCode(2, 201), R.roomCode(2, 0)), 'twee bytes; dezelfde ruimte ziet elkaar, een andere niet');
 
-if (verbose) console.log(`${flats.length} flats, ${apts} appartementen (${empty} leeg, ${withRooms} met woonkamer, keuken en slaapkamer), m2 min ${areas[0]} mediaan ${areas[areas.length >> 1]} max ${areas[areas.length - 1]}, plak appartement ${aptUnit.toFixed(1)} ms, verdieping ${floorUnit.toFixed(1)} ms, in/uit mediaan ${med.toFixed(1)} ms`);
+if (verbose) console.log(`${flats.length} flats, ${apts} appartementen (${empty} leeg, ${withRooms} met woonkamer, keuken en slaapkamer), m2 min ${areas[0]} mediaan ${areas[areas.length >> 1]} max ${areas[areas.length - 1]}, plak appartement ${aptUnit.toFixed(1)} ms, verdieping ${floorUnit.toFixed(1)} ms; ${coreBuildings} kantoren/publieke gebouwen met ${coreFloors} verdiepingen (plak ${coreUnit.toFixed(1)} ms), ${twoLevel} met een etage; in/uit mediaan ${med.toFixed(1)} ms`);
 console.log(bad ? `interiorappartement_test: ${bad} van ${n} mislukt` : `interiorappartement_test: ${n} controles ok (${flats.length} flats, ${apts} appartementen, ${entered} keer in en uit)`);
 process.exit(bad ? 1 : 0);

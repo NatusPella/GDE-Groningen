@@ -701,8 +701,6 @@ export function updateInteriors(dt, w) {
   S.time += dt;
   hourNow = hourOf(w);
   p.interiorRoom = S.inside && S.inside.room ? S.inside.room : 0; // Samen spelen: de verdieping/het appartement (multiplayerroom.js), gaat mee in de snapshot
-  // een gast op een verdieping of in een appartement houdt zijn eigen plek (zoals een lokale activiteit, coopclient.js eigenLichaamLokaal): de host kent die ruimte niet
-  if (p.interiorRoom && w.coopRole === 'client') w.coopLichaamLokaal = (Number(w.time) || 0) + 0.5;
   const onFoot = !p.inVehicle && !p.swimming && !p.dead;
   if ((S.scan -= dt) <= 0) { S.scan = 0.3; const sT0 = performance.now(); scan(w, p); const sMs = performance.now() - sT0; if (sMs >= 25) hitchlog.note('interieur: scan', sMs); } // #1534
   for (const ls of S.live.values()) { const uT0 = performance.now(); updateLive(w, ls, dt, p, onFoot); const uMs = performance.now() - uT0; if (uMs >= 25) hitchlog.note('interieur: pand bijwerken', uMs); } // #1534
@@ -818,7 +816,7 @@ function switchFlatFloor(w, ls, to, via, apt = null, number = 0) {
   if (!nls) return false;
   S.live.set(ls.b, nls);
   S.inside = nls;
-  const L = plan.layout, at = (number && L.use.find((u) => u.id === 'aanbellen' && u.number === number)) || L.use.find((u) => u.id === via) || L.use.find((u) => u.id === 'lift') || L.use[0];
+  const L = plan.layout, at = (number && L.use.find((u) => u.id === 'aanbellen' && u.number === number)) || L.use.find((u) => u.id === via) || L.use.find((u) => u.id === (via === 'trap' ? 'trapop' : 'trap')) || L.use.find((u) => u.id === 'lift') || L.use[0];
   const p = hoofdspeler(w);
   if (p && at) {
     const [x, y] = toWorld(plan.frame, at.u, at.v);

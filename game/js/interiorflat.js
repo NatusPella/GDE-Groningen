@@ -13,6 +13,7 @@
 import { Plan, FACE, PART_T, validateLayout, generateLayout } from './interiorlayout.js';
 import { FAMILIENAMEN, RESIDENT_LINES } from './flatnav.js';
 import { floorLabel } from './interiorfloors.js';
+import { auditLayout } from './interioraudit.js';
 import { mulberry32 } from './rng.js';
 
 export const FLAT_MIN_LAGEN = 3;   // vanaf zoveel lagen heeft een complex een lift en verdiepingen om op te gaan
@@ -24,7 +25,7 @@ const APT_MIN_D = 2.4;             // m: zo diep moet er achter de gangwand nog 
 
 // Het aantal verdiepingen waar je kunt komen (begane grond meegeteld), of 1 (geen flat). plan: de begane grond.
 export function flatFloorsOf(plan, lagen) {
-  if (!plan || plan.kind !== 'woning' || plan.sub !== 'appartement' || plan.stairs) return 1;
+  if (!plan || plan.stairs || !(plan.core || (plan.kind === 'woning' && plan.sub === 'appartement'))) return 1;
   const n = Math.min(FLAT_MAX_FLOORS, Math.floor(lagen || 1));
   return n >= FLAT_MIN_LAGEN ? n : 1;
 }
@@ -102,10 +103,37 @@ export function flatFloorLayout(plan, floor) {
 // (de gevel van een verdieping heeft geen deur; de ramen tekent de gevel zelf). null als de gang niet past.
 export function flatFloorPlan(plan, floor, floors) {
   if (!(floor >= 1 && floor < floors)) return null;
+  if (plan.core) return coreFloorPlan(plan, floor, floors);
   const layout = flatFloorLayout(plan, floor);
   if (!layout) return null;
   return {
     ...plan, layout, door: { ...plan.door, w: 0 }, groundDoor: plan.door, stairs: null, levels: 1, height: layout.height, topY: layout.height, windows: [], info: null,
+    flatFloor: floor, flatFloors: floors, label: `${plan.label}, ${floorLabel(floor, floors).toLowerCase()}`,
+  };
+}
+
+// 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): kantoren en publieke gebouwen van drie lagen en meer hebben een kern met lift
+// en trappenhuis op dezelfde plek op elke verdieping (interiorlayout.js liftCoreOf/placeLiftCore). Een verdieping is een eigen indeling van
+// dezelfde soort (een kantoorvloer, lokalen, kamers), vast per pand en verdieping; de trap gaat op en neer, de lift een verdieping hoger.
+const CORE_SUBS = { kantoor: null, publiek: new Set(['gemeente', 'school', 'ziekenhuis', 'hotel', 'museum', 'zorg', 'universiteit', 'politie']) };
+export const hasCoreFloors = (kind, sub) => kind in CORE_SUBS && (CORE_SUBS[kind] === null || CORE_SUBS[kind].has(sub));
+export const coreSeed = (seed, floor) => ((seed >>> 0) ^ Math.imul(floor + 11, 0x2c1b3c6d)) >>> 0;
+export function coreFloorPlan(plan, floor, floors) {
+  const height = Math.max(2.4, Math.min(plan.height, (plan.floorH || 3) - 0.15)), seed = coreSeed(plan.seed, floor);
+  const liftCore = { up: floor + 1 < floors, down: true };
+  // (de deur in het plan is waar de trap van de begane grond uitkomt: de gevel zelf heeft op een verdieping geen deur, plan.door.w = 0)
+  const spec = { kind: plan.kind, sub: plan.sub, seed, hall: plan.hall, door: { w: plan.door.w, h: 2.1 }, height, look: plan.look || null, profile: plan.profile ? { ...plan.profile } : null, windows: [], liftCore };
+  // (een vloer die de audit niet haalt vanaf de lift, krijgt een andere indeling; als laatste een lege vloer met alleen de kern)
+  let L = null;
+  for (let k = 0; k < 4 && !L; k++) {
+    const t = generateLayout(k < 3 ? { ...spec, seed: (seed + k * 0x9e37) >>> 0 } : { ...spec, noFill: true });
+    const lift = t && t.use.find((u) => u.id === 'lift');
+    if (lift && (k === 3 || !auditLayout(t, { wins: [], startAt: { u: lift.u, v: lift.v } }).bad.length)) L = t;
+  }
+  if (!L) return null;
+  L.npc = L.npc.filter((n, i) => i % 2 === 0); // (boven is het rustiger dan bij de ingang)
+  return {
+    ...plan, layout: { ...L, upper: null, core: { floor } }, door: { ...plan.door, w: 0 }, groundDoor: plan.door, stairs: null, levels: 1, height: L.height, topY: L.height, windows: [], info: null, seed,
     flatFloor: floor, flatFloors: floors, label: `${plan.label}, ${floorLabel(floor, floors).toLowerCase()}`,
   };
 }

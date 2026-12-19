@@ -1388,6 +1388,28 @@ export function validateLayout(L, startAt = null) {
   return bad;
 }
 
+// 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): the core of a building with floors (kantoor, publiek, interiorlift.js): a lift in a
+// front corner beside the door, its landing, and the door of the stairwell on the side wall; the recipe keeps the zone free (reserved).
+const CORE = { lift: 1.4, landing: 1.3, side: 0.2 };
+export function liftCoreOf(H, door) {
+  const w = CORE.lift + CORE.side, need = door.w / 2 + DOOR_SIDE;
+  const left = H.u0 + w <= -need ? true : H.u1 - w >= need ? false : null;
+  if (left === null || H.v1 - H.v0 < CORE.lift + CORE.landing + 3) return null;
+  const u0 = left ? H.u0 : H.u1 - w, u1 = left ? H.u0 + w : H.u1;
+  return { left, zone: { u0, u1, v0: H.v0, v1: H.v0 + CORE.lift + CORE.landing + 0.2 } };
+}
+// opts: { up: a floor above (trap op), down: a floor below (trap af) } (true on the ground floor: the floors are counted by interiorlift.js)
+function placeLiftCore(p, core, opts) {
+  const H = p.hall, s = core.left ? 1 : -1, wallU = core.left ? H.u0 : H.u1;
+  const lu = wallU + s * CORE.lift / 2;
+  p.items.push({ type: 'cubicle', u: lu, v: H.v0 + CORE.lift / 2, w: CORE.lift, d: CORE.lift, h: 2.3, face: FACE.BACK, solid: true, color: 0x9aa0a6, tag: 'lift' });
+  p.items.push({ type: 'cabinet', u: wallU + s * 0.04, v: H.v0 + CORE.lift + 0.75, w: 1.0, d: 0.08, h: 2.1, face: core.left ? FACE.E : FACE.W, solid: true, color: 0x6b5a4a, tag: 'trapdeur' });
+  p.useAt('lift', lu, H.v0 + CORE.lift + 0.6, 0.9, { face: FACE.DOOR });
+  const o = typeof opts === 'object' ? opts : { up: true, down: false };
+  if (o.up) p.useAt('trapop', wallU + s * 0.7, H.v0 + CORE.lift + 1.0, 0.6, { face: core.left ? FACE.W : FACE.E });
+  if (o.down) p.useAt('trap', wallU + s * 0.7, H.v0 + CORE.lift + 0.4, 0.6, { face: core.left ? FACE.W : FACE.E });
+}
+
 export const ESSENTIAL = new Set(['counter', 'bar', 'altar', 'carlift']);
 
 // What cannot be reached: people and spots of use on the free floor, and the rooms. { kind, i, u, v }
@@ -1447,6 +1469,8 @@ export function* generateLayoutSteps(spec) {
     const reserved = st ? [frontReserve(spec.hall, spec.door), { u0: st.u0 - 0.05, u1: st.u1 + 0.05, v0: st.vBot - DOOR_ZONE_D, v1: st.vTop }] : null;
     const p = new Plan(spec.hall, spec.door, mulberry32((spec.seed >>> 0) ^ 0x9e3779b9), spec.height, density, reserved);
     p.windows = facadeWindows(spec.hall, spec.door, spec.windows, spec.doorC); // 19-12: nothing above the sill in front of a window
+    const core = spec.liftCore ? liftCoreOf(spec.hall, spec.door) : null; // 19-12: the lift and the stairwell of a building with floors
+    if (core) p.reserved.push(core.zone);
     p.stairs = st;
     p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
     p.look = spec.look || null;
@@ -1461,6 +1485,7 @@ export function* generateLayoutSteps(spec) {
     if (p.palette && p.palette.lamp && (spec.kind === 'winkel' || spec.kind === 'woning') && p.rnd() < 0.5) p.palette.lamp = { ...p.palette.lamp, pendant: !p.palette.lamp.pendant }; // varied from the seed
     lampGrid(p);
     if (st) p.useAt('trap', (st.u0 + st.u1) / 2, st.vBot - 0.5, 0.45); // the foot of the stair must be reachable
+    if (core && !p.walls.some((w) => boxesMeet(w, core.zone, -1e-3))) placeLiftCore(p, core, spec.liftCore);
     const L = {
       v: 1, kind: spec.kind, sub: spec.sub || null, style: p.style, seed: spec.seed >>> 0, hall: p.hall, door: p.door, height: p.height,
       items: p.items, walls: p.walls, openings: p.openings, rooms: p.rooms, npc: p.npc, use: p.use, lamps: p.lamps,

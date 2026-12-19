@@ -4,11 +4,11 @@
 // game (interiors.js, when the player comes near) and the coverage audit (scripts/interior_audit.mjs,
 // the whole province), so what the audit counts is what the game does.
 import { hash2 } from './rng.js';
-import { flatFloorsOf } from './interiorflat.js';
+import { flatFloorsOf, hasCoreFloors, FLAT_MIN_LAGEN } from './interiorflat.js';
 import { KINDS, SUB_HALL, hallMinOf, kindOfBuilding, fallbackKinds, homeOpen, homeStyleOf, labelOf, STORY_BUILDINGS } from './interiorkinds.js';
 import { frameOf, findHall, synthEntrance, synthEntranceBest, WALL_T } from './interiorframe.js';
 import { allowsLandmark, infoFor } from './interiorplaces.js';
-import { generateLayoutSteps } from './interiorlayout.js';
+import { generateLayoutSteps, liftCoreOf } from './interiorlayout.js';
 import { mulberry32 } from './rng.js';
 import { hasUpper, makeStairs, generateUpperSteps, MIN_FLOOR_H } from './interiorupper.js';
 import { homeLook } from './interiorlook.js';
@@ -124,7 +124,10 @@ function* planKind(b, ks, opts) {
   let stairs = null, upper = null, layout = null, height2 = 0;
   const profile = gebouwprofiel(b); // 19-12: era, floors and area for the room planner (pure, nothing stored)
   const floors = en.floors || 1, floorH = en.floorH || 3;
-  if (opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
+  // 19-12 (eigenaar: "gebouwen met meer verdiepingen kun je ook in"): een kantoor of publiek gebouw van drie lagen en meer krijgt een kern
+  // met lift en trappenhuis (interiorlayout.js liftCoreOf) en verdiepingen om op te gaan (interiorflat.js coreFloorPlan), in plaats van een etage
+  const liftCore = opts.upper !== false && !openPlan && hasCoreFloors(ks.kind, ks.sub) && Math.floor(profile.lagen || floors) >= FLAT_MIN_LAGEN && floorH >= MIN_FLOOR_H && liftCoreOf(hall, door) ? { up: true, down: false } : null;
+  if (!liftCore && opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
       layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan, profile, windows: en.windows || [], doorC: en.c });
@@ -134,14 +137,15 @@ function* planKind(b, ks, opts) {
       if (!upper) { stairs = null; layout = null; }
     }
   }
-  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan, profile, windows: en.windows || [], doorC: en.c });
+  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan, profile, windows: en.windows || [], doorC: en.c, liftCore });
   if (!layout) return { ok: false, why: 'layout', kind: ks.kind, sub: ks.sub, hall, door, height: ceiling };
   layout.upper = upper;
   return {
     ok: true, kind: ks.kind, sub: ks.sub, style, seed, info, frame, hall, door, height: ceiling, layout, label: labelOf(ks.kind, ks.sub), shop: en.shop,
     doorC: en.c, windows: en.windows || [], doorColor: en.doorColor, frameColor: en.frameColor,
     levels: upper ? 2 : 1, stairs, floorH, height2, topY: upper ? floorH + height2 : ceiling, era: profile.tijdperk || 0, // (the era fills the set dressing, interiordressing.js)
-    flatFloors: layout.use.some((u) => u.id === 'lift') ? flatFloorsOf({ kind: ks.kind, sub: ks.sub, stairs }, profile.lagen) : 1, // #1556: verdiepingen van een flat
+    flatFloors: layout.use.some((u) => u.id === 'lift') ? flatFloorsOf({ kind: ks.kind, sub: ks.sub, stairs, core: !!liftCore }, profile.lagen || floors) : 1, // #1556: verdiepingen van een flat
+    look, profile, core: !!liftCore, // (19-12: de verdiepingen van een kantoor of publiek gebouw worden met hetzelfde uiterlijk en profiel gepland)
   };
 }
 
