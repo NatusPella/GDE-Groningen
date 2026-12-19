@@ -130,6 +130,7 @@ import { updateParkingLots3D } from './parkinglots3d.js';
 import { updateMarinas3D } from './marinas3d.js';
 import { updateWaterplekken3D } from './waterplekken3d.js';
 import { updateDiveFx } from './divefx3d.js'; // onderwaterbeeld van een duiker (#1578)
+import { updateThermiek3D } from './thermiek3d.js'; // cumuluswolken boven de thermiekbellen (#1693)
 import { updateZeilwimpel3D } from './zeilwimpel3d.js'; // mast, zeilen, wimpel, windstrepen, vlagen en de startlijn (#1636)
 import { updateAirfield3D } from './airfield3d.js'; // baanlampen, PAPI, windzak en naamvlaggetjes op de velden (#1635, #1693)
 import { updateDuikvondsten } from './duikvondsten.js'; // bodemvondsten en opgeduikte wrakken op de duikplekken (#1578, #1637)
@@ -1841,6 +1842,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
       frameGuard.run('updateDuikvondsten', updateDuikvondsten, world);
       frameGuard.run('updateAirfield3D', updateAirfield3D, world, dt);
       frameGuard.run('updateZeilwimpel3D', updateZeilwimpel3D, world);
+      frameGuard.run('updateThermiek3D', updateThermiek3D, world);
       updateStreekplekken3D(world);
       updateFlitspaal(dt, world);
       updateFlavour(dt, world);

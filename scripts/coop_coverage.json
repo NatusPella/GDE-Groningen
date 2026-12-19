@@ -3725,6 +3725,14 @@
   {
    "glob": "glider3d",
    "reden": "Alleen weergave: het model van het zweefvliegtuig, door elke speler lokaal getekend uit het uiterlijk in de momentopname (model 'glider'); geen toestand, beloning of bericht over het net."
+  },
+  {
+   "glob": "examenvlucht",
+   "reden": "Pure regels van de examenvlucht (elke derde vlucht van de vluchtdienst vanaf Eelde, scripts/examenvlucht_test.mjs): de teller, de route, de landingen en de bonus zijn van de speler die de vlucht begon (per speler, #429), ook van een gast in zijn eigen toestel (de dienst van een gast loopt bij wie het spel opende maar telt per speler, activities.js gastRuns); de bonus staat in de eigen save; valt iemand weg, dan stopt alleen zijn eigen vlucht; niets over het net en niets is een hostrecht."
+  },
+  {
+   "glob": "thermiek3d",
+   "reden": "Alleen weergave: cumuluswolken boven de thermiekbellen van thermiek.js, door elke speler lokaal getekend; de bellen zijn een vaste functie van cel, speldag en uur, dus iedereen ziet ze op dezelfde plek; geen toestand, beloning of bericht over het net."
   }
  ],
  "opslag": {

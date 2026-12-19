@@ -51,6 +51,8 @@ import { maakVaardienst, vaarStap, vaarStand, vaarUitslag } from './zeilvaren.js
 import { kadesLangsRoute, margeVoorDienst, dienstBordRij } from './simdienst.js';
 import { departure, approach, vluchtLoon } from './luchtverkeer.js'; // de toren en de beloning van de vluchtdienst (#492)
 import { loopbaanVerdien } from './loopbaanlive.js';
+import { isExamenBeurt, examenRit, maakExamenDienst, examenStap, examenOordeel, examenRegel, EXAMEN_BONUS, EXAMEN_SET, EXAMEN_STAT } from './examenvlucht.js'; // elke derde vlucht is een examenvlucht langs de velden (#1635, #1693)
+import { getStat, recordStat, recordUnique } from './achievements.js';
 import { KADEDIENST_NAAM, KADEDIENST_TOETS, isRondvaartboot, kadedienstLoon } from './kadedienst.js'; // kwaliteitsronde 0.70, S11 (#1478)
 import { spawnJobBoat } from './sidejobkit.js';
 import { BOAT_KINDS } from './boattypes.js';
@@ -477,13 +479,21 @@ const VLUCHTDIENST = dienstActiviteit({
   // kent (Eelde en de gemeten velden). Vanaf een veld vlieg je terug naar Eelde; terugvliegen is
   // dus een nieuwe dienst.
   maak: (w, v, s, mode) => {
+    // elke derde vlucht van de eigen speler vanaf Eelde is het examen: een tocht langs twee velden met een zachte landing op elk veld (examenvlucht.js)
+    const lokaal = v === hoofdspeler(w).inVehicle;
+    const examen = lokaal && isExamenBeurt(getStat(EXAMEN_STAT)) ? examenRit(w.planeVelden || [], v.x, v.y) : null;
+    if (examen) {
+      const e = maakExamenDienst(examen);
+      if (e) { recordStat(w, EXAMEN_STAT); e.mode = mode; w.addMessage('Examenvlucht: een tocht langs twee velden, op elk veld een zachte landing', 5, { kind: 'tip' }); return margeVoorDienst(e, 14, mode); }
+    }
     const rit = vluchtTussenVelden(w.planeVelden || [], v.x, v.y, { thuis: 'eelde' });
     if (!rit) return null;
     const d = margeVoorDienst(maakVluchtdienst(rit), 14, mode);
     d.mode = mode;
+    if (lokaal) recordStat(w, EXAMEN_STAT);
     return d;
   },
-  stap: (d, v, dt) => vluchtStap(d, vliegtuigStaat(v), { dt }),
+  stap: (d, v, dt) => { const st = vliegtuigStaat(v), ev = vluchtStap(d, st, { dt }); examenStap(d, ev, st.landing); return ev; },
   stand: (d) => vluchtStand(d),
   uitslag: (d, mode) => vluchtUitslag(d, mode),
   extra: (v) => ({ hoogte: v.z, snelheid: Math.abs(v.speed || 0) }),
@@ -496,7 +506,13 @@ const VLUCHTDIENST = dienstActiviteit({
   beloning: (w, u, r) => {
     const b = vluchtLoon(u, r);
     if (!b.n) return 0;
-    return loopbaanVerdien(w, 'lucht', b.geld, { xp: b.xp, n: b.n, uniek: 'vluchtdienst', deel: false });
+    let geld = loopbaanVerdien(w, 'lucht', b.geld, { xp: b.xp, n: b.n, uniek: 'vluchtdienst', deel: false });
+    const o = r && r.d ? examenOordeel(r.d, u) : null;   // het examen: een bonus bij een geslaagde vlucht, eenmalig
+    if (o) {
+      w.addMessage(examenRegel(o), 6, { kind: o.geslaagd ? 'prestatie' : 'tip' });
+      if (o.geslaagd && recordUnique(w, EXAMEN_SET, 'geslaagd')) geld += loopbaanVerdien(w, 'lucht', EXAMEN_BONUS.geld, { xp: EXAMEN_BONUS.xp, n: 1, uniek: 'vliegexamen', deel: false });
+    }
+    return geld;
   },
   glyph(ctx) {
     ctx.fillStyle = '#f2ede0';
