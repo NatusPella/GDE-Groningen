@@ -17,6 +17,7 @@ import { BODY_TYPES } from './clothinghair.js';
 import { setModularActorHook } from './actoranim.js';
 import { lodLevel, lodScaleFor, registerLodModel } from './lodregistry.js';
 import { buildWear, basis as wearBasis } from './modularwear.js';
+import { clusterMesh, dominantBones, blockFigure } from './personlod.js';
 import { dsWereld } from './worldpalette.js'; // kleding door het wereldpalet; huid en haar niet (golf10)
 
 const rigs = new Map();               // 'man' | 'vrouw' -> gedecodeerde rig
@@ -317,7 +318,7 @@ export const capDomeR = (f, dx, dy, dz) => Math.hypot(dx / f.rx, Math.max(0, dy)
 function squashHair(rig, p, P, v0, face, kind) {
   const f = capFrame(face, kind), pal = rig.man.palette;
   for (let v = 0; v < p.vCount; v++) {
-    if (/eyebrow/i.test(pal[rig.col[p.vStart + v]].mat)) continue;
+    if (/eyebrow/i.test(pal[p.vcol[v]].mat)) continue;
     const o = (v0 + v) * 3;
     const dx = P[o] - f.cx, dy = P[o + 1] - f.cy, dz = P[o + 2] - f.zc;
     if (dy < capRimDy(f, dx, dz) - 0.004) continue;   // onder de rand: haar en gezicht blijven waar ze zijn
@@ -557,13 +558,13 @@ export function wearContext(rig, look, face) {
   rig.memo = rig.memo || new Map();
   const mk = look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + look.parts.voeten + '|';
   const memo = (key, fn) => { const k = mk + key; if (!rig.memo.has(k)) rig.memo.set(k, fn()); return rig.memo.get(k); };
-  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points, memo };
+  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points, memo, shape: { female: look.rig === 'vrouw', child: !!look.child } };   // shape: de schoudergordel en hals van het basismodel (kledingvolume.js yokeField)
 }
 // Het basismodel is alleen onderkleding (docs/KLEDING-BASISMODEL.md): van de romp, benen en voeten van het pack blijft alleen de huid van handen en nek over (de kleding
 // die het pack in zijn delen heeft vervalt; de maten ervan dienen nog wel als meetlat voor de kleding), van het hoofd vervalt een helm of hoed. Het lijf, de onderkleding en alle
 // kleding komen als kledingdelen (kledingvolume.js: basislaag en kledingvolume).
 export const BASE_STRIP = { on: true };
-const KEEP_BASE_BONES = ['WristL', 'WristR', 'Neck'];
+const KEEP_BASE_BONES = ['WristL', 'WristR'];   // de hals levert het basismodel zelf (kledingvolume.js: de pack-hals was een dikke buis)
 const HEAD_DROP = { Farmer_Head: ['Beige'], Worker_Head: ['Worker_Yellow'] };
 function stripIndices(rig, p) {
   rig.stripCache = rig.stripCache || new Map();
@@ -593,12 +594,77 @@ function stripIndices(rig, p) {
   return arr;
 }
 const partIndices = (rig, p) => (BASE_STRIP.on ? stripIndices(rig, p) : rig.idx.subarray(p.iStart, p.iStart + p.iCount));
+// Een deel van het pack per niveau als eigen bronreeks (alleen de gebruikte hoekpunten): het hoofd (haar en gezicht: 1700 tot 2500 driehoeken) wordt per niveau geclusterd naar zijn budget
+// (personlod.js; fijn in het gezicht, grover in het haar), de handen van de romp op niveau 0 ook; de rest komt uit de LOD's van de importpijplijn. Met een grijphand blijft het origineel staan.
+const HEAD_TRIS = [850, 650, 220], HAND_TRIS = 380;
+export const PERSON_LOD = { hands: true, compact: true, fit: true };   // fit: de kleding in het driehoekenbudget van het niveau (uit voor tests die de punten van de kledingdelen in het mesh teruglezen)   // compact: false = de delen van het pack zoals ze waren (alle punten, zonder vereenvoudiging): voor de maattest   // de handen van niveau 0 vereenvoudigen (uit voor de test op de grijpgeometrie, die dezelfde vertices vraagt)
+function compactView(rig, p, idx) {
+  const used = new Int32Array(p.vCount).fill(-1); let m = 0;
+  for (let i = 0; i < idx.length; i++) if (used[idx[i]] < 0) used[idx[i]] = m++;
+  const pos = new Float32Array(m * 3), si = new Uint8Array(m * 4), sw = new Uint8Array(m * 4), col = new Uint8Array(m), I = new Uint32Array(idx.length);
+  for (let v = 0; v < p.vCount; v++) { const k = used[v]; if (k < 0) continue; pos.set(rig.pos.subarray((p.vStart + v) * 3, (p.vStart + v) * 3 + 3), k * 3); si.set(rig.si.subarray((p.vStart + v) * 4, (p.vStart + v) * 4 + 4), k * 4); sw.set(rig.sw.subarray((p.vStart + v) * 4, (p.vStart + v) * 4 + 4), k * 4); col[k] = rig.col[p.vStart + v]; }
+  for (let i = 0; i < idx.length; i++) I[i] = used[idx[i]];
+  return { vCount: m, vpos: pos, vsi: si, vsw: sw, vcol: col, vidx: I, vOff: 0 };
+}
+function clusterView(v, budget, cellOf) {
+  const n = v.vCount;
+  if (n === 0 || v.vidx.length / 3 <= budget) return v;
+  const src = { n, pos: v.vpos, bone: dominantBones(v.vsi, v.vsw, n), cat: Uint16Array.from(v.vcol), idx: v.vidx };
+  let lo = 0.002, hi = 0.14, best = null;
+  for (let it = 0; it < 12; it++) { const mid = (lo + hi) / 2, r = clusterMesh(src, cellOf(mid)); if (r.tris <= budget) { best = r; hi = mid; } else lo = mid; }
+  if (!best) best = clusterMesh(src, cellOf(hi));
+  const m = best.n, si = new Uint8Array(m * 4), sw = new Uint8Array(m * 4), col = new Uint8Array(m);
+  for (let k = 0; k < m; k++) { const o = best.rep[k]; si.set(v.vsi.subarray(o * 4, o * 4 + 4), k * 4); sw.set(v.vsw.subarray(o * 4, o * 4 + 4), k * 4); col[k] = v.vcol[o]; }
+  return { vCount: m, vpos: best.pos, vsi: si, vsw: sw, vcol: col, vidx: best.idx, vOff: 0 };
+}
+function levelPart(rig, p0, lod, grip) {
+  rig.lvCache = rig.lvCache || new Map();
+  const raw = lod === 0 && (!PERSON_LOD.compact || (p0.gCount && (grip || !PERSON_LOD.hands)));   // de grijphand: het origineel, met zijn vertexnummers
+  const key = p0.slot + '|' + p0.id + '|' + lod + (raw ? 'g' : '') + (PERSON_LOD.hands ? '' : 'h') + (PERSON_LOD.compact ? '' : 'c');
+  let v = rig.lvCache.get(key);
+  if (v) return v;
+  if (raw) v = { vCount: p0.vCount, vpos: rig.pos.subarray(p0.vStart * 3, (p0.vStart + p0.vCount) * 3), vsi: rig.si.subarray(p0.vStart * 4, (p0.vStart + p0.vCount) * 4), vsw: rig.sw.subarray(p0.vStart * 4, (p0.vStart + p0.vCount) * 4), vcol: rig.col.subarray(p0.vStart, p0.vStart + p0.vCount), vidx: partIndices(rig, p0), vOff: p0.vStart };
+  else if (p0.slot === 'hoofd') {
+    const base = compactView(rig, p0, partIndices(rig, p0)), face = p0.face;
+    const fx = face ? face.eyes[0].x - 0.04 : 9, yLo = face ? face.mouth[1] - 0.05 : 0, yHi = face ? Math.max(face.eyes[0].c[1], face.eyes[1].c[1]) + 0.06 : 0;
+    v = clusterView(base, HEAD_TRIS[Math.min(lod, 2)], (s) => (x, y) => (x > fx && y > yLo && y < yHi ? s * 0.55 : s * 1.15));
+  } else {
+    const pl = lod > 0 && p0.lods && p0.lods[Math.min(lod, 2) - 1] ? { ...p0.lods[Math.min(lod, 2) - 1], id: p0.id, slot: p0.slot, main: p0.main } : p0;
+    v = compactView(rig, pl, partIndices(rig, pl));
+    if (lod === 0 && p0.slot === 'romp' && PERSON_LOD.hands) v = clusterView(v, HAND_TRIS, (s) => () => s);
+  }
+  rig.lvCache.set(key, v);
+  return v;
+}
+// De kleding van een figuur past in het driehoekenbudget van zijn niveau: te zware stukken worden per stuk geclusterd (zelfde bot en kleur per cel) met de kleinste cel uit de ladder die het
+// totaal binnen het budget brengt. Per stuk en cel bewaard (WeakMap), dus een LOD-wissel kost niets extra.
+const WEAR_TRIS = [2200, 900, 340], WEAR_LADDER = [0.008, 0.012, 0.017, 0.024, 0.034, 0.048, 0.068, 0.1, 0.14];
+const wearReduced = new WeakMap();
+function reduceWear(w, s) {
+  let m = wearReduced.get(w);
+  if (!m) wearReduced.set(w, m = new Map());
+  if (m.has(s)) return m.get(s);
+  const n = w.pos.length / 3;
+  const cat = new Uint16Array(n); for (let i = 0; i < n; i++) cat[i] = (((w.col[i] * 2654435761) >>> 23) << 1) | (w.bone2 && w.bone2[i] >= 0 && w.w2[i] > 0 ? 1 : 0);
+  const r = clusterMesh({ n, pos: Float32Array.from(w.pos), bone: Uint8Array.from(w.bone), cat, idx: Uint32Array.from(w.idx) }, () => s);
+  const out = { id: w.id, pos: r.pos, idx: r.idx, col: new Array(r.n), bone: new Array(r.n), bone2: w.bone2 ? new Array(r.n) : null, w2: w.w2 ? new Array(r.n) : null };
+  for (let k = 0; k < r.n; k++) { const o = r.rep[k]; out.col[k] = w.col[o]; out.bone[k] = w.bone[o]; if (out.bone2) { out.bone2[k] = w.bone2[o]; out.w2[k] = w.w2[o]; } }
+  m.set(s, out);
+  return out;
+}
+function fitWear(wear, budget) {
+  if (!PERSON_LOD.fit) return wear;
+  const tris = (list) => list.reduce((a, w) => a + w.idx.length / 3, 0);
+  if (tris(wear) <= budget) return wear;
+  for (const s of WEAR_LADDER) { const list = wear.map((w) => (w.idx.length ? reduceWear(w, s) : w)); if (tris(list) <= budget) return list; }
+  return wear.map((w) => (w.idx.length ? reduceWear(w, WEAR_LADDER[WEAR_LADDER.length - 1]) : w));
+}
 // kledingdelen per niveau: op LOD 2 (ver weg) alleen de basislaag en het kledingvolume, in het grove niveau 0 (anders staat er een kaal poppetje)
 const wearIdsFor = (look, lod) => (look.wear && look.wear.length ? (lod < 2 ? look.wear : look.wear.filter((id) => id === 'basislaag' || id === 'kledingvolume')) : null);
 function wearFor(rig, look, face, id, lod = 0) {
   let prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
   if (prm && prm.hide && perfOff('kledingverberg')) prm = { ...prm, hide: null };   // ?perfoff=kledingverberg: het volledige lichaam
-  if (lod >= 1 && prm && prm.level != null) prm = { ...prm, level: -1 };   // LOD 1 en 2 (vanaf 25 m): het zeer grove niveau
+  if (lod >= 1 && prm && prm.level != null) prm = { ...prm, level: lod >= 2 ? -2 : -1 };   // LOD 1 (vanaf 12 m): zeer grof, LOD 2 (vanaf 30 m): nog grover
   const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
   rig.wearCache = rig.wearCache || new Map();
   if (rig.wearCache.has(ck)) return rig.wearCache.get(ck);
@@ -621,48 +687,66 @@ function geoKey(look, lod, grip) {
   const wearIds = wearIdsFor(look, lod);
   return `${lod}${grip ? 'g' + (grip === true ? '' : grip) : ''}|${wearIds ? wearIds.join('+') : ''}|${look.mood || ''}${look.warm ? 'w' : ''}|${look.cap || ''}|${look.capColor || ''}|${look.tail || ''}|${look.kit ? JSON.stringify(look.kit) : ''}${look.wearParams ? JSON.stringify(look.wearParams) : ''}|${look.parts.hoofd}|${look.parts.romp}|${look.parts.benen}|${look.parts.voeten}|${look.skin}|${look.shirt}|${look.hair}|${look.pants}|${look.shoes ?? ''}|${Math.floor(hashf(look.seed, 3) * 8)}`;
 }
+// Niveau 3 (80 tot 200 m): een blokfiguur van 68 driehoeken in de kleuren van de figuur, aan dezelfde botten (personlod.js blockFigure), gebouwd uit het grove niveau 2.
+function blockGeometry(rig, look, key) {
+  const g2 = geometryFor(rig, look, 2), n = g2.attributes.position.count;
+  rig.restPos = rig.restPos || rig.man.bones.map((b) => { const q = new THREE.Matrix4().fromArray(b.inv).invert(); return [q.elements[12], q.elements[13], q.elements[14]]; });
+  const bone = dominantBones(g2.attributes.skinIndex.array, g2.attributes.skinWeight.array, n);
+  const bf = blockFigure({ pos: g2.attributes.position.array, col: g2.attributes.color.array, bone, n }, rig.man.bones.map((b) => b.name), rig.restPos);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(bf.pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(bf.col, 3));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(bf.si, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(bf.sw, 4, true));
+  g.setIndex(new THREE.BufferAttribute(bf.idx, 1));
+  markShared(g);
+  g.userData.wearVerts = 0; g.userData.personRefs = 0;
+  rig.geoCache.set(key, g);
+  return g;
+}
 function geometryFor(rig, look, lod = 0, grip = false) {
   grip = gripOf(rig, lod, grip);
+  if (lod >= 3) { const key3 = geoKey(look, 3, false); return rig.geoCache.get(key3) || blockGeometry(rig, look, key3); }
   const wearIds = wearIdsFor(look, lod);   // kledingdelen (modularwear.js); op LOD 2 alleen basislaag en volume
   const key = geoKey(look, lod, grip); // dezelfde sleutel als geoCached
   let g = rig.geoCache.get(key);
   if (g) { rig.geoCache.delete(key); rig.geoCache.set(key, g); return g; }
   // per deel het bereik van dit LOD-niveau (0 = het origineel, 1 en 2 uit de importpijplijn, LOD_CELLS)
-  const parts = MODULAR_SLOTS.map((s) => { const p = rig.man.parts.find((q) => q.id === look.parts[s]); return lod > 0 && p.lods && p.lods[lod - 1] ? { ...p.lods[lod - 1], id: p.id, slot: p.slot, main: p.main } : p; });
+  const parts = MODULAR_SLOTS.map((s) => { const p0 = rig.man.parts.find((q) => q.id === look.parts[s]); return { ...levelPart(rig, p0, lod, grip), id: p0.id, slot: p0.slot, main: p0.main, gStart: p0.gStart, gCount: p0.gCount, vStart: p0.vStart }; });
   // gezicht (cutscene-fase): een mondopening en twee oogleden als plaatjes op twee extra botten (dicht = schaal 0, dus onzichtbaar)
   const face = rig.man.parts.find((q) => q.id === look.parts.hoofd).face;
   // de eenvoudige pet alleen als er geen kledingdeel voor het hoofd is (de politiepet komt uit modularwear.js)
-  const wear = wearIds && face ? wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean) : [];
+  const wear = wearIds && face ? fitWear(wearIds.map((id) => wearFor(rig, look, face, id, lod)).filter(Boolean), WEAR_TRIS[Math.min(lod, 2)]) : [];
   const capOn = !!(face && look.cap) && !look.capVolume && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
-  const moodOn = !!(face && lod < 2);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
+  const moodOn = !!(face && lod < 1);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
   const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
-  const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + partIndices(rig, p).length, 0) + FI;
+  const nV = parts.reduce((s, p) => s + p.vCount, 0) + FV, nI = parts.reduce((s, p) => s + p.vidx.length, 0) + FI;
   const P = new Float32Array(nV * 3), C = new Float32Array(nV * 3), SI = new Uint8Array(nV * 4), SW = new Uint8Array(nV * 4);
   const I = nV < 65536 ? new Uint16Array(nI) : new Uint32Array(nI);
   let v0 = 0, i0 = 0;
   const palColor = new Map();
   const browLift = look.warm && face && moodOn ? WARM_PACK_BROW[look.mood || 'neutraal'] || 0 : 0;
   for (const p of parts) {
-    P.set(rig.pos.subarray(p.vStart * 3, (p.vStart + p.vCount) * 3), v0 * 3);
-    SI.set(rig.si.subarray(p.vStart * 4, (p.vStart + p.vCount) * 4), v0 * 4);
-    SW.set(rig.sw.subarray(p.vStart * 4, (p.vStart + p.vCount) * 4), v0 * 4);
+    P.set(p.vpos, v0 * 3);
+    SI.set(p.vsi, v0 * 4);
+    SW.set(p.vsw, v0 * 4);
     // onder een pet of muts: het haar boven de rand gaat binnen de koepel (geen plukken door de stof)
     if (p.slot === 'hoofd' && face && look.cap) squashHair(rig, p, P, v0, face, look.cap);
     // grijphand: de vertices van de vingers op hun gekrulde plek (om een stang van ~3,5 cm)
     if (grip && p.gCount) for (let k = p.gStart; k < p.gStart + p.gCount; k++) {
       if (grip !== true && rig.grip.side[k] !== grip) continue;   // alleen de gevraagde hand
-      const d = (v0 + rig.grip.idx[k] - p.vStart) * 3;
+      const d = (v0 + rig.grip.idx[k] - p.vOff) * 3;
       P[d] = rig.grip.pos[k * 3] * rig.man.posQ; P[d + 1] = rig.grip.pos[k * 3 + 1] * rig.man.posQ; P[d + 2] = rig.grip.pos[k * 3 + 2] * rig.man.posQ;
     }
     for (let v = 0; v < p.vCount; v++) {
-      const pi = rig.col[p.vStart + v], ck = p.id + '|' + pi;
+      const pi = p.vcol[v], ck = p.id + '|' + pi;
       let c = palColor.get(ck);
       if (!c) { colorFor(rig, p, pi, look, _c); c = [_c.r, _c.g, _c.b]; palColor.set(ck, c); }
       C[(v0 + v) * 3] = c[0]; C[(v0 + v) * 3 + 1] = c[1]; C[(v0 + v) * 3 + 2] = c[2];
       if (browLift && p.slot === 'hoofd' && /hair|eyebrow/i.test(rig.man.palette[pi].mat)) liftBrow(P, (v0 + v) * 3, face, browLift);
     }
-    const pi = partIndices(rig, p);
+    const pi = p.vidx;
     for (let i = 0; i < pi.length; i++) I[i0 + i] = pi[i] + v0;
     v0 += p.vCount; i0 += pi.length;
   }
@@ -720,6 +804,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4, true));
   g.setIndex(new THREE.BufferAttribute(I, 1));
   markShared(g);
+  g.userData.partInfo = parts.map((p) => ({ slot: p.slot, vCount: p.vCount, vcol: p.vcol }));   // per deel van het pack: slot, aantal punten en palette-index per punt (maten, tests)
   g.userData.wearVerts = wear.reduce((a, w) => a + w.pos.length / 3, 0);   // de kledingdelen staan achteraan: staart en lang haar staan er direct voor
   g.userData.personRefs = 0;
   rig.geoCache.set(key, g);
@@ -736,7 +821,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
 // lichtere grafische stand via setModularLodPreset). Anders dan lodForSkinned (LOD1+ als bevroren pose) blijven onze lichtere niveaus
 // gehuid en geanimeerd: zelfde skelet, minder driehoeken. Na het laden staan vier mensen per rig in het register (registerModularLods),
 // zodat scripts/lod_audit_test.mjs ze ook keurt.
-export const LOD_NEAR = 25, LOD_FAR = 60;
+export const LOD_NEAR = 12, LOD_FAR = 30, LOD_BLOCK = 80;
 let lodPolicy = null, lodScale = 1;
 // De grafische stand (de sleutels van gfxprofile.js, zoals setAnimalLodPreset): een lichtere stand wisselt eerder naar een lichter niveau.
 export function setModularLodPreset(preset) { lodScale = lodScaleFor(preset); }
@@ -744,16 +829,16 @@ export function setModularLodPolicy(fn) { lodPolicy = typeof fn === 'function' ?
 export function modularLodLevels(mesh) {
   const ud = mesh && mesh.userData;
   if (!ud || !ud.qRig) return [];
-  return [0, 1, 2].map((lod) => ({ lod, distance: [0, LOD_NEAR, LOD_FAR][lod], geometry: () => geometryFor(ud.qRig, ud.qLook, lod) }));
+  return [0, 1, 2, 3].map((lod) => ({ lod, distance: [0, LOD_NEAR, LOD_FAR, LOD_BLOCK][lod], geometry: () => geometryFor(ud.qRig, ud.qLook, lod) }));
 }
 // Registreert per rig een paar representatieve mensen (vaste zaden) met hun driehoeken per niveau, in de vorm van lodregistry.js
 // registerLodModel(soort, naam, [LOD0, LOD1, LOD2]). Geeft het aantal geregistreerde modellen.
-export function registerModularLods(register, seeds = [11, 22, 33, 44]) {
+export function registerModularLods(register, seeds = [11, 22, 33, 44]) {   // vier niveaus: L0 tot L3 (L3 is het blokfiguur)
   let n = 0;
   for (const name of rigs.keys()) for (const seed of seeds) {
     const look = modularLook(seed, { female: name === 'vrouw' });
     if (!look) continue;
-    const tris = [0, 1, 2].map((lod) => geometryFor(rigs.get(name), look, lod).index.count / 3);
+    const tris = [0, 1, 2, 3].map((lod) => geometryFor(rigs.get(name), look, lod).index.count / 3);
     register('person', `modulair:${name}:${seed}`, tris);
     n++;
   }
@@ -801,8 +886,8 @@ function swapGeometry(ud) {
 }
 // Het niveau voor een afstand d (m) met een kleine marge, zodat iemand op de grens niet heen en weer springt.
 export function lodForDistance(d, cur = 0) {
-  const L = lodPolicy ? lodPolicy(d, cur) : lodLevel('person', d, { levels: 3, prev: cur, scale: lodScale });
-  return L >= 0 && L <= 2 ? L : 2;   // 3 = voorbij de weg-afstand: dat ruimt scene3d.js zelf op
+  const L = lodPolicy ? lodPolicy(d, cur) : lodLevel('person', d, { levels: 4, prev: cur, scale: lodScale });
+  return L >= 0 && L <= 3 ? L : 3;   // 4 = voorbij de weg-afstand: dat ruimt scene3d.js zelf op
 }
 
 // Een modulaire mens als groep (zelfde contract als buildPersonMesh: oorsprong tussen de voeten, kijkt langs +X, userData.body is
@@ -1044,7 +1129,7 @@ export function animateModular(mesh, speed, dt) {
   const step = Number.isFinite(dt) ? Math.max(0, Math.min(0.1, dt)) : 0;
   // de state-machine (animstate.js) kiest de toestand en geeft de loopruimte; de clipgewichten volgen die met een overgang
   const sm = ud.qSM;
-  sm.tier = ud.qLod || 0;
+  sm.tier = [0, 0, 1, 2][ud.qLod || 0];   // de animatietrap blijft die van voor de vier niveaus (dichtbij tot ~25 m, middel tot ~60 m, daarna ver)
   // parameters van de state-machine: snelheid altijd, de rest (water, zitten, voertuig, val, cutscene, ...) uit ud.qParams van de beller
   const qp = ud.qParams;
   for (const k in _sp) _sp[k] = qp && qp[k] !== undefined ? qp[k] : SP0[k];
@@ -1099,7 +1184,7 @@ export function animateModular(mesh, speed, dt) {
     ud.qBones[ud.qIdx.head].quaternion.premultiply(_qa.setFromAxisAngle(_axis.fromArray(ax.Head), -st.gaze * 0.6));
   }
   // bovenlijflaag (zwaaien, richten, dragen, telefoneren, drinken, ...) als laatste: de IK leest de pose van romp en hoofd hierboven
-  if (ud.qLod === 0 && (sm.upper || sm.upperPrev)) applyUpperLayers(mesh, ud, rig, sm, step);
+  if (ud.qLod <= 1 && (sm.upper || sm.upperPrev)) applyUpperLayers(mesh, ud, rig, sm, step);
   else if (ud.qUpOn) { upperPropsOff(ud); ud.qUpOn = false; }
 }
 
@@ -1552,7 +1637,7 @@ export function seatModular(mesh, seat, t, ctx = null) {
   ud.qInSeat = false;
   // vuisten om het stuur (met de echte stuurpositie) of de stuurgreep van de fiets
   setModularGrip(mesh, rider || arms === 'wheel' || !!(seat && seat.stand && seat.grip) || ud.qCarryGrip || false);   // qCarryGrip: een zittende met een voorwerp in de hand (cutscenegrip.js)
-  if (!(ud.qLod > 0)) seatIK(mesh, seat, ctx);
+  if (!(ud.qLod > 1)) seatIK(mesh, seat, ctx);
   return true;
 }
 
