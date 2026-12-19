@@ -10,6 +10,7 @@
 //                                 geen licentie nodig)
 import { RVV, arrowPath } from './catalog.js';
 import { SIGN_FONT_FAMILY, SIGN_FONT_WEIGHT, signTextWidth } from './signfont.js';
+import { escapeHtml as esc } from '../htmlescape.js';
 
 // Het bordenletter: Barlow Condensed SemiBold (OFL, game/fonts), een smalle schreefloze letter met de open vormen van
 // een wegletter; het echte Nederlandse bordenletter is niet vrij (docs/BEWEGWIJZERING.md). De breedte meet signfont.js uit de TTF.
@@ -99,7 +100,6 @@ export function signCommands(s, content = null) {
   return { vh, cmds };
 }
 
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function svgOf(vh, cmds, px) {
   const parts = [];
   for (const c of cmds) {
