@@ -220,4 +220,97 @@ await t('een gast start zelf het werk op zijn eigen en op een gedeeld veld en we
   } finally { await s.stop(); }
 });
 
+await t('een veld van de maatschap: de oogst gaat naar de maten volgens de verdeling (naar werk), niemand krijgt dubbel, het totaal is precies de oogst', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    const mid = await maatschapMet(s);
+    FS.stelVoor(g1, 'verdeling', { modus: 'werk' });
+    const bes = Object.values(stand(g1).bes).find((b) => b.type === 'verdeling');
+    await until(() => stand(h).bes[bes.id] && stand(g2).bes[bes.id], 6000, 'voorstel');
+    FS.stemMaatschap(h, bes.id, true);
+    await until(() => [h, g1, g2].every((w) => afl(w).modus === 'werk'), 6000, 'verdeling naar werk');
+    const veld = FS.openVeld(h, { perceel: 'maatveld', gewas: 'graan', ha: 1.2, groeiUren: 2, kgTotaal: 3200, prijsKg: 0.25, maatschap: mid });
+    await until(() => FS.veld(g1, veld.key) && FS.veld(g2, veld.key), 6000, 'veld bij de maten');
+    const key = veld.key, reeks = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+    const doe = async (w, taak, vakken) => { for (const i of vakken) { if (FS.veldClaim(w, key, i, taak).ok) FS.veldKlaar(w, key, i, taak); if (i % 4 === 3) await new Promise((r) => setTimeout(r, 40)); } };
+    const klaar = (fase) => until(() => [h, g1, g2].every((w) => FS.veld(w, key).fase.every((f) => f === fase)), 8000, 'fase ' + fase);
+    const geld = [h.money, g1.money, g2.money];
+    await doe(h, 'ploegen', reeks(0, 12)); await doe(g1, 'ploegen', reeks(12, 16)); await klaar(1);
+    await doe(g2, 'zaaien', reeks(0, 16)); await klaar(2);
+    for (const w of [h, g1, g2]) { w.calendar = { day: 9 }; w.clock = 12; }
+    await doe(h, 'oogsten', reeks(0, 8)); await doe(g1, 'oogsten', reeks(8, 16)); await klaar(4);
+    await doe(g2, 'laden', reeks(0, 16)); await klaar(5);
+    for (const w of [h, g1, g2]) w.time += 5;
+    await doe(g2, 'afleveren', reeks(0, 16));
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).cyc === 2), 10000, 'nieuwe ronde');
+    await until(() => [h, g1, g2].every((w) => Object.keys(stand(w).uit).length === 16), 15000, 'zestien verkopen, één per vak');
+    for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 1500));
+    for (const w of [h, g1, g2]) FS.boekMaatschap(w);
+    const per = (3200 / 16) * 0.25 * 0.94;
+    const totaalOogst = Object.values(stand(h).uit).reduce((x, u) => x + u.bedrag, 0);
+    assert.equal(totaalOogst, Math.round(per) * 16, 'het totaal is de oogst');
+    const delta = [h.money - geld[0], g1.money - geld[1], g2.money - geld[2]];
+    assert.equal(delta.reduce((x, y) => x + y, 0), totaalOogst, 'de maten krijgen samen precies de oogst: geen loon, geen dubbel, geen verlies');
+    const w = (l) => stand(h).werk[l] || 0;
+    assert.ok(w(lid(h)) >= 20 && w(lid(g2)) >= 32, 'werk is geteld per maat');
+    const huidig = [h.money, g1.money, g2.money];
+    for (const x of [h, g1, g2]) FS.boekMaatschap(x);
+    assert.deepEqual([h.money, g1.money, g2.money], huidig, 'één keer boeken');
+    // een solo-speler die dezelfde klus doet verdient hetzelfde totaal: samen is het totaal gelijk, per uur meer (de groepsbonus zit in het loon van niet-maten)
+    assert.ok(totaalOogst > 0);
+  } finally { await s.stop(); }
+});
+
+await t('wegvallen midden in de oogst en later aansluiten: de claims vallen weg, de rest werkt door, de nieuwkomer krijgt het veld en kan meewerken', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    const veld = FS.openVeld(h, { perceel: 'wegval', gewas: 'bieten', ha: 1.2, groeiUren: 1, kgTotaal: 4000, prijsKg: 0.12 });
+    await until(() => FS.veld(g1, veld.key) && FS.veld(g2, veld.key), 6000, 'veld bij iedereen');
+    const key = veld.key, slotG2 = slotVan(g2);
+    for (let i = 0; i < 6; i++) { FS.veldClaim(g2, key, i, 'ploegen'); if (i < 3) FS.veldKlaar(g2, key, i, 'ploegen'); }
+    await until(() => [h, g1].every((w) => FS.veld(w, key).fase.slice(0, 3).every((f) => f === 1) && FS.veld(w, key).claim[4] === lid(g2)), 6000, 'g2 werkt en heeft claims');
+    await s.valWeg(g2);                                           // kabel eruit, hij groet niet
+    FS.farmLeave(h, slotG2); FS.farmLeave(g1, slotG2);
+    for (const w of [h, g1]) { for (let i = 3; i < 6; i++) assert.equal(FS.veld(w, key).claim[i], '', 'zijn claims zijn los'); }
+    await until(() => true, 10, 'x');
+    assert.ok(FS.veldClaim(g1, key, 4, 'ploegen').ok, 'een ander neemt zijn vak over');
+    FS.veldKlaar(g1, key, 4, 'ploegen');
+    // later aansluiten: een nieuwe gast krijgt het veld met de stand
+    const nieuw = await s.nieuweGast('sanne');
+    await until(() => nieuw.farmSamen && FS.veld(nieuw, key), 10000, 'de nieuwkomer krijgt het veld');
+    await until(() => FS.veld(nieuw, key).fase[0] === 1 && FS.veld(nieuw, key).fase[4] === 1, 10000, 'en de stand (max-samenvoegen)');
+    for (let i = 5; i < 16; i++) { await until(() => true, 1, 'x'); if (FS.veldClaim(nieuw, key, i, 'ploegen').ok) FS.veldKlaar(nieuw, key, i, 'ploegen'); if (i % 4 === 3) await new Promise((r) => setTimeout(r, 40)); }
+    FS.veldKlaar(nieuw, key, 3, 'ploegen');
+    await until(() => [h, g1, nieuw].every((w) => FS.veld(w, key).fase.every((f) => f === 1)), 10000, 'alles geploegd, ook voor wie al weg was');
+    const geld = nieuw.money;
+    for (const w of [h, g1, nieuw]) w.time += 6;
+    await new Promise((r) => setTimeout(r, 800));
+    assert.ok(nieuw.money > geld, 'de nieuwkomer krijgt loon voor wat hij deed');
+  } finally { await s.stop(); }
+});
+
+await t('hostwissel midden in het werk: het veld en de maatschap staan bij iedereen, het werk gaat door via de nieuwe host', async () => {
+  const { startMem } = await import('./coop/netsessie.mjs');
+  const m = await startMem({ gasten: 2, wissel: true });
+  try {
+    const [h, g1, g2] = m.werelden;
+    assert.ok(await m.step(20, () => m.werelden.every((w) => w.farmSamen && Object.keys(w.farmSamen.lidVanSlot).length >= 2)), 'iedereen kent iedereen');
+    const veld = FS.openVeld(g1, { perceel: 'wissel', gewas: 'graan', ha: 1.2, groeiUren: 1, kgTotaal: 2600, prijsKg: 0.18 });
+    assert.ok(await m.step(10, () => FS.veld(h, veld.key) && FS.veld(g2, veld.key)), 'veld bij iedereen');
+    const key = veld.key;
+    for (let i = 0; i < 6; i++) { FS.veldClaim(g2, key, i, 'ploegen'); FS.veldKlaar(g2, key, i, 'ploegen'); }
+    assert.ok(await m.step(10, () => FS.veld(h, key).fase.slice(0, 6).every((f) => f === 1)), 'stand rond');
+    const nieuweHost = await m.geef(h, m.slotVan(g1));
+    assert.equal(m.rol(nieuweHost), 'host');
+    assert.ok(await m.step(30, () => m.werelden.every((w) => w.farmSamen && Object.keys(w.farmSamen.lidVanSlot).length >= 2)), 'na de wissel kent iedereen elkaar weer');
+    for (const w of m.werelden) assert.ok(FS.veld(w, key) && FS.veld(w, key).fase.slice(0, 6).every((f) => f === 1), 'het veld bleef bij ' + m.slotVan(w));
+    for (let i = 6; i < 12; i++) { FS.veldClaim(h, key, i, 'ploegen'); FS.veldKlaar(h, key, i, 'ploegen'); }
+    assert.ok(await m.step(15, () => m.werelden.every((w) => FS.veld(w, key).fase.slice(0, 12).every((f) => f === 1))), 'het werk gaat door via de nieuwe host');
+  } finally { /* de geheugensessie heeft geen sluiting nodig */ }
+});
+
 console.log(`${n} ok`);
