@@ -25,6 +25,7 @@ import * as P from './heliplan.js';
 import { WERK, huidigeVariant, isWerk, werkStat, PHOTO_SCORE, HOLD, makeComfort, comfortStep, comfortScore } from './heliwerk.js';
 import { storyLines } from './storytext.js';
 import { getSettings } from './settings.js';
+import { klokFactorVan, klokDt } from './bijbaanklok.js'; // #1655: Meer tijd rekt ook de klok van de heli-opdracht (een solovlucht)
 import { keyWord, keyName, physicalKey } from './controls.js';
 import { gateWhy } from './playergate.js';
 import { devWarn } from './devwarn.js';
@@ -1016,7 +1017,7 @@ function stepHeliRun(dt, w) {
     }
   } else if (r.phase === 'fly') {
     r.elapsed += dt;
-    if (r.V.timeLimit) r.timeLeft -= dt;
+    if (r.V.timeLimit) r.timeLeft -= klokDt(dt, klokFactorVan(null, 0)); // #1655: Meer tijd, alleen je eigen vlucht
     const mode = P.legMode(leg);
     r.tgt = P.legTarget(r.plan, r.st, r.b, r.pads, v);
     const held = flyWith(dt, autopilot ? P.pilotKeys(v, r.tgt, mode) : null);

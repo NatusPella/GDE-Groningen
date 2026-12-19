@@ -42,5 +42,8 @@ t('bron: de bijbaanklok loopt door klokDt en de wedstrijden geven geen settings 
   assert.match(src('skatepark.js'), /online \? Math\.round\(runSeconds\(mode\) \/ WED_RUNS\) : runSeconds\(mode, getSettings\(\)\)/);
   assert.doesNotMatch(src('pvparena.js'), /scaleTimeLimitHelp/, 'PvP: voor iedereen dezelfde klok');
 });
+t('de heli-opdracht (#1655): de klok loopt door klokDt', () => {
+  assert.match(src('helirun.js'), /r\.timeLeft -= klokDt\(dt, klokFactorVan\(null, 0\)\)/);
+});
 console.log(failed ? `meertijd_test: ${failed} mislukt` : 'meertijd_test: ok');
 process.exit(failed ? 1 : 0);
