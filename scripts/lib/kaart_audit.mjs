@@ -8,6 +8,8 @@ const R = '../../game/js/';
 // De legenda van mapview.js (LEGEND), per rij: de soort die het icoon tekent en welke soorten de rij dekt. De test leest mapview.js
 // en keurt dat de soorten van de rijen hier gelijk zijn aan die in de code (een nieuwe rij zonder regel hier valt op).
 export const LEGENDA = [
+  // playtest 19-12: het filter Alleen belangrijk (activitytypes.js typeVisible); de groep Soorten (de vormen) wordt uit ACTIVITY_TYPES gemaakt
+  { groep: 'Weergave', kind: 'missionIdle', label: 'Alleen belangrijk', dekt: [] },
   { groep: 'Altijd', kind: 'player', label: 'Jij', dekt: ['player', 'partner', 'companion'] },
   { groep: 'Altijd', kind: 'missionIdle', label: 'Verhaal', dekt: ['missionIdle', 'missionActive', 'waypoint', 'mi-', 'ma-', 'sj-target', 'sj-dot', 'mm-*', 'eierbalTip'] },
   { groep: 'Altijd', kind: 'userWaypoint', label: 'Jouw routepunt', dekt: ['userWaypoint'] },
@@ -38,6 +40,7 @@ export const LEGENDA = [
   { groep: 'Diensten', kind: 'station', label: 'Treinstation', dekt: ['station'] },
   { groep: 'Diensten', kind: 'ov-halte', label: 'Bushalte', dekt: ['ov-halte'] },
   { groep: 'Diensten', kind: 'livebus', label: 'Live bus', dekt: ['livebus'] },
+  { groep: 'Diensten', kind: 'kaapbus', label: 'Gekaapte bus', dekt: ['kaapbus'] },
   { groep: 'Diensten', kind: 'roosterbus', label: 'Rooster', dekt: ['roosterbus'] },
   { groep: 'Onderweg', kind: 'companion', label: 'Maat', dekt: ['companion'] },
   { groep: 'Onderweg', kind: 'flitspaal', label: 'Flitspaal', dekt: ['flitspaal'] },
@@ -53,7 +56,7 @@ export const LEGENDA = [
 // Markers die dezelfde vorm, kleur en glyph delen omdat het één dienst in varianten is: de variant staat in de tooltip en de naam. Alles wat
 // hier niet in staat moet een eigen combinatie van vorm, kleur en glyph hebben (kaart_ds3_test).
 export const FAMILIES = [
-  ['livebus', 'roosterbus'], ['sj-taxi', 'sj-taxinacht'], ['sj-bus', 'sj-lijn', 'sj-schoolrit', 'sj-museumbus'],
+  ['livebus', 'roosterbus', 'kaapbus'], ['sj-taxi', 'sj-taxinacht'], ['sj-bus', 'sj-lijn', 'sj-schoolrit', 'sj-museumbus'],
   ['sj-rondvaart', 'sj-rondvaarttour', 'sj-tjalke', 'sj-veerdienst', 'sj-zeeschipwad', 'sj-zeeschipeems', 'sj-binnenvaart'],
   ['sj-helix', 'sj-niemeyer', 'sj-vandermeden'], ['sj-bernard', 'sj-berging', 'sj-bernardrit'], ['sj-suikerbieten', 'sj-bietenoogst'],
   // G42 (#1460): de nachtvariant en de landklussen horen bij hun dagbaan of rit, net als taxi en nachttaxi
@@ -95,7 +98,7 @@ export const EIGEN_VORM = {
 
 // Wat de kinds zijn (een representatieve lijst plus alles uit de tabellen van winkels, bijbanen en activiteiten).
 const BASIS = ['player', 'partner', 'companion', 'cash', 'userWaypoint', 'missionIdle', 'missionActive', 'waypoint', 'eierbalTip', 'own', 'home', 'homeGarage', 'homeMooring', 'homeHelipad',
-  'garage', 'hospital', 'politiebureau', 'station', 'ov-halte', 'livebus', 'roosterbus', 'horeca', 'flitspaal', 'landmark', 'uitkijkpunt', 'beppe', 'police', 'policeFoot', 'policeBike', 'policeHorse',
+  'garage', 'hospital', 'politiebureau', 'station', 'ov-halte', 'livebus', 'roosterbus', 'kaapbus', 'horeca', 'flitspaal', 'landmark', 'uitkijkpunt', 'beppe', 'police', 'policeFoot', 'policeBike', 'policeHorse',
   'dorp', 'dorpKlaar', 'wereldeinde', 'perceel-koop', 'perceel-huur', 'perceel-eigen', 'perceel-eigen-rijp', 'perceel-machine', 'perceel-afnemer', 'pigeon', 'heli', 'padel', 'onderdeel', 'wrakduik',
   'streekuitdaging', 'pg-jelle', 'pg-fjord', 'mi-0', 'ma-0', 'sj-target', 'sj-dot', 'mm-gevaar', 'mm-rival', 'mm-halte', 'mm-ring', 'mm-pad', 'mm-brug', 'mm-subdoel', 'mm-hulp'];
 

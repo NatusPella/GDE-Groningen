@@ -69,9 +69,11 @@ export const busSpawnStats = { tries: 0, noRoad: 0, wrongWay: 0, blocked: 0, spa
 // Een live bus die de speler overneemt (of anders losraakt) is vanaf dat moment
 // een gewone spelbus: hij houdt zijn lijn en dienst, maar volgt de echte bus
 // niet meer (#922).
-export function detachLiveBus(v) {
+// kaping: true als een speler (of gast) hem overneemt; dan blijft hij als 'gekaapte bus' op de kaart staan (busmap.js, #1493)
+export function detachLiveBus(v, kaping = false) {
   if (!v || v.liveId == null) return false;
   v.liveId = null;
+  if (kaping) v.gekaapt = true;
   return true;
 }
 

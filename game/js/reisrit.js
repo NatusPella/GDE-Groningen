@@ -44,7 +44,7 @@ function build(taxi = false, label = '', trein = false) {
       + '<div style="position:absolute;left:6px;right:6px;top:14px;height:26px;background:var(--ds-c-ink-geel);border-radius:5px 8px 3px 3px"></div>'
       + '<div style="position:absolute;left:22px;right:16px;top:2px;height:16px;background:var(--ds-c-ink-geel);border-radius:6px 8px 0 0"></div>'
       + '<div style="position:absolute;left:28px;right:22px;top:5px;height:10px;background:var(--ds-c-ink-bord)"></div>'
-      + '<div style="position:absolute;left:20px;top:-4px;width:34px;height:8px;background:var(--ds-c-creme);border-radius:2px;color:var(--ds-c-ink-bord);font:bold 7px Arial,sans-serif;text-align:center;line-height:8px">TAXI</div>'
+      + '<div style="position:absolute;left:14px;top:-10px;width:46px;height:15px;background:var(--ds-c-creme);border-radius:2px;color:var(--ds-c-ink-bord);font:800 13px var(--ds-font-zeef-kop);text-align:center;line-height:15px">TAXI</div>'
       + '<div style="position:absolute;left:14px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--ds-c-ink-bord);border:2px solid var(--ds-c-creme)"></div>'
       + '<div style="position:absolute;right:14px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:var(--ds-c-ink-bord);border:2px solid var(--ds-c-creme)"></div>'
       + '</div></div>'

@@ -619,6 +619,7 @@
    "wegval": "Het gewas groeit lokaal door. Een gast die op de akker van de gastheer meewerkt krijgt per strook loon; de halve strook bij een hostwissel betaalt de host bij netjes stoppen of overdragen uit, en bij wegvallen boekt de gast het laatst gemelde bedrag zelf (boeropen).",
    "test": [
     "scripts/boerderijgast_test.mjs",
+    "scripts/farmyardwork_test.mjs",
     "scripts/farmfieldguest_test.mjs",
     "scripts/boerderij_test.mjs",
     "scripts/farm_delivery_test.mjs",
@@ -1168,6 +1169,11 @@
     "verkenpunten",
     "streekfrasen",
     "explorationlive",
+    "fogmask*",
+    "fogshare",
+    "maptiers",
+    "activitytypes",
+    "activityshapes",
     "loadwait",
     "districtat",
     "pathribbonwatch",
@@ -1177,12 +1183,16 @@
     "multiplayergelijken"
    ],
    "eigenaar": "speler",
-   "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world). Reis erheen kan ook een gast (G4, 10-12): hij speelt de korte scène in zijn eigen spel, wie het spel opende zet zijn lichaam neer (bericht reis/reisok, multiplayerreis.js) en pas dan betaalt hij; de klok springt niet. Reizen naar een gekozen speler (reisKeuzes, reisNaarSpelerUitWereld) werkt voor een gast via het reisverzoek en voor wie het spel opende via world.coopReisPlek.",
+   "gast": "Elke speler heeft zijn eigen kaart, doel en ontdekking (gde-verkenning-v1); de ontdekte kaart (fog of war, fogmask.js) is per speler en staat in zijn eigen save (veld kaart, GAST_VELDEN), een gast vult hem op zijn eigen scherm en de groep deelt hem alleen als een speler dat zelf kiest (Kaart delen, fogshare.js, bericht kaartdeel versie 1); de kaart toont medespelers en pings; kijkanker en kaartheading lezen hoofdspeler(world). Reis erheen kan ook een gast (G4, 10-12): hij speelt de korte scène in zijn eigen spel, wie het spel opende zet zijn lichaam neer (bericht reis/reisok, multiplayerreis.js) en pas dan betaalt hij; de klok springt niet. Reizen naar een gekozen speler (reisKeuzes, reisNaarSpelerUitWereld) werkt voor een gast via het reisverzoek en voor wie het spel opende via world.coopReisPlek.",
    "beloning": "Geen; ontdekking is per speler.",
    "wegval": "Niets te herstellen.",
    "test": [
     "scripts/viewanchor_test.mjs",
     "scripts/kaartontdekking_test.mjs",
+    "scripts/fogmask_test.mjs",
+    "scripts/fogshare_test.mjs",
+    "scripts/maptiers_test.mjs",
+    "scripts/activitytypes_test.mjs",
     "scripts/minimap_pijlen_test.mjs",
     "scripts/localmap_test.mjs",
     "scripts/navtarget_test.mjs",
@@ -2055,6 +2065,7 @@
    "groep": "Sessie en profiel",
    "modules": [
     "coophostwissel*",
+    "multiplayersuccession",
     "multiplayerhostwisselui",
     "simhandover",
     "simhost"
@@ -2070,7 +2081,8 @@
     "scripts/coop/viersp_hostwissel_test.mjs",
     "scripts/multiplayer_hostwissel_trekker_test.mjs",
     "scripts/multiplayer_boerloon_hostwissel_test.mjs",
-    "scripts/multiplayer_hostwissel_boerderij_test.mjs"
+    "scripts/multiplayer_hostwissel_boerderij_test.mjs",
+    "scripts/multiplayersuccession_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

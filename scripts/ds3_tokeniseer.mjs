@@ -11,7 +11,7 @@ import { bestanden, bewustReden, ROOT } from './lib/ds3_telling.mjs';
 export const HEX_NAAR_TOKEN = {
   '#f0ede4': '--ds-c-creme', '#3fc97a': '--ds-c-licht-groen', '#0c140e': '--ds-c-glas', '#17301f': '--ds-c-glas-2', '#1f3a28': '--ds-c-glas-3',
   '#b9b7ad': '--ds-c-creme-zacht', '#3a1816': '--ds-c-rood-glas-vlak', '#f5b5ad': '--ds-c-rood-glas-tx', '#d93f3f': '--ds-c-rood-glas',
-  '#3a2a0c': '--ds-c-amber-glas-vlak', '#ffbe46': '--ds-c-amber-glas-tx', '#1d3a23': '--ds-c-sel-glas-vlak',
+  '#3a2a0c': '--ds-c-amber-glas-vlak', '#ffbe46': '--ds-c-amber-glas-tx',
   '#f3ead3': '--ds-c-ink-papier', '#1d1b17': '--ds-c-ink-inkt', '#0e6b3c': '--ds-c-ink-bord', '#f9c80e': '--ds-c-ink-geel', '#e8505b': '--ds-c-ink-roze',
   '#f5efe0': '--ds-c-papier', '#ebe2cb': '--ds-c-papier-2', '#ffffff': '--ds-c-wit', '#fff': '--ds-c-wit', '#4d483c': '--ds-c-inkt-zacht',
   '#ffd633': '--ds-c-geel-hover', '#e0b000': '--ds-c-geel-druk', '#fbe1dc': '--ds-c-rood-vlak', '#8c1d18': '--ds-c-rood-tx', '#b3261e': '--ds-c-rood',

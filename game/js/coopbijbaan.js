@@ -18,6 +18,7 @@ import { gebeurtenisId, maakBoekhouding } from './coopbeloning.js';
 import { lichaamVan } from './coopbestuur.js';
 import { verbondenGasten, spelerNaam } from './multiplayerwedstrijd.js';
 import { hoofdspeler } from './spelersregister.js';
+import { yardPath, yardText } from './farmyardwork.js';
 import { klokFactorVan, klokDt } from './bijbaanklok.js'; // Meer tijd: ook de klok die de gast zelf toont
 
 export const UITNODIGING_S = 20;   // seconden om J of N te zeggen (20 s, kwaliteitsronde 0.70: gelijk aan Meedoen bij een opdracht, coopmeedoen.js)
@@ -680,7 +681,11 @@ export function bijbaanGastE(world) {
   // F3z (testbank ovgast): de opener draait deze baan al (de uitnodiging of het meedoen gaat erover): E bij het bord is dan geen startverzoek
   // maar instappen. De gast naast het bord en de bus kreeg drie keer 'start wie het spel opende' en kwam de bus niet in.
   if (G && G.id === spot.id && (G.uitn || G.deelt) && !gastMagStarten(spot.id)) return false;
-  if (!gastMagStarten(spot.id)) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener(spot.name), 4); return true; } // S4b: bus, lijn, boerderij
+  if (!gastMagStarten(spot.id)) { // S4b: boerderij (de bus en lijn 3 mag elke speler zelf starten)
+    if (spot.id === 'boerderij') boerderijErfMelding(world, !!(G && (G.id || G.uitn))); // B13 (#1476): een gast heeft een eigen route naar zijn akker
+    else if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener(spot.name), 4);
+    return true;
+  }
   // Wie al meespeelt in een baan kan er geen tweede bij doen. Wie alleen een uitnodiging heeft of meekijkt (#492)
   // mag wel zijn eigen baan beginnen: hij laat die uitnodiging dan schieten.
   if (G && G.deelt) { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.bezig, 3); return true; }
@@ -688,6 +693,14 @@ export function bijbaanGastE(world) {
   if (world.addMessage) world.addMessage(BIJBAAN_TEKST.gevraagd(spot.name), 3);
   n.session.sendEvent({ k: 'bijbaangast', a: 'start', id: spot.id });
   return true;
+}
+
+// B13 (#1476): bij het erf zegt een gast waar hij wel kan werken (zijn eigen akker). Lui geladen: coopbijbaan blijft zo Node-safe.
+function boerderijErfMelding(world, otherRuns) {
+  import('./boerderijlive.js').then((m) => {
+    const tekst = yardText(yardPath({ role: 'guest', hasPlot: m.heeftEigenAkker(), otherRuns }));
+    if (tekst && world.addMessage) world.addMessage(tekst, 6);
+  }).catch(() => { if (world.addMessage) world.addMessage(BIJBAAN_TEKST.alleenOpener('Het loonwerk'), 4); });
 }
 
 // Het kaartje: de uitnodiging bij een gast, wie al antwoordde bij de host. Zelfde vorm als coopwedstrijd3d.js kaartModel.

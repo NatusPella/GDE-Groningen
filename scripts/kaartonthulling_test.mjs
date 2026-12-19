@@ -220,7 +220,7 @@ t('waas (besluit eigenaar 11-12): de kaart is eerst wazig en zonder kleur, de mi
   assert.ok(/state\.waas = \{ small: document\.createElement/.test(fn) && /if \(!f\) f = state\.waas/.test(fn), 'de lagen worden eenmaal gemaakt en hergebruikt');
   assert.ok(!/getImageData|putImageData/.test(fn), 'geen pixels lezen of schrijven per beeld (GPU-pad)');
   assert.ok(/'saturation'/.test(fn) && /'destination-in'/.test(fn) && /l\.drawImage\(d\.edge, x, y, w, h\)/.test(fn), 'kleur eruit en alleen waar het masker mist heeft');
-  assert.ok(/const waas = drawWaas\(c, d, x, y, w, h\);/.test(mv) && /c\.globalAlpha = waas \? WAAS\.tint : 1;/.test(mv), 'zonder waas valt de mist terug op de volle dekking');
+  assert.ok(/const waas = drawWaas\(c, d, x, y, w, h\);/.test(mv) && /c\.globalAlpha = waas \? FOG_TINT : 1;/.test(mv), 'zonder waas valt de mist terug op de volle dekking (playtest 19-12: de mistkleur is FOG_TINT uit fogmask.js)');
   assert.ok(/state\.perf\.waasMs = /.test(fn), 'de kosten staan in state.perf (meetbaar)');
 });
 

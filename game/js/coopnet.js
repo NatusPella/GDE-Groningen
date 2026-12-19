@@ -63,6 +63,7 @@ import { runReset } from './lifecycle.js';
 import { isAfwezig, stemAfwezig, leesStemVerzoek, stemVerzoekEvent, zachtAlleen, stemBegin, stemAntwoord, stemVerval, stemTik, stemEvent, stemUitslagEvent, stemAntwoordEvent, leesStemEvent, leesStemAntwoord, leesStemUitslag, stemVraagTekst, stemUitslagTekst, STEM_HOST, STEM_TEKST, stemKeuzeBegin, keuzeStemSec, schoneHelptijd, stemKeuzeAntwoord, stemKeuzeTik, stemKeuzeVerval, KEUZE_TEKST, eigenNaam } from './coopgroep.js';
 import { zichtbaarWanted, GEZOCHT_TEKST, hudWanted, wantedVan, zetWantedVan } from './coopgezocht.js'; import { guestPickupAtHost, leesWapenOp, applyPickup, POLICE_PICKUP_WHY } from './policedrop.js'; import { noteWantedWhy } from './wantedwhy.js'; // een drop oppakken als gast (besluit eigenaar 11-12; op één regel: de spec wijst naar regelnummers verderop)
 import { reisHost, reisOk, maakReisPlekHaak } from './multiplayerreis.js'; // een gast reist via de kaart (G4, 10-12)
+import { onKaartdeel } from './fogshare.js'; // playtest 19-12: een speler deelt zijn ontdekte kaart met de groep
 import { gastNeerTik, gastNeerHost, ligtNeerGast, gastSchade, gastOpgestaan, gastNeerTerugval, gastGepaktBoete, missieGroep } from './coopgastneer.js'; // een gast kan neergaan en staat op bij de groep (S13)
 import { noteMoney } from './finance.js';
 import { bekendFactor } from './gepaktinzet.js';
@@ -2012,6 +2013,7 @@ export function handleEvent(world, body, van = 0) {
     case 'bijgroep': return bijGroepHost(world, van); // een gast die los loopt wil terug bij de groep (#429)
     case 'reis': return !!n && n.role === 'host' && van >= 1 && reisHost(world, van, body).ok; // een gast reist via de kaart: de host zet zijn lichaam op de landingsplek (G4, multiplayerreis.js)
     case 'reisok': return !!n && n.role === 'client' && (reisOk(world, body), true); // de host zette je neer: nu betaal je de rit
+    case 'kaartdeel': return !!n && onKaartdeel(world, van, body) >= 0; // een speler deelde zijn ontdekte kaart (fogshare.js, versie 1); een oude versie negeert het
     case 'bezorgweg': return !!n && n.role === 'host' && van >= 1 && bezorgIntrekHost(world, van, body.id, (s) => bestuurLos(world, s)); // een gast verkocht zijn voertuig (#1560)
     case 'bezorg': return !!n && n.role === 'host' && van >= 1 && bezorgHost(world, van, body); // een gast brengt zijn eigen voertuig mee (#449)
     case 'startverzoek': { // #642: een gast wil de wachtkamer starten (alleen de host luistert)

@@ -22,6 +22,7 @@ import { streekAt } from './regioleven.js';
 import { streekEvenementVandaag } from './ommelandpaspoort.js';
 import { loadSeen, markSeen, seenStore } from './evenementen.js';
 import { announceSighting } from './sightingnotice.js'; // de ene ontdekmelding bovenin beeld (#1415)
+import { updateFogMask, revealViewpoint, registerFogSource } from './fogmasklive.js'; // de ontdekte kaart (playtest 19-12)
 
 const ENTRY_CHECK_S = 1;      // how often the player's own position is laid along the streken
 const VIEWPOINT_R = 22;       // metres from an uitkijkpunt where its E-action works
@@ -147,9 +148,19 @@ function announceArea(world, area) {
 // Per frame (regiolevenrt.js voor de opener, coopgastlokaal.js voor een gast): de eigen plek langs
 // de streken leggen en de stempels bijwerken. De eerste keer stil, zodat een laadbeurt niet meteen
 // een melding geeft als de speler al in een streek stond.
+let fogWorld = null;
+// Een oude save zonder ontdekte kaart: de uitkijkpunten die deze speler al gebruikte komen erop (fogmasklive.js seedLegacy).
+registerFogSource('uitkijk', () => {
+  const points = fogWorld && fogWorld.map && fogWorld.map.meta && fogWorld.map.meta.uitkijkpunten;
+  if (!points || !points.length) return null;
+  return points.filter((u) => u && Number.isFinite(u.x) && usesPoint(getExplorationProfile(), viewpointKey(u)));
+});
+
 export function updateExploration(dt, world) {
   if (!world) return;
   flushLoadWait();
+  fogWorld = world;
+  updateFogMask(dt, world); // de kaart vult zich waar je komt (per speler)
   const p = hoofdspeler(world);
   if (!p) return;
   tickViewpointPan(world, p, dt);
@@ -228,6 +239,7 @@ export function tryViewpointInteract(world) {
   if (input.consume) { input.consume('e'); input.consume('f'); }
   const known = areaIsKnown(own, point.streek);
   revealArea(own, point.streek, { point: viewpointKey(point) });
+  revealViewpoint(point); // het land rondom het uitkijkpunt komt op de kaart
   if (!known) emitDiscovery(point.streek, point.x, point.y);
   persist();
   announceSighting({ kind: 'viewpoint', name: point.streekNaam || areaName(point.streek), line: known ? 'Was al bekend, dit punt telt nu mee.' : 'De streek staat nu op je kaart.', key: viewpointKey(point) });

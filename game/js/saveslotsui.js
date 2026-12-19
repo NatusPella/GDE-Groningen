@@ -17,6 +17,7 @@
 //   lijstVan: n opens straight on the saves of game n (11-12: three automatic saves, the quick save and any number of own saves,
 //     savestore.js); naamFocus puts the focus on the name of a new save. Every game card has a 'Saves' button to the same view.
 import * as S from './saveslots.js';
+import { icoon } from './icons.js';
 import { oskKnop } from './oskview.js';
 import { MAX_SLOTS } from './storagekeys.js';
 import { saveFailReason, saveGame, loadSlot, readSave, bindSlot, onThumbKept, coopSessieLoopt, currentSlot, GAST_BEWAARD_TEKST, markLegacyCardSeen, bewaarEigen, laadBewaard, wachtOpAutosaves, forkSpelId, herstelSpelId } from './savegame.js';
@@ -61,21 +62,8 @@ function dateText(ms) {
   return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const IC = {
-  more: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3.3-6 7-6s6.5 2 7 6"/>',
-  save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
-  rename: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
-  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-  export: '<path d="M12 15V4M8 8l4-4 4 4M5 14v6h14v-6"/>',
-  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
-  import: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',
-  back: '<path d="M15 5l-7 7 7 7"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  resume: '<path d="M8 5l11 7-11 7z"/>',
-};
-const svg = (d, cls = 'ssl-ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = { more: 'puntjes', plus: 'plus', person: 'speler', save: 'opslaan', rename: 'pen', copy: 'klembord', export: 'upload', trash: 'prullenbak', import: 'download', back: 'terug', x: 'kruis', resume: 'afspelen' };
+const svg = (naam, cls = 'ssl-ic') => icoon(naam, { cls });
 
 function ensureCss() {
   for (const css of ['menu.css', 'saveslots.css']) {

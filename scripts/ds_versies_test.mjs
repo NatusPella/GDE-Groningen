@@ -73,15 +73,10 @@ console.log(`ds_versies_test: 0 verwijzingen naar designsysteem v1/v2/v3 buiten 
 
 // Tweede teller (ratel): de oudere componentenset (.ds-kaart, .ds-knop, .ds-chip, .ds-papier, .ds-glas) mag alleen nog
 // in de bestanden hieronder voorkomen; een nieuw bestand ermee faalt. Elke omzetting naar de .ds-z-set haalt een
-// bestand uit deze lijst (en uit ds-components.css zodra er geen gebruiker meer is). Zie docs/DESIGN-STAND-21-11.md.
-export const OUDE_SET_TOEGESTAAN = {
-  'game/js/ds-components.css': 'alleen nog de kopnotitie dat de oude set is uitgefaseerd (UX-audit 23-11)',
-  'game/js/ds-tokens.css': 'de rolvariabelen van papier en glas (het glas hoort bij .gm, zie docs/DESIGN-SCHULD.md)',
-  'game/js/ds-galerij.js': 'de galerij toont ze (als referentie naast de zeefdruk)',
-  'game/ds-galerij.html': 'de galerij toont ze',
-};
+// bestand uit deze lijst. De lijst is nu leeg (#1006): de oude set bestaat niet meer en mag ook niet terugkomen. Zie docs/DESIGN-STAND-21-11.md.
+export const OUDE_SET_TOEGESTAAN = {};
 {
-  const OUD = /\bds-(?:kaart|knop|chip|papier|glas)\b/;
+  const OUD = /(?<![\w-])ds-(?:kaart|knop|chip|papier|glas)\b/;
   const gevonden = bestanden().filter((f) => /^game\/.*\.(js|css|html)$/.test(f) && fs.existsSync(path.join(ROOT, f)) && OUD.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   const nieuw = gevonden.filter((f) => !OUDE_SET_TOEGESTAAN[f]);
   if (nieuw.length) { console.error('ds_versies_test: de oude componentenset staat in ' + nieuw.join(', ') + ' (gebruik de .ds-z-set)'); process.exit(1); }

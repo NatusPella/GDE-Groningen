@@ -227,7 +227,7 @@ const punten = uitkijkpunten(kits, MENU_PLEKKEN, STREKEN);
   ok(view.includes('if (isAreaHidden(a.x, a.y)) continue;'), 'de kaart slaat de activiteiten-iconen van een onbekende streek over');
   ok(view.indexOf('activityMapIcons(world)') >= 0 && view.indexOf('activityMapIcons(world)') < view.indexOf('isAreaHidden(a.x, a.y)'), 'de activiteiten-iconen gaan door de verkenlaag');
   ok(view.includes('for (const area of explorationLabels())') && view.includes('drawAreaStamp(ctx'), 'de kaart tekent de namen en de stempel van bekende streken');
-  ok(view.includes('if (provinceMapOn() && names.regions)') && view.includes('explorationLabels()'), 'de streeknamen staan bij de regiokaart, niet boven de dorpen');
+  ok(view.includes('if (provinceMapOn() && TL.streken)') && view.includes('explorationLabels()'), 'de streeknamen staan bij de regiokaart (zoomniveau provincie en regio, maptiers.js), niet boven de dorpen');
   ok(view.includes('viewpointHover(u, { known: isAreaKnown(u.streek), used: isViewpointUsed(u) })'), '#902: de hover van een uitkijkpunt noemt de streek en waarom je erheen gaat');
   ok(view.includes('onExplorationChange(() => { if (state) state.dirty = true; })'), 'de kaart tekent meteen opnieuw als er een streek bij komt');
   // de wereld blijft: de wegen, het water en de eigen positie worden niet door de verkenlaag geraakt

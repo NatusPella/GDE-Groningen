@@ -24,12 +24,10 @@
   .g-paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: var(--ds-s-5); align-items: start; }
   .g-paneel { padding: var(--ds-s-5); border-radius: var(--ds-r); display: flex; flex-direction: column; gap: var(--ds-s-4); }
   .g-paneel[hidden] { display: none; }
-  .g-paneel.ds-papier { background: var(--ds-c-papier-2); }
   .g-paneel.ds-zeef { background: var(--ds-c-ink-papier); border: var(--ds-lijn-dik) solid var(--ds-c-ink-inkt); }
   .g-paneel-naam { font-family: var(--ds-font-zeef-kop); font-weight: 800; font-size: var(--ds-t-label); letter-spacing: var(--ds-ls-label); text-transform: uppercase; color: var(--ds-c-ink-bord); }
   .g-druk { transform: translate(var(--ds-hard-x), var(--ds-hard-y)); box-shadow: none; }
   .g-focus { outline: var(--ds-focus-dikte) solid var(--ds-zeef-tx); outline-offset: var(--ds-focus-afstand); }
-  .g-paneel.ds-glas { background: var(--ds-c-glas); border: var(--ds-lijn) solid var(--ds-c-glas-3); }
   .g-rij { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); align-items: center; }
   .g-kolom { display: flex; flex-direction: column; gap: var(--ds-s-3); }
   .g-naam { font-size: var(--ds-t-hulp); color: var(--ds-tx-zacht); }
@@ -62,8 +60,8 @@
   <h1>Designsysteem: galerij</h1>
   <span class="g-wissel" role="group" aria-label="Oppervlak">
     <button class="ds-z-tab ds-zeef" type="button" data-oppervlak="beide" aria-selected="true">Beide</button>
-    <button class="ds-z-tab ds-zeef" type="button" data-oppervlak="papier" aria-selected="false">Papier</button>
-    <button class="ds-z-tab ds-zeef" type="button" data-oppervlak="glas" aria-selected="false">Glas</button>
+    <button class="ds-z-tab ds-zeef" type="button" data-oppervlak="zeef" aria-selected="false">Zeefdruk</button>
+    <button class="ds-z-tab ds-zeef" type="button" data-oppervlak="rustig" aria-selected="false">Rustig drukwerk</button>
   </span>
   <button class="ds-z-tab ds-zeef" type="button" id="g-beweging" aria-pressed="false">Minder beweging</button>
   <button class="ds-z-tab ds-zeef" type="button" id="g-rustig" aria-pressed="false">Rustig drukwerk</button>
@@ -99,7 +97,7 @@
   <div class="g-kolom">
     <article class="ds-z-kaart ds-z-kaart--klik" tabindex="0">
       <div class="ds-z-kaart__kop"><h3 class="ds-z-kaart__titel">Pakketje voor Tessa</h3><span class="ds-z-chip ds-z-chip--primair"><svg class="ds-z-chip__icoon" aria-hidden="true"><use href="#ic-vink"/></svg>Kan nu</span></div>
-      <div class="ds-z-kaart__label">Aanbod</div>
+      <div class="g-naam">Aanbod</div>
       <p class="ds-z-kaart__tekst">Breng het pakket naar de Grote Markt voordat de koffie koud is.</p>
       <div class="ds-z-balk ds-z-balk--tijd" role="progressbar" aria-valuemin="0" aria-valuemax="120" aria-valuenow="70" aria-label="Tijd over"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul" style="--ds-z-w:58%"></span></span><span class="ds-z-balk__label">70 van 120 min</span></div>
     </article>
@@ -170,7 +168,7 @@
 
 <section class="g-sectie" id="s-paneel" data-shot="paneel" data-demo>
   <h2>Panelmodel</h2>
-  <div class="ds-paneel ds-papier">
+  <div class="ds-paneel">
     <ul class="ds-lijst">
       <li class="ds-lijst__rij" aria-current="true"><span class="ds-icoon" aria-hidden="true"></span><span class="ds-lijst__t"><b>Akker De Zonnehoek</b><span>Groeit · volgende klus: oogsten</span></span><span class="ds-lijst__w">2 ha</span></li>
       <li class="ds-lijst__rij"><span class="ds-icoon" aria-hidden="true"></span><span class="ds-lijst__t"><b>Weiland Noord</b><span>Braak · plan: aardappelen</span></span><span class="ds-lijst__w">1,5 ha</span></li>

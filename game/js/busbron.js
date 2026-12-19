@@ -2,7 +2,7 @@
 // Puur: geen THREE, geen DOM, geen opslag (scripts/busbron_test.mjs). De stand komt uit buslive.js (stand()), de instelling uit Instellingen. Dit bestand beslist alleen wat de
 // speler te zien krijgt; het haalt niets op. Er gaat niets van de speler naar buiten: de opvraag staat in livebussen.js (alleen GET naar een vaste url, zonder cookies of id).
 
-export const SOORT = { live: 'live', rooster: 'rooster', uit: 'uit' };
+export const SOORT = { live: 'live', rooster: 'rooster', uit: 'uit', gekaapt: 'gekaapt' };
 export const VEROUDERD_MS = 180000;   // zoals LIVE_BRON.verouderd (livebussen.js): ouder telt niet meer als live
 
 // Wat er mis ging bij het laatste opvragen, in één rustige zin (nooit een foutcode in beeld).
@@ -52,7 +52,7 @@ export function busLabel(line, dir, soort, leeftijdS = null) {
   if (line && line.ref) delen.push(`Lijn ${line.ref}`);
   const r = richtingTekst(line, dir);
   if (r) delen.push(r);
-  if (soort === SOORT.live) { delen.push('Live bus'); if (leeftijdS != null) delen.push(`positie ${leeftijdTekst(leeftijdS)}`); } else delen.push('Rooster (eigen dienst)');
+  if (soort === SOORT.live) { delen.push('Live bus'); if (leeftijdS != null) delen.push(`positie ${leeftijdTekst(leeftijdS)}`); } else if (soort === SOORT.gekaapt) delen.push('Gekaapte bus (niet meer live)'); else delen.push('Rooster (eigen dienst)');
   return { label: naam, sub: delen.join(' · ') };
 }
 

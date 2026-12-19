@@ -14,7 +14,9 @@ import { getPigeonSaveData, applyPigeonSaveData } from './pigeonmode.js';
 import { getSideJobSave, applySideJobSave } from './sidejobs.js';
 import { getStorySave, applyStorySave } from './story.js';
 import { getPostgameSave, applyPostgameSave } from './postgame.js';
-import { applyHomeOnLoad, homeSaveContext, getHomeSave } from './home.js';
+import { applyHomeOnLoad, homeSaveContext, getHomeSave, getHomeForRender } from './home.js';
+import { getFogSave, applyFogSave, registerFogSource } from './fogmasklive.js'; // de ontdekte kaart van deze speler (playtest 19-12)
+registerFogSource('plekken', () => getHomeForRender()); // een oude save zonder kaart: het eigen huis staat erop
 import { getFurnitureSave, applyFurnitureSave } from './furniture.js';
 import { getFinanceSave, applyFinanceSave } from './finance.js';
 import { getVrachtSave, applyVrachtSave } from './vrachtstaat.js'; // het wagenpark, de tachograaf en de tank van de vrachtdienst (#1575)
@@ -397,6 +399,8 @@ function serialize(w) {
     kalender: veilig('kalender', () => getCalendarSave(w)),
     // de moeilijkheid van dit spel (#1169): het niveau en de opties die ervan afwijken; een save zonder veld is Standaard
     moeilijkheid: veilig('moeilijkheid', () => getDifficultyProfile()),
+    // de ontdekte kaart (fogmask.js, run-lengtes); een save zonder veld leidt hem af uit wat al bekend was (fogmasklive.js)
+    kaart: veilig('kaart', () => getFogSave()),
     ...(coopIds.length ? { coopGebeurtenissen: coopIds } : {}),
     ...(legacyCardSeen ? { legacyCardSeen: true } : {}),
   };
@@ -927,6 +931,7 @@ function applySaveRaw(w, d) {
     // #1169: de moeilijkheid hoort bij de save; een oude save zonder veld krijgt Standaard, zonder aanpassingen. #1460: niet meer
     // legacyDifficultyLevel: dat is de spiegel van de vorige save die dit apparaat speelde, dus een oude save erfde diens niveau
     setActiveDifficulty(profileFromSave(d.moeilijkheid));
+    applyFogSave(d.kaart, d); // playtest 19-12: de ontdekte kaart; een oude save krijgt een afgeleide kaart, nooit een lege
     applyHomeOnLoad(w, d);
     // de beloningen die al in deze save staan (#429): wie later weer aansluit telt ze niet nog eens
     const coopIds = gebeurtenissenVan(d);

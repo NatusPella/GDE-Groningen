@@ -152,7 +152,7 @@ function updateVignette() {
     el.className = 'drunk-vignette';
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;'
-      + 'background:radial-gradient(ellipse at center, rgba(90,34,8,0) 45%, rgba(90,34,8,0.5) 100%);display:none;';
+      + 'background:radial-gradient(ellipse at center, rgba(90,34,8,0) 45%, rgba(90,34,8,0.5) 100%) /* ds3-effect: vignet of rand die uitfaadt */;display:none;';
     // right above the 3D canvas, under the HUD
     const canvas = document.getElementById('game3d');
     if (canvas) canvas.after(el); else document.body.appendChild(el);
