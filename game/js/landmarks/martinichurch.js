@@ -65,6 +65,13 @@ export function* buildMartinikerk(B, P) {
   const tx0 = xt - tw / 2, tx1 = xt + tw / 2;
   rectBox(B, tx0, tx1, -W / 2, W / 2, 0, eaveN, { W: null, E: null, N: { w: 2.3, h: 8.2 * k, sillH: 3.2, kind: 'pointed', cols: 2, floors: 1, pitch: 5, margin: 1 }, S: { w: 2.3, h: 8.2 * k, sillH: 3.2, kind: 'pointed', cols: 2, floors: 1, pitch: 5, margin: 1 } }, { plinth: 0.85 });
   B.gable(tx0, tx1, -W / 2, W / 2, eaveN, 7 * k, HC.slate, { alongZ: true, over: 0.35, ribStep: 0.4 });
+  // the transept's end walls beside the nave and the choir (the middle is open into the church)
+  for (const s of [-1, 1]) {
+    const Fa = wallFrame(tx0, s * (Wn / 2 + 0.7), tx0, s * (W / 2 - 0.5), [0, 0]), Fb = wallFrame(tx1, s * (Wc / 2 + 0.7), tx1, s * (W / 2 - 0.5), [0, 0]);
+    B.fbox(Fa, 0, Fa.len, 0.85, eaveN, -0.6, 0, HC.brick, G_BRICK, 0.05);
+    B.fbox(Fb, 0, Fb.len, 0.85, eaveN, -0.6, 0, HC.brick, G_BRICK, 0.05);
+  }
+
   yield;
   // choir: taller, with polygonal apse
   const cx0 = tx1, cx1 = L / 2 - Rc, ap = Rc * Math.tan(Math.PI / 8); // the apse faces take over the plane of the side walls
