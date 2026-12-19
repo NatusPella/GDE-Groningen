@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2344 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2353 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -962,22 +962,31 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarkmodels.js | 146 | Real (non-procedural) 3D models for specific named landmark buildings, generated externally (Claude Design) from the prompts in docs/3d-model-prompts.md and ... |
 | landmarks/academiegebouw.js | 67 | Academiegebouw (University of Groningen, 1909): a Dutch neo-Renaissance main building in red brick and sandstone: a long front range with a central tower and... |
 | landmarks/deraachurch.js | 48 | Der Aa-kerk: a Gothic hall church with a big west tower: a square brick tower in stages with a belfry, a clock, corner turrets and a slender spire; the nave ... |
+| landmarks/energyhq.js | 48 | "Gasdienst Noord" (the real grid-operator head office on the south-west edge of the city; the game's nickname is the Apenrots): 9.500 m2 on the real BAG outl... |
 | landmarks/euroborg.js | 70 | Euroborg (stadium of the football club): one of its four stands per building footprint (the map has four Euroborg buildings). |
 | landmarks/forum.js | 50 | Forum Groningen: our own design in the same class as the real one (not a copy): a big glass cube on a low plinth with a curtain wall of mullions and transoms... |
 | landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
-| landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
+| landmarks/herofootprints.js | 31 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
-| landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
+| landmarks/herolayer3d.js | 205 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/heroregistry.js | 92 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
+| landmarks/pensionoffice.js | 49 | "Pensioenbureau Noord" (a dark-brick office block on the east side of the city, an open U of two end blocks and a low slab between them): the real BAG outlin... |
 | landmarks/peperbus.js | 62 | Sint-Jozefkathedraal, "de Peperbus": a neo-Romanesque brick cathedral: a high nave with a clerestory of round-arched windows, lower aisles, a transept, a rou... |
 | landmarks/prinsenhof.js | 47 | Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window bays under steep tile roofs wi... |
 | landmarks/provincehouse.js | 58 | Provinciehuis (Martinikerkhof, 1915): a brick administrative palace with sandstone dressings: a front range with a central gabled bay and a tall square tower... |
 | landmarks/railterminal.js | 65 | Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two corner towers with slate spires, ... |
+| landmarks/stad3data.js | 47 | Hero-landmarks stad 3: de echte omtrekken (OSM/BAG) van de nieuwe modellen, in het lokale kader van het model. |
+| landmarks/stad3generic.js | 69 | Hero-landmarks stad 3: the data-driven office/institution model. |
+| landmarks/stad3kit.js | 327 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the kit for the large modern office buildings. |
+| landmarks/stad3offices.js | 58 | Hero-landmarks stad 3: the data-driven buildings (stad3generic.js). |
+| landmarks/stad3places.js | 37 | Hero-landmarks stad 3: the places of the new models on the map (meta.landmarks: the minimap, the big map, fast travel, the discovery of sights, the line unde... |
+| landmarks/stad3registry.js | 41 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the registry rows and footprints of the new models, appended by heroregistry.js and herofootprints.js (same... |
+| landmarks/studyoffice.js | 53 | "Studiedienst" (the real government study-finance office on the east side of the city, the Rijkskantoor Kempkensberg; the game's nickname is the Cruiseschip)... |
 | landmarks/theatre.js | 37 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of columns, a tympanum and steps, ... |
 | landmarks/townhall.js | 50 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |
 | landmarks/warehouse.js | 37 | Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on every floor, a stepped gab... |
@@ -1054,7 +1063,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | main.js | 1899 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
-| mapdata.js | 987 | - |
+| mapdata.js | 990 | - |
 | mapdeclutter.js | 126 | Declutter of the map's places per zoom (21-11, docs/KAART-DECLUTTER-21-11.md). |
 | mapedge.js | 92 | What lies beyond the edge of the province on the maps (#237): where the region names (Friesland, Drenthe, Duitsland, the seas) go along the border lines that... |
 | mapfilters.js | 42 | Map layer visibility: one switch per legend category, shared by the full map and the minimap (the minimap only draws the nearest few of each). |
@@ -1380,7 +1389,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pitchputt.js | 943 | - |
 | pitchstatus.js | 65 | De HUD-stand van pitch & putt (#985): puur, geen DOM en geen THREE (scripts/pitchhud_test.mjs). |
 | pixelart3d.js | 463 | Shared materials/palette/geometry helpers for every procedural model, styled to match the real Martinitoren GLB (game/models/): architectural low-poly, facet... |
-| placelines.js | 22 | One-liners under the HUD's big place name (zone B) when you arrive somewhere new: the city's landmarks here, the wijken from cinematics.js (Rikus's lines), t... |
+| placelines.js | 25 | One-liners under the HUD's big place name (zone B) when you arrive somewhere new: the city's landmarks here, the wijken from cinematics.js (Rikus's lines), t... |
 | placementurgency.js | 72 | Hoe urgent is een plaatsingsvenster (tileplace.js withTiles)? (#1052, #1016) Puur: geen three.js, geen DOM, zodat scripts/placementurgency_test.mjs elke rege... |
 | placenear.js | 55 | P28 (robuustheidsaudit B1): één plaatsing die weet dat de tegels er misschien nog niet zijn. |
 | placesigns.js | 174 | Place name boards and junction signposts on province scale (docs/PROVINCIE-PLAN.md 2.14, issue #73). |
