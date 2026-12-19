@@ -13,6 +13,7 @@ import { buildHairStyle } from './models3d_hair.js';
 import { BODY_TYPES } from './clothinghair.js';
 import { npcLook } from './clothing.js';
 import { propGeometry } from './propmodels3d.js'; // de gitaar van de straatmuzikant: één geometrie uit het propregister
+import { dsWereld } from './worldpalette.js';
 
 // Low-poly humanoid for the on-foot player, every pedestrian, drivers and
 // bike/scooter riders: one SkinnedMesh (one draw call, one shared material)
@@ -1966,13 +1967,13 @@ export function prunePoseSources(alive) {
 
 // the folded Pixie Vouw 11: narrow, tall and a bit thick
 const PHONE_GEO = markShared(new THREE.BoxGeometry(0.068, 0.145, 0.019));
-const PHONE_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.4, emissive: 0x33506a, emissiveIntensity: 0.6 }));
+const PHONE_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0x1a1a1c), roughness: 0.4, emissive: 0x33506a, emissiveIntensity: 0.6 }));
 const ROD_GEO = markShared((() => {
   const g = new THREE.CylinderGeometry(0.008, 0.016, 2.4, 4);
   g.translate(0, 1.2, 0);
   return g;
 })());
-const ROD_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x3a2c1f, roughness: 0.8 }));
+const ROD_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0x3a2c1f), roughness: 0.8 }));
 const GUITAR_MAT = markShared(vcMaterial({ roughness: 0.6 }));
 // de grepen op de gitaar uit het propregister (eigen assen: y langs de hals, x de dikte, voorkant op +x): klankkast, hals
 const GUITAR_GRIP = { face: 0.07, body: 0.3, neck: 0.8, neckX: 0.0 };
@@ -2532,15 +2533,15 @@ const POSE_SIT = new Set(['sit', 'fish', 'drummen']);
 // handen omhoog, klappen) en de band (zingen, drummen). Elk met IK naar punten in de assen van de mens en kleine gedeelde props (een kroket, een beker, een boek,
 // een frisbee, een microfoon); de gitaar is die van 'muziek'. Een eigen fase per mens (animOffset) houdt een publiek uit de maat.
 const MP_FOOD_GEO = markShared(new THREE.BoxGeometry(0.09, 0.028, 0.034));
-const MP_FOOD_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xb8742a, roughness: 0.9 }));
+const MP_FOOD_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0xb8742a), roughness: 0.9 }));
 const MP_CUP_GEO = markShared(new THREE.CylinderGeometry(0.032, 0.026, 0.09, 6));
-const MP_CUP_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.7 }));
+const MP_CUP_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0xe8e6e0), roughness: 0.7 }));
 const MP_BOOK_GEO = markShared(new THREE.BoxGeometry(0.2, 0.025, 0.15));
-const MP_BOOK_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x2f5a8a, roughness: 0.8 }));
+const MP_BOOK_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0x2f5a8a), roughness: 0.8 }));
 const MP_DISC_GEO = markShared(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 8));
-const MP_DISC_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0xe0701a, roughness: 0.6 }));
+const MP_DISC_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0xe0701a), roughness: 0.6 }));
 const MP_MIC_GEO = markShared(new THREE.CylinderGeometry(0.014, 0.011, 0.16, 5));
-const MP_MIC_MAT = markShared(new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.5 }));
+const MP_MIC_MAT = markShared(new THREE.MeshStandardMaterial({ color: dsWereld(0x2b2f36), roughness: 0.5 }));
 const NIEUWE_PROPS = { eten: ['food', MP_FOOD_GEO, MP_FOOD_MAT], overhandigen: ['food', MP_FOOD_GEO, MP_FOOD_MAT], drinken: ['cup', MP_CUP_GEO, MP_CUP_MAT], lezen: ['book', MP_BOOK_GEO, MP_BOOK_MAT], frisbee: ['disc', MP_DISC_GEO, MP_DISC_MAT], zingen: ['mic', MP_MIC_GEO, MP_MIC_MAT], foto: ['phone', PHONE_GEO, PHONE_MAT] };
 const MP_PHONE_GEO = markShared(new THREE.BoxGeometry(0.145, 0.019, 0.068));
 const _mpw = new THREE.Vector3();

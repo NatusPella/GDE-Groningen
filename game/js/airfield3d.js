@@ -9,6 +9,9 @@ import { veldInrichting, papiStand, windzakStand, lampenBranden } from './airfie
 import { zomerWind, windRichting } from './instrumenten.js';
 import { dayState } from './daynight.js';
 import { plainBack } from './canvastex.js'; // de achterkant van een vlag met tekst is een effen rug, geen spiegelschrift
+import { dsWereld } from './worldpalette.js';
+import { dsWereldCss } from './worldpalette.js';
+const kleur = (hex) => dsWereldCss('#' + hex.toString(16).padStart(6, '0')); // canvaskleuren door het wereldpalet (artdirection_los_test)
 
 const DRAW_R = 1800, DROP_R = 2600;
 const KLEUR = { wit: 0xfff2c8, groen: 0x35d06a, rood: 0xe03a30 };
@@ -23,8 +26,8 @@ function vlagTextuur(tekst) {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas'); c.width = 256; c.height = 96;
   const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 96);
-  g.fillStyle = '#14202c'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = kleur(0xffffff); g.fillRect(0, 0, 256, 96);
+  g.fillStyle = kleur(0x14202c); g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(tekst, 128, 50, 240);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -36,7 +39,7 @@ function bouwVeld(veld, map) {
   const g = new THREE.Group(); g.name = 'vliegveld-' + veld.id;
   const dummy = new THREE.Object3D(), kleur = new THREE.Color();
   // lampen
-  const lampMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+  const lampMat = new THREE.MeshBasicMaterial({ fog: false });
   const lampen = new THREE.InstancedMesh(geom.box, lampMat, ind.lampen.length);
   ind.lampen.forEach((l, i) => {
     dummy.position.set(l.x, grond(map, l.x, l.y) + 0.35, l.y); dummy.rotation.set(0, 0, 0); dummy.scale.set(0.45, 0.5, 0.45); dummy.updateMatrix();
@@ -45,7 +48,7 @@ function bouwVeld(veld, map) {
   lampen.frustumCulled = false; g.add(lampen);
   // middellijn en baannummer
   if (ind.markering) {
-    const lijn = new THREE.InstancedMesh(geom.box, new THREE.MeshBasicMaterial({ color: 0xeeeeee, fog: false }), ind.markering.stukken.length);
+    const lijn = new THREE.InstancedMesh(geom.box, new THREE.MeshBasicMaterial({ color: dsWereld(0xeeeeee), fog: false }), ind.markering.stukken.length);
     const hoek = veld.strip.heading;
     ind.markering.stukken.forEach((s, i) => {
       const mx = (s.van.x + s.tot.x) / 2, my = (s.van.y + s.tot.y) / 2;
@@ -58,21 +61,21 @@ function bouwVeld(veld, map) {
   ind.papi.kasten.forEach((k) => {
     const m = new THREE.Mesh(geom.box, new THREE.MeshBasicMaterial({ color: PAPI_WIT, fog: false }));
     m.position.set(k.x, grond(map, k.x, k.y) + 0.7, k.y); m.scale.set(1.0, 0.9, 1.6); m.rotation.y = -veld.strip.heading; g.add(m); papi.push(m);
-    const voet = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: 0x555a60 })); voet.scale.set(0.12, 0.7, 0.12); voet.position.set(k.x, grond(map, k.x, k.y) + 0.35, k.y); g.add(voet);
+    const voet = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: dsWereld(0x555a60) })); voet.scale.set(0.12, 0.7, 0.12); voet.position.set(k.x, grond(map, k.x, k.y) + 0.35, k.y); g.add(voet);
   });
   // windzak
   const wz = new THREE.Group(); wz.position.set(ind.windzak.x, grond(map, ind.windzak.x, ind.windzak.y), ind.windzak.y);
-  const paal = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: 0xd8d8d0 })); paal.scale.set(0.08, 6, 0.08); paal.position.y = 3; wz.add(paal);
+  const paal = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: dsWereld(0xd8d8d0) })); paal.scale.set(0.08, 6, 0.08); paal.position.y = 3; wz.add(paal);
   const zakDraai = new THREE.Group(); zakDraai.position.y = 6; wz.add(zakDraai);
   const zakKnik = new THREE.Group(); zakDraai.add(zakKnik);
-  const ring = [new THREE.MeshLambertMaterial({ color: 0xe8541c, side: THREE.DoubleSide }), new THREE.MeshLambertMaterial({ color: 0xf6f4ee, side: THREE.DoubleSide })];
+  const ring = [new THREE.MeshLambertMaterial({ color: dsWereld(0xe8541c), side: THREE.DoubleSide }), new THREE.MeshLambertMaterial({ color: dsWereld(0xf6f4ee), side: THREE.DoubleSide })];
   for (let i = 0; i < 4; i++) { const d = new THREE.Mesh(geom.kegel, ring[i % 2]); const L = 0.62; d.scale.set(0.46 - i * 0.07, L, 0.46 - i * 0.07); d.rotation.z = -Math.PI / 2; d.position.x = 0.31 + i * L * 0.98; zakKnik.add(d); }
   g.add(wz);
   // vlaggetjes met hun naam
   const vlaggen = [];
   ind.vlaggen.forEach((v, i) => {
     const vg = new THREE.Group(); vg.position.set(v.x, grond(map, v.x, v.y), v.y);
-    const mast = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: 0xcfd2d6 })); mast.scale.set(0.06, 7, 0.06); mast.position.y = 3.5; vg.add(mast);
+    const mast = new THREE.Mesh(geom.cyl, new THREE.MeshLambertMaterial({ color: dsWereld(0xcfd2d6) })); mast.scale.set(0.06, 7, 0.06); mast.position.y = 3.5; vg.add(mast);
     const tex = vlagTextuur(v.naam);
     const doek = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), plainBack(new THREE.MeshBasicMaterial({ map: tex || null, color: tex ? 0xffffff : VLAG[v.kleur], fog: false })));
     doek.position.set(1.65, 6.2, 0); vg.add(doek);

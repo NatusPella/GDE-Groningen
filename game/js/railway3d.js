@@ -21,6 +21,8 @@ let VIEW = RAIL_VIEW.min; // the view distance for rails and trains (railViewDis
 import { railChunkAllowed, railChunkCooled, RAIL_CHUNK_BUDGET_MS, RAIL_SYNC_MOVE_M } from './railbudget.js';
 import { dsWereld } from './worldpalette.js';
 import { updateSeinpalen3d } from './seinpalen3d.js';
+import { dsWereldCss } from './worldpalette.js';
+const kleur = (hex) => dsWereldCss('#' + hex.toString(16).padStart(6, '0')); // canvaskleuren door het wereldpalet (artdirection_los_test)
 
 // #651: een tijdsbudget in plaats van een vast aantal chunks per frame
 export const railChunkStats = { disposed: 0, skipped: 0, frames: 0, chunks: 0, maxChunks: 0, lastMs: 0, budget: RAIL_CHUNK_BUDGET_MS };
@@ -455,7 +457,7 @@ function stripeTexture() {
   const cv = document.createElement('canvas');
   cv.width = 64; cv.height = 8;
   const g = cv.getContext('2d');
-  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#d4202a'; g.fillRect(i * 8, 0, 8, 8); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? kleur(0xffffff) : kleur(0xd4202a); g.fillRect(i * 8, 0, 8, 8); }
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = THREE.RepeatWrapping;
@@ -465,8 +467,8 @@ function crossTexture() {
   const cv = document.createElement('canvas');
   cv.width = 64; cv.height = 12;
   const g = cv.getContext('2d');
-  g.fillStyle = '#d4202a'; g.fillRect(0, 0, 64, 12);
-  g.fillStyle = '#ffffff'; g.fillRect(3, 3, 58, 6);
+  g.fillStyle = kleur(0xd4202a); g.fillRect(0, 0, 64, 12);
+  g.fillStyle = kleur(0xffffff); g.fillRect(3, 3, 58, 6);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;

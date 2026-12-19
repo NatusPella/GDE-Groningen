@@ -79,7 +79,7 @@ function ensureGroup() {
   group = new THREE.Group();
   group.name = 'faunainstances';
   scene.add(group);
-  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const mat = new THREE.MeshLambertMaterial({ flatShading: true });
   for (const vorm of Object.keys(VORM_GEO)) {
     const m = new THREE.InstancedMesh(VORM_GEO[vorm](), mat, BUDGET.hoog);
     m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;

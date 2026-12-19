@@ -13,9 +13,11 @@
 // ?perfoff=stationlaag bouwt de oude losse groepen (A/B). Samen spelen: alleen beeld, vaste wereld, bij elke speler gelijk; er reist niets mee.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { bobBadgeMaterial, tickBadgeTime, BADGE_Y } from './bobbadge3d.js';
+import { dsWereldCss } from './worldpalette.js';
+const kleur = (hex) => dsWereldCss('#' + hex.toString(16).padStart(6, '0')); // canvaskleuren door het wereldpalet (artdirection_los_test)
 
-export const BADGE_COLOR = '#2d5fa8';
-const CREAM = '#f2ede0';
+export const BADGE_COLOR = kleur(0x2d5fa8);
+const CREAM = kleur(0xf2ede0);
 const BADGE_AT = 2.45; // hoogte van het midden van de badge boven de voet van de automaat
 const BADGE_SIZE = 0.55;
 

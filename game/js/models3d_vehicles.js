@@ -40,6 +40,7 @@ import { maakRem, remStand } from './remlicht.js'; // #1315
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { GLAS_VARIANTEN, DAMAGED_GLASS_MAX_OPACITY, glasDekking, glasVariant } from './voertuigglas.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
+import { dsWereld } from './worldpalette.js';
 
 // Low-poly vehicles. Group origin = vehicle centre at ground level (y=0),
 // facing local +X, right-hand side on +Z; sized off v.model.len/wid.
@@ -887,7 +888,7 @@ function ambulanceOpschrift(group, P, L, W) {
 
 // Sierdoppen: een lichte schijf op elk wiel, samen één 'onderdeel' dat los kan raken (#205).
 // Naafkapjes zijn geen lichtbron: een MeshBasicMaterial bleef in het donker fel wit (playtestvideo 23-10).
-const CAP_MAT = new THREE.MeshLambertMaterial({ color: 0xc4c8cc });
+const CAP_MAT = new THREE.MeshLambertMaterial({ color: dsWereld(0xc4c8cc) });
 function hubcaps(wheels, r, zonder = []) {
   const geo = cached(`hubcap|${r}`, () => new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.03, 10, 1).rotateX(Math.PI / 2));
   const caps = wheels.filter((w, i) => !zonder.includes(i)).map((w) => {
@@ -3341,7 +3342,7 @@ export function policeFlash(time, id = 0) {
 // Orange turn-signal lamps at the four corners, made the first time a car blinks and then only shown or hidden (hazards: all four,
 // a signal: one side). The spots come from vehicle/indicatoranchors.js: a table per body class, measured against the drawn hull
 // (a bicycle gets two tiny lamps on the handlebar ends, a scooter or motorbike small lamps on the bars and at the tail).
-const IND_MAT = markShared(new THREE.MeshBasicMaterial({ color: 0xff9a1a }));
+const IND_MAT = markShared(new THREE.MeshBasicMaterial({ color: dsWereld(0xff9a1a) }));
 const IND_GEOS = new Map();
 const indGeo = (maat) => {
   const k = maat.join('|');
@@ -3370,7 +3371,7 @@ function indicatorAnchors(mesh, v) {
   return out.length ? out : fallbackAnchors(cls, v.model).map((a) => ({ ...a, parent: mesh }));
 }
 // Remlichten (#1315, remlicht.js): twee rode lampen op de achterste ankers van de richtingaanwijzers; branden zolang het voertuig remt.
-const BRAKE_MAT = markShared(new THREE.MeshBasicMaterial({ color: 0xff2a1a }));
+const BRAKE_MAT = markShared(new THREE.MeshBasicMaterial({ color: dsWereld(0xff2a1a) }));
 export function updateBrakeLamps(mesh, v, dt) {
   const ud = mesh.userData;
   const st = ud.remSt || (ud.remSt = maakRem());

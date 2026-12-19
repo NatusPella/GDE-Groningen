@@ -7,6 +7,7 @@ import { wadplatenIter, PLAAT_GEUL_MARGE } from './wadplaten.js';
 import { getSeaClearance } from './waterindex.js';
 import { zeeOpstuwing } from './getij.js';
 import { BOEZEM_Y } from './waterlevels.js';
+import { dsWereld } from './worldpalette.js';
 
 const BUDGET_MS = 1.2;
 const MAX_ROND = 3000; // alleen platen tot zover van de kust vragen we de afstand
@@ -22,7 +23,7 @@ function gedeeld() {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    mat = new THREE.MeshLambertMaterial({ color: 0xc9b78a, flatShading: true });
+    mat = new THREE.MeshLambertMaterial({ color: dsWereld(0xc9b78a), flatShading: true });
   }
   return { geo, mat };
 }

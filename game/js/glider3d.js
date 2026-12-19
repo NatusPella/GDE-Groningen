@@ -1,6 +1,7 @@
 // Het zweefvliegtuig als model (#1693): een slank laagpoly toestel met lange vleugels, een glaskap en één wiel, in de stijl van de Kist (plane3d.js).
 // Geen motor en geen propeller. Nog niet in beeld bekeken: maten zijn blind gekozen (spanwijdte 15 m, romp 7,4 m, neus naar +x).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { dsWereld } from './worldpalette.js';
 
 export function buildGliderMesh(v) {
   const wrecked = !!v.wrecked;
@@ -8,8 +9,8 @@ export function buildGliderMesh(v) {
   if (wrecked) paint.set(0x2a2a2a);
   const body = new THREE.MeshLambertMaterial({ color: paint });
   const accent = new THREE.MeshLambertMaterial({ color: wrecked ? 0x1a1a1a : 0xe0662c });
-  const glass = wrecked ? new THREE.MeshLambertMaterial({ color: 0x1c1d20 }) : new THREE.MeshLambertMaterial({ color: 0x9fbed2, transparent: true, opacity: 0.45, depthWrite: false });
-  const dark = new THREE.MeshLambertMaterial({ color: 0x1c1d20 });
+  const glass = wrecked ? new THREE.MeshLambertMaterial({ color: dsWereld(0x1c1d20) }) : new THREE.MeshLambertMaterial({ color: dsWereld(0x9fbed2), transparent: true, opacity: 0.45, depthWrite: false });
+  const dark = new THREE.MeshLambertMaterial({ color: dsWereld(0x1c1d20) });
   const g = new THREE.Group();
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
   // romp: een conisch buis die naar de staart dunner wordt, met een afgeronde neus

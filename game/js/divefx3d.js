@@ -14,6 +14,7 @@ import { devWarn } from './devwarn.js';
 import { dayState } from './daynight.js';
 import { vondstenRondom, ZIE_R, WRAK_ZIE_R } from './duikvondsten.js'; // vondsten en wrakken van de gemeten duikplekken (#1578, #1637)
 import { buildFishModel, animateFishModel } from './fishmodels.js'; // de bestaande vismodellen van het visboek (#1637)
+import { dsWereld } from './worldpalette.js';
 
 const LICHT_CAUSTIC = 0xbfffee, LICHT_STRALEN = 0xcffff0; // additieve lichtkleuren onder water (#1637), geen wereldmateriaal
 const QUALITY = { laag: 0, middel: 1, hoog: 2 };
@@ -41,12 +42,12 @@ function ensure(scene) {
   const g = c.getContext('2d');
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = 200 + Math.round(cellHash(x, y, 7) * 55 - Math.sin((x + y * 0.4) * 0.5) * 12); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 1, 1); }
   bedTex = new THREE.CanvasTexture(c); bedTex.wrapS = bedTex.wrapT = THREE.RepeatWrapping; bedTex.repeat.set(R / 3, R / 3);
-  bedMat = new THREE.MeshBasicMaterial({ map: bedTex, color: 0x888866, fog: false });
+  bedMat = new THREE.MeshBasicMaterial({ map: bedTex, color: dsWereld(0x888866), fog: false });
   group = new THREE.Group(); group.visible = false; group.name = 'duikwereld';
   bed = new THREE.Mesh(new THREE.CircleGeometry(R, 24), bedMat); bed.rotation.x = -Math.PI / 2; group.add(bed);
-  plants = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 1, 5), new THREE.MeshBasicMaterial({ color: 0x3f7a3a, fog: false }), PLANT_N);
-  fish = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.5, 5), new THREE.MeshBasicMaterial({ color: 0xc9d6d0, fog: false }), FISH_N);
-  bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 5, 4), new THREE.MeshBasicMaterial({ color: 0xd8f4ff, transparent: true, opacity: 0.7, fog: false }), BUBBLE_N);
+  plants = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 1, 5), new THREE.MeshBasicMaterial({ color: dsWereld(0x3f7a3a), fog: false }), PLANT_N);
+  fish = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.5, 5), new THREE.MeshBasicMaterial({ color: dsWereld(0xc9d6d0), fog: false }), FISH_N);
+  bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 5, 4), new THREE.MeshBasicMaterial({ color: dsWereld(0xd8f4ff), transparent: true, opacity: 0.7, fog: false }), BUBBLE_N);
   for (const m of [plants, fish, bubbles]) { m.frustumCulled = false; group.add(m); }
   // lichtvlekken op de bodem: één extra schijf met een optellende, schuivende tegel; lichtstralen: één InstancedMesh van zes dunne vlakken (alleen onder water zichtbaar)
   const cc = document.createElement('canvas'); cc.width = cc.height = 64;
@@ -64,13 +65,13 @@ function ensure(scene) {
   rg.fillStyle = gr; rg.fillRect(0, 0, 8, 64);
   rays = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), color: LICHT_STRALEN, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, fog: false }), RAYS_N);
   rays.frustumCulled = false; group.add(rays);
-  const wm = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xbfd8cc, fog: false });
+  const wm = new THREE.MeshBasicMaterial({ vertexColors: true, color: dsWereld(0xbfd8cc), fog: false });
   wrakken = duikplekken().map((pl) => { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.userData.plek = pl; m.rotation.y = (pl.x * 0.37) % 6.28; m.rotation.z = 0.12; m.visible = false; group.add(m); return m; });
   // de wrakken van de duikplekken (duikplekken.js): twee exemplaren die meeverhuizen met de dichtstbijzijnde plek
   extraWrakken = [];
   for (let k = 0; k < EXTRA_WRAK_N; k++) { const m = new THREE.Mesh(propGeometry('scheepswrak'), wm); m.visible = false; group.add(m); extraWrakken.push(m); }
   // bodemvondsten: een glinsterend ruitje boven wat er ligt, tot je het hebt opgepakt
-  markers = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0xffe6a0, fog: false }), MARK_N);
+  markers = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: dsWereld(0xffe6a0), fog: false }), MARK_N);
   markers.frustumCulled = false; markers.count = 0; group.add(markers);
   // vissen met de echte vismodellen van het visboek (zes soorten); het bouwen mag falen, dan blijven de kegels staan
   visModellen = [];

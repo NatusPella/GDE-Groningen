@@ -7,6 +7,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { CONCERT } from './ambiencedata.js';
 import { concertKegelGeometrie } from './ambiencemodels.js';
 import { composeMatrix } from './pixelart3d.js';
+import { dsWereld } from './worldpalette.js';
 
 const rigs = new Set();
 let rookTex = null, kegelMat = null, spotMat = null, waasMat = null;
@@ -35,9 +36,9 @@ function rookTextuur() {
 function materialen() {
   if (kegelMat) return;
   const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide };
-  kegelMat = new THREE.MeshBasicMaterial({ ...add, vertexColors: true, color: 0xffffff, opacity: 0.0 });
-  spotMat = new THREE.MeshBasicMaterial({ ...add, color: 0xffffff, opacity: 0.0 });
-  waasMat = new THREE.MeshBasicMaterial({ ...add, map: rookTextuur(), color: 0xb8c4ff, opacity: 0.0 });
+  kegelMat = new THREE.MeshBasicMaterial({ ...add, vertexColors: true, opacity: 0.0 });
+  spotMat = new THREE.MeshBasicMaterial({ ...add, opacity: 0.0 });
+  waasMat = new THREE.MeshBasicMaterial({ ...add, map: rookTextuur(), color: dsWereld(0xb8c4ff), opacity: 0.0 });
 }
 
 // De kleur van kegel i op tijd t: vijf kleuren die om en om wisselen (stapS seconden per kleur) met een zachte overgang.

@@ -2,6 +2,7 @@
 // dus drie tekenaanroepen en geen nieuwe objecten per beeld. De vleugels klappen door te rollen om de lengteas. Alleen op het eigen scherm.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { MAX_MEEUWEN } from './meeuwzwerm.js';
+import { dsWereld } from './worldpalette.js';
 
 let romp = null, links = null, rechts = null;
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qr = new THREE.Quaternion(), p = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1);
@@ -17,8 +18,8 @@ function maakVleugel(zijde) {
 }
 
 function bouw(scene) {
-  const wit = new THREE.MeshBasicMaterial({ color: 0xf2f4f6, side: THREE.DoubleSide });
-  const grijs = new THREE.MeshBasicMaterial({ color: 0xb9c0c7, side: THREE.DoubleSide });
+  const wit = new THREE.MeshBasicMaterial({ color: dsWereld(0xf2f4f6), side: THREE.DoubleSide });
+  const grijs = new THREE.MeshBasicMaterial({ color: dsWereld(0xb9c0c7), side: THREE.DoubleSide });
   const kop = new THREE.SphereGeometry(0.16, 6, 4); kop.scale(2.0, 0.8, 0.8);
   romp = new THREE.InstancedMesh(kop, wit, MAX_MEEUWEN);
   links = new THREE.InstancedMesh(maakVleugel(-1), grijs, MAX_MEEUWEN);

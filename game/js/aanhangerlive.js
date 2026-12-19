@@ -5,12 +5,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { getScene, disposeObject } from './scene3d.js';
 import { hoofdspeler } from './spelersregister.js';
 import { wisselAanhanger, stapAanhanger, kanAanhanger } from './aanhangerkoppel.js';
+import { dsWereld } from './worldpalette.js';
 
 const karren = new Map();   // voertuig -> THREE.Group
 
 function bouwKar() {
   const g = new THREE.Group();
-  const hout = new THREE.MeshStandardMaterial({ color: 0x8a6a3b, roughness: 0.9 }), staal = new THREE.MeshStandardMaterial({ color: 0x3b4046, roughness: 0.7 });
+  const hout = new THREE.MeshStandardMaterial({ color: dsWereld(0x8a6a3b), roughness: 0.9 }), staal = new THREE.MeshStandardMaterial({ color: dsWereld(0x3b4046), roughness: 0.7 });
   const vlonder = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 1.6), hout); vlonder.position.set(-0.1, 0.55, 0); g.add(vlonder);
   for (const z of [-0.8, 0.8]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.2, 10), staal); w.rotation.x = Math.PI / 2; w.position.set(0, 0.4, z * 1.03); g.add(w); }
   const dissel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.08), staal); dissel.position.set(1.0, 0.5, 0); g.add(dissel);

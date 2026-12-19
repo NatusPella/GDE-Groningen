@@ -28,6 +28,7 @@ import {
   bolletjeGeometry, snoerGeometry, neonGeometrie, neonAtlas, haloTextuur, uplightGeometrie, uplightTextuur, witteHaardGeometrie, stallingFiets, hogeMast,
   schipGeometrie, rondvaartGeometrie, kielzogGeometrie, kielzogTextuur, loopbrugGeometrie, muziektentGeometrie, duifGeometrie, driehoeken,
 } from './ambiencemodels.js';
+import { dsWereld } from './worldpalette.js';
 
 const STAP_MAX_DT = 0.034;   // een bouwstap draait alleen in een frame dat niet al lang duurt
 const STAP_WACHT_MAX = 2.0;  // maar nooit langer dan zo lang wachten (s)
@@ -51,14 +52,14 @@ function maakMaterialen() {
   return {
     vc: vcMaterial(),
     vcTweezijdig: vcMaterial({ side: THREE.DoubleSide }),
-    snoer: new THREE.MeshBasicMaterial({ color: 0x1b1814 }),
-    bol: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
-    neon: new THREE.MeshBasicMaterial({ ...add, map: tex, vertexColors: false, color: 0xffffff }),
+    snoer: new THREE.MeshBasicMaterial({ color: dsWereld(0x1b1814) }),
+    bol: new THREE.MeshBasicMaterial({ toneMapped: false }),
+    neon: new THREE.MeshBasicMaterial({ ...add, map: tex, vertexColors: false }),
     halo: new THREE.MeshBasicMaterial({ ...add, map: halo, vertexColors: true }),
-    uplight: new THREE.MeshBasicMaterial({ ...add, map: up, color: 0xffcf8a }),
-    kielzog: new THREE.MeshBasicMaterial({ ...add, map: kz, color: 0xdff3ff, opacity: 0.55, fog: true }),
-    gloed: new THREE.MeshBasicMaterial({ ...add, map: halo, color: 0xfff0c8 }),
-    duif: new THREE.MeshLambertMaterial({ color: 0xffffff }),
+    uplight: new THREE.MeshBasicMaterial({ ...add, map: up, color: dsWereld(0xffcf8a) }),
+    kielzog: new THREE.MeshBasicMaterial({ ...add, map: kz, color: dsWereld(0xdff3ff), opacity: 0.55, fog: true }),
+    gloed: new THREE.MeshBasicMaterial({ ...add, map: halo, color: dsWereld(0xfff0c8) }),
+    duif: new THREE.MeshLambertMaterial(),
   };
 }
 

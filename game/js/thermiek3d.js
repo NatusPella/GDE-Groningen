@@ -21,7 +21,7 @@ export function updateThermiek3D(world) {
   // alleen zichtbaar als de speler in de lucht is of dichtbij een veld: voor wie te voet is zijn ze verre decor, dus ook goedkoop
   if (sterkte < 0.2) { if (wolken) wolken.visible = false; return; }
   if (!wolken) {
-    wolken = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, fog: true }), N);
+    wolken = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false, fog: true }), N);
     wolken.frustumCulled = false; wolken.name = 'thermiekwolken'; scene.add(wolken);
   }
   const bellen = bellenNabij(p.x, p.y, ZIE_R, kalenderDag(world)).slice(0, MAX_BELLEN);

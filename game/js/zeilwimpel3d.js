@@ -12,13 +12,14 @@ import { windOp, windHoek } from './zeilrules.js';
 import { wimpelHoek } from './zeilbeeld.js';
 import { vlaagPlekken, windStrepen } from './zeilwedstrijd.js';
 import { WATER_Y } from './util.js';
+import { dsWereld } from './worldpalette.js';
 
 const TUIG_R = 260;      // m: zo ver van de speler krijgt een zeilboot zijn tuig
 const MAST_H = 6.4, BOOM_L = 2.7, BOOM_Y = 0.95, MAST_X = 0.55;
-const zeilMat = new THREE.MeshLambertMaterial({ color: 0xf6f3ea, emissive: 0x3a3a36, side: THREE.DoubleSide });
-const fokMat = new THREE.MeshLambertMaterial({ color: 0xe9eef4, emissive: 0x30343a, side: THREE.DoubleSide });
-const houtMat = new THREE.MeshLambertMaterial({ color: 0xb8bcc2 });
-const wimpelMat = new THREE.MeshBasicMaterial({ color: 0xe8541c, side: THREE.DoubleSide });
+const zeilMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xf6f3ea), emissive: 0x3a3a36, side: THREE.DoubleSide });
+const fokMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xe9eef4), emissive: 0x30343a, side: THREE.DoubleSide });
+const houtMat = new THREE.MeshLambertMaterial({ color: dsWereld(0xb8bcc2) });
+const wimpelMat = new THREE.MeshBasicMaterial({ color: dsWereld(0xe8541c), side: THREE.DoubleSide });
 
 const driehoek = (a, b, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); return g; };
 
@@ -43,11 +44,11 @@ const STREEP_N = 14, VLAAG_N = 14;
 function ensureWater(scene) {
   if (water) return water;
   const groep = new THREE.Group(); groep.name = 'zeilwater';
-  const strepen = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, fog: false }), STREEP_N);
-  const vlagen = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b2a44, transparent: true, opacity: 0.2, depthWrite: false, fog: false }), VLAAG_N);
+  const strepen = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false, fog: false }), STREEP_N);
+  const vlagen = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: dsWereld(0x0b2a44), transparent: true, opacity: 0.2, depthWrite: false, fog: false }), VLAAG_N);
   const lijn = new THREE.Group();
-  const streep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.05, 0.7), new THREE.MeshBasicMaterial({ color: 0xffd23a, fog: false })); streep.name = 'streep';
-  const paal = (m) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3, 6), new THREE.MeshLambertMaterial({ color: 0xff7a1a })); p.name = m; return p; };
+  const streep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.05, 0.7), new THREE.MeshBasicMaterial({ color: dsWereld(0xffd23a), fog: false })); streep.name = 'streep';
+  const paal = (m) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3, 6), new THREE.MeshLambertMaterial({ color: dsWereld(0xff7a1a) })); p.name = m; return p; };
   lijn.add(streep, paal('pa'), paal('pb')); lijn.visible = false;
   for (const m of [strepen, vlagen]) { m.frustumCulled = false; m.count = 0; groep.add(m); }
   groep.add(lijn); scene.add(groep);
