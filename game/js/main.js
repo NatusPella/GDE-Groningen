@@ -260,6 +260,7 @@ import { tryAaien, updateAaien } from './aaien.js';
 import { tryStraatHandeling } from './streetactionlive.js'; // #1681
 import { tryHelpPassant } from './passanthulplive.js'; // #1679
 import { tickNpcUit } from './npcinstap.js'; // #1533
+import { tickTaxiKomt } from './telefoondienstlive.js'; // #1626
 import { SIT_KIND, SIT_KIND_STAND } from './sitplay.js'; // zitten op stoelen, banken en bankjes (#1400)
 import { tryControle, updateControle } from './kaartjescontrole.js';
 import { registerActivityKind, initActivityKinds, interactActivityKinds, tickActivityKinds, tickActivityKindsGast } from './activityhub.js';
@@ -386,6 +387,7 @@ registerActivityKind(BEPPE_KIND); // het eerbetoonbankje aan de westgrens (#832)
 registerActivityKind(INTERIOR_KIND); // panden die je te voet kunt betreden: winkels, cafés, huizen, kerken ... (#1150)
 registerActivityKind({ id: 'aaien', slot: 'uitje', interact: tryAaien, tickPhase: 'world', tick: updateAaien });
 registerActivityKind({ id: 'straathandeling', slot: 'uitje', interact: tryStraatHandeling }); // #1681
+registerActivityKind({ id: 'taxikomt', tickPhase: 'world', tick: (dt, w) => tickTaxiKomt(w) }); // #1626: de gebelde taxi staat er
 registerActivityKind({ id: 'npcuitstap', tickPhase: 'world', tick: (dt, w) => tickNpcUit(w, dt) }); // #1533: NPC's stappen zichtbaar uit
 registerActivityKind({ id: 'passanthulp', slot: 'uitje', interact: tryHelpPassant }); // #1679: een gevallen voetganger overeind helpen
 registerActivityKind(SIT_KIND_STAND); // opstaan gaat vóór elke andere E-handeling (#1400)

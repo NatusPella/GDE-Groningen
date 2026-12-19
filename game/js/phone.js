@@ -28,6 +28,7 @@ import { setUserWaypoint } from './routing.js';
 import { storyFlag } from './storyquery.js';
 import { getHeroCar } from './hud_panel.js';
 import { getGarageList, deliverOwnedVehicle } from './ownedvehicles.js';
+import { taxiAanbod, belTaxi } from './telefoondienstlive.js'; // #1626
 import { nieuweDeelStaat, rechtVan, zetDeelRecht, wisselRecht, RECHT_TEKST } from './coopbezit.js';
 import { initGarageStyles } from './garageui.js';
 import { lineVoiceFor } from './linevoice.js';
@@ -61,6 +62,7 @@ function contacts(w) {
     { id: 'buddy', name: buddyName(w), sub: 'Maat', talk: buddyTalk },
     { id: 'berend', name: 'Berend Bos', sub: 'Opdrachtgever', talk: berendTalk },
     { id: 'garage', name: 'Garage Knalpot', speaker: 'Henk', sub: 'Henk, auto’s & excuses', talk: garageTalk },
+    { id: 'taxi', name: 'Taxicentrale Grunn', sub: 'Een taxi laten komen', talk: taxiTalk },
     { id: 'mam', name: 'Mam', sub: 'Thuis', talk: mamTalk },
     ...(storyFlag('jelle') ? [{ id: 'jelle', name: 'Jelle Terpstra', sub: 'De Fryske Snackkening', talk: jelleTalk }] : []),
   ];
@@ -172,6 +174,16 @@ function jelleTalk() {
       'Grunn is een aardig groot dorp. Mar wat Grunn kin, kin Fryslân better.',
       'De Eierbal? Nooit van gehoord. Oant sjen op Gronings Ontzet!',
     ]),
+  };
+}
+
+// #1626: een taxi laten komen (telefoondienstlive.js): voorrijkosten naar de afstand tot de dichtstbijzijnde standplaats, wachttijd erbij.
+function taxiTalk(w) {
+  const plan = taxiAanbod(w);
+  if (!plan.mag) return { line: plan.reden === 'Je taxi is al onderweg' ? `Je taxi is al onderweg, nog zo'n ${plan.wacht} seconden.` : `${plan.reden}. Bel straks nog een keer.` };
+  return {
+    line: `Taxicentrale Grunn. We sturen er een. ${plan.tekst}. Zal ik hem laten komen?`,
+    actions: [{ label: `Taxi laten komen (€${plan.prijs})`, primary: true, run: () => { const r = belTaxi(w); if (r.ok) flashAndClose(r.text); else say(r.text); } }],
   };
 }
 

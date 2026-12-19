@@ -13,6 +13,7 @@ import { gateCheck } from './playergate.js';
 import { isCinematicActive } from './cinematics.js';
 import { fastTravelSection } from './fasttravellive.js';
 import { rankSpot, RANK_PROMPT_R, RANK_SEE_R } from './fasttravel.js';
+import { taxiHaak } from './telefoondienstlive.js';
 
 const POOL = 8;
 const VERVERS_S = 0.7;
@@ -129,5 +130,18 @@ function interact(world) {
   if (!b.ok) { world.addMessage(b.reden, 2.8); return; }
   openShopMenu(world, menuVoor(world, r));
 }
+
+// De telefoon (telefoondienstlive.js): de taxi die je belde staat nu voor je neus, hetzelfde menu als bij een standplaats, op jouw plek.
+export function openTaxiMenu(world) {
+  if (isShopOpen() || isCinematicActive()) return false;
+  const b = gateCheck(world, 'ov');
+  if (!b.ok) { world.addMessage(b.reden, 2.8); return false; }
+  const p = hoofdspeler(world);
+  openShopMenu(world, menuVoor(world, { x: p.x, y: p.y, naam: 'Je taxi' }));
+  return true;
+}
+
+taxiHaak.open = openTaxiMenu;
+taxiHaak.standplaatsen = () => (FAC.byKind && FAC.byKind.get('taxi')) || [];
 
 export const taxiRankKind = { id: 'taxistandplaatsen', slot: 'act', tickPhase: 'world', interact, tick: tik };

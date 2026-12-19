@@ -8,6 +8,8 @@
 // scherptediepte, Enter/klik foto, Esc of F8 terug.
 import { claimCamera, releaseCamera } from './camerahouder.js';
 import { icoon } from './icons.js';
+import { kiekHerkenningspunten } from './fotodoellive.js'; // #1626
+import { devWarn } from './devwarn.js';
 import * as F from './fotomodus.js';
 import { glyphHtml, keyLabelHtml, braceKeysHtml } from './keycap.js';
 import { getRenderer } from './scene3d.js';
@@ -338,6 +340,7 @@ function takeShot(world) {
     klaar('');
   }, 'image/png');
   (world.audioEvents || (world.audioEvents = [])).push(F.shutterEvent(photo.p)); // het sluitergeluid (#1640)
+  try { kiekHerkenningspunten(world, photo.p); } catch (e) { devWarn('fotodoel', e); /* de foto is al gemaakt */ }   // #1626: een herkenningspunt in beeld telt als gekiekt
   flits();
 }
 
