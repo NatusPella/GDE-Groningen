@@ -6,14 +6,14 @@
 // Schakelaars: ?perfoff=sfeer zet de hele laag uit, ?perfoff=<onderdeel> alleen dat onderdeel (SFEER_ONDERDELEN).
 
 // De onderdelen waar ?perfoff=<naam> naar kijkt.
-export const SFEER_ONDERDELEN = ['festoen', 'neon', 'uplight', 'duiven', 'beeld', 'fietsen', 'schepen', 'rondvaart', 'muziektent', 'loopbrug', 'lichtmasten', 'concert'];
+export const SFEER_ONDERDELEN = ['festoen', 'terras', 'neon', 'uplight', 'duiven', 'beeld', 'fietsen', 'schepen', 'rondvaart', 'muziektent', 'loopbrug', 'lichtmasten', 'concert'];
 
 // Budget per zone (wat een speler hoogstens tegelijk in beeld krijgt); scripts/sfeer_test.mjs bewaakt het.
 export const SFEER_BUDGET = {
   drawCallsPerZone: 14,     // meshes die een zone aan de scene toevoegt
   drawCallsTotaal: 40,      // alle zones samen, plus duiven en rondvaartboot
   knopenPerZone: 16,        // scene-knopen (groepen en meshes) per zone
-  bolletjes: 420,           // festoenbolletjes in alle zones samen
+  bolletjes: 560,           // festoenbolletjes in alle zones samen
   fietsen: 260,             // geïnstancete fietsen op het stationsplein
   duiven: 48,               // duiven in alle zones samen
   driehoekenPerZone: 90000, // tekenwerk per zone (bijna alles geïnstanced of samengevoegd)
@@ -22,10 +22,10 @@ export const SFEER_BUDGET = {
 // De zones: een middelpunt (uit stad.json, spelwereld-meters), een straal waarbinnen de laag bestaat (BOUW_M) en een klaarteken:
 // een plek waar gebouwen moeten staan voordat de plaatsing zin heeft (de tegels zijn dan geladen).
 export const ZONES = [
-  { id: 'binnenstad', naam: 'Binnenstad: Grote Markt, Poelestraat, Peperstraat, Vismarkt', x: 190, y: 120, r: 480, klaar: { x: 100.6, y: 76.6 }, onderdelen: ['festoen', 'neon', 'uplight', 'duiven'] },
+  { id: 'binnenstad', naam: 'Binnenstad: Grote Markt, Poelestraat, Peperstraat, Vismarkt', x: 190, y: 120, r: 480, klaar: { x: 100.6, y: 76.6 }, onderdelen: ['festoen', 'terras', 'neon', 'uplight', 'duiven', 'rondvaart'], rondvaartStraat: 'Turfsingel' },
   { id: 'station', naam: 'Stationsplein: Witte Paard, fietsenstalling, lichtmasten', x: -45, y: 930, r: 300, klaar: { x: -45.2, y: 955.7 }, onderdelen: ['beeld', 'fietsen', 'lichtmasten', 'duiven'] },
   { id: 'museum', naam: 'Museumhaven en de blauwe loopbrug', x: 83, y: 790, r: 260, klaar: { x: 83.4, y: 802.6 }, onderdelen: ['loopbrug'] },
-  { id: 'noorderhaven', naam: 'Noorderhaven: historische schepen, bolders, rondvaartboot', x: -575, y: 10, r: 300, klaar: { x: -575, y: 10 }, onderdelen: ['schepen', 'rondvaart'] },
+  { id: 'noorderhaven', naam: 'Noorderhaven: historische schepen, bolders, rondvaartboot', x: -575, y: 10, r: 300, klaar: { x: -575, y: 10 }, onderdelen: ['schepen', 'rondvaart'], rondvaartStraat: 'Noorderhaven' },
   { id: 'plantsoen', naam: 'Noorderplantsoen: muziektent bij de vijver', x: 121, y: -725, r: 280, klaar: { x: 120.9, y: -725.1 }, onderdelen: ['muziektent'] },
 ];
 export const BOUW_M = 120; // een zone bouwt als de speler binnen zone.r + BOUW_M zit en gooit hem weg voorbij zone.r + 2 * BOUW_M
@@ -54,6 +54,8 @@ export const NEON_TEKSTEN = [
   { tekst: 'GEZELLIG', kleur: 0xff4fa8 },
   { tekst: 'TAP', kleur: 0x4fc8ff },
 ];
+// Terraslampen: een korte lichtsnoer langs de gevel boven de deur en het terras van cafés en restaurants (soort 0 en 1 in horecazaken.json).
+export const TERRAS = { max: 18, reikM: 520, hoogte: 2.85, stap: 0.75, soorten: [0, 1] };
 export const NEON = { max: 22, reikM: 520, hoogte: 3.55, breed: 1.5, hoog: 0.42, soorten: [0, 2] };
 
 // De Witte Paard-plek: de sokkel staat op het plein voor het station (de stad ligt noordelijk, dus y kleiner).

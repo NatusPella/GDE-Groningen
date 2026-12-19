@@ -1617,10 +1617,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
 | settings.js | 562 | Player settings, persisted per browser. |
 | settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
-| sfeer3d.js | 379 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
-| sfeerdata.js | 206 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
-| sfeermodels.js | 408 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
-| sfeerplan.js | 334 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
+| sfeer3d.js | 388 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
+| sfeerdata.js | 208 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
+| sfeermodels.js | 406 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
+| sfeerplan.js | 354 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
 | sfx/ambience.js | 778 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |

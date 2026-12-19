@@ -5,7 +5,7 @@ import { isInsideBuilding, isOnRoad } from './pedgeom.js';
 import { isInWater, inMapWater } from './util.js';
 import { buildingAt } from './tileplace.js';
 import {
-  FESTOEN, FESTOEN_STRATEN, NEON, NEON_TEKSTEN, BEELD, FIETSEN, LICHTMASTEN, DUIF_PLEKKEN, SCHEPEN, RONDVAART, LOOPBRUG, MUZIEKTENT,
+  FESTOEN, FESTOEN_STRATEN, TERRAS, NEON, NEON_TEKSTEN, BEELD, FIETSEN, LICHTMASTEN, DUIF_PLEKKEN, SCHEPEN, RONDVAART, LOOPBRUG, MUZIEKTENT,
   hangLijn, bolletjesLangs, zaad, maakRnd, routeLengtes,
 } from './sfeerdata.js';
 
@@ -99,6 +99,26 @@ export function planNeon(map, zaken, zone) {
     // het bord hangt aan de muur: de muur moet er net achter staan, en voor het bord moet lucht zijn
     if (!isInsideBuilding(map, z[0] - nx * 0.5 + tx * zij, z[1] - ny * 0.5 + ty * zij) || isInsideBuilding(map, x + nx * 0.6, y + ny * 0.6)) continue;
     uit.push({ x, y, a: z[2], h: grond(map, x, y) + NEON.hoogte + rnd() * 0.4, tekst: NEON_TEKSTEN.indexOf(t), kleur: t.kleur, breed: NEON.breed * (0.85 + rnd() * 0.3) });
+  }
+  return uit;
+}
+
+// --- terraslampen: een snoer langs de gevel boven de deur van cafés en restaurants ----------------------------------------------------
+
+export function planTerras(map, zaken, zone) {
+  const kand = (zaken || []).filter((z) => Array.isArray(z) && TERRAS.soorten.includes(z[4]) && z[6] === 1 && Math.hypot(z[0] - zone.x, z[1] - zone.y) <= TERRAS.reikM);
+  kand.sort((p, q) => zaad(`terras|${p[0]}|${p[1]}`) - zaad(`terras|${q[0]}|${q[1]}`));
+  const uit = [];
+  for (const z of kand) {
+    if (uit.length >= TERRAS.max) break;
+    const nx = Math.cos(z[2]), nz = Math.sin(z[2]), tx = -nz, tz = nx, half = Math.min(3.4, Math.max(1.6, z[3] * 0.42));
+    const rnd = maakRnd(zaad(`terras|${z[0]}|${z[1]}`));
+    const h = grond(map, z[0], z[1]) + TERRAS.hoogte + rnd() * 0.25;
+    const ends = [-1, 1].map((s) => [z[0] + tx * half * s + nx * 0.18, z[1] + tz * half * s + nz * 0.18]);
+    // beide uiteinden hangen aan de gevel: de muur staat er net achter en voor het uiteinde is lucht (geen gebouw)
+    if (!ends.every(([x, y]) => isInsideBuilding(map, x - nx * 0.5, y - nz * 0.5) && !isInsideBuilding(map, x + nx * 0.3, y + nz * 0.3))) continue;
+    const lijn = hangLijn({ x: ends[0][0], y: h, z: ends[0][1] }, { x: ends[1][0], y: h, z: ends[1][1] }, 0.28, 6);
+    uit.push({ straat: 'terras', x: z[0], y: z[1], breed: half * 2, lijn, bol: bolletjesLangs(lijn, TERRAS.stap) });
   }
   return uit;
 }
@@ -260,7 +280,7 @@ export function planSchepen(map, zone) {
 // De route van de rondvaartboot: de langste doorlopende kade (een weg en een kant), een eind het water in, zo lang het water de romp draagt,
 // op een lengte die bij de snelheid en de periode past (heen en terug in RONDVAART.periodeS).
 export function planRondvaart(map, zone, schepen = []) {
-  const kade = kadePunten(map, zone);
+  const kade = kadePunten(map, zone, zone.rondvaartStraat || 'Noorderhaven');
   const groepen = new Map();
   for (const k of kade) (groepen.get(k.g) || groepen.set(k.g, []).get(k.g)).push(k);
   const maxLen = RONDVAART.snelheid * RONDVAART.periodeS / 2;

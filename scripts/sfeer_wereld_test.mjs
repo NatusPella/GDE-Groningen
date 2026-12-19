@@ -55,6 +55,14 @@ ok(fest.reduce((a, s) => a + s.bol.length, 0) <= D.SFEER_BUDGET.bolletjes, 'boll
 ok(JSON.stringify(P.planFestoen(map, bin)) === JSON.stringify(fest), 'festoen: twee keer plannen geeft hetzelfde');
 ok(tF < 400, 'festoen: plantijd', Math.round(tF) + ' ms');
 
+// terraslampen
+const [terras, tT] = tijd(() => P.planTerras(map, zaken, bin));
+if (info) console.log('terras', terras.length, Math.round(tT), 'ms');
+ok(terras.length >= 4 && terras.length <= D.TERRAS.max, 'terraslampen bij minstens vier cafés', String(terras.length));
+ok(terras.every((t) => t.bol.length >= 2 && Math.min(...t.lijn.map((q) => q.y)) > 2.2), 'de terrassnoeren hangen boven hoofdhoogte');
+ok(JSON.stringify(P.planTerras(map, zaken, bin)) === JSON.stringify(terras), 'terras: deterministisch');
+ok(fest.reduce((a, s) => a + s.bol.length, 0) + terras.reduce((a, s) => a + s.bol.length, 0) <= D.SFEER_BUDGET.bolletjes, 'bolletjes van festoen en terras samen binnen budget');
+
 // neon
 const [neon, tN] = tijd(() => P.planNeon(map, zaken, bin));
 if (info) console.log('neon', neon.length, neon.map((s) => D.NEON_TEKSTEN[s.tekst].tekst).join(' '), Math.round(tN), 'ms');
@@ -110,7 +118,7 @@ zetHorecazaken(zaken);
 const scene = new THREE.Scene();
 SF.initSfeer(scene);
 const wereld = { map, clock: 21, player: { x: 0, y: 0, id: 'p0' } };
-const cen = { zones: {}, totaal: { meshes: 0, knopen: 0, driehoeken: 0, instanties: 0 }, duiven: 0, rondvaart: false };
+const cen = { zones: {}, totaal: { meshes: 0, knopen: 0, driehoeken: 0, instanties: 0 }, duiven: 0, rondvaart: 0 };
 for (const z of D.ZONES) { // een zone na de andere (de vorige valt weg zodra de speler ver weg is); de census telt ze bij elkaar
   wereld.player.x = z.x; wereld.player.y = z.y;
   let k = 0;
@@ -124,7 +132,7 @@ for (const z of D.ZONES) { // een zone na de andere (de vorige valt weg zodra de
   if (!c.zones[z.id]) continue;
   cen.zones[z.id] = c.zones[z.id];
   for (const t of ['meshes', 'knopen', 'driehoeken', 'instanties']) cen.totaal[t] += c.zones[z.id][t === 'knopen' ? 'knopen' : t];
-  cen.duiven += c.duiven; cen.rondvaart = cen.rondvaart || c.rondvaart;
+  cen.duiven += c.duiven; cen.rondvaart += c.rondvaart;
   const naam = D.zoneVan(z.id).onderdelen.filter((o) => o !== 'duiven' && o !== 'rondvaart');
   for (const o of naam) ok(Object.keys(c.zones[z.id].items).includes(o === 'lichtmasten' ? 'masten' : o), `${z.id}: onderdeel ${o} is gebouwd`);
   // verder weg: de zone valt weer weg
@@ -137,10 +145,10 @@ for (const [id, c] of Object.entries(cen.zones)) {
   ok(c.knopen <= D.SFEER_BUDGET.knopenPerZone, `${id}: knopen binnen budget`, String(c.knopen));
   ok(c.driehoeken <= D.SFEER_BUDGET.driehoekenPerZone, `${id}: driehoeken binnen budget`, String(c.driehoeken));
 }
-ok(cen.totaal.meshes + 7 <= D.SFEER_BUDGET.drawCallsTotaal, 'alle zones samen (met de duiven en de rondvaartboot): draw calls binnen budget', String(cen.totaal.meshes + 7));
+ok(cen.totaal.meshes + 5 <= D.SFEER_BUDGET.drawCallsTotaal, 'alle zones samen (met de duiven en de rondvaartboot): draw calls binnen budget', String(cen.totaal.meshes + 5));
 ok(cen.zones.binnenstad && cen.zones.binnenstad.items.festoen.bolletjes <= D.SFEER_BUDGET.bolletjes, 'bolletjes binnen budget');
 ok(cen.duiven > 0 && cen.duiven <= D.SFEER_BUDGET.duiven, 'duiven binnen budget', String(cen.duiven));
-ok(cen.rondvaart, 'de rondvaartboot vaart');
+ok(cen.rondvaart >= 2, 'twee rondvaartboten varen (Noorderhaven en Turfsingel)', String(cen.rondvaart));
 // opnieuw bouwen bij de duiven
 SF.sfeerForceerZones(['binnenstad']);
 wereld.player.x = D.DUIF_PLEKKEN[0].x; wereld.player.y = D.DUIF_PLEKKEN[0].y;

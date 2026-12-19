@@ -22,7 +22,7 @@ import {
   ZONES, BOUW_M, SFEER_BUDGET, TORENS, RONDVAART, BOLLETJE_KLEUREN, DUIF, nachtGewichten, duifStap, routePositie, maakRnd, zaad,
 } from './sfeerdata.js';
 import {
-  planFestoen, planNeon, planBeeld, planFietsen, planLichtmasten, planDuiven, planSchepen, planRondvaart, planLoopbrug, planMuziektent, kaartKlaar,
+  planFestoen, planTerras, planNeon, planBeeld, planFietsen, planLichtmasten, planDuiven, planSchepen, planRondvaart, planLoopbrug, planMuziektent, kaartKlaar,
 } from './sfeerplan.js';
 import {
   bolletjeGeometry, snoerGeometry, neonGeometrie, neonAtlas, haloTextuur, uplightGeometrie, uplightTextuur, witteHaardGeometrie, stallingFiets, hogeMast,
@@ -39,7 +39,7 @@ let scene = null, root = null, mats = null;
 const zones = new Map();      // id -> { zone, groep, stappen, klaarOp, gebouwd, items, meshes, duiven }
 let stapQueue = [];            // [{ z, naam, f }]
 let wacht = 0, scanT = 0;
-let rondvaart = null;          // { groep, boot, kielzog, route, lengte }
+const rondvaarten = new Map(); // zone-id -> { groep, boot, kielzog, route, lengte, geos, fase }
 let duivenMeshes = null, alleDuiven = [];
 let lastFocus = { x: 0, y: 0 };
 const prevPlayer = { x: NaN, y: NaN };
@@ -95,19 +95,29 @@ const koppel = (z, mesh, onderdeel, extra = {}) => {
 };
 const geoIn = (z, g) => { z.geos.push(g); return g; };
 
-function bouwFestoen(z, map) {
-  const spans = planFestoen(map, z.zone);
-  if (!spans.length) return;
+// Een lijst snoeren (lijn + bolletjes) als twee meshes: de samengevoegde draad en de geïnstancete bolletjes.
+function bouwSnoeren(z, spans, onderdeel) {
   const sg = geoIn(z, snoerGeometry(spans));
-  koppel(z, new THREE.Mesh(sg, mats.snoer), 'festoen');
+  koppel(z, new THREE.Mesh(sg, mats.snoer), onderdeel);
   const bol = spans.flatMap((s) => s.bol);
   const im = new THREE.InstancedMesh(geoIn(z, bolletjeGeometry()), mats.bol, Math.max(1, bol.length));
   const c = new THREE.Color();
   bol.forEach((b, i) => { im.setMatrixAt(i, composeMatrix(b.x, b.y - 0.07, b.z)); im.setColorAt(i, c.setHex(BOLLETJE_KLEUREN[b.k % BOLLETJE_KLEUREN.length])); });
   im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-  im.userData.nacht = 'bol';
-  koppel(z, im, 'festoen', { nacht: 'bol' });
-  z.items.festoen = { spans: spans.length, bolletjes: bol.length };
+  koppel(z, im, onderdeel, { nacht: 'bol' });
+  return { spans: spans.length, bolletjes: bol.length };
+}
+
+function bouwFestoen(z, map) {
+  const spans = planFestoen(map, z.zone);
+  if (spans.length) z.items.festoen = bouwSnoeren(z, spans, 'festoen');
+}
+
+function bouwTerras(z, map) {
+  const zaken = horecazakenLijst();
+  if (!zaken.length) return false; // de lijst komt asynchroon (eatery3d.js): later opnieuw
+  const spans = planTerras(map, zaken, z.zone);
+  if (spans.length) z.items.terras = bouwSnoeren(z, spans, 'terras');
 }
 
 function bouwNeon(z, map) {
@@ -210,14 +220,14 @@ function bouwRondvaart(z, map) {
   const r = planRondvaart(map, z.zone, z.havenPlan ? z.havenPlan.schepen : []);
   if (!r) return;
   const groep = new THREE.Group();
-  groep.name = 'sfeer-rondvaart'; groep.userData.onderdeel = 'rondvaart';
+  groep.name = 'sfeer-rondvaart-' + z.zone.id; groep.userData.onderdeel = 'rondvaart';
   const bootGeo = rondvaartGeometrie(), kzGeo = kielzogGeometrie(16, 5.5);
   const boot = new THREE.Mesh(bootGeo, mats.vc), kz = new THREE.Mesh(kzGeo, mats.kielzog);
   kz.position.set(-RONDVAART.lengte / 2, 0.06, 0);
   boot.userData.onderdeel = kz.userData.onderdeel = 'rondvaart';
   groep.add(boot); groep.add(kz);
   root.add(groep);
-  rondvaart = { groep, boot, kielzog: kz, route: r.route, lengte: r.lengte, geos: [bootGeo, kzGeo], zone: z.zone.id };
+  rondvaarten.set(z.zone.id, { groep, boot, kielzog: kz, route: r.route, lengte: r.lengte, geos: [bootGeo, kzGeo], fase: (zaad('rondvaart|' + z.zone.id) % 240) / 60 }); // de fase (in speelklokuren) houdt twee boten uit elkaars buurt
   z.items.rondvaart = { route: Math.round(r.lengte) };
 }
 
@@ -239,7 +249,7 @@ function bouwMuziektent(z, map) {
 }
 
 const BOUWERS = {
-  festoen: bouwFestoen, neon: bouwNeon, uplight: bouwUplight, duiven: bouwDuiven, beeld: bouwBeeld, fietsen: bouwFietsen, lichtmasten: bouwMasten,
+  festoen: bouwFestoen, terras: bouwTerras, neon: bouwNeon, uplight: bouwUplight, duiven: bouwDuiven, beeld: bouwBeeld, fietsen: bouwFietsen, lichtmasten: bouwMasten,
   schepen: bouwSchepen, rondvaart: bouwRondvaart, loopbrug: bouwLoopbrug, muziektent: bouwMuziektent,
 };
 
@@ -259,7 +269,8 @@ function dropZone(z) {
   for (const g of z.geos) g.dispose();
   for (const m of z.meshes) if (m.isInstancedMesh) m.dispose();
   alleDuiven = alleDuiven.filter((d) => d.zone !== z.zone.id);
-  if (rondvaart && rondvaart.zone === z.zone.id) { root.remove(rondvaart.groep); for (const g of rondvaart.geos) g.dispose(); rondvaart = null; }
+  const rv = rondvaarten.get(z.zone.id);
+  if (rv) { root.remove(rv.groep); for (const g of rv.geos) g.dispose(); rondvaarten.delete(z.zone.id); }
   zones.delete(z.zone.id);
 }
 
@@ -301,10 +312,9 @@ function animeerDuiven(dt, spelerPos) {
   duivenMeshes.forEach((m, i) => { m.count = tel[i]; m.instanceMatrix.needsUpdate = tel[i] > 0; if (m.instanceColor) m.instanceColor.needsUpdate = tel[i] > 0; });
 }
 
-function animeerRondvaart(klok) {
-  if (!rondvaart) return;
-  const p = routePositie(rondvaart.route, rondvaart.lengte, klok);
-  const g = rondvaart.groep;
+function animeerRondvaart(rv, klok) {
+  const p = routePositie(rv.route, rv.lengte, klok + rv.fase);
+  const g = rv.groep;
   g.position.set(p.x, WATER_Y + 0.3 + Math.sin(klok * 400) * 0.03, p.y);
   g.rotation.y = -p.hoek;
   const tex = mats.kielzog.map;
@@ -348,10 +358,9 @@ export function updateSfeer(dt, world, focus, night = 0) {
   }
   updateConcertRigs(performance.now() / 1000, w.neon, perfOff('concert'));
   if (!perfOff('duiven') && alleDuiven.length) animeerDuiven(dt, sp); else for (const m of duivenMeshes) m.count = 0;
-  if (rondvaart) {
-    const d = afstand(rondvaart.route[0], focus);
-    rondvaart.groep.visible = !perfOff('rondvaart') && d < 520;
-    if (rondvaart.groep.visible) animeerRondvaart(typeof world.clock === 'number' ? world.clock : 0);
+  for (const rv of rondvaarten.values()) {
+    rv.groep.visible = !perfOff('rondvaart') && afstand(rv.route[0], focus) < 520;
+    if (rv.groep.visible) animeerRondvaart(rv, typeof world.clock === 'number' ? world.clock : 0);
   }
 }
 
@@ -359,7 +368,7 @@ export function updateSfeer(dt, world, focus, night = 0) {
 
 // Wat de laag aan de scene toevoegt: meshes (= draw calls), knopen, driehoeken en instanties per zone, plus de wereldwijde duiven en rondvaartboot.
 export function sfeerCensus() {
-  const out = { zones: {}, totaal: { meshes: 0, knopen: 0, driehoeken: 0, instanties: 0 }, duiven: alleDuiven.length, rondvaart: !!rondvaart, wachtrij: stapQueue.length };
+  const out = { zones: {}, totaal: { meshes: 0, knopen: 0, driehoeken: 0, instanties: 0 }, duiven: alleDuiven.length, rondvaart: rondvaarten.size, wachtrij: stapQueue.length };
   const tel = (naam, meshes, extra = {}) => {
     let tri = 0, inst = 0;
     for (const m of meshes) { const n = m.isInstancedMesh ? m.count : 1; tri += driehoeken(m.geometry) * n; inst += m.isInstancedMesh ? m.count : 0; }
@@ -368,7 +377,7 @@ export function sfeerCensus() {
   };
   for (const z of zones.values()) tel(z.zone.id, z.meshes, z.items);
   if (duivenMeshes) { out.totaal.meshes += duivenMeshes.length; out.totaal.knopen += duivenMeshes.length; }
-  if (rondvaart) { out.totaal.meshes += 2; out.totaal.knopen += 3; }
+  out.totaal.meshes += 2 * rondvaarten.size; out.totaal.knopen += 3 * rondvaarten.size;
   return out;
 }
 

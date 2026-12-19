@@ -157,17 +157,17 @@ export function witteHaardGeometrie() {
     B.geo(new THREE.IcosahedronGeometry(0.5, 1), m(0, 1.28, 0, 0, 0, 0, 1.55 * lang, 0.95, 0.88), kleur);                       // romp
     B.geo(new THREE.IcosahedronGeometry(0.5, 1), m(-0.62 * lang, 1.36, 0, 0, 0, 0, 0.8, 0.95, 0.9), shade(kleur, 0.97));          // achterhand
     // hals: omlaag naar het gras, kop grazend
-    B.geo(tubeGeometry([ox + 0.62 * schaal * lang, Y + 1.45 * schaal, oz], [ox + 1.25 * schaal * lang, Y + 0.7 * schaal, oz], 0.19 * schaal, 0.13 * schaal, 6), null, kleur);
-    B.geo(new THREE.IcosahedronGeometry(0.5, 1), m(1.45 * lang, 0.42, 0, 0, 0, -0.6, 0.62, 0.3, 0.26), kleur);                   // kop
+    B.geo(tubeGeometry([ox + 0.62 * schaal * lang, Y + 1.45 * schaal, oz], [ox + 1.25 * schaal * lang, Y + 0.7 * schaal, oz], 0.27 * schaal, 0.15 * schaal, 7), null, kleur);
+    B.geo(new THREE.IcosahedronGeometry(0.5, 1), m(1.47 * lang, 0.4, 0, 0, 0, -0.62, 0.72, 0.38, 0.32), kleur);                   // kop
     B.geo(new THREE.ConeGeometry(0.05 * schaal, 0.14 * schaal, 4), m(1.28 * lang, 0.62, 0.07, 0, 0, 0), shade(kleur, 0.9));    // oor
     B.geo(new THREE.ConeGeometry(0.05 * schaal, 0.14 * schaal, 4), m(1.28 * lang, 0.62, -0.07, 0, 0, 0), shade(kleur, 0.9));
     B.geo(tubeGeometry([ox + 0.7 * schaal * lang, Y + 1.5 * schaal, oz], [ox + 1.15 * schaal * lang, Y + 0.85 * schaal, oz], 0.045 * schaal, 0.04 * schaal, 4), null, 0xcfc8b8); // manen
-    B.geo(tubeGeometry([ox - 0.88 * schaal * lang, Y + 1.35 * schaal, oz], [ox - 1.05 * schaal * lang, Y + 0.45 * schaal, oz + 0.05 * schaal], 0.07 * schaal, 0.03 * schaal, 5), null, 0xcfc8b8); // staart
+    B.geo(tubeGeometry([ox - 0.88 * schaal * lang, Y + 1.35 * schaal, oz], [ox - 1.05 * schaal * lang, Y + 0.45 * schaal, oz + 0.05 * schaal], 0.1 * schaal, 0.04 * schaal, 5), null, 0xcfc8b8); // staart
     const poot = veulen ? 1.05 : 0.9;
     for (const [px, pz, knik] of [[0.52 * lang, 0.2, 0.22], [0.52 * lang, -0.2, -0.05], [-0.62 * lang, 0.2, -0.1], [-0.62 * lang, -0.2, 0.15]]) {
       const top = [ox + px * schaal, Y + 1.0 * schaal, oz + pz * schaal], knie = [ox + (px + knik * 0.5) * schaal, Y + 0.5 * schaal * poot, oz + pz * schaal];
-      B.geo(tubeGeometry(top, knie, 0.09 * schaal, 0.06 * schaal, 5), null, kleur);
-      B.geo(tubeGeometry(knie, [ox + (px + knik) * schaal, Y + 0.05 * schaal, oz + pz * schaal], 0.055 * schaal, 0.045 * schaal, 5), null, kleur);
+      B.geo(tubeGeometry(top, knie, 0.12 * schaal, 0.075 * schaal, 6), null, kleur);
+      B.geo(tubeGeometry(knie, [ox + (px + knik) * schaal, Y + 0.05 * schaal, oz + pz * schaal], 0.07 * schaal, 0.055 * schaal, 5), null, kleur);
       B.box(ox + (px + knik) * schaal + 0.02, Y + 0.03 * schaal, oz + pz * schaal, 0.12 * schaal, 0.07 * schaal, 0.1 * schaal, 0x3d3a34);          // hoef
     }
   };
@@ -231,11 +231,9 @@ export function schipGeometrie(type, len, wid, rompKleur, zeilKleur, mastF = 1) 
   // romp als loft langs de lengteas (d = halve lengte langs x)
   const romp = loftGeometry(ringen.map((r) => ({ y: r.y, d: r.d, w: r.w, front: type === 1 ? 1.06 : 0.92 })), 10, Math.PI / 10);
   B.geo(romp, null, rompKleur);
-  B.geo(new THREE.CylinderGeometry(w * 0.98, w * 0.98, l * 1.85, 10, 1, true).rotateZ(Math.PI / 2).scale(1, 0.03, 1).translate(0, 0.62, 0), null, shade(rompKleur, 0.7)); // dekrand
   B.box(0, 0.62, 0, l * 1.86, 0.06, wid * 0.96, HOUT);                                         // dek
   B.box(0, 0.72, w * 0.95, l * 1.8, 0.14, 0.06, shade(rompKleur, 0.8));                          // verschansing links
   B.box(0, 0.72, -w * 0.95, l * 1.8, 0.14, 0.06, shade(rompKleur, 0.8));                         // verschansing rechts
-  B.box(0, -0.02, 0, l * 1.7, 0.06, wid * 1.01, 0xe6e1d6);                                       // lichte waterlijnband
   B.box(-l * 0.55, 1.1, 0, l * 0.5, 0.9, wid * 0.55, 0xe6e1d6);                                  // kajuit
   B.box(-l * 0.55, 1.58, 0, l * 0.56, 0.1, wid * 0.62, 0x5a4a38);                                // kajuitdak
   for (const z of [-1, 1]) B.box(-l * 0.55, 1.15, z * wid * 0.28, l * 0.34, 0.3, 0.02, 0x23322c); // raampjes
