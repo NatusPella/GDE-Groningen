@@ -78,6 +78,8 @@ export function buildNieuwDefs({ map, walk, drive, models = {} }) {
       tagRows: { snel: ['Medaille', 'Binnen 3:00: het Loket op tijd'] },
       tagAdjust: { snel: 40 },
       costRow: ['Leges werkbewijs', '-€150, contant betaald'],
+      // #1615 (audit-fun 20, besluit 19-12): de leges blijven, maar de missie zegt nu waar ze voor betalen: het werkbewijs opent de klussen en de brommer
+      nasleep: ['Honderdvijftig euro lichter, maar het werkbewijs is van jullie: nu mag je officieel klussen aannemen.', 'De brommer staat in de winkel voor je klaar.'],
       reward: 0,
       onFoot: true,
       aaa: true, // AAA akte 1: een voltooide stap klinkt
