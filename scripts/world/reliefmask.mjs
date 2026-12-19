@@ -51,15 +51,7 @@ export function maskSegments({ roads = [], rails = [], water = [], perrons = [],
 export function maskIndex(segs) {
   const cells = new Map();
   for (const s of segs) {
-    if (s.poly) {
-      for (let i = Math.floor(s.box[0] / BUCKET); i <= Math.floor(s.box[2] / BUCKET); i++) for (let j = Math.floor(s.box[1] / BUCKET); j <= Math.floor(s.box[3] / BUCKET); j++) {
-        const k = i * 100003 + j;
-        let l = cells.get(k);
-        if (!l) cells.set(k, (l = []));
-        l.push(s);
-      }
-      continue;
-    }
+    if (s.poly) continue; // (the water itself: a scanline per raster, wetCells)
     const r = s.hw + s.out;
     const i0 = Math.floor((Math.min(s.ax, s.bx) - r) / BUCKET), i1 = Math.floor((Math.max(s.ax, s.bx) + r) / BUCKET);
     const j0 = Math.floor((Math.min(s.ay, s.by) - r) / BUCKET), j1 = Math.floor((Math.max(s.ay, s.by) + r) / BUCKET);
@@ -73,10 +65,46 @@ export function maskIndex(segs) {
   return cells;
 }
 
-function inside(x, y, P) {
-  let c = false;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
-  return c;
+// Which cell centres of raster R lie in the water: a scanline per row over the edges of the polygons whose box meets the raster
+// (even-odd, like pointInPolygon), so a sea of 50 000 vertices costs its edges in reach, not its edges per cell.
+export function wetCells(R, polys) {
+  const wet = new Uint8Array(R.w * R.h);
+  const X0 = R.x0, Y0 = R.y0, X1 = R.x0 + R.w * R.cell, Y1 = R.y0 + R.h * R.cell;
+  const xs = [], tmp = new Uint8Array(R.w * R.h);
+  for (const p of polys) {
+    if (p.box[2] < X0 || p.box[0] > X1 || p.box[3] < Y0 || p.box[1] > Y1) continue;
+    const P = p.poly, E = [];
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const ya = P[j][1], yb = P[i][1];
+      if (Math.max(ya, yb) < Y0 || Math.min(ya, yb) > Y1 || ya === yb) continue;
+      E.push(P[j][0], ya, P[i][0], yb);
+    }
+    if (!E.length) {
+      // the raster lies wholly inside or outside: one even-odd test of its middle
+      const mx = (X0 + X1) / 2, my = (Y0 + Y1) / 2;
+      let c = false;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > my) !== (P[j][1] > my) && mx < ((P[j][0] - P[i][0]) * (my - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+      if (c) wet.fill(1);
+      continue;
+    }
+    tmp.fill(0);
+    for (let r = 0; r < R.h; r++) {
+      const y = Y0 + (r + 0.5) * R.cell;
+      xs.length = 0;
+      for (let e = 0; e < E.length; e += 4) {
+        const ax = E[e], ay = E[e + 1], bx = E[e + 2], by = E[e + 3];
+        if ((ay > y) !== (by > y)) xs.push(ax + ((y - ay) * (bx - ax)) / (by - ay));
+      }
+      if (xs.length < 2) continue;
+      xs.sort((a, b) => a - b);
+      for (let q = 0; q + 1 < xs.length; q += 2) {
+        const c0 = Math.max(0, Math.ceil((xs[q] - X0) / R.cell - 0.5)), c1 = Math.min(R.w - 1, Math.floor((xs[q + 1] - X0) / R.cell - 0.5));
+        for (let c = c0; c <= c1; c++) tmp[r * R.w + c] ^= 1;
+      }
+    }
+    for (let k = 0; k < tmp.length; k++) wet[k] |= tmp[k];
+  }
+  return wet;
 }
 
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -87,10 +115,6 @@ export function maskWeight(index, x, y) {
   if (!l) return 1;
   let w = 1;
   for (const s of l) {
-    if (s.poly) {
-      if (x >= s.box[0] && x <= s.box[2] && y >= s.box[1] && y <= s.box[3] && inside(x, y, s.poly)) return 0;
-      continue;
-    }
     const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy;
     const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / l2)) : 0;
     const d = Math.hypot(x - s.ax - dx * t, y - s.ay - dy * t) - s.hw;
@@ -104,15 +128,18 @@ export function maskWeight(index, x, y) {
 // Relief rasters (tile key -> encoded raster) with the mask applied: the same cells, a new Map. `stats` counts the cells that were lowered.
 export function maskReliefRasters(rasters, segs, stats = null) {
   const index = maskIndex(segs);
+  const polys = segs.filter((s) => s.poly);
   const out = new Map();
   let lowered = 0, cells = 0;
   for (const [k, raw] of rasters) {
     const R = decodeTerrainRaster(raw);
     const values = new Array(R.w * R.h);
+    const wet = polys.length ? wetCells(R, polys) : null;
     for (let j = 0; j < R.h; j++) for (let i = 0; i < R.w; i++) {
       const v = R.z[j * R.w + i];
       cells++;
       if (!Number.isFinite(v) || v === 0) { values[j * R.w + i] = v; continue; }
+      if (wet && wet[j * R.w + i]) { values[j * R.w + i] = 0; lowered++; continue; }
       const w = maskWeight(index, R.x0 + (i + 0.5) * R.cell, R.y0 + (j + 0.5) * R.cell);
       if (w < 1) lowered++;
       values[j * R.w + i] = v * w;
