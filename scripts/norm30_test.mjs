@@ -161,5 +161,19 @@ ok(/scripts\/perf\/norm30\.mjs/.test(gate), 'de perf-fase van de releasegate roe
 const { TIJDELIJKE_NORMEN } = await import('./perf/normrules.mjs');
 ok(Object.keys(TIJDELIJKE_NORMEN).length === 0, 'de tijdelijke norm 52 ms (#1184) is weg');
 
+// --- aparte uitkomst 'geen freeze' (ADR 0079 aanvulling) ---
+r = judgeRoute(twoMin(), ref, cfg.norm);
+ok(r.freeze && r.freeze.status === STATUS.GREEN, 'schone route: geen freeze');
+r = judgeRoute({ series: series(2700, { extra: { 1500: [120] } }) }, ref, cfg.norm);
+ok(r.freeze.status === STATUS.RED && r.freeze.reasons.some((q) => /120/.test(q)), 'een frame van 120 ms is een freeze', r.freeze);
+r = judgeRoute({ series: series(2700, { extra: { 1500: [60], 1501: [60], 1502: [60] } }) }, ref, cfg.norm);
+ok(r.freeze.status === STATUS.RED && r.freeze.reasons.some((q) => /achter elkaar/.test(q)), 'drie frames > 50 ms achter elkaar is een dip onder 20 fps', r.freeze);
+r = judgeRoute({ series: series(2700, { extra: { 1500: [60], 1700: [60], 1900: [45] } }) }, ref, cfg.norm);
+ok(r.freeze.status === STATUS.GREEN, 'losse frames van 60 ms (p99.9 onder 50) zijn geen freeze', r.freeze);
+r = judgeRoute({ series: series(2700, { extra: Object.fromEntries([...Array(6).keys()].map((i) => [300 + i * 300, [70]])) }) }, ref, cfg.norm);
+ok(r.freeze.status === STATUS.RED && r.freeze.reasons.some((q) => /p99\.9/.test(q)), 'zes losse frames van 70 ms: p99.9 boven 50', r.freeze);
+p = judgeProfile(routesOf(twoMin({}), twoMin(), { frames: 1, gpuAvg: 6, series: series(2700, { extra: { 1500: [150] } }) }), ref, cfg);
+ok(p.freeze.status === STATUS.RED && p.freeze.reasons.some((q) => /^a7:/.test(q)), 'profiel: freeze op a7 wordt gemeld', p.freeze);
+
 if (fails) { console.log(`${fails} fout(en)`); process.exit(1); }
 console.log('norm30_test: alles groen');

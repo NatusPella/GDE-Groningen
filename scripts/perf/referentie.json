@@ -60,7 +60,8 @@
     "laadvensterS": 15,
     "warmupS": 2,
     "minFrames": 300,
-    "bekendeBronnen": ["streaming", "gc", "shader"]
+    "bekendeBronnen": ["streaming", "gc", "shader"],
+    "geenFreeze": { "vastloperMs": 100, "p999Ms": 50, "dipMs": 50, "dipReeks": 3, "besluit": "Eigenaar 19-12: haalt het spel 30 fps niet, dan in elk geval geen freezes en geen dips onder 20 fps. Aparte pass/fail naast de 30-fps-norm, op ring, spoor, a7 en foot." }
   },
   "meting": {
     "routeDurMs": 45000,

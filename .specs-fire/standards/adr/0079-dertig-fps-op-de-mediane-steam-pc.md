@@ -107,3 +107,19 @@ tekent wat de snapshot bevat; de drukte op straat volgt de simulerende speler (z
   welke frames, met hun bron.
 - Een nieuwe meting heeft een stille machine nodig (ADR 0072); de perf-fase duurt langer (twee profielen van ca. 3 minuten plus de pop-in).
 - `scripts/perf/perfdoel.mjs` (ADR 0074) blijft als rapportgereedschap voor 60 fps, zonder poortfunctie.
+
+## Aanvulling 19-12 (eigenaar): geen freezes en geen dips onder 20 fps
+
+Is 30 fps niet haalbaar, dan in elk geval **geen freezes en geen dips onder 20 fps**. Een aparte uitkomst (pass/fail) naast de 30-fps-norm,
+op `ring`, `spoor`, `a7` en `foot`, voor gemeten én geëxtrapoleerde frames:
+
+| regel | grens |
+|---|---|
+| vastloper | geen enkel frame > 100 ms |
+| p99.9 van het frame-interval | < 50 ms |
+| dip onder 20 fps | geen reeks van 3 of meer frames achter elkaar > 50 ms |
+
+Code: `norm.geenFreeze` in `scripts/perf/referentie.json`, `freezeLimits` en `judgeFreeze` in `norm30_rules.mjs`; `norm30.mjs` zet de uitkomst
+als `freeze` in het rapport (en per profiel in de markdown). De exitcode van de 30-fps-norm blijft ongewijzigd; de gate leest `freeze` apart.
+De adaptieve regeling (`qualitygovernor.js`) heeft daarvoor noodtreden gekregen die alleen bij aanhoudend > 50 ms ingrijpen; kijkafstanden
+en detailring blijven buiten de regeling.

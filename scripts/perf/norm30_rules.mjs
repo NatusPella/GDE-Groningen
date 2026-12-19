@@ -113,7 +113,17 @@ export function normLimits(norm) {
     noiseMs: r1(norm.frameMs * norm.ruisFactor), // above this a slow frame needs a known cause
     freezeMs: norm.vastloperMs,
     hitchesPerMin: norm.hitchesPerMin,
+    ...freezeLimits(norm),
   };
+}
+
+/**
+ * The 'no freeze' outcome (owner decision 19-12, addendum to ADR 0079): if 30 fps is out of reach, then at least no freezes and no dips
+ * under 20 fps. Hard: no frame above freezeMs (100), p99.9 under p999Ms (50) and no run of dipRun or more consecutive frames above dipMs (50).
+ */
+export function freezeLimits(norm) {
+  const g = (norm && norm.geenFreeze) || {};
+  return { gfFreezeMs: g.vastloperMs ?? 100, gfP999Ms: g.p999Ms ?? 50, gfDipMs: g.dipMs ?? 50, gfDipRun: g.dipReeks ?? 3 };
 }
 
 /** One frame on the profile: never faster than measured, at least the (scaled) work and the scaled GPU time. */
@@ -147,11 +157,13 @@ function pct(sorted, p) {
 /** Statistics of a list of frame times against the limits. causes: { index: cause } (for the slow frames). */
 export function frameVerdictStats(ms, causes, limits, known) {
   const sorted = [...ms].sort((a, b) => a - b);
-  let slow = 0, explained = 0, unexplainedNoise = 0, freezes = 0;
+  let slow = 0, explained = 0, unexplainedNoise = 0, freezes = 0, over50 = 0, run = 0, maxRun = 0;
+  const dipMs = limits.gfDipMs ?? 50;
   const worst = [];
   for (let i = 0; i < ms.length; i++) {
     const v = ms[i];
     if (v > limits.freezeMs) freezes++;
+    if (v > dipMs) { over50++; run++; if (run > maxRun) maxRun = run; } else run = 0;
     if (v <= limits.slowMs) continue;
     slow++;
     const c = causes[i] || '';
@@ -161,7 +173,7 @@ export function frameVerdictStats(ms, causes, limits, known) {
     worst.push({ ms: r1(v), cause: c || null });
   }
   worst.sort((a, b) => b.ms - a.ms);
-  return { frames: ms.length, p50: pct(sorted, 0.5), p95: pct(sorted, 0.95), p99: pct(sorted, 0.99), max: sorted.length ? sorted[sorted.length - 1] : null, slow, explained, unexplainedNoise, freezes, worst: worst.slice(0, 8) };
+  return { frames: ms.length, p50: pct(sorted, 0.5), p95: pct(sorted, 0.95), p99: pct(sorted, 0.99), p999: pct(sorted, 0.999), over50, maxRun50: maxRun, max: sorted.length ? sorted[sorted.length - 1] : null, slow, explained, unexplainedNoise, freezes, worst: worst.slice(0, 8) };
 }
 
 /**
@@ -198,8 +210,21 @@ export function judgeRoute(route, factors, norm) {
     if (st.freezes) reasons.push(`${tag}: ${st.freezes} frame(s) > ${limits.freezeMs} ms (vastloper, max ${r1(st.max)} ms)`);
     if (st.unexplainedNoise) reasons.push(`${tag}: ${st.unexplainedNoise} frame(s) > ${limits.noiseMs} ms zonder bekende bron`);
   }
+  const freeze = judgeFreeze({ measured: m, extrapolated: x }, limits);
   const unknownGpu = gpuKnown === 0 && gpuFallback === null && factors.gpuFactor > 1;
-  return { status: reasons.length ? STATUS.RED : unknownGpu ? STATUS.INCOMPLETE : STATUS.GREEN, reasons: unknownGpu && !reasons.length ? ['GPU-deel niet te extrapoleren (geen GPU-tijd gemeten)'] : reasons, warnings, minutes: r2(minutes), frames: meas.length, measured: m, extrapolated: x };
+  return { status: reasons.length ? STATUS.RED : unknownGpu ? STATUS.INCOMPLETE : STATUS.GREEN, reasons: unknownGpu && !reasons.length ? ['GPU-deel niet te extrapoleren (geen GPU-tijd gemeten)'] : reasons, warnings, minutes: r2(minutes), frames: meas.length, measured: m, extrapolated: x, freeze };
+}
+
+/** The 'no freeze' outcome of one route (pass/fail, apart from the 30-fps norm). m/x: frameVerdictStats of measured and extrapolated frames. */
+export function judgeFreeze({ measured: m, extrapolated: x }, limits) {
+  const reasons = [];
+  for (const [tag, st] of [['gemeten', m], ['geëxtrapoleerd', x]]) {
+    if (!st) continue;
+    if (st.max > limits.gfFreezeMs) reasons.push(`${tag}: frame van ${r1(st.max)} ms (> ${limits.gfFreezeMs} ms, ${st.freezes} stuks)`);
+    if (st.p999 > limits.gfP999Ms) reasons.push(`${tag}: p99.9 ${r1(st.p999)} ms > ${limits.gfP999Ms} ms`);
+    if (st.maxRun50 >= limits.gfDipRun) reasons.push(`${tag}: ${st.maxRun50} frames achter elkaar > ${limits.gfDipMs} ms (dip onder 20 fps)`);
+  }
+  return { status: reasons.length ? STATUS.RED : STATUS.GREEN, reasons };
 }
 
 /**
@@ -225,11 +250,14 @@ export function judgeProfile(routes, factors, cfg) {
   for (const [n, r] of counting) if (r.status === STATUS.RED) reasons.push(...r.reasons.map((q) => `${n}: ${q}`));
   if (rateM !== null && rateM > limits.hitchesPerMin) reasons.push(`gemeten: ${slowM} trage frame(s) in ${r2(minutes)} min = ${r2(rateM)} per min > ${limits.hitchesPerMin}`);
   if (rateX !== null && rateX > limits.hitchesPerMin) reasons.push(`geëxtrapoleerd: ${slowX} trage frame(s) in ${r2(minutes)} min = ${r2(rateX)} per min > ${limits.hitchesPerMin}`);
+  const fz = Object.entries(rows).filter(([, r]) => r.freeze);
+  const freezeReasons = fz.flatMap(([n, r]) => r.freeze.reasons.map((q) => `${n}: ${q}`));
+  const freeze = { status: freezeReasons.length ? STATUS.RED : fz.length ? STATUS.GREEN : STATUS.INCOMPLETE, reasons: freezeReasons, routes: fz.map(([n]) => n) };
   const incomplete = missing.length > 0 || counting.some(([, r]) => r.status === STATUS.INCOMPLETE);
   const status = reasons.length ? STATUS.RED : incomplete ? STATUS.INCOMPLETE : STATUS.GREEN;
   if (missing.length) reasons.push(`route(s) niet gemeten: ${missing.join(', ')}`);
   for (const [n, r] of counting) if (r.status === STATUS.INCOMPLETE) reasons.push(`${n}: ${r.reasons.join('; ')}`);
-  return { profile: factors.profile, role: factors.role, factors, status, reasons, minutes: r2(minutes), slowMeasured: slowM, slowExtrapolated: slowX, ratePerMin: { measured: rateM === null ? null : r2(rateM), extrapolated: rateX === null ? null : r2(rateX) }, routes: rows };
+  return { profile: factors.profile, role: factors.role, factors, status, reasons, freeze, minutes: r2(minutes), slowMeasured: slowM, slowExtrapolated: slowX, ratePerMin: { measured: rateM === null ? null : r2(rateM), extrapolated: rateX === null ? null : r2(rateX) }, routes: rows };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -379,14 +407,18 @@ export function reportMarkdown(rep) {
   for (const q of rep.verdict.reasons) L.push(`- ${q}`);
   L.push('');
   for (const p of rep.profiles) {
+    if (p.freeze) L.push(`- Geen freeze (${p.profile}, aparte uitkomst naast de 30-fps-norm): **${p.freeze.status.toUpperCase()}**${p.freeze.reasons.length ? ': ' + p.freeze.reasons.join('; ') : ''}`);
+  }
+  L.push('');
+  for (const p of rep.profiles) {
     const fc = p.factors;
     L.push(`## Profiel ${p.profile} (${p.role === 'norm' ? 'norm, blokkerend' : 'alleen rapport'}): ${p.status}`, '');
     L.push(`CPU-throttle ${fc.throttle}x (verhouding ${fc.cpuRatio}), GPU-factor ${fc.gpuFactor} (verhouding ${fc.gpuRatioRaw}, afgerond ${fc.gpuRatio}, veiligheid ${fc.gpuSafety}); onzekerheid CPU +-${Math.round((fc.uncertainty.cpu || 0) * 100)}%, GPU +-${Math.round((fc.uncertainty.gpu || 0) * 100)}%.`);
     L.push(`Trage frames: gemeten ${p.slowMeasured}, geëxtrapoleerd ${p.slowExtrapolated} in ${f1(p.minutes)} min (${f1(p.ratePerMin.measured)} en ${f1(p.ratePerMin.extrapolated)} per min).`, '');
-    L.push('| route | status | frames | gemeten p50 / p99 / max | geëxtrapoleerd p50 / p99 / max | trage frames (gem. / extr.) | redenen |', '|---|---|---|---|---|---|---|');
+    L.push('| route | status | frames | gemeten p50 / p99 / p99.9 / max | geëxtrapoleerd p50 / p99 / p99.9 / max | frames > 50 / > 100 ms (gem.) | trage frames (gem. / extr.) | redenen |', '|---|---|---|---|---|---|---|---|');
     for (const [n, r] of Object.entries(p.routes)) {
       const m = r.measured || {}, x = r.extrapolated || {};
-      L.push(`| ${n}${r.informative ? ' (informatief)' : ''} | ${r.status} | ${r.frames ?? '-'} | ${f1(m.p50)} / ${f1(m.p99)} / ${f1(m.max)} | ${f1(x.p50)} / ${f1(x.p99)} / ${f1(x.max)} | ${m.slow ?? '-'} / ${x.slow ?? '-'} | ${[...(r.reasons || []), ...(r.warnings || [])].join('; ') || '-'} |`);
+      L.push(`| ${n}${r.informative ? ' (informatief)' : ''} | ${r.status} | ${r.frames ?? '-'} | ${f1(m.p50)} / ${f1(m.p99)} / ${f1(m.p999)} / ${f1(m.max)} | ${f1(x.p50)} / ${f1(x.p99)} / ${f1(x.p999)} / ${f1(x.max)} | ${m.over50 ?? '-'} / ${m.freezes ?? '-'} | ${m.slow ?? '-'} / ${x.slow ?? '-'} | ${[...(r.reasons || []), ...(r.warnings || [])].join('; ') || '-'} |`);
     }
     L.push('');
   }
