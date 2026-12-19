@@ -56,7 +56,7 @@ if (process.argv.includes('--write')) {
 
 // ---------------------------------------------------------------- 1. contrast per oppervlak
 
-for (const surface of ['papier', 'glas']) {
+for (const surface of ['papier']) {
   const tokens = scopeTokens(tokensCss, surface);
   for (const [fg, bg, norm] of ROLE_PAIRS) {
     const a = resolveToken(tokens, fg);
@@ -76,7 +76,7 @@ for (const [naam, waarde] of Object.entries(parseDsBlocks(tokensCss)[':root'] ||
   const rollen = ['--ds-bg', '--ds-bg-2', '--ds-tx', '--ds-tx-zacht', '--ds-rand', '--ds-focus', '--ds-kop-bg', '--ds-kop-tx', '--ds-primair', '--ds-primair-tx', '--ds-primair-rand',
     '--ds-probleem-vlak', '--ds-probleem-tx', '--ds-probleem', '--ds-selectie-vlak', '--ds-selectie', '--ds-selectie-tx', '--ds-succes-vlak', '--ds-succes-tx', '--ds-succes',
     '--ds-waarschuwing-vlak', '--ds-waarschuwing-tx', '--ds-waarschuwing', '--ds-toets-bg', '--ds-toets-tx', '--ds-tab-bg', '--ds-tab-tx', '--ds-tab-actief-bg', '--ds-tab-actief-tx'];
-  for (const surface of ['papier', 'glas']) {
+  for (const surface of ['papier']) {
     const tokens = scopeTokens(tokensCss, surface);
     for (const r of rollen) ok(resolveToken(tokens, r), `${surface}: rol ${r} ontbreekt of lost niet op`);
   }
@@ -94,7 +94,7 @@ for (const [naam, waarde] of Object.entries(parseDsBlocks(tokensCss)[':root'] ||
     ok(inDoc === verwacht, 'de contrasttabel in DESIGN_SYSTEM.md is gelijk aan de tokens (node scripts/ds_tokens_test.mjs --write)');
     // elke genoemde ratio haalt zijn norm
     for (const r of contrastRows(tokensCss)) ok(r.ratio !== null && r.ratio >= r.norm, `tabelrij ${r.surface} ${r.fg}/${r.bg}: ${r.ratio && r.ratio.toFixed(2)} haalt ${r.norm}`);
-    for (const surface of ['papier', 'glas']) {
+    for (const surface of ['papier']) {
       const rijen = contrastRows(tokensCss).filter((r) => r.surface === surface);
       ok(rijen.length >= 15, `${surface}: de tabel heeft minstens 15 paren (heeft ${rijen.length})`);
     }
@@ -114,10 +114,14 @@ for (const [naam, waarde] of Object.entries(parseDsBlocks(tokensCss)[':root'] ||
   const buitenland = new Set(['--menu-min', '--ds-streep-w']); // --menu-min komt van .gm (menu.css), met terugval in het token
   for (const v of gebruikt) ok(bekend.has(v) || buitenland.has(v), `ds-components.css gebruikt ${v}, dat nergens is gedefinieerd`);
   // elk palettoken wordt door een rol gebruikt (geen weesjes)
+  const jsDir = path.join(ROOT, 'game/js');
+  const bronnen = fs.readdirSync(jsDir).filter((f) => /\.(css|js)$/.test(f) && f !== 'ds-tokens.css').map((f) => fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
+  const directGebruikt = (naam) => bronnen.includes(`var(${naam}`);
   const rolTekst = tokensCss.slice(tokensCss.indexOf('/* ---- Rollen'));
   for (const naam of Object.keys(blocks[':root'] || {})) {
     if (!naam.startsWith('--ds-c-')) continue;
-    ok(new RegExp(`var\\(${naam}\\)`).test(rolTekst), `palettoken ${naam} wordt door geen rol gebruikt`);
+    // een rol, of een scherm dat het token rechtstreeks gebruikt (het donkere glas van pauze en HUD gaat pas weg met de ombouw)
+    ok(new RegExp(`var\\(${naam}\\)`).test(rolTekst) || directGebruikt(naam), `palettoken ${naam} wordt door geen rol of scherm gebruikt`);
   }
 }
 
@@ -148,7 +152,7 @@ const blokVan = (naam) => naam.split('__')[0].split('--')[0];
   const galerijKlassen = new Set();
   for (const m of galerij.matchAll(/class="([^"]+)"/g)) for (const k of m[1].split(/\s+/)) galerijKlassen.add(blokVan(k));
   for (const c of inCss) {
-    if (['ds-papier', 'ds-glas', 'ds-zeef', 'ds-rustig'].includes(c)) { ok(galerij.includes(c) || fs.readFileSync(path.join(ROOT, 'game/js/ds-galerij.js'), 'utf8').includes(c), `de galerij toont ${c}`); continue; }
+    if (['ds-zeef', 'ds-rustig'].includes(c)) { ok(galerij.includes(c) || fs.readFileSync(path.join(ROOT, 'game/js/ds-galerij.js'), 'utf8').includes(c), `de galerij toont ${c}`); continue; }
     ok(galerijKlassen.has(c), `de galerij toont .${c} niet`);
   }
   // alle typografierollen en de toestanden staan in de galerij
@@ -243,7 +247,7 @@ const blokVan = (naam) => naam.split('__')[0].split('--')[0];
 // ---------------------------------------------------------------- 4. besluit eigenaar 20-11: selectie is bordgroen, één gele knop per scherm
 
 {
-  for (const surface of ['papier', 'glas']) {
+  for (const surface of ['papier']) {
     const tokens = scopeTokens(tokensCss, surface);
     const hex = resolveToken(tokens, '--ds-selectie');
     const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(hex || '');

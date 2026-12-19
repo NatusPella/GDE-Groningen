@@ -1,6 +1,7 @@
 // Graphics presets, GPU detection, the first-run advice card and dynamic
 // resolution. A preset sets every graphics setting at once; the player can
 // still change each one in Instellingen > Beeld.
+import { icoon } from './icons.js';
 import { getSettings, setSetting } from './settings.js';
 import { DRAW_DISTANCE_LABELS } from './viewdist.js';
 import { KEYS } from './storagekeys.js';
@@ -58,7 +59,7 @@ export function describeChanges(name, st = getSettings()) {
 }
 
 // a small gear, for the advice card and the benchmark banner
-export const GEAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>';
+export const GEAR_SVG = icoon('tandwiel');
 
 export function applyPreset(name) {
   for (const [k, v] of Object.entries(GFX_PRESETS[name])) setSetting(k, v);

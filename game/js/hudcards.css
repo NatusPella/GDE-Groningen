@@ -27,7 +27,7 @@ body.hud-call-on #hud .hud-nowplaying, body.hud-call-on #hud .hud-vehname, body.
   padding: 9px 20px 11px 12px;
   color: var(--ds-c-creme);
   text-shadow: var(--hud-shadow);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ds-c-glas) 86%, transparent), color-mix(in srgb, var(--ds-c-glas-2) 50%, transparent) 78%, color-mix(in srgb, var(--ds-c-glas-2) 0%, transparent));
+  background: color-mix(in srgb, var(--ds-c-ink-inkt) 86%, transparent);
   border-left: 3px solid var(--hc);
   opacity: 0;
   --ds-mi-x: -8px; /* ds-motion.css (.ds-mi-in): de kaart schuift 8 px in vanaf de linkerrand en faadt in 200 ms uit */

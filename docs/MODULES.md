@@ -9,7 +9,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | aaien.js | 119 | Katten en honden aaien (#437): dichtbij een tamme kat of een hond aan de lijn krijg je een toetstip (E, Aaien). |
 | achievementgeluid.js | 40 | #840: het eigen geluid van een prestatie, als pure gegevens (geen audio-context, geen assets). |
 | achievementicons.js | 42 | Pictogrammen voor de prestaties (#191): per categorie een eenvoudig lijn- icoon, met een paar eigen voor losse prestaties. |
-| achievements.js | 1048 | Prestaties: declarative list, lifetime stats and the unlock toast. |
+| achievements.js | 1046 | Prestaties: declarative list, lifetime stats and the unlock toast. |
 | achievementsmilestones.js | 50 | Mijlpalen per categorie van de prestaties (S12, #1482): de helft en alles van een categorie geven een kledingstuk, voor Tammo en Anita allebei. |
 | achievementsui.js | 410 | Pause-menu view for achievements.js: the Prestaties section. |
 | achievementtracker.js | 545 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
@@ -544,7 +544,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | drift.js | 96 | Drift scoring with combos. |
 | driftzone.js | 319 | Drift zones: three big roundabouts where drifting counts. |
 | drunk.js | 170 | Tipsy after the kroegentocht: world.drunk (0..1) rises at each pub and wears off a couple of minutes later (a respawn sobers you up at once). |
-| ds-galerij.js | 98 | Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. |
+| ds-galerij.js | 75 | Ontwikkelpad voor het designsysteem (#980, #992): game/ds-galerij.html. |
 | dsbutton.js | 47 | Toets in de knop (DS3, 21-11): een knop met een toets of controllerknop toont die als keycap-glyph BINNEN de knop, nooit als losse hint ernaast. |
 | dsmicro.js | 151 | Microanimaties (DS3): de pure helpers achter game/js/ds-micro.css (DESIGN_SYSTEM.md, "Microanimaties (DS3)"). |
 | dsscroll.js | 113 | DS3 scrollaanwijzing: zet .ds-scroll en data-boven/data-onder op elk scrollgebied, zodat ds-scroll.css de rand laat vervagen waar nog inhoud is. |
@@ -668,7 +668,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | forsalemap.js | 94 | De kaartlaag "Te koop" (epic #1095, #1098; ontwerp docs/BEZIT-21-11.md 7): welke percelen er in beeld staan, met stand, prijsstap en vorm. |
 | fotodoel.js | 64 | #1678 en #1685 (vervolg van #1640 en #1626): wat een foto vertelt. |
 | fotomodus.js | 255 | Fotomodus (#199): de regels achter pauzeren, vrije camera, scherptediepte, tijd van de dag, weer, filters en de lokale galerij. |
-| fotomodusui.js | 541 | Fotomodus (#199), de laag boven fotomodus.js: pauze, HUD weg, vrije camera (world.cameraOverride), filter, tijd en weer, de foto als bestand op de eigen schi... |
+| fotomodusui.js | 542 | Fotomodus (#199), de laag boven fotomodus.js: pauze, HUD weg, vrije camera (world.cameraOverride), filter, tijd en weer, de foto als bestand op de eigen schi... |
 | fouttoast.js | 70 | De foutmelding van het beeld (showFrameError), als zeefdrukkaart. |
 | framebudget.js | 263 | Framebudget per deelsysteem (ADR 0075): een ms-budget per systeem, een goedkoop meetpunt, een telling van overschrijdingen en werk dat zichzelf over frames s... |
 | framecap.js | 62 | Zuinige modus (#96): begrenst het aantal beelden per seconde, zodat een telefoon of laptop op batterij minder warm wordt. |
@@ -719,7 +719,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gestureonce.js | 16 | Een gebaar speelt één keer (epic #1539, #1514: Tessa zwaait in de Berend-scène zolang de regel duurt). |
 | gevaarlijst.js | 95 | Gevaar telt voor iedereen (golf5-h5, audit npc-verkeer 3 tot 6). |
 | gewasmarkt.js | 63 | De markt van de boerderij (#492): per gewas een dagprijs die met de speldag meebeweegt, binnen twintig procent van de basisprijs. |
-| gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
+| gfxprofile.js | 658 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
 | glyphs.js | 245 | Keycaps follow the player's controls. |
@@ -1568,7 +1568,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | savescope.js | 76 | Voortgang per save (22-11): wat bij een speler hoort maar tot nu toe één gedeelde apparaat-sleutel had (prestaties, verkende kaart, gebieden, garage, loopban... |
 | savescopeactivate.js | 22 | Boot: de werksleutels van de voortgang gaan naar de save die opent (savescope.js). |
 | saveslots.js | 575 | Save slots (#208): several savegames, each with a name, a date and a play time. |
-| saveslotsui.js | 854 | The Opgeslagen spellen screen (#208, #34, #92): a calm grid of equal cards, each with a small screenshot, the name, the act, play time and when it was played. |
+| saveslotsui.js | 842 | The Opgeslagen spellen screen (#208, #34, #92): a calm grid of equal cards, each with a small screenshot, the name, the act, play time and when it was played. |
 | savestore.js | 200 | Bewaarde standen per spel (besluit eigenaar 11-12): naast de lopende save van een spel (saveslots.js, localStorage) houdt het spel - de laatste drie automati... |
 | savestoreidb.js | 75 | De opslag van savestore.js in IndexedDB (database KEYS.saveStore): twee tabellen, 'meta' (de lijst: naam, tijd, plaatje) en 'tekst' (de save zelf), en een ei... |
 | saveveilig.js | 50 | Een veld van de save lezen zonder dat één struikelende module de hele save blokkeert (22-11). |

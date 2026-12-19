@@ -1,8 +1,6 @@
 // Puur hulpmodule voor het designsysteem (game/js/ds-tokens.css, ds-components.css):
-// tokens uit de CSS lezen, var()-ketens oplossen per oppervlak (papier of glas) en het
+// tokens uit de CSS lezen, var()-ketens oplossen en het
 // WCAG-contrast rekenen. Geen fs, geen git, geen netwerk; de test en de lint voeden het met tekst.
-
-const SCOPES = { papier: ':root', glas: '.ds-glas' };
 
 /** Haalt de `--naam: waarde`-declaraties per selectorblok uit een CSS-tekst (zonder commentaar en @media). */
 export function parseDsBlocks(css) {
@@ -30,12 +28,9 @@ export function parseDsBlocks(css) {
   return blocks;
 }
 
-/** Oppervlak 'papier' (standaard, :root + .ds-papier) of 'glas' (:root met .ds-glas eroverheen). */
-export function scopeTokens(css, surface = 'papier') {
-  const blocks = parseDsBlocks(css);
-  const base = { ...(blocks[':root'] || {}) };
-  const over = surface === 'glas' ? blocks['.ds-glas'] : blocks['.ds-papier'];
-  return { ...base, ...(over || {}) };
+/** De tokens van het ene oppervlak (zeefdruk op papier): de :root-declaraties. De parameter blijft voor oude aanroepers en wordt genegeerd. */
+export function scopeTokens(css, _surface = 'papier') {
+  return { ...(parseDsBlocks(css)[':root'] || {}) };
 }
 
 /** Lost var(--x) en var(--x, fallback) op tot een eindwaarde; geeft null bij een lus of een ontbrekende token. */
@@ -87,7 +82,7 @@ export const ROLE_PAIRS = [
   // rand, pictogram en vulling (niet-tekst)
   ['--ds-rand', '--ds-bg', 3], ['--ds-selectie', '--ds-bg', 3], ['--ds-probleem', '--ds-bg', 3],
   ['--ds-succes', '--ds-bg', 3], ['--ds-waarschuwing', '--ds-bg', 3],
-  // geel is een vulling: op papier draagt de inktrand de knop (geel tegen papier is maar 1,4:1), op glas het geel zelf
+  // geel is een vulling: op papier draagt de inktrand de knop (geel tegen papier is maar 1,4:1)
   ['--ds-primair-rand', '--ds-bg', 3],
 ];
 
@@ -97,7 +92,7 @@ export const CONTRAST_END = '<!-- ds-contrast:end -->';
 /** Rijen van de contrasttabel, uit de tokens gerekend: [oppervlak, rolpaar, voorgrond, achtergrond, norm, ratio]. */
 export function contrastRows(css) {
   const rows = [];
-  for (const surface of ['papier', 'glas']) {
+  for (const surface of ['papier']) {
     const tokens = scopeTokens(css, surface);
     const seen = new Set();
     for (const [fg, bg, norm] of ROLE_PAIRS) {

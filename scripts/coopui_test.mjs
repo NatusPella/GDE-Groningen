@@ -48,7 +48,7 @@ t('overlaycomponent: één surface met aria-modal, tokens en één primaire knop
     { action: 'hervat', label: 'Opnieuw verbinden', primary: true },
     { action: 'stop', label: 'Niet wachten' },
   ] });
-  assert.match(html, /class="gm cp-overlay"/);
+  assert.match(html, /class="gm gm-zeef cp-overlay"/);
   assert.match(html, /role="dialog"/);
   assert.match(html, /aria-modal="true"/);
   assert.match(html, /aria-label="Weggevallen speler"/);

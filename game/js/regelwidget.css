@@ -83,7 +83,7 @@
 /* e. timingbalk: de raakzone is een brede, gearceerde band met een rand; de naald is een streep */
 .rw-timing .rw-spoor { position: relative; width: 160px; height: 16px; border-radius: 3px; background: color-mix(in srgb, var(--ds-c-creme) 16%, transparent); overflow: hidden; }
 .rw-timing .rw-zone { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--rw-ok) 0 3px, color-mix(in srgb, var(--ds-c-licht-groen) 45%, transparent) 3px 6px); box-shadow: inset 0 0 0 2px var(--rw-ok); }
-.rw-timing .rw-naald { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX(calc((var(--rw-p, 0) - 1) * 100%)); background: linear-gradient(90deg, transparent calc(100% - 4px), var(--rw-fg) 0); }
+.rw-timing .rw-naald { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX(calc((var(--rw-p, 0) - 1) * 100%)); background: linear-gradient(90deg, transparent calc(100% - 4px), var(--rw-fg) 0) /* ds3-effect: vignet of rand die uitfaadt */; }
 .rw-timing[data-stand="raak"] .rw-tekst { color: var(--rw-ok); }
 
 /* f. toets met een lus van de handeling */
