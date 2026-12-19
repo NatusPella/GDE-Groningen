@@ -96,6 +96,7 @@ import { treinGebruik, treinUit, treinTick, treinStop, treinVan, treinVanSlot, g
 import { may as treinMay } from './treincoop.js'; // de conducteur bedient de deuren en de waakzaamheid (#492)
 import { nieuweDeelStaat, bezorgVraag, bezorgHost, bezorgWeg, bezorgAllesWeg, bezorgIntrek, bezorgIntrekHost } from './coopbezit.js'; // eigen voertuigen meenemen en delen (#449)
 import { convoyEvent, convoyPlayerLeft, convoyReset, convoyTick } from './vrachtkonvooinet.js'; // het konvooi en de overdracht van een oplegger van de vrachtloopbaan (#1576): een gebeurtenis met k 'vk'; een oude client negeert hem
+import { farmEvent, farmTik, farmReset, farmLeave, openFarmSamen } from './farmsamennet.js'; // samen boeren: maatschap, een veld per vak, machines delen (k 'farm')
 import { wedEvent, wedTik, wedReset } from './wedstrijdnet.js'; // de oogstwedstrijd tegen elkaar (#1380): een gebeurtenis met k 'wed'
 import { handelEvent, handelLeave, handelReset, handelTik } from './loopbaanhandelnet.js'; // handel tussen spelers (#1380): een gebeurtenis met k 'handel', net als 'crew'
 import { crewEvent, crewLeave, crewReset, crewTik } from './loopbaansamennet.js'; // samen in een club of op een erf (#1380): een gebeurtenis met k 'crew'; een oude client negeert hem
@@ -432,6 +433,7 @@ export function startHost(world, info, opts = {}) {
       tuneLeft(world, slot); // zijn radiostem en keuze gaan mee; het voertuig houdt zijn zender
       if (slot >= 1 && world.coopNet) { const nn = world.coopNet; if (nn.meedoen) meedoenVergeet(nn.meedoen, slot); if (nn.phraseRelay) forgetSender(nn.phraseRelay, slot); if (nn.pingRelay) vergeetPings(nn.pingRelay, slot); } // de volgende gast op deze plek erft zijn Meedoen-antwoord niet (hij werd anders niet gevraagd)
       try { clubLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn open clubvoorstellen vervallen
+      try { farmLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims en leningen vervallen; wat hij verdiende boekt hij zelf
       try { bezitLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // zijn claims verdwijnen
       try { convoyPlayerLeft(world, slot); } catch (e) { devWarn('coopnet', e); } // hij rijdt niet meer mee in een konvooi; een aanbod van hem vervalt (#1576)
       try { handelLeave(world, slot); } catch (e) { devWarn('coopnet', e); } // een handel met wie wegvalt wordt teruggedraaid, niemand verliest geld of goederen (#1380)
@@ -524,6 +526,7 @@ export function startHost(world, info, opts = {}) {
   if (!world.coopAvond) world.coopAvond = nieuweAvond(Number(world.time) || 0); // de avond begint met de sessie en blijft bij een hostwissel (#1690)
   koppelOutfit(world); // wie later andere kleding aandoet, meldt het aan de rest
   figuurToepassen(world, { stil: true }); // G48: je lichaam is de figuur die je koos
+  try { openFarmSamen(world); } catch (e) { devWarn('coopnet', e); } // samen boeren: mijn lid-id en mijn maatschappen gaan naar de anderen
   try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } // de claimlaag staat er vanaf het begin, met de eigen percelen (review 22-11, B5)
   world.coopGroepen = world.coopNet.groepen; // de opdrachtstand per groep (#452), ook voor de tests en de kaart
   // Een groep kan ook buiten de missie bestaan: iedereen mag een activiteit starten en is dan de leider van die groep.
@@ -1457,6 +1460,7 @@ export function tickCoopNet(world, dt) {
   outfitLijstTik(world);
   convoyTick(world, dt); // een vraag om mee te rijden verloopt als nee, J of N antwoordt; de konvooiklok loopt op de plekken van de spelers (#1576)
   wedTik(world);
+  try { farmTik(world); } catch (e) { devWarn('coopnet', e); } // wat ik op een gedeeld veld verdiende en afgerekend is, boek ik zelf
   handelTik(world, dt); // een aanbod verloopt als nee, J of N antwoordt; onbevestigde betalingen worden herhaald (#1380)
   crewTik(world, dt); // een vraag "Meedoen in mijn club?" verloopt als nee, J of N antwoordt (#1380)
   if (n.role === 'host') { n.tZender = (n.tZender || 0) + dt; if (n.tZender >= 1) { n.tZender = 0; tuneBoardTick(world, n); } }
@@ -1530,7 +1534,7 @@ export function tickCoopNet(world, dt) {
     if (n.fixed && (s.status === 'ok' || s.status === 'lag')) {
       const sample = s.world();
       if (n.joined) { const hf = assistFactors(getSettings()).time; if (hf !== n.helptijdGemeld) { n.helptijdGemeld = hf; try { n.session.sendEvent({ k: 'helptijd', f: hf }); } catch (e) { devWarn('coopnet', e); } } } // P28: de host rekent de keuzetijd op mijn Meer tijd
-      if (sample && !n.joined) { n.joined = true; try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } zetEigenVoertuigenOpzij(world, n); if (n.fade) n.fade('in'); }
+      if (sample && !n.joined) { n.joined = true; try { openFarmSamen(world); } catch (e) { devWarn('coopnet', e); } try { openBezitNet(world); } catch (e) { devWarn('coopnet', e); } zetEigenVoertuigenOpzij(world, n); if (n.fade) n.fade('in'); }
       applyHostState(world, s.slot, sample, world.coopRoster, dt);
       const ik = sample && sample.players.find((q) => q.slot === s.slot);
       const zatAl = !!world.coopInVoertuig;
@@ -1662,6 +1666,7 @@ export function handleEvent(world, body, van = 0) {
   const n = world.coopNet;
   switch (body.k) {
     case 'vk': return convoyEvent(world, body, van); // konvooi en oplegger overdragen (vrachtkonvooinet.js): niemand is host-only, de host geeft alleen door met de echte afzender
+    case 'farm': return farmEvent(world, body, van); // maatschap, veld per vak en machines delen (farmsamennet.js); de host geeft het alleen door met de echte afzender
     case 'wed': return wedEvent(world, body, van); // oogstwedstrijd: start en standen van wie meedoet (wedstrijdnet.js); de host geeft het alleen door
     case 'handel': return handelEvent(world, body, van); // een aanbod, levering of betaling tussen twee spelers (loopbaanhandelnet.js)
     case 'crew': return crewEvent(world, body, van); // een club of erf met meer spelers: uitnodiging, antwoord, teambonus (loopbaansamennet.js)
@@ -2890,6 +2895,7 @@ export function stopCoopNet(world) {
   wisInbraak(world); // de open woningen van deze sessie vallen weg: een gast neemt ze niet mee naar zijn eigen spel (audit 13-12)
   convoyReset(world); // een konvooi bestaat alleen in een sessie; elke betaling is per sleutel geboekt, dus niets gaat verloren (#1576)
   wedReset(world);
+  farmReset(world);
   handelReset(world); // wat nog gereserveerd was komt terug bij de verkoper (#1380)
   crewReset(world); // een gezelschap bestaat alleen in een sessie; alles is per gebeurtenis geboekt, dus niemand verliest iets (#1380)
   try { clubStop(world); } catch (e) { devWarn('coopnet', e); }
