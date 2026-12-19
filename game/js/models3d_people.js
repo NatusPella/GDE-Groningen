@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 import { HABBO_PALETTE, SkinBuilder, loftGeometry, composeMatrix, vcMaterial, markShared, tubeGeometry } from './pixelart3d.js';
 import { hash2 } from './rng.js';
+import { migreerLeeftijd, legacyVan, leeftijdsVorm, kindMaatVanSeed } from './leeftijd.js'; // de vier categorieën (#1460)
 import { weaponLayers } from './models3d_weapons.js';
 import { footContact, turnLean, approachTo, wrapPi, fidgetAt, blinkAmount } from './gait.js';
 import { twoBoneIK, twoBoneFK, armIK, armFK, footPlant, wheelGrip, mouthShape, STEER_TURN } from './actorlife.js';
@@ -130,7 +131,9 @@ function resolveLook(shirt, skin, opts) {
   const character = opts.character || null;
   const cop = !character && (shirt === COP_BLUE || shirt === COP_CAR_BLUE);
   const female = opts.variant ? opts.variant === 'female' : (!cop && r(1) < 0.5);
-  const age = character || cop ? 'adult' : choose(r(15), [['young', 0.3], ['adult', 0.52], ['old', 0.18]]);
+  // leeftijd.js: kind, student, volwassen of bejaard (opts.ageCat of een oude waarde); age blijft de oude naam voor de vergelijkingen hieronder
+  const ageCat = character || cop ? 'volwassen' : opts.ageCat ? migreerLeeftijd(opts.ageCat) : migreerLeeftijd(choose(r(15), [['young', 0.3], ['adult', 0.52], ['old', 0.18]]));
+  const age = legacyVan(ageCat), kid = ageCat === 'kind';
   const build = character ? 'avg' : choose(r(14), [['slim', 0.3], ['avg', 0.5], ['heavy', 0.2]]);
   const rainy = !character && !cop && rainLevel > 0.35;
 
@@ -140,6 +143,7 @@ function resolveLook(shirt, skin, opts) {
   else if (female) top = choose(r(3), [['tee', 0.13], ['longsleeve', 0.1], ['sweater', 0.12], ['hoodie', 0.1], ['jacket', 0.18], ['coat', 0.23], ['dress', 0.14]]);
   else top = choose(r(3), [['tee', 0.17], ['longsleeve', 0.12], ['sweater', 0.14], ['hoodie', 0.16], ['jacket', 0.22], ['coat', 0.12], ['blazer', 0.07]]);
   if (age === 'old' && top === 'hoodie') top = 'coat';
+  if (kid) top = 'tee';   // een kind draagt een T-shirt en een korte broek (kindveilig.js)
 
   let bottom;
   if (cop) bottom = 'trousers';
@@ -147,6 +151,7 @@ function resolveLook(shirt, skin, opts) {
   else if (female) bottom = choose(r(6), [['jeans', 0.35], ['trousers', 0.27], ['skirt', 0.3], ['shorts', 0.08]]);
   else bottom = choose(r(6), [['jeans', 0.46], ['trousers', 0.44], ['shorts', 0.1]]);
   if (rainy && bottom === 'shorts') bottom = 'jeans';
+  if (kid) bottom = 'shorts';
 
   let hairStyle = opts.hairStyle;
   const hijab = !character && !cop && female && r(16) < 0.07;
@@ -158,6 +163,7 @@ function resolveLook(shirt, skin, opts) {
     else hairStyle = age === 'old' ? (t < 0.45 ? 'bald' : t < 0.8 ? 'short' : 'buzz') : choose(t, [['short', 0.42], ['buzz', 0.16], ['bald', 0.08], ['curly', 0.14], ['afro', 0.06], ['long', 0.06], ['bun', 0.04], ['ponytail', 0.04]]);
   }
 
+  if (kid && hairStyle === 'bald') hairStyle = 'short';
   const hatRoll = r(4);
   let hat = null;
   if (cop) hat = 'police';
@@ -169,7 +175,7 @@ function resolveLook(shirt, skin, opts) {
   const hoodUp = top === 'raincoat' || (rainy && top === 'hoodie' && r(21) < 0.6);
   if (hoodUp) hat = null;
 
-  const facial = female || cop || character ? 'none' : choose(r(17), age === 'old'
+  const facial = female || cop || character || kid ? 'none' : choose(r(17), age === 'old'
     ? [['none', 0.35], ['moustache', 0.3], ['beard', 0.25], ['stubble', 0.1]]
     : [['none', 0.46], ['stubble', 0.2], ['beard', 0.14], ['moustache', 0.08], ['goatee', 0.12]]);
 
@@ -180,7 +186,7 @@ function resolveLook(shirt, skin, opts) {
   const shoeType = cop ? 'boot' : choose(r(18), [['sneaker', 0.45], ['leather', 0.35], ['boot', 0.2]]);
   const heightBase = female ? 0.94 : 1;
   return {
-    seed, r, cop, female, age, build, top, bottom, hairStyle, hat, hoodUp, facial, character,
+    seed, r, cop, female, age, ageCat, ageT: kid ? (Number.isFinite(opts.ageT) ? opts.ageT : kindMaatVanSeed(seed)) : null, build, top, bottom, hairStyle, hat, hoodUp, facial, character,
     hair,
     hatColor: pick(HAT_COLORS, r(9)),
     pants,
@@ -198,7 +204,7 @@ function resolveLook(shirt, skin, opts) {
     raincoatColor: pick(RAINCOAT_COLORS, r(25)),
     hijabColor: pick(HIJAB_COLORS, r(26)),
     umbrella: rainy && !hoodUp && r(27) < 0.4 ? pick(UMBRELLA_COLORS, r(28)) : null,
-    heightScale: character ? (female ? 0.97 : 1.02) : heightBase * (age === 'old' ? 0.95 : 1) * (0.93 + r(13.5) * 0.14), // breder bereik: een lange en een kleine buurman vallen op
+    heightScale: character ? (female ? 0.97 : 1.02) : kid ? leeftijdsVorm(seed, 'kind', female, Number.isFinite(opts.ageT) ? opts.ageT : null).schaal : heightBase * (age === 'old' ? 0.95 : 1) * (0.93 + r(13.5) * 0.14), // breder bereik: een lange en een kleine buurman vallen op
     buildScale: character ? 1 : (build === 'slim' ? 0.93 : build === 'heavy' ? 1.08 : 1) * (0.96 + r(14.5) * 0.08),
     // gezichtsuitdrukking in rust (alleen vorm, geen extra bewegende delen): 0 neutraal, 1 vriendelijk, 2 nors
     mood: character || cop ? 0 : choose(r(43), age === 'old' ? [[0, 0.4], [1, 0.25], [2, 0.35]] : [[0, 0.5], [1, 0.35], [2, 0.15]]),
@@ -1360,7 +1366,7 @@ export function buildPersonMesh(shirt, skin, opts = {}) {
   ud.body = mesh;
   if (personProbe.layers) { ud.shZ = shZ; ud.build = L.build; } // meetspoor (scripts/lib/kleding_clipping.mjs)
   ud.stoop = L.age === 'old' ? 0.12 : 0;
-  ud.gait = L.age === 'old' ? 0.8 : L.female ? 1.05 : 1;
+  ud.gait = L.age === 'old' ? 0.8 : L.age === 'child' ? 1.2 : L.female ? 1.05 : 1;   // leeftijd.js: kinderen lopen en rennen sneller
   ud.female = L.female;
   ud.animOffset = hash2(L.seed, 9.1) * 100;
   for (const k of [0, 1]) {

@@ -10,6 +10,7 @@ import { getCamera } from './scene3d.js';
 import { propsInRadius } from './breakables.js';
 import { wallOnPath } from './wallpath.js';
 import { hoofdspeler } from './spelersregister.js';
+import { pedBeschermd } from './kindveilig.js'; // de richthulp kiest nooit een kind of tiener (#1460)
 import { hitMarkActive, hitMarkOpacity, hitMarkScale } from './combatfeel.js';
 import { reducedMotion } from './motion.js';
 
@@ -59,6 +60,7 @@ function candidates(world, yaw, cone, range) {
   const out = [];
   const consider = (t, kind) => {
     if (!alive(t, kind)) return;
+    if (kind === 'ped' && pedBeschermd(t)) return;
     const dx = t.x - p.x, dy = t.y - p.y;
     const d = Math.hypot(dx, dy);
     if (d < 0.4 || d > range) return;

@@ -58,8 +58,8 @@ t('gore per tier, uit, minderjarig, fiets', () => {
 });
 
 t('minderjarigen herkend', () => {
-  for (const p of [{ child: true }, { minor: true }, { age: 'child' }, { age: 'Kid' }, { look: { age: 'young' } }, { scale: 0.6 }]) assert.ok(H.isMinorPed(p), JSON.stringify(p));
-  for (const p of [{}, { age: 'old' }, { scale: 1 }, null]) assert.ok(!H.isMinorPed(p));
+  for (const p of [{ child: true }, { minor: true }, { age: 'child' }, { age: 'Kid' }, { look: { age: 'kind' } }, { ageCat: 'kind' }, { scale: 0.6 }]) assert.ok(H.isMinorPed(p), JSON.stringify(p));
+  for (const p of [{}, { age: 'old' }, { age: 'young' }, { ageCat: 'student' }, { scale: 1 }, null]) assert.ok(!H.isMinorPed(p));
 });
 
 t('lopen kleine pools: losse spullen en gore-wachtrij', () => {

@@ -9,6 +9,8 @@
 // shown outside PvP for made-up NPCs, behind the setting "Geweld en bloed tonen"; never for
 // minors, no lasting loss. With the setting off the same ragdoll and comic effects remain.
 
+import { isKindCat } from './leeftijd.js';
+
 export const HIT_MIN_SPEED = 4;     // m/s: slower than this a vehicle only pushes
 export const FLING_SPEED = 7;       // m/s: from here on a clear fling
 export const OVERRUN_SPEED = 12.5;  // m/s (45 km/h, gore3d GIB_SPEED): a fast hit
@@ -33,9 +35,8 @@ const finite = (v, d = 0) => (Number.isFinite(v) ? v : d);
 // holds no children today; this keeps it so when someone adds a model.
 export function isMinorPed(ped) {
   if (!ped) return false;
-  if (ped.child || ped.minor || ped.kid) return true;
-  const a = String(ped.age || (ped.look && ped.look.age) || '').toLowerCase();
-  if (a === 'child' || a === 'kid' || a === 'minor' || a === 'young' || a === 'toddler') return true;
+  if (ped.ageCat === 'kind' || ped.child || ped.minor || ped.kid) return true;
+  if (isKindCat(ped.age || (ped.look && ped.look.age) || '')) return true;   // 'child' | 'kind' | 'kid' | 'minor' | 'toddler' (leeftijd.js); 'young' is sinds #1460 een student
   return Number.isFinite(ped.scale) && ped.scale < 0.8;
 }
 

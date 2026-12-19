@@ -10,6 +10,7 @@ import { stapBusHalte, wisBusHalte } from './busstopai.js';
 import { trafficSignalsNear, trafficLightPhaseMove } from '../trafficlights.js';
 import { roadPriority, junctionArm } from '../junctions.js';
 import { sirenYield, zebraSpeedLimit } from '../trafficyield.js';
+import { kinderenNabij, kindRemSnelheid, KIND_VERKEER } from '../kindveilig.js'; // het verkeer remt ruim voor kinderen en tieners (#1460)
 import { hazardRoom } from '../signalcheck.js'; // golf4-g1 (B8): room behind a vehicle with its hazard lights on
 import { hornYield, hornAsideSpeed, drivenVehicles, HORN_ASIDE_HOLD, HORN_BACK_DELAY, HORN_BACK_LEN, HORN_BACK_COOLDOWN } from '../hornreact.js';
 import { classify, reaction, reactRoll, lineAudience } from '../trafficreact.js';
@@ -833,6 +834,18 @@ function walkerAheadLimit(v, path, world, decel) {
     // late: only reacts in the last ~0.3 s, then stands on the brakes
     if (attn === 'late' && stopS > Math.abs(v.speed) * 0.3) continue;
     vmax = Math.min(vmax, Math.sqrt(2 * (attn === 'late' ? v.model.brake * 0.8 : decel) * Math.max(0, stopS)));
+  }
+  // kinderen en tieners (kindveilig.js): ruimere marge opzij en verder vooruit, nooit afgeleid; de auto stopt ruim voor ze
+  const kids = kinderenNabij();
+  for (let k = 0; k < kids.length; k++) {
+    const w = kids[k];
+    if (w.state === 'dead' || w.inVehicle) continue;
+    const dx = w.x - v.x, dy = w.y - v.y;
+    const fwd = dx * fx + dy * fy;
+    if (fwd < v.halfLen - 0.5 || fwd > KIND_VERKEER.kijkVooruit || Math.abs(dy * fx - dx * fy) > KIND_VERKEER.zijmarge + 3) continue;
+    const pr = projectOnPathInto(path, w.x, w.y, _prA);
+    if (!pr || pr.lat > v.halfWid + KIND_VERKEER.zijmarge) continue;
+    vmax = Math.min(vmax, kindRemSnelheid(pr.s - v.halfLen - 2.5, decel));
   }
   return vmax;
 }
