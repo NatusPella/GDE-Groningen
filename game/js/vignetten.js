@@ -251,7 +251,7 @@ export const VIGNETTEN = {
   },
   // --- Oosterpoort ---
   poppodium_rij: {
-    nl: 'De rij voor het poppodium: stempels, jassen en ongeduld', plek: 'oosterpoort', uren: [19, 24], weer: 'elk', dagen: 'weekend', kans: 0.85, gewicht: 3,
+    nl: 'De rij voor het poppodium: stempels en jassen, veel ongeduld', plek: 'oosterpoort', uren: [19, 24], weer: 'elk', dagen: 'weekend', kans: 0.85, gewicht: 3,
     props: [P('paaltje', -0.8, 0, 0), P('paaltje', 3.4, 0, 0)],
     rollen: [A('wachtende', 0, 0.1, 0, 'phone', 'student'), A('wachtende', 0.9, 0, 0, 'talk', 'student'), A('wachtende', 1.8, 0.2, 0, 'gebaren', 'student'), A('wachtende', 2.7, 0, 0, 'drinken', 'student', 0.8), A('wachtende', 1.3, -1.0, 0.1, 'horloge', 'gewoon', 0.6)],
   },

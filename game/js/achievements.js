@@ -352,7 +352,7 @@ export const ACHIEVEMENTS = [
   { id: 'vis_plekken_5', cat: 'verkennen', title: 'Vijf viswateren', desc: 'Hengel op vijf verschillende wateren', set: 'visplekken', goal: 5 },
   { id: 'vis_plekken_15', cat: 'verkennen', title: 'Vaste bezoeker van het water', desc: 'Hengel op vijftien verschillende wateren', set: 'visplekken', goal: 15 },
   { id: 'kunst_25', cat: 'verkennen', title: 'Kunstkenner', desc: 'Ontdek vijfentwintig kunstwerken voor je Kunstroute', set: 'kunstwerken', goal: 25 },
-  { id: 'kunst_50', cat: 'verkennen', title: 'Kunstkenner: de halve honderd', desc: 'Ontdek vijftig kunstwerken voor je Kunstroute', set: 'kunstwerken', goal: 50 },
+  { id: 'kunst_50', cat: 'verkennen', title: 'Kunstkenner van de halve honderd', desc: 'Ontdek vijftig kunstwerken voor je Kunstroute', set: 'kunstwerken', goal: 50 },
   { id: 'kunst_100', cat: 'verkennen', title: 'Kunstkenner: alle honderd', desc: 'Ontdek alle honderd kunstwerken van de Kunstroute', set: 'kunstwerken', goal: 100 },
   { id: 'vis_100', cat: 'verkennen', title: 'Honderd vissen', desc: 'Vang honderd vissen', stat: 'visVangsten', goal: 100 },
   { id: 'vis_gracht', cat: 'verkennen', title: 'Grachtenvisser', desc: 'Vang alle soorten van de stadsgrachten' },

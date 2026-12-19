@@ -67,7 +67,7 @@ const MISSIONS = [
     mid: 'hogbrug', label: 'Wachten bij de brug', spot: at('musselkanaal'),
     intro: ['In Musselkanaal staat de rijdende winkel van Reinder Smeenge al twintig minuten voor een open ophaalbrug. Er komt geen boot, en de brugwachter doet de brug niet dicht. Achter de wagen staan drie fietsers en een trekker.', 'Doel: ga naar de brug, kies hoe je de brugwachter aanspreekt en geef op de maat het teken als de brug dicht mag.'],
     outro: 'De brug gaat dicht, de trekker rijdt eroverheen en de fietsers klappen. De brugwachter zwaait naar een roeiboot die net onder de brug vandaan komt.',
-    timeUp: 'de brug is uit zichzelf dichtgegaan en niemand weet waarom', costRow: ['Doorgelaten', 'Eén wagen, drie fietsers en een trekker'], reward: 130,
+    timeUp: 'de brug is uit zichzelf dichtgegaan en niemand weet waarom', costRow: ['Doorgelaten', 'Eén wagen met drie fietsers en een trekker'], reward: 130,
     tagRows: { 'brug-maat': ['De brug', 'Dicht op het teken, precies na de roeiboot'], 'brug-vroeg': ['De brug', 'Dicht op een teken dat iets te vroeg kwam, maar het paste'] },
     say: 'Musselkanaal, een ophaalbrug die open blijft en een brugwachter met een reden.',
     stages: [

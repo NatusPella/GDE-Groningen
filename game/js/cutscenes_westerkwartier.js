@@ -54,7 +54,7 @@ S['h7-pannenkoekenschip'] = {
   coverage: 'ots',
   fit: FIT,
   light: 'dag',
-  fx: [kaartje('Hielke Wijbenga, schipper en bakker', 0.8)],
+  fx: [kaartje('Hielke Wijbenga (schipper en bakker)', 0.8)],
   duo: DUO,
   cast: { hielke: { key: 'hielke', at: [2.6, 0.1], face: 180, anim: 'idle', gest: GEST, carry: 'pan' } },
   props: {

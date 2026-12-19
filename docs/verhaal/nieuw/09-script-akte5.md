@@ -466,7 +466,7 @@ JELLE: Wat ik kocht, geef ik terug. Maar ik blijf bakken. Dat is juridisch dicht
 MEM: Dat is mijn kleinzoon. {pause=0.6} [NIEUW]
 JELLE: Ja, mem. [NIEUW]
 
-## [M26.19] Ontzet, net als in 1672: het feest, de bus en de scooter – Stad, Grote Markt – te voet
+## [M26.19] Ontzet, net als in 1672: het feest met de bus en de scooter – Stad, Grote Markt – te voet
 (regie: later op de middag. De Grote Markt is één feest: vlaggen, een fanfare, kinderen met kartonnen kanonnen. Edzo heeft de bus aan de rand van de Markt gezet, de deuren open, en deelt bekertjes limonade uit. Geesje zit op haar scooter met haar breiwerk: een lange sjaal in blauw en wit.)
 EDZO: Ik heb de bus op de Markt gezet. Dat mag één keer per jaar, zegt de dienstregeling. [NIEUW]
 TESSA: Staat dat in de dienstregeling? [NIEUW]
@@ -478,7 +478,7 @@ GEESJE: Hij staat straks aan de kade. Daar waait het. {pause=0.6} [NIEUW]
 EDZO: Open of dicht, Tessa? [NIEUW]
 TESSA: Open. [NIEUW]
 
-## [M26.20] Ontzet, net als in 1672: het feest, de trekker en de duiven – Stad, Grote Markt – te voet
+## [M26.20] Ontzet, net als in 1672: het feest met de trekker en de duiven – Stad, Grote Markt – te voet
 (regie: bij de kraam. Tinus heeft de trekker naast de jurytafel gezet; op de bak zitten drie kinderen die er niet meer af willen. Bert staat met een lege duivenmand en kijkt omhoog. Boven de Martinitoren draaien zijn duiven een rondje.)
 TINUS: De trekker staat weer. De kinderen willen er niet meer af. [NIEUW]
 TAMMO: Dat ken ik. [NIEUW]

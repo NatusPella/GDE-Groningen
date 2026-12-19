@@ -5,7 +5,7 @@
 import { KEY_ACTIONS, physicalKey } from './controls.js';
 
 export const MUIS_ACTIES = [
-  ['schieten', 'Schieten, slaan en gebruiken', 'knop0'],
+  ['schieten', 'Schieten, slaan of gebruiken', 'knop0'],
   ['midden', 'Achterom kijken (houden)', 'knop1'],
   ['richten', 'Richten', 'knop2'],
 ];

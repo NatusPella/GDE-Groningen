@@ -11,7 +11,7 @@ export const MAX_VRAGEN_PER_SCHERM = 4;
 export const VRAGEN = Object.freeze({
   modus: { standaard: 'alleen', instelling: 'startKeuze', waar: 'Instellingen › Samen spelen' },
   moeilijkheid: { standaard: 'standaard', instelling: 'difficulty', waar: 'Instellingen › tabblad Spel' },
-  toegankelijkheid: { standaard: false, instelling: 'reduceMotion', waar: 'Instellingen › Toegankelijkheid', toelichting: 'Minder beweging, flitsen en tekstgrootte' },
+  toegankelijkheid: { standaard: false, instelling: 'reduceMotion', waar: 'Instellingen › Toegankelijkheid', toelichting: 'Minder beweging en flitsen, grotere tekst' },
   besturing: { standaard: 'auto', instelling: 'touchControls', waar: 'Instellingen › Besturing' },
   beeld: { standaard: 'hoog', instelling: 'quality', waar: 'Instellingen › Beeld' },
 });

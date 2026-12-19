@@ -101,7 +101,7 @@ export const ZIJ2_BRON = [
     mid: 'kanoinhaven', label: 'Een kano in de haven', plek: at('kanoinhaven'),
     intro: ['In de haven van Zoutkamp drijft een gehuurde kano zonder kanovaarder. Die zit op het terras en vraagt of iemand even wil kijken of de kano nog bestaat.', 'Doel: zoek de kano langs de kade, grijp hem bij het touw en breng hem terug naar de steiger.'],
     outro: 'De kano ligt weer aan de steiger. De kanovaarder bestelt een tweede kop koffie en vraagt of er ook een kano voor het terras bestaat.',
-    timeUp: 'de kano ligt nu ergens in het wad, in zijn eigen vakantie', costRow: ['Opgehaald', 'De kano, droog en vastgelegd'], reward: 120,
+    timeUp: 'de kano ligt nu ergens in het wad, in zijn eigen vakantie', costRow: ['Opgehaald', 'De kano staat droog en vast'], reward: 120,
     tagRows: { 'kano-vast': ['De kano', 'Vast met een knoop die iedereen respecteerde'], 'kano-los': ['De kano', 'Vast met een knoop die er niet mocht staan'] },
     say: 'Zoutkamp, de haven en een kano die denkt dat vakantie vrijheid is.',
     stages: [

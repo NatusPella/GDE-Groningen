@@ -1131,7 +1131,7 @@ const WIJK_LINES = {
   Schildersbuurt: ['Elke straat een schilder. Elke buur een mening.', 'De Schildersbuurt. Hier woont Berend. Hij heeft er vast al een brief over geschreven.', 'Smalle stoepen, lage huizen en een buurman die altijd net buiten staat.'],
   Korrewegwijk: ['Stoer, eerlijk en met de fiets tot aan de voordeur.', 'De Korrewegwijk. Studenten op zolder, oma beneden, en ze groeten elkaar.', 'Hier hangt de was buiten. Ook als het regent. Vooral als het regent.'],
   Oosterparkwijk: ['Het Oosterpark. Mijn oude stoep. Doe er voorzichtig mee.', 'Hier stond het oude stadion. Op zondag hoorde je het tot in de binnenstad.', 'Rode baksteen, smalle straatjes, en een hart van goud. Zeg dat maar niet hardop.'],
-  'Het Blauwe Dorp': ['Het Blauwe Dorp. Eerst een volksbuurtje, toen gesloopt, nu nieuw. De naam mocht blijven.', 'Nieuwe huizen, oude naam. En niks is hier blauw.'],
+  'Het blauwe dorp': ['Het blauwe dorp. Eerst een volksbuurtje, toen gesloopt, nu nieuw. De naam mocht blijven.', 'Nieuwe huizen, oude naam. En niks is hier blauw.'],
   'De Hoogte': ['De Hoogte. Volkswijk met een eigen park en een eigen mening.', 'Hier zeggen ze nog moi als je langsloopt. Zeg maar terug.'],
   Paddepoel: ['Winkelen, wonen en de ringweg om de hoek.', 'Paddepoel. Voor een Stadjer uit het Oosterpark is dit buitenland. Tammo woont er nu.', 'Flats, een winkelcentrum, en de wind krijg je er gratis bij.'],
   'Paddepoel-Noord': ['Paddepoel-Noord. Flats op een rij, en daarachter de universiteit op Zernike.', 'Hier fietst om half negen heel Stad langs. Naar Zernike, met tegenwind.'],

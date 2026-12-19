@@ -98,7 +98,7 @@ const ZIJ_GEBIED2_BRON = [
     mid: 'stlampionnen', label: 'Het straatfeest in het Blauwe Dorp', plek: at('stlampionnen'),
     intro: ['In het Blauwe Dorp is het straatfeest, en barbecuemeester Tonko Bijlsma weigert de barbecue aan te steken. De buren staan al een uur met een leeg bord.', 'Doel: ga naar de straat, kies hoe je de buren bezighoudt en hang op het goede moment de lampionnen aan, zodat niemand naar huis gaat.'],
     outro: 'Om tien over half tien fietst er iemand de straat in. Tonko steekt de barbecue aan, en de hele straat klapt voor een buurvrouw die niet weet waarom.',
-    timeUp: 'de buren zijn gaan zitten en spelen zelf een spelletje', costRow: ['Gevierd', 'Eén straat, een barbecue en veel geduld'], reward: 130,
+    timeUp: 'de buren zijn gaan zitten en spelen zelf een spelletje', costRow: ['Gevierd', 'Eén straat met een barbecue en veel geduld'], reward: 130,
     tagRows: { 'lampion-mooi': ['De lampionnen', 'Allemaal tegelijk aan, als een sterrenhemel'], 'lampion-scheef': ['De lampionnen', 'Een voor een aan, en één bleef uit'] },
     say: 'Het Blauwe Dorp, een straatfeest en een barbecue die nog moet wachten.',
     stages: [
@@ -131,7 +131,7 @@ const ZIJ_GEBIED2_BRON = [
     say: 'Aduard, een kruidentuin bij de abdijkerk en een stapel verwisselde bordjes.',
     stages: [
       { kind: 'goto', target: at('wkkloostertuin'), mode: 'foot', radius: 12, stop: 1, label: 'Ga naar de kruidentuin bij de abdijkerk van Aduard', say: 'Achter de kerk, door het lage hek. Siena zit op haar knieën bij de munt.' },
-      { ...keuze('Siena Kruizinga', 'Welk bordje hoort bij deze plant? Ruik eerst.', [['Munt', 'Je ruikt eraan en denkt aan tandpasta. Dat klopt.'], ['Citroenmelisse', 'Het ruikt naar citroen en naar zomer. Ook goed.'], ['Salie', 'Zacht en grijs. Siena knikt en zegt niets.']]), kicker: 'Het bordje', label: 'Kies welk bordje bij de plant hoort', say: 'Je neus weet meer dan het bordje.' },
+      { ...keuze('Siena Kruizinga', 'Welk bordje hoort bij deze plant? Ruik eerst.', [['Munt', 'Je ruikt eraan en denkt aan tandpasta. Dat klopt.'], ['Citroenmelisse', 'Het ruikt naar citroen en naar zomer. Ook goed.'], ['Salie', 'Zacht en grijs. Siena knikt en zegt niets.']]), kicker: 'Het bordje', label: 'Kies welk bordje bij de plant hoort', say: 'Je neus weet het beter dan het bordje.' },
       { kind: 'timing', kicker: 'Het plukken', help: 'knip als de tak stilhangt', goodAt: 2, tagGood: 'kruid-vers', tagLow: 'kruid-mix', label: 'Pluk een bosje voor de thee', say: 'Eén tak per keer, niet de hele plant.', rounds: rondes([['Een tak munt.', 'Netjes geknipt.', 'Je hebt ook een sprietje gras.'], ['De melisse buigt in de wind.', 'Precies boven het blad.', 'Iets te laag.'], ['Het laatste blad.', 'Het bosje is compleet.', 'Het bosje is compleet, met een slakje dat je terugzet.']]) },
     ],
   }),
@@ -190,7 +190,7 @@ const ZIJ_GEBIED2_BRON = [
   zij({
     mid: 'wkvlieger', label: 'Een vlieger op de heuvel van Kardinge', plek: at('wkvlieger'),
     intro: ['Op de heuvel bij Kardinge probeert Fenneke Stuut een vlieger op te laten zo groot als een deur. Het is zacht zomerweer en de vlieger wil vooral liggen.', 'Doel: ga naar de heuvel, kies de kant waarop je loopt en vier de lijn op het goede moment, zodat de vlieger opstijgt.'],
-    outro: 'De vlieger hangt boven de heuvel, niet hoog maar heel zeker. Fenneke kijkt niet naar de vlieger maar naar een flat aan de overkant.',
+    outro: 'De vlieger hangt boven de heuvel, heel zeker en niet hoog. Fenneke kijkt naar een flat aan de overkant.',
     timeUp: 'de vlieger ligt in het gras en Fenneke noemt het een rustdag', costRow: ['Opgelaten', 'Eén vlieger, laag maar trots'], reward: 120,
     tagRows: { 'vlieger-hoog': ['De vlieger', 'In één keer in de lucht'], 'vlieger-laag': ['De vlieger', 'In de lucht na twee buitelingen'] },
     say: 'Kardinge, een heuvel, weinig wind en een vlieger zo groot als een deur.',

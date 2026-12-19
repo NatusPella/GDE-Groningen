@@ -94,7 +94,7 @@ export function directDialogue({ lines, actors = [], wide = null } = {}) {
     const wantsReaction = ['promise', 'confession', 'punch'].includes(l.kind) || isPunch;
     if (wantsReaction && listener && i + 1 < lines.length) {
       const onset = Math.max(0.5, l.dur - REACTION_HOLD * 0.6);
-      const react = { ...placeTemplate('wachtOpReactie', { target: listener, angle: angleFor('wachtOpReactie', side(listener)) }, 0)[0], offscreen: 'reaction: the speaker is heard, the listener is seen' };
+      const react = { ...placeTemplate('wachtOpReactie', { target: listener, angle: angleFor('wachtOpReactie', side(listener)) }, 0)[0], offscreen: 'reactie: de spreker is te horen, de luisteraar is te zien' };
       plan.push({ t: at(i, onset), key: shiftTime(`L${i}`, r2(onset)), shot: react, tag: 'reaction', strong: true });
       reactionDue = at(i, onset) + REACTION_HOLD;
       stats.reactions++;

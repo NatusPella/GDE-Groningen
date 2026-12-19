@@ -38,7 +38,7 @@ export const ACTIVITY_TYPES = Object.freeze([
   { id: 'garage', label: 'Garage en tuning', fam: 'winkels', shape: 'achthoek', glyph: 'gereedschap', minTier: 3, belangrijk: false },
   { id: 'huis', label: 'Thuis en woningen', fam: 'thuis', shape: 'huis', glyph: 'thuis', minTier: 0, belangrijk: true },
   { id: 'dienst', label: 'Dienst (tank, zorg, politie, bank)', fam: 'diensten', shape: 'schild', glyph: 'ehbo', minTier: 3, belangrijk: false },
-  { id: 'reispunt', label: 'Station, halte en haven', fam: 'reizen', shape: 'capsule', glyph: 'trein', minTier: 1, belangrijk: true },
+  { id: 'reispunt', label: 'Station, halte of haven', fam: 'reizen', shape: 'capsule', glyph: 'trein', minTier: 1, belangrijk: true },
   { id: 'verzamel', label: 'Uitkijkpunt en vondst', fam: 'vermaak', shape: 'ster', glyph: 'verrekijker', minTier: 1, belangrijk: true },
   { id: 'speler', label: 'Jij en medespelers', fam: 'thuis', shape: 'pijl', glyph: 'speler', minTier: 0, belangrijk: true, altijd: true },
   { id: 'livebus', label: 'Live bus', fam: 'reizen', shape: 'capsule-klein', glyph: 'bus', minTier: 3, belangrijk: false },

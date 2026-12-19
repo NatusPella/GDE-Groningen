@@ -422,7 +422,7 @@ function roadSeries() {
     msi('MSI-open', 'Matrixbord: groene pijl omlaag (rijstrook open)', [['f', RVV.green, arrowPath(50, 24, 56, 9, 180, 2.2)]]),
     msi('MSI-einde', 'Matrixbord: einde snelheidsbeperking', endBars(RVV.ledw)),
     msi('MSI-leeg', 'Matrixbord: leeg (systeem uit of niets aan de hand)', []),
-    B({ id: 'DRIP', series: 'MSI', name: 'Dynamisch route-informatiepaneel (tekstbord)', shape: 'rect', w: 4000, h: 1600, bg: RVV.led, rim: '#2a2d30', rimW: 1, text: 'board', ink: '#ffcc33', g: [] }),
+    B({ id: 'DRIP', series: 'MSI', name: 'Route-informatiepaneel met wisselende tekst (tekstbord)', shape: 'rect', w: 4000, h: 1600, bg: RVV.led, rim: '#2a2d30', rimW: 1, text: 'board', ink: '#ffcc33', g: [] }),
   ];
 }
 
