@@ -4,10 +4,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as N from '../game/js/bezitnet.js';
+import * as CN from '../game/js/coopnet.js';
+import { maakSessie } from './lib/coopsessie.mjs';
 import * as L from '../game/js/bezitlive.js';
 import * as BL from '../game/js/boerderijlive.js';
 import { encodeIds } from '../game/js/bezitcoop.js';
 
+// Mutatiebewijs (#1298, 19-12): case 'bezit' uit coopnet.js of de bezitLeave-aanroep weg laat de echte-sessietest falen.
 let n = 0, fails = 0;
 const t = (name, fn) => { n++; try { fn(); } catch (e) { fails++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); } };
 const ID = (i) => 'p' + i.toString(16).padStart(12, '0');
@@ -112,9 +115,14 @@ t('berichten blijven klein: een sync van 150 ID\'s past ruim in MAX_JSON (2048)'
   const ids = Array.from({ length: N.SYNC_CHUNK }, (_, i) => ID(i + 1));
   assert.ok(JSON.stringify({ k: 'bezit', a: 'sync', from: 's1', name: 'Lotte', color: '#ffffff', ids: encodeIds(ids) }).length < 1500);
 });
-t('coopnet.js: de sleutel bezit is aangesloten en een vertrek ruimt claims op (broncontrole)', () => {
-  const src = fs.readFileSync(new URL('../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.ok(src.includes("case 'bezit': return bezitEvent(world, body, van);") && src.includes('bezitLeave(world, slot)'));
+t('coopnet.js over een echte host en gast: de sleutel bezit is aangesloten en een vertrek ruimt claims op', () => {
+  const s = maakSessie();
+  const hw = s.host, gw = s.gasten[0].wereld;
+  N.openBezitNet(hw); N.openBezitNet(gw); s.tik(60);
+  gw.bezitNet.net.announce({ id: ID(1), action: 'claim' }, 5); s.tik(60);
+  assert.deepEqual(claimsOf(hw).list().map((c) => c.id), [ID(1)], 'het bericht bezit bereikte de host (case bezit)');
+  CN.stopCoopNet(gw); s.tik(120);
+  assert.deepEqual(claimsOf(hw).listAll().map((c) => c.id), [], 'het vertrek van de gast ruimde zijn claims op (bezitLeave)');
 });
 
 // ---- de dagtik: per speler, niet dubbel bij een hostwissel, niet bij een gast ----
@@ -136,6 +144,7 @@ t('dagtik: dezelfde dag telt een keer, een stap terug (hostwissel) telt niet dub
   farm.uren = 24 * 9; const r2 = L.dayTick(w);
   assert.equal(r2.days, 3); assert.equal(days(), 9);
 });
+// Bewust nog bronscan (main.js is niet importeerbaar zonder de hele browseromgeving): de volgorde van het gastpad en de dagtik, en de koppeling van snack-work.
 t('dagtik: een gast draait hem niet (main.js: het gastpad komt eerder terug; broncontrole)', () => {
   const src = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
   const guest = src.indexOf("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal");
