@@ -130,7 +130,9 @@ zet een provincie-overweg met zijn bakens op het maaiveld (`groundHeightAt`, opn
     het na te rekenen.
 - **Fietsbrug naast de Marneweg** (gid 20001691, OSM 183610320): een bult van 0 -> 2,8 -> 0,47 -> 0 m over 23 m. De brug moet
   over een dienstweg eronder; de aanlopen zijn geen brug en krijgen in de provincie geen profiel, dus de hele helling zit in
-  het brugstuk. Oplossing in de oplosser (aanlopen van een fietsbrug meenemen), niet gedaan.
+  het brugstuk. Geprobeerd: de aanlopen (een fietspad van hoogstens 400 m dat alleen op het brugeinde aansluit) een vlak
+  profiel als vertrekpunt geven, zoals een brug; de oplosser liet ze vlak en de bult bleef (hij spreidt de helling van 6 %
+  voor een fietspad niet over de aanlopen). Teruggedraaid; de oplossing zit in `profile.mjs solve`, niet gedaan.
 - **Beweegbare bruggen** bestonden al (`movablebridges.js`, `bridge:movable` uit OSM: klap, draai, hef): waarschuwing, bomen,
   wachtend verkeer en bruglichten; een beweegbare brug ligt op straatniveau. Niets aan veranderd.
 - **Correcties per brug** (`game/bridge_fixes.json`) gaan nu op een id uit de plek (`positieid.js` met de soort `brug`, het
