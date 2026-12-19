@@ -103,6 +103,7 @@ export function farmEvent(w, body, van = 0) {
     case 'vf': return ontvangVeldStand(w, from, body);
     case 'vc': return ontvangClaim(w, from, body);
     case 'vk': return ontvangKlaar(w, from, body);
+    case 'vr': { const v = f.velden[body.key], wie = lidVanSlot(w, from); if (v && wie && Number.isInteger(body.i)) VW.laatVakLos(v, body.i, wie); return true; }
     case 'dm': MD.meldBezit(f.deling, lidVanSlot(w, from), (Array.isArray(body.u) ? body.u : []).filter((x) => typeof x === 'string').slice(0, 20)); return true;
     case 'dv': return ontvangVerzoek(w, from, body);
     case 'da': return ontvangAntwoord(w, from, body);
@@ -338,6 +339,30 @@ export function veldKlaar(w, key, vak, taak) {
   const r = VW.stapKlaar(v, vak, taak, f.persoon.lid, nu(w), speelUren(w));
   if (r.ok && r.nieuw) stuur(w, { a: 'vk', key, i: vak, t: taak, y: v.cyc, z: Number.isFinite(v.zaaiUren) ? v.zaaiUren : undefined });
   return r;
+}
+// Een vak loslaten dat je claimde maar niet afmaakte, zodat een ander het kan doen.
+export function veldLos(w, key, vak) {
+  const f = F(w), v = f && f.velden[key];
+  if (v && VW.laatVakLos(v, vak, f.persoon.lid)) stuur(w, { a: 'vr', key, i: vak });
+}
+// De eerstvolgende taak van de keten waar nu een vak voor vrij is op dit veld, of null (het gewas groeit of iedereen is bezig).
+export function volgendeTaakVoor(w, key) {
+  const f = F(w), v = f && f.velden[key];
+  if (!v) return null;
+  for (const taak of ['ploegen', 'zaaien', 'oogsten', 'laden', 'afleveren']) if (VW.volgendVak(v, taak, f.persoon.lid, nu(w), speelUren(w)) >= 0) return taak;
+  return null;
+}
+// Claim tot `aantal` vakken voor een taak (naast elkaar, zodat een werker een stuk van het veld heeft). Geeft de vakken.
+export function neemVakken(w, key, taak, aantal) {
+  const f = F(w), v = f && f.velden[key], uit = [];
+  if (!v) return uit;
+  let vorig = -1;
+  for (let k = 0; k < aantal; k++) {
+    const i = VW.volgendVak(v, taak, f.persoon.lid, nu(w), speelUren(w), vorig);
+    if (i < 0 || !veldClaim(w, key, i, taak).ok) break;
+    uit.push(i); vorig = i;
+  }
+  return uit;
 }
 // Elk frame: claims verlopen vanzelf; wat ik verdiend heb en afgerekend is, boek ik zelf; een gezamenlijke verkoop; de nieuwe cyclus.
 export function farmTik(w) {

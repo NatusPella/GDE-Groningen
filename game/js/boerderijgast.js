@@ -10,6 +10,9 @@ import { getBoerderij, neemTaak, rondAf, zetPerceel } from './boerderijlive.js';
 import * as B from './boerderij.js';
 import { createBoard, key, mgThema } from './minigamekit.js';
 import { wgsToWorld } from './rdnew.js';
+import { perceelDef } from './percelen.js';
+import { volgendeTaakVoor, neemVakken, veldKlaar, veldLos } from './farmsamennet.js';
+import { TAAK_NAAM } from './veldwerk.js';
 
 export const RONDEN = 4;         // vier werkgangen over de akker
 export const TREFFER = 0.16;     // zo dicht bij het midden van de baan telt de slag
@@ -20,7 +23,7 @@ const HOOGKERK = wgsToWorld(53.2336, 6.4977); // de vaste akker bij Hoogkerk (si
 
 const pct = (f) => `${Math.round(Math.max(0, Math.min(1, f)) * 100)}%`;
 const taakNaam = (taak) => (B.TAKEN[taak] && B.TAKEN[taak].naam) || taak;
-const TAAK_MARK = { ploegen: '⌁', zaaien: '✿', oogsten: '✂', eggen: '≡' }; // #626: vier taken, vier tekens
+const TAAK_MARK = { ploegen: '⌁', zaaien: '✿', oogsten: '✂', eggen: '≡', laden: '⇪', afleveren: '➜' }; // #626: vier taken, vier tekens
 
 let game = null;   // de lopende klus, of null
 let board = null;
@@ -61,6 +64,25 @@ const dichtbij = (w) => {
   const p = akkerPlek(w);
   return Math.hypot(hoofdspeler(w).x - p.x, hoofdspeler(w).y - p.y) <= REIK;
 };
+// Samen werken (Farming: maatschap en samen werken aan één veld, B13 definitief): elke speler, ook een gast, werkt vanaf zijn eigen scherm mee aan een veld van de
+// maatschap of van een ander. Elke geslaagde werkgang is een vak van het veld (veldwerk.js, farmsamennet.js): de claim voorkomt dubbel werk, het loon is van
+// de werker zelf en de oogst van de eigenaar of de maatschap. Er verandert niets aan je eigen akker (boerderijlive.js), dus er is geen dubbele oogst.
+export const VELD_REIK = 14;
+export function veldPlek(v) { const d = perceelDef(v.perceel); if (!d || !Number.isFinite(d.lat)) return null; const [x, y] = wgsToWorld(d.lat, d.lon); return { x, y }; }
+// Het dichtstbijzijnde gedeelde veld met werk voor mij, of null.
+export function samenVeldBij(w) {
+  const f = w && w.farmSamen, p = hoofdspeler(w);
+  if (!f || !p || w.coopInVoertuig) return null;
+  let beste = null;
+  for (const v of Object.values(f.velden)) {
+    const plek = veldPlek(v);
+    if (!plek) continue;
+    const d = Math.hypot(p.x - plek.x, p.y - plek.y);
+    if (d > VELD_REIK || (beste && d >= beste.d)) continue;
+    beste = { v, plek, d, taak: volgendeTaakVoor(w, v.key) };
+  }
+  return beste;
+}
 const geenKlus = (b) => (b.schuur.kg > 0 ? 'Je schuur is vol: laat de oogst afleveren' : B.wacht(b) ? `Het gewas groeit nog ${Math.ceil(B.wacht(b).uren)} uur` : 'Er is nu niets te doen');
 
 function toon() {
@@ -79,14 +101,32 @@ function einde(w, { stop = false } = {}) {
   if (!g) return;
   game = null;
   if (board) board.hide();
+  if (g.samen) {                                                           // samen werken: wat je niet afmaakte laat je los, de rest is al doorgegeven
+    for (const i of g.samen.vakken) veldLos(w, g.samen.key, i);
+    w.addMessage(stop ? 'Je stopt met het werk op het veld.' : `${TAAK_NAAM[g.samen.taak]}: ${g.samen.klaar} van ${g.samen.vakken.length} vakken gedaan. Je loon volgt zodra het veld is afgerekend.`, 5, { kind: 'tip', kicker: 'Samen werken', key: 'samen-klaar' });
+    return;
+  }
   if (stop) { w.addMessage('Je stopt met de bijbaan. Het materiaal is al betaald.', 3); return; }
   const uit = rondAf(w, g.taak, g.fractie, { vrij: true });
   const kg = uit && Number.isFinite(uit.kg) && uit.kg > 0 ? ` ${uit.kg} kg in de schuur.` : '';
   w.addMessage(`${taakNaam(g.taak)}: klaar (${pct(g.fractie)} netjes).${kg}`, 5, { kind: g.fractie >= 0.5 ? 'tip' : 'info', kicker: 'Boerenwerk', key: 'boeren-klaar' });
 }
 
+function startSamen(w, s) {
+  if (!s.taak) { w.addMessage('Op dit veld is nu niets voor jou te doen: het gewas groeit of de anderen zijn bezig.', 4); return true; }
+  const vakken = neemVakken(w, s.v.key, s.taak, 4);
+  if (!vakken.length) { w.addMessage('Een ander is al aan dit werk bezig.', 3); return true; }
+  game = { ...maakKlus(s.taak), samen: { key: s.v.key, taak: s.taak, vakken, klaar: 0 } };
+  if (!board && typeof document !== 'undefined') board = createBoard('boeren');
+  if (board) board.show();
+  toon();
+  return true;
+}
+
 function start(w) {
   if (game) return true;
+  const sv = samenVeldBij(w);
+  if (sv) return startSamen(w, sv);
   if (!dichtbij(w)) return false;
   const b = getBoerderij();
   if (!b.perceel) zetPerceel({ x: HOOGKERK[0], y: HOOGKERK[1], a: 0 }); // de eerste klus zet de akker vast, net als bij de bijbaan
@@ -122,13 +162,20 @@ export const BOEREN = {
     if (inp && inp.wasPressed(' ')) { druk = true; inp.consume(' '); }
     if (game.flashT > 0) { game.flashT = Math.max(0, game.flashT - dt); if (game.flashT === 0) { game.flash = null; game.bad = false; } }
     const ev = tikKlus(game, dt, druk);
+    if (ev && game.samen) {                                                // elke werkgang is een vak van het gedeelde veld
+      const i = game.samen.vakken[game.uitslag.length - 1];
+      if (i !== undefined) { if (ev.raak) { if (veldKlaar(w, game.samen.key, i, game.samen.taak).ok) game.samen.klaar++; } else veldLos(w, game.samen.key, i); }
+    }
     if (ev) { game.flash = ev.raak ? 'Mooi recht' : 'Naast de baan'; game.bad = !ev.raak; game.flashT = 0.7; }
     if (game && game.klaar) { einde(w); return; }
     toon();
   },
   tick: () => {},
   prompt: (w) => {
-    if (game || !dichtbij(w)) return null;
+    if (game) return null;
+    const sv = samenVeldBij(w);
+    if (sv) return { id: 'boeren', x: sv.plek.x, y: sv.plek.y, h: 1.0, key: 'E', label: 'Samen werken', sub: sv.taak ? `${TAAK_NAAM[sv.taak]} op ${(perceelDef(sv.v.perceel) || { naam: sv.v.perceel }).naam}` : 'Nu niets te doen', ring: false, dim: !sv.taak };
+    if (!dichtbij(w)) return null;
     const p = akkerPlek(w), taak = volgendeKlus();
     const sub = taak ? `${taakNaam(taak)} op je eigen akker` : geenKlus(getBoerderij());
     return { id: 'boeren', x: p.x, y: p.y, h: 1.0, key: 'E', label: 'Boerenwerk', sub, ring: false, dim: !taak };
