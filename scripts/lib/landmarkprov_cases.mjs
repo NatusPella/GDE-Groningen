@@ -37,7 +37,7 @@ add('borg:generiek', 'borg', named('Borg Ewsum'), 'borg zonder eigen ontwerp: gr
 // farms (the three typical Groninger types)
 for (const fs2 of ['kophalsromp', 'stolp', 'langhuis']) add(`farm:${fs2}`, 'farm', search({ k: 'farm', n: fs2 === 'stolp' ? 'Stolpboerderij Proef' : fs2 === 'langhuis' ? 'Langhuisboerderij Proef' : 'Kop-hals-romp Proef', x: 7000, y: 5000, o: rect(fs2 === 'stolp' ? 22 : 42, fs2 === 'stolp' ? 22 : 17), t: { building: 'farm' } }, (p) => p.fstyle === fs2), fs2);
 // new kits
-add('fort:bourtange', 'fort', { k: 'fort', n: 'Vesting Bourtange', x: 42416.8, y: 22773.3, t: {}, r: 135 }, 'bastions, grachten, poorten');
+add('fort:bolwerk', 'fort', { k: 'fort', n: 'Bolwerk Bourtange', x: 42574, y: 22729, a: -0.4, t: {} }, 'schutterstorentje en kruitmagazijn op een bolwerk');
 add('sluis:oever', 'sluis', { k: 'sluis', n: '', x: 8000, y: 5000, a: 0.3, kolk: 22, w: 8, t: {} }, 'sluiswachtershuis en kadeuitrusting');
 add('pub:dorpshuis', 'pub', { k: 'pub', n: 'Dorpshuis Proef', x: 8200, y: 5000, o: rect(16, 9), t: { building: 'yes' } }, 'dorpshuis met terras');
 for (const g of ['klinker', 'lang', 'toren']) add(`gemaal:${g}`, 'gemaal', search({ k: 'gemaal', n: 'Gemaal Proef', x: 8400, y: 5000, o: rect(9, 6), t: { building: 'industrial' } }, (p) => p.gtype === g), g);

@@ -107,7 +107,7 @@ for (const c of CASES) {
   ok(mem[0] <= MEM_MAX, `${c.id}: ${mem[0]} bytes op niveau 0`);
   // bounding box: voetafdruk (len x wid) met tolerantie; hoogte binnen 4..130 m; het silhouet ligt binnen de volle box
   const b0 = bbox(geos[0].geometry), b2 = bbox(geos[2].geometry);
-  const tol = { borg: 34, fort: 40, church: 16, mill: 22, farm: 14, sluis: 20, industry: 40, hall: 14 }[group] || 12;
+  const tol = { borg: 34, fort: 14, church: 16, mill: 22, farm: 14, sluis: 20, industry: 40, hall: 14 }[group] || 12;
   if (p.len && p.wid) {
     ok(b0.max.x - b0.min.x <= p.len + 2 * tol && b0.max.x - b0.min.x >= p.len * 0.5, `${c.id}: breedte ${(b0.max.x - b0.min.x).toFixed(1)} bij len ${p.len}`);
     ok(b0.max.z - b0.min.z <= p.wid + 2 * tol + (group === 'sluis' ? 14 : 0) && b0.max.z - b0.min.z >= p.wid * 0.5, `${c.id}: diepte ${(b0.max.z - b0.min.z).toFixed(1)} bij wid ${p.wid}`);
@@ -152,7 +152,7 @@ ok(census['industry:centrale'] === 1, 'census: de Eemshaven-centrale heeft het c
 // de extra items (fort, sluizen) en de tegelregels
 const locks = JSON.parse(fs.readFileSync(new URL('../game/sluizen.json', import.meta.url))).sluizen;
 const extra = P.provExtraItems(data.items, locks);
-ok(extra.filter((i) => i.k === 'fort').length === 1, 'extra: precies een fort (Bourtange)');
+ok(extra.filter((i) => i.k === 'fort').length === 3, 'extra: drie bolwerken van Bourtange');
 ok(extra.filter((i) => i.k === 'sluis').length >= 20, `extra: ${extra.filter((i) => i.k === 'sluis').length} sluisgebouwen`);
 for (const it of extra) { const p = K.landmarkParams(it); ok(!!p && Number.isFinite(p.x), `extra ${it.k}: geen parameters`); }
 const tile = (type, name, w = 12, h = 8) => K.kitItemFromBuilding({ type, name, pts: [[0, 0], [w, 0], [w, h], [0, h]], hm: 6 });

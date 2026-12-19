@@ -2564,6 +2564,8 @@
  "nietCoopRelevant": [
   {"glob":"wasm/*","reden":"0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."},
   {"glob": "sim/*", "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."},
+  {"glob": "gebouwdetail", "reden": "0.77 v077-x: het gebouwdetailpakket (goten, kozijnen, stoepen, balkons) is statische, deterministische geometrie die elke speler uit de gebouwrij en een vaste hash zelf opbouwt; er gaat niets over het net, een gast ziet hetzelfde pand en er is geen hostrol (docs/LANDMARKS-PROVINCIE.md)."},
+  {"glob": "landmarkprov", "reden": "0.77 v077-x: de provincielandmarks (kerktypen, molens, borgen, fort, sluisgebouwen) zijn statische geometrie uit de OSM-kits en een hash van de plek; elke speler bouwt ze lokaal, er is geen toestand, geen beloning en geen hostrol (docs/LANDMARKS-PROVINCIE.md)."},
   {"glob": "simkernelbridge", "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."},
   {
    "glob": "homeplanlive",

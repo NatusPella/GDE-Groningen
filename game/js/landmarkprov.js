@@ -7,9 +7,9 @@ import { hash2 as hash } from './rng.js';
 // FULL / MASS / SKY, budgets 16000 / 4000 / 900 triangles); this file adds, per type:
 //   churches   four types (romaans, gotisch, klokkenstoel, saalkerk) picked per OSM church on footprint and build year
 //   mills      four designs (stellingmolen, grondzeiler, wipmolen, windmotor): railings, ladders, tail poles, thatch bands, frames
-//   borgen     the moat, a bridge, dormers, chimneys and a design of its own for Menkemaborg, Fraeylemaborg, Nienoord, Verhildersum
+//   borgen     quoins, cornices, shutters, dormers, chimneys and a design of its own for Menkemaborg, Fraeylemaborg, Nienoord, Verhildersum
 //   farms      kop-hals-romp, stolp and langhuis: roof furniture, shutters, barn boards, hay doors, chimneys
-//   new kits   fort (Bourtange: bastions, moat, gates), sluis (lock house, gates, bollards), pub (dorpshuis, kroeg),
+//   new kits   fort (Bourtange: the sentry tower and powder magazine on a bastion; the walls are the world's), sluis (lock house, gates, bollards), pub (dorpshuis, kroeg),
 //              gemaal (three brick pumping houses), sporthal (rink and pool hall), opvang (a seal rescue centre)
 //   industry   styles: centrale (the Eemshaven power station silhouette, no company name), visafslag, scheepslift
 //   stations   two types: streekstation (a small brick station with a canopy) and halte (a platform shelter)
@@ -21,7 +21,7 @@ import { hash2 as hash } from './rng.js';
 const G_BODY = 0, G_GLOW = 1, G_GLASS = 2;
 export const LOD_FULL = 0, LOD_MASS = 1, LOD_SKY = 2;
 // per kit and level: a triangle budget for what this file adds (the kit budgets of landmark_kits_test.mjs stay the outer bound)
-export const PROV_BUDGET = { church: [5200, 900, 160], mill: [3200, 700, 120], borg: [5200, 1200, 150], farm: [2600, 400, 60], fort: [5000, 3000, 900],
+export const PROV_BUDGET = { church: [5200, 900, 160], mill: [3200, 700, 120], borg: [5200, 1200, 150], farm: [2600, 400, 60], fort: [1400, 300, 60],
   sluis: [2200, 500, 90], pub: [1500, 300, 60], gemaal: [1400, 300, 60], sporthal: [2600, 700, 140], opvang: [2000, 500, 90], industry: [4200, 1100, 200], hall: [1800, 500, 90] };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -135,7 +135,7 @@ export function provParams(item, p, h) {
   else if (p.kit === 'mill') {
     p.mstyle = millStyle(p, item.n);
     if (p.mstyle === 'wipmolen') { p.type = 'wip'; p.height = 9 + h * 2; }
-  } else if (p.kit === 'borg') { p.bstyle = borgStyle(item.n); p.moat = true; }
+  } else if (p.kit === 'borg') { p.bstyle = borgStyle(item.n); }
   else if (p.kit === 'farm') p.fstyle = FARM_STYLES.includes(p.type) ? p.type : 'kophalsromp';
   else if (p.kit === 'industry') p.istyle = industryStyle(item);
   else if (p.kit === 'hall' && item.k === 'station') p.stype = (p.len || 20) < 15 || (p.wid || 8) < 6 ? 'halte' : 'streekstation';
@@ -158,7 +158,7 @@ export function provKitParams(item, box, h) {
   const len = (a, b, v) => clamp(v, a, b);
   const base = { prov: true };
   switch (item.k) {
-    case 'fort': return { ...base, kit: 'fort', len: 270, wid: 270, radius: item.r || 135, bastions: 5, gates: 3, seed: h };
+    case 'fort': return { ...base, kit: 'fort', len: 14, wid: 12 };
     case 'sluis': return { ...base, kit: 'sluis', len: 16, wid: 9, kolk: item.kolk || 20, w: item.w || 8, sea: !!item.sea };
     case 'pub': return { ...base, kit: 'pub', len: len(9, 30, box ? box.len : 14), wid: len(6, 16, box ? box.wid : 9), wall: h < 0.6 ? 'mop' : 'yellow', roof: h < 0.5 ? 'tile' : 'slate' };
     case 'gemaal': return { ...base, kit: 'gemaal', len: len(5, 18, box ? box.len : 9), wid: len(4, 12, box ? box.wid : 6), gtype: GEMAAL_TYPES[Math.floor(h * 2.999)] };
@@ -281,6 +281,26 @@ function churchDetail(B, p, lod) {
       B.box(x, eave * 0.55, s * (hw + 0.1), 1.05, eave * 0.52, 0.05, LEAD, G_GLASS);
     }
   }
+  // common to every type: a stepped, arched south portal with a lit lamp, two downspouts, ridge tiles, graves on the churchyard
+  const doorX = nx0 + span0 * 0.55;
+  B.box(doorX, 1.45, hw + 0.12, 1.5, 2.9, 0.22, shade(wall, 0.6));
+  B.box(doorX, 1.4, hw + 0.2, 1.1, 2.5, 0.08, 0x2f4a3a);
+  B.geo(new THREE.CircleGeometry(0.55, 8, 0, Math.PI), composeMatrix(doorX, 2.65, hw + 0.25), 0x2f4a3a);
+  B.box(doorX, 3.45, hw + 0.2, 1.9, 0.18, 0.36, STONE);
+  for (let k = 0; k < 3; k++) B.box(doorX, 0.08 + k * 0.14, hw + 0.45 + (2 - k) * 0.22, 1.9 - k * 0.1, 0.16, 0.5, 0x8a8478);
+  B.box(doorX + 1.1, 2.9, hw + 0.2, 0.18, 0.18, 0.18, 0xf2ead4, G_GLOW);
+  for (const s2 of [-1, 1]) for (const px of [nx0 + 0.9, nx1 - 0.9]) cyl(B, 0.07, 0.07, eave - 0.3, 5, px, (eave - 0.3) / 2 + 0.15, s2 * (hw + 0.3), 0x4a4e52);
+  for (let i2 = 0; i2 < Math.floor(span0 / 1.2); i2++) B.box(nx0 + 0.6 + i2 * 1.2, ridge + 0.07, 0, 0.9, 0.14, 0.34, shade(0x8f3f2c, 0.85));
+  if (p.wierde) {
+    const gr = Math.max(p.len, p.wid) * 0.62 + 3;
+    for (let i2 = 0; i2 < 18; i2++) {
+      const a = (i2 / 18) * Math.PI * 2 + hash(p.seed || 0.3, i2) * 0.3, r = gr * (0.82 + hash(i2, p.seed || 0.3) * 0.12);
+      const gx = Math.cos(a) * r * 1.2, gz = Math.sin(a) * r * 0.9;
+      if (Math.abs(gx) < f.L / 2 + 1.5 && Math.abs(gz) < hw + 1.5) continue;
+      B.box(gx, 0.45, gz, 0.5, 0.9, 0.14, 0x8a8a84, G_BODY, 0, a, 0);
+      B.box(gx, 0.95, gz, 0.52, 0.12, 0.16, 0x8a8a84, G_BODY, 0, a, 0);
+    }
+  }
 }
 // a free-standing timber bell tower (klokkenstoel) a few metres beyond the west gable: four posts with braces, a louvred belfry, a pyramid roof
 function klokkenstoel(B, p, f, lod) {
@@ -387,23 +407,12 @@ function sailLattice(S, p, rungs, off) {
 }
 
 // --- borgen ------------------------------------------------------------------------------------------------------------------
-// The moat ring, bridge, dormers, chimneys and quoins on a borg, plus a design per named borg. The kit's house is box L x W
+// Quoins, cornices, shutters, dormers and chimneys on a borg, plus a design per named borg. The kit's house is box L x W
 // (x along the long axis, z across), eaves at floors * 3.6 + 0.8, a gable roof of rh = min(7, W * 0.55) on top.
 function borgDetail(B, p, lod) {
   const L = p.len, W = p.wid, eave = p.floors * 3.6 + 0.8, rh = Math.min(7, W * 0.55), st = p.bstyle || 'generiek';
   const wall = BRICKS[p.brick] || BRICKS.red, trim = p.brick === 'white' ? CREAM : 0xc8c0ae;
-  // the moat: a closed ring of water 5 m wide, a stone edge, and a bridge to the front door (+z)
-  if (p.moat) {
-    const m = 5.5, ox = L / 2 + 3.2 + m, oz = W / 2 + 3.2 + m, ix = L / 2 + 3.2, iz = W / 2 + 3.2;
-    B.box(0, 0.06, (oz + iz) / 2, 2 * ox, 0.12, m, WATER); B.box(0, 0.06, -(oz + iz) / 2, 2 * ox, 0.12, m, WATER);
-    B.box((ox + ix) / 2, 0.06, 0, m, 0.12, 2 * iz, WATER); B.box(-(ox + ix) / 2, 0.06, 0, m, 0.12, 2 * iz, WATER);
-    if (lod === LOD_FULL) {
-      for (const s of [-1, 1]) { B.box(0, 0.14, s * (iz - 0.1), 2 * ix, 0.28, 0.5, WATER_EDGE); B.box(s * (ix - 0.1), 0.14, 0, 0.5, 0.28, 2 * iz, WATER_EDGE); }
-      // the bridge: deck, two parapets with a stone cap, two pylons
-      B.box(0, 0.32, W / 2 + 3.2 + m / 2 + 1.0, 3.2, 0.36, m + 3, 0x8a8478);
-      for (const s of [-1, 1]) { B.box(s * 1.55, 0.95, W / 2 + 3.2 + m / 2 + 1.0, 0.3, 0.95, m + 3, 0x8a8478); B.box(s * 1.55, 1.5, W / 2 + 3.2 + m / 2 + 1.0, 0.45, 0.14, m + 3.1, 0xb4a890); cyl(B, 0.35, 0.4, 1.7, 6, s * 1.55, 0.85, W / 2 + 3.2 + m + 2.4, 0x8a8478); cone(B, 0.4, 0.5, 6, s * 1.55, 1.95, W / 2 + 3.2 + m + 2.4, 0x6e6a60, G_BODY, false); }
-    } else B.box(0, 0.32, W / 2 + 3.2 + m / 2 + 1.0, 3.2, 0.36, m + 3, 0x8a8478);
-  }
+  // (no moat here: the moats of the borgen are water in the tiles, a second water box would only cover them)
   if (lod !== LOD_FULL) {
     if (st === 'fraeylema' || st === 'menkema') for (const sx of [-1, 1]) cyl(B, 1.7, 1.9, eave + 2, 8, sx * (L / 2 - 0.4), (eave + 2) / 2, -W / 2 + 0.2, wall);
     return;
@@ -422,6 +431,13 @@ function borgDetail(B, p, lod) {
       if (st !== 'nienoord') for (const sx of [-1, 1]) B.box(x + sx * 0.85, y, s * (W / 2 + 0.1), 0.42, 1.7, 0.05, st === 'menkema' ? 0x6b2a24 : 0x2f4a3a);
     }
   }
+  // stone surrounds with a keystone over each ground-floor window, a stepped front stoop with a balustrade, two lamp posts at the door
+  for (let i = 0; i < n; i++) for (const s2 of [-1, 1]) {
+    const x = -L / 2 + (L * (i + 0.5)) / n;
+    B.box(x, 0.65, s2 * (W / 2 + 0.1), 1.5, 0.14, 0.2, STONE); B.box(x, 2.75, s2 * (W / 2 + 0.1), 1.6, 0.2, 0.2, STONE); B.box(x, 2.95, s2 * (W / 2 + 0.12), 0.3, 0.3, 0.2, STONE);
+  }
+  for (let k = 0; k < 4; k++) B.box(0, 0.1 + k * 0.17, W / 2 + 0.6 + (3 - k) * 0.3, 3.0 + (3 - k) * 0.3, 0.2, 0.7, 0x8a8478);
+  for (const s2 of [-1, 1]) { B.box(s2 * 1.7, 0.6, W / 2 + 1.1, 0.25, 1.2, 1.6, 0x8a8478); cyl(B, 0.06, 0.08, 3.4, 6, s2 * 2.6, 1.7, W / 2 + 2.4, 0x2a2d30); B.box(s2 * 2.6, 3.5, W / 2 + 2.4, 0.35, 0.3, 0.35, 0xf2ead4, G_GLOW); }
   for (const k of [-0.32, 0.32]) { B.box(k * L, eave + rh + 0.4, 0, 1.3, 2.2, 1.3, shade(wall, 0.9)); B.box(k * L, eave + rh + 1.6, 0, 1.6, 0.25, 1.6, STONE); for (const d of [-0.3, 0.3]) cyl(B, 0.14, 0.14, 0.5, 6, k * L + d, eave + rh + 1.95, 0, 0x8a4a33); }
   // dormers on the long roof sides: a box, a small gable, a window
   for (const sz of [-1, 1]) for (let i = 0; i < Math.max(2, Math.floor(L / 8)); i++) {
@@ -566,72 +582,37 @@ function stationDetail(B, p, lod) {
 // ============================================================================================================================
 // NEW KITS
 // ============================================================================================================================
-// Bourtange: a star fort of five bastions linked by curtains, a moat ring, gates (gaps with earth bridges), trees on the ramparts,
-// a guardhouse at each gate. Local frame: centre at the origin, radius p.radius to the bastion tips.
+// Bourtange: the buildings of a bastion. The ramparts, the moat, the gates and the cannons are the world's own (heritagearea.js, rampart
+// synth, monumentdecor.js); a kit stands on each bastion anchor and adds a wooden sentry tower (schutterstorentje), a powder magazine with
+// a loose roof (it must not take the house with it), a palisade piece and a flag mast. Local frame: the bastion's tip points along +x.
 function fort(B, p, lod) {
-  const R = p.radius, n = p.bastions, gates = p.gates;
-  const tip = (i) => [Math.cos((i / n) * Math.PI * 2) * R, Math.sin((i / n) * Math.PI * 2) * R];
-  const inner = R * 0.82;
-  const nodes = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2, [tx, tz] = tip(i);
-    const half = Math.PI / n * 0.45;
-    nodes.push({ i, a, tx, tz, flank: [[Math.cos(a - half) * inner, Math.sin(a - half) * inner], [Math.cos(a + half) * inner, Math.sin(a + half) * inner]] });
-  }
-  const wallH = 3.4, thick = 8;
-  const gateAt = (x, z) => gates > 0 && Array.from({ length: gates }, (_, k) => k).some((k) => { const a = ((k + 0.5) / gates) * Math.PI * 2 + 0.3; return Math.hypot(x - Math.cos(a) * inner * 0.98, z - Math.sin(a) * inner * 0.98) < 9; });
-  void gateAt;
-  // sky: the outline only
-  if (lod === LOD_SKY) {
-    for (const nd of nodes) { const nx = nodes[(nd.i + 1) % n]; span(B, nd.tx, nd.tz, nx.tx, nx.tz, 0, 2.6, 6, GRASS); }
-    return;
-  }
-  const seg = lod === LOD_FULL ? 1 : 2; // MASS: fewer, longer pieces
-  for (const nd of nodes) {
-    const nx = nodes[(nd.i + 1) % n];
-    // the bastion: an arrowhead of two faces and two flanks, a prism with a stone foot and a path on the top
-    const [f0, f1] = nd.flank;
-    span(B, f0[0], f0[1], nd.tx, nd.tz, 0, wallH, thick, GRASS); span(B, nd.tx, nd.tz, f1[0], f1[1], 0, wallH, thick, GRASS);
-    cyl(B, thick * 0.55, thick * 0.65, wallH, 6, nd.tx, wallH / 2, nd.tz, GRASS);
-    // the curtain to the next bastion, in k pieces so the moat can pass round the gates
-    const [g0, g1] = [nd.flank[1], nx.flank[0]];
-    const pieces = Math.max(2, Math.round(Math.hypot(g1[0] - g0[0], g1[1] - g0[1]) / (14 * seg)));
-    for (let k = 0; k < pieces; k++) {
-      const u0 = k / pieces, u1 = (k + 1) / pieces;
-      const x0 = g0[0] + (g1[0] - g0[0]) * u0, z0 = g0[1] + (g1[1] - g0[1]) * u0, x1 = g0[0] + (g1[0] - g0[0]) * u1, z1 = g0[1] + (g1[1] - g0[1]) * u1;
-      const gate = n === 5 && gates > 0 && (nd.i % 2 === 0) && k === Math.floor(pieces / 2) && nd.i / 2 < gates;
-      if (gate) continue;
-      span(B, x0, z0, x1, z1, 0, wallH - 0.4, thick * 0.8, GRASS);
-    }
-    // the moat: a band outside the bastion faces, water slabs with a stone edge (kept off the gates)
-    const out = (x, z, d) => { const l = Math.hypot(x, z) || 1; return [x + (x / l) * d, z + (z / l) * d]; };
-    const [m0x, m0z] = out(f0[0], f0[1], thick * 0.9), [mtx, mtz] = out(nd.tx, nd.tz, thick * 1.2), [m1x, m1z] = out(f1[0], f1[1], thick * 0.9);
-    span(B, m0x, m0z, mtx, mtz, 0, 0.12, 9, WATER); span(B, mtx, mtz, m1x, m1z, 0, 0.12, 9, WATER);
-    const [c0x, c0z] = out(g0[0], g0[1], thick * 0.9), [c1x, c1z] = out(g1[0], g1[1], thick * 0.9);
-    if (!(n === 5 && gates > 0 && nd.i % 2 === 0 && nd.i / 2 < gates)) span(B, c0x, c0z, c1x, c1z, 0, 0.12, 9, WATER);
-    else {
-      // a gate: the moat is split by an earth bridge and two small guardhouses with hipped roofs stand beside the passage
-      const mx = (c0x + c1x) / 2, mz = (c0z + c1z) / 2, dx = c1x - c0x, dz = c1z - c0z, Lc = Math.hypot(dx, dz), ux = dx / Lc, uz = dz / Lc;
-      span(B, c0x, c0z, mx - ux * 8, mz - uz * 8, 0, 0.12, 9, WATER); span(B, mx + ux * 8, mz + uz * 8, c1x, c1z, 0, 0.12, 9, WATER);
-      span(B, mx - ux * 8, mz - uz * 8, mx + ux * 8, mz + uz * 8, 0, 0.2, 9, 0x8a7a5a);
-      if (lod === LOD_FULL) for (const s of [-1, 1]) {
-        const gx = mx + ux * s * 10 - uz * 6, gz = mz + uz * s * 10 + ux * 6;
-        B.box(gx, 1.6, gz, 5, 3.2, 4, 0xa5523a, G_BODY, 0, -Math.atan2(uz, ux), 0);
-        cone(B, 4.3, 2.2, 4, gx, 4.3, gz, SLATE, G_BODY, true, Math.PI / 4 - Math.atan2(uz, ux));
-      }
-    }
-    if (lod === LOD_FULL) {
-      // trees and a powder magazine on the bastion
-      ring(2, nd.tx * 0.9, nd.tz * 0.9, 3.2, (x, z) => { cyl(B, 0.25, 0.35, 3.6, 6, x, wallH + 1.8, z, 0x4a3a2a); B.geo(new THREE.IcosahedronGeometry(2.3, 0), composeMatrix(x, wallH + 5.4, z), 0x3f6a32); });
-      B.box(nd.tx * 0.72, wallH + 1.1, nd.tz * 0.72, 4, 2.2, 3, 0xa5523a, G_BODY, 0, -nd.a, 0);
-      cone(B, 3.0, 1.6, 4, nd.tx * 0.72, wallH + 3.0, nd.tz * 0.72, SLATE, G_BODY, true, Math.PI / 4 - nd.a);
-    }
-  }
-  if (lod === LOD_FULL) {
-    // the parade ground path round the centre and a flag mast
-    cyl(B, R * 0.34, R * 0.34, 0.08, 20, 0, 0.1, 0, 0xb8a888, G_BODY, true);
-    B.box(0, 6, 0, 0.18, 12, 0.18, 0x6e6a60); B.box(1.0, 11, 0, 2, 1.2, 0.04, 0xd8d0c0);
-  }
+  const brick = 0xa5523a, WOODB = 0x5a4632;
+  // the powder magazine: a low brick box, the roof lifted a hand above the walls on corner blocks (the loose roof)
+  B.box(-3.0, 1.5, 2.6, 5.2, 3.0, 4.0, brick);
+  if (lod === LOD_SKY) { B.box(3.2, 3.0, -2.4, 2.4, 6.0, 2.4, WOODB); return; }
+  B.box(-3.0, 3.35, 2.6, 5.8, 0.18, 4.6, SLATE);
+  gable(B, -5.6, -0.4, 2.3, 3.5, 5.2, SLATE, brick, 0.3);
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(-3.0 + dx * 2.5, 3.1, 2.6 + dz * 1.9, 0.4, 0.35, 0.4, 0x8a8478);
+  // the sentry tower: four posts, a boarded cabin with a lit slit, a pyramid roof with a finial, a ladder
+  const tx = 3.2, tz = -2.4, ph = 3.4;
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cyl(B, 0.12, 0.16, ph, 6, tx + dx * 0.9, ph / 2, tz + dz * 0.9, WOODB);
+  B.box(tx, ph + 0.08, tz, 2.4, 0.16, 2.4, WOOD_LIGHT);
+  B.box(tx, ph + 1.0, tz, 2.0, 1.7, 2.0, WOODB);
+  cone(B, 1.9, 1.5, 4, tx, ph + 2.55, tz, SLATE, G_BODY, false, Math.PI / 4);
+  if (lod !== LOD_FULL) return;
+  B.box(tx + 1.02, ph + 1.1, tz, 0.05, 0.5, 0.2, 0xf2d6a0, G_GLOW);
+  B.box(tx, ph + 1.1, tz + 1.02, 0.7, 0.5, 0.05, DARK, G_GLASS);
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(tx + dx * 0.9, 1.6, tz + dz * 0.9, 0.1, 0.1, 1.9, WOOD, G_BODY, 0, Math.atan2(dz, dx), 0);
+  B.box(tx - 1.2, 1.7, tz + 1.0, 0.25, 3.5, 0.06, WOOD_LIGHT, G_BODY, 0.2, 0, 0);
+  for (let i = 0; i < 8; i++) B.box(tx - 1.2 - i * 0.015, 0.25 + i * 0.42, tz + 1.0 + i * 0.07, 0.7, 0.06, 0.06, WOOD_LIGHT);
+  B.box(tx, ph + 3.7, tz, 0.08, 0.7, 0.08, 0xc9a227);
+  // a palisade piece along the bastion's face and a flag mast with a plain flag
+  for (let i = 0; i < 10; i++) cyl(B, 0.07, 0.09, 1.7, 5, 6.2, 0.85, -4.5 + i * 0.9, WOOD);
+  B.box(6.2, 1.6, 0, 0.08, 0.1, 9.2, WOOD_LIGHT);
+  cyl(B, 0.05, 0.07, 7.5, 5, -0.2, 3.75, -3.4, 0x6e6a60); B.box(0.6, 7.0, -3.4, 1.6, 0.9, 0.03, 0xd8d0c0);
+  // two cannon balls stacks and a gun carriage barrel on the bastion (the world's cannons stand on the rampart, these are the crew's)
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 3 - r; q++) B.geo(new THREE.IcosahedronGeometry(0.2, 0), composeMatrix(-1.4 + q * 0.4 + r * 0.2, 0.2 + r * 0.32, -2.0), 0x3a3c3e);
+  for (const z of [-1, 1]) cyl(B, 0.28, 0.28, 0.55, 8, 1.2, 0.3, -1.5 + z * 0.5, WOODB);
 }
 
 // Lock buildings: the keeper's house with a hipped roof, a canopy, a lit window, bollards along the quay, a lamp post and a ladder.
@@ -736,11 +717,16 @@ function opvang(B, p, lod) {
 // items: game/landmarkkits.json items; locks: rows of game/sluizen.json ({ x, y, a, l, w, zee }). Returns kit items to add to the list.
 export function provExtraItems(items, locks = []) {
   const out = [];
-  const bk = (items || []).find((i) => /Kerk van Bourtange/i.test(i.n || ''));
-  if (bk) out.push({ k: 'fort', n: 'Vesting Bourtange', x: bk.x, y: bk.y, t: {}, r: 135 });
+  // Bourtange: the three bastion anchors of M30 (monumentdecor.js ANKERS.bolwerken), the tip pointing away from the market square
+  if ((items || []).some((i) => /Kerk van Bourtange/i.test(i.n || ''))) {
+    const [cx, cy] = BOURTANGE_PLEIN;
+    for (const [x, y] of BOURTANGE_BOLWERKEN) out.push({ k: 'fort', n: 'Bolwerk Bourtange', x, y, a: Math.atan2(y - cy, x - cx), t: {} });
+  }
   for (const l of locks || []) {
     if (!(l.l >= 12) || !Number.isFinite(l.x)) continue;
     out.push({ k: 'sluis', n: '', x: l.x, y: l.y, a: l.a || 0, kolk: l.l, w: Math.max(5, l.w || 8), sea: !!l.zee, t: {} });
   }
   return out;
 }
+export const BOURTANGE_PLEIN = [42470, 22806];
+export const BOURTANGE_BOLWERKEN = [[42574, 22729], [42580, 22889], [42375, 22792]];
