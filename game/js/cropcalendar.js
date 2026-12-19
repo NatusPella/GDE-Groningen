@@ -17,11 +17,7 @@ export const BRP_CROP = Object.freeze({
   suikerbieten: { gewas: 'bieten', variant: 'Suikerbieten', factor: 1 },
   zaaiuien: { gewas: 'uien', variant: 'Zaaiuien', factor: 1 },
   uien: { gewas: 'uien', variant: 'Uien', factor: 1 },
-  wintertarwe: { gewas: 'graan', variant: 'Tarwe', factor: 1 },
-  zomertarwe: { gewas: 'graan', variant: 'Tarwe', factor: 1 },
   tarwe: { gewas: 'graan', variant: 'Tarwe', factor: 1 },
-  wintergerst: { gewas: 'graan', variant: 'Gerst', factor: 0.95 },
-  zomergerst: { gewas: 'graan', variant: 'Gerst', factor: 0.95 },
   gerst: { gewas: 'graan', variant: 'Gerst', factor: 0.95 },
   haver: { gewas: 'graan', variant: 'Haver', factor: 0.9 },
   mais: { gewas: 'graan', variant: 'Maïs', factor: 1.25, kuil: true },
@@ -34,7 +30,8 @@ export const BRP_CROP = Object.freeze({
   fruit: { gewas: 'fruit', variant: 'Fruit', factor: 1 },
 });
 const normKey = (label) => String(label || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
-export function brpToCrop(label) { return BRP_CROP[normKey(label)] || null; }
+// De BRP kent tarwe en gerst met een zaaitijd ervoor (een woord van vijf of zes letters): die valt weg, het gewas is hetzelfde.
+export function brpToCrop(label) { return BRP_CROP[normKey(label).replace(/^[a-z]{5,6}(?=tarwe$|gerst$)/, '')] || null; }
 
 // Per gewas de klussen per periode: taak (veldwerk.KETEN of verzorging), machine uit percelen.MACHINE_CATALOGUS en een korte tip. Een taak kan in meer periodes staan.
 const K = (task, machine, tip) => ({ taak: task, machine, tip });

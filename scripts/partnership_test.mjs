@@ -189,7 +189,7 @@ t('gewasmarkt blijft binnen de band met het seizoensverloop; de BRP-gewassen val
   for (const g of Object.keys(GM.PRIJS_KG)) for (let d = 0; d < 300; d++) { const p = GM.dagprijs(g, d); assert.ok(p >= GM.PRIJS_KG[g] * 0.79 - 0.011 && p <= GM.PRIJS_KG[g] * 1.21 + 0.011, `${g} dag ${d}`); }
   assert.equal(GM.seizoensFactor('aardappelen', 0), 0);
   assert.equal(GK.brpToCrop('Zaaiuien').gewas, 'uien'); assert.equal(GK.brpToCrop('Silomaïs'), null); assert.equal(GK.brpToCrop('Snijmaïs').gewas, 'graan');
-  assert.equal(GK.brpToCrop('Bloembollen').oostGroningen, true);
+  assert.equal(GK.brpToCrop('Bloembollen').oostGroningen, true); assert.equal(GK.brpToCrop('Zomertarwe').variant, 'Tarwe'); assert.equal(GK.brpToCrop('Zomergerst').gewas, 'graan');
   for (const [g, per] of Object.entries(GK.KALENDER)) assert.deepEqual(Object.keys(per), [...GK.PERIODES], g);
   const alles = JSON.stringify(GK.KALENDER) + JSON.stringify(GK.PERIOD_NAME);
   assert.ok(!/\b(winter|sneeuw|ijs|vorst)\b/i.test(alles.replace(/winter(tarwe|gerst)/gi, '')), 'altijd zomer');
