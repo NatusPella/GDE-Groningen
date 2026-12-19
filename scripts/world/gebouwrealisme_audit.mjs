@@ -76,7 +76,7 @@ export function auditRows(rows, { bag3d = null, dakkleur = null } = {}) {
       const rec = bag3d(b.pts, {});
       if (rec && Number.isFinite(rec.rs)) rkAfter = heightOf(null, rec, b.h, pitchedFits(b.pts), rec.a).roof;
       if (rec && Number.isFinite(rec.rs)) {
-        // wat de generator tekent: een schuin dak alleen op een voetafdruk die een rechthoek vult (pitchedFits); een L-vorm wordt plat
+        // wat de generator tekent: een schuin dak op een rechthoek of in vleugels (pitchedFits, roofwings.js); wat ook in vleugels niet past wordt plat
         const fits = pitchedFits(b.pts);
         const want = roofGroup(DAK_SHAPES[rec.rs]);
         let got = roofGroup(p.roof);

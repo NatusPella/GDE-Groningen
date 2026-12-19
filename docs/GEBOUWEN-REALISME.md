@@ -165,31 +165,61 @@ Kleurplaat per tijdperk en streek (voor de beeldcontrole later): `docs/gebouwen-
 - `node scripts/world/gebouwrealisme_audit.mjs [--world=<map>] [--grootte] [--strict] [--json=pad]`: de testkaart (altijd) en per wijk
   de vergelijking met de bron.
 
-Stand 19-12 op de bestaande wereld (`integratie-0.74`, gebouwd zonder dakvlakken en zonder luchtfoto; "na" is wat de wereldbouw met de
-nieuwe bestanden zet, uitgerekend met dezelfde `heightOf`):
+Stand 19-12 (14:30) op de bestaande wereld (`integratie-0.74`, gebouwd zonder dakvlakken en zonder luchtfoto). "nu" is wat de
+generator met de vleugeldaken op de huidige tegels tekent (die nog `rk` uit `b3_dak_type` hebben); "na" is wat de wereldbouw met
+de nieuwe bestanden zet, uitgerekend met dezelfde `heightOf` en `pitchedFits`; "past niet": schuin gemeten maar ook in vleugels niet te
+dragen (de generator tekent plat):
 
-| wijk | panden | gebruik gelijk aan BAG (grootste verschil in aandeel) | tijdperk | wanden binnen gemeten hoogte | dakvorm nu / na (dak past niet) | dakkleur rood-bruin / donker / plat: foto, spel nu, na |
+| wijk | panden | gebruik gelijk aan BAG (grootste verschil in aandeel) | tijdperk | wanden binnen gemeten hoogte | dakvorm nu / na (past niet) | dakkleur rood-bruin / donker / plat: foto, spel nu, na |
 |---|---|---|---|---|---|---|
-| Binnenstad | 2589 | 83 % (4,8 pp) | 100 % | 99,4 % | 65,8 / 85,3 % (14,7 %) | 15/30/55, 11/32/57, 14/20/66 |
-| Helpman (jaren 30) | 1434 | 96,9 % (0,9 pp) | 100 % | 100 % | 81,8 / 89,6 % (10 %) | 7/27/66, 9/23/68, 6/21/73 |
-| Noordwest-flatwijk | 2773 | 96,4 % (3,1 pp) | 100 % | 100 % | 76,9 / 78,5 % (21,1 %) | 3/50/48, 6/47/48, 2/31/67 |
-| Zuid-flatwijk | 1603 | 97,9 % (1,1 pp) | 100 % | 100 % | 89,2 / 92,1 % (6,9 %) | 1/36/64, 7/27/66, 0/18/81 |
-| Beijum | 777 | 97,1 % (2,6 pp) | 100 % | 100 % | 83,8 / 88,6 % (10,8 %) | 2/30/68, 4/25/72, 1/22/77 |
-| Lewenborg | 224 | 100 % | 100 % | 100 % | 50,2 / 58,9 % (39,6 %) | 12/45/43, 9/42/49, 8/30/62 |
-| Meerstad | 116 | 100 % | 100 % | 100 % | 59,8 / 72,9 % (27,1 %) | 19/46/35, 18/47/34, 12/30/59 |
-| Zuidhorn | 1702 | 98,1 % (0,9 pp) | 100 % | 100 % | 54,9 / 63,2 % (35,6 %) | 5/61/35, 12/49/38, 3/31/67 |
-| Winschoten | 1888 | 95,3 % (1,7 pp) | 100 % | 100 % | 64,1 / 72 % (27,6 %) | 13/36/51, 10/36/54, 7/15/78 |
-| Veendam | 1536 | 95,9 % (1,0 pp) | 100 % | 100 % | 57,6 / 66,7 % (32,7 %) | 16/39/45, 11/42/47, 11/19/70 |
-| Delfzijl | 2302 | 94,1 % (3,1 pp) | 100 % | 100 % | 56,9 / 65,2 % (33,3 %) | 6/40/55, 7/39/54, 3/16/81 |
-| Appingedam | 1465 | 95,8 % (1,7 pp) | 100 % | 100 % | 65,2 / 75,9 % (22,9 %) | 14/45/41, 11/43/41, 11/29/61 |
-| Warffum | 1442 | 98,1 % (1,1 pp) | 100 % | 100 % | 49,1 / 62,8 % (36 %) | 9/50/41, 10/47/42, 6/28/67 |
+| Binnenstad | 2589 | 83 % (4,8 pp) | 100 % | 99,4 % | 65,8 / 96,6 % (3,4 %) | 15/30/55, 11/32/57, 14/20/66 |
+| Helpman (jaren 30) | 1434 | 96,9 % (0,9 pp) | 100 % | 100 % | 81,8 / 98,2 % (1,4 %) | 7/27/66, 9/23/68, 6/21/73 |
+| Noordwest-flatwijk | 2773 | 96,4 % (3,1 pp) | 100 % | 100 % | 89,4 / 99,3 % (0,3 %) | 3/50/48, 6/47/48, 3/47/50 |
+| Zuid-flatwijk | 1603 | 97,9 % (1,1 pp) | 100 % | 100 % | 91,2 / 98,7 % (0,3 %) | 1/36/64, 7/27/66, 0/26/73 |
+| Beijum | 777 | 97,1 % (2,6 pp) | 100 % | 100 % | 83,8 / 97,6 % (1,7 %) | 2/30/68, 4/25/72, 2/22/76 |
+| Lewenborg | 224 | 100 % | 100 % | 100 % | 59,4 / 96,1 % (2,4 %) | 12/45/43, 9/42/49, 12/42/46 |
+| Meerstad | 116 | 100 % | 100 % | 100 % | 75,7 / 95,3 % (4,7 %) | 19/46/35, 18/47/34, 19/39/42 |
+| Hoogkerk (17 panden met dakvlakken) | 17 | 100 % | 100 % | 100 % | 58,8 / 76,5 % (23,5 %) | 7/53/40, 27/33/40, 7/40/53 |
+| Zuidhorn | 1702 | 98,1 % (0,9 pp) | 100 % | 100 % | 74,3 / 96,6 % (2,2 %) | 5/61/35, 12/49/38, 5/57/39 |
+| Winschoten | 1888 | 95,3 % (1,7 pp) | 100 % | 100 % | 73,5 / 96,8 % (2,8 %) | 13/36/51, 10/36/54, 13/27/61 |
+| Veendam | 1536 | 95,9 % (1,0 pp) | 100 % | 100 % | 67,5 / 96 % (3,4 %) | 16/39/45, 11/42/47, 15/33/52 |
+| Delfzijl | 2302 | 94,1 % (3,1 pp) | 100 % | 100 % | 70,7 / 94,7 % (3,8 %) | 6/40/55, 7/39/54, 5/33/61 |
+| Appingedam | 1465 | 95,8 % (1,7 pp) | 100 % | 100 % | 71,5 / 96,4 % (2,5 %) | 14/45/41, 11/43/41, 13/39/47 |
+| Warffum | 1442 | 98,1 % (1,1 pp) | 100 % | 100 % | 62,4 / 96,8 % (2 %) | 9/50/41, 10/47/42, 9/45/46 |
 
 Lezen: het gebruik volgt BAG op 94-100 % van de panden (de binnenstad 83 %: winkelpanden met wonen erboven tellen in BAG soms als woon);
-de stijl volgt het bouwjaar overal; de wanden passen in de gemeten hoogte. De dakvorm wordt met de dakvlakken 2 tot 14 procentpunt beter.
-**De grootste resterende afwijking is "dak past niet"**: 7 tot 40 % van de panden met een schuin dak heeft een voetafdruk die geen
-rechthoek vult (een L-vorm, een aanbouw), en de generator tekent dan plat (`rectangularFrame`, `pitchedFits`, 85 % vulling). Dat is de
-volgende stap voor de dakgenerator (een zadeldak op het hoofdvolume en een plat dak op de aanbouw), niet voor de data. Daardoor stijgt na
-de herbouw ook het aandeel plat in de dakkleur (het spel tekent die panden plat, de luchtfoto ziet pannen).
+de stijl volgt het bouwjaar overal; de wanden passen in de gemeten hoogte. **De dakvorm klopt na de wereldbouw op 94,7 tot 99,3 % van de
+panden per plaats** (vóór de vleugeldaken 59 tot 92 %, vóór de dakvlakken 49 tot 89 %). Hoogkerk is de uitzondering met 76,5 %, maar daar
+liggen in de steekproef maar 17 panden met dakvlakken (4 die niet passen). Wat nog plat blijft terwijl de 3D BAG een kap meet (0,3 tot
+4,7 %): te ingewikkelde voetafdrukken (meer dan 12 rasterlijnen), een hoofdvolume breder dan 16 m of vleugels die samen minder dan 60 %
+van de voetafdruk dekken. De dakkleur na de wereldbouw volgt de foto nu ook in het aandeel plat (eerder te veel plat door die L-vormen).
+
+### Vleugeldaken (`game/js/roofwings.js`)
+
+Een voetafdruk die geen rechthoek vult (een L, T of U, een huis met een aanbouw) krijgt niet langer een plat dak:
+
+1. De hoofdrichting van de gevels (het lengtegewogen gemiddelde van 4 x de wandhoek) wordt het vlak u, v; de hoekpunten op een rechte
+   gevel (binnen 10 cm) vallen weg en coördinaten binnen 30 cm delen een rasterlijn (hoogstens 12 per as).
+2. Rastercellen waarvan de hoeken binnen de voetafdruk liggen (15 cm marge) zijn vrij; de grootste rechthoeken vrije cellen worden de
+   vleugels (hoogstens vier; een vleugel van minder dan 3,5 m breed of 15 m2 blijft plat, zoals een aanbouw in de straat). Een vleugel
+   die buiten de omtrek steekt wordt erop teruggetrokken.
+3. De grootste vleugel is het hoofdvolume: de nok volgt de gemeten nokrichting (`rd`) als de overspanning eronder te dragen is (16 m).
+   Een vleugel aan de lange zijde draait zijn nok haaks en loopt door tot de hoofdnok: de kilgoot ontstaat waar de twee dakvlakken elkaar
+   snijden, het binnenste eind ligt onder het hoofddak. Een vleugel aan een kopgevel zet de nok voort; daar is geen overstek (geen twee
+   dakvlakken in één vlak) en staan de topgevels 3 cm uit elkaar.
+4. Hoogte: het hoofdvolume krijgt de gemeten nok (`hm` boven de goot), de andere vleugels dezelfde dakhelling, nooit hoger.
+   Schilddak (`rk` hip): de vrije einden worden schilden.
+5. Wat geen vleugel dekt, blijft het platte dak van het blok (de bovenkant van de wanden).
+
+Dezelfde regel zit in `buildingheights.js pitchedFits` (een plan met vleugels die minstens 60 % dekken telt als passend), dus de
+wereldbouw zet bij zo'n pand de gemeten dakvorm en goot (`rk`, `eave`) in plaats van plat met de goot halverwege.
+
+Bewijs: `node scripts/roofwings_test.mjs` (vaste vormen: L, T, U, gedraaid) en met `GAME_WORLD=<map>` op een steekproef van 3.000 van de
+140.316 echte samengestelde voetafdrukken (vulling onder 85 %, geen kerk). Stand 19-12: 2.686 krijgen een kap (89,5 %); alle 2.686
+gesloten (elke vleugel een gesloten schil, elk verborgen eind onder een ander dak), geen hoekpunt van een dakvlak meer dan 0,27 m buiten de
+voetafdruk (grens 0,3 m), geen z-fighting tussen vleugels, gemiddeld 17,6 en hoogstens 43 driehoeken dak (grens 60; zonder schoorsteen),
+nok binnen 5 % van de 3D BAG bij 1.527 van de 1.527 panden met een gemeten nok, ca. 25 tot 45 us per pand voor het plan (grens 50).
+`scripts/buildingtype_render_test.mjs`: een L-huis met kap heeft evenveel meshes als plat, de dakvlakken in de dakgroep.
 
 De testkaart (200 panden met bekende BAG-gegevens, buiten de binnenstad): gebruik 100 %, stijl 100 %, wanden 100 %, etalage alleen op de
 20 winkelpanden, jaren 30 vooroorlogse baksteen, voor 1900 historisch, industrie loodsen, alleen bestaande tinten, elk pand een eigen
@@ -242,6 +272,8 @@ een bezit) gebruikt dezelfde positieId en `migreerId` voor oude volgorde-id's.
   marge van 1 m dempen dat; de klassen zijn bedoeld voor het aandeel per buurt, niet voor elk pand. Een pand dat over een vakgrens
   valt wordt niet gemeten (ca. 6 %).
 - Riet, groen en blauw geglazuurd worden op een bestaande tint getekend (geen nieuw materiaal).
-- L-vormige en samengestelde panden krijgen nog een plat dak (zie de audit). Dat is werk voor de dakgenerator.
+- Samengestelde panden krijgen vleugeldaken; wat te ingewikkeld is (meer dan 12 rasterlijnen per as, vleugels samen onder 60 %) blijft
+  plat. Schuine gevels worden in rechthoeken benaderd (de schuine strook blijft plat), mansardedaken worden zadeldaken in vleugels,
+  dakkapellen en trapgevels alleen op rechthoekige panden. Nog niet in beeld bekeken.
 - Molens hebben in de tegels geen eigen soort (`windmill` komt niet voor); het profiel kent de soort, de generator niet.
 - De 3D BAG-koppeling in de provincie gaat op de plek (midden in de voetafdruk, oppervlak binnen 25 %), niet op het BAG-id.
