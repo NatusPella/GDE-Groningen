@@ -1,6 +1,5 @@
 import { HC, G_PLAIN, G_BRICK, G_METAL, wallFrame, stepGable, courses, turret, disc, louvre, windowPane, cornice } from './herokit.js';
-import { simplifyRing, prism, slab, roofOn, windowsOn, edgeFrame, edgeDistance } from './herooutline.js';
-import { outlineFor } from './provincehouse.js';
+import { outlineFor, simplifyRing, prism, slab, roofOn, windowsOn, edgeFrame, edgeDistance } from './herooutline.js';
 
 // Academiegebouw (University of Groningen, 1909), on the BAG outline of pand 0014100010960215 (docs/MODELGATEN-19-12.md): the
 // Dutch neo-Renaissance main building in red brick and sandstone with its wings round the inner courts as the outline gives

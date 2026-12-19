@@ -17,14 +17,9 @@ const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${n
 // Vorm: nog niet op de echte omtrek; de waarde mag niet onder de ondergrens zakken (docs/MODELGATEN-19-12.md, tabel "vorm").
 export const SHAPE_KNOWN = {
   martinitoren: { min: 0.86, reason: 'de toren blijft zoals hij is (opdracht): de BAG-omtrek heeft de traptoren en de steunberen als uitstulpingen' },
-  martinikerk: { min: 0.74, reason: 'nog een rechthoekig schip met koor; de BAG heeft de kooromgang en de kapellen' },
   hoofdstation: { min: 0.66, reason: 'nog de rechthoek met overkapping; de BAG-omtrek is de stationshal zonder perronkappen' },
   euroborg: { min: 0.81, reason: 'de lange tribunes (#1, #3) uit de handlaag: de hoeken van het stadion staan in de rechthoek' },
   museum: { min: 0.62, reason: 'de paviljoens staan nog als rechthoeken in de omtrek van de handlaag' },
-  deraakerk: { min: 0.76, reason: 'nog schip, toren en koor als rechthoeken; de BAG heeft de kruisvorm en de kapellen' },
-  korenbeurs: { min: 0.79, reason: 'nog de rechthoek; de BAG-omtrek springt in aan de achterkant' },
-  stadsschouwburg: { min: 0.76, reason: 'nog de rechthoek; de BAG-omtrek heeft de toneeltoren en de aanbouwen' },
-  peperbus: { min: 0.63, reason: 'nog schip en toren als rechthoeken; de BAG heeft de kruisvorm' },
 };
 // Hoogte: waar de 3D BAG de echte top mist (een slanke spits valt tussen de laserpunten door).
 export const HEIGHT_KNOWN = {

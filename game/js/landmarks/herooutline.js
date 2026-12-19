@@ -1,11 +1,19 @@
-import { triangulate2, wallFrame, HC, G_PLAIN, G_BRICK, G_GLASS, G_LIT, G_TILE } from './herokit.js';
+import { triangulate2, wallFrame, windowPane, HC, G_PLAIN, G_BRICK, G_GLASS, G_LIT, G_TILE } from './herokit.js';
 import { hash2 } from '../rng.js';
+import { HERO_OUTLINES } from './herooutlines.js';
+import { HERO_FOOTPRINTS } from './herofootprints.js';
 
 // Hero-landmarks on their real outline (docs/MODELGATEN-19-12.md): the tools for a model that follows the BAG outline of its pand
 // (herooutlines.js) instead of a rectangle in its footprint. A ring is [[x, z], ...] in the model's local frame. Everything here
 // is a closed solid (HeroBuilder._solid); the wall body is one prism, bands and cornices are slabs a little wider than the body,
-// the roof a loft from the eave outline to an inset outline (a hipped or mansard look on any outline, no straight skeleton).
+// the roof a distance roof (every point pitch x its distance to the eave line high, up to an inset: hipped or mansard on any outline).
 // Samen spelen: static and deterministic, the same outline gives the same triangles for every player.
+
+// the BAG outline of a model (herooutlines.js), scaled from its table footprint to the one it stands on
+export function outlineFor(id) {
+  const fp = HERO_FOOTPRINTS.find((f) => f.entry === id), o = HERO_OUTLINES[id];
+  return (P) => ccwRing(scaleRing(o.pts, P.len / fp.len, P.wid / fp.wid));
+}
 
 export const ringArea = (R) => { let s = 0; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
 export const ccwRing = (R) => (ringArea(R) < 0 ? R.slice().reverse() : R.slice());
@@ -159,7 +167,7 @@ export function* roofOn(B, R, eave, { over = 0.5, inset = 6, pitch = 1.2, color 
 // Windows on every edge of the ring: floors from y0 to y1, a stone surround with a sill and a lintel, a cross mullion at the hero
 // level; at the mass level one dark band per floor per edge. spec: { w, h, pitch, floors, sillH, surround, glass, kind }
 export function* windowsOn(B, R, y0, y1, spec = {}) {
-  const { w = 1.3, h = 2.2, pitch = 3.2, floors = 3, sillH = 0.9, surround = HC.sandstone, d = 0.16, cross = true, skip = null, minEdge = 2.6, litShare = 0.3 } = spec;
+  const { w = 1.3, h = 2.2, pitch = 3.2, floors = 3, sillH = 0.9, surround = HC.sandstone, d = 0.16, cross = true, skip = null, minEdge = 2.6, litShare = 0.3, kind = null } = spec;
   const fh = (y1 - y0) / floors;
   let work = 0;
   for (let i = 0; i < R.length; i++) {
@@ -177,6 +185,11 @@ export function* windowsOn(B, R, y0, y1, spec = {}) {
       for (let c = 0; c < cols; c++) {
         const a = span * (c + 0.5) - w / 2;
         if (skip && skip(i, a + w / 2, f, F)) continue;
+        if (kind) { // a shaped pane (round, pointed) on the wall face with its sill
+          windowPane(B, F, a, sy, w, h, { kind, depth: -0.09, sill: true, sillColor: surround });
+          if (++work % 45 === 0) yield;
+          continue;
+        }
         const on = hash2(a * 0.37 + i * 3.1, f * 1.7 + 5) < litShare;
         B.fbox(F, a, a + w, sy, sy + h, 0.02, 0.06, HC.glass, on ? G_LIT : G_GLASS);
         B.fbox(F, a - 0.18, a + w + 0.18, sy - 0.14, sy, 0, d + 0.04, surround, G_PLAIN, 0.03);
@@ -244,4 +257,52 @@ export function fitPlan(build, { minY = 1, minArea = 1, minLen = 3 } = {}) {
       for (let i = from[gi]; i < g.p.length; i += 3) { g.p[i] = (g.p[i] - cx) * sx; g.p[i + 2] = (g.p[i + 2] - cz) * sz; }
     });
   };
+}
+
+// A brick church body on its outline: a stone plinth, the brick walls (the buttresses are the jogs of the BAG outline), a stone
+// cornice, a steep slate roof (the distance roof: ridges over every arm, hips at the ends and round the apse) and tall pointed
+// (or round-arched: kind) windows on every wall long enough, with a stone sill. Returns the roof top.
+export function* churchOn(B, R, { eave, inset = 12, pitch = 1.15, winH = 9, winY = 2.6, winW = 2.2, minWin = 4.2, wall = HC.brick, roof = HC.slate, skip = null, kind = 'pointed' } = {}) {
+  slab(B, R, 0.15, 0, 0.9, HC.stone);
+  prism(B, R, 0.5, eave - 0.3, wall, G_BRICK);
+  yield;
+  slab(B, R, 0.35, eave - 0.6, eave + 0.05, HC.stone);
+  const r = yield* roofOn(B, simplifyRing(R, 1.2), eave, { over: 0.5, inset, pitch, color: roof, g: G_TILE });
+  let work = 0;
+  for (let i = 0; i < R.length; i++) {
+    const F = edgeFrame(R, i, 0);
+    if (F.len < minWin) continue;
+    const cols = Math.max(1, Math.floor(F.len / 6.2));
+    for (let c = 0; c < cols; c++) {
+      const a = (F.len / cols) * (c + 0.5);
+      if (skip && skip(F, a)) continue;
+      windowPane(B, F, a - winW / 2, winY, winW, Math.min(winH, eave - winY - 1.2), { kind, depth: -0.09, sill: true, sillColor: HC.stone });
+      if (++work % 30 === 0) yield;
+    }
+  }
+  yield;
+  return r.top;
+}
+// where the plan is widest across x (the transept of a church): the x-range of the widest cross-sections and its middle in z
+export function widestAt(R, step = 1) {
+  let x0 = Infinity, x1 = -Infinity;
+  for (const [x] of R) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  const spans = [];
+  for (let x = x0 + step / 2; x < x1; x += step) {
+    const zs = [];
+    for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length]; if ((a[0] > x) !== (b[0] > x)) zs.push(a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1])); }
+    zs.sort((p, q) => p - q);
+    let w = 0;
+    for (let j = 0; j + 1 < zs.length; j += 2) w += zs[j + 1] - zs[j];
+    spans.push({ x, w, z: zs.length ? (zs[0] + zs[zs.length - 1]) / 2 : 0 });
+  }
+  const wmax = Math.max(...spans.map((s) => s.w));
+  const wide = spans.filter((s) => s.w >= wmax * 0.95);
+  return { x: (wide[0].x + wide[wide.length - 1].x) / 2, z: wide.reduce((s, q) => s + q.z, 0) / wide.length, x0: wide[0].x, x1: wide[wide.length - 1].x, w: wmax };
+}
+// the area centroid of a ring
+export function centreOf(R) {
+  let a = 0, x = 0, z = 0;
+  for (let i = 0; i < R.length; i++) { const p = R[i], q = R[(i + 1) % R.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; z += (p[1] + q[1]) * c; }
+  return { x: x / (3 * a), z: z / (3 * a) };
 }

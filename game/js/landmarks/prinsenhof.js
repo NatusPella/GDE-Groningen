@@ -1,6 +1,5 @@
 import { HC, G_PLAIN, G_BRICK, G_METAL, stepGable, windowPane } from './herokit.js';
-import { simplifyRing, prism, slab, roofOn, windowsOn, edgeFrame, insideRing } from './herooutline.js';
-import { outlineFor } from './provincehouse.js';
+import { outlineFor, simplifyRing, prism, slab, roofOn, windowsOn, edgeFrame, insideRing } from './herooutline.js';
 
 // Prinsenhof: the brick ensemble of the former convent and stadholder's court, on the BAG outline of pand 0014100010938866
 // (docs/MODELGATEN-19-12.md): the wings round the inner court as the outline gives them, two floors of cross windows with
