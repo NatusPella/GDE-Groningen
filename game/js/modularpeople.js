@@ -291,7 +291,7 @@ export function modularLook(seed, opts = {}) {
 export function personSize(rig, seed, { child = false, old = false, ageT = null, female = false } = {}) {
   const base = rig.man.schaal || 1;
   // kind en tiener met een leeftijdsmaat (leeftijd.js, #1460): de lengte in m uit de maat (kind 1,15-1,45, tiener 1,50-1,78), hoofd en breedte meeschalend; het skelet blijft hetzelfde
-  if (child && Number.isFinite(ageT)) { const f = leeftijdsVorm(seed, 'kind', female, ageT); return { scale: f.schaal, wide: f.proporties.breedte, headScale: f.proporties.hoofd }; }
+  if (child && Number.isFinite(ageT)) { const f = leeftijdsVorm(seed, 'kind', female, ageT); return { scale: f.schaal / (1 + (f.proporties.hoofd - 1) * 0.12), wide: f.proporties.breedte, headScale: f.proporties.hoofd }; }   // het grotere hoofd maakt de figuur ca. 5% langer: de maat blijft de lengte uit de leeftijdsmaat (gemeten, scripts/leeftijd_figuur_test.mjs)
   if (child) return { scale: base * (0.56 + 0.22 * hashf(seed, 42)), wide: 0.93 + 0.06 * hashf(seed, 41) };
   const tall = ((2 * hashf(seed, 22) - 1) + 0.5 * (2 * hashf(seed, 43) - 1)) / 1.5;   // iets klokvormig: de meesten rond het gemiddelde
   return { scale: base * (1 + (rig.man.variatie ?? 0.02) * 2.3 * tall) * (old ? 0.985 : 1), wide: 0.94 + 0.14 * hashf(seed, 41) + (old ? 0.02 : 0) };

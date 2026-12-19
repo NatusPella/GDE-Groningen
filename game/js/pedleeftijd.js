@@ -23,7 +23,7 @@ function nabijVan(map, x, y) {
 // De verdeling op een plek en tijd van de wereld (ook te gebruiken door de menigte en de verre menigte).
 export function verdelingOp(world, x, y) {
   let wijk = 'standaard';
-  try { wijk = wijkProfileAt(world.map, x, y).key; } catch (e) { /* standaard */ }
+  try { wijk = wijkProfileAt(world.map, x, y).key; } catch (e) { wijk = 'standaard'; }
   const uur = world && world.dayNight ? dayState(world).hour : 12;
   const dag = world && world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : 4;
   const weekdag = Number.isFinite(dag) ? weekdayOf(dag) : 3;
