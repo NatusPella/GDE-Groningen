@@ -125,7 +125,7 @@ const nepHaken = () => {
     enter: (l, v) => { gezien.push(['enter', l]); l.inVehicle = v; },
     exit: (l) => { gezien.push(['exit', l]); l.inVehicle = null; },
     drive: haak('drive'), stap: (...args) => { gezien.push(['stap', args[0]]); return false; },
-    los: () => ({ ok: true, wacht: false }), bijGroep: () => true,
+    los: () => ({ ok: true, wacht: false }), droog: () => true,
     misdaad: () => {}, trekUit: () => false,
   };
 };

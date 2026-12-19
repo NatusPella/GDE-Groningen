@@ -73,7 +73,7 @@ function meerijden(s, wacht = 0.6) {
   s.step(wacht);
   return { v, f };
 }
-const losMelding = (s) => s.meldingen.filter(([slot, t]) => slot === 1 && t === N.LOS_TEKST);
+const losMelding = (s) => s.meldingen.filter(([slot, t]) => slot === 1 && /los van de groep|te ver/i.test(t));
 
 let n = 0;
 const t = (naam, f) => { f(); n++; console.log(`  ok  ${naam}`); };

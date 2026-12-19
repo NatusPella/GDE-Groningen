@@ -7,6 +7,7 @@
 // Elke functie geeft { fouten: [tekst], notities: [tekst] }. Een stap die niet gebeurde is een fout, geen notitie.
 // De testbank (scripts/coop/testbank.mjs) roept keurTestbank aan; test: scripts/coop/testbank_check_test.mjs.
 import { keurBezitStap } from './bezitstap_check.mjs';
+import { VERBODEN_AFSTAND } from './afstand_teksten.mjs';
 
 const of = (lijst, type) => (Array.isArray(lijst) ? lijst : []).filter((e) => e && e.type === type);
 const last = (a) => (a && a.length ? a[a.length - 1] : {});
@@ -120,10 +121,10 @@ export function keurFiguren(E, ctx) { // #366: de figuren van de 3e en 4e speler
     r.check(x.gelopen > 1, `${n}: de figuur bewoog niet (de test zegt dan niets): ${J(x)}`);
   }
   const wg = e1('figuur-weg'); r.note('figuur-weg: ' + J(wg));
-  r.check(wg && !wg.geenStart && wg.maxD > 100 && wg.maxD < 140, 'figuren: wegdwalen: de figuur kwam niet op ongeveer 110 m of ging veel verder: ' + J(wg));
-  r.check(wg && wg.terugNa != null, 'figuren: wegdwalen: de figuur werd niet bij de groep gezet: ' + J(wg));
+  r.check(wg && !wg.geenStart && wg.maxD > 100, 'figuren: wegdwalen: de figuur kwam niet verder dan 100 m van de gastheer (geen vrij lopen): ' + J(wg));
+  r.check(wg && wg.terugNa == null && wg.eind > 100, 'figuren: wegdwalen: de figuur is teruggezet, dat mag niet meer: ' + J(wg));
   const g2 = st && st.slots ? ctx.mocks.find((m) => m.slot === st.slots[0]) : null, meld = g2 ? evVan(g2, 'melding').map((b) => b.tekst).join(' | ') : '';
-  r.check(/Blijf bij de groep/.test(meld) && /weer bij de groep/.test(meld), 'figuren: de gast kreeg de meldingen niet: ' + meld);
+  r.check(!VERBODEN_AFSTAND.test(meld), 'figuren: de gast kreeg een melding over afstand of terugzetten: ' + meld);
   return klaar(r);
 }
 

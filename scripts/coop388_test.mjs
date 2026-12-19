@@ -14,7 +14,6 @@ import { createLink } from '../game/js/net/memtransport.js';
 import * as N from '../game/js/coopnet.js';
 import { coopStep } from '../game/js/coopglue.js';
 import { gastKijkHoek, MUIS_DRAAI_PER_PX } from '../game/js/coopgast.js';
-import { LEASH_DIST } from '../game/js/coop.js';
 
 let n = 0;
 const t = (name, f) => { f(); n++; };
@@ -98,7 +97,7 @@ t('de camera van een gast springt niet: veel kleine muisstappen geven dezelfde h
   const g = s.gs[0].gw, hoek = g.camYaw;
   s.hw.paused = true; s.step(1);
   assert.equal(g.camYaw, hoek, 'pauzeren of een menu openen bij de gastheer zet de camera niet terug');
-  // ook een terugzetting bij de groep (B, of te ver weg) draait zijn camera niet: de kijker blijft van de speler
+  // ook een sprong naar de groep (B) draait zijn camera niet: de kijker blijft van de speler
   s.hw.paused = false; g.camYaw = 0.8;
   s.hw.player.x = 400; s.step(0.5);
   assert.equal(N.bijGroepGebaar(g), true); s.step(1);
@@ -112,30 +111,28 @@ t('niemand deelt een camera: ook Tessa en wie het spel opende hebben hun eigen',
   for (const w of [s.hw, ...s.gs.map((g) => g.gw)]) assert.equal(w.coopCam, null);
 });
 
-t('een gast kan verder dan 38 m: geen harde lijn; de band waarschuwt bij 80 m, zet hem bij 110 m terug en B brengt hem terug', () => {
+t('een gast kan overal zijn: geen harde lijn, geen waarschuwing, geen terugzetten; B brengt hem vrijwillig bij de groep (zonder tip)', () => {
   const s = avond(); s.step(3);
   const g = s.gs[0].gw, c = s.hw.coopFigures[1];
-  assert.equal(s.hw.coop.leash, Infinity, 'de lijn staat uit in een sessie');
+  assert.equal(s.hw.coop.leash, undefined, 'er is geen lijn meer');
   s.hw.player.x = 0; s.hw.player.y = 0; c.x = 0; c.y = 0;
   g.input.axis = () => [0, -1]; // vooruit (camera yaw 0: wereld +x)
   g.input.isDown = (k) => k === 'shift'; // rennen: 5,6 m/s
   let max = 0;
   s.step(21, () => { max = Math.max(max, Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y)); });
-  assert.ok(max > LEASH_DIST * 2, 'hij loopt veel verder dan de oude 38 m: ' + max.toFixed(0));
-  // (#516) plek 1 volgt nu dezelfde band als elke gast: waarschuwen bij 80 m, terugzetten bij 110 m.
-  assert.ok(aantal(g, /Blijf bij de groep/) >= 1, 'de band waarschuwt bij 80 m');
+  assert.ok(max > 100, 'hij loopt veel verder dan de oude 38 m: ' + max.toFixed(0));
   g.input.axis = () => [0, 0];
   s.step(8);
-  assert.ok(Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y) < 120, 'de band houdt hem binnen bereik: ' + c.x.toFixed(0));
+  assert.ok(Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y) > 100, 'niemand zet hem terug: ' + c.x.toFixed(0));
+  assert.equal(aantal(g, /Blijf bij de groep|te ver|Je loopt los/), 0, 'geen waarschuwing of gebod');
   assert.equal(N.bijGroepGebaar(g), true); s.step(1);
-  assert.ok(Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y) < 5, 'B: weer bij de groep: ' + c.x);
-  assert.ok(aantal(g, /Je staat weer bij de groep/) >= 1);
+  assert.ok(Math.hypot(c.x - s.hw.player.x, c.y - s.hw.player.y) < 5, 'B: vrijwillig bij de groep: ' + c.x);
   // een sprong van de gastheer (snelreizen, teleport): de gast heeft dan een eigen focus en wordt niet meegehaald (#429)
   s.hw.player.x = 5000; s.hw.player.y = 0; s.step(1.2);
   assert.ok(Math.hypot(c.x - 5000, c.y) > 4000, 'de gast blijft waar hij is, niet meegehaald: ' + c.x);
-  // lokaal (twee spelers op één scherm) houdt de oude lijn
+  // lokaal (twee spelers op één scherm): ook daar geen lijn
   const lokaal = mkWorld({ coop: { local: true } }); lokaal.player.x = 0; lokaal.companion.x = 100; lokaal.companion.y = 0; lokaal.coop.remote = true; lokaal.coop.remoteInput = { mx: 0, my: 0, buttons: 0, yaw: 0 };
-  coopStep(lokaal.companion, 1 / 60, lokaal, () => {}); assert.ok(lokaal.companion.x <= LEASH_DIST + 0.01, 'zonder sessie: de oude lijn');
+  coopStep(lokaal.companion, 1 / 60, lokaal, () => {}); assert.equal(lokaal.companion.x, 100, 'zonder sessie ook geen lijn');
 });
 
 t('de pauze van wie het spel opende bevriest de gasten niet: ze lopen door; het wachtscherm bij wegvallen pauzeert wel', () => {

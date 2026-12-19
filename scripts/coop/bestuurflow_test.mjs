@@ -44,7 +44,7 @@ const eq = (a, b, m) => { checks++; assert.equal(a, b, m); };
 const t = (naam, f) => { f(); groepen++; console.log(`${groepen}. ok   ${naam}`); };
 
 // ------------------------------------------------------------------ de haken van main.js (467), zonder nepversies
-// Object.assign laat los/bijGroep staan: die zet coopnet.js zelf bij het laden (losVoor/zetBijGroep).
+// Object.assign laat los/droog staan: die zet coopnet.js zelf bij het laden (losVoor/zetDroogBij).
 function zetHaken() {
   B.zetBestuurHaken({
     vind: V.findEnterableVehicle, vindProp: null, rijProp: null, trekUit: null,

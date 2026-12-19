@@ -50,8 +50,8 @@ export function reisHost(world, slot, body, now = Date.now() / 1000, { antwoord,
   if (lichaam.neerTot != null || lichaam.state === 'dead') return weiger('neer');         // ligt even neer (coopgastneer.js)
   n.reisT[slot] = now;
   lichaam.x = x; lichaam.y = y; lichaam.vx = 0; lichaam.vy = 0;
-  // de band laat hem los lopen op zijn nieuwe plek: geen oude teller die hem terugzet
-  lichaam.verTijd = 0; lichaam.wacht = false; lichaam.coopWacht = false; lichaam.ongeladen = 0; lichaam.gewaarschuwd = false; lichaam.losGemeld = false;
+  // hij loopt vrij op zijn nieuwe plek: geen oude wachtstand
+  lichaam.wacht = false; lichaam.coopWacht = false;
   stuur(slot, { k: 'reisok', prijs: prijsVan(body.prijs) });
   return { ok: true, reden: 'ok' };
 }

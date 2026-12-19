@@ -1597,7 +1597,7 @@ const PHASES = {
     log('meerijdengast-eind', { ...meet(), g2Mee, g2Uit, g2Buiten, afstandMax: Math.round(afstandMax * 10) / 10, nanSamples: nan });
   },
   // samen spelen (#366): de figuren van plek 2 en hoger lopen op de echte wereld tegen een gebouw en een gracht aan en dwalen weg:
-  // nooit in een gebouw of in het water, en te ver weg wordt na een paar seconden bij de groep gezet (stepFigures/bandFiguren in coopnet.js)
+  // nooit in een gebouw of in het water, en hoe ver weg ook, hij wordt nooit teruggezet (stepFigures/wachtFiguren in coopnet.js)
   async figuren({ s = 10 }) {
     if (CFG.role !== 'host') { await sleep((3 * s + 6) * 1000); return; }
     const Co = await imp('companion'), U = await imp('util'), w = W(), map = w.map, p = w.player;
@@ -1611,7 +1611,7 @@ const PHASES = {
     const lijn = (a, b) => { for (let i = 1; i <= 40; i++) { const x = a[0] + (b[0] - a[0]) * i / 40, y = a[1] + (b[1] - a[1]) * i / 40; if (nat(x, y)) return true; } return false; };
     // een gebouw: een droge startplek in een kring om een gebouw bij de gastheer, lopend naar het midden
     const run = async (naam, f, start, doel, sec) => {
-      f.x = start[0]; f.y = start[1]; f.vx = 0; f.vy = 0; f.verTijd = 0; f.vastTijd = 0; f.gz = p.gz || 0;
+      f.x = start[0]; f.y = start[1]; f.vx = 0; f.vy = 0; f.vastTijd = 0; f.gz = p.gz || 0;
       const x0 = f.x, y0 = f.y; let binnen = 0, inWater = 0, minD = 1e9, maxHost = 0, teruggezet = false; const end = performance.now() + sec * 1000;
       while (performance.now() < end) {
         stuur(f, doel[0] - f.x, doel[1] - f.y); await sleep(100);
@@ -1645,11 +1645,11 @@ const PHASES = {
     } catch (e) { log('figuren-water-fout', { msg: String(e && e.message || e) }); }
     log('figuren-water', { gevonden: !!nt });
     if (nt) await run('figuur-water', f2, nt.st, nt.doel, s);
-    // 3. wegdwalen: een kleine 60 m van de gastheer en dan rechtdoor weg; na ~110 m en een paar seconden zet de gastheer hem terug
+    // 3. wegdwalen: een kleine 60 m van de gastheer en dan rechtdoor weg; hoe ver hij ook gaat, niemand zet hem terug en er komt geen melding
     let weg = null;
     for (let k = 0; k < 8 && !weg; k++) { const a = k * Math.PI / 4, st = [p.x + Math.cos(a) * 60, p.y + Math.sin(a) * 60]; if (vrij(st[0], st[1])) weg = { st, dir: [Math.cos(a), Math.sin(a)] }; }
     if (weg) {
-      const f = f1; f.x = weg.st[0]; f.y = weg.st[1]; f.vx = 0; f.vy = 0; f.verTijd = 0; f.vastTijd = 0; f.gz = p.gz || 0;
+      const f = f1; f.x = weg.st[0]; f.y = weg.st[1]; f.vx = 0; f.vy = 0; f.vastTijd = 0; f.gz = p.gz || 0;
       let maxD = 0, terug = null; const end = performance.now() + 22000, t0 = performance.now();
       while (performance.now() < end) {
         stuur(f, weg.dir[0], weg.dir[1]); await sleep(100);

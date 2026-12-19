@@ -56,7 +56,7 @@ import { duelPoseHost, duelVolgerWeg, duelVolgersOpruim, zonderEigenVolger } fro
 import { WEER_EVERY, weerEvent, leesWeerEvent, pasWeerToe } from './coopweer.js';
 import { loopbaanGast } from './loopbaanlive.js';
 import { farmWageHook } from './latehooks.js'; // het open loon van een gast op de akker van de gastheer (G11, boerderijwereld.js)
-import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX, MAX_AFSTAND, ONGELADEN_S } from './coopfoci.js';
+import { maakRegister, zetPlek, leegRegister, bouwFoci, losBesluit, FOCI_MAX } from './coopfoci.js';
 import { tileIndexOf, tileKey } from './gdt.js';
 import { wisselEvent, wisselTik, zetCoopNet, wisselVangtWeg, hostWeggestemd, erfGezocht } from './coophostwisselnet.js'; // het spel overdragen (#439); die module importeert dit bestand terug, maar gebruikt het pas bij een aanroep
 import { runReset } from './lifecycle.js';
@@ -134,11 +134,9 @@ export function zetSamenKanHaak(fn) { samenKanHaak = typeof fn === 'function' ? 
 export const CAPS = ['scene', 'spelers', 'snaptijd', 'pvp']; // wat dit spel kent; uitbreidbaar (net/session.js negotiate). snaptijd: de tijd van een snapshot (ms van de klok van de host) staat in de kop, #434
 export const REMOVE_DELAY = 0.5; // s tussen "je bent verwijderd" en het verbreken
 export const MAX_REWARD = 1000000;
-export const FIGUUR_BAND = 110; // m: verder dan dit van de gastheer verdwaalt een extra speler in een wereld die daar niet geladen is (#366)
-export const FIGUUR_WAARSCHUWING = 80;
 export const FIGUUR_INSTAP_AFSTAND = 9; // m: de 3e en 4e speler stappen in als het voertuig van de gastheer zo dichtbij is (#372)
 export const CAMERA_DELEN = false; // Tammo en Tessa delen geen camera meer: elke speler heeft zijn eigen scherm en muis; het midden tussen beiden zette de camera verder weg en scheef (#388)
-export const FIGUUR_TERUG_S = 4;  // s te ver weg voor de gastheer de figuur bij de groep zet
+export const VAST_TERUG_S = 4;  // s vast in water of een muur voor de gastheer de figuur op een droge plek bij hemzelf zet
 export const TREK_WACHT_S = 0.35; // s tussen twee trekpogingen van dezelfde gast: een begrensd bericht (#459)
 export const WACHTWOORD_MAX = 32; // tekens: een wachtwoord per sessie (#450), alleen in het geheugen van de gastheer
 export const VERBODEN_MAX = 64;   // verbannen tokens die de gastheer onthoudt (tot hij opnieuw start): geen namen of adressen
@@ -317,7 +315,6 @@ function zetKetenSleutel(world, key) {
 }
 function endCoop(world) {
   bestuurAllesLos(world); wapenAllesWeg(world); gastWapenWeg(world); world.coopWapens = null; world.coopSchade = null; world.coopBoot = null; world.coopZit = null; // (#434) // een gast die stuurde laat het voertuig stil achter (#434)
-  if (world.coop) { delete world.coop.leash; }
   if (world.coop) { world.coop.remote = false; world.coop.remoteInput = null; world.coop.fixedChars = false; if (world.coop.prevLocal !== undefined) { world.coop.local = world.coop.prevLocal; world.coop.prevLocal = undefined; } }
   world.players = null; world.coopPartner = null; world.coopPartners = []; world.coopRoster = null; world.coopFigures = {}; world.coopHost = null; world.coopExtra = null; world.coopHostMissie = null; world.coopCam = null; world.coopScene = null;
   world.coopGroep = null; world.coopMissie = null; world.coopMissieAnder = null; world.coopGroepen = null; world.verhaalGroepen = null; world.verhaalNodig = null; world.vgRenummer = null; // de opdrachtstand per groep (#452); de parallelle verhalen (#1708)
@@ -472,7 +469,7 @@ export function startHost(world, info, opts = {}) {
   zetKetenSleutel(world, hub.id); // #523: de missieketen van de gastheer hangt vanaf nu aan deze sessie
   // je eigen online-avatar in de lijst voor de anderen (#455), met je figuur (G48): de instelling, anders wie je nu speelt
   zetAvatar(hub.roster, 0, { ...((info && info.avatar) || {}), fig: figureWish({ setting: huidigeFiguur(world) || figuurInstelling(), character: hoofdspeler(world) && hoofdspeler(world).character }) });
-  if (!solo) { setFixedCharacters(world, 0); if (world.coop) world.coop.leash = Infinity; } // geen harde lijn van 38 m om Tessa: ze kon niet verder dan dat van de gastheer, en hij kon niet weten waarom (#388); bandMetgezel doet het werk
+  if (!solo) setFixedCharacters(world, 0);
   world.coopRole = 'host';
   world.coopRoster = lijst(hub.roster);
   world.coopUitslag = (ok, label, reden, loon, gestopt, id) => uitslagMelden(world, ok, label, reden, loon, gestopt, id || (world.mission && world.mission.id) || null); // gelukt, mislukt of gestopt, per groep (#371, #390, #452)
@@ -710,7 +707,7 @@ export function stepFigures(world, dt) {
     }
     if (fig.coopWedstrijd) { fig.vx = 0; fig.vy = 0; continue; } // hij rijdt een race tegen de anderen: zijn lichaam staat stil bij zijn kart (multiplayerwedstrijd.js, #443)
     if (world.coopHold) { fig.vx = 0; fig.vy = 0; continue; } // een wachtscherm bij wegvallen pauzeert voor iedereen (#388); sinds #516 geldt dat ook voor plek 1
-    if (fig.wacht) { fig.vx = 0; fig.vy = 0; continue; } // de wereld rond hem wordt nog geladen (bandFiguren, #429)
+    if (fig.wacht) { fig.vx = 0; fig.vy = 0; continue; } // de wereld rond hem wordt nog geladen (wachtFiguren, #429)
     if (fig.zit && stapZit(world, fig, dt)) continue; // hij zit op een bankje of stoel (#1400): vast op zijn plek tot hij beweegt of springt
     if (!fig.input) { fig.vx *= Math.max(0, 1 - 10 * dt); fig.vy *= Math.max(0, 1 - 10 * dt); continue; }
     const m = fig.input;
@@ -725,8 +722,8 @@ export function stepFigures(world, dt) {
     if (world.coopMove) world.coopMove(fig, dt, world); // botsingen met gebouwen: companion.js zet deze haak
     else { fig.x += fig.vx * dt; fig.y += fig.vy * dt; }
   }
-  bandFiguren(world, dt);
-  bandMetgezel(world, dt);
+  wachtFiguren(world, dt);
+  wachtMetgezel(world, dt);
 }
 
 // Een gast die zit (#1400): zijn invoer laat hem opstaan zodra hij beweegt of springt; verder rust hij uit. Dezelfde regels als voor de gastheer (sitspots.js stepSit).
@@ -890,29 +887,25 @@ export function meldNeer(world, n) {
   n.tessaVast = false; n.tessaNeer = false;
 }
 
-// Spelers uit elkaar (#429, coopfoci.js): de gastheer laadt en simuleert de wereld ook rond elke losse groep spelers. Dan zet de band een speler die los loopt niet terug zolang hij een eigen focus heeft, binnen de maximale afstand
-// blijft en de wereld rond hem geladen is. Is de wereld daar nog niet geladen, dan staat hij even stil; duurt dat te lang, dan zet de band hem terug.
+// Spelers uit elkaar (#429, coopfoci.js): de gastheer laadt en simuleert de wereld ook rond elke losse groep spelers. Iedereen mag overal op de kaart zijn:
+// er is geen band, geen waarschuwing en geen terugzetten. Is de wereld rond een speler nog niet geladen, dan staat hij even stil tot de tegels er zijn.
 export function tegelGeladen(world, x, y) {
   const m = world.map; if (!m || !m.store || !m.resident || !m.store.index) return true; // zonder tegels (tests, een kleine wereld): alles is er
   const [i, j] = tileIndexOf(x, y);
   if (!m.store.index.tiles[tileKey(i, j)]) return true; // daar is niets te laden (zee, buiten de kaart)
   return m.resident.has(`${i},${j}`);
 }
-export const LOS_TEKST = 'Je loopt los van de groep. Druk op {B} (controller: D-pad omhoog) om bij de groep te komen.';
-export const BUDGET_TEKST = 'Te veel groepen uit elkaar voor het geheugen van het spel. Druk op {B} (controller: D-pad omhoog) om bij de groep te komen, anders word je zo teruggezet.';
-export const LOS_MELD_M = 300; // m: vanaf hier zegt het spel een keer hoe je bij de groep komt
 export const WACHT_TEKST = 'De wereld hier wordt nog geladen. Even wachten.';
 
-// Is deze speler los van de gastheer toegestaan? { ok, wacht }; zie coopfoci.js losBesluit
+// Is de wereld rond deze speler klaar? { ok, wacht }; zie coopfoci.js losBesluit. Een speler wordt hier nooit om zijn afstand geweigerd.
 export function losVoor(world, slot, x, y) {
   const p = hoofdspeler(world), info = world.coopFociInfo, n = world.coopNet;
   if (!info || !p) return { ok: false, wacht: false }; // een sprong van de gastheer (snelreizen, herstel) haalt niemand meer bij: iedereen speelt vrij door de wereld
-  const r = losBesluit({ aan: true, slot, bediend: info.bediend, dHost: Math.hypot(x - p.x, y - p.y), maxAfstand: MAX_AFSTAND, geladen: tegelGeladen(world, x, y) });
+  const r = losBesluit({ aan: true, slot, bediend: info.bediend, geladen: tegelGeladen(world, x, y) });
   return { ok: r.ok, wacht: r.wacht };
 }
 
-zetBestuurHaken({ los: (w, slot, x, y) => losVoor(w, slot, x, y), bijGroep: (w, lichaam, a) => zetBijGroep(w, lichaam, a) }); // voor coopbestuur.js
-const buitenBudget = (world, slot) => !!(world.coopFociInfo && world.coopFociInfo.buiten.has(slot));
+zetBestuurHaken({ los: (w, slot, x, y) => losVoor(w, slot, x, y), droog: (w, lichaam, a) => zetDroogBij(w, lichaam, a) }); // voor coopbestuur.js
 
 // Elke host-tick: de plekken van alle spelers in het register, de foci daaruit (world.coopFoci: alleen met meer dan een focus, zodat alles
 // bij een groep precies zo blijft als voorheen) en wie er bediend wordt. Uit (standaard): geen foci.
@@ -926,7 +919,7 @@ export function werkFoci(world, dt = 0) {
   const weg = new Set(n.hub.roster.spelers.filter((s) => s.verbinding === 'lost').map((s) => s.slot));
   // Elke gast is een figuur (#502), dus de lus hieronder dekt ook plek 1. De computermetgezel hoort bij geen plek.
   for (const fig of Object.values(figures(world))) if ((!fig.inVeh || bestuurt(fig)) && !weg.has(fig.slot)) zetPlek(n.foci, fig.slot, fig.x, fig.y);
-  const info = bouwFoci({ x: p.x, y: p.y }, n.foci, { max: FOCI_MAX, maxAfstand: MAX_AFSTAND });
+  const info = bouwFoci({ x: p.x, y: p.y }, n.foci, { max: FOCI_MAX });
   world.coopFociInfo = info;
   world.coopFoci = info.foci.length > 1 ? info.foci : null;
   return info;
@@ -980,87 +973,47 @@ export function zetInBoot(world, lichaam) {
 }
 const BOOT_MELD = 'Je zit weer in de boot.'; zetGroepWarpHaken({ inBoot: zetInBoot }); // groepwarp.js: de vluchtboot van M06 neemt de gasten mee
 
-// Heeft deze figuur een eigen interessegebied (coopfoci.js), dus een groep ver van de gastheer? Dan loopt hij vrij, zoals
-// elke speler die uit elkaar gaat (#429). Zit hij in de groep van de gastheer zelf (binnen de samenvoegafstand van 150 m),
-// dan geldt de band van 110 m. Zonder foci (een testwereld) geldt de band altijd. Zo is de afstandsregel expliciet: de
-// wereld rond de gastheer is geladen, dus daar hoort een figuur bij de groep te blijven; verder weg laadt het spel de
-// wereld rond zijn eigen focus en is er geen grens meer.
-function eigenGroep(world, slot) {
-  const foci = world.coopFociInfo && world.coopFociInfo.foci;
-  if (!foci || !foci.length) return false;
-  for (const f of foci) if (Array.isArray(f.slots) && f.slots.includes(slot)) return !f.host;
-  return false;
+// Een droge plek voor een lichaam dat vastzit of uit een voertuig stapt: eerst rond de plek waar het zelf staat, nooit bij de gastheer.
+function zetDroogBij(world, lichaam, a0) {
+  const plek = drogePlekBij(world, lichaam.x, lichaam.y, a0);
+  if (plek) { lichaam.x = plek.x; lichaam.y = plek.y; }
+  lichaam.vx = 0; lichaam.vy = 0;
+  return !!plek;
 }
 
-// Een extra speler (plek 2 en hoger) heeft geen band zoals Tessa; loopt hij te ver van de gastheer, dan is de wereld daar niet geladen
-// (geen gebouwen, geen grond). Eerst een melding, daarna zet de gastheer hem bij de groep (#366). Met spelers uit elkaar (#429)
-// geldt dat alleen voor wie geen eigen focus heeft: zie eigenGroep.
-export function bandFiguren(world, dt) {
+// Elke extra speler (plek 2 en hoger) mag overal lopen (#429, docs/COOP-GAST.md): geen waarschuwing, geen band, geen terugzetten. De gastheer laadt de wereld
+// rond elke speler (coopfoci.js). Wat hier nog gebeurt: staat de wereld rond hem nog niet klaar, dan staat hij even stil, en zit hij vast in water of een muur,
+// dan zet de gastheer hem op de dichtstbijzijnde droge plek bij hemzelf.
+export function wachtFiguren(world, dt) {
   const p = hoofdspeler(world); if (!p || !Number.isFinite(p.x)) return;
-  const v = p.inVehicle; // alleen voor de uitgeschakelde meerij-tak hieronder; de snelheid van de host telt niet mee: een gast wordt er nooit door teruggezet
   for (const fig of Object.values(figures(world))) {
     if (fig.inVeh) { fig.wacht = false; continue; }
-    const d = Math.hypot(fig.x - p.x, fig.y - p.y), los = losVoor(world, fig.slot, fig.x, fig.y), band = FIGUUR_BAND;
-    const losLopen = los.ok && eigenGroep(world, fig.slot); // een eigen groep ver weg: geen band, wel de melding hoe hij terugkomt
-    const plek = false; // niemand wordt vanzelf in een voertuig gezet: te ver weg betekent naast de gastheer, instappen doet de speler zelf met E
-    if (losLopen) { // los van de groep, maar de wereld is voor hem geladen: niet terugzetten, wel een keer zeggen hoe hij terugkomt
-      if (d > LOS_MELD_M && !fig.losGemeld) { fig.losGemeld = true; if (world.coopMeld) world.coopMeld(fig.slot, LOS_TEKST); }
-      if (d <= LOS_MELD_M) fig.losGemeld = false;
-      fig.gewaarschuwd = false;
-      if (los.wacht && !fig.wacht && world.coopMeld) world.coopMeld(fig.slot, WACHT_TEKST);
-      fig.wacht = los.wacht; fig.ongeladen = los.wacht ? (fig.ongeladen || 0) + dt : 0;
-      if (fig.wacht) { fig.vx = 0; fig.vy = 0; }
-      fig.verTijd = los.wacht && fig.ongeladen >= ONGELADEN_S ? FIGUUR_TERUG_S : 0;
-    } else {
-      fig.wacht = false; fig.ongeladen = 0; fig.losGemeld = false;
-      if (d > FIGUUR_WAARSCHUWING && !fig.gewaarschuwd) { fig.gewaarschuwd = true; if (world.coopMeld) world.coopMeld(fig.slot, buitenBudget(world, fig.slot) ? BUDGET_TEKST : 'Blijf bij de groep: als je te ver weg gaat, word je teruggezet.'); }
-      if (d <= FIGUUR_WAARSCHUWING) fig.gewaarschuwd = false;
-      fig.verTijd = d > band ? (fig.verTijd || 0) + dt : 0;
-    }
-    fig.vastMeet = (fig.vastMeet || 0) + dt; // vast in water of een muur (bijvoorbeeld na een sprong van de gastheer): vier keer per seconde meten, want er kunnen tot 16 spelers zijn
+    const los = losVoor(world, fig.slot, fig.x, fig.y);
+    if (los.wacht && !fig.wacht && world.coopMeld) world.coopMeld(fig.slot, WACHT_TEKST);
+    fig.wacht = los.wacht;
+    if (fig.wacht) { fig.vx = 0; fig.vy = 0; }
+    fig.vastMeet = (fig.vastMeet || 0) + dt; // vast in water of een muur: vier keer per seconde meten, want er kunnen tot 16 spelers zijn
     if (fig.vastMeet >= 0.25) { fig.vastTijd = !fig.swimming && world.coopVrij && !world.coopVrij(fig.x, fig.y, world) ? (fig.vastTijd || 0) + fig.vastMeet : 0; fig.vastMeet = 0; }
-    if (fig.verTijd >= (d > 300 && !los.ok ? 0.5 : FIGUUR_TERUG_S) || fig.vastTijd >= FIGUUR_TERUG_S) { // te lang buiten de groep zonder eigen interessegebied (meer dan acht groepen), of vast: terug bij de groep
-      fig.verTijd = 0; fig.vastTijd = 0; fig.gewaarschuwd = false; fig.losGemeld = false; fig.wacht = false; fig.ongeladen = 0; fig.vx = 0; fig.vy = 0;
-      if (plek) { fig.inVeh = v; fig.coopVoertuig = true; fig.stoel = vrijeStoel(world, fig, v); fig.x = v.x; fig.y = v.y; if (world.coopMeld) world.coopMeld(fig.slot, 'Je rijdt mee. Met {E} stap je uit als het voertuig stilstaat.'); continue; } // is er plek, dan zit hij weer in het voertuig (geen eindeloos terugzetten)
-      if (!zetBijGroep(world, fig, (fig.slot * 1.7) % (Math.PI * 2))) {
+    if (fig.vastTijd >= VAST_TERUG_S) {
+      fig.vastTijd = 0; fig.wacht = false; fig.vx = 0; fig.vy = 0;
+      if (!zetDroogBij(world, fig, (fig.slot * 1.7) % (Math.PI * 2))) {
         if (zetInBoot(world, fig)) { if (world.coopMeld) world.coopMeld(fig.slot, BOOT_MELD); continue; }
         continue; // nergens droog en geen boot: hij blijft staan en de volgende meting probeert het opnieuw (geen valse melding)
       }
-      if (world.coopMeld) world.coopMeld(fig.slot, 'Je staat weer bij de groep.');
+      if (world.coopMeld) world.coopMeld(fig.slot, 'Je zat vast. Je staat weer op een droge plek.');
     }
   }
 }
 
-// De speler van Tessa (plek 1) heeft dezelfde band als een extra speler (#388): eerst een melding, dan zet de gastheer haar bij de groep, of
-// laat haar meerijden als hij wegrijdt en er plek is. Vroeger hield een harde lijn van 38 m haar vast: wie het paarse lijntje volgde of
-// verder liep kon alleen nog terug. Met spelers uit elkaar (#429) zie bandFiguren.
-export function bandMetgezel(world, dt) {
+// De speler van Tessa (plek 1) mag net zo ver weg als elke andere speler (#388): alleen het laden van de wereld om haar heen laat haar even stilstaan.
+export function wachtMetgezel(world, dt) {
   const c = world.companion, p = hoofdspeler(world);
   if (!c || !p || !world.coop || !world.coop.remote || c.inVehicle || c.state === 'dead' || !Number.isFinite(p.x) || !Number.isFinite(c.x)) { if (c) c.coopWacht = false; return false; }
-  const v = p.inVehicle;
-  const d = Math.hypot(c.x - p.x, c.y - p.y), los = losVoor(world, 1, c.x, c.y), band = FIGUUR_BAND;
-  if (los.ok) {
-    if (d > LOS_MELD_M && !c.losGemeld) { c.losGemeld = true; if (world.coopMeld) world.coopMeld(1, LOS_TEKST); }
-    if (d <= LOS_MELD_M) c.losGemeld = false;
-    c.gewaarschuwd = false;
-    if (los.wacht && !c.coopWacht && world.coopMeld) world.coopMeld(1, WACHT_TEKST);
-    c.coopWacht = los.wacht; c.ongeladen = los.wacht ? (c.ongeladen || 0) + dt : 0;
-    if (c.coopWacht) { c.vx = 0; c.vy = 0; }
-    c.verTijd = los.wacht && c.ongeladen >= ONGELADEN_S ? FIGUUR_TERUG_S : 0;
-  } else {
-    c.coopWacht = false; c.ongeladen = 0; c.losGemeld = false;
-    if (d > FIGUUR_WAARSCHUWING && !c.gewaarschuwd) { c.gewaarschuwd = true; if (world.coopMeld) world.coopMeld(1, buitenBudget(world, 1) ? BUDGET_TEKST : 'Blijf bij de groep: als je te ver weg gaat, word je teruggezet.'); }
-    if (d <= FIGUUR_WAARSCHUWING) c.gewaarschuwd = false;
-    c.verTijd = d > band ? (c.verTijd || 0) + dt : 0;
-  }
-  if (c.verTijd < (d > 300 && !los.ok ? 0.5 : FIGUUR_TERUG_S)) return false;
-  c.verTijd = 0; c.gewaarschuwd = false; c.losGemeld = false; c.coopWacht = false; c.ongeladen = 0; c.vx = 0; c.vy = 0;
-  const plek = false; // geen automatisch meerijden: te ver weg betekent naast de gastheer, instappen doet ze zelf met E
-  if (plek) { c.inVehicle = v; v.passenger = 'companion'; c.coopUit = false; if (world.coopMeld) world.coopMeld(1, 'Je rijdt mee. Met {E} stap je uit als het voertuig stilstaat.'); return true; }
-  const droog = zetBijGroep(world, c, Math.PI * 1.7);
-  if (!droog && zetInBoot(world, c)) { if (world.coopMeld) world.coopMeld(1, BOOT_MELD); return true; }
-  if (droog && world.coopMeld) world.coopMeld(1, 'Je staat weer bij de groep.'); // geen droge plek en geen boot: niet claimen dat het gelukt is (#366)
-  return true;
+  const los = losVoor(world, 1, c.x, c.y);
+  if (los.wacht && !c.coopWacht && world.coopMeld) world.coopMeld(1, WACHT_TEKST);
+  c.coopWacht = los.wacht;
+  if (c.coopWacht) { c.vx = 0; c.vy = 0; }
+  return c.coopWacht;
 }
 
 // B (gast): "Bij de groep komen": de gastheer zet je lichaam naast zich. Een gast die los loopt kan zo altijd terug (#429).
@@ -1078,7 +1031,7 @@ export function bijGroepHost(world, slot) {
   const lichaam = lichaamVan(world, slot, true); // (#516) elke gast is een figuur, ook plek 1
   if (!lichaam || lichaam.inVehicle || lichaam.inVeh) return false; // elke gast is een figuur (#502): geen aparte dode-Tessa-regel meer
   const droog = zetBijGroep(world, lichaam, (slot * 1.7) % (Math.PI * 2));
-  lichaam.verTijd = 0; lichaam.wacht = false; lichaam.coopWacht = false; lichaam.ongeladen = 0;
+  lichaam.wacht = false; lichaam.coopWacht = false; lichaam.ongeladen = 0;
   if (!droog && zetInBoot(world, lichaam)) { if (world.coopMeld) world.coopMeld(slot, BOOT_MELD); return true; }
   if (droog && world.coopMeld) world.coopMeld(slot, 'Je staat weer bij de groep.');
   return true;

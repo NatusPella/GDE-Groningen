@@ -502,7 +502,7 @@ export function moveFigure(f, dt, world) {
       && dist(f.x, f.y, f.droogX, f.droogY) <= FIGUUR_DROOG_TERUG_M;
     if (terug) { f.x = f.droogX; f.y = f.droogY; }
     f.vx = 0; f.vy = 0;
-    if (isInWater(map, f.x, f.y)) return; // nergens droog in de buurt: coopnet.js bandFiguren zet hem bij de groep
+    if (isInWater(map, f.x, f.y)) return; // nergens droog in de buurt: coopnet.js wachtFiguren zet hem op een droge plek
   }
   const steps = Math.max(1, Math.min(FIGUUR_STAPPEN_MAX, Math.ceil(Math.hypot(f.vx, f.vy) * dt / (f.radius * FIGUUR_STAP_DEEL))));
   const sdt = dt / steps;

@@ -54,7 +54,7 @@ const world = {
 };
 B.zetBestuurHaken({
   vind: () => auto, vindProp: () => null, rijProp: () => null,
-  misdaad: (w, slot, kind) => misdaden.push([slot, kind]), enter(l, v) { v.driver = 'player'; l.inVehicle = v; ingevoerd.push(v); }, exit() {}, drive() {}, los: () => ({ ok: true, wacht: false }), bijGroep: () => true,
+  misdaad: (w, slot, kind) => misdaden.push([slot, kind]), enter(l, v) { v.driver = 'player'; l.inVehicle = v; ingevoerd.push(v); }, exit() {}, drive() {}, los: () => ({ ok: true, wacht: false }), droog: () => true,
 });
 t('een gast: eerste E morrelt, de auto blijft dicht', () => {
   B.bestuurInstappen(world, 1);

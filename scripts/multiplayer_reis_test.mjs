@@ -26,7 +26,7 @@ t('de gast reist: de host zet zijn lichaam neer, daarna betaalt hij', () => {
   const [r] = s.lever();
   assert.ok(r.ok);
   const f = s.host.coopFigures[1];
-  assert.deepEqual([f.x, f.y, f.vx, f.vy, f.verTijd], [5200, -800, 0, 0, 0], 'op de plek, stil, en de band zet hem niet terug');
+  assert.deepEqual([f.x, f.y, f.vx, f.vy], [5200, -800, 0, 0], 'op de plek, stil, en niemand zet hem terug');
   assert.equal(s.gast.money, 88);
   assert.ok(s.gast.msgs.includes(R.REIS_TEKST.ok));
 });
