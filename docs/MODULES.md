@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2323 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2326 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -885,7 +885,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorglass.js | 771 | Window glass with interior mapping: every pane shows a fake room (ray/box intersection in pane-local metres) behind fresnel-weighted reflections. |
 | interiorisolation.js | 87 | Binnenruimte-isolatie in het spel (eigenaar 22-11: "ik zie nog dingen uit de wereld door de interieurs heenkomen, los dat structureel op"). |
 | interiorkinds.js | 222 | The interior kinds (epic Interieurs, #1150) as data: what a building type becomes inside, how big the hall must be, when the door is open, what is heard insi... |
-| interiorlayout.js | 1372 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
+| interiorlayout.js | 1394 | The layout generator of the interiors (epic Interieurs, #1150): hall rectangle + kind + seed in, a layout out: rooms, partition walls, furniture, spots for p... |
 | interiorload.js | 48 | Wanneer een interieur gebouwd wordt (#1550): niet meer alleen binnen 24 m, maar binnen 24 m EN met zicht op een raam of de deur, of vlakbij, of omdat een scè... |
 | interiorlook.js | 96 | The look of the rooms behind the windows, as plain numbers (epic Interieurs, #1150). |
 | interiormap.js | 66 | The map layer "Betreedbaar" (epic Interieurs, #1150, round 2): the places you can walk into, as a small door badge on the full map. |
@@ -893,9 +893,12 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interioropening.js | 39 | Openingstijden van de panden die je kunt betreden (opdracht eigenaar 19-12, "winkels, horeca, publiek: openingstijden"; epic #1150). |
 | interiorplaces.js | 119 | Named places that can be entered (epic Interieurs, #1150; wish of the owner 28-11: "Ook alle kerken en belangrijke gebouwen"). |
 | interiorplanner.js | 30 | Which interiors live right now (epic Interieurs, #1150): the rule of the stream planner for interiors, as a pure function so a walk along a street can be sim... |
+| interiorprofile.js | 39 | Het gebouwprofiel zoals de interieurs het nodig hebben (opdracht eigenaar 19-12, "interieurs overal waar die passen"; epic #1150): gebouwprofiel(b) -> { type... |
 | interiorprops_data.js | 31 | GEGENEREERD door scripts/akte1/meubels_converteer.mjs uit de CC0-packs van Quaternius (zie docs/MEUBEL-LICENTIES.md). |
 | interiorprops3d.js | 145 | Meubels en huisraad uit het interieurregister (propregister.js INTERIEUR_REGISTER; de data maakt scripts/akte1/meubels_converteer.mjs in interiorprops_data.js). |
-| interiorrules.js | 163 | From a building to its interior plan (epic Interieurs, #1150): is it enterable, what kind, how big is the hall behind the front door, and what is in it. |
+| interiorroomfill.js | 115 | De kamers van interiorrooms.js in een plan zetten: de tussenmuren met hun deuropeningen, en per kamer de meubels die bij de functie en het tijdperk van het p... |
+| interiorrooms.js | 206 | De kamerindeling van een interieur (opdracht eigenaar 19-12, "interieurs overal waar die passen"; epic #1150, #1162). |
+| interiorrules.js | 165 | From a building to its interior plan (epic Interieurs, #1150): is it enterable, what kind, how big is the hall behind the front door, and what is in it. |
 | interiors.js | 908 | Enterable interiors in the world itself (epic Interieurs, #1150, docs/INTERIEURS-21-11.md, ADR 0044). |
 | interiorseats.js | 69 | De zitplekken in de interieurs (#1400): dezelfde ankers als waar de mensen van het pand op zitten (interioractivity.js anchorsOf: stoel, kruk, bank, kerkbank... |
 | interiorsight.js | 30 | Looking into an interior from outside (epic Interieurs, #1150, round 4). |

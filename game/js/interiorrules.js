@@ -12,6 +12,7 @@ import { mulberry32 } from './rng.js';
 import { hasUpper, makeStairs, generateUpperSteps, MIN_FLOOR_H } from './interiorupper.js';
 import { homeLook } from './interiorlook.js';
 import { isOpenAt } from './interioropening.js';
+import { gebouwprofiel } from './interiorprofile.js';
 
 export const MIN_CEILING = 2.1;   // lower than this is no room to stand in (r7: was 2.3; 526 of 8.328 sampled houses have two storeys of 2.25 m in the facade, ceiling 2.1 m)
 export const HOME_UNTYPED_MIN = { w: 3.4, d: 4.5 }; // the smallest hall of a home without an OSM type
@@ -119,18 +120,19 @@ function* planKind(b, ks, opts) {
   if (look && opts.style) look = { ...look, ...opts.style, accent: opts.style.accent ?? opts.style.fabric ?? look.accent }; // Homebase: the colours of a home you live in
   // a second floor where the building has one and the kind can use it (woningen, kantoren, hotels, winkels met een etage)
   let stairs = null, upper = null, layout = null, height2 = 0;
+  const profile = gebouwprofiel(b); // 19-12: era, floors and area for the room planner (pure, nothing stored)
   const floors = en.floors || 1, floorH = en.floorH || 3;
   if (opts.upper !== false && floors >= 2 && hasUpper(ks.kind, ks.sub) && floorH >= MIN_FLOOR_H) {
     stairs = makeStairs(hall, door, mulberry32(seed ^ 0x2545f491), floorH);
     if (stairs) {
-      layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan });
+      layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, stairs, style, info: !!info, openPlan, profile });
       yield 'etage';
       height2 = Math.max(2.3, Math.min(floorH - 0.15, (en.depth || floorH * 2) - floorH - 0.15));
       upper = layout ? yield* generateUpperSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height2, look }, layout, stairs) : null;
       if (!upper) { stairs = null; layout = null; }
     }
   }
-  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan });
+  if (!layout) layout = yield* generateLayoutSteps({ kind: ks.kind, sub: ks.sub, seed, hall, door, height: ceiling, look, style, info: !!info, openPlan, profile });
   if (!layout) return { ok: false, why: 'layout', kind: ks.kind, sub: ks.sub, hall, door, height: ceiling };
   layout.upper = upper;
   return {

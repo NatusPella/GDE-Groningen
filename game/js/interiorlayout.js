@@ -11,6 +11,8 @@
 // blocks the door, every spot of people and of use is reachable on foot from the door (0.3 m
 // clearance), partition walls keep their doorways open.
 import { mulberry32 } from './rng.js';
+import { planRooms } from './interiorrooms.js';
+import { applyRoomWalls, furnishRooms, ERA_LOOK } from './interiorroomfill.js';
 import { WINKEL } from './winkelkit.js';
 import { KINDS } from './interiorkinds.js';
 import { fillBigHall } from './interiorfill.js';
@@ -395,9 +397,28 @@ function homeStyleExtras(p, living, kitchen) {
   }
 }
 
+// 19-12 (opdracht eigenaar, "interieurs overal waar die passen"): a bigger home on one floor gets its rooms from the room planner
+// (interiorrooms.js): the living room at the front, a corridor with the kitchen, bathroom, bedrooms and toilet, furnished per room and per
+// era of the building (interiorroomfill.js). Smaller homes, homes with an upper floor and the story buildings keep the recipe below.
+export const ROOMS_HOME_MIN = { W: 5.8, D: 9.5 };
+const roomsHome = (p) => !!p.profile && !p.stairs && !p.openPlan && p.W >= ROOMS_HOME_MIN.W && p.D >= ROOMS_HOME_MIN.D;
+function roomsHomeRecipe(p) {
+  const H = p.hall, look = p.look || {}, era = p.profile.tijdperk | 0;
+  const rp = planRooms({ kind: 'woning', hall: H, seed: Math.floor(p.rnd() * 4294967295), profile: { ...p.profile, lagen: 1 } });
+  applyRoomWalls(p, rp);
+  const living = rp.rooms[0], kitchen = rp.rooms.find((r) => r.role === 'keuken') || null;
+  p.add('coatrack', H.u1 - 0.3, H.v0 + 0.5, 0.4, 0.3, FACE.W, { h: 1.7, solid: true });
+  homeStyleExtras(p, living, kitchen); // the details of the type of home first (piano, stove, bike), then the rooms around them
+  furnishRooms(p, rp, { era });
+  p.useAt('rondkijken', H.u0 + p.W / 2, H.v0 + 2.0, 1.4, { face: FACE.BACK });
+  const el = ERA_LOOK[era] || ERA_LOOK[0];
+  p.palette = { wall: look.wall ?? 0xe8dcc4, floor: era ? el.floor : look.floor ?? 0x9a7448, floorPattern: 0, accent: look.accent ?? 0x8a3a3a, ceil: 0xf4f0e8 };
+}
+
 function homeRecipe(p, sub) {
   if (sub === 'studentenkamer') return studentRecipe(p);
   if (sub === 'appartement') return apartmentRecipe(p);
+  if (roomsHome(p)) return roomsHomeRecipe(p);
   const H = p.hall, W = p.W, D = p.D;
   const look = p.look || {};
   const living = { ...H, v1: H.v0 + Math.max(3.2, D * 0.55) };
@@ -1337,6 +1358,7 @@ export function* generateLayoutSteps(spec) {
     p.stairs = st;
     p.style = spec.style || null; // 28-11: rij, hoek, half, vrij, boerderij or huis (homes only)
     p.look = spec.look || null;
+    p.profile = spec.profile || null; // 19-12: the building profile (interiorprofile.js): era, floors, area for the room planner
     p.openPlan = !!spec.openPlan; // the story building (Wiebelwerk) keeps its open-plan office: the cutscenes of M18 need the free floor
     p.pickFabric = spec.look && spec.look.fabric != null ? spec.look.fabric : FABRIC[Math.floor(p.rnd() * FABRIC.length)];
     p.pickFabric2 = FABRIC[Math.floor(p.rnd() * FABRIC.length)];

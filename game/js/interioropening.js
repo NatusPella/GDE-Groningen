@@ -4,7 +4,7 @@
 // altijd open (eigenaarsbesluit 21-11 blijft voor het eigen pand gelden). Ruime zomertijden; nachtzaken lopen over middernacht (sluit > 24).
 // Samen spelen: de zonnetijd is voor iedereen gelijk, dus elke speler ziet dezelfde deur open of dicht; er gaat niets over het net.
 
-export const ALWAYS = [0, 24];
+const ALWAYS = [0, 24];
 // [open, sluit] in uren; sluit boven 24 is na middernacht
 export const OPENING = {
   winkel: { _: [9, 21], supermarkt: [8, 22], bakker: [7, 18], slager: [8, 18], snackbar: [11, 25], kiosk: [7, 22], bloemist: [9, 18], kapper: [9, 18] },

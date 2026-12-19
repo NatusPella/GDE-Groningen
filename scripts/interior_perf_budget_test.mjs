@@ -61,18 +61,21 @@ for (const kind of KIND_IDS) for (const sub of subsFor(kind)) for (let i = 0; i 
   const K = KINDS[kind];
   const f = i / 5; // van de kleinste hal tot ca. 14 bij 16 m erboven
   const w = K.minW + 0.6 + f * 14 + rnd() * 1.5, d = K.minD + 0.6 + f * 16 + rnd() * 1.5;
-  cases.push({ kind, sub, ...building(kind, sub, w, d, rnd), w, d });
+  const c = { kind, sub, ...building(kind, sub, w, d, rnd), w, d };
+  if (kind === 'woning' && !sub && i % 2) { c.b.entrance = { ...c.b.entrance, floors: 1 }; c.b.year = 1890 + i * 25; } // a home on one floor: the room planner (interiorrooms.js)
+  cases.push(c);
 }
 ok(cases.length >= 200, 'de steekproef heeft minstens 200 interieurs', String(cases.length));
 
 const perType = {};
-let planned = 0;
+let planned = 0, roomsPlans = 0;
 for (const c of cases) {
   const before = JSON.stringify(c.b);
   const [planMs, plan] = best3(() => maxUnit(planInteriorSteps(c.b, { spot: c.spot })));
   ok(JSON.stringify(c.b) === before, `${c.kind}/${c.sub}: plannen schrijft niets in het pand (eis 1: niets per gebouw opgeslagen)`);
   if (!plan.ok) continue;
   planned++;
+  if (plan.layout.rooms.some((r) => r.id === 'badkamer')) roomsPlans++;
   ok(JSON.stringify(planInterior(c.b, { spot: c.spot }).layout.items) === JSON.stringify(plan.layout.items), `${c.kind}/${c.sub}: in plakken plannen geeft hetzelfde plan als in een keer (Samen spelen: deterministisch)`);
   const [geoMs, g] = best3(() => maxUnit(B3.buildInteriorGeometrySteps(plan, 0, { x: 0, y: 0 }, { sliceMs: SLICE })));
   const t0 = performance.now(); const whole = B3.buildInteriorGeometry(plan, 0, { x: 0, y: 0 }); const wholeMs = performance.now() - t0;
@@ -85,6 +88,7 @@ for (const c of cases) {
   r.n++; r.planUnit = Math.max(r.planUnit, planMs); r.geoUnit = Math.max(r.geoUnit, geoMs); r.geoAll = Math.max(r.geoAll, wholeMs); r.tri = Math.max(r.tri, g.triangles);
 }
 ok(planned >= 200, 'minstens 200 interieurs van de steekproef zijn gepland', String(planned));
+ok(roomsPlans >= 2, 'de steekproef heeft woningen met kamers uit de kamerplanner (gang, badkamer)', String(roomsPlans));
 
 // --- 2. het echte bouwpad van het spel (interiors.js) en de tellers -------------------------------------------------------------------
 const player = { x: 0, y: -3, z: 0, angle: 0, inVehicle: null, swimming: false, dead: false, gz: 0 };
