@@ -18,6 +18,7 @@ import {
 import { REWARD_PIECES } from './collectrewards.js'; // G38: stukken die je alleen met verzamelen krijgt
 import { kitShirtSpec, patternGeometry, npcFootballer } from './clothingkit.js';
 import { detailLook } from './outfitdetail.js'; // #1151: meer detail per stuk (kraag, banden, zakken, patronen) als lijst voor het model
+import { volumeLook } from './volumedefs.js'; // #1151: echte kledingstukken met volume (jas, broek, schoen, hoed, sjaal, tas) als lijst voor de modulaire mens
 import { HAIR_STYLE_IDS, HAIR_COLORS, HAIR_COLOR_BY_ID, HAIR_STYLES, DEFAULT_HAIR, NPC_HAIR, NPC_HAIR_COLORS, parseHair, BODY_IDS, BODY_TYPES, NPC_BODY } from './clothinghair.js';
 
 export const CHARS = ['tammo', 'anita'];
@@ -434,6 +435,7 @@ export function outfitToLook(worn, base = {}, extras = null) {
   if (hair) { out.hairStyle = hair.style; if (hair.hex != null) out.hair = hair.hex; }
   if (worn.body && BODY_TYPES[worn.body]) out.body = worn.body;
   look.detail = detailLook(worn); // [[sleutel, kleur]] of null: models3d_outfitdetail.js tekent de extra vlakken
+  look.volume = volumeLook(worn); // [[model, maten]] of null: kledingvolume.js bouwt de echte kledingstukken met volume (modulaire mens)
   out.shirt = shirt;
   out.look = look;
   return out;

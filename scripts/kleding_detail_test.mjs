@@ -195,7 +195,7 @@ t('Samen spelen: de outfitcode draagt elke outfit zonder groei per speler en elk
   // een oudere client kent de nieuwe stukken niet: onbekende nummers worden overgeslagen, zonder fout
   const code = C.encodeOutfit(O.OUTFIT_BY_ID.politie.worn).replace(/^(k\d.{4})/, '$1') + 'zzzz';
   assert.ok(C.decodeOutfit(code));
-  assert.equal(O.DETAIL_VERSION, 1);
+  assert.equal(O.DETAIL_VERSION, 2);
 });
 
 t('modulair model: elke outfit wordt een mens met één mesh, het detail zit in de lijf-geometrie en kost geen extra materiaal', () => {
@@ -214,10 +214,10 @@ t('modulair model: elke outfit wordt een mens met één mesh, het detail zit in 
       const key = JSON.stringify(ol.look.detail);
       if (!ol.look.detail) continue;
       assert.ok(m.userData.qLook.wear.includes('outfitdetail'), `${d.id}: wear`);
-      const w = [...m.userData.qRig.wearCache.entries()].find(([k, v]) => v && v.id === 'outfitdetail' && k.endsWith(JSON.stringify({ detail: ol.look.detail, level: 1 }))) ;
+      const w = [...m.userData.qRig.wearCache.entries()].find(([k, v]) => v && v.id === 'outfitdetail' && k.includes(JSON.stringify(ol.look.detail)) && k.includes('"level":1'));   // met volume komt er een lift bij (kledingvolume.js)
       assert.ok(w, `${d.id}: kledingdeel gebouwd`);
       const wr = w[1], bones = m.userData.qRig.man.bones;
-      assert.ok(wr.tris >= 8 && wr.tris <= W.WEAR_REGISTER.outfitdetail.norm.tris[1], `${d.id}: ${wr.tris} driehoeken`);
+      assert.ok((wr.tris >= 8 || ol.look.volume) && wr.tris <= W.WEAR_REGISTER.outfitdetail.norm.tris[1], `${d.id}: ${wr.tris} driehoeken`);   // een outfit helemaal in volume heeft geen platte vlakken meer nodig
       assert.ok(wr.pos.every(Number.isFinite) && wr.bone.every((b) => b >= 0 && b < bones.length), `${d.id}: eindige punten`);
       let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
       for (let i = 0; i < wr.pos.length; i++) { lo[i % 3] = Math.min(lo[i % 3], wr.pos[i]); hi[i % 3] = Math.max(hi[i % 3], wr.pos[i]); }

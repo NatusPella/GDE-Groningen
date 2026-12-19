@@ -77,18 +77,21 @@ export function lookFromAppearance(a, partIds) {
   const sb = a.shirtBands, kit = sb && ((sb.bands && sb.bands.length) || (sb.cells && sb.cells.length) || sb.number || sb.sponsor) ? sb : null;
   // kleding die het pack mist (modularwear.js): bril, sjaal, rugzak en schoudertas; de kleur komt uit de look
   const extras = kit ? ['voetbalshirt'] : [], wearParams = {};
-  if (L.glasses || L.shades) { extras.push('bril'); wearParams.bril = { shades: !!L.shades }; }
-  if (L.scarf) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
-  if (L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
-  else if (L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
+  // kleding met volume (#1151, kledingvolume.js): wat een volumemodel heeft vervangt de platte bril, sjaal, tas en handschoen; de rest van de look blijft
+  const vol = !cop && L.volume && L.volume.length ? L.volume : null, volHas = (m) => !!vol && vol.some((e) => e[0] === m);
+  if (vol) { extras.push('kledingvolume'); wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1]]), level: a.vary ? 0 : 1 }; }
+  if ((L.glasses || L.shades) && !volHas('bril')) { extras.push('bril'); wearParams.bril = { shades: !!L.shades }; }
+  if (L.scarf && !volHas('sjaal')) { extras.push('sjaal'); wearParams.sjaal = { color: L.scarfColor, ...(Number.isFinite(L.scarfStripe) ? { stripe: L.scarfStripe, stripes: L.scarfStripes, long: L.scarfLong } : {}) }; }
+  if (!volHas('tas') && L.bag === 'backpack') { extras.push('rugzak'); wearParams.rugzak = { color: L.bagColor }; }
+  else if (!volHas('tas') && L.bag === 'shoulder') { extras.push('schoudertas'); wearParams.schoudertas = { color: L.bagColor }; }
   // kleding met detail (#1151, outfitdetail.js): patronen, banden, kragen, zakken en helmranden; gewone voorbijgangers (a.vary) krijgen alleen de grote kleurblokken
-  if (!cop && L.detail && L.detail.length) { extras.push('outfitdetail'); wearParams.outfitdetail = { detail: L.detail, level: a.vary ? 0 : 1 }; }
+  if (!cop && L.detail && L.detail.length) { extras.push('outfitdetail'); wearParams.outfitdetail = { detail: L.detail, level: a.vary ? 0 : 1, ...(vol ? { lift: Math.max(0, ...vol.filter((e) => e[0] === 'torso').map((e) => (e[1].ease ?? 0.016) + 0.008)) } : {}) }; }
   // sieraden en kleine kleding (#1611): wat de speler koopt komt als kledingdeel op het lijf (modularwear.js)
   if (!cop) {
     const acc = L.acc || {};
     if (acc.j) { extras.push('ketting'); wearParams.ketting = { kind: acc.j[0], color: acc.j[1] }; }
     if (acc.w) { extras.push('polsband'); wearParams.polsband = { kind: acc.w[0], color: acc.w[1] }; }
-    if (acc.h) { extras.push('handschoen'); wearParams.handschoen = { kind: acc.h[0], color: acc.h[1] }; }
+    if (acc.h && !volHas('handschoen')) { extras.push('handschoen'); wearParams.handschoen = { kind: acc.h[0], color: acc.h[1] }; }
     if (L.socks != null || L.guard != null) { extras.push('kousen'); wearParams.kousen = { socks: L.socks, guard: L.guard }; }
     if (L.captain != null) { extras.push('aanvoerdersband'); wearParams.aanvoerdersband = { color: L.captain }; }
   }
@@ -115,6 +118,7 @@ export function lookFromAppearance(a, partIds) {
   return {
     seed: a.seed ?? 1, rig, parts,
     skin: skinColor ?? 0xd9a47a, shirt: cop ? COP_NAVY : L.topColor ?? a.shirt ?? null, hair: a.vary && L.age === 'old' ? OLD_HAIR[Math.floor(hashf(a.seed ?? 1, 20) * OLD_HAIR.length)] : hairColor ?? 0x3b2a1e, pants: cop ? COP_NAVY : a.pants ?? 0x2f3b52,
+    capVolume: volHas('hoed'),
     wear: cop ? ['politiepet', 'politieuniform'] : extras.length ? extras : null, kit, wearParams: cop ? null : wearParams,
     shoes: a.shoes ?? null,   // schoenkleur uit de kleding (clothing.js outfitToLook), op het voetdeel
     tail: TAIL_KINDS.has(hairStyle) ? hairStyle : null, cap: CAPS.has(hat) ? hat : null, capColor: hat === 'tammo' ? (a.cap ?? L.capColor ?? 0xc8621e) : (L.hatColor ?? L.capColor ?? 0x2b2f36),

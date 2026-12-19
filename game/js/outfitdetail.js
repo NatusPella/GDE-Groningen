@@ -15,7 +15,7 @@ import { ITEM_BY_ID, PALETTE, parsePiece, SLOT_IDS, LOOKS, LOOK_BY_ID, colorHex 
 import { sampleCell, CHANNELS, hasCell } from './outfitatlas.js';
 import { torsoRings, loftPolygon, polygonRadius } from './torsoshape.js';
 
-export const DETAIL_VERSION = 1;
+export const DETAIL_VERSION = 2;   // 2 = met volume (kledingvolume.js); een oudere client (1) toont het stuk met de platte details
 export const CHEST_Y = 1.07;      // de borstbot (PERSON_RIG.CHEST_Y)
 export const NECK_Y = 1.49, HEAD_Y = 1.655;
 const HEAD_LOCAL = HEAD_Y - NECK_Y;

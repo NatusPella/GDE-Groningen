@@ -1,0 +1,134 @@
+// Kleding met volume (#1151): welk stuk uit de catalogus welk 3D-model krijgt en met welke maten. Pure data, zonder three of DOM.
+// kledingvolume.js bouwt de modellen; clothing.js zet worn om in look.volume met volumeLook(worn) en modularlooks.js geeft dat door aan modularwear.js.
+// Alleen de weergave verandert: stukken, outfit-codes en saves blijven zoals ze waren (append-only catalogus). Een stuk zonder regel hier houdt zijn
+// oude uiterlijk (kleine delen en patronen in outfitdetail.js, hoofddeksels van het pack).
+// Hoogtes (hem, waist) zijn niveaus van de romp: 0 = heup, 1 = hals; negatief = daaronder (lange jas, rok).
+import { parsePiece, colorHex } from './clothingdata.js';
+import { shadeHex } from './kledingvolume.js';
+
+
+const R = 0xdde4a6;   // reflecterend (outfitdetail.js REFLECT)
+const SLEEVE_BANDS = [[0.5, 0.58, R]];
+const POCKET_SIDE = [{ box: [-0.02, 0.1, 1.2, 1.7], rows: 1 }, { box: [-0.02, 0.1, -1.7, -1.2], rows: 1 }];
+const POCKET_CHEST = [{ box: [0.55, 0.65, 0.55, 0.85], rows: 1 }, { box: [0.55, 0.65, -0.85, -0.55], rows: 1 }];
+
+// [model, parameters (zonder kleur: die komt van het stuk)]
+export const VOLUME_ITEMS = {
+  // ---- tops
+  tshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
+  polo: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'kraag', buttons: 2, ease: 0.02, hemBand: false }],
+  overhemd: ['torso', { hem: 0.06, sleeve: 'lang', cuff: true, collar: 'kraag', buttons: 5, ease: 0.02, hemBand: false, pockets: [{ box: [0.5, 0.6, 0.45, 0.75], rows: 1 }] }],
+  zomerhemd: ['torso', { hem: 0.06, sleeve: 'elleboog', collar: 'kraag', buttons: 4, ease: 0.02, hemBand: false }],
+  blouse: ['torso', { hem: 0.08, sleeve: 'driekwart', collar: 'kraag', buttons: 4, ease: 0.02, hemBand: false }],
+  trui: ['torso', { hem: 0.1, sleeve: 'lang', cuff: true, collar: 'rol', ease: 0.022, hemBand: 0.045, hemEase: 0.01, cuffEase: 0.01 }],
+  hoodie: ['torso', { hem: 0.04, sleeve: 'lang', cuff: true, hood: true, collar: 'geen', cord: true, ease: 0.024, hemBand: 0.05, hemEase: 0.01, pockets: [{ box: [0.08, 0.3, -0.75, 0.75], rows: 1, cols: 2, lift: 0.012 }] }],
+  visserstrui: ['torso', { hem: 0.08, sleeve: 'lang', cuff: true, collar: 'rol', ease: 0.022, hemBand: 0.05, bands: [[0.25, 0.3, 0xe8e6e0], [0.4, 0.45, 0xe8e6e0], [0.55, 0.6, 0xe8e6e0]] }],
+  lange_mouw: ['torso', { hem: 0.08, sleeve: 'lang', cuff: false, collar: 'rond', ease: 0.02, hemBand: false }],
+  clubshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
+  supportershirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
+  wielershirt: ['torso', { hem: 0.04, sleeve: 'kort', collar: 'opstaand', ease: 0.02, hemBand: 0.04, zip: true }],
+  bandshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
+  dienstoverhemd: ['torso', { hem: 0.06, sleeve: 'kort', collar: 'kraag', buttons: 5, ease: 0.02, hemBand: false, pockets: POCKET_CHEST }],
+  jurk: ['torso', { hem: 0.2, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }, ['rok', { len: 'knie', flare: 0.3, waist: 0.2 }]],
+  schort: ['schort', {}],
+  // ---- jassen, blazers, vesten
+  jack: ['torso', { hem: 0.0, sleeve: 'lang', cuff: true, collar: 'opstaand', zip: true, ease: 0.026, hemBand: 0.035, hemEase: 0.008, pockets: POCKET_SIDE }],
+  korte_jas: ['torso', { hem: 0.08, sleeve: 'lang', cuff: true, collar: 'kraag', buttons: 4, ease: 0.024, pockets: POCKET_SIDE }],
+  zomerjas: ['torso', { hem: 0.1, sleeve: 'lang', cuff: false, collar: 'kraag', zip: true, ease: 0.02, hemBand: false }],
+  lange_jas: ['torso', { hem: -0.5, sleeve: 'lang', cuff: true, collar: 'kraag', lapel: true, buttons: 6, ease: 0.03, flare: 0.1, hemBand: 0.04, pad: 0.008 }],
+  colbert: ['torso', { hem: -0.1, sleeve: 'lang', cuff: true, collar: 'geen', lapel: true, buttons: 3, ease: 0.022, pad: 0.012, hemBand: false, pockets: [{ box: [0.05, 0.14, 0.7, 1.15], rows: 1 }, { box: [0.05, 0.14, -1.15, -0.7], rows: 1 }] }],
+  regenjas: ['torso', { hem: -0.28, sleeve: 'lang', cuff: true, collar: 'opstaand', hood: true, zip: true, ease: 0.03, flare: 0.05, hemBand: 0.03, pockets: POCKET_SIDE }],
+  werkjack: ['torso', { hem: -0.02, sleeve: 'lang', cuff: true, collar: 'kraag', buttons: 5, ease: 0.026, pockets: POCKET_CHEST }],
+  koksjas: ['torso', { hem: -0.2, sleeve: 'lang', cuff: true, collar: 'opstaand', buttons: 6, ease: 0.024, hemBand: false }],
+  uniformjas: ['torso', { hem: -0.06, sleeve: 'lang', cuff: true, collar: 'kraag', lapel: true, buttons: 4, ease: 0.024, pad: 0.01, pockets: [{ box: [0.05, 0.14, 0.7, 1.15], rows: 1 }, { box: [0.05, 0.14, -1.15, -0.7], rows: 1 }] }],
+  veiligheidsjas: ['torso', { hem: -0.06, sleeve: 'lang', cuff: true, collar: 'kraag', zip: true, ease: 0.028, bands: [[0.1, 0.2, R], [0.45, 0.55, R]], sleeveBands: SLEEVE_BANDS }],
+  trainingsjack: ['torso', { hem: 0.02, sleeve: 'lang', cuff: true, collar: 'opstaand', zip: true, ease: 0.02, hemBand: 0.04, hemEase: 0.006 }],
+  opwarmhesje: ['torso', { hem: 0.04, sleeve: 'geen', collar: 'rond', ease: 0.024, hemBand: false }],
+  dienstvest: ['torso', { hem: 0.0, sleeve: 'geen', collar: 'rond', zip: true, ease: 0.024, hemBand: 0.03, bands: [[0.55, 0.7, R]], pockets: [{ box: [0.05, 0.14, 0.7, 1.15], rows: 1 }, { box: [0.05, 0.14, -1.15, -0.7], rows: 1 }] }],
+  hivisvest: ['torso', { hem: 0.04, sleeve: 'geen', collar: 'rond', zip: true, ease: 0.024, hemBand: false, bands: [[0.1, 0.2, R], [0.45, 0.55, R]] }],
+  overall: ['torso', { hem: -0.02, sleeve: 'lang', cuff: true, collar: 'kraag', buttons: 4, ease: 0.024, pockets: [{ box: [0.5, 0.64, -0.3, 0.3], rows: 1, cols: 2 }] }],
+  horecaschort: ['schort', { hemY: null }],
+  brandweerjas: ['torso', { hem: -0.28, sleeve: 'lang', cuff: true, collar: 'opstaand', zip: true, ease: 0.034, flare: 0.04, hemBand: 0.045, bands: [[-0.3, -0.2, R], [0.15, 0.3, R]], sleeveBands: [[0.5, 0.6, R]], pockets: POCKET_SIDE }],
+  ambulancejas: ['torso', { hem: -0.06, sleeve: 'lang', cuff: true, collar: 'kraag', zip: true, ease: 0.028, bands: [[0.08, 0.18, R], [0.42, 0.52, R]], sleeveBands: SLEEVE_BANDS, pockets: POCKET_SIDE }],
+  schipperjas: ['torso', { hem: -0.3, sleeve: 'lang', cuff: true, collar: 'opstaand', hood: true, buttons: 5, ease: 0.03, flare: 0.04, pockets: POCKET_SIDE }],
+  // ---- broeken en rokken
+  jeans: ['broek', { wide: 'recht', len: 'lang', belt: false, pockets: [{ t0: 0.75, t1: 1.25 }, { t0: -1.25, t1: -0.75 }] }],
+  chino: ['broek', { wide: 'recht', len: 'lang', belt: true }],
+  pantalon: ['broek', { wide: 'recht', len: 'lang', belt: true }],
+  werkbroek: ['broek', { wide: 'wijd', len: 'lang', belt: true, thighPocket: true, cuff: true }],
+  korte_broek: ['broek', { wide: 'recht', len: 'kort', belt: false }],
+  bermuda: ['broek', { wide: 'wijd', len: 'knie', belt: false, thighPocket: true }],
+  rok: ['rok', { len: 'knie', flare: 0.3, waist: 0.2 }],
+  voetbalbroekje: ['broek', { wide: 'wijd', len: 'kort', belt: false }],
+  trainingsbroek: ['broek', { wide: 'recht', len: 'lang', hemBand: true, stripe: 0xe8e6e0 }],
+  dienstbroek: ['broek', { wide: 'recht', len: 'lang', belt: true, thighPocket: true }],
+  brandweerbroek: ['broek', { wide: 'wijd', len: 'lang', belt: true, thighPocket: true, hemBand: true, stripe: R }],
+  wielerbroek: ['broek', { wide: 'skinny', len: 'driekwart', belt: false }],
+  // ---- schoenen
+  gympen: ['schoen', { type: 'sneaker' }],
+  hardloopschoen: ['schoen', { type: 'sneaker', sole: 0xe8e6e0, soleH: 0.024 }],
+  instappers: ['schoen', { type: 'leather', heel: 0.01 }],
+  nette_schoenen: ['schoen', { type: 'leather', heel: 0.018 }],
+  laarzen: ['schoen', { type: 'boot', shaft: 0.22 }],
+  wandelschoen: ['schoen', { type: 'boot', shaft: 0.09 }],
+  veiligheidsschoen: ['schoen', { type: 'boot', shaft: 0.07, sole: 0x2a2a2e }],
+  noppen_basis: ['schoen', { type: 'cleat' }], noppen_semi: ['schoen', { type: 'cleat' }], noppen_pro: ['schoen', { type: 'cleat' }], noppen_top: ['schoen', { type: 'cleat' }],
+  // ---- hoofddeksels
+  stadjerspet: ['hoed', { type: 'pet' }],
+  pet: ['hoed', { type: 'pet' }],
+  platpet: ['hoed', { type: 'platpet' }],
+  mutsje: ['hoed', { type: 'mutsje' }],
+  supportersmuts: ['hoed', { type: 'mutsje', pompom: 0xe8e6e0 }],
+  dienstpet: ['hoed', { type: 'dienstpet', band: 0xe8e6e0 }],
+  operatorpet: ['hoed', { type: 'dienstpet', band: 0xe6c84a }],
+  brandweerhelm: ['hoed', { type: 'brandweerhelm' }],
+  zuidwester: ['hoed', { type: 'zuidwester' }],
+  bouwhelm: ['hoed', { type: 'bouwhelm' }],
+  zonnehoed: ['hoed', { type: 'zonnehoed' }],
+  fietshelm: ['hoed', { type: 'fietshelm' }],
+  // ---- bril, sjaal, tas, handschoenen
+  leesbril: ['bril', { shades: false }],
+  zonnebril: ['bril', { shades: true }],
+  sjaal: ['sjaal', { kind: 'wol' }],
+  nekdoek: ['sjaal', { kind: 'nekdoek' }],
+  strandsjaal: ['sjaal', { kind: 'strand' }],
+  stadssjaal: ['sjaal', { kind: 'wol', stripe: 0xe8e6e0, stripes: 4 }],
+  rugzak: ['tas', { type: 'rugzak' }],
+  schoudertas: ['tas', { type: 'schouder' }],
+  boodschappentas: ['tas', { type: 'tote' }],
+  sporttas: ['tas', { type: 'sport' }],
+  cameratas: ['tas', { type: 'camera' }],
+  clubvlag: ['tas', { type: 'vlag' }],
+  fietshandschoen: ['handschoen', {}],
+  werkhandschoen: ['handschoen', {}],
+  tuinhandschoen: ['handschoen', {}],
+  keepershandschoenen: ['handschoen', { type: 'keeper' }],
+};
+export const VOLUME_MODEL_OF = (itemId) => (VOLUME_ITEMS[itemId] ? VOLUME_ITEMS[itemId][0] : null);
+const SLOT_ORDER = ['bottom', 'shoes', 'top', 'outer', 'hat', 'glasses', 'neck', 'back', 'hands'];
+
+// De volumestukken van een outfit (slot -> stuk): [[model, { kleur en maten }], ...]. Elk deel apart zodat de rij door de bouwer te cachen is.
+export function volumeLook(worn) {
+  if (!worn) return null;
+  const out = [];
+  let under = 0;   // de ruimte die de laag eronder al inneemt: een jas ligt om een trui om een hemd (anders prikt het hemd door de jas)
+  for (const slot of SLOT_ORDER) {
+    const x = worn[slot] ? parsePiece(worn[slot]) : null;
+    if (!x) continue;
+    const def = VOLUME_ITEMS[x.item.id];
+    if (!def) continue;
+    // een jurk heeft een tweede deel (de rok); alle delen van het stuk
+    const parts = [[def[0], def[1]]];
+    if (def[2]) parts.push(def[2]);
+    for (const [model, prm] of parts) {
+      const color = x.hex;
+      const o = { ...prm, color };
+      if (model === 'torso') { o.ease = (o.ease ?? 0.016) + under; if (slot === 'top' || slot === 'outer') under = o.ease; }
+      if (o.hemY === null) delete o.hemY;
+      out.push([model, o, x.item.id]);
+    }
+  }
+  return out.length ? out : null;
+}
+export const volumeTags = (look) => (look || []).map((e) => e[0]);
+export { shadeHex, colorHex };

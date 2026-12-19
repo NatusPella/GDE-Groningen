@@ -500,11 +500,7 @@ function tailGeometry(face, look, P, C, SI, SW, I, v0, i0, col, headBone, bi) {
 
 // Een kledingdeel (modularwear.js) voor deze look: botten in rust, het kader van de kruin, en het profiel van het lijf uit de delen van
 // de look (LOD 0), zodat een band om de arm of de heup precies op de stof ligt. Per rig, deel en combinatie van delen bewaard.
-function wearFor(rig, look, face, id) {
-  const prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
-  const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
-  rig.wearCache = rig.wearCache || new Map();
-  if (rig.wearCache.has(ck)) return rig.wearCache.get(ck);
+export function wearContext(rig, look, face) {
   const bones = rig.man.bones;
   const bone = (n) => { const i = bones.findIndex((b) => b.name === n); return { i, p: new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(bones[i].inv).invert()).toArray() }; };
   const vertsOf = (slots) => slots.map((sl) => rig.man.parts.find((q) => q.id === look.parts[sl])).filter(Boolean);
@@ -525,6 +521,12 @@ function wearFor(rig, look, face, id) {
     const known = r.filter((x) => x > 0), avg = known.length ? known.reduce((x, y) => x + y, 0) / known.length : 0.05;
     return r.map((x) => x || avg);
   };
+  // de ruwe punten van delen van het lijf (voor kledingvolume.js, dat zelf doorsneden neemt): alleen vertices die vooral aan een van de botten `only` hangen
+  const points = (slots, only = null) => {
+    const keep = only ? new Set(only.map((nm) => bones.findIndex((b) => b.name === nm))) : null, out = [];
+    for (const p of vertsOf(slots)) for (let k = p.vStart; k < p.vStart + p.vCount; k++) if (!keep || keep.has(domBone(k))) out.push(rig.pos[k * 3], rig.pos[k * 3 + 1], rig.pos[k * 3 + 2]);
+    return out;
+  };
   const surface = (pt, dir, slots) => {
     const d = new THREE.Vector3(...dir).normalize();
     let best = 0;
@@ -537,7 +539,14 @@ function wearFor(rig, look, face, id) {
     }
     return [pt[0] + d.x * best, pt[1] + d.y * best, pt[2] + d.z * best];
   };
-  const w = buildWear(id, { cap: capFrame(face, 'police'), face, bone, profile, surface }, prm || null);
+  return { cap: capFrame(face, 'police'), face, bone, profile, surface, points };
+}
+function wearFor(rig, look, face, id) {
+  const prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
+  const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
+  rig.wearCache = rig.wearCache || new Map();
+  if (rig.wearCache.has(ck)) return rig.wearCache.get(ck);
+  const w = buildWear(id, wearContext(rig, look, face), prm || null);
   rig.wearCache.set(ck, w);
   return w;
 }
@@ -568,7 +577,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
   const face = rig.man.parts.find((q) => q.id === look.parts.hoofd).face;
   // de eenvoudige pet alleen als er geen kledingdeel voor het hoofd is (de politiepet komt uit modularwear.js)
   const wear = wearIds && face ? wearIds.map((id) => wearFor(rig, look, face, id)).filter(Boolean) : [];
-  const capOn = !!(face && look.cap) && !wear.some((w) => w.id === 'politiepet');
+  const capOn = !!(face && look.cap) && !look.capVolume && !wear.some((w) => w.id === 'politiepet');
   const tails = face && look.tail && look.tail !== 'long' ? (look.tail === 'pigtails' ? 2 : 1) : 0, longOn = !!(face && look.tail === 'long');   // staart, vlecht, staartjes of knot (haar dat het pack niet heeft, #1351)
   const moodOn = !!(face && lod < 2);   // mond en wenkbrauwen van de uitdrukking (vanaf 25 m niet meer te zien)
   const FV = (face ? 12 : 0) + (moodOn ? MOOD_V + (look.warm ? WARM_V : 0) : 0) + (capOn ? CAP_V : 0) + tails * TAIL_V + (longOn ? LONG_V : 0) + wear.reduce((a, w) => a + w.pos.length / 3, 0), FI = (face ? 18 : 0) + (moodOn ? MOOD_I + (look.warm ? WARM_I : 0) : 0) + (capOn ? CAP_I : 0) + tails * TAIL_I + (longOn ? LONG_I : 0) + wear.reduce((a, w) => a + w.idx.length, 0);
@@ -641,6 +650,7 @@ function geometryFor(rig, look, lod = 0, grip = false) {
         P[v0 * 3] = w.pos[k * 3]; P[v0 * 3 + 1] = w.pos[k * 3 + 1]; P[v0 * 3 + 2] = w.pos[k * 3 + 2];
         _base.setHex(w.col[k]); C[v0 * 3] = _base.r; C[v0 * 3 + 1] = _base.g; C[v0 * 3 + 2] = _base.b;
         SI[v0 * 4] = w.bone[k]; SW[v0 * 4] = 255;
+        if (w.bone2 && w.bone2[k] >= 0 && w.w2[k] > 0) { SI[v0 * 4 + 1] = w.bone2[k]; SW[v0 * 4 + 1] = w.w2[k]; SW[v0 * 4] = 255 - w.w2[k]; }   // een punt dat bij elleboog of knie tussen twee botten hangt (kledingvolume.js)
         v0++;
       }
       for (const ix of w.idx) I[i0++] = base + ix;
