@@ -4,7 +4,7 @@
 import './node3d.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { bezettingKans, plekBezet, h32, dagSoort, kiesModel, klasseVan, KLASSEN } from '../game/js/parkeerbezetting.js';
+import { bezettingKans, plekBezet, h32, dagSoort, kiesModel, klasseVan, KLASSEN, onvolmaakt, SLORDIG, bezettingKansDag, MARGE_M, MARGE_STREEP_M } from '../game/js/parkeerbezetting.js';
 const D = await import('../game/js/parkeerdata.js');
 const P = await import('../game/js/parkedcars.js');
 const { SpatialGrid } = await import('../game/js/spatialgrid.js');
@@ -115,6 +115,84 @@ if (wijk && centrum) {
   console.log(`  meting: ${cellen.length} cellen gevuld, mediaan ${tijden[tijden.length >> 1].toFixed(1)} ms, p95 ${tijden[Math.floor(tijden.length * 0.95)].toFixed(1)} ms per speelplek (inclusief 600 tikken), gemiddeld ${(plekken / cellen.length).toFixed(0)} auto's`);
   ok(tijden[tijden.length >> 1] < 400, 'een speelplek vullen kost geen seconden', tijden[tijden.length >> 1]);
 }
+
+// ---- Paddepoel: de referentiewijk (buurten Paddepoel-Noord en -Zuid uit data/cache/grenzen, plus een ring van 300 m) ----
+D.initParkeerdata(lees('../game/data/parkeren_groningen.json.gz'), lees('../game/data/parkeren_osm.json.gz'));
+const PB = [-2365.5, -1867.6, -969.9, -137.7], RING = 300;
+const pb = [PB[0] - RING, PB[1] - RING, PB[2] + RING, PB[3] + RING];
+{
+  const c = {}; let tot = 0;
+  D.forEachPlek(...pb, (x, y, a, k, zi, bron) => { tot++; const g = D.GROEPEN[D.decodeGroep(k)], v = D.VORMEN[D.decodeVorm(k)]; c[g] = (c[g] || 0) + 1; c[v] = (c[v] || 0) + 1; });
+  ok(tot >= 5000 && tot <= 9000, 'Paddepoel: het aantal plekken ligt in het verwachte bereik', tot);
+  ok(c.langs > 4000 && c.haaks > 700 && c.visgraat > 40 && c.invalide > 50 && c.laad > 80 && c.oprit > 10 && c.overig > 300, 'Paddepoel: langs, haaks, schuin, invalide, laadpalen, opritten en losse plekken komen voor', JSON.stringify(c));
+  // dichtheid per zone: de winkelzone en de woonzones
+  console.log('  Paddepoel: ' + tot + ' plekken, ' + JSON.stringify(c));
+}
+// de bezetting per soort plek op de tijdstippen die de eigenaar noemt (pure kansen)
+{
+  const k = (kl, u, d, v = false) => bezettingKansDag(kl, u, d, v);
+  ok(k('winkel', 14, 6) > k('winkel', 3, 2) + 0.6, 'winkelcentrum: zaterdagmiddag veel drukker dan dinsdagnacht');
+  ok(k('winkel', 19.5, 4) > k('winkel', 19.5, 2) + 0.25 && k('winkel', 14, 0) < 0.5, 'koopavond op donderdag; zondag rustig');
+  ok(k('woon', 3, 2) > k('woon', 13, 2) + 0.25 && k('wijk', 3, 2) > k('wijk', 13, 2) + 0.25, 'woonstraten: dinsdagnacht voller dan dinsdagmiddag');
+  ok(k('kantoor', 14, 2) > k('kantoor', 3, 0) + 0.7 && k('kantoor', 14, 2) > k('kantoor', 14, 0) + 0.7, 'Zernike en UMCG: kantoorterreinen dinsdagmiddag veel voller dan zondagnacht en zondagmiddag');
+  ok(k('centrum', 22, 6) > k('centrum', 22, 2) && k('kantoor', 14, 2, true) < k('kantoor', 14, 2, false) && k('centrum', 14, 2, true) >= k('centrum', 14, 2, false), 'uitgaan in het weekend, vakantiedagen: minder woon-werk, meer centrum');
+  // gladde overgangen: nooit een sprong van meer dan 0,2 per kwartier, voor elke soort, elke weekdag en in en buiten de vakantie
+  let max = 0;
+  for (const kl of ['woon', 'wijk', 'schil', 'centrum', 'winkel', 'kantoor', 'terrein', 'garage', 'pr', 'dorp', 'oprit', 'evenement', 'station'])
+    for (let d = 0; d < 7; d++) for (const v of [false, true]) { let vorig = k(kl, 0, d, v); for (let u = 0.25; u <= 24.001; u += 0.25) { const w = k(kl, u, d, v); max = Math.max(max, Math.abs(w - vorig)); vorig = w; } }
+  ok(max <= 0.2, 'de bezetting verandert gelijkmatig (hoogstens 0,2 per kwartier)', max);
+}
+// onvolmaakt parkeren: verdeling, grenzen, determinisme, slordigheid per soort
+{
+  let maxHoek = 0, schuin = 0, N = 0, sumHoek = 0, bin = Array(8).fill(0), buiten = 0, streep = 0, stilstand = 0;
+  const hoeken = (kl) => { let s = 0; for (let pid = 1; pid <= 8000; pid++) s += Math.abs(onvolmaakt(pid, kl, 4.3, 1.8, 6.0, 2.0).hoek); return s / 8000; };
+  for (let pid = 1; pid <= 40000; pid++) {
+    const kl = ['centrum', 'woon', 'winkel', 'dorp'][pid & 3], [bl, bw, len, wid] = pid % 2 ? [6.0, 2.0, 4.3, 1.8] : [5.0, 2.5, 3.8, 1.7];
+    const o = onvolmaakt(pid, kl, len, wid, bl, bw);
+    const g = Math.abs(o.hoek) * 180 / Math.PI; N++; sumHoek += g; maxHoek = Math.max(maxHoek, g); if (g > 7) schuin++; if (o.streep) streep++; if (g === 0 && o.langs === 0 && o.dwars === 0) stilstand++;
+    bin[Math.min(7, Math.floor(g / 2))]++;
+    // de vier hoeken van de auto blijven binnen het vak plus de marge
+    const c = Math.cos(o.hoek), s = Math.sin(o.hoek);
+    for (const [lx, ly] of [[len / 2, wid / 2], [len / 2, -wid / 2], [-len / 2, wid / 2], [-len / 2, -wid / 2]]) {
+      const px = o.langs + lx * c - ly * s, py = o.dwars + lx * s + ly * c;
+      if (Math.abs(px) > bl / 2 + (o.streep ? MARGE_STREEP_M : MARGE_M) + 1e-6 || Math.abs(py) > bw / 2 + (o.streep ? MARGE_STREEP_M : MARGE_M) + 1e-6) buiten++;
+    }
+  }
+  console.log('  hoekfout (graden, vakjes van 2): ' + bin.join(' ') + ', schuin (>7 graden) ' + (100 * schuin / N).toFixed(1) + '%, op de streep ' + (100 * streep / N).toFixed(1) + '%');
+  ok(maxHoek <= 15.01, 'de hoekfout is nooit meer dan 15 graden', maxHoek);
+  ok(sumHoek / N > 1 && sumHoek / N < 6 && schuin / N > 0.005 && schuin / N < 0.12, 'de meeste auto\'s staan bijna recht, een enkele schuin', `${sumHoek / N} ${schuin / N}`);
+  ok(buiten === 0, 'elke hoek van elke auto blijft binnen het vak plus de marge');
+  ok(streep > 0 && streep / N < 0.06, 'een enkele auto staat op de streep', streep);
+  ok(hoeken('winkel') > hoeken('centrum') * 1.3 && hoeken('dorp') > hoeken('kantoor'), 'slordiger bij winkels en in het dorp, netter in de binnenstad en bij kantoren');
+  const a = onvolmaakt(77, 'woon', 4.3, 1.8, 6, 2), A = { ...a }, b = onvolmaakt(77, 'woon', 4.3, 1.8, 6, 2);
+  ok(JSON.stringify(A) === JSON.stringify({ ...b }), 'dezelfde plek, dezelfde afwijking (vast per plek)');
+  ok(Object.values(SLORDIG).every((v) => v >= 0 && v <= 1), 'slordigheid in 0..1');
+}
+// alle auto's in Paddepoel: geen twee overlappend en elke auto in zijn eigen vak (zonder kaart: gebouwen en bomen zitten er niet in)
+{
+  const w = mkWereld(0, 0, 100, 12);
+  const all = []; let bayN = 0, imp = 0;
+  const t0 = performance.now();
+  for (let gx = Math.floor(pb[0] / 64); gx <= Math.floor(pb[2] / 64); gx++) for (let gy = Math.floor(pb[1] / 64); gy <= Math.floor(pb[3] / 64); gy++) {
+    for (const sl of P.celSlots(w, gx, gy)) { all.push(sl); if (sl.real) bayN++; if (sl.imp) imp++; }
+  }
+  const ms = performance.now() - t0;
+  let overlap = 0;
+  const grid = new Map();
+  for (const s of all) { const k = Math.floor(s.x / 8) + ',' + Math.floor(s.y / 8); (grid.get(k) || grid.set(k, []).get(k)).push(s); }
+  for (const s of all) {
+    const cx = Math.floor(s.x / 8), cy = Math.floor(s.y / 8);
+    for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) for (const q of grid.get(i + ',' + j) || []) {
+      if (q === s || q.pid === s.pid) continue;
+      if (P.slotOverlaps([q], s.x, s.y, s.angle, s.model, 0)) overlap++;
+    }
+  }
+  console.log(`  Paddepoel: ${all.length} vakken met auto (${imp} onvolmaakt), ${overlap / 2} overlappen, bouwtijd ${(ms / Math.max(1, all.length) * 1000).toFixed(0)} microseconden per vak (${ms.toFixed(0)} ms in totaal)`);
+  ok(all.length > 3000, 'Paddepoel: duizenden vakken', all.length);
+  ok(overlap === 0, 'Paddepoel: nergens overlap tussen twee auto\'s', overlap / 2);
+  ok(imp > all.length * 0.6, 'de meeste vakken hebben een eigen afwijking', imp);
+}
+
 // perfoff=parkeerbezetting en zonder data: de oude vaste vulling blijft werken
 D.initParkeerdata(null, null);
 { const w = mkWereld(0, 0, 100, 3); vul(w, 300); ok(P.sleepingParkedCars(w).size === 0, 'zonder data en zonder wegen blijft een lege kaart leeg (geen fout)'); }

@@ -16,7 +16,7 @@ import { tuneParkedBay, tickMeet, siteMeetBay } from './tuningtraffic.js'; // ge
 import { isMeetLotId } from './tuningworld.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { PARK, forEachPlek, terreinOp, verbodNabij, decodeGroep, decodeVorm, GROEPEN, PLEK_MAAT } from './parkeerdata.js'; // echte parkeerplekken (docs/ECHTE-DATA-PARKEREN.md)
-import { bezettingKans, dagSoort, h32, kiesModel, klasseVan, onvolmaakt } from './parkeerbezetting.js';
+import { bezettingKansDag, VAKANTIE_DAGEN, h32, kiesModel, klasseVan, onvolmaakt } from './parkeerbezetting.js';
 import { weekdayOf } from './calendar.js';
 import { perfOff } from './devflags.js';
 
@@ -76,18 +76,18 @@ export function spawnAllowedAt(d, { covered = false, grace = false } = {}) {
 const DEPART_MIN_R = NO_POP_R * 1.5;
 const DYN_LOT_CARS_PER_CELL = 20;
 const REAL_CARS_PER_CELL = 40;
-const _tn = { aan: false, dag: 0, uur: 12, soort: 'werk' };
+const _tn = { aan: false, dag: 0, uur: 12, jsDag: 3, vakantie: false };
 let _namen = null;
 function tijdNu(world) {
   const dag = world && world.calendar && world.calendar.day, uur = world && world.dayNight && world.dayNight.hour;
   _tn.aan = Number.isFinite(dag) && Number.isFinite(uur) && !perfOff('parkeerbezetting');
-  if (_tn.aan) { _tn.dag = dag; _tn.uur = uur; _tn.soort = dagSoort(weekdayOf(dag)); }
+  if (_tn.aan) { _tn.dag = dag; _tn.uur = uur; _tn.jsDag = weekdayOf(dag); _tn.vakantie = dag >= 1 && dag <= VAKANTIE_DAGEN; }
   return _tn;
 }
 function plekBezetNu(s, tn) {
   if (!s.dyn) return true;
   if (!tn.aan) return h32(s.pid, 0, 5) < 0.6;
-  return h32(s.pid, tn.dag | 0, 11) < bezettingKans(s.klasse, tn.uur, tn.soort);
+  return h32(s.pid, tn.dag | 0, 11) < bezettingKansDag(s.klasse, tn.uur, tn.jsDag, tn.vakantie);
 }
 // op een echte plek en in een parkeerterrein een ander model per speldag (het nominale model paste in de plek; een ander moet dat ook)
 function modelVoorDag(s, tn) {
@@ -175,6 +175,29 @@ function dichtbijEcht(lijst, x, y) {
   return false;
 }
 
+// Ligt er (behalve deze plek zelf) een andere plek binnen r meter van (x, y)?
+let _buur = false;
+function buurPlek(x, y, pid, r) {
+  _buur = false;
+  forEachPlek(x - r, y - r, x + r, y + r, (px, py, a, k, z, b, id) => { if (id !== pid && Math.hypot(px - x, py - y) < r) _buur = true; });
+  return _buur;
+}
+
+// Raakt een auto de vakken van de buurcel (die losse cel kent deze auto niet)? Alleen bij de rand van de cel; het vak met het hoogste plek-id geeft toe.
+let _raakt = false;
+function raaktBuurcel(x, y, angle, m, pid, x0, y0, strikt = false) {
+  _raakt = false;
+  if (x > x0 + 8 && x < x0 + CELL - 8 && y > y0 + 8 && y < y0 + CELL - 8) return false;
+  forEachPlek(x - 8, y - 8, x + 8, y + 8, (px, py, a, k, z, b, id) => {
+    if ((!strikt && id >= pid) || (px >= x0 && px < x0 + CELL && py >= y0 && py < y0 + CELL)) return;
+    const [bl, bw] = PLEK_MAAT[decodeVorm(k)];
+    _BUUR[0].x = px; _BUUR[0].y = py; _BUUR[0].angle = a; _BUUR[0].model.len = bl; _BUUR[0].model.wid = bw;
+    if (slotOverlaps(_BUUR, x, y, angle, m, 0)) _raakt = true;
+  });
+  return _raakt;
+}
+const _BUUR = [{ x: 0, y: 0, angle: 0, model: { len: 5, wid: 2 } }];
+
 // Staan de vier hoeken en het midden van de auto vrij van gebouwen en water?
 export function voetafdrukVrij(map, x, y, angle, m) {
   const c = Math.cos(angle), s = Math.sin(angle), hl = m.len / 2, hw = m.wid / 2;
@@ -201,20 +224,28 @@ function* echtePlekken(world, x0, y0, slots) {
     const klasse = klasseVan({ groep, zone: c.zi >= 0 ? PARK.zones[c.zi] : null, terrein: c.bron === 1 ? terreinOp(c.x, c.y) : null, stedelijk: c.bron === 0 || urbanWeight(c.x, c.y) >= 0.5 });
     const basis = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
     // onvolmaakt parkeren (parkeerbezetting.js onvolmaakt): vaste hoekfout, zijwaartse afwijking en ruimte per plek, naar de slordigheid van de buurt
-    let x = c.x, y = c.y, angle = basis;
+    let x = c.x, y = c.y, angle = basis, imp = null;
     if (!perfOff('parkeerslordig')) {
       const o = onvolmaakt(c.pid, klasse, m.len, m.wid, bl, bw);
+      if (o.streep && buurPlek(c.x, c.y, c.pid, bw + 2.2)) { o.streep = false; o.dwars = 0; } // op de streep alleen als er geen buurvak naast ligt
       const cb = Math.cos(basis), sb = Math.sin(basis);
       const px = c.x + cb * o.langs - sb * o.dwars, py = c.y + sb * o.langs + cb * o.dwars, pa = basis + o.hoek;
-      if (!slotOverlaps(slots, px, py, pa, m, 0.05) && voetafdrukVrij(map, px, py, pa, m)) { x = px; y = py; angle = pa; }
+      if (!slotOverlaps(slots, px, py, pa, m, 0.05) && !raaktBuurcel(px, py, pa, m, c.pid, x0, y0, true) && voetafdrukVrij(map, px, py, pa, m)) { x = px; y = py; angle = pa; imp = [o.hoek, o.langs, o.dwars, o.streep]; }
     }
-    const ca = Math.cos(angle), sa = Math.sin(angle);
-    const vrij = voetafdrukVrij(map, x, y, angle, m) && !(map.reservedAt && map.reservedAt(x, y)) && monumentTrafficAllowed('cars', x, y);
+    const vrij = !slotOverlaps(slots, x, y, angle, m, 0.02) && !raaktBuurcel(x, y, angle, m, c.pid, x0, y0) && voetafdrukVrij(map, x, y, angle, m) && !(map.reservedAt && map.reservedAt(x, y)) && monumentTrafficAllowed('cars', x, y);
     yield;
     if (!vrij) continue;
-    slots.push(decorate(world, { x, y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: groep !== 'oprit', pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1 }));
+    slots.push(decorate(world, { x, y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: groep !== 'oprit', pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1, imp }));
     n++;
   }
+}
+
+// Voor tests en metingen: alle plekken van een cel in een keer (de generator leeg laten lopen).
+export function celSlots(world, gx, gy) {
+  const it = genCell(world, stateOf(world), gx, gy);
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
 }
 
 // Yields after every footprint test (the expensive part), so a cell can be

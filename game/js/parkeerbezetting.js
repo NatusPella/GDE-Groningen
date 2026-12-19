@@ -111,7 +111,7 @@ export const SLORDIG = {
 export const slordigheid = (klasse) => SLORDIG[klasse] ?? 0.5;
 export const HOEK_NORMAAL = [2, 6], HOEK_SCHUIN = [8, 15]; // graden
 export const ZIJ_CM = [5, 25];                              // zijwaartse afwijking, cm
-export const MARGE_M = 0.12, MARGE_STREEP_M = 0.35;         // hoever de auto buiten de vakmarkering mag steken (m)
+export const MARGE_M = 0.12, MARGE_STREEP_M = 0.2;         // hoever de auto buiten de vakmarkering mag steken (m)
 const GRAAD = Math.PI / 180;
 
 // Geeft { hoek (rad), langs (m, in de lengte van het vak), dwars (m, over het vak), streep (op de streep) } voor een auto van (len x wid) in een
@@ -143,4 +143,25 @@ export function onvolmaakt(pid, klasse, len, wid, bl, bw) {
   }
   _o.hoek = 0; _o.langs = 0; _o.dwars = 0; _o.streep = false;
   return _o;
+}
+
+// ---- Drukte naar weekdag en kalender (aansluitpunt voor het echt-data-drukte-model van het verkeer, v077-d-verkeer drukte.js) ----
+// bezettingKansDag voegt aan de basiscurve toe wat de dag zegt, zonder sprongen (alles loopt lineair in/uit over een uur):
+//   koopavond (donderdag 18-21 uur) in winkelgebieden; vrijdag- en zaterdagavond (20-24 uur) in de binnenstad (uitgaan);
+//   de eerste dagen van de verzonnen kalender zijn schoolvakantie: minder woon-werk (kantoor, P+R, woonwijk overdag), meer centrum en evenement.
+// jsDag: 0 = zondag. vakantie: bool. Het model van het verkeer (drukte(segment, uur, weekdag)) kan later als `drukte`-factor worden meegegeven.
+export const VAKANTIE_DAGEN = 3;
+const rand = (uur, a, b, c, d) => (uur <= a || uur >= d ? 0 : uur < b ? (uur - a) / (b - a) : uur <= c ? 1 : (d - uur) / (d - c)); // trapezium 0..1
+export function bezettingKansDag(klasse, uur, jsDag, vakantie = false, drukte = 1) {
+  const h = ((uur % 24) + 24) % 24;
+  let p = bezettingKans(klasse, h, dagSoort(jsDag));
+  if (klasse === 'winkel' && jsDag === 4) p = Math.max(p, 0.7 * rand(h, 17, 18, 20.5, 21.5));
+  if ((klasse === 'centrum' || klasse === 'winkel') && (jsDag === 5 || jsDag === 6)) p = Math.min(1, p + (klasse === 'centrum' ? 0.14 : 0.04) * rand(h, 19.5, 21, 23.5, 24.01));
+  if (vakantie) {
+    const dag = rand(h, 6, 9, 17, 20);
+    if (klasse === 'kantoor' || klasse === 'pr') p *= 1 - 0.22 * dag;
+    else if (klasse === 'woon' || klasse === 'wijk' || klasse === 'schil') p *= 1 - 0.08 * dag;
+    else if (klasse === 'centrum' || klasse === 'evenement') p = Math.min(1, p * (1 + 0.1 * dag));
+  }
+  return Math.max(0, Math.min(1, p * drukte));
 }
