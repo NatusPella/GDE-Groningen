@@ -156,6 +156,8 @@ Wat Mapillary hier niet gaf, staat als "geschat" of "algemeen type" in de tabel:
 
 ## E. Samen spelen
 
+Ontdekpunten zijn per speler en lokaal (de prestatieset van elke speler); een gast vult zijn eigen lijst.
+
 Regel voor `docs/COOP-GAST.md`: van wie het spel opende? Niemand: de plaatsen zijn wereldgegevens (dezelfde tabel voor elke speler) en de modellen zijn statisch en deterministisch; elke speler bouwt ze zelf uit dezelfde data, het niveau hangt alleen van de eigen camera en kwaliteitsstand af. Er is geen snapshot, geen EXTRA-bericht, geen beloning en geen voortgang, dus niets om te herstellen bij wegvallen of later aansluiten. Gedekt door de pure test `hero_provincie_test.mjs` (determinisme, laag). `scripts/coop_coverage.json` rekent `landmarks/*` bij "Beeld, performance, build en tooling zonder spelregel".
 
 ## F. In Electron te beoordelen (niets hiervan is in beeld bekeken)
@@ -171,6 +173,6 @@ Regel voor `docs/COOP-GAST.md`: van wie het spel opende? Niemand: de plaatsen zi
 
 - Interieurs (aparte opdracht), vuurtorens (geen in de data), Eelde, Pieterburen, Noordpolderzijl, Termunterzijl, de veerhaven van Schiermonnikoog.
 - Het windmolenpark en bijzondere turbines; schutsluizen en bruggen; het Gasunie-achtige complex (andere agent).
-- Kaartpunten en een album-ontdekking per plaats: de plaatsen zijn nog geen herkenningspunten in het album (`herkenningspunten.js` is gegenereerd uit de landmarkkits); dat vraagt een eigen besluit over de teller.
+- Kaartpunten op de kaart en in het album: de 22 herkenbaarste plaatsen zijn wel ontdekpunten (`heroprovincie_punten.js`: eenmalig een melding binnen 175 m, per speler, prestatieset `industriepunten`, het album van 574 telt ze niet mee); een kaartsymbool per plaats is niet gedaan.
 - Een silhouet-niveau (2) van de oude soort bestaat voor deze plaatsen niet: niveau 1 staat ervoor in (zie ADR 0077).
 - Mapillary zonder bruikbaar beeld voor de meeste objecten: uiterlijk geschat.

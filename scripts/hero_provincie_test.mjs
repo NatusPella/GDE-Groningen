@@ -36,6 +36,18 @@ for (const s of PROV_SITES) {
 const MERKEN = /\b(rwe|nuon|engie|google|aviko|avebe|nouryon|teijin|gasunie|cosun|frieslandcampina|nedmag|kisuma|zeolyst|etex|eew|vattenfall|shell|nam|bam)\b/i;
 for (const s of PROV_SITES) ok(!MERKEN.test(s.name) && !MERKEN.test(s.id), `${s.id}: geen echt merk of bedrijf in naam of id`, s.name);
 
+// de ontdekpunten (heroprovincie_punten.js): unieke id's, plaats = de plaats van het model, geen merk in de naam
+{
+  const { HERO_PROV_PUNTEN } = await import('../game/js/landmarks/heroprovincie_punten.js');
+  ok(HERO_PROV_PUNTEN.length >= 15, 'ontdekpunten: minstens 15', String(HERO_PROV_PUNTEN.length));
+  ok(new Set(HERO_PROV_PUNTEN.map((p) => p.id)).size === HERO_PROV_PUNTEN.length, 'ontdekpunten: id\'s uniek');
+  for (const p of HERO_PROV_PUNTEN) {
+    const s = PROV_SITES.find((q) => 'industrie-' + q.id === p.id);
+    ok(!!s && s.x === p.x && s.y === p.y, `ontdekpunt ${p.id}: staat op de plaats van het model`);
+    ok(!MERKEN.test(p.naam) && p.soort, `ontdekpunt ${p.id}: naam en soort`);
+  }
+}
+
 // 2. per model en niveau
 const hashes = new Map();
 const rows = [];
