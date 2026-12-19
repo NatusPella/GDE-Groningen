@@ -116,6 +116,7 @@ import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './comba
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
 import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
 import { devWarn } from './devwarn.js';
+import { hostTick as groepenHostTick, hostMessage as groepenHostMessage, readEvent as groepenLees } from './storygroupsnet.js'; // parallelle verhalen (#1708)
 import { wisVoertuigVoorspelling } from './multiplayervoorspel.js';
 
 // (#684) De positieve "samen kan"-kaart naast de eerste "Meedoen?" is HUD-werk (samenplan.js →
@@ -312,7 +313,7 @@ function endCoop(world) {
   if (world.coop) { delete world.coop.leash; }
   if (world.coop) { world.coop.remote = false; world.coop.remoteInput = null; world.coop.fixedChars = false; if (world.coop.prevLocal !== undefined) { world.coop.local = world.coop.prevLocal; world.coop.prevLocal = undefined; } }
   world.players = null; world.coopPartner = null; world.coopPartners = []; world.coopRoster = null; world.coopFigures = {}; world.coopHost = null; world.coopExtra = null; world.coopHostMissie = null; world.coopCam = null; world.coopScene = null;
-  world.coopGroep = null; world.coopMissie = null; world.coopMissieAnder = null; world.coopGroepen = null; // de opdrachtstand per groep (#452)
+  world.coopGroep = null; world.coopMissie = null; world.coopMissieAnder = null; world.coopGroepen = null; world.verhaalGroepen = null; // de opdrachtstand per groep (#452); de parallelle verhalen (#1708)
   world.coopVrijLopen = false; world.coopUitnodiging = null; world.coopMeedoenNee = false; world.coopMeedoenJa = null; // (#429)
   world.coopFoci = null; world.coopFociInfo = null; // spelers uit elkaar (#429)
   world.coopPvp = null; world.coopPvpSchade = null; world.coopPvpMeld = null; // (#447)
@@ -1537,6 +1538,7 @@ export function tickCoopNet(world, dt) {
   stapMetgezelInPauze(world, dt);
   n.tKlok += dt; n.tHash += dt; n.tWeer += dt;
   if (n.tKlok >= KLOK_EVERY) { n.tKlok = 0; n.hub.announce(klokEvent(world)); }
+  try { groepenHostTick(world, { roster: n.hub.roster.spelers, announce: (b, s) => n.hub.announce(b, s), nameOf: (s) => gastNaam(world, s) }, Number.isFinite(world.time) ? world.time : 0, groepLijst(n.groepen).map((g) => ({ id: g.id, label: g.label, index: g.index, deelnemers: g.deelnemers, leider: g.leider }))); } catch (e) { devWarn('coopnet', e); } // wie met wie speelt (storygroups.js): het knooppunt houdt een kopie en stuurt wijzigingen
   if (n.tWeer >= WEER_EVERY) { n.tWeer = 0; const we = weerEvent(world.weatherState); if (we) n.hub.announce(we); }
   if (n.tHash >= HASH_EVERY) { n.tHash = 0; n.hub.announce(hashEvent(++n.hashN, hostView(world, n.info, n.hub.roster))); }
   n.tScene += dt;
@@ -1873,6 +1875,19 @@ export function handleEvent(world, body, van = 0) {
       const was = !!(world.coopScene && world.coopScene.filmpje);
       world.coopScene = sceneLeeg(sc) ? null : sc;
       if (sc.filmpje && !was && world.addMessage && world.coopCutBezig == null) world.addMessage(filmpjeTekst(openerNaam(world.coopRoster, true)), 4);
+      return true;
+    }
+    case 'vgvraag': { // #1708: "Samen met ..." of "Mijn eigen verhaal" van een speler; geen hostrecht, de host voert alleen uit
+      if (!n || n.role !== 'host' || van < 1) return false;
+      return groepenHostMessage(world, { roster: n.hub.roster.spelers, announce: (b, s) => n.hub.announce(b, s), nameOf: (s) => gastNaam(world, s) }, body, van, Number.isFinite(world.time) ? world.time : 0);
+    }
+    case 'vgroepen': { // het register van de verhaalgroepen van het knooppunt (storygroups.js); een oudere client kent dit bericht niet
+      if (!n || n.role !== 'client') return false;
+      return groepenLees(world, body);
+    }
+    case 'vgnodig': { // iemand nodigt je uit om samen te spelen (J of N, geen antwoord is nee); de weergave haakt hier aan
+      if (!n || n.role !== 'client' || !Number.isInteger(body.van)) return false;
+      world.verhaalNodig = { van: body.van, naam: String(body.naam || '').slice(0, 40), sec: Math.max(1, Math.min(60, Number(body.sec) || 20)), t: Number.isFinite(world.time) ? world.time : 0 };
       return true;
     }
     case 'cutdeel': { // een gast start een scène (13-12): de host speelt hem ook en geeft hem door aan de andere gasten
