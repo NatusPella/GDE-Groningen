@@ -13,7 +13,7 @@ import { mulberry32 } from '../game/js/rng.js';
 let bad = 0, n = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.error('FAIL', m + (info ? ` (${info})` : '')); } };
 
-ok(hasUpper('woning', null) && hasUpper('kantoor', null) && hasUpper('publiek', 'hotel') && hasUpper('winkel', 'kleding') && !hasUpper('winkel', 'bakker') && !hasUpper('kerk', null), 'welke soorten een verdieping kunnen hebben');
+ok(hasUpper('woning', null) && hasUpper('kantoor', null) && hasUpper('publiek', 'hotel') && hasUpper('winkel', 'kleding') && hasUpper('horeca', 'cafe') && hasUpper('horeca', 'restaurant') && !hasUpper('winkel', 'bakker') && !hasUpper('kerk', null), 'welke soorten een verdieping kunnen hebben');
 
 // trapgeometrie
 {
@@ -33,7 +33,7 @@ ok(hasUpper('woning', null) && hasUpper('kantoor', null) && hasUpper('publiek', 
 // bovenindelingen
 const rnd = mulberry32(21);
 let planned = 0, withUpper = 0;
-const kinds = [['woning', null], ['kantoor', null], ['publiek', 'hotel'], ['publiek', 'gemeente'], ['winkel', 'kleding'], ['winkel', 'tweedehands'], ['winkel', 'elektronica'], ['winkel', 'supermarkt'], ['winkel', 'bakker']];
+const kinds = [['horeca', 'cafe'], ['horeca', 'restaurant'], ['horeca', 'kroeg'], ['woning', null], ['kantoor', null], ['publiek', 'hotel'], ['publiek', 'gemeente'], ['winkel', 'kleding'], ['winkel', 'tweedehands'], ['winkel', 'elektronica'], ['winkel', 'supermarkt'], ['winkel', 'bakker']];
 for (const [kind, sub] of kinds) {
   for (let i = 0; i < 12; i++) {
     const { b, spot } = building(kind, sub, 6 + rnd() * 8, 9 + rnd() * 8, rnd);

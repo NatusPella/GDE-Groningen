@@ -13,7 +13,8 @@ export const MIN_FLOOR_H = 2.6;
 
 // kinds that can have an upper floor, and from what building (floors >= 2)
 const UPPER_KINDS = new Set(['woning', 'kantoor']);
-const UPPER_SUBS = { publiek: new Set(['hotel', 'gemeente', 'school']), winkel: new Set(['kleding', 'tweedehands', 'elektronica', 'souvenir', 'supermarkt']) };
+// horeca (v077-r, #1162): boven een café, kroeg of restaurant woont de uitbater, zoals in de oude stadspanden; dezelfde slaapkamer als boven een woning
+const UPPER_SUBS = { horeca: new Set(['cafe', 'kroeg', 'restaurant']), publiek: new Set(['hotel', 'gemeente', 'school']), winkel: new Set(['kleding', 'tweedehands', 'elektronica', 'souvenir', 'supermarkt']) };
 export const hasUpper = (kind, sub) => (UPPER_KINDS.has(kind) && sub !== 'appartement') || !!(UPPER_SUBS[kind] && UPPER_SUBS[kind].has(sub));
 
 // the stair for a hall, or null when the hall is too small
@@ -96,7 +97,7 @@ function shopUp(p, sub, accent) {
   scatterPeople(p, 'klant', Math.min(2, Math.floor(W * D / 40)));
 }
 
-const RECIPE = { woning: bedroom, kantoor: officeUp, publiek: hotelUp };
+const RECIPE = { woning: bedroom, kantoor: officeUp, publiek: hotelUp, horeca: bedroom };
 
 // The upper layout for a ground layout with a stair, or null (then the building has no upper floor).
 // spec: { kind, sub, seed, hall, door, height2 }; ground: the ground layout (its palette and fabric colours are reused).
