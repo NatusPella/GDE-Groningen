@@ -626,13 +626,6 @@
     },
     {
       "rule": "merk",
-      "term": "Windows",
-      "file": "pausemenu.js",
-      "ctx": "Telt alleen dat de webpagina",
-      "why": "het kanaal van de anonieme telling heet zoals het platform waarop het spel draait (web, Windows, macOS, Linux of Android): de speler moet kunnen zien wat er geteld wordt; geen reclame, geen parodie"
-    },
-    {
-      "rule": "merk",
       "term": "macOS",
       "file": "pausemenu.js",
       "ctx": "Telt alleen dat de webpagina",
