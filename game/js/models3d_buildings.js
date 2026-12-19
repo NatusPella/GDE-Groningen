@@ -1200,6 +1200,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   else style = { w: tallHistoric ? 1.05 : 1.0 + r(10) * 0.3, bay: 2.1 + r(11) * 0.5, hRatio: tallHistoric ? 0.6 : 0.5 };
   if (prof.rhythm && !industrial && !houseboat) style = { w: prof.rhythm.w + r(10) * 0.2, bay: prof.rhythm.bay + r(11) * 0.4, hRatio: prof.rhythm.hRatio };
   if (hist && !houseboat) style = { ...HISTORIC_FACADE.style }; // kleine ramen in een historische gevel
+  const era = eraOf(b.year); // het tijdperk voor het gebouwdetailpakket (buildingdetail.js)
 
   let shopEdge = null, poiType = null, poiName = '';
   if (!industrial && !houseboat && mainEdge && !mainEdge.party && mainEdge.len >= 3.5 && floorH >= 2.6) {

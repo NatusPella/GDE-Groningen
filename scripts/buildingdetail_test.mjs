@@ -35,6 +35,8 @@ function straat(offset = 0) {
   return out;
 }
 const res = {};
+// opwarmen: de eerste bouw laadt de gedeelde tabellen (gebouwprofiel, gevelkleur); dat telt niet als bouwtijd per pand
+M.buildBuildingMesh(straat(9000)[0]);
 for (const level of ['hoog', 'middel', 'laag']) {
   G.setBuildingDetailLevel(level);
   const L = G.buildingDetailLevel();
