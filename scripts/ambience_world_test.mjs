@@ -1,20 +1,20 @@
-// Wereldsfeer (v077): de plaatsing op de echte kaart. Loopt de tegels rond elke zone in en keurt wat sfeerplan.js kiest: de lichtsnoeren hangen
+// Wereldsfeer (v077): de plaatsing op de echte kaart. Loopt de tegels rond elke zone in en keurt wat ambienceplan.js kiest: de lichtsnoeren hangen
 // tussen twee gevels van een smalle straat, de neonborden zitten aan een gevel, het Witte Paard en de fietsen staan op vrije grond, de schepen
 // liggen in het water, de loopbrug overspant water en de muziektent staat vrij. Ook de plantijd (een speler wacht er niet op) en de
 // determinisme (twee keer plannen geeft hetzelfde).
-//   GAME_WORLD=<pad naar game/world> node scripts/sfeer_wereld_test.mjs   (zonder wereld met de provincie: SKIP)
+//   GAME_WORLD=<pad naar game/world> node scripts/ambience_world_test.mjs   (zonder wereld met de provincie: SKIP)
 import fs from 'node:fs';
 import './node3d.mjs';
 import { worldDirUrl } from './lib/worldlocator.mjs';
 
 const root = worldDirUrl();
-if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP sfeer_wereld_test: geen game/world met de provincie'); process.exit(0); }
+if (!fs.existsSync(new URL('index-provincie.json', root))) { console.log('SKIP ambience_world_test: geen game/world met de provincie'); process.exit(0); }
 const S = await import('../game/js/tilestore.js');
 const TW = await import('../game/js/tileworld.js');
 const PW = await import('../game/js/provinceworld.js');
 const G = await import('../game/js/gdt.js');
-const D = await import('../game/js/sfeerdata.js');
-const P = await import('../game/js/sfeerplan.js');
+const D = await import('../game/js/ambiencedata.js');
+const P = await import('../game/js/ambienceplan.js');
 const { isInWater } = await import('../game/js/util.js');
 const { isInsideBuilding } = await import('../game/js/pedgeom.js');
 
@@ -113,21 +113,21 @@ ok(!!tent && P.vrij(map, tent.x, tent.y, 5), 'de muziektent staat vrij');
 // de laag zelf: alle zones bouwen op de echte kaart, dan de census tegen het budget
 const THREE = await import('three');
 const { zetHorecazaken } = await import('../game/js/horecazaken.js');
-const SF = await import('../game/js/sfeer3d.js');
+const SF = await import('../game/js/ambience3d.js');
 zetHorecazaken(zaken);
 const scene = new THREE.Scene();
-SF.initSfeer(scene);
+SF.initAmbience(scene);
 const wereld = { map, clock: 21, player: { x: 0, y: 0, id: 'p0' } };
 const cen = { zones: {}, totaal: { meshes: 0, knopen: 0, driehoeken: 0, instanties: 0 }, duiven: 0, rondvaart: 0 };
 for (const z of D.ZONES) { // een zone na de andere (de vorige valt weg zodra de speler ver weg is); de census telt ze bij elkaar
   wereld.player.x = z.x; wereld.player.y = z.y;
   let k = 0;
   for (; k < 900; k++) {
-    SF.updateSfeer(0.016, wereld, { x: z.x, y: z.y }, 0.9);
-    const c = SF.sfeerCensus();
+    SF.updateAmbience(0.016, wereld, { x: z.x, y: z.y }, 0.9);
+    const c = SF.ambienceCensus();
     if (c.zones[z.id] && c.wachtrij === 0) break;
   }
-  const c = SF.sfeerCensus();
+  const c = SF.ambienceCensus();
   ok(c.zones[z.id], `${z.id}: de zone is gebouwd`, `na ${k} frames`);
   if (!c.zones[z.id]) continue;
   cen.zones[z.id] = c.zones[z.id];
@@ -136,8 +136,8 @@ for (const z of D.ZONES) { // een zone na de andere (de vorige valt weg zodra de
   const naam = D.zoneVan(z.id).onderdelen.filter((o) => o !== 'duiven' && o !== 'rondvaart');
   for (const o of naam) ok(Object.keys(c.zones[z.id].items).includes(o === 'lichtmasten' ? 'masten' : o), `${z.id}: onderdeel ${o} is gebouwd`);
   // verder weg: de zone valt weer weg
-  for (let i = 0; i < 80; i++) SF.updateSfeer(0.016, wereld, { x: z.x + 99999, y: z.y }, 0.9);
-  ok(!SF.sfeerCensus().zones[z.id], `${z.id}: de zone valt weg als de speler ver weg is`);
+  for (let i = 0; i < 80; i++) SF.updateAmbience(0.016, wereld, { x: z.x + 99999, y: z.y }, 0.9);
+  ok(!SF.ambienceCensus().zones[z.id], `${z.id}: de zone valt weg als de speler ver weg is`);
 }
 if (info) console.log(JSON.stringify(cen));
 for (const [id, c] of Object.entries(cen.zones)) {
@@ -147,24 +147,24 @@ for (const [id, c] of Object.entries(cen.zones)) {
 }
 ok(cen.totaal.meshes + 5 <= D.SFEER_BUDGET.drawCallsTotaal, 'alle zones samen (met de duiven en de rondvaartboot): draw calls binnen budget', String(cen.totaal.meshes + 5));
 ok(cen.zones.binnenstad && cen.zones.binnenstad.items.festoen.bolletjes <= D.SFEER_BUDGET.bolletjes, 'bolletjes binnen budget');
-ok(SF.sfeerCensus().warmers >= 12 && scene.getObjectByName('sfeer').children.filter((o) => o.name === 'sfeer-warm').length === SF.sfeerCensus().warmers, 'elk materiaal en elke meshsoort heeft een stand-in voor de prewarm-scan');
+ok(SF.ambienceCensus().warmers >= 12 && scene.getObjectByName('sfeer').children.filter((o) => o.name === 'sfeer-warm').length === SF.ambienceCensus().warmers, 'elk materiaal en elke meshsoort heeft een stand-in voor de prewarm-scan');
 ok(cen.duiven > 0 && cen.duiven <= D.SFEER_BUDGET.duiven, 'duiven binnen budget', String(cen.duiven));
 ok(cen.rondvaart >= 2, 'twee rondvaartboten varen (Noorderhaven en Turfsingel)', String(cen.rondvaart));
 // opnieuw bouwen bij de duiven
-SF.sfeerForceerZones(['binnenstad']);
+SF.ambienceForceZones(['binnenstad']);
 wereld.player.x = D.DUIF_PLEKKEN[0].x; wereld.player.y = D.DUIF_PLEKKEN[0].y;
-for (let i = 0; i < 900 && SF.sfeerCensus().wachtrij; i++) SF.updateSfeer(0.016, wereld, { x: D.DUIF_PLEKKEN[0].x, y: D.DUIF_PLEKKEN[0].y }, 0.9);
-const duifN = SF.sfeerCensus().duiven;
+for (let i = 0; i < 900 && SF.ambienceCensus().wachtrij; i++) SF.updateAmbience(0.016, wereld, { x: D.DUIF_PLEKKEN[0].x, y: D.DUIF_PLEKKEN[0].y }, 0.9);
+const duifN = SF.ambienceCensus().duiven;
 // een paar frames met de speler dichtbij de duiven: niets gaat stuk, het aantal blijft gelijk
 wereld.player.x = D.DUIF_PLEKKEN[0].x; wereld.player.y = D.DUIF_PLEKKEN[0].y;
-for (let i = 0; i < 120; i++) SF.updateSfeer(0.05, wereld, { x: D.DUIF_PLEKKEN[0].x, y: D.DUIF_PLEKKEN[0].y }, 0.9);
-ok(duifN > 0 && SF.sfeerCensus().duiven === duifN, 'duiven blijven bestaan na schrikken');
+for (let i = 0; i < 120; i++) SF.updateAmbience(0.05, wereld, { x: D.DUIF_PLEKKEN[0].x, y: D.DUIF_PLEKKEN[0].y }, 0.9);
+ok(duifN > 0 && SF.ambienceCensus().duiven === duifN, 'duiven blijven bestaan na schrikken');
 // ?perfoff=sfeer: de laag verdwijnt uit beeld
 globalThis.window = globalThis.window || {};
 window.__perfOffDyn = new Set(['sfeer']);
-SF.updateSfeer(0.016, wereld, { x: 0, y: 0 }, 0.9);
+SF.updateAmbience(0.016, wereld, { x: 0, y: 0 }, 0.9);
 ok(scene.getObjectByName('sfeer').visible === false, 'perfoff=sfeer zet de laag uit');
 window.__perfOffDyn = undefined;
 
-console.log(`${bad ? 'FAIL' : 'OK'} sfeer_wereld_test: ${n - bad}/${n}`);
+console.log(`${bad ? 'FAIL' : 'OK'} ambience_world_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);

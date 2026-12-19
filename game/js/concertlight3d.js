@@ -4,8 +4,8 @@
 // scrollende ruistextuur. Geen dynamisch licht en geen nieuw shaderprogramma (MeshBasicMaterial); CONCERT.maxLichten blijft 0 in deze rig.
 // Elke rig heeft eigen geometrie (de teardown van evenementen3d.js ruimt die op) en deelt alleen de textuur.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { CONCERT } from './sfeerdata.js';
-import { concertKegelGeometrie } from './sfeermodels.js';
+import { CONCERT } from './ambiencedata.js';
+import { concertKegelGeometrie } from './ambiencemodels.js';
 import { composeMatrix } from './pixelart3d.js';
 
 const rigs = new Set();

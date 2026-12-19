@@ -5,7 +5,7 @@
 //
 // Bouwen: een zone bouwt als de speler binnen zone.r + BOUW_M komt en de tegels er staan (kaartKlaar), stap voor stap (één stap per frame, en alleen in
 // een rustig frame: de plantijd van een stap blijft onder ~20 ms), en gaat weer weg voorbij zone.r + 2 * BOUW_M.
-// Schakelaars: ?perfoff=sfeer (alles) of ?perfoff=<onderdeel> (SFEER_ONDERDELEN). Census: sfeerCensus() en window.__sfeerCensus().
+// Schakelaars: ?perfoff=sfeer (alles) of ?perfoff=<onderdeel> (SFEER_ONDERDELEN). Census: ambienceCensus() en window.__ambienceCensus().
 //
 // Samen spelen: de plaatsing hangt alleen af van de kaart (gezaaid, deterministisch): elke speler ziet dezelfde statische dingen; de duiven reageren
 // lokaal op de eigen speler (cosmetisch); de rondvaartboot en het nachtlicht volgen de gezamenlijke speelklok (world.clock).
@@ -16,18 +16,18 @@ import { hoofdspeler } from './players.js';
 import { perfOff } from './devflags.js';
 import { devWarn } from './devwarn.js';
 import { WATER_Y } from './util.js';
-import { updateConcertRigs, concertWarmers } from './concertlicht3d.js';
+import { updateConcertRigs, concertWarmers } from './concertlight3d.js';
 import { horecazakenLijst } from './horecazaken.js';
 import {
   ZONES, BOUW_M, SFEER_BUDGET, TORENS, RONDVAART, BOLLETJE_KLEUREN, DUIF, nachtGewichten, duifStap, routePositie, maakRnd, zaad,
-} from './sfeerdata.js';
+} from './ambiencedata.js';
 import {
   planFestoen, planTerras, planNeon, planBeeld, planFietsen, planLichtmasten, planDuiven, planSchepen, planRondvaart, planLoopbrug, planMuziektent, kaartKlaar,
-} from './sfeerplan.js';
+} from './ambienceplan.js';
 import {
   bolletjeGeometry, snoerGeometry, neonGeometrie, neonAtlas, haloTextuur, uplightGeometrie, uplightTextuur, witteHaardGeometrie, stallingFiets, hogeMast,
   schipGeometrie, rondvaartGeometrie, kielzogGeometrie, kielzogTextuur, loopbrugGeometrie, muziektentGeometrie, duifGeometrie, driehoeken,
-} from './sfeermodels.js';
+} from './ambiencemodels.js';
 
 const STAP_MAX_DT = 0.034;   // een bouwstap draait alleen in een frame dat niet al lang duurt
 const STAP_WACHT_MAX = 2.0;  // maar nooit langer dan zo lang wachten (s)
@@ -62,7 +62,7 @@ function maakMaterialen() {
   };
 }
 
-export function initSfeer(targetScene) {
+export function initAmbience(targetScene) {
   scene = targetScene;
   root = new THREE.Group();
   root.name = 'sfeer';
@@ -80,7 +80,7 @@ export function initSfeer(targetScene) {
     return m;
   });
   zetWarmers();
-  if (typeof window !== 'undefined') window.__sfeerCensus = sfeerCensus;
+  if (typeof window !== 'undefined') window.__ambienceCensus = ambienceCensus;
 }
 
 // Stand-ins: een piepklein, ver buiten beeld hangend object per materiaal en meshsoort van de laag. De prewarm-scan (scene3d/prewarm3d.js) loopt de
@@ -308,7 +308,7 @@ function stap(map, dt) {
   wacht = 0;
   const s = stapQueue.splice(i, 1)[0];
   let klaar = true;
-  try { klaar = s.f(s.z, map) !== false; } catch (e) { devWarn('sfeer.bouw.' + s.naam, e); }
+  try { klaar = s.f(s.z, map) !== false; } catch (e) { devWarn('ambience.build.' + s.naam, e); }
   if (!klaar && ++s.pogingen < 40) { s.nietVoor = nu + RETRY_S * 1000; stapQueue.push(s); } // bv. de horecalijst is er nog niet
   if (!stapQueue.some((q) => q.z === s.z)) s.z.gebouwd = true;
 }
@@ -343,7 +343,7 @@ function animeerRondvaart(rv, klok) {
   if (tex) tex.offset.x = -((klok * 60) % 1000) * 0.6 % 1;
 }
 
-export function updateSfeer(dt, world, focus, night = 0) {
+export function updateAmbience(dt, world, focus, night = 0) {
   if (!scene || !world || !world.map) return;
   const aan = !perfOff('sfeer');
   root.visible = aan;
@@ -389,7 +389,7 @@ export function updateSfeer(dt, world, focus, night = 0) {
 // --- census ------------------------------------------------------------------------------------------------------------------------------
 
 // Wat de laag aan de scene toevoegt: meshes (= draw calls), knopen, driehoeken en instanties per zone, plus de wereldwijde duiven en rondvaartboot.
-export function sfeerCensus() {
+export function ambienceCensus() {
   const out = { zones: {}, totaal: { meshes: 0, knopen: 0, driehoeken: 0, instanties: 0 }, duiven: alleDuiven.length, rondvaart: rondvaarten.size, wachtrij: stapQueue.length };
   const tel = (naam, meshes, extra = {}) => {
     let tri = 0, inst = 0;
@@ -405,6 +405,6 @@ export function sfeerCensus() {
 }
 
 // Voor de proefspeler en de metingen: zet alle zones meteen klaar (zonder te wachten op de afstand), en geef de census.
-export function sfeerForceerZones(ids = null) {
+export function ambienceForceZones(ids = null) {
   for (const zone of ZONES) if (!zones.has(zone.id) && (!ids || ids.includes(zone.id))) startZone(zone);
 }

@@ -10,15 +10,15 @@ geen dynamisch licht, geen nieuw shaderprogramma en een budgettest per onderdeel
 
 | Bestand | Rol |
 | --- | --- |
-| `game/js/sfeerdata.js` | Tabellen en pure regels: zones (uit `stad.json` meta.landmarks), neonteksten, budgetten, nachtgewichten, de hangende lijn, duiven, rondvaartroute. Geen three, geen kaart. |
-| `game/js/sfeerplan.js` | Deterministische plaatsing op de echte kaart (`roadsNear`, `buildingsNear`, water). Zelfde kaart geeft dezelfde plekken. |
-| `game/js/sfeermodels.js` | Low-poly geometrie met vertexkleuren: paard, fiets, schepen, rondvaartboot, loopbrug, muziektent, duif, neonatlas. |
-| `game/js/sfeer3d.js` | Zonebeheer, bouwen per stap (één stap per rustig frame), nachtgewichten, duiven, rondvaartboten, census, prewarm-stand-ins. |
-| `game/js/concertlicht3d.js` | Rig voor het podium van het Openluchtconcert: kegels, spots, waas. |
+| `game/js/ambiencedata.js` | Tabellen en pure regels: zones (uit `stad.json` meta.landmarks), neonteksten, budgetten, nachtgewichten, de hangende lijn, duiven, rondvaartroute. Geen three, geen kaart. |
+| `game/js/ambienceplan.js` | Deterministische plaatsing op de echte kaart (`roadsNear`, `buildingsNear`, water). Zelfde kaart geeft dezelfde plekken. |
+| `game/js/ambiencemodels.js` | Low-poly geometrie met vertexkleuren: paard, fiets, schepen, rondvaartboot, loopbrug, muziektent, duif, neonatlas. |
+| `game/js/ambience3d.js` | Zonebeheer, bouwen per stap (één stap per rustig frame), nachtgewichten, duiven, rondvaartboten, census, prewarm-stand-ins. |
+| `game/js/concertlight3d.js` | Rig voor het podium van het Openluchtconcert: kegels, spots, waas. |
 
-`scene3d.js` roept alleen `initSfeer` en `updateSfeer` aan (twee regels). Schakelaars: `?perfoff=sfeer` (alles) of `?perfoff=<onderdeel>`:
+`scene3d.js` roept alleen `initAmbience` en `updateAmbience` aan (twee regels). Schakelaars: `?perfoff=sfeer` (alles) of `?perfoff=<onderdeel>`:
 festoen, terras, neon, uplight, duiven, beeld, fietsen, lichtmasten, schepen, rondvaart, loopbrug, muziektent, concert.
-Census: `sfeerCensus()` en `window.__sfeerCensus()` (meshes, knopen, driehoeken, instanties per zone).
+Census: `ambienceCensus()` en `window.__ambienceCensus()` (meshes, knopen, driehoeken, instanties per zone).
 
 ## Wat er staat
 
@@ -38,7 +38,7 @@ Census: `sfeerCensus()` en `window.__sfeerCensus()` (meshes, knopen, driehoeken,
 
 Het nachtlicht volgt de bestaande nachtwaarde (`lightState.night`): de snoeren en neonborden gaan aan in de schemering, de uplight iets later.
 
-## Budget (gemeten op de echte kaart, `scripts/sfeer_wereld_test.mjs`)
+## Budget (gemeten op de echte kaart, `scripts/ambience_world_test.mjs`)
 
 Per zone hooguit 14 meshes en 16 knopen; alle zones samen hooguit 40 draw calls; 560 bolletjes, 252 fietsen, 48 duiven. Gemeten: binnenstad 7 meshes en 434 instanties,
 stationsplein 4 meshes, Noorderhaven 2, museum 1, plantsoen 1; samen 15 meshes plus 5 duivenmeshes, twee boten en 14 stand-ins. Een zone bouwt als de speler binnen `r + 120 m` komt en de
@@ -49,7 +49,7 @@ De materialen hebben stand-ins zodat de prewarm-scan hun programma's in het laad
 
 Wereld, niet speler: de plaatsing hangt alleen van de kaart af (gezaaid), dus iedere speler bouwt dezelfde statische dingen zelf, ook een gast en wie later aansluit. Er gaat niets over
 het net, er is geen beloning of voortgang en geen hostrecht. Het nachtlicht en de rondvaartboten volgen de gezamenlijke speelklok (`world.clock`); de duiven schrikken van de eigen speler
-(cosmetisch, bewust lokaal). Tests: `scripts/sfeer_test.mjs`, `scripts/sfeer_wereld_test.mjs`; regel in `docs/COOP-GAST.md` (Levende wereld) en `scripts/coop_coverage.json`.
+(cosmetisch, bewust lokaal). Tests: `scripts/ambience_test.mjs`, `scripts/ambience_world_test.mjs`; regel in `docs/COOP-GAST.md` (Levende wereld) en `scripts/coop_coverage.json`.
 
 ## Niet gedaan (volgende stappen)
 

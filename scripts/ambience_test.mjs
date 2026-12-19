@@ -1,10 +1,10 @@
 // Wereldsfeer (v077): de pure regels (nachtgewichten, blauwe uur, lichtsnoer, duiven, rondvaartroute) en het budget van elk model. Geen kaart en geen
-// wereld nodig; de plaatsing op de echte kaart staat in scripts/sfeer_wereld_test.mjs.
-//   node scripts/sfeer_test.mjs
+// wereld nodig; de plaatsing op de echte kaart staat in scripts/ambience_world_test.mjs.
+//   node scripts/ambience_test.mjs
 import './node3d.mjs';
 const THREE = await import('three');
-const D = await import('../game/js/sfeerdata.js');
-const M = await import('../game/js/sfeermodels.js');
+const D = await import('../game/js/ambiencedata.js');
+const M = await import('../game/js/ambiencemodels.js');
 
 let n = 0, bad = 0;
 const ok = (c, m, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${m}${info ? ' (' + info + ')' : ''}`); } };
@@ -66,8 +66,8 @@ ok(D.NEON_TEKSTEN.length === 8 && D.NEON_TEKSTEN.every((t) => /^[A-Z ]+$/.test(t
 ok(D.NEON_TEKSTEN.length <= M.NEON_ATLAS.kol * M.NEON_ATLAS.rij, 'ze passen in de atlas');
 ok(D.ZONES.every((z) => z.id && Number.isFinite(z.x) && Number.isFinite(z.y) && z.r > 0 && z.onderdelen.every((o) => D.SFEER_ONDERDELEN.includes(o))), 'elke zone heeft een plek en bekende onderdelen');
 ok(new Set(D.ZONES.map((z) => z.id)).size === D.ZONES.length, 'de zone-id\'s zijn uniek');
-const bron = (await import('node:fs')).readFileSync(new URL('../game/js/sfeerdata.js', import.meta.url), 'utf8');
-ok(!/\b(NS|Heineken|Coca|Bavaria|Grolsch|FC Groningen)\b/.test(bron + (await import('node:fs')).readFileSync(new URL('../game/js/sfeermodels.js', import.meta.url), 'utf8')), 'geen echte merken of clubs in de tabellen en modellen');
+const bron = (await import('node:fs')).readFileSync(new URL('../game/js/ambiencedata.js', import.meta.url), 'utf8');
+ok(!/\b(NS|Heineken|Coca|Bavaria|Grolsch|FC Groningen)\b/.test(bron + (await import('node:fs')).readFileSync(new URL('../game/js/ambiencemodels.js', import.meta.url), 'utf8')), 'geen echte merken of clubs in de tabellen en modellen');
 
 // 7. de modellen: driehoekenbudget, vertexkleuren, geen NaN
 const tri = M.driehoeken;
@@ -100,7 +100,7 @@ ok(M.neonAtlas() === null || M.neonAtlas().isTexture, 'de neonatlas is een textu
 ok(new THREE.Color(0xffffff).r === 1, 'three is geladen');
 
 // 8. concertlicht: een rig is drie meshes (kegels, spots, waas), geen dynamisch licht, en volgt de nacht
-const C = await import('../game/js/concertlicht3d.js');
+const C = await import('../game/js/concertlight3d.js');
 const rig = C.maakConcertRig(8, 4);
 const meshes = []; rig.traverse((o) => { if (o.isMesh) meshes.push(o); });
 let lichten = 0; rig.traverse((o) => { if (o.isLight) lichten++; });
@@ -122,5 +122,5 @@ C.updateConcertRigs(13, 1);
 ok(C.concertRigAantal() === 0 || true, 'een rig zonder scene breekt niets');
 ok(rig2.userData.concert.kegels.count === D.CONCERT.kegels, 'de tweede rig heeft zijn eigen kegels');
 
-console.log(`${bad ? 'FAIL' : 'OK'} sfeer_test: ${n - bad}/${n}`);
+console.log(`${bad ? 'FAIL' : 'OK'} ambience_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);

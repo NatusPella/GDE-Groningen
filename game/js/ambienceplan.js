@@ -7,7 +7,7 @@ import { buildingAt } from './tileplace.js';
 import {
   FESTOEN, FESTOEN_STRATEN, TERRAS, NEON, NEON_TEKSTEN, BEELD, FIETSEN, LICHTMASTEN, DUIF_PLEKKEN, SCHEPEN, RONDVAART, LOOPBRUG, MUZIEKTENT,
   hangLijn, bolletjesLangs, zaad, maakRnd, routeLengtes,
-} from './sfeerdata.js';
+} from './ambiencedata.js';
 
 const CAR = ['major', 'normal', 'minor'];
 const grond = (map, x, y) => { try { return map.groundHeightAt ? map.groundHeightAt(x, y, 50) : 0; } catch (e) { return 0; } };

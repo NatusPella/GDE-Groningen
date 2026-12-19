@@ -1,14 +1,14 @@
 // Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. Geen three, geen kaart:
 // de plekken (uit game/stad.json meta.landmarks, alleen-lezen), de verzonnen neonteksten, de nachtgewichten en de wiskunde van een
-// doorhangende lichtsnoer, de duiven en de rondvaartboot. sfeerplan.js zoekt de echte plekken op de kaart, sfeermodels.js bouwt de
-// geometrie, sfeer3d.js tekent. Alles is deterministisch (gezaaid): iedere speler ziet dezelfde statische dingen (Samen spelen).
+// doorhangende lichtsnoer, de duiven en de rondvaartboot. ambienceplan.js zoekt de echte plekken op de kaart, ambiencemodels.js bouwt de
+// geometrie, ambience3d.js tekent. Alles is deterministisch (gezaaid): iedere speler ziet dezelfde statische dingen (Samen spelen).
 //
 // Schakelaars: ?perfoff=sfeer zet de hele laag uit, ?perfoff=<onderdeel> alleen dat onderdeel (SFEER_ONDERDELEN).
 
 // De onderdelen waar ?perfoff=<naam> naar kijkt.
 export const SFEER_ONDERDELEN = ['festoen', 'terras', 'neon', 'uplight', 'duiven', 'beeld', 'fietsen', 'schepen', 'rondvaart', 'muziektent', 'loopbrug', 'lichtmasten', 'concert'];
 
-// Budget per zone (wat een speler hoogstens tegelijk in beeld krijgt); scripts/sfeer_test.mjs bewaakt het.
+// Budget per zone (wat een speler hoogstens tegelijk in beeld krijgt); scripts/ambience_test.mjs bewaakt het.
 export const SFEER_BUDGET = {
   drawCallsPerZone: 14,     // meshes die een zone aan de scene toevoegt
   drawCallsTotaal: 40,      // alle zones samen, plus duiven en rondvaartboot

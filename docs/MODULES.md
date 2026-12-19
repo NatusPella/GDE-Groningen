@@ -48,6 +48,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | akte2_plan.js | 160 | AAA-upgrade van akte 2 (AAA-upgradeplan, M07 tot M11 en de bietencampagne A1): de pure plannen. |
 | akte34_beats.js | 355 | AAA-upgrade van akte 3 en 4, tweede laag (docs/MISSIE-AAA-AKTE3-4.md): wat missions_akte3.js en missions_akte45.js nog niet hadden. |
 | altmarker.js | 74 | Hoogtemarkering voor ringen en waypoints in de lucht (vliegtuig, heli, ballonjacht; eigenaar 29-11: "de hoogte is niet duidelijk"). |
+| ambience3d.js | 411 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
+| ambiencedata.js | 208 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
+| ambiencemodels.js | 406 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
+| ambienceplan.js | 354 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
 | ambientaircraft.js | 473 | Ambient luchtverkeer (29-11): kleine propellerkisten en een enkel regionaal toestel bij Groningen Airport Eelde (taxi, start, rondje, nadering, landing, uitr... |
 | ambientaircraft3d.js | 107 | Ambient luchtverkeer, de THREE-kant (29-11): de modellen van de bestaande vliegtuigen (plane3d.js) in andere kleurstellingen en maten, het gestel (planegear.... |
 | ambientaircraftrun.js | 81 | Ambient luchtverkeer aan de wereld (29-11): de lijm tussen de pure planner (ambientaircraft.js) en het spel. |
@@ -358,7 +362,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | companionboard.js | 78 | Route and rules for the companion boarding a vehicle: walk to the passenger door AROUND the body (never through it), brake, open the door, then sit. |
 | compileplanner.js | 61 | Planner voor shadercompilaties (#1046): verdeelt het voorcompileren van de scène in porties met een tijdbudget, zodat het laadscherm tussen twee porties kan ... |
 | compiletarget.js | 9 | Which scene renderer.compile(obj, camera, target) takes its lights from. |
-| concertlicht3d.js | 112 | Concertlicht (v077, docs/SFEER-ONTWERP.md): een rig van volumetrische lichtkegels, kleurwisselende spots en rookwaas voor een podium (het podium van het Open... |
+| concertlight3d.js | 112 | Concertlicht (v077, docs/SFEER-ONTWERP.md): een rig van volumetrische lichtkegels, kleurwisselende spots en rookwaas voor een podium (het podium van het Open... |
 | containerplan.js | 231 | De plek van het containerlabyrint (M13) in de Eemshaven (#928, #1035). |
 | containerterminal.js | 174 | De containerterminal van M13 in de Eemshaven (#928, #1328), als echte rekwisieten in de wereld: de missie stuurde je naar container 4471, maar op die plek st... |
 | contexthints.js | 104 | Contextual hints (#201): the first time in a vehicle kind or a minigame, one short text card, each once per device (gde-hints-gezien). |
@@ -1617,10 +1621,6 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
 | settings.js | 562 | Player settings, persisted per browser. |
 | settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
-| sfeer3d.js | 411 | De sfeerlaag in de wereld (v077, docs/SFEER-ONTWERP.md): per zone (binnenstad, station, museum, Noorderhaven, Noorderplantsoen) de lichtsnoeren, neonborden, ... |
-| sfeerdata.js | 208 | Wereldsfeer en detail (v077, docs/SFEER-ONTWERP.md): de tabellen en de pure rekenregels van de sfeerlaag. |
-| sfeermodels.js | 406 | De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en bruggen op de... |
-| sfeerplan.js | 354 | De plaatsing van de sfeerlaag op de echte kaart (v077, docs/SFEER-ONTWERP.md): per plek een deterministische lijst zonder three. |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
 | sfx/ambience.js | 778 | Place-aware ambience: looping beds crossfaded by where/when the listener is, scheduled ambient events (birds, gulls, clinks, thunder), the Martinitoren caril... |

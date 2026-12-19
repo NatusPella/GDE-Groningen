@@ -1,9 +1,9 @@
 // De modellen van de sfeerlaag (v077, docs/SFEER-ONTWERP.md): low-poly, vertexkleuren, één geometrie per soort; oorsprong op de grond (schepen en
-// bruggen op de waterlijn), +x is de voorkant. Allemaal klein genoeg om te instancen of per zone samen te voegen (sfeer3d.js). Geen verzonnen
+// bruggen op de waterlijn), +x is de voorkant. Allemaal klein genoeg om te instancen of per zone samen te voegen (ambience3d.js). Geen verzonnen
 // merk of echt embleem: de sokkel van het Witte Paard draagt alleen een kale plaquette.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix, tubeGeometry, loftGeometry } from './pixelart3d.js';
-import { NEON_TEKSTEN, LOOPBRUG, MUZIEKTENT, RONDVAART, CONCERT } from './sfeerdata.js';
+import { NEON_TEKSTEN, LOOPBRUG, MUZIEKTENT, RONDVAART, CONCERT } from './ambiencedata.js';
 
 const shade = (hex, f) => {
   const r = Math.min(255, Math.round(((hex >> 16) & 255) * f)), g = Math.min(255, Math.round(((hex >> 8) & 255) * f)), b = Math.min(255, Math.round((hex & 255) * f));
@@ -392,7 +392,7 @@ export function duifGeometrie(stand) {
 // --- concertlicht -----------------------------------------------------------------------------------------------------------------------------------
 
 // Eén gedeelde open kegel (smal boven, breed onder) met een verloop van alfa in de vertexkleur: de volumetrische lichtkegel van een spot. Additief,
-// zonder eigen licht: de kleur komt per instantie. De ruisscroll zit in de textuur van het materiaal (sfeer3d.js).
+// zonder eigen licht: de kleur komt per instantie. De ruisscroll zit in de textuur van het materiaal (ambience3d.js).
 export function concertKegelGeometrie() {
   const g = new THREE.CylinderGeometry(0.05, CONCERT.straal, CONCERT.hoogte, 10, 1, true).translate(0, -CONCERT.hoogte / 2, 0);
   const n = g.attributes.position.count, col = new Float32Array(n * 3);

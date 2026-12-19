@@ -9,7 +9,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { activeEvents, centreOf } from './evenementen.js';
 import { propLayout, crowdSpots, crowdCount, fitLayout, MAX_CROWD, eventCollider } from './evenementenlive.js';
 import { buitenGolf } from './werf.js';
-import { maakConcertRig } from './concertlicht3d.js'; // volumetrische kegels, spots en waas boven het podium (v077, sfeer)
+import { maakConcertRig } from './concertlight3d.js'; // volumetrische kegels, spots en waas boven het podium (v077, sfeer)
 
 const SHOW_R = 420;
 
