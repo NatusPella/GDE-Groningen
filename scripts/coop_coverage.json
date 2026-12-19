@@ -2086,6 +2086,7 @@
     "scripts/coop/voorstroom_integratie_test.mjs",
     "scripts/coop/voorlobby_overdracht_test.mjs",
     "scripts/coop/voorlobby_css_test.mjs",
+    "scripts/coop/spelerslijst_later_test.mjs",
     "scripts/multiplayervoorspel_voertuig_test.mjs"
    ],
    "regel": {

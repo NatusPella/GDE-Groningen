@@ -1190,7 +1190,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | net/desync.js | 54 | Coöp (#95): desync-hash. |
 | net/diagnose.js | 109 | Samen spelen (#95): "Verbinding testen". |
 | net/diagnoseenv.js | 56 | Samen spelen (#95): de echte metingen voor "Verbinding testen" in de browser/Electron (net/diagnose.js beoordeelt ze). |
-| net/hub.js | 244 | Samen spelen (#95): de host als middelpunt van een ster met N spelers (minimaal 4, instelbaar tot 8). |
+| net/hub.js | 258 | Samen spelen (#95): de host als middelpunt van een ster met N spelers (minimaal 4, instelbaar tot 8). |
 | net/interp.js | 57 | Coöp (#434): vloeiend bewegen bij een gast. |
 | net/ipctransport.js | 35 | Samen spelen (#95): transport met de vorm van memtransport (send, onmessage, isOpen, close) bovenop de IPC-brug van Electron (window.gdeDesktop.coop, preload... |
 | net/joingate.js | 265 | Samen spelen (#583): deelnemen via de openbare lijst zonder de kamercode te publiceren. |
