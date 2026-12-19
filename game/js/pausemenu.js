@@ -2079,7 +2079,7 @@ function startMuisRebind(btn) {
   const actie = btn.dataset.rebindMuis;
   const desc = (MUIS_ACTIES.find(([a]) => a === actie) || [0, actie])[1];
   btn.classList.add('pm-waiting');
-  btn.innerHTML = `<span class="nm"><span class="one">${esc(desc)}</span><span class="mut">Druk op een knop of toets…</span></span><span class="m-kc">…</span>`;
+  btn.innerHTML = `<span class="nm"><span class="one">${esc(desc)}</span><span class="mut">Druk op een knop…</span></span><span class="m-kc">…</span>`;
   setBindMsg('Druk op een knop of een toets. {ESC} annuleert.');
   rebinding = { kind: 'muis', actie };
   const klaar = (bron) => {

@@ -204,6 +204,7 @@ export const SVG_GEOMETRIE = [
   [/^game\/js\/(?:voetbalwapen|voetbalcarriereui|clubui)\.js$/, 'het clubwapen en de kleurvlakken (de clubkleuren komen uit de clubdata), het formatieveld en de vormingsvoorbeelden (de plekken komen uit de vorming): geometrie uit data, geen icoon (Club-UI 24-11)'],
   [/^game\/js\/forsalecard\.js$/, 'de omtrek van een perceel op de Te koop-kaart is de echte vorm uit de data (#1233): geometrie, geen icoon'],
   [/^game\/js\/pigeonguide\.js$/, 'de richtingspijl naar de volgende plek draait mee met de hoek (data), met omtrek en schaduw: geometrie, geen icoon'],
+  [/^game\/js\/roadsigns\/draw\.js$/, 'het verkeersbord (RVV 1990) is de tekening van een bord uit data: vorm, kleur en tekst per bord, geometrie en geen icoon'],
 ];
 // Eigen pictogrammen en silhouetten waarvoor de gebundelde Phosphor-set (206 namen, game/js/phosphordata.js) geen equivalent heeft:
 // voertuig- en wapensilhouetten, het HUD-portret, het streeppatroon, de wedstrijd- en bijbaanpictogrammen en de kleine reeksen
