@@ -381,6 +381,11 @@ export function buildBuilding(src, ctx = {}) {
     if (bagType) { b.tsrc = 'bag'; if (bagType.bk) b.bk = bagType.bk; if (bagType.single) b.single = true; }
   }
   if (src.monument) b.mon = src.monument;
+  if (src.heritage && !b.mon) b.her = 1;
+  if (src.colour) b.colour = String(src.colour).slice(0, 16);
+  if (src.rcolour) b.rcolour = String(src.rcolour).slice(0, 16);
+  if (src.mat) b.mat = String(src.mat).slice(0, 16);
+  if (src.dk > 0) b.dk = src.dk;
   if (src.tint !== undefined) b.tint = src.tint;
   if (src.roofTint !== undefined) b.roofTint = src.roofTint;
   const hf = heightFields(src.bag3d, { h: src.height, lv: osmLv, rl: src.roofLevels }, b.h);
@@ -394,6 +399,8 @@ export function buildBuilding(src, ctx = {}) {
   const bl = rec && process_env_bagtype() ? bagLevels(b.type, rec) : null;
   if (bl) { b.h = bl; b.lsrc = 'bag'; }
   if (hf.rk) b.rk = hf.rk;
+  // the ridge's direction from the 3D BAG roof planes (#1504): the generator lays the ridge that way where the span allows it
+  if (rec && Number.isFinite(rec.rd) && b.rk && b.rk !== 'flat') b.rd = rec.rd;
   b.roof = src.roofShape || (src.hip ? 'hipped' : roofH > 0 ? 'gabled' : 'flat');
   return capBuilding(b);
 }
@@ -609,6 +616,11 @@ export function fromOsm(el, ctx = {}) {
       urban: ctx.urbanAt ? ctx.urbanAt(c[0], c[1]) : 1,
       bag3d: ctx.bag3d ? ctx.bag3d(P, tags) : undefined,
       monument: ctx.monument ? ctx.monument(P) : 0,
+      // the facade and roof the map knows (OSM building:colour, building:material, roof:colour; buildingprofile.js), a local
+      // monument (heritage, historic) and the roof colour of the aerial photo (fetch_dakkleur.mjs, #1504)
+      colour: tags['building:colour'] || tags.colour, rcolour: tags['roof:colour'], mat: tags['building:material'],
+      heritage: !!(tags.heritage || tags.historic === 'building' || tags.historic === 'monument'),
+      dk: ctx.dakkleur ? ctx.dakkleur(P) : 0,
     });
     if (row) { if (el.id !== undefined) row.osm = el.id; out.push({ kind: 'buildings', row }); }
     return out;

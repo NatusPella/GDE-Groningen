@@ -2770,6 +2770,14 @@
    "reden": "Gebouwsoort en gevelstijl uit BAG-data bij het bouwen van de wereld (#1504): pure regels op vaste data zonder spelstaat, opslag of netwerk; host en gast bouwen dezelfde wereld uit dezelfde tegels."
   },
   {
+   "glob": "buildingprofile",
+   "reden": "Het gebouwprofiel (#1504): soort, stijl, dakvorm, nokrichting, gevel- en dakkleur per pand, puur afgeleid uit de tegelrij en een hash van de plek (positieId), zonder spelstaat, opslag of netwerk; elke speler ziet hetzelfde pand zonder iets te sturen."
+  },
+  {
+   "glob": "roofwings",
+   "reden": "Daken in vleugels op L-, T- en U-vormige voetafdrukken (#1504): pure meetkunde uit de voetafdruk en de gemeten nokrichting in de tegel, zonder spelstaat, opslag of netwerk; elke speler ziet hetzelfde dak."
+  },
+  {
    "glob": "castoutfits",
    "reden": "Kleding van de verhaalcast, afgeleid uit het personageblad (#1366): pure regels op vaste data zonder spelstaat, opslag of netwerk; elke speler leidt dezelfde outfit lokaal af uit hetzelfde blad."
   },

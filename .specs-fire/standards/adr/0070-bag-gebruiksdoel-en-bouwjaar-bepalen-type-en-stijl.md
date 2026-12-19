@@ -31,6 +31,20 @@ Besluit eigenaar 11-12: het plan van #1504 is akkoord.
   BAG en AHN al gaan; het spel zelf haalt niets op. Een wijziging van constitution 4 is daarom niet nodig. Bronvermelding: NOTICE.md,
   `docs/LICENTIES.md` en de aftiteling.
 
+## Aanvulling 19-12: het gebouwprofiel, 3D BAG-dakvlakken en luchtfoto
+
+- Per pand een **gebouwprofiel** (`game/js/buildingprofile.js`, puur): soort, stijl, dakvorm, nokrichting, gevel- en dakkleur, gevelritme
+  en de kans op schoorsteen, dakkapel, trapgevel en etalage. Het profiel wordt bij het opbouwen van het mesh uit de rijvelden afgeleid en
+  staat niet in de tegel; de sleutel is de positieId van het pand. Gevel- en dakkleur zijn alleen bestaande tinten van de generator.
+- De **dakvorm, goot en nokrichting** komen uit de LoD 2.2-dakvlakken van de 3D BAG (`scripts/world/fetch_3dbag_dak.py` naar
+  `data/world/3dbag_dak.json.gz`, CC BY 4.0, alleen getallen per pand). De **dakkleur** komt uit de open luchtfoto van PDOK
+  (`scripts/world/fetch_dakkleur.mjs` naar `data/world/dakkleur.json.gz`, CC BY 4.0, een kleurklasse per dak). Beide alleen tijdens de
+  ontwikkeling, met terugval op de oude keten als het bestand er niet is. Nieuwe rijvelden: `rd`, `dk`, `her` (en `colour`, `rcolour`,
+  `mat` nu ook in de provincie). Naslag: `docs/GEBOUWEN-REALISME.md`, `docs/DATA-BRONNEN.md`.
+- Afgewezen: de volledige LoD 2.2-geometrie in de tegel (groot, veel draw calls; ADR-vrij voorbereid in `docs/BAG-LOD22.md`); een nieuw
+  materiaal per dakkleur (meer materialen en draw calls; riet, groen en blauw worden op de dichtstbijzijnde tint getekend); het profiel
+  als tegelsectie (groter, en een migratie van tegels zonder winst: de afleiding kost ca. 10 us per pand).
+
 ## Afgewezen
 
 - **Alleen OSM.** Dit is de oude stand: de tag ontbreekt of liegt op ruim de helft van de panden; het aantal woningen staat er niet in.

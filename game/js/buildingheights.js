@@ -8,6 +8,8 @@
 //   osm_levels  OSM building:levels (+ roof:levels) x 3.1 m
 //   default     the map's own guess (b.h levels x 3.1 m)
 
+import { roofPlan, planCarries } from './roofwings.js';
+
 export const LEVEL_M = 3.1;
 
 // 3D BAG b3_dak_type and OSM roof:shape to the renderer's roof:
@@ -33,9 +35,23 @@ export function roofOf(attrs) {
 // fits: whether the renderer can put a pitched roof on the footprint
 // (pitchedFits); where it cannot, the walls go half way up the roof.
 // area: the footprint in m2 (else the 3D BAG record's own `a`), for the big-footprint rule below.
+// the 3D BAG roof planes (scripts/world/fetch_3dbag_dak.py: rs) as the renderer's roof
+export const DAK_SHAPES = ['flat', 'gable', 'hip', 'mansard', 'shed'];
+
 export function heightOf(osm, bag, levels, fits = true, area = bag && bag.a) {
   if (bag && Number.isFinite(bag.hmax) && Number.isFinite(bag.hg)) {
     const hm = Math.max(2, bag.hmax - bag.hg);
+    // measured roof planes (#1504): the real shape and the real eaves beat the type (slanted) and the guess from the median
+    if (Number.isFinite(bag.rs) && DAK_SHAPES[bag.rs]) {
+      let roof = DAK_SHAPES[bag.rs];
+      if (roof !== 'flat' && Number.isFinite(bag.h50) && bigLowBulk(hm, bag.h50 - bag.hg, area)) {
+        return { hm: round2(Math.max(2.4, bag.h50 - bag.hg)), eave: round2(Math.max(2.4, bag.h50 - bag.hg)), src: '3dbag', roof: 'flat' };
+      }
+      let eave = roof === 'flat' || !Number.isFinite(bag.eave) ? hm : Math.min(hm, Math.max(2.4, bag.eave));
+      if (roof !== 'flat' && hm - eave < 0.4) { roof = 'flat'; eave = hm; }
+      if (roof !== 'flat' && !fits) { eave = (eave + hm) / 2; roof = 'flat'; }
+      return { hm: round2(hm), eave: round2(eave), src: '3dbag', roof };
+    }
     let roof = roofOf(osm && osm.roof ? osm : bag) || roofOf(bag);
     let eave = hm;
     if (roof && roof !== 'flat' && Number.isFinite(bag.h50)) {
@@ -101,7 +117,9 @@ export function pitchedFits(pts) {
     const area = (u1 - u0) * (v1 - v0);
     if (!best || area < best.area) best = { area, short: Math.min(u1 - u0, v1 - v0) };
   }
-  return !!best && Math.abs(area2) / 2 / best.area >= 0.85 && best.short <= 16;
+  if (best && Math.abs(area2) / 2 / best.area >= 0.85 && best.short <= 16) return true;
+  // an L, T or U carries a pitched roof in wings (roofwings.js) when the wings cover most of it
+  return planCarries(roofPlan(pts));
 }
 
 // a BAG id as the 3D BAG and OSM write it (leading zeros, a prefix)
