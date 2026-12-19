@@ -144,3 +144,46 @@ export function makeFietsenstalling(S) {
 
 export function* farCanopy(B, P) { B.blk(0, P.h - 0.5, 0, P.len, 0.5, P.wid, 0, SC.steelGrey, G_METAL); yield; }
 export { farBlock };
+
+// ---------------------------------------------------------------- the platform set (a canopy with a clock, benches, lamp and signs on a platform)
+// Stands on a platform strip (the map's perron rows) at the strip's own height; the width is the roof width, never more than the platform
+// minus 0.5 m a side, so nothing reaches the track clearance.
+export function makePerronset(S) {
+  const base = makePerrondak({ cast: !!S.cast });
+  return function* buildPerronset(B, P) {
+    yield* base(B, P);
+    const hx = P.len / 2, H = P.h;
+    // a double-sided clock hanging under the truss at one end
+    const x = hx - 0.9;
+    B.blk(x, H - 2.55, 0, 0.12, 0.08, 0.12, 0, SC.steelGrey, G_METAL);
+    B.blk(x, H - 3.3, 0, 0.14, 0.75, 0.9, 0, SC.signWhite, G_PLAIN);
+    B.blk(x, H - 3.36, 0, 0.1, 0.87, 1.02, 0, SC.steelGrey, G_METAL);
+    if (B.hero) { B.blk(-hx + 1.4, H - 2.8, 0, 0.14, 0.5, 1.4, 0, SC.noordTeal, G_PLAIN); B.blk(-hx + 1.4, H - 2.7, 0, 0.18, 0.1, 1.2, 0, SC.signWhite, G_PLAIN); }
+    yield;
+  };
+}
+
+// ---------------------------------------------------------------- the kiosk (an OV kiosk with a counter, awning and sign)
+export function makeKiosk(S) {
+  return function* buildKiosk(B, P) {
+    const hx = P.len / 2, hz = P.wid / 2, H = P.h;
+    const bz = hz - 0.9, bd = P.wid - 0.9; // the body is the back part, the awning covers the rest
+    B.blk(0, 0, -hz + bd / 2, P.len, 0.18, bd, 0, SC.concrete, G_PLAIN);
+    B.blk(0, 0.18, -hz + bd / 2, P.len - 0.2, H - 0.7 - 0.18, bd - 0.2, 0, SC.stuccoWarm, G_PLAIN);
+    // the glass front with mullions, a counter ledge and a door at one end
+    B.blk(-0.4, 0.9, bz + 0.03, P.len - 1.6, 1.6, 0.05, 0, HC.glassLight, 5);
+    if (B.hero) for (let i = 0; i <= 6; i++) B.blk(-0.4 - (P.len - 1.6) / 2 + (i / 6) * (P.len - 1.6), 0.9, bz + 0.05, 0.06, 1.6, 0.08, 0, SC.steelGrey, G_METAL);
+    B.blk(-0.4, 0.85, bz + 0.2, P.len - 1.4, 0.07, 0.35, 0, SC.timber, G_PLAIN);
+    B.blk(hx - 0.55, 0.18, bz + 0.03, 0.8, 2.1, 0.06, 0, HC.door, G_PLAIN);
+    // flat roof with a parapet, a sign band (the invented operator colours) and an awning on two posts
+    B.blk(0, H - 0.7, -hz + bd / 2, P.len + 0.3, 0.2, bd + 0.3, 0, SC.concreteDark, G_PLAIN);
+    B.blk(0, H - 0.5, bz + 0.07, P.len - 0.1, 0.5, 0.12, 0, SC.noordTeal, G_PLAIN);
+    B.blk(0, H - 0.35, bz + 0.15, P.len - 0.8, 0.07, 0.03, 0, SC.signWhite, G_PLAIN);
+    B.blk(0, H - 0.7 + 0.2, -hz + bd / 2, 1.2, H - (H - 0.7 + 0.2) - 0.001, 1.0, 0, SC.steelGrey, G_METAL);
+    B.blk(0, 2.55, hz - 0.45, P.len - 0.2, 0.1, 0.8, 0, SC.steelGrey, G_METAL);
+    steelPost(B, -hx + 0.3, hz - 0.15, 0, 2.55, 0.07);
+    steelPost(B, hx - 0.3, hz - 0.15, 0, 2.55, 0.07);
+    if (B.hero) { bench(B, -hx + 1.1, hz - 0.4, 1.4, 0); bin(B, hx - 0.9, hz - 0.4); lampPost(B, -hx + 0.2, -hz + 0.2, H - 0.01, 0.0, 0); }
+    yield;
+  };
+}

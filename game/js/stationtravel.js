@@ -16,6 +16,7 @@ import { isInWater } from './util.js';
 import { buildingAt, withTiles } from './tileplace.js';
 import { addStaticCollider } from './breakables.js';
 import { addPerrons } from './elevation.js';
+import { buildStationSites } from './landmarks/herostations_layer3d.js';
 import { PAAL_GAT } from './perrons.js';
 import { PLATFORM_EDGE } from './railprofile.js';
 import { VILLAGES } from './ommelandlines.js';
@@ -559,6 +560,7 @@ function placeStation(map, def, scene) {
   return s;
 }
 
+let stationSitesGroup = null;
 export function initStationTravel(w) {
   world = w;
   const scene = getScene() || { add() {} };
@@ -577,6 +579,9 @@ export function initStationTravel(w) {
     }
     if (toegevoegd) w.map.elev = addPerrons(w.map, w.map.elev);
   }
+  // stations-hero: platform sets on the platform rows (at their own height), bus shelters, kiosks and bike stores (docs/STATIONS-HERO.md)
+  if (stationSitesGroup) { if (stationSitesGroup.parent) stationSitesGroup.parent.remove(stationSitesGroup); for (const c of stationSitesGroup.children) if (c.dispose) c.dispose(); stationSitesGroup = null; }
+  if (w.map && scene.add) { stationSitesGroup = buildStationSites(w.map.perrons || []); if (stationSitesGroup) scene.add(stationSitesGroup); }
   if (!fadeEl) {
     fadeEl = document.createElement('div');
     fadeEl.id = 'train-fade';

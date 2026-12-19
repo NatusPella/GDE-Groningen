@@ -1,13 +1,13 @@
 import { STATION_FOOTPRINTS } from './herostationfootprints.js';
 import { makeStation, farStation } from './herostations_buildings.js';
-import { makePerrondak, makeHalte, makeBusoverkapping, makeFietsenstalling, farCanopy } from './herostations_canopies.js';
+import { makePerrondak, makeHalte, makeBusoverkapping, makeFietsenstalling, makePerronset, makeKiosk, farCanopy } from './herostations_canopies.js';
 
 // Stations-hero: the registry of the station models (docs/STATIONS-HERO.md). One model per type, style, size class and height; the
 // footprint table (herostationfootprints.js, made from the OSM outlines) says where each stands. A building of the map gets its station
 // model when its centre lies within MATCH_R of a table row: the stations have no name in the map data, so the place is the key.
 // Samen spelen: static and deterministic; the same row gives the same triangles for every player and nothing is sent.
-const MAKERS = { streekstation: makeStation, stationsgebouw: makeStation, perrondak: makePerrondak, halte: makeHalte, busoverkapping: makeBusoverkapping, fietsenstalling: makeFietsenstalling };
-const FAR = { streekstation: farStation, stationsgebouw: farStation, perrondak: farCanopy, halte: farCanopy, busoverkapping: farCanopy, fietsenstalling: farCanopy };
+const MAKERS = { streekstation: makeStation, stationsgebouw: makeStation, perrondak: makePerrondak, halte: makeHalte, busoverkapping: makeBusoverkapping, fietsenstalling: makeFietsenstalling, perronset: makePerronset, kiosk: makeKiosk };
+const FAR = { streekstation: farStation, stationsgebouw: farStation, perrondak: farCanopy, halte: farCanopy, busoverkapping: farCanopy, fietsenstalling: farCanopy, perronset: farCanopy, kiosk: farCanopy };
 // triangle bounds per type and level (hero-licht: 6 000 to 20 000 for the buildings; a shelter or a bike store of a few square metres carries less)
 export const STATION_TRIS = {
   streekstation: { tri0: [3000, 30000], tri1: [400, 6500] },
@@ -16,6 +16,8 @@ export const STATION_TRIS = {
   halte: { tri0: [900, 20000], tri1: [200, 6500] },
   busoverkapping: { tri0: [800, 20000], tri1: [250, 6500] },
   fietsenstalling: { tri0: [2000, 20000], tri1: [300, 6500] },
+  perronset: { tri0: [1500, 15000], tri1: [150, 4000] },
+  kiosk: { tri0: [400, 8000], tri1: [100, 3000] },
 };
 export const MATCH_R = 8;
 const CELL = 64;
@@ -41,6 +43,8 @@ for (const row of STATION_FOOTPRINTS) {
   GRID.get(k).push(row);
 }
 export const stationEntry = (id) => BY_ID.get(id) || null;
+// the entry of a free-standing site or a platform set (herostations_layer3d.js): type, style and height give the model
+export const siteEntry = (type, style, h) => entryOf({ type, style, h });
 
 // the table row of a building (or null): its centre within MATCH_R of a row; cached on the building
 export function stationRowFor(b) {

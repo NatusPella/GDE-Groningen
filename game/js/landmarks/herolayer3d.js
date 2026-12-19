@@ -60,7 +60,7 @@ export class HeroLOD extends THREE.LOD {
     this.type = 'HeroLOD';
     this.entry = entry; this.fp = fp; this.hid = `${entry.id}#${seq++}`;
     this.P = { len: fp.len, wid: fp.wid, h: entry.realH, rects: fp.rects, rk: fp.rk }; // rects: the real outline as rectangles (stations)
-    this.position.set(fp.x, 0, fp.y);
+    this.position.set(fp.x, fp.y0 || 0, fp.y); // y0: the height of the floor it stands on (a platform strip's top)
     this.rotation.y = -fp.angle; // local frame (x along the long axis) onto the map
     this.autoUpdate = true;
     this.keys = [null, null, null, null];
