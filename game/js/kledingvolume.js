@@ -167,7 +167,7 @@ function ringPts(st, ease, nOverride = null) {
 // een koker door een rij ringen (elke ring: { pts, color, bone: [b, b2, w] }); `open` laat boven- en onderkant open, anders worden ze afgesloten
 function tube(B, rings, want, { capTop = false, capBottom = false, flip = false, skip = null } = {}) {
   const n = rings[0].pts.length;
-  const ids = rings.map((r) => r.pts.map((p, i) => { const id = B.v(p, Array.isArray(r.color) ? r.color[i] : r.color, r.bone[0], r.bone[1], r.bone[2]); if (r.hidden) B.hid[id] = 1; return id; }));
+  const ids = rings.map((r) => r.pts.map((p, i) => { const bn = r.boneAt ? r.boneAt(i) : r.bone, id = B.v(p, Array.isArray(r.color) ? r.color[i] : r.color, bn[0], bn[1], bn[2]); if (r.hidden) B.hid[id] = 1; return id; }));
   for (let k = 0; k < rings.length - 1; k++) {
     if (skip && skip(k)) continue;   // volledig bedekt door kleding (kledingverberg): geen driehoeken
     // twee ringen op dezelfde plek (een scherpe kleurgrens): geen driehoeken zonder oppervlak
@@ -514,8 +514,11 @@ function skirtGarment(ctx, p, level) {
   const flared = [];
   for (let k = steps; k >= 1; k--) {
     const t = k / steps, y = hipY - 0.04 + (hemY - (hipY - 0.04)) * t, w = smooth(t) * flareW, pl = p.pleats ? 0.025 : 0;
-    const r = hipS.r.map((x, i) => Math.max(x, 0.1) * (1 + w) + 0.012 + (pl ? pl * t * Math.cos((i / n) * TAU * 3) : 0) + t * 0.03);
-    flared.push(mk(y, hipS.c, r, 0));
+    const r = hipS.r.map((x, i) => Math.max(x, 0.1) * (1 + w) + 0.012 + (pl ? pl * t * Math.cos((i / n) * TAU * 3) : 0) + t * 0.03 + t * 0.075 * Math.pow(Math.cos((i / n) * TAU), 2));   // voor en achter extra ruim: de benen zwaaien daar naar voren en achteren (de rok hangt aan de heup, niet aan de bovenbenen)
+    const rg = mk(y, hipS.c, r, 0);
+    // lichte beweging bij lopen: de zijkanten van de zoom volgen het been aan die kant voor een derde (nooit meer: de benen blijven eronder gewoon op eigen dikte)
+    rg.boneAt = (i) => { const sn = Math.sin((i / n) * TAU), lb = ctx.bone('UpperLeg' + (sn > 0 ? 'L' : 'R')).i; const w = Math.round(255 * 0.34 * t * Math.abs(sn)); return w > 0 ? [F.hips.i, lb, w] : [F.hips.i, -1, 0]; };
+    flared.push(rg);
   }
   const all = [...flared, ...rings];
   tube(B, all);
