@@ -181,7 +181,7 @@ const PRIO = { missie: 0, wijk: 1, poi: 2 }; // dezelfde volgorde als LABEL_PRIO
   ok(bron.includes('plaatsLabels(kandidaten, [...bezet, ...boxes])'), 'de gebiedsnamen gaan door de botsingsregel');
   ok(bron.includes("if (!vrij(box)) continue; // geen naam over een pin of een andere naam heen (#463)"), 'de namen van bezienswaardigheden vallen niet meer ongecontroleerd over de kaart');
   ok(!bron.includes("drawLabel(ctx, l.name, sx + 6 + 5 * sc, sy + 1, INK.paper, 'left');\n"), 'de oude onbeveiligde regel voor de bezienswaardigheid is weg');
-  ok(bron.includes('drawStreetNames(ctx, boxes, bezet)'), 'straatnamen wijken ook voor pins');
+  ok(bron.includes('drawStreetNames(ctx, boxes, bezet'), 'straatnamen wijken ook voor pins');
   ok(bron.includes('isVoortgangsregel(it.tekst)') && bron.includes('tekenVoortgangsStrook(ctx, strookRegels, state.strook)'), 'de gebiedsvoortgang gaat naar de strook');
   // #759: de set pins (soort en naam) bepaalt een herschil van de vaste laag, niet de
   // positie: in Samen spelen bewegen medespelers en politie elke frame achter de kaart.
