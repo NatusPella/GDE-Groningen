@@ -27,6 +27,7 @@ const { maakMeedoen, beginGast, antwoord } = await import('../game/js/coopmeedoe
 const { opdrachtId, MISSIE_TEKST } = await import('../game/js/coopmissie.js');
 const { hostStartTekst } = await import('../game/js/coopglue.js');
 
+// Mutatiebewijs (#1298, 19-12): in missions.js `if (mee)` rond het geld, de telling, hooks.passed of coopDeel weghalen, of gastStartMee altijd waar, laat deze test falen (gemeten).
 let n = 0, fails = 0;
 const t = (naam, f) => { n++; try { f(); console.log('ok  ', naam); } catch (e) { fails++; process.exitCode = 1; console.log('FAIL', naam, '\n    ' + (e.message || e)); } };
 
@@ -121,6 +122,35 @@ t('de host zegt ja: de opdracht telt in zijn verhaal (hij sprong bewust mee)', (
   const { id } = gastStart(w, i, true);
   metGroep(w, id, () => M.missionDebug.win(w));
   assert.deepEqual(log.passed, [i]);
+});
+
+t('de host zegt nee en de opdracht van de gast lukt: geen geld, geen telling en geen medaille voor de host, wel het deel voor de gast (#452)', () => {
+  const w = hostWereld(); haken();
+  const gedeeld = []; w.coopDeel = (reward) => gedeeld.push(reward);
+  const i = laterIndex();
+  w.stats.missionsDone = 0; w.stats.heistsDone = 0;
+  const geld = w.money, gedaan = w.stats.missionsDone;
+  const klaar = M.missionDebug.state().completed.length;
+  const { id } = gastStart(w, i, false);
+  assert.equal(metGroep(w, id, () => M.missionDebug.win(w)), true);
+  assert.equal(M.missionDebug.state().completed.length, klaar, 'en niets in zijn lijst van gedane opdrachten');
+  assert.equal(w.money, geld, 'de host krijgt het geld niet');
+  assert.equal(w.stats.missionsDone, gedaan, 'zijn teller van gedane opdrachten blijft staan');
+  assert.equal(gedeeld.length, 1, 'de meespelende gast wordt wel uitbetaald (coopDeel)');
+  assert.ok(gedeeld[0] > 0, 'met een echte beloning');
+});
+
+t('de host zegt ja en de opdracht lukt: hij krijgt het geld en de telling, en de gast zijn deel', () => {
+  const w = hostWereld(); haken();
+  const gedeeld = []; w.coopDeel = (reward) => gedeeld.push(reward);
+  const i = laterIndex();
+  w.stats.missionsDone = 0; w.stats.heistsDone = 0;
+  const geld = w.money, gedaan = w.stats.missionsDone;
+  const { id } = gastStart(w, i, true);
+  metGroep(w, id, () => M.missionDebug.win(w));
+  assert.ok(w.money > geld, 'de host krijgt het geld');
+  assert.equal(w.stats.missionsDone, gedaan + 1, 'en de telling');
+  assert.equal(gedeeld.length, 1);
 });
 
 t('de vraag aan de host waarschuwt voor een spoiler als de opdracht in zijn verhaal nog niet aan de beurt is', () => {

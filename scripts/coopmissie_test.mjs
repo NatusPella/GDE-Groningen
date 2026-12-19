@@ -490,12 +490,10 @@ t('missions.js dempt beloning en voortgang van een gastheer die niet meedeed (#4
   assert.match(src, /const gastStartMee = \(world\) => !chainState\(\)\.gastStart \|\| gastheerMee\(world, chainState\(\)\.gastStart\.id\)/);
   assert.match(src, /function sluitGastStart\(world, mee\)[\s\S]{0,400}if \(groep\) \{ chainState\(\)\.phase = 'idle'; return g; \}/, 'de groepsketen sluit zonder de hostketen');
   assert.match(src, /if \(g && !mee\) \{ chainState\(\)\.index = g\.eigenIndex; chainState\(\)\.retry = null; \}/, 'zijn eigen keten springt terug');
-  // geen geld, geen stap verder en geen medaille als hij toekeek; de gasten krijgen hun deel wel
-  assert.match(src, /if \(mee\) \{ noteMoney\('Missies'\); world\.money \+= reward; \}/);
+  // geen geld, geen telling en geen verhaalstap als hij toekeek, en de gasten krijgen hun deel wel: nu GEDRAG in gastopdracht_hostketen_test
+  // (de echte missions.js; mutatiebewijs: `if (mee)` rond het geld, de telling, coopDeel of hooks.passed weg laat die test falen).
+  // Bewust nog bronscan: de spring-terug van de groepsketen en het sluiten op de gastketen (de host-keten verandert alleen via de groepssleutel) en completed.add (alleen zichtbaar in de groepsketen).
   assert.match(src, /if \(mee\) chainState\(\)\.completed\.add\(chainState\(\)\.index\)/);
-  assert.match(src, /if \(mee\) \{\s*world\.stats\.missionsDone\+\+;/);
-  assert.match(src, /if \(mee\) hooks\.passed\(world, i\)/);
-  assert.match(src, /if \(world\.coopDeel\) world\.coopDeel\(reward(?:, \{ groepsbasis: rewardRuw, groepsn: aantal(?:, \.\.\.\(.*?\))? \})?\);/, 'de meespelende gasten worden altijd uitbetaald');
   // de gastheer krijgt dezelfde vraag, elke frame bijgehouden in updateMissions
   assert.match(src, /gastheerVraagTik\(world, dt\);/);
 });
