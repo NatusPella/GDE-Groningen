@@ -36,6 +36,8 @@ export const PAVED_MATS = [];
 const CITY_CENTRE = [100.63, 76.18];
 const KLINKER_RADIUS = 1500;
 const SIDEWALK_CATS = new Set(['major', 'normal', 'minor']);
+// #1460: een weg die OSM zonder trottoir kent (sidewalk=no, of een steeg die de gevels vult: road_streetspace.mjs) krijgt er geen
+const hasSidewalk = (r) => SIDEWALK_CATS.has(r.cat) && !((r.sw || 0) & 4);
 const CARRIAGE = new Set(['major', 'normal', 'minor']);
 const JUNCTION_DIP = -0.004;
 const KERB_H = 0.13;
@@ -312,7 +314,7 @@ export function roadSurfaceMaterials(r) {
   const net = ownNet(r);
   try {
     const layer = GROUND_LAYER[r.cat] ? r.cat : 'normal';
-    return { road: surfaceMaterial(layer, roadSurface(r)), sidewalk: SIDEWALK_CATS.has(r.cat) ? surfaceMaterial('sidewalk', 'tiles') : null };
+    return { road: surfaceMaterial(layer, roadSurface(r)), sidewalk: hasSidewalk(r) ? surfaceMaterial('sidewalk', 'tiles') : null };
   } finally {
     restoreNet(net);
   }
@@ -1665,7 +1667,7 @@ export function roadSurfaceGeometries(r, det = detail) {
   try {
     const surf = roadSurface(r);
     return {
-      sidewalk: SIDEWALK_CATS.has(r.cat) ? sidewalkGeometry(r) : null,
+      sidewalk: hasSidewalk(r) ? sidewalkGeometry(r) : null,
       road: ribbonGeometry(r, r.width / 2, surf === 'tiles' || surf === 'gravel' ? 0 : r.width),
       mark: markingGeometry(r),
     };
@@ -1804,7 +1806,7 @@ function roadGroup(r) {
   const group = new THREE.Group();
   const surf = roadSurface(r);
 
-  if (SIDEWALK_CATS.has(r.cat)) {
+  if (hasSidewalk(r)) {
     if (!r._geoSidewalk) r._geoSidewalk = sidewalkGeometry(r);
     const sidewalk = new THREE.Mesh(r._geoSidewalk, surfaceMaterial('sidewalk', 'tiles'));
     sidewalk.position.y = STREET_LIFT.sidewalk;

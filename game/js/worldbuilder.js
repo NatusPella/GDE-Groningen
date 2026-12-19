@@ -202,6 +202,7 @@ export function ruleFields(hw, tags) {
   if (sw === 0 && (cw('sidewalk:right') === 'no' || cw('sidewalk:left') === 'no')) sw = SW.NONE;
   if (sw) out.sw = sw;
   if (tags.surface) out.surf = String(tags.surface);
+  if (hw === 'service' && tags.service) out.svc = String(tags.service); // alley, parking_aisle, driveway (road_streetspace.mjs)
   if (tags.lit === 'yes' || tags.lit === '24/7' || tags.lit === 'automatic') out.lit = 1;
   const mh = parseFloat(String(tags.maxheight || '').replace(',', '.'));
   if (Number.isFinite(mh) && mh > 0 && mh < 10) out.maxheight = Math.round(mh * 100) / 100;
