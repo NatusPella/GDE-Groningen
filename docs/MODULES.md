@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2344 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2355 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -966,11 +966,22 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/forum.js | 50 | Forum Groningen: our own design in the same class as the real one (not a copy): a big glass cube on a low plinth with a curtain wall of mullions and transoms... |
 | landmarks/goudkantoor.js | 41 | Goudkantoor (Grote Markt, 1635): a Dutch Renaissance house in red brick with sandstone bands, tall windows with stone surrounds, quoins, a crowned stepped ga... |
 | landmarks/herobuild.js | 41 | Hero-landmarks: the slice scheduler (docs/LANDMARKS-HERO.md). |
+| landmarks/heroerfgoed_churches.js | 209 | Erfgoed-hero's, kerken en synagogen (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_data.js | 407 | Gegenereerd door scripts/hero_erfgoed_data.mjs (niet met de hand wijzigen): omtrek (lokaal vlak: x langs de lange as, z dwars), rechthoekopdeling, hoogte (3D... |
+| landmarks/heroerfgoed_farms.js | 106 | Erfgoed-hero's, monumentale boerderijen (docs/LANDMARKS-HERO-ERFGOED.md): kop-hals-romp op de rechthoeken van de echte omtrek: de grootste rechthoek is de ro... |
+| landmarks/heroerfgoed_index.js | 32 | Erfgoed-hero's: het register (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_lib.js | 244 | Erfgoed-hero's: gedeelde bouwstenen (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_list_unnamed.js | 223 | Gegenereerd door scripts/hero_erfgoed_zondernaam.mjs (niet met de hand wijzigen): monumentale gebouwen zonder naam (OSM-id, soort, plek, bouwjaar). |
+| landmarks/heroerfgoed_list.js | 212 | Erfgoed-hero's (docs/LANDMARKS-HERO-ERFGOED.md): de gekozen gebouwen met hun plaats op de kaart (x, y in kaartmeters, ongeveer; scripts/hero_erfgoed_data.mjs... |
+| landmarks/heroerfgoed_manors.js | 171 | Erfgoed-hero's, borgen, kastelen en landhuizen (docs/LANDMARKS-HERO-ERFGOED.md). |
+| landmarks/heroerfgoed_mills.js | 134 | Erfgoed-hero's, molens (docs/LANDMARKS-HERO-ERFGOED.md): een achtkant lichaam op de rechthoek van de omtrek, een stelling (galerij met hekwerk) bij een stell... |
+| landmarks/heroerfgoed_misc.js | 111 | Erfgoed-hero's, poorten, torens en bijzondere bouwwerken (docs/LANDMARKS-HERO-ERFGOED.md): de poorten van de vesting Bourtange (een doorgang met rondboog doo... |
+| landmarks/heroerfgoed_towers.js | 3 | Gegenereerd door scripts/hero_erfgoed_towers.mjs: torens (OSM man_made=tower of building:part) binnen de omtrek, in het lokale vlak van het gebouw. |
 | landmarks/herofootprints.js | 28 | Hero-landmarks: the footprints the models are placed on, as the map data gives them (the minimum-area rectangle of the building outline: landmarkkit.js outli... |
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
 | landmarks/herolayer3d.js | 202 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/heroregistry.js | 101 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
