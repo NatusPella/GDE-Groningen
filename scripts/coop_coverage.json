@@ -1984,7 +1984,8 @@
     "scripts/coop/viersp_hostwissel_test.mjs",
     "scripts/multiplayer_hostwissel_trekker_test.mjs",
     "scripts/multiplayer_boerloon_hostwissel_test.mjs",
-    "scripts/multiplayer_hostwissel_boerderij_test.mjs"
+    "scripts/multiplayer_hostwissel_boerderij_test.mjs",
+    "scripts/coophostwisseltijd_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
