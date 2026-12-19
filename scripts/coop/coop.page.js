@@ -265,7 +265,7 @@ async function toLobbyHoofdmenu() {
     veld.value = 'onzin'; veld.dispatchEvent(new Event('input', { bubbles: true })); sb.querySelector('[data-act="code"]').click(); await sleep(300);
     const fout2 = (sb.querySelector('[data-sb-codefout]') || {}).textContent || '';
     log('code-fouten', { leeg: fout1, onzin: fout2 }); shot('serverbrowser-codefout');
-    veld.value = 'Kamercode: ' + CFG.code; veld.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300);
+    veld.value = (CFG.route === 'kamer' ? 'Kamercode: ' : '') + CFG.code; veld.dispatchEvent(new Event('input', { bubbles: true })); await sleep(300);
     sb.querySelector('[data-act="code"]').click();
   }
   // Kies savegame: bij een leeg profiel valt er niets te kiezen; anders het scherm Opgeslagen spellen. Daarna de startwoningkaart van een nieuw spel.
