@@ -74,6 +74,20 @@ function fiets(frame, mand) {
 }
 
 // Houten lattenhekje (2 m, lengte langs z): twaalf spitse latten met een eigen tint, twee regels en twee palen met een kopje.
+// Bouwhek: een paneel gaas in een stalen frame op twee betonvoeten (2 m lang langs z, voorkant +x); een rij panelen sluit op elkaar aan (#1694).
+function bouwhek() {
+  const B = new GeoBuilder(1);
+  const staal = 0x9aa0a5, beton = 0x9b9c98;
+  for (const z of [-0.99, 0.99]) B.box(0, 0.98, z, 0.04, 1.96, 0.04, staal);          // stijlen
+  for (const y of [0.06, 1.94]) B.box(0, y, 0, 0.04, 0.04, 1.98, staal);              // boven- en onderrand
+  for (let i = 0; i < 7; i++) B.box(0, 1, -0.84 + i * 0.28, 0.012, 1.84, 0.012, 0x6f777c); // gaas, verticaal
+  for (let j = 0; j < 6; j++) B.box(0, 0.3 + j * 0.28, 0, 0.012, 0.012, 1.9, 0x6f777c);    // gaas, horizontaal
+  B.geo(new THREE.BoxGeometry(0.016, 0.016, Math.hypot(1.9, 1.84)), composeMatrix(0.006, 1, 0, Math.atan2(1.84, 1.9), 0, 0), staal); // de diagonaal
+  for (const z of [-0.8, 0.8]) B.box(0, 0.1, z, 0.3, 0.2, 0.5, beton);                // betonvoeten
+  B.box(0.022, 1.7, 0, 0.004, 0.12, 0.7, 0xd9772b);                                 // oranje afzetvlak (zonder opschrift)
+  return B.build();
+}
+
 function lattenhek() {
   const B = new GeoBuilder(1);
   const wit = [0xe8e4d6, 0xdcd8ca, 0xece8da, 0xe2ded0];
@@ -397,5 +411,5 @@ export const STREETDETAIL_MAKERS = {
   fietszwart: () => fiets(0x25282b, true),
   fietsrood: () => fiets(0x9c2f27, false),
   fietsblauw: () => fiets(0x2c4f7c, false),
-  lattenhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat, wegwijzer,
+  lattenhek, bouwhek, schutting, tuinhaag, tuinpad, boomspiegel, plantenbak, kabelkast, afvalzuil, bord30, voorrangsbord, bermpaal, rietpol, brievenbus, carport, pallets, speeltoestel, huisnummer, laadpaal, parkeerautomaat, wegwijzer,
 };

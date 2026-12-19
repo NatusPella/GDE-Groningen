@@ -120,6 +120,7 @@ import { withValidity } from './validity.js';
 import { afstandMeespeler, meespelerInVoertuig } from './spelersregister.js';
 // de speler van dit apparaat (#500): de missieketen is van de lokale speler, niet van de gastheer of een meespeler
 import { hoofdspeler } from './players.js';
+import { updatePandStage } from './pandopdracht.js';
 import { teamActor, doelStand, groepKlaar, groepsActeurs, WACHT_OP_ANDEREN } from './stagegroep.js';
 import { postenBegin, postenTik, postenWaypoints } from './missionposts.js'; // Samen spelen (#983): posten tegelijk bezetten (M30)
 import { registreerWedstrijd, wedNodigUit, wedHostBaan, wedBaanStand } from './multiplayerwedstrijd.js';
@@ -3686,6 +3687,9 @@ function updateStages(dt, world, def) {
       if (S.hold >= st.time) { if (S.wait) haakFx(world, 'wacht_klaar'); nextStage(world, def); } // ronde 4: het wachten is klaar
       break;
     }
+    case 'pand': // #1163: een stap die in een pand speelt (pandopdracht.js): naar binnen, daar iets doen, weer naar buiten
+      if (updatePandStage(dt, world, st, S) === 'done') nextStage(world, def);
+      break;
     case 'bake':
       if (updateBakeStage(dt, world, def, st, S)) nextStage(world, def);
       break;

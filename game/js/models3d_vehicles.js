@@ -30,6 +30,8 @@ import { wagonOnderdelen } from './vehicle_wagon.js'; // de stationwagen: opbouw
 import { densify, hullShellRich, boatFinish, outboardRich } from './vehicle_boat.js';
 import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSteerParts, mopedGripSpec, scooterWheelRich } from './vehicle_scooter.js';
 import { bikeFrameParts, bikeSteerParts, bikeForkParts, bakfietsParts, bikeWheelRich, bikeCrankParts, bikeGripSpec, bikeStijlNaam, bikeLean, bikeHipX, bikeHipY, bikeExtras, BIKE_BB } from './vehicle_bike.js';
+import { kentekenOpAuto } from './kenteken.js';
+import { attachPlates } from './kenteken3d.js';
 import { buildMaaidorserGeo, maaidorserWheels, buildLaadmachineGeo, laadmachineWheel } from './vehicle_farm.js';
 import { indicatorClass, bodyTriangles, solveEnd, solveTwoWheeler, fallbackAnchors } from './vehicle/indicatoranchors.js';
 import { busSection as busSectionQ, busBellows, busWheelGeometry, busDoorKnip } from './vehicle_bus.js';
@@ -4282,6 +4284,7 @@ export function buildVehicleMesh(v) {
   retainCachedGeometries(group); // #787: welke gedeelde geometrieën dit voertuig tekent
   group.userData.vehicleId = v.id;
   group.userData.builtAt = performance.now();
+  if (kentekenOpAuto(v)) attachPlates(group, { id: v.id, len: v.model.len }); // #1694: een kenteken met tekens in plaats van een gele balk
   meshRegistry.set(v.id, group);
   if (v.damage) restoreDamage(group, v);
   else if (v.dentLog && v.dentLog.length && !v.wrecked) replayDents(group, v);

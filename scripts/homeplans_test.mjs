@@ -9,21 +9,21 @@ import { footprint } from '../game/js/akte1sets.js';
 import { PROP_REGISTER, isInterieurProp } from '../game/js/propregister.js';
 import { INTERIOR_PROP_DATA } from '../game/js/interiorprops_data.js';
 import { GROWTH_ITEMS } from '../game/js/homegrowth.js';
-import { HOME_PLANS, HOEVE_INTERIOR, MUSEUM_INTERIOR, makeHoevePlan, makeMuseumPlan, planForInterior, interiorOpen, planDressing } from '../game/js/homeplans.js';
+import { HOME_PLANS, HOEVE_INTERIOR, MUSEUM_INTERIOR, OMA_INTERIOR, HAVEN_INTERIOR, SCHUUR_INTERIOR, makeOmaPlan, makeHavenPlan, makeSchuurPlan, makeHoevePlan, makeMuseumPlan, planForInterior, interiorOpen, planDressing } from '../game/js/homeplans.js';
 
 let n = 0, fails = 0;
 const pend = [];
 const faal = (naam, e) => { fails++; console.log('FAIL ' + naam + '\n  ' + String(e.message).split('\n').slice(0, 4).join('\n  ')); };
 const t = (naam, fn) => { n++; try { const r = fn(); if (r && r.then) pend.push(r.catch((e) => faal(naam, e))); } catch (e) { faal(naam, e); } };
 const upTo = (id) => ({ done: STEPS.slice(0, STEPS.findIndex((s) => s.id === id) + 1).map((s) => s.id), completed: [] });
-const PLANS = [['hoeve', makeHoevePlan], ['museum', makeMuseumPlan]];
+const PLANS = [['hoeve', makeHoevePlan], ['museum', makeMuseumPlan], ['oma', makeOmaPlan], ['haven', makeHavenPlan], ['schuur', makeSchuurPlan]];
 const maatVan = (e) => (e.prop ? (PROP_REGISTER[e.id] && PROP_REGISTER[e.id].norm.maat) : (INTERIOR_PROP_DATA[e.id] && [INTERIOR_PROP_DATA[e.id].box[3], INTERIOR_PROP_DATA[e.id].box[4], INTERIOR_PROP_DATA[e.id].box[5]])) || null;
 const roomAt = (P, x, z) => P.rooms.find((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
 const inSolid = (P, x, z, m = 0.2) => P.solids.some(([a, b, c, d]) => x > a - m && x < c + m && z > b - m && z < d + m);
 const wandenBij = (P, x, z) => P.walls.some(([x1, z1, x2, z2]) => (x1 === x2 ? Math.abs(x - x1) < 0.12 && z >= Math.min(z1, z2) - 0.01 && z <= Math.max(z1, z2) + 0.01 : Math.abs(z - z1) < 0.12 && x >= Math.min(x1, x2) - 0.01 && x <= Math.max(x1, x2) + 0.01));
 
 t('de interieurnamen zijn die van homebase en elk plan geeft verse kopieën', () => {
-  assert.deepEqual(Object.keys(HOME_PLANS).sort(), [HOEVE_INTERIOR, MUSEUM_INTERIOR].sort());
+  assert.deepEqual(Object.keys(HOME_PLANS).sort(), [HOEVE_INTERIOR, MUSEUM_INTERIOR, OMA_INTERIOR, HAVEN_INTERIOR, SCHUUR_INTERIOR].sort());
   assert.notEqual(makeHoevePlan().rooms, makeHoevePlan().rooms);
   assert.equal(planForInterior('flat-standaard'), null);
   assert.equal(planForInterior(HOEVE_INTERIOR).name, 'De hoeve');
@@ -135,6 +135,18 @@ t('de hoeve is open na A1, het museum bij F5 en de flat altijd', () => {
   assert.equal(interiorOpen(MUSEUM_INTERIOR, upTo('F5')), true);
   assert.equal(interiorOpen('flat-standaard', null), true);
   assert.equal(interiorOpen('flat-standaard', upTo('F5')), true);
+});
+
+t('de verhaalthuizen (#1185) zijn open zodra het verhaal er woont, en daarna altijd, en elk heeft een ingang en een eigen plan', async () => {
+  const { PLAN_ENTRANCES } = await import('../game/js/homeplans.js');
+  for (const [interior, stap, voor] of [[OMA_INTERIOR, 'M07', 'M05'], [HAVEN_INTERIOR, 'M13', 'M10'], [SCHUUR_INTERIOR, 'M17', 'M15']]) {
+    assert.equal(interiorOpen(interior, null), false, interior + ' zonder verhaal');
+    assert.equal(interiorOpen(interior, upTo(voor)), false, interior + ' te vroeg');
+    assert.equal(interiorOpen(interior, upTo(stap)), true, interior + ' open');
+    assert.equal(interiorOpen(interior, upTo('F5')), true, interior + ' blijft open');
+    assert.ok(planForInterior(interior) && PLAN_ENTRANCES[interior] && PLAN_ENTRANCES[interior].wgs, interior + ' plan en ingang');
+    assert.ok(PLAN_ENTRANCES[interior].naam && !/[A-Z]{3,}/.test(PLAN_ENTRANCES[interior].sub), 'Nederlandse tekst');
+  }
 });
 
 t('planDressing zet de voorwerpen er pas bij na hun scene, en zonder snapshot staat er alleen het vaste meubilair', () => {

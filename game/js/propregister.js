@@ -245,6 +245,10 @@ export const PROP_REGISTER = {
     nl: 'Fiets (blauw)', bouwer: 'fietsblauw', gebruik: ['buiten'],
     norm: { tris: [560, 920], kleuren: 10, maat: [1.81, 1.03, 0.63], eisen: ['twee wielen met band, velg, naaf en spaken', 'frame van buizen met zadel en stuur', 'spatborden, jasbeschermer en bagagedrager', 'koplamp, achterlicht en standaard'] },
   },
+  bouwhek: {
+    nl: 'Bouwhek (paneel)', bouwer: 'bouwhek', gebruik: ['buiten'],
+    norm: { tris: [120, 320], kleuren: 4, maat: [0.3, 1.96, 2.1], eisen: ['gaashek in een stalen frame met een diagonaal', 'twee betonvoeten met een klem', 'een los paneel in een rij naast zijn buren'] },
+  },
   lattenhek: {
     nl: 'Lattenhekje', bouwer: 'lattenhek', gebruik: ['buiten'],
     norm: { tris: [280, 480], kleuren: 5, maat: [0.09, 0.94, 2.07], eisen: ['twaalf spitse latten met een eigen tint', 'twee regels aan de achterkant', 'palen met een kopje', 'grondstrook'] },

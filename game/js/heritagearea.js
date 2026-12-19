@@ -39,7 +39,8 @@ export const HERITAGE_AREAS = [
     // gevels: historische stijl; de lijst met kleuren staat in HISTORIC_FACADE
     facade: { style: 'historisch', chimney: 0.9, noRoofGear: true, noShopSigns: true, noAwnings: true },
     // de wallen: een voet- of fietspad dat in de kaart een brug zonder water is (aarde) behoudt zijn profiel als aarden wal
-    rampart: { minZ: 2, maxZ: 3.2 },
+    // synth (#1221): de kaart heeft hoogtedata voor negen voetpaden; voor de rest legt rampartsynth.js een wal op volle hoogte op de ring (afstanden tot het middelpunt)
+    rampart: { minZ: 2, maxZ: 3.2, synth: { height: 2.8, ringMin: 95, ringMax: 175, minLen: 40, ramp: 14 } },
     people: { area: 'monument' },
     // geluid: 0 = geen, 1 = zoals elders
     audio: { traffic: 0, city: 0.15, vogels: 1, wind: 1 },
@@ -73,6 +74,29 @@ export const HERITAGE_AREAS = [
     facade: { style: 'historisch', chimney: 0.7, noRoofGear: true, noShopSigns: false, noAwnings: false },
     people: { area: 'monument' },
     audio: { traffic: 0.2, city: 0.5, vogels: 1, wind: 0.8 },
+    light: { lantern: 0xffc46b, from: 20.5, to: 6 },
+    tint: { warm: 0.04 },
+    decor: false,
+  },
+  // Vismarkt en omgeving (#1221, derde gebied): de levendige markt in het centrum van de stad, autoluw met klinkers, historische gevels,
+  // terrassen en winkels (dus wel uithangborden en luifels). Geen wallen of aankleding; fietsen mogen.
+  {
+    id: 'vismarkt',
+    name: 'Vismarkt',
+    at: [-50, 257],
+    radius: 80,
+    rim: 35,
+    icon: 'monument',
+    info: 'De Vismarkt: klinkers, smalle gevels en terrassen vlak bij de Martinitoren. Hier lopen en fietsen mensen; auto\'s blijven buiten.',
+    roads: {
+      surface: { residential: 'klinker_red', unclassified: 'klinker_red', living_street: 'klinker_red', service: 'klinker_grey', tertiary: 'klinker_red', pedestrian: 'klinker_grey', footway: 'klinker_grey', path: 'klinker_grey', cycleway: 'klinker_grey' },
+      fallback: 'klinker_grey',
+    },
+    furniture: { drop: ['shelter', 'placesign', 'wegwijzer', 'gantry', 'guardrail', 'hectometer', 'speedbump', 'noise', 'bollard'] },
+    traffic: { cars: false, motors: false, scooters: false, bikes: true, buses: false },
+    facade: { style: 'historisch', chimney: 0.6, noRoofGear: true, noShopSigns: false, noAwnings: false },
+    people: { area: 'monument' },
+    audio: { traffic: 0.25, city: 0.7, vogels: 1, wind: 0.8 },
     light: { lantern: 0xffc46b, from: 20.5, to: 6 },
     tint: { warm: 0.04 },
     decor: false,

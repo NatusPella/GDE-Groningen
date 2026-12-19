@@ -24,7 +24,7 @@ import { boxOf } from './tileplace.js';
 import { pointInPolygon, polygonBounds } from './util.js';
 import { mulberry32 } from './rng.js';
 
-export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer', 'laadpaal', 'parkeerautomaat', 'wegwijzer'];
+export const DETAIL_KINDS = ['hedge', 'tuinhaag', 'lattenhek', 'schutting', 'tuinpad', 'fence', 'klikogrijs', 'klikogroen', 'klikoblauw', 'fietszwart', 'fietsrood', 'fietsblauw', 'plantenbak', 'kabelkast', 'afvalzuil', 'bord30', 'voorrangsbord', 'bermpaal', 'rietpol', 'hooibaal', 'boomspiegel', 'brievenbus', 'carport', 'pallets', 'speeltoestel', 'huisnummer', 'laadpaal', 'parkeerautomaat', 'wegwijzer', 'bouwhek'];
 export const DETAIL_RULES = {
   houseMin: 25, houseMax: 450, houseLevels: 3, flatMin: 450, yardMin: 180, yardMax: 1500,
   sidewalk: 1.7,            // m tussen het hekje en de rand van de weg
@@ -43,6 +43,12 @@ function area(P) {
   let s = 0;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j][0] * P[i][1] - P[i][0] * P[j][1];
   return Math.abs(s) / 2;
+}
+// de ondertekende oppervlakte (positief = tegen de klok in)
+function polyArea2(P) {
+  let s = 0;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j][0] * P[i][1] - P[i][0] * P[j][1];
+  return s / 2;
 }
 function segDist(x, y, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
@@ -387,6 +393,43 @@ export function* detailForTileSteps({ x0, y0, size = 1000, roads = [], buildings
       if (!clear(x, y, { house: 1.1, road: 1.2 }) || taken(x, y, 1.6)) continue;
       put({ k: 'hooibaal', x, y, a: rnd() * Math.PI * 2 });
       claim(x, y);
+    }
+    // erfsingel (#1353): een hoge windhaag langs drie zijden van het erf, 9 m van de muren; de vierde zijde blijft open als erftoegang; eigen rng
+    const rs = mulberry32(seedOf(box.x, box.y, 41)), open = Math.floor(rs() * 4), hw = box.w / 2 + 9, hl = box.l / 2 + 9;
+    const lijnen = [[hw, -hl, hw, hl], [-hw, -hl, -hw, hl], [-hw, hl, hw, hl], [-hw, -hl, hw, -hl]]; // [u0, v0, u1, v1] per zijde
+    const wereld = (u, v) => [box.x + ca * u - sa * v, box.y + sa * u + ca * v];
+    let nHaag = 0;
+    for (let z = 0; z < 4 && nHaag < 40; z++) {
+      if (z === open) continue;
+      const [u0, v0, u1, v1] = lijnen[z], L = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.round(L / 4)), len = L / n, langs = z < 2 ? box.a + Math.PI / 2 : box.a;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, [x, y] = wereld(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t);
+        const dx = (u1 - u0) / n / 2, dv = (v1 - v0) / n / 2, e0 = wereld(u0 + (u1 - u0) * t - dx, v0 + (v1 - v0) * t - dv), e1 = wereld(u0 + (u1 - u0) * t + dx, v0 + (v1 - v0) * t + dv);
+        if (rs() < 0.12) continue; // een gat in de singel
+        if (!clear(x, y, { house: 0.8, road: 1.2 }) || !clear(e0[0], e0[1], { house: 0.8, road: 1.2 }) || !clear(e1[0], e1[1], { house: 0.8, road: 1.2 }) || taken(x, y, 1.2)) continue;
+        if (put({ k: 'tuinhaag', x, y, a: langs, s: len / 2, h: 1.5 })) { claim(x, y); nHaag++; }
+      }
+    }
+  }
+
+  // --- bouwterreinen: een rij bouwhekpanelen om de omtrek (#1694) ------------------------------------------------------------
+  // een pand met type 'construction' krijgt gaaspanelen van 3,5 m op 1,2 m van de gevel, met een opening voor de poort; eigen rng
+  for (const b of blds) {
+    if (b.type !== 'construction' && b.kind !== 'construction') continue;
+    const P = b.pts, ccw = polyArea2(P) > 0, rb = mulberry32(seedOf(P[0][0], P[0][1], 31));
+    const gate = Math.floor(rb() * Math.max(1, P.length - 1));
+    let placed = 0;
+    for (let i = 0; i < P.length - 1 && placed < 60; i++) {
+      const A = P[i], Bp = P[i + 1], L = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]);
+      if (L < 2) continue;
+      const ux = (Bp[0] - A[0]) / L, uy = (Bp[1] - A[1]) / L, nx = ccw ? uy : -uy, ny = ccw ? -ux : ux; // naar buiten
+      const n = Math.max(1, Math.round(L / 3.5)), len = L / n;
+      for (let k = 0; k < n; k++) {
+        if (i === gate && k === Math.floor(n / 2)) continue; // de poort
+        const t = (k + 0.5) * len, x = A[0] + ux * t + nx * 1.2, y = A[1] + uy * t + ny * 1.2;
+        if (!clear(x, y, { house: 0.5, road: 0.5 }) || taken(x, y, 1.2)) continue;
+        if (put({ k: 'bouwhek', x, y, a: Math.atan2(uy, ux), s: len / 2 })) { claim(x, y); placed++; }
+      }
     }
   }
 

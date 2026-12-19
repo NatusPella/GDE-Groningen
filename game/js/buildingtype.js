@@ -35,6 +35,17 @@ const SINGLE_OSM = new Set(['house', 'detached', 'terrace', 'semidetached_house'
 // de bouwlagen: BAG/3D BAG (lv) boven de wandhoogte
 export const floorsOf = (rec, wall) => (rec && rec.lv > 0 ? rec.lv : Math.max(1, Math.round((wall || 0) / STOREY)));
 
+// De bouwlagen uit BAG (b3_bouwlagen, #1504) voor het model: de typen waar de wand in verdiepingen wordt getekend. Een pand met
+// een bekend aantal bouwlagen krijgt dat aantal (1 tot 14) in plaats van een gok uit de hoogte; schuren, kerken en industrie houden
+// hun eigen maat. Geeft null als BAG hier niets zegt (de bestaande waarde blijft).
+const LV_TYPES = new Set(['house', 'detached', 'terrace', 'semidetached_house', 'residential', 'bungalow', 'yes', 'apartments', 'retail', 'office', 'dormitory', 'hotel']);
+export function bagLevels(type, rec) {
+  const lv = rec && Number(rec.lv);
+  if (!lv || lv < 1 || !LV_TYPES.has(type)) return null;
+  const max = type === 'apartments' || type === 'office' || type === 'retail' || type === 'hotel' || type === 'dormitory' ? 14 : type === 'yes' ? 6 : 4; // een huis heeft geen tien lagen
+  return Math.min(max, Math.round(lv));
+}
+
 // Het soort van een pand. tag: de OSM-tag (of 'yes'); rec: { ug, vo, year? }; a: voetafdruk (m2); floors: bouwlagen;
 // urban 0..1. -> { type, bk? } of null als BAG niets zegt (de oude regel blijft).
 export function typeFromBag(tag, rec, { a = 0, floors = 1, urban = 1 } = {}) {

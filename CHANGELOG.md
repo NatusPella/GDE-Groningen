@@ -9,6 +9,18 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
+- Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
+- Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.
+- Kleurplaat (#1662): de kleuren van de monumentgebieden staan nu op de Wereldkleur-plaat, zodat de stijlaudit ze meeneemt.
+- Oma Trijntjes huis, het havenkantoor en Tinus' schuur (#1185, #1162): de drie verhaalthuizen hebben nu een echte binnenkant met kamers, deuropeningen en meubels uit het register; ze gaan open zodra het verhaal er woont (stap M07, M13, M17) en blijven daarna bezoekbaar; Samen spelen: de binnenkant is van de speler zelf, een gast ziet alleen de buitenkant; nog niet in beeld bekeken.
+- Kentekens (#1694): gewone auto's dragen een geel bord met een blauwe NL-band en een verzonnen kenteken met tekens (nooit een echt kenteken: altijd klinkers, die de echte reeks niet kent); voor en achter, een atlas voor alle auto's; nog niet in beeld bekeken.
+- Bouwhek (#1694, #1353): een bouwterrein krijgt een rij gaaspanelen op betonvoeten om de omtrek, met een poort; breekbaar als het lattenhek; Samen spelen: de wereld is van wie het spel opende, stukgereden panelen gaan via het bestaande kapot-bericht; nog niet in beeld bekeken.
+- Stabiel id uit de plek (#1184): winkels, garages, horeca, kits en koe-plekken kunnen een id krijgen dat alleen van hun positie afhangt, met omzetting van opgeslagen ids via hun positie; nog niet in de plaatsing gebruikt (vraagt een gepaarde meting).
+- Gebouwen (#1504): de wereldbouw neemt het aantal bouwlagen van de BAG over voor huizen, flats, winkels en kantoren (huis tot 4, flat tot 14); de echte wereldbouw met BAG-lagen volgt later; getest op een kleine kaart.
+- Bourtange en de Vismarkt (#1221): een ring van voetpaden zonder hoogtedata wordt een aarden wal op volle hoogte (met oprit aan de uiteinden), en de Vismarkt in Groningen is het derde monumentgebied (klinkers, historische gevels, geen auto's op het plein, fietsen mogen); nog niet bekeken, de ringafstanden komen uit de bolwerkpunten van de test.
+- Liftportaal (#1306, #1408): de deuren van de twee liften in de gang van de thuisflat schuiven met de liftrit (dicht, rijden, ding, open), het display boven de lift telt mee en lift B komt als je bij het belpaneel staat; per speler en lokaal (nog niet in beeld bekeken).
+- Deurplaatjes en belpaneel (#1306, #1402): de buren in de gang hebben een naamplaatje en het belpaneel bij de voordeur toont alle deuren van de toren met je eigen deur gemarkeerd; alle namen zijn verzonnen (nog niet in beeld bekeken).
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).

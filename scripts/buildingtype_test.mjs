@@ -57,6 +57,18 @@ const old = WB.fromOsm(el, { bag3d: () => rec })[0].row;
 delete process.env.GDE_BAGTYPE;
 if (old.type !== 'yes' || old.tsrc) fail('GDE_BAGTYPE=0 geeft de oude regel: ' + JSON.stringify(old));
 
+// BAG-bouwlagen (#1504): het eigen aantal wint van de gok uit de hoogte, begrensd per soort; zonder lv blijft de oude waarde
+import { bagLevels } from '../game/js/buildingtype.js';
+eq([bagLevels('apartments', { lv: 10 }), bagLevels('apartments', { lv: 40 }), bagLevels('detached', { lv: 9 }), bagLevels('yes', { lv: 9 }), bagLevels('barn', { lv: 3 }), bagLevels('house', {}), bagLevels('house', null)], [10, 14, 4, 6, null, null, null], 'bagLevels');
+const kleinPand = (lv, hmax) => WB.fromOsm(el, { bag3d: () => ({ hmax, hg: 0.4, h50: hmax - 1, roof: 'slanted', ug: USE.woon, vo: 1, year: 1930, lv }) })[0].row;
+const drie = kleinPand(3, 9.4), geen = kleinPand(0, 9.4);
+if (drie.h !== 3 || drie.lsrc !== 'bag') fail('bouwlagen uit BAG op een kleine kaart: ' + JSON.stringify(drie));
+if (geen.lsrc) fail('zonder lv geen bag-bron: ' + JSON.stringify(geen));
+if (flat.h !== 10 || flat.lsrc !== 'bag') fail('een flat met lv 10 heeft tien lagen: ' + flat.h);
+process.env.GDE_BAGTYPE = '0';
+if (WB.fromOsm(el, { bag3d: () => rec })[0].row.lsrc) fail('GDE_BAGTYPE=0 laat de bouwlagen ongemoeid');
+delete process.env.GDE_BAGTYPE;
+
 // de haalscript: een kenmerk van PDOK als rij
 const r = rowOf({ properties: { identificatie: '0014100010904060', bouwjaar: 1870, gebruiksdoel: 'winkelfunctie,woonfunctie', aantal_verblijfsobjecten: 3, oppervlakte_min: 40, oppervlakte_max: 90 }, geometry: { type: 'Polygon', coordinates: [[[233000, 582000], [233010, 582000], [233010, 582010], [233000, 582010], [233000, 582000]]] } });
 eq([r[0], r[3], r[4], r[5], r[6]], [14100010904060, 100, 1870, 3, USE.winkel | USE.woon], 'rowOf');

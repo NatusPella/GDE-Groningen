@@ -17,7 +17,7 @@ import { hash2 } from './greenery.js';
 import { segDist } from './util.js';
 import { ACC } from './navgraph.js';
 import { EDGE_CLASSES } from './edgeclasses.js';
-import { typeFromBag, floorsOf } from './buildingtype.js';
+import { typeFromBag, floorsOf, bagLevels } from './buildingtype.js';
 
 export const WB_VERSION = 1;
 export const LEVEL_M = 3.1;
@@ -390,6 +390,9 @@ export function buildBuilding(src, ctx = {}) {
   b.hsrc = hf.hsrc;
   // a measured building: its walls in storeys, its roof (buildingheights.js)
   if (hf.eave !== undefined) b.h = levelsFor(hf.eave);
+  // the BAG's own count of storeys (b3_bouwlagen) beats the guess from the height (#1504)
+  const bl = rec && process_env_bagtype() ? bagLevels(b.type, rec) : null;
+  if (bl) { b.h = bl; b.lsrc = 'bag'; }
   if (hf.rk) b.rk = hf.rk;
   b.roof = src.roofShape || (src.hip ? 'hipped' : roofH > 0 ? 'gabled' : 'flat');
   return capBuilding(b);

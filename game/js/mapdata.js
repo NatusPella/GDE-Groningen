@@ -7,6 +7,7 @@ import { attachInteriorPlans } from './interieurplan.js';
 import { SpatialGrid, gridItems } from './spatialgrid.js';
 import { deriveBuildings, liftNestedRoofs, isRingRoad } from './derive.js';
 import { monumentRampartProfile } from './heritagearea.js';
+import { rampartSynthProfile } from './rampartsynth.js';
 import { deckTerrainAt, isDeckRoad, roadTerrainAt, deckTerrainOnSeg, roadTerrainOnSeg } from './deckterrain.js';
 import { clearTreesFromRoads } from './treeclear.js';
 import { fillRailValleys, kaartHindernis } from './railvalley.js';
@@ -119,6 +120,11 @@ export function dropNeedlessDeck(map, r) {
 const NEEDLESS_RING = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function markDryCrossings(map) {
   let n = 0;
+  // #1221: een ring van voetpaden zonder hoogtedata in een monumentgebied wordt een wal op volle hoogte (rampartsynth.js)
+  for (const r of gridItems(map.roadGrid)) {
+    const wal = r.z ? null : rampartSynthProfile(r);
+    if (wal) { r.z = wal; r.st = undefined; r.ly = undefined; r.zDeck = undefined; r.pnet = undefined; r.bridge = false; r.deckDropped = true; r.rampart = true; }
+  }
   // via het wegraster (#314 C2b), niet via de hele wegenarray: dezelfde wegen, andere bron.
   for (const r of gridItems(map.roadGrid)) if (markDryRoad(map, r)) n++;
   map.dryCrossings = n;
