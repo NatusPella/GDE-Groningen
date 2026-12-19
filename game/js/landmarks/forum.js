@@ -14,7 +14,8 @@ export const FORUM = { id: 'forum', realH: 49 };
 // the BAG outline in the local frame of the footprint box (x along the long axis, z across; metres): 81,5 x 37,7 m
 const OUTLINE = [[-40.76, -11.59], [-39.55, 5.06], [-31.09, 8.13], [-17.55, 13.07], [-1.03, 18.9], [40.71, 18.86], [39.08, -4.55], [-1.19, -18.84], [-13.85, -16.59]];
 const OUT_LEN = 81.47, OUT_WID = 37.74;
-const STONE = 0x5c4b3e, STONE_DARK = 0x3f2b21, STONE_LIGHT = 0x6e5c4c; // gevelkleur-data (foto, zekerheid 2) and a shade either side
+// pale limestone cladding (photos and street views, docs/HERO-VERGELIJK-19-12.md; the earlier brown 0x5c4b3e came from a facade sample that included windows and shade)
+const STONE = 0xd2c5ac, STONE_DARK = 0xbcae95, STONE_LIGHT = 0xe0d5bf;
 
 // the outline scaled onto the footprint the game gives (the same building: the box of the live outline), counter-clockwise in (x, z)
 export function forumOutline(P) {
