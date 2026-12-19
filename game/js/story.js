@@ -16,7 +16,7 @@ import { frameBudget, SYS } from './framebudget.js';
 import { tickStoryTravel, rideWith } from './storytravel.js';
 import { askTravel, travelPromptOpen } from './reispanel.js';
 import { tickOvHint } from './ovhintlive.js';
-import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
+import { laadBlokkade, wachtRegel } from './samenlaadsync.js'; import { gateOn, startSamenAan } from './coopgate.js'; import { markeerStartStap } from './multiplayerlaunchtiming.js';
 import { startMeerijden } from './reisrit.js';
 import { FLAGS } from './devflags.js';
 import { setMeetHook } from './namecard.js';
@@ -397,7 +397,10 @@ const GOALS = {
       // #1470: dat wachten telt vanaf de spelstart (de spelklok loopt al in het hoofdmenu), en een zwart vlak dekt de wereld af tot de film loopt
       const gestart = document.body.classList.contains('game-started');
       if (gestart && b.startAt == null) b.startAt = performance.now();
-      const wachtOp = b.phase === 'wait' ? openingBlockers({
+      // #1711: een groep die samen start wacht (begrensd) tot elke speler zijn wereld geladen heeft; late aansluiters en wie wegvalt houden niets tegen
+      const ln = world.coopNet, lb = b.phase === 'wait' && ln && ln.role === 'host' && ln.laadSync && startSamenAan() ? laadBlokkade(ln.laadSync, world.coopRoster || [], performance.now() / 1000) : null;
+      if (lb && lb.blockers.length && lb.stand && !b.laadMeld) { b.laadMeld = true; const r = wachtRegel(lb.stand.wachtOp); if (r && world.addMessage) world.addMessage(r, 6); } else if (!lb || !lb.blockers.length) b.laadMeld = false;
+      const wachtOp = b.phase === 'wait' ? openingBlockers({ laden: !!(lb && lb.blockers.length),
         started: gestart, client: world.coopRole === 'client', gate: gateOn(), groep: groepInSpel(world, { startSamen: startSamenAan() }),
         missionActive: isMissionActive(), cinematicActive: isCinematicActive(), startActive: isCinematicActive('start'), sinceCinematicS: sinceCinematic(),
         narrativeBusy: narrativeBusy(), pigeon: !!world.pigeonMode, respawn: !!world.pendingRespawn, dataReady: storyDataReady(),
