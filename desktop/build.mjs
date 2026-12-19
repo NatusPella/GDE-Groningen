@@ -123,6 +123,7 @@ function packWorld() {
     if (!fs.existsSync(path.join(dir, 'index.json'))) throw new Error('GDE_PREBUILT_WORLD has no index.json: ' + dir);
     fs.rmSync(path.join(OUT, 'world'), { recursive: true, force: true });
     fs.cpSync(dir, path.join(OUT, 'world'), { recursive: true });
+    bakeGroundColor(path.join(OUT, 'world'), root); // #1168: idempotent, also on a prebuilt world
     // the stage bakes the ground itself, also for a world from another machine
     bakeTerrain(path.join(OUT, 'world'), root);
     // a world from another machine is only as good as its index: check it before it goes into the app (#496)
@@ -205,11 +206,27 @@ function packWorld() {
   // pack names from another generation and would stay next to the new ones
   fs.rmSync(path.join(OUT, 'world'), { recursive: true, force: true });
   fs.cpSync(cache, path.join(OUT, 'world'), { recursive: true });
+  // the ground colour from the aerial photo (#1168), when its cache is there
+  bakeGroundColor(path.join(OUT, 'world'), root);
   // bake the terrain ground before the final check that ships it
   bakeTerrain(path.join(OUT, 'world'), root);
   const check = checkWorld(path.join(OUT, 'world'));
   if (!check.ok) throw new Error('the staged world is incomplete:\n' + formatProblems(check.problems));
   console.log(`map tiles: ${check.packs} packs, ${check.tiles} tiles`);
+}
+
+// The ground colour per tile from the open aerial photo (scripts/world/groundcolor_bake.mjs, #1168): a BLOB 'gk1' added to the
+// staged tiles. Development data only: without the photo cache (scripts/world/aerialphoto.mjs --fetch) the tiles stay as they are
+// and the game draws its own ground. GDE_GROUNDCOLOR=0 skips it.
+function bakeGroundColor(worldDir, root) {
+  const dir = process.env.GDE_AERIAL_DIR || path.join(root, 'data', 'cache', 'luchtfoto');
+  const script = path.join(root, 'scripts', 'world', 'groundcolor_bake.mjs');
+  if (process.env.GDE_GROUNDCOLOR === '0' || !fs.existsSync(script) || !fs.existsSync(dir)) {
+    console.log('ground colour: skipped (no aerial photo cache; scripts/world/aerialphoto.mjs --fetch --province)');
+    return;
+  }
+  const r = spawnSync(process.execPath, [script, '--world=' + worldDir, '--quiet'], { stdio: 'inherit', cwd: root });
+  if (r.status !== 0) throw new Error('baking the ground colour failed (set GDE_GROUNDCOLOR=0 to stage without it)');
 }
 
 // The terrain ground as a build artefact (scripts/world/bake_terrain.mjs). The
