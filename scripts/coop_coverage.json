@@ -3419,6 +3419,10 @@
    "reden": "Alleen beeld: gebakken licht zit in de tegel en wordt per client over de grond gelegd."
   },
   {
+   "glob": "groundcolor",
+   "reden": "Alleen beeld: de grondkleur uit de luchtfoto zit in de tegel (deterministisch uit dezelfde bron, voor elke speler gelijk) en wordt per client over de grond gelegd (#1168)."
+  },
+  {
    "glob": "atmosphere",
    "reden": "Alleen beeld: hoogtenevel en zonnegloed volgen de klok en het weer van de wereld (al gedeeld) en worden per client getekend."
   },

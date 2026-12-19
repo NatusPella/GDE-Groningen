@@ -87,12 +87,18 @@ vec3 terrainAlbedo(vec2 p, vec2 fwp) {
 
 // Wet-ground layer shared by the terrain and every road/sidewalk material:
 // one uniform set, so rain darkens and glosses all ground in one write.
-// #1319: het gebakken licht (bakedao.js) als texture over de grond: 512 x 512 cellen van 8 m, wrap-around, één waarde per cel (255 = open).
-// Het venster verandert alleen als een tegel binnenkomt of wegvalt; de texture gaat dan opnieuw naar de GPU (262 kB).
-const AO_TEX = new THREE.DataTexture(aoWindow.data, AO_WINDOW, AO_WINDOW, THREE.RedFormat, THREE.UnsignedByteType);
+// #1319: het gebakken licht (bakedao.js) als texture over de grond: 512 x 512 cellen van 8 m, wrap-around (r: 255 = open).
+// #1168: in dezelfde texture de grondkleur uit de luchtfoto (g, b, a; groundcolor.js): geen extra texture, sampler of draw call.
+// Het venster verandert alleen als een tegel binnenkomt of wegvalt; de texture gaat dan opnieuw naar de GPU (1 MB).
+const AO_TEX = new THREE.DataTexture(aoWindow.data, AO_WINDOW, AO_WINDOW, THREE.RGBAFormat, THREE.UnsignedByteType);
 AO_TEX.wrapS = AO_TEX.wrapT = THREE.RepeatWrapping; AO_TEX.magFilter = AO_TEX.minFilter = THREE.LinearFilter; AO_TEX.generateMipmaps = false; AO_TEX.needsUpdate = true;
-export const AO_UNIFORMS = { uAoTex: { value: AO_TEX }, uAoOn: { value: 0 } };
-aoWindow.onChange = (w) => { AO_TEX.needsUpdate = true; AO_UNIFORMS.uAoOn.value = w.count > 0 && !perfOff('bakedao') ? 1 : 0; };
+// uGcMix: hoeveel van de echte kleur de procedurele grond overneemt (de fijne variatie van de shader blijft erboven)
+export const AO_UNIFORMS = { uAoTex: { value: AO_TEX }, uAoOn: { value: 0 }, uGcOn: { value: 0 }, uGcMix: { value: 0.72 } };
+aoWindow.onChange = (w) => {
+  AO_TEX.needsUpdate = true;
+  AO_UNIFORMS.uAoOn.value = w.count > 0 && !perfOff('bakedao') ? 1 : 0;
+  AO_UNIFORMS.uGcOn.value = w.colorCount > 0 && !perfOff('grondkleur') ? 1 : 0;
+};
 
 export const WET_UNIFORMS = {
   ...AO_UNIFORMS,
@@ -104,6 +110,8 @@ export const WET_UNIFORMS = {
 const WET_GLSL = `
 uniform sampler2D uAoTex;
 uniform float uAoOn;
+uniform float uGcOn;
+uniform float uGcMix;
 uniform float uWet;
 uniform float uRainTime;
 uniform float uPuddle;
@@ -128,6 +136,14 @@ vec2 wRipple(vec2 p) {
   float ring = sin((r - t * 0.5) * 60.0) * smoothstep(0.1, 0.0, abs(r - t * 0.5)) * (1.0 - t);
   return d / max(r, 1e-3) * ring;
 }
+// #1168: de echte grondkleur (sRGB in g, b, a; zwart = geen) naar lineair licht en over de procedurele kleur c gelegd;
+// k: hoeveel; de ruis houdt een veld levendig. Bij een cel zonder kleur (of half, aan de rand van de dekking) blijft c.
+vec3 gcApply(vec3 c, vec3 p, vec2 xz, float k) {
+  float on = uGcOn * smoothstep(0.0, 0.04, max(p.r, max(p.g, p.b)));
+  if (on <= 0.0) return c;
+  vec3 lin = pow(p, vec3(2.2)) * (0.92 + 0.16 * wNoise(xz * 0.9));
+  return mix(c, lin, k * on);
+}
 `;
 
 // surf (optional): extra GLSL from roadsurface.js. Its color code may set
@@ -140,13 +156,16 @@ function wetOnBeforeCompile(shader, surf) {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\n' + WET_GLSL + (shader.__terrain ? ALBEDO_GLSL + COUNTRY_GLSL : '') + (surf ? surf.fragmentCommon : ''))
     .replace('#include <color_fragment>', `#include <color_fragment>
-      if (uAoOn > 0.5) diffuseColor.rgb *= texture2D(uAoTex, (vWetXZ - vec2(330.0, 75.0)) / ${AO_WINDOW * AO_CELL}.0).r;
+      vec4 aoT = uAoOn + uGcOn > 0.5 ? texture2D(uAoTex, (vWetXZ - vec2(330.0, 75.0)) / ${AO_WINDOW * AO_CELL}.0) : vec4(1.0, 0.0, 0.0, 0.0);
       float sDip = 0.0, sRough = 0.0, sHeight = 0.0;
       vec2 sWaterN = vec2(0.0);
       ${shader.__terrain ? `vec2 tFw = fwidth(vWetXZ);
       float cw = countryWeight(vWetXZ);
       if (cw < 1.0) diffuseColor.rgb *= terrainAlbedo(vWetXZ, tFw);
-      if (cw > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, countryAlbedo(vWetXZ, cw, sRough, sDip, sWaterN), cw);` : ''}
+      if (cw > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, countryAlbedo(vWetXZ, cw, sRough, sDip, sWaterN), cw);
+      diffuseColor.rgb = gcApply(diffuseColor.rgb, aoT.gba, vWetXZ, uGcMix);` : ''}
+      ${surf && surf.ground ? 'diffuseColor.rgb = gcApply(diffuseColor.rgb, aoT.gba, vWetXZ, uGcMix * 0.8);' : ''}
+      if (uAoOn > 0.5) diffuseColor.rgb *= aoT.r;
       ${surf ? surf.color : ''}
       float wetP = uWet > 0.001 ? wNoise(vWetXZ * 0.21) * 0.7 + wNoise(vWetXZ * 0.83) * 0.3 + sDip * 0.35 : 0.0;
       float puddle = smoothstep(0.74 - 0.12 * uWet, 0.8 - 0.12 * uWet, wetP) * uWet * uPuddle;

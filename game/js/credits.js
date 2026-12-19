@@ -20,6 +20,9 @@ const BAG3D_ATTRIBUTION = '3DBAG door de 3D geoinformation onderzoeksgroep (TU D
 const BAGPAND_ATTRIBUTION = 'Gebouwsoort en bouwjaar: Kadaster (BAG), via PDOK; rijksmonumenten: Rijksdienst voor het Cultureel Erfgoed, via PDOK';
 // de dakkleur per pand uit de luchtfoto (scripts/world/fetch_dakkleur.mjs, #1504; alleen een kleurklasse per dak, CC BY 4.0)
 const LUCHTFOTO_ATTRIBUTION = 'Dakkleuren: luchtfoto van Beeldmateriaal Nederland, via PDOK';
+
+// grondkleur en wegverharding (#1168: scripts/world/aerialphoto.mjs, CC BY 4.0; scripts/world/bgt_fetch.mjs, CC0)
+const GROND_ATTRIBUTION = 'Luchtfoto: Beeldmateriaal Nederland, via PDOK; verharding: Basisregistratie Grootschalige Topografie (BGT), via PDOK';
 const GRENZEN_ATTRIBUTION = 'Gemeentegrenzen: Kadaster (Bestuurlijke Gebieden), woonplaatsen: Kadaster (BAG), wijken en buurten: CBS (Gebiedsindelingen), via PDOK';
 
 // De mensen die meehielpen, in volgorde van gemeten effort. AI-assistenten staan bewust
@@ -73,6 +76,7 @@ export const THIRD_PARTY_CARDS = [
   ['3DBAG', 'gebouwhoogtes en daken (CC BY 4.0) · TU Delft en 3DGI · 3dbag.nl'],
   ['Kadaster (BAG) · RCE', 'gebouwsoort, bouwjaar en rijksmonumenten (CC0, CC BY 4.0) · pdok.nl'],
   ['AHN', 'terreinhoogte (CC0) · ahn.nl · pdok.nl'],
+  ['Beeldmateriaal Nederland · BGT', 'grondkleur uit de luchtfoto (CC BY 4.0) en wegverharding (CC0) · pdok.nl'],
   ['Kadaster · CBS', 'gemeente-, woonplaats-, wijk- en buurtgrenzen (CC BY 4.0, Public Domain) · pdok.nl'],
   ['three.js · Bebas Neue · Big Shoulders Display · Atkinson Hyperlegible · Barlow Condensed', 'MIT-licentie · SIL Open Font License'],
   ['Phosphor Icons', 'alle iconen (MIT-licentie) · phosphoricons.com'],
@@ -95,6 +99,7 @@ ${CONTRIBUTORS.map((c) => `<li><strong>${c.who}</strong> — ${c.role}</li>`).jo
 <p>${LUCHTFOTO_ATTRIBUTION}, onder CC BY 4.0. Zie pdok.nl.</p>
 <p>${BAGPAND_ATTRIBUTION}. De BAG is publiek domein (CC0), het monumentenregister van de RCE valt onder CC BY 4.0. Zie pdok.nl.</p>
 <p>Terreinhoogte (dijken, wierden, hellingen): ${AHN_ATTRIBUTION}, CC0. Zie ahn.nl en pdok.nl.</p>
+<p>Kleur van de grond en verharding van de wegen: ${GROND_ATTRIBUTION}. De luchtfoto valt onder CC BY 4.0 (alleen gemiddelde kleuren per stuk grond, geen foto in het spel), de BGT is publiek domein (CC0). Zie pdok.nl.</p>
 <p>Grenzen van gemeenten, woonplaatsen, wijken en buurten (gebieden veroveren): ${GRENZEN_ATTRIBUTION}. Gemeenten, wijken en buurten onder CC BY 4.0, woonplaatsen als Public Domain Mark. Zie pdok.nl.</p>
 <h4>Muziek en stemmen</h4>
 <p>De muziek (G-Music, Nachtstreek, het titelnummer) en alle stemmen zijn gemaakt met Google Gemini (muziek en Gemini TTS via OpenRouter); de themesong, de menumuziek en een deel van de radio komen uit Google Flow Music. De Martinitoren is gemodelleerd met Claude Design. Geluidseffecten worden grotendeels in het spel zelf gesynthetiseerd, aangevuld met opnames van Freesound (zie Geluiden hieronder).</p>

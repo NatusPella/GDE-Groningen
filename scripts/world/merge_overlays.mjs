@@ -127,7 +127,7 @@ export function mergeBlobs(city, overlay, stripped = null) {
 
 // Een laag (index + pakketten in dir) opnieuw schrijven: `replace` (sleutel -> nieuwe ruwe bytes) wijzigt tegels, de rest wordt als
 // gecomprimeerde plak overgenomen. Alleen pakketten met een wijziging worden herschreven (nieuwe bestandsnaam).
-function repack(dir, index, replace) {
+export function repack(dir, index, replace) {
   const touched = new Set([...replace.keys()].map((k) => index.tiles[k].pack));
   for (const pk of touched) {
     const old = index.packs[pk];
