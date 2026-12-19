@@ -108,6 +108,8 @@ const CODE_E = await import(pathToFileURL(path.join(TMP, 'poppetje', 'code.js'))
   // de pagina bouwt de lijst per slot uit ITEMS (inclusief figurantenstukken): geen eigen lijst
   ok(/D\.ITEMS\.filter\(\(i\) => i\.slot === slot\)/.test(app), 'de stukkenlijst komt uit D.ITEMS');
   ok(/it\.colors/.test(app) && /D\.colorHex/.test(app), 'de kleuren komen uit het spelpalet');
+  for (const k of ['voor', 'rechtsvoor', 'rechts', 'rechtsachter', 'achter', 'linksachter', 'links', 'linksvoor', 'boven', 'onder']) ok(new RegExp(`\\b${k}: '`).test(app.match(/VIEW_NAMES = \{[^}]*\}/)[0]), `kijkhoek ${k} ontbreekt`);
+  ok(/Contactblad/.test(app) && /Rondje draaien/.test(app), 'contactblad en rondje draaien');
   ok(/D\.LOOKS/.test(app) && /D\.SETS/.test(app) && /OUTFIT_DEFS/.test(app) && /D\.ROLE_POOLS/.test(app), 'looks, sets, rolkleding en rolpools zijn startpunten');
   console.log(`catalogus: ${R.D.ITEMS.length} stukken, ${R.D.ITEMS.reduce((n, i) => n + i.colors.length, 0)} stuk-kleurcombinaties, ${R.D.LOOKS.length} looks, ${R.D.SETS.length} sets, ${Object.keys(R.D.ROLE_POOLS).length} rolpools`);
 }

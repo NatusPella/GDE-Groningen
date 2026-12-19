@@ -25,6 +25,7 @@ header{grid-area:head;padding:6px 14px;background:#1a1d22;display:flex;gap:12px;
 aside{grid-area:side;display:flex;flex-direction:column;min-height:0;background:#2c3138;border-right:1px solid #1a1d22}#tabs{display:flex;gap:2px;padding:6px 6px 0}#tabs button{flex:1;padding:7px 4px;border:0;border-radius:6px 6px 0 0;background:#323841;color:#cfd2d6;cursor:pointer}#tabs button.on{background:#3d6f55;color:#fff}
 #panel{flex:1;overflow:auto;padding:10px 12px 40px}main{grid-area:stage;position:relative;min-height:0}#stagebox{position:absolute;inset:0}#c{width:100%;height:100%;display:block}
 .bar{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}.bar button{padding:5px 9px;border:0;border-radius:6px;background:#323841cc;color:#e8e6e0;cursor:pointer}.bar button:hover{background:#3d6f55}
+#sheet{position:absolute;inset:0;background:#1d2126ee;overflow:auto;padding:10px;z-index:5}#sheet[hidden]{display:none}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tile{background:#262b31;border-radius:8px;padding:4px;text-align:center;font-size:12px}.tile canvas{width:100%;display:block;border-radius:6px}.tile button{margin-top:3px}#sheet button,.bar select{padding:5px 9px;border:0;border-radius:6px;background:#323841;color:#e8e6e0;cursor:pointer}
 #status{position:absolute;right:10px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none}#codebar{position:absolute;left:10px;bottom:6px;font:11px ui-monospace,monospace;color:#7d8791;pointer-events:none}
 #time{grid-area:time;background:#1a1d22;padding:6px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#time button,#time select{padding:5px 10px;border:0;border-radius:6px;background:#323841;color:#e8e6e0;cursor:pointer}#t-scrub{flex:1;min-width:160px}#t-name{font-weight:600;min-width:200px}#t-time{font:12px ui-monospace,monospace;color:#9aa;min-width:110px}
 .row{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center;margin:0 0 7px}.row>label{color:#aeb4ba;font-size:13px}.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -47,8 +48,8 @@ const BODY = `<header><h1>Poppetjesmaker: alle kleding en animaties van het spel
 <small>Gegenereerd door scripts/kleding_poppetje.mjs. Sleep om te draaien, scroll om te zoomen. De Stadjers is een verzonnen club. Opslag alleen onder gde-poppetje-v1.</small></header>
 <aside><div id="tabs"></div><div id="panel"></div></aside>
 <main><div id="stagebox"><canvas id="c"></canvas></div>
-<div class="bar"><button id="v-voor">Voor</button><button id="v-achter">Achter</button><button id="v-links">Links</button><button id="v-rechts">Rechts</button><button id="v-boven">Boven</button><button id="v-foto">Schermafbeelding</button></div>
-<div id="codebar"></div><div id="status"></div></main>
+<div class="bar" id="bar"></div>
+<div id="sheet" hidden></div><div id="codebar"></div><div id="status"></div></main>
 <div id="time"><b id="t-name"></b><button id="t-back" title="een beeld terug">&#9664;|</button><button id="t-play">Pauze</button><button id="t-fwd" title="een beeld verder">|&#9654;</button>
 <input type="range" id="t-scrub" min="0" max="1" step="0.01" value="0"><span id="t-time"></span>
 <select id="t-speed" title="snelheid"><option value="0.25">0,25x</option><option value="0.5">0,5x</option><option value="1" selected>1x</option><option value="1.5">1,5x</option><option value="2">2x</option></select>

@@ -344,7 +344,8 @@ function startPoints() {
   sec('Willekeurig uit een rolpool (elke klik een ander zaad)', roles.map((r) => chip(r, () => setWorn(C.npcOutfit(Math.floor(Math.random() * 1e6), r, { hair: true, body: true })))));
   return wrap;
 }
-function pieceMap(pieces) { const w = {}; for (const p of pieces) { const x = D.parsePiece(p); if (x) w[x.item.slot] = p; } return w; }
+// een lijst stukken ('jack.blauw') of al een slot -> stuk (de uitrusting van een rol in outfitdetail.js heeft beide vormen)
+function pieceMap(pieces) { const w = {}; for (const p of Array.isArray(pieces) ? pieces : Object.values(pieces || {})) { const x = D.parsePiece(p); if (x) w[x.item.slot] = p; } return w; }
 
 // feedbackknoppen per stuk (Goed, Aanpassen, Weg en een tekst)
 function feedbackRow(key, label) {
@@ -494,13 +495,41 @@ $('t-loop').onchange = (e) => { S.loop = e.target.checked; };
 $('t-mirror').onchange = (e) => { S.mirror = e.target.checked; applyMirror(); };
 $('t-follow').onchange = (e) => { S.follow = e.target.checked; };
 function wrapT() { const e = entry(); if (S.t > e.dur) S.t = S.loop || e.loop ? S.t % e.dur : e.dur; }
-const VIEWS = { voor: [1, 0.12, 0], achter: [-1, 0.12, 0], links: [0, 0.12, -1], rechts: [0, 0.12, 1], boven: [0.08, 1, 0.08], schuin: [0.6, 0.3, -0.75] };
+// kijkhoeken: de mens kijkt langs +x, zijn linkerkant is -z. Acht hoeken rond de mens plus boven en onder; de namen zijn vast (de hoekencontrole van de kleding gebruikt dezelfde).
+export const VIEW_NAMES = { voor: 'Voor', rechtsvoor: '3/4 rechtsvoor', rechts: 'Rechts', rechtsachter: '3/4 rechtsachter', achter: 'Achter', linksachter: '3/4 linksachter', links: 'Links', linksvoor: '3/4 linksvoor', boven: 'Boven', onder: 'Onder' };
+const VIEWS = { voor: [1, 0.12, 0], achter: [-1, 0.12, 0], links: [0, 0.12, -1], rechts: [0, 0.12, 1], linksvoor: [0.7, 0.12, -0.7], rechtsvoor: [0.7, 0.12, 0.7], linksachter: [-0.7, 0.12, -0.7], rechtsachter: [-0.7, 0.12, 0.7], boven: [0.08, 1, 0.08], onder: [0.08, -1, 0.08], schuin: [0.6, 0.3, -0.75] };
+const EIGHT = ['voor', 'rechtsvoor', 'rechts', 'rechtsachter', 'achter', 'linksachter', 'links', 'linksvoor'];
 // afstand waarop een figuur van 2,1 m (en 1,4 m breed) in beeld past, bij de verhouding van het venster
-function fitDistance() { const tv = Math.tan((cam.fov * Math.PI) / 360), th = tv * cam.aspect; const r = viewR / 1.1; return Math.max(1.12 * r / tv, 0.8 * r / th) * 0.95; }
-function look(name) { const v = VIEWS[name], d = fitDistance() * (name === 'boven' ? 0.9 : 1); const n = new THREE.Vector3(...v).normalize(); ctl.target.set(0, 0.95, 0); cam.position.copy(ctl.target).addScaledVector(n, d); ctl.update(); }
-for (const [id, name] of [['v-voor', 'voor'], ['v-achter', 'achter'], ['v-links', 'links'], ['v-rechts', 'rechts'], ['v-boven', 'boven']]) $(id).onclick = () => { S.cam = name; look(name); };
-$('v-foto').onclick = () => { renderer.render(scene, cam); const a = h('a', { href: canvas.toDataURL('image/png'), download: 'poppetje.png' }); document.body.append(a); a.click(); a.remove(); toast('Schermafbeelding opgeslagen'); };
-
+function fitDistance(aspect = cam.aspect) { const tv = Math.tan((cam.fov * Math.PI) / 360), th = tv * aspect; const r = viewR / 1.1; return Math.max(1.12 * r / tv, 0.8 * r / th) * 0.95; }
+function aim(name, aspect = cam.aspect) { const v = VIEWS[name], d = fitDistance(aspect) * (name === 'boven' || name === 'onder' ? 0.9 : 1); const n = new THREE.Vector3(...v).normalize(); ctl.target.set(0, 0.95, 0); cam.position.copy(ctl.target).addScaledVector(n, d); ctl.update(); }
+function look(name) { aim(name); }
+function bar() {
+  const b = $('bar');
+  b.replaceChildren(...Object.entries(VIEW_NAMES).map(([k, n]) => h('button', { id: 'v-' + k, title: n, onclick: () => { S.cam = k; ctl.autoRotate = false; aim(k); } }, n)),
+    h('button', { id: 'v-rond', onclick: () => { ctl.autoRotate = !ctl.autoRotate; $('v-rond').classList.toggle('on', ctl.autoRotate); $('v-rond').textContent = ctl.autoRotate ? 'Rondje: pauze' : 'Rondje draaien'; } }, 'Rondje draaien'),
+    h('button', { id: 'v-blad', onclick: openSheet }, 'Contactblad'), h('button', { id: 'v-foto' }, 'Schermafbeelding'));
+  ctl.autoRotateSpeed = 3;
+  $('v-foto').onclick = () => { renderer.render(scene, cam); download(canvas.toDataURL('image/png'), 'poppetje.png'); toast('Schermafbeelding opgeslagen'); };
+}
+function download(url, name) { const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); }
+// een hoek als canvas (w x h): één renderer, dezelfde mesh, alleen de camera gaat mee; daarna staat alles weer zoals het was
+function viewCanvas(name, w, hh) {
+  const prevPos = cam.position.clone(), prevT = ctl.target.clone(), prevAsp = cam.aspect, ps = renderer.getPixelRatio(), prevGrid = grid.visible, prevFloor = floor.visible, rot = ctl.autoRotate;
+  ctl.autoRotate = false; renderer.setPixelRatio(1); renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.updateProjectionMatrix();
+  if (name === 'onder') { grid.visible = false; floor.visible = false; }
+  aim(name, cam.aspect); renderer.render(scene, cam);
+  const c = document.createElement('canvas'); c.width = w; c.height = hh; c.getContext('2d').drawImage(canvas, 0, 0);
+  grid.visible = prevGrid; floor.visible = prevFloor; renderer.setPixelRatio(ps); cam.aspect = prevAsp; size(); cam.position.copy(prevPos); ctl.target.copy(prevT); ctl.autoRotate = rot; ctl.update();
+  return c;
+}
+function openSheet() {
+  const sh = $('sheet'); sh.hidden = false;
+  const tiles = EIGHT.map((k) => ({ k, c: viewCanvas(k, 360, 540) }));
+  const sheet = document.createElement('canvas'); sheet.width = 4 * 360; sheet.height = 2 * 540 + 30; const g = sheet.getContext('2d'); g.fillStyle = '#2b3037'; g.fillRect(0, 0, sheet.width, sheet.height);
+  tiles.forEach((t, i) => { g.drawImage(t.c, (i % 4) * 360, Math.floor(i / 4) * 540 + 30); g.fillStyle = '#e8e6e0'; g.font = '20px system-ui'; g.fillText(VIEW_NAMES[t.k], (i % 4) * 360 + 8, Math.floor(i / 4) * 540 + 22 + (i >= 4 ? 0 : 0)); });
+  sh.replaceChildren(h('div', { class: 'btns' }, h('button', { onclick: () => { download(sheet.toDataURL('image/png'), 'poppetje-contactblad.png'); } }, 'Contactblad opslaan (PNG)'), h('button', { onclick: () => { sh.hidden = true; } }, 'Sluiten')),
+    h('div', { class: 'tiles' }, ...tiles.map((t) => h('div', { class: 'tile' }, t.c, VIEW_NAMES[t.k], h('br'), h('button', { onclick: () => download(t.c.toDataURL('image/png'), 'poppetje-' + t.k + '.png') }, 'PNG')))));
+}
 function size() { const r = $('stagebox').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
 addEventListener('resize', () => { size(); look(S.cam || 'voor'); });
 
@@ -523,8 +552,8 @@ function frame(now) {
 // ---- start ---------------------------------------------------------------------------------------------------------------------------------------
 try {
   $('opstart').remove();
-  size(); look('voor');
+  bar(); size(); look('voor');
   renderAll(); syncTimeline(); showProps(entry()); rebuild(true);
   requestAnimationFrame(frame);
-  window.__poppetje = { S, M, C, D, driver, ANIM, cam, ctl, rebuild, pick, look, evalAnim, setWorn, loadCode, fullCode, outfitCode, get person() { return person; }, scene, THREE };
+  window.__poppetje = { VIEW_NAMES, viewCanvas, S, M, C, D, driver, ANIM, cam, ctl, rebuild, pick, look, evalAnim, setWorn, loadCode, fullCode, outfitCode, get person() { return person; }, scene, THREE };
 } catch (e) { window.__poppetjeFout('De pagina kon niet starten.', e); }

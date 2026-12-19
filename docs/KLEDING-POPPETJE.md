@@ -18,7 +18,7 @@ Dubbelklik op `docs/kleding-poppetje.html` in Chrome of Edge. De pagina is zelfs
 | Weergave | niveau van detail (L0 tot L2, met driehoekentelling), bedekte lichaamsdelen weglaten of niet (kledingverberg), die delen rood tonen onder doorzichtige kleding, draadmodel, skelet en raster. Wapperen (veerketens) en wind staan er als uitgeschakelde regels: ze zijn nog niet in het spel. |
 | Opslaan | de outfit-code van het spel en een volledige code, plakken om te laden, favorieten, en "Kopieer mijn feedback". |
 
-Onderin: afspelen of pauze, een beeld terug of verder (1/30 s), tijdschuif, snelheid 0,25x tot 2x, herhalen, spiegelen links en rechts, camera volgt. Boven in het beeld: voor, achter, links, rechts, boven en een schermafbeelding (PNG).
+Onderin: afspelen of pauze, een beeld terug of verder (1/30 s), tijdschuif, snelheid 0,25x tot 2x, herhalen, spiegelen links en rechts, camera volgt. Boven in het beeld: acht kijkhoeken (voor, 3/4 rechtsvoor, rechts, 3/4 rechtsachter, achter, 3/4 linksachter, links, 3/4 linksvoor; de mens kijkt langs +x, zijn linkerkant is -z), boven en onder, "Rondje draaien" (automatisch, nogmaals klikken is pauze), "Contactblad" (de acht hoeken naast elkaar, met een PNG per hoek en per blad) en een schermafbeelding (PNG). Het contactblad gebruikt dezelfde renderer en dezelfde mesh en verplaatst alleen de camera. Voor andere pagina's: `window.__poppetje.viewCanvas(naam, breedte, hoogte)` geeft een hoek als canvas; de namen staan in `window.__poppetje.VIEW_NAMES`.
 
 ## 2. Hoe het werkt (en waarom het echt het spel is)
 
