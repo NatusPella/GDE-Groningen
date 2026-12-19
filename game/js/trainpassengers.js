@@ -1,5 +1,5 @@
 // Echte reizigers in de trein (29-11): de zittende en staande mensen van treininterieur.js zijn de modulaire Quaternius-mensen
-// (modularpeople.js, met kleding per zaad), als gebakken pose op het lichtste LOD-niveau (ca. 1500 driehoeken) en samengevoegd tot
+// (modularpeople.js, met kleding per zaad), als gebakken pose op LOD-niveau 1 (ca. 1500 driehoeken) en samengevoegd tot
 // een geometrie per wagen: een draw call per wagen, zoals de blokfiguren eerder. Een kleine pool varianten (man en vrouw, vier
 // looks, zit- en staanhouding) wordt een keer gebakken en gedeeld; wie zit en wie staat volgt het zaadje van treinlayout.js
 // passengers() (dat een plafond per wagen kent, dus een begrensd driehoeksbudget). Zijn de rigs nog niet geladen, dan geeft
@@ -10,7 +10,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { bakeModularPose, modularReady } from './modularpeople.js';
 
 export const PAX_LOOKS = 4;                       // looks per rig
-export const PAX_BAKE_LOD = 2;                    // lichtste niveau: genoeg voor 1 tot 8 m in een wagen
+export const PAX_BAKE_LOD = 1;                    // LOD 1 (12 m en dichterbij): de ver-LOD 2 is sinds de kledingvolumes te grof voor 1 tot 8 m in een wagen
 export const SIT_CLIP = 'UAL_Sitting_Idle_Loop', STAND_CLIP = 'Idle';
 export const SEAT_OFFSET_X = -0.04;               // m: het bekken van de zittende ten opzichte van de stoelpositie
 const cache = new Map();
