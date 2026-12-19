@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2322 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -707,6 +707,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gebiedenlive.js | 266 | Gebieden veroveren (#414): de haken van het spel naar gebieden.js. |
 | gebiedenui.js | 197 | Gebieden veroveren (#414): het overzicht "Veroverd" in het Loopbaan-scherm (loopbaanui.js). |
 | gebiedtoestand.js | 71 | De vier toestanden van een gebied op de kaart en de minikaart (20-11), puur en zonder DOM: onzichtbaar nooit bezocht: een vlak met een fijn raster, geen naam... |
+| gebouwregister.js | 317 | Het gebouwregister (ADR 0090, issue "Eén gebouwregister"): één plek die voor elk gebouw beslist welk model, welke LOD-soort, welk uiterlijk en welke gameplay... |
 | geheimen.js | 579 | Geheimpjes: eight hidden little things in town, each found once per playthrough for a small reward, counted by the hidden achievement 'geheimen_alle' (achiev... |
 | geldtekst.js | 4 | QoL (#985): één plek voor bedragen in tekst, zodat "€25.000" overal met duizendscheiding staat (nl-NL). |
 | geoframe.js | 9 | WGS84 -> game frame: RD New shifted to the old origin (rdnew.js). |

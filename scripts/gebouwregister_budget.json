@@ -1,0 +1,4 @@
+{
+  "botsingen": 27,
+  "reden": "19-12 (ADR 0090): meting op de snapshot van de bekende modelplaatsen met puntNabij (middelpunten binnen 15 m, geen echte voetafdruk). Dit zijn twee modellen van dezelfde soort en prio op een plek: 7 bedrijfshallen (prov en steden), 2 erfgoed tegen prov (Waterwolf, Watertoren Noord), de dubbele kits (kerk en toren, Akerk, Martinitoren, Sint-Jozefkathedraal), Hoofdstation (landmarks3d NAMED en stad.json) en de Paddepoel-delen en Pakhuizen (buurpanden, een artefact van de puntmeting). Mag alleen dalen; de omzetting na de hero-merge brengt hem naar 0 met echte voetafdrukken."
+}
