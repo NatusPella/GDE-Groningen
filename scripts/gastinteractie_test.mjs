@@ -112,20 +112,27 @@ function gast(map) {
   w.toetsen = toetsen;
   return w;
 }
-function sessie() {
-  const map = kaart(), hw = wereld(map, 10, 10), gw = gast(map);
-  N.startHost(hw, N.handshakeInfo({ tiles: 'test', story: 'oud' }), { seed: 5 });
-  const link = createLink({ latency: 0.03, jitter: 0.01, seed: 11 });
-  N.addGuest(hw, link.a);
-  N.startClient(gw, link.b, N.handshakeInfo({ tiles: 'test', story: 'oud' }), {});
-  const s = { hw, gw, verzoeken: [] };
-  s.step = (secs) => { for (let k = 0; k < Math.round(60 * secs); k++) { N.tickCoopNet(hw, 1 / 60); if (gw.coopNet) N.tickCoopNet(gw, 1 / 60); link.advance(1 / 60); hw.time += 1 / 60; gw.time += 1 / 60; } };
-  s.druk = (k = 'e') => { gw.toetsen.add(k); try { return updateGastLokaal(gw, 1 / 60); } finally { gw.toetsen.delete(k); } };
-  for (let k = 0; k < 240 && !(gw.coopNet && gw.coopNet.session.slot === 1); k++) s.step(1 / 60);
-  const sess = gw.coopNet.session, orig = sess.sendEvent.bind(sess);
-  sess.sendEvent = (ev) => { s.verzoeken.push(ev); return orig(ev); };
+// Een gastheer met `gasten` gasten (elk een eigen scherm en een eigen link over het testtransport); s.gw is de eerste gast.
+function sessie({ gasten = 1, water = false } = {}) {
+  const map = water ? kaartMetWater() : kaart(), hw = wereld(map, 10, 10);
+  const info = N.handshakeInfo({ tiles: 'test', story: 'oud' });
+  N.startHost(hw, info, { seed: 5 });
+  const gws = [], links = [];
+  for (let g = 0; g < gasten; g++) {
+    const gw = gast(map), link = createLink({ latency: 0.03, jitter: 0.01, seed: 11 + g });
+    N.addGuest(hw, link.a);
+    N.startClient(gw, link.b, info, {});
+    gws.push(gw); links.push(link);
+  }
+  const s = { hw, gw: gws[0], gws, verzoeken: gws.map(() => []) };
+  s.step = (secs) => { for (let k = 0; k < Math.round(60 * secs); k++) { N.tickCoopNet(hw, 1 / 60); for (const gw of gws) if (gw.coopNet) N.tickCoopNet(gw, 1 / 60); for (const l of links) l.advance(1 / 60); hw.time += 1 / 60; for (const gw of gws) gw.time += 1 / 60; } };
+  s.druk = (k = 'e', g = 0) => { const gw = gws[g]; gw.toetsen.add(k); try { return updateGastLokaal(gw, 1 / 60); } finally { gw.toetsen.delete(k); } };
+  for (let k = 0; k < 480 && !gws.every((gw, g) => gw.coopNet && gw.coopNet.session.slot === g + 1); k++) s.step(1 / 60);
+  gws.forEach((gw, g) => { const sess = gw.coopNet.session, orig = sess.sendEvent.bind(sess); sess.sendEvent = (ev) => { s.verzoeken[g].push(ev); return orig(ev); }; });
   return s;
 }
+const WATER = { pts: [[-600, -600], [600, -600], [600, 600], [-600, 600]] };
+const kaartMetWater = () => ({ ...kaart(), escapeBuilding: (x, y) => [x, y], water: [WATER], waterNear: () => [WATER] });
 
 // pas na alle imports (anders gaan modules DOM-tekenen bij het laden): een minimale document-stub: een wedstrijdscherm (coopwedstrijd3d.js) hangt een element aan de HUD
 if (!globalThis.document || !globalThis.document.body) {
@@ -133,32 +140,48 @@ if (!globalThis.document || !globalThis.document.body) {
   globalThis.document = { ...(globalThis.document || {}), body: el(), getElementById: () => null, createElement: el, addEventListener() {}, querySelector: () => null };
 }
 
-async function proef(staatNaam, { mag }) {
-  const s = sessie();
-  const f = s.hw.coopFigures[1], v = sedan(f.x + 1.6, f.y);
-  v.parked = true; s.hw.vehicles.push(v); s.step(0.3);
+const BOOT = (await import('../game/js/boattypes.js')).BOAT_KINDS;
+const VOERTUIGEN = {
+  auto: { maak: (x, y) => { const v = sedan(x, y); v.parked = true; return v; }, soort: 'auto' },
+  fiets: { maak: (x, y) => { const v = new Vehicle(x, y, 0.4, { name: 'bike', len: 1.75, wid: 0.5, maxSpeed: 6.2, accel: 3.2, brake: 6, turnRate: 4.6 }); v.isBike = true; return v; }, soort: 'fiets' },
+  boot: { maak: (x, y) => { const v = new Vehicle(x, y, 0, BOOT.sloep); v.isBoat = true; return v; }, soort: 'boot', water: true },
+};
+async function proef(staatNaam, { gasten = 1 } = {}) {
+  const def = VOERTUIGEN[staatNaam];
+  const s = sessie({ gasten, water: !!def.water });
+  const f = s.hw.coopFigures[1], v = def.maak(f.x + 1.6, f.y);
+  s.hw.vehicles.push(v); s.step(0.3);
   // in een voertuig van de gastheer (de gast bestuurt het), vlak bij een wedstrijdstart en bij het startpunt van zijn eigen opdracht
-  s.druk('e'); s.step(KRAAK_S + 0.2); s.druk('e'); s.step(0.6);
+  s.druk('e'); s.step(KRAAK_S + 0.2); if (f.inVeh !== v) { s.druk('e'); } s.step(0.6);
   assert.equal(f.inVeh, v, `${staatNaam}: de gast zit in het voertuig`);
   s.step(0.6);
-  assert.equal(s.gw.coopInVoertuig, true, 'de gast ziet dat hij zit');
+  assert.equal(s.gw.coopInVoertuig, true, `${staatNaam}: de gast ziet dat hij zit`);
+  assert.equal(G.gastStaat(s.gw, G.gastVoertuigSoort(s.gw)), staatNaam, `${staatNaam}: de staat volgens het snapshot`);
   registreerWedstrijd('testwed', { naam: 'Testrace' });
   zetWedGastHaken('testwed', { dichtbij: () => true });
   registerMissionQueries({ getMissionList: () => [{ status: 'volgende', index: 3, label: 'Testopdracht', start: { x: s.gw.player.x, y: s.gw.player.y } }] });
-  s.verzoeken.length = 0;
+  s.verzoeken.forEach((l) => { l.length = 0; });
   v.speed = 0; s.step(N.INSTAP_DEMPING_S + 0.5); // een E vlak na het instappen is de herhaalde instap-E (F3u)
   s.druk('e'); s.step(0.5);
-  const scene = s.verzoeken.filter((e) => e && (e.k === 'wedgast' || /opdracht|missie|verzoek/i.test(String(e.k))));
-  assert.deepEqual(scene, [], `${staatNaam}: E in het voertuig bij een startpunt stuurt geen scène-verzoek (kreeg ${JSON.stringify(scene)})`);
+  const scene = (l) => l.filter((e) => e && (e.k === 'wedgast' || /opdracht|missie|verzoek/i.test(String(e.k))));
+  assert.deepEqual(scene(s.verzoeken[0]), [], `${staatNaam}: E in het voertuig bij een startpunt stuurt geen scène-verzoek (kreeg ${JSON.stringify(s.verzoeken[0])})`);
   assert.equal(f.inVeh, null, `${staatNaam}: de gast is uitgestapt`);
   // controle: te voet op dezelfde plek is E wel een verzoek (anders bewijst de lege lijst hierboven niets)
-  s.verzoeken.length = 0; s.step(N.INSTAP_DEMPING_S + 0.5); s.druk('e'); s.step(0.2);
-  assert.ok(s.verzoeken.some((e) => e && e.k === 'wedgast'), `${staatNaam}: te voet bij het startpunt is E wel een verzoek (kreeg ${JSON.stringify(s.verzoeken)})`);
+  s.verzoeken[0].length = 0; s.step(N.INSTAP_DEMPING_S + 0.5); s.druk('e'); s.step(0.2);
+  assert.ok(s.verzoeken[0].some((e) => e && e.k === 'wedgast'), `${staatNaam}: te voet bij het startpunt is E wel een verzoek (kreeg ${JSON.stringify(s.verzoeken[0])})`);
+  if (gasten > 1) { // de tweede gast staat al die tijd te voet bij hetzelfde startpunt: zijn verzoek is van hem, de uitstap van de eerste veranderde niets
+    assert.equal(s.hw.coopFigures[2].inVeh || null, null, `${staatNaam}: de tweede gast zit nergens in`);
+    const nm = s.gws[1].messages.length; s.druk('e', 1); s.step(0.3);
+    // de eerste gast heeft hierboven zijn wedstrijd aangevraagd: de uitnodiging staat open, dus de tweede gast krijgt 'bezig' in plaats van een nieuw verzoek; in elk geval pakt zijn E de route te voet (verzoek of melding) en stapt hij nergens uit
+    assert.ok(s.verzoeken[1].some((e) => e && e.k === 'wedgast') || s.gws[1].messages.length > nm, `${staatNaam}: de tweede gast, te voet, neemt de startroute (kreeg ${JSON.stringify(s.verzoeken[1])})`);
+  }
   zetWedGastHaken('testwed', {});
   registerMissionQueries({ getMissionList: () => [] });
   return s;
 }
-await t('een gast in een voertuig die E drukt bij een wedstrijdstart en een opdrachtstart stapt uit (geen verzoek, geen filmpje)', async () => { await proef('auto', { mag: false }); });
+for (const soort of ['auto', 'fiets', 'boot']) {
+  await t(`host + 2 gasten: een gast op een ${soort} die E drukt bij een wedstrijdstart en een opdrachtstart stapt uit (geen verzoek, geen filmpje); de gast te voet vraagt wel`, async () => { await proef(soort, { gasten: 2 }); });
+}
 await t('geen echte opslag aangeraakt', () => { assert.deepEqual(geblokkeerd.filter((k) => /^(schrijf|wis) /.test(k)), [], 'nooit naar de echte save, instellingen of prestaties geschreven'); });
 console.log(`gastinteractie_test: ${n} gedekt`);
 process.exit(0);
