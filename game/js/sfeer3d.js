@@ -16,6 +16,7 @@ import { hoofdspeler } from './players.js';
 import { perfOff } from './devflags.js';
 import { devWarn } from './devwarn.js';
 import { WATER_Y } from './util.js';
+import { updateConcertRigs } from './concertlicht3d.js';
 import { horecazakenLijst } from './horecazaken.js';
 import {
   ZONES, BOUW_M, SFEER_BUDGET, TORENS, RONDVAART, BOLLETJE_KLEUREN, DUIF, nachtGewichten, duifStap, routePositie, maakRnd, zaad,
@@ -345,6 +346,7 @@ export function updateSfeer(dt, world, focus, night = 0) {
     if (!z.groep.visible) continue;
     for (const m of z.meshes) m.visible = !perfOff(m.userData.onderdeel) && (!m.userData.nacht || zon(m.userData.nacht) > 0.01 || m.userData.nacht === 'neon');
   }
+  updateConcertRigs(performance.now() / 1000, w.neon, perfOff('concert'));
   if (!perfOff('duiven') && alleDuiven.length) animeerDuiven(dt, sp); else for (const m of duivenMeshes) m.count = 0;
   if (rondvaart) {
     const d = afstand(rondvaart.route[0], focus);

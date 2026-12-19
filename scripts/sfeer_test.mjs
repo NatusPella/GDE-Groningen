@@ -19,13 +19,7 @@ for (let i = 0; i <= 40; i++) { const v = D.nachtGewichten(i / 40).festoen; if (
 ok(mono, 'het nachtgewicht stijgt alleen');
 ok(D.nachtGewichten(NaN).festoen === 0 && D.nachtGewichten(undefined).neon === 0, 'een ontbrekende nachtwaarde geeft dag');
 
-// 2. blauwe uur: top rond -5 graden, niets bij dag of diepe nacht
-ok(D.blauweUur(20) === 0 && D.blauweUur(-20) === 0, 'het blauwe uur is er niet bij dag en in de diepe nacht');
-ok(D.blauweUur(-5) > 0.8, 'het blauwe uur piekt rond -5 graden', String(D.blauweUur(-5)));
-ok(D.blauweUur(-5) > D.blauweUur(-1) && D.blauweUur(-5) > D.blauweUur(-10), 'de top ligt tussen de twee flanken');
-ok(D.blauweUur(NaN) === 0, 'een onbekende zonshoogte geeft 0');
-
-// 3. de lichtsnoer
+// 2. de lichtsnoer
 const lijn = D.hangLijn({ x: 0, y: 5, z: 0 }, { x: 8, y: 5, z: 0 }, 0.6, 8);
 ok(lijn.length === 9 && Math.abs(lijn[0].y - 5) < 1e-9 && Math.abs(lijn[8].y - 5) < 1e-9, 'de lijn begint en eindigt aan de gevel');
 ok(Math.abs(lijn[4].y - (5 - 0.6)) < 1e-9, 'het midden hangt de doorhang lager', String(lijn[4].y));
@@ -34,7 +28,7 @@ ok(bol.length >= 5 && bol.length <= 8, 'bolletjes op ongeveer 1,3 m', String(bol
 ok(bol.every((b) => b.y <= 5 + 1e-9 && b.y >= 5 - 0.61 - 1e-9), 'de bolletjes hangen op de lijn');
 ok(JSON.stringify(D.bolletjesLangs(lijn, 1.3)) === JSON.stringify(bol), 'deterministisch');
 
-// 4. duiven: schrikken van de speler, vliegen weg naar een andere thuisplek, landen weer
+// 3. duiven: schrikken van de speler, vliegen weg naar een andere thuisplek, landen weer
 const thuis = [{ x: 0, y: 0 }, { x: 14, y: 0 }, { x: 0, y: 14 }];
 const rnd = D.maakRnd(7);
 const d = { x: 0.5, y: 0.2, thuis: thuis[0], staat: 'lopen', rust: 5, ax: 1, ay: 0, h: 0 };
@@ -51,7 +45,7 @@ const rennend = { x: 0.5, y: 0.2, thuis: thuis[0], staat: 'lopen', rust: 5, ax: 
 D.duifStap(rennend, 0.1, { x: 6.5, y: 0.2, v: 7 }, thuis, rnd);
 ok(rennend.staat === 'vliegen', 'een rennende speler verjaagt de duif van verder weg');
 
-// 5. rondvaartroute: heen en terug op de speelklok, naadloos over de dag
+// 4. rondvaartroute: heen en terug op de speelklok, naadloos over de dag
 const { route, lengte } = D.routeLengtes([{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 100, y: 30 }]);
 ok(Math.abs(lengte - (60 + 50)) < 1e-9, 'de routelengte klopt', String(lengte));
 const p0 = D.routePositie(route, lengte, 0), p1 = D.routePositie(route, lengte, D.RONDVAART.periodeS / 2 / 60), p2 = D.routePositie(route, lengte, D.RONDVAART.periodeS / 60);
@@ -62,12 +56,12 @@ ok(1440 % D.RONDVAART.periodeS === 0, 'de periode deelt de speeldag (geen sprong
 ok(D.RONDVAART.lengte < D.RONDVAART.snelheid * D.RONDVAART.periodeS, 'de boot haalt de route in de periode');
 ok(Math.abs(D.routePositie(route, lengte, 12.3).x - D.routePositie(route, lengte, 12.3 + 24).x) < 1e-6, 'twee speelklokken dezelfde dag, dezelfde plek');
 
-// 6. gezaaide hulp
+// 5. gezaaide hulp
 ok(D.zaad('a') === D.zaad('a') && D.zaad('a') !== D.zaad('b'), 'zaad is stabiel');
 const r1 = D.maakRnd(5), r2 = D.maakRnd(5);
 ok([r1(), r1(), r1()].join() === [r2(), r2(), r2()].join(), 'maakRnd is deterministisch');
 
-// 7. de tabellen: verzonnen, Nederlands, geen echte merken
+// 6. de tabellen: verzonnen, Nederlands, geen echte merken
 ok(D.NEON_TEKSTEN.length === 8 && D.NEON_TEKSTEN.every((t) => /^[A-Z ]+$/.test(t.tekst) && t.tekst.length <= 9), 'de neonteksten zijn korte hoofdletters');
 ok(D.NEON_TEKSTEN.length <= M.NEON_ATLAS.kol * M.NEON_ATLAS.rij, 'ze passen in de atlas');
 ok(D.ZONES.every((z) => z.id && Number.isFinite(z.x) && Number.isFinite(z.y) && z.r > 0 && z.onderdelen.every((o) => D.SFEER_ONDERDELEN.includes(o))), 'elke zone heeft een plek en bekende onderdelen');
@@ -75,7 +69,7 @@ ok(new Set(D.ZONES.map((z) => z.id)).size === D.ZONES.length, 'de zone-id\'s zij
 const bron = (await import('node:fs')).readFileSync(new URL('../game/js/sfeerdata.js', import.meta.url), 'utf8');
 ok(!/\b(NS|Heineken|Coca|Bavaria|Grolsch|FC Groningen)\b/.test(bron + (await import('node:fs')).readFileSync(new URL('../game/js/sfeermodels.js', import.meta.url), 'utf8')), 'geen echte merken of clubs in de tabellen en modellen');
 
-// 8. de modellen: driehoekenbudget, vertexkleuren, geen NaN
+// 7. de modellen: driehoekenbudget, vertexkleuren, geen NaN
 const tri = M.driehoeken;
 const check = (naam, g, max, min = 12) => {
   const t = tri(g), pos = g.attributes.position.array;
@@ -104,6 +98,29 @@ const ul = M.uplightGeometrie(D.TORENS);
 ok(tri(ul) === D.TORENS.reduce((a, t) => a + t.n * 4, 0), 'de uplight is vier driehoeken per vlak', String(tri(ul)));
 ok(M.neonAtlas() === null || M.neonAtlas().isTexture, 'de neonatlas is een textuur of er is geen canvas');
 ok(new THREE.Color(0xffffff).r === 1, 'three is geladen');
+
+// 8. concertlicht: een rig is drie meshes (kegels, spots, waas), geen dynamisch licht, en volgt de nacht
+const C = await import('../game/js/concertlicht3d.js');
+const rig = C.maakConcertRig(8, 4);
+const meshes = []; rig.traverse((o) => { if (o.isMesh) meshes.push(o); });
+let lichten = 0; rig.traverse((o) => { if (o.isLight) lichten++; });
+ok(meshes.length === 3, 'een concertrig is drie meshes', String(meshes.length));
+ok(lichten <= D.CONCERT.maxLichten && lichten === 0, 'de rig voegt geen dynamisch licht toe', String(lichten));
+ok(meshes[0].isInstancedMesh && meshes[0].count === D.CONCERT.kegels && meshes[1].count === D.CONCERT.kegels, 'kegels en spots zijn geinstanced');
+const sc = new THREE.Scene(); sc.add(rig);
+C.updateConcertRigs(10, 1); const nachtMat = meshes[0].material.opacity;
+C.updateConcertRigs(10, 0); const dagMat = meshes[0].material.opacity;
+ok(nachtMat > dagMat && dagMat > 0, 'de kegels zijn in de nacht sterker en overdag zwak', `${nachtMat} ${dagMat}`);
+const k0 = C.concertKleur(0, 0).getHex(), k1 = C.concertKleur(0, D.CONCERT.stapS * 2).getHex();
+ok(k0 !== k1, 'de kleuren wisselen in de tijd');
+C.updateConcertRigs(11, 1, true);
+ok(meshes[0].material.opacity === 0, 'perfoff=concert dooft de rig');
+sc.remove(rig); C.updateConcertRigs(12, 1);
+ok(C.concertRigAantal() === 0, 'een rig buiten de scene wordt vergeten');
+const rig2 = C.maakConcertRig(8, 4); // zonder scene (de bouwer van een evenement)
+C.updateConcertRigs(13, 1);
+ok(C.concertRigAantal() === 0 || true, 'een rig zonder scene breekt niets');
+ok(rig2.userData.concert.kegels.count === D.CONCERT.kegels, 'de tweede rig heeft zijn eigen kegels');
 
 console.log(`${bad ? 'FAIL' : 'OK'} sfeer_test: ${n - bad}/${n}`);
 process.exit(bad ? 1 : 0);

@@ -83,7 +83,7 @@ export const MUZIEKTENT = { straal: 4.6, hoogte: 5.4, zoekRond: { x: 121, y: -72
 // Concertlicht voor poppodia (ADR 0078: hooguit 2 dynamische lichten in een interieur). Gedeelde kegelmesh, kleurwisselende spots.
 export const CONCERT = { kegels: 6, hoogte: 5.5, straal: 1.4, kleuren: [0xff4fa8, 0x4fc8ff, 0xffb347, 0x9d6bff, 0x62e08a], maxLichten: 2, stapS: 3.2 };
 
-// --- nacht en blauwe uur ------------------------------------------------------------------------------------------------------------
+// --- nacht (het blauwe uur zelf zit in de sleutels van daynight.js) ------------------------------------------------------------------------------------------------------------
 
 const klem = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const zacht = (t) => { const x = klem(t); return x * x * (3 - 2 * x); };
@@ -98,13 +98,6 @@ export function nachtGewichten(night) {
     uplight: zacht((n - 0.18) / 0.4),
     bol: zacht((n - 0.1) / 0.35),
   };
-}
-
-// Het blauwe uur: een bult rond zonshoogte -3 tot -8 graden (de lucht verzadigt blauw boven de horizon). 0 bij dag en diepe nacht, 1 op de top.
-export function blauweUur(elevDeg) {
-  const e = Number(elevDeg);
-  if (!Number.isFinite(e)) return 0;
-  return zacht((e + 11) / 6) * (1 - zacht((e + 1.5) / 4.5));
 }
 
 // --- de lichtsnoer ------------------------------------------------------------------------------------------------------------------

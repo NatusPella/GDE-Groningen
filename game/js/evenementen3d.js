@@ -9,6 +9,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { activeEvents, centreOf } from './evenementen.js';
 import { propLayout, crowdSpots, crowdCount, fitLayout, MAX_CROWD, eventCollider } from './evenementenlive.js';
 import { buitenGolf } from './werf.js';
+import { maakConcertRig } from './concertlicht3d.js'; // volumetrische kegels, spots en waas boven het podium (v077, sfeer)
 
 const SHOW_R = 420;
 
@@ -25,7 +26,7 @@ function makeProp(kind, i) {
     case 'kist': g.add(box(1, 0.7, 1, 0xa88255, 0.35)); break;
     case 'dranghek': g.add(box(3, 0.9, 0.08, 0x9aa3ab, 0.55)); break;
     case 'vlaggetjes': case 'lampjes': g.add(box(0.1, 4, 0.1, 0x6b6b6b, 2), box(1.4, 0.5, 0.05, c, 3.7)); break;
-    case 'podium': g.add(box(8, 1.2, 5, 0x6a5238, 0.6), box(8.4, 0.3, 5.4, c, 4.2), box(0.2, 3.2, 0.2, 0x333333, 2.4)); break;
+    case 'podium': g.add(box(8, 1.2, 5, 0x6a5238, 0.6), box(8.4, 0.3, 5.4, c, 4.2), box(0.2, 3.2, 0.2, 0x333333, 2.4), maakConcertRig(8, 4.0)); break;
     case 'stoel': g.add(box(0.5, 0.5, 0.5, 0x3a3f46, 0.25)); break;
     case 'draaimolen': { const b = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.4, 10), mat(c)); b.position.y = 0.2; const t = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2, 10), mat(0xe8b02a)); t.position.y = 5; g.add(b, t, box(0.3, 4, 0.3, 0xdddddd, 2.2)); break; }
     case 'wagen': g.add(box(8, 2.4, 3, c, 1.6), box(6, 1.4, 2.6, 0xf0e6d2, 3.5)); break;

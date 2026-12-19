@@ -79,9 +79,9 @@ function shade(hex, k) {
   return (r << 16) | (g << 8) | b;
 }
 
-// De waren op een kraam (aanrechtblad op x 0,25 tot 0,65, breedte W langs z): ware 1 kaas, 2 vis, 3 bloemen. Ware 0 (groente en
+// De waren op een kraam (aanrechtblad op x 0,25 tot 0,65, breedte W langs z): ware 1 kaas, 2 vis, 3 bloemen, 4 worst, 5 ontbijtkoek. Ware 0 (groente en
 // fruit) staat nog in cityprops.js buildStall. rng: SeededRng (range, next).
-const STALL_WARES = ['groente', 'kaas', 'vis', 'bloemen'];
+const STALL_WARES = ['groente', 'kaas', 'vis', 'bloemen', 'worst', 'ontbijtkoek'];
 export function addStallWares(B, ware, rng, W) {
   const top = 0.92;
   if (ware === 1) {
@@ -120,6 +120,36 @@ export function addStallWares(B, ware, rng, W) {
         B.geo(new THREE.IcosahedronGeometry(0.058, 0), composeMatrix(x + Math.cos(a) * r * 1.2, top + 0.52, z + Math.sin(a) * r * 1.2), k % 3 === 2 ? cols[(i + 2) % 5] : c);
       }
     }
+  } else if (ware === 4) {
+    // worst (v077): metworsten in trossen aan een dwarsbalk onder de luifel, rookworst in spiralen op de toonbank en een snijplank met mes
+    B.box(0.2, 1.88, 0, 0.05, 0.05, W - 0.2, 0x6e4a2f);
+    for (let i = 0; i < 9; i++) {
+      const z = -W / 2 + 0.35 + i * ((W - 0.7) / 8), n = 2 + (i % 3);
+      for (let k = 0; k < n; k++) {
+        const y = 1.8 - k * 0.3;
+        B.geo(new THREE.CylinderGeometry(0.052, 0.052, 0.27, 6), composeMatrix(0.2, y - 0.14, z), k % 2 ? 0x8f3a2a : 0x7d3326);
+        B.box(0.2, y - 0.015, z, 0.012, 0.04, 0.012, 0xd8d0b8);   // het touwtje tussen twee worsten
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const z = -W / 2 + 0.5 + i * 1.0;
+      B.geo(new THREE.TorusGeometry(0.16, 0.05, 5, 10), composeMatrix(0.5, top + 0.06, z, Math.PI / 2, 0, 0), 0x9a4a35);
+      B.geo(new THREE.TorusGeometry(0.09, 0.045, 5, 10), composeMatrix(0.5, top + 0.1, z, Math.PI / 2, 0, 0), 0x7d3326);
+    }
+    B.box(0.3, top + 0.02, W / 2 - 0.35, 0.3, 0.03, 0.4, 0x9a7048);
+    B.box(0.3, top + 0.045, W / 2 - 0.35, 0.18, 0.012, 0.012, 0xb9bdbb);
+  } else if (ware === 5) {
+    // ontbijtkoek (v077): stapels pakjes in papier met een rood bandje, een broodmandje en een kleedje
+    for (let s = 0; s < 3; s++) {
+      const z = -W / 2 + 0.45 + s * 1.0;
+      for (let k = 0; k < 4; k++) {
+        B.box(0.45, top + 0.07 + k * 0.14, z + (k % 2) * 0.03, 0.42, 0.13, 0.22, k % 2 ? 0xc79a52 : 0xb68540);
+        B.box(0.45, top + 0.07 + k * 0.14, z + (k % 2) * 0.03, 0.43, 0.025, 0.06, 0x8f2f2a);
+      }
+    }
+    B.geo(new THREE.CylinderGeometry(0.2, 0.15, 0.18, 8, 1, true), composeMatrix(0.7, top + 0.09, -W / 2 + 0.3), 0x8a6a3c);
+    for (let i = 0; i < 3; i++) B.box(0.7, top + 0.16, -W / 2 + 0.3 + (i - 1) * 0.07, 0.26, 0.12, 0.06, 0xb68540);
+    B.box(0.55, top + 0.005, 0, 0.5, 0.01, W - 0.4, 0xece8de);
   }
   // een prijsbord op elke kraam
   B.box(0.62, 1.95, -W / 2 + 0.35, 0.03, 0.22, 0.46, 0x2b2f2a);

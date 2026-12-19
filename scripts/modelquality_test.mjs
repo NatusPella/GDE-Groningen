@@ -45,9 +45,9 @@ ok(byId.koe.tris >= 2000 && byId.paard.tris >= 2000, `koe en paard op de weide u
   for (const [i, g] of P.parasols.entries()) ok(tri(g) >= min.parasol, `parasol ${i}: ${tri(g)} driehoeken (norm ${min.parasol})`);
   for (const [i, g] of P.stalls.entries()) ok(tri(g) >= min.kraam, `marktkraam ${i}: ${tri(g)} driehoeken (norm ${min.kraam})`);
   ok(tri(P.bench) >= min.bank && tri(P.bin) >= min.prullenbak && P.rails.every((g) => tri(g) >= min.fietsrek), 'bank, afvalbak en fietsenrek halen de norm');
-  ok(new Set(P.stalls.map(tri)).size === 4, 'vier verschillende kramen (groente, kaas, vis, bloemen)');
+  ok(new Set(P.stalls.map(tri)).size === 6, 'zes verschillende kramen (groente, kaas, vis, bloemen, worst, ontbijtkoek)');
   // instancing: een geometrie per soort (de cel voegt ze samen), geen geometrie per stuk
-  ok(P.chairs.length === 3 && P.parasols.length === 4 && P.stalls.length === 4, 'een gedeelde geometrie per kleur of soort');
+  ok(P.chairs.length === 3 && P.parasols.length === 4 && P.stalls.length === 6, 'een gedeelde geometrie per kleur of soort');
   for (const g of [P.table, ...P.chairs, ...P.parasols, ...P.stalls]) { g.computeBoundingBox(); ok(g.attributes.position.array.every(Number.isFinite) && g.boundingBox.min.y > -0.05, 'eindig en op de grond'); }
   g0: { const g = P.chairs[0]; g.computeBoundingBox(); const b = g.boundingBox; ok(b.max.y > 0.85 && b.max.y < 1.0 && b.max.x - b.min.x < 0.6, `stoel ${(b.max.y).toFixed(2)} m hoog en smal genoeg voor het terras`); }
   { const g = P.parasols[0]; g.computeBoundingBox(); ok(g.boundingBox.max.y > 2.3 && g.boundingBox.max.x - g.boundingBox.min.x < 3.2, 'parasol van 3 m'); }
