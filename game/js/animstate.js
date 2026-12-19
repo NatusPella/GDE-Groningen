@@ -89,8 +89,9 @@ export const TRANSITIONS = [
   // #1520: wie na een val al loopt breekt het opstaan netjes af (korte blend) in plaats van de opstaaclip onder het lopen te laten doorspelen
   T('getup', 'start', (p, s) => p.speed > 0.3 && s.t >= GETUP_ABORT_FROM * STATES.getup.dur, 0.2),
   T('*', 'enter', (p, s) => p.vehicle && !s.inVehicle && !p.seated, 0.2),
-  T('enter', 'drive', (p, s) => s.done && p.vehicle === 'car', 0.25),
+  T('enter', 'drive', (p, s) => s.done && !!p.vehicle && p.vehicle !== 'bike', 0.25),   // #1605 punt 33: elk ander voertuig dan de fiets (bus, boot, trekker) zit achter een stuur
   T('enter', 'ride', (p, s) => s.done && p.vehicle === 'bike', 0.25),
+  T('enter', 'exit', (p) => !p.vehicle, 0.2),   // #1605 punt 33: wie uitstapt tijdens het instappen (voertuig weg, teleport) bleef anders in 'enter' hangen
   T('drive', 'exit', (p) => !p.vehicle, 0.2),
   T('ride', 'exit', (p) => !p.vehicle, 0.2),
   T('exit', 'idle', (p, s) => s.done, 0.3),
