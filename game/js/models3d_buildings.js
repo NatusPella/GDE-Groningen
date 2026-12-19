@@ -1195,6 +1195,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   const brick = BRICKS.has(wallHex);
   const hist = facadeOf(b, box.cx, box.cy); // een monumentgebied (heritagearea.js) of een rijksmonument: historische gevel
   const prof = profileOf(b, box);
+  const era = eraOf(b.year);
 
   const S = {
     wall: wallHex,
@@ -1454,7 +1455,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   } else {
     for (const e of open) wallBox(B, e, 0, e.len, depth - 0.1, depth + 0.08, -0.05, 0.12, 0x3a3c3e, G_DETAIL, FACE_FRONT | FACE_TOP | FACE_BOTTOM);
   }
-  const extra = rec ? buildGebouwdetail(rec, { era: eraOf(b.year), hist: !!hist, archetype, seed, wallHex, roofHex, frame: S.frame }) : null;
+  const extra = rec ? buildGebouwdetail(rec, { era, hist: !!hist, archetype, seed, wallHex, roofHex, frame: S.frame }) : null;
   return { geo: B.build(), roofKind, extra };
 }
 

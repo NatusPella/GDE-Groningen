@@ -1222,7 +1222,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | missionwindow.js | 28 | Het tijdvenster van een missie (G3 B2, kwaliteitsronde 0.70): een klok over een deel van de stappen. |
 | modelquality.js | 22 | Minimumnorm voor modellen dichtbij (29-11, eigenaarsmelding: "dieren veel te low poly", "props op de Grote Markt veel te low poly"). |
 | models/qcars.js | 8 | GEGENEREERD door scripts/convert_quaternius_car.mjs uit de Cars Bundle van Quaternius (CC0 1.0; handle: Quaternius). |
-| models3d_buildings.js | 1990 | Procedural Groningen buildings. |
+| models3d_buildings.js | 1991 | Procedural Groningen buildings. |
 | models3d_clothing.js | 152 | Kleine kledingstukken die niet in de rompgeometrie van models3d_people.js zitten: sieraden (ketting, parels, kralen, hanger), horloge en polsbandjes en hands... |
 | models3d_hair.js | 228 | Kapsels (epic Kleding, ronde 3): 17 stijlen, procedureel en low-poly, in de rompgeometrie van een persoon (één mesh, geen extra drawcall). |
 | models3d_people.js | 3013 | Low-poly humanoid for the on-foot player, every pedestrian, drivers and bike/scooter riders: one SkinnedMesh (one draw call, one shared material) on a 13-bon... |
@@ -1854,7 +1854,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sidejobpack_rules.js | 428 | Het bijbanenpakket van 22-11: vier korte, zoete bijbaantjes in Grunn die bij Tammo en Tessa passen. |
 | sidejobprofiel.js | 86 | Eén profiel per bijbaan (#631/#667/#668): bij welk vak hij hoort, welke sfeer daarbij hoort, of het een **dienst** of een **kantoorklus** is, en hoe het nive... |
 | sidejobprops3d.js | 136 | The props of the six generic rides (sidejob_bijbaan.js, kwaliteitsronde 0.70 #1481), from the shared prop register (propregister.js, propmodels3d.js): the ba... |
-| sidejobs.js | 1487 | Bijbaantjes: repeatable side jobs next to the story missions. |
+| sidejobs.js | 1488 | Bijbaantjes: repeatable side jobs next to the story missions. |
 | sidejobvoice.js | 105 | Voiced bijbaantje lines. |
 | sidejobwereld.js | 79 | De wereld waarin een bijbaan draait, voor de host én voor een gast (Samen spelen, #492). |
 | sightingnotice.js | 185 | The one discovery notice (#1415, 28-11). |

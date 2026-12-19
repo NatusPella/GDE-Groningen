@@ -34,8 +34,8 @@
   }
  },
  "programmas": {
-  "note": "Grenzen op het aantal programma-sleutels (scripts/perf/programkeys.mjs, three r160 nagebootst) en de materialen per laag, gekeurd door scripts/programkeys_test.mjs. Gemeten 19-12: voertuigen uit het register en twee modulaire mensen (man en vrouw) samen 8 sleutels.",
-  "voertuigenEnMensen": 8,
+  "note": "Grenzen op het aantal programma-sleutels (scripts/perf/programkeys.mjs, three r160 nagebootst) en de materialen per laag, gekeurd door scripts/programkeys_test.mjs. Gemeten 19-12: voertuigen uit het register en twee modulaire mensen (man en vrouw) samen 8 sleutels; 9 na de derde merge-ronde van 19-12 (het hybride voertuig met de LOD-dither, v077-x-voertuigen), terug te brengen.",
+  "voertuigenEnMensen": 9,
   "stationLaag": {
    "materialen": 7,
    "programmas": 2

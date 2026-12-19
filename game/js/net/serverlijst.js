@@ -164,7 +164,7 @@ const PUB_RE = /^[A-Za-z0-9_-]{86,88}$/;
 // woorden komt door; geen IP-adres, geen naam, geen persoonsgegeven. De labels zijn dezelfde als DIFFICULTY in difficulty.js (test).
 export const NIVEAU_LABEL = Object.freeze({ ontspannen: 'Ontspannen', standaard: 'Normaal', uitdagend: 'Pittig' });
 export const schoonNiveau = (x) => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(NIVEAU_LABEL, x) ? x : null);
-// #1638 (voorstel, ADR 0077): 'bezig met' als één woord uit een vaste lijst, zonder namen, plekken of opdrachtnamen; alleen als de opener het zelf aanzet.
+// #1638 (voorstel, ADR 0084): 'bezig met' als één woord uit een vaste lijst, zonder namen, plekken of opdrachtnamen; alleen als de opener het zelf aanzet.
 // Wie het veld niet kent (een oudere versie) negeert het; het telt niet mee in de controlesom, net als het wereldniveau.
 export const BEZIG_PUBLIEK = Object.freeze({ verhaal: 'Verhaal', samen: 'Samen op pad', activiteiten: 'Activiteiten', vrij: 'Vrij rondrijden', gemengd: 'Van alles' });
 export const schoonBezig = (x) => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(BEZIG_PUBLIEK, x) ? x : null);

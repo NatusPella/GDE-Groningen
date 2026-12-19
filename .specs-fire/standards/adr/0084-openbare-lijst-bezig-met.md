@@ -1,4 +1,4 @@
-# 0077 - Openbare sessielijst: één woord 'bezig met', opt-in van de opener
+# 0084 - Openbare sessielijst: één woord 'bezig met', opt-in van de opener
 
 - **Status:** voorgesteld (de coördinator besliste ja op de vraag uit #1638; constitution 4 noemt de velden van de openbare lijst, dus de eigenaar moet die regel aanvullen vóór de lobby het veld verstuurt)
 - **Datum:** 19-12-2026

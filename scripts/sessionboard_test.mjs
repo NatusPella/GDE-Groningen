@@ -1,5 +1,5 @@
 // Het sessiebord per activiteit (#1638, #1690, #1565): wie speelt wat, per groep en per activiteit; de kaartlaag met medespelers; het openbare woord
-// 'bezig met' (voorstel ADR 0077). Puur.   node scripts/sessionboard_test.mjs
+// 'bezig met' (voorstel ADR 0084). Puur.   node scripts/sessionboard_test.mjs
 import assert from 'node:assert/strict';
 import * as B from '../game/js/sessionboard.js';
 import * as L from '../game/js/net/serverlijst.js';

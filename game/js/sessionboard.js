@@ -73,7 +73,7 @@ export function activityLabelFor(world, slot) {
   return row ? activityLabel(row, world.coopBezigVan ? world.coopBezigVan[slot] : null) : '';
 }
 
-// The public 'busy with' word for the open session list (opt-in of the opener, default off; proposal ADR 0077, needs the owner's
+// The public 'busy with' word for the open session list (opt-in of the opener, default off; proposal ADR 0084, needs the owner's
 // amendment of constitution 4 before the lobby sends it). One word from BEZIG_PUBLIEK (net/serverlijst.js), nothing else: no names,
 // no places, no mission names (those can carry a real place, and a group label is player-made).
 export function publicBusy(board) {

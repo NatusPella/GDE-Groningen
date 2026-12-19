@@ -102,6 +102,7 @@ import { phosphorInBox, PH_JOB } from './mapglyphs.js';
 import { bijbaanPromptToegestaan } from './missiestart.js';
 import { findEnterableVehicle } from './vehicle/enter.js';
 import { loonSchatting } from './bijbaanregels.js';
+import { earnMoney } from './wallet.js';
 // #631: de klus-marker volgt de kleurenblindmodus (dezelfde bron als de kaartmarkers), geen eigen oranje.
 export const JOB_TARGET_COLOR = markerColors().job;
 const USE_RADIUS = 2.4;
@@ -185,7 +186,7 @@ function taxiMijlpaal(r, w) {
   const m = mijlpaalNaRit(r.rounds, betaaldAantal({ rounds: Math.max(0, r.rounds - 1), mijl: r.mijl })); // zonder opslag telt de stand van vóór deze rit
   r.mijl = m.betaald;
   if (!m.bedrag || !w) return 0;
-  noteMoney('Bijbaantjes'); w.money += m.bedrag;
+  noteMoney('Bijbaantjes'); earnMoney(w, m.bedrag, 'career'); // #1653: de schrijfpoort van world.money
   for (const x of m.nieuw) w.addMessage(mijlpaalTekst(x), 5, { kind: 'bijbaan' });
   return m.bedrag;
 }
