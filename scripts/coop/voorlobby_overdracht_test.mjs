@@ -7,6 +7,7 @@ import { createLink, makeRng } from '../../game/js/net/memtransport.js';
 import * as N from '../../game/js/coopnet.js';
 import { maakVoorStroom } from '../../game/js/multiplayerprelobbyflow.js';
 import { FASE } from '../../game/js/multiplayerprelobby.js';
+import { readHeader, T } from '../../game/js/net/codec.js';
 import { gateOn, setGate } from '../../game/js/coopgate.js';
 
 let n = 0, fails = 0;
@@ -75,6 +76,29 @@ t('de host bouwt zijn wereld in lange beelden terwijl de gast in de wachtkamer w
   // de host bouwt: zijn eigen stroom tikt niet meer op tijd (interval vertraagd), alleen af en toe met een groot beeld (max 0,5 s per tik)
   for (let i = 0; i < 40; i++) { k.adv(2); k.host.tick(0.5); k.g[0].s.tick(0.5); k.g[0].l.advance(0.5); }
   assert.equal(k.g[0].s.st.gast.ses.status === 'ok' || k.g[0].s.st.gast.ses.status === 'lag', true, 'status: ' + k.g[0].s.st.gast.ses.status);
+});
+t('#1719: de gast bouwt zijn wereld terwijl de host de zijne al heeft: hij krijgt geen stroom berichten, de host pauzeert niet en alles herstelt bij zijn bevestiging', () => {
+  const k = keten(); k.lobbyStap(2); k.host.hooks.startSpel(); k.g[0].s.hooks.vraagStart(); k.lobbyStap(1);
+  const hw = overdracht(k); const x = k.g[0]; x.s.bootKlaar();
+  const sessie = x.s.st.gast.ses;
+  // de hoofdthread van de gast zit 60 s vast (shaders, tegels): zijn kanaal verzamelt wat de host stuurt, er wordt niets verwerkt
+  const binnen = x.l.b.onmessage; const rij = []; x.l.b.onmessage = (b) => rij.push(b);
+  for (let i = 0; i < 600; i++) { N.tickCoopNet(hw, 0.1); hw.time += 0.1; x.l.advance(0.1); if (i % 20 === 0) hw.coopNet.hub.announce({ k: 'melding', tekst: 'x' }); }
+  const zwaar = rij.filter((b) => { const h = readHeader(b); return h && (h.type === T.SNAP || h.type === T.EXTRA); }).length;
+  assert.equal(zwaar, 0, 'de host stuurt een gast die nog laadt geen snapshots of extra wereld: ' + zwaar + ' van ' + rij.length + ' berichten');
+  assert.ok(!hw.coopHold && !hw.paused, 'de host pauzeert zijn wereld niet voor een gast die nog laadt');
+  assert.equal(hw.coopNet.hub.sessions.get(1).rel.pending.length < 32, true, 'de betrouwbare wachtrij loopt niet vol');
+  // de gast wordt vrij: berichten verwerken, eerste beeld, de wereld neemt de sessie over en meldt zich
+  x.l.b.onmessage = binnen; for (const b of rij) binnen(b);
+  k.lobbyStap(1, 0.1);
+  assert.equal(x.s.kanOvernemenGast(), true);
+  x.s.neemOverGast((o) => N.startClient(x.gw, o.transport, INFO, { voorSessie: o.session, voorToken: o.token }));
+  let kreeg = 0;
+  for (let i = 0; i < 60 * 5; i++) { N.tickCoopNet(hw, 1 / 60); N.tickCoopNet(x.gw, i === 0 ? 20 : 1 / 60); x.l.advance(1 / 60); hw.time += 1 / 60; x.gw.time += 1 / 60; if (sessie.world && sessie.world()) kreeg++; }
+  assert.equal(sessie.status, 'ok', 'gast: ' + sessie.status);
+  assert.equal(hw.coopNet.hub.roster.spelers.find((s) => s.slot === 1).verbinding, 'ok');
+  assert.ok(kreeg > 30, 'de snapshots komen aan na de bevestiging: ' + kreeg);
+  assert.ok(hw.coopFigures && hw.coopFigures[1], 'zijn figuur staat nu in de wereld van de host');
 });
 console.log(`voorlobby_overdracht_test: ${n - fails}/${n} ok`);
 if (fails) process.exit(1);

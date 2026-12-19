@@ -27,6 +27,7 @@ export { INTERP_DELAY, EXTRA_MAX as MAX_EXTRAPOLATE } from './interp.js'; // de 
 export const STALE_INPUT = 0.5;    // s zonder invoer: de host neutraliseert (geen vastzittende toets)
 export const SNAP_BUFFER_MAX = 64 * 1024; // bytes die in het datakanaal mogen wachten voordat een snapshot wordt overgeslagen (#1592)
 const PING_EVERY = 1;
+const PING_STIL = 0.3; // s tussen pings naar een gast die nog laadt (#1719)
 
 // #589: een verbinding die klaar is, gaat ook echt dicht. Het afscheidsbericht
 // (BYE, 'weg') krijgt eerst nog even de tijd om de deur uit te gaan.
@@ -90,7 +91,9 @@ class Base {
   _tickCommon(dt) {
     this.now += dt; this.tickN++;
     this.rel.tick(this.now, (x) => this._emit(x), this.status === 'lost');
-    if (this.now - this.pingT >= PING_EVERY && this.status !== 'verbinden') {
+    // een stille gast (hij laadt nog, hub.js) krijgt geen snapshots: een snelle hartslag houdt hem op 'ok' in plaats van 'lag'
+    const pingEvery = this.stil && this.cfg && this.cfg.stilActief && this.cfg.stilActief() ? PING_STIL : PING_EVERY;
+    if (this.now - this.pingT >= pingEvery && this.status !== 'verbinden') {
       this.pingT = this.now; this._emit(encodeSimple(T.PING, 0, Math.floor(this.now * 1000), 0));
     }
   }
@@ -204,6 +207,7 @@ export class HostSession extends Base {
       if (!a) return weiger('vol');
       this.slot = a.slot; this.extra = a.extra || {};
     }
+    this.stil = !!m.body.voor; // een gast uit de wachtkamer vóór het laden (samenvoorlobby.js): stil zodra de wereld bestaat
     this.guest = { token: makeToken(this.rand), lastInputSeq: null, input: neutral(), lastInputAt: this.now, joinedAt: this.now };
     this.lastRecv = this.now; this.lostAt = null; this.rel.reset(); this.badHellos = 0; this._setStatus('ok');
     this.caps = negotiate(this.cfg.caps, m.body.caps);
@@ -223,6 +227,7 @@ export class HostSession extends Base {
     if (g.lastInputSeq != null && !seqNewer(m.seq, g.lastInputSeq)) return; // oud of dubbel
     g.lastInputSeq = m.seq; g.lastInputAt = this.now;
     g.input = { mx: m.mx, my: m.my, buttons: m.buttons, yaw: m.yaw, extra: m.extra };
+    if (this.stil && this.cfg.stilActief && this.cfg.stilActief()) return; // nog geen lichaam in de wereld
     this.cfg.sim.applyInput(this.slot, g.input, m.seq);
   }
   // Een token bucket per gast (audit 13-12): niet meer dan INB_PER_S berichten per seconde en een RESYNC hoogstens per RESYNC_MIN_S.
@@ -280,6 +285,7 @@ export class HostSession extends Base {
       this.guest.input = neutral(); this.cfg.sim.applyInput(this.slot, this.guest.input, this.guest.lastInputSeq);
     }
     if (this.status === 'lost') return;
+    if (this.stil && this.cfg.stilActief && this.cfg.stilActief()) return; // #1719: een gast die nog laadt krijgt geen snapshots en geen extra wereld (hub.js)
     this.snapAcc += dt;
     this._snapStap = snapshotStap(this.rtt * 1000, this._snapStap || 0); // met terugslag (voorspelling.js): niet heen en weer springen
     const snapHzNu = snapHz(SNAP_HZ, { status: this.status, vol, kentSnaptijd: this.caps.includes('snaptijd'), stap: this._snapStap }); // de rem bij een trage gast (snaprem.js)
@@ -378,7 +384,8 @@ export class ClientSession extends Base {
   _raw(buf) {
     const h = readHeader(buf); if (!h) return;
     this.lastRecv = this.now;
-    if (this._common(h, buf)) { if (this.status === 'lag') this._setStatus('ok'); return; }
+    // #1719: een gast die 'lost' staat omdat zijn eigen hoofdthread even vastzat (laden), maar de host nu weer hoort, is niet meer weg: hij stuurt weer invoer, waarop de host hem ook weer als aanwezig ziet
+    if (this._common(h, buf)) { if (this.status === 'lag' || (this.status === 'lost' && this.joined && h.type === T.PING)) this._setStatus('ok'); return; }
     if (h.type === T.WELCOME) {
       const m = decodeJson(buf); if (!m || !m.body || typeof m.body !== 'object') return; // a welcome without a body (null, a number) is noise, not a crash
       if (!m.body.ok) { this.rejected = m.body.reason; this.remoteVersion = typeof m.body.version === 'string' ? m.body.version.slice(0, 20) : ''; this._setStatus('geweigerd'); return; }

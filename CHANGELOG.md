@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Samen spelen (#1719, #1717, #1718): na Spel starten bleven gasten die nog laadden 'weg' staan en pauzeerde de wereld van de host. Een gast die nog laadt krijgt nu geen snapshots en geen extra wereld meer van de host (alleen een snelle hartslag) en zijn komst in de wereld volgt pas als hij zegt dat zijn wereld klaar is; een gast die weer bereikbaar is herstelt zichzelf. De boot-wachter meldt niet meer 'Het laden duurt te lang' in de Serverbrowser of de wachtkamer, en de wachtkamer vóór het laden heeft de opmaak van de wizard (stappenbalk, kop, voetknoppen). De invariantmelding 'pauze zonder houder' kent de schermen die de wereld stilzetten nu bij naam.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

@@ -1962,6 +1962,7 @@ export function handleEvent(world, body, van = 0) {
       if (cutGastBezet(world)) cutGastWacht(world, p); else cutGastSpeel(world, p);
       return true;
     }
+    case 'wereld': return !!n && n.role === 'host' && van >= 1 && !!n.hub && n.hub.bevestigWereld(van); // #1719: een gast uit de wachtkamer staat nu in zijn wereld; een oudere host negeert het
     case 'geladen': case 'laadvoortgang': return !!n && n.role === 'host' && van >= 1 && !!n.laadSync && n.laadSync.ontvang(van, body); // #1711: een gast meldt dat zijn wereld geladen is (of hoe ver); een oudere host negeert het
     case 'hek': { // het spel is nog niet begonnen (aan) of begint nu (uit): de wachtkamer
       if (!n || n.role !== 'client') return false;

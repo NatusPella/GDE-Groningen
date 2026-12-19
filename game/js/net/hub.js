@@ -84,9 +84,11 @@ export class HostHub {
   neemOver(cfg) {
     const { info, seed, caps, ...rest } = cfg || {}; // deze drie bepalen wat een gast bij het welkom kreeg: niet wijzigen
     this.cfg = { ...this.cfg, ...rest };
+    this.wereldActief = true; // vanaf nu bestaat de wereld: gasten uit de wachtkamer die nog laden zijn stil (zie ses.onjoin)
     let n = 0;
     for (const [slot, ses] of [...this.sessions]) {
       if (slot < 1 || !ses.guest) continue;
+      if (ses.stil) ses.uitgesteld = true;
       const r = this.roster.spelers.find((s) => s.slot === slot); if (!r) continue;
       n++;
     }
@@ -96,10 +98,24 @@ export class HostHub {
   meldBestaandeGasten() {
     for (const [slot, ses] of [...this.sessions]) {
       if (slot < 1 || !ses.guest) continue;
+      if (ses.stil) continue; // zijn wereld wordt nog gebouwd: zijn komst volgt bij bevestigWereld
       const r = this.roster.spelers.find((s) => s.slot === slot); if (!r) continue;
       if (this.cfg.onJoin) this.cfg.onJoin(slot, r.char, r.avatar || null);
     }
     this._announceList();
+  }
+  // De gast uit de wachtkamer staat nu in zijn wereld (bericht 'wereld'): vanaf nu krijgt hij de wereld, en zijn komst (figuur, melding) gebeurt nu.
+  bevestigWereld(slot) {
+    const ses = this.sessions.get(slot); if (!ses || !ses.stil) return false;
+    ses.stil = false; ses.snapAcc = 0; ses.extraAcc = 0;
+    if (ses.uitgesteld) {
+      ses.uitgesteld = false;
+      const r = this.roster.spelers.find((x) => x.slot === slot);
+      if (r && this.cfg.onJoin) this.cfg.onJoin(slot, r.char, r.avatar || null);
+    }
+    try { ses._sendResync(); } catch (e) { this.laatsteFout = String(e && e.message); }
+    this._announceList();
+    return true;
   }
 
   // Een nieuwe verbinding van een gast. Er is nog geen plek: die komt bij zijn eerste geldige hello.
@@ -125,6 +141,7 @@ export class HostHub {
     let ses = null;
     const cfg = {
       info: this.cfg.info, seed: this.cfg.seed, caps: this.cfg.caps,
+      stilActief: () => !!hub.wereldActief, // alleen als de wereld bestaat is een laadende gast stil (anders is de wachtkamer de wereld)
       sessie: () => ({ id: hub.id, naam: hub.openbaar ? hub.openbaar.naam : '' }), // de gast weet bij welke sessie hij hoort (#450)
       wachtwoord: () => (hub.cfg.wachtwoord || ''), // een sessie op slot (#450)
       rem: this.rem || (this.rem = maakAanvragerRem(this.cfg.nu)), // rem op het raden van het wachtwoord (#1602), per verbinding met een pacing over allemaal
@@ -152,8 +169,11 @@ export class HostHub {
     };
     ses = new HostSession(link, cfg, this.cfg.rand);
     this.pending.add(ses); ses.pendingSinds = 0;
-    ses.onjoin = (slot) => { if (this.cfg.onJoin) this.cfg.onJoin(slot, this.roster.spelers.find((s) => s.slot === slot).char, this.roster.spelers.find((s) => s.slot === slot).avatar || null); this._announceList(); };
-    ses.onlost = (slot) => { zetVerbinding(this.roster, slot, 'lost'); if (this.cfg.onLost) this.cfg.onLost(slot); this._announceList(); };
+    // #1719: een gast uit de wachtkamer vóór het laden (hello.voor) is 'stil' zodra de wereld bestaat: zijn wereld wordt nog gebouwd, dus hij krijgt geen snapshots,
+    // geen extra wereld en geen gebeurtenissen en zijn komst (figuur, melding) wacht tot hij zegt dat hij in de wereld staat (bevestigWereld). Zonder dit kreeg een
+    // gast die laadt duizenden berichten die zijn hoofdthread nog verder vertraagden, liep de betrouwbare wachtrij vol en viel hij weg (de wereld van de host pauzeerde).
+    ses.onjoin = (slot) => { if (this.wereldActief && ses.stil) { ses.uitgesteld = true; if (this.vlStaat) ses.announce({ ...this.vlStaat, fase: 'spelen' }); this._announceList(); return; } if (this.cfg.onJoin) this.cfg.onJoin(slot, this.roster.spelers.find((s) => s.slot === slot).char, this.roster.spelers.find((s) => s.slot === slot).avatar || null); this._announceList(); };
+    ses.onlost = (slot) => { zetVerbinding(this.roster, slot, 'lost'); if (this.cfg.onLost && !(this.wereldActief && ses.stil)) this.cfg.onLost(slot); this._announceList(); };
     ses.onstatus = (st) => {
       const slot = ses.slot;
       if (!this.sessions.has(slot)) return;
@@ -161,7 +181,7 @@ export class HostHub {
         const was = this.roster.spelers.find((s) => s.slot === slot);
         const voorheen = was && was.verbinding;
         zetVerbinding(this.roster, slot, 'ok');
-        if (voorheen === 'lost' && this.cfg.onResumed) this.cfg.onResumed(slot);
+        if (voorheen === 'lost' && this.cfg.onResumed && !(this.wereldActief && ses.stil)) this.cfg.onResumed(slot);
         this._announceList();
       }
       else if (st === 'lag') { zetVerbinding(this.roster, slot, 'lag'); this._announceList(); }
@@ -200,8 +220,10 @@ export class HostHub {
   }
   // naar één speler of naar iedereen (betrouwbaar)
   announce(body, slot = null) {
-    if (slot != null) { const s = this.sessions.get(slot); return !!s && s.announce(body); }
-    let ok = false; for (const s of this.sessions.values()) ok = s.announce(body) || ok; return ok;
+    // een stille gast (zijn wereld wordt nog gebouwd) krijgt alleen wat de wachtkamer nodig heeft: vlstaat en vlstop, de spelerslijst en de outfits
+    const mag = (s) => !(this.wereldActief && s.stil) || (body && typeof body.k === 'string' && /^(vl|spelers$|outfits$)/.test(body.k));
+    if (slot != null) { const s = this.sessions.get(slot); return !!s && mag(s) && s.announce(body); }
+    let ok = false; for (const s of this.sessions.values()) if (mag(s)) ok = s.announce(body) || ok; return ok;
   }
   kick(slot, reden = 'verwijderd') {
     const s = this.sessions.get(slot); if (!s) return false;

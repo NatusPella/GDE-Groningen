@@ -648,6 +648,12 @@
    "net/hub.js"
   ]
  },
+ "wereld": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerprelobbyflow.js"
+  ]
+ },
  "wiel": {
   "bewaking": "gast",
   "stuurt": [
