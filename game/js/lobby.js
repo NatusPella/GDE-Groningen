@@ -216,7 +216,7 @@ export function reduce(s, ev) {
       const c = classifyInput(ev.text);
       n.invoerDraft = String(ev.text ?? '');
       if (!c.ok) return { ...n, error: c.reason };
-      if (c.route === ROUTES.DIRECT && !s.caps.direct) return { ...n, error: 'Een adres of koppelcode van de directe route werkt alleen in de desktop-app. Vraag om een kamercode.' };
+      if (c.route === ROUTES.DIRECT && !s.caps.direct) return { ...n, error: 'De directe route (adres of koppelcode) is er alleen in de desktop-app. Vraag om een kamercode.' };
       if (c.route === ROUTES.KAMER && !s.caps.rtc) return { ...n, error: 'Een kamercode werkt hier niet.' };
       n.rol = ROLES.GAST; n.route = c.route; n.invoer = c; n.step = hasConsent(s) ? naToestemming(n) : 'toestemming'; return n;
     }
@@ -305,7 +305,7 @@ export function reduce(s, ev) {
       if (s.step !== 'lijst') return s;
       const e = s.lijst[ev.i];
       if (!e) return s;
-      if (!e.kan) return { ...n, error: e.anders ? 'Deze sessie speelt een andere versie: je kunt er niet bij aansluiten.' : 'Deze sessie zit vol.' };
+      if (!e.kan) return { ...n, error: e.anders ? 'Deze sessie draait een andere versie: aansluiten kan niet.' : 'Deze sessie zit vol.' };
       n.rol = ROLES.GAST; n.route = ROUTES.KAMER; n.invoer = { ok: true, route: ROUTES.KAMER, room: e.room }; n.step = hasConsent(s) ? naToestemming(n) : 'toestemming'; return n;
     }
     case 'lijst-terug': if (s.step !== 'lijst' && s.step !== 'lijst-vraag') return s; n.step = s.terugNaar || 'start'; n.consentRemember = vinkTerug(s); return n;

@@ -66,7 +66,7 @@ export const ZIJDINGEN = Object.freeze({
     bericht: { van: 'De kanovaarder', tekst: 'Ik ben terug op tijd. Ik heb het gemeld bij het terras. Ze waren verbaasd.' },
   },
   havenmeeuw: {
-    soort: 'contact', naam: 'De meeuw van Delfzijl, op afstand', regel: 'Hij heeft geen telefoon, maar de toerist weet nu wel waar hij zit.',
+    soort: 'contact', naam: 'De meeuw van Delfzijl, op afstand', regel: 'Een telefoon heeft hij niet; de toerist weet nu wel waar hij zit.',
     omkering: 'De meeuw pikte de frikandel niet uit hebzucht: de toerist hield hem zo vast dat het wel een uitnodiging leek.',
     hart: 'De toerist deelt voortaan elke dag een patatje met de kade, en de meeuw komt zelf aangelopen.',
     bericht: { van: 'De toerist', tekst: 'Hij zit weer op de paal. Ik heb hem een frikandel gebracht, en nu is hij beledigd, want hij wilde een kroket.' },
@@ -84,7 +84,7 @@ export const ZIJDINGEN = Object.freeze({
     bericht: { van: 'De studente', tekst: 'Mijn proefschrift is af. De flamingo staat naast het diploma. Ik heb dat zo geregeld.' },
   },
   stationskoffer: {
-    soort: 'foto', naam: 'Een cello, een taart en een trein', regel: 'Op het perron, net voor het sluiten van de deur. Het licht is mooi.',
+    soort: 'foto', naam: 'Cello en taart op het perron', regel: 'Op het perron, net voor het sluiten van de deur. Het licht is mooi.',
     omkering: 'De taart was niet voor de reis: hij was voor de conducteur, die vandaag jarig bleek te zijn.',
     hart: 'De conducteur laat de deur twee tellen langer open, voor iedereen met een koffer, dag na dag.',
     bericht: { van: 'De reiziger', tekst: 'We hebben in de coupé gespeeld. De conducteur zong mee. Hij kent maar één couplet, maar hij zingt het goed.' },
