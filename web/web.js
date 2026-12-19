@@ -190,7 +190,8 @@
     const reg = await sw.register('sw.js');
     // a new build installs and takes over before the game loads a single file
     if (sw.controller) await Promise.race([reg.update().catch(() => {}), timeout(2500)]);
-    if (!sw.controller || reg.installing || reg.waiting) await Promise.race([controlled, timeout(8000)]);
+    // #1490: with a module pack the install also downloads the pack (a few MB): wait longer for it than for the shell alone
+    if (!sw.controller || reg.installing || reg.waiting) await Promise.race([controlled, timeout('__GDE_PACK__'.startsWith('js/') ? 40000 : 8000)]);
   }
   // Zonder WebGL start het spel nooit: zeg dat meteen in het Nederlands, in plaats van eerst 16 MB te laden en
   // dan "Error creating WebGL context" te tonen (webcheck 28-11). Dezelfde tekst staat in game/js/loaderror.js.

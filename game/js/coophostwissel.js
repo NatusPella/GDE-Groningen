@@ -255,6 +255,7 @@ export function leesVerbind(b, van, verwachtId = 0) {
 export const HERSTEL_S = 10;        // s tussen twee herstelmomentopnames (bij meer dan 3 gasten langer: het bandbreedtebudget)
 export const STILTE_S = 12;         // s zonder enig bericht van wie het spel opende voor de groep het wegvallen aanneemt
 export const BEURT_S = 30;          // s per opvolger om de kamer te openen en de anderen binnen te krijgen
+export const EERSTE_EXTRA_S = 15;  // s: extra beurttijd voor de eerste opvolger (kamer openen + verbinden + één mislukte poging)
 export const MAX_RANG = 8;          // opvolgers in de lijst
 export const MAX_HERSTEL_STUKKEN = 12; // een herstelmomentopname groter dan dit (ca. 9,6 KB) gaat niet mee: dan blijft de vorige gelden
 const PING_BAK = 20;                // ms: pings binnen dezelfde bak gelden als even goed (dan beslist de plek)

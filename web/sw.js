@@ -11,9 +11,32 @@ const SCOPE = self.registration.scope;
 // what the page loads before this worker controls it on the first visit
 const SHELL = __GDE_PRECACHE__;
 
+// #1490: with a module pack (web/build.mjs --pack) the first-wave modules arrive as ONE file (scripts/lib/modulepack.mjs) and
+// are put in the cache under their normal addresses; every import then comes from the cache. Without a pack (the unstamped
+// value) or when it fails (network, truncated file) nothing changes: the modules load one by one as before.
+const PACK = '__GDE_PACK__';
+const MIME = { js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json' };
+async function installPack(cache) {
+  if (!PACK.startsWith('js/')) return 0;
+  try {
+    const res = await fetch(new URL(PACK, SCOPE));
+    if (!res.ok) return 0;
+    const u = new Uint8Array(await res.arrayBuffer());
+    if (u.length < 12 || String.fromCharCode(...u.subarray(0, 8)) !== 'GDEPK001') return 0;
+    const hl = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(8, true);
+    const head = JSON.parse(new TextDecoder().decode(u.subarray(12, 12 + hl)));
+    const base = 12 + hl;
+    if (head.v !== 1 || base + head.size !== u.length) return 0;
+    await Promise.all(head.files.map(([p, begin, len]) => cache.put(new URL(p, SCOPE).href, new Response(u.subarray(base + begin, base + begin + len),
+      { status: 200, headers: { 'content-type': MIME[p.slice(p.lastIndexOf('.') + 1)] || 'application/octet-stream' } }))));
+    return head.files.length;
+  } catch (err) { return 0; }
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    await installPack(cache);
     await Promise.all(SHELL.map((f) => fetch(new URL(f, SCOPE), { cache: 'no-cache' })
       .then((res) => res.ok && cache.put(f ? new URL(f, SCOPE).href : SCOPE, res)).catch(() => {})));
     await self.skipWaiting();

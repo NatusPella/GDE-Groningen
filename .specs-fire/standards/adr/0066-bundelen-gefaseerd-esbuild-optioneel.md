@@ -35,7 +35,11 @@ Drie fasen, elke fase is los terug te draaien:
 
    **Besluit:** de bundel blijft standaard uit tot de eigenaar hem goedkeurt (afweging: 0,5 tot 0,75 s sneller laden en 250 MB minder heap tegen foutmeldingen zonder sourcemap en harnassen die modules met een vast pad importeren). Een speelrun op de bundel (haperingen, interieurs) is nog niet gedaan; `perf-metingen.yml` kan dat op een gestagede bundel doen.
 
+4. **Modulepak zonder bundelaar (#1490, optioneel, standaard uit):** `web/build.mjs --pack` (of `GDE_PACK=1`) zet de modules van de eerste golf (dezelfde lijst als de modulepreload-hints) byte voor byte in één bestand, `js/modules-<hash>.pack` (`scripts/lib/modulepack.mjs`, geen afhankelijkheden). De service worker haalt het pak bij de installatie op en zet elke module in de cache onder zijn gewone adres; `web.js` wacht daarvoor tot 40 s op de worker (zonder pak 8 s). De modulepreload-hints vervallen dan (ze zouden op het eerste bezoek alsnog 1.800 verzoeken doen). Omdat er niets herschreven wordt, blijven `import.meta.url`, workers, worklets, top-level await en dynamische imports gelijk; bij een kapot pak, een netfout of `?nosw` laden de losse modules zoals eerst. `scripts/modulepack_test.mjs` draait een modulegraaf met cirkel, top-level await en dynamische import eenmaal los en eenmaal uit het pak (Node-hooks) en eist hetzelfde logboek, doet hetzelfde met echte spelmodules en laat `web/sw.js` in een vm het pak uitpakken. Niet gemeten in een echte browser: de eerste meting is `perf-laadmeting.yml` met een gestagede pakbouw.
+
 ## Afgewezen
+
+- **Eigen bundelaar die imports herschrijft (zonder esbuild):** vraagt een eigen parser voor live bindings, cirkels, top-level await en `import.meta.url` in 2.000 modules; het modulepak levert de lagere verzoekentelling zonder dat risico.
 
 - **Alles in één bundel nu:** breekt `import.meta.url`, de werkers en de dynamische imports; één wijziging invalideert de hele cache van een
   speler; niet terug te draaien zonder meting. Pages praat HTTP/2, dus het aantal verzoeken is daar niet de bottleneck (geschat 2 tot 4 s van 110 s).
