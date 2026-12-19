@@ -60,6 +60,7 @@ export function balk(titel) {
 // Zet een bestaande, zelfstandige galerijpagina in de schil: balk erin, feedbackscript erachter, links naar de repo vervangen.
 export function wikkel(html, { titel, pagina, item, naam, bron }) {
   let h = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`).replace(/<a href="[^"]*\.md">([^<]*)<\/a>/g, '$1');
+  if (!/<body/.test(h)) { h = h.replace(/(<\/style>)(?![\s\S]*<\/style>)/, '$1<body>'); h = h.replace(/<\/html>\s*$/, '</body></html>'); if (!/<\/body>/.test(h)) h += '</body>'; }
   const kop = `<style>${SCHIL_CSS}</style>`;
   h = h.includes('</head>') ? h.replace('</head>', kop + '</head>') : kop + h;
   const uitleg = `<div class="vb-uitleg"><h2>${esc(titel)}</h2><p>Bron: ${esc(bron)}.</p></div>`;
