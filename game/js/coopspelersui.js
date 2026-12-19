@@ -20,7 +20,8 @@ import { isSoloHost } from './coopsolo.js';
 import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
 import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur, SPELERS_KNOP, groepenVoor } from './coopspelers.js';
-import { wieSpeeltWat, overzichtRegels } from './samenoverzicht.js';
+import { wieSpeeltWat, overzichtRegels, groepsKeuzes, KEUZE_TEKST } from './samenoverzicht.js';
+import { uitnodigen, eigenVerhaal } from './storygroupsnet.js';
 import { kickVoorstel, requestFigure } from './coopnet.js';
 import { KICK_TEKST } from './multiplayerkick.js'; // verwijderen is een stemming van de anderen (#1569)
 import { figureChoices } from './multiplayerfigure.js';
@@ -242,9 +243,12 @@ function zetPilZone(h) {
 function overzichtHtml(world, rijen) {
   if (!rijen || rijen.length < 2) return '';
   const jij = rijen.find((r) => r.jij);
-  const o = wieSpeeltWat({ rijen, groepen: groepenVoor(world, jij ? jij.slot : 0) });
+  const reg = world.verhaalGroepen || null;
+  const o = wieSpeeltWat({ rijen, groepen: groepenVoor(world, jij ? jij.slot : 0), registry: reg });
   const opener = rijen.find((r) => r.slot === 0);
-  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><h3>Wie speelt wat</h3><ul>' + overzichtRegels(o).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
+  const keuzes = groepsKeuzes({ rijen, registry: reg, mijSlot: jij ? jij.slot : null }); // Samen met ... en Mijn eigen verhaal (#1708)
+  const knoppen = keuzes.length ? '<div class="cs-groepkeuze" role="group" aria-label="Samen spelen of je eigen verhaal">' + keuzes.map((k) => `<button type="button" class="ds-z-knop ds-z-knop--secundair" ${k.soort === 'samen' ? `data-samen="${k.slot}"` : 'data-eigen="1"'}>${esc(k.tekst)}</button>`).join('') + '</div>' : '';
+  return '<section class="cs-overzicht" aria-label="Wie speelt wat"><h3>Wie speelt wat</h3><ul>' + overzichtRegels(o).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' + knoppen + (opener ? '<small>' + esc(opener.naam) + ' opende de sessie.</small>' : '') + '</section>';
 }
 
 export function updateSpelersOverlay(world) {
@@ -265,10 +269,13 @@ export function updateSpelersOverlay(world) {
   overlay.style.display = '';
   if (viaKlik) { viaKlik = false; overlay.tabIndex = -1; try { overlay.focus({ preventScroll: true }); } catch (e) { /* geen focus */ } } // geopend met de muis: de focus gaat mee naar de lijst
   const ctx = { wachtkamer: gateOn() };
-  const key = ctx.wachtkamer + rijen.map((r) => `${r.slot}|${r.doet}|${r.verbinding}|${r.ms}|${r.afstandTekst}|${r.richting && r.richting.woord}|${r.naam}|${r.groep}|${r.passief}`).join(';');
+  const reg = world.verhaalGroepen || null;
+  const key = ctx.wachtkamer + (reg ? 'g' + reg.rev : '') + rijen.map((r) => `${r.slot}|${r.doet}|${r.verbinding}|${r.ms}|${r.afstandTekst}|${r.richting && r.richting.woord}|${r.naam}|${r.groep}|${r.passief}`).join(';');
   if (key === laatste) return;
   laatste = key;
-  overlay.innerHTML = `<h3>Spelers <small>${rijen.length}</small></h3><ul class="cs-lijst cs-tablijst">${rijen.map((r) => tabRijHtml(r, ctx)).join('')}</ul><div class="cs-voet">${keyTextHtml('{TAB}')} lijst · ${roepHint()}</div>`;
+  const wie = reg && rijen.length > 1 ? wieSpeeltWat({ rijen, registry: reg }) : null; // alleen als er meer dan één verhaal tegelijk loopt
+  const wieHtml = wie && wie.parallel ? `<ul class="cs-wie" aria-label="Wie speelt wat">${overzichtRegels(wie).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
+  overlay.innerHTML = `<h3>Spelers <small>${rijen.length}</small></h3><ul class="cs-lijst cs-tablijst">${rijen.map((r) => tabRijHtml(r, ctx)).join('')}</ul>${wieHtml}<div class="cs-voet">${keyTextHtml('{TAB}')} lijst · ${roepHint()}</div>`;
 }
 export const spelersOverlayZichtbaar = () => !!overlay && overlay.style.display !== 'none';
 
@@ -400,6 +407,13 @@ export function renderSpelersPanel(root, world, sluit = () => {}, opts = {}) {
       const geef = e.target.closest('[data-geef]');
       if (geef) { if (biedOver(world, +geef.getAttribute('data-geef')).ok) sluit(); return; } // #439: het spel overdragen; bij een reden blijft het menu staan (de melding staat al in beeld)
       if (e.target.closest('[data-vraag-over]')) { vraagOverdracht(world); return; } // #1566: een gast vraagt de host het spel over te dragen
+      const sm = e.target.closest('[data-samen]'); // Samen met ...: een uitnodiging aan een speler (J of N aan zijn kant)
+      if (sm) {
+        const r = (world.coopSpelers || []).find((x) => x.slot === +sm.getAttribute('data-samen'));
+        if (r && uitnodigen(world, r.slot) && world.addMessage) world.addMessage(KEUZE_TEKST.verstuurd(r.naam), 4);
+        root.dataset.klaar = ''; teken(); return;
+      }
+      if (e.target.closest('[data-eigen]')) { if (eigenVerhaal(world) && world.addMessage) world.addMessage(KEUZE_TEKST.eigenGekozen, 4); root.dataset.klaar = ''; teken(); return; } // Mijn eigen verhaal
       const n = e.target.closest('[data-naar]');
       if (n) {
         const r = (world.coopSpelers || []).find((x) => x.slot === +n.getAttribute('data-naar'));

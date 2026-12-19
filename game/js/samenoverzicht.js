@@ -65,3 +65,24 @@ function wieSpeeltWatVerhaal({ rijen, knooppunt, registry }) {
   eigen.sort(bijNaam);
   return { groepen: uit, eigen, spelers: (rijen || []).length, allemaalSamen: uit.length === 1 && !eigen.length, parallel: uit.length + eigen.length > 1 };
 }
+
+// De keuzes van deze speler (geen hostrecht, voor iedereen gelijk): "Samen met <naam>" bij elke speler die niet in zijn groep zit en nog verbonden is, en
+// "Mijn eigen verhaal" als hij met anderen in een groep zit. Zonder registry geen keuzes.
+export const KEUZE_TEKST = { samen: (naam) => `Samen met ${naam}`, eigen: 'Mijn eigen verhaal', verstuurd: (naam) => `Je vroeg ${naam} om samen te spelen.`, eigenGekozen: 'Je volgt nu je eigen verhaal.' };
+export function groepsKeuzes({ rijen = [], registry = null, mijSlot = null } = {}) {
+  if (!registry || mijSlot == null) return [];
+  const mijn = (registry.of && registry.of[mijSlot] != null) ? registry.groups[registry.of[mijSlot]] : null;
+  const uit = [];
+  for (const r of rijen) {
+    if (r.slot === mijSlot || r.verbinding === 'lost') continue;
+    if (mijn && mijn.members.includes(r.slot)) continue;
+    uit.push({ soort: 'samen', slot: r.slot, tekst: KEUZE_TEKST.samen(r.naam) });
+  }
+  if (mijn && mijn.members.length > 1) uit.push({ soort: 'eigen', slot: mijSlot, tekst: KEUZE_TEKST.eigen });
+  return uit;
+}
+// De uitnodiging die je kreeg, als kaart: titel, tekst, de twee knoppen (de toets J of N) en de resterende tijd. null zonder uitnodiging.
+export function uitnodigingKaart(v) {
+  if (!v) return null;
+  return { titel: 'Samen spelen?', tekst: `${v.naam || 'Een speler'} wil samen met je spelen.`, uitleg: 'Je gaat dan mee in dezelfde missies en filmpjes. Geen antwoord is nee.', knoppen: [{ toets: 'j', letter: 'J', label: 'Ja' }, { toets: 'n', letter: 'N', label: 'Nee' }], rest: Math.max(0, Number.isFinite(v.rest) ? v.rest : v.sec || 0), sec: v.sec || 20 };
+}
