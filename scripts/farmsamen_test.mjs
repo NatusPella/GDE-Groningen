@@ -24,17 +24,19 @@ async function kent(s) {
 }
 const lid = (w) => w.farmSamen.persoon.lid;
 const stand = (w) => FS.actieveStand(w);
-const afl = (w) => MS.afgeleid(stand(w));
+const afl = (w) => (stand(w) ? MS.afgeleid(stand(w)) : { leden: {}, kas: 0, percelen: [] });
 
 async function maatschapMet(s, namen = true) {
   const [h, g1, g2] = [s.host, ...s.gasten];
   assert.ok(FS.maakMaatschap(g1, 'Boerderij De Drie').ok, 'een gast richt op: geen hostrecht');
-  await until(() => [h, g2].every((w) => stand(w)), 6000, 'de maatschap is bij iedereen bekend');
+  assert.equal(stand(h), null, 'een maatschap is privé: wie niet is uitgenodigd ziet hem niet');
+  const erbij = [g1];
   for (const doel of [h, g2]) {
     assert.ok(FS.nodigUit(g1, lid(doel)).ok);
     await until(() => stand(doel) && stand(doel).bes && Object.keys(stand(doel).bes).length, 6000, 'uitnodiging aangekomen');
     assert.ok(FS.aanvaard(doel, stand(g1).id).ok);
-    await until(() => [h, g1, g2].every((w) => afl(w).leden[lid(doel)]), 6000, 'lid bij iedereen');
+    erbij.push(doel);
+    await until(() => erbij.every((w) => afl(w).leden[lid(doel)]), 6000, 'lid bij iedereen die erbij hoort');
   }
   return stand(g1).id;
 }

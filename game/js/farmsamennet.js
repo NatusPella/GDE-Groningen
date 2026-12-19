@@ -33,7 +33,7 @@ export function openFarmSamen(w, opts = bron ? bron(w) || {} : {}) {
   const persoon = opts.persoon || MS.nieuwPersoon();
   if (!MS.lidIdOk(persoon.lid)) persoon.lid = hex8();
   const f = { persoon, naam: String(opts.naam || w.coopSelfName || 'Boer').slice(0, 24), markeer: opts.markeer || (() => {}), oogstHaak: opts.oogstHaak || null,
-    lidVanSlot: {}, velden: {}, hartRev: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
+    lidVanSlot: {}, velden: {}, hartRev: {}, kent: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
   w.farmSamen = f;
   if (!w.coopBoek) w.coopBoek = maakBoekhouding();
   zendId(w);
@@ -62,12 +62,17 @@ function zendId(w) { const f = F(w); stuur(w, { a: 'id', l: f.persoon.lid, nm: f
 // Het hele geheugen van de maatschappen die ik ken, in kleine stukken, naar iedereen of één slot.
 function zendStanden(w, naarSlot = null) {
   const f = F(w);
+  const doel = naarSlot == null ? '' : f.lidVanSlot[naarSlot] || '';
   for (const s of Object.values(f.persoon.stand)) {
-    let rij = [], len = 0;
-    const leeg = () => { if (rij.length) stuur(w, { a: 'mo', m: s.id, ops: rij }, naarSlot); rij = []; len = 0; };
-    for (const op of MS.alleOps(s)) { const l = JSON.stringify(op).length + 1; if (len + l > CHUNK) leeg(); rij.push(op); len += l; }
-    leeg();
+    if (doel && !(s.leden[doel] || s.aanvaard[doel] || Object.values(s.bes).some((b) => b.args && b.args.lid === doel))) continue;   // alleen wie erbij hoort of is uitgenodigd ziet een maatschap
+    zendStand(w, s, naarSlot);
   }
+}
+function zendStand(w, s, naarSlot) {
+  let rij = [], len = 0;
+  const leeg = () => { if (rij.length) stuur(w, { a: 'mo', m: s.id, ops: rij }, naarSlot); rij = []; len = 0; };
+  for (const op of MS.alleOps(s)) { const l = JSON.stringify(op).length + 1; if (len + l > CHUNK) leeg(); rij.push(op); len += l; }
+  leeg();
 }
 function zendVelden(w, naarSlot = null) { for (const v of Object.values(F(w).velden)) stuur(w, veldStand(w, v), naarSlot); }
 const veldStand = (w, v) => ({ a: 'vf', key: v.key, y: v.cyc, f: VW.codeerFasen(v.fase), c: VW.codeerClaims(v, nu(w), (lid) => slotVanLid(w, lid)), z: Number.isFinite(v.zaaiUren) ? v.zaaiUren : undefined, r: v.rev });
@@ -149,7 +154,19 @@ function meldNieuweOps(w, s) {
 
 // ---- de maatschap: acties van de speler ----------------------------------------------------------------------------------------------------------------
 export const actieveStand = (w) => { const f = F(w); return f && f.persoon.actief ? f.persoon.stand[f.persoon.actief] || null : null; };
-function deel(w, s, op) { stuur(w, { a: 'mo', m: s.id, ops: [op] }); F(w).markeer(); return op; }
+// Een op gaat alleen naar wie bij de maatschap hoort of is uitgenodigd (de maatschap is privé), niet naar de rest van de sessie.
+function deel(w, s, op) {
+  const f = F(w), lids = new Set([...Object.keys(s.leden), ...Object.keys(s.aanvaard)]);
+  for (const b of Object.values(s.bes)) if (b.args && b.args.lid) lids.add(b.args.lid);
+  for (const l of lids) {
+    const sl = slotVanLid(w, l);
+    if (l === f.persoon.lid || sl < 0) continue;
+    if (f.kent[s.id + l]) stuur(w, { a: 'mo', m: s.id, ops: [op] }, sl);
+    else { f.kent[s.id + l] = true; zendStand(w, s, sl); }            // wie de maatschap nog niet kent (een nieuwe uitnodiging) krijgt hem helemaal
+  }
+  f.markeer();
+  return op;
+}
 
 export function maakMaatschap(w, naam) {
   const f = F(w);
