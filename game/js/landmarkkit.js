@@ -373,7 +373,9 @@ function churchFromRects(B, p, lod) {
   const ridge = eave + Math.min(hw, nl / 2) * slope;
   const body = ['saddle', 'spire', 'needle'].includes(p.tower) ? p.tower : (p.windows === 'slot' ? 'flat' : p.total && p.total > 30 ? 'spire' : 'saddle');
   const tw = tower ? Math.min(tower.x1 - tower.x0, tower.z1 - tower.z0) : 0;
-  const towerH = Math.max(p.total && tw ? shaftFor(body, p.total, tw) : p.towerH || 20, ridge + 4);
+  // the shaft is capped by what the plan allows: a village tower is at most about 7 times its own width at the crown (the earlier 1.35 x the church length gave 84 m towers on 5 m shafts)
+  const cap = tw ? tw * (body === 'spire' ? 4.2 : body === 'needle' ? 4.5 : body === 'saddle' ? 5.5 : 6) : 99;
+  const towerH = Math.max(Math.min(p.total && tw ? shaftFor(body, p.total, tw) : p.towerH || 20, cap), ridge + 4);
   p.top = ridge;
   p.leanBox = tower ? [tower.x0 - 0.6, tower.x1 + 0.01, tw / 2 + 0.6] : [0, 0, 0];
   if (p.wierde && lod !== LOD_SKY) wierde(B, p, lod);
