@@ -115,7 +115,7 @@ t('cinematics.js is de enige eigenaar van het startvangnet', () => {
   const c = lees('cinematics.js');
   assert.match(c, /cinematicHang\(\{ startedAt: active\._wStart, now, worldTime: w && w\.time, sceneT: active\.t \}\) === 'opening'/);
   // #771: de 'frozen'-regel geeft een bewuste pauzescène de ruimte (waitsForInput)
-  assert.match(c, /cinematicHang\(\{ startedAt: active\._wStart, now, worldTime: w && w\.time, sceneT: active\.t, waitsForInput: !!active\.pause \}\) === 'frozen'/);
+  assert.match(c, /cinematicHang\(\{ startedAt: active\._wStart, now, worldTime: w && w\.time, sceneT: active\.t, waitsForInput: !!active\.pause || poort\.wacht }\) === 'frozen'/);
   const m = lees('main.js');
   assert.doesNotMatch(m, /startWatch/, 'de tweede 30 s-tak in main.js is weg (#635)');
   assert.doesNotMatch(m, /skipCinematic/, 'main.js breekt geen scènes meer zelf af');

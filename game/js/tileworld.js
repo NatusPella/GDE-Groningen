@@ -28,7 +28,6 @@ import { trimTileGreenery, trimHedgeRow } from './tilegreenery.js';
 import { isProceduralEdgeRow } from './edgeclasses.js';
 import * as propfilter from './propfilter.js';
 import { TileStore, FrameQueue, HttpRangeSource, inflateRaw, makeWorkerDecoder, decodeCompressed } from './tilestore.js';
-import { perfOff } from './devflags.js';
 import { BACKGROUND_PRIORITY, BG_FOLLOW_MS, BG_GEO_M, BG_JUNCTION_FLUSH_MS, BG_PROMOTE_M, addPriority, backgroundHeld, whenReady, JUMP_BUDGET_MS, JUMP_RING_M } from './tilestream.js';
 import { thinPath } from './lodstable.js';
 import { TerrainField } from './terrainraster.js';
