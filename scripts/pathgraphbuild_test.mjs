@@ -65,6 +65,21 @@ let calls2 = 0, res2;
 do { res2 = runSteps(gen2, 20, fakeNow); calls2++; } while (!res2.done);
 ok(calls2 < calls && sameGraph(full, res2.value), 'een budget van 20 ms: minder porties, dezelfde graaf', { calls, calls2 });
 
+// onderdoor-hapering (19-12): met een klok (h.now) yieldt de bouw ook zodra een stap STEP_MS duurt, niet pas na 250 wegen of een hele
+// componentenstap; de graaf blijft dezelfde. De nepklok loopt 1 ms per vraag, dus elke klokvraag maakt de stap 'op'.
+{
+  let c = 0;
+  const timed = { ...hooks, now: () => (c += 1) };
+  const g4 = graphBuildSteps(roads, timed);
+  let yields = 0, r4;
+  do { r4 = g4.next(); yields++; } while (!r4.done);
+  let plain = 0;
+  const g5 = graphBuildSteps(roads, hooks);
+  while (!g5.next().done) plain++;
+  ok(yields > plain * 4, 'met een klok: veel meer kleine stappen', { yields, plain });
+  ok(sameGraph(full, r4.value), 'met een klok: dezelfde graaf');
+}
+
 // minstens een stap per aanroep, ook met een negatief budget
 const gen3 = graphBuildSteps(roads.slice(0, 10), hooks);
 const r3 = runSteps(gen3, -1);
