@@ -45,7 +45,7 @@ export const STATES = {
 export const STATE_IDS = Object.keys(STATES);            // volgorde = netwerk-id; alleen achteraan toevoegen
 // Bovenlijflagen (met een botmasker: borst, armen, nek en hoofd; benen en heup blijven van de basislaag).
 // De volgorde is het netwerk-id van de laag (zie encodeUpper): alleen achteraan toevoegen.
-export const UPPER = ['none', 'carry', 'phone', 'talk', 'gesture', 'wave', 'drink', 'eat', 'aim', 'bag'];
+export const UPPER = ['none', 'carry', 'phone', 'talk', 'gesture', 'wave', 'drink', 'eat', 'aim', 'bag', 'stok', 'rollator'];   // stok en rollator (#1460): achteraan toegevoegd, het id gaat over het net
 // Per bovenlijfactie (docs/ANIMATIE-LAGEN.md): prio (hoger wint), fadeIn en fadeOut in seconden, hands (welke handen: 'R', 'L' of 'RL'),
 // bases = de toestanden waarop de actie mag meedraaien (zonder bases: de toestanden met layers.upper). Een actie die op de nieuwe
 // toestand niet past (zwemmen, vallen, instappen) valt weg met haar eigen fadeOut. Eén actie tegelijk: de hoogste prio wint, bij gelijke
@@ -61,6 +61,8 @@ export const UPPER_ACTIONS = {
   eat: { prio: 3, fadeIn: 0.5, fadeOut: 0.5, hands: 'R', bases: ['idle', 'locomotion', 'start', 'stop', 'turn', 'sit'] },
   aim: { prio: 5, fadeIn: 0.12, fadeOut: 0.2, hands: 'RL', bases: MOVING },
   bag: { prio: 1, fadeIn: 0.4, fadeOut: 0.4, hands: 'R', bases: MOVING },
+  stok: { prio: 2, fadeIn: 0.5, fadeOut: 0.5, hands: 'R', bases: MOVING },
+  rollator: { prio: 4, fadeIn: 0.6, fadeOut: 0.6, hands: 'RL', bases: MOVING },
 };
 export const UPPER_MASK = ['Abdomen', 'Torso', 'Chest', 'Neck', 'Head', 'ShoulderL', 'UpperArmL', 'LowerArmL', 'WristL', 'ShoulderR', 'UpperArmR', 'LowerArmR', 'WristR'];
 

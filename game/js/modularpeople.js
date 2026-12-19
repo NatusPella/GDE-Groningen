@@ -1833,7 +1833,7 @@ function aimUpright(mesh, ud, w) {
   mesh.updateMatrixWorld(true);
 }
 // De functies van deze module die handprops.js nodig heeft (geen kringverwijzing: handprops.js importeert modularpeople.js niet)
-const HAND_API = { reachWorld: modularReachWorld, handOnRod: modularHandOnRod, handPoint: modularHandPoint, handAxes: modularHandAxes, palm: HAND_PALM, place: modularPlaceProp, turn: modularTurn, setGrip: setModularGrip };
+const HAND_API = { reachWorld: modularReachWorld, handOnRod: modularHandOnRod, handPoint: modularHandPoint, handAxes: modularHandAxes, palm: HAND_PALM, place: modularPlaceProp, turn: modularTurn, lean: modularLean, setGrip: setModularGrip };
 // Past één actie toe met gewicht w (0..1). De basispose staat er al; mesh.updateMatrixWorld is gedaan.
 function applyUpperAction(mesh, ud, rig, name, w) {
   const side = ud.qLeft ? 'L' : 'R', t = upperClock(ud), pole = [0, -1, 0.9];
@@ -1842,6 +1842,7 @@ function applyUpperAction(mesh, ud, rig, name, w) {
     case 'aim': { const c = rig.clips.UAL_Pistol_Idle_Loop; if (c) { overlayModularClip(mesh, 'UAL_Pistol_Idle_Loop', (t / c.dur) % 1, w); aimUpright(mesh, ud, w); } break; }
     case 'talk': case 'gesture': talkGestures(ud, rig, t, w); break;
     case 'carry': modularHoldPose(mesh, ud.qCarry || 'front', w, ud.qCarryAt); break;
+    case 'stok': case 'rollator': handUpperAction(HAND_API, mesh, ud, name, w, side, t); break;   // loophulpen (handprops.js)
     case 'bag': {
       if (handUpperAction(HAND_API, mesh, ud, name, w, side, t)) break;   // handprops.js
       modularReach(mesh, side, handAt(side, UP_BAGHAND, _ua), w, pole);

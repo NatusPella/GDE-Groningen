@@ -23,11 +23,11 @@ function geoData(item, st) {
 function frames(item, bodyIdx) {
   const spec = G.SPECS[item], act = spec.act, b = L.BODIES[bodyIdx], m = L.makeFigure(b, false);
   m.userData.qUpVariant = G.variantOf(act, item);
-  const per = act === 'phone' ? 8 : act === 'bag' ? 5 : G.periodOf(spec), nF = Math.round(per * FPS), nb = m.userData.qBones.length, stride = nb * 3 + 3 + 4 + 3 + 3 + 3;
+  const aid = act === 'stok' || act === 'rollator', per = act === 'phone' ? 8 : act === 'bag' ? 5 : aid ? 6 : G.periodOf(spec), nF = Math.round(per * FPS), nb = m.userData.qBones.length, stride = nb * 3 + 3 + 4 + 3 + 3 + 3;
   const out = new Int16Array(nF * stride), v = new THREE.Vector3(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pp = new THREE.Vector3();
   for (let f = 0; f < nF; f++) {
     const t = f / FPS + (act === 'phone' || act === 'bag' ? 0 : 0.0001);
-    L.poseAt(m, act, t);
+    L.poseAt(m, act, t, aid ? 1.0 : 0);
     const o = f * stride;
     m.userData.qBones.forEach((bn, i) => { bn.getWorldPosition(v); out[o + i * 3] = q(v.x, 1000); out[o + i * 3 + 1] = q(v.y, 1000); out[o + i * 3 + 2] = q(v.z, 1000); });
     const prop = m.userData.qProps['up-' + act]; prop.updateWorldMatrix(true, false);
@@ -53,7 +53,7 @@ export function build() {
     data.audit[r.item] = { flags: r.flags, grip: r.grip, axis: r.axis, lip: r.lip, headPen: r.headPen, torsoPen: r.torsoPen, wide: r.wide, n: r.n || 1 };
     data.items[r.item] = { act: spec.act, label: spec.label, G: spec.G, lip: spec.lip, h: spec.h, grip: spec.grip, tilt: spec.tilt, bodies: BODY_IDS.map((b) => frames(r.item, b)) };
     data.geos[r.item] = {};
-    const stages = ['bidon', 'herbruikfles', 'thermos'].includes(r.item) ? [3, 9] : spec.act === 'phone' || spec.act === 'bag' || r.item === 'fles' || r.item === 'blikje' ? [3] : [0, 1, 2, 3];
+    const stages = r.item === 'rollator' ? [3, 2, 9] : ['bidon', 'herbruikfles', 'thermos'].includes(r.item) ? [3, 9] : r.item === 'stok' ? [3] : spec.act === 'phone' || spec.act === 'bag' || r.item === 'fles' || r.item === 'blikje' ? [3] : [0, 1, 2, 3];
     for (const st of stages) data.geos[r.item][st] = geoData(r.item, st);
   }
   return html(data, audit);
@@ -118,7 +118,7 @@ function geo(item, st) {
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals();
   return (geoCache[k] = g);
 }
-const acts = [...new Set(Object.values(D.items).map((i) => i.act))], NL = { drink: 'drinken', eat: 'eten', phone: 'bellen', bag: 'tas dragen' };
+const acts = [...new Set(Object.values(D.items).map((i) => i.act))], NL = { drink: 'drinken', eat: 'eten', phone: 'bellen', bag: 'tas dragen', stok: 'wandelstok', rollator: 'rollator' };
 $('act').innerHTML = acts.map((a) => '<option value="' + a + '">' + NL[a] + '</option>').join('');
 $('body').innerHTML = D.bodies.map((b, i) => '<option value="' + i + '">' + b + '</option>').join('');
 let cur = null, fr = null, F = 0, playing = true, acc = 0, fb = {};

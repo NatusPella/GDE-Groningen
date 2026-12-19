@@ -12,7 +12,7 @@ const A = await import('../../game/js/animstate.js');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../../game/models/mensen/${r}.bin`, import.meta.url)));
 
 export { THREE, M, H, G, A };
-export const LIMITS = { grip: 1.5, axis: 8, lip: 2.0, reach: 1.5, headPen: 3.0, torsoPen: 1.5, sipMin: 1.2, sipMax: 2.5, biteMin: 1.0, biteMax: 2.0, chewMin: 2.0, chewMax: 4.0, tilt: 0.35 };
+export const LIMITS = { grip: 1.5, axis: 8, lip: 2.0, reach: 1.5, headPen: 3.0, torsoPen: 1.5, sipMin: 1.2, sipMax: 2.5, biteMin: 1.0, biteMax: 2.0, chewMin: 2.0, chewMax: 4.0, tilt: 0.35, stokGrip: 3.0, rollGrip: 2.0, tip: 3.5, leanMin: 10, leanMax: 25 };
 
 // De lichamen van de steekproef: bouw, geslacht, lengte, leeftijd (seed bepaalt kleren, lengte en bouw; scale vervangt de lengte of breedte)
 export const BODIES = [
@@ -34,10 +34,10 @@ export function makeFigure(b, left) {
 }
 
 // Zet de figuur op tijd t van een bovenlijfactie (zonder de menging: gewicht 1) en laat de animatie één stap rekenen
-export function poseAt(m, name, t) {
+export function poseAt(m, name, t, speed = 0) {
   const ud = m.userData, sm = ud.qSM, idx = A.UPPER.indexOf(name);
   sm.upper = idx; sm.upperPrev = 0; sm.upperW = 1; sm.upperLease = Infinity; sm.upperDur = 0.01; ud.qUpId = idx; ud.qUpT = Math.max(0, t - 1 / 60);
-  M.animateModular(m, 0, 1 / 60);
+  M.animateModular(m, speed, 1 / 60);
   m.updateMatrixWorld(true);
 }
 export function release(m) { M.modularUpperRelease(m); const sm = m.userData.qSM; sm.upper = 0; sm.upperPrev = 0; sm.upperW = 1; }
@@ -204,6 +204,7 @@ export function arcOf(item, b = BODIES[0], hand = 'R') {
 const mx = (rows, k, f = () => true) => { const v = rows.filter((r) => r[k] !== undefined && f(r)).map((r) => r[k]); return v.length ? Math.max(...v) : null; };
 const bboxH = (g) => { g.computeBoundingBox(); return g.boundingBox.max.y - g.boundingBox.min.y; };
 export function auditItem(item) {
+  if (G.SPECS[item].act === 'stok' || G.SPECS[item].act === 'rollator') return auditAid(item);
   const spec = G.SPECS[item], act = spec.act, rows = measureItem(item), samples = rows.filter((r) => !r.after), after = rows.filter((r) => r.after);
   const contact = (r) => r.ph === 1;
   const out = { anim: act, item, label: spec.label, samples: samples.length, flags: [] };
@@ -256,4 +257,29 @@ export function auditItem(item) {
   if (out.jawOk === false) f.push('mond opent niet');
   return out;
 }
-export const ALL_ITEMS = [...G.ITEMS.drink, ...G.ITEMS.eat, 'telefoon', 'tas'];
+export const ALL_ITEMS = [...G.ITEMS.drink, ...G.ITEMS.eat, 'telefoon', 'tas', 'stok', 'rollator'];
+
+// Loophulpen: de stok (hand op de greep, de punt op de grond, stilstaand en lopend) en de rollator (beide handen aan de handgrepen, romp voorover, wielen op de grond)
+export function auditAid(item) {
+  const spec = G.SPECS[item], act = spec.act, out = { anim: act, item, label: spec.label, flags: [], wide: { lip: null, axis: null }, samples: 0, after: true };
+  let grip = 0, tip = 0, lean = 99, leanMax = 0;
+  const bodies = BODIES.filter((b) => !b.nonUniform), pal = { handAxes: M.modularHandAxes, palm: M.HAND_PALM };
+  for (const b of bodies) for (const sp of [0, 1.0]) for (const t of [0.6, 1.3, 2.4]) {
+    const m = makeFigure(b, false); poseAt(m, act, t, sp); const ud = m.userData, prop = ud.qProps['up-' + act]; prop.updateWorldMatrix(true, false); out.samples++;
+    if (act === 'stok') {
+      grip = Math.max(grip, cm(H.palmWorld(pal, m, ud, 'R', new THREE.Vector3()).distanceTo(new THREE.Vector3(...spec.G).applyMatrix4(prop.matrixWorld))));
+      tip = Math.max(tip, Math.abs(cm(new THREE.Vector3(0, -0.535, 0).applyMatrix4(prop.matrixWorld).y)));
+    } else {
+      spec.handles.forEach((hd, i) => { grip = Math.max(grip, cm(H.palmWorld(pal, m, ud, i ? 'L' : 'R', new THREE.Vector3()).distanceTo(new THREE.Vector3(...hd).applyMatrix4(prop.matrixWorld)))); });
+      const ln = M.modularLean(m).trunk; lean = Math.min(lean, ln); leanMax = Math.max(leanMax, ln);
+      const g = H.itemGeometry(item, 3); g.computeBoundingBox(); tip = Math.max(tip, Math.abs(cm(g.boundingBox.min.y * m.scale.y)));   // de wielen staan op de grond
+    }
+  }
+  out.grip = grip; out.tipY = tip; if (act === 'rollator') { out.lean = Math.round(lean); out.leanMax = Math.round(leanMax); const fo = H.itemGeometry(item, 9); fo.computeBoundingBox(); out.foldedWidth = cm(fo.boundingBox.max.z - fo.boundingBox.min.z); const op = H.itemGeometry(item, 3); op.computeBoundingBox(); out.openWidth = cm(op.boundingBox.max.z - op.boundingBox.min.z); out.tris = op.attributes.position.count / 3; }
+  const f = out.flags;
+  if (act === 'stok' && grip > LIMITS.stokGrip) f.push(`greep ${grip} cm`);
+  if (act === 'rollator' && grip > LIMITS.rollGrip) f.push(`handgreep ${grip} cm`);
+  if (tip > LIMITS.tip) f.push(act === 'stok' ? `punt ${tip} cm naast de grond` : `wielen ${tip} cm naast de grond`);
+  if (act === 'rollator' && (lean < LIMITS.leanMin || leanMax > LIMITS.leanMax)) f.push(`romphoek ${lean} tot ${leanMax} graden`);
+  return out;
+}

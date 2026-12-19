@@ -19,8 +19,8 @@ for (const [k, s] of Object.entries(G.SPECS)) {
 }
 // 2. geometrie: gedeeld, binnen budget, eindig, rechts en links
 for (const it of L.ALL_ITEMS) for (const side of ['R', 'L']) for (const st of [0, 1, 2, 3, 9]) {
-  const g = H.itemGeometry(it, st, side), tris = g.attributes.position.count / 3;
-  ok(tris > 0 && tris <= G.PROP_TRI_BUDGET, `${it} ${side} stage ${st}: ${tris} driehoeken (budget ${G.PROP_TRI_BUDGET})`);
+  const g = H.itemGeometry(it, st, side), tris = g.attributes.position.count / 3, bud = G.SPECS[it].budget || G.PROP_TRI_BUDGET;
+  ok(tris > 0 && tris <= bud, `${it} ${side} stage ${st}: ${tris} driehoeken (budget ${bud})`);
   ok(g.userData.shared === true && g.attributes.color && !g.attributes.position.array.some((v) => !Number.isFinite(v)), `${it} ${side} stage ${st}: gedeeld, met kleur, eindig`);
   ok(H.itemGeometry(it, st, side) === g, `${it} ${side} stage ${st}: dezelfde geometrie bij elke vraag (geen allocatie)`);
 }
@@ -72,6 +72,7 @@ for (const it of [...G.ITEMS.drink, ...G.ITEMS.eat]) {
 const results = [];
 for (const it of L.ALL_ITEMS) {
   const r = L.auditItem(it); results.push(r);
+  if (r.anim === 'stok' || r.anim === 'rollator') { ok(r.flags.length === 0, `${it}: ${r.flags.join('; ') || 'ok'}`); continue; }
   ok(r.grip <= LIMITS.grip, `${it}: greep ${r.grip} cm <= ${LIMITS.grip}`);
   if (r.axis != null) ok(r.axis <= LIMITS.axis, `${it}: hand-as ${r.axis} graden <= ${LIMITS.axis}`);
   if (r.lip != null) ok(r.lip <= LIMITS.lip, `${it}: lippunt tot mond/oor ${r.lip} cm <= ${LIMITS.lip}`);
@@ -87,7 +88,8 @@ for (const it of L.ALL_ITEMS) {
   if (r.anim === 'phone') ok(r.restDrift <= 1, `telefoon: de hand staat stil (${r.restDrift} cm)`);
 }
 // de verschillende lichamen: de brede bouw wordt wel gemeten (geen NaN) maar niet gegrenst
-for (const r of results) ok(Object.values(r.wide).every((v) => v === null || Number.isFinite(v)), `${r.item}: brede bouw eindig`);
+{ const r = results.find((x) => x.item === 'rollator'); ok(r.tris >= 600 && r.tris <= 1200, `rollator: ${r.tris} driehoeken (600 tot 1200)`); ok(r.foldedWidth < r.openWidth * 0.5, `rollator: dichtgeklapt ${r.foldedWidth} cm tegen open ${r.openWidth} cm`); }
+for (const r of results) if (r.anim !== 'stok' && r.anim !== 'rollator') ok(Object.values(r.wide).every((v) => v === null || Number.isFinite(v)), `${r.item}: brede bouw eindig`);
 // dragen (bestaande houding, niet van deze module): hoe ver de handpalm van het doel van HOLD_AT blijft; het getal staat in de doc als afwijking
 const carryMiss = {};
 for (const mode of ['front', 'up', 'low']) { const c = L.measureCarry(mode, L.BODIES.filter((b) => !b.nonUniform)); const w = Math.max(...c.map((x) => x.reach)); carryMiss[mode] = w; ok(w <= 15, `dragen ${mode}: handen binnen 15 cm van het doel (${w} cm; de audit meldt het getal)`); }

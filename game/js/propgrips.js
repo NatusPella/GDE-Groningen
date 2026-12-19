@@ -42,6 +42,8 @@ export const SPECS = {
   haring: T('haring', { act: 'eat', label: 'haring', h: 0.2, r: 0.02, G: [0, -0.065, 0.012], lip: [0, 0.1, 0], grip: 'pincet', tilt: 2.2, rest: 3.0, n: 2, biteT: 1.6 }),
   pizzapunt: T('pizzapunt', { act: 'eat', label: 'pizzapunt', h: 0.2, r: 0.07, G: [0, -0.07, 0.006], lip: [0, 0.1, 0], grip: 'pincet', tilt: 1.0, rest: 0.4, n: 4, biteT: 1.3 }),
   telefoon: T('telefoon', { act: 'phone', label: 'telefoon', h: 0.145, r: 0.034, G: [0, 0, 0.0095], lip: [0, 0.055, -0.0095], grip: 'vuist', tilt: 0.12, rest: 0.0, n: 1 }),
+  stok: T('stok', { act: 'stok', label: 'wandelstok', h: 0.92, r: 0.01, G: [0.03, 0.385, 0], lip: null, grip: 'vuist', tilt: 0, rest: 0, n: 1, budget: 200 }),
+  rollator: T('rollator', { act: 'rollator', label: 'rollator', h: 0.9, r: 0.3, G: [-0.3, 0.96, 0.25], lip: null, grip: 'vuist', tilt: 0, rest: 0, n: 1, budget: 1200, two: true, handles: [[-0.31, 0.96, 0.27], [-0.31, 0.96, -0.27]] }),
   tas: T('tas', { act: 'bag', label: 'boodschappentas', h: 0.27, r: 0.11, G: [0, 0.15, 0], lip: null, grip: 'vuist', tilt: 0, rest: 0, n: 1 }),
 };
 // Grepen van voorwerpen die elders worden gebouwd (data voor de inventaris en de galerij; de plaatsing doen cutscenegrip.js en de
@@ -58,7 +60,7 @@ export const itemsOf = (act) => ITEMS[act] || null;
 // Het voorwerp van deze figuur: variant 1..n uit het net (animstate.js upperItem), anders uit het zaad (iedereen rekent hetzelfde).
 export function pickItem(act, seed, variant = 0) {
   const list = ITEMS[act];
-  if (!list) return act === 'phone' ? 'telefoon' : act === 'bag' ? 'tas' : null;
+  if (!list) return act === 'phone' ? 'telefoon' : act === 'bag' ? 'tas' : act === 'stok' ? 'stok' : act === 'rollator' ? 'rollator' : null;
   const i = variant > 0 && variant <= list.length ? variant - 1 : Math.floor((((Math.sin((seed | 0) * 12.9898 + (act === 'eat' ? 7 : 3) * 78.233) * 43758.5453) % 1 + 1) % 1) * list.length);
   return list[i];
 }
@@ -160,3 +162,5 @@ export function twoBoneIK(S, Tg, a, b, pole, E, W) {
 
 // ---- budgetten voor de voorwerpen (handprops.js bouwt ze; de test telt) --------------------------------------------------------------------
 export const PROP_TRI_BUDGET = 400;
+// Loophulpen (stok en rollator): waar het voorwerp staat ten opzichte van de mens (mens-assen, m) en hoeveel de romp voorover leunt (rad)
+export const AID = { stok: { lean: 0.05, swing: 0.16, len: 0.92 }, rollator: { at: [0.46, 0, 0], lean: 0.4 } };
