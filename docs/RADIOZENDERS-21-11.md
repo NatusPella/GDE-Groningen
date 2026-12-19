@@ -53,7 +53,7 @@ De radio bestaat ook buiten het voertuig (de wereldradio: de laatste keuze in de
 
 Regels:
 
-1. **Eigen keuze wint.** Kies je in een voertuig zelf een zender, dan onthoudt het spel dat per voertuigsoort (`radioVehicle` in `gde-settings`, niet in de save; een oud bestand zonder het veld wordt leeg, elke soort valt dan terug op de tabel). Een onthouden zender die niet (meer) te kiezen is, telt niet.
+1. **Eigen keuze wint.** Kies je in een voertuig zelf een zender, dan blijft die zender bij in- en uitstappen (#1518; de oude instelling `radioVehicle` per voertuigsoort had geen lezer meer en is op 19-12 verwijderd). Een onthouden zender die niet (meer) te kiezen is, telt niet.
 2. **Alleen wat er is.** De tabel kiest alleen uit de open zenders (genoeg nummers, `minPool`); een geheime zender alleen na het geheimpje `ufo`; een zender die er niet is nooit. Alles wat de speler ziet is dus een zender die hij ook in de lijst heeft.
 3. **Buiten blijft buiten.** Een zender die het voertuig koos wordt nooit als wereldkeuze bewaard; bij het uitstappen komt de laatste keuze in de wereld terug (is die niet meer open: G-Music). Stond de radio uit, dan blijft hij uit bij in- en uitstappen.
 4. **Politie en ambulance:** de bestaande regels blijven; er is geen aparte stilte of zender bij gebouwd. Wil de eigenaar daar stilte, dan is dat een eigen besluit (een regel `silent` in de tabel).

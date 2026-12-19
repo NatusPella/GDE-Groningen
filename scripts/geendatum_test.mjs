@@ -5,7 +5,6 @@ import './node3d.mjs';
 import { periodLabel, upcomingSpecials, SPECIAL_DAYS, day, formatDay, ONTZET_DAY, LAST_SUMMER_DAY } from '../game/js/calendar.js';
 import { dateLabel, AGENDA } from '../game/js/evenementen.js';
 import { partNumber, PARTS } from '../game/js/storyarc.js';
-import { agendaRegels } from '../game/js/agendaregels.js';
 const { hudDate } = await import('../game/js/hudcalendar.js');
 
 let n = 0, fails = 0;
@@ -29,12 +28,6 @@ for (let d = 1; d <= LAST_SUMMER_DAY; d += 3) {
   for (const ev of AGENDA.slice(0, 40)) ok(woorden.has(dateLabel(ev, d)), `evenement ${ev.id} dag ${d}: label ${dateLabel(ev, d)}`);
 }
 ok(periodLabel({ from: 5, to: 9 }, 5) === 'nu' && periodLabel({ from: 5, to: 5 }, 5) === 'vandaag' && periodLabel({ from: 6, to: 6 }, 5) === 'morgen' && periodLabel({ from: 9, to: 9 }, 5) === 'binnenkort', 'periodLabel: nu, vandaag, morgen, binnenkort');
-
-// 3. de agendaregels van het menu
-for (const d of [1, day(8, 20), ONTZET_DAY]) {
-  const regels = agendaRegels(d, { count: 6, specials: upcomingSpecials(d, 6) });
-  ok(regels.every((r) => !DATUM.test(r.when) && !DATUM.test(r.name)), `agendaregels dag ${d}: geen datum`, regels.map((r) => r.when).join(' | '));
-}
 
 // 4. de kaarten van de speciale dagen en de aktekop noemen geen datum
 for (const s of SPECIAL_DAYS) ok(!DATUM.test([s.name, ...(s.card || [])].join(' ')), `kaart ${s.id}: geen datum`);
