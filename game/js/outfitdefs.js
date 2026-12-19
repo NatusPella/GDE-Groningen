@@ -74,14 +74,23 @@ export const OUTFIT_POOLS = {
     hat: [['dienstpet', 70, ['marine']], [null, 30]],
     wrist: [[null, 40], ['horloge', 60, ['zwart']]],
   },
+  // Altijd zomer: korte mouwen, korte broek of jeans, pet of muts, zonnebril, sjaal of vlag. Twaalf vaste sets (gewicht, stukken): zo ziet niet elke supporter er hetzelfde uit
+  // en blijft de menigte groen-wit. Een set is één geheel (npcOutfit kiest een set uit het zaad), geen losse keuze per slot.
   supporter: {
-    top: [['supportershirt', 100, ['groenwit']]],
-    outer: [[null, 100]],
-    bottom: [['jeans', 40, ['nachtblauw', 'wit']], ['korte_broek', 40, ['marine']], ['bermuda', 20, ['creme']]],
-    shoes: [['gympen', 100, ['wit', 'ecru']]],
-    hat: [['supportersmuts', 45, ['groenwit']], [null, 55]],
-    neck: [['stadssjaal', 55, ['groenwit']], [null, 45]],
-    back: [['clubvlag', 18, ['groenwit']], [null, 82]],
+    sets: [
+      [26, ['supportershirt.groenwit', 'jeans.nachtblauw', 'supportersmuts.groenwit', 'stadssjaal.groenwit', 'gympen.wit']],
+      [12, ['supportershirt.groenwit', 'korte_broek.marine', 'pet.groen', 'zonnebril.zwart', 'gympen.wit']],
+      [8, ['supportershirt.groenwit', 'jeans.wit', 'stadssjaal.groenwit', 'clubvlag.groenwit', 'gympen.ecru']],
+      [8, ['supportershirt.groenwit', 'bermuda.creme', 'nekdoek.wit', 'gympen.wit']],
+      [8, ['clubshirt.groen', 'jeans.nachtblauw', 'stadssjaal.groenwit', 'gympen.wit']],
+      [6, ['clubshirt.wit', 'korte_broek.bos', 'pet.groen', 'gympen.wit']],
+      [8, ['tshirt.groen', 'jeans.wit', 'nekdoek.wit', 'zonnebril.zwart', 'gympen.ecru']],
+      [6, ['tshirt.wit', 'korte_broek.marine', 'supportersmuts.groenwit', 'gympen.wit']],
+      [4, ['polo.bos', 'jeans.antraciet', 'stadssjaal.groenwit', 'gympen.wit']],
+      [5, ['tshirt.groen', 'opwarmhesje.wit', 'jeans.nachtblauw', 'pet.wit', 'gympen.wit']],
+      [4, ['tshirt.wit', 'trainingsjack.groen', 'trainingsbroek.wit', 'pet.groen', 'gympen.wit']],
+      [5, ['hoodie.bos', 'jeans.nachtblauw', 'supportersmuts.groenwit', 'stadssjaal.groenwit', 'gympen.wit']],
+    ],
   },
   brandweer: {
     top: [['tshirt', 100, ['zwart', 'grijs']]],

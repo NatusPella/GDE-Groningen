@@ -550,7 +550,9 @@ export function npcOutfit(seed, role = 'voetganger', ctx = {}) {
   const r = rng(`${seed}|${role}|${ctx.area || ''}`);
   const mood = NPC_MOODS[pickWeighted(Object.entries(ROLE_MOODS[role] || ROLE_MOODS.standaard), rng(`${seed}|stemming|${role}`))];
   const worn = {};
-  for (const slot of SLOT_IDS) {
+  // een rol met vaste sets (supporter, outfitdefs.js): één set uit het zaad, hele stukken, geen losse keuze per slot
+  if (pool.sets) { const set = pickWeighted(pool.sets.map((e) => [e[1], e[0]]), r); for (const p of set) { const x = parsePiece(p); if (x) worn[x.item.slot] = p; } }
+  for (const slot of pool.sets ? [] : SLOT_IDS) {
     const list = pool[slot];
     if (!list) continue;
     let id = pickWeighted(list, r);
@@ -615,7 +617,7 @@ export function pedRole(seed, ctx = {}) {
     list.push([role, w]);
   }
   // wedstrijddag (#1151): rond het stadion lopen supporters in groen-wit; ctx.matchday is het aandeel 0 tot 1 van de menigte
-  if (ctx.matchday > 0) { const tot = list.reduce((a, e) => a + e[1], 0); list.push(['supporter', tot * 1.2 * Math.min(1, ctx.matchday)]); }
+  if (ctx.matchday > 0) { const tot = list.reduce((a, e) => a + e[1], 0); list.push(['supporter', tot * 1.0 * Math.min(1, ctx.matchday)]); }
   return pickWeighted(list, r);
 }
 

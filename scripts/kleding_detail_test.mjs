@@ -145,7 +145,7 @@ t('LOD: op afstand blijft het dominante kleurblok gelijk aan dichtbij (verschil 
 });
 
 t('rollen: NPC met een rol draagt de bijbehorende outfit (vaste kleuren), deterministisch; outfitVoorRol en wedstrijddag', () => {
-  for (const d of O.OUTFIT_DEFS.filter((x) => D.UNIFORM_ROLES.has(x.rol) && !['loonwerker', 'marktkoopman', 'wielrenner', 'festivalganger', 'student', 'horecamedewerker'].includes(x.rol))) {
+  for (const d of O.OUTFIT_DEFS.filter((x) => D.UNIFORM_ROLES.has(x.rol) && !['loonwerker', 'marktkoopman', 'wielrenner', 'festivalganger', 'student', 'horecamedewerker', 'supporter'].includes(x.rol))) {   // de supporter heeft twaalf sets: kleding_supporter_test.mjs
     for (let s = 1; s <= 30; s++) {
       const w = C.npcOutfit(s * 13, d.rol, {});
       assert.deepEqual(w, C.npcOutfit(s * 13, d.rol, {}), d.rol + ' deterministisch');
@@ -159,7 +159,7 @@ t('rollen: NPC met een rol draagt de bijbehorende outfit (vaste kleuren), determ
   const sups = R.supportersVoorWedstrijd(5, 12);
   assert.equal(sups.length, 12);
   assert.equal(new Set(sups.map((s) => JSON.stringify(s.worn))).size >= 6, true, 'variatie');
-  for (const s of sups) assert.ok(/^supportershirt\.groenwit$/.test(s.worn.top), 'groen-wit shirt');
+  for (const s of sups) assert.ok(/\.(groenwit|groen|wit|bos)$/.test(s.worn.top), 'groen of wit bovenstuk');
   let supp = 0;
   for (let i = 0; i < 400; i++) if (C.pedRole(i * 3.3, { area: 'centrum', hour: 14, matchday: 1 }) === 'supporter') supp++;
   let geen = 0;

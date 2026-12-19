@@ -165,6 +165,7 @@ import { fanLookFor, NEAR_HORECA_M } from './fansjaal.js';   // fans met de groe
 import { shadowSoftness } from './sunrules.js';
 import { wijkProfileAt } from './trafficfleet.js';
 import { pedRole, npcLook } from './clothing.js';
+import { wedstrijddagAandeel } from './outfitrol.js'; // supporters alleen rond een thuiswedstrijd, in groepjes bij het stadion (#1151)
 import { monumentAreaKey } from './heritagearea.js';
 import { applyTreeWind, stepTreeWind } from './treewind3d.js'; // wind in de bomen (13-12): kroon en stam wuiven in de vertexshader
 import { updateAtmosphere, updateCloudShadow, bindAtmosphere } from './atmosphere3d.js'; // hoogtenevel en zonnegloed in de mist (13-12); vóór het eerste programma geladen
@@ -2737,7 +2738,8 @@ function pedOutfitOpts(p, world) {
     let area = 'standaard';
     try { area = monumentAreaKey(p.x, p.y) || wijkProfileAt(world.map, p.x, p.y).key; } catch (e) { /* standaard */ }
     const hour = dayState(world).hour, rain = !!(world.weather && world.weather.intensity > 0.2);
-    p._role = pedRole(p._lookSeed, { area, hour, rain });
+    const day = world.calendar && Number.isFinite(world.calendar.day) ? world.calendar.day : 1;
+    p._role = pedRole(p._lookSeed, { area, hour, rain, matchday: wedstrijddagAandeel({ day, hour }, p.x, p.y) });
     p._outfitCtx = { area, rain, hot: !rain && hour >= 11 && hour < 18 && (!world.weather || (world.weather.overcast || 0) < 0.3) };
   }
   return { role: p._role, outfitCtx: p._outfitCtx };
