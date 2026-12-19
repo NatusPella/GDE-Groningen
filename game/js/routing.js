@@ -18,6 +18,7 @@ import { getHelipads } from './heliflight.js';
 import { roadNetReady, roadGraphBuilt, roadGraphVersion, snapRoad, roadCostsFor, roadPath, roadPathToNode, roadPathFromNode, nodeXY, gatewayCandidates } from './roadgraph.js';
 import { playerBusy } from './busy.js';
 import { walkPathHook } from './latehooks.js';
+import { simKernelOn, routingHeap } from './simkernelbridge.js';
 import { poiLayerPlace, poiLayerPlaces } from './facilities.js';
 import { mayBuildGraph } from './graphgate.js';
 import { createTtlCache } from './ttlcache.js';
@@ -401,7 +402,7 @@ function astar(fromSnap, toSnap, walkMode, nodesOut = null) {
   const gx = toSnap.x, gy = toSnap.y;
   // the alts lie within the tie distance of the snap itself, from both ends
   const h = (n) => Math.max(0, Math.hypot(G.x[n] - gx, G.y[n] - gy) - 2 * SNAP_TIE_M - 0.1);
-  const heap = new Heap();
+  const heap = simKernelOn() ? routingHeap() : new Heap(); // sim-kern (#1460): typed-array-heap zonder allocatie; ?perfoff=simkern = de oude
   const relax = (n, g, p) => {
     if (G.seen[n] === stamp && G.g[n] <= g) return;
     G.seen[n] = stamp;
