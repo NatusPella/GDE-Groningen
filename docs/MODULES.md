@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2249 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2250 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -576,7 +576,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | facilities.js | 407 | Real facilities (scripts/add_facilities.py -> game/facilities.json): hospitals, GP posts, doctors, ambulance posts, police, fire stations, pharmacies, fuel, ... |
 | fansjaal.js | 79 | Fans met een groen-witte sjaal (wens eigenaar 29-11): op een wedstrijddag van de stadsclub draagt een groot deel van de voetgangers de stadssjaal, rond de Eu... |
 | farcrowd3d.js | 70 | Verre menigte (eis coördinator 23-11, ADR 0050): voorbijgangers voorbij FAR_CROWD_FROM meter krijgen geen eigen gehuide mens meer, maar een plek in een Insta... |
-| farlod.js | 883 | Far LOD layer: plain extruded buildings and flat ground (green, paths, roads) merged per TILE x TILE metre tile, one draw call per tile and layer. |
+| farlod.js | 808 | Far LOD layer: plain extruded buildings and flat ground (green, paths, roads) merged per TILE x TILE metre tile, one draw call per tile and layer. |
 | farmcards.js | 119 | De veldkaarten van het boerderijpaneel (#985): wat nu, de lus (ploegen, zaaien, groeien, oogsten, afleveren), elk veld als kaart met status, voortgang en vol... |
 | farmcrops3d.js | 154 | De gewassen, voren en stoppels van je velden in de wereld (#985). |
 | farmdelivery.js | 74 | From the barn of your farm to your snack van (#1379 X1): the one path for farm goods between the two stores (the farm in gde-boerderij-v1, the van in bezit.x... |
@@ -701,7 +701,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | geldtekst.js | 4 | QoL (#985): één plek voor bedragen in tekst, zodat "€25.000" overal met duizendscheiding staat (nl-NL). |
 | geoframe.js | 9 | WGS84 -> game frame: RD New shifted to the old origin (rdnew.js). |
 | geojobs.js | 237 | Geometry jobs (geokernels.js) in a module worker, so streaming the city props and the Ommeland water never blocks a frame on building buffers. |
-| geokernels.js | 157 | Geometry jobs that run in the geometry worker (geoworker.js) or, as a fallback, on the main thread (geojobs.js): data in, typed arrays out. |
+| geokernels.js | 158 | Geometry jobs that run in the geometry worker (geoworker.js) or, as a fallback, on the main thread (geojobs.js): data in, typed arrays out. |
 | geomerge.js | 42 | Merges simple three.js geometries (position + normal; uv and color when every part has them) into one non-indexed BufferGeometry: one draw call for a prop ma... |
 | geoplain.js | 15 | Leaf module: wraps the plain arrays a geometry job returns (geokernels.js) in a BufferGeometry; roadsurface.js and quaywalls.js use it without importing the ... |
 | geoworker.js | 16 | The geometry worker (geojobs.js): runs a kernel per message and sends the typed arrays back as transferables. |
@@ -2216,6 +2216,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | woonpalet.js | 16 | Zomerse kleurpaletten voor een woning (#1424, afgestemd met golf1-p08 Startwoning, #1409). |
 | woonthuis.js | 46 | De hoofdwoning als thuis (#1409, golf 10, stap 4): de woning die een speler via het woningbord huurt of koopt en als "Hier wonen" kiest, wordt een thuis in h... |
 | woonwarenhuis.js | 11 | Het woonwarenhuis van Grunn: een verzonnen naam zonder klankgelijkenis met een echt merk (constitution 2, besluit V6 van de kwaliteitsronde 0.70, #1483). |
+| workers/farmesh.js | 198 | The pure side of the far LOD layer (farlod.js): from packed descriptors to vertex, colour and index buffers, no scene and no materials. |
 | workers/mainslices.js | 38 | The one frame slicer of the game (v0.77 B2): work that has to stay on the main thread is queued here as a function or a generator and runs in slices inside t... |
 | workers/pool.js | 224 | Generic worker pool (v0.77 B2, ADR 0075): task ids, priority, cancelling, backpressure, error handling and a fallback to the main thread when Worker is missi... |
 | workers/slicer.js | 100 | Frame slicer (v0.77 B2, ADR 0075): work that stays on the main thread is spread over frames in slices of a time budget, instead of one spike. |

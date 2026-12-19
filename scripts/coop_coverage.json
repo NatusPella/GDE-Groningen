@@ -1490,6 +1490,7 @@
     "slicer",
     "workerstats",
     "tileprep",
+    "farmesh",
     "mainslices",
     "pedestrians",
     "wildlife",
@@ -1513,7 +1514,8 @@
     "scripts/frameslicer_test.mjs",
     "scripts/tileprep_test.mjs",
     "scripts/tileprep_world_test.mjs",
-    "scripts/mainslices_test.mjs"
+    "scripts/mainslices_test.mjs",
+    "scripts/farmesh_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
