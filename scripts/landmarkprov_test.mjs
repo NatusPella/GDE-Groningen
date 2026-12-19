@@ -160,6 +160,7 @@ ok(tile('yes', 'Dorpshuis De Proef') && tile('yes', 'Dorpshuis De Proef').k === 
 ok(tile('industrial', 'Gemaal Proefzijl', 9, 6) && tile('industrial', 'Gemaal Proefzijl', 9, 6).k === 'gemaal', 'tegelrij met gemaal wordt gemaal');
 ok(tile('yes', 'Zwembad Proef', 40, 30) && tile('yes', 'Zwembad Proef', 40, 30).k === 'sporthal', 'tegelrij met zwembad wordt sporthal');
 ok(tile('yes', 'Zeehondenopvang', 20, 12) && tile('yes', 'Zeehondenopvang', 20, 12).k === 'opvang', 'tegelrij met zeehonden wordt opvang');
+ok(tile('yes', 'Nienoord', 30, 14) && tile('yes', 'Nienoord', 30, 14).k === 'castle', 'tegelrij Nienoord wordt een borg');
 ok(!tile('yes', 'Huis van Jansen'), 'een gewoon huis blijft een gewoon huis');
 console.log('census:', JSON.stringify(census));
 if (process.argv.includes('--tabel')) console.table(rows);

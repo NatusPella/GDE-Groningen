@@ -145,3 +145,7 @@ Achter het dekkende laadscherm tekent het spel hoogstens om de 250 ms een beeld;
 ## Huis van Beppe (S16)
 
 Het huis van Beppe ligt binnen de provincie Groningen (ongeveer 40 m van de grens), zodat het in de gestreamde wereld staat.
+
+## Landmarks in de provincie en gebouwdetail (v077-x)
+
+De OSM-kits (`landmarkkit.js`, drie niveaus, budgetten 16.000 / 4.000 / 900 driehoeken) krijgen hun detail in `game/js/landmarkprov.js`: vier kerktypen, vier molenontwerpen, borgen met eigen ontwerp, boerderijtypen, sluiswachtershuizen, bolwerkaankleding in Bourtange, en tegelregels voor dorpshuis, gemaal, ijsbaan of zwemhal en zeehondenopvang (een pand met een plek erin houdt zijn eigen gevel). Het gebouwdetail van woningen en winkels (`gebouwdetail.js`) is een pakket per tijdperk en type in een eigen LOD-mesh binnen 80 m, met een plafond per pand en `?perfoff=gebouwdetail`. Alles is procedureel en deterministisch: geen tegelbytes, geen toestand, elke speler bouwt hetzelfde. Ontwerp, tabellen en wat in Electron gemeten moet worden: [docs/LANDMARKS-PROVINCIE.md](../../docs/LANDMARKS-PROVINCIE.md); tests `landmarkprov_test.mjs` en `gebouwdetail_test.mjs`.

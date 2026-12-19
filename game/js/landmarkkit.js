@@ -878,6 +878,7 @@ export function kitItemFromBuilding(b, ring = null) {
   if (churchK) return churchItemFromBuilding(b, ring || b.pts, churchK);
   // a name that says what it is: a museum, a town hall, a farm mapped as a house or a shed
   const named = name && (/museum/i.test(name) ? 'museum' : /stadhuis|gemeentehuis/i.test(name) ? 'townhall'
+    : /^(borg |huize )?nienoord$/i.test(name) && PUB_NAMED.has(type) ? 'castle'
     : PUB_NAMED.has(type) && /dorpshuis|herberg|kroeg|dorpscaf|buurthuis/i.test(name) ? 'pub' : /zeehond/i.test(name) && PUB_NAMED.has(type) ? 'opvang'
     : /ijsbaan|zwembad|zwemhal|sporthal|sportcomplex/i.test(name) && PUB_NAMED.has(type) ? 'sporthal' : /gemaal/i.test(name) && (PUB_NAMED.has(type) || type === 'industrial') ? 'gemaal'
     : /boerderij|stolp|hoeve/i.test(name) && FARM_NAMED.has(type) ? 'farm' : /pakhuis/i.test(name) && PAKHUIS_NAMED.has(type) ? 'pakhuis' : null);
@@ -900,6 +901,7 @@ export function kitItemFromBuilding(b, ring = null) {
     else if ((type === 'civic' || type === 'public') && /stadhuis|gemeentehuis/i.test(name)) k = 'townhall';
   }
   if (k === 'pakhuis' && (area < 150 || area > 4000)) return null;
+  if (k === 'castle' && (area < 150 || area > 5000)) return null;
   if (k === 'pub' && (area < 60 || area > 900)) return null;
   if (k === 'gemaal' && (area < 20 || area > 400)) return null;
   if (k === 'sporthal' && (area < 500 || area > 9000)) return null;
