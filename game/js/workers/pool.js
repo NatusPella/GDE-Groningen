@@ -32,7 +32,9 @@ export class PoolError extends Error {
 // lazy: a lane's worker is made on its first task (else all `size` at once). fatal: the first death or kernel error ends the whole
 // pool (no restarts), every open and waiting task goes to the fallback and onFail(reason, { queued, open }) says so once.
 // onEmpty(reason): the last worker died and no new one could be made (once).
-export function createPool({ factory = null, fallback = null, onStat = null, onFail = null, onEmpty = null, lazy = false, fatal = false, protocol = 'rpc',
+// onFallback(task): a task leaves its worker for the main thread (death, time-out, failure); onStray(msg, reply): a worker answered a
+// task nobody waits for any more (reply(m) posts back to that worker: the tile decoder tells it to drop the parts it keeps).
+export function createPool({ factory = null, fallback = null, onStat = null, onFail = null, onEmpty = null, onFallback = null, onStray = null, lazy = false, fatal = false, protocol = 'rpc',
   now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (t) => clearTimeout(t), ...opts } = {}) {
   const cfg = { ...DEFAULTS };
   for (const k of Object.keys(DEFAULTS)) if (typeof opts[k] === 'number' && opts[k] > 0) cfg[k] = opts[k];
@@ -86,7 +88,10 @@ export function createPool({ factory = null, fallback = null, onStat = null, onF
 
   function onReply(rec, msg) {
     const task = open.get(msg.id);
-    if (!task) return; // cancelled or already redone on the main thread
+    if (!task || task.rec !== rec) { // cancelled or already redone on the main thread
+      if (onStray) { try { onStray(msg, (m, t) => { try { rec.w.postMessage(m, t || []); } catch (e) { stats.hookErrors++; } }); } catch (e) { stats.hookErrors++; } }
+      return;
+    }
     if (task.intercept) {
       // the caller reads the reply itself (more than one message per task, or its own reply shape); settle() decides when it is done
       const ctl = { settle: (ok, value) => { if (open.delete(task.id)) { rec.busy = Math.max(0, rec.busy - 1); deathsRun = 0; } record(task, msg.ms, 'worker'); settle(task, ok, ok ? value : (value instanceof Error ? value : new PoolError('KERNEL', String(value)))); pump(true); } };
@@ -138,6 +143,7 @@ export function createPool({ factory = null, fallback = null, onStat = null, onF
   function runLocal(task, reason) {
     if (task.done) return;
     if (task.timer) { clearTimer(task.timer); task.timer = null; }
+    if (onFallback) { try { onFallback(task); } catch (e) { stats.hookErrors++; } }
     if (!fallback) { settle(task, false, new PoolError('NO_WORKER', 'worker niet beschikbaar: ' + (reason || 'geen'))); return; }
     mainQueue.push(task);
     drainMain();
@@ -205,19 +211,20 @@ export function createPool({ factory = null, fallback = null, onStat = null, onF
         stats.timeouts++;
         kill(rec, 'timeout'); // runLocal for its tasks, including this one
       }, task.timeoutMs);
-      if (task.timer && typeof task.timer.unref === 'function') task.timer.unref();
     }
     try { rec.w.postMessage(protocol === 'flat' ? { id: task.id, ...task.data } : { id: task.id, kind: task.kind, data: task.data }, task.transfer || []); }
     catch (e) { kill(rec, 'postMessage: ' + (e && e.message)); }
   }
 
   // submit(kind, data, opts, cb): cb(err, result) is called synchronously when the answer arrives (geojobs delivers inside the frame loop);
-  // opts: { priority (lower first, 0), lane, transfer, signal, timeoutMs, immediate (ignores the frame allowance), intercept(msg, ctl), orig (what the fallback gets) }
+  // opts: { priority (lower first, 0), lane, transfer, signal, timeoutMs, immediate (ignores the frame allowance), intercept(msg, ctl), orig (what the fallback gets),
+  // prepare(id) (called with the id before the task can be posted) }
   // returns { id, cancel() }
-  function submit(kind, data, { priority = 0, lane, transfer = null, signal = null, timeoutMs = cfg.timeoutMs, immediate = false, intercept = null, orig } = {}, cb = () => {}) {
+  function submit(kind, data, { priority = 0, lane, transfer = null, signal = null, timeoutMs = cfg.timeoutMs, immediate = false, intercept = null, orig, prepare = null } = {}, cb = () => {}) {
     const task = { id: nextId++, seq: seq++, kind, data, orig, priority: Number.isFinite(priority) ? priority : 0, lane, transfer, signal, timeoutMs, immediate, intercept, cb, t0: now(), done: false, rec: null, timer: null };
     const handle = { id: task.id, cancel: () => cancel(task.id) };
     stats.submitted++;
+    if (prepare) prepare(task.id);
     if (stopped) { settle(task, false, new PoolError('STOPPED', 'pool gestopt')); return handle; }
     if (signal && signal.aborted) { settle(task, false, new PoolError('CANCELLED', 'geannuleerd')); return handle; }
     if (signal) { task.signal = signal; task.abort = () => cancel(task.id); signal.addEventListener('abort', task.abort, { once: true }); }
