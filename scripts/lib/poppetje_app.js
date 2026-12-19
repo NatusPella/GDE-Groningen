@@ -15,6 +15,8 @@ import * as F3 from 'gde/footballpose3d.js';
 import { REWARD_PIECES } from 'gde/collectrewards.js';
 import { OUTFIT_DEFS } from 'gde/outfitdetail.js';
 import * as ANIM from 'poppetje/anim.js';
+import * as CODE from 'poppetje/code.js';
+import * as BUILD from 'poppetje/build.js';
 import * as REG from 'gde/vehicleregister.js';
 import * as SHOP from 'gde/shopdata.js';
 import * as PV from 'gde/garagepics.js';
@@ -47,7 +49,7 @@ const store = (() => {
 })();
 
 // ---- toestand --------------------------------------------------------------------------------------------------------------------------------------
-const TONES = [0xf1cfae, 0xe8c09a, 0xe0b48a, 0xd9a47a, 0xcb946a, 0xb07c54, 0x8f5f3e, 0x6e4a32];
+const TONES = CODE.TONES;
 const S = {
   female: false, old: false, body: 'gemiddeld', height: 1, skin: TONES[3], seed: 5, mood: 'neutraal',
   hairStyle: 'short', hairColor: 'naturel',
@@ -89,34 +91,7 @@ const driver = ANIM.makeDriver(G);
 
 // ---- de mens bouwen (met de echte spelcode) --------------------------------------------------------------------------------------------------
 // Zoals M.buildModularFromAppearance, maar met de gekozen kleding precies zoals ze is (het spel vult bovenstuk, onderstuk en schoenen zelf aan).
-function appearance() {
-  const worn = { ...S.worn };
-  if (S.hairStyle) worn.hair = `${S.hairStyle}.${S.hairColor}`;
-  if (S.body !== 'gemiddeld') worn.body = S.body;
-  const extras = S.extras.number || S.extras.sponsor ? { number: S.extras.number || 0, numberStyle: 'rug', nameBar: false, sponsor: S.extras.sponsor ? { color: 0xe8e6e0, size: 'normaal' } : null } : null;
-  const ol = C.outfitToLook(worn, {}, extras);
-  const look = { ...ol.look };
-  if (S.old) look.age = 'old';
-  if (S.height !== 1) look.heightScale = S.height;
-  return { ...ol, skin: S.skin, seed: S.seed, variant: S.female ? 'female' : 'male', look };
-}
-function buildPerson() {
-  const a = appearance();
-  const lk = ML.lookFromAppearance(a, M.modularPartIds());
-  if (!lk) throw new Error('geen look');
-  if (S.exact) {
-    const vol = a.look.volume || [];
-    lk.wear = (lk.wear || []).filter((w) => w !== 'kledingvolume');
-    if (vol.length) { lk.wear.push('kledingvolume'); lk.wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: 1 }; } else delete lk.wearParams.kledingvolume;
-    lk.capVolume = vol.some((e) => e[0] === 'hoed');
-  }
-  lk.mood = S.mood;
-  const rig = RIGS[lk.rig], bt = lk.body && CH.BODY_TYPES[lk.body];
-  lk.scale = (rig.man.schaal || 1) * Math.max(0.92, Math.min(1.08, (a.look.heightScale || 1) * (bt ? bt.hs : 1))) * (lk.old ? 0.985 : 1);
-  const g = M.buildModularPerson(lk.seed, { look: lk });
-  if (bt) { g.scale.x *= Math.max(0.9, Math.min(1.15, bt.bs || 1)); g.scale.z = g.scale.x; }
-  return g;
-}
+function buildPerson() { return BUILD.buildPerson(G, S, RIGS); }
 let buildTimer = 0, building = false, tris = 0;
 function rebuild(now = false) {
   clearTimeout(buildTimer);
@@ -202,29 +177,19 @@ function evalVehicle(e) {
 }
 
 // ---- code (outfit-code van het spel) -----------------------------------------------------------------------------------------------------
-function wornAll() { const w = { ...S.worn }; if (S.hairStyle) w.hair = `${S.hairStyle}.${S.hairColor}`; if (S.body !== 'gemiddeld') w.body = S.body; return w; }
-function outfitCode() { return C.encodeOutfit(wornAll()); }
-function fullCode() { return `p1.${S.female ? 'v' : 'm'}${S.old ? 'o' : 'v'}.${TONES.indexOf(S.skin) >= 0 ? TONES.indexOf(S.skin) : S.skin.toString(36)}.${S.seed.toString(36)}.${MOODS_ID()}.${Math.round(S.height * 100)}.${outfitCode()}`; }
-const MOODS_ID = () => M.MOODS.indexOf(S.mood).toString(36);
+function outfitCode() { return CODE.outfitCode(G, S); }
+function fullCode() { return CODE.fullCode(G, S); }
 function loadCode(text) {
-  text = String(text || '').trim();
-  let worn = null;
-  if (text.startsWith('p1.')) {
-    const parts = text.split('.');
-    if (parts.length < 7) return 'Onbekende code';
-    S.female = parts[1][0] === 'v'; S.old = parts[1][1] === 'o';
-    const sk = parts[2]; S.skin = /^\d$/.test(sk) && TONES[+sk] ? TONES[+sk] : parseInt(sk, 36) || TONES[3];
-    S.seed = parseInt(parts[3], 36) || 5; S.mood = M.MOODS[parseInt(parts[4], 36)] || 'neutraal'; S.height = clamp((+parts[5] || 100) / 100, 0.92, 1.08);
-    worn = C.decodeOutfit(parts.slice(6).join('.'));
-  } else worn = C.decodeOutfit(text);
-  if (!worn) return 'Geen kleding in deze code';
-  setWorn(worn);
+  const r = CODE.decodeAny(G, text);
+  if (!r.ok) return r.error;
+  Object.assign(S, r.patch);
+  setWorn(r.worn);
   return '';
 }
 function setWorn(worn) {
   const w = { ...worn };
   if (w.hair) { const p = CH.parseHair(w.hair); if (p) { S.hairStyle = p.style; S.hairColor = p.color; } delete w.hair; }
-  S.body = w.body && CH.BODY_TYPES[w.body] ? w.body : 'gemiddeld'; delete w.body;
+  if ('body' in w) { S.body = w.body && CH.BODY_TYPES[w.body] ? w.body : 'gemiddeld'; delete w.body; }
   S.worn = w;
   renderAll(); rebuild();
 }

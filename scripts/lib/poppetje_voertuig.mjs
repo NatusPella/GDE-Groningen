@@ -91,6 +91,7 @@ export function makeVehicleDriver(G) {
   }
   // de duur van de keten (s): tot de laatste fase klaar is, met een korte stilstand erachter (zittend of weglopend)
   function duration(ctx) {
+    if (ctx.mode === 'zit') return 2.5;   // een lus: de duur is die van een trapronde of een rustige seconde
     const probe = { ...ctx };
     const r = start(probe);
     let n = 0;

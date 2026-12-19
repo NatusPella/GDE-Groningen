@@ -37,14 +37,12 @@ add({ id: 'springen', cat: 'Lopen', nl: 'Springen, vallen en landen', kind: 'sta
 add({ id: 'zwemmen-stil', cat: 'Lopen', nl: 'Watertrappelen', kind: 'state', params: () => ({ water: true }), speed: () => 0, setup: 'swim', dur: 3.3, bron: 'animstate.js swim, clip UAL_Swim_Idle_Loop' });
 add({ id: 'zwemmen', cat: 'Lopen', nl: 'Zwemmen (borstcrawl)', kind: 'state', params: () => ({ water: true }), speed: () => 1.2, setup: 'swim', dur: 2.7, bron: 'animstate.js swim, clip UAL_Swim_Fwd_Loop' });
 add({ id: 'jog-clip', cat: 'Lopen', nl: 'Joggen (clip van het pakket)', kind: 'clip', clip: 'UAL_Jog_Fwd_Loop', bron: 'rig-clip UAL_Jog_Fwd_Loop; gebruikt door footballpose.js (voetballers)' });
-add({ id: 'netjes-lopen', cat: 'Lopen', nl: 'Netjes lopen (formeel)', kind: 'clip', clip: 'UAL_Walk_Formal_Loop', bron: 'rig-clip UAL_Walk_Formal_Loop (zit in het pakket; geen toestand die hem kiest)' });
 
 // ---- Rust --------------------------------------------------------------------------------------------------------------------------------
 add({ id: 'zitten', cat: 'Rust', nl: 'Zitten (stoel, bank, kruk, stoeprand)', kind: 'state', params: () => ({ seated: true }), speed: () => 0, setup: 'sit', seat: 'stoel', dur: 3.3, bron: 'animstate.js sit, clip UAL_Sitting_Idle_Loop (modularpeople.js modularSeatContact voor de zithoogte)' });
 add({ id: 'zitten-praten', cat: 'Rust', nl: 'Zittend praten', kind: 'clip', clip: 'UAL_Sitting_Talking_Loop', seat: 'stoel', dur: 3, bron: 'rig-clip UAL_Sitting_Talking_Loop (animstate.js STATE_CLIPS.sit)' });
 add({ id: 'gaan-zitten', cat: 'Rust', nl: 'Gaan zitten', kind: 'clip', clip: 'UAL_Sitting_Enter', loop: false, seat: 'stoel', dur: 1.5, bron: 'animstate.js enter, clip UAL_Sitting_Enter' });
 add({ id: 'opstaan-stoel', cat: 'Rust', nl: 'Opstaan uit de stoel', kind: 'clip', clip: 'UAL_Sitting_Exit', loop: false, seat: 'stoel', dur: 1.3, bron: 'animstate.js exit, clip UAL_Sitting_Exit' });
-add({ id: 'praten-staand', cat: 'Rust', nl: 'Staand praten (clip)', kind: 'clip', clip: 'UAL_Idle_Talking_Loop', dur: 3, bron: 'rig-clip UAL_Idle_Talking_Loop' });
 add({ id: 'praten', cat: 'Rust', nl: 'Praten met gebaren', kind: 'state', params: () => ({ talk: true }), speed: () => 0, dur: 4, bron: 'modularpeople.js talkGestures (qParams.talk)' });
 add({ id: 'omvallen', cat: 'Rust', nl: 'Omvallen en blijven liggen', kind: 'state', loop: false, params: () => ({ knocked: true }), speed: () => 0, dur: 3, bron: 'animstate.js knockdown, clip UAL_Death01' });
 add({ id: 'opstaan', cat: 'Rust', nl: 'Opstaan na een val', kind: 'state', loop: false, start: 'getup', params: () => ({}), speed: () => 0, dur: 2, bron: 'animstate.js getup (clip UAL_Sitting_Exit)' });
@@ -81,8 +79,6 @@ add({ id: 'schieten', cat: 'Gevecht', nl: 'Schieten (terugslag)', kind: 'attack'
 add({ id: 'stoot-links', cat: 'Gevecht', nl: 'Stoot (jab)', kind: 'attack', attack: 'jab', weapon: null, speed: () => 0, loop: false, dur: 0.9, bron: 'modularpeople.js modularAttackPose jab, clip UAL_Punch_Jab' });
 add({ id: 'stoot-rechts', cat: 'Gevecht', nl: 'Stoot (cross)', kind: 'attack', attack: 'cross', weapon: null, speed: () => 0, loop: false, dur: 1, bron: 'modularpeople.js modularAttackPose cross, clip UAL_Punch_Cross' });
 add({ id: 'zwaaien-wapen', cat: 'Gevecht', nl: 'Slaan met een slagwapen', kind: 'attack', attack: 'swing', weapon: 'knuppel', speed: () => 0, loop: false, dur: 1, bron: 'models3d_people.js modularAttack (swing bat, clip UAL_Punch_Cross)' });
-add({ id: 'raak-borst', cat: 'Gevecht', nl: 'Geraakt op de borst', kind: 'clip', clip: 'UAL_Hit_Chest', loop: false, dur: 0.6, bron: 'rig-clip UAL_Hit_Chest' });
-add({ id: 'raak-hoofd', cat: 'Gevecht', nl: 'Geraakt op het hoofd', kind: 'clip', clip: 'UAL_Hit_Head', loop: false, dur: 0.6, bron: 'rig-clip UAL_Hit_Head' });
 add({ id: 'dood', cat: 'Gevecht', nl: 'Neergaan (zonder bloed)', kind: 'clip', clip: 'UAL_Death01', loop: false, dur: 2.6, bron: 'rig-clip UAL_Death01' });
 
 // ---- Emotes ------------------------------------------------------------------------------------------------------------------------------
@@ -105,7 +101,21 @@ add({ id: 'padel-slag', cat: 'Sport', nl: 'Padel: slag (de stootclip)', kind: 'a
 // ---- Rijden en zitten in voertuigen (met een voertuig: zie poppetje_voertuig.mjs) ------------------------------------------------------------------------
 add({ id: 'autorijden', cat: 'Rijden', nl: 'Autorijden (clip, zonder voertuig)', kind: 'clip', clip: 'UAL_Driving_Loop', dur: 2, bron: 'animstate.js drive, clip UAL_Driving_Loop' });
 
+// ---- clips die in het pakket zitten maar die het spel nergens gebruikt (geen toestand, laag of scène kiest ze): apart gehouden, zodat te zien is wat er nog te halen valt
+add({ id: 'pakket-netjes-lopen', cat: 'Overig', nl: 'Netjes lopen (clip in het pakket, nog niet in het spel)', kind: 'clip', clip: 'UAL_Walk_Formal_Loop', unused: true, bron: 'rig-clip UAL_Walk_Formal_Loop: geen enkele spelcode gebruikt hem' });
+add({ id: 'pakket-praten-staand', cat: 'Overig', nl: 'Staand praten (clip in het pakket, nog niet in het spel)', kind: 'clip', clip: 'UAL_Idle_Talking_Loop', dur: 3, unused: true, bron: 'rig-clip UAL_Idle_Talking_Loop: geen enkele spelcode gebruikt hem' });
+add({ id: 'pakket-raak-borst', cat: 'Overig', nl: 'Geraakt op de borst (clip in het pakket, nog niet in het spel)', kind: 'clip', clip: 'UAL_Hit_Chest', loop: false, dur: 0.6, unused: true, bron: 'rig-clip UAL_Hit_Chest: geen enkele spelcode gebruikt hem' });
+add({ id: 'pakket-raak-hoofd', cat: 'Overig', nl: 'Geraakt op het hoofd (clip in het pakket, nog niet in het spel)', kind: 'clip', clip: 'UAL_Hit_Head', loop: false, dur: 0.6, unused: true, bron: 'rig-clip UAL_Hit_Head: geen enkele spelcode gebruikt hem' });
+
 export const ANIMS = E;
+
+// Welke animatie van de pagina welke toestand van animstate.js dekt (de test vergelijkt dit met STATE_IDS: geen ontbrekende, geen verzonnen).
+export const STATE_DEKKING = {
+  idle: 'staan', locomotion: 'lopen', sprint: 'sprinten', start: 'starten', stop: 'starten', turn: 'omdraaien', jump: 'springen', fall: 'springen', land: 'springen', swim: 'zwemmen', climb: 'klimmen',
+  sit: 'zitten', drive: 'voertuig-zit', ride: 'voertuig-zit', enter: 'voertuig-in', exit: 'voertuig-uit', knockdown: 'omvallen', getup: 'opstaan', emote: 'emote-wave',
+  cutscene: null,   // de regie van een filmpje: geen eigen beweging, de acteur speelt de andere toestanden
+  crouch: 'hurken', interact: 'bedienen', pickup: 'oprapen', push: 'duwen',
+};
 
 // Wat het spel op de modulaire mens (nog) niet kent; de pagina toont dit eerlijk. Elke regel is gecontroleerd in de code (zie docs/KLEDING-POPPETJE.md).
 export const NIET_IN_HET_SPEL = [
@@ -137,6 +147,8 @@ export function makeDriver(G) {
     ud.qState = { t: 0, phase: 0, walk: 0, run: 0, gaze: 0 };
     ud.qParams = null; ud.qBlendFrom = null; ud.qLod = 0; ud.animOffset = 0; ud.gazeT = 0; ud.qIdle = entry.idleClip && ud.qRig.clips[entry.idleClip] ? entry.idleClip : 'Idle';
     ud.crouch = false; ud.qCarry = null; ud.qInSeat = false;
+    ud.qUpId = 0; ud.qUpT = 0; ud.qUpOn = false; ud.qSeatT = undefined; ud.qSeatP = undefined; ud.qPedal = 0; ud.qCarryAt = null; ud.qCarryGrip = false; ud.qParams = null;
+    M.setModularGrip(mesh, false);
     if (entry.setup) { const s = { crouch: 'crouch', push: 'push', climb: 'climb', swim: 'swim', sit: 'sit' }[entry.setup]; if (s) M.modularSetState(mesh, s); }
     if (ud.qProps) for (const k in ud.qProps) ud.qProps[k].visible = false;
     mesh.rotation.set(0, 0, 0);

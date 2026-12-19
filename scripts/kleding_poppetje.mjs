@@ -12,6 +12,9 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'docs', 'kleding-poppetje.html');
 const LIB = path.join(ROOT, 'scripts', 'lib');
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+// de eigen modules van de pagina importeren elkaar met een relatief pad (zodat de test ze in node kan laden); in de pagina heten ze poppetje/<naam>
+const APP_NAMES = { './poppetje_code.mjs': 'poppetje/code.js', './poppetje_anim.mjs': 'poppetje/anim.js', './poppetje_voertuig.mjs': 'poppetje/voertuig.js', './poppetje_build.mjs': 'poppetje/build.js' };
+const appSource = (file) => { let s = read(file); for (const [a, b] of Object.entries(APP_NAMES)) s = s.split("'" + a + "'").join("'" + b + "'"); return s; };
 const jsonScript = (id, data) => `<script type="application/json" id="${id}">${JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
 
 // de ingangen: de modulaire mens met de kleding, de catalogus, de beloningen en (lazy geladen, later) de voertuigen
@@ -58,7 +61,7 @@ export function poppetjeHtml() {
   for (const r of ['man', 'vrouw']) {
     rigs[r] = { json: JSON.parse(read(path.join(ROOT, 'game', 'models', 'mensen', `${r}.json`))), bin: fs.readFileSync(path.join(ROOT, 'game', 'models', 'mensen', `${r}.bin`)).toString('base64') };
   }
-  const app = { 'app.js': read(path.join(LIB, 'poppetje_app.js')), 'anim.js': read(path.join(LIB, 'poppetje_anim.mjs')), 'voertuig.js': read(path.join(LIB, 'poppetje_voertuig.mjs')) };
+  const app = { 'app.js': appSource(path.join(LIB, 'poppetje_app.js')), 'anim.js': appSource(path.join(LIB, 'poppetje_anim.mjs')), 'voertuig.js': appSource(path.join(LIB, 'poppetje_voertuig.mjs')), 'code.js': appSource(path.join(LIB, 'poppetje_code.mjs')), 'build.js': appSource(path.join(LIB, 'poppetje_build.mjs')) };
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Poppetjesmaker: kleding en animaties</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${CSS}</style></head><body>
