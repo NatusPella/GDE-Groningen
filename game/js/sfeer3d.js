@@ -16,7 +16,7 @@ import { hoofdspeler } from './players.js';
 import { perfOff } from './devflags.js';
 import { devWarn } from './devwarn.js';
 import { WATER_Y } from './util.js';
-import { updateConcertRigs } from './concertlicht3d.js';
+import { updateConcertRigs, concertWarmers } from './concertlicht3d.js';
 import { horecazakenLijst } from './horecazaken.js';
 import {
   ZONES, BOUW_M, SFEER_BUDGET, TORENS, RONDVAART, BOLLETJE_KLEUREN, DUIF, nachtGewichten, duifStap, routePositie, maakRnd, zaad,
@@ -79,7 +79,29 @@ export function initSfeer(targetScene) {
     root.add(m);
     return m;
   });
+  zetWarmers();
   if (typeof window !== 'undefined') window.__sfeerCensus = sfeerCensus;
+}
+
+// Stand-ins: een piepklein, ver buiten beeld hangend object per materiaal en meshsoort van de laag. De prewarm-scan (scene3d/prewarm3d.js) loopt de
+// scene af en compileert hun programma's in het laadscherm, zodat de eerste zone geen shaderlink midden in een beeld geeft.
+let warmN = 0;
+function tiny(metKleur) {
+  const g = new THREE.OctahedronGeometry(0.01, 0);
+  if (metKleur) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+  return g;
+}
+function zetWarmers() {
+  const lijst = [];
+  const inst = (mat, kleur, kleurAttr) => { const m = new THREE.InstancedMesh(tiny(kleurAttr), mat, 1); if (kleur) m.setColorAt(0, new THREE.Color(1, 1, 1)); lijst.push(m); };
+  lijst.push(new THREE.Mesh(tiny(true), mats.vc), new THREE.Mesh(tiny(true), mats.vcTweezijdig), new THREE.Mesh(tiny(false), mats.snoer));
+  inst(mats.vc, true, true); inst(mats.bol, true, false); inst(mats.gloed, false, false);
+  for (const k of ['neon', 'uplight', 'kielzog']) lijst.push(new THREE.Mesh(tiny(false), mats[k]));
+  lijst.push(new THREE.Mesh(tiny(true), mats.halo));
+  inst(mats.duif, true, false);
+  lijst.push(...concertWarmers(tiny));
+  for (const m of lijst) { m.position.set(0, -4000, 0); m.name = 'sfeer-warm'; m.castShadow = false; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+  warmN = lijst.length;
 }
 
 // --- bouwen per onderdeel ----------------------------------------------------------------------------------------------------------------
@@ -377,6 +399,7 @@ export function sfeerCensus() {
   };
   for (const z of zones.values()) tel(z.zone.id, z.meshes, z.items);
   if (duivenMeshes) { out.totaal.meshes += duivenMeshes.length; out.totaal.knopen += duivenMeshes.length; }
+  out.warmers = warmN;
   out.totaal.meshes += 2 * rondvaarten.size; out.totaal.knopen += 3 * rondvaarten.size;
   return out;
 }

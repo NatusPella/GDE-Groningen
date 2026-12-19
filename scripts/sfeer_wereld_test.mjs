@@ -147,6 +147,7 @@ for (const [id, c] of Object.entries(cen.zones)) {
 }
 ok(cen.totaal.meshes + 5 <= D.SFEER_BUDGET.drawCallsTotaal, 'alle zones samen (met de duiven en de rondvaartboot): draw calls binnen budget', String(cen.totaal.meshes + 5));
 ok(cen.zones.binnenstad && cen.zones.binnenstad.items.festoen.bolletjes <= D.SFEER_BUDGET.bolletjes, 'bolletjes binnen budget');
+ok(SF.sfeerCensus().warmers >= 12 && scene.getObjectByName('sfeer').children.filter((o) => o.name === 'sfeer-warm').length === SF.sfeerCensus().warmers, 'elk materiaal en elke meshsoort heeft een stand-in voor de prewarm-scan');
 ok(cen.duiven > 0 && cen.duiven <= D.SFEER_BUDGET.duiven, 'duiven binnen budget', String(cen.duiven));
 ok(cen.rondvaart >= 2, 'twee rondvaartboten varen (Noorderhaven en Turfsingel)', String(cen.rondvaart));
 // opnieuw bouwen bij de duiven

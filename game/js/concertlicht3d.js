@@ -101,3 +101,11 @@ export function updateConcertRigs(t, night = 1, uit = false) {
 }
 
 export const concertRigAantal = () => rigs.size;
+
+// Stand-ins om de programma's van de rig vooraf te laten compileren (scene3d/prewarm3d.js scant de scene): zelfde materiaal en laag, ver buiten beeld.
+export function concertWarmers(tiny) {
+  materialen();
+  const k = new THREE.InstancedMesh(tiny(true), kegelMat, 1), sp = new THREE.InstancedMesh(tiny(true), spotMat, 1), w = new THREE.Mesh(tiny(false), waasMat);
+  k.setColorAt(0, new THREE.Color(1, 1, 1)); sp.setColorAt(0, new THREE.Color(1, 1, 1));
+  return [k, sp, w];
+}
