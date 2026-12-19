@@ -161,12 +161,12 @@ export function interiorKlasse(v) {
 
 // Stuur, stoelkleur en extra onderdelen per klasse, in dezelfde voertuigcoördinaten als interiorLayout.
 // extras: { b: [breedte langs x, hoogte, breedte dwars z], at: [x, y, z], color }. Alles anoniem, geen merken.
-export function klasseStijl(klasse, L, seat) {
+export function klasseStijl(klasse, L, seat, bekleding = null) {
   const sx = seat.x, sy = seat.y, sz = seat.z;
   const side = sz < 0 ? 1 : -1;
   const passZ = sz + side * Math.min(L.hw * 0.68, 0.8);
   const dtop = L.dash.y + L.dash.h; // bovenkant dashboard: hierop staan de losse onderdelen
-  const base = { wheel: {}, seatColor: null, rearColor: null, seatTilt: 0.2, rear: undefined, extras: [] };
+  const base = { wheel: {}, seatColor: bekleding, rearColor: bekleding, seatTilt: 0.2, rear: undefined, extras: [] };
   switch (klasse) {
     case 'sport':
       return { ...base, wheel: { r: 0.15, tilt: 0.6 }, seatColor: 0x5a2a2a, seatTilt: 0.5, rear: null, extras: [

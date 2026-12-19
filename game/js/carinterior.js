@@ -1,3 +1,4 @@
+import { bekledingVoor, bekledingKleur, wilBekleding } from './voertuigbekleding.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, markShared, composeMatrix } from './pixelart3d.js';
 import { vehicleSeat } from './seating3d.js';
@@ -38,10 +39,10 @@ function interiorMaterial() {
 // the same kind, so getting into another car of the same model builds nothing.
 const geoCache = new Map();
 
-function cacheKey(seat, len, wid, defs, klasse, romp, naam) {
+function cacheKey(seat, len, wid, defs, klasse, romp, naam, bk = null) {
   const rompKey = romp ? [romp.belt, romp.roof, romp.xA, romp.xB].map((n) => n.toFixed(2)).join(',') : '';
   const doorKey = (defs || []).map((d) => `${d.id}:${d.side}:${d.x.toFixed(3)}:${(d.y0 || 0).toFixed(3)}:${(d.w || 0).toFixed(3)}:${(d.h || 0).toFixed(3)}`).join(';');
-  return [klasse, naam || '', len, wid, seat.x.toFixed(2), seat.y.toFixed(2), seat.z.toFixed(2), rompKey, doorKey].join('|');
+  return [klasse, naam || '', len, wid, seat.x.toFixed(2), seat.y.toFixed(2), seat.z.toFixed(2), rompKey, doorKey, bk == null ? '' : 'b' + bk].join('|');
 }
 
 // De layout en de binnenhuid voor dit voertuig. Voor de cockpitklassen (#847) geeft
@@ -86,10 +87,10 @@ function seatBoxes(B, L, seat, K) {
 
 // All parts that never move: dashboard, instrument pod, steering column, seats, option
 // parts of the class, console, rear bench, mirror, roof lining and A-pillars.
-function buildStaticGeometry(seat, len, wid, klasse, romp, naam = '') {
+function buildStaticGeometry(seat, len, wid, klasse, romp, naam = '', bk = null) {
   const cockpit = isCockpitKlasse(klasse);
   const L = interiorLayout(seat, len, wid, cockpit ? null : romp, klasse, naam);
-  const K = klasseStijl(klasse, L, seat);
+  const K = klasseStijl(klasse, L, seat, bk);
   if (K.rear !== undefined) L.rear = K.rear;
   const w = wheelPoseFor(seat, len, wid, klasse, romp, naam, L, K);
   const B = new GeoBuilder(1);
@@ -183,11 +184,12 @@ function geometriesFor(v) {
   const { klasse, romp, naam, L, S } = layoutVan(v, seat);
   const K = klasseStijl(klasse, L, seat);
   const defs = doorsFor(v);
-  const key = cacheKey(seat, len, wid, defs, klasse, romp, naam);
+  const bk = wilBekleding(klasse) ? bekledingKleur(bekledingVoor(v.id).stijl) : null; // #1460: dezelfde bekleding als de cabine van buiten (cabin3d.js)
+  const key = cacheKey(seat, len, wid, defs, klasse, romp, naam, bk);
   let geos = geoCache.get(key);
   if (geos) return geos;
   geos = {
-    statisch: buildStaticGeometry(seat, len, wid, klasse, romp, naam),
+    statisch: buildStaticGeometry(seat, len, wid, klasse, romp, naam, bk),
     wheel: buildWheelGeometry(seat, len, wid, klasse, romp, naam),
     trims: doorTrims(defs, len, wid, S.hw).map((t) => ({ id: t.id, geometry: buildTrimGeometry(t) })),
     wheelPose: wheelPoseFor(seat, len, wid, klasse, romp, naam, L, K),
