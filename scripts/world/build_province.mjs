@@ -38,6 +38,8 @@ import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
 import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
+import { buildLevelCrossings } from './stad_spoor.mjs';
+import { levelCrossingKind } from '../../game/js/roadrules.js';
 import { writeBezitIndex, PARCEL_FILE, BUILDING_FILE, SHAPE_FILE } from './bezit_index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -475,6 +477,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const blobs = new Map();
   const empty = [], noPack = [];
   const railRows = [];
+  const lcNodes = [], lcSeen = new Set();
   const farAcc = { turbines: new Map(), towers: new Map() };
   const roadNet = [], roadSeen = new Set();
   const coast = new Map();
@@ -570,6 +573,8 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     for (const f of files) { stats.sourceMB += fs.statSync(f).size / 1e6; for (const el of gunzipJson(f).elements) els.push(el); }
     for (const el of els) if (el.tags && el.tags.natural === 'coastline' && el.g && !coast.has(el.id)) coast.set(el.id, el);
     collectFarNodes(els, farAcc);
+    // the level crossings (#1712): the nodes of every pack, matched to the track and the roads once all packs are read
+    for (const el of els) if (el.type === 'node' && el.tags && el.tags.railway === 'level_crossing' && el.lat !== undefined && !lcSeen.has(el.id)) { lcSeen.add(el.id); const p = wgsToWorld(el.lat, el.lon); p.kind = levelCrossingKind(el.tags); lcNodes.push(p); }
     const pf = packFeats(pk, els, want);
     let feats = pf.feats;
     const packLocks = pf.packLocks;
@@ -712,7 +717,12 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   // the city's routes run on over the province's track, and the track outside the city's data (cityroutes.mjs)
   const stationList = [...stations.entries()].map(([key, s]) => ({ key, ...s })).sort((a, b) => (a.key < b.key ? -1 : 1));
   const far = finishFarProps(farAcc);
-  const rail = { ...bakeCityRoutes({ stations: stationList, routes }, { province: true, root }), rails: railLines(railRows, cityCover ? cityCover.inside : () => false, cityCover ? cityCover.rails : []), ...far };
+  // the province's level crossings (#1712): outside the city's cover (the city has its own, meta.levelCrossings); the game
+  // adds them to the map's with the land file (corridorrail.js applyCityRoutes), so railway.js gives them booms and bells
+  const levelCrossings = buildLevelCrossings(lcNodes, railRows, roadNet, (x, y) => inSet(x, y) && !(cityCover && cityCover.inside(x, y)));
+  for (const c of levelCrossings) c.prov = 1; // (railway3d.js sets its height from the ground when it streams in)
+  stats.levelCrossings = levelCrossings.length;
+  const rail = { levelCrossings, ...bakeCityRoutes({ stations: stationList, routes }, { province: true, root }), rails: railLines(railRows, cityCover ? cityCover.inside : () => false, cityCover ? cityCover.rails : []), ...far };
   const global = {
     builder: PROVINCE_BUILDER, source: prov.source, places,
     // the tiles carry the real ditches (worldbuilder.js fromOsm waterway=ditch|drain|stream): the game turns its painted ones off (countryfield.js)

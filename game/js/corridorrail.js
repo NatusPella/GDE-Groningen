@@ -191,4 +191,9 @@ export function applyCityRoutes(map, data) {
   const stations = data.stations || [];
   map.countryStations = stations.filter((s) => (data.routes || []).some((r) => r.stops.some((q) => q.name === s.name && !q.offmap)));
   map.countryRails = (data.rails || []).map(pairs);
+  // the province's level crossings (build_province.mjs, #1712) join the city's: railway.js initRailway reads them all;
+  // one the city already has (within 30 m) stays the city's
+  const own = map.levelCrossings || [];
+  const add = (data.levelCrossings || []).filter((c) => !own.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 30));
+  if (add.length) map.levelCrossings = own.concat(add);
 }

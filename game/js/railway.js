@@ -477,7 +477,7 @@ export function initRailway(world) {
   bounds = map.meta.bounds;
   routes = (map.railRoutes || []).map(buildRoute);
   crossings = (map.levelCrossings || []).map((c) => ({
-    x: c.x, y: c.y, railAngle: c.railAngle,
+    x: c.x, y: c.y, railAngle: c.railAngle, prov: c.prov || 0,
     roads: c.roads.map((r) => {
       const ux = Math.cos(r.angle), uy = Math.sin(r.angle);
       const mid = (r.t0 + r.t1) / 2;

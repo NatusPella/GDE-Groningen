@@ -70,6 +70,12 @@ function readIndex(file) {
       for (const s of G.decodeBlob(new Uint8Array(zlib.inflateRawSync(buf))).sections) if (s.json) meta = { ...meta, ...s.json };
     }
   }
+  // the province's level crossings live in its land file (build_province.mjs, #1712), not in a global pack
+  const landFile = index.global && index.global.landFile;
+  if (landFile && fs.existsSync(path.join(WORLD, landFile))) {
+    const land = JSON.parse(fs.readFileSync(path.join(WORLD, landFile), 'utf8'));
+    if (land.levelCrossings) meta = { ...meta, levelCrossings: (meta.levelCrossings || []).concat(land.levelCrossings) };
+  }
   for (const fd of fds.values()) fs.closeSync(fd);
   return { roads: [...roads.values()], rails: [...rails.values()], furniture, buildings, meta };
 }
