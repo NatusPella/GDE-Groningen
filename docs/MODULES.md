@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2351 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2352 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -12,7 +12,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | achievements.js | 1048 | Prestaties: declarative list, lifetime stats and the unlock toast. |
 | achievementsmilestones.js | 50 | Mijlpalen per categorie van de prestaties (S12, #1482): de helft en alles van een categorie geven een kledingstuk, voor Tammo en Anita allebei. |
 | achievementsui.js | 410 | Pause-menu view for achievements.js: the Prestaties section. |
-| achievementtracker.js | 545 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
+| achievementtracker.js | 552 | Polling detectors for achievements.js: reads world state every frame, so the other systems only need hooks for things that leave no trace (shops, horeca, pig... |
 | achievementunlock.js | 146 | De prestatie als moment (wens van de eigenaar 21-11): een stempel die inslaat, een icoon dat ploft, titel en beschrijving die gestaffeld komen, een balkje "x... |
 | actionradial.js | 140 | Het acties-wiel van de controller (22-11): de stand en de keuzelogica, puur en zonder DOM (scripts/controller_ingame_test.mjs). |
 | actionradialui.js | 221 | Het acties-wiel op het scherm (22-11): tekent de stand van actionradial.js. |
@@ -974,9 +974,10 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/heroprovincie_kit.js | 181 | Hero-landmarks provincie: helpers for the industrial families (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_layer3d.js | 81 | Hero-landmarks provincie, the scene side (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_looks.js | 18 | Hero-landmarks provincie: wat het echte gebouw eruit ziet, als gegevens (docs/LANDMARKS-HERO-PROVINCIE.md, "Mapillary"). |
+| landmarks/heroprovincie_punten.js | 13 | Hero-landmarks provincie: de ontdekpunten (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_registry.js | 45 | Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). |
 | landmarks/heroprovincie_rond.js | 231 | Hero-landmarks provincie: the round families (docs/LANDMARKS-HERO-PROVINCIE.md): storage tank, silo, chimney stack, water tower. |
-| landmarks/heroprovincie_sites.js | 174 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
+| landmarks/heroprovincie_sites.js | 249 | Hero-landmarks provincie: de plaatsen en maten van de modellen (gegenereerd door scripts/hero_provincie_sites.mjs uit OSM (ODbL) en 3D BAG (CC BY, hoogtes); ... |
 | landmarks/heroregistry.js | 75 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
