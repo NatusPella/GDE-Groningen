@@ -102,7 +102,7 @@ export function drawLiveBusMapIcon(ctx, s, t = 0, rooster = false, gekaapt = fal
   // de bak
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(-5 * s, -4.4 * s, 10 * s, 8.8 * s, 2.2 * s) : ctx.rect(-5 * s, -4.4 * s, 10 * s, 8.8 * s);
-  ctx.fillStyle = gekaapt ? '#a67c3a' : rooster ? '#6b8f7b' : '#1e9e56';
+  ctx.fillStyle = rooster ? '#6b8f7b' : '#1e9e56';
   ctx.fill();
   ctx.lineWidth = Math.max(1, 1.1 * s);
   ctx.strokeStyle = '#0c140e';
@@ -114,9 +114,9 @@ export function drawLiveBusMapIcon(ctx, s, t = 0, rooster = false, gekaapt = fal
   ctx.fillStyle = '#1b1d22';
   ctx.beginPath(); ctx.arc(-2.6 * s, 4.6 * s, 1.2 * s, 0, Math.PI * 2); ctx.arc(2.6 * s, 4.6 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
   if (gekaapt) {
-    // gekaapt: een oranje stip met een uitroepteken, geen klokje en geen live-stip
+    // gekaapt: een crème stip met een uitroepteken, geen klokje en geen live-stip
     ctx.beginPath(); ctx.arc(4.4 * s, -4.4 * s, 2.3 * s, 0, Math.PI * 2);
-    ctx.fillStyle = '#e8892b'; ctx.fill(); ctx.lineWidth = Math.max(0.8, 0.7 * s); ctx.strokeStyle = '#0c140e'; ctx.stroke();
+    ctx.fillStyle = '#f0ede4'; ctx.fill(); ctx.lineWidth = Math.max(0.8, 0.7 * s); ctx.strokeStyle = '#0c140e'; ctx.stroke();
     ctx.fillStyle = '#0c140e'; ctx.fillRect(4.1 * s, -5.8 * s, 0.7 * s, 1.7 * s); ctx.fillRect(4.1 * s, -3.7 * s, 0.7 * s, 0.7 * s);
     ctx.restore();
     return;
