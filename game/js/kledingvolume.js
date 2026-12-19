@@ -163,10 +163,11 @@ function ringPts(st, ease, nOverride = null) {
   return out;
 }
 // een koker door een rij ringen (elke ring: { pts, color, bone: [b, b2, w] }); `open` laat boven- en onderkant open, anders worden ze afgesloten
-function tube(B, rings, want, { capTop = false, capBottom = false, flip = false } = {}) {
+function tube(B, rings, want, { capTop = false, capBottom = false, flip = false, skip = null } = {}) {
   const n = rings[0].pts.length;
   const ids = rings.map((r) => r.pts.map((p, i) => { const id = B.v(p, Array.isArray(r.color) ? r.color[i] : r.color, r.bone[0], r.bone[1], r.bone[2]); if (r.hidden) B.hid[id] = 1; return id; }));
   for (let k = 0; k < rings.length - 1; k++) {
+    if (skip && skip(k)) continue;   // volledig bedekt door kleding (kledingverberg): geen driehoeken
     // twee ringen op dezelfde plek (een scherpe kleurgrens): geen driehoeken zonder oppervlak
     if (rings[k].pts.every((q, i) => Math.hypot(q[0] - rings[k + 1].pts[i][0], q[1] - rings[k + 1].pts[i][1], q[2] - rings[k + 1].pts[i][2]) < 1e-7)) continue;
     for (let i = 0; i < n; i++) {
@@ -748,7 +749,7 @@ export const BASE_UNDER = Object.freeze([0x1b1c1f, 0xe8e6e0, 0x6b6e74, 0x2c4a7a,
 const INSET = 0.012;
 function baseBody(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), n = o.nT, skin = p.skin ?? 0xd9a47a, under = p.under ?? BASE_UNDER[0];
-  const child = !!p.child, female = !!p.female, shirt = p.shirt ?? 0xe3ddd0, shorts = p.shorts ?? 0x2f3b52;
+  const child = !!p.child, female = !!p.female, shirt = p.shirt ?? 0xe3ddd0, shorts = p.shorts ?? 0x2f3b52, hide = p.hide || null;   // hide: wat onder kleding ligt (volumedefs.js hideSpec)
   const grid = torsoField(ctx, F, n);
   const at = (y) => {
     let i = clamp(Math.floor((y - grid[0].y) / 0.04), 0, grid.length - 2);
@@ -787,7 +788,9 @@ function baseBody(ctx, p, level) {
     return { pts, c: st.c, color: cols, bone: st.bone, hidden: false };
   });
   // de zone-grenzen zijn dubbele ringen: de strook ertussen heeft hoogte 0 en de kleur springt
-  tube(B, rings, null, { capBottom: true });
+  // bedekt: een strook tussen twee ringen blijft weg als beide ringen binnen een bedekt hoogtebereik liggen (minstens 3 cm van de rand van het kledingstuk, zie hideSpec)
+  const ys = dense.map((d) => d[0]), covered = (y0, y1) => !!hide && (hide.k || []).some(([a, b]) => y0 >= F.at(a) - 1e-6 && y1 <= F.at(b) + 1e-6);
+  tube(B, rings, null, { capBottom: true, skip: (k) => covered(Math.min(ys[k], ys[k + 1]), Math.max(ys[k], ys[k + 1])) });
   // de hals (het pack houdt alleen de huid van de hals zelf): een koker van de schouders tot onder de kin, zodat een kraag er altijd omheen ligt
   { const nb = spineBone(F, F.yN), nr = [F.yN - 0.035, F.yN + 0.02, F.yN + 0.07].map((y) => neckStation(ctx, F, Math.min(n, 10), y));
     tube(B, nr.map((st) => ({ pts: ringPts(st, -0.006), c: st.c, color: skin, bone: nb }))); }
@@ -798,7 +801,7 @@ function baseBody(ctx, p, level) {
     const mkR = (s, c, ease = -0.008) => ({ pts: ringPts(s, ease), c: s.c, color: c, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) });
     const list = [];
     sl.forEach((s) => { const sleeve = child && s.f <= 0.36; list.push(mkR(s, sleeve ? shirt : skin, sleeve ? -0.004 : -0.01)); });
-    tube(B, list);
+    tube(B, list, null, { skip: (k) => hide && hide.arm && sl[k].f >= 0.12 && sl[k + 1].f <= hide.arm && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // benen: van de heup tot de enkel; een boxer (man) of een korte broek (kind) tot f = 0,2 of 0,3
   const hemF = child ? 0.32 : female ? 0 : 0.2, hemCol = child ? shorts : under;
@@ -811,7 +814,7 @@ function baseBody(ctx, p, level) {
       const cov = hemF > 0 && (s.f < hemF - 1e-6 || (Math.abs(s.f - hemF) < 1e-6 && k === sl.findIndex((x) => Math.abs(x.f - hemF) < 1e-6)));
       return { pts: ringPts(s, cov ? -0.004 : -INSET), c: s.c, color: cov ? hemCol : skin, bone: limbBone(ctx, 'UpperLeg' + L.sd, 'LowerLeg' + L.sd, s.f, s.joint), hidden: false };
     });
-    tube(B, list);
+    tube(B, list, null, { skip: (k) => hide && hide.leg && sl[k].f >= 0.2 && sl[k + 1].f <= hide.leg && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // voeten: een lage huidkleurige schil (de schoen komt erbovenop)
   const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), r = []; for (let k = 0; k < a.length; k += 3 * st) r.push(a[k], a[k + 1], a[k + 2]); return r; };
@@ -819,7 +822,7 @@ function baseBody(ctx, p, level) {
     const fb = ctx.bone('Foot' + L.sd), all2 = thin(bodyPoints(ctx, ['voeten'], null), 900), mine = thin(bodyPoints(ctx, ['voeten'], ['Foot' + L.sd]), 60), other = thin(bodyPoints(ctx, ['voeten'], ['Foot' + (L.sd === 'L' ? 'R' : 'L')]), 60), fpts = [];
     const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
     for (let k = 0; k < all2.length; k += 3) { const q = [all2[k], all2[k + 1], all2[k + 2]]; if (q[1] <= 0.105 && nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
-    if (fpts.length < 30) continue;
+    if (fpts.length < 30 || (hide && hide.feet)) continue;   // een schoen bedekt de hele voet
     let cx = 0, cz = 0, m = fpts.length / 3, ymin = 9, ymax = -9;
     for (let k = 0; k < fpts.length; k += 3) { cx += fpts[k]; cz += fpts[k + 2]; ymin = Math.min(ymin, fpts[k + 1]); ymax = Math.max(ymax, fpts[k + 1]); }
     cx /= m; cz /= m;

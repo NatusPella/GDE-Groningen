@@ -174,7 +174,7 @@ t('doorsteken (modulair): de schillen liggen op beide mensen buiten het lijf; ho
   let total = 0, thin = 0, deep = 0, worst = 0;
   const byModel = {}, byThin = {};
   for (const v of VARIANTS) for (const id of outfits) {
-    const { m, rig, look, ctx, ol } = person(O.OUTFIT_BY_ID[id].worn, v);
+    const { m, rig, look, ctx, ol } = person(O.OUTFIT_BY_ID[id].worn, v, { noHide: true });   // het lijf volledig: kledingverberg is apart getest
     const g = m.userData.body.geometry, P = g.attributes.position.array, I = g.index.array, bones = rig.man.bones;
     // het lijf is de basislaag (kledingvolume.js basis): zijn punten staan in het lijf-mesh voor de andere kledingdelen, zie wearRange
     const [lo, hi] = wearRange(m, rig, look, 'basislaag');

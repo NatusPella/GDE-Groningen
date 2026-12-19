@@ -12,6 +12,7 @@ import { crossfade, footPlant, wheelGrip, STEER_TURN } from './actorlife.js';
 import { createAnimState, stepAnimState, stateName, STATES, STATE_IDS, UPPER_MASK, UPPER, layerWeights, requestUpper, releaseUpper, applyRemoteUpper } from './animstate.js';
 import { blinkAmount } from './gait.js';
 import { lookFromAppearance, pedestrianWear } from './modularlooks.js';
+import { perfOff } from './devflags.js';
 import { BODY_TYPES } from './clothinghair.js';
 import { setModularActorHook } from './actoranim.js';
 import { lodLevel, lodScaleFor, registerLodModel } from './lodregistry.js';
@@ -596,6 +597,7 @@ const partIndices = (rig, p) => (BASE_STRIP.on ? stripIndices(rig, p) : rig.idx.
 const wearIdsFor = (look, lod) => (look.wear && look.wear.length ? (lod < 2 ? look.wear : look.wear.filter((id) => id === 'basislaag' || id === 'kledingvolume')) : null);
 function wearFor(rig, look, face, id, lod = 0) {
   let prm = id === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[id];
+  if (prm && prm.hide && perfOff('kledingverberg')) prm = { ...prm, hide: null };   // ?perfoff=kledingverberg: het volledige lichaam
   if (lod >= 1 && prm && prm.level != null) prm = { ...prm, level: -1 };   // LOD 1 en 2 (vanaf 25 m): het zeer grove niveau
   const ck = id + '|' + look.parts.hoofd + '|' + look.parts.romp + '|' + look.parts.benen + '|' + JSON.stringify(prm || null);
   rig.wearCache = rig.wearCache || new Map();

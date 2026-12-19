@@ -155,3 +155,27 @@ export function ensureCoverage(volume, L, colors = {}) {
   void piece;
   return add.concat(out);
 }
+
+// Wat van de basislaag onder kleding ligt en dus niet getekend hoeft te worden (kledingverberg, #1151): per stuk een dekking, veilig gerekend. Niveaus van de romp (0 heup, 1 hals),
+// afstanden langs arm en been (0 tot 1). Regels: minstens 3 cm van de rand van het stuk, niet rond elleboog en knie (kledingvolume.js baseBody), nooit onder een rok of jaspanden
+// (los: het lichaam eronder blijft), niet de hals, niet de polsen en enkels, en een schoen bedekt de hele voet. Zonder dekking (null) blijft alles staan.
+const SLEEVE_F = { kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 }, LEG_F = { kort: 0.33, bermuda: 0.5, knie: 0.56, driekwart: 0.78, lang: 1 };
+export function hideSpec(pieces) {
+  const k = [], spec = { k, arm: 0, leg: 0, feet: false };
+  for (const [model, prm] of pieces || []) {
+    if (!prm || prm.los) continue;
+    if (model === 'torso') {
+      const hem = prm.hem ?? 0.17, loose = (prm.flare || 0) > 0 || hem < -0.05;
+      k.push([Math.max(hem, 0) + (loose ? 0.12 : 0.06), 0.6]);   // een jas met panden: het lijf onder de heup blijft staan
+      const end = typeof prm.sleeve === 'number' ? prm.sleeve : SLEEVE_F[prm.sleeve ?? 'lang'] ?? 0;
+      if (end) spec.arm = Math.max(spec.arm, end - 0.08);
+    } else if (model === 'broek') {
+      k.push([-0.02, (prm.waist ?? 0.2) - 0.06]);
+      const end = typeof prm.len === 'number' ? prm.len : LEG_F[prm.len ?? 'lang'] ?? 0;
+      if (end) spec.leg = Math.max(spec.leg, end - 0.08);
+    }   // voeten: de schil van een schoen sluit niet overal om de huidvoet (teen, zijkant), dus de voet blijft altijd staan
+  }
+  const merged = k.filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]).reduce((out, r) => { const l = out[out.length - 1]; if (l && r[0] <= l[1] + 1e-6) l[1] = Math.max(l[1], r[1]); else out.push(r.slice()); return out; }, []);
+  spec.k = merged;
+  return merged.length || spec.arm || spec.leg || spec.feet ? spec : null;
+}
