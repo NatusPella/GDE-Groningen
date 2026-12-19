@@ -136,6 +136,8 @@ function spineBone(F, y) {
 // bot of botten voor een punt op afstand f (0..1) langs een lid met twee delen (opper, onder) en een gewricht op fraction `joint`
 function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.2) {
   const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = clamp((f - (joint - width)) / (2 * width), 0, 1);
+  // de schouder: de bovenste ringen van een arm delen hun gewicht met de borst (vloeiende schoudergordel bij armzwaai en armen omhoog: de ringen bij de schouder volgen half de romp, geen harde knik of spleet)
+  if (ctx.shape && nameUp.startsWith('UpperArm') && f < SHOULDER_BLEND && t < 0.02) return [a, ctx.bone('Chest').i, Math.round(255 * 0.5 * (1 - f / SHOULDER_BLEND))];
   return t < 0.02 ? [a, -1, 0] : t > 0.98 ? [b, -1, 0] : [a, b, Math.round(t * 255)];
 }
 
@@ -327,18 +329,23 @@ function bandOn(B, sts, ease, F, y0, y1, color, lift = 0.004, n = null) {
 }
 
 // ------------------------------------------------------------------------------------------------ mouwen
+// de schouderkap (deltaspier) van de basislaag: stations en uitstulping, gedeeld met de mouwen
+const SHOULDER_BLEND = 0.12;
+const CAP_F = [0, 0.1, 0.17];
+const capBump = (f) => 0.01 * Math.sin(Math.PI * clamp(f / 0.34, 0, 1));
 const SLEEVE_END = { geen: 0, kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 };
 function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
   const end = typeof p.sleeve === 'number' ? p.sleeve : SLEEVE_END[p.sleeve ?? 'lang'];
   if (!end) return;
   const cnt = Math.max(2, Math.round(end * (o.level ? 7 : 3.5)) + 1);
   for (const A of F.arms) {
-    const fs = Array.from({ length: cnt }, (_, k) => (end * k) / (cnt - 1));
+    let fs = Array.from({ length: cnt }, (_, k) => (end * k) / (cnt - 1));
+    if (ctx.shape) fs = [...new Set([...fs, ...CAP_F.filter((f) => f < end - 0.02)])].sort((a, b) => a - b);   // de ringen van de schouderkap van de basislaag: de mouw ligt er overal een ease buiten (anders prikt de huid door de mouw)
     const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
-    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : null, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
-    tube(B, rings);
+    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f) + (ctx.shape ? capBump(s.f) : 0)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : null, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
+    if (ctx.shape) tube(B, rings.slice().reverse(), null, { capTop: true }); else tube(B, rings);   // modulair: de mouw sluit bovenaan met een deksel (de schouderkap), anders zie je door de opening de huid van de basislaag
     // boord of manchet: een smalle ring met meer volume aan het einde
     if (p.cuff && o.level) {
       const h = Math.min(0.045, end * total * 0.4), f0 = Math.max(0, end - h / total), fs2 = [f0, end];
@@ -886,11 +893,11 @@ function baseBody(ctx, p, level) {
   // armen: van de schouder tot de pols; bij een kind een shirtmouw tot halverwege de bovenarm
   for (const A of F.arms) {
     const cnt = o.level ? 5 : 3, fs = Array.from({ length: cnt }, (_, k) => (0.985 * k) / (cnt - 1));
-    if (yoke) { fs.splice(1, 0, 0.1); fs[fs.length - 1] = 1.1; }   // een schouderkap (deltaspier) bij de schouder, en de arm loopt tot over de pols zodat er geen gat naar de hand is
+    if (yoke) { fs.splice(1, 0, 0.1, 0.17); fs[fs.length - 1] = 1.1; }   // een schouderkap (deltaspier) bij de schouder, en de arm loopt tot over de pols zodat er geen gat naar de hand is
     const sl = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const mkR = (s, c, ease = -0.008) => ({ pts: ringPts(s, ease), c: s.c, color: c, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) });
     const list = [];
-    sl.forEach((s) => { const sleeve = child && s.f <= 0.36, delta = yoke ? 0.01 * Math.sin(Math.PI * clamp(s.f / 0.34, 0, 1)) : 0; list.push(mkR(s, sleeve ? shirt : skin, (yoke ? 0 : sleeve ? -0.004 : -0.01) + delta)); });
+    sl.forEach((s) => { const sleeve = child && s.f <= 0.36, delta = yoke ? capBump(s.f) : 0; list.push(mkR(s, sleeve ? shirt : skin, (yoke ? 0 : sleeve ? -0.004 : -0.01) + delta)); });
     tube(B, list, null, { skip: (k) => hide && hide.arm && sl[k].f >= 0.12 && sl[k + 1].f <= hide.arm && !(sl[k + 1].f > sl[k].joint - 0.1 && sl[k].f < sl[k].joint + 0.1) });
   }
   // benen: van de heup tot de enkel; een boxer (man) of een korte broek (kind) tot f = 0,2 of 0,3
