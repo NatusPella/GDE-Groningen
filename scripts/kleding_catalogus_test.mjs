@@ -54,7 +54,7 @@ for (const variant of ['male', 'female']) {
   }
   // hakken: de hiel ligt hoger dan de teen en de hak staat op de grond
   const lo = V.buildVolume('schoen', ctx, { type: 'leather', color: 0x222222 }, 1), hi = V.buildVolume('schoen', ctx, { type: 'leather', hak: 9, stiletto: true, color: 0x222222 }, 1);
-  const ymax = (g) => { let m2 = 0; for (let i = 1; i < g.pos.length; i += 3) m2 = Math.max(m2, g.pos[i]); return m2; };
+  const llI = [ctx.bone('LowerLegL').i, ctx.bone('LowerLegR').i], ymax = (g) => { let m2 = 0; for (let i = 1; i < g.pos.length; i += 3) if (!llI.includes(g.bone[(i - 1) / 3])) m2 = Math.max(m2, g.pos[i]); return m2; };   // de schil van de voet; de opening en de schacht hangen aan het onderbeen
   ok(hi.pos.length > lo.pos.length, `${variant}: een hak voegt geometrie toe`);
   ok(ymax(hi) > ymax(lo) + 0.01, `${variant}: de schil buigt omhoog (${ymax(lo).toFixed(3)} -> ${ymax(hi).toFixed(3)})`);
 }

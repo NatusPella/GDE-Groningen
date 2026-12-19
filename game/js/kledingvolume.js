@@ -527,7 +527,8 @@ function skirtGarment(ctx, p, level) {
 // type: sneaker | leather | boot | cleat; p.shaft (m) = hoogte van de schacht boven de enkel; p.sole = zoolkleur; p.heel = extra hakhoogte (m)
 function shoeGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x23242a, type = p.type || 'sneaker';
-  const soleCol = p.sole ?? (type === 'sneaker' ? WHITE : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
+  const light = ((col >> 16) & 255) + ((col >> 8) & 255) + (col & 255) > 690;   // een witte schoen krijgt een grijze zool: anders is het een witte klomp zonder zool en zonder neus
+  const soleCol = p.sole ?? (type === 'sneaker' ? (light ? 0xa9adb5 : WHITE) : SOLE), soleH = p.soleH ?? (type === 'sneaker' ? 0.02 : type === 'boot' ? 0.022 : 0.012);
   const heel = p.heel ?? (type === 'leather' ? 0.014 : 0), n = o.level ? 8 : 6;
   for (const L of F.legs) {
     const thin = (a, max) => { if (a.length / 3 <= max) return a; const st = Math.ceil(a.length / 3 / max), o = []; for (let k = 0; k < a.length; k += 3 * st) o.push(a[k], a[k + 1], a[k + 2]); return o; };
@@ -580,12 +581,22 @@ function shoeGarment(ctx, p, level) {
     // schacht (laars, wandelschoen): een koker om de enkel omhoog
     const shaft = p.shaft ?? (type === 'boot' ? 0.14 : 0);
     if (shaft > 0) {
-      const tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), f1 = 1, f0 = Math.max(0.55, 1 - shaft / tot);
-      const fs = o.level ? [f0, (f0 + 1) / 2, 1] : [f0, 1], stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
+      // de ringen van de schacht op hoogte (van net onder de enkel, in de schoen, tot de schachthoogte boven de zool): ze volgen het onderbeen van het knieskelet naar de enkel
+      const tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), joint = len(sub(L.path[1], L.path[0])) / tot, yK = L.path[1][1], yA = L.path[2][1];
+      const fAt = (y) => clamp(joint + (1 - joint) * ((yK - y) / (yK - yA)), joint + 0.05, 1.12);
+      const yTop = Math.min(yK - 0.05, yA + shaft), fs = (o.level ? [yA, yA + (yTop - yA) * 0.5, yTop] : [yA, yTop]).map(fAt), stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.06 });
       const lb = ctx.bone('LowerLeg' + L.sd).i;
-      const lr = stl.map((s, k) => ({ pts: ringPts(s, 0.014 + (k === stl.length - 1 ? 0 : 0.002)), c: s.c, color: col, bone: [lb, -1, 0] }));
+      const lr = stl.map((s, k) => ({ pts: ringPts(s, 0.03 - (k === 0 ? 0.008 : 0) + (k === stl.length - 1 ? 0 : 0.002)),   // buiten een broekspijp (recht 2 cm, wijd 4,5 cm tot de enkel): de laars hoort om de spijp
+   c: s.c, color: col, bone: [lb, -1, 0] }));
       tube(B, lr);
-      if (o.level) { const top = stl[0]; tube(B, [{ pts: ringPts(top, 0.014), c: top.c, color: shadeHex(col, 0.7), bone: [lb, -1, 0] }, { pts: ringPts({ ...top, c: [top.c[0], top.c[1] + 0.03, top.c[2]] }, 0.018), c: [top.c[0], top.c[1] + 0.03, top.c[2]], color: shadeHex(col, 0.7), bone: [lb, -1, 0] }].reverse()); }
+      if (o.level) { const top = stl[stl.length - 1]; tube(B, [{ pts: ringPts(top, 0.03), c: top.c, color: shadeHex(col, 0.7), bone: [lb, -1, 0] }, { pts: ringPts({ ...top, c: [top.c[0], top.c[1] + 0.025, top.c[2]] }, 0.036), c: [top.c[0], top.c[1] + 0.03, top.c[2]], color: shadeHex(col, 0.7), bone: [lb, -1, 0] }].reverse()); }
+    }
+    // de schoenopening (lage gesloten schoen): een gevoerde rand met een donkere binnenkant rond de enkel, zodat de schoen een voet en een opening heeft
+    if (o.level && shaft <= 0 && !p.open && type !== 'cleat') {
+      const yA = L.path[2][1], yK = L.path[1][1], tot = len(sub(L.path[1], L.path[0])) + len(sub(L.path[2], L.path[1])), joint = len(sub(L.path[1], L.path[0])) / tot;
+      const fAt = (y) => clamp(joint + (1 - joint) * ((yK - y) / (yK - yA)), joint + 0.05, 1.12), stc = limbStations(ctx, F, L.path, [fAt(yA + 0.012), fAt(yA + 0.04)], o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.03, { fallback: 0.05 }), lb2 = ctx.bone('LowerLeg' + L.sd).i;
+      tube(B, [{ pts: ringPts(stc[0], 0.024), c: stc[0].c, color: col, bone: [lb2, -1, 0] }, { pts: ringPts(stc[1], 0.026), c: stc[1].c, color: shadeHex(col, 0.9), bone: [lb2, -1, 0] }]);
+      tube(B, [{ pts: ringPts(stc[1], 0.026), c: stc[1].c, color: shadeHex(col, 0.45), bone: [lb2, -1, 0] }, { pts: ringPts(stc[1], 0.012), c: stc[1].c, color: shadeHex(col, 0.45), bone: [lb2, -1, 0] }], (m, a) => sub(a, m));
     }
     // noppen onder de zool (voetbalschoen): kleine piramides
     if (type === 'cleat' && o.level) for (const [f, side] of [[0.18, -1], [0.18, 1], [0.5, -1], [0.5, 1], [0.8, -1], [0.8, 1]]) {
