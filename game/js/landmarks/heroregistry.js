@@ -14,6 +14,7 @@ import { PRINSENHOF, buildPrinsenhof, farPrinsenhof } from './prinsenhof.js';
 import { PROVINCIEHUIS, buildProvinciehuis, farProvinciehuis } from './provincehouse.js';
 import { PEPERBUS, buildPeperbus, farPeperbus } from './peperbus.js';
 import { WAREHOUSE, buildWarehouse, farWarehouse } from './warehouse.js';
+import { ERFGOED_ENTRIES, ERFGOED_FOOTPRINTS } from './heroerfgoed_index.js';
 import { KORENBEURS, STADSSCHOUWBURG, buildKorenbeurs, buildStadsschouwburg, farTheatre } from './theatre.js';
 
 // Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). One entry per model: the building key it replaces (b.landmark or b.name,
@@ -52,23 +53,48 @@ export const HERO_ENTRIES = [
 ];
 
 const BY_KEY = new Map();
-for (const e of HERO_ENTRIES) for (const k of e.keys) BY_KEY.set(k, e);
+for (const e of [...HERO_ENTRIES, ...ERFGOED_ENTRIES]) for (const k of e.keys) if (!BY_KEY.has(k)) BY_KEY.set(k, e);
+const BY_ID = new Map([...HERO_ENTRIES, ...ERFGOED_ENTRIES].map((e) => [e.id, e]));
+const FOOTPRINTS = [...HERO_FOOTPRINTS, ...ERFGOED_FOOTPRINTS];
+export const ALL_ENTRIES = [...HERO_ENTRIES, ...ERFGOED_ENTRIES]; // erfgoed: heroerfgoed_index.js (docs/LANDMARKS-HERO-ERFGOED.md)
 export const heroKeys = () => [...BY_KEY.keys()];
-export const heroEntry = (id) => HERO_ENTRIES.find((e) => e.id === id) || null;
+export const heroEntry = (id) => BY_ID.get(id) || null;
 // the entry for a building: its landmark name, else its own name (the same keys landmarks3d.js uses), and only on the spot the
 // footprint table gives (a "Stadhuis" in another town is not the one on the Grote Markt): the building's centre within 60 m.
 const PLACE_R = 60;
 const centreOf = (b) => {
   if (!b || !b.pts || b.pts.length < 3) return null;
+  const pts = b.pts, n = pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1] ? pts.length - 1 : pts.length; // a closing vertex is not a corner
   let x = 0, y = 0;
-  for (const p of b.pts) { x += p[0]; y += p[1]; }
-  return [x / b.pts.length, y / b.pts.length];
+  for (let i = 0; i < n; i++) { x += pts[i][0]; y += pts[i][1]; }
+  return [x / n, y / n];
 };
+// erfgoed footprints carry their area: a neighbour with the same name (a barn of the same farm) is another building (area within 35%)
+function polygonArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }
+  return Math.abs(a) / 2;
+}
+function sameSize(b, area) { return Math.abs(polygonArea(b.pts) - area) <= area * 0.35; }
+// Erfgoed-hero's without a name in the map data (monumental farms, churches): found on the spot and by size (within 4 m of the mean of the outline's vertices, area within 10%: the game and the table use the same outline).
+const UNNAMED = new Map();
+for (const f of ERFGOED_FOOTPRINTS) if (!f.key) { const k = `${Math.floor(f.cx / 200)},${Math.floor(f.cy / 200)}`; (UNNAMED.get(k) || UNNAMED.set(k, []).get(k)).push(f); }
+function unnamedEntryFor(b) {
+  if (b._heroU !== undefined) return b._heroU; // the footprint of a building never changes: ask once
+  const c = centreOf(b);
+  if (!c) return (b._heroU = null);
+  const cx = Math.floor(c[0] / 200), cy = Math.floor(c[1] / 200);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const f of UNNAMED.get(`${cx + i},${cy + j}`) || []) {
+    if (Math.hypot(f.cx - c[0], f.cy - c[1]) < 4 && Math.abs(polygonArea(b.pts) - f.area) <= f.area * 0.1) return (b._heroU = BY_ID.get(f.entry) || null);
+  }
+  return (b._heroU = null);
+}
 export function heroEntryFor(b) {
+  if (b && !b.landmark && !b.name) return UNNAMED.size && b.pts && b.pts.length >= 3 ? unnamedEntryFor(b) : null;
   const key = b && ((b.landmark && BY_KEY.has(b.landmark) && b.landmark) || (b.name && BY_KEY.has(b.name) && b.name));
   if (!key) return null;
   const c = centreOf(b);
   if (!c) return null;
-  for (const f of HERO_FOOTPRINTS) if (f.key === key && Math.hypot(f.x - c[0], f.y - c[1]) < PLACE_R) return BY_KEY.get(key);
+  for (const f of FOOTPRINTS) if (f.key === key && Math.hypot(f.x - c[0], f.y - c[1]) < PLACE_R && (!f.area || sameSize(b, f.area))) return BY_ID.get(f.entry) || BY_KEY.get(key);
   return null;
 }
