@@ -113,7 +113,7 @@ function einde(w, { stop = false } = {}) {
 }
 
 function startSamen(w, s) {
-  if (!s.taak) { w.addMessage('Op dit veld is nu niets voor jou te doen: het gewas groeit of de anderen zijn bezig.', 4); return true; }
+  if (!s.taak) { w.addMessage('Hier is nu niets te doen: het gewas groeit, of de anderen werken.', 4); return true; }
   const vakken = neemVakken(w, s.v.key, s.taak, 4);
   if (!vakken.length) { w.addMessage('Een ander is al aan dit werk bezig.', 3); return true; }
   game = { ...maakKlus(s.taak), samen: { key: s.v.key, taak: s.taak, vakken, klaar: 0 } };

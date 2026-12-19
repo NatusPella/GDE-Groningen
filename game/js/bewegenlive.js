@@ -44,7 +44,7 @@ export function polsStap(p, world, dt, dir) {
   const a = dir ? dir.angle : p.angle;
   const plan = planSprong({ x0: p.x, y0: p.y, z0: p.gz, hoek: Math.PI / 2 - a, laad }, wereldVoor(p, map));
   p.polsWacht = POLS.cooldownS;
-  if (!plan.geslaagd) { world.addMessage('Die sprong haal je niet: er staat iets in de weg of de overkant is te ver.', 2.2, { kind: 'tip' }); return false; }
+  if (!plan.geslaagd) { world.addMessage('Die sprong haal je niet: te ver, of iets staat in de weg.', 2.2, { kind: 'tip' }); return false; }
   const b = polsBoog(laad);
   p.vault = { fx: p.x, fy: p.y, tx: plan.landing.x, ty: plan.landing.y, time: Math.max(0.5, plan.duur), z0: 0, h: Math.max(0.6, b.hoogte - 0.2) };
   p.vault.polsstok = true; p.vaultU = 0; p.angle = a;

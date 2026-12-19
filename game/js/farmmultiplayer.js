@@ -154,7 +154,7 @@ function noticeNewOps(w, s) {
   const f = F(w), ik = f.persoon.lid;
   const a = MS.afgeleid(s);
   for (const b of Object.values(s.bes)) {
-    if (b.type === 'lid-aan' && b.args.lid === ik && MS.besluitUitslag(b) === null && !a.leden[ik] && !f.gemeld) { (f.gemeld = f.gemeld || {})[b.id] = true; if (w.addMessage) w.addMessage(`${memberName(w, b.door)} nodigt je uit voor maatschap ${s.naam}. Open het sessiebord of de telefoon om mee te doen.`, 6); }
+    if (b.type === 'lid-aan' && b.args.lid === ik && MS.besluitUitslag(b) === null && !a.leden[ik] && !f.gemeld) { (f.gemeld = f.gemeld || {})[b.id] = true; if (w.addMessage) w.addMessage(`${memberName(w, b.door)} nodigt je uit voor maatschap ${s.naam}. Doe mee via het sessiebord.`, 6); }
   }
 }
 

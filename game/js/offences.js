@@ -87,7 +87,7 @@ function tikRaamboetes(world) {
   if (uit === 'wacht') return;
   world.raamBoete = null;
   if (uit === 'geweigerd') {
-    world.addMessage('Je rijdt door terwijl de agent een boete schrijft. Hij noteert je kenteken: nu ben je gezocht.', 5, { kind: 'politie', key: 'raamweigerd' });
+    world.addMessage('Je rijdt door terwijl de agent een boete schrijft: nu ben je gezocht.', 5, { kind: 'politie', key: 'raamweigerd' });
     reportCrime(world, 'boeteWeigeren', { seen: true, severity: 70, maxStars: 1 });
   } else charge(world, rb.bedrag, uit === 'betaald' ? 'De agent schrijft de boete uit' : OFFENCE_TEXT[rb.kind] + ', de boete komt per post');
 }
