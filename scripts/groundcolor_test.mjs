@@ -5,7 +5,7 @@
 import * as G from '../game/js/gdt.js';
 import { AO_N, AoWindow } from '../game/js/bakedao.js';
 import { GC_NAME, GC_NONE, GC_CLASS, GC_MAX_PALETTE, GC_MAX_BYTES, encodeGroundColor, decodeGroundColor, groundColorRgb } from '../game/js/groundcolor.js';
-import { deriveGroundColor, quantize, withBlobSection, classFromColor, summerColor, deriveKey, fillPolygon } from './world/groundcolor_bake.mjs';
+import { deriveGroundColor, quantize, withBlobSection, classFromColor, summerColor, deriveKey, fillPolygon, bgtClass } from './world/groundcolor_bake.mjs';
 
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
@@ -91,6 +91,14 @@ ok(d.stats.noPhoto > 0 && d.stats.colored > 10000, `tellingen: ${JSON.stringify(
 const d2 = deriveGroundColor(tile, photo);
 ok(encodeGroundColor(d2.palette, d2.cells).join() === encodeGroundColor(d.palette, d.cells).join(), 'deterministisch: dezelfde invoer geeft dezelfde bytes');
 ok(deriveKey(tile, new Uint8Array([1, 2])) === deriveKey(tile, new Uint8Array([1, 2])) && deriveKey(tile, new Uint8Array([1, 2])) !== deriveKey(tile, new Uint8Array([1, 3])), 'de cachesleutel volgt de foto');
+
+// 5b) BGT-vlakken (bulkdownload) gaan boven OSM: een stuk bouwland in het grasland links, een trottoir als verhard
+const dB = deriveGroundColor(tile, photo, { bgt: { begroeidterreindeel: [{ v: 'bouwland', p: [sq(0, 0, 200, 80)] }], ondersteunendwegdeel: [{ v: 'gesloten verharding', p: [sq(0, 400, 200, 416)] }] } });
+const atB = (x, y) => dB.palette[dB.cells[Math.floor(y / 8) * AO_N + Math.floor(x / 8)]];
+ok(atB(50, 40)[3] === GC_CLASS.arable && atB(50, 200)[3] === GC_CLASS.grassland, 'BGT-bouwland wint van de kleur, de rest blijft grasland');
+ok(atB(50, 408)[3] === GC_CLASS.paved, 'BGT-trottoir is verhard');
+ok(bgtClass('begroeidterreindeel', { v: 'loofbos' }) === GC_CLASS.forest && bgtClass('onbegroeidterreindeel', { v: 'zand' }) === GC_CLASS.sand && bgtClass('wegdeel', { v: 'groenvoorziening' }) === GC_CLASS.grassland && bgtClass('waterdeel', { v: null }) === 0, 'bgtClass');
+ok(deriveKey(tile, new Uint8Array([1]), new Uint8Array([5])) !== deriveKey(tile, new Uint8Array([1])), 'de cachesleutel volgt de BGT');
 
 // 6) palet: nooit meer dan de grens, elke cel met kleur krijgt een index
 const many = Array.from({ length: 2000 }, (_, k) => [k % 255, (k * 7) % 255, (k * 13) % 255]);

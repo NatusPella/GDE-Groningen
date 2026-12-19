@@ -1,7 +1,13 @@
 // Test: de verharding per weg uit de BGT (#1168): scripts/world/roadsurface_bgt.mjs (afleiding) en game/js/roadsurface.js
 // (het spel volgt `srf`, zonder blijft de oude keuze). Geen netwerk: een kunstmatig BGT-uittreksel.
 import './node3d.mjs';
-import { pavingOf, surfaceFor, bgtLookup, roadSurfaceFromBgt } from './world/roadsurface_bgt.mjs';
+import { pavingOf, surfaceFor, bgtLookup, roadSurfaceFromBgt, brickTone } from './world/roadsurface_bgt.mjs';
+import { parseMember, blockOf, blockPolygon, splitBlock } from './world/bgt_bulk.mjs';
+import { readBgt } from './world/bgt_fetch.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
 import { compactFeature } from './world/bgt_fetch.mjs';
 import { rdToWorld } from '../game/js/rdnew.js';
 
@@ -38,6 +44,41 @@ ok(roadSurface({ ...base, srf: 'asphalt' }) === 'asphalt', 'srf asfalt');
 ok(['klinker_red', 'klinker_grey'].includes(roadSurface({ ...base, srf: 'klinker' })), 'srf klinker: rood of grijs');
 ok(roadSurface({ ...base, srf: 'gravel' }) === 'gravel', 'srf grind');
 ok(roadSurface({ ...base, srf: 'onzin' }) === roadSurface({ ...base }), 'een onbekende waarde: de oude keuze');
+
+// klinkerkleur uit de BGT-plus-velden (bulkdownload)
+ok(brickTone('gebakken klinkers') === 'red' && brickTone('betonstraatstenen') === 'grey' && brickTone('asfalt') === null && brickTone(undefined) === null, 'brickTone');
+ok(surfaceFor('open', 'normal', 'red') === 'klinker_red' && surfaceFor('open', 'normal', 'grey') === 'klinker_grey' && surfaceFor('open', 'foot', 'red') === 'tiles', 'surfaceFor met kleur');
+const red = (col, key) => (key === '234_581' ? { features: [{ ...sq(330, 100, 1330, 110, 'open verharding'), pv: 'gebakken klinkers' }] } : null);
+{ const v = roadSurfaceFromBgt({ cat: 'normal', pts: [[400, 105], [900, 105]] }, bgtLookup('wegdeel', red)); ok(v === 'klinker_red', 'gebakken klinkers: rood ' + v); }
+ok(roadSurface({ ...base, srf: 'klinker_grey' }) === 'klinker_grey', 'srf grijze klinkers');
+
+// bulk: blokken en het lezen van GML light
+ok(blockOf('234_581') === 'b230_580' && blockOf('241_574') === 'b240_570', 'blockOf');
+ok(blockPolygon('b230_580') === 'POLYGON((230000 580000,235000 580000,235000 585000,230000 585000,230000 580000))', 'blockPolygon');
+const gml = (extra, geo) => `<gml:featureMember><imgeo-s:Wegdeel gml:id="x"><imgeo-s:bgt-status>bestaand</imgeo-s:bgt-status>${extra}<imgeo-s:bgt-functie>fietspad</imgeo-s:bgt-functie><imgeo-s:bgt-fysiekVoorkomen>open verharding</imgeo-s:bgt-fysiekVoorkomen><imgeo-s:plus-fysiekVoorkomen>gebakken klinkers</imgeo-s:plus-fysiekVoorkomen><imgeo-s:geometrie2d>${geo}</imgeo-s:geometrie2d></imgeo-s:Wegdeel>`;
+const poly = '<gml:Polygon><gml:exterior><gml:Ring><gml:curveMember><gml:LineStringSegment><gml:posList>234010 581990 234020 581990 234020 581980</gml:posList></gml:LineStringSegment><gml:Arc><gml:posList>234020 581980 234015 581979 234010 581990</gml:posList></gml:Arc></gml:curveMember></gml:Ring></gml:exterior></gml:Polygon>';
+const pm = parseMember(gml('', poly));
+ok(pm && pm.f === 'fietspad' && pm.v === 'open verharding' && pm.pv === 'gebakken klinkers' && pm.p.length === 1 && pm.p[0].length === 5 && pm.p[0][0][0] === Math.round(wx * 10) / 10, 'parseMember: vlak met boog ' + JSON.stringify(pm));
+ok(parseMember(gml('<imgeo-s:eindRegistratie>2025-01-01</imgeo-s:eindRegistratie>', poly)) === null, 'historie telt niet');
+const pl = parseMember(gml('', '<gml:LineString><gml:posList>234010 581990 234020 581990</gml:posList></gml:LineString>'));
+ok(pl && pl.g === 'l' && pl.p[0].length === 2, 'parseMember: lijn (hek)');
+// een kleine zip met één laag: splitBlock schrijft de uittreksels per tegel, ook lege
+{
+  const body = Buffer.from('<?xml version="1.0"?><gml:FeatureCollection>' + gml('', poly) + '</gml:featureMember></gml:FeatureCollection>');
+  const name = Buffer.from('bgt_wegdeel.gml'), comp = zlib.deflateRawSync(body);
+  const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(8, 8); lh.writeUInt32LE(comp.length, 18); lh.writeUInt32LE(body.length, 22); lh.writeUInt16LE(name.length, 26);
+  const cd = Buffer.alloc(46); cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(8, 10); cd.writeUInt32LE(comp.length, 20); cd.writeUInt32LE(body.length, 24); cd.writeUInt16LE(name.length, 28); cd.writeUInt32LE(0, 42);
+  const cdOff = 30 + name.length + comp.length;
+  const eo = Buffer.alloc(22); eo.writeUInt32LE(0x06054b50, 0); eo.writeUInt16LE(1, 8); eo.writeUInt16LE(1, 10); eo.writeUInt32LE(46 + name.length, 12); eo.writeUInt32LE(cdOff, 16);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gde-bgtbulk-'));
+  try {
+    const zf = path.join(tmp, 'b.zip');
+    fs.writeFileSync(zf, Buffer.concat([lh, name, comp, cd, name, eo]));
+    const counts = await splitBlock(zf, ['234_581', '235_581'], tmp);
+    const a = readBgt('wegdeel', '234_581', tmp), b = readBgt('wegdeel', '235_581', tmp);
+    ok(counts.wegdeel === 1 && a && a.features.length === 1 && a.features[0].pv === 'gebakken klinkers' && b && b.features.length === 0, 'splitBlock: ' + JSON.stringify(counts));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
 
 if (fails) { console.log(`roadsurface_bgt_test: ${fails} van ${n} fout`); process.exit(1); }
 console.log(`roadsurface_bgt_test: ${n} ok`);

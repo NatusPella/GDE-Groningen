@@ -30,7 +30,7 @@ import { bgtLookup, roadSurfaceFromBgt } from './roadsurface_bgt.mjs';
 import { bgtPath } from './bgt_fetch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const BAKE_VERSION = 1; // omhoog bij een wijziging in de afleiding: de cache rekent dan alles opnieuw
+export const BAKE_VERSION = 2; // omhoog bij een wijziging in de afleiding: de cache rekent dan alles opnieuw
 const MIN_PIXELS = 8;          // minder geldige pixels in een cel: geen eigen kleur
 
 // OSM-landbedekking (GREEN kind, PARCELS use) -> klasse
@@ -45,6 +45,33 @@ const KIND_CLASS = new Map([
   ['wetland', GC_CLASS.saltmarsh], ['salt_marsh', GC_CLASS.saltmarsh], ['saltmarsh', GC_CLASS.saltmarsh], ['marsh', GC_CLASS.saltmarsh],
   ['mud', GC_CLASS.mudflat], ['tidalflat', GC_CLASS.mudflat],
 ]);
+
+// BGT-vlakken (bgt_bulk.mjs) -> klasse; de BGT wint van OSM, want hij is op de meter ingemeten (#1168). Water blijft uit OSM:
+// een sloot van 2 m in de BGT zou een cel van 8 m water maken, en het water tekent het spel zelf.
+export function bgtClass(collection, f) {
+  const v = f.v || '';
+  if (collection === 'begroeidterreindeel') {
+    if (v.startsWith('grasland') || v === 'groenvoorziening' || v === 'fruitteelt' || v === 'boomteelt' || v === 'bloembollenteelt') return GC_CLASS.grassland;
+    if (v === 'bouwland') return GC_CLASS.arable;
+    if (v.includes('bos') || v === 'houtwal' || v === 'struiken') return GC_CLASS.forest;
+    if (v === 'heide' || v === 'zand' || v === 'duin') return GC_CLASS.sand;
+    if (v === 'kwelder' || v === 'rietland' || v === 'moeras') return GC_CLASS.saltmarsh;
+    return 0;
+  }
+  if (collection === 'onbegroeidterreindeel') {
+    if (v === 'zand') return GC_CLASS.sand;
+    if (v.includes('verhard')) return GC_CLASS.paved;
+    return 0;
+  }
+  if (collection === 'wegdeel' || collection === 'ondersteunendwegdeel') {
+    if (v === 'groenvoorziening') return GC_CLASS.grassland;
+    if (v.includes('verhard')) return GC_CLASS.paved;
+    return 0;
+  }
+  if (collection === 'ondersteunendwaterdeel') return v === 'slik' ? GC_CLASS.mudflat : GC_CLASS.grassland; // oever, slootkant
+  return 0;
+}
+export const BGT_LAND = ['begroeidterreindeel', 'onbegroeidterreindeel', 'ondersteunendwaterdeel', 'ondersteunendwegdeel', 'wegdeel'];
 
 // ------------------------------------------------------------------ rasteren (puur)
 
@@ -150,6 +177,11 @@ export function deriveGroundColor(tile, photo, opts = {}) {
   const land = new Uint8Array(AO_N * AO_N);
   for (const g of rows(G.SECTION.GREEN)) { const c = KIND_CLASS.get(g.kind); if (c) fillPolygon(land, AO_N, AO_N, AO_CELL, ox, oy, g.pts, c); }
   for (const p of rows(G.SECTION.PARCELS)) { const c = KIND_CLASS.get(p.use); if (c) fillPolygon(land, AO_N, AO_N, AO_CELL, ox, oy, p.pts, c); }
+  // opts.bgt: { laag: [vlakken] } uit de bulkdownload; in de volgorde van BGT_LAND (wegen als laatste: een trottoir over een berm)
+  for (const coll of BGT_LAND) for (const f of (opts.bgt && opts.bgt[coll]) || []) {
+    const c = f.g ? 0 : bgtClass(coll, f);
+    if (c) for (const ring of f.p) fillPolygon(land, AO_N, AO_N, AO_CELL, ox, oy, ring, c);
+  }
   for (const wtr of rows(G.SECTION.WATER)) fillPolygon(land, AO_N, AO_N, AO_CELL, ox, oy, wtr.pts, GC_CLASS.water);
   // 3) per cel het gefilterde gemiddelde
   const k = Math.round(AO_CELL / res); // pixels per celzijde
@@ -303,11 +335,11 @@ export function rebuildBlob(bytes, { blob = null, tables = null } = {}) {
 }
 
 // De sleutel van de afleiding: wat de kleur bepaalt (de vormen in de tegel, de foto, de versie), niet de BLOB zelf.
-export function deriveKey(tile, photoBytes) {
+export function deriveKey(tile, photoBytes, bgtBytes = null) {
   const pick = new Set([G.SECTION.BUILDINGS, G.SECTION.ROADS, G.SECTION.WATER, G.SECTION.GREEN, G.SECTION.TREES, G.SECTION.RAILS, G.SECTION.PARCELS]);
   const shape = tile.sections.filter((s) => pick.has(s.type)).map((s) => [s.type, (s.rows || []).map((r) => [r.pts || r.p, r.kind, r.use, r.width, r.h, r.f])]);
   const enc = new TextEncoder();
-  return `v${BAKE_VERSION}-${G.hash64(enc.encode(JSON.stringify(shape)))}-${G.hash64(photoBytes || new Uint8Array(0))}`;
+  return `v${BAKE_VERSION}-${G.hash64(enc.encode(JSON.stringify(shape)))}-${G.hash64(photoBytes || new Uint8Array(0))}` + (bgtBytes ? `-${G.hash64(bgtBytes)}` : '');
 }
 
 // ------------------------------------------------------------------ de wereld bijwerken
@@ -345,9 +377,14 @@ export async function bakeWorld(dir, { tiles = null, plan = false, city = false,
         const tile = G.decodeBlob(raw);
         let body = null;
         if (hasPhoto) {
-          const ck = path.join(cacheDir, AERIAL_LAYER, `${key}-${deriveKey(tile, fs.readFileSync(pf))}.gk`);
+          // de BGT-vlakken van deze tegel (alleen uit de bulkdownload: bgt_fetch.mjs haalt alleen wegen en water)
+          const files = BGT_LAND.map((c) => [c, bgtPath(c, key)]).filter(([, q]) => fs.existsSync(q));
+          const raws = files.map(([, q]) => fs.readFileSync(q));
+          const bgtBytes = raws.length ? new Uint8Array(Buffer.concat(raws)) : null;
+          const ck = path.join(cacheDir, AERIAL_LAYER, `${key}-${deriveKey(tile, fs.readFileSync(pf), bgtBytes)}.gk`);
           if (fs.existsSync(ck)) { body = new Uint8Array(fs.readFileSync(ck)); out.cached++; } else {
-            const d = deriveGroundColor(tile, aerialTile(key));
+            const bgt = Object.fromEntries(files.map(([c], i) => [c, JSON.parse(zlib.gunzipSync(raws[i])).features]));
+            const d = deriveGroundColor(tile, aerialTile(key), { bgt });
             if (d) {
               body = encodeGroundColor(d.palette, d.cells);
               fs.mkdirSync(path.dirname(ck), { recursive: true });
