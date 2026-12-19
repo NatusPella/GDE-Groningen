@@ -1,8 +1,10 @@
+// (Naast het oordeel: de aparte uitkomst "geen freeze", ADR 0079 aanvulling: geen frame > 100 ms, p99.9 < 50 ms, geen reeks van 3 frames > 50 ms.)
 // The 30-fps norm in the release gate (ADR 0079): measures the fixed perf routes on this pc with the CPU throttled to each profile of
 // scripts/perf/referentie.json, with the frame series per route (PERF_FRAMES=1) and the GPU timer on, extrapolates the GPU part, runs the
 // pop-in check (scripts/qa/popin.mjs) on the same stand and writes the verdict (scripts/perf/norm30_rules.mjs).
 //   node scripts/perf/norm30.mjs --out=<map> [--stand=vlot] [--profielen=referentie,zwak] [--zonder-popin] [--popin-json=<pad>]
 //        [--kandidaten] (meet de kandidaten van standaardStand op het referentieprofiel tot er één groen is) [--game-dir=<map>]
+//        [--regelaar] (adaptieve kwaliteitsregeling aan, voor het freeze-oordeel zoals de speler het krijgt; gebruik een eigen --out)
 //        [--slot=<lockbestand>] [--wacht=30] [--stil=<min>] [--config=<pad>]
 //   node scripts/perf/norm30.mjs --rapport --out=<map>    (alleen het oordeel opnieuw uit de bewaarde runs)
 //   node scripts/perf/norm30.mjs --dry-run [...]          (het meetplan, zonder Electron)
@@ -31,8 +33,9 @@ const presetOf = (settings) => Object.entries(settings).map(([k, v]) => `${k}:${
  * The measuring plan (pure): per profile the run name, the throttle, the GPU factor, the environment and the Electron arguments; and the
  * pop-in run. The dry run prints it and the test checks it.
  */
-export function plan(cfg, { stand = cfg.standaardStand.voorlopig, profiles = Object.keys(cfg.profielen), popin = true, out = '.scr/norm30' } = {}) {
-  const settings = candidateSettings(cfg, stand);
+export function plan(cfg, { stand = cfg.standaardStand.voorlopig, profiles = Object.keys(cfg.profielen), popin = true, out = '.scr/norm30', regelaar = false } = {}) {
+  const settings = { ...candidateSettings(cfg, stand) };
+  if (regelaar) settings.autoResolution = true; // de adaptieve regelaar (qualitygovernor.js) aan: meet wat de speler echt krijgt
   if (!settings) throw new Error(`onbekende stand ${stand}`);
   const floors = meetsFloors(settings, cfg.kijkafstand.ondergrens);
   const only = [...cfg.routes, ...(cfg.informatief || [])].join(',');
@@ -103,7 +106,7 @@ async function main() {
   const withPopin = !flag('zonder-popin');
 
   if (flag('dry-run')) {
-    for (const s of stands) console.log(JSON.stringify(plan(cfg, { stand: s, profiles, popin: withPopin, out }), null, 1));
+    for (const s of stands) console.log(JSON.stringify(plan(cfg, { stand: s, profiles, popin: withPopin, out, regelaar: flag('regelaar') }), null, 1));
     return 0;
   }
   fs.mkdirSync(out, { recursive: true });
@@ -114,7 +117,7 @@ async function main() {
   const results = [];
   const verdicts = {};
   for (const stand of stands) {
-    const p = plan(cfg, { stand, profiles, popin: withPopin, out });
+    const p = plan(cfg, { stand, profiles, popin: withPopin, out, regelaar: flag('regelaar') });
     if (!p.floors.ok) console.log(`let op: stand ${stand} haalt de kijkafstanden niet (${p.floors.short.join('; ')})`);
     if (!flag('rapport')) {
       if (Number(arg('stil', 0)) > 0) {
@@ -133,7 +136,7 @@ async function main() {
     if (flag('kandidaten') && verdicts[stand] === STATUS.GREEN) break; // de eerste (mooiste) groene stand is het antwoord
   }
   const main0 = results[0];
-  const rep = { schema: REPORT_SCHEMA, commit, datum: new Date().toISOString(), config: path.relative(ROOT, arg('config', DEFAULT_CONFIG)), stand: main0.stand, floors: main0.floors, profiles: main0.profiles, popin: main0.popin, verdict: main0.verdict,
+  const rep = { schema: REPORT_SCHEMA, commit, datum: new Date().toISOString(), config: path.relative(ROOT, arg('config', DEFAULT_CONFIG)), stand: main0.stand, floors: main0.floors, profiles: main0.profiles, popin: main0.popin, verdict: main0.verdict, freeze: (main0.profiles.find((q) => q.role === 'norm') || {}).freeze || null,
     standaard: flag('kandidaten') ? chooseDefaultStand(cfg, verdicts) : null, kandidaten: flag('kandidaten') ? results.map((r) => ({ stand: r.stand, verdict: r.verdict, floors: r.floors.ok })) : null };
   if (flag('kandidaten') && rep.standaard.stand) { const best = results.find((r) => r.stand === rep.standaard.stand); Object.assign(rep, { stand: best.stand, floors: best.floors, profiles: best.profiles, popin: best.popin, verdict: best.verdict }); }
   writeReport(out, rep);

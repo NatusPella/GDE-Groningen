@@ -81,12 +81,13 @@ function run(g, secs, load, opts = {}) {
 // 5. an impossible load: everything goes down to its floor and never below
 {
   const g = Q.makeGovernor();
-  run(g, 60, () => [120, 150]);
+  run(g, 60, () => [240, 300]);
   for (const [k, v] of Object.entries(Q.FLOORS)) {
     const ok = k === 'shadowStep' ? g.knobs[k] <= v : g.knobs[k] >= v - 1e-9;
     assert.ok(ok, `${k} niet voorbij de ondergrens (${g.knobs[k]} tegen ${v})`);
   }
-  assert.equal(g.level, Q.STEPS.length, 'alle stappen genomen');
+  assert.ok(g.level >= Q.STEPS.length - 1, `alle stappen genomen, behalve de renderschaal bij een processorlast (${g.applied}, ${g.bound})`);
+  assert.equal(g.knobs.shadowStep, 2, 'noodtrede: schaduwkaart om de 4e frame');
 }
 // 6. paused (loading screen, cutscene): nothing changes, and the windows start fresh after
 {
@@ -137,3 +138,12 @@ assert.equal(Q.cpuLevelOf(Q.BASE_KNOBS), 0);
 assert.equal(Q.cpuLevelOf({ ...Q.BASE_KNOBS, shadowStep: 1 }), 1);
 assert.equal(Q.cpuLevelOf({ ...Q.BASE_KNOBS, heroLod: 0.65 }), 2);
 console.log('qualitygovernor_test: OK');
+// 7. emergency steps only when the frame is far over (EMA > 40 ms or tail > 50 ms): a plain 36 ms load stops at the normal ladder
+{
+  const g = Q.makeGovernor();
+  run(g, 60, () => [34, 44]);
+  assert.ok(g.applied.every((i) => !Q.STEPS[i].emergency), 'een lichte overbelasting gebruikt de noodtreden niet');
+  const h = Q.makeGovernor();
+  run(h, 3, () => [200, 200]);
+  assert.ok(h.applied.some((i) => Q.STEPS[i].emergency) && h.emergency, 'ver boven de norm: noodtreden, tot 3 stappen per keer');
+}

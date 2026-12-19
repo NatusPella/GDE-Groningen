@@ -11,6 +11,10 @@
 //   9-10  shadows: distance 75%, then the shadow map every other frame and one size smaller
 //   11-12 crowd: traffic, walkers and props 80%, then 60% (simload.js; mission, story and player vehicles are never thinned)
 //   13-14 hero LOD: building facade detail and landmark detail distances 80%, then 65%
+//   15-18 EMERGENCY (only while the frame is far over: EMA > EMERGENCY_EMA or tail > EMERGENCY_TAIL; owner decision 19-12, "no freezes,
+//         no dips under 20 fps", ADR 0079 addendum): shadow map every 4th frame, render scale 60%, shadow distance 50%, LOD bias 55%.
+//         Up to three steps at once, so a weak machine (2x throttle) lands on its floor within half a second. View distance and detail
+//         ring stay out, as before.
 // With a GPU timer, a CPU-bound frame skips the steps that only help the GPU (render scale) and a GPU-bound frame takes them first.
 // Back up is slow: the last step is undone only after UP_HOLD_MS of good frames (EMA < EMA_LOW, tail < TAIL_OK) and at least
 // upWait after the last step down; a step up that has to be undone within FLAP_MS doubles upWait (up to UP_WAIT_MAX): no flapping.
@@ -25,6 +29,7 @@ export const EMA_ALPHA = 0.12, TAIL_N = 90;
 export const DOWN_GAP_MS = 120;          // at least this long between two steps down (lets a step show its effect)
 export const UP_HOLD_MS = 2500, UP_WAIT_MS = 4000, UP_WAIT_MAX = 64000, FLAP_MS = 12000;
 export const SCALE_MIN = 0.7;
+export const EMERGENCY_EMA = 40, EMERGENCY_TAIL = 50;
 
 // The ladder, cheapest and least visible first. gpu/cpu: whether the step helps a GPU-bound or a CPU-bound frame.
 export const STEPS = [
@@ -42,17 +47,21 @@ export const STEPS = [
   { knob: 'density', value: 0.6, gpu: false, cpu: true },
   { knob: 'heroLod', value: 0.8, gpu: true, cpu: true },
   { knob: 'heroLod', value: 0.65, gpu: true, cpu: true },
+  { knob: 'shadowStep', value: 2, gpu: true, cpu: true, emergency: true },
+  { knob: 'scale', value: 0.6, gpu: true, cpu: false, emergency: true },
+  { knob: 'shadowDist', value: 0.5, gpu: true, cpu: true, emergency: true },
+  { knob: 'lodBias', value: 0.55, gpu: true, cpu: true, emergency: true },
 ];
 export const BASE_KNOBS = Object.freeze({ scale: 1, lodBias: 1, shadowDist: 1, shadowStep: 0, density: 1, heroLod: 1 });
 // the lowest each knob may go (the floors; the view distance and the detail ring are not knobs at all)
-export const FLOORS = Object.freeze({ scale: SCALE_MIN, lodBias: 0.7, shadowDist: 0.75, shadowStep: 1, density: 0.6, heroLod: 0.65 });
+export const FLOORS = Object.freeze({ scale: 0.6, lodBias: 0.55, shadowDist: 0.5, shadowStep: 2, density: 0.6, heroLod: 0.65 });
 
 export function makeGovernor() {
   return {
     ema: 0, n: 0, tail: new Float32Array(TAIL_N), ti: 0, tn: 0,
     applied: [], knobs: { ...BASE_KNOBS }, level: 0,
     lastDown: -1e9, lastUp: -1e9, goodSince: -1, upWait: UP_WAIT_MS, now: 0, paused: false,
-    changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
+    emergency: false, changes: 0, downs: 0, ups: 0, bound: 'onbekend', guessed: true, prev: 0, proof: null, scaleBlockedUntil: 0, scaleBlockMs: SCALE_BLOCK_MS,
   };
 }
 
@@ -95,12 +104,13 @@ export function governorFrame(g, ms, cpuMs = NaN, gpuMs = NaN) {
   if (gpuMs > 0 && cpuMs > 0) { g.bound = gpuMs > cpuMs + 3 ? 'gpu' : cpuMs > gpuMs + 3 ? 'cpu' : 'beide'; g.guessed = false; }
   else if (cpuMs > 0) { g.bound = ms - cpuMs > Math.max(6, ms * 0.35) ? 'gpu' : 'cpu'; g.guessed = true; }
   if (g.proof && checkScaleProof(g)) return true;
+  g.emergency = g.ema > EMERGENCY_EMA || tail > EMERGENCY_TAIL;
   const over = g.ema > EMA_HIGH || tail > TAIL_HIGH;
   if (over) {
     g.goodSince = -1;
     if (g.now - g.lastDown < DOWN_GAP_MS) return false;
     // far over: two steps at once
-    const n = g.ema > TARGET_MS * 1.25 ? 2 : 1;
+    const n = g.emergency ? 3 : g.ema > TARGET_MS * 1.25 ? 2 : 1;
     let did = 0;
     for (let k = 0; k < n; k++) {
       const next = nextStep(g);
@@ -136,6 +146,7 @@ function nextStep(g) {
     let earlier = false;
     for (let j = 0; j < i; j++) if (STEPS[j].knob === s.knob && !g.applied.includes(j)) { earlier = true; break; }
     if (earlier) continue;
+    if (s.emergency && !g.emergency) continue;
     if (s.knob === 'scale' && g.now < g.scaleBlockedUntil) continue;
     if (g.proof && s.knob !== 'scale') return -1; // a scale step under proof: nothing else moves until it is judged
     if (g.bound === 'cpu' && !s.cpu) continue;
@@ -173,5 +184,5 @@ export function cpuLevelOf(k) {
 
 // for __scene3d.census() and the perf json (watch.quality)
 export function governorSnapshot(g) {
-  return { level: g.level, knobs: { ...g.knobs }, ema: +g.ema.toFixed(1), tail: +tailOf(g).toFixed(1), bound: g.bound, downs: g.downs, ups: g.ups, upWaitMs: Math.round(g.upWait), paused: g.paused };
+  return { level: g.level, knobs: { ...g.knobs }, ema: +g.ema.toFixed(1), tail: +tailOf(g).toFixed(1), bound: g.bound, downs: g.downs, ups: g.ups, upWaitMs: Math.round(g.upWait), paused: g.paused, emergency: g.emergency };
 }

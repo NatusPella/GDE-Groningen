@@ -595,6 +595,8 @@ export function setGovernorOn(on) { govOn = !!on; }
 // main.js: a loading screen or a cutscene is no measure of the load
 export function setQualityPaused(on) { govPaused = !!on; }
 export const shadowDistFactor = () => gov.knobs.shadowDist;
+// the emergency step (shadowStep 2): the shadow map is drawn only every 4th frame
+export const shadowEveryFourth = () => gov.knobs.shadowStep >= 2;
 export const qualitySnapshot = () => ({ ...governorSnapshot(gov), regelaar: govOn && !perfOff('regelaar'), aan: !!getSettings().autoResolution, schaal: dyn.scale, cpuLevel: dyn.cpuLevel });
 function governedFrame(ms, cpuMs) {
   dyn.now += ms;
