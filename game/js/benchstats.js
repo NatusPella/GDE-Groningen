@@ -85,13 +85,36 @@ export function categoryStats(shots) {
   return out;
 }
 
+// #1015: a stall (one frame of a quarter second or more: a shader link, a burst of streaming, the driver) says nothing about the
+// graphics setting, and lowering the setting does not take it away. Yet a handful of them sank the 1%-low and the average: five
+// stalls of 0,5 s in a run of 40 s at 60 fps give a 1%-low of ~8 fps, "rough", one step down (and "busy" below 8). The advice
+// therefore reads the steady frames: isolated stalls (at most BENCH_STALL_MAX_SHARE of the frames) are taken out and counted
+// apart (`stalls`, `stallMs`); a run with more of them is slow, not stalling, and keeps every frame.
+export const BENCH_STALL_MS = 250;
+export const BENCH_STALL_MAX_SHARE = 0.01;
+export function steadyStats(ms) {
+  const v = (ms || []).filter((x) => Number.isFinite(x) && x > 0);
+  if (!v.length) return null;
+  let stalls = 0, stallMs = 0;
+  for (const x of v) if (x >= BENCH_STALL_MS) { stalls++; stallMs += x; }
+  if (!stalls || stalls > Math.max(1, Math.floor(v.length * BENCH_STALL_MAX_SHARE))) {
+    const st = frameStats(v);
+    return { ...st, stalls: 0, stallMs: 0, raw: { avg: st.avg, low1: st.low1, p95: st.p95 } };
+  }
+  const all = frameStats(v);
+  const st = frameStats(v.filter((x) => x < BENCH_STALL_MS));
+  return { ...st, stalls, stallMs: Math.round(stallMs), raw: { avg: all.avg, low1: all.low1, p95: all.p95 } };
+}
+
 // What a player really plays: the city, the countryside, the rail, the water and the crowded scenes, without the
 // cutscene shots (their film light is rare in the game). `shots` is [{ id, ms: [..] }]; null without enough frames.
+// The steady frames decide (steadyStats); `raw` keeps the numbers with every frame.
 export function playStats(shots) {
   const ms = [];
   for (const s of shots || []) if (s && s.ms && benchCategoryOf(s.id) && benchCategoryOf(s.id) !== 'cutscene') ms.push(...s.ms);
-  return ms.length >= 60 ? frameStats(ms) : null;
+  return ms.length >= 60 ? steadyStats(ms) : null;
 }
+export const stallNote = (n) => (n > 0 ? ` Tijdens de meting stond het beeld ${n === 1 ? 'één keer' : `${n} keer`} even stil (laden of beeld opbouwen); dat hangt niet af van de stand en telt niet mee in het advies.` : '');
 
 // A low first result is measured once more (shader compiles, a streaming burst or another program can hold one run
 // back); the better of the two counts. -> true when the run is worth repeating.
@@ -266,7 +289,8 @@ export function recommendStand(stats, current, diag = null, presetFps = null) {
   else if (blamed) text = DIAG_TEXT[blamed];
   else if (rough && change === 'same') text = 'Alles staat al zo licht mogelijk. Sluit andere programma’s en tabbladen voor wat extra lucht.';
   else if (change === 'same' && i >= 0) text = `${STAND_LABEL[stand]} draait prima. ${STAND_EXPLAIN[stand]}`;
-  return { stand, change, text, ...(blamed ? { diag: blamed } : {}) };
+  if (stats.stalls > 0) text += stallNote(stats.stalls);
+  return { stand, change, text, ...(blamed ? { diag: blamed } : {}), ...(stats.stalls > 0 ? { stalls: stats.stalls } : {}) };
 }
 
 // Difference with the previous run: positive fps/low1 = better, positive p95 = worse.

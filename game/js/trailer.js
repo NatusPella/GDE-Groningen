@@ -2592,7 +2592,7 @@ export function showBenchmarkResults(res) {
   }
   const cur = currentPreset(getSettings());
   const course = COURSES[res.choice && res.choice.course] ? res.choice.course : 'classic';
-  const basis = stats && stats.play ? { avg: stats.play.avg, low1: stats.play.low1, p95: stats.play.p95 } : stats; // what a player plays decides
+  const basis = stats && stats.play ? { avg: stats.play.avg, low1: stats.play.low1, p95: stats.play.p95, stalls: stats.play.stalls || 0 } : stats; // what a player plays decides (#1015: its steady frames)
   const diag = stats ? runDiagnosis({ avg: basis.avg, shots: stats.shots, current: res.preset || cur, presetFps: res.presetFps || {} }) : null; // #1015: is the limit the settings at all?
   const card = reportCard({ stats, diag, preset: res.preset || cur, presetFps: res.presetFps || {}, course, length: res.choice && res.choice.length, prev, size: [innerWidth, innerHeight], basis, describe: describePreset, extra: stats ? ultraNote(cur, stats.avg, (getBenchResult() || {}).fps) : '' });
   const adv = { apply: card.empty || card.busy ? null : card.advice.apply };

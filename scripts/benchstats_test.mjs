@@ -1,6 +1,6 @@
 // node scripts/benchstats_test.mjs: frame statistics, the profile advice, the
 // run comparison, the route and its storage (game/js/benchstats.js).
-import { frameStats, categoryStats, weakestCategory, recommendProfile, compareRuns, compareText, packRun, readLastRun, writeLastRun, BENCH_ROUTE, benchRouteSeconds, benchCategoryOf, heapMb, heapPeak, memText, playStats, shouldRemeasure, betterRun, ultraNote, recommendStand, STAND_LABEL, STAND_ORDER, benchMeasureAfter, benchLooksBusy, runDiagnosis, medianShotFps } from '../game/js/benchstats.js';
+import { frameStats, categoryStats, weakestCategory, recommendProfile, compareRuns, compareText, packRun, readLastRun, writeLastRun, BENCH_ROUTE, benchRouteSeconds, benchCategoryOf, heapMb, heapPeak, memText, playStats, shouldRemeasure, betterRun, ultraNote, recommendStand, STAND_LABEL, STAND_ORDER, benchMeasureAfter, benchLooksBusy, runDiagnosis, medianShotFps, steadyStats, BENCH_STALL_MS } from '../game/js/benchstats.js';
 import { BASE_KEYS } from '../game/js/storagekeys.js';
 
 let fail = 0;
@@ -146,6 +146,31 @@ ok('no storage is fine', readLastRun({ getItem() { throw new Error('x'); } }) ==
   r = recommendStand({ avg: 100, low1: 70, p95: 12 }, 'vlot', { kind: 'preset-insensitive' });
   ok('een gladde run met ruimte: diag verandert niets', r.stand === 'hoog' && r.change === 'up' && !r.diag);
   ok('mediaan over scènes', medianShotFps(shots([10, 50, 60])) === 50 && medianShotFps([]) === 0);
+}
+
+// #1015: een paar stilstanden (shaders, laden) sturen het advies niet omlaag; een trage run blijft traag
+{
+  const vlot = Array(2400).fill(12.5); // 40 s op 80 fps
+  const metStil = [...vlot.slice(0, 2395), 500, 600, 450, 520, 480];
+  const raw = frameStats(metStil);
+  ok('de oude toestand: vijf stilstanden maken de run "ruw" (1%-low onder 22)', raw.low1 < 22, JSON.stringify(raw));
+  const st = steadyStats(metStil);
+  ok('steadyStats haalt de vijf stilstanden eruit en telt ze apart', st.stalls === 5 && st.stallMs === 2550 && st.frames === 2395 && near(st.avg, 80), JSON.stringify(st));
+  ok('steadyStats bewaart de ruwe cijfers', near(st.raw.low1, raw.low1) && near(st.raw.avg, raw.avg));
+  const rec = recommendStand(st, 'middel');
+  ok('met stilstanden: geen stap omlaag, wel een eerlijke zin', rec.change !== 'down' && rec.stalls === 5 && rec.text.includes('5 keer even stil'), JSON.stringify(rec));
+  ok('zonder steadyStats ging hij omlaag (het probleem van #1015)', recommendStand(raw, 'middel').change === 'down');
+  const een = steadyStats([...vlot.slice(0, 2399), 900]);
+  ok('één stilstand: "één keer"', recommendStand(een, 'vlot').text.includes('één keer even stil'));
+  // te veel lange beelden: dat is geen stilstand maar een trage pc
+  const traag = [...Array(2300).fill(25), ...Array(100).fill(300)];
+  const tst = steadyStats(traag);
+  ok('meer dan 1% lange beelden: alles telt mee', tst.stalls === 0 && tst.frames === 2400 && recommendStand(tst, 'vlot').change === 'down', JSON.stringify(tst));
+  ok('drempel 250 ms', BENCH_STALL_MS === 250 && steadyStats([...Array(200).fill(10), 249]).stalls === 0 && steadyStats([...Array(200).fill(10), 250]).stalls === 1);
+  ok('steadyStats zonder beelden is null', steadyStats([]) === null && steadyStats(null) === null);
+  const ps = playStats([{ id: 'vismarkt', ms: [...Array(200).fill(10), 700] }, { id: 'anita', ms: Array(50).fill(5) }]);
+  ok('playStats leest de rustige beelden', ps.stalls === 1 && ps.frames === 200 && near(ps.avg, 100), JSON.stringify(ps));
+  ok('een gladde run zonder stilstand: tekst zonder stilstandzin', !recommendStand(steadyStats(Array(600).fill(12)), 'vlot').text.includes('stil'));
 }
 
 console.log(fail ? `${fail} FAILED` : 'all ok');
