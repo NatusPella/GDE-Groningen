@@ -143,6 +143,7 @@ import { createFarCrowd, FAR_CROWD_FROM, FAR_CROWD_BACK } from './farcrowd3d.js'
 import { resetModularGeoBudget, setModularMood, loadModularPeople, buildModularPerson, buildModularFromAppearance, modularReady, setModularLod, lodForDistance, setModularLodPreset, mensenFase, modularRemoteUpper, modularUpper } from './modularpeople.js';
 import { walkingUpper } from './dailyrhythm.js';
 import { encodeUpper, zetHandelingParams } from './animstate.js';
+import { terugInstelling } from './camerarecenter.js'; // #1616
 import { NEAR_MIN, cameraNearTarget, stepNear, parseNearFlag, parseFarFlag } from './cameranear.js';
 import { compareOpaque } from './drawpool.js';
 import { emptyDraw } from './idledraw3d.js';
@@ -3671,8 +3672,8 @@ export function update3D(dt, world) {
         lookYawIdle = 0;
       } else {
         lookYawIdle += dt;
-        const delay = LOOK_RECENTER_DELAY + (LOOK_RECENTER_DELAY_FAST - LOOK_RECENTER_DELAY) * fast;
-        if (lookYawIdle > delay) lookYaw *= Math.exp(-dt * (2.5 - 1.2 * fast));
+        const terug = terugInstelling(getSettings().cameraTerug, LOOK_RECENTER_DELAY + (LOOK_RECENTER_DELAY_FAST - LOOK_RECENTER_DELAY) * fast, 2.5 - 1.2 * fast); // #1616: instelbaar
+        if (lookYawIdle > terug.delay) lookYaw *= Math.exp(-dt * terug.rate);
       }
       camAngle = targetAngle + (lookBack ? Math.PI : lookYaw);
       world.camYaw = normalizeAngleDelta(targetAngle + lookYaw);

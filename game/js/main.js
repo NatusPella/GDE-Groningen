@@ -154,6 +154,7 @@ import { planVaarRoute as werfPlanRoute } from './vaarnet.js';
 const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, waterAt: werfWaterAt, waterPolyAt: werfWaterPolyAt, buildingAt: werfBuildingAt, planVaarRoute: werfPlanRoute, spawnBoatOnWater: werfSpawnBoat, isShip: werfIsShip };
 import { routePenalty } from './evenementen.js';
 import { setRouteClosures, getActiveRoute, getRouteAhead } from './routing.js';
+let radialStand = { open: false, key: '' }; // #1616: het wiel sluit als de situatie wisselt (holds.js wielVolgt)
 let routeSigDone = '';
 import { updateStationLife, allStations, shouldPollLiveTrains } from './stationlife.js';
 import { createBoard as createStationBoard } from './minigamekit.js';
@@ -179,7 +180,7 @@ import { noteFrame, startGrace, hideAdvice, classifyGpu, readGpu, dynamicScale, 
 import { updateStreetSigns } from './streetsigns.js';
 import { syncMarktSignsLens } from './marktfiets.js';
 import { updatePhotoMode, wireFotoKey } from './fotomodusui.js';
-import { modalOpen, radialMoetDicht } from './holds.js';
+import { modalOpen, radialMoetDicht, wielSituatie, wielVolgt } from './holds.js';
 import { wisselBezig } from './coophostwissel.js';
 import { invariantTick } from './invariantslive.js';
 import { initPauseMenu, isPauseMenuOpen, openPauseMenu, pauseMenuCover } from './pausemenu.js';
@@ -1406,7 +1407,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     fg('updateMapView', () => updateMapView(dt, world));
     world.paused = isMapOpen() || isPauseMenuOpen() || isShopOpen() || !!world.uiPaused || !!world.coopHold; // coopHold: wachtscherm bij een weggevallen speler (coophold.js)
     if (document.pointerLockElement && (isMapOpen() || isPauseMenuOpen() || isPhoneOpen() || world.coopHold)) document.exitPointerLock(); // coopHold: het wachtscherm heeft knoppen, de muis moet vrij
-    fg('radial.sluit', () => { if (radialIsOpen() && radialMoetDicht({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: !!world.coopHold })) closeRadial(); }); // een wiel blijft niet open onder een menu of de kaart (audit 13-12, nr. 21)
+    fg('radial.sluit', () => { radialStand = wielVolgt(radialStand, radialIsOpen(), wielSituatie(world, hoofdspeler(world))); if (radialStand.sluit) closeRadial(); if (radialIsOpen() && radialMoetDicht({ pauzemenu: isPauseMenuOpen(), kaart: isMapOpen(), winkel: isShopOpen(), wachtscherm: !!world.coopHold })) closeRadial(); }); // een wiel blijft niet open onder een menu of de kaart (audit 13-12, nr. 21)
     input.menuStand(menuOpen()); // een gesloten menu vraagt de muis meteen weer (#435)
     // world.timeScale: slow-motion for cinematic moments (1 = normal)
     // hit-stop (#216): 60-90 ms dip bij een zware klap of een melee-raak

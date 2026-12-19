@@ -64,3 +64,26 @@ export function zetUitStoel(_world, body) {
   body.inVehicle = null;
   return v;
 }
+
+// #1616 (A058): een wiel (acties, radio) sluit als de situatie waarvoor het openging voorbij is: je stapt in of uit een voertuig, je valt in
+// het water, je gaat neer of een filmpje neemt het over. Voorheen bleef het wiel staan met onderdelen voor een voertuig waar je al uit was,
+// en nam het de stick en de knoppen: de beweging was pas weer van jou na een druk op sluiten. Met het wiel dicht is de stick meteen weer
+// loopstick. Puur: wielSituatie maakt een sleutel van de wereld, wielVolgt onthoudt hem zolang het wiel open is.
+export function wielSituatie(world, p) {
+  if (!world) return '';
+  if (world.cinematicHidePlayers || world.uiHard) return 'film';
+  if (!p) return '';
+  if (p.dead || (world.health != null && world.health <= 0)) return 'neer';
+  const v = p.inVehicle;
+  if (v && typeof v === 'object') return 'voertuig:' + (v.id ?? v.kind ?? v.model?.name ?? '?');
+  if (p.swimming || p.water) return 'water';
+  return 'voet';
+}
+// state: { open, key }, open: staat het wiel nu open, key: wielSituatie nu. Geeft { open, key, sluit }: sluit is waar op het beeld dat de
+// situatie wisselde terwijl het wiel openstond. Bij een gesloten wiel volgt de sleutel gewoon mee.
+export function wielVolgt(state, open, key) {
+  const was = state && state.open;
+  if (!open) return { open: false, key, sluit: false };
+  if (!was) return { open: true, key, sluit: false };
+  return { open: true, key: state.key, sluit: key !== state.key };
+}

@@ -1,4 +1,5 @@
 import { devWarn } from './devwarn.js';
+import { stepBuk, maakBuk } from './bukken.js'; // #1616
 import { passantHaak } from './passanthulp.js'; // #1679
 import { ademWaarschuwing, duikHudModel, duikGeluiden, makeDuikTikker } from './duikstatus.js'; // #1637, #1689
 import { simHudTik } from './simhud.js'; // de ademmeter staat in de gedeelde strook (#1689)
@@ -260,7 +261,7 @@ export class Player {
       if (this.vz < -FALL_HURT_SPEED && world) this.hurtByFall(world, -this.vz);
       this.vz = 0;
     }
-    this.crouching = input.isDown('control') && this.z <= 0;
+    this.crouching = stepBuk(this.bukState || (this.bukState = maakBuk()), getSettings().bukMode, input.isDown('control'), dt, this.z > 0 || input.isDown('shift') || this.vz > 1) && this.z <= 0; // #1616: ook met een tik (bukken.js)
 
     // Modern third-person style: WASD moves relative to the camera, the body turns to face
     // the movement; while attacking/aiming the body faces the camera instead
