@@ -1319,7 +1319,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
 
   const frame = rectangularFrame(edges);
   // an L, T or U: the footprint in wings, each with its own roof (roofwings.js); what no wing covers stays flat
-  const plan = !frame && archetype !== 'church' && archetype !== 'industrial' && !houseboat ? roofPlan(edges.map((e) => [e.ax, e.ay]), prof.ridgeDir) : null;
+  const plan = !frame && archetype !== 'church' && !houseboat ? roofPlan(edges.map((e) => [e.ax, e.ay]), prof.ridgeDir) : null;
   const carries = planCarries(plan);
   let roofKind = 'flat';
   // the roof the data knows (3D BAG b3_dak_type, OSM roof:shape; b.rk from
