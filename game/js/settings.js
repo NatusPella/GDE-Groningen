@@ -10,6 +10,7 @@ import { RAGE_CHOICES } from './roadragerules.js';
 import { SUBTITLE_CONTRASTS, TEXT_SIZES, SHAKE_STANDEN, SUBTITLE_VLAKKEN } from './a11ylogic.js';
 import { TAP_MODES } from './holdlatch.js';
 import { HUD_MARGE_KEUZES } from './hudlook.js';
+import { TOUCH_GROOTTE_KEUZES, TOUCH_DOORZICHT_KEUZES } from './touchlogic.js';
 import { cleanHelpSetting } from './assist.js';
 import { cleanDifficulty, setActiveDifficulty, setActiveLevel, onDifficultyChange, toggleChoice } from './difficulty.js';
 import { READING_TIME_CHOICES } from './cardtime.js';
@@ -85,6 +86,8 @@ const BASE_DEFAULTS = {
   hintSource: 'auto',
   // touch buttons: 'auto' (on a touch device), 'aan' or 'uit' (touchlogic.js)
   touchControls: 'auto',
+  touchGrootte: 'normaal', // #1656: grootte van de aanraakknoppen ('normaal' | 'groot' | 'extra')
+  touchDoorzicht: 'normaal', // #1656: doorzichtigheid van de aanraakknoppen ('normaal' | 'helder' | 'zacht')
   // HUD: 'slim' (default: only what matters now), 'alles', 'minimaal' (hudrules.js)
   hudMode: 'slim',
   // Nieuws in beeld (besluit eigenaar 11-12, #995): Kiekdoar-koppen (de nieuwsticker en de nieuwsberichten van de telefoon) als kaart in de HUD.
@@ -310,6 +313,8 @@ function load() {
     if (!PAD_LAYOUT_CHOICES.includes(out.padLayout)) out.padLayout = DEFAULTS.padLayout;
     if (!HINT_SOURCE_CHOICES.includes(out.hintSource)) out.hintSource = DEFAULTS.hintSource;
     if (!TOUCH_CONTROLS_CHOICES.includes(out.touchControls)) out.touchControls = DEFAULTS.touchControls;
+    if (!TOUCH_GROOTTE_KEUZES.includes(out.touchGrootte)) out.touchGrootte = DEFAULTS.touchGrootte;
+    if (!TOUCH_DOORZICHT_KEUZES.includes(out.touchDoorzicht)) out.touchDoorzicht = DEFAULTS.touchDoorzicht;
     if (!READING_TIME_CHOICES.includes(out.readingTime)) out.readingTime = DEFAULTS.readingTime;
     if (!NOTIFY_LEVELS.includes(out.notifyLevel)) out.notifyLevel = DEFAULTS.notifyLevel;
     if (!['normaal', 'makkelijk', 'overslaan'].includes(out.qteStand)) out.qteStand = DEFAULTS.qteStand;
@@ -444,7 +449,7 @@ function notify(key) {
 // (het type controleert de lader). Dezelfde lijsten als bij het laden, zodat een bestand en een aanroep niet verschillen.
 const CHOICES = {
   subtitleContrast: SUBTITLE_CONTRASTS, colorBlind: COLOR_BLIND_MODES, padLayout: PAD_LAYOUT_CHOICES, hintSource: HINT_SOURCE_CHOICES,
-  touchControls: TOUCH_CONTROLS_CHOICES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
+  touchControls: TOUCH_CONTROLS_CHOICES, touchGrootte: TOUCH_GROOTTE_KEUZES, touchDoorzicht: TOUCH_DOORZICHT_KEUZES, drunkFx: DRUNK_FX_CHOICES, shiftMode: SHIFT_CHOICES, readingTime: READING_TIME_CHOICES, notifyLevel: NOTIFY_LEVELS,
   vliegstand: ['volg', 'ontspannen', 'pittig'], hudMode: ['slim', 'alles', 'minimaal'], minimapNorth: ['nooit', 'lucht', 'altijd'], qteStand: ['normaal', 'makkelijk', 'overslaan'],
   ritCamera: ['cabine', 'achter', 'zij', 'boven'], ruzie: RAGE_CHOICES, tikStand: TAP_MODES, worldColor: WORLD_COLOR_MODES, footballCameraCuts: FOOTBALL_CUTS, voetbalIndeling: ['standaard', 'klassiek'],
   onlineFiguur: ONLINE_FIGUREN, hudMarge: HUD_MARGE_KEUZES,

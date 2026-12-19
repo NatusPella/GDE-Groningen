@@ -3,11 +3,11 @@
 // input.js the way gamepad.js does (padAxis, padHold, mouse), so every
 // action works unchanged. Does nothing on a desktop; ?touch=1 forces it on
 // and ?touch=0 off. Menus and the phone stay plain taps.
-import { detectTouch, touchMode, touchLayout, touchScale, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, safeUnits, keyboardInset, touchContext, brakeLabel, vehicleForwardSpeed, stickless, stickSteers, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
+import { detectTouch, touchMode, touchLayout, touchScale, touchGrootteFactor, touchDoorzichtAlpha, touchBar, stickVector, knobOffset, lookDelta, stickKeys, leftOffset, leftStrip, safeUnits, keyboardInset, touchContext, brakeLabel, vehicleForwardSpeed, stickless, stickSteers, touchUiActive, iconFor, phIconFor, STICK_RADIUS } from './touchlogic.js';
 import { icoon } from './icons.js';
 import { HENGEL_HINT } from './controls.js';
 import { refreshGlyphs } from './glyphs.js';
-import { getSettings } from './settings.js';
+import { getSettings, onSettingsChange } from './settings.js';
 import { FLAGS } from './devflags.js';
 import { sendKey } from './input.js';
 import { hapticScale, phoneVibration, playPhoneVibration, drainHapticEvents } from './haptics.js';
@@ -30,6 +30,7 @@ html.touch-play #touch-ui { display: block; }
 #touch-ui .t-btn { position: absolute; pointer-events: auto; touch-action: none; min-width: 64px; height: 64px; padding: 0 8px; box-sizing: border-box; border-radius: 32px; border: 2px solid color-mix(in srgb, var(--ds-c-creme) 55%, transparent);
   background: color-mix(in srgb, var(--ds-c-glas) 50%, transparent); color: var(--ds-c-creme); font: 17px var(--ds-font-kop); letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
 #touch-ui .t-btn.on { background: color-mix(in srgb, var(--ds-c-licht-groen) 75%, transparent); color: var(--ds-c-glas); }
+#touch-ui .t-btn { opacity: var(--t-doorzicht, 1); }
 #touch-ui .t-more { right: calc(74px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); min-width: 64px; height: 64px; font-size: 15px; }
 #touch-ui .t-panel { position: absolute; right: calc(146px + var(--t-sr, 0px)); top: calc(10px + var(--t-st, 0px)); display: none; flex-wrap: wrap; gap: 8px; max-width: 60%; justify-content: flex-end; pointer-events: auto; }
 #touch-ui .t-panel.open { display: flex; }
@@ -235,8 +236,12 @@ export function initTouch(input, world, hooks = {}) {
   function layout() {
     const L = touchLayout({ width: window.innerWidth, height: window.innerHeight });
     const s = touchScale({ width: window.innerWidth, height: window.innerHeight });
-    root.style.setProperty('--t-scale', String(s));
-    btnHost.style.zoom = String(s);
+    // #1656: Grootte en Doorzichtigheid van de knoppen (Instellingen > Besturing) als CSS-variabelen; de zoom volgt de grootte
+    const gr = touchGrootteFactor(getSettings().touchGrootte);
+    root.style.setProperty('--t-scale', String(s * gr));
+    root.style.setProperty('--t-grootte', String(gr));
+    root.style.setProperty('--t-doorzicht', String(touchDoorzichtAlpha(getSettings().touchDoorzicht)));
+    btnHost.style.zoom = String(s * gr);
     left.style.width = Math.round(L.leftShare * 100) + '%';
     right.style.width = Math.round((1 - L.leftShare) * 100) + '%';
     turn.textContent = L.hint;
@@ -268,6 +273,8 @@ export function initTouch(input, world, hooks = {}) {
   let shown = false;
   let stick = null; // { id, origin }
   let look = null; // { id, last }
+  // #1656: een nieuwe grootte of doorzichtigheid werkt meteen (na `shown`: de aanmelding roept dit direct aan)
+  onSettingsChange((st, key) => { if (key === 'touchGrootte' || key === 'touchDoorzicht') relayout(); });
   let held = new Set(); // stick keys held
   const pressed = new Map(); // pointerId -> { b, el }
   let brakeBtn = null; // #1435: de Rem-knop heet Achteruit zolang het voertuig stilstaat of achteruit rijdt

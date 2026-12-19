@@ -254,6 +254,14 @@ export function touchScale({ width, height }) {
   const s = touchLayout({ width, height }).scale;
   return Math.max(s, MIN_BTN_PX / BTN_H, MIN_BTN_PX / PAUSE_BTN.size, MIN_BTN_PX / MORE_BTN.size);
 }
+// #1656: de speler maakt de knoppen groter of doorzichtiger (Instellingen > Besturing > Aanraken). Pure keuzes; touch.js zet er
+// CSS-variabelen van (--t-grootte, --t-doorzicht) en schaalt de knoppen mee. Lokaal per speler.
+export const TOUCH_GROOTTE = Object.freeze({ normaal: 1, groot: 1.2, extra: 1.4 });
+export const TOUCH_DOORZICHT = Object.freeze({ normaal: 1, helder: 0.75, zacht: 0.5 });
+export const TOUCH_GROOTTE_KEUZES = Object.freeze(Object.keys(TOUCH_GROOTTE));
+export const TOUCH_DOORZICHT_KEUZES = Object.freeze(Object.keys(TOUCH_DOORZICHT));
+export const touchGrootteFactor = (k) => (Object.hasOwn(TOUCH_GROOTTE, k) ? TOUCH_GROOTTE[k] : 1);
+export const touchDoorzichtAlpha = (k) => (Object.hasOwn(TOUCH_DOORZICHT, k) ? TOUCH_DOORZICHT[k] : 1);
 export const BTN_MIN_W = 64;
 // pause and "Meer" share the top row at the right edge: [offset from the side, size]
 export const PAUSE_BTN = { right: 10, top: 10, size: 64 };
