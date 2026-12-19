@@ -14,6 +14,7 @@ import {
   presetIsWorn, presetHolding, suggestPresetName, canUndoPreset, undoPreset, clearPreset,
 } from './clothing.js';
 import { euro } from './geldtekst.js';
+import { kastHaarSecties } from './karakterkast.js'; // karaktermaker: het haar dat je hebt, in de kast
 import { BODY_IDS, BODY_TYPES } from './clothinghair.js';
 
 const GROUPS = [
@@ -195,7 +196,8 @@ export function wardrobeSections(ctx) {
       buy() { const r = undoPreset(ch); return r.ok ? `${r.name} staat weer op plek ${r.index + 1}` : null; },
     });
   }
-  sections.push({ title: 'Bewaar', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de vijf outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
+  sections.push({ title: 'Bewaar', note: presets.some(Boolean) ? 'Sla wat je nu aan hebt op in een van de acht outfits' : 'Nog geen outfits: bewaar je eerste, dan wissel je onderweg met {6}', items: saveItems });
+  if (!ctx.fitting) sections.push(...kastHaarSecties(ctx));
   if (completeSets.length) sections.push({ title: 'Sets', note: 'Alle stukken erbij? Dan zit er een set in je kast', items: completeSets.map((s) => setWardrobeItem(ctx, s)) });
   for (const g of GROUPS) {
     const items = [];

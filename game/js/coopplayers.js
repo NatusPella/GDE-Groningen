@@ -4,6 +4,7 @@
 // Pure logica: de lijst met spelers (roster), plekken, figuren en kleuren,
 // verwijderen, en wat er gebeurt als iemand wegvalt. Geen DOM, geen netwerk.
 import { cleanOutfitCode } from './clothing.js';
+import { cleanUiterlijkCode } from './uiterlijk.js'; // karaktermaker (19-12): optionele korte code met huid, lengte en ogen; een oude client kent hem niet
 import { TAMMO_SKIN, TESSA_SKIN } from './castskin.js';
 import { cleanFigure, freeFigure, holderOf, figureBlock, figureOf, dedupeFigures } from './multiplayerfigure.js';
 
@@ -142,9 +143,10 @@ export function zetAvatar(r, slot, avatar = {}, opts = {}) {
   const naam = typeof avatar.naam === 'string' && avatar.naam.trim() ? avatar.naam.trim().slice(0, 24) : null;
   const kleur = /^#[0-9a-f]{6}$/i.test(avatar.kleur || '') ? avatar.kleur : null;
   const outfit = cleanOutfitCode(avatar.outfit); // de kleding van de speler (clothing.js encodeOutfit): optioneel, een oude client kent hem niet
+  const ui = cleanUiterlijkCode(avatar.ui);
   const wens = cleanFigure(avatar.fig);
   const fig = !wens ? null : opts.join ? freeFigure(r.spelers, slot, wens) : holderOf(r.spelers, wens, slot) ? null : wens;
-  s.avatar = { ...(s.avatar || {}), ...(char ? { char } : {}), ...(naam ? { naam } : {}), ...(kleur ? { kleur } : {}), ...(outfit ? { outfit } : {}), ...(fig ? { fig } : {}) };
+  s.avatar = { ...(s.avatar || {}), ...(char ? { char } : {}), ...(naam ? { naam } : {}), ...(kleur ? { kleur } : {}), ...(outfit ? { outfit } : {}), ...(ui ? { ui } : {}), ...(fig ? { fig } : {}) };
   maakUniek(r, s);
   return s.avatar;
 }
@@ -204,7 +206,7 @@ export const WELKOM_BUDGET = 1400;   // het welkom heeft er zelf ook nog velden 
 const jsonBytes = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
 const lijstBericht = (r, mode) => ({ k: 'spelers', max: r.max, lijst: lijst(r).map(({ slot, char, rol, verbinding, avatar }) => {
   let av = avatar;
-  if (av && mode === 1) { const { outfit, ...rest } = av; av = Object.keys(rest).length ? rest : null; }
+  if (av && mode === 1) { const { outfit, ui, ...rest } = av; av = Object.keys(rest).length ? rest : null; }
   if (mode === 2) av = avatar && cleanFigure(avatar.fig) ? { fig: avatar.fig } : null; // G48: de figuur (een paar bytes) gaat altijd mee
   return { slot, char, rol, verbinding, ...(av ? { avatar: av } : {}) };
 }) });
@@ -215,7 +217,7 @@ export function lijstEvent(r, budget = LIJST_BUDGET) {
 // De outfits die niet in het lijstbericht pasten, in berichten { k: 'outfits', lijst: [{ slot, o }] } die elk binnen het budget blijven.
 export function outfitBerichten(r, ev = lijstEvent(r), budget = LIJST_BUDGET) {
   const heeft = new Set((ev.lijst || []).filter((s) => s.avatar && s.avatar.outfit).map((s) => s.slot));
-  const open = lijst(r).filter((s) => s.avatar && s.avatar.outfit && !heeft.has(s.slot)).map((s) => ({ slot: s.slot, o: s.avatar.outfit }));
+  const open = lijst(r).filter((s) => s.avatar && s.avatar.outfit && !heeft.has(s.slot)).map((s) => ({ slot: s.slot, o: s.avatar.outfit, ...(s.avatar.ui ? { u: s.avatar.ui } : {}) }));
   const uit = []; let rij = [];
   for (const o of open) {
     if (rij.length && jsonBytes({ k: 'outfits', lijst: [...rij, o] }) > budget) { uit.push({ k: 'outfits', lijst: rij }); rij = []; }
@@ -229,11 +231,11 @@ export function lijstBerichten(r, budget = LIJST_BUDGET) { const ev = lijstEvent
 export function leesOutfitsEvent(b) {
   if (!b || b.k !== 'outfits' || !Array.isArray(b.lijst) || b.lijst.length > ABS_MAX) return null;
   const out = [];
-  for (const x of b.lijst) if (x && Number.isInteger(x.slot) && x.slot >= 0 && x.slot < ABS_MAX && cleanOutfitCode(x.o)) out.push({ slot: x.slot, o: x.o });
+  for (const x of b.lijst) if (x && Number.isInteger(x.slot) && x.slot >= 0 && x.slot < ABS_MAX && cleanOutfitCode(x.o)) out.push({ slot: x.slot, o: x.o, ...(cleanUiterlijkCode(x.u) ? { u: x.u } : {}) });
   return out;
 }
 // De ontvanger zet de outfits in zijn lijst (een nieuwe lijst; slots die er niet zijn worden overgeslagen).
-export const voegOutfitsSamen = (roster, outfits) => (roster || []).map((s) => { const o = (outfits || []).find((x) => x.slot === s.slot); return o ? { ...s, avatar: { ...(s.avatar || {}), outfit: o.o } } : s; });
+export const voegOutfitsSamen = (roster, outfits) => (roster || []).map((s) => { const o = (outfits || []).find((x) => x.slot === s.slot); return o ? { ...s, avatar: { ...(s.avatar || {}), outfit: o.o, ...(o.u ? { ui: o.u } : {}) } } : s; });
 export function leesLijstEvent(b) {
   if (!b || b.k !== 'spelers' || !Array.isArray(b.lijst) || b.lijst.length > ABS_MAX) return null;
   const seen = new Set(); const out = [];
@@ -241,7 +243,7 @@ export function leesLijstEvent(b) {
     if (!s || !Number.isInteger(s.slot) || s.slot < 0 || s.slot >= ABS_MAX || seen.has(s.slot) || !charInfo(s.char)) return null;
     if (s.avatar !== undefined && (!s.avatar || typeof s.avatar !== 'object')) return null;
     const av = s.avatar && typeof s.avatar === 'object' ? s.avatar : null;
-    seen.add(s.slot); out.push({ slot: s.slot, char: s.char, rol: s.rol === 'host' ? 'host' : 'gast', verbinding: ['ok', 'lag', 'lost'].includes(s.verbinding) ? s.verbinding : 'ok', ...(av ? { avatar: { ...(charInfo(av.char) && !MAIN_CHARS.some((m) => m.id === av.char) ? { char: av.char } : {}), ...(typeof av.naam === 'string' ? { naam: av.naam.slice(0, 24) } : {}), ...(/^#[0-9a-f]{6}$/i.test(av.kleur || '') ? { kleur: av.kleur } : {}), ...(cleanOutfitCode(av.outfit) ? { outfit: av.outfit } : {}), ...(cleanFigure(av.fig) ? { fig: av.fig } : {}) } } : {}) });
+    seen.add(s.slot); out.push({ slot: s.slot, char: s.char, rol: s.rol === 'host' ? 'host' : 'gast', verbinding: ['ok', 'lag', 'lost'].includes(s.verbinding) ? s.verbinding : 'ok', ...(av ? { avatar: { ...(charInfo(av.char) && !MAIN_CHARS.some((m) => m.id === av.char) ? { char: av.char } : {}), ...(typeof av.naam === 'string' ? { naam: av.naam.slice(0, 24) } : {}), ...(/^#[0-9a-f]{6}$/i.test(av.kleur || '') ? { kleur: av.kleur } : {}), ...(cleanOutfitCode(av.outfit) ? { outfit: av.outfit } : {}), ...(cleanUiterlijkCode(av.ui) ? { ui: av.ui } : {}), ...(cleanFigure(av.fig) ? { fig: av.fig } : {}) } } : {}) });
   }
   return { max: clampMax(b.max), spelers: dedupeFigures(out) }; // G48: nooit twee keer Tammo of Tessa, ook niet van een oude of kapotte host
 }

@@ -16,6 +16,11 @@ export const HAIR_COLORS = [
   { id: 'blauw', label: 'Zeeblauw', price: 55, hair: 0x2f6fb0 },
   { id: 'platina', label: 'Platina', price: 45, hair: 0xe6e2d8 },
   { id: 'zonnegeel', label: 'Zonnegeel', price: 50, hair: 0xe0c24a },
+  // karaktermaker (19-12): append-only, de outfit-code gebruikt het nummer
+  { id: 'koper', label: 'Koperrood', price: 40, hair: 0xb8602a },
+  { id: 'zilver', label: 'Zilvergrijs', price: 45, hair: 0x9a9aa0 },
+  { id: 'paars', label: 'Violet', price: 55, hair: 0x6a3fa0 },
+  { id: 'karmijn', label: 'Karmijn', price: 55, hair: 0xa02030 },
 ];
 export const HAIR_COLOR_BY_ID = Object.fromEntries(HAIR_COLORS.map((c) => [c.id, c]));
 // Lichaamsvormen (ronde 3): kleding en haar zijn niet aan een geslacht gebonden, alleen de pasvorm hangt van het lichaam af. Een type

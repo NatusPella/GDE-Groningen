@@ -61,6 +61,7 @@ import {
   completeSetIds, wornSet, cooldownBusy, wearPiece, wardrobeSnapshot, wardrobeRestore, takeOffSlot, setLocalCharProvider, emitLocalOutfitChange, cyclePreset, getHair, setHair, wornPieces, onKitChange, kitActive, kitExtrasOf,
 } from './clothing.js';
 import { HAIR_COLORS, HAIR_STYLES, hairPrice, parseHair, hairReaction } from './clothinghair.js';
+import { getUiterlijkSave, applyUiterlijkSave, pasOverlayToe, setLokaalPersonage, ontgrendelHaar } from './uiterlijk.js'; // karaktermaker (19-12)
 import { stukSpec, setSpec, haarSpec } from './spullen3d.js';
 import { hairGroups, cutLine, colorBlock } from './kapperkeuze.js'; // de kapper aan de stoel: groepen en een regel bij het knippen (epic Autotuning ronde 4)
 import { playHair } from './tuningsfx.js';
@@ -452,6 +453,7 @@ export function initShops(world) {
   worldRef = world;
   state.unlockBase = null; // een nieuw spel bepaalt zijn basislijn bij de eerste vraag; een save overschrijft hem in applyShopSave
   world.cycleOutfit = (dir) => cycleOutfit(world, dir); // the 6 key (player.js)
+  setLokaalPersonage(() => currentChar(world)); // karaktermaker: de uiterlijk-code die coopnet.js meestuurt hoort bij dit personage
   setLocalCharProvider(() => currentChar(world)); // coopnet.js stuurt de kleding van dit personage mee bij het meedoen
   if (offKit) offKit();
   offKit = onKitChange(() => applyLooks()); // het clubtenue (footballkit.js) komt over je outfit en gaat net zo naar de figuren en naar de anderen
@@ -1737,7 +1739,7 @@ function hairSections(world) {
     if (!pay(world, price)) return null;
     setHair(ch, style, color);
     applyLooks();
-    h.zet(() => { setHair(ch, cur.style, cur.color); applyLooks(); return true; }, () => recordUnique(world, 'kapsels', `${ch}:${style}.${color}`));
+    h.zet(() => { setHair(ch, cur.style, cur.color); applyLooks(); return true; }, () => { recordUnique(world, 'kapsels', `${ch}:${style}.${color}`); ontgrendelHaar(ch, style, color); }); // karaktermaker: pas als het niet meer terug kan staat dit haar ook in de kast
     playHair(world, style, color !== cur.color); // schaar, tondeuse of föhn
     return `${cutLine(style, color !== cur.color, Math.floor(world.time || 0))} ${text} ${reaction(style, color)}`;
   };
@@ -2028,6 +2030,7 @@ function applyLooks() {
     // the worn pieces (or the story's outfit) over the character's own colours; look carries what the model needs (top, shoes, hat ...)
     // and the hair (a part of the outfit, clothinghair.js: style and colour, or the character's own colour)
     Object.assign(app, baseLook[ch], outfitToLook(effectiveWorn(ch), baseLook[ch], kitExtrasOf(ch)));
+    pasOverlayToe(app, ch); // karaktermaker: huid, lengte en ogen van de keuze van de speler (zonder keuze verandert er niets)
   }
   refreshCharacterMeshes();
   for (const o of state.vehicles) if (o.v) setRider(o.v);
@@ -2484,6 +2487,7 @@ export function getShopSave() {
     ownedOutfits: ownedSetIds(),
     storyOutfit: storyLookKey(),
     kleding: getClothingSave(),
+    uiterlijk: getUiterlijkSave(), // karaktermaker: een save zonder dit blok houdt het standaarduiterlijk
     // the old field stays (derived) for an older build; clothing.js's block holds the real hair
     hair: Object.fromEntries(['tammo', 'anita'].map((c) => { const h = parseHair(getHair(c)); return [c, { color: h.color, style: h.style }]; })),
     heroColor: state.heroColor,
@@ -2503,9 +2507,10 @@ export function getShopSave() {
 const isColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 
 export function applyShopSave(world, d) {
-  if (!d || typeof d !== 'object') { applyClothingSave(null); return; }
+  if (!d || typeof d !== 'object') { applyClothingSave(null); applyUiterlijkSave(null); return; }
   // the new block (clothing.js) or, in an older save, the old sets (outfit and ownedOutfits) turned into pieces
   applyClothingSave(d.kleding, d);
+  applyUiterlijkSave(d.uiterlijk);
   if (typeof d.storyOutfit === 'string') forceStoryLook(d.storyOutfit);
   state.heroColor = isColor(d.heroColor) ? d.heroColor : null;
   state.heroUpgrades = Array.isArray(d.heroUpgrades) ? d.heroUpgrades.filter((id) => CAR_UPGRADES.some((u) => u.id === id)) : [];

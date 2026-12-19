@@ -115,7 +115,7 @@ import { hapticEvent } from './haptics.js';
 import { recordStat, setStatMax } from './achievements.js';
 import { hitNetBody, hitFromNet, hitNetDue, makeHitMark, markHit } from './combatfeel.js'; // raakbevestiging voor de kogel van een gast (#1290)
 import { isMeerijtip, trekMeerijtipIn, MEERIJTIP_KEY } from './multiplayermeerijcam.js';
-import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
+import { localOutfitCode, cleanOutfitCode, onLocalOutfitChange } from './clothing.js'; import { localUiterlijkCode, cleanUiterlijkCode } from './uiterlijk.js'; // karaktermaker: huid, lengte en ogen gaan als korte code mee import { zetGroepWarpHaken } from './groepwarp.js'; // een warp of de vluchtboot neemt de gasten mee (audit speelbaarheid 23-11)
 import { devWarn } from './devwarn.js';
 import { hostTick as groepenHostTick, hostMessage as groepenHostMessage, readEvent as groepenLees, hostNet, uitnodigingTik as groepenUitnodigingTik, meldAntwoord as groepenMeldAntwoord } from './storygroupsnet.js'; // parallelle verhalen (#1708)
 import { recipientsFor as groepOntvangers, sendTo as groepStuur, allTogether as groepAllesSamen } from './groupscene.js'; // een filmpje of dialoog is van de groep (#1710)
@@ -148,7 +148,8 @@ export function handshakeInfo({ tiles, story }) {
   const p = onlineProfiel();
   // de kleding van dit apparaat (clothing.js): een korte code, optioneel; een oudere client negeert het veld
   const outfit = localOutfitCode();
-  if (p.naam || outfit) info.avatar = { ...(p.naam ? { naam: p.naam, kleur: p.kleur } : {}), outfit };
+  const ui = localUiterlijkCode(); // alleen als de speler zijn uiterlijk koos: anders blijft het bericht gelijk aan dat van een oude client
+  if (p.naam || outfit) info.avatar = { ...(p.naam ? { naam: p.naam, kleur: p.kleur } : {}), outfit, ...(ui ? { ui } : {}) };
   return info;
 }
 function onlineProfiel() {
@@ -2300,11 +2301,11 @@ export function handleEvent(world, body, van = 0) {
       return true;
     }
     case 'outfit': { // een speler heeft andere kleding aangedaan (clothing.js): de host zet de code in de spelerslijst voor iedereen; een oudere host kent het bericht niet en negeert het
-      const code = cleanOutfitCode(body.o);
+      const code = cleanOutfitCode(body.o), ui = cleanUiterlijkCode(body.u);
       if (!code || !n || n.role !== 'host' || van < 1) return false;
       const sp = n.hub.roster.spelers.find((x) => x.slot === van);
-      if (!sp || (sp.avatar && sp.avatar.outfit === code)) return false;
-      zetAvatar(n.hub.roster, van, { outfit: code });
+      if (!sp || (sp.avatar && sp.avatar.outfit === code && (sp.avatar.ui || null) === (ui || null))) return false;
+      zetAvatar(n.hub.roster, van, { outfit: code, ...(ui ? { ui } : {}) });
       lijstAankondigen(world, n);
       return true;
     }
@@ -2796,15 +2797,16 @@ function lijstAankondigen(world, n) {
 export function stuurOutfit(world) {
   const n = world && world.coopNet;
   if (!n) return false;
-  const code = localOutfitCode();
-  if (n.outfitVerstuurd === code) return false;
-  n.outfitVerstuurd = code;
+  const code = localOutfitCode(), ui = localUiterlijkCode();
+  const sleutel = ui ? code + '|' + ui : code; // dedup: alleen bij een echte wijziging (kleding of uiterlijk), niet elke tik
+  if (n.outfitVerstuurd === sleutel) return false;
+  n.outfitVerstuurd = sleutel;
   if (n.role === 'host') {
-    zetAvatar(n.hub.roster, 0, { outfit: code });
+    zetAvatar(n.hub.roster, 0, { outfit: code, ...(ui ? { ui } : {}) });
     lijstAankondigen(world, n);
     return true;
   }
-  try { return !!n.session.sendEvent({ k: 'outfit', o: code }); } catch (e) { return false; }
+  try { return !!n.session.sendEvent({ k: 'outfit', o: code, ...(ui ? { u: ui } : {}) }); } catch (e) { return false; }
 }
 // ---- G48: je eigen figuur (Tammo, Tessa of je eigen figuur, multiplayerfigure.js)
 // De keuze van dit apparaat (Pauzemenu > Spelers), '' = wie je nu speelt.

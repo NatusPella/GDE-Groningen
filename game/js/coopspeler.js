@@ -10,6 +10,7 @@ import { charInfo, standaardFiguur } from './coopplayers.js';
 import { schoonNaam } from './net/serverlijst.js';
 import { isVerhaalrol } from './cooproles.js';
 import { ownOutfitCode, decodeOutfit, outfitToLook } from './clothing.js';
+import { cleanUiterlijkCode, lookVanCode } from './uiterlijk.js'; // karaktermaker: huid, lengte en ogen van een medespeler
 import { cleanFigure, isStoryFigure, OWN_FIGURE } from './multiplayerfigure.js';
 
 export const KNOP_RENNEN = 1, KNOP_HANDREM = 2, KNOP_SPRING = 4, KNOP_BUK = 8, KNOP_AANVAL = 16, KNOP_ZICHT = 32; // aanval: de aanvalsknop van een gast met een wapen (coopwapen.js); zicht: rechtermuisknop vast met een wapen met een kijker (jachtgeweer): richten door de kijker
@@ -43,6 +44,7 @@ export function avatarVan(speler = {}, slot = 0) {
     kleding: typeof av.kleding === 'string' && av.kleding.trim() ? av.kleding.slice(0, 40) : basis.kleding,
     huid: basis.huid, seed: basis.seed, variant: basis.variant,
     outfit: ownOutfitCode(av.outfit), // de kleding van de speler zelf (optioneel); zonder code, of met de beginkleding van Tammo of Tessa, de figuur uit de lobby (F3e)
+    ...(cleanUiterlijkCode(av.ui) ? { ui: cleanUiterlijkCode(av.ui) } : {}), // karaktermaker: optioneel; een oude client of een speler zonder keuze heeft hem niet
     fig: cleanFigure(av.fig) || cleanFigure(bron.fig) || OWN_FIGURE, // G48: Tammo, Tessa of de eigen figuur (multiplayerfigure.js); een oude client: de eigen figuur
   };
 }
@@ -50,6 +52,13 @@ export function avatarVan(speler = {}, slot = 0) {
 // Uiterlijk voor models3d_people.buildPersonMesh: altijd een eigen figuur (seed en
 // kleur), nooit het model van een verhaalfiguur.
 export function avatarLook(avatar) {
+  const l = avatarLookBasis(avatar);
+  const a = avatar && avatar.seed != null ? avatar : avatarVan(avatar);
+  const u = a.ui ? lookVanCode(a.ui, a.fig === 'anita' || a.variant === 'female' ? 'anita' : 'tammo') : null;
+  if (!u) return l; // zonder code is het resultaat byte voor byte gelijk aan dat van voor de karaktermaker
+  return { ...l, skin: u.appearance.skin, opts: { ...(l.opts || {}), look: { ...((l.opts && l.opts.look) || {}), heightScale: u.look.heightScale, eyeColor: u.look.eyeColor } } };
+}
+function avatarLookBasis(avatar) {
   const a = avatar && avatar.seed != null ? avatar : avatarVan(avatar);
   // met een outfit-code draagt de medespeler zijn eigen kleding (zelfde modellen en compositie als de speler); zonder code de kleur van zijn avatar
   const worn = a.outfit ? decodeOutfit(a.outfit) : null;
@@ -70,7 +79,7 @@ export function avatarLook(avatar) {
 export function lookMeshArgs(look, appearances = {}) {
   if (look && look.story) {
     const app = appearances[look.story] || {};
-    return [look.shirt != null ? look.shirt : app.shirt, app.skin, { ...app, ...(look.opts || {}), ...(look.shirt != null ? { shirt: look.shirt } : {}) }];
+    return [look.shirt != null ? look.shirt : app.shirt, look.skin != null ? look.skin : app.skin, { ...app, ...(look.opts || {}), ...(look.shirt != null ? { shirt: look.shirt } : {}) }];
   }
   return [look.shirt, look.skin, look.opts];
 }
