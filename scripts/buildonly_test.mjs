@@ -10,7 +10,6 @@ import { BUILD_ONLY } from './lib/buildonly.mjs';
 
 // bouw-only volgens de grafiek maar bewust niet uitgesloten
 const KEEP = {
-  'portalcull.js': 'render-streaming v077 (#1460, ADR 0081): portaalculling voor interieurs als pure logica; de aansluiting volgt met de portalen van de interieurs (scripts/portalcull_test.mjs, docs/RENDER-STREAMING.md)',
   'lijnbussen.js': 'loopbanen v077 (#1375): de vaste lijndienst op de echte bussen als pure logica; de aansluiting op het verkeer en de busbijbaan volgt (scripts/lijnbussen_test.mjs)',
   'thuiskeuze.js': 'loopbanen v077 (#1372, #1373): de hoeve en het museum als thuis kiezen, pure laag tussen homegrowth.js en homebase.js; het scherm volgt (scripts/thuiskeuze_test.mjs)',
   'positieid.js': 'wereld v077 (#1184): stabiel id uit de positie met migratie van oude ids als pure logica; de aansluiting op de plaatsing en de save volgt (scripts/positieid_test.mjs)',

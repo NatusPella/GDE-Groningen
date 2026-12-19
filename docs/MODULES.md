@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2332 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2333 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -459,7 +459,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | crowdplan.js | 179 | Publiek (bouwsteen G0b): de pure kant van een herbruikbaar publiek langs een parcours of rond een plein. |
 | ctxidentiteit.js | 27 | Eigen identiteit per context (#1004, ADR 0040 "eigen identiteit per context"): een proefset van twee, golf en farming. |
 | cuegestures.js | 41 | Automatische gebaren bij een regel (#955 #956): welke pose-clip (poseclips.js) past bij wat er gezegd wordt? Puur en deterministisch: dezelfde tekst, hetzelf... |
-| cullbvh.js | 207 | Hierarchical culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 1). |
+| cullbvh.js | 213 | Hierarchical culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 1). |
 | cutaudio.js | 119 | Sound for staged cutscenes (#117, #173): a pure plan from a scene def. |
 | cutdirector.js | 137 | Directing engine for dialogue scenes (cutscene quality system, docs/CUTSCENE-REGIE-21-11.md): from semantic data (who speaks, to whom, emotion, kind of line)... |
 | cutgates.js | 23 | Poorten voor de losse regiemomenten (landmark-orbit, Ommelanden-scène, …): zo'n scène zet de camera over en pauzeert de wereld, dus hij mag nooit beginnen mi... |
@@ -894,6 +894,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiornpc.js | 99 | The people in an interior (epic Interieurs, #1150): the look of each role as plain data (what buildPersonMesh wants), deterministic from the building seed an... |
 | interiorplaces.js | 119 | Named places that can be entered (epic Interieurs, #1150; wish of the owner 28-11: "Ook alle kerken en belangrijke gebouwen"). |
 | interiorplanner.js | 30 | Which interiors live right now (epic Interieurs, #1150): the rule of the stream planner for interiors, as a pure function so a walk along a street can be sim... |
+| interiorportals.js | 61 | The portals of a live interior (#1460, ADR 0081; docs/RENDER-STREAMING.md laag 2, docs/INTERIEUR-PERFORMANCE.md eis 4). |
 | interiorprops_data.js | 31 | GEGENEREERD door scripts/akte1/meubels_converteer.mjs uit de CC0-packs van Quaternius (zie docs/MEUBEL-LICENTIES.md). |
 | interiorprops3d.js | 145 | Meubels en huisraad uit het interieurregister (propregister.js INTERIEUR_REGISTER; de data maakt scripts/akte1/meubels_converteer.mjs in interiorprops_data.js). |
 | interiorrules.js | 151 | From a building to its interior plan (epic Interieurs, #1150): is it enterable, what kind, how big is the hall behind the front door, and what is in it. |
@@ -1032,7 +1033,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1901 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1903 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 987 | - |
@@ -1397,7 +1398,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | poolwater.js | 69 | Mooi zwembadwater (#1580): helder blauw, lichtkringen (caustics) op de bodem, baanlijnen en tegels die je door het water ziet, glinsterende reflecties van de... |
 | popinrules.js | 55 | Pop-in regels (#1016). |
 | popstagger.js | 29 | Spreads the periodic population work over several frames (efficiency audit): cars, bikes, scooters, motors and pedestrians used to land on one frame (a 1-4 m... |
-| portalcull.js | 54 | Portal culling for interiors (#1460, v077-p-render; docs/RENDER-STREAMING.md laag 2, docs/INTERIEUR-PERFORMANCE.md eis 4). |
+| portalcull.js | 72 | Portal culling for interiors (#1460, v077-p-render; docs/RENDER-STREAMING.md laag 2, docs/INTERIEUR-PERFORMANCE.md eis 4). |
 | portalcut3d.js | 207 | Openings where a street, cycleway or footway runs through a building (passages.js): the building materials discard their fragments inside the passage boxes n... |
 | poseclips.js | 561 | Pose-clips voor cutscenes (#955 #956): een bibliotheek van gebaren en handelingen als keyframe-tabellen, zonder mocap en zonder assets. |
 | positieid.js | 67 | Een stabiel id uit de positie (#1184): winkels, garages, horeca, kits en koe-plekken krijgen een id dat alleen van de plek afhangt (soort + de plek op 0,5 m ... |
@@ -1588,7 +1589,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
-| scene3d/cull3d.js | 403 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
+| scene3d/cull3d.js | 462 | Buiten beeld, buiten het werk: voertuigen, mensen, dieren en vaste groepen die buiten het zicht (plus het bereik van hun schaduw) vallen, slaan het beeld over. |
 | scene3d/kissheart3d.js | 97 | Het kushartje: een camerawijzende sprite uit een canvas. |
 | scene3d/occlusion3d.js | 130 | The game side of occlusion culling (#1460, v077-p-render; docs/RENDER-STREAMING.md, laag 2). |
 | scene3d/pedfade3d.js | 48 | Voetgangers verdwijnen en verschijnen met een schermdeur-dither: per materiaal een kloon met een uFade-uniform in 16 stappen, die hetzelfde programma delen. |

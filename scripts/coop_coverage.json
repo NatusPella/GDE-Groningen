@@ -3478,6 +3478,10 @@
    "reden": "Alleen beeld: portaalculling van interieurs per client (#1460)."
   },
   {
+   "glob": "interiorportals",
+   "reden": "Alleen beeld: de deur en de ramen van het eigen levende interieur als portalen voor de eigen camera (#1460); niets over het net."
+  },
+  {
    "glob": "modularwear",
    "reden": "Alleen beeld: kledingdelen (politiepet, uniformdetails) volgen uit de look; elke client bouwt ze zelf."
   },

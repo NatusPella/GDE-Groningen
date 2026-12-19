@@ -123,16 +123,18 @@ function boxPlanes(planes, A, o, st) {
   }
   return inside;
 }
-// squared distance from (ex, ey, ez) to the nearest and farthest point of a box
+// squared distance from (ex, ey, ez) to the nearest and farthest point of a box, into _d[0] (a returned double is boxed when the
+// call is not inlined: ~4 kB per frame once the query grew an occlusion or portal callback)
+const _d = new Float64Array(1);
 function near2(e, A, o) {
   const ex = e[0], ey = e[1], ez = e[2], x0 = A[o], y0 = A[o + 1], z0 = A[o + 2], x1 = A[o + 3], y1 = A[o + 4], z1 = A[o + 5];
   const dx = ex < x0 ? x0 - ex : ex > x1 ? ex - x1 : 0, dy = ey < y0 ? y0 - ey : ey > y1 ? ey - y1 : 0, dz = ez < z0 ? z0 - ez : ez > z1 ? ez - z1 : 0;
-  return dx * dx + dy * dy + dz * dz;
+  _d[0] = dx * dx + dy * dy + dz * dz;
 }
 function far2(e, A, o) {
   const ex = e[0], ey = e[1], ez = e[2], x0 = A[o], y0 = A[o + 1], z0 = A[o + 2], x1 = A[o + 3], y1 = A[o + 4], z1 = A[o + 5];
   const dx = Math.max(ex - x0, x1 - ex), dy = Math.max(ey - y0, y1 - ey), dz = Math.max(ez - z0, z1 - ez);
-  return dx * dx + dy * dy + dz * dz;
+  _d[0] = dx * dx + dy * dy + dz * dz;
 }
 
 // The pixels per metre at distance 1: the focal length of the camera in pixels (vertical field of view, viewport height).
@@ -167,15 +169,18 @@ export function treeQuery(t, planes, eye, opts, out, why = null) {
       if (bIn === 0) { cullAll(b.items, 'frustum'); continue; }
       if (bIn === 1) { bIn = boxPlanes(planes, bb, 0, st); if (bIn === 0) { cullAll(b.items, 'frustum'); continue; } }
       const lim = Math.max(maxDist, b.maxFar || 0);
-      const bn2 = near2(eye, bb, 0);
+      near2(eye, bb, 0);
+      const bn2 = _d[0];
       if (bn2 > lim * lim) { cullAll(b.items, 'distance'); continue; }
-      const allNear = !(b.maxFar > 0) && far2(eye, bb, 0) <= md2;
+      let allNear = false;
+      if (!(b.maxFar > 0)) { far2(eye, bb, 0); allNear = _d[0] <= md2; }
       if (occ && occ(bb, 0)) { st.blockOccluded++; cullAll(b.items, 'occluded'); continue; }
       for (const i of b.items) {
         st.items++;
         const o = i * 6;
         if (bIn === 1 && boxPlanes(planes, B, o, st) === 0) { out[i] = 0; st.frustum++; if (why !== null) why[i] = WHY_FRUSTUM; continue; }
-        const n2 = near2(eye, B, o);
+        near2(eye, B, o);
+        const n2 = _d[0];
         if (!allNear) { const f = t.far[i] > 0 ? t.far[i] : maxDist; if (n2 > f * f) { out[i] = 0; st.distance++; if (why !== null) why[i] = WHY_DISTANCE; continue; } }
         if (minPx > 0 && focal > 0) { const r = t.rad[i], d = Math.sqrt(n2); if (d > r && 2 * r * focal < minPx * Math.max(1e-6, d)) { out[i] = 0; st.small++; if (why !== null) why[i] = WHY_SMALL; continue; } } // projectedPx inline (no boxed return)
         if (occ && occ(B, o)) { out[i] = 0; st.occluded++; if (why !== null) why[i] = WHY_OCCLUDED; continue; }
@@ -195,7 +200,8 @@ export function bruteQuery(t, planes, eye, opts, out) {
     const o = i * 6, B = t.box;
     out[i] = 0;
     if (boxPlanes(planes, B, o, st) === 0) { st.frustum++; continue; }
-    const n2 = near2(eye, B, o);
+    near2(eye, B, o);
+    const n2 = _d[0];
     const f = t.far[i] > 0 ? t.far[i] : maxDist;
     if (n2 > f * f) { st.distance++; continue; }
     if (opts.minPx > 0 && opts.focal > 0 && projectedPx(t.rad[i], Math.sqrt(n2), opts.focal) < opts.minPx) { st.small++; continue; }

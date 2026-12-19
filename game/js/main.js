@@ -254,7 +254,9 @@ import { initOmmelandFun, updateOmmelandFun, tryOmmelandInteract } from './ommel
 import { BEPPE_KIND } from './beppe_garden.js';
 import { assignRealSetResolver, assignHeroLookProvider } from './cutscenehost.js';
 import { resolveRealSet } from './realsetrun.js'; // cutscenes en binnenmissies spelen in een echt pand (docs/CUTSCENE-INTERIEURS-22-11.md)
-import { INTERIOR_KIND, assignInteriorHooks } from './interiors.js'; // echt binnen lopen door de voordeur van panden (#1150)
+import { INTERIOR_KIND, assignInteriorHooks, insideInterior } from './interiors.js'; // echt binnen lopen door de voordeur van panden (#1150)
+import { setPortalSource } from './scene3d/cull3d.js';
+setPortalSource(insideInterior); // #1460: portaalculling zolang de camera in een interieur is (interiorportals.js, portalcull.js)
 import { registerSponsorPanden, linkCareer } from './sponsorpanden.js'; // sponsorpanden van het voetbal in de Bezit-pandindex
 import { installBezitInterior } from './bezitinterior.js'; // het beheer van je eigen pand aan de toonbank (#1102)
 import { tryAaien, updateAaien } from './aaien.js';

@@ -13,6 +13,8 @@ import { endStaticHoldWalk } from './statichold3d.js';
 import { prepareOcclusion, occludedSphereAt, occludedBoxAt, occlusionActive, occlusionStats } from './occlusion3d.js';
 import { focalPx, projectedPx, makeCullTree, treeAdd, treeUpdate, treeRemove, treeQuery, WHY_SMALL, WHY_OCCLUDED } from '../cullbvh.js';
 import { frustumPlanes } from '../drawpool.js';
+import { interiorPortals, hallBox, eyeInHall } from '../interiorportals.js';
+import { portalRects, boxThroughPortalsAt } from '../portalcull.js';
 import { setLodScreen, lodScreenNow, lodBiasNow } from '../lodlevels.js';
 import { beginGpuFrame, endGpuFrame, gpuFrameMs } from '../gputimer.js';
 import { setPoolOcclusion } from '../multidraw3d.js';
@@ -21,7 +23,7 @@ const host = { scene: null, cam: null, vehicleMeshes: null, pedMeshes: null, wil
 export function bindCullHost(h) {
   Object.assign(host, h);
   // the cells of the multi-draw pools (buildings, roads) in the main pass: hidden behind the occluders (#1460)
-  setPoolOcclusion({ active: () => occlusionActive() && !perfOff('occlusiepool'), test: (A, o) => { const hid = occludedSphereAt(A, o); if (hid) rs.poolOccluded++; return hid; } });
+  setPoolOcclusion({ active: () => (occlusionActive() && !perfOff('occlusiepool')) || _portal, test: poolHidden });
 }
 
 // #1460 (docs/RENDER-STREAMING.md): the layers on top of the frustum test. Small things: an actor or a loose group whose bounding
@@ -29,7 +31,56 @@ export function bindCullHost(h) {
 // the frame out (?perfoff=kleinobject). Occlusion: what passed the frustum and lies wholly behind the near buildings
 // (occlusion3d.js, ?perfoff=occlusie). A player's vehicle (own or another player's) is never cut by either (Samen spelen).
 export const MIN_PX = 1.5;
-const rs = { frames: 0, small: 0, occluded: 0, poolOccluded: 0, groupsSmall: 0, groupsOccluded: 0, playerVehicles: 0, bvhGroups: 0, bvhPlaneTests: 0 };
+const rs = { frames: 0, small: 0, occluded: 0, poolOccluded: 0, groupsSmall: 0, groupsOccluded: 0, playerVehicles: 0, bvhGroups: 0, bvhPlaneTests: 0, portalFrames: 0, portalHidden: 0 };
+
+// #1460 (ADR 0081, laag 2): portal culling while the camera is inside a live interior (interiors.js insideInterior): the hall is closed
+// but for the door and the windows of its front wall (interiorportals.js), so what lies wholly outside the hall and is not seen through
+// one of their screen rectangles (portalcull.js) sits the frame out: actors, groups, the cells of the multi-draw pools. Off with
+// ?perfoff=portaal, when the eye is not inside the hall itself (the door reveal, a camera behind a wall), and never for player vehicles.
+let _portal = false;
+let insideInterior = () => null; // interiors.js insideInterior, set by main.js (no import here: interiors.js imports scene3d.js)
+export function setPortalSource(fn) { insideInterior = typeof fn === 'function' ? fn : () => null; }
+const _rects = [], _hall = new Float64Array(6), _pbox = new Float64Array(6);
+const PORTAL_NEAR = 0.05;
+const portalCache = new WeakMap(); // plan -> { ground, quads, hall }
+function preparePortals(world) {
+  _portal = false;
+  if (perfOff('portaal')) return;
+  const ins = insideInterior();
+  if (!ins || !ins.plan || !ins.plan.frame || !ins.plan.hall) return;
+  let pc = portalCache.get(ins.plan);
+  if (!pc) {
+    const f = ins.plan.frame, m = world && world.map;
+    let g = 0;
+    try { g = (m && m.groundHeightAt ? m.groundHeightAt(f.ox, f.oy, 60) : 0) || 0; } catch (e) { g = 0; } // the same ground as interiors.js builds on
+    pc = { ground: g, quads: interiorPortals(ins.plan, g), hall: hallBox(ins.plan, g) };
+    portalCache.set(ins.plan, pc);
+  }
+  if (!eyeInHall(ins.plan, pc.ground, _ex, _ey, _ez)) return;
+  portalRects(_cullProj.elements, pc.quads, PORTAL_NEAR, _rects);
+  for (let i = 0; i < 6; i++) _hall[i] = pc.hall[i];
+  _portal = true;
+  rs.portalFrames++;
+}
+// the box A[o..o+5] wholly outside the hall and not seen through a portal?
+function portalHidden(A, o) {
+  if (!_portal) return false;
+  if (A[o] <= _hall[3] && A[o + 3] >= _hall[0] && A[o + 1] <= _hall[4] && A[o + 4] >= _hall[1] && A[o + 2] <= _hall[5] && A[o + 5] >= _hall[2]) return false;
+  if (boxThroughPortalsAt(_cullProj.elements, _rects, A, o, PORTAL_NEAR)) return false;
+  rs.portalHidden++;
+  return true;
+}
+// a sphere A[o..o+3] (grown by g) as a box for portalHidden
+function sphereBox(A, o, g) {
+  const r = A[o + 3] + g;
+  _pbox[0] = A[o] - r; _pbox[1] = A[o + 1] - r; _pbox[2] = A[o + 2] - r; _pbox[3] = A[o] + r; _pbox[4] = A[o + 1] + r; _pbox[5] = A[o + 2] + r;
+  return _pbox;
+}
+function poolHidden(A, o) {
+  let hid = occludedSphereAt(A, o) || (_portal && portalHidden(sphereBox(A, o, 0), 0));
+  if (hid) rs.poolOccluded++;
+  return hid;
+}
 const playerVehicleIds = new Set();
 function notePlayerVehicles(world) {
   playerVehicleIds.clear();
@@ -94,7 +145,7 @@ function cullActor(mesh, id) {
   if (inView) {
     // what a seen actor keeps hidden (a driver's figure, lamps that are off, a holstered weapon) is not walked either (below)
     // #1460: in view, but too small to show (a sub-pixel cyclist 400 m away) or wholly behind the near buildings
-    if ((_small || _occ) && !(_kind === 'voertuig' && playerVehicleIds.has(id))) {
+    if ((_small || _occ || _portal) && !(_kind === 'voertuig' && playerVehicleIds.has(id))) {
       const p = mesh.position;
       let cut = false;
       // (no doubles passed to a call: projectedPx inline, the sphere through _sph; scripts/cull3d_bvh_test.mjs counts the bytes)
@@ -105,6 +156,10 @@ function cullActor(mesh, id) {
       if (!cut && _occ) {
         _sph[0] = p.x; _sph[1] = p.y; _sph[2] = p.z; _sph[3] = cr + _reach; // the shadow's reach as a bigger sphere: the same box as grow
         if (occludedSphereAt(_sph, 0)) { rs.occluded++; cut = 'occlusie'; }
+      }
+      if (!cut && _portal) {
+        _sph[0] = p.x; _sph[1] = p.y; _sph[2] = p.z; _sph[3] = cr + _reach;
+        if (portalHidden(sphereBox(_sph, 0, 0), 0)) cut = 'portaal';
       }
       if (cut) { ud.offscreen = true; ud.cullWhy = cut; mesh.visible = false; culledActors[nActors++] = mesh; return; }
     }
@@ -140,6 +195,7 @@ export function cullOffscreenActors(world = null, speed = 0) {
   _small = !perfOff('kleinobject');
   _occ = !!world && !perfOff('occlusie') && prepareOcclusion(host, world, speed);
   notePlayerVehicles(world);
+  preparePortals(world);
   rs.frames++;
   const reach = actorShadowReach(host.sunDir);
   cullActorCache(host.vehicleMeshes, reach, 'voertuig');
@@ -322,7 +378,10 @@ function cullOffscreenGroups() {
       const dx = sp.center.x - _ex, dy = sp.center.y - _ey, dz = sp.center.z - _ez;
       if (projectedPx(sp.radius, Math.max(0, Math.sqrt(dx * dx + dy * dy + dz * dz) - sp.radius), _focal) < MIN_PX) { rs.groupsSmall++; c.userData.cullWhy = 'klein'; c.visible = false; culledGroups[nGroups++] = c; continue; }
     }
-    if (_occ) { _sph[0] = sp.center.x; _sph[1] = sp.center.y; _sph[2] = sp.center.z; _sph[3] = sp.radius; if (occludedSphereAt(_sph, 0)) { rs.groupsOccluded++; c.userData.cullWhy = 'occlusie'; c.visible = false; culledGroups[nGroups++] = c; } }
+    if (_occ || _portal) {
+      _sph[0] = sp.center.x; _sph[1] = sp.center.y; _sph[2] = sp.center.z; _sph[3] = sp.radius;
+      if ((_occ && occludedSphereAt(_sph, 0)) || (_portal && portalHidden(sphereBox(_sph, 0, 0), 0))) { rs.groupsOccluded++; c.userData.cullWhy = 'occlusie'; c.visible = false; culledGroups[nGroups++] = c; }
+    }
   }
 }
 
@@ -338,7 +397,7 @@ let treeFrame = 0;
 let _flags = new Uint8Array(256), _why = new Uint8Array(256), _seenAt = new Int32Array(256);
 const _eye = [0, 0, 0];
 const _treeOpts = { maxDist: Infinity, focal: 0, minPx: 0, occluded: null };
-const _occBox = (A, o) => occludedBoxAt(A, o);
+const _occBox = (A, o) => (_occ && occludedBoxAt(A, o)) || portalHidden(A, o);
 function registerGroup(c, k, which) {
   const sp = k.sphere;
   if (k.ti !== undefined && k.ti >= 0 && k.tw !== which) { treeRemove(trees[k.tw], k.ti); treeGroups[k.tw][k.ti] = null; k.ti = -1; }
@@ -382,7 +441,7 @@ function cullGroupsTree() {
     const t = trees[which];
     if (!t || !t.n) continue;
     if (_flags.length < t.cap) { _flags = new Uint8Array(t.cap); _why = new Uint8Array(t.cap); }
-    _treeOpts.focal = _focal; _treeOpts.minPx = which === 'loose' && _small ? MIN_PX : 0; _treeOpts.occluded = _occ ? _occBox : null;
+    _treeOpts.focal = _focal; _treeOpts.minPx = which === 'loose' && _small ? MIN_PX : 0; _treeOpts.occluded = _occ || _portal ? _occBox : null;
     const st = treeQuery(t, _planes, _eye, _treeOpts, _flags, _why);
     rs.bvhPlaneTests += st.planeTests;
     const list = treeGroups[which], w = which === 'loose' ? 1 : 0;
