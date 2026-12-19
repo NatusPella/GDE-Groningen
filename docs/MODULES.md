@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2321 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2322 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -634,7 +634,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | flavourlines.js | 225 | Text for the world-flavour layer (flavour.js, flavour3d.js), after docs/groningen-memes.md: own wording only, no real people, fragments or lyrics. |
 | flightrules.js | 6 | Flying and the things on the ground (issue #139): a pigeon (or anything else that flies) only touches a prop that reaches up to its height. |
 | flightview.js | 99 | Hoog vliegen (heli, vliegtuig, ballon, vrije vlucht op 100 tot 600 m): wat de wereld dan nog laat zien. |
-| flitspaal.js | 191 | - |
+| flitspaal.js | 192 | - |
 | flitspaalrules.js | 68 | Speed cameras, pure: how far over the limit counts, and whether a pass is a warning, a fine or nothing. |
 | flitsrecord.js | 31 | Het flitsrecord per flitspaal (golf5-h3-racen): elke paal onthoudt de hoogste snelheid waarmee JIJ erdoor werd geflitst. |
 | floatingorigin.js | 55 | Floating origin (docs/PROVINCIE-PLAN.md 2.3). |
@@ -1219,7 +1219,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | notifyqueue.js | 411 | De ene meldingenwachtrij (eigenaarsbesluit 22-11, voortgebouwd op de meldingenpoort van #990/#1069): alle meldingen van het spel (kaarten, prestaties, telefo... |
 | occupants.js | 173 | Wie zit er in welke auto (#49). |
 | ochtendkaart.js | 37 | De ochtendkaart (#1623): elke ochtend een kaartje met hooguit vier regels uit gegevens die er al zijn: de dag, wat er vandaag is, wat er komt en eventueel re... |
-| offences.js | 161 | Traffic offences an agent can see (#43, step 2): running a red light, driving against the one-way, speeding. |
+| offences.js | 162 | Traffic offences an agent can see (#43, step 2): running a red light, driving against the one-way, speeding. |
 | office3d.js | 299 | #950: het kantoor van Wiebelwerk, voor het gesprek met de accountmanager (M18). |
 | offstagerun.js | 165 | F3v (#1460): a mission opponent that has to reach a goal (the racer of M14, a fleeing car) keeps going when nobody can see it. |
 | omakeuken3d.js | 238 | #956: Oma Trijntje's kitchen at the Noorderhaven as a room for M25, where the practice round of eierballen is baked and Jelle makes his offer. |
@@ -1459,8 +1459,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | railbudget.js | 19 | #651: de spoorchunks bouwden drie per frame, ongeacht hoe duur één chunk was (3-8 ms, dus 10-25 ms per frame). |
 | railprofile.js | 166 | The vertical design rules for track (docs/PROVINCIE-PLAN.md 2.11, "Spoor") and the one height query the game, the solver and the audits share. |
 | railvalley.js | 194 | Doorlopend viaduct (#1339, besluit eigenaar 28-11): het hoogteprofiel van het spoor (railprofile.mjs) laat het spoor tussen twee kruisingen zo laag zakken al... |
-| railway.js | 1277 | Railway simulation: shuttle trains on the routes baked into stad.json (scripts/add_railways.py), level crossings that warn/close ahead of them, and what happ... |
-| railway3d.js | 932 | 3D railway: track bed (ballast, sleepers, rails) streamed per chunk, level crossings with half barriers and flashing lights, and the trains from railway.js. |
+| railway.js | 1282 | Railway simulation: shuttle trains on the routes baked into stad.json (scripts/add_railways.py), level crossings that warn/close ahead of them, and what happ... |
+| railway3d.js | 935 | 3D railway: track bed (ballast, sleepers, rails) streamed per chunk, level crossings with half barriers and flashing lights, and the trains from railway.js. |
 | rakelings.js | 97 | Rakelings and the jump bonus as one pure rule set per driver (Node-safe, no THREE, no world). |
 | rampartsynth.js | 46 | De wal van een monumentgebied op volle hoogte (#1221): de kaart heeft hoogtedata voor negen voetpaden (monumentRampartProfile), de rest van de ring heeft gee... |
 | randaudit.js | 121 | randaudit.js (#6): the checks behind scripts/world/randaudit.mjs, pure. |
@@ -1516,7 +1516,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | ritwarm.js | 65 | De rit naar het verhaaldoel voorverwarmen (#1052, #1046, kwaliteitsronde 0.70 S9b). |
 | rival.js | 197 | De concurrent van de snackwagen (epic #1095, #1102): Jelle Terpstra's snackimperium "Us Mem Snacks" (verzonnen; Jelle is een verhaalpersonage, vriendelijk-ve... |
 | rng.js | 24 | Gedeelde hash- en ruishulpen. |
-| roadaccess.js | 184 | How you travel and which roads are for you. |
+| roadaccess.js | 185 | How you travel and which roads are for you. |
 | roadbudget.js | 64 | #804: de roadlus respecteerde de budgetdeadline alleen voor de eerste weg en bouwde daarna alle "goedkope" wegen in één frame door (hitchpieken van 0,9-1,7 s... |
 | roadclosures.js | 77 | Dichtgezette wegen (#1049): wegstukken waar een auto niet langs kan (door een gebouw of door het water, een straat waar de gevel tegen de auto staat, een sto... |
 | roadclosures3d.js | 75 | De afzettingen van dichtgezette wegen (roadclosures.js, #1049): een rood-witte slagboom op twee palen dwars over de rijbaan, met een vast botslichaam (geen o... |
@@ -1526,10 +1526,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | roadprofile.js | 269 | The vertical design rules for roads (docs/PROVINCIE-PLAN.md 2.11) and the network they apply to, shared by the height solver (scripts/world/profile.mjs), the... |
 | roadrage.js | 312 | Verkeersruzie (rules in roadragerules.js, issue #44): after a hard bump or long honking an ordinary driver may get out, shout, and swing at you with his fist... |
 | roadragerules.js | 154 | Verkeersruzie (issue #44) en wapens oppakken (issue #52). |
+| roadrules.js | 341 | The rules of a road (docs/WEGEN-REALISME.md): the one source of truth for the legal speed limit, the access in time (inrijverbod, voetgangersgebied with a lo... |
 | roadshards.js | 62 | Glas en spijkers op de weg (#41): een auto die total loss gaat laat een strooiveld glasscherven achter; rijd je erdoorheen, dan kan een band lek gaan (v.flat... |
 | roadsignrules.js | 166 | Waar welk verkeersbord staat, afgeleid uit de kaartdata (type, eenrichting, kruisingen, voetpaden): zuivere functies zonder scene, voor streetclutter.js (de ... |
 | roadstructures3d.js | 772 | Civil works under and beside the roads that are not at street level (see elevation.js): viaduct decks with piers and abutments, embankment slopes, retaining ... |
-| roadsurface.js | 1783 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
+| roadsurface.js | 1859 | Street surfaces: procedural asphalt / klinkers / stoeptegels / gravel in the shared wet-ground shader, mitred ribbons carrying road-space coordinates, kerbs ... |
 | roadview.js | 27 | Welke wegen tekenen: alleen die binnen de detailring (DRAW_DIST). |
 | roeicoach.js | 67 | De coach op de fiets naast de roeiacht (#28): zodra een acht in de buurt vaart, fietst een coach over de weg langs de kant mee en kijkt waar de boot heen gaat. |
 | romancepace.js | 80 | Het tempo van de romantiek tussen Tammo en Tessa (29-11): elk moment dat meer is dan vriendschap staat hier als data met de vroegste stap waarop het mag (`va... |
@@ -1806,7 +1807,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | spawnbinnen.js | 218 | Binnenspawn (wens van de eigenaar, 22-11): verschijnt de speler bij een thuisplek, dan staat hij BINNEN in de woning en niet beneden voor de deur. |
 | speakers.js | 112 | Speaker colours for every subtitle surface (cutscenes, bubbles, calls, banter, the phone). |
 | speech.js | 249 | The one talking channel. |
-| speedlimit.js | 27 | The speed limit of the road under the wheels, for the little round sign beside the speedometer (golf4-g1, audit 3 B3), and the ONE margin both the agent (off... |
+| speedlimit.js | 37 | The speed limit of the road under the wheels, for the little round sign beside the speedometer (golf4-g1, audit 3 B3), and the ONE margin both the agent (off... |
 | speellijsten.js | 54 | Zomerprogramma, speellijsten (#1672): vier lijsten van bestaande uitdagingen (prestaties) met een omroeper en een eindbeloning. |
 | speellijstenlive.js | 17 | Zomerprogramma (#1672): koppelt de speellijsten (speellijsten.js) aan de prestaties. |
 | speeltijd.js | 18 | Speeltijd (#1647): hoeveel speluren zijn er echt gespeeld tussen twee metingen van de klok? Slapen, de trein en een cheat zetten de klok in een keer vooruit;... |
@@ -2101,7 +2102,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | vehicle/roadfit.js | 142 | Past een auto tussen de gebouwen en door het water? (#1047, docs/VERKEER-AUDIT-21-11.md) De verkeers-AI mocht elke weg op die breed genoeg was (canUseRoad). |
 | vehicle/rollenbank.js | 60 | De rollenbank van Henk (golf5-h3-racen): drie gemeten cijfers uit de echte afstelling van de speler, zonder testbaan: 0-100 km/u, topsnelheid en de remweg va... |
 | vehicle/shotreact.js | 34 | Het verkeer merkt een schot of een knal (golf5-h5, audit npc-verkeer 4). |
-| vehicle/traffic.js | 1441 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
+| vehicle/traffic.js | 1447 | De verkeers-AI: pure pursuit over de kruispuntgraaf (#497). |
 | vehicle/trafficstuck.js | 32 | Wanneer mag een vastzittend AI-voertuig uit de wereld (#1047, docs/VERKEER-AUDIT-21-11.md)? Een auto die lang tegen een obstakel staat, steeds op een doodlop... |
 | vehicle/trailer.js | 95 | De aanhangerhoek van de gelede bus (#497), uit vehicle.js gehaald: de afstandssampled trail, de oplegger-relatie en de pose van de achterunit. |
 | vehicle/tuning.js | 145 | De prestatie-afstelling van de speler (#497), uit vehicle.js gehaald: de snelheden, acceleratie, remkracht, rolweerstand en de draaisnelheid per voertuigsoort. |
@@ -2293,7 +2294,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | workers/tileprep.js | 64 | Tile preparation off the main thread (v0.77 B2): the pure part of TileWorld.addTileSteps that needs only the rows of one tile. |
 | workers/workerstats.js | 32 | PERF_DIAG counters for work that leaves the main thread (v0.77 B2): how long the workers worked, how long the main thread waited for them and what stayed on ... |
 | world.js | 149 | Shared mutable game state. |
-| worldbuilder.js | 659 | The wereldbouwer (docs/PROVINCIE-PLAN.md 2.5): one generator that turns a source feature into the row the game holds, for every tile of the world. |
+| worldbuilder.js | 719 | The wereldbouwer (docs/PROVINCIE-PLAN.md 2.5): one generator that turns a source feature into the row the game holds, for every tile of the world. |
 | worldcolormode.js | 31 | De stand van "Wereldkleur" (Instellingen > Beeld, 21-11): uit, subtiel (standaard) of drukwerk (sterker). |
 | worldecho.js | 172 | De wereld kent je (G44, #1499, besluit eigenaar 11-12): na een bekende missie herkennen voorbijgangers je (ze roepen je naam en zeggen wat je deed, in een te... |
 | worldedge.js | 205 | The edge of the world (docs/PROVINCIE-PLAN.md 2.24) for what the proefstrook touches: the Wadden coast at Eemshaven and the Eems towards Germany. |

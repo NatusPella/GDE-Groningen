@@ -9,6 +9,10 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Maximumsnelheid (#1460): het bordje naast de snelheidsmeter, de boete van de agent, de flitspaal en het verkeer gebruiken nu één wettelijke limiet: wat op de weg staat (ook per richting en 's nachts), anders de Nederlandse standaard (30 in een woonstraat, 50 binnen de kom, 80 buiten, 15 in een woonerf); het verkeer rijdt niet harder dan die limiet en mijdt wegen met een inrijverbod; Samen spelen: iedere speler ziet en betaalt zijn eigen limiet; nog niet in beeld bekeken.
+- Wegmarkering (#1460): na de volgende wereldbouw krijgt elke weg de strepen van zijn soort: doorgetrokken kantstrepen en een dubbele asstreep buiten de kom, onderbroken kantstrepen met rode fietsstroken op smalle buitenwegen, geen strepen in een 30-straat of woonerf, rode fietsstroken waar ze echt liggen, zebra's alleen waar er echt een oversteekplaats is, en geen verf op klinkers; nog niet in beeld bekeken.
+- Stegen (#1460): stegen, woonerven en voetgangersstraten zijn na de wereldbouw bestraat van gevel tot gevel (de Weeshuisgang: 6,1 m in plaats van 4 m); fietsers mogen tegen de richting in waar dat echt mag; nog niet in beeld bekeken.
+- Overwegen (#1460): een overweg heeft de bomen, lichten en bel die hij echt heeft (volle of halve bomen, of alleen een andreaskruis); nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.
