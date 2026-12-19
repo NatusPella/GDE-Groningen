@@ -10,7 +10,8 @@ import { raamband } from './treinlayout.js';
 import { buildCarGeometry } from './vehicle_train.js';
 import { pierSpots } from './railvalley.js';
 import { gridItems } from './spatialgrid.js'; // de trein van de gastheer waarin een gast conducteur is (#492)
-import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, crossingHasBoom, crossingHasLight, nearLevelCrossing, railZ, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
+import { TRAIN_TYPES, getTrains, getLevelCrossings, crossingLeftUnit, crossingFullBarrier, crossingHasBoom, crossingHasLight, nearLevelCrossing, railZ, railGroundAt, railGroundOn, isOffMap, TRAIN_HALF_WIDTH, FLAT_DECK_Z } from './railway.js';
+import { liftGeometry } from './terrainlift.js';
 import { WATER_Y } from './util.js';
 import { waterPolyAt } from './waterlevels.js';
 import { addStaticCollider } from './breakables.js';
@@ -119,7 +120,9 @@ function samplePolyline(pts) {
   }
   for (const s of out) {
     if (s.sx === undefined) { s.sx = s.tx; s.sy = s.ty; }
-    s.z = railZ(s.x, s.y);
+    // (#269: the track bed, embankment and deck are built over the ground they lie on, s.t, and lifted onto it in buildChunk)
+    s.t = railGroundAt(s.x, s.y);
+    s.z = railZ(s.x, s.y) - s.t;
     s.water = overWater(s.x, s.y);
   }
   return out;
@@ -169,7 +172,7 @@ function buildTrackData() {
         const t = acc / L;
         if (!a.cls && !b.cls) {
           const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-          chunkOf(x, y).sleepers.push(x, y, Math.atan2(a.ty, a.tx), a.z + (b.z - a.z) * t);
+          chunkOf(x, y).sleepers.push(x, y, Math.atan2(a.ty, a.tx), a.z + (b.z - a.z) * t + a.t + (b.t - a.t) * t);
         }
         acc += SLEEPER_STEP;
       }
@@ -334,7 +337,7 @@ function deckPiers(list) {
     const spots = pierSpots(run, { low: (i) => deckBottom(run[i]) - y0Of(run[i]) < 0.4, blocked: (i) => onCarRoad(run[i].x, run[i].y) });
     for (const i of spots) {
       const b = run[i], y0 = y0Of(b);
-      out.push({ x: b.x, y: b.y, angle: Math.atan2(b.sy, b.sx), y0, h: deckBottom(b) - y0 });
+      out.push({ x: b.x, y: b.y, angle: Math.atan2(b.sy, b.sx), y0, h: deckBottom(b) - y0, t: b.t || 0 });
     }
   }
   return out;
@@ -367,13 +370,13 @@ function buildChunk(c) {
       const inst = new THREE.InstancedMesh(PIER_GEO, DECK_MAT, piers.length);
       const o = new THREE.Object3D();
       piers.forEach((p, i) => {
-        o.position.set(p.x, p.y0, p.y);
+        o.position.set(p.x, p.y0 + p.t, p.y);
         o.rotation.set(0, -p.angle, 0);
         o.scale.set(1, p.h, 1);
         o.updateMatrix();
         inst.setMatrixAt(i, o.matrix);
         // solid for whatever passes underneath: 3.4 m across the track, 0.9 m along it
-        if (!c.colliders) addStaticCollider('pier', p.x, p.y, 0.45, 1.25, p.angle + Math.PI / 2, p.y0 < 0, p.y0 + p.h);
+        if (!c.colliders) addStaticCollider('pier', p.x, p.y, 0.45, 1.25, p.angle + Math.PI / 2, p.y0 < 0, p.y0 + p.t + p.h);
       });
       inst.castShadow = true;
       inst.computeBoundingSphere();
@@ -381,6 +384,8 @@ function buildChunk(c) {
     }
   }
   c.colliders = true;
+  // #269: the strips were built over the ground under them; lifted onto the relief vertex by vertex (nothing to do in the flat world)
+  if (railGroundOn()) for (const m of group.children) if (m.isMesh && !m.isInstancedMesh) liftGeometry(m.geometry, (x, z) => railGroundAt(x, z));
   const n = c.sleepers.length / 4;
   if (n) {
     const inst = new THREE.InstancedMesh(SLEEPER_GEO, SLEEPER_MAT, n);
@@ -644,9 +649,10 @@ function updateCrossings(px, py, night) {
     if (!near) continue;
     // een overweg van de provincie (build_province.mjs, c.prov) ligt op het maaiveld: de hoogte uit de kaart zodra de tegel er
     // is, eens per seconde opnieuw (een tegel die later binnenstroomt); de bakens elk op hun eigen grond
-    if (c.prov && map && map.groundHeightAt && (view.zT -= 1) <= 0) {
+    // (#269: on the relief every level crossing lies flat at the ground of its middle, the same way)
+    if ((c.prov || (map && map.terrainOn)) && map && map.groundHeightAt && (view.zT -= 1) <= 0) {
       view.zT = 60;
-      const z0 = map.groundHeightAt(c.x, c.y, 0) || 0;
+      const z0 = map.groundHeightAt(c.x, c.y, map.terrainOn ? map.terrainAt(c.x, c.y) : 0) || 0;
       view.group.position.y = z0;
       if (view.beacons) for (const b of view.beacons) b.position.y = (map.groundHeightAt(b.position.x, b.position.z, z0) || z0) - z0;
     }

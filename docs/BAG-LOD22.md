@@ -48,7 +48,7 @@ Een bestand per kilometertegel van het wereldframe (hetzelfde raster als de `.gd
   x en y vanaf ox, oy; de hoogte vanaf `hg`) en de indices (3 x u16 per driehoek, eerst de wanden, dan de daken).
 
 Wat de omzetting doet: alleen daken en wanden (de grondvlakken vallen weg); de hoogte relatief aan het maaiveld van het gebouw (het spel bouwt vlak: y = 0
-is straatniveau; met `?terrain` komt het reliëf eronder, #269); gekwantiseerd op 5 cm (`--quant`) met samenvoegen van dubbele hoekpunten; vlakken onder
+is straatniveau; het reliëf uit de tegels komt eronder, #269); gekwantiseerd op 5 cm (`--quant`) met samenvoegen van dubbele hoekpunten; vlakken onder
 0,05 m2 (`--min-area`: nokversiering, rommel) en driehoeken zonder oppervlak vallen weg; een vlak zonder soort gaat op zijn normaal (omhoog = dak,
 bijna loodrecht = wand, omlaag weg). Een gebouw dat niet in 16 bits past (meer dan 65.535 hoekpunten of driehoeken, of verder dan 1,6 km van zijn hoek)
 wordt als "te groot" geteld en niet weggeschreven. Voor three.js: de opgeslagen (x, y, hoogte) is (x, hoogte, y), zonder de volgorde van de indices te

@@ -229,7 +229,15 @@ export function blokseinenVoor(t) {
 // (railprofile.js, scripts/world/railprofile.mjs) where the map has one, else
 // ramps round the rail lifts of add_railways.py; flat elsewhere.
 let profileZ = null;
+// #269: the ground the track lies on (the relief, absolute m; null: the flat world). The profile is relative to it, like a road's.
+let railGround = null;
+export function setRailGround(fn) { railGround = fn || null; }
+export const railGroundAt = (x, y) => (railGround ? railGround(x, y) : 0);
+export const railGroundOn = () => railGround !== null;
 export function railZ(x, y) {
+  return railGround ? railZRel(x, y) + railGround(x, y) : railZRel(x, y);
+}
+function railZRel(x, y) {
   if (profileZ) return profileZ(x, y);
   let z = 0;
   for (const L of lifts) {
@@ -474,6 +482,7 @@ export function initRailway(world) {
   lifts = map.railLifts || [];
   const fn = railHeightFn(map);
   profileZ = fn.profiled ? fn : null;
+  railGround = map.terrainOn && map.terrain && map.terrain.size ? (x, y) => map.terrainAt(x, y) : null;
   bounds = map.meta.bounds;
   routes = (map.railRoutes || []).map(buildRoute);
   crossings = (map.levelCrossings || []).map((c) => ({

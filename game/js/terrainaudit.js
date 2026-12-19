@@ -87,7 +87,7 @@ export function auditStreken(roads, terrainAt, keyOf, opt = {}) {
 }
 
 // ------------------------------------------------------------------ the roads' own heights (#269)
-// What ?terrain makes of the profiles: the surface height of a road piece (its terrain profile over its base), the jumps in it,
+// What the relief makes of the profiles: the surface height of a road piece (its terrain profile over its base), the jumps in it,
 // the joints between pieces, the grades a vehicle meets and the decks over water. Pure: scripts/world/terrain_hoogte_audit.mjs
 // hands it the pieces of the built tiles and the terrain.
 

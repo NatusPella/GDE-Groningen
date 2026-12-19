@@ -11,6 +11,7 @@
 // see each other. People in the interior are local decor, standing in the same places (deterministic), not synced; the counter,
 // the purchase and the progress are the local player's own (#429). A guest runs this too: it needs no host.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { buildingLift } from './terrainlift.js';
 import { devWarn } from './devwarn.js';
 import { hoofdspeler, medespelers } from './players.js';
 import { getScene, addCamTargetSource, disposeObject, queueWarmupObject } from './scene3d.js';
@@ -203,7 +204,8 @@ export function counterEntryNear(x, y) {
   if (!e) return null;
   const ls = S.live.get(b);
   let ground = ls ? ls.ground : 0;
-  if (!ls && w.map.groundHeightAt) { try { ground = w.map.groundHeightAt(e.door.x, e.door.y, 60) || 0; } catch (err) { ground = 0; } }
+  if (!ls && w.map.terrainOn && b.pts) ground = buildingLift(w.map, b);
+  else if (!ls && w.map.groundHeightAt) { try { ground = w.map.groundHeightAt(e.door.x, e.door.y, 60) || 0; } catch (err) { ground = 0; } }
   return { door: e.door, counter: e.counter, inside: !!(S.inside && S.inside.b === b), floorZ: ground };
 }
 // the game shop (shops.js) whose building this is
@@ -290,7 +292,9 @@ function* buildSteps(w, rec, sliceMs = BUILD_SLICE_MS) {
   if (!getScene()) return null;
   const fr = plan.frame;
   // a floor of a flat (interiorflat.js) stands floorH higher per floor than the ground floor
-  const ground = ((w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0) + (plan.flatFloor ? plan.flatFloor * (plan.floorH || 3) : 0);
+  // (#269: on the relief the floor lies where the building stands, the lowest ground under its footprint, terrainlift.js)
+  const base = w.map && w.map.terrainOn && b && b.pts ? buildingLift(w.map, b) : (w.map && w.map.groundHeightAt ? w.map.groundHeightAt(fr.ox, fr.oy, 60) : 0) || 0;
+  const ground = base + (plan.flatFloor ? plan.flatFloor * (plan.floorH || 3) : 0);
   const { geometry, triangles } = yield* buildInteriorGeometrySteps(plan, ground, { x: fr.ox, y: fr.oy }, { sliceMs, detail: getSettings().interieurDetail || 'middel' }); // 19-12: Interieurdetail (laag, middel, hoog)
   // the walk grid of the people (addNpcs) is made here too, a unit each, so the first figure does not pay for it in one frame
   let pre = null;

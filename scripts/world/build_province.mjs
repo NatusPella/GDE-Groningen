@@ -36,7 +36,8 @@ import { refineByNeighbours } from '../../game/js/buildingtype.js';
 import { deriveFeatures, dropStaleBoxes, addDerived } from './derive_tiles.mjs';
 import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
-import { profileFeats, cutZ, cutZt, sameProfileAcrossPacks } from './province_profile.mjs';
+import { profileFeats, cutZ, sameProfileAcrossPacks } from './province_profile.mjs';
+import { maskReliefRasters, maskSegments } from './reliefmask.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
 import { buildLevelCrossings } from './stad_spoor.mjs';
 import { levelCrossingKind } from '../../game/js/roadrules.js';
@@ -280,7 +281,7 @@ export function outsideCover(list, inside) {
     if (f.kind === 'furniture') { if (keep(r.pts[0][0], r.pts[0][1])) out.push(f); continue; }
     // roads, rails
     let run = null;
-    const flush = () => { if (run && run.length > 1) out.push({ ...f, row: { ...r, pts: run, ...(r.z ? { z: cutZ(r, run) } : null), ...(r.zt ? { zt: r.zt.length ? cutZt(r, run) : [] } : null) } }); run = null; };
+    const flush = () => { if (run && run.length > 1) out.push({ ...f, row: { ...r, pts: run, ...(r.z ? { z: cutZ(r, run) } : null) } }); run = null; };
     const P = r.pts;
     for (let i = 0; i < P.length - 1; i++) {
       const [ax, ay] = P[i], [bx, by] = P[i + 1];
@@ -446,6 +447,7 @@ function fillOldExtent({ root, fill, gid, stats, blobs, roadNet, roadSeen, railR
 // ------------------------------------------------------------- build
 
 export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(src), cityKeys = new Set(), buffer = BUFFER_M, onPack = null, map = true, cityCover = null, fillOld = false, bag = loadProvinceBag(), derive = true, junctions = true, terrain = null, only = null, profile = null, viaducts = false, collect = null, gidBase = GID0, greenery = {} } = {}) {
+  let terrainKeys = null; // (#269: every raster of the province, the neighbours reliefmask.mjs fades towards where one is missing)
   const prov = gunzipJson(path.join(src, 'province.json.gz'));
   // the neighbours' strips: their places, stations and built-up cells join the province's
   const dirs = [src, ...extra];
@@ -576,6 +578,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   // beside it. Narrowed at a facade pack by pack, the copies were cut in two ways and lay over each other; this pass
   // gathers the spans of every pack first, and the pack loop cuts every copy by all of them (road_facades.mjs).
   let shared = null;
+  const maskAll = [];
   if (derive) {
     const t0 = Date.now();
     const bagWas = bag3d ? { ...bag3d.stats } : null; // (the BAG counts once, in the pack loop)
@@ -585,7 +588,10 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       if (!files.length) continue;
       const els = [];
       for (const f of files) for (const el of gunzipJson(f).elements) els.push(el);
-      deriveFeatures(packFeats(pk, els, byPack.get(pk), true).feats, { share: { collect } });
+      const pfe = packFeats(pk, els, byPack.get(pk), true).feats;
+      // (#269: the structures and the water of every pack, so the relief mask of a pack also sees a bridge or a canal just over its edge)
+      if (terrain) for (const f of pfe) if (f.kind === 'water' || ((f.kind === 'roads' || f.kind === 'rails') && (f.row.bridge || f.row.tunnel))) maskAll.push(f);
+      deriveFeatures(pfe, { share: { collect } });
     }
     if (bagWas) Object.assign(bag3d.stats, bagWas);
     // (a footprint two packs both hold gives the same span twice)
@@ -693,6 +699,20 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
       const [bx, by] = G.tileOrigin(pi * 8, pj * 8);
       paint(raster, feats, [bx, by, bx + 8 * G.TILE_M, by + 8 * G.TILE_M]);
     }
+    // the relief (#269, reliefmask.mjs): flat under and round the pack's structures and along its water (GDE_RELIEF=0 builds without relief)
+    // (plus the bridges, tunnels and water of the other packs within 100 m of this one, gathered before the loop: a mask that ends on a
+    // pack edge would leave a step there)
+    let relief = terrain;
+    if (terrain) {
+      const [pi, pj] = pk.split('_').map(Number);
+      const [bx, by] = G.tileOrigin(pi * 8, pj * 8);
+      const x0 = Math.min(bx, bx + 8 * G.TILE_M) - 100, x1 = Math.max(bx, bx + 8 * G.TILE_M) + 100;
+      const y0 = Math.min(by, by + 8 * G.TILE_M) - 100, y1 = Math.max(by, by + 8 * G.TILE_M) + 100;
+      const near = (f) => f.row.pts.some((p) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1);
+      const all = feats.concat(maskAll.filter(near));
+      const rows = (kind) => all.filter((f) => f.kind === kind).map((f) => f.row);
+      relief = maskReliefRasters(new Map(want.filter((k) => terrain.has(k)).map((k) => [k, terrain.get(k)])), maskSegments({ roads: rows('roads'), rails: rows('rails'), water: rows('water') }), stats.reliefMask || (stats.reliefMask = {}), terrainKeys || (terrainKeys = new Set(terrain.keys())));
+    }
     for (const k of want) {
       const t = tiles.get(k);
       if (cityKeys.has(k)) {
@@ -708,7 +728,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
         aoRows = [];
         for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const f of idx.get(G.tileKey(t.i + di, t.j + dj)) || []) if (f.kind === 'buildings') aoRows.push(f.row);
       }
-      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (terrain && terrain.has(k)) || aoRows ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: terrain ? terrain.get(k) : null, ao: aoRows } : null);
+      const tb = tileBlob(t.i, t.j, idx.get(k) || [], gid, flags, PROVINCE_BUILDER, stats, junctions || (relief && relief.has(k)) || aoRows ? { junctions: junctions ? nodesIn.get(k) || [] : null, terrain: relief ? relief.get(k) : null, ao: aoRows } : null);
       if (!tb) { empty.push(k); continue; }
       blobs.set(k, { ...tb, src: 'pbf' });
     }
@@ -883,7 +903,7 @@ async function main() {
   // #1460: new trees keep the minigame courses and the map's spots clear (greenery.mjs gameplayClearings, as the city's fill);
   // --bomen-oud builds the trees as before #1460, --zonder-ahn-bomen leaves the canopy model out (the area rules everywhere)
   const greenery = { clearings: await minigameClearings(), legacy: args.includes('--bomen-oud'), canopy: args.includes('--zonder-ahn-bomen') ? false : undefined };
-  const built = buildProvince({ greenery, src, cityKeys, cityCover, fillOld: !args.includes('--no-fill'), viaducts: !args.includes('--flat'), terrain: args.includes('--terrain') ? (await import('./terrain.mjs')).loadReliefRasters() : null, onPack: args.includes('--verbose') ? (pk, s) => console.log(`  pack ${pk}: ${s.tiles} tiles so far`) : null });
+  const built = buildProvince({ greenery, src, cityKeys, cityCover, fillOld: !args.includes('--no-fill'), viaducts: !args.includes('--flat'), terrain: args.includes('--terrain') && process.env.GDE_RELIEF !== '0' ? (await import('./terrain.mjs')).loadReliefRasters() : null, onPack: args.includes('--verbose') ? (pk, s) => console.log(`  pack ${pk}: ${s.tiles} tiles so far`) : null });
   const t2 = performance.now();
   const { index, size } = writeProvince(out, built);
   // the overlays of the city's tiles go into their tiles (#314): the loader takes them from there

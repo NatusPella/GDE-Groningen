@@ -21,7 +21,6 @@ import { dropDuplicateBridges } from './bridgededupe.mjs';
 import * as PR from './profile.mjs';
 import * as RP from './railprofile.mjs';
 import { derivePerrons } from './perrons.mjs';
-import { solveTerrainRoads, ahnTerrain } from './terrain_solve.mjs';
 
 const RING_TYPES = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link']);
 
@@ -438,9 +437,6 @@ export async function profileCity(d, wegen, { lagen, extras = {}, inside }) {
     rep.dry = markDryRoads(d);
     // a deck over a lane that runs under its edge keeps the audit's height (#501)
     rep.deckFloors = PR.applyDeckFloors(d.roads);
-    // the second profile, over the AHN terrain (#269): road.zt, what ?terrain reads (terrain_solve.mjs); none without rasters
-    const ahn = ahnTerrain();
-    if (ahn) rep.zt = solveTerrainRoads(d, { terrain: ahn, protect });
   }
   return rep;
 }

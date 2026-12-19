@@ -1,5 +1,5 @@
 // The network drive (docs/PROVINCIE-PLAN.md 2.11, punt 8) as a test:
-//   node scripts/network_drive_test.mjs [--terrain [--zflat]]
+//   node scripts/network_drive_test.mjs [--terrain] [--lijst=<bestand>]
 // every main road (secondary and up, and their slip roads) and every road
 // with a height profile driven both ways at its speed with the player's car
 // (ringcheck.js driveAcross, 25 m on into the ways that carry on): no knock,
@@ -20,16 +20,21 @@ const ok = (cond, name, info = '') => { n++; if (!cond) { fails++; console.log(`
 const root = new URL('../game/', import.meta.url);
 const { loadCityData } = await import('./lib/loadworld.mjs');
 const data = await loadCityData();
-// --terrain: the drive over the AHN terrain, as with ?terrain in the game (#78): with the terrain profiles of the roads (zt, #269);
-// --zflat leaves the flat profiles on the terrain (the situation before zt)
+// --terrain (#269): the drive over the relief as the world build writes it into the tiles (scripts/world/reliefmask.mjs: the AHN relief, flat
+// under and round the structures and along the water), with the same flat profiles (z) as without it; without: the flat world
 const onTerrain = process.argv.includes('--terrain');
-const TM = onTerrain ? await import('./world/terrain.mjs') : null;
-if (onTerrain && !process.argv.includes('--zflat')) console.log(`(terrain profiles on ${TM.useTerrainProfiles(data.roads)} roads)`);
 const map = new GameMap(data);
 if (onTerrain) {
-  map.terrain = TM.loadTerrainField();
-  map.terrainOn = true;
-  console.log(`(terrain on: ${map.terrain.size || 0} rasters)`);
+  const TM = await import('./world/terrain.mjs');
+  const RM = await import('./world/reliefmask.mjs');
+  const { TerrainField } = await import('../game/js/terrainraster.js');
+  const st = {};
+  const relief = TM.loadReliefRasters();
+  const masked = RM.maskReliefRasters(relief, RM.maskSegments({ roads: data.roads, rails: data.rails || [], water: data.water || [], perrons: data.perrons || [], levelCrossings: data.levelCrossings || [] }), st, new Set(relief.keys()));
+  map.terrain = new TerrainField();
+  for (const [k, r] of masked) map.terrain.add(k, r);
+  map.terrainOn = map.terrain.size > 0;
+  console.log(`(relief on: ${map.terrain.size} rasters, ${st.lowered} of ${st.cells} cells flat round the structures and the water)`);
 }
 const world = { map, flitspaalen: [], player: { x: 0, y: 0 }, vehicles: [], props: [], particles: [], stats: {}, time: 0, addMessage() {}, audioEvents: [] };
 // the signal poles stand in the world as in the game (they are props a car can hit)
@@ -57,6 +62,9 @@ console.log(`     ${roads.length} main and profiled roads, ${drives} drives`);
 ok(drives > 1000 && !bad.length, 'main and profiled roads driven both ways at speed', `${bad.length} failed: ${bad.slice(0, 5).join('; ')}`);
 
 const wet = await RC.driveWaterCrossings(world);
+// --lijst=<file>: every failure as JSON (#269: to compare the drive with and without the relief road by road)
+const listArg = process.argv.find((q) => q.startsWith('--lijst='));
+if (listArg) (await import('node:fs')).writeFileSync(listArg.slice(8), JSON.stringify({ drives, bad, wet: { drives: wet.drives, fails: wet.fails } }, null, 1));
 ok(wet.drives > 200 && !wet.fails.length, 'the ring\'s water crossings, every lane both ways, strict deck check', `${wet.fails.length} of ${wet.drives}: ${JSON.stringify(wet.fails.slice(0, 2))}`);
 
 console.log(`${n - fails}/${n} network drive checks passed`);

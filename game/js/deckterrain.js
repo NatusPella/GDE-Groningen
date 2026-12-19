@@ -1,4 +1,4 @@
-// The terrain a bridge or tunnel is measured from (#78, ?terrain). AHN has no
+// The terrain a bridge or tunnel is measured from (#78, #269). AHN has no
 // data under a viaduct or a canal: what the field holds there is filled in
 // from the surroundings, so the valley or the water bed. A deck whose profile
 // (road.z) is relative to that would sink into the valley. Instead the deck

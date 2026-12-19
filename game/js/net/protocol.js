@@ -11,13 +11,20 @@ export const PROTO = 2; // 2: voertuigstaat en uiterlijk in de snapshot (codec 2
 export const seqDiff = (a, b) => ((a - b) << 16) >> 16; // >0: a is nieuwer dan b
 export const seqNewer = (a, b) => seqDiff(a, b) > 0;
 
+// The identity of the loaded world (tileworld.js worldTilesId: the hashes of every tile, so also of the relief in them, #269): '-' until
+// a world is loaded (the waiting room before loading). handshakeInfo (coopnet.js) sends it instead of '-'.
+let worldTilesNow = '-';
+export const setWorldTiles = (id) => { worldTilesNow = id ? String(id) : '-'; };
+export const worldTiles = () => worldTilesNow;
+
 // De host weigert een gast met een ander spel, andere tegels of ander verhaal.
-// local en remote: { game, proto, version, tiles, story }.
+// local en remote: { game, proto, version, tiles, story }. tiles '-' is een wereld die nog niet geladen is: dan telt alleen de versie
+// (een andere wereldbouw met hetzelfde reliëf of zonder valt pas op als beide kanten hun wereld kennen).
 export function checkHandshake(local, remote) {
   if (!remote || remote.game !== local.game) return { ok: false, reason: 'spel' };
   if (remote.proto !== local.proto) return { ok: false, reason: 'protocol' };
   if (remote.version !== local.version) return { ok: false, reason: 'versie' };
-  if (remote.tiles !== local.tiles) return { ok: false, reason: 'tegels' };
+  if (remote.tiles !== local.tiles && remote.tiles !== '-' && local.tiles !== '-') return { ok: false, reason: 'tegels' };
   if (remote.story !== local.story) return { ok: false, reason: 'verhaal' };
   return { ok: true, reason: null };
 }

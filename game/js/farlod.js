@@ -504,7 +504,7 @@ export function createFarLOD(scene, map, opts) {
       if (J.phase === 0) {
         if (J.i >= t.buildings.length) { J.phase = 1; J.i = 0; continue; }
         const b = t.buildings[J.i++];
-        // (?terrain, #269: what stands on the relief rides up with it, terrainlift.js)
+        // (the relief, #269: what stands on the relief rides up with it, terrainlift.js)
         describeBuilding(J, b, map.terrainOn ? buildingLift(map, b) : 0);
       } else if (J.phase === 1) {
         if (J.i >= t.segs.length) { J.phase = 2; J.i = 0; continue; }

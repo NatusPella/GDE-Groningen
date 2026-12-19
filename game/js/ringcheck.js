@@ -303,7 +303,7 @@ export function waterCrossings(map) {
 export function crossingPath(map, c, reach) {
   const r = c.road, P = r.pts;
   const len = (Q) => Q.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - Q[i][0], q[1] - Q[i][1]), 0);
-  // (with ?terrain the heights of the path are absolute: the profile over the ground the road is on, terrainlift.js roadBaseAt)
+  // (over the relief the heights of the path are absolute: the profile over the ground the road is on, terrainlift.js roadBaseAt)
   const tb = (w, q) => (map.terrainOn ? roadBaseAt(map, w, q[0], q[1]) : 0);
   const zEnd = (w, end) => (w.z ? (end ? w.z[w.z.length - 1] : w.z[0]) : 0) + tb(w, end ? w.pts[w.pts.length - 1] : w.pts[0]);
   const withZ = (w) => w.pts.map((q, i) => [q[0], q[1], (w.z ? w.z[i] : 0) + tb(w, q)]);

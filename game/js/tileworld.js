@@ -20,7 +20,7 @@ import { promoteMainWaterway, repairRibbonRing } from './waterlevels.js';
 import { dropWaterDuplicates } from './waterdupes.js';
 import { preparedBounds, preparedTwins } from './workers/tileprep.js';
 import { addMooredBuilding, dropMooredBuilding } from './waterindex.js';
-import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M } from './gdt.js';
+import { SECTION, decodeBlob, tileKey, tileOrigin, TILE_M, hash64 } from './gdt.js';
 import { aoWindow, AO_NAME } from './bakedao.js'; // #1319
 import { GC_NAME, groundColorRgb } from './groundcolor.js'; // #1168
 export const GEO_LOG_MAX = 256; // zoveel tegelwissels onthoudt geoLog; een cache die verder achterloopt, begint opnieuw
@@ -129,21 +129,13 @@ function rowsOf(kind, section) {
 // network the tile roads carry), the structure per segment `st`
 // (STRUCT) and the grade order per segment `ly`, joined to the road by gid.
 // Render meshes, colliders and the height query all read this one profile.
-// With `terrain` (?terrain, #269) a row that carries a terrain profile gives that one instead: zt, its structures stt;
-// a row with `zf` (flat over the terrain) gives none. Rows from before it, and roads without one, keep their flat z.
-function attachProfiles(tile, roadOf, terrain = false) {
+// Over the relief (#269) the same flat profile counts: the relief is flat under and round every structure (reliefmask.mjs).
+function attachProfiles(tile, roadOf) {
   for (const s of tile.sections) {
     if (s.type !== SECTION.HEIGHTS) continue;
     for (const row of s.rows) {
       const r = roadOf(row.gid);
       if (!r || r.z || r.zAttached || r.bridgeFixed) continue;
-      if (terrain && (row.zt || row.zf)) {
-        r.zAttached = true;
-        if (row.zt) { r.z = row.zt; r.st = row.stt; if (r.bridge && !r.tunnel) r.zDeck = true; } else { r.z = undefined; r.st = undefined; }
-        r.pnet = row.pnet;
-        r.ly = row.ly;
-        continue;
-      }
       r.z = row.z;
       r.pnet = row.pnet;
       r.st = row.st;
@@ -151,9 +143,24 @@ function attachProfiles(tile, roadOf, terrain = false) {
     }
   }
   // the corrections of single bridges (game/bridge_fixes.json), also for a way the heights section has no row for
-  if (bridgeFixCount() && !terrain) for (const gid of bridgeFixGids()) { const r = roadOf(gid); if (r && !r.zAttached) applyBridgeFix(r, gid); }
+  if (bridgeFixCount()) for (const gid of bridgeFixGids()) { const r = roadOf(gid); if (r && !r.zAttached) applyBridgeFix(r, gid); }
   // the entries by place (#1184, #1712): every road of the tile is looked up by the middle of its ends
-  if (bridgeFixPlaceCount() && !terrain) for (const s of tile.sections) if (s.type === SECTION.ROADS) for (const { gid } of rowsOf('roads', s)) { const r = roadOf(gid); if (r && !r.zAttached && !r.bridgeFixed) applyBridgeFix(r, gid); }
+  if (bridgeFixPlaceCount()) for (const s of tile.sections) if (s.type === SECTION.ROADS) for (const { gid } of rowsOf('roads', s)) { const r = roadOf(gid); if (r && !r.zAttached && !r.bridgeFixed) applyBridgeFix(r, gid); }
+}
+
+// Does the world carry the relief (#269, docs/TERREIN-STANDAARD.md)? One way for every player, no switch: the build writes the relief
+// into the tiles, flat under and round the structures and along the water (scripts/world/reliefmask.mjs), and marks it (META reliefMask).
+// A world without it (older tiles, a build without AHN data) is flat: a property of the data, not a mode.
+export const worldHasRelief = (info = {}) => !!(info && info.reliefMask);
+
+// The identity of a built world for Samen spelen (net/protocol.js checkHandshake): a hash over the hashes of the global block and every
+// tile (pack_tiles.mjs hashes each tile's bytes, its RASTER section with the relief too). Two players with another world build (one with
+// the relief, one without) get another id and the host refuses the guest ('tegels').
+export function worldTilesId(index) {
+  if (!index || !index.tiles) return '-';
+  const parts = [index.global && index.global.hash ? index.global.hash : ''];
+  for (const k of Object.keys(index.tiles).sort()) parts.push(k + ':' + (index.tiles[k].hash || ''));
+  return hash64(new TextEncoder().encode(parts.join('|')));
 }
 
 function boundsOfObj(kind, o) {
@@ -196,7 +203,7 @@ export class TileWorld extends GameMap {
   // sparse: de soorten waarvan de gepinde arraylaag weg mag (index.sparse: rails, furniture).
   // Hun rijen leven dan alleen in _res en de rasters; dropTile haalt ze er per tegel uit en
   // addTile zet ze terug, zonder dat er een array-slot of een tweede kopie bestaat (#314 C1/C2).
-  static fromTiles(global, tiles, { terrain = false, sparse = null } = {}) {
+  static fromTiles(global, tiles, { sparse = null } = {}) {
     const sparseKinds = new Set(sparse || []);
     const info = {};
     for (const s of global.sections) if (s.type === SECTION.META) Object.assign(info, s.json);
@@ -236,7 +243,8 @@ export class TileWorld extends GameMap {
       if (sparseKinds.has(kind)) continue;
       for (let i = 0; i < arrays[kind].length; i++) if (!arrays[kind][i]) throw new Error(`tiles lack ${kind} ${i}: the pinned set is not the whole map`);
     }
-    for (const tile of tiles) attachProfiles(tile, (gid) => arrays.roads[gid], terrain);
+    const terrainOn = worldHasRelief(info); // #269: the relief is data of the world
+    for (const tile of tiles) attachProfiles(tile, (gid) => arrays.roads[gid]);
     // the AHN terrain of the tiles that carry one (terrainraster.js); flat elsewhere
     const terrainField = new TerrainField();
     for (const tile of tiles) for (const s of tile.sections) if (s.type === SECTION.RASTER) terrainField.add(`${tile.i},${tile.j}`, s.raster);
@@ -253,7 +261,7 @@ export class TileWorld extends GameMap {
       sparse: sparseKinds,
       stations: info.stations, levelCrossings: info.levelCrossings, railRoutes: info.railRoutes, railLifts: info.railLifts, perrons: info.perrons,
       dryCrossings: info.dryCrossings, clippedWays: clipped,
-      terrain: terrainField, terrainOn: terrain,
+      terrain: terrainField, terrainOn,
     });
     map._res = res;
     // de eigen gebouwen van de stad (gid onder OVERLAY_GID0): door de stadsbouw gekeurd, zie cityRow hieronder
@@ -293,7 +301,7 @@ export class TileWorld extends GameMap {
       (map.hedgeGrid || (map.hedgeGrid = new SpatialGrid(64))).insert(e.obj, e.obj.bounds);
     }
     map.terrain = terrainField;
-    map.terrainProfiles = terrain;
+    map.reliefMask = !!info.reliefMask;
     map.tileQueue = new FrameQueue();
     map.bgQueue = new FrameQueue(); // the rows of the tiles a background placement window asked for (#1052)
     map.store = null;
@@ -556,7 +564,7 @@ export class TileWorld extends GameMap {
     // the profiles of streamed bridges and viaducts (build_province.mjs, #235): the roads of the tile join the elevation
     // model with them (surfaceAt, embankments, walls, a deck a boat sails under: #300). ?vlakbruggen leaves them flat.
     if (this.streamProfiles !== false) {
-      attachProfiles(tile, (gid) => { const e = this._res.roads.get(gid); return e && e.obj; }, this.terrainProfiles);
+      attachProfiles(tile, (gid) => { const e = this._res.roads.get(gid); return e && e.obj; });
       for (const r of newRoads) dropNeedlessDeck(this, r);
       if (newRoads.length && tile.sections.some((s) => s.type === SECTION.HEIGHTS)) this.elevAdded = (this.elevAdded || 0) + extendElevation(this, newRoads);
     }
@@ -874,7 +882,7 @@ export class TileWorld extends GameMap {
 // terrainCache: the build may have baked the terrain arrays next to the tiles
 // (scripts/world/bake_terrain.mjs); read them alongside the city tiles and
 // hand them to the scene as world.terrainCache, or null when absent/stale.
-export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrain = false, terrainCache = false, ...opts } = {}) {
+export async function loadTileWorld(base = 'world/', { source = new HttpRangeSource(base), onProgress = null, pool = true, parts = true, prep = true, extra = [], terrainCache = false, ...opts } = {}) {
   await loadBridgeFixes(); // game/bridge_fixes.json (not in node: the audits and tests set them themselves)
   let index;
   // more tile layers next to the city (index-corridor.json: the proefstrook,
@@ -915,8 +923,9 @@ export async function loadTileWorld(base = 'world/', { source = new HttpRangeSou
   for (const k of keys) store.pin(k);
   const [globalBlob, tiles] = await Promise.all([globalRead, Promise.all(keys.map((k) => store.request(k, { priority: 0 }).then((t) => { if (onProgress) onProgress(++done / keys.length); return t; })))]);
   const split = tiles.map(splitOverlay);
-  const world = TileWorld.fromTiles(globalBlob, split.map((x) => x.city), { terrain, sparse: sparseIdx }).attachStore(store);
+  const world = TileWorld.fromTiles(globalBlob, split.map((x) => x.city), { sparse: sparseIdx }).attachStore(store);
   world.tileIndex = index;
+  world.tilesId = worldTilesId(index);
   registerMemSource('tiles', () => ({ resident: store.residentKeys.length, bytes: store.residentBytes, loads: store.stats.loads, evictions: store.stats.evictions }));   // technische info (#1004)
   // the overlays of the city's tiles (the rows of build_province.mjs the city's data leaves out, merged into their tile by
   // scripts/world/merge_overlays.mjs): into the grids like a streamed tile, held for good with the city

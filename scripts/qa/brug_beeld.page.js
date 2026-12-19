@@ -73,7 +73,7 @@ for (const q of CFG.plekken || []) {
   try {
     hold = { x: q.x, y: q.y };
     await sleep(SETTLE);
-    // (met ?terrain staat de grond op het reliëf: de vraag begint daar, niet op 0)
+    // (met het reliëf staat de grond op het reliëf: de vraag begint daar, niet op 0)
     const gz = map.groundHeightAt ? map.groundHeightAt(q.x, q.y, map.terrainOn ? map.terrainAt(q.x, q.y) + 0.5 : 0) || 0 : 0;
     const tag = `bb-plek-${(q.naam || 'plek').replace(/[^\w]+/g, '_')}`;
     await start({ position: { x: q.x + 45, y: q.y - 45, z: gz + 55 }, lookAt: { x: q.x, y: q.y, z: gz } });
@@ -82,7 +82,7 @@ for (const q of CFG.plekken || []) {
     zet({ position: { x: q.x + 140, y: q.y - 140, z: gz + 22 }, lookAt: { x: q.x, y: q.y, z: gz + 2 } });
     await sleep(2500);
     await grab(`${tag}-ver`);
-    // ?terrain (#269): de stukken grond en wat het reliëf hier is; een beeld zonder de stukken laat zien wat ze doen
+    // Het reliëf (#269): de stukken grond en wat het reliëf hier is; een beeld zonder de stukken laat zien wat ze doen
     if (map.terrainOn) {
       const rp = S3.scene.getObjectByName('reliefpatches');
       let maxY = 0, tri = 0;

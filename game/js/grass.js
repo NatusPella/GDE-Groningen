@@ -12,6 +12,11 @@ import { streamPlanner } from './streamplanner.js';
 import { createCooler } from './lodstable.js';
 import { monumentPleinAt } from './heritagearea.js';
 import { hitchlog } from './hitchlog.js';
+import { liftGeometry } from './terrainlift.js';
+
+// #269: the ground the lawns, tufts, flowers, shrubs and hedges lie on (the relief; null in the flat world). Set by initGrass.
+let liftAt = null;
+export function setGrassGround(fn) { liftAt = fn || null; }
 
 // Green areas: merged per-chunk lawn surfaces with a procedural world-space
 // grass shader, translucent kerb/path wear strips along their borders, and
@@ -656,7 +661,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
 function pushInstance(list, x, y, rot, sx, sy, sz, color, tiltX = 0, tiltZ = 0) {
   _e.set(tiltX, rot, tiltZ);
   _q.setFromEuler(_e);
-  _m.compose(_p.set(x, 0.004, y), _q, _s.set(sx, sy, sz));
+  _m.compose(_p.set(x, 0.004 + (liftAt ? liftAt(x, y) : 0), y), _q, _s.set(sx, sy, sz));
   for (let i = 0; i < 16; i++) list.m.push(_m.elements[i]);
   list.c.push(color.r, color.g, color.b);
 }
@@ -894,6 +899,7 @@ onSettingsChange((st) => {
 export function initGrass(sc, mp, opts) {
   scene = sc;
   map = mp;
+  liftAt = mp && mp.terrainOn && mp.terrain && mp.terrain.size !== undefined ? (x, y) => mp.terrainAt(x, y) : null;
   polyGeometry = opts.polyGeometry;
   chunksMap = null; // een nieuwe init bouwt de chunks helemaal opnieuw
   buildGrassChunks();
@@ -1000,11 +1006,13 @@ function* buildChunkSteps(c) {
   for (const B of groups.values()) {
     const geo = toGeometry(B, 'aGrass', 4);
     if (!geo) continue;
+    if (liftAt) liftGeometry(geo, liftAt);
     const mesh = new THREE.Mesh(geo, fillMaterial(B.kind, B.sub));
     mesh.receiveShadow = true;
     group.add(mesh);
   }
   const eg = toGeometry(E, 'aEdge', 2);
+  if (eg && liftAt) liftGeometry(eg, liftAt);
   if (eg) {
     const mesh = new THREE.Mesh(eg, edgeMat);
     mesh.receiveShadow = true;

@@ -17,6 +17,7 @@ import { initGpuHerstelInfo } from './gpuherstelinfo.js';
 import { DEV, STORY_TEST, FLAGS, perfOff } from './devflags.js';
 import { bindCoop } from './coopglue.js';
 import { startSoloHost, stopSoloHost } from './coopsolo.js';
+import { setWorldTiles } from './net/protocol.js';
 import { tickCoopNet, setCoopTreinen, coopWereldDoorloop, zetSamenKanHaak, groupTune, shareTune, zetTuneBron } from './coopnet.js';
 import { playerTune } from './vehicle/tuning.js';
 import { zetTreinBron, gastRijdtMee, gastTreinNaNet } from './cooptrein.js'; // de gast zoekt de trein van de gastheer op (#492)
@@ -1027,10 +1028,10 @@ async function boot() {
   // tegel-time-outs staan tijdens de boot uit (#582), dus deze stap krijgt zijn eigen grens.
   // the baked ground comes with the tiles (world/terrain.bin); without that file
   // the geometry worker builds it as before
-  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrain: FLAGS.terrain, terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
+  const tiles = await withDeadline(loadTileWorld('world/', { onProgress: onMapProgress, extra, parts: !perfOff('tegeldelen'), prep: !perfOff('werkerbouw'), terrainCache: true }), MAP_LOAD_MS, 'tegels laden');
   if (wereldOntbreekt({ tiles, version: SPEL_VERSIE })) throw new Error(WERELD_ONTBREEKT_TEKST); // P28 (B11): een verpakte bouw start niet stil met de ontwikkelkaart
   const corridor = !!tiles;
-  if (tiles && FLAGS.terrain) tiles.world.terrainOn = true;
+  if (tiles) setWorldTiles(tiles.world.tilesId); // #269: Samen spelen refuses a guest with another world build (also another relief)
   if (tiles && FLAGS.vlakbruggen) tiles.world.streamProfiles = false;
   const layers = (tiles && tiles.index.layers) || {};
   const corLayer = (layers.provincie && layers.provincie.global ? layers.provincie : null) || layers.corridor;
