@@ -31,7 +31,7 @@ zomer en in de stem van de vaste cast; tekst is data (canon, script, build, spel
 4. **Spel**: `game/js/storytext.js` leest `game/storydata/script.json`;
    `game/js/storyarc.js` is de enige facade voor de rest van het spel (`:7`, `:16`).
 
-De data: 455 scènes, 3.738 regels in act 1 tot en met 6; 64 zijn stille appjes en 65 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
+De data: 457 scènes, 3.754 regels in act 1 tot en met 6; 64 zijn stille appjes en 81 hebben geen opname (de 37 appjes zijn bewust stil; 4 regels wachten sinds de verhaalcanon van 21-11 op een nieuwe opname, zie docs/VERHAALCANON-21-11.md; 4 regels van anderen noemen de brugwachter, die sinds 11-12 Edzo heet, en wachten op de volgende TTS-ronde; de regels van het slot en de epiloog van de canon van 11-12 wachten ook, zie docs/verhaal/TTS-NIEUW-11-12-einde.md; de
 1.390 andere gesproken regels hebben een opname, stand 21-11). Een regel zonder opname toont
 het spel als ondertitel met leestijd (`game/js/storytext.js:53`). Een `[BEHOUDEN]`-regel heeft een opname: één andere
 letter maakt hem stil. Nieuwe opnames komen er in rondes bij op Flash-Lite (ADR 0019,
@@ -231,7 +231,7 @@ De kern (eigenaar, 21-11): twee net afgestudeerde vrienden zoeken een plekje in 
 |---|---|
 | `docs/verhaal/nieuw/00-OVERZICHT.md:118` | T1 heet daar "Station Groningen → Winsum", met een losse rit naar Warffum erna (`:119`); `docs/verhaal/nieuw/09-script-akte2.md:225` en `game/js/storyarc_nieuw.js:338` zeggen allebei dat T1 naar Warffum gaat. |
 | `docs/verhaal/nieuw/00-OVERZICHT.md:80` | De totaalrij zegt nog "26 missies, 4 reisbeats" (het plan van vóór Deel 4, `:82`); de code heeft er 30 en 5 door Deel 4 (`docs/verhaal/nieuw/DEEL4.md:21-25`). |
-| `docs/verhaal/nieuw/07-TTS-RAMING.md:24` | 172 scènes en 1.164 uitingen voor de vijf akten; `game/storydata/script.json` telt er 455 en 3738 |
+| `docs/verhaal/nieuw/07-TTS-RAMING.md:24` | 172 scènes en 1.164 uitingen voor de vijf akten; `game/storydata/script.json` telt er 457 en 3754 |
 
 Opgelost op 25-10: de dubbele kermisdatum, "KEI-week" op vier plekken, Tessa's
 stemprofiel, en de verouderde `built`-comment.
@@ -252,6 +252,13 @@ Deze canon wint van oudere afspraken (zoals het bijna van 29-11 als enige moment
 - **De speelbare epiloog** (dag 29): `h16-vrijdag` (een gewone vrijdag op de Vismarkt met Berend, Henk, Veldkamp en Hoofdagent Wolthuis; Jelle opent zijn kraam aan de overkant) en `h16-bankje` (Tammo alleen op het laatste bankje bij Beppe's huis). Daarna E (finalekaart, aftiteling, vrij spel).
 - **Opnames:** de nieuwe regels staan als tekst zonder opname (`textOnly`) in `docs/verhaal/OPNAMELIJST.md`; de lijst per spreker staat in [docs/verhaal/TTS-NIEUW-11-12-einde.md](../../docs/verhaal/TTS-NIEUW-11-12-einde.md).
 - **Samen spelen:** de verhaalstappen zijn per speler (#429). F3 tot en met F5 en de epiloogstappen zijn reisstappen met een scène: ze spelen lokaal bij wie de stap speelt, en een gast ziet geen verhaalgesprek van een ander. Oudwoude, de finalekaart en de aftiteling blijven zoals ze waren (zie docs/COOP-GAST.md).
+
+## Verhaalbijbel, eerste uur en slot (19-12, #1357, #1368, #1387, #1597)
+
+- **Ingang:** [docs/VERHAALBIJBEL.md](../../docs/VERHAALBIJBEL.md) geeft de structuur voor 40 tot 80 uur (16 hoofdstukken en de nazomer, verdeling 25/42/34 tegen de richtlijn 25/40/35) en de stand per hoofdstuk.
+- **Eerste uur:** N3 en h1x-verken staan direct na M01 (besluit 27); `eerste_uur_flow_test` meet de vier eisen van de bijbel op de typische speelduur.
+- **Slot:** het feest op de Grote Markt (M26.19, M26.20) in de uitloop van M26; de laatste regels van F5 blijven (besluit 25). Nieuwe regels: [docs/verhaal/TTS-NIEUW-19-12-slot.md](../../docs/verhaal/TTS-NIEUW-19-12-slot.md).
+- **Reisstap met een handeling:** `game/js/reishandeling.js` (20 stappen) en de fase `act` in `storyreis.js`: na aankomst en gesprek doet de speler te voet een korte handeling op de plek; in een voertuig "Stap uit", met een vangnet na 20 s. Test: `reishandeling_test`.
 
 ## Ontgrendeling: één regel (besluit eigenaar 12-12, #1537)
 
