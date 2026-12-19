@@ -547,13 +547,29 @@ function shoeGarment(ctx, p, level) {
     const down = Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, dir = add(mul(u, Math.cos(t)), mul(v, Math.sin(t))); return -dir[1]; });
     const eases = (st) => Array.from({ length: n }, (_, i) => 0.018 + (down[i] > 0.55 ? soleH : down[i] > 0.2 ? soleH * 0.4 : 0) + (down[i] > 0.4 && st.f < 0.25 ? heel : 0));
     const cols = Array.from({ length: n }, (_, i) => (down[i] > 0.45 ? soleCol : col));
+    // hakken (kledingcatalogus.js): p.hak en p.plat in cm. De schil buigt om de bal (0,72 van de lengte): de hiel gaat omhoog, de enkel blijft staan; onder de hiel komt een hak
+    // (blok, naald of sleehak). p.open = de banden van een sandaal (delen van de lengte): de rest van de bovenkant is de huid van de voet (p.skin); hideSpec verbergt dan het lijf-voet.
+    const hak = (p.hak || 0) / 100, plat = (p.plat || 0) / 100, pd = lo + (hi - lo) * 0.72, th = hak > 0 ? Math.min(0.85, Math.asin(Math.min(0.95, Math.max(0, hak - plat) / Math.max(0.1, pd - lo)))) : 0;
+    const bend = (q) => {
+      if (!th && !plat) return q;
+      const d = (q[0] - cx) * ax[0] + (q[2] - cz) * ax[2] - pd, w = clamp(1 - (q[1] - ymin) / 0.16, 0, 1), a = th * w, dd = d < 0 ? d * (Math.cos(a) - 1) : 0;
+      return [q[0] + ax[0] * dd, q[1] + (d < 0 ? -d * Math.sin(a) : 0) + plat * w, q[2] + ax[2] * dd];
+    };
+    const skinCol = p.skin ?? 0xd9a47a, strap = (t) => !p.open || p.open.some(([a, b]) => t >= a && t <= b);   // p.open: [[van, tot]] als deel van de lengte (0 hiel, 1 teen)
     const bone = [fb.i, -1, 0];
     // gesloten, afgeronde teenkap en hiel (bug eigenaar: 'kappotte neus'): de laatste doorsnede krimpt in drie stappen naar een punt in plaats van met een vlakke wand te eindigen
     const roundEnd = (st, dir, steps) => steps.map(([sc, sh]) => ({ ...st, c: add(st.c, mul(ax, dir * sh)), r: st.r.map((x) => x * sc), f: dir > 0 ? 1 : 0 }));
     sts.push(...roundEnd(sts[sts.length - 1], 1, o.level ? [[0.88, 0.012], [0.62, 0.022], [0.3, 0.028]] : [[0.6, 0.018]]));
     sts.unshift(...roundEnd(sts[0], -1, o.level ? [[0.62, 0.016], [0.88, 0.008]] : [[0.7, 0.01]]).reverse());
-    const ringsF = sts.map((st) => ({ pts: ringPts(st, eases(st)).map((q) => [q[0], Math.max(0, q[1]), q[2]]), c: st.c, color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone }));
+    const ringsF = sts.map((st, k) => ({ pts: ringPts(st, eases(st)).map((q) => { const b = bend(q); return [b[0], Math.max(0, b[1]), b[2]]; }), c: bend(st.c), color: cols.map((c, i) => (st.f > 0.8 && down[i] <= 0.45 ? shadeHex(col, 1.18) : c)), bone,
+      flat: p.open ? cols.map((c, i) => (down[i] > 0.45 ? c : strap(k / (sts.length - 1)) ? col : skinCol)) : null }));
     tube(B, ringsF, null, { capTop: true, capBottom: true });
+    if (hak >= 0.02 || plat >= 0.01) {
+      const axs = [ax, [0, 1, 0], [-ax[2], 0, ax[0]]], hc = p.hakColor ?? shadeHex(col, 0.8), hw = p.wedge ? (pd - lo) * 0.5 : p.stiletto ? 0.008 : 0.016, wd = p.wedge ? 0.036 : p.stiletto ? 0.008 : 0.024;
+      const dh = lo + (p.wedge ? (pd - lo) * 0.5 : 0.026), hy = Math.max(0.004, hak / 2 + 0.002);
+      if (hak >= 0.02) box(B, [cx + ax[0] * dh, hy, cz + ax[2] * dh], [hw, hy, wd], axs, hc, bone);
+      if (plat >= 0.01) box(B, [cx + ax[0] * (pd + (hi - pd) * 0.45), plat / 2 + 0.002, cz + ax[2] * (pd + (hi - pd) * 0.45)], [(hi - pd) * 0.55, plat / 2, 0.04], axs, shadeHex(soleCol, 1.1), bone);
+    }
     // schacht (laars, wandelschoen): een koker om de enkel omhoog
     const shaft = p.shaft ?? (type === 'boot' ? 0.14 : 0);
     if (shaft > 0) {

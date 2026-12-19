@@ -5,6 +5,7 @@
 // Hoogtes (hem, waist) zijn niveaus van de romp: 0 = heup, 1 = hals; negatief = daaronder (lange jas, rok).
 import { parsePiece, colorHex } from './clothingdata.js';
 import { easeOf } from './kledingdikte.js';
+import { CAT_VOLUME } from './kledingcatalogus.js';
 import { shadeHex } from './kledingvolume.js';
 
 
@@ -105,6 +106,7 @@ export const VOLUME_ITEMS = {
   tuinhandschoen: ['handschoen', {}],
   keepershandschoenen: ['handschoen', { type: 'keeper' }],
 };
+Object.assign(VOLUME_ITEMS, CAT_VOLUME);
 export const VOLUME_MODEL_OF = (itemId) => (VOLUME_ITEMS[itemId] ? VOLUME_ITEMS[itemId][0] : null);
 const SLOT_ORDER = ['bottom', 'shoes', 'top', 'outer', 'hat', 'glasses', 'neck', 'back', 'hands'];
 
@@ -175,7 +177,8 @@ export function hideSpec(pieces) {
       k.push([-0.02, (prm.waist ?? 0.2) - 0.06]);
       const end = typeof prm.len === 'number' ? prm.len : LEG_F[prm.len ?? 'lang'] ?? 0;
       if (end) spec.leg = Math.max(spec.leg, end - 0.08);
-    }   // voeten: de schil van een schoen sluit niet overal om de huidvoet (teen, zijkant), dus de voet blijft altijd staan
+    } else if (model === 'schoen' && (prm.open || (prm.hak || 0) >= 3)) spec.feet = true;   // een hak of open schoen tekent zijn eigen voet
+    // voeten: de schil van een schoen sluit niet overal om de huidvoet (teen, zijkant), dus de voet blijft altijd staan
   }
   const merged = k.filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]).reduce((out, r) => { const l = out[out.length - 1]; if (l && r[0] <= l[1] + 1e-6) l[1] = Math.max(l[1], r[1]); else out.push(r.slice()); return out; }, []);
   spec.k = merged;
