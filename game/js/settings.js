@@ -98,6 +98,7 @@ const BASE_DEFAULTS = {
   minimapZoom: 1,
   minimapNorth: 'lucht',
   // short tip cards for new players (onboarding.js)
+  parkeerbeleid: true, // het parkeerbeleid van de gemeente Groningen: betaalzones, naheffing en boetes (parkeerbeleid.js); lokaal per speler, geen hostrecht
   onboardingTips: true,
   // uitleg met iconen en animatie (uitleg.js, #989): uit = de oude tekstregels; per uitleg een 'niet meer tonen'-vlag in gde-uitleg-niet-meer
   uitlegIconen: true,

@@ -15,6 +15,10 @@ import { hash3 as hash } from './rng.js';
 import { tuneParkedBay, tickMeet, siteMeetBay } from './tuningtraffic.js'; // gepimpte auto's in de wereld (epic Autotuning, #1155)
 import { isMeetLotId } from './tuningworld.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
+import { PARK, forEachPlek, terreinOp, verbodNabij, decodeGroep, decodeVorm, GROEPEN, PLEK_MAAT } from './parkeerdata.js'; // echte parkeerplekken (docs/ECHTE-DATA-PARKEREN.md)
+import { bezettingKans, dagSoort, h32, kiesModel, klasseVan } from './parkeerbezetting.js';
+import { weekdayOf } from './calendar.js';
+import { perfOff } from './devflags.js';
 
 // Kerbside parking along residential streets: half a car length up on the
 // stoep, clear of the traffic lane. Slots are deterministic per road segment
@@ -64,6 +68,36 @@ export const FILL_GRACE_S = 4;
 export const parkedCovered = (world) => !!(world && ((world.loadHolds && world.loadHolds.laadscherm) || world.bootWarming));
 export function spawnAllowedAt(d, { covered = false, grace = false } = {}) {
   return covered || grace || !(d < NO_POP_R);
+}
+
+// De bezetting van de plekken (parkeerbezetting.js): of een plek een auto heeft hangt van speldag en uur af en is voor elke speler gelijk.
+// De klok van de wereld (world.calendar.day, world.dayNight.hour) is gezamenlijk; zonder klok of met ?perfoff=parkeerbezetting geldt de oude,
+// vaste vulling. Een auto komt alleen bij of gaat alleen weg buiten het zicht (NO_POP_R en DEPART_R), nooit voor de ogen van een speler.
+const DEPART_MIN_R = NO_POP_R * 1.5;
+const DYN_LOT_CARS_PER_CELL = 20;
+const REAL_CARS_PER_CELL = 40;
+const _tn = { aan: false, dag: 0, uur: 12, soort: 'werk' };
+let _namen = null;
+function tijdNu(world) {
+  const dag = world && world.calendar && world.calendar.day, uur = world && world.dayNight && world.dayNight.hour;
+  _tn.aan = Number.isFinite(dag) && Number.isFinite(uur) && !perfOff('parkeerbezetting');
+  if (_tn.aan) { _tn.dag = dag; _tn.uur = uur; _tn.soort = dagSoort(weekdayOf(dag)); }
+  return _tn;
+}
+function plekBezetNu(s, tn) {
+  if (!s.dyn) return true;
+  if (!tn.aan) return h32(s.pid, 0, 5) < 0.6;
+  return h32(s.pid, tn.dag | 0, 11) < bezettingKans(s.klasse, tn.uur, tn.soort);
+}
+// op een echte plek en in een parkeerterrein een ander model per speldag (het nominale model paste in de plek; een ander moet dat ook)
+function modelVoorDag(s, tn) {
+  if (!s.dyn || !tn.aan || !s.real || s.look) return s.model;
+  if (s.dagModel === tn.dag) return s.model;
+  const names = _namen || (_namen = MODELS.map((m) => m.name));
+  const m = MODELS[kiesModel(h32(s.pid, tn.dag | 0, 23), s.klasse, names)];
+  s.dagModel = tn.dag;
+  if (m.len <= s.maxLen && m.wid <= s.maxWid) s.model = m;
+  return s.model;
 }
 
 const states = new WeakMap();
@@ -132,12 +166,52 @@ function decorate(world, s, meet = false, site = false) {
   return s;
 }
 
+// Ligt (x, y) binnen 25 m van een van de echte plekken in lijst (x, y, x, y, ...)?
+function dichtbijEcht(lijst, x, y) {
+  for (let i = 0; i < lijst.length; i += 2) {
+    const dx = lijst[i] - x, dy = lijst[i + 1] - y;
+    if (dx * dx + dy * dy < 625) return true;
+  }
+  return false;
+}
+
+// De echte parkeerplekken van de cel (parkeerdata.js: gemeente Groningen en OSM) als vakken; elk krijgt zijn soort (parkeerbezetting.js
+// klasseVan) en een vaste plek-id. Net als de rest geeft hij na elke voetafdruktest de beurt terug.
+function* echtePlekken(world, x0, y0, slots) {
+  const { map } = world;
+  const cand = [];
+  forEachPlek(x0, y0, x0 + CELL, y0 + CELL, (x, y, a, kind, zi, bron, pid) => cand.push({ x, y, a, kind, zi, bron, pid }));
+  let n = 0;
+  for (const c of cand) {
+    if (n >= REAL_CARS_PER_CELL * 2) break;
+    const vorm = decodeVorm(c.kind), [bl, bw] = PLEK_MAAT[vorm];
+    let m = MODELS[Math.floor(h32(c.pid, 0, 31) * MODELS.length)];
+    if (m.len > bl - 0.2 || m.wid > bw + 0.1) m = MODELS[0];
+    const angle = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
+    const ca = Math.cos(angle), sa = Math.sin(angle), e = m.len / 2 - 0.3;
+    const vrij = !inBuilding(map, c.x, c.y) && !inBuilding(map, c.x + ca * e, c.y + sa * e) && !inBuilding(map, c.x - ca * e, c.y - sa * e) &&
+      !inMapWater(map, c.x, c.y) && !(map.reservedAt && map.reservedAt(c.x, c.y)) && monumentTrafficAllowed('cars', c.x, c.y);
+    yield;
+    if (!vrij) continue;
+    const groep = GROEPEN[decodeGroep(c.kind)];
+    const klasse = klasseVan({ groep, zone: c.zi >= 0 ? PARK.zones[c.zi] : null, terrein: c.bron === 1 ? terreinOp(c.x, c.y) : null, stedelijk: c.bron === 0 || urbanWeight(c.x, c.y) >= 0.5 });
+    slots.push(decorate(world, { x: c.x, y: c.y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: true, pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1 }));
+    n++;
+  }
+}
+
 // Yields after every footprint test (the expensive part), so a cell can be
 // spread over several frames; returns the cell's slots.
 function* genCell(world, st, gx, gy) {
   const { map } = world;
   const x0 = gx * CELL, y0 = gy * CELL;
   const slots = [];
+  const dyn = !perfOff('parkeerbezetting');
+  const reeel = []; // x, y van de echte plekken van de gemeente rond deze cel: waar die staan, vervangt de data de verzonnen kantparkeerplekken
+  if (PARK.ready && !perfOff('parkeerdata')) {
+    forEachPlek(x0 - 30, y0 - 30, x0 + CELL + 30, y0 + CELL + 30, (x, y, a, kind, zi, bron) => { if (bron === 0) reeel.push(x, y); });
+    yield* echtePlekken(world, x0, y0, slots);
+  }
   for (const r of map.roadsNear(x0 + CELL / 2, y0 + CELL / 2, CELL * 0.75)) {
     if (!parkable(r)) continue;
     const ri = st.roadIdx.get(r) ?? 0;
@@ -154,14 +228,19 @@ function* genCell(world, st, gx, gy) {
         const angle = Math.atan2(ty, tx) + (side < 0 ? Math.PI : 0);
         for (let k = 0, t = END_CLEAR + hash(ri, i, 5 + side) * 3; t < len - END_CLEAR; k++, t += SLOT_GAP) {
           const h = hash(ri, i * 131 + k, side * 7);
-          if (h > FILL) continue;
+          if (h > FILL && !dyn) continue;
           const m = MODELS[Math.floor(hash(ri, k, i + side) * MODELS.length)];
           const off = r.width / 2 + m.wid / 2 + 0.45;
           const x = a[0] + tx * t + nx * off, y = a[1] + ty * t + ny * off;
           if (x < x0 || x >= x0 + CELL || y < y0 || y >= y0 + CELL) continue;
+          if (PARK.ready && (dichtbijEcht(reeel, x, y) || verbodNabij(x, y, 6))) continue; // een echte plek of een weg met parkeerverbod
           const fits = slotFits(map, r, x, y, angle, m, nx, ny);
           yield;
-          if (fits) slots.push(decorate(world, { x, y, angle, model: m, v: null, taken: false }));
+          if (fits) {
+            const sl = { x, y, angle, model: m, v: null, taken: false };
+            if (dyn) { sl.dyn = true; sl.pid = (ri * 7919 + i * 104729 + k * 31 + (side > 0 ? 1 : 2)) | 0; sl.klasse = urbanWeight(x, y) >= 0.5 ? 'woon' : 'dorp'; }
+            slots.push(decorate(world, sl));
+          }
         }
       }
     }
@@ -170,13 +249,17 @@ function* genCell(world, st, gx, gy) {
   // the bays of the real parking lots and parking lanes (parkinglots.js)
   let inBays = 0;
   for (const b of baysIn(map, x0, y0, x0 + CELL, y0 + CELL)) {
-    if (inBays >= LOT_CARS_PER_CELL) break;
-    if (hash(b.id, b.k, 77) > LOT_FILL) continue;
+    if (inBays >= (dyn ? DYN_LOT_CARS_PER_CELL : LOT_CARS_PER_CELL)) break;
+    if (!dyn && hash(b.id, b.k, 77) > LOT_FILL) continue;
     const m = MODELS[Math.floor(hash(b.id, b.k, 78) * MODELS.length)];
     if (m.len > b.len - 0.3 || m.wid > b.wid + 0.1) continue;
     const free = !slotOverlaps(slots, b.x, b.y, b.angle, m, 0.3) && !(map.reservedAt && map.reservedAt(b.x, b.y));
     yield;
-    if (free) { slots.push(decorate(world, { x: b.x, y: b.y, angle: b.angle, model: m, v: null, taken: false, bay: true }, isMeetLotId(b.id), siteMeetBay(world, b.x, b.y))); inBays++; }
+    if (free) {
+      const sl = { x: b.x, y: b.y, angle: b.angle, model: m, v: null, taken: false, bay: true };
+      if (dyn) { sl.dyn = true; sl.real = true; sl.pid = (b.id * 131 + b.k) | 0; sl.maxLen = b.len - 0.3; sl.maxWid = b.wid + 0.1; sl.klasse = klasseVan({ terrein: PARK.ready ? terreinOp(b.x, b.y) : null, stedelijk: urbanWeight(b.x, b.y) >= 0.5 }); }
+      slots.push(decorate(world, sl, isMeetLotId(b.id), siteMeetBay(world, b.x, b.y))); inBays++;
+    }
   }
   return slots;
 }
@@ -457,15 +540,18 @@ function spawnInto(world, st) {
   }
   if (!cand.length) return;
   cand.sort((a, b) => a[0] - b[0]);
+  const tn = tijdNu(world);
   const mag = { covered: parkedCovered(world), grace: !(Number.isFinite(world.time) && Number.isFinite(st.fillUntil)) || world.time < st.fillUntil };
   // de afstand tot een echte speler (of de camera in een film), niet tot het vooruitpunt van de rijrichting: daar mag het juist vullen
   const ogen = [world.cameraOverride ? fociVan(world)[0] : hoofdspeler(world), ...(world.coopFoci || [])].filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y));
   for (const [, s] of cand) {
     if (st.active.size >= MAX_ACTIVE) break;
+    if (s.dyn && !plekBezetNu(s, tn)) continue; // de bezetting volgt dag en uur (parkeerbezetting.js); een leeg uur laat het vak leeg
     if (ogen.length && !spawnAllowedAt(dichtstbij(ogen, s.x, s.y), mag)) continue; // S9: niet in beeld laten ploppen; het vak blijft leeg tot de speler verder is
-    if (propBlocked(s.x, s.y, s.angle, s.model)) { s.blocked = true; continue; }
-    if (vehicleInTheWay(world, s.x, s.y, s.model)) continue;
-    const v = new Vehicle(s.x, s.y, s.angle, s.model);
+    const model = modelVoorDag(s, tn);
+    if (propBlocked(s.x, s.y, s.angle, model)) { s.blocked = true; continue; }
+    if (vehicleInTheWay(world, s.x, s.y, model)) continue;
+    const v = new Vehicle(s.x, s.y, s.angle, model);
     v.parked = true;
     if (s.look) v.look = s.look;
     v.parkSlot = s;
@@ -482,6 +568,7 @@ export function manageParkedCars(world) {
   if (!world.map || !world.map.hasRoads || !world.map.hasRoads() || !foci.length) return;
   const st = stateOf(world);
   const inWorld = new Set(world.vehicles);
+  const tn = tijdNu(world);
 
   for (const v of st.active) {
     const slot = v.parkSlot;
@@ -496,7 +583,9 @@ export function manageParkedCars(world) {
       continue;
     }
     const blocked = v.health >= 100 && propBlocked(slot.x, slot.y, slot.angle, slot.model);
-    if (blocked || dichtstbij(foci, v.x, v.y) > despawnR) {
+    // de auto rijdt weg als de plek op dit uur niet meer bezet is, maar alleen ver van elke speler (nooit voor zijn ogen)
+    const weg = asleep && slot.dyn && !plekBezetNu(slot, tn) && dichtstbij(foci, v.x, v.y) > Math.max(DEPART_MIN_R, spawnR - 25);
+    if (blocked || weg || dichtstbij(foci, v.x, v.y) > despawnR) {
       dropCar(world, st, v);
       if (blocked) slot.blocked = true;
     }
