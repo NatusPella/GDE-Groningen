@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Ramen van auto's (#1739, #1460): je kunt nu door de ramen van auto's naar binnen kijken. Het glas is helderder en lichter (overdag ruim de helft doorzichtiger), 's nachts wordt het donkerder, een gebarsten ruit blijft donkerder; de ramen van bestelbussen en ambulances zijn getint en die van de geldwagen bijna dicht. De stoelen hebben een eigen bekleding (zwart, grijs, beige of roodbruin) en soms ligt er een tas, jas of kratje; in je eigen auto en van buiten is dat dezelfde bekleding. Geparkeerde auto's tonen dezelfde lichtere cabine met minder driehoeken. Samen spelen: alles volgt uit het voertuigtype en het voertuignummer, dus ook medespelers zien hetzelfde; geen nieuw bericht. Nog niet in beeld bekeken (overdag, 's nachts, regen, geparkeerde straat, rijdende bus, taxi).
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.
