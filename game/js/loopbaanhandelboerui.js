@@ -5,7 +5,7 @@ import { holdingButton } from './holdingcards.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { euro } from './geldtekst.js';
 import * as HB from './loopbaanhandelboer.js';
-import { startWedstrijd, wedView } from './wedstrijdnet.js';
+import { startWedstrijd, startCompetitie, wedView } from './wedstrijdnet.js';
 
 const btn = (act, text, extra = '', uit = false) => holdingButton('data-bh', act, text, extra, uit, false);
 
@@ -22,6 +22,7 @@ export function boerHandelHtml(w, bd) {
 // De oogstwedstrijd (wedstrijdnet.js): een knop om er een te beginnen, de stand terwijl hij loopt en de uitslag erna.
 function wedHtml(w, kanStarten) {
   const d = wedView(w);
+  if (d && d.soort === 'competitie') return '';   // die staat in het Club-scherm (clubui.js)
   const tijd = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   if (!d || (d.fase === 'klaar' && !d.uitslag)) return kanStarten ? `<h3 class="m-h3">Oogstwedstrijd</h3><p class="mut">Wie in vijf minuten het meeste aflevert wint prijsgeld. Niemand legt in.</p><p>${btn('wedstart', 'Begin een oogstwedstrijd')}</p>` : '';
   const rijen = d.rijen.map((r) => `<div class="bd-rij" data-bh-wed="${r.slot}"><span class="bd-naam">${r.ik ? '<b>Jij</b>' : esc(r.naam)}</span><span>${r.kg} kg</span></div>`).join('');
@@ -34,6 +35,7 @@ function wedHtml(w, kanStarten) {
 export function boerHandelKlik(w, d, bd) {
   if (d.bh === 'bied') return HB.boerHandelBied(w, Number(d.to), d.goed, 1, bd);
   if (d.bh === 'wedstart') return startWedstrijd(w);
+  if (d.bh === 'compstart') return startCompetitie(w);
   if (d.bh === 'trek') return HB.boerHandelTrekIn(w, d.id);
   return { ok: false, text: '' };
 }

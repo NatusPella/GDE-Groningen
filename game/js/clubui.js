@@ -9,6 +9,7 @@ import * as CS from './voetbalclubsamen.js';
 import * as T from './voetbaltransfers.js';
 import { playerRating } from './voetbalplayers.js';
 import { clubSessieVan, medespelers, openVoorstellen } from './voetbalclubnet.js';
+import { startCompetitie, wedView } from './wedstrijdnet.js';   // de competitieronde tegen medespelers (#1380)
 import * as S from './voetbalseason.js';
 import * as Sp from './voetbalsponsors.js';
 import { euro } from './geldtekst.js';
@@ -111,16 +112,27 @@ function aandeelHtml(c, money, getClub) {
 }
 
 // De sponsors van dit seizoen: elk aanbod met bedrag en doel; aangenomen rijen staan gemarkeerd.
+// De competitieronde (#1380): iedereen kan er een beginnen; in vijftien speelminuten telt elke gespeelde wedstrijd van je club (3 punten winst, 1 gelijk, plus doelsaldo). Prijzen 50, 30, 15, 10 als nieuw geld.
+function competitieKaart(w) {
+  const d = w ? wedView(w) : null;
+  const sessie = !!(w && w.coopNet);
+  if (!d || d.soort !== 'competitie') return sessie ? `${tussen('Competitieronde')}<p class="vb-tip">Speel een ronde tegen de clubs van je medespelers: wie in vijftien minuten de meeste punten haalt wint prijsgeld. Niemand legt in.</p><p>${knop('compstart', 'Begin een competitieronde', ' data-ok="1"')}</p>` : '';
+  const tijd = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  if (d.fase === 'bezig') return `${tussen('Competitieronde')}<p class="vb-tip">Nog ${tijd(d.rest)}. Speel wedstrijden met je club.</p><ol>${d.rijen.map((r) => `<li class="vb-tip">${r.ik ? '<b>Jij</b>' : esc(r.naam)}: ${r.kg} punten, doelsaldo ${r.saldo >= 0 ? '+' : ''}${r.saldo}</li>`).join('')}</ol>`;
+  const u = d.uitslag ? d.uitslag.uitslag.map((r) => `<li class="vb-tip">${r.plek}. ${r.naam === 'Jij' ? '<b>Jij</b>' : esc(r.naam)}: ${r.punten} punten, doelsaldo ${r.saldo >= 0 ? '+' : ''}${r.saldo}${r.prijs ? `, ${euro(r.prijs)}` : ''}</li>`).join('') : '';
+  return `${tussen('Competitieronde afgelopen')}<ol>${u || '<li class="vb-tip">Er speelde niemand anders mee.</li>'}</ol><p>${knop('compstart', 'Nog een ronde', ' data-ok="1"')}</p>`;
+}
 // Medespelers (#1374 V7 en V8): een gast en wie het spel opende doen dit op dezelfde manier; alles gaat pas door na het ja van de ander
 function medeHtml(view) {
   const mede = (view && view.mede) || [], open = (view && view.open) || [];
-  if (!mede.length && !open.length) return '';
+  const ronde = competitieKaart(view && view.wereld);
+  if (!mede.length && !open.length && !ronde) return '';
   const wat = (p) => (p.kind === 'handel' ? `een speler voor ${euro(p.payload.price)}` : p.kind === 'kas' ? `een gift van ${euro(p.payload.amount)} voor je clubkas` : 'een vriendschappelijke wedstrijd');
   const vragen = open.map((p) => `<li class="vb-tip"><b>${esc(p.van)}</b> stelt voor: ${esc(wat(p))}. ${knop('mede', 'Ja', ` data-id="ja|${esc(p.id)}" data-ok="1"`)} ${knop('mede', 'Nee', ` data-id="nee|${esc(p.id)}" data-ok="1"`)}</li>`).join('');
   const eigen = (view && view.eigen) || [];
   const handel = (m) => eigen.map((q) => knop('mede', `Verkoop ${q.naam} (${q.rating}) voor ${euro(q.prijs)}`, ` data-id="handel|${m.slot}|${esc(q.id)}|${q.prijs}" data-ok="1"`)).join(' ');
   const rijen = mede.map((m) => `<li class="vb-tip"><b>${esc(m.naam)}</b> ${knop('mede', 'Gift van €50', ` data-id="gift|${m.slot}" data-ok="1"`)} ${knop('mede', 'Vriendschappelijk', ` data-id="vriend|${m.slot}" data-ok="1"`)}${eigen.length ? `<div>${handel(m)}</div>` : ''}</li>`).join('');
-  return `<article>${tussen('Medespelers')}${vragen ? `<ul>${vragen}</ul>` : ''}${rijen ? `<ul>${rijen}</ul>` : ''}<p class="vb-tip">Iedereen beheert een eigen club. Een gift, een verkoop of een wedstrijd gaat pas door als de ander ja zegt; bij een verkoop houd je je speler tot de koper hem heeft ontvangen.</p></article>`;
+  return `<article>${ronde}${tussen('Medespelers')}${vragen ? `<ul>${vragen}</ul>` : ''}${rijen ? `<ul>${rijen}</ul>` : ''}<p class="vb-tip">Iedereen beheert een eigen club. Een gift, een verkoop of een wedstrijd gaat pas door als de ander ja zegt; bij een verkoop houd je je speler tot de koper hem heeft ontvangen.</p></article>`;
 }
 
 function sponsorsHtml(c) {
@@ -156,7 +168,7 @@ function reserveSpelers(c) {
   if (sq.length <= C.MIN_SQUAD) return [];
   return sq.map((q) => ({ id: q.id, naam: q.name, rating: playerRating(q), prijs: Math.min(50000, Math.max(50, T.priceOf(q))) })).sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : 1)).slice(0, 3);
 }
-export const clubView = (world, extra = {}) => ({ career: V.getCareer(), money: world && world.money, getClub: V.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(V.getCareer(), V.getClub), mede: medespelers(world), open: openVoorstellen(world), eigen: reserveSpelers(V.getCareer()), ...extra });
+export const clubView = (world, extra = {}) => ({ career: V.getCareer(), money: world && world.money, getClub: V.getClub, msg: cui.msg, confirm: cui.confirm, kit: KIT.kitView(V.getCareer(), V.getClub), wereld: world, mede: medespelers(world), open: openVoorstellen(world), eigen: reserveSpelers(V.getCareer()), ...extra });
 export function renderClubPanel(el, world, rerender = null) {
   if (!el) return;
   const had = refs.has(el);
@@ -226,6 +238,7 @@ export function clubAct(world, d) {
     const r = !s ? { ok: false, reason: 'Je zit niet in een sessie.' } : wat === 'gift' ? s.bied('s' + (Number(wie) | 0), 'kas', { amount: 50 }) : wat === 'handel' ? s.bied('s' + (Number(wie) | 0), 'handel', { playerId: spelerId, price: Number(prijs) }) : wat === 'vriend' ? s.bied('s' + (Number(wie) | 0), 'wedstrijd', {}) : s.antwoord(wie, wat === 'ja');
     cui.msg = r.ok ? (wat === 'ja' || wat === 'nee' ? 'Je antwoord is verstuurd.' : 'Je voorstel is verstuurd.') : r.reason || 'Dat lukt nu niet.';
   }
+  else if (a === 'compstart') { const r = startCompetitie(world); cui.msg = r.text; }
   else if (a === 'kitvar') { V.replaceCareer(KIT.withKitChoice(V.getCareer(), { variant: id })); cui.msg = ''; }
   else if (a === 'kitnum') { const c = V.getCareer(), nu = KIT.kitChoice(c).number, n = Math.max(1, Math.min(99, nu + (Number(id) || 0))); V.replaceCareer(KIT.withKitChoice(c, { number: n })); }
   else if (a === 'verkoop') { if (!ask(a)) { const r = V.sellShare(world, id); cui.msg = r.ok ? `Aandeel verkocht voor ${euro(r.price)}.` : r.reason || 'Dat lukt nu niet.'; } }

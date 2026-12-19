@@ -58,4 +58,26 @@ await t('een vervalste afzender en een rommelbericht doen niets; wie wegvalt wor
   } finally { await s.stop(); }
 });
 
+await t('competitieronde: een gast start, wedstrijden tellen punten en doelsaldo, de prijs is nieuw geld en gelijk is dezelfde plek', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    const [g1, g2] = s.gasten, hw = s.host;
+    const geld = [hw.money, g1.money, g2.money];
+    assert.equal(W.compWedstrijd(g1, 2, 0), null, 'zonder ronde telt niets');
+    assert.ok(W.startCompetitie(g2, 60).ok);
+    await until(() => hw.wed && g1.wed && hw.wed.soort === 'competitie' && g1.wed.soort === 'competitie', 5000, 'iedereen weet het');
+    assert.equal(W.startWedstrijd(g1, 30).ok, false, 'tijdens een ronde geen tweede wedstrijd');
+    W.compWedstrijd(g1, 3, 0); W.compWedstrijd(g1, 1, 1);        // 4 punten, +3
+    W.compWedstrijd(g2, 2, 1);                                    // 3 punten, +1
+    W.compWedstrijd(hw, 0, 2);                                    // 0 punten, -2: speelde wel, maar verloor
+    await until(() => [hw, g1, g2].every((w) => kijk(w).rijen.length === 3 && kijk(w).rijen.reduce((a, x) => a + x.kg, 0) === 7), 6000, 'de standen gaan rond');
+    for (const w of [hw, g1, g2]) w.time += 1000;
+    await until(() => [hw, g1, g2].every((w) => w.wed.fase === 'klaar'), 8000, 'de uitslag is er');
+    const u = hw.wed.uitslag.uitslag;
+    assert.deepEqual(u.map((x) => [x.punten, x.saldo]), [[4, 3], [3, 1], [0, -2]]);
+    assert.equal(g1.money, geld[1] + 50); assert.equal(g2.money, geld[2] + 30); assert.equal(hw.money, geld[0] + 15);
+    W.wedTik(g1); assert.equal(g1.money, geld[1] + 50, 'een keer boeken');
+  } finally { await s.stop(); }
+});
+
 console.log(`${n} ok`);
