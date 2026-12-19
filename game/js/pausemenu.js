@@ -907,7 +907,7 @@ ${keyReuseHtml()}
       ${toggle('minimapRoute', 'Routelijn op de minimap', 'De weg naar je doel als lijn op het kaartje')}
       ${toggle('routeArrows', 'Routepijlen bij afslagen', 'Kleine pijlen in de wereld bij de volgende afslag van je route')}
       ${picker('minimapNorth', 'Minimap met noord boven', [['nooit', 'Nooit'], ['lucht', 'In de lucht'], ['altijd', 'Altijd']], 'Op de grond draait de kaart mee. Bij "In de lucht" staat noord boven in een vliegtuig of helikopter')}
-      ${toggle('showFog', 'Verkende gebieden op de kaart')}
+      ${toggle('heleKaart', 'Hele kaart tonen', 'Ook wat je nog niet ontdekte: namen, plekken en grenzen. Uit: de kaart vult zich waar je komt')}
       <div class="m-gh"><span>Over het spel</span></div>
       <div class="m-li pm-row">${rowName('Over GDE', 'Versie, wat er nieuw is, credits en licenties')}<button type="button" class="m-bg" data-goto="over">Openen</button></div>`, `${pane('Interface', 'Wat je ziet', '<p>Bij behoefte toont alleen wat nu telt; Altijd houdt alles in beeld; Minimaal laat alleen sterren, doel, ondertitels, de kaart en de snelheidsmeter over.</p><p class="mut">Over GDE met de versie, de wijzigingen en de credits staat onderaan dit tabblad.</p>')}`)}
     ${tab('hints', `

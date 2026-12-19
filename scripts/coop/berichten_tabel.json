@@ -229,6 +229,12 @@
    "multiplayerinbraak.js"
   ]
  },
+ "kaartdeel": {
+  "bewaking": "handler",
+  "stuurt": [
+   "fogshare.js"
+  ]
+ },
  "kickafwijs": {
   "bewaking": "gast",
   "stuurt": [

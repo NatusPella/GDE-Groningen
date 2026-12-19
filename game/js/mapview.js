@@ -9,7 +9,7 @@ import { pinchStep } from './touchlogic.js';
 import { MODES, roadAllowed, travelModeOf } from './roadaccess.js';
 import { forEachCashTarget } from './cashvan.js';
 import { facilitiesOf, FAC } from './facilities.js';
-import { mapIconScale, mapKindVisible, placeIcons, iconGapPx, mapIconAlpha, mapPriority } from './mapicons.js';
+import { mapIconScale, mapKindVisible, placeIcons, iconGapPx, mapIconAlpha, mapPriority, isKeptKind } from './mapicons.js';
 import { pickIconLayered, snapPoint, magnetStep } from './mapiconhit.js'; // 29-11: hover en snap op het icoonmidden
 import { drawMapIcon, drawMapIconHalo, drawRoute, drawRoadRoute, forEachPoliceUnit, declutter, ROUTE_COLORS, routeLabel, drawSearchArea, getPoliceSearch, missionMapKind } from './hud_panel.js';
 import { getGaragesForRender } from './garages.js';
@@ -150,6 +150,12 @@ import { mapRenderDue, overlayPlan } from './mapcache.js';
 import { isAreaHidden, isAreaKnown, isViewpointUsed, explorationLabels, onExplorationChange, onStreekOntdekt, getStrekenStand } from './explorationlive.js';
 import { WAAS, waasMaat, MIST_ALPHA, OPEN_MS, NAAMKAART_MS, mistByte, streekOwnerGrid, streekEdgeGrid, applyStreekMist, openingRadius, openingLevel, openingDone, focusScale, cameraStep, naamkaart, queueReveal, strekenTekst } from './kaartonthulling.js';
 import { STREKEN } from './regioleven.js';
+import { getFogMask, onFogChange } from './fogmasklive.js'; // de ontdekte kaart per speler (playtest 19-12, docs/KAART-ONTWERP.md)
+import { fogLevels, FOG_LEVEL, FOG_TINT, isRevealed, fogShown } from './fogmask.js';
+import { tierFor, tierIndex, tierFade, makeBudget, clusterCountText, CLUSTER_MIN } from './maptiers.js';
+import { activityOf, typeVisible, ACTIVITY_TYPES } from './activitytypes.js';
+import { drawActivityFrame } from './activityshapes.js';
+import { shareMyMap } from './fogshare.js';
 import { wgsToWorld } from './rdnew.js';
 import { icoon } from './icons.js';
 import { escapeHtml as escHtml } from './htmlescape.js';
@@ -531,11 +537,16 @@ function maskKnownNumbers() {
   return nums;
 }
 
-// Het masker als niveaus (0 tot 255 per cel): de buurtwaas uit de polygonen, de streekmist erover.
+// Het masker als niveaus (0 tot 255 per cel), playtest 19-12: waar je was (fogmask.js) is open; de rest zwaar bemist, en in een
+// streek die je kent (een uitkijkpunt) iets lichter ("overzien"). De streekrand blijft zacht (applyStreekMist), de rand van het
+// ontdekte gebied wordt zacht door de blur (blurEdge). Geen buurtpolygonen meer: hun randen tekenden de grenzen in de mist.
+const STREEK_ZWAAR = mistByte('onbekend');
 function computeLevels(d, known) {
-  const lv = new Uint8Array(d.base);
-  applyStreekMist(lv, d.owners, known, d.streekRand);
-  return lv;
+  const st = d.base;
+  st.fill(FOG_LEVEL.onbekend);
+  applyStreekMist(st, d.owners, known, d.streekRand);
+  const span = FOG_LEVEL.onbekend - FOG_LEVEL.overzien;
+  return fogLevels(getFogMask(), d, (i) => FOG_LEVEL.overzien + Math.round(span * Math.min(1, st[i] / STREEK_ZWAAR))); // een nieuwe lijst: de opening van een streek mengt de oude met de nieuwe
 }
 
 function paintLevels(d, lv) {
@@ -556,7 +567,7 @@ function blurEdge(d, x = 0, y = 0, w = d.w, h = d.h) {
   e.setTransform(1, 0, 0, 1, 0, 0);
   e.beginPath(); e.rect(x, y, w, h); e.clip();
   e.clearRect(x, y, w, h);
-  try { e.filter = 'blur(3px)'; } catch (err) { /* zonder filter blijft de rand scherper */ }
+  try { e.filter = 'blur(5px)'; } catch (err) { /* zonder filter blijft de rand scherper */ } // 5 cellen van 80 m: een zachte rand van ongeveer 400 m
   const m = 14; // ruime bron, zodat de rand van het venster niet donkerder blurt
   const sx = Math.max(0, x - m), sy = Math.max(0, y - m), sx1 = Math.min(d.w, x + w + m), sy1 = Math.min(d.h, y + h + m);
   e.drawImage(d.canvas, sx, sy, sx1 - sx, sy1 - sy, sx, sy, sx1 - sx, sy1 - sy);
@@ -567,21 +578,9 @@ function blurEdge(d, x = 0, y = 0, w = d.w, h = d.h) {
 function buildDiscoveryMask() {
   const d = discovery;
   if (!d) return;
-  // de buurtwaas: de onbezochte buurten in één vulling, alleen de dekking telt
-  const c = d.ctx;
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.clearRect(0, 0, d.w, d.h);
-  const s = 1 / d.res;
-  c.setTransform(s, 0, 0, s, -d.minx * s, -d.miny * s);
-  c.fillStyle = INK.discovery;
-  traceAreas(c, d.unseen);
-  c.fill('evenodd');
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  const a = c.getImageData(0, 0, d.w, d.h).data;
-  const buurt = mistByte('buurt');
-  d.base = new Uint8Array(d.w * d.h);
-  for (let i = 0; i < d.base.length; i++) d.base[i] = a[i * 4 + 3] > 127 ? buurt : 0;
+  if (!d.base || d.base.length !== d.w * d.h) d.base = new Uint8Array(d.w * d.h);
   d.levels = computeLevels(d, maskKnownNumbers());
+  d.fogStamp = getFogMask().stamp;
   paintLevels(d, d.levels);
   blurEdge(d);
 }
@@ -594,14 +593,13 @@ function refreshDiscovery(animate = true) {
   const seen = new Set(profiel.bezocht || []);
   const byId = new Map(o.ind.gebieden.filter((g) => g && g.niveau === 'buurt').map((g) => [g.id, g]));
   const now = performance.now();
-  if (animate) for (const id of seen) if (!discovery.seen.has(id) && byId.has(id)) discovery.reveal.push({ id, at: now });
+  void animate; void now; // playtest 19-12: geen gloeiende buurtpolygonen meer (hun rand tekende de grens in de mist)
   discovery.ind = o.ind;
   discovery.seen = seen;
   discovery.byId = byId;
   discovery.unseen = unseenDistricts(o.ind, profiel);
   discoveryHiddenCache.clear();
   buildDiscoveryMask();
-  if (animate && discovery.reveal.length) state.revealUntil = now + 1600;
 }
 
 function initDiscovery(world) {
@@ -638,6 +636,12 @@ function initDiscovery(world) {
 // ligt al over het gebied). Een buurt die nu nog uitgloeit, of een streek waarvan de opening nog
 // speelt, telt ook als verborgen, zodat de naam pas komt als de mist weg is.
 function discoveryHidden(x, y) {
+  // playtest 19-12: niet gezien (fogmask.js, per speler) is verborgen: geen naam, geen pictogram, geen grens
+  if (!fogShown(getSettings()) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+  return !isRevealed(getFogMask(), x, y);
+}
+// (de oude buurtregel, alleen nog voor wie zonder masker test)
+export function buurtHidden(x, y) {
   if (!discovery || !getSettings().showFog || !Number.isFinite(x) || !Number.isFinite(y)) return false;
   const key = Math.round(x) + ',' + Math.round(y);
   const hit = discoveryHiddenCache.get(key);
@@ -661,7 +665,7 @@ function discoveryHidden(x, y) {
 // voor het eerst binnenkomt.
 function drawDiscovery(c, now) {
   const d = discovery;
-  if (!d || !getSettings().showFog) return;
+  if (!d || !fogShown(getSettings())) return;
   const [sx, sy] = toScreen(d.minx, d.miny);
   const size = d.res * state.scale * state.dpr;
   const x = sx * state.dpr, y = sy * state.dpr, w = d.w * size, h = d.h * size;
@@ -672,7 +676,7 @@ function drawDiscovery(c, now) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   // #990 (besluit eigenaar 11-12): eerst de waas (onscherp en zonder kleur), dan een lichtere mistkleur erover
   const waas = drawWaas(c, d, x, y, w, h);
-  c.globalAlpha = waas ? WAAS.tint : 1;
+  c.globalAlpha = waas ? FOG_TINT : 1; // playtest 19-12: onbekend is echt donker (FOG_TINT), niet een lichte waas
   c.drawImage(d.edge, x, y, w, h);
   c.globalAlpha = 1;
   const levend = [];
@@ -766,7 +770,7 @@ const areaNumber = (id) => STREKEN.findIndex((s) => s.id === id) + 1;
 
 function startNextReveal() {
   if (!state || state.opening || !discovery || !(state.reveals || []).length) return;
-  if (!getSettings().showFog) { state.reveals = []; buildDiscoveryMask(); return; }
+  if (!fogShown(getSettings())) { state.reveals = []; buildDiscoveryMask(); return; }
   const ev = state.reveals[0];
   const num = areaNumber(ev.area);
   const c = num ? discovery.centers[num - 1] : null;
@@ -1443,7 +1447,7 @@ function roadRuns(road) {
   return runs;
 }
 
-function drawStreetNames(ctx, boxes, bezet = []) {
+function drawStreetNames(ctx, boxes, bezet = [], budget = null) {
   const [x0, y0, x1, y1] = viewRect(-20);
   const roads = state.map.queryView(x0, y0, x1, y1).roads;
   const names = layersAtZoom(state.zoom).labels;
@@ -1484,6 +1488,7 @@ function drawStreetNames(ctx, boxes, bezet = []) {
     if (ang < -Math.PI / 2) ang += Math.PI;
     const box = textBox(sx, sy, w + 6, fontPx + 2, ang);
     if (collides(boxes, box) || collides(bezet, box)) continue; // ook niet over een pin heen (#463)
+    if (budget && !budget.take()) break; // het budget van het niveau is op (maptiers.js)
     boxes.push(box);
     if (!prev) placedByName.set(c.r.name, [[sx, sy]]); else prev.push([sx, sy]);
     placed++;
@@ -1502,12 +1507,17 @@ function drawStaticOverlay(ctx) {
   const z = state.zoom;
   const sc = mapIconScale(z);
   const names = layersAtZoom(z).labels; // which names show at this zoom (mapstyle.js)
+  // playtest 19-12 (maptiers.js): vijf vaste niveaus met per niveau welke namen, drie lettergrootten en een hard budget voor namen plus
+  // pictogrammen; de pictogrammen van de dynamische laag gaan er eerst af (speler, medespelers en doel tellen niet mee)
+  const tier = tierFor(z), TL = tier.labels, tIdx = tierIndex(z);
+  const [pxGroot, pxMid, pxKlein] = tier.px.map((p) => kaartPx(p));
+  const budget = makeBudget(tier, { pinsPlaced: state.pinsTelt || 0 });
   const onScreen = (sx, sy, m = 20) => sx > -m && sy > -m && sx < state.cw + m && sy < state.ch + m;
   // wat er al ligt: de pins van de dynamische laag en de voortgangsstrook. Een
   // label valt daaromheen (#463); de pins staan in wereldcoördinaten en worden
   // hier met de huidige zoom omgerekend, dus ze kloppen ook na schuiven/zoomen.
   const bezet = pinDozen();
-  const vrij = (box) => !collides(boxes, box) && !collides(bezet, box);
+  const vrij = (box) => !collides(boxes, box) && !collides(bezet, box) && budget.take();
 
   // gebieden veroveren (#414): wat je gedaan hebt kleurt mee, een veroverd gebied
   // krijgt een vlag. De namen worden uitgesteld (#463): de vullingen en grenzen
@@ -1567,10 +1577,10 @@ function drawStaticOverlay(ctx) {
       hover.push({ sx, sy, name: 'Flitspaal' });
     }
   }
-  if (layerOn('landmark')) {
+  if (layerOn('landmark') && tIdx >= 3) {
     for (const l of state.map.meta.landmarks || []) {
       const [sx, sy] = toScreen(l.x, l.y);
-      if (!onScreen(sx, sy, 120)) continue;
+      if (!onScreen(sx, sy, 120) || discoveryHidden(l.x, l.y)) continue;
       drawMapIcon(ctx, 'landmark', sx, sy, sc, { t: 0 });
       bezet.push(pinDoos(sx, sy, sc));
       const nick = nicknameOf(l.name);
@@ -1581,7 +1591,7 @@ function drawStaticOverlay(ctx) {
   // klikken zet er een routepunt, zoals bij een bezienswaardigheid. #902: de hover noemt
   // het gebied dat je ermee opent en waarom je erheen gaat; het punt zelf blijft altijd
   // staan (het is juist hoe je een onbekende streek ontdekt).
-  if (layerOn('uitkijkpunt')) {
+  if (layerOn('uitkijkpunt') && tIdx >= 1) { // ook in onbekend gebied: zo ontdek je een streek
     for (const u of state.map.meta.uitkijkpunten || []) {
       if (!Number.isFinite(u.x) || !Number.isFinite(u.y)) continue;
       const [sx, sy] = toScreen(u.x, u.y);
@@ -1594,10 +1604,10 @@ function drawStaticOverlay(ctx) {
   }
 
   // monumentgebieden (heritagearea.js): een eigen icoon met naam en een korte tekst, klikken zet een waypoint
-  if (layerOn('landmark')) {
+  if (layerOn('landmark') && tIdx >= 2) {
     for (const m of state.map.meta.monumenten || []) {
       const [sx, sy] = toScreen(m.x, m.y);
-      if (!onScreen(sx, sy, 120)) continue;
+      if (!onScreen(sx, sy, 120) || discoveryHidden(m.x, m.y)) continue;
       drawMapIcon(ctx, 'monument', sx, sy, sc, { t: 0 });
       bezet.push(pinDoos(sx, sy, sc));
       hover.push({ sx, sy, name: m.naam, sub: m.tekst, x: m.x, y: m.y });
@@ -1607,14 +1617,15 @@ function drawStaticOverlay(ctx) {
   // region names (Friesland, Drenthe, Duitsland, the seas) under the places
   const [rx0, ry0, rx1, ry1] = provinceMapOn() ? viewRect() : [0, 0, 0, 0];
   const named = new Set();
-  if (provinceMapOn() && names.regions) {
+  if (provinceMapOn() && (TL.buren || TL.provincie)) {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     // (the right edge is pulled in by 8%: a clamped name at the bottom right would sit under the zoom buttons)
     for (const r of regionLabels(rx0, ry0, rx1 - (rx1 - rx0) * 0.08, ry1, 0.1)) {
-      if (r.id === 'groningen' && !names.cityRegion) continue;
+      if (r.id === 'groningen' ? !TL.provincie : !TL.buren) continue;
       const [sx, sy] = toScreen(r.x, r.y);
-      const size = Math.round(r.big ? 30 : r.land ? 28 : 24);
+      const size = pxGroot; // één lettertype, drie maten (maptiers.js)
+      if (!budget.take()) continue;
       ctx.font = `${size}px ${FONT}`;
       const label = r.name.toUpperCase().split('').join(' ');
       const w = textWidth(ctx, label);
@@ -1628,14 +1639,14 @@ function drawStaticOverlay(ctx) {
   }
   // #901: de naam van Friesland, Drenthe of Duitsland staat ook dichtbij langs de grens,
   // waar de kaart verder geen regiokaart-labels tekent. Zo zie je altijd waar je ophoudt.
-  if (provinceMapOn()) {
+  if (provinceMapOn() && tIdx <= 2) {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     const m = 110 / state.scale;
     for (const r of regionEdgeLabels(rx0 + m, ry0 + m, rx1 - m, ry1 - m, 34 / state.scale)) {
-      if (named.has(r.id)) continue;
+      if (named.has(r.id) || discoveryHidden(r.x, r.y)) continue; // langs onbekend gebied geen grensnamen
       const [sx, sy] = toScreen(r.x, r.y);
-      ctx.font = `18px ${FONT}`;
+      ctx.font = `${pxMid}px ${FONT}`;
       const label = r.name.toUpperCase().split('').join(' ');
       const w = textWidth(ctx, label);
       const box = [sx - w / 2, sy - 10, sx + w / 2, sy + 10];
@@ -1656,12 +1667,13 @@ function drawStaticOverlay(ctx) {
     if (worldPlacesReady()) {
       const [cx0, cy0, cx1, cy1] = state.real;
       for (const v of worldPlaceLabels(vx0, vy0, vx1, vy1)) {
-        if (z < v.zoom) continue;
+        const soort = v.rank <= 1 ? 'steden' : v.rank <= 3 ? 'dorpen' : v.rank === 4 ? 'gehuchten' : 'wijken';
+        if (!TL[soort] || (soort !== 'steden' && z < v.zoom)) continue; // het niveau beslist welke namen (maptiers.js)
         if (discoveryHidden(v.x, v.y)) continue; // #899: nog niet bezocht: de naam wacht
         if (v.rank >= 5 && v.x > cx0 && v.x < cx1 && v.y > cy0 && v.y < cy1) continue;
         const [sx, sy] = toScreen(v.x, v.y);
         const big = v.rank <= 1;
-        ctx.font = `${big ? 16 : names.placePx}px ${FONT}`;
+        ctx.font = `${v.rank === 0 ? pxGroot : v.rank <= 3 ? pxMid : pxKlein}px ${FONT}`;
         const label = v.name.toUpperCase();
         const box = labelDoos(ctx, label, sx, sy);
         if (!vrij(box)) continue;
@@ -1670,9 +1682,9 @@ function drawStaticOverlay(ctx) {
         hover.push({ sx, sy, name: v.name, sub: v.rank >= 5 ? 'Wijk' : v.kind === 'city' ? 'Stad' : v.kind === 'town' ? 'Plaats' : v.kind === 'hamlet' ? 'Buurtschap' : 'Dorp' });
       }
     } else {
-      ctx.font = `${names.placePx}px ${FONT}`;
+      ctx.font = `${pxMid}px ${FONT}`;
       for (const v of villageLabels(vx0, vy0, vx1, vy1)) {
-        if ((v.kind === 'hamlet' || v.kind === 'quarter') && !names.hamlets) continue;
+        if (!TL.dorpen || ((v.kind === 'hamlet' || v.kind === 'quarter') && !TL.gehuchten)) continue;
         if (discoveryHidden(v.x, v.y)) continue; // #899
         const [sx, sy] = toScreen(v.x, v.y);
         const label = v.name.toUpperCase();
@@ -1686,11 +1698,12 @@ function drawStaticOverlay(ctx) {
   }
 
   // the neighbour villages outside the province, dimmed and not clickable (#237)
-  if (provinceMapOn() && names.neighbours) {
+  if (provinceMapOn() && TL.buren) {
     const [nx0, ny0, nx1, ny1] = viewRect(0);
-    ctx.font = `${names.placePx}px ${FONT}`;
+    ctx.font = `${pxKlein}px ${FONT}`;
     ctx.textBaseline = 'middle';
     for (const v of borderPlaceLabels(nx0, ny0, nx1, ny1, [], { zoom: z, max: 40, gap: 70 / state.scale })) {
+      if (discoveryHidden(v.x, v.y)) continue;
       const [sx, sy] = toScreen(v.x, v.y);
       const label = v.name.toUpperCase();
       const w = textWidth(ctx, label);
@@ -1702,8 +1715,8 @@ function drawStaticOverlay(ctx) {
     }
   }
 
-  if (layerOn('wijken') && names.wijken) {
-    ctx.font = `${names.wijkPx}px ${FONT}`;
+  if (layerOn('wijken') && names.wijken && TL.wijken) {
+    ctx.font = `${pxKlein}px ${FONT}`;
     ctx.textBaseline = 'middle';
     const alpha = names.wijkAlpha;
     for (const p of state.map.meta.neighbourhoodPoints || []) {
@@ -1733,13 +1746,13 @@ function drawStaticOverlay(ctx) {
   // #825: de namen van de streken die deze speler kent, pas na de dorpen (die gaan voor) en met een
   // stempel als de streek helemaal verkend is. Een onbekende streek staat hier niet: alleen de kaart
   // verbergt hem, de wereld blijft gewoon bestaan en berijdbaar.
-  if (provinceMapOn() && names.regions) {
+  if (provinceMapOn() && TL.streken) {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     for (const area of explorationLabels()) {
       const [sx, sy] = toScreen(area.x, area.y);
       if (!onScreen(sx, sy, 200)) continue;
-      ctx.font = `20px ${FONT}`;
+      ctx.font = `${pxGroot}px ${FONT}`;
       const label = area.name.toUpperCase().split('').join(' ');
       const w = textWidth(ctx, label);
       const box = [sx - w / 2 - 8, sy - 12, sx + w / 2 + (area.stamp ? 20 : 8), sy + 12];
@@ -1763,6 +1776,7 @@ function drawStaticOverlay(ctx) {
       kandidaten.push({ tekst: it.tekst, x: it.x, y: it.y, kleur: it.kleur, uitlijning: it.uitlijning, font: it.font, prio: LABEL_PRIO.wijk, box: labelDoos(ctx, it.tekst, it.x, it.y, it.uitlijning) });
     }
     for (const k of plaatsLabels(kandidaten, [...bezet, ...boxes])) {
+      if (!budget.take()) break;
       ctx.font = k.font;
       drawLabel(ctx, k.tekst, k.x, k.y, k.kleur, k.uitlijning);
       boxes.push(k.box);
@@ -1771,15 +1785,15 @@ function drawStaticOverlay(ctx) {
   // de strook staat er ook als de getekende laag even geen naam kwijt kan (#900)
   if (strookRegels.length) tekenVoortgangsStrook(ctx, strookRegels, state.strook);
 
-  if (layerOn('streets') && names.streets) drawStreetNames(ctx, boxes, bezet);
+  if (layerOn('streets') && names.streets && TL.straten) drawStreetNames(ctx, boxes, bezet, budget);
 
   // de namen van bezienswaardigheden en bijgenaamde gebouwen: POI, dus als laatste
-  if (layerOn('landmark')) {
-    ctx.font = '14px ' + FONT;
+  if (layerOn('landmark') && tIdx >= 3) {
+    ctx.font = pxMid + 'px ' + FONT;
     ctx.textBaseline = 'middle';
     for (const l of state.map.meta.landmarks || []) {
       const [sx, sy] = toScreen(l.x, l.y);
-      if (!onScreen(sx, sy, 120)) continue;
+      if (!onScreen(sx, sy, 120) || discoveryHidden(l.x, l.y)) continue;
       const x = sx + 6 + 5 * sc;
       const box = labelDoos(ctx, l.name, x, sy + 1, 'left');
       if (!vrij(box)) continue; // geen naam over een pin of een andere naam heen (#463)
@@ -1787,10 +1801,10 @@ function drawStaticOverlay(ctx) {
       drawLabel(ctx, l.name, x, sy + 1, INK.paper, 'left');
     }
     // nicknamed buildings and the old Oosterpark (flavourlines.js)
-    ctx.font = 'italic 13px ' + FONT;
+    ctx.font = 'italic ' + pxKlein + 'px ' + FONT;
     for (const f of FLAVOUR_MAP_PLACES) {
       const [sx, sy] = toScreen(f.x, f.y);
-      if (!onScreen(sx, sy, 120) || !names.flavour) continue;
+      if (!onScreen(sx, sy, 120) || !names.flavour || tIdx < 4 || discoveryHidden(f.x, f.y)) continue;
       const box = labelDoos(ctx, f.name, sx, sy);
       if (!vrij(box)) continue;
       boxes.push(box);
@@ -1816,7 +1830,8 @@ function drawOverlayCached(c, wasDirty, now) {
   const seen = state.seenView;
   if (!sameView(seen)) { state.seenView = saveView(seen); state.viewMovedAt = now; }
   const plan = overlayPlan({ valid: ov.valid, sameView: sameView(ov.view), wasDirty, sameBase: ov.base === state.baseScale, sinceMoveMs: now - state.viewMovedAt });
-  if (plan === 'reuse') { c.drawImage(ov.canvas, 0, 0); state.perf.overlayHits = (state.perf.overlayHits || 0) + 1; return false; }
+  c.globalAlpha = state.tierAlpha ?? 1; // de overgang tussen twee zoomniveaus (compose)
+  if (plan === 'reuse') { c.drawImage(ov.canvas, 0, 0); c.globalAlpha = 1; state.perf.overlayHits = (state.perf.overlayHits || 0) + 1; return false; }
   if (plan === 'interim') {
     const v = ov.view;
     const k = (state.scale * state.dpr) / (v.scale * v.dpr);
@@ -1825,10 +1840,13 @@ function drawOverlayCached(c, wasDirty, now) {
     const keep = c.getTransform();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(ov.canvas, dx, dy, ov.canvas.width * k, ov.canvas.height * k);
+    c.globalAlpha = 1;
     c.setTransform(keep);
     state.perf.overlayInterim = (state.perf.overlayInterim || 0) + 1;
     return true;
   }
+  const alpha = c.globalAlpha;
+  c.globalAlpha = 1;
   const oc = ov.ctx;
   oc.setTransform(1, 0, 0, 1, 0, 0);
   oc.clearRect(0, 0, ov.canvas.width, ov.canvas.height);
@@ -1839,7 +1857,9 @@ function drawOverlayCached(c, wasDirty, now) {
   ov.view = saveView(ov.view); ov.base = state.baseScale; ov.valid = true;
   const keep = c.getTransform();
   c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = alpha;
   c.drawImage(ov.canvas, 0, 0);
+  c.globalAlpha = 1;
   c.setTransform(keep);
   state.perf.overlayBuilds = (state.perf.overlayBuilds || 0) + 1;
   return false;
@@ -1874,6 +1894,10 @@ function compose() {
 
   // #899: de onbezochte buurten uitgrijzen, met de fade van net ontdekte buurten
   drawDiscovery(c, performance.now());
+  // playtest 19-12: bij een ander zoomniveau komen de namen in FADE_MS zacht op (maptiers.js), in plaats van te verspringen
+  const ti = tierIndex(state.zoom);
+  if (state.tierIdx !== ti) { if (state.tierIdx != null) state.tierAt = t0; state.tierIdx = ti; }
+  state.tierAlpha = tierFade(t0, state.tierAt ?? -1e9);
 
   const t1 = performance.now();
   c.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
@@ -1882,7 +1906,7 @@ function compose() {
   const interim = drawOverlayCached(c, wasDirty, t0);
   state.perf.tilesMs = t1 - t0;
   state.perf.overlayMs = performance.now() - t1;
-  state.dirty = !ready || interim;
+  state.dirty = !ready || interim || state.tierAlpha < 1;
   state.perf.composeMs = performance.now() - t0;
 }
 
@@ -1902,7 +1926,8 @@ export function pinSetKey(geplaatst) {
 
 // het aantal van een groep pictogrammen (horeca, mapdeclutter.js): een rond bolletje rechtsboven het icoon
 function drawClusterTelling(ctx, x, y, n) {
-  const tekst = n > 99 ? '99+' : String(n);
+  const tekst = clusterCountText(n);
+  if (!tekst) return;
   ctx.save();
   ctx.font = `bold ${kaartPx(12)}px sans-serif`;
   const r = Math.max(9, ctx.measureText(tekst).width / 2 + 5);
@@ -1948,12 +1973,16 @@ function drawDynamicMarkers(ctx, world) {
   // the icons are queued, then thinned by priority and drawn (mapicons.js)
   const queue = [];
   const sc = mapIconScale(z);
+  const tierIdx = tierIndex(z);
   // samen spelen: met twee of meer spelers is een onderdeel dat nog niet samen werkt grijs ('nee') of heeft een markering ('deels'), met de melding bij hover en klik
   const samenVan = (soort, id, status) => samenWaarschuwing(world, soort, id, status);
   const icon = (layer, kind, x, y, name, opts, sub, pick, samen = null) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return; // een laag zonder echte plek mag geen pin of toFixed-crash geven
     if (layer && !layerOn(layer)) return;
     if (!mapKindVisible(kind, z)) return;
+    // playtest 19-12: elke soort pas vanaf het niveau waar hij bruikbaar is; "Alleen belangrijk" (standaard aan) houdt de kleine soorten tot de wijk weg
+    const act = activityOf(kind);
+    if (act && !typeVisible(act, { alleenBelangrijk: layerOn('alleenBelangrijk'), tier: tierIdx, isGoal: !!(pick && (pick.isGoal || pick.self)) })) return;
     if (!pinBlijftInMist(kind, pick) && discoveryHidden(x, y)) return; // 20-11: in nog onbezocht gebied geen pins, alleen de bewust getoonde doelen
     const [sx, sy] = toScreen(x, y);
     if (sx < -20 || sy < -20 || sx > state.cw + 20 || sy > state.ch + 20) return;
@@ -2195,7 +2224,8 @@ function drawDynamicMarkers(ctx, world) {
   // (missie, doel, speler) houden hun plek en liggen boven de strook
   const strook = state.strook;
   const zichtbaar = strook ? queue.filter((q) => !pinWijktVoorStrook(q.sx, q.sy, mapPriority(q.kind), strook)) : queue;
-  const geplaatst = capPins(placeIcons(zichtbaar, iconGapPx(sc)), poiRules(z).maxPins);
+  const geplaatst = capPins(placeIcons(zichtbaar, iconGapPx(sc)), Math.min(poiRules(z).maxPins, tierFor(z).pins));
+  state.pinsTelt = geplaatst.reduce((n, q) => n + (isKeptKind(q.kind) ? 0 : 1), 0); // gaat af van het budget van de namen
   const scBasis = sc;
   // onthoud waar de pins staan (wereldcoördinaten, zodat de vaste laag ze bij elke
   // zoom opnieuw naar schermpunten kan omrekenen). #759: alleen de set pins (soort en
@@ -2215,10 +2245,12 @@ function drawDynamicMarkers(ctx, world) {
   geplaatst.sort((a, b) => eigenPin(a) - eigenPin(b));
   for (const q of geplaatst) {
     const sc = eigenPin(q) && z < 2 ? scBasis * 1.65 : scBasis;
+    // de vorm van de soort achter het icoon (activityshapes.js): ruit verhaal, rond bijbaan, zeshoek minigame, vierkant winkel ...
+    drawActivityFrame(ctx, q.kind, q.sx, q.sy, sc, { actief: q.kind.startsWith('ma-') || !!(q.pick && q.pick.isGoal), gedaan: q.kind === 'dorpKlaar' });
     drawMapIconHalo(ctx, q.kind, q.sx, q.sy, sc);
     if (q.samen && q.samen.grijs) drawGrijs(ctx, () => drawMapIcon(ctx, q.kind, q.sx, q.sy, sc, { t, ...q.opts, alpha: ((q.opts && q.opts.alpha) ?? mapIconAlpha(q.kind, z)) * 0.6 })); // samen spelen: dit werkt nog niet samen (uitgegrijsd)
     else drawMapIcon(ctx, q.kind, q.sx, q.sy, sc, { t, alpha: mapIconAlpha(q.kind, z), ...q.opts });
-    if (q.pick && q.pick.clusterN) drawClusterTelling(ctx, q.sx + 8 * sc, q.sy - 8 * sc, q.pick.clusterN);
+    if (q.pick && q.pick.clusterN >= CLUSTER_MIN) drawClusterTelling(ctx, q.sx + 8 * sc, q.sy - 8 * sc, q.pick.clusterN); // een getal alleen als het iets zegt (maptiers.js)
     if (q.samen && q.samen.deels) drawDeelsMarkering(ctx, q.sx + 7 * sc, q.sy - 7 * sc, sc);
     if (q.name) hover.push({ sx: q.sx, sy: q.sy, name: q.name, sub: q.sub, tipSub: q.samen ? q.samen.tekst + (q.sub ? ' · ' + q.sub : '') : undefined, x: q.x, y: q.y, kind: q.kind, ...q.pick });
   }
@@ -3198,7 +3230,14 @@ function padCursor(moving) {
 // "Op de kaart": what the map and the minimap show. Altijd has no switch;
 // a row with several layers switches them together (same keys as before,
 // mapfilters.js); Diensten and Onderweg start folded.
+// playtest 19-12: de soorten met hun vorm (activitytypes.js), en het filter "Alleen belangrijk" (standaard aan)
+const VORM_NAAM = { ruit: 'ruit', 'ruit-open': 'open ruit', cirkel: 'rond', zeshoek: 'zeshoek', driehoek: 'driehoek', vierkant: 'vierkant', 'vierkant-rond': 'afgerond vierkant', achthoek: 'achthoek', huis: 'huisje', schild: 'schild', capsule: 'capsule', ster: 'ster', pijl: 'pijl', 'capsule-klein': 'kleine capsule' };
+const VORM_KIND = { verhaal: 'missionIdle', zijverhaal: 'pg-jelle', bijbaan: 'sj-taxi', minigame: 'padel', wedstrijd: 'streekuitdaging', winkel: 'shop-kleding', horeca: 'horeca', garage: 'garage', huis: 'home', dienst: 'hospital', reispunt: 'station', verzamel: 'uitkijkpunt', livebus: 'livebus' };
 const LEGEND = [
+  { group: 'Weergave', rows: [
+    { kind: 'missionIdle', label: 'Alleen belangrijk', note: 'ver uitgezoomd alleen het verhaal, bijbanen, thuis, reizen en uitkijkpunten; winkels, horeca en minigames komen pas vanaf de wijk', layers: ['alleenBelangrijk'] },
+  ] },
+  { group: 'Soorten', folded: true, rows: ACTIVITY_TYPES.filter((t) => VORM_KIND[t.id]).map((t) => ({ kind: 'vorm:' + t.id, label: t.label, note: VORM_NAAM[t.shape] })) },
   { group: 'Altijd', folded: true, rows: [
     { kind: 'player', label: 'Jij', note: 'en wie er met je meerijdt' },
     { kind: 'missionIdle', label: 'Verhaal', dyn: 'story' },
@@ -3251,7 +3290,12 @@ const LEGEND = [
 ];
 
 function drawLegendIcon(ctx, kind) {
-  if (kind === 'route') {
+  if (kind.startsWith('vorm:')) {
+    const k = VORM_KIND[kind.slice(5)];
+    drawActivityFrame(ctx, k, 12, 12, ICON * 0.9);
+    drawMapIconHalo(ctx, k, 12, 12, ICON * 0.9);
+    drawMapIcon(ctx, k, 12, 12, ICON * 0.9, { t: 0 });
+  } else if (kind === 'route') {
     drawRoadRoute(ctx, [[3, 16], [11, 10], [21, 12]], ROUTE_COLORS.user, 3);
     drawRoadRoute(ctx, [[3, 21], [21, 19]], ROUTE_COLORS.mission, 5);
     drawRoadRoute(ctx, [[3, 6], [12, 4], [21, 6]], ROUTE_COLORS.care, 2);
@@ -3357,9 +3401,20 @@ function buildLegend(root) {
     box.append(head, list);
     body.appendChild(box);
   }
+  // Samen spelen (playtest 19-12): je ontdekte kaart is van jou; delen met de groep is een eigen keuze (fogshare.js)
+  const deel = document.createElement('button');
+  deel.type = 'button';
+  deel.className = 'm-bg mv-kaartdeel';
+  deel.textContent = 'Kaart delen met de groep';
+  deel.title = 'Je medespelers zien dan ook wat jij al ontdekte';
+  deel.hidden = !(state.world && state.world.coopNet);
+  deel.addEventListener('click', () => { const w = state.world; if (w && w.addMessage) w.addMessage(shareMyMap(w), 3); });
+  state.legendDeel = deel;
+  body.appendChild(deel);
 }
 
 function refreshLegend(world) {
+  if (state.legendDeel) state.legendDeel.hidden = !world.coopNet;
   const d = state.legendDyn || {};
   const g = getGoal();
   if (d.goal) d.goal.textContent = g ? [g.name, g.sub].filter(Boolean).join(' · ') : '';
@@ -3514,6 +3569,9 @@ function render(world) {
   followViewTiles(false);
   // #899: tijdens de fade van een net ontdekte buurt blijft de kaart opnieuw tekenen,
   // ook als er verder niets vuil is.
+  if (state.fogDirty && discovery && !state.opening && t0 - (state.fogBuiltAt || 0) > 1000) {
+    state.fogDirty = false; state.fogBuiltAt = t0; buildDiscoveryMask(); state.dirty = true;
+  }
   if (state.dirty || performance.now() < (state.revealUntil || 0)) compose();
   const { ctx } = state;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3653,7 +3711,9 @@ export function initMapView(world) {
   state.modeNote.className = 'hint mv-modenote';
   overlay.querySelector('.mapview-legend').prepend(state.modeNote);
   setMode('lopen');
-  onSettingsChange((s, key) => { if (key === 'showFog') state.dirty = true; });
+  onSettingsChange((s, key) => { if (key === 'showFog' || key === 'heleKaart') state.dirty = true; });
+  // de ontdekte kaart groeit (ook terwijl de kaart open is, bij Samen spelen loopt de wereld door): hooguit eens per seconde opnieuw
+  onFogChange(() => { if (state && state.open) state.fogDirty = true; });
   // #825: een streek of stempel erbij vraagt meteen een nieuw beeld van de vaste laag
   onExplorationChange(() => { if (state) state.dirty = true; });
   // #990: een nieuwe streek komt in de wachtrij van de onthulling (speelt zodra de kaart open is)

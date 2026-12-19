@@ -56,6 +56,7 @@ import { euro } from './geldtekst.js';
 import { winkelMagVoorGast, MELDING_WINKEL } from './coopgast.js';
 import { shopReach, shopSpot, nearStoryShop, makeStoryShopWait, STORY_SHOP_RADIUS } from './shopentry.js'; // marker, deur en toonbank; de terugval van de verhaalwinkel
 import { hoofdspeler } from './spelersregister.js';
+import { revealMapPurchase } from './fogmasklive.js'; // playtest 19-12: een streekkaart zet de omgeving op je eigen kaart
 import {
   effectiveWorn, outfitToLook, getClothingSave, applyClothingSave, forceStoryLook, storyLookKey, ownsAll, ownedPieces, givePiece, setBonus,
   completeSetIds, wornSet, cooldownBusy, wearPiece, wardrobeSnapshot, wardrobeRestore, takeOffSlot, setLocalCharProvider, emitLocalOutfitChange, cyclePreset, getHair, setHair, wornPieces, onKitChange, kitActive, kitExtrasOf,
@@ -1928,6 +1929,16 @@ function tabakSections(world) {
       return 'Kaartje gekocht. Oma is er blij mee';
     },
   };
+  // playtest 19-12: een streekkaart onthult de wijde omgeving op je eigen kaart (fogmask.js MAP_BUY_R); per speler, ook als gast
+  const streekkaart = {
+    id: 'streekkaart', preview: productPreview('kaart'), label: 'Streekkaart van de omgeving', desc: 'Zet de wegen en plekken in de wijde omtrek op je kaart', price: 15, keepFocus: true,
+    disabled: broke(world, 15),
+    buy() {
+      if (!pay(world, 15)) return null;
+      const p = hoofdspeler(world);
+      return p && revealMapPurchase(p.x, p.y) ? 'De omgeving staat nu op je kaart' : 'Deze omgeving stond al op je kaart';
+    },
+  };
   const strip = {
     id: 'strip', preview: productPreview('strip'), label: 'Stripboek "Tammo en de Eierbal"', desc: 'Deel 12: de Grote Markt-koers', price: 7, keepFocus: true,
     disabled: broke(world, 7),
@@ -1942,7 +1953,7 @@ function tabakSections(world) {
       gamble('lot', 'Stadsloterij-lot', 'Trekking meteen. Hoofdprijs €2.500', 25, LOTTERY, 2500, { title: 'STADSLOTERIJ', bg: '#b8902a' }),
       gamble('duif', 'Duivenkraslot', 'Kras de duif vrij. Hoofdprijs €150', 2, SCRATCH_SMALL, 150, { title: 'DUIVENKRASLOT', bg: '#4a6a8a' }),
     ] },
-    { title: 'Lezen & sturen', items: [paper, strip, card].map(stamped) },
+    { title: 'Lezen & sturen', items: [paper, streekkaart, strip, card].map(stamped) },
     { title: 'Snoep & snacks', items: [
       snack('eierbal', 'Eierbal', 'Warm uit de automaat naast de deur', 6, 10),
       snack('koek', 'Grunneger koek', 'Plak kruidkoek voor onderweg', 4, 6),

@@ -9,7 +9,7 @@
 // 53.60 N 7.30 O, afgerond). Vast, zodat een opgeslagen masker na een nieuwe wereldbouw op dezelfde plek blijft liggen.
 export const FOG_RES = 100;
 export const FOG_BOX = Object.freeze([-32000, -44000, 50000, 48000]);
-export const FOG_VERSION = 1;
+const FOG_VERSION = 1;
 
 // De straal (m) die je ziet terwijl je reist. Te voet zie je de straat en de huizen om je heen; in een auto de weg en wat
 // erlangs ligt; vliegend overzie je een groot stuk land. Een stilstaande speler ziet de kleinste straal van zijn soort.
@@ -17,7 +17,7 @@ export const REVEAL_R = Object.freeze({ voet: 160, fiets: 190, auto: 240, boot: 
 export const VIEWPOINT_R = 2200;   // een uitkijkpunt (toren, terp, brug, molen): het land rondom
 export const MAP_BUY_R = 3200;     // een gekochte streekkaart: het gebied rond het loket
 export const TRAVEL_R = 260;       // een snelreis: alleen het doel
-export const PLACE_R = 180;        // een bezochte plek (missiedoel, winkel, huis)
+const PLACE_R = 180;        // een bezochte plek (missiedoel, winkel, huis)
 
 // De soort reizen van een speler (plain object, geen THREE): vliegend, boot, trein, fiets, auto of te voet.
 export function travelKind(p) {
@@ -216,6 +216,11 @@ export function seedLegacy(src = {}, box = FOG_BOX, res = FOG_RES) {
 // rand komt van de blur van het kaartmasker. Alle getallen 0 tot 255. grid: { w, h, minx, miny, res }; streekLevel(i): het niveau
 // zonder ontdekking (bijv. applyStreekMist); out: Uint8Array van w * h.
 export const FOG_LEVEL = Object.freeze({ gezien: 0, overzien: 150, onbekend: 228 });
+// De dekking van de mistkleur boven de kleurloze, onscherpe waas (mapview.js drawDiscovery): hoog, zodat onbekend gebied een rustig,
+// donker vlak is zonder grenzen of details.
+export const FOG_TINT = 0.86;
+// Staat de mist aan? De instelling "Hele kaart tonen" (heleKaart) zet hem uit; een oude instelling showFog: false ook.
+export const fogShown = (settings) => !!settings && settings.showFog !== false && !settings.heleKaart;
 export function fogLevels(m, grid, streekLevel, out = new Uint8Array(grid.w * grid.h)) {
   const { w, h, minx, miny, res } = grid;
   const col = new Int32Array(w);

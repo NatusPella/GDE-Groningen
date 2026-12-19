@@ -11,7 +11,7 @@ export const TAB_KEYS = {
   spel: ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel', 'driftAssist', 'bikeAssist', 'truckRealistic', 'liveBussen', 'liveTreinen', 'luchtverkeersleiding', 'vliegstand', 'startBinnen', 'webTelling', 'updateControle', 'haperlog'],
   besturing: ['mouseSensitivity', 'invertY', 'invertPadY', 'padLayout', 'padLookSensitivity', 'padDeadzone', 'padSteerCurve', 'rumble', 'rumbleStrength', 'touchControls', 'touchGrootte', 'touchDoorzicht', 'steerSensitivity', 'voetbalIndeling'],
   camera: ['firstPersoon', 'fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'terugkeerScene', 'footballCameraCuts'],
-  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog'],
+  display: ['hudMode', 'nieuwsInBeeld', 'showMinimap', 'minimapZoom', 'minimapNorth', 'minimapRoute', 'routeArrows', 'showFog', 'heleKaart'],
   hints: ['showHints', 'hintSource', 'onboardingTips', 'uitlegIconen', 'qteStand', 'readingTime', 'notifyLevel'],
   a11y: ['colorBlind', 'markerVormen', 'uiScale', 'hudMarge', 'textSize', 'reduceMotion', 'screenShake', 'rustigDrukwerk', 'stapAnimatie', 'reduceFlash', 'screenNarration', 'tikStand', 'helpTime', 'helpDamage', 'helpGates', 'helpOffer', 'mapShiftTeleport'],
 };

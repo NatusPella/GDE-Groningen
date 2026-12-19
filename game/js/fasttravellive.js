@@ -9,6 +9,7 @@ import { worldTownSigns } from './worldplaces.js';
 import { getHomeForRender } from './home.js';
 import { getUserWaypoint } from './goal.js';
 import { closeShopMenu } from './shopui.js';
+import { revealTravelTarget } from './fogmasklive.js'; // playtest 19-12: een snelreis onthult alleen het doel
 import { OV_MIN_M, TAXI_MIN_M } from './ovopties.js';
 
 export const MODE_MIN_M = { bus: OV_MIN_M, taxi: TAXI_MIN_M };
@@ -40,6 +41,7 @@ export function startFastTravel(world, place, optie) {
   closeShopMenu();
   // reisrit.js laadt via prompts.js deze module terug in: dynamisch, zodat er geen importkring ontstaat
   const dest = { x: place.x, y: place.y, name: place.name.replace(/^Je doel: /, '') };
+  revealTravelTarget(dest.x, dest.y);
   import('./reisrit.js').then((m) => m.startMeerijden(world, optie, dest)).catch((e) => console.warn('snelreizen', e));
   return optie.id === 'taxi' ? 'De taxi rijdt voor' : 'De bus komt eraan';
 }

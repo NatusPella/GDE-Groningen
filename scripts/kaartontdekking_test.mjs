@@ -62,7 +62,7 @@ const buurten = ind.gebieden.filter((g) => g.niveau === 'buurt');
   const map = fs.readFileSync(new URL('../game/js/mapview.js', import.meta.url), 'utf8');
   ok(map.includes("from './kaartontdekking.js'"), 'de kaart importeert de ontdekkingsregels');
   ok(map.includes('drawDiscovery(c, performance.now())'), 'de kaart tekent het masker boven de tegels');
-  ok(map.includes('traceAreas(c, d.unseen)') && map.includes("c.fill('evenodd')"), 'alle onbezochte buurten in één pad en één vulling (geen antialias-naden)');
+  ok(map.includes('fogLevels(getFogMask(), d,') && map.includes('blurEdge(d)') && !map.includes('traceAreas(c, d.unseen)'), 'playtest 19-12: het masker komt uit het ontdekte raster (fogmask.js), één laag met een zachte rand, zonder buurtpolygonen (hun randen waren de zichtbare grenzen)');
   // 11-12 (#990, de waas): de kleur gaat er alleen uit op de eigen schermgrote waaslaag (l), nooit per buurt op het kaartdoek zelf
   ok(!map.includes("c.globalCompositeOperation = 'saturation'") && !/fill\('evenodd'\)[^\n]*saturation|saturation[^\n]*traceArea/.test(map), 'geen blend-modi per buurt op het kaartdoek die het masker blokkerig maakten');
   ok(map.includes('imageSmoothingQuality') && map.includes('blurEdge(d)'), 'het masker wordt zacht geschaald en de rand geblurd');
@@ -75,9 +75,9 @@ const buurten = ind.gebieden.filter((g) => g.niveau === 'buurt');
   ok(map.includes('o.kaart && o.kaart.totaal') && map.includes('o.kaart.pct / 100'), 'het percentage op de kaart komt uit dezelfde teller als de prestatie');
   ok(!map.includes('initFog(') && !map.includes('updateFog(') && !map.includes('FOG_CELL'), 'de oude mist is weg');
   const sett = fs.readFileSync(new URL('../game/js/settings.js', import.meta.url), 'utf8');
-  ok(sett.includes('showFog: true'), 'de instelling "Verkende gebieden op de kaart" blijft bestaan');
+  ok(sett.includes('showFog: true') && sett.includes('heleKaart: false'), 'de mist staat standaard aan; Hele kaart tonen staat standaard uit (playtest 19-12)');
   const pausemenu = fs.readFileSync(new URL('../game/js/pausemenu.js', import.meta.url), 'utf8');
-  ok(pausemenu.includes("toggle('showFog', 'Verkende gebieden op de kaart')"), 'de instelling staat nog in het menu');
+  ok(pausemenu.includes("toggle('heleKaart', 'Hele kaart tonen'"), 'de instelling Hele kaart tonen staat in het menu (vervangt Verkende gebieden op de kaart)');
 }
 
 // Het detailniveau per gebiedstoestand (20-11): onbezocht gebied toont geen straatnamen en geen pins, behalve de bewust getoonde doelen.

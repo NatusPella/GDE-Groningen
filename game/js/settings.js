@@ -120,6 +120,9 @@ const BASE_DEFAULTS = {
   // dicht en zonder de loop- en zitbeweging (Instellingen, Toegankelijkheid)
   stapAnimatie: true,
   showFog: true,
+  // Hele kaart tonen (playtest 19-12, fogmask.js fogShown): uit = de kaart vult zich waar je komt (fog of war); aan = alles meteen zichtbaar
+  // (toegankelijkheid). Een oud bestand met showFog: false krijgt hier aan (load), zodat de keuze van de speler blijft.
+  heleKaart: false,
   cinematicMoments: true,
   // terugkeerscène (#986 #987): na Doorgaan een korte flatscène van Tammo en Tessa (terugkeerrun.js); standaard aan
   terugkeerScene: true,
@@ -298,6 +301,7 @@ function load() {
     if (!['volg', 'ontspannen', 'pittig'].includes(out.vliegstand)) out.vliegstand = DEFAULTS.vliegstand;
     if (typeof out.luchtverkeersleiding !== 'boolean') out.luchtverkeersleiding = DEFAULTS.luchtverkeersleiding;
     if (!['slim', 'alles', 'minimaal'].includes(out.hudMode)) out.hudMode = DEFAULTS.hudMode;
+    if (raw.showFog === false && typeof raw.heleKaart !== 'boolean') { out.heleKaart = true; out.showFog = true; } // de oude schakelaar heet nu Hele kaart tonen
     if (!['nooit', 'lucht', 'altijd'].includes(out.minimapNorth)) out.minimapNorth = DEFAULTS.minimapNorth;
     if (!(out.minimapZoom >= 0.6 && out.minimapZoom <= 1.6)) out.minimapZoom = DEFAULTS.minimapZoom;
     if (!SHIFT_CHOICES.includes(out.shiftMode)) out.shiftMode = DEFAULTS.shiftMode;

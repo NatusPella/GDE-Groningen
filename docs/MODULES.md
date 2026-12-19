@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2323 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2330 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -23,7 +23,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | activityfilter.js | 45 | #654: alle 26 activiteiten draaiden elke frame tick/prompt/secondary, ook op kilometers afstand, terwijl dat werk niets kan opleveren. |
 | activityhub.js | 64 | The one registry for everything the player can do on the map: the activities (activities.js and its minigames), bijbanen (sidejobs.js), the post-game challen... |
 | activitykit.js | 33 | Shared helpers for the activities (activities.js): no imports of the activities themselves, so carbid.js, kermis.js and geheimen.js can use them without an i... |
+| activityshapes.js | 77 | De vormen van de activiteitsoorten (activitytypes.js) als veelhoeken, en het tekenen ervan achter een kaarticoon. |
 | activitytodo.js | 36 | Catalogusregel voor "Te doen" (#677): elke activiteit uit activities.js hoort in de lijst te staan, ook als de activiteit zelf geen `todo`-regel meelevert. |
+| activitytypes.js | 97 | De soorten activiteit op de kaart (playtest 19-12, docs/KAART-ONTWERP.md): één vaste beeldtaal van VORM + KLEUR + GLYPH per soort, zodat je een verhaalmissie... |
 | actoranim.js | 765 | Animatielaag voor cutscene-acteurs (#136): iedereen in een scène staat niet meer stil. |
 | actorlife.js | 205 | Levendigheid voor mensen (epic 'Personages die leven', 23-11): procedurele IK, kijkrichting, lipsync en overgangen. |
 | afleverprijs.js | 15 | The price of having a vehicle of yours delivered grows with the distance (golf4-g1, audit voertuigen B11). |
@@ -406,7 +408,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooploadrules.js | 62 | Laden tijdens Samen spelen (#492): één vaste volgorde, en die is de hele afspraak. |
 | coopmeedoen.js | 275 | Samen spelen (#429): iedereen kiest zelf of hij meedoet met de opdracht van de gastheer. |
 | coopmissie.js | 303 | Samen spelen (#452): de opdrachtstand per groep. |
-| coopnet.js | 2929 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
+| coopnet.js | 2931 | Samen spelen (#95): koppelt de netwerksessie (net/hub.js, net/session.js) aan de wereld, in de stijl van Watch Dogs 2, voor N spelers (minimaal 4, tot 8). |
 | coopoverlay.js | 67 | Samen spelen: één overlaycomponent voor de schermen die de wereld stilzetten (#636): wachten op een speler, wegvallen en het spel overdragen. |
 | coopping.js | 53 | Samen spelen (#95, #367): snelle roepjes. |
 | cooppings3d.js | 68 | Samen spelen (#95, #367): de roepjes van de spelers in de wereld. |
@@ -414,7 +416,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | cooppvp.js | 117 | Samen spelen (#447): de passieve stand en spelers tegen elkaar (PvP), naar het voorbeeld van een passive mode. |
 | cooproles.js | 239 | Coöp fase 2 (#95): verhaal en cutscenes met twee spelers. |
 | coopruim.js | 16 | Samen spelen (#95): opruimen van wat een gast in de scene zette. |
-| coopsave.js | 127 | Samen spelen (#95): wat een sessie onthoudt. |
+| coopsave.js | 128 | Samen spelen (#95): wat een sessie onthoudt. |
 | coopscene.js | 182 | Samen spelen (#95): wat de host op het scherm heeft (een filmpje, de regel die iemand zegt, een keuze in een gesprek) en hoe een gast dat meekijkt. |
 | coopsolo.js | 37 | Alleen spelen is sinds #554 een sessie van één: dezelfde gastheer-sessie als Samen spelen, maar met ruimte voor alleen de speler zelf (#553, besluit van de e... |
 | coopspeler.js | 126 | Samen spelen (#434): wat een speler laat zien behalve zijn plek. |
@@ -578,7 +580,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | evenementenlive.js | 147 | Evenementen in de wereld (#203): de agenda van evenementen.js aan de spelwereld gehangen. |
 | evenementtaken.js | 42 | Gezamenlijke evenementen (#1379, bijbel 28-11 deel 2 §6): Oogstfeest, Waddenbeker, Dag van de Vaart, Zomerkermis en de Bietencampagne geven elke loopbaan die... |
 | eventrules.js | 246 | Open-wereld events, batch 2 (summer only): a light earthquake, blue-green algae in the lakes, the Gronings Ontzet fireworks and the German tourists on the bl... |
-| explorationlive.js | 270 | #825: wat deze speler van de provincie ontdekt heeft, en de haken daarvan in het spel. |
+| explorationlive.js | 282 | #825: wat deze speler van de provincie ontdekt heeft, en de haken daarvan in het spel. |
 | facadefront.js | 122 | Which facade of a building faces the street (AI-tells 23-11, docs/AI-TELLS-BEELD-23-11.md): the front door and the shopfront go on the open edge that looks o... |
 | facadesnap.js | 89 | Decor tegen een gevel (29-11, "Pand & Poen staat midden in de straat"): een gestaged decorstuk met een rug (een winkelpui, een bord tegen een muur) hoort teg... |
 | facilities.js | 407 | Real facilities (scripts/add_facilities.py -> game/facilities.json): hospitals, GP posts, doctors, ambulance posts, police, fire stations, pharmacies, fuel, ... |
@@ -603,7 +605,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | farmyardwork.js | 33 | Samen boeren: van wie is het erf? (#1476, B13) Puur: geen net, geen DOM, geen opslag. |
 | farprops.js | 283 | - |
 | fasttravel.js | 81 | Snelreizen in de wereld (G49, besluit eigenaar 11-12): je stapt in bij een bushalte, een station of een taxistandplaats, kiest een bestemming, ziet een korte... |
-| fasttravellive.js | 64 | Snelreizen in de wereld (G49): de lijm tussen de halte en de taxistandplaats (bushalte.js, taxirank.js) en de rit van Reis erheen (reiskaart.js reisOptieVoor... |
+| fasttravellive.js | 66 | Snelreizen in de wereld (G49): de lijm tussen de halte en de taxistandplaats (bushalte.js, taxirank.js) en de rit van Reis erheen (reiskaart.js reisOptieVoor... |
 | fatbikedodge.js | 198 | AAA M08 (Fatbikes ontwijken, #955): de uitdaging zelf, puur en deterministisch (geen DOM, geen wereld, geen Math.random). |
 | fatbikeplanner.js | 198 | M08 Fatbikes ontwijken: de fatbikes komen aan op de weg waar de speler loopt, niet op een vaste baan. |
 | fatbikerider.js | 51 | M08 Fatbikes ontwijken: de rijder staat nooit in een T-houding. |
@@ -640,6 +642,9 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | flitsrecord.js | 31 | Het flitsrecord per flitspaal (golf5-h3-racen): elke paal onthoudt de hoogste snelheid waarmee JIJ erdoor werd geflitst. |
 | floatingorigin.js | 55 | Floating origin (docs/PROVINCIE-PLAN.md 2.3). |
 | focusbehoud.js | 58 | De focus blijft staan als een lijst opnieuw wordt getekend (controller-review 22-11, #1011): een paneel dat zijn innerHTML vervangt na een klik (Koop, Dempen... |
+| fogmask.js | 239 | De ontdekte kaart (fog of war, playtest 19-12; docs/KAART-ONTWERP.md): een laagresolutie raster over de hele provincie waarin elke cel van 100 m bij 100 m "g... |
+| fogmasklive.js | 118 | De ontdekte kaart van deze speler in het spel (playtest 19-12, docs/KAART-ONTWERP.md): het masker van fogmask.js, de tik langs de eigen plek, de opslag in de... |
+| fogshare.js | 57 | Kaart delen bij Samen spelen (playtest 19-12, docs/KAART-ONTWERP.md): de ontdekte kaart is per speler (#429) en de groep deelt hem niet vanzelf. |
 | football_count.js | 11 | Telt wat de speler in de voetbalcarrière doet (een gespeelde wedstrijd, een training), alleen voor de verhaalstappen van de loopbaanhoofdstukken (story.js GO... |
 | footballball.js | 71 | De beweging van de bal in beeld (29-11): puur, geen DOM en geen THREE (scripts/footballball_test.mjs). |
 | footballball3d.js | 83 | De bal in 3D (29-11): een bal met het klassieke patroon van twaalf donkere vijfhoeken op wit (een gefacetteerde bol met kleur per vlak: 320 driehoeken, één d... |
@@ -827,7 +832,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | hornreact.js | 118 | How the street answers a human driver: traffic ahead of a honking car makes way (or honks back), walkers in its path hurry aside, and a car that skims past a... |
 | housing.js | 60 | Woningen om te kopen en te verhuren (epic #1095, #1103; ontwerp docs/BEZIT-21-11.md hoofdstuk 14). |
 | htmlescape.js | 13 | Shared HTML escaping for UI templates (pure leaf module, no dependencies). |
-| hud_panel.js | 4044 | - |
+| hud_panel.js | 4050 | - |
 | hudbus.js | 387 | The one planner for everything that asks for the player's eyes (#104). |
 | hudcache.js | 15 | Een cache met één plek voor een dure opzoeking die elke 0,2 s met dezelfde sleutel terugkomt (de straatnaam achter de volgende afslag in de GPS-kaart, hud_pa... |
 | hudcalendar.js | 20 | The HUD's date chip and special-day badge, read from the game calendar (calendarday.js: todayInfo, todaySpecial). |
@@ -1046,7 +1051,8 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | mapopenview.js | 45 | Where the map opens (UI-scorekaart 0.70 punt 4, S7 #1479): with the player AND the goal in view, outside the bands the map UI covers (the header with the sea... |
 | mapsignals.js | 138 | Kaartsignalen (29-11, melding eigenaar: "Wat betekent de pling en de gele rand rond de map? Dat snapt niemand."): één register van alles wat rond de minimap ... |
 | mapstyle.js | 253 | One style table for the 2D maps (docs: issue #112): the minimap, the full map, the province's pre-rendered pyramid (scripts/world/province_map.mjs imports th... |
-| mapview.js | 3942 | - |
+| maptiers.js | 110 | De vijf vaste zoomniveaus van de kaart (playtest 19-12, docs/KAART-ONTWERP.md): provincie, regio, stad, wijk, straat. |
+| mapview.js | 4002 | - |
 | marinas.js | 100 | Jachthavens (#7): where finger piers and berths fit on a water polygon. |
 | marinas3d.js | 95 | Jachthavens (#7, scripts/world/marinas.mjs -> game/marinas.json): the finger piers of the marinas near the player, with the moored pleasure craft lying betwe... |
 | markerlook.js | 53 | The in-world marker's numbers, pure (no THREE, no DOM): how big the icon and the column are at a distance, how bright they glow by day, at night and in rain,... |
@@ -1075,6 +1081,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | minigamelines2.js | 37 | What is said at Minigames batch 2: the lifeguard at Zwembad Het Natte Papier, the climbing instructor at the Klimtoren and the boat driver at the waterskibaa... |
 | minigamelines3.js | 45 | Minigames batch 3: the invented lines of the carillonneur (Martinitoren), the snack-bar manager and the pancake-boat cook, all as text bubbles (no recorded v... |
 | minimapcadence.js | 44 | De minimap tekent niet elk frame (de kaart kost 2 tot 14 ms). |
+| minimapfog.js | 61 | De mist op de minikaart (playtest 19-12): hetzelfde ontdekkingsmasker als de grote kaart (fogmasklive.js), als één klein doek rond de speler (een cel per 100... |
 | minimapstyle.js | 123 | De stijl- en laagregels van de minimap (23-11, wens van de eigenaar: "de minimap mag strakker en mooier"). |
 | minimaptap.js | 31 | De minikaart is aanklikbaar (#985): een tik of klik opent de kaart. |
 | missie_snackbar.js | 99 | Overlast bij de snackbar (#400): de regels van een korte bijbaan in de Herenstraat. |
@@ -1563,7 +1570,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | savecheck.js | 33 | De wijzigingsdetector van de autosave (#1587): in plaats van elke 2 s alle bewaarsecties in één keer te serialiseren, krijgt elke controletik één sectie (rou... |
 | savediag.js | 33 | Opslagregels voor het foutrapport (22-11): hoeveel plekken er bezet zijn en in welke staat, hoeveel ruimte de spelopslag inneemt en waarom opslaan eventueel ... |
 | saveexport.js | 32 | Spel exporteren buiten de desktop-app (#1610, audit2-platforms 10): een Android-WebView negeert <a download>, dus het exporteren deed daar niets. |
-| savegame.js | 1144 | Several saves (saveslots.js): slot 1 is the old single save under its old key, the version inside the save is what counts (savemigrate.js). |
+| savegame.js | 1149 | - |
 | savehook.js | 24 | Leaf: "save the game now" for modules that only trigger a save (home, shopui, pigeonmode, stationtravel, garages, respawn). |
 | savemigrate.js | 243 | Save versions and their migrations, in one place. |
 | saveplek.js | 30 | #985: waar je was op het moment van opslaan, voor de savekaart ("Ebbingekwartier", "Warffum"). |
@@ -1616,7 +1623,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
-| settings.js | 562 | Player settings, persisted per browser. |
+| settings.js | 566 | Player settings, persisted per browser. |
 | settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |
@@ -1673,7 +1680,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | shopids.js | 35 | Stabiele winkel-ids (#1184): tot nu telt shops.js nameBranches de winkels per type op in de volgorde van plaatsing (`type-0`, `type-1`, ...). |
 | shoplist.js | 215 | Pure list model of the shop screen (issue #170), no DOM and no world: which icon an item gets, its status chip ("kan ik kopen" / "heb ik al" / "te duur" ...)... |
 | shopmodels3d.js | 266 | Small procedural shop products for the shop preview (shopui.js via vehiclepreview.js): snacks, drinks, papers, lottery tickets, the stamp card, EIKEA vests a... |
-| shops.js | 2915 | - |
+| shops.js | 2926 | - |
 | shopsign.js | 62 | Het uithangbord van een winkel (issue #156), de pure kant: waar het bord op de gevel komt, welke tekst en welke kleuren. |
 | shopsigncanvas.js | 30 | The canvas of a shop sign (shopsigns3d.js hangs it on the facade; the QA pages draw it alone). |
 | shopsigns3d.js | 84 | De naam van de winkel op de gevel (issue #156, 3D-kant): voor panden binnen bereik met een echte winkel erin (b.shopFront.name, gezet door models3d_buildings... |

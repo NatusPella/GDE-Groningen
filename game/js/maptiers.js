@@ -21,10 +21,8 @@ export const TIERS = Object.freeze([
 ]);
 export const TIER_IDS = Object.freeze(TIERS.map((t) => t.id));
 
-// Welke wegen de basiskaart per niveau toont (hiërarchie: alleen hoofdwegen ver uitgezoomd, wijkwegen pas bij wijk en straat) en of
-// gebouwcontouren er staan (niet op de lage niveaus).
+// Welke wegen de basiskaart per niveau toont (hiërarchie: alleen hoofdwegen ver uitgezoomd, wijkwegen pas bij wijk en straat).
 export const ROAD_TIERS = Object.freeze({ provincie: ['major'], regio: ['major'], stad: ['major', 'normal'], wijk: ['major', 'normal', 'minor'], straat: ['major', 'normal', 'minor', 'cycle', 'foot'] });
-export const BUILDINGS_FROM = 'wijk';
 
 // Het niveau bij een zoom (index 0 tot 4).
 export function tierIndex(zoom) {

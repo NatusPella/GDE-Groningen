@@ -118,7 +118,7 @@ for (const [cat, vul] of Object.entries(ICON_FILL)) {
   const hier = LEGENDA.map((r) => r.kind + '|' + r.label);
   ok(rijen.length === hier.length && rijen.every((r, i) => r === hier[i]), 'LEGENDA in de audit is gelijk aan LEGEND in mapview.js (' + rijen.length + ' rijen)');
   const groepen = [...blok.matchAll(/\{ group: '([^']+)'/g)].map((x) => x[1]);
-  ok(groepen.join() === 'Altijd,Te doen,Diensten,Onderweg', 'de legenda is gegroepeerd per categorie');
+  ok(groepen.join() === 'Weergave,Soorten,Altijd,Te doen,Diensten,Onderweg', 'de legenda is gegroepeerd per categorie (playtest 19-12: Weergave en Soorten bovenaan)');
   for (const m of A.markers) ok(!!m.legenda, `${m.kind} staat in de legenda`);
   ok(/ds-zeef-bg/.test(mv) && /\.mapview-legend \.mv-grp \{ background: var\(--ds-c-papier-2\)/.test(mv), 'de legenda is een DS3-zeefdrukkaart met chips per groep');
   ok(LAGEN.length >= 10 && LAGEN.every((l) => l.naam && l.token && l.bron), 'de lagen en routelijnen staan in de audit met hun token');

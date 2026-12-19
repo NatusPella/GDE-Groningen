@@ -5,8 +5,8 @@
 import { hoofdspeler } from './players.js';
 import { getIndeling, getProfiel as getGebiedenProfiel } from './gebiedenlive.js';
 import {
-  createFogMask, revealCircle, isRevealed, encodeMask, decodeMask, seedLegacy, mergeMask, revealedFraction,
-  travelKind, revealRadius, VIEWPOINT_R, MAP_BUY_R, TRAVEL_R, PLACE_R,
+  createFogMask, revealCircle, isRevealed, encodeMask, decodeMask, seedLegacy, mergeMask,
+  travelKind, revealRadius, VIEWPOINT_R, MAP_BUY_R, TRAVEL_R,
 } from './fogmask.js';
 
 const TICK_S = 0.25;   // zo vaak kijkt het masker waar je bent
@@ -22,17 +22,16 @@ const sources = { uitkijk: () => [], plekken: () => [] };
 
 export const getFogMask = () => mask;
 export const fogRevealed = (x, y) => isRevealed(mask, x, y);
-export const fogFraction = (box = null) => revealedFraction(mask, box);
 
 // De kaart en de minikaart horen het als er iets bij kwam (venster in cellen), zodat ze alleen dan hun masker bijwerken.
 export function onFogChange(f) { listeners.add(f); return () => listeners.delete(f); }
-function emit(win, reason) { for (const f of listeners) { try { f(win, reason); } catch (e) { /* de luisteraar is niet ons probleem */ } } }
+function emit(win, reason) { for (const f of listeners) { try { f(win, reason); } catch (e) { console.warn('ontdekte kaart: luisteraar', e); } } }
 
 // Een bron voor het afleiden van een oude save (explorationlive.js: de gebruikte uitkijkpunten); zonder bron telt hij niet mee.
 export function registerFogSource(name, fn) { if (typeof fn === 'function') sources[name] = fn; }
 
 // Een plek onthullen (uitkijkpunt, streekkaart, snelreis, bezochte plek). Geeft het aantal nieuwe cellen.
-export function revealFogAt(x, y, r, reason = 'plek') {
+function revealFogAt(x, y, r, reason = 'plek') {
   const win = revealCircle(mask, x, y, r);
   if (win) emit(win, reason);
   return win ? win.n : 0;
@@ -40,7 +39,6 @@ export function revealFogAt(x, y, r, reason = 'plek') {
 export const revealViewpoint = (p) => (p ? revealFogAt(p.x, p.y, VIEWPOINT_R, 'uitkijkpunt') : 0);
 export const revealMapPurchase = (x, y) => revealFogAt(x, y, MAP_BUY_R, 'kaart');
 export const revealTravelTarget = (x, y) => revealFogAt(x, y, TRAVEL_R, 'reis');
-export const revealPlace = (x, y) => revealFogAt(x, y, PLACE_R, 'plek');
 
 // Per frame (explorationlive.updateExploration, voor de opener en een gast): de eigen plek op de kaart. Elke 0,25 s en alleen
 // na 30 m beweging: een cirkel van 13 tot 200 cellen, verder niets. De sprong van een snelreis onthult zo alleen het doel.
@@ -53,6 +51,7 @@ export function updateFogMask(dt, world) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
   if (Math.hypot(p.x - last.x, p.y - last.y) < STEP_M) return;
   last = { x: p.x, y: p.y };
+  if (world.ritBezig) return; // een snelreis (reisrit.js) onthult alleen het doel, niet de hele route
   revealFogAt(p.x, p.y, revealRadius(travelKind(p)), 'reis');
 }
 
@@ -80,13 +79,6 @@ export function applyFogSave(data, save = null) {
   return 'afgeleid';
 }
 
-// Een nieuw spel: een lege kaart.
-export function resetFogMask() {
-  mask = createFogMask();
-  pendingLegacy = null;
-  last = { x: NaN, y: NaN };
-  emit(null, 'nieuw');
-}
 
 function safe(fn) { try { return fn() || []; } catch (e) { return []; } }
 function homeSpots() { return safe(sources.plekken); }

@@ -33,10 +33,12 @@ const VOOR = ['preset', 'resolution', 'autoResolution', 'zuinig', 'shadows', 'dr
   'firstPersoon'];   // liveBussen (#395)/stapAnimatie (#459); #801/#802: stuurgevoeligheid, schermnarratie, leestijd; #800: moeilijkheid; #833: eerste persoon
 const NU = [...settingsKeys, ...spelKeys];
 ok(VOOR.length === 58, 'de lijst van vóór de wijziging heeft 58 opties (53 + #801/#802: stuurgevoeligheid, schermnarratie, leestijd; #800: moeilijkheid; #833: eerste persoon)');
-ok(VOOR.filter((k) => k !== 'preset').every((k) => NU.includes(k)), 'geen optie verloren', VOOR.filter((k) => k !== 'preset' && !NU.includes(k)).join(', '));
+// playtest 19-12: showFog (Verkende gebieden op de kaart) heet nu heleKaart (Hele kaart tonen, omgekeerd); settings.js zet een oude keuze over
+const VERVANGEN = { showFog: 'heleKaart' };
+ok(VOOR.filter((k) => k !== 'preset').every((k) => NU.includes(k) || NU.includes(VERVANGEN[k])), 'geen optie verloren', VOOR.filter((k) => k !== 'preset' && !NU.includes(k) && !NU.includes(VERVANGEN[k])).join(', '));
 // #985: nieuwe opties staan hier met hun issuenummer. VOOR blijft de bevroren lijst van main,
 // zodat een optie die zonder uitleg verdwijnt of verschijnt nog steeds opvalt.
-const NIEUW = ['touchGrootte', 'touchDoorzicht', /* #1656 */ 'truckRealistic', /* #1572/#1573 */ 'monoGeluid', 'vliegstand', 'worldDensity', /* 13-12: Drukte op straat, hoort bij de kwaliteitsladder (qualityladder.js) */ 'padDeadzone', 'padSteerCurve', 'minimapRoute', 'routeArrows', 'notifyLevel', 'showSubtitles', 'rustigDrukwerk', 'rumbleStrength', 'terugkeerScene', 'uitlegIconen', 'qteStand', 'liveTreinen', 'luchtverkeersleiding', 'worldColor', 'subtitleVlak', 'screenShake', 'markerVormen', 'tikStand', 'startBinnen', 'footballMusic', 'footballMusicVolume', 'webTelling', 'updateControle', 'haperlog', 'footballCameraCuts', 'nieuwsInBeeld', 'voetbalIndeling', 'invertPadY', 'hudMarge'];   // #985 punt 4: ondertitels uit; #992: Rustig drukwerk; 21-11: Wereldkleur; 11-12 (#995): Nieuws in beeld
+const NIEUW = ['touchGrootte', 'touchDoorzicht', /* #1656 */ 'truckRealistic', /* #1572/#1573 */ 'monoGeluid', 'vliegstand', 'worldDensity', /* 13-12: Drukte op straat, hoort bij de kwaliteitsladder (qualityladder.js) */ 'padDeadzone', 'padSteerCurve', 'minimapRoute', 'routeArrows', 'notifyLevel', 'showSubtitles', 'rustigDrukwerk', 'rumbleStrength', 'terugkeerScene', 'uitlegIconen', 'qteStand', 'liveTreinen', 'luchtverkeersleiding', 'worldColor', 'subtitleVlak', 'screenShake', 'markerVormen', 'tikStand', 'startBinnen', 'footballMusic', 'footballMusicVolume', 'webTelling', 'updateControle', 'haperlog', 'footballCameraCuts', 'nieuwsInBeeld', 'voetbalIndeling', 'invertPadY', 'hudMarge', /* playtest 19-12 */ 'heleKaart'];   // #985 punt 4: ondertitels uit; #992: Rustig drukwerk; 21-11: Wereldkleur; 11-12 (#995): Nieuws in beeld
 ok(NU.every((k) => VOOR.includes(k) || NIEUW.includes(k)), 'geen optie erbij die geen instelling is', NU.filter((k) => !VOOR.includes(k) && !NIEUW.includes(k)).join(', '));
 ok(new Set(NU).size === NU.length, 'elke optie staat op één plek', NU.filter((k, i) => NU.indexOf(k) !== i).join(', '));
 
@@ -49,7 +51,7 @@ const NAAR_INSTELLINGEN = ['ruzie', 'drunkFx', 'gore', 'shiftMode', 'speedFeel',
 ok(NAAR_INSTELLINGEN.every((k) => settingsKeys.includes(k) && !spelKeys.includes(k)), 'de speelopties en de moeilijkheid staan onder Instellingen > Spel', NAAR_INSTELLINGEN.filter((k) => !settingsKeys.includes(k)).join(', '));
 const IN_INSTELLINGEN = ['fov', 'cameraDistance', 'autoAim', 'cinematicMoments', 'showHints', 'hintSource', 'onboardingTips', 'firstPersoon'];
 ok(IN_INSTELLINGEN.every((k) => settingsKeys.includes(k) && !spelKeys.includes(k)), 'camera, richten en hints staan onder Instellingen (#979)', IN_INSTELLINGEN.filter((k) => !settingsKeys.includes(k)).join(', '));;
-const BLIJFT = ['resolution', 'shadows', 'masterVolume', 'mouseSensitivity', 'invertY', 'padLayout', 'hudMode', 'showMinimap', 'minimapZoom', 'minimapNorth', 'touchControls', 'showFog', 'colorBlind', 'uiScale', 'reduceMotion', 'stapAnimatie', 'helpTime', 'helpOffer', 'subtitleSize'];
+const BLIJFT = ['resolution', 'shadows', 'masterVolume', 'mouseSensitivity', 'invertY', 'padLayout', 'hudMode', 'showMinimap', 'minimapZoom', 'minimapNorth', 'touchControls', 'heleKaart', 'colorBlind', 'uiScale', 'reduceMotion', 'stapAnimatie', 'helpTime', 'helpOffer', 'subtitleSize'];
 ok(BLIJFT.every((k) => settingsKeys.includes(k) && !spelKeys.includes(k)), 'beeld, geluid, besturing, interface en toegankelijkheid blijven onder Instellingen');
 ok(settingsSrc.includes('data-preset-btn'), 'de voorinstellingen staan onder Instellingen > Beeld als knoppen, niet als picker (#435)');
 

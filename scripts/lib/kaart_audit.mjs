@@ -8,6 +8,8 @@ const R = '../../game/js/';
 // De legenda van mapview.js (LEGEND), per rij: de soort die het icoon tekent en welke soorten de rij dekt. De test leest mapview.js
 // en keurt dat de soorten van de rijen hier gelijk zijn aan die in de code (een nieuwe rij zonder regel hier valt op).
 export const LEGENDA = [
+  // playtest 19-12: het filter Alleen belangrijk (activitytypes.js typeVisible); de groep Soorten (de vormen) wordt uit ACTIVITY_TYPES gemaakt
+  { groep: 'Weergave', kind: 'missionIdle', label: 'Alleen belangrijk', dekt: [] },
   { groep: 'Altijd', kind: 'player', label: 'Jij', dekt: ['player', 'partner', 'companion'] },
   { groep: 'Altijd', kind: 'missionIdle', label: 'Verhaal', dekt: ['missionIdle', 'missionActive', 'waypoint', 'mi-', 'ma-', 'sj-target', 'sj-dot', 'mm-*', 'eierbalTip'] },
   { groep: 'Altijd', kind: 'userWaypoint', label: 'Jouw routepunt', dekt: ['userWaypoint'] },
