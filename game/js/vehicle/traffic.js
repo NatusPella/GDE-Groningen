@@ -1328,7 +1328,7 @@ export function updateTrafficAI(v, dt, map, world, rng = Math.random, opts = nul
   const decel = chase ? m.brake * 0.7 : aiComfortDecel(v);
   const aLat = chase ? lateralGrip(m) * 0.6 : small ? 2.2 : v.isBus ? 1.6 : 3;
   // #1460: het tempo van de weg, nooit boven de wettelijke limiet in deze richting (speedlimit.js, dezelfde als het bord langs de weg)
-  let cruise = (cruiseCapMs(v.road, v.x, v.y, v.road.vmaxC || v.road.vmaxB || v.road.vmaxF ? { dir: v.dir || 1, ...momentOf(world.clock) } : undefined) || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
+  let cruise = (cruiseCapMs(v.road, v.x, v.y, v.road.vmaxC || v.road.vmaxB || v.road.vmaxF ? { dir: v.dir || 1, wet: !!(world.weather && world.weather.active && world.weather.intensity > 0.12), ...momentOf(world.clock) } : undefined) || (small ? m.maxSpeed : 8)) * (v.liveScale != null ? v.liveScale : (v.cruiseScale || 1));
   if (chase) cruise = opts.cruise || Math.max(cruise * 1.5, 16);
   // F3n: een eigen tempo zonder jacht (de colonne van M23): wel voorrang, lichten en het oplossen van een patstelling
   else if (opts && opts.cruise) cruise = opts.cruise;

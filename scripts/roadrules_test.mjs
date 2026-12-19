@@ -63,6 +63,8 @@ ok(R.parseMaxspeed('999') === null, 'onzin');
       ok(sign === ours, `bord en regel gelijk: ${type} ${kom ? 'binnen' : 'buiten'}`, `${sign} vs ${ours}`);
     }
   }
+  { const r = { cat: 'major', type: 'motorway', vmax: 100, vmaxC: '80 @ wet', pts: [[0, 0], [100, 0]] };
+    ok(signs.legalLimitKmh(r, 0, 0, signs.limitCtx(null, r, 0, 0, 0, 12, { active: true, intensity: 0.8 })) === 80 && signs.legalLimitKmh(r, 0, 0, signs.limitCtx(null, r, 0, 0, 0, 12, null)) === 100, 'regen: de natte limiet geldt'); }
   ok(signs.legalLimitKmh({ cat: 'normal', type: 'residential', kom: 1, vmax: 50 }, 0, 0) === 50, 'het bord leest vmax uit de wereldbouw');
   ok(signs.legalLimitKmh({ cat: 'normal', type: 'primary', kom: 1, vmaxC: '30 @ (22:00-06:00)' }, 0, 0, { minute: 23 * 60 }) === 30, 'het bord volgt de nachtlimiet');
 }

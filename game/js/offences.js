@@ -110,7 +110,7 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
   if (road && speed > MOVING_MS && v.speed > 0 && oneWayFor(road, mode) && againstOneWay(road, v.x, v.y, v.angle)) s.wrong += dt; else s.wrong = 0;
   if (s.wrong >= WRONG_WAY_S) { paid += report('tegenVerkeer', v.x, v.y); s.wrong = 0; }
   // de wettelijke limiet van deze weg in deze richting nu: dezelfde als het bord langs de weg, de AI en het bordje bij de meter
-  const limit = road ? legalLimitKmh(road, v.x, v.y, limitCtx(world.map, road, v.x, v.y, v.angle, world.clock)) : 0;
+  const limit = road ? legalLimitKmh(road, v.x, v.y, limitCtx(world.map, road, v.x, v.y, v.angle, world.clock, world.weather)) : 0;
   if (mode === 'auto' && speedingBy(speed, limit)) s.fast += dt; else s.fast = 0;
   if (s.fast >= SPEED_S) { paid += report('teHard', v.x, v.y); s.fast = 0; }
   return paid;

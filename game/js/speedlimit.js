@@ -79,7 +79,9 @@ export function limitRoad(st, dt, find, x, y, z = 0) {
 export const LIMIT_LABEL = (kmh) => `Maximumsnelheid ${kmh} kilometer per uur`;
 // The context of the limit for a driver at (x, y) heading `angle` on `road`: the direction (maxspeed:forward/backward), the
 // moment (maxspeed:conditional: day, night) and the buildings round the road as the last guess at the built-up area.
-export function limitCtx(map, road, x, y, angle, clockHours) {
+// weather (world.weather { active, intensity }): wet for a limit 'maxspeed:conditional = 80 @ wet'.
+export function limitCtx(map, road, x, y, angle, clockHours, weather) {
   if (!road) return NO_CTX;
-  return { builtUp: road.kom === undefined && map ? roadKom(map, road) : undefined, dir: dirOnRoad(road, x, y, angle || 0), ...momentOf(clockHours) };
+  const wet = !!(road.vmaxC && weather && weather.active && (Number(weather.intensity) || 0) > 0.12);
+  return { builtUp: road.kom === undefined && map ? roadKom(map, road) : undefined, dir: dirOnRoad(road, x, y, angle || 0), wet, ...momentOf(clockHours) };
 }

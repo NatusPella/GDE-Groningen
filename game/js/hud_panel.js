@@ -1507,7 +1507,7 @@ function updateLimitSign(world, v) {
   const chip = els.limitChip;
   if (!chip) return;
   const road = v === world.trainCam ? null : limitRoad(els.limitRoadState, 0.016 * 4, (x, y, z) => (world.map ? roadUnder(world.map, x, y, z) : null), v.x, v.y, v.z || 0);
-  const sign = limitSign({ speedMs: v.speed || 0, road, x: v.x, y: v.y, mode: v === world.trainCam ? 'ov' : vehicleMode(v), exempt: sirenExempt(v), ctx: limitCtx(world.map, road, v.x, v.y, v.angle, world.clock) });
+  const sign = limitSign({ speedMs: v.speed || 0, road, x: v.x, y: v.y, mode: v === world.trainCam ? 'ov' : vehicleMode(v), exempt: sirenExempt(v), ctx: limitCtx(world.map, road, v.x, v.y, v.angle, world.clock, world.weather) });
   const key = sign.show ? sign.kmh + sign.state : '';
   if (key === els.limitKey) return;
   els.limitKey = key;
