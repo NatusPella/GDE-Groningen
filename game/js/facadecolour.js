@@ -47,7 +47,7 @@ export function setFacadeColours(data) {
 }
 
 // de landmarkkleur op (x, y) of null: de dichtstbijzijnde binnen MATCH_RADIUS
-export function landmarkColour(x, y, radius = MATCH_RADIUS) {
+export function facadeAt(x, y, radius = MATCH_RADIUS) {
   if (!INDEX || !Number.isFinite(x) || !Number.isFinite(y)) return null;
   const ci = Math.floor(x / CELL), cj = Math.floor(y / CELL);
   let best = null, bd = radius * radius + 1e-9;
@@ -73,18 +73,18 @@ export async function loadFacadeColours(base) {
 }
 
 // --- buurtprior (optioneel): de mediane gemeten gevel van een cel van 400 m (>= 3 gemeten gebouwen), als betere regionale kans dan de bandbreedtes ---
-let BUURT = null;
+let DISTRICTS = null;
 export function setFacadeDistricts(data) {
-  if (!data || data.v !== 1 || !Array.isArray(data.b)) { BUURT = null; return 0; }
+  if (!data || data.v !== 1 || !Array.isArray(data.b)) { DISTRICTS = null; return 0; }
   const m = new Map();
   for (const e of data.b) m.set(e[0] + ',' + e[1], { hex: e[2], mat: data.mat[e[3]], n: e[4] });
-  BUURT = { cel: data.cel || 400, m };
+  DISTRICTS = { cel: data.cel || 400, m };
   return data.b.length;
 }
 // { rgb, mat, n } van de cel op (x, y) of null
 export function districtPrior(x, y) {
-  if (!BUURT || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-  const e = BUURT.m.get(Math.floor(x / BUURT.cel) + ',' + Math.floor(y / BUURT.cel));
+  if (!DISTRICTS || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const e = DISTRICTS.m.get(Math.floor(x / DISTRICTS.cel) + ',' + Math.floor(y / DISTRICTS.cel));
   return e ? { rgb: hexToRgb(e.hex), mat: e.mat, n: e.n } : null;
 }
 export async function loadFacadeDistricts(base) {

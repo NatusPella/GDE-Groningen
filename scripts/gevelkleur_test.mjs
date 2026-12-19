@@ -2,7 +2,7 @@
 // de audit dat de landmarkkleur boven de schatting gaat (game/js/facadecolour.js, buildingprofile.js, docs/GEVELKLEUR-BRONNEN.md).
 //   node scripts/gevelkleur_test.mjs
 import fs from 'fs';
-import { MATERIALS, SOURCES, DS3, MATCH_RADIUS, fitToBand, hexToRgb, setFacadeColours, landmarkColour, setFacadeDistricts, districtPrior } from '../game/js/facadecolour.js';
+import { MATERIALS, SOURCES, DS3, MATCH_RADIUS, fitToBand, hexToRgb, setFacadeColours, facadeAt, setFacadeDistricts, districtPrior } from '../game/js/facadecolour.js';
 import { buildingProfile } from '../game/js/buildingprofile.js';
 import { classifyText } from './world/gevel_tekst.mjs';
 import { classifyMaterial } from './world/gevel_kleur.mjs';
@@ -50,7 +50,7 @@ const stad = data.g.filter((e) => Math.hypot(e[1] - 100, e[2] - 76) <= 4600).len
 ok(stad >= 250, 'minstens 250 gebouwen in de stad Groningen', stad);
 
 // handles: alleen de gebruikersnaam zoals Commons die toont, geen markup, geen e-mail, geen losse namenregels
-const handles = [...fotolog.matchAll(/\| ([^|]*) \| (?:hoofdafbeelding Wikidata|Commons, dichtstbijzijnde buitenopname) \|/g)].map((m) => m[1]);
+const handles = [...fotolog.matchAll(/\| ([^|]*) \| (?:hoofdafbeelding Wikidata|Commons-categorie van het gebouw|afbeelding van het Wikipedia-artikel van het gebouw|Commons, dichtstbijzijnde buitenopname) \|/g)].map((m) => m[1]);
 ok(handles.length > 100, 'fotolog heeft regels met handle', handles.length);
 ok(handles.every((h) => h.length <= 40 && !/[<>@]/.test(h)), 'handles zonder markup of e-mail');
 ok(!/Artist|<a |mailto:|@[a-z]/i.test(fotolog), 'fotolog zonder auteursmarkup of e-mailadressen');
@@ -59,6 +59,7 @@ ok(!/(?:Co-Authored|e-mail)/i.test(raw), 'databestand zonder persoonsgegevens');
 // overrides
 const ov = Object.entries(over).filter(([k]) => k[0] !== '_');
 ok(Array.isArray(over._bevestigd) && over._bevestigd.every((k) => ids.has(k)), 'overrides: _bevestigd is een lijst bestaande ids');
+ok(Array.isArray(over._altBevestigd) && over._altBevestigd.every((k) => ids.has(k)), 'overrides: _altBevestigd is een lijst bestaande ids');
 ok(ov.every(([k, o]) => ids.has(k) && (o.verwerp === true || Array.isArray(o.rgb) && o.rgb.length === 3 && MATERIALS.includes(o.mat) && o.conf >= 1 && o.conf <= 3)), 'overrides: id bestaat, rgb, materiaal, betrouwbaarheid');
 
 // DS3-band na de fitToBand-stap
@@ -75,11 +76,11 @@ ok(JSON.stringify(fitToBand([150, 80, 60])) === JSON.stringify(fitToBand(fitToBa
 // zoeken op plek: binnen 15 m wel, daarbuiten niet
 setFacadeColours(data);
 const e0 = data.g[0];
-ok(landmarkColour(e0[1], e0[2]) !== null, 'vindt het landmark op zijn plek');
-ok(landmarkColour(e0[1] + MATCH_RADIUS - 1, e0[2]) !== null, 'vindt het binnen de straal');
-ok(landmarkColour(e0[1] + MATCH_RADIUS + 25, e0[2] + 25) === null || data.g.some((e) => Math.hypot(e[1] - (e0[1] + MATCH_RADIUS + 25), e[2] - (e0[2] + 25)) <= MATCH_RADIUS), 'vindt niets buiten de straal');
+ok(facadeAt(e0[1], e0[2]) !== null, 'vindt het landmark op zijn plek');
+ok(facadeAt(e0[1] + MATCH_RADIUS - 1, e0[2]) !== null, 'vindt het binnen de straal');
+ok(facadeAt(e0[1] + MATCH_RADIUS + 25, e0[2] + 25) === null || data.g.some((e) => Math.hypot(e[1] - (e0[1] + MATCH_RADIUS + 25), e[2] - (e0[2] + 25)) <= MATCH_RADIUS), 'vindt niets buiten de straal');
 setFacadeColours(null);
-ok(landmarkColour(e0[1], e0[2]) === null, 'zonder data: niets (de schatting blijft)');
+ok(facadeAt(e0[1], e0[2]) === null, 'zonder data: niets (de schatting blijft)');
 setFacadeColours(data);
 
 // audit: de landmarkkleur is leidend boven de schatting in het gebouwprofiel
@@ -89,7 +90,7 @@ for (const e of data.g) {
   const row = { type: 'terrace', h: 2, year: 1850, colour: '#808080', mat: 'brick' }; // OSM zegt iets anders: de landmark moet toch winnen
   const p = buildingProfile(row, e[1], e[2]);
   if (p.wallSrc === 'landmark' && p.landmarkId === e[0]) lead++;
-  const lm = landmarkColour(e[1], e[2]);
+  const lm = facadeAt(e[1], e[2]);
   if (p.wallHex === ((lm.rgb[0] << 16) | (lm.rgb[1] << 8) | lm.rgb[2])) differs++;
 }
 ok(lead === tot, 'landmarkkleur gaat voor OSM-kleur en schatting (wallSrc landmark)', `${lead}/${tot}`);

@@ -104,7 +104,11 @@ export function analyseGevel(buf, opt = {}) {
   // geen lucht in beeld: waarschijnlijk een binnenopname of een detail; een blauw hoofdcluster is water of lucht
   let skyN = 0; for (let i = 0; i < N; i++) if (mask[i] === 1) skyN++;
   const [mh, ms] = hsv(cen[main][0], cen[main][1], cen[main][2]);
-  if (skyN < N * 0.015 || (mh >= 185 && mh <= 265 && ms > 0.22) || (opt.title && BINNEN.test(opt.title))) conf = 1;
+  // zwart-wit (oude foto's: de kleur zegt niets), of grotendeels lucht of wit vlak (poster, tekening, beeld): onbruikbaar
+  let satSum = 0; for (let i = 0; i < N; i++) satSum += Sa[i];
+  if (satSum / N < 0.05) conf = 0;
+  else if (skyN > N * 0.6) conf = Math.min(conf, 1);
+  if (conf > 0 && (skyN < N * 0.015 || (mh >= 185 && mh <= 265 && ms > 0.22) || (opt.title && BINNEN.test(opt.title)))) conf = 1;
   if (opt.via === 'commons-geo' && conf > 1) conf--;
   return { rgb, rgb2, mat, conf, frac: +frac.toFixed(2), share: +share.toFixed(2), mask, w, h, px, gain };
 }
@@ -125,7 +129,8 @@ if (process.argv[1] && process.argv[1].endsWith('gevel_kleur.mjs') && process.ar
     if (!an.length) continue;
     an.sort((x, y) => y.a.conf - x.a.conf || x.k - y.k);
     const best = an[0], agree = an.filter((o) => o !== best && o.a.conf >= 2 && Math.hypot(o.a.rgb[0] - best.a.rgb[0], o.a.rgb[1] - best.a.rgb[1], o.a.rgb[2] - best.a.rgb[2]) < 45).length;
-    const conf = best.a.conf >= 3 || (best.a.conf >= 2 && agree >= 1) ? 2 : 1;
+    const cat = best.lg.via === 'commons-categorie' || best.lg.via === 'wikipedia'; // een foto uit de categorie van het gebouw zelf: het onderwerp is zeker
+    const conf = cat ? best.a.conf : best.a.conf >= 3 || (best.a.conf >= 2 && agree >= 1) ? 2 : 1;
     res[id] = { rgb: best.a.rgb, rgb2: best.a.rgb2, mat: best.a.mat, conf, k: best.k, agree, lg: best.lg };
     sheet.push(id);
   }

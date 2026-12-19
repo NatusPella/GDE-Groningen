@@ -20,7 +20,8 @@ const tekst = rd(path.join(CACHE, 'tekst.json'), {});
 const over = rd('game/data/gevelkleuren_overrides.json', {});
 const alt = rd(path.join(CACHE, 'kleur_alt.json'), {});
 const bevestigd = new Set(over._bevestigd || []);
-delete over._uitleg; delete over._bevestigd;
+const altBevestigd = new Set(over._altBevestigd || []); // kandidaatfoto's die bij het nakijken goed bleken; de rest wordt niet gebruikt
+delete over._uitleg; delete over._bevestigd; delete over._altBevestigd;
 
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 // de mediane tint per materiaal uit de foto's met betrouwbaarheid >= 2 (ijking voor tekst en OSM-materiaal)
@@ -44,12 +45,12 @@ for (const c of top) {
   // kandidaten in voorkeursvolgorde; de hoogste betrouwbaarheid wint, bij gelijke stand de eerste
   const list = [];
   if (o && !o.verwerp) list.push({ rgb: o.rgb, rgb2: o.rgb2 || o.rgb, mat: o.mat, conf: o.conf || 3, bron: o.bron || via, ov: true, lg: log[c.id] });
-  if (!verwerp && f && f.rgb) {
+  if (!verwerp && f && f.rgb && f.conf > 0) { // betrouwbaarheid 0: zwart-wit, niet te gebruiken
     // een foto van de plaats (niet de hoofdafbeelding) met betrouwbaarheid 1 is meestal een ander onderwerp: alleen na bevestiging bruikbaar
     const cf = bevestigd.has(c.id) ? Math.max(2, f.conf) : f.conf;
     if (cf >= 2 || via === 'foto') list.push({ rgb: f.rgb, rgb2: f.rgb2, mat: f.mat, conf: cf, bron: via, lg: log[c.id] });
   }
-  if (al && al.rgb) list.push({ rgb: al.rgb, rgb2: al.rgb2, mat: al.mat, conf: al.conf, bron: 'foto-plaats', lg: al.lg });
+  if (al && al.rgb && al.conf >= 2 && altBevestigd.has(c.id)) list.push({ rgb: al.rgb, rgb2: al.rgb2, mat: al.mat, conf: al.conf, bron: al.lg && (al.lg.via === 'commons-categorie' || al.lg.via === 'wikipedia') ? 'foto' : 'foto-plaats', lg: al.lg });
   if (t && t.mat) list.push({ rgb: matRgb(t.mat), rgb2: matRgb(t.mat), mat: t.mat, conf: t.sure >= 2 ? 2 : 1, rank: t.sure >= 2 ? 2 : 1.5, bron: 'tekst' }); // een genoemd materiaal weegt zwaarder dan een onzekere fotokleur
   if (c.bc && parseColour(c.bc)) { const rgb = parseColour(c.bc); list.push({ rgb, rgb2: rgb, mat: nearestWall(rgb).k === 'glas' ? 'glas' : classifyMaterial(rgb), conf: 2, bron: 'osm' }); }
   const OSMMAT = { brick: 'baksteen-rood', plaster: 'pleister-wit', concrete: 'beton', wood: 'hout', stone: 'natuursteen', sandstone: 'natuursteen', glass: 'glas', metal: 'metaal' };
@@ -97,7 +98,7 @@ const rows = ['# Fotolog gevelkleur (gegenereerd door `scripts/world/gevel_bouw.
 for (const p of pre) {
   const l = p.pick.lg;
   if (!l || !(p.pick.bron === 'foto' || p.pick.bron === 'foto-plaats')) continue;
-  rows.push(`| ${p.c.id} | [${l.title.replace(/\|/g, '/')}](${l.page}) | ${l.licence} | ${l.handle ? l.handle.replace(/\|/g, '/') : '-'} | ${l.via === 'wikidata-p18' ? 'hoofdafbeelding Wikidata' : 'Commons, dichtstbijzijnde buitenopname'} |`);
+  rows.push(`| ${p.c.id} | [${l.title.replace(/\|/g, '/')}](${l.page}) | ${l.licence} | ${l.handle ? l.handle.replace(/\|/g, '/') : '-'} | ${l.via === 'wikidata-p18' ? 'hoofdafbeelding Wikidata' : l.via === 'commons-categorie' ? 'Commons-categorie van het gebouw' : l.via === 'wikipedia' ? 'afbeelding van het Wikipedia-artikel van het gebouw' : 'Commons, dichtstbijzijnde buitenopname'} |`);
 }
 fs.writeFileSync('docs/GEVELKLEUR-FOTOLOG.md', rows.join('\n') + '\n');
 console.log('bronnen', JSON.stringify(stats), 'betrouwbaarheid', JSON.stringify(conf), 'buurtcellen', buurt.length, 'bytes', JSON.stringify(out).length);

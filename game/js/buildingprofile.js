@@ -12,7 +12,7 @@
 // dakkleuren in models3d_buildings.js): geen nieuwe materialen, geen extra draw calls. Kozijnen en deuren zijn vertexkleur en mogen vrij.
 import { eraOf, USE } from './buildingtype.js';
 import { positieId } from './positieid.js';
-import { landmarkColour, districtPrior } from './facadecolour.js';
+import { facadeAt, districtPrior } from './facadecolour.js';
 
 // --- hash: deterministisch per plek ----------------------------------------------------------------------------------------
 function hashStr(s) {
@@ -281,7 +281,7 @@ export function buildingProfile(b, cx, cy) {
   let wall = null, wallSrc = 'stijl';
   const osmRgb = parseColour(b.colour);
   // een herkenbaar gebouw met gemeten gevelkleur (foto, tekst of OSM; facadecolour.js) gaat voor elke schatting: de echte tint, niet de dichtstbijzijnde generatortint
-  const lm = landmarkColour(cx, cy);
+  const lm = facadeAt(cx, cy);
   if (lm) { wall = { k: WALL_OF_MAT[lm.mat] || 'pleister-creme', hex: lm.hex }; wallSrc = 'landmark'; }
   else if (osmRgb) { const n = nearestWall(osmRgb); wall = { k: n.k, hex: n.hex }; wallSrc = 'osm-kleur'; }
   else if (b.mat && MAT_CLASS[b.mat]) {

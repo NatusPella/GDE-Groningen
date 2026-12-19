@@ -19,6 +19,9 @@ const BOX = 'bd:serviceParam wikibase:cornerSouthWest "Point(6.15 52.90)"^^geo:w
 const Q_MON = `SELECT ?i ?iLabel ?c ?sl ?img ?rm WHERE { SERVICE wikibase:box { ?i wdt:P625 ?c. ${BOX} } ?i wdt:P1435 wd:Q916333; wikibase:sitelinks ?sl. OPTIONAL{?i wdt:P18 ?img} OPTIONAL{?i wdt:P359 ?rm} SERVICE wikibase:label { bd:serviceParam wikibase:language "nl". } }`;
 const Q_BLD = `SELECT ?i ?iLabel ?c ?sl ?img WHERE { SERVICE wikibase:box { ?i wdt:P625 ?c. ${BOX} } ?i wdt:P31/wdt:P279* wd:Q41176; wikibase:sitelinks ?sl. FILTER NOT EXISTS {?i wdt:P1435 wd:Q916333} OPTIONAL{?i wdt:P18 ?img} SERVICE wikibase:label { bd:serviceParam wikibase:language "nl". } }`;
 
+const Q_TOWER = `SELECT DISTINCT ?i ?iLabel ?c ?sl ?img WHERE { SERVICE wikibase:box { ?i wdt:P625 ?c. ${BOX} } ?i wdt:P31/wdt:P279* wd:Q12518; wikibase:sitelinks ?sl. FILTER NOT EXISTS {?i wdt:P1435 wd:Q916333} OPTIONAL{?i wdt:P18 ?img} SERVICE wikibase:label { bd:serviceParam wikibase:language "nl". } }`;
+// de herkenbare gebouwen die de opdracht bij naam noemt (stads- en provincielandmarks): altijd in de lijst als er een pand met die naam is
+const LANDMARK_NAMEN = /martinitoren|martinikerk|goudkantoor|^stadhuis$|provinciehuis|hoofdstation|euroborg|groninger museum|academiegebouw|der aa-?kerk|^forum groningen|prinsenhof|menkemaborg|fraeylemaborg|borg verhildersum|landhuis nienoord|vesting bourtange|korenbeurs|stadsschouwburg|jozefkathedraal|de oosterpoort|noorderhaven|pakhuis (overijssel|friesland)|stoomgemaal|lauwersoog|vuurtoren/i;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function fetchSparql(q, file) {
   const url = 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q);
@@ -29,12 +32,13 @@ async function fetchSparql(q, file) {
 if (process.argv.includes('--fetch')) {
   fs.mkdirSync(CACHE, { recursive: true });
   await fetchSparql(Q_MON, path.join(CACHE, 'wd_rijksmon.json')); await sleep(1500);
-  await fetchSparql(Q_BLD, path.join(CACHE, 'wd_overig.json'));
+  await fetchSparql(Q_BLD, path.join(CACHE, 'wd_overig.json')); await sleep(1500);
+  await fetchSparql(Q_TOWER, path.join(CACHE, 'wd_extra.json'));
 }
 
 // --- Wikidata: Q-id -> { label, lat, lon, sl, img, rm } ---
 const wd = new Map();
-for (const f of ['wd_rijksmon.json', 'wd_overig.json']) {
+for (const f of ['wd_rijksmon.json', 'wd_overig.json', 'wd_extra.json']) {
   const p = path.join(CACHE, f);
   if (!fs.existsSync(p)) continue;
   for (const b of JSON.parse(fs.readFileSync(p, 'utf8')).results.bindings) {
@@ -96,13 +100,14 @@ for (const fn of fs.readdirSync(OSM).sort()) {
     const name = names(t);
     const kindKey = t.man_made === 'windmill' ? 'windmill' : t.building;
     const w = (CAT_W[kindKey] || 0) + (AMENITY_W[t.amenity] || 0) + (t.historic ? 2 : 0) + (t.tourism === 'museum' ? 3 : 0);
-    if (!hit && !(name && (w >= 2 || t.historic)) && !(w >= 3)) continue; // OSM-only: alleen met naam en gewicht
+    if (!hit && !(name && (w >= 2 || t.historic || LANDMARK_NAMEN.test(name))) && !(w >= 3)) continue; // OSM-only: alleen met naam en gewicht
     let area = 0;
     { const kx = KLAT * Math.cos(la * Math.PI / 180); for (let i = 0; i < g.length - 1; i++) area += g[i][1] * kx * g[i + 1][0] * KLAT - g[i + 1][1] * kx * g[i][0] * KLAT; area = Math.abs(area) / 2; }
     if (!hit && area < 25) continue;
     let s = w * 2.2 + (name ? 2 : 0) + Math.log10(Math.max(30, area)) * 0.8;
     if (hit) s += 2.5 * Math.log2(1 + hit.sl) + (hit.rm ? 1.5 : 0) + (hit.img ? 2 : 0);
     if (t.heritage || t['ref:rce']) s += 2;
+    if (LANDMARK_NAMEN.test(name)) s += 12;
     const dCity = hav(la, lo, CITY.lat, CITY.lon);
     cands.push({
       id: e.type[0] + e.id, bag: t['ref:bag'] || null, lat: +la.toFixed(6), lon: +lo.toFixed(6), blat: +((y0 + y1) / 2).toFixed(6), blon: +((x0 + x1) / 2).toFixed(6), name: name || (hit ? hit.label : ''),

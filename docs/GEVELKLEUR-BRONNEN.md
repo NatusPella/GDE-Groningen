@@ -97,13 +97,13 @@ Een foto van de plek met betrouwbaarheid 1 die niet bevestigd is telt niet mee (
 
 ## Gebruik in het spel
 
-- `buildingprofile.js` zoekt per pand `landmarkColour(cx, cy)` (binnen 15 m van het midden van de voetafdruk). Een treffer geeft `wallSrc: 'landmark'`, de gemeten tint na de fitToBand-stap
+- `buildingprofile.js` zoekt per pand `facadeAt(cx, cy)` (binnen 15 m van het midden van de voetafdruk). Een treffer geeft `wallSrc: 'landmark'`, de gemeten tint na de fitToBand-stap
   (`wallHex`), de bijkleur (`wallHex2`), de betrouwbaarheid (`wallConf`) en het OSM-id (`landmarkId`). Dat gaat boven OSM-kleur en schatting. Zonder bestand verandert er niets.
 - **Bijstel-stap (DS3):** de gemeten kleur wordt binnen de band gebracht die de wereldkleur aankan (verzadiging <= 0,55, helderheid 0,22 tot 0,90; zie [WERELDKLEUR-21-11.md](WERELDKLEUR-21-11.md)).
 - **Buurtprior:** waar gemeten landmarkgevels in dezelfde cel van 400 m een materiaal laten zien, krijgt dat materiaal +0,3 kans in de gewogen gevelkeuze van oude woningen en winkelpanden
   (alleen stijl historisch en vooroorlogs). Dat vervangt de bandbreedtes niet, het schuift ze naar de buurt toe.
 - De bestanden worden geladen in `loadTileWorld` (`tileworld.js`), naast de brugcorrecties; in Node zetten tests de data zelf (`setFacadeColours`).
-- Let op bij het samenvoegen met `v077-g-realisme`: daar staat `buildingprofile.js` ook (hier is het bestand overgenomen en uitgebreid met `landmarkColour` en `districtPrior`). `buildingprofile_test.mjs` van
+- Let op bij het samenvoegen met `v077-g-realisme`: daar staat `buildingprofile.js` ook (hier is het bestand overgenomen en uitgebreid met `facadeAt` en `districtPrior`). `buildingprofile_test.mjs` van
   die branch eist dat gevelkleuren bestaande generatortinten zijn; een landmarkkleur is bewust een gemeten tint en hoort daar buiten de regel te vallen.
 - **Samen spelen:** niet van wie het spel opende en geen toestand: elke speler leest dezelfde bestanden en zoekt op dezelfde plek, dus ziet dezelfde gevel; er wordt niets gestuurd, geen beloning, geen voortgang.
 
