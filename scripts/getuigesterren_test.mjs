@@ -1,5 +1,5 @@
-// #1680 / #1684 (besluit 0.72): een tweede getuige tijdens een ster geeft hooguit twee sterren, alleen bij een schot of een
-// ontploffing, nooit bij diefstal of schade, per speler (coopgezocht.js tweedeGetuigeSter, bedraad in crime.js).
+// #1680 / #1684 (besluit 0.72, aangescherpt 19-12): een schot met een getuige geeft maximaal 1 ster; de tweede komt pas bij herhaling
+// of bij twee getuigen tegelijk, hooguit twee sterren, alleen bij een schot of een ontploffing, nooit bij diefstal of schade, per speler (coopgezocht.js tweedeGetuigeSter, bedraad in crime.js).
 //   node scripts/getuigesterren_test.mjs
 const BLOCKED = new Set(['gde-save-v1', 'gde-settings', 'gde-prestaties-v1']);
 const store = new Map();
@@ -19,14 +19,31 @@ function wereld(peds, wanted = 1) {
   return { player: { x: 100, y: 100 }, time: 50, vehicles: [], pedestrians: peds, wanted, coopWanted: {}, messages: msgs, addMessage: (m) => msgs.push(m), stats: {} };
 }
 
-// 1. host: een schot met een getuige erbij bij één ster geeft er twee
+// 1. host: één getuige, eerste schot: het blijft bij één ster; herhaling na de pauze geeft de tweede; nooit meer dan twee
 {
   const w = wereld([burger(120, 100)]);
   reportCrime(w, 'gunfire', { seen: false });
-  ok(w.wanted === 2, 'tweede getuige van een schot: twee sterren', `wanted=${w.wanted}`);
-  ok(w.messages.some((m) => /tweede getuige/.test(m)), 'de reden staat op de kaart', JSON.stringify(w.messages));
-  for (let t = 1; t < 5; t++) { w.time += 3; reportCrime(w, 'gunfire', { seen: false }); }
+  ok(w.wanted === 1, 'één getuige, eerste schot: maximaal 1 ster', `wanted=${w.wanted}`);
+  w.time += 5; reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 1, 'binnen de pauze telt een tweede schot nog niet als herhaling', `wanted=${w.wanted}`);
+  w.time += C.TWEEDE_GETUIGE_PAUZE; reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 2, 'herhaling na de pauze: de tweede ster', `wanted=${w.wanted}`);
+  ok(w.messages.some((m) => /getuige belde/.test(m)), 'de reden staat op de kaart', JSON.stringify(w.messages));
+  for (let t = 1; t < 5; t++) { w.time += 25; reportCrime(w, 'gunfire', { seen: false }); }
   ok(w.wanted === 2, 'doorschieten maakt er nooit meer dan twee van', `wanted=${w.wanted}`);
+}
+// 1b. twee getuigen tegelijk geven direct de tweede ster
+{
+  const w = wereld([burger(120, 100), burger(110, 105)]);
+  reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 2, 'twee getuigen tegelijk: de tweede ster', `wanted=${w.wanted}`);
+}
+// 1c. een herhaling te laat (buiten het venster) telt als een nieuwe eerste waarneming
+{
+  const w = wereld([burger(120, 100)]);
+  reportCrime(w, 'gunfire', { seen: false });
+  w.time += C.GETUIGE_HERHAAL_VENSTER + 5; reportCrime(w, 'gunfire', { seen: false });
+  ok(w.wanted === 1, 'een schot na het venster is weer een eerste waarneming', `wanted=${w.wanted}`);
 }
 // 2. nooit bij diefstal of schade
 for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoot']) {
@@ -51,11 +68,12 @@ for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoo
 // 5. de pauze: na een telefoontje geen tweede binnen 20 s, ook niet als de ster er weer af is
 {
   const w = wereld([burger(110, 100)]);
-  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'eerste keer');
+  w.pedestrians.push(burger(112, 100));
+  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'eerste keer (twee getuigen)');
   w.wanted = 1; w.time += 5;
   ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === false, 'binnen de pauze niet', `pauze=${C.TWEEDE_GETUIGE_PAUZE}`);
   w.time += C.TWEEDE_GETUIGE_PAUZE;
-  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'na de pauze weer');
+  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'na de pauze weer (twee getuigen)');
 }
 // 6. per speler: een gast met een ster krijgt de tweede, de host niet
 {
@@ -64,6 +82,7 @@ for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoo
   w.coopWantedMeld = () => {};
   w.coopFigures = { 2: { slot: 2, x: 200, y: 200, vx: 0, vy: 0 } };
   ok(C.plekVan(w, 2) !== null, 'de gast heeft een plek');
+  w.pedestrians.push(burger(205, 205)); // twee getuigen tegelijk
   ok(C.tweedeGetuigeSter(w, 2, 'shot') === true && w.coopWanted[2] === 2 && w.wanted === 0, 'de gast krijgt twee, de host blijft op nul', JSON.stringify(w.coopWanted));
   ok(C.tweedeGetuigeSter(w, 2, 'shot') === false && w.coopWanted[2] === 2, 'niet meer dan twee');
   // de pauze van de gast is niet die van de host

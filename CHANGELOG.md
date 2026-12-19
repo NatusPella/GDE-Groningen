@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Politie (#1498, #1680): een schot dat één getuige ziet geeft maximaal 1 ster (besluit 19-12). Een tweede ster komt er pas bij herhaling (nog een schot na 20 s en binnen 90 s) of als twee getuigen het tegelijk zien; nooit meer dan twee, nooit bij diefstal of schade. Per speler (groep, wegvallen: de waarneming hoort bij de dader en verdwijnt met zijn ster); alleen pure tests.
 - Reputatie (#1679): wie op het voetpad rijdt, verliest een heel klein beetje naam (een keer per stuk voetpad, hooguit drie keer per speldag), ook als er geen agent kijkt; per speler en lokaal (nog niet in beeld bekeken).
 - Zoekniveau (#1675): op de statuskaart van de sterren staat nu een klein icoon voor het waarom van je laatste ster (voetganger, getuige, schade, schot, verkeer, inbraak, politie, dronken); per speler en lokaal, de zin voor de schermlezer blijft hetzelfde (nog niet in beeld bekeken).
 - Vracht (#1687): in een konvooi toont de voortgangsregel van de rit hoe lang het nog duurt op het tempo van de traagste rijder (lokaal uit de gedeelde posities, elke speler rekent het zelf; nog niet in beeld bekeken).
