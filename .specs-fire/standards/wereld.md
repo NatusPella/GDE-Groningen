@@ -187,3 +187,24 @@ De herkenbare stadsgebouwen (Martinitoren, Martinikerk, Goudkantoor, Stadhuis, H
 ## Landmarks in de provincie en gebouwdetail (v077-x)
 
 De OSM-kits (`landmarkkit.js`, drie niveaus, budgetten 16.000 / 4.000 / 900 driehoeken) krijgen hun detail in `game/js/provincekits.js`: vier kerktypen, vier molenontwerpen, borgen met eigen ontwerp, boerderijtypen, sluiswachtershuizen, bolwerkaankleding in Bourtange, en tegelregels voor dorpshuis, gemaal, sport- of zwemhal en zeehondenopvang (een pand met een plek erin houdt zijn eigen gevel). Het gebouwdetail van woningen en winkels (`buildingdetail.js`) is een pakket per tijdperk en type in een eigen LOD-mesh binnen 80 m, met een plafond per pand en `?perfoff=gebouwdetail`. Alles is procedureel en deterministisch: geen tegelbytes, geen toestand, elke speler bouwt hetzelfde. Ontwerp, tabellen en wat in Electron gemeten moet worden: [docs/LANDMARKS-PROVINCIE.md](../../docs/LANDMARKS-PROVINCIE.md); tests `provincekits_test.mjs` en `buildingdetail_test.mjs`.
+
+## Gebouwregister (ADR 0090)
+
+Het model, de LOD, het uiterlijk en de rol van een gebouw worden op één plek beslist: `game/js/gebouwregister.js` (puur, zonder three.js). Inventaris en
+migratieplan: `docs/GEBOUWREGISTER-INVENTARIS.md`; rapport op de echte wereld: `docs/gebouwregister-rapport.html`. Status: de module bestaat en wordt getest;
+de bronnen sluiten zich aan na de hero-merge (nog niemand roept hem aan).
+
+1. **Sleutel:** het BAG-pand-id (`bag:` + 16 cijfers), anders de OSM-id (`osm:<id>`, met `c0_-1/` ervoor als de tegel bekend is), anders `gid:`, anders het positieId
+   (`pos:...`, `positieid.js`). `normaliseerSleutel(x)` en `sleutelsVan(b)` zijn pure functies; een naam is geen sleutel en telt alleen samen met een plek.
+2. **Item:** `registreer({ id, soort, sleutel | plek { x, y, r } (+ naam) | past(b), ring | voetafdruk { x, y, len, wid, angle }, builder, lod, look, tags, prio, gameplay { woning, winkel, missie, interieur, bezit } })`.
+   Een bron heeft altijd een herkenning; een naam zonder plek, een onbekende soort of een dubbele id is een fout. `kies(b)` geeft `{ winnaar, bronnen, reserve, velden, gameplay, lod, reden }`.
+3. **Voorrang (vast):** gameplay > hero > kit > top5000 > profiel. Daarbinnen `prio` (hoger wint; een oud handmatig model is `-10`), dan de sterkte van de overeenkomst (sleutel 3, naam met plek 2, plek 1, `past` 0), dan de id.
+   Een lager niveau valt weg waar een hoger een bouwer heeft; de verslagen modellen zijn `reserve` (een silhouet onder de winnaar), nooit een tweede model. Per **veld** wint de eerste bron die het veld heeft: de hero levert het model, het profiel de kleur.
+   Gameplay-rollen tellen van alle bronnen samen: een rol hoort bij het gebouw, niet bij het model.
+4. **LOD:** `kies().lod` is de soort uit `lodregistry.js`: gameplay `landmark`, hero `hero`, kit `kit`, top 5000 `building5000`, profiel `building`; een bron mag er een eigen opgeven.
+5. **Dubbel:** `dubbel()` zoekt twee bronnen met een bouwer op dezelfde sleutel of met middelpunten binnen 15 m en meer dan 50% overlap van de kleinste voetafdruk; per paar `beslist` (rang of prio verschilt)
+   of een **botsing** (alleen de id beslist). `rapport()` telt per soort en LOD-soort. Alles deterministisch en onafhankelijk van de volgorde van registreren; `maakGebouwregister()` geeft een eigen, resetbaar register.
+6. **Migratie:** modelcode blijft waar ze is; alleen de keuze verhuist naar `kies()`. Eerst schaduwmodus, dan gameplay (`thuis3d.js`), de hero-registers, `landmarks3d.js`, de kits, de markt, de top 5000, profiel en kleur, de LOD en de lezers van `b.landmark` (inventaris sectie G).
+   Geen nieuwe `if` in `buildBuildingMeshRaw`, `builderOf` of `ownBuildingModel`, geen nieuwe `...EntryFor` met een eigen straal.
+7. **Test en rapport:** `scripts/gebouwregister_test.mjs` (regels, voorrang, `dubbel()`, sleutels, determinisme, resetbaar), `scripts/hero_dubbel_test.mjs` (de bekende modelplaatsen als bronnen; het aantal botsingen staat in `scripts/gebouwregister_budget.json` en mag alleen dalen) en
+   `scripts/world/gebouwregister_rapport.mjs` (leest de wereld alleen-lezen en schrijft `docs/gebouwregister-rapport.html`).

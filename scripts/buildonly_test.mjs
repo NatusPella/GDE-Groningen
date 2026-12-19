@@ -14,6 +14,7 @@ const KEEP = {
   'interiorminimum.js': 'interieurs v077 (#1694, #1554): wat er in elke soort zaak minstens moet staan, als pure data en controle; alleen de test legt hem over alle hallen (scripts/interior_minimum_test.mjs)',
   'lijnbussen.js': 'loopbanen v077 (#1375): de vaste lijndienst op de echte bussen als pure logica; de aansluiting op het verkeer en de busbijbaan volgt (scripts/lijnbussen_test.mjs)',
   'thuiskeuze.js': 'loopbanen v077 (#1372, #1373): de hoeve en het museum als thuis kiezen, pure laag tussen homegrowth.js en homebase.js; het scherm volgt (scripts/thuiskeuze_test.mjs)',
+  'gebouwregister.js': 'wereld v077 (ADR 0090): het ene gebouwregister (sleutel, voorrang gameplay > hero > kit > top5000 > profiel, dubbel()) als pure logica; de bronnen sluiten zich aan na de hero-merge (scripts/gebouwregister_test.mjs, scripts/hero_dubbel_test.mjs)',
   'positieid.js': 'wereld v077 (#1184): stabiel id uit de positie met migratie van oude ids als pure logica; de aansluiting op de plaatsing en de save volgt (scripts/positieid_test.mjs)',
   'animmachine.js': 'animatietabel als toestandsmachine (#1605): de toetsmodule voor animstate.js (scripts/animmachine_test.mjs); het spel zelf draait animstate.js direct',
   'homeplans.js': 'verhaal pakket D (#1372): het plan van de hoeve en het museum als pure gegevens en geometrie naast flatbuilding.js; de aansluiting op home3d.js vraagt een beeldronde (scripts/homeplans_test.mjs)',
