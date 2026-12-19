@@ -2,11 +2,12 @@
 // dit script beoordeelt de uitvoermap daarvan tegen scripts/videoqa/scenario-30min.json: lang genoeg, elk deel geanalyseerd,
 // geen hard probleem (zwart beeld, NaN-regels, console-fouten, instortend tekenwerk). Alles anders (pop-in, haperingen,
 // tekst-overlap, stilstand) blijft een kandidaat voor het oog en staat in het rapport, niet in de poort.
-//   node scripts/videoqa/gate_bewijs.mjs --map=<uitvoer van run.mjs> [--json=<bestand>]   (exit 0 goed, 1 afgekeurd, 2 geen run)
+//   node scripts/videoqa/gate_bewijs.mjs --map=<uitvoer van run.mjs> [--json=<bestand>] [--schrijf=release/videoqa-bewijs.json --commit=<sha>]   (exit 0 goed, 1 afgekeurd, 2 geen run)
 // Pure kern (beoordeelRun) getest door scripts/videoqa_gate_test.mjs. Een afgekeurde of ontbrekende run is nooit stil groen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { maakBewijs } from '../release/videoqabewijs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +53,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const { samenvatting, delen } = leesRun(path.resolve(map));
   const r = beoordeelRun(samenvatting, delen, leesScenario());
   if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(r, null, 1));
+  // --schrijf=<bestand> --commit=<sha>: het bewijs per commit voor release_gate.mjs --verify (scripts/release/videoqabewijs.mjs); alleen met een echte run
+  if (arg('schrijf') && samenvatting) fs.writeFileSync(arg('schrijf'), JSON.stringify(maakBewijs(r, { commit: arg('commit'), rapport: path.resolve(map) }), null, 1));
   console.log(`${r.ok ? 'OK' : 'AFGEKEURD'}: ${r.cijfers.minuten ?? 0} min, ${r.cijfers.delen ?? 0} deel/delen, ${r.cijfers.kandidatenVoorHetOog ?? 0} kandidaten voor het oog${r.redenen.length ? '\n  ' + r.redenen.join('\n  ') : ''}`);
   process.exit(!samenvatting ? 2 : r.ok ? 0 : 1);
 }
