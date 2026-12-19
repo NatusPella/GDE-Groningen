@@ -6,8 +6,8 @@
 import { project } from './busroutes.js';
 import { volgendeRit } from './scheduledline.js';
 
-export const BUS_OP_LIJN_M = 18;        // m: zo dicht bij de lijn hoort een bus bij de lijn
-export const MIN_SNELHEID = 3;          // m/s: een stilstaande bus schat zijn aankomst op deze snelheid in (hij trekt zo weer op)
+const BUS_OP_LIJN_M = 18;        // m: zo dicht bij de lijn hoort een bus bij de lijn
+const MIN_SNELHEID = 3;          // m/s: een stilstaande bus schat zijn aankomst op deze snelheid in (hij trekt zo weer op)
 
 // De plek van een bus langs de lijn (boogafstand s in m) of null als hij niet op de lijn rijdt.
 export function busOpLijn(line, bus) {
