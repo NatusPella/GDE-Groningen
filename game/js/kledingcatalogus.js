@@ -229,7 +229,7 @@ export const CAT_LOOKS = [
   // bejaarden
   { id: 'oud_heer_vest', label: 'Bejaarde heer: vest en platte pet', desc: 'Vest, overhemd en nette broek, met een stok', pieces: ['overhemd.lichtblauw', 'vest_gebreid.marine', 'lichte_broek.zand', 'comfortschoenen.wit', 'platte_pet_zomer.grijs', 'wandelstok.donkerbruin'] },
   { id: 'oud_dame_blouse', label: 'Bejaarde dame: bloemenblouse', desc: 'Bloemenblouse met lichte broek, op witte instappers', pieces: ['blouse_bloem.roze', 'lichte_broek.creme', 'witte_instappers.wit', 'sjaaltje.creme', 'tote.creme'] },
-  { id: 'oud_pullover', label: 'Bejaarde: pullover over overhemd', desc: 'V-hals over een lichtblauw overhemd', pieces: ['overhemd.wit', 'pullover_v.grijs', 'pantalon.grijs', 'nette_schoenen.schoenzwart', 'baret.marine'] },
+  { id: 'oud_pullover', label: 'Bejaarde: pullover over overhemd', desc: 'V-hals over een lichtblauw overhemd', pieces: ['pullover_v.grijs', 'pantalon.grijs', 'nette_schoenen.schoenzwart', 'baret.marine'] },
   { id: 'oud_rollator', label: 'Bejaarde dame: rollator', desc: 'Marinevest met lichte rok, achter een rollator', pieces: ['blouse_dier.creme', 'vest_marine.marine', 'rokje_plooi_lang.creme', 'comfortschoenen.wit', 'rollator.grijs'] },
   { id: 'oud_ritsjas', label: 'Bejaarde heer: lichte ritsjas', desc: 'Dun, met platte pet en een stok', pieces: ['polo.lichtblauw', 'lichte_ritsjas.zand', 'lichte_broek.creme', 'nette_schoenen.donkerbruin', 'platpet.kaki', 'wandelstok.donkerbruin'] },
   // sport
