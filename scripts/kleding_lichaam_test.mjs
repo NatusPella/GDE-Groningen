@@ -59,6 +59,36 @@ for (let r = 0; r < 200; r++) {
   if (!(A.length === B.length && g1.index.count === g2.index.count)) afwijkend.push(JSON.stringify(worn));
   reeksen++;
 }
+
+// ---- het basismodel is gesloten in rust en in de loopanimatie, op elk niveau, man en vrouw (bug eigenaar: poppetjesmaker 'Alles uit' toonde geen buik, bovenbenen of knieen). Oorzaak: kledingverberg
+// (hide) hield de dekking van standaardkleding vast terwijl het kledingvolume was weggelaten: modularpeople.js wearFor rekent de dekking nu uit de stukken van de look zelf.
+const THREE = await import('three');
+const ML = await import('../game/js/modularlooks.js');
+const bouwKaal = (variant, stukken) => {   // zoals de poppetjesmaker bij exact: lookFromAppearance, daarna alleen de gekozen stukken
+  const ol = C.outfitToLook(stukken, {}), a = { ...ol, skin: 0xd9a47a, seed: 5, variant, look: { ...ol.look } };
+  const lk = ML.lookFromAppearance(a, M.modularPartIds()), vol = a.look.volume || [];
+  lk.wear = (lk.wear || []).filter((w) => w !== 'kledingvolume');
+  if (vol.length) { lk.wear.push('kledingvolume'); lk.wearParams.kledingvolume = { pieces: vol.map((e) => [e[0], e[1], e[2]]), level: 1 }; } else delete lk.wearParams.kledingvolume;
+  lk.scale = 1;
+  return M.buildModularPerson(lk.seed, { look: lk });
+};
+const gaten = (g, lod, u) => {
+  M.setModularLod(g, lod); M.poseModularClip(g, 'Walk', u); g.updateMatrixWorld(true);
+  const body = g.userData.body, gg = body.geometry, nn = gg.attributes.position.count, V = new THREE.Vector3(), P = [];
+  for (let i = 0; i < nn; i++) { V.fromBufferAttribute(gg.attributes.position, i); body.applyBoneTransform(i, V); V.applyMatrix4(body.matrixWorld); P.push(V.clone()); }
+  const sk = body.skeleton, by = (nm) => new THREE.Vector3().setFromMatrixPosition(sk.bones.find((x) => x.name === nm).matrixWorld);
+  const I = gg.index.array, tri = new THREE.Triangle(), ray = new THREE.Ray(), hit = new THREE.Vector3(), slecht = [];
+  const rays = (s, ax) => { const uu = new THREE.Vector3(0, 0, 1).cross(ax).normalize(), vv = ax.clone().cross(uu).normalize(); let c = 0; for (let k = 0; k < 8; k++) { const d = uu.clone().multiplyScalar(Math.cos(k * Math.PI / 4)).add(vv.clone().multiplyScalar(Math.sin(k * Math.PI / 4))); ray.set(s, d); let hitOk = false; for (let t = 0; t < I.length && !hitOk; t += 3) { tri.set(P[I[t]], P[I[t + 1]], P[I[t + 2]]); if (ray.intersectTriangle(tri.a, tri.b, tri.c, false, hit) && hit.distanceTo(s) < 0.2) hitOk = true; } if (hitOk) c++; } return c; };
+  const seg = (a, b, nm, min) => { const A = by(a), B = by(b); for (let t = 0.15; t <= 0.86; t += 0.2) { const d = rays(A.clone().lerp(B, t), B.clone().sub(A).normalize()); if (d < min) slecht.push(nm + '@' + t.toFixed(2) + ':' + d + '/8'); } };
+  const min = lod === 0 ? 7 : lod === 1 ? 2 : 1;   // grof niveau (vanaf 12 m): de doorsneden zijn driehoekig en de enkel dun; twee van de acht richtingen betekent dat er een schil is, geen zwevend deel
+  for (const sd of ['L', 'R']) { seg('UpperLeg' + sd, 'LowerLeg' + sd, 'bovenbeen' + sd, min); seg('LowerLeg' + sd, 'Foot' + sd, 'onderbeen' + sd, min); }
+  seg('Hips', 'Chest', 'buik', min);
+  return slecht;
+};
+for (const variant of ['male', 'female']) for (const [naam, stukken] of [['alles uit', {}], ['alleen een shirt', { top: 'tshirt.wit' }]]) {
+  const g = bouwKaal(variant, stukken);
+  for (const lod of [0, 1, 2]) for (const u of [0.05, 0.3, 0.6]) { const s = gaten(g, lod, u); ok(s.length === 0, `${variant} ${naam} L${lod} loop ${u}: gaten ${s.join(' ')}`); }
+}
 // bekend: bij een paar combinaties (o.a. met een helm) verschilt het aantal punten na het leegmaken van de caches van de warme bouw: een niet opgespoorde cache-afhankelijkheid (sectie 9); de grens is 10%
 console.log(`aan-/uitkleedreeksen met een ander aantal punten na koud bouwen: ${afwijkend.length} van ${reeksen}`);
 ok(afwijkend.length <= reeksen * 0.1, `te veel afwijkende reeksen: ${afwijkend.slice(0, 3)}`);

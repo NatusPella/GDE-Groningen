@@ -139,6 +139,10 @@ export const WOLF_STATES_NET = ['zwerf', 'loer', 'aanval', 'vlucht'];
 function dierAux(a) { if (a.kind === 'zeehond') return Math.max(0, SEAL_STATES.indexOf(a.state)); if (a.kind === 'wolf') return Math.max(0, WOLF_STATES_NET.indexOf(a.state)); return a.kind === 'dog' ? u8((Number.isFinite(a.color) ? a.color : 0) * 255) : VOGEL_HOOGTE.has(a.kind) ? u8((Number(a.z) || 0) * 10) : 0; }
 
 // ----------------------------------------------------------- de host: verzamelen en coderen
+// NPC-kleding is deterministisch uit gedeelde invoer (docs/COOP-GAST.md): de gast bouwt dezelfde outfit uit zaad, rol, leeftijd en de kleding-context van de gastheer (buurt en weerklasse-vlaggen).
+// wctxCode(ctx) -> "buurt|h|r" (h = warm, r = regen), wctxLees(tekst) -> ctx; beide optioneel en achterwaarts compatibel (een oudere client negeert de velden).
+export const wctxCode = (c) => (c && typeof c === 'object' ? `${String(c.area || 'standaard').replace(/[^a-z0-9_-]/gi, '').slice(0, 24)}|${c.hot ? 'h' : ''}|${c.rain ? 'r' : ''}` : null);
+export const wctxLees = (t) => { if (typeof t !== 'string') return null; const [area, h, r] = t.split('|'); return { area: area || 'standaard', hot: h === 'h', rain: r === 'r' }; };
 export const nieuwGeheugen = () => ({ looks: new Map(), kapotHash: '', kapotAt: -99, n: 0 });
 
 const dichtbij = (bij, x, y) => { let d = Infinity; for (const b of bij) d = Math.min(d, Math.hypot(x - b.x, y - b.y)); return d; };
@@ -166,7 +170,7 @@ export function verzamelExtra(world, bij, geheugen, deps = {}) {
   nodig.sort((a, b) => a.t - b.t);
   for (const { id, p } of nodig.slice(0, LOOK_PER_BERICHT)) {
     geheugen.looks.set(id, now);
-    uit.uiterlijk.push({ id, kleding: p.clothing, huid: p.skin, zaad: Number.isFinite(p._lookSeed) ? p._lookSeed : 0, agent: !!p.isCop, tas: !!p.hasBag, lf: leeftijdCodeVan(p), look: p.look || null, draagt: typeof p.carry === 'string' ? p.carry : null });
+    uit.uiterlijk.push({ id, kleding: p.clothing, huid: p.skin, zaad: Number.isFinite(p._lookSeed) ? p._lookSeed : 0, agent: !!p.isCop, tas: !!p.hasBag, lf: leeftijdCodeVan(p), look: p.look || null, draagt: typeof p.carry === 'string' ? p.carry : null, rol: typeof p._role === 'string' ? p._role : null, wctx: wctxCode(p._outfitCtx) });
   }
   if (geheugen.looks.size > 200) { for (const [id, t] of geheugen.looks) if (now - t > 30) geheugen.looks.delete(id); }
 
@@ -303,7 +307,7 @@ export function codeerExtra(data, oorsprong) {
     const posAt = w.o; w.u8(0); mask |= B_UITERLIJK; let n = 0;
     for (const u of data.uiterlijk) {
       let json = null;
-      if (u.look || u.draagt) { try { json = enc.encode(JSON.stringify({ l: u.look || undefined, c: u.draagt || undefined })); } catch (e) { json = null; } if (json && json.length > 120) json = null; }
+      if (u.look || u.draagt || u.rol) { try { json = enc.encode(JSON.stringify({ l: u.look || undefined, c: u.draagt || undefined, r: u.rol || undefined, x: u.wctx || undefined })); } catch (e) { json = null; } if (json && json.length > 120) json = null; }
       const need = 2 + 3 + 3 + 8 + 1 + (json ? 1 + json.length : 0);
       if (w.rest() < need + 1) break;
       const [cr, cg, cb] = hexNaarRgb(u.kleding, 0xcaa46a), [hr, hg, hb] = hexNaarRgb(u.huid, 0xe0b48a);
@@ -370,7 +374,7 @@ export function leesExtra(buf) {
         u.tas = !!(fl & 2); u.agent = !!(fl & 4); u.lf = (fl >> 3) & 7; if (u.lf > 6) u.lf = 0;
         if (fl & 1) {
           const len = v.getUint8(o++); if (o + len > buf.length) return null;
-          try { const j = JSON.parse(dec.decode(buf.subarray(o, o + len))); if (j && typeof j === 'object') { if (j.l && typeof j.l === 'object') u.look = j.l; if (typeof j.c === 'string') u.draagt = j.c.slice(0, 20); } } catch (e) { /* zonder look */ }
+          try { const j = JSON.parse(dec.decode(buf.subarray(o, o + len))); if (j && typeof j === 'object') { if (j.l && typeof j.l === 'object') u.look = j.l; if (typeof j.c === 'string') u.draagt = j.c.slice(0, 20); if (typeof j.r === 'string' && /^[a-z]{2,20}$/.test(j.r)) u.rol = j.r; if (typeof j.x === 'string' && j.x.length <= 40) u.wctx = j.x; } } catch (e) { /* zonder look */ }
           o += len;
         }
         if (!Number.isFinite(u.zaad)) u.zaad = 0;

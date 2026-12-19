@@ -3,6 +3,8 @@
 // De gegevens komen uit world.coopExtra (coopextra.js, gevuld door coopnet.js); de plekken van voetgangers uit de snapshot
 // (world.coopHost.voetgangers). De host blijft leidend: de gast leest alleen. Alleen three.js en bestaande bouwers.
 import { leeftijdVanCode } from './leeftijd.js';
+import { npcLookVoorLeeftijd } from './leeftijdkleding.js';
+import { wctxLees } from './coopextra.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { getScene, disposeObject } from './scene3d.js';
 import { buildPersonMesh, animatePersonWalk, waveOverlay, juichOverlay, setHeldWeapon, applyAttackPose, applyHitReaction } from './models3d_people.js';
@@ -47,6 +49,9 @@ const NIET_LANGER_WACHTEN = 1.0; // s: zolang wachten we op het uiterlijk voor w
 
 function bouwPop(p, ui) {
   const seed = ui ? ui.zaad : p.id * 3.7 + 11;
+  // een voetganger met een rol (gewone straatmens): dezelfde outfit als bij de gastheer, uit zaad, rol, leeftijd en kleding-context (geen lokaal weer of instellingen)
+  const cat = ui && leeftijdVanCode(ui.lf) ? leeftijdVanCode(ui.lf).cat : 'volwassen';
+  if (ui && ui.rol && !ui.look) { const n = npcLookVoorLeeftijd(seed, ui.rol, { ...(wctxLees(ui.wctx) || {}), hair: true, body: true, old: cat === 'bejaard', leeftijd: cat }, {}, cat); ui = { ...ui, look: n.look }; }
   const opts = ui && ui.look ? { seed, look: ui.look } : { seed, ...(leeftijdVanCode(ui && ui.lf) ? { ageCat: leeftijdVanCode(ui.lf).cat } : {}) };   // de categorie van de gastheer (leeftijd.js)
   const m = buildPersonMesh(ui ? hex(ui.kleding) : p.agent ? 0x1c3fae : SHIRT_TERUG, ui ? hex(ui.huid) : HUID_TERUG, opts);
   m.traverse((o) => { if (o.isMesh) o.castShadow = true; });

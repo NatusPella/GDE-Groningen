@@ -528,7 +528,7 @@ function shoeGarment(ctx, p, level) {
     // de voet van deze kant: elk punt van het voetdeel hoort bij het dichtstbijzijnde punt dat aan een voetbot hangt (het pack deelt de botten niet netjes over de schoen)
     const nearest = (q, list) => { let d = 9; for (let k = 0; k < list.length; k += 3) d = Math.min(d, Math.hypot(q[0] - list[k], q[1] - list[k + 1], q[2] - list[k + 2])); return d; };
     // een schoen is laag: de hoge enkel van het pack (boven 10 cm) hoort bij de schacht van een laars, niet bij zool en neus (anders staat er een punt op de hiel)
-    const top = type === 'boot' ? 9 : 0.105;
+    const top = type === 'boot' ? 0.12 : 0.105;
     for (let k = 0; k < all.length; k += 3) { const q = [all[k], all[k + 1], all[k + 2]]; if (q[1] <= top && nearest(q, mine) <= nearest(q, other)) fpts.push(...q); }
     if (fpts.length < 30) continue;
     // de lengteas in het grondvlak: het zwaartepunt naar de verste punt (teen), horizontaal
