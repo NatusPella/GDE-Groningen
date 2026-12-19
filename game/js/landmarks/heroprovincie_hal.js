@@ -177,7 +177,7 @@ export const farDatacenter = farPowerhall;
 // ---- generic factory hall: a tall hall, a lean-to, pipe bridges, small stacks, loading doors ---------------------------------------------
 export function* buildHall(B, P) {
   const poly = P.poly, H = P.h, bd = bounds(poly), LK = P.look || {};
-  const roof = yield* hallShell(B, poly, { frameBay: 12, h: H - 0.25 - gear(H), clad: LK.clad ?? IC.cladSand, rib: LK.rib ?? IC.cladWhite, ribBudget: 17000, bands: [[H * 0.55, 1.4]], doors: 3, parapet: 1.0, cap: IC.steelLight });
+  const roof = yield* hallShell(B, poly, { frameBay: 12, h: H - 0.25 - gear(H), clad: LK.clad ?? 0xb9bdbb, rib: LK.rib ?? IC.cladWhite, ribBudget: 17000, bands: [[H * 0.55, 1.4]], doors: 3, parapet: 1.0, cap: IC.steelLight });
   yield* steelFrame(B, poly, 0, H - 0.25 - gear(H), { bay: 12, lift: Math.max(7, H / 4), depth: 0.4, seed: 5, diag: 2 });
   yield* roofFurniture(B, poly, roof.top, { units: 22, skylights: 6, seed: 9, spacing: 9, maxH: roofMax(H) });
   // pipe bridge along the outside of the longest wall and two small stacks on the roof

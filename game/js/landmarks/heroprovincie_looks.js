@@ -11,7 +11,7 @@ export const LOOKS = {
   // gemaal Rozema: een hoge, oranjerode baksteendoos met een laag dak met stalen rand en een rij ramen hoog onder de dakrand
   'gemaal-gemaal-rozema': { brick: 0xb4472f, pitch: 0.16, roofColor: 0xa83a28 },
   // een woonhuis, havenhuis of sluiswachtershuis: rode baksteen, zadeldak met pannen en een schoorsteen
-  huis: { house: true, brick: 0xa5523a, pitch: 0.42, roofColor: 0x8f3f2c },
+  huis: { house: true, brick: 0x8a4636, pitch: 0.42, roofColor: 0x6e3a30 },
   // de suikersilo's van Hoogkerk: lichtgrijs beton met een donkerder voet
   silo: { body: 0xcdcbc3, base: 0x9a968a },
   // de havenloodsen van Lauwersoog: lichtblauw-groene geprofileerde beplating, witte sectionaalpoort met een glasband, witte dakrand (beeld van 2021)

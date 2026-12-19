@@ -261,24 +261,15 @@ Wat Mapillary hier niet gaf, staat als "geschat" of "algemeen type" in de tabel:
 
 Tweede ronde (clusters, beelden binnen 150 m van de weg): het Chemie Park (leidingbruggen van staal langs de weg, bleke witgrijze bouw), Hoogkerk (idem), Noordpolderzijl (de dijk met een hek, huizen met donkerrode daken, een dunne witte mast), Termunterzijl (huizen met rode pannendaken en heggen), de havenloodsen van Lauwersoog (lichtblauwgroene geprofileerde beplating, witte sectionaalpoort met glasband, witte dakrand). Verwerkt: de beplating van de loodsen van Lauwersoog en de kleur van Hoogkerk (`hall-lauwersoog-*`, `hall-hoogkerk-*` in `heroprovincie_looks.js`). Zonder bruikbaar beeld (geen weg of pad met zicht, of beelden die niet naar het object kijken): de Eemshaven (energie, tankpark, datacenters), Delfzijl, Zoutkamp en Pieterburen; die staan als "geschat".
 
-## G. Beeldvergelijking (scripts van de tak v077-x-herovergelijk)
+## G. Beeldvergelijking (pijplijn van de tak v077-x-herovergelijk)
 
-Het script `scripts/world/gebouw_beeldvergelijk.mjs` van die tak bestaat nu. Het kent alleen de stadsheroes; voor deze ronde is het in een losse werkboom uitgebreid met een lijst van de provincieplaatsen (alleen daar, niet gecommit) en met Mapillary gedraaid op een steekproef van 19 plaatsen (de score is 0 tot 1, hoger is meer gelijk aan het straatbeeld; palet, ritme en bovenrand):
+`scripts/world/gebouw_beeldvergelijk_provincie.mjs` importeert alleen de bibliotheken van `scripts/world/gebouw_beeldvergelijk.mjs` (die tak) en leest de plaatsen uit `heroprovincie_registry.js`; het raakt geen bestand van de basis aan, dus de merge-agent kan het overnemen zonder conflict (het draait pas na de merge van die tak; voor deze ronde is het in een losse werkboom van die tak gedraaid). Uitvoer: `data/cache/gebouwvergelijk/score_provincie.json` (buiten git) en de samenvatting [gebouw-beeldvergelijk-provincie.json](gebouw-beeldvergelijk-provincie.json).
 
-| Plaats | Resultaat |
-| --- | --- |
-| Visafslag Lauwersoog | ok, 0,57 (3 beelden) |
-| Waddencentrum Lauwersoog | ok, 0,56 (1 beeld) |
-| Havenloods Lauwersoog 1 | ok, 0,68 (2 beelden) |
-| Havenloods Zoutkamp 1 | ok, 0,53 (3 beelden) |
-| Hangar Oostwold 1 | ok, 0,57 (3 beelden) |
-| Watertoren Oost | ok, 0,51, palet te anders (3 beelden) |
-| Havenhuis Termunterzijl 1 | ok, 0,46, palet te anders (1 beeld) |
-| Zijlhuis Noordpolderzijl | verdacht, 0,44, palet en ritme te anders (3 beelden) |
-| Fabriekshal Hoogkerk | verdacht, 0,39, ritme te anders (1 beeld) |
-| Eemshaven (ketelgebouw, gaseenheid, tank, datacenter), Chemiepark (procesgebouw, fabriekshal), Watertoren Noord, gemalen Rozema en De Waterwolf, Pieterburen | geen beeld gevonden |
+Volledige run over alle 391 plaatsen (Mapillary, hoogstens 3 beelden per plaats, ca. 10 minuten): **104 ok, 35 verdacht (score < 0,45 of een afwijkende metriek), 252 zonder beeld** (privaat terrein, geen weg of pad met zicht, of geen beeld dat naar het object kijkt: vooral de Eemshaven, Delfzijl en de meeste masten). Gemiddelde score per familie (0 tot 1): hangar 0,58, visafslag 0,57, mast 0,57 (85 met beeld), bezoekerscentrum 0,56, hal 0,52, watertoren 0,51, tank 0,49, gemaal 0,47, huis 0,42 (23 met beeld). 47 plaatsen scoren onder 0,5.
 
-Wat "verdacht" betekent voor het vervolg: het palet van de huizen (het bakstenen model is te rood of te donker naast het straatbeeld) en het ritme van de gevels (de ramen staan te regelmatig). Nog niet bijgesteld in deze ronde; de volledige run over alle 391 plaatsen (ca. 7 s per plaats met netwerk) is niet gedaan.
+Wat er is bijgesteld: de huizen kregen een donkerder baksteen en dak (`huis` in `heroprovincie_looks.js`, gemeten palet te rood), de hallen een bleek grijs in plaats van zand als standaard (de beelden van het Chemie Park en Hoogkerk), de loodsen van Lauwersoog hun blauwgroene beplating. Daarna: huis 0,40 naar 0,42, hal 0,51 naar 0,52.
+
+Wat niet is hersteld, en waarom: de lage scores van de huizen en de masten komen vooral door het beeld, niet door het model. De beelden tonen meestal een weg met bomen en een stukje van het pand (het silhouet "te anders" is dan een verdekt of afgesneden pand); de metriek meet een grof palet en ritme. In een zij-aan-zij-beeld (Havenhuis Termunterzijl 3) zijn kleur en vorm van het model plausibel naast het echte dorpsbeeld. De dunne roostermasten scoren per definitie laag op een metriek voor gevels. De verdachte plekken uit de eerste steekproef: Zijlhuis Noordpolderzijl (0,44) en Fabriekshal Hoogkerk (0,39) blijven onder 0,5 (de beelden tonen een stuk pand achter bomen en een leidingbrug). Een betere herstelstap vraagt een beoordeling in Electron naast de foto.
 
 ## H. Geheugen (budget ADR 0077: alle heroes samen binnen 40 MB resident)
 
