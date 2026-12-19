@@ -1,10 +1,10 @@
 // Duikvondsten (#1578, #1637): onder water een bodemvondst of een opgeduikt wrak oppakken door erover heen te zwemmen.
-// Dunne laag boven duikplekken.js (de regels): laadt het plekkenbestand lui, kijkt elk beeld naar de eigen duiker en schrijft de vondst
+// Dunne laag boven divespots.js (de regels): laadt het plekkenbestand lui, kijkt elk beeld naar de eigen duiker en schrijft de vondst
 // in de eigen prestatieset. Samen spelen: lokaal per speler (eigen album, #429), niets over het net; een gast duikt op zijn eigen scherm.
 import { hoofdspeler } from './players.js';
 import { recordUnique, hasUnique, recordStat } from './achievements.js';
 import { pushAudioEvent } from './pedgeom.js';
-import { parseDuikplekken, duikplekNabij, zoekLijst, kanZoeken, vondstRegel, maxVondsten, plekNaam, VONDST_SET, ZIE_R, WRAK_ZIE_R } from './duikplekken.js';
+import { parseDuikplekken, duikplekNabij, zoekLijst, kanZoeken, vondstRegel, maxVondsten, plekNaam, VONDST_SET, ZIE_R, WRAK_ZIE_R } from './divespots.js';
 import { uniqueCount } from './achievements.js';
 
 let geladen = false;

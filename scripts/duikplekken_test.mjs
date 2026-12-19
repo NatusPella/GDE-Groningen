@@ -1,6 +1,6 @@
 // Duikplekken (#1578, #1637): het gemeten bestand en de vaste vondsten per plek.   node scripts/duikplekken_test.mjs
 import fs from 'node:fs';
-import { parseDuikplekken, duikplekNabij, bodemvondsten, wrakVanPlek, zoekLijst, kanZoeken, vondstRegel, maxVondsten, VONDSTEN, VONDSTEN_PER_PLEK, PLEK_R, plekNaam } from '../game/js/duikplekken.js';
+import { parseDuikplekken, duikplekNabij, bodemvondsten, wrakVanPlek, zoekLijst, kanZoeken, vondstRegel, maxVondsten, VONDSTEN, VONDSTEN_PER_PLEK, PLEK_R, plekNaam } from '../game/js/divespots.js';
 import { canDive, maxDiveDepth } from '../game/js/dive.js';
 import { besteRuimte, kiesPlekken, MIN_AFSTAND } from './world/duikplekken.mjs';
 let n = 0, bad = 0;

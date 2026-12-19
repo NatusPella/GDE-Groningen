@@ -3695,7 +3695,7 @@
    "reden": "v077-a #1221: de wal wordt uit dezelfde kaartdata afgeleid (geen toestand): elke speler bouwt dezelfde wal."
   },
   {
-   "glob": "duikplekken",
+   "glob": "divespots",
    "reden": "Pure regels en gemeten data (game/duikplekken.json) voor bodemvondsten en wrakken op de duikplekken: alles volgt uit het id van de plek, dus elke speler vindt dezelfde dingen; wat je vindt staat in je eigen prestatieset (per speler, #429) en niets verdwijnt uit de wereld van wie het spel opende; niets gaat over het net en niets is een hostrecht."
   },
   {
