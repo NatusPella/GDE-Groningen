@@ -93,7 +93,7 @@ export function careerIntroHint(moment, char = 'tammo') {
     plek: plek || null,
     // een vak met een eigen bijbaan heeft zijn bordje op de kaart (mapview.js: dimt zolang het vak dicht is); dat is de markering in de wereld
     baan: start.baan || null,
-    tekst: `${info.naam} is iets voor ons: ${wat}. ${waar}${start.baan ? ' Het staat nu op je kaart.' : ''} Eerste klus: ${klus}. Geen haast, je kunt altijd stoppen.`,
+    tekst: `${info.naam} is iets voor ons: ${wat}. ${waar}${start.baan ? ' Het staat nu op je kaart.' : ''} Eerste bijbaan: ${klus}. Geen haast, je kunt altijd stoppen.`,
   };
 }
 

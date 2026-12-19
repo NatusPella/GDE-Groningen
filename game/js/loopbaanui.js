@@ -303,8 +303,8 @@ function startHtml(profiel, id) {
   ].filter(Boolean).join('');
   const waarom = fit && fit.why ? `<details class="lb-waarom"><summary>Waarom ${esc(FIT[fit.fit])}?</summary><p>${esc(fit.why)}</p></details>` : '';
   const baan = s.baan && doelen.has(s.baan)
-    ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-goal="job:${esc(s.baan)}">Eerste klus als doel</button>` : '';
-  return `<div class="lb-start"><p class="m-eb">Eerste klus</p>` +
+    ? `<button type="button" class="ds-z-knop ds-z-knop--secundair" data-todo-goal="job:${esc(s.baan)}">Eerste bijbaan als doel</button>` : '';
+  return `<div class="lb-start"><p class="m-eb">Eerste bijbaan</p>` +
     `<p class="lb-start-t">${esc(s.klus)}</p>` +
     `<p class="lb-start-waar">${icoon('plek', { maat: 's' })}<span>${esc(s.plek)}${s.baan ? ' · of start hier' : ''}</span></p>` +
     (chips ? `<p class="lb-start-chips ds-zeef">${chips}</p>` : '') + waarom + poort +
@@ -470,7 +470,7 @@ function bezighedenHtml(id, v, banen) {
     const klaar = v.uniek.includes(b);
     const stand = klaar ? 'Gedaan' : doelen.has(b) ? 'Nu te kiezen' : 'Nog niet gedaan';
     return `<li class="${klaar ? 'klaar' : ''}">${CHECK}<span class="lb-bz"><span>${esc(NAMEN.get(b) || b)}</span><span class="mut">${stand}</span></span>` +
-      `${b === volgende ? '<span class="lb-volg">Volgende klus</span>' : ''}` +
+      `${b === volgende ? '<span class="lb-volg">Volgende bijbaan</span>' : ''}` +
       `${doelen.has(b) ? `<button type="button" class="m-bt lb-doel" data-todo-goal="job:${esc(b)}">Zet als doel</button>` : ''}</li>`;
   });
   const link = VAK_LINK[id];
@@ -501,7 +501,7 @@ export function renderLoopbaanPanel(el, sluit = null, w = null) {
   const leeg = sam.aantal === 0;
   // De kop: titel (hooguit 30 tekens), één ondertitel (hooguit 40) en de wissel Tour of Vakken. Geen hero en geen alinea's meer (DS3, tekstdieet).
   const titel = leeg ? 'Nog geen vak gekozen' : sam.hoogste.titel; // #1264: de kop "Je loopbaan" staat al als kicker
-  const onder = leeg ? 'Kies een vak en doe een eerste klus' : eerste.klaar ? `${L.DUIZENDPOOT_TITEL} · alle ${eerste.totaal} gedaan` : `${eerste.gedaan} van ${eerste.totaal} eerste klussen`;
+  const onder = leeg ? 'Kies een vak en doe een eerste bijbaan' : eerste.klaar ? `${L.DUIZENDPOOT_TITEL} · alle ${eerste.totaal} gedaan` : `${eerste.gedaan} van ${eerste.totaal} eerste bijbanen`;
   // #1264 (hertest 24-11): zonder vak geen tweede kop onder "Loopbanen" ("Je loopbaan · Nog geen vak gekozen · Kies een vak ..."): de
   // lijst en de kaart "Begin met deze loopbaan" zeggen dat al. Alleen de wissel Tour of Vakken blijft staan.
   const kop = `<header class="lb-balk${leeg ? ' lb-balk--leeg' : ''}" aria-label="Je loopbaan">` + (leeg ? '<span class="lb-balk__t"></span>' : `<span class="lb-balk__t"><span class="m-eb">Je loopbaan</span><b>${esc(titel)}</b><span class="lb-balk__s">${esc(onder)}</span></span>`) +

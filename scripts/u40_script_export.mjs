@@ -8,7 +8,7 @@ const out = [
 ];
 for (const s of u40Scenes()) {
   out.push(`## [${s.id}] ${s.titel} – Stad, ${s.plek.to} – te voet`);
-  out.push(`(regie: overdag. ${s.kaart} staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)`);
+  out.push(`(regie: overdag. ${s.kaart} staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)`);
   for (const [w, t] of s.regels) out.push(`${w}: ${t} [NIEUW]`);
   out.push('');
 }

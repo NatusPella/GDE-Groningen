@@ -38,5 +38,5 @@ export function shiftClock(left) {
 // The HUD tail: "dienst nog 3:20", or "laatste klus" once the time is up.
 export function shiftTail(st) {
   if (!st || st.left == null) return '';
-  return st.over ? 'laatste klus' : `dienst nog ${shiftClock(st.left)}`;
+  return st.over ? 'laatste bijbaan' : `dienst nog ${shiftClock(st.left)}`;
 }

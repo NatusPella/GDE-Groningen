@@ -34,7 +34,7 @@ t('de HUD-tekst', () => {
   assert.equal(shiftClock(200), '3:20');
   assert.equal(shiftClock(0.2), '0:01');
   assert.equal(shiftTail(shiftState(100, 300)), 'dienst nog 3:20');
-  assert.equal(shiftTail(shiftState(310, 300)), 'laatste klus');
+  assert.equal(shiftTail(shiftState(310, 300)), 'laatste bijbaan');
   assert.equal(shiftTail(shiftState(1, null)), '');
 });
 

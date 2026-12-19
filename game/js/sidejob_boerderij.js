@@ -191,7 +191,7 @@ export default {
     'Boerderij De Zonnehoek is van jou: één akker bij Hoogkerk, een trekker en machines die je huurt of koopt.',
     'Ploegen, zaaien, het gewas laten groeien (dat gaat vanzelf met de speltijd), oogsten en afleveren. Rij recht door de rij, niet te hard en niet te langzaam. De machine werkt vanzelf: je hoeft geen knop te drukken. Stoppen kan altijd via {ESC}.',
   ],
-  sikkom: (c) => `Boerderij De Zonnehoek: ${c.streak} klussen op eigen land`,
+  sikkom: (c) => `Boerderij De Zonnehoek: ${c.streak} bijbanen op eigen land`,
 
   anchor(map) {
     return ankerMetWeg(map, fabriek(), true, [250, 400]);

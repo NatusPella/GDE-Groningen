@@ -19,7 +19,7 @@ const H9 = { mootAfter: 'M17' };
 // after h5-oogstfeest
 export const U40_H5 = [
   A('h5y-wieden', 'romp', 'Onkruid tot de hekken', job('boerderij', 3), { ...H5,
-    lead: ['A', 'Tante Aaltje zegt dat het onkruid op Zeldenrust hoger staat dan de hekken. Boerderij De Zonnehoek heeft drie klussen op eigen land. Ik ken dit werk, jij leert het.'] }),
+    lead: ['A', 'Tante Aaltje zegt dat het onkruid op Zeldenrust hoger staat dan de hekken. Boerderij De Zonnehoek heeft drie bijbanen op eigen land. Ik ken dit werk, jij leert het.'] }),
   A('h5y-hooi', 'romp', 'Hooi voor Foppe', { ...job('balenrit', 3), draai: { job: 'balenrit', klant: 'Foppe', praatjes: ['Foppe telt de balen hardop, en verkeerd.', 'Foppe: stapel ze scheef, dan vallen ze minder.', 'Foppe knikt naar het hooi alsof het een collega is.'] } }, { ...H5,
     lead: ['T', 'Foppe zegt dat het hooi vandaag droog is, en hij heeft het weer nog nooit fout gehad. Loonbedrijf Hooiland zoekt een baalrijder: drie ritten.'] }),
   A('h5y-bieten', 'romp', 'De bieten van Mintje', { ...job('bietenoogst', 3), draai: { job: 'bietenoogst', klant: 'Mintje', praatjes: ['Mintje: gooi ze niet, leg ze neer.', 'Mintje wijst op een biet die er een beetje scheef uitziet.', 'Mintje: dit is de laatste rij, en ik ben al trots.'] } }, { ...H5,
@@ -27,7 +27,7 @@ export const U40_H5 = [
   A('h5y-kraam', 'romp', 'Een kraam op de boerenmarkt', job('marktkraam', 3), { ...H5,
     lead: ['T', 'Ypie heeft een kraam op de boerenmarkt vol groenten van Zeldenrust, en een buurman die al melkt kan niet ook verkopen. Drie rondes achter de kraam.'] }),
   A('h5y-erf', 'romp', 'Een middag het erf runnen', job('boerderij', 4), { ...H5,
-    lead: ['A', 'Tante Aaltje en Ypie willen een middag thee drinken en vragen of wij het erf overnemen. Vier klussen, en ze kijken vanaf de stoelen.'] }),
+    lead: ['A', 'Tante Aaltje en Ypie willen een middag thee drinken en vragen of wij het erf overnemen. Vier bijbanen, en ze kijken vanaf de stoelen.'] }),
 ];
 
 // after h9-vogelhut

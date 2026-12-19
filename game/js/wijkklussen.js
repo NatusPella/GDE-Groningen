@@ -37,6 +37,6 @@ export function klussenPerWijk(klussen, punten, pos, opts = {}) {
 export function wijkRegel(r) {
   if (!r) return '';
   const n = r.totaal;
-  if (!n) return r.hier ? `${r.wijk}: hier hangt nu niets op het bord.` : `${r.wijk}: geen klussen.`;
+  if (!n) return r.hier ? `${r.wijk}: hier hangt nu niets op het bord.` : `${r.wijk}: geen bijbanen.`;
   return `${r.wijk}${r.hier ? ' (hier)' : ''}: ${n} ${n === 1 ? 'klus' : 'klussen'}.`;
 }

@@ -331,7 +331,7 @@ export const STEPS = [
     scenes: ['M01.1', 'M01.2', 'M01.3', 'M01.4', 'M01.5', 'M01.6', 'M01.7'],
     lead: ['A', 'Honderdvijftig euro verdienen: Berend wacht bij het Martinikerkhof met zijn bakkie. Nul krassen, hè.'] }),
   ...DB.h1Bakkie, // de tweede ronde van het bakkie: Berend en twee verhuisrondes
-  A('N1', 'kop', 'Een klus voor Sjabbe', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'N1' }, { built: true, mootAfter: 'N4', scenes: ['N1'], lead: ['A', 'Sjabbe heeft een klus: een kopieermachine de trap op. Dertig euro, en ik vraag niks. De Herestraat, deze middag.'] }),
+  A('N1', 'kop', 'Een bijbaan voor Sjabbe', { type: 'reis', to: 'de Herestraat', at: [53.21584, 6.56827], r: 250, scene: 'N1' }, { built: true, mootAfter: 'N4', scenes: ['N1'], lead: ['A', 'Sjabbe heeft een bijbaan: een kopieermachine de trap op. Dertig euro, en ik vraag niks. De Herestraat, deze middag.'] }),
   ...DB.h1Kopieer, // Sjabbes drie bezorgrondes
   A('N3', 'kop', 'Soep bij Beppe', { type: 'reis', to: "Beppe's huis", at: [53.24027, 6.49470], r: 350, scene: 'N3' }, { built: true, mootAfter: 'N4', scenes: ['N3'], lead: ['T', 'Mijn Friese oma Beppe belde: of Tessa meekomt voor soep. Naar haar huis aan de westrand van de stad. Eerst eten, dan praten.'] }),
   // W1 (#1124): het frietmoment om half drie dat de opening mist
@@ -347,7 +347,7 @@ export const STEPS = [
   M('M02', 'kop', 'Even pinnen', 'pinautomaat', { built: true, reward: 400, loopbanen: ['klus'],
     story: { intro: ['M02.1'], outro: ['M02.3', 'M02.5'], replay: ['M02.4'] }, scenes: ['M02.1', 'M02.2', 'M02.3', 'M02.4', 'M02.5'],
     lead: ['A', 'De Herestraat, half acht. Mijn pas zit in een automaat.'] }),
-  A('N4', 'kop', 'Een eerste ronde', { type: 'reis', to: 'Station Groningen', at: [53.21126, 6.56400], r: 250, scene: 'N4' }, { built: true, scenes: ['N4'], lead: ['A', 'Wat kunnen wij eigenlijk? Een taxi, een formulier, een klus: we proberen het bij het station. Maandagochtend.'] }),
+  A('N4', 'kop', 'Een eerste ronde', { type: 'reis', to: 'Station Groningen', at: [53.21126, 6.56400], r: 250, scene: 'N4' }, { built: true, scenes: ['N4'], lead: ['A', 'Wat kunnen wij eigenlijk? Een taxi, een formulier, een bijbaan: we proberen het bij het station. Maandagochtend.'] }),
   ...DB.h2Na, // de proefrit, de duif van Veldkamp, Paddepoel verkennen en het Loket in de ochtend (de poort van M03 blijft zoals hij is)
   M('M03', 'kop', 'Het Loket', 'loket', { built: true, reward: 0, cost: 150, loopbanen: ['kantoor'],
     story: { intro: ['M03.1'], outro: ['M03.4'], replay: ['M03.5'] }, scenes: ['M03.1', 'M03.2', 'M03.3', 'M03.4', 'M03.5'],

@@ -80,8 +80,8 @@ import { districtAt } from './districtat.js';
 export { beginHierItems, beginHierCount };
 
 export const GROUPS = [
-  ['missies', 'Missies', 'het verhaal en je klussen'],
-  ['loopbanen', 'Loopbanen', 'negentien vakken, elk met een eerste klus'],
+  ['missies', 'Missies', 'het verhaal en je bijbanen'],
+  ['loopbanen', 'Loopbanen', 'negentien vakken, elk met een eerste bijbaan'],
   ['minigames', 'Minigames', 'altijd opnieuw te spelen'],
   ['diensten', 'Diensten', 'ritten met een voertuig, tijd en een doel'],
   ['kantoorklussen', 'Kantoorklussen', 'kort werk achter een balie of met een tekstpaneel'],
@@ -168,7 +168,7 @@ function missionItems(world) {
     const place = placeName(world, m.start.x, m.start.y);
     const play = step && step.player ? who(step.player) : '';
     let meta;
-    if (status === 'klaar' || (m.done && status === 'nu')) meta = `Klus · opnieuw spelen: ${euro(m.klusloon)} klusloon`;
+    if (status === 'klaar' || (m.done && status === 'nu')) meta = `Bijbaan · opnieuw spelen: ${euro(m.klusloon)} klusloon`;
     else if (status === 'nu') meta = ['Missie', play, euro(m.reward), place && `start ${place}`].filter(Boolean).join(' · ');
     else if (status === 'later') meta = 'Later in het verhaal · vooruit spelen kan, met waarschuwing';
     else meta = `${TYPE_LABEL[m.type] || 'Missie'} · ${euro(m.reward)}`;
@@ -393,19 +393,19 @@ function loopbaanItems(world, basis, acts) {
   if (info && eerste) rows.push(['Hier begin je', `${info.naam}: ${eerste.klus}`]);
   for (const v of L.VAKKEN) {
     const s = L.startVan(v.id);
-    rows.push([v.naam, L.eersteKlusGedaan(profiel, v.id) ? 'Eerste klus gedaan' : `Eerste klus: ${s ? s.klus : 'nog niet bekend'}`]);
+    rows.push([v.naam, L.eersteKlusGedaan(profiel, v.id) ? 'Eerste bijbaan gedaan' : `Eerste bijbaan: ${s ? s.klus : 'nog niet bekend'}`]);
   }
   const meta = stand.klaar ? 'Alle negentien loopbanen begonnen' : info && eerste ? `Dichtstbijzijnde: ${info.naam} · ${eerste.plek}` : 'Kies een vak onder Loopbanen';
   return [{
     key: 'lb:loopbanen', group: 'loopbanen', icon: 'landmark', title: 'Loopbanen', status: stand.klaar ? 'klaar' : '', medal: null,
-    meta, record: `${stand.gedaan} van ${stand.totaal} eerste klussen${stand.klaar ? ` · ${L.DUIZENDPOOT_TITEL}` : ''}`,
+    meta, record: `${stand.gedaan} van ${stand.totaal} eerste bijbanen${stand.klaar ? ` · ${L.DUIZENDPOOT_TITEL}` : ''}`,
     x: dichtbij ? dichtbij.x : undefined, y: dichtbij ? dichtbij.y : undefined,
-    goal: dichtbij && info ? { kind: 'place', name: `${info.naam} · ${eerste.plek}`, sub: 'Eerste klus', x: dichtbij.x, y: dichtbij.y } : null,
+    goal: dichtbij && info ? { kind: 'place', name: `${info.naam} · ${eerste.plek}`, sub: 'Eerste bijbaan', x: dichtbij.x, y: dichtbij.y } : null,
     // menu-meta 0.70: de rij wees naar "het pauzemenu" terwijl je daar al bent; nu een knop naar het scherm zelf
     goto: { tab: 'loopbaan', label: 'Naar Loopbanen' },
     detail: {
-      kicker: `Loopbanen · ${stand.gedaan} van ${stand.totaal} eerste klussen`,
-      text: `Een loopbaan telt als begonnen als je de eerste klus echt doet, niet als je hem alleen in het menu start.${stand.klaar ? ` Je bent De Duizendpoot: de titel en de eenmalige €${L.DUIZENDPOOT_EURO} heb je binnen.` : ` Bij alle ${stand.totaal} hoor je bij De Duizendpoot, met de titel en eenmalig €${L.DUIZENDPOOT_EURO}.`}`,
+      kicker: `Loopbanen · ${stand.gedaan} van ${stand.totaal} eerste bijbanen`,
+      text: `Een loopbaan telt als begonnen als je de eerste bijbaan echt doet, niet als je hem alleen in het menu start.${stand.klaar ? ` Je bent De Duizendpoot: de titel en de eenmalige €${L.DUIZENDPOOT_EURO} heb je binnen.` : ` Bij alle ${stand.totaal} hoor je bij De Duizendpoot, met de titel en eenmalig €${L.DUIZENDPOOT_EURO}.`}`,
       rows,
     },
   }];

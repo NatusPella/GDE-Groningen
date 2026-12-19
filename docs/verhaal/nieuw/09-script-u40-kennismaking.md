@@ -3,7 +3,7 @@
 > Gegenereerd door `node scripts/u40_script_export.mjs` uit `game/js/u40_kennismaking_data.js`; wijzig de gegevens daar, niet hier. Acht korte kennismakingsscènes van bekende figuren, elk vóór een speelbare bijbaanstap. Regels zijn nieuw en nog niet ingesproken (zie `docs/verhaal/TTS-NIEUW-29-11-u40-kennismaking.md`).
 
 ## [h3x-pakketten] Vier bestellingen en geen bezorger – Stad, de Herestraat – te voet
-(regie: overdag. Sjabbe, klusser staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Sjabbe, klusser staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 SJABBE: Moi. Ik heb vier bestellingen en geen bezorger. [NIEUW]
 TESSA: En jij kijkt naar ons. [NIEUW]
 SJABBE: Ik kijk naar iedereen. Jullie staan het dichtstbij. [NIEUW]
@@ -13,7 +13,7 @@ TESSA: En wat krijgen we ervoor? [NIEUW]
 SJABBE: Wat de klant geeft. Rij rustig, de bak staat niet vast. [NIEUW]
 
 ## [h3x-soep] Soep per fiets – Stad, de Noorderhaven – te voet
-(regie: overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Beppe, Tammo's oma staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 BEPPE: Tessa, de soep is klaar en mijn benen zeggen nee. [NIEUW]
 TESSA: Beppe, je fietst elke dag. [NIEUW]
 BEPPE: Vandaag niet. Er is een soepkeuken met een fiets, Zoep heet die. Ze zoeken iemand. [NIEUW]
@@ -23,7 +23,7 @@ TESSA: Hoeveel adressen zijn het? [NIEUW]
 BEPPE: Genoeg. Eet daarna een boterham. [NIEUW]
 
 ## [h3x-dobbe] Dobbe is ziek, of doet alsof – Stad, de Vismarkt – te voet
-(regie: overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Koos Zijlema, visboer staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 KOOS: Dobbe is ziek. Of hij doet alsof. [NIEUW]
 TESSA: Wie is Dobbe? [NIEUW]
 KOOS: Visboer van de overkant. Hij heeft een koelkist en geen fietser. [NIEUW]
@@ -33,7 +33,7 @@ TESSA: En jij zegt niks over de standplaatsen. [NIEUW]
 KOOS: Over vis zeg ik alles. Over de rest niks. [NIEUW]
 
 ## [h3x-krant] De wijkkrant moet de deur uit – Stad, het Noorderplantsoen – te voet
-(regie: overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Meneer Veldkamp, buurman staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 VELDKAMP: De wijkkrant moet de deur uit. Mijn knie zegt nee. [NIEUW]
 TESSA: Wij bezorgen ze wel. [NIEUW]
 VELDKAMP: Eén krant per brievenbus. Niet in de plantenbak. [NIEUW]
@@ -43,7 +43,7 @@ TESSA: Wij letten op. [NIEUW]
 VELDKAMP: Mijn duiven letten ook op. Ze zeggen niks. [NIEUW]
 
 ## [h3x-verhuizing] Studenten die moeten verhuizen – Stad, het Academiegebouw – te voet
-(regie: overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Sjoerd, Kiezelcommissie staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 SJOERD: Het is Kiezelweek. Heel Stad verhuist. [NIEUW]
 TESSA: En wij hebben een bus. [NIEUW]
 SJOERD: Jullie hebben een gewone auto. Een bus staat bij de verhuizers. [NIEUW]
@@ -53,7 +53,7 @@ TESSA: Het meeste? [NIEUW]
 SJOERD: Studenten verhuizen zelden zonder breuk. Doe je best. [NIEUW]
 
 ## [h3x-balie] De balie van het studieloket – Stad, de Oosterpoort – te voet
-(regie: overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Mevrouw Venema, conciërge staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 BOELENS: Tammo, Tessa. Het studieloket heeft een gat in de balie. [NIEUW]
 TESSA: Een gat? [NIEUW]
 BOELENS: Mijn collega is ziek. Er staat een rij. Rekenen kunnen jullie toch? [NIEUW]
@@ -63,7 +63,7 @@ TESSA: Wat krijgen we ervoor? [NIEUW]
 BOELENS: Een bedankje. Het affiche komt dan sneller aan de beurt. [NIEUW]
 
 ## [h3x-kamerkoning] De studentenflat Kamerkoning – Stad, het Ebbingekwartier – te voet
-(regie: overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Floris Veltman, borrelcommissie staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 FLORIS: In Kamerkoning is het al een week veertig graden. [NIEUW]
 TESSA: Het is augustus. [NIEUW]
 FLORIS: Binnen is het ook augustus. De verwarming blijft op zomer hangen. [NIEUW]
@@ -73,7 +73,7 @@ TESSA: Dat is een baan. [NIEUW]
 FLORIS: Dat is een baan. Dank jullie wel. [NIEUW]
 
 ## [h3x-label] De labelverkoper aan de deur – Stad, de Grote Markt – te voet
-(regie: overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone klus voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
+(regie: overdag. Mevrouw Sikkema, buurvrouw staat op de plek en stelt een gewone bijbaan voor; Tammo en Tessa luisteren, Naamkaart bij de eerste regel.)
 WIERSMA: Er stond een man aan mijn deur met een energielabel. [NIEUW]
 TESSA: Heeft u het gekocht? [NIEUW]
 WIERSMA: Ik heb hem opgemeten. Zijn praatje klopte niet met zijn bord. [NIEUW]

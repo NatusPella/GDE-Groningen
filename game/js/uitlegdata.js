@@ -62,7 +62,7 @@ export const UITLEG_DATA = Object.freeze({
       { icoon: 'telefoon', animatie: 'beweeg', tekst: 'Kies een app' },
       { toets: 'ESC', animatie: 'druk', tekst: 'Nog eens: weer weg' },
     ],
-    meer: 'In de telefoon staan berichten, de kaart en je klussen.',
+    meer: 'In de telefoon staan berichten, de kaart en je bijbanen.',
   },
   // ---- boerderij ----
   'boerderij-zaaien': {

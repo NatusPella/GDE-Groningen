@@ -50,7 +50,7 @@ export function hoofdActie(profiel, id, doelen = new Set()) {
   if (!info) return null;
   const k = vakKaart(profiel, info);
   const stap = L.volgendeStap(profiel, id);
-  if (!k.gestart) return { soort: 'start', label: ACTIE.starten, vak: id, hint: (L.startVan(id) || {}).klus ? `Eerste klus: ${L.startVan(id).klus}` : '' };
+  if (!k.gestart) return { soort: 'start', label: ACTIE.starten, vak: id, hint: (L.startVan(id) || {}).klus ? `Eerste bijbaan: ${L.startVan(id).klus}` : '' };
   if (!k.volgend) return { soort: 'klaar', label: ACTIE.klaar, vak: id, hint: stap ? stap.tekst : '' };
   const baan = stap && !stap.klaar && stap.waar && doelen.has(stap.waar) ? stap.waar : null;
   if (baan) return { soort: 'doel', label: ACTIE.doorgaan, vak: id, baan, hint: stap.tekst };

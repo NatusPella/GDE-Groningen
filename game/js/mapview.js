@@ -2008,14 +2008,14 @@ function drawDynamicMarkers(ctx, world) {
   const job = world.sideJob && world.sideJob.active ? world.sideJob : null;
   if (job) {
     for (const d of job.dots) icon(null, 'sj-dot', d.x, d.y, d.label || job.label);
-    if (job.marker) icon(null, 'sj-target', job.marker.x, job.marker.y, job.label, {}, job.goal ? job.goal.label : 'Klus');
+    if (job.marker) icon(null, 'sj-target', job.marker.x, job.marker.y, job.label, {}, job.goal ? job.goal.label : 'Bijbaan');
   }
   // map rule: a mission shows only while it runs, as the story's step or as the goal
   const showMission = !!(m && missionOnMap(world) && !job);
   if (layerOn('klussen') && !job) {
     for (const k of getMissionList()) {
       if (!k.done || (showMission && k.index === m.index) || k.status === 'actief') continue;
-      icon(null, missionMapKind(k.index, false), k.start.x, k.start.y, k.label, { alpha: 0.5 }, `Klus · opnieuw spelen: €${k.klusloon}`, { todo: 'm:' + k.index }, samenVan('missie', k.index, k.samen));
+      icon(null, missionMapKind(k.index, false), k.start.x, k.start.y, k.label, { alpha: 0.5 }, `Bijbaan · opnieuw spelen: €${k.klusloon}`, { todo: 'm:' + k.index }, samenVan('missie', k.index, k.samen));
     }
   }
   if (showMission) {
@@ -2451,7 +2451,7 @@ function todoEntries() {
     if (it.dist == null || it.status === 'slot') continue;
     const label = (it.code ? it.code + ' ' : '') + it.title;
     const norm = normalize(label);
-    out.push({ label: it.title, kind: it.status === 'klaar' && it.group === 'missies' ? 'Klus' : TODO_KIND[it.group] || 'Te doen', pri: 0, x: it.x, y: it.y, zoom: 6, todo: it.key, icon: it.icon, norm, compact: norm.replace(/ /g, '') });
+    out.push({ label: it.title, kind: it.status === 'klaar' && it.group === 'missies' ? 'Bijbaan' : TODO_KIND[it.group] || 'Te doen', pri: 0, x: it.x, y: it.y, zoom: 6, todo: it.key, icon: it.icon, norm, compact: norm.replace(/ /g, '') });
   }
   return out;
 }
@@ -3203,12 +3203,12 @@ const LEGEND = [
     { kind: 'missionIdle', label: 'Verhaal', dyn: 'story' },
     { kind: 'userWaypoint', label: 'Jouw routepunt', dyn: 'goal', note: 'een klik erop of Haal weg haalt het weg' },
     { kind: 'route', label: 'Route', note: 'dik en geel: wat je volgt (verhaal of missie); paars gestreept: jouw eigen doel; puntjes: klus; streep-punt: opknappen of repareren; dunne lijnen wachten' },
-    { kind: 'navdoel', label: 'Doel dat je volgt', note: 'een rond icoon met de afstand; kleine ronde iconen wachten (geel verhaal, paars jouw doel, oranje klus, roze opknappen)' },
+    { kind: 'navdoel', label: 'Doel dat je volgt', note: 'een rond icoon met de afstand; kleine ronde iconen wachten (geel verhaal, paars jouw doel, oranje bijbaan, roze opknappen)' },
   ] },
   { group: 'Te doen', rows: [
     { kind: 'padel', label: 'Minigames', note: 'padel, carbid, botsauto\'s, driftzones, discgolf, pitch & putt, penalty’s, voetbal, skatepark, karten, zwemmen, klimmen, waterskiën, vlieglessen, duiven, ballonjacht', layers: ['padel', 'duif', 'heli', ...ACTIVITY_LEGEND.map((l) => l.layer).filter((l) => l !== 'safehuis')] },
     { kind: 'sj-taxi', label: 'Bijbaantjes', note: 'start bij de baas', layers: ['bijbaan', 'rondvaarttour'] },
-    { kind: 'missionIdle', label: 'Klussen', note: 'gespeelde missies, om opnieuw te spelen', layers: ['klussen'] },
+    { kind: 'missionIdle', label: 'Bijbanen', note: 'gespeelde missies, om opnieuw te spelen', layers: ['klussen'] },
     { kind: 'dorp', label: 'Ommeland', note: 'dorpsuitjes waar je in de buurt was, gevonden wereldeinden', layers: ['ommeland'] },
     { kind: 'perceel-koop', label: 'Percelen', note: 'akkers en weilanden: geel te koop, blauw te huur, groen van jou (met omtrek en hover); klik voor een doel', layers: ['percelen'] },
     { kind: 'perceel-koop', label: 'Te koop', note: 'percelen in de provincie: blauw met streeplijn en prijs is te koop, groen is van jou, een andere kleur van een medespeler, grijs met een slot is niet te koop; klik voor de perceelkaart met Koop', layers: ['tekoop'] },

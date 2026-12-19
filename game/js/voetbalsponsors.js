@@ -12,7 +12,7 @@ export const OWNER_BONUS_MAX = 0.1;
 export const SORTS = {
   zuivel: { naam: 'Zuivelhoeve', pand: 'dairy', voor: ['Boerenbeste', 'Roomzachte', 'Weidevreugd', 'Dotterbloem'], na: ['Zuivel', 'Hoeve', 'Melkerij'] },
   bakker: { naam: 'Bakker', pand: 'bakery', voor: ['Knappe', 'Warme', 'Gouden', 'Korstige'], na: ['Bakkerij', 'Oven', 'Broodhuis'] },
-  bouwmarkt: { naam: 'Bouwmarkt', pand: 'doityourself', voor: ['Klus', 'Hamer', 'Schroef', 'Plank'], na: ['Bouwmarkt', 'Centrum', 'Depot'] },
+  bouwmarkt: { naam: 'Bouwmarkt', pand: 'doityourself', voor: ['Bijbaan', 'Hamer', 'Schroef', 'Plank'], na: ['Bouwmarkt', 'Centrum', 'Depot'] },
   auto: { naam: 'Autodealer', pand: 'car', voor: ['Wielen', 'Pedaal', 'Remspoor', 'Stuur'], na: ['Auto', 'Garage', 'Occasions'] },
   snackbar: { naam: 'Snackbar', pand: 'fast_food', voor: ['Smikkel', 'Krokante', 'Hete', 'Gouden'], na: ['Snackhoek', 'Kiosk', 'Frituur'] },
   bank: { naam: 'Bank', pand: 'bank', voor: ['Spaarvarken', 'Zilvervloot', 'Kluis', 'Rentenier'], na: ['Bank', 'Spaarkas', 'Fonds'] },

@@ -303,7 +303,7 @@ async function testHintEnKaart() {
       const h = careerIntroHint(m, char);
       assert(h && h.vak === m.loopbaan, `hint voor ${m.loopbaan}`);
       assert(h.wie === (char === 'tammo' ? 'Anita' : 'Tammo'), 'de hint komt van de partner');
-      assert(/Eerste klus:/.test(h.tekst) && /Begin|Overzicht/.test(h.tekst), `hint ${m.loopbaan} noemt plek en klus`);
+      assert(/Eerste bijbaan:/.test(h.tekst) && /Begin|Overzicht/.test(h.tekst), `hint ${m.loopbaan} noemt plek en klus`);
       assert(h.tekst.split(/(?<=\.)\s+/).every((z) => z.split(/\s+/).length <= 40), `hint ${m.loopbaan}: geen muur van tekst`);
     }
   }

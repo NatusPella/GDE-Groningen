@@ -69,13 +69,13 @@ TAMMO: Jij bent toch Bommen Berend? Van het Ontzet? [BEHOUDEN]
 BEREND: Niet zo hard. Veertig jaar speel ik hem. Elk jaar val ik de stad aan en verlies ik. Dat doet wat met een mens. [NIEUW]
 TESSA: Hij is de bisschop die de Stad in 1672 niet innam. {ov=0.4} [NIEUW]
 BEREND: Niet erbij vertellen. [NIEUW]
-TESSA: Wij brengen hem. Eerst even een klus op de Grote Markt, dan naar uw zus. [NIEUW]
+TESSA: Wij brengen hem. Eerst even een bijbaan op de Grote Markt, dan naar uw zus. [NIEUW]
 BEREND: Nul krassen. Of ik tel ze. [NIEUW]
 TAMMO: Jij rijdt als een fietser met een deadline. [BEHOUDEN]
 TESSA: En jij als een fietser zonder fiets. Sleutels, Berend. [BEHOUDEN]
 TESSA: Vijftig euro van Berend en honderdvijftig van de streamer. Dan kunnen we ons inschrijven, Tammo. [NIEUW]
 
-## [M01.2] Nul krassen, vijftienhonderd punten: de klus – Stad, Martinikerkhof naar de Grote Markt – Berends bakkie
+## [M01.2] Nul krassen, vijftienhonderd punten: de bijbaan – Stad, Martinikerkhof naar de Grote Markt – Berends bakkie
 (regie: Tessa's telefoon gaat. Een streamer van Kiekdoar filmt zichzelf, ergens op een terras.)
 STREAMER (telefoon): Moi moi! Kiekdoar hier. Je reageerde op mijn oproep: stuntrijder met een bakkie. Ik wil vanavond content op de Grote Markt. [NIEUW]
 STREAMER (telefoon): Haal vijftienhonderd stuntpunten, dan betaal ik honderdvijftig euro. [NIEUW]
@@ -232,7 +232,7 @@ TAMMO: Waarom vraagt Jelle naar alarmen? [NIEUW]
 TESSA: Dat weten we na het Loket. Hij heeft het vast over meer dan een museum. [NIEUW]
 TAMMO: Dan eerst het Loket. [NIEUW]
 
-## [N1] Een klus voor Sjabbe – Stad, de Herestraat – te voet
+## [N1] Een bijbaan voor Sjabbe – Stad, de Herestraat – te voet
 (regie: Naamkaart: SJABBE bij zijn eerste regel.)
 (regie: middag. Sjabbe staat voor Pand & Poen met een kopieermachine op een steekkar. Tessa kijkt naar het prijskaartje, Tammo naar de steekkar.)
 SJABBE: Ik vraag niks. Ik zeg alleen: dit ding moet naar boven. [NIEUW]
@@ -824,7 +824,7 @@ TAMMO: Eigenlijk een ringmus. Hij heeft een vlekje op zijn wang. [NIEUW]
 TESSA: Dat is het leukste wat je vandaag zei. [NIEUW]
 TAMMO: Het was het enige. [NIEUW]
 
-## [B1.3] Autogesprekken akte 1: vraag van de dag (pool; taxi en klussen) – Stad – Escapade
+## [B1.3] Autogesprekken akte 1: vraag van de dag (pool; taxi en bijbanen) – Stad – Escapade
 TESSA: Vraag van de dag. Hoe lang kan een duif zonder poepen? [NIEUW]
 TAMMO: Dat hangt van de jas af. [NIEUW]
 TESSA: Dat is een prijs, geen antwoord. [NIEUW]

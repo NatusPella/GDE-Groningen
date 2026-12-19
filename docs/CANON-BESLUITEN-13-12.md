@@ -19,3 +19,9 @@ Bron: Fable-verhaalaudit (audit-verhaal.md). Besluit per punt, met de reden.
 15. **Sander Poelman:** krijgt een afloop (zijn veertig eierballen worden nooit geleverd), hij gaat er niet uit.
 
 Uitvoering: golf3-p29. Alle gewijzigde speltekst op een TTS-lijst; opnames door de coördinator, pas als het budget het toelaat.
+
+## Aanvulling 19-12 (eigenaar, via de coördinator)
+
+16. **Sticker en flyer (#1691):** de sticker FCG en de flyer Vera hebben verzonnen namen (DNL en Marit); geen echte club of artiest. Staat al in `streetclutter.js`, bewaakt door `besluiten_tekst_13_12_test`.
+17. **Kapitein Klaas woont in Zoutkamp (#1698):** zijn woonboot ligt in de haven van Zoutkamp; de Noorderhaven in Stad blijft een plek waar hij vaak komt. Dossier (`characterdossiers_story.js`), script en dit besluit volgen elkaar; Oma blijft aan de Noorderhaven (besluit 6).
+18. **Bijbaan, niet klus (#1674, #1657):** in speltekst heet het overal "bijbaan"; "klus" wordt afgekeurd in `text_audit`, met een allowlist met reden voor woorden als "klusjesman" en "klusbus" (iets anders) en voor namen in code.

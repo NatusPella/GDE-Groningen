@@ -55,7 +55,7 @@ function why(w) {
   const p = hoofdspeler(w);
   if (p.inVehicle || p.swimming) return 'Eerst uitstappen';
   if (w.wanted > 0) return 'Met de politie op je hielen ga je niet naar binnen. Eerst ze kwijt!';
-  if (playerBusy(w, ['mission', 'sideJob', 'challenge']).busy) return 'Eerst je klus afmaken';
+  if (playerBusy(w, ['mission', 'sideJob', 'challenge']).busy) return 'Eerst je bijbaan afmaken';
   if (w.pigeonMode || w.heliRun || w.pendingRespawn || isCinematicActive()) return 'Nu even niet';
   return '';
 }

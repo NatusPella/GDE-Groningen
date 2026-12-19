@@ -204,7 +204,7 @@ export function boekGastRonde(id, geld = 0, stand = null) {
   if (world) {
     if (reeks > 0) setStatMax(world, `sj_${id}_streak`, reeks);
     if (dienst > 0) setStatMax(world, `sj_${id}_shift`, dienst);
-    if (record && reeks >= 3) world.addMessage(`Nieuw record bij ${BY_ID.get(id).name}: ${reeks} klussen op rij!`, 4);
+    if (record && reeks >= 3) world.addMessage(`Nieuw record bij ${BY_ID.get(id).name}: ${reeks} bijbanen op rij!`, 4);
   }
   const na = jobLevel(id);
   if (na > voor && world) world.addMessage(`${BY_ID.get(id).name}: niveau ${na}, ${levelTitle(na)}!`, 4.5);
@@ -690,8 +690,8 @@ function endShift(kind, reason = '', c2 = null) {
     try { if (werkkledingUit(hoofdspeler(world).character)) world.addMessage('Je eigen kleren weer aan', 2.4); } catch (e) { console.error(e); } // golf4-g2
     const best = rec(job.id).bestStreak;
     if (kind !== 'dead') {
-      const title = kind === 'fail' ? 'KLUS MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : kind === 'done' ? 'DIENST ZIT EROP' : 'DIENST VOORBIJ';
-      const stats = [['Klussen', String(c.round)], ['Verdiend', euro(c.earned)], ['Beste reeks', String(best)]];
+      const title = kind === 'fail' ? 'BIJBAAN MISLUKT' : kind === 'wanted' ? 'DIENST GESTAAKT' : kind === 'done' ? 'DIENST ZIT EROP' : 'DIENST VOORBIJ';
+      const stats = [['Bijbanen', String(c.round)], ['Verdiend', euro(c.earned)], ['Beste reeks', String(best)]];
       const slot = eindregel(job.id, { kind, streak: c.streak, rondes: c.round }); // AAA bijbanen: een slotregel die bij de lijn past
       showBanner({ kind: kind === 'quit' || kind === 'done' ? 'pass' : 'fail', title, reason: `${job.name}: ${pretty}${slot ? `. ${slot}` : ''}`, reward: 0, stats, dienst: true }); // een lichte kaart, niet "Missie mislukt" (bigmoment.js)
     } else if (reason) {
@@ -699,12 +699,12 @@ function endShift(kind, reason = '', c2 = null) {
     }
     const rapport = rapportRegel({ rondes: c.round, soepel: c.soepel, aanrijdingen: c.accidents, kind }); // #1622: een cijfer voor je dienst
     if (rapport && kind !== 'dead') world.addMessage(rapport, 5);
-    if (c.streak > 0 && c.streak === best && best >= 3) world.addMessage(`Nieuw record bij ${job.name}: ${best} klussen op rij!`, 4);
+    if (c.streak > 0 && c.streak === best && best >= 3) world.addMessage(`Nieuw record bij ${job.name}: ${best} bijbanen op rij!`, 4);
     if (kind === 'fail' || kind === 'wanted') sayJobLine(job, 'fail');
     else if ((kind === 'quit' || kind === 'done') && c.streak > 0) sayDuoJobLine(hoofdspeler(world).character, 'end');
   } else {
     // de eigen dienst van een gast: het einde gaat als melding naar hem, zonder bord of stem van de host (#492)
-    const title = kind === 'fail' ? 'Klus mislukt' : kind === 'wanted' ? 'Dienst gestaakt' : kind === 'done' ? 'Dienst zit erop' : 'Dienst voorbij';
+    const title = kind === 'fail' ? 'Bijbaan mislukt' : kind === 'wanted' ? 'Dienst gestaakt' : kind === 'done' ? 'Dienst zit erop' : 'Dienst voorbij';
     c.world.addMessage(`${title}: ${job.name}${pretty ? `. ${pretty}` : ''}`, 4);
   }
   try { job.stop(c); } catch (e) { console.error(e); }
@@ -1036,8 +1036,8 @@ function vulStand(p, c) {
   if (c.betweenRounds) {
     p.marker = null;
     p.dots = [];
-    p.progress = `Klus ${c.round} klaar · reeks ${c.streak}${staart ? ` · ${staart}` : ''}`;
-    p.goal = { label: 'Even wachten', desc: 'De volgende klus komt eraan' };
+    p.progress = `Bijbaan ${c.round} klaar · reeks ${c.streak}${staart ? ` · ${staart}` : ''}`;
+    p.goal = { label: 'Even wachten', desc: 'De volgende bijbaan komt eraan' };
     return;
   }
   // on foot, away from both the job vehicle and the objective: point at the ride first

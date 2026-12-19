@@ -49,12 +49,12 @@ const LESSONS = [
   {
     id: 'doel',
     when: (w) => !!w.storyGuide && w.stats.missionsDone === 0 && !busy(w),
-    card: () => ({ title: 'Je eerste klus', body: `Je doel staat bovenin. Volg de gele route.` }),
+    card: () => ({ title: 'Je eerste bijbaan', body: `Je doel staat bovenin. Volg de gele route.` }),
   },
   {
     id: 'geld',
     when: (w) => !!(w.storyGuide && w.storyGuide.buy) && !busy(w),
-    card: () => ({ title: 'Geld en winkels', body: 'Geld komt van klussen; je saldo staat rechtsboven. Winkel: naar binnen en {E}.' }),
+    card: () => ({ title: 'Geld en winkels', body: 'Geld komt van bijbanen; je saldo staat rechtsboven. Winkel: naar binnen en {E}.' }),
   },
   {
     id: 'kaart',

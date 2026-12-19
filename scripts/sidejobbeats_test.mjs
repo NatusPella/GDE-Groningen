@@ -41,10 +41,10 @@ t('de reeksbonus is dezelfde 6% per klus als in sidejobs.js, maximaal 10 klussen
   assert.match(bron, /1 \+ 0\.06 \* Math\.min\(c\.streak, 10\)/, 'het loon gebruikt nog dezelfde reeksformule');
 });
 t('de bon toont de opbouw van het loon: klus, niveau, reeksbonus en vak (kwaliteitsronde 0.70, #1460)', () => {
-  assert.equal(loonOpbouw({ klus: 45, niveau: 1, reeks: 1, vak: 1, extra: 1 }), 'klus €45', 'zonder bonus alleen de klus');
-  assert.equal(loonOpbouw({ klus: 45, niveau: 1.3, reeks: 1.24, vak: 1.1, extra: 1 }), 'klus €45 · niveau +30% · reeksbonus +24% · vak +10%');
-  assert.equal(loonOpbouw({ klus: 44.6, niveau: 1, reeks: 1, vak: 0.75, extra: 1.2 }), 'klus €45 · vak -25% · extra +20%', 'een vroeg begonnen vak betaalt minder');
-  assert.equal(loonOpbouw({}), 'klus €0');
+  assert.equal(loonOpbouw({ klus: 45, niveau: 1, reeks: 1, vak: 1, extra: 1 }), 'bijbaan €45', 'zonder bonus alleen de klus');
+  assert.equal(loonOpbouw({ klus: 45, niveau: 1.3, reeks: 1.24, vak: 1.1, extra: 1 }), 'bijbaan €45 · niveau +30% · reeksbonus +24% · vak +10%');
+  assert.equal(loonOpbouw({ klus: 44.6, niveau: 1, reeks: 1, vak: 0.75, extra: 1.2 }), 'bijbaan €45 · vak -25% · extra +20%', 'een vroeg begonnen vak betaalt minder');
+  assert.equal(loonOpbouw({}), 'bijbaan €0');
   const bron = fs.readFileSync(new URL('../game/js/sidejobs.js', import.meta.url), 'utf8');
   assert.match(bron, /const fac = loonFactoren\(c\), zonderVak = basisFor\(c, base\);/, 'de opbouw komt uit dezelfde factoren als het loon');
   assert.ok(bron.indexOf('const opbouw = loonOpbouw(') < bron.indexOf('c.streak++;'), 'de reeksbonus van deze ronde, niet van de volgende');

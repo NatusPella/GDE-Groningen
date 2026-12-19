@@ -37,7 +37,7 @@ TAMMO: Ik zoek het wel uit. [NIEUW]
 YPIE: Dan zoek je straks ook een nieuwe duim. Laat maar zien. [NIEUW]
 
 ## [h5d-melken.2] Oma's eieren – Hogeland, Warffum, het erf naast Zeldenrust – te voet
-(regie: middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De klus is gedaan, de koeien liggen in de schaduw.)
+(regie: middag. Tessa houdt een ei tegen het licht boven een krat. Ypie veegt zijn handen af aan zijn broek. De bijbaan is gedaan, de koeien liggen in de schaduw.)
 TESSA: Tammo, kijk. Dit ei. [NIEUW]
 TAMMO: Het is een ei. [NIEUW]
 TESSA: Dezelfde kleur en hetzelfde gewicht als die van Oma Trijntje. Ik heb ze als kind honderd keer gezien. [NIEUW]
