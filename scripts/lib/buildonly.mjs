@@ -3,6 +3,7 @@
 // De lijst wordt bewaakt door scripts/buildonly_test.mjs tegen scripts/dead_code.mjs.
 export const BUILD_ONLY = [
   'builderhooks.js', // wereldbouwer-haken (greenery, meubilair) voor build_corridor/build_province
+  'treeplacement.js', // #1460: bomen op hun echte plek (gebiedsregels, AHN-kronen) voor de groenhaak; het spel leest de tegels
   'buildingheights.js', // hoogteketen 3dbag > osm > default, alleen in de tegelbouw
   'worldbuilder.js', // de tegelbouwer zelf
   'floatingorigin.js', // zwevende oorsprong, nog niet aangesloten

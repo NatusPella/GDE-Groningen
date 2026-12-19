@@ -37,6 +37,8 @@ import { waterIndex, wetFraction } from './placement_audit.mjs';
 import { snapSignals, junctionsOf } from './junction_tiles.mjs';
 import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
+import { loadCanopyModel } from './canopy_trees.mjs';
+import { setGreeneryContext } from '../../game/js/builderhooks.js';
 import { writeBezitIndex, PARCEL_FILE, BUILDING_FILE, SHAPE_FILE } from './bezit_index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -230,6 +232,16 @@ export function trainLines(trains, railRows, stations) {
 }
 
 
+// the tiles a footprint reaches into besides the tile of its middle (bb: the middle as a box)
+export function edgeTiles(pts, bb) {
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  for (const p of pts) { if (p[0] < a) a = p[0]; if (p[1] < b) b = p[1]; if (p[0] > c) c = p[0]; if (p[1] > d) d = p[1]; }
+  const [i0, j0] = G.tileIndexOf(a, b), [i1, j1] = G.tileIndexOf(c, d), home = G.tileKey(...G.tileIndexOf(bb[0], bb[1]));
+  const out = [];
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = G.tileKey(i, j); if (k !== home) out.push(k); }
+  return out;
+}
+
 // the share of a green outline's samples in water from which it is dropped
 export const DROWNED_FRAC = 0.8;
 
@@ -242,7 +254,7 @@ export function outsideCover(list, inside) {
   for (const f of list) {
     const r = f.row;
     if (f.kind === 'trees') { if (keep(r[0], r[1])) out.push(f); continue; }
-    if (f.kind === 'buildings' || f.kind === 'canopies' || f.kind === 'water' || f.kind === 'green' || f.kind === 'parcels') {
+    if (f.kind === 'buildings' || f.kind === 'canopies' || f.kind === 'water' || f.kind === 'green' || f.kind === 'parcels' || f.kind === 'groves' || f.kind === 'edgeBuildings') {
       let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
       for (const p of r.pts) { if (p[0] < a) a = p[0]; if (p[1] < b) b = p[1]; if (p[0] > c) c = p[0]; if (p[1] > d) d = p[1]; }
       // (the middle of the outline and the mean of its corners: stad_laag.mjs takes a row for the city when either lies in the cover)
@@ -419,7 +431,7 @@ function fillOldExtent({ root, fill, gid, stats, blobs, roadNet, roadSeen, railR
 
 // ------------------------------------------------------------- build
 
-export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(src), cityKeys = new Set(), buffer = BUFFER_M, onPack = null, map = true, cityCover = null, fillOld = false, bag = loadProvinceBag(), derive = true, junctions = true, terrain = null, only = null, profile = null, viaducts = false, collect = null, gidBase = GID0 } = {}) {
+export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(src), cityKeys = new Set(), buffer = BUFFER_M, onPack = null, map = true, cityCover = null, fillOld = false, bag = loadProvinceBag(), derive = true, junctions = true, terrain = null, only = null, profile = null, viaducts = false, collect = null, gidBase = GID0, greenery = {} } = {}) {
   const prov = gunzipJson(path.join(src, 'province.json.gz'));
   // the neighbours' strips: their places, stations and built-up cells join the province's
   const dirs = [src, ...extra];
@@ -443,6 +455,12 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   // 3D BAG heights and roofs (bag3d.mjs): the same OSM buildings, measured where the BAG has them
   const bag3d = bag.length ? bagMatcher(bag) : null;
   const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), signs: true };
+  // #1460 trees at their real place (docs/BOMEN-REALISME.md): the AHN canopy model where data/world/ahn_chm has the tile
+  // (else the area rules), nothing where the city's own tiles draw, the city layer's parks as OSM maps them.
+  // greenery: { city (stad_laag.mjs), clearings (main: the minigame courses), legacy (only the old hook), canopy: false }
+  const canopy = greenery.canopy === false ? null : loadCanopyModel(G.tileKey);
+  if (canopy) console.log(`  bomen: kroonhoogtemodel voor ${canopy.tiles} tegels (data/world/ahn_chm); de andere tegels krijgen de gebiedsregels`);
+  setGreeneryContext({ crownsFor: canopy ? canopy.crownsFor : null, coverAt: cityCover ? cityCover.inside : null, city: !!greenery.city, clearings: greenery.clearings || null, legacy: !!greenery.legacy });
   // tiles per pack
   const byPack = new Map();
   const city = [];
@@ -638,6 +656,9 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
         if (!mine.has(k)) continue;
         (idx.get(k) || idx.set(k, []).get(k)).push(f);
       }
+      // #1460: a building over a tile edge belongs to the tile of its middle; the tiles it reaches into see it as an edge
+      // building, so their greenery hook puts no tree in it (it is not written into them)
+      if (f.kind === 'buildings') for (const k of edgeTiles(f.row.pts, bb)) if (mine.has(k)) (idx.get(k) || idx.set(k, []).get(k)).push({ kind: 'edgeBuildings', row: f.row });
       // the route graph's road net (roadgraph.js): every road piece of the packs, also under the
       // city's tiles and in the gaps beside them, where the old Ommeland roads used to join the city streets
       if (f.kind === 'roads') {
@@ -802,6 +823,19 @@ async function cityRailsFromTiles(dir) {
   return out;
 }
 
+// the minigame courses and the city map's spots (scripts/world/greenery.mjs gameplayClearings), or none
+async function minigameClearings() {
+  try {
+    const { gameplayClearings } = await import('./greenery.mjs');
+    const f = path.join(ROOT, 'game', 'stad.json');
+    const meta = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).meta || {} : {};
+    return await gameplayClearings({ meta });
+  } catch (e) {
+    console.log('  bomen: geen speelplekken om vrij te houden (' + e.message + ')');
+    return null;
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
@@ -812,7 +846,10 @@ async function main() {
   const cityKeys = await cityKeysOf(opt('--city') || path.join(out, 'index.json'));
   const t1 = performance.now();
   const cityCover = args.includes('--no-overlay') ? null : await cityCoverOf(path.dirname(path.resolve(ROOT, opt('--city') || path.join(out, 'index.json'))));
-  const built = buildProvince({ src, cityKeys, cityCover, fillOld: !args.includes('--no-fill'), viaducts: !args.includes('--flat'), terrain: args.includes('--terrain') ? (await import('./terrain.mjs')).loadReliefRasters() : null, onPack: args.includes('--verbose') ? (pk, s) => console.log(`  pack ${pk}: ${s.tiles} tiles so far`) : null });
+  // #1460: new trees keep the minigame courses and the map's spots clear (greenery.mjs gameplayClearings, as the city's fill);
+  // --bomen-oud builds the trees as before #1460, --zonder-ahn-bomen leaves the canopy model out (the area rules everywhere)
+  const greenery = { clearings: await minigameClearings(), legacy: args.includes('--bomen-oud'), canopy: args.includes('--zonder-ahn-bomen') ? false : undefined };
+  const built = buildProvince({ greenery, src, cityKeys, cityCover, fillOld: !args.includes('--no-fill'), viaducts: !args.includes('--flat'), terrain: args.includes('--terrain') ? (await import('./terrain.mjs')).loadReliefRasters() : null, onPack: args.includes('--verbose') ? (pk, s) => console.log(`  pack ${pk}: ${s.tiles} tiles so far`) : null });
   const t2 = performance.now();
   const { index, size } = writeProvince(out, built);
   // the overlays of the city's tiles go into their tiles (#314): the loader takes them from there

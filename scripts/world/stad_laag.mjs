@@ -51,7 +51,7 @@ export async function osmCityLayers(keys, inside, lagen, data = null) {
   const wegen = lagen.some((l) => LAGEN_WEGEN.includes(l)) ? (await import('./stad_wegen.mjs')).collector() : null;
   const cached = cacheRead(keys, lagen);
   if (cached) return cached;
-  const built = buildProvince({ cityKeys: new Set(), only: keys, profile: keys, map: false, fillOld: false, ...(wegen ? { collect: wegen.collect } : null) });
+  const built = buildProvince({ cityKeys: new Set(), only: keys, profile: keys, map: false, fillOld: false, greenery: { city: true }, ...(wegen ? { collect: wegen.collect } : null) });
   const out = {};
   for (const l of lagen) out[l] = [];
   if (wegen) out.wegen = wegen.result();

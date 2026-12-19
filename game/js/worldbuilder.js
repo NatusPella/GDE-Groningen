@@ -14,6 +14,7 @@ import { wgsToWorld } from './rdnew.js';
 import { mappedFromOsm, mappedSignsFromOsm } from './streetfurniture.js';
 import { heightOf, levelsFor } from './buildingheights.js';
 import { hash2 } from './greenery.js';
+import { orchardAxis } from './treeplacement.js';
 import { segDist } from './util.js';
 import { ACC } from './navgraph.js';
 import { EDGE_CLASSES } from './edgeclasses.js';
@@ -561,6 +562,30 @@ function sampleAlong(P, spacing) {
 }
 export const TREE_ROW_SPACING = EDGE_CLASSES.treerow.spacing;
 
+// the tags of a mapped tree the greenery hook reads (species, genus, leaf type, height, denotation), or null
+const TREE_TAGS = ['species', 'genus', 'species:nl', 'taxon', 'leaf_type', 'height', 'denotation'];
+export function treeTags(tags) {
+  let out = null;
+  for (const k of TREE_TAGS) if (tags[k] !== undefined) (out || (out = {}))[k] = tags[k];
+  return out;
+}
+// A tree area for the greenery hook (#1460): { cls, pts, leaf?, axis? } or null. cls: forest (only to carry its leaf type:
+// the wood itself is a green row), scrub, orchard, farmyard, residential.
+export function groveOf(tags, P) {
+  const leaf = tags.leaf_type === 'needleleaved' || tags.leaf_type === 'mixed' ? tags.leaf_type : undefined;
+  let cls = null;
+  if (tags.landuse === 'forest' || tags.natural === 'wood') cls = leaf ? 'forest' : null;
+  else if (tags.natural === 'scrub') cls = 'scrub';
+  else if (tags.landuse === 'orchard') cls = 'orchard';
+  else if (tags.landuse === 'farmyard') cls = 'farmyard';
+  else if (tags.landuse === 'residential') cls = 'residential';
+  if (!cls) return null;
+  const row = { cls, pts: P };
+  if (leaf) row.leaf = leaf;
+  if (cls === 'orchard') { const ax = orchardAxis(P); if (ax) row.axis = ax; }
+  return row;
+}
+
 const project = (g) => g.map(([lat, lon]) => wgsToWorld(lat, lon).map((v) => Math.round(v * 100) / 100));
 const closed = (P) => P.length > 3 && P[0][0] === P[P.length - 1][0] && P[0][1] === P[P.length - 1][1];
 
@@ -574,7 +599,11 @@ export function fromOsm(el, ctx = {}) {
   const out = [];
   if (el.type === 'node' && tags.natural === 'tree' && el.lat !== undefined) {
     const [x, y] = wgsToWorld(el.lat, el.lon);
-    out.push({ kind: 'trees', row: [Math.round(x * 100) / 100, Math.round(y * 100) / 100] });
+    const row = [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+    // (the tags the greenery hook reads: species, height, leaf type; not written into the tile, the hook turns them into s and h)
+    const tt = treeTags(tags);
+    if (tt) row.tags = tt;
+    out.push({ kind: 'trees', row });
     return out;
   }
   // mapped street furniture (docs 2.14), in the rows the game keeps
@@ -595,7 +624,8 @@ export function fromOsm(el, ctx = {}) {
   if (tags.natural === 'tree_row') {
     // (rowSeed: the row's own seed, so the greenery hook gives it one species)
     const rowSeed = hash2(P[0][0], P[0][1]);
-    for (const [x, y] of sampleAlong(P, TREE_ROW_SPACING)) { const t = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; t.rowSeed = rowSeed; out.push({ kind: 'trees', row: t }); }
+    const tt = treeTags(tags);
+    for (const [x, y] of sampleAlong(P, TREE_ROW_SPACING)) { const t = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; t.rowSeed = rowSeed; if (tt) t.tags = tt; out.push({ kind: 'trees', row: t }); }
     return out;
   }
   if (tags.building !== undefined) {
@@ -642,6 +672,14 @@ export function fromOsm(el, ctx = {}) {
     const w = parseFloat(String(tags.width || '').replace(',', '.'));
     out.push({ kind: 'waterways', row: { pts: P, hw: (Number.isFinite(w) && w > 0 ? Math.min(w, 12) : DITCH_WIDTH[tags.waterway]) / 2, name: tags.name || null, fixed: true, ditch: true } });
     return out;
+  }
+  // #1460 the areas with trees OSM maps without single trees (docs/BOMEN-REALISME.md): the greenery hook fills them by
+  // their own rule (treeplacement.js). They go to the hook as 'groves' and are not written into the tile; a natural=wood
+  // is a wood like landuse=forest (it was neither drawn nor filled)
+  if (closed(P)) {
+    const grove = groveOf(tags, P);
+    if (grove) out.push({ kind: 'groves', row: grove });
+    if (tags.natural === 'wood' && !tags.landuse && !tags.leisure) { const row = buildGreen({ pts: P, kind: 'forest' }); if (row) out.push({ kind: 'green', row }); }
   }
   // the land use the countryside's fences and herds follow: arable (no fence, no herd) and pasture (fenced, grazed)
   const use = PARCEL_USE[tags.landuse];
