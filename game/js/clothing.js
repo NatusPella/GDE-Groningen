@@ -15,6 +15,7 @@ import {
   DEFAULT_WORN, ROLE_POOLS, NPC_MOODS, ROLE_MOODS, MOOD_WEIGHT, MOOD_ACCENT, SHOP_ITEMS, SHOP_STOCK, SHOP_RARE_CHANCE, SALE_DISCOUNT, PRESET_COUNT, PRESET_NAME_MAX, PROFILES,
   parsePiece, pieceLabel, colorHex, colorName, setsFor, setKeyFor,
 } from './clothingdata.js';
+import { winkelProfielen } from './plekkleding.js'; // #1671: kleding per plek
 import { REWARD_PIECES } from './collectrewards.js'; // G38: stukken die je alleen met verzamelen krijgt
 import { kitShirtSpec, patternGeometry, npcFootballer } from './clothingkit.js';
 import { HAIR_STYLE_IDS, HAIR_COLORS, HAIR_COLOR_BY_ID, HAIR_STYLES, DEFAULT_HAIR, NPC_HAIR, NPC_HAIR_COLORS, parseHair, BODY_IDS, BODY_TYPES, NPC_BODY } from './clothinghair.js';
@@ -617,13 +618,14 @@ export function npcLook(seed, role, ctx, base) {
 // ---------------------------------------------------------------- de winkel: aanbod per winkel en dag, uitverkoop
 const DAYS_PER_WEEK = 7;
 // De afdelingen van een winkel: een of twee, vast per winkel (naam of plek), gekozen uit de zeven.
-export function shopProfiles(shopKey) {
+// wijk (#1671, plekkleding.js): een winkel in een wijk met een stijl begint met die afdeling; zonder wijk is het aanbod precies zoals altijd.
+export function shopProfiles(shopKey, wijk = null) {
   const ids = Object.keys(PROFILES);
   const r = rng('afdeling|' + shopKey);
   const a = ids[Math.floor(r() * ids.length)];
   const rest = ids.filter((x) => x !== a);
   const b = rest[Math.floor(r() * rest.length)];
-  return r() < 0.55 ? [a, b] : [a];
+  return winkelProfielen(r() < 0.55 ? [a, b] : [a], wijk);
 }
 // De uitverkoop: een dag per week is één afdeling goedkoper. day: de kalenderdag (calendar.today).
 export function saleOn(day) {
@@ -634,8 +636,8 @@ export function saleOn(day) {
 }
 // Het aanbod van een winkel op een dag: stukken uit zijn afdelingen met een kleur, wisselend per dag, met af en toe een zeldzaam stuk.
 // Geeft stukken ('jack.blauw'), gesorteerd per slot. De winkel is hetzelfde voor iedereen en dezelfde op elke client.
-export function shopStock(shopKey, day, size = SHOP_STOCK) {
-  const profs = shopProfiles(shopKey);
+export function shopStock(shopKey, day, size = SHOP_STOCK, wijk = null) {
+  const profs = shopProfiles(shopKey, wijk);
   const r = rng(`aanbod|${shopKey}|${Math.floor(day || 0)}`);
   const pool = SHOP_ITEMS.filter((it) => it.profiles.some((p) => profs.includes(p)));
   const common = pool.filter((it) => it.rarity === 'g');
@@ -660,11 +662,11 @@ export function shopStock(shopKey, day, size = SHOP_STOCK) {
   return out.sort((a, b) => SLOT_IDS.indexOf(pieceSlot(a)) - SLOT_IDS.indexOf(pieceSlot(b)) || a.localeCompare(b));
 }
 // De prijs van een stuk in een winkel op een dag (uitverkoop meegerekend), in hele euro's.
-export function shopPrice(piece, shopKey, day) {
+export function shopPrice(piece, shopKey, day, wijk = null) {
   const x = parsePiece(piece);
   if (!x) return 0;
   const sale = saleOn(day);
-  const profs = shopProfiles(shopKey);
+  const profs = shopProfiles(shopKey, wijk);
   const inSale = sale && x.item.profiles.includes(sale.profile) && profs.includes(sale.profile);
   return Math.max(1, Math.round(x.item.price * (inSale ? 1 - sale.discount : 1)));
 }

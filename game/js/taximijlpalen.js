@@ -13,8 +13,8 @@ export const MIJLPALEN = Object.freeze([
   { ritten: 250, bedrag: 400, naam: 'De taxi kent de weg zelf' },
   { ritten: 500, bedrag: 750, naam: 'Taxikoning van de stad' },
 ]);
-export const BINNENDOOR_MIN_M = 400;
-export const BINNENDOOR_AANDEEL = 0.6;
+const BINNENDOOR_MIN_M = 400;
+const BINNENDOOR_AANDEEL = 0.6;
 export const BINNENDOOR_BONUS = 4;
 
 const heel = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);

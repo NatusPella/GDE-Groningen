@@ -9,6 +9,17 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Meeuwen boven de ploeg (#1633): bij ploegen en cultiveren cirkelen tot zeven meeuwen om je machine en duiken ze af en toe over de voor; drie tekenaanroepen, alleen binnen 90 m van de camera, bij beperkte beweging hoogstens twee en trager; lokaal per speler; nog niet in beeld bekeken.
+- Taximijlpalen (#1622): na 10, 25, 50, 100, 250 en 500 ritten betaalt de centrale eenmalig een bedrag (30 tot 750 euro, nieuw geld) uit; een oude save krijgt de al behaalde mijlpalen niet terugbetaald. Binnendoor rijden (minstens 400 m, grotendeels buiten de hoofdweg) geeft 4 euro extra. Per speler.
+- Kaartverkoop in de stoptrein (#1631): rijd je alleen, dan koop je kaartjes aan wie zonder kaartje instapte (toets 3 bij open deuren); elk kaartje houdt de deuren langer open en levert 1,20 euro. Per speler.
+- Zomerse spoorstoringen (#1631): hitte (de rails zetten uit, 65 km/u over 260 m) en een tak op het spoor na een zomerbui (stoppen, de baanwachter ruimt hem); erdoorheen is een kleine veiligheidsfout, niemand raakt gewond.
+- Dienstplanner van de buschauffeur (#1631): bij de halte staat per dienst de drukte (spits, gewoon, rustig, nacht), de verwachte opbrengst en een aanbevolen dienst; de volgende spits staat in de menutekst. Een tip, geen extra loon.
+- Aanhanger (#1628): X op een trekker of quad buiten het boerenwerk, stilstaand, koppelt of ontkoppelt een aanhanger; met aanhanger hoogstens 82 procent van de topsnelheid en een tip bij het wegvouwen achteruit. Een gast ziet de kar nog niet.
+- Samen spelen op verre plekken (#1661): een nieuwe test zet een host en een gast 7 km uit elkaar en controleert dat de breekmelding, de valrichting, de voetgangers en de bomen per speler gaan.
+- Boete aan het raam (#1624): ziet een agent van dichtbij dat je door rood rijdt of te hard rijdt (hooguit een ster), dan komt hij aan het raam: stop en betaal (geen ster), of rij door voor een ster; wachten laat de boete per post komen. Door rood rijden laat ook zonder agent het kruisende verkeer toeteren en geeft een zin. Overdag toont de politieheli een zoekcirkel op de grond (groot en zacht als hij zoekt, klein en scherp als hij je ziet).
+- Kleding per plek (#1671): een kledingwinkel in een wijk begint met de stijl van die wijk (Zuiderpark sport, Professorenbuurt chic, Westerhaven strand); wie minstens twee stukken in de stijl draagt, krijgt af en toe een compliment van een passant.
+- Gerechten en verkopers (#1671): elk gerecht heeft een eigen smaakzin en een eigen duur van de vlottere pas (kroket anderhalf speluur, kauwgom niets); de verkoper in de supermarkt en snackbar raadt per tijdstip iets aan in de ondertitel.
+- Spontane tellers (#1671): bij 10, 25, 50, 100 en elke honderd kusjes, bijna-botsingen, nachten slapen, aankopen, wrakken, gestolen auto's, vissen en wandelingen zegt het spel er iets over; geen beloning.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

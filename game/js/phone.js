@@ -93,7 +93,7 @@ function wijkKlusActie(w, list, idx, c) {
     const rijen = klussenPerWijk(list.filter((m) => m.start && !m.done).map((m) => ({ id: m.index, x: m.start.x, y: m.start.y })), punten, p);
     const hier = rijen.find((r) => r.hier && r.klussen.length);
     if (!hier || hier.klussen[0].id === idx) return [];
-    return [{ label: `Klus in ${hier.wijk}`, run: () => { c.offer = hier.klussen[0].id; talk(c); } }];
+    return [{ label: `Bijbaan in ${hier.wijk}`, run: () => { c.offer = hier.klussen[0].id; talk(c); } }];
   } catch (e) { return []; }
 }
 

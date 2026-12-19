@@ -6,7 +6,7 @@
 // Samen spelen: het plan is per speler en lokaal (je eigen kijk op de lijn bij je eigen halte); niets in de snapshot, geen hostrecht. Elke speler start zijn eigen dienst.
 import { drukteFactor } from './busservice.js';
 
-export const SPITSEN = Object.freeze([{ naam: 'ochtendspits', van: 6.5, tot: 9 }, { naam: 'middagspits', van: 15, tot: 18.5 }]);
+const SPITSEN = Object.freeze([{ naam: 'ochtendspits', van: 6.5, tot: 9 }, { naam: 'middagspits', van: 15, tot: 18.5 }]);
 
 export function drukteKlasse(uur) {
   const f = drukteFactor(uur);

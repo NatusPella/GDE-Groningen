@@ -10,8 +10,8 @@ import { startTow, stepTow } from './towkinematics.js';
 
 export const KOPPEL_STIL = 0.6;        // m/s: zo stil sta je om te koppelen
 export const TOP_FACTOR = 0.82;        // met aanhanger hoogstens dit deel van de topsnelheid
-export const VOUW_TIP = 0.9;           // rad: zo gevouwen en achteruit geeft een tip
-export const TIP_PAUZE_S = 8;
+const VOUW_TIP = 0.9;           // rad: zo gevouwen en achteruit geeft een tip
+const TIP_PAUZE_S = 8;
 const MODELLEN = new Set(['tractor', 'quad']);
 
 export const kanAanhanger = (v) => !!v && !!v.model && MODELLEN.has(v.model.name) && !v.wrecked && v.farm == null;

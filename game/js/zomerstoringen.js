@@ -4,8 +4,10 @@
 // Niemand raakt gewond: de tak is een tak (satire zonder leed), de straf is een puntenaftrek in de dienstscore zoals bij het sein en de overweg.
 // Puur: geen THREE, DOM of klok. machinistrules.js roept planZomerstoringen aan bij het begin van een dienst (optie `zomer`) en stapZomerStoring per beeld.
 // Samen spelen: de storing hoort bij de dienst van de machinist (zijn trein, zijn score); de crew rijdt mee en deelt de uitslag zoals bij het sein; niets in de opslag.
-export const HITTE_LEN = 260, HITTE_LIMIT = 18, HITTE_NEAR = 220, HITTE_PEN = 15;       // 18 m/s is 65 km/u
-export const TAK_NEAR = 250, TAK_WAIT = 6, TAK_MAX_ROOD = 45, TAK_PEN = 40;
+export const HITTE_LEN = 260, HITTE_LIMIT = 18, HITTE_PEN = 15;
+const HITTE_NEAR = 220;       // 18 m/s is 65 km/u
+export const TAK_WAIT = 6, TAK_PEN = 40;
+const TAK_NEAR = 250, TAK_MAX_ROOD = 45;
 
 // plan: de halten ({ s }) van de dienst; c: de plek van de trein; dir: +1 of -1. Zet om en om een hittestuk en een tak op de etappes langer dan 700 m,
 // op 0,2 en 0,8 van de etappe (het sein en de overweg staan op 0,45 en 0,62, dus niets valt over elkaar). zaad: bepaalt waar de eerste soort begint.

@@ -3,7 +3,7 @@
 // Geen schade, geen ster, geen geld: een grap en een geluid (satire zonder leed). Hoe dichterbij en hoe harder, hoe meer toeters; een leeg kruispunt geeft alleen een mompel.
 // Samen spelen: per speler (alleen de bestuurder hoort en ziet zijn eigen gevolg); het verkeer is van de wereld en toetert voor iedereen in de buurt via het gewone claxongeluid.
 export const KRUIS_M = 28;       // m: kruisend verkeer binnen deze afstand reageert
-export const KRUIS_MIN_MS = 2;   // m/s: een stilstaande auto toetert niet
+const KRUIS_MIN_MS = 2;   // m/s: een stilstaande auto toetert niet
 
 const ZINNEN = [
   'Een fietser roept je na: "Rood is rood, hoor!"',

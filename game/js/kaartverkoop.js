@@ -5,7 +5,7 @@
 // telt dus mee in de uitbetaling van de dienst, binnen de geldnorm (#1648): hoogstens ongeveer 8 procent boven het gewone kaartgeld.
 // Samen spelen: de verkoop hoort bij de machinist van de trein (zijn dienst, zijn geld, per speler #429). Zit er een conducteur in de trein (cooptrein.js), dan
 // verkoopt die zijn eigen kaartjes via zijn eigen teller (treincontrole.js): dit bestand regelt alleen de eenzame machinist. Niets in de snapshot of de opslag.
-export const KAARTLOOS_AANDEEL = 0.3;     // zoveel van de instappers heeft geen kaartje
+const KAARTLOOS_AANDEEL = 0.3;     // zoveel van de instappers heeft geen kaartje
 export const KAARTLOOS_MAX = 4;           // hoogstens zoveel per halte (een perron is klein)
 export const KAARTPRIJS = 1.2;            // euro per verkocht kaartje (een instapper met kaartje levert 0,70 aan de dienst)
 export const VERKOOP_S = 1.5;             // zoveel langer blijven de deuren open per verkocht kaartje

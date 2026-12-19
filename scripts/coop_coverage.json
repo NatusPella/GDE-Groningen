@@ -3809,6 +3809,18 @@
   {
    "glob": "zoekcirkel3d",
    "reden": "v077-r #1624: tekent de zoekcirkel van de politieheli overdag; lokaal beeld per speler, afstandsbegrensd, geen netwerkstaat."
+  },
+  {
+   "glob": "plekkleding",
+   "reden": "v077-r #1671: kleding per wijk (winkelaanbod en compliment); de winkel is voor elke speler gelijk, wat je draagt en het compliment zijn van de speler zelf (#429), niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "gerechten",
+   "reden": "v077-r #1671: smaak, bonusduur en verkoperstip per gerecht; per speler (eigen maag en portemonnee, #429), niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "spontaantellers",
+   "reden": "v077-r #1671: een zin bij ronde standen van de eigen levenslange statistiek; per speler (zijn eigen save, #429), geen beloning, niets over het net, geen hostrecht."
   }
  ],
  "opslag": {
