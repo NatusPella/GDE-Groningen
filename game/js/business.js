@@ -17,6 +17,7 @@
 import { scaleFactor, difficultyFactor } from './bezitprijs.js';
 import { buyBuilding } from './bezit.js';
 import { hashUnit, clamp, finite } from './bezithash.js';
+import { scoreOf, normalizeTv, reasonScores, revenueFactor, feestMult, stepScore } from './businesssatisfaction.js';
 import { staffFactor, staffWages, staffNeed, existingClerk, normalizeStaff, DEFAULT_HOURS, visibleCustomers } from './businessstaff.js';
 
 // ---- typen: prijsfactor, product (voor de reden) en het prijsoptimum per winkeltype ----
@@ -152,6 +153,7 @@ export function normalizeCfg(raw) {
   const r2 = (v) => Math.round(v * 1000) / 1000;
   const out = { pr: r2(k('pr')), st: r2(k('st')), hr: Math.round(k('hr')), staff: normalizeStaff(o.staff), vu: Math.max(0, Math.floor(finite(o.vu, 0))) };
   if (typeof o.spot === 'string' && MOBILE_SPOTS[o.spot]) out.spot = o.spot;       // alleen het mobiele bedrijf
+  const tv = normalizeTv(o.tv); if (tv) out.tv = tv;                               // klanttevredenheid (businesssatisfaction.js); zonder tv begint de winkel op de startscore
   return out;
 }
 // Een knop zetten: geeft de nieuwe cfg terug (ingeklemd) en laat de oude ongemoeid.
@@ -263,7 +265,7 @@ export function stepDay(biz, ctx = {}) {
 
   rep.opex = Math.round(basis * OPEX_RATE);
 
-  if (ev.closed) { rep.open = false; rep.reason = ev.note || 'Vandaag geen omzet.'; rep.opex = 0; return fin(); }
+  if (ev.closed) { rep.open = false; rep.reason = ev.note || 'Vandaag geen omzet.'; rep.opex = 0; if (biz.cls === 'shop') next.cfg.tv = stepScore(cfg.tv, null, { closed: true }); return fin(); }
 
   if (biz.cls === 'industry') {
     const mf = maintenanceFactor(biz.q);
@@ -290,7 +292,7 @@ export function stepDay(biz, ctx = {}) {
   // winkel
   const T = SHOP_TYPES[biz.type] || SHOP_TYPES.winkel;
   const hours = cfg.hr;
-  if (hours <= 0) { rep.open = false; rep.reason = 'Geen openingsuren ingesteld: er is geen omzet. Het pand blijft gewoon toegankelijk.'; rep.opex = 0; return fin(); }
+  if (hours <= 0) { rep.open = false; rep.reason = 'Geen openingsuren ingesteld: er is geen omzet. Het pand blijft gewoon toegankelijk.'; rep.opex = 0; next.cfg.tv = stepScore(cfg.tv, null, { closed: true }); return fin(); }
   const dm = demandToday(biz.id, day);
   const sEff = cfg.st / dm;
   const f = {
@@ -304,11 +306,16 @@ export function stepDay(biz, ctx = {}) {
     dag: Math.round((0.95 + 0.1 * hashUnit('dag', biz.id, day)) * 1000) / 1000,
     ...(T.terras ? { terras: T.terras } : {}),
   };
+  // klanttevredenheid (#1102): de score van gisteren stuurt de omzet van vandaag, de redenen van vandaag sturen de score van morgen
+  const tevreden = scoreOf(cfg.tv), redenen = reasonScores(f, cfg.staff);
+  f.tevreden = revenueFactor(tevreden);
   rep.factors = f;
+  rep.satisfaction = { score: tevreden, scores: redenen };
+  next.cfg.tv = stepScore(cfg.tv, redenen);
   const base = baseRevenue(biz.type, biz.m2);
   let rev = base;
   for (const v of Object.values(f)) rev *= v;
-  rev *= clamp(finite(ev.revMult, 1), 0, 3);
+  rev *= feestMult(clamp(finite(ev.revMult, 1), 0, 3), tevreden);
   rep.revenue = Math.round(rev);
   rep.wages = staffWages(cfg.staff, hours);
   rep.waste = sEff > 1 ? Math.round(base * 0.25 * (sEff - 1)) : 0;

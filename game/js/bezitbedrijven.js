@@ -1,7 +1,7 @@
 // Bedrijven (ontwerp docs/ontwerp/BEZIT-UI-24-11.md, onderdeel d): links je panden (naam, soort, per dag), rechts het detail met de beste volgende stap
 // (renoveren als het onderhoud zakt), omzet en kosten als bon met schattingen, onderhoud als balk en waarde en verkoop. Wat te koop is staat op Te koop.
 // Klanten (#1102): de dag rekent al uit hoeveel klanten de omzet waard is (business.stepDay, hoogstens 6 in beeld, zoals in het pand); dat staat hier met de klantenpot van de plaats,
-// de verzadiging en het personeel, als schatting. Tevredenheid houdt het spel niet bij en wordt niet verzonnen. Puur (scripts/bezitbedrijven_test.mjs).
+// de verzadiging en het personeel, als schatting. De tevredenheid (businesssatisfaction.js, score 0 tot 100 met trend en redenen) is wat de winkel echt bijhoudt. Puur (scripts/bezitbedrijven_test.mjs).
 // De knoppen met een bevestiging (renoveren, verkopen) komen kant en klaar van bezitui.js (renoHtml, verkoopHtml). Samen spelen: eigen bezit (#429).
 
 import { icoon } from './icons.js';
@@ -10,6 +10,7 @@ import * as BZ from './business.js';
 import { eigenPandPerDag, simDag } from './bezitrendement.js';
 import { sellValue } from './bezitprijs.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { overview as tevredenOverzicht } from './businesssatisfaction.js';
 import { candidates, wagePerDay, staffNeed, staffCapacity, staffWages, MAX_VISIBLE_CUSTOMERS } from './businessstaff.js';
 
 const IC = (n, cls = 'bz-ic') => icoon(n, { cls });
@@ -75,6 +76,7 @@ export function klantenCijfers(m, day = 0, owned = 1) {
   return {
     open: !!rep.open, klanten: Math.min(MAX_VISIBLE_CUSTOMERS, rep.customers | 0), max: MAX_VISIBLE_CUSTOMERS, houses,
     verzadiging: Number.isFinite(f.verzadiging) ? f.verzadiging : 1, anderen: m.sameType | 0,
+    tevreden: tevredenOverzicht(cfg.tv, (rep.satisfaction && rep.satisfaction.scores) || {}),
     mensen: cfg.staff.length, nodig: staffNeed(b.m2), kracht: staffCapacity(cfg.staff), loon: staffWages(cfg.staff, cfg.hr), reden: rep.reason || '',
   };
 }
@@ -83,6 +85,19 @@ export function bedrijvenTotaal(mine = [], day = 0, owned = 1) {
   const t = { winkels: 0, mensen: 0, loon: 0, klanten: 0 };
   for (const m of mine) { const k = klantenCijfers(m, day, owned); if (!k) continue; t.winkels++; t.mensen += k.mensen; t.loon += k.loon; t.klanten += k.klanten; }
   return t;
+}
+const TREND_TEKST = { stijgend: 'stijgend', dalend: 'dalend', stabiel: 'stabiel' };
+export function tevredenheidHtml(m, day = 0, owned = 1) {
+  const k = klantenCijfers(m, day, owned);
+  if (!k || !k.tevreden) return '';
+  const t = k.tevreden, pct = Math.max(0, Math.min(100, t.score));
+  const pijl = t.trend === 'stijgend' ? '↑' : t.trend === 'dalend' ? '↓' : '→';
+  const rijen = t.redenen.map((r) => `<div class="bz-reden" data-reden="${esc(r.id)}"><span>${esc(r.label)}</span><span class="ds-z-balk${r.score < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${r.score}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span></span><b>${r.score}%</b></div>`).join('');
+  const tips = t.redenen.filter((r) => r.tip).slice(0, 2).map((r) => `<p class="bz-hulp">${esc(r.tip)}</p>`).join('');
+  const effect = t.factor === 1 ? 'geen invloed op de omzet' : `${t.factor > 1 ? '+' : '−'}${Math.round(Math.abs(t.factor - 1) * 1000) / 10}% omzet`;
+  return `<section class="bz-blok" data-tevredenheid="${m.osm}">${tussen('Tevredenheid', 'spelers')}` +
+    `<div class="ds-z-balk${pct < 45 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${pct}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${t.score} · ${esc(t.woord)}</span></div>` +
+    `<p class="bz-hulp">Trend: ${pijl} ${esc(TREND_TEKST[t.trend])} (${effect}).</p>${rijen}${tips}</section>`;
 }
 export function klantenHtml(m, day = 0, owned = 1) {
   const k = klantenCijfers(m, day, owned);
@@ -114,6 +129,6 @@ export function bedrijvenHtml({ mine = [], sel = null, day = 0, owned = 0, rentV
   const cijfers = c ? bon([[b.cls === 'rent' ? 'Huur (±)' : 'Omzet na inkoop (±)', euro(c.omzet)], ['Belasting', `−${euro(c.tax)}`, 'min'], ...(c.opex ? [['Lopende kosten', `−${euro(c.opex)}`, 'min']] : []), ...(c.loon ? [['Loon personeel', `−${euro(c.loon)}`, 'min']] : []), ...(c.derving ? [['Bedorven voorraad', `−${euro(c.derving)}`, 'min']] : [])], ['Netto per dag (±)', plus(c.netto)]) : '<p class="bz-hulp">Geen schatting beschikbaar.</p>';
   const detail = `<div class="bz-detail"><div class="bz-kopregel"><div><h3 class="bz-detail__titel">${esc(pandNaam(m))}</h3><span class="bz-hulp">${Math.round(b.m2)} m2${rv && rv.text ? ` · ${esc(rv.text)}` : ''}</span></div></div>${hero}` +
     `<div class="bz-raster2"><section class="bz-blok">${tussen('Omzet en kosten', 'bon')}${cijfers}</section><section class="bz-blok">${tussen('Onderhoud', 'gereedschap')}<div class="ds-z-balk${b.q < 50 ? ' ds-z-balk--laag' : ''}" style="--ds-z-w:${Math.round(b.q)}%"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul"></span></span><span class="ds-z-balk__label">${Math.round(b.q)}%</span></div></section></div>` +
-    `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${klantenHtml(m, day, owned || 1)}${beheerHtml(m, day)}${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
+    `<section class="bz-blok">${tussen('Waarde en verkoop', 'geld')}<dl class="bz-feiten"><dt>Waarde</dt><dd>${euro(b.p)}</dd><dt>Verkoopt voor</dt><dd>${euro(sellValue(b.p))}</dd></dl>${verkoopHtml(m)}</section>${klantenHtml(m, day, owned || 1)}${tevredenheidHtml(m, day, owned || 1)}${beheerHtml(m, day)}${melding ? `<p class="bd-melding" aria-live="polite">${esc(melding)}</p>` : ''}</div>`;
   return `<div class="bz-md bz-md--bedrijven">${links}${detail}</div>`;
 }

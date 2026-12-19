@@ -9,6 +9,7 @@
 // livestock.js, holdingsmodel.js, tessarules.js); hier blijft alleen een begrensde, bekende verzameling bewaard.
 // Geheugen:     dezelfde vorm, maar buildings is een Set van OSM-id's.
 
+import { normalizeTv } from './businesssatisfaction.js';
 import { KEYS } from './storagekeys.js';
 import { perceelDef, PERCEEL_IDS, SCHENK_PERCEEL_IDS } from './percelen.js';
 import { VERKOOP_FACTOR } from './bezitprijs.js';
@@ -70,6 +71,7 @@ function normBizCfg(c) {
   const o = {};
   for (const k of ['pr', 'st', 'hr', 'vu']) if (Number.isFinite(c[k])) o[k] = clamp(c[k], 0, 1e6);
   if (typeof c.spot === 'string' && /^[a-z]{2,12}$/.test(c.spot)) o.spot = c.spot;
+  const tv = normalizeTv(c.tv); if (tv) o.tv = tv;                         // klanttevredenheid (businesssatisfaction.js): score en trend per pand, per speler
   if (Array.isArray(c.staff)) o.staff = c.staff.slice(0, 12).filter((m) => m && typeof m.id === 'string' && m.id.length <= 40).map((m) => ({ id: m.id, name: String(m.name || '').slice(0, 24), skill: Math.round(num(m.skill, 0, 100, 50)), role: m.role === 'kassier' ? 'kassier' : 'medewerker', ...(m.existing ? { existing: true } : {}) }));
   return Object.keys(o).length ? o : null;
 }
