@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2532 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2533 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -359,7 +359,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | clothinghair.js | 108 | Haar (de kapper) in het kledingsysteem: de gegevens. |
 | clothingkit.js | 170 | Voetbalkleding (22-11, docs/VOETBALKLEDING-22-11.md): de niveau-tabel en het bouwen van een tenue uit gewone kledingstukken. |
 | clothingpanel.js | 370 | Kleding (epic Kleding, 21-11): de menu's van de kledingwinkel en de kast, in de vorm van shopui.js (secties met items). |
-| clothingpreview.js | 328 | The preview of ONE piece of clothing (owner 22-11: "I expect a preview of the piece itself per item, not of Tammo"). |
+| clothingpreview.js | 341 | The preview of ONE piece of clothing (owner 22-11: "I expect a preview of the piece itself per item, not of Tammo"). |
 | clothingsfx.js | 31 | De geluiden van kleding (epic Kleding, ronde 4): kleding ritselt bij aan- en uittrekken, een rits bij een jas, het gordijn van het pashokje. |
 | cloud3d.js | 87 | Wolken aan de hemel (#194, #195): een laag lage-poly wolkjes die met de camera meeloopt en langzaam rondtrekt. |
 | cloudlook.js | 52 | Wolkenlaag (#194, #195): pure keuzes voor hoeveel wolken er hangen en hoe licht ze zijn. |
@@ -1030,7 +1030,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | kiekdoarregels.js | 148 | Kiekdoar: de koppen en de pure selectie (#812/#818). |
 | kielzogveld.js | 108 | Kielzog als golfveld (#417): het wateroppervlak zelf tilt op achter een hard varende boot, in een V die met de vaart meegroeit en met de afstand uitdooft. |
 | kledingcatalogus.js | 270 | Kleding als data (#1151, blok B): badkleding, schoenen met en zonder hak, de studenten-, bejaarden- en sportsets, parodiemerken en het advies per leeftijd. |
-| kledingdikte.js | 25 | Dikte en pasvorm per kledingstuk (besluit eigenaar 19-12: "veel kleding lijkt heel erg dik, zelfs de dunne trui"). |
+| kledingdikte.js | 20 | Dikte en pasvorm per kledingstuk (besluit eigenaar 19-12: "veel kleding lijkt heel erg dik, zelfs de dunne trui"). |
 | kledingkeuze.js | 28 | Vermomming als keuze (#1639): in de outfitlijst van de kast staat per bewaarde outfit wat hij aan de politie verandert, zodat de speler zelf kiest welke outf... |
 | kledingvolume.js | 1063 | Kleding met volume (#1151): echte low-poly kledingstukken met silhouet (kragen, revers, panden, mouwen, capuchons, zolen, randen) in plaats van platte vlakken. |
 | klimstatus.js | 66 | De HUD-stand van de klimtoren (#985): puur, geen DOM en geen THREE (scripts/klimhud_test.mjs). |
@@ -1744,10 +1744,11 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | scenariolevels.js | 37 | Gemeten door scripts/audio_scenario_levels.mjs --write (EBU R128 integrated LUFS en true peak in dBTP). |
 | scenariomusic.js | 210 | Which scenario track should play instead of G-Music: 'race' during a car race, 'chase' during a police chase, 'kart' / 'padel' / 'golf' / 'klimtoren' while T... |
 | scene/blobschaduw.js | 94 | #497: de blobschaduw-pool uit scene3d.js, met de scène als host-naad. |
+| scene/camraycast.js | 59 | De camera-raycast op de chunks van scene3d.js (#497), eruit gehaald om scene3d.js onder de regelgrens te houden. |
 | scene/raychunks.js | 58 | #497: de raycast-chunks van de camera-occlusie uit scene3d.js. |
 | scene/shoreitems.js | 25 | De oeveritems van een waterpolygoon voor de shoreBatcher (staticbatch3d.js): per polygoon de meshes van zijn oever, als batchbare items. |
 | scene/waterbatch.js | 144 | Waterbatch: the surface meshes of the water polygons merged per cell (v072-perf-f1, #1460). |
-| scene3d.js | 4504 | - |
+| scene3d.js | 4451 | - |
 | scene3d/airline3d.js | 255 | De luchtlijn: in een vliegtuig, helikopter of als duif loopt de route als een RECHTE lijn door de lucht van de neus naar het doel (airguide.js heeft de reken... |
 | scene3d/boatbuoy3d.js | 80 | Dobbering van de boten: de romp volgt dezelfde golf als de watershader tekent. |
 | scene3d/census3d.js | 48 | Scene-telling per soort (v077, #1460): hoeveel knopen, meshes en matrixwandeling kost wat bovenin de scène? Geen GPU, geen tijdmeting, alleen tellen. |
