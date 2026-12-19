@@ -198,7 +198,8 @@ export function setExtraBlocked(fn) { extraBlocked = fn; }
 // The countryside's fences and herds follow it where it speaks; the hash decides where it does not.
 let extraUse = null;
 export function setExtraUse(fn) { extraUse = fn; }
-export const landUseAt = (x, y) => (extraUse ? extraUse(x, y) : null);
+// A real pasture that OSM maps as a lawn ('grasland', the BRP's grassland: worldbuilder.js fromOsm) is a meadow here.
+export const landUseAt = (x, y) => { const u = extraUse ? extraUse(x, y) : null; return u === 'grasland' ? 'weide' : u; };
 
 // The land mask of the province (countryfield.js setLandMask / landOk): the hash-grid countryside exists only there (#233).
 export { setLandMask, landOk } from './countryfield.js';

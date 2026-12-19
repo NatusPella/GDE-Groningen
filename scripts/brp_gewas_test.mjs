@@ -82,6 +82,25 @@ const weideMetUien = A.designParcel({ ...P, id: 'pweide0000002', kind: 'w', crop
 ok(weideMetUien.plots.some((q) => q.role === 'crop') && weideMetUien.kind === 'w', 'de BRP wint van de OSM-soort voor het beeld, de soort van Bezit blijft');
 ok(A.landKindOf({ kind: 'a', crop: 'fruit' }) === 'b' && A.landKindOf({ kind: 'w' }) === 'w' && A.realCropOf({ crop: 'onzin' }) === null, 'landKindOf en realCropOf');
 
+// ---- een gemapt gazon dat de BRP als grasland kent wordt een weide (worldbuilder.js fromOsm ctx.grassland), los van Bezit
+const WB = await import('../game/js/worldbuilder.js');
+const { rdToWgs } = await import('../game/js/rdnew.js');
+const wayOf = (P, tags) => ({ type: 'way', id: 7, tags, g: [...P, P[0]].map(([x, y]) => { const [rx, ry] = worldToRd(x, y); return rdToWgs(rx, ry); }) });
+const big = sq(1000, 2000, 150, 100), small = sq(1000, 2000, 60, 60);
+const parcelsOf = (el, ctx) => WB.fromOsm(el, ctx).filter((f) => f.kind === 'parcels');
+const yes = { grassland: () => true }, no = { grassland: () => false };
+ok(parcelsOf(wayOf(big, { landuse: 'grass' }), yes).map((f) => f.row.use).join() === 'grasland', 'gazon van 1,5 ha met BRP-gras: een grasland-perceel');
+ok(parcelsOf(wayOf(big, { landuse: 'grass' }), no).length === 0 && parcelsOf(wayOf(big, { landuse: 'grass' }), {}).length === 0, 'zonder BRP-gras (of zonder BRP) geen perceel');
+ok(parcelsOf(wayOf(small, { landuse: 'grass' }), yes).length === 0, `onder ${WB.GRASSLAND_MIN_M2} m2 geen grasland-perceel`);
+ok(WB.fromOsm(wayOf(big, { landuse: 'grass' }), yes).some((f) => f.kind === 'green'), 'het groen blijft');
+ok(parcelsOf(wayOf(big, { landuse: 'meadow' }), yes).map((f) => f.row.use).join() === 'weide', 'een OSM-weide blijft een weide');
+ok(X.USE_TO_KIND.grasland === undefined, 'grasland hoort niet bij de koopbare percelen (de ids van Bezit blijven gelijk)');
+await import('./node3d.mjs');
+const CE = await import('../game/js/countryedge.js');
+CE.setExtraUse(() => 'grasland');
+ok(CE.landUseAt(0, 0) === 'weide', 'het platteland ziet een grasland als weide (vee)');
+CE.setExtraUse(null);
+
 // ---- de rotatie per streek uit de BRP (gewas_realisme_audit.mjs --sets -> ruralarea.js CROP_SETS)
 const GA = await import('./world/gewas_realisme_audit.mjs');
 const rot = GA.rotationFromShares({ graan: 50, aardappelen: 30, bieten: 15, koolzaad: 1 });

@@ -38,6 +38,17 @@ import { snapSignals, junctionsOf } from './junction_tiles.mjs';
 import { profileFeats, cutZ, cutZt } from './province_profile.mjs';
 import { clearPackTrees } from './tegel_schoon.mjs';
 import { writeBezitIndex, PARCEL_FILE, BUILDING_FILE, SHAPE_FILE } from './bezit_index.mjs';
+import { readBrp, decodeBrp, brpIndex, cropOfParcel } from './brp_gewas.mjs';
+
+// The BRP Gewaspercelen (data/cache/brp, fetch_brp.mjs; ontwikkelingsdata buiten git): a mapped lawn of a hectare or more that the BRP
+// knows as farmed grass becomes a pasture parcel (worldbuilder.js fromOsm). Without the file the build is as before.
+function grasslandCtx() {
+  const brp = readBrp();
+  if (!brp) { console.log('  BRP: geen data/cache/brp (node scripts/world/fetch_brp.mjs); geen echte graslanden'); return {}; }
+  const ix = brpIndex(decodeBrp(brp));
+  console.log(`  BRP ${brp.year}: ${ix.size} gewaspercelen voor de graslanden`);
+  return { grassland: (P) => { const c = cropOfParcel(ix, P); return !!c && c.look === 'gras'; } };
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PROVINCE_BUILDER = 1;
@@ -442,7 +453,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
   const urbanAt = urbanFromGrid(prov.urban);
   // 3D BAG heights and roofs (bag3d.mjs): the same OSM buildings, measured where the BAG has them
   const bag3d = bag.length ? bagMatcher(bag) : null;
-  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), signs: true };
+  const ctx = { urbanAt, village: (x, y) => urbanAt(x, y) >= 0.5, bag3d, monument: monumentMatcher(), signs: true, ...grasslandCtx() };
   // tiles per pack
   const byPack = new Map();
   const city = [];
