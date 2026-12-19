@@ -1856,7 +1856,7 @@
     "ctxidentiteit",
     "onboarding",
     "launchchoice*",
-      "serverbrowser*",
+    "serverbrowser*",
     "openingstart",
     "coopmeedoen"
    ],
@@ -3559,6 +3559,34 @@
   {
    "glob": "taxiklanten",
    "reden": "S16 #1676: pure klantkeuze, fooi en teller van de eigen taxidienst; elke speler rijdt zijn eigen dienst, niets over het net."
+  },
+  {
+   "glob": "animmachine",
+   "reden": "v077 #1605: pure omzetting van de animatietabel naar een toestandsmachine voor de test; draait lokaal, over het net gaat alleen encodeAnimState, geen hostrecht."
+  },
+  {
+   "glob": "bukken",
+   "reden": "v077 #1616: pure regel voor bukken met een tik; alleen de eigen houding gaat al over het net (crouching), de instelling is lokaal per speler."
+  },
+  {
+   "glob": "camerarecenter",
+   "reden": "v077 #1616: pure keuze van de terugdraaisnelheid van je eigen camera; niets over het net, geen hostrecht."
+  },
+  {
+   "glob": "lichtreactie",
+   "reden": "v077 #1627: pure regels voor richtingaanwijzers in het verkeer; draait bij wie het spel opende voor elk voertuig met een mens erachter (host en gast gelijk), de gast ziet het via de snapshot, geen beloning, geen hostrecht."
+  },
+  {
+   "glob": "menigtopkijken",
+   "reden": "v077 #1627: pure regel waarmee een publiek naar een knal kijkt; elke speler tekent zijn eigen publiek, geen netwerkstaat, geen hostrecht."
+  },
+  {
+   "glob": "passanthulp",
+   "reden": "v077 #1679: pure regels voor een gevallen voetganger overeind helpen en duwen; per speler en lokaal (eigen naam, eigen dagplafond #429), de voetganger is van de wereld."
+  },
+  {
+   "glob": "passanthulplive",
+   "reden": "v077 #1679: E en de reputatiehaak voor passanthulp; per speler en lokaal, een gast helpt in zijn eigen beeld, niets over het net, geen hostrecht."
   }
  ],
  "opslag": {
