@@ -43,8 +43,9 @@ import { inWereld } from './eigenslaap.js';
 import { FAREWELL } from './beppe_texts.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { noteMoney } from './finance.js';
-import { isDuel, duelBezigId, hubOpenVoorSpeler, zetLokaalDuel, wisLokaalDuel } from './coopduel.js'; // Samen spelen: de duels van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585)
+import { isDuel, duelBezigId, hubOpenVoorSpeler, zetLokaalDuel, wisLokaalDuel, zetEigenWagen, wisEigenWagen } from './coopduel.js'; // Samen spelen: de duels van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585)
 import { devWarn } from './devwarn.js';
+import { FJORD_ID, FJORD_BEZIG, gastFjordReden, gastKalenderDag } from './fjordgast.js'; // de snackwagen van een gast: eigen wagen, eigen klanten, eigen kassa (#1564)
 import { duelPoseEvent, POSE_EVERY_S, zetVolgerMaker } from './coopduelvoertuig.js'; // zijn eigen skûtsje of brommer voor de anderen (golf2 p22b)
 import { updateBridgeHits } from './bridgehitworld.js';
 
@@ -195,7 +196,7 @@ function placeSpots() {
   spotsGast = gast;
   spots = [];
   for (const def of CHALLENGES) {
-    if (gast && !isDuel(def.id)) continue; // een gast speelt de duels van Jelle zelf; de bruggenrace is een wedstrijd en de Fjord is van zijn eigen opslag
+    if (gast && !isDuel(def.id) && def.id !== FJORD_ID) continue; // een gast speelt de duels van Jelle zelf en doet zijn eigen dienst in de snackwagen uit zijn eigen opslag; de bruggenrace is een wedstrijd
     let list = [];
     try { list = def.spots(world) || []; } catch (e) { console.error('postgame spots', def.id, e); }
     for (const q of list) {
@@ -245,7 +246,10 @@ function nearestSpot(w) {
   return best;
 }
 
+// De snackwagen van een gast staat in zijn eigen opslag (getOwnedEntries); hij zet hem zelf op de plek, dus hij hoeft er niet mee aan te komen.
+function eigenWagenEntry() { return getOwnedEntries().find((e) => e.key === 'fjordfrituur') || null; }
 function vehicleProblem(w, s) {
+  if (isGast(w) && s.def.id === FJORD_ID) { const o = eigenWagenEntry(); return gastFjordReden({ wagen: !!o, kwijt: !!(o && o.lost), inVoertuig: !!hoofdspeler(w).inVehicle }); }
   const v = hoofdspeler(w).inVehicle;
   if (!s.def.vehicle) return v ? 'Stap eerst uit' : null;
   if (!v || !s.def.vehicle(v)) return s.def.need || 'Kom met het juiste voertuig';
@@ -313,7 +317,7 @@ function startWedstrijd(id, sc) {
 function startChallenge(s, sc = null) {
   const def = s.def;
   const r = { def, spot: s, world, t: 0, data: {}, ui: ensureUi(), lastSay: -99, done: false };
-  if (isGast(world)) { const p = hoofdspeler(world); r.gastStart = { x: p.x, y: p.y, angle: p.angle }; zetLokaalDuel(world); } // een gast: zijn lichaam blijft op zijn eigen scherm en komt hier terug (stopRun)
+  if (isGast(world) && isDuel(def.id)) { const p = hoofdspeler(world); r.gastStart = { x: p.x, y: p.y, angle: p.angle }; zetLokaalDuel(world); } // een gast: zijn lichaam blijft op zijn eigen scherm en komt hier terug (stopRun)
   let ok;
   try { ok = def.start(r, sc); } catch (e) { console.error('postgame start', def.id, e); ok = 'Er ging iets mis bij het klaarzetten'; }
   if (ok !== true) {
@@ -322,6 +326,7 @@ function startChallenge(s, sc = null) {
     return false;
   }
   run = r;
+  if (isGast(world) && def.id === FJORD_ID) { world.coopEigenWagenVoertuig = r.data.truck || null; zetEigenWagen(world); poseT = 0; } // zijn wagen is van zijn eigen scherm, de anderen zien hem als volger
   world.challenge = { id: def.id, name: def.name };
   ui.root.hidden = false;
   ui.root.dataset.kind = def.icon;
@@ -442,6 +447,7 @@ function stopRun() {
   if (!r) return;
   try { r.def.stop(r); } catch (e) { console.error('postgame stop', e); }
   if (r.gastStart) gastOpruimen(r);
+  else if (r.def.id === FJORD_ID && isGast(world)) { poseWeg(world); wisEigenWagen(world); world.coopEigenWagenVoertuig = null; } // de wagen van een gast gaat weg, de volger bij de anderen ook
   world.challenge = null;
   world.challengeHud = null;
   world.challengeTarget = null;
@@ -621,12 +627,12 @@ function dayWage(w) {
   if (!Number.isFinite(c)) return;
   const prev = lastClock;
   lastClock = c;
-  const day = w.calendar && w.calendar.day;
+  const day = isGast(w) ? gastKalenderDag(w) : w.calendar && w.calendar.day; // een gast telt de speldag van de wereld waar hij in speelt (coopDag)
   let due;
   if (Number.isFinite(day)) { const r = fjordPayDue(lastPayDay, day, c); lastPayDay = r.lastDay; due = r.pay; }
   else due = prev != null && prev < FJORD_DAY_HOUR && c >= FJORD_DAY_HOUR && c - prev < 1;
   if (!open || !state.revealed || !due) return;
-  if (!ownTruck(w)) return; // zonder wagen in de wereld geen omzet
+  if (isGast(w) ? !eigenWagenEntry() || eigenWagenEntry().lost : !ownTruck(w)) return; // zonder wagen (een gast: in zijn eigen opslag) geen omzet
   const pay = fjordPassief(fjordSave().upgrades, { open: true });
   if (pay <= 0) return;
   noteMoney('Bezit'); // S1 (#1475): de dagomzet van de Fjord staat in het kasboek bij Bezit, niet bij Overig
@@ -854,7 +860,8 @@ export function updatePostgame(dt, w) {
     if (open && spots && document.body.classList.contains('game-started')) invite();
   }
   updateSub(dt);
-  if (!gast) { dayWage(w); updateGuide(dt, w); } // de dagloon van de Fjord en de gps naar de volgende uitdaging zijn van het spel van de host
+  dayWage(w); // de dagomzet van de Fjord is van de eigen wagen en de eigen opslag van elke speler, ook van een gast (#1564)
+  if (!gast) updateGuide(dt, w); // de gps naar de volgende uitdaging is van het eigen spel van wie het opende; een gast heeft de eigen route niet
   for (const d of CHALLENGES) if (d.idle && (!gast || isDuel(d.id))) d.idle(w, dt);
   if (!gast) meldHost(w);
   else if (open && (koeTick += dt) > 2) { koeTick = 0; const hp = hoofdspeler(w); if (hp && w.map) { try { koeNear(w.map, hp.x, hp.y); } catch (e) { devWarn('postgame.koe', e); } } }
@@ -885,7 +892,8 @@ export function updatePostgame(dt, w) {
   }
   if (!run) return;
   const r = run;
-  if (gast) gastStap(dt, w); // zijn eigen lichaam of voertuig, met zijn eigen physics (de host draait player.update in updateGameplay)
+  if (gast && r.def.id === FJORD_ID) gastWagenStap(dt, w, r);
+  else if (gast) gastStap(dt, w); // zijn eigen lichaam of voertuig, met zijn eigen physics (de host draait player.update in updateGameplay)
   if (!isCinematicActive('pg-intro') || r.def.duringIntro) {
     r.t += dt;
     try { r.def.update(r, dt); } catch (e) { console.error('postgame update', e); finish(r, { aborted: true, reason: 'Uitdaging afgebroken' }); return; }
@@ -903,6 +911,7 @@ function meldHost(w) {
 
 zetVolgerMaker((soort, x, y, a) => { // de volger van een gast: een echt voertuig bij de host (coopduelvoertuig.js blijft zonder three.js)
   if (soort === 'moped') return makeTwoWheeler('moped', x, y, a);
+  if (soort === 'snackwagen') { const t = new Vehicle(x, y, a, identityModel('snackwagen')); t.isFoodtruck = true; return t; }
   const v = new Vehicle(x, y, a, { ...BOAT_KINDS.skutsje }); v.isBoat = true; return v;
 });
 // Zijn eigen skûtsje of brommer voor de anderen (coopduelvoertuig.js): de pose naar de host, hoogstens POSE_EVERY_S, en één keer 'weg'.
@@ -939,8 +948,23 @@ function gastStap(dt, w) {
   poseMeld(w, p, dt);
 }
 
+// Een gast met zijn eigen snackwagen (#1564): de wagen staat stil op zijn eigen scherm; de anderen zien hem als volger (hoogstens POSE_EVERY_S).
+function gastWagenStap(dt, w, r) {
+  zetEigenWagen(w);
+  const v = r.data && r.data.truck;
+  if (!v || typeof w.coopDuelPose !== 'function') return;
+  poseT -= dt;
+  if (poseT > 0) return;
+  poseT = POSE_EVERY_S; poseAan = true;
+  try { w.coopDuelPose(duelPoseEvent('snackwagen', v.x, v.y, v.angle, 0)); } catch (e) { devWarn('postgame.pose', e); }
+}
+
 // Elk beeld in de gastlus (coopgastlokaal.js): de toetsen van het lopende duel, en welk duel het is (voor het bezig-bericht aan de host).
 export function postgameGastBezig(w) {
+  if (run && run.def.id === FJORD_ID) { // de snackwagen: zijn lichaam blijft bij het luik staan bij de host, de wagen is lokaal
+    if (run.def.keys && w.input) run.def.keys(run, w.input);
+    return FJORD_BEZIG;
+  }
   if (!run || !isDuel(run.def.id)) return null;
   if (run.def.keys && w.input) run.def.keys(run, w.input);
   zetLokaalDuel(w);

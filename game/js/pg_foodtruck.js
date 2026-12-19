@@ -15,6 +15,7 @@ import { FJORD_UPGRADE_DAG, fjordDagomzet, fjordPassief } from './fjordcijfers.j
 export { fjordDagomzet, fjordPassief } from './fjordcijfers.js';
 import { isToday } from './calendarday.js';
 import { sfxEvent } from './sfx/haken.js';
+import { maakVirtueleKlant, isVirtueleKlant, virtueleKlantStap, gastLuikDicht, segmentHoek } from './fjordgast.js'; // een gast doet zijn eigen dienst met klanten van zijn eigen scherm (#1564)
 
 // The snackwagen, after the story: drive the foodtruck (shops.js
 // 'fjordfrituur') to a busy spot, stop, open the hatch (E) and serve the
@@ -226,8 +227,17 @@ function walkCustomer(w, d, q, tx, ty, speed, dt, reach) {
   return done;
 }
 
+// de geduld van een klant (met de pan als upgrade)
+function patienceVan(f) {
+  return (PATIENCE[0] + Math.random() * (PATIENCE[1] - PATIENCE[0])) * f * (has('pan') ? 1.25 : 1);
+}
+
 function spawnCustomer(run) {
   const w = run.world, d = run.data, v = d.truck;
+  if (d.gastWagen) { // een gast: geen voetganger uit de wereld van de gastheer lenen, de klant is van zijn eigen scherm
+    d.queue.push({ ped: maakVirtueleKlant(), order: makeOrder(d.level), patience: patienceVan(1), max: patienceVan(1), greeted: true, arrived: false });
+    return true;
+  }
   for (let t = 0; t < 30; t++) {
     const a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 10;
     const x = v.x + Math.cos(a) * r, y = v.y + Math.sin(a) * r;
@@ -235,17 +245,28 @@ function spawnCustomer(run) {
     if (t < 18 && toLocal(v, d.side, x, y).l < 1) continue;
     if (!walkable(w.map, x, y) || onRoad(w.map, x, y)) continue;
     const ped = spawnPed(w, x, y, a + Math.PI);
-    const pat = PATIENCE[0] + Math.random() * (PATIENCE[1] - PATIENCE[0]);
-    d.queue.push({ ped, order: makeOrder(d.level), patience: pat * (has('pan') ? 1.25 : 1), max: pat * (has('pan') ? 1.25 : 1), greeted: false, arrived: false });
+    const pat = patienceVan(1);
+    d.queue.push({ ped, order: makeOrder(d.level), patience: pat, max: pat, greeted: false, arrived: false });
     return true;
   }
   return false;
 }
 
 function leave(run, q, text) {
+  if (isVirtueleKlant(q.ped)) return; // een klant van het eigen scherm van een gast: niets in de wereld om vrij te laten
   const w = run.world;
   if (text) pedSay(w, q.ped, text, 3);
   freePed(q.ped, 0);
+}
+
+// Een gast: zijn eigen snackwagen op de plek van de Fjord (in zijn eigen voertuigenlijst; de anderen zien hem via de pose, postgame.js).
+function zetGastWagen(w, spot) {
+  const { x, y } = spot;
+  const rp = w.map && w.map.nearestRoadPoint ? w.map.nearestRoadPoint(x, y, 40, true) : null;
+  const v = new Vehicle(x, y, rp && rp.road ? segmentHoek(rp.road.pts, x, y) : 0, identityModel('snackwagen'));
+  v.isFoodtruck = true; v.missionCar = true; v.playerOwned = true; v.scripted = true; v.driver = 'moored'; v.speed = 0;
+  w.vehicles.push(v);
+  return v;
 }
 
 export const FJORD = {
@@ -272,11 +293,12 @@ export const FJORD = {
     return `${s.data.spot.name}: ${b.label}`;
   },
   start(run) {
-    const w = run.world, v = hoofdspeler(w).inVehicle;
+    const w = run.world, gast = w.coopRole === 'client';
+    const v = gast ? zetGastWagen(w, run.spot) : hoofdspeler(w).inVehicle; // een gast zet zijn eigen wagen op de plek en staat bij het luik
     if (!isTruck(v)) return 'Kom met de snackwagen';
     const b = run.spot.data.spot.busy(w);
     Object.assign(run.data, {
-      truck: v, x0: v.x, y0: v.y, side: pickHatchSide(w.map, v), throttleT: 0, level: b.level * (has('bel') ? 1.25 : 1), label: b.label, where: run.spot.data.spot.name,
+      truck: v, gastWagen: gast, x0: v.x, y0: v.y, side: pickHatchSide(w.map, v), throttleT: 0, level: b.level * (has('bel') ? 1.25 : 1), label: b.label, where: run.spot.data.spot.name,
       left: SHIFT_S + (has('neon') ? 20 : 0), spawnT: 1.2, queue: [], tray: [], served: 0, wrong: 0, lost: 0, earned: 0, flash: null, rushSaid: false,
     });
     v.speed = 0;
@@ -295,12 +317,15 @@ export const FJORD = {
     }
     if (input.wasPressed('backspace') || input.wasPressed('0')) { input.consume('backspace'); input.consume('0'); d.tray = []; }
     if (input.wasPressed(' ') || input.wasPressed('enter')) { input.consume(' '); input.consume('enter'); d.serve = true; }
-    d.wantsDrive = !d.ended && input.axis()[1] < 0;
+    d.wantsDrive = !d.ended && !d.gastWagen && input.axis()[1] < 0; // een gast rijdt niet weg: hij loopt van het luik weg om te sluiten
   },
   update(run, dt) {
     const w = run.world, d = run.data, v = d.truck;
     const moved = Math.hypot(v.x - d.x0, v.y - d.y0);
-    if (hoofdspeler(w).inVehicle !== v || moved > 4 || v.wrecked) { end(run, moved > 4 ? 'De truck schoof weg: luik dicht.' : 'Luik dicht.'); return; }
+    if (d.gastWagen) {
+      const p = hoofdspeler(w);
+      if (gastLuikDicht(p.x, p.y, v.x, v.y) || !w.vehicles.includes(v)) { end(run, 'Je liep weg: luik dicht.'); return; }
+    } else if (hoofdspeler(w).inVehicle !== v || moved > 4 || v.wrecked) { end(run, moved > 4 ? 'De truck schoof weg: luik dicht.' : 'Luik dicht.'); return; }
     // holding the throttle closes up: the truck stays on its brakes until the queue has stepped aside
     d.throttleT = d.wantsDrive ? d.throttleT + dt : 0;
     if (d.throttleT > 0.6) { end(run, 'Luik dicht: jullie rijden door.'); return; }
@@ -317,9 +342,10 @@ export const FJORD = {
     // the queue walks up and waits; the front one's patience runs down
     for (let i = d.queue.length - 1; i >= 0; i--) {
       const q = d.queue[i];
-      if (!pedAlive(w, q.ped)) { d.queue.splice(i, 1); continue; }
+      if (!isVirtueleKlant(q.ped) && !pedAlive(w, q.ped)) { d.queue.splice(i, 1); continue; }
       const slot = slots[Math.min(i, slots.length - 1)];
-      if (!q.arrived) q.arrived = walkCustomer(w, d, q, slot.x, slot.y, 1.6, dt, 0.35);
+      if (isVirtueleKlant(q.ped)) { if (!q.arrived) q.arrived = virtueleKlantStap(q.ped, dt); } // de wachtrij van een gast: alleen de cijfers, zonder voetganger
+      else if (!q.arrived) q.arrived = walkCustomer(w, d, q, slot.x, slot.y, 1.6, dt, 0.35);
       else { walkCustomer(w, d, q, slot.x, slot.y, 1.2, dt, 0.35); holdPed(q.ped, fx, fy); }
       if (q.arrived && i === 0 && !q.greeted) { q.greeted = true; pedSay(w, q.ped, pick(FJORD_BUBBLES.greet), 3); }
       if (q.arrived) q.patience -= dt * (i === 0 ? 1 : 0.45);
@@ -353,7 +379,7 @@ export const FJORD = {
         d.tray = [];
       }
     }
-    w.yieldWalkers = d.queue.map((q) => q.ped);
+    w.yieldWalkers = d.queue.map((q) => q.ped).filter((pd) => !isVirtueleKlant(pd));
     if (d.flash && (d.flash.t -= dt) <= 0) d.flash = null;
     render(run);
     if (d.left <= 0) end(run, 'Einde dienst.');
@@ -364,6 +390,7 @@ export const FJORD = {
     // whoever still queues goes about their business again (on the pavement, clear of the wheels)
     for (const q of d.queue || []) leave(run, q, null);
     if (d.truck) d.truck.shiftParked = false;
+    if (d.gastWagen && d.truck) { const i = run.world.vehicles.indexOf(d.truck); if (i >= 0) run.world.vehicles.splice(i, 1); } // de eigen wagen van de gast gaat weer weg
     run.world.yieldWalkers = null;
   },
   debugVehicle(world, s) {

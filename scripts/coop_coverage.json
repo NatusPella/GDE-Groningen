@@ -438,11 +438,12 @@
     "pg_*",
     "coopduel",
     "coopduelvoertuig",
+    "fjordgast",
     "zwembad",
     "zwemstatus"
    ],
    "eigenaar": "wedstrijd",
-   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal. Carbid schieten doet iedereen lokaal (G4, 10-12), zwemmen en het reuzenrad ook, met het lichaam alleen op het eigen scherm (G11, 11-12, LICHAAM_LOKAAL); fierljeppen, de koe-uitdaging en de skûtsje-sprint van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585: de hub van postgame.js draait per speler, eigen voertuig en physics, brug via de host, de anderen zien hem bezig); de regel per open activiteit (doel, stand, wegvallen) staat in COOP-GAST.md \"Open activiteiten: de Samen-regel per stuk\".",
+   "gast": "Wedstrijden tegen elkaar (E bij het startpunt, Meedoen? J of N) of lokaal op het eigen scherm; de HUD-strook is altijd lokaal. Carbid schieten doet iedereen lokaal (G4, 10-12), zwemmen en het reuzenrad ook, met het lichaam alleen op het eigen scherm (G11, 11-12, LICHAAM_LOKAAL); de snackwagen van de Fjord doet een gast zelf met zijn eigen wagen en eigen klanten (v077-s-host2, #1564); fierljeppen, de koe-uitdaging en de skûtsje-sprint van Jelle doet elke speler zelf (golf2 p22b, #1583, #1585: de hub van postgame.js draait per speler, eigen voertuig en physics, brug via de host, de anderen zien hem bezig); de regel per open activiteit (doel, stand, wegvallen) staat in COOP-GAST.md \"Open activiteiten: de Samen-regel per stuk\".",
    "beloning": "Per plek (races, golf) of per speler (hengelen, pannenkoeken); record en medaille per speler.",
    "wegval": "Wie wegvalt telt niet mee; niet halverwege aansluiten (uitnodiging vooraf).",
    "test": [
@@ -461,6 +462,8 @@
     "scripts/coopbezig_test.mjs",
     "scripts/coop/duelgast_test.mjs",
     "scripts/coop/duelgast_hub_test.mjs",
+    "scripts/coop/fjordgast_test.mjs",
+    "scripts/coop/fjordgast_hub_test.mjs",
     "scripts/coopstatus_test.mjs",
     "scripts/coop/hostonly_gelijk_test.mjs",
     "scripts/simhud_layout_test.mjs",

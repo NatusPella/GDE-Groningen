@@ -64,3 +64,9 @@ export function brugVraagMag(stand, slot, nu) {
   stand[slot] = nu;
   return true;
 }
+
+// ---- de eigen snackwagen van een gast (#1564, fjordgast.js): zijn lichaam blijft bij de host (hij staat bij het luik), alleen zijn wagen is van zijn eigen scherm
+export const WAGEN_HOUD_S = 0.5;
+export const eigenWagen = (world) => !!world && Number.isFinite(world.coopEigenWagen) && world.coopEigenWagen > (world.time || 0);
+export function zetEigenWagen(world) { if (!world) return false; world.coopEigenWagen = (world.time || 0) + WAGEN_HOUD_S; return true; }
+export function wisEigenWagen(world) { if (!world) return false; world.coopEigenWagen = null; return true; }

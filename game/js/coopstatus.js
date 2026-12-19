@@ -135,7 +135,7 @@ const MINIGAME = {
   padel: WERKT, kartrace: WERKT,
   // G17 (#1460): de duels van Jelle (fierljep, koe, skûtsje) werken sinds golf2 p22b (#1583, #1585): de hub van postgame.js draait bij elke speler zelf,
   // met een eigen voertuig en physics op zijn eigen scherm (coopduel.js); de anderen zien hem bezig (coopbezig.js). De heli werkt sinds #1586 (heliringwedstrijd.js).
-  racers: WERKT, pg_bruggenrace: WERKT, carbid: WERKT, kermis: WERKT, pg_fierljep: WERKT, pg_foodtruck: DEELS, pg_koe: WERKT, pg_skutsje: WERKT, // #675: de Fjord is lokaal (eigen wagen/omzet)
+  racers: WERKT, pg_bruggenrace: WERKT, carbid: WERKT, kermis: WERKT, pg_fierljep: WERKT, pg_foodtruck: WERKT, pg_koe: WERKT, pg_skutsje: WERKT, // #675 en #1564: de Fjord is per speler (eigen wagen, eigen klanten, eigen omzet); een gast zet zijn wagen zelf neer (fjordgast.js)
   heli: WERKT,
   // duif: de duifmodus is van wie hem start; een gast bestuurt de duif mee (as, spatie, shift, #525, pigeonmode.js), kijken, stoppen en de
   // camera blijven bij de eigenaar. Dat is deels, geen nee (de pigeon-stap van een missie werkt; G2, #1460).
@@ -188,9 +188,6 @@ export const DEELS_KEUZE = {
   // G17 (#1460): thuis (home.js, de flat in Paddepoel) had geen regel. Je flat en je startplek binnen zijn van je eigen spel; in een sessie staat
   // een gast buiten naast wie het spel opende en komt hij niet in diens flat (home.js coopVrij).
   thuis: { route: 'lokaal', rol: 'eigen huis', reden: 'Je flat en je binnenspawn zijn van je eigen spel; in een sessie start je buiten naast wie het spel opende en de flat van de ander is van hem.', kandidaat: 'lokaal', nodig: 'Op bezoek in de flat van een medespeler.' },
-  // #675: de snackwagen is van de speler, niet van de wereld. Een gast opent zijn eigen wagen in
-  // zijn eigen spel; de dagomzet en de upgrades horen bij zijn eigen save, dus er is geen gedeelde pot.
-  fjord: { route: 'lokaal', rol: 'eigen wagen', reden: 'De snackwagen en zijn dagomzet zijn van jouw eigen opgeslagen spel; een gast opent zijn eigen wagen in zijn eigen spel.', kandidaat: 'lokaal', nodig: 'Een eigen Fjord per speler in de eigen opslag.' },
 };
 export const deelsKeuzeVan = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(DEELS_KEUZE, id) ? DEELS_KEUZE[id] : null);
 

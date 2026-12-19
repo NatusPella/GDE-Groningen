@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2258 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2259 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -377,7 +377,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopclient.js | 181 | Samen spelen (#95): de spelerskant in het spel en de vaste personages, voor N spelers. |
 | coopcut.js | 432 | Samen spelen (#95): cutscenes samen bekijken, ook de openingsscène van een nieuw spel. |
 | coopdeel.js | 26 | Samen spelen (#448): verrekening. |
-| coopduel.js | 67 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
+| coopduel.js | 73 | Samen spelen (golf2 p22b, #1583, #1585): de duels van Jelle na het verhaal (fierljeppen, de koe van Ome Jan, het skûtsje) doet elke speler zelf. |
 | coopduelvoertuig.js | 88 | De boot of brommer van een gast in een duel van Jelle (golf2 p22b), voor de ANDERE spelers. |
 | coopentities3d.js | 375 | Samen spelen (#95): de wereld van de host bij een gast, getekend. |
 | coopextra.js | 1006 | Samen spelen (#428): de rest van de wereld van de host bij een gast. |
@@ -418,7 +418,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | coopspelers.js | 112 | Samen spelen (#95, #377): de lijst met spelers. |
 | coopspelersui.js | 415 | de sneltoetsen op een gekozen speler (was playercards.js): M dempt, B blokkeert, X zet eruit (met bevestiging) |
 | coopstate.js | 144 | Coöp fase 1 (#95): spelerstoestand voor twee spelers. |
-| coopstatus.js | 291 | Samen spelen: wat werkt al samen? Eén register `samenStatus` per onderdeel (missie of verhaalstap, bijbaan, activiteit, minigame, voertuig), met de status 'w... |
+| coopstatus.js | 288 | Samen spelen: wat werkt al samen? Eén register `samenStatus` per onderdeel (missie of verhaalstap, bijbaan, activiteit, minigame, voertuig), met de status 'w... |
 | cooptrein.js | 624 | Samen met de trein (#492): een gast stapt bij de gastheer in en rijdt als conducteur of passagier mee. |
 | coopverhaal.js | 133 | Samen spelen (#429): wat een verhaalopdracht van de gastheer betekent voor het eigen verhaal van een gast. |
 | coopwachtplek.js | 4 | Het wachtscherm van Samen spelen (coophold.js) wacht op een speler; bestaat zijn plek niet meer in het speleroverzicht van de host (verwijderd of vervallen),... |
@@ -616,6 +616,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | firststeps.js | 89 | The first ten minutes, pure rules (no DOM, no storage, no world reads): scripts/firststeps_test.mjs runs them in node. |
 | fishmodels.js | 171 | The fish of the fish book (visdata.js) as 3D models, at their real length (visdata.js lengte): perch, carp, bream and roach on a recoloured pack fish (Quater... |
 | fjordcijfers.js | 17 | #675: de cijfers van de snackwagen, puur en zonder THREE: de dagomzet groeit met de gekochte upgrades en de passieve opbrengst is daar een deel van — alleen ... |
+| fjordgast.js | 61 | Samen spelen (#1564, v077-s-host2): de snackwagen van de Fjord voor elke speler. |
 | fjordtrain.js | 266 | H16 "Iedereen heeft een rode auto gezien": the goods train to Leeuwarden that Durk and Douwe load Tessa's Fjord onto. |
 | flat_location.js | 6 | De ene plek van "de flat in Paddepoel" voor het verhaal (#1430): de verharding voor het portiek aan de Pleiadenlaan, 9 m van de toren (home.js TOWER, OSM-way... |
 | flatbuilding.js | 162 | The model of a multi-storey residential tower (#1556, epic #1555), pure data: no THREE, no map. |
@@ -717,7 +718,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | gfxprofile.js | 657 | Graphics presets, GPU detection, the first-run advice card and dynamic resolution. |
 | ghostmesh.js | 31 | The see-through ghost car of a drift run (ghostreplay.js has the maths). |
 | ghostreplay.js | 89 | Ghost replay: record the path of your best run, play it back as a see-through ghost on the next one. |
-| glyphs.js | 237 | Keycaps follow the player's controls. |
+| glyphs.js | 245 | Keycaps follow the player's controls. |
 | goal_compass.js | 26 | Overzicht: the compass for the hero card. |
 | goal.js | 211 | The player's own goal ("Doel"): exactly one thing they picked themselves, a mission or klus, a minigame, a bijbaantje, a post-game challenge or just a place ... |
 | goalreach.js | 40 | When is a place goal reached (S7, #1479, reizen-audit K2)? Within REACH_M of the pin, as before. |
@@ -1311,7 +1312,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pg_bruggenrace.js | 412 | AAA bijbanen (PG-bruggen): publiek langs de kade bij de start en de laatste brug, een startsein, een sting bij elke brug en een waarschuwing in de laatste mi... |
 | pg_fierljep_stappen.js | 9 | De stappenstrook van de fierljepsprong (puur, zonder three; #989). |
 | pg_fierljep.js | 305 | Fierljep-duel: Jelle sets a mark over a canal (fierljep.js poleVault), the player gets three jumps with a timing minigame (run-up, the grab, the climb); the ... |
-| pg_foodtruck.js | 438 | - |
+| pg_foodtruck.js | 465 | - |
 | pg_koe.js | 640 | De Koe van Ome Jan (post-game, postgame.js challenge def): Durk and Douwe have taken Ome Jan's prize cow Geertje to a barn a few fields away, to show her at ... |
 | pg_lines.js | 79 | Spoken lines of the post-game (postgame.js and the pg_*.js challenges) as pure data, so scripts/voicelines_collect.mjs can read them in Node. |
 | pg_skutsje_brug.js | 13 | De brug in de skûtsje-sprint als strook (#989): wie de brug niet ziet openen weet niet waarom hij moet wachten. |
@@ -1375,7 +1376,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | portalcut3d.js | 207 | Openings where a street, cycleway or footway runs through a building (passages.js): the building materials discard their fragments inside the passage boxes n... |
 | poseclips.js | 561 | Pose-clips voor cutscenes (#955 #956): een bibliotheek van gebaren en handelingen als keyframe-tabellen, zonder mocap en zonder assets. |
 | postfx3d.js | 395 | Post chain per quality preset: 'laag' renders straight to the screen (through an MSAA target + output pass when the canvas has no native AA), 'middel' adds g... |
-| postgame.js | 1038 | The post-game: once the story's ending card has played (story.js, read only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels and the sna... |
+| postgame.js | 1062 | The post-game: once the story's ending card has played (story.js, read only), Jelle Terpstra challenges Tammo and Tessa to three replayable duels and the sna... |
 | postsamples.js | 12 | #658: de MSAA-samplekeuze hing aan de pixelratio, waardoor een adaptieve stap omlaag (pr onder 1,75) juist van 2 naar 4 samples sprong en de post-keten opnie... |
 | praatterug.js | 91 | Praat terug (golf4-g2-npc, audit3 pakket B): één toets (0) om de dichtstbijzijnde voorbijganger te groeten of aan te spreken, en "Sorry, hier" om een getuige... |
 | praatteruglive.js | 181 | De haken van praatterug.js naar het spel (golf4-g2-npc, audit3 pakket B): toets 0 groet of spreekt de dichtstbijzijnde voorbijganger aan, of zegt sorry tegen... |

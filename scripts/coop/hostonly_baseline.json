@@ -3,7 +3,6 @@
   "activiteit/safehuis": "deels (lokaal)",
   "activiteit/thuis": "deels (lokaal)",
   "minigame/duif": "deels",
-  "minigame/pg_foodtruck": "deels",
   "missie/boat": "deels",
   "missie/stunt": "deels",
   "regel/bijbanen": "deels",
@@ -412,6 +411,11 @@
    "host": 0
   },
   "pets.js": {
+   "rol": 1,
+   "zin": 0,
+   "host": 0
+  },
+  "pg_foodtruck.js": {
    "rol": 1,
    "zin": 0,
    "host": 0
