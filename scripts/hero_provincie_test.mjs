@@ -84,7 +84,7 @@ for (const e of PROV_ENTRIES) {
       const sh = sealedShell(m.B, e);
       ok(sh.ratio >= 0.99, `${tag}: gesloten schil, omtrekdekking >= 99%`, `${(sh.ratio * 100).toFixed(1)}% (${sh.covered}/${sh.samples}), eerste gat ${JSON.stringify(sh.missing)}`);
       per.sh = sh;
-      const J = jaccard(m.B, e, Math.max(0.5, Math.sqrt((e.len * e.wid) / 400000)));
+      const J = jaccard(m.B, e, Math.max(Math.min(0.5, Math.sqrt(e.len * e.wid) / 40), Math.sqrt((e.len * e.wid) / 400000)));
       ok(J >= 0.9, `${tag}: voetafdruk tegen de omtrek (Jaccard >= 0,9)`, J.toFixed(3));
       per.J = J;
       totalL0.push({ id: e.id, tris: m.tris });

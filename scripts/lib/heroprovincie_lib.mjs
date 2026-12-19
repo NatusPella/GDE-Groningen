@@ -47,7 +47,7 @@ const areaOf = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p 
 export function sealedShell(B, e, { step = 1.5, inset = e.fam === 'hangar' ? 0.8 : 0.35 } = {}) { // an arch hall curves in at the foot: its outline is checked 0.8 m inside
   const P = outlineOf(e), sgn = areaOf(P) >= 0 ? 1 : -1;
   const boxes = solidBoxes(B);
-  const heights = [0.8, 1.8];
+  const heights = e.fam === 'mast' || e.fam === 'baken' ? [0.4] : [0.8, 1.8]; // a lattice mast stands on a low pad
   let samples = 0, covered = 0, missing = null;
   for (let i = 0; i < P.length; i++) {
     const a = P[i], b = P[(i + 1) % P.length];

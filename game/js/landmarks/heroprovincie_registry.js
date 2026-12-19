@@ -1,6 +1,7 @@
 import { HERO_PROV_MODELS, HERO_PROV_SITES } from './heroprovincie_sites.js';
 import * as HAL from './heroprovincie_hal.js';
-import { LOOKS } from './heroprovincie_looks.js';
+import { buildMast, farMast, buildBaken, farBaken } from './heroprovincie_mast.js';
+import { lookFor } from './heroprovincie_looks.js';
 import { buildTank, farTank, buildSilo, farSilo, buildStack, farStack, buildWatertower, farWatertower } from './heroprovincie_rond.js';
 
 // Hero-landmarks provincie: the registry (docs/LANDMARKS-HERO-PROVINCIE.md). One entry per model (family + size + height); the sites
@@ -24,6 +25,9 @@ const FAMILIES = {
   gemaal: { build: HAL.buildGemaal, far: HAL.farGemaal, tri0: [6000, 60000], tri1: [30, 6500], reach: 1 },
   visafslag: { build: HAL.buildVisafslag, far: HAL.farVisafslag, tri0: [15000, 60000], tri1: [500, 6500], reach: 1.4 },
   expo: { build: HAL.buildExpo, far: HAL.farExpo, tri0: [15000, 60000], tri1: [500, 6500], reach: 1.2 },
+  huis: { build: HAL.buildHuis, far: HAL.farHuis, tri0: [1000, 60000], tri1: [30, 6500], reach: 1 },
+  mast: { build: buildMast, far: farMast, tri0: [6000, 60000], tri1: [300, 6500], reach: 1.5 },
+  baken: { build: buildBaken, far: farBaken, tri0: [1200, 60000], tri1: [100, 6500], reach: 1 },
   hangar: { build: HAL.buildHangar, far: HAL.farHangar, tri0: [6000, 60000], tri1: [30, 6500], reach: 1 },
 };
 export const PROV_FAMILIES = Object.keys(FAMILIES);
@@ -32,10 +36,11 @@ export const PROV_ENTRIES = HERO_PROV_MODELS.filter((m) => FAMILIES[m.fam]).map(
   const f = FAMILIES[m.fam];
   return {
     id: m.id, keys: [], realH: m.h, fam: m.fam, poly: m.poly, round: m.round, len: m.len, wid: m.wid,
-    build: (B, P) => f.build(B, { ...P, poly: m.poly, round: m.round, look: { ...(LOOKS[m.fam] || {}), ...(LOOKS[m.id] || {}) } }),
-    far: (B, P) => f.far(B, { ...P, poly: m.poly, round: m.round, look: { ...(LOOKS[m.fam] || {}), ...(LOOKS[m.id] || {}) } }),
-    // small things (under 12 m high) start at 6.000 triangles, like the small city landmarks (ADR 0077)
-    tri0: m.len * m.wid < 150 ? [Math.min(2000, f.tri0[0]), f.tri0[1]] : m.h < 12 ? [Math.min(6000, f.tri0[0]), f.tri0[1]] : f.tri0, tri1: f.tri1, reach: f.reach,
+    build: (B, P) => f.build(B, { ...P, poly: m.poly, round: m.round, look: lookFor(m.id, m.fam) }),
+    far: (B, P) => f.far(B, { ...P, poly: m.poly, round: m.round, look: lookFor(m.id, m.fam) }),
+    // small things start lower, like the small city landmarks (ADR 0077: from 6.000 for small buildings; the smallest houses, bakens and
+    // pump stations from 1.000): the floor grows with the footprint, 3 triangles per m2, never above the family's own
+    tri0: m.len * m.wid < 6000 ? [Math.min(f.tri0[0], Math.max(1000, Math.round(m.len * m.wid * 3))), f.tri0[1]] : f.tri0, tri1: [Math.min(f.tri1[0], 30), f.tri1[1]], reach: f.reach,
   };
 });
 const BY_ID = new Map(PROV_ENTRIES.map((e) => [e.id, e]));

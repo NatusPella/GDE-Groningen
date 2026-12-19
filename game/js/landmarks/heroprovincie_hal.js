@@ -9,7 +9,7 @@ import { hash2 } from '../rng.js';
 
 const TAU = Math.PI * 2;
 // the room the roof furniture needs under the model height: a hall is built to H - 0.25 - gear and the units stand on its slab
-const gear = (H) => Math.min(2.6, H * 0.1);
+const gear = (H) => Math.max(1.0, Math.min(2.6, H * 0.1));
 // the most the roof furniture may rise over the slab (the model height stays within 5%)
 const roofMax = (H) => gear(H) + H * 0.03;
 // the first (x, z, w, d) of a list of candidate rectangles that lies inside the outline, else null
@@ -176,14 +176,15 @@ export const farDatacenter = farPowerhall;
 
 // ---- generic factory hall: a tall hall, a lean-to, pipe bridges, small stacks, loading doors ---------------------------------------------
 export function* buildHall(B, P) {
-  const poly = P.poly, H = P.h, bd = bounds(poly);
-  const roof = yield* hallShell(B, poly, { frameBay: 12, h: H - 0.25 - gear(H), clad: IC.cladSand, rib: IC.cladWhite, ribBudget: 17000, bands: [[H * 0.55, 1.4]], doors: 3, parapet: 1.0, cap: IC.steelLight });
+  const poly = P.poly, H = P.h, bd = bounds(poly), LK = P.look || {};
+  const roof = yield* hallShell(B, poly, { frameBay: 12, h: H - 0.25 - gear(H), clad: LK.clad ?? IC.cladSand, rib: LK.rib ?? IC.cladWhite, ribBudget: 17000, bands: [[H * 0.55, 1.4]], doors: 3, parapet: 1.0, cap: IC.steelLight });
   yield* steelFrame(B, poly, 0, H - 0.25 - gear(H), { bay: 12, lift: Math.max(7, H / 4), depth: 0.4, seed: 5, diag: 2 });
   yield* roofFurniture(B, poly, roof.top, { units: 22, skylights: 6, seed: 9, spacing: 9, maxH: roofMax(H) });
   // pipe bridge along the outside of the longest wall and two small stacks on the roof
   const e = edgeFrames(poly).sort((a, b) => b.len - a.len)[0], F = e.F;
-  for (let k = 0; k < 3; k++) B.fbox(F, 3, e.len - 3, 4 + k * 1.1, 4.5 + k * 1.1, 0.25, 1.05, IC.steel, G_METAL);
-  for (let a = 6; a < e.len - 5; a += 8) B.fbox(F, a, a + 0.4, 0, 7.5, 0.25, 1.15, IC.steelDark, G_METAL);
+  const sc = Math.min(1, (H - 1) / 7); // the pipe bridge keeps under the hall's height
+  for (let k = 0; k < 3; k++) B.fbox(F, 3, e.len - 3, (4 + k * 1.1) * sc, (4.5 + k * 1.1) * sc, 0.25, 1.05, IC.steel, G_METAL);
+  for (let a = 6; a < e.len - 5; a += 8) B.fbox(F, a, a + 0.4, 0, 7.5 * sc, 0.25, 1.15, IC.steelDark, G_METAL);
   const ins = insetPoly(poly, 5);
   const sx = (bd.x0 + bd.x1) / 2 + (bd.x1 - bd.x0) * 0.2, sz = (bd.z0 + bd.z1) / 2;
   if (inPoly(ins, sx, sz)) { B.frus(sx, roof.top, sz, 1.0, 0.8, Math.min(1.8, roofMax(H) - 0.1), B.sides(16), IC.steel, G_METAL); }
@@ -270,7 +271,7 @@ export const farCcgt = farPowerhall;
 // ---- pumping station (gemaal): a brick pump hall with a gable roof, tall windows, a discharge pipe over the dike, a crane beam -----------
 export function* buildGemaal(B, P) {
   const poly = P.poly, H = P.h, bd = bounds(poly), LK = P.look || {};
-  const roofH = LK.pitch ? (bd.z1 - bd.z0) * LK.pitch : H * 0.38 - 0.9;
+  const roofH = LK.pitch ? Math.min((bd.z1 - bd.z0) * LK.pitch, H * 0.5) : H * 0.38 - 0.9;
   const wallH = LK.pitch ? H - roofH - 0.9 : H * 0.62;
   prism(B, poly, 0, wallH, LK.brick ?? IC.brick, 1, 0.07);
   const edges = edgeFrames(poly);
@@ -297,6 +298,19 @@ export function* buildGemaal(B, P) {
   B.gable(x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1, wallH, H - wallH - 0.9, LK.roofColor ?? IC.tile, { over: 0.25, ribStep: 0.4 });
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   B.frus(cx + (x1 - x0) * 0.3, H - 1.2, cz, 0.45, 0.45, 1.1, B.sides(10), IC.steel, G_METAL);
+  if (LK.house) { // a chimney on the ridge and a door with a canopy on the long side
+    B.blk(cx + (x1 - x0) * 0.25, H - 1.6, cz, 0.7, 1.6, 0.7, 0, IC.brickDark, 1);
+    // shutters beside every window, a door with a canopy on the longest wall, a ridge board and gutters
+    const eds = edgeFrames(poly).sort((a, b) => b.len - a.len);
+    eds.forEach(({ F, len }, ei) => {
+      if (len < 2.5) return;
+      const n = Math.max(1, Math.floor((len - 1) / 3.4));
+      if (B.hero) for (let i = 0; i < n; i++) { const a = (len / n) * (i + 0.5) - 0.55; for (const sx of [a - 0.5, a + 1.15]) B.fbox(F, sx, sx + 0.4, 1.6, wallH - 1.2, 0, 0.1, 0x3f6b4a, G_PLAIN, 0.05); B.fbox(F, a - 0.55, a + 1.65, wallH - 0.7, wallH - 0.55, 0, 0.12, IC.steelLight, G_PLAIN); }
+      if (ei === 0 && B.hero) { const a = len / 2; B.fbox(F, a - 0.55, a + 0.55, 0, 2.1, -0.05, 0.08, IC.door ?? 0x3a2a20, G_PLAIN); B.fbox(F, a - 0.9, a + 0.9, 2.2, 2.35, 0, 0.9, IC.steelDark, G_METAL); for (const sx of [a - 0.85, a + 0.75]) B.fbox(F, sx, sx + 0.1, 0, 2.2, 0.8, 0.9, IC.steelDark, G_METAL); }
+    });
+    if (B.hero) B.blk(cx, H - 0.6, cz, x1 - x0 + 0.3, 0.14, 0.3, 0, IC.tile, 4);
+    yield; return;
+  }
   // discharge pipes leaving on the dike side, a screen and a crane beam
   for (let k = 0; k < 2; k++) pipe(B, [cx - (x1 - x0) * 0.2 + k * 3.4, 1.4, (z1 - z0) / 2], [cx - (x1 - x0) * 0.2 + k * 3.4, 3.4, (z1 - z0) / 2 + 1.7], 0.55, B.sides(16), IC.steel, G_METAL);
   B.blk(cx, wallH - 1.0, cz, (x1 - x0) * 0.8, 0.5, 0.5, 0, IC.red, G_METAL);
@@ -391,3 +405,5 @@ export function* buildHangar(B, P) {
   yield;
 }
 export const farHangar = (B, P) => farPowerhall(B, { ...P, poly: [[-P.len / 2, -P.wid / 2], [P.len / 2, -P.wid / 2], [P.len / 2, P.wid / 2], [-P.len / 2, P.wid / 2]] });
+export const buildHuis = buildGemaal;
+export const farHuis = farGemaal;

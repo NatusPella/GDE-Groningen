@@ -23,15 +23,19 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 | 2 | Delfzijl: Chemie Park (procesgebouwen 52 en 59 m, fabriekshal), afvalenergiecentrale met schoorsteen 70 m | OSM-gebouwen met hoogte, `chimney` met hoogte | gebouwd |
 | 2 | Industriehallen van Eemshaven, Delfzijl, Hoogkerk, Zoutkamp en Nieuwdorp (de 22 grootste, 8.000 tot 62.000 m2) | BAG-id, hoogte uit 3D BAG | gebouwd (22 hallen) |
 | 2 | Gemalen (Rozema, Stad en Lande, Duurswold, De Waterwolf en de benoemde kleine) | `pumping_station` met naam | gebouwd (met uiterlijk van Rozema uit Mapillary) |
-| 2 | Silo's en tanks elders in de provincie (silo vanaf 130 m2 met een bekende hoogte, tank vanaf 400 m2; de tanks van het Chemie Park en Hoogkerk) | OSM `silo` en `storage_tank` | gebouwd (automatisch gekozen; een tank zonder hoogte in de data heeft een geschatte hoogte van 0,45 x de diameter, minstens 7 m, en staat als "geschat" in de tabel) |
+| 2 | Silo's en tanks elders in de provincie (silo vanaf 130 m2 met een bekende hoogte, tank vanaf 400 m2; de tanks van het Chemie Park en Hoogkerk) | OSM `silo` en `storage_tank` | gebouwd (automatisch gekozen; de hoogte komt uit 3D BAG waar een BAG-pand op de plek staat (26 tanks) of uit de OSM-hoogte (11); voor 57 tanks zonder enige hoogte in de data is hij geschat: 0,45 x de diameter, minstens 7 m) |
 | 3 | Oostwold: hangars van het vliegveld | OSM `hangar` | gebouwd (2 hangars met boogdak) |
-| - | Vuurtorens | in de provincie staan geen vuurtorens in de data; alleen leidlichten bij Eemshaven en Delfzijl (`light_minor`) en twee in Duitsland (Emden) | niet gedaan: niets om op te zetten |
-| - | Groningen Airport Eelde | ligt in Drenthe (niet in het Groningse uittreksel) | niet gedaan |
-| - | Pieterburen (zeehondenopvang) | geen benoemd gebouw in OSM; het grootste pand in het dorp (4.700 m2) is niet bevestigd | niet gedaan; de kit `opvang` blijft |
-| - | Noordpolderzijl, Termunterzijl, Schiermonnikoog-veerhaven | geen benoemd gebouw (alleen punten voor veer en museum) | niet gedaan |
-| - | Windmolens van bijzondere aard (De Grote Geert, de 213 m-turbines van Delfzijl) | `power=generator` met een voetafdruk | niet gedaan: het windmolenpark is een eigen laag |
+| 3 | Zendmasten en -torens met hoogte (20 tot 132 m; de hoogste van een groep binnen 10 m) | OSM `man_made=mast/tower` met `tower:type=communication` en een hoogte | gebouwd (188 plaatsen; roosterbouw met platforms, antennes, schotels, ladder, rode lichten) |
+| 3 | Sluiswachtershuizen (het dichtstbijzijnde kleine pand binnen 45 m van een sluis uit `sluizen.json`) | OSM-gebouwen, hoogte uit 3D BAG | gebouwd (38 huizen; kolk en deuren blijven `sluizen.js`, de bruggenlaag is niet aangeraakt) |
+| 3 | Pieterburen (grootste pand en een vleugel, niet bevestigd als opvang), Noordpolderzijl (zijlhuis, paviljoen, zijlgebouw), Termunterzijl (drie havenhuizen), Zoutkamp (havenloodsen, sloepenloods), Lauwersoog (havenkantoor, vijf havenloodsen) | OSM-gebouwen, 3D BAG | gebouwd (huis, hal, gemaal en bezoekerscentrum op de omtrek) |
+| 3 | Havenlichten van de Eemshaven (`seamark:type=light_major`) | twee punten zonder gebouw en zonder hoogte | gebouwd (1 baken na samenvoegen van twee punten binnen 60 m; hoogte 12 m geschat) |
+| - | Vuurtorens | opnieuw gezocht in het volledige uittreksel (`man_made=lighthouse/beacon`, `tower:type=lighthouse/landmark`, `seamark:type=light_*`): in de provincie staat er geen; alleen de Duitse lichten bij Emden (`Westmole`, `Ostmole`, ligt buiten de provincie) en leidlichten (`light_minor`) zonder gebouw | niet gedaan: er is geen vuurtoren in de data |
+| - | Groningen Airport Eelde | ligt in Drenthe | overgeslagen (op verzoek) |
+| - | Schiermonnikoog-veerhaven, de veerdienst bij Lauwersoog | de data heeft alleen veerpunten (`ferry_terminal`) en geen terminalgebouw of steiger; Schiermonnikoog zelf zit niet in de OSM-pakketten van de wereld | niet gedaan |
+| - | Windmolenparken (voet) | de turbines zijn een eigen geinstancede laag; een hero-voet erbij zou dubbel in dezelfde plek staan | niet gedaan |
+| - | Zeedijkgebouwen, olie- en gasterminals | geen benoemde panden; de tanks van de Eemshaven en het Chemie Park zijn gedaan | gedeeltelijk (tanks) |
+| - | Brugwachtershuisjes en bruggen | de bruggenlaag blijft met rust; de kleine panden bij bruggen zijn niet apart in de data te herkennen | niet gedaan |
 | - | Gasunie-achtig complex, kantoren | andere agent | niet gedaan |
-| - | Schutsluizen, bruggen | `sluizen.js` en de bruggenlaag; geen gebouwen | niet gedaan |
 
 ## B. Opbouw
 
@@ -44,7 +48,7 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 ### Modellen en plaatsen (gegenereerd: `node scripts/hero_provincie_doc.mjs`)
 
 <!-- modellen:start -->
-153 plaatsen, 90 modellen (powerhall: 2 modellen op 2 plaatsen; stack: 2 modellen op 2 plaatsen; boilerhouse: 1 modellen op 1 plaatsen; ccgt: 2 modellen op 3 plaatsen; tank: 34 modellen op 94 plaatsen; datacenter: 4 modellen op 5 plaatsen; hall: 23 modellen op 23 plaatsen; tower: 2 modellen op 2 plaatsen; silo: 3 modellen op 4 plaatsen; watertower: 2 modellen op 2 plaatsen; visafslag: 1 modellen op 1 plaatsen; expo: 1 modellen op 1 plaatsen; gemaal: 11 modellen op 11 plaatsen; hangar: 2 modellen op 2 plaatsen).
+391 plaatsen, 173 modellen (powerhall: 2 modellen op 2 plaatsen; stack: 2 modellen op 2 plaatsen; boilerhouse: 1 modellen op 1 plaatsen; ccgt: 2 modellen op 3 plaatsen; tank: 34 modellen op 94 plaatsen; datacenter: 4 modellen op 5 plaatsen; hall: 32 modellen op 32 plaatsen; tower: 2 modellen op 2 plaatsen; silo: 3 modellen op 4 plaatsen; watertower: 2 modellen op 2 plaatsen; visafslag: 1 modellen op 1 plaatsen; expo: 2 modellen op 2 plaatsen; gemaal: 12 modellen op 12 plaatsen; hangar: 2 modellen op 2 plaatsen; huis: 38 modellen op 38 plaatsen; mast: 33 modellen op 188 plaatsen; baken: 1 modellen op 1 plaatsen).
 
 | Model (werktitel) | Familie | Bron | Voetafdruk (m) | Hoogte (m) | Driehoeken niveau 0 / 1 / ver |
 | --- | --- | --- | --- | --- | --- |
@@ -78,6 +82,89 @@ Bron: de OSM-pakketten van de provincie (`data/cache/province`, Geofabrik-uittre
 | Gemaal De Waterwolf | gemaal | way/278879378 | 52.9 x 17 | 16.5 (3dbag) | 28.888 / 668 / 24 |
 | Hangar Oostwold 1 | hangar | way/190113940 | 30.3 x 21.2 | 9.9 (3dbag) | 15.684 / 56 / 24 |
 | Hangar Oostwold 2 | hangar | way/703279260 | 21.3 x 20.3 | 10 (3dbag) | 11.244 / 56 / 24 |
+| Zeehondenopvang Pieterburen (hoofdgebouw) | expo | way/273206024 | 89.9 x 88.4 | 11.7 (3dbag) | 35.660 / 1.028 / 24 |
+| Zeehondenopvang Pieterburen (vleugel) | huis | way/273206338 | 48.6 x 25 | 12.6 (3dbag) | 16.560 / 632 / 24 |
+| Zijlhuis Noordpolderzijl | huis | way/278110002 | 21.3 x 20.7 | 7.3 (3dbag) | 3.908 / 304 / 24 |
+| Paviljoen Noordpolderzijl | huis | way/278111417 | 15.2 x 10.7 | 12.3 (3dbag) | 7.724 / 304 / 24 |
+| Zijlgebouw Noordpolderzijl | gemaal | way/278109954 | 19 x 12 | 8.7 (3dbag) | 7.672 / 464 / 24 |
+| Havenhuis Termunterzijl 1 | huis | way/278830754 | 26.5 x 13.2 | 5.6 (3dbag) | 3.280 / 240 / 24 |
+| Havenhuis Termunterzijl 2 | huis | way/278830815 | 25 x 23.6 | 9.9 (3dbag) | 7.924 / 528 / 24 |
+| Havenhuis Termunterzijl 3 | huis | way/278830814 | 35 x 22.6 | 10.3 (3dbag) | 10.496 / 616 / 24 |
+| Sloepenloods Zoutkamp | hall | way/154342635 | 23.8 x 21.2 | 13.5 (3dbag) | 4.516 / 356 / 24 |
+| Havenloods Zoutkamp 1 | hall | way/272894164 | 86.7 x 28.2 | 7.9 (3dbag) | 11.808 / 824 / 24 |
+| Havenloods Zoutkamp 2 | hall | way/272894336 | 48.6 x 23.8 | 6.6 (3dbag) | 7.508 / 876 / 24 |
+| Havenloods Zoutkamp 3 | hall | way/272894539 | 39.1 x 24.1 | 6.7 (3dbag) | 6.244 / 500 / 24 |
+| Havenkantoor Lauwersoog | huis | way/272879905 | 37.8 x 19.7 | 6.1 (3dbag) | 5.384 / 460 / 24 |
+| Havenloods Lauwersoog 1 | hall | way/272881894 | 60.2 x 50.3 | 8.2 (3dbag) | 12.772 / 632 / 24 |
+| Havenloods Lauwersoog 2 | hall | way/272882433 | 45.3 x 44 | 8.8 (3dbag) | 9.816 / 592 / 24 |
+| Havenloods Lauwersoog 3 | hall | way/272881413 | 90.3 x 25 | 9 (3dbag) | 12.176 / 668 / 24 |
+| Havenloods Lauwersoog 4 | hall | way/272882196 | 59.8 x 35.3 | 11.6 (3dbag) | 10.484 / 716 / 24 |
+| Havenloods Lauwersoog 5 | hall | way/272879442 | 39.4 x 10.5 | 12 (3dbag) | 4.664 / 408 / 24 |
+| Sluiswachtershuis 76198999 | huis | way/268460929 | 11.4 x 6.6 | 5.8 (3dbag) | 2.044 / 252 / 24 |
+| Sluiswachtershuis 28506453 | huis | way/268461978 | 16.7 x 11.1 | 10 (3dbag) | 5.316 / 308 / 24 |
+| Sluiswachtershuis 65875508 | huis | way/269643770 | 8.8 x 6.3 | 6.2 (3dbag) | 1.524 / 152 / 24 |
+| Sluiswachtershuis 13468129 | huis | way/276409689 | 15.2 x 9.2 | 9.3 (3dbag) | 5.672 / 352 / 24 |
+| Sluiswachtershuis 76202990 | huis | way/278972960 | 10.8 x 8.1 | 9.1 (3dbag) | 4.152 / 248 / 24 |
+| Sluiswachtershuis 72938151 | huis | way/273018321 | 17.7 x 6.1 | 6.8 (3dbag) | 3.556 / 276 / 24 |
+| Sluiswachtershuis 20133977 | huis | way/278587640 | 10.4 x 5.9 | 4.8 (3dbag) | 1.320 / 152 / 24 |
+| Sluiswachtershuis 14775783 | huis | way/295852256 | 20 x 13.1 | 9.2 (3dbag) | 5.568 / 428 / 24 |
+| Sluiswachtershuis 30823143 | huis | way/280201857 | 14.6 x 12.3 | 7.3 (3dbag) | 2.648 / 208 / 24 |
+| Sluiswachtershuis 9168431 | huis | way/278945918 | 15.5 x 11 | 7.4 (3dbag) | 2.588 / 184 / 24 |
+| Sluiswachtershuis 69567850 | huis | way/499820609 | 9.4 x 7.6 | 6.6 (3dbag) | 1.560 / 152 / 24 |
+| Sluiswachtershuis 14586818 | huis | way/280317276 | 11.4 x 4.9 | 8.2 (3dbag) | 4.724 / 268 / 24 |
+| Sluiswachtershuis 14580188 | huis | way/280530807 | 11.8 x 11.7 | 8.2 (3dbag) | 3.264 / 296 / 24 |
+| Sluiswachtershuis 7720206 | huis | way/280529123 | 11 x 10 | 7.4 (3dbag) | 2.016 / 152 / 24 |
+| Sluiswachtershuis 7720200 | huis | way/281003269 | 16.5 x 10.1 | 6.9 (3dbag) | 2.208 / 152 / 24 |
+| Sluiswachtershuis 14999515 | huis | way/286548678 | 13.6 x 9.4 | 7.9 (3dbag) | 3.604 / 360 / 24 |
+| Sluiswachtershuis 14570253 | huis | way/286550459 | 11.5 x 10.8 | 8.4 (3dbag) | 3.448 / 324 / 24 |
+| Sluiswachtershuis 92167477 | huis | way/192167474 | 14.9 x 8.5 | 8.8 (3dbag) | 5.608 / 384 / 24 |
+| Sluiswachtershuis 14999467 | huis | way/285650234 | 12.8 x 9.1 | 6.4 (3dbag) | 1.848 / 152 / 24 |
+| Sluiswachtershuis 43838652 | huis | way/285668759 | 15.4 x 8.4 | 7.3 (3dbag) | 3.176 / 316 / 24 |
+| Sluiswachtershuis 14564477 | huis | way/286569809 | 21.8 x 7.5 | 7.6 (3dbag) | 5.024 / 376 / 24 |
+| Sluiswachtershuis 14558245 | huis | way/286623984 | 18.8 x 7.5 | 10 (3dbag) | 7.288 / 336 / 24 |
+| Sluiswachtershuis 14556478 | huis | way/286676626 | 16.6 x 9.3 | 8 (3dbag) | 3.836 / 340 / 24 |
+| Sluiswachtershuis 22452993 | huis | way/285690619 | 14.8 x 9 | 7.9 (3dbag) | 3.656 / 328 / 24 |
+| Sluiswachtershuis 14999431 | huis | way/286129962 | 13.5 x 9.4 | 8.6 (3dbag) | 4.360 / 348 / 24 |
+| Sluiswachtershuis 14547297 | huis | way/286779437 | 6.8 x 6.6 | 9.3 (3dbag) | 3.384 / 200 / 24 |
+| Sluiswachtershuis 14521580 | huis | way/286793308 | 8 x 6.7 | 6.7 (3dbag) | 2.112 / 224 / 24 |
+| Sluiswachtershuis 14999391 | huis | way/286795652 | 12.8 x 5.7 | 6.5 (3dbag) | 2.832 / 248 / 24 |
+| Sluiswachtershuis 96655078 | huis | way/273539711 | 25.2 x 10.8 | 7.8 (3dbag) | 5.132 / 460 / 24 |
+| Sluiswachtershuis 7714175 | huis | way/286772283 | 19 x 12.9 | 6.9 (3dbag) | 3.260 / 292 / 24 |
+| Sluiswachtershuis 7713935 | huis | way/286772859 | 13.9 x 8.6 | 7.2 (3dbag) | 2.480 / 208 / 24 |
+| Zendmast Groningen 132 m | mast | punt | 15.7 x 15.7 | 132 (osm) | 16.004 / 2.084 / 12 |
+| Zendmast Groningen 103 m | mast | punt | 12.8 x 12.8 | 103 (osm) | 12.764 / 1.724 / 12 |
+| Zendmast Groningen 66 m (+1) | mast | punt | 9.1 x 9.1 | 66 (osm) | 8.492 / 1.292 / 12 |
+| Zendmast Groningen 52 m | mast | punt | 7.7 x 7.7 | 52 (osm) | 6.884 / 1.076 / 12 |
+| Zendmast Groningen 50 m (+1) | mast | punt | 7.5 x 7.5 | 50 (osm) | 6.812 / 1.076 / 12 |
+| Zendmast Groningen 49 m | mast | punt | 7.4 x 7.4 | 49 (osm) | 6.596 / 1.076 / 12 |
+| Zendmast Groningen 48 m (+1) | mast | punt | 7.3 x 7.3 | 48 (osm) | 6.560 / 1.076 / 12 |
+| Zendmast Groningen 46 m | mast | punt | 7.1 x 7.1 | 46 (osm) | 6.308 / 1.004 / 12 |
+| Zendmast Groningen 44 m (+1) | mast | punt | 6.9 x 6.9 | 44 (osm) | 6.044 / 1.004 / 12 |
+| Zendmast Groningen 43 m (+2) | mast | punt | 6.8 x 6.8 | 43 (osm) | 6.008 / 1.004 / 12 |
+| Zendmast Groningen 42 m (+2) | mast | punt | 6.7 x 6.7 | 42 (osm) | 5.792 / 1.004 / 12 |
+| Zendmast Groningen 41 m (+5) | mast | punt | 6.6 x 6.6 | 41 (osm) | 5.756 / 932 / 12 |
+| Zendmast Groningen 40 m (+4) | mast | punt | 6.5 x 6.5 | 40 (osm) | 5.540 / 932 / 12 |
+| Zendmast Groningen 39 m (+8) | mast | punt | 6.4 x 6.4 | 39 (osm) | 5.504 / 932 / 12 |
+| Zendmast Groningen 38 m (+4) | mast | punt | 6.3 x 6.3 | 38 (osm) | 5.468 / 932 / 12 |
+| Zendmast Groningen 37 m | mast | punt | 6.2 x 6.2 | 37 (osm) | 5.240 / 932 / 12 |
+| Zendmast Groningen 36 m (+15) | mast | punt | 6.1 x 6.1 | 36 (osm) | 5.204 / 932 / 12 |
+| Zendmast Groningen 35 m (+27) | mast | punt | 6 x 6 | 35 (osm) | 4.952 / 824 / 12 |
+| Zendmast Groningen 34 m (+8) | mast | punt | 5.9 x 5.9 | 34 (osm) | 4.916 / 824 / 12 |
+| Zendmast Groningen 33 m (+5) | mast | punt | 5.8 x 5.8 | 33 (osm) | 4.880 / 824 / 12 |
+| Zendmast Groningen 32 m (+8) | mast | punt | 5.8 x 5.8 | 32 (osm) | 4.664 / 824 / 12 |
+| Zendmast Groningen 31 m (+8) | mast | punt | 5.7 x 5.7 | 31 (osm) | 4.628 / 824 / 12 |
+| Zendmast Groningen 30 m (+8) | mast | punt | 5.6 x 5.6 | 30 (osm) | 4.412 / 824 / 12 |
+| Zendmast Hoogkerk 29 m (+3) | mast | punt | 5.5 x 5.5 | 29 (osm) | 4.364 / 752 / 12 |
+| Zendmast Groningen 28 m (+6) | mast | punt | 5.4 x 5.4 | 28 (osm) | 4.148 / 752 / 12 |
+| Zendmast Groningen 27 m (+8) | mast | punt | 5.3 x 5.3 | 27 (osm) | 4.112 / 752 / 12 |
+| Zendmast Groningen 26 m (+4) | mast | punt | 5.2 x 5.2 | 26 (osm) | 4.076 / 752 / 12 |
+| Zendmast Groningen 25 m (+10) | mast | punt | 5.1 x 5.1 | 25 (osm) | 3.860 / 752 / 12 |
+| Zendmast Groningen 24 m (+6) | mast | punt | 5 x 5 | 24 (osm) | 3.824 / 752 / 12 |
+| Zendmast Groningen 23 m (+1) | mast | punt | 4.9 x 4.9 | 23 (osm) | 3.608 / 680 / 12 |
+| Zendmast Groningen 22 m (+1) | mast | punt | 4.8 x 4.8 | 22 (osm) | 3.572 / 680 / 12 |
+| Zendmast Groningen 21 m (+3) | mast | punt | 4.7 x 4.7 | 21 (osm) | 3.524 / 680 / 12 |
+| Zendmast Hoogkerk 20 m (+5) | mast | punt | 4.6 x 4.6 | 20 (osm) | 3.308 / 680 / 12 |
+| Havenlicht Eemshaven | baken | punt | 4.4 x 4.4 | 12 (geschat) | 1.836 / 560 / 24 |
 | Tank Groningen 311 (+9) | tank | way/47459311 | 22.6 x 22.4 | 10.1 (geschat) | 17.832 / 2.048 / 80 |
 | Tank Groningen 208 (+3) | tank | way/47464208 | 26.4 x 26.3 | 11.9 (geschat) | 18.300 / 2.072 / 80 |
 | Silo Groningen 866 | tank | way/270382866 | 16.9 x 16.7 | 6.5 (3dbag) | 16.956 / 2.000 / 80 |
@@ -172,6 +259,32 @@ Alleen in de ontwikkeling, buiten git (`data/cache/mapillary-hero`, genegeerd), 
 
 Wat Mapillary hier niet gaf, staat als "geschat" of "algemeen type" in de tabel: het uiterlijk van de meeste industrie ligt achter hekken buiten bereik van het straatbeeld.
 
+Tweede ronde (clusters, beelden binnen 150 m van de weg): het Chemie Park (leidingbruggen van staal langs de weg, bleke witgrijze bouw), Hoogkerk (idem), Noordpolderzijl (de dijk met een hek, huizen met donkerrode daken, een dunne witte mast), Termunterzijl (huizen met rode pannendaken en heggen), de havenloodsen van Lauwersoog (lichtblauwgroene geprofileerde beplating, witte sectionaalpoort met glasband, witte dakrand). Verwerkt: de beplating van de loodsen van Lauwersoog en de kleur van Hoogkerk (`hall-lauwersoog-*`, `hall-hoogkerk-*` in `heroprovincie_looks.js`). Zonder bruikbaar beeld (geen weg of pad met zicht, of beelden die niet naar het object kijken): de Eemshaven (energie, tankpark, datacenters), Delfzijl, Zoutkamp en Pieterburen; die staan als "geschat".
+
+## G. Beeldvergelijking (scripts van de tak v077-x-herovergelijk)
+
+Het script `scripts/world/gebouw_beeldvergelijk.mjs` van die tak bestaat nu. Het kent alleen de stadsheroes; voor deze ronde is het in een losse werkboom uitgebreid met een lijst van de provincieplaatsen (alleen daar, niet gecommit) en met Mapillary gedraaid op een steekproef van 19 plaatsen (de score is 0 tot 1, hoger is meer gelijk aan het straatbeeld; palet, ritme en bovenrand):
+
+| Plaats | Resultaat |
+| --- | --- |
+| Visafslag Lauwersoog | ok, 0,57 (3 beelden) |
+| Waddencentrum Lauwersoog | ok, 0,56 (1 beeld) |
+| Havenloods Lauwersoog 1 | ok, 0,68 (2 beelden) |
+| Havenloods Zoutkamp 1 | ok, 0,53 (3 beelden) |
+| Hangar Oostwold 1 | ok, 0,57 (3 beelden) |
+| Watertoren Oost | ok, 0,51, palet te anders (3 beelden) |
+| Havenhuis Termunterzijl 1 | ok, 0,46, palet te anders (1 beeld) |
+| Zijlhuis Noordpolderzijl | verdacht, 0,44, palet en ritme te anders (3 beelden) |
+| Fabriekshal Hoogkerk | verdacht, 0,39, ritme te anders (1 beeld) |
+| Eemshaven (ketelgebouw, gaseenheid, tank, datacenter), Chemiepark (procesgebouw, fabriekshal), Watertoren Noord, gemalen Rozema en De Waterwolf, Pieterburen | geen beeld gevonden |
+
+Wat "verdacht" betekent voor het vervolg: het palet van de huizen (het bakstenen model is te rood of te donker naast het straatbeeld) en het ritme van de gevels (de ramen staan te regelmatig). Nog niet bijgesteld in deze ronde; de volledige run over alle 391 plaatsen (ca. 7 s per plaats met netwerk) is niet gedaan.
+
+## H. Geheugen (budget ADR 0077: alle heroes samen binnen 40 MB)
+
+- Stad: 37,4 MB als alle 17 modellen op alle niveaus tegelijk resident zouden zijn (de bovengrens uit `landmarks_hero_test`); in het spel 4 tot 7 MB (census).
+- Provincie: 173 modellen, alle niveaus samen 198 MB als bovengrens (nooit resident); het slechtste cluster in het spel (vier heroes op niveau 0 plus alle massaniveaus binnen 600 m) is 12,4 MB bij de datacenters van de Eemshaven. De stad en de provincie liggen 8 tot 40 km uit elkaar, dus de som van een stadscluster (hoogstens ca. 7 MB) en het zwaarste provinciecluster (12,4 MB) is ca. 20 MB. De 40 MB als bovengrens van alle modellen op alle niveaus gaat met de provincie niet meer op (237 MB samen); wat het geheugen begrenst is het gedeelde evictiebeleid (hooguit vier keer niveau 0 resident, niveau 0 weg na 2,2 x de heroafstand). Dat verschil staat in ADR 0077 (uitbreiding).
+
 ## E. Samen spelen
 
 Ontdekpunten zijn per speler en lokaal (de prestatieset van elke speler); een gast vult zijn eigen lijst.
@@ -189,8 +302,8 @@ Regel voor `docs/COOP-GAST.md`: van wie het spel opende? Niemand: de plaatsen zi
 
 ## Niet gedaan (eerlijk)
 
-- Interieurs (aparte opdracht), vuurtorens (geen in de data), Eelde, Pieterburen, Noordpolderzijl, Termunterzijl, de veerhaven van Schiermonnikoog.
-- Het windmolenpark en bijzondere turbines; schutsluizen en bruggen; het Gasunie-achtige complex (andere agent).
+- Interieurs (aparte opdracht), vuurtorens (geen in de data), Eelde (Drenthe), de veerhaven van Schiermonnikoog en een terminal bij Lauwersoog (geen gebouw in de data).
+- Windmolenpark-voeten, bruggen en de bruggenlaag, sluiskolken (`sluizen.js`); het Gasunie-achtige complex (andere agent).
 - Kaartpunten op de kaart en in het album: de 22 herkenbaarste plaatsen zijn wel ontdekpunten (`heroprovincie_punten.js`: eenmalig een melding binnen 175 m, per speler, prestatieset `industriepunten`, het album van 574 telt ze niet mee); een kaartsymbool per plaats is niet gedaan.
 - Een silhouet-niveau (2) van de oude soort bestaat voor deze plaatsen niet: niveau 1 staat ervoor in (zie ADR 0077).
 - Mapillary zonder bruikbaar beeld voor de meeste objecten: uiterlijk geschat.
