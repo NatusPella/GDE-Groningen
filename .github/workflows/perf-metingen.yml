@@ -144,7 +144,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/meting-uit/haperen"
           meld() { code=$1; [ "$code" -eq 0 ] && return 0; echo "MISLUKT: $2 (afsluitcode $code)" | tee -a "$GITHUB_STEP_SUMMARY"; [ "$code" -ge 2 ] && return "$code"; return 0; } # meetfout of drempel (1) maakt de job niet rood, alleen een infrastructuurfout (>=2)
           set +e
-          for stand in laag midden hoog; do
+          for stand in laag middel hoog; do
             PERF_OUT="$GITHUB_WORKSPACE/meting-uit/haperen" GDE_GAME_DIR="$GITHUB_WORKSPACE/desktop/build/game" xvfb-run -a -s "-screen 0 1920x1080x24" node ../scripts/perf/run.mjs "$stand" --hitch --preset="quality:$stand" 2>&1 | tail -20 | tee -a "$GITHUB_WORKSPACE/meting-uit/haperen/samenvatting.txt"; meld "${PIPESTATUS[0]}" "haperen $stand"
           done
 

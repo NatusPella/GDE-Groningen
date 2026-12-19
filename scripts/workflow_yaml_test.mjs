@@ -56,4 +56,19 @@ for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
   const z = jobsZonderTimeout(fs.readFileSync(path.join(dir, f), 'utf8'));
   assert.deepEqual(z, [], `${f}: jobs zonder timeout-minutes: ${z.join(', ')}`);
 }
+// De grafiekstanden die een workflow meet bestaan echt (perf-metingen.yml mat 'midden' terwijl de stand 'middel' heet): elke lus
+// `for stand in a b c` met --preset="quality:$stand" gebruikt alleen sleutels van QUALITY_PRESETS (game/js/settings.js).
+export function ontbrekendeStanden(txt, bekend) {
+  const out = [];
+  for (const m of txt.matchAll(/for stand in ([^;\n]+);/g)) for (const s of m[1].trim().split(/\s+/)) if (!bekend.includes(s)) out.push(s);
+  return out;
+}
+const presetsBron = fs.readFileSync(fileURLToPath(new URL('../game/js/settings.js', import.meta.url)), 'utf8');
+const standen = [...presetsBron.match(/QUALITY_PRESETS = \{([\s\S]*?)\n\};/)[1].matchAll(/^  (\w+): \{/gm)].map((m) => m[1]);
+assert.deepEqual(standen.sort(), ['hoog', 'laag', 'middel']);
+assert.deepEqual(ontbrekendeStanden('for stand in laag midden hoog; do', standen), ['midden']);
+for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+  const z = ontbrekendeStanden(fs.readFileSync(path.join(dir, f), 'utf8'), standen);
+  assert.deepEqual(z, [], `${f}: onbekende grafiekstand: ${z.join(', ')}`);
+}
 console.log(`workflow_yaml_test: ${n} workflows geldig`);
