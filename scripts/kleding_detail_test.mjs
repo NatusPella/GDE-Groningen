@@ -57,10 +57,13 @@ t('catalogus: de nieuwe stukken staan achteraan, de oude volgorde en het palet z
     assert.ok(it.kind in D.KIND_LOOK, `${it.id}: soort ${it.kind}`);
   }
   for (const l of D.LOOKS) for (const p of l.pieces) assert.ok(D.parsePiece(p), `${l.id}: ${p}`);
-  for (const [role, pool] of Object.entries(D.ROLE_POOLS)) for (const list of Object.values(pool)) for (const [id, , cols] of list) {
+  for (const [role, pool] of Object.entries(D.ROLE_POOLS)) for (const [key, list] of Object.entries(pool)) {
+    if (key === 'sets') { for (const [, set] of list) for (const p of set) assert.ok(D.parsePiece(p), `${role}: ${p}`); continue; }
+    for (const [id, , cols] of list) {
     if (!id) continue;
     const it = D.ITEM_BY_ID[id]; assert.ok(it, `${role}: ${id}`);
     if (cols) for (const c of cols) assert.ok(it.colors.includes(c), `${role}: ${id}.${c}`);
+    }
   }
 });
 
