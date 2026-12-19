@@ -13,7 +13,7 @@ export function* buildDerAaKerk(B, P) {
   // nave
   B.blk((nx0 + nx1) / 2, 0, 0, nx1 - nx0, 0.9, Wn, 0, HC.stone, G_PLAIN);
   for (const s of [-1, 1]) yield* sideWall(B, wallFrame(nx0, s * Wn / 2, nx1, s * Wn / 2, [0, 0]), 0.9, eave, 8 * k, 6.0);
-  B.fbox(wallFrame(nx1, -Wn / 2 + 0.6, nx1, Wn / 2 - 0.6, [0, 0]), 0, Wn - 1.2, 0.9, eave + 5 * k, -0.6, 0, HC.brick, G_BRICK, 0.05);
+  B.fbox(wallFrame(nx1, -Wn / 2 + 0.7, nx1, Wn / 2 - 0.7, [0, 0]), 0, Wn - 1.4, 0.9, eave + 5 * k, -0.6, 0, HC.brick, G_BRICK, 0.05);
   B.gable(nx0, nx1, -Wn / 2, Wn / 2, eave, 8.5 * k, HC.slate, { over: 0.35, ribStep: 0.4 });
   // choir roof: lower, narrower gable at the east
   B.gable(nx1 - 0.2, L / 2, -Wn * 0.33, Wn * 0.33, eave - 2.5, 6 * k, HC.slate, { over: 0.2, ribStep: 0.4 });
@@ -28,14 +28,14 @@ export function* buildDerAaKerk(B, P) {
     for (const F of fs) {
       yield;
       courses(B, F, 0.1, F.len - 0.1, a * k + 0.2, b * k - 1, { step: 1.0 });
-      windowPane(B, F, F.len / 2 - 0.9, a * k + (b - a) * k * 0.28, 1.8, (b - a) * k * 0.5, { kind: 'pointed', depth: 0.3, sill: true });
+      windowPane(B, F, F.len / 2 - 0.9, a * k + (b - a) * k * 0.28, 1.8, (b - a) * k * 0.5, { kind: 'pointed', depth: -0.09, sill: true });
       cornice(B, F, 0, F.len, b * k - 0.6, { h: 0.6, d: 0.5 });
     }
     yield;
   }
   const bf = [wallFrame(tx - h, -h, tx + h, -h, [tx, 0]), wallFrame(tx + h, -h, tx + h, h, [tx, 0]), wallFrame(tx - h, h, tx + h, h, [tx, 0]), wallFrame(tx - h, -h, tx - h, h, [tx, 0])];
   B.blk(tx, 41 * k, 0, tw - 0.6, 7 * k, tw - 0.6, 0, HC.sandstone, G_PLAIN, 0.04);
-  for (const F of bf) { louvre(B, F, F.len / 2, 42 * k, 2.2, 5 * k, { depth: 0.5 }); disc(B, F, F.len / 2, 36 * k, 1.8, 0, 0.14, HC.white, G_PLAIN, B.sides(24)); }
+  for (const F of bf) { louvre(B, F, F.len / 2, 42 * k, 2.2, 5 * k, { depth: -0.09 }); disc(B, F, F.len / 2, 36 * k, 1.8, 0, 0.14, HC.white, G_PLAIN, B.sides(24)); }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) turret(B, tx + sx * (h + 0.1), sz * (h + 0.1), 41 * k, 48 * k, 0.55, { wall: HC.sandstone, group: G_PLAIN, roofH: 3.2 });
   B.frus(tx, 48 * k, 0, h * 1.02, h * 0.7, 0.6, 8, HC.stone, G_PLAIN, Math.PI / 8);
   B.frus(tx, 48.6 * k, 0, h * 0.75, 0.3, P.h - 48.6 * k - 1.2, B.sides(8), HC.copper, G_METAL, Math.PI / 8, 0.04);

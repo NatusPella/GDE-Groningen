@@ -41,7 +41,7 @@ export function* buildPeperbus(B, P) {
     const a = verts[i], b = verts[(i + 1) % sides];
     const F = wallFrame(a[0], a[1], b[0], b[1], [tx, 0]);
     courses(B, F, 0.05, F.len - 0.05, 1.4, 40 * k, { step: 1.1 });
-    windowPane(B, F, F.len / 2 - 0.6, 4 * k, 1.2, 4.6 * k, { kind: 'round', depth: 0.25, sill: false });
+    windowPane(B, F, F.len / 2 - 0.6, 4 * k, 1.2, 4.6 * k, { kind: 'round', depth: -0.09, sill: false });
   }
   B.frus(tx, 41 * k, 0, rr + 0.5, rr + 0.5, 0.7, sides, HC.sandstone, G_PLAIN, Math.PI / 16);
   B.frus(tx, 41.7 * k, 0, rr * 0.96, rr * 0.96, 10 * k, sides, HC.brick, G_BRICK, Math.PI / 16, 0.05);
@@ -49,7 +49,7 @@ export function* buildPeperbus(B, P) {
     if (i % 2 === 0) yield;
     const a = verts[i], b = verts[(i + 1) % sides];
     const F = wallFrame(a[0] * 0.96 + tx * 0.04, a[1] * 0.96, b[0] * 0.96 + tx * 0.04, b[1] * 0.96, [tx, 0]);
-    louvre(B, F, F.len / 2, 43.2 * k, 1.5, 6 * k, { depth: 0.45, kind: 'round' });
+    louvre(B, F, F.len / 2, 43.2 * k, 1.5, 6 * k, { depth: -0.09, kind: 'round' });
   }
   B.frus(tx, 51.7 * k, 0, rr + 0.7, rr + 0.7, 0.8, sides, HC.sandstone, G_PLAIN, Math.PI / 16);
   if (B.hero) for (let i = 0; i < sides; i++) { const a = verts[i]; pinnacle(B, tx + (a[0] - tx) * 1.08, a[1] * 1.08, 52.5 * k, 2.2, 0.28); }

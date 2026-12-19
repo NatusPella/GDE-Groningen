@@ -473,24 +473,40 @@ export function shaftFrames(cx, cz, hx, hz) {
   ];
 }
 
+// One face of a rectBox over the range a0..a1 of its wall frame: plinth, then either a plain wall or a window wall
+function drawFace(B, f, spec, y0, y1, a0, a1, { t = 0.5, color = HC.brick, group = G_BRICK, plinth = 0.9, stone = HC.stone } = {}) {
+  if (plinth > 0) B.fbox(f, a0, a1, y0, y0 + plinth, -t, 0.12, stone, G_PLAIN, 0.04);
+  const base = y0 + plinth;
+  if (spec && spec.plain) { B.fbox(f, a0, a1, base, y1, -t, 0, spec.color ?? color, group, 0.05); courses(B, f, a0 + 0.2, a1 - 0.2, base, y1, { step: 1.0 }); return []; }
+  return windowWall(B, f, a0, a1, base, y1, { t, color, group, stone, ...(spec || {}) });
+}
+const faceFrames = (x0, x1, z0, z1, t) => {
+  const c = [(x0 + x1) / 2, (z0 + z1) / 2];
+  return { N: wallFrame(x0, z0, x1, z0, c), S: wallFrame(x0, z1, x1, z1, c), W: wallFrame(x0, z0 + t, x0, z1 - t, c), E: wallFrame(x1, z0 + t, x1, z1 - t, c) };
+};
+
 // A rectangular volume with window walls: x0..x1, z0..z1, y0..y1, wall thickness t. faces: { N, S, W, E } each a windowWall spec, or
 // null for no wall (the face abuts another volume); `plain: true` gives a closed brick wall with courses. The N and S walls run the
 // full length, W and E between them, so no two wall slabs overlap at a corner. Returns { N, S, W, E } wall frames with their windows.
-export function rectBox(B, x0, x1, z0, z1, y0, y1, faces = {}, { t = 0.5, color = HC.brick, group = G_BRICK, plinth = 0.9, stone = HC.stone } = {}) {
-  const c = [(x0 + x1) / 2, (z0 + z1) / 2];
-  const F = {
-    N: wallFrame(x0, z0, x1, z0, c), S: wallFrame(x0, z1, x1, z1, c),
-    W: wallFrame(x0, z0 + t, x0, z1 - t, c), E: wallFrame(x1, z0 + t, x1, z1 - t, c),
-  };
+export function rectBox(B, x0, x1, z0, z1, y0, y1, faces = {}, opts = {}) {
+  const F = faceFrames(x0, x1, z0, z1, opts.t ?? 0.5);
   const out = {};
   for (const k of ['N', 'S', 'W', 'E']) {
-    const spec = faces[k];
-    if (spec === null) continue;
-    const f = F[k];
-    if (plinth > 0) B.fbox(f, 0, f.len, y0, y0 + plinth, -t, 0.12, stone, G_PLAIN, 0.04);
-    const base = y0 + plinth;
-    if (spec && spec.plain) { B.fbox(f, 0, f.len, base, y1, -t, 0, spec.color ?? color, group, 0.05); courses(B, f, 0.2, f.len - 0.2, base, y1, { step: 1.0 }); out[k] = { F: f, wins: [] }; continue; }
-    out[k] = { F: f, wins: windowWall(B, f, 0, f.len, base, y1, { t, color, group, stone, ...(spec || {}) }) };
+    if (faces[k] === null) continue;
+    out[k] = { F: F[k], wins: drawFace(B, F[k], faces[k], y0, y1, 0, F[k].len, opts) };
+  }
+  return out;
+}
+
+// rectBox yielding between the faces and, on long walls, every ~30 m (a long wall of windows is the heaviest step of a model); returns the same map
+export function* rectBoxSteps(B, x0, x1, z0, z1, y0, y1, faces = {}, opts = {}) {
+  const F = faceFrames(x0, x1, z0, z1, opts.t ?? 0.5);
+  const out = {};
+  for (const k of ['N', 'S', 'W', 'E']) {
+    if (faces[k] === null) continue;
+    const f = F[k], parts = Math.max(1, Math.round(f.len / 30)), wins = [];
+    for (let i = 0; i < parts; i++) { wins.push(...drawFace(B, f, faces[k], y0, y1, (f.len * i) / parts, (f.len * (i + 1)) / parts, opts)); yield; }
+    out[k] = { F: f, wins };
   }
   return out;
 }
@@ -502,15 +518,4 @@ export function* farBlock(B, P, { frac = 0.55, roof = 0.2, tower = null } = {}) 
   B.gable(-P.len * 0.48, P.len * 0.48, -P.wid * 0.48, P.wid * 0.48, bh, P.h * roof, HC.slate, { over: 0.1, ribs: false });
   if (tower) { B.blk(tower.x, 0, tower.z, tower.w, P.h * 0.8, tower.w, 0, HC.brick, G_BRICK); B.frus(tower.x, P.h * 0.8, tower.z, tower.w * 0.7, 0, P.h * 0.2, 4, HC.slate, G_PLAIN, Math.PI / 4); }
   yield;
-}
-
-// rectBox one face at a time, yielding between the faces (a long wall of windows is the heaviest step of a model); returns the same map
-export function* rectBoxSteps(B, x0, x1, z0, z1, y0, y1, faces = {}, opts = {}) {
-  const out = {};
-  for (const k of ['N', 'S', 'W', 'E']) {
-    if (faces[k] === null) continue;
-    Object.assign(out, rectBox(B, x0, x1, z0, z1, y0, y1, { N: null, S: null, W: null, E: null, [k]: faces[k] }, opts));
-    yield;
-  }
-  return out;
 }

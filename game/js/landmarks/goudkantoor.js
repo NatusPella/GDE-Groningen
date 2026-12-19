@@ -23,7 +23,6 @@ export function* buildGoudkantoor(B, P) {
   stepGable(B, f, f.len / 2, f.len * 0.82, eave, 6, 0.9 * k, HC.brick, 0.5, HC.sandstone);
   for (const dx of [-1, 1]) pinnacle(B, ...[f.o[0] + f.u[0] * (f.len / 2 + dx * f.len * 0.4), f.o[2] + f.u[2] * (f.len / 2 + dx * f.len * 0.4)], eave + 0.1, 2.4, 0.3, HC.sandstone);
   hip(B, -hx - 0.4, hx + 0.4, -hz - 0.4, hz + 0.4, eave + 0.5, 4.2 * k, HC.slateDark, { group: G_PLAIN });
-  if (B.hero) for (let i = 0; i < 14; i++) { const t = (i + 0.5) / 14; B.blk(-hx + 2 + t * (P.len - 4), eave + 0.5 + 3.2 * k * (1 - Math.abs(t - 0.5) * 0.2), 0, 0.12, 0.12, P.wid - 1.5, 0, HC.slate, G_PLAIN); }
   // dormers on the roof (two a side), lantern on top
   for (const s of [-1, 1]) for (const dx of [-0.28, 0.28]) {
     B.blk(dx * P.len, eave + 0.8, s * (hz - 1.9), 1.5, 1.8 * k, 1.1, 0, HC.sandstone, G_PLAIN, 0.04);

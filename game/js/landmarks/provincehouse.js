@@ -39,10 +39,10 @@ export function* buildProvinciehuis(B, P) {
   for (const F of fs) {
     yield;
     courses(B, F, 0.1, F.len - 0.1, eave + 0.4, ty1 - 6.5, { step: 0.9 });
-    windowPane(B, F, F.len / 2 - 0.8, eave + 1.0, 1.6, 3.2 * k, { kind: 'round', depth: 0.3 });
+    windowPane(B, F, F.len / 2 - 0.8, eave + 1.0, 1.6, 3.2 * k, { kind: 'round', depth: -0.09 });
     disc(B, F, F.len / 2, eave + (ty1 - eave) * 0.5, 1.6, 0, 0.14, HC.white, G_PLAIN, B.sides(24));
     disc(B, F, F.len / 2, eave + (ty1 - eave) * 0.5, 1.9, -0.02, 0.08, HC.gold, G_METAL, B.sides(24));
-    louvre(B, F, F.len / 2, ty1 - 5.8, 2.0, 4.6, { depth: 0.5, kind: 'round' });
+    louvre(B, F, F.len / 2, ty1 - 5.8, 2.0, 4.6, { depth: -0.09, kind: 'round' });
     cornice(B, F, 0, F.len, ty1, { h: 0.8, d: 0.7, color: HC.sandstone });
     balustrade(B, { ...F, o: [F.o[0], 0, F.o[2]] }, 0.4, F.len - 0.4, ty1 + 0.5, { h: 0.9, depth: 0.3, d: 0.5 });
   }

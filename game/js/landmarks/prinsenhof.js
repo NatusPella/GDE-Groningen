@@ -40,7 +40,7 @@ export function* buildPrinsenhof(B, P) {
   // gate: a low brick wall on the garden side with a round arch
   const fw = wallFrame(-hx + d, hz - 0.5, hx - d, hz - 0.5, [0, 0]);
   B.fbox(fw, 0, fw.len, 0, 3.0, -0.5, 0, HC.brick, G_BRICK, 0.05);
-  windowPane(B, fw, fw.len / 2 - 1.2, 0.1, 2.4, 2.9, { kind: 'round', depth: 0.4, sill: false });
+  windowPane(B, fw, fw.len / 2 - 1.2, 0.1, 2.4, 2.9, { kind: 'round', depth: -0.09, sill: false });
   yield;
 }
 export function* farPrinsenhof(B, P) { yield* farBlock(B, P, { frac: 0.45, roof: 0.28 }); }

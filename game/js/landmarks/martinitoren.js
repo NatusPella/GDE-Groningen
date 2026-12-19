@@ -23,7 +23,7 @@ export function* buildMartinitoren(B, P) {
       const cols = 2, span = F.len / cols;
       for (let c = 0; c < cols; c++) for (let r = 0; r < 2; r++) {
         const wy = Y(a) + (Y(b - a) / 2) * r + Y(b - a) * 0.12, wh = Y(b - a) * 0.34;
-        windowPane(B, F, span * (c + 0.5) - 0.9, wy, 1.8, wh, { kind: 'pointed', depth: 0.25, sill: true, mullion: true });
+        windowPane(B, F, span * (c + 0.5) - 0.9, wy, 1.8, wh, { kind: 'pointed', depth: -0.09, sill: true, mullion: true });
       }
       cornice(B, F, 0, F.len, Y(b) - 0.9, { h: 0.7, d: 0.55, dentil: 0.36 });
     }
@@ -37,7 +37,7 @@ export function* buildMartinitoren(B, P) {
   }
   // clock faces at 40 m on the four faces
   const Fs = shaftFrames(0, 0, top, top);
-  for (const F of Fs) { disc(B, F, F.len / 2, Y(41), 2.6, 0, 0.14, HC.white, G_PLAIN, B.sides(28)); disc(B, F, F.len / 2, Y(41), 2.9, -0.02, 0.07, HC.gold, G_METAL, B.sides(28));
+  for (const F of Fs) { yield; disc(B, F, F.len / 2, Y(41), 2.6, 0, 0.14, HC.white, G_PLAIN, B.sides(28)); disc(B, F, F.len / 2, Y(41), 2.9, -0.02, 0.07, HC.gold, G_METAL, B.sides(28));
     if (B.hero) {
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; B.fbox(F, F.len / 2 + Math.cos(a) * 2.2 - 0.06, F.len / 2 + Math.cos(a) * 2.2 + 0.06, Y(41) + Math.sin(a) * 2.2 - 0.06, Y(41) + Math.sin(a) * 2.2 + 0.06, 0.14, 0.2, HC.dark, G_PLAIN); }
       B.fbox(F, F.len / 2 - 0.05, F.len / 2 + 0.05, Y(41), Y(41) + 1.9, 0.2, 0.24, HC.dark, G_PLAIN);
@@ -60,7 +60,7 @@ export function* buildMartinitoren(B, P) {
     yield;
     const a = verts[i], b = verts[(i + 1) % n];
     const F = wallFrame(a[0], a[1], b[0], b[1], [0, 0]);
-    louvre(B, F, F.len / 2, Y(54), 1.9 * (R / 5), Y(10), { depth: 0.55 });
+    louvre(B, F, F.len / 2, Y(54), 1.9 * (R / 5), Y(10), { depth: -0.09 });
     courses(B, F, 0.3, F.len - 0.3, Y(48.7), Y(53), { step: 0.8, color: HC.sandstone });
     courses(B, F, 0.3, F.len - 0.3, Y(64.4), Y(65.8), { step: 0.8, color: HC.sandstone });
     cornice(B, F, 0, F.len, Y(66) - 0.7, { h: 0.7, d: 0.5, color: HC.stone });

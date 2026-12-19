@@ -32,7 +32,7 @@ const E = (m, key, build, far, extra = {}) => ({ id: m.id, keys: [].concat(key),
 
 export const HERO_ENTRIES = [
   E(MARTINITOREN, 'Martinitoren', buildMartinitoren, farTower, { reach: 1.6 }),
-  E(MARTINIKERK, 'Martinikerk', buildMartinikerk, farMartinikerk, { reach: 1.4 }),
+  E(MARTINIKERK, 'Martinikerk', buildMartinikerk, farMartinikerk, { reach: 1.4, tri1: [1200, 6500] }),
   E(GOUDKANTOOR, 'Goudkantoor', buildGoudkantoor, farGoudkantoor, { tri0: [6000, 60000], tri1: [1200, 6500] }),
   E(STADHUIS, 'Stadhuis', buildStadhuis, farStadhuis, { tri0: [6000, 60000], tri1: [1200, 6500] }),
   E(HOOFDSTATION, 'Hoofdstation Groningen', buildHoofdstation, farHoofdstation, { reach: 1.4 }),

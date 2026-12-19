@@ -185,5 +185,32 @@ console.log(`geometrie van alle hero-modellen samen: ${(totalBytes / 1048576).to
   await run(10);
   ok(!mt.o.geo[0], 'ver weg: het heroniveau is losgelaten', String(!!mt.o.geo[0]));
 }
+
+// 7. de haak in de gebouwenbouw (models3d_buildings.js): een landmark uit stad.json krijgt een HeroLOD; met ?perfoff=herolandmarks het oude pad
+{
+  const fs = await import('node:fs');
+  const THREE = await import('three');
+  const MB = await import('../game/js/models3d_buildings.js');
+  const stad = JSON.parse(fs.readFileSync(new URL('../game/stad.json', import.meta.url), 'utf8'));
+  const wb = (q) => { const xs = q.pts.map((p) => p[0]), ys = q.pts.map((p) => p[1]); return { ...q, parts: [], bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; };
+  const find = (name) => wb(stad.buildings.find((q) => q.landmark === name));
+  const mart = find('Martinitoren');
+  const g = MB.buildBuildingMesh(mart);
+  const hero = g && g.children.find((c) => c.type === 'HeroLOD');
+  ok(!!hero && hero.entry.id === 'martinitoren', 'gebouwenbouw: de Martinitoren is een HeroLOD');
+  ok(MB.buildBuildingMesh(mart).children.some((c) => c === hero), 'gebouwenbouw: een herbouw geeft hetzelfde heroobject terug');
+  const kerk = MB.buildBuildingMesh(find('Martinikerk'));
+  ok(kerk && kerk.children.some((c) => c.type === 'HeroLOD'), 'gebouwenbouw: de Martinikerk is een HeroLOD');
+  // een ander Stadhuis (niet op de Grote Markt) blijft het oude model
+  const elders = wb({ name: 'Stadhuis', type: 'civic', h: 3, pts: [[50000, 100], [50030, 100], [50030, 125], [50000, 125]] });
+  const ge = MB.buildBuildingMesh(elders);
+  ok(!ge || !ge.children.some((c) => c.type === 'HeroLOD'), 'gebouwenbouw: een Stadhuis ver van de Grote Markt is geen hero');
+  globalThis.window = globalThis.window || {};
+  globalThis.window.__perfOffDyn = new Set(['herolandmarks']);
+  const uit = MB.buildBuildingMesh(find('Der Aa-kerk'));
+  ok(uit && !uit.children.some((c) => c.type === 'HeroLOD'), '?perfoff=herolandmarks: het oude pad (geen HeroLOD)');
+  globalThis.window.__perfOffDyn = new Set();
+  void THREE;
+}
 console.log(`${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
