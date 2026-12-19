@@ -3284,6 +3284,14 @@
    "reden": "Alleen beeld: de animatietoestand rekent elke client zelf uit uit de spelstaat (snelheid, voertuig, water); de 4-byte-codering is voor later en reist nu niet mee."
   },
   {
+   "glob": "animmachine",
+   "reden": "v077 #1605: pure omzetting van de animatietabel naar een toestandsmachine voor de test; draait lokaal, over het net gaat alleen encodeAnimState, geen hostrecht."
+  },
+  {
+   "glob": "bewegingmachines",
+   "reden": "v077 #1540: pure toestandstabellen voor deur, vogel en zeehond en de prioriteit van animaties; lokale data per speler, het net draagt alleen de bestaande deur- en instapbits (MISC_DEUREN, MISC_INSTAP)."
+  },
+  {
    "glob": "inbraakmeterui",
    "reden": "Alleen beeld: de meter toont de lokale inbraakstand van de speler zelf; wat een gast ziet volgt uit de bestaande inbraakstaat."
   },
