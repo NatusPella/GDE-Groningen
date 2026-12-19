@@ -179,6 +179,7 @@ const VEH_ANIMS = [
 ];
 const ALL = [...ANIM.ANIMS, ...VEH_ANIMS];
 const byId = Object.fromEntries(ALL.map((e) => [e.id, e]));
+S.combo = { base: 'lopen', upper: 'phone' };
 function entry() { return byId[S.anim] || ANIM.ANIMS[0]; }
 function evalAnim() {
   if (!person) return;
@@ -363,6 +364,10 @@ function panelAnim() {
     const list = ANIM.WEAPONS.filter((w) => cur.attack === 'swing' ? w[2] : !w[2]);
     out.push(row('Wapen', h('select', { onchange: (e) => { S.weapon = e.target.value; evalAnim(); } }, ...list.map(([k, n]) => h('option', { value: k, selected: k === (S.weapon === undefined ? cur.weapon : S.weapon) }, n)))));
   }
+  out.push(h('details', { class: 'start', open: S.anim === 'combo' }, h('summary', {}, 'Combineren: basis en bovenlijf'),
+    row('Basis', h('select', { onchange: (e) => { S.combo.base = e.target.value; pickCombo(); } }, ...ANIM.COMBO_BASES.map(([k, n]) => h('option', { value: k, selected: k === S.combo.base }, n)))),
+    row('Bovenlijf', h('select', { onchange: (e) => { S.combo.upper = e.target.value; pickCombo(); } }, ...ANIM.COMBO_UPPERS.map(([k, n]) => h('option', { value: k, selected: k === S.combo.upper }, n)))),
+    h('p', { class: 'klein' }, 'Zoals in het spel: een laag past niet op elke basis (animstate.js UPPER_ACTIONS); past ze niet, dan zie je alleen de basis.')));
   out.push(h('div', { id: 'animlist' }));
   out.push(h('details', { class: 'nietin' }, h('summary', {}, 'Nog geen animatie in het spel (' + ANIM.NIET_IN_HET_SPEL.length + ')'), h('ul', {}, ...ANIM.NIET_IN_HET_SPEL.map((t) => h('li', {}, t)))));
   queueMicrotask(renderAnimList);
@@ -373,6 +378,7 @@ function renderAnimList() {
   const box = $('animlist'); if (!box) return;
   box.replaceChildren(...filtered().map((e) => h('button', { class: 'anim' + (e.id === S.anim ? ' on' : ''), onclick: () => pick(e.id), title: e.bron }, h('b', {}, e.nl), h('span', { class: 'klein' }, e.cat))));
 }
+function pickCombo() { byId.combo = ANIM.comboEntry(S.combo.base, S.combo.upper); const was = S.anim === 'combo'; S.anim = 'combo'; S.t = 0; S.playing = true; if (!was) { disposeVehicle(); } showProps(entry()); syncTimeline(); evalAnim(); renderAnimList(); }
 function pick(id) {
   S.weapon = undefined; S.anim = id; S.t = 0; S.playing = true;
   const e = entry();

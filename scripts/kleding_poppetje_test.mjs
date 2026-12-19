@@ -258,6 +258,18 @@ const attackClips = ['aim', 'shoot', 'jab', 'cross'];
       worst.push([rek, e.id]); checks++;
       ok(rek <= MAXREK, `${e.id}: de kleding rekt ${rek.toFixed(2)} keer (grens ${MAXREK})`);
     }
+    // alle combinaties van een basis met een bovenlijflaag (zoals het spel ze mengt)
+    for (const [bk] of ANIM.COMBO_BASES) for (const [uk] of ANIM.COMBO_UPPERS) {
+      const e = ANIM.comboEntry(bk, uk);
+      ok(e.dur > 0 && e.nl, `combinatie ${bk}/${uk}`);
+      let rek = 0;
+      for (const t of [0.3, 1.1, 2.0]) {
+        driver.pose(m, e, t); restPos(pos);
+        for (let i = start * 3; i < nv * 3; i++) if (!Number.isFinite(pos[i])) assert.fail(`combinatie ${bk}/${uk}: NaN`);
+        edges.forEach(([a2, b2], k) => { if (l0[k] > 0.004) rek = Math.max(rek, Math.hypot(pos[a2 * 3] - pos[b2 * 3], pos[a2 * 3 + 1] - pos[b2 * 3 + 1], pos[a2 * 3 + 2] - pos[b2 * 3 + 2]) / l0[k]); });
+      }
+      ok(rek <= MAXREK, `combinatie ${bk}/${uk}: de kleding rekt ${rek.toFixed(2)} keer`);
+    }
     // deterministisch: dezelfde tijd geeft dezelfde standen, ook na heen en weer spoelen
     for (const id of ['lopen', 'zitten', 'telefoneren', 'voetbal-shoot', 'richten', 'zwaaien', 'hengelen', 'springen']) {
       const e = ANIM.ANIMS.find((x) => x.id === id), snap = () => m.userData.qBones.map((b) => b.quaternion.toArray().map((x) => +x.toFixed(5)).join(','));

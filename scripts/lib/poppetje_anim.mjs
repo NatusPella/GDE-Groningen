@@ -126,6 +126,15 @@ export const NIET_IN_HET_SPEL = [
   'Boos, bang, rouwen en juichen als eigen emotie (de emote speelt altijd de zwaaiclip)', 'Wijzen, schouderophalen, knikken en klappen (alleen in cutscenes van het oude model)',
 ];
 
+// ---- combineren: een basis (de toestandsmachine) met een bovenlijflaag erbovenop, zoals het spel zelf doet (animstate.js UPPER_ACTIONS: welke laag op welke basis mag) ------------------
+export const COMBO_BASES = [['staan', 'Staan', 0, null], ['lopen', 'Lopen', 1.45, null], ['rennen', 'Rennen', 4.6, null], ['sprinten', 'Sprinten', 7.5, null], ['hurken', 'Hurken', 0, 'crouch'], ['zitten', 'Zitten', 0, 'sit']];
+export const COMBO_UPPERS = [['geen', 'Geen'], ['phone', 'Telefoon'], ['drink', 'Drinken'], ['eat', 'Eten'], ['bag', 'Tas in de hand'], ['carry-front', 'Last voor de borst'], ['carry-up', 'Last boven het hoofd'], ['carry-low', 'Last laag'], ['wave', 'Zwaaien'], ['talk', 'Praten'], ['gesture', 'Gebaren']];
+export function comboEntry(base, upper) {
+  const b = COMBO_BASES.find((x) => x[0] === base) || COMBO_BASES[0], u = upper.startsWith('carry-') ? 'carry' : upper;
+  const params = b[3] === 'crouch' ? { crouch: true } : b[3] === 'sit' ? { seated: true } : {};
+  return { id: 'combo', cat: 'Overig', nl: `${b[1]} met ${(COMBO_UPPERS.find((x) => x[0] === upper) || COMBO_UPPERS[0])[1].toLowerCase()}`, kind: 'upper', upper: upper === 'geen' ? null : u, carry: upper.startsWith('carry-') ? upper.slice(6) : null, params: () => params, speed: () => b[2], setup: b[3], seat: b[3] === 'sit' ? 'stoel' : null, loop: true, dur: b[2] > 0 ? 2.7 : 3, bron: 'animstate.js: basis ' + b[0] + ' met bovenlijflaag ' + upper + ' (UPPER_ACTIONS bepaalt of de laag op die basis mag)' };
+}
+
 // ---- de stuurder ---------------------------------------------------------------------------------------------------------------------------
 // G = { THREE, M, A, MP?, F?, F3? }: de spelmodules. mesh = een modulaire mens (buildModularFromAppearance). Elke animatie is een zuivere functie van de tijd: terugspoelen speelt vanaf 0 opnieuw.
 export function makeDriver(G) {
@@ -180,7 +189,7 @@ export function makeDriver(G) {
       return;
     }
     if (entry.setup === 'crouch') ud.crouch = true;
-    if (k === 'upper') { if (entry.carry) M.modularCarry(mesh, entry.carry); else M.modularUpper(mesh, entry.upper, 0.15); }
+    if (k === 'upper') { if (entry.carry) M.modularCarry(mesh, entry.carry); else if (entry.upper) M.modularUpper(mesh, entry.upper, 0.15); }
     if (k === 'attack' && G.MP) {
       const w = opts && opts.weapon !== undefined ? opts.weapon : entry.weapon;
       const melee = WEAPONS.find((x) => x[0] === w && x[2]);
@@ -209,13 +218,20 @@ export function makeDriver(G) {
     M.animateModular(mesh, speed, dt);
     mesh.updateMatrixWorld(true);
   }
-  // zet de mens op tijd t (seconden) van de animatie; spoelt zo nodig terug door opnieuw te beginnen
+  // zet de mens op tijd t (seconden) van de animatie. Terugspoelen speelt vanaf 0 opnieuw; een lus die rondgaat (t springt van de duur naar 0) loopt gewoon door op de eigen klok, zodat de cyclus
+  // niet opnieuw begint (geen sprong in de menging van lopen en rennen).
   function pose(mesh, entry, t, opts = null) {
     let s = st.get(mesh);
     const key = opts && opts.weapon !== undefined ? String(opts.weapon) : '';
-    if (!s || s.entry !== entry || s.key !== key || t < s.t - 1e-6) { reset(mesh, entry, opts); s = { entry, key, t: 0 }; st.set(mesh, s); step(mesh, entry, 0, 0, opts); }
-    while (s.t + FIXED_DT <= t + 1e-9) { s.t += FIXED_DT; step(mesh, entry, s.t, FIXED_DT, opts); }
-    if (t - s.t > 1e-6) { const d = t - s.t; s.t = t; step(mesh, entry, t, d, opts); }
+    if (!s || s.entry !== entry || s.key !== key) { reset(mesh, entry, opts); s = { entry, key, t: 0, sim: 0 }; st.set(mesh, s); step(mesh, entry, 0, 0, opts); }
+    let d = t - s.t;
+    if (d < -1e-6) {
+      if (entry.loop && s.t - t > entry.dur * 0.5) d += entry.dur;   // een lus die rondgaat
+      else { reset(mesh, entry, opts); s.t = 0; s.sim = 0; step(mesh, entry, 0, 0, opts); d = t; }
+    }
+    while (d > FIXED_DT + 1e-9) { s.sim += FIXED_DT; step(mesh, entry, s.sim, FIXED_DT, opts); d -= FIXED_DT; }
+    if (d > 1e-6) { s.sim += d; step(mesh, entry, s.sim, d, opts); }
+    s.t = t;
     mesh.updateMatrixWorld(true);
   }
   return { pose, reset, step, withClock };

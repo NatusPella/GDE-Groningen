@@ -89,9 +89,15 @@ export function makeVehicleDriver(G) {
   // zet de scène op tijd t van de keten; spoelt zo nodig terug
   function pose(ctx, t) {
     let r = runs.get(ctx.person);
-    if (!r || r.ctx !== ctx || t < r.t - 1e-6) { r = start(ctx); runs.set(ctx.person, r); frame(r, 0); }
-    while (r.t + DT <= t + 1e-9) frame(r, DT);
-    if (t - r.t > 1e-6) frame(r, t - r.t);
+    if (!r || r.ctx !== ctx) { r = start(ctx); runs.set(ctx.person, r); frame(r, 0); r.disp = 0; }
+    let d = t - r.disp;
+    if (d < -1e-6) {
+      if (ctx.mode === 'zit' && r.disp - t > 1.25) d += 2.5;   // de lus gaat rond: de trappers draaien door
+      else { r = start(ctx); runs.set(ctx.person, r); frame(r, 0); r.disp = 0; d = t; }
+    }
+    while (d > DT + 1e-9) { frame(r, DT); d -= DT; }
+    if (d > 1e-6) frame(r, d);
+    r.disp = t;
     return r;
   }
   // de duur van de keten (s): tot de laatste fase klaar is, met een korte stilstand erachter (zittend of weglopend)
