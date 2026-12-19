@@ -94,9 +94,49 @@ gevels). Een weg in meer dan één pack doet niet mee.
 
 ## Overwegen
 
-`stad_spoor.mjs` geeft elke weg over een overweg de soort van de dichtstbijzijnde OSM-knoop (`barrier`, `light`, `bell`).
-`railway.js`: volle bomen waar `full`, halve waar `half`, geen bomen waar `no` (een overweg zonder bomen houdt geen auto
-tegen), geen knipperlichten waar `light=no`, geen bel waar `bell=no`; zonder tags de oude regel per weg.
+`stad_spoor.mjs buildLevelCrossings` maakt de overwegen uit de `railway=level_crossing`-knopen (gegroepeerd binnen 18 m) met
+de wegen die het spoor erop snijden, voor de stad (`cityRail`, `meta.levelCrossings`) en sinds #1712 ook voor de provincie
+(`build_province.mjs`, alle packs, buiten de dekking van de stad; ze gaan via `provincie-land.json` en
+`corridorrail.js applyCityRoutes` naar `map.levelCrossings`, zonder dubbele met de stad binnen 30 m). Waarom de provincie er
+geen had: het tegelpad las de knopen wel in (`extract_province.py RAIL_NODE`), maar alleen het stadspad bouwde er overwegen
+van; de provincie had geen meta voor overwegen. Een proefbouw van twee packs (Hoendiep/Peizerweg en Waterhuizen) gaf 21
+overwegen.
+
+Elke weg over een overweg krijgt de soort van de dichtstbijzijnde OSM-knoop (`barrier`, `light`, `bell`). `railway.js`: volle
+bomen waar `full`, halve waar `half`, geen bomen waar `no` (een overweg zonder bomen houdt geen auto tegen), geen
+knipperlichten waar `light=no`, geen bel waar `bell=no`; zonder tags de oude regel per weg.
+
+Bakens (RVV J11 met onderbord): op een weg met een limiet van 60 km/h of meer en zonder volle bomen een wit bord met 3, 2 en
+1 rode strepen op 240, 160 en 80 m voor de overweg, rechts van het verkeer, langs de weg gemeten (ook voorbij het einde van
+een wegstuk, over het ene stuk dat doorloopt). `railway3d.js` tekent ze met de overweg (één geometrie, drie materialen) en
+zet een provincie-overweg met zijn bakens op het maaiveld (`groundHeightAt`, opnieuw zodra een tegel binnenstroomt).
+
+## Bruggen
+
+- **Packrand.** Een brug over de rand van twee packs werd twee keer opgelost, telkens over een ander deel; de helften sloten
+  op de tegelrand niet aan (Marneweg: 5,81 m tegen 5,65 m). `province_profile.mjs sameProfileAcrossPacks`: het tweede pack
+  neemt het profiel van het eerste over waar ze overlappen, het verschil loopt naar zijn eigen einde uit. Nagerekend met een
+  bouw van de twee packs: 5,81 / 5,81 m.
+- **Doorrijhoogte**, gemeten met het dek 1,0 m dik (`roadprofile.js DECK`) tegen `clearanceNeeded`:
+  - Middelberterweg over Meerstadlaan (stad, 3,5 en 4,0 m; nodig 4,2): generatorfout. OSM heeft de Middelberterweg als brug
+    (layer 1) zonder maxheight en de Meerstadlaan zonder tunnel, layer of maxheight; de stadsoplosser tilt het dek niet ver
+    genoeg (4,5 tot 5,0 m hoogteverschil, `CLEARANCE.road + DECK` = 5,6 m).
+  - weg 20033904 over de Eemshavenweg (provincie, 4,21 m; nodig 4,6): generatorfout van 0,39 m. De Eemshavenweg (N46, trunk)
+    heeft op die stukken `maxheight=default` (geen getal), dus 4,6 m volgens de regel; de packoplosser haalt 5,21 m in plaats
+    van 5,6 m.
+  - Jukwerderweg (brug, layer 1) over een fietspad (-0,45 m): generatorfout; het fietspad onder de brug heeft geen layer en
+    geen gedeelde knoop, en de oplosser ziet de kruising niet (vermoedelijk binnen de 6 m van een brugeinde die niet meetelt).
+  - Niet opgelost: alle drie vragen een oplosser die het dek verder tilt of de onderste weg laat zakken, en een wereldbouw om
+    het na te rekenen.
+- **Fietsbrug naast de Marneweg** (gid 20001691, OSM 183610320): een bult van 0 -> 2,8 -> 0,47 -> 0 m over 23 m. De brug moet
+  over een dienstweg eronder; de aanlopen zijn geen brug en krijgen in de provincie geen profiel, dus de hele helling zit in
+  het brugstuk. Oplossing in de oplosser (aanlopen van een fietsbrug meenemen), niet gedaan.
+- **Beweegbare bruggen** bestonden al (`movablebridges.js`, `bridge:movable` uit OSM: klap, draai, hef): waarschuwing, bomen,
+  wachtend verkeer en bruglichten; een beweegbare brug ligt op straatniveau. Niets aan veranderd.
+- **Correcties per brug** (`game/bridge_fixes.json`) gaan nu op een id uit de plek (`positieid.js` met de soort `brug`, het
+  midden tussen de twee einden), zodat ze na een herbouw met andere gid's hun weg vinden; `tileworld.js` zoekt elke weg van
+  een tegel op die plek. De oude gid blijft terugval. Migratie: `node scripts/world/bridge_fixes_migrate.mjs --world=<wereld>
+  --write` (12 van 12 gevonden op de wereld van integratie-0.74).
 
 ## Bewijs zonder beeld: `scripts/world/wegen_realisme_audit.mjs`
 
@@ -126,15 +166,22 @@ De bestaande wereldchecks met deze branch: `underpass_audit_test` 30/30. `juncti
 
 ## Voor de coördinator: de wereldbouw
 
-De extract moet opnieuw (de bron houdt nu meer tags), daarna de wereld:
+De extract moet opnieuw (de bron houdt nu de wegregel- en overwegtags, `fetch_corridor.py KEEP`, die `extract_province.py`
+overneemt), daarna de wereld. De cache-sleutel van `desktop/build.mjs` bevat `roadrules.js`, `road_streetspace.mjs`,
+`stad_spoor.mjs` en `province_profile.mjs`, dus een stage bouwt vanzelf opnieuw.
 
-    python scripts/world/extract_province.py          # ca. 4 min (koud), Groningen en Drenthe
-    cd desktop && npm run stage                         # ca. 45 tot 55 min met wereld (de cache-sleutel bevat nu roadrules.js en road_streetspace.mjs)
-    node scripts/world/wegen_realisme_audit.mjs --world=desktop/build/game/world --src=data/cache/province --strict
+    python scripts/world/extract_province.py          # ca. 4 min koud (Geofabrik-download plus extract), 32 s met een cachehit
+    cd desktop && npm run stage                         # ca. 45 tot 55 min met wereld
+    cd .. && node scripts/world/wegen_realisme_audit.mjs --world=desktop/build/game/world --src=data/cache/province --json=wegen.json --strict   # ca. 3 min
 
-Verwacht: de tegels worden iets groter (een paar velden per autoweg, kolomsgewijs; schatting +1 tot +3 %, ruim onder de
-toegestane +30 %); meet `index.json`/`index-provincie.json` voor en na. Daarna `ring_probe`, `drive_audit`,
-`junction_sim_test`, `network_drive_test` en `underpass_audit_test` op de nieuwe wereld.
+Verwacht in de audit: `bron.limiet.aandeel` naar bijna 100 %, `velden.metKom` 100 %, `overweg.inWereld` in de provincie van
+0 naar ca. 300, `brug.aansluitingBoven5cm` 0 (de Marneweg), `breedte.aandeel` sterk lager; `--strict` faalt nog op een
+zebra buiten een gemapte oversteek, een overweg met 3 cm of meer hoogteverschil of een brugaansluiting van 5 cm of meer.
+Tegelgroei: een paar velden per autoweg en per overweg, kolomsgewijs; schatting +1 tot +3 %, ruim onder de toegestane
++30 %; meet `index.json`/`index-provincie.json` en `provincie-land.json` voor en na.
+
+Daarna op de nieuwe wereld: `ring_probe`, `drive_audit`, `junction_sim_test`, `network_drive_test`, `underpass_audit_test`,
+`bridge_fixes_test` (de correcties vinden hun weg op de plek) en `landfile_test`.
 
 ## Samen spelen
 
@@ -145,20 +192,13 @@ overwegen draaien bij wie het spel opende, de gast ziet de bomen via het bestaan
 
 ## Open
 
-- Overwegen in de provincie: 314 OSM-overwegen, de wereld kent er 4 (alleen de stad, `meta.levelCrossings`). De provincie
-  heeft een eigen pad nodig (overwegen per tegel, `railway.js` gestreamd); groot werk, eigen issue.
-- Bakens (240/160/80 m), het andreaskruis als bord, de slingers bij voet- en fietsoverwegen: de regel staat
-  (`crossingBeacons`), het tekenen nog niet.
+- Het andreaskruis als los bord en de slingers bij voet- en fietsoverwegen: niet getekend.
 - Laadvenster: `loadingWindowOpen` is er, maar de navigatie en de boete vragen het nog niet (een bezorger in een
   voetgangersgebied blijft een overtreding).
-- Bruggen: de aansluiting en doorrijhoogte worden gemeten; de vier gevallen hierboven zijn nog niet opgelost; C17-borden
-  (maxheight) horen bij de borden-agent; `bridge_fixes.json` met vaste gid's is niet vervangen door positie-id's.
-- Marneweg (16 cm), diagnose: de brug is op de tegelgrens (tegel 213_597 / 213_598, x = -20037,3) in twee rijen geknipt
-  (gid 20001681 en 20001403) en elke helft kreeg een eigen hoogteprofiel: 5,65 m aan de ene kant van de knip, 5,81 m aan
-  de andere. Oplossing hoort in het provincieprofiel (`province_profile.mjs`/`profile.mjs`): de knoop op de tegelgrens als
-  gedeelde knoop meenemen in één oplossing, of na het knippen de z op de knip gelijk trekken. Ernaast ligt de
-  fietsbrug (gid 20001691) met een bult (0 -> 2,8 -> 0,47 -> 0 m over 23 m); zelfde soort oorzaak vermoed. Niet aangeraakt
-  zonder wereldbouw om het te controleren.
+- Bruggen: de drie te lage doorrijhoogtes en de fietsbrug naast de Marneweg (zie Bruggen); C17-borden (maxheight) horen bij
+  de borden.
+- De hoogte van weg en spoor op een provincie-overweg: de packoplosser pint ze niet (`province_profile.mjs` geeft geen
+  overwegen mee); de audit meet het na de wereldbouw.
 - BGT/NWB (PDOK): niet gebruikt; de breedte komt uit OSM en de gevels. Een BGT-wegdeelvlak zou de stegenregel exact maken.
 - Spitsstrook, parkeervakken, invalidenplaats, bushaltemarkering, drempels, verkeerseilanden: niet getekend.
 - Niet in beeld bekeken (geen Electron in deze ronde).
