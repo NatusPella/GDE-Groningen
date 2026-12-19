@@ -1,8 +1,8 @@
 // De Parkeerpaal (verzonnen merk; docs/ECHTE-DATA-PARKEREN.md): bij elke parkeerautomaat van de gemeente Groningen koop je met E tijd voor je eigen
 // auto in de buurt: stappen van 30 minuten tot de maximale parkeertijd van de zone, voor het tarief van die zone. Het betaalde stuk staat op het
 // voertuig (v.bon.betaaldTot, in spelminuten); parkeerbon.js vraagt daar naar voor een naheffing. Per speler: je betaalt van je eigen geld.
-// Een gast heeft deze route nog niet (zijn voertuig is een kopie bij de host): voor een gast geldt de naheffing van betaald parkeren niet.
-import { hoofdspeler } from './players.js';
+// Een gast koopt via de host (multiplayerparkeren.js): zijn voertuig is een kopie bij de host, dus de host beoordeelt en zet het betaalde stuk.
+import { hoofdspeler, isGast } from './players.js';
 import { noteMoney } from './finance.js';
 import { getSettings } from './settings.js';
 import { PARK, automaatNabij } from './parkeerdata.js';
@@ -37,6 +37,10 @@ export function paalPrompt(world) {
   const h = nearestPaal(world);
   if (!h) return null;
   const { a, zone } = h, nu = nuMinuten(world), p = hoofdspeler(world);
+  if (isGast(world)) { // een gast koopt via de host: zijn voertuig is daar (multiplayerparkeren.js)
+    const gratisG = nu != null && !betaaldNu(zone, weekdayOf(world.calendar.day), world.dayNight.hour);
+    return { id: 'parkeerpaal-' + Math.round(a.x) + ',' + Math.round(a.y), x: a.x, y: a.y, h: 1.4, key: 'E', label: 'Parkeerpaal', sub: gratisG ? 'Nu parkeer je hier gratis' : `30 minuten voor je auto, ${euro(zone.cent / 2)} (${euro(zone.cent)} per uur)`, ring: true, dim: gratisG };
+  }
   const v = eigenVoertuigNabij(world, p.x, p.y);
   const gratis = nu != null && !betaaldNu(zone, weekdayOf(world.calendar.day), world.dayNight.hour);
   const stap = nu != null && v ? koopStap(zone, nu, (v.bon && v.bon.betaaldTot) || 0) : null;
@@ -52,6 +56,10 @@ export function paalPrompt(world) {
 function usePaal(world) {
   const h = nearestPaal(world);
   if (!h) return false;
+  if (isGast(world)) { // de host beoordeelt en antwoordt (parkeerant); zonder net of zonder antwoord van een oude host verandert er niets
+    if (typeof world.coopParkeerStuur === 'function' && world.coopParkeerStuur(world.money || 0) === false) world.addMessage('Parkeerpaal: geen verbinding met de host.', 3);
+    return true;
+  }
   const p = hoofdspeler(world), nu = nuMinuten(world);
   const v = nu != null ? eigenVoertuigNabij(world, p.x, p.y) : null;
   if (!v) { world.addMessage('Parkeerpaal: zet eerst je eigen auto in de buurt.', 3); return true; }

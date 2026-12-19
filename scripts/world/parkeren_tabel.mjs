@@ -6,7 +6,7 @@ import { rdToWorld } from '../../game/js/rdnew.js';
 import * as D from '../../game/js/parkeerdata.js';
 const lees = (p) => JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../../' + p, import.meta.url))).toString('utf8'));
 D.initParkeerdata(lees('game/data/parkeren_groningen.json.gz'), lees('game/data/parkeren_osm.json.gz'));
-const grens = process.argv[2] || 'C:/Users/abuis/GIT/GDE-Groningen/data/cache/grenzen/gemeenten.json';
+const grens = process.argv[2] || new URL('../../data/cache/grenzen/gemeenten.json', import.meta.url);
 const G = JSON.parse(fs.readFileSync(grens, 'utf8')).features.filter((f) => /Groningen/.test(f.properties.ligt_in_provincie_naam || '')).map((f) => {
   const ringen = (f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates]).map((p) => p[0].map(([x, y]) => rdToWorld(x, y)));
   return { naam: f.properties.naam, ringen };

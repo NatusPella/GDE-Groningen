@@ -51,8 +51,8 @@ function plekContext(v) {
 
 // Every frame (from updateOffences); pay(slot, v, soort) settles the note: slot 0 is the host himself. Met eleid (de instelling Parkeerbeleid)
 // gelden ook de regels van parkeerbeleid.js: naheffing in een betaalzone, invalide- en laadplekken, vergunninghouders en het uitrijden van een
-// parkeerterrein. De naheffing voor betaald parkeren is er alleen voor wie het spel opende en voor wie het voertuig zelf betaalt (een gast kan
-// de automaat nog niet gebruiken: zijn voertuig is een kopie bij de host); de vaste boetes en het uitrijden gelden voor elke eigenaar.
+// parkeerterrein. Ook voor een gast geldt het: de host beoordeelt het voertuig van die gast (een kopie bij de host) en de gast betaalt de bon zelf; een gast koopt
+// parkeertijd via de host (multiplayerparkeren.js).
 export function updateParkeerbon(dt, world, pay, beleid = false) {
   if (!world || !world.map || !world.vehicles) return 0;
   world._bonT = (world._bonT || 0) + dt;
@@ -86,7 +86,7 @@ export function updateParkeerbon(dt, world, pay, beleid = false) {
       else if (!st.klaarP && eigenaarWeg && st.ctx) {
         const c = st.ctx;
         const soort = beoordeel({ groep: c.groep || (c.zone ? 'betaald' : 'geen'), zone: c.zone, jsDag: weekdayOf(world.calendar.day), uur: world.dayNight.hour, minuten: nu - st.sinds, betaaldTot: st.betaaldTot || 0, nu });
-        if (soort && !(eigenaar > 0 && soort.startsWith('parkeerNaheffing'))) { st.klaarP = true; pay(eigenaar, v, soort); n++; }
+        if (soort) { st.klaarP = true; pay(eigenaar, v, soort); n++; }
       }
     }
   }

@@ -85,16 +85,18 @@
     "parkeerdata*",
     "parkeerbezetting*",
     "parkeerbeleid*",
-    "parkeerpaal*"
+    "parkeerpaal*",
+    "multiplayerparkeren*"
    ],
    "eigenaar": "wereld",
-   "gast": "De plekken (data) en de bezetting (dag en uur) zijn van de wereld: elke speler leest dezelfde bestanden en wie het spel opende zet de auto's neer die de gast ziet; dezelfde klok, dezelfde plekken, dezelfde auto's. Bon, boete en betaald bedrag zijn per speler (#429): de eigenaar van het voertuig betaalt uit eigen geld, via bericht verkeersboete (nieuwe soorten achteraan). De Parkeerpaal is er voor wie het spel opende; een gast heeft hem nog niet, dus voor hem geldt de naheffing van betaald parkeren niet (invalide-, laad- en vergunningboetes en het uitrijden van een garage wel).",
+   "gast": "De plekken (data) en de bezetting (dag en uur) zijn van de wereld: elke speler leest dezelfde bestanden en wie het spel opende zet de auto's neer die de gast ziet; dezelfde klok, dezelfde plekken, dezelfde auto's. Bon, boete en betaald bedrag zijn per speler (#429): de eigenaar van het voertuig betaalt uit eigen geld, via bericht verkeersboete (nieuwe soorten achteraan). Een gast koopt parkeertijd bij dezelfde Parkeerpaal via een bericht aan de host (parkeerbetaal en parkeerant): de host beoordeelt het voertuig van die gast (een kopie bij de host), de gast betaalt van zijn eigen geld; de naheffing geldt dus voor iedereen.",
    "beloning": "Geen beloning; kosten per speler (bon, boete, betaalde tijd).",
    "wegval": "Niets te herstellen: plekken en bezetting staan in data en klok. Een betaald stuk staat op het voertuig en gaat mee met de eigenaar. Een gast die later aansluit ziet dezelfde auto's zodra hij de wereld van de host tekent.",
    "test": [
     "scripts/parkeerdata_test.mjs",
     "scripts/parkeerbezetting_test.mjs",
-    "scripts/parkeerbeleid_test.mjs"
+    "scripts/parkeerbeleid_test.mjs",
+    "scripts/coop/parkeren_gast_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -103,7 +105,7 @@
    "status": "deels",
    "prio": "laag",
    "issue": "#1460",
-   "gat": "Een gast kan de Parkeerpaal nog niet gebruiken (zijn voertuig is een kopie bij de host): voor hem geldt de naheffing voor betaald parkeren niet. Alleen met host en gast in Electron te bewijzen."
+   "gat": "Alleen met een host en een gast in Electron te bewijzen: de Parkeerpaal als gast, de bon van een gast en dezelfde auto's in dezelfde straat."
   },
   {
    "id": "verhaalmissies",

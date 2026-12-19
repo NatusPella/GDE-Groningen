@@ -151,7 +151,7 @@ In Groningen hebben 951 van de 1.340 terreinen geen fee-tag. `terreinTarief(terr
 
 ## De Parkeerpaal
 
-De 357 automaten van de gemeente staan als straatmeubilair op hun echte plek (`streetdetail.js` gebruikt `parkeerdata.automatenIn`, het scherm naar de weg; dezelfde instanced soort `parkeerautomaat` als voorheen, dus geen extra drawcalls of materialen). Met de data aan vervallen de verzonnen automaten langs de straten. E bij de paal koopt parkeertijd (zie Parkeerbeleid). Een bordje voor de betaalzone is er niet. Een gast heeft de paal nog niet: zijn voertuig is een kopie bij de host en het betaalde stuk hoort bij de host-kant (een bericht erbij is nodig).
+De 357 automaten van de gemeente staan als straatmeubilair op hun echte plek (`streetdetail.js` gebruikt `parkeerdata.automatenIn`, het scherm naar de weg; dezelfde instanced soort `parkeerautomaat` als voorheen, dus geen extra drawcalls of materialen). Met de data aan vervallen de verzonnen automaten langs de straten. E bij de paal koopt parkeertijd (zie Parkeerbeleid). Een bordje voor de betaalzone is er niet. Een gast koopt tijd via de host (berichten parkeerbetaal en parkeerant, multiplayerparkeren.js): de host beoordeelt het voertuig van de gast, de gast betaalt zelf.
 
 ## Richting en ijking
 
@@ -170,7 +170,7 @@ Niets in Electron gezien. Niet gedaan:
 - De parkeerwacht als figuur (geen budget in het bestaande NPC-systeem uitgezocht; de bon komt nu automatisch).
 - Een uitlegtip (de prompt van de Parkeerpaal en de melding bij een bon leggen het uit; een tip in het hintsysteem raakt meerdere tests).
 - Dubbel parkeren met alarmlichten en rij- of inparkeeranimaties. Reden: een geparkeerde auto slaapt buiten `world.vehicles` en is een bevroren blok in `parked3d.js`; bewegen vraagt hem wakker te maken (een voertuig met fysica, botsing en eigen mesh) of een tweede teken- en padsysteem, en in Samen spelen moeten beide spelers dezelfde beweging zien. Dat past niet in het huidige budget zonder een eigen ontwerp.
-- Samen spelen voor de Parkeerpaal (gast), fietsen parkeren en terugvinden, terreinhoogte onder de wielen (de bestaande hoogtevolging van de voertuigen blijft).
+- Fietsen parkeren en terugvinden, terreinhoogte onder de wielen (de bestaande hoogtevolging van de voertuigen blijft).
 - Een scenebudget- of census-meting van een straat met 40+ auto's (de meting met de wereld in dit document gaat over plaatsing, niet over tekenkosten).
 
 ## In Electron te beoordelen

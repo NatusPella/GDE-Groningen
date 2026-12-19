@@ -355,6 +355,18 @@
    "coopgast.js"
   ]
  },
+ "parkeerant": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayerparkeren.js"
+  ]
+ },
+ "parkeerbetaal": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerparkeren.js"
+  ]
+ },
  "passief": {
   "bewaking": "host",
   "stuurt": [

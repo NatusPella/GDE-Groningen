@@ -110,7 +110,7 @@ const draai = (w, s, uit, beleid = true) => { for (let t = 0; t < s; t++) { w.da
 }
 {
   const { world, auto } = mkWereld(14, woDag); const uit = []; auto.coopBezit = { slot: 2 }; world.coopFigures = { 2: { slot: 2, x: au.x + 200, y: au.y } };
-  draai(world, PAUZE_MIN + 30, uit); ok(uit.length === 0, 'een gast heeft de automaat nog niet: geen naheffing voor betaald parkeren');
+  draai(world, PAUZE_MIN + 30, uit); ok(uit.length === 1 && uit[0][0] === 2 && /^parkeerNaheffing/.test(uit[0][1]), 'een gast krijgt dezelfde naheffing (de host beoordeelt, de gast betaalt zelf)', JSON.stringify(uit));
 }
 {
   // een gast krijgt wel de vaste boetes: een invalideplek
