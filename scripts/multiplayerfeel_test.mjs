@@ -168,8 +168,8 @@ const car = (id, x, y, speed, extra = {}) => ({ id, x, y, angle: 0, speed, halfL
   const net = src('coopnet.js'), veh = src('vehicle.js'), fx = src('fx3d.js'), imp = src('vehicleimpact.js');
   ok(/world\.coopKlap = \(sterkte, a, b\)/.test(net) && /world\.coopKnal = /.test(net), 'de host zet de haken');
   ok(/world\.coopKlap = null; world\.coopKnal = null; world\.coopLandKlap = null;/.test(net), 'de haken gaan weg als de sessie stopt');
-  ok(/case 'klap':/.test(net) && /case 'rijbonus':/.test(net), 'de gast verwerkt klap en rijbonus');
-  ok(/case 'klap': \{[^}]*n\.role !== 'client'/.test(net) && /case 'rijbonus': \{[^}]*n\.role !== 'client'/.test(net), 'alleen een gast neemt ze aan (een host negeert ze)');
+  ok(/'klap': \(world, body, van, n\) =>/.test(net) && /'rijbonus': \(world, body, van, n\) =>/.test(net), 'de gast verwerkt klap en rijbonus');
+  ok(/'klap': \(world, body, van, n\) => \{[^}]*n\.role !== 'client'/.test(net) && /'rijbonus': \(world, body, van, n\) => \{[^}]*n\.role !== 'client'/.test(net), 'alleen een gast neemt ze aan (een host negeert ze)');
   ok(/guestDriveFeelTick\(/.test(net), 'de host draait de rijregels voor elke gast die rijdt');
   ok(/world\.coopKlap\(strength, a, b\)/.test(imp), 'reportImpact vraagt wie de klap voelt');
   ok((veh.match(/reportImpact\([^\n]*, (v|a, b)\);/g) || []).length >= 4, 'vehicle.js geeft het voertuig mee', (veh.match(/reportImpact\(/g) || []).length);

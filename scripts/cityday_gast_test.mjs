@@ -4,6 +4,7 @@
 import './node3d.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { leesLijst } from './coop/gastlijst.mjs';
 
 const { dagdeelVoor } = await import('../game/js/cityday.js');
 let n = 0;
@@ -21,7 +22,10 @@ t('de gastlus draait de verhaallaag zonder de stadscheck; main.js roept hem op h
   assert.ok(/if \(!gast\) \{ const r = runStadCheck\(ctx\); kondigAan\(w, r\.aangekondigd\); \}/.test(src), 'een gast doet geen stadscheck (de dressing is van de host)');
   assert.ok(/export function updateCityDay\(dt, w\) \{\s*if \(isGast\(w\)\) return;/.test(src), 'het gewone pad slaat de gast over');
   const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-  assert.ok(/coopRole === 'client' && world\.coopNet && world\.coopNet\.joined\) \{ updateGastLokaal\(world, dt\);[^\n]*? try \{ updateCityDayGast\(dt, world\)/.test(main), 'main.js: gastpad (de radio van de gast, F4j, mag ervoor staan)');
+  // #1652: de gastlus is het systeemregister; updateCityDayGast staat erin, na het eigen lichaam (de radio van de gast, F4j, mag ervoor staan)
+  const gl = leesLijst().updateGameplay;
+  assert.ok(gl[0] === 'updateGastLokaal' && gl.indexOf('updateCityDayGast') > 0, 'gastlijst: updateCityDayGast na updateGastLokaal');
+  assert.ok(/bindSystem\('gameplay', 'updateCityDayGast', \(w, dt\) => updateCityDayGast\(dt, w\)\)/.test(main), 'main.js koppelt updateCityDayGast');
 });
 
 console.log(`cityday_gast_test: ${n}/${n} ok`);

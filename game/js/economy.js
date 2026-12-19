@@ -1,8 +1,9 @@
 // Shared economy numbers and formulas (docs/verhaal/nieuw/00-OVERZICHT.md:
 // money must never be the thing that stops the story). Shop and vehicle prices stay next to their stock in
 // shops.js; this holds the costs of bad luck (repairs, wrecks, fines) and
-// the income that is not a mission reward. No game imports: storytest.js
-// reads it for the money checks.
+// the income that is not a mission reward. Only a pure import (the money write
+// port wallet.js, #1653): storytest.js reads it for the money checks.
+import { spendMoney, earnMoney } from './wallet.js';
 
 // A fresh save: enough for the first hours (a first weapon, food, a repair), not a free pass.
 export const START_MONEY = 500;
@@ -59,18 +60,13 @@ export function paintCost(wanted) {
 
 // #492: één plek voor een gewone betaling buiten de prijstabellen (de Beleidswinkel): het saldo gaat
 // er alleen af als het kan. Zo blijft economy.js de eigenaar van world.money.
+// #1653: via de schrijfpoort van wallet.js
 export function betaal(world, bedrag) {
-  const b = Math.max(0, Math.round(Number(bedrag) || 0));
-  if (!world || b <= 0 || (world.money || 0) < b) return false;
-  world.money -= b;
-  return true;
+  return spendMoney(world, bedrag, 'other');
 }
 // Een bedrag erbij op het saldo (bijv. de lening van het softlock-vangnet), zodat het saldo achter deze API blijft.
 export function ontvang(world, bedrag) {
-  const b = Math.max(0, Math.round(Number(bedrag) || 0));
-  if (!world || b <= 0) return 0;
-  world.money = (world.money || 0) + b;
-  return b;
+  return earnMoney(world, bedrag, 'other', { guestSave: false });
 }
 
 // S1 (#1475): de flitspaal is even zwaar als een agent die je te hard ziet rijden (offences.js OFFENCE_FINE.teHard).

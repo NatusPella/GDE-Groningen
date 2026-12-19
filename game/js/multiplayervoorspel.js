@@ -101,7 +101,7 @@ export function voorspeldeStand(world, p, dt, opties = {}) {
 // draaicirkel van het model. Alles wat het echte model extra heeft (slippen, drift, schade, nat wegdek, schakelen) hoort bij de host: die blijft de baas
 // en trekt de tekening terug (groter dan VOERTUIG_SNAP_M of een geblokkeerde stap wordt direct overgenomen). Dit is geen hostrecht: elke gast corrigeert
 // alleen zijn eigen tekening, de host simuleert elk voertuig gelijk. Alleen wegvoertuigen; boten, helikopters, vliegtuigen en tweewielers volgen de host.
-// Uitzetter: world.coopVoertuigVoorspelUit (zoals coopVoorspelUit te voet). Gekoppeld in coopclient.js applyHostState en coopentities3d.js syncHostEntities (eigenVoertuigStand), maar standaard UIT: ?voertuigvoorspel zet het aan tot het in beeld en over een echte verbinding is gemeten.
+// Uitzetter: world.coopVoertuigVoorspelUit (zoals coopVoorspelUit te voet). Gekoppeld in coopclient.js applyHostState en coopentities3d.js syncHostEntities (eigenVoertuigStand), standaard AAN sinds de rijwaarden meegaan (bericht vparam, scripts/multiplayervoorspel_params_test.mjs); ?voertuigvoorspel=0 zet het uit.
 export const VOERTUIG_SOORTEN = new Set(['auto', 'bus', 'vracht']);
 export const VOERTUIG_SNAP_M = 8;            // m: bij 25 m/s is 0,3 s vertraging al 7,5 m; groter dan dit is een botsing of teleport
 export const VOERTUIG_HOEK_SNAP = 1.1;       // rad: een draai die de host heel anders ziet (aanrijding, spin) nemen we direct over
@@ -202,12 +202,47 @@ export function voorspeldVoertuig(world, p, dt, { model = null, tune = null, soo
   return voorspelVoertuig(vs, p, world.coopEigenInvoer, dt, { rttS: Number(world.coopRttS) || 0, magNu: mag, par: voertuigParams(model || {}, tune) });
 }
 
+// De rijwaarden van het voertuig dat een gast bestuurt (#1697): het snapshot kent alleen lengte en soort, dus zonder dit rekende de gast met de
+// standaard van een gewone auto (30 m/s, optrekken 6) en trok de host een snelle of afgestelde auto steeds terug (rubberbanden). Wie het spel opende
+// stuurt per gast die stuurt een klein bericht { k: 'vparam', v: VPARAM_VERSIE, id, top, accel, brake, turn, len, bus } met de echte waarden
+// (Vehicle.model plus de afstelling van de speler, vehicle/tuning.js playerTune) zodra ze veranderen en elke VPARAM_ELKE_S opnieuw. Een andere versie
+// of een oude host: niets, dan blijft de standaard. Geen geld, voortgang of hostrecht: elke gast krijgt alleen de waarden van zijn eigen voertuig.
+export const VPARAM_VERSIE = 1;
+export const VPARAM_ELKE_S = 3;
+const r2 = (n) => Math.round(n * 100) / 100;
+export function voertuigParamsBericht(id, v, tune = null) {
+  if (id == null || !v || !v.model) return null;
+  const m = v.model, t = tune || {};
+  const top = eindig(t.top) ? t.top : m.maxSpeed, accel = eindig(t.accel) ? t.accel : m.accel, brake = eindig(t.brake) ? t.brake : m.brake;
+  if (![top, accel, brake].every((x) => eindig(x) && x > 0)) return null;
+  return { k: 'vparam', v: VPARAM_VERSIE, id, top: r2(top), accel: r2(accel), brake: r2(brake), turn: r2(eindig(m.turnRate) && m.turnRate > 0 ? m.turnRate : 2.6), len: r2(eindig(m.len) ? m.len : 4.4), bus: m.name === 'bus' ? 1 : m.name === 'midibus' ? 2 : 0 };
+}
+export function leesVoertuigParams(body) {
+  if (!body || body.v !== VPARAM_VERSIE || body.id == null) return null;
+  const ok = (x, lo, hi) => eindig(x) && x >= lo && x <= hi;
+  if (!ok(body.top, 0.5, 200) || !ok(body.accel, 0.01, 100) || !ok(body.brake, 0.01, 200) || !ok(body.turn, 0.01, 10) || !ok(body.len, 0.5, 40)) return null;
+  return { id: body.id, top: body.top, accel: body.accel, brake: body.brake, turn: body.turn, len: body.len, bus: body.bus | 0 };
+}
+// Bij de gast (coopnet.js, bericht 'vparam'): de laatst ontvangen waarden. Dit bestand is de enige schrijver.
+export function zetVoertuigParams(world, body) {
+  const p = leesVoertuigParams(body);
+  if (!world || !p) return false;
+  world.coopVoertuigParams = p;
+  return true;
+}
+// Het model en de afstelling voor voertuigParams: de ontvangen waarden als ze bij dit voertuig horen, anders lengte en soort uit het snapshot.
+export function modelVoorVoertuig(world, v) {
+  const p = world && world.coopVoertuigParams;
+  if (p && v && p.id === v.id) return { model: { len: p.len, name: p.bus === 1 ? 'bus' : p.bus === 2 ? 'midibus' : '', turnRate: p.turn, maxSpeed: p.top, accel: p.accel, brake: p.brake }, tune: { top: p.top, accel: p.accel, brake: p.brake } };
+  return { model: { len: v && v.len, name: v && v.soort === 'bus' ? 'bus' : '' }, tune: null };
+}
+
 // De koppeling aan het beeld (#1697): het voertuig van het eigen lichaam van deze gast. Het gezag is de stand van het voertuig in de lijst van de host
 // (world.coopHost, van het vorige beeld); geeft { x, y, angle, speed } voor het eigen lichaam en de tekening, en zet world.coopVoertuigStand voor
 // coopentities3d.js syncHostEntities (dat zet het meegebouwde voertuig op die plek). Zonder stuur, voertuig in de lijst, of een toegestane soort: null en
 // de stand wordt gewist, dus de kale snapshot. De staat zit op de wereld en gaat nooit over het net of de schijf.
 // Het einde van een sessie (coopnet.js): de voorspelling en de stand van het eigen voertuig vallen weg; zo blijft dit bestand de enige schrijver.
-export function wisVoertuigVoorspelling(world) { world.coopVoertuigVoorspel = null; world.coopVoertuigStand = null; }
+export function wisVoertuigVoorspelling(world) { world.coopVoertuigVoorspel = null; world.coopVoertuigStand = null; world.coopVoertuigParams = null; }
 export function eigenVoertuigStand(world, p, dt) {
   if (!world || world.coopRole !== 'client') return null;
   const wis = () => { world.coopVoertuigStand = null; return null; };
@@ -216,7 +251,8 @@ export function eigenVoertuigStand(world, p, dt) {
   const v = Array.isArray(lijst) ? lijst.find((x) => x.id === p.vehicle) : null;
   if (!v || !eindig(v.x) || !eindig(v.y)) return wis();
   const auth = { x: v.x, y: v.y, angle: eindig(v.angle) ? v.angle : p.angle, inVeh: true, down: p.down };
-  const r = voorspeldVoertuig(world, auth, dt, { model: { len: v.len, name: v.soort === 'bus' ? 'bus' : '' }, soort: v.soort });
+  const { model, tune } = modelVoorVoertuig(world, v);
+  const r = voorspeldVoertuig(world, auth, dt, { model, tune, soort: v.soort });
   if (!r) return wis();
   world.coopVoertuigStand = { id: v.id, x: r.x, y: r.y, angle: r.angle };
   return r;

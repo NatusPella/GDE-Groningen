@@ -22,4 +22,16 @@ t('het aantal soorten is plausibel en elke bewaking is een bekende waarde', () =
   assert.ok(Object.keys(tabel).length >= 100);
   for (const [k, v] of Object.entries(tabel)) assert.ok(['host', 'gast', 'beide', 'handler'].includes(v.bewaking), k);
 });
+// #1653: de dispatchtabel zelf (EVENT_HANDLERS in coopnet.js): dezelfde soorten als de tabel, en per soort precies één handler
+const N = await import('../../game/js/coopnet.js');
+t('de dispatchtabel in coopnet.js heeft precies de soorten van de tabel, elk één keer', () => {
+  const kinds = N.eventKinds();
+  assert.equal(new Set(kinds).size, kinds.length);
+  assert.deepEqual([...kinds].sort(), Object.keys(tabel).sort());
+});
+t('een onbekende soort, een soort die geen tekst is of een geërfde naam gaat nergens heen', () => {
+  const w = { coopNet: null };
+  for (const k of ['bestaatniet', 'toString', 'constructor', '__proto__', 5, null]) assert.equal(N.handleEvent(w, { k }), false, String(k));
+  assert.equal(N.handleEvent(w, null), false);
+});
 console.log(`berichten_tabel_test: ${ok}/${ok} ok`);

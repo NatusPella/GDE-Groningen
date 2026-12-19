@@ -224,7 +224,7 @@ await t('in de bron: gastTick, de gastlus, de gast-takken van postgame.js en het
   assert.match(sk, /w\.coopRole === 'client' \? null : w\.companion/, 'de metgezel van een gast is het lichaam van de host');
   assert.equal((sk.match(/requestOpening\(/g) || []).length, 1, 'alle brugvragen gaan via vraagBrug');
   const cn = bron('coopnet.js');
-  assert.match(cn, /case 'brug': return !!n && n\.role === 'host' && van >= 1 && brugHost\(world, n, van, body\)/);
+  assert.match(cn, /'brug': \(world, body, van, n\) => \{ return !!n && n\.role === 'host' && van >= 1 && brugHost\(world, n, van, body\)/);
   assert.match(cn, /duelLokaal\(world\)\) s\.setInput\(0, 0, 0, m\.yaw\)/);
 });
 

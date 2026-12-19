@@ -3,6 +3,7 @@
 //   node scripts/bezitnet_test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { staatInGastlijst } from './coop/gastlijst.mjs';
 import * as N from '../game/js/bezitnet.js';
 import * as CN from '../game/js/coopnet.js';
 import { maakSessie } from './lib/coopsessie.mjs';
@@ -147,11 +148,13 @@ t('dagtik: dezelfde dag telt een keer, een stap terug (hostwissel) telt niet dub
 // Bewust nog bronscan (main.js is niet importeerbaar zonder de hele browseromgeving): de volgorde van het gastpad en de dagtik, en de koppeling van snack-work.
 t('dagtik: een gast draait hem niet (main.js: het gastpad komt eerder terug; broncontrole)', () => {
   const src = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-  const guest = src.indexOf("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal");
+  // #1652: het gastpad is het systeemregister (framesystems.js) en keert daarna terug
+  const guest = src.indexOf("world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { runLoop('gameplay', 'guest'");
   const tick = src.indexOf('bezitDagTik(world)');
   assert.ok(guest > 0 && tick > guest, 'het gastpad staat vóór de dagtik');
   const guestLine = src.slice(guest, src.indexOf('\n', guest));
   assert.ok(!guestLine.includes('bezitDagTik') && guestLine.includes('return; }'), 'het gastpad keert terug zonder de dagtik');
+  assert.ok(!staatInGastlijst('bezitDagTik'), 'de dagtik staat niet in de gastlijst');
 });
 
 // ---- meewerken in een snackwagen: { k: 'bezit', a: 'snack-work', spot, hours, to } (gast -> host -> eigenaar) ----

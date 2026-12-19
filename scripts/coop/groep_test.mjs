@@ -240,7 +240,7 @@ t('P28: de keuzestemming duurt 12 tot 15 s en rekt op met Meer tijd (grens 30 s)
   assert.equal(G.keuzeStemSec(undefined, {}, [99]), 30, 'ook met een absurde factor blijft de grens van 30 s');
   assert.equal(G.schoneHelptijd(99), G.HELPTIJD_MAX);
   const cn = fs.readFileSync(new URL('../../game/js/coopnet.js', import.meta.url), 'utf8');
-  assert.ok(/case 'helptijd'/.test(cn) && /k: 'helptijd'/.test(cn) && /n\.helptijd\[g\]/.test(cn), 'coopnet: de gast meldt, de host leest en gebruikt de factor');
+  assert.ok(/'helptijd': \(world, body, van, n\) =>/.test(cn) && /k: 'helptijd'/.test(cn) && /n\.helptijd\[g\]/.test(cn), 'coopnet: de gast meldt, de host leest en gebruikt de factor');
 });
 
 // #686: de groep stemt over een verhaal-keuze: meerderheid wint, gelijkspel beslist de opener, geen antwoord telt niet

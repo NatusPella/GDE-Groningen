@@ -7,6 +7,7 @@
 import { hoofdspeler } from './players.js';
 import { taxiKomtPlan } from './phonediensten.js';
 import { playerBusy } from './busy.js';
+import { spendMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 
 // De haak naar het taxistandplaatsmenu: taxirank.js (met three.js) zet hem; zo blijft dit bestand puur genoeg voor een Node-test.
 export const taxiHaak = { open: null, standplaatsen: null };
@@ -37,7 +38,7 @@ export function taxiAanbod(world) {
 export function belTaxi(world) {
   const plan = taxiAanbod(world);
   if (!plan.mag) return { ok: false, text: plan.reden };
-  world.money = (world.money || 0) - plan.prijs;
+  spendMoney(world, plan.prijs, 'other');
   world.taxiKomt = { at: world.time + plan.wacht, prijs: plan.prijs };
   return { ok: true, text: plan.tekst };
 }

@@ -253,6 +253,13 @@
    "net/speelklok.js"
   ]
  },
+ "laadvoortgang": {
+  "bewaking": "host",
+  "stuurt": [
+   "multiplayerloadsync.js",
+   "multiplayerprelobby.js"
+  ]
+ },
  "meedoen": {
   "bewaking": "gast",
   "stuurt": [
@@ -592,6 +599,12 @@
   "bewaking": "gast",
   "stuurt": [
    "coopnet.js"
+  ]
+ },
+ "vparam": {
+  "bewaking": "gast",
+  "stuurt": [
+   "multiplayervoorspel.js"
   ]
  },
  "wacht": {

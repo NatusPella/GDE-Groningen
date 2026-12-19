@@ -95,7 +95,7 @@ t('bedrading: toets, bewoner, host en gast kennen de uitkijk', () => {
   assert.ok(src('main.js').includes('tryUitkijk(world)') && src('coopgastlokaal.js').includes('tryUitkijk(world)'), 'host en gast drukken H');
   assert.ok(src('inbraak.js').includes('bewonerAfgeleid(b, dt)') && src('inbraak.js').includes('!afgeleid &&'), 'een afgeleide bewoner ziet je niet');
   assert.ok(src('inbraak.js').includes('noteInbreker(w, 0, seed, w.time, hoofdspeler(w))'), 'de host als inbreker staat in de lijst');
-  assert.ok(src('coopnet.js').includes("case 'uitkijk':") && src('coopnet.js').includes("case 'uitkijkant':"));
+  assert.ok(src('coopnet.js').includes("'uitkijk': (world, body, van, n) =>") && src('coopnet.js').includes("'uitkijkant': (world, body, van, n) =>"));
 });
 // golf13: de uitkijk vindt de inbreker ook diep in het pand (binnen een interieur, dezelfde plek in de wereld): de deur telt mee
 {

@@ -4,7 +4,7 @@
 // Berichten (a): nodig (eigenaar naar lid), antwoord (lid naar eigenaar, ja of nee), welkom (eigenaar naar lid), uitkering (eigenaar naar lid, een teambonus), stop (het gezelschap eindigt).
 // Elke speler boekt zijn eigen kant: een lid krijgt de teambonus in zijn eigen portemonnee (world.money, en world.coopVerdiend voor de save van een gast), één keer per gebeurtenis-id (coopBoek, #448).
 // Geen IP-adressen en geen namen anders dan de naam die een speler zelf koos (de lijst van de sessie). Geen THREE, geen DOM (scripts/loopbaansamen_test.mjs).
-import { noteMoney } from './finance.js'; // #1460: elke post met een naam in het kasboek
+import { earnMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money, met een naam in het kasboek (#1460)
 import { sessionTransport } from './bezitnet.js';
 import { maakBoekhouding } from './coopbeloning.js';
 import * as S from './loopbaansamen.js';
@@ -115,9 +115,7 @@ export function crewVerlaat(w) {
 function boekUitkering(w, id, geld, soort) {
   const boek = w.coopBoek || (w.coopBoek = maakBoekhouding());
   if (!boek.claim(`crew:${id}`.slice(0, 48))) return 0;
-  noteMoney('Teambonus');
-  w.money = (w.money || 0) + geld;
-  if (w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + geld; // de eigen save van een gast (savegame.js)
+  earnMoney(w, geld, 'teamBonus'); // #1653: bij een gast ook in world.coopVerdiend, de eigen save (savegame.js)
   if (w.addMessage) w.addMessage(S.uitkeringTekst(geld, soort), 4);
   return geld;
 }

@@ -1,7 +1,7 @@
 // Berichtentabel van Samen spelen (#1653): per soort bericht (`k`) wie het verwerkt, wie het stuurt en wie het bewaakt.
 // De tabel (scripts/coop/berichten_tabel.json) komt uit de code: `node scripts/coop/berichten_tabel.mjs --schrijf` ververst hem,
 // scripts/coop/berichten_tabel_test.mjs keurt dat hij klopt en dat elk verstuurd bericht een ontvanger heeft.
-// bewaking: 'host' = het blok in handleEvent weigert alles behalve de speler die de wereld draait (technische routering, geen recht: ADR 0069),
+// bewaking: 'host' = de handler in EVENT_HANDLERS (coopnet.js) weigert alles behalve de speler die de wereld draait (technische routering, geen recht: ADR 0069),
 //           'gast' = het blok weigert de speler die de wereld draait, 'beide' = allebei, 'handler' = de aangeroepen functie bewaakt zelf.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,9 +23,11 @@ function lijst(dir, uit = []) {
 
 export function bouw() {
   const src = fs.readFileSync(path.join(root, 'game', 'js', 'coopnet.js'), 'utf8');
-  const s = src.indexOf('export function handleEvent');
-  const e = src.indexOf('\nexport function', s + 10);
-  const delen = src.slice(s, e).split(/^    case '/m).slice(1);
+  // #1653: sinds de dispatchtabel staat elke soort als handler in EVENT_HANDLERS (coopnet.js), niet meer als case in een switch
+  const s = src.indexOf('const EVENT_HANDLERS = ');
+  const e = src.indexOf('\n}));', s);
+  if (s < 0 || e < 0) throw new Error('EVENT_HANDLERS niet gevonden in coopnet.js');
+  const delen = src.slice(s, e).split(/^  '(?=[^']+': \(world, body, van, n\) =>)/m).slice(1);
   const soorten = {};
   for (const d of delen) {
     const k = d.slice(0, d.indexOf("'"));

@@ -859,7 +859,8 @@
     "vrachtmodel",
     "truckpathing",
     "vrachtrit",
-    "truckcareer"
+    "truckcareer",
+    "wallet"
    ],
    "eigenaar": "speler",
    "gast": "Winkels met spullen voor jezelf (kleding, kapper, avondwinkel, horeca) draaien op je eigen scherm met je eigen geld; voertuigen en tuning kopen kan alleen in je eigen spel.",
@@ -870,7 +871,8 @@
     "scripts/gastinteractie_test.mjs",
     "scripts/coopbeloning_test.mjs",
     "scripts/shops_test.mjs",
-    "scripts/finance_test.mjs"
+    "scripts/finance_test.mjs",
+    "scripts/wallet_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -1273,7 +1275,8 @@
     "crime",
     "gepaktinzet",
     "meleecrime",
-    "schadevrij"
+    "schadevrij",
+    "guestpaint"
    ],
    "eigenaar": "wereld",
    "gast": "Een gezocht-niveau per speler (world.coopWanted); de politie jaagt op de speler met het hoogste niveau. De flitspalen staan bij wie het spel opende; rijdt een gast zelf te hard, dan krijgt hij zijn eigen waarschuwing en boete (flitspaalrules.js flitsGastenTik, bericht 'flits', G14). Andere kleren (bericht 'vermom') en overspuiten in de werkplaats (bericht 'overspuit', antwoord 'overspoten') halen de eigen sterren van een gast weg met de regels van de opener; de politiedruk van zijn eigen reputatie gaat als factor mee (bericht 'politiedruk'), G45 (multiplayerwanted.js). Gepakt worden (gepaktinzet.js): de buit en het bekend-zijn staan per speler in de eigen wereldstand; een gast die gepakt wordt houdt zijn eigen boete, zijn buit en bekendheid volgen later.",
@@ -1288,7 +1291,8 @@
     "scripts/multiplayerwanted_test.mjs",
     "scripts/rookpreek_test.mjs",
     "scripts/schadevrij_test.mjs",
-    "scripts/coop_gepakt_inzet_test.mjs"
+    "scripts/coop_gepakt_inzet_test.mjs",
+    "scripts/guestpaint_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -2180,7 +2184,8 @@
     "scripts/coop/voorlobby_test.mjs",
     "scripts/coop/openingsync_test.mjs",
     "scripts/coop/voorstroom_integratie_test.mjs",
-    "scripts/multiplayervoorspel_voertuig_test.mjs"
+    "scripts/multiplayervoorspel_voertuig_test.mjs",
+    "scripts/multiplayervoorspel_params_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",
@@ -2686,6 +2691,51 @@
    "regel": {
     "doc": "docs/COOP-GAST.md",
     "zoek": "## Parallelle verhalen en groepen (#1708, #1710)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "systeemregister",
+   "naam": "Systeemregister van de beeldlus (gastlijst)",
+   "groep": "Samen spelen",
+   "modules": [
+    "systemregistry",
+    "framesystems"
+   ],
+   "eigenaar": "lokaal",
+   "gast": "Een gast draait de geregistreerde gastsystemen (framesystems.js) in de volgorde van het register; wat de host stuurt tekent hij in frameBody.",
+   "beloning": "Geen.",
+   "wegval": "De rol bepaalt elk beeld de modus (guest, host, solo); na wegvallen of een hostwissel draait vanzelf de juiste lijst.",
+   "test": [
+    "scripts/coop/gastlijst_test.mjs",
+    "scripts/coop/systemregistry_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Systeemregister: één lijst voor wat een gast elk beeld draait (#1652)"
+   },
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "sessiebord",
+   "naam": "Sessiebord per activiteit en medespelers op de kaart",
+   "groep": "Samen spelen",
+   "modules": [
+    "sessionboard"
+   ],
+   "eigenaar": "lokaal",
+   "gast": "Elke speler bouwt zijn eigen bord uit de spelerslijst, de groepen (groepenVoor en, als ze er zijn, de parallelle verhalen) en wie bezig is (bezigvan); de grote kaart zet bij elke zichtbare medespeler zijn groep of activiteit.",
+   "beloning": "Geen.",
+   "wegval": "Wie wegvalt staat onder Verbinding kwijt tot hij terug is of uit de lijst gaat; later aansluiten of een hostwissel bouwt het bord opnieuw uit de lijst.",
+   "test": [
+    "scripts/sessionboard_test.mjs",
+    "scripts/samenoverzicht_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Sessiebord per activiteit en medespelers op de kaart (#1638, #1690, #1565)"
    },
    "status": "OK",
    "prio": "-"

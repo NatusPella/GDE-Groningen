@@ -8,7 +8,7 @@
 // koper vervallen, en een betaling die onderweg was wordt herhaald (open) tot de verkoper afrekent, één keer per aanbod-id.
 // Geen THREE en geen DOM. Test: scripts/coop/loopbaanhandel_net_test.mjs (echte sessie over TCP en met hostwissel); regels: scripts/loopbaanhandel_test.mjs.
 import { sessionTransport } from './bezitnet.js';
-import { noteMoney } from './finance.js';
+import { earnMoney, chargeMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { devWarn } from './devwarn.js';
 import * as H from './loopbaanhandel.js';
 import { jnAntwoord } from './jnvraag.js';
@@ -42,9 +42,8 @@ function metStand(w, h, f) {
   const r = f(h.P);
   const verschil = h.P.money - geld0;
   if (verschil !== 0) {
-    noteMoney('Handel');
-    w.money = (w.money || 0) + verschil;
-    if (verschil > 0 && w.coopNet && w.coopNet.role === 'client') w.coopVerdiend = (w.coopVerdiend || 0) + verschil; // de eigen save van een gast (savegame.js); alleen verdiensten: een aankoop mag de teller niet onder nul trekken (audit 13-12)
+    // #1653: de schrijfpoort; alleen verdiensten tellen bij een gast in world.coopVerdiend (de eigen save): een aankoop mag de teller niet onder nul trekken (audit 13-12)
+    if (verschil > 0) earnMoney(w, verschil, 'trade'); else chargeMoney(w, -verschil, 'trade');
   }
   for (const g of new Set([...Object.keys(goed0), ...Object.keys(h.P.stock)])) if ((h.P.stock[g] || 0) !== (goed0[g] || 0)) o.zet(g, h.P.stock[g] || 0);
   return r;

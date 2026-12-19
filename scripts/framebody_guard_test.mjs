@@ -11,7 +11,8 @@ ok(a > 0 && b > a, 'frameBody gevonden');
 const body = src.slice(a, b).split('\n');
 
 // bewuste uitzonderingen: toestandsregels die niet mogen ontbreken of die zelf de bewaking zijn
-const TOEGESTAAN = new Set(['beginVehicleFrame', 'setMenuCover', 'fg']);
+// runLoop (#1652): het systeemregister; elk frame-systeem loopt daarbinnen zelf via fg (errors: 'guard', framesystems.js)
+const TOEGESTAAN = new Set(['beginVehicleFrame', 'setMenuCover', 'fg', 'runLoop']);
 function parenEnd(t, i) { let d = 0, q = null; for (; i < t.length; i++) { const c = t[i]; if (q) { if (c.charCodeAt(0) === 92) i++; else if (c === q) q = null; } else if ('\'"`'.includes(c)) q = c; else if (c === '(') d++; else if (c === ')') { d--; if (d === 0) return i; } } return -1; }
 const kaal = [];
 body.forEach((l, i) => {

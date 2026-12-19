@@ -4,6 +4,7 @@ import { hoofdspeler } from './players.js';
 import { playerBusy } from './busy.js';
 import { setUserWaypoint, clearUserWaypoint } from './routing.js';
 import { devWarn } from './devwarn.js';
+import { earnMoney } from './wallet.js'; // #1653: de schrijfpoort van world.money
 import { maakRonde, stapRonde, rondeRegel } from './overlastronde.js';
 
 const BUSY = ['cinematic', 'respawn', 'heliRun', 'pigeon', 'train', 'padel', 'activityGame', 'race', 'challenge', 'mission'];
@@ -43,7 +44,7 @@ export function tickRonde(world, dt) {
   const was = r.volgende;
   const ev = stapRonde(r, p, dt, world.time);
   if (!ev) return null;
-  if (ev.bedrag > 0) world.money = (world.money || 0) + ev.bedrag;
+  if (ev.bedrag > 0) earnMoney(world, ev.bedrag, 'other');
   world.addMessage(ev.tekst + (ev.bedrag ? ` +€${ev.bedrag}` : ''), 5);
   if (r.status !== 'bezig') { try { clearUserWaypoint(); } catch (e) { devWarn('overlastronde', e); } }
   else if (r.volgende !== was) { const v = r.route[r.volgende]; try { setUserWaypoint(v.x, v.y, v.wijk); } catch (e) { devWarn('overlastronde', e); } }
