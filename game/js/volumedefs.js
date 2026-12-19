@@ -25,7 +25,7 @@ export const VOLUME_ITEMS = {
   visserstrui: ['torso', { hem: 0.08, sleeve: 'lang', cuff: true, collar: 'rol', ease: 0.022, hemBand: 0.05, bands: [[0.25, 0.3, 0xe8e6e0], [0.4, 0.45, 0xe8e6e0], [0.55, 0.6, 0xe8e6e0]] }],
   lange_mouw: ['torso', { hem: 0.08, sleeve: 'lang', cuff: false, collar: 'rond', ease: 0.02, hemBand: false }],
   clubshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
-  supportershirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
+  supportershirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false, stripes: 0xe8e6e0 }],   // groen-wit: verticale strepen over romp en mouwen (de tweede kleur is wit)
   wielershirt: ['torso', { hem: 0.04, sleeve: 'kort', collar: 'opstaand', ease: 0.02, hemBand: 0.04, zip: true }],
   bandshirt: ['torso', { hem: 0.1, sleeve: 'kort', collar: 'rond', ease: 0.02, hemBand: false }],
   dienstoverhemd: ['torso', { hem: 0.06, sleeve: 'kort', collar: 'kraag', buttons: 5, ease: 0.02, hemBand: false, pockets: POCKET_CHEST }],

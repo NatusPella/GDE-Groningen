@@ -130,12 +130,12 @@ function spineBone(F, y) {
   const s = F.spine;
   if (y <= s[0][1]) return [s[0][0].i, -1, 0];
   if (y >= s[3][1]) return [s[3][0].i, -1, 0];
-  for (let k = 0; k < 3; k++) if (y <= s[k + 1][1]) { const t = smooth((y - s[k][1]) / (s[k + 1][1] - s[k][1])); return t < 0.02 ? [s[k][0].i, -1, 0] : t > 0.98 ? [s[k + 1][0].i, -1, 0] : [s[k][0].i, s[k + 1][0].i, Math.round(t * 255)]; }
+  for (let k = 0; k < 3; k++) if (y <= s[k + 1][1]) { const t = clamp((y - s[k][1]) / (s[k + 1][1] - s[k][1]) , 0, 1); return t < 0.02 ? [s[k][0].i, -1, 0] : t > 0.98 ? [s[k + 1][0].i, -1, 0] : [s[k][0].i, s[k + 1][0].i, Math.round(t * 255)]; }
   return [s[3][0].i, -1, 0];
 }
 // bot of botten voor een punt op afstand f (0..1) langs een lid met twee delen (opper, onder) en een gewricht op fraction `joint`
-function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.14) {
-  const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = smooth((f - (joint - width)) / (2 * width));
+function limbBone(ctx, nameUp, nameLo, f, joint, width = 0.2) {
+  const a = ctx.bone(nameUp).i, b = ctx.bone(nameLo).i, t = clamp((f - (joint - width)) / (2 * width), 0, 1);
   return t < 0.02 ? [a, -1, 0] : t > 0.98 ? [b, -1, 0] : [a, b, Math.round(t * 255)];
 }
 
@@ -173,6 +173,11 @@ function tube(B, rings, want, { capTop = false, capBottom = false, flip = false 
     const j = (i + 1) % n, mid = mul(add(add(B.P(ids[k][i]), B.P(ids[k][j])), add(B.P(ids[k + 1][i]), B.P(ids[k + 1][j]))), 0.25);
     const ax = rings[k].c || mul(rings[k].pts.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / n);
     const w = want ? want(mid, ax) : sub(mid, ax);
+    if (rings[k].flat) {   // strepen: elke vierhoek een eigen kleur uit rings[k].flat[i], met eigen punten (scherpe randen, geen verloop)
+      const q = [ids[k][i], ids[k + 1][i], ids[k + 1][j], ids[k][j]].map((id, z) => { const bb = z < 2 ? (z === 0 ? rings[k] : rings[k + 1]) : (z === 3 ? rings[k] : rings[k + 1]); return B.v(B.P(id), rings[k].flat[i], bb.bone[0], bb.bone[1], bb.bone[2]); });
+      B.quad(q[0], q[1], q[2], q[3], flip ? mul(w, -1) : w);
+      continue;
+    }
     B.quad(ids[k][i], ids[k + 1][i], ids[k + 1][j], ids[k][j], flip ? mul(w, -1) : w);
     }
   }
@@ -270,7 +275,7 @@ function bandOn(B, sts, ease, F, y0, y1, color, lift = 0.004, n = null) {
 
 // ------------------------------------------------------------------------------------------------ mouwen
 const SLEEVE_END = { geen: 0, kort: 0.34, elleboog: 0.5, driekwart: 0.74, lang: 0.985 };
-function sleeves(B, ctx, F, o, p, col, ease, cuffColor) {
+function sleeves(B, ctx, F, o, p, col, ease, cuffColor, stripes = null) {
   const end = typeof p.sleeve === 'number' ? p.sleeve : SLEEVE_END[p.sleeve ?? 'lang'];
   if (!end) return;
   const cnt = Math.max(2, Math.round(end * (o.level ? 7 : 3.5)) + 1);
@@ -279,7 +284,7 @@ function sleeves(B, ctx, F, o, p, col, ease, cuffColor) {
     const sts = limbStations(ctx, F, A.path, fs, o.nA, ['UpperArm' + A.sd, 'LowerArm' + A.sd], ['romp'], 0.028);
     const total = len(sub(A.path[1], A.path[0])) + len(sub(A.path[2], A.path[1]));
     const wide = (f) => ease * (p.sleeveWide ? 1 + p.sleeveWide * smooth(f / end) : 1);
-    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, hidden: k === 0, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
+    const rings = sts.map((s, k) => ({ pts: ringPts(s, wide(s.f)), c: s.c, color: col, hidden: k === 0, flat: stripes != null ? Array.from({ length: o.nA }, (_, i) => (i % 2 ? stripes : col)) : null, bone: limbBone(ctx, 'UpperArm' + A.sd, 'LowerArm' + A.sd, s.f, s.joint) }));
     tube(B, rings);
     // boord of manchet: een smalle ring met meer volume aan het einde
     if (p.cuff && o.level) {
@@ -342,14 +347,15 @@ function lapels(B, sts, ease, F, N, col, lift = 0.01) {
 function torsoGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level);
   const col = p.color ?? 0x556070, col2 = p.color2 ?? shadeHex(col, 0.82), ease0 = Math.max(MIN_EASE, p.ease ?? 0.016);
-  const hemY = F.at(p.hem ?? 0.17), topY = F.shoulderY + 0.05, n = o.nT;
+  const hemY = F.at(p.hem ?? 0.17), topY = F.shoulderY + 0.05, n = p.stripes != null ? (o.level ? 16 : 8) : o.nT;   // gestreept: meer zijden, elke zijde een streep
   const sts = torsoStations(ctx, F, hemY, topY, n, o.step);
   const N = neckStation(ctx, F, n, F.yN - 0.02);
   const flare = p.flare ?? 0, pad = p.pad ?? 0;
   // p.lowEase: de ruimte die de broek eronder inneemt (wijde pijpen): een lange jas ligt daar ruim omheen, van de heup tot het kruis
   const lowExtra = Math.max(0, (p.lowEase ?? 0) - ease0), easeAt = (y, t) => ease0 + (y < F.yH ? flare * (F.yH - y) + lowExtra * smooth((F.yH - y) / (F.yH - F.crotch)) : 0) + pad * smooth((y - (F.shoulderY - 0.09)) / 0.07) * Math.pow(Math.sin(t), 2);
   const easeRing = (st) => Array.from({ length: n }, (_, i) => easeAt(st.y, (i / n) * TAU));
-  const rings = sts.map((s) => ({ pts: ringPts(s, easeRing(s)), c: s.c, color: col, bone: s.bone }));
+  const stripeCols = p.stripes != null ? Array.from({ length: n }, (_, i) => (i % 2 ? p.stripes : col)) : null;   // verticale strepen over romp en mouwen
+  const rings = sts.map((s) => ({ pts: ringPts(s, easeRing(s)), c: s.c, color: col, flat: stripeCols, bone: s.bone }));
   // het bovenste stuk: van de schouders naar de hals (de pas); de halsring hoort bij de kraag of is de halsboord
   const neckRing = { pts: ringPts(N, ease0 * 0.8), c: N.c, color: p.collar === 'geen' || !p.collar ? col2 : col, bone: N.bone, hidden: !!(p.collar && p.collar !== 'geen') || !!p.hood };
   rings.push(neckRing);
@@ -361,7 +367,7 @@ function torsoGarment(ctx, p, level) {
     tube(B, hs.map((s, k) => ({ pts: ringPts({ ...s, a: [0, 1, 0] }, easeRing({ y: s.y }).map((e) => e + (p.hemEase ?? 0.007))), c: s.c, color: p.hemColor ?? col2, bone: s.bone })));
   }
   // mouwen
-  sleeves(B, ctx, F, o, p, col, ease0 * 1.05, p.cuffColor ?? col2);
+  sleeves(B, ctx, F, o, p, col, ease0 * 1.05, p.cuffColor ?? col2, p.stripes);
   // kraag, capuchon, revers
   if (p.collar && p.collar !== 'geen') collar(B, ctx, F, o, p.collar, col, p.collarColor ?? col2, ease0 * 0.8, N);
   if (p.hood) hood(B, ctx, F, o, col, col2, N, false);
@@ -612,8 +618,8 @@ const spineFn = (F) => (pt) => spineBone(F, pt[1]);
 // ------------------------------------------------------------------------------------------------ sjaal, das, nekdoek
 function scarfGarment(ctx, p, level) {
   const B = mesh(), F = frameOf(ctx), o = LV(level), col = p.color ?? 0x7a2e2e, stripe = Number.isFinite(p.stripe) ? p.stripe : null;
-  const N = neckStation(ctx, F, o.level ? 10 : 8, F.yN - 0.025), n = N.r.length, m = o.level ? 4 : 3, bone = N.bone;
-  const R = N.r.reduce((a, b) => Math.max(a, b), 0) + (p.kind === 'nekdoek' ? 0.02 : 0.03), rt = p.kind === 'nekdoek' ? 0.022 : p.kind === 'strand' ? 0.018 : 0.032, loops = p.kind === 'wol' || !p.kind ? 2 : 1;
+  const N = neckStation(ctx, F, o.level ? 10 : 8, F.yN + 0.005), n = N.r.length, m = o.level ? 4 : 3, bone = N.bone;
+  const R = N.r.reduce((a, b) => Math.max(a, b), 0) + (p.kind === 'nekdoek' ? 0.03 : 0.045), rt = p.kind === 'nekdoek' ? 0.022 : p.kind === 'strand' ? 0.018 : 0.032, loops = p.kind === 'wol' || !p.kind ? 2 : 1;
   for (let l = 0; l < loops; l++) {
     const dy = l * 0.035 - (loops - 1) * 0.0175;
     const ids = [];
@@ -630,9 +636,9 @@ function scarfGarment(ctx, p, level) {
   const yTop = F.yN - 0.05, yBot = yTop - long;
   for (let k = 0; k < nS; k++) {
     const y1 = yTop - (long * k) / nS, y0 = yTop - (long * (k + 1)) / nS;
-    emboss(B, ctx, sts, ease, F, { y0, y1, t0: 0.12, t1: 0.62, rows: o.level ? 2 : 1, cols: 1, lift: 0.014, color: stripe != null && k % 2 ? stripe : col, edge: o.level });
+    emboss(B, ctx, sts, ease, F, { y0, y1, t0: -0.62, t1: -0.12, rows: o.level ? 2 : 1, cols: 1, lift: 0.014, color: stripe != null && k % 2 ? stripe : col, edge: o.level });
   }
-  if (p.kind === 'wol' || !p.kind) emboss(B, ctx, sts, ease, F, { y0: yBot - 0.025, y1: yBot, t0: 0.12, t1: 0.62, rows: 1, cols: 1, lift: 0.016, color: shadeHex(col, 0.8), edge: false });   // franje
+  if (p.kind === 'wol' || !p.kind) emboss(B, ctx, sts, ease, F, { y0: yBot - 0.025, y1: yBot, t0: -0.62, t1: -0.12, rows: 1, cols: 1, lift: 0.016, color: shadeHex(col, 0.8), edge: false });   // franje
   return B;
 }
 
@@ -825,7 +831,7 @@ function baseBody(ctx, p, level) {
     for (let k = 0; k < fpts.length; k += 3) { const d = (fpts[k] - cx) * ax[0] + (fpts[k + 2] - cz) * ax[2]; lo = Math.min(lo, d); hi = Math.max(hi, d); }
     const fr = o.level ? [0, 0.3, 0.65, 1] : [0, 1], nn = o.level ? 6 : 5;
     const sts = fr.map((f) => { const d = lo + (hi - lo) * f, c0 = [cx + ax[0] * d, (ymin + ymax) / 2, cz + ax[2] * d], sl = sliceOf(fpts, c0, ax, nn, (hi - lo) / fr.length * 0.7 + 0.01, 0.04, 0.16); return { ...sl, a: ax }; });
-    tube(B, sts.map((st) => ({ pts: ringPts(st, -0.004).map((q) => [q[0], Math.max(0.002, q[1]), q[2]]), c: st.c, color: skin, bone: [fb.i, -1, 0] })), null, { capTop: true, capBottom: true });
+    tube(B, sts.map((st) => ({ pts: ringPts(st, -0.004).map((q) => [q[0], Math.max(0.014, q[1]), q[2]]), c: st.c, color: skin, bone: [fb.i, -1, 0] })), null, { capTop: true, capBottom: true });
   }
   return B;
 }

@@ -18,6 +18,8 @@ for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFile
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 12);
 const MODEL_NL = { torso: 'Romp (jas, trui, hemd, shirt, vest)', broek: 'Broek', rok: 'Rok', schoen: 'Schoenen', hoed: 'Hoofddeksel', sjaal: 'Sjaal of das', tas: 'Tas', bril: 'Bril', handschoen: 'Handschoenen', schort: 'Schort' };
+const SUP = (() => { const m = new Map(); for (let k = 1; k <= 600; k++) { const w = C.npcOutfit(k, 'supporter', {}); m.set(JSON.stringify(w), w); } return [...m.values()]; })();
+const SUPPORTERS = [[0, 'male', 0], [1, 'female', 0], [2, 'male', 2], [4, 'female', 1], [6, 'male', 3], [7, 'female', 4]].map(([i, variant, bouw], k) => ({ id: 'supporter_' + (k + 1), label: 'Supporter ' + (k + 1) + ' (' + (variant === 'male' ? 'man' : 'vrouw') + ', ' + ['gemiddeld', 'smal', 'breed', 'lang', 'kort'][bouw] + ')', rol: 'supporter', worn: SUP[i % SUP.length], start: { variant, bouw }, groep: 'Supporters' }));
 const BODIES = [['gemiddeld', 'Gemiddeld', 1, 1], ['smal', 'Smal', 0.94, 1], ['breed', 'Breed', 1.08, 1], ['lang', 'Lang', 0.98, 1.09], ['kort', 'Kort', 1.02, 0.9]];
 
 // een geometrie als compacte tekst: punten in millimeters (int16), een kleurindex per punt (uint8, palet in sRGB) en indexen (uint16), samen in base64
@@ -48,8 +50,8 @@ export function galerij3dData() {
   const geos = {}, outfits = [];
   const put = (key, g) => { if (!geos[key]) geos[key] = g; return key; };
   // het eerste item is het basismodel zelf (alleen onderkleding), daarna elke outfit als lagen erbovenop
-  for (const d of [{ id: 'basis', label: 'Basismodel (onderkleding)', rol: 'basis', worn: {}, onlyBase: true }, ...O.OUTFIT_DEFS]) {
-    const entry = { id: d.id, label: d.label, rol: d.rol, stukken: [], figuren: {} };
+  for (const d of [{ id: 'basis', label: 'Basismodel (onderkleding)', rol: 'basis', worn: {}, onlyBase: true }, ...O.OUTFIT_DEFS, ...SUPPORTERS]) {
+    const entry = { id: d.id, label: d.label, rol: d.rol, stukken: [], figuren: {}, ...(d.start ? { start: d.start, groep: d.groep } : {}) };
     const worn = d.worn;
     let pcs = null;
     for (const variant of ['male', 'female']) {
@@ -137,7 +139,7 @@ function panel() {
     + '<div class="noot">Alle kleding samen: <b>' + tot + '</b> driehoeken van ' + bud + ' (' + (S.level ? 'dichtbij' : 'menigte') + ')<div class="bud"><i class="' + (tot > bud ? 'over' : '') + '" style="width:' + pct + '%"></i></div></div>'
     + '<table><tr><th>Stuk</th><th>Afstand</th><th>Dichtbij</th></tr>' + rows + '</table><h2>Hele outfit</h2><div class="fb">' + fbButtons(o.id) + '</div>';
 }
-function nav() { $('nav').innerHTML = DATA.outfits.map((o, i) => '<button data-o="' + i + '" class="' + (i === S.outfit ? 'on' : '') + '">' + o.label + '<span class="v">' + (fb(o.id).v ? fb(o.id).v : '') + '</span></button>').join(''); }
+function nav() { let kop = ''; $('nav').innerHTML = DATA.outfits.map((o, i) => { const k = o.groep && o.groep !== kop ? '<h2 class="klein">' + o.groep + '</h2>' : ''; kop = o.groep || kop; return k + '<button data-o="' + i + '" class="' + (i === S.outfit ? 'on' : '') + '">' + o.label + '<span class="v">' + (fb(o.id).v ? fb(o.id).v : '') + '</span></button>'; }).join(''); }
 function bar() {
   const b = (id, t, on) => '<button data-a="' + id + '" class="' + (on ? 'on' : '') + '">' + t + '</button>';
   $('bar').innerHTML = b('voor', 'Voor') + b('achter', 'Achter') + b('zij', 'Zij') + b('l1', 'Dichtbij', S.level === 1) + b('l0', 'Op afstand', S.level === 0) + b('male', 'Man', S.variant === 'male') + b('female', 'Vrouw', S.variant === 'female')
@@ -145,7 +147,7 @@ function bar() {
 }
 document.addEventListener('click', (e) => {
   const t = e.target; if (!(t instanceof HTMLElement)) return;
-  if (t.dataset.o !== undefined) { S.outfit = +t.dataset.o; S.show = {}; nav(); build(); return; }
+  if (t.dataset.o !== undefined) { S.outfit = +t.dataset.o; S.show = {}; const st = DATA.outfits[S.outfit].start; if (st) { S.variant = st.variant; S.bouw = st.bouw; } nav(); bar(); build(); return; }
   if (t.dataset.k) { const f = fb(t.dataset.k); f.v = f.v === t.dataset.v ? '' : t.dataset.v; nav(); panel(); return; }
   const a = t.dataset.a; if (!a || t.tagName === 'SELECT') return;
   if (a === 'l0' || a === 'l1') { S.level = a === 'l1' ? 1 : 0; look('voor', S.level === 0); } else if (a === 'male' || a === 'female') S.variant = a; else if (a === 'alles' || a === 'kleding' || a === 'lichaam') S.only = a; else look(a, S.level === 0);

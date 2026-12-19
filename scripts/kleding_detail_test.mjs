@@ -57,10 +57,13 @@ t('catalogus: de nieuwe stukken staan achteraan, de oude volgorde en het palet z
     assert.ok(it.kind in D.KIND_LOOK, `${it.id}: soort ${it.kind}`);
   }
   for (const l of D.LOOKS) for (const p of l.pieces) assert.ok(D.parsePiece(p), `${l.id}: ${p}`);
-  for (const [role, pool] of Object.entries(D.ROLE_POOLS)) for (const list of Object.values(pool)) for (const [id, , cols] of list) {
+  for (const [role, pool] of Object.entries(D.ROLE_POOLS)) for (const [key, list] of Object.entries(pool)) {
+    if (key === 'sets') { for (const [, set] of list) for (const p of set) assert.ok(D.parsePiece(p), `${role}: ${p}`); continue; }
+    for (const [id, , cols] of list) {
     if (!id) continue;
     const it = D.ITEM_BY_ID[id]; assert.ok(it, `${role}: ${id}`);
     if (cols) for (const c of cols) assert.ok(it.colors.includes(c), `${role}: ${id}.${c}`);
+    }
   }
 });
 
@@ -145,7 +148,7 @@ t('LOD: op afstand blijft het dominante kleurblok gelijk aan dichtbij (verschil 
 });
 
 t('rollen: NPC met een rol draagt de bijbehorende outfit (vaste kleuren), deterministisch; outfitVoorRol en wedstrijddag', () => {
-  for (const d of O.OUTFIT_DEFS.filter((x) => D.UNIFORM_ROLES.has(x.rol) && !['loonwerker', 'marktkoopman', 'wielrenner', 'festivalganger', 'student', 'horecamedewerker'].includes(x.rol))) {
+  for (const d of O.OUTFIT_DEFS.filter((x) => D.UNIFORM_ROLES.has(x.rol) && !['loonwerker', 'marktkoopman', 'wielrenner', 'festivalganger', 'student', 'horecamedewerker', 'supporter'].includes(x.rol))) {   // de supporter heeft twaalf sets: kleding_supporter_test.mjs
     for (let s = 1; s <= 30; s++) {
       const w = C.npcOutfit(s * 13, d.rol, {});
       assert.deepEqual(w, C.npcOutfit(s * 13, d.rol, {}), d.rol + ' deterministisch');
@@ -158,8 +161,8 @@ t('rollen: NPC met een rol draagt de bijbehorende outfit (vaste kleuren), determ
   for (const rol of R.ROLLEN) { const x = R.outfitVoorRol(rol, 3); assert.ok(x.worn.top || x.worn.outer, rol); assert.ok(D.ROLE_POOLS[x.pool], rol); }
   const sups = R.supportersVoorWedstrijd(5, 12);
   assert.equal(sups.length, 12);
-  assert.equal(new Set(sups.map((s) => JSON.stringify(s.worn))).size >= 6, true, 'variatie');
-  for (const s of sups) assert.ok(/^supportershirt\.groenwit$/.test(s.worn.top), 'groen-wit shirt');
+  assert.equal(new Set(sups.map((s) => JSON.stringify(s.worn))).size >= 4, true, 'variatie');
+  for (const s of sups) assert.ok(/\.(groenwit|groen|wit|bos)$/.test(s.worn.top), 'groen of wit bovenstuk');
   let supp = 0;
   for (let i = 0; i < 400; i++) if (C.pedRole(i * 3.3, { area: 'centrum', hour: 14, matchday: 1 }) === 'supporter') supp++;
   let geen = 0;

@@ -169,10 +169,10 @@ const wearRange = (m, rig, look, id) => {
 };
 // ---- 4. geen doorsteken
 const SHELLS = new Set(['torso', 'broek', 'rok', 'schoen']);
-t('doorsteken (modulair): de schillen liggen op beide mensen buiten het lijf; hoogstens 8% binnen 8 mm, hoogstens 3% dieper dan 2 cm, nergens dieper dan 10 cm (binnenranden uitgezonderd)', () => {
+t('doorsteken (modulair): de schillen liggen op beide mensen buiten het lijf; hoogstens 3% binnen 8 mm, hoogstens 1% dieper dan 2 cm, nergens dieper dan 10 cm (binnenranden uitgezonderd)', () => {
   const outfits = ['supporter', 'brandweer', 'kantoor', 'zomer', 'schipper'];
   let total = 0, thin = 0, deep = 0, worst = 0;
-  const byModel = {};
+  const byModel = {}, byThin = {};
   for (const v of VARIANTS) for (const id of outfits) {
     const { m, rig, look, ctx, ol } = person(O.OUTFIT_BY_ID[id].worn, v);
     const g = m.userData.body.geometry, P = g.attributes.position.array, I = g.index.array, bones = rig.man.bones;
@@ -185,13 +185,13 @@ t('doorsteken (modulair): de schillen liggen op beide mensen buiten het lijf; ho
       for (let i = 0; i < w.pos.length / 3; i += 1) {
         if (w.hid[i]) continue;
         const c = CL.clearance(groups[CL.groupOf(bones[w.bone[i]].name)], [w.pos[i * 3], w.pos[i * 3 + 1], w.pos[i * 3 + 2]]);
-        total++; if (c < 0.008) thin++; if (c < -0.02) { deep++; const kk = model + ':' + bones[w.bone[i]].name; byModel[kk] = (byModel[kk] || 0) + 1; } worst = Math.min(worst, c);
+        total++; if (c < 0.008) { thin++; const tk = model + ':' + bones[w.bone[i]].name; byThin[tk] = (byThin[tk] || 0) + 1; } if (c < -0.02) { deep++; const kk = model + ':' + bones[w.bone[i]].name; byModel[kk] = (byModel[kk] || 0) + 1; } worst = Math.min(worst, c);
       }
     }
   }
-  stats.thin = (100 * thin / total).toFixed(1); stats.deep = (100 * deep / total).toFixed(1); stats.worstClear = (worst * 100).toFixed(1);
-  assert.ok(thin <= 0.08 * total, `${thin} van ${total} punten binnen 8 mm`);
-  assert.ok(deep <= 0.03 * total, `${deep} van ${total} punten dieper dan 2 cm: ${Object.entries(byModel).sort((a, b) => b[1] - a[1]).slice(0, 8).map((e) => e.join('=')).join(' ')}`);
+  stats.thinBy = Object.entries(byThin).sort((a, b) => b[1] - a[1]).slice(0, 6).map((e) => e.join('=')).join(' '); stats.thin = (100 * thin / total).toFixed(1); stats.deep = (100 * deep / total).toFixed(1); stats.worstClear = (worst * 100).toFixed(1);
+  assert.ok(thin <= 0.03 * total, `${thin} van ${total} punten binnen 8 mm`);
+  assert.ok(deep <= 0.01 * total, `${deep} van ${total} punten dieper dan 2 cm: ${Object.entries(byModel).sort((a, b) => b[1] - a[1]).slice(0, 8).map((e) => e.join('=')).join(' ')}`);
   assert.ok(worst > -0.15, `dieper dan 15 cm: ${worst}`);
 });
 t('doorsteken (eigen model): op alle twaalf lichaamsvormen ligt elk schilpunt van romp, arm en been minstens 1 cm (romp) of 6 mm (ledematen, achthoekige ringen) buiten het oppervlak uit torsoshape.js', () => {
@@ -360,6 +360,6 @@ t('galerij: docs/kleding-3d.html is gegenereerd, deterministisch, zelfstandig (i
   assert.ok(!VERBODEN.test(html.replace(/<script type="module">[\s\S]*?<\/script>/g, '')), 'echte naam in de galerij');
 });
 
-console.log(`volume-statistiek: menigte max ${stats.max0}, dichtbij max ${stats.max1} (${stats.outfit1}) min ${stats.min1}, alles tegelijk ${stats.worst0} / ${stats.worst1}; binnen 8 mm ${stats.thin}%, dieper dan 2 cm ${stats.deep}%, diepste ${stats.worstClear} cm, grootste rek ${stats.stretch}`);
+console.log(`volume-statistiek: menigte max ${stats.max0}, dichtbij max ${stats.max1} (${stats.outfit1}) min ${stats.min1}, alles tegelijk ${stats.worst0} / ${stats.worst1}; binnen 8 mm ${stats.thin}%, dieper dan 2 cm ${stats.deep}%, diepste ${stats.worstClear} cm, grootste rek ${stats.stretch}; dun: ${stats.thinBy}`);
 console.log(fails ? `FAIL: ${fails} van ${n}` : `kleding_volume_test: ${n} tests ok`);
 process.exit(fails ? 1 : 0);

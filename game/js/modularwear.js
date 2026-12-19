@@ -52,7 +52,7 @@ export const WEAR_REGISTER = {
   },
 };
 
-const VOLUME_SUPPRESS = new Set(['kraag', 'zak', 'knopen', 'naad', 'revers', 'dubbelrij', 'reflect_band', 'reflect_dubbel', 'bretels']);   // vakken die het volumemodel zelf bouwt (kledingvolume.js)
+const VOLUME_SUPPRESS = new Set(['kraag', 'zak', 'knopen', 'naad', 'revers', 'dubbelrij', 'reflect_band', 'reflect_dubbel', 'bretels', 'streep_v']);   // vakken die het volumemodel zelf bouwt (kledingvolume.js)
 const NAVY = 0x1d2433, NAVY_LIGHT = 0x2a3448, BAND = 0x101318, BLACK = 0x0b0c0f, GOLD = 0xc9a43a, REFLECT = 0xd9de48, WHITE = 0xe8e6de, LEATHER = 0x16171a;
 
 // --- een kleine bouwer ------------------------------------------------------------------------------

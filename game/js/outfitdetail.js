@@ -85,7 +85,7 @@ export const DETAIL_DEFS = {
   // ---- supporter van de verzonnen club De Stadjers
   supportershirt: { parts: [
     D('streep_v', ['base', 'wit'], 0.84, 1.47, -PI, PI, { cols: 32, rows: 1, lift: 0.0035 }),
-    D('wapen_stad', ['groen', 'wit', 'goud'], 1.17, 1.33, -0.65, 1.55, { cols: 32, rows: 16, lift: 0.007, lod: 1 }),
+    D('wapen_stad', ['donkergroen', 'wit', 'zwart'], 1.2, 1.34, 0.12, 0.98, { cols: 16, rows: 16, lift: 0.007, lod: 1 }),   // links op de borst (positieve hoek = links), niet uitgerekt over de hele voorkant
     D('naad', ['base', 'wit'], 1.4, 1.47, -1.0, 1.0, { cols: 4, rows: 2, lod: 1 }),
   ] },
   supportersmuts: { parts: [HB([-0.005, 0.15, 0], [0.05, 0.05, 0.05], 'wit', { lod: 1 }), HR(0.04, 0.117, 0.105, 0.022, 10, 'wit')] },
