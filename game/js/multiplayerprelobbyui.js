@@ -8,7 +8,7 @@
 import { mountLobby } from './lobbyui.js';
 import { maakVoorStroom } from './multiplayerprelobbyflow.js';
 import { FASE } from './multiplayerprelobby.js';
-import { handshakeInfo, startHost, startClient, canJoin } from './coopnet.js';
+import { handshakeInfo, startHost, startClient, canJoin, CAPS } from './coopnet.js';
 import { markeerStartSamen, setGate } from './coopgate.js';
 import { fadeFlash } from './coophud.js';
 import { openHold } from './coophold.js';
@@ -49,7 +49,7 @@ export function openVoorLobby(keuze, { naam = '', onTerug = null } = {}) {
   if (stroom) { stroom.stop(); ruim(); }
   laatsteMelding = ''; verlorenGemeld = false;
   const info = handshakeInfo({ tiles: '-', story: 'nieuw' });
-  stroom = maakVoorStroom({ info, naam: naam || (info.avatar && info.avatar.naam) || '', nu: () => performance.now() / 1000, devWarn, opslag: (() => { try { return localStorage; } catch (e) { return null; } })() });
+  stroom = maakVoorStroom({ info, caps: CAPS, naam: naam || (info.avatar && info.avatar.naam) || '', nu: () => performance.now() / 1000, devWarn, opslag: (() => { try { return localStorage; } catch (e) { return null; } })() });
   setGate(true); // de eigen opening wacht tot de sessie in de wereld staat (story.js: wachtkamer Samen spelen)
   rootEl = document.createElement('div');
   rootEl.id = 'voorlobby'; rootEl.className = 'gm gm-zeef sb-wrap vl-wrap';

@@ -14,7 +14,7 @@ import { readSession, writeSession, toSession } from './coopsave.js';
 
 const VOORTGANG_STAP = 2; // een nieuwe voortgang wordt pas gemeld bij minstens zoveel procent verschil (geen bericht per beeld)
 
-// deps: { info, naam, nu(), rand, devWarn(), onCode(code) }
+// deps: { info, naam, nu(), rand, devWarn(), onCode(code), caps }
 export function maakVoorStroom(deps = {}) {
   const st = {
     rol: null, lobby: null, gast: null, actief: false, overgenomen: false, verloren: null, gebouwd: false, laatPct: -1,
@@ -31,7 +31,7 @@ export function maakVoorStroom(deps = {}) {
     // Hosten: de sessie bestaat nu, zonder wereld. lobbyui.js geeft zijn roster-terugroeper mee en opent de kamer.
     startHost: (route, onRoster) => {
       st.rol = 'host'; st.actief = true; st.opRoster = onRoster; st.route = route;
-      const lobby = maakVoorLobby({ info: deps.info, seed: 1, rand: deps.rand, naam: deps.naam || '', nu });
+      const lobby = maakVoorLobby({ info: deps.info, seed: 1, rand: deps.rand, naam: deps.naam || '', nu, caps: deps.caps || [] }); // caps: wat de wereld straks kent (coopnet CAPS); de sessie houdt ze na de overdracht (hub.neemOver)
       st.lobby = lobby;
       lobby.hub.onchange = (roster) => { if (st.opRoster) st.opRoster(roster); wijzig(); };
       lobby.onChange = () => wijzig();
@@ -42,7 +42,7 @@ export function maakVoorStroom(deps = {}) {
     // Joinen: een sessie zonder wereld. De gast hervat later met hetzelfde token in zijn wereld (neemOverGast).
     startClient: (tr, route, wens) => {
       st.rol = 'gast'; st.actief = true; st.route = route;
-      const gast = maakVoorLobbyGast({ info: { ...deps.info, voor: 1, char: wens && wens !== 'tammo' && wens !== 'tessa' ? wens : undefined, avatar: { ...(deps.info.avatar || {}), ...(deps.naam ? { naam: deps.naam } : null) } }, transport: tr, rand: deps.rand });
+      const gast = maakVoorLobbyGast({ info: { ...deps.info, voor: 1, char: wens && wens !== 'tammo' && wens !== 'tessa' ? wens : undefined, avatar: { ...(deps.info.avatar || {}), ...(deps.naam ? { naam: deps.naam } : null) } }, transport: tr, rand: deps.rand, caps: deps.caps || [] });
       st.gast = gast;
       gast.onChange = (g) => {
         // lobbyui.js kent 'hek': het wachtkamer-scherm van een gast sluit zodra het laden begint
