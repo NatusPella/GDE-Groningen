@@ -331,7 +331,7 @@ for (const [naam, model, flags] of gevallen) {
   // dezelfde hybride romp: een sportauto wisselt per id tussen twee Quaternius-rompen (objecten 23-11)
   const hk = model.name === 'sport' ? hybridKey(v) : null;
   const v2 = new Vehicle(0, 0, 0, Object.assign({}, model, hk ? { qcar: hk } : {}));
-  Object.assign(v2, flags);
+  Object.assign(v2, flags, { id: v.id }); // zelfde id: dezelfde bekleding (voertuigbekleding.js, #1460)
   const tweede = interieurVan(v2);
   ok(tweede.g && meshesVan(tweede.g)[0].geometry === meshes[0].geometry, `${naam}: geometrie gedeeld met een tweede auto van hetzelfde model`);
   // het stuur draait mee met de besturing, de portierbekleding verdwijnt bij een open deur
