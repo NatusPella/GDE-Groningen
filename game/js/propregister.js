@@ -15,6 +15,7 @@
 
 import { LOD_KINDS } from './lodregistry.js';
 import { identityModel } from './vehicle_identity.js';
+import { schaalVan } from './vehicle_catalog.js';
 
 export const PROP_REGISTER = {
   bank: {
@@ -341,7 +342,7 @@ export const VOERTUIG_NORM = { len: [4.2, 4.8], wid: [1.75, 1.85], hoog: [1.4, 1
 // 23-11: 7.500 met het interieur uit het register (vier autostoelen en het dashboard, ca. 1.500 driehoeken; alleen op LOD-niveau 0)
 const HYB_NORM = { tris: [1800, 7500], kleuren: 6, eisen: ['carrosserie uit het CC0-pakket, in lakkleur van het voertuig', 'echt gat in de flank met de uitgeknipte romp als deur (dikte, binnenkant), deurstijlen en dorpel', 'eenvoudig interieur achter de opening', 'onze wielen die draaien en sturen', 'koplampen en achterlichten in de lampgroep, schade met losse delen en hangende bumpers'] };
 // de getekende maat van een hybride (null als het geen hybride is)
-export const hybrideSchaal = (key) => { for (const e of Object.values(VOERTUIG_REGISTER)) if (e.hybride === key) return e.schaal; return null; };
+export const hybrideSchaal = (key) => { for (const e of Object.values(VOERTUIG_REGISTER)) if (e.hybride === key) return e.schaal; return schaalVan(key); }; // een catalogusmodel (vehicle_catalog.js) heeft zijn eigen getekende maat
 
 export const VOERTUIG_REGISTER = {
   trekkerlimo: {

@@ -33,7 +33,9 @@ export function wearFor(v) {
   const none = { dirt: 0, rust: 0, sticker: null };
   if (!wearEligible(v)) return none;
   const r = wearRng(seedOf('wear', v.id ?? 0, v.model.name));
-  const oud = v.model.rusty || v.model.tokkie ? 1 : 0; // een roestbak of tokkie-auto is vaker vies
+  // een roestbak of tokkie-auto is vaker vies, en een oude auto uit de vlootverdeling (bouwjaar, #1460) ook: vanaf 12 jaar een beetje, vanaf 18 jaar volledig
+  const jaren = Number.isFinite(v.model.bouwjaar) ? 2026 - v.model.bouwjaar : 0;
+  const oud = v.model.rusty || v.model.tokkie ? 1 : jaren >= 18 ? 1 : jaren >= 12 ? 0.5 : 0;
   const dirt = DIRT_STEPS[Math.min(3, Math.floor(r() * (r() < 0.3 + oud * 0.3 ? 4 : 2)))];
   const rust = r() < 0.1 + oud * 0.35 ? 1 + Math.floor(r() * 3) : 0;
   const sticker = r() < 0.14 + oud * 0.1 ? WEAR_STICKERS[Math.floor(r() * WEAR_STICKERS.length)] : null;

@@ -1,5 +1,6 @@
 // Made-up makes and models (no real brands), with a Grunn wink.
-// A vehicle keeps the same name for its lifetime: picked by its id.
+// A vehicle keeps the same name for its lifetime: picked by its id. The catalogue models (vehicle_catalog.js, #1460) carry their own make and model.
+import { catalogusNaam } from './vehicle_catalog.js';
 
 const NAMES = {
   hatch: [['Dollard', 'Knakker'], ['Eemsmond', 'Pienter'], ['Hunze', 'Mug']],
@@ -16,6 +17,8 @@ const NAMES = {
   cashvan: [['Poen Express', 'Kluiswagen']],
   foodtruck: [['Fjord', 'Frituur']],
   truck: [['Oldambt', 'Bakwagen'], ['Eemshaven', 'Sjouwer']],
+  vuilnis: [['Afvalhap', 'Klikokramer']], // de verzonnen afvaldienst (#1460)
+  brandweer: [['Brandweer', 'Tankautospuit']],
   ambulance: [['Ambulance', 'Spoedrit']],
   scooter: [['E-step', 'Zoemzoem'], ['Deelstep', 'Stadswesp']],
   motor: [['Wadden', 'Stormvogel']],
@@ -56,6 +59,8 @@ function pick(list, id) {
 export function vehicleDisplayName(v) {
   if (!v) return { make: '', model: 'Voertuig' };
   if (v.isHeroCar) return { make: 'Fjord', model: 'Escapade' };
+  const cat = catalogusNaam(v.model);
+  if (cat) return cat;
   if (v.isPolice && v.isBoat) return { make: 'Politie', model: 'Boot' };
   if (v._mount === 'horse') return { make: 'Politiepaard', model: pick(HORSES, v.id) };
   if (v.isPolice) return { make: 'Politie', model: 'Achtervolger' };
@@ -77,6 +82,8 @@ export function vehicleDisplayName(v) {
     return { make, model };
   }
   if (name === 'hatch' && v.model.rusty) return { make: 'Dollard', model: 'Roestbak' };
+  if (name === 'truck' && v.model.vorm === 'vuilnis') return { make: NAMES.vuilnis[0][0], model: NAMES.vuilnis[0][1] };
+  if (name === 'truck' && v.model.vorm === 'brandweer') return { make: NAMES.brandweer[0][0], model: NAMES.brandweer[0][1] };
   if (name === 'van' && v.model.livery === 'nieuws') return { make: 'Noord-Nieuws', model: 'Verslaggeversbus' };
   if (name === 'van' && v.model.livery === 'pakket') return { make: 'Pakkie Nou', model: 'Bezorgbus' };
   if (name === 'scooter' && v.model.geared) return { make: 'Tweetakt', model: 'Pruttelaar' };

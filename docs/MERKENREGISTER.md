@@ -129,6 +129,7 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Rotor Roelf | helikopterdealer | `game/js/shops.js` | niets | ok |
 | Poen Express | waardetransport (kluiswagen) | `game/js/cashvan.js` | niets | ok |
 | Eigen Maaksel | automerk van de gebouwde Knutselwagen | `game/js/vehiclenames.js` | niets | ok |
+| Afvalhap | verzonnen afvaldienst, de vuilniswagen (#1460, 19-12) | `game/js/vehiclenames.js` | niets | ok |
 | Pakkie Nou | pakketdienst | `game/js/vehiclenames.js` | pakketbezorgers in het algemeen | ok |
 | Noord-Nieuws | verslaggeversbus | `game/js/vehiclenames.js` | niets | ok |
 | snackwagen | frietwagen van Tessa (komt pas laat in het verhaal) | `game/js/characterdossiers_leads.js` | niets | ok |
@@ -141,6 +142,14 @@ met een echt merk; bewuste parodie, op de allowlist, de eigenaar kan kiezen te h
 | Reitdiep | automerk | `game/js/vehiclenames.js` | rivier; geen merk | ok |
 | Oldambt | automerk | `game/js/vehiclenames.js` | gebied; geen merk | ok |
 | Lauwers | automerk | `game/js/vehiclenames.js` | gebied (Lauwersmeer); geen merk | ok |
+| Kardinge | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | het park en de wijk Kardinge in Groningen; geen automerk | ok |
+| Fivel | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | de Fivel, een oude rivier in het Hogeland; geen automerk | ok |
+| Hogeland | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | het Hogeland, streek in het noorden; geen automerk | ok |
+| Gorecht | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | het Gorecht, streek ten zuiden van de stad; geen automerk | ok |
+| Humsterland | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | het Humsterland, streek bij Zoutkamp; geen automerk | ok |
+| Vierverlaten | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | dorp en wijk ten noordwesten van de stad; geen automerk | ok |
+| Ommelander | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | de Ommelanden rond de stad (ook de trekker); geen automerk | ok |
+| Wierde | automerk van de voertuigcatalogus (#1460, 19-12) | `game/js/vehicle_catalog.js` | een wierde, de woonheuvel; geen automerk | ok |
 | Traumaheli Noord | verzonnen dienst, werkgever van Dokter Dijkstra (canonbesluit 13, 13-12; was "het UMCG") | `game/js/characters.js` | niets; het helidek van het UMCG blijft decor | ok |
 | Loodsdienst Wadden | verzonnen dienst, de loodsen bij Lauwersoog en de Eems (canonbesluit 13; was "Loodswezen") | `game/js/characterdossiers_bible.js` | niets | ok |
 | De oude tabaksfabriek | verzonnen gebouwnaam, de AI-kamer van de bijbaan Robotkok (canonbesluit 13; was "Niemeyer-gebouw") | `game/js/keuzewerk.js` | niets | ok |

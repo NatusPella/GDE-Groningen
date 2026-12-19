@@ -26,6 +26,8 @@ import * as VAN from './vehicle_van.js'; // bestelbus, ambulance en de cabine va
 import { richWheelGeometry, splitGroupAtX, markMapper } from './vehicle_kit.js';
 import { buildBakwagen } from './vehicle_truck.js'; // de bakwagen (24-11)
 import { foodtruckOnderdelen } from './vehicle_foodtruck.js'; // de opbouw van de foodtruck (24-11)
+import { KATALOGUS_SLEUTELS, sleutelInfo, trekVan } from './vehicle_catalog.js'; // de catalogusmodellen (#1460): eigen maat en kenmerken op een gedeelde romp
+import { trekOnderdelen } from './vehicle_traits.js';
 import { wagonOnderdelen } from './vehicle_wagon.js'; // de stationwagen: opbouw op de SUV-romp (24-11)
 import { densify, hullShellRich, boatFinish, outboardRich } from './vehicle_boat.js';
 import { stepFrameParts, stepSteerParts, stepGripSpec, mopedFrameParts, mopedSteerParts, mopedGripSpec, scooterWheelRich } from './vehicle_scooter.js';
@@ -155,8 +157,8 @@ function lampMaterial(color, emissiveIntensity = 0) {
 
 // --- shared wheels ------------------------------------------------------------
 
-function carWheelGeometry(r, w, slijt = false) {
-  return cached(`wheel|${r}|${w}${slijt ? '|slijt' : ''}`, () => {
+function carWheelGeometry(r, w, slijt = false, velg = 'vijf') {
+  return cached(`wheel|${r}|${w}${slijt ? '|slijt' : ''}${velg === 'vijf' ? '' : '|' + velg}`, () => {
     const B = new GeoBuilder(1);
     const axleZ = (geo) => geo.rotateX(Math.PI / 2);
     B.geo(axleZ(new THREE.CylinderGeometry(r, r, w, 12, 1)), null, TIRE);
@@ -165,10 +167,15 @@ function carWheelGeometry(r, w, slijt = false) {
     B.geo(axleZ(new THREE.CylinderGeometry(r * 0.64, r * 0.64, w + 0.02, 10, 1)), null, RIM);
     B.geo(axleZ(new THREE.CylinderGeometry(r * 0.18, r * 0.18, w + 0.05, 6, 1)), null, 0x6a6d70);
     // five radial spokes (72 deg symmetry; see SPIN_STEP) plus one dark lug so the roll reads
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * Math.PI * 2;
-      B.box(Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, 0, r * 0.5, r * 0.13, w + 0.035, 0x5c5f62, 0, 0, 0, a);
+    // het velgontwerp per catalogusmodel (vehicle_catalog.js trek.velg): 'vijf' (standaard), 'zes' (tien dunne spaken: 36 graden, een deler
+    // van SPIN_STEP), 'dicht' (een gesloten wielplaat) of 'dik' (vijf brede spaken met een donkere rand)
+    const nSpaak = velg === 'zes' ? 10 : 5, spaakB = velg === 'zes' ? 0.07 : velg === 'dik' ? 0.2 : 0.13;
+    if (velg === 'dicht') B.geo(axleZ(new THREE.CylinderGeometry(r * 0.6, r * 0.6, w + 0.03, 10, 1)), null, 0x8b8e92);
+    else for (let k = 0; k < nSpaak; k++) {
+      const a = (k / nSpaak) * Math.PI * 2;
+      B.box(Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, 0, r * 0.5, r * spaakB, w + 0.035, 0x5c5f62, 0, 0, 0, a);
     }
+    if (velg === 'dik') B.geo(axleZ(new THREE.CylinderGeometry(r * 0.66, r * 0.66, w + 0.012, 10, 1)), null, 0x2e3032);
     B.box(r * 0.8, 0, 0, r * 0.2, r * 0.22, w + 0.012, 0x3a3c3e);
     return B.build();
   });
@@ -995,9 +1002,13 @@ function buildCarMesh(v) {
 const hybData = new Map();
 // De Fjord Escapade (24-11) is een hybride op de romp van de kleine hatchback (qcars.js 'hatch'), 4,0 m lang: de extra lengte komt
 // uit een zone tussen de wielkasten (QREK, x in hun maat), zodat de wielkasten rond blijven en er niets over de wielen uitrekt.
-const QALIAS = { escapade: 'hatch', wagon: 'suv' }; // de stationwagen is de SUV-romp op wagenhoogte (vehicle_wagon.js)
-const QREK = { escapade: [-0.62, 0.70] };
-const qdata = (key) => QCARS[QALIAS[key] || key];
+const QALIAS = { escapade: 'hatch', wagon: 'suv', ...Object.fromEntries(Object.entries(KATALOGUS_SLEUTELS).map(([k, e]) => [k, e.basis])) }; // de stationwagen is de SUV-romp op wagenhoogte (vehicle_wagon.js)
+// de catalogusmodellen rekken of krimpen in dezelfde zone: tussen de wielkasten van hun romp (de wielkasten blijven rond)
+const QREK_BASIS = { hatch: [-0.62, 0.70], police: [-0.7, 0.7] };
+const QREK = { escapade: [-0.62, 0.70], ...Object.fromEntries(Object.entries(KATALOGUS_SLEUTELS).filter(([, e]) => QREK_BASIS[e.basis]).map(([k, e]) => [k, QREK_BASIS[e.basis]])) };
+// de basisromp-sleutel van een hybride (een catalogusmodel valt terug op zijn basis: 'hatch', 'wagon', 'police', ...)
+const hybBase = (key) => { const e = sleutelInfo(key); return e ? e.basis : key; };
+const qdata = (key) => { let k = key; for (let i = 0; i < 3 && QALIAS[k]; i++) k = QALIAS[k]; return QCARS[k]; };
 function b64Bytes(s) { return typeof atob === 'function' ? Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) : new Uint8Array(Buffer.from(s, 'base64')); }
 function hybridData(key) {
   let d = hybData.get(key);
@@ -1022,9 +1033,11 @@ function hybridScale(auto, L, W, key) {
   const sy = (schaal ? schaal.hoog : 1.45) / hybridRoofU(key), sz = W / auto.maat.wid;
   const rek = QREK[key], len = auto.maat.len;
   if (!rek) { const sx = L / len; return { sx, sy, sz, mapx: (x) => x * sx }; }
-  // buiten de zone schaalt x met dezelfde factor als de hoogte (de wielkasten blijven rond), de zone vangt de rest op
-  const [a, b] = rek, vA = -L / 2 + (a + len / 2) * sy, vB = L / 2 - (len / 2 - b) * sy;
-  return { sx: L / len, sy, sz, mapx: (x) => (x <= a ? -L / 2 + (x + len / 2) * sy : x >= b ? L / 2 - (len / 2 - x) * sy : vA + (x - a) / (b - a) * (vB - vA)) };
+  // buiten de zone schaalt x met dezelfde factor als de hoogte (de wielkasten blijven rond), de zone vangt de rest op; oh < 1 (een stadsauto
+  // heeft korte overhangen, vehicle_catalog.js schaal.oh) verkort de stukken buiten de zone en laat de wielbasis dus langer
+  const oh = (schaal && schaal.oh) || 1, sxo = sy * oh;
+  const [a, b] = rek, vA = -L / 2 + (a + len / 2) * sxo, vB = L / 2 - (len / 2 - b) * sxo;
+  return { sx: L / len, sy, sz, mapx: (x) => (x <= a ? -L / 2 + (x + len / 2) * sxo : x >= b ? L / 2 - (len / 2 - x) * sxo : vA + (x - a) / (b - a) * (vB - vA)) };
 }
 // Welke hybride bij dit voertuig hoort, of null (dan onze eigen bouwer).
 export function hybridKey(v) {
@@ -1262,7 +1275,8 @@ function hybridBody(key, L, W, paint, doorName, police) {
     if (police) {
       // Nederlandse politiestrepen langs de flank (blauw met een oranje lijn), de lijn volgt de flank; geen echte opschriften
       for (const side of [1, -1]) {
-        for (let x = -hl + 0.4; x < hl - 0.5; x += 0.3) {
+        let blok = 0;
+        for (let x = -hl + 0.4; x < hl - 0.5; x += 0.3, blok++) {
           const z0 = hybridSurface(lakTris, x, 0.66, side), z1 = hybridSurface(lakTris, x + 0.3, 0.66, side);
           if (z0 === null || z1 === null) continue;
           const o = side * 0.009;
@@ -1270,8 +1284,9 @@ function hybridBody(key, L, W, paint, doorName, police) {
           const deur = defs.find((d) => d.side === side && rects[d.id] && x + 0.15 > rects[d.id][0] && x + 0.15 < rects[d.id][2]);
           const doel = deur ? (streepOpDeur[deur.id] || (streepOpDeur[deur.id] = [])) : null;
           const q = (a, b, c, d2, kl) => (doel ? doel.push([a, b, c, d2, side, kl]) : D.quadOut(a, b, c, d2, [0, 0, side], kl));
-          q([x, 0.6, z0 + o], [x + 0.3, 0.6, z1 + o], [x + 0.3, 0.72, z1 + o], [x, 0.72, z0 + o], 0x1f3f8f);
-          q([x, 0.555, z0 + o], [x + 0.3, 0.555, z1 + o], [x + 0.3, 0.58, z1 + o], [x, 0.58, z0 + o], 0xd9772b);
+          // het Battenburg-patroon (blauw en fluorgeel in twee rijen, om en om): een eigen patroon, geen logo of opschrift
+          q([x, 0.6, z0 + o], [x + 0.3, 0.6, z1 + o], [x + 0.3, 0.66, z1 + o], [x, 0.66, z0 + o], blok % 2 ? 0xe8d21c : 0x1f3f8f);
+          q([x, 0.66, z0 + o], [x + 0.3, 0.66, z1 + o], [x + 0.3, 0.72, z1 + o], [x, 0.72, z0 + o], blok % 2 ? 0x1f3f8f : 0xe8d21c);
         }
       }
     }
@@ -1442,8 +1457,8 @@ function hybridVariant(B, variant, fit, zAt, L, W) {
 function buildHybridCar(v, key, paint) {
   const schaal = hybrideSchaal(key), L = schaal.len, W = schaal.wid;
   const auto = qdata(key);
-  const police = key === 'police' && !!v.isPolice && !v._commandeered && !v.model.resprayed;
-  const doorName = HYB_DOORS[key];
+  const police = hybBase(key) === 'police' && !!v.isPolice && !v._commandeered && !v.model.resprayed;
+  const doorName = HYB_DOORS[key] || HYB_DOORS[hybBase(key)];
   const color = v.wrecked ? WRECKED_COLOR : paint;
   const geo = hybridBody(key, L, W, color, doorName, police);
   const mats = vehicleMaterials(v.wrecked);
@@ -1451,7 +1466,7 @@ function buildHybridCar(v, key, paint) {
   const body = new THREE.Mesh(geo, mats);
   group.add(body);
   group.userData.body = body;
-  if (key === 'wagon') group.userData.lodMax = 2600;
+  if (hybBase(key) === 'wagon') group.userData.lodMax = 2600;
   group.userData.hybride = key;
   group.userData.deurZ = geo.userData.deurZ;
   group.userData.deurPanelen = geo.userData.deurPanelen;
@@ -1507,7 +1522,8 @@ function buildHybridCar(v, key, paint) {
   const { sy, sz, mapx } = hybridScale(auto, L, W, key);
   const r = +(auto.wielen[0].r * sy).toFixed(3);
   const escapade = key === 'escapade';
-  const wgeo = key === 'wagon' ? cached(`wheel2|${r}|0.25`, () => richWheelGeometry(r, 0.25, VAN_K)) : carWheelGeometry(r, WHEEL_W, escapade); // de stationwagen heeft het dikke wiel met velg van de bus
+  const trek = trekVan(key), isWagon = hybBase(key) === 'wagon';
+  const wgeo = isWagon ? cached(`wheel2|${r}|0.25`, () => richWheelGeometry(r, 0.25, VAN_K)) : carWheelGeometry(r, WHEEL_W, escapade, trek ? trek.velg : 'vijf'); // de stationwagen heeft het dikke wiel met velg van de bus
   const wheels = [], front = [];
   for (const w of auto.wielen) {
     const m = addWheel(group, wgeo, mats[0], mapx(w.x), r, w.z * sz * 0.97, wheels);
@@ -1516,7 +1532,7 @@ function buildHybridCar(v, key, paint) {
   group.userData.wheels = wheels;
   group.userData.frontWheels = front;
   group.userData.wheelRadius = r;
-  if (key !== 'wagon') group.userData.loose.sierdoppen = hubcaps(wheels, r, escapade ? [1] : []); // de Escapade is een wieldop kwijt (linksachter)
+  if (!isWagon) group.userData.loose.sierdoppen = hubcaps(wheels, r, escapade ? [1] : []); // de Escapade is een wieldop kwijt (linksachter)
   if (escapade && !v.wrecked) {
     const k = escapadeKarakter(L, W, color, fit, geo.userData.gatRects, auto.wielen.filter((w) => w.z > 0).map((w) => ({ x: mapx(w.x), r })));
     const km = new THREE.Mesh(k.onderdelen, mats);
@@ -1527,26 +1543,39 @@ function buildHybridCar(v, key, paint) {
     body.add(kv);
     group.userData.karakter = [km, kv];
   }
-  if (key === 'wagon' && !v.wrecked) {
+  if (isWagon && !v.wrecked) {
     const lakW = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
-    const wg = cached(`wagon-onderdelen|${L}|${W}|${color}`, () => { const B = new GeoBuilder(3); wagonOnderdelen(B, fit, (x, y) => hybridSurface(lakW, x, y, 1), (x) => Math.max(0, ...lakW.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, color, shadeHex); return B.build(); });
+    const wg = cached(`wagon-onderdelen|${key}|${L}|${W}|${color}`, () => { const B = new GeoBuilder(3); wagonOnderdelen(B, fit, (x, y) => hybridSurface(lakW, x, y, 1), (x) => Math.max(0, ...lakW.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, color, shadeHex); return B.build(); });
     const wm = new THREE.Mesh(wg, mats);
     wm.name = 'wagonOnderdelen';
     body.add(wm);
   }
-  if (key === 'hatch' && !v.wrecked && (carVariant(v) === 'ev' || carVariant(v) === 'tokkie')) {
+  if (hybBase(key) === 'hatch' && !v.wrecked && (carVariant(v) === 'ev' || carVariant(v) === 'tokkie')) {
     const hv = carVariant(v), lakV = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
     const vg = cached(`hyb-variant|${hv}|${L}|${W}`, () => { const B = new GeoBuilder(3); hybridVariant(B, hv, fit, (x, y) => hybridSurface(lakV, x, y, 1), L, W); return B.build(); });
     const vm = new THREE.Mesh(vg, mats);
     vm.name = 'variantOnderdelen';
     body.add(vm);
   }
+  if (trek && !v.wrecked) { // de herkenbare onderdelen van het catalogusmodel (vehicle_traits.js): reling, lampranden, uitlaten, ledstrip
+    const lakT = hybridTris(key, L, W).filter((t) => t.r === 0).map((t) => t.v);
+    // de koplamp van de romp (rol 2, voorkant, rechterzijde): de lampranden van het model sluiten daar op aan
+    const lp = hybridTris(key, L, W).filter((t) => t.r === 2).flatMap((t) => t.v).filter((p) => p[0] > 0 && p[2] > 0.1);
+    const lamp = lp.length ? { x: Math.max(...lp.map((p) => p[0])), y: (Math.min(...lp.map((p) => p[1])) + Math.max(...lp.map((p) => p[1]))) / 2, z: (Math.min(...lp.map((p) => p[2])) + Math.max(...lp.map((p) => p[2]))) / 2, h: Math.max(...lp.map((p) => p[1])) - Math.min(...lp.map((p) => p[1])), w: Math.max(...lp.map((p) => p[2])) - Math.min(...lp.map((p) => p[2])) } : null;
+    const balk = police && auto.lichtbalk ? { x: mapx(auto.lichtbalk.x), y: auto.lichtbalk.y * sy - 0.02, w: W * 0.62 } : null; // de lichtbalk-voet zit in dezelfde geometrie (een mesh minder)
+    const tg = cached(`trek|${key}|${L}|${W}|${color}|${!!balk}`, () => { const B = new GeoBuilder(3); trekOnderdelen(B, { ...trek, reling: trek.reling && !isWagon }, fit, (x, y) => hybridSurface(lakT, x, y, 1), (x) => Math.max(0, ...lakT.flat().filter((q) => Math.abs(q[0] - x) < 0.06).map((q) => q[1])), VAN_K, { L, W, paint: color, shadeHex, uitlaat: P.uitlaat, balk, lamp }); return B.build(); });
+    const tm = new THREE.Mesh(tg, mats);
+    tm.name = 'trekOnderdelen';
+    body.add(tm);
+  }
   if (police && auto.lichtbalk) {
     const lamps = [];
     const bx = mapx(auto.lichtbalk.x), by = auto.lichtbalk.y * sy;
-    const bar = new THREE.Mesh(cached(`hybbalk|${W}`, () => new THREE.BoxGeometry(0.3, 0.06, W * 0.62)), new THREE.MeshLambertMaterial({ color: TRIM }));
-    bar.position.set(bx, by - 0.02, 0);
-    body.add(bar);
+    if (!(trek && !v.wrecked)) { // een catalogusmodel heeft de voet van de balk in zijn onderdelen (trekOnderdelen)
+      const bar = new THREE.Mesh(cached(`hybbalk|${W}`, () => new THREE.BoxGeometry(0.3, 0.06, W * 0.62)), new THREE.MeshLambertMaterial({ color: TRIM }));
+      bar.position.set(bx, by - 0.02, 0);
+      body.add(bar);
+    }
     for (const s of [1, -1]) {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, W * 0.26), lampMaterial(0x2f6bff, 0.25));
       lamp.position.set(bx, by + 0.05, s * W * 0.17);

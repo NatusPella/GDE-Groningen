@@ -69,7 +69,7 @@ export function decodeInput(buf) {
 // --- voertuigstaat en uiterlijk (#428) ---
 const LOOK_DENTS = 8;
 const LOOK_TUNE = 96; // de uiterlijk-tuning als korte tekst (vehiclelook.js lookCode), optioneel achter de deuken (epic Autotuning #1155)
-const LOOK_MAX = 2 + 1 + 2 + 2 + 1 + 3 + 3 + 1 + 1 + LOOK_DENTS * 3 + 1 + 1 + LOOK_TUNE; // lengte van het grootste record, zonder id en lengtebyte
+const LOOK_MAX = 2 + 1 + 2 + 2 + 1 + 3 + 3 + 1 + 1 + LOOK_DENTS * 3 + 1 + 1 + LOOK_TUNE + 3; // + versie, modelcode en leeftijd van het catalogusmodel (#1460) // lengte van het grootste record, zonder id en lengtebyte
 function writeVehicleDyn(v, o, e) {
   let fl = (e.fl || 0) & 0xff;
   const z = Number(e.vz) || 0;
@@ -115,7 +115,10 @@ function writeLook(b, v, o, l) {
     v.setUint8(o++, clamp(Math.round(d[2] * 255), 0, 255));
   }
   const tune = typeof l.tune === 'string' && /^[\x21-\x7e]+$/.test(l.tune) ? l.tune.slice(0, LOOK_TUNE) : '';
-  if (tune) { v.setUint8(o++, tune.length); for (let i = 0; i < tune.length; i++) v.setUint8(o++, tune.charCodeAt(i)); }
+  const mk = (l.mk | 0) & 0xff;
+  if (tune || mk) { v.setUint8(o++, tune.length); for (let i = 0; i < tune.length; i++) v.setUint8(o++, tune.charCodeAt(i)); }
+  // het catalogusmodel (#1460, vehicle_catalog.js): versieveld, modelcode (1 byte: model en generatie) en leeftijd in jaren; een ouder spel slaat het over via de lengte
+  if (mk) { v.setUint8(o++, (l.mkv | 0) & 0xff); v.setUint8(o++, mk); v.setUint8(o++, clamp(l.mkl | 0, 0, 255)); }
   b[lenAt] = o - start;
   return o;
 }
@@ -134,7 +137,13 @@ function readLook(buf, v, o) {
   for (let i = 0; i < nd; i++) { l.dents.push([v.getInt8(o) * 0.1, v.getInt8(o + 1) * 0.05, v.getUint8(o + 2) / 255]); o += 3; }
   if (o < end) { // de tuning-code (een oudere host stuurt hem niet; een ouder spel leest er niet naar en slaat hem via de lengte over)
     const nt = v.getUint8(o++);
-    if (nt <= LOOK_TUNE && o + nt <= end) { let t = ''; for (let i = 0; i < nt; i++) t += String.fromCharCode(v.getUint8(o + i)); if (/^[!-~]+$/.test(t)) l.tune = t; } // dezelfde tekenset als writeLook: een afwijkende host levert geen onleesbare tekens (review 22-11, N3)
+    if (nt <= LOOK_TUNE && o + nt <= end) {
+      let t = '';
+      for (let i = 0; i < nt; i++) t += String.fromCharCode(v.getUint8(o + i));
+      if (/^[!-~]+$/.test(t)) l.tune = t; // dezelfde tekenset als writeLook: een afwijkende host levert geen onleesbare tekens (review 22-11, N3)
+      o += nt;
+      if (o + 3 <= end) { l.mkv = v.getUint8(o); l.mk = v.getUint8(o + 1); l.mkl = v.getUint8(o + 2); } // het catalogusmodel (#1460)
+    }
   }
   return { look: l, o: end }; // een nieuwere host mag er in dezelfde versie velden achter zetten: de lengte bepaalt het einde
 }

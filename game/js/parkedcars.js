@@ -1,7 +1,9 @@
 import { hoofdspeler } from './players.js';
 import { leadFor, aheadPoint, modeOf } from './tileready.js';
 import { vehicleHooks } from './vehiclehooks.js';
-import { Vehicle, MODELS, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
+import { Vehicle, TRACTOR_MODEL, QUAD_MODEL } from './vehicle.js';
+import { carModel, wijkProfileAt } from './trafficfleet.js';
+import { parkeerModel } from './vehicle_fleet.js';
 import { pointInPolygon, closestPointOnSegment, inMapWater } from './util.js';
 import { propsInRadius } from './breakables.js';
 import { BLOCK, chash, edgeDistance } from './countryfield.js';
@@ -125,6 +127,10 @@ export function slotFits(map, road, x, y, angle, m, outX, outY) {
   return !map.isOnBridge(x, y);
 }
 
+// Het model van een geparkeerde auto (#1460): de vlootverdeling van de wijk (fleetdata.js), uit een vast zwembad van gedeelde modelobjecten
+// (parked3d.js bakt een voorbeeld per modelobject); h is de hash van het vak, dus hetzelfde vak heeft altijd dezelfde auto.
+const parkedModel = (map, x, y, h) => parkeerModel(wijkProfileAt(map, x, y).key, carModel, h);
+
 // Een klein deel van de vakken krijgt een gepimpte auto (vast per vak, zie tuningtraffic.js); een treffenplek meer.
 function decorate(world, s, meet = false, site = false) {
   const t = tuneParkedBay(world, s, s.model.name, { meet: meet || site, site });
@@ -155,7 +161,7 @@ function* genCell(world, st, gx, gy) {
         for (let k = 0, t = END_CLEAR + hash(ri, i, 5 + side) * 3; t < len - END_CLEAR; k++, t += SLOT_GAP) {
           const h = hash(ri, i * 131 + k, side * 7);
           if (h > FILL) continue;
-          const m = MODELS[Math.floor(hash(ri, k, i + side) * MODELS.length)];
+          const m = parkedModel(map, a[0] + tx * t, a[1] + ty * t, hash(ri, k, i + side));
           const off = r.width / 2 + m.wid / 2 + 0.45;
           const x = a[0] + tx * t + nx * off, y = a[1] + ty * t + ny * off;
           if (x < x0 || x >= x0 + CELL || y < y0 || y >= y0 + CELL) continue;
@@ -172,7 +178,7 @@ function* genCell(world, st, gx, gy) {
   for (const b of baysIn(map, x0, y0, x0 + CELL, y0 + CELL)) {
     if (inBays >= LOT_CARS_PER_CELL) break;
     if (hash(b.id, b.k, 77) > LOT_FILL) continue;
-    const m = MODELS[Math.floor(hash(b.id, b.k, 78) * MODELS.length)];
+    const m = parkedModel(map, b.x, b.y, hash(b.id, b.k, 78));
     if (m.len > b.len - 0.3 || m.wid > b.wid + 0.1) continue;
     const free = !slotOverlaps(slots, b.x, b.y, b.angle, m, 0.3) && !(map.reservedAt && map.reservedAt(b.x, b.y));
     yield;

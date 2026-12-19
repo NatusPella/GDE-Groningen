@@ -1551,6 +1551,7 @@
     "streekverkeer",
     "trafficfleet",
     "parkedcars",
+    "fleetdata",
     "crowd*",
     "swimmers3d",
     "ritwarm"
@@ -1569,7 +1570,9 @@
     "scripts/tileprep_world_test.mjs",
     "scripts/mainslices_test.mjs",
     "scripts/farmesh_test.mjs",
-    "scripts/dspbank_pool_test.mjs"
+    "scripts/dspbank_pool_test.mjs",
+    "scripts/vehicle_catalog_test.mjs",
+    "scripts/fleet_distribution_test.mjs"
    ],
    "regel": {
     "doc": "docs/COOP-GAST.md",

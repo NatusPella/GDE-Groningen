@@ -1,4 +1,5 @@
 import { getekendeMaat } from './propregister.js';
+import { catalogusModel } from './vehicle_catalog.js';
 import { requestRespawn } from './world.js';
 import { dedupeDue } from './dedupeguard.js';
 import { identityModel } from './vehicle_identity.js';
@@ -111,6 +112,10 @@ export const MACHINE_MODELLEN = {
   laadmachine: { name: 'laadmachine', len: 3.4, wid: 1.8, maxSpeed: 7.5, accel: 5, brake: 9, turnRate: 2.2, color: '#e0a92b', offroad: 0.95 },
 };
 export const POLICE_MODEL ={ name: 'police', len: 4.3, wid: 1.8, maxSpeed: 55, accel: 11, brake: 20, turnRate: 2.8, color: '#1c1c1c' };
+// De politie rijdt in drie uitvoeringen (#1460): de compacte surveillancewagen van altijd, een stationwagen en een SUV-achtige, alle met het
+// blauw-wit-geel van het korps als patroon (eigen model- en korpsnaam, geen logo). Een voertuig-id en de wereld kiezen deterministisch.
+export const POLICE_MODELLEN = [POLICE_MODEL, catalogusModel('achtervolger', { color: POLICE_MODEL.color, bouwjaar: 2022 }), catalogusModel('surveillant', { color: POLICE_MODEL.color, bouwjaar: 2021 })];
+const pickPoliceModel = (rng) => POLICE_MODELLEN[Math.floor(rng() * POLICE_MODELLEN.length) % POLICE_MODELLEN.length];
 // De snackwagen Tam & Tes (pg_foodtruck.js, postgame.js en de cutscenes van het slot, cutscenehost.js): de blauwe foodtruck.
 export const FOODTRUCK_MODEL = identityModel('snackwagen'); // vehicle_identity.js: één bron
 export const HERO_CAR_MODEL = identityModel('held_auto'); // vehicle_identity.js: één bron
@@ -734,7 +739,7 @@ export function spawnVehicleOnRoad(map, road, isPolice = false, rng = Math.rando
     : (rng() < 0.5 ? 1 : -1));
   if (dir < 0) angle = normalizeAngle(angle + Math.PI);
   const model = forcedModel || (isPolice
-    ? POLICE_MODEL
+    ? pickPoliceModel(rng)
     : isBike
     ? pickBikeModel(rng)
     : isScooter

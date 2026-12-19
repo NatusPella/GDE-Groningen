@@ -5,10 +5,11 @@ import { hoofdspeler } from './players.js';
 // geen netwerk; multiplayerhostwisselui.js (wisselRoute) voegt deze haken toe aan de route.
 import { missionDebug, getMissionDefs, isMissionActive } from './missions.js';
 import { brokenKeysAll, breakPropByKey } from './breakables.js';
-import { spawnVehicleOnRoad, TRAFFIC_MODELS, POLICE_MODEL, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, MACHINE_MODELLEN } from './vehicle.js';
+import { spawnVehicleOnRoad, TRAFFIC_MODELS, POLICE_MODEL, POLICE_MODELLEN, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, MACHINE_MODELLEN } from './vehicle.js';
 import { figures } from './coopclient.js';
 import { tilesIn, withTiles } from './tileplace.js';
 import { verplaatsStil } from './cheats.js';
+import { catalogusModel } from './vehicle_catalog.js';
 import { machineUitOverdracht, leesBoerStandVoorOverdracht, zetBoerStandNaOverdracht } from './boerderijwereld.js';
 
 const KAPOT_POGINGEN = 12;   // een kapot ding kan pas kapot als de prop is ingeladen: elke 3 s opnieuw, hoogstens zo vaak
@@ -16,7 +17,7 @@ const KAPOT_WACHT_MS = 3000;
 const KEY_RE = /^([a-z][a-z0-9]*)@(-?\d+),(-?\d+)$/;
 const MAX_VOERTUIGEN = 16;
 // het model van een voertuig uit de momentopname en de kleuren die erbij horen (#452)
-const MODEL_EXTRA = [POLICE_MODEL, HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, ...Object.values(MACHINE_MODELLEN)];
+const MODEL_EXTRA = [POLICE_MODEL, ...POLICE_MODELLEN.slice(1), HERO_CAR_MODEL, TRACTOR_MODEL, QUAD_MODEL, ...Object.values(MACHINE_MODELLEN)];
 
 // De stand binnen de lopende opdracht (#452): de stage in de keten, of het waypoint van een race. De keten weet het precies
 // (missionDebug.state); zonder keten (of in een test) is het aantal gehaalde waypoints het beste dat we hebben.
@@ -69,7 +70,8 @@ export function zetKapot(world, ids) {
 // Het uiterlijk van een voertuig (modelnaam en kleuren), zodat de nieuwe host niet een willekeurige auto neerzet (#452).
 export function uiterlijkVan(model) {
   if (!model || typeof model !== 'object') return null;
-  return { naam: model.name || '', kleur: model.color || '', streep: model.stripe || '', accent: model.accent || '', kajuit: model.cabin || '' };
+  const cat = model.mk ? { mk: model.mk, mkOud: !!model.mkOud, jaar: Number.isFinite(model.bouwjaar) ? model.bouwjaar : 0 } : null; // het catalogusmodel (#1460) blijft hetzelfde model bij de nieuwe host
+  return { naam: model.name || '', kleur: model.color || '', streep: model.stripe || '', accent: model.accent || '', kajuit: model.cabin || '', ...(model.vorm ? { vorm: model.vorm } : null), ...cat };
 }
 // Het model terug uit de momentopname: hetzelfde model als bij de vorige host. Onbekend: null, dan kiest de spawn er zelf een.
 export function modelVan(v) {
@@ -79,6 +81,9 @@ export function modelVan(v) {
   const basis = TRAFFIC_MODELS().find((m) => m.name === naam) || MODEL_EXTRA.find((m) => m && m.name === naam);
   if (!basis) return null;
   const m = { ...basis };
+  const cat = u.mk ? catalogusModel(u.mk, { oud: !!u.mkOud, color: u.kleur || basis.color, bouwjaar: u.jaar || undefined }) : null;
+  if (cat) Object.assign(m, { len: cat.len, wid: cat.wid, mk: cat.mk, mkOud: cat.mkOud, bouwjaar: cat.bouwjaar, ...(cat.qcar ? { qcar: cat.qcar } : null) });
+  if (u.vorm) m.vorm = u.vorm;
   if (u.kleur) m.color = u.kleur;
   if (u.streep) m.stripe = u.streep;
   if (u.accent) m.accent = u.accent;
