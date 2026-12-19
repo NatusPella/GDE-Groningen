@@ -13,7 +13,7 @@ import { STAD3_NOTES, STAD3_GEVELS } from './lib/stad3_notes.mjs';
 const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
 const { STAD3_VOLUMES } = await import('../game/js/landmarks/stad3volumes.js');
 const UIT = new URL('../docs/landmarks-stad-3.html', import.meta.url);
-const HERO_DETAIL = new Set(['gasdienst', 'studiedienst', 'pensioenbureau']);
+const HERO_DETAIL = new Set(['gasdienst', 'studiedienst']);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (v, d = 1) => Number(v).toFixed(d);
 

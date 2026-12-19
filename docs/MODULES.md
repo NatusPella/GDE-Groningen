@@ -970,7 +970,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/herokit.js | 522 | Hero-landmarks (docs/LANDMARKS-HERO.md, ADR 0077): the shared building library. |
 | landmarks/herolayer3d.js | 205 | Hero-landmarks, the three.js side (docs/LANDMARKS-HERO.md, ADR 0077). |
 | landmarks/herolod.js | 73 | Hero-landmarks: the LOD rules (docs/LANDMARKS-HERO.md, ADR 0077). |
-| landmarks/heroregistry.js | 92 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
+| landmarks/heroregistry.js | 93 | Hero-landmarks: the registry (docs/LANDMARKS-HERO.md). |
 | landmarks/martinichurch.js | 113 | Martinikerk: a Gothic hall church: a nave of three aisles' width under one roof, a transept, a taller choir with a polygonal apse, tall pointed windows with ... |
 | landmarks/martinitoren.js | 98 | Martinitoren (de Olle Grieze): 97 m, brick shaft in three stages with corner buttresses and blind pointed windows, clock faces, an octagonal sandstone stage ... |
 | landmarks/museum.js | 60 | Groninger Museum: the colourful pavilions on their island: boxes clad in coloured panels (yellow, pink, red, blue, green, white) with deliberately uneven win... |
@@ -978,13 +978,13 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | landmarks/prinsenhof.js | 47 | Prinsenhof: the brick ensemble round a courtyard (former convent, now hotel), seen from the garden: two floors of cross-window bays under steep tile roofs wi... |
 | landmarks/provincehouse.js | 58 | Provinciehuis (Martinikerkhof, 1915): a brick administrative palace with sandstone dressings: a front range with a central gabled bay and a tall square tower... |
 | landmarks/railterminal.js | 65 | Groningen Hoofdstation (1896): a long red brick station with a high central hall, round-arched windows, stepped gables, two corner towers with slate spires, ... |
-| landmarks/stad3data.js | 47 | Hero-landmarks stad 3: de echte omtrekken (OSM/BAG) van de nieuwe modellen, in het lokale kader van het model. |
-| landmarks/stad3generic.js | 136 | Hero-landmarks stad 3: the data-driven office/institution model. |
+| landmarks/stad3data.js | 17 | Hero-landmarks stad 3: de echte omtrekken (OSM/BAG) van de nieuwe modellen, in het lokale kader van het model. |
+| landmarks/stad3generic.js | 144 | Hero-landmarks stad 3: the data-driven office/institution model. |
 | landmarks/stad3kit.js | 397 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the kit for the large modern office buildings. |
-| landmarks/stad3offices.js | 70 | realH of a model with measured volumes: the roof of its highest volume (AHN) plus the mast |
-| landmarks/stad3places.js | 37 | Hero-landmarks stad 3: the places of the new models on the map (meta.landmarks: the minimap, the big map, fast travel, the discovery of sights, the line unde... |
-| landmarks/stad3registry.js | 38 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the registry rows and footprints of the new models, appended by heroregistry.js and herofootprints.js (same... |
-| landmarks/stad3volumes.js | 66 | Hero-landmarks stad 3: de volumes per gebouw uit gemeten hoogtes (AHN, CC0): maaiveld, dakniveaus en de rechthoeken van de cellen van 2 m in het lokale kader... |
+| landmarks/stad3offices.js | 34 | realH of a model with measured volumes: the roof of its highest volume (AHN) plus the mast |
+| landmarks/stad3places.js | 22 | Hero-landmarks stad 3: the places of the new models on the map (meta.landmarks: the minimap, the big map, fast travel, the discovery of sights, the line unde... |
+| landmarks/stad3registry.js | 23 | Hero-landmarks stad 3 (docs/LANDMARKS-STAD-3.md): the registry rows and footprints of the new models, appended by heroregistry.js and herofootprints.js (same... |
+| landmarks/stad3volumes.js | 37 | Hero-landmarks stad 3: de volumes per gebouw uit gemeten hoogtes (AHN, CC0): maaiveld, dakniveaus en de rechthoeken van de cellen van 2 m in het lokale kader... |
 | landmarks/theatre.js | 37 | Korenbeurs and Stadsschouwburg: two neoclassical public halls from one builder: a pale stucco block with a central portico of columns, a tympanum and steps, ... |
 | landmarks/townhall.js | 50 | Stadhuis (Grote Markt, 1810): a neoclassical town hall in pale stucco: a rusticated ground floor, two floors of tall windows with pediments, a central portic... |
 | landmarks/warehouse.js | 37 | Pakhuis (Pakhuis Overijssel, Pakhuis Friesland): a quay warehouse in brown brick: tall narrow bays with shuttered loading doors on every floor, a stepped gab... |

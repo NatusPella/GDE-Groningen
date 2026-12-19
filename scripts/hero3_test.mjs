@@ -14,6 +14,7 @@ const { STAD3 } = await import('../game/js/landmarks/stad3data.js');
 const { STAD3_VOLUMES } = await import('../game/js/landmarks/stad3volumes.js');
 const { STAD3_ENTRIES, STAD3_FOOTPRINTS } = await import('../game/js/landmarks/stad3registry.js');
 const { STAD3_PLACES } = await import('../game/js/landmarks/stad3places.js');
+const { STAD3_ALL_PLACES } = await import('../game/js/landmarks/stad3places.js');
 const Kit = await import('../game/js/landmarks/stad3kit.js');
 const Lay = await import('../game/js/landmarks/herolayer3d.js');
 
@@ -21,13 +22,13 @@ let n = 0, bad = 0;
 const ok = (c, name, info = '') => { n++; if (!c) { bad++; console.log(`FAIL ${name}${info ? ' (' + info + ')' : ''}`); } };
 
 // de hoogte volgens de bron: OSM-tag height, anders 3D BAG (hmax; het maximum met installaties); zie docs/LANDMARKS-STAD-3.md
-const HEIGHT_REF = { gasdienst: 89, studiedienst: 92, pensioenbureau: 59.35, levenswetenschappen: 39, zorgtoren: 55.93, cascade: 36.7, telecomhuis: 47.66, handelshuis: 40.06, brander: 81.42, stoker: 81.72, helix: 71.43, houseofgroningen: 71.45, polaris: 65.82, orion: 58.73, blackbox: 54.13, regentes: 63.53, rokade: 64.8, campertoren: 55.11, gerechtsgebouw: 29.15, harmoniegebouw: 28.49, energyacademy: 28.29 };
+const HEIGHT_REF = { gasdienst: 89, studiedienst: 92, zorgtoren: 55.93, cascade: 36.7, telecomhuis: 47.66, gasdienstbijgebouw: 12.58 };
 
 // 1. registratie en data
 ok(STAD3.length === STAD3_SOURCES.length && STAD3.length === STAD3_ENTRIES.length, 'bronnen, omtrekken en modellen zijn even veel', `${STAD3_SOURCES.length}/${STAD3.length}/${STAD3_ENTRIES.length}`);
-ok(STAD3.length >= 8, 'ten minste drie verplichte en vijf extra gebouwen', String(STAD3.length));
+ok(STAD3.length >= 6, 'de kantoren van deze module: 5 plus het bijgebouw van de gasdienst', String(STAD3.length));
 ok(STAD3.every((r) => HEIGHT_REF[r.id]), 'elk gebouw heeft een bronhoogte in de test');
-for (const id of ['gasdienst', 'studiedienst', 'pensioenbureau']) ok(STAD3.some((r) => r.id === id), `verplicht gebouw aanwezig: ${id}`);
+for (const id of ['gasdienst', 'studiedienst', 'gasdienstbijgebouw']) ok(STAD3.some((r) => r.id === id), `verplicht gebouw aanwezig: ${id}`);
 for (const e of STAD3_ENTRIES) {
   const r = STAD3.find((q) => q.id === e.id);
   ok(!!r && Number.isFinite(r.x) && r.ring.length >= 4 && r.area > 300, `${e.id}: omtrek uit BAG/OSM`, r ? `${r.ring.length} punten, ${r.area} m2` : 'geen rij');
@@ -43,14 +44,14 @@ for (const e of STAD3_ENTRIES) {
     ok(R.heroEntryFor({ ...b, pts: b.pts.map((p) => [p[0] + 9000, p[1]]) }) === null, `${e.id}: sleutel '${k}' elders geeft het model niet`);
   }
 }
-// zonder naam in de kaartdata: de plaats alleen (Pensioenbureau Noord), mits het pand even lang is als het model
+// zonder naam in de kaartdata: de plaats alleen (het bijgebouw van de gasdienst), mits het pand even groot is als het model
 {
-  const r = STAD3.find((q) => q.id === 'pensioenbureau'), e = R.heroEntry('pensioenbureau');
-  const big = { pts: [[r.x - 60, r.y - 15], [r.x + 60, r.y - 15], [r.x + 60, r.y + 15], [r.x - 60, r.y + 15]], h: 59 };
-  ok(R.heroEntryFor(big) === e, 'Pensioenbureau: een naamloos pand van 120 m op de plek krijgt het model');
-  ok(R.heroEntryFor({ ...big, h: 10 }) === null, 'Pensioenbureau: een laag pand niet');
-  ok(R.heroEntryFor({ pts: [[r.x - 5, r.y - 5], [r.x + 5, r.y - 5], [r.x + 5, r.y + 5], [r.x - 5, r.y + 5]], h: 59 }) === null, 'Pensioenbureau: een klein pand ernaast niet');
-  ok(R.heroEntryFor({ ...big, pts: big.pts.map((p) => [p[0] + 400, p[1]]) }) === null, 'Pensioenbureau: een pand van 120 m elders niet');
+  const r = STAD3.find((q) => q.id === 'gasdienstbijgebouw'), e = R.heroEntry('gasdienstbijgebouw');
+  const sm = { pts: [[r.x - 12, r.y - 8], [r.x + 12, r.y - 8], [r.x + 12, r.y + 8], [r.x - 12, r.y + 8]], h: 12.6 };
+  ok(R.heroEntryFor(sm) === e, 'Gasdienst bijgebouw: een naamloos pand van 24 m op de plek krijgt het model');
+  ok(R.heroEntryFor({ ...sm, h: 3 }) === null, 'Gasdienst bijgebouw: een laag pand niet');
+  ok(R.heroEntryFor({ pts: [[r.x - 3, r.y - 3], [r.x + 3, r.y - 3], [r.x + 3, r.y + 3], [r.x - 3, r.y + 3]], h: 12.6 }) === null, 'Gasdienst bijgebouw: een kleiner pand ernaast niet');
+  ok(R.heroEntryFor({ ...sm, pts: sm.pts.map((p) => [p[0] + 400, p[1]]) }) === null, 'Gasdienst bijgebouw: een pand elders niet');
 }
 
 // 2. de hoek: de omhullende van de levende omtrek kan een halve slag gedraaid zijn; de laag zet hem naar de kant van de tabel
@@ -159,22 +160,22 @@ for (const fp of F.HERO_FOOTPRINTS.filter((f) => f.ring)) {
 // 5. de kaartplekken: verzonnen namen, geen echte bedrijfsnaam, een regel per plek
 {
   const REAL = /gasunie|\bduo\b|tkp|kpn|menzis|umcg|hanze|rijkskantoor|linnaeus|\bplc\b/i;
-  ok(STAD3_PLACES.length === STAD3.length, 'een kaartplek per model');
-  for (const p of STAD3_PLACES) {
-    const e = R.heroEntry(p.id);
+  ok(STAD3_PLACES.length === STAD3.length - 1, 'een kaartplek per model (zonder het bijgebouw)');
+  for (const p of STAD3_ALL_PLACES) {
+    const e = R.heroEntry(p.id) || { label: p.name };
     ok(!REAL.test(p.name) && !REAL.test(p.line), `${p.id}: kaartnaam en regel zijn verzonnen ('${p.name}')`);
     ok(p.name === e.label && p.line.length > 20 && p.line.length < 140, `${p.id}: label gelijk aan het register en een korte regel`);
     ok(!/[A-Za-z]+\s+(B\.V\.|N\.V\.)/.test(p.line) && !REAL.test(e.label), `${p.id}: geen bedrijfsvorm of echte naam`);
     ok(Number.isFinite(p.x) && Number.isFinite(p.y) && p.kind === 'office', `${p.id}: plek met kaartpunt`);
   }
   const { LANDMARK_LINES } = await import('../game/js/placelines.js');
-  for (const p of STAD3_PLACES) ok(LANDMARK_LINES[p.name] === p.line, `${p.id}: de plaatsregel staat in LANDMARK_LINES`);
+  for (const p of STAD3_ALL_PLACES) ok(LANDMARK_LINES[p.name] === p.line, `${p.id}: de plaatsregel staat in LANDMARK_LINES`);
 }
 
 // 6. de bordjes: een plank zonder letters (de verzonnen naam staat in het register, niet in de geometrie)
 {
   const O = await import('../game/js/landmarks/stad3offices.js');
-  ok(O.GASDIENST.sign === 'Gasdienst Noord' && O.STUDIEDIENST.sign === 'Studiedienst' && O.PENSIOENBUREAU.sign === 'Pensioenbureau Noord', 'de drie bordnamen: Gasdienst Noord, Studiedienst, Pensioenbureau Noord');
+  ok(O.GASDIENST.sign === 'Gasdienst Noord' && O.STUDIEDIENST.sign === 'Studiedienst' && true, 'de bordnamen: Gasdienst Noord, Studiedienst');
 }
 
 console.log(`${n - bad}/${n} ok`);

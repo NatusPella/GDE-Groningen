@@ -1,6 +1,7 @@
 import { HC, G_PLAIN, G_METAL, G_GLASS } from './herokit.js';
 import { slabs, exposedWalls, prism, growRing, safeInset, punchedSteps, fitPitch, ribbon, parapet, plant, mast, entrance, groundGlass, farSlabs, volumeSlices, exposedWallsAny, farLevels } from './stad3kit.js';
 import { STAD3_VOLUMES } from './stad3volumes.js';
+import { hip } from './herokit.js';
 import { STAD3 } from './stad3data.js';
 import { ringArea } from './stad3kit.js';
 
@@ -108,6 +109,13 @@ export function makeOffice(cfg) {
     } else for (const s of sl) {
       if (B.hero) { prism(B, s.ring, 0, s.h - 0.3, C.wall[0], C.wall[1], 0.05); prism(B, s.ring, s.h - 0.3, s.h, C.roof || 0x6c7176, G_PLAIN, 0.03); } else prism(B, s.ring, 0, s.h, C.wall[0], C.wall[1], 0.04);
       if (B.hero && ++n % 12 === 0) yield;
+    }
+    yield;
+    // glass roofs: where the AHN found no return (glass) over a compact patch of at least 6 cells; a hip of glass on the surrounding roof
+    for (const gl of V.glass || []) {
+      const [x0, x1, z0, z1] = gl.rect, w = x1 - x0, d = z1 - z0;
+      if (w < 3 || d < 3) continue;
+      hip(B, x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, gl.around, Math.min(3.5, 0.3 * Math.min(w, d)), C.glassRoof || 0x3f8aa0, { group: G_GLASS });
     }
     yield;
     if (B.hero && C.style !== 'plates') {

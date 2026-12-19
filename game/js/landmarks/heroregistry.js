@@ -69,15 +69,16 @@ const centreOf = (b) => {
 // a building without a name in the map data that is one of the place-matched models (stad3registry.js `place`): the centre within
 // place.r of the table's spot and a footprint as long as the model's (so a small neighbour is not taken for the office block)
 const PLACED = HERO_ENTRIES.filter((e) => e.place);
+const PLACED_MINH = Math.min(25, ...PLACED.map((e) => e.place.minH ?? 25));
 function heroEntryByPlace(b) {
-  if (!PLACED.length || !b || !b.pts || b.pts.length < 4 || !(b.h > 25)) return null;
+  if (!PLACED.length || !b || !b.pts || b.pts.length < 4 || !(b.h > (PLACED_MINH))) return null;
   const c = centreOf(b);
   if (!c) return null;
   for (const e of PLACED) {
     if (Math.hypot(e.place.x - c[0], e.place.y - c[1]) >= e.place.r) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of b.pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
-    if (Math.hypot(x1 - x0, y1 - y0) > 90) return e;
+    if (b.h > (e.place.minH ?? 25) && Math.hypot(x1 - x0, y1 - y0) > (e.place.minSpan ?? 90)) return e;
   }
   return null;
 }

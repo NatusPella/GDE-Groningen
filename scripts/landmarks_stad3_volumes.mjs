@@ -62,7 +62,28 @@ function analyse(r) {
     }
     return out;
   };
+  const noData = new Uint8Array(NX * NZ);
+  for (let k = 0; k < val.length; k++) if (inside[k] && !Number.isFinite(val[k])) noData[k] = 1;
   const v = fill();
+  // glasdaken: de AHN meet geen terugkaatsing op glas; een samenhangend stuk van ten minste 6 cellen zonder meting is een glazen dak (de plek bewezen, de vorm niet)
+  const glass = [];
+  {
+    const seen = new Uint8Array(NX * NZ);
+    for (let k0 = 0; k0 < noData.length; k0++) {
+      if (!noData[k0] || seen[k0]) continue;
+      const st = [k0], comp = []; seen[k0] = 1;
+      while (st.length) { const k = st.pop(); comp.push(k); const i = k % NX, j = Math.floor(k / NX); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; const q = b * NX + a; if (noData[q] && !seen[q]) { seen[q] = 1; st.push(q); } } }
+      if (comp.length < 6) continue;
+      let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
+      for (const k of comp) { const i = k % NX, j = Math.floor(k / NX); i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
+      if (comp.length < 0.5 * (i1 - i0 + 1) * (j1 - j0 + 1)) continue; // geen compact stuk: geen glasdak (een rechthoek eromheen zou het dak van het gebouw bedekken)
+      // het dak eromheen: de mediane gevulde waarde van de ring van cellen rond het stuk
+      const ring = [];
+      for (let j = j0 - 1; j <= j1 + 1; j++) for (let i = i0 - 1; i <= i1 + 1; i++) { if (i < 0 || j < 0 || i >= NX || j >= NZ) continue; const q = j * NX + i; if (inside[q] && !noData[q] && Number.isFinite(v[q])) ring.push(v[q]); }
+      ring.sort((a, b) => a - b);
+      glass.push({ rect: [X0 + i0 * CELL, X0 + (i1 + 1) * CELL, Z0 + j0 * CELL, Z0 + (j1 + 1) * CELL], n: comp.length, around: ring.length ? Math.round(ring[Math.floor(ring.length / 2)] * 2) / 2 : 0 });
+    }
+  }
   // dakniveaus: de pieken van het histogram (bakken van 1 m)
   const bins = new Map();
   for (let k = 0; k < v.length; k++) if (inside[k] && Number.isFinite(v[k])) { const b = Math.round(v[k]); bins.set(b, (bins.get(b) || 0) + 1); }
@@ -131,7 +152,7 @@ function analyse(r) {
   // een niveau lager dan 2,5 m is open terrein binnen de omtrek (een binnenplaats, een poort): geen volume
   const all = [...v].filter((x, k) => inside[k] && Number.isFinite(x)).sort((a, b) => a - b);
   if (all.length < 20 || !Number.isFinite(ground)) return null;
-  return { id: r.id, ground: +ground.toFixed(2), cell: CELL, cells, nodata, hmax: +all[all.length - 1].toFixed(1), hmedian: +all[Math.floor(all.length / 2)].toFixed(1), levels, map: { X0, Z0, NX, NZ, lv, inside, peaks } };
+  return { id: r.id, ground: +ground.toFixed(2), cell: CELL, cells, nodata, hmax: +all[all.length - 1].toFixed(1), hmedian: +all[Math.floor(all.length / 2)].toFixed(1), levels, glass, map: { X0, Z0, NX, NZ, lv, inside, peaks } };
 }
 
 const rows = [];
@@ -143,7 +164,7 @@ for (const r of STAD3) {
     console.log(`${a.id}: maaiveld ${a.ground} m NAP, ${a.cells} cellen (${a.nodata} zonder meting), max ${a.hmax} m, mediaan ${a.hmedian} m, niveaus ${a.levels.map((l) => `${l.h} m (${l.n} cellen, ${l.rects.length} rechthoeken)`).join('; ')}`);
     if (print) for (let j = 0; j < a.map.NZ; j++) { let s = ''; for (let i = 0; i < a.map.NX; i++) { const k = j * a.map.NX + i; s += !a.map.inside[k] ? ' ' : a.map.lv[k] < 0 ? '?' : String.fromCharCode(97 + a.map.lv[k]); } console.log(s); }
   }
-  rows.push({ id: a.id, ground: a.ground, cell: CELL, cells: a.cells, nodata: a.nodata, hmax: a.hmax, hmedian: a.hmedian, levels: a.levels });
+  rows.push({ id: a.id, ground: a.ground, cell: CELL, cells: a.cells, nodata: a.nodata, hmax: a.hmax, hmedian: a.hmedian, levels: a.levels, glass: a.glass });
 }
 if (args.includes('--check')) {
   // de tabel tegen de AHN: elk niveau van de tabel heeft een niveau in de data binnen 0,5 m (zonder AHN-tegels: SKIP)
@@ -154,7 +175,7 @@ if (args.includes('--check')) {
   process.exit(bad ? 1 : 0);
 }
 if (!only.length) {
-  const body = rows.map((r) => `  { id: '${r.id}', ground: ${r.ground}, cells: ${r.cells}, nodata: ${r.nodata}, hmax: ${r.hmax}, hmedian: ${r.hmedian},\n    levels: [\n${r.levels.map((l) => `      { h: ${l.h}, open: ${l.open}, n: ${l.n}, p10: ${l.p10}, p90: ${l.p90}, rects: ${JSON.stringify(l.rects)} },`).join('\n')}\n    ] },`).join('\n');
+  const body = rows.map((r) => `  { id: '${r.id}', ground: ${r.ground}, cells: ${r.cells}, nodata: ${r.nodata}, hmax: ${r.hmax}, hmedian: ${r.hmedian},\n    levels: [\n${r.levels.map((l) => `      { h: ${l.h}, open: ${l.open}, n: ${l.n}, p10: ${l.p10}, p90: ${l.p90}, rects: ${JSON.stringify(l.rects)} },`).join('\n')}\n    ],\n    glass: ${JSON.stringify(r.glass)} },`).join('\n');
   fs.writeFileSync(path.join(ROOT, 'game/js/landmarks/stad3volumes.js'), `// Hero-landmarks stad 3: de volumes per gebouw uit gemeten hoogtes (AHN, CC0): maaiveld, dakniveaus en de rechthoeken van de cellen van 2 m in het
 // lokale kader van het model. GEGENEREERD door scripts/landmarks_stad3_volumes.mjs (niet met de hand bewerken). h: de mediaan van de nDSM in dat niveau (m),
 // p10/p90: de spreiding, n: aantal cellen. Zie docs/LANDMARKS-STAD-3.md.
