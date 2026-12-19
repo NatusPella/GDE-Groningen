@@ -12,6 +12,7 @@ import * as VW from './veldwerk.js';
 import * as MD from './machinedelen.js';
 
 export const MAX_VELDEN = 12;
+export const HART_S = 6;                     // zo vaak gaat de stand van een veld dat veranderde nog eens rond (heelt een verloren bericht)
 export const CHUNK = 1300;                  // tekens per synchronisatiebericht: ruim onder MAX_JSON (2048)
 export const MAX_SLOT = 8;
 const LID = /^[0-9a-f]{8}$/;
@@ -28,17 +29,19 @@ const hex8 = () => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(
 let bron = null;                              // de boerderij van deze speler (farmsamenlive.js): { persoon, naam, markeer, oogstHaak }
 export const zetFarmBron = (fn) => { bron = typeof fn === 'function' ? fn : null; };
 export function openFarmSamen(w, opts = bron ? bron(w) || {} : {}) {
-  if (w.farmSamen && w.farmSamen.persoon === opts.persoon && opts.persoon) { zendId(w); return w.farmSamen; }
+  if (w.farmSamen && (!opts.persoon || w.farmSamen.persoon === opts.persoon)) { zendId(w); return w.farmSamen; }   // een nieuwe sessie met dezelfde speler: alleen opnieuw aanmelden
   const persoon = opts.persoon || MS.nieuwPersoon();
   if (!MS.lidIdOk(persoon.lid)) persoon.lid = hex8();
   const f = { persoon, naam: String(opts.naam || w.coopSelfName || 'Boer').slice(0, 24), markeer: opts.markeer || (() => {}), oogstHaak: opts.oogstHaak || null,
-    lidVanSlot: {}, velden: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
+    lidVanSlot: {}, velden: {}, hartRev: {}, deling: MD.nieuweDeling(), teller: 0, laatsteOpruim: 0 };
   w.farmSamen = f;
   if (!w.coopBoek) w.coopBoek = maakBoekhouding();
   zendId(w);
   return f;
 }
-export const farmReset = (w) => { if (w) w.farmSamen = null; };
+// Een sessie eindigt (stoppen, hostwissel): de plekken en verzoeken zijn weg, maar mijn maatschappen (in mijn opslag) en de velden waar ik aan werkte blijven,
+// zodat het werk doorgaat na een hostwissel en een nieuwe sessie ze weer aan de anderen laat zien (ontvangId stuurt ze naar wie nieuw is).
+export function farmReset(w) { const f = w && w.farmSamen; if (f) { f.lidVanSlot = {}; f.deling = MD.nieuweDeling(); } }
 const F = (w) => w && w.farmSamen;
 export const mijnLid = (w) => (F(w) ? F(w).persoon.lid : '');
 const slotVanLid = (w, lid) => { const f = F(w); if (lid === f.persoon.lid) return slotVan(w); const e = Object.entries(f.lidVanSlot).find(([, l]) => l === lid); return e ? Number(e[0]) : -1; };
@@ -110,15 +113,15 @@ function ontvangId(w, from, b) {
     zendId(w);
     zendStanden(w, from); zendVelden(w, from);
     for (const v of Object.values(f.velden)) stuur(w, veldMelding(v), from);
-    if (sessionTransport(w).role === 'host') for (const [s, l] of Object.entries(f.lidVanSlot)) if (Number(s) !== from) stuur(w, { a: 'id', l, nm: '' }, from);   // de host kent iedereen: de nieuwe krijgt ze ook
   }
   return true;
 }
 function ontvangMaatschap(w, from, b) {
   const f = F(w);
   if (!MID.test(b.m || '') || !Array.isArray(b.ops)) return true;
-  let s = f.persoon.stand[b.m];
+  let s = f.persoon.stand[b.m], adoptie = false;
   if (!s) {
+    adoptie = true;
     if (Object.keys(f.persoon.stand).length >= 4) return true;
     const maak = b.ops.find((op) => op && op.o === 'maak');
     if (!maak) return true;
@@ -126,7 +129,7 @@ function ontvangMaatschap(w, from, b) {
     if (!MS.pasOp(s, maak)) return true;
     f.persoon.stand[s.id] = s;
   }
-  let nieuw = 0;
+  let nieuw = adoptie ? 1 : 0;
   for (const op of b.ops.slice(0, 60)) if (MS.pasOp(s, op)) nieuw++;
   if (nieuw) {
     if (!f.persoon.actief) f.persoon.actief = s.id;
@@ -337,6 +340,11 @@ export function farmTik(w) {
     if (!v.maatschap && v.eigenaar === f.persoon.lid) som += oogstEigen(w, v);
     VW.nieuweCyclus(v);
   }
+  // Een bericht kan verloren gaan (de wachtrij van het net is klein): elke HART_S seconden gaat de stand van een veld dat veranderde nog een keer rond; max heelt het.
+  if (t - (f.laatsteHart || 0) >= HART_S) {
+    f.laatsteHart = t;
+    for (const v of Object.values(f.velden)) if (f.hartRev[v.key] !== v.rev) { f.hartRev[v.key] = v.rev; stuur(w, veldStand(w, v)); }
+  }
   if (t - f.laatsteOpruim > 5) { f.laatsteOpruim = t; MD.opruimen(f.deling, t); boekMaatschap(w); }
   return som;
 }
@@ -363,8 +371,16 @@ function oogstVak(w, v, i, cyc, stand) {
 }
 
 // ---- machines delen ---------------------------------------------------------------------------------------------------------------------------------
-export function meldMachines(w, uids) { const f = F(w); if (f) MD.meldBezit(f.deling, f.persoon.lid, uids); stuurBezit(w, uids); }
-function stuurBezit(w, uids) { stuur(w, { a: 'dm', u: uids.slice(0, 20) }); }
+export function meldMachines(w, uids) { const f = F(w); if (!f) return; f.machines = uids.slice(0, 20); MD.meldBezit(f.deling, f.persoon.lid, f.machines); stuurBezit(w); }
+function stuurBezit(w) { stuur(w, { a: 'dm', u: F(w).machines || [] }); }
+// Een machine wisselt van eigenaar: de gever haalt hem uit zijn lijst, de ontvanger zet hem in de zijne, en beiden melden hun lijst aan iedereen.
+function bezitWisselt(w, m, ontvanger) {
+  const f = F(w), ik = f.persoon.lid;
+  f.machines = (f.machines || []).filter((u) => u !== m.uid);
+  if (ontvanger) f.machines.push(m.uid);
+  MD.meldBezit(f.deling, ik, f.machines);
+  stuurBezit(w);
+}
 export function deelVraag(w, naarSlot, soort, uid) {
   const f = F(w), naar = f && lidVanSlot(w, naarSlot);
   if (!naar) return { ok: false, reden: 'Die speler is er niet.' };
@@ -385,14 +401,14 @@ export function deelAntwoord(w, id, ja) {
   if (!v) return { ok: false, reden: 'Dat verzoek is er niet.' };
   const r = MD.antwoord(f.deling, id, f.persoon.lid, ja, nu(w));
   if (r.ok) stuur(w, { a: 'da', id, j: ja ? 1 : 0 }, slotVanLid(w, v.van) >= 0 ? slotVanLid(w, v.van) : null);
-  if (r.gaMachine && f.machineHaak) f.machineHaak(w, r.gaMachine);
+  if (r.gaMachine) { bezitWisselt(w, r.gaMachine, true); if (f.machineHaak) f.machineHaak(w, r.gaMachine); }
   return r;
 }
 function ontvangAntwoord(w, from, b) {
   const f = F(w), wie = lidVanSlot(w, from), v = f.deling.verzoeken[b.id];
   if (!v || !wie || v.naar !== wie) return true;
   const r = MD.antwoord(f.deling, b.id, wie, b.j === 1, nu(w));
-  if (r.ok && r.uitgevoerd && r.gaMachine && f.machineHaak) f.machineHaak(w, r.gaMachine);
+  if (r.ok && r.uitgevoerd && r.gaMachine) { bezitWisselt(w, r.gaMachine, false); if (f.machineHaak) f.machineHaak(w, r.gaMachine); }
   if (r.ok && w.addMessage) w.addMessage(`${lidNaam(w, wie)} zegt ${b.j === 1 ? 'ja' : 'nee'}.`, 4);
   return true;
 }

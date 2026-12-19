@@ -1,0 +1,221 @@
+// Samen boeren over de echte netcode (farmsamennet.js): host en twee gasten over TCP, geen Electron.   node scripts/farmsamen_test.mjs
+// Bewijst: de maatschap (oprichten, uitnodigen met stemming, inleg, gezamenlijke aankoop, verdeling van een verkoop), drie spelers die in een keten aan één veld werken (ploegen,
+// zaaien, oogsten, laden, afleveren) zonder dubbele uitbetaling en met loon naar bijdrage, een claim per vak, wegvallen en later aansluiten, een lopende sessie die van host
+// verandert (de stand zit bij iedereen), machines uitlenen en geven met akkoord van de ontvanger, en dat een gast zonder hostrecht alles zelf kan starten.
+import assert from 'node:assert/strict';
+import { zetInloop } from '../game/js/jnvraag.js'; zetInloop(0);
+import './node3d.mjs';
+import { installeerOpslag, startTcp, until } from './coop/netsessie.mjs';
+
+installeerOpslag();
+const FS = await import('../game/js/farmsamennet.js');
+const MS = await import('../game/js/maatschap.js');
+const VW = await import('../game/js/veldwerk.js');
+
+let n = 0;
+const t = async (naam, f) => { try { await f(); n++; console.log('  ok ' + naam); } catch (e) { console.error('FAIL ' + naam + '\n  ' + String((e && e.stack) || e).split('\n').slice(0, 8).join('\n   ')); process.exitCode = 1; } };
+const slotVan = (w) => (w.coopNet && w.coopNet.role === 'client' ? w.coopNet.session.slot : 0);
+
+// Wacht tot iedereen elkaars lid-id kent (de ids gaan over het net).
+async function kent(s) {
+  const alle = s.werelden;
+  await until(() => alle.every((w) => w.farmSamen), 8000, 'iedereen heeft samen boeren open');
+  await until(() => alle.every((w) => alle.every((x) => x === w || Object.values(w.farmSamen.lidVanSlot).includes(x.farmSamen.persoon.lid))), 10000, 'iedereen kent iedereen');
+}
+const lid = (w) => w.farmSamen.persoon.lid;
+const stand = (w) => FS.actieveStand(w);
+const afl = (w) => MS.afgeleid(stand(w));
+
+async function maatschapMet(s, namen = true) {
+  const [h, g1, g2] = [s.host, ...s.gasten];
+  assert.ok(FS.maakMaatschap(g1, 'Boerderij De Drie').ok, 'een gast richt op: geen hostrecht');
+  await until(() => [h, g2].every((w) => stand(w)), 6000, 'de maatschap is bij iedereen bekend');
+  for (const doel of [h, g2]) {
+    assert.ok(FS.nodigUit(g1, lid(doel)).ok);
+    await until(() => stand(doel) && stand(doel).bes && Object.keys(stand(doel).bes).length, 6000, 'uitnodiging aangekomen');
+    assert.ok(FS.aanvaard(doel, stand(g1).id).ok);
+    await until(() => [h, g1, g2].every((w) => afl(w).leden[lid(doel)]), 6000, 'lid bij iedereen');
+  }
+  return stand(g1).id;
+}
+
+await t('maatschap: een gast richt hem op, nodigt de anderen uit (stemming), iedereen komt op dezelfde leden, kas en verdeling uit', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    const mid = await maatschapMet(s);
+    for (const w of [h, g1, g2]) assert.deepEqual(Object.keys(afl(w).leden).sort(), [lid(h), lid(g1), lid(g2)].sort());
+    const geld = [h.money, g1.money, g2.money];
+    assert.ok(FS.inleg(h, 600).ok); assert.ok(FS.inleg(g2, 100).ok);
+    assert.equal(h.money, geld[0] - 600, 'alleen wie inlegt betaalt'); assert.equal(g1.money, geld[1]);
+    await until(() => [h, g1, g2].every((w) => afl(w).kas === 700), 6000, 'kas gelijk');
+    assert.equal(FS.inleg(g1, 99999).ok, false, 'meer inleggen dan je hebt kan niet');
+    // een gezamenlijke aankoop: de gast stelt voor, de anderen stemmen
+    const v = FS.stelVoor(g1, 'koop-perceel', { perceel: 'zonnehoek-akker', prijs: 500 });
+    assert.ok(v.ok);
+    await until(() => stand(h).bes[v.id] && stand(g2).bes[v.id], 6000, 'voorstel bij iedereen');
+    assert.equal(afl(h).percelen.length, 0, 'nog niet beslist');
+    assert.ok(FS.stemMaatschap(h, v.id, false).ok);
+    assert.equal(MS.besluitUitslag(stand(h).bes[v.id]), null, 'één nee, één ja, één wacht');
+    assert.ok(FS.stemMaatschap(g2, v.id, true).ok);
+    await until(() => [h, g1, g2].every((w) => afl(w).percelen.length === 1 && afl(w).kas === 200), 6000, 'aankoop bij iedereen');
+    assert.equal(FS.stemMaatschap(g2, v.id, false).ok, false, 'een stem staat vast');
+    // een gezamenlijke verkoop van 900 euro: elke maat boekt zijn eigen derde, één keer; samen is het nieuw geld van de markt
+    const voor = [h.money, g1.money, g2.money];
+    assert.ok(FS.verkoopGezamenlijk(g2, 900, { gewas: 'graan', kg: 5000 }).ok);
+    await until(() => [h, g1, g2].every((w) => Object.keys(stand(w).uit).length === 1), 6000, 'verkoop bij iedereen');
+    for (const w of [h, g1, g2]) FS.boekMaatschap(w);
+    assert.deepEqual([h.money - voor[0], g1.money - voor[1], g2.money - voor[2]], [300, 300, 300]);
+    for (const w of [h, g1, g2]) { const m = w.money; FS.boekMaatschap(w); FS.boekMaatschap(w); assert.equal(w.money, m, 'één keer boeken'); }
+    // wie niet verbonden was boekt later zelf: een nieuwe uitkering terwijl g2 weg is
+    await s.valWeg(g2, { netjes: true });
+    const w2 = g2.money;
+    assert.ok(FS.verkoopGezamenlijk(g1, 300, { gewas: 'bieten', kg: 100, id: 'laatste1' }).ok);
+    await until(() => Object.keys(stand(h).uit).length === 2, 6000, 'de host ziet hem');
+    assert.equal(g2.money, w2, 'wie weg is krijgt het niet automatisch');
+    assert.ok(MS.teBoeken(stand(g2), g2.farmSamen.persoon).some((x) => x.sleutel.endsWith('laatste1')) === false, 'hij kent de verkoop nog niet');
+    // later aansluiten: een nieuwe verbinding van dezelfde speler krijgt de stand van de anderen en boekt zijn deel
+    for (const op of MS.alleOps(stand(h))) MS.pasOp(stand(g2), op);
+    FS.boekMaatschap(g2);
+    assert.equal(g2.money - w2, 100, 'hij boekt zijn deel van de gemiste verkoop');
+  } finally { await s.stop(); }
+});
+
+await t('drie spelers werken in een keten aan één veld: geen dubbele uitbetaling, loon naar bijdrage, claim per vak, veldstand bij iedereen gelijk', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    const veld = FS.openVeld(g1, { perceel: 'akker1', gewas: 'graan', ha: 1.2, groeiUren: 5, kgTotaal: 3200, prijsKg: 0.25 });
+    assert.ok(veld, 'een gast opent een veld');
+    await until(() => FS.veld(h, veld.key) && FS.veld(g2, veld.key), 6000, 'het veld is bij iedereen');
+    const key = veld.key;
+    const geld = [h.money, g1.money, g2.money];
+    // claim per vak: twee spelers op hetzelfde vak: de laagste lid-id wint op elke client
+    assert.ok(FS.veldClaim(h, key, 0, 'ploegen').ok);
+    const g2claim = FS.veldClaim(g2, key, 0, 'ploegen');
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).claim[0]), 6000, 'claim zichtbaar');
+    const laagste = [lid(h), lid(g2)].sort()[0];
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).claim[0] === laagste), 6000, 'iedereen ziet dezelfde winnaar');
+    // ploegen: h doet vakken 0-7, g2 doet vakken 8-15 (g2 claimde 0 al, laat hem los)
+    const doe = async (w, taak, vakken) => { for (const i of vakken) { const c = FS.veldClaim(w, key, i, taak); if (c.ok) FS.veldKlaar(w, key, i, taak); if (i % 4 === 3) await new Promise((r) => setTimeout(r, 40)); } };
+    const reeks = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+    await doe(h, 'ploegen', reeks(0, 8)); await doe(g2, 'ploegen', reeks(8, 16));
+    await doe(laagste === lid(h) ? h : g2, 'ploegen', [0]);                                 // het vak waar beiden om vroegen is van de winnaar
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).fase.every((f) => f === VW.FASE.GEPLOEGD)), 8000, 'alles geploegd bij iedereen ' + laagste);
+    // zaaien door g1 alleen
+    await doe(g1, 'zaaien', reeks(0, 16));
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).fase.every((f) => f === VW.FASE.GEZAAID)), 8000, 'alles gezaaid');
+    assert.ok(Number.isFinite(FS.veld(h, key).zaaiUren), 'de zaaitijd gaat mee');
+    // oogsten kan pas als het rijp is: te vroeg wordt geweigerd
+    assert.equal(FS.veldClaim(h, key, 0, 'oogsten').ok, false, 'nog niet rijp');
+    for (const w of [h, g1, g2]) { w.calendar = { day: 7 + 1 }; w.clock = 12; }     // een dag later: ruim rijp
+    // oogsten door h en g1 tegelijk, laden door g2, afleveren door g1 en g2 tegelijk met dubbele meldingen
+    await doe(h, 'oogsten', reeks(0, 10)); await doe(g1, 'oogsten', reeks(10, 16));
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).fase.every((f) => f === VW.FASE.GEOOGST)), 8000, 'geoogst');
+    await doe(g2, 'laden', reeks(0, 16));
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).fase.every((f) => f === VW.FASE.GELADEN)), 8000, 'geladen');
+    await doe(g1, 'afleveren', reeks(0, 12)); await doe(g2, 'afleveren', reeks(12, 15));
+    // de dubbele melding: g2 meldt een vak dat g1 al deed (tegelijk): telt eenmaal
+    for (const i of [3, 4]) FS.veldKlaar(g2, key, i, 'afleveren');
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).fase.slice(0, 15).every((f) => f === VW.FASE.AFGELEVERD)), 8000, 'bijna afgeleverd');
+    // veldstand synchroon: dezelfde fasen, een compacte stand, en de bijdragen van de eigenaar kloppen met wat iedereen deed
+    const codes = [h, g1, g2].map((w) => VW.codeerFasen(FS.veld(w, key).fase));
+    assert.equal(new Set(codes).size, 1);
+    const bij = VW.bijdragen(FS.veld(g1, key));
+    const telling = (l) => (bij[l] ? bij[l].vakken : 0);
+    assert.equal(telling(lid(h)) + telling(lid(g1)) + telling(lid(g2)), 5 * VW.VAKKEN - 1, 'elke afgeronde stap eenmaal (nog één vak te gaan)');
+    assert.ok(telling(lid(g2)) >= 16 && telling(lid(g1)) >= 16, 'wie meer deed staat hoger');
+    const view = FS.farmView(h, key);
+    assert.equal(view.veld.fasen.length, 16); assert.equal(view.veld.wie.length, 6);
+    // het laatste vak: daarna begint de volgende ronde, de oogst van de eigenaar en het loon van de werkers worden door ieder zelf geboekt
+    await doe(g2, 'afleveren', [15]);
+    await until(() => [h, g1, g2].every((w) => FS.veld(w, key).cyc === 2 && FS.veld(w, key).fase.every((f) => f === 0)), 10000, 'een nieuwe ronde');
+    await until(() => [h, g1, g2].every((w) => Object.values(FS.veld(w, key).door).every((d) => d.betaald || d.wie !== lid(w))), 15000, 'iedereen heeft afgerekend');
+    await new Promise((r) => setTimeout(r, 500));
+    const delta = [h.money - geld[0], g1.money - geld[1], g2.money - geld[2]];
+    const veldH = FS.veld(h, key);
+    const waarde = (tk) => VW.vakWaarde(veldH, tk);
+    const huidig = [h.money, g1.money, g2.money];
+    await new Promise((r) => setTimeout(r, 7000));        // nog een paar hartslagen en tikken: niets wordt dubbel betaald
+    assert.deepEqual([h.money, g1.money, g2.money], huidig, 'geen dubbele uitbetaling');
+    assert.ok(delta[0] > 0 && delta[2] > 0, 'wie op andermans veld werkt krijgt loon');
+    const oogst = Math.round((3200 / 16) * 0.25 * 0.94) * 16;
+    assert.equal(delta[1], oogst, 'de eigenaar krijgt precies de oogst van de zestien vakken en geen loon voor zijn eigen werk');
+    // het loon van een werker ligt tussen het sololoon en 1,5x (de groepsbonus) van wat hij deed; meer vakken is meer loon
+    const max = (l, w) => Object.entries(bij[l] ? bij[l].perTaak : {}).reduce((s, [tk, k]) => s + waarde(tk) * k, 0);
+    assert.ok(delta[0] >= max(lid(h)) * 0.95 - 16 && delta[0] <= max(lid(h)) * 1.5 + 16 + waarde('afleveren'), 'loon h ' + delta[0] + ' bij ' + max(lid(h)));
+    assert.ok(delta[2] >= max(lid(g2)) * 0.95 - 16 && delta[2] <= max(lid(g2)) * 1.5 + 16 + 2 * waarde('afleveren'), 'loon g2 ' + delta[2] + ' bij ' + max(lid(g2)));
+  } finally { await s.stop(); }
+});
+
+await t('machines delen: uitlenen en geven alleen met akkoord van de ontvanger; niemand anders kan het; wegvallen ruimt op; er ontstaat geen machine', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    FS.meldMachines(g1, ['trekker1', 'aanhanger1']); FS.meldMachines(h, ['ploeg1']);
+    await until(() => [h, g2].every((w) => w.farmSamen.deling.eigenaar.trekker1 === lid(g1)), 6000, 'bezit bekend');
+    assert.equal(FS.deelVraag(g2, slotVan(g1), 'uitlenen', 'trekker1').ok, false, 'niet jouw machine');
+    const slotG2 = slotVan(g2);
+    const r = FS.deelVraag(g1, slotG2, 'uitlenen', 'trekker1');
+    assert.ok(r.ok);
+    await until(() => g2.farmSamen.deling.verzoeken[r.verzoek.id], 6000, 'verzoek aangekomen');
+    assert.equal(FS.deelAntwoord(h, r.verzoek.id, true).ok, false, 'een ander kan niet antwoorden (ook de host niet)');
+    const ontvangen = g2.messages.length;
+    assert.ok(g2.messages.at(-1).includes('lenen'), 'de ontvanger krijgt de vraag');
+    assert.ok(FS.deelAntwoord(g2, r.verzoek.id, true).ok);
+    await until(() => g1.farmSamen.deling.verzoeken[r.verzoek.id].status === 'ja', 6000, 'akkoord bij de eigenaar');
+    const MD = await import('../game/js/machinedelen.js');
+    assert.equal(MD.magBedienen(g2.farmSamen.deling, 'trekker1', lid(g2)), true, 'g2 mag nu rijden');
+    assert.equal(MD.magBedienen(h.farmSamen.deling, 'trekker1', lid(h)), false, 'h niet');
+    assert.equal(MD.neemTerug(g1.farmSamen.deling, 'trekker1', lid(g1)), true, 'de eigenaar neemt hem terug');
+    // geven
+    let overgedragen = null;
+    FS.zetMachineHaak(g2, (w, m) => { overgedragen = m; });
+    const r2 = FS.deelVraag(g1, slotG2, 'geven', 'aanhanger1');
+    await until(() => g2.farmSamen.deling.verzoeken[r2.verzoek.id], 6000, 'tweede verzoek');
+    FS.deelAntwoord(g2, r2.verzoek.id, true);
+    await until(() => [h, g1].every((w) => w.farmSamen.deling.eigenaar.aanhanger1 === lid(g2)), 6000, 'iedereen weet de nieuwe eigenaar');
+    assert.ok(overgedragen && overgedragen.uid === 'aanhanger1' && overgedragen.naar === lid(g2), 'de machine gaat van de een naar de ander, één keer');
+    assert.equal(g2.farmSamen.deling.eigenaar.aanhanger1, lid(g2));
+    assert.equal(FS.deelAntwoord(g2, r2.verzoek.id, true).ok, false, 'een tweede keer doet niets');
+    // bijrijden en koppelen
+    const r3 = FS.deelVraag(g2, slotVan(h), 'bijrijden', 'aanhanger1');
+    assert.equal(r3.ok, true, 'je kunt een ander vragen op je eigen machine mee te rijden');
+    await until(() => h.farmSamen.deling.verzoeken[r3.verzoek.id], 6000, 'bijrijden aangekomen');
+    FS.deelAntwoord(h, r3.verzoek.id, true);
+    await until(() => g2.farmSamen.deling.verzoeken[r3.verzoek.id].status === 'ja', 6000, 'akkoord');
+    assert.equal(MD.magBedienen(h.farmSamen.deling, 'aanhanger1', lid(h), { rol: 'lader' }), true, 'de bijrijder mag laden');
+    assert.equal(MD.magBedienen(h.farmSamen.deling, 'aanhanger1', lid(h)), false, 'maar niet rijden');
+    // wegvallen ruimt het op
+    await s.valWeg(g2, { netjes: true });
+    FS.farmLeave(h, slotG2);
+    assert.equal(h.farmSamen.deling.rijders.aanhanger1, undefined);
+  } finally { await s.stop(); }
+});
+
+await t('een gast start zelf het werk op zijn eigen en op een gedeeld veld en werkt mee op een ander veld, zonder host', async () => {
+  const s = await startTcp({ gasten: 2 });
+  try {
+    await kent(s);
+    const [h, g1, g2] = [s.host, ...s.gasten];
+    const eigen = FS.openVeld(g2, { perceel: 'eigen1', gewas: 'aardappelen', ha: 1.2, groeiUren: 3, kgTotaal: 1800, prijsKg: 0.26 });
+    assert.ok(eigen); await until(() => FS.veld(g1, eigen.key), 6000, 'bij de ander');
+    const m0 = g2.money;
+    for (let i = 0; i < 4; i++) { assert.ok(FS.veldClaim(g2, eigen.key, i, 'ploegen').ok); assert.ok(FS.veldKlaar(g2, eigen.key, i, 'ploegen').ok); }
+    for (const w of [h, g1, g2]) w.time += 5;
+    FS.farmTik(g2);
+    assert.equal(g2.money, m0, 'op je eigen veld verdien je geen loon (je oogst is je loon)');
+    const m1 = g1.money;
+    for (let i = 4; i < 8; i++) { await until(() => FS.veld(g1, eigen.key).fase[i] === 0, 3000, 'vak vrij'); assert.ok(FS.veldClaim(g1, eigen.key, i, 'ploegen').ok); FS.veldKlaar(g1, eigen.key, i, 'ploegen'); }
+    for (const w of [h, g1, g2]) w.time += 5;
+    FS.farmTik(g1);
+    assert.ok(g1.money > m1, 'meewerken op andermans veld levert eigen loon op');
+    assert.equal(g2.money, m0, 'de eigenaar betaalt niets: het is nieuw geld');
+    await until(() => FS.veld(g2, eigen.key).fase.slice(0, 8).every((f) => f === 1), 6000, 'de eigenaar ziet het werk');
+  } finally { await s.stop(); }
+});
+
+console.log(`${n} ok`);

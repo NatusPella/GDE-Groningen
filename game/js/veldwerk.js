@@ -34,8 +34,8 @@ export const KETEN = Object.freeze({
   zaaien: { van: [FASE.GEPLOEGD], naar: FASE.GEZAAID, machine: 'zaaimachine', rol: 'bestuurder', loon: 'zaaien' },
   spuiten: { van: [FASE.GEZAAID], naar: FASE.VERZORGD, machine: 'spuit', rol: 'bestuurder', loon: 'spuiten', optioneel: true },
   oogsten: { van: [FASE.GEZAAID, FASE.VERZORGD], naar: FASE.GEOOGST, machine: 'maaidorser', rol: 'bestuurder', loon: 'oogsten', rijp: true },
-  laden: { van: [FASE.GEOOGST], naar: FASE.GELADEN, machine: 'laadmachine', rol: 'lader', aandeelOogst: LOONWERK_AFLEVEREN / 3 },
-  afleveren: { van: [FASE.GELADEN], naar: FASE.AFGELEVERD, machine: 'aanhanger', rol: 'chauffeur', aandeelOogst: LOONWERK_AFLEVEREN * 2 / 3 },
+  laden: { van: [FASE.GEOOGST], naar: FASE.GELADEN, machine: 'laadmachine', rol: 'lader', aandeelOogst: LOONWERK_AFLEVEREN / 3, haLoon: 30 },
+  afleveren: { van: [FASE.GELADEN], naar: FASE.AFGELEVERD, machine: 'aanhanger', rol: 'chauffeur', aandeelOogst: LOONWERK_AFLEVEREN * 2 / 3, haLoon: 45 },
 });
 export const TAKEN = Object.freeze(Object.keys(KETEN));
 export const TAAK_NAAM = Object.freeze({ ploegen: 'Ploegen', zaaien: 'Zaaien', spuiten: 'Spuiten', oogsten: 'Oogsten', laden: 'Laden', afleveren: 'Afleveren' });
@@ -130,7 +130,8 @@ export function vakWaarde(v, taak) {
   const k = KETEN[taak];
   if (!k) return 0;
   if (k.loon) return loonwerkKosten(k.loon, v.ha) / VAKKEN;
-  return (v.kg / VAKKEN) * v.prijsKg * k.aandeelOogst;
+  // laden en afleveren: een vast bedrag per hectare (zoals de andere taken) of het aandeel van de oogstwaarde als dat meer is
+  return Math.max(Math.max(15, Math.round(k.haLoon * v.ha / 5) * 5) / VAKKEN, (v.kg / VAKKEN) * v.prijsKg * k.aandeelOogst);
 }
 // Wat er voor een stap uitbetaald wordt, en aan wie: de oogst en het veld blijven bij de eigenaar of de maatschap (oogstNaar), de werker krijgt loon
 // (nieuw geld) en punten, behalve als hij zelf de eigenaar is of lid van de maatschap die het veld heeft (dan telt het als werk voor zijn aandeel).
