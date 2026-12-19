@@ -74,8 +74,9 @@ for (const m of [{ name: 'suv', len: 4.7, wid: 1.95, color: '#1b1c1f' }, { name:
 }
 // En het glas moet als glas te zien zijn: niet zo doorschijnend dat het verlichte interieur de cabine
 // open laat lijken (#463), en niet zo glimmend dat de hemel er een witte plaat van maakt.
-ok('knakker: ruit is dicht genoeg om als raam te lezen', gk.mat.opacity >= 0.55, `opacity ${gk.mat.opacity}`);
-ok('knakker: ruit weerkaatst de hemel niet als een spiegel', (gk.mat.envMapIntensity || 0) <= 0.2, `envMapIntensity ${gk.mat.envMapIntensity}`);
+// de autoruit volgt sinds #1460 de ene glasregel (voertuigglas.js: dekking 0,30 overdag, lichter en doorzichtiger dan de 0,62 van #463): de Knakker heeft dezelfde ruit als de sedan
+ok('knakker: ruit heeft dezelfde dekking als de autoruit van de sedan en is geen open gat', gk.mat.opacity === gs.mat.opacity && gk.mat.opacity >= 0.25, `opacity ${gk.mat.opacity} tegen ${gs.mat.opacity}`);
+ok('knakker: ruit weerkaatst de hemel niet als een spiegel', (gk.mat.envMapIntensity || 0) <= 0.35 && gk.mat.envMapIntensity === gs.mat.envMapIntensity, `envMapIntensity ${gk.mat.envMapIntensity} tegen ${gs.mat.envMapIntensity}`);
 // Een wrak houdt zijn dichte, doffe ramen; daar verandert niets aan.
 const wrak = bouw(modellen.get('sedan'), { wrecked: true });
 ok('wrak: geen doorschijnend glas', glasVan(wrak).mat.transparent !== true);
