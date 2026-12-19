@@ -3150,6 +3150,10 @@
    "reden": "Het dagritme van het wijkgeluid (#1483): zuiver, elke speler hoort zijn eigen plek en klok; er gaat niets over het net."
   },
   {
+   "glob": "kledingkeuze",
+   "reden": "Vermomming als keuze en reacties op je kleren (#1639): zuivere regels op de eigen kast van de speler; er gaat niets over het net."
+  },
+  {
    "glob": "holdlatch",
    "reden": "Zuivere vasthoudtoets voor een knop (toegankelijkheid): lokaal bij de speler, geen spelstaat."
   },
