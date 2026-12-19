@@ -278,7 +278,7 @@ export function build({ map }, attrs = loadAttrs(), terrain = loadTerrainRasters
   const maskOn = process.env.GDE_RELIEF_MASK !== '0';
   if (maskOn && terrain.size) {
     const own = new Map([...terrain].filter(([k]) => tiles.has(k)));
-    terrain = maskReliefRasters(own, maskSegments({ roads: map.roads, rails: map.rails, water: map.water, perrons: map.perrons, levelCrossings: map.levelCrossings }));
+    terrain = maskReliefRasters(own, maskSegments({ roads: map.roads, rails: map.rails, water: map.water, perrons: map.perrons, levelCrossings: map.levelCrossings }), null, new Set(terrain.keys()));
   }
   const reliefMask = maskOn && terrain.size > 0 ? 1 : 0;
   const blobs = new Map();

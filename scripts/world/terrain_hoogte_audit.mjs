@@ -55,6 +55,7 @@ try {
 // alle tegels, per pack in één keer gelezen
 const field = new TerrainField();
 const rasterMap = new Map();
+const waterRows = [];
 const pieces = [], waters = new SpatialGrid(128);
 let rasters = 0, withZt = 0;
 const flatPieces = [];
@@ -83,15 +84,15 @@ for (const [k, t] of Object.entries(index.tiles)) {
     for (const p of w.pts) { if (p[0] < b[0]) b[0] = p[0]; if (p[1] < b[1]) b[1] = p[1]; if (p[0] > b[2]) b[2] = p[0]; if (p[1] > b[3]) b[3] = p[1]; }
     w.bounds = b;
     waters.insert(w, b);
+    waterRows.push(w);
   }
 }
 for (const fd of fds.values()) fs.closeSync(fd);
 if (safe === true && rasterMap.size) {
   const RM = await import('./reliefmask.mjs');
-  const waterRows = [];
-  for (const w of waters.query(-1e7, -1e7, 1e7, 1e7)) waterRows.push(w);
   const st = {};
-  for (const [k, r] of RM.maskReliefRasters(rasterMap, RM.maskSegments({ roads: pieces, water: [...new Set(waterRows)] }), st)) field.add(k, r);
+  const { stitchReliefSeams } = await import('./relief.mjs');
+  for (const [k, r] of RM.maskReliefRasters(stitchReliefSeams(rasterMap), RM.maskSegments({ roads: pieces, water: waterRows }), st, new Set(rasterMap.keys()))) field.add(k, r);
   console.log(`(--veilig: het reliëf vlak onder en rond de kunstwerken en langs het water, ${st.lowered} van ${st.cells} cellen)`);
 }
 if (safe === 'wereld') console.log('(de wereld draagt het standaardreliëf: gemeten met de vlakke profielen)');
@@ -119,7 +120,12 @@ console.log(`autowegstukken ${st.pieces}, ${f(st.km, 0)} km; p95 van de steilste
 if (surfFlat) console.log(`  (dezelfde wegen met de vlakke profielen: sprongen ${surfFlat.jumps.length}, voegen ${surfFlat.joints.length}, steiler dan ${SURFACE.carGrade * 100}%: ${surfFlat.steep.length}, p95 ${f(surfFlat.stats.p95Grade * 100, 1)}%, steilste ${f(surfFlat.stats.maxGrade * 100, 1)}%)`);
 console.log(`sprongen (>= ${SURFACE.jump} m binnen ${SURFACE.jumpLen} m): ${surf.jumps.length}; voegen (> ${SURFACE.joint * 100} cm): ${surf.joints.length}; steiler dan ${SURFACE.carGrade * 100}%: ${surf.steep.length}`);
 // (hard only where a profile of ours is involved: a road that follows the terrain shows the cliffs and tears of the data itself)
-const hardJump = surf.jumps.find((q) => q.prof && q.dz >= 3), hardJoint = surf.joints.find((q) => q.prof && q.d >= 1), hardSteep = surf.steep.find((q) => q.prof && q.grade > SURFACE.hardGrade);
+// (#269: what the flat world has at the same place, within 20 m, is no fault of the relief: a data fault the world shows without the flag too)
+const nearFlat = (list, q) => !!surfFlat && list.some((p) => Math.hypot((p.x ?? p.at[0]) - (q.x ?? q.at[0]), (p.y ?? p.at[1]) - (q.y ?? q.at[1])) < 20);
+const hardJump = surf.jumps.find((q) => q.prof && q.dz >= 3 && !nearFlat(surfFlat ? surfFlat.jumps.filter((p) => p.dz >= 3) : [], q));
+const hardJoint = surf.joints.find((q) => q.prof && q.d >= 1 && !nearFlat(surfFlat ? surfFlat.joints.filter((p) => p.d >= 1) : [], q));
+const hardSteep = surf.steep.find((q) => q.prof && q.grade > SURFACE.hardGrade && !nearFlat(surfFlat ? surfFlat.steep.filter((p) => p.grade > SURFACE.hardGrade) : [], q));
+if (surfFlat) console.log(`  (zonder de vlag al: sprongen van 3 m ${surfFlat.jumps.filter((q) => q.prof && q.dz >= 3).length}, voegen van 1 m ${surfFlat.joints.filter((q) => q.prof && q.d >= 1).length}, hellingen boven ${SURFACE.hardGrade * 100}% ${surfFlat.steep.filter((q) => q.prof && q.grade > SURFACE.hardGrade).length}: die tellen niet als fout van het reliëf)`);
 console.log(`  met een profiel van ons: sprongen ${surf.jumps.filter((q) => q.prof).length}, voegen ${surf.joints.filter((q) => q.prof).length}, steiler dan ${SURFACE.carGrade * 100}%: ${surf.steep.filter((q) => q.prof).length}; zonder (volgt het terrein): ${surf.jumps.filter((q) => !q.prof).length}, ${surf.joints.filter((q) => !q.prof).length}, ${surf.steep.filter((q) => !q.prof).length}`);
 if (hardJump) fail(`sprong van ${f(hardJump.dz, 1)} m op ${Math.round(hardJump.x)},${Math.round(hardJump.y)} (${hardJump.road})`);
 if (hardJoint) fail(`voeg van ${f(hardJoint.d, 1)} m op ${hardJoint.at} (${hardJoint.roads})`);

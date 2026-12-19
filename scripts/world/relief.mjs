@@ -97,5 +97,33 @@ export function reliefRasters(rasters, opts) {
     }
     out.set(k, encodeTerrainRaster({ x0: R.x0, y0: R.y0, cell: R.cell, w: R.w, h: R.h, values }));
   }
-  return { rasters: out, datum: D };
+  return { rasters: stitchReliefSeams(out), datum: D };
+}
+
+// The seams between tiles (#269): the field samples every raster on its own and holds its edge cells up to the tile edge, so a dyke
+// whose crest lies on a tile edge (the N46 at 14330,-22518: 5,1 m on one side, 1,0 m on the other) became a cliff on the edge. Both
+// edge cells take the higher of the two (the crest stays, read from the neighbour's first cell at the same place along the edge), so
+// the two rasters meet at the same height. Encoded rasters in, a new Map out; rasters that are no 1 km tile stay as they are.
+export function stitchReliefSeams(rasters) {
+  const dec = new Map([...rasters].map(([k, r]) => [k, decodeTerrainRaster(r)]));
+  const at = new Map();
+  for (const [k, R] of dec) if (Math.abs(R.w * R.cell - 1000) < 1e-6 && Math.abs(R.h * R.cell - 1000) < 1e-6) at.set(`${Math.round(R.x0)},${Math.round(R.y0)}`, k);
+  const next = new Map([...dec].map(([k, R]) => [k, Float32Array.from(R.z)]));
+  const lift = (k, idx, v) => { const z = next.get(k); if (v !== null && Number.isFinite(v) && !(z[idx] >= v)) z[idx] = Number.isFinite(z[idx]) ? Math.max(z[idx], v) : z[idx]; };
+  for (const [k, A] of dec) {
+    const kE = at.get(`${Math.round(A.x0 + 1000)},${Math.round(A.y0)}`), kS = at.get(`${Math.round(A.x0)},${Math.round(A.y0 + 1000)}`);
+    if (kE) {
+      const B = dec.get(kE);
+      for (let j = 0; j < A.h; j++) lift(k, j * A.w + A.w - 1, sampleRaster(B, B.x0 + B.cell / 2, A.y0 + (j + 0.5) * A.cell));
+      for (let j = 0; j < B.h; j++) lift(kE, j * B.w, sampleRaster(A, A.x0 + 1000 - A.cell / 2, B.y0 + (j + 0.5) * B.cell));
+    }
+    if (kS) {
+      const B = dec.get(kS);
+      for (let i = 0; i < A.w; i++) lift(k, (A.h - 1) * A.w + i, sampleRaster(B, A.x0 + (i + 0.5) * A.cell, B.y0 + B.cell / 2));
+      for (let i = 0; i < B.w; i++) lift(kS, i, sampleRaster(A, B.x0 + (i + 0.5) * B.cell, A.y0 + 1000 - A.cell / 2));
+    }
+  }
+  const out = new Map();
+  for (const [k, R] of dec) out.set(k, encodeTerrainRaster({ x0: R.x0, y0: R.y0, cell: R.cell, w: R.w, h: R.h, values: Array.from(next.get(k)) }));
+  return out;
 }

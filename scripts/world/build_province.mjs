@@ -424,6 +424,7 @@ function fillOldExtent({ root, fill, gid, stats, blobs, roadNet, roadSeen, railR
 // ------------------------------------------------------------- build
 
 export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(src), cityKeys = new Set(), buffer = BUFFER_M, onPack = null, map = true, cityCover = null, fillOld = false, bag = loadProvinceBag(), derive = true, junctions = true, terrain = null, only = null, profile = null, viaducts = false, collect = null, gidBase = GID0 } = {}) {
+  let terrainKeys = null; // (#269: every raster of the province, the neighbours reliefmask.mjs fades towards where one is missing)
   const prov = gunzipJson(path.join(src, 'province.json.gz'));
   // the neighbours' strips: their places, stations and built-up cells join the province's
   const dirs = [src, ...extra];
@@ -664,7 +665,7 @@ export function buildProvince({ root = ROOT, src = SRC_DIR, extra = bufferDirs(s
     }
     // the standard relief (#269, reliefmask.mjs): flat under and round the pack's structures and along its water; GDE_RELIEF_MASK=0: the full relief
     const relief = terrain && process.env.GDE_RELIEF_MASK !== '0'
-      ? maskReliefRasters(new Map(want.filter((k) => terrain.has(k)).map((k) => [k, terrain.get(k)])), maskSegments({ roads: feats.filter((f) => f.kind === 'roads').map((f) => f.row), rails: feats.filter((f) => f.kind === 'rails').map((f) => f.row), water: feats.filter((f) => f.kind === 'water').map((f) => f.row) }), stats.reliefMask || (stats.reliefMask = {}))
+      ? maskReliefRasters(new Map(want.filter((k) => terrain.has(k)).map((k) => [k, terrain.get(k)])), maskSegments({ roads: feats.filter((f) => f.kind === 'roads').map((f) => f.row), rails: feats.filter((f) => f.kind === 'rails').map((f) => f.row), water: feats.filter((f) => f.kind === 'water').map((f) => f.row) }), stats.reliefMask || (stats.reliefMask = {}), terrainKeys || (terrainKeys = new Set(terrain.keys())))
       : terrain;
     for (const k of want) {
       const t = tiles.get(k);

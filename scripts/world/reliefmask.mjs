@@ -5,13 +5,16 @@
 // een oever die van het water weg omhoog loopt (geen badkuip, geen kier tussen water en grond).
 //   - een kunstwerk: elk stuk weg of spoor met een profiel dat ergens van 0 afwijkt, en elke brug of tunnel: tot STRUCT_IN m buiten
 //     de halve breedte vlak, daarna zacht (smoothstep) tot het volle reliëf op STRUCT_OUT m;
+//   - de rand naar een tegel zonder AHN-raster (een gat in de data, zoals de stadstegel 234_584): vol reliëf tot EDGE_OUT m van de
+//     rand, daar zacht naar 0, de hoogte die het veld buiten een raster geeft (anders een klif op de tegelgrens);
 //   - perrons en overwegen: vlak tot FLAT_IN m, vol reliëf op FLAT_OUT m (een perron en een overweg liggen vlak, zoals in het echt);
 //   - water: in het water vlak (anders stond je midden in een meer op een onzichtbare grond), vanaf de randen van de waterveelhoeken
-//     vlak tot WATER_IN m, vol reliëf op WATER_OUT m.
+//     vlak tot WATER_IN m, vol reliëf op WATER_OUT m; behalve onder een weg of pad op het reliëf (tot KEEP_PAD m naast de rand): een
+//     dijkweg langs een kanaal zakt niet naar het water.
 // Zuiver en deterministisch (alleen de tegeldata): iedere speler, ook bij Samen spelen, ziet hetzelfde reliëf.
 import { decodeTerrainRaster, encodeTerrainRaster } from '../../game/js/terrainraster.js';
 
-export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 60, WATER_IN: 1, WATER_OUT: 12, FLAT_IN: 8, FLAT_OUT: 40, PROFILE_MIN: 0.02 });
+export const MASK = Object.freeze({ STRUCT_IN: 12, STRUCT_OUT: 60, WATER_IN: 1, WATER_OUT: 12, FLAT_IN: 8, FLAT_OUT: 40, KEEP_PAD: 3, EDGE_OUT: 60, PROFILE_MIN: 0.02 });
 const BUCKET = 64;
 
 const profiled = (z, i) => Math.abs(z[i] || 0) >= MASK.PROFILE_MIN;
@@ -23,11 +26,12 @@ export function maskSegments({ roads = [], rails = [], water = [], perrons = [],
     if (!r || !r.pts || r.pts.length < 2) continue;
     const deck = !!(r.bridge || r.tunnel);
     const z = r.z && r.z.length === r.pts.length ? r.z : null;
-    if (!deck && !(z && z.some((v) => Math.abs(v) >= MASK.PROFILE_MIN))) continue;
     const hw = (Number(r.width) || (r.cat === 'rail' || rails.includes(r) ? 4 : 6)) / 2;
+    const any = deck || (z && z.some((v) => Math.abs(v) >= MASK.PROFILE_MIN));
     for (let i = 0; i + 1 < r.pts.length; i++) {
-      if (!deck && !(profiled(z, i) || profiled(z, i + 1))) continue;
-      out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw, in: MASK.STRUCT_IN, out: MASK.STRUCT_OUT });
+      if (any && (deck || profiled(z, i) || profiled(z, i + 1))) out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw, in: MASK.STRUCT_IN, out: MASK.STRUCT_OUT });
+      // a road or track on the relief keeps it under itself, also beside the water (a dyke road along a canal does not dip to the water)
+      else out.push({ ax: r.pts[i][0], ay: r.pts[i][1], bx: r.pts[i + 1][0], by: r.pts[i + 1][1], hw: hw + MASK.KEEP_PAD, in: 0, out: 0, keep: true });
     }
   }
   for (const row of perrons || []) {
@@ -42,7 +46,7 @@ export function maskSegments({ roads = [], rails = [], water = [], perrons = [],
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of P) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
     out.push({ poly: P, box: [x0, y0, x1, y1] });
-    for (let i = 0; i + 1 < P.length; i++) out.push({ ax: P[i][0], ay: P[i][1], bx: P[i + 1][0], by: P[i + 1][1], hw: 0, in: MASK.WATER_IN, out: MASK.WATER_OUT });
+    for (let i = 0; i + 1 < P.length; i++) out.push({ ax: P[i][0], ay: P[i][1], bx: P[i + 1][0], by: P[i + 1][1], hw: 0, in: MASK.WATER_IN, out: MASK.WATER_OUT, water: true });
   }
   return out;
 }
@@ -52,7 +56,7 @@ export function maskIndex(segs) {
   const cells = new Map();
   for (const s of segs) {
     if (s.poly) continue; // (the water itself: a scanline per raster, wetCells)
-    const r = s.hw + s.out;
+    const r = s.hw + (s.keep ? 0 : s.out);
     const i0 = Math.floor((Math.min(s.ax, s.bx) - r) / BUCKET), i1 = Math.floor((Math.max(s.ax, s.bx) + r) / BUCKET);
     const j0 = Math.floor((Math.min(s.ay, s.by) - r) / BUCKET), j1 = Math.floor((Math.max(s.ay, s.by) + r) / BUCKET);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
@@ -113,20 +117,42 @@ const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 export function maskWeight(index, x, y) {
   const l = index.get(Math.floor(x / BUCKET) * 100003 + Math.floor(y / BUCKET));
   if (!l) return 1;
-  let w = 1;
+  let w = 1, ww = 1, keep = false;
   for (const s of l) {
     const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy;
     const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / l2)) : 0;
     const d = Math.hypot(x - s.ax - dx * t, y - s.ay - dy * t) - s.hw;
+    if (s.keep) { if (d <= 0) keep = true; continue; }
     if (d >= s.out) continue;
     const v = smooth((d - s.in) / (s.out - s.in));
-    if (v < w) { w = v; if (w === 0) return 0; }
+    if (s.water) { if (v < ww) ww = v; } else if (v < w) { w = v; if (w === 0) return 0; }
   }
-  return w;
+  return keep ? w : Math.min(w, ww);
 }
 
 // Relief rasters (tile key -> encoded raster) with the mask applied: the same cells, a new Map. `stats` counts the cells that were lowered.
-export function maskReliefRasters(rasters, segs, stats = null) {
+// The weight at (x, y) in the raster with key 'i_j' (RD km of its corner, gdt.js: i grows east, j north = world y down) towards the
+// tiles round it that have no raster in `all` (a Set of keys): 1 away from such an edge, 0 on it
+function edgeWeight(key, R, all, x, y) {
+  const [i, j] = key.split('_').map(Number);
+  if (!Number.isFinite(i) || !Number.isFinite(j)) return 1;
+  const size = R.w * R.cell, x0 = R.x0, y0 = R.y0;
+  const dW = x - x0, dE = x0 + size - x, dN = y - y0, dS = y0 + size - y;
+  const missing = (di, dj) => !all.has(`${i + di}_${j + dj}`);
+  let d = Infinity;
+  if (missing(-1, 0)) d = Math.min(d, dW);
+  if (missing(1, 0)) d = Math.min(d, dE);
+  if (missing(0, 1)) d = Math.min(d, dN);
+  if (missing(0, -1)) d = Math.min(d, dS);
+  if (missing(-1, 1)) d = Math.min(d, Math.hypot(dW, dN));
+  if (missing(1, 1)) d = Math.min(d, Math.hypot(dE, dN));
+  if (missing(-1, -1)) d = Math.min(d, Math.hypot(dW, dS));
+  if (missing(1, -1)) d = Math.min(d, Math.hypot(dE, dS));
+  return d >= MASK.EDGE_OUT ? 1 : smooth(d / MASK.EDGE_OUT);
+}
+
+// `all`: the keys of every raster of the world (the neighbours a raster can lean on); without it no edge is faded
+export function maskReliefRasters(rasters, segs, stats = null, all = null) {
   const index = maskIndex(segs);
   const polys = segs.filter((s) => s.poly);
   const out = new Map();
@@ -140,7 +166,11 @@ export function maskReliefRasters(rasters, segs, stats = null) {
       cells++;
       if (!Number.isFinite(v) || v === 0) { values[j * R.w + i] = v; continue; }
       if (wet && wet[j * R.w + i]) { values[j * R.w + i] = 0; lowered++; continue; }
-      const w = maskWeight(index, R.x0 + (i + 0.5) * R.cell, R.y0 + (j + 0.5) * R.cell);
+      // (an edge cell takes the weight at the tile's edge: the field samples each raster on its own, clamped at its edge cells, so the
+      // two rasters either side of a tile edge meet there at the same weight and the mask leaves no step on the edge)
+      const cx = i === 0 ? R.x0 : i === R.w - 1 ? R.x0 + R.w * R.cell : R.x0 + (i + 0.5) * R.cell;
+      const cy = j === 0 ? R.y0 : j === R.h - 1 ? R.y0 + R.h * R.cell : R.y0 + (j + 0.5) * R.cell;
+      const w = maskWeight(index, cx, cy) * (all ? edgeWeight(k, R, all, cx, cy) : 1);
       if (w < 1) lowered++;
       values[j * R.w + i] = v * w;
     }

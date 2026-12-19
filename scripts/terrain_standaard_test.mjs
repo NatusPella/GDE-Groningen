@@ -51,7 +51,7 @@ const bridge = { pts: [[0, 100], [200, 100]], z: [0.5, 0.5], bridge: true, width
 const street = { pts: [[0, 30], [200, 30]], z: [0, 0], width: 6 };
 const pond = { pts: [[150, 150], [200, 150], [200, 200], [150, 200], [150, 150]] };
 const segs = RM.maskSegments({ roads: [bridge, street], water: [pond] });
-ok(segs.length === 1 + 1 + 4, 'a bridge and the edges of the water are pieces; a street without a profile is none', segs.length);
+ok(segs.length === 1 + 1 + 1 + 4 && segs.filter((q) => q.keep).length === 1, 'a bridge, the water and its edges are pieces; a street without a profile keeps the relief under it', segs.length);
 const st = {};
 const masked = RM.maskReliefRasters(new Map([['k', raster()]]), segs, st);
 const F = new T.TerrainField();
@@ -62,6 +62,15 @@ const mid = F.at(100, 100 - 4 - 12 - 24);
 ok(mid > 0.3 && mid < 2.7, 'a soft slope in between', mid);
 ok(F.at(175, 175) === 0 && F.at(145, 175) < 3, 'the water lies at its level and the bank rises from it', `${F.at(175, 175)} ${F.at(145, 175)}`);
 ok(F.at(120, 175) === 3 || Math.abs(F.at(120, 175) - 3) < 1e-6, 'the relief is back a few cells from the water', F.at(120, 175));
+{
+  // a dyke road beside the water keeps its relief (it does not dip to the water); the bank beside it does
+  const dyke = { pts: [[100, 0], [100, 200]], z: [0, 0], width: 6 };
+  const canal = { pts: [[106, 0], [140, 0], [140, 200], [106, 200], [106, 0]] };
+  const mk2 = RM.maskReliefRasters(new Map([['k', raster()]]), RM.maskSegments({ roads: [dyke], water: [canal] }));
+  const F3 = new T.TerrainField();
+  F3.add('k', mk2.get('k'));
+  ok(Math.abs(F3.at(100, 105) - 3) < 1e-6 && F3.at(125, 105) === 0, 'a road on a dyke beside a canal keeps the relief under it, the canal lies at its level', `${F3.at(100, 105)} ${F3.at(125, 105)}`);
+}
 ok(st.cells === w * h && st.lowered > 0, 'the mask counts its cells', JSON.stringify(st));
 const again = RM.maskReliefRasters(new Map([['k', raster()]]), RM.maskSegments({ roads: [bridge, street], water: [pond] }));
 {
@@ -116,6 +125,23 @@ ok(finite, 'no NaN in the masked field');
   ok(Math.abs(RW.railZ(30, 10) - (flatZ + 3)) < 1e-9 && RW.railGroundAt(30, 10) === 3 && RW.railGroundOn(), 'the track (and the trains on it) lie on the ground: its profile over the relief');
   RW.setRailGround(null);
   ok(RW.railZ(30, 10) === flatZ && !RW.railGroundOn(), 'and flat without it');
+}
+
+// ------------------------------------------------------------------ tile edges: seams and missing rasters
+{
+  const RL = await import('./world/relief.mjs');
+  // two 1 km tiles side by side, a dyke crest on the left tile's last column (5 m) and 1 m on the right tile's first
+  const mk = (x0, edge, v) => T.encodeTerrainRaster({ x0, y0: 0, cell: 100, w: 10, h: 10, values: Array.from({ length: 100 }, (_, k) => (k % 10 === edge ? v : 1)) });
+  const st = RL.stitchReliefSeams(new Map([['0_0', mk(0, 9, 5)], ['1_0', mk(1000, 0, 1)]]));
+  const F4 = new T.TerrainField();
+  for (const [k, r] of st) F4.add(k, r);
+  ok(Math.abs(F4.at(999, 500) - F4.at(1001, 500)) < 1e-6 && Math.abs(F4.at(1001, 500) - 5) < 1e-6, 'two rasters meet at the same height on their edge (no cliff on the tile edge)', `${F4.at(999, 500)} ${F4.at(1001, 500)}`);
+  // a raster whose eastern neighbour has no data: the relief fades to 0 towards that edge
+  const one = new Map([['5_5', T.encodeTerrainRaster({ x0: 0, y0: 0, cell: 10, w: 100, h: 100, values: new Array(10000).fill(3) })]]);
+  const faded = RM.maskReliefRasters(one, [], null, new Set(['5_5', '4_5', '5_4', '5_6', '4_4', '4_6']));
+  const F5 = new T.TerrainField();
+  F5.add('5_5', faded.get('5_5'));
+  ok(Math.abs(F5.at(500, 500) - 3) < 1e-6 && F5.at(999, 500) < 0.05 && F5.at(970, 500) > 0 && F5.at(970, 500) < 3, 'towards a tile without a raster the relief fades to 0 (the height beyond it)', `${F5.at(999, 500)} ${F5.at(970, 500)}`);
 }
 
 // ------------------------------------------------------------------ Samen spelen: the host's heights over the relief here
