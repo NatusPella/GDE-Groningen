@@ -175,7 +175,7 @@ function tube(B, rings, want, { capTop = false, capBottom = false, flip = false 
 
 // ------------------------------------------------------------------------------------------------ gedeelde stukken van een kledingstuk
 // Opties per niveau
-const LV = (level) => ({ nT: level ? 14 : 8, nA: level ? 10 : 6, nL: level ? 10 : 6, step: level ? 0.07 : 0.15, level });
+const LV = (level) => ({ nT: level ? 12 : 8, nA: level ? 8 : 6, nL: level ? 8 : 6, step: level ? 0.085 : 0.15, level });
 
 // De romp als veld: doorsneden op een vaste rij hoogtes (elke 4 cm), per aantal zijden één keer genomen en per ctx bewaard. Elk romp-kledingstuk leest er
 // door lineaire menging uit, dus een jas en het hemd eronder verschillen overal precies hun ease (anders prikt de laag eronder door op een bult).
@@ -333,7 +333,8 @@ function torsoGarment(ctx, p, level) {
   const sts = torsoStations(ctx, F, hemY, topY, n, o.step);
   const N = neckStation(ctx, F, n, F.yN - 0.02);
   const flare = p.flare ?? 0, pad = p.pad ?? 0;
-  const easeAt = (y, t) => ease0 + (y < F.yH ? flare * (F.yH - y) : 0) + pad * smooth((y - (F.shoulderY - 0.09)) / 0.07) * Math.pow(Math.sin(t), 2);
+  // p.lowEase: de ruimte die de broek eronder inneemt (wijde pijpen): een lange jas ligt daar ruim omheen, van de heup tot het kruis
+  const lowExtra = Math.max(0, (p.lowEase ?? 0) - ease0), easeAt = (y, t) => ease0 + (y < F.yH ? flare * (F.yH - y) + lowExtra * smooth((F.yH - y) / (F.yH - F.crotch)) : 0) + pad * smooth((y - (F.shoulderY - 0.09)) / 0.07) * Math.pow(Math.sin(t), 2);
   const easeRing = (st) => Array.from({ length: n }, (_, i) => easeAt(st.y, (i / n) * TAU));
   const rings = sts.map((s) => ({ pts: ringPts(s, easeRing(s)), c: s.c, color: col, bone: s.bone }));
   // het bovenste stuk: van de schouders naar de hals (de pas); de halsring hoort bij de kraag of is de halsboord
@@ -398,7 +399,7 @@ function bottomGarment(ctx, p, level) {
   for (const L of F.legs) {
     const fs = Array.from({ length: cnt }, (_, k) => 0.06 + ((end - 0.06) * k) / (cnt - 1));
     const stl = limbStations(ctx, F, L.path, fs, o.nL, ['UpperLeg' + L.sd, 'LowerLeg' + L.sd], ['benen'], 0.05, { fallback: 0.07 });
-    const flare = (f) => (p.flare ?? (p.wide === 'wijd' ? 0.02 : 0)) * Math.pow(f / end, 2);
+    const flare = (f) => (p.flare ?? (p.wide === 'wijd' ? 0.02 : 0)) * Math.pow(f / end, 2) - (e0 - trunkEase) * (1 - smooth((f - 0.06) / 0.25));   // de pijp begint bij de romp en wordt in de dij wijder
     // een rij kleuren per ring voor een zijstreep (trainingsbroek, brandweerbroek): de buitenkant van het been
     const outerIdx = (L.sd === 'L' ? 0.75 : 0.25) * o.nL;
     const colors = (f) => Array.from({ length: o.nL }, (_, i) => (p.stripe != null && Math.min(Math.abs(i - outerIdx), o.nL - Math.abs(i - outerIdx)) < 0.6 ? p.stripe : col));

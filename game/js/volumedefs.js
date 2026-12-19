@@ -111,6 +111,9 @@ const SLOT_ORDER = ['bottom', 'shoes', 'top', 'outer', 'hat', 'glasses', 'neck',
 export function volumeLook(worn) {
   if (!worn) return null;
   const out = [];
+  // de ruimte van de broek of rok eronder: een lange jas of regenjas ligt daar omheen (anders prikken wijde pijpen door de zoom)
+  const bx = worn.bottom ? parsePiece(worn.bottom) : null, bd = bx ? VOLUME_ITEMS[bx.item.id] : null;
+  const lowEase = bd && bd[0] === 'broek' ? ({ skinny: 0.012, recht: 0.02, wijd: 0.045 }[bd[1].wide] ?? 0.02) + (bd[1].wide === 'wijd' ? 0.02 : 0) + 0.012 : bd && bd[0] === 'rok' ? 0.05 : 0;
   let under = 0;   // de ruimte die de laag eronder al inneemt: een jas ligt om een trui om een hemd (anders prikt het hemd door de jas)
   for (const slot of SLOT_ORDER) {
     const x = worn[slot] ? parsePiece(worn[slot]) : null;
@@ -123,7 +126,7 @@ export function volumeLook(worn) {
     for (const [model, prm] of parts) {
       const color = x.hex;
       const o = { ...prm, color };
-      if (model === 'torso') { o.ease = (o.ease ?? 0.016) + under; if (slot === 'top' || slot === 'outer') under = o.ease; }
+      if (model === 'torso') { if (lowEase > 0.04 && (o.hem ?? 0) < 0.05) o.lowEase = lowEase; o.ease = (o.ease ?? 0.016) + under; if (slot === 'top' || slot === 'outer') under = o.ease; }
       if (o.hemY === null) delete o.hemY;
       out.push([model, o, x.item.id]);
     }
