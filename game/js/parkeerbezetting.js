@@ -10,7 +10,7 @@
 // buurtMix (CBS-profielen) is niet in deze basis: modelGewicht neemt een optionele `mix`-functie (klasse -> gewichten) aan, zodat dat later
 // aan te sluiten is zonder dit bestand te wijzigen.
 export const KLASSEN = ['woon', 'wijk', 'schil', 'centrum', 'winkel', 'station', 'evenement', 'kantoor', 'terrein', 'garage', 'pr', 'dorp',
-  'laad', 'deelauto', 'invalide', 'laden', 'taxi', 'kiss'];
+  'laad', 'deelauto', 'invalide', 'laden', 'taxi', 'kiss', 'oprit'];
 
 // [uur, kans] knikpunten per soort en dagsoort (werk, za, zo); lineair daartussen, rond om middernacht.
 const W = (...p) => p;
@@ -27,6 +27,7 @@ const CURVE = {
   garage:   { werk: W([0, .46], [6, .42], [9, .76], [14, .82], [18, .7], [22, .55], [24, .46]), za: W([0, .5], [9, .6], [14, .86], [20, .72], [24, .5]), zo: W([0, .46], [11, .5], [16, .66], [22, .5], [24, .46]) },
   pr:       { werk: W([0, .1], [6, .16], [8, .8], [16, .82], [19, .46], [22, .16], [24, .1]), za: W([0, .1], [9, .36], [16, .42], [21, .16], [24, .1]), zo: W([0, .1], [12, .3], [17, .3], [24, .1]) },
   dorp:     { werk: W([0, .58], [6, .55], [9, .36], [16, .34], [19, .46], [22, .56], [24, .58]), za: W([0, .56], [9, .44], [15, .42], [21, .54], [24, .56]), zo: W([0, .56], [11, .46], [17, .48], [22, .56], [24, .56]) },
+  oprit:    { werk: W([0, .86], [6, .84], [8, .5], [11, .3], [16, .32], [18, .6], [21, .8], [24, .86]), za: W([0, .86], [9, .72], [14, .6], [19, .72], [24, .86]), zo: W([0, .86], [10, .78], [16, .72], [21, .82], [24, .86]) },
   laad:     { werk: W([0, .72], [7, .66], [10, .44], [17, .46], [21, .64], [24, .72]), za: W([0, .7], [12, .48], [24, .7]), zo: W([0, .7], [12, .5], [24, .7]) },
   deelauto: { werk: W([0, .55], [24, .55]), za: W([0, .55], [24, .55]), zo: W([0, .55], [24, .55]) },
   invalide: { werk: W([0, .3], [9, .4], [15, .4], [24, .3]), za: W([0, .3], [24, .34]), zo: W([0, .28], [24, .3]) },
@@ -67,7 +68,7 @@ const GEWICHT = {
   woon: { wagon: 1.6, sport: 0.6 }, wijk: { wagon: 1.5, sport: 0.5 }, schil: { hatch: 1.4, sport: 0.9 }, centrum: { hatch: 1.5, sport: 1.1, van: 0.8 },
   winkel: { hatch: 1.2, van: 1.4 }, kantoor: { sedan: 1.5, van: 2.2, sport: 0.5 }, terrein: { van: 1.5 }, laden: { van: 5, sport: 0.1, hatch: 0.3 },
   taxi: { sedan: 3, wagon: 2, sport: 0.1, van: 0.4 }, invalide: { wagon: 1.6, hatch: 1.4, sport: 0.2, van: 0.6 }, dorp: { wagon: 1.4, van: 1.1, sport: 0.4 },
-  laad: { sedan: 1.6, hatch: 1.4, van: 0.3 }, deelauto: { hatch: 2.5, van: 0.3, sport: 0.1 },
+  oprit: { wagon: 1.5, van: 1.2, sport: 0.7 }, laad: { sedan: 1.6, hatch: 1.4, van: 0.3 }, deelauto: { hatch: 2.5, van: 0.3, sport: 0.1 },
 };
 // namen: de modelnamen in de volgorde van MODELS; geeft de index voor u in 0..1.
 export function kiesModel(u, klasse, namen, mix = null) {
@@ -88,6 +89,7 @@ export function klasseVan({ groep = 'betaald', zone = null, terrein = null, sted
   if (groep === 'laad') return 'laad';
   if (groep === 'deelauto') return 'deelauto';
   if (groep === 'kiss') return 'kiss';
+  if (groep === 'oprit') return 'oprit';
   if (zone) return zone.klasse && KLASSEN.includes(zone.klasse) ? zone.klasse : 'wijk';
   if (terrein) {
     if (terrein.parkRide) return 'pr';
@@ -97,4 +99,48 @@ export function klasseVan({ groep = 'betaald', zone = null, terrein = null, sted
     return stedelijk ? 'terrein' : 'dorp';
   }
   return stedelijk ? 'woon' : 'dorp';
+}
+
+// ---- Onvolmaakt parkeren: niet elke auto staat recht in zijn vak ----
+// Vast per plek (h32 op het plek-id, niet op de dag: een auto die er elke dag staat, staat er elke dag even scheef), voor elke speler gelijk.
+// slordigheid per soort plek (0 = keurig, 1 = rommelig); de buurtMix (CBS) kan dit later per buurt overnemen via de mix-parameter van kiesModel.
+export const SLORDIG = {
+  centrum: 0.25, kantoor: 0.2, invalide: 0.15, laad: 0.3, deelauto: 0.25, garage: 0.3, pr: 0.3, station: 0.4, taxi: 0.5, terrein: 0.5,
+  schil: 0.5, woon: 0.6, oprit: 0.7, wijk: 0.6, evenement: 0.6, kiss: 0.6, laden: 0.7, dorp: 0.75, winkel: 0.85,
+};
+export const slordigheid = (klasse) => SLORDIG[klasse] ?? 0.5;
+export const HOEK_NORMAAL = [2, 6], HOEK_SCHUIN = [8, 15]; // graden
+export const ZIJ_CM = [5, 25];                              // zijwaartse afwijking, cm
+export const MARGE_M = 0.12, MARGE_STREEP_M = 0.35;         // hoever de auto buiten de vakmarkering mag steken (m)
+const GRAAD = Math.PI / 180;
+
+// Geeft { hoek (rad), langs (m, in de lengte van het vak), dwars (m, over het vak), streep (op de streep) } voor een auto van (len x wid) in een
+// vak van (bl x bw). De afwijking past altijd binnen het vak plus de marge; alleen een auto die "op de streep" staat steekt de grotere marge in.
+// Het resultaat is een gedeeld object (geen toewijzing per aanroep): lees het meteen.
+const _o = { hoek: 0, langs: 0, dwars: 0, streep: false };
+export function onvolmaakt(pid, klasse, len, wid, bl, bw) {
+  const s = slordigheid(klasse);
+  const u = (i) => h32(pid, 41, i);
+  const schuin = u(1) < 0.04 * (0.4 + s * 1.6);
+  const [a0, a1] = schuin ? HOEK_SCHUIN : HOEK_NORMAAL;
+  let hoek = (a0 + (a1 - a0) * u(2)) * GRAAD * (u(3) < 0.5 ? -1 : 1) * (schuin ? 1 : 0.5 + s);
+  const streep = u(4) < 0.03 * (0.3 + s * 1.7);
+  const marge = streep ? MARGE_STREEP_M : MARGE_M;
+  let dwars = (ZIJ_CM[0] + (ZIJ_CM[1] - ZIJ_CM[0]) * u(5)) / 100 * (u(6) < 0.5 ? -1 : 1) * (0.3 + s);
+  let langs = (u(7) - 0.5) * 2 * Math.max(0, (bl - len) / 2) * (0.3 + s * 0.7); // bumper aan bumper of ruim
+  if (streep) dwars = (u(6) < 0.5 ? -1 : 1) * (bw / 2 + marge - wid / 2);
+  // de auto moet na de draaiing binnen het vak plus marge blijven: kap de afwijkingen af (en de hoek zelf als het vak te krap is)
+  for (let k = 0; k < 6; k++) {
+    const c = Math.cos(hoek), sn = Math.abs(Math.sin(hoek));
+    const exL = (len / 2) * c + (wid / 2) * sn, exW = (wid / 2) * c + (len / 2) * sn;
+    const ruimL = bl / 2 + marge - exL, ruimW = bw / 2 + marge - exW;
+    if (ruimL >= 0 && ruimW >= 0) {
+      langs = Math.max(-ruimL, Math.min(ruimL, langs)); dwars = Math.max(-ruimW, Math.min(ruimW, dwars));
+      _o.hoek = hoek; _o.langs = langs; _o.dwars = dwars; _o.streep = streep;
+      return _o;
+    }
+    hoek *= 0.6;
+  }
+  _o.hoek = 0; _o.langs = 0; _o.dwars = 0; _o.streep = false;
+  return _o;
 }

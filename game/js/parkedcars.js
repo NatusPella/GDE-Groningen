@@ -16,7 +16,7 @@ import { tuneParkedBay, tickMeet, siteMeetBay } from './tuningtraffic.js'; // ge
 import { isMeetLotId } from './tuningworld.js';
 import { monumentTrafficAllowed } from './heritagearea.js';
 import { PARK, forEachPlek, terreinOp, verbodNabij, decodeGroep, decodeVorm, GROEPEN, PLEK_MAAT } from './parkeerdata.js'; // echte parkeerplekken (docs/ECHTE-DATA-PARKEREN.md)
-import { bezettingKans, dagSoort, h32, kiesModel, klasseVan } from './parkeerbezetting.js';
+import { bezettingKans, dagSoort, h32, kiesModel, klasseVan, onvolmaakt } from './parkeerbezetting.js';
 import { weekdayOf } from './calendar.js';
 import { perfOff } from './devflags.js';
 
@@ -175,6 +175,16 @@ function dichtbijEcht(lijst, x, y) {
   return false;
 }
 
+// Staan de vier hoeken en het midden van de auto vrij van gebouwen en water?
+export function voetafdrukVrij(map, x, y, angle, m) {
+  const c = Math.cos(angle), s = Math.sin(angle), hl = m.len / 2, hw = m.wid / 2;
+  for (const [lx, ly] of [[0, 0], [hl, hw], [hl, -hw], [-hl, hw], [-hl, -hw]]) {
+    const px = x + lx * c - ly * s, py = y + lx * s + ly * c;
+    if (inBuilding(map, px, py) || inMapWater(map, px, py)) return false;
+  }
+  return true;
+}
+
 // De echte parkeerplekken van de cel (parkeerdata.js: gemeente Groningen en OSM) als vakken; elk krijgt zijn soort (parkeerbezetting.js
 // klasseVan) en een vaste plek-id. Net als de rest geeft hij na elke voetafdruktest de beurt terug.
 function* echtePlekken(world, x0, y0, slots) {
@@ -187,15 +197,22 @@ function* echtePlekken(world, x0, y0, slots) {
     const vorm = decodeVorm(c.kind), [bl, bw] = PLEK_MAAT[vorm];
     let m = MODELS[Math.floor(h32(c.pid, 0, 31) * MODELS.length)];
     if (m.len > bl - 0.2 || m.wid > bw + 0.1) m = MODELS[0];
-    const angle = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
-    const ca = Math.cos(angle), sa = Math.sin(angle), e = m.len / 2 - 0.3;
-    const vrij = !inBuilding(map, c.x, c.y) && !inBuilding(map, c.x + ca * e, c.y + sa * e) && !inBuilding(map, c.x - ca * e, c.y - sa * e) &&
-      !inMapWater(map, c.x, c.y) && !(map.reservedAt && map.reservedAt(c.x, c.y)) && monumentTrafficAllowed('cars', c.x, c.y);
-    yield;
-    if (!vrij) continue;
     const groep = GROEPEN[decodeGroep(c.kind)];
     const klasse = klasseVan({ groep, zone: c.zi >= 0 ? PARK.zones[c.zi] : null, terrein: c.bron === 1 ? terreinOp(c.x, c.y) : null, stedelijk: c.bron === 0 || urbanWeight(c.x, c.y) >= 0.5 });
-    slots.push(decorate(world, { x: c.x, y: c.y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: true, pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1 }));
+    const basis = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
+    // onvolmaakt parkeren (parkeerbezetting.js onvolmaakt): vaste hoekfout, zijwaartse afwijking en ruimte per plek, naar de slordigheid van de buurt
+    let x = c.x, y = c.y, angle = basis;
+    if (!perfOff('parkeerslordig')) {
+      const o = onvolmaakt(c.pid, klasse, m.len, m.wid, bl, bw);
+      const cb = Math.cos(basis), sb = Math.sin(basis);
+      const px = c.x + cb * o.langs - sb * o.dwars, py = c.y + sb * o.langs + cb * o.dwars, pa = basis + o.hoek;
+      if (!slotOverlaps(slots, px, py, pa, m, 0.05) && voetafdrukVrij(map, px, py, pa, m)) { x = px; y = py; angle = pa; }
+    }
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const vrij = voetafdrukVrij(map, x, y, angle, m) && !(map.reservedAt && map.reservedAt(x, y)) && monumentTrafficAllowed('cars', x, y);
+    yield;
+    if (!vrij) continue;
+    slots.push(decorate(world, { x, y, angle, model: m, v: null, taken: false, bay: true, dyn: true, real: groep !== 'oprit', pid: c.pid, klasse, groep, maxLen: bl - 0.2, maxWid: bw + 0.1 }));
     n++;
   }
 }

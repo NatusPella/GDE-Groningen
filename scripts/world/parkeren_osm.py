@@ -40,7 +40,7 @@ def pick(tags):
 class H(osmium.SimpleHandler):
     def __init__(self):
         super().__init__()
-        self.lots, self.points, self.lanes = [], [], []
+        self.lots, self.points, self.lanes, self.opritten = [], [], [], []
 
     def node(self, n):
         a = n.tags.get('amenity')
@@ -64,6 +64,11 @@ class H(osmium.SimpleHandler):
             self.lots.append({'t': pick(a.tags), 'poly': flat})
 
     def way(self, w):
+        if w.tags.get('highway') == 'service' and w.tags.get('service') == 'driveway':
+            pts = [(r5(n.lat), r5(n.lon)) for n in w.nodes if n.location.valid()]
+            if len(pts) > 1:
+                self.opritten.append([pts[0][0], pts[0][1], pts[-1][0], pts[-1][1]])
+            return
         if w.tags.get('highway') and any(k.startswith(LANE_KEYS) for k in (t.k for t in w.tags)):
             try:
                 pts = [(r5(n.lat), r5(n.lon)) for n in w.nodes if n.location.valid()]
@@ -77,8 +82,8 @@ class H(osmium.SimpleHandler):
 
 h = H()
 h.apply_file(PBF, locations=True)
-out = {'bron': 'OpenStreetMap-bijdragers (ODbL), Geofabrik-extract ' + os.path.basename(PBF), 'lots': h.lots, 'points': h.points, 'lanes': h.lanes}
+out = {'bron': 'OpenStreetMap-bijdragers (ODbL), Geofabrik-extract ' + os.path.basename(PBF), 'lots': h.lots, 'points': h.points, 'lanes': h.lanes, 'opritten': h.opritten}
 os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 with gzip.open(OUT, 'wt', encoding='utf-8', compresslevel=9) as f:
     json.dump(out, f, separators=(',', ':'))
-print('vlakken', len(h.lots), 'punten', len(h.points), 'wegen met parkeerkenmerk', len(h.lanes), os.path.getsize(OUT) // 1024, 'kB')
+print('vlakken', len(h.lots), 'punten', len(h.points), 'wegen met parkeerkenmerk', len(h.lanes), 'opritten', len(h.opritten), os.path.getsize(OUT) // 1024, 'kB')

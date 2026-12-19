@@ -192,6 +192,21 @@ export function bouwOsm(raw, gemCellen) {
       fiets.push([Math.round(x * 10), Math.round(y * 10), Number(t.capacity) || 0]); tel.fietsstalling++;
     } else if (am === 'motorcycle_parking') { tel.motor++; } else if (am === 'charging_station') { const x = P.reduce((a, p) => a + p[0], 0) / P.length, y = P.reduce((a, p) => a + p[1], 0) / P.length; laad.push([Math.round(x * 10), Math.round(y * 10), Number(t.capacity) || 0]); tel.laadpunt++; }
   }
+  // opritten (highway=service + service=driveway): een tot drie auto's per oprit, naar zijn lengte, langs de oprit (alleen het middenstuk)
+  const OPRIT = GROEPEN.indexOf('oprit');
+  tel.opritten = 0; tel.oprit_plekken = 0;
+  for (const [la0, lo0, la1, lo1] of raw.opritten || []) {
+    const [ax, ay] = wgsToWorld(la0, lo0), [bx, by] = wgsToWorld(la1, lo1);
+    const L = Math.hypot(bx - ax, by - ay);
+    tel.opritten++;
+    if (L < 4 || L > 60) continue;
+    const n = L < 7 ? 1 : L < 13 ? 2 : 3;
+    const ux = (bx - ax) / L, uy = (by - ay) / L, ang = Math.atan2(uy, ux);
+    for (let i = 0; i < n; i++) {
+      const t = L / 2 + (i - (n - 1) / 2) * 5.5;
+      zetPlek(cellen, ax + ux * t, ay + uy * t, ang, OPRIT, -1); tel.oprit_plekken++;
+    }
+  }
   for (const e of raw.points) {
     const t = e.t, [x, y] = wgsToWorld(e.p[0], e.p[1]);
     if (t.amenity === 'bicycle_parking') { fiets.push([Math.round(x * 10), Math.round(y * 10), Number(t.capacity) || 0]); tel.fietsstalling++; }

@@ -65,7 +65,7 @@ export function zoneKlasse(naam, cent) {
   return 'wijk';
 }
 
-export const GROEPEN = ['betaald', 'vergunning', 'laad', 'deelauto', 'laden', 'invalide', 'taxi', 'arts', 'kiss', 'overig'];
+export const GROEPEN = ['betaald', 'vergunning', 'laad', 'deelauto', 'laden', 'invalide', 'taxi', 'arts', 'kiss', 'overig', 'oprit'];
 export const GROEP_VAN = {
   'Betaald': 'betaald', 'Vergunninghouders': 'vergunning', 'Vergunninghouder': 'vergunning', 'Elektrisch': 'laad', 'Elektrisch autodate': 'deelauto',
   'Autodate': 'deelauto', 'Laden en lossen': 'laden', 'Gehandicapten algemeen': 'invalide', 'Gehandicapten kenteken': 'invalide', 'Taxi': 'taxi',

@@ -4,7 +4,7 @@
 // Het spel leest alleen deze bestanden uit zijn eigen map (location.href); niets wordt opgehaald of verstuurd.
 // Puur zonder three.js en zonder kaart: parkeerdata_test.mjs keurt het met de echte bestanden. De wereld is van iedereen: elke speler
 // (ook een gast) leest dezelfde bestanden en krijgt dezelfde plekken. Plekken zijn data, geen toestand.
-export const GROEPEN = ['betaald', 'vergunning', 'laad', 'deelauto', 'laden', 'invalide', 'taxi', 'arts', 'kiss', 'overig'];
+export const GROEPEN = ['betaald', 'vergunning', 'laad', 'deelauto', 'laden', 'invalide', 'taxi', 'arts', 'kiss', 'overig', 'oprit'];
 export const VORMEN = ['langs', 'haaks', 'visgraat', 'onbekend'];
 // [lengte van de auto-as, breedte] per vorm, in meters (hetzelfde als scripts/world/parkeren_parse.mjs MAAT)
 export const PLEK_MAAT = [[6.0, 2.0], [5.0, 2.5], [5.0, 2.5], [5.0, 2.5]];
