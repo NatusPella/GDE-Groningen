@@ -52,7 +52,7 @@ ok(kiesModel(0.5, 'woon', NAMEN, () => ({ sport: 1000 })) === 9, 'een buurtmix (
 ok(klasseVan({ groep: 'invalide' }) === 'invalide' && klasseVan({ groep: 'betaald', zone: { klasse: 'centrum' } }) === 'centrum' && klasseVan({ terrein: { type: 2 } }) === 'garage' && klasseVan({ terrein: { parkRide: true, type: 0 } }) === 'pr' && klasseVan({ terrein: { prive: true, type: 0 } }) === 'kantoor' && klasseVan({ stedelijk: false }) === 'dorp' && klasseVan({}) === 'woon', 'klasseVan');
 
 // ---- parkedcars.js met de echte data en een nagemaakte wereld ----
-D.initParkeerdata(lees('../game/data/parkeren_groningen.json.gz'), lees('../game/data/parkeren_osm.json.gz'));
+D.initParkeerdata(lees('../game/data/parkeren_groningen.json.gz'), lees('../game/data/parkeren_osm.json.gz'), lees('../game/data/parkeren_bgt.json.gz'));
 const mkWereld = (px, py, dag, uur) => ({
   map: { roadGrid: new SpatialGrid(64), hasRoads: () => true, roadsNear: () => [], buildingsNear: () => [], treesNear: () => [], isOnBridge: () => false, bounds: [px - 5000, py - 5000, px + 5000, py + 5000], neighbourhoodPoints: [], meta: {}, reservedAt: () => false, nearestRoadPoint: () => null },
   vehicles: [], time: 100, calendar: { day: dag }, dayNight: { hour: uur }, player: { x: px, y: py, id: 1 }, bootWarming: true,
@@ -117,13 +117,13 @@ if (wijk && centrum) {
 }
 
 // ---- Paddepoel: de referentiewijk (buurten Paddepoel-Noord en -Zuid uit data/cache/grenzen, plus een ring van 300 m) ----
-D.initParkeerdata(lees('../game/data/parkeren_groningen.json.gz'), lees('../game/data/parkeren_osm.json.gz'));
+D.initParkeerdata(lees('../game/data/parkeren_groningen.json.gz'), lees('../game/data/parkeren_osm.json.gz'), lees('../game/data/parkeren_bgt.json.gz'));
 const PB = [-2365.5, -1867.6, -969.9, -137.7], RING = 300;
 const pb = [PB[0] - RING, PB[1] - RING, PB[2] + RING, PB[3] + RING];
 {
   const c = {}; let tot = 0;
   D.forEachPlek(...pb, (x, y, a, k, zi, bron) => { tot++; const g = D.GROEPEN[D.decodeGroep(k)], v = D.VORMEN[D.decodeVorm(k)]; c[g] = (c[g] || 0) + 1; c[v] = (c[v] || 0) + 1; });
-  ok(tot >= 5000 && tot <= 9000, 'Paddepoel: het aantal plekken ligt in het verwachte bereik', tot);
+  ok(tot >= 6000 && tot <= 14000, 'Paddepoel: het aantal plekken ligt in het verwachte bereik', tot);
   ok(c.langs > 4000 && c.haaks > 700 && c.visgraat > 40 && c.invalide > 50 && c.laad > 80 && c.oprit > 10 && c.overig > 300, 'Paddepoel: langs, haaks, schuin, invalide, laadpalen, opritten en losse plekken komen voor', JSON.stringify(c));
   // dichtheid per zone: de winkelzone en de woonzones
   console.log('  Paddepoel: ' + tot + ' plekken, ' + JSON.stringify(c));

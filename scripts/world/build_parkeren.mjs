@@ -230,6 +230,69 @@ export function bouwOsm(raw, gemCellen) {
   return { cellen, lots, fiets, laad, verbod, tel: { ...tel, lotsPerType: lotTel } };
 }
 
+// ---- BGT: parkeervlakken (wegdeel met functie parkeervlak, CC0) naar plekken: een rij of rijen met gangpaden ----
+// Strook smaller dan 4,5 m: een rij langsparkeerplekken; tot 10,5 m: een rij haakse plekken tegen een zijde; breder: dubbele rijen met een gangpad van 6 m.
+export function terreinPlekken(P) {
+  const r = minRect(P);
+  if (!r) return [];
+  const along = r.L >= r.W ? r.ang : r.ang + Math.PI / 2, short = Math.min(r.L, r.W), long = Math.max(r.L, r.W);
+  const ux = Math.cos(along), uy = Math.sin(along), vx = -uy, vy = ux; // u: lange as, v: korte as
+  const out = [];
+  const zet = (u, v, ang) => { const x = r.cx + u * ux + v * vx, y = r.cy + u * uy + v * vy; if (inPoly(x, y, P)) out.push({ x, y, ang }); };
+  if (short < 4.5) {
+    if (short < 1.9 || long < 5) return [];
+    const n = Math.floor(long / 6);
+    for (let i = 0; i < n; i++) zet((i + 0.5) * (long / n) - long / 2, 0, along);
+    return out;
+  }
+  const rijen = []; // v-posities van het midden van een rij
+  if (short < 10.5) rijen.push(-short / 2 + 2.5);
+  else {
+    let v = -short / 2;
+    while (v + 5 <= short / 2 + 0.01) {
+      rijen.push(v + 2.5); v += 5;
+      if (v + 5 <= short / 2 + 0.01) { rijen.push(v + 2.5); v += 5; }
+      v += 6;
+    }
+  }
+  const n = Math.floor(long / 2.5);
+  for (const v of rijen) for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) * (long / n) - long / 2;
+    // beide uiteinden van de plek in het vlak
+    const x1 = r.cx + u * ux + (v - 2.2) * vx, y1 = r.cy + u * uy + (v - 2.2) * vy, x2 = r.cx + u * ux + (v + 2.2) * vx, y2 = r.cy + u * uy + (v + 2.2) * vy;
+    if (inPoly(x1, y1, P) && inPoly(x2, y2, P)) zet(u, v, along + Math.PI / 2);
+  }
+  return out.slice(0, 400);
+}
+export function bouwBgt(bgtDir, bestaand) {
+  const wegdeel = path.join(bgtDir, 'wegdeel');
+  const rooster = new Map(), sleutel = (x, y) => Math.round(x / 3) + '|' + Math.round(y / 3);
+  const voeg = (x, y) => { const k = sleutel(x, y); (rooster.get(k) || rooster.set(k, []).get(k)).push(x, y); };
+  for (const cellen of bestaand) for (const [k, v] of Object.entries(cellen)) { const [cx, cy] = k.split(',').map(Number); for (let i = 0; i < v.length; i += 5) voeg(cx * CEL + v[i] / 10, cy * CEL + v[i + 1] / 10); }
+  const dichtbij = (x, y) => { const gx = Math.round(x / 3), gy = Math.round(y / 3); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = rooster.get((gx + i) + '|' + (gy + j)); if (a) for (let q = 0; q < a.length; q += 2) if ((a[q] - x) ** 2 + (a[q + 1] - y) ** 2 < 4.84) return true; } return false; };
+  const cellen = {}, tel = { vlakken: 0, plekken: 0, dubbel: 0, vlakken_gedekt: 0, tegels: 0, kleiner_dan_10: 0 };
+  const kind = GROEPEN.indexOf('overig') + 16 * SOORTEN.indexOf('haaks') + 64;
+  const kindLangs = GROEPEN.indexOf('overig') + 16 * SOORTEN.indexOf('langs') + 64;
+  for (const f of fs.readdirSync(wegdeel).sort()) {
+    tel.tegels++;
+    const t = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(wegdeel, f))).toString('utf8'));
+    for (const q of t.features) {
+      if (q.f !== 'parkeervlak') continue;
+      const P = q.p[0];
+      if (!P || P.length < 4 || shoelace(P) < 10) { tel.kleiner_dan_10++; continue; }
+      tel.vlakken++;
+      const kand = terreinPlekken(P);
+      if (!kand.length) continue;
+      const vrij = kand.filter((c) => !dichtbij(c.x, c.y));
+      if (vrij.length < kand.length * 0.6) { tel.vlakken_gedekt++; tel.dubbel += kand.length - vrij.length; continue; } // al gedekt door de gemeente of OSM
+      const strook = minRect(P).W < 4.5 || minRect(P).L < 4.5;
+      for (const c of vrij) { zetPlek(cellen, c.x, c.y, c.ang, strook ? kindLangs : kind, -1); voeg(c.x, c.y); tel.plekken++; }
+      tel.dubbel += kand.length - vrij.length;
+    }
+  }
+  return { cellen, tel };
+}
+
 function bewaar(pad, data) {
   fs.mkdirSync(path.dirname(pad), { recursive: true });
   fs.writeFileSync(pad, zlib.gzipSync(Buffer.from(JSON.stringify(data)), { level: 9 }));
@@ -263,4 +326,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     };
     console.log('osm:', bewaar(path.join(uitDir, 'parkeren_osm.json.gz'), osm), JSON.stringify(o.tel));
   } else console.log('geen OSM-ruwbestand op', osmRaw);
+  const bgtDir = opt('bgt', '');
+  if (bgtDir && fs.existsSync(bgtDir)) {
+    const osmCellen = fs.existsSync(path.join(uitDir, 'parkeren_osm.json.gz')) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(uitDir, 'parkeren_osm.json.gz'))).toString('utf8')).cellen : {};
+    const o2 = bouwBgt(bgtDir, [g.cellen, osmCellen]);
+    const bgt = { bron: 'Basisregistratie Grootschalige Topografie (BGT, PDOK, CC0): wegdeel met functie parkeervlak', opgehaald: datum, kader: 'spelkader, cellen van 256 m, decimeters', plek: 'zelfde vorm als parkeren_groningen.json.gz; zone is altijd -1; rijen en gangpaden gelegd door build_parkeren.mjs (aanname)', cel: CEL, aantallen: o2.tel, cellen: o2.cellen };
+    console.log('bgt:', bewaar(path.join(uitDir, 'parkeren_bgt.json.gz'), bgt), JSON.stringify(o2.tel));
+  }
 }

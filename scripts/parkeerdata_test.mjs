@@ -30,6 +30,7 @@ ok(zoneKlasse('Binnenstad', 500) === 'centrum' && zoneKlasse('Winkelcentrum Padd
 // ---- de bestanden ----
 const gem = lees('../game/data/parkeren_groningen.json.gz');
 const osm = lees('../game/data/parkeren_osm.json.gz');
+const bgt = lees('../game/data/parkeren_bgt.json.gz');
 ok(/CC BY 4\.0/.test(gem.bron) && /maps\.groningen\.nl/.test(gem.bron) && /^\d{4}-\d\d-\d\d$/.test(gem.opgehaald), 'bronregel en licentie van de gemeentedata');
 ok(/ODbL/.test(osm.bron) && /OpenStreetMap/.test(osm.bron), 'bronregel en licentie van de OSM-data');
 ok(JSON.stringify(gem.groepen) === JSON.stringify(BGROEPEN) && JSON.stringify(GROEPEN) === JSON.stringify(BGROEPEN) && JSON.stringify(VORMEN) === JSON.stringify(SOORTEN), 'groepen en vormen zijn overal gelijk');
@@ -56,8 +57,11 @@ ok(perVorm.langs > 15000 && perVorm.haaks > 5000 && perVorm.visgraat > 500, 'lan
 let osmN = 0; for (const a of Object.values(osm.cellen)) osmN += a.length / 5;
 ok(osmN > 5000 && osm.terreinen.length > 3000 && osm.fietsstallingen.length > 800 && osm.verboden.length > 50 && osm.laadpunten.length > 100, 'OSM: plekken, terreinen, fietsstallingen, verboden en laadpunten', `${osmN} ${osm.terreinen.length} ${osm.fietsstallingen.length} ${osm.verboden.length} ${osm.laadpunten.length}`);
 
+let bgtN = 0; for (const a of Object.values(bgt.cellen)) bgtN += a.length / 5;
+ok(/BGT/.test(bgt.bron) && /CC0/.test(bgt.bron) && bgtN > 100000 && bgtN === bgt.aantallen.plekken, 'BGT: bronregel, licentie en plekken uit de parkeervlakken', bgtN);
+ok(Object.entries(bgt.cellen).every(([k, a]) => a.length % 5 === 0 && k.split(',').length === 2), 'BGT: celvorm gelijk aan de andere bronnen');
 // ---- geen persoonsgegevens ----
-const tekst = JSON.stringify(gem) + JSON.stringify(osm);
+const tekst = JSON.stringify(gem) + JSON.stringify(osm) + JSON.stringify(bgt);
 ok(!/@/.test(tekst) && !/\b\d{2}-[A-Z]{3}-\d\b|\b[A-Z]{2}-\d{3}-[A-Z]\b|\b\d-[A-Z]{3}-\d{2}\b/.test(tekst) && !/\b0[1-9]\d{8}\b|https?:/.test(tekst), 'geen e-mail, kenteken, telefoonnummer of webadres in de data');
 const raw = lees('../data/parkeren_osm_raw.json.gz');
 const TOEGESTAAN = new Set(['amenity', 'parking', 'capacity', 'capacity:disabled', 'capacity:charging', 'capacity:women', 'fee', 'fee:conditional', 'maxstay', 'maxstay:conditional', 'access', 'park_ride', 'supervised', 'covered', 'surface', 'orientation', 'level', 'layer', 'bicycle_parking', 'wheelchair', 'parking_space', 'opening_hours', 'charge', 'private', 'highway']);
@@ -68,8 +72,8 @@ ok(vreemd.size === 0, 'het OSM-ruwbestand bewaart geen namen, exploitanten of me
 ok(!/"(name|operator|brand|website|email|phone)/.test(JSON.stringify(raw)), 'geen name, operator, brand, website, email of phone in het ruwbestand');
 
 // ---- de opzoekfuncties ----
-initParkeerdata(gem, osm);
-ok(PARK.ready && PARK.aantal === tot + osmN, 'initParkeerdata telt alle plekken', PARK.aantal);
+initParkeerdata(gem, osm, bgt);
+ok(PARK.ready && PARK.aantal === tot + osmN + bgtN, 'initParkeerdata telt alle plekken', PARK.aantal);
 // elke plek komt een keer langs in een doos over het hele gebied
 let geteld = 0; forEachPlek(-1e5, -1e5, 1e5, 1e5, () => { geteld++; });
 ok(geteld === PARK.aantal, 'forEachPlek geeft elke plek een keer', geteld);

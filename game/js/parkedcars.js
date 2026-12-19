@@ -222,7 +222,7 @@ function* echtePlekken(world, x0, y0, slots) {
     let m = MODELS[Math.floor(h32(c.pid, 0, 31) * MODELS.length)];
     if (m.len > bl - 0.2 || m.wid > bw + 0.1) m = MODELS[0];
     const groep = GROEPEN[decodeGroep(c.kind)];
-    const klasse = klasseVan({ groep, zone: c.zi >= 0 ? PARK.zones[c.zi] : null, terrein: c.bron === 1 ? terreinOp(c.x, c.y) : null, stedelijk: c.bron === 0 || urbanWeight(c.x, c.y) >= 0.5 });
+    const klasse = klasseVan({ groep, zone: c.zi >= 0 ? PARK.zones[c.zi] : null, terrein: c.bron >= 1 ? terreinOp(c.x, c.y) : null, stedelijk: c.bron === 0 || urbanWeight(c.x, c.y) >= 0.5 });
     const basis = c.a + (h32(c.pid, 3, 1) < 0.5 ? 0 : Math.PI);
     // onvolmaakt parkeren (parkeerbezetting.js onvolmaakt): vaste hoekfout, zijwaartse afwijking en ruimte per plek, naar de slordigheid van de buurt
     let x = c.x, y = c.y, angle = basis, imp = null;

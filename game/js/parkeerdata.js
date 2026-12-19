@@ -11,7 +11,7 @@ export const PLEK_MAAT = [[6.0, 2.0], [5.0, 2.5], [5.0, 2.5], [5.0, 2.5]];
 const CEL = 256;
 const EMPTY = [];
 
-export const PARK = { ready: false, gem: null, osm: null, zones: EMPTY, automaten: EMPTY, terreinen: EMPTY, fiets: EMPTY, laad: EMPTY, aantal: 0 };
+export const PARK = { ready: false, gem: null, osm: null, bgt: null, zones: EMPTY, automaten: EMPTY, terreinen: EMPTY, fiets: EMPTY, laad: EMPTY, aantal: 0 };
 let terreinGrid = new Map();
 let verbodGrid = new Map();
 let automaatGrid = new Map();
@@ -35,9 +35,9 @@ function inPoly(x, y, P) {
 }
 
 // Zet de twee gelezen JSON-objecten klaar (gem en/of osm mogen ontbreken: dan werkt het spel zonder die laag).
-export function initParkeerdata(gem, osm) {
+export function initParkeerdata(gem, osm, bgt = null) {
   PARK.ready = false;
-  PARK.gem = gem || null; PARK.osm = osm || null;
+  PARK.gem = gem || null; PARK.osm = osm || null; PARK.bgt = bgt || null;
   PARK.zones = gem && gem.zones ? gem.zones : EMPTY;
   PARK.automaten = gem && gem.automaten ? gem.automaten.map(([x, y, z, c]) => ({ x: x / 10, y: y / 10, zone: z, cent: c })) : EMPTY;
   PARK.fiets = osm && osm.fietsstallingen ? osm.fietsstallingen.map(([x, y, c]) => ({ x: x / 10, y: y / 10, cap: c })) : EMPTY;
@@ -68,9 +68,9 @@ export function initParkeerdata(gem, osm) {
     }
   }
   let n = 0;
-  for (const src of [gem, osm]) if (src && src.cellen) for (const v of Object.values(src.cellen)) n += v.length / 5;
+  for (const src of [gem, osm, bgt]) if (src && src.cellen) for (const v of Object.values(src.cellen)) n += v.length / 5;
   PARK.aantal = n;
-  PARK.ready = !!(gem || osm);
+  PARK.ready = !!(gem || osm || bgt);
   return PARK;
 }
 
@@ -83,17 +83,17 @@ export async function laadParkeerdata(base) {
       return JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text());
     } catch (e) { console.warn('parkeerdata niet geladen', naam, e); return null; }
   };
-  const [gem, osm] = await Promise.all([lees('parkeren_groningen.json.gz'), lees('parkeren_osm.json.gz')]);
-  return initParkeerdata(gem, osm);
+  const [gem, osm, bgt] = await Promise.all([lees('parkeren_groningen.json.gz'), lees('parkeren_osm.json.gz'), lees('parkeren_bgt.json.gz')]);
+  return initParkeerdata(gem, osm, bgt);
 }
 
-// Alle plekken met het midden in de doos: cb(x, y, hoekRad, soort, zoneIndex, bron, volgnummer). bron 0 = gemeente, 1 = OSM.
+// Alle plekken met het midden in de doos: cb(x, y, hoekRad, soort, zoneIndex, bron, volgnummer). bron 0 = gemeente, 1 = OSM, 2 = BGT.
 // Geen toewijzing in de lus; de aanroeper filtert verder.
 export function forEachPlek(x0, y0, x1, y1, cb) {
   if (!PARK.ready) return;
   const cx0 = Math.floor(x0 / CEL), cx1 = Math.floor((x1 - 1e-6) / CEL), cy0 = Math.floor(y0 / CEL), cy1 = Math.floor((y1 - 1e-6) / CEL);
-  for (let bron = 0; bron < 2; bron++) {
-    const src = bron ? PARK.osm : PARK.gem;
+  for (let bron = 0; bron < 3; bron++) {
+    const src = bron === 0 ? PARK.gem : bron === 1 ? PARK.osm : PARK.bgt;
     if (!src || !src.cellen) continue;
     for (let cx = cx0; cx <= cx1; cx++) {
       for (let cy = cy0; cy <= cy1; cy++) {
