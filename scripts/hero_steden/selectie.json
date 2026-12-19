@@ -649,15 +649,6 @@
   "kind": "factory"
  },
  {
-  "id": 53618422,
-  "slug": "kantoorharen1",
-  "naam": "Kantoorgebouw Haren 1",
-  "plaats": "Haren",
-  "cat": "kantoor",
-  "arch": "kantoor",
-  "kind": "townhall"
- },
- {
   "id": 286779154,
   "slug": "industriemusselkanaal1",
   "naam": "Bedrijfshal Musselkanaal 1",
@@ -1968,6 +1959,59 @@
   "naam": "Kantoorgebouw Leek 1",
   "plaats": "Leek",
   "cat": "kantoor",
+  "arch": "kantoor",
+  "kind": "townhall"
+ },
+ {
+  "id": 279343448,
+  "slug": "appingedamkeukens1",
+  "naam": "Huis met hangende keuken Appingedam 1",
+  "plaats": "Appingedam",
+  "cat": "cultuur",
+  "arch": "keuken",
+  "kind": "historic"
+ },
+ {
+  "id": 279348953,
+  "slug": "appingedamkeukens2",
+  "naam": "Huis met hangende keuken Appingedam 2",
+  "plaats": "Appingedam",
+  "cat": "cultuur",
+  "arch": "keuken",
+  "kind": "historic"
+ },
+ {
+  "id": 279351105,
+  "slug": "appingedamkeukens3",
+  "naam": "Huis met hangende keuken Appingedam 3",
+  "plaats": "Appingedam",
+  "cat": "cultuur",
+  "arch": "keuken",
+  "kind": "historic"
+ },
+ {
+  "id": 279350509,
+  "slug": "appingedamkeukens4",
+  "naam": "Huis met hangende keuken Appingedam 4",
+  "plaats": "Appingedam",
+  "cat": "cultuur",
+  "arch": "keuken",
+  "kind": "historic"
+ },
+ {
+  "id": 279342706,
+  "slug": "appingedamkeukens5",
+  "naam": "Huis met hangende keuken Appingedam 5",
+  "plaats": "Appingedam",
+  "cat": "cultuur",
+  "arch": "keuken",
+  "kind": "historic"
+ },
+ {
+  "id": 272879489,
+  "slug": "gemeentehuiszoutkamp",
+  "naam": "Gemeentehuis Zoutkamp",
+  "cat": "raadhuis",
   "arch": "kantoor",
   "kind": "townhall"
  }

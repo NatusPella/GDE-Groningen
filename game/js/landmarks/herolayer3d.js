@@ -136,6 +136,7 @@ export class HeroLOD extends THREE.LOD {
     if (d < LOD1_DIST * 1.5) this._queue(1);
     if (r0 > 0 && d < r0 * 1.5 && allowed.has(this.hid)) this._queue(0);
     if (this.geo[0] && (r0 === 0 || d > r0 * 2.2)) this._drop0();
+    if (this.geo[1] && d > LOD1_DIST * 3) this._drop(1); // the mass level goes too when the camera is far (an LRU of its own: 224 more heroes outside the city must not all stay resident)
     // fall back to the nearest coarser level that exists
     let show = lv;
     while (show < LEVELS - 1 && !this.geo[show]) show++;

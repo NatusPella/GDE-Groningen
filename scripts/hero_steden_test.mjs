@@ -115,7 +115,7 @@ for (const e of REG.STEDEN_ENTRIES) {
     ok(R2.heroEntryFor({ pts: d.ring.concat([d.ring[0]]) })?.id === e.id, `${d.slug}: een gesloten omtrek (laatste punt = eerste) wordt ook herkend`);
   }
   const { stedenLandmarks } = await import('../game/js/landmarks/herosteden_markers.js');
-  ok(stedenLandmarks().length >= 10 && stedenLandmarks().every((l) => Number.isFinite(l.x) && Number.isFinite(l.y) && l.name), 'kaartpunten: de opvallende gebouwen als bezienswaardigheid', String(stedenLandmarks().length));
+  ok(stedenLandmarks().length === 40 && new Set(stedenLandmarks().map((l) => l.name)).size === 40 && stedenLandmarks().every((l) => Number.isFinite(l.x) && Number.isFinite(l.y) && l.name), 'kaartpunten: de opvallende gebouwen als bezienswaardigheid', String(stedenLandmarks().length));
 }
 { // de haak in de gebouwenbouw: een naamloos pand op de plek wordt een HeroLOD (zoals de stadshero's), en de laag bouwt het met een nepcamera
   const THREE = await import('three');
@@ -146,6 +146,22 @@ for (const e of REG.STEDEN_ENTRIES) {
   const on = kits.filter((k) => !['church', 'chapel', 'mill', 'castle'].includes(k.k) && stedenCoversKit(k));
   ok(on.length >= 3, 'kits op een hero-steden gebouw worden weggelaten', String(on.length));
   ok(!stedenCoversKit({ x: 0, y: 0 }) && !stedenCoversKit({ x: REG.STEDEN_ENTRIES[0].steden.x + 80, y: REG.STEDEN_ENTRIES[0].steden.y }), 'een kit 80 m verderop blijft staan');
+}
+{ // geheugen (ADR 0077: alle heroes samen binnen 40 MB): het aandeel van deze laag in het ergste geval. Resident zijn hooguit vier keer niveau 0 (de dichtstbijzijnde,
+  // binnen hun heroafstand), niveau 1 binnen 3 x 400 m (daarna laat de laag het los: herolayer3d.js) en het verre niveau van allemaal. De 17 stadshero's staan
+  // > 4,8 km van deze laag: het ergste geval is het grootste van de twee, niet de som.
+  const BPT = 78, R0 = 250, R1 = 1200;
+  const t = rows.map((r) => ({ ...r, e: REG.STEDEN_ENTRIES.find((e) => e.steden.slug === r.slug) }));
+  let worst = 0, at = '';
+  for (const c of t) {
+    const near = (R) => t.filter((o) => Math.hypot(o.e.steden.x - c.e.steden.x, o.e.steden.y - c.e.steden.y) < R);
+    const l0 = near(R0).map((o) => o.t0).sort((a, b) => b - a).slice(0, 4).reduce((s, v) => s + v, 0);
+    const l1 = near(R1).reduce((s, o) => s + o.t1, 0);
+    const mb = ((l0 + l1 + t.reduce((s, o) => s + o.far, 0)) * BPT) / 1048576;
+    if (mb > worst) { worst = mb; at = c.slug; }
+  }
+  ok(worst <= 25, `geheugen: het aandeel van deze laag in het ergste geval <= 25 MB (ADR 0077: alle heroes samen 40 MB)`, `${worst.toFixed(1)} MB bij ${at}`);
+  console.log(`geheugen, ergste geval (vier keer niveau 0 + niveau 1 binnen 1,2 km + alle verre niveaus): ${worst.toFixed(1)} MB bij ${at}`);
 }
 const jsonOut = (process.argv.find((a) => a.startsWith('--json=')) || '').slice(7);
 if (jsonOut) (await import('node:fs')).writeFileSync(jsonOut, JSON.stringify(rows));

@@ -28,7 +28,8 @@ const segD = (x, y, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx
 const out = []; let none = 0, multi = 0, ok1 = 0;
 for (const d of STEDEN) {
   const cand = map.buildingsNear(d.x, d.y, Math.max(d.len, d.wid) / 2 + 25).filter((b) => b.pts && b.pts.length >= 3).map((b) => { const q = bounds(b.pts); return { b, dist: Math.hypot(q.cx - d.cx, q.cy - d.cy), ar: q.area / d.area }; });
-  const m = cand.filter((c) => c.dist < 9 && Math.abs(c.ar - 1) < 0.3);
+  let m = cand.filter((c) => c.dist < 9 && Math.abs(c.ar - 1) < 0.3);
+  if (m.length > 1) { const x = m.filter((c) => String(c.b.osm) === String(d.osm)); if (x.length === 1) m = x; } // buurpanden van gelijke grootte: de OSM-id beslist
   const near = cand.filter((c) => c.dist < 25).sort((a, b) => a.dist - b.dist).slice(0, 4).map((c) => `${c.dist.toFixed(1)}m x${c.ar.toFixed(2)}`);
   if (!m.length) none++; else if (m.length > 1) multi++; else ok1++;
   {

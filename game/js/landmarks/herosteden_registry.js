@@ -3,6 +3,7 @@ import { isPitched } from './herosteden_roof.js';
 import { lookOf } from './herosteden_look.js';
 import { buildFlat, farFlat } from './herosteden_flats.js';
 import { buildTheater, buildOffice, buildHospital, buildSchool, farPubliek } from './herosteden_publiek.js';
+import { buildKeuken, farKeuken } from './herosteden_historisch.js';
 import { buildShop, buildFactory, buildHotel, buildSport, farHallen } from './herosteden_hallen.js';
 
 // Hero-steden: registry (docs/LANDMARKS-HERO-STEDEN.md). One entry per building: id 'steden-<slug>', its real height, the builder of its group
@@ -19,6 +20,7 @@ const GROUPS = {
   school: { build: buildSchool, far: farPubliek, reach: 1.3 },
   winkelcentrum: { build: buildShop, far: farHallen, reach: 1.3 },
   fabriek: { build: buildFactory, far: farHallen, reach: 1.4 },
+  keuken: { build: buildKeuken, far: farKeuken, reach: 1.0 },
   hotel: { build: buildHotel, far: farHallen, reach: 1.1 },
   sporthal: { build: buildSport, far: farHallen, reach: 1.3 },
 };

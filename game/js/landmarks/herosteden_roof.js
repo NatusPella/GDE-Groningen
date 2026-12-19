@@ -74,8 +74,8 @@ export function planRoof(d, roof) {
   plan.wings.forEach((w, i) => {
     if (i > 0 && got >= want) return; // the rest of the roof is flat (the measured flat share)
     const span = w.c1 - w.c0, k = Math.max(1, Math.round((span * tan) / (2 * Hfull))), bay = span / k; // bays across: the measured slope at the measured height
-    // the main wing and every bay of a row get the measured height (cap 45 degrees); a side wing the same pitch, never higher (roofwings.js)
-    const H = i === 0 || k > 1 ? Math.min(Hfull, bay / 2) : Math.min(Hfull, (span / 2) * tan);
+    // the main wing and every bay of a row get the measured height (cap 60 degrees); a side wing the same pitch, never higher (roofwings.js)
+    const H = i === 0 || k > 1 ? Math.min(Hfull, (bay / 2) * 1.73) : Math.min(Hfull, (span / 2) * tan); // cap 60 degrees
     for (let q = 0; q < k; q++) {
       const ends = k > 1 ? [true, true] : w.ends, abut = k > 1 ? [false, false] : w.abut;
       out.push({ a0: +w.a0.toFixed(2), a1: +w.a1.toFixed(2), c0: +(w.c0 + bay * q).toFixed(2), c1: +(w.c0 + bay * (q + 1)).toFixed(2), alongU: w.alongU, hip: [hip && ends[0] && !abut[0], hip && ends[1] && !abut[1]], H: +H.toFixed(2), shed: roof.shape === 'shed' });
