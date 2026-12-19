@@ -137,6 +137,12 @@ for (const [vorm, color] of [['vuilnis', '#3f8a5a'], ['brandweer', '#b8201f']]) 
 ok(vehicleDisplayName({ id: 1, model: { name: 'truck', vorm: 'vuilnis' } }).make === 'Afvalhap' && vehicleDisplayName({ id: 1, model: { name: 'truck', vorm: 'brandweer' } }).model === 'Tankautospuit', 'de weergavenamen van de vrachtwagenvormen');
 
 // --- 4. samen spelen: de modelcode gaat mee in het uiterlijkrecord van de snapshot ---
+for (const vorm of ['vuilnis', 'brandweer']) {
+  const rec = voertuigUiterlijk({ id: 5, model: { name: 'truck', vorm, len: 8.6, wid: 2.5, color: '#3f8a5a' }, health: 100 }, 5);
+  const snap = decodeSnapshot(encodeSnapshot(1, 1, 0, { players: [], shared: {}, mission: {}, entities: [], looks: [rec] }));
+  ok(uiterlijkSpec(snap.looks[0]).model.vorm === vorm, `${vorm}: de gast tekent dezelfde vrachtwagenvorm`);
+}
+ok(uiterlijkSpec(voertuigUiterlijk({ id: 6, model: { name: 'truck', len: 8.5, wid: 2.5, color: '#e8e6e0' }, health: 100 }, 6)).model.vorm === undefined, 'een gewone bakwagen blijft een bakwagen');
 for (const m of C.MODELLEN) {
   const model = C.catalogusModel(m.id, { oud: true, color: '#3f6fa0', bouwjaar: 2009 });
   const v = { id: 41, model, health: 100, isTaxi: m.klasse === 'taxi', isPolice: m.klasse === 'politie' };
@@ -163,5 +169,12 @@ for (const m of C.MODELLEN) {
 for (const m of C.MODELLEN) ok(/^#[0-9a-f]{6}$/.test(C.catalogusModel(m.id, { color: '#4a6a9a' }).color), `${m.id}: een geldige lakkleur`);
 ok([...palet].every((c) => /^#[0-9a-f]{6}$/i.test(c)), 'het kleurpalet heeft geldige tinten');
 
+// hostwissel: een voertuig met spelers erin blijft hetzelfde model bij de nieuwe host
+{
+  const { uiterlijkVan, modelVan } = await import('../game/js/coophostwisselwereld.js');
+  const m = C.catalogusModel('weekendje', { oud: true, color: '#2f3a52', bouwjaar: 2010 });
+  const terug = modelVan({ soort: 'wagon', uiterlijk: uiterlijkVan(m) });
+  ok(terug && terug.mk === 'weekendje' && terug.mkOud === true && terug.qcar === C.romSleutel('weekendje', true) && terug.len === m.len && terug.color === '#2f3a52' && terug.bouwjaar === 2010, 'hostwissel: het catalogusmodel komt terug zoals het was', JSON.stringify(terug));
+}
 console.log(`${n - fails}/${n} vehicle_catalog`);
 process.exit(fails ? 1 : 0);

@@ -13,7 +13,7 @@
 import { airFlags, FL_AIR_SMOKE, FL_AIR_FIRE } from './aircraftdamage.js';
 import { BOAT_KINDS } from './boattypes.js';
 import { VEH_KINDS, MAX_LOOKS, FL_SIREN, FL_HORN, FL_FLAT } from './net/codec.js';
-import { KATALOOG_VERSIE, modelCode, modelUitCode, romSleutel } from './vehicle_catalog.js'; // de modelcode van het catalogusmodel in het uiterlijkrecord (#1460)
+import { KATALOOG_VERSIE, TRUCK_VORMEN, modelCode, modelUitCode, romSleutel } from './vehicle_catalog.js'; // de modelcode van het catalogusmodel in het uiterlijkrecord (#1460)
 import { lookKind, lookCode, parseLook } from './vehiclelook.js'; // de uiterlijk-tuning in het uiterlijkrecord (epic Autotuning #1155)
 
 export const VOERTUIG_SOORTEN = ['auto', 'bakkie', 'bus', 'politie', 'motor', 'scooter', 'fiets', 'boot', 'heli', 'trein', 'vracht', 'overig'];
@@ -193,6 +193,7 @@ export function voertuigUiterlijk(v, id) {
     const k = BOOT_SOORTEN.findIndex((key) => { const b = BOAT_KINDS[key]; return b.kind === m.kind && (b.soort || '') === (m.soort || '') && !!b.zeil === !!m.zeil; });
     extra = Math.max(0, k);
   } else if (m.motorbike) extra = Math.max(1, MOTOR_VARIANTEN.indexOf(m.motorbike));
+  else if (m.name === 'truck' && m.vorm) extra = TRUCK_VORMEN.indexOf(m.vorm) + 1; // 0: de gewone bakwagen
   const terug = v.isHeli ? 0xc23b2e : v.isBoat ? 0xe8e6e0 : 0x9aa3ad;
   const kleur2 = v.isBoat ? m.cabin : v.isBus ? m.stripe : (v.isBike || v.isScooter) ? m.rider : null;
   const dents = !v.isBoat && Array.isArray(v.dentLog) ? v.dentLog.slice(-8).map((d) => [+d[0] || 0, +d[1] || 0, +d[2] || 0]) : [];
@@ -256,6 +257,7 @@ export function uiterlijkSpec(look) {
   if (f & UV.electric) model.electric = true;
   if (f & UV.tokkie) model.tokkie = true;
   if (f & UV.tank) model.tank = true;
+  if (naam === 'truck' && look.extra > 0 && TRUCK_VORMEN[look.extra - 1]) model.vorm = TRUCK_VORMEN[look.extra - 1];
   if (pv.isBus) { model.stripe = hexTekst(look.color2); if (naam === 'bus') model.trailer = 6.8; }
   if (pv.isBike || pv.isScooter) { model.rider = hexTekst(look.color2); if (look.extra > 0 && look.extra < MOTOR_VARIANTEN.length) model.motorbike = MOTOR_VARIANTEN[look.extra]; }
   const cat = look.mk ? modelUitCode(look.mk, look.mkv) : null; // een onbekende versie of code: gewoon het gokmodel van de soort

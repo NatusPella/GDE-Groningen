@@ -5,7 +5,6 @@
 // model.vorm: 'vuilnis' | 'brandweer'. Dezelfde gereedschapskist h als vehicle_truck.js (models3d_vehicles.js truckKit).
 import { fillet, cyl, ridge } from './vehicle_kit.js';
 
-export const TRUCK_VORMEN = ['vuilnis', 'brandweer'];
 
 export function vormBak(B, D, c, vorm) {
   const { hw, hl, wr, boxX0, boxX1 } = D, { h, K, G, W } = c;
