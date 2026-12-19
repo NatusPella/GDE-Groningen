@@ -5,6 +5,8 @@ const here = (f) => new URL(f, import.meta.url).href;
 
 export async function resolve(specifier, context, next) {
   if (THREE_URLS.has(specifier)) return { url: here('./threemock.mjs'), shortCircuit: true };
+  if (specifier === 'three') return { url: here('./threemock.mjs'), shortCircuit: true };
+  if (specifier.startsWith('three/addons/')) return { url: here('./threeaddons_mock.mjs'), shortCircuit: true };
   if (specifier === GLTF_URL) return { url: here('./threemock.mjs'), shortCircuit: true };
   const r = await next(specifier, context);
   if (/\/game\/js\/scene3d\.js$/.test(r.url)) return { url: here('./scene3d_mock.mjs'), shortCircuit: true };
