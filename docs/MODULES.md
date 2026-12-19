@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2326 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2327 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -869,6 +869,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interior_counter_goal.js | 59 | Waypoint naar de balie (wens eigenaar 29-11: "Misschien moet het waypoint van al die dingen bij de balie zijn (binnen) ipv aan de gevel?"). |
 | interior_door_cue.js | 44 | De deur laat zien dat je naar binnen kunt (wens eigenaar 29-11: "de deur mag wel iets meer laten zien dat je naar binnen kunt"). |
 | interior_door_cue3d.js | 122 | De tekening van de deur-cue (interior_door_cue.js): een zacht pulserend deurkader, een mat voor de deur, een bordje OPEN of GESLOTEN en bij een glazen pui ee... |
+| interioraccess.js | 60 | Wie mag er altijd in, wat de klok ook zegt (#1150, openingstijden van interioropening.js). |
 | interioractivity.js | 229 | What the people in an interior DO (epic Interieurs, #1150, round 3): a small, cheap state machine per person with 3 to 6 activities per role, as data. |
 | interiorbuild3d.js | 597 | Draws one interior (epic Interieurs, #1150): the shell of the hall (floor, ceiling, walls with the doorway and the windows of the facade, lamps) and every it... |
 | interiorbuy.js | 45 | What you can buy at the counter of an interior that has no menu of its own (epic Interieurs, #1150): one small product per shop or café type, with price and ... |
@@ -899,7 +900,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | interiorroomfill.js | 115 | De kamers van interiorrooms.js in een plan zetten: de tussenmuren met hun deuropeningen, en per kamer de meubels die bij de functie en het tijdperk van het p... |
 | interiorrooms.js | 206 | De kamerindeling van een interieur (opdracht eigenaar 19-12, "interieurs overal waar die passen"; epic #1150, #1162). |
 | interiorrules.js | 165 | From a building to its interior plan (epic Interieurs, #1150): is it enterable, what kind, how big is the hall behind the front door, and what is in it. |
-| interiors.js | 908 | Enterable interiors in the world itself (epic Interieurs, #1150, docs/INTERIEURS-21-11.md, ADR 0044). |
+| interiors.js | 920 | Enterable interiors in the world itself (epic Interieurs, #1150, docs/INTERIEURS-21-11.md, ADR 0044). |
 | interiorseats.js | 69 | De zitplekken in de interieurs (#1400): dezelfde ankers als waar de mensen van het pand op zitten (interioractivity.js anchorsOf: stoel, kruk, bank, kerkbank... |
 | interiorsight.js | 30 | Looking into an interior from outside (epic Interieurs, #1150, round 4). |
 | interiorspots.js | 56 | Which place lies in which building (epic Interieurs, #1150): the facilities of the world (FAC.all rows: cafés, the police, pharmacies, garages, fuel stations... |
@@ -1279,7 +1280,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | padmapnav.js | 42 | Controller op de kaart (#985): op het kaartdoek panen de pijlen, dus de knoppen op de kaart zelf (zoeken, lagen, zoom, Naar jezelf, de kaartkaart met Zet rou... |
 | padscreens.js | 125 | De schermen en situaties van het spel als graaf: welke toets gaat van het ene naar het andere, in welke controllersituatie (PAD_MAPS in controls.js). |
 | padtest.js | 134 | "Controller testen" (Instellingen › Camera & controller, #151): laat live zien welk pad herkend is, welke knoppen en assen een beweging geven en hoe de game ... |
-| pandopdracht.js | 65 | Een opdracht die in een pand speelt (#1163): een missiestap van de soort 'pand' ('binnen'). |
+| pandopdracht.js | 67 | Een opdracht die in een pand speelt (#1163): een missiestap van de soort 'pand' ('binnen'). |
 | pandwacht.js | 32 | P28 (robuustheidsaudit B2): de waakhond voor "de speler staat te voet in een voetafdruk zonder interieur". |
 | paneuv.js | 23 | Ruitattribuut van de nepinterieurs (THREE-vrij, zodat de tests en de CPU-referentie het echte coderen gebruiken). |
 | pannenkoek.js | 246 | Pannenkoekenschip De Gouden Pan (the moored boat of the city props, #23): you are the cook for two minutes. |
@@ -1312,7 +1313,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | pathgraphbuild.js | 186 | De opbouw van de routegraaf (routing.js buildGraph) als hervatbare stappen (#1008). |
 | pathlane.js | 106 | De baan van de 3D-routelijn voor een auto: rechts houden. |
 | pathribbonwatch.js | 67 | Waakhond voor de route-ribbon (de gele chevronstrook op de weg, scene3d/routeribbon3d.js). |
-| pausemenu.js | 3405 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
+| pausemenu.js | 3406 | The pause menu: one overlay over the game (the city keeps rendering behind it). |
 | pausesearch.js | 64 | Zoeken in het pauzemenu (21-11, docs/ESCAPEMENU-UX-21-11.md): typ een woord en spring naar een scherm, een onderdeel, een instelling of een actie, zoals een ... |
 | pausestate.js | 43 | Leaf: is the pause menu open. |
 | pedalfeel.js | 81 | Analog pedals and stick steering for the driver (driving feel, 22-11). |
@@ -1619,7 +1620,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | sessiekeuze.js | 73 | Samen spelen (#528, ADR 0022): de keuze die het bootpad maakt voordat de wereld begint — meedoen met een bestaande sessie, zelf hosten, of besloten blijven. |
 | sessionboot.js | 357 | Samen spelen (#528, ADR 0022): the boot path that closes the gap between the world starting and a session existing. |
 | setlights.js | 77 | Lights of a built set (Tessa's kitchen, the loket, the office, a room) borrow a lamp of the night rig instead of being extra lights in the scene. |
-| settings.js | 562 | Player settings, persisted per browser. |
+| settings.js | 565 | Player settings, persisted per browser. |
 | settingsrules.js | 158 | Settings rules, the pure part (verfijnronde 22-11, toegankelijkheid en instellingen): which setting belongs to which tab of Instellingen (for "Dit tabblad he... |
 | sfx/aircraft.js | 205 | Helikopter en vliegtuig met echte opnames (CC0, game/audio/sfx; zie docs/AUDIO-VOERTUIGEN.md): naadloze lussen waarvan niveau en afspeelsnelheid de toestand ... |
 | sfx/aircraftmap.js | 106 | Hoe een helikopter, een vliegtuig en een boot hun opnames sturen (sfx/aircraft.js): zuivere getallen, geen Web Audio, zodat scripts/aircraft_sfx_test.mjs de ... |

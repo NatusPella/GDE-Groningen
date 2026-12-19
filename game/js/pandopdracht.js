@@ -11,6 +11,7 @@ import { insideInterior } from './interiors.js';
 import { hoofdspeler } from './players.js';
 import { rectOf } from './interiorlayout.js';
 import { toWorld } from './interiorframe.js';
+import { needInteriorKind } from './interioraccess.js';
 
 export const PAND_TAKEN = ['binnen', 'blijf', 'bij'];
 export const BIJ_RADIUS = 1.6; // m van het voorwerp waarbinnen je er 'bij' staat
@@ -55,6 +56,7 @@ export function voorwerpPlek(plan, type, px, py) {
 // De levende kant voor missions.js: 'done' als de stap klaar is, anders null (de hint komt als bericht, hoogstens eens per 6 s).
 export function updatePandStage(dt, world, st, S) {
   if (!S.pand) S.pand = pandNew();
+  needInteriorKind('pandstap', st.pandKind, st.pandSub); // zo'n pand is open zolang de stap loopt, ook 's nachts (interioraccess.js)
   const ins = insideInterior(), p = hoofdspeler(world);
   let near = false;
   if (ins && st.taak === 'bij') { const v = voorwerpPlek(ins.plan, st.bij, p.x, p.y); near = !!v && v.d <= (st.radius || BIJ_RADIUS); }

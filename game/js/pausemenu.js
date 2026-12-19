@@ -847,6 +847,7 @@ function settingsHtml() {
       ${toggle('luchtverkeersleiding', 'Luchtverkeersleiding', 'In een vliegtuig of heli praat de toren mee: toestemming voor opstijgen en landen, verkeer en weer in de buurt en waarschuwingen. Uit: geen meldingen en geen ondertitels van de toren. Alleen voor jezelf, niemand anders hoort jouw toren')}
       <div class="m-gh"><span>Thuis</span></div>
       ${toggle('startBinnen', 'Start binnen (thuis)', 'Laad je een spel dat bij je huis stond, of ga je naar huis, dan sta je binnen in de woning. Uit: je staat voor de deur')}
+      ${toggle('winkelsAltijdOpen', 'Winkels altijd open', 'Winkels, horeca en kantoren gaan dag en nacht open. Uit: ze volgen hun openingstijden. Een zaak waar een opdracht of bijbaan je heen stuurt, staat altijd open')}
       <div class="m-gh"><span>Haperingen</span></div>
       ${toggle('haperlog', 'Haperingen vastleggen', 'Noteert op dit apparaat elk beeld dat een kwart seconde of langer duurt, met de plek en het geheugen. Er wordt niets verstuurd. Onder Over > Problemen bewaar je de laatste metingen met Hapering melden')}
       <div class="m-gh"><span>Privacy</span></div>

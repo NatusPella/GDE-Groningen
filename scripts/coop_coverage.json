@@ -993,6 +993,7 @@
     "scripts/interieur_matrix_test.mjs",
     "scripts/interieur_r8_test.mjs",
     "scripts/interior_perf_budget_test.mjs",
+    "scripts/interioropening_missies_test.mjs",
     "scripts/coop/uiterlijk_tcp_test.mjs"
    ],
    "regel": {

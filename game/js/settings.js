@@ -82,6 +82,9 @@ const BASE_DEFAULTS = {
   // Start binnen (thuis) (spawnbinnen.js, 22-11): verschijn je bij je thuis (laden van een save bij het huis, Naar huis), dan sta je binnen in de woning
   // in plaats van voor de deur; uit = zoals voorheen voor de deur. Lokaal per speler. Een oud bestand zonder de sleutel valt op deze standaard terug.
   startBinnen: true,
+  // Openingstijden van winkels, horeca en kantoren (interioropening.js, 19-12): standaard volgen ze de klok; aan = elke zaak is altijd open.
+  // Een missie, bijbaan of winkel van het spel staat sowieso altijd open (interioraccess.js); dit is voor wie 's nachts wil rondkijken.
+  winkelsAltijdOpen: false,
   // which glyphs every hint shows: 'auto' (what you used last), 'keys' or 'pad'
   hintSource: 'auto',
   // touch buttons: 'auto' (on a touch device), 'aan' or 'uit' (touchlogic.js)

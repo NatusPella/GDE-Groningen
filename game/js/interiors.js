@@ -54,8 +54,10 @@ import { openInteriorVolume, closeInteriorVolume } from './interiorisolation.js'
 import { entryOfPlan, setCounterLookup, FIND_RADIUS_M } from './interior_counter_goal.js'; // waypoint naar de deur en binnen naar de balie
 import { doorCue, spillAt, CUE_R } from './interior_door_cue.js';
 import { buildDoorCue, buildDoorCueWarmup } from './interior_door_cue3d.js';
-import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js';
-import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 19-12) // de deur op scharnieren (#1554)
+import { makeDoorState, tickDoor, doorType, doorParams, doorSounds } from './interiordoor.js'; // de deur op scharnieren (#1554)
+import { closedLine } from './interioropening.js'; // openingstijden (eigenaar 19-12)
+import { alwaysOpenReason, markGoalBuilding, setAlwaysOpenSource, setGameShopSource } from './interioraccess.js'; // geen missie, bijbaan of winkel van het spel strandt voor een dichte deur
+import { getSettings } from './settings.js';
 import { addDrunk } from './drunk.js'; // #1460: een pilsje in de kroeg
 import { hitchlog } from './hitchlog.js';
 import { slice } from './workers/mainslices.js'; // INTERIEUR-PERFORMANCE eis 2: plannen en bouwen in plakken van het frame
@@ -178,20 +180,22 @@ export function counterEntryNear(x, y) {
   const k = Math.round(x) + ':' + Math.round(y);
   let c = goalBuildings.get(k);
   if (!c || (!c.b && S.time - c.t > 1.5) || S.time < c.t) {
-    let best = null, bd = FIND_RADIUS_M;
+    let best = null, bd = FIND_RADIUS_M, near = null, nd = FIND_RADIUS_M; // near: het pand bij het doel, ook zonder balie (een kerk, een loods): ook dat blijft open
     for (const b of w.map.buildingsNear(x, y, FIND_RADIUS_M + 2)) {
       if (!b.pts || b.dropped || !planReady(b)) continue;
       const ring = b.pts[0][0] === b.pts[b.pts.length - 1][0] && b.pts[0][1] === b.pts[b.pts.length - 1][1] ? b.pts.slice(0, -1) : b.pts;
       const d = pointInPolygon(x, y, ring) ? 0 : distToRing(x, y, ring);
       if (d >= bd) continue;
       const rec = S.plans.get(b) || planOf(b);
+      if (rec.ok && rec.plan.kind !== 'woning' && d < nd) { nd = d; near = b; }
       if (rec.ok && rec.plan.kind !== 'woning' && entryOfPlan(rec.plan)) { bd = d; best = b; }
     }
-    c = { b: best, t: S.time };
+    c = { b: best, near, t: S.time };
     if (goalBuildings.size > 48) goalBuildings.clear();
     goalBuildings.set(k, c);
   }
   const b = c.b, rec = b ? S.plans.get(b) : null;
+  if (b || c.near) markGoalBuilding(b || c.near); // het doel van een missie, bijbaan of kaartpin: open zolang de stager ernaar vraagt (interioraccess.js)
   const e = rec && rec.ok ? entryOfPlan(rec.plan) : null;
   if (!e) return null;
   const ls = S.live.get(b);
@@ -563,10 +567,16 @@ function cueName(ls) {
   if (ls.cueName === undefined) { const g = gameShopOf(ls.b); ls.cueName = (g && g.name) || ls.b.name || ls.plan.label || ''; }
   return ls.cueName;
 }
+// Open wat de klok ook zegt: een eigen pand, een pand van een scène, en wat interioraccess.js openhoudt (de instelling 'Winkels altijd open',
+// het doel van een missie of bijbaan, een pandstap, een winkel van het spel)
+function openAnyway(ls) {
+  if (S.hooks.owned(ls.b) || S.pinned.has(ls.b)) return true;
+  return !!alwaysOpenReason(ls.b, ls.plan);
+}
 function refreshDoorCue(w, ls, dd, inside, open) {
   const hour = hourOf(w);
   const rT0 = performance.now();
-  const own = S.hooks.owned(ls.b) || S.pinned.has(ls.b), rT1 = performance.now(); // a pand of a scene or mission is open whatever the hour
+  const own = openAnyway(ls), rT1 = performance.now(); // a pand of a scene or mission is open whatever the hour
   const nm = cueName(ls), rT2 = performance.now();
   if (rT2 - rT0 >= 25) hitchlog.note(`interieur: deurmarkering eigendom ${Math.round(rT1 - rT0)} ms, naam ${Math.round(rT2 - rT1)} ms`, rT2 - rT0); // #1534
   const cue = doorCue(ls.plan, { hour, owned: own, name: nm });
@@ -590,7 +600,7 @@ function updateLive(w, ls, dt, p, onFoot) {
   const { plan } = ls, fr = plan.frame;
   const dd = Math.hypot(p.x - fr.ox, p.y - fr.oy);
   const inside = onFoot && ls.walk.inside(p.x, p.y, 0.3);
-  const st = doorState(plan, hourOf(w), S.hooks.owned(ls.b) || inbraakOpen(ls.b) || S.pinned.has(ls.b)); // #1401: een woning waar ingebroken is staat open; een pand van een scène altijd
+  const st = doorState(plan, hourOf(w), openAnyway(ls) || inbraakOpen(ls.b)); // #1401: een woning waar ingebroken is staat open; een pand van een scène altijd
   const atDoor = onFoot && dd < DOOR_REACH && ls.walk.atDoor(p.x, p.y, DOOR_REACH);
   // the door opens for someone who may come in, and for anyone inside who walks to it
   ls.target = (atDoor && (st.open || inside)) || (inside && dd < DOOR_REACH) ? 1 : 0;
@@ -860,6 +870,8 @@ export function initInteriors(w) {
   setShopInteriorCheck(markerHasInterior);
   setShopEntrySource(shopEntryAt);
   setCounterLookup(counterEntryNear);
+  setAlwaysOpenSource(() => getSettings().winkelsAltijdOpen === true);
+  setGameShopSource((b) => { const ls = S.live.get(b); if (!ls) return !!gameShopOf(b); if (ls.gameShop === undefined) ls.gameShop = !!gameShopOf(b); return ls.gameShop; });
   goalBuildings.clear();
   setHorecaInteriorCheck(markerHasInterior);
   for (const ls of [...S.live.values()]) drop(w, ls);
