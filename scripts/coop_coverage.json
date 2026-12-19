@@ -1865,7 +1865,7 @@
     "ctxidentiteit",
     "onboarding",
     "launchchoice*",
-      "serverbrowser*",
+    "serverbrowser*",
     "openingstart",
     "coopmeedoen"
    ],
@@ -2500,6 +2500,29 @@
    "prio": "middel",
    "issue": "#1155",
    "gat": "De pure ladder, tune-eisen en prijzengeld per speler zijn getest, maar de koppeling met de wedstrijdlaag en een echte race met meerdere spelers is nog niet gedaan en niet bekeken."
+  },
+  {
+   "id": "systeemregister",
+   "naam": "Systeemregister van de beeldlus (gastlijst)",
+   "groep": "Samen spelen",
+   "modules": [
+    "systemregistry",
+    "framesystems"
+   ],
+   "eigenaar": "lokaal",
+   "gast": "Een gast draait de geregistreerde gastsystemen (framesystems.js) in de volgorde van het register; wat de host stuurt tekent hij in frameBody.",
+   "beloning": "Geen.",
+   "wegval": "De rol bepaalt elk beeld de modus (guest, host, solo); na wegvallen of een hostwissel draait vanzelf de juiste lijst.",
+   "test": [
+    "scripts/coop/gastlijst_test.mjs",
+    "scripts/coop/systemregistry_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Systeemregister: één lijst voor wat een gast elk beeld draait (#1652)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [

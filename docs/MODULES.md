@@ -1,6 +1,6 @@
 # Modules van game/js
 
-Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2255 modules. Zoek hier voor je een nieuwe module maakt.
+Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--check` toetst of het klopt). 2257 modules. Zoek hier voor je een nieuwe module maakt.
 
 | Module | Regels | Doel (kop van het bestand) |
 |---|---|---|
@@ -666,6 +666,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | framecap.js | 62 | Zuinige modus (#96): begrenst het aantal beelden per seconde, zodat een telefoon of laptop op batterij minder warm wordt. |
 | framesafe.js | 47 | Veilige updatelus (#1065): een uitzondering in een systeem (een auto met een rare waarde, een missie met een ontbrekend veld) mag niet de rest van het beeld ... |
 | framesafetekst.js | 11 | P28 (B5): de tekst van de tweede, eerlijke kaart als een systeem elk beeld blijft falen (framesafe.js escalate). |
+| framesystems.js | 40 | The declarations of the registered per-frame systems (#1652). |
 | freeplayphone.js | 66 | De ene wachtrij voor telefoontjes en appjes in vrij spel (G41, besluit eigenaar 11-12): af en toe, hooguit eens per paar minuten, en nooit tijdens actie. |
 | freeswap.js | 34 | Free swap (V5f, kwaliteitsronde 0.70): outside missions the player may switch between Tammo and Tessa with {B}, like the duo games the reference knows. |
 | freightchain.js | 137 | Goods that travel between careers (#1379): a farmer (or the snack van) sends goods, a ship or a truck carries them, another player receives them. |
@@ -1010,7 +1011,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | machines.js | 175 | Machines van de boerderij (#415, stap 2): de trekkers, de maaidorser en de laadmachine uit de catalogus (percelen.js, verzonnen namen) die je kunt kopen of p... |
 | machinist.js | 299 | Machinist (#14): drive a stolen or parked train as a stoptrein service. |
 | machinistrules.js | 536 | Machinist-minigame (issue #14): the pure rules of driving a stoptrein yourself. |
-| main.js | 1888 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
+| main.js | 1914 | first: copies the pre-0.29 'gte-*' storage keys before any module reads them |
 | mapborders.js | 62 | De grenslijnen tussen de buurten op de minikaart (#885). |
 | mapcache.js | 23 | #661: de kaartoverlay bouwde elke frame de complete dynamische laag opnieuw op terwijl de wereld stilstond (menu open, speler stil). |
 | mapdata.js | 981 | - |
@@ -1901,6 +1902,7 @@ Gegenereerd door `node scripts/modules_doc.mjs` (niet met de hand bewerken; `--c
 | swimcam.js | 122 | De volgcam van een zwemmer: pure regels, geen THREE en geen DOM (scripts/swimcam_test.mjs). |
 | swimmers3d.js | 269 | Ambient swimmers on warm, dry days, in swimwear (trunks, swimsuits, bikinis): a few people near the canal bridges doing a lazy breaststroke, floating on thei... |
 | swimrules.js | 133 | Zwembad Het Natte Papier: the rules of the swimming minigame (pure, no DOM, no THREE; node-tested in scripts/minigames2_test.mjs). |
+| systemregistry.js | 112 | The system registry for the per-frame loops of main.js (#1652). |
 | talkhold.js | 35 | A conversation that has the screen and the voice itself (Beppe's kitchen table, beppe_gesprek.js) holds the story's own talk (storytalk.js: a bridge scene, a... |
 | taxibord.js | 22 | Het taxibord op het dak van een taxi van een bijbaan (sidejob_taxi.js en de nachttaxi van sidejob_rideworld.js), voor de gasten van Samen spelen (kwaliteitsr... |
 | taxiklanten.js | 78 | #1676 (vervolg van #1622): de taxidienst zonder dode minuten. |

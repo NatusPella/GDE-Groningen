@@ -53,7 +53,10 @@ log.length = 0; console.error = () => {}; tickActivityKindsGast(0.1, {}); consol
 const src = (await import('node:fs')).readFileSync(new URL('../game/js/boerderijwereld.js', import.meta.url), 'utf8');
 check('BOERDERIJ_WERELD_KIND has gastTick', /BOERDERIJ_WERELD_KIND = \{[^\n]*gastTick: true/.test(src));
 const main = (await import('node:fs')).readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-check('main.js ticks the gastTick kinds at a guest', /tickActivitiesGast\(dt, world\); tickActivityKindsGast\(dt, world\)/.test(main));
+// #1652: the guest loop is the system registry (framesystems.js); main.js binds each system
+const { leesLijst } = await import('./coop/gastlijst.mjs');
+const gl = leesLijst().updateGameplay;
+check('main.js ticks the gastTick kinds at a guest', gl.indexOf('tickActivitiesGast') >= 0 && gl.indexOf('tickActivityKindsGast') === gl.indexOf('tickActivitiesGast') + 1 && /bindSystem\('gameplay', 'tickActivityKindsGast', \(w, dt\) => tickActivityKindsGast\(dt, w\)\)/.test(main));
 
 console.log(bad ? bad + ' failed' : 'activityhub_test ok');
 process.exit(bad ? 1 : 0);

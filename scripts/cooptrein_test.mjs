@@ -553,8 +553,9 @@ ok(Math.hypot(rw.coopFigures[1].x - hc.x, rw.coopFigures[1].y - hc.y) > 0.5, 'zo
   ok(C.gastRijdtMee(gw) === true && C.gastRijdtMee({ coopTrein: null }) === false && C.gastRijdtMee(null) === false, 'gastRijdtMee: alleen als de gast in de trein zit');
   C.zetTreinBron(null);
   const main = fs.readFileSync(new URL('../game/js/main.js', import.meta.url), 'utf8');
-  const gastLijn = main.split(/\r?\n/).find((r) => r.includes("world.coopRole === 'client'") && r.includes('updateStationLife('));
-  ok(!!gastLijn && gastLijn.includes('driving: gastRijdtMee(world)'), 'het vertrekbord gaat weg als de gast in de trein meerijdt (main.js)');
+  // #1652: de gastlus is het systeemregister; de koppeling van updateStationLife in main.js geeft driving mee
+  const gastLijn = main.split(/\r?\n/).find((r) => r.startsWith("bindSystem('gameplay', 'updateStationLife'"));
+  ok(!!gastLijn && gastLijn.includes('driving: gastRijdtMee(w)'), 'het vertrekbord gaat weg als de gast in de trein meerijdt (main.js)');
 }
 
 console.log(`${n - fails}/${n} cooptrein ok`);

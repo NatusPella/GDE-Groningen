@@ -353,6 +353,8 @@ import { updateRegioLeven, setNieuwsBronnen } from './regiolevenrt.js';
 import { updateLivingWorld } from './livingworld.js'; // G44: herkenning op straat, radionieuws over wat je deed
 import { syncLedger, getLedger } from './finance.js';
 import { devWarn } from './devwarn.js';
+import { bindSystem, runLoop } from './systemregistry.js';
+import './framesystems.js'; // #1652: the declarations of the registered frame systems
 
 // breakables.js calls these every stream interval (it does not import them)
 addPropStreamer(streamTreeProps);
@@ -436,6 +438,30 @@ const treinBord = (world) => {
   const b = treinDienstBron(world);
   return { rooster: treinRooster, dagsoort: treinDagsoortVan(world), live: world.coopRole ? null : treinLive.bron, liveInstelling: getSettings().liveTreinen !== false, dienst: b ? b.dienst : null };
 };
+// #1652: the implementations of the registered frame systems (declared in framesystems.js, run with runLoop in frameBody and updateGameplay)
+bindSystem('frame', 'syncHostEntities', (w, dt) => syncHostEntities(w, dt));
+bindSystem('frame', 'syncExtra', (w, dt) => syncExtra(w, dt));
+bindSystem('frame', 'gastTreinNaNet', (w) => gastTreinNaNet(w));
+bindSystem('frame', 'takeAnimalHits', (w) => takeAnimalHits(w, damagePlayer));
+bindSystem('frame', 'clearHostEntities', () => clearHostEntities(), () => hasHostEntities());
+bindSystem('frame', 'clearExtra', () => clearExtra(), () => hasExtra());
+bindSystem('frame', 'clearSirenUnits', (w) => { w.coopSirenUnits = null; }, (w) => !!w.coopSirenUnits);
+bindSystem('gameplay', 'updateGastLokaal', (w, dt) => updateGastLokaal(w, dt));
+bindSystem('gameplay', 'heliRingTik', (w, dt) => heliRingTik(w, dt));
+bindSystem('gameplay', 'updateRadio', (w, dt) => updateRadio(dt, w));
+bindSystem('gameplay', 'updateCityDayGast', (w, dt) => updateCityDayGast(dt, w));
+bindSystem('gameplay', 'updateMuggingsGast', (w, dt) => updateMuggingsGast(dt, w));
+bindSystem('gameplay', 'boerderijKlokNul', (w) => { if (w.coopBoerNet !== w.coopNet) { w.coopBoerNet = w.coopNet; boerderijKlokNul(); } });
+bindSystem('gameplay', 'boerderijTijd', (w) => boerderijTijd(w));
+bindSystem('gameplay', 'updateWeather', (w, dt) => updateWeather(dt, w));
+bindSystem('gameplay', 'refreshDayNight', (w) => refreshDayNight(w));
+bindSystem('gameplay', 'updateEvenementen', (w, dt) => updateEvenementen(dt, w, Number.isInteger(w.coopDag) ? w.coopDag : calendarToday(w)));
+bindSystem('gameplay', 'updateHomeExterior', (w, dt) => updateHomeExterior(dt, w));
+bindSystem('gameplay', 'updateGarages', (w, dt) => updateGarages(dt, w, true));
+bindSystem('gameplay', 'tickActivitiesGast', (w, dt) => tickActivitiesGast(dt, w));
+bindSystem('gameplay', 'tickActivityKindsGast', (w, dt) => tickActivityKindsGast(dt, w));
+bindSystem('gameplay', 'busHalteKind.tick', (w, dt) => busHalteKind.tick(dt, w));
+bindSystem('gameplay', 'updateStationLife', (w, dt) => updateStationLife(dt, w, { routes: getRoutes(), point: routePoint, day: calendarToday(w), createBoard: createStationBoard, trains: getTrains().filter((t) => !t.gastWeg), schaal: (86400 / DAY_LENGTH_S) * paceAt(w.clock), driving: gastRijdtMee(w) /* F4n: in the train of the host no departure board over the view */, ...treinBord(w) }));
 const boatTarget = () => scaledTarget(getSettings().quality === 'laag' ? 5 : 7);
 
 // 3D (scene3d.js) is the only game view - see ARCHITECTURE.md. The old 2D
@@ -1554,7 +1580,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
     }
     if (world.coopNet || hasFigureMeshes()) fg('syncFigures', () => syncFigures(world, dt)); // de figuren van de andere spelers (#95)
     if (world.coopNet || hasPingMeshes()) fg('syncPings', () => syncPings(world)); // de roepjes van de spelers (#367)
-    if (world.coopRole === 'client') { fg('syncHostEntities', () => syncHostEntities(world, dt)); fg('syncExtra', () => syncExtra(world, dt)); fg('gastTreinNaNet', () => gastTreinNaNet(world)) /* F4n: lichaam en oog op de getekende wagen, na het snapshot */; fg('takeAnimalHits', () => takeAnimalHits(world, damagePlayer)); } else { if (hasHostEntities()) fg('clearHostEntities', () => clearHostEntities()); if (hasExtra()) fg('clearExtra', () => clearExtra()); if (world.coopSirenUnits) world.coopSirenUnits = null; } // voertuigen, doel, voetgangers, dieren, lichten en kapotte objecten van de host bij een gast (#428)
+    runLoop('frame', world.coopRole === 'client' ? 'guest' : (world.coopNet ? 'host' : 'solo'), world, dt, fg); // #1652: the registered frame systems (framesystems.js): at a guest the vehicles, target, pedestrians, animals, lights and broken objects of the host (#428), at host and solo the cleanup
     if (world.coopScene || hasHostScene()) fg('updateHostScene', () => updateHostScene(world)); // filmpje, regel en keuze van de host bij een gast
     probe.mark('phone+save');
     frameGuard.run('updateSafety', updateSafety, dt, world);
@@ -1593,7 +1619,7 @@ try { const slot = ensureLatestSlot(); const info = slot ? readSaveInfo() : null
   function updateGameplay(dt) {
     world.time += dt;
     // samen spelen (#95): een gast draait de wereld van de host niet zelf; die komt via het net (coopnet.js, coopworld.js)
-    if (world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { updateGastLokaal(world, dt); try { heliRingTik(world, dt); } catch (e) { devWarn('main', e); } /* #1586: de ringen van de heli-ringtocht bij een gast */ try { updateRadio(dt, world); } catch (e) { devWarn('main', e); } /* F4j: de radio van een gast (N, Shift+N, Alt+N, het wiel, de zenderkaart en de zender van de bestuurder bij meerijden); de rest van updateGameplay draait voor een gast niet */ try { updateCityDayGast(dt, world); } catch (e) { devWarn('main', e); } /* #1460: de flashbacks en dagdelen van zijn eigen verhaal */ try { updateMuggingsGast(dt, world); } catch (e) { devWarn('main', e); } try { if (world.coopBoerNet !== world.coopNet) { world.coopBoerNet = world.coopNet; boerderijKlokNul(); } boerderijTijd(world); } catch (e) { devWarn('main', e); } updateWeather(dt, world); refreshDayNight(world); try { updateEvenementen(dt, world, Number.isInteger(world.coopDag) ? world.coopDag : calendarToday(world)); } catch (e) { devWarn('main', e); } try { updateHomeExterior(dt, world); } catch (e) { devWarn('main', e); } try { updateGarages(dt, world, true); tickActivitiesGast(dt, world); tickActivityKindsGast(dt, world); /* de kinds met gastTick: de boerderij van de host (#1476) */ busHalteKind.tick(dt, world); /* de haltepalen en de lijst haltes in beeld: zonder die lijst zag een gast geen paal, geen wachtenden en geen in- of uitstappers bij de bussen van de host (samen-host 24-11) */ updateStationLife(dt, world, { routes: getRoutes(), point: routePoint, day: calendarToday(world), createBoard: createStationBoard, trains: getTrains().filter((t) => !t.gastWeg), schaal: (86400 / DAY_LENGTH_S) * paceAt(world.clock), driving: gastRijdtMee(world) /* F4n: in de trein van de gastheer geen vertrekbord over het beeld */, ...treinBord(world) }); } catch (e) { console.error('gast: gebouwen', e); } return; } // een gast ziet ook de garages en safehouses waar zijn lichaam tegenaan botst (#434) // het weer en de dagstand volgen de gastheer (#378) // winkelen en in- of uitstappen (#291)
+    if (world.coopRole === 'client' && world.coopNet && world.coopNet.joined) { runLoop('gameplay', 'guest', world, dt, fg); return; } // #1652: a guest runs the registered guest systems (framesystems.js) and not the rest of updateGameplay; the world of the host comes over the net (coopnet.js, coopworld.js)
     // money must stay a number: a NaN from any price or reward is undone
     if (Number.isFinite(world.money)) world._goodMoney = world.money;
     else {

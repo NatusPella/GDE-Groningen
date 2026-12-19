@@ -29,7 +29,7 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 
 <!-- MATRIX:BEGIN (gegenereerd door scripts/coop_coverage_audit.mjs --write; niet met de hand aanpassen) -->
 
-**Samenvatting:** 69 systemen: 63 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
+**Samenvatting:** 70 systemen: 64 OK, 0 gat, 5 deels, 1 niet van toepassing. Directe verwijzingen naar world.player (de ratel in scripts/player_singleton_baseline.json): 41 in totaal; kolom e toont ze per systeem (een bestand kan bij twee systemen horen, een deel hoort bij geen systeem: intromontage, dorpsuitjes, main).
 
 | Systeem | a) Bezit | b) Gast | c) Beloning | d) Wegvallen, aansluiten, hostwissel | e) world.player | f) Dekking | Status |
 |---|---|---|---|---|---|---|---|
@@ -126,6 +126,8 @@ De bron is [scripts/coop_coverage.json](../scripts/coop_coverage.json); de tabel
 | Nitro Bruis: lef wordt snelheid | per speler | Een gast drukt zijn eigen Shift; zijn lichaam bij de host rijdt door dezelfde driveVehicle-stap, dus de boost werkt zonder nieuw bericht. De balk is van het voertuig en wie erin rijdt. | Geen: er wordt niets bewaard of betaald. | De balk verdwijnt met het voertuig; niets te herstellen. | nee | `nitro_test` | OK |
 | Stoplichtsprint: drag op de handbak | wedstrijd | Twee spelers rijden naast elkaar elk in de eigen auto en handbak; iedereen mag starten (Meedoen? J of N). Een gast ziet lichten, rivaal en uitslag. | Prijzengeld per plek in ieders eigen geld, record per speler. | Wie wegvalt verliest op forfait; niets blijvend verloren. De bedrading met de wedstrijdlaag is nog niet gedaan. | nee | `stoplichtsprint_test` | **deels**, middel, #1155 |
 | Zomeravondreeks: ladder van races met tune-eisen en prijzengeld | wedstrijd | Per speler: eis met het eigen voertuig, ladder en voortgang per speler; iedereen mag een trede starten via Meedoen?. | Prijzengeld per plek in ieders eigen geld; herhalen betaalt alleen het verschil. | Wie wegvalt telt niet mee; niets blijvend verloren. Routes en bedrading ontbreken nog. | nee | `zomeravondreeks_test` | **deels**, middel, #1155 |
+| **Samen spelen** | | | | | | | |
+| Systeemregister van de beeldlus (gastlijst) | lokaal per apparaat | Een gast draait de geregistreerde gastsystemen (framesystems.js) in de volgorde van het register; wat de host stuurt tekent hij in frameBody. | Geen. | De rol bepaalt elk beeld de modus (guest, host, solo); na wegvallen of een hostwissel draait vanzelf de juiste lijst. | nee | `gastlijst_test`, `systemregistry_test` | OK |
 
 ### Gaten
 
