@@ -103,3 +103,6 @@ data/world/corridor/
 # Rust-rekenkernen (ADR 0076): de gebouwde .wasm en de cargo-doelmap horen niet in git
 game/wasm/
 wasm/target/
+
+# Voorbeeldpakket: gegenereerd door scripts/voorbeeld/bouw_pakket.mjs
+docs/voorbeeld/*.html
