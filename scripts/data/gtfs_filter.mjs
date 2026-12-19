@@ -111,7 +111,7 @@ for (const t of ritten.values()) {
 console.log('ritten bewaard:', bewaard, 'verworpen:', verworpen);
 
 const meta = {
-  bron: 'OVapi gtfs-nl.zip (CC0-1.0), statische dienstregeling, gefilterd op de provincie Groningen met een rand; zie docs/ECHTE-DATA-VERKEER.md',
+  bron: 'open dienstregeling (CC0), gefilterd op de provincie Groningen met een rand; zie docs/DATA-BRONNEN.md',
   feed: fs.readFileSync(path.join(MAP, 'feed_info.txt'), 'utf8').split(/\r?\n/)[1]?.split(',').slice(4, 6).join('..') || '',
   dagen: DAGEN,
   gebied: GEBIED,

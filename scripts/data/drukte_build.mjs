@@ -124,9 +124,9 @@ const zomerZa = zaMaand ? mediaan(zaMaand.rijen.map(zomerIndex)) : NaN;
 const uit = {
   v: 1,
   bronnen: [
-    'Rijkswaterstaat INWEVA 2024 (uurverloop per wegvak, werkdag en alle dagen), CC0',
+    'uurverloop per wegvak van de rijkswegen 2024 (werkdag en alle dagen), CC0',
     'Gemeente Groningen, tellingen autoverkeer op een gemiddelde werkdag (telcijfers), CC-BY 4.0',
-    'Gemeente Utrecht, fietstellingen 2016 (uurverloop, maandverloop), CC0: stand-in voor het Nederlandse fietsritme',
+    'fietstellingen 2016 (uurverloop, maandverloop), CC0: stand-in voor het Nederlandse fietsritme',
   ],
   stadRd: [227000, 575000, 240500, 588500],
   auto,
