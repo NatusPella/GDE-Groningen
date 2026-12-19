@@ -9,11 +9,12 @@
 //   SIGN_FONT                     het lettertype: een smalle schreefloze letter die op het bordenletter lijkt (systeemletters,
 //                                 geen licentie nodig)
 import { RVV, arrowPath } from './catalog.js';
+import { SIGN_FONT_FAMILY, SIGN_FONT_WEIGHT, signTextWidth } from './signfont.js';
 
-export const SIGN_FONT = "'Arial Narrow','Roboto Condensed','Liberation Sans Narrow','DejaVu Sans Condensed','Helvetica Neue',Arial,sans-serif";
-// gemiddelde letterbreedte van een smalle letter, als deel van de lettergrootte (voor de regelbreedte zonder canvas)
-const CHAR_W = 0.5;
-export const textWidth = (s, size) => String(s).length * size * CHAR_W;
+// Het bordenletter: Barlow Condensed SemiBold (OFL, game/fonts), een smalle schreefloze letter met de open vormen van
+// een wegletter; het echte Nederlandse bordenletter is niet vrij (docs/BEWEGWIJZERING.md). De breedte meet signfont.js uit de TTF.
+export const SIGN_FONT = `'${SIGN_FONT_FAMILY}','Arial Narrow',sans-serif`;
+export const textWidth = signTextWidth;
 
 // een tekst zonder eigen breedte past binnen de rand van het bord
 const FIT_W = 90;
@@ -108,7 +109,7 @@ function svgOf(vh, cmds, px) {
       const [, col, text, x, y, size, , anchor, maxW = FIT_W] = c;
       if (!text) continue;
       const fit = maxW && textWidth(text, size) > maxW ? ` textLength="${n1(maxW)}" lengthAdjust="spacingAndGlyphs"` : '';
-      parts.push(`<text x="${n1(x)}" y="${n1(y)}" fill="${col}" font-size="${n1(size)}" font-weight="bold" font-family="${esc(SIGN_FONT)}" text-anchor="${anchor === 's' ? 'start' : anchor === 'e' ? 'end' : 'middle'}" dominant-baseline="central"${fit}>${esc(text)}</text>`);
+      parts.push(`<text x="${n1(x)}" y="${n1(y)}" fill="${col}" font-size="${n1(size)}" font-weight="${SIGN_FONT_WEIGHT}" font-family="${esc(SIGN_FONT)}" text-anchor="${anchor === 's' ? 'start' : anchor === 'e' ? 'end' : 'middle'}" dominant-baseline="central"${fit}>${esc(text)}</text>`);
     }
   }
   const w = px, h = Math.round(px * vh / 100);
@@ -131,7 +132,7 @@ function drawCmds(g, cmds, x, y, scale) {
     else if (c[0] === 't' && c[2]) {
       const [, col, text, tx, ty, size, , anchor, maxW = FIT_W] = c;
       g.fillStyle = col;
-      g.font = `bold ${size}px ${SIGN_FONT}`;
+      g.font = `${SIGN_FONT_WEIGHT} ${size}px ${SIGN_FONT}`;
       g.textAlign = anchor === 's' ? 'left' : anchor === 'e' ? 'right' : 'center';
       g.textBaseline = 'middle';
       if (maxW) g.fillText(text, tx, ty, maxW); else g.fillText(text, tx, ty);

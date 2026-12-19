@@ -32,7 +32,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export function galleryHtml() {
   const parts = [];
   parts.push('<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Verkeersborden: galerij van de catalogus</title>',
-    '<style>body{font:14px system-ui,sans-serif;background:#e9ece6;color:#1d1d1b;margin:24px}h1{font-size:22px}h2{margin-top:28px;font-size:17px;border-bottom:1px solid #bbb}',
+    '<style>@font-face{font-family:\'Barlow Condensed\';font-weight:600;src:url(../game/fonts/BarlowCondensed-SemiBold.ttf)}body{font:14px system-ui,sans-serif;background:#e9ece6;color:#1d1d1b;margin:24px}h1{font-size:22px}h2{margin-top:28px;font-size:17px;border-bottom:1px solid #bbb}',
     '.grid{display:flex;flex-wrap:wrap;gap:14px}.c{width:150px;background:#fff;border-radius:6px;padding:8px;text-align:center;box-shadow:0 1px 2px #0002}',
     '.c svg{max-width:130px;max-height:150px}.id{font-weight:700;margin-top:4px}.n{font-size:11px;color:#444}.m{font-size:10px;color:#777}.wide{width:280px}.wide svg{max-width:260px;max-height:260px}</style></head><body>',
     `<h1>Verkeersborden volgens het RVV 1990 (${SIGNS.length} borden)</h1>`,
