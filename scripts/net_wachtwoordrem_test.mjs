@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createLink, makeRng } from '../game/js/net/memtransport.js';
 import { HostHub } from '../game/js/net/hub.js';
 import { ClientSession } from '../game/js/net/session.js';
-import { maakRem, wachtwoordGelijk, REM } from '../game/js/net/wachtwoordrem.js';
+import { maakRem, maakAanvragerRem, wachtwoordGelijk, REM, AANVRAGER_REM } from '../game/js/net/wachtwoordrem.js';
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -29,7 +29,29 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 }
 ok(wachtwoordGelijk('geheim', 'geheim') && !wachtwoordGelijk('geheim', 'geheiM') && !wachtwoordGelijk('geheim', 'geheim1') && !wachtwoordGelijk('geheim', null), 'vergelijken');
 
-// ---- de hub: nieuwe verbindingen delen één rem
+// ---- de rem per aanvrager: een vreemde sluit alleen zichzelf buiten (AI-review 19-12)
+{
+  let nu = 100;
+  const r = maakAanvragerRem(() => nu);
+  for (let i = 0; i < REM.maxFout; i++) { nu += 1; r.toelaten('vreemde'); r.fout('vreemde'); }
+  ok(!r.toelaten('vreemde'), 'de vreemde is geblokkeerd');
+  ok(r.toelaten('gast'), 'een andere aanvrager is niet geblokkeerd');
+  ok(r.wacht('vreemde') > 0 && r.wacht('gast') === 0, 'alleen de vreemde moet wachten');
+  // een gokker met steeds een nieuwe id: pacing, geen slot
+  const p = maakAanvragerRem(() => nu);
+  const PL = AANVRAGER_REM.plafond;
+  for (let i = 0; i < PL.maxFout; i++) { nu += 1; p.fout('g' + i); }
+  ok(p.gepaced(), 'na een reeks fouten van wie dan ook gaat de pacing in');
+  nu += PL.tempo; ok(p.toelaten('nieuw1'), 'na het tempo mag er weer één beoordeling door');
+  ok(!p.toelaten('nieuw2'), 'twee beoordelingen binnen het tempo niet');
+  nu += PL.venster + 1; ok(!p.gepaced() && p.toelaten('nieuw3') && p.toelaten('nieuw4'), 'zonder nieuwe fouten is de pacing voorbij');
+  // begrensd geheugen
+  const k = maakAanvragerRem(() => nu, { maxAanvragers: 8 });
+  for (let i = 0; i < 100; i++) k.fout('x' + i);
+  ok(k.aantal() <= 8, 'het geheugen van de rem is begrensd');
+}
+
+// ---- de hub: een geblokkeerde verbinding sluit alleen zichzelf buiten
 const INFO = { game: 'gde', proto: 1, version: 'x', tiles: '-', story: 'oud' };
 let klok = 1000;
 const sim = { applyInput() {}, snapshot: () => ({ players: [], shared: {} }), fullState: () => ({}) };
@@ -44,14 +66,14 @@ const komt = (ww, seed) => {
   return c;
 };
 {
+  for (let i = 0; i < REM.maxFout; i++) { const x = komt('fout' + i, 20 + i); ok(x.rejected === 'wachtwoord', 'fout woord ' + i + ' geweigerd'); klok += 1; }
   const goed = komt('geheim1', 1);
-  ok(goed.status === 'ok' || goed.joined, 'met het juiste woord kom je binnen (' + goed.status + ')');
-  let laatste = null;
-  for (let i = 0; i < REM.maxFout; i++) { laatste = komt('fout' + i, 20 + i); ok(laatste.rejected === 'wachtwoord', 'fout woord ' + i + ' geweigerd'); }
+  ok(goed.status === 'ok' || goed.joined, 'na vijf fouten van vreemden komt de goede gast met het juiste woord gewoon binnen (' + goed.status + ')');
+  for (let i = 0; i < AANVRAGER_REM.plafond.maxFout; i++) { komt('gok' + i, 60 + i); klok += 1; }
   const nietNu = komt('geheim1', 40);
-  ok(nietNu.rejected === 'wachtwoord', 'tijdens de blokkade weigert ook het goede woord (' + nietNu.status + ')');
-  klok += REM.blokkade + 1;
+  ok(nietNu.rejected === 'wachtwoord', 'tijdens de pacing van een gokker wacht ook een nieuwe aanvrager (' + nietNu.status + ')');
+  klok += AANVRAGER_REM.plafond.tempo + 1;
   const weer = komt('geheim1', 41);
-  ok(weer.status === 'ok' || weer.joined, 'na de blokkade kom je weer binnen (' + weer.status + ')');
+  ok(weer.status === 'ok' || weer.joined, 'na het tempo komt de goede gast binnen (' + weer.status + ')');
 }
 console.log(`net_wachtwoordrem_test: ${n}/${n} ok`);

@@ -11,6 +11,7 @@ import { PROTO, Reliable, checkHandshake, seqNewer, seqDiff } from './protocol.j
 import { snapHz } from './snaprem.js';
 import { snapshotStap } from './voorspelling.js';
 import { wachtwoordGelijk } from './wachtwoordrem.js';
+let remTeller = 0; // anoniem id per verbinding voor de rem op het wachtwoord (geen IP-adres)
 
 const HERVAT_BEHOUD = new Set(['beloning']); // betrouwbare berichten die een hervatting (nieuw tijdperk, lege wachtrij) overleven
 
@@ -159,11 +160,13 @@ export class HostSession extends Base {
     // komt er niet meer in. Dezelfde weg als elke andere weigering: het welkom zegt waarom, de verbinding blijft wachten.
     const ww = this.cfg.wachtwoord ? String(this.cfg.wachtwoord() || '') : '';
     if (ww) {
-      // #1602 (13): een rem op het raden; tijdens de blokkade telt ook het goede woord niet, en het welkom blijft 'wachtwoord' zeggen
+      // #1602 (13): een rem op het raden, per verbinding (anoniem id, geen IP-adres) met een pacing over allemaal; een geblokkeerde verbinding
+      // krijgt ook met het goede woord 'wachtwoord', maar een vreemde sluit zo alleen zichzelf buiten en niet de host of de anderen
       const rem = this.cfg.rem || null;
-      if (rem && !rem.vrij()) return weiger('wachtwoord', true);
-      if (!wachtwoordGelijk(m.body.wachtwoord, ww)) { if (rem) rem.fout(); return weiger('wachtwoord', true); }
-      if (rem) rem.goed();
+      const remId = this._remId || (this._remId = 'v' + (++remTeller));
+      if (rem && !rem.toelaten(remId)) return weiger('wachtwoord', true);
+      if (!wachtwoordGelijk(m.body.wachtwoord, ww)) { if (rem) rem.fout(remId); return weiger('wachtwoord', true); }
+      if (rem) rem.goed(remId);
     }
     const verboden = this.cfg.verboden ? this.cfg.verboden() : null;
     if (verboden && m.body.token && verboden.has(String(m.body.token))) return weiger('verbod', true);

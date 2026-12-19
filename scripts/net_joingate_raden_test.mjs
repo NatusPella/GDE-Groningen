@@ -28,32 +28,43 @@ async function bouw() {
   await tik(30);
   const tv = await joinTopic(ID);
   // elke poging: eigen sleutelpaar en nonce, zoals een gokker die niets hergebruikt
-  const stuur = async (ww) => {
-    const paar = await maakSleutelpaar();
+  const stuur = async (ww, vast = null, wacht = 8) => { // vast: dezelfde aanvrager (eigen sleutelpaar) als vorige keer
+    const paar = vast || await maakSleutelpaar();
     const pub = await sleutelTekst(paar);
     const nonce = maakNonce();
     const s = await gedeeldeSleutel(paar, await sleutelVanTekst(HOST_KEY));
     const w = await versleutelVoor(s, ww, nonce + ':w');
     for (const cb of [...hub.topics.get(tv)]) cb(maakVraag({ id: ID, nonce, pub, nu: klok, w }));
-    await tik(8);
+    await tik(wacht);
+    return paar;
   };
   return { gate, kamers, stuur, zet: (ms) => { klok += ms; } };
 }
 
 let n = 0;
-{ // vijf foute pogingen: daarna krijgt zelfs het goede wachtwoord niets
+{ // een vreemde die vijf keer fout raadt, sluit alleen zichzelf buiten: de goede gast komt gewoon binnen (AI-review 19-12)
   const s = await bouw();
-  for (let i = 0; i < 5; i++) { await s.stuur('fout' + i); s.zet(500); }
+  const vreemde = await s.stuur('fout0', null, 40);
+  for (let i = 1; i < 6; i++) { s.zet(500); await s.stuur('fout' + i, vreemde, 40); }
+  s.zet(500);
+  await s.stuur('geheim1', vreemde, 40);
+  assert.equal(s.kamers.length, 0, 'de geblokkeerde aanvrager krijgt zelfs met het goede woord niets');
+  s.zet(500);
+  await s.stuur('geheim1', null, 60);
+  assert.equal(s.kamers.length, 1, 'een andere gast met het goede wachtwoord komt binnen, ook na de pogingen van de vreemde');
+  s.gate.stop(); n++;
+}
+{ // een gokker met steeds een nieuwe sleutel wordt gepaced, en daarna is de sessie niet op slot
+  const s = await bouw();
+  for (let i = 0; i < 30; i++) { await s.stuur('gok' + i); s.zet(500); }
+  s.zet(11000);
   await s.stuur('geheim1');
-  assert.equal(s.kamers.length, 0, 'geblokkeerd: ook het goede wachtwoord krijgt geen kamer');
-  s.zet(3 * 3600 * 1000);
-  await s.stuur('geheim1');
-  assert.equal(s.kamers.length, 1, 'na de blokkade werkt het goede wachtwoord weer');
+  assert.equal(s.kamers.length, 1, 'na een korte wachttijd komt de goede gast er gewoon doorheen: een vertraging, geen slot');
   s.gate.stop(); n++;
 }
 { // op schaal: 1500 pogingen, één per seconde, het goede wachtwoord als laatste
   const s = await bouw();
-  for (let i = 0; i < 1500; i++) { await s.stuur('gok' + i); s.zet(1000); }
+  for (let i = 0; i < 1499; i++) { await s.stuur("gok" + i); s.zet(1000); } // de pacing laat er ongeveer één per 10 s doorheen: het goede woord is een van de 1500 pogingen
   await s.stuur('geheim1');
   assert.equal(s.kamers.length, 0, 'raden op schaal levert geen kamer op (25 minuten raden = enkele tientallen pogingen)');
   s.gate.stop(); n++;
