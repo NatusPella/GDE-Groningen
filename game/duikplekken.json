@@ -1,0 +1,584 @@
+{
+ "v": 1,
+ "bron": "waterkaart van de tegels (dp en kind per polygoon)",
+ "minDiepte": 2,
+ "minVrij": 9,
+ "plekken": [
+  {
+   "id": "dp-1",
+   "naam": "Lauwersmeer",
+   "soort": "meer",
+   "x": -27118.6,
+   "y": -19372.9,
+   "diepte": 4.5,
+   "vrij": 447.4
+  },
+  {
+   "id": "dp-2",
+   "naam": "Lauwersmeer",
+   "soort": "meer",
+   "x": -27077.1,
+   "y": -18518.7,
+   "diepte": 4.5,
+   "vrij": 405.1
+  },
+  {
+   "id": "dp-3",
+   "naam": "Lauwersmeer",
+   "soort": "meer",
+   "x": -26962.1,
+   "y": -20219.3,
+   "diepte": 4.5,
+   "vrij": 291.7
+  },
+  {
+   "id": "dp-4",
+   "naam": "Lauwersmeer",
+   "soort": "meer",
+   "x": -26922.9,
+   "y": -17675,
+   "diepte": 4.5,
+   "vrij": 250
+  },
+  {
+   "id": "dp-5",
+   "naam": null,
+   "soort": "kanaal",
+   "x": -2107.5,
+   "y": 5210.4,
+   "diepte": 4.5,
+   "vrij": 134.9
+  },
+  {
+   "id": "dp-6",
+   "naam": "Friese Veen",
+   "soort": "kanaal",
+   "x": 931.3,
+   "y": 6925.6,
+   "diepte": 4.5,
+   "vrij": 148.4
+  },
+  {
+   "id": "dp-7",
+   "naam": "Mengbekken De Punt",
+   "soort": "kanaal",
+   "x": 3031.3,
+   "y": 10939.8,
+   "diepte": 4.5,
+   "vrij": 132.5
+  },
+  {
+   "id": "dp-8",
+   "naam": "Sassenhein zuidplas",
+   "soort": "kanaal",
+   "x": 3077.3,
+   "y": 7456.3,
+   "diepte": 4.5,
+   "vrij": 155.7
+  },
+  {
+   "id": "dp-9",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 7707.5,
+   "y": 5655.6,
+   "diepte": 4.5,
+   "vrij": 172.3
+  },
+  {
+   "id": "dp-10",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 8187.8,
+   "y": -759.7,
+   "diepte": 4.5,
+   "vrij": 141.3
+  },
+  {
+   "id": "dp-11",
+   "naam": "Zandwinning Kruiselwerk",
+   "soort": "kanaal",
+   "x": 28892.9,
+   "y": 16913.5,
+   "diepte": 4.5,
+   "vrij": 160.6
+  },
+  {
+   "id": "dp-12",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 29588.8,
+   "y": 3931.2,
+   "diepte": 4.5,
+   "vrij": 142.3
+  },
+  {
+   "id": "dp-13",
+   "naam": "Scharmerplas",
+   "soort": "kanaal",
+   "x": 9156.6,
+   "y": 1955.2,
+   "diepte": 4.5,
+   "vrij": 119.8
+  },
+  {
+   "id": "dp-14",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 6663.1,
+   "y": 5658,
+   "diepte": 4.5,
+   "vrij": 113.3
+  },
+  {
+   "id": "dp-15",
+   "naam": "De Beertsterplas",
+   "soort": "kanaal",
+   "x": 35453.1,
+   "y": 6539,
+   "diepte": 4.5,
+   "vrij": 108.4
+  },
+  {
+   "id": "dp-16",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 18875.2,
+   "y": -5403.2,
+   "diepte": 4.5,
+   "vrij": 105.6
+  },
+  {
+   "id": "dp-17",
+   "naam": "Middelberterplas",
+   "soort": "kanaal",
+   "x": 4467.1,
+   "y": 179.1,
+   "diepte": 4.5,
+   "vrij": 103.9
+  },
+  {
+   "id": "dp-18",
+   "naam": "De Tjamme",
+   "soort": "kanaal",
+   "x": 35897.2,
+   "y": 3178.1,
+   "diepte": 4.5,
+   "vrij": 102.3
+  },
+  {
+   "id": "dp-19",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 17840.6,
+   "y": -8027.3,
+   "diepte": 4.5,
+   "vrij": 102.2
+  },
+  {
+   "id": "dp-20",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 33688.2,
+   "y": 31632.9,
+   "diepte": 4.5,
+   "vrij": 101.6
+  },
+  {
+   "id": "dp-21",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 12979.3,
+   "y": -121.5,
+   "diepte": 4.5,
+   "vrij": 101
+  },
+  {
+   "id": "dp-22",
+   "naam": null,
+   "soort": "kanaal",
+   "x": 34202.4,
+   "y": 14458.2,
+   "diepte": 4.5,
+   "vrij": 99.2
+  },
+  {
+   "id": "dp-23",
+   "naam": "Grunoplas",
+   "soort": "kanaal",
+   "x": 6451.8,
+   "y": 286.3,
+   "diepte": 4.5,
+   "vrij": 92.6
+  },
+  {
+   "id": "dp-24",
+   "naam": "Lettelberterplas",
+   "soort": "kanaal",
+   "x": -10214,
+   "y": 3157.5,
+   "diepte": 4.5,
+   "vrij": 82.5
+  },
+  {
+   "id": "dp-25",
+   "naam": "Oude Robbengat",
+   "soort": "meer",
+   "x": -25431,
+   "y": -17110.4,
+   "diepte": 3,
+   "vrij": 185.4
+  },
+  {
+   "id": "dp-26",
+   "naam": "Achter de Zwarten",
+   "soort": "meer",
+   "x": -25396.8,
+   "y": -18600.3,
+   "diepte": 3,
+   "vrij": 272.7
+  },
+  {
+   "id": "dp-27",
+   "naam": "Nieuwe Robbengat",
+   "soort": "meer",
+   "x": -24802.8,
+   "y": -20246.5,
+   "diepte": 3,
+   "vrij": 132.8
+  },
+  {
+   "id": "dp-28",
+   "naam": "Oude Robbengat",
+   "soort": "meer",
+   "x": -24216.9,
+   "y": -16800,
+   "diepte": 3,
+   "vrij": 125
+  },
+  {
+   "id": "dp-29",
+   "naam": "Stropersgat",
+   "soort": "meer",
+   "x": -24032.2,
+   "y": -16052.6,
+   "diepte": 3,
+   "vrij": 124.8
+  },
+  {
+   "id": "dp-30",
+   "naam": "Nieuwe Robbengat",
+   "soort": "meer",
+   "x": -23912.3,
+   "y": -19591.3,
+   "diepte": 3,
+   "vrij": 240.3
+  },
+  {
+   "id": "dp-31",
+   "naam": "Oude Robbengat",
+   "soort": "meer",
+   "x": -23321,
+   "y": -16768.7,
+   "diepte": 3,
+   "vrij": 133.9
+  },
+  {
+   "id": "dp-32",
+   "naam": "Oort",
+   "soort": "meer",
+   "x": -23269,
+   "y": -21474.5,
+   "diepte": 3,
+   "vrij": 400.8
+  },
+  {
+   "id": "dp-33",
+   "naam": "Vlinderbalg",
+   "soort": "meer",
+   "x": -22836.1,
+   "y": -15758.9,
+   "diepte": 3,
+   "vrij": 166.1
+  },
+  {
+   "id": "dp-34",
+   "naam": "Nieuwe Robbengat",
+   "soort": "meer",
+   "x": -22529.8,
+   "y": -19124,
+   "diepte": 3,
+   "vrij": 140.2
+  },
+  {
+   "id": "dp-35",
+   "naam": "Oort",
+   "soort": "meer",
+   "x": -22336.7,
+   "y": -21591.7,
+   "diepte": 3,
+   "vrij": 333
+  },
+  {
+   "id": "dp-36",
+   "naam": "Jaap Deensgat",
+   "soort": "meer",
+   "x": -22136.5,
+   "y": -15080.3,
+   "diepte": 3,
+   "vrij": 154
+  },
+  {
+   "id": "dp-37",
+   "naam": "Vlinderbalg",
+   "soort": "meer",
+   "x": -22135,
+   "y": -16075.2,
+   "diepte": 3,
+   "vrij": 148.3
+  },
+  {
+   "id": "dp-38",
+   "naam": "Oort",
+   "soort": "meer",
+   "x": -21990.3,
+   "y": -22224.5,
+   "diepte": 3,
+   "vrij": 296.8
+  },
+  {
+   "id": "dp-39",
+   "naam": "Oort",
+   "soort": "meer",
+   "x": -21464.3,
+   "y": -21719.3,
+   "diepte": 3,
+   "vrij": 203.7
+  },
+  {
+   "id": "dp-40",
+   "naam": "Jaap Deensgat",
+   "soort": "meer",
+   "x": -21342.1,
+   "y": -15182.8,
+   "diepte": 3,
+   "vrij": 217
+  },
+  {
+   "id": "dp-41",
+   "naam": "Groningerbalg",
+   "soort": "meer",
+   "x": -20271.6,
+   "y": -22599.5,
+   "diepte": 3,
+   "vrij": 325.5
+  },
+  {
+   "id": "dp-42",
+   "naam": "Vierhuizergat",
+   "soort": "meer",
+   "x": -19950.7,
+   "y": -21362.2,
+   "diepte": 3,
+   "vrij": 280.4
+  },
+  {
+   "id": "dp-43",
+   "naam": "Groningerbalg",
+   "soort": "meer",
+   "x": -19412.2,
+   "y": -22667.2,
+   "diepte": 3,
+   "vrij": 257.8
+  },
+  {
+   "id": "dp-44",
+   "naam": "Groningerbalg",
+   "soort": "meer",
+   "x": -18459.1,
+   "y": -23449.2,
+   "diepte": 3,
+   "vrij": 189.2
+  },
+  {
+   "id": "dp-45",
+   "naam": "Vierhuizergat",
+   "soort": "meer",
+   "x": -17844.5,
+   "y": -21750.5,
+   "diepte": 3,
+   "vrij": 172.2
+  },
+  {
+   "id": "dp-46",
+   "naam": "Groningerbalg",
+   "soort": "meer",
+   "x": -17193.2,
+   "y": -23440.7,
+   "diepte": 3,
+   "vrij": 202.5
+  },
+  {
+   "id": "dp-47",
+   "naam": "Vierhuizergat",
+   "soort": "meer",
+   "x": -16181.6,
+   "y": -21730.2,
+   "diepte": 3,
+   "vrij": 193.5
+  },
+  {
+   "id": "dp-48",
+   "naam": "Vierhuizergat",
+   "soort": "meer",
+   "x": -15443.4,
+   "y": -22664.6,
+   "diepte": 3,
+   "vrij": 122.5
+  },
+  {
+   "id": "dp-49",
+   "naam": "Leekstermeer",
+   "soort": "meer",
+   "x": -9003.6,
+   "y": 4561.2,
+   "diepte": 3,
+   "vrij": 333
+  },
+  {
+   "id": "dp-50",
+   "naam": "Boschwad",
+   "soort": "meer",
+   "x": -8171,
+   "y": -30635.9,
+   "diepte": 3,
+   "vrij": 260.9
+  },
+  {
+   "id": "dp-51",
+   "naam": "Leekstermeer",
+   "soort": "meer",
+   "x": -8119.8,
+   "y": 3877.3,
+   "diepte": 3,
+   "vrij": 192.6
+  },
+  {
+   "id": "dp-52",
+   "naam": "Boschwad",
+   "soort": "meer",
+   "x": -8031.4,
+   "y": -29565.6,
+   "diepte": 3,
+   "vrij": 359
+  },
+  {
+   "id": "dp-53",
+   "naam": "Boschwad",
+   "soort": "meer",
+   "x": -7865.7,
+   "y": -28430,
+   "diepte": 3,
+   "vrij": 195
+  },
+  {
+   "id": "dp-54",
+   "naam": "Boschwad",
+   "soort": "meer",
+   "x": -7196,
+   "y": -30456.2,
+   "diepte": 3,
+   "vrij": 468.8
+  },
+  {
+   "id": "dp-55",
+   "naam": "Piccardthofplas",
+   "soort": "meer",
+   "x": -1502.9,
+   "y": 3554.8,
+   "diepte": 3,
+   "vrij": 166.3
+  },
+  {
+   "id": "dp-56",
+   "naam": "Reepriel",
+   "soort": "meer",
+   "x": -1223.5,
+   "y": -32678.7,
+   "diepte": 3,
+   "vrij": 246.3
+  },
+  {
+   "id": "dp-57",
+   "naam": "Hoornseplas",
+   "soort": "meer",
+   "x": -794.4,
+   "y": 4757,
+   "diepte": 3,
+   "vrij": 124.3
+  },
+  {
+   "id": "dp-58",
+   "naam": "Hoornsemeer",
+   "soort": "meer",
+   "x": -443.5,
+   "y": 3893,
+   "diepte": 3,
+   "vrij": 124.5
+  },
+  {
+   "id": "dp-59",
+   "naam": "Paterswoldsemeer",
+   "soort": "meer",
+   "x": 21.2,
+   "y": 5739.1,
+   "diepte": 3,
+   "vrij": 308.8
+  },
+  {
+   "id": "dp-60",
+   "naam": "Reepriel",
+   "soort": "meer",
+   "x": 48.7,
+   "y": -32185.9,
+   "diepte": 3,
+   "vrij": 250.7
+  },
+  {
+   "id": "dp-61",
+   "naam": "Hoornsemeer",
+   "soort": "meer",
+   "x": 583.8,
+   "y": 4706.6,
+   "diepte": 3,
+   "vrij": 151.8
+  },
+  {
+   "id": "dp-62",
+   "naam": "Paterswoldsemeer",
+   "soort": "meer",
+   "x": 594,
+   "y": 6259.8,
+   "diepte": 3,
+   "vrij": 173.7
+  },
+  {
+   "id": "dp-63",
+   "naam": "Reepriel",
+   "soort": "meer",
+   "x": 811.8,
+   "y": -31112.5,
+   "diepte": 3,
+   "vrij": 132
+  },
+  {
+   "id": "dp-64",
+   "naam": "Sparregat",
+   "soort": "meer",
+   "x": 3090.4,
+   "y": -32633.3,
+   "diepte": 3,
+   "vrij": 220.9
+  }
+ ]
+}
