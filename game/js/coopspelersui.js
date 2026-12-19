@@ -16,7 +16,7 @@ import { keyTextHtml } from './keycap.js';
 // De gegevens komen uit world.coopSpelers (coopnet.js, gebouwd met coopspelers.js, getest); dit bestand is alleen DOM.
 // Niet door een mens in beeld bekeken.
 import { pingGebaar, zetPassiefGebaar, kanPassiefKiezen, passiefStandVan, setPlayerMuteState, playerMuteState } from './coopnet.js';
-import { isSoloHost } from './coopsolo.js';
+import { isEchteSessie } from './coopsolo.js';
 import { PVP_TEKST } from './cooppvp.js';
 import { PING_TOETSEN } from './coopping.js';
 import { VORM_TEKEN, kanKickVoorstellen, kanOverdragen, overdragenKnopTekst, veiligeKleur, SPELERS_KNOP, groepenVoor } from './coopspelers.js';
@@ -38,7 +38,7 @@ import { startKnop, magStarten } from './playerstatus.js';
 const netStand = (v) => (v === 'lag' || v === 'lost' ? v : 'ok');
 // Een sessie van één (#554, coopsolo.js) is geen samen-sessie: geen spelerslijst, geen "1 speler"-badge
 // en geen avatar-hint alsof je meedoet. In een echte sessie verandert er niets.
-const echteSessie = (world) => !!(world && world.coopNet && !isSoloHost(world));
+const echteSessie = isEchteSessie;
 
 // dempen en blokkeren (#1159): per speler, alleen in het geheugen en op naam; de wereld waarvoor de lijst getekend wordt staat in muteWorld
 let muteWorld = null;

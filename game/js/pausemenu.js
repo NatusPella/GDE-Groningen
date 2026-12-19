@@ -26,7 +26,7 @@ import { mountOnlineInstelling, isOnlineStartOpen } from './onlineconsentui.js';
 import { isLaunchChoiceOpen, isToestemmingOpen } from './launchchoiceui.js';
 import { renderSamenPanel, requestOpenSamen, samenHubTerug, startWachtkamer } from './samenpanel.js';
 import { renderUitnodigen, renderSessie } from './samenkamerui.js';
-import { isSoloHost, stopSoloHost } from './coopsolo.js';
+import { isSoloHost, isEchteSessie, stopSoloHost } from './coopsolo.js';
 import { renderVeroverdPanel } from './veroverdpanel.js';
 import { renderSpelersPanel } from './coopspelersui.js';
 import { renderCheatsPanel, cheatsClick, resetCheatsPanel, cheatsFocus } from './cheatsui.js';
@@ -602,7 +602,7 @@ const plain = (t) => { let o = String(t); let p; do { p = o; o = o.replace(/<[^>
 // the tabs of a section that are there in the main menu too (Opslaan & stoppen of Spel needs a running game)
 const inGameOnly = (of, id) => of === 'spel' && ['acties', 'overzicht', 'samen', 'spelers', 'uitnodigen', 'sessie'].includes(id);
 // Welke tabbladen van Spel er nu zijn: in een echte sessie (geen sessie van één) Spelers, Uitnodigen en Sessie, anders Samen spelen.
-const echteSessieNu = () => !!(world && world.coopNet && !isSoloHost(world));
+const echteSessieNu = () => isEchteSessie(world);
 const spelTabMag = (id) => (id === 'samen' ? !echteSessieNu() : ['spelers', 'uitnodigen', 'sessie'].includes(id) ? echteSessieNu() : true);
 // Spelers (wie er meespeelt) staat onder Samen spelen. Sinds #530 staat daar ook je eigen profiel
 // met de schakelaar Meedoen met andere spelers, dus het tabblad is er ook zonder sessie: anders is
@@ -3033,7 +3033,7 @@ function syncNavBadges() {
   if (aNav) aNav.toggleAttribute('data-new', unseenAchievementCount() > 0);
   // samen spelen is geen rijknop meer: de rail toont bij Spel hoeveel spelers er zijn
   // een sessie van één (#554) is geen samen-sessie: dan blijft de teller leeg, net als zonder sessie
-  const coopN = world && world.coopNet && !isSoloHost(world) && world.coopSpelers ? world.coopSpelers.length : 0;
+  const coopN = isEchteSessie(world) && world.coopSpelers ? world.coopSpelers.length : 0;
   setN('spel', coopN ? String(coopN) : '', coopN ? `${coopN} spelers` : '');
   // het tabblad Spelers onder Samen spelen zegt hetzelfde als de rail: een poppetje en het aantal spelers (#435)
   const tabN = root.querySelector('[data-panel="spel"] [data-count="spelers"]');
@@ -3217,7 +3217,7 @@ function showTab(name, how) {
   tab = name;
   setPauseMenuTabState(name);
   root.dataset.activeTab = name;
-  root.dataset.coop = world && world.coopNet && !isSoloHost(world) ? '1' : '0';
+  root.dataset.coop = isEchteSessie(world) ? '1' : '0';
   for (const b of root.querySelectorAll('.pm-game [data-goto]')) {
     b.setAttribute('aria-current', String(b.dataset.goto === (CHILD[name] || name)));
     b.hidden = !ids.includes(b.dataset.goto);
