@@ -9,6 +9,9 @@ import { gastVrijgesteld } from './flitspaalrules.js';
 import { exempt, charge, agentWatching, roadUnder } from './trafficlaw.js';
 import { hoofdspeler } from './players.js';
 import { updateParkeerbon, BON_BEDRAG, BON_TEKST } from './parkeerbon.js'; // golf4-g1 (B10): the yellow note of Hoofdagent Wolthuis
+import { startRaamboete, tikRaamboete, agentAfstandVan } from './police/raamboete.js'; // #1624: de boete aan het raam
+import { roodGevolg } from './roodgevolg.js'; // #1624: door rood heeft gevolgen
+import { reportCrime } from './crime.js';
 import { signalTick } from './signalcheck.js'; // golf4-g1 (B8): a sharp turn without a signal gets a word from the agent, no fine
 import { SPEED_MARGIN_KMH, MIN_LIMIT_KMH } from './speedlimit.js'; // the same margin as the speed camera, and the sign in the HUD shows it
 
@@ -68,7 +71,34 @@ export function resetOffences() { Object.assign(st, mkState()); }
 // Returns the amount paid (0: not seen, paused or no money).
 function reportOffence(world, kind, x, y) {
   if (!seenOffence(st, world, kind, x, y)) return 0;
+  // #1624: een agent dichtbij en hooguit één ster: de boete komt aan het raam (stop en betaal, of rij door); anders de directe boete van altijd
+  if (!world.raamBoete) {
+    const rb = startRaamboete({ kind, sterren: world.wanted || 0, geld: world.money || 0, agentAfstand: agentAfstandVan(world, x, y), tijd: world.time || 0 });
+    if (rb) { world.raamBoete = rb; world.addMessage(rb.tekst, 5, { kind: 'politie', key: 'raamboete' }); return 0; }
+  }
   return settle(world, kind);
+}
+// elk beeld: wat doet de bestuurder met de agent aan zijn raam? Betalen en weigeren hebben elk hun gevolg; een ster alleen bij weigeren.
+function tikRaamboetes(world) {
+  const rb = world.raamBoete;
+  if (!rb) return;
+  const p = hoofdspeler(world), v = p && p.inVehicle;
+  const uit = tikRaamboete(rb, { tijd: world.time || 0, snelheid: v ? v.speed : 0, agentAfstand: agentAfstandVan(world, p ? p.x : 0, p ? p.y : 0) });
+  if (uit === 'wacht') return;
+  world.raamBoete = null;
+  if (uit === 'geweigerd') {
+    world.addMessage('Je rijdt door terwijl de agent een boete schrijft. Hij noteert je kenteken: nu ben je gezocht.', 5, { kind: 'politie', key: 'raamweigerd' });
+    reportCrime(world, 'boeteWeigeren', { seen: true, severity: 70, maxStars: 1 });
+  } else charge(world, rb.bedrag, uit === 'betaald' ? 'De agent schrijft de boete uit' : OFFENCE_TEXT[rb.kind] + ', de boete komt per post');
+}
+// door rood: het kruisende verkeer reageert (toeter, een zin), zonder schade, ster of geld
+function gevolgRood(world, v) {
+  const lijst = (world.vehicles || []).map((o) => ({ x: o.x, y: o.y, speed: o.speed, isPlayer: o === v || o.driver === 'player' || o.coopBestuurder > 0 }));
+  const r = roodGevolg(lijst, { x: v.x, y: v.y, angle: v.angle }, world.time || 0);
+  const ev = world.audioEvents || (world.audioEvents = []);
+  for (const c of r.claxon) ev.push({ kind: 'horn', x: c.x, y: c.y, low: 1 });
+  if (!r.tekst) return;
+  if (v.coopBestuurder > 0) { if (world.coopMeld) world.coopMeld(v.coopBestuurder, r.tekst); } else world.addMessage(r.tekst, 3.5, { kind: 'politie', key: 'roodgevolg' });
 }
 // the fine, or for a kind without one (OFFENCE_FINE 0) only the agent's word: no money, no star
 function settle(world, kind) {
@@ -94,6 +124,7 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
     for (const h of probes.signalsNear(v.x, v.y)) {
       if (h.bike || h.broken) continue;
       if (crossedStopLine(s.px, s.py, v.x, v.y, v.angle, h) && probes.phaseFor(h, v.angle) === 'red') {
+        gevolgRood(world, v);
         paid += report('roodLicht', v.x, v.y);
         break;
       }
@@ -119,6 +150,7 @@ function stepOffences(s, dt, world, v, mode, probes, report) {
 export function updateOffences(dt, world, probes = {}) {
   if (!dt) return 0;
   guestOffences(dt, world, probes);
+  tikRaamboetes(world);
   // the note under the wiper: the host's own vehicle pays with his money, a guest's vehicle sends him the fine (coopVerkeersboete)
   updateParkeerbon(dt, world, (slot) => { if (slot > 0) { if (typeof world.coopVerkeersboete === 'function') world.coopVerkeersboete(slot, 'parkeerbon'); } else settle(world, 'parkeerbon'); });
   const p = hoofdspeler(world), v = p && p.inVehicle;

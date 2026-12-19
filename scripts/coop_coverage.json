@@ -3793,6 +3793,22 @@
   {
    "glob": "aanhangerlive",
    "reden": "v077-r #1628: toets en beeld van de aanhanger bij het eigen voertuig van de speler; lokaal per speler, geen netwerkstaat, geen hostrecht."
+  },
+  {
+   "glob": "raamboete",
+   "reden": "v077-r #1624: de boete aan het raam voor de bestuurder zelf (stop en betaal, of rij door voor een ster); per speler, eigen geld (#429); een gast houdt de directe boete van coopVerkeersboete (open), niets in de snapshot, geen hostrecht."
+  },
+  {
+   "glob": "roodgevolg",
+   "reden": "v077-r #1624: toeter en zin bij door rood rijden; per speler (de bestuurder hoort zijn eigen zin, een gast via coopMeld), het kruisende verkeer toetert voor wie in de buurt is, geen geld of ster, geen hostrecht."
+  },
+  {
+   "glob": "zoekcirkel",
+   "reden": "v077-r #1624: pure maten van de dagzoekcirkel van de politieheli; de politie is van de wereld, de ring is lokaal beeld bij wie in de buurt is, per speler, niets over het net."
+  },
+  {
+   "glob": "zoekcirkel3d",
+   "reden": "v077-r #1624: tekent de zoekcirkel van de politieheli overdag; lokaal beeld per speler, afstandsbegrensd, geen netwerkstaat."
   }
  ],
  "opslag": {
