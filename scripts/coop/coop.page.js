@@ -282,7 +282,7 @@ async function toLobbyHoofdmenu() {
   log('na-savegame', { spelkeuze, woning, loading: !!document.getElementById('load-screen') });
   let skipping = !CFG.watchOpening;
   (async () => { while (skipping) { if (W() && (W().cameraOverride || (document.getElementById('cine') && document.getElementById('cine').classList.contains('on')))) await holdSkip(); await sleep(2500); } })();
-  await until(() => panel() && !panel().closest('[hidden]') && buttons().length, 480000, 'wachtkamer na het hoofdmenu (body: ' + document.body.className + ')');
+  await until(() => panel() && buttons().length, 480000, 'wachtkamer na het hoofdmenu (body: ' + document.body.className + ')'); // de wachtkamer voert de keuze uit; het paneel mag al achter het tabblad Spelers staan
   skipping = false;
   log('menu-lobby', { titel: title(), knoppen: buttons() });
   shot('lobby-start');

@@ -52,8 +52,9 @@ const MOCK = Math.max(0, Number(arg('mock', SUITE === 'ritreis' ? 2 : SUITE === 
 const SECOND = GASTEN > 1 ? 'gast2' : 'gast'; // wie in de suite 'net' een slecht netwerk krijgt en later vertrekt
 const TEGELIJK = flag('tegelijk'); // alle gasten starten meteen na de host en voeren de code tegelijk in (zoals vrienden in een groepsapp), niet één voor één
 const PUBLIEK = flag('publiek'); // de kamercode-route over de echte openbare brokers en STUN-servers (alleen internet nodig, geen nep-tracker)
-const LIJST = SUITE === 'lijst'; // #983: de gast komt binnen via de openbare sessielijst (nep-MQTT-broker op 127.0.0.1), zonder de kamercode in te typen
-const ROUTE = arg('route', SUITE === 'kamer' || SUITE === 'overdracht' || SUITE === 'overname' || SUITE === 'filmpjewissel' || LIJST ? 'kamer' : 'direct');
+const GEMENGD = flag('gemengd'); // docs/COOP-LOBBY-FLOW.md (met --hoofdmenu): de host maakt de sessie openbaar, gast 1 sluit aan met de code, gast 2 via de lijst van de Serverbrowser (nep-MQTT, zonder internet)
+const LIJST = SUITE === 'lijst' || GEMENGD; // #983: de gast komt binnen via de openbare sessielijst (nep-MQTT-broker op 127.0.0.1), zonder de kamercode in te typen
+const ROUTE = arg('route', SUITE === 'kamer' || SUITE === 'overdracht' || SUITE === 'overname' || SUITE === 'filmpjewissel' || LIJST ? 'kamer' : (HOOFDMENU ? 'kamer' : 'direct'));
 const OUT = path.resolve(arg('out', path.join(os.tmpdir(), 'gde-coop', new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19))));
 const LOCKS = process.env.GDE_LOCKS || path.join(os.homedir(), 'gde-locks');
 // Extra Chromium-vlaggen voor de Electron-instanties (komma-gescheiden). Op een machine waar de
@@ -199,7 +200,7 @@ function start(name, cfg, seed, extraArgs = []) {
   const dir = path.join(OUT, name); fs.mkdirSync(dir, { recursive: true });
   const events = path.join(dir, 'events.jsonl'); fs.writeFileSync(events, '');
   const script = path.join(dir, '_page.js');
-  const pcfg = { ...cfg, name, route: ROUTE, preSave: SUITE === 'net' || SUITE === 'basis' || (SUITE === 'opening' && flag('host-save')), durationS: DURATION, viaMenu: MENU, hoofdmenu: HOOFDMENU, expect: EXPECT, maxSpelers: EXPECT > 8 ? 16 : 0, trackerPort, mqttPort, lijst: LIJST, program: P[name] || [], invuln: flag('invuln'), watchOpening: SUITE === 'opening' && !flag('host-save'), tekstTest: SUITE === 'opening', hostSave: flag('host-save'), gateWachtMs: SUITE === 'gastacties' ? 7000 : 0, wachtkamerMeet: SUITE === 'treinrit' };
+  const pcfg = { ...cfg, name, route: ROUTE, preSave: SUITE === 'net' || SUITE === 'basis' || (SUITE === 'opening' && flag('host-save')), durationS: DURATION, viaMenu: MENU, hoofdmenu: HOOFDMENU, expect: EXPECT, maxSpelers: EXPECT > 8 ? 16 : 0, trackerPort, mqttPort, lijst: LIJST && !(GEMENGD && name !== 'host' && name !== 'gast2'), program: P[name] || [], invuln: flag('invuln'), watchOpening: SUITE === 'opening' && !flag('host-save'), tekstTest: SUITE === 'opening', hostSave: flag('host-save'), gateWachtMs: SUITE === 'gastacties' ? 7000 : 0, wachtkamerMeet: SUITE === 'treinrit' };
   // de spelbot (bot.page.js) als functie, voor de host die het verhaal speelt
   const bot = `window.__botMain = async () => {\n${botCode}\n};\n`;
   fs.writeFileSync(script, `window.__coopCfg = ${JSON.stringify(pcfg)};\n${bot}` + fs.readFileSync(path.join(HERE, 'coop.page.js'), 'utf8'));
