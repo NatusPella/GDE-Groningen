@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { classify, parseFeature, dedupe, recent, monthsSince2000, MAPPING } from './data/mapillary_lib.mjs';
 import { buildOutputs } from './data/mapillary_borden.mjs';
-import { packTable, unpackTable, buildIndex, mergeSigns, auditSigns, mergeFurniture, compassToWorld } from '../game/js/mapillaryborden.js';
+import { loadMapillary, packTable, unpackTable, buildIndex, mergeSigns, auditSigns, mergeFurniture, compassToWorld } from '../game/js/mapillaryborden.js';
 import { tileBbox, quarter, mapFeaturesIn, createClient } from './lib/mapillary_api.mjs';
 import { wgsToWorld } from '../game/js/rdnew.js';
 
@@ -81,6 +81,14 @@ const mf = mergeFurniture([{ k: 'bank', x: wx + 5, y: wy + 2 }], buildIndex(pack
 ok(mf.added === 1 && mf.items.length === 2, 'meubilair: dubbel met de gemeentedata valt af, de rest vult aan');
 ok(JSON.stringify(mergeSigns(planned, index)) === JSON.stringify(mergeSigns(planned, index)), 'deterministisch');
 
+// --- laden (zoals de browser het doet): gzip via fetch, zonder bestand is er gewoon geen echte data ---
+const gz = zlib.gzipSync(Buffer.from(JSON.stringify(packTable(idxRows, ['A1-30', 'B6']))));
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u) => (String(u).includes('mapillary_borden') ? new Response(gz, { status: 200 }) : new Response('', { status: 404 }));
+const loaded = await loadMapillary('http://x/', 'borden'), none = await loadMapillary('http://x/', 'meubilair');
+globalThis.fetch = realFetch;
+ok(loaded && loaded.n === 2 && none === null, 'loadMapillary: laadt het .json.gz, geen bestand geeft null');
+
 // --- API-hulp ---
 const tiles = tileBbox([6.48, 53.17, 6.66, 53.26], 0.01);
 ok(tiles.length === 18 * 9 && tiles.every((b) => (b[2] - b[0]) * (b[3] - b[1]) <= 0.0001 + 1e-9), 'vakken van hoogstens 0,01 graden (0,0001 vierkante graden)');
@@ -90,6 +98,10 @@ const fake = async (u) => { calls++; return { status: 200, ok: true, headers: { 
 const cl = createClient({ token: 'MLY|1|x', fetch: fake, sleep: async () => {} });
 const all = await mapFeaturesIn(cl, [6.5, 53.2, 6.51, 53.21], { objectValues: 'x' });
 ok(calls === 5 && all.length === 12, 'een vol vak (5000) wordt in vieren gesplitst: ' + calls);
+let c500 = 0;
+const f500 = async () => { c500++; if (c500 === 1) return { status: 400, ok: false, headers: { get: () => null }, text: async () => '{"error":{"code":100}}' }; return { status: 200, ok: true, headers: { get: () => null }, json: async () => ({ data: [{}] }) }; };
+const all2 = await mapFeaturesIn(createClient({ token: 'MLY|1|x', fetch: f500, sleep: async () => {} }), [6.5, 53.2, 6.51, 53.21], { objectValues: 'x' });
+ok(all2.length === 4, 'een zwaar vak (400/500) wordt in vieren gesplitst: ' + all2.length);
 let sl = 0, st = 0;
 const clk = createClient({ token: 'MLY|1|x', fetch: async () => ({ status: ++st < 3 ? 429 : 200, ok: st >= 3, headers: { get: () => null }, json: async () => ({ data: [] }) }), sleep: async (ms) => { sl += ms; }, now: () => 0 });
 await clk.getJson('/images?bbox=1');

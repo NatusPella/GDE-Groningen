@@ -7,8 +7,8 @@
 //   applyStreetViewWall(profile, rec, nearestWall) -> profiel   voorrang: handmatige override (landmarks, wallSrc 'landmark') > straatbeeld > schatting
 import { rdToWorld } from './rdnew.js';
 
-export const MIN_CONFIDENCE = 2;
-export const MATCH_M = 6;
+const MIN_CONFIDENCE = 2;
+const MATCH_M = 6;
 
 export function packGevel(rows) {
   const s = rows.slice().sort((a, b) => a.rx - b.rx || a.ry - b.ry);

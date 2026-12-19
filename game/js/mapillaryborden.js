@@ -11,9 +11,8 @@
 //   mergeFurniture(items, index, kindMap) -> aanvulling op de gemeentedata
 import { rdToWorld } from './rdnew.js';
 
-export const MATCH_M = 12;      // een echt bord binnen 12 m van de beoogde plek is leidend
-export const CELL = 40;
-export const EPOCH_YEAR = 2000;
+const MATCH_M = 12;      // een echt bord binnen 12 m van de beoogde plek is leidend
+const CELL = 40;
 
 // --- compacte tabel -----------------------------------------------------------------------------------------------------
 // rows: [{ rx, ry (RD m), id (klasse), hdg (graden of null), first, last (maanden sinds 2000-01) }]
@@ -66,7 +65,7 @@ export function buildIndex(tbl) {
 
 // Kan een beoogd bord (regelgebaseerd, catalog-id) dezelfde zijn als een echt bord? Dezelfde klasse, of dezelfde reeks (A1-30 en A1-50
 // zijn beide een snelheidsbord: dan geldt het echte getal; de limiet blijft uit speedlimit.js komen).
-export const sameKind = (a, b) => a === b || (/^A1-\d+$/.test(a) && /^A1-\d+$/.test(b));
+const sameKind = (a, b) => a === b || (/^A1-\d+$/.test(a) && /^A1-\d+$/.test(b));
 
 // planned: [{ id, x, y, a, ... }] (placement.js roadSignsForMap). Per beoogd bord het dichtstbijzijnde echte bord van dezelfde soort
 // binnen opts.r m: dat is leidend voor positie, hoek (als bekend) en klasse. Echte borden zonder beoogd bord, die ook niet binnen

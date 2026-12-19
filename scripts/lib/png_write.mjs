@@ -28,6 +28,17 @@ export function contactSheet(cells, { cols = 4, cw = 200, ch = 190 } = {}) {
         out[o] = c.img.data[s]; out[o + 1] = c.img.data[s + 1]; out[o + 2] = c.img.data[s + 2];
       }
     }
+    // de omtrek van het masker (rood) in de foto
+    if (c.img && c.quad) {
+      const f = Math.max(c.img.w / tw, c.img.h / th), q = c.quad[0];
+      for (let i = 0; i < q.length; i++) {
+        const [x0, y0] = q[i], [x1, y1] = q[(i + 1) % q.length];
+        for (let t = 0; t <= 60; t++) {
+          const x = Math.round(((x0 + (x1 - x0) * t / 60) * c.img.w) / f), y = Math.round(((y0 + (y1 - y0) * t / 60) * c.img.h) / f);
+          if (x >= 0 && x < tw && y >= 0 && y < th) { const o = ((oy + 4 + y) * W + ox + 4 + x) * 3; out[o] = 255; out[o + 1] = 0; out[o + 2] = 0; }
+        }
+      }
+    }
     // onder de foto: de kleur per beeld (kleine vlakken) en rechts het eindresultaat
     (c.colours || []).slice(0, 3).forEach((k, j) => fill(ox + 4 + j * 40, oy + th + 8, 36, 32, k));
     if (c.final) fill(ox + cw - 84, oy + th + 8, 76, 32, c.final);

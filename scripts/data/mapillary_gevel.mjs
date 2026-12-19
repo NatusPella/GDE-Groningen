@@ -3,14 +3,14 @@
 // (detections) voor de gebouwvlakken, de miniatuur tijdelijk in <cache>/img (buiten git), de mediane gevelkleur (scripts/lib/facade_color.mjs).
 // Uitvoer: game/data/gevelkleuren_straatbeeld.json.gz: alleen positie, kleur, aantal beelden en spreiding (geen foto's, geen bijdragers).
 //   node scripts/data/mapillary_gevel.mjs --osm=<map met c*_*.json.gz> --top=<top1000.json> [--cache=data/cache/mapillary] [--straal=1200] [--max=2000]
-//        [--fase=panden|beelden|kleur|alles] [--bladen=<n>] [--steekproef=<aantal bladen, 12 per blad>]
+//        [--detecties] [--bladen=<n>] [--bouw-alleen]
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { createClient, findToken, mask, qs, tileBbox, quarter } from '../lib/mapillary_api.mjs';
 import { decodeDetectionGeometry } from '../lib/mvt_polygon.mjs';
 import { facadeColor } from '../lib/facade_color.mjs';
-import { decodeJpeg } from '../lib/jpeg_decode.mjs';
+import { decodeImage } from '../lib/image_decode.mjs';
 import { contactSheet } from '../lib/png_write.mjs';
 import { wgsToRd } from '../../game/js/rdnew.js';
 import { packGevel } from '../../game/js/gevelkleurbron.js';
@@ -24,7 +24,7 @@ export const HFOV = 70; // aangenomen horizontale beeldhoek van een gewone foto 
 const toM = (lat0, lon0, lat, lon) => [(lon - lon0) * KLAT * Math.cos((lat0 * Math.PI) / 180), (lat - lat0) * KLAT]; // oost, noord
 export const normDeg = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
 
-// gevels van een polygoon [[lat, lon], ...]: [{ mx, my (middelpunt, m, t.o.v. het zwaartepunt), nx, ny (uitwaartse normaal), len }]
+// gevels van een polygoon [[lat, lon], ...]: [{ ax, ay, bx, by (eindpunten), mx, my (middelpunt, m, t.o.v. het zwaartepunt), nx, ny (uitwaartse normaal), len }]
 export function facades(poly) {
   const lat0 = poly.reduce((s, p) => s + p[0], 0) / poly.length, lon0 = poly.reduce((s, p) => s + p[1], 0) / poly.length;
   const P = poly.map(([la, lo]) => toM(lat0, lon0, la, lo));
@@ -35,7 +35,7 @@ export function facades(poly) {
   for (let i = 0; i < P.length - 1; i++) {
     const dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], len = Math.hypot(dx, dy);
     if (len < 4) continue;
-    out.push({ mx: (P[i][0] + P[i + 1][0]) / 2, my: (P[i][1] + P[i + 1][1]) / 2, nx: (sgn * dy) / len, ny: (-sgn * dx) / len, len });
+    out.push({ ax: P[i][0], ay: P[i][1], bx: P[i + 1][0], by: P[i + 1][1], mx: (P[i][0] + P[i + 1][0]) / 2, my: (P[i][1] + P[i + 1][1]) / 2, nx: (sgn * dy) / len, ny: (-sgn * dx) / len, len });
   }
   return { lat0, lon0, edges: out };
 }
@@ -47,9 +47,9 @@ export function candidates(poly, images, nowMs = Date.now()) {
     const [cx, cy] = toM(lat0, lon0, im.lat, im.lon);
     for (const e of edges) {
       const vx = cx - e.mx, vy = cy - e.my, d = Math.hypot(vx, vy);
-      if (d < 5 || d > 35) continue;
+      if (d < 5 || d > 30) continue;
       const facing = (vx * e.nx + vy * e.ny) / d; // 1 = recht voor de gevel
-      if (facing < 0.5) continue;
+      if (facing < 0.6) continue;
       const bearing = (Math.atan2(-vx, -vy) * 180) / Math.PI; // van de camera naar de gevel, kompas
       const delta = normDeg(bearing - im.compass);
       if (Math.abs(delta) > 35) continue;
@@ -72,37 +72,53 @@ export function pickImages(cands, k = 3) {
 // waar valt het gevelmidden in het beeld (0..1 van links naar rechts)
 export const projectX = (delta, hfov = HFOV) => 0.5 + Math.tan((delta * Math.PI) / 180) / (2 * Math.tan((hfov * Math.PI) / 360));
 
-const ringBox = (r) => { let a = 1, b = 0, c = 1, d = 0; for (const [x, y] of r) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } return [a, b, c, d]; };
-const ringArea = (r) => { let s = 0; for (let i = 0; i < r.length; i++) { const j = (i + 1) % r.length; s += r[i][0] * r[j][1] - r[j][0] * r[i][1]; } return Math.abs(s) / 2; };
-// detections: [{ value, geometry (base64) }] -> { building (ringen van het vlak dat het gevelmidden bevat), exclude, road }
-export function segments(dets, xNorm) {
-  const buildings = [], exclude = [], road = [];
+// De detecties (Mapillary) geven voor de meeste beelden geen gebouwvlak (alleen voorwerpen en borden), dus het masker komt uit de
+// bekende voetafdruk: de gevel wordt met een gewone cameramodel in het beeld geprojecteerd (camerahoogte 1,8 m, geen kanteling, brandpuntsafstand
+// uit een horizontale beeldhoek van 68 graden voor de lange zijde). Het masker is het middenstuk van de gevel (15% van de rand af, van 1,5 m tot
+// hoogte min 1,2 m; bij een pand van 8 m of hoger vanaf 3,4 m, boven de winkelpui, want de pui zegt niets over de gevel): daar zitten de minste auto's, stoepen en dakranden.
+export const FOCAL_FOV = 68, CAM_H = 1.8;
+export function projectFacade(cand, w, h, height = 10, { inset = 0.22, z0 = height >= 8 ? 3.4 : 1.5, zTop = 1.2 } = {}) {
+  const th = (cand.img.compass * Math.PI) / 180, dx = Math.sin(th), dy = Math.cos(th), rx = Math.cos(th), ry = -Math.sin(th);
+  const f = (Math.max(w, h) / 2) / Math.tan((FOCAL_FOV * Math.PI) / 360);
+  const e = cand.edge, pt = (px, py, z) => {
+    const vx = px - cand.cx, vy = py - cand.cy, fwd = vx * dx + vy * dy, right = vx * rx + vy * ry;
+    if (fwd < 1) return null;
+    return [0.5 + (f * right / fwd) / w, 0.5 - (f * (z - CAM_H) / fwd) / h];
+  };
+  const ax = e.ax + (e.bx - e.ax) * inset, ay = e.ay + (e.by - e.ay) * inset, bx = e.bx + (e.ax - e.bx) * inset, by = e.by + (e.ay - e.by) * inset;
+  const top = Math.max(z0 + 1.5, height - zTop);
+  const q = [pt(ax, ay, z0), pt(bx, by, z0), pt(bx, by, top), pt(ax, ay, top)];
+  if (q.some((p) => !p)) return null;
+  // minstens de helft van het vlak moet in beeld liggen
+  const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+  const ix = Math.max(0, Math.min(1, Math.max(...xs)) - Math.max(0, Math.min(...xs))), iy = Math.max(0, Math.min(1, Math.max(...ys)) - Math.max(0, Math.min(...ys)));
+  const wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys);
+  if (wx < 0.12 || wy < 0.1 || (ix * iy) / (wx * wy) < 0.5) return null;
+  return [q];
+}
+// detections: [{ value, geometry (base64) }] -> { exclude: voertuigen, mensen, palen, begroeiing enz. (ringen), road }
+export function segments(dets) {
+  const exclude = [], road = [];
   for (const d of dets) {
-    let feats; try { feats = decodeDetectionGeometry(d.geometry); } catch { continue; }
     const v = d.value || '';
+    let feats; try { feats = decodeDetectionGeometry(d.geometry); } catch { continue; }
     for (const f of feats) {
-      if (v === 'construction--structure--building') buildings.push(f.rings);
-      else if (/^(nature--sky|nature--vegetation|nature--terrain|object--vehicle|human--|object--support|object--street-light|marking|construction--flat--(sidewalk|curb))/.test(v) || v.startsWith('nature--') || v.startsWith('object--')) exclude.push(...f.rings);
-      else if (v.startsWith('construction--flat--road')) road.push(...f.rings);
+      if (v.startsWith('construction--flat--road')) road.push(...f.rings);
+      else if (/^(nature--|human--|object--vehicle|object--support|object--street-light|object--trash|object--bench|object--bike|object--banner|construction--barrier|marking--)/.test(v)) exclude.push(...f.rings);
     }
   }
-  // het gebouwvlak dat xNorm bevat (grootste); anders het gebouwvlak dat er het dichtst bij ligt
-  let best = null, bs = -1;
-  for (const rings of buildings) {
-    const b = rings.map(ringBox), x0 = Math.min(...b.map((q) => q[0])), x1 = Math.max(...b.map((q) => q[1]));
-    if (xNorm < x0 - 0.02 || xNorm > x1 + 0.02) continue;
-    const a = rings.reduce((s, r) => s + ringArea(r), 0);
-    if (a > bs) { bs = a; best = rings; }
-  }
-  return best && bs > 0.02 ? { building: best, exclude, road } : null;
+  return { exclude, road };
 }
 
 // kleur van een pand uit de per-beeld-uitkomsten: mediaan per kanaal, spreiding = grootste afstand tot de mediaan
 export function aggregate(colours) {
   if (!colours.length) return null;
   const med = [0, 1, 2].map((k) => { const s = colours.map((c) => c[k]).sort((a, b) => a - b); return s[s.length >> 1]; });
-  const spread = Math.max(...colours.map((c) => Math.round((Math.abs(c[0] - med[0]) + Math.abs(c[1] - med[1]) + Math.abs(c[2] - med[2])) / 3)));
-  return { rgb: med, hex: (med[0] << 16) | (med[1] << 8) | med[2], n: colours.length, spread };
+  const d = (c) => Math.round((Math.abs(c[0] - med[0]) + Math.abs(c[1] - med[1]) + Math.abs(c[2] - med[2])) / 3);
+  // alleen beelden die het eens zijn (binnen 28 van de mediaan) tellen mee voor de betrouwbaarheid; de kleur is dan hun mediaan
+  const agree = colours.filter((c) => d(c) <= 28);
+  if (agree.length >= 1 && agree.length < colours.length) return aggregate(agree);
+  return { rgb: med, hex: (med[0] << 16) | (med[1] << 8) | med[2], n: colours.length, spread: Math.max(...colours.map(d)) };
 }
 
 // --- panden uit de OSM-tegels ----------------------------------------------------------------------------------------------
@@ -122,7 +138,8 @@ function loadBuildings(osmDir, topFile, straal, max) {
       const dc = Math.hypot((lat - CENTER.lat) * KLAT, (lon - CENTER.lon) * KLAT * Math.cos((lat * Math.PI) / 180));
       const isTop = topIds.has(id);
       if (!isTop && dc > straal) continue;
-      out.push({ id, lat, lon, g, top: isTop ? topIds.get(id) : null, dc });
+      const lv = Number(e.tags['building:levels']), hh = Number(String(e.tags.height || '').replace(',', '.'));
+      out.push({ id, lat, lon, g, top: isTop ? topIds.get(id) : null, dc, height: Number.isFinite(hh) && hh > 2 ? hh : Number.isFinite(lv) && lv > 0 ? Math.min(40, lv * 3 + 1.5) : 10 });
     }
   }
   tags.clear();
@@ -177,23 +194,25 @@ async function main() {
     const cols = [], previews = [];
     for (const c of picks) {
       const jf = path.join(imgDir, c.img.id + '.jpg'), df = path.join(detDir, c.img.id + '.json');
-      if (!fs.existsSync(df)) { if (!client) continue; try { const j = await client.getJson('/' + c.img.id + '/detections?fields=value,geometry'); fs.writeFileSync(df, JSON.stringify(j.data || [])); nDet++; } catch (e) { continue; } }
+      // de detecties (voorwerpen, asfalt) zijn een extra: alleen met --detecties worden ze gevraagd (kost een verzoek per beeld)
+      if (!fs.existsSync(df) && client && process.argv.includes('--detecties')) { try { const j = await client.getJson('/' + c.img.id + '/detections?fields=value,geometry'); fs.writeFileSync(df, JSON.stringify(j.data || [])); nDet++; } catch (e) { /* zonder */ } }
       if (!fs.existsSync(jf)) { if (!client) continue; try { fs.writeFileSync(jf, await client.getBinary(c.img.url)); nDl++; } catch (e) { continue; } }
-      let img; try { img = decodeJpeg(fs.readFileSync(jf)); } catch { continue; }
-      const seg = segments(JSON.parse(fs.readFileSync(df, 'utf8')), projectX(c.delta));
-      if (!seg) { stat.zonderVlak++; continue; }
-      const col = facadeColor(img, seg);
+      let img; try { img = decodeImage(fs.readFileSync(jf)); } catch { continue; }
+      const quad = projectFacade(c, img.w, img.h, b.height);
+      if (!quad) { stat.zonderVlak++; continue; }
+      const seg = segments(fs.existsSync(df) ? JSON.parse(fs.readFileSync(df, 'utf8')) : []);
+      const col = facadeColor(img, { building: quad, exclude: seg.exclude, road: seg.road });
       if (!col) { stat.zonderKleur++; continue; }
-      cols.push(col.rgb); previews.push({ img, colours: [col.rgb] });
+      cols.push(col.rgb); previews.push({ img, colours: [col.rgb], quad });
     }
     const agg = aggregate(cols);
     if (!agg) continue;
     stat.ok++;
     const [rx, ry] = wgsToRd(b.lat, b.lon);
     rows.push({ id: b.id, rx: Math.round(rx * 10) / 10, ry: Math.round(ry * 10) / 10, hex: agg.hex, n: agg.n, spread: agg.spread, top: b.top !== null });
-    sheet.push({ img: previews[0].img, colours: cols, final: agg.rgb, id: b.id });
+    sheet.push({ img: previews[0].img, quad: previews[0].quad, colours: cols, final: agg.rgb, id: b.id });
   }
-  console.log(`detecties nieuw ${nDet}, miniaturen nieuw ${nDl}, panden met kleur ${stat.ok} (zonder beeld ${stat.zonderBeeld}, zonder gebouwvlak ${stat.zonderVlak}, zonder kleur ${stat.zonderKleur})` + (client ? `, verzoeken ${client.requests}, x-app-usage ${client.usage}` : ''));
+  console.log(`detecties nieuw ${nDet}, miniaturen nieuw ${nDl}, panden met kleur ${stat.ok} (zonder beeld ${stat.zonderBeeld}, zonder gevelvlak in beeld ${stat.zonderVlak}, zonder kleur ${stat.zonderKleur})` + (client ? `, verzoeken ${client.requests}, x-app-usage ${client.usage}` : ''));
   fs.writeFileSync(path.join(cache, 'gevel_rijen.json'), JSON.stringify(rows));
   const buf = zlib.gzipSync(Buffer.from(JSON.stringify({ bron: 'Mapillary-bijdragers (CC BY-SA 4.0)', datum: new Date().toISOString().slice(0, 10), ...packGevel(rows) })), { level: 9 });
   fs.writeFileSync('game/data/gevelkleuren_straatbeeld.json.gz', buf);

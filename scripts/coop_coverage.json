@@ -2559,12 +2559,44 @@
    },
    "status": "OK",
    "prio": "-"
+  },
+  {
+   "id": "echte-data-straatbeeld",
+   "naam": "Echte data uit straatbeeld (borden, meubilair, gevelkleur)",
+   "groep": "Wereld en omgeving",
+   "modules": [
+    "mapillaryborden*",
+    "gevelkleurbron*"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Precies hetzelfde: statische bestanden in game/data die elke speler zelf laadt en deterministisch samenvoegt met de kaart; er gaat geen bericht over het netwerk.",
+   "beloning": "Geen.",
+   "wegval": "Niets te herstellen: de data staat niet in een save en verandert niet tijdens het spel.",
+   "test": [
+    "scripts/mapillary_borden_test.mjs",
+    "scripts/mapillary_gevel_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "## Echte data uit straatbeeld (#1726)"
+   },
+   "status": "OK",
+   "prio": "-"
   }
  ],
  "nietCoopRelevant": [
-  {"glob":"wasm/*","reden":"0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."},
-  {"glob": "sim/*", "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."},
-  {"glob": "simkernelbridge", "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."},
+  {
+   "glob": "wasm/*",
+   "reden": "0.77 #1460 (ADR 0076): pure rekenkernen (Rust naar WASM met JS-terugval) over typed arrays; elke speler rekent lokaal, er gaat niets over het net en de uitkomst is bitgelijk aan de JS-terugval, dus een gast zonder WASM ziet hetzelfde (docs/WASM-KERNEN.md)."
+  },
+  {
+   "glob": "sim/*",
+   "reden": "0.77 #1460 v077-b: de pure sim-kern (typed arrays, geen THREE en geen wereld): rekent de eigen wereldkopie van elke speler, er gaat niets over het net en de host heeft geen aparte rol."
+  },
+  {
+   "glob": "simkernelbridge",
+   "reden": "0.77 #1460 v077-b: de brug naar de sim-kern (typed arrays) voor de eigen wereldkopie van elke speler; er gaat niets over het net, het protocol is ongewijzigd en de host heeft geen aparte rol. Remote spelers en voertuigen zijn gewone entiteiten in de lijst."
+  },
   {
    "glob": "homeplanlive",
    "reden": "0.72 #1372: de levende laag van de hoeve- en museumplattegrond; elke speler betreedt zijn eigen woning lokaal, er gaat niets over het net en de host heeft geen aparte rol."
@@ -3640,11 +3672,11 @@
   {
    "glob": "dagstaatbed",
    "reden": "S16 #1683: pure dagstaat en spaardoelkeuze; de ochtendmeting staat op de eigen wereld van de speler en niets gaat over het net."
-  },  {
+  },
+  {
    "glob": "dagmetingbron",
    "reden": "v077-s #1683: leest alleen de eigen save, prestaties en kilometers van de speler zelf voor de kaart bij het bed; niets gaat over het net."
   },
-
   {
    "glob": "fotodoel",
    "reden": "S16 #1678 en #1685: pure foto- en filmregels; elke speler maakt zijn eigen foto's en lijstjes, niets gaat over het net."

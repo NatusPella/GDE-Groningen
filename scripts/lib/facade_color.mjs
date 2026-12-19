@@ -62,7 +62,7 @@ export function facadeColor(src, { building, exclude = [], road = [] }, { minPx 
   const L = px.map(([r, g, b]) => lum(r, g, b));
   const ml = median(L);
   // ramen en deuren: veel donkerder dan de gevel, of glas (blauwig en donker); spiegelingen en lucht (heel licht en blauwig)
-  const keep = px.filter(([r, g, b], i) => L[i] > 0.45 * ml && L[i] < 245 && !(b > r + 18 && b > g + 6 && L[i] < ml * 1.05) && !(b > r + 25 && L[i] > 200));
+  const keep = px.filter(([r, g, b], i) => L[i] > 0.45 * ml && L[i] < 245 && !(b > r + 12) && !(g > r + 8 && g > b + 8));
   if (keep.length < minPx * 0.6) return null;
   // k-means, k = 3, begin op de helderheidskwantielen (deterministisch)
   const order = keep.map((p, i) => i).sort((a, b) => lum(...keep[a]) - lum(...keep[b]));

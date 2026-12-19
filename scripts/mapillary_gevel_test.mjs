@@ -6,8 +6,8 @@ import zlib from 'node:zlib';
 import { decodeDetectionGeometry, encodePolygonTile } from './lib/mvt_polygon.mjs';
 import { facadeColor, rasterize, toHex } from './lib/facade_color.mjs';
 import { contactSheet } from './lib/png_write.mjs';
-import { facades, candidates, pickImages, projectX, segments, aggregate } from './data/mapillary_gevel.mjs';
-import { packGevel, buildGevelIndex, streetViewWall, applyStreetViewWall } from '../game/js/gevelkleurbron.js';
+import { facades, candidates, pickImages, projectX, projectFacade, segments, aggregate } from './data/mapillary_gevel.mjs';
+import { loadGevelkleuren, packGevel, buildGevelIndex, streetViewWall, applyStreetViewWall } from '../game/js/gevelkleurbron.js';
 import { wgsToRd, rdToWorld } from '../game/js/rdnew.js';
 
 let n = 0;
@@ -61,10 +61,9 @@ ok(dist(facadeColor(scene({ brick: [225, 218, 200] }), polys).rgb, [225, 218, 20
 const b64 = (rings) => encodePolygonTile(rings).toString('base64');
 const dets = [{ value: 'construction--structure--building', geometry: b64([[[0.1, 0.15], [0.5, 0.15], [0.5, 0.8], [0.1, 0.8]]]) }, { value: 'construction--structure--building', geometry: b64([[[0.55, 0.1], [0.95, 0.1], [0.95, 0.8], [0.55, 0.8]]]) },
   { value: 'nature--sky', geometry: b64([[[0, 0], [1, 0], [1, 0.1], [0, 0.1]]]) }, { value: 'construction--flat--road', geometry: b64([[[0, 0.85], [1, 0.85], [1, 1], [0, 1]]]) }, { value: 'human--person--individual', geometry: b64([[[0.2, 0.5], [0.25, 0.5], [0.25, 0.7], [0.2, 0.7]]]) }];
-const s1 = segments(dets, 0.75);
-ok(s1 && s1.building[0][0][0] > 0.5 && s1.exclude.length >= 2 && s1.road.length === 1, 'segments: kiest het gebouwvlak onder het gevelmidden, lucht en mensen vallen eruit');
-ok(segments(dets, 0.52) === null || segments(dets, 0.52).building[0][0][0] < 0.6, 'segments: tussen twee vlakken een naburig vlak of niets');
-ok(segments([], 0.5) === null, 'geen detecties, geen vlak');
+const s1 = segments(dets);
+ok(s1.exclude.length >= 2 && s1.road.length === 1, 'segments: voertuigen, mensen en begroeiing vallen eruit, het asfalt is de referentie');
+ok(segments([]).exclude.length === 0 && segments([{ value: 'x', geometry: '!!' }]).road.length === 0, 'geen of kapotte detecties: lege lijsten');
 
 // --- beeldkeuze ---
 const lat0 = 53.2194, lon0 = 6.5665, KLAT = 111320, KLON = KLAT * Math.cos(lat0 * Math.PI / 180);
@@ -74,16 +73,28 @@ ok(F.edges.length === 4 && F.edges.every((e) => Math.abs(e.len - 20) < 0.3 && Ma
 ok(F.edges.every((e) => e.mx * e.nx + e.my * e.ny > 0), 'de normalen wijzen naar buiten');
 const NOW = Date.UTC(2026, 11, 19);
 const cam = (id, dxm, dym, compass, years = 1, seq = 's') => ({ id, lat: lat0 + dym / KLAT, lon: lon0 + dxm / KLON, compass, captured: NOW - years * 365.25 * 86400000, seq });
-const imgs = [cam('zuid', 0, -30, 0), cam('zuid-af', 0, -30, 90), cam('verweg', 0, -80, 0), cam('binnen', 0, -17, 0), cam('noord', 0, 32, 180, 2), cam('ver-zuid', 30, -30, 0, 0.5), cam('oost-van-binnenuit', 0, 0, 0)];
+const imgs = [cam('zuid', 0, -28, 0), cam('zuid-af', 0, -30, 90), cam('verweg', 0, -80, 0), cam('binnen', 0, -17, 0), cam('noord', 0, 28, 180, 2), cam('ver-zuid', 30, -30, 0, 0.5), cam('oost-van-binnenuit', 0, 0, 0)];
 const c = candidates(poly, imgs, NOW), ids = c.map((x) => x.img.id);
 ok(ids.includes('zuid') && ids.includes('noord') && ids.includes('binnen'), 'beelden op 20-30 m recht voor een gevel zijn kandidaat');
 ok(!ids.includes('zuid-af') && !ids.includes('verweg') && !ids.includes('oost-van-binnenuit'), 'kijkt van het pand af, te ver of op het pand zelf: geen kandidaat');
-ok(c.every((x) => x.d >= 5 && x.d <= 35 && Math.abs(x.delta) <= 35), 'afstand 5-35 m en hoek binnen 35 graden');
+ok(c.every((x) => x.d >= 5 && x.d <= 30 && Math.abs(x.delta) <= 35), 'afstand 5-35 m en hoek binnen 35 graden');
 ok(Math.abs(c.find((x) => x.img.id === 'zuid').delta) < 1, 'de kijkrichting wijst op het gevelmidden');
 const pk = pickImages(c, 3);
 ok(pk.length >= 2 && pk.length <= 3 && pk.every((p, i) => pk.every((q, j) => i === j || Math.hypot(p.cx - q.cx, p.cy - q.cy) >= 8)), 'hoogstens 3 beelden, onderling 8 m uit elkaar');
 ok(JSON.stringify(candidates(poly, imgs, NOW).map((x) => x.img.id)) === JSON.stringify(ids), 'deterministische volgorde');
 ok(Math.abs(projectX(0) - 0.5) < 1e-9 && projectX(20) > 0.5 && projectX(-20) < 0.5, 'projectie: midden bij delta 0');
+
+// --- het gevelvlak in het beeld (cameramodel) ---
+const zuid = c.find((x) => x.img.id === 'zuid'), q = projectFacade(zuid, 640, 480, 10);
+ok(q && q.length === 1 && q[0].length === 4, 'projectFacade: een vierhoek');
+const qx = q[0].map((p) => p[0]), qy = q[0].map((p) => p[1]);
+ok(Math.min(...qx) > 0 && Math.max(...qx) < 1 && Math.abs((Math.min(...qx) + Math.max(...qx)) / 2 - 0.5) < 0.02, 'recht voor de gevel: het vlak staat in het midden van het beeld');
+ok(qy[0] > qy[3] && qy[3] < 0.35 && qy[0] < 0.5, 'onderrand onder de bovenrand, het vlak staat boven de horizon (bovenverdiepingen)');
+const nr = c.find((x) => x.img.id === 'noord');
+ok(projectFacade(nr, 480, 640, 10) !== null, 'ook een staand beeld');
+ok(projectFacade({ ...zuid, cy: F.edges[0].my - 0.2, cx: 0 }, 640, 480, 10) === null, 'een camera vlak bij het vlak (fwd < 1): geen vlak');
+const wide = projectFacade(c.find((x) => x.img.id === 'binnen'), 640, 480, 10);
+ok(wide === null || Math.max(...wide[0].map((p) => p[0])) - Math.min(...wide[0].map((p) => p[0])) > Math.max(...qx) - Math.min(...qx), 'dichterbij is het vlak breder');
 
 // --- samenvoegen en data ---
 const ag = aggregate([[150, 70, 52], [152, 72, 50], [140, 60, 45]]);
@@ -101,6 +112,15 @@ const nw = (rgb) => ({ k: rgb[0] > 140 ? 'baksteen-rood' : 'pleister-wit', hex: 
 ok(applyStreetViewWall({ wall: 'x', wallSrc: 'stijl' }, rec, nw).wallSrc === 'straatbeeld' && applyStreetViewWall({ wall: 'x', wallSrc: 'stijl' }, rec, nw).wall === 'baksteen-rood', 'straatbeeld gaat voor de schatting');
 ok(applyStreetViewWall({ wall: 'x', wallSrc: 'landmark', wallHex: 5 }, rec, nw).wallHex === 5, 'de handmatige override van de landmarks gaat voor straatbeeld');
 ok(applyStreetViewWall({ wall: 'x', wallSrc: 'osm-kleur' }, rec, nw).wallSrc === 'straatbeeld', 'straatbeeld gaat ook voor de OSM-kleur');
+
+// --- laden ---
+const realFetch = globalThis.fetch;
+globalThis.fetch = async () => new Response(zlib.gzipSync(Buffer.from(JSON.stringify(tbl))), { status: 200 });
+const lg = await loadGevelkleuren('http://x/');
+globalThis.fetch = async () => new Response('', { status: 404 });
+const lg2 = await loadGevelkleuren('http://x/');
+globalThis.fetch = realFetch;
+ok(lg && lg.n === 2 && lg2 === null, 'loadGevelkleuren: laadt het .json.gz, geen bestand geeft null');
 
 // --- contactblad ---
 const png = contactSheet([{ img: scene(), colours: [[150, 70, 52]], final: [150, 70, 52] }]);

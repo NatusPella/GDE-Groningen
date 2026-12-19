@@ -1415,3 +1415,7 @@ Doel van de eigenaar (19-12): alles samen, of ieder zijn eigen verhaal alsof je 
 - *Tests:* `scripts/storygroups_live_test.mjs` (host + 3 spelers over de echte netcode in twee groepen, J/N, filmpje alleen naar de eigen groep, pauze, verzoekBlok, tags, HUD-uur, hernummering).
 
 *Niet bekeken in beeld:* alles. In Electron met host en twee gasten controleren: de J/N-kaart en de knoppen onder Wie speelt wat, een filmpje van groep 1 terwijl groep 2 rijdt, M11 of M13 in een groep terwijl de ander overdag speelt, een hostwissel met twee lopende groepen. Niet gedaan: botsing tussen een missievoertuig van groep A en spelers van groep B (de tags en `visibility` bestaan, het verkeer- en botsingspad is niet aangepast), en de dialoogpauze per groep (dialogen pauzeren de wereld in dit spel niet; alleen filmpjes en schermen die `uiPaused` zetten).
+
+## Echte data uit straatbeeld (#1726)
+
+Echte posities van verkeersborden en straatmeubilair (`mapillaryborden.js`) en gevelkleuren (`gevelkleurbron.js`) zijn wereldgeometrie: statische bestanden in `game/data/`, die elke speler zelf laadt en met dezelfde kaart op dezelfde manier samenvoegt (geen willekeur, geen tijd). Een gast ziet dus precies hetzelfde als de host; er gaat niets over het net en niets in een save; wie later aansluit of een host die wisselt merkt niets. Beloning en voortgang: geen. Test: `scripts/mapillary_borden_test.mjs` (deterministisch samenvoegen), `scripts/mapillary_gevel_test.mjs`.

@@ -9,6 +9,7 @@ elke versie is één `## [x.y.z]`-blok met Nederlandse regels.
 
 ## [Unreleased]
 
+- Echte data uit straatbeeld (#1726): de posities van verkeersborden en straatmeubilair (lantaarnpalen, banken, afvalbakken, fietsenrekken, kolken, putdeksels, wegmarkering) komen uit Mapillary-straatbeeld (CC BY-SA 4.0; alleen feiten, geen foto's) en de borden staan waar het bord in het echt staat zodra de bordplaatsing de koppeling gebruikt; gevelkleuren per pand uit straatbeeld; de credits noemen de bron; Samen spelen: statische wereldgegevens, voor iedereen hetzelfde; nog niet in beeld bekeken.
 - Bewoners (#1162): Oma Trijntje, Lammert en Tinus lopen rond in hun eigen huis (alleen over vrije plekken, nooit in een wand of meubel); lokaal per speler; nog niet in beeld bekeken.
 - Opdracht in een pand (#1163): een missiestap 'pand' laat je een pand van een bepaald soort binnengaan, er blijven of bij een voorwerp staan (de toonbank) en weer naar buiten gaan; per speler; nog geen missie gebruikt hem.
 - Erfsingel (#1353): een afgelegen boerderij met erf krijgt een hoge windhaag om drie zijden met een open zijde; nog niet in beeld bekeken.

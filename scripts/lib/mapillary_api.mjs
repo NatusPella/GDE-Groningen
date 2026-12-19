@@ -16,7 +16,7 @@ export const readToken = (opts) => { const t = findToken(opts); return t ? t.val
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Een client. opts.fetch en opts.sleep zijn te vervangen (tests); opts.rps (standaard 2) is het maximum aan verzoeken per seconde.
-export function createClient({ token, fetch: f = globalThis.fetch, sleep: sl = sleep, now = () => Date.now(), rps = 2, retries = 6, base = 'https://' + HOST } = {}) {
+export function createClient({ token, fetch: f = globalThis.fetch, sleep: sl = sleep, now = () => Date.now(), rps = 2, retries = 3, base = 'https://' + HOST } = {}) {
   if (!token) throw new Error('geen Mapillary-token (zie docs/ECHTE-DATA-STRAATBEELD.md)');
   let last = 0, requests = 0, lastUsage = null;
   const gap = 1000 / rps;
@@ -75,8 +75,10 @@ export const quarter = ([w, s, e, n]) => { const mx = (w + e) / 2, my = (s + n) 
 // Alle map_features in een vak: raakt een vak het limiet (5000), dan splitst het in vieren (tot minSide graden).
 export async function mapFeaturesIn(client, bbox, { objectValues, fields = 'id,object_value,object_type,geometry,first_seen_at,last_seen_at,aligned_direction', limit = 5000, minSide = 0.0005 } = {}) {
   const p = '/map_features?' + qs({ bbox: bbox.join(','), object_values: objectValues, fields, limit });
-  const j = await client.getJson(p);
-  const data = (j && j.data) || [];
+  let data;
+  try { data = ((await client.getJson(p)) || {}).data || []; }
+  // een te zwaar vak (HTTP 500, of 400 met foutcode 100) wordt ook in vieren gesplitst
+  catch (e) { if (/HTTP (5\d\d|400)/.test(e.message) && bbox[2] - bbox[0] > minSide) data = new Array(limit); else throw e; }
   if (data.length >= limit && bbox[2] - bbox[0] > minSide) {
     const out = [];
     for (const q of quarter(bbox)) out.push(...await mapFeaturesIn(client, q, { objectValues, fields, limit, minSide }));
