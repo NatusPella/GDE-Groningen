@@ -15,7 +15,7 @@
 export const EVENT = {
   checkEvery: 20,      // s tussen twee kansen op een nieuwe scène
   minGap: 150,         // s na het einde van een scène voordat er een nieuwe kan komen
-  chance: 0.07,        // kans per check als alles klopt (gemiddeld bijna 5 min wachten na de minimale pauze)
+  chance: 0.06,        // kans per check als alles klopt (gemiddeld bijna 5 min wachten na de minimale pauze)
   firstAfter: 90,      // s na het laden: eerst rustig rondkijken
   spawnMin: 35,        // m van de speler
   spawnMax: 75,
@@ -192,6 +192,93 @@ export const EVENT_KINDS = {
     props: [{ id: 'kraampje', dx: 0, dy: 0, da: 0 }],
     rollen: [{ rol: 'koopman', dx: -0.75, dy: 0, da: 0, pose: 'vendor' }, { rol: 'klant', dx: 1.3, dy: 0.3, da: Math.PI, pose: 'talk', kans: 0.7 }],
   },
+
+  // --- weer en weekdag (#1316, 44 soorten): bij regen (regen: true) schuilen mensen, in het weekend (weekend: true) is het drukker op straat ---
+  schuilen: {
+    nl: 'Schuilen voor een bui', regen: true, uren: [8, 22], duur: [60, 120], gewicht: 3, plek: 'stoep', droog: false, centrum: false,
+    props: [],
+    rollen: [{ rol: 'schuiler', dx: 0, dy: 0, da: 0, pose: 'phone' }, { rol: 'schuiler', dx: 1.0, dy: 0.2, da: Math.PI - 0.3, pose: 'horloge' }, { rol: 'schuiler', dx: 1.9, dy: -0.1, da: Math.PI, pose: 'talk', kans: 0.6 }],
+  },
+  regenfietsers: {
+    nl: 'Fietsers in regenpak bij het stoplicht', regen: true, uren: [7, 21], duur: [50, 90], gewicht: 2, plek: 'stoep', droog: false, centrum: false,
+    props: [],
+    rollen: [{ rol: 'fietser', dx: 0, dy: 0, da: 0, pose: 'horloge' }, { rol: 'fietser', dx: 1.1, dy: 0.1, da: 0.1, pose: 'angry', kans: 0.8 }],
+  },
+  plasmeters: {
+    nl: 'Wie meet hoe diep die plas is', regen: true, uren: [9, 20], duur: [50, 100], gewicht: 1.5, plek: 'stoep', droog: false, centrum: false,
+    props: [],
+    rollen: [{ rol: 'meter', dx: 0, dy: 0, da: 0, pose: 'crouch' }, { rol: 'kijker', dx: 1.6, dy: 0.3, da: Math.PI + 0.3, pose: 'talk', kans: 0.8 }],
+  },
+  krantenlezer: {
+    nl: 'Man met een krant en een mening', uren: [7, 11.5], duur: [90, 160], gewicht: 2, plek: 'stoep', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'lezer', dx: 0, dy: 0, da: 0, pose: 'krabben' }, { rol: 'buurman', dx: 1.5, dy: 0.2, da: Math.PI - 0.2, pose: 'talk', kans: 0.6 }],
+  },
+  bakfietsouders: {
+    nl: 'Bakfietsouders bij het schoolplein', uren: [8, 9.5], duur: [60, 100], gewicht: 2.5, plek: 'stoep', droog: false, centrum: false,
+    props: [],
+    rollen: [{ rol: 'ouder', dx: 0, dy: 0, da: 0, pose: 'talk' }, { rol: 'ouder', dx: 1.1, dy: 0.3, da: Math.PI - 0.3, pose: 'horloge' }, { rol: 'ouder', dx: 2.1, dy: -0.2, da: Math.PI, pose: 'phone', kans: 0.7 }],
+  },
+  verhuizers: {
+    nl: 'Verhuizers met een bank die niet past', weekend: true, uren: [9, 17], duur: [100, 180], gewicht: 2, plek: 'stoep', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'verhuizer', dx: 0, dy: 0, da: 0, pose: 'angry' }, { rol: 'verhuizer', dx: 1.8, dy: 0.2, da: Math.PI, pose: 'talk' }, { rol: 'buurvrouw', dx: 3.2, dy: -1.2, da: Math.PI - 0.4, pose: 'phone', kans: 0.6 }],
+  },
+  straatquiz: {
+    nl: 'Straatquiz met een microfoon', weekend: true, uren: [12, 19], duur: [110, 190], gewicht: 1.5, plek: 'plein', droog: true, centrum: true,
+    props: [],
+    rollen: [{ rol: 'quizmaster', dx: 0, dy: 0, da: 0, pose: 'talk' }, { rol: 'deelnemer', dx: 2.5, dy: -0.8, da: Math.PI - 0.2, pose: null }, { rol: 'deelnemer', dx: 2.7, dy: 0.8, da: Math.PI + 0.2, pose: 'horloge', kans: 0.8 }],
+  },
+  fotoshoot: {
+    nl: 'Fotoshoot met te veel hulp', uren: [10, 19], duur: [80, 140], gewicht: 1.5, plek: 'bezienswaardigheid', droog: true, centrum: true,
+    props: [],
+    rollen: [{ rol: 'fotograaf', dx: 0, dy: 0, da: 0, pose: 'phone' }, { rol: 'model', dx: 3.0, dy: 0, da: Math.PI, pose: null }, { rol: 'assistent', dx: 1.0, dy: 1.4, da: -1.2, pose: 'talk', kans: 0.8 }],
+  },
+  bruiloftsfoto: {
+    nl: 'Bruiloftsfoto bij de toren', weekend: true, uren: [11, 17], duur: [100, 170], gewicht: 1.2, plek: 'bezienswaardigheid', droog: true, centrum: true,
+    props: [],
+    rollen: [{ rol: 'fotograaf', dx: 0, dy: 0, da: 0, pose: 'phone' }, { rol: 'bruid', dx: 3.4, dy: -0.4, da: Math.PI, pose: null }, { rol: 'bruidegom', dx: 3.4, dy: 0.6, da: Math.PI, pose: null }, { rol: 'gast', dx: 1.5, dy: 2.0, da: -1.6, pose: 'talk', kans: 0.7 }],
+  },
+  fietsruzie: {
+    nl: 'Wie heeft mijn fiets verplaatst', uren: [8, 22], duur: [50, 100], gewicht: 1.3, plek: 'fietsenrek', droog: false, centrum: true,
+    props: [],
+    rollen: [{ rol: 'eigenaar', dx: 0, dy: 0, da: 0, pose: 'angry' }, { rol: 'passant', dx: 1.6, dy: 0.4, da: Math.PI - 0.5, pose: 'talk', kans: 0.8 }],
+  },
+  eendenvoerders: {
+    nl: 'Eendenvoerders bij de vijver', uren: [10, 19], duur: [90, 160], gewicht: 2, plek: 'park', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'voerder', dx: 0, dy: 0, da: 0, pose: 'crouch' }, { rol: 'voerder', dx: 1.5, dy: 0.5, da: 0.2, pose: 'talk', kans: 0.8 }],
+  },
+  schaakspelers: {
+    nl: 'Schaakspelers op een bankje', uren: [10, 20], duur: [140, 240], gewicht: 1.8, plek: 'park', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'speler', dx: 0, dy: 0, da: 0, pose: 'krabben' }, { rol: 'speler', dx: 0, dy: 1.0, da: -Math.PI / 2, pose: 'talk' }, { rol: 'kijker', dx: 1.4, dy: 0.5, da: Math.PI - 1.2, pose: null, kans: 0.7 }],
+  },
+  yogagroepje: {
+    nl: 'Yoga in het park', uren: [6.5, 10], duur: [100, 170], gewicht: 1.5, plek: 'park', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'docent', dx: 0, dy: 0, da: 0, pose: 'talk' }, { rol: 'deelnemer', dx: 2.0, dy: -1.0, da: Math.PI, pose: 'crouch' }, { rol: 'deelnemer', dx: 2.2, dy: 0.9, da: Math.PI, pose: 'crouch', kans: 0.8 }],
+  },
+  autowasser: {
+    nl: 'Buurman die zijn auto wast', weekend: true, uren: [9, 17], duur: [90, 150], gewicht: 1.5, plek: 'auto', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'wasser', dx: 0, dy: -0.9, da: Math.PI / 2, pose: 'crouch' }, { rol: 'buurvrouw', dx: 0, dy: -2.8, da: -Math.PI / 2, pose: 'talk', kans: 0.7 }],
+  },
+  busstop: {
+    nl: 'Wachten op een bus die laat is', uren: [6, 23], duur: [60, 120], gewicht: 2.5, plek: 'stoep', droog: false, centrum: false,
+    props: [],
+    rollen: [{ rol: 'wachtende', dx: 0, dy: 0, da: 0, pose: 'horloge' }, { rol: 'wachtende', dx: 1.0, dy: 0.1, da: 0, pose: 'phone' }, { rol: 'wachtende', dx: 2.0, dy: -0.1, da: 0, pose: 'talk', kans: 0.6 }],
+  },
+  avondwandelaars: {
+    nl: 'Avondwandelaars met een hond', uren: [19.5, 23.5], duur: [60, 110], gewicht: 2, plek: 'park', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'wandelaar', dx: 0, dy: 0, da: 0, pose: 'talk' }, { rol: 'wandelaar', dx: 1.1, dy: 0.1, da: 0.1, pose: null }],
+  },
+  fietstoeristen: {
+    nl: 'Fietstoeristen met een kaart op zijn kop', uren: [10, 18], duur: [70, 120], gewicht: 1.8, plek: 'bezienswaardigheid', droog: true, centrum: false,
+    props: [],
+    rollen: [{ rol: 'toerist', dx: 0, dy: 0, da: 0, pose: 'horloge' }, { rol: 'toerist', dx: 1.0, dy: 0.5, da: -2.4, pose: 'talk' }],
+  },
 };
 export const EVENT_IDS = Object.keys(EVENT_KINDS);
 
@@ -231,6 +318,23 @@ export const EVENT_LINES = {
   fietsenmaker: { fietsenmaker: ['Een fiets is een gedachte op twee wielen.', 'Aan de band ligt het niet, aan de bedoeling wel.', 'Alles wat lekt, wil ook weer gevuld worden.'], klant: ['Kan het vandaag nog?', 'Wat zeg je nu?'] },
   borrelcommissie: { voorzitter: ['Agendapunt een: de borrel van vrijdag.', 'Wij zijn een serieuze commissie, hoor.', 'De notulen van de vorige borrel zijn zoek.'], lid: ['Ik zet het in het draaiboek.', 'Kunnen we dit niet gewoon een borrel noemen?'] },
   marktkoopman: { koopman: ['Ik weet alles, maar ik zeg niks.', 'Kijk, dat is nou kwaliteit!', 'Het weer? Dat hangt ervan af, hè.'], klant: ['Wat is de prijs?', 'Mag het ietsje minder?'] },
+  schuilen: { schuiler: ['Het houdt zo wel op.', 'Dit zou droog blijven, zeiden ze.', 'Mijn paraplu ligt thuis, natuurlijk.'] },
+  regenfietsers: { fietser: ['Zomerbui, hè.', 'Dit is geen regen, dit is een fietsbeproeiing.', 'Nog even en het is weer droog.'] },
+  plasmeters: { meter: ['Dit is minstens twee centimeter.', 'Een meter hebben we nog niet nodig.'], kijker: ['Zal ik een liniaal halen?', 'Ik spring er wel overheen.'] },
+  krantenlezer: { lezer: ['Daar staat weer niks in over mijn straat.', 'Lees dit eens, ongelooflijk.', 'Ze schrijven dat het droog blijft. Raad eens.'], buurman: ['Ik lees hem morgen wel.', 'Ze schrijven altijd hetzelfde.'] },
+  bakfietsouders: { ouder: ['Heb je je gymtas bij je?', 'Nog vijf minuten, dan gaat de bel.', 'Wie heeft mijn bakfiets gezien? O, hier.'] },
+  verhuizers: { verhuizer: ['Links! Nee, jouw links!', 'Die bank paste vorige week nog.', 'Even draaien, nog een beetje.'], buurvrouw: ['Zal ik de deur vasthouden?', 'Dat past nooit door die gang.'] },
+  straatquiz: { quizmaster: ['Vraag drie: hoe heet de lange toren?', 'Het goede antwoord is nee. Nee, wacht, ja.', 'Geen telefoons, jullie!'], deelnemer: ['Mag ik de hoofdstad nog een keer horen?', 'Ik zeg: Groningen.'] },
+  fotoshoot: { fotograaf: ['Iets meer naar links, nee, terug.', 'Prachtig! Nog één, met meer gevoel.'], model: ['Is dit mijn goede kant?', 'Ik sta al vijf minuten te lachen.'], assistent: ['Ik hou de reflector vast.', 'De zon is weg, wacht even.'] },
+  bruiloftsfoto: { fotograaf: ['Iedereen kijkt naar mij, ja?', 'Nog een met de toren erachter.'], bruid: ['Zit mijn sluier goed?', 'Ik ben al drie keer getrouwd op deze foto.'], bruidegom: ['Hoe lang duurt dit nog?', 'Lachen, zegt hij.'], gast: ['Wat een prachtig stel.', 'Wanneer is de taart?'] },
+  fietsruzie: { eigenaar: ['Hier stond mijn fiets, honderd procent zeker!', 'Wie zet er nou een fiets op mijn plek?'], passant: ['Ik zag hem hier niet staan, hoor.', 'Misschien had je een andere rek.'] },
+  eendenvoerders: { voerder: ['Niet te veel brood, zegt de gemeente.', 'Die ene heeft al drie keer gehad.'] },
+  schaakspelers: { speler: ['Jouw beurt. Al tien minuten.', 'Ik zie wat je van plan bent.', 'Niet meelezen, jij.'], kijker: ['Neem de paard!', 'Ik zou de toren laten staan.'] },
+  yogagroepje: { docent: ['Adem in, adem uit, en laat het gaan.', 'Voel je voeten in het gras.', 'Nog één keer, en dan thee.'], deelnemer: ['Mijn knie kraakt.', 'Dit voelt zo goed.'] },
+  autowasser: { wasser: ['Elke zaterdag, zonder uitzondering.', 'Er zit nog een vlekje.', 'Die lak is zo glad als een spiegel.'], buurvrouw: ['Mooi, hoor, die glans.', 'Doe de mijne ook maar even.'] },
+  busstop: { wachtende: ['Hij komt altijd net niet.', 'Volgens de app is hij er over twee minuten.', 'Ik loop wel.'] },
+  avondwandelaars: { wandelaar: ['Wat een prachtige avond.', 'Kijk, de lucht kleurt.', 'Hij moet nog even plassen.'] },
+  fietstoeristen: { toerist: ['Is dit de knooppuntroute?', 'Volgens de kaart is dit de Hoge Der A.', 'We zijn al twee keer langsgekomen.'] },
   toeristen: { toerist: ['Waar is die toren nou?', 'Volgens de kaart staan we in het water.', 'Is dit nog Groningen?', 'Even een foto, iedereen lachen!'] },
 };
 
@@ -259,13 +363,15 @@ export function mayStart(st, now, ctx = {}) {
 // De kans van deze check (roll 0..1 van de aanroeper).
 export const rollsStart = (roll) => roll < EVENT.chance;
 
-// Welke soort past nu? ctx: { hour, wet, inCity, gebied (gebiedOf), has: { plein, stoep, park, auto, fietsenrek, bezienswaardigheid } }.
+// Welke soort past nu? ctx: { hour, wet, weekend, inCity, gebied (gebiedOf), has: { plein, stoep, park, auto, fietsenrek, bezienswaardigheid } }.
 export function eligibleKinds(ctx) {
   const out = [];
   for (const id of EVENT_IDS) {
     const k = EVENT_KINDS[id];
     if (!inHours(ctx.hour, k.uren)) continue;
     if (k.droog && (ctx.wet || 0) > 0.25) continue;
+    if (k.regen && !((ctx.wet || 0) > 0.25)) continue;   // een regenscène alleen bij regen
+    if (k.weekend && !ctx.weekend) continue;               // een weekendscène alleen op zaterdag of zondag
     if (k.centrum && !ctx.inCity) continue;
     if (k.gebied && k.gebied !== ctx.gebied) continue;   // een gebiedsscène alleen in zijn eigen gebied
     if (ctx.has && ctx.has[k.plek] === false) continue;
@@ -275,7 +381,7 @@ export function eligibleKinds(ctx) {
 }
 
 // In een eigen gebied wegen de gebiedsscènes dubbel: je merkt waar je bent (#1381 tot #1384).
-export const GEBIED_BOOST = 2;
+export const GEBIED_BOOST = 3;
 const weightOf = (id) => EVENT_KINDS[id].gewicht * (EVENT_KINDS[id].gebied ? GEBIED_BOOST : 1);
 export function pickKind(ctx, roll) {
   const list = eligibleKinds(ctx);
