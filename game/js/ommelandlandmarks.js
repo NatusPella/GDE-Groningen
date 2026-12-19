@@ -5,7 +5,7 @@ import { createLandmarkLayer } from './landmarklayer3d.js';
 import { installeerUitkijkpunten } from './verkenpunten.js';
 import { monumentPois } from './heritagearea.js';
 import { stationFit } from './propfilter.js';
-import { provExtraItems } from './landmarkprov.js';
+import { provExtraItems } from './provincelandmarks.js';
 
 // The landmark kits in today's Ommeland (LK1): the candidates from
 // game/landmarkkits.json (scripts/add_landmark_kits.py) outside the city
@@ -135,7 +135,7 @@ export function updateOmmelandLandmarks(world, scene, focus, hideBuilding = null
       // S9c (#1487): de kits met een eigen omtrek (bijna alle) staan meteen. Alleen een kerk of station zonder omtrek wordt op de kerk of
       // het spoor van de tegels gepast en wacht daarvoor op een achtergrondvenster over de hele provincie (tot twee minuten): tot dan stond
       // er nergens een kit en was een kerk als de Jacobikerk in Uithuizen een flatblok van 27 m met woningramen (het tegelpand onder de kit).
-      // v077-x: the fort of Bourtange (on its church) and a bank building at each lock of sluizen.json (landmarkprov.js provExtraItems)
+      // v077-x: the fort of Bourtange (on its church) and a bank building at each lock of sluizen.json (provincelandmarks.js provExtraItems)
       const locks = await fetch(new URL('sluizen.json', location.href).href).then((r) => (r.ok ? r.json() : null)).then((x) => (x && x.sluizen) || []).catch(() => []);
       const all = [...j.items, ...provExtraItems(j.items, locks)];
       const lone = all.filter(lonelyKitItem);

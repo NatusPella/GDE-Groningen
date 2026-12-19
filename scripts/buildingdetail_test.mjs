@@ -1,10 +1,10 @@
-// Het gebouwdetailpakket (game/js/gebouwdetail.js): data per tijdperk x type, de uitvoer op een straat van 40 panden, en de begrenzingen:
+// Het gebouwdetailpakket (game/js/buildingdetail.js): data per tijdperk x type, de uitvoer op een straat van 40 panden, en de begrenzingen:
 // extra driehoeken per pand en per straat (cap per kwaliteitsstand, scenebudget 150.000), bouwtijd per pand, de LOD-afstand,
 // de schakelaar ?perfoff=gebouwdetail, determinisme (zelfde pand, zelfde pakket) en eindige geometrie.
-//   node scripts/gebouwdetail_test.mjs [--list]
+//   node scripts/buildingdetail_test.mjs [--list]
 import './node3d.mjs';
 
-const G = await import('../game/js/gebouwdetail.js');
+const G = await import('../game/js/buildingdetail.js');
 const M = await import('../game/js/models3d_buildings.js');
 const THREE = await import('three');
 let n = 0, bad = 0;
@@ -133,5 +133,5 @@ function inside(p, t) {
   console.log(`z-fighting pakket tegen gevel: ${hits} paren`);
 }
 console.log('extra driehoeken per straat van 40 panden:', JSON.stringify(res));
-console.log(`gebouwdetail_test: ${n - bad}/${n} ok`);
+console.log(`buildingdetail_test: ${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);

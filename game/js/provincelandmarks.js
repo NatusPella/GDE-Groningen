@@ -16,7 +16,7 @@ import { hash2 as hash } from './rng.js';
 // Pure data in (params from landmarkParams), geometry out (a GeoBuilder, local metres, long axis +x, y up, groups 0 body, 1 glow,
 // 2 glass). Deterministic: only the item's own hash decides, so every player (Samen spelen) sees the same landmark. No real names
 // or logos in the geometry; names are only used to pick a design. Draw cost per level is bounded by the budgets in
-// PROV_BUDGET, enforced by scripts/landmarkprov_test.mjs.
+// PROV_BUDGET, enforced by scripts/provincelandmarks_test.mjs.
 
 const G_BODY = 0, G_GLOW = 1, G_GLASS = 2;
 export const LOD_FULL = 0, LOD_MASS = 1, LOD_SKY = 2;

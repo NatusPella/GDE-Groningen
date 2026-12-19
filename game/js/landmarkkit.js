@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GeoBuilder, composeMatrix } from './pixelart3d.js';
 import { hash2 as hash } from './rng.js';
-import { provParams, provKitParams, provDetail, provKit, isProvKit, replacesMill, wipMill, NEW_KINDS } from './landmarkprov.js';
+import { provParams, provKitParams, provDetail, provKit, isProvKit, replacesMill, wipMill, NEW_KINDS } from './provincelandmarks.js';
 
 // Landmark kits (docs/PROVINCIE-PLAN.md 3b, LK1): a recognisable building
 // for a place from its OSM data. Data in (kind, name, outline, tags), plain
@@ -841,7 +841,7 @@ function hall(B, p, lod) {
 const KIT_TYPES = new Set(['farm', 'silo', 'industrial', 'apartments', 'school', 'college', 'university', 'train_station', 'civic', 'public', 'warehouse']);
 const FARM_NAMED = new Set(['farm', 'house', 'yes', 'industrial', 'detached', 'farm_auxiliary', 'barn', 'residential']);
 // a pakhuis mapped as something else (a warehouse of the harbour often is building=yes, a converted one apartments): the name decides (#348)
-// tile types a pub, community hall, sports hall, pumping house or seal centre can be mapped as (landmarkprov.js kits)
+// tile types a pub, community hall, sports hall, pumping house or seal centre can be mapped as (provincelandmarks.js kits)
 const PUB_NAMED = new Set(['yes', 'retail', 'commercial', 'house', 'public', 'civic', 'sports_centre', 'industrial', 'service']);
 const PAKHUIS_NAMED = new Set(['yes', 'apartments', 'commercial', 'industrial', 'retail', 'service', 'warehouse']);
 const outlineArea = (o) => { let a = 0; for (let i = 0; i < o.length; i += 2) { const j = (i + 2) % o.length; a += o[i] * o[j + 1] - o[j] * o[i + 1]; } return Math.abs(a / 2); };

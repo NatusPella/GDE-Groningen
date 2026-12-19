@@ -4,7 +4,7 @@ Spec: [wereld](../.specs-fire/standards/wereld.md). Opdracht van de eigenaar: de
 
 ## A. Landmarks in de provincie
 
-Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2 silhouet; budgetten 16.000 / 4.000 / 900 driehoeken). `game/js/landmarkprov.js` legt de detaillaag erop (`provDetail`) en bevat de kits die er nog niet waren (`provKit`). Een eigen minimale LOD-structuur was niet nodig: de bestaande drie niveaus en `landmarklayer3d.js` (R0 320 m vol, R1 1100 m massa, daarbuiten één silhouetmesh) dragen de detaillaag; de hero-bouwbibliotheek van de zusteragent (stad) is niet geraakt en niet nodig.
+Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2 silhouet; budgetten 16.000 / 4.000 / 900 driehoeken). `game/js/provincelandmarks.js` legt de detaillaag erop (`provDetail`) en bevat de kits die er nog niet waren (`provKit`). Een eigen minimale LOD-structuur was niet nodig: de bestaande drie niveaus en `landmarklayer3d.js` (R0 320 m vol, R1 1100 m massa, daarbuiten één silhouetmesh) dragen de detaillaag; de hero-bouwbibliotheek van de zusteragent (stad) is niet geraakt en niet nodig.
 
 | Type | Ontwerp | Aantal in de provincie |
 | --- | --- | --- |
@@ -24,13 +24,13 @@ Basis blijft `game/js/landmarkkit.js` (OSM-kits, drie niveaus: 0 vol, 1 massa, 2
 
 Het windmolenpark is instanced en is niet aangeraakt.
 
-### Driehoeken (niveau 0 / 1 / 2, `node scripts/landmarkprov_test.mjs --tabel`)
+### Driehoeken (niveau 0 / 1 / 2, `node scripts/provincelandmarks_test.mjs --tabel`)
 
-De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnieuw te maken met `node scripts/landmarkprov_galerij.mjs`; voor- en zijaanzicht uit de eigen geometrie, geen render).
+De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnieuw te maken met `node scripts/provincelandmarks_galerij.mjs`; voor- en zijaanzicht uit de eigen geometrie, geen render).
 
 ### Bewijs zonder beeld
 
-`scripts/landmarkprov_test.mjs`: per type driehoeken per niveau binnen kitbudget en `PROV_BUDGET`, aflopend per niveau, bounding box binnen toleranties van de voetafdruk, silhouet binnen de volle box, niet onder het maaiveld, geen nieuwe z-fighting (coplanaire driehoeken met andere kleur) ten opzichte van de kale kit, niveau 1 zonder nieuwe gedegenereerde of dubbele driehoeken en met een begrensd aandeel niet-manifold ribben, geheugen onder 1,6 MB per kit op niveau 0, determinisme, census over de 705 kits van de provincie en de tegelregels. Niet bekeken in beeld.
+`scripts/provincelandmarks_test.mjs`: per type driehoeken per niveau binnen kitbudget en `PROV_BUDGET`, aflopend per niveau, bounding box binnen toleranties van de voetafdruk, silhouet binnen de volle box, niet onder het maaiveld, geen nieuwe z-fighting (coplanaire driehoeken met andere kleur) ten opzichte van de kale kit, niveau 1 zonder nieuwe gedegenereerde of dubbele driehoeken en met een begrensd aandeel niet-manifold ribben, geheugen onder 1,6 MB per kit op niveau 0, determinisme, census over de 705 kits van de provincie en de tegelregels. Niet bekeken in beeld.
 
 ### Wat in Electron gemeten moet worden
 
@@ -42,12 +42,12 @@ De tabel staat in het issue en in `docs/landmarks-provincie-galerij.html` (opnie
 
 ## B. Gebouwdetail van woningen en winkels
 
-`game/js/gebouwdetail.js`: een data-gedreven pakket per tijdperk x type (`PACKAGES`), onderdelen met kans en laag (tier 1 in middel en hoog, tier 2 alleen hoog): goot, regenpijp, nokpan, windveren, kozijnen met diepte (inspringend glas, rollaag op oude baksteen), luiken, gevelbanden, waterlijst op de plint, stoep met trapje en ijzeren hekje, deurlijst, luifel, erker, balkons met hekwerk, garagepoort, schoorsteenpotten. De generator (`buildDetailGeometry` in `models3d_buildings.js`) legt vast waar ramen, deuren en dak zitten (`rec`); `buildGebouwdetail` tekent daar het pakket bij. De afspraak met het gebouwprofiel van v077-g-realisme: het pakket leest alleen tijdperk, type en monumentstatus; zodra `buildingprofile.js` er is, vervangt `styleOf(b)` de `eraOf(b.year)`-invoer in een regel.
+`game/js/buildingdetail.js`: een data-gedreven pakket per tijdperk x type (`PACKAGES`), onderdelen met kans en laag (tier 1 in middel en hoog, tier 2 alleen hoog): goot, regenpijp, nokpan, windveren, kozijnen met diepte (inspringend glas, rollaag op oude baksteen), luiken, gevelbanden, waterlijst op de plint, stoep met trapje en ijzeren hekje, deurlijst, luifel, erker, balkons met hekwerk, garagepoort, schoorsteenpotten. De generator (`buildDetailGeometry` in `models3d_buildings.js`) legt vast waar ramen, deuren en dak zitten (`rec`); `buildGebouwdetail` tekent daar het pakket bij. De afspraak met het gebouwprofiel van v077-g-realisme: het pakket leest alleen tijdperk, type en monumentstatus; zodra `buildingprofile.js` er is, vervangt `styleOf(b)` de `eraOf(b.year)`-invoer in een regel.
 
 - LOD: een eigen mesh in een `THREE.LOD`, alleen binnen 80 m (hoog) of 60 m (middel), niets op laag. Verder weg kost het geen driehoek.
 - Begrenzing: cap per pand (hoog 1.800, middel 900), scenebudget `SCENE_TRI_BUDGET` 150.000; een straat van 40 panden meet ca. 25.000 (hoog) en 22.000 (middel) extra driehoeken, ca. 620 per pand, 4 materiaalgroepen (draw calls) per pand-LOD, 3 knopen per pand (LOD, mesh, lege knoop).
 - Schakelaar: `?perfoff=gebouwdetail`; instelling per kwaliteitsstand via `setGebouwdetailLevel` (laag uit, middel 60 m, hoog 80 m).
 - Instancing: niet gedaan. Het pakket is per pand gebouwd en gecachet (de herhalers hebben per pand een andere stand en kleur), de panden staan al als eigen meshes; een `InstancedMesh` over panden heen zou de vaste gevelrichting verliezen. Wel deelt `GeoBuilder.box` nu één eenheidsdoos (geen geometrie per doos). Te meten in Electron: of de extra meshes de draw calls merkbaar verhogen.
-- Test: `node scripts/gebouwdetail_test.mjs` (pakket is data, deterministisch, straat van 40, cap per niveau, LOD-afstand, schakelaar).
+- Test: `node scripts/buildingdetail_test.mjs` (pakket is data, deterministisch, straat van 40, cap per niveau, LOD-afstand, schakelaar).
 
 Samen spelen (regel voor `docs/COOP-GAST.md`): niet van wie het spel opende en geen toestand: elke speler bouwt de landmarks en het gebouwdetail lokaal uit dezelfde data en dezelfde hash van de plek. Geen beloning, geen voortgang, niets om te herstellen bij wegvallen of later aansluiten. Gedekt door de pure tests hierboven.

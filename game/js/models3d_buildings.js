@@ -22,7 +22,7 @@ import { streetFrontEdge, towardStreetEdge, edgeNearSpot } from './facadefront.j
 import { storyFacadeOf } from './storyfacades.js';
 import { dsWereld } from './worldpalette.js';
 import { eraOf } from './buildingtype.js';
-import { buildGebouwdetail, gebouwdetailOn, gebouwdetailLevel, roofRecord } from './gebouwdetail.js';
+import { buildGebouwdetail, gebouwdetailOn, gebouwdetailLevel, roofRecord } from './buildingdetail.js';
 
 // Procedural Groningen buildings. Geometry bakes absolute world coordinates
 // (x, height, map-y) and is cached per building on b._geo3dParts: the wall
@@ -1187,7 +1187,7 @@ function buildDetailGeometry(b, box, archetype, depth, fine, fine2, wallHex, roo
   }
   // de pui reikt tot vlak onder de ramen van de eerste verdieping als dat nodig is voor een deur van mensenmaat (AI-tells 23-11)
   const shopTop = Math.min(3.2, Math.max(floorH - 0.35, Math.min(2.6, floorH - 0.05)));
-  // what the building detail package (gebouwdetail.js) needs to know of this facade: windows, doors, roof; only while it is on
+  // what the building detail package (buildingdetail.js) needs to know of this facade: windows, doors, roof; only while it is on
   const rec = gebouwdetailOn() && !industrial && !houseboat ? { windows: [], doors: [], open, mainEdge, shopEdge, floorH, floorCount, depth, bay: style.bay, roof: null } : null;
 
   if (!industrial) {
@@ -1854,7 +1854,7 @@ function buildBuildingMeshRaw(b) {
   const detail = new THREE.Mesh(parts.detail, [detailMaterial, glassMaterial, wallMat, roofMat]);
   group.add(detail);
   group.userData.facadeDetail = detail;
-  // the building detail package (gebouwdetail.js): its own mesh, a THREE.LOD that draws it only within the level's distance
+  // the building detail package (buildingdetail.js): its own mesh, a THREE.LOD that draws it only within the level's distance
   if (parts.extra) {
     if (!parts.extraMoved) { parts.extra.translate(-box.cx, 0, -box.cy); parts.extra.computeBoundingSphere(); parts.extraMoved = true; }
     const lod = new THREE.LOD();
