@@ -16,8 +16,13 @@
 export const STREAM_SPEED_MIN = 4; // m/s
 // the same ceiling tilefocus.js uses, so one wild frame cannot invent a heading
 const STREAM_MAX_SPEED = 130; // m/s (een vliegtuig: flightview.js)
-// how many seconds of travel still count as "ahead"
-export const STREAM_LEAD_S = 3;
+// how many seconds of travel still count as "ahead": STREAM_LEAD_S up to STREAM_LEAD_FAST_FROM m/s, growing to STREAM_LEAD_MAX_S at
+// STREAM_LEAD_FAST_TO m/s (#1460, docs/RENDER-STREAMING.md laag 4: a car on the ring or the A7 needs more than 3 s of tiles ahead)
+export const STREAM_LEAD_S = 3, STREAM_LEAD_MAX_S = 5, STREAM_LEAD_FAST_FROM = 12, STREAM_LEAD_FAST_TO = 30;
+export function streamLeadSeconds(speed) {
+  const k = Math.max(0, Math.min(1, (speed - STREAM_LEAD_FAST_FROM) / (STREAM_LEAD_FAST_TO - STREAM_LEAD_FAST_FROM)));
+  return STREAM_LEAD_S + (STREAM_LEAD_MAX_S - STREAM_LEAD_S) * k;
+}
 export const STREAM_MAX_LEAD = 400; // m (3 s van 130 m/s)
 // the heading follows the moves with this time constant
 const STREAM_SMOOTH_S = 0.35;
@@ -31,7 +36,30 @@ const STREAM_RELEASE = 1.5;
 const STREAM_CUT_M = 150;
 
 export function createStreamAhead() {
-  return { x: null, y: null, dirX: 1, dirY: 0, speed: 0, lead: 0, viewX: 0, viewY: 0, viewBias: 0 };
+  return { x: null, y: null, dirX: 1, dirY: 0, speed: 0, lead: 0, viewX: 0, viewY: 0, viewBias: 0, route: null, routeT: 0 };
+}
+
+// #1460: the route as a hint (navigation, a mission's route: routing.js getRouteAhead). Places within ROUTE_CORRIDOR_M of the next
+// stretch of route get up to ROUTE_BONUS_M of priority: the tiles round the next turn come before the side street straight ahead.
+// The provider is asked every ROUTE_REFRESH_S (it allocates), only while moving; null = no route.
+export const ROUTE_CORRIDOR_M = 60, ROUTE_BONUS_M = 90, ROUTE_REFRESH_S = 0.5, ROUTE_AHEAD_M = 600;
+let routeProvider = null;
+export function setStreamRouteProvider(fn) { routeProvider = typeof fn === 'function' ? fn : null; }
+export function noteStreamRoute(s, pts) {
+  s.route = pts && pts.length > 1 ? pts.slice(0, 40) : null;
+  return s;
+}
+// distance from (x, y) to the route polyline
+export function routeDistance(pts, x, y) {
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const ax = pts[i - 1][0], ay = pts[i - 1][1], bx = pts[i][0] - ax, by = pts[i][1] - ay;
+    const l2 = bx * bx + by * by;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / l2)) : 0;
+    const dx = x - (ax + bx * t), dy = y - (ay + by * t), d = dx * dx + dy * dy;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
 }
 
 // 29-11: where the camera looks (a unit vector on the ground) and how many metres of priority that is worth (lodpace.js viewBias per
@@ -66,13 +94,17 @@ export function advanceStreamAhead(s, x, y, dt, opts = {}) {
     if (bl > 0.2) { s.dirX = bx / bl; s.dirY = by / bl; } else { s.dirX = nx; s.dirY = ny; }
   }
   s.lead = leadOf(s, opts);
+  if (routeProvider && !opts.noRoute) {
+    s.routeT += dt;
+    if (s.routeT >= ROUTE_REFRESH_S) { s.routeT = 0; let r = null; try { r = s.speed > STREAM_SPEED_MIN ? routeProvider(ROUTE_AHEAD_M) : null; } catch (e) { r = null; } noteStreamRoute(s, r); }
+  }
   return s;
 }
 
 // metres of travel the prefetch covers: 3 s of it, up to 250 m
 function leadOf(s, opts = {}) {
   if (!(s.speed > (opts.minSpeed ?? STREAM_SPEED_MIN))) return 0;
-  return Math.min(s.speed * (opts.leadS ?? STREAM_LEAD_S), opts.maxLead ?? STREAM_MAX_LEAD);
+  return Math.min(s.speed * (opts.leadS ?? streamLeadSeconds(s.speed)), opts.maxLead ?? STREAM_MAX_LEAD);
 }
 
 // The point the prefetch is aimed at (the focus plus its lead).
@@ -92,9 +124,10 @@ export function streamRank(s, x, y) {
   const lead = s.lead || leadOf(s);
   // the look direction: up to viewBias m of priority for what the camera looks at, as much of a penalty for what is behind it
   const view = s.viewBias > 0 && dist > 1 ? s.viewBias * (rx * s.viewX + ry * s.viewY) / dist : 0;
-  if (!lead) return dist - view;
+  const route = s.route ? ROUTE_BONUS_M * Math.max(0, 1 - routeDistance(s.route, x, y) / ROUTE_CORRIDOR_M) : 0;
+  if (!lead) return dist - view - route;
   const along = rx * s.dirX + ry * s.dirY;
-  return dist - Math.max(-lead, Math.min(lead, along)) - view;
+  return dist - Math.max(-lead, Math.min(lead, along)) - view - route;
 }
 
 // 0..1 for the worker's job order: 1 at the focus, 0 at the edge of `radius`.

@@ -46,7 +46,7 @@ import { loadTileWorld } from './tileworld.js';
 import { tileFocus } from './tilefocus.js';
 import { createRitWarm } from './ritwarm.js';
 import { flightTileOpts } from './flightview.js';
-import { createStreamBudget, noteStreamWorldPart } from './streambudget.js';
+import { createStreamBudget, noteStreamWorldPart, setStreamRouteProvider } from './streambudget.js';
 import { streamPlanner } from './streamplanner.js';
 import { setHoldProbe } from './tilestream.js';
 import { installActivityProbe } from './placementurgency.js';
@@ -154,6 +154,7 @@ import { planVaarRoute as werfPlanRoute } from './vaarnet.js';
 const WERF_ENV = { Vehicle: WerfVehicle, getVaarNet: werfVaarNet, waterAt: werfWaterAt, waterPolyAt: werfWaterPolyAt, buildingAt: werfBuildingAt, planVaarRoute: werfPlanRoute, spawnBoatOnWater: werfSpawnBoat, isShip: werfIsShip };
 import { routePenalty } from './evenementen.js';
 import { setRouteClosures, getActiveRoute, getRouteAhead } from './routing.js';
+setStreamRouteProvider((len) => getRouteAhead(len)); // #1460: de route als hint voor het vooruitladen (streambudget.js streamRank)
 let routeSigDone = '';
 import { updateStationLife, allStations, shouldPollLiveTrains } from './stationlife.js';
 import { createBoard as createStationBoard } from './minigamekit.js';

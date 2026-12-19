@@ -7,7 +7,7 @@ import {
   noteStreamFocus, streamAheadHere, streamRankHere, streamNearHere,
   makeGeoQueue, geoPush, geoTake,
   createStreamBudget, noteStreamWorldPart, streamFrameMs,
-  STREAM_SPEED_MIN, STREAM_LEAD_S, STREAM_MAX_LEAD, GEO_OPEN_PER_WORKER, GEO_DISPATCH_PER_FRAME,
+  STREAM_SPEED_MIN, STREAM_LEAD_S, STREAM_MAX_LEAD, streamLeadSeconds, noteStreamRoute, routeDistance, STREAM_LEAD_MAX_S, GEO_OPEN_PER_WORKER, GEO_DISPATCH_PER_FRAME,
   STREAM_FRAME_MS, STREAM_SLOW_FRAME_MS, STREAM_BOOT_MS, STREAM_BOOT_S, STREAM_SLOW_MS, STREAM_FAST_SPEED,
 } from '../game/js/streambudget.js';
 const { registerKernels, runGeo, geoStats, geoOpenCount, geoFrame } = await import('../game/js/geojobs.js');
@@ -28,14 +28,23 @@ for (let i = 0; i < 120; i++) advanceStreamAhead(s, (i + 1) * 0.5, 0, 1 / 60);
 ok(near(s.speed, 30, 1), 'snelheid volgt de verplaatsing', s.speed.toFixed(2));
 ok(near(s.dirX, 1, 0.01) && near(s.dirY, 0, 0.01), 'richting is de rijrichting', `${s.dirX.toFixed(2)},${s.dirY.toFixed(2)}`);
 const lead = streamLead(s);
-ok(near(lead.lead, 30 * STREAM_LEAD_S, 1), 'vooruitzicht is 3 s reizen', String(lead.lead));
-ok(near(lead.x, s.x + 30 * STREAM_LEAD_S, 1), 'het vooruitzicht ligt voor de speler', String(lead.x));
+ok(near(lead.lead, 30 * streamLeadSeconds(30), 1) && streamLeadSeconds(30) === STREAM_LEAD_MAX_S, 'vooruitzicht is bij 30 m/s 5 s reizen (#1460: 3 s lopend, 5 s op de snelweg)', String(lead.lead));
+ok(streamLeadSeconds(5) === STREAM_LEAD_S, 'lopend en fietsend 3 s');
+ok(near(lead.x, s.x + 30 * streamLeadSeconds(30), 1), 'het vooruitzicht ligt voor de speler', String(lead.x));
 
 // de kern: 100 m vooruit gaat voor 20 m achter
 const ahead = streamRank(s, s.x + 100, s.y), behind = streamRank(s, s.x - 20, s.y);
 ok(ahead < behind, '100 m vooruit gaat voor 20 m achter', `${ahead.toFixed(1)} < ${behind.toFixed(1)}`);
 ok(behind > 20, 'wat achter ligt zakt in de rij', behind.toFixed(1));
-ok(ahead < streamRank(s, s.x + 120, s.y), 'binnen het vooruitzicht: dichterbij eerst');
+ok(ahead < streamRank(s, s.x + 180, s.y), 'voorbij het vooruitzicht (150 m bij 30 m/s): dichterbij eerst');
+// #1460: de route als hint: een plek 50 m opzij langs de route gaat voor een even verre plek opzij zonder route
+{
+  const r = createStreamAhead();
+  for (let i = 0; i <= 30; i++) advanceStreamAhead(r, i * 1, 0, 1 / 30);
+  noteStreamRoute(r, [[r.x, r.y], [r.x + 40, r.y], [r.x + 40, r.y + 300]]);
+  ok(routeDistance(r.route, r.x + 40, r.y + 100) < 1e-9, 'routeafstand nul op de route');
+  ok(streamRank(r, r.x + 40, r.y + 100) < streamRank(r, r.x + 40, r.y - 100), 'de bocht van de route gaat voor de zijstraat ertegenover');
+}
 ok(streamRank(s, s.x + 400, s.y) > streamRank(s, s.x + 200, s.y), 'voorbij het vooruitzicht telt weer de afstand');
 
 // zijwaarts telt minder dan recht vooruit, maar meer dan achter
