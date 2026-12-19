@@ -8,7 +8,7 @@ ok(/probe\.begin\(now\);\s*\n\s*probe\.mark\('frame'\)/.test(src), 'frame-mark d
 ok(src.indexOf("probe.mark('frame')") < src.indexOf("probe.mark('populate-pre')"), 'frame-mark vóór de populatie');
 ok(src.indexOf("probe.mark('populate-pre')") < src.indexOf("probe.mark('populate')"), 'populate-pre vóór populate');
 const body = src.slice(src.indexOf("probe.mark('populate-pre')"), src.indexOf("probe.mark('populate')"));
-ok(/maintainPedestrians\(world\);/.test(body) && /manageTrafficPopulation/.test(body), 'de populatielus zit tussen de marks');
+ok(/maintainPedestrians\(world[,)]/.test(body) && /manageTrafficPopulation/.test(body), 'de populatielus zit tussen de marks');
 // #804: de weg- en cityprops-submarks voor de laatste dempers
 const scene = fs.readFileSync(new URL('../game/js/scene3d.js', import.meta.url), 'utf8');
 ok(/probe\.mark\('roads-entry'\)/.test(scene) && /probe\.mark\('roads-query'\)/.test(scene), 'road-submarks in syncRoads');
