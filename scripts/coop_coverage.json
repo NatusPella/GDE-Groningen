@@ -1856,7 +1856,7 @@
     "ctxidentiteit",
     "onboarding",
     "launchchoice*",
-      "serverbrowser*",
+    "serverbrowser*",
     "openingstart",
     "coopmeedoen"
    ],
@@ -3559,6 +3559,30 @@
   {
    "glob": "taxiklanten",
    "reden": "S16 #1676: pure klantkeuze, fooi en teller van de eigen taxidienst; elke speler rijdt zijn eigen dienst, niets over het net."
+  },
+  {
+   "glob": "homeplanfolk",
+   "reden": "v077-a #1162: bewoners in een thuisplan (Oma, Lammert, Tinus) lopen lokaal rond in de binnenkant van de speler zelf; een medespeler ziet alleen de buitenkant, niets over het net, geen voortgang."
+  },
+  {
+   "glob": "homeplans_verhaal",
+   "reden": "v077-a #1185: de binnenkant van de verhaalthuizen is van de speler zelf (zijn eigen thuisstand, #429); een medespeler ziet alleen de buitenkant, geen beloning."
+  },
+  {
+   "glob": "kenteken",
+   "reden": "v077-a #1694: kentekentekst per voertuig-id is puur uiterlijk en uit het id afgeleid, dus bij host en gast gelijk zonder iets te sturen."
+  },
+  {
+   "glob": "pandopdracht",
+   "reden": "v077-a #1163: een missiestap in een pand wordt beoordeeld op de eigen speler (lokale binnenstand); een gast ziet de stap en doet hem zelf; beloning en voortgang per speler (#429)."
+  },
+  {
+   "glob": "positieid",
+   "reden": "v077-a #1184: een id uit de positie hangt alleen van de plek af, dus host en gast komen op hetzelfde id zonder iets te sturen; de wereld blijft van wie het spel opende."
+  },
+  {
+   "glob": "rampartsynth",
+   "reden": "v077-a #1221: de wal wordt uit dezelfde kaartdata afgeleid (geen toestand): elke speler bouwt dezelfde wal."
   }
  ],
  "opslag": {

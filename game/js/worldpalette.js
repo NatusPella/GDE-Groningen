@@ -147,5 +147,7 @@ export const WERELD_KLEURPLAAT = Object.freeze({
   'Water': { rol: 'auto', kleuren: { diep: 0x0b2420, ondiep: 0x2c4a38, kroos: 0x5d7f2c, schuim: 0xb9c2b0 } },
   'Voertuigen en kleine props': { rol: 'auto', kleuren: { 'luifel groen': 0x2f5a3a, 'luifel rood': 0x7a2424, 'luifel geel': 0x8a6a2a, 'parasol rood': 0x8f2f2a, 'kraam geel': 0xc99a3a, 'kleur metaal': 0x7b7e82, 'zwart plastic': 0x232323, 'hout midden': 0x8a6440 } },
   'Lucht en licht (zon hoog, bijna avond)': { rol: 'auto', kleuren: { 'zon hoog': 0xfff4e2, 'zenit hoog': 0x3a78c4, 'horizon hoog': 0xc8d9e2, 'mist hoog': 0xc6d4dc, 'horizon avond': 0xf1ae74, 'mist avond': 0xd9a67e, 'schaduwtint hoog': 0xf6f6f6, 'schaduwtint avond': 0xd6eaf2 } },
+  // De gebiedsaccenten (#1662, #1221): de kleuren van de monumentgebieden (heritagearea.js HISTORIC_FACADE) staan nu ook op de kleurplaat, zodat de stijlaudit ze meeneemt.
+  'Gebiedsaccenten (monumentgebieden)': { rol: 'auto', kleuren: { 'vesting baksteen': 0xa5523a, 'vesting dak': 0x8a3a28, 'kozijn wit': 0xf2efe6, 'luik groen': 0x2f5a3a, 'luik blauw': 0x3a4a6a } },
   'Kaart (minikaart)': { rol: 'auto', kleuren: { weide: 0x3e4c39, park: 0x5a8445, water: 0x3a86a8, weg: 0xa8ada2, gebouw: 0xb98a6a, bos: 0x34562c } },
 });

@@ -8,7 +8,7 @@
 import { makeWanderer, stepWanderer } from './interiorwander.js';
 import { mulberry32 } from './rng.js';
 
-export const FOLK_CELL = 0.25;
+const FOLK_CELL = 0.25;
 export const FOLK_R = 0.3; // de loopstraal van een bewoner, zoals PLAYER_R in interiorlayout.js
 const WALL_T = 0.07; // halve dikte van een wand
 
@@ -57,7 +57,7 @@ export function planWalkGrid(plan) {
 }
 
 // de beginplek van een bewoner: een bereikbare vrije cel in zijn kamer, ver van de ingang en de verschijnplekken (minstens 1,5 m)
-export function startSpot(plan, grid, reach, kamer) {
+function startSpot(plan, grid, reach, kamer) {
   const room = plan.rooms.find((r) => r.name === kamer) || plan.rooms[0];
   const keep = [plan.entry, ...plan.spawn];
   let best = null;

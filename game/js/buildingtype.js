@@ -38,7 +38,7 @@ export const floorsOf = (rec, wall) => (rec && rec.lv > 0 ? rec.lv : Math.max(1,
 // De bouwlagen uit BAG (b3_bouwlagen, #1504) voor het model: de typen waar de wand in verdiepingen wordt getekend. Een pand met
 // een bekend aantal bouwlagen krijgt dat aantal (1 tot 14) in plaats van een gok uit de hoogte; schuren, kerken en industrie houden
 // hun eigen maat. Geeft null als BAG hier niets zegt (de bestaande waarde blijft).
-export const LV_TYPES = new Set(['house', 'detached', 'terrace', 'semidetached_house', 'residential', 'bungalow', 'yes', 'apartments', 'retail', 'office', 'dormitory', 'hotel']);
+const LV_TYPES = new Set(['house', 'detached', 'terrace', 'semidetached_house', 'residential', 'bungalow', 'yes', 'apartments', 'retail', 'office', 'dormitory', 'hotel']);
 export function bagLevels(type, rec) {
   const lv = rec && Number(rec.lv);
   if (!lv || lv < 1 || !LV_TYPES.has(type)) return null;
