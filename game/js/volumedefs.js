@@ -135,3 +135,23 @@ export function volumeLook(worn) {
 }
 export const volumeTags = (look) => (look || []).map((e) => e[0]);
 export { shadeHex, colorHex };
+
+// ---- elke figuur is gekleed: wat de look kent (soort van het bovenstuk, de broek, de schoen) wordt een volumestuk als de outfit het niet al levert
+// Het basismodel is onderkleding (kledingvolume.js basis); een figuur zonder bovenstuk, onderstuk of schoenen zou in zijn ondergoed lopen. L = de look uit clothing.js
+// outfitToLook (soorten: top, bottom, shoeType), kleuren uit de appearance. Oude saves en figuren zonder worn-lijst (verhaalfiguren, NPC's uit een zaad) krijgen zo hun stuk uit hun look.
+const TOP_ITEM = { tee: 'tshirt', longsleeve: 'lange_mouw', sweater: 'trui', hoodie: 'hoodie', jacket: 'jack', coat: 'lange_jas', blazer: 'colbert', raincoat: 'regenjas', dress: 'jurk', police: 'uniformjas' };
+const BOTTOM_ITEM = { jeans: 'jeans', trousers: 'pantalon', shorts: 'korte_broek', skirt: 'rok' };
+const SHOE_ITEM = { sneaker: 'gympen', leather: 'nette_schoenen', boot: 'laarzen', cleat: 'noppen_basis' };
+export const DEFAULT_PIECES = Object.freeze({ top: 'tshirt', bottom: 'jeans', shoes: 'gympen' });
+export function ensureCoverage(volume, L, colors = {}) {
+  const out = volume ? volume.slice() : [];
+  const has = (m) => out.some((e) => e[0] === m);
+  const piece = (id, color) => { const d = VOLUME_ITEMS[id]; return d.map((x, i) => (i === 0 ? x : x)).filter((x, i) => i !== 2).slice(0, 2).concat([id]).map((x, i) => (i === 1 ? { ...x, color } : x)); };
+  const add = [];
+  const top = (L && L.top) || 'tee', bottom = (L && L.bottom) || 'jeans';
+  if (!has('torso')) { const id = TOP_ITEM[top] || 'tshirt', d = VOLUME_ITEMS[id]; add.push([d[0], { ...d[1], color: colors.top ?? 0xe3ddd0 }, id]); if (d[2] && !has('rok')) add.push([d[2][0], { ...d[2][1], color: colors.top ?? 0xe3ddd0 }, id]); }
+  if (!has('broek') && !has('rok') && !add.some((e) => e[0] === 'rok')) { const id = BOTTOM_ITEM[bottom === 'dress' ? 'skirt' : bottom] || 'jeans', d = VOLUME_ITEMS[id]; add.push([d[0], { ...d[1], color: colors.bottom ?? 0x2f3b52 }, id]); }
+  if (!has('schoen')) { const id = SHOE_ITEM[(L && L.shoeType) || 'sneaker'] || 'gympen', d = VOLUME_ITEMS[id]; add.push([d[0], { ...d[1], color: colors.shoes ?? 0x2a2a2e }, id]); }
+  void piece;
+  return add.concat(out);
+}

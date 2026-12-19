@@ -38,6 +38,10 @@ export const WEAR_REGISTER = {
     nl: 'Kleding met detail (patronen, banden, kragen, zakken, helmranden)', slot: 'romp', params: true,
     norm: { tris: [8, 1100], kleuren: 1, eisen: ['vlakken 4 mm boven de romp, voor en achter, op de hoogte van het stuk', 'reflecterende banden en strepen uit de patroonatlas', 'kleine onderdelen (zak, riem, kam, rand) aan romp en hoofd'] },
   },
+  basislaag: {
+    nl: 'Basislaag: het lijf in onderkleding (kind: T-shirt en korte broek)', slot: 'romp', params: true,
+    norm: { tris: [120, 1200], kleuren: 2, eisen: ['alleen huid en onderkleding: man een boxer, vrouw een onderbroek en een sport-bh', 'een kind draagt een T-shirt en een korte broek, nooit onderkleding', '1,2 cm binnen de doorsneden van het pack, zodat alle kleding erbuiten ligt', 'hangt aan dezelfde botten als het lijf'] },
+  },
   kledingvolume: {
     nl: 'Kleding met volume (jassen, broeken, schoenen, hoeden, sjaals, tassen, brillen, handschoenen)', slot: 'romp', params: true,
     norm: { tris: [8, 2600], kleuren: 1, eisen: ['elk stuk is een koker of schil rond het lijf met minstens 1 cm marge', 'mouwen en pijpen hangen aan twee botten bij elleboog en knie', 'kragen, revers, panden, zolen en randen zijn eigen vlakken', 'niveau 0 (menigte) heeft grove vormen, niveau 1 de details'] },
@@ -464,7 +468,7 @@ function kledingvolume(ctx, p) {
   const B = builder();
   B.bone2 = []; B.w2 = [];
   for (const piece of (p && p.pieces) || []) {
-    const g = buildVolume(piece[0], ctx, piece[1] || {}, p.level === 0 ? 0 : 1);
+    const g = buildVolume(piece[0], ctx, piece[1] || {}, p.level < 0 ? -1 : p.level === 0 ? 0 : 1);
     if (!g) continue;
     const base = B.pos.length / 3;
     for (let i = 0; i < g.pos.length; i++) B.pos.push(g.pos[i]);
@@ -474,7 +478,8 @@ function kledingvolume(ctx, p) {
   return B;
 }
 
-const BUILDERS = { kledingvolume, outfitdetail, ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
+function basislaag(ctx, p) { return kledingvolume(ctx, { pieces: [['basis', p || {}]], level: p && p.level < 0 ? -1 : p && p.level === 0 ? 0 : 1 }); }
+const BUILDERS = { basislaag, kledingvolume, outfitdetail, ketting, polsband, handschoen, kousen, aanvoerdersband, baard, politiepet, politieuniform, voetbalshirt, bril, sjaal, rugzak, schoudertas };
 export function buildWear(id, ctx, params = null) {
   const f = BUILDERS[id];
   if (!f || !WEAR_REGISTER[id]) return null;

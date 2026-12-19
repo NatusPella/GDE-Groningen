@@ -25,14 +25,14 @@ function closest(p, a, b, c) {
   const den = 1 / (va + vb + vc), v = vb * den, w = vc * den;
   return [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
 }
-// body: { P (positie), I (index), nBase (aantal lijfpunten zonder kleding), bones (namen), SI, SW (huid) }; geeft per groep de driehoeken met omhullende
+// body: { P (positie), I (index), lo en hi (het bereik van de punten van de basislaag: het lijf), bones (namen), SI, SW (huid) }; geeft per groep de driehoeken met omhullende
 export function bodyGroups(body) {
-  const { P, I, nBase, bones, SI, SW } = body, dom = (k) => { let b = SI[k * 4], w = SW[k * 4]; for (let j = 1; j < 4; j++) if (SW[k * 4 + j] > w) { w = SW[k * 4 + j]; b = SI[k * 4 + j]; } return bones[b].name; };
+  const { P, I, lo, hi, bones, SI, SW } = body, dom = (k) => { let b = SI[k * 4], w = SW[k * 4]; for (let j = 1; j < 4; j++) if (SW[k * 4 + j] > w) { w = SW[k * 4 + j]; b = SI[k * 4 + j]; } return bones[b].name; };
   const out = {};
   for (const [g, names] of Object.entries(GROUPS)) {
     const set = new Set(names), tris = [];
     for (let t = 0; t < I.length; t += 3) {
-      if (I[t] >= nBase || I[t + 1] >= nBase || I[t + 2] >= nBase) continue;
+      if (I[t] < lo || I[t] >= hi || I[t + 1] < lo || I[t + 1] >= hi || I[t + 2] < lo || I[t + 2] >= hi) continue;
       let c = 0; for (let j = 0; j < 3; j++) if (set.has(dom(I[t + j]))) c++;
       if (c < 2) continue;
       const a = [P[I[t] * 3], P[I[t] * 3 + 1], P[I[t] * 3 + 2]], b = [P[I[t + 1] * 3], P[I[t + 1] * 3 + 1], P[I[t + 1] * 3 + 2]], cc = [P[I[t + 2] * 3], P[I[t + 2] * 3 + 1], P[I[t + 2] * 3 + 2]];

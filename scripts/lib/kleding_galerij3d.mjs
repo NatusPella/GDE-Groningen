@@ -35,28 +35,32 @@ const hexOfLinear = (r, g, b) => new THREE.Color().setRGB(r, g, b).getHex();
 const person = (worn, variant, strip) => {
   const ol = C.outfitToLook(worn, {});
   const look = strip ? { ...ol.look, volume: null, detail: null, glasses: false, shades: false, scarf: false, bag: null, acc: null, hat: null, facial: 'none' } : ol.look;
-  const m = M.buildModularFromAppearance({ ...ol, skin: 0xd9a47a, seed: 5, variant, look, ...(strip ? { cap: undefined } : {}) });
+  const m = M.buildModularFromAppearance({ ...ol, skin: 0xd9a47a, seed: 5, variant, look, ...(strip ? { cap: undefined, noWear: true } : {}) });
   const rig = m.userData.qRig, lk = m.userData.qLook, face = rig.man.parts.find((q) => q.id === lk.parts.hoofd).face;
   return { m, ol, lk, ctx: M.wearContext(rig, lk, face) };
 };
-const labelOf = (worn, itemId) => { const p = Object.values(worn).find((x) => typeof x === 'string' && x.startsWith(itemId + '.')); return p ? D.pieceLabel(p) : D.ITEM_BY_ID[itemId].label; };
+const labelOf = (worn, itemId) => {
+  if (!itemId) return 'Basislaag (onderkleding; bij een kind T-shirt en korte broek)'; const p = Object.values(worn).find((x) => typeof x === 'string' && x.startsWith(itemId + '.')); return p ? D.pieceLabel(p) : D.ITEM_BY_ID[itemId].label; };
 
 let memo = null;
 export function galerij3dData() {
   if (memo) return memo;
   const geos = {}, outfits = [];
   const put = (key, g) => { if (!geos[key]) geos[key] = g; return key; };
-  for (const d of O.OUTFIT_DEFS) {
+  // het eerste item is het basismodel zelf (alleen onderkleding), daarna elke outfit als lagen erbovenop
+  for (const d of [{ id: 'basis', label: 'Basismodel (onderkleding)', rol: 'basis', worn: {}, onlyBase: true }, ...O.OUTFIT_DEFS]) {
     const entry = { id: d.id, label: d.label, rol: d.rol, stukken: [], figuren: {} };
     const worn = d.worn;
-    const pcs = VD.volumeLook(worn) || [];
+    let pcs = null;
     for (const variant of ['male', 'female']) {
       const bare = person(worn, variant, true), full = person(worn, variant, false);
       const bg = bare.m.userData.body.geometry, P = bg.attributes.position.array, Cc = bg.attributes.color.array, bc = [];
       for (let i = 0; i < P.length / 3; i++) bc.push(hexOfLinear(Cc[i * 3], Cc[i * 3 + 1], Cc[i * 3 + 2]));
       const baseKey = put('b' + sha(variant + '|' + bare.lk.parts.hoofd + bare.lk.parts.romp + bare.lk.parts.benen + bare.lk.parts.voeten + '|' + bare.lk.hair + '|' + bare.lk.skin), encode({ pos: P, colors: bc, idx: bg.index.array }));
+      const list = [['basis', full.lk.wearParams.basislaag, ''], ...(d.onlyBase ? [] : full.lk.wearParams.kledingvolume.pieces)];
+      if (!pcs) pcs = list;
       const fig = { base: baseKey, niveau: { 0: [], 1: [] } };
-      pcs.forEach(([model, prm, itemId], k) => {
+      list.forEach(([model, prm, itemId], k) => {
         for (const level of [0, 1]) {
           const w = V.buildVolume(model, full.ctx, prm, level);
           const key = put('p' + sha([variant, level, model, JSON.stringify(prm)].join('|')), encode({ pos: w.pos, colors: w.col, idx: w.idx }));

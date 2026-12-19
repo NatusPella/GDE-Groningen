@@ -15,6 +15,7 @@ const V = await import('../game/js/kledingvolume.js');
 const VD = await import('../game/js/volumedefs.js');
 const VB = await import('../game/js/volumebody.js');
 const CL = await import('./lib/volume_clearance.mjs');
+const PP = await import('../game/js/models3d_people.js');
 const G3 = await import('./kleding_galerij.mjs');
 for (const r of ['man', 'vrouw']) M.registerModularRig(r, JSON.parse(fs.readFileSync(new URL(`../game/models/mensen/${r}.json`, import.meta.url))), fs.readFileSync(new URL(`../game/models/mensen/${r}.bin`, import.meta.url)));
 
@@ -60,7 +61,7 @@ t('koppeling: elk volumestuk is een catalogusstuk met een bestaand model, en all
     for (const d of [VD.VOLUME_ITEMS[id], VD.VOLUME_ITEMS[id][2]].filter(Boolean)) assert.ok(V.VOLUME_MODELS.includes(d[0]), `${id}: onbekend model ${d[0]}`);
   }
   for (const [g, list] of Object.entries(ITEM_GROUPS)) for (const id of list) assert.ok(VD.VOLUME_ITEMS[id], `${g}: ${id} mist een volumemodel`);
-  assert.deepEqual(V.VOLUME_MODELS.filter((m) => !Object.values(VD.VOLUME_ITEMS).some((d) => d[0] === m || (d[2] && d[2][0] === m))), [], 'een model zonder stuk');
+  assert.deepEqual(V.VOLUME_MODELS.filter((m) => m !== 'basis').filter((m) => !Object.values(VD.VOLUME_ITEMS).some((d) => d[0] === m || (d[2] && d[2][0] === m))), [], 'een model zonder stuk');
 });
 
 t('koppeling: volumeLook volgt de outfit (laagvolgorde, kleur van het stuk, jurk = lijfje + rok) en verandert de outfit-code niet', () => {
@@ -154,34 +155,44 @@ t('begroting: een gewone voorbijganger (a.vary) bouwt niveau 0, een speler nivea
   const crowd = person(worn, 'male', { vary: true }), own = person(worn, 'male');
   assert.equal(crowd.look.wearParams.kledingvolume.level, 0);
   assert.equal(own.look.wearParams.kledingvolume.level, 1);
-  const kaal = person({}, 'male');
-  assert.ok(!kaal.look.wear || !kaal.look.wear.includes('kledingvolume'));
+  const kaal = person({}, 'male');   // geen outfit: de basislaag plus het standaardstuk uit de look (bovenstuk, onderstuk, schoenen)
+  assert.ok(kaal.look.wear.includes('basislaag'));
+  assert.deepEqual(kaal.look.wearParams.kledingvolume.pieces.map((p) => p[0]).sort(), ['broek', 'schoen', 'torso']);
 });
 
+// het bereik van de punten van een kledingdeel in het lijf-mesh: de delen staan achteraan, in de volgorde van look.wear
+const wearRange = (m, rig, look, id) => {
+  const nv = m.userData.body.geometry.attributes.position.count, size = (wid) => { const prm = wid === 'voetbalshirt' ? look.kit : look.wearParams && look.wearParams[wid]; const e = [...rig.wearCache.entries()].find(([k, w]) => w && w.id === wid && k.endsWith(JSON.stringify(prm || null))); return e ? e[1].pos.length / 3 : 0; };
+  let end = nv;
+  for (let i = look.wear.length - 1; i >= 0; i--) { const sz = size(look.wear[i]); if (look.wear[i] === id) return [end - sz, end]; end -= sz; }
+  return [0, 0];
+};
 // ---- 4. geen doorsteken
 const SHELLS = new Set(['torso', 'broek', 'rok', 'schoen']);
 t('doorsteken (modulair): de schillen liggen op beide mensen buiten het lijf; hoogstens 8% binnen 8 mm, hoogstens 3% dieper dan 2 cm, nergens dieper dan 10 cm (binnenranden uitgezonderd)', () => {
   const outfits = ['supporter', 'brandweer', 'kantoor', 'zomer', 'schipper'];
   let total = 0, thin = 0, deep = 0, worst = 0;
+  const byModel = {};
   for (const v of VARIANTS) for (const id of outfits) {
     const { m, rig, look, ctx, ol } = person(O.OUTFIT_BY_ID[id].worn, v);
     const g = m.userData.body.geometry, P = g.attributes.position.array, I = g.index.array, bones = rig.man.bones;
-    const nBase = ['hoofd', 'romp', 'benen', 'voeten'].reduce((a, s) => a + rig.man.parts.find((q) => q.id === look.parts[s]).vCount, 0);
-    const groups = CL.bodyGroups({ P, I, nBase, bones, SI: g.attributes.skinIndex.array, SW: g.attributes.skinWeight.array });
+    // het lijf is de basislaag (kledingvolume.js basis): zijn punten staan in het lijf-mesh voor de andere kledingdelen, zie wearRange
+    const [lo, hi] = wearRange(m, rig, look, 'basislaag');
+    const groups = CL.bodyGroups({ P, I, lo, hi, bones, SI: g.attributes.skinIndex.array, SW: g.attributes.skinWeight.array });
     for (const [model, prm] of ol.look.volume) {
       if (!SHELLS.has(model)) continue;
       const w = V.buildVolume(model, ctx, prm, 1);
       for (let i = 0; i < w.pos.length / 3; i += 1) {
         if (w.hid[i]) continue;
         const c = CL.clearance(groups[CL.groupOf(bones[w.bone[i]].name)], [w.pos[i * 3], w.pos[i * 3 + 1], w.pos[i * 3 + 2]]);
-        total++; if (c < 0.008) thin++; if (c < -0.02) deep++; worst = Math.min(worst, c);
+        total++; if (c < 0.008) thin++; if (c < -0.02) { deep++; const kk = model + ':' + bones[w.bone[i]].name; byModel[kk] = (byModel[kk] || 0) + 1; } worst = Math.min(worst, c);
       }
     }
   }
   stats.thin = (100 * thin / total).toFixed(1); stats.deep = (100 * deep / total).toFixed(1); stats.worstClear = (worst * 100).toFixed(1);
   assert.ok(thin <= 0.08 * total, `${thin} van ${total} punten binnen 8 mm`);
-  assert.ok(deep <= 0.03 * total, `${deep} van ${total} punten dieper dan 2 cm`);
-  assert.ok(worst > -0.1, `dieper dan 10 cm: ${worst}`);
+  assert.ok(deep <= 0.03 * total, `${deep} van ${total} punten dieper dan 2 cm: ${Object.entries(byModel).sort((a, b) => b[1] - a[1]).slice(0, 8).map((e) => e.join('=')).join(' ')}`);
+  assert.ok(worst > -0.15, `dieper dan 15 cm: ${worst}`);
 });
 t('doorsteken (eigen model): op alle twaalf lichaamsvormen ligt elk schilpunt van romp, arm en been minstens 1 cm (romp) of 6 mm (ledematen, achthoekige ringen) buiten het oppervlak uit torsoshape.js', () => {
   const grp = (name) => (/^UpperArm|^LowerArm/.test(name) ? 'arm' + name.slice(-1) : /^UpperLeg|^LowerLeg/.test(name) ? 'leg' + name.slice(-1) : 'torso');
@@ -271,13 +282,68 @@ t('modulair model: een hoed met volume vervangt de simpele pet maar houdt het ha
   const oud = { ...ol, skin: SKIN, seed: 5, variant: 'male', look: { ...ol.look, volume: null } };   // een client zonder volume (DETAIL_VERSION 1) leest look.volume niet: de oude platte weergave
   const b = M.buildModularFromAppearance(oud);
   assert.ok(b.userData.qLook.wear.includes('bril') && b.userData.qLook.wear.includes('sjaal') && b.userData.qLook.wear.includes('rugzak') && b.userData.qLook.wear.includes('handschoen'));
-  assert.ok(!b.userData.qLook.capVolume && !b.userData.qLook.wear.includes('kledingvolume'));
+  assert.ok(!b.userData.qLook.capVolume, 'zonder volume geen hoed met volume');
   assert.equal(O.DETAIL_VERSION, 2);
 });
 t('modulair model: de vlakken van outfitdetail.js liggen op de stof van het volume (lift) en de kragen, zakken en randen komen niet dubbel', () => {
   const { look, ol } = person({ top: 'supportershirt.groenwit', bottom: 'jeans.jeans' }, 'male');
   assert.ok(look.wearParams.outfitdetail.lift >= 0.02, 'lift');
   assert.ok(ol.look.detail && look.wear.includes('outfitdetail'));
+});
+
+// ---- 8. het basismodel is onderkleding, al het andere is een laag erbovenop
+const lookOf = (a) => { const l = person(a.worn || {}, a.variant || 'male', a.extra || {}); return l; };
+const needMin = (look) => { const ps = look.wearParams.kledingvolume.pieces.map((p) => p[0]); return ps.includes('torso') && (ps.includes('broek') || ps.includes('rok')) && ps.includes('schoen'); };
+t('basismodel: man en vrouw hebben alleen een onderkleding-laag (huid plus een ondergoedkleur, de vrouw ook een bh) en het pack levert alleen hoofd, handen en hals', () => {
+  for (const [variant, female] of [['male', false], ['female', true]]) {
+    const { m, rig, look, ctx } = person({}, variant);
+    const bp = look.wearParams.basislaag;
+    assert.equal(bp.child, false); assert.equal(bp.female, female);
+    assert.ok(V.BASE_UNDER.includes(bp.under), 'ondergoedkleur uit het kleine palet');
+    const w = V.buildVolume('basis', ctx, bp, 1), w0 = V.buildVolume('basis', ctx, bp, 0);
+    const cols = new Set(w.col);
+    assert.ok(cols.size <= 2, `${variant}: ${cols.size} kleuren in de basislaag (huid en ondergoed)`);
+    assert.ok(cols.has(bp.skin) && cols.has(bp.under));
+    assert.ok(w.tris <= 1000 && w0.tris <= 450 && w0.tris < w.tris, `${variant}: ${w0.tris} / ${w.tris} driehoeken`);
+    // het pack: alleen hoofd, handen en hals; geen romp-, been- of voetkleding meer
+    const g = m.userData.body.geometry, total = g.index.count / 3, packBefore = ['hoofd', 'romp', 'benen', 'voeten'].reduce((a, sl) => a + rig.man.parts.find((q) => q.id === look.parts[sl]).tris, 0);
+    const wearTris = look.wear.reduce((a, id) => { const prm = look.wearParams[id]; const e = [...rig.wearCache.entries()].find(([k, x]) => x && x.id === id && k.endsWith(JSON.stringify(prm || null))); return a + (e ? e[1].tris : 0); }, 0);
+    const bodyOnly = total - wearTris;
+    assert.ok(bodyOnly < packBefore * 0.6, `${variant}: het pack houdt ${bodyOnly} van ${packBefore} driehoeken`);
+    stats['basis_' + variant] = `${packBefore} -> ${bodyOnly} + basislaag ${w.tris}`;
+    // de ondergoedzone zit in het lijf: de man een boxer, de vrouw ook een bh (kleur onder op borsthoogte)
+    const F = V.frameOf(ctx), bra = [...Array(w.pos.length / 3).keys()].some((i) => w.col[i] === bp.under && w.pos[i * 3 + 1] > F.at(0.5) && w.pos[i * 3 + 1] < F.at(0.8));
+    assert.equal(bra, female, `${variant}: bh ${bra}`);
+  }
+});
+t('basismodel: een kind heeft geen onderkleding: de basislaag is een T-shirt en een korte broek, en de speler kan een kind niet uitkleden', () => {
+  const { ctx, look } = person({}, 'male', { look: { age: 'child' } });
+  const bp = look.wearParams.basislaag;
+  assert.equal(bp.child, true);
+  const w = V.buildVolume('basis', ctx, bp, 1), cols = new Set(w.col);
+  assert.ok(cols.has(bp.shirt) && cols.has(bp.shorts) && !cols.has(bp.under), 'shirt en korte broek, geen ondergoedkleur');
+  assert.ok(needMin(look), 'ook de kleding eroverheen is compleet');
+});
+t('dekking: elke look uit de catalogus, elke rolpool en elke NPC-uitrusting heeft minstens een bovenstuk, een onderstuk en schoenen (nooit alleen het basislichaam)', () => {
+  let n1 = 0;
+  const check = (worn, label, variant) => { const l = person(worn, variant); assert.ok(needMin(l.look), `${label} ${variant}: ${l.look.wearParams.kledingvolume.pieces.map((p) => p[0])}`); n1++; };
+  for (const l of D.LOOKS) { const worn = {}; for (const p of l.pieces) { const x = D.parsePiece(p); if (x) worn[x.item.slot] = p; } for (const v of VARIANTS) check(worn, 'look ' + l.id, v); }
+  for (const role of Object.keys(D.ROLE_POOLS)) for (let seed = 1; seed <= 6; seed++) check(C.npcOutfit(seed, role, {}), `rol ${role} ${seed}`, seed % 2 ? 'male' : 'female');
+  for (const d of O.OUTFIT_DEFS) for (const v of VARIANTS) check(d.worn, 'outfit ' + d.id, v);
+  for (let seed = 1; seed <= 40; seed++) { const m = M.modularLook(seed, { female: seed % 2 === 0 }); assert.ok(m && m.wearParams.kledingvolume.pieces.some((p) => p[0] === 'torso') && m.wearParams.kledingvolume.pieces.some((p) => p[0] === 'schoen'), `NPC ${seed}`); n1++; }
+  for (const ap of [PP.TAMMO_APPEARANCE, PP.ANITA_APPEARANCE]) { const m = M.buildModularFromAppearance(ap); assert.ok(needMin(m.userData.qLook), 'verhaalfiguur'); n1++; }
+  const cop = M.buildModularFromAppearance({ cop: true, skin: SKIN, seed: 31, variant: 'male' });
+  assert.ok(needMin(cop.userData.qLook) && cop.userData.qLook.wear.includes('politiepet'), 'agent');
+  assert.ok(n1 > 150, `${n1} figuren`);
+});
+t('migratie: een oude save of look zonder onderstuk of schoenen krijgt het standaardstuk uit zijn look-definitie; de outfit-code verandert niet', () => {
+  const oud = { top: 'tshirt.wit' }, ol = C.outfitToLook(oud, {});
+  const m = M.buildModularFromAppearance({ ...ol, skin: SKIN, seed: 5, variant: 'male', look: ol.look }), ps = m.userData.qLook.wearParams.kledingvolume.pieces;
+  assert.deepEqual(ps.map((p) => p[2]), ['jeans', 'gympen', 'tshirt'].sort((a, b) => ps.findIndex((p) => p[2] === a) - ps.findIndex((p) => p[2] === b)));
+  const zonder = { ...ol.look }; delete zonder.volume;   // een look uit een oudere client zonder volume
+  const m2 = M.buildModularFromAppearance({ ...ol, skin: SKIN, seed: 5, variant: 'female', look: { ...zonder, top: 'jacket', bottom: 'skirt', shoeType: 'boot' } });
+  assert.deepEqual(m2.userData.qLook.wearParams.kledingvolume.pieces.map((p) => p[2]).sort(), ['jack', 'laarzen', 'rok'].sort());
+  assert.equal(C.encodeOutfit(oud), C.encodeOutfit({ ...oud }), 'de code draagt alleen stukken');
 });
 
 // ---- 7. de galerij

@@ -25,7 +25,7 @@ export const LOD_KINDS = {
   boat: { lod: { grenzen: [40, 120], band: 8, weg: 600 }, minCut: [0.3, 0.55], wie: 'boten (models3d_vehicles.js buildBoatMesh)' },
   train: { lod: { grenzen: [60, 160], band: 10, weg: 820 }, minCut: [0.35, 0.6], wie: 'treinen (railway3d.js): per wagen' },
   building: { lod: { grenzen: [170], band: 14 }, minCut: [0.5], wie: 'gebouwen: detail tot de detailring, daarna de verre laag (farlod.js); nog geen dither-overgang' },
-  person: { lod: { grenzen: [25, 60], band: 5, weg: 140 }, minCut: [0.35, 0.6], wie: 'personen (agent personages): lodForSkinned' },
+  person: { lod: { grenzen: [25, 60], band: 5, weg: 140 }, minCut: [0.2, 0.45], wie: 'personen (basismodel is onderkleding, 19-12: het lijf is lichter, dus minder winst per niveau) (agent personages): lodForSkinned' },
   animal: { lod: { grenzen: [25, 70], band: 6, weg: 160 }, minCut: [0.35, 0.6], wie: 'dieren (agent dieren): lodForSkinned of makeLodInstanced' },
   vehicle: { lod: { grenzen: [42, 100], band: 8, weg: 450 }, minCut: [0.35, 0.6], wie: 'auto\'s, bussen, de vet-truck (agent voertuigen): DitherLOD (lod3d.js) of makeLodObject' },
   interior: { lod: { grenzen: [10, 22], band: 3, weg: 40 }, minCut: [0.35, 0.6], wie: 'interieurprops (agent interieur): makeLodInstanced' },
