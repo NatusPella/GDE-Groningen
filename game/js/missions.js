@@ -82,7 +82,9 @@ import { dropStoryCards } from './phonefeed.js';
 import { buildNieuwDefs, applyNieuw } from './missions_nieuw.js';
 import { buildZijDefs } from './missionsdata_zij.js';
 import { buildZij2Defs } from './missionsdata_zij2.js';
-import { zijdingToekennen, zijRijen } from './zijdingen.js'; // #1621: omkering, hart en een ding per zijverhaal
+import { buildArcDefs, arcRequirements } from './sidearcs.js'; // #1381 #1382: side-story arcs per area, after the zij2 missions
+import { buildZijGebied2Defs } from './missionsdata_zij_gebied2.js'; // #1383 en #1384: twee bogen van zes zijverhalen
+import { zijdingToekennen, zijRijen, zijdingVlag } from './zijdingen.js'; // #1621: omkering, hart en een ding per zijverhaal
 import { actiefVenster, vensterSleutel } from './missionwindow.js'; // G3 B2: meer vensters, vanaf de eerste stap, alleen als (M24)
 import { buildDefsVoorMuseum, buildDefsNaMuseum } from './missions_defs.js';
 import { createBake, updateBake, showBake, hideBake, bakeProgress, bakePanel, RECIPE_PRACTICE, RECIPE_CONTEST } from './bakeround.js';
@@ -142,6 +144,7 @@ import { noteMoney } from './finance.js';
 import { lateInstapVoor } from './coopmeedoen.js';
 import { gastheerMee, gastheerVraagTik } from './coopmissie.js';
 import { missieStatus, waarschuwVoorStart } from './coopstatus.js';
+import { euro } from './geldtekst.js';
 
 // Samen spelen: een warp, een reisscène of de finale neemt de gasten mee (groepwarp.js, audit speelbaarheid 23-11)
 zetGroepWarpHaken({ lichamen: gastLichamen, los: bestuurLos });
@@ -152,6 +155,8 @@ import('./storycontact.js').then((m) => { contactMod = m; }).catch(() => {});
 // story.js stays a lazy import (it sits in the import cycle): it holds the choices that outlive a mission
 let storyMod = null;
 import('./story.js').then((m) => { storyMod = m; }).catch(() => {});
+// #1381 #1382: a story of a side arc opens once the keepsake of the one before it is in this game's story flags (missiongates.js)
+Object.assign(REQUIREMENTS, arcRequirements((v) => !!(storyMod && storyMod.storyFlag && storyMod.storyFlag(v)), zijdingVlag));
 // a choice of this mission (tag) or of an earlier one (remembered as 'keuze:<tag>')
 const choiceOn = (tag) => !!(chainState().tags && chainState().tags.has(tag)) || !!(storyMod && storyMod.storyFlag('keuze:' + tag));
 
@@ -273,6 +278,8 @@ function buildDefs(world) {
   // losse zijmissies (#400): achter de verhaaldefs, zodat de indices van het verhaal niet schuiven
   list.push(...buildZijDefs({ map, walk }));
   list.push(...buildZij2Defs({ map, walk })); // golf 3 (p29): twaalf zijmissies, alleen achteraan toevoegen
+  list.push(...buildArcDefs({ walk })); // #1381 #1382: the side-story arcs per area (sidearcs.js), only append
+  list.push(...buildZijGebied2Defs({ map, walk })); // #1383 en #1384: de stad en het Westerkwartier en Gorecht, alleen achteraan toevoegen
   return list;
 }
 
@@ -3271,7 +3278,7 @@ function stopDijkRun(world) {
 function eindDijkRace(world, res) {
   if (res && res.jij) {
     const jij = res.jij;
-    if (jij.geld > 0) world.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+    if (jij.geld > 0) world.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
     dijkPrijs(world, jij.geld, jij.xp);
   }
   stopDijkRun(world);

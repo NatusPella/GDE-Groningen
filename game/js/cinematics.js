@@ -61,6 +61,7 @@ import { setLensPose } from './cinelens.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { naSceneEinde } from './scenevehicle.js';
 import { holdProgress, holdDone } from './skiphold.js';
+import { euro } from './geldtekst.js';
 
 // world.cameraOverride poses use map coordinates: x/y on the map, z = height in metres.
 export function setCameraOverride(world, pose) {
@@ -1652,7 +1653,7 @@ function updateBanner(dt) {
     const waarde = Math.round(banner.rewardDoel * (1 - Math.pow(1 - p, 3)));
     if (waarde !== banner.rewardGetoond) {
       banner.rewardGetoond = waarde;
-      els.bReward.textContent = `+ €${waarde.toLocaleString('nl-NL')}`;
+      els.bReward.textContent = `+ ${euro(waarde)}`;
     }
   }
   if (banner.out < 0 && (banner.t > banner.time || (banner.t > BANNER_GRACE && !active && playingOn()))) {

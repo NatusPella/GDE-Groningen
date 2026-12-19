@@ -9,6 +9,7 @@ import { isShopOpen } from './shopui.js';
 import { isInWater, pointInPolygon } from './util.js';
 import { pushAudioEvent } from './pedgeom.js';
 import { sfxEvent } from './sfx/haken.js';
+import { euro } from './geldtekst.js';
 import {
   STORE_KEY, CHAIN_NAME, SNACK, LEVEL_NAMES, newChain, restore, serialize, outletCount, outletCost, upgradeCost, buy, upgrade, collect, accrue,
   tillTotal, totalIncomePerMin, chainRank, counterSpot, nextOutletGainPerMin, vestigingBij } from './snackrules.js';
@@ -31,7 +32,6 @@ let dirty = false;
 let confirmId = null;     // de snackbar waarvan de koop op een tweede E wacht
 let confirmT = 0;
 
-const euro = (v) => `€${Math.floor(v).toLocaleString('nl-NL')}`;
 
 function load() {
   try { chain = restore(localStorage.getItem(STORE_KEY) || ''); } catch (e) { chain = newChain(); }

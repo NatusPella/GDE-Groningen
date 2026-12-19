@@ -204,6 +204,19 @@ export const GEBABBEL = [
   G('o-z2', 'oldambt', 'avond', 'zon', ['Wandelaar', 'Wat een licht, het lijkt wel goud.'], ['Boer', 'Dat is stro. Maar mooi is het.']),
   G('v-z1', 'veenkolonien', 'middag', 'zon', ['Aardappelboer', 'De spuit staat stil, het is te warm.'], ['Buurman', 'Dan gaan wij ook stil.'], ['Aardappelboer', 'In de schaduw. Met koffie.']),
   G('v-z2', 'veenkolonien', 'avond', 'zon', ['Schipper', 'Het kanaal glimt als een spiegel.'], ['Brugwachter', 'Ik ben ook net gepoetst.']),
+  // --- gebied 2 (19-12, #1383, #1384): de stad als het grootste dorp, het Westerkwartier en Gorecht vol gekheid; echo's van de zijverhalen en kan-stappen ---
+  G('s-g1', 'stad', 'ochtend', 'droog', ['Klant', 'Bij die kaaskraam weegt alles een ons te veel.'], ['Vaste klant', 'Daarom kom ik er al twintig jaar.']),
+  G('s-g2', 'stad', 'middag', null, ['Toerist', 'Loopt die zonnewijzer achter?'], ['Vrijwilliger', 'Hij loopt precies goed. Wij lopen voor.']),
+  G('s-g3', 'stad', 'middag', 'zon', ['Buurvrouw', 'Zit er nog steeds een kat op het dak van veertien?'], ['Buurman', 'Het staat in de krant, dus ja.']),
+  G('s-g4', 'stad', 'avond', 'droog', ['Buurman', 'Wanneer gaat de barbecue aan?'], ['Buurvrouw', 'Als nummer elf thuis is. Dat weet je toch.']),
+  G('s-g5', 'stad', 'nacht', null, ['Fietser', 'Hoorde je de toren net?'], ['Maat', 'Twee liedjes in één. Iemand heeft iets in de emmer gedaan.']),
+  G('s-g6', 'stad', null, 'regen', ['Gids', 'Wie naar binnen wil, mag. Wie blijft, krijgt het beste verhaal.'], ['Toerist', 'Dan blijf ik.']),
+  G('k-g1', 'westerkwartier', 'ochtend', null, ['Wandelaar', 'Staat dit bordje bij de goede plant?'], ['Vrijwilliger', 'Ruik maar. Dan weet je het.']),
+  G('k-g2', 'westerkwartier', 'middag', 'droog', ['Fietser', 'Waarom wijzen alle pijlen naar het kanaal?'], ['Toerleider', 'Omdat het daar vlak is. Verder niks.']),
+  G('k-g3', 'westerkwartier', 'middag', 'zon', ['Kind', 'Waarom is het carnaval in augustus?'], ['Moeder', 'Omdat het dan licht is, schat. Dat is logisch.']),
+  G('k-g4', 'westerkwartier', 'avond', null, ['Molenaar', 'Het waait uit het westen.'], ['Opa', 'Dat wist ik al.'], ['Molenaar', 'Dat zei je vorige week ook.']),
+  G('k-g5', 'westerkwartier', 'ochtend', 'droog', ['Tuinman', 'Een negen voor mijn heg. Alweer.'], ['Buurman', 'Dan kun je morgen weer knippen.']),
+  G('k-g6', 'westerkwartier', null, 'regen', ['Volkstuinder', 'Wie heeft mijn courgette water gegeven?'], ['Buurman', 'De regen. Ik heb niks gedaan.']),
 ];
 
 // --- daypart, weather and area -------------------------------------------------------------

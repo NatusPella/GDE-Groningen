@@ -45,6 +45,7 @@ import { puntInGebied } from './grenzen.js';
 import { HX, HZ, DEUR_MARGE, deurVan, droogeKandidaten, huisMuren, kamerMaat, kamerSpots, kamerSolids, pandBox, KAMER_FLOOR, plaatsSafehuis } from './safehuisplek.js';
 import { buildSafehouseMarker3D, buildSafehuisKamer3D, disposeHomeExterior } from './home3d.js';
 import { registerMusicProbe } from './scenariomusic.js';
+import { euro } from './geldtekst.js';
 
 const GEBRUIK_R = 2.2;
 const STREAM_IN = 200;
@@ -606,7 +607,7 @@ export const SAFEHUIS = {
     const bz = bezoekVan(w, h);
     if (bz) return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `Bezoek ${bz.naam}`, sub: `${h.adres}: kijk binnen, de spullen blijven van ${bz.naam}`, ring: true };
     const prijs = G.huisPrijs(getProfiel(), getIndeling(), h.id);
-    return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `${h.naam} bekijken`, sub: `${h.adres} · €${prijs.toLocaleString('nl-NL')}`, ring: true };
+    return { id: h.id, x: d.x, y: d.y, h: 2.4, key: 'E', label: `${h.naam} bekijken`, sub: `${h.adres} · ${euro(prijs)}`, ring: true };
   },
   secondary(w) {
     if (kamer) return [];

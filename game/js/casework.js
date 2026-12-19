@@ -7,10 +7,11 @@
 // fussiness, never of a real person or a real body. Money never blocks: a wrong
 // answer only pays less, and every case can be skipped.
 import { makeRng } from './minigamekit.js';
+import { euro } from './geldtekst.js';
 
 const rngOf = (r) => (typeof r === 'function' ? r : makeRng(r || 1));
 const pickOf = (list, rng) => list[Math.floor(rng() * list.length)];
-export const euroText = (n) => '€' + Math.round(n).toLocaleString('nl-NL');
+export const euroText = euro;
 
 // --- BOA voor een dag --------------------------------------------------------------------------
 

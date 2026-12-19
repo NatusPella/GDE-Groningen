@@ -184,6 +184,8 @@ S.F5 = {
   coverage: 'front', front: { f: 1.5, h: 1.15, lookH: 1.1, fov: 30 },
   light: 'gouden-uur',
   lights: [{ on: 'Ik wil bij jou blijven', light: 'warm-intiem' }],
+  // #1387 (reviewerpanel 19-12, 2 van 3 voor het huidige slot): na "Kon veel minder." blijft het stil en blijft het beeld staan (tail); de koeienbel komt in beeld bij de kus
+  tail: 3.2,
   duo: { tammo: { at: [3.4, -0.3], face: 180, anim: 'idle', sit: 0.4 }, tessa: { at: [3.4, 0.6], face: 180, anim: 'idle', sit: 0.4 } },
   cast: {},
   props: {
@@ -219,6 +221,8 @@ S.F5 = {
     { on: 'Kon veel minder', actor: 'tessa', anim: 'lean' },
   ],
   shots: [
+    // #1387: een totaal van de kade bij zonsondergang voordat er iets gezegd wordt: de wagen, de kratten, het water
+    { on: 0, dt: 0, shot: 'cut', at: [-5.6, 3.4, 3.2], look: 'mid:tammo,tessa@0.9', fov: 40 },
     { on: 'Ik wil bij jou blijven', dt: 0.1, shot: 'dolly', from: [-0.6, 2.2, 1.4], to: [0.6, 1.6, 1.3], look: 'mid:tammo,tessa@0.95', fov: 34 },
     // ze zitten (kop op ca. 1,1 m): een gewone close mikt te hoog, dus eigen standpunten met een kijkhoogte
     { on: 'Vijf woorden', dt: 0.2, shot: 'cut', at: [1.6, -0.2, 1.2], look: 'mid:tammo,tessa@1.1', fov: 38 },

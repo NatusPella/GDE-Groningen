@@ -18,6 +18,7 @@ import { buildCrowd, updateCrowd, disposeCrowd } from './crowd.js';
 import { skutsjePubliek, sprintBijna } from './akte2_plan.js';
 import { stingen } from './sfx/stingen.js';
 import { haakFx } from './sfx/haken.js'; // ronde 4: startsein
+import { euro } from './geldtekst.js';
 // AAA bijbanen (PG-bruggen): publiek langs de kade bij de start en de laatste brug, een startsein, een sting bij elke brug en een
 // waarschuwing in de laatste minuut. Lokaal beeld en geluid bij de host van de race; niets gaat over het net, de wedstrijdlaag en
 // de beloning per plek blijven zoals ze waren.
@@ -398,7 +399,7 @@ function eindBaan(w, res) {
   if (!res) { w.addMessage('De Elf Bruggenrace is gestopt.', 3); return true; }
   const jij = res.jij;
   if (jij) loopbaanVerdien(w, 'race', jij.geld, { xp: jij.xp, n: 1, uniek: 'bruggenrace', deel: false });
-  if (jij && jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij && jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
   const stats = rijen.map((r) => [`${r.plek}. ${r.naam}`, r.tekst || '']);
   showBanner({
     kind: jij && jij.plek === 1 ? 'pass' : 'fail',

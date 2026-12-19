@@ -31,6 +31,7 @@ import { spookOpslag, spookStart, spookStap, spookKlaar } from './spookrit.js'; 
 import { showGhostCar } from './ghostmesh.js';
 import { ringHerkansing } from './herkansing.js'; // Enter op de uitslagkaart: nog een keer
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro } from './geldtekst.js';
 
 // De identiteitskleur staat in de ene accenttabel (#453, #618): geen eigen rood meer.
 const ACCENT = mgThema('ringrace').accent;
@@ -293,7 +294,7 @@ function eindeBaan(w, r, res) {
   if (res) {
     const jij = res.jij;
     if (jij) loopbaanVerdien(w, 'race', jij.geld, { xp: jij.xp, n: 1, uniek: 'ringrace', deel: false });
-    if (jij && jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+    if (jij && jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
     if (jij && jij.fin) unlockAchievement(w, 'ringrace_klaar'); // #1460, net als de kartbaan: de prestatie van de host; een gast krijgt hem niet
     if (jij && jij.fin && jij.plek === 1) unlockAchievement(w, 'ringrace_goud');
     const stats = res.rijen.map((x) => [`${x.plek}. ${x.naam}`, x.tekst || '']);

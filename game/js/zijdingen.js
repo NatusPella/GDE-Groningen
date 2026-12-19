@@ -14,9 +14,12 @@
 // verzameling via succeed(), een gast die kijkt krijgt niets. Valt iemand weg of sluit hij later aan, dan verandert er niets aan wat al is
 // toegekend; er gaat niets over het net. Test: scripts/zijdingen_test.mjs.
 
+import { ARC_ITEMS } from './sidearcs.js'; // #1381 #1382: the side-story arcs per area add their keepsakes after these
+import { ZIJDINGEN_GEBIED2 } from './zijdingen_gebied2.js'; // #1383 en #1384: de bogen van de stad en van het Westerkwartier en Gorecht
+
 export const ZIJ_SOORTEN = Object.freeze({ voorwerp: 'Voorwerp', foto: 'Foto', recept: 'Recept', contact: 'Contact' });
 
-export const ZIJDINGEN = Object.freeze({
+const BASE = {
   snackbaroverlast: {
     soort: 'voorwerp', naam: 'Een puntzak met drie handtekeningen', regel: 'Van de Dikke Banden, met een tekeningetje van een fatbike in walstempo.',
     omkering: 'De Dikke Banden hingen niet rond: ze oefenden een wals voor een bruiloft en zochten een stoep met galm.',
@@ -107,7 +110,9 @@ export const ZIJDINGEN = Object.freeze({
     hart: 'Elke dag om twaalf uur speelt de koster een walsje, en een paar mensen op het plein stoppen even.',
     bericht: { van: 'De koster', tekst: 'Vandaag speelde ik het walsje iets sneller. De duiven vonden het niet erg. Ik wel, een beetje.' },
   },
-});
+};
+// volgorde = die van missions.js: golf 3, de bogen per gebied (sidearcs.js), dan de bogen van gebied 2
+export const ZIJDINGEN = Object.freeze({ ...BASE, ...ARC_ITEMS, ...ZIJDINGEN_GEBIED2 });
 
 export const zijdingVoor = (mid) => ZIJDINGEN[mid] || null;
 export const zijdingVlag = (mid) => 'aandenken:zij:' + mid;

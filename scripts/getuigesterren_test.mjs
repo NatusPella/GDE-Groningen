@@ -1,5 +1,5 @@
-// #1680 / #1684 (besluit 0.72): een tweede getuige tijdens een ster geeft hooguit twee sterren, alleen bij een schot of een
-// ontploffing, nooit bij diefstal of schade, per speler (coopgezocht.js tweedeGetuigeSter, bedraad in crime.js).
+// #1680 / #1684 (besluit 0.72, aangescherpt 19-12): een schot met een getuige geeft maximaal 1 ster; de tweede komt pas bij herhaling
+// of bij twee getuigen tegelijk, hooguit twee sterren, alleen bij een schot of een ontploffing, nooit bij diefstal of schade, per speler (coopgezocht.js tweedeGetuigeSter, bedraad in crime.js).
 //   node scripts/getuigesterren_test.mjs
 const BLOCKED = new Set(['gde-save-v1', 'gde-settings', 'gde-prestaties-v1']);
 const store = new Map();
@@ -79,7 +79,7 @@ for (const kind of ['autoDiefstal', 'pedHit', 'copBump', 'overlast', 'cashVanLoo
   w.wanted = 1; w.time += 5;
   ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === false, 'binnen de pauze niet', `pauze=${C.TWEEDE_GETUIGE_PAUZE}`);
   w.time += C.TWEEDE_GETUIGE_PAUZE;
-  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'na de pauze weer');
+  ok(C.tweedeGetuigeSter(w, 0, 'gunfire') === true, 'na de pauze weer (twee getuigen)');
 }
 // 6. per speler: een gast met een ster krijgt de tweede, de host niet
 {

@@ -9,6 +9,7 @@ import { overzicht } from './farmmodel.js';
 import { fpHtml, leegHtml, getalHtml, animalKey } from './farmpicshtml.js';
 import { STATUS, STATUS_IDS, KAART_STIJL, LUS, veldenStatus, lusKlaar, watNu } from './farmstatus.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro } from './geldtekst.js';
 
 const nl = (n) => Math.round(n).toLocaleString('nl-NL');
 const svg = (pad, cls = 'ds-icoon') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pad}</svg>`;
@@ -37,7 +38,7 @@ export function groeiHtml(s) {
   return groeit ? `<div class="ds-z-balk ds-z-balk--rij" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.groei * 100)}" aria-label="Groei van ${esc(s.naam)}"><span class="ds-z-balk__baan"><span class="ds-z-balk__vul" style="--ds-z-w:${(s.groei * 100).toFixed(1)}%"></span></span><span class="ds-z-balk__label">${Math.round(s.groei * 100)}%</span></div>` : '';
 }
 
-export const euroTekst = (n) => '€' + Math.round(n).toLocaleString('nl-NL');
+export const euroTekst = euro;
 
 // Eén veld als kaart (farmmodel.js, #1013): naam en stand met icoon, gewas en oppervlakte, de groeibalk, de volgende stap, wat het
 // naar verwachting oplevert en twee knoppen: Naar veld (zet de route en sluit het menu) en Markeer op kaart (zet het doel en toont de kaart).

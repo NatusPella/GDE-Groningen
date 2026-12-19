@@ -181,6 +181,8 @@ async function faseStatisch(ctx) {
   // De cutscene-linter (regie-bijbel docs/CUTSCENE-REGIE-21-11.md): streng voor alle cutscenes, ook de bestaande (eigenaar-besluit 21-11); faalt bij elke blokkerende vondst zonder gedocumenteerde uitzondering in scripts/release/cutscene-uitzonderingen.json.
   // Het rapport (per cutscene en de globale score) komt in de map van de run; de blokkerende vondsten zijn ook als lijst te lezen.
   const cutP = runStep('cutscene_lint', process.execPath, ['scripts/cutscene_lint.mjs', '--strict', `--json=${path.join(d, 'cutscene-lint.json')}`], { ms: 10 * 60e3, logDir: d });
+  // De scène-regie-audit (#1539): per scène zichtlijn, stem zonder bron, cast in een rekwisiet, dubbele voertuigen en dubbele gebaren; --strict faalt op elke vondst buiten de lijst met uitzonderingen.
+  const regieP = runStep('cutscene_regie_audit', process.execPath, ['scripts/cutscene_regie_audit.mjs', '--strict'], { ms: 10 * 60e3, logDir: d });
   // Het audiomeetpunt (#1390): MB per audiomap, stemclips, zwaarste scène en de doorrekening naar 40 en 80 uur, tegen de
   // plafonds in scripts/audio_budget.json (uitleg en drempels: docs/AUDIO-BUDGET-28-11.md). Blokkeert als de huidige stand
   // over een budget gaat; de doorrekening is een signaal (--streng is een keuze voor de eigenaar). Het meetpunt staat in de run.
@@ -214,6 +216,10 @@ async function faseStatisch(ctx) {
   {
     const cl = await cutP;
     items.push(itemVan('cutscene-linter (streng op de regie-bijbel)', cl, { detail: (r) => r.out.split(/\r?\n/).filter((l) => /^(FAIL|cutscene_lint strikt)/.test(l)).slice(0, 3).join(' | ') }));
+  }
+  {
+    const rg = await regieP;
+    items.push(itemVan('scène-regie-audit (zichtlijn, stem, cast, voertuigen, gebaren)', rg, { detail: (r) => r.out.split(/\r?\n/).filter((l) => /^\s*\[(1|2)\]|FAIL|strikt/i.test(l)).slice(0, 3).join(' | ') }));
   }
   {
     const ab = await audioP;

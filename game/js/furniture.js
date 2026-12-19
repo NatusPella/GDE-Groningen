@@ -20,6 +20,7 @@ import { storyFlag } from './storyquery.js';
 import { isVerplaatsbaar, schoonPlekken, plekVan, volgendePlek, opPlek, plekInfo, zonderStock } from './inrichting.js';
 import { getLedger, summary, noteMoney } from './finance.js';
 import { hoofdspeler } from './players.js'; // de speler van dit apparaat (#500)
+import { euro } from './geldtekst.js';
 
 // EIKEA furniture for Tammo and Tessa's flat (home.js). Bought in the EIKEA
 // (shops.js eikeaSections), delivered "tussen 8 en 18 uur": the next time
@@ -726,7 +727,6 @@ function sellStekjes(w) {
 
 // Ubbo's pc: the best job, the money book (finance.js) and moving the furniture (inrichting.js).
 function pcMenu(w) {
-  const euro = (v) => '€' + Math.round(v).toLocaleString('nl-NL');
   const move = FURNITURE.filter((f) => isVerplaatsbaar(f.id) && state.owned.has(f.id)).map((f) => {
     const next = volgendePlek(state.plek, state.owned, f.id);
     const nu = plekInfo(plekVan(state.plek, f.id)).label;

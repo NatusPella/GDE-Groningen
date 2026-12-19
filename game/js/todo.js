@@ -79,6 +79,7 @@ import { getProfiel } from './loopbaanlive.js';
 import { getCareer as getVoetbalCarriere, getClub as getVoetbalClub } from './voetbalcarrierelive.js'; // #1110: de voetbalcarrière als rij
 import { todoRow as voetbalTodoRij } from './voetbalcarriere.js';
 import { districtAt } from './districtat.js';
+import { euro } from './geldtekst.js';
 export { beginHierItems, beginHierCount };
 
 export const GROUPS = [
@@ -95,7 +96,6 @@ export const STATUS_LABEL = { nu: 'Nu', klaar: 'Klaar', later: 'Later', slot: 'O
 const TYPE_LABEL = { deliver: 'Bezorgen', stunt: 'Stunts', checkpoint: 'Race', fatbike: 'Overleven', boat: 'Varen', stages: 'Missie' };
 // #682: het aantal wereld-einden komt uit de bron (ommelandlines.js), niet uit de hand.
 
-const euro = (v) => '€' + Math.round(v).toLocaleString('nl-NL');
 const who = (c) => (c === 'anita' ? 'Tessa' : c === 'tammo' ? 'Tammo' : '');
 
 // --- icons: the map markers (hud_panel.js drawMapIcon) as small images -----------

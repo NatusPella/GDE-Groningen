@@ -18,6 +18,7 @@ import { rijAttr, rijPlan, afterFrame, rijenKlaar, staffelDuur, calmState, tikGe
 import { listPlan } from './achievementunlock.js'; // DS3: staffel van de rijen, eenmalige glans, teller en balken (ds-micro.css)
 import { achStilNoot, achPct as pctOf, achNear, achDone, achCategoryOrder, achCategoryPct, achWhen, achFmt, achZoek, achZoekLeeg, achZoekTekst, eerlijkPct } from './menumodels.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro } from './geldtekst.js';
 
 const CHEV = icoon('volgende');
 const LOCK = icoon('slot');
@@ -173,7 +174,7 @@ function jobRecordsBlock() {
   return '<div class="pa-grid">' + SIDE_JOBS.map((j) => {
     const streak = getStat(`sj_${j.id}_streak`);
     const shift = getStat(`sj_${j.id}_shift`);
-    return `<div class="pa-cell"><span>${esc(j.name)}</span><span class="mut">${streak ? `${streak} op rij · beste dienst €${shift.toLocaleString('nl-NL')}` : 'nog niet gewerkt'}</span></div>`;
+    return `<div class="pa-cell"><span>${esc(j.name)}</span><span class="mut">${streak ? `${streak} op rij · beste dienst ${euro(shift)}` : 'nog niet gewerkt'}</span></div>`;
   }).join('') + '</div>';
 }
 

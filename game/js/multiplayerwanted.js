@@ -15,6 +15,7 @@ import { lichaamVan } from './coopbestuur.js';
 import { paintCost, betaal } from './economy.js';
 import { WANTED_CLEAR_COOLDOWN } from './heatcooldown.js';
 import { HEAT_MAX } from './reputation.js';
+import { euro as geldEuro } from './geldtekst.js';
 
 export const OUTFIT_COOLDOWN_S = 60;                 // shops.js OUTFIT_WANTED_COOLDOWN
 export const PAINT_COOLDOWN_S = WANTED_CLEAR_COOLDOWN; // the spray booth of the opener (heatcooldown.js)
@@ -23,11 +24,11 @@ const STILL = 1.5;                                    // m/s: garages.js tryGara
 
 export const WANTED_GUEST_TEXT = {
   outfit: (n) => (n > 0 ? `Andere kleren: de politie zoekt je nog met ${n} ${n === 1 ? 'ster' : 'sterren'}.` : 'Andere kleren: de politie herkent je niet meer.'),
-  paint: (euro) => `Nieuwe lak voor €${euro.toLocaleString('nl-NL')}: de politie is je kwijt.`,
+  paint: (euro) => `Nieuwe lak voor ${geldEuro(euro)}: de politie is je kwijt.`,
   seen: 'De politie kijkt mee: eerst uit het zicht.',
   wait: (s) => `De spuitcabine is nog ${Math.max(1, Math.ceil(s))} s afgekoeld.`,
   none: 'Je wordt niet gezocht: overspuiten is nu niet nodig.',
-  money: (euro) => `Te weinig geld: de lak kost €${euro.toLocaleString('nl-NL')}.`,
+  money: (euro) => `Te weinig geld: de lak kost ${geldEuro(euro)}.`,
   notHere: 'Rij de werkplaats van een garage in en sta stil.',
   notYours: 'Deze wagen is van een ander: die spuit je niet over.',
   driver: 'Alleen wie rijdt, laat de wagen overspuiten.',

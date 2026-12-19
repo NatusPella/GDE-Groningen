@@ -1846,7 +1846,7 @@
     "spaardoel",
     "spaardoelakten",
     "souvenirs",
-    "zijdingen",
+    "zijdingen*",
     "pausemenu",
     "pausesearch",
     "menu*",
@@ -1864,6 +1864,7 @@
    "test": [
     "scripts/spullen_test.mjs",
     "scripts/zijdingen_test.mjs",
+    "scripts/missionsdata_zij_gebied2_test.mjs",
     "scripts/todo_ui_test.mjs",
     "scripts/spelmenu_test.mjs",
     "scripts/lobby_test.mjs"
@@ -1873,6 +1874,30 @@
     "zoek": "## Boerderij, Spullen en Loopbanen in het menu"
    },
    "wachtOp": "spullen-ui-21-11",
+   "status": "OK",
+   "prio": "-"
+  },
+  {
+   "id": "zijbogen",
+   "naam": "Zijbogen per gebied (Waddenkust, Hogeland en Veenkoloniën)",
+   "groep": "Verhaal",
+   "modules": [
+    "sidearc*",
+    "cutscenes_sidearcs"
+   ],
+   "eigenaar": "wereld",
+   "gast": "Een zijverhaal is een zijmissie van de wereld: de gast ziet het doel op de kaart en doet mee door erbij te zijn; de kennismakingsscènes (kan-stappen) speelt hij lokaal in zijn eigen verhaal.",
+   "beloning": "Per speler via succeed(): beloning, ding en bericht in de eigen save van wie meedeed (#429); de boogvolgorde leest de verhaalvlaggen van het eigen spel.",
+   "wegval": "Wat al is toegekend blijft; een later aansluitende speler begint zijn eigen boog in zijn eigen spel. Niets nieuws over het net.",
+   "test": [
+    "scripts/sidearcs_test.mjs",
+    "scripts/zijdingen_test.mjs",
+    "scripts/regie_zijbogen_test.mjs"
+   ],
+   "regel": {
+    "doc": "docs/COOP-GAST.md",
+    "zoek": "**Zijbogen per gebied."
+   },
    "status": "OK",
    "prio": "-"
   },
@@ -3484,6 +3509,14 @@
   {
    "glob": "animstate",
    "reden": "Alleen beeld: de animatietoestand rekent elke client zelf uit uit de spelstaat (snelheid, voertuig, water); de 4-byte-codering is voor later en reist nu niet mee."
+  },
+  {
+   "glob": "animmachine",
+   "reden": "v077 #1605: pure omzetting van de animatietabel naar een toestandsmachine voor de test; draait lokaal, over het net gaat alleen encodeAnimState, geen hostrecht."
+  },
+  {
+   "glob": "bewegingmachines",
+   "reden": "v077 #1540: pure toestandstabellen voor deur, vogel en zeehond en de prioriteit van animaties; lokale data per speler, het net draagt alleen de bestaande deur- en instapbits (MISC_DEUREN, MISC_INSTAP)."
   },
   {
    "glob": "inbraakmeterui",

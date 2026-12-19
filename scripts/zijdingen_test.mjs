@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import { ZIJDINGEN, ZIJ_SOORTEN, zijdingVoor, zijdingVlag, zijdingBezit, zijVerzameling, zijRijen, zijdingToekennen } from '../game/js/zijdingen.js';
 import { ZIJ_DEFS } from '../game/js/missionsdata_zij.js';
 import { ZIJ2_DEFS } from '../game/js/missionsdata_zij2.js';
+import { ARC_MIDS } from '../game/js/sidearcs.js'; // #1381 #1382: de zijbogen per gebied komen er achteraan
+import { ZIJ_GEBIED2_DEFS } from '../game/js/missionsdata_zij_gebied2.js';
 
 let n = 0;
 const t = (naam, f) => { f(); n++; };
-const alle = [...ZIJ_DEFS, ...ZIJ2_DEFS];
+const alle = [...ZIJ_DEFS, ...ZIJ2_DEFS, ...ARC_MIDS, ...ZIJ_GEBIED2_DEFS];
 
 t('elke zijmissie heeft een ding en elk ding een zijmissie, in dezelfde volgorde', () => { assert.deepEqual(Object.keys(ZIJDINGEN), alle); });
 t('elk ding heeft soort, naam, regel, omkering, hart en bericht', () => {

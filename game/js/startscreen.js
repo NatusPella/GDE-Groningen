@@ -37,6 +37,7 @@ import { padGlyphInner } from './glyphs.js';
 import { onDeviceChange, getDevice } from './inputdevice.js';
 import { MENU_PLEKKEN, stadPlek, leesVerleden, bewaarVerleden, kiesVolgende, noteer, maakBeeld } from './menuplekken.js';
 import { escapeHtml as esc } from './htmlescape.js';
+import { euro } from './geldtekst.js';
 
 // the footer hints (static HTML in index.html) show the controller buttons when a controller was used last
 let footKb = null;
@@ -707,7 +708,7 @@ function runMenuScreen(world, { render, relocate, tick, ready }, pending = null)
         const agoText = ago < 0 ? '' : ago < 1 ? 'net opgeslagen' : ago < 120 ? `opgeslagen ${ago} min geleden` : `opgeslagen ${d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
         saveCard.innerHTML = `<span class="m-eb">Laatst gespeeld als ${esc(save.character)}</span><span class="big${title.length > 22 ? ' long' : ''}">${esc(title)}</span>` +
           (save.goal && save.goal !== title ? `<span class="line">Doel: ${esc(save.goal)}</span>` : st ? `<span class="line">${esc(st.part)}</span>` : '') +
-          `<span class="meta">${[`€${save.money.toLocaleString('nl-NL')}`, `${save.missionsDone} missies`, agoText].filter(Boolean).join(' · ')}</span>`;
+          `<span class="meta">${[`${euro(save.money)}`, `${save.missionsDone} missies`, agoText].filter(Boolean).join(' · ')}</span>`;
       }
     }
     const buttons = [...menu.querySelectorAll('.ss-item')];

@@ -28,7 +28,7 @@ const saveTot = (laatste) => {
 };
 const huidige = (laatste, extra = []) => { const s = saveTot(laatste); for (const id of extra) s.done.add(id); return nextStoryStep((id) => s.done.has(id), s.mp, () => false, SKIP_HOGELAND); };
 
-ok(huidige('M02').id === 'N1', 'een oude save vóór M03 krijgt de nieuwe stappen te spelen (eerst N1)', huidige('M02').id);
+ok(huidige('M02').id === 'N3', 'een oude save vóór M03 krijgt de nieuwe stappen te spelen (eerst N3, de soep bij Beppe staat sinds #1368 direct na M01)', huidige('M02').id);
 ok(huidige('M03').id === 'h3-omroeper', 'een oude save voorbij M03 herhaalt N1 tot en met N4 niet (de nieuwe H3-stappen volgen)', huidige('M03').id);
 const sT = saveTot('M03');
 ok(['N1', 'N2', 'N3', 'N4'].every((id) => stepDone(idx(id), (x) => sT.done.has(x), sT.mp)), 'ze tellen als gedaan (geen blokkade)');

@@ -36,6 +36,7 @@ import { maakKartKaart } from './localmapvelden.js';
 import { simHudTik, simHudPop, uitlegGezien, zetUitlegGezien } from './simhud.js';
 import { kartHudModel, rondePop, boostPop, UITLEG_ID } from './kartstatus.js';
 import { maakSimKolom, zetSimKolom } from './simkolom3d.js';
+import { euro } from './geldtekst.js';
 
 // Karten in Ulrum: the real outdoor kart track of Ulrum (OSM way "Kartbaan
 // Ulrum", kartbaandata.js), laid out exactly as mapped, 330 m with the start
@@ -496,7 +497,7 @@ function endOnlineHost(w, g, quit) {
   recordStat(w, 'kartRaces');
   if (me.finished) unlockAchievement(w, 'kart_klaar');
   if (me.finished && jij.plek === 1) unlockAchievement(w, 'kart_goud');
-  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
   if (!res) w.addMessage(me.finished ? `Je werd ${jij.plek}e op de kartbaan` : 'Je haalde de finish niet', 4); // no session left: no results card
 }
 

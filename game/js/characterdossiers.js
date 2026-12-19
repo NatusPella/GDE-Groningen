@@ -9,9 +9,10 @@ import { STORY } from './characterdossiers_story.js';
 import { MINOR, FAMILY, CANDIDATES } from './characterdossiers_minor.js';
 import { RELATION_LIST } from './characterdossiers_relations.js';
 import { BIBLE } from './characterdossiers_bible.js';
+import { GEBIED2 } from './characterdossiers_gebied2.js'; // gebied 2 (19-12, #1383, #1384)
 
 export { NA, ACTS, birthYears, ageIn, fillStats };
-export const DOSSIERS = [...LEADS, ...STORY, ...MINOR, ...FAMILY, ...CANDIDATES, ...BIBLE];
+export const DOSSIERS = [...LEADS, ...STORY, ...MINOR, ...FAMILY, ...CANDIDATES, ...BIBLE, ...GEBIED2];
 export const DOSSIER_BY_ID = new Map(DOSSIERS.map((d) => [d.id, d]));
 export const RELATIONS = RELATION_LIST;
 

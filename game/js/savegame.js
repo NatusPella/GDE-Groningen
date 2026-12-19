@@ -66,6 +66,7 @@ import { karakterVoorSave, clearActivity } from './karakterbonus.js';
 import { hitchlog } from './hitchlog.js';
 import { wisInbraak } from './multiplayerinbraak.js';
 import { STEPS, PARTS, stepDone,stepAvailable, nextStoryStep, chapterLineMigrate, electiveMigrate, ARC_ID } from './storyarc.js';
+import { euro as geldEuro } from './geldtekst.js';
 
 // Several saves (saveslots.js): slot 1 is the old single save under its old key, the version inside
 // the save is what counts (savemigrate.js). All reads and writes here go to the active slot.
@@ -1108,7 +1109,7 @@ export function updateSaveGame(dt, w) {
   }
   if (w.paused) return;
   if (restoredMoney >= 0) {
-    w.addMessage(`We hebben je geld hersteld: €${restoredMoney.toLocaleString('nl-NL')}`, 6, { key: 'money-restored' });
+    w.addMessage(`We hebben je geld hersteld: ${geldEuro(restoredMoney)}`, 6, { key: 'money-restored' });
     restoredMoney = -1;
   }
   playSeconds += dt;

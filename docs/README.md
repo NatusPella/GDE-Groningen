@@ -71,6 +71,7 @@ De werkafspraken en de constitutie staan in [../AGENTS.md](../AGENTS.md); die wi
 | [VERFIJNING-22-11-BEZIT.md](<VERFIJNING-22-11-BEZIT.md>) | Verfijnronde Bezit, boerderij, snackwagen en economie: tabel wrijving, oplossing en bewijs, wat bewust niet, wat nog in beeld bekeken moet worden. |
 | [COOP-GAST.md](<COOP-GAST.md>) | Canonieke regels: [.specs-fire/standards/multiplayer.md](../.specs-fire/standards/multiplayer.md). Dit docu… |
 | [COOP-LOBBY-FLOW.md](<COOP-LOBBY-FLOW.md>) | De stroom van het hoofdmenu tot in de wereld bij Samen spelen: Serverbrowser, savegame-keuze, wachtkamer, kicken als stem. |
+| [VERHAALBIJBEL.md](<VERHAALBIJBEL.md>) | De ene ingang tot het verhaal (#1357): kern, structuur voor 40 tot 80 uur met de stand per hoofdstuk, het eerste uur, de loopbanen, het slot in drie delen en Samen spelen. |
 | [ZIJVERHAAL-SJABLOON.md](<ZIJVERHAAL-SJABLOON.md>) | Sjabloon voor een zijverhaal (#1621): omkering, hart, ding in je verzameling en een bericht van de bijfiguur. |
 | [COOP-DEKKING-21-11.md](<COOP-DEKKING-21-11.md>) | Werkdocument. Audit-matrix: per systeem van de hele game de zes vragen over Samen spelen (bezit, gast, beloning, wegvallen en hostwissel, enkelspeler-aanname, dekking), gegenereerd uit scripts/coop_coverage.json. |
 | [COOP-HOSTONLY-AUDIT.md](<COOP-HOSTONLY-AUDIT.md>) | Audit 13-12 (besluit eigenaar: niets alleen voor de host): wat nog alleen de host kan, per bevinding met issue; de test scripts/coop/hostonly_audit_test.mjs meldt nieuwe host-only paden. |

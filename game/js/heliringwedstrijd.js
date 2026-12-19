@@ -20,6 +20,7 @@ import { makePlan, clearRings, RING_R } from './heliplan.js';
 import { escapeHtml as esc } from './htmlescape.js';
 import { ruimHelisOp, heeftOpruimHeli, kodeerRingen, leesRingen, maakVlieger, tikVlieger, startRij, ringTekst, TOCHT_CAP_S, NA_EERSTE_S } from './heliringrules.js';
 import { devWarn } from './devwarn.js';
+import { euro } from './geldtekst.js';
 
 const NAAM = 'Heli-ringtocht';
 const COUNTDOWN = 4;
@@ -202,7 +203,7 @@ function eind(w, res) {
   if (res && r) {
     const jij = res.jij;
     if (jij) loopbaanVerdien(w, 'lucht', jij.geld, { xp: jij.xp, n: 1, uniek: 'heliring', deel: false });
-    if (jij && jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+    if (jij && jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
     gameUi.showBanner({
       kind: jij && jij.plek === 1 ? 'pass' : 'fail',
       title: jij && jij.plek === 1 ? 'WINNAAR VAN DE HELI-RINGTOCHT' : 'De heli-ringtocht is gevlogen',

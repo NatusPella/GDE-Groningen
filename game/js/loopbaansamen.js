@@ -1,3 +1,4 @@
+import { euro as geldEuro } from './geldtekst.js';
 // Samen in dezelfde club of op hetzelfde erf (#1380, docs/verhaal/bijbel-28-11/02-loopbanen.md hoofdstuk 7): de regels van een gezelschap (crew), puur: geen DOM,
 // geen netwerk, geen klok (scripts/loopbaansamen_test.mjs). Het transport staat in loopbaansamennet.js.
 //
@@ -159,4 +160,4 @@ export function leesUitkering(lid, body, van) {
 
 // De tekst die een speler ziet (Nederlands, zonder echte namen).
 export const vraagTekst = (soort, naamEigenaar, naamCrew) => `${naamEigenaar || 'Een medespeler'} vraagt: ${SOORTEN[soort] ? SOORTEN[soort].vraag : 'Meedoen?'}${naamCrew ? ` (${naamCrew})` : ''} {J} = ja, {N} = nee.`;
-export const uitkeringTekst = (geld, soort) => `Teambonus van de ${SOORTEN[soort] ? SOORTEN[soort].naam : 'groep'}: €${geld.toLocaleString('nl-NL')}`;
+export const uitkeringTekst = (geld, soort) => `Teambonus van de ${SOORTEN[soort] ? SOORTEN[soort].naam : 'groep'}: ${geldEuro(geld)}`;

@@ -38,6 +38,7 @@ import { uitslagReactie, publiekAnim, tikReactie } from './kermis_uitslag.js'; /
 import { registreerWedstrijd, zetWedGastHaken, wedNodigUit, wedNuStarten, wedLiveTik, wedHostLiveEind, wedGastVerlaat, wedGastReset } from './multiplayerwedstrijd.js'; // #1581: botsauto's tegen elkaar
 import { maakBotsauto, maakBotsautoSpiegel, voerInBotsauto, tikBotsautoSpiegel, tikBotsauto, snapBotsauto, liveBotsauto, medailleVan, RIT_S as ONLINE_RIT_S, steer } from './botsautowedstrijd.js';
 import { figuurLook } from './coopplayers.js';
+import { euro } from './geldtekst.js';
 
 // Kermis op de Grote Markt. The botsautotent of kermisbaas Jan stands on
 // the south side of the square all the time (always open, €3 a ride);
@@ -929,7 +930,7 @@ function endOnline(w, { quit = false, extern = false } = {}) {
   if (medailleVan(mijnScore) >= 3) unlockAchievement(w, 'botsauto_goud');
   const jij = res.jij || { plek: 0, geld: 0, xp: 0 };
   loopbaanVerdien(w, 'kermis', jij.geld, { xp: jij.xp, n: 1, uniek: 'botsauto-samen', deel: false }); // de prijs is per speler; de gasten krijgen de hunne van de gastheer
-  if (jij.geld > 0) w.addMessage(`Beloning: €${jij.geld.toLocaleString('nl-NL')}`, 4);
+  if (jij.geld > 0) w.addMessage(`Beloning: ${euro(jij.geld)}`, 4);
   w.addMessage(`Botsauto's: ${mijnScore} punten${res.rijen && res.rijen.length > 1 ? `, plek ${jij.plek}` : ''}`, 4);
 }
 

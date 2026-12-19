@@ -109,7 +109,7 @@ const ANITA_LINES = {
 // NPC ambient chatter, police barks, Kiekdoar phone-feed lines - each key has
 // a few voice variants recorded for it; playX() below always picks one at
 // random so the same trigger doesn't sound identical every time.
-const NPC_PHRASE_AUDIO = Array.from({ length: 10 }, (_, i) =>
+const NPC_PHRASE_AUDIO = Array.from({ length: 34 }, (_, i) =>
   [0, 1, 2].map((v) => `./audio/npc/phrase_${i}_v${v}.ogg`));
 
 // a story moment that asks for one record (storyradio.js, muzieklijst C06 and C28) cues it on the radio
@@ -117,9 +117,9 @@ setStoryRadioCue(cueGmusicTrack);
 
 const POLICE_BARK_KEYS = ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging', 'aangehouden'];
 const POLICE_BARK_AUDIO = {};
-for (const k of POLICE_BARK_KEYS) POLICE_BARK_AUDIO[k] = [0, 1].map((v) => `./audio/police/${k}_v${v}.ogg`);
+for (const k of POLICE_BARK_KEYS) POLICE_BARK_AUDIO[k] = [0, 1, 2, 3, 4].map((v) => `./audio/police/${k}_v${v}.ogg`);
 const POLICE_CHASE_START_KEYS = ['stop_politie', 'zet_kant', 'verdachte_voertuig', 'handen_omhoog', 'achtervolging'];
-// #1389: the barks rotate over every recorded clip (5 lines x 2 voices) instead of a fresh
+// #1389, #1650: the barks rotate over every recorded clip (5 lines x 5 voices) instead of a fresh
 // random pick, so a chase doesn't hear the same clip twice in a row; a clip heard in the
 // last minute waits its turn. The street phrases rotate their three voices the same way.
 export const POLICE_BARK_COOLDOWN = 60;
